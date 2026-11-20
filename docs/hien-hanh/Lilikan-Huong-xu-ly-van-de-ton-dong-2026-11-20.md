@@ -135,7 +135,7 @@ Trước khi áp dụng, hiển thị phạm vi, tính năng mới, loại thao 
 | **Rà phạm vi đã chọn ngay** | Cho chọn Truyện, Quyển hoặc một tập mục. Có thể quan sát tiến độ và tạm dừng trong khi tiếp tục viết |
 | **Chỉ rà thay đổi mới** | Các mục cũ chưa chạm vẫn mang dấu chưa rà. Các mục mới hoặc đổi chạy theo policy đã chọn |
 
-Khi hạ mức hoặc tắt giữa lượt, chuyển tác vụ qua biên an toàn, giữ bản ghi và dấu đang có. Lúc bật lại, đối chiếu từng phần dựa trên dấu nguồn còn đúng. Hàng đợi tổng hợp các mục trùng đích và cho biết mục do neo, tiết lộ, dữ kiện Wiki hay nguồn dịch gây ra. Lần bật mới trên kho cũ cần thử khi chưa có nguồn, khi bản nguồn đổi lúc rà và khi đang mở bản thảo nặng. [Hồ sơ sáng tác §6.3, §7.2](https://chatgpt.com/library?file_id=libfile_558d0762fcb0819189a8c9441466634d&account_id=personal) · [Thiết kế lưu trữ §4.4, §6.2](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
+Khi hạ mức hoặc tắt giữa lượt, chuyển tác vụ qua biên an toàn, giữ bản ghi và dấu đang có. Lúc bật lại, đối chiếu từng phần dựa trên dấu nguồn còn đúng. Hàng đợi tổng hợp các mục trùng đích và cho biết mục do neo, tiết lộ, dữ kiện Wiki hay nguồn dịch gây ra. Lần bật mới trên kho cũ cần thử khi chưa có nguồn, khi bản nguồn đổi lúc rà và khi đang mở bản thảo nặng. [Hồ sơ sáng tác §6.2, §7.2](https://chatgpt.com/library?file_id=libfile_558d0762fcb0819189a8c9441466634d&account_id=personal) · [Thiết kế lưu trữ §4.4, §6.2](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
 
 ### O02 · Gợi ý tại nơi tác giả đang tổ chức nội dung
 
@@ -261,17 +261,15 @@ Báo phiên bản app, cấu hình máy, kích cỡ, trạng thái chỉ mục, 
 
 Đây là ranh giới đề xuất từ sáu tài liệu đính kèm. Khi khóa phạm vi phát hành, đối chiếu lại với các tài liệu kế hoạch 13–15 được dẫn trong 09 và 16. [09 · Lộ trình liên mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal) · [16 · Phạm vi vỏ và ca kiểm](https://chatgpt.com/library?file_id=libfile_2155573bb5f48191bc43294af1518ae1&account_id=personal) · [Thiết kế lưu trữ §10](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
 
-### Các điều chỉnh câu chữ cần đưa vào bản đặc tả kế tiếp
+### Nơi các phương án đã đi vào bản hợp nhất
 
-| Nơi trong tài liệu đính kèm | Điều chỉnh cụ thể |
+| Phạm vi | Nơi tra và việc còn lại |
 |---|---|
-| **09 · Hợp đồng hạ tầng P0, Lưu, phục hồi và nâng cấp** | Dùng câu thay thế ở K01. Biên nhận **Đã lưu trên máy** theo commit nghiệp vụ. Trạng thái FTS theo thế hệ đã phục vụ |
-| **09 · Timeline §1, Sửa văn bản đã gắn cảnh** | Dùng câu **“Khi sửa vùng đã gắn, thử ánh xạ vị trí bằng thay đổi của editor và ID đoạn. Kiểm dấu vùng hoặc câu biên khi cần. Cập nhật neo khi đủ căn cứ. Nếu mất đích hoặc còn nhiều vị trí hợp lý, giữ mốc cũ và mở việc Cần gắn lại.”** Đồng bộ lối mở Cần gắn lại trong 16 P04/P07 |
-| **09 · Wiki §3, Ba mốc tra cứu; Timeline §3, Tách nhánh; Hợp đồng P0 trước chia sẻ** | Dùng câu **“Mốc tiết lộ lấy theo đoạn hoặc phần cảnh có vị trí xác nhận. Nếu nguồn chỉ gắn ở cấp cảnh, dùng biên cuối cảnh khi xác định được. Khi mốc thiếu hoặc mơ hồ, báo chưa xác định và dùng duyệt dữ kiện đích danh cho gói giới hạn.”** Khi rẽ nhánh, kế thừa phần tiết lộ xác định đến điểm rẽ, kể cả giữa cảnh. Quy tắc tra *trạng thái cuối cảnh* dùng cho câu hỏi về trạng thái tại mốc đó |
-| **09 · Thư viện/Soạn thảo; 16 · P02/P03/P04 và ca kiểm kho chỉ có nháp** | Ghi đúng ba lối tổ chức Doc rời, nháp thuộc Truyện/Quyển và Chapter. P03 có danh sách Bản thảo, lối Ý tưởng/Wiki/Timeline theo Quyển và lệnh **Tạo chương từ bản thảo**. Chuẩn hóa câu ca kiểm thành dời bản thảo trước, tạo Chapter sau theo thao tác riêng |
-| **09 · HTV-04/HTV-08 và RS-16; 16 · P02/P03/P04/P09** | Đưa xác nhận tiến độ và lần đăng sang lệnh lõi dự án. P09 đọc và dẫn tới nguồn. Kiểm P09 tắt vẫn mở, cập nhật và phục hồi được đúng revision đã đăng |
-| **Thiết kế lưu trữ §2.1, §3–4, §7.1** | Chốt câu **“Mặc định nghiệp vụ đã nhận, lựa chọn Truyện/Quyển và ngoại lệ có căn cứ đi cùng phạm vi gói. Bố cục, điểm Viết tiếp, theo dõi cá nhân và tùy chọn vận hành trên máy có vòng đời cục bộ.”** Đưa vào manifest C03-T/B05 và cập nhật dữ liệu của công cụ khi có migration |
-| **Hồ sơ sáng tác §5–8, §11–14** | Đưa C03-T, C04, C05, C07 và O01–O03 vào đúng mục. Mẫu và ngưỡng đang thử có trạng thái riêng. Bảng giai đoạn dùng như căn cứ gợi ý, theo đúng lối mở thực tế của từng bản giao |
+| Giao dịch FTS, neo và mốc tiết lộ | [09 · Hạ tầng, Timeline và Wiki](Lilikan-09-Dac-ta-8-mo-dun.md) và [17 §6.1–6.2](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) đã phản ánh ranh giới lưu/chỉ mục, cách gắn lại neo và thứ tự ưu tiên mốc tiết lộ. Kiểm ngắt, chỉnh nguồn và gói chia sẻ theo ca tích hợp. |
+| Doc trực tiếp, trích dẫn và tiến độ | [16 · P02/P03/P04/P09](Lilikan-16-Ban-do-trang-va-dieu-huong.md) mô tả điểm vào. 09 giữ hành vi lệnh và 17 giữ đích ghi, lịch sử và mốc đã ghim. |
+| Cấu hình, gói và phạm vi phát hành | [17 §4 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) mô tả cấu hình nghiệp vụ đi cùng gói. [18 · Tình huống sáng tác](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) giữ cách áp dụng và ca thử. Phạm vi giao đối chiếu [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md). |
+
+Trạng thái duyệt và nghiệm thu từng mã xem ở [danh sách vấn đề còn mở](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md). Các phương án trong tài liệu này dùng để truy vết thiết kế.
 
 ### Ca tích hợp dùng để đóng việc sau khi có bản triển khai
 

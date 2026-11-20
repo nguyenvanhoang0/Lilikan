@@ -4,6 +4,8 @@
 
 Bản tổng hợp ngày 17/11/2026. Danh mục khái niệm để mô tả câu chuyện, thế giới, bản văn và ý định viết. Mỗi tác phẩm có thể dùng các chiều phù hợp với nội dung. Các nhóm dưới đây dùng cho tra cứu nghiên cứu.
 
+Khi áp vào Lilikan, tra **Xảy ra** theo mốc thế giới, **Được kể** theo vị trí chương/phần cảnh và **Được biết** theo căn cứ tiết lộ. Cảnh có thể tồn tại trước Chương. Mốc tiết lộ ưu tiên neo đoạn hoặc phần cảnh đã xác nhận, dùng biên cuối khi nguồn chỉ có ở cấp cảnh. Tra [09 · Đặc tả Wiki và Timeline](Lilikan-09-Dac-ta-8-mo-dun.md) và [17 · Hợp đồng neo và ba trục tự sự](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) cho cấu trúc triển khai.
+
 | Chiều tra cứu | Câu hỏi cần trả lời |
 |---|---|
 | Thuộc tính và biến thể | Cùng một yếu tố có những tên, hình dạng, điều kiện, cách thể hiện, cách hiểu hay phương án sáng tác nào? |

@@ -102,6 +102,8 @@ Khi kiểm thử, so **văn bản nguồn trước khi lưu**, **nguồn sau khi
 
 Tác giả có thể đã viết 60 chương, biên tập 48 và công bố 32. Đây là ví dụ giả định của ba tiến độ. Chương đã đăng vẫn có thể có bản sửa sau công bố. Khi xuất DOCX, đăng web, làm EPUB, in hoặc nhận lại bản biên tập, cần nhận đúng chương và phiên bản, giữ neo vào cảnh, Wiki hoặc ghi chú và kiểm tra phần phải sửa tay. Khôi phục một đoạn, quay lại bản trước biên tập và lấy lại toàn bộ dự án là ba bài thử. [S09] · [S11] · [S12] · [S32] · [M27] · [M28]
 
+Khi dùng ví dụ này để thử Lilikan, 16 Chương trong kho là 16 Chương khác được xác nhận Sẵn sàng đăng ở đúng đích. Đổi thứ tự kể giữ nguyên bản đã đăng. Đây là dữ liệu giả định cho bài thử sản phẩm. [09 · Tiến độ tác phẩm](Lilikan-09-Dac-ta-8-mo-dun.md#tien-do-phat-hanh) · [18 · Hồ sơ sáng tác và cấu hình](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) 
+
 Nghiên cứu nhật ký và lưu trữ cho thấy bản nháp, ghi chú rời và lịch sử sửa có thể giúp hiểu quyết định của tác giả. Quyền giữ, xóa, gửi hoặc công khai các bản này vẫn thuộc tác giả. Khi nền tảng bị gián đoạn, nên kiểm thử khả năng xác định chính xác bản đã đăng từ dữ liệu của chính tác giả. [M01] · [M27] · [M28] · [S41]
 
 

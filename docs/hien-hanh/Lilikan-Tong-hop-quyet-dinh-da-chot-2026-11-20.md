@@ -14,6 +14,8 @@
 
 ---
 
+Biên bản lưu quyết định tại thời điểm chốt ngày 20/11. Trạng thái thiết kế sau khi hợp nhất được theo dõi ở [danh sách vấn đề còn mở](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md). Bốn bản 09, 16, 17 và 18 là nơi tra hành vi và cách biểu diễn mới nhất theo từng phạm vi.
+
 ## I. Danh mục nhanh
 
 | Mã | Quyết định đã chốt | Trạng thái |
@@ -230,7 +232,7 @@ Các quyết định trên tiếp tục giữ những bất biến đã có tron
 | **C08 phần mở rộng** | Lịch sử thứ tự mục lục *đã công bố* trên từng nền tảng, edition, gỡ/đăng lại và snapshot mục lục chưa được duyệt |
 | **C09 phần UI** | Quy tắc ẩn/hiện P09 và các công cụ tiến độ, chính sách thu thập/khôi phục số liệu cá nhân khi tắt Hành trình viết chưa chốt chi tiết |
 | **B01–B05** | Năm nhóm bổ sung đặc tả/điều hướng/sao lưu tiếp tục để phiên sau |
-| **K01** | Vẫn chỉ đánh dấu chú ý: câu về cập nhật chỉ mục “trong cùng giao dịch SQLite” tại tài liệu 09 cần đối chiếu với thiết kế `workspace.sqlite3` / `index.sqlite3` trước triển khai; **chưa sửa hợp đồng kỹ thuật theo yêu cầu** |
+| **K01** | Biên bản ban đầu ghi cảnh báo về giao dịch chỉ mục. 09 và 17 đã cập nhật ranh giới giữa giao dịch nghiệp vụ và kho FTS. Còn nghiệm thu ngắt và thử lại. [Theo dõi K01](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md#k01--giao-dịch-sqlite-và-chỉ-mục-fts) |
 
 ---
 
@@ -243,7 +245,7 @@ Các quyết định trên tiếp tục giữ những bất biến đã có tron
 | **09 · Đặc tả tám mô-đun** | Thư viện: C01/C02/C03; Timeline: M02/C06; Wiki: M03; Hành trình viết và tiến độ: C08/C09; tìm nội bộ: C10 |
 | **16 · Bản đồ trang và điều hướng** | P02/P03: nháp trong truyện/quyển, Volume như đơn vị sáng tác có công cụ; P07: Timeline độc lập; P04/P05/P06: tìm nội bộ; lối tra/đổi trạng thái Chapter/Version không phụ thuộc P09 |
 
-**Tình trạng đồng bộ tài liệu:** Bốn bản hiệu đính trong bộ ngày 20/11 đã phản ánh M01–M04, C01, C02, C06 và C10. **Các quyết định mới C03, C08, C09 được hợp nhất ở tài liệu này; chưa mặc nhiên tuyên bố đã được chép vào cả bốn bản hiệu đính cũ.** Khi có lượt cập nhật đặc tả tiếp theo, dùng tài liệu này làm nguồn quyết định, chỉ sửa những nơi thực sự bị ảnh hưởng.
+Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bốn bản hợp nhất tiếp theo đã đưa C03, C08 và C09 vào đặc tả, hướng dẫn điều hướng, lưu trữ và hồ sơ sáng tác. Phạm vi kỹ thuật chi tiết và trạng thái còn mở tra ở [backlog](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md).
 
 ---
 

@@ -63,7 +63,7 @@ Phụ thuộc được kiểm theo đồ thị. Vòng gọi giữa mô-đun đư
 
 | Hợp đồng | Chủ sở hữu | Nội dung tối thiểu và điều kiện đạt |
 | --- | --- | --- |
-| **Định danh và phạm vi** | Lõi dự án/tài liệu | Phân biệt Project, Volume, Chapter, Doc, phiên bản và snapshot. Đổi tên/dời giữ ID. Bản sao có ID mới và dấu nguồn. Tên và đường dẫn hiển thị được dựng từ ID. |
+| **Định danh và phạm vi** | Lõi dự án/tài liệu | Phân biệt Thư viện, Truyện, Quyển, Chương, Doc, phiên bản và revision. Kiểm một vị trí chính của Doc trong mỗi nhánh qua Doc trực tiếp hoặc quan hệ Chương. Tạo Chương từ bản thảo là lệnh riêng. Đổi tên/dời giữ ID. Bản sao có ID mới và dấu nguồn. Tên và đường dẫn hiển thị được dựng từ ID. |
 | **Mở tài liệu** | Kho tài liệu và workspace | Đích theo Doc, nhánh khi có, phiên bản/mốc và neo. Phân biệt Mở thông thường, Viết tiếp, đọc tham chiếu và bản đã ghim theo 09. Trả trạng thái thiếu nguồn hoặc vị trí dự phòng khi cần. |
 | **Ghi nội dung** | Kho tài liệu | Đích ghi rõ, revision dự kiến, quyền ghi phù hợp, ID thao tác, snapshot kết quả và lỗi có thể xử lý. Sự kiện nội dung đã lưu phát sinh sau ghi bền. |
 | **Quyền sửa** | Bộ điều phối workspace trong lõi | Mỗi không gian có một quyền sửa. Khung là một bên giữ quyền. Chuyển quyền có bước chốt IME, ghi thành công và kiểm lại trạng thái. Rust kiểm quyền và revision của lệnh liên quan. |
@@ -72,9 +72,9 @@ Phụ thuộc được kiểm theo đồ thị. Vòng gọi giữa mô-đun đư
 | **Bộ tệp dự án** | Project IO | Phiên bản định dạng, kê khai, ID, snapshot nhất quán, nội dung có cấu trúc, quan hệ, mốc và tài nguyên. Nhập vào vùng tạm. Giữ bộ hoàn chỉnh trước đó khi lượt sao lưu mới lỗi. |
 | **UI và khả năng mô-đun** | Vỏ/UI chung, cùng API của mô-đun | Điểm vào màn hình, biểu diễn trong khung, lệnh được hỗ trợ, trạng thái khả dụng và thành phần dùng chung. Phân biệt đang tải, rỗng, lỗi, khóa, ẩn, tắt và cần xử lý. |
 
-Nguồn kiểu dữ liệu đi qua Rust–TypeScript được chọn một lần. Đề xuất sinh kiểu TypeScript và tài liệu trường từ định nghĩa hợp đồng của lõi. Kiểm lệch kiểu trong chuỗi build. Đặc tả nghiệp vụ tiếp tục dẫn về 09–11 theo từng phần.
+Nguồn kiểu dữ liệu đi qua Rust–TypeScript được chọn một lần. Đề xuất sinh kiểu TypeScript và tài liệu trường từ định nghĩa hợp đồng của lõi. Kiểm lệch kiểu trong chuỗi build. Đặc tả nghiệp vụ dẫn về 09–11 theo từng phần. Vị trí Doc, kế thừa cấu hình, biên giao dịch, mốc đăng và bộ tệp theo [17 · Thiết kế lưu trữ hợp nhất](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md).
 
-Ở Bước 1 chỉ thực thi phần nền cần cho V1 và xác định các ranh giới mở rộng. Bản ghi cảnh, hiệu lực Wiki, nhánh, lượt lặp hoặc quyền AI được bổ sung cùng bước sử dụng chúng, theo hợp đồng và migration của bên sở hữu.
+Bước 1 xác định bất biến cho vị trí Doc/Chapter, cấu hình, dấu nguồn, lịch sử cấu trúc, mốc phát hành và loại gói Toàn Thư viện. Triển khai schema theo dữ liệu cần cho từng bản giao. Bản ghi cảnh, hiệu lực Wiki, nhánh, lượt lặp hoặc quyền AI được bổ sung cùng bước sử dụng chúng, theo hợp đồng và migration của bên sở hữu.
 
 ### Một chủ sở hữu cho mỗi loại thay đổi
 
@@ -87,6 +87,8 @@ Nguồn kiểu dữ liệu đi qua Rust–TypeScript được chọn một lần
 | Cảnh, phần cảnh, neo cảnh, Arc, Có mặt/Được nhắc, sự kiện và mốc | Timeline | Studio báo thay đổi văn bản. Các bên còn lại đọc hoặc gửi yêu cầu xác nhận |
 | Quan hệ nguồn–dịch, lượt rà và gói ngữ cảnh | Ngôn ngữ & đối chiếu | Workspace mở bản, kho giữ mốc, Wiki/Timeline cung cấp ngữ cảnh |
 | Ghi chú phiên, mục tiêu và cột mốc | Hành trình viết | Thư viện đọc bản tóm tắt. Bộ đếm cung cấp hoạt động đã ghi |
+| Tiến độ Chương và lần đăng | Lõi dự án | Truyện, Quyển và Soạn thảo gọi lệnh tiến độ. Hành trình viết đọc và dẫn tới nguồn |
+| Thiết lập nghiệp vụ Truyện/Quyển và ngoại lệ có căn cứ | Lõi cấu hình | Mô-đun đọc giá trị hiệu lực. Gói chuyển mang cấu hình theo phạm vi |
 | Chỉ mục, ánh xạ truy vấn và kết quả tìm | Tìm kiếm | Các màn hình gọi tra cứu, mở kết quả ở chủ sở hữu |
 
 Tính độc lập nằm ở quyền ghi và hợp đồng. Một thao tác nghiệp vụ cần hai mô-đun vẫn được phát triển thành một việc tích hợp có phạm vi rõ.
@@ -108,7 +110,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | **7B · Wiki cơ bản** | Hồ sơ, tên/bí danh, loại, thuộc tính nền, quan hệ, ẩn/khôi phục và sao chép/tham chiếu theo phạm vi | Wiki, migration và dữ liệu mẫu của Wiki | Như 7A | Tạo hồ sơ khi chưa có chương/Timeline. Đổi tên giữ liên kết ID. Sửa bản sao giữ độc lập với gốc |
 | **7C · Timeline thứ tự kể** | Cảnh dự kiến, Arc lớp phủ, neo cảnh, một cảnh nhiều phần và hàng đợi Cần xử lý. Bộ xử lý neo phối hợp Doc | Timeline, bộ xử lý neo và adapter nội dung thay đổi | Thư viện/Doc có thứ tự, đoạn và revision ổn định | Có cảnh trước bản văn. Sửa/dời/tách chương giữ ID cảnh hoặc tạo đúng việc cần xử lý. Mốc thế giới được giữ theo quy tắc riêng |
 | **8 · Khung phụ và liên kết cơ bản** | Một khung phụ trước, sau đó khung thứ ba khi có nhu cầu. Đăng ký giao diện Wiki/Ý tưởng/Timeline. Duyệt Ý tưởng vào Wiki và xác nhận liên kết | Workspace, giao diện công khai của các bên, integrations và ca thử liên kết | Bước 4 và mô-đun tham gia ở 7 | Một quyền sửa qua nhiều cửa sổ, đúng đích undo/tìm–thay/lưu. Lưu lỗi giữ khung. Duyệt lại thao tác cũ giữ một kết quả nhất quán |
-| **9 · Hành trình và tiến độ** | Màn hình phiên/cột mốc từ dữ liệu đã ghi. Bổ sung mục tiêu hoặc tiến độ theo phạm vi. Thư viện đọc tóm tắt có sẵn | Journey, read model tiến độ và khe tóm tắt Library | Bộ ghi có từ Bước 3–4, dữ liệu chương liên quan | Số đo cùng nguồn. Mở tham chiếu giữ điểm Viết tiếp. Ca 60/48/32 tính đúng nhánh/ngôn ngữ/nơi đăng khi mở tiến độ |
+| **9 · Hành trình và tiến độ** | Màn hình phiên/cột mốc từ dữ liệu đã ghi. Bổ sung mục tiêu hoặc tiến độ theo phạm vi. Thư viện đọc tóm tắt có sẵn | Journey, read model tiến độ và khe tóm tắt Library | Bộ ghi có từ Bước 3–4, dữ liệu chương liên quan | Số đo cùng nguồn. Mở tham chiếu giữ điểm Viết tiếp. Ca 60/48/32 tính 16 Chương trong kho theo xác nhận sẵn sàng và đúng nhánh/ngôn ngữ/đích. Tắt Hành trình viết vẫn chỉnh được tiến độ từ Chương |
 | **10 · Đối chiếu** | Doc nguồn/đích, bản chính, mốc ghim, hai bản mở tay, tên Wiki, lượt rà và gói thủ công. Ánh xạ cảnh khi đã có nền | Comparison, adapter khung và use case xuất | Kho Doc/phiên bản từ nền, Bước 8, Wiki/Timeline theo phần dùng | EN v2 dựa VI v1 vẫn mở đúng. Sửa trong cùng tên phiên bản làm phiếu rà nhận đúng chênh lệch. Gói giữ nội dung đã duyệt |
 | **11 · Thời gian và tiết lộ** | Dòng thế giới đơn, mốc đang thử/đã chốt, Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Cảnh/nguồn và các hợp đồng đọc từ 7–10 | Dời mốc nhiều lần rồi chốt một lần. Giữ đúng Sở hữu/Đang giữ. Giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
 | **12 · Mở rộng** | Nhánh/vòng lặp, định dạng bổ sung, nền tảng mới, Git/remote hoặc AI theo quyết định sản phẩm | Mô-đun/chặng tích hợp đã chọn | Luồng nguồn có hợp đồng và bộ thử | Giữ ca cũ, thêm migration và ca tương thích của phạm vi mới. AI ghi qua lệnh đã có, xem trước và xác nhận theo 09 |
@@ -151,7 +153,7 @@ Mỗi lần sửa component chung, kiểm lại gallery đại diện gồm Thư
 
 ### Ghi, cập nhật và đo
 
-Giao dịch ghi Doc giữ nội dung, revision và việc cần cập nhật chỉ mục theo hồ sơ 10–12. Các sự kiện nghiệp vụ cần phục hồi sau ngắt có ID và nơi ghi bền. Khi nhật ký hoạt động hoặc chỉ mục nằm ở kho tách biệt, xử lý từ hàng đợi đã ghi cùng giao dịch nguồn, có khóa chống trùng khi thử lại.
+Giao dịch `workspace.sqlite3` giữ nội dung, revision, dấu nguồn và yêu cầu cập nhật dẫn xuất. Tác vụ FTS ghi `index.sqlite3` riêng và kiểm thế hệ nguồn theo hồ sơ 17. Các sự kiện nghiệp vụ cần phục hồi sau ngắt có ID và nơi ghi bền. Khi nhật ký hoạt động hoặc chỉ mục nằm ở kho tách biệt, xử lý từ hàng đợi đã ghi cùng giao dịch nguồn, có khóa chống trùng khi thử lại.
 
 Chẩn đoán hiệu năng có thể được ghi theo lô. Lỗi kho chẩn đoán được cô lập khỏi thao tác lưu bản thảo. Báo dữ liệu thiếu khi không ghi đủ, giữ mã lỗi và kết quả tối thiểu phù hợp. Việc đo độ bền vẫn đối chiếu bằng ca ngắt và đọc lại nguồn.
 

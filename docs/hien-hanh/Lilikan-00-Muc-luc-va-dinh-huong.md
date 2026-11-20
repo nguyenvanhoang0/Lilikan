@@ -13,11 +13,13 @@ Khi tác giả trở lại truyện đang viết, Lilikan đưa họ về bản 
 | Chủ đề | Trạng thái | Nội dung |
 |---|---|---|
 | Tên và lời hứa | **Đã chốt** | Tên dự án và sản phẩm là **Lilikan**, trước đây là Altair. Lời hứa mở đầu là **Mở Lilikan là có thể viết ngay**. |
-| Bản thảo và quyền kiểm soát | **Định hướng đã xác lập** | Document là đơn vị độc lập. Tác giả có thể viết trước, tổ chức sau. Ưu tiên lưu cục bộ, mở lại và khôi phục. Tác giả quyết định khi sửa dữ kiện ảnh hưởng nhiều chương. |
+| Bản thảo và quyền kiểm soát | **Đã chốt nguyên tắc tổ chức** | Doc có thể ở Thư viện, Truyện hoặc Quyển trước khi thành Chương. Quyển có năng lực sáng tác tương đương Truyện trong phạm vi Truyện cha. Tác giả chọn Dời/Cắt, Sao chép hoặc Liên kết trích dẫn. [Quyết định C01–C03](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) |
 | Wiki, Timeline và góp ý | **Định hướng có bài thử đề xuất** | Tra đúng chi tiết theo chương/cảnh khi tác giả cần. Timeline ghi quá trình, hồ sơ ghi kết quả. Gói chương kèm ngữ cảnh dùng cho beta, biên tập hoặc dịch là hướng mở rộng đã xem xét. |
-| Phạm vi bản đầu | **Đề xuất** | Thử hai đường vào vùng viết, bảo toàn bản thảo và ghi nhận độ trễ đến lúc có thể viết. Giao diện Việt–Anh là phương án đã nghiên cứu. Ma trận 10 ngôn ngữ phục vụ kiểm thử theo phạm vi triển khai thực tế. |
+| Phạm vi bản đầu | **Nền Windows V1** | Một khung viết, Viết tiếp, tổ chức nháp và Chương, tìm văn bản, xuất Markdown, nhập–xuất và phục hồi gói theo phạm vi. Điều kiện giao bản và giao diện Việt–Anh theo [kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md). |
 | Kiểm chứng với tác giả | **Còn mở** | Chủ dự án có kinh nghiệm viết truyện dài, đọc beta, góp ý và hướng dẫn người mới trong cộng đồng. Dùng trải nghiệm đó để chọn tình huống và người thử. Quy mô thử, thị trường đầu, kênh tiếp cận và mức giá còn cần quyết định hoặc kiểm chứng. |
 | Phát hành | **Còn mở** | Tra cứu thương hiệu sơ bộ đã được ghi lại. Việc xác minh tên theo thị trường, bộ cài thực tế, luồng mạng, chuyển kho cũ và giao dịch bán nằm trong hồ sơ 07. |
+
+Cảnh Timeline có thể lập khi chưa có Chương. Tiến độ và nhãn Đã đăng thuộc Chương và bản đã xác nhận, giữ nguyên khi đổi vị trí kể. Khi tắt Hành trình viết, vẫn tra tiến độ ở Truyện, Quyển hoặc Soạn thảo. [Quyết định C06, C08–C09](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md)
 
 ## Đọc theo công việc
 

@@ -1,8 +1,8 @@
 # Lilikan · ERD quan hệ giữa bảng và trường
 
-**Mô hình logic · 19/11/2026**
+**Mô hình logic · Đồng bộ theo thiết kế ngày 20/11/2026**
 
-Tài liệu bao phủ **69 bảng có tên trong thiết kế lưu trữ hợp nhất**, với ERD cho các quan hệ chính và bảng ánh xạ trường cho từng nhóm. Các tên có dấu **†** là đề xuất cho những bản ghi thiết kế đã mô tả nghiệp vụ. Một số tên được kế thừa từ tài liệu 17. Các tên trường và bộ khóa chưa được nêu cụ thể trong nguồn là đề xuất logic. Kiểu vật lý, chính sách `ON DELETE` và migration được chốt khi viết DDL. [Thiết kế lưu trữ hợp nhất](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal) · [Thiết kế 17](https://chatgpt.com/library?file_id=libfile_aee3c7eaf9a08191b7df891aea09ebcc&account_id=personal)
+ERD mô tả định danh, khóa và quan hệ logic theo [thiết kế lưu trữ 17](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Ký hiệu **†** đánh dấu tên hoặc biểu diễn đề xuất. Kiểu vật lý, chính sách `ON DELETE`, khóa SQL cụ thể và migration được thiết kế theo từng mô-đun khi chốt DDL.
 
 | Nếu cần theo dõi | Xem mục |
 | --- | --- |
@@ -122,7 +122,8 @@ erDiagram
     objects ||--o{ scope_shared_refs : "là bản gốc"
     objects ||..o{ provenance : "nhận dấu nguồn"
     objects ||--o| docs : "định danh Doc"
-    docs ||--o{ chapter_docs : "tham gia chương"
+    docs ||--o{ doc_placements : "đặt trực tiếp theo nhánh"
+    docs ||--o{ chapter_docs : "cấu thành chương"
     chapter_placements ||--o{ chapter_docs : "gom Doc"
     objects {
         UUID object_id PK
@@ -146,11 +147,19 @@ erDiagram
         TEXT doc_kind
         TEXT language_tag
     }
+    doc_placements {
+        UUID context_id PK, FK
+        UUID doc_id PK, FK
+        UUID scope_id FK
+        UUID volume_id FK "tùy chọn"
+        TEXT sort_key
+    }
     chapter_docs {
         UUID context_id PK, FK
         UUID chapter_id PK, FK
         UUID doc_id PK, FK
         TEXT role_code
+        INT position
     }
 ```
 
@@ -159,21 +168,32 @@ erDiagram
 | `objects` | PK `object_id`, UQ `(object_id, kind)`, `owner_scope_id`, `presence_code` | `owner_scope_id → scopes`. Lưu đích đa kiểu và dấu nhận diện cho đích ngoài gói/đã dọn. Vòng đời nội dung, tình trạng ẩn và quyền đọc có nguồn riêng. |
 | `scope_shared_refs` | PK `(using_scope_id, object_id)`, `object_kind` | `using_scope_id → scopes`. `(object_id, object_kind) → objects(object_id, kind)`. Kiểm điều kiện Dùng chung và quyền của phạm vi sử dụng. Chiều dùng đi từ phạm vi tiêu thụ tới bản gốc. |
 | `provenance` | PK `provenance_id`, `dest_object_id`, `source_object_id?`, `source_kind?`, `source_revision_id?`, `operation_kind` | Đích → `objects`. Nguồn dùng ID có loại, có thể nằm ở kho khác. Nếu nghiệp vụ cam kết mở được một mốc nguồn, bản ghi sở hữu cam kết đó giữ FK tới revision theo mục 3. |
-| `docs` | PK `doc_id`, `title`, `doc_kind`, `language_tag`, `lifecycle_code` | Đề xuất `doc_id → objects.object_id`, loại Doc. Phạm vi của Doc lấy từ `objects.owner_scope_id`. Doc rời có phạm vi Thư viện và có thể có **0** liên kết với chương. |
-| `chapter_docs` | PK `(context_id, chapter_id, doc_id)`, `role_code` | `(context_id, chapter_id) → chapter_placements`, `doc_id → docs`. Kiểm Doc thuộc truyện hoặc được dùng theo hợp đồng phạm vi. Bản gốc và từng bản dịch là các Doc khác ID. |
+| `docs` | PK `doc_id`, `title`, `doc_kind`, `language_tag`, `lifecycle_code` | Đề xuất `doc_id → objects.object_id`. Chủ sở hữu lấy từ `objects.owner_scope_id`. Vị trí tổ chức đọc từ quan hệ theo ngữ cảnh. |
+| `doc_placements` | PK `(context_id, doc_id)`, `scope_id`, `volume_id?`, `sort_key` | FK tới ngữ cảnh, Doc, phạm vi và Quyển nếu có. Thư viện dùng ngữ cảnh Thư viện. Với Truyện, ngữ cảnh và Quyển phải thuộc cùng Truyện, chủ sở hữu Doc phải phù hợp. |
+| `chapter_docs` | PK `(context_id, chapter_id, doc_id)`, UQ `(context_id, doc_id)` cho Doc cấu thành, `role_code`, `position` | `(context_id, chapter_id) → chapter_placements`, `doc_id → docs`. Kiểm phạm vi, nhánh, quyền và vai trò. Bản gốc và từng bản dịch là các Doc khác ID. |
+
+`doc_placements` và quan hệ cấu thành `chapter_docs` loại trừ nhau cho cùng `(context_id, doc_id)`. Lõi kiểm bất biến trong giao dịch và khi nhập. **Tạo chương từ bản thảo** thay vị trí trực tiếp bằng vị trí Chương và quan hệ cấu thành trong cùng giao dịch, giữ Doc và revision. Dữ liệu cũ có nhiều vị trí cạnh tranh vào ca rà chuyển đổi. Tag, trích dẫn và danh sách phụ có thể trỏ cùng Doc ở nhiều nơi.
 
 **Quy ước đăng ký đề xuất.** Doc, ý tưởng và hồ sơ Wiki dùng cùng ID với hàng `objects` và lấy chủ sở hữu từ đó. Chương, cảnh và các loại đã có chủ sở hữu theo cha đăng ký khi được dùng làm đích đa kiểu. Phạm vi của hàng đăng ký theo cha. Mỗi lần nối bằng `(object_id, kind)` còn kiểm đối tượng, ngữ cảnh và quyền sử dụng. Ví dụ, truyện A và B có hai dòng `scope_shared_refs` tới cùng ID hồ sơ. Bản sao độc lập có ID mới và dòng `provenance`.
 
-### 2.2. Thiết lập theo phạm vi
+### 2.2. Thiết lập theo phạm vi và mặc định đã nhận
 
 | Bảng | Khóa và trường chính | Đích và cách dùng |
 | --- | --- | --- |
-| `module_preferences` | PK `(scope_id, module_id)`, `level` | `scope_id → scopes`. `module_id` do app định nghĩa. Thiếu ghi đè ở truyện thì tra cấu hình Thư viện rồi mặc định của app. |
-| `feature_overrides` | PK `(scope_id, feature_id)`, `enabled` | `scope_id → scopes`. App ánh xạ tính năng tới mô-đun và áp giới hạn mức. Trường chọn trước đây có thể giữ để bật lại. |
+| Mặc định Truyện đã nhận | Khóa logic theo Truyện và mã thiết lập, giá trị và phiên bản mặc định | Chụp khi tạo Truyện. Áp lại mặc định Thư viện qua thao tác xem trước và xác nhận. Gói Truyện giữ bộ giá trị đã nhận. |
+| `module_preferences` | Khóa logic `(đích cấu hình, module_id)`, `level` | Đích là phạm vi Thư viện/Truyện hoặc Quyển thuộc Truyện tương ứng. Thiếu giá trị riêng nghĩa là kế thừa. Lựa chọn được cố định có bản ghi riêng. |
+| `feature_overrides` | Khóa logic `(đích cấu hình, feature_id)`, `enabled` | Dùng cùng đích cấu hình. App ánh xạ tính năng tới mô-đun và áp mức, quyền, mốc và nguồn của thao tác. |
+| Policy và ngoại lệ có căn cứ | Mã và phiên bản quy tắc, đích thiết lập hoặc đối tượng, ngữ cảnh, dấu căn cứ và lý do | Policy theo phía được cấu hình. Ngoại lệ chỉ còn hiệu lực khi phạm vi và căn cứ khớp. Hợp đồng DDL được cụ thể hóa theo đợt. |
+
+Ở cấp Truyện, lấy mặc định đã nhận rồi áp lựa chọn của Truyện. Ở cấp Quyển, áp lựa chọn của Quyển theo từng khóa lên giá trị hiệu lực của Truyện. Doc/Chương dùng cấu hình tại vị trí tổ chức trong nhánh. Gói Quyển mang giá trị cha cần cho phục hồi. Bố cục, Viết tiếp, hiển thị và theo dõi cá nhân ở máy. [17 §4.1 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [18 §7.3](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
 
 Mức mô-đun điều khiển nhận lệnh, phép tra và việc nền. Các bảng nghiệp vụ đã cài và FK của chúng tiếp tục giữ đối tượng và lịch sử đầy đủ. Đóng gói dùng phạm vi sở hữu và danh mục bản ghi của mô-đun.
 
 Với bảng nối hai mô-đun, đợt cài schema khai báo các bảng đích bắt buộc. Ví dụ `wiki_adoptions` đi cùng luồng tiếp nhận Ý tưởng vào Wiki. Quan hệ nhận diện đa kiểu đi qua `objects` khi mô-đun cần hoạt động trước khi có bảng chi tiết của đích.
+
+### 2.3. Lịch sử cấu trúc và trích dẫn
+
+Lệnh dời lưu mã chống lặp, nhánh, đối tượng, vị trí trước–sau, mục lân cận và ngữ cảnh. Dời nhóm trong cùng Truyện/nhánh ghi vị trí, lịch sử, dấu nguồn và biên nhận một lần. Hoàn tác kiểm xung đột. Revision chỉ cần ghim khi thao tác ảnh hưởng nội dung văn bản. Liên kết trích dẫn giữ đích, loại và ngữ cảnh. Trích vùng văn bản giữ revision và lần gắn neo, còn tham chiếu toàn Doc có thể mở bản chính hiện hành. [17 §2.3 và §5.5](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
 ## 3. Doc, phiên bản, revision và ba đường mở
 
@@ -783,7 +803,8 @@ erDiagram
     publication_targets |o..o{ work_progress : "dùng khi sẵn sàng đăng"
     publication_targets ||..o{ publication_records : "nhận lần đăng"
     doc_revisions ||..o{ work_progress : "là mốc xác nhận"
-    doc_revisions |o..o{ publication_records : "là bản đã đăng"
+    publication_records ||--o{ publication_record_revisions : "ghim nội dung theo thứ tự"
+    doc_revisions ||..o{ publication_record_revisions : "là mốc đã đăng"
     work_progress {
         UUID progress_id PK
         UUID context_id FK
@@ -803,9 +824,14 @@ erDiagram
         UUID context_id FK
         UUID chapter_id FK
         UUID target_id FK
-        UUID revision_id FK
         TEXT language_tag
         INT published_utc_ms
+    }
+    publication_record_revisions {
+        UUID publication_id PK, FK
+        INT position PK
+        UUID doc_id FK
+        UUID revision_id FK
     }
 ```
 
@@ -813,9 +839,10 @@ erDiagram
 | --- | --- | --- |
 | `work_progress` | PK `progress_id`, `context_id`, `chapter_id`, `language_tag`, `stage_code`, `target_id?`, `revision_id`, `confirmed_utc_ms`, `revoked_utc_ms?` | FK tới ngữ cảnh, chương và revision. Sẵn sàng đăng có đích. Khi ghi, kiểm mốc thuộc Doc của chương/nhánh và khớp ngôn ngữ. |
 | `publication_targets` | PK `target_id`, `story_id`, `name`, loại hoặc mã nền tảng nếu có | `story_id → stories`. |
-| `publication_records` | PK `publication_id`, `context_id`, `chapter_id`, `target_id`, `language_tag`, `revision_id?`, `published_utc_ms`, `published_link?` | FK tới ngữ cảnh, chương, đích và mốc đã đăng nếu có. Giữ lần đăng được tác giả xác nhận khi mốc chưa biết, gắn mốc sau qua xác nhận. Đích thuộc truyện đang dùng. |
+| `publication_records` | PK `publication_id`, `context_id`, `chapter_id`, `target_id`, `language_tag`, `published_utc_ms`, `published_link?` | FK tới ngữ cảnh, Chương và đích. Đích cùng Truyện. Lần đăng đã xác nhận có thể chờ gắn bản trong lịch sử Chương. |
+| `publication_record_revisions†` | PK logic `(publication_id, position)`, `doc_id`, `revision_id` | Mỗi dòng ghim một revision của Doc trong tập đã công bố theo thứ tự. Version xác định qua revision. Lõi kiểm Doc, nhánh, Chương và ngôn ngữ tại lúc xác nhận. Chốt tập revision hoàn chỉnh trong cùng giao dịch. |
 
-Cùng chương, nhánh, ngôn ngữ và nơi đăng có thể có nhiều lần đăng. **Đã đăng** tính từ lần đăng chính thức. **Có bản cập nhật chờ đăng** đọc từ mốc sẵn sàng mới hơn và quan hệ với mốc đã đăng. Khi chưa biết mốc đã đăng, hiện phần cần đối chiếu. Tiến độ đã xác nhận và mốc được ghim có thể mở lại sau khi thứ tự hiện hành đổi.
+Cùng chương, nhánh, ngôn ngữ và nơi đăng có thể có nhiều lần đăng. Nhãn **Đã đăng** của bản chỉ tính từ mốc đã gắn ở đúng đích. Khi chưa gắn tập revision, hiện **Có lần đăng đã xác nhận · Chưa gắn bản** ở lịch sử Chương. **Có bản cập nhật chờ đăng** đọc từ xác nhận Sẵn sàng đăng mới hơn ở đúng đích. Đổi Quyển hoặc vị trí kể giữ mốc và thứ tự của tập revision đã công bố. Tiến độ đã xác nhận và mốc được ghim có thể mở lại sau khi thứ tự hiện hành đổi.
 
 ## 11. Viết tiếp, khung và Hành trình viết cục bộ
 
@@ -988,13 +1015,13 @@ flowchart TB
 | Cây nội dung → tài nguyên → file | `asset_id → records/assets/*.jsonl → assets/<prefix>/<sha256>` | Đủ byte, đúng độ dài/hash. Quan hệ bắt buộc được kiểm trước khi công bố gói đầy đủ. |
 | Gói chọn phần → đích bên ngoài | Bộ ID có loại trong kê khai đích ngoài phạm vi | Nếu loại cho phép, lưu dấu tham chiếu để đối chiếu khi đích xuất hiện. Các FK bắt buộc của head, revision và ảnh phải thỏa khi dựng. |
 
-Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp liên kết và kiểm FK. Gói có thể mang dữ liệu của mô-đun hiện tắt. Cấu hình trên máy, nhật ký cá nhân, biên nhận vận hành, chỉ mục và chẩn đoán có các đường giữ riêng.
+Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp liên kết và kiểm FK. Gói giữ nội dung nghiệp vụ của mô-đun hiện tắt, cấu hình thuộc phạm vi, vị trí Doc và tập revision đã đăng. Gói Quyển có giá trị cha cần để phục hồi. Gói Toàn Thư viện dùng cùng định dạng ở mốc nhất quán cho nhiều Truyện và mục Dùng chung, với đường phục hồi kho mới ở đợt sau nền. Cấu hình trên máy, nhật ký cá nhân, biên nhận vận hành, chỉ mục và chẩn đoán có các đường giữ riêng.
 
 ## 15. Các khóa cần kiểm trước khi chốt DDL
 
 | Bất biến | Dữ kiện để đối chiếu |
 | --- | --- |
-| **Cùng truyện** | Chương, quyển và `contexts.scope_id` phải thuộc cùng truyện khi xếp chương. Doc rời có thể chưa nối tới `chapter_docs`. |
+| **Cùng truyện** | Chương, Quyển và ngữ cảnh phải thuộc cùng Truyện khi xếp vị trí. Mỗi Doc có tối đa một vị trí chính trong nhánh qua `doc_placements` hoặc quan hệ cấu thành `chapter_docs`. |
 | **Cùng Doc, đúng phiên bản** | Tip dùng FK ghép đủ `(doc_id, version_id, revision_id)`. Bản chính chọn tip của cùng `context_id`. Revision làm việc của nhánh phải khả dụng trong nhánh. |
 | **Cùng ngữ cảnh và đúng loại** | Khóa ghép nhánh đi qua cả Event, Scene, quan hệ và mệnh đề khi có trạng thái theo nhánh. Đầu mút đa kiểu kiểm cả `object_id` và `kind`. |
 | **Đúng mốc lịch sử** | Gửi, rà, góp ý, đăng, điểm rẽ và căn cứ cố định giữ FK tới revision hoặc lần gắn neo. Dọn tự lưu kiểm tập giữ của toàn kho. |

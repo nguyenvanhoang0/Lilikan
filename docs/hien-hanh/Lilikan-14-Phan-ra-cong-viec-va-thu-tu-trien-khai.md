@@ -32,13 +32,15 @@ Trang giới thiệu có thể chuẩn bị ở giai đoạn 1–2. Trang tải 
 
 **Liên hệ với năm đợt mô-đun ở [09](Lilikan-09-Dac-ta-8-mo-dun.md).** Đợt nền của 09 đi vào giai đoạn 1–2 ở đây. Tìm văn bản thuộc giai đoạn 3. Giai đoạn 4 có thể thử tra ngữ cảnh hẹp. Các luồng Ý tưởng, Wiki, Timeline, Hành trình viết và Đối chiếu có thể làm nguyên mẫu nội bộ theo phụ thuộc. Đưa ra bản giao theo phạm vi từng mốc ở 13.
 
+Phạm vi phát hành lấy từ [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md). Phần nền cần có trước beta với thư viện thật gồm thử ghi bền, FTS văn bản, tạo gói theo phạm vi và phục hồi trên kho trống. Khung phụ, công cụ Toàn Thư viện và quản lý nhiều đích đăng đi theo đợt sau nền. [16 · Phạm vi vỏ](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
+
 ## 3. Công việc phát triển và phụ thuộc cụ thể
 
 | Mã việc | Việc và đầu ra | Cần trước khi bắt đầu phần chính | Có thể làm cùng |
 | --- | --- | --- | --- |
 | PT-01 | Đặc tả phạm vi bản đầu, luồng, dữ liệu, trạng thái lỗi và tiêu chí đạt | Hồ sơ 00–05, căn cứ 09–13 và kiểm kê mã nguồn hiện có | Kiểm kê quyền và quan sát người dùng |
 | PT-02 | Thiết kế UX. Sơ đồ màn hình và nguyên mẫu cho tiếp tục viết, tạo nháp, nhập, tìm, xuất, phục hồi | Luồng ưu tiên từ PT-01 | Thiết kế dữ liệu, thử editor và bộ đo |
-| PT-03 | Thiết kế schema v0, giao dịch lưu SQLite, cơ chế sao lưu và định dạng bộ tệp dự án, tài nguyên, chỉ mục, migration, nơi lưu số đo | Hợp đồng ở 10 và dữ liệu cần cho phạm vi PT-01 | UX, kiểm editor và định nghĩa phép đo |
+| PT-03 | Thiết kế schema v0, giao dịch lưu SQLite, cơ chế sao lưu và định dạng bộ tệp dự án, tài nguyên, chỉ mục, migration, nơi lưu số đo | Danh mục 10, hợp đồng lưu trữ 17 và dữ liệu cần cho phạm vi PT-01 | UX, kiểm editor và định nghĩa phép đo |
 | PT-04 | Nghiệm thu Tiptap 3/ProseMirror trên Windows. Gõ IME, clipboard, undo/redo, nội dung lưu, xuất và độ trễ | Stack ở 12, mẫu bản thảo và phạm vi định dạng PT-01 | PT-02/03, nền build và rà giấy phép extension |
 | PT-05 | Nền UI và app. Điều hướng, thành phần chung, trạng thái, bàn phím, ngôn ngữ, đóng gói nội bộ | UX v0 và quy ước trạng thái | Logic lưu, lõi đo và editor thử |
 | PT-06 | Logic kho và vòng đời Document. Tạo, đọc, sửa, ghi bền, revision, phục hồi sau ngắt, di chuyển và xóa/khôi phục theo phạm vi | Giao dịch SQLite và hợp đồng phục hồi từ PT-03. Phối hợp biểu diễn editor với PT-04 | UI tương ứng và bộ ghi số đo |
@@ -78,7 +80,7 @@ PT-12 và kiểm thử bắt đầu từ bản nội bộ. Mỗi tính năng đ�
 | Chẩn đoán local | Tác vụ, lần thử, thời lượng, kết quả, mã lỗi, phiên bản, nhóm quy mô và mẫu số | Bộ ghi từ 2 và mở rộng theo chức năng | Có hạn lưu và gói gửi xem trước. Phục hồi dữ liệu tác phẩm có thể thực hiện độc lập |
 | Nghiên cứu và bán hàng | Danh sách tham gia, đồng ý, kết quả nhiệm vụ, đơn hàng, hoàn tiền, chứng từ và quyền dùng | Khi bắt đầu tuyển hoặc mở luồng giao dịch tương ứng | Người phụ trách và kênh kiểm soát truy cập, xuất và giữ theo mục đích |
 
-PT-03 triển khai hợp đồng ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md). Báo **Đã lưu trên máy** theo mốc giao dịch SQLite đã ghi bền. Bộ tệp dự án tự cập nhật cuối phiên hoặc tạo bù ở đầu phiên sau, với mốc và trạng thái riêng. Nhập vào kho đã có dùng xem trước và xử lý chênh lệch. Chỉ mục dựng lại từ dữ liệu đã kiểm khi nhập.
+PT-03 dùng danh mục ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) và hợp đồng ghi, vị trí Doc, cấu hình, sao lưu ở [17 · Thiết kế hợp nhất lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Báo **Đã lưu trên máy** theo mốc giao dịch SQLite đã ghi bền. Bộ tệp dự án tự cập nhật cuối phiên hoặc tạo bù ở đầu phiên sau, với mốc và trạng thái riêng. Nhập vào kho đã có dùng xem trước và xử lý chênh lệch. Chỉ mục dựng lại từ dữ liệu đã kiểm khi nhập.
 
 Thiết kế định dạng bộ tệp theo yêu cầu phục hồi và trao đổi của V1. Git theo từng Document và đồng bộ nhiều thiết bị có ca tương thích riêng khi mở phạm vi đó.
 

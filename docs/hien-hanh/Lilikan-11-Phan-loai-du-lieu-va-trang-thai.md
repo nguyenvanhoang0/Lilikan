@@ -4,6 +4,8 @@
 
 Phân loại ở cấp bản ghi, trường và trạng thái. Một hồ sơ Wiki có thể được tạo độc lập ngay từ mức cơ bản. Khi Soạn thảo mở hồ sơ đó, ID và tên hiển thị đi qua hợp đồng chia sẻ cơ bản. Nếu tác giả muốn tra người đang giữ một vật phẩm ở cuối cảnh, luồng nâng cao cần thêm mốc từ Timeline và dữ kiện hiệu lực từ Wiki. Cả ba thao tác có thể dùng cùng ID hồ sơ.
 
+Hồ sơ này quy định bên ghi, bên đọc và mức tự quản. Cách lưu, kế thừa cấu hình và phạm vi gói theo [thiết kế lưu trữ 17](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Danh mục dữ liệu dùng mã DLK của [hồ sơ 10](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md).
+
 ## 1. Bốn nhóm dữ liệu
 
 | Mức | Tự quản trong mô-đun | Chia sẻ giữa các mô-đun |
@@ -49,16 +51,16 @@ Căn cứ mức nâng cao trong đặc tả · mô-đun 01 §4, 02 §2–4, 03 �
 
 | Dữ liệu hoặc trạng thái | Bên chịu trách nhiệm ghi | Bên đọc và điều kiện |
 | --- | --- | --- |
-| **Cấu trúc, phạm vi, ID chương** | Lõi dự án qua Thư viện | Soạn thảo, Timeline, Tìm kiếm và các màn hình theo phạm vi. Xếp bản thảo vào truyện hoặc đổi vị trí giữ ID. Tham chiếu giữ ID mục gốc. Bản sao cấp ID mới và giữ dấu nguồn. |
+| **Cấu trúc, phạm vi, ID chương** | Lõi dự án qua Thư viện | Soạn thảo, Timeline, Tìm kiếm và các màn hình theo phạm vi. Lõi kiểm vị trí chính của Doc theo nhánh. Dời giữ ID, Tạo chương từ bản thảo là lệnh riêng. Tham chiếu giữ ID gốc. Bản sao cấp ID mới và giữ dấu nguồn. |
 | **Doc, phiên bản, lần lưu, bản chính và mốc ghim** | Kho tài liệu. Soạn thảo và mô-đun sở hữu nội dung gửi lệnh qua kho. | Thư viện, Tìm kiếm, Timeline, Wiki, Ý tưởng và Đối chiếu đọc đúng mốc theo mục đích. Bản chính do tác giả chọn, bản làm việc và mốc đã gửi/đăng là các đích riêng. |
-| **Điểm Viết tiếp, sự kiện mở/lưu, quyền sửa** | Vỏ/Soạn thảo ghi điểm và điều phối quyền sửa. Kho hoạt động ghi sự kiện mở thành công, lưu thay đổi và đổi vị trí. | Thư viện dùng Gần đây và Viết tiếp. Đối chiếu dùng cùng một quyền sửa theo không gian. Vị trí đọc và lịch sử từng khung có thể khác điểm Viết tiếp. |
+| **Điểm Viết tiếp, sự kiện mở/lưu, quyền sửa** | Vỏ/Soạn thảo ghi điểm và điều phối quyền sửa. Kho hoạt động ghi sự kiện mở thành công, lưu thay đổi và đổi vị trí. | Thư viện dùng Gần đây và Viết tiếp. Đối chiếu dùng cùng một quyền sửa theo không gian. Vị trí đọc và lịch sử từng khung có thể khác điểm Viết tiếp. Lõi cập nhật điểm Viết tiếp khi xác nhận đổi bản chính, đồng thời cập nhật điểm không gian nếu đang trỏ Doc đó. |
 | **Liên kết và trạng thái sử dụng ý tưởng** | Ý tưởng ghi liên kết sử dụng theo đích. Wiki ghi phần đã tiếp nhận và nguồn ý tưởng. | Soạn thảo, Timeline và Thư viện đọc theo ID và phạm vi. Hàng đợi duyệt giữ trạng thái của ý tưởng. Mỗi lần sử dụng giữ trạng thái theo liên kết. |
 | **Hồ sơ, thuật ngữ, quan hệ Wiki** | Wiki | Soạn thảo, Timeline, Tìm kiếm và Đối chiếu dùng hồ sơ theo ID. Khớp tên tạo ứng viên để tác giả xác nhận. |
 | **Cảnh, neo cảnh, quan hệ hiện diện, sự kiện** | Timeline. Kho tài liệu cung cấp đoạn và phiên bản. | Soạn thảo mở đúng cảnh và báo khi sửa chạm neo. Wiki và Tìm kiếm đọc mốc hoặc các quan hệ đã xác nhận. **Có mặt**, **Được nhắc** và **Tham gia sự kiện** được ghi riêng theo cấp. |
 | **Hiệu lực, sự thật và tiết lộ** | Wiki ghi giá trị, quan hệ có hiệu lực, điều được biết và phần đã lộ. Ví dụ **Sở hữu** và **Đang giữ** là hai quan hệ riêng. Timeline cung cấp mốc thế giới và vị trí kể. | Wiki, Tìm kiếm, Soạn thảo và Đối chiếu đọc theo ngữ cảnh. Phân biệt **mốc xảy ra**, **vị trí được kể** và **ai biết đến đâu**. Dời cảnh có thể đổi mốc kể/tiết lộ. Đổi mốc thế giới đi qua lệnh chốt của Timeline. |
 | **Quan hệ bản dịch, mốc rà và gói đã xuất** | Ngôn ngữ & đối chiếu. Kho tài liệu giữ mốc đã được tham chiếu. | Soạn thảo mở đúng hai bản. Thư viện mở mốc của gói đã xuất. Rà lại dùng đúng mốc nguồn và đích đã rà, kể cả khi tên phiên bản lớn giữ nguyên. |
 | **Hoạt động viết và số phân tích** | Soạn thảo phát sinh tín hiệu. Bộ đếm và bộ phân tích tạo kết quả có phiên bản quy tắc. Hành trình viết ghi mục tiêu, ghi chú và cột mốc. | Thư viện và Hành trình viết dùng chung số liệu. Soạn thảo đọc kết quả theo bản đang mở, Thư viện tổng hợp theo bản chính, Hành trình viết tổng hợp theo hoạt động đã ghi. |
-| **Tiến độ, lần đăng và đích đăng** | Lõi dự án giữ mốc đã xác nhận. Hành trình viết ghi nhận qua lõi. | Thư viện và Hành trình viết tính tiến độ theo chương, nhánh, ngôn ngữ, mốc và đích thích hợp. Gửi đọc thử, xuất tệp và đăng chính thức có bản ghi riêng. |
+| **Tiến độ, lần đăng và đích đăng** | Lõi dự án ghi xác nhận tiến độ và lần đăng theo đúng Chương, nhánh, ngôn ngữ, đích và mốc nội dung. | Thư viện và Hành trình viết đọc số tổng hợp theo Chương, nhánh, ngôn ngữ, mốc và đích. Khi tắt Hành trình viết, Truyện, Quyển và Soạn thảo vẫn gọi lệnh tiến độ của lõi. Gửi đọc thử, xuất tệp và đăng chính thức có bản ghi riêng. |
 | **Chỉ mục, kết quả và trạng thái tìm** | Tìm kiếm cập nhật chỉ mục từ nguồn đã lưu. | Các mô-đun gọi tra cứu và mở theo ID/phiên bản/neo. Chỉnh sửa bản ghi đi qua mô-đun sở hữu. |
 
 ## 5. Trạng thái nào lưu ở dự án, trạng thái nào giữ trên máy
@@ -66,9 +68,10 @@ Căn cứ mức nâng cao trong đặc tả · mô-đun 01 §4, 02 §2–4, 03 �
 | Loại trạng thái | Ví dụ và nơi giữ |
 | --- | --- |
 | **Nghiệp vụ của dự án** | Bản chính, mốc ghim, vòng đời ý tưởng, lượt sử dụng đã xác nhận, neo/căn cứ, giá trị Wiki, mốc Timeline đã chốt, phiếu rà và lần đăng. Đi cùng dữ liệu dự án và cần khôi phục đúng mốc. Một số trạng thái như mốc Timeline đang thử có thể lưu nháp để tác giả quay lại. Tra cứu thông thường dùng mốc đã chốt. |
+| **Cấu hình nghiệp vụ** | Lõi cấu hình ghi bộ mặc định Truyện đã nhận, lựa chọn Truyện/Quyển, policy và ngoại lệ có căn cứ. Ứng dụng và các mô-đun đọc giá trị hiệu lực tại nơi thực thi. Dữ liệu đi cùng phạm vi gói. |
 | **Làm việc cục bộ** | Điểm Viết tiếp, bố cục, khung đang mở, vị trí đọc, trạng thái khóa, bộ lọc, hàng đợi duyệt và nhật ký cá nhân. Điểm Viết tiếp được Soạn thảo và Thư viện dùng chung trên máy. Quyền sửa được xác thực lại khi khôi phục. Khi nhập dự án vào máy mới, mở bản chính hoặc đích dự phòng theo 09. |
 | **Dẫn xuất** | Chỉ mục tìm kiếm, số đếm tổng hợp, trạng thái sử dụng tổng hợp, danh sách hiện diện theo chương, kết quả tra ở một mốc và phân tích tự động. Dựng từ dữ liệu nguồn và đúng phiên bản quy tắc. Nhãn tác giả đã gán và căn cứ đã xác nhận được giữ trong bản ghi nghiệp vụ. |
-| **Vận hành và sao lưu** | SQLite giữ bản làm việc. Bộ tệp giữ một mốc SQLite đã ghi bền để dựng lại dữ liệu dự án. Lõi lưu trữ tự sao lưu cuối phiên hoặc tạo bù đầu phiên sau theo [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.3. Mốc sao lưu và mốc ghi bền được theo dõi riêng. |
+| **Vận hành và sao lưu** | SQLite giữ bản làm việc. Bộ tệp giữ một mốc SQLite đã ghi bền để dựng lại dữ liệu dự án. Lõi lưu trữ tự sao lưu Truyện hoặc mục cấp Thư viện cuối phiên, hoặc tạo bù đầu phiên sau theo [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.3. Mốc sao lưu và mốc ghi bền được theo dõi riêng. |
 
 Ẩn điều chỉnh hiển thị và khả năng tìm theo phạm vi. Khóa điều chỉnh quyền sửa. Tắt dừng hoạt động mới của chức năng. Giữ bản ghi, lịch sử và liên kết đã tạo theo hợp đồng chung.
 

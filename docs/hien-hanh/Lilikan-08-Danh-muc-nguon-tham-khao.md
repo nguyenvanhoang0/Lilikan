@@ -4,6 +4,8 @@
 
 Bản tổng hợp ngày 17/11/2026. **90 mục tra cứu** từ bộ tài liệu đính kèm, xếp theo nội dung chính. Một mục có thể có nhiều đường dẫn đến cùng công trình. Cỡ mẫu, phương pháp, kết quả và giới hạn được ghi theo tài liệu đầu vào. Phạm vi biên tập là đối chiếu các tệp được cung cấp.
 
+Các mã nguồn giữ theo bộ nghiên cứu ngày 17/11. Khi dùng một nguồn để ra quyết định triển khai, đối chiếu [12 · Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md), [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) và [19 · Quyết định đã chốt](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) theo chủ đề.
+
 **Cách đọc mã** — N01–N22 là danh mục nghiên cứu bổ sung, M01–M30 là đợt khảo sát mở rộng, S là mục tham khảo trong bản thị trường, I01–I02 là nguồn bổ sung từ phần kiểm tra số liệu của bản nghiên cứu hợp nhất. Các mã là ký hiệu tra cứu nguồn.
 
 | Dẫn chiếu ở tệp thị trường | Mục tra cứu chung |
