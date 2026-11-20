@@ -1,0 +1,250 @@
+# Lilikan · Tổng hợp các quyết định đã xử lý và chốt
+
+**Ngày chốt:** 20/11/2026  
+**Trạng thái:** Biên bản quyết định hợp nhất — chỉ ghi các nội dung đã được xác nhận trong các cuộc trao đổi và các xung đột đã được hiệu đính.  
+**Phạm vi đối chiếu:**
+
+- `Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md`
+- `Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md`
+- `Lilikan-09-Dac-ta-8-mo-dun.md`
+- `Lilikan-16-Ban-do-trang-va-dieu-huong.md`
+- Biên bản hiệu đính ngày 20/11/2026 và các xác nhận tiếp theo về Quyển, Chapter/Version và Hành trình viết.
+
+> **Nguyên tắc đọc:** “Đã chốt” là quyết định nghiệp vụ/kiến trúc ở phạm vi được nêu. Nó không có nghĩa schema chi tiết, UI, thuật toán tối ưu, ưu tiên triển khai hay mọi trường hợp biên đã được nghiệm thu. Những phần chưa chốt được chỉ rõ tại cuối tài liệu, **không tự nâng thành quyết định**.
+
+---
+
+## I. Danh mục nhanh
+
+| Mã | Quyết định đã chốt | Trạng thái |
+|---|---|---|
+| M01 | Tách cấu hình nghiệp vụ đi theo dự án khỏi cấu hình hiển thị theo máy | Đã hiệu đính |
+| M02 | Giữ neo cảnh theo ánh xạ thay đổi và ID đoạn; không gỡ neo máy móc | Đã hiệu đính |
+| M03 | Mốc tiết lộ ưu tiên đoạn/phần cảnh chính xác, cuối cảnh là dự phòng | Đã hiệu đính |
+| M04 | Policy tùy chọn không thể tắt bảo vệ an toàn dữ liệu và thay đổi bản công bố thực tế | Đã hiệu đính |
+| C01 | Document thuộc Truyện hoặc Quyển nhưng chưa phải Chapter là đối tượng hợp lệ | Đã chốt |
+| C02 | Người dùng được chọn Dời/Cắt, Sao chép hoặc Liên kết trích dẫn | Đã chốt |
+| C03 | Quyển có năng lực công cụ tương đương Truyện, nhưng do Truyện cha quản lý | **Mới chốt** |
+| C06 | Timeline có cảnh/dàn ý độc lập, không cần Chapter hoặc Doc | Đã chốt |
+| C08 | Nhãn “Đã đăng” đi theo Chapter/Version, không đi theo vị trí kể | **Mới chốt** |
+| C09 | Trạng thái tiến độ/phát hành của chương không thuộc Hành trình viết | **Mới chốt nguyên tắc sở hữu** |
+| C10 | Tắt Tìm kiếm toàn kho không tắt tìm kiếm/chức năng lọc nội bộ | Đã chốt |
+
+---
+
+## II. Bốn mâu thuẫn đã xử lý (M01–M04)
+
+### M01 — Cấu hình dự án và cấu hình cục bộ là hai loại dữ liệu
+
+**Quy tắc chốt:**
+
+1. Những quyết định nghiệp vụ cần mang theo tác phẩm — ví dụ chính sách kiểm tra của truyện, cấu hình nghiệp vụ theo phạm vi và ngoại lệ đã được xác nhận — phải được bảo toàn khi sao lưu, xuất và nhập dự án.
+2. Những sở thích hiển thị/vận hành mang tính cá nhân của máy — ví dụ vị trí thanh công cụ, kích thước khung, bố cục, vị trí cửa sổ — có thể giữ cục bộ và không bắt buộc áp sang thiết bị khác.
+3. Một gói dự án không được làm mất hoặc âm thầm đổi ý nghĩa những quy tắc nghiệp vụ đã đi cùng dữ liệu.
+4. **Chưa chốt** schema, luật ưu tiên ghi đè và danh sách chính xác mọi thiết lập ở từng cấp.
+
+**Hệ quả:** Không dùng một trường `enabled` duy nhất để thay cho toàn bộ các chiều *hiển thị*, *kích hoạt tính năng*, *chính sách kiểm tra* và *an toàn dữ liệu*.
+
+### M02 — Neo văn bản/cảnh được giữ khi còn ánh xạ được
+
+**Quy tắc chốt:**
+
+1. Khi người viết chỉnh sửa văn bản đã gắn cảnh, ưu tiên cập nhật neo bằng ánh xạ thay đổi của editor và ID đoạn ổn định.
+2. Có thể dùng dấu nội dung và các câu/biên lân cận để đối chiếu khi ánh xạ trực tiếp chưa đủ chắc chắn.
+3. Không tự động gỡ neo chỉ vì đoạn chứa cảnh vừa được sửa.
+4. Nếu không còn đích xác định, hoặc có nhiều vị trí hợp lý, giữ căn cứ lịch sử và tạo trạng thái **Cần gắn lại**; không tự xác nhận vị trí phỏng đoán.
+
+**Hệ quả:** Việc sửa câu chữ bình thường không được tạo hàng loạt cảnh báo neo hỏng khi quan hệ vẫn xác định được.
+
+### M03 — Mốc tiết lộ có thể nằm giữa cảnh
+
+**Quy tắc chốt (theo thứ tự ưu tiên):**
+
+1. Neo tiết lộ ở đoạn hoặc vùng văn bản cụ thể đã xác nhận.
+2. Neo tại phần cảnh có vị trí chính xác đã xác nhận.
+3. Biên kết thúc cảnh, **chỉ khi** nguồn chỉ xác định ở cấp cảnh và biết được biên kết thúc thực tế.
+4. Nếu không xác định được mốc đáng tin cậy, trả trạng thái thiếu/không chắc chắn; không tự coi toàn cảnh đã tiết lộ ngay từ đầu hoặc mặc định cuối cảnh trong mọi tình huống.
+
+**Hệ quả:** Một cảnh trải hai chương có thể tiết lộ sự thật ở giữa cảnh, độc lập với thời gian xảy ra của sự kiện trong thế giới truyện.
+
+### M04 — Kiểm tra nghiệp vụ bắt buộc tách khỏi policy sáng tác tùy chọn
+
+**Quy tắc chốt:**
+
+- `OFF / RECORD / WARN / CONFIRM` là các mức dự kiến dành cho **quy tắc kiểm tra nội dung sáng tác tùy chọn**. Cách cấu hình chi tiết các mức còn được thiết kế sau.
+- Không thể dùng `OFF` để vô hiệu hóa ghi bền, toàn vẹn tham chiếu, quyền sửa, phục hồi giao dịch hoặc xác nhận bắt buộc khi thao tác **thực sự sửa/thay thế dữ liệu đã công bố**.
+- Đổi thứ tự kể **nội bộ** không tự sửa nội dung hay vị trí trên nền tảng công bố, nên không được đồng nhất thao tác này với việc thay đổi một bản công bố thực tế.
+- Không tự động sửa hàng loạt sự kiện, mốc thế giới hoặc dữ kiện Wiki chỉ vì Chapter đổi vị trí kể.
+
+---
+
+## III. Các quyết định về đơn vị sáng tác và tổ chức
+
+### C01 — Document có thể thuộc Truyện/Quyển mà chưa là Chapter
+
+**Quy tắc chốt:** Một bản thảo có thể thuộc trực tiếp Truyện hoặc Quyển mà chưa được tổ chức thành chương. Đây là một dạng tài liệu hợp lệ, không phải lỗi cấu trúc và cũng không phải “chương chưa hoàn thành” theo mặc định.
+
+Cần phân biệt tối thiểu:
+
+| Loại | Thuộc đâu | Có bắt buộc Chapter? |
+|---|---|---|
+| Bản thảo độc lập | Thư viện, chưa thuộc truyện | Không |
+| Bản thảo thuộc truyện | Story | Không |
+| Bản thảo thuộc quyển | Volume thuộc Story | Không |
+| Chương ngoài quyển | Story | **Có Chapter ID**, không cần Volume |
+| Chương trong quyển | Volume thuộc Story | **Có Chapter ID** |
+
+**Ca điển hình:** Truyện A có 40 bản nháp và Truyện B có 30 bản nháp. Các danh sách phải tách đúng dự án; không buộc 70 bản nháp chuyển thành 70 chương. Sau này tác giả mới chọn tạo Chapter, chia/gộp hoặc gắn tài liệu vào chương.
+
+### C02 — Ba thao tác tổ chức/tái sử dụng do tác giả chọn
+
+| Lệnh | Ý nghĩa đã chốt | ID và nội dung nguồn |
+|---|---|---|
+| **Dời/Cắt** | Chuyển đối tượng đến phạm vi/nơi tổ chức mới | Giữ ID, nội dung, lịch sử; đánh giá liên kết bị ảnh hưởng |
+| **Sao chép** | Tạo bản độc lập để phát triển riêng | Bản mới có ID mới và dấu nguồn; bản cũ giữ nguyên |
+| **Liên kết trích dẫn** | Tạo tham chiếu tới nguồn hoặc đoạn nguồn | Không dời và không nhân bản nội dung nguồn |
+
+**Quy tắc chung:** Không suy ra loại thao tác chỉ từ việc thả tài liệu vào một vùng tổ chức. Khi cần tạo chương, phải có lựa chọn hoặc lệnh tạo Chapter riêng. Quy tắc chi tiết về vùng trích dẫn, bản nguồn đổi và thao tác mặc định chưa chốt.
+
+### C03 — Quyển tương đương Truyện về năng lực công cụ, nhưng nằm dưới Truyện
+
+**Quyết định mới được xác nhận:**
+
+1. **Volume là một đơn vị sáng tác đầy đủ về mặt chức năng**: có thể tổ chức bản thảo, chương, cảnh/dàn ý, Wiki, Timeline, Ý tưởng, tiến độ và các công cụ tương ứng khi khả dụng.
+2. **Volume không phải Story độc lập về mặt quản lý**: Story cha sở hữu quan hệ tổ chức các quyển và là điểm tập hợp nội dung/căn cứ dùng chung.
+3. Một quyển có thể là phần chính, ngoại truyện, truyện ngắn nằm trong truyện dài, hoặc phần riêng hoàn tất kết cục/tuyến phát triển của nhân vật khi câu chuyện chính vẫn chưa kết thúc.
+4. Quyển không bắt buộc phải có Chapter ngay lúc tạo. Nó có thể bắt đầu bằng nháp, cảnh/dàn ý hay Timeline.
+5. Kết thúc một quyển hoặc một tuyến nhân vật **không tự động kết thúc Story cha**; các quyển có thể có tiến độ nội dung/phát hành khác nhau.
+6. Dữ kiện dùng chung (chẳng hạn nhân vật hay sự kiện đi xuyên các quyển) không bị nhân bản chỉ vì mỗi Volume có lối làm việc riêng.
+
+**Hệ quả thiết kế đã rút ra:** Thư viện/Truyện/Quyển cần lối vào công cụ theo đúng ngữ cảnh; Volume có thể có lựa chọn công cụ hoặc quy tắc riêng. **Chưa chốt** chi tiết cơ chế thừa kế và ghi đè `Library → Story → Volume`, danh sách tính năng được ghi đè, hay việc cho Document/Chapter có ngoại lệ riêng.
+
+**Ví dụ:** Một Story gồm Quyển 1 (truyện chính, đã hoàn tất), Quyển 2 (đang viết), một Quyển ngoại truyện độc lập và một Quyển kết thúc tuyến nhân vật A. Cả bốn thuộc cùng Story; chúng không bắt buộc cùng trạng thái hoàn thành hay cùng nhóm công cụ đang hiển thị.
+
+---
+
+## IV. Quyết định về Timeline và Tìm kiếm
+
+### C06 — Cảnh/dàn ý Timeline không phụ thuộc vào Chương
+
+**Quy tắc chốt:**
+
+- Tác giả có thể tạo cảnh hoặc một chuỗi dàn ý lớn trên Timeline khi chưa tạo Chapter và thậm chí chưa có Doc văn bản tương ứng.
+- Có thể nhìn Timeline/dàn ý khi viết; đến điểm cắt phù hợp, tác giả chủ động chia hoặc phân bổ phần nội dung đã viết vào Chapter.
+- Phần dàn ý còn lại giữ nguyên để tiếp tục cho các chương sau; không ép mỗi cảnh tương ứng một chương.
+- Cảnh có ID riêng; việc gắn vào một hoặc nhiều Chapter/Doc về sau không tự biến cảnh thành sự kiện chronology, cũng không tự đổi thời gian trong thế giới truyện.
+
+**Lưu ý:** UI cắt chương, di chuyển nhóm chương/cảnh, giao dịch và undo nâng cao sẽ được thiết kế riêng; ở đây mới chốt năng lực và quan hệ độc lập.
+
+### C10 — Tìm kiếm toàn kho và tìm kiếm bên trong công cụ là hai lớp
+
+**Quy tắc chốt:** Khi mô-đun Tìm kiếm toàn kho ở mức Tắt, các chức năng tìm–thay trong Document và tìm/lọc danh sách của Ý tưởng, Wiki, Timeline vẫn có thể hoạt động theo phạm vi và khả năng của chính mô-đun sở hữu.
+
+**Hệ quả:** Không đặt các thao tác tra cứu nội bộ bắt buộc phụ thuộc vào việc bật FTS toàn kho. Các cách triển khai bộ lọc/chỉ mục nội bộ vẫn là quyết định kỹ thuật ở phiên sau.
+
+---
+
+## V. Quyết định về tiến độ và phát hành
+
+### C08 — “Đã đăng” đi theo Chapter/Version, không đi theo vị trí
+
+**Quyết định mới được xác nhận:**
+
+1. Nhãn **Đã đăng** được gắn với **Chapter và phiên bản cụ thể** của chương đó (và mốc nội dung tương ứng khi cần truy nguyên), **không gắn với số thứ tự hiện tại**.
+2. Chapter 8 có thể đã đăng để tìm độc giả đọc thử, trong khi Chapter 7 chưa đăng. Không bắt buộc đăng tuần tự.
+3. Khi đổi vị trí kể hoặc chuyển Chapter sang quyển khác, việc đó **không làm mất, chuyển sang chương khác hoặc tự sửa nhãn Đã đăng** của Chapter/Version.
+4. Một Chapter có thể có phiên bản đã đăng và phiên bản khác đang biên tập. Phần tổng quan Chapter có thể biểu diễn “có phiên bản đã đăng”, trong khi chi tiết chỉ rõ phiên bản nào.
+5. Việc tác giả đổi vị trí trong mục lục Lilikan **không có nghĩa** vị trí hoặc nội dung trên nền tảng đăng bên ngoài đã được sửa.
+
+**Ví dụ:**
+
+| Chapter ID (tượng trưng) | Tên hiển thị | Version | Tình trạng |
+|---|---|---|---|
+| `chap-a` | Chương 7 | v1 | Chưa đăng |
+| `chap-b` | Chương 8 | v2 | Đã đăng |
+| `chap-b` | Chương 8 | v3 | Đang sửa, không mặc nhiên là bản đã đăng |
+
+Đưa `chap-b` lên trước `chap-a` chỉ đổi vị trí kể nội bộ. Bản đã đăng của `chap-b` vẫn là v2.
+
+**Ranh giới:** Nhật ký lịch sử mục lục **công khai theo từng nền tảng**, gỡ/đăng lại, nhiều edition và quy tắc ghi một lần chia sẻ với beta reader vẫn là chủ đề thiết kế bổ sung; **không phải điều kiện để biết một Chapter/Version đã đăng hay chưa**.
+
+### C09 — Trạng thái chương là dữ liệu nội dung, không phải Hành trình viết
+
+**Quyết định mới được xác nhận:**
+
+- **Xong nháp**, **Đã biên tập**, **Sẵn sàng đăng**, **Đã đăng** và bản ghi/phiên bản phát hành tương ứng thuộc tiến độ hoặc dữ liệu nghiệp vụ của **Chapter/Version**.
+- **Hành trình viết** là nơi theo dõi phiên làm việc, thời gian, thói quen, lượng viết theo thời gian, mục tiêu và cột mốc cá nhân; nó có thể **đọc** trạng thái chương để tổng hợp, nhưng không **sở hữu** trạng thái Đã đăng.
+- Không được đồng nhất việc tắt theo dõi hành trình cá nhân với việc xóa hay vô hiệu hóa dữ liệu trạng thái nghiệp vụ của Chapter/Version.
+- Việc hiển thị hay chỉnh sửa trạng thái Chapter/Version phải có lối thuộc phạm vi tác phẩm/chương, không phụ thuộc duy nhất vào màn hình Hành trình viết.
+
+**Lưu ý:** Cách cụ thể P09 ẩn/hiện khi tắt, phần đo nào dừng, những lối thao tác sẽ đặt tại P02/P03/P04 và cách tính lại số liệu khi bật Hành trình viết là thiết kế UI/triển khai sẽ hoàn thiện sau; không được xem là đã chốt chi tiết ở đây.
+
+---
+
+## VI. Những điểm chung đã giữ nhất quán
+
+Các quyết định trên tiếp tục giữ những bất biến đã có trong bộ đặc tả:
+
+1. ID đối tượng ổn định, số chương và vị trí không làm ID.
+2. Nội dung, quan hệ và lịch sử không bị xóa chỉ vì tắt mô-đun hoặc ẩn công cụ.
+3. Thời gian **xảy ra**, thứ tự **được kể** và mức **được biết/tiết lộ** là các ngữ cảnh riêng.
+4. Việc sắp xếp Chapter trong mục lục không tự thay đổi Event chronology hay nội dung bản đã đăng.
+5. Một gói phục hồi phải giữ các dữ liệu nghiệp vụ nằm trong phạm vi đã công bố, kể cả dữ liệu của tính năng đang tắt.
+6. Các mô-đun tùy chọn không được làm mất khả năng viết, lưu và phục hồi nháp cơ bản.
+
+---
+
+## VII. Bài thử tối thiểu rút ra từ các quyết định đã chốt
+
+| Mã thử | Đầu vào / thao tác | Kết quả cần có |
+|---|---|---|
+| AC-01 | Story A có 40 Doc chưa là Chapter; Story B có 30 Doc | Hai danh sách không lẫn; không tự sinh Chapter |
+| AC-02 | Dời Doc từ Thư viện vào Volume | Giữ Doc ID và lịch sử, chưa cần tạo Chapter |
+| AC-03 | Sao chép Doc vào Story khác | ID bản mới khác, lưu dấu nguồn; bản gốc không đổi |
+| AC-04 | Tạo liên kết trích dẫn tới Doc/đoạn | Nguồn không bị di chuyển hoặc nhân bản |
+| AC-05 | Volume ngoại truyện chỉ có dàn ý và cảnh, không Chapter | Volume hoạt động được trong Story cha |
+| AC-06 | Timeline có 20 cảnh, 0 Chapter; người dùng tạo 3 Chapter và gắn một số cảnh | Những cảnh còn lại giữ nguyên, không tự phân bổ |
+| AC-07 | Sửa chữ ở cảnh đã neo mà mapping vẫn chính xác | Neo giữ nguyên tính hợp lệ, không báo Cần gắn lại sai |
+| AC-08 | Bí mật được tiết lộ giữa cảnh trải qua 2 Chapter | Mốc tiết lộ xác định theo neo đoạn/phần cảnh có căn cứ |
+| AC-09 | Policy nội dung OFF, thực hiện lệnh sửa trực tiếp bản đã công bố | Các biện pháp an toàn/xác nhận bắt buộc vẫn áp dụng |
+| AC-10 | Chapter 8/v2 Đã đăng; Chapter 7 chưa đăng; đảo vị trí hai Chapter | Cờ phát hành của Chapter 8/v2 không đổi; Chapter 7 vẫn chưa đăng |
+| AC-11 | Chapter 8/v2 đã đăng, tạo/sửa v3 | v3 không tự nhận nhãn đã đăng của v2 |
+| AC-12 | Tắt Hành trình viết | Trạng thái Xong nháp/Đã biên tập/Đã đăng đã lưu của Chapter/Version vẫn còn và truy được |
+| AC-13 | Tắt Tìm kiếm toàn kho | Tìm–thay trong Doc và lọc nội bộ Wiki/Ý tưởng vẫn hoạt động |
+| AC-14 | Sao lưu/nhập sang máy có bố cục UI khác | Bảo toàn cấu hình nghiệp vụ trong gói; không ép sao chép bố cục máy nguồn |
+
+**Chú ý:** Các ca thử này là tiêu chí nghiệp vụ rút từ quyết định; chưa thay thế bộ test hiệu năng, crash/recovery hoặc nghiệm thu schema chi tiết.
+
+---
+
+## VIII. Những phần không được xem là đã chốt trong tài liệu này
+
+Để tránh “sẹo” khi chuyển giữa các phiên thiết kế, các chủ đề sau **không được suy ra từ những quyết định vừa nêu**:
+
+| Mã / nhóm | Trạng thái hiện tại |
+|---|---|
+| **C03 phần kỹ thuật** | Chưa chốt chính sách thừa kế/override cụ thể theo Library → Story → Volume → Document/Chapter/Session, thứ tự ưu tiên và cách xử lý xung đột |
+| **C04** | Xác nhận sẽ có preset/hồ sơ sử dụng, **chưa chốt** danh sách preset cuối, ánh xạ và quy trình chuyển preset |
+| **C05** | Xác nhận hướng có policy/độ phủ kiểm tra, **chưa chốt** schema, ngưỡng, cách quét, thuật toán và mức chi tiết |
+| **C07** | Di chuyển nhiều chương, giao dịch nguyên tử, lịch sử cấu trúc và undo nhóm sẽ bổ sung trong phiên sau |
+| **C08 phần mở rộng** | Lịch sử thứ tự mục lục *đã công bố* trên từng nền tảng, edition, gỡ/đăng lại và snapshot mục lục chưa được duyệt |
+| **C09 phần UI** | Quy tắc ẩn/hiện P09 và các công cụ tiến độ, chính sách thu thập/khôi phục số liệu cá nhân khi tắt Hành trình viết chưa chốt chi tiết |
+| **B01–B05** | Năm nhóm bổ sung đặc tả/điều hướng/sao lưu tiếp tục để phiên sau |
+| **K01** | Vẫn chỉ đánh dấu chú ý: câu về cập nhật chỉ mục “trong cùng giao dịch SQLite” tại tài liệu 09 cần đối chiếu với thiết kế `workspace.sqlite3` / `index.sqlite3` trước triển khai; **chưa sửa hợp đồng kỹ thuật theo yêu cầu** |
+
+---
+
+## IX. Vị trí phản ánh quyết định vào tài liệu
+
+| Tài liệu | Các mục đã hoặc cần phản ánh |
+|---|---|
+| **Hồ sơ sáng tác và cấu hình theo giai đoạn** | M01–M04; C01/C02/C06/C10; bổ sung C03 về quyển, C08 về trạng thái Chapter/Version, C09 về ranh giới Hành trình viết |
+| **Thiết kế hợp nhất lưu trữ và sao lưu** | M01; M02/M03 giữ theo §6.1; M04; C01/C02/C06; sau này chốt lưu cấu hình Volume, tiến độ/phát hành theo Chapter/Version |
+| **09 · Đặc tả tám mô-đun** | Thư viện: C01/C02/C03; Timeline: M02/C06; Wiki: M03; Hành trình viết và tiến độ: C08/C09; tìm nội bộ: C10 |
+| **16 · Bản đồ trang và điều hướng** | P02/P03: nháp trong truyện/quyển, Volume như đơn vị sáng tác có công cụ; P07: Timeline độc lập; P04/P05/P06: tìm nội bộ; lối tra/đổi trạng thái Chapter/Version không phụ thuộc P09 |
+
+**Tình trạng đồng bộ tài liệu:** Bốn bản hiệu đính trong bộ ngày 20/11 đã phản ánh M01–M04, C01, C02, C06 và C10. **Các quyết định mới C03, C08, C09 được hợp nhất ở tài liệu này; chưa mặc nhiên tuyên bố đã được chép vào cả bốn bản hiệu đính cũ.** Khi có lượt cập nhật đặc tả tiếp theo, dùng tài liệu này làm nguồn quyết định, chỉ sửa những nơi thực sự bị ảnh hưởng.
+
+---
+
+**Kết luận chốt:** Quyển là đơn vị sáng tác đủ năng lực nhưng nằm dưới Truyện; bản thảo có thể thuộc Truyện/Quyển mà chưa thành Chương; tác giả chọn Dời/Cắt, Sao chép hoặc Trích dẫn; Timeline không phụ thuộc việc có chương; trạng thái Đã đăng theo Chapter/Version, không theo vị trí hay Hành trình viết. Bốn xung đột M01–M04 đã có hướng xử lý nhất quán. Các cơ chế cấu hình và phát hành chuyên sâu được để mở rõ ràng, không tự chốt thay tác giả.
