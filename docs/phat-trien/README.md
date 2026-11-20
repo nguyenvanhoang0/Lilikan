@@ -6,6 +6,10 @@
 
 Thư mục này lưu đề xuất xử lý, danh sách vấn đề còn mở, tài liệu rà soát và phương án sửa đổi thiết kế. Hai tài liệu hiện có cho thấy dạng nội dung có thể dùng. [Hướng xử lý vấn đề tồn đọng](../hien-hanh/Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md) · [Danh sách vấn đề chưa xử lý](../hien-hanh/Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md)
 
+## Báo cáo rà soát
+
+- [Rà soát đồng bộ và trùng lặp tài liệu](Lilikan-Ra-soat-dong-bo-va-trung-lap-tai-lieu-2026-11-20.md) · 2026-11-20 14:55 (UTC+07:00) · Sáu điểm cần đồng bộ và bốn cụm nội dung lặp.
+
 ## Mẫu thông tin đầu tài liệu
 
 Đặt ngay sau tiêu đề. Xem [hướng dẫn cập nhật tài liệu](../AGENTS.md) để ghi đúng thời điểm tạo và quan hệ giữa các tài liệu.
