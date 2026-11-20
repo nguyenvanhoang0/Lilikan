@@ -1,8 +1,8 @@
-# Lilikan · Danh mục vấn đề chưa xử lý và chờ quyết định
+# Lilikan · Việc còn mở và chờ nghiệm thu
 
-**Ngày tổng hợp:** 20/11/2026  
-**Trạng thái:** Backlog đối chiếu — **không phải bản phê duyệt thiết kế hoặc danh sách công việc đã đưa vào sprint**.  
-**Mục đích:** Gom các vấn đề còn mở sau phiên hiệu đính bốn tài liệu và sau khi chốt C03, C08, C09; tránh làm lại nội dung đã xác nhận hoặc biến phương án đề xuất thành quyết định.
+**Ngày tổng hợp và đối chiếu** 20/11/2026
+
+Backlog theo dõi phần còn cần chốt, triển khai hoặc kiểm chứng. Mỗi mã giữ căn cứ đã có để bàn giao đúng phần còn việc. [Biên bản xử lý và ca nghiệm thu](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
 ## 0. Phạm vi và nguyên tắc đọc
 
@@ -12,7 +12,7 @@ Tổng hợp từ:
 2. Bản hợp nhất [09 · Mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md), [16 · Điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md), [17 · Lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) và [18 · Hồ sơ sáng tác](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) ghi phần đã có thiết kế.
 3. [Hướng xử lý tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md) giữ các phương án và ca đề xuất.
 
-**Không mở rộng thành cuộc kiểm toán toàn dự án.** Các phần ở cuối tài liệu gồm những khoảng trống còn nêu trong bốn nguồn trên; chúng không khẳng định mọi tài liệu 01–16 đã được kiểm tra hết. Không suy ra một lựa chọn đã được phê duyệt chỉ vì nó có tên bảng, gợi ý hoặc bài thử trong nguồn.
+Phạm vi gồm thiết kế đang dùng và các việc mở phát hiện khi đối chiếu hồ sơ. Mốc giao Windows V1 theo [13](Lilikan-13-Ke-hoach-phat-trien.md).
 
 **Cách đọc trạng thái**
 
@@ -26,142 +26,106 @@ Tổng hợp từ:
 
 ## 1. Trạng thái thiết kế và phần còn mở
 
-| Mã | Nhóm | Vấn đề còn mở | Trạng thái | Mốc đề nghị |
+| Mã | Nhóm | Việc còn lại | Trạng thái | Mốc |
 |---|---|---|---|---|
-| **C03-T** | Cấu hình | Thừa kế/ghi đè Library → Story → Volume; ngoại lệ Document/Chapter/Session | Đã có thiết kế logic · Chờ DDL/duyệt chi tiết | Nền |
-| **C04** | Cấu hình | Bộ Preset/hồ sơ sáng tác, ánh xạ chức năng và cách đổi hồ sơ | Đã có mẫu đề xuất · Chờ kiểm với tác giả | Trước tích hợp |
-| **C05** | Cấu hình | Policy OFF/RECORD/WARN/CONFIRM, độ phủ, bằng chứng và kiểm tra lại | Đã có hợp đồng đề xuất · Chờ thuật toán và ca thử | Nền hợp đồng; thuật toán sau |
-| **C07** | Cấu trúc | Di chuyển hàng loạt chương/cảnh, giao dịch, lịch sử và undo nhóm | Đã có thiết kế giao dịch/lịch sử · Chờ triển khai | Nền hợp đồng nếu lưu lịch sử |
-| **C08-MR** | Phát hành | Quản lý nhiều kênh/edition, bản sửa đã đăng, thứ tự mục lục công khai khi thực sự cần | Ghi thủ công đã có thiết kế · Mở rộng chờ quyết định | Sau nền |
-| **C09-UX** | Tiến độ | Vị trí thao tác trạng thái chương và hành vi P09 khi Hành trình viết tắt | Đã có điểm vào và hành vi đọc · Chờ kiểm UI/đo | Trước tích hợp |
-| **C01-D** | Cấu trúc | DDL/quan hệ tổ chức Doc dưới Story/Volume chưa là Chapter | Đã có vị trí Doc trong thiết kế và ERD · Chờ DDL | Nền |
-| **C02-D** | Tái sử dụng | Mặc định giao diện Dời/Cắt–Sao chép–Trích dẫn, độ hạt và nguồn đổi | Đã có thiết kế ba lệnh · Chờ kiểm chi tiết | Trước tích hợp |
-| **C06-D** | Timeline | Phân đoạn/cắt cảnh–dàn ý độc lập vào Doc/Chapter, neo qua nhiều chương | Đã có thiết kế phần cảnh và neo · Chờ triển khai | Trước tích hợp |
-| **B01** | Mô-đun | Hợp đồng chung hồ sơ công cụ + chính sách kiểm tra | Đã có hợp đồng logic · Chờ tích hợp | Nền/Trước tích hợp |
-| **B02** | Điều hướng | Lối cấu hình theo Truyện/Quyển, xem giới hạn và trạng thái rà | Đã có điểm vào · Chờ triển khai và kiểm UI | Sau hợp đồng C03/C05 |
-| **B03** | Tài liệu | Trang/phạm vi cho tư liệu, bách khoa, ảnh độc lập, nháp phi chương | Đã có điểm vào và phạm vi · Chờ triển khai | Trước tích hợp |
-| **B04** | Trải nghiệm | Luồng bật nâng cao trên kho có dữ liệu cũ và hàng đợi rà liên mô-đun | Đã có luồng rà đề xuất · Chờ kiểm tải và trải nghiệm | Sau C05 |
-| **B05** | Sao lưu | Gói phục hồi **toàn bộ Thư viện** nhiều truyện và dữ liệu chung | Đã có thiết kế gói và lối vào · Giao sau nền | Nền hợp đồng gói; giao diện sau |
-| **K01** | Hạ tầng | Biên giao dịch nguồn và chỉ mục FTS | Đã đồng bộ 09/17 · Chờ kiểm ngắt và thử lại | Trước triển khai FTS |
-| **O01** | Phạm vi | Worldbuilding chỉ có dữ liệu chung: Story không Chapter hay collection cấp Library | Đã có phương án Truyện 0 Chương · Chờ kiểm tình huống | Trước mô hình Library/Volume cuối |
-| **O02** | Gợi ý | Khi nào gợi ý bật công cụ; tần suất, từ chối, chống phiền | Đã có phương án · Chờ thử với tác giả | Sau nền |
-| **O03** | Phát hành | Ranh giới phần phải thiết kế nền từ đầu với phần triển khai hậu V1 | Đã có mốc trong thiết kế · Chờ khóa phạm vi giao | Trước khóa sprint |
-| **T01** | Hạ tầng | DDL/migration/retention/cứu đệm và tham số lưu/gói/chẩn đoán | Chờ đo/thiết kế chi tiết | Nền + Đo |
-| **T02** | Chất lượng | Bộ thử Windows, ngưỡng hiệu năng, crash, sao lưu, truy vấn, độ phủ đo | Chờ nghiệm thu | Trước beta/phát hành |
-
-> **Cập nhật quan trọng so với biên bản đầu:** C03 không còn là câu hỏi “Quyển có giống Truyện không?” — điều này **đã chốt**. C08 không còn là câu hỏi “Đã đăng có gắn với vị trí không?” — câu trả lời là **không**. C09 không còn là câu hỏi “Đã đăng thuộc Hành trình viết không?” — câu trả lời là **không**. Chỉ các nhánh hậu tố **-T / -MR / -UX** còn mở.
+| **C03-T** | Cấu hình | Kiểm khóa, quyền, ngoại lệ và xuất/nhập với giá trị cấp cha khác nhau | Đã có thiết kế logic · Chờ DDL và thử | Nền |
+| **C04** | Cấu hình | Thử ba mẫu, mức phù hợp và đổi mẫu trên Truyện/Quyển có tùy chỉnh | Đã có mẫu thử · Chờ thử với tác giả | Trước tích hợp |
+| **C05** | Cấu hình | Chốt các quy tắc thực cung cấp, ngưỡng cảnh báo và độ phủ theo dữ liệu | Đã có hợp đồng · Chờ thuật toán/kiểm tải | Nền, kiểm theo đợt |
+| **C07** | Cấu trúc | Triển khai dời nhóm, thử lỗi/đồng thời/hoàn tác và vùng tác động | Đã có giao dịch/lịch sử logic · Chờ triển khai | Nền hợp đồng, dời nhóm sau nền |
+| **C08-MR** | Phát hành | Thử ghi thủ công theo đúng bản. Chọn phạm vi nhiều kênh/edition và gỡ, đăng lại theo nhu cầu | Đã có thiết kế cốt lõi · Chờ nghiệm thu và mở rộng | Sau nền |
+| **C09-UX** | Tiến độ | Thử quyền, đường vào, quay lại từ P02/P03/P04 và thống kê bật/tắt | Đã có thiết kế · Chờ kiểm UI và dữ liệu | Trước tích hợp |
+| **C01-D** | Cấu trúc | DDL, migration kho cũ, kiểm một vị trí Doc chính theo ngữ cảnh | Đã có quan hệ logic · Chờ DDL | Nền |
+| **C02-D** | Tái sử dụng | Kiểm kéo thả, menu, clipboard, đổi quyền và mở neo trích dẫn | Đã có thiết kế ba lệnh · Chờ thử | Trước tích hợp |
+| **C06-D** | Timeline | Thử phân bổ, giữ nguồn Dàn ý/Bản văn, mất neo và hoàn tác | Đã có hợp đồng neo · Chờ triển khai | Trước tích hợp |
+| **B01** | Mô-đun | Tích hợp mã công cụ, cấu hình và policy ở các mô-đun được giao | Đã có hợp đồng logic · Chờ tích hợp | Nền hợp đồng |
+| **B02** | Điều hướng | Thử cấu hình, độ phủ, thiếu nguồn và đường vào Cần xử lý | Đã có điểm vào · Chờ kiểm UI | Sau C03-T/C05 |
+| **B03** | Tài liệu | Dựng danh mục tư liệu, thử Doc/ảnh độc lập và mở ảnh nhúng | Đã có phạm vi và điểm vào · Chờ triển khai | Trước tích hợp |
+| **B04** | Trải nghiệm | Đo rà lại và tạm dừng trên kho cũ có dữ liệu lớn | Đã có luồng · Chờ thử tải và UX | Sau C05 |
+| **B05** | Sao lưu | Thử phục hồi kho nhiều Truyện/Dùng chung/cấu hình ở đúng mốc | Đã có thiết kế · Chờ triển khai và kiểm tải | Sau nền |
+| **K01** | Hạ tầng | Thử ngắt giữa commit nguồn/FTS, thử lại và kết quả cũ | Đã đồng bộ đặc tả · Chờ thử | Khi FTS chạy |
+| **O01** | Phạm vi | Thử tạo và mở thế giới, hai Quyển 0 Chương và nguồn Dùng chung | Đã có phương án · Chờ kiểm tình huống | Theo mô-đun |
+| **O02** | Gợi ý | Thử tín hiệu, nhịp và mức độ làm phiền với tác giả | Đã có phương án thử · Chờ dữ liệu sử dụng | Sau nền |
+| **O03** | Phát hành | Khóa đợt giao theo luồng có đủ tính năng và ca nghiệm thu | Đã có ranh giới trong 13 · Chờ quyết định phát hành | Trước khóa đợt |
+| **T01** | Hạ tầng | DDL/migration, retention, cứu đệm, tham số gói và chẩn đoán | Chờ triển khai và đo | Nền và theo đợt |
+| **T02** | Chất lượng | Nghiệm thu Windows, tải, phục hồi và chất lượng số đo | Chờ bản chạy | Trước beta/phát hành |
 
 ---
 
 ## 2. Cấu hình thích ứng và bộ kiểm tra
 
 ### C03-T — Thừa kế cấu hình đa cấp
-**Trạng thái hiện tại** · Đã có thiết kế logic. Truyện giữ mặc định đã nhận, Quyển ghi đè theo từng khóa. Cần chốt khóa vật lý, migration, quyền và ca xuất/nhập giữa hai Truyện. [17 §4.1 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [ERD §2.2 · tạm hoãn](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md)
 
-**Đã chốt, không thảo luận lại:** Quyển là đơn vị sáng tác có khả năng công cụ tương đương Truyện, nhưng do Truyện cha quản lý; có thể có nháp, Timeline, Wiki, Ý tưởng, tiến độ riêng; cấu hình nghiệp vụ dự án phải được sao lưu cùng dữ liệu.
+**Thiết kế hiện hành.** Truyện giữ bộ mặc định đã nhận. Quyển kế thừa và chọn mức riêng từng khóa. Doc/Chapter có ngoại lệ kèm căn cứ. Máy và phiên giữ lựa chọn cục bộ. [17 §4.1](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#thiet-lap-theo-pham-vi)
 
-**Cần chốt:**
-1. Những loại cài đặt nào kế thừa từ Library sang Story rồi Volume: mức mô-đun, feature, chính sách kiểm tra, khả năng hiện/ẩn?
-2. Volume có thể đổi **mức mô-đun** hay chỉ policy/hiển thị? Khi nguồn Wiki/Timeline chung bị tắt ở một quyển, được phép đọc dữ liệu chung theo điều kiện nào?
-3. Document/Chapter có cho ngoại lệ cục bộ hay chỉ ghi lý do bỏ qua một quy tắc cụ thể? Session được tạm ẩn thông báo đến đâu?
-4. Cách tính **giá trị hiệu lực**, thứ tự ưu tiên override, hiển thị nguồn thừa kế, xử lý lệch khi một cảnh liên kết nhiều quyển.
-5. Dời Doc sang quyển khác: giữ override đã xác nhận hay tính lại theo nơi mới? Khi xuất riêng một quyển/truyện cần đóng gói những giá trị kế thừa nào?
-
-**Phương án đang được đề nghị, chưa duyệt:** Library → Story → Volume, chỉ lưu giá trị khác cấp cha; ngoại lệ Document/Chapter hạn chế theo quy tắc có lý do; Session không thay chính sách bền. **Không áp dụng mặc định trước khi chốt.**
-
-**Đầu ra cần có:** ma trận `loại cấu hình × cấp áp dụng`, thuật toán resolution/ưu tiên, hợp đồng lưu/nhập, ca kiểm chuyển nơi và hai quyển dùng cùng nguồn.
+**Còn cần làm.** Khóa vật lý và migration, kiểm quyền đọc nguồn chung và cạnh tranh khi đổi cấu hình. Thử xuất/nhập một Quyển sang Truyện có mặc định khác và dời Doc có ngoại lệ theo nguồn đang dùng.
 
 ### C04 — Preset và hồ sơ sáng tác
-**Trạng thái hiện tại** · Đã có ba mẫu đề xuất và luồng xem trước/hoàn tác. Cần kiểm ánh xạ và trải nghiệm đổi mẫu với tác giả. [18 §3 và §7](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
 
-**Chưa chốt:** tên/số preset cuối cùng; mỗi preset thay đổi visibility, module level và policy nào; trải nghiệm khi tạo Truyện/Quyển; chuyển preset có ghi đè tùy chỉnh đã đặt không; có cho trộn nhóm tác giả và khôi phục cấu hình trước không.
+**Thiết kế hiện hành.** Ba mẫu thử, bảng ánh xạ, đổi mẫu có xem trước, giữ tùy chỉnh theo mặc định và hoàn tác theo lượt. [18 §3, §7](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
 
-Các tên **Viết tự do / Lập kế hoạch / Kết hợp** trong tài liệu hồ sơ là **đề xuất**, không tự coi là danh sách cuối. Preset không được xóa dữ liệu, đổi ID hoặc tự chuyển Doc thành Chapter.
-
-**Đầu ra sau này:** bảng preset → feature/cấu hình mặc định, quy tắc chuyển và nghiệm thu.
+**Còn cần làm.** Thử tên, lựa chọn mặc định và độ phù hợp với người viết tự do, người lập kế hoạch, người kết hợp. Kiểm khả năng bỏ qua, áp mẫu ở Quyển và phục hồi tùy chỉnh.
 
 ### C05 — Policy, validation coverage và tác động
-**Trạng thái hiện tại** · Đã có hợp đồng policy và độ phủ ở mức thiết kế. Cần chốt bộ kiểm theo mô-đun, ngưỡng và ca biết nguồn đã đổi. [17 §6.7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-**Đã chốt:** kiểm tra nội dung tùy chọn tách khỏi bảo vệ dữ liệu bắt buộc (M04); không có dữ liệu ≠ không có lỗi; tắt tính năng không xóa kết quả/lịch sử.
+**Thiết kế hiện hành.** Kiểm tra tùy chọn có policy `OFF/RECORD/WARN/CONFIRM`, dấu nguồn và kết luận theo căn cứ. Bảo vệ bắt buộc do lõi áp. [17 · Quy tắc và độ phủ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#ra-noi-dung-va-do-phu)
 
-**Chưa chốt:**
-1. Rule registry, điều kiện nguồn, phạm vi chạy và cấp độ `OFF/RECORD/WARN/CONFIRM` theo loại quy tắc.
-2. Ngưỡng cảnh báo/xác nhận dựa trên mức chắc chắn, số quan hệ, vùng ảnh hưởng và thao tác thực tế.
-3. Các trạng thái coverage: chưa có nguồn, chưa quét, hợp lệ trong phạm vi, nghi ngờ, xung đột, ngoại lệ được tác giả chấp nhận; điều kiện kết quả trở nên lỗi thời.
-4. Quét nền lần đầu trên kho lớn, tạm dừng/tiếp tục, retry, đồng bộ dấu nguồn; giới hạn không cản trở phiên viết.
-5. Xung đột giữa policy cấp Story/Volume/ngoại lệ và cách hiển thị giải thích “vì sao bị cảnh báo”.
-
-**Đầu ra:** RuleDefinition/RulePolicy/ValidationRun/Result hoặc mô hình tương đương **sau đối chiếu bảng hiện có**, luồng xử lý và ma trận ca thử. Tên bảng hiện chỉ là ví dụ, chưa là DDL.
+**Còn cần làm.** Chọn bộ quy tắc thực giao với từng mô-đun. Thử ngưỡng theo độ chắc, số quan hệ và vùng tác động, thiếu nguồn, kết quả lỗi thời, ngoại lệ và rà lại sau tạm dừng. Đo trên kho lớn trong lúc tác giả đang viết.
 
 ---
 
 ## 3. Cấu trúc sáng tác, di chuyển, cảnh và trích dẫn
 
 ### C01-D — Nháp ở Story/Volume chưa phải Chapter
-**Trạng thái hiện tại** · Đã có vị trí trực tiếp `doc_placements`, quan hệ cấu thành Chương và bất biến một vị trí chính theo nhánh. Cần kiểm DDL, kho cũ và giao dịch chuyển đổi. [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [ERD §2 · tạm hoãn](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md)
 
-Cần mô tả bảng quan hệ tổ chức Doc ở Story hoặc Volume không qua `chapter_docs`, thứ tự hiển thị, quyền sở hữu, trường hợp một Doc tham gia nhiều bộ sưu tập, chuyển từ nháp sang Chapter theo lệnh riêng và ranh giới chuyển chủ sở hữu với chỉ gắn/đặt chỗ. Tránh tự tạo chương khi đưa nháp vào truyện.
+**Thiết kế hiện hành.** `doc_placements` đặt Doc trực tiếp theo ngữ cảnh. `chapter_docs` ghi Doc cấu thành Chương. Dời giữ ID và tạo Chương là lệnh riêng. [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+
+**Còn cần làm.** DDL, migration vị trí cũ, đúng chủ sở hữu khi dời, danh sách phụ tham chiếu cùng Doc và hoàn tác giao dịch tạo Chương khi lỗi.
 
 ### C02-D — Quy tắc Dời/Cắt, Sao chép, Liên kết trích dẫn
-**Trạng thái hiện tại** · Đã có hợp đồng Dời/Cắt, Sao chép và Liên kết trích dẫn. Còn kiểm trải nghiệm, thay đổi quyền, nguồn mất hoặc đổi và các ca mở lại revision ghim. [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-Cần thiết kế: mặc định/điểm chọn thao tác trong kéo thả, menu, clipboard; một Doc/đoạn/cảnh có thể được trích ở độ hạt nào; lưu `source_revision` hay luôn trỏ đầu mới; khi nguồn sửa/xóa/dời/đổi quyền thì trích dẫn ra sao; cách hiển thị liên kết hỏng; lịch sử và undo cho từng kiểu. **Giữ nguyên ba ý nghĩa đã chốt:** dời giữ ID; bản sao độc lập có ID mới và nguồn gốc; liên kết không nhân bản nội dung.
+**Thiết kế hiện hành.** Dời giữ ID, sao cấp ID và dấu nguồn, trích đoạn giữ revision và neo. Tham chiếu Doc thường mở bản chính. [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) · [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+
+**Còn cần làm.** Thử lối kéo/thả, menu và clipboard. Kiểm nguồn sửa, xóa, dời, đổi quyền, mất neo và mở lại revision đã ghim. Kiểm lịch sử và hoàn tác của từng lệnh.
 
 ### C06-D — Cảnh/dàn ý độc lập và phân bổ vào chương
-**Trạng thái hiện tại** · Đã có thiết kế Scene độc lập, nhiều phần neo và giữ Scene ID khi tách văn bản. Còn kiểm phân bổ, mất neo, giao dịch và hoàn tác. [09 · Timeline](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-05) · [17 §6.1](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-Cần chọn mô hình cảnh/`scene_parts` và neo để: tạo 20 cảnh khi 0 Chapter/Doc; một dàn ý dài được cắt thành nhiều chương; cảnh trải hai hay nhiều chương; nhiều cảnh chồng đoạn; đoạn dàn ý chưa phân bổ vẫn ở Timeline; chia/gộp Doc không làm mất cảnh; đổi thứ tự kể không đổi chronology. Xác định tác động của các thao tác đến mốc tiết lộ và căn cứ lịch sử.
+**Thiết kế hiện hành.** Cảnh có ID trước Doc/Chapter. Phần cảnh có vai trò neo Dàn ý và Bản văn, với vị trí kể lấy từ Bản văn. Cảnh giữ ID khi tách phần. [09 · Timeline](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-05) · [17 §6.1](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#neo-va-phan-canh)
+
+**Còn cần làm.** Thử 20 cảnh trước Chương, phân bổ một phần qua nhiều Doc/Chương, cảnh chồng đoạn, mất neo và gắn lại từng vai trò. Kiểm hoàn tác, phần chưa phân bổ và mốc tiết lộ/hồ sơ lịch sử sau đổi thứ tự kể.
 
 ### C07 — Di chuyển nhiều chương/cảnh trong một thao tác
-**Trạng thái hiện tại** · Đã có thiết kế lệnh dời nhóm trong cùng Truyện và nhánh, lịch sử trước–sau, chống lặp và hoàn tác. Còn chốt DDL, triển khai và thử xung đột sau khi xem trước. Dời Chương qua Truyện thuộc đợt xử lý dự án. [17 §5.5](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-Cần chốt chọn nhóm rời rạc hay liên tiếp, có thể vượt Volume/Story hay không, giữ thứ tự nội bộ hay do người dùng chọn, giao dịch nguyên tử và rollback, một bước undo/redo, ảnh hưởng Arc/Scene/neo/đã đăng, log thay đổi cấu trúc hoặc snapshot theo mốc, khóa thao tác đồng thời và hiệu năng vùng ảnh hưởng. **Không tự chuyển sự kiện Timeline khi đổi vị trí Chapter.**
+**Thiết kế hiện hành.** Nhóm liền hoặc rời trong cùng Truyện/nhánh giữ thứ tự tương đối. Lõi ghi cả nhóm và lịch sử trước–sau trong một giao dịch có chống lặp. Dời Chapter qua Truyện thuộc đợt xử lý dự án. [17 §5.5](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+
+**Còn cần làm.** Khóa dữ liệu và kiểm lại vùng ảnh hưởng khi có thay đổi sau xem trước. Thử lỗi giữa giao dịch, thử lại và hoàn tác/làm lại một lượt. Kiểm Arc/Scene, neo, mốc thế giới và bản đã đăng. Đo chi phí khi dời nhóm lớn.
 
 ---
 
 ## 4. Tiến độ, phát hành và Hành trình viết
 
 ### C08-MR — Quản lý bản phát hành ngoài trạng thái Đã đăng
-**Trạng thái:** Chỉ còn phần mở rộng · Chờ chốt nhu cầu.
 
-**Đã chốt:** “Đã đăng” gắn với **Chapter + Version/Revision**, không với thứ tự/Chapter number; có thể Chương 8 đã đăng còn Chương 7 chưa; đảo mục lục nội bộ không sửa bản đăng; trạng thái không thuộc Hành trình viết.
+**Thiết kế hiện hành.** Tác giả ghi thủ công cho đích mặc định. Đăng công khai gắn Chapter/Version/Revision và đích. Xuất tệp, chia sẻ đọc thử hoặc gửi biên tập có bản ghi riêng. Lần đã xác nhận mà thiếu mốc có trạng thái chờ gắn bản. [09 · Tiến độ tác phẩm](Lilikan-09-Dac-ta-8-mo-dun.md#tien-do-phat-hanh) · [17 §5.5](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-**Còn mở:**
-1. Có quản lý nhiều kênh (Royal Road, kênh khác), edition và ngôn ngữ riêng từ giai đoạn nào?
-2. Phân biệt **đăng công khai**, **gửi độc giả đọc thử** và **chia sẻ cho biên tập viên** ra sao? Những tình huống này có thể cần bản ghi khác nhau, không mặc nhiên gộp vào “Đã đăng”.
-3. Gỡ đăng, đăng lại, thay revision đã đăng, đổi tựa, đổi số hiển thị và một Chapter có các bản công bố khác nhau theo kênh.
-4. Chỉ khi thực sự cần đối chiếu mục lục trên kênh công bố: có lưu vị trí từng lần đăng, log thay đổi hay snapshot ở mốc quan trọng? **Không dùng mục lục công khai làm nguồn chân lý cho nhãn Đã đăng.**
-5. Tác giả tự ghi lần đăng hay có cơ chế tích hợp nền tảng trong tương lai?
-
-**Đầu ra:** định nghĩa các loại publication/share record, luồng cập nhật công khai, ca thử một Chapter đăng nhiều kênh và v2 đã đăng/v3 chưa đăng. Không có quyết định bắt buộc xây lịch sử đầy đủ mục lục công khai trong V1.
+**Còn cần làm.** Nghiệm thu v2 đã đăng/v3 đang sửa và ghi lần đăng gặp thiếu revision hoặc nhiều Doc. Chọn khi nào giao nhiều kênh, edition, mốc gỡ/đăng lại, thay bản, đối chiếu tiêu đề/thứ tự công khai và tích hợp nền tảng. Các mở rộng được chọn sau khi có nhu cầu cùng ca thử theo nhánh, ngôn ngữ và đích.
 
 ### C09-UX — Hành trình viết khi tắt
-**Trạng thái hiện tại** · Thiết kế để lõi dự án ghi tiến độ qua P02/P03/P04, P09 đọc và dẫn tới nguồn. Còn thử điểm vào khi theo dõi tắt và quy tắc đo trên bản chạy. [16 · Điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
 
-**Đã chốt:** trạng thái Xong nháp/Đã biên tập/Sẵn sàng đăng/Đã đăng thuộc nghiệp vụ Chapter/Version; **Hành trình viết chỉ đọc để tổng hợp**, không sở hữu nhãn Đã đăng. Tắt Hành trình viết không xóa/khóa các trạng thái đó.
+**Thiết kế hiện hành.** P09 ẩn điểm vào ở phạm vi tắt theo dõi và chỉ đọc tiến độ. P10 mở lịch sử cá nhân để đọc/xuất/xóa. Lõi dừng ghi hoạt động mới theo phạm vi, các khoảng tắt được báo chưa đo. P02/P03/P04 tiếp tục cho thao tác tiến độ theo quyền. Lịch dự kiến thuộc Tiến độ khi tính năng đã giao. [16 · Điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md) · [09 · Tiến độ](Lilikan-09-Dac-ta-8-mo-dun.md#tien-do-phat-hanh)
 
-**Cần chốt:**
-1. Khi tắt Hành trình viết, P09 ẩn hoàn toàn, mở đọc lịch sử, hay hiện một trang tối giản?
-2. Chỗ thao tác tiến độ/chọn version/ghi lần đăng ở P02/P03/P04, không phụ thuộc P09; đường quay lại và quyền sửa.
-3. Dừng những loại đo nào (thời lượng gõ, phiên, mục tiêu, thói quen)? Dữ liệu đã có được giữ/xóa/xuất riêng thế nào? Không tự dựng thời gian chưa từng đo.
-4. Có cho dùng tính năng lịch đăng mà không bật thống kê cá nhân không? Tách tiến độ tác phẩm và theo dõi hành trình đến mức nào?
-
-**Đầu ra:** bảng module OFF → tính năng còn dùng, sơ đồ điều hướng cập nhật, quy tắc dữ liệu cục bộ và bài thử bật/tắt.
+**Còn cần làm.** Thử đường vào/quay lại, chọn đúng revision, giữ vị trí, quyền sửa và tiến độ sau tắt/bật. Kiểm khép phiên đang ghi, dữ liệu cũ, xuất/xóa riêng và lịch dự kiến khi tắt theo dõi.
 
 ---
 
 ## 5. Phần bổ sung B01–B05
 
-| Mã | Việc sẽ bổ sung | Điều kiện cần trước | Tài liệu/đích bị ảnh hưởng |
-|---|---|---|---|
-| **B01** | Hợp đồng WorkProfile/FeatureDefinition/FeatureOverride và Policy/coverage dùng chung; loại bỏ trùng giữa registry và lõi | C03-T, C04, C05 | Thiết kế lưu trữ, 09, ERD/registry khi mở lại |
-| **B02** | Lối vào cấu hình theo Truyện/Quyển, lý do chức năng tắt/thiếu nguồn, mức phủ rà và “Cần xử lý” | C03-T, C05 | 16 P02/P03/P10 và trang phụ |
-| **B03** | Danh mục/trang phụ cho bản thảo phi chương, dàn ý, bách khoa, ghi chú nghiên cứu, ảnh/tài nguyên độc lập; phân biệt ảnh nhúng trong Doc với ảnh thuộc bộ sưu tập | C01-D, C02-D | 09 Thư viện/Soạn thảo, 16 P01–P04, lưu trữ |
-| **B04** | Luồng bật Nâng cao khi đã có dữ liệu: giải thích ảnh hưởng, chọn quét cũ/quét dần/chỉ kiểm tra mới, không gắn nhãn hợp lệ giả, hàng đợi rà đa mô-đun | C05, C03-T | 09, 16, lưu trữ/trạng thái |
-| **B05** | Hợp đồng gói **toàn Thư viện** gồm nhiều Truyện, các bản thảo độc lập, đối tượng Dùng chung, tham chiếu chéo và cấu hình nghiệp vụ; phân biệt gói toàn thư viện với gói từng truyện hiện có | C03-T, C01-D, hợp đồng sao lưu | Thiết kế lưu trữ §7; 16 P01/P10 |
-
-16 đã mô tả điểm vào cấu hình và tư liệu. 17 đã có hợp đồng logic về cấu hình, rà nền và gói Toàn Thư viện. Nền Windows V1 tự sao lưu Truyện hoặc mục cấp Thư viện. Công cụ phục hồi Toàn Thư viện nhiều Truyện đi theo đợt sau và cần thử tải, khôi phục cùng mốc trên kho trống. [16 · Điểm vào](Lilikan-16-Ban-do-trang-va-dieu-huong.md) · [17 §4, §6 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+| Mã | Nguồn thiết kế | Việc còn lại |
+|---|---|---|
+| **B01** | [17 §4.1, §6.7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) | Tích hợp registry, policy, mã phiên bản và độ phủ qua các mô-đun dùng chung. |
+| **B02** | [16 · Công cụ và kiểm tra](Lilikan-16-Ban-do-trang-va-dieu-huong.md) | Kiểm thao tác theo Truyện/Quyển, lý do thiếu nguồn và việc quay về từ Cần xử lý. |
+| **B03** | [16 · Bản thảo và Tư liệu](Lilikan-16-Ban-do-trang-va-dieu-huong.md) | Dựng danh sách, thử Doc/tư liệu/ảnh độc lập và vị trí ảnh nhúng. |
+| **B04** | [17 §4, §6.7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) | Thử ba chế độ rà, dấu chưa rà, quét tiếp và độ trễ trong kho đã có dữ liệu. |
+| **B05** | [17 §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) | Dựng/đọc gói Toàn Thư viện, thử nhiều Truyện, dữ liệu Dùng chung, cấu hình, dung lượng và phục hồi tại cùng mốc. |
 
 ---
 
@@ -193,24 +157,26 @@ Các mục dưới đây là **vấn đề chưa được quyết định đầy
 Thiết kế dùng Truyện có 0 Chương cho thế giới có quyền sở hữu riêng. Quyển có thể chứa cảnh dự kiến. Kho dùng cho nhiều Truyện có thể dùng phạm vi Dùng chung và tham chiếu theo quyền. Còn thử điểm khởi tạo và khả năng tra cứu khi chưa có bản văn. [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [18 · Hồ sơ sáng tác](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
 
 ### O02 — Gợi ý bật chức năng theo tình huống
-Hồ sơ §7 và §14 mới đề xuất gợi ý khi có nhiều nháp/quan hệ/có bản đã đăng. Cần chọn điều kiện kích hoạt, cách nhớ việc từ chối, mức không làm phiền, thu thập tín hiệu cục bộ và đánh giá với tác giả thật. Không tự đổi cấu hình khi chỉ thấy dữ liệu nhiều lên.
+
+**Thiết kế hiện hành.** Gợi ý theo ngữ cảnh sử dụng, cho Để sau hoặc Bỏ gợi ý này, áp cấu hình khi tác giả xác nhận. [18 §7](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
+
+**Còn cần làm.** Kiểm tín hiệu phù hợp, thời gian nhắc lại, hành vi từ chối và cảm nhận gián đoạn với tác giả thật. Giữ mốc thử riêng với mặc định đã nghiệm thu.
 
 ### O03 — Khóa phạm vi MVP và thời điểm ghép các đề xuất mới
-Hồ sơ §11, §14 và lưu trữ §10 phân biệt nền V1 với mở rộng. Cần thống nhất các yêu cầu phải **thiết kế schema sẵn** nhưng có thể **chưa triển khai UI/logic**, đặc biệt Volume như đơn vị sáng tác, nháp trong Story, policy registry, publication revision và lịch sử cấu trúc. Các đề xuất P0/P1 của Hồ sơ không mặc nhiên thay kế hoạch 13–15.
+
+**Thiết kế hiện hành.** 13 giữ phạm vi giao Windows V1. 17 giữ hợp đồng phải thiết kế sớm. 14–15 giữ phụ thuộc và thứ tự công việc. [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) · [17 §10](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+
+**Còn cần làm.** Kiểm luồng đã chạy và kết quả nghiệm thu trước khi khóa đợt giao. Những phần nhiều khung, nhiều đích, rà nâng cao và Toàn Thư viện đi theo đợt có mô-đun và dữ liệu thử tương ứng.
 
 ---
 
-## 8. Thứ tự xử lý để hạn chế nợ kỹ thuật
+## 8. Thứ tự triển khai và nghiệm thu
 
-**Đợt A — Chốt hợp đồng nền trước khi đóng ERD/DDL:** `C01-D → C03-T → (phần tối thiểu C05) → C07 về log lịch sử tối thiểu → B05 phạm vi gói`. Nghiệm thu K01 khi FTS hoạt động. Các mục này tác động tới ID, quyền ghi, đối tượng/quan hệ, sao lưu hoặc khả năng kiểm tra lại.
+- **Nền.** DDL và migration của vị trí Doc, cấu hình, lưu bền, lịch sử dời và gói theo phạm vi. Kiểm K01 khi FTS hoạt động.
+- **Tích hợp.** Bản thảo/tư liệu, các điểm vào Truyện–Quyển, phần cảnh, dời nhóm, tiến độ/lần đăng và rà theo phạm vi. Mỗi luồng bám ca đã nêu theo mã.
+- **Đo và mở rộng.** Chốt ngưỡng T01–T02, thử preset/gợi ý và chọn các khả năng phát hành mở rộng qua dữ liệu tác giả.
 
-**Đợt B — Chốt chức năng và điểm vào trước khi nối các mô-đun:** `C02-D, C06-D, C09-UX, B03, B02, B04` theo các phụ thuộc tương ứng; hoàn thiện luồng thao tác mà không tạo logic riêng cho mỗi trang.
-
-**Đợt C — Quyết định khi có bản chạy và nhu cầu xác thực:** `C04`, phần phân tích sâu của `C05`, `C08-MR`, `O01–O03`, các tham số `T01–T02`. Mốc thực tế cần ghép lại kế hoạch phát triển 13–15, không coi thứ tự trong bảng này là lịch phát hành đã duyệt.
-
-### Mẫu thông tin cho mỗi lần chốt sau
-
-Khi giải quyết một mục, ghi tối thiểu: **mã vấn đề · câu hỏi · phương án chọn · phạm vi ảnh hưởng · chủ sở hữu dữ liệu/lệnh · ca biên · bài thử · tài liệu cần đồng bộ · trạng thái**. Nếu chỉ chốt nguyên tắc, giữ các hạng mục triển khai dưới cùng mã với hậu tố rõ ràng thay vì đóng toàn bộ vấn đề.
+Mỗi lần cập nhật ghi mã, tài liệu có thẩm quyền, phần đã xử lý, ca thử và điều kiện còn phải đạt. Mốc thực tế theo kế hoạch 13–15.
 
 ---
 

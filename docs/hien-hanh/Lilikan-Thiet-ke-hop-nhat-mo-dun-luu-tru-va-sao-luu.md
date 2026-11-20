@@ -65,6 +65,19 @@ Lõi dự án kiểm một vị trí chính qua hai đường Doc trực tiếp 
 
 Một dự án thế giới có quyền sở hữu riêng dùng Truyện có 0 Chapter. Cảnh dự kiến có thể nằm trong Quyển của Truyện đó. Kho dữ liệu dành cho nhiều Truyện dùng phạm vi Dùng chung, với quan hệ tham chiếu đúng quyền. Khi dọn một tài nguyên khỏi danh mục, kho tài nguyên xét mọi lần nhúng, lần đăng và mốc ghim trước khi dọn byte.
 
+<a id="vi-tri-cong-cu-theo-quyen"></a>
+
+### 2.4. Vị trí Ý tưởng, Wiki và cảnh dự kiến theo Quyển
+
+| Đối tượng | Quan hệ logic | Khi chưa xếp Quyển |
+|---|---|---|
+| Ý tưởng hoặc hồ sơ Wiki của Truyện | Vị trí tùy chọn theo `(context_id, idea_id)` hoặc `(context_id, profile_id)`, trỏ tới `volume_id` | Được duyệt ở phạm vi gốc theo quyền. Bản ghi cũ thiếu vị trí Quyển đi theo đường này |
+| Cảnh dự kiến | `scenes(context_id, scene_id)` có `volume_id` tùy chọn cho vị trí lập kế hoạch | Nhóm cảnh dự kiến thuộc ngữ cảnh Truyện hoặc Thư viện, kể cả khi chưa có bản văn |
+
+Ý tưởng và Wiki giữ ID và phạm vi sở hữu trong `objects`. Cảnh lấy Truyện cha từ ngữ cảnh. Chỉ xếp Quyển khi ngữ cảnh, Quyển và chủ sở hữu của mục cùng một Truyện. Kiểm các điều kiện cùng lệnh ghi và khi nhập. Lõi dự án cung cấp quan hệ cha, quyền và ngữ cảnh. Mô-đun sở hữu ghi vị trí của đối tượng.
+
+Danh sách tại Quyển lấy mục đặt ở Quyển và nguồn Truyện cha được phép đọc theo phạm vi hoặc liên kết. Mục dùng chung cấp Thư viện đi qua quan hệ và quyền của `scope_shared_refs`. Kết quả giữ ID gốc và hiện nguồn. Quan hệ dùng ý tưởng, liên kết Wiki và neo đoạn là dữ kiện riêng. Cảnh dự kiến có vị trí lập kế hoạch độc lập với Chương. Nếu phần cảnh được kể ở Quyển khác, lối đọc từ phần cảnh cho biết Quyển nơi đoạn văn được kể. Gói sao lưu lấy vị trí cùng ID, ngữ cảnh và phụ thuộc trong phạm vi đã chọn.
+
 ## 3. Ranh giới mô-đun và nhóm bảng
 
 Lõi dùng chung có các dịch vụ dự án, Doc, quan hệ định danh, neo, quyền sửa, nhập–xuất, sao lưu và điều phối tác vụ. Mô-đun gọi lệnh nghiệp vụ và lấy dữ liệu qua hợp đồng đọc có nêu phạm vi, ngữ cảnh, mốc và quyền. Chỉ chủ sở hữu bảng hoặc dịch vụ được giao trách nhiệm ghi mới thay đổi dữ liệu. Với lệnh liên mô-đun, lõi điều phối các bộ ghi trong cùng giao dịch SQLite nghiệp vụ.
@@ -93,6 +106,8 @@ Trước khi triển khai một nhóm bảng, chủ sở hữu khai báo khóa, 
 - Lưu trữ hoặc xóa mềm giữ ID, mốc và căn cứ. Danh sách đang dùng và các phép tra áp dụng cả vòng đời lẫn quyền. Gỡ liên kết hiện hành đi qua mô-đun sở hữu, giữ căn cứ lịch sử còn được ghim. Khôi phục kiểm lại phạm vi, quyền và khóa nghiệp vụ trước khi đưa đối tượng về luồng đang dùng. Dọn vật lý sau khi hết điều kiện giữ áp dụng cùng quy tắc với Doc và ảnh ở mục 5. Đầu mút cần nhận ra từ lịch sử hoặc gói chọn phần có thể giữ dấu tối thiểu với ID và loại.
 
 ## 4. Cấu hình và chuyển mức
+
+<a id="thiet-lap-theo-pham-vi"></a>
 
 ### 4.1. Thiết lập nghiệp vụ, giá trị hiệu lực và tùy chọn máy
 
@@ -172,9 +187,9 @@ Mốc tham chiếu của kiểm kê ban đầu là **23 nhóm nền Windows V1**
 
 Phần vật lý nên dùng khóa ngoại đến bản ghi được bảo vệ nếu đích bắt buộc có trong kho. Với gói chọn phần, đích ngoài phạm vi được biểu diễn qua tham chiếu có loại và trạng thái thiếu được kê khai. Với đầu làm việc, nội dung bắt buộc và ảnh cần mở trong gói đầy đủ, thiếu đích là lỗi toàn vẹn.
 
-**Ba lối mở.** Mở thường dùng bản chính của ngữ cảnh. Khi chưa đặt bản chính, chọn tip mới nhất theo quy tắc 09. Viết tiếp lấy bản làm việc và phục hồi vị trí cục bộ nếu hợp lệ. Một lần rà, gửi hoặc đăng mở đúng revision đã ghim. Ví dụ, v3 là bản chính, v5 đang viết và v3.2 đã gửi góp ý. Cả ba đích cùng tồn tại. Viết tiếp từ một mốc cũ có thể tạo phiên bản mới đúng nguồn mà vẫn giữ lựa chọn bản chính.
+**Đầu nội dung và điểm cục bộ.** `doc_heads` giữ bản chính và mốc làm việc đã ghi bền. Gói phục hồi bảo toàn hai đầu cùng các revision cần thiết. Điểm Viết tiếp theo Doc và không gian giữ đích và neo cục bộ. Mở thường đọc bản chính. Viết tiếp kiểm điểm cục bộ theo [09 · Mở tài liệu và Viết tiếp](Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). Khi thiếu điểm hợp lệ, mở bản chính hoặc bản mới nhất trong nhánh theo lối dự phòng. Mốc làm việc từ gói vẫn mở được qua lịch sử phiên bản. Mốc đã rà, gửi hoặc đăng dùng revision đã ghim.
 
-Khi tác giả xác nhận đổi bản chính, chốt phần sửa đang mở tới biên an toàn rồi ghi lựa chọn bản chính và điểm Viết tiếp của Doc trong cùng giao dịch. Điểm Viết tiếp trỏ bản vừa chọn, dùng vị trí đã lưu cho đúng bản hoặc vị trí hợp lệ gần nhất. Điểm của không gian đang trỏ Doc đó được cập nhật theo. Lần lưu tiếp theo chỉ đổi Viết tiếp nếu quyền sửa và đích còn hợp lệ. Trên máy mới dùng điểm cục bộ nếu có, sau đó dùng bản chính hoặc lối dự phòng của 09. Mốc sửa và mốc đã gửi tiếp tục mở được theo ID đã giữ. [09 · Thư viện và Soạn thảo](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal)
+Khi tác giả xác nhận đổi bản chính, chốt phần sửa rồi cập nhật lựa chọn và điểm Viết tiếp của Doc trong cùng giao dịch. Cập nhật điểm không gian nếu đang trỏ đúng Doc và nhánh. Khi mở, kiểm đích nội dung trước tọa độ. Điểm có đích hợp lệ nhưng hỏng neo dùng vị trí dự phòng trên cùng revision. Mở đích dự phòng hoặc không tìm được vị trí cần được ghi riêng khi đo.
 
 ### 5.2. Vòng ghi và quyền sửa
 
@@ -221,11 +236,15 @@ Lệnh dời một mục ở nền ghi mã lệnh chống lặp, nhánh, các m�
 
 ## 6. Neo, truy vấn nâng cao và dữ liệu dựng lại
 
+<a id="neo-va-phan-canh"></a>
+
 ### 6.1. Neo văn bản và ba trục tự sự
 
 Neo dùng ID đoạn và offset Unicode scalar trong đoạn. Lớp editor dùng bản đồ vùng thay đổi từ ProseMirror để xác định các đoạn hoặc neo bị chạm. Quy đổi vị trí editor sang offset bền khi ghi biên. Neo gốc và trích dẫn được giữ khi chạm biên hoặc kết quả mơ hồ. Chỉ xác nhận lại khi có đủ căn cứ hoặc tác giả quyết định. Neo dùng làm căn cứ lịch sử trỏ đúng revision cần mở. Neo làm việc có thể kiểm theo ID đoạn, vùng và dấu nội dung. [ProseMirror · Mapping](https://github.com/ProseMirror/website/blob/master/markdown/guide/transform.md)
 
-`scenes` định danh độc lập với Doc và Chapter. `scene_parts` giữ ID phần, thứ tự kế hoạch, neo dàn ý và neo văn bản đã viết nếu có. Neo chứa ngữ cảnh, Doc, phiên bản, revision, ID đoạn và offset Unicode scalar hai đầu theo khoảng đầu bao gồm, cuối loại trừ. Khi nhập biên theo đoạn cuối bao gồm, đặt biên sau ký tự cuối. Chapter nơi phần được kể dựa trên liên kết hiện hành của Doc. Phần chưa phân bổ có lối mở Timeline riêng. Một vùng có thể thuộc nhiều cảnh. Tách văn bản có thể chia phần mới và giữ cùng Scene ID. Việc tách hẳn thành hai cảnh do tác giả chọn. Dấu nguồn đi cùng ánh xạ khi gộp hoặc chuyển văn bản.
+`scenes` định danh độc lập với Doc và Chapter. `scene_parts` giữ ID phần, thứ tự kế hoạch và hai tham chiếu độc lập, một cho neo **Dàn ý** và một cho neo **Bản văn**. Mỗi vai trò có thể thiếu hoặc trỏ đầy đủ tới một lần gắn `(anchor_id, binding_no)`. Lần gắn chứa cả hai biên cùng Doc/revision trong ngữ cảnh hợp lệ, với offset Unicode scalar, đầu bao gồm và cuối loại trừ. Hai vai trò có thể dùng Doc hoặc revision khác nhau. Khi nhập biên theo đoạn cuối bao gồm, đặt biên sau ký tự cuối đoạn.
+
+Phần chỉ có neo Dàn ý hoặc chưa có neo vẫn xuất hiện trong Chưa phân bổ. Khi có neo Bản văn, vị trí kể đọc từ quan hệ hiện hành của Doc đó. Cảnh có thể trải nhiều Doc và chồng đoạn với cảnh khác. Tách văn bản có thể tạo phần mới và giữ Scene ID. Khi một neo cần gắn lại, giữ lần gắn gốc và vai trò để xử lý đúng nguồn. Căn cứ lịch sử đọc lần gắn đã ghim. [Vị trí lập kế hoạch theo Quyển](#vi-tri-cong-cu-theo-quyen)
 
 Thử neo làm việc qua bản đồ chỉnh sửa và ID đoạn trước, rồi so dấu vùng hoặc hai biên câu trong Doc và ngữ cảnh hợp lệ. Có thể tự dùng vị trí mới khi ánh xạ còn chính xác hoặc hai biên cho một vị trí duy nhất đủ căn cứ. Mơ hồ hoặc đứt biên tạo việc **Cần gắn lại** kèm mốc gốc. Neo lịch sử tiếp tục mở mốc đã được xác nhận.
 
@@ -299,7 +318,7 @@ Danh mục đo kỹ thuật gồm phiên bản, loại tác vụ, kích cỡ the
 | --- | --- |
 | **HP-01, HP-10 · Phiên chạy app** | Một ID mỗi tiến trình ứng dụng chính, dùng chung cho các cửa sổ. Ghi mốc chạy, cửa sổ đầu, Thư viện thao tác được và Doc tiếp tục có thể sửa. Phân nhóm lạnh, ấm và trở lại sau ngủ. Chốt kết quả **Không sự cố**, **Crash**, **Treo phải đóng** hoặc **Chưa rõ**. Chỉ phân loại sự cố khi có tín hiệu đáng tin cậy từ app, hệ thống hoặc ca thử. Thiếu dấu kết thúc được báo riêng. Tỷ lệ HP-10 dùng các phiên đã kết thúc và có kết quả. |
 | **SD-02, SD-09 · Viết tiếp** | Mỗi lượt phục hồi giữ mã tạm, mốc yêu cầu, đường mở tự động/thủ công và đích kỳ vọng từ DLK-17 tại lúc yêu cầu. SD-02 đếm khớp Doc trên các lượt đủ ngữ cảnh. Trên các lượt mở đúng Doc và có neo để so, đếm đúng vị trí. Báo riêng thiếu ngữ cảnh, mở đích dự phòng, lỗi mở, vị trí mặc định và thiếu neo. Ghi tới lúc Doc có thể sửa và tới hành động có ích đầu nếu quan sát được. SD-09 thử theo dõi **30 giây app ở trước** sau khi mở đúng Doc. Tính đổi chủ động sang Doc khác trước hành động có ích đầu, khép quan sát khi đủ thời gian hoặc đã rõ kết cục. Mở đối chiếu, điều hướng tự động và mở đích đã yêu cầu nằm ngoài phép thử này. Báo thiếu quan sát riêng. |
-| **TT-01, TT-02 · Lượt tìm** | Một lượt cho mỗi lần gửi hoặc truy vấn khi gõ đã được chốt. Giữ mốc gửi, kết quả đầu dùng được, số kết quả đã qua lọc và trạng thái chỉ mục tại lúc trả lời. TT-01 tính tỷ lệ rỗng trên các lượt đã trả lời với chỉ mục sẵn sàng cho ngữ cảnh truy vấn. Báo riêng đang xây, lỗi thời, lỗi và hủy. TT-02 tính trên lượt có kết quả và có kết cục quan sát. Gắn hành động mở/dùng với mã tạm và tính tối đa một lần. Khép khi đổi truy vấn, rời luồng hoặc hết cửa sổ quan sát, đề xuất thử **60 giây app ở trước**. Báo thiếu quan sát khi mất tín hiệu trước khi biết kết cục. |
+| **TT-01, TT-02 · Lượt tìm** | Một lượt theo lần gửi hoặc truy vấn khi gõ đã chốt. Giữ mốc gửi, mốc trả kết quả đầu dùng được, số kết quả đã qua lọc và trạng thái chỉ mục. TT-01 xét lượt trả lời khi chỉ mục sẵn sàng cho ngữ cảnh. TT-02 gắn hành động mở/dùng với mã tạm của lượt, chỉ đếm một lần. Tách kết cục đã dùng, kết thúc đủ quan sát mà chưa dùng và thiếu quan sát. Báo số lượt hợp lệ cùng độ phủ theo [05 · Mẫu số TT-02](Lilikan-05-Chi-so-su-dung-va-hieu-nang.md#tt-02-mau-so). |
 | **TT-03, TT-12, TT-13 · Ngữ cảnh và đúng nguồn** | TT-03 đếm đích mở thành công từ Soạn thảo theo loại Wiki, Timeline hoặc tham chiếu. TT-12 kiểm đúng ID/neo trong top 1 và top 5 bằng bộ truy vấn có đáp án. TT-13 đo từ xác nhận lưu bền đến khi chỉ mục đang phục vụ có thể trả đúng revision hoặc phản ánh lần xóa. Ghép theo đích, mốc và thế hệ mục tiêu. Báo riêng lỗi, hết thời gian và mốc bị thay trước khi truy xuất được. |
 | **DL-03 · Ghi bền** | Với một đợt gộp nhiều thay đổi, lấy mốc đủ điều kiện sớm nhất thuộc đúng phần được xác nhận trong revision đó. Đo thay đổi → xác nhận và bắt đầu lần thử → kết thúc. Khi thử lại, giữ mốc thay đổi của phần còn chờ và thêm ID lần thử. Chỉ xác nhận mốc có giao dịch nghiệp vụ hoàn tất theo mục 5.2. Phần còn chờ và lỗi chưa được giải quyết có nhóm riêng. |
 | **DL-04, DL-09 · Phục hồi và toàn vẹn** | DL-04 ghi số lần có đích phục hồi hợp lệ, lần thử, thời gian mở lại đến khi sửa được và kết quả đối chiếu trong phạm vi. Đích gồm Doc, revision, cấu trúc, dữ kiện và tài nguyên bắt buộc. DL-09 so bản từng được xác nhận với revision, hash, cấu trúc và byte khi mở lại sau ngắt. Kết quả **Khớp**, **Có bằng chứng mất/hỏng/ghi đè ngoài ý muốn**, hoặc **Nghi ngờ**. Báo số mục có căn cứ, số mục đã khôi phục và phần chưa từng được xác nhận ở nhóm riêng. Trong ca ngắt, bộ thử giữ mốc đã nhận xác nhận ngoài tiến trình app để so được cả khi kho hoặc log bị mất. |
@@ -325,6 +344,8 @@ Các khung nhìn thấy có thể cộng thời gian hiển thị song song. Th�
 Đếm văn bản sau giao dịch đã áp dụng và đã hoàn tất IME. Tách gõ trực tiếp, dán, nhập file, thay thế, xóa, chuyển nội bộ, hoàn tác và làm lại. Với dán, giữ nguồn nội bộ/ngoài/chưa rõ khi có căn cứ và đọc tình trạng sử dụng từ Soạn thảo khi luồng theo dõi được bật. Tính ký tự thêm và bỏ từ phần thay đổi thực tế, tính cả biên cụm Unicode bị chạm. So lại lượng tăng ròng với chênh lệch đầu–cuối trong cùng Doc và theo cùng quy tắc. Dời trong một Doc có đổi ròng bằng 0, còn dời xuyên Doc được đối soát theo hai bên. **120 gõ + 50 dán − 30 xóa = 140 ký tự tăng ròng.** Tốc độ gõ của các lượt đủ điều kiện chỉ dùng ký tự gõ và phút của chính các lượt đó. Báo trung vị các phiên đủ mẫu. Nếu dùng tỷ lệ gộp theo 09, ghi rõ đó là tổng ký tự đủ điều kiện chia tổng phút đủ điều kiện. Hai cách báo cùng dùng một tử số và mẫu số theo từng phiên.
 
 TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm người dùng nhìn thấy theo UAX #29, gồm khoảng trắng hiển thị trong dòng theo quy tắc V1, bỏ xuống dòng. **Tiếng** theo đơn vị chữ, tách dấu câu và gạch nối, loại đơn vị chỉ gồm số/ký hiệu hoặc emoji, cố định ca chữ viết tắt và văn bản trộn ngôn ngữ. **Từ ước tính** dùng bộ tách đã có bộ đáp án và phiên bản. NFC/NFD tương đương cho cùng số đếm với bản Unicode nguồn được bảo toàn. Đơn vị đếm, offset neo và định dạng bản văn dùng hợp đồng riêng. Khi đổi quy tắc, đánh dấu phiên bản và chỉ tính lại phần còn văn bản hoặc mốc đối chiếu phù hợp. [05 · Quy tắc tính và dữ liệu cục bộ](https://chatgpt.com/library?file_id=libfile_7cdfdd4471e88191b3389200ff4e1add&account_id=personal)
+
+<a id="ra-noi-dung-va-do-phu"></a>
 
 ### 6.7. Rà nội dung theo nguồn và độ phủ
 
@@ -516,7 +537,7 @@ Các số 12 mốc, 512 MiB, 16 MiB, 512 bản ghi mỗi lô và mốc nhắc d�
 | **KT-14 · Ảnh, dọn và mốc ghim** | Buộc đóng sau khi công bố ảnh nhưng trước commit. Dọn lịch sử có ảnh chỉ xuất hiện trong gói đã gửi | Mở đúng Doc đã commit và ảnh cần giữ. Tệp mồ côi được nhận diện, mốc ghim vẫn mở được. |
 | **KT-15 · Lịch sử nhiều mốc** | Ghi 100 thay đổi, có mốc tác giả ghim và mốc nguồn dịch. Hạ ngân sách giữ | Mốc kỹ thuật được dọn theo chính sách. Đầu, nguồn, mốc ghim và payload/ảnh cần mở giữ nguyên. Gói kê khai đúng phạm vi lịch sử. |
 | **KT-16 · Ghi trong lúc sao lưu** | Dựng gói đang đọc blob, tiếp tục viết rồi ngắt ở hai điểm công bố | Gói hoàn chỉnh mang cùng một mốc chụp. Lần lưu mới có thể chờ lượt sao lưu sau. Bản hoàn chỉnh liền trước còn mở được. |
-| **KT-17 · Bản chính khác Viết tiếp** | Bản chính v3, đang sửa v5, gói đã gửi v3.2. Xuất–nhập rồi mở từng lối | Mở thường và tìm mặc định dùng v3. Đích làm việc v5 có thể hồi phục. Lịch sử gửi mở v3.2. Trên máy mới, lối Viết tiếp dùng điểm đã chọn trên máy hoặc dự phòng theo 09. |
+| **KT-17 · Bản chính khác Viết tiếp** | Bản chính v3, đang sửa v5, gửi v3.2. Thử có điểm cục bộ hợp lệ, neo vị trí hỏng, đích cục bộ hết hiệu lực và nhập gói trên máy mới | Mở thường dùng v3, mốc gửi dùng v3.2. Điểm hợp lệ mở v5 và neo hỏng chỉ đổi vị trí. Đích hết hiệu lực hoặc máy mới thiếu điểm chọn v3 theo 09. Bản v5 truy được từ danh sách phiên bản. |
 | **KT-18 · Kho khác phiên bản** | Nhập bộ tệp kiểu cũ có JSON theo mốc, thử gói có mô-đun bắt buộc mới và nhập cùng gói nhiều lần | Bộ đọc cũ đã hỗ trợ dựng đúng ID và nội dung. App báo giới hạn tương thích của dữ liệu mới. Nhập lặp và thử lại giữ ánh xạ. |
 | **KT-19 · Mốc thế giới và điểm rẽ** | Thử dời mốc ba lần, chốt một lần. Tra trước/sau lúc trả kiếm. Rẽ giữa cảnh | Phép tra thường đọc mốc chốt. Chỉ các biên đã xác nhận đổi theo. Phần cảnh kế thừa đúng điểm. Sở hữu, cầm giữ, sự xuất hiện và lời nhắc giữ đúng ý nghĩa. |
 | **KT-20 · Xác nhận liên mô-đun** | Duyệt một phần ý vào Wiki, dùng ý trực tiếp ở hai đích và gửi lại lệnh sau ngắt | Kết quả duyệt và nguồn trong cùng giao dịch, mỗi lượt dùng giữ đích và trạng thái riêng, lần thử lại không tạo bản ghi kép. |
@@ -526,7 +547,7 @@ Các số 12 mốc, 512 MiB, 16 MiB, 512 bản ghi mỗi lô và mốc nhắc d�
 | **KT-24 · Mở hồ sơ theo neo và căn cứ** | Gắn cùng hồ sơ hai lần khi xem cùng bí danh. Tra cảnh chồng đoạn và sự kiện chỉ được nhắc | Xác nhận lặp tái sử dụng quan hệ, có thể thêm căn cứ hợp lệ. Mở đúng đoạn theo cấp xác nhận, truy vấn chỉ đọc kho sáng tác. |
 | **KT-25 · Mốc sẵn sàng và phiên app** | Mở hai cửa sổ, treo phải đóng, tạo một lần kết thúc thiếu tín hiệu rồi mở lại | Đếm theo tiến trình chính. Phân biệt cửa sổ đầu, Thư viện dùng được và Doc sửa được. Crash, treo và chưa rõ có căn cứ riêng. Mẫu số HP-10 chỉ dùng phiên kết thúc có kết quả. |
 | **KT-26 · Viết tiếp và đổi hướng** | Đổi bản chính trong lúc có khung đang sửa. Thử mở đúng, thiếu ngữ cảnh, neo mặc định, dự phòng, rồi mở khung đối chiếu và chủ động đổi Doc | Viết tiếp dùng đích đã xác nhận. Kết quả Doc và vị trí, lỗi và dự phòng đi riêng. Mở khung đối chiếu nằm ngoài SD-09. Cửa sổ 30 giây chỉ tính lúc app ở trước. |
-| **KT-27 · Tìm và sử dụng kết quả** | Tìm khi đang dựng chỉ mục, khi sẵn sàng mà rỗng, khi có kết quả và mở hai mục, khi đổi hoặc mất lượt | Rỗng chỉ cộng vào TT-01 trên chỉ mục sẵn sàng. Hai lượt mở cùng một lượt tìm chỉ cộng một vào tử số TT-02. Mất quan sát có nhóm riêng. |
+| **KT-27 · Tìm và sử dụng kết quả** | Lượt rỗng khi chỉ mục sẵn sàng, lượt đang dựng chỉ mục và ba lượt có kết quả gồm mở hai mục, rời trang chưa dùng và mất tín hiệu | Lượt rỗng hợp lệ thuộc TT-01. TT-02 là 1/2 trong ba lượt có kết quả. Hai lần mở chỉ tính một. Báo 1 lượt thiếu quan sát và độ phủ 2/3. |
 | **KT-28 · Tìm đúng bản và neo tiếng Việt** | Bộ TT-12 có dấu, không dấu, sai dấu, NFC/NFD và tên gần nhau. Lưu revision mới, dời hoặc xóa Doc khi chỉ mục còn cũ | Đối chiếu ID và neo trong top 1/top 5. Chỉ ghi mốc TT-13 khi đúng phiên bản truy xuất được hoặc phép tìm đã phản ánh xóa. Giữ nhóm mốc bị thay trước khi truy xuất. |
 | **KT-29 · Nhập từng phần và xuất theo mốc** | Nhập 100 mục, dừng sau 70 rồi thử lại. Xuất một chương khi đổi bản chính. Kiểm gói đầy đủ thiếu ảnh | Một tác vụ, hai lần thử, 100 mục duy nhất. Tệp chương theo đúng revision đã chốt. Gói thiếu dữ liệu bắt buộc có kết quả lỗi hoặc bị từ chối công bố theo luồng. |
 | **KT-30 · Xác nhận và đối chiếu sau ngắt** | Ngắt trước/sau commit và ngay sau báo đã lưu. Giữ bằng chứng xác nhận ở bộ thử. Lặp với chẩn đoán bị dừng, lỗi hoặc đầy | Mở đúng đầu bền và byte bắt buộc. DL-03 giữ mốc qua lần thử. DL-04 ghi khả năng sửa lại. DL-09 tách mục chưa xác nhận, nghi ngờ và có bằng chứng, độc lập với kho chẩn đoán. |
@@ -539,6 +560,8 @@ Các số 12 mốc, 512 MiB, 16 MiB, 512 bản ghi mỗi lô và mốc nhắc d�
 | **KT-37 · Dời nhóm và hoàn tác** | Dời nhóm rời rạc qua Quyển, ngắt giữa thao tác và thử lại, rồi hoàn tác sau lần đổi có liên quan | Một giao dịch nghiệp vụ cho cả nhóm. Nguồn cạnh tranh buộc cập nhật xem trước. Thứ tự và mốc lịch sử truy được |
 | **KT-38 · Toàn Thư viện** | Hai Truyện tham chiếu Wiki chung, có cấu hình khác nhau, ảnh ghim và một Doc rời. Ghi trong lúc chụp rồi phục hồi | Một mốc nhất quán. Đủ ID, quan hệ chéo, cấu hình và byte. Mục chung chỉ một bản. Giữ bản hoàn chỉnh liền trước |
 | **KT-39 · Rà, tắt và bật lại** | Rà nền 200 cảnh với nguồn thiếu, dừng, đổi đầu Doc, bật lại | Độ phủ theo phạm vi và mốc. Kết quả cũ bị loại khi cần. Phiếu cùng căn cứ dùng lại được |
+
+**Ca theo Quyển và phần cảnh.** Tạo hai Quyển trong một Truyện, cả hai đều có 0 Chapter. Đặt ý tưởng, hồ sơ Wiki và cảnh dự kiến riêng theo từng Quyển. Truy cùng nguồn Truyện cha theo quyền và kiểm ID gốc, nguồn hiển thị, khả năng tách danh sách và phục hồi vị trí. Với một phần cảnh, lưu neo Dàn ý trước rồi gắn neo Bản văn ở Doc khác. Kiểm cả hai mốc còn truy được và việc Cần gắn lại giữ đúng vai trò bị ảnh hưởng. Mô hình logic nằm ở §2.4 và §6.1.
 
 Ca phục hồi chạy trên cả cấu hình cơ bản và cấu hình có dữ liệu nâng cao đang tắt. Với mỗi phần nâng cao mới, thử khả năng tự quản, thiếu nguồn và thay đổi khi đang có lịch sử. Khi mốc nền ổn, kiểm hai cửa sổ, mô phỏng lỗi ghi SQLite và thử tắt nguồn đúng lúc một tác vụ đang chuẩn bị công bố kết quả.
 

@@ -50,7 +50,7 @@ flowchart TD
     F -->|"Mở nguồn hoặc quay lại phiên viết"| W
 ```
 
-**Khi khởi động**, tải ngay đích Viết tiếp hợp lệ. Nếu chưa có nội dung, mở Thư viện với **Tạo nháp** và **Nhập** làm đường vào. Nếu tài liệu gần nhất tạm mở lỗi, giữ mục Gần đây, cho thử lại hoặc chọn tài liệu khác. Khi thiếu vị trí cục bộ, dùng vị trí hợp lệ gần nhất hoặc đích mở dự phòng theo 09. Sao lưu tạo bù và lập chỉ mục chạy nền sau khi có thể vào làm việc. Căn cứ 09 mô-đun 01, 10 §1.3, 12 §1–2 và 15 Bước 4–6.
+**Khi khởi động**, dùng đích Viết tiếp hợp lệ theo [09](Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). Nếu thiếu Doc hợp lệ, mở Thư viện với **Tạo nháp** và **Nhập**. Nếu Doc đã chọn tạm mở lỗi, giữ Gần đây và cho thử lại hoặc chọn Doc khác. Nếu chỉ mất neo con trỏ, mở cùng bản với vị trí dự phòng. Sao lưu tạo bù và lập chỉ mục chạy nền sau khi có thể vào làm việc. Căn cứ 10 §1.3, 12 §1–2 và 15 Bước 4–6.
 
 ### Điểm vào theo phạm vi
 
@@ -78,14 +78,14 @@ flowchart TD
 | **Hành trình viết → nguồn** | Mở Doc từ phiên. Mở Tiến độ hoặc Chapter để cập nhật. Xem đúng mốc đã ghim của lần đăng, bản gửi hay góp ý | Phạm vi, nhánh, ngôn ngữ, đích và revision phù hợp |
 | **Cài đặt → vận hành** | Mặc định Thư viện, Tùy chọn viết, Dữ liệu hoạt động, Chẩn đoán và trạng thái sao lưu. Chọn Truyện/Quyển để vào cùng màn Công cụ và kiểm tra ở đúng phạm vi | Giá trị cấp áp dụng, nguồn thiết lập và tình trạng máy |
 
-Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Quyển dùng thiết lập Truyện theo từng khóa và có thể đổi mức riêng. Lối quản lý bản gốc Dùng chung mở đúng nguồn. Khi tác giả quay lại từ công cụ, khôi phục vùng viết và bộ lọc ở nơi gọi.
+Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức hiệu lực theo [17 §4.1](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#thiet-lap-theo-pham-vi). Danh sách Ý tưởng, Wiki và Timeline dùng vị trí Quyển kể cả khi có 0 Chapter. Nguồn Truyện cha và Dùng chung hiện theo quyền, với nhãn nguồn. Khi quay lại từ công cụ, khôi phục vùng viết và bộ lọc ở nơi gọi. [17 · Quan hệ theo Quyển](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#vi-tri-cong-cu-theo-quyen)
 
 ### Quy tắc mở và quay lại
 
 | Lệnh | Đích cần mở |
 |---|---|
 | **Mở thông thường** | Bản chính. Nếu tác giả chưa chọn bản chính, mở bản mới nhất trong nhánh. Tìm mặc định tra theo bản này theo 09 mô-đun 07 |
-| **Viết tiếp** | Đúng Doc, nhánh, phiên bản và vị trí lần sửa đã lưu. Ở cấp không gian viết, lấy lần sửa đã lưu gần nhất kể cả khi diễn ra ở khung phụ. Khi chưa có lượt sửa đã lưu, ưu tiên khung chính hoặc dùng đích mở thông thường nếu thiếu điểm của Doc |
+| **Viết tiếp** | Mở đúng Doc và nhánh theo điểm cục bộ hợp lệ. Trong một Doc, điểm thiếu/hết hiệu lực dùng Mở thông thường. Cấp không gian ưu tiên lần lưu gần nhất, rồi Doc ở khung chính, rồi Thư viện nếu chưa có Doc hợp lệ. Vị trí dự phòng tính trên bản đã chọn. [09 · Thứ tự mở](Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu) |
 | **Mở kết quả hoặc nguồn neo** | Dùng ID, phiên bản và vị trí thuộc kết quả. Khi dữ liệu đổi, đối chiếu lại neo và báo nếu chỉ mở được Doc hoặc cần gắn lại |
 | **Mở bản đã rà, gửi, xuất hoặc đăng** | Mở đúng revision đã ghim. Lần đăng thủ công chưa gắn mốc hiện ở lịch sử Chapter và có lệnh chọn mốc. |
 | **Quay lại cấp trang** | Trở về nơi đi, khôi phục danh sách, bộ lọc/vị trí duyệt hoặc vùng viết phù hợp. Đọc và tra tham chiếu chỉ cập nhật lịch sử đọc |
@@ -232,8 +232,8 @@ Các bước của kế hoạch 15 là mốc đối chiếu cho lộ trình đã
 ### Ca kiểm điều hướng
 
 1. **Kho trống hoặc chỉ có nháp.** Tạo nháp, viết và lưu. Mở lại bằng Viết tiếp. Tìm cụm từ và trở về đúng vị trí. Dời Doc vào Truyện hoặc Quyển qua Bản thảo và mở cùng ID. Dùng lệnh riêng tạo Chapter ngoài Quyển rồi chuyển vào Quyển.
-2. **Nhiều đích mở của Doc.** Mở thường vào bản chính, Viết tiếp vào bản làm việc và mở bản đã gửi tại revision ghim. Với khung phụ, quay lại đúng vùng của mỗi khung. Thử lỗi lưu khi đổi quyền. RS-01–03 và RS-17.
-3. **Thế giới chưa có Chapter.** Tạo hồ sơ và cảnh dự kiến. Mở cùng dữ kiện Dùng chung từ hai Truyện. Quyển mới có thể tự chọn mức Timeline. Mở được căn cứ cũ ở Quyển tắt công cụ theo quyền. RS-07 và RS-14.
+2. **Nhiều đích mở của Doc.** Mở thường vào bản chính v3, Viết tiếp có điểm hợp lệ vào v5, bản đã gửi mở v3.2. Thử mất neo và đích đã hết hiệu lực. Trên máy mới, mở Doc đã chọn theo lối dự phòng và tìm v5 qua lịch sử phiên bản. Nếu chưa có Doc để chọn, vào Thư viện. Với khung phụ, quay lại đúng vùng mỗi khung và thử lỗi lưu khi đổi quyền. RS-01–03 và RS-17.
+3. **Thế giới chưa có Chapter.** Tạo hai Quyển có 0 Chapter. Mỗi nơi có ý tưởng, hồ sơ Wiki và cảnh dự kiến riêng. Mở nguồn Truyện cha được cấp quyền từ cả hai. Tra cùng dữ kiện Dùng chung từ hai Truyện. Kiểm danh sách của từng Quyển, nhãn nguồn và liên kết tới cùng ID. RS-07 và RS-14.
 4. **Cảnh qua hai Chương.** Phân bổ một cảnh vào hai Chương, sửa chữ trong vùng còn ánh xạ được rồi thử đoạn mất neo. Cần xử lý chỉ tạo khi cần gắn lại. Đối chiếu tiết lộ trước/sau đoạn xác nhận và tại điểm rẽ giữa cảnh. RS-04–06, RS-08–10 và RS-13.
 5. **Cấu hình và rà.** Mở Công cụ và kiểm tra tại Quyển, xem nguồn kế thừa, đổi preset rồi hoàn tác. Bật Nâng cao, chọn chỉ rà thay đổi mới và kiểm độ phủ cũ. Tắt P08 vẫn tìm–thay ở P04 và lọc P05/P06/P07.
 6. **Đã đăng và hoạt động.** Chương 8/v2 đã đăng, v3 đang sửa. Đổi Quyển, tắt Hành trình viết rồi mở lịch sử và chỉnh Tiến độ ở P03/P04. P10 xem lịch sử đã đo. Kiểm 60/48/32 và 16 trong kho theo đích và nguồn xác nhận. RS-11/12/16.

@@ -10,11 +10,11 @@
 
 ## 1. Lộ trình giao diện
 
-**Ra mắt với tiếng Việt và tiếng Anh.** Hoàn thiện luồng viết, đối chiếu và xuất chương Việt–Anh. Từ đầu, dùng mẫu của cả 10 ngôn ngữ để kiểm thử gõ, dán, hiển thị, lưu, mở lại, tìm và xuất trong các định dạng đã hỗ trợ.
+**Windows V1 dùng giao diện Việt–Anh và một khung viết.** Nghiệm thu nhập/gõ, dán, lưu, mở lại, tìm văn bản và xuất Markdown UTF-8 với nội dung xen hệ chữ. Dùng mẫu của cả 10 ngôn ngữ để kiểm toàn vẹn văn bản theo khả năng bản giao. Đối chiếu Việt–Anh theo chương/cảnh, rà theo mốc nguồn và gói ngữ cảnh đi theo đợt sau. [13 · Phạm vi phát hành](Lilikan-13-Ke-hoach-phat-trien.md) · [09 · Ngôn ngữ & đối chiếu](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-07)
 
 | Đợt đề xuất | Ngôn ngữ | Căn cứ |
 |---|---|---|
-| 1 · Ra mắt | **Việt, Anh** | Dùng chính quy trình viết bản Việt và chuẩn bị bản Anh để thử. Royal Road cho biết tiếng Anh chiếm phần lớn tác phẩm trên nền tảng. [S01] |
+| 1 · Windows V1 | **Việt, Anh** | Kiểm hai ngôn ngữ giao diện và viết/xuất mẫu Việt–Anh trong một khung. Tiếng Anh ưu tiên cho truyện đăng kỳ theo căn cứ Royal Road. [S01] |
 | 2 · Truyện đăng kỳ | **Tây Ban Nha** ưu tiên Mỹ Latinh, **Bồ Đào Nha Brazil, Indonesia** | Có thể khảo sát qua Wattpad và tiếp cận tác giả Indonesia đăng chương qua KaryaKarsa. Dữ liệu Wattpad đã dùng được thu năm 2018 và có giới hạn nhận diện ngôn ngữ. [S02] [S03] [S04] |
 | 3 · Cộng đồng viết và fanfic | **Pháp, Đức** | L’Atelier des Auteurs và FanFiktion.de là hai điểm tiếp cận tác giả thử nghiệm. [S05] [S06] |
 | 4 · Kiểm thử từng hệ chữ | **Nhật, Hàn, Trung giản thể** | Kakuyomu, Munpia và Qidian là các điểm tham chiếu cho truyện mạng. Mỗi đợt cần thử bộ gõ, phông, thống kê, ngắt dòng và xuất chương. [S07] [S08] [S09] |

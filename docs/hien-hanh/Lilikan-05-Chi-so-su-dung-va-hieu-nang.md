@@ -82,7 +82,7 @@ Bộ này dùng phép đo nhỏ nhất có thể cho từng câu hỏi. TT-03 c�
 | Mã | Chỉ số | Cách tính, cách đọc | Ưu tiên |
 |---|---|---|---|
 | TT-01 | Kết quả tìm kiếm | Đếm kết quả rỗng trên các lượt trả lời khi chỉ mục sẵn sàng, cùng thời gian đến kết quả đầu. Báo riêng lỗi, hủy, chỉ mục đang xây hoặc lỗi thời khi biết. | P0 |
-| TT-02 | Dùng kết quả tìm kiếm | Bản tối thiểu đếm lượt có mở hoặc dùng một kết quả trên các lượt trả ít nhất một kết quả, gắn trong cùng lượt tìm. Báo riêng số lượt tìm rỗng qua TT-01 và lượt còn thiếu quan sát. P1 bổ sung đổi truy vấn, chuyển nơi tìm và rời luồng. TT-12 kiểm thử tìm đúng mục. | P0, phần mở rộng P1 |
+| TT-02 | Dùng kết quả tìm kiếm | Tỷ lệ lượt đã mở hoặc dùng kết quả trên các lượt có ít nhất một kết quả dùng được và có kết cục quan sát. Đếm tối đa một lần mỗi lượt. Báo mẫu số, độ phủ và nhóm thiếu quan sát theo [mẫu số TT-02](#tt-02-mau-so). TT-01 theo dõi lượt rỗng, TT-12 kiểm độ đúng. P1 bổ sung phân tích các đường đổi truy vấn và rời luồng. | P0, phần mở rộng P1 |
 | TT-03 | Tra ngữ cảnh trong lúc viết | Bản tối thiểu đếm số lần mở hồ sơ Wiki, mốc Timeline hoặc tham chiếu từ ngữ cảnh đang viết, kèm loại đích. P1 thêm thời gian đến lúc mở đích, đường vào và mốc trở về bản thảo. | P0 theo tính năng, phần mở rộng P1 |
 | TT-04 | Hoạt động Wiki theo loại hồ sơ | Hồ sơ đã tạo, cập nhật, mở lại hoặc liên kết, tách tra cứu khỏi chỉnh sửa. Nhập lô và tác vụ tự động có bộ đếm riêng để đọc đúng lượng thao tác tác giả thực hiện. | P1 |
 | TT-05 | Hoạt động Timeline theo lớp | Sự kiện và liên kết được tạo, chỉnh hoặc mở lại. Khi có mô hình tương ứng, tách thay đổi thứ tự kể, thời gian trong truyện và mốc tiết lộ để hiểu loại việc tác giả đang làm. | P1 |
@@ -150,9 +150,17 @@ Bộ này dùng phép đo nhỏ nhất có thể cho từng câu hỏi. TT-03 c�
 
 - **Tác vụ và lần thử** có mã khác nhau. Một lệnh nhập 100 chương dừng ở chương 70 rồi tự chạy lại vẫn là một tác vụ, có hai lần thực thi. Báo tình trạng cuối của tác vụ và số lượt thử. Công việc chưa có kết quả cuối cần hiện trạng thái đang chạy hoặc thiếu dữ liệu.
 - **Tốc độ và chữ** lấy từ giao dịch soạn thảo đã áp dụng, sau khi IME/bộ gõ hoàn tất. Phân loại khi trình soạn thảo biết nguồn thay đổi. Với **120 ký tự nhập, 50 ký tự dán, 30 ký tự xóa**, tăng ròng là **140**, còn tốc độ gõ chỉ lấy **120**. Giao dịch nhập file, undo/redo và chuyển nội dung có loại thao tác riêng để đối soát thay đổi ròng. [23]
-- **Tìm kiếm** đếm một lượt hoàn tất theo lần gửi truy vấn hoặc lần tìm khi gõ đã được chốt. Khép thời gian quan sát của TT-02 khi truy vấn bị thay, người dùng rời luồng hoặc chạm ngưỡng đã định. Đếm một lượt dùng kết quả dù mở nhiều mục trong lượt tìm đó. Ghi riêng lượt lỗi, hủy, mất quan sát và kết quả rỗng. Gắn hành động với mã tạm trong phiên, giữ truy vấn nguyên văn ở ngoài dữ liệu đo.
+- **Tìm kiếm** đếm theo lần gửi truy vấn hoặc lần tìm khi gõ đã chốt. Gắn hành động với mã tạm trong phiên và giữ truy vấn nguyên văn ngoài dữ liệu đo. Tách lỗi, hủy, đang dựng chỉ mục và lượt rỗng. Trạng thái kết cục và độ phủ của TT-02 theo quy tắc dưới đây.
 - **Quay lại** luôn nêu đơn vị đếm, mốc D0, cửa sổ thời gian và nhóm đủ thời hạn. Với quy ước theo thời gian trôi qua, D7–13 là từ 7 đến trước 14 ngày sau D0, D28–34 là từ 28 đến trước 35 ngày. Với nghiên cứu tự nguyện, ghi rõ số người hoặc số thiết bị, cách xử lý thiếu quan sát, rút đồng ý và cài lại. Nếu một máy là đơn vị đếm, ghi **thiết bị** trong báo cáo. [16–17]
 - **Ngưỡng báo p95** đề xuất dùng từ **100 lượt đo hợp lệ trong từng nhóm so sánh**. Dưới ngưỡng, hiển thị số mẫu, trung vị, lớn nhất và phân bố nếu đủ để đọc. Có thể ghi số lượt vượt một mốc chờ đã định. Từ 100 lượt trở lên, công bố p95 cùng số mẫu, phương pháp tính và tỷ lệ lỗi/hủy. Đây là ngưỡng trình bày ban đầu của Lilikan. Các lượt lặp trên cùng thiết bị phục vụ benchmark, còn kết luận so sánh giữa thiết bị cần mẫu máy phù hợp. [27]
+
+<a id="tt-02-mau-so"></a>
+
+#### Mẫu số của TT-02
+
+Xét lượt đã hiển thị ít nhất một kết quả dùng được. Xác nhận **Đã dùng** khi người dùng mở hoặc dùng ít nhất một kết quả của lượt đó. Chỉ tính một lần. Ghi **Chưa dùng** nếu quan sát được việc đổi truy vấn, rời luồng hoặc hết cửa sổ quan sát mà chưa có hành động dùng kết quả. Cửa sổ thử là 60 giây ứng dụng ở trước, tính từ kết quả đầu dùng được. Nếu mất tín hiệu trước khi biết kết cục, ghi **Thiếu quan sát**.
+
+**TT-02 = Đã dùng / (Đã dùng + Chưa dùng)**. Độ phủ là số có kết cục chia số lượt đã hiển thị kết quả dùng được. Báo riêng số thiếu quan sát và số lượt thuộc mỗi nhóm. Khi mẫu số bằng 0, ghi **Chưa đủ dữ liệu**. Ví dụ kiểm thử gồm một lượt mở hai mục, một lượt rời luồng chưa dùng và một lượt mất tín hiệu. Kết quả kỳ vọng là TT-02 1/2, độ phủ 2/3 và một lượt thiếu quan sát.
 
 ### Cách đếm tiếng Việt
 

@@ -13,6 +13,8 @@
 
 Đợt rà soát kiểm 23 tài liệu và 2 README tại commit [`2acf244`](https://github.com/nguyenvanhoang0/Lilikan/commit/2acf2441a84d7188685b844c8aa1466ee0fbadda). Các liên kết trong báo cáo trỏ theo cấu trúc tại [`3474406`](https://github.com/nguyenvanhoang0/Lilikan/commit/3474406caec7ae9052bded5efb16f5179c980129), sau khi ERD được chuyển sang `docs/tam-hoan/`.
 
+Đối chiếu những thay đổi sau đợt rà và các ca còn chờ bản chạy trong [biên bản xử lý](Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md).
+
 ## Các điểm chưa đồng bộ
 
 ### 1. Ý tưởng, Wiki và Timeline theo Quyển · Cao

@@ -35,9 +35,9 @@ Các quy tắc về Quyển, nháp, cấu hình, neo, rà nội dung, tiến đ�
 | **Một quyền sửa** | Một không gian sáng tác có tối đa một khung được sửa, kể cả qua nhiều cửa sổ cùng mở không gian đó. Quyền sửa, vai trò khung và khả năng hiển thị được lưu riêng. |
 | **Ẩn và tắt** | Ẩn đổi khả năng hiển thị và tìm thấy. Tắt tính năng dừng hoạt động mới của tính năng. Nội dung, lịch sử, các mốc và liên kết đã tạo được giữ. |
 
-**Phạm vi và thiết lập.** Truyện nhận bộ mặc định của Thư viện lúc tạo. Quyển kế thừa từng khóa của Truyện và có thể đặt mức riêng, kể cả bật công cụ Truyện đang tắt tại cấp Truyện. Quyền đọc, dữ liệu và mốc được kiểm tại nơi thực hiện. Tham chiếu hợp lệ mở được dữ kiện đã lưu của tính năng đang tắt theo quyền. Doc/Chapter có thể có ngoại lệ theo quy tắc, đối tượng, ngữ cảnh và căn cứ. Dời Doc tính lại tại đích. Cảnh qua nhiều Quyển áp mức mạnh nhất trên các phạm vi thật sự bị chạm. Bố cục, điểm Viết tiếp và thu thập hoạt động là lựa chọn cục bộ. Quy tắc nghiệp vụ đi theo gói.
+**Công cụ theo phạm vi.** P02/P03 hiện nguồn thiết lập và lý do thiếu khả dụng. Quyển có thể bật công cụ đang Tắt ở cấp Truyện. Liên kết hợp lệ mở được dữ kiện đã lưu theo quyền. Dời Doc dùng thiết lập ở đích và xét lại căn cứ còn hiệu lực. Cách tính, ngoại lệ, điều kiện giữ và đóng gói theo [17 §4.1](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#thiet-lap-theo-pham-vi). Cách chọn và đổi preset theo [18 §3 và §7](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md).
 
-**Rà chọn lọc.** Dùng một danh mục mã khả năng và quy tắc. `OFF` dừng quy tắc tùy chọn. `RECORD` đưa kết quả vào Cần xử lý. `WARN` cho xem căn cứ và chọn tiếp tục. `CONFIRM` yêu cầu xác nhận tác động trọng yếu có nguồn đủ chắc. Lõi kiểm ghi bền, quyền, toàn vẹn và thao tác thực sự đổi bản công bố ở mọi cấu hình. Khi bật Nâng cao với dữ liệu cũ, xem trước rồi chọn rà dần trong nền, rà phạm vi đang chọn hoặc chỉ rà thay đổi mới. Giữ dấu chưa rà/thiếu nguồn và công bố kết quả với dấu nguồn, phiên bản quy tắc. Các xác nhận của tác giả giữ lý do và căn cứ. Mở cấu hình ở P02/P03, mặc định Thư viện và tùy chọn máy ở P10. [Hồ sơ sáng tác §6–9](https://chatgpt.com/library?file_id=libfile_558d0762fcb0819189a8c9441466634d&account_id=personal) · [Thiết kế lưu trữ §4 và §6.7](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
+**Rà chọn lọc.** Tác giả có thể xem lý do và mở về đúng căn cứ từ Cần xử lý. Khi bật Nâng cao, cho xem trước và chọn rà dần, rà phạm vi đã chọn hoặc chỉ rà thay đổi mới. Giữ trạng thái thiếu nguồn và chưa rà. Chỉ áp yêu cầu xác nhận khi quy tắc có đủ căn cứ. Quyền, ghi bền, toàn vẹn và việc thực sự sửa bản công bố đi qua bảo vệ bắt buộc của lõi. [17 · Quy tắc và độ phủ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#ra-noi-dung-va-do-phu)
 
 ---
 
@@ -106,12 +106,14 @@ Trạng thái đang xem giữ truyện, nhánh, Doc và vị trí. Điểm Viế
 | Lối mở | Đích |
 |---|---|
 | **Mở thông thường** | Bản chính do tác giả chỉ định. Nếu chưa chỉ định, dùng bản mới nhất trong nhánh. |
-| **Viết tiếp trong một Doc** | Phiên bản làm việc đã lưu của Doc. Nếu chưa có điểm viết tiếp, dùng đích mở thông thường. |
-| **Viết tiếp ở cấp không gian** | Doc và phiên bản vừa sửa và lưu thành công, kể cả ở khung phụ. Nếu chưa có lượt sửa đã lưu, ưu tiên bản ở khung chính. |
+| **Viết tiếp trong một Doc** | Dùng điểm Viết tiếp cục bộ còn hợp lệ cho đúng Doc và nhánh. Nếu thiếu điểm hoặc đích nội dung đã mất hiệu lực, dùng đích Mở thông thường của Doc. |
+| **Viết tiếp ở cấp không gian** | Dùng đích cục bộ của lần sửa đã ghi bền gần nhất, kể cả ở khung phụ. Khi thiếu đích hợp lệ, ưu tiên Doc ở khung chính và áp quy tắc Viết tiếp trong Doc. Nếu chưa có Doc hợp lệ để chọn, mở Thư viện. |
 | **Quay lại trong một khung** | Doc, phiên bản và vị trí đọc trong lịch sử của khung đó. |
 | **Bản đã đăng hoặc gói đã xuất** | Đúng mốc nội dung đã ghim. |
 
-Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này. Nếu vị trí đã thay đổi, mở ở vị trí hợp lệ gần nhất và báo khi cần.
+Kiểm đích nội dung trước khi phục hồi vị trí. Nếu vị trí cũ hết hiệu lực nhưng đích còn đúng, giữ revision đó, thử neo hợp lệ gần nhất rồi dùng đầu Doc nếu chưa có vị trí phù hợp. Nếu phải dùng đích Mở thông thường, áp vị trí mặc định của đích. Trên máy mới, gói vẫn giữ mốc làm việc và có thể mở từ danh sách phiên bản. Điểm Viết tiếp theo Doc/không gian và tọa độ cục bộ được tạo trên máy đang dùng.
+
+Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Điểm không gian được cập nhật nếu đang trỏ đúng Doc và nhánh. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
 
 #### Hợp đồng lịch sử Thư viện ↔ Soạn thảo
 
@@ -1015,7 +1017,7 @@ Dùng cùng bộ truyện mẫu, cấu hình máy và kịch bản giữa các �
 |---|---|---|
 | **RS-01** | [Soạn thảo](#mo-dun-02), [Đối chiếu](#mo-dun-07) | Hai phiên bản trong hai cửa sổ cùng không gian vẫn chia sẻ một quyền sửa. Khi không lưu được, phần đang sửa được giữ. |
 | **RS-02** | [Soạn thảo](#mo-dun-02), [Đối chiếu](#mo-dun-07) | Đổi vai trò linh hoạt, mở tham chiếu nhanh rồi Quay lại. Mỗi khung giữ nội dung và vị trí đọc theo lịch sử riêng. |
-| **RS-03** | [Thư viện](#mo-dun-01), [Đối chiếu](#mo-dun-07) | Đặt v3 làm bản chính, rồi viết tiếp từ v3.2 khi đã có v4. Lưu tạo v5 đúng nguồn và Viết tiếp mở v5. Mở thông thường và tìm mặc định vẫn dùng v3 đến khi tác giả xác nhận đổi bản chính. |
+| **RS-03** | [Thư viện](#mo-dun-01), [Đối chiếu](#mo-dun-07) | Đặt v3 làm bản chính, có v4, rồi viết từ mốc v3.2 để tạo v5 đúng nguồn. Giữ mốc gửi v3.2. Điểm cục bộ hợp lệ mở v5. Vị trí cũ hỏng vẫn mở v5 tại vị trí hợp lệ. Đích cục bộ hỏng hoặc máy mới không có điểm mở v3 bằng lối dự phòng. Chọn v5 từ phiên bản khi cần. Gói đã gửi mở v3.2. |
 | **RS-04** | [Timeline](#mo-dun-05), [Tìm kiếm](#mo-dun-06) | Người dự vũ hội có thể chỉ được nhắc trong một cảnh. Ba loại quan hệ trả đúng phạm vi. |
 | **RS-05** | [Timeline](#mo-dun-05), [Thư viện](#mo-dun-01) | Cảnh qua hai chương, chồng đoạn với cảnh khác và mất một neo sau khi sửa. Khôi phục hoặc tạo đúng việc trong hàng đợi Cần xử lý của Timeline. Tách chương và hoàn tác giữ các ID và neo hợp lệ. |
 | **RS-06** | [Wiki](#mo-dun-04), [Timeline](#mo-dun-05), [Tìm kiếm](#mo-dun-06) | Khớp bí danh mở hồ sơ. Xác nhận lặp không nhân đôi quan hệ. Truy vấn giữ nguyên dữ liệu sáng tác. |

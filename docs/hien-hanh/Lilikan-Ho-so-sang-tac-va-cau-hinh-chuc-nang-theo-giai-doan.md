@@ -212,17 +212,9 @@ Gợi ý công cụ hiện ở Truyện, Quyển hoặc Công cụ và kiểm tr
 
 ### 7.3. Thứ tự thừa kế
 
-| Cấp | Cách áp dụng |
-|---|---|
-| Thư viện | Dùng mặc định nghiệp vụ cho phạm vi Thư viện. Khi tạo Truyện, sao một bộ mặc định theo phiên bản hiện hành |
-| Truyện | Giữ bộ đã nhận và áp lựa chọn riêng. Áp lại mặc định Thư viện qua bản xem trước |
-| Quyển | Dùng giá trị hiệu lực của Truyện theo từng khóa và áp lựa chọn riêng. Có thể nâng/hạ/tắt hoặc bật lại mô-đun, kể cả bật một công cụ đang tắt tại Truyện |
-| Doc/Chapter | Đọc theo vị trí đang tổ chức và thao tác. Ngoại lệ quy tắc có đối tượng, nhánh/phạm vi, lý do và căn cứ cụ thể |
-| Phiên và máy | Bố cục, hiển thị, Viết tiếp, theo dõi cá nhân. Phiên có thể hoãn nhắc, còn xác nhận đã cấu hình hiển thị theo thao tác |
+Từ **Công cụ và kiểm tra** ở P02/P03, tác giả thấy mức đã chọn, mức hiệu lực, nguồn kế thừa và lý do khả dụng. P10 quản lý mặc định tạo Truyện và lựa chọn trên máy. Khi bắt đầu một Quyển, tác giả có thể lấy thiết lập Truyện rồi đổi các công cụ cho giai đoạn đang làm. Ví dụ, Quyển đang viết có thể tập trung vào Soạn thảo, còn Quyển dự kiến dùng Timeline dù cấp Truyện đang tắt công cụ đó.
 
-Từ **Công cụ và kiểm tra** ở P02/P03, tác giả thấy mức đã chọn, giá trị hiệu lực, nguồn và lý do khả dụng. P10 quản lý mặc định Thư viện và tùy chọn máy. Với Wiki/Timeline đã tắt tại Quyển, liên kết hợp lệ vẫn mở dữ kiện đã lưu theo quyền. Phép tra nâng cao xét nguồn cần thiết trong ngữ cảnh tiêu thụ. Khi một cảnh bắc qua nhiều Quyển, đánh giá phần bị chạm và dùng mức can thiệp mạnh nhất đã đủ căn cứ. Dời Doc tính theo thiết lập nơi đến. Phiếu chấp nhận cũ có thể áp lại khi còn khớp căn cứ.
-
-Gói Truyện mang bộ mặc định đã nhận, lựa chọn riêng và ngoại lệ đã xác nhận. Gói chọn Quyển mang cả các giá trị thừa kế mà Quyển đang dùng. Khi nhập vào Truyện khác, xem trước chênh lệch và chọn giữ giá trị ở Quyển hoặc dùng Truyện đích. Lịch sử trên máy có lối xem, xuất và xóa riêng. Tiến độ tác phẩm truy từ Truyện, Quyển và Soạn thảo cả lúc tắt theo dõi cá nhân.
+Khi dời Doc hoặc nhập Quyển, bản xem trước nêu thiết lập đích, phần khác cấp cha và ngoại lệ cần xét lại. Khi cảnh liên quan nhiều Quyển, cho xem phạm vi và căn cứ đã chạm. [17 · Thừa kế, ngoại lệ và đóng gói](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#thiet-lap-theo-pham-vi) · [16 · Điểm vào](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
 
 ---
 

@@ -1,10 +1,10 @@
 # Lilikan · Hướng xử lý các vấn đề còn tồn đọng
 
-**Đề xuất thiết kế ngày 20/11/2026**
+**Phương án và ca thử ban đầu ngày 20/11/2026**
 
 Lilikan nên đưa vào nền Windows V1 những quyết định khó đổi về sau, gồm định danh, cách tổ chức bản thảo, cấu hình theo phạm vi, hợp đồng mốc nội dung và cơ chế phục hồi. Giao diện và bộ máy kiểm tra đi cùng mô-đun thực sự cần chúng. Cách này cho phép một người viết mở ngay bản thảo dở, đồng thời cho phép một truyện có quyển đang đăng, quyển đang viết và ngoại truyện chỉ mới có dàn ý.
 
-Bản đề xuất xử lý 20 mã trong danh sách tồn đọng. Các lựa chọn dưới đây có thể dùng để cập nhật đặc tả và chuẩn bị triển khai. Biên bản **Tổng hợp quyết định đã chốt** ngày 20/11 là căn cứ ưu tiên. Phạm vi Windows V1 dựa trên các mốc được nêu trong 09, 16 và thiết kế lưu trữ. Các mục kỹ thuật cần đo ghi điều kiện nghiệm thu ở §7. [Quyết định đã chốt](https://chatgpt.com/library?file_id=libfile_24a643715bd481918d9aa9cb59a6265b&account_id=personal) · [Danh sách tồn đọng](https://chatgpt.com/library?file_id=libfile_d847f5750ee481918546dd916c944bc2&account_id=personal)
+Hồ sơ này giữ lý do và ca thử của 20 phương án. Tra bảng preset tại [18 §3 và §7](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md), hợp đồng dữ liệu tại [17](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md), hành vi tại [09](Lilikan-09-Dac-ta-8-mo-dun.md) và đường vào tại [16](Lilikan-16-Ban-do-trang-va-dieu-huong.md). Phạm vi giao do [13](Lilikan-13-Ke-hoach-phat-trien.md) xác định. [Backlog hiện tại](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) · [Kết quả đối chiếu sau hợp nhất](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
 ## 1. Đơn vị sáng tác và tổ chức tài liệu
 

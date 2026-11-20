@@ -2,7 +2,7 @@
 
 **Mô hình logic · Bản ngày 20/11/2026**
 
-**Trạng thái · Tạm hoãn.** Tài liệu được lưu để tham chiếu khi rà soát quan hệ dữ liệu theo Quyển, phần cảnh còn ở dạng dàn ý và quy tắc chọn đích Viết tiếp.
+**Trạng thái · Tạm hoãn.** Các quan hệ logic theo Quyển, vai trò neo của phần cảnh và thứ tự chọn đích Viết tiếp đã được đối chiếu với tài liệu hiện hành. Dùng sơ đồ để tham chiếu khi rà mô hình và khóa. [Kết quả xử lý tồn đọng](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
 ERD mô tả định danh, khóa và quan hệ logic theo [thiết kế lưu trữ 17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Ký hiệu **†** đánh dấu tên hoặc biểu diễn đề xuất. Kiểu vật lý, chính sách `ON DELETE`, khóa SQL cụ thể và migration được thiết kế theo từng mô-đun khi chốt DDL.
 
@@ -282,7 +282,7 @@ erDiagram
 | Lối mở | Đường qua trường |
 | --- | --- |
 | **Mở thường và tìm mặc định** | `doc_heads.main_version_id → doc_version_tips.revision_id → doc_revisions.content_key → content_blobs`. |
-| **Viết tiếp** | `doc_heads.working_revision_id → doc_revisions`, sau đó kiểm neo/vị trí cục bộ của mục 11. |
+| **Viết tiếp** | Đọc `local_resume_points` của máy hiện tại theo [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). Đích hợp lệ mở đúng revision. Mất đích trong Doc dùng lối mở thường. Mất neo vị trí chỉ đổi vị trí trên bản đã chọn. `doc_heads.working_revision_id` bảo toàn đầu làm việc của dự án để mở qua phiên bản. |
 | **Bản đã rà, gửi, đăng hoặc ghim** | FK từ bản ghi đã xác nhận → `doc_revisions.revision_id` được giữ. Ví dụ cùng một Doc có thể mở thường ở v3, viết tiếp v5, mở bản đã gửi v3.2. |
 
 ## 4. Tài nguyên và byte ảnh
@@ -362,7 +362,7 @@ erDiagram
 | `anchor_revisions†` | PK `(anchor_id, binding_no)`, `revision_id`, `start_paragraph_id`, `start_offset`, `end_paragraph_id`, `end_offset`, `boundary_excerpt?`, `attachment_code` | Neo → `text_anchors`. Revision → `doc_revisions`, kiểm cùng Doc. ID đoạn tra trong cây của revision. Offset là Unicode scalar, đầu gồm và cuối loại trừ. |
 | `relation_evidence†` | PK `evidence_id`, `context_id`, `link_object_id`, `link_kind`, `anchor_id?`, `binding_no?`, `basis_role`, căn cứ khác theo loại | `(link_object_id, link_kind) → objects` của loại liên kết đã được đăng ký. Nếu có neo, bộ `(anchor_id, binding_no) → anchor_revisions`. Phạm vi được kiểm theo bản ghi liên kết. |
 
-Neo dùng làm căn cứ lịch sử trỏ bộ `(anchor_id, binding_no)` chính xác. Gắn lại neo tạo lần gắn khác. Mốc cũ tiếp tục được giữ khi còn căn cứ tham chiếu. Với cảnh có hai biên, mỗi biên dùng neo riêng, kiểm hai biên trong cùng Doc và mốc cho phần cảnh đó. Khi mất căn cứ an toàn, Timeline giữ việc cần gắn lại cùng neo gốc.
+Neo dùng làm căn cứ lịch sử trỏ bộ `(anchor_id, binding_no)` chính xác. Mỗi lần gắn có cả hai biên trong Doc/revision đó. Gắn lại tạo lần gắn mới. Giữ mốc cũ theo tập tham chiếu còn bảo vệ. Với phần cảnh, gán độc lập cho vai trò Dàn ý và Bản văn theo §7.1. Khi mất căn cứ an toàn, Timeline giữ việc cần gắn lại cùng vai trò và lần gắn gốc.
 
 ## 6. Ý tưởng và Wiki Cơ bản
 
@@ -464,6 +464,15 @@ erDiagram
 | `wiki_attributes` | PK `attribute_id`, `profile_id`, `attribute_code`, `value` | `profile_id → wiki_profiles`. Kiểu giá trị, đơn vị và điều kiện nhiều giá trị được xác định theo từ điển thuộc tính. |
 | `wiki_relations` | PK `(context_id, relation_id)`, bộ nguồn `(source_object_id, source_kind)`, bộ đích `(target_object_id, target_kind)`, `relation_code` | Hai FK có loại tới `objects(object_id, kind)`, một FK tới `contexts`. Kiểm hướng, loại hai đầu và phạm vi dùng. Chống lặp theo ngữ cảnh, loại quan hệ, hai đầu và điều kiện phân biệt được định nghĩa cho loại đó. Các căn cứ của liên kết đã đăng ký dùng mục 5. |
 
+### 6.3. Vị trí Ý tưởng và Wiki theo Quyển
+
+| Quan hệ logic | Khóa, trường và điều kiện |
+|---|---|
+| `idea_placements†` | Tùy chọn theo PK `(context_id, idea_id)`, `volume_id`. FK tới ngữ cảnh, ý tưởng và Quyển. |
+| `wiki_profile_placements†` | Tùy chọn theo PK `(context_id, profile_id)`, `volume_id`. FK tới ngữ cảnh, hồ sơ và Quyển. |
+
+Một vị trí theo đối tượng và nhánh. Ngữ cảnh, Quyển và `objects.owner_scope_id` của mục phải cùng Truyện. Mục gốc giữ ID, phạm vi sở hữu và dữ liệu ở bảng mô-đun. Khi thiếu vị trí Quyển, duyệt ở phạm vi gốc theo quyền. Đọc mục của Truyện cha qua phạm vi hoặc quan hệ hợp lệ. Đọc mục Dùng chung cấp Thư viện qua `scope_shared_refs`. Tạo và duyệt vị trí được trước khi có Chapter. Các trường và tên quan hệ là biểu diễn logic. [17 §2.4](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#vi-tri-cong-cu-theo-quyen)
+
 ## 7. Timeline và các trục của truyện
 
 ### 7.1. Được kể · Arc, cảnh, phần cảnh và neo
@@ -481,6 +490,7 @@ erDiagram
     scenes {
         UUID context_id PK, FK
         UUID scene_id PK
+        UUID volume_id FK "vị trí lập kế hoạch tùy chọn"
         TEXT title
     }
     scene_parts {
@@ -488,10 +498,10 @@ erDiagram
         UUID scene_part_id PK
         UUID scene_id FK
         TEXT part_order
-        UUID start_anchor_id FK
-        INT start_binding_no FK
-        UUID end_anchor_id FK
-        INT end_binding_no FK
+        UUID outline_anchor_id FK "tùy chọn"
+        INT outline_binding_no FK "tùy chọn"
+        UUID prose_anchor_id FK "tùy chọn"
+        INT prose_binding_no FK "tùy chọn"
     }
     arcs {
         UUID context_id PK, FK
@@ -509,6 +519,7 @@ erDiagram
         UUID issue_id PK
         UUID context_id FK
         UUID scene_part_id FK
+        TEXT anchor_role
         UUID original_anchor_id FK
         INT original_binding_no FK
         TEXT issue_code
@@ -517,11 +528,13 @@ erDiagram
 
 | Bảng | Khóa và trường chính | Đích nối và điều kiện |
 | --- | --- | --- |
-| `scenes` | PK `(context_id, scene_id)`, `title`, `summary?`, `planning_code` | `context_id → contexts`. Cảnh dàn ý có thể chưa có phần gắn văn bản. ID cảnh có thể được kế thừa qua nhánh. |
-| `scene_parts` | PK `(context_id, scene_part_id)`, UQ `(context_id, scene_id, scene_part_id)`, `scene_id`, `part_order`, hai bộ neo đầu/cuối | `(context_id, scene_id) → scenes`. Hai bộ khóa neo tới `anchor_revisions`. Kiểm hai biên cùng ngữ cảnh, Doc và revision cho một phần. Doc/mốc suy qua neo. Cảnh có thể trải nhiều Doc và chồng với cảnh khác. |
+| `scenes` | PK `(context_id, scene_id)`, `title`, `summary?`, `planning_code`, `volume_id?` | `context_id → contexts`. Quyển nếu có là vị trí lập kế hoạch trong cùng Truyện. Cảnh có thể có 0 Chapter hoặc Doc và được kế thừa ID qua nhánh. |
+| `scene_parts` | PK `(context_id, scene_part_id)`, UQ `(context_id, scene_id, scene_part_id)`, `scene_id`, `part_order`, hai cặp tùy chọn `(outline_anchor_id, outline_binding_no)` và `(prose_anchor_id, prose_binding_no)` | FK ghép tới cảnh và tới `anchor_revisions(anchor_id, binding_no)` theo từng vai trò. Có đủ hoặc thiếu toàn bộ cặp. Trong một vai trò, hai biên cùng Doc/revision và ngữ cảnh hợp lệ. Giữa hai vai trò, Doc/revision có thể khác. |
 | `arcs` | PK `(context_id, arc_id)`, `title`, mốc mở/khép tùy chọn | `context_id → contexts`. |
 | `arc_members` | PK `member_id`, `context_id`, `arc_id`, `scene_id?`, `chapter_id?`, thứ tự trong Arc nếu dùng | FK ghép tới `arcs`. Mỗi thành viên chọn đúng một đích, tới `scenes(context_id, scene_id)` hoặc `chapter_placements(context_id, chapter_id)`. Chặn lặp theo Arc và đích. |
-| `timeline_anchor_issues` | PK `issue_id`, `context_id`, `scene_part_id`, `original_anchor_id`, `original_binding_no`, `issue_code`, kết quả xử lý tùy chọn | FK ghép tới phần cảnh và lần gắn gốc. Tái kiểm cùng việc còn mở dùng lại bản ghi. Mốc lịch sử dùng căn cứ ở mục 5. |
+| `timeline_anchor_issues` | PK `issue_id`, `context_id`, `scene_part_id`, `anchor_role`, `original_anchor_id`, `original_binding_no`, `issue_code`, kết quả xử lý tùy chọn | FK ghép tới phần cảnh và lần gắn gốc. Tái kiểm cùng việc còn mở dùng lại bản ghi theo phần, vai trò và lần gắn. Giữ mốc lịch sử theo §5. |
+
+Một phần có thể chưa có neo, chỉ có Dàn ý, chỉ có Bản văn hoặc có cả hai. Gắn Bản văn giữ nguồn Dàn ý. Vị trí kể đi qua Doc của neo Bản văn và quan hệ hiện hành của Doc. Cảnh nhiều phần có thể trải qua nhiều Chương hoặc Quyển. Phạm vi lập kế hoạch của cảnh vẫn đọc từ `scenes.volume_id`. [17 §6.1](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#neo-va-phan-canh)
 
 ### 7.2. Xảy ra · Sự kiện, dòng, mốc và lần đặt
 
@@ -852,11 +865,11 @@ Cùng chương, nhánh, ngôn ngữ và nơi đăng có thể có nhiều lần 
 
 | Bảng đề xuất | Khóa và trường chính | Đích và cách dùng |
 | --- | --- | --- |
-| `local_resume_points†` | PK `(workspace_key, resume_kind, resume_key)`, `context_id`, `doc_id`, `revision_id?`, vị trí/neo con trỏ, cuộn | Hai loại điểm theo Doc và theo không gian. Đọc lại đích và mốc qua `doc_heads` rồi kiểm các ID cục bộ trước khi mở. Vị trí dự phòng hợp lệ có thể dùng khi neo cũ đã đổi. |
+| `local_resume_points†` | PK `(workspace_key, resume_kind, resume_key)`, `context_id`, `doc_id`, `version_id?`, `revision_id?`, vị trí/neo con trỏ và cuộn | Điểm theo Doc hoặc không gian. Kiểm đúng đích nội dung của điểm cục bộ rồi mới kiểm tọa độ. Thiếu đích hợp lệ áp đường dự phòng của [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). |
 | `local_panes†` | PK `(workspace_key, pane_id)`, vai trò khung, đích, vị trí đọc, bố cục, lựa chọn khóa | Đích Doc/revision là ID cục bộ được đối chiếu theo khung. Quyền ghi được lõi cấp trong phiên. |
 | `local_pane_history†` | PK `(workspace_key, pane_id, entry_no)`, đích, vị trí trở lại, mốc mở | FK ghép tới `local_panes`. Lịch sử dùng ID yếu tới Doc, phiên bản hoặc revision. |
 
-Đổi bản chính cập nhật lựa chọn và điểm Viết tiếp tới bản vừa chọn theo giao dịch của lõi. Phục hồi trên máy khác tìm điểm cục bộ có sẵn, bản chính hoặc lối dự phòng. Tọa độ của khung được kiểm sau khi xác định đúng Doc và revision.
+Khi xác nhận đổi bản chính, lõi cập nhật điểm Doc và điểm không gian nếu đang trỏ đúng Doc/nhánh. Sau khi nhập gói trên máy mới, thiếu điểm cục bộ thì Viết tiếp trong Doc dùng lối mở thường. Bản làm việc từ gói có thể mở từ danh sách phiên bản. Viết tiếp cấp không gian cần có Doc hoặc khung chính hợp lệ, nếu thiếu thì mở Thư viện.
 
 ### 11.2. Phiên sử dụng, phiên viết, khoảng và số đếm
 
@@ -1027,7 +1040,7 @@ Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp
 | **Cùng Doc, đúng phiên bản** | Tip dùng FK ghép đủ `(doc_id, version_id, revision_id)`. Bản chính chọn tip của cùng `context_id`. Revision làm việc của nhánh phải khả dụng trong nhánh. |
 | **Cùng ngữ cảnh và đúng loại** | Khóa ghép nhánh đi qua cả Event, Scene, quan hệ và mệnh đề khi có trạng thái theo nhánh. Đầu mút đa kiểu kiểm cả `object_id` và `kind`. |
 | **Đúng mốc lịch sử** | Gửi, rà, góp ý, đăng, điểm rẽ và căn cứ cố định giữ FK tới revision hoặc lần gắn neo. Dọn tự lưu kiểm tập giữ của toàn kho. |
-| **Quan hệ tùy chọn** | Các bộ neo tùy chọn có đủ cặp ID và số lần gắn khi được chọn. Thành viên Arc có đúng một đích. Biên giới thời gian có chế độ và trường khớp chế độ. |
+| **Quan hệ tùy chọn** | Mỗi neo Dàn ý/Bản văn có đủ cặp ID và lần gắn hoặc cả hai vắng mặt. Xếp Quyển yêu cầu cùng Truyện/nhánh. Thành viên Arc có đúng một đích. Biên giới thời gian có trường khớp chế độ. |
 | **Một yêu cầu, nhiều lần thử** | Lặp tác vụ tái sử dụng `job_id`. Kiểm khả năng đọc và thử dựng gói gắn đúng thế hệ. Chỉ mục bắt kịp bằng thế hệ nguồn. |
 | **Tách phạm vi hợp đồng** | DDL trong từng SQLite, codec gói, cấu trúc cây Doc và quy tắc phép đo có phiên bản riêng. Các kiểu thuộc tính Wiki, nhánh/phức tạp, gói trao đổi và dữ liệu tùy chọn khai báo theo đợt phát hành. |
 

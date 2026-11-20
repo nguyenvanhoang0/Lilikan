@@ -32,9 +32,20 @@ Rà soát theo nội dung trong repo tại mốc 20/11/2026. Danh mục dùng b�
 ## Tồn đọng và hướng xử lý
 
 - Theo dõi các chi tiết còn mở và các mục chờ nghiệm thu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md)
-- Đề xuất xử lý 20 mục. Mức chốt của từng nội dung xem ở hồ sơ 19 và đặc tả liên quan. [Hướng xử lý vấn đề tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md)
+- Phương án gốc của 20 mục, gồm lý do và ca thử. Thiết kế đang dùng xem ở các tài liệu theo chủ đề bên dưới. [Hướng xử lý vấn đề tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md)
 
 Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm và quan hệ tài liệu](../phat-trien/README.md).
+
+## Nguồn tra cứu theo chủ đề
+
+| Chủ đề | Nơi giữ định nghĩa chính |
+|---|---|
+| Preset và tình huống sáng tác | [18 · Hồ sơ sáng tác](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) |
+| Cấu hình, quan hệ theo Quyển, neo, giao dịch và gói | [17 · Lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md), [ERD tham chiếu](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) khi rà khóa |
+| Thao tác, bên ghi và điều hướng | [09 · Hành vi](Lilikan-09-Dac-ta-8-mo-dun.md), [10 · Danh mục DLK](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md), [11 · Bên ghi và đọc](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md), [16 · Đường vào](Lilikan-16-Ban-do-trang-va-dieu-huong.md) |
+| Phạm vi giao, phụ thuộc và phép đo | [13 · Phát hành](Lilikan-13-Ke-hoach-phat-trien.md), [14](Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md) và [15](Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) cho đầu việc, [05 · Chỉ số](Lilikan-05-Chi-so-su-dung-va-hieu-nang.md) cho công thức |
+
+[Xem kết quả xử lý các điểm chưa đồng bộ](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md).
 
 ## Tài liệu tạm hoãn
 

@@ -10,6 +10,8 @@ Thư mục này lưu đề xuất xử lý, danh sách vấn đề còn mở, t�
 
 - [Rà soát đồng bộ và trùng lặp tài liệu](Lilikan-Ra-soat-dong-bo-va-trung-lap-tai-lieu-2026-11-20.md) · 2026-11-20 14:55 (UTC+07:00) · Sáu điểm cần đồng bộ và bốn cụm nội dung lặp.
 
+- [Kết quả xử lý tồn đọng](Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md) · 2026-11-20 15:11 (UTC+07:00) · Sáu điểm đồng bộ, nguồn định nghĩa và ca nghiệm thu tiếp theo.
+
 ## Mẫu thông tin đầu tài liệu
 
 Đặt ngay sau tiêu đề. Xem [hướng dẫn cập nhật tài liệu](../AGENTS.md) để ghi đúng thời điểm tạo và quan hệ giữa các tài liệu.
