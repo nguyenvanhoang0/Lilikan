@@ -34,6 +34,3 @@ Rà soát theo nội dung trong repo tại mốc 20/11/2026. Danh mục dùng b�
 - Theo dõi các chi tiết còn mở và các mục chờ nghiệm thu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md)
 - Đề xuất xử lý 20 mục. Mức chốt của từng nội dung xem ở hồ sơ 19 và đặc tả liên quan. [Hướng xử lý vấn đề tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md)
 - Mô hình logic đã đồng bộ với thiết kế lưu trữ 17. DDL và migration theo từng mô-đun. [ERD quan hệ giữa bảng và trường](Lilikan-ERD-Quan-he-bang-va-truong.md)
-- Bảng kiểm kê theo mốc 19/11, có phần đối chiếu chỉ số 05. Dùng hồ sơ 17 và ERD để tra thiết kế bảng hiện hành. [Kiểm kê dữ liệu và đối chiếu chỉ số 05](Lilikan-Kiem-ke-du-lieu-va-doi-chieu-chi-so-05.xlsx)
-
-Tra các phiên bản trước, tài liệu nguồn và gói phát hành tài liệu trong [danh mục lưu trữ](../tai-lieu/README.md).
