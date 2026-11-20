@@ -12,6 +12,10 @@ Thư mục này lưu đề xuất xử lý, danh sách vấn đề còn mở, t�
 
 - [Kết quả xử lý tồn đọng](Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md) · 2026-11-20 15:11 (UTC+07:00) · Sáu điểm đồng bộ, nguồn định nghĩa và ca nghiệm thu tiếp theo.
 
+## Ma trận phân tích
+
+- [Ma trận phân tích và kiểm thử](ma-tran/README.md) lưu các bảng đối chiếu luồng, cấu hình và dạng tài liệu.
+
 ## Mẫu thông tin đầu tài liệu
 
 Đặt ngay sau tiêu đề. Xem [hướng dẫn cập nhật tài liệu](../AGENTS.md) để ghi đúng thời điểm tạo và quan hệ giữa các tài liệu.
