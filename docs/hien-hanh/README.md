@@ -29,8 +29,13 @@ Rà soát theo nội dung trong repo tại mốc 20/11/2026. Danh mục dùng b�
 | 18 | [Hồ sơ sáng tác và cấu hình chức năng theo giai đoạn](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) | Bản hợp nhất 20/11 |
 | 19 | [Tổng hợp quyết định đã chốt](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) | Biên bản quyết định 20/11 |
 
-## Tồn đọng và tài liệu đối chiếu
+## Tồn đọng và hướng xử lý
 
 - Theo dõi các chi tiết còn mở và các mục chờ nghiệm thu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md)
 - Đề xuất xử lý 20 mục. Mức chốt của từng nội dung xem ở hồ sơ 19 và đặc tả liên quan. [Hướng xử lý vấn đề tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md)
-- Mô hình logic đã đồng bộ với thiết kế lưu trữ 17. DDL và migration theo từng mô-đun. [ERD quan hệ giữa bảng và trường](Lilikan-ERD-Quan-he-bang-va-truong.md)
+
+Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm và quan hệ tài liệu](../phat-trien/README.md).
+
+## Tài liệu tạm hoãn
+
+- [ERD quan hệ giữa bảng và trường](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) được lưu riêng để đối chiếu khi tiếp tục rà soát mô hình dữ liệu.

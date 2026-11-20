@@ -56,7 +56,7 @@ Tổng hợp từ:
 ## 2. Cấu hình thích ứng và bộ kiểm tra
 
 ### C03-T — Thừa kế cấu hình đa cấp
-**Trạng thái hiện tại** · Đã có thiết kế logic. Truyện giữ mặc định đã nhận, Quyển ghi đè theo từng khóa. Cần chốt khóa vật lý, migration, quyền và ca xuất/nhập giữa hai Truyện. [17 §4.1 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [ERD §2.2](Lilikan-ERD-Quan-he-bang-va-truong.md)
+**Trạng thái hiện tại** · Đã có thiết kế logic. Truyện giữ mặc định đã nhận, Quyển ghi đè theo từng khóa. Cần chốt khóa vật lý, migration, quyền và ca xuất/nhập giữa hai Truyện. [17 §4.1 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [ERD §2.2 · tạm hoãn](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md)
 
 **Đã chốt, không thảo luận lại:** Quyển là đơn vị sáng tác có khả năng công cụ tương đương Truyện, nhưng do Truyện cha quản lý; có thể có nháp, Timeline, Wiki, Ý tưởng, tiến độ riêng; cấu hình nghiệp vụ dự án phải được sao lưu cùng dữ liệu.
 
@@ -99,7 +99,7 @@ Các tên **Viết tự do / Lập kế hoạch / Kết hợp** trong tài liệ
 ## 3. Cấu trúc sáng tác, di chuyển, cảnh và trích dẫn
 
 ### C01-D — Nháp ở Story/Volume chưa phải Chapter
-**Trạng thái hiện tại** · Đã có vị trí trực tiếp `doc_placements`, quan hệ cấu thành Chương và bất biến một vị trí chính theo nhánh. Cần kiểm DDL, kho cũ và giao dịch chuyển đổi. [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [ERD §2](Lilikan-ERD-Quan-he-bang-va-truong.md)
+**Trạng thái hiện tại** · Đã có vị trí trực tiếp `doc_placements`, quan hệ cấu thành Chương và bất biến một vị trí chính theo nhánh. Cần kiểm DDL, kho cũ và giao dịch chuyển đổi. [17 §2.3](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [ERD §2 · tạm hoãn](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md)
 
 Cần mô tả bảng quan hệ tổ chức Doc ở Story hoặc Volume không qua `chapter_docs`, thứ tự hiển thị, quyền sở hữu, trường hợp một Doc tham gia nhiều bộ sưu tập, chuyển từ nháp sang Chapter theo lệnh riêng và ranh giới chuyển chủ sở hữu với chỉ gắn/đặt chỗ. Tránh tự tạo chương khi đưa nháp vào truyện.
 

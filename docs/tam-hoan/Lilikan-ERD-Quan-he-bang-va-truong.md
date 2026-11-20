@@ -1,8 +1,10 @@
 # Lilikan · ERD quan hệ giữa bảng và trường
 
-**Mô hình logic · Đồng bộ theo thiết kế ngày 20/11/2026**
+**Mô hình logic · Bản ngày 20/11/2026**
 
-ERD mô tả định danh, khóa và quan hệ logic theo [thiết kế lưu trữ 17](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Ký hiệu **†** đánh dấu tên hoặc biểu diễn đề xuất. Kiểu vật lý, chính sách `ON DELETE`, khóa SQL cụ thể và migration được thiết kế theo từng mô-đun khi chốt DDL.
+**Trạng thái · Tạm hoãn.** Tài liệu được lưu để tham chiếu khi rà soát quan hệ dữ liệu theo Quyển, phần cảnh còn ở dạng dàn ý và quy tắc chọn đích Viết tiếp.
+
+ERD mô tả định danh, khóa và quan hệ logic theo [thiết kế lưu trữ 17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Ký hiệu **†** đánh dấu tên hoặc biểu diễn đề xuất. Kiểu vật lý, chính sách `ON DELETE`, khóa SQL cụ thể và migration được thiết kế theo từng mô-đun khi chốt DDL.
 
 | Nếu cần theo dõi | Xem mục |
 | --- | --- |
@@ -185,7 +187,7 @@ erDiagram
 | `feature_overrides` | Khóa logic `(đích cấu hình, feature_id)`, `enabled` | Dùng cùng đích cấu hình. App ánh xạ tính năng tới mô-đun và áp mức, quyền, mốc và nguồn của thao tác. |
 | Policy và ngoại lệ có căn cứ | Mã và phiên bản quy tắc, đích thiết lập hoặc đối tượng, ngữ cảnh, dấu căn cứ và lý do | Policy theo phía được cấu hình. Ngoại lệ chỉ còn hiệu lực khi phạm vi và căn cứ khớp. Hợp đồng DDL được cụ thể hóa theo đợt. |
 
-Ở cấp Truyện, lấy mặc định đã nhận rồi áp lựa chọn của Truyện. Ở cấp Quyển, áp lựa chọn của Quyển theo từng khóa lên giá trị hiệu lực của Truyện. Doc/Chương dùng cấu hình tại vị trí tổ chức trong nhánh. Gói Quyển mang giá trị cha cần cho phục hồi. Bố cục, Viết tiếp, hiển thị và theo dõi cá nhân ở máy. [17 §4.1 và §7](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [18 §7.3](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
+Ở cấp Truyện, lấy mặc định đã nhận rồi áp lựa chọn của Truyện. Ở cấp Quyển, áp lựa chọn của Quyển theo từng khóa lên giá trị hiệu lực của Truyện. Doc/Chương dùng cấu hình tại vị trí tổ chức trong nhánh. Gói Quyển mang giá trị cha cần cho phục hồi. Bố cục, Viết tiếp, hiển thị và theo dõi cá nhân ở máy. [17 §4.1 và §7](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) · [18 §7.3](../hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
 
 Mức mô-đun điều khiển nhận lệnh, phép tra và việc nền. Các bảng nghiệp vụ đã cài và FK của chúng tiếp tục giữ đối tượng và lịch sử đầy đủ. Đóng gói dùng phạm vi sở hữu và danh mục bản ghi của mô-đun.
 
@@ -193,7 +195,7 @@ Với bảng nối hai mô-đun, đợt cài schema khai báo các bảng đích
 
 ### 2.3. Lịch sử cấu trúc và trích dẫn
 
-Lệnh dời lưu mã chống lặp, nhánh, đối tượng, vị trí trước–sau, mục lân cận và ngữ cảnh. Dời nhóm trong cùng Truyện/nhánh ghi vị trí, lịch sử, dấu nguồn và biên nhận một lần. Hoàn tác kiểm xung đột. Revision chỉ cần ghim khi thao tác ảnh hưởng nội dung văn bản. Liên kết trích dẫn giữ đích, loại và ngữ cảnh. Trích vùng văn bản giữ revision và lần gắn neo, còn tham chiếu toàn Doc có thể mở bản chính hiện hành. [17 §2.3 và §5.5](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+Lệnh dời lưu mã chống lặp, nhánh, đối tượng, vị trí trước–sau, mục lân cận và ngữ cảnh. Dời nhóm trong cùng Truyện/nhánh ghi vị trí, lịch sử, dấu nguồn và biên nhận một lần. Hoàn tác kiểm xung đột. Revision chỉ cần ghim khi thao tác ảnh hưởng nội dung văn bản. Liên kết trích dẫn giữ đích, loại và ngữ cảnh. Trích vùng văn bản giữ revision và lần gắn neo, còn tham chiếu toàn Doc có thể mở bản chính hiện hành. [17 §2.3 và §5.5](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
 ## 3. Doc, phiên bản, revision và ba đường mở
 
