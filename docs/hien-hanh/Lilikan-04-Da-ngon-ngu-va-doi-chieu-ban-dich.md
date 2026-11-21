@@ -26,12 +26,20 @@ Thứ tự Indonesia trước Pháp và Đức là giả thuyết dựa trên h�
 | Thiết lập | Ví dụ |
 |---|---|
 | Ngôn ngữ giao diện | Tiếng Việt cho menu, trợ giúp và trạng thái lưu. |
-| Ngôn ngữ tài liệu | Bản gốc **vi-VN**, bản dịch **en-US**. Hai khung trong Writing Studio giữ cấu hình riêng. |
+| Ngôn ngữ tài liệu | Bản gốc **vi-VN**, bản dịch **en-US**. Khi có nhiều khung, mỗi khung trình bày theo cấu hình của tài liệu đang mở. |
 | Ngôn ngữ đoạn | Một bức thư tiếng Anh trong chương Việt có thể khai báo riêng khi cần kiểm tra, đọc hoặc xuất. |
 | Quy ước biên tập và dàn trang | Kiểu ngoặc, lời thoại, dấu nhấn, khoảng trắng và khổ trang theo tác phẩm hoặc bản xuất. |
 | Thiết lập vùng | Ngày sửa, định dạng số và đơn vị đo của giao diện. Văn bản truyện giữ nguyên cách tác giả ghi ngày, số và đơn vị. |
 
 Lưu ngôn ngữ bằng mã BCP 47. **es-419** mô tả tiếng Tây Ban Nha Mỹ Latinh và có thể kết hợp lựa chọn vùng khi cần định dạng theo nước. **zh-Hans** và **zh-Hant** phân biệt hệ chữ. Khi nội dung xen nhiều hướng chữ, lưu hoặc xác định hướng riêng cho phần cần trình bày. [S10] [S11]
+
+<a id="phong-chu"></a>
+
+### Phông chữ giao diện và vùng viết
+
+UI dùng phông dễ đọc cho nhãn, menu và trạng thái. Vùng viết có tùy chọn phông và dàn trang riêng, áp dụng cho hiển thị. Chọn chuỗi phông dự phòng theo hệ chữ và locale, kiểm chữ tiếng Việt có dấu tổ hợp, cùng hàng có Latin và Nhật/Hàn/Trung, và ký tự thiếu trong phông chính. Chuỗi dự phòng phải hoạt động ngoại tuyến với các phông được hệ thống hoặc ứng dụng cung cấp. Tên phông cụ thể trong hồ sơ UI là ứng viên để thử.
+
+Khi thử trên Windows, dùng giao diện Việt–Anh, cửa sổ hẹp và tỷ lệ 100%, 125%, 150%, 200%. Kiểm nhãn dài, dấu không bị cắt, chữ không thành ô trống, và con trỏ/vùng chọn khớp với chữ khi gõ qua IME. Gõ, dán, lưu, mở lại và xuất Markdown để đối chiếu văn bản trước/sau đổi phông. Thử thêm các giao diện, chủ đề và chế độ nhiều khung khi chúng được giao. [Rà soát UI/UX](../phat-trien/Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md)
 
 ## 2. Yêu cầu theo 10 ngôn ngữ
 
@@ -60,7 +68,7 @@ Lưu ngôn ngữ bằng mã BCP 47. **es-419** mô tả tiếng Tây Ban Nha M�
 | **NN-06** | **Đoạn, tách câu và thống kê** | Phân biệt ngắt đoạn, xuống dòng chủ ý, ngắt cảnh và tự xuống dòng theo khung. Dùng đoạn do tác giả tạo làm mốc. Tách câu tự động hỗ trợ phân tích. Lưu rõ đơn vị tiếng, từ hoặc ký tự và quy tắc đếm dùng cho lịch sử. Hiển thị số riêng cho chương gốc và bản dịch. [S29] [S53] [S62] |
 | **NN-07** | **Wiki, tên và vị trí trích dẫn** | Ghi mốc đoạn ổn định nếu có, cùng đoạn trích và văn cảnh lân cận. Sau khi chèn hoặc dời đoạn, gắn lại đúng lần xuất hiện hoặc hiện **Cần gắn lại** nếu mơ hồ. Giữ tên gốc, tên hiển thị, bí danh và cách đọc do tác giả duyệt. Tách phép tra cứu gần đúng khỏi xác định thực thể. [S15] [S23] [S30] [S49] [S63] |
 | **NN-08** | **Đối chiếu bản dịch và gói hỗ trợ** | Mở hai tài liệu cạnh nhau, liên kết theo chương/cảnh và ghi phiên bản nguồn đã đối chiếu. Khi sửa nguồn, hiện phần đổi và **Cần rà**. Gói xuất có thể kèm thuật ngữ, đoạn lân cận, ai nói với ai, trạng thái ở chương đó và giới hạn tiết lộ. Cho phép đối chiếu linh hoạt khi đoạn dịch được tách hoặc gộp. [S13] [S31] [S64] |
-| **NN-09** | **Ngôn ngữ đoạn, hướng chữ và giao diện** | Khai báo ngôn ngữ đoạn ở nơi cần. Giữ số chương, ngoặc và dấu câu đúng khi chèn trích dẫn có hướng chữ khác. Thử nhãn dịch thật ở cửa sổ hẹp, khung hai cột và độ phóng đại cao. Kiểm tra trình đọc màn hình theo ngôn ngữ đoạn. Nếu có đọc thành tiếng, dùng giọng offline đã kiểm thử. [S10] [S32] [S65] [S66] [S67] |
+| **NN-09** | **Ngôn ngữ đoạn, hướng chữ và giao diện** | Khai báo ngôn ngữ đoạn ở nơi cần. Giữ số chương, ngoặc và dấu câu đúng khi chèn trích dẫn có hướng chữ khác. Thử nhãn dịch thật, phông dự phòng và độ phóng đại ở cửa sổ hẹp. Thử khung hai cột ở đợt hỗ trợ. Kiểm tra trình đọc màn hình theo ngôn ngữ đoạn. Nếu có đọc thành tiếng, dùng giọng offline đã kiểm thử. [S10] [S32] [S65] [S66] [S67] |
 | **NN-10** | **Xuất theo định dạng và nền tảng đích** | HTML/EPUB giữ ngôn ngữ đúng cấp. PDF thử tìm, chọn và chép ngoài soát hình thức. Ruby gắn với chữ gốc và cần lựa chọn biểu diễn khi xuất văn bản thuần. Kiểu đánh số như **1**, **一**, **I** giữ độc lập với thứ tự và ID dữ liệu. [S07] [S21] [S33] [S47] [S68] [S69] |
 | **NN-11** | **Hiệu năng Writing Studio** | Đo độ trễ gõ, cuộn, dán và tìm kết quả đầu tiên trên chương thường, chương dài nhiều đánh dấu, chương Đông Á, khung đối chiếu và chế độ hai trang. Đo riêng quét Wiki và lập chỉ mục. Nếu cần dựng nội dung theo vùng nhìn thấy, kiểm tra tìm xuyên vùng, chọn qua trang, giữ con trỏ và khả năng tiếp cận. [S34] |
 
@@ -113,7 +121,7 @@ Các mã NN mô tả yêu cầu theo ngôn ngữ. Các mã ED và KT-ED dùng ch
 | **KT-NN-01 · Giữ đúng chuỗi** | Chương Việt–Anh có **ế** dạng tổ hợp, emoji gia đình, **Ａ１**, khoảng trắng không ngắt và đoạn từ Word. Dán, tìm, thay, hoàn tác, lưu, mở lại, xuất. | Tô sáng và thay đúng phạm vi. Hoàn tác đủ. Bản mở lại và bản xuất giữ các ký tự cần bảo toàn. |
 | **KT-NN-02 · Theo đúng cảnh** | Hai lần xuất hiện **Mercy** ở các cảnh khác nhau. Gắn Wiki, chèn đoạn đầu chương, dời cảnh, sửa câu xung quanh. | Liên kết về đúng lần xuất hiện. Nếu vị trí còn mơ hồ, giao diện giữ chú thích và yêu cầu gắn lại. |
 | **KT-NN-03 · Theo đúng phiên bản dịch** | Bản Việt và Anh có cảnh đổi xưng hô và thông tin giới hạn tiết lộ. Sửa nguồn sau lần đối chiếu rồi xuất gói hỗ trợ. | Mở được phần nguồn thay đổi. Bản dịch vẫn có phiên bản riêng. Người nhận gói xác định được người nói, người nghe và bối cảnh tại chương. |
-| **KT-NN-04 · Bộ gõ thật** | Telex/VNI và IME Nhật–Hàn–Trung. Gõ, chọn chữ, lưu, hoàn tác và đổi khung. | Phím tới đúng tác vụ. Tài liệu sau khi mở lại khớp với chữ đã chốt khi lưu. |
+| **KT-NN-04 · Bộ gõ thật** | Telex/VNI và IME Nhật–Hàn–Trung. Gõ, chọn chữ, lưu, hoàn tác và đổi chế độ viết. Thử chuyển khung khi khả dụng. | Phím tới đúng tác vụ. Tài liệu sau khi mở lại khớp với chữ đã chốt khi lưu, kể cả khi phông dự phòng đang được dùng. |
 | **KT-NN-05 · Bản xuất dùng được** | Chương có thơ, thư xen ngôn ngữ, tiếng Việt có dấu và chữ Đông Á. Đổi khổ trang, xuất, mở bằng công cụ đích và nhập lại khi hỗ trợ. | Dòng ngắt chủ ý còn nguyên. HTML/EPUB giữ ngôn ngữ theo phạm vi hỗ trợ. PDF tìm và sao chép được chuỗi thử. |
 | **KT-NN-06 · Hiệu năng** | Chương thường, chương dài nhiều đánh dấu và văn bản trộn hệ chữ. Thử khung hai trang và lúc đang lập chỉ mục. | Ghi độ trễ theo từng tác vụ cùng cấu hình máy, hệ điều hành, bản dựng Lilikan và phiên bản WebView2 trên Windows V1. Chốt mục tiêu sau khi đo đường cơ sở. |
 

@@ -62,7 +62,7 @@ Thư viện là nơi mở tác phẩm, tìm lại bản thảo, quản lý nội
 | LIB-09 | Xem tổng quan sản lượng, phiên viết, tốc độ và thói quen | Nâng cao | Bảng tổng quan Thư viện và chi tiết truyện |
 | LIB-10 | Xem thành phần văn bản và phạm vi đã phân tích | Nâng cao | Chi tiết truyện, quyển hoặc tài liệu |
 
-Trang Thư viện ưu tiên **Viết tiếp**, **Truyện** và **Bản thảo độc lập**. **Dùng chung** dẫn đến Ý tưởng, Wiki và Timeline thuộc Thư viện. Chi tiết Truyện/Quyển hiển thị Bản thảo, chương ở phạm vi đó và các lối công cụ đã giao. Quyển là đơn vị sáng tác tương đương Truyện về năng lực công cụ và thuộc quản lý của Truyện cha. Quyển có thể là truyện chính, ngoại truyện, truyện ngắn hoặc phần kết một tuyến nhân vật. Tiến độ của Quyển có phạm vi riêng.
+Trang Thư viện ưu tiên **Viết tiếp**, **Truyện** và **Bản thảo độc lập** trong nền Windows V1. Bố cục có **Truyện**, **Wiki**, **Timeline**, **Ý tưởng** và chế độ **Tất cả** theo phạm vi **Theo truyện** hoặc **Độc lập**. Nhóm hiển thị theo tính năng khả dụng. **Dùng chung** giữ nguồn và quyền của các mục được tham chiếu. Quy tắc danh sách, chọn Truyện và quay lại xem tại [16 · Thư viện](Lilikan-16-Ban-do-trang-va-dieu-huong.md#thu-vien). Chi tiết Truyện/Quyển hiển thị Bản thảo, chương ở phạm vi đó và các lối công cụ đã giao. Quyển là đơn vị sáng tác tương đương Truyện về năng lực công cụ và thuộc quản lý của Truyện cha. Quyển có thể là truyện chính, ngoại truyện, truyện ngắn hoặc phần kết một tuyến nhân vật. Tiến độ của Quyển có phạm vi riêng.
 
 ### 2. Tổ chức bản thảo và tư liệu
 
@@ -166,7 +166,7 @@ Ba việc có thể tiến hành đồng thời sau khi chốt định danh và 
 
 ## 02. Soạn thảo
 
-Soạn thảo mở Doc từ Thư viện, Truyện, Quyển hoặc Chương. Nền Windows V1 dùng một khung để viết, tự rà và Viết tiếp. Sau nền, Đối chiếu mở hai khung rồi có thể thêm khung thứ ba. Khi Doc thuộc Chapter, lối **Phiên bản và tiến độ** gọi lệnh nghiệp vụ ở đúng revision đã lưu. Các lệnh cắt/dán trong editor dùng hợp đồng văn bản. Dời một vùng đã neo qua Doc dùng lệnh có xem trước theo Timeline.
+Soạn thảo mở Doc từ Thư viện, Truyện, Quyển hoặc Chương. Nền Windows V1 dùng một khung để viết, tự rà và Viết tiếp. Studio mở nội dung Wiki và Ý tưởng theo quyền khi các mô-đun đó khả dụng, với [Duyệt nhanh theo danh sách nguồn](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao). Sau nền, Đối chiếu mở hai khung rồi có thể thêm khung thứ ba. Khi Doc thuộc Chapter, lối **Phiên bản và tiến độ** gọi lệnh nghiệp vụ ở đúng revision đã lưu. Các lệnh cắt/dán trong editor dùng hợp đồng văn bản. Dời một vùng đã neo qua Doc dùng lệnh có xem trước theo Timeline.
 
 ### 1. Mức cơ bản
 
@@ -341,7 +341,7 @@ Nếu chỉ đưa một phần ý vào Wiki, ghi phần đã đưa. Chi tiết p
 
 **Tag tự tạo.** Một ý tưởng có thể mang nhiều tag như **Hội thoại**, **Nhân vật**, **Thế giới**, **Cảnh**. Tác giả tự đặt tên theo cách mình làm việc. Đề xuất dùng chung danh mục tag trong thư viện để lọc xuyên truyện. Đổi tên tag cập nhật theo định danh. Gỡ tag khỏi một ý khác với bỏ tag khỏi danh mục. Đề xuất phát hiện tên trùng khi chỉ khác hoa/thường hoặc có khoảng trắng thừa. Giữ cách viết có dấu do tác giả chọn.
 
-**Duyệt nhanh.** Khởi động từ danh sách đã lọc, mặc định ưu tiên ý **Mới**. Mỗi thẻ hiện nội dung, tag, phạm vi và các nơi sử dụng. Có thể đọc hết nội dung trước khi chọn. Thao tác chính dùng nút hoặc phím tắt.
+**Duyệt nhanh bằng thẻ.** Khởi động từ danh sách đã lọc, mặc định ưu tiên ý **Mới**. Hàng đợi này nhận các lệnh xử lý ý tưởng. [Duyệt nhanh trong Studio](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao) dùng để chuyển mục trước/sau và giữ trạng thái đang có. Mỗi thẻ hiện nội dung, tag, phạm vi và các nơi sử dụng. Có thể đọc hết nội dung trước khi chọn. Thao tác chính dùng nút hoặc phím tắt.
 
 | Hành động | Thay đổi |
 |---|---|

@@ -319,6 +319,8 @@ Luồng ghi và phục hồi được nghiệm thu trước khi gắn thao tác 
 | CFG-21 | Đổi preset sau khi đã chỉnh ba lựa chọn ở Truyện/Quyển | Xem trước rõ nguồn, giữ tùy chỉnh mặc định, hoàn tác được một lượt |
 | CFG-22 | Phục hồi hai Truyện tham chiếu một hồ sơ Dùng chung | Cả hai liên kết mở đúng cùng ID. Cấu hình và byte tài nguyên khớp mốc chụp |
 
+Dùng [ma trận luồng sử dụng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) để chọn tổ hợp TH01–TH21 phủ các hồ sơ sáng tác, trạng thái kho và mức kiểm tra khác nhau. Giữ các điều kiện CFG của bảng này. Chọn ca theo mô-đun và bản giao tương ứng trong [13 · Nghiệm thu](Lilikan-13-Ke-hoach-phat-trien.md#4-nghiệm-thu-và-đo-lường). Tần suất và độ khó trong ma trận cần được kiểm chứng với tác giả.
+
 Khi kiểm chứng với tác giả thật, đo **số thao tác trước khi viết, thời gian lấy lại mạch, số lần nhập lặp, cảnh báo bị bỏ qua, tác động sai, thao tác phục hồi**. Các ngưỡng hiệu suất và độ chính xác cần kiểm định chứ không tự đặt theo cảm tính. [Lilikan-01, §7]
 
 ---

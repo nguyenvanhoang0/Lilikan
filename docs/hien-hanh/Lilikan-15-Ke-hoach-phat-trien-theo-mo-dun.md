@@ -131,6 +131,16 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Danh sách, form và thao tác chuyên môn | UI mô-đun | Dùng các thành phần chung. CSS và state chuyên môn đặt trong mô-đun |
 | Cụm từ trạng thái dùng nhiều nơi | Từ vựng/trạng thái và bản dịch dùng chung | Dẫn cùng mã trạng thái, hiển thị theo ngữ cảnh. Giữ phân biệt chưa có dữ liệu và giá trị 0 |
 
+Khi dùng các thành phần chung để rà mẫu màn hình, áp dụng các tiêu chí sau.
+
+- Đặt hướng dẫn ngắn cạnh chỗ cần. Dùng khoảng cách, tiêu đề và đường phân cách để thể hiện nhóm, hạn chế lồng thẻ qua nhiều tầng.
+- Chọn kiểu điều khiển theo việc cần làm. Phân biệt tiêu đề, tìm kiếm, trường chọn giá trị và vùng soạn thảo. Thu gọn thiết lập nâng cao và báo khi nó đang áp dụng.
+- Dùng biểu tượng quen thuộc cho tác vụ ngắn, có tên truy cập và chú giải khi rê chuột hoặc nhận focus. Giữ nhãn rõ cho hành động khó đoán hoặc có tác động lớn.
+- Giữ chức năng ở trang sở hữu. Dùng tên mục, liên kết và menu ngữ cảnh để mở trực tiếp. Chuột và bàn phím đều đi được qua luồng, đóng menu hoặc hộp thoại trả focus về nơi mở.
+- Tách phông UI và vùng viết. Kiểm theo hệ chữ, ngôn ngữ và tỷ lệ hiển thị. [04 · Phông chữ](Lilikan-04-Da-ngon-ngu-va-doi-chieu-ban-dich.md#phong-chu)
+
+Các tiêu chí dùng trong rà mẫu và nghiệm thu khi tính năng được giao. [Rà soát UI/UX](../phat-trien/Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md) · [16 · Bản đồ điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
+
 ### Bộ dữ liệu mẫu để dựng vỏ
 
 Chuẩn bị một bộ mẫu theo hợp đồng thật, gồm đủ bản thảo độc lập, chương ngoài quyển, chương trong quyển, tên dài, văn bản Việt–Anh, Unicode tổ hợp, tài nguyên, một mục Dùng chung có tham chiếu và các tình huống thiếu dữ liệu. Mỗi mô-đun bổ sung dữ liệu riêng của mình vào cùng cách nạp mẫu.
@@ -264,16 +274,17 @@ Mỗi thay đổi chạy bộ kiểm gần phần sửa, cùng các kiểm nền
 
 | Nhóm | Ca đại diện |
 | --- | --- |
-| **Thư viện ↔ Studio** | Mở thất bại giữ Gần đây. Đọc tham chiếu giữ điểm Viết tiếp. Chuyển nháp vào truyện giữ ID và lịch sử |
+| **Thư viện ↔ Studio** | Mở thất bại giữ Gần đây. Đọc tham chiếu giữ điểm Viết tiếp. Chuyển nháp vào Truyện giữ ID. Duyệt trước/sau theo danh sách nguồn, quay lại giữ trang, bộ lọc và vị trí. [16 · Ca kiểm điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md#ca-kiểm-điều-hướng) |
 | **Lưu và sao lưu** | Ngắt trước/sau xác nhận lưu, ngắt khi tạo bộ tệp, tạo bù trong lúc tác giả viết tiếp, nhập bộ tệp cũ vào kho mới hơn |
-| **Khung và quyền sửa** | Hai cửa sổ cùng không gian, chuyển quyền khi IME đang tổ hợp, lỗi lưu khi ẩn/đóng, undo và tìm–thay tác động đúng đích |
+| **Khung và quyền sửa** | Hai cửa sổ cùng không gian, chuyển quyền khi IME đang tổ hợp, lỗi lưu khi ẩn/đóng, undo và tìm–thay tác động đúng đích. Chỉ báo Đã lưu sau khi tác vụ ghi bền trả thành công. |
+| **Bàn phím và hiển thị** | Đóng hộp thoại trả focus về nơi mở. Thử vùng chọn, phông dự phòng, nhãn dài, cửa sổ hẹp và các tỷ lệ Windows theo 04. |
 | **Ý tưởng/Wiki độc lập** | Chưa có chương hoặc Timeline vẫn tạo và mở lại được. Gắn một ý ở hai đích. Đổi bí danh giữ các tham chiếu ID |
 | **Timeline/neo** | Cảnh có hai phần ở hai chương, các cảnh chồng đoạn, sửa mất neo, tách chương rồi hoàn tác |
 | **Nguồn–dịch/mốc ghim** | Bản chính, bản Viết tiếp và bản đã gửi khác nhau. Sửa cùng tên phiên bản vẫn phát hiện cần rà |
 | **Hiệu lực/tiết lộ** | Sở hữu khác Đang giữ, mốc đang thử khác đã chốt, giới hạn giữa cảnh lọc cả bí danh/đoạn trích/số kết quả |
 | **Bộ đếm** | Phiên qua nửa đêm, dán/undo/gõ IME, một phiên nhiều Doc, chuyển Doc không nhân đôi hoạt động |
 
-Giữ ánh xạ ca này về RS-01–17, KT-ED, KT-NN và DLK ở tài liệu nguồn. Tập trung viết kiểm thử cho quy tắc, biên hợp đồng và lỗi mà một màn hình chạy thử bình thường dễ bỏ sót.
+Giữ ánh xạ ca này về RS-01–17, KT-ED, KT-NN và DLK ở tài liệu nguồn. Dùng [cổng nghiệm thu của kế hoạch 13](Lilikan-13-Ke-hoach-phat-trien.md#4-nghiệm-thu-và-đo-lường) để chọn nhóm ca theo đợt. Tập trung viết kiểm thử cho quy tắc, biên hợp đồng và lỗi mà một màn hình chạy thử bình thường dễ bỏ sót.
 
 ### Theo dõi nợ kỹ thuật bằng dấu hiệu kiểm được
 

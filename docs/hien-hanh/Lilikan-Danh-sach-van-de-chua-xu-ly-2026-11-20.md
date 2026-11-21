@@ -145,7 +145,7 @@ Nguồn lưu trữ §3, §5–8, §10 còn yêu cầu chốt DDL từng mô-đun
 ### T02 — Đo Windows và nghiệm thu thực tế
 **Trạng thái:** CHỜ NGHIỆM THU.
 
-Kiểm mở/Viết tiếp, FTS tiếng Việt, tải tới 10.000–20.000 Doc/20 triệu từ, nhập/xuất theo mốc, khôi phục khi ngắt, lỗi ghi, tài nguyên ảnh, quyền sửa đa khung, độ phủ 05, retention và chi phí đo trên bản build Windows. Phải đo trước khi tuyên bố đạt các ngưỡng 2 giây mở nguội hoặc p95 200 ms tìm kiếm. Nguồn tham chiếu: thiết kế lưu trữ §8.2–8.3, §9–10; 09 §Hợp đồng hạ tầng.
+Kiểm mở/Viết tiếp, FTS tiếng Việt, tải tới 10.000–20.000 Doc/20 triệu từ, nhập/xuất theo mốc, khôi phục khi ngắt, lỗi ghi, tài nguyên ảnh, quyền sửa đa khung, độ phủ 05, retention và chi phí đo trên bản build Windows. Thêm ca duyệt Thư viện và quay lại, Duyệt nhanh Studio, bàn phím và phông dự phòng theo [16](Lilikan-16-Ban-do-trang-va-dieu-huong.md#ca-kiểm-điều-hướng), [04](Lilikan-04-Da-ngon-ngu-va-doi-chieu-ban-dich.md#phong-chu) và [15](Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md#các-ca-chống-tái-diễn-cần-giữ). Phải đo trước khi tuyên bố đạt các ngưỡng 2 giây mở nguội hoặc p95 200 ms tìm kiếm. Nguồn tham chiếu: thiết kế lưu trữ §8.2–8.3, §9–10; 09 §Hợp đồng hạ tầng.
 
 ---
 
@@ -166,7 +166,7 @@ Thiết kế dùng Truyện có 0 Chương cho thế giới có quyền sở h�
 
 **Thiết kế hiện hành.** 13 giữ phạm vi giao Windows V1. 17 giữ hợp đồng phải thiết kế sớm. 14–15 giữ phụ thuộc và thứ tự công việc. [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) · [17 §10](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-**Còn cần làm.** Kiểm luồng đã chạy và kết quả nghiệm thu trước khi khóa đợt giao. Những phần nhiều khung, nhiều đích, rà nâng cao và Toàn Thư viện đi theo đợt có mô-đun và dữ liệu thử tương ứng.
+**Còn cần làm.** Kiểm luồng đã chạy và kết quả nghiệm thu trước khi khóa đợt giao. Chốt khả năng nhập tệp Markdown/TXT rời (L08), gồm định dạng và bước chọn đích. Nhập và phục hồi gói dự án trước beta theo 13. Mẫu nhiều khung, bố cục hai trang, nhiều mức tập trung và phím tắt cụ thể còn chờ thử. Nhiều đích, rà nâng cao và Toàn Thư viện đi theo đợt có mô-đun và dữ liệu thử tương ứng. [Ma trận luồng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) · [Hồ sơ UI](../phat-trien/ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md)
 
 ---
 
