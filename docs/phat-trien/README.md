@@ -14,6 +14,8 @@ Thư mục này lưu đề xuất xử lý, danh sách vấn đề còn mở, t�
 
 - [Rà soát UI/UX và nguyên tắc thiết kế](Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md) · 2026-11-21 11:05 (UTC+07:00) · Bảy vấn đề giao diện, bố cục làm việc, phông đa ngôn ngữ và ca chống tái diễn.
 
+- [Rà soát tài liệu lỗi thời và còn thiếu so với thiết kế](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) · 2026-11-22 20:36 (UTC+07:00) · Năm chỗ lỗi thời hoặc mâu thuẫn, chín nhóm nội dung thiết kế chưa có trong tài liệu, bốn bảng thiết kế cũ và thứ tự sửa.
+
 ## Ma trận phân tích
 
 - [Ma trận phân tích và kiểm thử](ma-tran/README.md) lưu các bảng đối chiếu luồng, cấu hình và dạng tài liệu.
