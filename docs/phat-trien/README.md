@@ -4,29 +4,30 @@
 - **Ảnh hưởng đến** [Mục lục tài liệu](../README.md) và [mục lục hiện hành](../hien-hanh/README.md) về nơi lưu và tra cứu đề xuất mới.
 - **Bản sửa của** Không có.
 
-Thư mục này lưu đề xuất xử lý, danh sách vấn đề còn mở, tài liệu rà soát và phương án sửa đổi thiết kế. Hai tài liệu hiện có cho thấy dạng nội dung có thể dùng. [Hướng xử lý vấn đề tồn đọng](../hien-hanh/Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md) · [Danh sách vấn đề chưa xử lý](../hien-hanh/Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md)
+**Cập nhật đối chiếu** 2026-11-23 22:07 (UTC+07:00). Mốc dưới đây là lúc tạo tài liệu, theo UTC+07:00. Đọc trạng thái ở cột cuối để xác định tài liệu đang áp dụng cho việc gì.
 
-## Báo cáo rà soát
+## Tài liệu theo thời điểm tạo
 
-- [Rà soát đồng bộ và trùng lặp tài liệu](Lilikan-Ra-soat-dong-bo-va-trung-lap-tai-lieu-2026-11-20.md) · 2026-11-20 14:55 (UTC+07:00) · Sáu điểm cần đồng bộ và bốn cụm nội dung lặp.
+| Tạo lúc | Tài liệu | Phạm vi và trạng thái |
+|---|---|---|
+| 20/11/2026 14:55 | [Rà soát đồng bộ và trùng lặp](Lilikan-Ra-soat-dong-bo-va-trung-lap-tai-lieu-2026-11-20.md) | Phát hiện của đợt 20/11. Kết quả xử lý ở dòng tiếp theo. |
+| 20/11/2026 15:11 | [Kết quả xử lý tồn đọng](Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md) | Sáu điểm đã đồng bộ vào bộ hiện hành. Ca triển khai và kiểm tải vẫn theo mốc giao. |
+| 20/11/2026 16:04 | [Ma trận luồng sử dụng](ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) | 44 luồng, 21 tổ hợp, 20 ca kiểm. Tần suất là giả thuyết dùng để lập kế hoạch thử. |
+| 20/11/2026 16:18 | [Mục lục ma trận](ma-tran/README.md) | Danh mục bảng phân tích và nơi tra thiết kế màn hiện tại. |
+| 20/11/2026 16:30 | [Hồ sơ giao diện và điều hướng](ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md) | Khung P01–P10 và ca thử. Đường mở và thành phần đã đổi có dẫn chiếu ngày 23/11. |
+| 21/11/2026 11:05 | [Rà soát UI/UX](Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md) | Nguyên tắc giao diện, phông đa ngôn ngữ và ca chống tái diễn. |
+| 22/11/2026 20:36 | [Rà soát tài liệu lỗi thời và còn thiếu](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) | Báo cáo từ nhánh 22/11, có tình trạng xử lý từng nhóm tại mốc 23/11. |
+| 23/11/2026 08:43 | [Đặc tả thành phần chung A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) | A1.1/A1.2, quyết định thiết kế và tiến độ ghép theo mẫu A0. |
+| 23/11/2026 20:30 | [Đặc tả dữ liệu và trạng thái còn thiếu](https://chatgpt.com/library?file_id=libfile_f6013979735c8191b3751669fbd469a1&account_id=personal) | Bản đề xuất BS-01–25 và TT-01–20. Đọc cùng báo cáo đối chiếu lúc 20:53. |
+| 23/11/2026 20:53 | [Đối chiếu đặc tả dữ liệu với repo](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) | Kết quả theo từng mã BS/TT, rủi ro triển khai và điểm cần tác giả chốt. |
+| 23/11/2026 21:05 | [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) | Trạng thái công việc theo mã Q, V, F, C, D, R. |
+| 23/11/2026 21:10 | [Đặc tả các màn và ma trận mục lớn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) | Thiết kế P01–P10, quyết định trên canvas và điều kiện theo bản giao. |
 
-- [Kết quả xử lý tồn đọng](Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md) · 2026-11-20 15:11 (UTC+07:00) · Sáu điểm đồng bộ, nguồn định nghĩa và ca nghiệm thu tiếp theo.
+## Nguồn đang áp dụng
 
-- [Rà soát UI/UX và nguyên tắc thiết kế](Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md) · 2026-11-21 11:05 (UTC+07:00) · Bảy vấn đề giao diện, bố cục làm việc, phông đa ngôn ngữ và ca chống tái diễn.
-
-- [Đối chiếu đặc tả dữ liệu 23/11 với repo](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) · 2026-11-23 20:53 (UTC+07:00) · Đối chiếu 25 mục BS, bảng trạng thái TT và các ca cần nghiệm thu.
-
-## Đặc tả và danh sách việc
-
-- [Đặc tả các màn đã chốt và ma trận thiết kế các mục lớn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) · 2026-11-23 21:10 (UTC+07:00) · Phạm vi bản giao, màn và ma trận thiết kế.
-
-- [Đặc tả thành phần chung A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) · 2026-11-23 08:43 (UTC+07:00) · Nền tảng giao diện, quyết định thiết kế và lộ trình ghép A0.
-
-- [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) · 2026-11-23 21:05 (UTC+07:00) · Quyết định còn mở, công việc trên canvas, tài liệu cần đồng bộ và tình trạng repo.
-
-## Ma trận phân tích
-
-- [Ma trận phân tích và kiểm thử](ma-tran/README.md) lưu các bảng đối chiếu luồng, cấu hình và dạng tài liệu.
+- Phạm vi Windows V1 và các đợt giao theo [bộ hiện hành](../hien-hanh/README.md). Đọc [đặc tả màn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) và [A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) để biết hành vi giao diện theo từng đợt.
+- [Biên bản quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) ghi quyết định nghiệp vụ và các quyết định giao diện đã đồng bộ. Việc còn chờ quyết, ghép hoặc nghiệm thu theo [danh sách việc](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+- [Backlog 20/11](../hien-hanh/Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) và [phương án gốc](../hien-hanh/Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md) giữ các mã nghiệm thu và căn cứ của đợt trước.
 
 ## Mẫu thông tin đầu tài liệu
 

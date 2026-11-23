@@ -10,7 +10,9 @@
 - **Bản sửa của** [Rà soát đồng bộ và trùng lặp tại 1032275](https://github.com/nguyenvanhoang0/Lilikan/blob/1032275aa4c7a5e8b774fccf6fdaf74136633b39/docs/phat-trien/Lilikan-Ra-soat-dong-bo-va-trung-lap-tai-lieu-2026-11-20.md), phần kết quả xử lý và theo dõi.
 - **Trạng thái** Đã đồng bộ tài liệu. Kiểm triển khai, tải và hành vi trên bản Windows theo mốc phát hành.
 
-Căn cứ là `main` tại [1032275](https://github.com/nguyenvanhoang0/Lilikan/commit/1032275aa4c7a5e8b774fccf6fdaf74136633b39) và sáu phát hiện của đợt rà ngay trước đó. Repo ở mốc này gồm hồ sơ dự án. Ca kiểm chức năng dưới đây mô tả kết quả cần đạt khi triển khai.
+Tiến độ thiết kế màn và đề xuất dữ liệu sau mốc này theo [danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+
+Căn cứ đợt 20/11 là `main` tại [1032275](https://github.com/nguyenvanhoang0/Lilikan/commit/1032275aa4c7a5e8b774fccf6fdaf74136633b39) và sáu phát hiện của đợt rà ngay trước đó. Repo ở mốc này gồm hồ sơ dự án. Ca kiểm chức năng dưới đây mô tả kết quả cần đạt khi triển khai.
 
 ## Sáu điểm đã xử lý
 

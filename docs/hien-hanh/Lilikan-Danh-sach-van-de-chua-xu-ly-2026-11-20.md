@@ -4,6 +4,8 @@
 
 Backlog theo dõi phần còn cần chốt, triển khai hoặc kiểm chứng. Mỗi mã giữ căn cứ đã có để bàn giao đúng phần còn việc. [Biên bản xử lý và ca nghiệm thu](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
+Các mục dưới đây là backlog nghiệm thu từ 20/11. Công việc phát sinh trong thiết kế UI và rà dữ liệu ngày 23/11 theo [Danh sách việc chưa làm](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+
 ## 0. Phạm vi và nguyên tắc đọc
 
 Tổng hợp từ:

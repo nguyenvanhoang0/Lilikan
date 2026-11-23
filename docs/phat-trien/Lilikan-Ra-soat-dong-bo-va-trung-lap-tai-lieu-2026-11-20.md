@@ -9,7 +9,7 @@
   - [Danh sách vấn đề chưa xử lý](../hien-hanh/Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) §4 về C08-MR và C09-UX. [18 · Hồ sơ sáng tác](../hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) §3, §6–7, §11 và [Hướng xử lý vấn đề tồn đọng](../hien-hanh/Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md) về preset, cấu hình và các ca sử dụng.
   - [10 · Dữ liệu và trạng thái cần lưu](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) và [11 · Phân loại dữ liệu và trạng thái](../hien-hanh/Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) về ranh giới giữa danh mục DLK, bên ghi và hợp đồng lưu trữ. [14 · Phân rã công việc](../hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md) và [15 · Kế hoạch theo mô-đun](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) về phụ thuộc và thứ tự giao tính năng.
 - **Bản sửa của** Không có. Đây là báo cáo rà soát độc lập.
-- **Trạng thái** Phát hiện đã đối chiếu trong tài liệu. Hướng xử lý đang đề xuất.
+- **Trạng thái** Ảnh chụp rà soát 20/11. [Kết quả xử lý cùng ngày](Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md) ghi sáu mục đã đồng bộ và phần còn chờ nghiệm thu.
 
 Đợt rà soát kiểm 23 tài liệu và 2 README tại commit [`2acf244`](https://github.com/nguyenvanhoang0/Lilikan/commit/2acf2441a84d7188685b844c8aa1466ee0fbadda). Các liên kết trong báo cáo trỏ theo cấu trúc tại [`3474406`](https://github.com/nguyenvanhoang0/Lilikan/commit/3474406caec7ae9052bded5efb16f5179c980129), sau khi ERD được chuyển sang `docs/tam-hoan/`.
 

@@ -10,7 +10,7 @@ Bản đồ có **9 đích làm việc và 1 đích thiết lập**. Một đíc
 
 | Mã | Trang | Cấp truy cập | Việc chính của tác giả | Mốc có khả năng dùng |
 |---|---|---|---|---|
-| P01 | **Thư viện** | Toàn ứng dụng | Viết tiếp, tạo nháp, duyệt Truyện, bản thảo độc lập, Dùng chung và phục hồi | Windows V1 theo phạm vi. Toàn Thư viện theo đợt sau |
+| P01 | **Thư viện** | Toàn ứng dụng | Viết tiếp, tạo nháp, duyệt Truyện, bản thảo độc lập, tài liệu theo phạm vi và phục hồi | Windows V1 theo phạm vi. Toàn Thư viện theo đợt sau |
 | P02 | **Chi tiết Truyện** | Từ Thư viện hoặc đích đã định danh | Bản thảo, Quyển, Chương ngoài Quyển, công cụ, tiến độ và rà theo Truyện | Windows V1 cho cấu trúc. Các công cụ theo đợt |
 | P03 | **Chi tiết Quyển** | Trong một Truyện | Bản thảo và Chương của Quyển, công cụ và tiến độ theo Quyển | Windows V1 cho cấu trúc. Các công cụ theo đợt |
 | P04 | **Soạn thảo · Writing Studio** | Từ Viết tiếp, Tạo nháp, chương hoặc đích đã định danh | Viết, lưu, đọc rà, đối chiếu và tham chiếu trong cùng không gian | Một khung ở V1, khung phụ và Đối chiếu theo đợt sau |
@@ -23,7 +23,7 @@ Bản đồ có **9 đích làm việc và 1 đích thiết lập**. Một đíc
 
 **Ngôn ngữ & đối chiếu** có hai điểm vào đề xuất. Từ một Doc, tác giả mở **Phiên bản & bản dịch** để chọn, quản lý các bản và vào **Đối chiếu** trong Studio. Từ truyện, có thể vào một trang phụ cùng tên khi cần rà nhiều chương, lọc bản dịch Cần rà hoặc tra các gói đã xuất. Luồng mở hai bản dùng quyền sửa và lịch sử khung của Studio. Lệnh **Chuẩn bị chương** dùng một luồng riêng có xem trước. Các lựa chọn này là đề xuất đặt chức năng dựa vào 09 mô-đun 02 và 07, cùng các bước 8 và 10 của 15.
 
-**Bản thảo độc lập**, **Bản thảo**, **Chương ngoài Quyển** và **Dùng chung** là các danh sách có đích mở lại. P01–P03 có chỗ cho Tư liệu, Dàn ý và Ảnh theo đợt giao. Một Quyển là không gian sáng tác có đủ năng lực công cụ trong Truyện cha, với vị trí tổ chức và mức công cụ của nó.
+**Bản thảo độc lập**, **Bản thảo** và **Chương ngoài Quyển** là các danh sách có đích mở lại. P01–P03 có chỗ cho Tư liệu, Dàn ý và Ảnh theo đợt giao. Một Quyển là không gian sáng tác có đủ năng lực công cụ trong Truyện cha, với vị trí tổ chức và mức công cụ của nó.
 
 | Đường vào | Đích Soạn thảo |
 |---|---|
@@ -50,7 +50,7 @@ flowchart TD
     F -->|"Mở nguồn hoặc quay lại phiên viết"| W
 ```
 
-**Khi khởi động**, dùng đích Viết tiếp hợp lệ theo [09](Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). Nếu thiếu Doc hợp lệ, mở Thư viện với **Tạo nháp** và **Nhập**. Nếu Doc đã chọn tạm mở lỗi, giữ Gần đây và cho thử lại hoặc chọn Doc khác. Nếu chỉ mất neo con trỏ, mở cùng bản với vị trí dự phòng. Sao lưu tạo bù và lập chỉ mục chạy nền sau khi có thể vào làm việc. Căn cứ 10 §1.3, 12 §1–2 và 15 Bước 4–6.
+**Khi khởi động**, dùng đích Viết tiếp hợp lệ theo [09](Lilikan-09-Dac-ta-8-mo-dun.md#dich-mo-tai-lieu). Nếu thiếu Doc hợp lệ, mở Thư viện với **Tạo nháp** và **Nhập**. Nếu Doc đã chọn tạm mở lỗi, giữ lịch sử mở và cho thử lại hoặc chọn Doc khác. Nếu chỉ mất neo con trỏ, mở cùng bản với vị trí dự phòng. Sao lưu tạo bù và lập chỉ mục chạy nền sau khi có thể vào làm việc. Căn cứ 10 §1.3, 12 §1–2 và 15 Bước 4–6.
 
 ### Điểm vào theo phạm vi
 
@@ -67,8 +67,8 @@ flowchart TD
 
 | Nơi bắt đầu | Đích và hành động | Ngữ cảnh mang theo |
 |---|---|---|
-| **Thư viện** | Truyện, Bản thảo độc lập, Gần đây, Viết tiếp, Dùng chung, Hành trình viết khi bật, Nhập/Phục hồi. **Xây dựng thế giới** tạo Truyện có 0 Chapter và vào công cụ đã có | Phạm vi Thư viện. Lịch sử và điểm Viết tiếp dùng trạng thái máy |
-| **Thư viện → Dùng chung** | Ý tưởng, Wiki, Timeline chung. Nhóm thế giới dùng chung đọc theo quan hệ của các Truyện | ID và quyền của nguồn chung, cùng phạm vi đang sử dụng nếu mở từ Truyện/Quyển |
+| **Thư viện** | Truyện, Bản thảo độc lập, Viết tiếp, danh sách theo phạm vi, Hành trình viết khi bật, Nhập/Phục hồi. **Xây dựng thế giới** tạo Truyện có 0 Chapter và vào công cụ đã có | Phạm vi Thư viện. Lịch sử và điểm Viết tiếp dùng trạng thái máy |
+| **Thư viện → Độc lập hoặc lọc Nguồn** | Ý tưởng độc lập, Wiki lọc Riêng / Dùng chung và Timeline dùng chung ở Độc lập. Nhóm thế giới dùng chung đọc theo quan hệ của các Truyện | ID và quyền của nguồn chung, cùng phạm vi đang sử dụng nếu mở từ Truyện/Quyển |
 | **Chi tiết Truyện** | Quyển, Chương ngoài Quyển, Bản thảo, Tư liệu, Viết tiếp, Tiến độ, Công cụ và kiểm tra, Cần xử lý. Mở công cụ khi khả dụng | Truyện, nhánh, mốc và nguồn Dùng chung được phép |
 | **Chi tiết Quyển** | Bản thảo, Chương, Dàn ý, Ý tưởng, Wiki, Timeline, tìm trong Quyển, Tiến độ, Công cụ và kiểm tra, Cần xử lý | Quyển, Truyện cha và nhánh. Kết quả chung có nhãn nguồn |
 | **Soạn thảo** | Mở đúng nguồn, ghi ý nhanh, tìm–thay, mở cảnh/Wiki, **Phiên bản và tiến độ**, Đối chiếu hoặc Chuẩn bị chương | Doc, Chương nếu có, nhánh, Version/Revision, đoạn/cảnh và quyền sửa |
@@ -91,7 +91,7 @@ Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức h
 | **Quay lại cấp trang** | Trở về nguồn mở. Với danh sách, khôi phục phạm vi, Truyện đã chọn, truy vấn, sắp xếp, bộ lọc, kiểu xem, trang, mục đang chọn và vị trí cuộn và điểm tập trung bàn phím. Với vùng viết, trở về đúng Doc, revision và vị trí tương ứng. Đọc và tra tham chiếu chỉ cập nhật lịch sử đọc |
 | **Quay lại trong khung** | Khôi phục Doc/hồ sơ, phiên bản và vị trí đọc của chính khung đó. Khi khôi phục không gian, xác thực lại quyền sửa |
 
-Đường dẫn hiển thị dựa trên vị trí hiện tại của đối tượng. Ví dụ xếp nháp vào truyện hoặc chuyển chương qua quyển khác sẽ cập nhật đường dẫn, còn ID, lịch sử và neo hợp lệ tiếp tục truy được. Mở thành công mới ghi Gần đây. Các lối đọc tham chiếu và khung phụ giữ riêng lịch sử đọc và điểm Viết tiếp. Căn cứ 09 mô-đun 01–02, 10 DLK-03 và DLK-17, 11 §4–5.
+Đường dẫn hiển thị dựa trên vị trí hiện tại của đối tượng. Ví dụ xếp nháp vào truyện hoặc chuyển chương qua quyển khác sẽ cập nhật đường dẫn, còn ID, lịch sử và neo hợp lệ tiếp tục truy được. Lịch sử dùng cho Mở gần nhất chỉ ghi sau khi mở thành công. Các lối đọc tham chiếu và khung phụ giữ riêng lịch sử đọc và điểm Viết tiếp. Căn cứ 09 mô-đun 01–02, 10 DLK-03 và DLK-17, 11 §4–5.
 
 ## 3. Danh sách chức năng theo trang
 
@@ -101,15 +101,15 @@ Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức h
 
 | Nhóm | Chức năng |
 |---|---|
-| **Vào viết** | Tạo nháp độc lập. Hiện Viết tiếp kèm tên và vị trí làm việc gần nhất. Mở Gần đây hoặc lịch sử mở/sửa phù hợp. Có thể hiện ghi chú dở dang đã ghim khi Hành trình viết khả dụng |
-| **Duyệt nội dung** | Chọn nhóm và phạm vi. Xem bìa, tạo Truyện hoặc Thế giới, mở Truyện/Quyển, bản thảo độc lập, Gần đây, Tư liệu và Dùng chung theo quyền và tính năng khả dụng. |
+| **Vào viết** | Tạo nháp độc lập. Hiện Viết tiếp kèm tên và vị trí làm việc gần nhất. Dùng Mở gần nhất hoặc xem lịch sử mở/sửa ở chi tiết tài liệu. Có thể hiện ghi chú dở dang đã ghim khi Hành trình viết khả dụng |
+| **Duyệt nội dung** | Chọn nhóm và phạm vi. Xem bìa, tạo Truyện hoặc Thế giới, mở Truyện/Quyển, bản thảo độc lập và Tư liệu theo quyền và tính năng khả dụng. |
 | **Tổ chức** | Dời hoặc sao chép Doc, chọn Truyện/Quyển, mở nguồn trích dẫn theo quyền. Giao diện thả sang phạm vi khác mở hộp chọn thao tác. Tạo Chapter là lệnh riêng sau khi Doc vào Truyện/Quyển. |
 | **Dữ liệu dự án** | Nhập mới, xem trước cập nhật, phục hồi nháp hoặc gói theo phạm vi. Khi có **Toàn Thư viện**, mở Sao lưu/Phục hồi Toàn Thư viện và chọn kho đích. |
 | **Nhìn lại** | Tóm tắt mục tiêu/cột mốc ghim, sản lượng, phiên, thời lượng hoặc thói quen theo phạm vi đã chọn. Mở Hành trình viết để xem chi tiết. Bảng nâng cao có thể thu gọn |
 
-Thư viện tổ chức bốn nhóm **Truyện**, **Wiki**, **Timeline**, **Ý tưởng** và chế độ tổng hợp **Tất cả**. Mỗi nhóm và chế độ tổng hợp có hai phạm vi. Phạm vi **Theo truyện** bắt đầu bằng chọn Truyện để mở chi tiết và giữ ngữ cảnh Truyện khi đổi nhóm. **Độc lập** duyệt mục chưa thuộc Truyện, gồm bản thảo độc lập trong nhóm Truyện. Nguồn **Dùng chung** vẫn tuân theo quyền và liên kết tham chiếu. **Tất cả** tổng hợp các loại được phép xem trong phạm vi đang chọn và hiển thị loại, tên cùng nguồn của từng kết quả.
+Bố cục **Kệ** mặc định đặt Truyện ở đầu. Bên dưới có Bản thảo độc lập, Wiki, Timeline, Ý tưởng, Ảnh (Tư liệu) và Tất cả tùy bản giao. **Theo truyện** bắt đầu bằng chọn Truyện để mở chi tiết và giữ ngữ cảnh khi đổi nhóm. **Độc lập** duyệt các mục ngoài Truyện. Wiki dùng bộ lọc **Nguồn: Riêng / Dùng chung**. Timeline dùng chung nằm ở **Độc lập** và giữ nguồn, quyền và ID tham chiếu. **Tất cả** tổng hợp loại, tên và nguồn của mục được phép xem. Các tùy chọn Gọn/Tủ sách và Nhóm theo tab nằm trong [A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#22--thư-viện-hai-cách-trình-bày-giữ-song-song).
 
-Mỗi danh sách có tìm kiếm, sắp xếp, kiểu xem và phân trang với số mục mỗi trang do tác giả chọn. **Bộ lọc nâng cao** thu gọn mặc định và báo khi có bộ lọc đang áp dụng. Khi quay lại từ đích, khôi phục cả trang và mục đang duyệt. Nền Windows V1 ưu tiên luồng Truyện và bản thảo độc lập. Nhóm và kết quả của các mô-đun bổ sung xuất hiện khi tính năng được giao và được phép dùng.
+Mỗi danh sách có tìm kiếm, sắp xếp, kiểu xem và phân trang 10/20/50 mục. Danh sách tài liệu có cách xếp Mở gần nhất. **Bộ lọc nâng cao** thu gọn mặc định và báo khi có bộ lọc đang áp dụng. Khi quay lại từ đích, khôi phục cả trang và mục đang duyệt. Nền Windows V1 ưu tiên luồng Truyện và bản thảo độc lập. Nhóm và kết quả của các mô-đun bổ sung xuất hiện khi tính năng được giao và được phép dùng.
 
 Căn cứ [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) LIB-01–10 và HTV-07, 10 DLK-01/17/21, 14 PT-08/09.
 
@@ -117,7 +117,7 @@ Căn cứ [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) LIB-01–
 
 | Nơi đặt | Chức năng |
 |---|---|
-| **Chi tiết Truyện** | Bìa, tên, mô tả, thể loại, trạng thái Truyện, danh sách Quyển, Bản thảo và Chương ngoài Quyển. Viết tiếp, Gần đây, nguồn Dùng chung và lệnh xuất/phục hồi Truyện |
+| **Chi tiết Truyện** | Bìa, tên, mô tả, thể loại, trạng thái Truyện, danh sách Quyển, Bản thảo và Chương ngoài Quyển. Viết tiếp, lịch sử mở và nguồn Dùng chung theo quyền. Xuất/phục hồi Truyện |
 | **Chi tiết Quyển** | Bản thảo, Chương, dàn ý, Tư liệu, Viết tiếp và trạng thái riêng của Quyển. Mở Ý tưởng, Wiki và Timeline theo Quyển, tham chiếu dữ liệu Truyện cha theo quyền |
 | **Bản thảo và Tư liệu** | Dời, sao chép, trích dẫn theo khả năng. Lệnh Tạo chương từ bản thảo chọn ngoài Quyển hoặc một Quyển. Ở đợt tư liệu, lọc Dàn ý, bách khoa, nghiên cứu, ghi chú và ảnh độc lập |
 | **Cấu trúc** | Sắp thứ tự, chuyển Chương giữa các Quyển hoặc ra ngoài Quyển. Hỗ trợ chọn nhóm liền/rời trong cùng Truyện và nhánh khi giao tính năng. Xem ảnh hưởng và hoàn tác cả thao tác |
@@ -125,6 +125,8 @@ Căn cứ [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) LIB-01–
 | **Cần xử lý** | Mở các việc theo Truyện/Quyển. Lọc theo nguồn, đối tượng và tình trạng, mở đúng căn cứ và lệnh của mô-đun sở hữu |
 | **Tiến độ** | Duyệt theo Chương, nhánh, ngôn ngữ, đích. Chọn bản đã lưu và xác nhận/thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng, ghi lần đăng thủ công khi đã giao. Khi có lịch, quản lý ngày dự kiến ở đây |
 | **Phiên bản và chia sẻ** | Mở bản gốc, bản dịch, revision đã ghim, lần xuất/đọc thử/góp ý hoặc chuẩn bị chương theo quyền |
+
+Thiết kế P02/P03 bổ sung số Quyển, Chương, tiếng và Wiki ở nơi phù hợp, phần giới thiệu có **Xem thêm**, nhóm Quyển có **Hiện thêm** khi quá 10 Chương và các công cụ theo phạm vi khi bản giao hỗ trợ. Luồng tạo tức thì có trên mẫu A0. Hợp đồng tạo, đánh số và bìa theo BS-01–06. [Đặc tả P02/P03](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#22-p02--trang-truyện) · [Đối chiếu BS-01–06](../phat-trien/Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md#thư-viện-và-cấu-hình)
 
 Tiến độ luôn mở theo quyền khi tính năng đã giao, kể cả khi P09 tắt. Lịch sử công bố mở đúng bản đã đăng, còn bản đang viết đi qua Viết tiếp. Số chương và kết quả tra cập nhật từ cấu trúc hiện hành. Tùy chọn theo dõi cá nhân truy ở P10. [09 · Thư viện và Tiến độ](Lilikan-09-Dac-ta-8-mo-dun.md) · [Hồ sơ sáng tác §5–9](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md)
 
@@ -144,9 +146,9 @@ Căn cứ 09 ED, ST-01–04, TL-03 và NDO-04/05, 10 DLK-02/03/06/17/20, 15 Bư�
 
 <a id="duyet-nhanh-trong-soan-thao"></a>
 
-#### Duyệt nhanh trong Soạn thảo
+#### Duyệt nhanh trong Soạn thảo và P06
 
-Duyệt mục trước hoặc sau cùng loại Chương, Wiki hoặc Ý tưởng theo phạm vi, tìm kiếm, bộ lọc và thứ tự của danh sách nguồn, kể cả khi qua trang. Ví dụ, khi mở một ý từ danh sách **Chưa sử dụng**, lối trước/sau duyệt trong danh sách đó. Lệnh chỉ hiện khi có danh sách nguồn và có đích phù hợp. Khi tới biên, lệnh theo chiều đó không khả dụng. **Quay lại** về danh sách với trạng thái đã giữ.
+Duyệt mục trước hoặc sau cùng loại Chương, Wiki hoặc Ý tưởng theo phạm vi, tìm kiếm, bộ lọc và thứ tự của danh sách nguồn, kể cả khi qua trang. Chương và Ý tưởng duyệt trong Soạn thảo theo bản giao. Hồ sơ mở từ danh sách ngoài Soạn thảo duyệt tại P06. Ví dụ, khi mở một ý từ danh sách **Chưa sử dụng**, lối trước/sau duyệt trong danh sách đó. Lệnh chỉ hiện khi có danh sách nguồn và có đích phù hợp. Khi tới biên, lệnh theo chiều đó không khả dụng. **Quay lại** về danh sách với trạng thái đã giữ.
 
 Mở đúng ID và kiểm tra quyền tại đích. Tác vụ sửa Wiki hoặc Ý tưởng gọi mô-đun sở hữu. Đọc tham chiếu dùng chế độ chỉ đọc và giữ điểm **Viết tiếp**. Duyệt mục trước/sau giữ nguyên trạng thái nghiệp vụ của mục. **Duyệt nhanh bằng thẻ** ở P05 vẫn xử lý hàng đợi và các lệnh Giữ, Để sau, Bỏ qua. Nếu có thay đổi chưa lưu khi chuyển mục, chốt IME và đợi lưu thành công. Khi lưu lỗi, giữ nội dung và vị trí đang sửa.
 
@@ -161,7 +163,7 @@ Mở đúng ID và kiểm tra quyền tại đích. Tác vụ sửa Wiki hoặc 
 | **Wiki** | Quan hệ và căn cứ | Ghi quan hệ hai đầu, nguồn/chương/đoạn và nơi sử dụng. Chọn hồ sơ đúng khi bí danh trùng. Nhận phần ý tưởng được duyệt vào hồ sơ mới hoặc có sẵn. Ghi tên, bí danh và thuật ngữ đa ngôn ngữ, trạng thái duyệt và tên đích còn thiếu |
 | **Wiki** | Mở rộng | Tra thuộc tính và quan hệ trước/sau/tại mốc hoặc khoảng hiệu lực, lịch sử thay đổi và căn cứ. Quản lý bản chất, vỏ bọc, người biết và phần đã lộ theo vị trí kể. Ưu tiên mốc tiết lộ theo đoạn, sau đó theo phần cảnh đã xác nhận. Mở từ cảnh, sự kiện hoặc Studio với đúng ngữ cảnh và hiện trạng thái thiếu căn cứ khi cần |
 
-Căn cứ 09 IDEA-01–10 và WIKI-01–09, 10 DLK-05/07/08/11/12/14, 11 §2–3. Ý tưởng và Wiki có đích tại Truyện hoặc Quyển và dùng được khi chưa có Chương. Wiki nền dùng khi Timeline chưa khả dụng. Tìm hoặc lọc nội bộ dùng cùng phạm vi đó, kể cả khi tắt FTS toàn kho. Kích hoạt tên một mục để mở nội dung ở Studio. P05/P06 vẫn quản lý danh sách, quan hệ và tác vụ riêng của mô-đun.
+Căn cứ 09 IDEA-01–10 và WIKI-01–09, 10 DLK-05/07/08/11/12/14, 11 §2–3. Ý tưởng và Wiki có đích tại Truyện hoặc Quyển và dùng được khi chưa có Chương. Wiki nền dùng khi Timeline chưa khả dụng. Tìm hoặc lọc nội bộ dùng cùng phạm vi đó, kể cả khi tắt FTS toàn kho. Mở Ý tưởng vào Studio khi loại nội dung đã được hỗ trợ. Mở hồ sơ Wiki từ Kệ, Truyện/Quyển hoặc danh sách vào P06. Trong Studio, mở Wiki ở khung phụ khi đã giao, hoặc mở đọc và giữ đường về. P05/P06 quản lý danh sách, quan hệ và tác vụ của mô-đun.
 
 ### P07 · Timeline và P08 · Tìm kiếm
 
@@ -188,6 +190,8 @@ Căn cứ 09 TL-01–09 và TK-01–08, 10 DLK-08–13/22, 12 §1–2. Mốc x�
 
 Căn cứ 09 HTV-01–08 và NDO-01, 10 DLK-15/18–19/21/23, 14 PT-07/11/12 và §5–6. Studio đọc số theo bản đang mở, Thư viện tổng hợp theo bản chính và Hành trình viết đọc hoạt động đã ghi. Sao lưu theo phiên thuộc lõi lưu trữ kể cả khi Hành trình viết chưa được mở.
 
+Khung điều hướng dùng bốn mục **Thư viện, Tìm kiếm, Trở lại vùng viết, Cài đặt** theo khả năng của bản giao. **Ctrl+,** mở Cài đặt. Trợ giúp nằm trong Cài đặt. Ô **Sao lưu** trên thanh trạng thái mở **Kho và sao lưu** và luôn hiện khi lỗi. Quy tắc cỡ thanh, chủ đề và danh mục phím tại [A1.1–A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) và [P10](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#26-p10--cài-đặt).
+
 Khi tắt theo dõi tại phạm vi đang dùng, ẩn điểm vào P09 của phạm vi đó và khép quãng ghi cá nhân. P10 vẫn mở lịch sử ở chế độ đọc. Tiến độ và lịch đăng dự kiến mở tại Truyện/Quyển, thời điểm phát hành lấy từ lần đăng đã xác nhận. Viết tiếp và sao lưu dùng trạng thái lõi.
 
 ### Chức năng của Ngôn ngữ & đối chiếu theo nơi mở
@@ -210,7 +214,7 @@ Các mục sau xác định **vai trò của điểm vào và đích mở**. Cù
 |---|---|---|
 | **Thanh điều hướng và menu ứng dụng** | Thư viện, Tìm kiếm, lối trở về vùng viết đang có, nhóm công cụ đã khả dụng, Cài đặt/trợ giúp | Một điểm vào dùng chung cho Thư viện và Tìm kiếm. Chuyển nhanh tới Studio nếu đang có phiên. Ý tưởng/Wiki/Timeline nhận phạm vi từ điểm vào. Hành trình viết có điểm vào từ Thư viện. Tập nút thường trực, thứ tự và vị trí được chốt ở bước UI |
 | **Điều hướng theo ngữ cảnh** | Truyện, quyển, nhánh, Doc và phiên bản. Đường về cấp cha. Các điểm vào Bản thảo, Ý tưởng, Wiki, Timeline, Tiến độ và Đối chiếu trong phạm vi tương ứng | Hiện đúng nguồn và phạm vi tác vụ. Truyền phạm vi đã chọn khi vào tìm kiếm hoặc công cụ. Giữ đích đang viết khi rời Studio để tra cứu |
-| **Trang phụ danh sách** | Bản thảo độc lập, Bản thảo Truyện/Quyển, Dàn ý, Tư liệu và Ảnh, Gần đây, Dùng chung, Chương ngoài Quyển, hồ sơ lưu trữ và Cần xử lý | Giữ bộ lọc, vị trí và đường mở đúng ID. Cần xử lý dùng nguồn từng mô-đun. P08 có trang kết quả riêng. |
+| **Trang phụ danh sách** | Bản thảo độc lập, Bản thảo Truyện/Quyển, Dàn ý, Tư liệu và Ảnh, Chương ngoài Quyển, hồ sơ lưu trữ và Cần xử lý | Giữ bộ lọc, vị trí và đường mở đúng ID. Cần xử lý dùng nguồn từng mô-đun. P08 có trang kết quả riêng. |
 | **Trang phụ chi tiết** | Phiếu ý tưởng và nơi sử dụng, hồ sơ Wiki và căn cứ, Arc/cảnh/sự kiện, lịch sử Doc, Tiến độ tác phẩm, Phiên bản & bản dịch, lịch sử gói/góp ý và lần đăng | Dành khả năng mở đúng mục theo định danh. Đích sửa thuộc mô-đun sở hữu |
 | **Lệnh và công cụ ngắn** | Tạo nháp, ghi ý nhanh, ô tìm nhanh, mở gần đây, định dạng, tìm–thay, xem thống kê Doc, chuyển chương, mở tham chiếu và kết thúc phiên | Dùng ngữ cảnh hiện tại. Ghi nhanh gợi ý gắn với bản thảo đang mở và cho lưu tự do. Các lệnh của editor trỏ khung đang thao tác |
 | **Khung phụ trong Studio** | Bản thảo/bản dịch, Wiki, Timeline, Ý tưởng, Ghi chú. Có lối mở trang đầy đủ. Chừa điểm tích hợp chat AI về sau | Chung định danh và nghiệp vụ với trang nguồn. Mỗi khung có lịch sử, vị trí và khóa. Khi mở nơi khác để đọc, giữ điểm Viết tiếp. Khi chỉnh phân tích hoặc ghi chú, lưu đúng chủ sở hữu |
@@ -254,7 +258,7 @@ Các bước của kế hoạch 15 là mốc đối chiếu cho lộ trình đã
 7. **Gói bối cảnh.** Chọn bản dịch và bản nguồn đã ghim, giới hạn theo người nhận, xem trước rồi xuất. Mở lại đúng mốc sau đổi bản chính. Khi thiếu mốc tiết lộ, kiểm đường duyệt đích danh. RS-13 và RS-15.
 8. **Phục hồi.** Dựng Truyện hoặc Toàn Thư viện trong kho trống theo tính năng đã giao. Kiểm bản thảo, cấu hình nghiệp vụ, ID, neo, bản đã đăng, ảnh và mục Dùng chung. Nhập chọn Quyển sang Truyện khác có chênh lệch cấu hình cần xem trước. Kiểm thử lại khi có ngắt.
 9. **Duyệt Thư viện theo phạm vi.** Chọn Truyện ở phạm vi Theo truyện. Tìm hoặc sắp, đổi kiểu xem và số mục, áp dụng bộ lọc nâng cao rồi kiểm chỉ dấu khi bộ lọc thu gọn. Mở một mục bằng chuột hoặc bàn phím, quay lại đúng trang, mục, vị trí cuộn và điểm tập trung bàn phím. Thử kho rỗng, phạm vi Độc lập và nhóm chưa khả dụng.
-10. **Duyệt nhanh trong Studio.** Duyệt Chương trước/sau qua ranh giới trang. Khi Wiki và Ý tưởng được giao, lặp lại với Wiki và danh sách Ý tưởng Chưa sử dụng. Thử đến đầu/cuối danh sách, mở tham chiếu và gây lỗi lưu khi đang đổi mục. Kiểm nội dung chưa lưu, điều hướng bàn phím, lịch sử đọc và điểm Viết tiếp.
+10. **Duyệt nhanh theo danh sách nguồn.** Duyệt Chương trước/sau qua ranh giới trang trong Studio. Khi Wiki và Ý tưởng được giao, lặp lại với Wiki ở P06 và danh sách Ý tưởng Chưa sử dụng ở Studio. Thử đến đầu/cuối danh sách, mở tham chiếu và gây lỗi lưu khi đang đổi mục. Kiểm nội dung chưa lưu, điều hướng bàn phím, lịch sử đọc và điểm Viết tiếp.
 
 Đối chiếu [ma trận luồng sử dụng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) để chọn ca theo đợt. [Hồ sơ giao diện và ma trận điều hướng](../phat-trien/ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md) lưu các phương án còn cần thử ở vỏ.
 

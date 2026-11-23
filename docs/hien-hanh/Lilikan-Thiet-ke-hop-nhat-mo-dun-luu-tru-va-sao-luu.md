@@ -26,7 +26,7 @@ Các nhóm bảng mô tả hợp đồng DDL. Migration, thời hạn giữ, kí
 | Loại | Nơi giữ | Ví dụ | Trong gói dự án |
 | --- | --- | --- | --- |
 | **Nghiệp vụ có thẩm quyền** | SQLite nghiệp vụ và kho byte tài nguyên | Doc, Chương, Wiki, Timeline, Ý tưởng, liên kết, neo, cấu hình nghiệp vụ theo phạm vi, ngoại lệ có căn cứ, tiến độ, lần đăng và nội dung đã gửi | Có, theo phạm vi và lịch sử được kê khai. Gói phục hồi mang cả byte cần mở trong phạm vi. |
-| **Làm việc cục bộ** | Bảng cục bộ trong `workspace.sqlite3` | Viết tiếp, Gần đây, bố cục, hiển thị, điều khiển vận hành trên máy | Theo máy. Tùy chọn cá nhân có thể chuyển qua gói riêng khi có tính năng. |
+| **Làm việc cục bộ** | Bảng cục bộ trong `workspace.sqlite3` | Viết tiếp, lịch sử mở, bố cục, hiển thị, điều khiển vận hành trên máy | Theo máy. Tùy chọn cá nhân có thể chuyển qua gói riêng khi có tính năng. |
 | **Nhật ký tác giả** | Bảng cục bộ do Hành trình viết sở hữu | Phiên, số chữ, thời lượng, mục tiêu và ghi thủ công | Theo máy. Tác giả có thể xuất riêng phần lịch sử của mình. |
 | **Vận hành có thể phục hồi** | Bảng cục bộ do lõi sở hữu trong `workspace.sqlite3` | Mốc ghi bền, độ phủ sao lưu, biên nhận nhập, công việc cần bắt kịp | Khởi tạo ở máy đích. Kê khai gói mang mốc đã chụp và thông tin toàn vẹn. |
 | **Điều phối khi đang chạy** | Lõi Rust và editor, theo đúng trách nhiệm | Quyền sửa khung, trạng thái nhập IME, lượt tìm, tiến trình tác vụ đang giữ tài nguyên | Khởi tạo khi mở. Quyền sửa được cấp lại sau kiểm tra đích. |
@@ -137,7 +137,7 @@ Các số là nhóm hành vi theo bộ kiểm kê ban đầu, phục vụ đối
 
 | Mô-đun | Tắt | Cơ bản | Nâng cao đầy đủ |
 | --- | --- | --- | --- |
-| Thư viện | Duy trì Cơ bản | **5** · Mở và tổ chức tác phẩm, bản thảo rời, Gần đây | **6** · Tổng quan theo dữ liệu khả dụng |
+| Thư viện | Duy trì Cơ bản | **5** · Mở và tổ chức tác phẩm, bản thảo rời, Mở gần nhất | **6** · Tổng quan theo dữ liệu khả dụng |
 | Soạn thảo | Duy trì Cơ bản | **11** · Viết, lưu, Viết tiếp, hoàn tác, tìm–thay trong Doc. Hai khung khi Đối chiếu Cơ bản yêu cầu | **14** · Thêm khung thứ ba, phân tích, rà biên tập và lịch sử chi tiết |
 | Ý tưởng | **0** · Dừng ghi/duyệt/lượt dùng mới qua mô-đun | **5** · Ghi, tag, vòng đời và lượt dùng theo đích | **6** · Thêm gieo–thu hoạch và lối rà nâng cao |
 | Wiki | **0** · Dừng chỉnh qua mô-đun và gợi ý tự động | **3** · Hồ sơ, bí danh, quan hệ, nguồn và thuật ngữ | **9** · Hiệu lực, bản chất, tri thức và tiết lộ |

@@ -4,7 +4,9 @@
 - **Ảnh hưởng đến** [Bản đồ trang 16](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md) về P01–P10 và đường mở theo phạm vi. [Đặc tả 8 mô-đun 09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) về Soạn thảo, Wiki, Timeline, Kiểm tra và Tiến độ. [Yêu cầu soạn thảo 03](../hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md) về các chế độ viết, thanh định dạng và ca nghiệm thu. [Kế hoạch 15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), [Dữ liệu 10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) và [Lưu trữ 17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) là nguồn đối chiếu phạm vi giao và hợp đồng dữ liệu.
 - **Bản sửa của** [Đặc tả các màn đã chốt và ma trận mục lớn, bản 23/11](https://chatgpt.com/library?file_id=libfile_55da6e78a76881918815d9cd7912d6fd&account_id=personal).
 
-**Trạng thái:** đặc tả phát triển, rà soát tại commit [`1b3f341`](https://github.com/nguyenvanhoang0/Lilikan/commit/1b3f341a43836b461a1323272ba7dd8d0be688ae). **Đã chốt trên canvas** ghi nhận một quyết định thiết kế. **Trong A0** ghi nhận vị trí ghép theo bản nguồn. **Phạm vi giao** lấy từ kế hoạch/mô-đun hiện hành. Các điểm cần quyết định nằm ở §6.
+**Cập nhật đối chiếu** 2026-11-23 22:07 (UTC+07:00).
+
+**Trạng thái:** đặc tả phát triển, lần đối chiếu đầu tại commit [`1b3f341`](https://github.com/nguyenvanhoang0/Lilikan/commit/1b3f341a43836b461a1323272ba7dd8d0be688ae). **Đã chốt trên canvas** ghi nhận một quyết định thiết kế. **Trong A0** ghi nhận vị trí ghép theo bản nguồn. **Phạm vi giao** lấy từ kế hoạch/mô-đun hiện hành. Các điểm cần quyết định nằm ở §6.
 
 ## 1. Phạm vi giao và khung chung
 
@@ -17,11 +19,11 @@
 | **Bước 8–10** | Khung phụ và liên kết, Hành trình viết/Tiến độ, Ngôn ngữ & đối chiếu |
 | **Bước 11–12** | Mốc thế giới, Wiki theo hiệu lực, tiết lộ, nhánh và tiện ích mở rộng như AI. Gói Toàn Thư viện và danh mục Ảnh theo mốc khả dụng riêng |
 
-Căn cứ [kế hoạch mô-đun 15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md#L103-L118) và [bản đồ 16](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md#L238-L244).
+Căn cứ [kế hoạch mô-đun 15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md#4-thứ-tự-phát-triển-thành-các-bước-có-thể-nghiệm-thu) và [bản đồ 16](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md#6-phạm-vi-vỏ-và-ca-kiểm-điều-hướng).
 
 ### 1.2. Thành phần chung
 
-A1 mô tả các thành phần dùng chung. Bảng dưới ghi phần cần dùng để đọc đặc tả màn.
+[A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) mô tả các thành phần dùng chung. Bảng dưới ghi phần cần dùng để đọc đặc tả màn.
 
 | Thành phần | Quy tắc đã chốt |
 |---|---|
@@ -29,7 +31,7 @@ A1 mô tả các thành phần dùng chung. Bảng dưới ghi phần cần dùn
 | Navbar | 4 mục: Thư viện · Tìm kiếm · Trở lại vùng viết · Cài đặt. Vị trí trái (mặc định), phải, trên hoặc dưới. Cỡ Gọn · Vừa · Lớn · Rộng. “Trở lại vùng viết” ghi tên tài liệu đang mở · chưa mở gì thì tắt và báo cách mở |
 | Thanh trạng thái | Ô Lưu luôn ở đầu, ô Sao lưu ở cuối · lỗi sao lưu luôn hiện. Các ô Số tiếng, Phiên bản, Ngôn ngữ, Thời gian phiên bật tắt được. Ba sắc thái khác cả hình lẫn màu: chấm đặc = ổn, vòng rỗng = đang chờ, ô vuông + chữ đậm = lỗi |
 | Chủ đề | Sáng, Giấy ấm, Ngà, Đồng cỏ, Tối, hoặc Theo hệ thống (lấy Sáng/Tối của Windows). Màu chỉ đi qua token |
-| Trạng thái chọn | Vẽ theo `aria-checked`, `aria-current`, `aria-disabled`. Chọn không đổi độ đậm chữ. Ô đang chọn tô màu nhấn, không lồng viền trong viền |
+| Trạng thái chọn | Dùng thuộc tính ARIA theo loại điều khiển, xem A1.1. Chọn không đổi độ đậm chữ. Ô đang chọn tô màu nhấn, không lồng viền trong viền |
 | Thu gọn | Khối có tiêu đề hoặc hàng thẻ dùng dạng thu gọn một dòng, có số mục và dấu hiệu ◆ có đổi, ! lỗi. Trang có từ 4 khối có Thu gọn tất cả. Mục tiêu là nhớ theo máy và theo nơi. F-01 ghi nhận phần còn thiếu ở Thư viện. |
 | Sửa tại chỗ | Bấm vào tên hoặc mô tả để sửa. Enter lưu, Esc bỏ. Mô tả xuống dòng bằng Shift+Enter. Trường trống hiện chữ gợi ý, không viền đôi |
 | Thông báo | Hiện ở chân màn, có Hoàn tác khi lệnh hoàn tác được |
@@ -46,11 +48,11 @@ A1 mô tả các thành phần dùng chung. Bảng dưới ghi phần cần dùn
 | Bố cục Kệ (mặc định) | Đầu trang có **Tạo Truyện**, **Tạo nháp** (Ctrl+N) và menu ⋯ cho nhập, phục hồi và sao lưu theo phạm vi. Tiếp theo là **Viết tiếp**, kệ Truyện và hàng tab ngang dính đầu vùng cuộn. Kệ có lối nhanh **Bản thảo độc lập** trong thiết kế A0. Mỗi nhóm có “Xem tất cả ›”. Lệnh **Sao lưu/Phục hồi Toàn Thư viện** hiện khi bản giao hỗ trợ gói này. |
 | Hai phạm vi | Bốn nhóm **Truyện · Wiki · Timeline · Ý tưởng** và chế độ **Tất cả** dùng hai phạm vi **Theo truyện / Độc lập**. Theo truyện bắt đầu bằng chọn Truyện và giữ Truyện khi chuyển nhóm. Bản thảo độc lập là mục trong nhóm Truyện. Timeline dùng chung xuất hiện ở Độc lập và vẫn giữ nguồn/quyền. **Ảnh** thuộc Tư liệu, có thể có lối tắt riêng trên Kệ khi giao danh mục ảnh. Tất cả tổng hợp loại được phép xem theo phạm vi. |
 | Danh sách đầy đủ | Mở từ “Xem tất cả ›”. Gồm ô tìm, Sắp xếp, kiểu xem Danh sách/Lưới, chip lọc nhanh, **Bộ lọc nâng cao** gập sẵn, phân trang 10/20/50 mục, “← Tất cả truyện” |
-| Sắp xếp theo mục | **Truyện:** Sửa gần nhất · Mở gần nhất · Tên A–Z · Tạo mới nhất · **Chương:** thêm Thứ tự kể, Số tiếng · **Wiki:** Tên · Sửa gần nhất · Số nơi dùng · **Timeline:** Thứ tự kể · Tên · Sửa gần nhất · **Ý tưởng:** Mới nhất · Tên · **Ảnh:** Mới nhất · Tên · Dung lượng · **Tất cả:** thêm Loại |
+| Sắp xếp theo mục | **Mọi danh sách tài liệu:** có Mở gần nhất. **Truyện:** Sửa gần nhất · Tên A–Z · Tạo mới nhất · **Chương:** thêm Thứ tự kể, Số tiếng · **Wiki:** Tên · Sửa gần nhất · Số nơi dùng · **Timeline:** Thứ tự kể · Tên · Sửa gần nhất · **Ý tưởng:** Mới nhất · Tên · **Ảnh:** Mới nhất · Tên · Dung lượng · **Tất cả:** thêm Loại |
 | Lọc nhanh theo mục | **Truyện:** Trạng thái (Đang viết, Hoàn thành, Tạm dừng, Nháp), Ngôn ngữ · **Chương:** Quyển, Bản dịch. Khi giao bộ lọc tiến độ, dùng **Xong nháp / Đã biên tập / Sẵn sàng đăng / Đã đăng** · **Wiki:** Loại hồ sơ, Nguồn (Riêng / Dùng chung) · **Timeline:** Cảnh / Sự kiện, Đã có mốc / Chưa phân bổ · **Ý tưởng:** Chưa sử dụng / Đã dùng, Nhãn · **Ảnh:** Loại ảnh, Định dạng, Đã gắn / Chưa gắn |
 | Kiểu xem | Tự động: Lưới cho chọn Truyện và Ảnh, Danh sách cho mục khác. Người dùng đổi được |
-| Bấm mục | Truyện mở P02. Bản thảo và Chương mở Soạn thảo. Tên Wiki hoặc Ý tưởng mở nội dung trong Studio khi hỗ trợ, giữ đường về danh sách. Wiki có lệnh riêng **Mở trang hồ sơ** để vào trang đầy đủ. Timeline mở tại chỗ, có **Mở thành tab Soạn thảo** khi khả dụng. Menu chuột phải chứa các lệnh phụ. |
-| Duyệt nhanh | Duyệt trước/sau cùng loại **Chương, Wiki hoặc Ý tưởng** theo phạm vi, truy vấn, bộ lọc và thứ tự của danh sách nguồn, kể cả qua trang. **Về danh sách** (Alt+← theo thiết kế) khôi phục trang, mục và bộ lọc. Tắt lệnh ở biên. Đọc tham chiếu giữ điểm Viết tiếp. Thẻ duyệt Ý tưởng (Giữ, Để sau, Bỏ qua) dùng hàng đợi riêng. Chuyển mục khi đang sửa cần chốt IME và lưu thành công. |
+| Bấm mục | Truyện mở P02. Bản thảo và Chương mở Soạn thảo. Ý tưởng mở trong Studio khi đã hỗ trợ. Hồ sơ Wiki mở P06 từ Kệ, Truyện/Quyển hoặc danh sách. Trong Studio, cột Wiki mở hồ sơ ở khung tham chiếu theo khả năng bản giao. Timeline mở tại chỗ, có **Mở thành tab Soạn thảo** khi khả dụng. Menu chuột phải chứa các lệnh phụ. |
+| Duyệt nhanh | Duyệt trước/sau cùng loại **Chương, Wiki hoặc Ý tưởng** theo phạm vi, truy vấn, bộ lọc và thứ tự của danh sách nguồn, kể cả qua trang. Chương và Ý tưởng duyệt ở Studio khi hỗ trợ. Hồ sơ mở từ danh sách ngoài Studio duyệt ở P06 theo cùng ngữ cảnh. **Về danh sách** (Alt+← theo thiết kế) khôi phục trang, mục và bộ lọc. Tắt lệnh ở biên. Đọc tham chiếu giữ điểm Viết tiếp. Thẻ duyệt Ý tưởng (Giữ, Để sau, Bỏ qua) dùng hàng đợi riêng. Chuyển mục khi đang sửa cần chốt IME và lưu thành công. |
 | Thể loại, bộ công cụ | Popover thể loại gợi ý gói với **Thêm vào bộ công cụ** hoặc **Để sau**. Áp dụng qua xác nhận. Trước khi giao, chốt với chính sách lời nhắc trong hồ sơ cấu hình, xem BS-07 (§6). Chip Bộ công cụ hiện Cách viết + gói. |
 | Trạng thái | Kho trống: hướng dẫn Tạo Truyện, Tạo nháp, Nhập. Nhóm chưa giao ở nền V1 thì ẩn khỏi hàng tab |
 | Cài đặt | **Cài đặt › Giao diện › Thư viện:** Bố cục (Kệ / Nhóm theo tab) · Biểu tượng mục (Icon / Chữ cái đầu) · Mục bên dưới Kệ (Tab ngang / Xếp dọc) · Khối Viết tiếp (Gọn / Nổi bật) · Bìa (Băng ngang / Gáy sách) · Chọn Truyện (Thẻ / Dải chip) · Bảng chi tiết (Tắt / Bên phải) · Nhãn nhóm · Kiểu xem mặc định · Số mục mỗi trang. Ô “Bộ trình bày” đặt nhanh cả nhóm theo Gọn hoặc Tủ sách |
@@ -174,7 +176,7 @@ Hộp lớn gồm 9 thẻ. Mỗi thẻ ghi mức đang dùng và việc có thê
 | Trạng thái | Chưa tìm, không có kết quả, chỉ mục đang cập nhật, nguồn đã đổi hoặc neo mất hiệu lực. Khi neo cũ không còn hợp lệ, báo và mở đích an toàn theo hợp đồng điều hướng |
 | Sau nền | Thêm kết quả Wiki, Ý tưởng hoặc Timeline khi đủ nguồn. Lọc sâu theo mô-đun, quan hệ, mốc hoặc khoảng sau khi có hợp đồng ngữ cảnh. Tìm–thay trong Doc tiếp tục ở P04 |
 
-Căn cứ [bản đồ 16 · P08](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md#L166-L176), [kế hoạch 15 · Bước 6](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md#L108) và [dữ liệu 10 · DLK-22](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md#L114).
+Căn cứ [bản đồ 16 · P08](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md#p07--timeline-và-p08--tìm-kiếm), [kế hoạch 15 · Bước 6](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md#4-thứ-tự-phát-triển-thành-các-bước-có-thể-nghiệm-thu) và [dữ liệu 10 · DLK-22](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md#4-vận-hành-tìm-kiếm-và-dữ-liệu-đo).
 
 ### 2.6. P10 · Cài đặt
 
@@ -211,7 +213,7 @@ Cài đặt **Hoạt động trên máy** cho bật/tắt ghi hoạt động the
 
 | Phần | Đặc tả |
 |---|---|
-| Vào từ | Bấm tên hồ sơ trong danh sách để mở Studio khi hỗ trợ, kể cả khi Duyệt nhanh. **Mở trang hồ sơ** mở trang đầy đủ từ Kệ, Truyện/Quyển hoặc danh sách. Từ Studio, lối tham chiếu mở ở khung nhận khi đã giao khung phụ, hoặc mở đọc trong khung chính và giữ đường quay lại. |
+| Vào từ | Bấm hồ sơ trong Kệ, Truyện/Quyển hoặc danh sách mở trang P06, giữ ngữ cảnh để Duyệt nhanh và quay lại. Từ Studio, lối tham chiếu mở ở khung nhận khi đã giao khung phụ, hoặc mở đọc trong khung chính và giữ đường quay lại. |
 | Trang | Thanh công cụ dính trên cùng, thu còn một dòng khi cuộn: tên, thanh mốc (đánh dấu mốc có thay đổi), gõ nhanh `/ tên trường + giá trị`, bố cục, màu, số dòng, Sắp xếp. Phím / J K E P V Esc |
 | 8 mục lớn | Tổng quan · Tình trạng tại mốc · Chỉ số và năng lực · Tính cách và động cơ · Quan hệ · Ai biết gì · Hành trình và dấu vết · Nguồn và ghi chú. Mục không áp dụng thì mờ, mục trống thì ẩn |
 | Thẻ | Lưới đều (mặc định), Cột so le, Pinterest, Danh sách. Mỗi thẻ hiện 5 / 8 dòng / tất cả, có “Hiện thêm”. Màu theo mục lớn, một màu hoặc tắt. Sắp xếp: ‹ › đổi chỗ, rộng 1/2/3, đổi màu, ẩn (có danh sách “Đang ẩn”). Mẫu: Viết truyện · Chỉ số LitRPG · Tối giản · Đầy đủ. Lưu cho mọi hồ sơ cùng loại hoặc riêng một hồ sơ |
@@ -225,7 +227,7 @@ Cài đặt **Hoạt động trên máy** cho bật/tắt ghi hoạt động the
 
 | Phần | Đặc tả |
 |---|---|
-| Vào từ | Thư viện › Timeline, nguồn Dùng chung, Truyện/Quyển hoặc ray Cảnh. Lối tab hoặc khung phụ hoạt động khi khả năng tương ứng đã giao. |
+| Vào từ | Thư viện › Timeline (mục dùng chung ở Độc lập), Truyện/Quyển hoặc ray Cảnh. Lối tab hoặc khung phụ hoạt động khi khả năng tương ứng đã giao. |
 | Thanh kiểu xem | Danh sách mục · **Cây** (B, mở từng cấp, mặc định) · **Chữ T** (C, trục ngang, thả cảnh xuống) · **Lưới** (E, Chương × nhân vật/địa điểm) · **Ngang** (A) · **Làn** (D, theo nhân vật). Ngang và Làn cần Timeline Nâng cao: vẫn hiện nhưng tắt kèm lý do. Tab toàn không gian không có Danh sách mục |
 | Trục | Thứ tự kể ở Bước 7C. Có thể lập cảnh khi chưa có Chương và phân bổ từng phần. Cảnh qua hai Chương giữ một Scene ID với các phần/neo riêng. Thời gian thế giới ở Bước 11, dời theo lệnh riêng. |
 | Tô màu theo | Loại cảnh · Tiến độ · Phiên bản chính · Cần xử lý · Nhân vật · Địa điểm · Bản dịch (từ Bước 10) · POV (Nâng cao). Chú giải bấm vào để lọc |
@@ -275,7 +277,7 @@ Tình trạng dưới đây theo bản canvas nguồn. Một số bảng đã c�
 | **A11** · Cửa sổ | Bộ dạng cửa sổ, Bảng lệnh | Ngưỡng đề xuất để thử: Menu đổ xuống (≤ 7 mục ổn định) · Popover có lọc (8–29) · Cửa sổ vừa 480 px (30–150) · Cửa sổ lớn 1080 × 680 (Wiki, ảnh). Bảng lệnh Ctrl+K (`>` lệnh, `@` hồ sơ) | Bộ chọn A0/A5/A8 (V-15) |
 | **A12** · Bộ chọn, bộ lọc | 19 mẫu | Nút đoạn có icon, thẻ lựa chọn có mô tả, “Nhãn: giá trị ▾”, câu hệ quả, thanh nấc, ma trận hai chiều, ô màu, bậc thang phạm vi, công tắc có mô tả | V-16 |
 | **A4** · Icon gắn mục | 106 icon, 9 nhóm | Gán theo từ khóa đầu tiên trong tên rồi theo thẻ · đổi ở bảng chọn F24 | Một phần (V-17) |
-| **A3** · Biểu mẫu | Quy tắc biểu mẫu còn dùng | F01/F02 (tạo Truyện, Quyển) được thay bằng mẫu tạo tức thì trên A0 (C-01 của canvas). Hợp đồng tạo nghiệp vụ cần chốt theo BS-01 | — |
+| **A3** · Biểu mẫu | Quy tắc biểu mẫu còn dùng | F01/F02 (tạo Truyện, Quyển) được thay bằng mẫu tạo tức thì trên A0 (C-01 của canvas). Việc đổi nhãn trên canvas theo C-01. Hợp đồng tạo nghiệp vụ cần chốt theo BS-01 | — |
 
 ## 5. Ma trận thiết kế các mục lớn
 
@@ -340,19 +342,19 @@ Ba bảng dùng cùng 15 mục giao diện. Kiểm tra nằm trong Soạn thảo
 | Tư liệu/Ảnh | Ảnh nhúng theo bản giao của editor | Danh mục, thẻ, nơi gắn theo quyết định BS-23 và mốc giao riêng |
 | Tìm kiếm | Từ khóa ngoại tuyến, có dấu/không dấu ở V1 | Nhiều nguồn và tra mốc theo mô-đun. Khi P08 tắt, lối tìm nội bộ của Doc/Wiki/Ý tưởng vẫn theo khả năng của từng công cụ |
 
-Cấu hình nghiệp vụ đặt ở **Công cụ và kiểm tra** của Truyện/Quyển. Bố cục, kiểu xem và phím lưu theo tùy chọn máy. Khi mô-đun tắt, ẩn điểm vào trực tiếp và giữ dữ liệu/căn cứ theo quyền. Có thể hiện tùy chọn của một công cụ đang mở nhưng chưa đủ điều kiện với lý do cụ thể. Xem [thiết kế lưu trữ 17 · Cấu hình và chuyển mức](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#L108-L168).
+Cấu hình nghiệp vụ đặt ở **Công cụ và kiểm tra** của Truyện/Quyển. Bố cục, kiểu xem và phím lưu theo tùy chọn máy. Khi mô-đun tắt, ẩn điểm vào trực tiếp và giữ dữ liệu/căn cứ theo quyền. Có thể hiện tùy chọn của một công cụ đang mở nhưng chưa đủ điều kiện với lý do cụ thể. Xem [thiết kế lưu trữ 17 · Cấu hình và chuyển mức](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#thiet-lap-theo-pham-vi).
 
 ### 5.4. Mục lớn × tình trạng thiết kế
 
 | Mục lớn | Bảng nguồn | Trong A0 | Tài liệu hiện hành | Dữ liệu | Còn (mã) |
 |---|---|---|---|---|---|
-| Thư viện | P01, Main, M01, M01n, M03b | Có theo bản nguồn | 16 P01, 09 · 01 (D-06) | DLK-01, DLK-17 | F-01 |
+| Thư viện | P01, Main, M01, M01n, M03b | Có theo bản nguồn | 16 P01, 09 · 01 · đã đồng bộ cách mở và sắp xếp (D-06) | DLK-01, DLK-17 | F-01 |
 | Truyện và Quyển | A0 | Có | 16 P02/P03 (D-06) | DLK-01 (BS-01–06) | V-02, V-04, F-02, F-03 |
 | Soạn thảo | M02, T1–T4, L2, L3 | Có | 09 · 02, 03 ED-06 (D-10) | DLK-02, DLK-17 | V-09, F-04, F-05 |
 | Phiên bản và nhánh | A13 | Một phần (ray danh sách) | 09 §01.3, §07.2 · 17 §5 (D-04, D-07, D-09) | DLK-03, DLK-13, DLK-15 (BS-09–19) | V-01, V-07, V-08 |
 | Wiki | A9, A7, A6, M04 | Có (trang, khung phụ, ray) | 09 · 04 (D-15) | DLK-07 (BS-24) | V-11, V-12, V-14, F-06, F-09 |
-| Mệnh đề | A8 | Một phần (lớp Người biết) | 09 WIKI-09, 11 dòng 04 (D-02) | DLK-12 (BS-22) | V-13, F-12 |
-| Timeline | M05, M05b, M05c | Có | 09 · 05 §2 (D-13) | DLK-09, DLK-10 | F-07 |
+| Mệnh đề | A8 | Một phần (lớp Người biết) | 09 WIKI-09, 10 DLK-12, 11 dòng 04 · đã đồng bộ (D-02) | DLK-12 (BS-22) | V-13, F-12 |
+| Timeline | M05, M05b, M05c | Có | 09 · 05 §2 · đã dẫn kiểu trình bày P07 (D-13) | DLK-09, DLK-10 | F-07 |
 | Wiki × Timeline | A5 | Có | 09 WIKI-07–09, TL-08 | DLK-11, DLK-12 | V-10, F-08, F-10 |
 | Ý tưởng | M03 | Kệ, trang Truyện | 09 · 03 | DLK-05 | V-03, V-18 |
 | Tư liệu/Ảnh | A0 | Kệ, trang Truyện | Nền dữ liệu ảnh ở 09/17. Danh mục UI còn mở (D-12) | BS-23 | V-03 |
@@ -366,7 +368,7 @@ Cấu hình nghiệp vụ đặt ở **Công cụ và kiểm tra** của Truyệ
 
 | Điểm mở | Cách đưa vào giao diện và ca kiểm |
 |---|---|
-| **BS-01/04/05 · Tạo tức thì, Quyển đầu và đánh số** | Tạo Quyển trống và tạo kèm gom là hai lệnh. Thử Chương ngoài Quyển, cảnh qua hai Chương, Quyển ngoại truyện và hoàn tác sau dời. Kiểm số hiện hành theo chính sách được chọn và bản đã đăng theo mốc đã ghim. |
+| **BS-01/04/05 · Tạo tức thì, Quyển đầu và đánh số** | Phương án chờ chốt tách lệnh tạo Quyển trống và lệnh tạo kèm gom. Thử Chương ngoài Quyển, cảnh qua hai Chương, Quyển ngoại truyện và hoàn tác sau dời. Kiểm số hiện hành theo chính sách được chọn và bản đã đăng theo mốc đã ghim. |
 | **P08/V-19 · Tìm kiếm V1** | Thử có dấu và không dấu, chỉ mục chậm, nguồn đã đổi, mở đúng revision/đoạn và quay về giữ truy vấn. Kiểm riêng tìm–thay trong Doc. |
 | **ST-02/03 · Khung và quyền sửa** | Mở hai tab và hai cửa sổ của một không gian. Thử nhận quyền khi bộ gõ đang tổ hợp, khi lưu lỗi và khi khung đang sửa bị ẩn. Kiểm lệnh tìm–thay/lưu/hoàn tác đi đúng đích. |
 | **V-10 · Wiki × Timeline** | Dùng chương hồi tưởng có hai phần cảnh, một cảnh trải qua hai Chương và một mốc còn thiếu. Kiểm vị trí kể, mốc hiệu lực, người biết và phần độc giả được biết. Thử trường hợp giới hạn tiết lộ làm thay đổi cả đoạn trích, bí danh hoặc số kết quả. |
@@ -380,4 +382,4 @@ Căn cứ [báo cáo đối chiếu dữ liệu 23/11](Lilikan-Doi-chieu-dac-ta-
 
 Bản gốc dẫn canvas *Lilikan · Thiết kế UI/UX*, A0 (`gen_master.py`), A1/A1.2 và các bảng A3–A14. Tình trạng ghép và số quyết định được ghi theo bản gốc. Lần đối chiếu này kiểm tra tài liệu, chưa chạy canvas hoặc xác nhận hành vi thực tế của A0.
 
-Ba tệp nguồn được bản gốc nhắc tới gồm **Đặc tả thành phần chung A1**, **Đặc tả dữ liệu và trạng thái còn thiếu**, **Danh sách việc chưa làm**. Tại commit đối chiếu, ba đường dẫn tương đối tương ứng chưa có trong cây tài liệu. Mã BS tra ở báo cáo dữ liệu đã có trên repo. Mã D/F/V/C và R của canvas giữ nguyên để truy nguồn khi các tài liệu liên quan được đưa vào cùng cây.
+[Đặc tả thành phần chung A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) và [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) có trong mục phát triển. Mã BS và TT tra ở [đặc tả dữ liệu nguồn](https://chatgpt.com/library?file_id=libfile_f6013979735c8191b3751669fbd469a1&account_id=personal) và [báo cáo đối chiếu](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md). Mã D/F/V/C/R liên kết tới công việc tương ứng trong danh sách.

@@ -170,7 +170,7 @@ Chẩn đoán hiệu năng có thể được ghi theo lô. Lỗi kho chẩn đo
 | Loại dữ liệu | Nguồn quyết định | Nơi tiêu thụ |
 | --- | --- | --- |
 | Nội dung và mốc ghi | Kho tài liệu | Editor, backup, chỉ mục và các bên đọc nội dung |
-| Mở thành công, lưu có thay đổi, đổi vị trí | Sự kiện hoạt động theo hợp đồng 09 | Gần đây, Viết tiếp, lịch sử cá nhân và bộ đếm theo mục đích |
+| Mở thành công, lưu có thay đổi, đổi vị trí | Sự kiện hoạt động theo hợp đồng 09 | Mở gần nhất, Viết tiếp, lịch sử cá nhân và bộ đếm theo mục đích |
 | Thời lượng, retry, lỗi và nhóm cấu hình | Diagnostics local | Kết quả QA, gói chẩn đoán được xem trước |
 | Sản lượng/phiên và công thức phân tích | Bộ đếm/phân tích với phiên bản quy tắc | Hành trình, Thư viện và Studio theo bản đang xem/bản chính/hoạt động |
 
@@ -274,7 +274,7 @@ Mỗi thay đổi chạy bộ kiểm gần phần sửa, cùng các kiểm nền
 
 | Nhóm | Ca đại diện |
 | --- | --- |
-| **Thư viện ↔ Studio** | Mở thất bại giữ Gần đây. Đọc tham chiếu giữ điểm Viết tiếp. Chuyển nháp vào Truyện giữ ID. Duyệt trước/sau theo danh sách nguồn, quay lại giữ trang, bộ lọc và vị trí. [16 · Ca kiểm điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md#ca-kiểm-điều-hướng) |
+| **Thư viện ↔ Studio** | Mở thất bại giữ lịch sử dùng cho Mở gần nhất. Đọc tham chiếu giữ điểm Viết tiếp. Chuyển nháp vào Truyện giữ ID. Duyệt trước/sau theo danh sách nguồn, quay lại giữ trang, bộ lọc và vị trí. [16 · Ca kiểm điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md#ca-kiểm-điều-hướng) |
 | **Lưu và sao lưu** | Ngắt trước/sau xác nhận lưu, ngắt khi tạo bộ tệp, tạo bù trong lúc tác giả viết tiếp, nhập bộ tệp cũ vào kho mới hơn |
 | **Khung và quyền sửa** | Hai cửa sổ cùng không gian, chuyển quyền khi IME đang tổ hợp, lỗi lưu khi ẩn/đóng, undo và tìm–thay tác động đúng đích. Chỉ báo Đã lưu sau khi tác vụ ghi bền trả thành công. |
 | **Bàn phím và hiển thị** | Đóng hộp thoại trả focus về nơi mở. Thử vùng chọn, phông dự phòng, nhãn dài, cửa sổ hẹp và các tỷ lệ Windows theo 04. |

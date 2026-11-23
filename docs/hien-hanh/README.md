@@ -1,6 +1,6 @@
 # Tài liệu Lilikan hiện hành
 
-Cập nhật đối chiếu với bộ tài liệu phát triển ngày 21/11/2026. Danh mục dùng bản mới nhất theo từng chủ đề và giữ trạng thái đề xuất, đã chốt hoặc chờ nghiệm thu của từng tài liệu.
+Cập nhật đối chiếu với bộ tài liệu phát triển đến ngày 23/11/2026. Danh mục dùng bản mới nhất theo từng chủ đề và giữ trạng thái đề xuất, đã chốt hoặc chờ nghiệm thu của từng tài liệu.
 
 Đối chiếu [19 · Tổng hợp quyết định đã chốt](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) khi có khác biệt về quyết định nghiệp vụ. Bốn bản hợp nhất 09, 16, 17 và 18 là các bản cập nhật sau bộ ZIP hiệu đính ban đầu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) theo dõi các chi tiết còn mở.
 
@@ -53,6 +53,9 @@ Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm v�
 | [Rà soát UI/UX](../phat-trien/Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md) | Quy tắc rà mẫu ở [15](Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md). Tiêu chí soạn thảo và phông ở [03](Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md) và [04](Lilikan-04-Da-ngon-ngu-va-doi-chieu-ban-dich.md#phong-chu). |
 | [Hồ sơ giao diện](../phat-trien/ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md) | Đường đi đã được xác nhận nằm ở [16 · Thư viện](Lilikan-16-Ban-do-trang-va-dieu-huong.md#thu-vien) và [16 · Duyệt nhanh](Lilikan-16-Ban-do-trang-va-dieu-huong.md#duyet-nhanh-trong-soan-thao). Bố cục nhiều khung, hai trang và phím cụ thể vẫn theo [mục còn mở](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md#o03--khóa-phạm-vi-mvp-và-thời-điểm-ghép-các-đề-xuất-mới). |
 | [Ma trận luồng sử dụng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) | Dùng để chọn ca và dữ liệu thử theo đợt trong [13](Lilikan-13-Ke-hoach-phat-trien.md), [15](Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) và [18](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md). |
+
+| [Rà soát 22/11](../phat-trien/Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md), [A1](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) và [đặc tả màn](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) | 09/16 đồng bộ đường mở, Thư viện và Timeline. 03 cập nhật chế độ viết và thanh nổi. 09/10/11 thống nhất bản ghi mệnh đề. 19 mục X ghi quyết định UI đã phản ánh. |
+| [Đối chiếu BS/TT](../phat-trien/Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) và [việc chưa làm](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) | Theo dõi các hợp đồng còn cần chốt và phần chờ ghép/nghiệm thu. Phạm vi giao lấy từ 13–15. |
 
 ## Tài liệu tạm hoãn
 

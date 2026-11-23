@@ -250,3 +250,15 @@ Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bố
 ---
 
 **Kết luận chốt:** Quyển là đơn vị sáng tác đủ năng lực nhưng nằm dưới Truyện; bản thảo có thể thuộc Truyện/Quyển mà chưa thành Chương; tác giả chọn Dời/Cắt, Sao chép hoặc Trích dẫn; Timeline không phụ thuộc việc có chương; trạng thái Đã đăng theo Chapter/Version, không theo vị trí hay Hành trình viết. Bốn xung đột M01–M04 đã có hướng xử lý nhất quán. Các cơ chế cấu hình và phát hành chuyên sâu được để mở rõ ràng, không tự chốt thay tác giả.
+
+## X. Thiết kế giao diện ghi nhận ngày 23/11/2026
+
+| Chủ đề | Quyết định thiết kế | Nguồn |
+|---|---|---|
+| Khung chung | Bốn mục điều hướng. Trợ giúp ở Cài đặt. Có ô Sao lưu trên thanh trạng thái và lối tới Kho và sao lưu. | [A1.1–A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) |
+| Thư viện | Kệ mặc định. Mở gần nhất là cách xếp. Wiki lọc nguồn Riêng / Dùng chung, Timeline dùng chung ở Độc lập. | [A1.2 · 12–16, 31](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
+| Soạn thảo | Bốn chế độ viết, thanh nổi theo vùng chọn, một quyền sửa. Bố cục nhiều khung đi theo đợt giao tương ứng. | [P04](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#24-p04--soạn-thảo) |
+| Hồ sơ Wiki và mệnh đề | Hồ sơ đầy đủ ở P06, dạng tham chiếu trong Studio. Mệnh đề có ID riêng ở Wiki Nâng cao. | [P06](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#32-p06--chi-tiết-wiki) · [A1.2 · 38–50](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
+| Timeline | Kiểu trình bày và trục thời gian là hai lựa chọn riêng. Điều kiện xem theo mức và bước giao. | [P07](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#33-p07--timeline) |
+
+Phạm vi giao theo 13–15. Các chi tiết lưu trữ, quyền, đánh số, bộ công cụ và tuyến còn mở theo [danh sách việc 23/11](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).

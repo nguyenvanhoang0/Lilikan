@@ -6,6 +6,8 @@
 
 **Trạng thái · Đề xuất giao diện để dựng vỏ.** Căn cứ nghiệp vụ là repo Lilikan tại `1d84313`. Các lựa chọn về vị trí nút, preset giao diện, phím tắt và kích thước là phương án thử. Mức khả dụng và thứ tự giao lấy từ 09, 13–16 và 19. Tần suất L01–L44 là giả thuyết, dùng để đặt lệnh và chọn ca thử.
 
+Đường mở và thành phần chung cập nhật theo [đặc tả màn 23/11](../Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) và [A1](../Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md). Phần còn mở về kiểu giấy, bố cục và phím theo bản giao và danh sách việc.
+
 **Tra nhanh** · [Trang và chức năng](#2-danh-sách-trang-và-trang-chi-tiết) · [Trường hiển thị](#3-trường-hiển-thị-tạo-và-sửa) · [Ma trận điều hướng](#4-ma-trận-điều-hướng) · [Thanh công cụ và cửa sổ nhanh](#5-thanh-điều-hướng-thanh-công-cụ-và-cửa-sổ-nhanh) · [Studio và tập trung](#6-bố-cục-cửa-sổ-và-vùng-soạn-thảo) · [Theme và ngôn ngữ](#8-theme-chữ-và-ngôn-ngữ-ứng-dụng) · [Nghiệm thu](#10-thứ-tự-dựng-màn-hình-và-nghiệm-thu)
 
 ## 1. Phạm vi bản vỏ
@@ -29,11 +31,11 @@
 
 ## 2. Danh sách trang và trang chi tiết
 
-**Quy ước điểm vào.** Cấp ứng dụng có Thư viện, Tìm kiếm khi khả dụng, Trở lại vùng viết khi có và Cài đặt qua menu. P02/P03 là điểm tập hợp công cụ theo phạm vi. P05–P07 dùng cùng trang theo Thư viện/Dùng chung, Truyện hoặc Quyển. P09 mở từ Thư viện hoặc tóm tắt theo dõi. Nhóm Ngôn ngữ & đối chiếu dùng các trang con và khung Studio.
+**Quy ước điểm vào.** Cấp ứng dụng có Thư viện, Tìm kiếm khi khả dụng, Trở lại vùng viết và Cài đặt. Trợ giúp nằm trong Cài đặt. P02/P03 là điểm tập hợp công cụ theo phạm vi. P05–P07 dùng cùng trang theo Thư viện theo phạm vi hoặc bộ lọc nguồn, Truyện hoặc Quyển. P09 mở từ Thư viện hoặc tóm tắt theo dõi. Nhóm Ngôn ngữ & đối chiếu dùng các trang con và khung Studio.
 
 | Trang | Vùng nhìn thấy trước | Chức năng chính | Trang con hoặc phần mở rộng |
 |---|---|---|---|
-| **P01 · Thư viện** | Viết tiếp với tên đích, Tạo nháp, danh sách Truyện. Nhập/Phục hồi trong cụm quản lý dữ liệu | Mở Gần đây, tạo Truyện, mở nháp độc lập, sắp/lọc, mở Truyện, sao/dời Doc, tạo hoặc nhận bộ tệp | P01.1–P01.5. Tổng quan Hành trình khi bật. Xây dựng thế giới khi có công cụ phù hợp |
+| **P01 · Thư viện** | Viết tiếp với tên đích, Tạo nháp, danh sách Truyện. Nhập/Phục hồi trong cụm quản lý dữ liệu | Xếp theo Mở gần nhất, tạo Truyện, mở nháp độc lập, sắp/lọc, mở Truyện, sao/dời Doc, tạo hoặc nhận bộ tệp | P01.1–P01.5. Tổng quan Hành trình khi bật. Xây dựng thế giới khi có công cụ phù hợp |
 | **P02 · Chi tiết Truyện** | Đường dẫn Thư viện, tên Truyện, Viết tiếp/Tạo nháp, nhóm Quyển, Bản thảo và Chương ngoài Quyển | Mở/tạo Quyển, sắp từng mục, chuyển Doc/Chapter, Tạo chương từ bản thảo, chọn Truyện để phục hồi hoặc xuất gói theo quyền | P02.1–P02.4 và các trang dùng chung theo phạm vi. Tư liệu, Cần xử lý, Tiến độ và Phiên bản & bản dịch mở theo đợt |
 | **P03 · Chi tiết Quyển** | Tên Truyện cha và Quyển, Viết tiếp/Tạo nháp, nhóm Chương và Bản thảo | Tổ chức sáng tác ngay cả khi 0 Chapter. Tạo/mở/chuyển Chương, dời hoặc sao Doc. Áp mức công cụ riêng theo từng thiết lập được hỗ trợ | P03.1–P03.3 và trang dùng chung. Nguồn ở Quyển, Truyện cha và Dùng chung có nhãn và quyền tương ứng |
 | **P04 · Soạn thảo** | Tên Doc, ngữ cảnh rút gọn, vùng văn bản, tác vụ định dạng và trạng thái lưu | Viết, sửa, undo/redo, dán, định dạng, chèn ký hiệu/dấu phân cảnh, tìm–thay, mở mục lục, xuất Markdown, chỉnh vùng viết | P04.1–P04.4. Chứa khung tham chiếu, đối chiếu, rà theo đợt. Chi tiết bố cục xem §6 |
@@ -50,9 +52,9 @@ Các mục đánh dấu **chung** dùng cùng màn hình và lệnh ở P02/P03,
 
 | Đích | Tác vụ và thông tin cần nhìn thấy | Mốc/điều kiện |
 |---|---|---|
-| **P01.1 · Gần đây** | Đọc theo lịch sử mở thành công, tách đọc/sửa gần nhất. Mở bản chính hoặc dùng Viết tiếp đúng ngữ cảnh | V1 |
+| **P01.1 · Mở gần nhất** | Đọc theo lịch sử mở thành công, tách đọc/sửa gần nhất. Mở bản chính hoặc dùng Viết tiếp đúng ngữ cảnh | V1 |
 | **P01.2 · Bản thảo độc lập** | Tìm/lọc, mở và quản lý Doc chưa đặt trong Truyện. Dời/Sao chép chọn đích rõ | V1 |
-| **P01.3 · Dùng chung** | Danh sách Ý tưởng, Wiki, Timeline hoặc tư liệu đã khả dụng. Hiện nguồn gốc và nơi dùng theo quyền | Theo mô-đun |
+| **P01.3 · Phạm vi và nguồn** | Wiki có bộ lọc Riêng / Dùng chung. Timeline dùng chung ở Độc lập. Hiện nguồn gốc và quyền theo từng mục | Theo mô-đun |
 | **P01.4 · Nhập/Phục hồi** | Chọn bộ tệp → kiểm phạm vi và chênh lệch → chọn đích → xem báo cáo → mở kết quả. Trạng thái sao lưu dẫn về P10.4 | Gói theo phạm vi ở V1. Toàn Thư viện theo đợt |
 | **P01.5 · Tạo Truyện/Thế giới** | Tạo Truyện có 0 Chương. Khi tính năng đã giao, đưa vào Wiki hoặc cảnh dự kiến, hoặc tiếp tục tạo nháp | Tạo Truyện ở nền. Lối Thế giới theo mô-đun |
 | **P02.1–P02.3 · Quyển / Bản thảo / Chương ngoài Quyển** | Ba danh sách mở lại được. Hiện loại mục, trạng thái thực có, vị trí. Nháp và Chapter có lệnh khác nhau | V1 cho cấu trúc |
@@ -108,7 +110,7 @@ Tên người dùng ưu tiên hơn ID kỹ thuật. ID, đường nguồn, phiê
 | Nơi đi ↓ / Đích → | P01 Thư viện | P02 Truyện | P03 Quyển | P04 Studio | P05 Ý | P06 Wiki | P07 Timeline | P08 Tìm | P09 Hành trình | P10 Cài đặt |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Cấp app** | Thư viện | — | — | Trở lại vùng viết | — | — | — | Tìm kiếm | — | Menu ứng dụng |
-| **P01** | Gần đây / Nháp rời | Mở Truyện | — | Viết tiếp / Tạo nháp / Mở nháp | Dùng chung | Dùng chung | Dùng chung | Tìm toàn kho | Tóm tắt / trang chi tiết | Sao lưu |
+| **P01** | Mở gần nhất / Nháp rời | Mở Truyện | — | Viết tiếp / Tạo nháp / Mở nháp | Ý tưởng theo phạm vi | P06 theo nguồn | Timeline theo phạm vi | Tìm toàn kho | Tóm tắt / trang chi tiết | Sao lưu |
 | **P02** | Cấp cha | Trang con | Danh sách Quyển | Nháp / Chương / Viết tiếp | Ý tưởng Truyện | Wiki Truyện | Timeline Truyện | Tìm trong Truyện | Tóm tắt theo dõi | — |
 | **P03** | Đường dẫn | Truyện cha | Trang con | Nháp / Chương / Viết tiếp | Ý tưởng Quyển | Wiki Quyển | Timeline Quyển | Tìm trong Quyển | Tóm tắt theo dõi | — |
 | **P04** | — | Đường dẫn | Đường dẫn nếu có | Mở Doc / Chương / khung | Ghi ý / mở đầy đủ | Mở hồ sơ / nguồn | Mở cảnh / mốc | Tìm ngoài Doc | — | Tùy chọn viết |
@@ -125,7 +127,7 @@ P08 ở V1 mở kết quả bản văn đã lưu. P05/P06/P07 có lọc nội b�
 
 | Luồng nguồn | Điểm vào → đích | Ngữ cảnh đi cùng | Quay lại / dự phòng |
 |---|---|---|---|
-| **L01–04 · Mở và viết** | Khởi động → P04 nếu có điểm hợp lệ. P01 → Tạo nháp/Gần đây hoặc P02/P03 → P04 | Truyện/Quyển nếu có, nhánh, Doc, bản và vị trí cục bộ. Kho trống có thể tạo Doc ngoài Truyện | Hỏng neo: cùng bản, đến vị trí hợp lệ. Hỏng đích: dùng thứ tự dự phòng bên dưới. Mở tạm lỗi: Thử lại/Chọn mục khác |
+| **L01–04 · Mở và viết** | Khởi động → P04 nếu có điểm hợp lệ. P01 → Tạo nháp hoặc danh sách xếp theo Mở gần nhất hoặc P02/P03 → P04 | Truyện/Quyển nếu có, nhánh, Doc, bản và vị trí cục bộ. Kho trống có thể tạo Doc ngoài Truyện | Hỏng neo: cùng bản, đến vị trí hợp lệ. Hỏng đích: dùng thứ tự dự phòng bên dưới. Mở tạm lỗi: Thử lại/Chọn mục khác |
 | **L05 · Ghi chỗ cần sửa** | P04 → ghi trong vùng đang viết. Ghi chú có neo mở theo đợt | Doc và vùng chọn nếu gọi từ đoạn. Cho ghi tự do khi chưa có đích | Nhập xong trở về nơi đang viết. Neo phải dẫn về bản/vùng đã ghi |
 | **L06 · Tìm–thay trong Doc** | P04 → thanh tìm–thay trong khung | Đúng Doc, bản, vùng và quyền sửa của khung đang thao tác | Đóng thanh trả focus về editor. Một lượt thay hàng loạt hoàn tác cùng lượt |
 | **L07 · Tìm ngoài Doc** | P04/P01/P02/P03 hoặc lệnh app → P08 → mở đoạn P04 | Truy vấn, phạm vi, chế độ dấu, ID/bản/neo của kết quả. Tìm mặc định theo bản chính | Khôi phục kết quả và bộ lọc hoặc về đoạn đang viết. Đích chỉ đọc cập nhật lịch sử đọc |
@@ -158,7 +160,7 @@ P08 ở V1 mở kết quả bản văn đã lưu. P05/P06/P07 có lọc nội b�
 
 | Vùng | Hiện trước | Mở khi cần | Quy tắc |
 |---|---|---|---|
-| **Thanh cấp app** | Thư viện, Tìm kiếm, Trở lại vùng viết khi có phiên | Cài đặt, trợ giúp, thông tin bản và lối quản lý dữ liệu | Biểu tượng có tên. Ở dạng thu gọn có lối mở bằng bàn phím. Dấu hiệu đang ở trang nào tách khỏi dấu hiệu có Doc đang viết |
+| **Thanh cấp app** | Thư viện, Tìm kiếm, Trở lại vùng viết, Cài đặt | Trợ giúp và thông tin bản trong Cài đặt. Ô Sao lưu mở Kho và sao lưu | Biểu tượng có tên. Ở dạng thu gọn có lối mở bằng bàn phím. Dấu hiệu đang ở trang nào tách khỏi dấu hiệu có Doc đang viết |
 | **Đầu P01–P03** | Tên phạm vi, Viết tiếp hoặc Tạo nháp theo trạng thái, lối vào danh sách | Tạo Truyện/Quyển/Chương, sắp xếp, chuyển dạng xem, xuất/phục hồi và cấu hình phạm vi | Tạo nháp là một lệnh rõ. Không gộp với tạo Chương hoặc tạo Truyện |
 | **Đầu P04** | Tên Doc, phạm vi, bản nếu cần phân biệt, Tìm trong tài liệu, Chế độ viết và menu | Chi tiết, mở gần đây/chuyển chương, lịch sử, tùy chọn font/dòng/lề hiển thị, xuất | Bản đang đọc/đang sửa có nhãn riêng. Nút Cài đặt giao diện không đổi thiết lập nghiệp vụ |
 | **Thanh định dạng P04** | Hoàn tác/làm lại, kiểu đoạn, đậm/nghiêng và dấu phân cảnh hoặc mục Chèn | Gạch chân/gạch ngang, xóa định dạng, danh sách, trích dẫn, liên kết, ký hiệu, bảng/ảnh theo phạm vi | Định dạng thuộc vùng chọn ở khung có quyền sửa. Hiện trạng thái đang áp dụng cho vùng chọn |
@@ -326,7 +328,7 @@ Quyết định hiển thị dựa trên **bản app → mức hiệu lực tạ
 | **Tìm rồi về đúng đoạn** · L06–07, KT04 | Truyện dài, tên gần nhau, dấu tổ hợp. Studio đang sửa | P08 mở đúng bản/đoạn theo phạm vi. Quay lại giữ truy vấn, vùng viết và focus. Tắt P08 vẫn Ctrl+F trong Doc. Đo TT-01/02/03/12, SD-07 |
 | **Lưu khi lỗi hoặc đang dùng IME** · L04/L13, KT03 | Telex/VNI và IME đang tổ hợp. Mô phỏng lỗi ghi khi đổi khung hoặc thoát | Giữ phần đang sửa. “Đã lưu” chỉ sau mốc bền. Lệnh đóng/chuyển quyền xử lý đúng. Đo DL-03/04/09, HP-02 |
 | **Điều hướng chỉ bằng bàn phím** | Việt/Anh, 150–200% DPI, bảng rộng và chọn mục | Tạo nháp, chuyển vùng, mở menu, popup và dialog bằng phím. Nhìn được focus, Esc xử lý đúng lớp, thoát trở lại nút gọi |
-| **Đổi tập trung và kiểu xem** | Có vùng chọn, đang tra nguồn hoặc khung tham chiếu | Đổi Bình thường ↔ Đơn giản ↔ Tập trung rồi về đúng vị trí. Hai trang giấy giữ cùng Doc và phạm vi sửa. Báo lỗi lưu rõ |
+| **Đổi tập trung và kiểu xem** | Có vùng chọn, đang tra nguồn hoặc khung tham chiếu | Đổi Bình thường, Đơn giản, Tập trung 1 và Tập trung 2 theo bản giao rồi về đúng vị trí. Hai trang giấy giữ cùng Doc và phạm vi sửa. Báo lỗi lưu rõ |
 | **Hai khung, hai cửa sổ** · L28–29, RS-01/02/17 | Hai Doc hoặc hai revision, mở tham chiếu nhanh | Mỗi khung quay về đúng chỗ đọc. Mỗi không gian chỉ một quyền sửa. Đổi vị trí khung giữ đúng đích lưu/undo/tìm–thay |
 | **Quyển 0 Chương** · TH04/TH13, KT07/08 | Quyển dự kiến chỉ có ý, Wiki và vài cảnh. Wiki Truyện cha có mục liên kết | Thấy phạm vi và nguồn từng mục. Tạo cảnh/Wiki mà không cần Chương. Cài đặt ở Quyển chỉ áp đúng nơi |
 | **Dời tài liệu và cảnh qua hai chương** · L09–11/L26–27, KT06/09 | Doc rời, Chương hồi tưởng, cảnh có neo Dàn ý và Bản văn | Dời/Sao/Tạo Chương/Đổi mốc có hệ quả rõ. Cảnh cùng ID, còn neo đúng hoặc hiện Cần gắn lại. Hoàn tác về đích trước |
