@@ -16,6 +16,14 @@ Thư mục này lưu đề xuất xử lý, danh sách vấn đề còn mở, t�
 
 - [Đối chiếu đặc tả dữ liệu 23/11 với repo](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) · 2026-11-23 20:53 (UTC+07:00) · Đối chiếu 25 mục BS, bảng trạng thái TT và các ca cần nghiệm thu.
 
+## Đặc tả và danh sách việc
+
+- [Đặc tả các màn đã chốt và ma trận thiết kế các mục lớn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) · 2026-11-23 21:10 (UTC+07:00) · Phạm vi bản giao, màn và ma trận thiết kế.
+
+- [Đặc tả thành phần chung A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) · 2026-11-23 08:43 (UTC+07:00) · Nền tảng giao diện, quyết định thiết kế và lộ trình ghép A0.
+
+- [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) · 2026-11-23 21:05 (UTC+07:00) · Quyết định còn mở, công việc trên canvas, tài liệu cần đồng bộ và tình trạng repo.
+
 ## Ma trận phân tích
 
 - [Ma trận phân tích và kiểm thử](ma-tran/README.md) lưu các bảng đối chiếu luồng, cấu hình và dạng tài liệu.
