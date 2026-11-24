@@ -91,7 +91,7 @@ Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức h
 | **Quay lại cấp trang** | Trở về nguồn mở. Với danh sách, khôi phục phạm vi, Truyện đã chọn, truy vấn, sắp xếp, bộ lọc, kiểu xem, trang, mục đang chọn và vị trí cuộn và điểm tập trung bàn phím. Với vùng viết, trở về đúng Doc, revision và vị trí tương ứng. Đọc và tra tham chiếu chỉ cập nhật lịch sử đọc |
 | **Quay lại trong khung** | Khôi phục Doc/hồ sơ, phiên bản và vị trí đọc của chính khung đó. Khi khôi phục không gian, xác thực lại quyền sửa |
 
-Đường dẫn hiển thị dựa trên vị trí hiện tại của đối tượng. Ví dụ xếp nháp vào truyện hoặc chuyển chương qua quyển khác sẽ cập nhật đường dẫn, còn ID, lịch sử và neo hợp lệ tiếp tục truy được. Lịch sử dùng cho Mở gần nhất chỉ ghi sau khi mở thành công. Các lối đọc tham chiếu và khung phụ giữ riêng lịch sử đọc và điểm Viết tiếp. Căn cứ 09 mô-đun 01–02, 10 DLK-03 và DLK-17, 11 §4–5.
+Đường dẫn hiển thị dựa trên vị trí hiện tại của đối tượng. Ví dụ xếp nháp vào truyện hoặc chuyển chương qua quyển khác sẽ cập nhật đường dẫn, còn ID, lịch sử và neo hợp lệ tiếp tục truy được. Mở gần nhất chỉ đọc lần mở thành công ở khung chính. Mở tham chiếu hoặc ở khung phụ giữ lịch sử đọc riêng. Điểm Viết tiếp vẫn theo hợp đồng của Soạn thảo. Khi có nhiều khung, mở lại Doc chính khôi phục bố cục và các khung phụ hợp lệ đã đi cùng Doc trong ngữ cảnh đó trên máy. Kiểm lại quyền và giữ chế độ đọc khi khung chưa nhận quyền sửa. Căn cứ 09 mô-đun 01–02, 10 DLK-03 và DLK-17, 11 §4–5.
 
 ## 3. Danh sách chức năng theo trang
 
@@ -109,7 +109,7 @@ Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức h
 
 Bố cục **Kệ** mặc định đặt Truyện ở đầu. Bên dưới có Bản thảo độc lập, Wiki, Timeline, Ý tưởng, Ảnh (Tư liệu) và Tất cả tùy bản giao. **Theo truyện** bắt đầu bằng chọn Truyện để mở chi tiết và giữ ngữ cảnh khi đổi nhóm. **Độc lập** duyệt các mục ngoài Truyện. Wiki dùng bộ lọc **Nguồn: Riêng / Dùng chung**. Timeline dùng chung nằm ở **Độc lập** và giữ nguồn, quyền và ID tham chiếu. **Tất cả** tổng hợp loại, tên và nguồn của mục được phép xem. Các tùy chọn Gọn/Tủ sách và Nhóm theo tab nằm trong [A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#22--thư-viện-hai-cách-trình-bày-giữ-song-song).
 
-Mỗi danh sách có tìm kiếm, sắp xếp, kiểu xem và phân trang 10/20/50 mục. Danh sách tài liệu có cách xếp Mở gần nhất. **Bộ lọc nâng cao** thu gọn mặc định và báo khi có bộ lọc đang áp dụng. Khi quay lại từ đích, khôi phục cả trang và mục đang duyệt. Nền Windows V1 ưu tiên luồng Truyện và bản thảo độc lập. Nhóm và kết quả của các mô-đun bổ sung xuất hiện khi tính năng được giao và được phép dùng.
+Mỗi danh sách có tìm kiếm, sắp xếp, kiểu xem và phân trang 10/20/50 mục. Danh sách bản thảo có cách xếp Mở gần nhất. Phạm vi cách xếp này ở danh sách Chương còn cần xác nhận. **Bộ lọc nâng cao** thu gọn mặc định và báo khi có bộ lọc đang áp dụng. Khi quay lại từ đích, khôi phục cả trang và mục đang duyệt. Nền Windows V1 ưu tiên luồng Truyện và bản thảo độc lập. Nhóm và kết quả của các mô-đun bổ sung xuất hiện khi tính năng được giao và được phép dùng.
 
 Căn cứ [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) LIB-01–10 và HTV-07, 10 DLK-01/17/21, 14 PT-08/09.
 
@@ -120,10 +120,10 @@ Căn cứ [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) LIB-01–
 | **Chi tiết Truyện** | Bìa, tên, mô tả, thể loại, trạng thái Truyện, danh sách Quyển, Bản thảo và Chương ngoài Quyển. Viết tiếp, lịch sử mở và nguồn Dùng chung theo quyền. Xuất/phục hồi Truyện |
 | **Chi tiết Quyển** | Bản thảo, Chương, dàn ý, Tư liệu, Viết tiếp và trạng thái riêng của Quyển. Mở Ý tưởng, Wiki và Timeline theo Quyển, tham chiếu dữ liệu Truyện cha theo quyền |
 | **Bản thảo và Tư liệu** | Dời, sao chép, trích dẫn theo khả năng. Lệnh Tạo chương từ bản thảo chọn ngoài Quyển hoặc một Quyển. Ở đợt tư liệu, lọc Dàn ý, bách khoa, nghiên cứu, ghi chú và ảnh độc lập |
-| **Cấu trúc** | Sắp thứ tự, chuyển Chương giữa các Quyển hoặc ra ngoài Quyển. Hỗ trợ chọn nhóm liền/rời trong cùng Truyện và nhánh khi giao tính năng. Xem ảnh hưởng và hoàn tác cả thao tác |
+| **Cấu trúc** | Thêm Quyển tạo Quyển trống. Chương ngoài Quyển giữ vị trí. **Gom Chương vào Quyển…** chọn từng Chương và một Quyển đích hoặc Quyển mới. Ngoại truyện mặc định bỏ chọn. Danh sách chọn chỉ gồm Chương. Sắp thứ tự và dời Chương trong cùng Truyện/nhánh theo khả năng bản giao. Xem ảnh hưởng, đánh số lại theo chính sách và hoàn tác cả thao tác |
 | **Công cụ và kiểm tra** | Hiện mức đã chọn, giá trị hiệu lực, nguồn, quyền và điều kiện còn thiếu. Đổi preset/cấu hình qua xem trước, mở mức phủ rà và chọn cách rà khi bật Nâng cao |
 | **Cần xử lý** | Mở các việc theo Truyện/Quyển. Lọc theo nguồn, đối tượng và tình trạng, mở đúng căn cứ và lệnh của mô-đun sở hữu |
-| **Tiến độ** | Duyệt theo Chương, nhánh, ngôn ngữ, đích. Chọn bản đã lưu và xác nhận/thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng, ghi lần đăng thủ công khi đã giao. Khi có lịch, quản lý ngày dự kiến ở đây |
+| **Tiến độ** | Duyệt theo Chương, nhánh, ngôn ngữ, đích. Chọn bản đã lưu và xác nhận/thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng, ghi lần đăng thủ công khi đã giao. Danh sách Chương đọc sáu nhãn theo tập nhãn Truyện bật, giữ nguồn tiến độ/lần đăng. Khi có lịch, quản lý ngày dự kiến ở đây |
 | **Phiên bản và chia sẻ** | Mở bản gốc, bản dịch, revision đã ghim, lần xuất/đọc thử/góp ý hoặc chuẩn bị chương theo quyền |
 
 Thiết kế P02/P03 bổ sung số Quyển, Chương, tiếng và Wiki ở nơi phù hợp, phần giới thiệu có **Xem thêm**, nhóm Quyển có **Hiện thêm** khi quá 10 Chương và các công cụ theo phạm vi khi bản giao hỗ trợ. Luồng tạo tức thì có trên mẫu A0. Hợp đồng tạo, đánh số và bìa theo BS-01–06. [Đặc tả P02/P03](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#22-p02--trang-truyện) · [Đối chiếu BS-01–06](../phat-trien/Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md#thư-viện-và-cấu-hình)

@@ -48,8 +48,8 @@ Căn cứ [kế hoạch mô-đun 15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien
 | Bố cục Kệ (mặc định) | Đầu trang có **Tạo Truyện**, **Tạo nháp** (Ctrl+N) và menu ⋯ cho nhập, phục hồi và sao lưu theo phạm vi. Tiếp theo là **Viết tiếp**, kệ Truyện và hàng tab ngang dính đầu vùng cuộn. Kệ có lối nhanh **Bản thảo độc lập** trong thiết kế A0. Mỗi nhóm có “Xem tất cả ›”. Lệnh **Sao lưu/Phục hồi Toàn Thư viện** hiện khi bản giao hỗ trợ gói này. |
 | Hai phạm vi | Bốn nhóm **Truyện · Wiki · Timeline · Ý tưởng** và chế độ **Tất cả** dùng hai phạm vi **Theo truyện / Độc lập**. Theo truyện bắt đầu bằng chọn Truyện và giữ Truyện khi chuyển nhóm. Bản thảo độc lập là mục trong nhóm Truyện. Timeline dùng chung xuất hiện ở Độc lập và vẫn giữ nguồn/quyền. **Ảnh** thuộc Tư liệu, có thể có lối tắt riêng trên Kệ khi giao danh mục ảnh. Tất cả tổng hợp loại được phép xem theo phạm vi. |
 | Danh sách đầy đủ | Mở từ “Xem tất cả ›”. Gồm ô tìm, Sắp xếp, kiểu xem Danh sách/Lưới, chip lọc nhanh, **Bộ lọc nâng cao** gập sẵn, phân trang 10/20/50 mục, “← Tất cả truyện” |
-| Sắp xếp theo mục | **Mọi danh sách tài liệu:** có Mở gần nhất. **Truyện:** Sửa gần nhất · Tên A–Z · Tạo mới nhất · **Chương:** thêm Thứ tự kể, Số tiếng · **Wiki:** Tên · Sửa gần nhất · Số nơi dùng · **Timeline:** Thứ tự kể · Tên · Sửa gần nhất · **Ý tưởng:** Mới nhất · Tên · **Ảnh:** Mới nhất · Tên · Dung lượng · **Tất cả:** thêm Loại |
-| Lọc nhanh theo mục | **Truyện:** Trạng thái (Đang viết, Hoàn thành, Tạm dừng, Nháp), Ngôn ngữ · **Chương:** Quyển, Bản dịch. Khi giao bộ lọc tiến độ, dùng **Xong nháp / Đã biên tập / Sẵn sàng đăng / Đã đăng** · **Wiki:** Loại hồ sơ, Nguồn (Riêng / Dùng chung) · **Timeline:** Cảnh / Sự kiện, Đã có mốc / Chưa phân bổ · **Ý tưởng:** Chưa sử dụng / Đã dùng, Nhãn · **Ảnh:** Loại ảnh, Định dạng, Đã gắn / Chưa gắn |
+| Sắp xếp theo mục | **Bản thảo:** Mở gần nhất theo lần mở thành công trong khung chính. **Truyện:** Sửa gần nhất · Tên A–Z · Tạo mới nhất · **Chương:** thêm Thứ tự kể, Số tiếng · **Wiki:** Tên · Sửa gần nhất · Số nơi dùng · **Timeline:** Thứ tự kể · Tên · Sửa gần nhất · **Ý tưởng:** Mới nhất · Tên · **Ảnh:** Mới nhất · Tên · Dung lượng · **Tất cả:** thêm Loại |
+| Lọc nhanh theo mục | **Truyện:** Trạng thái (Đang viết, Hoàn thành, Tạm dừng, Nháp), Ngôn ngữ · **Chương:** Quyển, Bản dịch. Nhãn Chương đang bật theo Truyện. Bộ lọc loại mục ghi **Bản thảo** · **Wiki:** Loại hồ sơ, Nguồn (Riêng / Dùng chung) · **Timeline:** Cảnh / Sự kiện, Đã có mốc / Chưa phân bổ · **Ý tưởng:** Chưa sử dụng / Đã dùng, Nhãn · **Ảnh:** Loại ảnh, Định dạng, Đã gắn / Chưa gắn |
 | Kiểu xem | Tự động: Lưới cho chọn Truyện và Ảnh, Danh sách cho mục khác. Người dùng đổi được |
 | Bấm mục | Truyện mở P02. Bản thảo và Chương mở Soạn thảo. Ý tưởng mở trong Studio khi đã hỗ trợ. Hồ sơ Wiki mở P06 từ Kệ, Truyện/Quyển hoặc danh sách. Trong Studio, cột Wiki mở hồ sơ ở khung tham chiếu theo khả năng bản giao. Timeline mở tại chỗ, có **Mở thành tab Soạn thảo** khi khả dụng. Menu chuột phải chứa các lệnh phụ. |
 | Duyệt nhanh | Duyệt trước/sau cùng loại **Chương, Wiki hoặc Ý tưởng** theo phạm vi, truy vấn, bộ lọc và thứ tự của danh sách nguồn, kể cả qua trang. Chương và Ý tưởng duyệt ở Studio khi hỗ trợ. Hồ sơ mở từ danh sách ngoài Studio duyệt ở P06 theo cùng ngữ cảnh. **Về danh sách** (Alt+← theo thiết kế) khôi phục trang, mục và bộ lọc. Tắt lệnh ở biên. Đọc tham chiếu giữ điểm Viết tiếp. Thẻ duyệt Ý tưởng (Giữ, Để sau, Bỏ qua) dùng hàng đợi riêng. Chuyển mục khi đang sửa cần chốt IME và lưu thành công. |
@@ -65,15 +65,17 @@ Căn cứ [kế hoạch mô-đun 15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien
 | Mục đích | Một chỗ cho mọi thứ thuộc một Truyện |
 | Vào từ | Bấm Truyện ở Thư viện, đường dẫn từ Soạn thảo hoặc luồng **Tạo Truyện** của A0 dự kiến mở ngay vào ô tên. |
 | Đầu trang | Bìa mặc định theo màu, lệnh đổi ảnh khi đã giao · tên (sửa tại chỗ, trống thì ghi “Đặt tên truyện”) · thẻ thể loại + nút thêm · chip Bộ công cụ · số Quyển · Chương · tiếng · Wiki · mô tả (sửa tại chỗ, “Thêm mô tả”) · giới thiệu có Xem thêm · nút **Viết tiếp truyện này**, **Tạo nháp trong Truyện**, ⋯ |
-| Menu ⋯ | Sửa tên · Sửa mô tả · Thêm Quyển · Xuất gói Truyện… · Phục hồi Truyện… · Đổi ảnh bìa và Bộ công cụ khi đã giao |
+| Menu ⋯ | Sửa tên · Sửa mô tả · Thêm Quyển · Gom Chương vào Quyển… · Nhãn trạng thái Chương · Xuất gói Truyện… · Phục hồi Truyện… · Đổi ảnh bìa và Bộ công cụ khi đã giao |
 | Thân trang | Hàng tab Quyển (mở sẵn · Quyển quá 10 Chương thì có “Hiện thêm n chương”) · mỗi Quyển có “Mở trang Quyển ›”, “+ Chương cuối Quyển” · Chương ngoài Quyển · **Bản thảo · chưa thành Chương** (có Tạo Chương…) · Wiki · Timeline · Ý tưởng · Tư liệu/Ảnh khi đã giao |
 | Truyện mới | “Truyện mới, chưa có Chương…”, kèm nút **+ Chương 1** và **+ Quyển**. Chưa chia Quyển thì Chương hiện thành danh sách phẳng |
 | Tạo tức thì | Thiết kế A0 đề xuất mở ngay Truyện/Quyển vừa tạo và cho sửa tên. Tạo Chương là lệnh riêng với đích rõ ràng. Nếu tạo Chương trống và mở ngay Studio, ghi Chapter, vị trí và Doc rỗng trong cùng lệnh. Tạo Chương từ Bản thảo dùng lại Doc và lịch sử. Số hiện hành lấy từ thứ tự kể và phạm vi đánh số. Số/tựa lúc đăng giữ theo lần đăng. Quy tắc đánh số liên tục/theo Quyển và ngoại lệ còn ở BS-04. |
-| Quyển đầu | Phương án đồng bộ BS-05 là tạo **Quyển trống**. **Tạo Quyển và gom Chương ngoài Quyển** là lệnh riêng khi đã giao dời nhóm, có xem trước thứ tự và neo chịu ảnh hưởng, hoàn tác cả lượt. |
+| Quyển đầu | **Thêm Quyển** luôn tạo Quyển trống. Chương đang ở ngoài Quyển giữ vị trí. **Gom Chương vào Quyển…** là lệnh riêng, chọn từng Chương ngoài Quyển, chọn Quyển có sẵn hoặc Quyển mới. Ngoại truyện bỏ chọn sẵn. Danh sách chỉ gồm Chương. Xem trước thứ tự và neo chịu ảnh hưởng, đánh số theo chính sách, hoàn tác cả lượt. Mốc giao dời nhóm theo kế hoạch hiện hành. |
 | Dời Chương | Nền hỗ trợ dời từng mục theo hợp đồng repo. Lối thao tác giữa Quyển và dời nhóm cần ghép và nghiệm thu theo phạm vi giao. |
+| Nhãn Chương | Hai trục: **Dự kiến · Đang viết** và **Xong nháp · Đã biên tập · Sẵn sàng đăng · Đã đăng**. Bật nhãn theo Truyện, mặc định ba. Khi nhãn gốc tắt, chọn nhãn bật gần nhất phía trước trong cùng trục nếu có. Dữ kiện tiến độ và đăng giữ nguyên. Chốt ba nhãn mặc định và trường hợp thiếu nhãn trước ở V-24. |
+| Mở lại khung | Khi có khung phụ, bản thảo mở lại cùng bố cục và các đích hợp lệ từng đi kèm nó trên máy. Danh sách Chương có lệnh **Mở lại kèm n khung phụ** theo mẫu A0. Phạm vi cách xếp Mở gần nhất ở danh sách Chương còn cần xác nhận. |
 | Cài đặt | Mục bên dưới: Tab ngang / Xếp dọc |
 | Còn | Đầu trang gập khi cuộn (F-02), chọn ảnh bìa, Tạo Chương từ bản thảo, chuyển Chương giữa Quyển |
-| Nguồn | A0 · A1.2 quyết định 32 · yêu cầu 22–23/11 |
+| Nguồn | A0 · A1.2 quyết định 32, 61–64 · yêu cầu 22–24/11 |
 
 ### 2.3. P03 · Trang Quyển
 
@@ -268,7 +270,7 @@ Tình trạng dưới đây theo bản canvas nguồn. Một số bảng đã c�
 | | Cập nhật bản dịch | Hai cách: từ bản dịch cũ (so nguồn theo đoạn) hoặc dịch lại từ bản gốc mới nhất | Bước 10 |
 | | Nhánh truyện | Trục dọc theo Chương. Hộp Tạo nhánh: điểm rẽ (cuối Chương / trong Chương tại mốc), phạm vi, phần sau điểm rẽ (kế hoạch / chép / không mang). Đổi Chính thống ↔ Giả định. Không gộp tự động | Ray Phiên bản, Timeline |
 | | Luồng mở | 6 lối mở. Kiểm lần lượt nhánh → điểm cục bộ → đích → vị trí · bước nào không qua thì rơi về lối dự phòng | Viết tiếp, Thư viện |
-| | Cốt truyện lựa chọn | Cấp cảnh (visual novel, cờ, đoạn có điều kiện, chơi thử, Kiểm tra). Cấp Chương có hai dạng: Dạng 1 (đường vòng, chọn thứ tự, nhắc lại) và Dạng 2 (tuyến, kết thúc, gộp sau đối chiếu các trạng thái mà nội dung chung phía sau còn dùng, xem BS-19) | Timeline, Kiểm tra (V-08) |
+| | Cốt truyện lựa chọn | Cấp cảnh (visual novel, cờ, đoạn có điều kiện, chơi thử, Kiểm tra). Cấp Chương có hai dạng: Dạng 1 (đường vòng, chọn thứ tự, nhắc lại) và Dạng 2 (tuyến, kết thúc, gộp sau khi so toàn bộ hồ sơ và mệnh đề tại hai đầu nối. Tác giả xử lý khác biệt từng dòng hoặc cho qua có căn cứ. Cảnh báo nếu phần chung dùng dữ kiện đã cho qua. Lịch sử giữ riêng theo tuyến, xem BS-19) | Timeline, Kiểm tra (V-08) |
 | **A14** · Bộ định dạng vai trò | Bộ ký hiệu → vai trò | 11 ký hiệu, 4 bộ có sẵn. Ngoặc kép chấm điểm (câu thoại / trong câu / chưa chắc, có **Ghi nhớ**). Vai trò tự đặt. Xem trước tỉ lệ và độ phủ | Cài đặt › Soạn thảo · Kiểm tra (V-06) |
 | **A10** · Bộ công cụ | Trang chọn bộ | Cách viết + gói + tự chỉnh + mức kiểm tra. Bên phải là tóm tắt. Truyện đã có dữ liệu thì xem trước Bật/Tắt | Một phần trong A0 (V-05) |
 | **A8** · Mệnh đề | Danh sách mệnh đề, làn, lượt | Thẻ trạng thái (Tất cả, Đang hoạt động, Gợi ý đóng, Cần xem, Đã đóng, Chưa bắt đầu). Lọc theo yếu tố tham gia. Lượt có Ngụ ý. Điểm kết thúc theo R21–R25 | Trang Wiki, ray Tài liệu (V-13) |
@@ -368,7 +370,10 @@ Cấu hình nghiệp vụ đặt ở **Công cụ và kiểm tra** của Truyệ
 
 | Điểm mở | Cách đưa vào giao diện và ca kiểm |
 |---|---|
-| **BS-01/04/05 · Tạo tức thì, Quyển đầu và đánh số** | Phương án chờ chốt tách lệnh tạo Quyển trống và lệnh tạo kèm gom. Thử Chương ngoài Quyển, cảnh qua hai Chương, Quyển ngoại truyện và hoàn tác sau dời. Kiểm số hiện hành theo chính sách được chọn và bản đã đăng theo mốc đã ghim. |
+| **BS-01/04/05 · Tạo tức thì, Quyển đầu và đánh số** | Thử Thêm Quyển trống và lệnh Gom Chương vào Quyển ở cả hai đích Quyển có sẵn/Quyển mới. Kiểm mặc định bỏ chọn ngoại truyện và loại bản thảo chưa thành Chương. Thử Chương ngoài Quyển, cảnh qua hai Chương, Quyển ngoại truyện và hoàn tác sau dời. Kiểm số hiện hành theo chính sách được chọn và bản đã đăng theo mốc đã ghim. |
+| **BS-19 · Gộp tuyến Dạng 2** | So toàn bộ hồ sơ và mệnh đề tại hai đầu nối. Thử yếu tố đã mất hiệu lực và dữ kiện chưa rõ. Cho qua chênh lệch có căn cứ, sau đó để phần truyện chung đọc lại dữ kiện đó. Kiểm cảnh báo và lịch sử từng tuyến. |
+| **A1.2 #62, #64 · Nhãn Chương và mở lại** | Đổi nhãn bật trên Truyện có Chương đã đăng và bản đang viết. Kiểm bộ lọc, tiến độ gốc và lịch sử. Mở một Doc ở khung chính và khung phụ, rồi mở lại Doc chính khi một khung tham chiếu thiếu quyền. Kiểm thứ tự Mở gần nhất, phần khung còn hợp lệ và điểm Viết tiếp. |
+| **V-23 · Duyệt nhanh Wiki và Ý tưởng** | Duyệt qua ranh giới trang với bộ lọc nguồn đang bật, thử mục đầu/cuối và quay lại đúng vị trí. Thử lưu lỗi khi chuyển mục. |
 | **P08/V-19 · Tìm kiếm V1** | Thử có dấu và không dấu, chỉ mục chậm, nguồn đã đổi, mở đúng revision/đoạn và quay về giữ truy vấn. Kiểm riêng tìm–thay trong Doc. |
 | **ST-02/03 · Khung và quyền sửa** | Mở hai tab và hai cửa sổ của một không gian. Thử nhận quyền khi bộ gõ đang tổ hợp, khi lưu lỗi và khi khung đang sửa bị ẩn. Kiểm lệnh tìm–thay/lưu/hoàn tác đi đúng đích. |
 | **V-10 · Wiki × Timeline** | Dùng chương hồi tưởng có hai phần cảnh, một cảnh trải qua hai Chương và một mốc còn thiếu. Kiểm vị trí kể, mốc hiệu lực, người biết và phần độc giả được biết. Thử trường hợp giới hạn tiết lộ làm thay đổi cả đoạn trích, bí danh hoặc số kết quả. |
@@ -376,7 +381,7 @@ Cấu hình nghiệp vụ đặt ở **Công cụ và kiểm tra** của Truyệ
 | **BS-09–19/21/23–24 · Bảng riêng** | Chốt bản chính tự động, mốc phát hành, dữ liệu nhánh, gộp tuyến, bộ ký hiệu, danh mục Ảnh và hồ sơ Wiki tùy chỉnh theo các điểm còn mở của báo cáo dữ liệu. |
 | **A11/F-01/C-05 · Thành phần chung** | Thử bộ chọn ở 5, 7, 8, 29, 30 và 150 mục. Kiểm nhớ trạng thái thu gọn, phím tắt với IME, ngưỡng chiều cao cửa sổ, vị trí menu và các lệnh trong chế độ tập trung. |
 
-Căn cứ [báo cáo đối chiếu dữ liệu 23/11](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) và [hồ sơ giao diện, ma trận điều hướng](ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md).
+Căn cứ [quyết định ngày 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24), [báo cáo đối chiếu dữ liệu 23/11](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) và [hồ sơ giao diện, ma trận điều hướng](ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md).
 
 ## 7. Nguồn canvas và mã theo dõi
 

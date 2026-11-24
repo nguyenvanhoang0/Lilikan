@@ -8,6 +8,8 @@ Báo cáo đối chiếu tài liệu hiện hành (00–19) và tài liệu phá
 
 Kết quả gồm 5 chỗ lỗi thời hoặc mâu thuẫn, 9 nhóm nội dung đã quyết trong thiết kế nhưng tài liệu chưa có, và 4 bảng thiết kế cũ cần đánh dấu.
 
+[Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) cập nhật phạm vi **Mở gần nhất** của các nhận xét ngày 22–23/11 bên dưới.
+
 ## Tình trạng sau đợt đối chiếu 23/11
 
 **Cập nhật đối chiếu** 2026-11-23 22:07 (UTC+07:00).

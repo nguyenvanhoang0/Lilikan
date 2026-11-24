@@ -251,14 +251,31 @@ Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bố
 
 **Kết luận chốt:** Quyển là đơn vị sáng tác đủ năng lực nhưng nằm dưới Truyện; bản thảo có thể thuộc Truyện/Quyển mà chưa thành Chương; tác giả chọn Dời/Cắt, Sao chép hoặc Trích dẫn; Timeline không phụ thuộc việc có chương; trạng thái Đã đăng theo Chapter/Version, không theo vị trí hay Hành trình viết. Bốn xung đột M01–M04 đã có hướng xử lý nhất quán. Các cơ chế cấu hình và phát hành chuyên sâu được để mở rõ ràng, không tự chốt thay tác giả.
 
-## X. Thiết kế giao diện ghi nhận ngày 23/11/2026
+## X. Thiết kế và quyết định ngày 23–24/11/2026
+
+### Đã ghi ngày 23/11
 
 | Chủ đề | Quyết định thiết kế | Nguồn |
 |---|---|---|
 | Khung chung | Bốn mục điều hướng. Trợ giúp ở Cài đặt. Có ô Sao lưu trên thanh trạng thái và lối tới Kho và sao lưu. | [A1.1–A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) |
-| Thư viện | Kệ mặc định. Mở gần nhất là cách xếp. Wiki lọc nguồn Riêng / Dùng chung, Timeline dùng chung ở Độc lập. | [A1.2 · 12–16, 31](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
+| Thư viện | Kệ mặc định. Mở gần nhất là cách xếp theo phạm vi cập nhật ngày 24/11. Wiki lọc nguồn Riêng / Dùng chung, Timeline dùng chung ở Độc lập. | [A1.2 · 12–16, 31](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
 | Soạn thảo | Bốn chế độ viết, thanh nổi theo vùng chọn, một quyền sửa. Bố cục nhiều khung đi theo đợt giao tương ứng. | [P04](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#24-p04--soạn-thảo) |
 | Hồ sơ Wiki và mệnh đề | Hồ sơ đầy đủ ở P06, dạng tham chiếu trong Studio. Mệnh đề có ID riêng ở Wiki Nâng cao. | [P06](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#32-p06--chi-tiết-wiki) · [A1.2 · 38–50](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
 | Timeline | Kiểu trình bày và trục thời gian là hai lựa chọn riêng. Điều kiện xem theo mức và bước giao. | [P07](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#33-p07--timeline) |
 
 Phạm vi giao theo 13–15. Các chi tiết lưu trữ, quyền, đánh số, bộ công cụ và tuyến còn mở theo [danh sách việc 23/11](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+
+<a id="quyet-dinh-2026-11-24"></a>
+
+### Đã chốt ngày 24/11
+
+| Chủ đề | Quyết định |
+|---|---|
+| Quyển và Chương ngoài Quyển · A1.2 #61, BS-05 | **Thêm Quyển** luôn tạo Quyển trống và giữ vị trí Chương đang có. **Gom Chương vào Quyển…** là lệnh riêng cho Chương ngoài Quyển. Chọn từng Chương và Quyển đích hoặc Quyển mới. Ngoại truyện mặc định bỏ chọn. Danh sách chỉ gồm Chương. Xem trước ảnh hưởng, đánh số lại theo chính sách và hoàn tác cả lượt. |
+| Gộp tuyến Dạng 2 · BS-19 | So toàn bộ hồ sơ và mệnh đề ở hai đầu nối. Yếu tố được xác nhận đã biến mất và hết hiệu lực tại đầu nối được tính là khớp. Thiếu căn cứ cần rà riêng. Tác giả sửa hoặc cho qua từng khác biệt khi nó phù hợp với phần truyện chung. Giữ lịch sử riêng từng tuyến, mốc đối chiếu và căn cứ cho qua. Nếu nội dung chung về sau dùng dữ kiện đã cho qua, báo lại để tác giả rà. |
+| Thành phần văn bản · A1.2 #63 | Tỷ lệ và độ phủ từ nhãn đã gán thuộc Kiểm tra Cơ bản. Gợi ý vai trò tự động thuộc Nâng cao. |
+| Nhãn Chương · A1.2 #62, V-24 | Sáu nhãn theo hai trục: **Dự kiến / Đang viết** và **Xong nháp / Đã biên tập / Sẵn sàng đăng / Đã đăng**. Truyện chọn nhãn bật, mặc định ba nhãn. Khi nhãn gốc tắt, dùng nhãn bật gần nhất phía trước trong cùng trục nếu có. Bộ lọc chỉ liệt kê nhãn đang dùng. Dữ kiện nghiệp vụ giữ nguyên. Bộ lọc loại mục dùng **Bản thảo**. |
+| Mở gần nhất · A1.2 #64 | Cách xếp ở danh sách bản thảo, tính lần mở thành công trong khung chính. Khi có nhiều khung, mở lại bản thảo khôi phục bố cục và các khung phụ hợp lệ đi cùng Doc đó trên máy. **Viết tiếp** và lịch sử đọc của từng khung có hợp đồng riêng. |
+| Duyệt nhanh · V-23 | Có cho Chương, Wiki và Ý tưởng. Wiki mở từ danh sách ngoài Studio duyệt ở P06. Ý tưởng duyệt theo danh sách nguồn trong Studio khi hỗ trợ. Duyệt bằng thẻ dùng hàng đợi riêng. |
+
+Ba nhãn mặc định cụ thể, cách hiện khi thiếu nhãn bật phía trước, phạm vi sắp xếp Mở gần nhất ở danh sách Chương, đánh số mặc định, phạm vi Tuyến và gộp nhánh giả định vẫn cần xác nhận. Danh mục Ảnh theo D-12. Phạm vi giao đọc theo 13–15. [Tổng hợp 21–24/11](../phat-trien/Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).

@@ -59,6 +59,8 @@ Một ý tưởng chung có thể **Đã dùng ở A** và **Dự định dùng 
 | Tag, bộ lọc, liên kết | Doc có thể hiện ở nhiều danh sách, với cùng ID. Danh mục xếp tay khi được giao dùng quan hệ thành viên nhiều–nhiều |
 | Tư liệu và ảnh | Doc dùng kiểu hoặc tag theo ngữ cảnh. Ảnh độc lập dùng quan hệ tổ chức tài nguyên. Ảnh nhúng giữ vị trí và tham chiếu trong revision của Doc |
 
+Thêm Quyển tạo bản ghi Quyển dưới Truyện cha và giữ vị trí của các Chương hiện có. Gom Chương ngoài Quyển vào Quyển đã có hoặc Quyển mới dùng cùng giao dịch dời nhóm ở §5.5. Nếu tạo Quyển mới trong lệnh gom, việc tạo và dời cùng thuộc một lượt ghi và hoàn tác.
+
 Lõi dự án kiểm một vị trí chính qua hai đường Doc trực tiếp và Doc trong Chương. Ràng buộc khóa ghép kiểm Quyển, nhánh và chủ sở hữu cùng Truyện phù hợp. Lõi Doc quản lý nội dung. Khi **Tạo chương từ bản thảo**, lõi tạo Chapter, ghi vị trí và quan hệ `chapter_docs`, giữ chính Doc và revision trong cùng giao dịch. Làm mới đầu, vị trí Viết tiếp và dấu nguồn theo quan hệ đã ghi. Nhập kho cũ lấy vị trí từ cấu trúc hiện có. Nếu có nhiều vị trí chính cạnh tranh, giữ dữ liệu và đưa mục vào ca rà chuyển đổi.
 
 **Dời/Cắt** cập nhật vị trí, giữ ID và lịch sử. Khi đổi chủ sở hữu, kiểm quyền và quan hệ của nơi đi, đến rồi ghi dấu nguồn hai bên. Nếu Doc còn vị trí chính phải giữ ở nhánh của Truyện nguồn, dùng Sao chép hoặc Tham chiếu. **Sao chép** cấp ID mới, tạo đầu từ revision đã chọn và ghi dấu nguồn. **Liên kết trích dẫn** giữ đầu mút, loại và ngữ cảnh. Tham chiếu toàn Doc mặc định mở bản chính hiện hành. Tác giả có thể ghim revision. Trích vùng văn bản ghim revision và neo. Tham chiếu cả cảnh dùng Scene ID. Trích nguyên văn của cảnh dùng phần có neo. Nguồn đã lưu trữ mở qua lịch sử theo quyền, đầu mút thiếu có trạng thái và lối chọn nguồn.
@@ -191,6 +193,8 @@ Phần vật lý nên dùng khóa ngoại đến bản ghi được bảo vệ n
 
 Khi tác giả xác nhận đổi bản chính, chốt phần sửa rồi cập nhật lựa chọn và điểm Viết tiếp của Doc trong cùng giao dịch. Cập nhật điểm không gian nếu đang trỏ đúng Doc và nhánh. Khi mở, kiểm đích nội dung trước tọa độ. Điểm có đích hợp lệ nhưng hỏng neo dùng vị trí dự phòng trên cùng revision. Mở đích dự phòng hoặc không tìm được vị trí cần được ghi riêng khi đo.
 
+Bố cục và tập khung phụ đi cùng Doc chính giữ cục bộ theo Doc và ngữ cảnh. Khôi phục kiểm đúng đích, phiên bản, quyền và khả năng bản giao cho từng khung. Quyền ghi tạm thời vẫn do lõi cấp lại. Mở khung phụ lúc khôi phục là sự kiện đọc, còn cách xếp Mở gần nhất chỉ dùng sự kiện mở thành công ở khung chính.
+
 ### 5.2. Vòng ghi và quyền sửa
 
 Lõi Rust là bên cấp quyền sửa của mỗi không gian sáng tác. Tối đa một khung có quyền ghi, kể cả khi các cửa sổ hiển thị phiên bản khác nhau. Editor trong WebView biết khi nào IME đang tổ hợp và báo lúc nội dung có thể chốt. Lõi biết đích ghi, `base_revision_id`, quyền và kết quả lưu. Phản hồi editor đi cùng ID khung, đích và mã quyền sửa để xử lý đúng phiên; một phản hồi đến muộn vẫn được đối chiếu với đích gốc.
@@ -229,6 +233,8 @@ Tính tập giữ từ tham chiếu nghiệp vụ thật. Nhật ký mở, log p
 ### 5.5. Lịch sử lệnh cấu trúc và mốc tiến độ
 
 Lệnh dời một mục ở nền ghi mã lệnh chống lặp, nhánh, các mục bị chạm, vị trí trước–sau và ngữ cảnh. Ghi cả đích theo khóa và mục lân cận đủ để đặt lại thứ tự. Cùng hợp đồng dùng cho nhóm liền hoặc rời trong một Truyện/nhánh. Nhóm giữ thứ tự tương đối theo vị trí kể tại lúc chuẩn bị. Bản xem trước có đầu nguồn, vùng phụ thuộc và cấu hình đã dùng. Lõi kiểm lại khi áp dụng rồi ghi thay đổi, lịch sử, dấu nguồn và biên nhận trong một giao dịch nghiệp vụ. Có lỗi thì hủy giao dịch. Hoàn tác hoặc làm lại kiểm xung đột rồi ghi trọn thao tác, ghim revision văn bản khi cần phục hồi cắt/gộp. Lệnh dời cả Chapter qua Truyện thuộc đợt xử lý dự án.
+
+Gom Chương vào Quyển dùng danh sách Chương ngoài Quyển được tác giả chọn. Ngoại truyện mặc định bỏ chọn và bản thảo chưa thành Chương nằm ngoài tập đầu vào. Tính số Chương hiện hành sau khi cập nhật vị trí kể, giữ ID, mốc công bố và lịch sử đã ghim. Hoàn tác theo nhóm qua cùng lệnh cấu trúc.
 
 `work_progress`, `publication_targets` và `publication_records` do lõi dự án sở hữu. Xác nhận hoặc thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng gắn Chapter, nhánh, ngôn ngữ, Version/Revision và đích khi dùng. Lần đăng công khai lưu đúng bản tác giả xác nhận. Nếu một chương có nhiều Doc được đăng, ghim danh sách revision theo thứ tự. Ghi lần đã xác nhận chưa gắn mốc như lịch sử Chapter, sau đó cho gắn revision. Lõi tính nhãn **Đã đăng** của bản theo mốc chính xác, và kho chương từ xác nhận sẵn sàng ở đích. Chia sẻ cho nhóm đọc thử hoặc biên tập dùng `share_packages`. Xuất tệp dùng biên nhận xuất và mốc được xuất.
 

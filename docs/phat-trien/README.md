@@ -22,6 +22,7 @@
 | 23/11/2026 20:53 | [Đối chiếu đặc tả dữ liệu với repo](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) | Kết quả theo từng mã BS/TT, rủi ro triển khai và điểm cần tác giả chốt. |
 | 23/11/2026 21:05 | [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) | Trạng thái công việc theo mã Q, V, F, C, D, R. |
 | 23/11/2026 21:10 | [Đặc tả các màn và ma trận mục lớn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) | Thiết kế P01–P10, quyết định trên canvas và điều kiện theo bản giao. |
+| 24/11/2026 09:10 | [Tổng hợp thảo luận và quyết định 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) | Quyết định mới, nguồn canvas và việc còn mở. |
 
 ## Nguồn đang áp dụng
 

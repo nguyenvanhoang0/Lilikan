@@ -8,9 +8,9 @@
   - Lộ trình ghép và bảng thu gọn khối ở A1.2 trên canvas *Lilikan · Thiết kế UI/UX*
 - **Bản sửa của** Không có.
 
-**Cập nhật đối chiếu** 2026-11-23 22:07 (UTC+07:00).
+**Cập nhật đối chiếu** 2026-11-24 09:26 (UTC+07:00). [Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) · [Tổng hợp 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md).
 
-Gom các việc còn mở tính đến 23/11, gồm thiết kế trên canvas, tài liệu hiện hành, quyết định của tác giả và việc trên repo.
+Gom các việc còn mở tính đến 24/11, gồm thiết kế trên canvas, tài liệu hiện hành, quyết định của tác giả và việc trên repo.
 
 - **Nguồn:** cột “còn:” trong lộ trình A1.2, bảng thu gọn khối A1.2, rà soát 22/11, đặc tả dữ liệu 23/11 và các đề xuất đã nêu trong trao đổi mà chưa được trả lời.
 - **Trạng thái:**
@@ -31,8 +31,9 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Q-04 | Gộp chỉ cho tuyến Dạng 2, hay cả nhánh giả định khi hồ sơ khớp? | V-08, D-07 | §10.4 |
 | Q-05 | Có cần hợp nhất nhánh lịch sử 22/11 để ghi quan hệ commit? Báo cáo đã có trong mục phát triển. | Theo dõi nhánh cũ | Repo |
 | Q-06 | Bản chính tự động xác định “mới nhất” theo lúc tạo, lúc sửa hay mốc đủ điều kiện nào? Thử cả sửa bản cũ, tạo bản trắng và đổi nhánh. | D-04 | BS-09/10 |
-| Q-07 | Khi tạo Quyển đầu, có lệnh gom Chương ngoài Quyển hay chỉ tạo trống? Nếu giao lệnh gom, chốt xem trước và hoàn tác theo nhóm. | D-01, V-02 | BS-05 |
 | Q-08 | Lời nhắc thêm gói theo thể loại dùng chung chính sách Để sau/Bỏ gợi ý hay có vòng đời riêng? | D-05, V-05 | BS-07/08 |
+
+**Q-07 · Đã chốt ngày 24/11.** Thêm Quyển tạo Quyển trống. Gom Chương vào Quyển là lệnh riêng với Quyển đã có hoặc Quyển mới. Giữ việc ghép, xem trước và hoàn tác theo V-02/D-01. [BS-05 và quyết định 61](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24).
 
 ## 2. Thiết kế trên canvas
 
@@ -41,13 +42,13 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Mã | Việc | Còn thiếu | Bảng nguồn | Trạng thái | Đợt |
 |---|---|---|---|---|---|
 | V-01 | Phiên bản và luồng mở | Cột công cụ Phiên bản dạng bản đồ, nhãn đầu trang ghi bản chính (có “chính · tự động”), khung phụ mở mốc ghim chỉ đọc, Viết tiếp theo điểm cục bộ | A13 | Chưa | 1 |
-| V-02 | Trang Truyện, trang Quyển | Tạo Chương từ bản thảo, chuyển Chương giữa Quyển, chọn ảnh bìa | A0 | Một phần | 1 |
+| V-02 | Trang Truyện, trang Quyển | Tạo Chương từ bản thảo, chuyển Chương giữa Quyển, chọn ảnh bìa. Ghép **Thêm Quyển trống** và **Gom Chương vào Quyển…** theo Q-07 đã chốt | A0 | Một phần | 1 |
 | V-03 | Tạo tức thì cho mục khác | Wiki, Ý tưởng, Timeline (cảnh, sự kiện), Ảnh: tạo mục trống rồi mở ngay, giống Truyện và Chương | A0 | Chưa | 1 |
 | V-04 | Đánh số Chương | Tùy chọn liên tục / theo Quyển, mục ngoài dãy (Mở đầu, Ngoại truyện), hậu tố nhánh | A0 · BS-04 | Chờ quyết Q-01 | 2 |
 | V-05 | Bộ công cụ | Trang tinh chỉnh từng công cụ, hộp Công cụ và kiểm tra của Quyển, thay ba bộ khởi đầu ở Cài đặt bằng Cách viết + gói, ẩn/hiện mục ray theo bộ | A10 | Một phần | 2 |
 | V-06 | Bộ định dạng vai trò | Cài đặt › Soạn thảo › Bộ định dạng vai trò; Kiểm tra › Thành phần văn bản; gói LitRPG bật sẵn bộ Web novel | A14 | Chưa | 2 |
 | V-07 | Dời, Sao chép, Trích dẫn | Hộp xem trước cho dời một hoặc nhóm mục; sao chép giữ dấu nguồn; trích dẫn ghim revision giữa nhánh | A13 · 17 §5.5 | Chưa | 2 |
-| V-08 | Truyện có lựa chọn | Đưa phần lựa chọn của A13 vào A0: Dạng 1/Dạng 2 ở Timeline cột, bảng gộp, Kiểm tra cấu trúc | A13 | Chờ quyết Q-03, Q-04 | 3 |
+| V-08 | Truyện có lựa chọn | Đưa phần lựa chọn của A13 vào A0: Dạng 1/Dạng 2 ở Timeline cột, bảng gộp toàn bộ hồ sơ ở hai đầu nối theo BS-19, Kiểm tra cấu trúc | A13 | Quy tắc Dạng 2 đã chốt. Phạm vi còn Q-03/Q-04 | 3 |
 | V-09 | Soạn thảo | Kiểm độ đầy đủ của Bản thảo phụ, Timeline cột, Wiki theo thẻ, Thêm công cụ và lối Công cụ nâng cao (Ctrl+Shift+P) trên A0. A1.2 dòng 5 và 8 đã ghi các thành phần có mẫu. | M02, T3, A1.2 | Có mẫu · chờ xác minh | 2 |
 | V-10 | Wiki × Timeline | Lọc cột theo Quyển cho tab “Quyển 2”; nối mức Wiki, Timeline trong Cài đặt | A5 | Một phần | 3 |
 | V-11 | Gợi ý Wiki tự động | Lớp Phiên bản và khung Gợi ý trong A5; ứng viên trong cột Wiki A0 | A6 | Chưa | 3 |
@@ -63,10 +64,12 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Mã | Việc | Bảng nguồn | Trạng thái | Đợt |
 |---|---|---|---|---|
 | V-18 | Trang danh sách Wiki, trang Ý tưởng riêng và Cần xử lý. Trang Chi tiết Wiki dùng A9 đã có trong A0. | M03, A9 | Chờ ghép | 2 |
-| V-19 | Tìm kiếm (P08) | M06 | Chưa | 2 |
+| V-19 | Tìm kiếm (P08) | M06 | Đã đặc tả P08. Chờ ghép A0, thuộc V1 Bước 6 | 2 |
 | V-20 | Ý tưởng, Wiki, Timeline dạng mô-đun đầy đủ | M03–M05c | Chưa | 3 |
 | V-21 | Ngôn ngữ & đối chiếu, Hành trình viết | M07, M08 | Sau V1 | 4 |
 | V-22 | Trạng thái khó: lỗi lưu, chỉ đọc, kho trống | Trạng thái | Ghép theo từng mục | theo mục |
+| V-23 | Duyệt nhanh Wiki và Ý tưởng | P06, P05/P04, đặc tả màn P01 | Đã đặc tả. Chờ ghép, kiểm biên danh sách và lỗi lưu | 2 |
+| V-24 | Nhãn trạng thái Chương | A1.2 #62, P01/P02, DLK-15/18 | Đã chốt sáu nhãn và cơ chế hiển thị. Còn ba nhãn mặc định cụ thể, thiếu nhãn bật phía trước và nghiệm thu với lịch sử đăng | 2 |
 
 ### 2.3. Thu gọn khối
 
@@ -106,24 +109,24 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 
 | Mã | Tài liệu · vị trí | Việc | Nguồn | Đợt |
 |---|---|---|---|---|
-| D-01 | 10 · DLK-01 | Tên/mô tả trống, bìa mặc định và kế thừa, trường Quyển, đánh số, Quyển đầu gom Chương, Chương trống | BS-01–06 | 1 |
+| D-01 | 10 · DLK-01 | Tên/mô tả trống, bìa mặc định và kế thừa, trường Quyển, đánh số, Quyển đầu tạo trống và lệnh gom riêng đã đồng bộ. Còn ca xem trước và hoàn tác, Chương trống | BS-01–06 | 1 |
 | D-02 | 09 · WIKI-09, 11 · dòng 04 | Đã đồng bộ: bản ghi riêng ở Wiki Nâng cao theo 02 §8 và DLK-12 | 22/11 §1 | 1 |
 | D-03 | 10 · DLK-12/07 | DLK-12 đã ghi ID mệnh đề. Còn lượt, nhóm và phiên bản đáp án, mẫu mục nhỏ và ghim | BS-22, BS-24 | 1 |
 | D-04 | 10 · DLK-03, 17 · §5.1, §5.3 | Bản chính tự động; đánh số mốc; tập lý do giữ | BS-09, BS-10 | 1 |
 | D-05 | 10 · DLK-18, Hồ sơ sáng tác · §3.1, CFG-21, 17 · §4.1 | Cách viết + 13 gói thay ba preset; thể loại → gói; Quyển khác Truyện | BS-07, BS-08 | 1 |
 | D-06 | 16 | Đã cập nhật Thư viện Kệ, đường mở Wiki, P02/P03 và lối Cài đặt. Hợp đồng tạo tức thì theo D-01, khung tài liệu theo D-10 và V-09 | 22/11 §1–2, BS-01–03 | 2 |
-| D-07 | 10 · DLK-13, thêm DLK-25 | Kiểu điểm rẽ, cách mang sang, đổi phạm vi; lựa chọn, tuyến và gộp | BS-14–20 | 2 |
+| D-07 | 10 · DLK-13, thêm DLK-25 | Kiểu điểm rẽ, cách mang sang, đổi phạm vi; lựa chọn và tuyến. Đã ghi quy tắc so toàn bộ hồ sơ khi gộp Dạng 2. Còn hợp đồng chi tiết, ca thử và Q-03/Q-04 | BS-14–20 | 2 |
 | D-08 | 10 · DLK-14, 09 · 07 | Thứ tự trạng thái bản dịch; hai cách cập nhật | BS-11, BS-12 | 2 |
 | D-09 | 10 · DLK-15, 17 · §5.5 | Nhiều đích đăng, trạng thái theo đích, số Chương lúc đăng | BS-13 | 2 |
 | D-10 | 09 · 02, 03 · ED-06 | Đã cập nhật 4 chế độ viết và thanh nổi ở ED-02/06. Còn chi tiết tab, khung và ray theo khả năng đã giao | 22/11 §2 | 2 |
-| D-11 | 09 · Kiểm tra › Thành phần văn bản | Bộ định dạng vai trò | BS-21 | 2 |
+| D-11 | 09 · Kiểm tra › Thành phần văn bản | Đã ghi tỷ lệ và độ phủ ở Cơ bản, gợi ý tự động ở Nâng cao. Còn bộ định dạng vai trò A14 và ghép ray | BS-21 | 2 |
 | D-12 | 09, 10, 11, 16, 17 | Danh mục Ảnh, siêu dữ liệu và lối quản lý. Nền ảnh nhúng và lưu byte ảnh đã có | BS-23 | 3 |
 | D-13 | 09 · 05 §2, 16 | Đã dẫn 6 kiểu trình bày và lý do khả dụng ở 09/P07. Ca thử và ghép Timeline cột theo V-09 | 22/11 §2 | 3 |
 | D-14 | 09 · 04, 05, 16 | Icon gắn mục (106 icon, 9 nhóm, bảng chọn F24) | 22/11 §2 | 3 |
 | D-15 | 09 · 04 | Duyệt Wiki sau Chương, lượt, R01–R25 gồm điểm kết thúc và 8 mục lớn của hồ sơ | 22/11 §2 | 3 |
-| D-16 | 11 · §4–5 | Bên ghi/đọc của bộ công cụ, bộ định dạng vai trò, gộp tuyến; trạng thái cục bộ mới | BS-25 | 2 |
-| D-17 | 19 · Tổng hợp quyết định | Đã ghi nhóm quyết định đã đồng bộ ở 19 mục X. A1.2 §2.1 giữ danh mục chi tiết | 22/11 §1 | 2 |
-| D-18 | Tài liệu mới | Hai dạng lựa chọn cho truyện kiểu game: Dạng 1 đổi cách kể và được nhắc lại; Dạng 2 đổi cốt truyện vĩnh viễn, gộp khi hồ sơ khớp, mệnh đề do tác giả quyết | Trao đổi 23/11 | 2 |
+| D-16 | 11 · §4–5 | Bên ghi/đọc của bộ công cụ, bộ định dạng vai trò, gộp tuyến; trạng thái cục bộ mới. DLK-17 đã ghi bố cục theo Doc chính và lần mở khung chính. Còn xác nhận cách xếp Mở gần nhất ở danh sách Chương | BS-25 | 2 |
+| D-17 | 19 · Tổng hợp quyết định | Đã bổ sung quyết định 24/11 ở 19 mục X và A1.2 #61–64 | 22/11 §1 | 2 |
+| D-18 | Tài liệu mới | Đã ghi hai dạng ở đặc tả màn A13 và nguyên tắc gộp Dạng 2. Còn đặc tả chi tiết đường đọc, quy tắc tuyến và ca kiểm theo BS-15–20 | Trao đổi 23/11 | 2 |
 
 ## 4. Repo
 

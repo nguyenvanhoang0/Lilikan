@@ -58,11 +58,11 @@ Thư viện là nơi mở tác phẩm, tìm lại bản thảo, quản lý nội
 | LIB-05 | Mở lại hoặc viết tiếp bản thảo gần đây | Cơ bản | Trang Thư viện, chi tiết truyện |
 | LIB-06 | Xem và mở ý tưởng, hồ sơ Wiki, dòng thời gian ngoài truyện | Cơ bản | Thư viện › Độc lập. Wiki có bộ lọc Nguồn: Riêng / Dùng chung |
 | LIB-07 | Dời hoặc sao Doc, tham chiếu hoặc trích dẫn theo khả năng, tạo Chapter bằng lệnh riêng | Cơ bản cho dời, sao, tạo chương | Lệnh theo ngữ cảnh |
-| LIB-08 | Xem lịch sử mở và lịch sử chỉnh sửa đã lưu | Cơ bản | Sắp xếp Mở gần nhất, Sửa gần nhất hoặc xem lịch sử ở chi tiết tài liệu |
+| LIB-08 | Xem lịch sử mở và lịch sử chỉnh sửa đã lưu | Cơ bản | Danh sách bản thảo xếp **Mở gần nhất** theo lần mở thành công ở khung chính. Lịch sử sửa có thể xem tại chi tiết tài liệu |
 | LIB-09 | Xem tổng quan sản lượng, phiên viết, tốc độ và thói quen | Nâng cao | Bảng tổng quan Thư viện và chi tiết truyện |
 | LIB-10 | Xem thành phần văn bản và phạm vi đã phân tích | Nâng cao | Chi tiết truyện, quyển hoặc tài liệu |
 
-Trang Thư viện ưu tiên **Viết tiếp**, **Truyện** và **Bản thảo độc lập** trong nền Windows V1. Bố cục Kệ đặt Truyện ở đầu và các lối Bản thảo độc lập, Wiki, Timeline, Ý tưởng, Ảnh (Tư liệu) và Tất cả bên dưới theo khả năng đã giao. Danh sách có hai phạm vi **Theo truyện / Độc lập** theo loại mục. **Mở gần nhất** là cách sắp xếp dựa trên lịch sử mở thành công. Wiki dùng bộ lọc **Nguồn: Riêng / Dùng chung**. Timeline dùng chung xuất hiện ở **Độc lập**, giữ ID nguồn và quyền của tham chiếu. Quy tắc danh sách, chọn Truyện và quay lại xem tại [16 · Thư viện](Lilikan-16-Ban-do-trang-va-dieu-huong.md#thu-vien). Chi tiết Truyện/Quyển hiển thị Bản thảo, chương ở phạm vi đó và các lối công cụ đã giao. Quyển là đơn vị sáng tác tương đương Truyện về năng lực công cụ và thuộc quản lý của Truyện cha. Quyển có thể là truyện chính, ngoại truyện, truyện ngắn hoặc phần kết một tuyến nhân vật. Tiến độ của Quyển có phạm vi riêng.
+Trang Thư viện ưu tiên **Viết tiếp**, **Truyện** và **Bản thảo độc lập** trong nền Windows V1. Thêm Quyển tạo Quyển trống. Gom Chương ngoài Quyển vào Quyển có sẵn hoặc Quyển mới dùng lệnh riêng ở P02 của tài liệu 16. Bố cục Kệ đặt Truyện ở đầu và các lối Bản thảo độc lập, Wiki, Timeline, Ý tưởng, Ảnh (Tư liệu) và Tất cả bên dưới theo khả năng đã giao. Danh sách có hai phạm vi **Theo truyện / Độc lập** theo loại mục. **Mở gần nhất** chỉ có ở danh sách bản thảo và đọc lần mở thành công ở khung chính. Wiki dùng bộ lọc **Nguồn: Riêng / Dùng chung**. Timeline dùng chung xuất hiện ở **Độc lập**, giữ ID nguồn và quyền của tham chiếu. Quy tắc danh sách, chọn Truyện và quay lại xem tại [16 · Thư viện](Lilikan-16-Ban-do-trang-va-dieu-huong.md#thu-vien). Chi tiết Truyện/Quyển hiển thị Bản thảo, chương ở phạm vi đó và các lối công cụ đã giao. Quyển là đơn vị sáng tác tương đương Truyện về năng lực công cụ và thuộc quản lý của Truyện cha. Quyển có thể là truyện chính, ngoại truyện, truyện ngắn hoặc phần kết một tuyến nhân vật. Tiến độ của Quyển có phạm vi riêng.
 
 ### 2. Tổ chức bản thảo và tư liệu
 
@@ -91,7 +91,7 @@ Nhóm Dời/Cắt, Sao chép và Trích dẫn dùng chung lệnh từ các trang
 |---|---|---|
 | Thư viện, qua dịch vụ dự án | Truyện, quyển, vị trí và thứ tự của tài liệu | Soạn thảo hiển thị đường dẫn tới chương. Wiki và Timeline tra vị trí hiện tại của tài liệu đã liên kết |
 | Kho tài liệu | Định danh tài liệu, tiêu đề, phiên bản đã lưu | Thư viện hiển thị danh sách và thời điểm sửa thật. Tìm kiếm cập nhật chỉ mục theo phiên bản |
-| Vỏ và Soạn thảo | Yêu cầu mở tài liệu, trạng thái tài liệu đã mở thành công, vị trí viết tiếp | Thư viện cập nhật lịch sử mở, dùng cho Mở gần nhất, và cung cấp hành động Viết tiếp |
+| Vỏ và Soạn thảo | Yêu cầu mở tài liệu, trạng thái tài liệu đã mở thành công, vị trí viết tiếp | Thư viện đọc lần mở thành công ở khung chính cho Mở gần nhất và dùng điểm Viết tiếp riêng |
 | Soạn thảo | Nội dung bản thảo và tín hiệu đếm phát sinh khi viết | Kho hoạt động ghi lịch sử. Bộ đếm phiên viết nhận dữ kiện để tổng hợp |
 | Wiki, Timeline, Ý tưởng | Định danh, nhãn hiển thị, phạm vi sở hữu và tham chiếu | Thư viện liệt kê mục dùng chung và điều hướng đến màn hình tương ứng |
 | Bộ đếm phiên viết | Phiên, quãng viết thực, lượng chữ và sản lượng tổng hợp | Hành trình viết đọc chi tiết. Thư viện nâng cao đọc số tổng hợp |
@@ -124,6 +124,8 @@ Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc 
 5. Đổi tên hoặc xếp lại tài liệu giữ lịch sử theo định danh. Khi tài liệu hoặc kho cục bộ tạm thời không mở được, Thư viện giữ lịch sử mở và cho thử lại.
 
 Tập sự kiện tối thiểu gồm `document_opened`, `document_content_saved` và `document_location_changed`. Mỗi sự kiện tham chiếu tài liệu, có thời điểm và khóa chống ghi trùng. Sự kiện lưu có thêm nhánh, phiên bản và mốc nội dung. Lịch sử hoạt động của người viết được lưu cục bộ, tách khỏi lịch sử khôi phục phiên bản và nhật ký đo hiệu năng. Dữ liệu truyện và quan hệ đi theo dự án. Chỉ mục và số tổng hợp có thể dựng lại từ các bản ghi gốc tương ứng.
+
+Khi đã giao nhiều khung, Soạn thảo nhớ bố cục và các khung phụ đi cùng bản thảo ở khung chính theo Doc và ngữ cảnh trên máy. Mở lại kiểm đích, phiên bản, quyền và khả dụng của từng khung. Giữ quy tắc cấp quyền sửa và các đích **Viết tiếp**, **Mở thông thường**, **Mở mốc đã ghim** ở trên. Việc cung cấp cách xếp **Mở gần nhất** trong danh sách Chương còn cần xác nhận theo [biên bản 19 · quyết định 24/11](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24).
 
 ### 4. Bộ đếm và bảng chỉ số nâng cao
 
@@ -191,7 +193,7 @@ Soạn thảo mở Doc từ Thư viện, Truyện, Quyển hoặc Chương. Nề
 | **Từ khóa Wiki** | Hiện ứng viên theo tên và bí danh đã duyệt trong phạm vi truyện, gồm mục dùng chung mà truyện đã tham chiếu. Bấm để xem; tác giả xác nhận trước khi lưu liên kết. Với bản thảo độc lập, tra trong mục dùng chung phù hợp. | Neo theo đoạn, tìm gần đúng, đọc tên theo ngôn ngữ và cảnh báo **Cần gắn lại** khi có nhiều đích hợp lý. |
 | **Thành phần văn bản** | Hiện **hội thoại, suy nghĩ, thông tin, khác** và phần **chưa phân loại**. Bản đầu có thể cho tác giả gán nhãn theo đoạn hoặc đoạn con và tính tỷ lệ từ phần đã gán. | Gợi ý tự động theo ngôn ngữ sau khi đo sai số trên chương thật. Tác giả có thể xác nhận hoặc sửa gợi ý. |
 
-Gợi ý dùng đúng phiên bản tài liệu và có trạng thái đang cập nhật. Phần phân loại có hai mẫu số riêng. **Tỷ lệ từng nhãn** tính trên lượng văn bản đã phân loại. **Độ phủ** tính phần đã phân loại trên văn bản thuộc phạm vi phân tích. Một đoạn có lời thoại xen suy nghĩ có thể tách thành hai vùng. Bản thảo chưa có nhãn hiển thị **Chưa có kết quả**. Soạn thảo đọc chi tiết của tài liệu, Thư viện đọc số tổng hợp trên bản đã lưu từ cùng một bộ phân tích. Chỉ cộng gộp kết quả dùng đơn vị tương thích.
+Tỷ lệ thành phần văn bản và độ phủ từ nhãn đã gán thuộc Kiểm tra Cơ bản. Gợi ý tự động thuộc Nâng cao, dùng đúng phiên bản tài liệu và có trạng thái đang cập nhật. Phần phân loại có hai mẫu số riêng. **Tỷ lệ từng nhãn** tính trên lượng văn bản đã phân loại. **Độ phủ** tính phần đã phân loại trên văn bản thuộc phạm vi phân tích. Một đoạn có lời thoại xen suy nghĩ có thể tách thành hai vùng. Bản thảo chưa có nhãn hiển thị **Chưa có kết quả**. Soạn thảo đọc chi tiết của tài liệu, Thư viện đọc số tổng hợp trên bản đã lưu từ cùng một bộ phân tích. Chỉ cộng gộp kết quả dùng đơn vị tương thích.
 
 ### 2. Khung phụ, bố cục và quyền sửa
 
@@ -225,7 +227,7 @@ Khi khóa hoặc đóng khung đang sửa, chốt hoặc hủy rõ phần nhập
 |---|---|---|
 | Thư viện qua dịch vụ dự án | Phạm vi truyện, vị trí chương và thứ tự | Soạn thảo dựng đường dẫn và lối chuyển chương |
 | Vỏ và Soạn thảo | Tài liệu chính, khung đang thao tác, neo viết tiếp, bố cục và khóa | Vỏ điều phối phím và điều hướng. Thư viện dùng quy tắc Viết tiếp của bản thảo hoặc không gian sáng tác |
-| Kho hoạt động | `document_opened` sau mở thành công, `document_content_saved` sau lưu nội dung thay đổi | Thư viện dùng cho Mở gần nhất và lịch sử sửa. Sự kiện mở ghi vai trò khung. Một lần mở tham chiếu chỉ cập nhật lịch sử đọc |
+| Kho hoạt động | `document_opened` sau mở thành công, `document_content_saved` sau lưu nội dung thay đổi | Thư viện đọc sự kiện mở thành công ở khung chính cho Mở gần nhất và sự kiện ghi bền cho lịch sử sửa. Mở ở khung phụ hoặc đọc tham chiếu cập nhật lịch sử đọc |
 | Kho tài liệu | ID, nội dung có phiên bản, ngôn ngữ, cấu trúc đoạn và tài nguyên | Soạn thảo, Tìm kiếm, bộ phân tích và các mô-đun cần tra ngữ cảnh |
 | Wiki, Timeline, Ý tưởng, Ngôn ngữ & đối chiếu | Bản ghi gốc, trạng thái nghiệp vụ, liên kết và phạm vi truy cập | Soạn thảo đọc và gửi lệnh chỉnh sửa qua mô-đun sở hữu |
 | Soạn thảo, bộ đếm và bộ phân tích | Số chữ hiện tại, tín hiệu viết, phiên, nhãn phân tích và độ phủ | Soạn thảo hiện kết quả theo tài liệu. Thư viện và Hành trình viết đọc tổng hợp |
@@ -880,6 +882,8 @@ Báo cáo doanh thu, phản hồi và chỉ số độc giả thuộc nhu cầu 
 <a id="tien-do-phat-hanh"></a>
 
 #### Tiến độ tác phẩm
+
+Danh sách Chương có sáu nhãn theo hai trục. **Công việc** gồm Dự kiến và Đang viết. **Tiến độ và phát hành** gồm Xong nháp, Đã biên tập, Sẵn sàng đăng và Đã đăng. Truyện chọn tập nhãn hiển thị, mặc định ba nhãn. Khi nhãn gốc bị tắt, danh sách dùng nhãn bật gần nhất phía trước trong cùng trục nếu có. Bộ lọc chỉ liệt kê nhãn đang dùng, còn giá trị gốc vẫn dùng cho Tiến độ, kho Chương và lịch sử đăng. **Bản thảo** là loại mục riêng. Ba nhãn mặc định cụ thể và cách hiện khi thiếu nhãn trước còn mở ở V-24.
 
 Lõi dự án ghi Xong nháp, Đã biên tập và Sẵn sàng đăng trên đúng Chapter, nhánh, ngôn ngữ và mốc nội dung. Sẵn sàng đăng có đích. Tác giả xác nhận hoặc thu hồi tại P02/P03 **Tiến độ** hoặc P04 **Phiên bản và tiến độ**. Hành trình viết đọc kết quả và dẫn tới đúng nguồn. Bản mới có tiến độ của nó. Sắp xếp Chương thay vị trí kể và lịch sử vẫn mở được bản đã xác nhận.
 
