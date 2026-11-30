@@ -144,7 +144,7 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 |---|---|---|
 | R-01 | [Báo cáo 22/11](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) có trong mục phát triển cùng kết quả đối chiếu 23/11. Nhánh gốc giữ commit `ebb8346`. | Đã đưa báo cáo vào bộ tài liệu |
 | R-02 | Đặc tả A1 và danh sách này đã vào `docs/phat-trien`. README đã có mục lục. Đặc tả dữ liệu nguồn xem ở liên kết đầu tài liệu | Hoàn tất đưa hai file lên repo |
-| R-03 | Đặc tả 30/11 và các sửa đổi bộ hiện hành ở nhánh `docs/dac-ta-2026-11-30`. Bản nháp cục bộ 24/11 (đã có trong `origin/main`) giữ trong stash | Chờ hợp nhất |
+| R-03 | Đặc tả 30/11 và các sửa đổi bộ hiện hành ở nhánh `docs/dac-ta-2026-11-30`. Bản nháp cục bộ 24/11 (phần lớn đã có trong `origin/main`) ở nhánh `docs/ban-nhap-2026-11-24` | Chờ hợp nhất |
 
 ## Cách đối chiếu
 
