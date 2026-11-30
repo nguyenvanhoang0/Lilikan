@@ -18,9 +18,10 @@
 | 21/11/2026 11:05 | [Rà soát UI/UX](Lilikan-Ra-soat-UI-UX-va-nguyen-tac-thiet-ke-2026-11-21.md) | Nguyên tắc giao diện, phông đa ngôn ngữ và ca chống tái diễn. |
 | 22/11/2026 20:36 | [Rà soát tài liệu lỗi thời và còn thiếu](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) | Báo cáo từ nhánh 22/11, có tình trạng xử lý từng nhóm tại mốc 23/11. |
 | 23/11/2026 08:43 | [Đặc tả thành phần chung A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) | A1.1/A1.2, quyết định thiết kế và tiến độ ghép theo mẫu A0. |
-| 23/11/2026 20:30 | [Đặc tả dữ liệu và trạng thái còn thiếu](https://chatgpt.com/library?file_id=libfile_f6013979735c8191b3751669fbd469a1&account_id=personal) | Bản đề xuất BS-01–25 và TT-01–20. Đọc cùng báo cáo đối chiếu lúc 20:53. |
+| 23/11/2026 20:30 | [Đặc tả dữ liệu và trạng thái còn thiếu](Lilikan-Dac-ta-du-lieu-va-trang-thai-con-thieu-2026-11-23.md) | Bản đề xuất BS-01–25 và TT-01–20. Đọc cùng báo cáo đối chiếu lúc 20:53. |
 | 23/11/2026 20:53 | [Đối chiếu đặc tả dữ liệu với repo](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) | Kết quả theo từng mã BS/TT, rủi ro triển khai và điểm cần tác giả chốt. |
 | 23/11/2026 21:05 | [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) | Trạng thái công việc theo mã Q, V, F, C, D, R. |
+| 24/11/2026 09:10 | [Tổng hợp thảo luận và quyết định 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) | Mục lục các chủ đề đã trao đổi, quyết định 24/11, nơi ghi trên canvas và repo, phần còn mở. |
 | 23/11/2026 21:10 | [Đặc tả các màn và ma trận mục lớn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) | Thiết kế P01–P10, quyết định trên canvas và điều kiện theo bản giao. |
 
 ## Nguồn đang áp dụng

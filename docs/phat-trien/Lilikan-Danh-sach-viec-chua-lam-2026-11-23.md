@@ -3,7 +3,7 @@
 - **Tạo lúc** 2026-11-23 21:05 (UTC+07:00)
 - **Ảnh hưởng đến** Không có thay đổi trực tiếp. Đây là danh sách gom việc, dẫn tới:
   - [Rà soát 22/11](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) §1–4
-  - [Đặc tả dữ liệu và trạng thái còn thiếu](https://chatgpt.com/library?file_id=libfile_f6013979735c8191b3751669fbd469a1&account_id=personal) BS-01–25 và §10
+  - [Đặc tả dữ liệu và trạng thái còn thiếu](Lilikan-Dac-ta-du-lieu-va-trang-thai-con-thieu-2026-11-23.md) BS-01–25 và §10
   - [Đặc tả thành phần chung A1](Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md)
   - Lộ trình ghép và bảng thu gọn khối ở A1.2 trên canvas *Lilikan · Thiết kế UI/UX*
 - **Bản sửa của** Không có.
@@ -31,7 +31,7 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Q-04 | Gộp chỉ cho tuyến Dạng 2, hay cả nhánh giả định khi hồ sơ khớp? | V-08, D-07 | §10.4 |
 | Q-05 | Có cần hợp nhất nhánh lịch sử 22/11 để ghi quan hệ commit? Báo cáo đã có trong mục phát triển. | Theo dõi nhánh cũ | Repo |
 | Q-06 | Bản chính tự động xác định “mới nhất” theo lúc tạo, lúc sửa hay mốc đủ điều kiện nào? Thử cả sửa bản cũ, tạo bản trắng và đổi nhánh. | D-04 | BS-09/10 |
-| Q-07 | Khi tạo Quyển đầu, có lệnh gom Chương ngoài Quyển hay chỉ tạo trống? Nếu giao lệnh gom, chốt xem trước và hoàn tác theo nhóm. | D-01, V-02 | BS-05 |
+| Q-07 | ~~Khi tạo Quyển đầu, có lệnh gom Chương ngoài Quyển hay chỉ tạo trống?~~ **Đã chốt 24/11:** Thêm Quyển tạo Quyển trống; Gom Chương vào Quyển là lệnh riêng, chọn từng Chương (ngoại truyện bỏ chọn sẵn, Bản thảo không có trong danh sách). A0 đã cập nhật. Còn hoàn tác theo nhóm khi ghép giao dịch dời. | D-01, V-02 | BS-05 |
 | Q-08 | Lời nhắc thêm gói theo thể loại dùng chung chính sách Để sau/Bỏ gợi ý hay có vòng đời riêng? | D-05, V-05 | BS-07/08 |
 
 ## 2. Thiết kế trên canvas
@@ -67,6 +67,8 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | V-20 | Ý tưởng, Wiki, Timeline dạng mô-đun đầy đủ | M03–M05c | Chưa | 3 |
 | V-21 | Ngôn ngữ & đối chiếu, Hành trình viết | M07, M08 | Sau V1 | 4 |
 | V-22 | Trạng thái khó: lỗi lưu, chỉ đọc, kho trống | Trạng thái | Ghép theo từng mục | theo mục |
+| V-23 | Duyệt nhanh cho Wiki và Ý tưởng | M03b, 16 · Duyệt nhanh | Chưa: A0 mới duyệt trước/sau cho Chương. Thêm cho hồ sơ Wiki ở P06 và danh sách Ý tưởng (ví dụ Chưa sử dụng) | 2 |
+| V-24 | Mặc định nhãn trạng thái Chương cho Truyện mới | P10 · Dữ liệu › Mặc định cho Truyện mới | Chưa: nhãn đã chọn được theo Truyện ở ⋯ › Nhãn trạng thái Chương; Cài đặt chưa có dòng mặc định | 2 |
 
 ### 2.3. Thu gọn khối
 
@@ -106,7 +108,7 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 
 | Mã | Tài liệu · vị trí | Việc | Nguồn | Đợt |
 |---|---|---|---|---|
-| D-01 | 10 · DLK-01 | Tên/mô tả trống, bìa mặc định và kế thừa, trường Quyển, đánh số, Quyển đầu gom Chương, Chương trống | BS-01–06 | 1 |
+| D-01 | 10 · DLK-01, DLK-15 | Tên/mô tả trống, bìa mặc định và kế thừa, trường Quyển, đánh số, Quyển trống và lệnh Gom Chương (chốt 24/11), Chương trống; bộ 6 nhãn trạng thái Chương hai trục và nhãn tác giả bật theo Truyện (chốt 24/11) | BS-01–06 | 1 |
 | D-02 | 09 · WIKI-09, 11 · dòng 04 | Đã đồng bộ: bản ghi riêng ở Wiki Nâng cao theo 02 §8 và DLK-12 | 22/11 §1 | 1 |
 | D-03 | 10 · DLK-12/07 | DLK-12 đã ghi ID mệnh đề. Còn lượt, nhóm và phiên bản đáp án, mẫu mục nhỏ và ghim | BS-22, BS-24 | 1 |
 | D-04 | 10 · DLK-03, 17 · §5.1, §5.3 | Bản chính tự động; đánh số mốc; tập lý do giữ | BS-09, BS-10 | 1 |
@@ -116,14 +118,14 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 | D-08 | 10 · DLK-14, 09 · 07 | Thứ tự trạng thái bản dịch; hai cách cập nhật | BS-11, BS-12 | 2 |
 | D-09 | 10 · DLK-15, 17 · §5.5 | Nhiều đích đăng, trạng thái theo đích, số Chương lúc đăng | BS-13 | 2 |
 | D-10 | 09 · 02, 03 · ED-06 | Đã cập nhật 4 chế độ viết và thanh nổi ở ED-02/06. Còn chi tiết tab, khung và ray theo khả năng đã giao | 22/11 §2 | 2 |
-| D-11 | 09 · Kiểm tra › Thành phần văn bản | Bộ định dạng vai trò | BS-21 | 2 |
+| D-11 | 09 · Kiểm tra › Thành phần văn bản | Bộ định dạng vai trò. Tỷ lệ thành phần văn bản và độ phủ là chức năng Cơ bản (chốt 24/11, khớp 09) | BS-21 | 2 |
 | D-12 | 09, 10, 11, 16, 17 | Danh mục Ảnh, siêu dữ liệu và lối quản lý. Nền ảnh nhúng và lưu byte ảnh đã có | BS-23 | 3 |
 | D-13 | 09 · 05 §2, 16 | Đã dẫn 6 kiểu trình bày và lý do khả dụng ở 09/P07. Ca thử và ghép Timeline cột theo V-09 | 22/11 §2 | 3 |
 | D-14 | 09 · 04, 05, 16 | Icon gắn mục (106 icon, 9 nhóm, bảng chọn F24) | 22/11 §2 | 3 |
 | D-15 | 09 · 04 | Duyệt Wiki sau Chương, lượt, R01–R25 gồm điểm kết thúc và 8 mục lớn của hồ sơ | 22/11 §2 | 3 |
 | D-16 | 11 · §4–5 | Bên ghi/đọc của bộ công cụ, bộ định dạng vai trò, gộp tuyến; trạng thái cục bộ mới | BS-25 | 2 |
 | D-17 | 19 · Tổng hợp quyết định | Đã ghi nhóm quyết định đã đồng bộ ở 19 mục X. A1.2 §2.1 giữ danh mục chi tiết | 22/11 §1 | 2 |
-| D-18 | Tài liệu mới | Hai dạng lựa chọn cho truyện kiểu game: Dạng 1 đổi cách kể và được nhắc lại; Dạng 2 đổi cốt truyện vĩnh viễn, gộp khi hồ sơ khớp, mệnh đề do tác giả quyết | Trao đổi 23/11 | 2 |
+| D-18 | Tài liệu mới | Hai dạng lựa chọn cho truyện kiểu game: Dạng 1 đổi cách kể và được nhắc lại; Dạng 2 đổi cốt truyện vĩnh viễn, gộp khi hồ sơ khớp; mọi dòng khác nhau, trạng thái hồ sơ hay mệnh đề, do tác giả sửa hoặc cho qua (chốt 24/11) | Trao đổi 23/11 | 2 |
 
 ## 4. Repo
 

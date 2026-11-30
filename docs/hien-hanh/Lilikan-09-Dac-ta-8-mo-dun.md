@@ -58,7 +58,7 @@ Thư viện là nơi mở tác phẩm, tìm lại bản thảo, quản lý nội
 | LIB-05 | Mở lại hoặc viết tiếp bản thảo gần đây | Cơ bản | Trang Thư viện, chi tiết truyện |
 | LIB-06 | Xem và mở ý tưởng, hồ sơ Wiki, dòng thời gian ngoài truyện | Cơ bản | Thư viện › Độc lập. Wiki có bộ lọc Nguồn: Riêng / Dùng chung |
 | LIB-07 | Dời hoặc sao Doc, tham chiếu hoặc trích dẫn theo khả năng, tạo Chapter bằng lệnh riêng | Cơ bản cho dời, sao, tạo chương | Lệnh theo ngữ cảnh |
-| LIB-08 | Xem lịch sử mở và lịch sử chỉnh sửa đã lưu | Cơ bản | Sắp xếp Mở gần nhất, Sửa gần nhất hoặc xem lịch sử ở chi tiết tài liệu |
+| LIB-08 | Xem lịch sử mở và lịch sử chỉnh sửa đã lưu | Cơ bản | Sắp xếp Mở gần nhất (chỉ danh sách bản thảo, tính lần mở ở khung chính; mở lại bản thảo thì mở lại các khung phụ đã mở cùng nó), Sửa gần nhất hoặc xem lịch sử ở chi tiết tài liệu |
 | LIB-09 | Xem tổng quan sản lượng, phiên viết, tốc độ và thói quen | Nâng cao | Bảng tổng quan Thư viện và chi tiết truyện |
 | LIB-10 | Xem thành phần văn bản và phạm vi đã phân tích | Nâng cao | Chi tiết truyện, quyển hoặc tài liệu |
 
@@ -225,7 +225,7 @@ Khi khóa hoặc đóng khung đang sửa, chốt hoặc hủy rõ phần nhập
 |---|---|---|
 | Thư viện qua dịch vụ dự án | Phạm vi truyện, vị trí chương và thứ tự | Soạn thảo dựng đường dẫn và lối chuyển chương |
 | Vỏ và Soạn thảo | Tài liệu chính, khung đang thao tác, neo viết tiếp, bố cục và khóa | Vỏ điều phối phím và điều hướng. Thư viện dùng quy tắc Viết tiếp của bản thảo hoặc không gian sáng tác |
-| Kho hoạt động | `document_opened` sau mở thành công, `document_content_saved` sau lưu nội dung thay đổi | Thư viện dùng cho Mở gần nhất và lịch sử sửa. Sự kiện mở ghi vai trò khung. Một lần mở tham chiếu chỉ cập nhật lịch sử đọc |
+| Kho hoạt động | `document_opened` sau mở thành công, `document_content_saved` sau lưu nội dung thay đổi | Thư viện dùng cho Mở gần nhất và lịch sử sửa. Sự kiện mở ghi vai trò khung. Chỉ lần mở bản thảo ở khung chính vào Mở gần nhất. Một lần mở tham chiếu hoặc ở khung phụ chỉ cập nhật lịch sử đọc |
 | Kho tài liệu | ID, nội dung có phiên bản, ngôn ngữ, cấu trúc đoạn và tài nguyên | Soạn thảo, Tìm kiếm, bộ phân tích và các mô-đun cần tra ngữ cảnh |
 | Wiki, Timeline, Ý tưởng, Ngôn ngữ & đối chiếu | Bản ghi gốc, trạng thái nghiệp vụ, liên kết và phạm vi truy cập | Soạn thảo đọc và gửi lệnh chỉnh sửa qua mô-đun sở hữu |
 | Soạn thảo, bộ đếm và bộ phân tích | Số chữ hiện tại, tín hiệu viết, phiên, nhãn phân tích và độ phủ | Soạn thảo hiện kết quả theo tài liệu. Thư viện và Hành trình viết đọc tổng hợp |

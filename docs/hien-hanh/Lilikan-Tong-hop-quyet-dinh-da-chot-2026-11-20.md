@@ -251,7 +251,7 @@ Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bố
 
 **Kết luận chốt:** Quyển là đơn vị sáng tác đủ năng lực nhưng nằm dưới Truyện; bản thảo có thể thuộc Truyện/Quyển mà chưa thành Chương; tác giả chọn Dời/Cắt, Sao chép hoặc Trích dẫn; Timeline không phụ thuộc việc có chương; trạng thái Đã đăng theo Chapter/Version, không theo vị trí hay Hành trình viết. Bốn xung đột M01–M04 đã có hướng xử lý nhất quán. Các cơ chế cấu hình và phát hành chuyên sâu được để mở rõ ràng, không tự chốt thay tác giả.
 
-## X. Thiết kế giao diện ghi nhận ngày 23/11/2026
+## X. Thiết kế giao diện ghi nhận ngày 23–24/11/2026
 
 | Chủ đề | Quyết định thiết kế | Nguồn |
 |---|---|---|
@@ -260,5 +260,10 @@ Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bố
 | Soạn thảo | Bốn chế độ viết, thanh nổi theo vùng chọn, một quyền sửa. Bố cục nhiều khung đi theo đợt giao tương ứng. | [P04](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#24-p04--soạn-thảo) |
 | Hồ sơ Wiki và mệnh đề | Hồ sơ đầy đủ ở P06, dạng tham chiếu trong Studio. Mệnh đề có ID riêng ở Wiki Nâng cao. | [P06](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#32-p06--chi-tiết-wiki) · [A1.2 · 38–50](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
 | Timeline | Kiểu trình bày và trục thời gian là hai lựa chọn riêng. Điều kiện xem theo mức và bước giao. | [P07](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#33-p07--timeline) |
+| Quyển và Chương ngoài Quyển (24/11) | Truyện gồm Chương trong Quyển, Chương ngoài Quyển và Bản thảo chưa thành Chương. **Thêm Quyển** luôn tạo Quyển trống, kể cả Quyển đầu tiên. **Gom Chương vào Quyển** là lệnh riêng: tác giả chọn từng Chương, ngoại truyện và bản thảo không bị gom theo. | [P02 · Quyển đầu](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#22-p02--trang-truyện) · [BS-05](../phat-trien/Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md#thư-viện-và-cấu-hình) |
+| Nhãn trạng thái Chương (24/11) | Một bộ 6 nhãn trên hai trục: Dự kiến, Đang viết; Xong nháp, Đã biên tập, Sẵn sàng đăng, Đã đăng. Mỗi nhãn có vai trò riêng. Tác giả bật theo Truyện các nhãn hợp với mình, thường 2–3 nhãn. Nhãn tắt không xóa dữ kiện xác nhận. | [P02 · Nhãn trạng thái](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#22-p02--trang-truyện) |
+| Mở gần nhất (24/11) | **Mở gần nhất** chỉ có ở danh sách bản thảo (Chương, Bản thảo trong Truyện/Quyển, Bản thảo độc lập) và chỉ tính lần mở bản thảo ở khung chính. Mỗi bản thảo nhớ các khung phụ đang mở cùng nó và bố cục khung lúc rời đi; mở lại bản thảo đó thì mở lại các khung phụ ấy theo đúng bố cục. Bản thảo chưa có khung phụ nào mở lại ở một khung. Danh sách Truyện, Wiki, Timeline, Ý tưởng, Ảnh và Tất cả không có cách xếp này. | [16 · Mở và quay lại](Lilikan-16-Ban-do-trang-va-dieu-huong.md) · [P01](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#21-p01--thư-viện) |
+| Thành phần văn bản (24/11) | Tỷ lệ thành phần văn bản và độ phủ là chức năng Cơ bản của Kiểm tra. Gợi ý vai trò tự động thuộc Nâng cao. | [09 · Thành phần văn bản](Lilikan-09-Dac-ta-8-mo-dun.md) · [P04](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#24-p04--soạn-thảo) |
+| Gộp tuyến Dạng 2 (24/11) | Gộp khi toàn bộ hồ sơ ở hai đầu nối khớp; yếu tố đã biến mất tính là khớp. Mọi dòng khác nhau, trạng thái hồ sơ hay mệnh đề, do tác giả sửa hoặc cho qua nếu không ảnh hưởng cốt truyện. Lịch sử giữ riêng theo tuyến. Lilikan báo khi nội dung chung sau điểm gộp đọc tới dòng đã cho qua. | [BS-19](../phat-trien/Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md#lựa-chọn-wiki-và-dữ-liệu-hỗ-trợ) |
 
 Phạm vi giao theo 13–15. Các chi tiết lưu trữ, quyền, đánh số, bộ công cụ và tuyến còn mở theo [danh sách việc 23/11](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).

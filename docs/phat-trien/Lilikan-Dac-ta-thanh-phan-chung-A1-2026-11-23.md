@@ -179,7 +179,7 @@ Những chỗ các bản trước nói khác nhau hoặc làm chưa gọn, và c
 | 9 | Chủ đề Theo hệ thống luôn ra Sáng | Theo Sáng / Tối của Windows (thử bằng ô Xem thử) |
 | 10 | Lề sổ vẽ bằng viền trái của tờ giấy | Đường lề riêng (token marginLine), cách mép chữ 22 px; kẻ dòng vẽ chung một lớp nền |
 | 11 | Phím mở Cài đặt chưa có | Ctrl+, (thêm vào danh mục phím) |
-| 12 | Main, M01 có nhóm Gần đây; P01 không có | Thành cách sắp xếp “Mở gần nhất” trong mọi danh sách tài liệu |
+| 12 | Main, M01 có nhóm Gần đây; P01 không có | Thành cách sắp xếp “Mở gần nhất”. Chốt 24/11 (quyết định 64): chỉ ở danh sách bản thảo, tính lần mở ở khung chính, mở lại kèm các khung phụ đã mở cùng bản thảo |
 | 13 | Main, M01 có nhóm Dùng chung | Thành bộ lọc Nguồn: Riêng / Dùng chung trong Wiki; Timeline dùng chung nằm ở phạm vi Độc lập |
 | 14 | Main, M01 đặt nút Trợ giúp (?) trên navbar | Trợ giúp nằm trong Cài đặt › Trợ giúp; navbar giữ 4 mục |
 | 15 | Main ghi sao lưu và Nhập dự án / Phục hồi ở chân Thư viện | Sao lưu ở thanh trạng thái; Nhập, Phục hồi, Sao lưu toàn Thư viện vào menu ⋯ cạnh Tạo nháp |

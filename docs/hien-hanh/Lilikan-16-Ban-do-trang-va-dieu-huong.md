@@ -91,7 +91,7 @@ Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức h
 | **Quay lại cấp trang** | Trở về nguồn mở. Với danh sách, khôi phục phạm vi, Truyện đã chọn, truy vấn, sắp xếp, bộ lọc, kiểu xem, trang, mục đang chọn và vị trí cuộn và điểm tập trung bàn phím. Với vùng viết, trở về đúng Doc, revision và vị trí tương ứng. Đọc và tra tham chiếu chỉ cập nhật lịch sử đọc |
 | **Quay lại trong khung** | Khôi phục Doc/hồ sơ, phiên bản và vị trí đọc của chính khung đó. Khi khôi phục không gian, xác thực lại quyền sửa |
 
-Đường dẫn hiển thị dựa trên vị trí hiện tại của đối tượng. Ví dụ xếp nháp vào truyện hoặc chuyển chương qua quyển khác sẽ cập nhật đường dẫn, còn ID, lịch sử và neo hợp lệ tiếp tục truy được. Lịch sử dùng cho Mở gần nhất chỉ ghi sau khi mở thành công. Các lối đọc tham chiếu và khung phụ giữ riêng lịch sử đọc và điểm Viết tiếp. Căn cứ 09 mô-đun 01–02, 10 DLK-03 và DLK-17, 11 §4–5.
+Đường dẫn hiển thị dựa trên vị trí hiện tại của đối tượng. Ví dụ xếp nháp vào truyện hoặc chuyển chương qua quyển khác sẽ cập nhật đường dẫn, còn ID, lịch sử và neo hợp lệ tiếp tục truy được. Lịch sử dùng cho Mở gần nhất chỉ ghi sau khi mở thành công. **Mở gần nhất** chỉ có ở danh sách bản thảo (Chương, Bản thảo trong Truyện/Quyển, Bản thảo độc lập) và chỉ tính lần mở bản thảo ở khung chính. Mỗi bản thảo nhớ các khung phụ đang mở cùng nó và bố cục khung lúc rời đi; mở lại bản thảo đó thì mở lại các khung phụ ấy theo đúng bố cục. Bản thảo chưa có khung phụ nào mở lại ở một khung. Danh sách Truyện, Wiki, Timeline, Ý tưởng, Ảnh và Tất cả không có cách xếp này (chốt 24/11). Các lối đọc tham chiếu và khung phụ giữ riêng lịch sử đọc và điểm Viết tiếp. Căn cứ 09 mô-đun 01–02, 10 DLK-03 và DLK-17, 11 §4–5.
 
 ## 3. Danh sách chức năng theo trang
 
@@ -109,7 +109,7 @@ Truyện/Quyển mở cùng công cụ ở đúng phạm vi. Cách tính mức h
 
 Bố cục **Kệ** mặc định đặt Truyện ở đầu. Bên dưới có Bản thảo độc lập, Wiki, Timeline, Ý tưởng, Ảnh (Tư liệu) và Tất cả tùy bản giao. **Theo truyện** bắt đầu bằng chọn Truyện để mở chi tiết và giữ ngữ cảnh khi đổi nhóm. **Độc lập** duyệt các mục ngoài Truyện. Wiki dùng bộ lọc **Nguồn: Riêng / Dùng chung**. Timeline dùng chung nằm ở **Độc lập** và giữ nguồn, quyền và ID tham chiếu. **Tất cả** tổng hợp loại, tên và nguồn của mục được phép xem. Các tùy chọn Gọn/Tủ sách và Nhóm theo tab nằm trong [A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#22--thư-viện-hai-cách-trình-bày-giữ-song-song).
 
-Mỗi danh sách có tìm kiếm, sắp xếp, kiểu xem và phân trang 10/20/50 mục. Danh sách tài liệu có cách xếp Mở gần nhất. **Bộ lọc nâng cao** thu gọn mặc định và báo khi có bộ lọc đang áp dụng. Khi quay lại từ đích, khôi phục cả trang và mục đang duyệt. Nền Windows V1 ưu tiên luồng Truyện và bản thảo độc lập. Nhóm và kết quả của các mô-đun bổ sung xuất hiện khi tính năng được giao và được phép dùng.
+Mỗi danh sách có tìm kiếm, sắp xếp, kiểu xem và phân trang 10/20/50 mục. Danh sách bản thảo có cách xếp Mở gần nhất, kèm mở lại khung phụ như mục Mở và quay lại. **Bộ lọc nâng cao** thu gọn mặc định và báo khi có bộ lọc đang áp dụng. Khi quay lại từ đích, khôi phục cả trang và mục đang duyệt. Nền Windows V1 ưu tiên luồng Truyện và bản thảo độc lập. Nhóm và kết quả của các mô-đun bổ sung xuất hiện khi tính năng được giao và được phép dùng.
 
 Căn cứ [09 · Thư viện](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01) LIB-01–10 và HTV-07, 10 DLK-01/17/21, 14 PT-08/09.
 
