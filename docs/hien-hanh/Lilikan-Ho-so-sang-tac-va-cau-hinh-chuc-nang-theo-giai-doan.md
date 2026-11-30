@@ -105,6 +105,8 @@ Thư viện và Soạn thảo luôn mở. Ngôn ngữ & đối chiếu và ghi H
 
 Theo Lilikan-01 §3: Fantasy/SF có thể cần luật/hồ sơ thế giới; mystery chú trọng manh mối và trình tự tiết lộ; romance chú trọng biến động quan hệ/cảm xúc; LitRPG có thể có chỉ số/công thức; lịch sử chú trọng nguồn; fanfiction chú trọng canon nguồn; truyện đăng kỳ chú trọng bản xuất bản; series chú trọng tra cứu xuyên quyển; dịch chú trọng thuật ngữ/bản nguồn-bản đích. **Đây là gợi ý mở nhóm công cụ, không phải nhãn ép buộc hoặc đặc trưng của mọi tác phẩm cùng thể loại.**
 
+**Danh mục gói và tính năng (cập nhật 30/11).** Trang bộ công cụ A10 dùng cách viết + 13 gói xếp lớp trên 8 mô-đun và 29 tính năng tùy chọn. Đợt 30/11 thêm Quan hệ nâng cao, Nơi chốn, Lịch hư cấu, Nhiều lịch và sự kiện lặp, Thời gian đặc biệt; chuyển Quan hệ trực tiếp xuống Cơ bản. Gói Huyền huyễn thêm nơi chốn và lịch riêng; Tiên hiệp thêm quan hệ nâng cao (sư môn, nhiều hệ cấp bậc) và thời gian đặc biệt (bí cảnh, trùng sinh); Trinh thám thêm quan hệ theo góc nhìn; Ngôn tình thêm Wiki theo mốc cho thái độ hai phía; Lịch sử thêm gia phả, niên hiệu và lịch quy đổi. Mỗi tính năng ứng với đúng một mức trên trang thiết kế của nó. Việc thay ba preset ở §3.1 bằng cách viết + gói vẫn theo D-05. [Đặc tả 30/11 §5](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a10)
+
 ---
 
 ## 4. Nhu cầu theo tình trạng tác phẩm
