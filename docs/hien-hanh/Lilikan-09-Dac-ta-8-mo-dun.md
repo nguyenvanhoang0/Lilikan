@@ -418,6 +418,11 @@ Wiki lưu những gì tác giả đã ghi nhận về nhân vật, vật phẩm,
 | WIKI-07 | Ghi và tra trạng thái, thuộc tính hoặc quan hệ tại mốc/khoảng thời gian | Nâng cao cùng Timeline |
 | WIKI-08 | Xem lịch sử thay đổi, căn cứ và cảnh báo tác động khi dời mốc | Nâng cao cùng Timeline |
 | WIKI-09 | Quản lý mệnh đề có ID riêng, bản chất, vỏ bọc, điều nhân vật biết/tin và phần độc giả đã được tiết lộ | Nâng cao. Mệnh đề và lượt nhận thức có thể ghi khi Timeline chưa khả dụng |
+| WIKI-10 | Tạo hồ sơ thành trang trống trong Soạn thảo, gắn nhãn và chọn mục ở **Mục Wiki**, soạn bằng Bản thảo hoặc Điền trường | Cơ bản |
+| WIKI-11 | Quan hệ trực tiếp giữa hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô tự tính, thang cấp bậc lớn, cây nằm trong của nơi chốn | Cơ bản |
+| WIKI-12 | Quan hệ theo góc nhìn và lớp “ai biết”, vòng P2, xem tổng thể, sư môn, quyền hạn và cây chỉ huy suy ra, cam kết, mục tiêu, phần suy ra kèm lý do, gợi ý | Nâng cao |
+| WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn và cây tổng, Nâng cao cho phần còn lại |
+| WIKI-14 | Nơi chốn là hồ sơ Wiki: nằm trong, giáp, đặt tại, đang ở; cai quản lan xuống, đường đi và kiểm tra di chuyển giữa các cảnh | Cơ bản cho cây nằm trong, Nâng cao cho cai quản và đường đi. Bản đồ để sau |
 
 #### Loại hồ sơ ban đầu
 
@@ -430,7 +435,19 @@ Wiki lưu những gì tác giả đã ghi nhận về nhân vật, vật phẩm,
 | **Tổ chức / cộng đồng / giống loài** | Mô tả, vai trò, thành viên, phạm vi, đặc điểm hoặc mục đích |
 | **Luật / quy tắc / hệ thống** | Điều kiện, phạm vi áp dụng, hệ quả, ngoại lệ và hệ thống liên quan |
 
-Khi tạo hồ sơ, tác giả nhập tên làm việc và chọn loại hoặc để **Khác**. Các trường còn lại là tùy chọn. Một thanh kiếm có ý thức có thể mang cả loại **Vật phẩm** và **Nhân vật** dưới cùng một định danh. Bắt đầu với một tập quan hệ ngắn như **thuộc về**, **nằm trong**, **sở hữu**, **giữ hộ**, **là thành viên** và **liên quan đến**. Cho thấy hai đầu của quan hệ và vai trò của mỗi đầu khi mở hồ sơ. Các quan hệ khác trong tài liệu thuộc tính là danh mục tham khảo để mở rộng theo nhu cầu.
+**Tạo hồ sơ (cập nhật 30/11).** Không qua biểu mẫu. Tạo là có ngay một trang trống mở trong Soạn thảo ở tab mới mang nhãn Wiki, chỉ có ô tên và nút **Mục Wiki**. Tác giả gắn một hoặc nhiều nhãn (Nhân vật, Sinh vật, Vật phẩm, Địa điểm, Tổ chức, Thuật ngữ, Hệ thống/quy tắc) rồi tích các mục cần dùng. Mục chia ba nhóm: **Dùng chung cho mọi hồ sơ**, **Theo nhãn của hồ sơ**, **Nhãn khác**. Mục chưa tích không hiện; bỏ mục chỉ ẩn khỏi trang, giá trị vẫn giữ. Bảng loại ở trên là bộ trường gợi ý của các mục theo nhãn. Một thanh kiếm có ý thức có thể mang cả nhãn **Vật phẩm** và **Nhân vật** dưới cùng một định danh. Bộ công cụ quyết định mục nào có trong danh sách. Danh mục 18 mục, hai cách soạn, khung phụ và trích dẫn theo [đặc tả 30/11 §1](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a15).
+
+<a id="quan-he-wiki"></a>
+
+#### Quan hệ giữa các hồ sơ
+
+Quan hệ Wiki × Wiki chia **16 họ** trong ba tầng: **Cấu trúc** (gia đình và tông môn, nguồn gốc, vị trí, điều kiện, cùng một, cấp bậc), **Xã hội** (vai vế, vai trò, quyền hạn, thành viên, sở hữu và năng lực, hợp tác và đối đầu, cam kết) và **Nội tâm** (thái độ, tri thức, mục tiêu). Mỗi họ là nền móng, suy ra hoặc lai. Lilikan lưu quan hệ nền móng và tính phần suy ra (vai vế, cấp trên, kế nhiệm, cai quản lan xuống); kết quả suy ra hiện kèm lý do, sửa ở mắt xích gốc. Với họ lai, khai báo thắng. Tên ngược và tính chất (đối xứng, tối đa, không vòng, bắc cầu, phải cùng sống) thuộc về loại quan hệ; trình kiểm tra chỉ đọc các tính chất đó.
+
+- **Cơ bản** trả lời ai liên quan tới ai, ai là gì của ai, ai đang ở đâu và ở bậc nào: quan hệ trực tiếp với hồ sơ đang chọn, góc nhìn tác giả, thái độ hai nửa cạnh, cây gia đình với xưng hô tự tính, thang bậc lớn, cây kỹ năng tổng, cây nằm trong của nơi chốn. Thêm quan hệ chọn thẳng loại. Kiểm tra chỉ báo lỗi chắc chắn sai.
+- **Nâng cao** thêm góc nhìn nhân vật (bí mật chỉ hiện với người biết, niềm tin sai hiện như thật với người tin), vòng P2 và xem tổng thể, sư môn, bậc con và luật nối hệ, cây chỉ huy suy ra, đường đi và cai quản, cam kết, mục tiêu, phần suy ra và gợi ý.
+- Thái độ là hai nửa cạnh: A với B và B với A có thể khác nhau. Cấp bậc chỉ so trong cùng hệ; hai hệ liên quan nhau qua luật viết ra. Mỗi quan hệ có khoảng hiệu lực theo lịch của truyện và có thể là một mệnh đề cho lớp ai biết.
+
+Đổi mức không mất dữ liệu. Danh mục họ, loại mẫu, quy tắc suy ra và kiểm tra theo [đặc tả 30/11 §4](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18). Danh mục chung ở [02 §9](Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md#9-quan-hệ-và-mức-độ-liên-đới) vẫn là tham khảo cho quan hệ ngoài Wiki × Wiki (tự sự, bằng chứng, ngôn ngữ).
 
 Hồ sơ có thể thuộc một truyện hoặc thuộc nguồn **Dùng chung** trong Thư viện. Một truyện có thể tham chiếu hồ sơ chung. Tên và bí danh là dữ liệu tra cứu, còn liên kết dùng ID ổn định. Đổi tên hồ sơ giữ các liên kết đang có. Tên trùng trả về các ứng viên để tác giả chọn. Khi sửa hồ sơ dùng chung, hiển thị phạm vi và các truyện đang tham chiếu trước những thay đổi có ảnh hưởng. Hồ sơ riêng có thể dùng khi một truyện cần phát triển dị bản riêng.
 
@@ -508,7 +525,7 @@ Mốc tiết lộ ưu tiên đoạn/vùng chính xác, sau đó là phần cản
 | **3 · Trạng thái theo mốc** | Nối Wiki với một dòng Timeline, ghi trạng thái trước/sau và cảnh báo tác động | Thử thanh kiếm được cho mượn rồi trả. Tra trước, trong và sau khoảng mượn. Dời mốc trả và xem đúng quan hệ cầm giữ thay đổi. Thử mốc không rõ và mốc bị xóa |
 | **4 · Tiết lộ và mở rộng** | Bản chất/vỏ bọc, cảnh tiết lộ, truy vấn theo chương. Mở rộng nhánh, tầng và người biết khi có nhu cầu | Dời cảnh tiết lộ sang chương khác, kiểm tra chế độ tra theo chương đổi tương ứng. Tra trạng thái trong thế giới vẫn theo mốc hiệu lực. Thử gói bối cảnh giới hạn tiết lộ |
 
-A8 đã đặc tả lượt, ngụ ý, luật R01–R25 và điểm kết thúc mệnh đề. Dữ liệu chi tiết và ghép vào sản phẩm theo D-03, D-15 và V-13. Sơ đồ quan hệ tương tác, cảnh báo nhất quán toàn truyện và phân tích toàn bộ bản thảo theo đợt mở rộng. [Việc còn mở](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md#3-tài-liệu-hiện-hành-cần-sửa) Trước mắt đo thời gian mở hồ sơ, tìm kết quả đầu tiên, tra trạng thái tại mốc và lưu lượt duyệt. Dùng bộ truyện mẫu có bí danh trùng, nhiều loại hồ sơ và mốc thiếu dữ kiện.
+A8 đã đặc tả lượt, ngụ ý, luật R01–R25 và điểm kết thúc mệnh đề. Dữ liệu chi tiết và ghép vào sản phẩm theo D-03, D-15 và V-13. A15 (soạn hồ sơ) và A18 (quan hệ Wiki × Wiki) ghép theo V-25, V-27; lưu trữ quan hệ và hệ cấp bậc theo D-20. Ca thử cho WIKI-11–14: cây gia đình có con nuôi và một quan hệ bí mật (Cơ bản không lộ, Nâng cao chỉ lộ ở góc người biết); hai hệ cùng số bậc không tự so ngang; kéo năm qua lúc một chức đổi người giữ và kiểm cấp trên suy ra đổi theo. Sơ đồ quan hệ tương tác, cảnh báo nhất quán toàn truyện và phân tích toàn bộ bản thảo theo đợt mở rộng. [Việc còn mở](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md#3-tài-liệu-hiện-hành-cần-sửa) Trước mắt đo thời gian mở hồ sơ, tìm kết quả đầu tiên, tra trạng thái tại mốc và lưu lượt duyệt. Dùng bộ truyện mẫu có bí danh trùng, nhiều loại hồ sơ và mốc thiếu dữ kiện.
 
 ### Tham chiếu
 
@@ -538,6 +555,9 @@ Timeline cơ bản cho tác giả xem truyện **theo thứ tự chương và c�
 | TL-07 | Ghi sự kiện, lịch sử trước truyện, mốc bắt đầu và thứ tự/thời lượng trong thế giới | Nâng cao |
 | TL-08 | Tạo dòng theo nhân vật, địa điểm hoặc tuyến, kết hợp Wiki để tra trạng thái ở mốc đã chọn | Nâng cao |
 | TL-09 | Ghi nhánh, lượt lặp, tầng thực tại và điểm đi/đến khi du hành | Nâng cao, triển khai sau |
+| TL-10 | Lịch hư cấu: lấy một lịch quen rồi chỉnh con số; gắn đầu, cuối cho cảnh theo lịch; cảnh thiếu thời gian vào Việc cần làm | Cơ bản |
+| TL-11 | Nhiều lịch trên cùng trục thời gian thế giới: tự đặt “1”, bậc, tên gọi, bộ đếm, quy đổi và neo, sống theo khu vực; sự kiện lặp lấy từ Wiki | Nâng cao |
+| TL-12 | Thời gian đặc biệt: tốc độ theo khu vực, đơn vị đếm khác, trùng sinh (dòng thời gian mới) | Nâng cao |
 
 #### Cách tổ chức màn hình
 
@@ -588,6 +608,20 @@ Một sự kiện có thể được kể qua nhiều cảnh. Ví dụ, một tr
 
 **Mốc bắt đầu câu chuyện trong thế giới** do tác giả đặt và có thể dùng làm mốc 0. Chương đầu vẫn có thể kể một biến cố xảy ra trước hoặc sau mốc đó. Lịch sử có thể ghi bằng ngày, khoảng, niên đại hư cấu hoặc quan hệ **trước**, **sau**, **đồng thời**. Tác giả có thể ghi hai sự kiện cùng xảy ra ở hai nơi, sự kiện kéo dài hoặc bước nhảy thời gian. Khi chỉ biết A xảy ra trước B, giao diện giữ thứ tự tương đối và thể hiện phần khoảng cách chưa biết. Mốc dự kiến và mốc đã xác lập được đánh dấu riêng khi cần.
 
+<a id="lich-hu-cau"></a>
+
+#### Lịch hư cấu và gắn thời gian vào cảnh
+
+Một truyện có nhiều lịch, mỗi lịch một làn trên cùng trục thời gian thế giới. Lịch dựng từ sáu khối: **“1”** (đơn vị gốc do tác giả định nghĩa, trôi đều hoặc là dấu đếm), **bậc** (gom đều với nhuận tự sinh, chia bảng, theo sự kiện), **tên gọi** (thứ, tên tháng, can chi), **bộ đếm** (có điều kiện theo trạng thái), **quy đổi và neo** (tốc độ theo khúc, neo vào lịch khác) và **sống theo khu vực** (thôi dùng ở nơi này, nơi khác vẫn dùng; mượn lịch rồi sửa vài chỗ). **Cơ bản** lấy một lịch quen rồi chỉnh con số; **Nâng cao** là sáu bước ứng với sáu khối. Hai chế độ sửa cùng một mô hình.
+
+- Mỗi cảnh có **đầu** và **cuối**. Mốc có thể tuyệt đối theo một lịch, tương đối với cảnh khác, ước lượng, khoảng, chỉ biết thứ tự, chữ tự do hoặc **Chưa biết**. Mốc lưu trên thời gian thế giới, nên sửa hay đổi lịch không làm cảnh dời.
+- Cuối trống thì lấy đầu cảnh tiếp theo theo thứ tự kể. Nếu cảnh sau chưa gắn, sớm hơn (hồi tưởng) hoặc cách xa hơn ngưỡng tác giả đặt, cuối vẫn trống và cảnh vào **Việc cần làm** (hiện ở Truyện › Cần xử lý và cột công cụ).
+- Timeline theo thời gian thế giới dùng số thứ tự kể trên chấm. Một khoảng đã kể được kể lại thì các cảnh đó tạo mạch mới ở làn trên.
+- Sự kiện lặp = nhịp + vị trí trong nhịp + lịch. Sinh nhật, ngày giỗ tự có từ Wiki; lễ hội gắn khu vực. Khi nơi gắn đổi lịch, tác giả chọn giữ ngày thật hay giữ con số.
+- **Thời gian đặc biệt** dùng cùng mô hình: thời gian chạy khác là tốc độ của khu vực, đơn vị đếm khác là “1” của lịch, trùng sinh là mạch **Dòng thời gian mới** (Wiki tách dòng cũ, nhân vật có tuổi thân xác và tuổi đã trải).
+
+Chi tiết và lược đồ theo [đặc tả 30/11 §2–3](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16).
+
 #### Du hành thời gian, nhánh và vòng lặp
 
 | Tình huống | Dữ liệu cần giữ |
@@ -632,7 +666,7 @@ Quan hệ **có mặt/được nhắc** ghi theo đích chương hoặc cảnh v
 | **3 · Một dòng thế giới và POV** | Lịch sử trước truyện, mốc bắt đầu, sự kiện tương đối, các làn POV và nối Wiki tại mốc | Một trận chiến được kể hai lần, vẫn là một sự kiện. Dời cảnh kể sau sang chương khác giữ đúng mốc thế giới. Dời mốc thế giới hiện cảnh báo cho các dữ kiện neo theo sự kiện |
 | **4 · Thời gian phức tạp** | Nhánh, du hành, lượt lặp và tầng thực tại | Lịch thế giới và thứ tự trải nghiệm cho kết quả riêng trong ca 220 → 160. Hai lượt lặp và hai nhánh giữ đúng phạm vi sự kiện và trạng thái |
 
-Có thể gác lại lịch hư cấu có quy tắc quy đổi phức tạp, tự dựng Timeline từ toàn bộ bản thảo và suy diễn nghịch lý tự động. Đo từ bản thử thời gian mở truyện nhiều chương, đổi bộ lọc/làn, chọn sự kiện và lập danh sách tác động. Bắt đầu với một truyện mẫu nhỏ có chương ngoài quyển, Arc chồng lấn và một sự kiện được kể hai lần. Sau đó đo thêm trên tập có hàng trăm chương.
+Lịch hư cấu Cơ bản (TL-10) đi cùng đợt 3; nhiều lịch, sự kiện lặp và thời gian đặc biệt (TL-11, TL-12) đi cùng đợt 4. Ca thử: đổi lịch của một khu vực giữa truyện, cảnh không dời và lễ hội theo lựa chọn giữ ngày thật hoặc giữ con số; cảnh hồi tưởng để trống cuối thì vào Việc cần làm; bí cảnh ×100 và trùng sinh cho tuổi đúng. Có thể gác lại việc tự dựng Timeline từ toàn bộ bản thảo và suy diễn nghịch lý tự động. Đo từ bản thử thời gian mở truyện nhiều chương, đổi bộ lọc/làn, chọn sự kiện và lập danh sách tác động. Bắt đầu với một truyện mẫu nhỏ có chương ngoài quyển, Arc chồng lấn và một sự kiện được kể hai lần. Sau đó đo thêm trên tập có hàng trăm chương.
 
 ### Tham chiếu
 

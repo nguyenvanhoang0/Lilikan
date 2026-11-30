@@ -279,3 +279,21 @@ Phạm vi giao theo 13–15. Các chi tiết lưu trữ, quyền, đánh số, b
 | Duyệt nhanh · V-23 | Có cho Chương, Wiki và Ý tưởng. Wiki mở từ danh sách ngoài Studio duyệt ở P06. Ý tưởng duyệt theo danh sách nguồn trong Studio khi hỗ trợ. Duyệt bằng thẻ dùng hàng đợi riêng. |
 
 Ba nhãn mặc định cụ thể, cách hiện khi thiếu nhãn bật phía trước, phạm vi sắp xếp Mở gần nhất ở danh sách Chương, đánh số mặc định, phạm vi Tuyến và gộp nhánh giả định vẫn cần xác nhận. Danh mục Ảnh theo D-12. Phạm vi giao đọc theo 13–15. [Tổng hợp 21–24/11](../phat-trien/Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+
+<a id="quyet-dinh-2026-11-30"></a>
+
+## XI. Thiết kế và quyết định ngày 26–30/11/2026
+
+| Chủ đề | Quyết định | Nguồn |
+|---|---|---|
+| Mệnh đề trong cột công cụ · 26/11 | Mục Wiki ở cột công cụ Soạn thảo trùng Tài liệu nên bỏ; mục **Mệnh đề** thay vào, liệt kê mệnh đề đang mở và có nút thêm. Thêm mệnh đề: chọn cảnh bắt đầu (cả Chương nếu chưa chia cảnh), mỗi cảnh một lượt, câu hỏi, đáp án cuối (được nhiều), người tham gia | A8 · [đặc tả 30/11 §6](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#quyet-dinh) |
+| Lịch hư cấu · 26/11 | Có lịch hư cấu. Cảnh có đầu và cuối; cuối trống lấy đầu cảnh sau; cảnh sau cũng chưa có thì để trống và vào Việc cần làm. Lịch dựng từ sáu khối; Cơ bản và Nâng cao sửa cùng một mô hình | A16 · [09 TL-10, TL-11](Lilikan-09-Dac-ta-8-mo-dun.md#lich-hu-cau) |
+| Timeline theo thời gian thế giới · 26/11 | Trục là thời gian trong thế giới, số trên chấm là thứ tự kể. Một khoảng được kể lại thì hiện ở dòng riêng phía trên | A16 |
+| Thời gian đặc biệt | Thời gian chạy khác thuộc khu vực, đơn vị đếm khác thuộc lịch, trùng sinh là mạch kể mới | A17 · 09 TL-12 |
+| Quan hệ Wiki × Wiki · 27–30/11 | 16 họ trong ba tầng; lưu nền móng, tính phần suy ra kèm lý do; họ lai thì khai báo thắng. Thái độ là hai nửa cạnh. Cấp bậc chỉ so trong cùng hệ, cấp tổ chức là hệ riêng. Mạng có xem tổng thể và xem theo nhân vật (P0, P1, P2). Kỹ năng nhiều cây mang màu cây đang xem. Cơ bản không có góc nhìn, không có P2, chỉ quan hệ trực tiếp với hồ sơ đang chọn | A18 · [09 WIKI-11–14](Lilikan-09-Dac-ta-8-mo-dun.md#quan-he-wiki) |
+| Bản đồ · 28/11 | Lilikan đọc dữ liệu để sinh bản đồ: tác giả ghi vùng giáp vùng theo hướng nào, vùng trung tâm, địa hình ngăn cách; ứng dụng suy phần còn lại. Thiết kế sau | V-28 |
+| Ảnh và tài sản bản đồ · 29/11 | Mục Ảnh làm kho ảnh tài sản bản đồ, người dùng tự thêm; ảnh lưu trên máy; gói tài sản không chia sẻ giữa người dùng; trang web Lilikan về sau có thể có gói mới | V-29 · D-12 |
+| Tạo hồ sơ Wiki · 30/11 | Trang soạn thảo trống; tác giả mở Mục Wiki và chọn mục cần dùng. Mục chia theo nhãn: dùng chung cho mọi hồ sơ, hoặc riêng cho nhân vật, địa điểm, vật phẩm… | A15 · 09 WIKI-10 |
+| Bộ công cụ · 30/11 | 29 tính năng tùy chọn; Quan hệ trực tiếp là Cơ bản; thêm Quan hệ nâng cao, Nơi chốn, Lịch hư cấu, Nhiều lịch, Thời gian đặc biệt; sáu gói thể loại cập nhật | A10 · [Hồ sơ sáng tác §3.3](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md#33-đặc-thù-nội-dung-không-đồng-nghĩa-phương-pháp) |
+
+Còn chờ xác nhận: thái độ hai nửa cạnh ở Cơ bản hay Nâng cao (Q-09), thu gọn mục trống trong hồ sơ (Q-10). Lưu trữ chi tiết theo D-19, D-20, D-21. [Đặc tả 30/11](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).

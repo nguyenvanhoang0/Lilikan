@@ -133,6 +133,8 @@ Quy chiếu sự kiện theo tầng thực tại, dòng và lượt lặp. Trong
 | Quan hệ nhân quả | Nguyên nhân trực tiếp hoặc gián tiếp, điều kiện trung gian, yếu tố cản trở và hệ quả ngoài dự kiến. | Đã xác lập, bị nghi ngờ, mới là giả thuyết, bị bác bỏ | Sự kiện A gây/tạo điều kiện/cản B · khác quan hệ A xảy ra trước B |
 | Lịch sử và hiện tại | Biến cố trước truyện, hậu quả còn tồn tại, việc đang diễn ra và khả năng tương lai. | Đã kết thúc, hậu quả còn hiệu lực, đang diễn ra, tương lai chưa xảy ra | Những biến cố quá khứ tạo nền cho địa điểm, tổ chức, mâu thuẫn và trạng thái hiện tại |
 
+**Lịch và thời gian đặc biệt (30/11).** Mốc của sự kiện và cảnh được ghi theo các lịch hư cấu của truyện nhưng lưu trên một trục thời gian thế giới. Thời gian chạy khác là thuộc tính của khu vực, đơn vị đếm khác là thuộc tính của lịch, trùng sinh là một mạch kể mới. Mô hình theo [đặc tả 30/11 §2–3](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16).
+
 ## 8. Sự thật, vỏ bọc và tiết lộ
 
 Xét riêng nội dung mệnh đề, độ xác thực trong phạm vi đang xét, ai nói, ai biết hoặc tin, họ biết từ đâu, và người đọc đã gặp tới mức nào. Một tiết lộ có thể đổi nhận thức dù sự thật đã tồn tại từ trước.
@@ -173,6 +175,8 @@ Khi xác định một liên kết, hỏi về đầu mút, chiều, tính đố
 | **Xung đột / tương phản** | Đối lập, mâu thuẫn, cạnh tranh, phản chiếu | Hai khẳng định trái nhau có thể đều hợp lý ở hai thời điểm |
 
 Một số liên kết thường đi theo cặp: thành viên và trung thành (nhân vật–tổ chức), xuất thân và hiện diện (nhân vật–địa điểm), xuất hiện trực tiếp và được nhắc đến (bản văn–thế giới), hỗ trợ và mâu thuẫn (mệnh đề–mệnh đề).
+
+**Quan hệ giữa hồ sơ Wiki (30/11).** Phần quan hệ mà Wiki lưu giữa hai hồ sơ dùng 16 họ trong ba tầng Cấu trúc, Xã hội, Nội tâm, mỗi họ là nền móng, suy ra hoặc lai, kèm hai mức Cơ bản và Nâng cao. Bảng trên vẫn là danh mục khái niệm chung, gồm cả quan hệ tự sự, bằng chứng và ngôn ngữ không thuộc Wiki × Wiki. [09 · Quan hệ giữa các hồ sơ](Lilikan-09-Dac-ta-8-mo-dun.md#quan-he-wiki) · [đặc tả 30/11 §4](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18)
 
 ## 10. Điểm nhìn, lời kể và biểu đạt
 

@@ -23,7 +23,7 @@
 | 23/11/2026 21:05 | [Danh sách việc chưa làm](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) | Trạng thái công việc theo mã Q, V, F, C, D, R. |
 | 23/11/2026 21:10 | [Đặc tả các màn và ma trận mục lớn](Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md) | Thiết kế P01–P10, quyết định trên canvas và điều kiện theo bản giao. |
 | 24/11/2026 09:10 | [Tổng hợp thảo luận và quyết định 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) | Quyết định mới, nguồn canvas và việc còn mở. |
-
+| 30/11/2026 22:40 | [Đặc tả thay đổi 25–30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) | Soạn Wiki (A15), lịch hư cấu (A16), thời gian đặc biệt (A17), quan hệ Wiki × Wiki (A18), bộ công cụ (A10) và quyết định 26–30/11. Đã đưa vào 02, 09, 10, 16, Hồ sơ sáng tác và biên bản quyết định. |
 | 30/11/2026 23:02 | [Tài liệu phát triển hợp nhất đến 30/11](Lilikan-Tai-lieu-phat-trien-hop-nhat-2026-11-30.md) | Đối chiếu `main` và ba nhánh theo thời điểm tạo. Ghi khác biệt, quyết định đã chốt và việc còn mở. |
 
 ## Nguồn đang áp dụng

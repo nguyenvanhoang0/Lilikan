@@ -8,7 +8,7 @@
   - Lộ trình ghép và bảng thu gọn khối ở A1.2 trên canvas *Lilikan · Thiết kế UI/UX*
 - **Bản sửa của** Không có.
 
-**Cập nhật đối chiếu** 2026-11-24 09:26 (UTC+07:00). [Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) · [Tổng hợp 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md).
+**Cập nhật đối chiếu** 2026-11-30 22:40 (UTC+07:00). [Quyết định 26–30/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-30) · [Đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md). Mốc trước: 2026-11-24 09:26. [Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) · [Tổng hợp 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md).
 
 Gom các việc còn mở tính đến 24/11, gồm thiết kế trên canvas, tài liệu hiện hành, quyết định của tác giả và việc trên repo.
 
@@ -32,6 +32,8 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Q-05 | Có cần hợp nhất nhánh lịch sử 22/11 để ghi quan hệ commit? Báo cáo đã có trong mục phát triển. | Theo dõi nhánh cũ | Repo |
 | Q-06 | Bản chính tự động xác định “mới nhất” theo lúc tạo, lúc sửa hay mốc đủ điều kiện nào? Thử cả sửa bản cũ, tạo bản trắng và đổi nhánh. | D-04 | BS-09/10 |
 | Q-08 | Lời nhắc thêm gói theo thể loại dùng chung chính sách Để sau/Bỏ gợi ý hay có vòng đời riêng? | D-05, V-05 | BS-07/08 |
+| Q-09 | Thái độ hai nửa cạnh của quan hệ Wiki ở Cơ bản (như hiện nay) hay chuyển sang Nâng cao? Nếu chuyển, sửa A10 theo | V-27, D-21 | [Đặc tả 30/11 §7](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18) |
+| Q-10 | Hồ sơ Wiki: mục đã thêm nhưng còn trống có thu gọn thành một dòng tiêu đề không? | V-25 | [Đặc tả 30/11 §1](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a15) |
 
 **Q-07 · Đã chốt ngày 24/11.** Thêm Quyển tạo Quyển trống. Gom Chương vào Quyển là lệnh riêng với Quyển đã có hoặc Quyển mới. Giữ việc ghép, xem trước và hoàn tác theo V-02/D-01. [BS-05 và quyết định 61](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24).
 
@@ -70,6 +72,11 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | V-22 | Trạng thái khó: lỗi lưu, chỉ đọc, kho trống | Trạng thái | Ghép theo từng mục | theo mục |
 | V-23 | Duyệt nhanh Wiki và Ý tưởng | P06, P05/P04, đặc tả màn P01 | Đã đặc tả. Chờ ghép, kiểm biên danh sách và lỗi lưu | 2 |
 | V-24 | Nhãn trạng thái Chương | A1.2 #62, P01/P02, DLK-15/18 | Đã chốt sáu nhãn và cơ chế hiển thị. Còn ba nhãn mặc định cụ thể, thiếu nhãn bật phía trước và nghiệm thu với lịch sử đăng | 2 |
+| V-25 | Soạn hồ sơ Wiki: tạo trang trống, tab Wiki, Mục Wiki theo nhãn, Bản thảo / Điền trường | A15 | Đã thiết kế. Chờ ghép A0 | 2 |
+| V-26 | Lịch hư cấu, gắn thời gian vào cảnh, Timeline theo thời gian thế giới, sự kiện lặp, thời gian đặc biệt | A16, A17 | Đã thiết kế. Chờ ghép Timeline và cột công cụ A0 | 3 |
+| V-27 | Quan hệ Wiki × Wiki: năm sơ đồ, hai mức, suy ra và kiểm tra; tab Quan hệ trong hồ sơ | A18 | Đã thiết kế. Chờ ghép A0 và A9, chờ Q-09 | 3 |
+| V-28 | Bản đồ sinh từ dữ liệu nơi chốn (giáp theo hướng, vùng trung tâm, địa hình ngăn cách) | A18 nơi chốn | Chưa thiết kế | 4 |
+| V-29 | Kho ảnh tài sản bản đồ trong mục Ảnh, lưu trên máy | Ảnh | Chưa thiết kế. Đi cùng D-12 | 4 |
 
 ### 2.3. Thu gọn khối
 
@@ -127,6 +134,9 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 | D-16 | 11 · §4–5 | Bên ghi/đọc của bộ công cụ, bộ định dạng vai trò, gộp tuyến; trạng thái cục bộ mới. DLK-17 đã ghi bố cục theo Doc chính và lần mở khung chính. Còn xác nhận cách xếp Mở gần nhất ở danh sách Chương | BS-25 | 2 |
 | D-17 | 19 · Tổng hợp quyết định | Đã bổ sung quyết định 24/11 ở 19 mục X và A1.2 #61–64 | 22/11 §1 | 2 |
 | D-18 | Tài liệu mới | Đã ghi hai dạng ở đặc tả màn A13 và nguyên tắc gộp Dạng 2. Còn đặc tả chi tiết đường đọc, quy tắc tuyến và ca kiểm theo BS-15–20 | Trao đổi 23/11 | 2 |
+| D-19 | 10 · DLK-10 | Đã ghi tóm tắt lịch, mốc và sự kiện lặp. Còn hợp đồng lưu trữ chi tiết và ca nâng cấp khi đổi lịch | [Đặc tả 30/11 §2.6](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16) | 3 |
+| D-20 | 10 · DLK-08, DLK-11 | Đã ghi tóm tắt loại quan hệ, hệ cấp bậc, luật nối hệ. Còn hợp đồng lưu trữ và quy tắc nhập từ dữ liệu cũ (tập quan hệ ngắn) | [Đặc tả 30/11 §4.8](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18) | 2 |
+| D-21 | Hồ sơ sáng tác · §3, 10 · DLK-18 | Đã ghi danh mục 29 tính năng và thay đổi gói. Gộp vào D-05 khi thay ba preset | [Đặc tả 30/11 §5](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a10) | 1 |
 
 ## 4. Repo
 
@@ -134,6 +144,7 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 |---|---|---|
 | R-01 | [Báo cáo 22/11](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) có trong mục phát triển cùng kết quả đối chiếu 23/11. Nhánh gốc giữ commit `ebb8346`. | Đã đưa báo cáo vào bộ tài liệu |
 | R-02 | Đặc tả A1 và danh sách này đã vào `docs/phat-trien`. README đã có mục lục. Đặc tả dữ liệu nguồn xem ở liên kết đầu tài liệu | Hoàn tất đưa hai file lên repo |
+| R-03 | Đặc tả 30/11 và các sửa đổi bộ hiện hành từ nhánh `docs/dac-ta-2026-11-30` hợp nhất với [tài liệu hợp nhất 30/11](Lilikan-Tai-lieu-phat-trien-hop-nhat-2026-11-30.md) ở nhánh `docs/hop-nhat-2026-11-30`. Bản nháp cục bộ 24/11 (phần lớn đã có trong `main`) giữ ở nhánh `docs/ban-nhap-2026-11-24` để đối chiếu | Chờ đưa vào `main` |
 
 ## Cách đối chiếu
 
