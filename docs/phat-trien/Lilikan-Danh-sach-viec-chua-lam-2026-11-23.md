@@ -10,7 +10,7 @@
 
 **Cập nhật đối chiếu** 2026-11-30 22:40 (UTC+07:00). [Quyết định 26–30/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-30) · [Đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md). Mốc trước: 2026-11-24 09:26. [Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) · [Tổng hợp 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md).
 
-Gom các việc còn mở tính đến 24/11, gồm thiết kế trên canvas, tài liệu hiện hành, quyết định của tác giả và việc trên repo.
+Gom các việc còn mở tính đến 30/11, gồm thiết kế trên canvas, tài liệu hiện hành, quyết định của tác giả và việc trên repo.
 
 - **Nguồn:** cột “còn:” trong lộ trình A1.2, bảng thu gọn khối A1.2, rà soát 22/11, đặc tả dữ liệu 23/11 và các đề xuất đã nêu trong trao đổi mà chưa được trả lời.
 - **Trạng thái:**
@@ -144,7 +144,7 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 |---|---|---|
 | R-01 | [Báo cáo 22/11](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) có trong mục phát triển cùng kết quả đối chiếu 23/11. Nhánh gốc giữ commit `ebb8346`. | Đã đưa báo cáo vào bộ tài liệu |
 | R-02 | Đặc tả A1 và danh sách này đã vào `docs/phat-trien`. README đã có mục lục. Đặc tả dữ liệu nguồn xem ở liên kết đầu tài liệu | Hoàn tất đưa hai file lên repo |
-| R-03 | Đặc tả 30/11 và các sửa đổi bộ hiện hành từ nhánh `docs/dac-ta-2026-11-30` hợp nhất với [tài liệu hợp nhất 30/11](Lilikan-Tai-lieu-phat-trien-hop-nhat-2026-11-30.md) ở nhánh `docs/hop-nhat-2026-11-30`. Bản nháp cục bộ 24/11 (phần lớn đã có trong `main`) giữ ở nhánh `docs/ban-nhap-2026-11-24` để đối chiếu | Chờ đưa vào `main` |
+| R-03 | Đặc tả 30/11 và các sửa đổi bộ hiện hành từ nhánh `docs/dac-ta-2026-11-30` hợp nhất với [tài liệu hợp nhất 30/11](Lilikan-Tai-lieu-phat-trien-hop-nhat-2026-11-30.md) ở nhánh `docs/hop-nhat-2026-11-30`. Bản nháp cục bộ 24/11 (phần lớn đã có trong `main`) giữ ở nhánh `docs/ban-nhap-2026-11-24` để đối chiếu | Đã hợp nhất vào `main` ngày 30/11/2026 |
 
 ## Cách đối chiếu
 
