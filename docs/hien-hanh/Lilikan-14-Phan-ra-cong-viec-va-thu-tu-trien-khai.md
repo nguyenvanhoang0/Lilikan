@@ -113,7 +113,7 @@ Ví dụ, sự kiện lưu hoàn tất lấy từ kết quả ghi bền của kh
 | Dữ liệu | Nơi ghi đề xuất | Ai xem và công cụ ban đầu | Quy tắc đi kèm |
 | --- | --- | --- | --- |
 | Số chữ/tiếng hiện tại của tài liệu | Tính từ revision đang dùng, cache cùng phiên bản thuật toán nếu cần | Tác giả thấy ngay ở editor | Sau IME hoàn tất. Phân biệt gõ, dán, nhập và undo/redo khi tính sản lượng |
-| Nhật ký viết và thói quen | Cơ sở dữ liệu cá nhân ở vùng dữ liệu ứng dụng, bên ngoài kho tác phẩm theo dõi Git | Tác giả. Màn hình tối thiểu hoặc xuất bảng trước, biểu đồ sau | Có tùy chọn tạm dừng, xóa, xuất và chính sách sao lưu riêng |
+| Nhật ký viết và thói quen | Cơ sở dữ liệu cá nhân ở vùng dữ liệu ứng dụng, bên ngoài kho tác phẩm theo dõi Git | Tác giả. Màn hình tối thiểu hoặc xuất bảng trước, biểu đồ sau | Có tùy chọn tạm dừng, xóa, xuất. Vào bản sao lưu kho thành tệp riêng, mặc định bật (02/12) |
 | Tốc độ, lỗi, ghi/khôi phục và tìm | Kho chẩn đoán local tách quyền và thời hạn giữ khỏi nhật ký cá nhân | QA trên máy thử. Tác giả có bản xem trước khi chủ động gửi | Thu thập trường cho phép. Mã lỗi được làm sạch. Bộ đo có thể giảm ghi khi nghẽn và phải báo phần thiếu |
 | Kết quả benchmark và nghiệm thu | Hồ sơ build của dự án với báo cáo dạng bảng, phiên bản, máy và tập dữ liệu | Nhóm phát triển và QA | Mẫu số, lỗi, hủy, dữ liệu thiếu và phương pháp tính đi cùng kết quả |
 | Quay lại và dùng lại trong beta | Hồ sơ nghiên cứu giới hạn truy cập, lấy từ mẫu có đồng ý, nhật ký thử tự nguyện hoặc gói tổng hợp đã xem trước | Người phụ trách sản phẩm/nghiên cứu | Có D0, cửa sổ D7–13/D28–34, người đủ thời hạn, rút tham gia và thiếu quan sát |
@@ -131,7 +131,7 @@ Lựa chọn vật lý ở PT-03 có thể là một kho chẩn đoán riêng v�
 - Tìm có TT-01, TT-02 và bộ truy vấn TT-12 ngay khi ra mắt. Thêm TT-03 khi có tra ngữ cảnh.
 - ĐO-01 kiểm chi phí và độ tin cậy của bộ ghi từ luồng đầu, sau đó mở rộng theo sự kiện mới.
 
-V1 dùng số đo cục bộ theo đề xuất của hồ sơ 05. Quyết định thu thập từ nhiều máy qua mạng cần mục đích, quyền gửi, dữ liệu cho phép, nơi nhận và vận hành riêng. Với nhóm thử, có thể tổng hợp bảng từ người tự nguyện gửi sau khi xem trước. Thiết kế màn hình thống kê dựa trên các chỉ số đã có câu hỏi sử dụng rõ.
+V1 dùng số đo cục bộ theo đề xuất của hồ sơ 05. Quyết định thu thập từ nhiều máy qua mạng cần mục đích, quyền gửi, dữ liệu cho phép, nơi nhận và vận hành riêng. Mục đích đã chốt 02/12: biết chức năng nào dùng nhiều, dùng ít. Dữ liệu cho phép, cách hỏi đồng ý, lô gửi và hàng đợi theo [đặc tả 02/12 §10](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#thong-ke); nơi nhận, hạn giữ và trang quản lý còn mở. Nhật ký viết và thói quen vào bản sao lưu kho thành tệp riêng theo §9 của đặc tả đó. Với nhóm thử, có thể tổng hợp bảng từ người tự nguyện gửi sau khi xem trước. Thiết kế màn hình thống kê dựa trên các chỉ số đã có câu hỏi sử dụng rõ.
 
 ## 6. Website, bản thử và giao dịch
 

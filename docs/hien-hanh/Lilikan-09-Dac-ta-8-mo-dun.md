@@ -72,7 +72,7 @@ Trang Thư viện ưu tiên **Viết tiếp**, **Truyện** và **Bản thảo �
 | Bản thảo trong Truyện hoặc Quyển | Doc đặt trực tiếp. Sắp xếp tự do, mở cùng ID và có lệnh **Tạo chương từ bản thảo** |
 | Chương ngoài Quyển | Chapter có ID, đặt ở Truyện. Mở Doc cấu thành theo vai trò và bản đã chọn |
 | Chương trong Quyển | Chapter đặt ở Quyển thuộc Truyện. Đổi thứ tự và Quyển đi qua lệnh cấu trúc |
-| Dàn ý, bách khoa, tư liệu nghiên cứu, ghi chú và ảnh | Mở qua Bản thảo/Dàn ý, Tư liệu hoặc Timeline theo loại. Dữ kiện thực thể thuộc Wiki. Danh mục ảnh dùng ID tài nguyên. Doc nhúng ảnh ở vị trí và revision của nó |
+| Dàn ý, bách khoa, tư liệu nghiên cứu, ghi chú và ảnh | Mở qua Bản thảo/Dàn ý, Tư liệu hoặc Timeline theo loại. Dữ kiện thực thể thuộc Wiki. Danh mục ảnh dùng ID tài nguyên. Doc nhúng ảnh ở vị trí và revision của nó. Ảnh có thư mục riêng **Tài nguyên bản đồ**; gói có sẵn và gói tải không sao lưu; nhập ảnh xóa GPS, EXIF ([đặc tả 02/12 §8](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#anh)) |
 
 Một Doc có một vị trí chính trong mỗi nhánh, và có thể xuất hiện ở nhiều danh sách hay tham chiếu. Truyện xây dựng thế giới có thể bắt đầu bằng Wiki/Timeline khi có 0 Chapter. Nếu nhiều Truyện cần cùng hồ sơ hoặc sự kiện, tham chiếu bản gốc trong Dùng chung theo quyền. Sửa riêng dùng Sao chép khi phù hợp.
 
@@ -84,6 +84,8 @@ Một Doc có một vị trí chính trong mỗi nhánh, và có thể xuất hi
 | **Tạo chương từ bản thảo** | Chọn Truyện hoặc Quyển, tạo Chapter và liên hệ với cùng Doc. Cập nhật vị trí chính, giữ lịch sử và đích Viết tiếp hợp lệ. Thử lại theo mã lệnh dùng kết quả đã ghi |
 
 Nhóm Dời/Cắt, Sao chép và Trích dẫn dùng chung lệnh từ các trang. Hoàn tác dời áp vị trí trước. Hoàn tác sao xem trước khi bản mới đã sửa hoặc được tham chiếu. Hoàn tác trích dẫn gỡ liên kết và lý do giữ mốc tương ứng. Dời chương trong nền theo từng mục. Dời nhóm liền hoặc rời trong cùng Truyện/nhánh theo §05.3 khi tính năng được giao.
+
+**Xóa, lưu trữ Quyển và đánh số (02/12).** Xóa Quyển chỉ bỏ nhóm: Quyển trống xóa ngay; Quyển có nội dung đưa mọi thứ về cấp Truyện, giữ ID, dữ liệu, liên kết, Chương hiện đúng chỗ cũ thành Chương ngoài Quyển, mốc gọi theo biên Quyển đổi thành biên Chương. Bỏ hẳn một Quyển dùng **Lưu trữ cả Quyển**: rời mạch truyện, giữ khóa thứ tự để khôi phục đúng chỗ, dữ kiện phía sau dựa vào Quyển vào Cần đối chiếu. Số Chương đánh theo cấp Truyện, theo thứ tự kể; mỗi loại Chương (Ngoại truyện, Bách khoa, Ảnh minh họa…) chọn tính hay không tính vào thứ tự kể và số theo dãy chính, dãy riêng hoặc không số. Chương đã đăng giữ số đã đăng. Chi tiết ở [đặc tả 02/12 §3](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so).
 
 ### 3. Dữ liệu và trạng thái chia sẻ
 
@@ -423,6 +425,7 @@ Wiki lưu những gì tác giả đã ghi nhận về nhân vật, vật phẩm,
 | WIKI-12 | Quan hệ theo góc nhìn và lớp “ai biết”, vòng P2, xem tổng thể, sư môn, quyền hạn và cây chỉ huy suy ra, cam kết, mục tiêu, phần suy ra kèm lý do, gợi ý | Nâng cao |
 | WIKI-13 | Nhiều hệ cấp bậc độc lập, bậc con, tên gọi theo bối cảnh, luật nối hai hệ; cây kỹ năng có nhánh và điều kiện học | Cơ bản cho thang bậc lớn và cây tổng, Nâng cao cho phần còn lại |
 | WIKI-14 | Nơi chốn là hồ sơ Wiki: nằm trong, giáp, đặt tại, đang ở; cai quản lan xuống, đường đi và kiểm tra di chuyển giữa các cảnh | Cơ bản cho cây nằm trong, Nâng cao cho cai quản và đường đi. Bản đồ để sau |
+| WIKI-15 | Gộp hai hồ sơ trùng theo độ khớp: đích giữ ID, hồ sơ bị gộp thành chuyển hướng và bí danh, trường mâu thuẫn để tác giả chọn, liệt kê mọi nơi đang dùng trước khi gộp, Hoàn tác trả lại cả hai ([đặc tả 02/12 §4](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#gop-ho-so)) | Cơ bản |
 
 #### Loại hồ sơ ban đầu
 
@@ -954,7 +957,7 @@ Một phiên sáng tác có thể gồm sửa nhiều Doc, Wiki và Timeline, du
 
 Các [ngưỡng thử](#tham-so-thu) độc lập với nhau. Ví dụ, ba thao tác sửa cùng Doc tại giây 0, 20 và 90 cộng 20 giây hoạt động nếu ngưỡng nghỉ đang là 60 giây.
 
-**Mục tiêu.** Bắt đầu với một mục tiêu theo số phiên, thời lượng, lượng chữ hoặc số cảnh/chương ở trạng thái đã chọn. Cho tác giả tự đặt kỳ, tạm dừng hoặc đổi chỉ tiêu. Mục tiêu đếm chương hoàn thành trong kỳ dùng thời điểm xác nhận mốc, đếm một lần mỗi chương cho mốc đó trong cùng kỳ. Thay đổi mục tiêu có hiệu lực từ kỳ hoặc mốc được chọn và giữ lịch sử của kỳ trước. Trên kỳ đã tạm dừng, hiển thị **Tạm dừng**. Mặc định dùng tiến độ theo kỳ do tác giả chọn. Chuỗi ngày viết, nếu có, là lựa chọn hiển thị riêng.
+**Mục tiêu.** Bắt đầu với một mục tiêu theo số phiên, thời lượng, lượng chữ hoặc số cảnh/chương ở trạng thái đã chọn. Cho tác giả tự đặt kỳ, tạm dừng hoặc đổi chỉ tiêu. Mục tiêu đếm chương hoàn thành trong kỳ dùng thời điểm xác nhận mốc, đếm một lần mỗi chương cho mốc đó trong cùng kỳ. Thay đổi mục tiêu có hiệu lực từ kỳ hoặc mốc được chọn và giữ lịch sử của kỳ trước. Trên kỳ đã tạm dừng, hiển thị **Tạm dừng**. Mặc định dùng tiến độ theo kỳ do tác giả chọn. Chuỗi ngày viết là lựa chọn hiển thị riêng, mặc định tắt: khi bật, tác giả chọn tính một ngày theo có phiên viết hay đạt mục tiêu ngày và số ngày nghỉ mỗi tuần không ngắt chuỗi; mất chuỗi không có thông báo ([đặc tả 02/12 §9](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky)).
 
 **Dừng ghi nhận.** Khi theo dõi tắt ở phạm vi đang làm, P09 ẩn điểm vào thông thường của phạm vi đó. Dừng tạo phiên, thời lượng gõ, lượng gõ theo phiên, thói quen và cập nhật mục tiêu phụ thuộc hoạt động. Khép quãng tại mốc cuối có căn cứ. Lịch sử đã ghi mở ở P10 để đọc, xuất hoặc xóa. Bật lại bắt đầu ghi ở hành động đủ điều kiện mới. Khoảng tắt là chưa đo. Viết tiếp, số chữ hiện tại trong Doc, lưu, sao lưu và Tiến độ dùng nguồn riêng.
 
@@ -969,7 +972,7 @@ Các [ngưỡng thử](#tham-so-thu) độc lập với nhau. Ví dụ, ba thao 
 
 - **Lượng chữ đã viết** cộng từ viết mới của các phiên bắt đầu trong ngày. Phân biệt dán nội bộ, dán ngoài và chưa rõ nguồn. Từng lần dán ghi số lượt, lượng từ, đích và trạng thái giữ nguyên, đã sửa hoặc đã bỏ. Văn bản đã viết trước có thể đánh dấu là **Nội dung nhập** dù dán, nhập tệp hay gõ lại. Chữ viết mới trong vùng dán vẫn tính theo hoạt động viết mới. Khôi phục và hoàn tác có loại hoạt động riêng. **Độ dài hiện tại** tính trên nội dung còn trong bản đang xem. Khi chuyển bản thảo, quyển hoặc truyện tiếp quản số liệu theo ID bản thảo, đồng thời chi tiết giữ phạm vi tại lúc viết. Tổng Thư viện tính mỗi hoạt động một lần.
 - **Hoạt động và kết quả công việc.** Một phiên sửa nhiều đoạn có thể thêm ít chữ. Số phiên, cột mốc và tiến độ biên tập giúp tác giả nhìn thấy phần việc đó. Các giá trị chỉ mô tả dữ liệu ghi nhận được. Khi có ít phiên, ghi số phiên quan sát được. Phân biệt **Chưa có dữ liệu**, **Tạm dừng** và giá trị **0** đã đo.
-- **Dữ liệu cá nhân.** Phiên và ghi chú riêng mặc định lưu cục bộ. P10 có luồng xuất nhật ký cá nhân riêng. Nhật ký kỹ thuật dùng cho phép đo sản phẩm có cấu trúc riêng với các cột mốc và mục tiêu của tác giả.
+- **Dữ liệu cá nhân.** Phiên và ghi chú riêng mặc định lưu cục bộ. P10 có luồng xuất nhật ký cá nhân riêng. Nhật ký kỹ thuật dùng cho phép đo sản phẩm có cấu trúc riêng với các cột mốc và mục tiêu của tác giả. Nhật ký cá nhân vào bản sao lưu kho thành tệp riêng (mặc định bật, tắt được) và không theo gói chia sẻ. Quãng viết chi tiết giữ 12 tháng mặc định (chọn 3 tháng, 12 tháng hoặc giữ hết) rồi gộp vào tổng theo ngày kèm phân bố 24 giờ; tùy chọn hiện dung lượng nhật ký. Số lần dùng chức năng là dữ liệu riêng theo máy, xem ở Thư viện chức năng ([đặc tả 02/12 §9–10](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky)).
 
 **Đọc bản ghi xuất, chia sẻ và đăng.** Mở đúng mốc theo loại công việc, đích, ngôn ngữ và nhánh. Góp ý gắn với nội dung lúc nhận. Khi bản đang biên tập đổi, vẫn mở được revision có góp ý. Ghi công bố hoặc chỉnh tiến độ đi qua các lệnh của lõi dự án.
 

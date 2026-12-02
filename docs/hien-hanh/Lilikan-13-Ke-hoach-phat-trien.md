@@ -87,7 +87,7 @@ Dùng [ma trận luồng sử dụng](../phat-trien/ma-tran/Lilikan-Ma-tran-luon
 
 Các mốc nghiên cứu dùng để quyết định đợt thử. Đọc mục tiêu kỹ thuật cùng kết quả đo trên bản đóng gói theo 12 §4. Báo p95 khi có ít nhất 100 lượt hợp lệ mỗi nhóm so sánh theo hồ sơ 05. Với mẫu nhỏ, báo số ca, trung vị, lớn nhất và lỗi.
 
-**Dữ liệu đo** — V1 đề xuất giữ thống kê cá nhân và chẩn đoán trong máy. Gói hỗ trợ có bản xem trước, chỉ ghi phiên bản, mã tác vụ/lỗi, thời lượng và nhóm cấu hình cần thiết. Loại nội dung, truy vấn gốc, chuỗi phím, tên tệp, đường dẫn và địa chỉ kho. Nghiên cứu qua nhiều ngày cần sự đồng ý và thời hạn giữ đã thông báo. Ghi riêng dữ liệu thiếu và người rút. Theo hồ sơ 05, gộp hoặc ẩn nhóm dưới 20 người hay thiết bị độc lập khi chia sẻ bảng tổng hợp.
+**Dữ liệu đo** — V1 đề xuất giữ thống kê cá nhân và chẩn đoán trong máy. Gói hỗ trợ có bản xem trước, chỉ ghi phiên bản, mã tác vụ/lỗi, thời lượng và nhóm cấu hình cần thiết. Loại nội dung, truy vấn gốc, chuỗi phím, tên tệp, đường dẫn và địa chỉ kho. Nghiên cứu qua nhiều ngày cần sự đồng ý và thời hạn giữ đã thông báo. Ghi riêng dữ liệu thiếu và người rút. Theo hồ sơ 05, gộp hoặc ẩn nhóm dưới 20 người hay thiết bị độc lập khi chia sẻ bảng tổng hợp. Quyết định 02/12: về sau app gửi số lần dùng từng chức năng về trang quản lý **khi người dùng đồng ý**, hỏi một lần, chỉ mã chức năng và con số theo lô tuần có xem trước; V1 chỉ ghi trên máy ([đặc tả 02/12 §10](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#thong-ke)).
 
 Thử nghiệm Node/ICU trong 04 cung cấp mẫu tái hiện Unicode. Cần chạy trên bản Lilikan đóng gói để xác nhận editor, bộ gõ, lưu, xuất và hiệu năng. *Căn cứ nghiệm thu — hồ sơ 03 §2–4, 04 §3 và §5, 05 §2–5.*
 
