@@ -6,7 +6,7 @@
 
 **Phạm vi.** Đây là đề xuất chia nhóm bảng để chuẩn bị viết DDL. Tài liệu chốt ai sở hữu bảng nào, bảng nằm ở tệp nào, tham chiếu nào được phép, và cơ chế nào giữ dữ liệu đứng yên khi bật tắt mô-đun. Kiểu cột, chỉ mục và ràng buộc chi tiết viết ở bước DDL theo từng nhóm. Khi đề xuất được duyệt, cập nhật các tài liệu ở dòng **Ảnh hưởng đến**.
 
-**Cập nhật 02/12 15:58.** XN-01–05 đã áp theo đề xuất trong [Thiết kế SQLite](Lilikan-Thiet-ke-SQLite-2026-12-02.md). Tên bảng ở §3–4 khớp DDL trong thư mục [sqlite](sqlite/README.md); danh sách chính xác luôn là `sqlite/so_chu_so_huu.toml`.
+**Cập nhật 02/12 15:58.** XN-01–05 đã được tác giả chốt 02/12 (§12) và áp trong [Thiết kế SQLite](Lilikan-Thiet-ke-SQLite-2026-12-02.md). Tên bảng ở §3–4 khớp DDL trong thư mục [sqlite](sqlite/README.md); danh sách chính xác luôn là `sqlite/so_chu_so_huu.toml`.
 
 **Nguồn đã đọc.** 09 (danh mục mô-đun, hợp đồng dùng chung, N1–N6), 10 §1, 11 §4–6, 12, 15 §2–3, §6, 17 §1–7, ERD §1–15, đặc tả 01–02/12 §5–11, các bảng F3, F6, F7, F8, F9, A10, A13, A16–A18 trên canvas.
 
