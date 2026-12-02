@@ -8,7 +8,7 @@
   - Lộ trình ghép và bảng thu gọn khối ở A1.2 trên canvas *Lilikan · Thiết kế UI/UX*
 - **Bản sửa của** Không có.
 
-**Cập nhật đối chiếu** 2026-11-30 22:40 (UTC+07:00). [Quyết định 26–30/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-30) · [Đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md). Mốc trước: 2026-11-24 09:26. [Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) · [Tổng hợp 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md).
+**Cập nhật đối chiếu** 2026-12-02 10:27 (UTC+07:00). [Quyết định 01–02/12](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-12-02) · [Đặc tả 02/12](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md): Q-01–Q-04, Q-06, Q-08–Q-10 và D-12 đã chốt; V-28, V-29 có thiết kế dữ liệu. Mốc trước: 2026-11-30 22:40 (UTC+07:00). [Quyết định 26–30/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-30) · [Đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md). Mốc trước: 2026-11-24 09:26. [Quyết định 24/11](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) · [Tổng hợp 21–24/11](Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md).
 
 Gom các việc còn mở tính đến 30/11, gồm thiết kế trên canvas, tài liệu hiện hành, quyết định của tác giả và việc trên repo.
 
@@ -25,15 +25,15 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 
 | Mã | Câu hỏi | Chặn | Nguồn |
 |---|---|---|---|
-| Q-01 | Đánh số Chương mặc định: liên tục cả Truyện (như A0) hay mỗi Quyển bắt đầu từ 1? Cả hai vẫn là tùy chọn | V-04, D-01 | Đặc tả dữ liệu §10.1 |
-| Q-02 | Chương trống để lâu: giữ mãi hay gợi ý dọn khi đóng Truyện? | D-01 | §10.2 |
-| Q-03 | “Tuyến” có là phạm vi riêng bên cạnh Chính thống / Giả định không? | V-08, D-07 | §10.3 |
-| Q-04 | Gộp chỉ cho tuyến Dạng 2, hay cả nhánh giả định khi hồ sơ khớp? | V-08, D-07 | §10.4 |
+| Q-01 | Đánh số Chương mặc định: liên tục cả Truyện (như A0) hay mỗi Quyển bắt đầu từ 1? Cả hai vẫn là tùy chọn **Đã chốt 02/12** ([mục 3.3](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so)) | V-04, D-01 | Đặc tả dữ liệu §10.1 |
+| Q-02 | Chương trống để lâu: giữ mãi hay gợi ý dọn khi đóng Truyện? **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | D-01 | §10.2 |
+| Q-03 | “Tuyến” có là phạm vi riêng bên cạnh Chính thống / Giả định không? **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | V-08, D-07 | §10.3 |
+| Q-04 | Gộp chỉ cho tuyến Dạng 2, hay cả nhánh giả định khi hồ sơ khớp? **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | V-08, D-07 | §10.4 |
 | Q-05 | Có cần hợp nhất nhánh lịch sử 22/11 để ghi quan hệ commit? Báo cáo đã có trong mục phát triển. | Theo dõi nhánh cũ | Repo |
-| Q-06 | Bản chính tự động xác định “mới nhất” theo lúc tạo, lúc sửa hay mốc đủ điều kiện nào? Thử cả sửa bản cũ, tạo bản trắng và đổi nhánh. | D-04 | BS-09/10 |
-| Q-08 | Lời nhắc thêm gói theo thể loại dùng chung chính sách Để sau/Bỏ gợi ý hay có vòng đời riêng? | D-05, V-05 | BS-07/08 |
-| Q-09 | Thái độ hai nửa cạnh của quan hệ Wiki ở Cơ bản (như hiện nay) hay chuyển sang Nâng cao? Nếu chuyển, sửa A10 theo | V-27, D-21 | [Đặc tả 30/11 §7](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18) |
-| Q-10 | Hồ sơ Wiki: mục đã thêm nhưng còn trống có thu gọn thành một dòng tiêu đề không? | V-25 | [Đặc tả 30/11 §1](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a15) |
+| Q-06 | Bản chính tự động xác định “mới nhất” theo lúc tạo, lúc sửa hay mốc đủ điều kiện nào? Thử cả sửa bản cũ, tạo bản trắng và đổi nhánh. **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | D-04 | BS-09/10 |
+| Q-08 | Lời nhắc thêm gói theo thể loại dùng chung chính sách Để sau/Bỏ gợi ý hay có vòng đời riêng? **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | D-05, V-05 | BS-07/08 |
+| Q-09 | Thái độ hai nửa cạnh của quan hệ Wiki ở Cơ bản (như hiện nay) hay chuyển sang Nâng cao? Nếu chuyển, sửa A10 theo **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | V-27, D-21 | [Đặc tả 30/11 §7](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18) |
+| Q-10 | Hồ sơ Wiki: mục đã thêm nhưng còn trống có thu gọn thành một dòng tiêu đề không? **Đã chốt 02/12** ([mục 7](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo)) | V-25 | [Đặc tả 30/11 §1](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a15) |
 
 **Q-07 · Đã chốt ngày 24/11.** Thêm Quyển tạo Quyển trống. Gom Chương vào Quyển là lệnh riêng với Quyển đã có hoặc Quyển mới. Giữ việc ghép, xem trước và hoàn tác theo V-02/D-01. [BS-05 và quyết định 61](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24).
 
@@ -66,17 +66,17 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Mã | Việc | Bảng nguồn | Trạng thái | Đợt |
 |---|---|---|---|---|
 | V-18 | Trang danh sách Wiki, trang Ý tưởng riêng và Cần xử lý. Trang Chi tiết Wiki dùng A9 đã có trong A0. | M03, A9 | Chờ ghép | 2 |
-| V-19 | Tìm kiếm (P08) | M06 | Đã đặc tả P08. Chờ ghép A0, thuộc V1 Bước 6 | 2 |
+| V-19 | Tìm kiếm (P08) | M06 | Đã đặc tả P08. Chờ ghép A0 (phần nền N5) | 2 |
 | V-20 | Ý tưởng, Wiki, Timeline dạng mô-đun đầy đủ | M03–M05c | Chưa | 3 |
-| V-21 | Ngôn ngữ & đối chiếu, Hành trình viết | M07, M08 | Sau V1 | 4 |
+| V-21 | Ngôn ngữ & đối chiếu, Hành trình viết | M07, M08 | Chưa chia phạm vi (M10, M8 ở 09) | 4 |
 | V-22 | Trạng thái khó: lỗi lưu, chỉ đọc, kho trống | Trạng thái | Ghép theo từng mục | theo mục |
 | V-23 | Duyệt nhanh Wiki và Ý tưởng | P06, P05/P04, đặc tả màn P01 | Đã đặc tả. Chờ ghép, kiểm biên danh sách và lỗi lưu | 2 |
 | V-24 | Nhãn trạng thái Chương | A1.2 #62, P01/P02, DLK-15/18 | Đã chốt sáu nhãn và cơ chế hiển thị. Còn ba nhãn mặc định cụ thể, thiếu nhãn bật phía trước và nghiệm thu với lịch sử đăng | 2 |
 | V-25 | Soạn hồ sơ Wiki: tạo trang trống, tab Wiki, Mục Wiki theo nhãn, Bản thảo / Điền trường | A15 | Đã thiết kế. Chờ ghép A0 | 2 |
 | V-26 | Lịch hư cấu, gắn thời gian vào cảnh, Timeline theo thời gian thế giới, sự kiện lặp, thời gian đặc biệt | A16, A17 | Đã thiết kế. Chờ ghép Timeline và cột công cụ A0 | 3 |
 | V-27 | Quan hệ Wiki × Wiki: năm sơ đồ, hai mức, suy ra và kiểm tra; tab Quan hệ trong hồ sơ | A18 | Đã thiết kế. Chờ ghép A0 và A9, chờ Q-09 | 3 |
-| V-28 | Bản đồ sinh từ dữ liệu nơi chốn (giáp theo hướng, vùng trung tâm, địa hình ngăn cách) | A18 nơi chốn | Chưa thiết kế | 4 |
-| V-29 | Kho ảnh tài sản bản đồ trong mục Ảnh, lưu trên máy | Ảnh | Chưa thiết kế. Đi cùng D-12 | 4 |
+| V-28 | Bản đồ sinh từ dữ liệu nơi chốn (giáp theo hướng, vùng trung tâm, địa hình ngăn cách) | A18 nơi chốn | Dữ liệu giáp ranh có đề xuất (F8 mục 7, [§6](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)); trình vẽ chưa thiết kế | 4 |
+| V-29 | Kho ảnh tài sản bản đồ trong mục Ảnh, lưu trên máy | Ảnh | Quy tắc đã chốt cùng D-12 ([§8](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#anh)); màn chưa vẽ | 4 |
 
 ### 2.3. Thu gọn khối
 
@@ -127,7 +127,7 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 | D-09 | 10 · DLK-15, 17 · §5.5 | Nhiều đích đăng, trạng thái theo đích, số Chương lúc đăng | BS-13 | 2 |
 | D-10 | 09 · 02, 03 · ED-06 | Đã cập nhật 4 chế độ viết và thanh nổi ở ED-02/06. Còn chi tiết tab, khung và ray theo khả năng đã giao | 22/11 §2 | 2 |
 | D-11 | 09 · Kiểm tra › Thành phần văn bản | Đã ghi tỷ lệ và độ phủ ở Cơ bản, gợi ý tự động ở Nâng cao. Còn bộ định dạng vai trò A14 và ghép ray | BS-21 | 2 |
-| D-12 | 09, 10, 11, 16, 17 | Danh mục Ảnh, siêu dữ liệu và lối quản lý. Nền ảnh nhúng và lưu byte ảnh đã có | BS-23 | 3 |
+| D-12 | 09, 10, 11, 16, 17 | Danh mục Ảnh, siêu dữ liệu và lối quản lý. Nền ảnh nhúng và lưu byte ảnh đã có. **Đã chốt 02/12** và ghi vào 09, 10 DLK-04 ([§8](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#anh)) | BS-23 | 3 |
 | D-13 | 09 · 05 §2, 16 | Đã dẫn 6 kiểu trình bày và lý do khả dụng ở 09/P07. Ca thử và ghép Timeline cột theo V-09 | 22/11 §2 | 3 |
 | D-14 | 09 · 04, 05, 16 | Icon gắn mục (106 icon, 9 nhóm, bảng chọn F24) | 22/11 §2 | 3 |
 | D-15 | 09 · 04 | Duyệt Wiki sau Chương, lượt, R01–R25 gồm điểm kết thúc và 8 mục lớn của hồ sơ | 22/11 §2 | 3 |

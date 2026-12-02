@@ -2,7 +2,9 @@
 
 **Thứ tự giao việc và điều kiện chuyển giai đoạn · 19/11/2026**
 
-Tài liệu chuyển [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) thành công việc có đầu ra và phụ thuộc. Dùng hợp đồng lưu trữ ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md), công nghệ ở [12 · Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) và phụ thuộc mô-đun ở [09 · Đặc tả tám mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md). Ước tính thời gian theo người làm và phạm vi bản giao. Đối chiếu trạng thái đầu việc với repo và bằng chứng thực tế khi khởi động.
+Tài liệu chuyển [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) thành công việc có đầu ra và phụ thuộc. Dùng hợp đồng lưu trữ ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md), công nghệ ở [12 · Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) và phụ thuộc mô-đun ở [09 · Đặc tả mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md). Ước tính thời gian theo người làm và phạm vi bản giao. Đối chiếu trạng thái đầu việc với repo và bằng chứng thực tế khi khởi động.
+
+**Phạm vi phát hành chưa chia (02/12).** Các giai đoạn dưới đây giữ làm quy trình (xác định, thiết kế nền, luồng chạy thật, thử với tác giả, bán, mở rộng). Tính năng của từng giai đoạn chờ phần chia phạm vi trên [danh mục mô-đun ở 09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun).
 
 ## 1. Hai nhóm công việc và người chịu trách nhiệm
 
@@ -20,19 +22,19 @@ Mỗi đầu việc cần người sở hữu, người phối hợp, đầu ra 
 
 | Giai đoạn | Phát triển sản phẩm và website | Việc ngoài phát triển chạy cùng đợt | Điều kiện chuyển tiếp |
 | --- | --- | --- | --- |
-| **0 · Xác định bản đầu** | Cụ thể hóa phạm vi Windows V1, hai đường vào vùng viết, dữ liệu tối thiểu và kết quả cần đo theo 12–13. Kiểm kê repo và dữ liệu mẫu. | Xác định người quyết định, mức chi, tệp thử và người có thể tuyển. Bắt đầu rà tên, quyền mã và chủ thể phát hành. | Có phạm vi bản đầu, danh sách ca dùng, bản hỗ trợ và đầu ra cần kiểm. |
+| **0 · Xác định bản đầu** | Chia phạm vi bản đầu trên danh mục mô-đun, hai đường vào vùng viết, dữ liệu tối thiểu và kết quả cần đo theo 12–13. Kiểm kê repo và dữ liệu mẫu. | Xác định người quyết định, mức chi, tệp thử và người có thể tuyển. Bắt đầu rà tên, quyền mã và chủ thể phát hành. | Có phạm vi bản đầu, danh sách ca dùng, bản hỗ trợ và đầu ra cần kiểm. |
 | **1 · Thiết kế nền** | Thiết kế Document, hợp đồng ghi SQLite và bộ tệp dự án theo 10. Làm song song UX, bản thử Tiptap/ProseMirror theo 12, từ điển sự kiện và quy tắc UI. Chuẩn bị build nội bộ. | Rà quyền thành phần theo stack và extension, phương án phát hành, kênh hỗ trợ và nội dung giới thiệu. | Thống nhất dữ liệu, lệnh và trạng thái lưu/sao lưu. Editor vượt qua mẫu gõ trọng yếu. |
 | **2 · Có luồng viết chạy thật** | Tạo nháp → viết → ghi SQLite → đóng → Viết tiếp. Nối UI, bộ đo cục bộ, thử lỗi ghi và xuất chương. Làm ca chụp bộ tệp từ mốc đã ghi bền. | Quan sát tác giả trên công cụ hiện tại. Chuẩn bị trang giới thiệu và tuyển người thử. | Có bản cài nội bộ thực hiện trọn luồng, báo đúng trạng thái và kiểm được bản đã lưu. |
-| **3 · Chuẩn bị beta** | Hoàn thiện thư viện, nhập–xuất dự án, sao lưu cuối phiên/tạo bù đầu phiên, phục hồi, tìm văn bản cục bộ, giao diện Việt–Anh, chẩn đoán và trang tải thử. Kiểm trên máy sạch. | Hoàn thiện hướng dẫn, quyền riêng tư, quyền với gói cài, kế hoạch nghiên cứu và hỗ trợ. | Dựng được SQLite từ bộ tệp trong thư viện trống, giữ nội dung, ID, quan hệ, mốc và tài nguyên. Thử ngắt lúc lưu lẫn lúc sao lưu. Có bản cài và nơi nhận lỗi. |
-| **4 · Beta và chỉnh trải nghiệm** | Sửa điểm nghẽn qua nhiệm vụ thật. So số đo trước/sau. Thử tra ngữ cảnh theo chương ở phạm vi hẹp. Chuẩn bị kỹ thuật giao dịch ở môi trường thử khi chính sách bán đã rõ. | Tuyển và theo dõi người dùng có đồng ý, đo quay lại, thử mức giá, chốt người bán/kênh, điều khoản, chứng từ và hỗ trợ. | Có bằng chứng tác giả dùng lại, chi phí phục vụ, phạm vi bản bán và kết quả rà các việc áp dụng cho kênh bán. |
+| **3 · Chuẩn bị beta** | Hoàn thiện phần đã chia cho beta, phục hồi vào thư viện trống, chẩn đoán và trang tải thử. Kiểm trên máy sạch. | Hoàn thiện hướng dẫn, quyền riêng tư, quyền với gói cài, kế hoạch nghiên cứu và hỗ trợ. | Dựng được SQLite từ bộ tệp trong thư viện trống, giữ nội dung, ID, quan hệ, mốc và tài nguyên. Thử ngắt lúc lưu lẫn lúc sao lưu. Có bản cài và nơi nhận lỗi. |
+| **4 · Beta và chỉnh trải nghiệm** | Sửa điểm nghẽn qua nhiệm vụ thật. So số đo trước/sau. Chuẩn bị kỹ thuật giao dịch ở môi trường thử khi chính sách bán đã rõ. | Tuyển và theo dõi người dùng có đồng ý, đo quay lại, thử mức giá, chốt người bán/kênh, điều khoản, chứng từ và hỗ trợ. | Có bằng chứng tác giả dùng lại, chi phí phục vụ, phạm vi bản bán và kết quả rà các việc áp dụng cho kênh bán. |
 | **5 · Dùng thử công khai và bán giới hạn** | Hoàn thiện trang bán, tải, giao quyền, kiểm quyền dùng trong app nếu có, đổi máy, hoàn tiền và cập nhật. Thử trọn vòng bằng cấu hình thật. | Công bố giá, phạm vi quyền, chính sách cập nhật, hỗ trợ và hoàn tiền theo kết quả đã duyệt. Theo dõi giao dịch, chi phí, phản hồi và kỳ hạn cam kết. | Mua, nhận quyền, mở app, xuất dữ liệu và hoàn tiền hoạt động đúng. Có người trực hỗ trợ và khả năng dừng một bản phát hành. |
-| **6 · Mở rộng** | Chọn các luồng Wiki, Timeline, Hành trình viết, đối chiếu bản dịch, Git/remote, định dạng bổ sung hoặc AI theo bằng chứng. Mở nền tảng theo 12. | Mở kênh, thị trường hoặc gói mới cùng việc rà nghĩa vụ và chi phí duy trì. | Mỗi phần mở rộng có ca dùng, nguồn lực, mô hình dữ liệu và tiêu chí riêng. |
+| **6 · Mở rộng** | Thêm mô-đun hoặc tính năng chưa có trong bản đã phát hành, Git/remote, định dạng bổ sung hoặc AI theo bằng chứng. Mở nền tảng theo 12. | Mở kênh, thị trường hoặc gói mới cùng việc rà nghĩa vụ và chi phí duy trì. | Mỗi phần mở rộng có ca dùng, nguồn lực, mô hình dữ liệu và tiêu chí riêng. |
 
 Trang giới thiệu có thể chuẩn bị ở giai đoạn 1–2. Trang tải mở khi có bản cài đủ điều kiện cho nhóm người dùng tương ứng. Trang mua được thiết kế cùng quyết định gói bán ở giai đoạn 3–4, rồi mở giao dịch ở giai đoạn 5.
 
-**Liên hệ với năm đợt mô-đun ở [09](Lilikan-09-Dac-ta-8-mo-dun.md).** Đợt nền của 09 đi vào giai đoạn 1–2 ở đây. Tìm văn bản thuộc giai đoạn 3. Giai đoạn 4 có thể thử tra ngữ cảnh hẹp. Các luồng Ý tưởng, Wiki, Timeline, Hành trình viết và Đối chiếu có thể làm nguyên mẫu nội bộ theo phụ thuộc. Đưa ra bản giao theo phạm vi từng mốc ở 13.
+**Liên hệ với mô-đun ở [09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun).** Phần nền N1–N6 đi vào giai đoạn 1–2. Mỗi mô-đun phát triển độc lập theo đồ thị phụ thuộc ở 09 và có thể làm nguyên mẫu nội bộ bất cứ lúc nào sau khi phần nền có hợp đồng. Mô-đun nào có trong bản nào sẽ chia sau.
 
-Phạm vi phát hành lấy từ [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md). Phần nền cần có trước beta với thư viện thật gồm thử ghi bền, FTS văn bản, tạo gói theo phạm vi và phục hồi trên kho trống. Khung phụ, công cụ Toàn Thư viện và quản lý nhiều đích đăng đi theo đợt sau nền. [16 · Phạm vi vỏ](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
+Phần nền cần có trước khi dùng với thư viện thật gồm thử ghi bền, FTS văn bản, tạo gói theo phạm vi và phục hồi trên kho trống. [16 · Phạm vi vỏ](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
 
 ## 3. Công việc phát triển và phụ thuộc cụ thể
 
@@ -82,7 +84,7 @@ PT-12 và kiểm thử bắt đầu từ bản nội bộ. Mỗi tính năng đ�
 
 PT-03 dùng danh mục ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) và hợp đồng ghi, vị trí Doc, cấu hình, sao lưu ở [17 · Thiết kế hợp nhất lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Báo **Đã lưu trên máy** theo mốc giao dịch SQLite đã ghi bền. Bộ tệp dự án tự cập nhật cuối phiên hoặc tạo bù ở đầu phiên sau, với mốc và trạng thái riêng. Nhập vào kho đã có dùng xem trước và xử lý chênh lệch. Chỉ mục dựng lại từ dữ liệu đã kiểm khi nhập.
 
-Thiết kế định dạng bộ tệp theo yêu cầu phục hồi và trao đổi của V1. Git theo từng Document và đồng bộ nhiều thiết bị có ca tương thích riêng khi mở phạm vi đó.
+Thiết kế định dạng bộ tệp theo yêu cầu phục hồi và trao đổi; mỗi mô-đun có bộ ghi gói riêng. Git theo từng Document và đồng bộ nhiều thiết bị có ca tương thích riêng khi mở phạm vi đó.
 
 Đầu ra của PT-03 gồm các phần sau.
 
@@ -113,7 +115,7 @@ Ví dụ, sự kiện lưu hoàn tất lấy từ kết quả ghi bền của kh
 | Dữ liệu | Nơi ghi đề xuất | Ai xem và công cụ ban đầu | Quy tắc đi kèm |
 | --- | --- | --- | --- |
 | Số chữ/tiếng hiện tại của tài liệu | Tính từ revision đang dùng, cache cùng phiên bản thuật toán nếu cần | Tác giả thấy ngay ở editor | Sau IME hoàn tất. Phân biệt gõ, dán, nhập và undo/redo khi tính sản lượng |
-| Nhật ký viết và thói quen | Cơ sở dữ liệu cá nhân ở vùng dữ liệu ứng dụng, bên ngoài kho tác phẩm theo dõi Git | Tác giả. Màn hình tối thiểu hoặc xuất bảng trước, biểu đồ sau | Có tùy chọn tạm dừng, xóa, xuất và chính sách sao lưu riêng |
+| Nhật ký viết và thói quen | Cơ sở dữ liệu cá nhân ở vùng dữ liệu ứng dụng, bên ngoài kho tác phẩm theo dõi Git | Tác giả. Màn hình tối thiểu hoặc xuất bảng trước, biểu đồ sau | Có tùy chọn tạm dừng, xóa, xuất. Vào bản sao lưu kho thành tệp riêng, mặc định bật (02/12) |
 | Tốc độ, lỗi, ghi/khôi phục và tìm | Kho chẩn đoán local tách quyền và thời hạn giữ khỏi nhật ký cá nhân | QA trên máy thử. Tác giả có bản xem trước khi chủ động gửi | Thu thập trường cho phép. Mã lỗi được làm sạch. Bộ đo có thể giảm ghi khi nghẽn và phải báo phần thiếu |
 | Kết quả benchmark và nghiệm thu | Hồ sơ build của dự án với báo cáo dạng bảng, phiên bản, máy và tập dữ liệu | Nhóm phát triển và QA | Mẫu số, lỗi, hủy, dữ liệu thiếu và phương pháp tính đi cùng kết quả |
 | Quay lại và dùng lại trong beta | Hồ sơ nghiên cứu giới hạn truy cập, lấy từ mẫu có đồng ý, nhật ký thử tự nguyện hoặc gói tổng hợp đã xem trước | Người phụ trách sản phẩm/nghiên cứu | Có D0, cửa sổ D7–13/D28–34, người đủ thời hạn, rút tham gia và thiếu quan sát |
@@ -131,7 +133,7 @@ Lựa chọn vật lý ở PT-03 có thể là một kho chẩn đoán riêng v�
 - Tìm có TT-01, TT-02 và bộ truy vấn TT-12 ngay khi ra mắt. Thêm TT-03 khi có tra ngữ cảnh.
 - ĐO-01 kiểm chi phí và độ tin cậy của bộ ghi từ luồng đầu, sau đó mở rộng theo sự kiện mới.
 
-V1 dùng số đo cục bộ theo đề xuất của hồ sơ 05. Quyết định thu thập từ nhiều máy qua mạng cần mục đích, quyền gửi, dữ liệu cho phép, nơi nhận và vận hành riêng. Với nhóm thử, có thể tổng hợp bảng từ người tự nguyện gửi sau khi xem trước. Thiết kế màn hình thống kê dựa trên các chỉ số đã có câu hỏi sử dụng rõ.
+Số đo dùng cục bộ theo đề xuất của hồ sơ 05. Quyết định thu thập từ nhiều máy qua mạng cần mục đích, quyền gửi, dữ liệu cho phép, nơi nhận và vận hành riêng. Mục đích đã chốt 02/12: biết chức năng nào dùng nhiều, dùng ít. Dữ liệu cho phép, cách hỏi đồng ý, lô gửi và hàng đợi theo [đặc tả 02/12 §10](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#thong-ke); nơi nhận, hạn giữ và trang quản lý còn mở. Nhật ký viết và thói quen vào bản sao lưu kho thành tệp riêng theo §9 của đặc tả đó. Với nhóm thử, có thể tổng hợp bảng từ người tự nguyện gửi sau khi xem trước. Thiết kế màn hình thống kê dựa trên các chỉ số đã có câu hỏi sử dụng rõ.
 
 ## 6. Website, bản thử và giao dịch
 
@@ -204,7 +206,7 @@ Chủ dự án có thể làm NP-01, NP-06–10 trong khi kỹ thuật làm nề
 | --- | --- | --- |
 | Chuẩn bị | Luồng viết, UX, Document, editor, hợp đồng ghi và phép đo | Rà quyền/tên, chuẩn bị mẫu, tìm người thử |
 | Luồng đầu | UI và logic tạo nháp, lưu, mở lại, đo local, xuất và thử lỗi | Nội dung web, tổ chức hỗ trợ, quan sát cách viết hiện tại |
-| Beta | Nhập, sao lưu/phục hồi, tìm, bản cài và sửa UX | Trang tải, tuyển người, giấy tờ theo luồng dữ liệu và chính sách bán |
+| Beta | Phần đã chia cho beta, bản cài và sửa UX | Trang tải, tuyển người, giấy tờ theo luồng dữ liệu và chính sách bán |
 | Bán | Khóa chất lượng, luồng dùng thử, thanh toán/cấp quyền, đổi máy và hoàn tiền | Giá/điều khoản, kế toán, hướng dẫn, nội dung giới thiệu và hỗ trợ |
 
 ## 9. Cách ghi nhận tiến độ và việc bắt đầu ngay
@@ -224,7 +226,7 @@ Mỗi công việc dùng các trạng thái **Chưa làm**, **Sẵn sàng**, **�
 
 Trong đợt làm đầu tiên, mở đồng thời PT-01–04, định nghĩa phép đo của PT-07, NP-01–03 và chuẩn bị NP-07. Khi hợp đồng và bản thử editor đủ rõ, triển khai luồng **tạo nháp → viết → ghi SQLite → đóng → Viết tiếp → xuất chương**, gắn số đo và kiểm lỗi trong cùng luồng. Hoàn thiện sao lưu cuối phiên/tạo bù, nhập phục hồi và tìm cục bộ trước beta.
 
-Thứ tự triển khai này ưu tiên chứng minh lời hứa “Mở Lilikan là có thể viết ngay” trong bản cài có thể phục hồi. Quy mô Wiki/Timeline, ngày mở bán và thời lượng từng giai đoạn được quyết định theo kết quả cùng nguồn lực thực có.
+Thứ tự triển khai này ưu tiên chứng minh lời hứa “Mở Lilikan là có thể viết ngay” trong bản cài có thể phục hồi. Mô-đun có trong từng bản, ngày mở bán và thời lượng từng giai đoạn được quyết định theo kết quả cùng nguồn lực thực có.
 
 ## 10. Căn cứ và các lựa chọn đề xuất
 
@@ -233,7 +235,7 @@ Các mã PT, WEB và NP định danh đầu việc. Mã ED, NN và các chỉ s�
 | Nơi đối chiếu | Nội dung |
 | --- | --- |
 | [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) | Phạm vi, kịch bản 24 tuần, nhân sự, chi phí, thị trường và điều kiện phát hành |
-| [09 · Đặc tả tám mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md) và [11 · Phân loại dữ liệu và trạng thái](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) | Phụ thuộc mô-đun và bên ghi/đọc dữ liệu |
+| [09 · Đặc tả mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md) và [11 · Phân loại dữ liệu và trạng thái](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) | Phụ thuộc mô-đun và bên ghi/đọc dữ liệu |
 | [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) | Hợp đồng SQLite, bộ tệp dự án và ca phục hồi |
 | [12 · Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) | Stack Windows, nền tảng và mục tiêu kiểm thử |
 | [03 · Soạn thảo và nghiệm thu](https://chatgpt.com/library?file_id=libfile_ce2e40e962748191a5c7e688a27ffe10&account_id=personal) | ED-05/08 cho lưu và schema, ED-09 cho neo, ED-12 cho phục hồi, các ca KT-ED |

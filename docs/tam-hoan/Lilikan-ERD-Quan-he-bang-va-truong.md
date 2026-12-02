@@ -910,6 +910,16 @@ erDiagram
 | `local_activity_sessions` | PK `session_id`, `usage_session_id?`, `session_kind`, `source_code`, mốc UTC, ngày/múi giờ gốc, phiên bản quy tắc, lý do kết thúc | FK tự nối khi phiên viết có phiên sử dụng. Phạm vi lúc làm và Doc có thể kèm ID yếu theo lựa chọn của tác giả. |
 | `local_activity_spans` | PK `(session_id, span_no)`, hai biên UTC, thời lượng đo được, múi giờ/độ lệch, khu vực và loại hoạt động | FK tới phiên. Dùng để tính hợp thời gian tương tác và chia theo ngày khi đủ biên. |
 | `local_writing_counts` | PK đề xuất `(session_id, batch_seq, item_no)`, ngày hoặc lát thời gian, loại giao dịch, số thêm/bỏ, `count_rule_version` | FK tới phiên. Ghi các số đã gộp bằng khóa lô bền qua thử lại. ID Doc/phiên bản có thể giữ ở dạng tham chiếu yếu. |
+| `local_daily_totals`‡ | PK `(day, scope_kind, scope_id?)`, phút tích cực, chữ thêm/bỏ, số phiên, `hour_hist` 24 ô, `count_rule_version` | Nhận phần gộp từ `local_activity_spans` khi quá hạn giữ chi tiết (mặc định 12 tháng). Giữ mãi. |
+| `local_goals`‡ | PK `goal_id`, cách đo, phạm vi, chỉ tiêu, trạng thái | Mục tiêu theo HTV-05. |
+| `local_goal_periods`‡ | PK `(goal_id, period_no)`, biên kỳ, chỉ tiêu hiệu lực, tạm dừng | FK tới `local_goals`. Đổi chỉ tiêu tạo kỳ mới, giữ lịch sử kỳ trước. |
+| `local_milestones`‡ | PK `milestone_id`, tên, phạm vi (cá nhân hoặc Truyện), mốc, ẩn | Cột mốc HTV-03. |
+| `local_pins`‡ | PK `(pin_kind, target_id)`, thứ tự | Ghim mục tiêu, cột mốc, tóm tắt lên Thư viện (HTV-07). |
+| `local_session_notes`‡ | PK `(session_id, note_no)`, nội dung, mốc | FK tới phiên. Ghi chú kết phiên. |
+| `local_manual_entries`‡ | PK `entry_id`, ngày, thời lượng, loại việc, phạm vi, ghi chú | Việc ghi tay ngoài Soạn thảo (HTV-02). |
+| `local_journal_prefs`‡ | Khóa đơn, giữ chi tiết, chuỗi ngày (bật, cách tính, ngày nghỉ), sao lưu nhật ký | Tùy chọn nhật ký; đi theo tệp nhật ký trong bản sao lưu. |
+
+‡ Bổ sung 02/12 theo [đặc tả 02/12 §9, §11](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#du-lieu). Nhật ký cá nhân (các bảng `local_activity_*`, `local_writing_counts` và các bảng ‡) vào bản sao lưu kho thành tệp riêng khi tác giả bật, không theo gói chia sẻ. Thống kê dùng chức năng nằm ở `usage.sqlite3` theo máy: `usage_feature_daily` PK `(day, feature_key, entry_key)`, `usage_feature_totals` PK `feature_key`, `telemetry_state`, `telemetry_outbox`; không sao lưu.
 
 Số liệu cá nhân được ghi theo lựa chọn ở phạm vi làm việc. Mục tiêu, ghi chú và cột mốc cá nhân thuộc DLK-19. Tiến độ và lần đăng chính thức đọc từ mục 10. Thời kỳ sao lưu đi theo vòng đời làm việc của lõi, với dấu độ phủ ở mục 12.
 
@@ -1030,7 +1040,7 @@ flowchart TB
 | Cây nội dung → tài nguyên → file | `asset_id → records/assets/*.jsonl → assets/<prefix>/<sha256>` | Đủ byte, đúng độ dài/hash. Quan hệ bắt buộc được kiểm trước khi công bố gói đầy đủ. |
 | Gói chọn phần → đích bên ngoài | Bộ ID có loại trong kê khai đích ngoài phạm vi | Nếu loại cho phép, lưu dấu tham chiếu để đối chiếu khi đích xuất hiện. Các FK bắt buộc của head, revision và ảnh phải thỏa khi dựng. |
 
-Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp liên kết và kiểm FK. Gói giữ nội dung nghiệp vụ của mô-đun hiện tắt, cấu hình thuộc phạm vi, vị trí Doc và tập revision đã đăng. Gói Quyển có giá trị cha cần để phục hồi. Gói Toàn Thư viện dùng cùng định dạng ở mốc nhất quán cho nhiều Truyện và mục Dùng chung, với đường phục hồi kho mới ở đợt sau nền. Cấu hình trên máy, nhật ký cá nhân, biên nhận vận hành, chỉ mục và chẩn đoán có các đường giữ riêng.
+Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp liên kết và kiểm FK. Gói giữ nội dung nghiệp vụ của mô-đun hiện tắt, cấu hình thuộc phạm vi, vị trí Doc và tập revision đã đăng. Gói Quyển có giá trị cha cần để phục hồi. Gói Toàn Thư viện dùng cùng định dạng ở mốc nhất quán cho nhiều Truyện và mục Dùng chung, với đường phục hồi kho mới. Cấu hình trên máy, nhật ký cá nhân, biên nhận vận hành, chỉ mục và chẩn đoán có các đường giữ riêng.
 
 ## 15. Các khóa cần kiểm trước khi chốt DDL
 
@@ -1050,4 +1060,4 @@ Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp
 
 - Nguồn chính cho tên bảng, ranh giới kho, mốc ghi bền, bộ đo và gói phục hồi. [Lilikan · Thiết kế lưu trữ hợp nhất](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
 - Căn cứ cho bảng neo, căn cứ quan hệ, lần kể, tham gia sự kiện và điểm rẽ đề xuất trong ERD. [17 · Thiết kế lưu trữ SQLite và sao lưu](https://chatgpt.com/library?file_id=libfile_aee3c7eaf9a08191b7df891aea09ebcc&account_id=personal)
-- Hành vi mô-đun và phạm vi nguồn dữ liệu. [09 · Đặc tả tám mô-đun](https://chatgpt.com/library?file_id=libfile_7c0f0320950481919c71ce5b200a3033&account_id=personal) · [10 · Dữ liệu và trạng thái cần lưu](https://chatgpt.com/library?file_id=libfile_82888a48960c81918325020069402e73&account_id=personal)
+- Hành vi mô-đun và phạm vi nguồn dữ liệu. [09 · Đặc tả mô-đun](https://chatgpt.com/library?file_id=libfile_7c0f0320950481919c71ce5b200a3033&account_id=personal) · [10 · Dữ liệu và trạng thái cần lưu](https://chatgpt.com/library?file_id=libfile_82888a48960c81918325020069402e73&account_id=personal)

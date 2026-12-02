@@ -242,7 +242,7 @@ Các quyết định trên tiếp tục giữ những bất biến đã có tron
 |---|---|
 | **Hồ sơ sáng tác và cấu hình theo giai đoạn** | M01–M04; C01/C02/C06/C10; bổ sung C03 về quyển, C08 về trạng thái Chapter/Version, C09 về ranh giới Hành trình viết |
 | **Thiết kế hợp nhất lưu trữ và sao lưu** | M01; M02/M03 giữ theo §6.1; M04; C01/C02/C06; sau này chốt lưu cấu hình Volume, tiến độ/phát hành theo Chapter/Version |
-| **09 · Đặc tả tám mô-đun** | Thư viện: C01/C02/C03; Timeline: M02/C06; Wiki: M03; Hành trình viết và tiến độ: C08/C09; tìm nội bộ: C10 |
+| **09 · Đặc tả mô-đun** | Thư viện: C01/C02/C03; Timeline: M02/C06; Wiki: M03; Hành trình viết và tiến độ: C08/C09; tìm nội bộ: C10 |
 | **16 · Bản đồ trang và điều hướng** | P02/P03: nháp trong truyện/quyển, Volume như đơn vị sáng tác có công cụ; P07: Timeline độc lập; P04/P05/P06: tìm nội bộ; lối tra/đổi trạng thái Chapter/Version không phụ thuộc P09 |
 
 Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bốn bản hợp nhất tiếp theo đã đưa C03, C08 và C09 vào đặc tả, hướng dẫn điều hướng, lưu trữ và hồ sơ sáng tác. Phạm vi kỹ thuật chi tiết và trạng thái còn mở tra ở [backlog](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md).
@@ -259,7 +259,7 @@ Bộ hiệu đính ban đầu phản ánh M01–M04, C01, C02, C06 và C10. Bố
 |---|---|---|
 | Khung chung | Bốn mục điều hướng. Trợ giúp ở Cài đặt. Có ô Sao lưu trên thanh trạng thái và lối tới Kho và sao lưu. | [A1.1–A1.2](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md) |
 | Thư viện | Kệ mặc định. Mở gần nhất là cách xếp theo phạm vi cập nhật ngày 24/11. Wiki lọc nguồn Riêng / Dùng chung, Timeline dùng chung ở Độc lập. | [A1.2 · 12–16, 31](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
-| Soạn thảo | Bốn chế độ viết, thanh nổi theo vùng chọn, một quyền sửa. Bố cục nhiều khung đi theo đợt giao tương ứng. | [P04](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#24-p04--soạn-thảo) |
+| Soạn thảo | Bốn chế độ viết, thanh nổi theo vùng chọn, một quyền sửa. Bố cục nhiều khung là Nâng cao của Soạn thảo. | [P04](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#24-p04--soạn-thảo) |
 | Hồ sơ Wiki và mệnh đề | Hồ sơ đầy đủ ở P06, dạng tham chiếu trong Studio. Mệnh đề có ID riêng ở Wiki Nâng cao. | [P06](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#32-p06--chi-tiết-wiki) · [A1.2 · 38–50](../phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md#21--đã-làm-sạch-ở-bước-này) |
 | Timeline | Kiểu trình bày và trục thời gian là hai lựa chọn riêng. Điều kiện xem theo mức và bước giao. | [P07](../phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md#33-p07--timeline) |
 
@@ -278,7 +278,7 @@ Phạm vi giao theo 13–15. Các chi tiết lưu trữ, quyền, đánh số, b
 | Mở gần nhất · A1.2 #64 | Cách xếp ở danh sách bản thảo, tính lần mở thành công trong khung chính. Khi có nhiều khung, mở lại bản thảo khôi phục bố cục và các khung phụ hợp lệ đi cùng Doc đó trên máy. **Viết tiếp** và lịch sử đọc của từng khung có hợp đồng riêng. |
 | Duyệt nhanh · V-23 | Có cho Chương, Wiki và Ý tưởng. Wiki mở từ danh sách ngoài Studio duyệt ở P06. Ý tưởng duyệt theo danh sách nguồn trong Studio khi hỗ trợ. Duyệt bằng thẻ dùng hàng đợi riêng. |
 
-Ba nhãn mặc định cụ thể, cách hiện khi thiếu nhãn bật phía trước, phạm vi sắp xếp Mở gần nhất ở danh sách Chương, đánh số mặc định, phạm vi Tuyến và gộp nhánh giả định vẫn cần xác nhận. Danh mục Ảnh theo D-12. Phạm vi giao đọc theo 13–15. [Tổng hợp 21–24/11](../phat-trien/Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+Ba nhãn mặc định cụ thể, cách hiện khi thiếu nhãn bật phía trước, phạm vi sắp xếp Mở gần nhất ở danh sách Chương, đánh số mặc định, phạm vi Tuyến và gộp nhánh giả định vẫn cần xác nhận. Danh mục Ảnh theo D-12. Đánh số, Tuyến, gộp nhánh giả định và danh mục Ảnh đã chốt ngày 02/12 ([mục XII](#quyet-dinh-2026-12-02)). Phạm vi giao đọc theo 13–15. [Tổng hợp 21–24/11](../phat-trien/Lilikan-Tong-hop-thao-luan-va-quyet-dinh-2026-11-21-24.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
 
 <a id="quyet-dinh-2026-11-30"></a>
 
@@ -296,4 +296,26 @@ Ba nhãn mặc định cụ thể, cách hiện khi thiếu nhãn bật phía tr
 | Tạo hồ sơ Wiki · 30/11 | Trang soạn thảo trống; tác giả mở Mục Wiki và chọn mục cần dùng. Mục chia theo nhãn: dùng chung cho mọi hồ sơ, hoặc riêng cho nhân vật, địa điểm, vật phẩm… | A15 · 09 WIKI-10 |
 | Bộ công cụ · 30/11 | 29 tính năng tùy chọn; Quan hệ trực tiếp là Cơ bản; thêm Quan hệ nâng cao, Nơi chốn, Lịch hư cấu, Nhiều lịch, Thời gian đặc biệt; sáu gói thể loại cập nhật | A10 · [Hồ sơ sáng tác §3.3](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md#33-đặc-thù-nội-dung-không-đồng-nghĩa-phương-pháp) |
 
-Còn chờ xác nhận: thái độ hai nửa cạnh ở Cơ bản hay Nâng cao (Q-09), thu gọn mục trống trong hồ sơ (Q-10). Lưu trữ chi tiết theo D-19, D-20, D-21. [Đặc tả 30/11](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+Còn chờ xác nhận: thái độ hai nửa cạnh ở Cơ bản hay Nâng cao (Q-09), thu gọn mục trống trong hồ sơ (Q-10). Cả hai đã chốt ngày 02/12 ([mục XII](#quyet-dinh-2026-12-02)). Lưu trữ chi tiết theo D-19, D-20, D-21. [Đặc tả 30/11](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
+
+<a id="quyet-dinh-2026-12-02"></a>
+
+## XII. Thiết kế và quyết định ngày 01–02/12/2026
+
+| Chủ đề | Quyết định | Nguồn |
+|---|---|---|
+| Bộ chọn và vùng canvas · 01/12 | Chọn một từ 4 lựa chọn trở lên dùng menu đổ xuống; 2–3 lựa chọn dùng nút đoạn. Mọi biểu đồ, sơ đồ, bảng, lưới cuộn ngang dọc và kéo được, giữ cỡ thật | A1.2 #70–71 · [đặc tả 02/12 §1](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quy-tac-giao-dien) |
+| Xóa Quyển · 02/12 | Quyển trống xóa ngay. Quyển có nội dung: mọi thứ về cấp Truyện, giữ ID, dữ liệu, liên kết; Chương hiện đúng chỗ cũ thành Chương ngoài Quyển; mốc gọi theo biên Quyển đổi thành biên Chương; mức Nâng cao riêng của Quyển chỉ ẩn dữ liệu. Hoàn tác theo lệnh cấu trúc | F7 · [§3.1](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so) |
+| Lưu trữ cả Quyển · 02/12 | Rời mạch truyện, giữ khóa thứ tự để khôi phục đúng chỗ; sự kiện giữ trên trục thế giới, mốc tiết lộ mất hiệu lực; dữ kiện phía sau dựa vào Quyển vào Cần đối chiếu, không tự sửa; thử trước bằng nhánh; xóa vĩnh viễn chỉ từ Lưu trữ | F7 · [§3.2](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so) |
+| Đánh số Chương · 02/12 (Q-01) | Theo cấp Truyện, theo thứ tự kể; Chương ngoài Quyển có thể nằm giữa các Chương của một Quyển. Mỗi loại Chương chọn tính hay không tính vào thứ tự kể và số theo dãy chính, dãy riêng hoặc không số | F7, F8 · [§3.3](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so) |
+| Gộp hồ sơ trùng · 02/12 | Độ khớp 100 điểm; từ 70 đề xuất, dưới 40 cảnh báo. Đích giữ ID, hồ sơ bị gộp thành chuyển hướng và bí danh; trường mâu thuẫn để tác giả chọn; liệt kê mọi nơi đang dùng trước khi gộp; Hoàn tác trả lại cả hai | F7 · [§4](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#gop-ho-so) |
+| Kho · 02/12 | Bản làm việc SQLite đi kèm ứng dụng; thư mục kho là bộ tệp. Chuyển trong ứng dụng chạy bình thường; thư mục bị dời bên ngoài thì chỉ chỗ mới (lập lại chỉ mục) hoặc dựng lại từ bản làm việc; mở kho khác chỉ đọc hoặc thêm thành Thư viện mới | F7 · [§5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho) |
+| Xóa Chương, gỡ quan hệ, bỏ lịch · 02/12 | Lượt mệnh đề ở cảnh bị xóa làm nổi ở trang Mệnh đề, có tùy chọn ẩn luôn. Gỡ quan hệ hiện cả hai chiều trước khi gỡ. Bỏ lịch: kiểm ảnh hưởng, nhắc xử lý, ẩn liên kết (khôi phục được) | F8 · [§6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu) |
+| Câu hỏi mở · 02/12 | Q-02, Q-03, Q-04, Q-06, Q-08, Q-09, Q-10 đã giải; bản chính tự động là bản có lần ghi nội dung gần nhất trong cùng nhánh | A1.2 #81–82 · [§7](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo) |
+| Phím tắt, lối vào Quan hệ · 02/12 | Ctrl+K Liên kết, Ctrl+P Mở nhanh, Ctrl+Shift+P Bảng lệnh (gộp Công cụ nâng cao). Quan hệ: tab trong hồ sơ, ＋ tab › Quan hệ, mục Sơ đồ quan hệ ở trang Wiki | A1.2 #83 · [§7](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#cau-hoi-mo) |
+| Ảnh · 02/12 (D-12) | Thư mục Tài nguyên bản đồ riêng trong Ảnh; gói có sẵn và gói tải không sao lưu, ảnh người dùng tải lên có; chia sẻ mặc định chỉ mang ảnh đang dùng; nhập ảnh xóa GPS, EXIF; SVG chuyển ảnh thường | A1.2 #84 · [§8](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#anh) |
+| Nhật ký cá nhân · 02/12 | Vào bản sao lưu kho thành tệp riêng, không theo gói chia sẻ. Quãng viết chi tiết giữ 12 tháng (chọn được) rồi gộp theo ngày kèm phân bố 24 giờ; hiện dung lượng cạnh tùy chọn. Chuỗi ngày viết là tùy chọn, mặc định tắt | F9 · A1.2 #85 · [§9](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky) |
+| Thống kê dùng chức năng · 02/12 | Ghi số lần mở, dùng thành công trên máy, không sao lưu, không dùng để gợi ý. Thư viện chức năng cho người dùng xem số lần dùng và chức năng chưa khám phá. Về sau gửi về trang quản lý khi người dùng đồng ý, chỉ mã chức năng và con số; trước khi có trang quản lý chỉ ghi trên máy | F9 · A1.2 #86 · [§10](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#thong-ke) |
+| Chia lại mô-đun, gỡ phạm vi V1 · 02/12 | Gỡ mọi phần gán tính năng vào V1, beta, đợt sau; phạm vi phát hành chia lại sau. Tám mô-đun cũ thành 6 phần nền (Kho và dữ liệu, Thư viện và cấu trúc, Soạn thảo, Phiên bản và nhánh, Tìm kiếm, Khung và cấu hình) và 10 mô-đun (Ý tưởng, Wiki, Quan hệ và thế giới, Timeline, Lịch và thời gian thế giới, Mệnh đề, Dữ kiện theo mốc, Hành trình viết, Tiến độ và đăng kỳ, Đối chiếu bản dịch). Mỗi mô-đun phát triển và chạy độc lập trừ phụ thuộc khai báo; tắt mô-đun gốc thì mô-đun phụ thuộc tắt theo, dữ liệu giữ; tính năng kết hợp thuộc một mô-đun sở hữu | [09 · Danh mục mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun) |
+
+Còn mở: mức mặc định của bản mẫu A0; Q-05; hợp đồng lưu trữ D-19, D-20, D-03; ghép F7–F9 vào A0; trang quản lý thống kê. [Đặc tả 02/12](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md) · [Danh sách việc](../phat-trien/Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).

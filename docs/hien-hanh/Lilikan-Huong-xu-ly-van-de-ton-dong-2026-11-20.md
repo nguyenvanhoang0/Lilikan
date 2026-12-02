@@ -2,7 +2,7 @@
 
 **Phương án và ca thử ban đầu ngày 20/11/2026**
 
-Lilikan nên đưa vào nền Windows V1 những quyết định khó đổi về sau, gồm định danh, cách tổ chức bản thảo, cấu hình theo phạm vi, hợp đồng mốc nội dung và cơ chế phục hồi. Giao diện và bộ máy kiểm tra đi cùng mô-đun thực sự cần chúng. Cách này cho phép một người viết mở ngay bản thảo dở, đồng thời cho phép một truyện có quyển đang đăng, quyển đang viết và ngoại truyện chỉ mới có dàn ý.
+Lilikan nên đưa vào nền bản Windows những quyết định khó đổi về sau, gồm định danh, cách tổ chức bản thảo, cấu hình theo phạm vi, hợp đồng mốc nội dung và cơ chế phục hồi. Giao diện và bộ máy kiểm tra đi cùng mô-đun thực sự cần chúng. Cách này cho phép một người viết mở ngay bản thảo dở, đồng thời cho phép một truyện có quyển đang đăng, quyển đang viết và ngoại truyện chỉ mới có dàn ý.
 
 Hồ sơ này giữ lý do và ca thử của 20 phương án. Tra bảng preset tại [18 §3 và §7](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md), hợp đồng dữ liệu tại [17](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md), hành vi tại [09](Lilikan-09-Dac-ta-8-mo-dun.md) và đường vào tại [16](Lilikan-16-Ban-do-trang-va-dieu-huong.md). Phạm vi giao do [13](Lilikan-13-Ke-hoach-phat-trien.md) xác định. [Backlog hiện tại](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) · [Kết quả đối chiếu sau hợp nhất](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
@@ -207,7 +207,7 @@ Thêm loại gói **Toàn Thư viện** vào hợp đồng manifest theo lô. G�
 
 Tạo ảnh chụp metadata theo giao dịch đọc nhất quán. Đọc blob và ảnh được ghim theo luồng để giảm thời gian giữ giao dịch đọc. Kiểm hash, khóa, cấu hình và đồ thị. Công bố thế hệ hoàn chỉnh và ghi độ phủ theo ID gói. Khi có ngắt, đối chiếu manifest và biên nhận để xác định thế hệ hợp lệ. Dùng **Phục hồi Toàn Thư viện** từ P01, mặc định dựng kho mới ở vùng tạm, kiểm có thể mở rồi mới đưa vào danh sách chọn kho. Phục hồi giữ định danh. Hợp nhất với kho đang có dùng luồng xem trước xung đột riêng khi được giao.
 
-Thiết kế phạm vi, loại gói và luồng phục hồi ngay trong nền. V1 giao sao lưu cuối phiên hoặc tạo bù với phạm vi Truyện/mục Thư viện theo thiết kế hiện có. Giao lệnh sao lưu toàn Thư viện theo yêu cầu ở P01 và tình trạng ở P10 sau khi đo lượt chụp nhiều Truyện, thử phục hồi chéo phạm vi và kiểm dung lượng đỉnh. [Danh sách B05](https://chatgpt.com/library?file_id=libfile_d847f5750ee481918546dd916c944bc2&account_id=personal) · [Thiết kế lưu trữ §7.1–7.4](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
+Thiết kế phạm vi, loại gói và luồng phục hồi ngay trong nền. Sao lưu cuối phiên hoặc tạo bù với phạm vi Truyện/mục Thư viện theo thiết kế hiện có. Giao lệnh sao lưu toàn Thư viện theo yêu cầu ở P01 và tình trạng ở P10 sau khi đo lượt chụp nhiều Truyện, thử phục hồi chéo phạm vi và kiểm dung lượng đỉnh. [Danh sách B05](https://chatgpt.com/library?file_id=libfile_d847f5750ee481918546dd916c944bc2&account_id=personal) · [Thiết kế lưu trữ §7.1–7.4](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
 
 ### K01 · Ghi yêu cầu bắt kịp cùng bản làm việc, cập nhật FTS ở kho chỉ mục
 
@@ -250,12 +250,12 @@ Báo phiên bản app, cấu hình máy, kích cỡ, trạng thái chỉ mục, 
 
 ## 8. Phạm vi giao và các điểm cần đồng bộ
 
-### O03 · Đưa phần khó thay đổi vào nền Windows V1
+### O03 · Đưa phần khó thay đổi vào nền bản Windows
 
 | Mốc | Việc cần làm | Điều kiện chuyển bước |
 |---|---|---|
 | **Trước khi khóa ERD và DDL nền** | C01-D và O01 khóa chủ sở hữu, vị trí trực tiếp và trường hợp 0 Chapter. C03-T, B01 và phần nền C05 khóa cấu hình và cách mang theo gói. C07 khóa hợp đồng lịch sử thao tác đơn. C06-D khóa định danh cảnh/phần/neo và quan hệ với Doc. C08-MR khóa định danh mốc đăng. B05 khóa phạm vi gói. K01 và T01 khóa giao dịch và đường nâng cấp | Hợp đồng đọc, ghi, diễn giải ID và khôi phục thống nhất. DDL vật lý được tạo theo phần đã có luồng dùng |
-| **Windows V1** | Khởi động vào Viết tiếp, Studio một khung, nháp rời/Truyện/Quyển, vị trí chương, dời từng mục, sao chép Doc và tạo chương theo lệnh riêng. Lưu và phục hồi, tìm văn bản theo K01, xuất Markdown, nhập/xuất và sao lưu theo phạm vi. Ghi và khôi phục các cấu hình nghiệp vụ đã hỗ trợ | Qua vòng lưu → xuất → phục hồi và mở đúng mốc. Đo khởi động, FTS và phục hồi sau ngắt theo T02 |
+| **bản Windows** | Khởi động vào Viết tiếp, Studio một khung, nháp rời/Truyện/Quyển, vị trí chương, dời từng mục, sao chép Doc và tạo chương theo lệnh riêng. Lưu và phục hồi, tìm văn bản theo K01, xuất Markdown, nhập/xuất và sao lưu theo phạm vi. Ghi và khôi phục các cấu hình nghiệp vụ đã hỗ trợ | Qua vòng lưu → xuất → phục hồi và mở đúng mốc. Đo khởi động, FTS và phục hồi sau ngắt theo T02 |
 | **Sau nền, khi giao mô-đun liên quan** | C04 mẫu, B02 điểm cấu hình, B03 Tư liệu, C02-D trích dẫn, C06-D cảnh phân bổ, C07 dời nhóm, C05/B04 rà và hàng đợi theo nguồn sẵn có. Tiến độ, ghi đăng thủ công và C09-UX giao cùng dữ liệu/đường vào tương ứng. B05 giao công cụ toàn Thư viện sau phép thử nhiều Truyện | Mỗi mô-đun chứng minh luồng cơ bản, trường hợp thiếu nguồn, tắt/bật, phục hồi và ghép đúng phạm vi. Chốt thiết kế nhịp tương tác qua ca thật |
 | **Sau khi có nhu cầu và dữ liệu thử** | O02 gợi ý chủ động có kiểm chứng, phân tích sâu, nhiều đích/edition, lịch đăng đầy đủ, lịch sử mục lục công khai, kết nối nền tảng và các trường hợp nhánh/tầng phức tạp | Nhu cầu có thể quan sát, dữ liệu đủ để kiểm đúng và ngưỡng chi phí đo được |
 

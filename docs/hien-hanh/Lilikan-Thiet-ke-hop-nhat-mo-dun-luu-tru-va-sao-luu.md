@@ -15,9 +15,9 @@ Các nhóm bảng mô tả hợp đồng DDL. Migration, thời hạn giữ, kí
 | **Chẩn đoán kỹ thuật** | `diagnostics.sqlite3` là kho tùy chọn ở vùng dữ liệu ứng dụng trên máy. Nhận số liệu theo lô, có giới hạn giữ. Lưu bản thảo, mở lại và phục hồi dùng các mốc nghiệp vụ trong `workspace.sqlite3`. |
 | **Nội dung và ảnh** | Văn bản theo mốc lưu dưới dạng JSON có cấu trúc, nén độc lập và dùng lại khi cùng nội dung. SQLite giữ ID tài nguyên và hash. Hệ tệp giữ byte ảnh bất biến theo hash. |
 | **Lịch sử** | Bản chính, bản đang viết và mốc đã ghim có đích riêng. Lịch sử tự lưu và mốc phiên tự động có chính sách giới hạn. Mốc nghiệp vụ còn được tham chiếu được bảo toàn. |
-| **Sao lưu** | Nền giao gói Truyện hoặc mục cấp Thư viện. Định dạng dùng chung cho gói Toàn Thư viện giao ở đợt sau. Mỗi revision có ID và hash. Blob và ảnh trùng nội dung được ghi một lần. |
+| **Sao lưu** | Nền giao gói Truyện hoặc mục cấp Thư viện. Định dạng dùng chung cho gói Toàn Thư viện. Mỗi revision có ID và hash. Blob và ảnh trùng nội dung được ghi một lần. |
 | **Cấu hình** | Truyện nhận bộ mặc định Thư viện lúc tạo. Quyển kế thừa Truyện và có thể chọn mức riêng. Lưu lựa chọn nghiệp vụ cùng phạm vi gói. Lõi kiểm quyền, nguồn và mức theo từng lệnh. |
-| **Phát hành** | V1 giao Viết tiếp, viết một khung, tổ chức Doc và Chương, tìm văn bản, Markdown và gói theo phạm vi. Mỗi mô-đun bổ sung bộ đọc, ghi và migration khi có luồng dùng. |
+| **Phát hành** | Phạm vi chưa chia (02/12). Phần nền và mô-đun theo [09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun); mỗi mô-đun có nhóm bảng, bộ đọc, ghi gói và migration riêng, khóa ngoại chỉ tới bảng nền. |
 
 ## 2. Phân lớp dữ liệu và phạm vi
 
@@ -133,7 +133,24 @@ Thiếu giá trị riêng nghĩa là kế thừa. Giữ lựa chọn mà tác gi
 
 Một Quyển có thể bật Timeline trong khi Truyện tắt Timeline ở cấp Truyện. Quyển tắt Wiki vẫn có thể mở căn cứ đã ghi qua liên kết hợp lệ. Lệnh ghi, gợi ý và phép tra nâng cao xét mức tại chính nơi thực thi. Lệnh sửa gốc Dùng chung kiểm theo nguồn. Wiki tra người giữ kiếm ở mốc thế giới cần Timeline khả dụng trong ngữ cảnh tiêu thụ và mốc đã chốt. P02/P03 hiện giá trị, nguồn và lý do thiếu khả dụng. Tìm văn bản toàn kho, tìm–thay trong Doc và lọc nội bộ có đường đọc riêng. [Hồ sơ sáng tác §3, §6–9](https://chatgpt.com/library?file_id=libfile_558d0762fcb0819189a8c9441466634d&account_id=personal)
 
-### 4.2. Ma trận tám mô-đun
+### 4.2. Ma trận mô-đun
+
+**Theo danh mục 02/12.** Tắt một mô-đun dừng hoạt động mới, giữ dữ liệu và liên kết đã ghi; mô-đun cần nó tắt theo.
+
+| Mô-đun | Tắt | Cơ bản | Nâng cao |
+| --- | --- | --- | --- |
+| Ý tưởng | Dừng ghi, duyệt, lượt dùng mới | Ghi, thẻ, vòng đời, lượt dùng theo đích | Gieo, thu hoạch, rà nâng cao |
+| Wiki | Dừng chỉnh và gợi ý; Quan hệ, Mệnh đề, Dữ kiện theo mốc tắt theo | Hồ sơ, mục theo nhãn, bí danh, liên kết, gộp | Canon nguồn, hồ sơ dùng chung |
+| Quan hệ và thế giới | Dừng ghi quan hệ mới | Quan hệ trực tiếp, gia phả, thang bậc lớn, cây nằm trong | Góc nhìn, P2, sư môn, cai quản, đường đi, suy ra |
+| Timeline | Dừng lập cảnh và tác vụ mới; Lịch, Dữ kiện theo mốc tắt theo | Thứ tự kể, Arc, cảnh, neo | Làn góc nhìn, theo đối tượng, phân bổ |
+| Lịch và thời gian thế giới | Dừng gắn giờ và lịch mới; giá trị giữ trên thời gian thế giới | Một lịch từ mẫu, giờ cảnh, trục thế giới | Nhiều lịch, sự kiện lặp, thời gian đặc biệt, du hành |
+| Mệnh đề | Dừng mệnh đề và lượt mới | Mệnh đề, lượt, đáp án, người tham gia | Điểm kết thúc theo luật, mẫu lượt |
+| Dữ kiện theo mốc | Dừng ghi bản ghi theo mốc; hồ sơ mở bản tổng quan | Trạng thái, quan hệ tại mốc | Bản chất, ai biết, tiết lộ, mốc đang thử |
+| Hành trình viết | Dừng hiển thị; bộ ghi cá nhân theo thiết lập ở N6 | Phiên, ghi chú, cột mốc | Mục tiêu, xu hướng, chuỗi ngày |
+| Tiến độ và đăng kỳ | Dừng ghi lần đăng; nhãn Chương vẫn chọn được | Lần đăng một đích, kho chờ đăng | Nhiều đích, edition, lịch đăng |
+| Đối chiếu bản dịch | Dừng đối chiếu, rà và gói mới | Mở hai bản, liên kết bản dịch | Ánh xạ, rà theo mốc, gói ngữ cảnh |
+
+Bảng số dưới đây là kiểm kê ban đầu theo 8 mô-đun cũ, giữ để đối chiếu tải.
 
 Các số là nhóm hành vi theo bộ kiểm kê ban đầu, phục vụ đối chiếu tải khi tổ hợp đã đủ tính năng. Hợp đồng hiện hành lấy theo các cột hành vi và ranh giới dữ liệu §3–4.
 
@@ -165,7 +182,7 @@ Các số là nhóm hành vi theo bộ kiểm kê ban đầu, phục vụ đối
 
 Năm tổ hợp mẫu tính từ 49 nhóm Cơ bản. Phần nâng cao gồm khung mở rộng (+1), rà bản thảo (+2), gieo–thu hoạch (+1), thời gian thế giới (+4), Wiki theo hiệu lực (+3), bản chất/tiết lộ (+4), nhánh và kế thừa cảnh (+1), rà dịch (+2), chia sẻ/góp ý (+2), mục tiêu/tổng quan (+3) và đăng kỳ (+1). Hai phần Wiki cùng dùng một nhóm ngữ cảnh xem, nên hợp lại có **23 nhóm bổ sung**. Tra theo mốc thế giới cần cả phần Thời gian thế giới. Lọc tiết lộ dùng vị trí kể và dữ kiện Wiki được xác nhận. Gói thủ công vẫn có lối xuất với ngữ cảnh được tác giả duyệt đích danh.
 
-Mốc tham chiếu của kiểm kê ban đầu là **23 nhóm nền Windows V1**. Cấu hình 27–72 là các tổ hợp có đủ mô-đun theo bộ kiểm kê đó. Phạm vi giao dùng §10. Dung lượng và hiệu năng được đo lại theo bản ghi, mốc và tài nguyên thực tế.
+Mốc tham chiếu của kiểm kê ban đầu là **23 nhóm nền** (theo 8 mô-đun cũ). Cấu hình 27–72 là các tổ hợp có đủ mô-đun theo bộ kiểm kê đó. Phạm vi giao dùng §10. Dung lượng và hiệu năng được đo lại theo bản ghi, mốc và tài nguyên thực tế.
 
 ### 4.4. Đổi mức an toàn
 
@@ -193,7 +210,7 @@ Phần vật lý nên dùng khóa ngoại đến bản ghi được bảo vệ n
 
 Khi tác giả xác nhận đổi bản chính, chốt phần sửa rồi cập nhật lựa chọn và điểm Viết tiếp của Doc trong cùng giao dịch. Cập nhật điểm không gian nếu đang trỏ đúng Doc và nhánh. Khi mở, kiểm đích nội dung trước tọa độ. Điểm có đích hợp lệ nhưng hỏng neo dùng vị trí dự phòng trên cùng revision. Mở đích dự phòng hoặc không tìm được vị trí cần được ghi riêng khi đo.
 
-Bố cục và tập khung phụ đi cùng Doc chính giữ cục bộ theo Doc và ngữ cảnh. Khôi phục kiểm đúng đích, phiên bản, quyền và khả năng bản giao cho từng khung. Quyền ghi tạm thời vẫn do lõi cấp lại. Mở khung phụ lúc khôi phục là sự kiện đọc, còn cách xếp Mở gần nhất chỉ dùng sự kiện mở thành công ở khung chính.
+Bố cục và tập khung phụ đi cùng Doc chính giữ cục bộ theo Doc và ngữ cảnh. Khôi phục kiểm đúng đích, phiên bản, quyền và mô-đun đang bật cho từng khung. Quyền ghi tạm thời vẫn do lõi cấp lại. Mở khung phụ lúc khôi phục là sự kiện đọc, còn cách xếp Mở gần nhất chỉ dùng sự kiện mở thành công ở khung chính.
 
 ### 5.2. Vòng ghi và quyền sửa
 
@@ -238,7 +255,7 @@ Gom Chương vào Quyển dùng danh sách Chương ngoài Quyển được tác
 
 `work_progress`, `publication_targets` và `publication_records` do lõi dự án sở hữu. Xác nhận hoặc thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng gắn Chapter, nhánh, ngôn ngữ, Version/Revision và đích khi dùng. Lần đăng công khai lưu đúng bản tác giả xác nhận. Nếu một chương có nhiều Doc được đăng, ghim danh sách revision theo thứ tự. Ghi lần đã xác nhận chưa gắn mốc như lịch sử Chapter, sau đó cho gắn revision. Lõi tính nhãn **Đã đăng** của bản theo mốc chính xác, và kho chương từ xác nhận sẵn sàng ở đích. Chia sẻ cho nhóm đọc thử hoặc biên tập dùng `share_packages`. Xuất tệp dùng biên nhận xuất và mốc được xuất.
 
-Đợt đầu có ghi thủ công cho một đích mặc định của Truyện, đặt tên được. Nhiều đích, edition, lịch đăng và nhật ký gỡ/đăng lại thuộc đợt phát hành mở rộng. Khi hỗ trợ gỡ hoặc thay bản, một sự kiện mới giữ liên hệ đến bản trước. Lịch sử giữ được đúng revision và trạng thái công khai tại đích. Đổi thứ tự hoặc Quyển của Chapter dùng vị trí kể. Lệnh thực sự sửa công bố yêu cầu tác giả xác nhận đúng đích/revision.
+Mức Cơ bản của mô-đun Tiến độ và đăng kỳ ghi thủ công cho một đích mặc định của Truyện, đặt tên được. Nhiều đích, edition, lịch đăng và nhật ký gỡ/đăng lại thuộc mức Nâng cao. Khi hỗ trợ gỡ hoặc thay bản, một sự kiện mới giữ liên hệ đến bản trước. Lịch sử giữ được đúng revision và trạng thái công khai tại đích. Đổi thứ tự hoặc Quyển của Chapter dùng vị trí kể. Lệnh thực sự sửa công bố yêu cầu tác giả xác nhận đúng đích/revision.
 
 ## 6. Neo, truy vấn nâng cao và dữ liệu dựng lại
 
@@ -309,6 +326,7 @@ Một trạng thái được lưu khi nó mang xác nhận, làm căn cứ phụ
 | **Lõi sao lưu · `backup_publications`** | Theo ID thế hệ, phạm vi và mốc nguồn. Ghi độ phủ công bố, thời điểm, căn cứ manifest và đích của các lần kiểm đọc, thử dựng lại. Kết quả kiểm lấy từ `op_attempts` của đúng thế hệ. Dọn lịch sử lần thử theo vòng đời gói và nhu cầu phục hồi. |
 | **Nhật ký của tác giả · `local_*`** | Có phiên bản quy tắc, dữ liệu theo phiên và tổng hợp ngày. Ghi mới theo thiết lập của Hành trình viết tại phạm vi hiện hành. Dữ liệu theo truyện hoặc Doc chỉ gắn ID nội bộ khi tác giả chọn thống kê theo đích. Xem mục 6.6. |
 | **Chẩn đoán · `diag_runs`, `diag_samples`** | `diag_runs` giữ ID ngẫu nhiên của tiến trình app, loại khởi chạy, phiên bản app/nền tảng, các mốc sẵn sàng và kết quả quan sát. `diag_samples` giữ một mẫu theo lượt hoặc phép kiểm đủ điều kiện, khóa `(sample_kind, sample_id)`, phiên đo, phiên bản hợp đồng và các số hợp lệ. Bộ ghi của mỗi loại kiểm trường, đơn vị, kết quả, kích thước và mã lỗi theo danh mục cho phép. |
+| **Thống kê dùng chức năng · `usage.sqlite3`** | Theo máy, ở vùng dữ liệu ứng dụng, tách khỏi kho chẩn đoán vì vòng đời khác. `usage_feature_daily` khóa `(day, feature_key, entry_key)` với số lần mở và dùng thành công; `usage_feature_totals` theo `feature_key` với lần đầu, lần cuối, tổng dùng thành công; `telemetry_state` giữ mã cài đặt ngẫu nhiên và trạng thái đồng ý; `telemetry_outbox` giữ lô chờ gửi. Ghi theo lô ngoài giao dịch nghiệp vụ. Theo ngày 12 tháng rồi gộp theo tháng. Không sao lưu, không dùng để gợi ý. Gửi chỉ khi người dùng đồng ý và đã có trang quản lý ([đặc tả 02/12 §10–11](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#thong-ke)). |
 
 Mốc lịch lưu dạng số nguyên UTC mili giây. Đo thời lượng trong cùng tiến trình bằng đồng hồ đơn điệu, với quãng ngủ hoặc rời ứng dụng được xử lý theo từng chỉ số. Thời lượng và số mục là số nguyên không âm. Chênh lệch ròng có dấu. `NULL` chỉ phần thiếu căn cứ, còn `0` là giá trị đã quan sát. Kết quả có mã ổn định và bộ giá trị riêng theo loại phép đo. Giữ `event_schema_version` cho cách đọc mẫu và `metric_rule_version` cho cách tính, để biết khi nào có thể gộp lịch sử.
 
@@ -316,7 +334,7 @@ Các tác vụ dài dùng các mốc yêu cầu → vào hàng đợi → lần 
 
 Kho chẩn đoán có hàng đợi giới hạn và ghi theo cụm ngoài giao dịch nghiệp vụ. Phép đo dùng cùng mã mẫu khi ghi lại một lô để loại trùng. Khi hàng đợi đầy, kho hết chỗ hoặc gặp lỗi, đánh dấu khoảng ghi nhận thiếu nếu có thể và tiếp tục lệnh nghiệp vụ theo kết quả thật. Thử giữ mẫu chi tiết tối đa **14 ngày, ngân sách 32 MiB cho kho chẩn đoán trên máy tính cả WAL**. Đo chi phí trước khi chốt. Hạn chế ghi khi đạt ngân sách, dọn theo lô ngoài lúc viết, và đo cả dung lượng đỉnh khi bảo trì. Số liệu còn bằng chứng sau dọn mới dùng để báo lịch sử. Tùy chọn bật, dừng, xóa chẩn đoán có hiệu lực riêng với nhật ký tác giả.
 
-Danh mục đo kỹ thuật gồm phiên bản, loại tác vụ, kích cỡ theo nhóm, kết quả, thời lượng, số mục và mã lỗi đã làm sạch. Văn bản, đoạn dán, chuỗi phím, truy vấn và hash truy vấn, ID nghiệp vụ, tên riêng, tên tệp, URL cá nhân, đường dẫn và lỗi thô chỉ nằm ở luồng có thẩm quyền sử dụng chúng. Chẩn đoán theo lượt tìm giữ mã tạm trong bộ nhớ rồi ghi kết quả đã rút gọn. Gói báo lỗi tự nguyện tạo từ danh mục cho phép, giới hạn theo lỗi và có xem trước, dùng ID mới trong gói khi cần nối mẫu. Nhật ký theo tác phẩm có đường xuất riêng. V1 xử lý số liệu trên máy. Nghiên cứu tự nguyện có mẫu, đơn vị, thời hạn và cơ chế rút đồng ý riêng theo 05 §4.
+Danh mục đo kỹ thuật gồm phiên bản, loại tác vụ, kích cỡ theo nhóm, kết quả, thời lượng, số mục và mã lỗi đã làm sạch. Văn bản, đoạn dán, chuỗi phím, truy vấn và hash truy vấn, ID nghiệp vụ, tên riêng, tên tệp, URL cá nhân, đường dẫn và lỗi thô chỉ nằm ở luồng có thẩm quyền sử dụng chúng. Chẩn đoán theo lượt tìm giữ mã tạm trong bộ nhớ rồi ghi kết quả đã rút gọn. Gói báo lỗi tự nguyện tạo từ danh mục cho phép, giới hạn theo lỗi và có xem trước, dùng ID mới trong gói khi cần nối mẫu. Nhật ký theo tác phẩm có đường xuất riêng. Số liệu xử lý trên máy. Nghiên cứu tự nguyện có mẫu, đơn vị, thời hạn và cơ chế rút đồng ý riêng theo 05 §4.
 
 ### 6.5. Điểm đo và kết quả theo luồng
 
@@ -345,11 +363,13 @@ Tác giả chọn ghi hoạt động trên máy. Khi tắt tại phạm vi đang
 
 Tích lũy các khoảng trong bộ nhớ rồi ghi theo lô. `local_activity_sessions` giữ ID phiên, loại, mốc, quy tắc, phạm vi và lý do chốt. `local_activity_spans` giữ khoảng có căn cứ theo khóa phiên và số thứ tự, khu vực, loại hoạt động, thời lượng đo được, các biên UTC và múi giờ/độ lệch để gom ngày. Có thể tính lại theo múi giờ tác giả chọn trong phần còn đủ biên. `local_writing_counts` giữ số thêm/bỏ đã gộp theo phiên, phần ngày hoặc phạm vi cần báo, loại giao dịch và quy tắc đếm. Dùng khóa lô ổn định khi ghi lại. Tổng hợp ngày do Hành trình viết tính từ các bản ghi đủ độ phủ. Khi đã gộp mất thời điểm gốc, giữ quy tắc và múi giờ của số tổng hợp. Khi Doc chuyển truyện, báo cáo theo cấu trúc hiện hành có thể theo ID Doc, còn chi tiết giữ phạm vi lúc viết. Tổng toàn Thư viện tính một lần mỗi hoạt động. ID Doc và mốc dùng cho báo cáo có thể là tham chiếu yếu, theo chính sách giữ mốc của mục 5.3.
 
+**Thời hạn và sao lưu nhật ký (02/12).** Quãng viết chi tiết (`local_activity_spans`) giữ theo lựa chọn của tác giả, mặc định 12 tháng (chọn 3 tháng, 12 tháng hoặc giữ hết), rồi gộp vào `local_daily_totals` kèm `hour_hist` 24 ô để biểu đồ thói quen theo giờ còn sau khi gộp. Phiên và tổng ngày giữ mãi. Nhật ký cá nhân vào bản sao lưu kho thành tệp riêng, mặc định bật; gói chia sẻ không mang theo. Phép đo trên SQLite: 1,1–5,1 KB mỗi phiên khi 100–500 thay đổi được gộp thành quãng, 2,4–54 MB mỗi năm; không ghi từng thay đổi. Bảng mục tiêu, cột mốc, ghi chú phiên, việc ghi tay và tùy chọn nhật ký theo [đặc tả 02/12 §9, §11](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky).
+
 Các khung nhìn thấy có thể cộng thời gian hiển thị song song. Thời gian tương tác tính theo hợp các khoảng, quy về khu vực tương tác gần nhất của cửa sổ đang hoạt động. Tách khoảng khi chuyển vùng, khóa/ngủ hoặc đổi đồng hồ. Tác vụ nền dùng đồng hồ của tác vụ. Đếm số phiên theo ngày bắt đầu. Khi báo thời lượng theo ngày, chia ở nửa đêm trong múi giờ báo cáo và giữ cùng ID phiên. Số viết theo ngày dùng quy ước đã công bố cho chỉ số đó. Việc phân loại viết mới hay biên tập dựa trên thao tác, chế độ đã biết hoặc lựa chọn của tác giả.
 
 Đếm văn bản sau giao dịch đã áp dụng và đã hoàn tất IME. Tách gõ trực tiếp, dán, nhập file, thay thế, xóa, chuyển nội bộ, hoàn tác và làm lại. Với dán, giữ nguồn nội bộ/ngoài/chưa rõ khi có căn cứ và đọc tình trạng sử dụng từ Soạn thảo khi luồng theo dõi được bật. Tính ký tự thêm và bỏ từ phần thay đổi thực tế, tính cả biên cụm Unicode bị chạm. So lại lượng tăng ròng với chênh lệch đầu–cuối trong cùng Doc và theo cùng quy tắc. Dời trong một Doc có đổi ròng bằng 0, còn dời xuyên Doc được đối soát theo hai bên. **120 gõ + 50 dán − 30 xóa = 140 ký tự tăng ròng.** Tốc độ gõ của các lượt đủ điều kiện chỉ dùng ký tự gõ và phút của chính các lượt đó. Báo trung vị các phiên đủ mẫu. Nếu dùng tỷ lệ gộp theo 09, ghi rõ đó là tổng ký tự đủ điều kiện chia tổng phút đủ điều kiện. Hai cách báo cùng dùng một tử số và mẫu số theo từng phiên.
 
-TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm người dùng nhìn thấy theo UAX #29, gồm khoảng trắng hiển thị trong dòng theo quy tắc V1, bỏ xuống dòng. **Tiếng** theo đơn vị chữ, tách dấu câu và gạch nối, loại đơn vị chỉ gồm số/ký hiệu hoặc emoji, cố định ca chữ viết tắt và văn bản trộn ngôn ngữ. **Từ ước tính** dùng bộ tách đã có bộ đáp án và phiên bản. NFC/NFD tương đương cho cùng số đếm với bản Unicode nguồn được bảo toàn. Đơn vị đếm, offset neo và định dạng bản văn dùng hợp đồng riêng. Khi đổi quy tắc, đánh dấu phiên bản và chỉ tính lại phần còn văn bản hoặc mốc đối chiếu phù hợp. [05 · Quy tắc tính và dữ liệu cục bộ](https://chatgpt.com/library?file_id=libfile_7cdfdd4471e88191b3389200ff4e1add&account_id=personal)
+TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm người dùng nhìn thấy theo UAX #29, gồm khoảng trắng hiển thị trong dòng theo quy tắc đếm bản 1, bỏ xuống dòng. **Tiếng** theo đơn vị chữ, tách dấu câu và gạch nối, loại đơn vị chỉ gồm số/ký hiệu hoặc emoji, cố định ca chữ viết tắt và văn bản trộn ngôn ngữ. **Từ ước tính** dùng bộ tách đã có bộ đáp án và phiên bản. NFC/NFD tương đương cho cùng số đếm với bản Unicode nguồn được bảo toàn. Đơn vị đếm, offset neo và định dạng bản văn dùng hợp đồng riêng. Khi đổi quy tắc, đánh dấu phiên bản và chỉ tính lại phần còn văn bản hoặc mốc đối chiếu phù hợp. [05 · Quy tắc tính và dữ liệu cục bộ](https://chatgpt.com/library?file_id=libfile_7cdfdd4471e88191b3389200ff4e1add&account_id=personal)
 
 <a id="ra-noi-dung-va-do-phu"></a>
 
@@ -374,6 +394,7 @@ Gộp việc theo bộ tiêu thụ, đích và ngữ cảnh. Ưu tiên vùng đa
 | **Mục cấp Thư viện** | Bản thảo độc lập và dữ liệu cấp Thư viện như ý tưởng, Wiki hoặc Timeline chung theo phạm vi đã chọn. |
 | **Toàn Thư viện** | Mọi Truyện, Quyển, nhánh, nháp độc lập, Dùng chung, liên kết nội bộ/chéo hợp lệ và cấu hình nghiệp vụ của kho tại một mốc ghi bền. Mỗi ID và mỗi byte theo hash đi một lần. Kê khai đích vốn ở ngoài kho. |
 | **Phần được chọn** | Mục ghim hoặc phạm vi nhỏ do tác giả chọn. Xem trước các đích đi theo và các tham chiếu được phép giữ dưới dạng ngoài gói. |
+| **Nhật ký cá nhân** | Tệp riêng trong bản sao lưu kho khi tác giả bật (mặc định bật). Không đi theo gói Truyện, gói chia sẻ hay xuất. Phục hồi kho trên máy mới nhận lại nhật ký ([đặc tả 02/12 §9](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky)). |
 | **Gói chia sẻ theo người nhận** | Bản xuất riêng từ một tập nội dung đã duyệt. Mốc kể, đối tượng nhận và quyền áp dụng theo gói. Dữ liệu dự án đầy đủ dùng luồng phục hồi riêng. |
 
 Với gói dự án, bắt đầu từ đối tượng thuộc phạm vi, duyệt phụ thuộc theo chiều tham chiếu và gộp đích lặp. Mỗi mục Dùng chung cần thiết giữ đúng ID và mốc được chụp. Giữ những liên kết của truyện đang xuất. Các quan hệ ngược và dữ liệu riêng của truyện khác chỉ xuất hiện khi chúng thực sự thuộc phạm vi mà tác giả đã chọn phù hợp.
@@ -430,13 +451,13 @@ Ví dụ tối thiểu của một revision trong lô bản ghi Doc. Dòng trong
 
 1. **Bắt đầu từ mốc đã ghi bền.** Khi kết phiên làm việc, hoàn tất lưu rồi xét độ phủ. Đầu phiên tiếp theo, mở Viết tiếp trước và tạo bù trong nền nếu thiếu gói hợp lệ. Sao lưu áp dụng cả cho bản thảo rời và dữ liệu Thư viện. Phiên thống kê cá nhân có vòng đời riêng.
 2. **Chụp phần có thể thay đổi.** Mở lượt bảo vệ dữ liệu bất biến qua bộ điều phối trước khi lấy ảnh chụp. Trong một giao dịch đọc nhất quán, chụp metadata, các quan hệ, đầu, tập mốc và danh sách hash tài nguyên cần đi. Chép metadata sang vùng tạm theo phạm vi. Sau đó kết thúc giao dịch đọc kho gốc.
-3. **Sao chép phần bất biến theo luồng.** Đọc các blob văn bản theo lô và các file ảnh cần thiết. Lượt sao lưu có quyền giữ qua bộ điều phối để GC hoãn xóa phần đang dùng. V1 có thể dùng một lượt bảo vệ GC trong tiến trình và dựng lại từ đầu lượt bị ngắt. Sau khi đã lấy đủ byte vào vùng tạm, trả quyền giữ rồi kiểm gói. Thiết kế mặc định chụp theo phạm vi, phù hợp khi một truyện nhỏ nằm trong kho có nhiều truyện.
-4. **Xác thực và công bố.** Kiểm ID, phiên bản, đồ thị tham chiếu, dữ liệu bắt buộc và hash lô/tài nguyên. Đóng gói ở vùng tạm cùng bên đích, công bố thế hệ hoàn chỉnh rồi cập nhật chỉ dấu hiện hành. Giữ thế hệ hiện tại và ít nhất một thế hệ hợp lệ liền trước trong V1. Nếu chỉ dấu lỗi, xác thực các thế hệ đã công bố trước khi chọn.
+3. **Sao chép phần bất biến theo luồng.** Đọc các blob văn bản theo lô và các file ảnh cần thiết. Lượt sao lưu có quyền giữ qua bộ điều phối để GC hoãn xóa phần đang dùng. Có thể dùng một lượt bảo vệ GC trong tiến trình và dựng lại từ đầu lượt bị ngắt. Sau khi đã lấy đủ byte vào vùng tạm, trả quyền giữ rồi kiểm gói. Thiết kế mặc định chụp theo phạm vi, phù hợp khi một truyện nhỏ nằm trong kho có nhiều truyện.
+4. **Xác thực và công bố.** Kiểm ID, phiên bản, đồ thị tham chiếu, dữ liệu bắt buộc và hash lô/tài nguyên. Đóng gói ở vùng tạm cùng bên đích, công bố thế hệ hoàn chỉnh rồi cập nhật chỉ dấu hiện hành. Giữ thế hệ hiện tại và ít nhất một thế hệ hợp lệ liền trước. Nếu chỉ dấu lỗi, xác thực các thế hệ đã công bố trước khi chọn.
 5. **Ghi độ phủ thành công.** Độ phủ gồm ID kho nguồn, phạm vi, mốc đã chụp, dấu phụ thuộc đã lấy và phiên bản chính sách. Tác vụ mở lại hòa giải theo ID thế hệ và manifest nếu app chết giữa công bố và cập nhật trạng thái. Thay đổi sau mốc đã chụp tiếp tục chờ lần sau. Nếu Wiki Dùng chung thay đổi, so dấu phụ thuộc để chụp lại cả khi truyện chưa ghi thêm. Kiểm đọc và thử dựng lại ghi kết quả theo đúng thế hệ của DL-05.
 
-Mỗi phạm vi chỉ có một lượt sao lưu đang chạy. V1 có thể chạy một lượt sao lưu tự động mỗi kho tại một thời điểm để kiểm soát I/O. Thử thiếu dung lượng riêng cho ổ có SQLite và ổ đích. Dung lượng đỉnh tính cả WAL, vùng tạm, gói mới và các thế hệ còn giữ. Lần lưu SQLite thành công có thể đi cùng trạng thái **Chờ sao lưu** hoặc **Sao lưu lỗi**.
+Mỗi phạm vi chỉ có một lượt sao lưu đang chạy. Mặc định chạy một lượt sao lưu tự động mỗi kho tại một thời điểm để kiểm soát I/O. Thử thiếu dung lượng riêng cho ổ có SQLite và ổ đích. Dung lượng đỉnh tính cả WAL, vùng tạm, gói mới và các thế hệ còn giữ. Lần lưu SQLite thành công có thể đi cùng trạng thái **Chờ sao lưu** hoặc **Sao lưu lỗi**.
 
-Gói Toàn Thư viện dùng cùng quy trình, với một ảnh chụp metadata ở cấp kho cho tất cả phạm vi. Kiểm đủ hai đầu của liên kết nội bộ và mọi byte bắt buộc trước công bố. Gói được tạo theo lệnh ở P01 khi giao tính năng. Sao lưu cuối phiên của V1 áp phạm vi Truyện hoặc mục Thư viện. P10 dẫn đến trạng thái và độ phủ.
+Gói Toàn Thư viện dùng cùng quy trình, với một ảnh chụp metadata ở cấp kho cho tất cả phạm vi. Kiểm đủ hai đầu của liên kết nội bộ và mọi byte bắt buộc trước công bố. Gói được tạo theo lệnh ở P01 khi giao tính năng. Sao lưu cuối phiên áp phạm vi Truyện hoặc mục Thư viện. P10 dẫn đến trạng thái và độ phủ.
 
 Hạn chế thời gian giữ giao dịch đọc trên kho nghiệp vụ để checkpoint WAL bắt kịp. Có thể dùng SQLite Online Backup API cho điểm quay lui cục bộ khi nâng cấp. Điểm quay lui giữ SQLite, byte tài nguyên tương ứng và cùng mức bảo vệ của kho gốc. Gói dự án và gói báo lỗi đi qua các luồng xuất của chúng. Dùng theo điều kiện dung lượng và tải ghi đã đo. [SQLite WAL](https://sqlite.org/wal.html) · [SQLite Online Backup API](https://sqlite.org/backup.html)
 
@@ -453,6 +474,8 @@ Hạn chế thời gian giữ giao dịch đọc trên kho nghiệp vụ để c
 Phiên bản schema SQLite, schema cây nội dung và định dạng gói được theo dõi riêng. Với bộ tệp cũ có một JSON theo mốc, bộ đọc tương thích có thể chuyển qua khóa nội dung và lô sau kiểm toàn vẹn, cùng ID revision và đối tượng. Với phiên bản chưa hiểu dữ liệu bắt buộc, báo bản app cần dùng. Nếu tác giả chọn nhập phần hỗ trợ, mô tả phạm vi phần được nhập và giữ nguồn gốc nguyên vẹn. Gói đã bị chỉnh ngoài đi qua luồng cập nhật có xem trước và xác thực lại.
 
 DL-13 kiểm từng phiên bản nguồn được công bố hỗ trợ. Trước bước có thể đổi định dạng, kiểm điểm quay lui và dung lượng tạm. Bước có dữ liệu ngoài SQLite công bố từ vùng tạm, giữ nguồn cũ đến khi kiểm được kho đích. Chỉ cho phép ghi bằng schema mới sau khi kiểm dữ liệu bắt buộc, khóa và mở đúng đầu/mốc. Sau ngắt, hòa giải theo bước đã commit và điểm quay lui thực tế. Kiểm mở lại bằng bản app đích và phục hồi bằng đường quay lui đã công bố.
+
+**Chỗ kho và kho khác (02/12).** Chuyển kho trong ứng dụng chép bộ tệp sang chỗ mới, kiểm từng tệp theo hash rồi mới đổi đích; lỗi thì giữ chỗ cũ. Khi mở không thấy thư mục kho: chỉ chỗ mới (kiểm mã kho trong kê khai, nối lại, lập lại chỉ mục; bộ tệp có sửa từ bên ngoài đi qua luồng nhập có xem trước) hoặc dựng lại bộ tệp từ bản làm việc; để sau thì vẫn viết, sao lưu tạm dừng. Mở kho khác chỉ đọc hoặc thêm thành Thư viện mới với `workspace.sqlite3` riêng; không trộn ID giữa các Thư viện ([đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho)).
 
 ## 8. Đối chiếu bản phân tích và chỉ số cần đo
 
@@ -573,14 +596,16 @@ Ca phục hồi chạy trên cả cấu hình cơ bản và cấu hình có dữ
 
 ## 10. Thứ tự triển khai và đo lại
 
-| Đợt | Trọng tâm | Điều kiện trước khi mở đợt phụ thuộc |
+Thứ tự theo phụ thuộc, không theo đợt phát hành (phạm vi chưa chia, 02/12). Mô-đun theo [09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun).
+
+| Bước | Trọng tâm | Điều kiện trước khi mở bước phụ thuộc |
 | --- | --- | --- |
-| **Thiết kế nền** | Chốt quyền sở hữu/vị trí, cấu hình, mốc phát hành và neo, lịch sử dời, kiểu gói Toàn Thư viện, K01 và migration | Đóng bất biến trước khi đưa vào ERD. DDL theo luồng bắt đầu dùng dữ liệu. |
-| **V1 nền** | Một khung, Viết tiếp, nháp rời/Truyện/Quyển, dời từng mục, sao Doc, tạo Chương rõ đích, tìm văn bản, Markdown, gói theo phạm vi và phục hồi | Chứng minh SQLite → gói → SQLite. Chạy bộ đo 7 + 1 + 2 theo luồng có mặt, HP-06, SD-09 và TT-12 trên Windows. |
-| **Các mô-đun cơ bản** | Ý tưởng, Wiki hồ sơ, Timeline kể và phiên cá nhân. Thêm bộ ghi, bộ đọc và migration của từng mô-đun | Tạo được ý, hồ sơ và cảnh khi chưa có bản văn. Chuyển Doc giữ ID. Tắt từng phần rồi bật lại và khôi phục đúng dữ kiện. Kiểm TG-10 khi phát hành bộ đếm. |
-| **Liên kết và đối chiếu** | Trích dẫn, chuyển phần cảnh, dời nhóm, tiến độ/ghi đăng thủ công, gói chia sẻ, cấu hình và hàng đợi theo mô-đun | Giao dịch chịu thử lại. Mở đúng mốc, đánh giá thời điểm tiết lộ, phục hồi đúng cấu hình và ghi TT-03 khi có tra ngữ cảnh. |
-| **Theo mốc và dữ liệu lớn** | Mốc thế giới, Wiki hiệu lực, độ phủ, tri thức, tiết lộ, tra cảnh và gói Toàn Thư viện | Đo chi phí, tải I/O, vùng ảnh hưởng và phục hồi nhiều Truyện. Bật cache theo phép đo. |
-| **Mở rộng theo nhu cầu** | Đa đích/edition, nhật ký mục lục ngoài, nhánh/vòng lặp/tầng, nhập lớn, Git/đồng bộ và tích hợp AI | Định nghĩa phụ thuộc, hỗ trợ gói cũ và phục hồi theo giai đoạn. Khi có đồng bộ, nghiệm thu DL-06 riêng với DL-03. |
+| **Thiết kế nền** | Chốt quyền sở hữu/vị trí, cấu hình, mốc phát hành và neo, lịch sử dời, kiểu gói Toàn Thư viện, K01, migration, điểm lắp mô-đun và sự kiện nền | Đóng bất biến trước khi đưa vào ERD. DDL theo luồng bắt đầu dùng dữ liệu. |
+| **Phần nền N1–N6** | Một khung có tab, Viết tiếp, nháp rời/Truyện/Quyển, dời từng mục, sao Doc, tạo Chương rõ đích, Lưu trữ, tìm văn bản, nhập, Markdown, gói theo phạm vi và phục hồi, bộ đếm, bộ công cụ | Chứng minh SQLite → gói → SQLite. Chạy bộ đo 7 + 1 + 2 theo luồng có mặt, HP-06, SD-09 và ĐO-01. |
+| **Mô-đun không phụ thuộc** | Ý tưởng, Wiki, Timeline, Hành trình viết, Tiến độ và đăng kỳ, Đối chiếu bản dịch; mỗi mô-đun một nhóm bảng, bộ đọc, ghi gói và migration | Tạo được ý, hồ sơ và cảnh khi chưa có bản văn. Chuyển Doc giữ ID. Tắt từng mô-đun rồi bật lại và khôi phục giữ dữ liệu. |
+| **Mô-đun có phụ thuộc** | Quan hệ và thế giới, Lịch và thời gian thế giới, Mệnh đề, rồi Dữ kiện theo mốc (mốc thế giới, hiệu lực, tri thức, tiết lộ) | Tắt mô-đun gốc làm mô-đun phụ thuộc tắt theo mà không mất dữ liệu; bật lại không lệch mốc. Đo chi phí, tải I/O, vùng ảnh hưởng. |
+| **Tính năng kết hợp và dữ liệu lớn** | Trích dẫn, chuyển phần cảnh, dời nhóm, khung phụ, tra cảnh, gói chia sẻ, gói Toàn Thư viện | Giao dịch chịu thử lại. Mở đúng mốc, phục hồi nhiều Truyện. Bật cache theo phép đo. |
+| **Mở rộng theo nhu cầu** | Đa đích/edition, nhật ký mục lục ngoài, nhánh/vòng lặp/tầng, nhập lớn, Git/đồng bộ và tích hợp AI | Định nghĩa phụ thuộc, hỗ trợ gói cũ và phục hồi theo giai đoạn. Khi có đồng bộ, nghiệm thu DL-06 riêng. |
 
 Khi triển khai, ưu tiên chỉ mục cho truy vấn đã có đường dùng. Ví dụ vị trí chương theo `(context_id, sort_key)`, tip theo `(context_id, doc_id, version_id)`, tham chiếu theo nguồn và đích, và Wiki theo chủ thể, thuộc tính, ngữ cảnh và dòng thời gian. Đo yêu cầu tra theo khoảng trước khi bổ sung chỉ mục chuyên biệt cho khoảng. Ghi dung lượng và thời gian lập chỉ mục riêng khỏi mốc lưu nghiệp vụ.
 
@@ -604,7 +629,7 @@ Các đầu việc còn cần chốt trên bản thử là DDL và migration t�
 | DLK-10 | Timeline · Sự kiện, mốc/dòng, người tham gia, lần kể, thứ tự tương đối và lần chốt. |
 | DLK-11 | Wiki · Dữ kiện hoặc quan hệ có hiệu lực, dạng biên, căn cứ và mốc tham chiếu. |
 | DLK-12 | Wiki · Mệnh đề, tri thức, vỏ bọc, dữ kiện tiết lộ và phạm vi. |
-| DLK-13 | Lõi và Timeline · Dấu nguồn, bản sao, nhánh, điểm rẽ, dòng/lượt/tầng theo đợt phát hành. |
+| DLK-13 | Lõi và Timeline · Dấu nguồn, bản sao, nhánh, điểm rẽ, dòng/lượt/tầng (Phiên bản và nhánh, Lịch và thời gian thế giới). |
 | DLK-14 | Doc, Wiki và Đối chiếu · BCP 47, nguồn dịch, ánh xạ, tên đã duyệt và phiếu rà. |
 | DLK-15 | Lõi dự án · Xác nhận tiến độ, đích đăng và lần đăng chính thức. |
 | DLK-16 | Đối chiếu và lõi dự án · Bản đã chia sẻ, mốc, giới hạn, nội dung đã duyệt và góp ý. |
@@ -615,14 +640,14 @@ Các đầu việc còn cần chốt trên bản thử là DDL và migration t�
 | DLK-21 | Lõi nhập–xuất và sao lưu · Tác vụ, lần thử, định dạng, biên nhận, độ phủ và thế hệ gói. Nguồn DL-01/02/05 và DL-13. |
 | DLK-22 | Tìm kiếm · Chỉ mục, ánh xạ, phân tích và cache dựng lại được. Mã lượt trong bộ nhớ nối mốc cho TT-01/02/13. |
 | DLK-23 | Chẩn đoán cục bộ · Mẫu ghi nhận đã làm sạch, phiên app, loại tác vụ, kết quả, thời lượng và phiên bản phép đo. Gói báo lỗi có phạm vi và tuổi dữ liệu riêng. |
-| DLK-24 | Tích hợp AI theo đợt riêng · Lệnh, quyền, đích, mốc và xác nhận của tác giả. |
+| DLK-24 | Tích hợp AI (mở rộng) · Lệnh, quyền, đích, mốc và xác nhận của tác giả. |
 
 ### Tài liệu đối chiếu
 
 - Thiết kế lưu trữ đầu vào và hợp đồng định danh, Doc, lịch sử, quy tắc sao lưu. [17 · Thiết kế lưu trữ SQLite và sao lưu](https://chatgpt.com/library?file_id=libfile_aee3c7eaf9a08191b7df891aea09ebcc&account_id=personal)
 - Ma trận mô-đun, tổ hợp và ca chuyển mức. [Cấu hình mô-đun và các trường hợp sử dụng](https://chatgpt.com/library?file_id=libfile_a08240df64708191880fe03a388f7dab&account_id=personal)
 - Phân tích độ lớn SQLite, revision, FTS, neo, trạng thái và bộ tệp. [Bản phân tích đính kèm](https://chatgpt.com/library?file_id=libfile_a12cd2a34cc8819199cc3277c57d461b&account_id=personal)
-- Hợp đồng nghiệp vụ và RS-01–17. [09 · Đặc tả tám mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal)
+- Hợp đồng nghiệp vụ và RS-01–17. [09 · Đặc tả mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal)
 - Phạm vi lưu và DLK. [10 · Dữ liệu và trạng thái cần lưu](https://chatgpt.com/library?file_id=libfile_82888a48960c81918325020069402e73&account_id=personal) · [11 · Phân loại dữ liệu và trạng thái](https://chatgpt.com/library?file_id=libfile_f014612270e4819185f3bfeaa5f0ee6c&account_id=personal)
 - Phạm vi phát hành và bộ đo Windows. [12 · Công nghệ và lộ trình nền tảng](https://chatgpt.com/library?file_id=libfile_f40dc7c33d9c81919b3b027520193083&account_id=personal)
 - Thuộc tính truyện và ba trục tự sự. [02 · Thuộc tính và quan hệ trong truyện](https://chatgpt.com/library?file_id=libfile_87074ef58844819197ee82fb6cf7a599&account_id=personal)

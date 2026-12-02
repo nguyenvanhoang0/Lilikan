@@ -14,7 +14,7 @@ Tổng hợp từ:
 2. Bản hợp nhất [09 · Mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md), [16 · Điều hướng](Lilikan-16-Ban-do-trang-va-dieu-huong.md), [17 · Lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) và [18 · Hồ sơ sáng tác](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) ghi phần đã có thiết kế.
 3. [Hướng xử lý tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md) giữ các phương án và ca đề xuất.
 
-Phạm vi gồm thiết kế đang dùng và các việc mở phát hiện khi đối chiếu hồ sơ. Mốc giao Windows V1 theo [13](Lilikan-13-Ke-hoach-phat-trien.md).
+Phạm vi gồm thiết kế đang dùng và các việc mở phát hiện khi đối chiếu hồ sơ. Phạm vi phát hành chưa chia (02/12); xem [13](Lilikan-13-Ke-hoach-phat-trien.md).
 
 **Cách đọc trạng thái**
 
@@ -166,9 +166,9 @@ Thiết kế dùng Truyện có 0 Chương cho thế giới có quyền sở h�
 
 ### O03 — Khóa phạm vi MVP và thời điểm ghép các đề xuất mới
 
-**Thiết kế hiện hành.** 13 giữ phạm vi giao Windows V1. 17 giữ hợp đồng phải thiết kế sớm. 14–15 giữ phụ thuộc và thứ tự công việc. [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) · [17 §10](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
+**Thiết kế hiện hành.** Phạm vi phát hành chưa chia (02/12). 17 giữ hợp đồng phải thiết kế sớm. 14–15 giữ phụ thuộc và thứ tự công việc. [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) · [17 §10](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)
 
-**Còn cần làm.** Kiểm luồng đã chạy và kết quả nghiệm thu trước khi khóa đợt giao. Chốt khả năng nhập tệp Markdown/TXT rời (L08), gồm định dạng và bước chọn đích. Nhập và phục hồi gói dự án trước beta theo 13. Mẫu nhiều khung, bố cục hai trang, nhiều mức tập trung và phím tắt cụ thể còn chờ thử. Nhiều đích, rà nâng cao và Toàn Thư viện đi theo đợt có mô-đun và dữ liệu thử tương ứng. [Ma trận luồng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) · [Hồ sơ UI](../phat-trien/ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md)
+**Còn cần làm.** Kiểm luồng đã chạy và kết quả nghiệm thu trước khi chia phạm vi. Chốt khả năng nhập tệp Markdown/TXT rời (L08), gồm định dạng và bước chọn đích. Nhập và phục hồi gói dự án trước khi dùng với bản thảo thật. Mẫu nhiều khung, bố cục hai trang, nhiều mức tập trung và phím tắt cụ thể còn chờ thử. Nhiều đích, rà nâng cao và Toàn Thư viện đi theo mô-đun và dữ liệu thử tương ứng. [Ma trận luồng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) · [Hồ sơ UI](../phat-trien/ma-tran/Lilikan-Ho-so-giao-dien-va-ma-tran-dieu-huong-2026-11-20.md)
 
 ---
 

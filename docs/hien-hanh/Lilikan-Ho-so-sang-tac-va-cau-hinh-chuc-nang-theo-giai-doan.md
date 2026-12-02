@@ -11,7 +11,7 @@ Tài liệu mô tả cách tác giả bắt đầu, thay đổi môi trường v
 3. Thư viện cấp bộ mặc định lúc tạo Truyện. Quyển kế thừa theo từng lựa chọn của Truyện và có thể chọn mức công cụ riêng. Quy tắc nghiệp vụ đi cùng tác phẩm. Bố cục, Viết tiếp và nhật ký cá nhân theo máy.
 4. Sắp xếp bằng ID ổn định và đánh giá quan hệ thực sự bị chạm. Thứ tự kể, mốc thế giới và phần độc giả đã biết có nguồn riêng. Lưu an toàn, quyền và toàn vẹn thuộc lõi.
 5. Tiến độ và lần đăng thuộc Chương và bản nội dung được xác định. Hành trình viết đọc tiến độ để tổng hợp và quản lý phần theo dõi cá nhân.
-6. Nền Windows V1 tập trung vào Viết tiếp, tổ chức nháp/Chương, một khung viết, tìm văn bản, nhập/xuất và phục hồi. Hợp đồng cấu hình, vị trí, lịch sử, neo và phát hành được thiết kế sớm cho các đợt mô-đun sau.
+6. Phần nền (N1–N6 ở [09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun)) gồm Viết tiếp, tổ chức nháp/Chương, một khung viết có tab, tìm văn bản, nhập/xuất, phục hồi và bộ công cụ. Hợp đồng cấu hình, vị trí, lịch sử, neo và phát hành thiết kế sớm vì mọi mô-đun dùng chung. Phạm vi phát hành chưa chia (02/12).
 
 ---
 
@@ -105,7 +105,7 @@ Thư viện và Soạn thảo luôn mở. Ngôn ngữ & đối chiếu và ghi H
 
 Theo Lilikan-01 §3: Fantasy/SF có thể cần luật/hồ sơ thế giới; mystery chú trọng manh mối và trình tự tiết lộ; romance chú trọng biến động quan hệ/cảm xúc; LitRPG có thể có chỉ số/công thức; lịch sử chú trọng nguồn; fanfiction chú trọng canon nguồn; truyện đăng kỳ chú trọng bản xuất bản; series chú trọng tra cứu xuyên quyển; dịch chú trọng thuật ngữ/bản nguồn-bản đích. **Đây là gợi ý mở nhóm công cụ, không phải nhãn ép buộc hoặc đặc trưng của mọi tác phẩm cùng thể loại.**
 
-**Danh mục gói và tính năng (cập nhật 30/11).** Trang bộ công cụ A10 dùng cách viết + 13 gói xếp lớp trên 8 mô-đun và 29 tính năng tùy chọn. Đợt 30/11 thêm Quan hệ nâng cao, Nơi chốn, Lịch hư cấu, Nhiều lịch và sự kiện lặp, Thời gian đặc biệt; chuyển Quan hệ trực tiếp xuống Cơ bản. Gói Huyền huyễn thêm nơi chốn và lịch riêng; Tiên hiệp thêm quan hệ nâng cao (sư môn, nhiều hệ cấp bậc) và thời gian đặc biệt (bí cảnh, trùng sinh); Trinh thám thêm quan hệ theo góc nhìn; Ngôn tình thêm Wiki theo mốc cho thái độ hai phía; Lịch sử thêm gia phả, niên hiệu và lịch quy đổi. Mỗi tính năng ứng với đúng một mức trên trang thiết kế của nó. Việc thay ba preset ở §3.1 bằng cách viết + gói vẫn theo D-05. [Đặc tả 30/11 §5](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a10)
+**Danh mục gói và tính năng (cập nhật 30/11).** Trang bộ công cụ A10 dùng cách viết + 13 gói xếp lớp trên 8 mô-đun và 29 tính năng tùy chọn. Đợt 30/11 thêm Quan hệ nâng cao, Nơi chốn, Lịch hư cấu, Nhiều lịch và sự kiện lặp, Thời gian đặc biệt; chuyển Quan hệ trực tiếp xuống Cơ bản. Gói Huyền huyễn thêm nơi chốn và lịch riêng; Tiên hiệp thêm quan hệ nâng cao (sư môn, nhiều hệ cấp bậc) và thời gian đặc biệt (bí cảnh, trùng sinh); Trinh thám thêm quan hệ theo góc nhìn; Ngôn tình thêm Wiki theo mốc cho thái độ hai phía; Lịch sử thêm gia phả, niên hiệu và lịch quy đổi. Mỗi tính năng ứng với đúng một mức trên trang thiết kế của nó. Việc thay ba preset ở §3.1 bằng cách viết + gói vẫn theo D-05. [Đặc tả 30/11 §5](../phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a10) Từ 02/12, tính năng nhóm theo phần nền và mười mô-đun ở [09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun): Quan hệ trực tiếp, Quan hệ nâng cao, Nơi chốn, Hệ cấp bậc thuộc Quan hệ và thế giới; Mệnh đề là mô-đun riêng; Wiki theo mốc thuộc Dữ kiện theo mốc; Lịch hư cấu, Nhiều lịch, Thời gian đặc biệt, Thời gian thế giới thuộc Lịch và thời gian thế giới; Tiến độ và lần đăng, Lịch đăng thuộc Tiến độ và đăng kỳ. Mô-đun có phụ thuộc chỉ bật khi mô-đun gốc bật.
 
 ---
 
@@ -281,16 +281,18 @@ Công bố số mục thuộc phạm vi quy tắc, số đủ nguồn và số �
 
 ---
 
-## 11. Ranh giới nền Windows V1 và các đợt mô-đun
+## 11. Phần nền, mô-đun và bộ công cụ
 
-| Mốc | Phạm vi |
+Bộ công cụ bật, tắt **mô-đun** và **tính năng** theo danh mục ở [09 · Danh mục mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun): sáu phần nền luôn bật; mười mô-đun bật theo Truyện hoặc Quyển; mô-đun có phụ thuộc chỉ bật được khi mô-đun gốc bật, và tắt theo khi mô-đun gốc tắt (dữ liệu giữ). Tính năng kết hợp tự hiện khi đủ mô-đun gốc và tắt riêng được ở phần Tinh chỉnh.
+
+| Lớp | Nội dung |
 |---|---|
-| Thiết kế nền | ID, Doc trực tiếp, Chương/Quyển, ngữ cảnh, cấu hình theo phạm vi, dấu nguồn, lịch sử lệnh dời, neo và mốc phát hành, loại gói Toàn Thư viện |
-| Windows V1 | Viết tiếp, một khung viết, nháp rời/Truyện/Quyển, tạo Chương rõ đích, dời từng mục và sao chép Doc, lưu và phục hồi, tìm văn bản, xuất Markdown, nhập/xuất và sao lưu theo phạm vi |
-| Sau nền | Preset, Công cụ và kiểm tra, Tư liệu, Timeline dự kiến và phân bổ, Wiki, trích dẫn, dời nhóm, hàng đợi rà, tiến độ/ghi đăng thủ công và gói Toàn Thư viện theo phụ thuộc |
-| Theo nhu cầu | Đa đích, edition, lịch đăng đầy đủ, mục lục công khai, các nguồn kiểm tra sâu, gợi ý cá nhân hóa và nhánh/tầng phức tạp |
+| Thiết kế nền | ID, Doc trực tiếp, Chương/Quyển, ngữ cảnh, cấu hình theo phạm vi, dấu nguồn, lịch sử lệnh dời, neo và mốc phát hành, loại gói Toàn Thư viện, điểm lắp mô-đun |
+| Phần nền N1–N6 | Kho và dữ liệu, Thư viện và cấu trúc, Soạn thảo, Phiên bản và nhánh, Tìm kiếm, Khung và cấu hình |
+| Mô-đun không phụ thuộc | Ý tưởng, Wiki, Timeline, Hành trình viết, Tiến độ và đăng kỳ, Đối chiếu bản dịch |
+| Mô-đun có phụ thuộc | Quan hệ và thế giới (Wiki), Lịch và thời gian thế giới (Timeline), Mệnh đề (Wiki), Dữ kiện theo mốc (Wiki, Timeline) |
 
-Luồng ghi và phục hồi được nghiệm thu trước khi gắn thao tác nhiều đối tượng. Các mô-đun bổ sung đi theo mốc dữ liệu và ca kiểm của chúng. Số liệu từ bản Windows và phạm vi kế hoạch 13–15 dùng khi khóa bản phát hành. [09 · Lộ trình liên mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal) · [16 · Phạm vi vỏ và ca kiểm](https://chatgpt.com/library?file_id=libfile_2155573bb5f48191bc43294af1518ae1&account_id=personal)
+Phạm vi phát hành chưa chia; mỗi bản sẽ chọn một tập phần nền và mô-đun trên danh mục này. Luồng ghi và phục hồi được nghiệm thu trước khi gắn thao tác nhiều đối tượng. Mỗi mô-đun nghiệm thu bằng bộ thử chạy một mình, phụ thuộc tắt và kết hợp (09).
 
 ---
 
@@ -321,7 +323,7 @@ Luồng ghi và phục hồi được nghiệm thu trước khi gắn thao tác 
 | CFG-21 | Đổi preset sau khi đã chỉnh ba lựa chọn ở Truyện/Quyển | Xem trước rõ nguồn, giữ tùy chỉnh mặc định, hoàn tác được một lượt |
 | CFG-22 | Phục hồi hai Truyện tham chiếu một hồ sơ Dùng chung | Cả hai liên kết mở đúng cùng ID. Cấu hình và byte tài nguyên khớp mốc chụp |
 
-Dùng [ma trận luồng sử dụng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) để chọn tổ hợp TH01–TH21 phủ các hồ sơ sáng tác, trạng thái kho và mức kiểm tra khác nhau. Giữ các điều kiện CFG của bảng này. Chọn ca theo mô-đun và bản giao tương ứng trong [13 · Nghiệm thu](Lilikan-13-Ke-hoach-phat-trien.md#4-nghiệm-thu-và-đo-lường). Tần suất và độ khó trong ma trận cần được kiểm chứng với tác giả.
+Dùng [ma trận luồng sử dụng](../phat-trien/ma-tran/Lilikan-Ma-tran-luong-su-dung-2026-11-20.xlsx) để chọn tổ hợp TH01–TH21 phủ các hồ sơ sáng tác, trạng thái kho và mức kiểm tra khác nhau. Giữ các điều kiện CFG của bảng này. Chọn ca theo mô-đun tương ứng trong [13 · Nghiệm thu](Lilikan-13-Ke-hoach-phat-trien.md#4-nghiệm-thu-và-đo-lường). Tần suất và độ khó trong ma trận cần được kiểm chứng với tác giả.
 
 Khi kiểm chứng với tác giả thật, đo **số thao tác trước khi viết, thời gian lấy lại mạch, số lần nhập lặp, cảnh báo bị bỏ qua, tác động sai, thao tác phục hồi**. Các ngưỡng hiệu suất và độ chính xác cần kiểm định chứ không tự đặt theo cảm tính. [Lilikan-01, §7]
 
@@ -365,4 +367,4 @@ Khi kiểm chứng với tác giả thật, đo **số thao tác trước khi vi
 
 - Bối cảnh hành vi. [01 · Quy trình sáng tác và nhu cầu tác giả](Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md)
 - Quy tắc sản phẩm hợp nhất. [Biên bản quyết định 20/11](https://chatgpt.com/library?file_id=libfile_24a643715bd481918d9aa9cb59a6265b&account_id=personal) · [Phương án xử lý 20 mục](https://chatgpt.com/library?file_id=libfile_92c3fa33f1248191840a0177906870ab&account_id=personal)
-- Điểm vào, quyền và vòng đời dữ liệu. [09 · Đặc tả tám mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal) · [16 · Bản đồ trang](https://chatgpt.com/library?file_id=libfile_2155573bb5f48191bc43294af1518ae1&account_id=personal) · [Thiết kế lưu trữ và sao lưu](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
+- Điểm vào, quyền và vòng đời dữ liệu. [09 · Đặc tả mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal) · [16 · Bản đồ trang](https://chatgpt.com/library?file_id=libfile_2155573bb5f48191bc43294af1518ae1&account_id=personal) · [Thiết kế lưu trữ và sao lưu](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)

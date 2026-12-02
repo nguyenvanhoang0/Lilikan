@@ -8,7 +8,7 @@ Bản tổng hợp ngày 17/11/2026. Trọng tâm là tác giả truyện dài v
 
 **Lời hứa cần chứng minh** — Mở Lilikan là có thể viết ngay. Với truyện đang viết dở, đo khả năng viết tiếp đúng chỗ. Khi tác giả cần thêm bối cảnh, thử tình huống tìm một chi tiết cũ rồi trở lại bản thảo.
 
-Đợt Windows V1 kiểm luồng tra văn bản ngoại tuyến và quay lại đúng nơi đang viết. Thử theo ngữ cảnh Wiki/Timeline ở phạm vi hẹp hoặc khi mô-đun tương ứng đã giao. Phạm vi beta, giá thử và điều kiện phát hành theo [kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md).
+Đợt bản Windows kiểm luồng tra văn bản ngoại tuyến và quay lại đúng nơi đang viết. Thử theo ngữ cảnh Wiki/Timeline ở phạm vi hẹp hoặc khi mô-đun tương ứng bật. Giá thử và điều kiện phát hành theo [kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md).
 
 
 ## 1. Tác giả mới, sản lượng và chi tiêu

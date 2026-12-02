@@ -6,6 +6,8 @@
 
 Các bảng BS/TT ghi kết quả tại mốc đối chiếu gốc [c90435a](https://github.com/nguyenvanhoang0/Lilikan/commit/c90435a310b1e959f966b8be4325338ca8df20b0). [Bản rà soát ngày 22/11](Lilikan-Ra-soat-tai-lieu-loi-thoi-va-thieu-2026-11-22.md) và đặc tả dữ liệu nguồn dùng để đối chiếu các thiết kế A0/A8/A13/A14.
 
+**Cập nhật đối chiếu** 2026-12-02 10:27 (UTC+07:00). Quyết định 02/12 chốt BS-05 về đánh số (theo cấp Truyện, tùy chọn theo loại Chương), BS-09 (“mới nhất” là lần ghi nội dung gần nhất trong cùng nhánh, bỏ qua bản trắng) và BS-23 (danh mục Ảnh, tài nguyên bản đồ, nhập ảnh). Xem [đặc tả 02/12 §3, §7, §8](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md).
+
 **Cập nhật đối chiếu** 2026-11-23 22:07 (UTC+07:00). Bộ tài liệu hiện hành đã làm rõ đường mở Thư viện/Wiki và bản ghi mệnh đề có ID riêng trong 09/10/11/16. Phần đó cập nhật cách đọc BS-22, còn hợp đồng lượt và nhóm tin theo D-03/D-15. BS-23 có nền ảnh nhúng và kho tài nguyên. Điều kiện tạo, giữ mốc, bản dịch, nhiều đích, lựa chọn và gộp tuyến tiếp tục tra ở [danh sách việc](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md).
 
 ## 1. Kết luận
