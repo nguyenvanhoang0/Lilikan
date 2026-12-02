@@ -78,16 +78,23 @@ Bước 1 xác định bất biến cho vị trí Doc/Chapter, cấu hình, dấ
 
 ### Một chủ sở hữu cho mỗi loại thay đổi
 
+> **Cập nhật 02/12/2026.** Chủ từng bảng SQLite theo [Thiết kế SQLite §5](../phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md); bảng dưới đã chỉnh theo đó.
+
 | Dữ liệu/lệnh | Bên ghi | Bên sử dụng |
 | --- | --- | --- |
 | Cấu trúc truyện, quyển, chương, vị trí và thứ tự chương | Lõi dự án qua Thư viện | Timeline, Studio, Tìm kiếm |
 | Nội dung Doc, revision, phiên bản, bản chính, snapshot và tài nguyên | Kho tài liệu theo lệnh của chủ nội dung | Các mô-đun đọc đúng mốc theo mục đích |
 | Vòng đời Ý tưởng và trạng thái sử dụng theo từng đích | Ý tưởng | Thư viện, Studio, Wiki, Timeline qua API |
-| Hồ sơ, bí danh, quan hệ và hiệu lực Wiki | Wiki | Studio, Timeline, Tìm kiếm, Đối chiếu |
+| Hồ sơ, bí danh và quan hệ Wiki | Wiki | Studio, Timeline, Tìm kiếm, Đối chiếu |
+| Mệnh đề | Mệnh đề (M6) | Wiki, Mốc thời gian, Tìm kiếm |
+| Hiệu lực theo mốc, ai biết đến đâu, phần đã lộ | Dữ kiện theo mốc (M7) | Wiki, Studio, Đối chiếu |
 | Cảnh, phần cảnh, neo cảnh, Arc, Có mặt/Được nhắc, sự kiện và mốc | Timeline | Studio báo thay đổi văn bản. Các bên còn lại đọc hoặc gửi yêu cầu xác nhận |
 | Quan hệ nguồn–dịch, lượt rà và gói ngữ cảnh | Ngôn ngữ & đối chiếu | Workspace mở bản, kho giữ mốc, Wiki/Timeline cung cấp ngữ cảnh |
 | Ghi chú phiên, mục tiêu và cột mốc | Hành trình viết | Thư viện đọc bản tóm tắt. Bộ đếm cung cấp hoạt động đã ghi |
-| Tiến độ Chương và lần đăng | Lõi dự án | Truyện, Quyển và Soạn thảo gọi lệnh tiến độ. Hành trình viết đọc và dẫn tới nguồn |
+| Nhãn tiến độ Chương | Lõi dự án (nền N2) | Truyện, Quyển và Soạn thảo gọi lệnh tiến độ. Hành trình viết đọc và dẫn tới nguồn |
+| Đích đăng và lần đăng | Tiến độ và đăng kỳ (M9) | Thư viện, Hành trình viết đọc |
+| Ghi chú tại Chương (gửi đọc thử, góp ý) | Kho và dữ liệu (nền N1) | Soạn thảo, Thư viện |
+| Phiên, số chữ, thời lượng | Bộ ghi phiên (nền N6, `journal.sqlite3`) | Hành trình viết, Thư viện |
 | Thiết lập nghiệp vụ Truyện/Quyển và ngoại lệ có căn cứ | Lõi cấu hình | Mô-đun đọc giá trị hiệu lực. Gói chuyển mang cấu hình theo phạm vi |
 | Chỉ mục, ánh xạ truy vấn và kết quả tìm | Tìm kiếm | Các màn hình gọi tra cứu, mở kết quả ở chủ sở hữu |
 

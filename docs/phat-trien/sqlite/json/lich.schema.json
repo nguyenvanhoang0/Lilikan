@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/lich.schema.json",
+  "title": "Các khối của lịch hư cấu (đặc tả 30/11 §2.1, §2.6)",
+  "$defs": {
+    "level_spec": {
+      "description": "cal_levels.spec theo level_kind",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "loai"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "loai": {
+              "enum": [
+                "deu",
+                "dau"
+              ]
+            },
+            "sai": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "title": "one · “1”"
+        },
+        {
+          "type": "object",
+          "required": [
+            "tu",
+            "n"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tu": {
+              "type": "string"
+            },
+            "n": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "nhuan": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "lech": {
+              "type": "number"
+            }
+          },
+          "title": "even · gom đều"
+        },
+        {
+          "type": "object",
+          "required": [
+            "tu",
+            "bang"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tu": {
+              "type": "string"
+            },
+            "trong": {
+              "type": "string"
+            },
+            "bang": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "const": "*"
+                  }
+                ]
+              }
+            },
+            "du": {
+              "type": "string"
+            }
+          },
+          "title": "table · chia bảng"
+        },
+        {
+          "type": "object",
+          "required": [
+            "tu",
+            "mo"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tu": {
+              "type": "string"
+            },
+            "mo": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "moc.schema.json"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "truoc": {
+              "type": "string"
+            }
+          },
+          "title": "event · theo sự kiện"
+        },
+        {
+          "type": "object",
+          "required": [
+            "chia"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "chia": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "ds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nhap": {
+              "type": "boolean"
+            }
+          },
+          "title": "sub · bậc nhỏ hơn 1"
+        }
+      ]
+    },
+    "anchor": {
+      "description": "cal_calendars.anchor",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "t"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "cal",
+            "at",
+            "me"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "cal": {
+              "$ref": "chung.schema.json#/$defs/uuid"
+            },
+            "at": {
+              "$ref": "moc.schema.json#/$defs/vi_tri"
+            },
+            "me": {
+              "$ref": "moc.schema.json#/$defs/vi_tri"
+            },
+            "uoc": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "cal",
+            "lech"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "cal": {
+              "$ref": "chung.schema.json#/$defs/uuid"
+            },
+            "lech": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "type": "string"
+        },
+        "ngan": {
+          "type": "string"
+        },
+        "ngay": {
+          "type": "string"
+        },
+        "gio": {
+          "type": "string"
+        },
+        "moc": {
+          "type": "string"
+        }
+      },
+      "description": "Mẫu hiển thị: {bậc}, {bậc:2}, {bậc.g}, {bậc.ten}, {tên gọi}, {bộ đếm}"
+    },
+    "segments": {
+      "type": "array",
+      "description": "Khúc: [từ phút thế giới, giá trị]; dùng cho rate_segments, speed_segments",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "tick_marks": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Dấu đếm khi “1” là dấu đếm (unit_kind = tick)"
+    },
+    "owner_states": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "moc.schema.json"
+          },
+          {
+            "$ref": "moc.schema.json"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Lịch mượn: sửa theo level_id",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "recurring_position": {
+      "oneOf": [
+        {
+          "$ref": "moc.schema.json#/$defs/vi_tri"
+        },
+        {
+          "type": "object",
+          "required": [
+            "#"
+          ],
+          "properties": {
+            "#": {
+              "type": "object",
+              "required": [
+                "bac",
+                "n"
+              ],
+              "properties": {
+                "bac": {
+                  "type": "string"
+                },
+                "goi": {
+                  "type": "string"
+                },
+                "ten": {
+                  "type": "string"
+                },
+                "n": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {}
+  ]
+}

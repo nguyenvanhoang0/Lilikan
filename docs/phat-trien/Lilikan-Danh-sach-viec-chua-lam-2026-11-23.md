@@ -118,7 +118,7 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 |---|---|---|---|---|
 | D-01 | 10 · DLK-01 | Tên/mô tả trống, bìa mặc định và kế thừa, trường Quyển, đánh số, Quyển đầu tạo trống và lệnh gom riêng đã đồng bộ. Còn ca xem trước và hoàn tác, Chương trống | BS-01–06 | 1 |
 | D-02 | 09 · WIKI-09, 11 · dòng 04 | Đã đồng bộ: bản ghi riêng ở Wiki Nâng cao theo 02 §8 và DLK-12 | 22/11 §1 | 1 |
-| D-03 | 10 · DLK-12/07 | DLK-12 đã ghi ID mệnh đề. Còn lượt, nhóm và phiên bản đáp án, mẫu mục nhỏ và ghim | BS-22, BS-24 | 1 |
+| D-03 | 10 · DLK-12/07 | DLK-12 đã ghi ID mệnh đề. Còn lượt, nhóm và phiên bản đáp án, mẫu mục nhỏ và ghim **02/12:** đã có bảng `prop_*` (M6) trong [DDL SQLite](sqlite/workspace/m06_prop/0001_khoi_tao.sql). | BS-22, BS-24 | 1 |
 | D-04 | 10 · DLK-03, 17 · §5.1, §5.3 | Bản chính tự động; đánh số mốc; tập lý do giữ | BS-09, BS-10 | 1 |
 | D-05 | 10 · DLK-18, Hồ sơ sáng tác · §3.1, CFG-21, 17 · §4.1 | Cách viết + 13 gói thay ba preset; thể loại → gói; Quyển khác Truyện | BS-07, BS-08 | 1 |
 | D-06 | 16 | Đã cập nhật Thư viện Kệ, đường mở Wiki, P02/P03 và lối Cài đặt. Hợp đồng tạo tức thì theo D-01, khung tài liệu theo D-10 và V-09 | 22/11 §1–2, BS-01–03 | 2 |
@@ -134,8 +134,8 @@ Những hàng đã đồng bộ ghi kết quả và phần còn mở. Các thay 
 | D-16 | 11 · §4–5 | Bên ghi/đọc của bộ công cụ, bộ định dạng vai trò, gộp tuyến; trạng thái cục bộ mới. DLK-17 đã ghi bố cục theo Doc chính và lần mở khung chính. Còn xác nhận cách xếp Mở gần nhất ở danh sách Chương | BS-25 | 2 |
 | D-17 | 19 · Tổng hợp quyết định | Đã bổ sung quyết định 24/11 ở 19 mục X và A1.2 #61–64 | 22/11 §1 | 2 |
 | D-18 | Tài liệu mới | Đã ghi hai dạng ở đặc tả màn A13 và nguyên tắc gộp Dạng 2. Còn đặc tả chi tiết đường đọc, quy tắc tuyến và ca kiểm theo BS-15–20 | Trao đổi 23/11 | 2 |
-| D-19 | 10 · DLK-10 | Đã ghi tóm tắt lịch, mốc và sự kiện lặp. Còn hợp đồng lưu trữ chi tiết và ca nâng cấp khi đổi lịch | [Đặc tả 30/11 §2.6](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16) | 3 |
-| D-20 | 10 · DLK-08, DLK-11 | Đã ghi tóm tắt loại quan hệ, hệ cấp bậc, luật nối hệ. Còn hợp đồng lưu trữ và quy tắc nhập từ dữ liệu cũ (tập quan hệ ngắn) | [Đặc tả 30/11 §4.8](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18) | 2 |
+| D-19 | 10 · DLK-10 | Đã ghi tóm tắt lịch, mốc và sự kiện lặp. Còn hợp đồng lưu trữ chi tiết và ca nâng cấp khi đổi lịch **02/12:** đã có bảng `cal_*` (M5) trong [DDL SQLite](sqlite/workspace/m05_cal/0001_khoi_tao.sql) và hợp đồng JSON lịch `sqlite/json/lich.schema.json`. | [Đặc tả 30/11 §2.6](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a16) | 3 |
+| D-20 | 10 · DLK-08, DLK-11 | Đã ghi tóm tắt loại quan hệ, hệ cấp bậc, luật nối hệ. Còn hợp đồng lưu trữ và quy tắc nhập từ dữ liệu cũ (tập quan hệ ngắn) **02/12:** đã có bảng `rel_*` (M3) trong [DDL SQLite](sqlite/workspace/m03_rel/0001_khoi_tao.sql). | [Đặc tả 30/11 §4.8](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a18) | 2 |
 | D-21 | Hồ sơ sáng tác · §3, 10 · DLK-18 | Đã ghi danh mục 29 tính năng và thay đổi gói. Gộp vào D-05 khi thay ba preset | [Đặc tả 30/11 §5](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md#a10) | 1 |
 
 ## 4. Repo

@@ -4,6 +4,8 @@
 
 **Trạng thái · Tạm hoãn.** Các quan hệ logic theo Quyển, vai trò neo của phần cảnh và thứ tự chọn đích Viết tiếp đã được đối chiếu với tài liệu hiện hành. Dùng sơ đồ để tham chiếu khi rà mô hình và khóa. [Kết quả xử lý tồn đọng](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
+> **Cập nhật 02/12/2026.** DDL ở [`docs/phat-trien/sqlite/`](../phat-trien/sqlite/README.md) là nguồn chính cho tên bảng, cột, khóa và chủ sở hữu; ERD này giữ để tra quan hệ logic. Đổi tên chính: bảng mô-đun mang tiền tố mô-đun (xem [Thiết kế SQLite §8](../phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md)); `publication_*`→`pub_*` (M9); `translation_*`, `alignment_*`→`tr_*` (M10); `wiki_fact_intervals`, `wiki_claims`, `wiki_knowledge`, `wiki_reveals`→`moc_*` (M7) và `prop_*` (M6); `share_packages`, `share_items`, `share_item_assets`, `feedback_items` bỏ, thay bằng `chapter_notes` (N1, ghi chú tại Chương: gửi đọc thử, góp ý).
+
 ERD mô tả định danh, khóa và quan hệ logic theo [thiết kế lưu trữ 17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md). Ký hiệu **†** đánh dấu tên hoặc biểu diễn đề xuất. Kiểu vật lý, chính sách `ON DELETE`, khóa SQL cụ thể và migration được thiết kế theo từng mô-đun khi chốt DDL.
 
 | Nếu cần theo dõi | Xem mục |

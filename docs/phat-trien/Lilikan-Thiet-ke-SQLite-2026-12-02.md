@@ -1,0 +1,181 @@
+# Lilikan · Thiết kế SQLite
+
+- **Tạo lúc** 2026-12-02 15:58 (UTC+07:00)
+- **Ảnh hưởng đến** [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) (tên bảng đã chốt theo DDL, XN-01–05 đã chốt 02/12); [ERD](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) (đã thêm ghi chú đầu tệp; ERD thành tài liệu đọc, DDL ở thư mục [sqlite](sqlite/README.md) là nguồn chính); [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §2.1, §3, §5.5 và [10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.4 (như tài liệu Chia nhóm); [11](../hien-hanh/Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) §4, [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §3 (bên ghi lần đăng, mệnh đề, dữ kiện theo mốc); [Danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) D-03, D-19, D-20 (đã có bảng và hợp đồng JSON; đã ghi chú).
+- **Bản sửa của** Không có. Viết DDL cho [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md).
+
+Thiết kế SQLite đầy đủ cho ứng dụng: năm tệp, **191 bảng** cùng một bảng FTS5, chia theo 6 phần nền và 10 mô-đun. DDL nằm ở [`sqlite/`](sqlite/README.md), mỗi tệp `.sql` là một migration của đúng một chủ; cùng thư mục có hợp đồng JSON (`json/`, `cot_json.toml`) và danh mục mã (`danh_muc_ma.toml`). Bộ kiểm `sqlite/kiem_tra.py` dựng mọi tệp, nạp dữ liệu mẫu chạm cả mười mô-đun và chạy các ca của tài liệu Chia nhóm, kiểm hợp đồng JSON và danh mục mã; lần chạy cuối: **1.546 ca đạt, 0 lỗi** trên SQLite 3.53.
+
+## 1. Quyết định đã chốt
+
+| Mã | Quyết định | Ghi chú |
+|---|---|---|
+| XN-01 | Nhật ký cá nhân ở `journal.sqlite3` riêng | Tác giả chốt 02/12; sao lưu thành tệp riêng, không vào gói chia sẻ |
+| XN-02 | Gửi đọc thử, góp ý thuộc N1 và là cách gọi khác của **ghi chú tại Chương**, do tác giả thêm thủ công | Tác giả chốt 02/12. Bảng `chapter_notes` (loại ghi chú, góp ý, đọc thử; người góp ý; bản đã gửi tùy chọn, ghim qua `doc_pins`). Không có hệ gói gửi riêng; bỏ `share_*`, `feedback_items` của ERD. Ghi chú gắn đoạn khi viết vẫn là `doc_notes` (N3); gói ngữ cảnh dịch vẫn thuộc M10 |
+| XN-03 | Đổi tên bảng theo chủ mới | Tác giả chốt 02/12 theo đề xuất; bảng mô-đun mang tiền tố; xem §8 |
+| XN-04 | Giữ sự kiện nền 90 ngày; bên nhận đang tắt không chặn cắt | Tác giả chốt 02/12; quá hạn thì đối chiếu toàn phần |
+| XN-05 | Bảng nền không tiền tố, chủ ghi ở sổ | Tác giả chốt 02/12 theo đề xuất; `so_chu_so_huu.toml` |
+| TK-01 | Mọi bảng `STRICT` | Kiểu được SQLite kiểm khi ghi |
+| TK-02 | Mọi mục lưu trữ được có dòng `objects` cùng ID | Thư viện, Truyện, ngữ cảnh, Quyển, Chương, Doc, phiên bản, Ảnh, ý tưởng, hồ sơ, loại và cạnh quan hệ, cảnh, lịch, sự kiện, mệnh đề, đích đăng, hệ cấp bậc, cây kỹ năng |
+| TK-03 | `objects` không xóa dòng, không đổi loại | Trigger chặn; xóa vĩnh viễn để lại `purged_stub` |
+| TK-04 | Tham chiếu sang mô-đun khác dùng cặp `(id, kind)` có FK tới `objects(object_id, kind)` | FK tới sổ của nền, không tới bảng của mô-đun kia: vẫn đúng LT-03, và SQLite kiểm được đích tồn tại, đúng loại |
+| TK-05 | Đích Sẵn sàng đăng chuyển sang `pub_readiness` (M9) | `work_progress` (N2) không còn cột đích, để nền không phụ thuộc M9 |
+| TK-06 | `projection_pending` thay bằng con trỏ `search` trong `event_consumers` | Một cơ chế bắt kịp cho mọi bên nhận |
+
+## 2. Tệp và dãy migration
+
+| Tệp | Application ID | Dãy migration (thứ tự chạy) | Số bảng |
+|---|---|---|---:|
+| `workspace.sqlite3` | `LLKW` | `nen` 0001–0007, rồi `m01_idea` … `m10_tr` (trừ M8) | 166 |
+| `journal.sqlite3` | `LLKJ` | `nen` (bộ ghi phiên N6), rồi `m08_journey` | 14 |
+| `index.sqlite3` | `LLKI` | `nen` (N5) | 3 + FTS5 `search_postings` |
+| `usage.sqlite3` | `LLKU` | `nen` (N6) | 5 |
+| `diagnostics.sqlite3` | `LLKD` | `nen` (N6) | 3 |
+
+Dãy `nen` của `workspace` chạy theo thứ tự dựng ở tài liệu Chia nhóm §5: N1 → N2 phần đầu → N3 → N4 → N2 phần sau → N1 ghi chú tại Chương → N6. Các dãy mô-đun chạy sau `nen`, thứ tự giữa chúng không quan trọng; bộ kiểm dựng lại với thứ tự ngược và so schema.
+
+## 3. Quy ước
+
+| Phần | Quy ước |
+|---|---|
+| **ID** | UUID dạng `BLOB` 16 byte, `CHECK (length(x) = 16)` ở cột khóa chính. Mã ngắn trong phạm vi một cha (bậc lịch, nút tuyến, nhãn) dùng `TEXT`. |
+| **Thời điểm** | `*_utc_ms` là `INTEGER` UTC mili giây. Ngày cục bộ ở nhật ký là `TEXT` `YYYY-MM-DD` kèm độ lệch múi giờ. |
+| **Thời gian thế giới** | `*_world_min` là `REAL` phút thế giới. Mốc gốc tác giả nhập ở `*_mark` (JSON kiểu `Moc` của đặc tả 30/11 §2.6); số phút là giá trị đã giải để xếp, dựng lại được. |
+| **JSON** | `TEXT` kèm `CHECK (json_valid(x))`. Dùng cho giá trị có cấu trúc thay đổi theo loại (giá trị trường Wiki, đặc tả bậc lịch, luật nối hệ, bộ công cụ). |
+| **Mã đóng** | `TEXT` kèm `CHECK (… IN (…))` khi tập giá trị cố định trong app (mức, vòng đời, vai trò). Mã mở rộng được (loại hồ sơ, loại cảnh, mã chức năng) không có `CHECK`, kiểm theo danh mục app. |
+| **Cờ** | `INTEGER` 0 hoặc 1 kèm `CHECK`. |
+| **Khóa ngoại** | Bật trên mọi kết nối. Khóa ghép dùng để SQLite giữ bất biến cùng Truyện, cùng Doc, cùng ngữ cảnh (vd. `chapter_placements` nối `(chapter_id, story_id)` và `(context_id, story_id)`). FK tới bảng tạo sau hoặc nối vòng dùng `DEFERRABLE INITIALLY DEFERRED`. |
+| **Chỉ mục** | Mọi cột FK có chỉ mục mở đầu bằng đúng các cột đó (bộ kiểm bắt buộc). Thêm vài chỉ mục tra cứu một phần: Lưu trữ, Cần xử lý, Mở gần nhất, cắt sự kiện. |
+| **Xóa dây chuyền** | `ON DELETE CASCADE` chỉ dùng trong cùng một chủ, với bảng con phụ thuộc hoàn toàn (khoảng hiệu lực của quan hệ, ảnh hưởng của mốc thử, lịch sử khung). Không có cascade xuyên chủ (LT-05). |
+| **Tên** | Bảng số nhiều hoặc theo ERD; bảng mô-đun bắt đầu bằng tiền tố mô-đun; chỉ mục `ix_<bảng>_<cột>`, chỉ mục duy nhất `ux_…`. Chú thích trong tệp SQL viết tiếng Việt. |
+
+### Kết nối
+
+| Tệp | PRAGMA khi mở | Ghi |
+|---|---|---|
+| `workspace` | `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = FULL`, `busy_timeout = 5000`, `trusted_schema = OFF` | Một tiến trình app giữ quyền ghi; hàng ghi tuần tự (17 §5.2) |
+| `journal` | như trên, `synchronous = NORMAL` | Ghi theo lô từ bộ nhớ, ngoài giao dịch bản văn |
+| `index`, `usage`, `diagnostics` | `foreign_keys = ON`, `journal_mode = WAL`, `synchronous = NORMAL` | Mất lô cuối khi ngắt điện là chấp nhận được |
+
+Mỗi tệp đặt `application_id` ở migration đầu và `user_version` bằng phiên bản định dạng; app từ chối mở tệp có `application_id` lạ.
+
+## 4. Danh mục loại đối tượng
+
+`objects.kind` lấy từ danh sách dưới đây; mỗi loại có đúng một bảng chi tiết.
+
+| kind | Bảng chi tiết | Chủ |
+|---|---|---|
+| `library`, `story` | `scopes`, `stories` | N2 |
+| `context`, `volume`, `chapter`, `asset` | `contexts`, `volumes`, `chapters`, `asset_items` | N2 |
+| `doc` | `docs` | N3 |
+| `doc_version` | `doc_versions` | N4 |
+| `idea` | `ideas` | M1 |
+| `wiki_profile` | `wiki_profiles` | M2 |
+| `rel_type`, `rel_relation`, `rel_rank_system`, `rel_skill_tree` | `rel_types`, `rel_relations`, `rel_rank_systems`, `rel_skill_trees` | M3 |
+| `tl_scene` | `tl_scenes` | M4 |
+| `cal_calendar`, `cal_event` | `cal_calendars`, `cal_events` | M5 |
+| `prop_proposition` | `prop_propositions` | M6 |
+| `pub_target` | `pub_targets` | M9 |
+
+`owner_part` ghi mã chủ (`n2`, `m04_tl`…), không đổi sau khi tạo.
+
+## 5. Bảng theo chủ
+
+Mô tả từng bảng và cột nằm trong chú thích của tệp SQL. Danh sách đầy đủ, kèm cách đóng gói, ở `sqlite/so_chu_so_huu.toml`.
+
+### Phần nền
+
+| Chủ | Bảng | Điểm chính |
+|---|---|---|
+| **N1 Kho và dữ liệu** · 17 | `vault_info`, `schema_migrations`, `objects`, `archive_ops`, `archive_op_items`, `core_events`, `event_consumers`, `provenance`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `asset_objects`, `import_receipts`, `pkg_foreign_records`, `chapter_notes` | Sổ đối tượng và vòng đời Lưu trữ; sự kiện nền và con trỏ bên nhận; việc nền, sao lưu, nhập; byte ảnh; bản ghi gói lạ; ghi chú tại Chương (gửi đọc thử, góp ý tác giả nhập tay) |
+| **N2 Thư viện và cấu trúc** · 20 | `scopes`, `stories`, `contexts`, `volumes`, `chapter_kinds`, `chapters`, `chapter_placements`, `scope_shared_refs`, `chapter_status_labels`, `structure_ops`, `structure_op_items`, `doc_placements`, `chapter_docs`, `work_progress`, `asset_packs`, `asset_pack_items`, `asset_items`, `asset_versions`, `asset_uses`, `review_queue` | Một Thư viện mỗi kho, một gốc mỗi phạm vi (chỉ mục duy nhất một phần); khóa ghép cùng Truyện; Doc một vị trí chính (trigger); nhãn Chương; Ảnh có phiên bản và gói tài nguyên (`backed_up` là cột sinh); Cần xử lý chống trùng theo `(source_part, dedupe_key)` |
+| **N3 Soạn thảo** · 13 | `format_role_sets`, `format_role_rules`, `docs`, `text_anchors`, `anchor_revisions`, `relation_evidence`, `doc_notes`, `local_resume_points`, `local_workspace_tabs`, `local_panes`, `local_pane_history`, `local_doc_opens`, `local_rescue_buffers` | Neo và lần gắn khóa ghép theo Doc; căn cứ trỏ đối tượng đã đăng ký; trạng thái làm việc `local_*` theo máy |
+| **N4 Phiên bản và nhánh** · 13 | `content_blobs`, `doc_versions`, `doc_revisions`, `content_assets`, `doc_checkpoints`, `doc_pins`, `doc_version_tips`, `doc_heads`, `branch_meta`, `branch_fork_heads`, `route_nodes`, `route_flags`, `route_edges` | Revision bất biến (trigger); `is_content_write` và `doc_heads.main_auto` cho bản chính tự động (Q-06); lý do giữ mốc ở `doc_pins`; nhánh tách loại đường đọc và tính chính thống (Q-03); tuyến có cờ và điều kiện |
+| **N5 Tìm kiếm** · 3 + FTS5 | `search_meta`, `search_sources`, `search_postings` | `body` giữ dấu, `body_folded` bỏ dấu dựng sẵn; `source_part` để lọc nguồn của mô-đun đang tắt |
+| **N6 Khung và cấu hình** · 10 + 7 + 5 + 3 | `module_preferences`, `feature_overrides`, `scope_settings`, `story_received_defaults`, `policy_rules`, `policy_exceptions`, `kit_applies`, `user_kits`, `local_settings`, `local_keybindings`; ở journal: `journal_info`, `act_prefs`, `act_sessions`, `act_spans`, `act_counts`, `act_daily_totals`; ở usage, diagnostics: thống kê dùng chức năng, chẩn đoán | Đích cấu hình là `(target_id, target_kind)` tới `objects`; bật tắt chỉ ghi hai bảng đầu (LT-02); bộ ghi phiên và tùy chọn giữ chi tiết thuộc N6 nên còn chạy khi tắt M8 (LT-10); `hour_hist` kiểm đủ 24 ô |
+
+### Mô-đun
+
+| Mô-đun | Bảng | Điểm chính |
+|---|---|---|
+| **M1 Ý tưởng** · 6 | `ideas`, `idea_tags`, `idea_tag_links`, `idea_uses`, `idea_use_milestones`, `idea_placements` | Lượt dùng theo đích có `operation_id` chống lặp; gieo, thu hoạch trỏ cảnh qua `objects` |
+| **M2 Wiki** · 18 | `wiki_type_catalog`, `wiki_section_catalog`, `wiki_profiles`, `wiki_profile_types`, `wiki_sections`, `wiki_attributes`, `wiki_names`, `wiki_tags`, `wiki_tag_links`, `wiki_sources`, `wiki_citations`, `wiki_text_links`, `wiki_suggestion_marks`, `wiki_chapter_reviews`, `wiki_merges`, `wiki_redirects`, `wiki_adoptions`, `wiki_placements` | Mục Wiki theo nhãn (A15) và `feature_key` để bộ công cụ quyết định mục có trong danh sách; gộp hồ sơ có nhật ký và chuyển hướng; tiếp nhận Ý tưởng trỏ ý tưởng qua `objects` |
+| **M3 Quan hệ và thế giới** · 16 | `rel_types`, `rel_relations`, `rel_spans`, `rel_route_costs`, `rel_adjacency`, `rel_rank_systems`, `rel_ranks`, `rel_rank_holdings`, `rel_rank_links`, `rel_skill_trees`, `rel_skill_nodes`, `rel_skill_prereqs`, `rel_skill_learned`, `rel_goals`, `rel_commitments`, `rel_inference_marks` | Cờ tính chất ở loại; `secret`, `is_real` cho bí mật và niềm tin sai; khoảng hiệu lực theo Chương, cảnh hoặc lịch (cột theo `*_mode`, `CHECK` đúng cột); phần suy ra không lưu, chỉ lưu quyết định |
+| **M4 Timeline** · 9 | `tl_timelines`, `tl_scene_types`, `tl_lanes`, `tl_scenes`, `tl_scene_parts`, `tl_arcs`, `tl_arc_members`, `tl_mentions`, `tl_anchor_issues` | Phần cảnh có hai neo độc lập Dàn ý, Bản văn; thành viên Arc đúng một đích; Có mặt, Được nhắc trỏ hồ sơ qua `objects` |
+| **M5 Lịch và thời gian thế giới** · 17 | `cal_story_origins`, `cal_calendars`, `cal_levels`, `cal_namings`, `cal_counters`, `cal_regions`, `cal_special_zones`, `cal_world_lines`, `cal_scene_times`, `cal_events`, `cal_world_points`, `cal_event_placements`, `cal_event_constraints`, `cal_event_participants`, `cal_tellings`, `cal_recurring`, `cal_travels` | Sáu khối lịch thành bảng: “1”, quy đổi, neo ở lịch; bậc, tên gọi, bộ đếm, khu vực mỗi khối một bảng; một lần đặt đã chốt mỗi sự kiện trên mỗi dòng (chỉ mục duy nhất một phần); bỏ lịch giữ giá trị gốc (`calendar_link_hidden`) |
+| **M6 Mệnh đề** · 7 | `prop_propositions`, `prop_answers`, `prop_participants`, `prop_turns`, `prop_endpoints`, `prop_turn_templates`, `prop_pins` | Lượt luôn có `chapter_id` để hiện theo Chương khi Timeline tắt; đáp án có phiên bản; lượt mất cảnh có `orphan_code` |
+| **M7 Dữ kiện theo mốc** · 7 | `moc_fact_states`, `moc_relation_states`, `moc_claims`, `moc_knowledge`, `moc_reveals`, `moc_trials`, `moc_trial_effects` | Biên mốc chung `*_mode` (Chương, cảnh, neo, thế giới, sự kiện, chưa biết, tiếp diễn); mỗi lớp trỏ nguồn của nó qua `objects` |
+| **M8 Hành trình viết** · 7 (journal) | `journey_prefs`, `journey_goals`, `journey_goal_periods`, `journey_milestones`, `journey_pins`, `journey_session_notes`, `journey_manual_entries` | Đổi chỉ tiêu tạo kỳ mới; chuỗi ngày mặc định tắt |
+| **M9 Tiến độ và đăng kỳ** · 6 | `pub_targets`, `pub_editions`, `pub_readiness`, `pub_records`, `pub_record_revisions`, `pub_schedule` | Một đích mặc định mỗi Truyện; gỡ, đăng lại là bản ghi mới trỏ bản trước; “Chưa gắn bản” là cờ |
+| **M10 Đối chiếu bản dịch** · 7 | `tr_sources`, `tr_alignment_groups`, `tr_alignment_members`, `tr_reviews`, `tr_context_packages`, `tr_context_items`, `tr_terms` | Một nguồn hiệu lực mỗi phiên bản dịch và ngữ cảnh (chỉ mục duy nhất một phần); cặp mốc đã rà giữ FK tới hai revision |
+
+## 6. Bất biến: DDL giữ và lõi giữ
+
+| SQLite giữ bằng DDL | Lõi giữ trong giao dịch ghi |
+|---|---|
+| Cùng Truyện khi xếp Chương, Quyển, nhánh (khóa ghép) | Cây nhánh hợp lệ, không vòng (`parent_context_id`) |
+| Doc tối đa một vị trí chính trong nhánh (trigger hai chiều) | Tạo Chương từ bản thảo đổi vị trí trong cùng giao dịch |
+| Revision bất biến; tip, đầu đúng Doc và phiên bản (khóa ghép) | Bản chính tự động chọn phiên bản có lần ghi nội dung gần nhất, bỏ bản trắng |
+| `objects` không xóa, không đổi loại; trạng thái lưu trữ khớp lượt lưu trữ | Lưu trữ kèm các mục con đúng phạm vi; khôi phục kiểm lại khóa nghiệp vụ |
+| Đích đa kiểu tồn tại và đúng loại (`(id, kind)` → `objects`) | Đích nằm trong phạm vi được đọc (Dùng chung, quyền) |
+| Biên mốc có đúng cột theo `*_mode` ở M3; cặp neo có đủ hoặc thiếu cả hai | Biên mốc ở M7 đủ cột theo `*_mode`; khoảng không chồng khi loại cấm chồng |
+| Một Thư viện mỗi kho, một gốc mỗi phạm vi, một đích mặc định mỗi Truyện, một lần đặt đã chốt mỗi sự kiện, một nguồn dịch hiệu lực | Cờ tính chất quan hệ (tối đa, không vòng, cùng sống) do trình kiểm tra đọc, không chặn ghi |
+| `hour_hist` 24 ô, `json_valid` mọi cột JSON | Nội dung JSON đúng hợp đồng ở `sqlite/json/` khi ghi (bộ kiểm đối chiếu dữ liệu mẫu) |
+
+## 7. Gói, sao lưu và bật tắt
+
+| `dong_goi` trong sổ | Số bảng | Đi đâu |
+|---|---:|---|
+| `pham_vi` | 148 | Bộ ghi gói của chủ, theo phạm vi Truyện, Quyển, mục Thư viện, Toàn Thư viện; vào sao lưu và gói chia sẻ |
+| `may` | 8 | Ở lại máy (`local_*`) |
+| `van_hanh` | 10 | Vận hành của kho; khởi tạo lại ở máy đích |
+| `tep_nhat_ky` | 14 | Cả tệp `journal.sqlite3` vào bản sao lưu kho khi `act_prefs.backup_journal = 1` |
+| `dung_lai` | 3 | Không sao lưu; dựng lại từ `workspace` |
+| `khong` | 8 | `usage`, `diagnostics`: không sao lưu |
+
+Ảnh của gói tài nguyên có sẵn hoặc tải về không vào sao lưu: bộ ghi gói đọc `asset_packs.backed_up`. Gói chia sẻ mặc định chỉ mang ảnh đang dùng.
+
+Bật tắt mô-đun theo 12 nguyên tắc LT-01–12 của tài liệu Chia nhóm. Trong DDL: mọi bảng mô-đun được tạo sẵn (LT-01); bảng nền không FK tới bảng mô-đun, bảng mô-đun chỉ FK tới nền và chính nó (LT-03, bộ kiểm duyệt từng FK); vòng đời ở `objects` (LT-05); bộ ghi phiên ở N6 (LT-10); bản ghi gói lạ ở `pkg_foreign_records` (LT-11).
+
+## 8. Khác so với ERD
+
+| ERD | DDL | Lý do |
+|---|---|---|
+| Bảng Wiki Nâng cao, Timeline, sự kiện, bản dịch, lần đăng, nhật ký | Đổi tên theo tiền tố chủ mới | XN-03; danh sách ở tài liệu Chia nhóm §9 |
+| `assets` | `asset_items`, `asset_versions`, `asset_uses`, `asset_packs`, `asset_pack_items` | D-12: mã cố định, phiên bản, chỗ dùng có loại, gói tài nguyên |
+| `work_progress.target_id` | `pub_readiness` (M9) | TK-05 |
+| `projection_pending` | con trỏ `search` | TK-06 |
+| `timelines`, `world_points` trên một dòng chung | `tl_timelines` (M4, dòng được kể) và `cal_world_lines`, `cal_world_points` (M5, dòng thế giới, mạch, trùng sinh) | Hai trục thuộc hai chủ |
+| `wiki_claims`, `wiki_knowledge`, `wiki_reveals` | `moc_claims`, `moc_knowledge`, `moc_reveals` và nhóm `prop_*` riêng | Mệnh đề (câu hỏi, lượt, đáp án) thuộc M6; ai biết theo mốc thuộc M7 |
+| `share_packages`, `share_items`, `share_item_assets`, `feedback_items` | `chapter_notes` (N1) | XN-02: gửi đọc thử, góp ý là ghi chú tại Chương tác giả thêm tay |
+| `doc_checkpoints` giữ lý do | `doc_pins` riêng cho lý do giữ | Một revision có nhiều lý do giữ từ nhiều chủ |
+| Chưa có | `archive_ops`, `core_events`, `event_consumers`, `structure_ops`, `review_queue`, `pkg_foreign_records`, `chapter_kinds`, `chapter_status_labels`, `branch_meta`, `route_*`, `kit_applies`, `user_kits`, bảng lịch theo sáu khối, bảng cấp bậc và kỹ năng | Theo quyết định 26/11–02/12 và tài liệu Chia nhóm |
+
+## 9. Kiểm
+
+`python3 sqlite/kiem_tra.py` dựng năm tệp trong thư mục tạm và in kết quả; `--giu DIR` giữ lại tệp để mở xem; `--tao-so` sinh lại sổ chủ sở hữu sau khi thêm migration.
+
+| Ca | Nội dung | Kết quả |
+|---|---|---|
+| KT-09 | Sổ khớp DB; tiền tố mô-đun; mọi FK hướng về nền hoặc cùng chủ; migration mô-đun chỉ tạo đối tượng trên bảng của mình | Đạt |
+| Chỉ mục FK | Mọi cột FK có chỉ mục mở đầu bằng đúng các cột đó | Đạt |
+| Dữ liệu mẫu | `du_lieu_mau/` chạm N1–N6 và mười mô-đun; `foreign_key_check` rỗng | Đạt |
+| KT-01 | 500 lệnh bật tắt ngẫu nhiên ở Thư viện, Truyện, Quyển: schema, tập dòng mọi bảng ngoài `module_preferences`, `core_events` không đổi | Đạt |
+| LT-05 | Lưu trữ rồi khôi phục Quyển kèm Chương: không bảng nào ngoài `objects`, `archive_*`, `core_events` đổi số dòng | Đạt |
+| LT-12 | Xóa hoặc đổi loại dòng `objects` bị chặn | Đạt |
+| Thứ tự dãy | Dựng `workspace` với các dãy mô-đun theo thứ tự ngược: schema giống, không lỗi FK | Đạt |
+| Bất biến Doc | Đặt trực tiếp một Doc đã là nội dung Chương bị chặn | Đạt |
+| JSON | Mọi cột JSON có hợp đồng ở `cot_json.toml`; schema ở `json/` hợp lệ; ví dụ trong schema và dữ liệu mẫu đạt schema | Đạt |
+| MÃ | CHECK của `module_code`, `event_kind` khớp `danh_muc_ma.toml`; mỗi `kind` trỏ đúng bảng và chủ; `kind` trong dữ liệu mẫu có ở danh mục | Đạt |
+
+Các ca KT-02–KT-08 cần lõi bắt kịp sự kiện và bộ đọc ghi gói; chúng chạy khi có mã, trên cùng dữ liệu mẫu.
+
+## 10. Còn mở
+
+| Việc | Ghi chú |
+|---|---|
+| Hợp đồng JSON còn để tự do | 27 cột ghi `tu_do` ở `cot_json.toml` (thiết lập, biên nhận, ảnh chụp đã duyệt, nhật ký gộp hồ sơ…): viết schema khi làm tính năng dùng chúng |
+| Danh mục mã mở rộng | `danh_muc_ma.toml` có phần, mô-đun cần, kind, event_kind, feature_key; còn loại hồ sơ, loại cảnh, mã quy tắc kiểm tra, mã việc Cần xử lý, mã thiết lập |
+| Đo trên Windows | Kích thước, thời gian mở, ghi tự lưu với dữ liệu sinh theo phép tính 02/12; chỉ mục thừa hoặc thiếu theo truy vấn thật |
+| Bộ bỏ dấu tiếng Việt cho `body_folded` | Chọn và đo; giữ phiên bản ở `search_meta.analyzer_version` |
+| Cập nhật tài liệu hiện hành | Khi duyệt: 17, 11, 15, 10, ERD theo dòng **Ảnh hưởng đến** |

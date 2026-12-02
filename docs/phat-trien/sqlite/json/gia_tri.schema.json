@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/gia_tri.schema.json",
+  "title": "Giá trị trường hồ sơ Wiki và trạng thái theo mốc",
+  "description": "wiki_attributes.value, moc_fact_states.value, moc_relation_states.value; kiểu theo từ điển thuộc tính của app",
+  "oneOf": [
+    {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "properties": {
+        "t": {
+          "enum": [
+            "text",
+            "number",
+            "date",
+            "ref",
+            "list",
+            "rich"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "number"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "v"
+            ],
+            "properties": {
+              "v": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "date"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mark"
+            ],
+            "properties": {
+              "mark": {
+                "$ref": "moc.schema.json"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "ref"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "$ref": "chung.schema.json#/$defs/doi_tuong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "list"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "rich"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "doc_id"
+            ],
+            "properties": {
+              "doc_id": {
+                "$ref": "chung.schema.json#/$defs/uuid"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "v"
+            ],
+            "properties": {
+              "v": {
+                "type": "string"
+              },
+              "lang": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "examples": [
+    "nhân vật chính",
+    {
+      "t": "number",
+      "v": 17,
+      "unit": "tuổi"
+    },
+    {
+      "t": "date",
+      "mark": [
+        "unk"
+      ]
+    }
+  ]
+}

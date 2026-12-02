@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/moc.schema.json",
+  "title": "Mốc thời gian (Moc, đặc tả 30/11 §2.6)",
+  "description": "Mốc lưu trên thời gian thế giới; số phút thế giới là giá trị đã giải ở cột *_world_min.",
+  "$defs": {
+    "vi_tri": {
+      "type": "object",
+      "description": "ViTri: bậc → số hoặc tên đoạn",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": [
+          "integer",
+          "number",
+          "string"
+        ]
+      }
+    },
+    "bien": {
+      "enum": [
+        "dau",
+        "cuoi"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "at"
+        },
+        {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        },
+        {
+          "$ref": "#/$defs/vi_tri"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "Tuyệt đối theo một lịch"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "w"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Phút thế giới"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "rel"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        },
+        {
+          "$ref": "#/$defs/bien"
+        }
+      ],
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "Tương đối với đầu hoặc cuối cảnh khác"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "est"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        },
+        {
+          "$ref": "#/$defs/bien"
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ],
+      "minItems": 7,
+      "maxItems": 7,
+      "description": "Ước lượng kèm sai số và người ước lượng"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "span"
+        },
+        {
+          "$ref": "#"
+        },
+        {
+          "$ref": "#"
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "Khoảng"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "order"
+        },
+        {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        },
+        {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "Chỉ biết thứ tự: sau cảnh thứ nhất, trước cảnh thứ hai"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "free"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Chữ tự do"
+    },
+    {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "unk"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 1,
+      "description": "Chưa biết"
+    }
+  ],
+  "examples": [
+    [
+      "w",
+      4320
+    ],
+    [
+      "at",
+      "0f8fad5b-d9cb-469f-a165-70867728950e",
+      {
+        "nam": 3,
+        "mua": "gió"
+      }
+    ],
+    [
+      "unk"
+    ],
+    [
+      "span",
+      [
+        "w",
+        0
+      ],
+      [
+        "w",
+        1440
+      ],
+      "mùa nước nổi"
+    ]
+  ]
+}

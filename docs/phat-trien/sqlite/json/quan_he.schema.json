@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/quan_he.schema.json",
+  "title": "Đặc tả của nhóm Quan hệ và thế giới",
+  "$defs": {
+    "sub_spec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "so",
+            "mau"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "so": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mau": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "ds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "context_names": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "[bối cảnh, mẫu tên]"
+    },
+    "rank_rule": {
+      "type": "object",
+      "required": [
+        "mo_ta"
+      ],
+      "properties": {
+        "mo_ta": {
+          "type": "string"
+        },
+        "a_rank": {
+          "type": "string"
+        },
+        "b_rank": {
+          "type": "string"
+        },
+        "cmp": {
+          "enum": [
+            "le",
+            "lt",
+            "eq",
+            "ge",
+            "gt"
+          ]
+        },
+        "via_type_id": {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        }
+      },
+      "description": "Luật nối hai hệ, viết ra"
+    },
+    "requires": {
+      "type": "object",
+      "properties": {
+        "rank_system_id": {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        },
+        "min_rank": {
+          "type": "string"
+        },
+        "mo_ta": {
+          "type": "string"
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {}
+  ]
+}

@@ -1,0 +1,17 @@
+-- Dữ liệu mẫu tối thiểu cho journal.sqlite3: một phiên viết, quãng, số đếm, tổng ngày (N6) và mục tiêu, ghi chú (M8).
+BEGIN;
+INSERT INTO journal_info VALUES (1, X'0000000000000000000000000000AAAA', 1, 1);
+INSERT INTO act_prefs (singleton, updated_utc_ms) VALUES (1, 1);
+INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms, ended_utc_ms, local_day, tz_offset_min, rule_version, scope_id, doc_id)
+ VALUES (X'000000000000000000000000000000B1', 'writing', 'editor', 1000, 1900000, '2026-12-02', 420, 1,
+         X'00000000000000000000000000000010', X'00000000000000000000000000000014');
+INSERT INTO act_spans VALUES (X'000000000000000000000000000000B1', 1, 1000, 600000, 590000, 420, 'editor', 'typing',
+                              X'00000000000000000000000000000010', X'00000000000000000000000000000014');
+INSERT INTO act_counts VALUES (X'000000000000000000000000000000B1', 1, 1, '2026-12-02', 'typing', 412, 37, 1, X'00000000000000000000000000000014', NULL);
+INSERT INTO act_daily_totals (day, scope_kind, active_min, words_added, words_removed, sessions, hour_hist, rule_version)
+ VALUES ('2026-12-02', 'all', 31, 412, 37, 1, '[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,0,0,0]', 1);
+INSERT INTO journey_prefs (singleton, updated_utc_ms) VALUES (1, 1);
+INSERT INTO journey_goals VALUES (X'000000000000000000000000000000B2', 'words', 'story', X'00000000000000000000000000000010', 'week', 'active', 1);
+INSERT INTO journey_goal_periods VALUES (X'000000000000000000000000000000B2', 1, '2026-11-30', NULL, 7000, 0);
+INSERT INTO journey_session_notes VALUES (X'000000000000000000000000000000B1', 1, 'Xong cảnh cầu, mai viết đoạn bà kể', 1900000);
+COMMIT;

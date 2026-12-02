@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/cau_truc.schema.json",
+  "title": "Vị trí trước, sau trong lệnh cấu trúc",
+  "description": "structure_op_items.before, after",
+  "type": "object",
+  "properties": {
+    "context_id": {
+      "$ref": "chung.schema.json#/$defs/uuid"
+    },
+    "volume_id": {
+      "oneOf": [
+        {
+          "$ref": "chung.schema.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sort_key": {
+      "type": "string"
+    },
+    "chapter_no": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "lifecycle": {
+      "enum": [
+        "active",
+        "archived",
+        "purged_stub"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "volume_id": null,
+      "sort_key": "m"
+    }
+  ]
+}
