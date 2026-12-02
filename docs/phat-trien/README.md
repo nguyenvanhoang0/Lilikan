@@ -26,6 +26,7 @@
 | 30/11/2026 22:40 | [Đặc tả thay đổi 25–30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) | Soạn Wiki (A15), lịch hư cấu (A16), thời gian đặc biệt (A17), quan hệ Wiki × Wiki (A18), bộ công cụ (A10) và quyết định 26–30/11. Đã đưa vào 02, 09, 10, 16, Hồ sơ sáng tác và biên bản quyết định. |
 | 30/11/2026 23:02 | [Tài liệu phát triển hợp nhất đến 30/11](Lilikan-Tai-lieu-phat-trien-hop-nhat-2026-11-30.md) | Đối chiếu `main` và ba nhánh theo thời điểm tạo. Ghi khác biệt, quyết định đã chốt và việc còn mở. |
 | 02/12/2026 10:27 | [Đặc tả thay đổi 01–02/12](Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md) | Rà soát luồng điều hướng F1–F6; xóa, lưu trữ Quyển và đánh số Chương; gộp hồ sơ; ba ca kho; xóa Chương, gỡ quan hệ, bỏ lịch; câu hỏi Q đã giải; Ảnh (D-12); nhật ký cá nhân và phép tính dung lượng; Thư viện chức năng và gửi thống kê. Đã đưa vào biên bản quyết định, 05, 09, 10, 13, 14, 16, 17, ERD và danh sách việc. |
+| 02/12/2026 15:24 | [Rà soát thiết kế lệch và lỗi thời 02/12](Lilikan-Ra-soat-thiet-ke-lech-va-loi-thoi-2026-12-02.md) | Đối chiếu canvas với danh mục 6 phần nền, 10 mô-đun và việc gỡ phạm vi V1: bộ công cụ A10, mức công cụ ở A0, nhãn mốc phát hành, Lưu trữ thay Thùng rác, mục Wiki rời cột công cụ, phím Bảng lệnh, Q-04/Q-06 ở A13, quy tắc kéo và cuộn #71. Có danh sách cố ý giữ nguyên và việc còn mở. |
 
 ## Nguồn đang áp dụng
 

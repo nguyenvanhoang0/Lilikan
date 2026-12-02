@@ -2,7 +2,9 @@
 
 **Đặc tả sản phẩm · Bản hợp nhất ngày 20/11/2026 · chia lại mô-đun ngày 02/12/2026**
 
-Tài liệu quy định phần nền, các mô-đun, dữ liệu mỗi bên sở hữu, cách chúng chạy độc lập và trao đổi với nhau, cùng các ca RS-01–17. Từ 02/12, tám mô-đun cũ được chia lại thành **6 phần nền** và **10 mô-đun**; tên tệp giữ nguyên để liên kết cũ còn đúng. Quy tắc lưu, sao lưu và định danh nằm ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md). Bên ghi và bên đọc dữ liệu tra ở [11 · Phân loại dữ liệu và trạng thái](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md).
+Tài liệu quy định phần nền, các mô-đun, dữ liệu mỗi bên sở hữu, cách chúng chạy độc lập và trao đổi với nhau, cùng các ca RS-01–17. Từ 02/12, tám mô-đun cũ được chia lại thành **6 phần nền** và **10 mô-đun**. Quy tắc lưu, sao lưu và định danh nằm ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md). Bên ghi và bên đọc dữ liệu tra ở [11 · Phân loại dữ liệu và trạng thái](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md).
+
+> **Tên tệp đã lỗi thời.** Tên `Lilikan-09-Dac-ta-8-mo-dun.md` còn ghi “8 mô-đun” từ trước ngày 02/12. Nội dung hiện hành là **6 phần nền (N1–N6) và 10 mô-đun (M1–M10)** theo [danh mục mô-đun](#danh-muc-mo-dun). Tên tệp giữ nguyên để hơn 80 liên kết trong repo và các bảng thiết kế không gãy; khi trích dẫn, gọi là **09 · Đặc tả mô-đun**, không gọi “8 mô-đun”.
 
 **Phạm vi phát hành chưa chia.** Các phần chia V1, beta và đợt giao đã gỡ ngày 02/12; phạm vi sẽ chia lại trên danh mục mô-đun dưới đây. Cơ bản và Nâng cao trong tài liệu này là mức của tính năng, không phải đợt phát hành.
 

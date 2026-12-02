@@ -17,7 +17,7 @@ Cập nhật đối chiếu với bộ tài liệu phát triển đến ngày 23
 | 06 | [Thị trường và thử nghiệm sản phẩm](Lilikan-06-Thi-truong-va-thu-nghiem-san-pham.md) | Nghiên cứu và giả thuyết cần thử |
 | 07 | [Thương hiệu và pháp lý phát hành](Lilikan-07-Thuong-hieu-va-phap-ly-phat-hanh.md) | Hồ sơ nghiên cứu trước phát hành |
 | 08 | [Danh mục nguồn tham khảo](Lilikan-08-Danh-muc-nguon-tham-khao.md) | Danh mục nguồn nghiên cứu |
-| 09 | [Đặc tả mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md) | Sáu phần nền, mười mô-đun, phụ thuộc, cách chạy độc lập và hành vi từng mô-đun |
+| 09 | [Đặc tả mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md) | Sáu phần nền, mười mô-đun, phụ thuộc, cách chạy độc lập và hành vi từng mô-đun. Tên tệp còn ghi “8 mô-đun” là tên cũ, giữ để liên kết không gãy |
 | 10 | [Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) | Danh mục DLK và yêu cầu phục hồi. Đọc cùng 17 |
 | 11 | [Phân loại dữ liệu và trạng thái](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) | Bên ghi, bên đọc và phạm vi trạng thái. Đọc cùng 09 và 17 |
 | 12 | [Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) | Công nghệ bản Windows và lộ trình mở rộng |
