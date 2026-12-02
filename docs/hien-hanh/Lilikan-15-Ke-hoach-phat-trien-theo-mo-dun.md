@@ -15,7 +15,7 @@ Kế hoạch đối chiếu sáu tài liệu 09–14 đang đính kèm và các 
 | Hồ sơ 10 | SQLite giữ bản làm việc. Bộ tệp dự án độc lập giữ một mốc đã ghi bền, cập nhật cuối phiên hoặc tạo bù đầu phiên sau. Nhập bộ tệp có kiểm tra, vùng tạm và xử lý khác biệt. |
 | Hồ sơ 11 | Một bên sở hữu quyền ghi cho mỗi nhóm dữ liệu. Bên khác đọc hoặc gửi lệnh. Mức cơ bản tự quản và hợp đồng chia sẻ cơ bản được xây trước luồng nâng cao cần nhiều nguồn. |
 | Hồ sơ 12 | Windows 11 x64. Tauri 2, Svelte 5/TypeScript/Vite, Rust, Tiptap 3/ProseMirror, SQLite/FTS5 qua rusqlite. Lõi nghiệp vụ có thể dùng độc lập với Tauri. |
-| Hồ sơ 13–14 | Windows V1 tập trung một khung viết, Thư viện, Viết tiếp, tìm văn bản, lưu/phục hồi và sao lưu/chuyển dự án. Các mô-đun khác có thể thử độc lập, phạm vi giao người dùng theo mốc sản phẩm. |
+| Hồ sơ 13–14 và 09 | Phạm vi phát hành chưa chia (02/12). Phần nền N1–N6 và mười mô-đun ở [09](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun) phát triển và chạy độc lập, trừ phụ thuộc đã khai báo. |
 
 **Bổ sung của kế hoạch này** — Quyền sở hữu mã, hợp đồng gọi giữa mô-đun, bộ UI và dữ liệu mẫu dùng chung, cách nối từng luồng, phạm vi đọc theo việc, kiểm phụ thuộc tự động và điều kiện kết thúc phiên.
 
@@ -74,7 +74,7 @@ Phụ thuộc được kiểm theo đồ thị. Vòng gọi giữa mô-đun đư
 
 Nguồn kiểu dữ liệu đi qua Rust–TypeScript được chọn một lần. Đề xuất sinh kiểu TypeScript và tài liệu trường từ định nghĩa hợp đồng của lõi. Kiểm lệch kiểu trong chuỗi build. Đặc tả nghiệp vụ dẫn về 09–11 theo từng phần. Vị trí Doc, kế thừa cấu hình, biên giao dịch, mốc đăng và bộ tệp theo [17 · Thiết kế lưu trữ hợp nhất](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md).
 
-Bước 1 xác định bất biến cho vị trí Doc/Chapter, cấu hình, dấu nguồn, lịch sử cấu trúc, mốc phát hành và loại gói Toàn Thư viện. Triển khai schema theo dữ liệu cần cho từng bản giao. Bản ghi cảnh, hiệu lực Wiki, nhánh, lượt lặp hoặc quyền AI được bổ sung cùng bước sử dụng chúng, theo hợp đồng và migration của bên sở hữu.
+Bước 1 xác định bất biến cho vị trí Doc/Chapter, cấu hình, dấu nguồn, lịch sử cấu trúc, mốc phát hành và loại gói Toàn Thư viện. Triển khai schema theo dữ liệu từng phần nền và mô-đun cần. Bản ghi cảnh, hiệu lực Wiki, nhánh, lượt lặp hoặc quyền AI được bổ sung cùng bước sử dụng chúng, theo hợp đồng và migration của bên sở hữu.
 
 ### Một chủ sở hữu cho mỗi loại thay đổi
 
@@ -105,19 +105,23 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | **3 · Kho và editor tối thiểu** | SQLite, revision, nội dung Tiptap có cấu trúc, tài nguyên cơ bản, chọn nơi lưu, mở kho và lỗi kho. Lõi ghi bền, bộ ghi chẩn đoán, hàng đợi chỉ mục tối thiểu | Document/project storage, editor, bridge, adapter tệp và diagnostics | Bước 1. Chạy cùng Bước 2 | Gõ tiếng Việt, lưu/mở và thử ngắt đúng mốc. Mất quyền ghi/đầy ổ giữ trạng thái và bản hoàn chỉnh phù hợp |
 | **4 · Đấu luồng viết** | Thư viện → mở nháp → viết → ghi SQLite → đóng → Viết tiếp → xếp vào truyện. Đấu trạng thái UI và hoạt động thật | Library, workspace, document API và adapter các màn hình này | Các phần cần của Bước 2–3 | Giữ ID, lịch sử, con trỏ hợp lệ. Phân biệt mở thành công, đọc tham chiếu, lưu nội dung và đổi vị trí. SD-02/HP-01/DL-03/04/09/HP-10/ĐO-01 đã ghi đúng |
 | **5 · Sao lưu và chuyển dự án** | Chụp bộ tệp, sao lưu cuối phiên/tạo bù đầu phiên, nhập/cập nhật có xem trước và dựng lại SQLite trống. Xuất chương Markdown | Project IO, jobs, UI của các lệnh nhập/xuất/sao lưu | Bước 3–4, hợp đồng bộ tệp từ Bước 1 | Vòng SQLite → bộ tệp → SQLite trống giữ nội dung, ID, revision/mốc, quan hệ và tài nguyên. Ngắt sao lưu giữ bộ trước. Nhập lặp không nhân đôi |
-| **6 · Tìm ngoại tuyến và hoàn thiện V1** | FTS5, cập nhật sau ghi, tìm có dấu/không dấu, mở đúng bản/đoạn, khôi phục và dựng lại chỉ mục. Hoàn thiện luồng editor/Việt–Anh theo phạm vi 13 | Search, projector từ Doc, điều hướng kết quả và UI tương ứng | Bước 3–5 | Mẫu truy vấn có đáp án, đúng phạm vi sau dời Doc, báo đang cập nhật. Chương thật qua gõ/dán/undo/lưu/xuất. Có ứng viên beta theo 13–14 |
-| **7A · Ý tưởng cơ bản** | Nội dung, tag, vị trí theo phạm vi, vòng đời, danh sách và liên kết theo đích | Ideas, migration và dữ liệu mẫu | Doc/kho từ Bước 3, UI từ Bước 2. [17 · Vị trí Quyển](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#vi-tri-cong-cu-theo-quyen) | Tạo ý ngoài Truyện hoặc thuộc Quyển khi 0 Chapter. Đóng/mở giữ vị trí. Một ý dùng ở hai đích giữ trạng thái riêng |
-| **7B · Wiki cơ bản** | Hồ sơ, tên/bí danh, loại, thuộc tính nền, quan hệ, ẩn/khôi phục và sao chép/tham chiếu theo phạm vi | Wiki, migration và dữ liệu mẫu | Như 7A | Tạo hồ sơ ở Quyển khi chưa có Chương/Timeline. Truy mục Truyện cha theo quyền. Đổi tên giữ ID, sửa bản sao độc lập |
-| **7C · Timeline thứ tự kể** | Cảnh dự kiến theo Truyện/Quyển, Arc, nhiều phần cảnh với neo Dàn ý/Bản văn và Cần xử lý | Timeline, bộ xử lý neo và adapter thay đổi | Thư viện/Doc có vị trí, đoạn và revision ổn định. [17 · Neo và phần cảnh](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#neo-va-phan-canh) | Cảnh có trước Doc. Gắn Bản văn giữ neo Dàn ý. Sửa/dời/tách giữ ID cảnh hoặc tạo đúng việc theo vai trò neo. Mốc thế giới đi theo lệnh riêng |
-| **8 · Khung phụ và liên kết cơ bản** | Một khung phụ trước, sau đó khung thứ ba khi có nhu cầu. Đăng ký giao diện Wiki/Ý tưởng/Timeline. Duyệt Ý tưởng vào Wiki và xác nhận liên kết | Workspace, giao diện công khai của các bên, integrations và ca thử liên kết | Bước 4 và mô-đun tham gia ở 7 | Một quyền sửa qua nhiều cửa sổ, đúng đích undo/tìm–thay/lưu. Lưu lỗi giữ khung. Duyệt lại thao tác cũ giữ một kết quả nhất quán |
-| **9 · Hành trình và tiến độ** | P09 đọc phiên, cột mốc và tiến độ. P02/P03/P04 cập nhật tiến độ và lần đăng của đúng mốc | Journey, lệnh của lõi dự án, read model và đường vào theo chương | Hành trình dùng bộ ghi cá nhân khi bật. Tiến độ cần dữ liệu Chapter/revision và đích đăng đã hỗ trợ | Ca 60/48/32 tính 16 Chương trong kho từ xác nhận sẵn sàng và đúng nhánh/ngôn ngữ/đích. Tắt P09 vẫn chỉnh được tiến độ. Đọc đúng mốc đã ghim |
-| **10 · Đối chiếu** | Doc nguồn/đích, bản chính, mốc ghim, hai bản mở tay, tên Wiki, lượt rà và gói thủ công. Ánh xạ cảnh khi đã có nền | Comparison, adapter khung và use case xuất | Kho Doc/phiên bản từ nền, Bước 8, Wiki/Timeline theo phần dùng | EN v2 dựa VI v1 vẫn mở đúng. Sửa trong cùng tên phiên bản làm phiếu rà nhận đúng chênh lệch. Gói giữ nội dung đã duyệt |
-| **11 · Thời gian và tiết lộ** | Dòng thế giới đơn, mốc đang thử/đã chốt, Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Cảnh/nguồn và các hợp đồng đọc từ 7–10 | Dời mốc nhiều lần rồi chốt một lần. Giữ đúng Sở hữu/Đang giữ. Giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
-| **12 · Mở rộng** | Nhánh/vòng lặp, định dạng bổ sung, nền tảng mới, Git/remote hoặc AI theo quyết định sản phẩm | Mô-đun/chặng tích hợp đã chọn | Luồng nguồn có hợp đồng và bộ thử | Giữ ca cũ, thêm migration và ca tương thích của phạm vi mới. AI ghi qua lệnh đã có, xem trước và xác nhận theo 09 |
+| **6 · Tìm ngoại tuyến và hoàn thiện phần nền** | FTS5, cập nhật sau ghi, tìm có dấu/không dấu, mở đúng bản/đoạn, khôi phục và dựng lại chỉ mục. Hoàn thiện luồng editor/Việt–Anh theo phạm vi 13 | Search, projector từ Doc, điều hướng kết quả và UI tương ứng | Bước 3–5 | Mẫu truy vấn có đáp án, đúng phạm vi sau dời Doc, báo đang cập nhật. Chương thật qua gõ/dán/undo/lưu/xuất. Có ứng viên beta theo 13–14 |
+| **7A · M1 Ý tưởng** | Nội dung, tag, vị trí theo phạm vi, vòng đời, danh sách và liên kết theo đích | Ideas, migration và dữ liệu mẫu | Doc/kho từ Bước 3, UI từ Bước 2. [17 · Vị trí Quyển](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#vi-tri-cong-cu-theo-quyen) | Tạo ý ngoài Truyện hoặc thuộc Quyển khi 0 Chapter. Đóng/mở giữ vị trí. Một ý dùng ở hai đích giữ trạng thái riêng |
+| **7B · M2 Wiki** | Hồ sơ, tên/bí danh, loại, thuộc tính nền, ẩn/khôi phục và sao chép/tham chiếu theo phạm vi | Wiki, migration và dữ liệu mẫu | Như 7A | Tạo hồ sơ ở Quyển khi chưa có Chương/Timeline. Truy mục Truyện cha theo quyền. Đổi tên giữ ID, sửa bản sao độc lập |
+| **7C · M4 Timeline** | Cảnh dự kiến theo Truyện/Quyển, Arc, nhiều phần cảnh với neo Dàn ý/Bản văn và Cần xử lý | Timeline, bộ xử lý neo và adapter thay đổi | Thư viện/Doc có vị trí, đoạn và revision ổn định. [17 · Neo và phần cảnh](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#neo-va-phan-canh) | Cảnh có trước Doc. Gắn Bản văn giữ neo Dàn ý. Sửa/dời/tách giữ ID cảnh hoặc tạo đúng việc theo vai trò neo. Mốc thế giới đi theo lệnh riêng |
+| **7D · M8 Hành trình viết** | P09 đọc phiên, cột mốc, mục tiêu, chuỗi ngày từ bộ ghi cá nhân của phần nền | Journey, read model từ nhật ký cá nhân | Bước 4 (bộ ghi phiên) | Tắt rồi bật lại giữ lịch sử; phiên qua nửa đêm đúng ngày bắt đầu; mục tiêu tạm dừng và đổi chỉ tiêu giữ kỳ cũ |
+| **7E · M9 Tiến độ và đăng kỳ** | Lần đăng, đích, kho Chương chờ đăng theo đúng Chapter, revision, nhánh, ngôn ngữ | Lệnh của lõi dự án, read model tiến độ, đường vào theo Chương | Bước 4 và nhãn trạng thái Chương của phần nền | Ca 60/48/32 tính 16 Chương trong kho từ xác nhận sẵn sàng và đúng nhánh/ngôn ngữ/đích. Tắt M9 vẫn chọn được nhãn, không kèm đích |
+| **7F · M10 Đối chiếu bản dịch** | Doc nguồn/đích, bản chính, mốc ghim, hai bản mở tay, tên Wiki, lượt rà và gói thủ công. Ánh xạ cảnh khi đã có nền | Comparison, adapter khung và use case xuất | Kho Doc/phiên bản của phần nền. Mở cạnh nhau dùng khung phụ ở bước 10; trước đó mở hai bản bằng tab. Wiki, Dữ kiện theo mốc chỉ khi dùng tên, giới hạn tiết lộ | EN v2 dựa VI v1 vẫn mở đúng. Sửa trong cùng tên phiên bản làm phiếu rà nhận đúng chênh lệch. Gói giữ nội dung đã duyệt |
+| **8A · M3 Quan hệ và thế giới** | Quan hệ trực tiếp, gia phả, thang bậc, nơi chốn, năm sơ đồ, phần suy ra, gỡ quan hệ hai chiều | Relations, migration và dữ liệu mẫu | Hợp đồng đọc hồ sơ của 7B | Ca thử WIKI-11–14 theo đặc tả 30/11 §4. Tắt Wiki rồi bật lại giữ quan hệ. Gộp hai hồ sơ chuyển đúng quan hệ |
+| **8B · M5 Lịch và thời gian thế giới** | Lịch từ mẫu, giờ đầu và cuối cảnh, trục thế giới, sự kiện; nhiều lịch, sự kiện lặp, thời gian đặc biệt, du hành ở Nâng cao | Calendar/world time, migration và dữ liệu mẫu | Hợp đồng đọc cảnh của 7C | Đổi lịch của một khu vực giữa truyện, cảnh không dời. Ca 220 → 160 cho thứ tự lịch và thứ tự trải nghiệm riêng. Tắt Timeline rồi bật lại không lệch mốc |
+| **8C · M6 Mệnh đề** | Mệnh đề, lượt theo cảnh hoặc Chương, đáp án, người tham gia, điểm kết thúc, làm nổi lượt mất cảnh | Propositions, migration và dữ liệu mẫu | Hợp đồng đọc hồ sơ của 7B. Cảnh của 7C nếu có | Tạo mệnh đề khi chưa có Timeline, lượt theo Chương; bật Timeline thì lượt về cảnh. Xóa cảnh làm nổi đúng lượt |
+| **9 · M7 Dữ kiện theo mốc** | Mốc đang thử/đã chốt (dòng thế giới đơn ở 8B), Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Hợp đồng đọc của 7B, 7C; mốc thế giới của 8B nếu có | Dời mốc nhiều lần rồi chốt một lần. Giữ đúng Sở hữu/Đang giữ. Giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
+| **10 · Khung phụ và tính năng kết hợp** | Một khung phụ trước, sau đó khung thứ ba khi có nhu cầu. Đăng ký giao diện Wiki/Ý tưởng/Timeline. Duyệt Ý tưởng vào Wiki và xác nhận liên kết | Workspace, giao diện công khai của các bên, integrations và ca thử liên kết | Bước 4 và mô-đun tham gia ở 7 | Một quyền sửa qua nhiều cửa sổ, đúng đích undo/tìm–thay/lưu. Lưu lỗi giữ khung. Duyệt lại thao tác cũ giữ một kết quả nhất quán |
+| **11 · Mở rộng** | Nhánh/vòng lặp, định dạng bổ sung, nền tảng mới, Git/remote hoặc AI theo quyết định sản phẩm | Mô-đun/chặng tích hợp đã chọn | Luồng nguồn có hợp đồng và bộ thử | Giữ ca cũ, thêm migration và ca tương thích của phạm vi mới. AI ghi qua lệnh đã có, xem trước và xác nhận theo 09 |
 
-**Mốc giao sản phẩm** — Bước 0–6 tạo nền cho Windows V1. Các bước 7–12 là thứ tự phụ thuộc phát triển tiếp và có thể dùng làm nguyên mẫu nội bộ. Mốc beta/bán vẫn theo 13–14. Mức “cơ bản” của một mô-đun mô tả khả năng tự quản của nó, phạm vi ra mắt được quyết định theo bản giao.
+**Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
-**Làm đồng thời** — Bước 2 và 3 tiến hành cùng nhau sau phần hợp đồng liên quan. 7A, 7B và phần dàn ý của 7C có thể chạy độc lập khi nền đã đủ. Tìm văn bản và bộ ghi phiên làm từ V1, sau đó mở rộng adapter cho nguồn mới. Cả 7A/B/C có thể phát triển sau khi nền đạt, còn tích hợp thật diễn ra ở bước 8 theo từng cặp.
+**Làm đồng thời** — Bước 2 và 3 tiến hành cùng nhau sau phần hợp đồng liên quan. Các bước 7A–7F chạy song song khi phần nền đã đủ. 8A, 8C bắt đầu khi hợp đồng đọc của Wiki đã chốt, 8B khi hợp đồng đọc của Timeline đã chốt; có thể dựng trên bản giả của hợp đồng. Tính năng kết hợp làm ở bước 10 theo từng cặp.
 
 ## 5. Cách giữ UI nhất quán qua các phiên
 
@@ -174,7 +178,7 @@ Chẩn đoán hiệu năng có thể được ghi theo lô. Lỗi kho chẩn đo
 | Thời lượng, retry, lỗi và nhóm cấu hình | Diagnostics local | Kết quả QA, gói chẩn đoán được xem trước |
 | Sản lượng/phiên và công thức phân tích | Bộ đếm/phân tích với phiên bản quy tắc | Hành trình, Thư viện và Studio theo bản đang xem/bản chính/hoạt động |
 
-Bộ ghi có từ Bước 3–4. Bảng Hành trình hoặc số tổng hợp Thư viện ở Bước 9 đọc dữ liệu này theo đúng phạm vi. Thêm bảng hiển thị có thể thực hiện trong một mô-đun khi hợp đồng đọc đã đủ.
+Bộ ghi có từ Bước 3–4. Bảng Hành trình (7D) hoặc số tổng hợp Thư viện đọc dữ liệu này theo đúng phạm vi. Thêm bảng hiển thị có thể thực hiện trong một mô-đun khi hợp đồng đọc đã đủ.
 
 ### Các ca dùng nhiều chủ sở hữu
 
@@ -265,7 +269,7 @@ Các nhánh công việc bắt đầu từ điểm tích hợp mới nhất có 
 | **Ghi/khôi phục và revision** | Bước 3–4 | Báo lưu khi chưa đủ điều kiện, ghi nhầm phiên bản, đè thay đổi mới, mất phần đang sửa khi chuyển quyền/lưu lỗi |
 | **Bộ tệp và migration** | Bước 5 và mỗi lần thêm loại dữ liệu | Bỏ sót dữ liệu mô-đun, mất ID/mốc/tài nguyên, nhập lại nhân đôi, bộ sao lưu mới lỗi làm mất bộ trước |
 | **UI đại diện** | Bước 2 và khi đổi phần liên quan | Bố cục lệch, component trùng, nhãn dài tràn, focus/phím tắt sai, thay component chung làm hỏng nơi khác |
-| **Ca độc lập và tích hợp** | Khi mở từng mô-đun ở Bước 7–11 | Wiki cần Timeline mới mở được, bộ đếm phải có màn hình Journey mới chạy, một quyền sửa bị nhân đôi, thao tác hai bên chỉ lưu được một nửa |
+| **Ca độc lập và tích hợp** | Khi mở từng mô-đun ở Bước 7–10 | Mô-đun không cần phụ thuộc mà vẫn đòi mô-đun khác mới mở được (ví dụ Wiki đòi Timeline), bộ đếm phải có màn hình Journey mới chạy, tắt mô-đun gốc làm mất dữ liệu của mô-đun phụ thuộc, một quyền sửa bị nhân đôi, thao tác hai bên chỉ lưu được một nửa |
 | **Hiệu năng và hệ đo** | Đường cơ sở từ Bước 3, so ở mốc tích hợp | Khởi động chờ quét toàn kho, một lần gõ kéo nhiều mô-đun chạy, sự kiện lặp/mất và số liệu lệch phiên bản |
 
 Mỗi thay đổi chạy bộ kiểm gần phần sửa, cùng các kiểm nền mà build cần. Đổi hợp đồng hoặc schema mở rộng kiểm tới consumer và các phiên bản dữ liệu được hỗ trợ. Kiểm toàn luồng trước ứng viên beta/phát hành. Chọn ca hồi quy theo lỗi cụ thể đã gặp và những rủi ro trong RS.
@@ -319,7 +323,7 @@ Số tệp thay đổi phụ thuộc việc cụ thể. Một việc cục bộ 
 | --- | --- | --- |
 | Bước 0–3 | Rà tên/quyền mã và dependency, chủ thể dự án, mẫu thử có quyền, nội dung trang giới thiệu và tuyển người thử | Chuyển kết quả về đúng việc chọn thành phần/thiết kế luồng dữ liệu |
 | Bước 4–6 | Hướng dẫn, trang tải, hỗ trợ, mô tả dữ liệu rời máy, bản cài/phụ thuộc được kiểm theo 07 và 12 | Hợp đồng phát hành gồm phiên bản, artifact, hệ điều hành, trạng thái hỗ trợ và thông tin tải |
-| Beta V1 | Chính sách thử, giá, kênh bán, người bán, điều khoản, chứng từ, hỗ trợ/hoàn tiền | Website và app dùng cùng hợp đồng quyền dùng. Thử giao dịch tại môi trường phù hợp theo 14 |
+| Beta và thử bán | Chính sách thử, giá, kênh bán, người bán, điều khoản, chứng từ, hỗ trợ/hoàn tiền | Website và app dùng cùng hợp đồng quyền dùng. Thử giao dịch tại môi trường phù hợp theo 14 |
 | Trước mở bán | Trọn vòng mua, nhận quyền, đổi máy, hoàn tiền, khôi phục và đọc/xuất khi license có vấn đề | Tách trạng thái quyền dùng khỏi dữ liệu sáng tác, theo chính sách đã chọn |
 | Mở rộng mô-đun hoặc nền tảng | Nội dung giới thiệu, giấy phép thành phần mới, trợ giúp, dữ liệu và nghĩa vụ tương ứng | Chỉ nối những khả năng đã có trong bản giao qua hợp đồng phát hành |
 
@@ -331,7 +335,7 @@ Website có chu kỳ phát triển riêng. Nó có thể chia sẻ nhận diện
 2. **Bước 1** lập bảng chủ sở hữu, hợp đồng Doc–Chapter–revision/snapshot, đích mở, quyền sửa, bộ tệp và các sự kiện dùng ở luồng đầu.
 3. Mở đồng thời **Bước 2 và 3**. UI dùng cùng dữ liệu mẫu, Tiptap dùng cùng mẫu Unicode, Rust thực hiện đúng hợp đồng ghi. Lắp kiểm biên và build từ đầu.
 4. **Bước 4** là mốc chứng minh đầu tiên. Người dùng mở nháp, viết, lưu, đóng, Viết tiếp rồi xếp vào truyện với cùng ID. Ghi số đo và kết quả ngắt.
-5. Hoàn thành **Bước 5–6** trước beta với bản thảo thật. Khi nền ổn, chọn phiếu cho từng mô-đun cơ bản tiếp theo.
+5. Hoàn thành **Bước 5–6** trước khi dùng với bản thảo thật. Khi nền ổn, chọn phiếu cho từng mô-đun theo đồ thị phụ thuộc ở 09.
 
 Một phiếu triển khai nhỏ có thể là “lưu nháp theo revision và mở lại đúng bản” hoặc “hiện trạng thái sao lưu lỗi bằng component chuẩn”. Mỗi phiếu ghi vùng sửa dự kiến và tiêu chí riêng. Bước lớn giữ mục tiêu tích hợp, còn phiên làm việc xử lý phiếu có thể bàn giao.
 
@@ -339,11 +343,11 @@ Một phiếu triển khai nhỏ có thể là “lưu nháp theo revision và m
 
 | Nguồn hiện tại | Vai trò |
 | --- | --- |
-| [09 · Đặc tả tám mô-đun](https://chatgpt.com/library?file_id=libfile_7c0f0320950481919c71ce5b200a3033&account_id=personal) | Hành vi mô-đun, hợp đồng chung, ST-01–04 và RS-01–17 |
+| [09 · Đặc tả mô-đun](https://chatgpt.com/library?file_id=libfile_7c0f0320950481919c71ce5b200a3033&account_id=personal) | Hành vi mô-đun, hợp đồng chung, ST-01–04 và RS-01–17 |
 | [10 · Dữ liệu và trạng thái cần lưu](https://chatgpt.com/library?file_id=libfile_82888a48960c81918325020069402e73&account_id=personal) | SQLite, bộ tệp, sao lưu theo phiên, ID, snapshot, DLK-01–24 và ca nhập/phục hồi |
 | [11 · Phân loại dữ liệu và trạng thái](https://chatgpt.com/library?file_id=libfile_f014612270e4819185f3bfeaa5f0ee6c&account_id=personal) | Mức cơ bản/nâng cao, chủ sở hữu và các ca tự quản |
 | [12 · Công nghệ và lộ trình nền tảng](https://chatgpt.com/library?file_id=libfile_f40dc7c33d9c81919b3b027520193083&account_id=personal) | Stack đã chốt, lõi Rust dùng lại, Windows và mục tiêu nghiệm thu |
-| [13 · Kế hoạch phát triển](https://chatgpt.com/library?file_id=libfile_d9bc8cde34288191ac6b7f9908243bdb&account_id=personal) | Phạm vi bản giao, beta, thị trường và nguồn lực |
+| [13 · Kế hoạch phát triển](https://chatgpt.com/library?file_id=libfile_d9bc8cde34288191ac6b7f9908243bdb&account_id=personal) | Phạm vi phát hành (chưa chia), beta, thị trường và nguồn lực |
 | [14 · Phân rã công việc](https://chatgpt.com/library?file_id=libfile_7a34819974a0819192bb3c72bfc1343c&account_id=personal) | PT/WEB/NP, phụ thuộc công việc và mốc phát hành |
 | Cuộc trao đổi “Ổn định Altair”, các đoạn ngày 06/11/2026 được tìm lại | Yêu cầu vỏ hoàn chỉnh, dữ liệu mẫu, trạng thái trước đấu dây, giới hạn logic/UI và cách bắt đầu phiên từ mã mới nhất |
 

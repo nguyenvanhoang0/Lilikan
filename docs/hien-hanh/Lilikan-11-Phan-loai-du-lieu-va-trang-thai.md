@@ -15,7 +15,7 @@ Hồ sơ này quy định bên ghi, bên đọc và mức tự quản. Cách lư
 
 **Tự quản** xét khả năng tạo, sửa và mở lại khi phần tích hợp liên quan chưa có. **Chia sẻ** xét bản ghi, tham chiếu, sự kiện hoặc kết quả nào đi qua ranh giới mô-đun. Dữ liệu chia sẻ vẫn có một bên chịu trách nhiệm ghi. Một bản ghi tự quản có thể cung cấp ID, nhãn và một phần nội dung cho mô-đun khác khi kết nối. **Dùng chung** trong giao diện là phạm vi sở hữu cấp Thư viện, có thể được nhiều truyện tham chiếu. Phạm vi này được ghi riêng với quan hệ giữa các mô-đun.
 
-Cơ bản và nâng cao mô tả dữ liệu của từng mô-đun. Phụ thuộc để kết nối nằm ở [09 · Đặc tả tám mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md). Phạm vi beta và Windows V1 theo [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) và [14 · Phân rã công việc và thứ tự triển khai](Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md). Một nhóm dữ liệu cơ bản có thể được thử độc lập trước khi mô-đun được giao cho tác giả.
+Cơ bản và nâng cao mô tả dữ liệu của từng mô-đun. Phụ thuộc để kết nối nằm ở [09 · Đặc tả mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md). Bảng dưới đây đánh số theo 8 mô-đun cũ; ánh xạ sang phần nền và mười mô-đun ở [09 · Ánh xạ](Lilikan-09-Dac-ta-8-mo-dun.md#danh-muc-mo-dun). Phạm vi phát hành chưa chia (02/12), sẽ chia lại theo [13 · Kế hoạch phát triển](Lilikan-13-Ke-hoach-phat-trien.md) và [14 · Phân rã công việc và thứ tự triển khai](Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md). Một nhóm dữ liệu cơ bản có thể được thử độc lập trước khi mô-đun được giao cho tác giả.
 
 ## 2. Mức cơ bản
 
@@ -88,4 +88,4 @@ Căn cứ mức nâng cao trong đặc tả · mô-đun 01 §4, 02 §2–4, 03 �
 | **Bản dịch chưa có ánh xạ cảnh** | Hai bản vẫn mở và cuộn độc lập theo đúng phiên bản. Khi thiếu dữ liệu tiết lộ, gói thủ công chỉ dùng bản văn và mục ngữ cảnh đã được tác giả duyệt cho người nhận. |
 | **Hành trình viết chưa khả dụng** | Lưu SQLite, phục hồi, Viết tiếp và sao lưu theo phiên vẫn do lõi xử lý. Khi có bộ đếm, một phiên nhiều khung vẫn được ghi một lần. |
 
-Đối chiếu hành vi và ca RS-01–17 ở [09 · Đặc tả tám mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md). Đối chiếu dữ liệu phục hồi, nhập–xuất và sao lưu ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md).
+Đối chiếu hành vi và ca RS-01–17 ở [09 · Đặc tả mô-đun](Lilikan-09-Dac-ta-8-mo-dun.md). Đối chiếu dữ liệu phục hồi, nhập–xuất và sao lưu ở [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md).

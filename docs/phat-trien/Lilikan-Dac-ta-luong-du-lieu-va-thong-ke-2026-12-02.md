@@ -1,7 +1,7 @@
 # Lilikan · Đặc tả thay đổi 01–02/12: luồng điều hướng, dữ liệu và thống kê sử dụng
 
 - **Tạo lúc** 2026-12-02 10:27 (UTC+07:00)
-- **Ảnh hưởng đến** [Biên bản quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-12-02) mục XII (thêm quyết định 01–02/12); [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) §01.2 (xóa, lưu trữ Quyển, đánh số), §04.1 (WIKI-15 gộp hồ sơ), §08 Hành trình viết (chuỗi ngày, sao lưu, thời hạn); [10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.4 (phần cục bộ), DLK-04, DLK-19, DLK-23; [16](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md) P02/P03, P06, P09/P10, phím tắt; [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §6.4, §6.6, §7.1; [13](../hien-hanh/Lilikan-13-Ke-hoach-phat-trien.md) §4 và [14](../hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md) §5 (gửi thống kê về sau); [ERD](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) §11 (bảng nhật ký, thống kê); [Danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) (Q-01–Q-10, D-12, V-28, V-29); [Đối chiếu 23/11](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) (BS-05, BS-09, BS-23).
+- **Ảnh hưởng đến** [Biên bản quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-12-02) mục XII (thêm quyết định 01–02/12); [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) N2 §2 (xóa, lưu trữ Quyển, đánh số), M2 §1 (WIKI-15 gộp hồ sơ), M8 Hành trình viết (chuỗi ngày, sao lưu, thời hạn); danh mục mô-đun 02/12; [10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.4 (phần cục bộ), DLK-04, DLK-19, DLK-23; [16](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md) P02/P03, P06, P09/P10, phím tắt; [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §6.4, §6.6, §7.1; [13](../hien-hanh/Lilikan-13-Ke-hoach-phat-trien.md) §4 và [14](../hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md) §5 (gửi thống kê về sau); [ERD](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) §11 (bảng nhật ký, thống kê); [Danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) (Q-01–Q-10, D-12, V-28, V-29); [Đối chiếu 23/11](Lilikan-Doi-chieu-dac-ta-du-lieu-voi-repo-2026-11-23.md) (BS-05, BS-09, BS-23).
 - **Bản sửa của** Không có. Bổ sung cho [đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md).
 
 Nguồn là trang **Luồng điều hướng** của canvas thiết kế (bảng F1–F9) và các hàng 70–86 của A1.2 *Quyết định và lộ trình ghép*. Mục 1–2 là kết quả rà soát; mục 3–10 là quyết định của tác giả ngày 01–02/12 và các đề xuất đã ghi rõ là đề xuất; mục 11 là thay đổi dữ liệu; mục 12 là việc còn mở.
@@ -47,7 +47,7 @@ Nguồn là trang **Luồng điều hướng** của canvas thiết kế (bảng
 | F5 · Nhóm việc | Việc còn lại gom thành 15 nhóm, xếp 5 lô | Lô 0 chốt trước, Lô 1 sửa trên cái đã có, Lô 2 hộp và trang cấu hình, Lô 3 ghép Wiki, Mệnh đề, Bảng lệnh, Lô 4 thời gian và trang lớn. Nhóm quyết định còn treo chỉ còn “Mức mặc định của bản mẫu A0”. |
 | F6 · Phần chạm dữ liệu | 40 thao tác xóa, gộp, dời, neo, nhập xuất, lưu | 16 thao tác chưa có thiết kế ở A0. Đối chiếu tài liệu: 16 đã có quy tắc trong 09, 10, 16, 17; phần còn lại được chốt ở mục 3–10 dưới đây. Không còn khoảng trống dữ liệu chưa có hướng. |
 
-Tài liệu đã mô tả rõ nên không lập lại: thùng rác là Lưu trữ với xóa mềm (17 §3); xuất Markdown trước, DOCX, PDF, EPUB khi phát hành (17 §7.1); V1 một máy cho một kho (17 §5.2); byte ảnh theo hash và dọn khi hết tham chiếu (17 §5.4).
+Tài liệu đã mô tả rõ nên không lập lại: thùng rác là Lưu trữ với xóa mềm (17 §3); xuất Markdown trước, DOCX, PDF, EPUB khi phát hành (17 §7.1); một máy cho một kho (17 §5.2); byte ảnh theo hash và dọn khi hết tham chiếu (17 §5.4).
 
 <a id="quyen-va-danh-so"></a>
 
@@ -194,7 +194,7 @@ Theo năm: 1 chương/ngày, 5 phiên, 100 thay đổi là 2,4 MB; 2 chương/ng
 | Không gợi ý | App **không dùng số đếm để gợi ý**: không huy hiệu, chấm đỏ, thông báo “bạn chưa thử…”, không xếp chức năng theo ý máy. |
 | Thư viện chức năng | Mở từ Cài đặt › Trợ giúp › Thư viện chức năng, Bảng lệnh, hoặc liên kết “Xem tất cả chức năng” ở hộp Công cụ nâng cao. Hiện số chức năng đã dùng trên tổng, số chưa khám phá, thanh theo nhóm; mỗi chức năng một thẻ có số lần, lần cuối; chi tiết có cột theo 6 tháng và lối mở. Lọc (Tất cả, Đã dùng, Chưa khám phá), nhóm, sắp xếp, kỳ đếm (toàn bộ, 30 ngày) do người dùng chọn. “Đã khám phá” là đã dùng thành công ít nhất một lần; mỗi chức năng tự định nghĩa lượt dùng thành công (SD-04). Chức năng Nâng cao đang tắt có nút “Bật…” mở đúng chỗ bật, không tự bật. |
 | Gửi về trang quản lý · về sau | Chỉ khi người dùng đồng ý. Hỏi **một lần**, ở Thư viện sau phiên viết thứ 3, không hỏi lúc cài, không chen lúc đang viết; “Không gửi” và “Đồng ý gửi” ngang nhau; đóng hộp là chưa quyết, hỏi lại sau 30 ngày đúng một lần. Gửi: mã cài đặt ngẫu nhiên (đổi được, không nối mã cũ), phiên bản app, hệ điều hành, ngôn ngữ giao diện, mức bộ công cụ, cỡ kho theo khoảng; theo ngày: mã chức năng, mã lối mở, số lần mở, số lần dùng thành công. **Không bao giờ gửi**: nội dung, tên Truyện, Chương, hồ sơ, tên tệp, đường dẫn, chữ tìm kiếm, phím gõ, đoạn dán, nhật ký viết cá nhân. Gửi theo lô tuần khi có mạng; lỗi giữ lô tối đa 4 tuần; người dùng xem trước đúng lô sẽ gửi; tắt gửi xóa mọi lô chưa gửi; đổi danh mục trường thì hỏi lại. |
-| V1 | Chỉ ghi trên máy (13 §4, 14 §5). Bật gửi khi có trang quản lý, chính sách quyền riêng tư công bố, nơi nhận và hạn giữ. Trang quản lý chỉ xem số tổng; nhóm dưới 20 cài đặt gộp hoặc ẩn (05). Số liệu chỉ phản ánh người đồng ý gửi, thường là người dùng tích cực hơn. |
+| Trước khi có trang quản lý | Chỉ ghi trên máy (13 §4, 14 §5). Bật gửi khi có trang quản lý, chính sách quyền riêng tư công bố, nơi nhận và hạn giữ. Trang quản lý chỉ xem số tổng; nhóm dưới 20 cài đặt gộp hoặc ẩn (05). Số liệu chỉ phản ánh người đồng ý gửi, thường là người dùng tích cực hơn. |
 
 <a id="du-lieu"></a>
 
@@ -231,6 +231,6 @@ Bổ sung cho ERD §11 và 17 §6.4–6.6. Tên bảng là đề xuất để vi
 | Mức mặc định của bản mẫu A0 | Câu hỏi còn treo duy nhất ở F5 Lô 0. |
 | Q-05 | Theo dõi nhánh cũ ở repo. |
 | D-19, D-20, D-03 | Hợp đồng lưu trữ chi tiết cho lịch, quan hệ và cấp bậc, lượt và đáp án mệnh đề: việc viết, không cần quyết định. |
-| DDL bản nháp | V1 lõi theo ERD và các bảng ở mục 11. |
+| DDL bản nháp | Phần nền và từng mô-đun theo ERD và các bảng ở mục 11, mỗi mô-đun một nhóm bảng. |
 | Ghép vào A0 | F7, F8, F9 và lối vào ở F1, F2 (Bảng lệnh, Quan hệ, Nhập từ tệp, Lưu trữ) chưa có trên A0. |
 | Trang quản lý thống kê | Chưa thiết kế: chức năng dùng nhiều, dùng ít, theo phiên bản; nơi nhận và chính sách dữ liệu. |

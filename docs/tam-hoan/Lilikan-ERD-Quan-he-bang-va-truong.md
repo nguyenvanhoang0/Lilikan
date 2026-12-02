@@ -1040,7 +1040,7 @@ flowchart TB
 | Cây nội dung → tài nguyên → file | `asset_id → records/assets/*.jsonl → assets/<prefix>/<sha256>` | Đủ byte, đúng độ dài/hash. Quan hệ bắt buộc được kiểm trước khi công bố gói đầy đủ. |
 | Gói chọn phần → đích bên ngoài | Bộ ID có loại trong kê khai đích ngoài phạm vi | Nếu loại cho phép, lưu dấu tham chiếu để đối chiếu khi đích xuất hiện. Các FK bắt buộc của head, revision và ảnh phải thỏa khi dựng. |
 
-Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp liên kết và kiểm FK. Gói giữ nội dung nghiệp vụ của mô-đun hiện tắt, cấu hình thuộc phạm vi, vị trí Doc và tập revision đã đăng. Gói Quyển có giá trị cha cần để phục hồi. Gói Toàn Thư viện dùng cùng định dạng ở mốc nhất quán cho nhiều Truyện và mục Dùng chung, với đường phục hồi kho mới ở đợt sau nền. Cấu hình trên máy, nhật ký cá nhân, biên nhận vận hành, chỉ mục và chẩn đoán có các đường giữ riêng.
+Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp liên kết và kiểm FK. Gói giữ nội dung nghiệp vụ của mô-đun hiện tắt, cấu hình thuộc phạm vi, vị trí Doc và tập revision đã đăng. Gói Quyển có giá trị cha cần để phục hồi. Gói Toàn Thư viện dùng cùng định dạng ở mốc nhất quán cho nhiều Truyện và mục Dùng chung, với đường phục hồi kho mới. Cấu hình trên máy, nhật ký cá nhân, biên nhận vận hành, chỉ mục và chẩn đoán có các đường giữ riêng.
 
 ## 15. Các khóa cần kiểm trước khi chốt DDL
 
@@ -1060,4 +1060,4 @@ Bộ nhập nạp định danh, nội dung và cấu trúc trước, rồi nạp
 
 - Nguồn chính cho tên bảng, ranh giới kho, mốc ghi bền, bộ đo và gói phục hồi. [Lilikan · Thiết kế lưu trữ hợp nhất](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
 - Căn cứ cho bảng neo, căn cứ quan hệ, lần kể, tham gia sự kiện và điểm rẽ đề xuất trong ERD. [17 · Thiết kế lưu trữ SQLite và sao lưu](https://chatgpt.com/library?file_id=libfile_aee3c7eaf9a08191b7df891aea09ebcc&account_id=personal)
-- Hành vi mô-đun và phạm vi nguồn dữ liệu. [09 · Đặc tả tám mô-đun](https://chatgpt.com/library?file_id=libfile_7c0f0320950481919c71ce5b200a3033&account_id=personal) · [10 · Dữ liệu và trạng thái cần lưu](https://chatgpt.com/library?file_id=libfile_82888a48960c81918325020069402e73&account_id=personal)
+- Hành vi mô-đun và phạm vi nguồn dữ liệu. [09 · Đặc tả mô-đun](https://chatgpt.com/library?file_id=libfile_7c0f0320950481919c71ce5b200a3033&account_id=personal) · [10 · Dữ liệu và trạng thái cần lưu](https://chatgpt.com/library?file_id=libfile_82888a48960c81918325020069402e73&account_id=personal)

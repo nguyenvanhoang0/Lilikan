@@ -6,15 +6,15 @@
 **Trạng thái** Đề xuất để rà soát. Mã yêu cầu, mức ưu tiên và thứ tự phát hành trong tài liệu là đề xuất.  
 **Phạm vi** Giao diện, Writing Studio, Wiki, tìm kiếm, thống kê, đối chiếu bản dịch và xuất bản.
 
-Điều kiện giao Windows V1 theo [kế hoạch 13](Lilikan-13-Ke-hoach-phat-trien.md). Hồ sơ này giữ ma trận ngôn ngữ và ca thử. Đối chiếu nhiều khung, rà bản dịch và gói ngữ cảnh được kiểm khi khả năng tương ứng có trong bản giao. [09 · Ngôn ngữ và đối chiếu](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-07) · [16 · Điểm vào và phạm vi giao diện](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
+Điều kiện giao bản Windows theo [kế hoạch 13](Lilikan-13-Ke-hoach-phat-trien.md). Hồ sơ này giữ ma trận ngôn ngữ và ca thử. Đối chiếu nhiều khung, rà bản dịch và gói ngữ cảnh được kiểm khi mô-đun tương ứng bật. [09 · Ngôn ngữ và đối chiếu](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-07) · [16 · Điểm vào và phạm vi giao diện](Lilikan-16-Ban-do-trang-va-dieu-huong.md)
 
 ## 1. Lộ trình giao diện
 
-**Windows V1 dùng giao diện Việt–Anh và một khung viết.** Nghiệm thu nhập/gõ, dán, lưu, mở lại, tìm văn bản và xuất Markdown UTF-8 với nội dung xen hệ chữ. Dùng mẫu của cả 10 ngôn ngữ để kiểm toàn vẹn văn bản theo khả năng bản giao. Đối chiếu Việt–Anh theo chương/cảnh, rà theo mốc nguồn và gói ngữ cảnh đi theo đợt sau. [13 · Phạm vi phát hành](Lilikan-13-Ke-hoach-phat-trien.md) · [09 · Ngôn ngữ & đối chiếu](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-07)
+**bản Windows dùng giao diện Việt–Anh và một khung viết.** Nghiệm thu nhập/gõ, dán, lưu, mở lại, tìm văn bản và xuất Markdown UTF-8 với nội dung xen hệ chữ. Dùng mẫu của cả 10 ngôn ngữ để kiểm toàn vẹn văn bản theo mô-đun đang bật. Đối chiếu Việt–Anh theo chương/cảnh, rà theo mốc nguồn và gói ngữ cảnh thuộc mô-đun Đối chiếu bản dịch. [13 · Phạm vi phát hành](Lilikan-13-Ke-hoach-phat-trien.md) · [09 · Ngôn ngữ & đối chiếu](Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-07)
 
 | Đợt đề xuất | Ngôn ngữ | Căn cứ |
 |---|---|---|
-| 1 · Windows V1 | **Việt, Anh** | Kiểm hai ngôn ngữ giao diện và viết/xuất mẫu Việt–Anh trong một khung. Tiếng Anh ưu tiên cho truyện đăng kỳ theo căn cứ Royal Road. [S01] |
+| 1 · bản Windows | **Việt, Anh** | Kiểm hai ngôn ngữ giao diện và viết/xuất mẫu Việt–Anh trong một khung. Tiếng Anh ưu tiên cho truyện đăng kỳ theo căn cứ Royal Road. [S01] |
 | 2 · Truyện đăng kỳ | **Tây Ban Nha** ưu tiên Mỹ Latinh, **Bồ Đào Nha Brazil, Indonesia** | Có thể khảo sát qua Wattpad và tiếp cận tác giả Indonesia đăng chương qua KaryaKarsa. Dữ liệu Wattpad đã dùng được thu năm 2018 và có giới hạn nhận diện ngôn ngữ. [S02] [S03] [S04] |
 | 3 · Cộng đồng viết và fanfic | **Pháp, Đức** | L’Atelier des Auteurs và FanFiktion.de là hai điểm tiếp cận tác giả thử nghiệm. [S05] [S06] |
 | 4 · Kiểm thử từng hệ chữ | **Nhật, Hàn, Trung giản thể** | Kakuyomu, Munpia và Qidian là các điểm tham chiếu cho truyện mạng. Mỗi đợt cần thử bộ gõ, phông, thống kê, ngắt dòng và xuất chương. [S07] [S08] [S09] |
@@ -91,7 +91,7 @@ Khi thử trên Windows, dùng giao diện Việt–Anh, cửa sổ hẹp và t�
 | Nghiên cứu giao diện tiếng Māori ghi nhận một số người dùng chuyển về tiếng Anh để làm nhanh khi gặp thuật ngữ giao diện lạ. Khảo sát **351 người dùng Wattpad** cho thấy phản hồi cộng đồng quan trọng trong mẫu chủ yếu là người trẻ. [S37] [S71] | Thử tên nút qua mở chương dở, khôi phục nháp, tìm Wiki và xuất chương. Thử thêm luồng gửi chương đi góp ý và nhận bản sửa về. |
 | Thí nghiệm nhập liệu Nhật–Trung ghi nhận chọn chữ đồng âm tốn thời gian. Nghiên cứu theo dõi mắt tiếng Hàn ghi nhận cả khoảng trắng và tiểu từ hỗ trợ nhận ra ranh giới. [S22] [S38] | Thử bộ gõ thật. Chọn đơn vị thống kê và phân tích phù hợp với từng ngôn ngữ. |
 
-Với chính tả và từ lặp, cho dùng danh sách từ riêng của truyện, chế độ chỉ gợi ý và tùy chọn tắt trong khi viết nháp. Kiểm chính tả ngoại tuyến trên bản Windows V1 với WebView2 và thành phần từ điển thực tế của bản giao. Ghi rõ ngôn ngữ, nguồn từ điển và khả năng tắt. Tài liệu Electron thuộc khảo sát công nghệ ban đầu. [S72] · [Công nghệ Windows V1](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md)
+Với chính tả và từ lặp, cho dùng danh sách từ riêng của truyện, chế độ chỉ gợi ý và tùy chọn tắt trong khi viết nháp. Kiểm chính tả ngoại tuyến trên bản bản Windows với WebView2 và thành phần từ điển thực tế của bản giao. Ghi rõ ngôn ngữ, nguồn từ điển và khả năng tắt. Tài liệu Electron thuộc khảo sát công nghệ ban đầu. [S72] · [Công nghệ bản Windows](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md)
 
 Các nguồn khảo sát và thí nghiệm có đối tượng, thể loại và thời điểm khác nhau. Chưa tìm thấy khảo sát trực tiếp so sánh nhu cầu tác giả truyện dài ở cả 10 ngôn ngữ. Bằng chứng hiện có hỗ trợ chọn yêu cầu và ca thử. Thứ tự phát hành cần xác nhận bằng dữ liệu của Lilikan.
 
@@ -123,7 +123,7 @@ Các mã NN mô tả yêu cầu theo ngôn ngữ. Các mã ED và KT-ED dùng ch
 | **KT-NN-03 · Theo đúng phiên bản dịch** | Bản Việt và Anh có cảnh đổi xưng hô và thông tin giới hạn tiết lộ. Sửa nguồn sau lần đối chiếu rồi xuất gói hỗ trợ. | Mở được phần nguồn thay đổi. Bản dịch vẫn có phiên bản riêng. Người nhận gói xác định được người nói, người nghe và bối cảnh tại chương. |
 | **KT-NN-04 · Bộ gõ thật** | Telex/VNI và IME Nhật–Hàn–Trung. Gõ, chọn chữ, lưu, hoàn tác và đổi chế độ viết. Thử chuyển khung khi khả dụng. | Phím tới đúng tác vụ. Tài liệu sau khi mở lại khớp với chữ đã chốt khi lưu, kể cả khi phông dự phòng đang được dùng. |
 | **KT-NN-05 · Bản xuất dùng được** | Chương có thơ, thư xen ngôn ngữ, tiếng Việt có dấu và chữ Đông Á. Đổi khổ trang, xuất, mở bằng công cụ đích và nhập lại khi hỗ trợ. | Dòng ngắt chủ ý còn nguyên. HTML/EPUB giữ ngôn ngữ theo phạm vi hỗ trợ. PDF tìm và sao chép được chuỗi thử. |
-| **KT-NN-06 · Hiệu năng** | Chương thường, chương dài nhiều đánh dấu và văn bản trộn hệ chữ. Thử khung hai trang và lúc đang lập chỉ mục. | Ghi độ trễ theo từng tác vụ cùng cấu hình máy, hệ điều hành, bản dựng Lilikan và phiên bản WebView2 trên Windows V1. Chốt mục tiêu sau khi đo đường cơ sở. |
+| **KT-NN-06 · Hiệu năng** | Chương thường, chương dài nhiều đánh dấu và văn bản trộn hệ chữ. Thử khung hai trang và lúc đang lập chỉ mục. | Ghi độ trễ theo từng tác vụ cùng cấu hình máy, hệ điều hành, bản dựng Lilikan và phiên bản WebView2 trên bản Windows. Chốt mục tiêu sau khi đo đường cơ sở. |
 
 ### Thử nghiệm đã thực hiện
 

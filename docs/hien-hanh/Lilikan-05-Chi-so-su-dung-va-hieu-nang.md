@@ -180,7 +180,7 @@ Telex và VNI là hai cách gõ có thể chạy qua bộ gõ/IME. Kiểm thử 
 |---|---|---|
 | **Nhật ký của tác giả** | Mốc phiên hoặc ngày, khu vực, loại công việc, bộ đếm, thời lượng và mã nội bộ của tài liệu nếu cần thống kê theo tác phẩm | Tổng hợp tự động trên máy. Cho phép tạm dừng, xóa và xuất lịch sử. Có thể dùng chỉ số theo tài liệu khi tác giả muốn xem. |
 | **Chẩn đoán kỹ thuật** | Phiên bản, nền tảng, tên tác vụ cố định, nhóm quy mô, các mốc thời lượng, trạng thái kết thúc và mã lỗi đã làm sạch | Phục vụ kiểm thử và xem chẩn đoán cục bộ. Gói chia sẻ một lần có bản xem trước và mặc định loại nhật ký cá nhân, gồm TG-08 theo tác phẩm. |
-| **Nghiên cứu tính năng** | Số đếm đã tổng hợp và kết quả nhiệm vụ. Nếu cần đo quay lại giữa nhiều ngày, chỉ dùng dữ liệu của mẫu thử theo thiết kế đã thống nhất với người tham gia. | Đề xuất giữ V1 thuần cục bộ. Mọi kênh gửi từ app cần quyết định sản phẩm riêng, mặc định tắt và có danh mục dữ liệu cho phép để người dùng kiểm tra. |
+| **Nghiên cứu tính năng** | Số đếm đã tổng hợp và kết quả nhiệm vụ. Nếu cần đo quay lại giữa nhiều ngày, chỉ dùng dữ liệu của mẫu thử theo thiết kế đã thống nhất với người tham gia. | Đề xuất giữ thuần cục bộ cho tới khi có trang quản lý và người dùng đồng ý (02/12). Mọi kênh gửi từ app cần quyết định sản phẩm riêng, mặc định tắt và có danh mục dữ liệu cho phép để người dùng kiểm tra. |
 
 Danh mục số liệu chỉ cần hành vi trong Lilikan. Dữ liệu đo không cần nội dung chương, nội dung dán, chuỗi phím, truy vấn nguyên văn, tên tệp, đường dẫn kho, địa chỉ repo, tên nhân vật hoặc hoạt động trong ứng dụng khác. Các bộ đếm lấy từ trình soạn thảo, lệnh của Lilikan và kết quả tác vụ. Thông báo lỗi đưa vào gói chia sẻ nên dùng mã đã làm sạch vì lỗi thô có thể chứa đường dẫn hoặc đoạn nội dung.
 

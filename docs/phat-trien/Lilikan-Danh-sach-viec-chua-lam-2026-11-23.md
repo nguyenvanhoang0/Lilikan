@@ -66,9 +66,9 @@ Các mục này chặn việc ở phần sau, nên đặt lên đầu.
 | Mã | Việc | Bảng nguồn | Trạng thái | Đợt |
 |---|---|---|---|---|
 | V-18 | Trang danh sách Wiki, trang Ý tưởng riêng và Cần xử lý. Trang Chi tiết Wiki dùng A9 đã có trong A0. | M03, A9 | Chờ ghép | 2 |
-| V-19 | Tìm kiếm (P08) | M06 | Đã đặc tả P08. Chờ ghép A0, thuộc V1 Bước 6 | 2 |
+| V-19 | Tìm kiếm (P08) | M06 | Đã đặc tả P08. Chờ ghép A0 (phần nền N5) | 2 |
 | V-20 | Ý tưởng, Wiki, Timeline dạng mô-đun đầy đủ | M03–M05c | Chưa | 3 |
-| V-21 | Ngôn ngữ & đối chiếu, Hành trình viết | M07, M08 | Sau V1 | 4 |
+| V-21 | Ngôn ngữ & đối chiếu, Hành trình viết | M07, M08 | Chưa chia phạm vi (M10, M8 ở 09) | 4 |
 | V-22 | Trạng thái khó: lỗi lưu, chỉ đọc, kho trống | Trạng thái | Ghép theo từng mục | theo mục |
 | V-23 | Duyệt nhanh Wiki và Ý tưởng | P06, P05/P04, đặc tả màn P01 | Đã đặc tả. Chờ ghép, kiểm biên danh sách và lỗi lưu | 2 |
 | V-24 | Nhãn trạng thái Chương | A1.2 #62, P01/P02, DLK-15/18 | Đã chốt sáu nhãn và cơ chế hiển thị. Còn ba nhãn mặc định cụ thể, thiếu nhãn bật phía trước và nghiệm thu với lịch sử đăng | 2 |

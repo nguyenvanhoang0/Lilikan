@@ -1,7 +1,7 @@
 # Lilikan · 12 · Công nghệ và lộ trình nền tảng
 
-**Quyết định Windows V1 và lộ trình nền tảng · 19/11/2026**  
-**Phạm vi** · Bản Windows V1 đã chốt công nghệ. Các bản mở rộng dưới đây là lộ trình đề xuất, triển khai khi đạt điều kiện nghiệm thu.
+**Quyết định nền tảng Windows và lộ trình nền tảng · 19/11/2026**  
+**Phạm vi** · Bản Windows đã chốt công nghệ. Các bản mở rộng dưới đây là lộ trình đề xuất, triển khai khi đạt điều kiện nghiệm thu.
 
 ## 1. Quyết định công nghệ
 
@@ -28,7 +28,7 @@ Tìm kiếm văn bản dùng FTS5, giữ nguyên văn và chuẩn hóa Unicode �
 | **Dữ liệu** | SQLite là kho làm việc. Document có ID ổn định. Truyện và quyển tổ chức tài liệu. Schema SQLite có phiên bản. FTS5 là chỉ mục có thể dựng lại. | Dùng chung cấu trúc dữ liệu và bộ thử nâng cấp. Mỗi thiết bị xây chỉ mục cục bộ. |
 | **Lưu và lập chỉ mục** | Ghi bản thảo, dấu nguồn và yêu cầu cập nhật trong cùng giao dịch `workspace.sqlite3`. Tác vụ nền cập nhật `index.sqlite3` riêng, kiểm thế hệ nguồn và tiếp tục được sau khi mở lại. | Dùng chung cách phục hồi và giữ thao tác gõ độc lập với tiến độ lập chỉ mục. |
 | **Tệp và quyền hệ điều hành** | Tách chọn tệp, chia sẻ, lưu trữ và thao tác cửa sổ ra lớp tích hợp. Dùng ID và đường dẫn tương đối trong dữ liệu dự án. | Tích hợp hộp thoại desktop, URI Android và trình chọn tài liệu Apple. Dùng Kotlin hoặc Swift qua plugin Tauri khi cần API native. |
-| **Sao lưu và chuyển dự án** | Xuất mốc SQLite nhất quán thành bộ tệp có phiên bản, chứa ID, nội dung, quan hệ, mốc và tài nguyên theo [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md). Lõi tự sao lưu Truyện hoặc mục cấp Thư viện cuối phiên, hoặc tạo bù đầu phiên sau. Lệnh xuất thủ công tạo bộ tệp riêng. Gói Toàn Thư viện theo đợt sau nền. | Thử chuyển dự án ngoại tuyến qua hai nền tảng trước khi mở nền tảng kế tiếp. Git và đồng bộ nhiều thiết bị cần mô hình xung đột riêng. |
+| **Sao lưu và chuyển dự án** | Xuất mốc SQLite nhất quán thành bộ tệp có phiên bản, chứa ID, nội dung, quan hệ, mốc và tài nguyên theo [10 · Dữ liệu và trạng thái cần lưu](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md). Lõi tự sao lưu Truyện hoặc mục cấp Thư viện cuối phiên, hoặc tạo bù đầu phiên sau. Lệnh xuất thủ công tạo bộ tệp riêng. Gói Toàn Thư viện dùng cùng định dạng. | Thử chuyển dự án ngoại tuyến qua hai nền tảng trước khi mở nền tảng kế tiếp. Git và đồng bộ nhiều thiết bị cần mô hình xung đột riêng. |
 
 Chi tiết gói, cách phục hồi và ranh giới giao dịch theo [17 · Thiết kế lưu trữ hợp nhất](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md).
 
@@ -38,7 +38,7 @@ Các mốc dưới đây dùng tên nền tảng và phạm vi hỗ trợ. Số 
 
 | Thứ tự | Mốc | Phạm vi dự kiến | Kênh phát hành | Điều kiện qua mốc |
 |---|---|---|---|---|
-| 1 | **Windows V1** | Windows 11 x64. Luồng viết một khung, Viết tiếp, lưu và phục hồi, tìm văn bản, xuất–nhập và sao lưu theo phiên. Windows 10 22H2 là mục thử tương thích tùy nhu cầu. | NSIS .exe tải trực tiếp, ký Authenticode khi phát hành công khai. | Cài sạch, chạy ngoại tuyến sau khi có runtime, qua bài thử bộ gõ, ghi bền, dựng lại dự án từ tệp, hiệu năng và kiểm giấy phép bản cài. |
+| 1 | **Windows Desktop** | Windows 11 x64. Phạm vi tính năng theo phần chia phát hành (chưa chia). Windows 10 22H2 là mục thử tương thích tùy nhu cầu. | NSIS .exe tải trực tiếp, ký Authenticode khi phát hành công khai. | Cài sạch, chạy ngoại tuyến sau khi có runtime, qua bài thử bộ gõ, ghi bền, dựng lại dự án từ tệp, hiệu năng và kiểm giấy phép bản cài. |
 | 2 | **macOS Desktop** | Tiếp tục luồng soạn thảo chính của desktop. Dùng bản thử editor trên WKWebView từ giai đoạn Windows. | .dmg tải trực tiếp, ký Developer ID và notarize. | Kiểm tra bàn phím, phím tắt ⌘, clipboard và chọn chữ. Nhập được dự án từ Windows và xuất lại được. |
 | 3 | **Android Companion** | Điện thoại trước. Ghi ý tưởng, đọc, tra Wiki và sửa nhanh theo phạm vi được nghiệm thu. | .aab qua Google Play, thử nghiệm kín trước phát hành. | Kiểm tra bàn phím, chọn tệp hệ thống, phục hồi khi app bị đưa xuống nền hoặc bị hệ điều hành đóng, và tương thích trang bộ nhớ 16 KB của thư viện native. |
 | 4 | **iPad và iPhone** | Một ứng dụng cho hai dạng thiết bị. iPhone theo luồng đồng hành. iPad bổ sung bố cục cho màn hình lớn và hai khung khi đủ chỗ. | Build với Xcode trên macOS, TestFlight rồi App Store. | Kiểm tra WKWebView, bàn phím rời và cảm ứng, chọn và dán văn bản, trình chọn tệp và luồng phục hồi bản thảo. |
@@ -62,7 +62,7 @@ Các ngưỡng hiệu năng là mục tiêu nghiệm thu. Lưu đường cơ s�
 ## 5. Bản quyền và phát hành thương mại
 
 - Rà quyền phân phối thương mại trên đúng bản build. Đối chiếu lockfile, thành phần đóng gói, phụ thuộc gián tiếp, plugin, WebView2, font và tài sản. Bảng công nghệ ở §1 dùng để xác định các thành phần cần kiểm.
-- Kèm `THIRD-PARTY-NOTICES.txt` trong bộ cài. Giữ văn bản giấy phép, thông báo bản quyền và NOTICE khi có yêu cầu. Dùng font hệ thống trong V1 để giảm số tài sản đưa vào bản cài.
+- Kèm `THIRD-PARTY-NOTICES.txt` trong bộ cài. Giữ văn bản giấy phép, thông báo bản quyền và NOTICE khi có yêu cầu. Dùng font hệ thống ở bản đầu để giảm số tài sản đưa vào bản cài.
 - Tách quyền sử dụng Lilikan khỏi luồng mua hàng. Nếu bán trên App Store hoặc Google Play, kiểm tra chính sách thanh toán và điều kiện theo kênh, thị trường và thời điểm phát hành.
 - Chốt danh sách phiên bản phụ thuộc, chứng chỉ ký, yêu cầu kỹ thuật của cửa hàng và phiên bản hệ điều hành tối thiểu khi có bản build thực tế.
 
