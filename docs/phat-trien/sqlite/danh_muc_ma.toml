@@ -114,3 +114,138 @@ m11_ai = { tien_to = "ai_", ten = "Tiện ích AI (DLK-24)" }
 m12_map = { tien_to = "map_", ten = "Bản đồ sinh từ nơi chốn và giáp ranh" }
 m13_sync = { tien_to = "sync_", ten = "Đồng bộ nhiều máy, Git hoặc remote" }
 x_ = { tien_to = "x_", ten = "Thử nghiệm: không đóng gói, không phát hành, xóa được" }
+
+# ===== Bổ sung 03/12: danh mục còn thiếu trước khi chốt hợp đồng v0
+# Mã builtin là mặc định của app; tác giả thêm mã tự đặt ở bảng danh mục theo phạm vi (DDL không chặn mã mới).
+
+[wiki_type]
+# wiki_type_catalog.type_code builtin: bảy nhãn (đặc tả 30/11 §1.2)
+character = "Nhân vật"
+creature = "Sinh vật"
+item = "Vật phẩm"
+place = "Địa điểm"
+organization = "Tổ chức"
+term = "Thuật ngữ"
+system = "Hệ thống, quy tắc"
+
+[wiki_section]
+# wiki_section_catalog builtin (đặc tả 30/11 §1.2). ap_dung: ["*"] dùng chung hoặc danh sách type_code; feature: tắt thì mục không có trong danh sách
+overview = { ten = "Tổng quan", ap_dung = ["*"] }
+relations = { ten = "Quan hệ", ap_dung = ["*"], feature = "wiki.rel" }
+knowledge = { ten = "Ai biết gì", ap_dung = ["*"], feature = "moc.know" }
+trail = { ten = "Hành trình và dấu vết", ap_dung = ["*"] }
+sources = { ten = "Nguồn và ghi chú", ap_dung = ["*"] }
+status = { ten = "Tình trạng", ap_dung = ["character", "creature", "item", "place", "organization"] }
+abilities = { ten = "Chỉ số và năng lực", ap_dung = ["character", "creature"] }
+personality = { ten = "Tính cách và động cơ", ap_dung = ["character"] }
+habitat = { ten = "Tập tính và môi trường", ap_dung = ["creature"] }
+properties = { ten = "Đặc tính và công dụng", ap_dung = ["item"] }
+owners = { ten = "Chủ sở hữu", ap_dung = ["item"] }
+geography = { ten = "Vị trí và địa lý", ap_dung = ["place"], feature = "wiki.place" }
+governance = { ten = "Dân cư và cai quản", ap_dung = ["place"] }
+structure = { ten = "Cơ cấu và chức vụ", ap_dung = ["organization"] }
+goals_rules = { ten = "Mục tiêu và quy tắc", ap_dung = ["organization"] }
+definition = { ten = "Định nghĩa và cách dùng", ap_dung = ["term"] }
+system_rules = { ten = "Quy tắc và giới hạn", ap_dung = ["system"] }
+ranks = { ten = "Thang bậc", ap_dung = ["system"], feature = "wiki.stat" }
+
+[tl_scene_type]
+# tl_scene_types builtin; lớp tô mặc định của Timeline là loại cảnh (quyết định 20/11). Màu là gợi ý, tác giả đổi được
+action = { ten = "Hành động", mau = "#C2410C" }
+dialogue = { ten = "Đối thoại", mau = "#2563EB" }
+rest = { ten = "Lắng, nghỉ", mau = "#16A34A" }
+info = { ten = "Thông tin", mau = "#7C3AED" }
+flashback = { ten = "Hồi tưởng", mau = "#A16207" }
+transition = { ten = "Chuyển cảnh", mau = "#64748B" }
+
+[review_item]
+# review_queue.item_kind theo bên gửi (source_part). dedupe_key gợi ý; payload theo bên gửi
+scene_missing_time = { chu = "m05_cal", ten = "Cảnh chưa có giờ (đầu hoặc cuối)", dedupe = "scene:<id>" }
+calendar_link_hidden = { chu = "m05_cal", ten = "Lịch đã bỏ, liên kết đang ẩn", dedupe = "calendar:<id>" }
+anchor_relink = { chu = "m04_tl", ten = "Cần gắn lại neo cảnh", dedupe = "anchor:<id>" }
+turn_orphaned = { chu = "m06_prop", ten = "Lượt mệnh đề mất cảnh", dedupe = "turn:<id>" }
+wiki_candidate = { chu = "m02_wiki", ten = "Ứng viên Wiki từ bản văn", dedupe = "cand:<profile|name>:<chapter>" }
+wiki_chapter_review = { chu = "m02_wiki", ten = "Duyệt Wiki sau Chương", dedupe = "chapter:<id>" }
+wiki_duplicate = { chu = "m02_wiki", ten = "Hồ sơ có thể trùng, gợi ý gộp", dedupe = "dup:<id>:<id>" }
+idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
+moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<id>" }
+moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }
+route_merge_broken = { chu = "n4", ten = "Điểm gộp tuyến bị lệch sau khi sửa", dedupe = "merge:<context>:<id>" }
+tr_review_needed = { chu = "m10_tr", ten = "Bản dịch cần rà", dedupe = "tr:<id>" }
+note_open = { chu = "n3", ten = "Ghi chú cần xử lý", dedupe = "note:<id>" }
+asset_missing = { chu = "n1", ten = "Thiếu tài nguyên ảnh", dedupe = "asset:<id>" }
+rule_hit = { chu = "*", ten = "Vi phạm quy tắc kiểm tra (mã quy tắc trong payload)", dedupe = "rule:<rule_code>:<object>" }
+
+[rule]
+# policy_rules.rule_code: quy tắc kiểm tra nội dung. muc: mức mặc định (off, record, warn, confirm); cach_viet "free" hạ mọi quy tắc liên mô-đun về off.
+# Duyệt 03/12: danh sách xuất phát, mỗi quy tắc viết chi tiết khi làm mô-đun chủ; đổi nội dung thì tăng phien_ban
+"ed.repeat_words" = { chu = "n3", muc = "off", phien_ban = 1, ten = "Từ lặp gần nhau" }
+"ed.long_sentence" = { chu = "n3", muc = "off", phien_ban = 1, ten = "Câu quá dài" }
+"wiki.name_ambiguous" = { chu = "m02_wiki", muc = "record", phien_ban = 1, ten = "Một tên trỏ nhiều hồ sơ hoặc nhiều nghĩa" }
+"wiki.alias_unlinked" = { chu = "m02_wiki", muc = "record", phien_ban = 1, ten = "Bí danh xuất hiện chưa gắn hồ sơ" }
+"rel.rank_cross_system" = { chu = "m03_rel", muc = "record", phien_ban = 1, ten = "So cấp bậc khác hệ" }
+"tl.anchor_lost" = { chu = "m04_tl", muc = "warn", phien_ban = 1, ten = "Neo cảnh mất sau khi sửa" }
+"cal.scene_time_order" = { chu = "m05_cal", muc = "warn", phien_ban = 1, ten = "Giờ cuối cảnh trước giờ đầu" }
+"cal.event_constraint" = { chu = "m05_cal", muc = "warn", phien_ban = 1, ten = "Sự kiện vi phạm ràng buộc trước sau" }
+"prop.answer_conflict" = { chu = "m06_prop", muc = "warn", phien_ban = 1, ten = "Đáp án mâu thuẫn trong một mệnh đề" }
+"moc.absent_appears" = { chu = "m07_moc", muc = "warn", phien_ban = 1, ten = "Hồ sơ đã chết, biến mất vẫn xuất hiện" }
+"moc.two_places" = { chu = "m07_moc", muc = "warn", phien_ban = 1, ten = "Một hồ sơ ở hai nơi cùng lúc" }
+"moc.reveal_early" = { chu = "m07_moc", muc = "warn", phien_ban = 1, ten = "Dùng điều chưa tiết lộ trước mốc" }
+"tr.source_changed" = { chu = "m10_tr", muc = "record", phien_ban = 1, ten = "Bản gốc đổi sau lần rà" }
+
+[kit_base]
+# bo_cong_cu.schema.json base: cách viết. Chép từ bảng A10 trên canvas (03/12): tính năng bật sẵn và mức kiểm tra gợi ý
+free = { ten = "Viết tự do", tinh_nang = ["idea.quick"], kiem_tra = "off" }
+mix = { ten = "Kết hợp", tinh_nang = ["idea.quick", "wiki.prof", "wiki.rel", "tl.lin"], kiem_tra = "record" }
+plan = { ten = "Lập kế hoạch", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.time", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.multi", "tl.cal"], kiem_tra = "record" }
+none = { ten = "Tự chọn từ đầu", tinh_nang = [], kiem_tra = "off" }
+
+[kit_pack_group]
+genre = "Thể loại"
+form = "Cấu trúc, quy mô"
+pub = "Phát hành, ngôn ngữ"
+
+[kit_pack]
+# bo_cong_cu.schema.json packs: gói xếp lớp. Chép từ bảng A10 trên canvas (03/12); gộp tính năng các gói, mức kiểm tra lấy mức cao nhất
+fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tưởng", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "wiki.place", "tl.lin", "tl.world", "tl.cal", "search.state"], kiem_tra = "record" }
+tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.warp", "search.state"], kiem_tra = "record" }
+mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.relx", "tl.lin", "tl.world", "tl.clue", "search.scene"], kiem_tra = "warn" }
+rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "moc.know", "tl.lin"], kiem_tra = "record" }
+rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "tl.lin", "search.state"], kiem_tra = "warn" }
+his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
+fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world"], kiem_tra = "record" }
+life = { nhom = "genre", ten = "Đời thường, Hiện đại, Học đường", tinh_nang = ["wiki.prof", "jour.goal"], kiem_tra = "off" }
+pov = { nhom = "form", ten = "Đa tuyến, Đa góc nhìn, Phi tuyến", tinh_nang = ["tl.lin", "tl.world", "tl.multi", "ed.multi", "search.scene"], kiem_tra = "record" }
+series = { nhom = "form", ten = "Series nhiều Quyển", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.series"], kiem_tra = "record" }
+short = { nhom = "form", ten = "Truyện ngắn, Tản văn", tinh_nang = [], kiem_tra = "off" }
+serial = { nhom = "pub", ten = "Đăng kỳ, Web novel", tinh_nang = ["lib.pub", "jour.goal", "jour.sched"], kiem_tra = "warn" }
+trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "lang.term", "wiki.prof"], kiem_tra = "record" }
+
+[setting.scope]
+# scope_settings.setting_key (Thư viện → Truyện → Quyển, thiếu là kế thừa). kieu: bool, enum, string, uuid, int
+"lang.default" = { chu = "n3", kieu = "string", mac_dinh = "vi", ten = "Ngôn ngữ mặc định của Doc mới (BCP 47)" }
+"ver.main_auto" = { chu = "n4", kieu = "bool", mac_dinh = true, ten = "Bản chính tự động theo lần ghi nội dung mới nhất" }
+"check.background" = { chu = "n6", kieu = "enum", mac_dinh = "gradual", chon = ["gradual", "selected", "changes_only", "off"], ten = "Cách rà khi bật Nâng cao" }
+"wiki.suggest" = { chu = "m02_wiki", kieu = "enum", mac_dinh = "queue", chon = ["off", "inline", "queue"], ten = "Gợi ý Wiki từ bản văn" }
+"wiki.review_after_chapter" = { chu = "m02_wiki", kieu = "bool", mac_dinh = true, ten = "Mở Duyệt Wiki khi xong Chương" }
+"tl.color_layer" = { chu = "m04_tl", kieu = "enum", mac_dinh = "scene_type", chon = ["scene_type", "chapter_status", "presence"], ten = "Lớp tô Timeline" }
+"cal.default_calendar" = { chu = "m05_cal", kieu = "uuid", mac_dinh = "", ten = "Lịch mặc định khi gắn giờ cho cảnh (rỗng: lịch đầu tiên)" }
+"prop.hide_orphans_on_delete" = { chu = "m06_prop", kieu = "bool", mac_dinh = false, ten = "Ẩn ngay lượt mất cảnh khi xóa Chương, cảnh" }
+
+[setting.local]
+# local_settings.setting_key (theo máy, không vào gói)
+"ui.lang" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "vi", "en"], ten = "Ngôn ngữ giao diện" }
+"ui.theme" = { chu = "n6", kieu = "enum", mac_dinh = "sys", chon = ["sys", "nga", "dong_co", "giay_am", "dark"], ten = "Chủ đề" }
+"ui.layout_style" = { chu = "n6", kieu = "enum", mac_dinh = "paper", chon = ["paper", "floating", "flat"], ten = "Kiểu trình bày vùng viết" }
+"ui.paper_lined" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Giấy kẻ dòng" }
+"ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }
+"ui.paper_chapter_pos" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Vị trí chương ở chân trang" }
+"ui.navbar_size" = { chu = "n6", kieu = "enum", mac_dinh = "medium", chon = ["compact", "medium", "large", "wide"], ten = "Cỡ thanh điều hướng" }
+"ed.quick_open_target" = { chu = "n3", kieu = "enum", mac_dinh = "pane", chon = ["pane", "new_tab"], ten = "Mở bản thảo phụ vào khung nhận hay tab mới" }
+"ed.frame_actions" = { chu = "n3", kieu = "enum", mac_dinh = "hover", chon = ["always", "hover"], ten = "Thao tác trên đầu khung" }
+"ed.restore_tabs" = { chu = "n3", kieu = "bool", mac_dinh = true, ten = "Khôi phục tab khi mở lại" }
+"lib.page_size" = { chu = "n2", kieu = "int", mac_dinh = 24, ten = "Số mục mỗi trang ở Thư viện" }
+"journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
+"journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }
+"journal.in_backup" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Đưa nhật ký vào bản sao lưu kho" }
+"journey.streak" = { chu = "m08_journey", kieu = "bool", mac_dinh = false, ten = "Chuỗi ngày" }

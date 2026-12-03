@@ -144,9 +144,9 @@ INSERT INTO pub_record_revisions VALUES (X'000000000000000000000000000000E6', 1,
 INSERT INTO tr_terms (term_id, scope_id, profile_id, profile_kind, source_lang, source_text, target_lang, target_text) VALUES
  (X'000000000000000000000000000000E7', X'00000000000000000000000000000010', X'00000000000000000000000000000023', 'wiki_profile', 'vi', 'Bến Gió', 'en', 'Wind Wharf');
 
--- ===== N2 Cần xử lý: một việc của Timeline
+-- ===== N2 Cần xử lý: một việc của Lịch (giờ cảnh thuộc M5)
 INSERT INTO review_queue (item_id, scope_id, context_id, source_part, item_kind, dedupe_key, target_id, target_kind, created_utc_ms) VALUES
- (X'000000000000000000000000000000E8', X'00000000000000000000000000000010', X'00000000000000000000000000000011', 'm04_tl', 'scene_missing_time', 'scene:26',
+ (X'000000000000000000000000000000E8', X'00000000000000000000000000000010', X'00000000000000000000000000000011', 'm05_cal', 'scene_missing_time', 'scene:26',
   X'00000000000000000000000000000026', 'tl_scene', 4);
 
 -- ===== N1 Ghi chú tại Chương: góp ý của người đọc thử, tác giả nhập tay, ghim bản đã gửi
@@ -180,5 +180,22 @@ INSERT INTO route_edges (context_id, edge_id, from_node_id, to_node_id, choice_l
 INSERT INTO route_merges (context_id, merge_id, from_node_id, target_context_id, target_node_id, state, last_check, checked_utc_ms, created_utc_ms) VALUES
  (X'00000000000000000000000000000040', 'g1', 'hop', X'00000000000000000000000000000041', 'hop', 'accepted_diff', '[{"profile":"Lan","field":"vết sẹo","note":"không ảnh hưởng cốt truyện"}]', 7, 7);
 INSERT INTO vault_capabilities VALUES ('n4.route_merge', 'n4', 1, 0, 1, '0.1.0', 7);
+
+-- ===== Danh mục và thiết lập (03/12): mã builtin theo danh_muc_ma.toml, một mã tự đặt
+INSERT INTO wiki_type_catalog (scope_id, type_code, name, builtin) VALUES
+ (X'00000000000000000000000000000010', 'character', 'Nhân vật', 1),
+ (X'00000000000000000000000000000010', 'place', 'Địa điểm', 1),
+ (X'00000000000000000000000000000010', 'vehicle', 'Thuyền bè', 0);
+INSERT INTO wiki_section_catalog (scope_id, section_code, name, applies_to, feature_key, builtin, sort) VALUES
+ (X'00000000000000000000000000000010', 'overview', 'Tổng quan', '["*"]', NULL, 1, 0),
+ (X'00000000000000000000000000000010', 'geography', 'Vị trí và địa lý', '["place"]', 'wiki.place', 1, 10);
+INSERT INTO tl_scene_types (scope_id, type_code, name, color, builtin) VALUES
+ (X'00000000000000000000000000000010', 'dialogue', 'Đối thoại', '#2563EB', 1);
+INSERT INTO policy_rules (target_id, target_kind, rule_code, rule_version, level, updated_utc_ms) VALUES
+ (X'00000000000000000000000000000010', 'story', 'moc.absent_appears', 1, 'warn', 8);
+INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms) VALUES
+ (X'00000000000000000000000000000010', 'story', 'wiki.suggest', '"queue"', 8),
+ (X'00000000000000000000000000000012', 'volume', 'tl.color_layer', '"presence"', 8);
+INSERT INTO local_settings (setting_key, value, updated_utc_ms) VALUES ('ui.theme', '"giay_am"', 8), ('lib.page_size', '48', 8);
 
 COMMIT;

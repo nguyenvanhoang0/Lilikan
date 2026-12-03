@@ -14,7 +14,9 @@ Mỗi tệp `.sql` là một migration của đúng một chủ. **DDL v0 đóng
 | `index/`, `usage/`, `diagnostics/` | tệp cùng tên | N5, N6 |
 | `du_lieu_mau/` | — | Dữ liệu mẫu cho bộ kiểm |
 | `json/`, `cot_json.toml` | — | Hợp đồng nội dung của cột JSON: JSON Schema 2020-12 và ánh xạ cột → schema |
-| `danh_muc_ma.toml` | — | Mã dùng chung: phần, mô-đun cần, kind, event_kind, feature_key |
+| `danh_muc_ma.toml` | — | Mã dùng chung: phần, mô-đun cần, kind, event_kind, feature_key, mã mở, mã dự trữ; nhãn và mục Wiki, loại cảnh, việc Cần xử lý, quy tắc kiểm tra, bộ công cụ, khóa thiết lập |
+| `tham_so_mac_dinh.toml` | — | Tham số mặc định của lõi: nhịp tự lưu, giữ lịch sử, lô gói, phiên, chẩn đoán, mục tiêu hiệu năng |
+| `bo_dau.py`, `bo_dau_mau.json` | — | Bộ bỏ dấu tham chiếu cho tìm kiếm và ca chuẩn lõi Rust phải khớp |
 | `so_chu_so_huu.toml` | — | Sổ chủ sở hữu: mỗi bảng một mục với chủ, cách đóng gói, migration tạo ra |
 | `kiem_tra.py` | — | Dựng mọi tệp, nạp dữ liệu mẫu, chạy ca kiểm |
 

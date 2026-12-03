@@ -1,0 +1,108 @@
+{
+ "phien_ban": 1,
+ "mo_ta": "Ca chuẩn cho bộ bỏ dấu; lõi Rust phải ra đúng từng trường",
+ "ca": [
+  {
+   "vao": "Đường về Hà Nội",
+   "giu_dau": "Đường về Hà Nội",
+   "bo_dau": "duong ve ha noi",
+   "co_dau": true
+  },
+  {
+   "vao": "ĐẠI NGHĨA",
+   "giu_dau": "ĐẠI NGHĨA",
+   "bo_dau": "dai nghia",
+   "co_dau": true
+  },
+  {
+   "vao": "Nguyễn Thị Ngọc Ánh",
+   "giu_dau": "Nguyễn Thị Ngọc Ánh",
+   "bo_dau": "nguyen thi ngoc anh",
+   "co_dau": true
+  },
+  {
+   "vao": "Thuyền trưởng",
+   "giu_dau": "Thuyền trưởng",
+   "bo_dau": "thuyen truong",
+   "co_dau": true
+  },
+  {
+   "vao": "Hope",
+   "giu_dau": "Hope",
+   "bo_dau": "hope",
+   "co_dau": false
+  },
+  {
+   "vao": "Cây Thông Thiên",
+   "giu_dau": "Cây Thông Thiên",
+   "bo_dau": "cay thong thien",
+   "co_dau": true
+  },
+  {
+   "vao": "Bến Gió",
+   "giu_dau": "Bến Gió",
+   "bo_dau": "ben gio",
+   "co_dau": true
+  },
+  {
+   "vao": "phở bò",
+   "giu_dau": "phở bò",
+   "bo_dau": "pho bo",
+   "co_dau": true
+  },
+  {
+   "vao": "Quỳnh Như",
+   "giu_dau": "Quỳnh Như",
+   "bo_dau": "quynh nhu",
+   "co_dau": true
+  },
+  {
+   "vao": "gì",
+   "giu_dau": "gì",
+   "bo_dau": "gi",
+   "co_dau": true
+  },
+  {
+   "vao": "ờ ừ ợ",
+   "giu_dau": "ờ ừ ợ",
+   "bo_dau": "o u o",
+   "co_dau": true
+  },
+  {
+   "vao": "Ưng Hoàng Phúc",
+   "giu_dau": "Ưng Hoàng Phúc",
+   "bo_dau": "ung hoang phuc",
+   "co_dau": true
+  },
+  {
+   "vao": "Mùa gió chướng",
+   "giu_dau": "Mùa gió chướng",
+   "bo_dau": "mua gio chuong",
+   "co_dau": true
+  },
+  {
+   "vao": "A.I. & đ/Đ-123",
+   "giu_dau": "A.I. & đ/Đ-123",
+   "bo_dau": "a.i. & d/d-123",
+   "co_dau": true
+  },
+  {
+   "vao": "Ἀθῆναι",
+   "giu_dau": "Ἀθῆναι",
+   "bo_dau": "αθηναι",
+   "co_dau": true
+  },
+  {
+   "vao": "ﬁ ligature",
+   "giu_dau": "ﬁ ligature",
+   "bo_dau": "ﬁ ligature",
+   "co_dau": false
+  },
+  {
+   "vao": "",
+   "giu_dau": "",
+   "bo_dau": "",
+   "co_dau": false
+  }
+ ]
+}
