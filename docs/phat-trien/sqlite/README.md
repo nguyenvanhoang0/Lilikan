@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [Thiết kế SQLite](../Lilikan-Thiet-ke-SQLite-2026-12-02.md) (thư mục này là phần DDL của tài liệu đó).
 - **Bản sửa của** Không có.
 
-Mỗi tệp `.sql` là một migration của đúng một chủ. Thêm thay đổi bằng tệp mới số kế tiếp trong đúng thư mục; không sửa tệp đã phát hành.
+Mỗi tệp `.sql` là một migration của đúng một chủ. **DDL v0 đóng ngày 03/12**: từ đây thêm thay đổi bằng tệp mới số kế tiếp trong đúng thư mục, không sửa các tệp đã có. Chỗ trống mở rộng và quy tắc ở [Thiết kế SQLite §11](../Lilikan-Thiet-ke-SQLite-2026-12-02.md#v0).
 
 | Thư mục | Tệp SQLite | Chủ |
 |---|---|---|

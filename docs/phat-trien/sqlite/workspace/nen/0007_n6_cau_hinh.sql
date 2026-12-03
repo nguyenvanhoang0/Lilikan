@@ -6,8 +6,7 @@
 CREATE TABLE module_preferences (
   target_id      BLOB    NOT NULL,
   target_kind    TEXT    NOT NULL CHECK (target_kind IN ('library', 'story', 'volume')),
-  module_code    TEXT    NOT NULL CHECK (module_code IN ('m01_idea', 'm02_wiki', 'm03_rel', 'm04_tl', 'm05_cal',
-                                                         'm06_prop', 'm07_moc', 'm08_journey', 'm09_pub', 'm10_tr')),
+  module_code    TEXT    NOT NULL CHECK (module_code GLOB 'm[0-9][0-9]_*' AND module_code NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: danh_muc_ma.toml [phan]; M11+ không cần dựng lại bảng
   level          TEXT    NOT NULL CHECK (level IN ('off', 'basic', 'adv')),
   pinned         INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1)),
   updated_utc_ms INTEGER NOT NULL,

@@ -125,7 +125,7 @@ CREATE TABLE branch_fork_heads (
 CREATE TABLE route_nodes (
   context_id  BLOB NOT NULL REFERENCES branch_meta (context_id),
   node_id     TEXT NOT NULL,
-  node_kind   TEXT NOT NULL CHECK (node_kind IN ('chapter', 'scene', 'ending')),
+  node_kind   TEXT NOT NULL CHECK (node_kind <> '' AND node_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] route_node
   chapter_id  BLOB REFERENCES chapters (chapter_id),
   scene_id    BLOB,
   scene_kind  TEXT,
@@ -138,8 +138,12 @@ CREATE TABLE route_flags (
   context_id    BLOB    NOT NULL REFERENCES branch_meta (context_id),
   flag_key      TEXT    NOT NULL,
   name          TEXT    NOT NULL,
-  default_value INTEGER NOT NULL DEFAULT 0 CHECK (default_value IN (0, 1)),
-  PRIMARY KEY (context_id, flag_key)
+  value_kind    TEXT    NOT NULL DEFAULT 'bool' CHECK (value_kind IN ('bool', 'choice', 'int')),
+  allowed_values TEXT   CHECK (allowed_values IS NULL OR json_valid(allowed_values)),  -- 'choice': danh sách nhãn, giá trị là chỉ số
+  default_value INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (context_id, flag_key),
+  CHECK (value_kind <> 'bool' OR default_value IN (0, 1)),
+  CHECK ((value_kind = 'choice') = (allowed_values IS NOT NULL))
 ) STRICT;
 
 CREATE TABLE route_edges (
@@ -148,10 +152,14 @@ CREATE TABLE route_edges (
   from_node_id  TEXT NOT NULL,
   to_node_id    TEXT NOT NULL,
   choice_label  TEXT,
+  choice_kind   TEXT    CHECK (choice_kind IS NULL OR choice_kind IN ('narrative', 'plot')),  -- Dạng 1 đổi cách kể rồi về điểm chung; Dạng 2 giữ hậu quả
+  choice_group  TEXT,   -- các cạnh cùng một lần chọn
   requires_flag TEXT,
-  requires_value INTEGER CHECK (requires_value IN (0, 1)),
+  requires_value INTEGER,
   sets_flag     TEXT,
-  sets_value    INTEGER CHECK (sets_value IN (0, 1)),
+  sets_value    INTEGER,
+  condition     TEXT    CHECK (condition IS NULL OR json_valid(condition)),  -- điều kiện ghép nhiều cờ; requires_* là dạng đơn
+  effects       TEXT    CHECK (effects IS NULL OR json_valid(effects)),      -- nhiều tác động; sets_* là dạng đơn
   PRIMARY KEY (context_id, edge_id),
   FOREIGN KEY (context_id, from_node_id) REFERENCES route_nodes (context_id, node_id),
   FOREIGN KEY (context_id, to_node_id)   REFERENCES route_nodes (context_id, node_id),
@@ -159,7 +167,26 @@ CREATE TABLE route_edges (
   FOREIGN KEY (context_id, sets_flag)     REFERENCES route_flags (context_id, flag_key)
 ) STRICT;
 
+-- Điểm gộp tuyến Dạng 2 (BS-19): chỉ gộp khi trạng thái hiện tại của mọi hồ sơ, mệnh đề hai đầu khớp.
+-- Lõi kiểm lại khi có sửa phía trước điểm gộp; lệch thì đổi state = 'broken' và đưa việc vào review_queue.
+CREATE TABLE route_merges (
+  context_id         BLOB    NOT NULL,
+  merge_id           TEXT    NOT NULL,
+  from_node_id       TEXT    NOT NULL,
+  target_context_id  BLOB    NOT NULL,
+  target_node_id     TEXT    NOT NULL,
+  state              TEXT    NOT NULL DEFAULT 'proposed' CHECK (state IN ('proposed', 'confirmed', 'broken', 'accepted_diff')),
+  last_check         TEXT    CHECK (last_check IS NULL OR json_valid(last_check)),  -- mục lệch lần kiểm cuối, tác giả cho qua
+  checked_utc_ms     INTEGER,
+  created_utc_ms     INTEGER NOT NULL,
+  PRIMARY KEY (context_id, merge_id),
+  FOREIGN KEY (context_id, from_node_id)          REFERENCES route_nodes (context_id, node_id),
+  FOREIGN KEY (target_context_id, target_node_id) REFERENCES route_nodes (context_id, node_id)
+) STRICT;
+
 -- ===== Chỉ mục cho cột khóa ngoại (tra tham chiếu khi lưu trữ, dọn, bắt kịp)
+CREATE INDEX ix_route_merges_context_from_node ON route_merges (context_id, from_node_id);
+CREATE INDEX ix_route_merges_target_context_target_node ON route_merges (target_context_id, target_node_id);
 CREATE INDEX ix_doc_versions_doc_source_revision ON doc_versions (doc_id, source_revision_id);
 CREATE INDEX ix_doc_revisions_content_key ON doc_revisions (content_key);
 CREATE INDEX ix_doc_revisions_context ON doc_revisions (context_id);

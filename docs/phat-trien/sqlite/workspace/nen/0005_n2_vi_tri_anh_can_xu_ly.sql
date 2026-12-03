@@ -104,7 +104,7 @@ CREATE TABLE asset_uses (
   use_id      BLOB    PRIMARY KEY CHECK (length(use_id) = 16),
   asset_id    BLOB    NOT NULL REFERENCES asset_items (asset_id),
   pinned_ver  INTEGER,
-  use_kind    TEXT    NOT NULL CHECK (use_kind IN ('cover', 'portrait', 'scene_art', 'moodboard', 'place_map', 'reference', 'icon')),
+  use_kind    TEXT    NOT NULL CHECK (use_kind <> '' AND use_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] asset_use
   target_id   BLOB    NOT NULL,
   target_kind TEXT    NOT NULL,
   caption     TEXT,

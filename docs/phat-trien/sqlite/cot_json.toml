@@ -111,3 +111,12 @@ hour_hist = "nhat_ky.schema.json"
 
 [usage.telemetry_outbox]
 payload = "tu_do: lô số tổng đã dựng để gửi về trang quản lý (chỉ số đếm theo chức năng, không nội dung)"
+
+# --- Thêm ở v0 (chỗ trống mở rộng)
+[workspace.route_flags]
+allowed_values = "tu_do: mảng nhãn của cờ kiểu choice; giá trị cờ là chỉ số trong mảng"
+[workspace.route_edges]
+condition = "tu_do: biểu thức ghép nhiều cờ (all/any/not); viết schema khi làm trình chạy tuyến"
+effects = "tu_do: danh sách {flag, value} cạnh này đặt; viết schema cùng condition"
+[workspace.route_merges]
+last_check = "tu_do: danh sách mục lệch (hồ sơ, mệnh đề, trường) ở lần kiểm gộp cuối"

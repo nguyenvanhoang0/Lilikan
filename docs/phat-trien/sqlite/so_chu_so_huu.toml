@@ -589,6 +589,11 @@ chu = "n4"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0004_n4_phien_ban.sql"
 
+[workspace.route_merges]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
 [workspace.route_nodes]
 chu = "n4"
 dong_goi = "pham_vi"
@@ -728,6 +733,11 @@ migration = "workspace/m10_tr/0001_khoi_tao.sql"
 chu = "n6"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.vault_capabilities]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
 
 [workspace.vault_info]
 chu = "n1"

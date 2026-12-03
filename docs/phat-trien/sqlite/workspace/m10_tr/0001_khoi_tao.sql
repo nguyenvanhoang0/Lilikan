@@ -67,7 +67,7 @@ CREATE TABLE tr_context_packages (
 CREATE TABLE tr_context_items (
   package_id        BLOB    NOT NULL REFERENCES tr_context_packages (package_id),
   item_no           INTEGER NOT NULL,
-  item_kind         TEXT    NOT NULL CHECK (item_kind IN ('profile', 'term', 'scene_note', 'free')),
+  item_kind         TEXT    NOT NULL CHECK (item_kind <> '' AND item_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] tr_context_item
   source_id         BLOB,
   source_kind       TEXT,
   approved_snapshot TEXT    NOT NULL CHECK (json_valid(approved_snapshot)),

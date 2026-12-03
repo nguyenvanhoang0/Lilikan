@@ -155,4 +155,30 @@ INSERT INTO chapter_notes (note_id, context_id, chapter_id, note_kind, from_name
   X'00000000000000000000000000000014', X'00000000000000000000000000000016', 'Đoạn cầu hơi dài, cắt bớt phần tả nước', 5, 5);
 INSERT INTO doc_pins VALUES (X'00000000000000000000000000000016', 'feedback', 'n1', X'000000000000000000000000000000E9', 'bản Lan đọc', 5);
 
+-- ===== N4 (v0): hai tuyến Dạng 2 rẽ sau Chương 12, lựa chọn nhiều giá trị, điểm gộp; N1: khả năng của kho
+INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms) VALUES
+ (X'00000000000000000000000000000040', 'context', 'n2', X'00000000000000000000000000000010', 6, 6),
+ (X'00000000000000000000000000000041', 'context', 'n2', X'00000000000000000000000000000010', 6, 6);
+INSERT INTO contexts VALUES
+ (X'00000000000000000000000000000040', X'00000000000000000000000000000010', X'00000000000000000000000000000011', 'branch', 'Tuyến cứu Lan', 6),
+ (X'00000000000000000000000000000041', X'00000000000000000000000000000010', X'00000000000000000000000000000011', 'branch', 'Tuyến bỏ đi', 6);
+INSERT INTO branch_meta (context_id, branch_kind, canon_code, fork_context_id, fork_after_chapter_id, created_utc_ms) VALUES
+ (X'00000000000000000000000000000040', 'route', 'canon', X'00000000000000000000000000000011', X'00000000000000000000000000000013', 6),
+ (X'00000000000000000000000000000041', 'route', 'canon', X'00000000000000000000000000000011', X'00000000000000000000000000000013', 6);
+INSERT INTO route_nodes (context_id, node_id, node_kind, chapter_id, title) VALUES
+ (X'00000000000000000000000000000040', 'c12', 'chapter', X'00000000000000000000000000000013', 'Cầu Bến Gió'),
+ (X'00000000000000000000000000000040', 'hoi', 'choice', NULL, 'Thứ tự ba câu hỏi'),
+ (X'00000000000000000000000000000040', 'hop', 'scene', NULL, 'Gặp lại ở bến'),
+ (X'00000000000000000000000000000041', 'hop', 'scene', NULL, 'Gặp lại ở bến');
+INSERT INTO route_flags (context_id, flag_key, name, value_kind, allowed_values, default_value) VALUES
+ (X'00000000000000000000000000000040', 'thu_tu', 'Thứ tự câu hỏi', 'choice', '["ABC","BCA","CAB"]', 0),
+ (X'00000000000000000000000000000040', 'cuu_lan', 'Đã cứu Lan', 'bool', NULL, 0);
+INSERT INTO route_edges (context_id, edge_id, from_node_id, to_node_id, choice_label, choice_kind, choice_group, sets_flag, sets_value, condition) VALUES
+ (X'00000000000000000000000000000040', 'e1', 'c12', 'hoi', NULL, NULL, NULL, NULL, NULL, NULL),
+ (X'00000000000000000000000000000040', 'e2', 'hoi', 'hop', 'Hỏi B trước', 'narrative', 'g_hoi', 'thu_tu', 1, NULL),
+ (X'00000000000000000000000000000040', 'e3', 'hoi', 'hop', 'Hỏi C trước', 'narrative', 'g_hoi', 'thu_tu', 2, '{"all":[{"flag":"cuu_lan","eq":1}]}');
+INSERT INTO route_merges (context_id, merge_id, from_node_id, target_context_id, target_node_id, state, last_check, checked_utc_ms, created_utc_ms) VALUES
+ (X'00000000000000000000000000000040', 'g1', 'hop', X'00000000000000000000000000000041', 'hop', 'accepted_diff', '[{"profile":"Lan","field":"vết sẹo","note":"không ảnh hưởng cốt truyện"}]', 7, 7);
+INSERT INTO vault_capabilities VALUES ('n4.route_merge', 'n4', 1, 0, 1, '0.1.0', 7);
+
 COMMIT;

@@ -13,7 +13,7 @@ Ca kiểm (tài liệu Chia nhóm lưu trữ §10):
   LT-05  lưu trữ rồi khôi phục một Quyển không đổi số dòng của bảng nào ngoài objects, archive_*, core_events
   LT-12  objects không xóa được, không đổi loại
   JSON   mọi cột JSON có hợp đồng ở cot_json.toml; schema hợp lệ; ví dụ và dữ liệu mẫu đạt schema
-  MÃ     CHECK của module_code, event_kind khớp danh_muc_ma.toml; kind trong dữ liệu mẫu có ở danh mục
+  MÃ     mã ở danh_muc_ma.toml đạt CHECK của cột; mã sai dạng bị chặn; mã dự trữ ghi được; kind và mã mở trong dữ liệu mẫu có ở danh mục
 """
 import glob, hashlib, json, os, random, re, sqlite3, sys, tempfile, tomllib
 
@@ -204,12 +204,38 @@ def kiem_json(kq, cons):
 
 def kiem_ma(kq, ws, so_ws):
     dm = tomllib.load(open(os.path.join(GOC, 'danh_muc_ma.toml'), 'rb'))
-    def tap_check(bang, cot):
+    def dat(bang, cot, gia_tri):
+        """Giá trị có qua được CHECK của cột không: thử ghi vào bảng tạm có đúng biểu thức CHECK."""
         sql = ws.execute("SELECT sql FROM sqlite_master WHERE name = ?", (bang,)).fetchone()[0]
-        m = re.search(cot + r"[^,]*?CHECK \(" + cot + r" IN \(([^)]*)\)", sql, re.S)
-        return set(re.findall(r"'([^']+)'", m.group(1))) if m else set()
-    kq.kiem(tap_check('module_preferences', 'module_code') == {k for k in dm['phan'] if k.startswith('m')}, 'MÃ module_code khớp danh mục')
-    kq.kiem(tap_check('core_events', 'event_kind') == set(dm['event_kind']), 'MÃ event_kind khớp danh mục')
+        m = re.search(r'\b' + cot + r'\s+TEXT[^\n]*?(CHECK \((?:[^()]|\([^()]*\))*\))', sql)
+        if not m:
+            return None
+        tam = sqlite3.connect(':memory:')
+        tam.execute(f'CREATE TABLE t ({cot} TEXT {m.group(1)})')
+        try:
+            tam.execute('INSERT INTO t VALUES (?)', (gia_tri,)); return True
+        except sqlite3.IntegrityError:
+            return False
+    for k in dm['phan']:
+        if k.startswith('m'):
+            kq.kiem(dat('module_preferences', 'module_code', k), f'MÃ module_code {k} đạt mẫu')
+    for k in dm['du_tru']:
+        if k.startswith('m'):
+            kq.kiem(dat('module_preferences', 'module_code', k), f'MÃ dự trữ {k} ghi được không cần dựng lại bảng')
+    for bad in ('Wiki', 'm1_idea', 'm02-wiki', ''):
+        kq.kiem(dat('module_preferences', 'module_code', bad) is False, f'MÃ module_code sai dạng bị chặn: {bad!r}')
+    for k in dm['event_kind']:
+        kq.kiem(dat('core_events', 'event_kind', k), f'MÃ event_kind {k} đạt mẫu')
+    kq.kiem(dat('core_events', 'event_kind', 'm11_ai.suggested') and dat('core_events', 'event_kind', 'saved') is False,
+            'MÃ event_kind mới đạt mẫu, mã thiếu nhóm bị chặn')
+    for ten, v in dm['ma_mo'].items():
+        for ma in v['ma']:
+            kq.kiem(dat(v['bang'], v['cot'], ma), f'MÃ mở {ten}: {ma}')
+        kq.kiem(dat(v['bang'], v['cot'], 'Sai Dang') is False, f'MÃ mở {ten}: chặn mã sai dạng')
+        for (gt,) in ws.execute(f'SELECT DISTINCT "{v["cot"]}" FROM "{v["bang"]}"'):
+            kq.kiem(gt in v['ma'], f'MÃ mở {ten}: dữ liệu mẫu {gt} có trong danh mục')
+    for k, v in dm['du_tru'].items():
+        kq.kiem(not any(b.startswith(v['tien_to']) for b in so_ws), f'MÃ tiền tố dự trữ {v["tien_to"]} chưa bị bảng nào dùng')
     for k, v in dm['kind'].items():
         kq.kiem(so_ws.get(v['bang'], {}).get('chu') == v['chu'], f'MÃ kind {k}: bảng {v["bang"]} thuộc {v["chu"]}')
     for kind, chu in ws.execute('SELECT DISTINCT kind, owner_part FROM objects'):

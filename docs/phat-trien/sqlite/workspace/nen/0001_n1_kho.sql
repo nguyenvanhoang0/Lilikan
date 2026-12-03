@@ -29,6 +29,20 @@ CREATE TABLE schema_migrations (
   PRIMARY KEY (owner, seq)
 ) STRICT;
 
+-- Khả năng đã dùng trong kho (tương thích tiến). Bản app mới ghi một dòng trước lần đầu ghi dữ liệu kiểu mới.
+-- Bản app gặp khóa lạ: need_to_open = 1 thì từ chối mở; need_to_write = 1 thì chỉ mở đọc; còn lại mở bình thường
+-- và giữ nguyên dữ liệu không hiểu. Khóa đặt theo '<chủ>.<khả năng>', ví dụ 'm11_ai.suggestions', 'n4.route_merge'.
+CREATE TABLE vault_capabilities (
+  capability_key   TEXT    PRIMARY KEY CHECK (capability_key GLOB '[a-z]*.[a-z]*' AND capability_key NOT GLOB '*[^a-z0-9_.]*'),
+  owner_part       TEXT    NOT NULL CHECK (owner_part <> '' AND owner_part NOT GLOB '*[^a-z0-9_]*'),
+  format_version   INTEGER NOT NULL,
+  need_to_open     INTEGER NOT NULL DEFAULT 0 CHECK (need_to_open IN (0, 1)),
+  need_to_write    INTEGER NOT NULL DEFAULT 0 CHECK (need_to_write IN (0, 1)),
+  first_app_version TEXT   NOT NULL,
+  added_utc_ms     INTEGER NOT NULL,
+  CHECK (need_to_open = 0 OR need_to_write = 1)
+) STRICT;
+
 -- Sổ đối tượng: đầu mút liên mô-đun và vòng đời Lưu trữ.
 -- kind lấy từ danh mục loại của app; owner_part là phần hoặc mô-đun sở hữu bản ghi chi tiết.
 CREATE TABLE objects (
@@ -75,9 +89,7 @@ CREATE TABLE archive_op_items (
 -- Sự kiện nền bền; ghi cùng giao dịch với thay đổi (§6). Không FK để sự kiện sống qua xóa vĩnh viễn.
 CREATE TABLE core_events (
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
-  event_kind      TEXT    NOT NULL CHECK (event_kind IN (
-                    'doc.saved', 'doc.main_changed', 'structure.moved', 'object.archived', 'object.restored',
-                    'object.purged', 'scope.level_changed', 'asset.replaced', 'import.completed')),
+  event_kind      TEXT    NOT NULL CHECK (event_kind GLOB '[a-z]*.[a-z]*' AND event_kind NOT GLOB '*[^a-z0-9_.]*'),  -- mã mở: danh_muc_ma.toml [event_kind]
   scope_id        BLOB,
   context_id      BLOB,
   object_id       BLOB,
@@ -176,7 +188,7 @@ CREATE TABLE asset_objects (
 CREATE TABLE import_receipts (
   receipt_id      BLOB    PRIMARY KEY CHECK (length(receipt_id) = 16),
   job_id          BLOB    REFERENCES op_jobs (job_id),
-  source_kind     TEXT    NOT NULL CHECK (source_kind IN ('package', 'docx', 'md', 'txt', 'vault')),
+  source_kind     TEXT    NOT NULL CHECK (source_kind <> '' AND source_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] import_source
   source_name     TEXT    NOT NULL,
   source_hash     TEXT,
   target_scope_id BLOB    REFERENCES scopes (scope_id),

@@ -8,7 +8,7 @@ CREATE TABLE chapter_notes (
   note_id        BLOB    PRIMARY KEY CHECK (length(note_id) = 16),
   context_id     BLOB    NOT NULL,
   chapter_id     BLOB    NOT NULL,
-  note_kind      TEXT    NOT NULL DEFAULT 'note' CHECK (note_kind IN ('note', 'beta_read', 'feedback')),
+  note_kind      TEXT    NOT NULL DEFAULT 'note' CHECK (note_kind <> '' AND note_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] chapter_note
   from_name      TEXT,                          -- người đọc thử, người góp ý (tác giả nhập)
   doc_id         BLOB,                          -- bản tác giả ghi là đã gửi hoặc được góp ý (tùy chọn)
   revision_id    BLOB,

@@ -219,7 +219,7 @@ CREATE TABLE cal_recurring (
   recurring_id   BLOB    PRIMARY KEY CHECK (length(recurring_id) = 16),
   story_id       BLOB    NOT NULL REFERENCES stories (story_id),
   name           TEXT    NOT NULL,
-  recurring_kind TEXT    NOT NULL CHECK (recurring_kind IN ('birth', 'death', 'festival', 'other')),
+  recurring_kind TEXT    NOT NULL CHECK (recurring_kind <> '' AND recurring_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] cal_recurring
   subject_id     BLOB,
   subject_kind   TEXT,
   place_id       BLOB,

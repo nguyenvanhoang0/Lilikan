@@ -1,5 +1,6 @@
 # Danh mục mã dùng chung cho DDL, lõi Rust và giao diện TypeScript.
-# Bộ kiểm đối chiếu: CHECK của module_code, event_kind khớp danh mục; mọi kind trong dữ liệu mẫu có ở danh mục.
+# Bộ kiểm đối chiếu: mọi mã ở đây đạt mẫu CHECK của cột; mọi mã trong dữ liệu mẫu có ở danh mục.
+# Mã mở (module_code, event_kind, [ma_mo]): DDL chỉ kiểm dạng; thêm mã mới chỉ cần thêm dòng ở đây, không dựng lại bảng.
 
 [phan]
 # Mã chủ: phần nền và mô-đun (owner_part, source_part, module_code)
@@ -96,3 +97,20 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "jour.sched" = { chu = "m09_pub", muc = "adv", ten = "Lịch đăng" }
 "lang.pair" = { chu = "m10_tr", muc = "basic", ten = "Bản dịch song song" }
 "lang.term" = { chu = "m10_tr", muc = "adv", ten = "Thuật ngữ, tên đa ngôn ngữ" }
+
+[ma_mo]
+# Tập loại sẽ còn tăng: DDL chỉ kiểm dạng chữ thường, số, gạch dưới; app kiểm theo danh mục này.
+asset_use = { bang = "asset_uses", cot = "use_kind", ma = ["cover", "portrait", "scene_art", "moodboard", "place_map", "map_asset", "reference", "icon"] }
+import_source = { bang = "import_receipts", cot = "source_kind", ma = ["package", "docx", "md", "txt", "vault"] }
+chapter_note = { bang = "chapter_notes", cot = "note_kind", ma = ["note", "beta_read", "feedback"] }
+route_node = { bang = "route_nodes", cot = "node_kind", ma = ["chapter", "scene", "choice", "ending"] }
+tr_context_item = { bang = "tr_context_items", cot = "item_kind", ma = ["profile", "term", "scene_note", "free"] }
+cal_recurring = { bang = "cal_recurring", cot = "recurring_kind", ma = ["birth", "death", "festival", "other"] }
+tl_lane = { bang = "tl_lanes", cot = "lane_kind", ma = ["pov", "thread", "subject"] }
+
+[du_tru]
+# Tiền tố và mã giữ chỗ cho mô-đun về sau. Khi làm: tạo thư mục workspace/<mã>/, thêm vào [phan], TIEN_TO trong kiem_tra.py.
+m11_ai = { tien_to = "ai_", ten = "Tiện ích AI (DLK-24)" }
+m12_map = { tien_to = "map_", ten = "Bản đồ sinh từ nơi chốn và giáp ranh" }
+m13_sync = { tien_to = "sync_", ten = "Đồng bộ nhiều máy, Git hoặc remote" }
+x_ = { tien_to = "x_", ten = "Thử nghiệm: không đóng gói, không phát hành, xóa được" }

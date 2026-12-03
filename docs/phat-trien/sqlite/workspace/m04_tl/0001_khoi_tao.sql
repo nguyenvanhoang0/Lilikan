@@ -25,7 +25,7 @@ CREATE TABLE tl_scene_types (
 CREATE TABLE tl_lanes (
   context_id   BLOB    NOT NULL REFERENCES contexts (context_id),
   lane_id      BLOB    NOT NULL,
-  lane_kind    TEXT    NOT NULL CHECK (lane_kind IN ('pov', 'thread', 'subject')),
+  lane_kind    TEXT    NOT NULL CHECK (lane_kind <> '' AND lane_kind NOT GLOB '*[^a-z0-9_]*'),  -- mã mở: [ma_mo] tl_lane
   name         TEXT    NOT NULL,
   subject_id   BLOB,
   subject_kind TEXT,
