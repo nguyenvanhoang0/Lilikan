@@ -178,7 +178,7 @@ rule_hit = { chu = "*", ten = "Vi phạm quy tắc kiểm tra (mã quy tắc tro
 
 [rule]
 # policy_rules.rule_code: quy tắc kiểm tra nội dung. muc: mức mặc định (off, record, warn, confirm); cach_viet "free" hạ mọi quy tắc liên mô-đun về off.
-# Đề xuất v0: danh sách xuất phát, mỗi quy tắc viết chi tiết khi làm mô-đun chủ; đổi nội dung thì tăng phien_ban
+# Duyệt 03/12: danh sách xuất phát, mỗi quy tắc viết chi tiết khi làm mô-đun chủ; đổi nội dung thì tăng phien_ban
 "ed.repeat_words" = { chu = "n3", muc = "off", phien_ban = 1, ten = "Từ lặp gần nhau" }
 "ed.long_sentence" = { chu = "n3", muc = "off", phien_ban = 1, ten = "Câu quá dài" }
 "wiki.name_ambiguous" = { chu = "m02_wiki", muc = "record", phien_ban = 1, ten = "Một tên trỏ nhiều hồ sơ hoặc nhiều nghĩa" }
@@ -194,20 +194,32 @@ rule_hit = { chu = "*", ten = "Vi phạm quy tắc kiểm tra (mã quy tắc tro
 "tr.source_changed" = { chu = "m10_tr", muc = "record", phien_ban = 1, ten = "Bản gốc đổi sau lần rà" }
 
 [kit_base]
-# bo_cong_cu.schema.json base: cách viết (A10). them_30_11: tính năng thêm theo đặc tả 30/11 §5.2
-free = { ten = "Viết tự do", them_30_11 = [] }
-mix = { ten = "Kết hợp", them_30_11 = ["wiki.rel"] }
-plan = { ten = "Lập kế hoạch", them_30_11 = ["wiki.rel", "wiki.relx", "tl.cal"] }
-none = { ten = "Không chọn", them_30_11 = [] }
+# bo_cong_cu.schema.json base: cách viết. Chép từ bảng A10 trên canvas (03/12): tính năng bật sẵn và mức kiểm tra gợi ý
+free = { ten = "Viết tự do", tinh_nang = ["idea.quick"], kiem_tra = "off" }
+mix = { ten = "Kết hợp", tinh_nang = ["idea.quick", "wiki.prof", "wiki.rel", "tl.lin"], kiem_tra = "record" }
+plan = { ten = "Lập kế hoạch", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.time", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.multi", "tl.cal"], kiem_tra = "record" }
+none = { ten = "Tự chọn từ đầu", tinh_nang = [], kiem_tra = "off" }
+
+[kit_pack_group]
+genre = "Thể loại"
+form = "Cấu trúc, quy mô"
+pub = "Phát hành, ngôn ngữ"
 
 [kit_pack]
-# bo_cong_cu.schema.json packs: gói thể loại xếp lớp. Phần gốc của gói theo bảng A10 trên canvas; ở đây ghi phần thêm 30/11
-fan = { ten = "Huyền huyễn, Fantasy, Khoa học viễn tưởng", them_30_11 = ["wiki.rel", "wiki.place", "tl.cal"] }
-xian = { ten = "Tiên hiệp, Tu chân, Võ hiệp", them_30_11 = ["wiki.relx", "tl.warp"] }
-mys = { ten = "Trinh thám, Bí ẩn, Kinh dị", them_30_11 = ["wiki.relx"] }
-rom = { ten = "Ngôn tình, Tình cảm", them_30_11 = ["wiki.time"] }
-game = { ten = "LitRPG, Hệ thống, Game", them_30_11 = [] }
-hist = { ten = "Lịch sử, Dã sử", them_30_11 = ["wiki.rel", "tl.cal", "tl.calx"] }
+# bo_cong_cu.schema.json packs: gói xếp lớp. Chép từ bảng A10 trên canvas (03/12); gộp tính năng các gói, mức kiểm tra lấy mức cao nhất
+fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tưởng", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "wiki.place", "tl.lin", "tl.world", "tl.cal", "search.state"], kiem_tra = "record" }
+tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.warp", "search.state"], kiem_tra = "record" }
+mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.relx", "tl.lin", "tl.world", "tl.clue", "search.scene"], kiem_tra = "warn" }
+rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "moc.know", "tl.lin"], kiem_tra = "record" }
+rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "tl.lin", "search.state"], kiem_tra = "warn" }
+his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
+fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world"], kiem_tra = "record" }
+life = { nhom = "genre", ten = "Đời thường, Hiện đại, Học đường", tinh_nang = ["wiki.prof", "jour.goal"], kiem_tra = "off" }
+pov = { nhom = "form", ten = "Đa tuyến, Đa góc nhìn, Phi tuyến", tinh_nang = ["tl.lin", "tl.world", "tl.multi", "ed.multi", "search.scene"], kiem_tra = "record" }
+series = { nhom = "form", ten = "Series nhiều Quyển", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.series"], kiem_tra = "record" }
+short = { nhom = "form", ten = "Truyện ngắn, Tản văn", tinh_nang = [], kiem_tra = "off" }
+serial = { nhom = "pub", ten = "Đăng kỳ, Web novel", tinh_nang = ["lib.pub", "jour.goal", "jour.sched"], kiem_tra = "warn" }
+trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "lang.term", "wiki.prof"], kiem_tra = "record" }
 
 [setting.scope]
 # scope_settings.setting_key (Thư viện → Truyện → Quyển, thiếu là kế thừa). kieu: bool, enum, string, uuid, int

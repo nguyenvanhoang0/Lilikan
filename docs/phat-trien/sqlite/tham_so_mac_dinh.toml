@@ -5,8 +5,8 @@
 
 [luu]
 # Vòng ghi bản làm việc (17 §5.2)
-tu_luu_lang = { gia_tri = 1500, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất 03/12", mo_ta = "Ngưng gõ bao lâu thì ghi bản làm việc" }
-tu_luu_toi_da = { gia_tri = 10000, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất 03/12", mo_ta = "Gõ liên tục vẫn ghi ít nhất mỗi khoảng này" }
+tu_luu_lang = { gia_tri = 1500, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Ngưng gõ bao lâu thì ghi bản làm việc" }
+tu_luu_toi_da = { gia_tri = 10000, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Gõ liên tục vẫn ghi ít nhất mỗi khoảng này" }
 ghi_khi_doi_dich = { gia_tri = true, don_vi = "bool", trang_thai = "chot", nguon = "17 §5.2", mo_ta = "Chuyển Doc, chủ động lưu, kết phiên: chốt phần đang sửa ngay" }
 nhac_don_phan_dem = { gia_tri = 7, don_vi = "ngày", trang_thai = "thu", nguon = "17 §8", mo_ta = "Nhắc dọn bản cứu phần đệm cục bộ" }
 
@@ -25,7 +25,7 @@ giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon =
 # Gói sao lưu và chia sẻ (17 §7.2)
 lo_byte = { gia_tri = 16, don_vi = "MiB", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn chưa nén mỗi lô" }
 lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn bản ghi mỗi lô; cắt tại biên bản ghi" }
-the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
+the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
 
 [phien]
 # Bộ ghi phiên (17 §6.6)

@@ -266,7 +266,9 @@ def kiem_danh_muc(kq, ws):
         kq.kiem(ma.split('.')[0] in {'ed', 'wiki', 'rel', 'tl', 'cal', 'prop', 'moc', 'tr'}, f'DM quy tắc {ma}: tiền tố nhóm')
     for nhom in ('kit_base', 'kit_pack'):
         for ma, v in dm[nhom].items():
-            kq.kiem(all(f in feat for f in v['them_30_11']), f'DM {nhom} {ma}: tính năng có trong danh mục')
+            kq.kiem(all(f in feat for f in v['tinh_nang']), f'DM {nhom} {ma}: tính năng có trong danh mục')
+            kq.kiem(v['kiem_tra'] in ('off', 'record', 'warn', 'confirm'), f'DM {nhom} {ma}: mức kiểm tra')
+            kq.kiem(nhom == 'kit_base' or v['nhom'] in dm['kit_pack_group'], f'DM {nhom} {ma}: nhóm gói')
     bc = json.load(open(os.path.join(GOC, 'json', 'bo_cong_cu.schema.json')))
     kq.kiem(set(bc['properties']['base']['enum']) == set(dm['kit_base']), 'DM cách viết khớp bo_cong_cu.schema.json')
     for pv in ('scope', 'local'):
