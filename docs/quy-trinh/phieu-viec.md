@@ -20,7 +20,7 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 ```markdown
 # P-XNN · <Kết quả quan sát được>
 
-- **Làn** A · **Bước** S1 (15 §4 / Chia nhóm §11) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S1 (15 §4 / Chia nhóm §11) · **Cỡ** S/M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** P-…; **Mở khóa** P-…
 
 ## Mục tiêu
@@ -38,8 +38,11 @@ Lệnh, kiểu, lỗi, sự kiện, bảng được ghi. Có đổi hợp đồn
 ## Dữ liệu
 Migration nào chạy; dữ liệu mẫu dùng; cách phục hồi khi lỗi.
 
+## Tiến độ
+3–5 bước con có ô đánh dấu, theo thứ tự làm. Hết phiên giữa chừng: tick tới đâu, mở PR nháp, phiên sau tiếp từ ô chưa tick.
+
 ## Nghiệm thu
-Ca cụ thể, có đầu vào và kết quả mong đợi. Lệnh kiểm phải đạt.
+Ca cụ thể, có đầu vào và kết quả mong đợi. Ca chỉ người kiểm được (chạy trên Windows, gõ IME, cảm nhận độ mượt, ảnh chụp) ghi **Người kiểm:** ở đầu; AI không tự tick ca này. Lệnh kiểm phải đạt.
 
 ## Không làm
 Những việc dễ lan sang mà thuộc phiếu khác.
@@ -50,7 +53,8 @@ Những việc dễ lan sang mà thuộc phiếu khác.
 
 ## Quy tắc
 
-- **Nhỏ:** sửa dự kiến dưới khoảng 600 dòng mã (không tính kiểu sinh, dữ liệu mẫu). Lớn hơn thì tách.
+- **Nhỏ:** sửa dự kiến dưới khoảng 600 dòng mã (không tính kiểu sinh, dữ liệu mẫu). **Cỡ** S dưới khoảng 250 dòng, M đến 600; ước lớn hơn là L và phải tách trước khi giao. Dấu hiệu cần tách: quá 5 lệnh, hoặc gom hai cơ chế độc lập (ví dụ chạy migration và hàng ghi).
+- **Tách mà vẫn song song:** phiếu đầu đặt API hoặc quy ước (chữ ký hàm, thư mục, cách gom) trong mục Hợp đồng; phiếu sau giữ nguyên để các phiếu khác không phải chờ.
 - **Một làn:** phiếu chạm hai làn tách thành hai phiếu nối nhau, hoặc ghi rõ phần của làn kia là gọi API có sẵn.
 - **Không đổi hợp đồng ngầm:** cần đổi DDL, danh mục, lệnh, lỗi, hợp đồng đọc thì mở phiếu `TL` riêng hoặc ghi mục **Hợp đồng** là "đổi", liệt kê bên dùng bị ảnh hưởng; người duyệt quyết.
 - **Thiếu đặc tả:** ghi câu hỏi vào mục Bàn giao, chọn cách an toàn nhất trong phạm vi, không tự mở rộng tính năng.

@@ -1,42 +1,49 @@
-# P-A05 · Phiên bản, bản chính, khôi phục và dọn lịch sử tự động
+# P-A05 · Phiên bản, bản chính và khôi phục mốc
 
-- **Làn** A · **Bước** S2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A04](P-A04-vong-ghi-ban-van.md) · **Mở khóa** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A04](P-A04-vong-ghi-ban-van.md) · **Mở khóa** [P-A08](P-A08-don-lich-su-va-so-sanh.md)
 
 ## Mục tiêu
 
-`ver_list`, `ver_create`, `ver_set_main`, `ver_restore`, `ver_compare`; dọn mốc kỹ thuật theo tham số, giữ mốc được bảo vệ.
+Ca dùng N4 cho `ver_list`, `ver_create`, `ver_set_main`, `ver_restore`: tạo phiên bản v2 từ bản đang có, đặt bản chính (tự động hoặc chọn), khôi phục một mốc thành bản làm việc.
 
 ## Đọc
 
 - [09 · N4](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md#nen-phien-ban)
 - [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §5.3
 - `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql`
-- Bảng A13 (docs/thiet-ke)
+- [A13 · Phiên bản và luồng mở](../thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md)
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n4_phien_ban/`
+`crates/lilikan-core/src/nen/n4_phien_ban/`; kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
 
 ## Hợp đồng
 
-Không đổi.
+Tên lệnh theo `lenh_nen_v0.toml`; mutation có `op_id`.
 
 ## Dữ liệu
 
-Giữ theo `tham_so [lich_su]`: 12 mốc/24 giờ, phiên ngày 30 ngày, tuần đến 180 ngày, ngân sách 512 MiB.
+Khôi phục là ghi revision mới trỏ về nội dung mốc cũ; không xóa, không sửa revision cũ.
+
+## Tiến độ
+
+- [ ] `ver_list`
+- [ ] `ver_create`
+- [ ] `ver_set_main` và bản chính tự động
+- [ ] `ver_restore`
 
 ## Nghiệm thu
 
-- [ ] Bản chính tự động theo lần ghi nội dung mới nhất khi `ver.main_auto` bật
-- [ ] Khôi phục một mốc tạo revision mới, không xóa lịch sử
-- [ ] Dọn không xóa mốc ghim, tip, căn cứ neo
-- [ ] So sánh hai mốc trả khác biệt theo đoạn
+- [ ] Bản chính tự động theo lần ghi nội dung mới nhất khi `ver.main_auto` bật; tắt thì giữ bản đã chọn
+- [ ] `ver_create` tạo v2 cùng nội dung, sửa v2 không đổi v1
+- [ ] Khôi phục một mốc tạo revision mới, lịch sử trước đó còn nguyên
+- [ ] Gửi lại cùng `op_id` không tạo phiên bản thứ hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
-Không làm nhánh, tuyến.
+Không dọn lịch sử, không so sánh (P-A08). Không làm nhánh, tuyến.
 
 ## Bàn giao
 

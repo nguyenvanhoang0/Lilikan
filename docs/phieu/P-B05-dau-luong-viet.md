@@ -1,7 +1,7 @@
 # P-B05 · Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp
 
 - **Làn** B · **Bước** 4 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-C01](P-C01-sinh-ts-lenh-va-ma.md), [P-B03](P-B03-vo-app-thu-vien.md), [P-B04](P-B04-editor-toi-thieu.md) · **Mở khóa** —
+- **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-C01](P-C01-sinh-ts-lenh-va-ma.md), [P-B03](P-B03-vo-app-thu-vien.md), [P-B04](P-B04-editor-toi-thieu.md) · **Mở khóa** —
 
 ## Mục tiêu
 

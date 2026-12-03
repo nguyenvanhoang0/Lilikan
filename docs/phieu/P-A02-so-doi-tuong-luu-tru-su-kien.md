@@ -20,7 +20,7 @@ Ca dùng N1 tạo đối tượng, lưu trữ, khôi phục, xóa vĩnh viễn (
 
 ## Hợp đồng
 
-Dùng `event_kind` trong `danh_muc_ma.toml`; payload theo `json/su_kien.schema.json`.
+Ghi và đọc qua `Kho::ghi`, `Kho::doc` của P-A01 (không cầm `Connection`). Dùng `event_kind` trong `danh_muc_ma.toml`; payload theo `json/su_kien.schema.json`.
 
 ## Dữ liệu
 

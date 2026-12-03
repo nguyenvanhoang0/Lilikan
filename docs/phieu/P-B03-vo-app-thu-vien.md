@@ -1,7 +1,7 @@
 # P-B03 · Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu
 
 - **Làn** B · **Bước** 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B02](P-B02-bo-ui-chung.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
+- **Cần có trước** [P-B06](P-B06-thanh-phan-co-ban.md), [P-B07](P-B07-lop-phu-va-bo-chon.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
 
