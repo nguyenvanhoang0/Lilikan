@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/su_kien.schema.json",
+  "title": "Nội dung core_events.payload theo event_kind",
+  "type": "object",
+  "properties": {
+    "module": {
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "off",
+        "basic",
+        "adv"
+      ]
+    },
+    "revision_id": {
+      "$ref": "chung.schema.json#/$defs/uuid"
+    },
+    "op_id": {
+      "$ref": "chung.schema.json#/$defs/uuid"
+    },
+    "items": {
+      "type": "array"
+    },
+    "job_id": {
+      "$ref": "chung.schema.json#/$defs/uuid"
+    }
+  },
+  "examples": [
+    {
+      "module": "m04_tl",
+      "level": "off"
+    }
+  ]
+}

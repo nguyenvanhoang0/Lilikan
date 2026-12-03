@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/chung.schema.json",
+  "title": "Kiểu dùng chung",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "UUID dạng chuẩn, chữ thường; trong SQLite lưu BLOB 16 byte"
+    },
+    "ma": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.]*$",
+      "description": "Mã trong danh mục app"
+    },
+    "doi_tuong": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "$ref": "#/$defs/ma"
+        }
+      },
+      "description": "Tham chiếu (id, kind) tới objects"
+    },
+    "vi_tri_van_ban": {
+      "type": "object",
+      "required": [
+        "paragraph_id",
+        "offset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "paragraph_id": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "danh_sach_ma": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "Danh sách mã; [\"*\"] là mọi loại"
+    }
+  },
+  "examples": [
+    {}
+  ]
+}

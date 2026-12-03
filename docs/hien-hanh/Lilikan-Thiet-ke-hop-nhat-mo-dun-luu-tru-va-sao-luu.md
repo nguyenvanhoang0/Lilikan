@@ -27,7 +27,7 @@ Các nhóm bảng mô tả hợp đồng DDL. Migration, thời hạn giữ, kí
 | --- | --- | --- | --- |
 | **Nghiệp vụ có thẩm quyền** | SQLite nghiệp vụ và kho byte tài nguyên | Doc, Chương, Wiki, Timeline, Ý tưởng, liên kết, neo, cấu hình nghiệp vụ theo phạm vi, ngoại lệ có căn cứ, tiến độ, lần đăng và nội dung đã gửi | Có, theo phạm vi và lịch sử được kê khai. Gói phục hồi mang cả byte cần mở trong phạm vi. |
 | **Làm việc cục bộ** | Bảng cục bộ trong `workspace.sqlite3` | Viết tiếp, lịch sử mở, bố cục, hiển thị, điều khiển vận hành trên máy | Theo máy. Tùy chọn cá nhân có thể chuyển qua gói riêng khi có tính năng. |
-| **Nhật ký tác giả** | Bảng cục bộ do Hành trình viết sở hữu | Phiên, số chữ, thời lượng, mục tiêu và ghi thủ công | Theo máy. Tác giả có thể xuất riêng phần lịch sử của mình. |
+| **Nhật ký tác giả** | Tệp riêng `journal.sqlite3` (cập nhật 02/12): bộ ghi phiên thuộc nền N6, bảng `journey_*` thuộc Hành trình viết | Phiên, số chữ, thời lượng, mục tiêu và ghi thủ công | Theo máy, sao lưu thành tệp riêng, không vào gói chia sẻ. Tác giả có thể xuất riêng phần lịch sử của mình. |
 | **Vận hành có thể phục hồi** | Bảng cục bộ do lõi sở hữu trong `workspace.sqlite3` | Mốc ghi bền, độ phủ sao lưu, biên nhận nhập, công việc cần bắt kịp | Khởi tạo ở máy đích. Kê khai gói mang mốc đã chụp và thông tin toàn vẹn. |
 | **Điều phối khi đang chạy** | Lõi Rust và editor, theo đúng trách nhiệm | Quyền sửa khung, trạng thái nhập IME, lượt tìm, tiến trình tác vụ đang giữ tài nguyên | Khởi tạo khi mở. Quyền sửa được cấp lại sau kiểm tra đích. |
 | **Dẫn xuất** | Tính khi cần hoặc cache theo mốc nguồn | FTS, nhãn “Cần rà”, kho chương, mức tiết lộ tại mốc đang xem, số tổng hợp | Dựng lại. Xác nhận rà và phần nội dung đã duyệt để gửi là bản ghi nghiệp vụ. |
@@ -82,22 +82,32 @@ Danh sách tại Quyển lấy mục đặt ở Quyển và nguồn Truyện cha
 
 ## 3. Ranh giới mô-đun và nhóm bảng
 
+> **Cập nhật 03/12/2026.** Bảng dưới theo sáu phần nền và mười mô-đun, tên bảng theo DDL v0. Danh sách đầy đủ, chủ và cách đóng gói từng bảng ở [Thiết kế SQLite §5](../phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md) và `sqlite/so_chu_so_huu.toml`; DDL ở [`docs/phat-trien/sqlite/`](../phat-trien/sqlite/README.md) là nguồn chính. Bảng mô-đun mang tiền tố mô-đun; bảng nền giữ tên không tiền tố. Bảng theo 8 mô-đun cũ còn xem được ở lịch sử Git của tệp này.
+
 Lõi dùng chung có các dịch vụ dự án, Doc, quan hệ định danh, neo, quyền sửa, nhập–xuất, sao lưu và điều phối tác vụ. Mô-đun gọi lệnh nghiệp vụ và lấy dữ liệu qua hợp đồng đọc có nêu phạm vi, ngữ cảnh, mốc và quyền. Chỉ chủ sở hữu bảng hoặc dịch vụ được giao trách nhiệm ghi mới thay đổi dữ liệu. Với lệnh liên mô-đun, lõi điều phối các bộ ghi trong cùng giao dịch SQLite nghiệp vụ.
 
 Mỗi mô-đun khai báo mã khả năng ổn định, migration, loại bản ghi đóng gói, lệnh, nguồn phụ thuộc và tác vụ dẫn xuất. Tiện ích xuất hiện theo mức đã chọn và khả năng thực tế của từng chức năng. Migration chạy theo phiên bản mã phần mềm. Bật, hạ mức hay tắt trong cùng phiên bản sử dụng cùng bộ bảng.
 
 Trước khi triển khai một nhóm bảng, chủ sở hữu khai báo khóa, kiểu, đơn vị, quy tắc `NULL`, mặc định, giá trị hợp lệ, phạm vi đọc, điều kiện giữ/xóa và các bản ghi được đóng gói. Phiên bản SQLite của ứng dụng, phiên bản schema DB, codec mô-đun trong gói, schema cây Doc và quy tắc đo có vòng đời riêng. Mỗi bước nâng cấp ghi phiên bản đích sau khi kiểm khóa ngoại, bất biến nghiệp vụ và khả năng mở các mốc bắt buộc. Với bước có thay đổi định dạng, lưu một điểm quay lui có thể mở bằng bản app đã công bố. Mục 7.4 quy định biên công bố và kiểm ngắt giữa chừng.
 
-| Mô-đun | Bên ghi và nhóm bảng chính | Tự quản và chia sẻ |
+| Phần | Bên ghi và nhóm bảng chính | Tự quản và chia sẻ |
 | --- | --- | --- |
-| **01 · Thư viện** | Lõi dự án ghi `scopes`, `stories`, `contexts`, `volumes`, `chapters`, `doc_placements`, `chapter_placements`, `chapter_docs`, `scope_shared_refs`, `provenance`, lịch sử cấu trúc và tiến độ/phát hành. | Cung cấp cấu trúc, thứ tự kể, vị trí Doc và tiến độ theo phạm vi. Tùy chọn duyệt thuộc máy. |
-| **02 · Soạn thảo** | Lõi Doc ghi `docs`, phiên bản, mốc, nội dung và tham chiếu ảnh. Soạn thảo điều phối khung, quyền sửa và Viết tiếp. | Viết ở cấu hình tối giản. Phát tín hiệu lưu chính thức và vùng sửa. Gửi lệnh tổ chức tới lõi dự án, lệnh Wiki hoặc Timeline tới bên sở hữu. |
-| **03 · Ý tưởng** | `ideas`, `idea_uses`, `idea_use_milestones` và tag. Nội dung dài dùng Docs. | Ý tưởng tạo trước khi có đích. Lượt dùng theo đích, nhánh và mốc gieo–thu hoạch. Nhãn tổng hợp tính từ lượt dùng và dữ kiện tiếp nhận của Wiki. |
-| **04 · Wiki** | `wiki_profiles`, `wiki_profile_types`, `wiki_names`, `wiki_attributes`, `wiki_relations`, `wiki_adoptions`. Mở rộng `wiki_fact_intervals`, `wiki_relation_intervals`, `wiki_claims`, `wiki_knowledge`, `wiki_reveals`. | Hồ sơ nền tự quản. Tra theo mốc dùng Timeline. Wiki trả dữ kiện, tên/thuật ngữ đã duyệt, hiệu lực và phạm vi tiết lộ cho bên đọc đủ điều kiện. |
-| **05 · Timeline** | `timelines`, `scenes`, `scene_parts`, `arcs`, `arc_members`, `timeline_mentions`, `timeline_anchor_issues`. Mở rộng `events`, `world_points`, `event_placements`, ràng buộc, người tham gia, lần kể, POV và việc rà. | Có thể lập cảnh chỉ với dàn ý. Đọc ID Doc, thứ tự chương và ID Wiki khi có. Ghi quá trình, mốc thế giới và việc phát sinh khi chỉnh. |
-| **06 · Tìm kiếm** | Kho `index.sqlite3` giữ `search_postings`, `search_sources` và thông tin tiến độ lập chỉ mục. Lõi giữ chỉ dấu công việc cần bắt kịp. Lượt tìm và theo dõi dùng kết quả có mã tạm trong phiên. | Đọc văn bản đã lưu. Tra theo Wiki, cảnh, sự kiện và khoảng khi nguồn khả dụng. Kết quả trả ID, mốc và vùng đã kiểm tra. Chẩn đoán nhận kết quả và thời lượng theo hợp đồng mục 6. |
-| **07 · Ngôn ngữ và đối chiếu** | `translation_sources`, `alignment_groups`, `alignment_members`, `translation_reviews`, `share_packages`, `share_items`, `feedback_items`. | Đọc hai Docs độc lập. Ghi mốc nguồn thực sự dùng và cặp mốc đã rà. Xuất ngữ cảnh theo người nhận và dữ kiện được duyệt. |
-| **08 · Hành trình viết** | Bảng cục bộ về phiên, hoạt động, ghi chú, cột mốc và mục tiêu. | Tính hoạt động đã ghi trên máy. Đọc tiến độ và kho chương qua lõi dự án, mở đúng mốc theo quyền. |
+| **N1 · Kho và dữ liệu** | `vault_info`, `schema_migrations`, `vault_capabilities`, `objects`, `archive_ops`, `core_events`, `event_consumers`, `provenance`, việc nền `op_*`, sao lưu `backup_publications`, `scope_heads`, byte ảnh `asset_objects`, `import_receipts`, `pkg_foreign_records`, `chapter_notes`. | Sổ đối tượng và vòng đời Lưu trữ cho mọi phần. Sự kiện nền ghi cùng giao dịch; mỗi bên nhận có con trỏ. Giữ nguyên bản ghi gói của mô-đun chưa bật. |
+| **N2 · Thư viện và cấu trúc** | `scopes`, `stories`, `contexts`, `volumes`, `chapter_kinds`, `chapters`, `chapter_placements`, `doc_placements`, `chapter_docs`, `scope_shared_refs`, `structure_ops`, `work_progress`, `chapter_status_labels`, Ảnh `asset_items`, `asset_versions`, `asset_uses`, `asset_packs`, hàng đợi `review_queue`. | Cung cấp cấu trúc, thứ tự kể, đánh số theo Truyện, vị trí Doc và nhãn tiến độ. Tùy chọn duyệt thuộc máy. |
+| **N3 · Soạn thảo** | `docs`, `format_role_sets`, `text_anchors`, `anchor_revisions`, `relation_evidence`, `doc_notes`, trạng thái làm việc `local_*`. | Viết ở cấu hình tối giản. Phát tín hiệu lưu chính thức và vùng sửa. Gửi lệnh tổ chức tới N2, lệnh Wiki hoặc Timeline tới bên sở hữu. |
+| **N4 · Phiên bản và nhánh** | `content_blobs`, `doc_versions`, `doc_revisions`, `doc_checkpoints`, `doc_pins`, `doc_heads`, `branch_meta`, `route_nodes`, `route_flags`, `route_edges`, `route_merges`. | Revision bất biến, bản chính tự động hoặc tự đặt, mốc ghim. Nhánh và tuyến ở Nâng cao. |
+| **N5 · Tìm kiếm** | Kho `index.sqlite3`: `search_meta`, `search_sources`, `search_postings` và bảng FTS5. | Đọc văn bản đã lưu; nguồn khác do mô-đun đăng ký. Kết quả trả ID, mốc và vị trí. Dựng lại được. |
+| **N6 · Khung và cấu hình** | `module_preferences`, `feature_overrides`, `scope_settings`, `policy_rules`, `kit_applies`, `user_kits`, `local_settings`, `local_keybindings`; bộ ghi phiên `act_*` ở `journal.sqlite3`; `usage.sqlite3`, `diagnostics.sqlite3`. | Bật tắt chỉ ghi cấu hình và một sự kiện. Bộ ghi phiên chạy cả khi tắt Hành trình viết. |
+| **M1 · Ý tưởng** | `ideas`, `idea_tags`, `idea_tag_links`, `idea_uses`, `idea_use_milestones`, `idea_placements`. Nội dung dài dùng Doc. | Ý tưởng tạo trước khi có đích. Lượt dùng theo đích, nhánh và mốc gieo–thu hoạch. |
+| **M2 · Wiki** | `wiki_profiles`, `wiki_profile_types`, `wiki_sections`, `wiki_attributes`, `wiki_names`, `wiki_sources`, `wiki_citations`, `wiki_text_links`, `wiki_suggestion_marks`, `wiki_chapter_reviews`, `wiki_merges`, `wiki_redirects`, `wiki_adoptions`, `wiki_placements` và danh mục loại, mục. | Hồ sơ nền tự quản. Trả tên, bí danh, thuật ngữ đã duyệt cho bên đọc. |
+| **M3 · Quan hệ và thế giới** | `rel_types`, `rel_relations`, `rel_spans`, nơi chốn `rel_adjacency`, `rel_route_costs`, cấp bậc `rel_rank_*`, kỹ năng `rel_skill_*`, `rel_goals`, `rel_commitments`, `rel_inference_marks`. | Cần Wiki. Phần suy ra không lưu, chỉ lưu quyết định. |
+| **M4 · Timeline** | `tl_timelines`, `tl_scene_types`, `tl_lanes`, `tl_scenes`, `tl_scene_parts`, `tl_arcs`, `tl_arc_members`, `tl_mentions`, `tl_anchor_issues`. | Có thể lập cảnh chỉ với dàn ý. Đọc ID Doc, thứ tự chương và ID Wiki khi có. |
+| **M5 · Lịch và thời gian thế giới** | `cal_calendars`, `cal_levels`, `cal_namings`, `cal_counters`, `cal_regions`, `cal_world_lines`, `cal_scene_times`, `cal_events`, `cal_world_points`, `cal_event_placements`, `cal_tellings`, `cal_recurring`, `cal_travels` và các bảng còn lại của nhóm. | Cần Timeline. Bỏ lịch giữ giá trị gốc, ẩn liên kết. |
+| **M6 · Mệnh đề** | `prop_propositions`, `prop_answers`, `prop_participants`, `prop_turns`, `prop_endpoints`, `prop_turn_templates`, `prop_pins`. | Cần Wiki. Lượt luôn có Chương; lượt mất cảnh được đánh dấu. |
+| **M7 · Dữ kiện theo mốc** | `moc_fact_states`, `moc_relation_states`, `moc_claims`, `moc_knowledge`, `moc_reveals`, `moc_trials`, `moc_trial_effects`. | Cần Wiki và Timeline. Trả hiệu lực và phạm vi tiết lộ cho Tìm kiếm và gói đối chiếu. |
+| **M8 · Hành trình viết** | Ở `journal.sqlite3`: `journey_prefs`, `journey_goals`, `journey_goal_periods`, `journey_milestones`, `journey_pins`, `journey_session_notes`, `journey_manual_entries`. | Đọc phiên từ bộ ghi phiên (N6), tiến độ từ N2 và M9. |
+| **M9 · Tiến độ và đăng kỳ** | `pub_targets`, `pub_editions`, `pub_readiness`, `pub_records`, `pub_record_revisions`, `pub_schedule`. | Lần đăng ghim đúng revision tác giả xác nhận. |
+| **M10 · Đối chiếu bản dịch** | `tr_sources`, `tr_alignment_groups`, `tr_alignment_members`, `tr_reviews`, `tr_context_packages`, `tr_context_items`, `tr_terms`. | Đọc hai Doc độc lập. Ghi mốc nguồn thực sự dùng và cặp mốc đã rà. |
 
 ### Quy tắc cho cấu trúc và liên kết
 
@@ -202,7 +212,7 @@ Mốc tham chiếu của kiểm kê ban đầu là **23 nhóm nền** (theo 8 m�
 | `doc_revisions`, `content_blobs` | `revision_id`, `doc_id`, `version_id`, dấu mốc trước, `content_key`, thời điểm ghi. Blob giữ schema, hash, codec và số byte | Revision bất biến và đúng cặp Doc/phiên bản. Dùng khóa ngoại ghép cho cặp đó. Dấu nguồn của lần tự lưu kỹ thuật có thể còn dưới dạng ID lịch sử sau khi payload cũ được dọn. |
 | `doc_version_tips`, `doc_heads` | Tip theo `(context_id, doc_id, version_id)`. Head theo `(context_id, doc_id)`, giữ phiên bản bản chính được chọn và mốc đang viết | Một tip hợp lệ cho một phiên bản trong một ngữ cảnh. Bản chính chọn tip của phiên bản. Bản viết tiếp trỏ đúng mốc. Nhánh khác giữ đầu riêng. |
 | `doc_checkpoints`, liên kết ghim | Mốc đầu/cuối phiên được giữ, mốc tác giả ghim và lý do. Nguồn dịch, góp ý, lượt rà, điểm rẽ, lần gửi hoặc đăng trỏ tới đúng revision | Bản ghi sở hữu một xác nhận được giữ làm căn cứ duy nhất. Tập các revision được bảo vệ tính từ những tham chiếu này và các đầu hiện tại. |
-| `assets`, `asset_objects`, `content_assets` | `asset_id`, chủ sở hữu, tên, MIME, hash; hash, byte; tập asset ID xuất hiện trong mỗi nội dung | Asset ID gắn với byte bất biến. Thay file tạo asset ID mới. Dùng cùng byte theo hash. Nhiều revision dùng cùng blob chia sẻ tập tham chiếu ảnh của blob. Bìa và ảnh ngoài Doc tham chiếu theo nghiệp vụ của chúng. |
+| `asset_items`, `asset_versions`, `asset_uses`, `asset_objects`, `content_assets` | `asset_id`, chủ sở hữu, tên, phiên bản, MIME, hash, loại chỗ dùng; hash, byte; tập asset ID xuất hiện trong mỗi nội dung | Asset ID gắn với byte bất biến. Thay file tạo asset ID mới. Dùng cùng byte theo hash. Nhiều revision dùng cùng blob chia sẻ tập tham chiếu ảnh của blob. Bìa và ảnh ngoài Doc tham chiếu theo nghiệp vụ của chúng. |
 
 Phần vật lý nên dùng khóa ngoại đến bản ghi được bảo vệ nếu đích bắt buộc có trong kho. Với gói chọn phần, đích ngoài phạm vi được biểu diễn qua tham chiếu có loại và trạng thái thiếu được kê khai. Với đầu làm việc, nội dung bắt buộc và ảnh cần mở trong gói đầy đủ, thiếu đích là lỗi toàn vẹn.
 
@@ -253,7 +263,7 @@ Lệnh dời một mục ở nền ghi mã lệnh chống lặp, nhánh, các m�
 
 Gom Chương vào Quyển dùng danh sách Chương ngoài Quyển được tác giả chọn. Ngoại truyện mặc định bỏ chọn và bản thảo chưa thành Chương nằm ngoài tập đầu vào. Tính số Chương hiện hành sau khi cập nhật vị trí kể, giữ ID, mốc công bố và lịch sử đã ghim. Hoàn tác theo nhóm qua cùng lệnh cấu trúc.
 
-`work_progress`, `publication_targets` và `publication_records` do lõi dự án sở hữu. Xác nhận hoặc thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng gắn Chapter, nhánh, ngôn ngữ, Version/Revision và đích khi dùng. Lần đăng công khai lưu đúng bản tác giả xác nhận. Nếu một chương có nhiều Doc được đăng, ghim danh sách revision theo thứ tự. Ghi lần đã xác nhận chưa gắn mốc như lịch sử Chapter, sau đó cho gắn revision. Lõi tính nhãn **Đã đăng** của bản theo mốc chính xác, và kho chương từ xác nhận sẵn sàng ở đích. Chia sẻ cho nhóm đọc thử hoặc biên tập dùng `share_packages`. Xuất tệp dùng biên nhận xuất và mốc được xuất.
+`work_progress` do lõi dự án (nền N2) sở hữu; nơi đăng và lần đăng (`pub_targets`, `pub_records`, `pub_record_revisions`; tên cũ `publication_*`) do mô-đun Tiến độ và đăng kỳ (M9) sở hữu, cập nhật 02/12. Xác nhận hoặc thu hồi Xong nháp, Đã biên tập, Sẵn sàng đăng gắn Chapter, nhánh, ngôn ngữ, Version/Revision và đích khi dùng. Lần đăng công khai lưu đúng bản tác giả xác nhận. Nếu một chương có nhiều Doc được đăng, ghim danh sách revision theo thứ tự. Ghi lần đã xác nhận chưa gắn mốc như lịch sử Chapter, sau đó cho gắn revision. Lõi tính nhãn **Đã đăng** của bản theo mốc chính xác, và kho chương từ xác nhận sẵn sàng ở đích. Gửi đọc thử hoặc nhận góp ý là ghi chú tại Chương (`chapter_notes`, nền N1) do tác giả thêm thủ công; bản đã gửi được ghim qua `doc_pins`. Xuất tệp dùng biên nhận xuất và mốc được xuất.
 
 Mức Cơ bản của mô-đun Tiến độ và đăng kỳ ghi thủ công cho một đích mặc định của Truyện, đặt tên được. Nhiều đích, edition, lịch đăng và nhật ký gỡ/đăng lại thuộc mức Nâng cao. Khi hỗ trợ gỡ hoặc thay bản, một sự kiện mới giữ liên hệ đến bản trước. Lịch sử giữ được đúng revision và trạng thái công khai tại đích. Đổi thứ tự hoặc Quyển của Chapter dùng vị trí kể. Lệnh thực sự sửa công bố yêu cầu tác giả xác nhận đúng đích/revision.
 
@@ -265,7 +275,7 @@ Mức Cơ bản của mô-đun Tiến độ và đăng kỳ ghi thủ công cho 
 
 Neo dùng ID đoạn và offset Unicode scalar trong đoạn. Lớp editor dùng bản đồ vùng thay đổi từ ProseMirror để xác định các đoạn hoặc neo bị chạm. Quy đổi vị trí editor sang offset bền khi ghi biên. Neo gốc và trích dẫn được giữ khi chạm biên hoặc kết quả mơ hồ. Chỉ xác nhận lại khi có đủ căn cứ hoặc tác giả quyết định. Neo dùng làm căn cứ lịch sử trỏ đúng revision cần mở. Neo làm việc có thể kiểm theo ID đoạn, vùng và dấu nội dung. [ProseMirror · Mapping](https://github.com/ProseMirror/website/blob/master/markdown/guide/transform.md)
 
-`scenes` định danh độc lập với Doc và Chapter. `scene_parts` giữ ID phần, thứ tự kế hoạch và hai tham chiếu độc lập, một cho neo **Dàn ý** và một cho neo **Bản văn**. Mỗi vai trò có thể thiếu hoặc trỏ đầy đủ tới một lần gắn `(anchor_id, binding_no)`. Lần gắn chứa cả hai biên cùng Doc/revision trong ngữ cảnh hợp lệ, với offset Unicode scalar, đầu bao gồm và cuối loại trừ. Hai vai trò có thể dùng Doc hoặc revision khác nhau. Khi nhập biên theo đoạn cuối bao gồm, đặt biên sau ký tự cuối đoạn.
+`tl_scenes` định danh độc lập với Doc và Chapter. `tl_scene_parts` giữ ID phần, thứ tự kế hoạch và hai tham chiếu độc lập, một cho neo **Dàn ý** và một cho neo **Bản văn**. Mỗi vai trò có thể thiếu hoặc trỏ đầy đủ tới một lần gắn `(anchor_id, binding_no)`. Lần gắn chứa cả hai biên cùng Doc/revision trong ngữ cảnh hợp lệ, với offset Unicode scalar, đầu bao gồm và cuối loại trừ. Hai vai trò có thể dùng Doc hoặc revision khác nhau. Khi nhập biên theo đoạn cuối bao gồm, đặt biên sau ký tự cuối đoạn.
 
 Phần chỉ có neo Dàn ý hoặc chưa có neo vẫn xuất hiện trong Chưa phân bổ. Khi có neo Bản văn, vị trí kể đọc từ quan hệ hiện hành của Doc đó. Cảnh có thể trải nhiều Doc và chồng đoạn với cảnh khác. Tách văn bản có thể tạo phần mới và giữ Scene ID. Khi một neo cần gắn lại, giữ lần gắn gốc và vai trò để xử lý đúng nguồn. Căn cứ lịch sử đọc lần gắn đã ghim. [Vị trí lập kế hoạch theo Quyển](#vi-tri-cong-cu-theo-quyen)
 
@@ -294,7 +304,7 @@ Mốc tiết lộ ưu tiên neo đoạn/vùng chính xác, sau đó là phần c
 | Bản ghi | Thuộc tính và hành vi |
 | --- | --- |
 | `scope_heads` và dấu nguồn | Mỗi phạm vi có `commit_seq` gần nhất. Dời Doc cập nhật cả phạm vi đi và đến. Mục Dùng chung có dấu thay đổi để dự án phụ thuộc nhận ra thay đổi. |
-| `projection_pending` | Khóa theo loại bộ tiêu thụ, đích và ngữ cảnh cần thiết. Giữ thế hệ mục tiêu mới nhất và điều kiện thử lại. Nhiều lần lưu gộp vào một đích chờ. Công việc có thể dựng lại chỉ cần dấu nguồn và đích cần bắt kịp. |
+| Con trỏ bên nhận `event_consumers` (thay `projection_pending`) | Khóa theo loại bộ tiêu thụ, đích và ngữ cảnh cần thiết. Giữ thế hệ mục tiêu mới nhất và điều kiện thử lại. Nhiều lần lưu gộp vào một đích chờ. Công việc có thể dựng lại chỉ cần dấu nguồn và đích cần bắt kịp. |
 | `search_sources` | Giữ ID nguồn, mốc hoặc dấu nguồn, ID đoạn hoặc vùng, phiên bản quy tắc và rowid FTS. Dùng rowid cục bộ để nối với FTS. |
 | `search_postings` | FTS5 lưu token và thông tin vị trí cần thiết. Dùng `contentless_delete=1` với SQLite đi kèm đã hỗ trợ. Hai trường tìm có dấu và không dấu dùng khóa Unicode phù hợp. Đọc lại bản gốc từ nguồn để hiện đoạn trích. |
 | Cache phân tích và tra cứu | Dùng lại kết quả theo revision, phiên bản quy tắc, đơn vị và phạm vi. Chỉ thêm cache khi có lợi sau đo. Trong phép tra tự sự, dùng dấu đầu dữ kiện Wiki, Timeline, thứ tự kể và giới hạn người nhận. |
@@ -520,7 +530,7 @@ Nhóm đề xuất có hai bảng chẩn đoán, ba bảng phiên/bộ đếm tr
 | **Khi có Nhập/Xuất · 1 mã** | **DL-02** theo tác vụ gốc và định dạng. |
 | **Khi có Tìm kiếm · 2 mã** | **TT-01, TT-02** theo lượt tìm. Kiểm **TT-12** bằng bộ truy vấn tiếng Việt có đáp án. |
 | **Các điều kiện P0 khác** | **TT-03** khi mở tra ngữ cảnh, **TG-10** khi có bộ đếm, **DL-13** trước phát hành nâng cấp có đường dữ liệu cũ, **DL-06** khi có đồng bộ. **HP-06** kiểm hoàn thành nhiệm vụ và **SD-09** kiểm đổi đích sớm. |
-| **P1 và P2** | Bộ đếm/phiên ở DLK-19, tìm và liên kết ở DLK-22, chẩn đoán theo tác vụ ở DLK-23 và các bản ghi nghiệp vụ tương ứng. Thêm phép đo theo chức năng đã có, ví dụ lượt dùng ý tưởng từ `idea_uses`, tiến độ từ `work_progress` và gói đã duyệt từ `share_packages`. Với thời gian chuyển trạng thái, dùng xác nhận có mốc. SD-06 và phép đo theo người/thiết bị cần mẫu nghiên cứu tự nguyện. |
+| **P1 và P2** | Bộ đếm/phiên ở DLK-19, tìm và liên kết ở DLK-22, chẩn đoán theo tác vụ ở DLK-23 và các bản ghi nghiệp vụ tương ứng. Thêm phép đo theo chức năng đã có, ví dụ lượt dùng ý tưởng từ `idea_uses`, tiến độ từ `work_progress` và gói ngữ cảnh đã duyệt từ `tr_context_packages`. Với thời gian chuyển trạng thái, dùng xác nhận có mốc. SD-06 và phép đo theo người/thiết bị cần mẫu nghiên cứu tự nguyện. |
 
 Hồ sơ 05 có **57 chỉ số**. Trong đó **17 mã** có ít nhất một mức P0, gồm bộ 10 ở ba hàng đầu và các điều kiện bổ sung. Bảng kiểm kê ghi nhận ở thời điểm rà soát **6 mã có căn cứ chính, 36 thiếu hợp đồng ghi nhận, 14 cần tập thử hoặc mẫu nghiên cứu, 1 theo tính năng mở rộng**. Hợp đồng tại mục 6 xử lý các điểm ghi nhận của bộ nền, phiên, tìm kiếm và kiểm gói. Chất lượng tìm kiếm, độ trung thực định dạng, thời gian chạy và phục hồi trên Windows được xác nhận bằng tập thử. [05 · Bộ chỉ số và điều kiện phát hành](https://chatgpt.com/library?file_id=libfile_7cdfdd4471e88191b3389200ff4e1add&account_id=personal) · [Bảng kiểm kê · Chỉ số 05 và Khoảng trống](https://chatgpt.com/library?file_id=libfile_9c4979d8a724819181d9c78830497d19&account_id=personal)
 
@@ -615,32 +625,34 @@ Các đầu việc còn cần chốt trên bản thử là DDL và migration t�
 
 ## Phụ lục · Đối chiếu DLK-01–24
 
+Bên giữ ghi theo sáu phần nền và mười mô-đun (cập nhật 03/12).
+
 | Mã | Bên giữ và dữ liệu cần bảo toàn |
 | --- | --- |
-| DLK-01 | Lõi dự án · Phạm vi, Truyện, Quyển, vị trí Doc/Chapter theo ngữ cảnh, thứ tự kể và lịch sử cấu trúc. |
-| DLK-02 | Lõi Doc · Unicode nguyên văn, cấu trúc, định dạng, ID đoạn và tài nguyên. |
-| DLK-03 | Lõi Doc · Phiên bản, revision, tip, đầu đang viết, mốc phiên và lý do giữ. |
-| DLK-04 | Kho tài nguyên · Asset ID, metadata, hash, byte và mọi tham chiếu cần mở. |
-| DLK-05 | Ý tưởng · Vòng đời và lượt dùng theo đích. Wiki ghi phần tiếp nhận. |
-| DLK-06 | Doc và chủ sở hữu · Dàn ý, nguồn, quyết định tác giả, nhãn thủ công và việc rà đã xác nhận. |
-| DLK-07 | Wiki · Hồ sơ, đa loại, bí danh, thuộc tính, thuật ngữ và thông tin nguồn. |
-| DLK-08 | Chủ sở hữu quan hệ và dịch vụ neo · Đích, loại, căn cứ, mốc và việc cần xử lý. |
-| DLK-09 | Timeline · Cảnh, phần cảnh, Arc, thành viên, neo và lịch sử xử lý. |
-| DLK-10 | Timeline · Sự kiện, mốc/dòng, người tham gia, lần kể, thứ tự tương đối và lần chốt. |
-| DLK-11 | Wiki · Dữ kiện hoặc quan hệ có hiệu lực, dạng biên, căn cứ và mốc tham chiếu. |
-| DLK-12 | Wiki · Mệnh đề, tri thức, vỏ bọc, dữ kiện tiết lộ và phạm vi. |
-| DLK-13 | Lõi và Timeline · Dấu nguồn, bản sao, nhánh, điểm rẽ, dòng/lượt/tầng (Phiên bản và nhánh, Lịch và thời gian thế giới). |
-| DLK-14 | Doc, Wiki và Đối chiếu · BCP 47, nguồn dịch, ánh xạ, tên đã duyệt và phiếu rà. |
-| DLK-15 | Lõi dự án · Xác nhận tiến độ, đích đăng và lần đăng chính thức. |
-| DLK-16 | Đối chiếu và lõi dự án · Bản đã chia sẻ, mốc, giới hạn, nội dung đã duyệt và góp ý. |
-| DLK-17 | Soạn thảo và lõi · Viết tiếp, lịch sử đọc, khung, vị trí cục bộ và quyền sửa khi chạy. Lượt SD-02/09 dùng đích và neo làm căn cứ. |
-| DLK-18 | Lõi cấu hình · Mặc định đã nhận, lựa chọn Truyện/Quyển, policy, ngoại lệ nghiệp vụ và phần hiển thị riêng trên máy. |
-| DLK-19 | Hành trình viết · Phiên, quãng, số thêm/bỏ, quy tắc, mục tiêu và mốc cá nhân. Dùng cho TG-01–10 theo phần đã bật. |
-| DLK-20 | Lõi · Mốc ghi bền, dấu thay đổi, quyền phục hồi, công việc cần bắt kịp và chống lặp. Nguồn đối chiếu cho DL-03/04/09. |
-| DLK-21 | Lõi nhập–xuất và sao lưu · Tác vụ, lần thử, định dạng, biên nhận, độ phủ và thế hệ gói. Nguồn DL-01/02/05 và DL-13. |
-| DLK-22 | Tìm kiếm · Chỉ mục, ánh xạ, phân tích và cache dựng lại được. Mã lượt trong bộ nhớ nối mốc cho TT-01/02/13. |
-| DLK-23 | Chẩn đoán cục bộ · Mẫu ghi nhận đã làm sạch, phiên app, loại tác vụ, kết quả, thời lượng và phiên bản phép đo. Gói báo lỗi có phạm vi và tuổi dữ liệu riêng. |
-| DLK-24 | Tích hợp AI (mở rộng) · Lệnh, quyền, đích, mốc và xác nhận của tác giả. |
+| DLK-01 | N2 Thư viện và cấu trúc · Phạm vi, Truyện, Quyển, vị trí Doc/Chapter theo ngữ cảnh, thứ tự kể và lịch sử cấu trúc. |
+| DLK-02 | N3 Soạn thảo · Unicode nguyên văn, cấu trúc, định dạng, ID đoạn và tài nguyên. |
+| DLK-03 | N4 Phiên bản và nhánh · Phiên bản, revision, tip, đầu đang viết, mốc phiên và lý do giữ. |
+| DLK-04 | N2 (mục Ảnh) và N1 (byte ảnh) · Asset ID, metadata, hash, byte và mọi tham chiếu cần mở. |
+| DLK-05 | M1 Ý tưởng · Vòng đời và lượt dùng theo đích. Wiki ghi phần tiếp nhận. |
+| DLK-06 | N3 và chủ sở hữu · Dàn ý, nguồn, quyết định tác giả, nhãn thủ công và việc rà đã xác nhận. |
+| DLK-07 | M2 Wiki · Hồ sơ, đa loại, bí danh, thuộc tính, thuật ngữ và thông tin nguồn. |
+| DLK-08 | M3 Quan hệ, M4 Timeline và N3 (neo, căn cứ) · Đích, loại, căn cứ, mốc và việc cần xử lý. |
+| DLK-09 | M4 Timeline · Cảnh, phần cảnh, Arc, thành viên, neo và lịch sử xử lý. |
+| DLK-10 | M5 Lịch và thời gian thế giới · Sự kiện, mốc/dòng, người tham gia, lần kể, thứ tự tương đối và lần chốt. |
+| DLK-11 | M7 Dữ kiện theo mốc · Dữ kiện hoặc quan hệ có hiệu lực, dạng biên, căn cứ và mốc tham chiếu. |
+| DLK-12 | M6 Mệnh đề và M7 Dữ kiện theo mốc · Mệnh đề, tri thức, vỏ bọc, dữ kiện tiết lộ và phạm vi. |
+| DLK-13 | N1, N4 và M5 · Dấu nguồn, bản sao, nhánh, điểm rẽ, dòng/lượt/tầng (Phiên bản và nhánh, Lịch và thời gian thế giới). |
+| DLK-14 | N3, M2 và M10 Đối chiếu bản dịch · BCP 47, nguồn dịch, ánh xạ, tên đã duyệt và phiếu rà. |
+| DLK-15 | N2 (nhãn tiến độ) và M9 Tiến độ và đăng kỳ · Xác nhận tiến độ, đích đăng và lần đăng chính thức. |
+| DLK-16 | N1 (xuất, ghi chú tại Chương) và M10 (gói ngữ cảnh) · Bản đã chia sẻ, mốc, giới hạn, nội dung đã duyệt và góp ý. |
+| DLK-17 | N3 và N6 · Viết tiếp, lịch sử đọc, khung, vị trí cục bộ và quyền sửa khi chạy. Lượt SD-02/09 dùng đích và neo làm căn cứ. |
+| DLK-18 | N6 Khung và cấu hình · Mặc định đã nhận, lựa chọn Truyện/Quyển, policy, ngoại lệ nghiệp vụ và phần hiển thị riêng trên máy. |
+| DLK-19 | N6 (bộ ghi phiên) và M8 Hành trình viết · Phiên, quãng, số thêm/bỏ, quy tắc, mục tiêu và mốc cá nhân. Dùng cho TG-01–10 theo phần đã bật. |
+| DLK-20 | N1 Kho và dữ liệu · Mốc ghi bền, dấu thay đổi, quyền phục hồi, công việc cần bắt kịp và chống lặp. Nguồn đối chiếu cho DL-03/04/09. |
+| DLK-21 | N1 Kho và dữ liệu · Tác vụ, lần thử, định dạng, biên nhận, độ phủ và thế hệ gói. Nguồn DL-01/02/05 và DL-13. |
+| DLK-22 | N5 Tìm kiếm · Chỉ mục, ánh xạ, phân tích và cache dựng lại được. Mã lượt trong bộ nhớ nối mốc cho TT-01/02/13. |
+| DLK-23 | N6 (chẩn đoán cục bộ) · Mẫu ghi nhận đã làm sạch, phiên app, loại tác vụ, kết quả, thời lượng và phiên bản phép đo. Gói báo lỗi có phạm vi và tuổi dữ liệu riêng. |
+| DLK-24 | Tiện ích AI (mở rộng, mã giữ chỗ `m11_ai`) · Lệnh, quyền, đích, mốc và xác nhận của tác giả. |
 
 ### Tài liệu đối chiếu
 

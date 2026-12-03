@@ -1,0 +1,116 @@
+# Danh mục mã dùng chung cho DDL, lõi Rust và giao diện TypeScript.
+# Bộ kiểm đối chiếu: mọi mã ở đây đạt mẫu CHECK của cột; mọi mã trong dữ liệu mẫu có ở danh mục.
+# Mã mở (module_code, event_kind, [ma_mo]): DDL chỉ kiểm dạng; thêm mã mới chỉ cần thêm dòng ở đây, không dựng lại bảng.
+
+[phan]
+# Mã chủ: phần nền và mô-đun (owner_part, source_part, module_code)
+n1 = "Kho và dữ liệu"
+n2 = "Thư viện và cấu trúc"
+n3 = "Soạn thảo"
+n4 = "Phiên bản và nhánh"
+n5 = "Tìm kiếm"
+n6 = "Khung và cấu hình"
+m01_idea = "Ý tưởng"
+m02_wiki = "Wiki"
+m03_rel = "Quan hệ và thế giới"
+m04_tl = "Timeline"
+m05_cal = "Lịch và thời gian thế giới"
+m06_prop = "Mệnh đề"
+m07_moc = "Dữ kiện theo mốc"
+m08_journey = "Hành trình viết"
+m09_pub = "Tiến độ và đăng kỳ"
+m10_tr = "Đối chiếu bản dịch"
+
+[mo_dun_can]
+# Mô-đun ở cột Cần (09 · danh mục mô-đun)
+m03_rel = ["m02_wiki"]
+m05_cal = ["m04_tl"]
+m06_prop = ["m02_wiki"]
+m07_moc = ["m02_wiki", "m04_tl"]
+
+[kind]
+# objects.kind → bảng chi tiết và chủ
+library = { bang = "scopes", chu = "n2" }
+story = { bang = "stories", chu = "n2" }
+context = { bang = "contexts", chu = "n2" }
+volume = { bang = "volumes", chu = "n2" }
+chapter = { bang = "chapters", chu = "n2" }
+asset = { bang = "asset_items", chu = "n2" }
+doc = { bang = "docs", chu = "n3" }
+doc_version = { bang = "doc_versions", chu = "n4" }
+idea = { bang = "ideas", chu = "m01_idea" }
+wiki_profile = { bang = "wiki_profiles", chu = "m02_wiki" }
+rel_type = { bang = "rel_types", chu = "m03_rel" }
+rel_relation = { bang = "rel_relations", chu = "m03_rel" }
+rel_rank_system = { bang = "rel_rank_systems", chu = "m03_rel" }
+rel_skill_tree = { bang = "rel_skill_trees", chu = "m03_rel" }
+tl_scene = { bang = "tl_scenes", chu = "m04_tl" }
+cal_calendar = { bang = "cal_calendars", chu = "m05_cal" }
+cal_event = { bang = "cal_events", chu = "m05_cal" }
+prop_proposition = { bang = "prop_propositions", chu = "m06_prop" }
+pub_target = { bang = "pub_targets", chu = "m09_pub" }
+
+[event_kind]
+"doc.saved" = "Doc đã lưu bền"
+"doc.main_changed" = "Đổi bản chính"
+"structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
+"object.archived" = "Đối tượng vào Lưu trữ"
+"object.restored" = "Đối tượng được khôi phục"
+"object.purged" = "Xóa vĩnh viễn"
+"scope.level_changed" = "Đổi mức mô-đun hoặc tính năng ở một phạm vi"
+"asset.replaced" = "Thay tệp ảnh"
+"import.completed" = "Nhập xong"
+
+[feature]
+# feature_key (A10) → mô-đun sở hữu, mức; dùng ở feature_overrides, bộ công cụ, thống kê dùng chức năng
+"lib.core" = { chu = "n2", muc = "core", ten = "Truyện, Quyển, Chương, nháp" }
+"lib.stat" = { chu = "n2", muc = "adv", ten = "Bảng chỉ số tác phẩm" }
+"ed.core" = { chu = "n3", muc = "core", ten = "Một khung có tab, chế độ tập trung" }
+"ed.multi" = { chu = "n3", muc = "adv", ten = "Khung phụ, tab toàn không gian" }
+"ver.core" = { chu = "n4", muc = "core", ten = "Phiên bản, bản chính, so sánh" }
+"ver.branch" = { chu = "n4", muc = "adv", ten = "Nhánh, tuyến" }
+"search.all" = { chu = "n5", muc = "core", ten = "Tìm toàn kho" }
+"idea.quick" = { chu = "m01_idea", muc = "basic", ten = "Ghi nhanh, gắn thẻ" }
+"idea.review" = { chu = "m01_idea", muc = "adv", ten = "Duyệt nhanh, vòng đời" }
+"wiki.prof" = { chu = "m02_wiki", muc = "basic", ten = "Hồ sơ, mục chọn theo nhãn" }
+"wiki.cite" = { chu = "m02_wiki", muc = "basic", ten = "Nguồn tư liệu, trích dẫn" }
+"wiki.canon" = { chu = "m02_wiki", muc = "adv", ten = "Canon nguồn, hồ sơ dùng chung" }
+"wiki.rel" = { chu = "m03_rel", muc = "basic", ten = "Quan hệ trực tiếp, gia phả" }
+"wiki.relx" = { chu = "m03_rel", muc = "adv", ten = "Quan hệ nâng cao" }
+"wiki.place" = { chu = "m03_rel", muc = "adv", ten = "Nơi chốn: cai quản, đường đi" }
+"wiki.stat" = { chu = "m03_rel", muc = "adv", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
+"tl.lin" = { chu = "m04_tl", muc = "basic", ten = "Cảnh theo Chương, Arc" }
+"tl.multi" = { chu = "m04_tl", muc = "adv", ten = "Làn góc nhìn, đa tuyến" }
+"tl.series" = { chu = "m04_tl", muc = "adv", ten = "Xuyên Quyển, phân bổ" }
+"search.scene" = { chu = "m04_tl", muc = "adv", ten = "Tìm cảnh" }
+"tl.world" = { chu = "m05_cal", muc = "basic", ten = "Thời gian thế giới, hồi tưởng" }
+"tl.cal" = { chu = "m05_cal", muc = "basic", ten = "Lịch hư cấu" }
+"tl.calx" = { chu = "m05_cal", muc = "adv", ten = "Nhiều lịch, sự kiện lặp" }
+"tl.warp" = { chu = "m05_cal", muc = "adv", ten = "Thời gian đặc biệt" }
+"wiki.prop" = { chu = "m06_prop", muc = "basic", ten = "Mệnh đề, lượt, đáp án" }
+"wiki.time" = { chu = "m07_moc", muc = "basic", ten = "Hồ sơ tại Chương N" }
+"moc.know" = { chu = "m07_moc", muc = "adv", ten = "Ai biết, ai tin sai" }
+"tl.clue" = { chu = "m07_moc", muc = "adv", ten = "Manh mối và trình tự tiết lộ" }
+"search.state" = { chu = "m07_moc", muc = "adv", ten = "Tìm trạng thái theo mốc" }
+"jour.goal" = { chu = "m08_journey", muc = "basic", ten = "Mục tiêu, phiên viết" }
+"lib.pub" = { chu = "m09_pub", muc = "basic", ten = "Tiến độ và lần đăng" }
+"jour.sched" = { chu = "m09_pub", muc = "adv", ten = "Lịch đăng" }
+"lang.pair" = { chu = "m10_tr", muc = "basic", ten = "Bản dịch song song" }
+"lang.term" = { chu = "m10_tr", muc = "adv", ten = "Thuật ngữ, tên đa ngôn ngữ" }
+
+[ma_mo]
+# Tập loại sẽ còn tăng: DDL chỉ kiểm dạng chữ thường, số, gạch dưới; app kiểm theo danh mục này.
+asset_use = { bang = "asset_uses", cot = "use_kind", ma = ["cover", "portrait", "scene_art", "moodboard", "place_map", "map_asset", "reference", "icon"] }
+import_source = { bang = "import_receipts", cot = "source_kind", ma = ["package", "docx", "md", "txt", "vault"] }
+chapter_note = { bang = "chapter_notes", cot = "note_kind", ma = ["note", "beta_read", "feedback"] }
+route_node = { bang = "route_nodes", cot = "node_kind", ma = ["chapter", "scene", "choice", "ending"] }
+tr_context_item = { bang = "tr_context_items", cot = "item_kind", ma = ["profile", "term", "scene_note", "free"] }
+cal_recurring = { bang = "cal_recurring", cot = "recurring_kind", ma = ["birth", "death", "festival", "other"] }
+tl_lane = { bang = "tl_lanes", cot = "lane_kind", ma = ["pov", "thread", "subject"] }
+
+[du_tru]
+# Tiền tố và mã giữ chỗ cho mô-đun về sau. Khi làm: tạo thư mục workspace/<mã>/, thêm vào [phan], TIEN_TO trong kiem_tra.py.
+m11_ai = { tien_to = "ai_", ten = "Tiện ích AI (DLK-24)" }
+m12_map = { tien_to = "map_", ten = "Bản đồ sinh từ nơi chốn và giáp ranh" }
+m13_sync = { tien_to = "sync_", ten = "Đồng bộ nhiều máy, Git hoặc remote" }
+x_ = { tien_to = "x_", ten = "Thử nghiệm: không đóng gói, không phát hành, xóa được" }

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/bo_cong_cu.schema.json",
+  "title": "Bộ công cụ (A10)",
+  "description": "kit_applies.kit, user_kits.kit",
+  "type": "object",
+  "required": [
+    "base",
+    "packs",
+    "man"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "enum": [
+        "free",
+        "mix",
+        "plan",
+        "none"
+      ]
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "man": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "description": "Tự chỉnh theo feature_key"
+    },
+    "pol": {
+      "enum": [
+        null,
+        "off",
+        "record",
+        "warn",
+        "confirm"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "base": "mix",
+      "packs": [
+        "mys"
+      ],
+      "man": {
+        "wiki.prof": true
+      },
+      "pol": null
+    }
+  ]
+}

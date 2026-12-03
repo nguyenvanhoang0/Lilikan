@@ -1,0 +1,970 @@
+# Sổ chủ sở hữu bảng của Lilikan. Sinh bằng: python3 kiem_tra.py --tao-so
+# chu: n1–n6 (phần nền) hoặc m01_idea…m10_tr (mô-đun).
+# dong_goi: pham_vi (vào gói theo phạm vi, sao lưu và chia sẻ) · may (theo máy, không gói)
+#           van_hanh (vận hành của kho, không gói) · tep_nhat_ky (tệp riêng trong bản sao lưu kho)
+#           dung_lai (dựng lại được, không sao lưu) · khong (theo máy, không sao lưu)
+
+[workspace.anchor_revisions]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.archive_op_items]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.archive_ops]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.asset_items]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.asset_objects]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.asset_pack_items]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.asset_packs]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.asset_uses]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.asset_versions]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.backup_publications]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.branch_fork_heads]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.branch_meta]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.cal_calendars]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_counters]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_event_constraints]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_event_participants]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_event_placements]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_events]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_levels]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_namings]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_recurring]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_regions]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_scene_times]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_special_zones]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_story_origins]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_tellings]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_travels]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_world_lines]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.cal_world_points]
+chu = "m05_cal"
+dong_goi = "pham_vi"
+migration = "workspace/m05_cal/0001_khoi_tao.sql"
+
+[workspace.chapter_docs]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.chapter_kinds]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.chapter_notes]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0006_n1_ghi_chu_chuong.sql"
+
+[workspace.chapter_placements]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.chapter_status_labels]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.chapters]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.content_assets]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.content_blobs]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.contexts]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.core_events]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.doc_checkpoints]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.doc_heads]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.doc_notes]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.doc_pins]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.doc_placements]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.doc_revisions]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.doc_version_tips]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.doc_versions]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.docs]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.event_consumers]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.feature_overrides]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.format_role_rules]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.format_role_sets]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.idea_placements]
+chu = "m01_idea"
+dong_goi = "pham_vi"
+migration = "workspace/m01_idea/0001_khoi_tao.sql"
+
+[workspace.idea_tag_links]
+chu = "m01_idea"
+dong_goi = "pham_vi"
+migration = "workspace/m01_idea/0001_khoi_tao.sql"
+
+[workspace.idea_tags]
+chu = "m01_idea"
+dong_goi = "pham_vi"
+migration = "workspace/m01_idea/0001_khoi_tao.sql"
+
+[workspace.idea_use_milestones]
+chu = "m01_idea"
+dong_goi = "pham_vi"
+migration = "workspace/m01_idea/0001_khoi_tao.sql"
+
+[workspace.idea_uses]
+chu = "m01_idea"
+dong_goi = "pham_vi"
+migration = "workspace/m01_idea/0001_khoi_tao.sql"
+
+[workspace.ideas]
+chu = "m01_idea"
+dong_goi = "pham_vi"
+migration = "workspace/m01_idea/0001_khoi_tao.sql"
+
+[workspace.import_receipts]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.kit_applies]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.local_doc_opens]
+chu = "n3"
+dong_goi = "may"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.local_keybindings]
+chu = "n6"
+dong_goi = "may"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.local_pane_history]
+chu = "n3"
+dong_goi = "may"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.local_panes]
+chu = "n3"
+dong_goi = "may"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.local_rescue_buffers]
+chu = "n3"
+dong_goi = "may"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.local_resume_points]
+chu = "n3"
+dong_goi = "may"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.local_settings]
+chu = "n6"
+dong_goi = "may"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.local_workspace_tabs]
+chu = "n3"
+dong_goi = "may"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.moc_claims]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.moc_fact_states]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.moc_knowledge]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.moc_relation_states]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.moc_reveals]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.moc_trial_effects]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.moc_trials]
+chu = "m07_moc"
+dong_goi = "pham_vi"
+migration = "workspace/m07_moc/0001_khoi_tao.sql"
+
+[workspace.module_preferences]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.objects]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.op_attempts]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.op_item_results]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.op_jobs]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.pkg_foreign_records]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.policy_exceptions]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.policy_rules]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.prop_answers]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.prop_endpoints]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.prop_participants]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.prop_pins]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.prop_propositions]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.prop_turn_templates]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.prop_turns]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0001_khoi_tao.sql"
+
+[workspace.provenance]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.pub_editions]
+chu = "m09_pub"
+dong_goi = "pham_vi"
+migration = "workspace/m09_pub/0001_khoi_tao.sql"
+
+[workspace.pub_readiness]
+chu = "m09_pub"
+dong_goi = "pham_vi"
+migration = "workspace/m09_pub/0001_khoi_tao.sql"
+
+[workspace.pub_record_revisions]
+chu = "m09_pub"
+dong_goi = "pham_vi"
+migration = "workspace/m09_pub/0001_khoi_tao.sql"
+
+[workspace.pub_records]
+chu = "m09_pub"
+dong_goi = "pham_vi"
+migration = "workspace/m09_pub/0001_khoi_tao.sql"
+
+[workspace.pub_schedule]
+chu = "m09_pub"
+dong_goi = "pham_vi"
+migration = "workspace/m09_pub/0001_khoi_tao.sql"
+
+[workspace.pub_targets]
+chu = "m09_pub"
+dong_goi = "pham_vi"
+migration = "workspace/m09_pub/0001_khoi_tao.sql"
+
+[workspace.rel_adjacency]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_commitments]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_goals]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_inference_marks]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_rank_holdings]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_rank_links]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_rank_systems]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_ranks]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_relations]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_route_costs]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_skill_learned]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_skill_nodes]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_skill_prereqs]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_skill_trees]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_spans]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_types]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.relation_evidence]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.review_queue]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[workspace.route_edges]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.route_flags]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.route_merges]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.route_nodes]
+chu = "n4"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0004_n4_phien_ban.sql"
+
+[workspace.schema_migrations]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.scope_heads]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.scope_settings]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.scope_shared_refs]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.scopes]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.stories]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.story_received_defaults]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.structure_op_items]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.structure_ops]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.text_anchors]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0003_n3_soan_thao.sql"
+
+[workspace.tl_anchor_issues]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_arc_members]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_arcs]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_lanes]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_mentions]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_scene_parts]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_scene_types]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_scenes]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tl_timelines]
+chu = "m04_tl"
+dong_goi = "pham_vi"
+migration = "workspace/m04_tl/0001_khoi_tao.sql"
+
+[workspace.tr_alignment_groups]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.tr_alignment_members]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.tr_context_items]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.tr_context_packages]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.tr_reviews]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.tr_sources]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.tr_terms]
+chu = "m10_tr"
+dong_goi = "pham_vi"
+migration = "workspace/m10_tr/0001_khoi_tao.sql"
+
+[workspace.user_kits]
+chu = "n6"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.vault_capabilities]
+chu = "n1"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.vault_info]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0001_n1_kho.sql"
+
+[workspace.volumes]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0002_n2_cau_truc.sql"
+
+[workspace.wiki_adoptions]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_attributes]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_chapter_reviews]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_citations]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_merges]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_names]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_placements]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_profile_types]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_profiles]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_redirects]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_section_catalog]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_sections]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_sources]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_suggestion_marks]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_tag_links]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_tags]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_text_links]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.wiki_type_catalog]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0001_khoi_tao.sql"
+
+[workspace.work_progress]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
+
+[journal.act_counts]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.act_daily_totals]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.act_prefs]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.act_sessions]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.act_spans]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.journal_info]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[journal.journey_goal_periods]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_goals]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_manual_entries]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_milestones]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_pins]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_prefs]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.journey_session_notes]
+chu = "m08_journey"
+dong_goi = "tep_nhat_ky"
+migration = "journal/m08_journey/0001_khoi_tao.sql"
+
+[journal.schema_migrations]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0001_n6_bo_ghi_phien.sql"
+
+[index.schema_migrations]
+chu = "n5"
+dong_goi = "dung_lai"
+migration = "index/0001_n5_tim_kiem.sql"
+
+[index.search_meta]
+chu = "n5"
+dong_goi = "dung_lai"
+migration = "index/0001_n5_tim_kiem.sql"
+
+[index.search_sources]
+chu = "n5"
+dong_goi = "dung_lai"
+migration = "index/0001_n5_tim_kiem.sql"
+
+[usage.schema_migrations]
+chu = "n6"
+dong_goi = "khong"
+migration = "usage/0001_n6_thong_ke.sql"
+
+[usage.telemetry_outbox]
+chu = "n6"
+dong_goi = "khong"
+migration = "usage/0001_n6_thong_ke.sql"
+
+[usage.telemetry_state]
+chu = "n6"
+dong_goi = "khong"
+migration = "usage/0001_n6_thong_ke.sql"
+
+[usage.usage_feature_daily]
+chu = "n6"
+dong_goi = "khong"
+migration = "usage/0001_n6_thong_ke.sql"
+
+[usage.usage_feature_totals]
+chu = "n6"
+dong_goi = "khong"
+migration = "usage/0001_n6_thong_ke.sql"
+
+[diagnostics.diag_runs]
+chu = "n6"
+dong_goi = "khong"
+migration = "diagnostics/0001_n6_chan_doan.sql"
+
+[diagnostics.diag_samples]
+chu = "n6"
+dong_goi = "khong"
+migration = "diagnostics/0001_n6_chan_doan.sql"
+
+[diagnostics.schema_migrations]
+chu = "n6"
+dong_goi = "khong"
+migration = "diagnostics/0001_n6_chan_doan.sql"

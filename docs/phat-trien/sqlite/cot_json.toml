@@ -1,0 +1,122 @@
+# Hợp đồng nội dung của mọi cột JSON. Giá trị: "<tệp schema>[#/$defs/<kiểu>]" hoặc "tu_do: <mô tả>".
+# Bộ kiểm bắt buộc mọi cột có json_valid() đều có mục ở đây, và kiểm dữ liệu mẫu theo schema.
+
+[workspace.core_events]
+payload = "su_kien.schema.json"
+[workspace.event_consumers]
+pending_scopes = "tu_do: danh sách UUID phạm vi đang chờ đối chiếu khi bật lại"
+[workspace.op_jobs]
+receipt = "tu_do: biên nhận theo job_kind (đường dẫn gói, số mục, hash manifest)"
+[workspace.pkg_foreign_records]
+payload = "tu_do: bản ghi nguyên văn từ gói, theo codec của mô-đun nguồn"
+[workspace.structure_op_items]
+before = "cau_truc.schema.json"
+after = "cau_truc.schema.json"
+neighbors = "tu_do: ID các mục lân cận để đặt lại thứ tự"
+[workspace.format_role_rules]
+style = "tu_do: kiểu trình bày của vai trò (nghiêng, màu, thụt lề)"
+[workspace.local_resume_points]
+caret = "chung.schema.json#/$defs/vi_tri_van_ban"
+[workspace.local_panes]
+read_pos = "chung.schema.json#/$defs/vi_tri_van_ban"
+[workspace.local_pane_history]
+return_pos = "chung.schema.json#/$defs/vi_tri_van_ban"
+[workspace.local_rescue_buffers]
+content = "noi_dung.schema.json"
+[workspace.review_queue]
+payload = "tu_do: chi tiết việc theo item_kind của bên gửi"
+[workspace.scope_settings]
+value = "tu_do: giá trị theo setting_key trong danh mục thiết lập"
+[workspace.story_received_defaults]
+value = "tu_do: giá trị theo setting_key trong danh mục thiết lập"
+[workspace.local_settings]
+value = "tu_do: giá trị theo setting_key trong danh mục thiết lập máy"
+[workspace.kit_applies]
+kit = "bo_cong_cu.schema.json"
+[workspace.user_kits]
+kit = "bo_cong_cu.schema.json"
+[workspace.wiki_section_catalog]
+applies_to = "chung.schema.json#/$defs/danh_sach_ma"
+[workspace.wiki_attributes]
+value = "gia_tri.schema.json"
+[workspace.wiki_merges]
+field_choices = "tu_do: attribute_code → hồ sơ được giữ giá trị"
+moved_links = "tu_do: danh sách (bảng, ID) đã chuyển sang hồ sơ giữ lại"
+dropped = "tu_do: danh sách quan hệ, trường đã bỏ"
+[workspace.rel_types]
+from_types = "chung.schema.json#/$defs/danh_sach_ma"
+to_types = "chung.schema.json#/$defs/danh_sach_ma"
+variants = "quan_he.schema.json#/$defs/variants"
+[workspace.rel_route_costs]
+requires = "quan_he.schema.json#/$defs/requires"
+[workspace.rel_rank_systems]
+context_names = "quan_he.schema.json#/$defs/context_names"
+[workspace.rel_ranks]
+sub_spec = "quan_he.schema.json#/$defs/sub_spec"
+[workspace.rel_rank_links]
+rule = "quan_he.schema.json#/$defs/rank_rule"
+[workspace.tl_arcs]
+open_mark = "tu_do: mốc mở Arc (Chương, cảnh hoặc Moc)"
+close_mark = "tu_do: mốc khép Arc (Chương, cảnh hoặc Moc)"
+[workspace.cal_story_origins]
+world_start_mark = "moc.schema.json"
+narrator_mark = "moc.schema.json"
+[workspace.cal_calendars]
+overrides = "lich.schema.json#/$defs/overrides"
+rate_segments = "lich.schema.json#/$defs/segments"
+tick_marks = "lich.schema.json#/$defs/tick_marks"
+anchor = "lich.schema.json#/$defs/anchor"
+owner_states = "lich.schema.json#/$defs/owner_states"
+display = "lich.schema.json#/$defs/display"
+[workspace.cal_levels]
+spec = "lich.schema.json#/$defs/level_spec"
+[workspace.cal_namings]
+list1 = "lich.schema.json#/$defs/names"
+list2 = "lich.schema.json#/$defs/names"
+[workspace.cal_regions]
+start_mark = "moc.schema.json"
+end_mark = "moc.schema.json"
+[workspace.cal_special_zones]
+speed_segments = "lich.schema.json#/$defs/segments"
+[workspace.cal_scene_times]
+start_mark = "moc.schema.json"
+end_mark = "moc.schema.json"
+[workspace.cal_event_constraints]
+evidence = "tu_do: căn cứ của ràng buộc (cảnh, neo, ghi chú)"
+[workspace.cal_recurring]
+from_mark = "moc.schema.json"
+position = "lich.schema.json#/$defs/recurring_position"
+[workspace.prop_turn_templates]
+spec = "tu_do: mẫu lượt theo D-15"
+[workspace.moc_fact_states]
+value = "gia_tri.schema.json"
+[workspace.moc_relation_states]
+value = "gia_tri.schema.json"
+[workspace.moc_trial_effects]
+before = "tu_do: ảnh chụp bản ghi trước khi chốt"
+after = "tu_do: ảnh chụp bản ghi nếu chốt"
+[workspace.pub_schedule]
+rule = "tu_do: nhịp đăng (mỗi tuần thứ…, mỗi n ngày)"
+[workspace.tr_sources]
+external_source_ref = "chung.schema.json#/$defs/doi_tuong"
+[workspace.tr_reviews]
+review_scope = "tu_do: phạm vi đã rà (cả Doc hoặc danh sách nhóm ánh xạ)"
+[workspace.tr_context_packages]
+reveal_limit = "tu_do: giới hạn tiết lộ (Chương, cảnh, hoặc danh sách dữ kiện được duyệt)"
+[workspace.tr_context_items]
+approved_snapshot = "tu_do: nội dung đã duyệt cho người nhận"
+
+[journal.act_daily_totals]
+hour_hist = "nhat_ky.schema.json"
+
+[usage.telemetry_outbox]
+payload = "tu_do: lô số tổng đã dựng để gửi về trang quản lý (chỉ số đếm theo chức năng, không nội dung)"
+
+# --- Thêm ở v0 (chỗ trống mở rộng)
+[workspace.route_flags]
+allowed_values = "tu_do: mảng nhãn của cờ kiểu choice; giá trị cờ là chỉ số trong mảng"
+[workspace.route_edges]
+condition = "tu_do: biểu thức ghép nhiều cờ (all/any/not); viết schema khi làm trình chạy tuyến"
+effects = "tu_do: danh sách {flag, value} cạnh này đặt; viết schema cùng condition"
+[workspace.route_merges]
+last_check = "tu_do: danh sách mục lệch (hồ sơ, mệnh đề, trường) ở lần kiểm gộp cuối"

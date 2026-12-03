@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/noi_dung.schema.json",
+  "title": "Cây nội dung ProseMirror (khung)",
+  "description": "content_blobs.payload trước nén, local_rescue_buffers.content. Schema node chi tiết công bố cùng editor.",
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "type": {
+      "type": "string"
+    },
+    "attrs": {
+      "type": "object"
+    },
+    "content": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      }
+    },
+    "text": {
+      "type": "string"
+    },
+    "marks": {
+      "type": "array"
+    }
+  },
+  "examples": [
+    {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "id": "p1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Gió chướng về."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

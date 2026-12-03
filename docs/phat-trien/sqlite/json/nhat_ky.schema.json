@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/nhat_ky.schema.json",
+  "title": "Phân bố theo giờ",
+  "description": "act_daily_totals.hour_hist: 24 ô phút viết theo giờ",
+  "type": "array",
+  "items": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 60
+  },
+  "minItems": 24,
+  "maxItems": 24,
+  "examples": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      31,
+      0,
+      0,
+      0
+    ]
+  ]
+}
