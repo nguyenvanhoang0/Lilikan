@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Vỏ ứng dụng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.ed p{text-indent:1.7em}
+.ed p.brk{text-indent:0}
+.menuitem:hover{background:var(--sel)}
+.seltool button:hover{background:rgba(255,255,255,.16)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.rowbtn:hover{background:var(--sel)}
+.railbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+.cardbtn:hover{border-color:var(--accent)}
+</style>
+</helmet>
+
+<div onKeyDown="{{rootKey}}" style="{{rootStyle}}">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M9.5 9.2a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.4-1.7 2.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 8H4V4M4 8c4-5 12-4 15 1 3 5-.5 11-6.5 11H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 8h4V4M20 8C16 3 8 4 5 9c-3 5 .5 11 6.5 11H14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 4h7a4 4 0 0 1 0 8H6Zm0 8h8a4 4 0 0 1 0 8H6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+<symbol id="i-italic" viewBox="0 0 24 24"><path d="M11 4h8M5 20h8M15 4 9 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4ZM12 10v4.5M12 17.2h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"></circle></symbol>
+<symbol id="i-min" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-toc" viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h16M4 21h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14c-1.2-1-2-2.5-2-4.5a6 6 0 0 1 12 0c0 2-.8 3.5-2 4.5-.8.8-1 1.6-1 2.5H9c0-.9-.2-1.7-1-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7"></path></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+</svg>
+
+<!-- ============ THANH ĐIỀU HƯỚNG CẤP APP ============ -->
+<sc-if value="{{showRail}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Điều hướng chính" style="flex:0 0 72px;background:var(--rail);color:#cfdccb;display:flex;flex-direction:column;align-items:center;padding:18px 0;gap:6px">
+  <div role="img" aria-label="Lilikan" style="position:relative;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:14px"><span style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:30px;line-height:1;color:#F3EFE3;margin-top:-2px">L</span><span aria-hidden="true" style="position:absolute;left:27px;bottom:10px;width:5px;height:5px;border-radius:50%;background:#E0AE8A"></span></div>
+  <button class="railbtn" onClick="{{goLibrary}}" aria-label="Thư viện" title="Thư viện" aria-current="{{libCurrent}}" style="{{railLib}}"><svg width="22" height="22" aria-hidden="true"><use href="#i-lib"></use></svg></button>
+  <button class="railbtn" aria-label="Tìm kiếm (Ctrl+Shift+F)" title="Tìm kiếm (Ctrl+Shift+F)" style="{{railIdle}}"><svg width="22" height="22" aria-hidden="true"><use href="#i-search"></use></svg></button>
+  <sc-if value="{{hasSession}}" hint-placeholder-val="{{ true }}">
+  <button class="railbtn" onClick="{{goStudio}}" aria-label="Trở lại vùng viết" title="Trở lại vùng viết" aria-current="{{studioCurrent}}" style="{{railStudio}}"><svg width="22" height="22" aria-hidden="true"><use href="#i-pen"></use></svg>
+    <span aria-hidden="true" style="position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#e0ae8a;border:2px solid var(--rail)"></span></button>
+  </sc-if>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;align-items:center">
+    <button class="railbtn" aria-label="Cài đặt" title="Cài đặt" style="{{railIdle}}"><svg width="22" height="22" aria-hidden="true"><use href="#i-gear"></use></svg></button>
+    <button class="railbtn" aria-label="Trợ giúp" title="Trợ giúp" style="{{railIdle}}"><svg width="22" height="22" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  </div>
+</nav>
+</sc-if>
+
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column">
+
+<!-- ============ THANH TRÊN ============ -->
+<sc-if value="{{showTop}}" hint-placeholder-val="{{ true }}">
+<header style="flex:0 0 60px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--bg)">
+  <div style="display:flex;align-items:center;gap:22px;min-width:0">
+    <span style="font-family:'Source Serif 4',Georgia,serif;font-size:21px;letter-spacing:.2em;font-weight:500;color:var(--ink)">LILIKAN</span>
+    <span aria-hidden="true" style="width:1px;height:24px;background:var(--line)"></span>
+    <nav aria-label="Đường dẫn" style="display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap">
+      <sc-for list="{{crumbs}}" as="c" hint-placeholder-count="3">
+        <span style="display:flex;align-items:center;gap:6px">
+          <sc-if value="{{c.sep}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" aria-hidden="true" style="color:var(--muted)"><use href="#i-chev"></use></svg></sc-if>
+          <button onClick="{{c.go}}" aria-current="{{c.cur}}" style="{{c.style}}">{{c.label}}</button>
+        </span>
+      </sc-for>
+    </nav>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;flex:none">
+    <sc-if value="{{isStudio}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="{{saveStyle}}"><span aria-hidden="true" style="{{saveDot}}"></span><span>{{saveText}}</span></div>
+    </sc-if>
+    <sc-if value="{{isStudio}}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative">
+        <button onClick="{{toggleModeMenu}}" aria-haspopup="menu" aria-expanded="{{modeMenuExpanded}}" aria-label="{{modeAria}}" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:13px"><svg width="16" height="16" aria-hidden="true"><use href="#i-min"></use></svg>{{modeName}}<svg width="12" height="12" aria-hidden="true" style="transform:rotate(90deg)"><use href="#i-chev"></use></svg></button>
+        <sc-if value="{{modeMenuOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="Chế độ viết" style="position:absolute;right:0;top:44px;width:270px;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(30,45,38,.16)">
+            <sc-for list="{{modeItems}}" as="m" hint-placeholder-count="4">
+              <button class="menuitem" role="menuitemradio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="{{m.style}}"><span style="display:block;font-size:13px;font-weight:600">{{m.name}}</span><span style="display:block;font-size:12px;color:var(--muted);margin-top:2px">{{m.desc}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+</header>
+</sc-if>
+
+<!-- ============ P01 · THƯ VIỆN ============ -->
+<sc-if value="{{isLibrary}}" hint-placeholder-val="{{ true }}">
+<main style="flex:1 1 0;overflow:auto;padding:36px 48px 48px">
+ <div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:32px">
+
+  <!-- Vào viết -->
+  <section aria-labelledby="h-continue" style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;justify-content:space-between">
+    <div style="flex:1 1 440px;min-width:0">
+      <p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600">Viết tiếp</p>
+      <h1 id="h-continue" style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15;color:var(--ink)">Chương 12 · Cầu Bến Gió</h1>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--muted)">Mùa gió chướng › Quyển 2 · sửa lần cuối hôm nay, 11:42 · đang dở ở đoạn “Ông Sáu đứng đợi…”</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onClick="{{goStudio}}" style="height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px"><svg width="19" height="19" aria-hidden="true"><use href="#i-pen"></use></svg>Viết tiếp</button>
+      <button onClick="{{newDraft}}" style="height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:500;display:flex;align-items:center;gap:10px"><svg width="19" height="19" aria-hidden="true"><use href="#i-plus"></use></svg>Tạo nháp <span style="font-size:12px;color:var(--muted)">Ctrl+N</span></button>
+    </div>
+  </section>
+
+  <!-- Duyệt -->
+  <section aria-label="Duyệt thư viện" style="display:flex;flex-direction:column;gap:0">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)">
+      <div role="tablist" aria-label="Nhóm nội dung" style="display:flex;gap:4px">
+        <sc-for list="{{libTabs}}" as="t" hint-placeholder-count="4">
+          <button role="tab" aria-selected="{{t.sel}}" disabled="{{t.off}}" onClick="{{t.go}}" style="{{t.style}}">{{t.label}}<sc-if value="{{t.off}}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--sel);color:var(--muted)">Sau V1</span></sc-if></button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px">
+        <label style="position:relative;display:block">
+          <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Tìm trong Thư viện</span>
+          <svg width="16" height="16" aria-hidden="true" style="position:absolute;left:11px;top:11px;color:var(--muted)"><use href="#i-search"></use></svg>
+          <input type="search" placeholder="Tìm trong Thư viện" style="height:38px;width:220px;padding:0 12px 0 34px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px">
+        </label>
+        <label style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px">Sắp theo
+          <select style="height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px"><option>Sửa gần nhất</option><option>Tên A–Z</option></select>
+        </label>
+        <div role="group" aria-label="Kiểu xem" style="display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+          <button onClick="{{viewGrid}}" aria-pressed="{{isGrid}}" aria-label="Xem dạng lưới" title="Lưới" style="{{gridBtn}}"><svg width="17" height="17" aria-hidden="true"><use href="#i-grid"></use></svg></button>
+          <button onClick="{{viewList}}" aria-pressed="{{isList}}" aria-label="Xem dạng danh sách" title="Danh sách" style="{{listBtn}}"><svg width="17" height="17" aria-hidden="true"><use href="#i-list"></use></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Truyện: lưới -->
+    <sc-if value="{{showStoryGrid}}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:24px">
+      <sc-for list="{{stories}}" as="s" hint-placeholder-count="4">
+        <button class="cardbtn" onClick="{{s.open}}" style="text-align:left;border:1px solid transparent;border-radius:14px;background:transparent;padding:0;display:flex;flex-direction:column;gap:12px;color:var(--ink)">
+          <div style="{{s.cover}}"><span style="font-family:'Source Serif 4',Georgia,serif;font-size:26px;line-height:1.15;color:#fffaee;max-width:150px">{{s.title}}</span><span style="font-size:11px;letter-spacing:.14em;color:rgba(255,250,238,.85)">LILIKAN</span></div>
+          <div style="padding:0 2px 6px"><div style="font-weight:600;font-size:15px">{{s.title}}</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px">{{s.meta}}</div></div>
+        </button>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- Truyện: danh sách -->
+    <sc-if value="{{showStoryList}}" hint-placeholder-val="{{ false }}">
+    <div role="list" style="padding-top:6px">
+      <sc-for list="{{stories}}" as="s" hint-placeholder-count="4">
+        <button role="listitem" class="rowbtn" onClick="{{s.open}}" style="width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 120px 140px;gap:16px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 10px;color:var(--ink);font-size:14px">
+          <span style="font-weight:600">{{s.title}}</span><span style="color:var(--muted)">{{s.where}}</span><span style="color:var(--muted)">{{s.drafts}}</span><span style="color:var(--muted)">{{s.edited}}</span>
+        </button>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- Bản thảo độc lập -->
+    <sc-if value="{{showDrafts}}" hint-placeholder-val="{{ false }}">
+    <div role="list" style="padding-top:6px">
+      <sc-for list="{{drafts}}" as="d" hint-placeholder-count="3">
+        <button role="listitem" class="rowbtn" onClick="{{goStudio}}" style="width:100%;display:grid;grid-template-columns:minmax(0,2fr) 140px 160px;gap:16px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 10px;color:var(--ink);font-size:14px">
+          <span><span style="font-weight:600">{{d.title}}</span><span style="display:block;color:var(--muted);font-size:12.5px;margin-top:2px">{{d.snippet}}</span></span><span style="color:var(--muted)">{{d.words}}</span><span style="color:var(--muted)">{{d.edited}}</span>
+        </button>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- Gần đây -->
+    <sc-if value="{{showRecent}}" hint-placeholder-val="{{ false }}">
+    <div role="list" style="padding-top:6px">
+      <sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
+        <div role="listitem" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 120px 200px;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding:12px 10px;font-size:14px;color:var(--ink)">
+          <span style="font-weight:600">{{r.title}}</span><span style="color:var(--muted)">{{r.where}}</span><span style="color:var(--muted)">{{r.kind}}</span>
+          <span style="display:flex;gap:8px;justify-content:flex-end"><button onClick="{{goStudio}}" style="height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px">Mở</button><button onClick="{{goStudio}}" style="height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--sel);color:var(--ink);font-size:13px;font-weight:600">Viết tiếp</button></span>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+  </section>
+
+  <!-- Dữ liệu dự án: gọn, đúng chỗ -->
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted)">
+    <span style="display:flex;align-items:center;gap:8px"><svg width="15" height="15" aria-hidden="true" style="color:var(--accent)"><use href="#i-check"></use></svg>Sao lưu gần nhất: hôm nay 11:30 · đủ 4 Truyện và 2 bản thảo độc lập</span>
+    <span style="display:flex;gap:18px"><button style="border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:6px 0">Nhập dự án</button><button style="border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:6px 0">Phục hồi</button></span>
+  </div>
+ </div>
+</main>
+</sc-if>
+
+<!-- ============ P02 · CHI TIẾT TRUYỆN ============ -->
+<sc-if value="{{isStory}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1 1 0;overflow:auto;padding:32px 48px 48px">
+ <div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+  <div style="flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:34px">
+    <section style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between">
+      <div style="min-width:0">
+        <h1 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15;color:var(--ink)">Mùa gió chướng</h1>
+        <p style="margin:8px 0 0;font-size:14px;color:var(--muted)">Truyện dài · đang viết · 2 Quyển, 12 Chương, 3 bản thảo</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button onClick="{{goStudio}}" style="height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px"><svg width="18" height="18" aria-hidden="true"><use href="#i-pen"></use></svg>Viết tiếp</button>
+        <button onClick="{{newDraft}}" style="height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:500;display:flex;align-items:center;gap:9px"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"></use></svg>Tạo nháp</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-q">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px"><h2 id="h-q" style="margin:0;font-size:15px;font-weight:600;color:var(--ink)">Quyển</h2><button style="border:0;background:none;color:var(--accent);font-size:13px;font-weight:600">Tạo Quyển</button></div>
+      <sc-for list="{{volumes}}" as="v" hint-placeholder-count="2">
+        <div style="padding:12px 0 6px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 10px"><span style="font-weight:600;font-size:14px;color:var(--ink)">{{v.name}}</span><span style="font-size:12.5px;color:var(--muted)">{{v.count}}</span></div>
+          <sc-for list="{{v.chapters}}" as="c" hint-placeholder-count="3">
+            <button class="rowbtn" onClick="{{c.open}}" style="width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 150px;gap:10px;align-items:center;text-align:left;border:0;background:transparent;padding:9px 10px;color:var(--ink);font-size:14px;border-radius:8px"><span style="color:var(--muted)">{{c.no}}</span><span>{{c.title}}</span><span style="color:var(--muted);font-size:12.5px">{{c.state}}</span></button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="h-d">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px"><h2 id="h-d" style="margin:0;font-size:15px;font-weight:600;color:var(--ink)">Bản thảo <span style="font-weight:400;color:var(--muted)">· chưa thành Chương</span></h2></div>
+      <sc-for list="{{storyDrafts}}" as="d" hint-placeholder-count="2">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;padding:9px 10px;font-size:14px;color:var(--ink)">
+          <button class="rowbtn" onClick="{{goStudio}}" style="text-align:left;border:0;background:transparent;color:var(--ink);font-size:14px;padding:4px 0;border-radius:6px">{{d.title}}</button><span style="color:var(--muted);font-size:12.5px">{{d.words}}</span>
+          <button style="height:30px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12.5px">Tạo Chương</button>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <aside aria-label="Thông tin và công cụ của Truyện" style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:30px">
+    <section>
+      <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Thông tin</h2>
+      <dl style="margin:0;display:grid;grid-template-columns:90px 1fr;gap:8px 12px;font-size:13.5px;color:var(--ink)"><dt style="color:var(--muted)">Thể loại</dt><dd style="margin:0">Gia đình, miền sông nước</dd><dt style="color:var(--muted)">Trạng thái</dt><dd style="margin:0">Đang viết</dd><dt style="color:var(--muted)">Sửa gần nhất</dt><dd style="margin:0">Hôm nay, 11:42</dd></dl>
+    </section>
+    <section>
+      <h2 style="margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Công cụ</h2>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted)">Chỉ hiện lối vào của phần đã có trong bản này.</p>
+      <ul style="list-style:none;margin:0;padding:0;font-size:14px;color:var(--ink)">
+        <li style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>Xuất Markdown</span><span style="color:var(--accent);font-weight:600">Mở</span></li>
+        <li style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>Xuất / phục hồi gói Truyện</span><span style="color:var(--accent);font-weight:600">Mở</span></li>
+        <li style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted)"><span>Wiki · Timeline · Ý tưởng</span><span style="font-size:11px;padding:2px 7px;border-radius:99px;background:var(--sel)">Sau V1</span></li>
+        <li style="display:flex;justify-content:space-between;padding:9px 0;color:var(--muted)"><span>Tiến độ &amp; lần đăng</span><span style="font-size:11px;padding:2px 7px;border-radius:99px;background:var(--sel)">Sau V1</span></li>
+      </ul>
+    </section>
+  </aside>
+ </div>
+</main>
+</sc-if>
+
+<!-- ============ P04 · SOẠN THẢO ============ -->
+<sc-if value="{{isStudio}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1 1 0;min-height:0;display:flex;flex-direction:column">
+
+  <!-- thanh định dạng -->
+  <sc-if value="{{showFormat}}" hint-placeholder-val="{{ true }}">
+  <div role="toolbar" aria-label="Định dạng" style="flex:0 0 48px;display:flex;align-items:center;justify-content:center;gap:4px;border-bottom:1px solid var(--line);background:var(--bg);padding:0 20px;position:relative">
+    <button aria-label="Hoàn tác (Ctrl+Z)" title="Hoàn tác (Ctrl+Z)" style="{{tb}}"><svg width="18" height="18" aria-hidden="true"><use href="#i-undo"></use></svg></button>
+    <button aria-label="Làm lại (Ctrl+Y)" title="Làm lại (Ctrl+Y)" style="{{tb}}"><svg width="18" height="18" aria-hidden="true"><use href="#i-redo"></use></svg></button>
+    <span aria-hidden="true" style="width:1px;height:20px;background:var(--line);margin:0 8px"></span>
+    <label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Kiểu đoạn</span>
+      <select style="height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px"><option>Đoạn thường</option><option>Suy nghĩ (nghiêng)</option><option>Trích dẫn</option><option>Ngăn cảnh * * *</option><option>Tiêu đề cảnh</option></select></label>
+    <button aria-label="Đậm (Ctrl+B)" title="Đậm (Ctrl+B)" style="{{tb}}"><svg width="18" height="18" aria-hidden="true"><use href="#i-bold"></use></svg></button>
+    <button aria-label="Nghiêng (Ctrl+I)" title="Nghiêng (Ctrl+I)" style="{{tb}}"><svg width="18" height="18" aria-hidden="true"><use href="#i-italic"></use></svg></button>
+    <button aria-label="Chèn dấu phân cảnh" title="Chèn dấu phân cảnh" style="{{tbScene}}">***</button>
+    <button style="height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:13px;display:flex;align-items:center;gap:6px">Chèn<svg width="13" height="13" aria-hidden="true" style="transform:rotate(90deg)"><use href="#i-chev"></use></svg></button>
+    <button onClick="{{toggleFind}}" aria-pressed="{{findPressed}}" style="{{findBtn}}"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"></use></svg>Tìm–thay <span style="color:var(--muted);font-size:12px">Ctrl+H</span></button>
+  </div>
+  </sc-if>
+
+  <!-- thanh tìm–thay trong Doc -->
+  <sc-if value="{{findOpen}}" hint-placeholder-val="{{ false }}">
+  <div role="search" aria-label="Tìm và thay trong Doc" style="flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--bg);font-size:13px">
+    <label style="display:flex;align-items:center;gap:6px"><span style="color:var(--muted)">Tìm</span><input value="gió" style="height:32px;width:180px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px"></label>
+    <span style="color:var(--muted);font-variant-numeric:tabular-nums">1 / 1</span>
+    <button aria-label="Kết quả trước" title="Kết quả trước" style="{{tb}}"><svg width="16" height="16" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chev"></use></svg></button>
+    <button aria-label="Kết quả sau" title="Kết quả sau" style="{{tb}}"><svg width="16" height="16" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+    <span aria-hidden="true" style="width:1px;height:20px;background:var(--line);margin:0 4px"></span>
+    <label style="display:flex;align-items:center;gap:6px"><span style="color:var(--muted)">Thay bằng</span><input placeholder="…" style="height:32px;width:160px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px"></label>
+    <button style="height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px">Xem trước</button>
+    <button onClick="{{toggleFind}}" aria-label="Đóng tìm–thay" title="Đóng (Esc)" style="{{tb}}"><svg width="15" height="15" aria-hidden="true" style="transform:rotate(45deg)"><use href="#i-plus"></use></svg></button>
+    <span style="flex-basis:100%;text-align:center;font-size:12px;color:var(--muted)">Chưa thay gì cho đến khi bạn xác nhận ở bước xem trước.</span>
+  </div>
+  </sc-if>
+
+  <div style="flex:1 1 0;min-height:0;display:flex">
+    <!-- vùng viết -->
+    <div style="flex:1 1 0;min-width:0;overflow:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;position:relative">
+      <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="width:100%;max-width:736px;margin:18px 24px 0;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border:1px solid var(--err);border-radius:10px;background:var(--errbg);color:var(--ink);font-size:13.5px">
+          <span style="display:flex;align-items:center;gap:10px"><svg width="18" height="18" aria-hidden="true" style="color:var(--err)"><use href="#i-warn"></use></svg><span><strong>Chưa lưu được.</strong> Phần bạn đang viết vẫn được giữ lại trên màn hình.</span></span>
+          <span style="display:flex;gap:8px"><button style="height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600">Thử lại</button><button style="height:30px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px">Xem chi tiết</button></span>
+        </div>
+      </sc-if>
+
+      <article style="{{paperStyle}}">
+        <p style="margin:0 0 4px;font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600">Quyển 2 · Chương 12</p>
+        <h1 contenteditable="true" spellcheck="false" aria-label="Tên Chương" style="margin:0 0 30px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.2;color:var(--ink);outline-offset:6px">Cầu Bến Gió</h1>
+        <div class="ed" contenteditable="true" lang="vi" aria-label="Nội dung Chương" aria-multiline="true" role="textbox" onInput="{{typed}}" onMouseUp="{{checkSel}}" onKeyUp="{{checkSel}}" style="font-family:'Source Serif 4',Georgia,serif;font-size:18.5px;line-height:1.78;color:var(--ink);outline:none">
+          <p style="margin:0">Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe tiếng tre gõ vào nhau, khô khốc như người đang đếm điều gì đó mà không muốn nói thành lời.</p>
+          <p style="margin:0">Cô gấp lá thư làm tư rồi nhét vào túi áo. Con đò cuối ngày vẫn chưa cập bến, và trên mặt sông, những đốm đèn dầu lần lượt tắt đi.</p>
+          <p class="brk" style="margin:0;text-align:center;letter-spacing:.5em;color:var(--muted)">* * *</p>
+          <p style="margin:0">Ông Sáu đứng đợi ở đầu cầu từ lúc nào, không ai biết. Hạnh định hỏi, nhưng ông đã giơ tay ra hiệu im lặng.</p>
+        </div>
+
+        <!-- thanh nổi khi bôi đen -->
+        <sc-if value="{{selOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="toolbar" aria-label="Công cụ vùng chọn" class="seltool" style="{{selStyle}}">
+            <button onMouseDown="{{keepSel}}" onClick="{{doBold}}" aria-label="Đậm (Ctrl+B)" style="height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:12.5px;font-weight:700">Đậm</button>
+            <button onMouseDown="{{keepSel}}" onClick="{{doItalic}}" aria-label="Nghiêng (Ctrl+I)" style="height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:12.5px;font-style:italic">Nghiêng</button>
+            <span aria-hidden="true" style="width:1px;background:rgba(255,250,238,.3);margin:6px 2px"></span>
+            <button onMouseDown="{{keepSel}}" onClick="{{toggleWrap}}" aria-haspopup="menu" aria-expanded="{{wrapExpanded}}" style="height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:12.5px">Ngoặc ▾</button>
+            <sc-if value="{{wrapOpen}}" hint-placeholder-val="{{ false }}">
+              <div role="menu" aria-label="Bao vùng chọn bằng dấu" style="position:absolute;left:120px;top:42px;width:200px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 12px 30px rgba(30,45,38,.18)">
+                <sc-for list="{{wraps}}" as="w" hint-placeholder-count="5">
+                  <button class="menuitem" role="menuitem" onMouseDown="{{keepSel}}" onClick="{{w.apply}}" style="width:100%;display:flex;justify-content:space-between;border:0;background:transparent;color:var(--ink);padding:7px 9px;border-radius:7px;font-size:12.5px"><span>{{w.n}}</span><span style="font-family:'Source Serif 4',Georgia,serif;color:var(--accent)">{{w.k}}</span></button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </article>
+    </div>
+
+    <!-- cột công cụ -->
+    <sc-if value="{{showTools}}" hint-placeholder-val="{{ true }}">
+    <aside aria-label="Công cụ viết" style="flex:0 0 280px;border-left:1px solid var(--line);background:var(--bg);overflow:auto;padding:22px 20px;display:flex;flex-direction:column;gap:26px">
+      <section>
+        <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px"><svg width="15" height="15" aria-hidden="true"><use href="#i-toc"></use></svg>Mục lục</h2>
+        <ul style="list-style:none;margin:0;padding:0;font-size:14px;color:var(--ink)">
+          <li><button class="rowbtn" style="width:100%;text-align:left;border:0;background:var(--sel);padding:8px 10px;border-radius:8px;color:var(--ink);font-size:14px">Mở đầu · gió chướng</button></li>
+          <li><button class="rowbtn" style="width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;color:var(--ink);font-size:14px">Đầu cầu</button></li>
+        </ul>
+      </section>
+      <section>
+        <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px"><svg width="15" height="15" aria-hidden="true"><use href="#i-bulb"></use></svg>Ghi ý nhanh</h2>
+        <label style="display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Ý vừa nghĩ ra</span>
+        <textarea rows="3" placeholder="Ý vừa nghĩ ra, ghi trước, xếp sau" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:10px 12px;font:inherit;font-size:13.5px;resize:vertical"></textarea></label>
+        <p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Lưu được ngay, chưa cần chọn Truyện hay tag.</p>
+      </section>
+      <section>
+        <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Thống kê Doc</h2>
+        <dl style="margin:0;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13.5px;color:var(--ink)"><dt style="color:var(--muted)">Số tiếng</dt><dd style="margin:0;font-variant-numeric:tabular-nums">1.284</dd><dt style="color:var(--muted)">Ký tự</dt><dd style="margin:0;font-variant-numeric:tabular-nums">5.902</dd></dl>
+      </section>
+      <section>
+        <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5">Wiki, Timeline, khung phụ: mở ở các đợt sau, chỗ của chúng đã dành ở cột này.</p>
+      </section>
+    </aside>
+    </sc-if>
+  </div>
+
+  <!-- chân Studio -->
+  <footer style="flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-top:1px solid var(--line);background:var(--bg);font-size:12.5px;color:var(--muted)">
+    <span>Mùa gió chướng › Quyển 2 › Chương 12 · bản chính · đang sửa</span>
+    <span style="display:flex;align-items:center;gap:18px;font-variant-numeric:tabular-nums"><span>1.284 tiếng</span><span>4 đoạn</span><span style="{{saveStyleFooter}}"><span aria-hidden="true" style="{{saveDot}}"></span>{{saveText}}</span>
+      <sc-if value="{{isFocus}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{exitFocus}}" style="height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-size:12.5px;display:flex;align-items:center;gap:6px"><svg width="13" height="13" aria-hidden="true"><use href="#i-back"></use></svg>Thoát tập trung <span style="color:var(--muted);font-size:11.5px">Esc</span></button>
+      </sc-if>
+    </span>
+  </footer>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","default":"giay-am","options":["giay-am","sang","toi"],"section":"Giao diện"},"startScreen":{"editor":"enum","default":"library","options":["library","story","studio"],"section":"Giao diện"},"saveDemo":{"editor":"enum","default":"saved","options":["saved","saving","error"],"section":"Trạng thái lưu"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: null, mode: 'normal', tab: 'stories', view: 'grid', typing: null, modeMenu: false, find: false, sel: null, wrap: false };
+    this._range = null;
+  }
+  themes() {
+    return {
+      'giay-am': '--bg:#F4EFE3;--paper:#FFFAEE;--ink:#2C332A;--muted:#5C6558;--accent:#3C624F;--accent-ink:#FFFFFF;--warm:#A4572F;--line:rgba(44,51,42,.16);--rail:#233D32;--sel:#E6E2D0;--err:#A83A2A;--errbg:#FBE9E3;--okc:#3C624F;--focus:#1D5FD0;',
+      'sang': '--bg:#F3F5F2;--paper:#FFFFFF;--ink:#20302A;--muted:#58655E;--accent:#325F4B;--accent-ink:#FFFFFF;--warm:#A4572F;--line:rgba(32,48,42,.16);--rail:#233D32;--sel:#E3EAE4;--err:#A83A2A;--errbg:#FBEAE5;--okc:#325F4B;--focus:#1D5FD0;',
+      'toi': '--bg:#19231F;--paper:#232F28;--ink:#E7EFE8;--muted:#A9B8AD;--accent:#ABD2B8;--accent-ink:#19231F;--warm:#E0AE8A;--line:rgba(235,245,234,.16);--rail:#12231C;--sel:#2D4034;--err:#F0A394;--errbg:#3A2622;--okc:#ABD2B8;--focus:#7DB0FF;'
+    };
+  }
+  renderVals() {
+    const S = this.state;
+    const screen = S.screen || this.props.startScreen || 'library';
+    const mode = S.mode;
+    const theme = this.themes()[this.props.theme || 'giay-am'];
+    const isLibrary = screen === 'library', isStory = screen === 'story', isStudio = screen === 'studio';
+    const isFocus1 = isStudio && mode === 'focus1', isFocus2 = isStudio && mode === 'focus2';
+    const isFocus = isFocus1 || isFocus2;
+    const modeNames = { normal: 'Bình thường', simple: 'Đơn giản', focus1: 'Tập trung 1', focus2: 'Tập trung 2' };
+    const order = ['normal', 'simple', 'focus1', 'focus2'];
+
+    const go = (s) => () => this.setState({ screen: s, mode: s === 'studio' ? S.mode : 'normal' });
+    const goStudio = go('studio');
+
+    const saveDemo = S.typing || this.props.saveDemo || 'saved';
+    const dotBase = 'display:inline-block;flex:none;box-sizing:border-box;';
+    const saveMap = {
+      saved: { t: 'Đã lưu trên máy · 11:42', i: '#i-check', c: 'var(--okc)', d: dotBase + 'width:9px;height:9px;border-radius:50%;background:var(--okc)' },
+      editing: { t: 'Đang sửa…', i: '#i-dots', c: 'var(--muted)', d: dotBase + 'width:9px;height:9px;border-radius:50%;border:2px solid var(--muted)' },
+      saving: { t: 'Đang lưu…', i: '#i-dots', c: 'var(--muted)', d: dotBase + 'width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.55' },
+      error: { t: 'Chưa lưu được · chưa ghi vào máy', i: '#i-warn', c: 'var(--err)', d: dotBase + 'width:9px;height:9px;border-radius:2px;background:var(--err)' }
+    }[saveDemo];
+    const modeDescs = { normal: 'Điều hướng, công cụ, trạng thái', simple: 'Giữ menu, thu cột công cụ', focus1: 'Trang giấy và thanh định dạng', focus2: 'Chỉ trang giấy và chân trang' };
+    const modeItems = order.map(k => ({ name: modeNames[k], desc: modeDescs[k], checked: k === mode ? 'true' : 'false',
+      pick: () => this.setState({ mode: k, modeMenu: false }),
+      style: 'width:100%;display:block;text-align:left;border:0;border-radius:8px;padding:9px 11px;color:var(--ink);background:' + (k === mode ? 'var(--sel)' : 'transparent') }));
+    const restore = () => { if (!this._range) return; const s = window.getSelection(); s.removeAllRanges(); s.addRange(this._range); };
+    const wrapWith = (a, b) => () => { restore(); const txt = window.getSelection().toString(); document.execCommand('insertText', false, a + txt + b); this.setState({ sel: null, wrap: false }); };
+    const wraps = [['Ngoặc kép', '“ … ”', '“', '”'], ['Ngoặc chữ', '« … »', '«', '»'], ['Ngoặc tròn', '( … )', '(', ')'], ['Ngoặc vuông', '[ … ]', '[', ']'], ['Ngoặc nhọn', '{ … }', '{', '}']].map(w => ({ n: w[0], k: w[1], apply: wrapWith(w[2], w[3]) }));
+    const sel = S.sel;
+
+    const crumbDefs = [];
+    crumbDefs.push({ label: 'Thư viện', go: go('library'), cur: isLibrary });
+    if (isStory || isStudio) crumbDefs.push({ label: 'Mùa gió chướng', go: go('story'), cur: isStory });
+    if (isStudio) { crumbDefs.push({ label: 'Quyển 2', go: go('story'), cur: false }); crumbDefs.push({ label: 'Chương 12 · Cầu Bến Gió', go: goStudio, cur: true }); }
+    const crumbs = crumbDefs.map((c, i) => ({ ...c, sep: i > 0, cur: c.cur ? 'page' : 'false', style: 'border:0;background:none;padding:8px 2px;font-size:13px;' + (c.cur ? 'color:var(--ink);font-weight:600' : 'color:var(--muted)') }));
+
+    const railBase = 'width:48px;height:48px;border:0;border-radius:14px;display:grid;place-items:center;position:relative;color:rgba(235,242,230,.78);background:transparent;';
+    const railOn = 'width:48px;height:48px;border:0;border-radius:14px;display:grid;place-items:center;position:relative;color:#fff;background:rgba(210,231,201,.2);';
+
+    const tabDefs = [
+      { k: 'stories', label: 'Truyện' }, { k: 'drafts', label: 'Bản thảo độc lập' }, { k: 'recent', label: 'Gần đây' }, { k: 'shared', label: 'Dùng chung', off: true }
+    ];
+    const libTabs = tabDefs.map(t => {
+      const sel = S.tab === t.k;
+      return { label: t.label, off: !!t.off, sel: sel ? 'true' : 'false', go: () => this.setState({ tab: t.k }),
+        style: 'border:0;background:none;padding:12px 14px;font-size:14px;display:flex;align-items:center;margin-bottom:-1px;' + (sel ? 'color:var(--ink);font-weight:600;border-bottom:2px solid var(--accent)' : (t.off ? 'color:var(--muted);cursor:not-allowed;border-bottom:2px solid transparent' : 'color:var(--muted);border-bottom:2px solid transparent')) };
+    });
+
+    const covers = ['#3C624F', '#8A5A3C', '#41566B', '#6B4C5F'];
+    const storyData = [
+      ['Mùa gió chướng', '2 Quyển · 12 Chương', 'Thư viện', '3 bản thảo', 'Hôm nay'],
+      ['Thư gửi người bên kia sông', '1 Quyển · 5 Chương', 'Thư viện', '1 bản thảo', 'Hôm qua'],
+      ['Nhật ký tàu đêm', '9 Chương', 'Thư viện', '0 bản thảo', '3 ngày trước'],
+      ['Tiệm sách cuối phố', 'Chưa có Chương', 'Thư viện', '4 bản thảo', 'Tuần trước']
+    ];
+    const stories = storyData.map((s, i) => ({
+      title: s[0], meta: s[1], where: s[2], drafts: s[3], edited: s[4], open: go('story'),
+      cover: 'aspect-ratio:3/4;border-radius:12px;background:' + covers[i] + ';padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box'
+    }));
+    const drafts = [
+      { title: 'Cảnh đoàn tụ (nháp)', snippet: 'Mẹ đứng ở bậc thềm, tay còn dính bột…', words: '412 tiếng', edited: 'Hôm nay' },
+      { title: 'Ý mở đầu truyện ngắn mùa mưa', snippet: 'Cơn mưa đầu mùa đến vào đúng buổi chiều…', words: '96 tiếng', edited: 'Hôm qua' }
+    ];
+    const recent = [
+      { title: 'Chương 12 · Cầu Bến Gió', where: 'Mùa gió chướng › Quyển 2', kind: 'Chương' },
+      { title: 'Cảnh đoàn tụ (nháp)', where: 'Bản thảo độc lập', kind: 'Nháp' },
+      { title: 'Chương 4 · Lá thư', where: 'Thư gửi người bên kia sông', kind: 'Chương' }
+    ];
+    const volumes = [
+      { name: 'Quyển 1 · Mùa nước nổi', count: '7 Chương', chapters: [ { no: '01', title: 'Bến sông', state: 'Xong nháp' }, { no: '02', title: 'Nhà ngoại', state: 'Đã biên tập' }, { no: '03', title: 'Đò ngang', state: 'Sẵn sàng đăng' } ].map(c => ({ ...c, open: goStudio })) },
+      { name: 'Quyển 2 · Gió chướng', count: '5 Chương', chapters: [ { no: '11', title: 'Lá thư gấp tư', state: 'Xong nháp' }, { no: '12', title: 'Cầu Bến Gió', state: 'Đang viết' } ].map(c => ({ ...c, open: goStudio })) }
+    ];
+    const storyDrafts = [ { title: 'Hồi ức của ông Sáu', words: '688 tiếng' }, { title: 'Ý cho kết truyện', words: '151 tiếng' } ];
+
+    const segOn = 'width:40px;height:36px;border:0;background:var(--sel);color:var(--ink);display:grid;place-items:center';
+    const segOff = 'width:40px;height:36px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center';
+
+    const paper = 'position:relative;width:calc(100% - 48px);max-width:760px;box-sizing:border-box;margin:28px 24px 96px;padding:56px 64px 88px;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(30,45,38,.06),0 10px 28px rgba(30,45,38,.07)';
+    return {
+      rootStyle: 'display:flex;height:100vh;min-height:780px;font-family:\'Segoe UI Variable Text\',\'Segoe UI\',system-ui,sans-serif;background:var(--bg);color:var(--ink);' + theme,
+      isLibrary, isStory, isStudio, isFocus, isFocus2,
+      showRail: !isFocus,
+      showTop: !isFocus,
+      showFormat: !isFocus2,
+      showTools: isStudio && mode === 'normal',
+      hasSession: true,
+      goLibrary: go('library'), goStudio,
+      newDraft: () => this.setState({ screen: 'studio', mode: 'normal' }),
+      libCurrent: (isLibrary || isStory) ? 'page' : 'false',
+      studioCurrent: isStudio ? 'page' : 'false',
+      railLib: (isLibrary || isStory) ? railOn : railBase,
+      railStudio: isStudio ? railOn : railBase,
+      railIdle: railBase,
+      crumbs, libTabs, stories, drafts, recent, volumes, storyDrafts,
+      showStoryGrid: S.tab === 'stories' && S.view === 'grid',
+      showStoryList: S.tab === 'stories' && S.view === 'list',
+      showDrafts: S.tab === 'drafts',
+      showRecent: S.tab === 'recent',
+      isGrid: S.view === 'grid' ? 'true' : 'false', isList: S.view === 'list' ? 'true' : 'false',
+      viewGrid: () => this.setState({ view: 'grid' }), viewList: () => this.setState({ view: 'list' }),
+      gridBtn: S.view === 'grid' ? segOn : segOff, listBtn: S.view === 'list' ? segOn : segOff,
+      cycleMode: () => this.setState({ mode: order[(order.indexOf(S.mode) + 1) % order.length] }),
+      exitFocus: () => this.setState({ mode: 'normal' }),
+      modeName: modeNames[mode], modeAria: 'Chế độ viết, đang là ' + modeNames[mode],
+      rootKey: (e) => {
+        if (e.key === 'Escape') {
+          if (S.wrap) return this.setState({ wrap: false });
+          if (S.modeMenu) return this.setState({ modeMenu: false });
+          if (S.sel) return this.setState({ sel: null });
+          if (S.find) return this.setState({ find: false });
+          if (S.mode === 'focus1' || S.mode === 'focus2') return this.setState({ mode: 'normal' });
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'h' || e.key === 'H') && isStudio) { e.preventDefault(); this.setState({ find: !S.find }); }
+      },
+      typed: () => { this.setState({ typing: 'editing', sel: null }); clearTimeout(this._t); clearTimeout(this._t2); this._t = setTimeout(() => this.setState({ typing: 'saving' }), 650); this._t2 = setTimeout(() => this.setState({ typing: null }), 1500); },
+      toggleModeMenu: () => this.setState({ modeMenu: !S.modeMenu }),
+      modeMenuOpen: isStudio && S.modeMenu, modeMenuExpanded: S.modeMenu ? 'true' : 'false', modeItems,
+      toggleFind: () => this.setState({ find: !S.find }), findOpen: isStudio && S.find, findPressed: S.find ? 'true' : 'false',
+      findBtn: 'height:34px;padding:0 12px;border:0;border-radius:8px;color:var(--ink);font-size:13px;display:flex;align-items:center;gap:8px;background:' + (S.find ? 'var(--sel)' : 'transparent'),
+      checkSel: (e) => {
+        const s = window.getSelection();
+        if (!s || !s.rangeCount || s.isCollapsed) { if (S.sel) this.setState({ sel: null, wrap: false }); return; }
+        const art = e.currentTarget.closest('article'); if (!art) return;
+        const r = s.getRangeAt(0).getBoundingClientRect(), a = art.getBoundingClientRect();
+        this._range = s.getRangeAt(0).cloneRange();
+        const x = Math.max(8, Math.min(a.width - 260, r.left - a.left + r.width / 2 - 120));
+        this.setState({ sel: { x: Math.round(x), y: Math.round(Math.max(8, r.top - a.top - 46)) }, wrap: false });
+      },
+      selOpen: isStudio && !!sel,
+      selStyle: 'position:absolute;z-index:20;display:flex;gap:2px;padding:4px;background:var(--ink);color:var(--paper);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.22);left:' + (sel ? sel.x : 0) + 'px;top:' + (sel ? sel.y : 0) + 'px',
+      keepSel: (e) => e.preventDefault(),
+      doBold: () => { restore(); document.execCommand('bold'); },
+      doItalic: () => { restore(); document.execCommand('italic'); },
+      toggleWrap: () => this.setState({ wrap: !S.wrap }), wrapOpen: S.wrap, wrapExpanded: S.wrap ? 'true' : 'false', wraps,
+      saveDot: saveMap.d,
+      saveText: saveMap.t, saveIcon: saveMap.i,
+      saveStyle: 'display:flex;align-items:center;gap:7px;font-size:13px;color:' + saveMap.c,
+      saveStyleFooter: 'display:inline-flex;align-items:center;gap:6px;color:' + saveMap.c,
+      isError: saveDemo === 'error',
+      paperStyle: paper,
+      tb: 'width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--ink);display:grid;place-items:center',
+      tbScene: 'width:auto;height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);display:grid;place-items:center;font-family:\'Source Serif 4\',Georgia,serif;font-size:15px;letter-spacing:.2em'
+    };
+  }
+}
+</script>
+</body>
+</html>

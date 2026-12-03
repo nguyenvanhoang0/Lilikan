@@ -1,0 +1,88 @@
+# Lilikan · Bộ chuyển giao thiết kế
+
+- **Tạo lúc** 2026-12-03 17:10 (UTC+07:00)
+- **Ảnh hưởng đến** [AGENTS.md](../../AGENTS.md) và [chỉ đường](../quy-trinh/chi-duong.md) (cột Thiết kế trỏ mã bảng ở đây); phiếu làn B ở [docs/phieu](../phieu/README.md).
+- **Bản sửa của** Không có. Chép từ canvas "Lilikan · Thiết kế UI/UX" (artifact Claude, phiên bản `1796282809-0ee1`, 03/12); canvas vẫn là nơi sửa thiết kế.
+
+Bản để mọi tài khoản AI đọc được thiết kế mà không cần mở canvas. Mỗi bảng có hai dạng:
+
+- `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
+- `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/thiet_ke_sang_van_ban.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
+
+**Nguồn quyết định:** khi bảng và tài liệu khác nhau, theo [A1.2 · Quyết định và lộ trình](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md); các bảng ở trang **Đã ghép vào A0** là bản cũ để tra, A0 là bản hiện hành.
+
+**Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/thiet_ke_sang_van_ban.py`.
+
+## Trang tổng
+
+| Mã | Nội dung | HTML | Văn bản |
+|---|---|---|---|
+| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (259 dòng) |
+| A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (159 dòng) |
+| A6 | A6 · Mô phỏng gợi ý Wiki · chậu mai của ông Bảy · 5 nhân vật, 7 chương · phiên bản + nhóm + gợi ý theo lô · số liệu cần | [html](bang/A6-Mo-phong-goi-y.dc.html) | [md](van-ban/A6-Mo-phong-goi-y.md) (72 dòng) |
+| A7 | A7 · Duyệt Wiki sau Chương · chậu cây vỡ ở Chương 20 · xuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chung, man | [html](bang/A7-Duyet-Wiki-sau-chuong.dc.html) | [md](van-ban/A7-Duyet-Wiki-sau-chuong.md) (78 dòng) |
+| A8 | A8 · Mệnh đề không cần AI · chậu cây Ch.20–22, phù thủy, Đồ ma lệnh · danh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồng, | [html](bang/A8-Menh-de.dc.html) | [md](van-ban/A8-Menh-de.md) (141 dòng) |
+| A9 | A9 · Hồ sơ Wiki · kiểu Hiện đại (sửa tại chỗ, gõ nhanh, dòng thay đổi) và Cổ điển · 8 mục lớn, mục nhỏ tự tạo, khung tài | [html](bang/A9-Ho-so-Wiki.dc.html) | [md](van-ban/A9-Ho-so-Wiki.md) (125 dòng) |
+| A10 | A10 · Trang chọn bộ công cụ · cách viết + 13 gói thể loại, cấu trúc, phát hành xếp lớp · tinh chỉnh 4 phần nền, 10 mô-đun có phụ thuộc | [html](bang/A10-Bo-cong-cu.dc.html) | [md](van-ban/A10-Bo-cong-cu.md) (58 dòng) |
+| A13 | A13 · Phiên bản, nhánh và đăng tải · bản đồ Chương 12 (VI v1–v5 với 12 mốc gộp, nhánh C, EN v1–v3), bản chính chọn hoặc | [html](bang/A13-Phien-ban-va-luong-mo.dc.html) | [md](van-ban/A13-Phien-ban-va-luong-mo.md) (147 dòng) |
+| A14 | A14 · Bộ định dạng vai trò · 11 ký hiệu (" ", nghiêng, - , Tên:, [ ], { }, \| \|, \ \, < >, *…*, / /) gán vai trò, 4 bộ có | [html](bang/A14-Bo-dinh-dang-vai-tro.dc.html) | [md](van-ban/A14-Bo-dinh-dang-vai-tro.md) (50 dòng) |
+| A15 ⚙ | A15 · Soạn Wiki trong Soạn thảo · tab nhãn Wiki, Mục Wiki, Bản thảo / Điền trường, chuyển và sắp xếp mục giữa các khung, | [html](bang/A15-Soan-Wiki.dc.html) | [md](van-ban/A15-Soan-Wiki.md) (150 dòng) |
+| A16 | A16 · Lịch hư cấu · bắt đầu từ “1”; nhiều bộ lịch theo khu vực; mốc thế giới và truyện bắt đầu; Cơ bản / Nâng cao; sự kiện lặp | [html](bang/A16-Lich-hu-cau.dc.html) | [md](van-ban/A16-Lich-hu-cau.md) (299 dòng) |
+| A17 | A17 · Ba trường hợp thời gian · ×100 (nơi chốn), 1 = 100 ngày (lịch), trùng sinh (mạch kể) | [html](bang/A17-Thoi-gian-dac-biet.dc.html) | [md](van-ban/A17-Thoi-gian-dac-biet.md) (69 dòng) |
+| A18 | A18 · Quan hệ Wiki × Wiki v3 · hai mức Cơ bản / Nâng cao · 16 họ, mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốn | [html](bang/A18-Quan-he-Wiki.dc.html) | [md](van-ban/A18-Quan-he-Wiki.md) (147 dòng) |
+
+## Tổng quan
+
+| Mã | Nội dung | HTML | Văn bản |
+|---|---|---|---|
+| A1.0 ⚙ | A1.0 · Mục lục · các trang thiết kế và đầu mục trong từng trang | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (61 dòng) |
+| A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (149 dòng) |
+| A1.2 (bản sao) | A1.2 (bản sao) · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh-ban-sao.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh-ban-sao.md) (142 dòng) |
+| A3 | A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2 | [html](bang/A3-Form-thiet-ke-lai.dc.html) | [md](van-ban/A3-Form-thiet-ke-lai.md) (611 dòng) |
+| A4 | A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F24 · quy tắc | [html](bang/A4-Bo-icon.dc.html) | [md](van-ban/A4-Bo-icon.md) (162 dòng) |
+| A11 | A11 · Các dạng cửa sổ · menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn (bộ duyệt 154 hồ sơ Wiki), bảng lệnh, xác nhận, x | [html](bang/A11-Cac-dang-cua-so.dc.html) | [md](van-ban/A11-Cac-dang-cua-so.md) (108 dòng) |
+| A12 | A12 · Mẫu bộ chọn, bộ lọc · 11 mẫu chọn một (nút đoạn có icon, thẻ, Nhãn: giá trị, thanh nấc, ma trận, ô màu, bậc thang | [html](bang/A12-Mau-bo-chon.dc.html) | [md](van-ban/A12-Mau-bo-chon.md) (92 dòng) |
+| Hệ thiết kế | Hệ thiết kế · token, chữ, thành phần | [html](bang/He-thiet-ke.dc.html) | [md](van-ban/He-thiet-ke.md) (54 dòng) |
+| Trang | Trạng thái & ca khó · lỗi lưu, chỉ đọc, kho trống, khung phụ | [html](bang/Trang-thai.dc.html) | [md](van-ban/Trang-thai.md) (55 dòng) |
+| Ke | Kế thừa từ Altair · giữ, đổi, bỏ | [html](bang/Ke-thua-Altair.dc.html) | [md](van-ban/Ke-thua-Altair.md) (102 dòng) |
+
+## Đối chiếu lưu ý repo
+
+| Mã | Nội dung | HTML | Văn bản |
+|---|---|---|---|
+| R1 | Đối chiếu thiết kế với lưu ý trong repo · đã sửa, đạt, còn mở | [html](bang/R1-Doi-chieu-luu-y.dc.html) | [md](van-ban/R1-Doi-chieu-luu-y.md) (44 dòng) |
+
+## Luồng điều hướng
+
+| Mã | Nội dung | HTML | Văn bản |
+|---|---|---|---|
+| F1 ⚙ | F1 · Sơ đồ điều hướng · từ thanh điều hướng tới từng màn hình, trạng thái và số thao tác | [html](bang/F1-So-do-dieu-huong.dc.html) | [md](van-ban/F1-So-do-dieu-huong.md) (82 dòng) |
+| F2 ⚙ | F2 · Luồng thao tác chức năng · 79 chức năng, đường vào từng bước, hướng sửa | [html](bang/F2-Luong-thao-tac.dc.html) | [md](van-ban/F2-Luong-thao-tac.md) (28 dòng) |
+| F3 ⚙ | F3 · Ma trận tạo, xem, sửa, xóa · 24 loại dữ liệu, thao tác còn thiếu và nơi đã thiết kế | [html](bang/F3-Ma-tran-CRUD.dc.html) | [md](van-ban/F3-Ma-tran-CRUD.md) (32 dòng) |
+| F4 ⚙ | F4 · Mật độ màn hình · màn ngợp nút, ngợp chữ ở A0 và các bảng chưa ghép | [html](bang/F4-Mat-do-man-hinh.dc.html) | [md](van-ban/F4-Mat-do-man-hinh.md) (48 dòng) |
+| F5 ⚙ | F5 · Nhóm việc · việc còn lại gom theo chỗ làm, xếp theo lô (15 nhóm) | [html](bang/F5-Nhom-viec.dc.html) | [md](van-ban/F5-Nhom-viec.md) (214 dòng) |
+| F6 ⚙ | F6 · Phần chạm dữ liệu · đối chiếu tài liệu; mọi mục thiếu đã có thiết kế ở F7, F8 | [html](bang/F6-Du-lieu-chua-thiet-ke.dc.html) | [md](van-ban/F6-Du-lieu-chua-thiet-ke.md) (41 dòng) |
+| F7 ⚙ | F7 · Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển kho · quyết định 02/12 | [html](bang/F7-Xoa-Quyen-gop-ho-so.dc.html) | [md](van-ban/F7-Xoa-Quyen-gop-ho-so.md) (191 dòng) |
+| F8 ⚙ | F8 · Các ca dữ liệu còn lại · đánh số theo loại Chương, xóa Chương, gỡ quan hệ, bỏ lịch, nhập tệp | [html](bang/F8-Ca-du-lieu-con-lai.dc.html) | [md](van-ban/F8-Ca-du-lieu-con-lai.md) (116 dòng) |
+| F9 ⚙ | F9 · Thư viện chức năng · thống kê sử dụng, gửi về trang quản lý, nhật ký cá nhân | [html](bang/F9-Thu-vien-chuc-nang.dc.html) | [md](van-ban/F9-Thu-vien-chuc-nang.md) (90 dòng) |
+
+## Đã ghép vào A0
+
+| Mã | Nội dung | HTML | Văn bản |
+|---|---|---|---|
+| A5 | A5 · Wiki × Timeline · trạng thái, quan hệ, người biết theo mốc · góc nhìn Sự thật / Độc giả / POV / nhân vật · chạy thử · đã ghép vào A0 | [html](bang/A5-Wiki-x-Timeline.dc.html) | [md](van-ban/A5-Wiki-x-Timeline.md) (149 dòng) |
+| Main ⚙ | Vỏ ứng dụng bản đầu · Thư viện kiểu Tủ sách đã thành tùy chọn trong A0 (giữ làm lịch sử) | [html](bang/Main.dc.html) | [md](van-ban/Main.md) (71 dòng) |
+| L1 ⚙ | Vỏ ứng dụng tùy chỉnh · thiết lập đã chuyển vào Cài đặt của A0 (giữ làm bản xem trước) (chạy thử) | [html](bang/L1-Vo-tuy-chinh.dc.html) | [md](van-ban/L1-Vo-tuy-chinh.md) (7 dòng) |
+| L2 ⚙ | Soạn thảo nhiều tab · đã ghép vào A0 (tab, 5 bố cục, khung Chính / Phụ / Tài liệu) (chạy thử) | [html](bang/L2-Studio-nhieu-tab.dc.html) | [md](van-ban/L2-Studio-nhieu-tab.md) (21 dòng) |
+| Quy tắc bố cục | Quy tắc bố cục · thanh, vai trò khung, tab, chủ đề, kiểu trình bày, ngôn ngữ (thiết lập đã vào Cài đặt của A0) | [html](bang/L3-Quy-tac-bo-cuc.dc.html) | [md](van-ban/L3-Quy-tac-bo-cuc.md) (137 dòng) |
+| T1 ⚙ | Bộ công cụ soạn thảo · đã ghép đủ vào A0 (thanh định dạng, Thêm có ghim, lưới Công cụ nâng cao) | [html](bang/T1-Bo-cong-cu.dc.html) | [md](van-ban/T1-Bo-cong-cu.md) (32 dòng) |
+| T2 | Quy tắc bộ công cụ · tầng lệnh, ma trận, thu gọn, ghim, bàn phím | [html](bang/T2-Quy-tac-bo-cong-cu.dc.html) | [md](van-ban/T2-Quy-tac-bo-cong-cu.md) (97 dòng) |
+| Cột công cụ ⚙ | Cột công cụ · đã ghép đủ vào A0 (ray, Bản thảo phụ, Timeline cột, Wiki theo thẻ, Thêm công cụ) | [html](bang/T3-Cot-cong-cu.dc.html) | [md](van-ban/T3-Cot-cong-cu.md) (41 dòng) |
+| T4 | Quy tắc cột công cụ · 7 bảng, Timeline cột, phím tắt, cập nhật tài liệu | [html](bang/T4-Quy-tac-cot-cong-cu.dc.html) | [md](van-ban/T4-Quy-tac-cot-cong-cu.md) (57 dòng) |
+| P10 ⚙ | P10 · Cài đặt bản trước · đã làm sạch vào A0 Trang tổng (chạy thử) | [html](bang/P10-Cai-dat.dc.html) | [md](van-ban/P10-Cai-dat.md) (32 dòng) |
+| P10b | Danh mục cài đặt · nguyên tắc, khóa, nơi lưu, mốc, cập nhật tài liệu | [html](bang/P10b-Danh-muc-cai-dat.dc.html) | [md](van-ban/P10b-Danh-muc-cai-dat.md) (74 dòng) |
+
+## Còn lại
+
+- Ảnh PNG từng bảng (cho AI đọc ảnh): chụp bằng trình xem canvas; làm khi cần, kèm ở `anh/`.
+- Bảng `A1-2-…-ban-sao` là bản sao làm việc của A1.2; khi khác nhau, theo bản chính.

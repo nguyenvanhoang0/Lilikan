@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Kế thừa từ Altair</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+
+<div style="font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;background:#F4EFE3;color:#2C332A;min-height:2600px">
+<div style="max-width:1280px;margin:0 auto;padding:64px 64px 96px;display:flex;flex-direction:column;gap:64px">
+
+<header>
+  <p style="margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#5C6558;font-weight:600">Đọc lại hai bản Altair · Writing Studio v2.4.1 và Altair Soạn thảo</p>
+  <h1 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:48px;line-height:1.12">Kế thừa gì, sửa gì, bỏ gì</h1>
+  <p style="margin:18px 0 0;max-width:820px;font-size:16px;line-height:1.65;color:#3d453a">Hai bản mẫu Altair đã giải đúng nhiều bài toán của vùng viết. Lilikan giữ những mẫu phục vụ lời hứa “mở là viết ngay” và bảo toàn bản thảo, đổi những phần gắn với Git hay dữ liệu giả, và bỏ phần trang trí đã bị rà soát chỉ ra là che điều hướng. Mỗi mục ghi nguồn, nơi đặt trong Lilikan và mốc giao.</p>
+</header>
+
+<!-- ICON -->
+<section aria-labelledby="h-icon" style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center">
+  <div>
+    <h2 id="h-icon" style="margin:0 0 8px;font-size:22px;font-weight:600">Biểu tượng tạm: chữ L</h2>
+    <p style="margin:0;font-size:14px;line-height:1.65;color:#3d453a">Chữ L có chân (serif của vùng viết) trên nền xanh rêu, một chấm đất nung ở chân chữ như điểm con trỏ đang chờ viết. Thay ngôi sao ✦ của Altair. Dùng cho rail, ô ứng dụng Windows và favicon cho đến khi có bộ nhận diện chính thức theo hồ sơ 07.</p>
+  </div>
+  <div style="display:flex;align-items:flex-end;gap:36px;flex-wrap:wrap">
+    <sc-for list="{{iconSizes}}" as="s" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div role="img" aria-label="Biểu tượng Lilikan" style="{{s.tile}}"><span style="{{s.glyph}}">L</span><span aria-hidden="true" style="{{s.dot}}"></span></div>
+        <span style="font-size:12px;color:#5C6558">{{s.label}}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px;background:#19231F;padding:12px 18px;border-radius:14px">
+        <div role="img" aria-label="Biểu tượng Lilikan trên nền tối" style="position:relative;width:40px;height:40px;border-radius:11px;background:#2D4034;border:1px solid rgba(235,245,234,.2);display:grid;place-items:center"><span style="font-family:'Source Serif 4',Georgia,serif;font-size:27px;line-height:1;color:#F3EFE3;margin-top:-2px">L</span><span aria-hidden="true" style="position:absolute;left:25px;bottom:9px;width:5px;height:5px;border-radius:50%;background:#E0AE8A"></span></div>
+        <span style="font-family:'Source Serif 4',Georgia,serif;font-size:20px;letter-spacing:.2em;color:#E7EFE8">LILIKAN</span>
+      </div>
+      <span style="font-size:12px;color:#5C6558">Kèm chữ, nền tối</span>
+    </div>
+  </div>
+</section>
+
+<!-- GIỮ LẠI -->
+<section aria-labelledby="h-keep">
+  <h2 id="h-keep" style="margin:0 0 6px;font-size:22px;font-weight:600">Giữ lại · mười hai mẫu có hình</h2>
+  <p style="margin:0 0 28px;font-size:14px;color:#5C6558">Khung xám nhạt là phần xem trước; chữ bên dưới nói vì sao nó hợp với Lilikan.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 36px">
+
+    <!-- 1 chế độ -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-start">
+        <div role="menu" aria-label="Chế độ viết" style="width:260px;background:#FFFAEE;border:1px solid rgba(44,51,42,.16);border-radius:12px;padding:6px;box-shadow:0 10px 28px rgba(43,64,46,.12)">
+          <div role="menuitemradio" aria-checked="true" style="padding:9px 11px;border-radius:8px;background:#E6E2D0"><div style="font-size:13px;font-weight:600">Bình thường</div><div style="font-size:12px;color:#5C6558;margin-top:2px">Điều hướng, công cụ, trạng thái</div></div>
+          <div role="menuitemradio" aria-checked="false" style="padding:9px 11px"><div style="font-size:13px;font-weight:600">Đơn giản</div><div style="font-size:12px;color:#5C6558;margin-top:2px">Giữ menu, thu cột công cụ</div></div>
+          <div role="menuitemradio" aria-checked="false" style="padding:9px 11px"><div style="font-size:13px;font-weight:600">Tập trung 1</div><div style="font-size:12px;color:#5C6558;margin-top:2px">Trang giấy và thanh định dạng</div></div>
+          <div role="menuitemradio" aria-checked="false" style="padding:9px 11px"><div style="font-size:13px;font-weight:600">Tập trung 2</div><div style="font-size:12px;color:#5C6558;margin-top:2px">Chỉ trang giấy, nút mở công cụ</div></div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Menu chế độ có mô tả một dòng</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">v2.4.1 · P04</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Người viết chọn bằng hệ quả, không phải đoán tên. Thay cho nút xoay vòng ở bản đầu của Lilikan. Esc luôn đưa về Bình thường.</p>
+    </article>
+
+    <!-- 2 thanh nổi vùng chọn -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;position:relative">
+        <p style="margin:56px 0 0;font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.75;color:#2C332A">Cô gấp <span style="background:rgba(60,98,79,.24)">lá thư làm tư</span> rồi nhét vào túi áo.</p>
+        <div role="toolbar" aria-label="Công cụ vùng chọn" style="position:absolute;left:44px;top:18px;display:flex;gap:2px;padding:4px;background:#2C332A;color:#FFFAEE;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.2);font-size:12.5px">
+          <span style="padding:6px 9px;font-weight:700">Đậm</span><span style="padding:6px 9px;font-style:italic">Nghiêng</span><span style="width:1px;background:rgba(255,250,238,.3);margin:5px 2px"></span><span style="padding:6px 9px;background:rgba(255,255,255,.18);border-radius:7px">Ngoặc ▾</span>
+        </div>
+        <div role="menu" aria-label="Bao vùng chọn" style="position:absolute;left:150px;top:118px;width:190px;background:#FFFAEE;border:1px solid rgba(44,51,42,.16);border-radius:10px;padding:5px;font-size:12.5px;box-shadow:0 10px 24px rgba(43,64,46,.14)">
+          <sc-for list="{{wraps}}" as="w" hint-placeholder-count="5"><div style="display:flex;justify-content:space-between;padding:5px 8px"><span>{{w.n}}</span><span style="font-family:'Source Serif 4',Georgia,serif;color:#3C624F">{{w.k}}</span></div></sc-for>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Thanh nổi khi bôi đen, bao bằng dấu ngoặc</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">v2.4.1 + Soạn thảo · P04 · gắn cảnh khi Timeline bật, Wiki khi mô-đun Wiki bật</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Lệnh đặt sát chữ đang chọn. Dấu ngoặc kép cong và « » hợp văn thoại tiếng Việt. Nút giữ vùng chọn khi bấm (chặn mousedown) để định dạng không làm mất chữ đang chọn.</p>
+    </article>
+
+    <!-- 3 trạng thái lưu hình khác nhau -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:26px 28px;min-height:250px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:16px;font-size:13.5px">
+        <span style="display:flex;align-items:center;gap:10px;color:#3C624F"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:#3C624F"></span>Đã lưu trên máy · 11:42</span>
+        <span style="display:flex;align-items:center;gap:10px;color:#5C6558"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;border:2px solid #5C6558;box-sizing:border-box"></span>Đang sửa…</span>
+        <span style="display:flex;align-items:center;gap:10px;color:#41566B"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:#41566B;opacity:.55"></span>Đang lưu…</span>
+        <span style="display:flex;align-items:center;gap:10px;color:#A83A2A;font-weight:600"><span aria-hidden="true" style="width:9px;height:9px;border-radius:2px;background:#A83A2A"></span>Chưa lưu được · chưa ghi vào máy</span>
+        <span style="display:flex;align-items:center;gap:10px;color:#2C332A"><span aria-hidden="true" style="width:8px;height:8px;background:#2C332A;transform:rotate(45deg)"></span>Chỉ đọc · bản đã đăng</span>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Chấm trạng thái khác cả hình lẫn màu</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · thanh trên và chân P04</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Tròn đặc, vòng rỗng, vuông, thoi: phân biệt được cả khi mù màu và ở chủ đề tương phản. Tách “Đang sửa” khỏi “Đang lưu” để người viết biết máy đã nhận chữ hay chưa.</p>
+    </article>
+
+    <!-- 4 một banner theo thứ tự ưu tiên -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;justify-content:center">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #A83A2A;border-radius:10px;background:#FBE9E3;color:#2C332A;font-size:12.5px;line-height:1.45"><span style="color:#A83A2A;font-weight:700">1</span><span style="flex:1"><strong>Chưa lưu được.</strong> Chữ vừa viết vẫn ở trên màn hình.</span><span style="padding:4px 9px;border-radius:7px;background:#3C624F;color:#fff;font-weight:600">Thử lại</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(44,51,42,.25);border-radius:10px;background:#FFFAEE;font-size:12.5px;line-height:1.45;opacity:.7"><span style="font-weight:700">2</span><span style="flex:1">Đang mở bản đã đăng · chỉ đọc</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(44,51,42,.25);border-radius:10px;background:#FFFAEE;font-size:12.5px;line-height:1.45;opacity:.5"><span style="font-weight:700">3</span><span style="flex:1">Đang sửa ở khung khác</span></div>
+        <p style="margin:4px 0 0;font-size:12px;color:#5C6558">Chỉ mục ưu tiên cao nhất hiện ra; các mục dưới chờ.</p>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Một banner, một việc cần làm</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · trên vùng viết P04</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Altair xếp xung đột › khóa › lỗi lưu › ngoại tuyến. Lilikan đổi thứ tự thành lỗi ghi › chỉ đọc › quyền sửa ở khung khác, vì mất chữ là hậu quả nặng nhất.</p>
+    </article>
+
+    <!-- 5 trang giấy -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:18px;min-height:250px;box-sizing:border-box">
+        <div style="position:relative;background:#FFFAEE;border:1px solid rgba(44,51,42,.14);border-radius:5px;padding:22px 22px 18px 40px">
+          <span aria-hidden="true" style="position:absolute;left:14px;top:62px;width:4px;height:54px;border-radius:3px;background:#3C624F"></span>
+          <span aria-hidden="true" style="position:absolute;left:21px;top:92px;width:4px;height:54px;border-radius:3px;background:#A4572F"></span>
+          <div style="font-size:10.5px;letter-spacing:.16em;color:#3C624F;font-weight:600">CHƯƠNG 12</div>
+          <div style="font-family:'Source Serif 4',Georgia,serif;font-size:22px;margin:2px 0 10px">Cầu Bến Gió</div>
+          <p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:14px;line-height:1.7;text-indent:1.7em">Gió chướng về sớm. <span style="border-bottom:1.5px dotted #3C624F">Hạnh</span> nghe tiếng tre gõ vào nhau.<sup style="display:inline-grid;place-items:center;width:14px;height:14px;margin-left:2px;border-radius:50%;background:#F1E2C6;color:#8F5409;font:600 9px 'Segoe UI Variable Text','Segoe UI',sans-serif">1</sup></p>
+          <p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:14px;line-height:1.7;text-indent:1.7em">Ông Sáu đứng đợi ở đầu cầu.</p>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Trang giấy văn xuôi</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Cả hai · P04 · thụt đầu dòng, nhãn Chương, số ghi chú: Soạn thảo · vạch cảnh, gạch chấm Wiki: khi Timeline, Wiki bật</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Thụt đầu dòng 1,7em và nhãn Chương nhỏ trên tiêu đề cho cảm giác bản thảo thật. Vạch màu ở lề cho thấy cảnh chồng lấn mà không chen vào chữ; từ khóa Wiki là điểm mở trực tiếp như rà soát mục 6 yêu cầu.</p>
+    </article>
+
+    <!-- 6 tìm thay -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;justify-content:center">
+        <div style="width:300px;background:#FFFAEE;border:1px solid rgba(44,51,42,.16);border-radius:12px;padding:8px;font-size:12.5px">
+          <div style="display:flex;gap:6px"><span style="flex:1;border:1px solid rgba(44,51,42,.35);border-radius:8px;padding:7px 9px">gió</span><span style="border:1px solid rgba(44,51,42,.16);border-radius:8px;padding:7px 9px">Kế</span></div>
+          <div style="display:flex;gap:6px;margin-top:6px"><span style="flex:1;border:1px solid rgba(44,51,42,.16);border-radius:8px;padding:7px 9px;color:#5C6558">Thay bằng…</span><span style="border:1px solid rgba(44,51,42,.16);border-radius:8px;padding:7px 9px">Xem trước</span></div>
+          <div style="font-size:11px;letter-spacing:.1em;color:#5C6558;font-weight:600;margin:10px 4px 4px">3 KẾT QUẢ TRONG BẢN ĐANG SỬA</div>
+          <div style="padding:5px 4px;color:#3d453a"><mark style="background:#E6D3B0;color:#2C332A">Gió</mark> chướng về sớm hơn…</div>
+          <div style="padding:5px 4px;color:#3d453a">…đầu cầu Bến <mark style="background:#E6D3B0;color:#2C332A">Gió</mark>, không ai biết</div>
+          <div style="padding:5px 4px;color:#3d453a">…tiếng <mark style="background:#E6D3B0;color:#2C332A">gió</mark> qua rặng tre</div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Tìm có đoạn trích, thay có xem trước</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · Ctrl+F / Ctrl+H trong P04</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Đoạn trích giúp chọn đúng chỗ khi tên gần nhau. Không thay gì khi chưa xác nhận; Thay tất cả nêu số mục và hoàn tác được một lượt (ED, hồ sơ giao diện §5).</p>
+    </article>
+
+    <!-- 7 rời đi khi chưa lưu -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;justify-content:center;align-items:center">
+        <div role="dialog" aria-label="Thay đổi chưa ghi vào máy" style="width:310px;background:#FFFAEE;border:1px solid rgba(44,51,42,.2);border-radius:12px;padding:16px;box-shadow:0 14px 36px rgba(43,64,46,.16)">
+          <div style="font-size:14.5px;font-weight:600">Còn chữ chưa ghi vào máy</div>
+          <p style="margin:6px 0 12px;font-size:12.5px;line-height:1.5;color:#3d453a">Rời đi lúc này có thể mất đoạn vừa viết.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px"><span style="padding:7px 11px;border-radius:8px;background:#3C624F;color:#fff;font-weight:600">Ở lại viết</span><span style="padding:7px 11px;border-radius:8px;border:1px solid rgba(44,51,42,.2)">Thử lưu ngay</span><span style="padding:7px 11px;border-radius:8px;border:1px solid rgba(44,51,42,.2)">Lưu xong rồi rời</span></div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Chặn rời đi khi chưa ghi bền</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · khi đổi Doc, về Thư viện, đóng app</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Đúng hợp đồng “chốt IME và lưu thành công trước khi chuyển”. Lựa chọn an toàn đứng đầu và nhận focus; không có nút “Bỏ thay đổi”.</p>
+    </article>
+
+    <!-- 8 ghi ý nhanh -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;justify-content:center;align-items:center">
+        <div style="width:300px;background:#FFFAEE;border:1px solid rgba(44,51,42,.2);border-radius:12px;padding:14px;box-shadow:0 14px 36px rgba(43,64,46,.14);font-size:12.5px">
+          <div style="font-size:14.5px;font-weight:600;margin-bottom:8px">Ghi ý nhanh</div>
+          <div style="border:1px solid rgba(44,51,42,.35);border-radius:8px;padding:9px;min-height:54px;color:#5C6558">Một dòng cũng đủ</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span style="color:#5C6558">Gắn với Chương 12 · bỏ được</span><span style="padding:7px 11px;border-radius:8px;background:#3C624F;color:#fff;font-weight:600">Lưu và quay lại</span></div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Ghi ý rồi trả con trỏ về chỗ cũ</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · P04 cột công cụ, Alt+I sau khi thử với Telex/VNI · lưu tự do; P05 thuộc mô-đun Ý tưởng</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Nội dung trước, nơi gắn là gợi ý có thể bỏ. Sau khi lưu, vùng chọn và con trỏ trong bản thảo được khôi phục, nên mạch viết không đứt.</p>
+    </article>
+
+    <!-- 9 khung phụ 60:40 -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:18px;min-height:250px;box-sizing:border-box;display:flex;gap:0">
+        <div style="flex:60;background:#FFFAEE;border:1px solid rgba(44,51,42,.14);border-radius:5px;padding:14px;font-family:'Source Serif 4',Georgia,serif;font-size:13px;line-height:1.6">Ông Sáu đứng đợi ở đầu cầu từ lúc nào, không ai biết…</div>
+        <div role="separator" aria-label="Chia tỷ lệ, 60" aria-orientation="vertical" style="flex:0 0 14px;display:flex;align-items:center;justify-content:center"><span style="width:5px;height:40px;border-radius:5px;background:#3C624F"></span></div>
+        <div style="flex:40;background:#FFFAEE;border:1px solid rgba(44,51,42,.14);border-radius:5px;padding:14px;font-size:12px;line-height:1.55">
+          <div style="display:flex;justify-content:space-between;color:#5C6558;margin-bottom:8px"><span>Đổi bên</span><span style="font-weight:600;color:#2C332A">60 : 40</span><span>✕</span></div>
+          <div style="font-family:'Source Serif 4',Georgia,serif;font-size:16px">Ông Sáu</div><div style="color:#5C6558">Nhân vật · chỉ đọc</div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Hai tài liệu cạnh nhau, chia bằng tay nắm</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">v2.4.1 · khung phụ P04 · mức Nâng cao của Soạn thảo</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">60:40 khởi điểm, giới hạn 50–75, kéo được hoặc dùng phím ← →, đổi bên không đổi bản giữ quyền sửa. Dưới 950 px chuyển thành hai tab “Bản đang viết / Tài liệu phụ”.</p>
+    </article>
+
+    <!-- 10 bản ngôn ngữ chưa có -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;justify-content:center;align-items:center">
+        <div style="width:310px;text-align:center;border:1px dashed #5C6558;border-radius:12px;padding:22px 18px;background:#F4EFE3">
+          <div style="font-family:'Source Serif 4',Georgia,serif;font-size:19px">Chương 12 chưa có bản EN</div>
+          <p style="margin:6px 0 12px;font-size:12.5px;line-height:1.5;color:#3d453a">Bản VI là nguồn. Lilikan không sửa nhầm sang bản khác.</p>
+          <div style="display:flex;justify-content:center;gap:6px;font-size:12.5px"><span style="padding:7px 11px;border-radius:8px;background:#3C624F;color:#fff;font-weight:600">Tạo bản EN từ VI</span><span style="padding:7px 11px;border-radius:8px;border:1px solid rgba(44,51,42,.2)">Về bản VI</span></div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Bản dịch còn thiếu là một trạng thái, không phải trang trống</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · Phiên bản &amp; bản dịch · bước 10</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Khớp hồ sơ 04: bản dịch là Doc riêng có mốc nguồn. Đổi ngôn ngữ giao diện không bao giờ đổi ngôn ngữ tài liệu.</p>
+    </article>
+
+    <!-- 11 chân trang -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:18px;align-items:center">
+        <div style="display:flex;align-items:center;gap:14px;padding:7px 16px;border:1px solid rgba(44,51,42,.16);border-radius:999px;background:#FFFAEE;font-size:12.5px;color:#3d453a;font-variant-numeric:tabular-nums"><span><strong>1.284</strong> tiếng</span><span><strong>4</strong> đoạn</span><span style="color:#3C624F">● Đã lưu</span></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:7px 8px 7px 16px;border:1px solid rgba(44,51,42,.16);border-radius:999px;background:#FFFAEE;font-size:12.5px;color:#3d453a;font-variant-numeric:tabular-nums"><span><strong>1.284</strong> tiếng</span><span style="color:#3C624F">● Đã lưu</span><span style="padding:5px 10px;border-radius:999px;border:1px solid rgba(44,51,42,.2);color:#2C332A">Thoát tập trung <span style="font-size:11px;color:#5C6558">Esc</span></span></div>
+        <span style="font-size:12px;color:#5C6558">Bình thường / Tập trung</span>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Chân trang mang luôn lối thoát tập trung</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · chân P04</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Khi mọi thanh khác đã ẩn, chân trang vẫn giữ số đếm, trạng thái lưu và nút thoát ở cùng một chỗ dễ tìm, sửa lỗi “điều hướng khó tìm trong Tập trung” của Altair Electron.</p>
+    </article>
+
+    <!-- 12 khôi phục hai bước -->
+    <article>
+      <div style="background:#EAE4D3;border-radius:12px;padding:22px;min-height:250px;box-sizing:border-box;display:flex;gap:12px;align-items:center">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px">
+          <div style="padding:8px 10px;border-radius:8px;background:#FFFAEE;border:2px solid #3C624F"><strong>11:42 · tự lưu</strong><div style="color:#5C6558">Hiện tại</div></div>
+          <div style="padding:8px 10px;border-radius:8px;background:#FFFAEE;border:1px solid rgba(44,51,42,.16)"><strong>Hôm qua · “Xong cảnh cầu”</strong><div style="color:#5C6558">Mốc bạn đặt</div></div>
+        </div>
+        <div style="flex:1.2;font-size:12px;line-height:1.5">
+          <div style="padding:8px 10px;border-radius:8px;background:#FFFAEE;border:1px solid rgba(44,51,42,.16)"><span style="display:block;background:#FBE9E3;color:#A83A2A;padding:1px 4px">− Gió về sớm.</span><span style="display:block;background:#E3EEE5;color:#2C6642;padding:1px 4px">+ Gió chướng về sớm hơn mọi năm.</span></div>
+          <div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#A83A2A;color:#fff;font-weight:600;text-align:center">Xác nhận khôi phục</div>
+          <div style="margin-top:6px;color:#5C6558">Bản hiện tại được giữ thành mốc “trước khi khôi phục”.</div>
+        </div>
+      </div>
+      <h3 style="margin:16px 0 4px;font-size:15px;font-weight:600">Khôi phục hai bước, luôn giữ bản hiện tại</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#A4572F;font-weight:600">Soạn thảo · P04.2 Lịch sử / Phục hồi Doc · phục hồi thuộc Phiên bản và nhánh</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6;color:#3d453a">Danh sách mốc bên trái, khác biệt bên phải (mẫu danh sách–chi tiết). Bấm lần đầu nút đổi thành lời xác nhận; không có gì bị ghi đè âm thầm.</p>
+    </article>
+  </div>
+</section>
+
+<!-- HÀNH VI -->
+<section aria-labelledby="h-beh">
+  <h2 id="h-beh" style="margin:0 0 6px;font-size:22px;font-weight:600">Giữ lại · hành vi không nhìn thấy</h2>
+  <p style="margin:0 0 18px;font-size:14px;color:#5C6558">Những chi tiết mã nguồn Altair đã làm đúng, nên ghi thẳng vào tiêu chí nghiệm thu.</p>
+  <div role="table" aria-label="Hành vi kế thừa" style="border-top:1px solid rgba(44,51,42,.16)">
+    <sc-for list="{{behaviors}}" as="b" hint-placeholder-count="10">
+      <div role="row" style="display:grid;grid-template-columns:300px minmax(0,1fr) 170px;gap:24px;padding:13px 4px;border-bottom:1px solid rgba(44,51,42,.16);font-size:14px;line-height:1.55"><span role="cell" style="font-weight:600">{{b.t}}</span><span role="cell" style="color:#3d453a">{{b.d}}</span><span role="cell" style="color:#A4572F;font-size:12.5px;font-weight:600">{{b.s}}</span></div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- SỬA / BỎ -->
+<section aria-labelledby="h-drop" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px">
+  <div>
+    <h2 id="h-drop" style="margin:0 0 6px;font-size:22px;font-weight:600">Đổi khi mang sang</h2>
+    <p style="margin:0 0 16px;font-size:14px;color:#5C6558">Ý tốt, nhưng cách làm trong Altair không khớp nghiệp vụ Lilikan.</p>
+    <sc-for list="{{adapt}}" as="a" hint-placeholder-count="5">
+      <div style="padding:12px 0;border-bottom:1px solid rgba(44,51,42,.16);font-size:13.5px;line-height:1.55"><div><span style="color:#5C6558;text-decoration:line-through">{{a.from}}</span> → <strong>{{a.to}}</strong></div><div style="color:#3d453a;margin-top:3px">{{a.why}}</div></div>
+    </sc-for>
+  </div>
+  <div>
+    <h2 style="margin:0 0 6px;font-size:22px;font-weight:600">Bỏ</h2>
+    <p style="margin:0 0 16px;font-size:14px;color:#5C6558">Không đưa vào Lilikan, kể cả bản mẫu.</p>
+    <sc-for list="{{drop}}" as="d" hint-placeholder-count="6">
+      <div style="padding:12px 0;border-bottom:1px solid rgba(44,51,42,.16);font-size:13.5px;line-height:1.55"><strong>{{d.t}}</strong><div style="color:#3d453a;margin-top:3px">{{d.why}}</div></div>
+    </sc-for>
+  </div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const icon = (px, label) => {
+      const r = Math.round(px * 0.27), f = Math.round(px * 0.68), d = Math.max(3, Math.round(px * 0.12));
+      return {
+        label,
+        tile: 'position:relative;width:' + px + 'px;height:' + px + 'px;border-radius:' + r + 'px;background:#233D32;display:grid;place-items:center',
+        glyph: "font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:" + f + 'px;line-height:1;color:#F3EFE3;margin-top:-' + Math.round(px * 0.05) + 'px',
+        dot: 'position:absolute;left:' + Math.round(px * 0.62) + 'px;bottom:' + Math.round(px * 0.22) + 'px;width:' + d + 'px;height:' + d + 'px;border-radius:50%;background:#E0AE8A'
+      };
+    };
+    const iconSizes = [icon(96, 'Ô ứng dụng · 96'), icon(48, 'Rail · 48'), icon(32, 'Thanh tác vụ · 32'), icon(20, 'Favicon · 20')];
+    const wraps = [['Ngoặc kép', '“ … ”'], ['Ngoặc chữ', '« … »'], ['Ngoặc tròn', '( … )'], ['Ngoặc vuông', '[ … ]'], ['Ngoặc nhọn', '{ … }']].map(w => ({ n: w[0], k: w[1] }));
+    const behaviors = [
+      ['Esc đóng theo tầng', 'Menu bao ngoặc → hộp thoại → menu chế độ → menu thêm → công cụ đang mở tạm → thoát tập trung. Không bao giờ nhảy hai tầng một lúc.', 'v2.4.1'],
+      ['Hộp thoại giữ focus và trả về nơi gọi', 'Tab vòng trong hộp thoại; đóng xong focus về nút đã mở nó. Ghi ý nhanh thì khôi phục vùng chọn trong bản thảo.', 'Cả hai'],
+      ['Nút định dạng không cướp vùng chọn', 'Chặn mousedown trên thanh định dạng và thanh nổi, lưu lại Range khi selection đổi, khôi phục trước khi chạy lệnh.', 'Cả hai'],
+      ['Viền focus tách khỏi màu nhấn', 'Altair Soạn thảo dùng xanh dương #1D5FD0 riêng cho focus. Lilikan áp dụng để focus không lẫn với trạng thái “đang chọn” màu rêu.', 'Soạn thảo'],
+      ['Đánh dấu mà không sửa văn bản', 'Tô từ lặp, kết quả tìm, từ khóa Wiki bằng CSS Custom Highlight; nội dung, neo và undo không bị chạm.', 'v2.4.1'],
+      ['Phân tích nền tách khỏi kiểm tra theo yêu cầu', 'Đếm và tỷ lệ chạy nền, nhẹ; kiểm tra nhất quán chỉ chạy khi người viết bấm, có giờ chạy và không tự phê duyệt.', 'v2.4.1'],
+      ['Tài liệu tham chiếu đọc như trang giấy', 'Wiki, cảnh, chương tham chiếu mở như một trang tài liệu chỉ đọc, không phải bảng điều khiển hay chồng thẻ.', 'v2.4.1'],
+      ['Rail tự gộp mục hiếm khi màn thấp', 'Dưới 720 px chiều cao, mục ít dùng gộp vào nút “Thêm”, không cuộn rail. Chú giải hiện cả khi focus bằng phím.', 'Soạn thảo'],
+      ['Thanh trên mờ đi trong Tập trung', 'Giảm độ đậm còn 70%, hiện lại khi rê chuột hoặc focus vào; vẫn thấy được đường về.', 'Soạn thảo'],
+      ['Tôn trọng giảm chuyển động', 'prefers-reduced-motion tắt mọi hiệu ứng chạy và cuộn mượt.', 'Soạn thảo']
+    ].map(b => ({ t: b[0], d: b[1], s: b[2] }));
+    const adapt = [
+      { from: 'Lưu cục bộ → commit → push → khóa', to: 'Đã lưu trên máy → Xong nháp → Đã đăng', why: 'Lưu SQLite trên máy; Git, đồng bộ là đề án riêng, làm sau. Khóa sửa đến từ bản đã đăng hoặc quyền sửa ở khung khác, không từ push.' },
+      { from: 'Đếm “từ” theo khoảng trắng', to: '“Số tiếng” cho tiếng Việt', why: 'Hồ sơ giao diện §8: chỉ ghi “Số từ” khi có cách phân tách đã kiểm.' },
+      { from: 'Màn S00 “Chưa chọn truyện nào”', to: 'Tạo nháp không cần Truyện', why: 'Quyết định C01: Doc có thể ở Thư viện trước khi thuộc Truyện hay thành Chương.' },
+      { from: 'Chọn bản thảo bằng lưới thẻ trong hộp thoại', to: 'Danh sách trong Thư viện + Gần đây', why: 'Rà soát mục 6: mục danh sách là điểm mở trực tiếp; hộp thoại chỉ cho Chuyển Chương nhanh.' },
+      { from: 'Gắn cảnh / Wiki qua hộp thoại riêng', to: 'Chọn trong khung danh sách cạnh bản thảo', why: 'v2.4.1 đã tự sửa theo hướng này; Lilikan giữ hướng mới khi Timeline/Wiki được giao.' }
+    ];
+    const drop = [
+      { t: 'Nền đồi, cây và mặt trời', why: 'Rà soát lịch sử: nền rộng che ranh giới giữa mặt làm việc, điều hướng và lớp nổi.' },
+      { t: 'Băng “Đã sửa toolbar”, nhãn phiên bản demo', why: 'Rà soát mục 1: ghi chú hướng dẫn quá nổi, đẩy nội dung xuống.' },
+      { t: 'Bộ bắt click dùng closest(\'[data-mode]\')', why: 'Lỗi đã ghi nhận ở v2.4: bắt nhầm body[data-mode], click vào chữ đổi chế độ.' },
+      { t: 'Số liệu minh họa trong Thống kê', why: 'Lilikan chỉ hiện số có nguồn; “chưa đo” khác 0.' },
+      { t: 'Câu cảm hứng xoay vòng ở màn mở đầu', why: 'Mở app đi thẳng vào Viết tiếp. Ý tưởng ghim chỉ hiện khi Hành trình viết bật (HTV-07).' },
+      { t: 'Dock “Xem thử trạng thái” trong sản phẩm', why: 'Giữ ở bản mẫu để rà thiết kế, không đưa vào bản chạy.' }
+    ];
+    return { iconSizes, wraps, behaviors, adapt, drop };
+  }
+}
+</script>
+</body>
+</html>

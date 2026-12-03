@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · A1.2 Quyết định và lộ trình ghép</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{position:relative;display:flex;height:900px;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+:where(.app) button,:where(.app) input{font:inherit;color:inherit}
+:where(.app) button{cursor:pointer}
+.app :focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 4px var(--halo)}
+.app[data-nav=right]{flex-direction:row-reverse}
+.app[data-nav=top]{flex-direction:column}
+.app[data-nav=bottom]{flex-direction:column-reverse}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- navbar ---------- */
+.nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app[data-nav=top] .nav,.app[data-nav=bottom] .nav{flex-direction:row;padding:0 14px}
+.logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app[data-nav=top] .logo,.app[data-nav=bottom] .logo{margin:0 10px 0 0}
+.logo b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1;color:#F3EFE3;margin-top:-2px}
+.logo i{position:absolute;left:24px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#E0AE8A}
+.spring{flex:1 1 auto}
+.nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.nb:hover{background:var(--railHover)}
+.nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.nb[aria-disabled=true]{opacity:.45;cursor:default}
+.nb svg,.ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nbt{display:none;font-size:10.5px;line-height:1.1;text-align:center}
+.app[data-size=l] .nbt{display:block}
+/* ---------- thân, thanh trạng thái ---------- */
+.body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.si.end{margin-left:auto}
+[data-tone=ok]{color:var(--accent)}
+[data-tone=warn]{color:var(--warn)}
+[data-tone=err]{color:var(--errText);font-weight:600}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+[data-tone=warn] .dot{background:transparent;border:2px solid currentColor}
+[data-tone=err] .dot{border-radius:2px}
+/* ---------- khối chung ---------- */
+.kick{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.lead{margin:8px 0 0;max-width:720px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger{border-color:var(--err);color:var(--errText)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+/* ---------- khung chờ ---------- */
+.slot{flex:1;overflow:auto;padding:32px 40px 60px}
+.slotbox{margin-top:24px;max-width:840px;padding:20px 22px;border:1.5px dashed var(--ctl);border-radius:14px;background:var(--surface)}
+.slotbox h2{margin:0 0 4px;font-size:15px}
+.slotbox p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.slotbox ul{margin:0 0 16px;padding-left:20px;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- vùng viết ---------- */
+.wr{flex:1;min-width:0;display:flex;flex-direction:column}
+.wh{flex:0 0 48px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.crumb{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px;border:0;border-radius:6px;background:transparent;font-size:12.5px;white-space:nowrap}
+.chip{height:28px;padding:0 10px;border:1px solid var(--ctl);border-radius:99px;background:var(--surface);font-size:12.5px;white-space:nowrap}
+.desk{flex:1;min-height:0;overflow:auto;background:var(--desk)}
+.pk{margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.later{position:absolute;right:16px;top:60px;width:230px;padding:12px 14px;border:1.5px dashed var(--ctl);border-radius:12px;background:var(--surface);font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.later b{display:block;margin-bottom:4px;color:var(--ink)}
+.empty{margin:auto;max-width:440px;text-align:center}
+.empty p{color:var(--muted);font-size:14px;line-height:1.6}
+/* ---------- cài đặt ---------- */
+.set{flex:1;min-width:0;display:flex}
+.side{flex:0 0 272px;display:flex;flex-direction:column;gap:12px;padding:24px 14px 14px;border-right:1px solid var(--line);background:var(--bg2);overflow:auto}
+.side .h1{margin:0 8px;font-size:30px}
+.sbox{position:relative;display:block}
+.sbox .ico{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--muted)}
+.inp{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px}
+.inp:focus{border-color:var(--accent);outline:0}
+.grps{display:flex;flex-direction:column;gap:2px}
+.grp{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 10px;border:0;border-radius:10px;background:transparent;text-align:left}
+.grp:hover{background:var(--line2)}
+.grp[aria-current=page]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+.gt{flex:1;min-width:0;display:flex;flex-direction:column}
+.gt b{font-size:13.5px;font-weight:600}
+.gt small{font-size:12px;color:var(--muted)}
+.cnt{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:var(--onaccent);font-size:11px;font-weight:700;display:grid;place-items:center}
+.side .back{margin-top:auto;justify-content:flex-start}
+.main{flex:1;min-width:0;overflow:auto;padding:28px 40px 90px}
+.mh{display:flex;align-items:flex-start;gap:16px;max-width:1000px}
+.mh>div{flex:1}
+.tabs{display:flex;gap:4px;max-width:1000px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tab{height:38px;margin-bottom:-1px;padding:0 12px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:13.5px}
+.tab[aria-selected=true]{border-bottom-color:var(--accent)}
+.blk{max-width:1000px;margin-top:26px}
+.blk h3{margin:0 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.row{position:relative;display:flex;align-items:center;gap:18px;padding:13px 0 13px 14px;border-bottom:1px solid var(--line2)}
+.row[data-changed=true]::before{content:'';position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:2px;background:var(--accent)}
+.rl{flex:1;min-width:0}
+.rlh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab{font-size:14px;font-weight:600}
+.scope{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;background:var(--sel);color:var(--ink2);font-size:11px;font-weight:600}
+.scope[data-k=new]{background:var(--accentBg);color:var(--accent)}
+.ms{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;background:var(--warnBg);color:var(--warn);font-size:11px;font-weight:600}
+.desc{margin:3px 0 0;max-width:520px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.rc{flex:none;max-width:580px;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.rr{flex:0 0 32px;display:flex;justify-content:center}
+.rst{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:16px}
+.rst:hover{background:var(--line2);color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.sw{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 4px;border:0;background:transparent;font-size:12.5px}
+.trk{position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ctl);background:var(--surface)}
+.knb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ctl);transition:left .15s}
+.app[data-motion=none] .knb{transition:none}
+.sw[aria-checked=true] .trk{border-color:var(--accent);background:var(--accent)}
+.sw[aria-checked=true] .knb{left:18px;background:var(--onaccent)}
+.sw[aria-disabled=true]{opacity:.5;cursor:default}
+.step{display:flex;align-items:center;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.step button{width:34px;height:32px;border:0;background:transparent;font-size:16px}
+.step button[aria-disabled=true]{opacity:.4;cursor:default}
+.step output{min-width:96px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.chk{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12.5px}
+.box{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ctl);background:var(--surface);color:var(--onaccent);font-size:11px;line-height:13px;text-align:center}
+.chk[aria-checked=true]{border-color:var(--accent)}
+[aria-checked=true]>.box{border-color:var(--accent);background:var(--accent)}
+[aria-disabled=true]>.box{color:var(--muted)}
+.info{font-size:13px;font-weight:600}
+.note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.noq{margin-top:30px;font-size:14px;color:var(--muted)}
+/* xem trước vùng viết */
+.pv{margin-top:10px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--desk)}
+/* phím tắt */
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.pill{height:28px;padding:0 11px;border:1px solid var(--ctl);border-radius:99px;background:var(--surface);font-size:12px}
+.pill[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) 190px 200px 90px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+.krow[data-cap=true]{background:var(--sel);border-bottom:0}
+.khead{padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.krow b{display:block;font-weight:600}
+.krow small{font-size:12px;color:var(--muted)}
+.kbd{display:inline-flex;align-items:center;height:26px;padding:0 9px;border:1px solid var(--ctl);border-bottom-width:2px;border-radius:6px;background:var(--surface);font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.kbd.none{border:0;background:transparent;color:var(--muted);font-family:inherit}
+.kst{font-size:12px}
+.capbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px 12px;background:var(--sel);border-bottom:1px solid var(--line2);font-size:12.5px}
+/* bộ khởi đầu */
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.preset{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}
+.preset[aria-checked=true]{border-color:var(--accent);background:var(--sel)}
+.preset>span{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.preset small{margin-top:auto;font-size:12px;font-weight:600;color:var(--accent)}
+/* sao lưu */
+.bk{display:flex;align-items:center;gap:14px;margin-top:8px;padding:14px 16px;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface)}
+.bk[data-tone=err]{border-color:var(--err);background:var(--errBg)}
+.bki{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--onaccent);font-weight:700}
+.bk[data-tone=err] .bki{border-radius:6px;background:var(--err)}
+.bk>div{flex:1}
+.bk b{display:block;font-size:14px;color:var(--ink)}
+.bk>div>span{font-size:12.5px;color:var(--ink2)}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 220px 180px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+.bst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+/* hộp thoại, dock, toast */
+.scrim{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(15,25,20,.42)}
+.dlg{width:540px;max-width:calc(100% - 40px);padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 24px 60px rgba(15,25,20,.35)}
+.dlg h2{margin:0 0 8px;font-size:17px}
+.dlg p{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.dlg .acts{justify-content:flex-end;margin-top:16px}
+.ditem{width:100%;display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border:0;border-radius:8px;background:transparent;text-align:left}
+.ditem:hover{background:var(--line2)}
+.ditem b{display:block;font-size:13.5px}
+.ditem small{font-size:12.5px;color:var(--muted)}
+.dock{position:absolute;right:16px;bottom:46px;z-index:20;width:240px;border:1px solid var(--ctl);border-radius:12px;background:var(--surface);box-shadow:0 10px 28px var(--shadow)}
+.app[data-st=top] .dock,.app[data-st=hide] .dock{bottom:16px}
+.dockh{width:100%;display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 12px;border:0;background:transparent;font-size:12.5px;font-weight:600}
+.dockb{display:flex;flex-direction:column;gap:5px;padding:0 12px 12px}
+.dockb p{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.dk{width:100%;min-height:28px;padding:4px 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12px;text-align:left}
+.dk[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.toast{position:absolute;left:50%;bottom:46px;z-index:30;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:var(--btn);color:var(--onbtn);font-size:13px;white-space:nowrap;box-shadow:0 12px 32px rgba(15,25,20,.3)}
+.app[data-st=top] .toast,.app[data-st=hide] .toast{bottom:16px}
+.toast button{height:26px;padding:0 8px;border:1px solid currentColor;border-radius:7px;background:transparent;font-size:12px;opacity:.85}
+
+/* ---------- thanh đường dẫn ---------- */
+.topbar{order:-2;flex:0 0 48px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+.wm{font-family:'Source Serif 4',Georgia,serif;font-size:18px;letter-spacing:.32em;color:var(--ink)}
+.tcrumb{display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);min-width:0}
+.tcrumb b{color:var(--ink);font-weight:600}
+.crl{border:0;background:transparent;padding:2px 4px;border-radius:6px;font-size:13px;color:var(--muted)}
+.crl:hover{background:var(--line2);color:var(--ink)}
+/* ---------- thư viện ---------- */
+.lib{flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 36px 0}
+.lh{display:flex;align-items:flex-end;gap:20px}
+.lht{flex:1;min-width:0}
+.meta{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.hero{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15}
+.lha{flex:none;align-items:center}
+.btn.lg{height:46px;padding:0 18px;font-size:15px;border-radius:10px}
+.btn .ico{width:17px;height:17px}
+.kbd.sm{height:20px;padding:0 6px;font-size:11px;border-bottom-width:1px;color:var(--muted)}
+.popw{position:relative;display:inline-flex}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:25;min-width:220px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 14px 36px var(--shadow)}
+.pop.r{left:auto;right:0}
+.mi{width:100%;display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 10px;border:0;border-radius:8px;background:transparent;font-size:13px;text-align:left}
+.mi:hover{background:var(--line2)}
+.mi[aria-selected=true]{background:var(--sel)}
+.mi .mk{width:14px;color:var(--accent)}
+.mi>span:first-child:not(.mk):not(.glyph):not(.tmi-ic){flex:1}
+.sbar2{display:flex;align-items:center;gap:12px;margin-top:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sbar2 b{display:block;font-size:15px}
+.sbar2 small{font-size:12.5px;color:var(--muted)}
+.ltabs{display:flex;align-items:flex-end;gap:16px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tablist{flex:1;display:flex;gap:2px;min-width:0}
+.ltabs .seg{margin-bottom:8px}
+.tabL{display:inline-flex;align-items:center;gap:7px;height:42px;margin-bottom:-1px;padding:0 13px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:14px}
+.tabL:hover{color:var(--accent)}
+.tabL[aria-selected=true]{border-bottom-color:var(--accent)}
+.tcount{font-size:12px;color:var(--muted);font-weight:400}
+.crow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.clab{font-size:12.5px;color:var(--muted);margin-right:2px}
+.chipS{height:28px;padding:0 11px;border:1px solid var(--ctl);border-radius:99px;background:var(--surface);font-size:12.5px}
+.chipS:hover{background:var(--line2)}
+.chipS[aria-checked=true],.chipS[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.ltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ltool .inp{height:36px}
+.ltool .sbox .ico{top:9px}
+.ltool .btn{height:36px}
+.muted2{color:var(--muted)}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.vt{display:flex;gap:2px;padding:2px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.ibtn{width:34px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;font-size:16px}
+.ibtn:hover{background:var(--line2)}
+.ibtn[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.ibtn[aria-disabled=true]{opacity:.4;cursor:default}
+.ibtn.bd{border:1px solid var(--ctl);background:var(--surface)}
+.advp{display:flex;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fct{display:flex;flex-direction:column;gap:6px}
+.lbody{flex:1;min-height:0;display:flex;gap:24px;margin-top:14px}
+.lcol{flex:1;min-width:0;overflow:auto;padding-bottom:16px}
+.lrow{width:100%;display:grid;gap:16px;align-items:center;padding:8px 12px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+.lrow:hover{background:var(--line2)}
+button.lrow[aria-current=true]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.lhead{position:sticky;top:0;z-index:1;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--muted)}
+.lhead:hover{background:var(--bg)}
+.lname{display:flex;align-items:center;gap:12px;min-width:0}
+.lt2{min-width:0;display:flex;flex-direction:column}
+.lt2 b,.lt2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt2 b{font-size:14px;font-weight:600}
+.lt2 small{font-size:12px;color:var(--muted)}
+.lc{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards{display:grid;gap:16px}
+.cards.band{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cards.spine{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.card{display:flex;flex-direction:column;align-items:stretch;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;overflow:hidden}
+.card:hover{border-color:var(--ctl)}
+.card[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bandc{display:grid;place-items:center;width:100%;padding:0 10px;color:#fff;font-family:'Source Serif 4',Georgia,serif;font-size:22px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.cbody{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px}
+.cbody b{font-size:14px;font-weight:600}
+.cbody small{font-size:12px;color:var(--muted)}
+.cards.spine .card{border:0;background:transparent;overflow:visible}
+.cards.spine .card[aria-current=true]{box-shadow:none}
+.cards.spine .card[aria-current=true] .spinec{outline:3px solid var(--accent);outline-offset:3px}
+.cards.spine .cbody{padding:12px 2px 0}
+.spinec{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;padding:18px 18px 16px 26px;border-radius:10px;color:#fff;box-shadow:inset 9px 0 0 rgba(0,0,0,.16),0 10px 24px var(--shadow)}
+.spinec b{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:25px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.spinec small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.laside{flex:0 0 330px;overflow:auto;padding:4px 0 20px 24px;border-left:1px solid var(--line)}
+.ex{margin:0 0 16px;font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.7;color:var(--ink2)}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 18px;font-size:13px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0}
+.h3s{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lempty{max-width:460px;margin:60px auto;text-align:center}
+.lempty p{color:var(--muted);font-size:14px;line-height:1.6}
+.pg{flex:0 0 58px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.pgn{min-width:32px;height:32px;border:1.5px solid transparent;border-radius:8px;background:transparent;font-size:13px}
+.pgn:hover{background:var(--line2)}
+.pgn[aria-current=page]{border-color:var(--accent);background:var(--sel)}
+/* duyệt nhanh trong vùng viết */
+.brw{display:flex;align-items:center;gap:4px;padding:2px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.bpos{display:flex;flex-direction:column;align-items:center;min-width:132px;font-size:11.5px;line-height:1.25}
+.bpos b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.bpos small{max-width:180px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- soạn thảo ---------- */
+.mtx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtx small{font-size:12px;color:var(--muted);font-weight:400}
+.fbar{flex:0 0 auto;display:flex;align-items:center;gap:2px;min-height:48px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;height:34px;padding:0 8px;border:0;border-radius:8px;background:transparent;font-size:13px;white-space:nowrap}
+.tb:hover{background:var(--line2)}
+.tb[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.tb[aria-expanded=true]{background:var(--sel)}
+.tb[aria-disabled=true]{opacity:.42;cursor:default}
+.tb.bd2{border:1px solid var(--ctl);height:32px;background:var(--surface)}
+.tb.para{min-width:130px;justify-content:space-between}
+.tb .ico{width:18px;height:18px}
+.caret{font-size:10px;color:var(--muted)}
+.tsep{flex:none;width:1px;height:22px;margin:0 6px;background:var(--line)}
+.pop.wide{min-width:300px}
+.tmhd{margin:6px 4px 2px;padding:8px 6px 4px;border-top:1px solid var(--line);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pop.tmenu{min-width:360px}
+.tmi .mtx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tmi-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accentBg);color:var(--accent)}
+.tmi-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tmi[aria-current="true"] small{color:var(--accent)}
+.tmi[aria-disabled="true"]{opacity:.5}
+.mgrp{padding:4px 0}
+.mgrp+.mgrp{border-top:1px solid var(--line2)}
+.mgh{margin:6px 10px 4px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mline{display:flex;align-items:center;gap:2px}
+.mline .mi{flex:1}
+.pin{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.pin:hover{background:var(--line2)}
+.pin[aria-pressed=true]{background:var(--sel);color:var(--accent)}
+.pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.pin[aria-pressed=true] svg{fill:currentColor}
+.glyph{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sel);font-family:'Source Serif 4',Georgia,serif;font-size:16px}
+.syms{display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px 8px}
+.syms button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:'Source Serif 4',Georgia,serif;font-size:16px}
+.syms button:hover{border-color:var(--ctl)}
+.findbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.findbar .inp{height:34px}
+.findbar .sbox .ico{top:8px}
+.hit{background:var(--hi);color:#26382C;border-radius:2px}
+.hitcur{background:var(--hiCur);color:#26382C;border-radius:2px;box-shadow:0 0 0 1.5px var(--warn)}
+.selhl{background:var(--accentBg);box-shadow:0 0 0 1px var(--accent);border-radius:2px}
+.selbar{position:absolute;z-index:6;display:flex;align-items:center;gap:2px;padding:4px;border-radius:10px;background:#1F2E27;color:#F1F5EF;box-shadow:0 10px 26px rgba(15,25,20,.3);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.selbar .tsep{background:rgba(241,245,239,.25)}
+.sbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;height:30px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:12.5px;text-indent:0}
+.sbtn:hover{background:rgba(241,245,239,.12)}
+.sbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wbody{flex:1;min-height:0;display:flex}
+.wbody .desk{flex:1;min-width:0}
+.wbody[data-side=left] .tcol{order:-1;flex-direction:row-reverse}
+.wbody[data-side=left] .tpanel{border-left:0;border-right:1px solid var(--line)}
+.wbody[data-side=left] .tray{border-left:0;border-right:1px solid var(--line)}
+.tcol{flex:none;display:flex;min-height:0}
+.tpanel{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
+.tph{flex:none;display:flex;align-items:flex-start;gap:8px;padding:16px 16px 10px}
+.tph>div{flex:1;min-width:0}
+.tph h2{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:22px;line-height:1.2}
+.tpb{flex:1;min-height:0;overflow:auto;padding:0 16px 20px;display:flex;flex-direction:column;gap:14px}
+.tray{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-left:1px solid var(--line);background:var(--bg2)}
+.rb{position:relative;width:52px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;border:0;border-radius:10px;background:transparent;color:var(--ink2)}
+.rb:hover{background:var(--line2)}
+.rb[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.rb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rbt{font-size:10.5px;line-height:1.1}
+.rbadge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--warn);color:var(--surface);font-size:10.5px;font-weight:700;display:grid;place-items:center}
+.rsep{width:32px;height:1px;margin:4px 0;background:var(--line)}
+.trow{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line2)}
+.trow[data-cur=true]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.trb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border:0;background:transparent;text-align:left;font-size:13px}
+.trb:hover{background:var(--line2)}
+.trb .crt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trb small{flex:none;font-size:11.5px;color:var(--muted)}
+.trow[data-cur=true] .crt{font-weight:700}
+.sdot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.sdot[data-s=writing]{border-radius:2px;background:var(--warn)}
+.sdot[data-s=plan]{background:transparent;border:1.5px solid var(--muted)}
+.sdot[data-s=draft]{background:transparent;border:1.5px dashed var(--muted)}
+.vrow{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}
+.vrow:hover{border-color:var(--ctl)}
+.vrow[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);background:var(--sel)}
+.vrow b{font-size:14px}
+.vrow small{font-size:12px;color:var(--muted)}
+.vrow .warnt{color:var(--warn);font-weight:600}
+.mrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.mctl{width:100%;display:flex;align-items:center;gap:4px;margin:-2px 0 8px 22px}
+.mbtn{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+.mbtn:hover{background:var(--line2)}
+.mbtn b{font-size:15px;font-weight:600}
+.sev{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;background:var(--accent)}
+.sev[data-sev="1"]{background:transparent;border:2px solid var(--warn)}
+.sev[data-sev="2"]{border-radius:2px;background:var(--err)}
+.bar{display:block;height:5px;margin-top:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.nrow{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.nrow .mtx b{font-size:13.5px;font-weight:600}
+.nrow[data-done=true] .mtx b{text-decoration:line-through;color:var(--muted);font-weight:400}
+.todo{padding:14px;border:1.5px dashed var(--ctl);border-radius:12px;background:var(--surface);font-size:13px;line-height:1.55;color:var(--ink2)}
+.todo ul{margin:6px 0 0;padding-left:18px}
+.exitf{position:absolute;top:14px;right:16px;z-index:12}
+.app[data-mode=focus1] .exitf{top:62px}
+.app[data-mode=focus1] .nav,.app[data-mode=focus2] .nav,.app[data-mode=focus1] .topbar,.app[data-mode=focus2] .topbar{display:none}
+.app[data-mode=focus1] .wh,.app[data-mode=focus2] .wh,.app[data-mode=focus2] .fbar,.app[data-mode=focus2] .findbar{display:none}
+.app[data-mode=focus1] .tcol,.app[data-mode=focus2] .tcol{display:none}
+/* navbar Rộng: nhãn bên cạnh */
+.app[data-size=wide] .nb{width:calc(100% - 20px);flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px}
+.app[data-size=wide] .nbt{display:block;font-size:13.5px;text-align:left}
+.app[data-size=wide][data-nav=top] .nb,.app[data-size=wide][data-nav=bottom] .nb{width:auto}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+
+/* ---------- tab và khung soạn thảo ---------- */
+.tabsx{flex:0 0 44px;display:flex;align-items:flex-end;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.wtab{display:flex;align-items:center;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;margin-bottom:-1px}
+.wtab[data-sel=true]{background:var(--bg);border-color:var(--line)}
+.wtb{display:flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 12px;border:0;background:transparent;font-size:13px;white-space:nowrap}
+.wtab[data-sel=true] .wtb{}
+.star{color:var(--warn);font-size:12px}
+.edot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.wtx{width:24px;height:24px;margin-right:4px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px}
+.wtx:hover{background:var(--line2);color:var(--ink)}
+.tabsx .ibtn{align-self:center}
+.tabsx .meta{align-self:center;margin:0 10px 0 0;white-space:nowrap}
+.lays{display:flex;gap:4px;align-self:center}
+.lay{width:38px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.lay:hover{border-color:var(--accent)}
+.lay[aria-checked=true]{border-color:var(--accent);background:var(--sel)}
+.lg{display:grid;width:24px;height:16px;gap:2px}
+.lg i{border-radius:1.5px;background:var(--muted)}
+.lay[aria-checked=true] .lg i{background:var(--accent)}
+.frames{flex:1;min-width:0;min-height:0;display:grid;gap:18px;padding:18px;background:var(--desk)}
+.frame{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--pborder);overflow:hidden}
+.frame[data-kind=doc],.frame[data-kind=wiki]{background:var(--surface)}
+/* ---------- hồ sơ Wiki trong khung phụ: phẳng, không thẻ lồng ---------- */
+.wkp{display:flex;flex-direction:column;gap:12px;font-size:13px}
+.wkp-split{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line2);padding-bottom:8px}
+.wkp-split .spring{flex:1}
+.wkp-here{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink2);padding-left:10px;border-left:3px solid var(--accent)}
+.wkp-stats{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.wkp-stats>span{flex:1 1 30%;min-width:110px;padding:7px 10px 7px 0;display:flex;flex-direction:column;gap:1px}
+.wkp-stats span+span{border-left:1px solid var(--line2);padding-left:10px}
+.wkp-stats small{font-size:11px;color:var(--muted)}
+.wkp-stats b{font-size:14px;font-weight:600}
+.wkp-stats i{font-style:normal;font-size:10.5px;color:#3C8A5A}
+.wkp-sec h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.wkp-sec h3 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wkp-sec h3 small{margin-left:auto;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.wkp-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:8px;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.wkp-row:last-child{border-bottom:0}
+.wkp-row .k{color:var(--muted);font-size:12.5px}
+.wkp-row .v{color:var(--ink)}
+.wkp-row em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}
+.wkp-row small{display:block;font-size:10.5px;color:#3C8A5A}
+.wkp-row small:empty{display:none}
+.wkp-bar{display:block;height:4px;border-radius:9px;background:var(--line2);margin-top:4px;max-width:160px}
+.wkp-bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+/* ---------- trang Chi tiết Wiki trong Thư viện ---------- */
+.wkg-hero{display:flex;gap:18px;align-items:center;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 11%,var(--surface)),var(--surface) 60%)}
+.wkg-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.wkg-av svg,.wkg-ic svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.wkg-hero h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:32px;line-height:1.1}
+.wkg-hero p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);max-width:640px;line-height:1.5}
+.wkg-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wkg-meta>span{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--ink2)}
+.wkg-bar{position:sticky;top:-18px;z-index:4;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line2)}
+.wkg-bar .nm{font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
+.wkg-bar .hint{font-size:12px;color:var(--muted)}
+.wkg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.wkg-card{border:1px solid var(--line);border-top:3px solid var(--cc);border-radius:14px;background:var(--surface);padding:0 14px 12px;min-width:0}
+.wkg-ch{display:flex;align-items:center;gap:8px;margin:0 -14px 8px;padding:9px 14px;background:color-mix(in srgb,var(--cc) 9%,transparent);border-radius:11px 11px 0 0}
+.wkg-ch b{flex:1;font-size:14px}
+.wkg-ch small{font-size:11.5px;color:var(--muted)}
+.wkg-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,var(--surface))}
+.wkg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.wkg-tile{border-radius:12px;background:var(--bg2);padding:9px 12px}
+.wkg-tile small{display:block;font-size:11.5px;color:var(--muted)}
+.wkg-tile b{display:block;font-size:16px;font-weight:600}
+.wkg-tile i{font-style:normal;font-size:11px;color:#3C8A5A;font-weight:600}
+.wkg-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.wkg-row:last-child{border-bottom:0}
+.wkg-row .k{color:var(--muted);font-size:12.5px}
+.wkg-row em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}
+.wkg-row small{display:block;font-size:11px;color:#3C8A5A;font-weight:600}
+.wkg-row small:empty{display:none}
+.wtv-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-top:12px}
+.wtv-grid{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.wtv-r{display:grid;align-items:stretch;gap:3px;padding:4px 6px;border-bottom:1px solid var(--line2);min-height:44px}
+.wtv-r:last-child{border-bottom:0}
+.wtv-r.hd{background:var(--bg2);min-height:0}
+.wtv-r.sec{background:color-mix(in srgb,var(--bg2) 70%,transparent);min-height:36px}
+.wtv-r.sec .wtv-n{color:var(--ink);font-weight:600}
+.wtv-r.sec .wtv-n b{font-size:12.5px}
+.wtv-r.sec .wtv-ic{width:22px;height:22px;border-radius:6px;background:var(--surface);color:var(--accent)}
+.wtv-r.sec .wtv-ic svg{width:13px;height:13px}
+.wtv-r.sec .wtv-tx{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.wtv-r.sec .wtv-tx small{margin-left:auto}
+.wtv-car{display:inline-block;width:10px;color:var(--muted);transition:transform .15s}
+.wtv-n[aria-expanded=false] .wtv-car{transform:rotate(-90deg)}
+.wtv-r.sub{min-height:36px}
+.wtv-r.sub .wtv-ic{display:none}
+.wtv-r.sub .wtv-n{padding-left:26px;color:var(--ink2);font-size:12px}
+.wtv-r.sub .wtv-n b{font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtv-tx{min-width:0}
+.wtv-n{display:flex;align-items:center;gap:8px;border:0;background:transparent;text-align:left;padding:2px 6px;border-radius:8px;font-size:12px;color:var(--muted);min-width:0}
+.wtv-n b{display:block;font-size:13px;color:var(--ink)}
+.wtv-n small{display:block;font-size:11px;color:var(--muted)}
+.wtv-n[data-on=true]{background:var(--sel)}
+.wtv-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}
+.wtv-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wtv-h{border:0;background:transparent;border-radius:6px;padding:4px 0;font-size:12px;display:flex;flex-direction:column;align-items:center;color:var(--ink2)}
+.wtv-h small{font-size:10px;color:#B7791F;min-height:12px}
+.wtv-h[data-on=true]{background:var(--accent);color:var(--onaccent)}
+.wtv-r>*{grid-row:1}
+.wtv-ph{align-self:stretch;margin:-4px 0;border-left:2px solid var(--accent);border-right:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);z-index:2;pointer-events:none}
+.wtv-r.hd .wtv-h[data-on=true]{border-radius:6px 6px 0 0}
+.chipS.more{border-style:dashed;color:var(--ink2)}
+.pkd{width:440px;max-height:calc(100% - 120px);display:flex;flex-direction:column;padding:0}
+.pkd-hd{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 10px}
+.pkd-hd b{display:block;font-size:15px}
+.pkd-hd small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.pkd-bd{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
+.pkd-g{display:flex;flex-direction:column;padding:6px 0}
+.pkd-gt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 8px}
+.pkd-r{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:5px 8px;border:0;border-radius:8px;background:transparent;text-align:left}
+.pkd-r:hover{background:var(--sel)}
+.pkd-r[aria-checked=true]{background:var(--sel)}
+.pkd-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.pkd-tx b{font-size:13.5px}
+.pkd-tx small{font-size:11.5px;color:var(--muted)}
+.pkd-n{font-size:11.5px;color:var(--accent);font-weight:600}
+.pkd-ft{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line2)}
+.wtv-b{border-radius:7px;font-size:11.5px;padding:0 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;align-self:center;height:28px}
+.wtv-side{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.wtv-st{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:15px}
+.dwk{width:100%;border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:8px;cursor:pointer}
+.dwk:hover{background:var(--line2)}
+.dwk[aria-disabled=true]{opacity:.45}
+.dwk-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dwk-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dfull{border-top:1px solid var(--line);padding-top:10px}
+.wkg-ok{width:26px;height:26px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700}
+.frame[data-edit=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.fh{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:42px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line2)}
+.role{flex:none;height:20px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;border:1px solid transparent}
+.role[data-r=main]{background:var(--btn);color:var(--onbtn)}
+.role[data-r=side]{border-color:var(--ink)}
+.role[data-r=doc]{background:var(--sel)}
+.fl{flex:1 1 80px;min-width:80px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fst{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);white-space:nowrap}
+.fwarn{margin:-6px 0 12px;font-size:12.5px;font-weight:600;color:var(--warn)}
+.facts{flex:0 1 auto;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin-left:auto}
+.selbar[data-c=true] .sbtn span{display:none}
+.app[data-facts=hover] .frame:not(:hover):not(:focus-within) .facts{opacity:0}
+.fa{height:28px;min-width:28px;padding:0 7px;border:0;border-radius:7px;background:transparent;font-size:12px;color:var(--muted);white-space:nowrap}
+.fa:hover{background:var(--line2);color:var(--ink)}
+.fa.lnk{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ctl)}
+.fa[aria-pressed=true]{background:#2F6DB5;color:#fff}
+.fb{flex:1;min-height:0;overflow:auto}
+.ff{flex:none;display:flex;justify-content:space-between;gap:12px;margin:0 22px;padding:10px 0 12px;border-top:1px solid var(--line2);font-family:Georgia,serif;font-style:italic;font-size:11.5px;color:var(--muted)}
+.fempty{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border:1.5px dashed var(--ctl);border-radius:8px;color:var(--muted);font-size:13px;text-align:center}
+.app[data-mode=focus1] .tabsx,.app[data-mode=focus2] .tabsx{display:none}
+.dlist{display:flex;flex-direction:column}
+.drow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.drow .mtx b{font-size:13.5px;font-weight:600}
+.drow .warnt{color:var(--warn);font-weight:600}
+
+/* ---------- Timeline trong Thư viện ---------- */
+.tltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chipW{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1.5px solid var(--warn);border-radius:8px;background:var(--warnBg);color:var(--warn);font-size:12.5px;font-weight:600}
+.chipW u{text-underline-offset:3px}
+.ttree{display:flex;flex-direction:column}
+/* Cây dạng trục dọc: Chương là chấm lớn, cảnh là chấm nhỏ trên cùng một trục; bấm cảnh hiện trích cảnh bên cạnh */
+.ttree2{position:relative;display:flex;flex-direction:column;padding:4px 0 24px}
+.ttree2::before{content:'';position:absolute;left:25px;top:8px;bottom:8px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.tbk2{position:relative;display:flex;align-items:baseline;gap:10px;width:100%;margin:10px 0 4px;padding:6px 10px 6px 52px;border:0;background:transparent;text-align:left;cursor:pointer}
+.tbk2::before{content:'';position:absolute;left:18px;top:50%;width:17px;height:3px;margin-top:-1px;background:var(--ink2)}
+.tbk2 b{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+.tbk2 small{font-size:12px;color:var(--muted)}
+.tbk2 .chev,.tch2 .chev{margin-left:auto;color:var(--muted);font-size:12px}
+.tch2,.tsc2{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:10px}
+.tch2{min-height:52px;padding:6px 12px 6px 11px}
+.tch2 .mtx b{font-size:14.5px;font-weight:600}
+.tch2 .mtx small,.tsc2 .mtx small{font-size:12px;color:var(--muted)}
+.tsc2{min-height:42px;padding:4px 12px 4px 15px}
+.tsc2 .mtx>span{font-size:13.5px}
+.tch2:hover,.tsc2:hover{background:var(--line2)}
+.tch2[aria-current=true],.tsc2[aria-current=true]{background:var(--sel)}
+.tch2[data-here=true] .tdot2{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--warn)}
+.ttree2 [data-dim=true]{opacity:.35}
+.tdot2{position:relative;z-index:1;flex:none;display:grid;place-items:center}
+.tdot2 svg,.tmdot svg{width:58%;height:58%;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tsc2 .tbars{margin-left:auto}
+.therepill{flex:none;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--warnBg);color:var(--ink2)}
+.tscw{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.tsplit{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:22px;align-items:start}
+.tqr{position:sticky;top:0;display:flex;flex-direction:column;height:calc(100vh - 300px);min-height:380px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.tqr-hd{flex:none;padding:10px 12px 12px 18px;border-bottom:1px solid var(--line2)}
+.tqr-hd .kick{margin:0}
+.tqr-nav{display:flex;align-items:center;gap:2px}
+.tqr-hd h3{margin:2px 0 2px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:22px;line-height:1.25;color:var(--ink)}
+.tqr-hd small{display:block;font-size:12.5px;color:var(--muted)}
+.tqr-hd small.warnt{color:var(--warn);margin-top:2px}
+.tqr-body{flex:1;min-height:0;overflow:auto;padding:14px 22px 12px 6px}
+.tqr-p{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;margin:0 0 12px}
+.tqr-p>span{font-family:'Source Serif 4',Georgia,serif;font-size:15.5px;line-height:1.7;color:var(--ink);text-indent:1.2em;border-radius:4px;padding:0 4px}
+.tqr-p[data-sel=true]>span{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.tqr-n{align-self:start;margin-top:3px;border:0;background:transparent;border-radius:6px;padding:2px 6px;font-size:11.5px;color:var(--muted);text-align:right;cursor:pointer;font-variant-numeric:tabular-nums}
+.tqr-n:hover{background:var(--line2);color:var(--ink)}
+.tqr-n[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.tqr-none{margin:8px 0 0 46px;color:var(--muted);font-style:italic}
+.tqr-more{display:flex;gap:8px;align-items:center;margin:4px 0 0 48px}
+.tqr-ft{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px 12px 18px;border-top:1px solid var(--line2)}
+.tqr-ft small{font-size:12px;color:var(--muted)}
+.tqr-ft .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tqr-ft [aria-disabled=true]{opacity:.5}
+.tqr-empty{padding:20px 20px;display:flex;flex-direction:column;gap:8px}
+.tqr-empty>b{font-size:15px}
+.tqr-empty>p{margin:0 0 6px;font-size:13px;color:var(--muted);line-height:1.5}
+.tq{flex:1 1 260px;min-width:240px;max-width:560px;margin:4px 8px 10px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:4px;background:var(--paper);box-shadow:0 6px 18px var(--shadow)}
+.tq-t{margin:0 0 6px;font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.6;font-style:italic;color:var(--ink)}
+.tq small{display:block;font-size:12px;color:var(--muted)}
+.tq .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tmdot{display:grid;place-items:center}
+.tbk,.tch,.tsc,.tun,.thd{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left}
+.tbk{min-height:42px;padding:0 10px;border-bottom:1px solid var(--line);font-size:14.5px}
+.tbk b{font-weight:600}
+.tch{min-height:38px;padding:0 10px 0 28px;font-size:14px}
+.tch b{font-weight:600}
+.tch .tn{width:26px;color:var(--muted);font-size:13px}
+.tsc{min-height:50px;padding:4px 10px 4px 58px;border-radius:8px}
+.tbk:hover,.tch:hover,.tsc:hover,.tun:hover{background:var(--line2)}
+.tch[aria-current=true],.tsc[aria-current=true]{background:var(--sel)}
+.ttree [data-dim=true]{opacity:.35}
+.chev{width:14px;color:var(--muted);font-size:11px}
+.tbk small,.tch small,.thd small{margin-left:auto;font-size:12px;color:var(--muted)}
+.tbars{display:flex;gap:3px;align-self:stretch;padding:6px 0}
+.tbars i{width:3px;border-radius:2px}
+.tsc .mtx>span{font-size:13.5px}
+.thd{margin-top:18px;padding:10px;border-top:1px solid var(--line);font-size:14px}
+.thd b{font-weight:600}
+.thd .lnk2{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent)}
+.tun{min-height:50px;padding:4px 10px 4px 30px;border-radius:8px}
+.pillD{margin-left:auto;height:26px;padding:0 10px;border-radius:99px;background:var(--sel);font-size:12px;color:var(--ink2);display:inline-flex;align-items:center}
+.tmapw{border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow-x:auto}
+.tmapbar{display:flex;align-items:center;gap:14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.tmapbar .lnk3{border:0;background:transparent;padding:0;font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer}
+.lgd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lgi{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12.5px}
+.lgi[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.lgi small{color:var(--muted)}
+.tgridw{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px;overflow-x:auto}
+.tgr{display:grid;gap:6px;align-items:center;min-width:520px}
+.tgr .gh{font-size:11.5px;text-align:center;color:var(--muted)}
+.tgr .gh[data-cur=true]{color:var(--ink);font-weight:700}
+.tgr .gn{font-size:13px;font-weight:600}
+.tdrow{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0 0 16px;font-size:13px}
+.tdrow dt{color:var(--muted)}
+.tdrow dd{margin:0}
+.tdv{display:flex;align-items:center;gap:7px;min-width:0}
+.tdv.wrap{flex-wrap:wrap;gap:6px}
+.tdic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.tdic .ico{width:13px;height:13px}
+.tdic.sm{width:20px;height:20px}
+.tdic.sm .ico{width:12px;height:12px}
+.tdch{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 3px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12.5px}
+.tgr .gn{display:flex;align-items:center;gap:7px}
+.lgic{width:15px;height:15px;margin-left:-2px;stroke-width:2}
+.tic.sm{width:22px;height:22px;margin-top:1px}
+.timp{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;color:#B7791F}
+.timp .ico{width:14px;height:14px}
+.tic.sm .ico{width:13px;height:13px}
+.tdli{width:100%;display:flex;align-items:flex-start;gap:10px;padding:8px 0;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+.tdli:hover{background:var(--line2)}
+.tdli .mtx>span{font-size:13.5px}
+.tdp{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.tdp small{display:block;font-size:12px;color:var(--muted)}
+.tdp[data-tone=warn] small{color:var(--warn);font-weight:600}
+
+.fullsp{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 28px 0;background:var(--bg)}
+.fullsp .tltool:first-child{margin-top:12px}
+
+/* ---------- Thư viện kiểu kệ ---------- */
+.sh-wrap{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:30px;margin:0 -36px;padding:18px 36px 48px}
+.sh-box{display:flex;flex-direction:column;gap:30px}
+.sh-box.sh-tabbed{gap:16px}
+.sh-tabs{position:sticky;top:-18px;z-index:3;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--bg);margin-top:-6px;padding-top:6px}
+.sh-tab{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--ink2);font-size:14px;white-space:nowrap;cursor:pointer;border-radius:8px 8px 0 0}
+.sh-tab:hover{background:var(--line2);color:var(--ink)}
+.sh-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.sh-tab .ico{width:17px;height:17px;color:var(--muted)}
+.sh-tab[aria-selected=true] .ico{color:var(--accent)}
+.sh-tab small{font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.sh-tabbed .sh-head{min-height:32px;margin-bottom:10px}
+.sh-tabbed .sh-head .sh-sub{font-size:13px}
+.sh-gen{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12.5px;color:var(--ink2)}
+.sh-backl{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:0;margin:0 0 10px;color:var(--muted);font-size:13px;cursor:pointer}
+.sh-backl:hover{color:var(--ink)}
+.sh-head{display:flex;align-items:center;gap:10px;margin:0 0 12px;min-height:36px;flex-wrap:wrap}
+.sh-head h2{margin:0;font-size:17px;font-weight:600}
+.sh-fold{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:4px 8px;margin-left:-8px;border-radius:8px;color:var(--ink)}
+button.sh-fold:hover{background:var(--line2)}
+.sh-fold .ico{width:18px;height:18px;color:var(--muted)}
+.sh-fold .chev{width:12px;color:var(--muted);font-size:11px}
+.sh-cnt{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sh-sub{font-size:12.5px;color:var(--muted)}
+.sh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px}
+.sh-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;text-align:left;padding:0}
+.sh-card:hover{border-color:var(--ctl);box-shadow:0 8px 20px rgba(15,25,20,.10)}
+.sh-cover{height:118px;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.2;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.sh-cb{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}
+.sh-cb small{font-size:12px;color:var(--muted)}
+.sh-cb small:first-child{color:var(--ink2)}
+.sh-prog{display:block;height:4px;border-radius:2px;background:var(--line2);overflow:hidden;margin:4px 0 2px}
+.sh-prog i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.sh-rows{display:flex;flex-direction:column}
+.sh-flat{border-top:1px solid var(--line2)}
+.sh-rw{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding-right:6px}
+.sh-row{flex:1;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) 120px 100px;align-items:center;gap:12px;min-height:44px;padding:5px 8px;border:0;background:transparent;text-align:left;font-size:13.5px;color:var(--ink)}
+.sh-row:hover{background:var(--bg2)}
+.sh-row .g{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sel);font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sh-row .tt{min-width:0;display:flex;flex-direction:column}
+.sh-row .tt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-row .tt small{font-size:12px;color:var(--muted)}
+.sh-row .st{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.sh-row .st i{width:8px;height:8px;border-radius:50%;flex:none}
+.sh-row .m{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.sh-tile{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;min-width:0}
+.sh-tile:hover{border-color:var(--ctl)}
+.sh-tile .av.ic .ico,.wk-av.ic .ico{width:18px;height:18px}
+.sh-tile .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
+.sh-tile .tt{min-width:0}
+.sh-tile b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-tile small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-thumbs{display:flex;gap:12px;overflow:hidden}
+.sh-thumb{flex:0 0 136px;border:0;padding:0;background:transparent;text-align:left}
+.sh-thumb small{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-note{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--ink2)}
+.sh-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.sh-tl{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sh-dots{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sh-back{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.sh-hero{display:grid;grid-template-columns:184px minmax(0,1fr);gap:30px;align-items:start;padding-top:6px}
+.sh-bigcover{height:256px;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;font-family:'Source Serif 4',Georgia,serif;box-shadow:0 16px 34px rgba(15,25,20,.22);text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.sh-bigcover b{font-size:23px;line-height:1.2;font-weight:500}
+.sh-bigcover small{font-size:12px;opacity:.9;margin-top:6px}
+.sh-hinfo{min-width:0}
+.sh-title{margin:4px 0 10px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.12;letter-spacing:-.01em}
+.sh-stats{display:flex;gap:28px;flex-wrap:wrap;margin:2px 0 14px}
+.sh-stats div{display:flex;flex-direction:column-reverse}
+.sh-stats dt{font-size:12px;color:var(--muted)}
+.sh-stats dd{margin:0;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.sh-desc{margin:0 0 6px;font-size:15px;font-weight:500;color:var(--ink)}
+.sh-ed{border:0;background:transparent;padding:0 2px;margin:0 -2px;font:inherit;color:inherit;letter-spacing:inherit;text-align:left;cursor:text;border-radius:4px}
+.sh-ed:hover{background:var(--sel)}
+.sh-ed[data-ph=true]{color:var(--muted)}
+.sh-ti{display:block;width:calc(100% + 12px);box-sizing:border-box;border:0;border-radius:6px;background:var(--surface);color:var(--ink);padding:0 6px;margin-left:-6px}
+.sh-ti::placeholder,.sh-di::placeholder{color:var(--muted)}
+.sh-di{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:500;line-height:1.5;border:0;border-radius:6px;padding:4px 6px;margin-left:-6px;background:var(--surface);color:var(--ink);resize:vertical}
+.sh-addg{border-style:dashed;cursor:pointer;color:var(--muted);background:transparent}
+.sh-kit{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg2);font-size:12.5px;color:var(--ink2);cursor:pointer;max-width:420px}
+.sh-kit>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-kit .ico{width:14px;height:14px;flex:none}
+.sh-kit:hover,.sh-addg[aria-expanded=true],.sh-kit[aria-expanded=true]{border-color:var(--ctl);color:var(--ink)}
+.sh-pp{width:460px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;text-shadow:none}
+.sh-kp{width:560px;max-height:560px;overflow:auto}
+.sh-pt{font-size:14px}
+.sh-pn{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.sh-ph{margin:6px 0 0;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.sh-gl{display:flex;flex-wrap:wrap;gap:6px}
+.sh-gc{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.sh-gc[aria-pressed=true],.sh-gc[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.sh-pf .btn[aria-disabled=true]{opacity:.45;cursor:default}
+.sh-ko[aria-disabled=true]{opacity:.55;cursor:default}
+.sh-sug{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:10px;background:var(--sel)}
+.sh-sug>b{font-size:13px}
+.sh-sug>small{font-size:12px;color:var(--ink2);line-height:1.5}
+.sh-sug .acts{margin-top:6px}
+.sh-kb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sh-ko{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);text-align:left;cursor:pointer;color:var(--ink)}
+.sh-ko>b{font-size:12.5px;font-weight:600}
+.sh-ko>small{font-size:11.5px;color:var(--muted)}
+.sh-ko[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.sh-ko[aria-checked=true]>small{color:var(--onaccent);opacity:.85}
+.sh-pf{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.sh-addg:hover{color:var(--ink);border-color:var(--ctl)}
+.sh-bact{display:flex;gap:18px;padding:2px 16px 8px 44px}
+.sh-bact .lnk3{border:0;background:transparent;padding:0;font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer}
+.sh-intro{max-width:780px;font-family:'Source Serif 4',Georgia,serif;font-size:15.5px;line-height:1.65;color:var(--ink2)}
+.sh-intro p{margin:0}
+.sh-intro[data-open=false] p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-book{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:12px;overflow:hidden}
+.sh-bh{display:grid;grid-template-columns:16px minmax(0,1fr) auto 130px;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;background:transparent;text-align:left;color:var(--ink)}
+.sh-bh:hover{background:var(--bg2)}
+.sh-bh .chev{color:var(--muted);font-size:11px}
+.sh-bh b{display:block;font-size:15px;font-weight:600}
+.sh-bh small{font-size:12px;color:var(--muted)}
+.sh-bh .sh-prog{margin:0}
+.sh-book .sh-rows{border-top:1px solid var(--line2)}
+.sh-book .sh-rw:last-child{border-bottom:0}
+.sh-book .sh-row{padding-left:14px}
+.sh-more{width:100%;border:0;border-top:1px solid var(--line2);background:transparent;padding:10px;color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer}
+
+/* ---------- cột công cụ: Timeline cột, Wiki theo thẻ, Thêm công cụ, Công cụ nâng cao ---------- */
+.cc-w{display:flex;flex-direction:column;gap:12px}
+.cc-nav{display:flex;align-items:center;gap:8px}
+.cc-nav .mtx{flex:1;min-width:0;text-align:center}
+.cc-nav .mtx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-col{display:flex;flex-direction:column}
+.cc-gap{display:flex;align-items:center;justify-content:center;width:100%;height:14px;border:0;background:transparent;padding:0;color:var(--muted);cursor:pointer;position:relative}
+.cc-gap>span{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:13px;line-height:16px;opacity:.35;z-index:1}
+.cc-gap::before{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:1px dashed transparent}
+.cc-gap:hover>span,.cc-gap:focus-visible>span{opacity:1;border-color:var(--accent);color:var(--accent)}
+.cc-gap:hover::before{border-top-color:var(--accent)}
+.cc-b{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;width:100%;padding:7px 10px;border:1px solid var(--line);border-left:4px solid var(--ctl);border-radius:8px;text-align:left;color:var(--ink);cursor:pointer}
+.cc-b b{font-size:12.5px;font-weight:600}
+.cc-bt{display:flex;align-items:center;gap:6px}
+.cc-bt .ico{width:15px;height:15px;stroke-width:1.75}
+.tic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-right:2px}
+.tic .ico{width:15px;height:15px;stroke-width:1.75}
+.cc-b small{font-size:11.5px;color:var(--ink2)}
+.cc-b[aria-pressed=true]{box-shadow:0 0 0 2px var(--focus)}
+.cc-un{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:9px 10px;border:1.5px dashed var(--warn);border-radius:8px;background:color-mix(in srgb,var(--warnBg) 60%,transparent)}
+.cc-un b{font-size:12.5px}.cc-un small{font-size:11.5px;color:var(--ink2)}
+.cc-form{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--accent);border-radius:8px;background:var(--surface);margin:2px 0}
+.cc-hi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--sel);font-size:12px}
+.cc-hi span{flex:1}
+.cc-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted)}
+.cc-leg span{display:inline-flex;align-items:center;gap:5px}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.wk-man{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.wk-mr{display:flex;align-items:center;gap:10px;min-height:36px}
+.wk-mr .mtx{flex:1}
+.wk-mr[data-hid=true] .mtx{opacity:.5}
+.wk-sw{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);padding:0;cursor:pointer;flex:none}
+.wk-list{display:flex;flex-direction:column}
+.wk-r{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px 6px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.wk-r:hover{background:var(--bg2)}
+.wk-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.wk-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.wk-t{display:inline-flex;align-items:center;height:18px;padding:0 6px;border:1px solid;border-radius:99px;font-size:10.5px;font-weight:600;background:var(--surface)}
+.mo-adv{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--accentBg);text-align:left;color:var(--ink);cursor:pointer}
+.mo-adv .mtx{flex:1}
+.mo-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--surface);color:var(--accent);flex:none}
+.mo-row{display:flex;align-items:center;gap:6px;min-height:38px;border-bottom:1px solid var(--line2)}
+.mo-ctl{display:flex;align-items:center;gap:4px;flex:none}
+.mo-row .ibtn{width:28px;height:28px}
+.mo-row .chk{padding:0 4px}
+.wk-cands{display:flex;flex-direction:column}
+.wk-cand{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.wk-cand .acts{gap:6px}
+.mo-l{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-l .ico{width:16px;height:16px;color:var(--muted)}
+.mo-later{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid var(--line2);font-size:12.5px;color:var(--muted)}
+.mo-later b{font-weight:600;color:var(--ink2)}
+.ax-dlg{width:980px;max-height:calc(100% - 60px);overflow:auto;padding:26px 28px 20px}
+.ax-hd{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.ax-hd h2{margin:4px 0 2px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:30px}
+.ax-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ax-c{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:168px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;color:var(--ink);cursor:pointer}
+.ax-c:hover{border-color:var(--ctl)}
+.ax-c[aria-disabled=true]{background:var(--bg2);cursor:default;opacity:.8}
+.ax-t{display:flex;align-items:center;gap:10px}
+.ax-t b{font-size:14.5px}
+.ax-i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--sel);color:var(--accent)}
+.ax-l{font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.ax-l i{font-style:normal;font-weight:600;color:var(--ink)}
+.ax-f{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%}
+.ax-s{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.ax-s[data-k=on]{background:var(--btn);color:var(--onbtn)}
+.ax-s[data-k=base]{background:var(--accentBg);color:var(--accent)}
+.ax-s[data-k=muted]{border:1px dashed var(--ctl);color:var(--muted)}
+.ax-a{margin-left:auto;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ax-ft{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+/* ---------- cuộn: thanh điều hướng, thanh trạng thái cố định; mỗi trang một vùng cuộn chính ---------- */
+.app{height:100vh;min-height:620px}
+/* khoảng trắng cuối: nội dung cuối cuộn lên được tới khoảng giữa màn hình */
+.slot,.main,.tpb,.fb,.sh-wrap,.desk{padding-bottom:calc(48px + 32vh)}
+/* Timeline (Thư viện và tab toàn không gian): danh sách và khung chi tiết cuộn chung, khung chi tiết dính trên */
+.lbody{overflow:auto;padding-bottom:calc(48px + 32vh);align-items:flex-start}
+.lcol{overflow:visible;padding-bottom:0}
+.laside{position:sticky;top:0;overflow:visible;align-self:flex-start}
+/* Wiki × Timeline tab: thanh công cụ đứng yên, bảng là vùng cuộn duy nhất; hàng Chương và khung Tại mốc dính trên */
+.fullsp.wtv{overflow:hidden}
+.fullsp.wtv .wtv-main{flex:1;min-height:0;overflow:auto;padding-bottom:calc(48px + 32vh)}
+.fullsp.wtv .wtv-grid{overflow:clip}
+.fullsp.wtv .wtv-r.hd{position:sticky;top:0;z-index:3}
+.fullsp.wtv .wtv-side{position:sticky;top:0}
+
+.kit{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink)}
+:where(.kit) button{font:inherit;color:inherit}
+.kit *{box-sizing:border-box}
+</style>
+</helmet>
+<div class="kit" style="--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3);--navW:64px;--nbS:44px;background:var(--bg);min-height:11700px">
+<div style="max-width:1320px;margin:0 auto;padding:60px 60px 96px;display:flex;flex-direction:column;gap:52px">
+<header>
+  <p class="kick" style="letter-spacing:.1em">A1.2 · Trang tổng · quyết định đã chốt</p>
+  <h1 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:44px;line-height:1.15">Chỗ nào từng nói khác nhau, giờ chốt một cách.</h1>
+  <p class="lead" style="max-width:980px;font-size:15.5px">Các bất đồng giữa bản thiết kế cũ và tài liệu, cách trang tổng chốt; hai cách trình bày Thư viện giữ song song; thiết lập đã chuyển vào Cài đặt; thứ tự ghép các mục vào A0. Đặc tả nền (token, navbar, thanh trạng thái, điều khiển, thu gọn) nằm ở A1.1. Bản chữ kèm ví dụ: docs/phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md.</p>
+</header>
+<section><h2 style="margin:0 0 6px;font-size:22px;font-weight:600">1 · Đã làm sạch ở bước này</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--muted);max-width:980px">Những chỗ các bản trước nói khác nhau hoặc làm chưa gọn, và cách trang tổng chốt.</p><div role="table"><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 4px 10px;border-bottom:1px solid var(--line)"><span role="columnheader">#</span><span role="columnheader">Trước đây</span><span role="columnheader">Trang tổng chốt</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">1</span><span role="cell" style="">Bản ghép thử trước (S0, đã gỡ) thay màu cứng của P01, T3, P10 bằng biến; mỗi artboard một kiểu nút, kiểu chọn</span><span role="cell" style="">Viết lại một lần: token chung + lớp CSS dùng chung (.btn, .seg, .sw, .step, .chk, .nb, .si); trạng thái vẽ theo aria-checked, aria-current, aria-disabled</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">2</span><span role="cell" style="">Thanh trạng thái vẽ hai lần (trên và dưới) trong bản ghép thử</span><span role="cell" style="">Một phần tử; vị trí đổi bằng CSS, Ẩn thì không vẽ</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">3</span><span role="cell" style="">Cỡ chữ ghi “pt” nhưng vẽ như px</span><span role="cell" style="">Ghi và vẽ bằng px (14–26, mặc định 18). Cần sửa P10b</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">4</span><span role="cell" style="">Nhãn phạm vi “Trên máy này” ở mọi hàng</span><span role="cell" style="">Chỉ gắn nhãn khi khác mặc định: Cả ứng dụng, Cho Truyện mới</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">5</span><span role="cell" style="">Ô Xem trước ở Giao diện vẽ một khung thu nhỏ</span><span role="cell" style="">Bỏ: cả khung là bản xem trước. Xem trước giấy viết chuyển sang Soạn thảo</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">6</span><span role="cell" style="">Kiểu trình bày nằm ở Giao diện, các tùy chọn giấy ở Soạn thảo</span><span role="cell" style="">Gom về Soạn thảo › Vùng viết</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">7</span><span role="cell" style="">Nền V1 làm mờ mục đang chọn của công cụ chưa có</span><span role="cell" style="">Vẫn đặt trước được cho Truyện mới, kèm nhãn “Có từ Bước …”</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">8</span><span role="cell" style="">Sao lưu chỉ thấy trong Cài đặt</span><span role="cell" style="">Thanh trạng thái có ô Sao lưu; lỗi luôn hiện và mở thẳng Kho và sao lưu</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">9</span><span role="cell" style="">Chủ đề Theo hệ thống luôn ra Sáng</span><span role="cell" style="">Theo Sáng / Tối của Windows (thử bằng ô Xem thử)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">10</span><span role="cell" style="">Lề sổ vẽ bằng viền trái của tờ giấy</span><span role="cell" style="">Đường lề riêng (token marginLine), cách mép chữ 22 px; kẻ dòng vẽ chung một lớp nền</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">11</span><span role="cell" style="">Phím mở Cài đặt chưa có</span><span role="cell" style="">Ctrl+, (thêm vào danh mục phím)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">12</span><span role="cell" style="">Main, M01 có nhóm Gần đây; P01 không có</span><span role="cell" style="">Thành cách sắp xếp “Mở gần nhất” trong mọi danh sách tài liệu</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">13</span><span role="cell" style="">Main, M01 có nhóm Dùng chung</span><span role="cell" style="">Thành bộ lọc Nguồn: Riêng / Dùng chung trong Wiki; Timeline dùng chung nằm ở phạm vi Độc lập</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">14</span><span role="cell" style="">Main, M01 đặt nút Trợ giúp (?) trên navbar</span><span role="cell" style="">Trợ giúp nằm trong Cài đặt › Trợ giúp; navbar giữ 4 mục</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">15</span><span role="cell" style="">Main ghi sao lưu và Nhập dự án / Phục hồi ở chân Thư viện</span><span role="cell" style="">Sao lưu ở thanh trạng thái; Nhập, Phục hồi, Sao lưu toàn Thư viện vào menu ⋯ cạnh Tạo nháp</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">16</span><span role="cell" style="">M01 mở thao tác phụ bằng menu chuột phải</span><span role="cell" style="">Giữ menu chuột phải; khi bật bảng chi tiết, cùng danh sách lệnh nằm trong bảng</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">17</span><span role="cell" style="">Tìm toàn kho Ctrl+Shift+F có ở Hệ thiết kế nhưng thiếu trong danh mục phím</span><span role="cell" style="">Thêm vào Cài đặt › Phím tắt</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">18</span><span role="cell" style="">Navbar Gọn 52 px với nút 38 px (bản ghép thử) trái quy tắc nút ≥ 40 px của L3</span><span role="cell" style="">Theo L3: Gọn 56 / nút 40, Vừa 72 / nút 48; ngang 44 / 52 px</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">19</span><span role="cell" style="">L1, L3 có cỡ Rộng (nhãn bên cạnh); P10 có cỡ Lớn (nhãn dưới)</span><span role="cell" style="">Giữ cả hai: Gọn · Vừa · Lớn · Rộng</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">20</span><span role="cell" style="">P10 có 3 chế độ viết; Hệ thiết kế có 4 (Tập trung 1, 2)</span><span role="cell" style="">Theo Hệ thiết kế: Bình thường, Đơn giản, Tập trung 1, Tập trung 2; đổi ở đầu khung viết</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">21</span><span role="cell" style="">T1 có cột công cụ 6 nút riêng (Mục lục, Thống kê…); M02 có bảng “Kiểm tra trong lúc viết”</span><span role="cell" style="">Một ray theo T3; Thống kê và Kiểm tra trong lúc viết gộp vào bảng Kiểm tra, người dùng tự xếp</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">22</span><span role="cell" style="">M02 đặt “Xuất Markdown” trên thanh định dạng</span><span role="cell" style="">Không ở thanh định dạng (T2 không có); để dành cho menu xuất khi ghép</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">23</span><span role="cell" style="">M05 và M05c vẽ 13 Chương với tên khác Thư viện (31 Chương)</span><span role="cell" style="">Timeline lấy Chương từ Thư viện; cảnh của M05c gắn theo Chương cùng tên; Quyển 1 · Mùa nước nổi (1–6), Quyển 2 · Gió chướng (7–31)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">24</span><span role="cell" style="">M05 có ô Phạm vi riêng; M05c có “Danh sách | Bản đồ”; M05b gọi năm kiểu A–E</span><span role="cell" style="">Một thanh kiểu xem: Danh sách mục · Cây (B) · Chữ T (C) · Lưới (E) · Ngang (A) · Làn (D); phạm vi theo Thư viện, trục tách riêng: Thứ tự kể / Thời gian thế giới (sau)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">25</span><span role="cell" style="">Ngang, Làn, lớp Bản dịch, lớp POV thuộc mức hoặc bước sau</span><span role="cell" style="">Vẫn hiện trong danh sách nhưng tắt kèm lý do (Timeline Nâng cao, Bước 10)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">26</span><span role="cell" style="">Giao diện là một trang dài 6 khối</span><span role="cell" style="">Chia 4 tab con: Chung · Thanh điều hướng và trạng thái · Soạn thảo: tab, khung, cột · Thư viện</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">27</span><span role="cell" style="">L2 đặt chủ đề, kiểu trình bày và tùy chọn giấy ngay trên thanh tab</span><span role="cell" style="">Thanh tab chỉ giữ tab và bố cục của tab; giao diện chỉnh ở Cài đặt</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">28</span><span role="cell" style="">T3 tối đa 2 khung phụ; L3 tối đa 3 khung mỗi tab</span><span role="cell" style="">Thống nhất: 3 khung mỗi tab (1 chính + 2 phụ); khung thừa khi đổi bố cục thu vào tab con, không đóng</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">29</span><span role="cell" style="">Timeline trong Soạn thảo chỉ mở được ở khung phụ (T3, L3): hẹp, Chữ T và Lưới bị bóp</span><span role="cell" style="">Thêm loại tab toàn không gian: che thanh định dạng, khung và cột công cụ; giữ thanh tab, đầu trang, thanh trạng thái. Mỗi Truyện một tab Timeline; mở từ nút +, ray Cảnh, Bản thảo phụ, hoặc nút “Mở thành tab Soạn thảo” ở Thư viện</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">30</span><span role="cell" style="">Mở Chương từ Timeline nhảy sang trang Soạn thảo và mất chỗ đang xem</span><span role="cell" style="">Trong tab toàn không gian: Chương mở ở tab viết (có ★), tab Timeline giữ nguyên kiểu xem, Chương chọn; Duyệt nhanh đi theo thứ tự Timeline</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">31</span><span role="cell" style="">Thư viện chia nhóm thành tab; Truyện chỉ là một tab ngang hàng Wiki, Ảnh</span><span role="cell" style="">Bố cục Kệ (mặc định): danh sách Truyện ở đầu; Bản thảo độc lập, Wiki, Timeline, Ý tưởng, Ảnh, Tất cả thành hàng tab ngang bên dưới, mở từng mục, hàng tab dính đầu khi cuộn; “Xem tất cả ›” mở danh sách có lọc. Kiểu Xếp dọc (gập từng mục) và bố cục Nhóm theo tab giữ ở Cài đặt</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">32</span><span role="cell" style="">Bấm Truyện chỉ lọc danh sách theo nhóm; chưa có trang Chi tiết Truyện (P02)</span><span role="cell" style="">Trang Truyện: bìa, tên, thể loại, số Quyển · Chương · tiếng · Wiki, mô tả, giới thiệu (Xem thêm); bên dưới hàng tab Quyển (mở sẵn, quá 10 Chương thì Hiện thêm), Chương ngoài Quyển, Bản thảo chưa thành Chương (nút Tạo Chương…), Wiki, Timeline, Ý tưởng, Ảnh</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">33</span><span role="cell" style="">T3 vẽ Timeline cột, Wiki theo thẻ riêng; T1 vẽ lưới Công cụ nâng cao riêng, chưa nối với ray</span><span role="cell" style="">Ghép vào cột công cụ của A0: Timeline cột (khối cao theo số đoạn, + giữa hai khối tạo cảnh dự kiến, bấm khối tô đoạn trên trang, ‹ › đổi Chương không đổi khung viết); Wiki theo thẻ (Chương này / Toàn truyện, lọc theo thẻ, ứng viên chờ xác nhận, Quản lý thẻ: thẻ mặc định chỉ ẩn hoặc đổi màu); Thêm công cụ (thứ tự và ẩn trên ray, mục Có ở đợt sau); Công cụ nâng cao mở bằng Ctrl+Shift+P, xem trước mức mà không đổi gì</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">34</span><span role="cell" style="">Wiki hiện chữ cái đầu trong ô tròn; cảnh Timeline chỉ là chấm màu — nhiều mục trùng chữ, khó lướt</span><span role="cell" style="">Bộ icon gắn mục A4 (106 icon, 9 nhóm, nét 1,75 lưới 24): hồ sơ Wiki, cảnh ở Cây và Timeline cột, Ý tưởng mang icon theo màu thẻ / loại cảnh; gán theo từ khóa đầu tiên trong tên rồi theo thẻ, đổi ở bảng chọn F24. Cài đặt Biểu tượng mục: Icon / Chữ cái đầu</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">35</span><span role="cell" style="">Wiki và Timeline là hai trang riêng; trạng thái theo mốc (WIKI-07–09) chưa có chỗ hiện</span><span role="cell" style="">Trang ghép A5 Wiki × Timeline: hàng là chủ thể Wiki, cột là mốc (trục Được kể theo Chương hoặc Xảy ra theo thời gian thế giới), băng là giá trị có hiệu lực; ba lớp Trạng thái · Quan hệ · Người biết; góc nhìn Sự thật (mặc định) / Độc giả / POV của Chương / từng nhân vật — “mất tích” là điều người khác biết, sự thật ghi riêng; khung Tại mốc, thử / chốt mốc. Ba cấu hình: đủ, TH22 (Timeline Cơ bản, neo tạm theo Chương), Wiki Cơ bản (Có mặt / Được nhắc)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">36</span><span role="cell" style="">Niềm tin ghi theo từng người × thuộc tính, một hiểu lầm sinh hàng chục bản ghi phải cập nhật tay</span><span role="cell" style="">Ghi chính hiểu lầm: Phiên bản (giá trị ngầm, nguồn lan truyền) + Nhóm tin + ngoại lệ; ô còn lại suy ra. Gợi ý tự động 4 mức (A cấu trúc, B mẫu câu, C mâu thuẫn, D hồ sơ mới), theo lô, có căn cứ, không tự ghi. Mô phỏng A6: 7 chương, 17 thẻ, dời cảnh camera tốn 1 thao tác thay cho 6 bản ghi sửa tay</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">37</span><span role="cell" style="">Sau mỗi Chương tác giả tự nhớ ai xuất hiện, ai đổi gì; hồ sơ chỉ là bản cuối, không đọc được tại một Chương cũ</span><span role="cell" style="">Luồng Duyệt Wiki A7 (6 bước, mở khi đánh dấu xong Chương): Xuất hiện theo cảnh (Tham gia / Chỉ nhắc, khớp chữ nghi ngờ hiện vàng) → Hồ sơ mới → Cập nhật chỉ cái thật sự đổi → Mệnh đề dùng chung (một câu hỏi, mỗi hồ sơ một câu trả lời theo góc nhìn) → Điều giấu, manh mối → Ghi một lượt. Hồ sơ tại Chương N: thông tin đúng mốc, điều giấu có manh mối, mệnh đề, Xuất hiện bỏ Chương vắng; mục trống thì ẩn; góc nhìn Tác giả / Độc giả</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">38</span><span role="cell" style="">Niềm tin ghi như một trường trong hồ sơ (tài liệu 09, 11); câu hỏi chung cho nhiều người phải chép sang từng hồ sơ, độc giả không có chỗ</span><span role="cell" style="">Mệnh đề là bản ghi riêng thuộc Wiki Nâng cao (WIKI-09), không phụ thuộc Timeline: mẫu câu hỏi + đối tượng gắn (nhận diện không bằng chữ), đáp án chọn từ Wiki, có “Không phải …” và “Chưa rõ”; không phải thành viên khác Chưa rõ. Tác giả nhập lượt (chứng kiến, nói, phản bác, giả vờ, tuyên truyền, bằng chứng, lật vỏ), app suy câu trả lời bằng 15 luật không cần AI: tự gắn nói dối, hai tầng Tin thật / Thể hiện, mệnh đề lồng, vỏ bọc nhiều tầng, nhóm tin cứng, đánh giá dựa trên mệnh đề khác. Bảng A8; A5 đổi mệnh đề sang dạng câu hỏi; A6, A7 ghi nguồn gợi ý Luật / Cần AI</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">39</span><span role="cell" style="">Một nửa sự thật (câu đúng mà ngụ ý sai, lời ghép, lỗi thời, phóng đại) bị gắn là nói thật</span><span role="cell" style="">Lượt mang thêm phần Ngụ ý do tác giả chọn (2 bấm); thêm luật R16–R20: đánh lừa bằng sự thật, lời ghép đúng k/n và bác từng phần, sự thật theo mốc (lỗi thời), lượng từ theo nhóm tính từ thành viên (phóng đại, giảm nhẹ), biết một phần. Có trong A8</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">40</span><span role="cell" style="">Hồ sơ Wiki chưa có trang đầy đủ; mỗi bảng thiết kế tự đặt mục riêng</span><span role="cell" style="">Trang hồ sơ A9: 8 mục lớn dùng chung cho mọi loại (Tổng quan · Tình trạng tại mốc · Chỉ số và năng lực · Tính cách và động cơ · Quan hệ · Ai biết gì · Hành trình và dấu vết · Nguồn và ghi chú), tự phân loại từ tài liệu 02, 09, 10; mục không áp dụng thì mờ, mục trống ẩn. Mục nhỏ tự tạo (chỉ số, kỹ năng, túi đồ…) có kiểu trường, theo mốc, ghim, áp cho mọi hồ sơ cùng loại. Khung tài liệu: Ở cảnh này → Đã ghim → mục lớn gập; mốc theo con trỏ, khóa được</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">41</span><span role="cell" style="">A2 (form bản đầu) đã lỗi thời; bảng cũ không ghi trạng thái; A7 và A9 cùng vẽ hồ sơ</span><span role="cell" style="">Gỡ A2 khỏi canvas (A3 thay thế, quy tắc còn dùng gộp vào A3 §7); các bảng A dồn lại; M04 ghi đã thay bằng A9, M03, M06–M08 ghi chưa ghép A0; P10b đổi cỡ chữ sang px; A7 mục 2 là bản rút gọn, bố cục đầy đủ theo A9</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">42</span><span role="cell" style="">Trang hồ sơ nhiều thao tác: sửa một giá trị phải qua form, xem thay đổi phải dò từng mốc</span><span role="cell" style="">Hồ sơ kiểu Hiện đại (mặc định, Cổ điển ở Cài đặt): thẻ ghim lớn có nhãn ↑ từ Ch.N, thanh mốc đánh dấu mốc có thay đổi, bấm thẳng vào giá trị để sửa bằng gợi ý (3 bấm, không gõ, mốc mặc định là mốc đang xem), gõ nhanh “/ tên trường + giá trị” khớp bằng luật, đề xuất của Duyệt Wiki nhận ngay trong hồ sơ, dòng thay đổi có hoàn tác từng mục, thêm nhóm từ mẫu 1 bấm, góc nhìn Độc giả làm mờ tại chỗ</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">43</span><span role="cell" style="">Thẻ hồ sơ kiểu Hiện đại so le, khó lướt; không chọn được thẻ nào cần xem</span><span role="cell" style="">Lưới đều (thẻ cùng hàng cao bằng nhau, mỗi thẻ 5 / 8 dòng / tất cả, “Hiện thêm”) là mặc định; Cột so le và Danh sách là tùy chọn. Màu thẻ theo mục lớn (viền trên, nền đầu thẻ, chấm màu), một màu hoặc tắt. Sắp xếp bố cục: ‹ › đổi chỗ, độ rộng 1/2/3, đổi màu, ẩn thẻ (danh sách “Đang ẩn” để hiện lại); mẫu Viết truyện · Chỉ số LitRPG · Tối giản · Đầy đủ; lưu cho mọi hồ sơ cùng loại hoặc riêng một hồ sơ</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">44</span><span role="cell" style="">Hồ sơ dài, phải cuộn lên đầu trang để đổi mốc, gõ nhanh hay đổi bố cục</span><span role="cell" style="">Thanh công cụ của hồ sơ (tên, thanh mốc, gõ nhanh, bố cục, màu, số dòng, Sắp xếp) dính trên cùng khi cuộn, thu còn một dòng khi cuộn xuống; phím / J K E P V Esc. Thêm bố cục Pinterest (cột so le, thẻ rộng 3 cột trải ngang) bên cạnh Lưới đều và Danh sách</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">45</span><span role="cell" style="">Hồ sơ Wiki chỉ có trên bảng A9; trong A0 mở Wiki chỉ báo “ghép sau”, khung phụ hiện danh sách dòng chữ</span><span role="cell" style="">Ghép A9 vào A0: Thư viện › mở hồ sơ Wiki ra trang Chi tiết Wiki (thẻ có icon và màu theo mục lớn, thanh mốc dính trên cùng, đề xuất và dòng thay đổi). Trong Soạn thảo, hồ sơ ở khung phụ dạng phẳng, không thẻ lồng: Ở cảnh này, hàng chỉ số ghim, mục lớn có icon và dòng kẻ. Hồ sơ dài chia hai khung phụ (Phần 1 Hồ sơ, Phần 2 Ai biết gì · dòng thay đổi) bằng một bấm, bố cục chuyển sang Một lớn, hai chồng; “Trang hồ sơ ↗” mở trang đầy đủ và quay lại được Soạn thảo</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">46</span><span role="cell" style="">Chỉ mở được hồ sơ Wiki qua “Xem tất cả”; A5 Wiki × Timeline là bảng riêng, chưa có chỗ trong A0</span><span role="cell" style="">Bấm hồ sơ Wiki ở bất cứ đâu ngoài Soạn thảo (Kệ, trang Truyện, danh sách đầy đủ) mở trang Chi tiết Wiki; trong Soạn thảo mọi hồ sơ ở cột Wiki mở ở khung phụ dạng phẳng. A5 thành loại tab toàn không gian “Wiki × Timeline” như tab Timeline: lớp Trạng thái (góc nhìn Sự thật / Độc giả) và Người biết theo mệnh đề, cột là Chương (↺ hồi tưởng), khung Tại Ch.N bên phải; bấm tên chủ thể mở hồ sơ ở khung phụ của tab viết. Mở từ cột Wiki (“Xem theo mốc”) hoặc trang Chi tiết Wiki</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">47</span><span role="cell" style="">Ray có hai mục cùng vai trò (Chương và Bản thảo phụ/khung phụ); Timeline Quyển, Wiki × Timeline theo Quyển và Mệnh đề chưa có lối mở trong Soạn thảo</span><span role="cell" style="">Gộp thành một mục ray “Tài liệu” với 3 thẻ: Truyện (Quyển → Chương, Chương ngoài Quyển, Nháp; ⊟ mở ở khung phụ), Wiki (nhóm theo thẻ loại: Nhân vật, Địa điểm, Vật phẩm…; bấm mở hồ sơ ở khung phụ), Timeline (cảnh của Chương đang viết). Khối “Mở thành tab toàn không gian”: Timeline · Quyển / cả Truyện, Wiki × Timeline · Quyển / cả Truyện, Mệnh đề (lớp Người biết, chọn mệnh đề) — mỗi mục mở một tab Soạn thảo che khung và cột công cụ</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">48</span><span role="cell" style="">Nút + ở thanh tab chỉ mở được Tab soạn thảo mới và Timeline cả Truyện</span><span role="cell" style="">Menu + có nhóm “Toàn không gian · <Truyện>” với đủ 5 lối tắt như ở Tài liệu: Timeline Quyển / cả Truyện, Wiki × Timeline Quyển / cả Truyện, Mệnh đề; mỗi dòng có icon. Truyện lấy theo tab đang xem (tab toàn không gian giữ Truyện của nó). Tab đã mở ghi “Đã mở · bấm để chuyển tới” và chuyển sang tab đó thay vì mở trùng; tab đang xem ghi “Tab đang xem”; Truyện chưa có dữ liệu thì dòng mờ kèm lý do</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">49</span><span role="cell" style="">Mệnh đề không có điểm kết thúc: chạy mãi, không biết khi nào thôi theo dõi</span><span role="cell" style="">Thêm điểm kết thúc (A8 mục 2, luật R21–R25). Chỉ tác giả đóng; app gợi ý khi mọi thành viên giữ đáp án cuối (Sáng tỏ) hoặc ít nhất một phần (Sáng tỏ một phần), tính tầng Tin thật. Đóng được cả khi chưa sáng tỏ: Bỏ ngỏ (người tin sai giữ đến hết) hoặc Hết liên quan. Sau mốc ■ lượt không được tính và bị báo; đổi sự thật hay mệnh đề gốc mở lại thì chuyển Cần mở lại. Mệnh đề lồng, phụ thuộc, lượng từ đóng theo gốc; Đánh giá chỉ tác giả đóng; sự thật theo mốc chỉ xét từ mốc cuối. Tùy chọn có tính Độc giả và Đúng · căn cứ sai</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">50</span><span role="cell" style="">Chưa có chỗ xem toàn bộ mệnh đề; tìm mệnh đề của một nhân vật phải mở từng hồ sơ</span><span role="cell" style="">Danh sách mệnh đề (A8 mục 2): thẻ trạng thái Tất cả / Đang hoạt động / Gợi ý đóng / Cần xem / Đã đóng / Chưa bắt đầu, có số đếm, tính tại cảnh đang xem. Khung lọc theo yếu tố tham gia: Nhân vật kèm vai trò (Bất kỳ, Biết đúng, Tin sai, Người nói; khớp bất kỳ/tất cả), Cảnh có lượt, Đối tượng gắn, Loại, Dấu hiệu (tin sai, Độc giả chưa biết đủ, giả vờ, nói dối, lồng/phụ thuộc). Trong nhóm là “hoặc”, giữa nhóm là “và”; mỗi lựa chọn hiện số mệnh đề sẽ khớp. Khung lọc ẩn được (bộ lọc vẫn chạy, nút hiện số bộ lọc); nhóm không dùng tắt ở Tùy chỉnh. Xếp theo cảnh / tin sai nhiều / tên; nhóm theo trạng thái / loại / đối tượng; mật độ Thẻ / Gọn. Mỗi dòng: thành viên kèm ✓ ½ ✗, làn cảnh có ■, nút Mở và Đóng/Mở lại. Trong app là mục Mệnh đề của trang Wiki và thẻ Mệnh đề ở Tài liệu; nhớ theo Truyện</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">51</span><span role="cell" style="">Ba bộ khởi đầu (Viết tự do, Lập kế hoạch, Kết hợp) không đủ cho thể loại; bật từng mục qua 8 mô-đun mất 12–20 bấm và phải biết tính năng nằm đâu</span><span role="cell" style="">Trang chọn bộ công cụ (A10): bộ = cách viết (Viết tự do, Kết hợp, Lập kế hoạch, Tự chọn) + gói đặc thù xếp lớp (8 thể loại, 3 cấu trúc/quy mô, 2 phát hành/ngôn ngữ) + tự chỉnh + mức kiểm tra. Gói chỉ thêm công cụ, mỗi tính năng ghi nguồn; mức kiểm tra lấy mức cao nhất gợi ý. Tự chỉnh giữ khi đổi bộ, có dấu và nút Đặt lại. Tóm tắt bên phải: tên bộ, độ phức tạp, cột công cụ sẽ hiện, mức từng mô-đun. Truyện có dữ liệu: xem trước Bật/Tắt/Mức kiểm tra/dữ liệu bị ẩn, áp rồi hoàn tác một lượt. Quyển kế thừa Truyện, mục khác mang dấu Khác Truyện và nút Theo Truyện. Lưu thành Bộ của tôi để dùng lại. Lối vào: bước 2 khi tạo Truyện (tinh chỉnh thu gọn), Công cụ và kiểm tra của Truyện/Quyển, Cài đặt › Mặc định cho Truyện mới, hộp Công cụ nâng cao, gợi ý ngữ cảnh</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">52</span><span role="cell" style="">Wiki × Timeline chỉ xem được từng lớp (Trạng thái, Quan hệ, Người biết) cho nhiều chủ thể; muốn thấy trọn một nhân vật phải đổi lớp nhiều lần</span><span role="cell" style="">A5 thêm lớp “Một chủ thể”: chọn một chủ thể ở thanh Chủ thể, mọi thông tin của nó trên cùng trục Chương hoặc thời gian thế giới, chia mục thu gọn được: Chỉ số (mục nhỏ tự tạo, ▲▼ so với mốc trước, ↺ ở Chương hồi tưởng), Trạng thái (theo góc nhìn đang chọn), Tài sản (sở hữu, đang giữ, của ai), Quan hệ (hai chiều), Mệnh đề (chủ thể biết gì; mệnh đề liên quan có bao nhiêu người biết, tin sai), Điều nhân vật tin, Người khác tin về chủ thể, Xuất hiện. Mục thu gọn còn ◆ ở mốc có thay đổi, bấm ◆ nhảy tới mốc đó; nút Thu gọn tất cả / Mở tất cả. Khung Tại mốc thêm Chỉ số tại mốc và nút Xem toàn bộ theo mốc từ các lớp khác. Mục Tài sản và Điều … tin chỉ có ở nhân vật</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">53</span><span role="cell" style="">Tab Wiki × Timeline trong A0 chưa có lớp Một chủ thể của A5</span><span role="cell" style="">Đưa lớp Một chủ thể vào tab toàn không gian Wiki × Timeline (cả Truyện và Quyển 2): thanh Chủ thể, 8 mục thu gọn được (Chỉ số, Trạng thái, Tài sản, Quan hệ, Mệnh đề, Điều … tin, Người khác tin về …, Xuất hiện), ◆ ở mốc đổi khi thu gọn, Thu gọn tất cả. Khung Tại Ch.N hiện chỉ số và trạng thái; lớp Trạng thái có nút Xem toàn bộ theo mốc. Bấm dòng mệnh đề mở lớp Người biết, bấm tài sản hay niềm tin chuyển chủ thể. Dữ liệu dùng chung với A5 (STAT, REL, BEL, PRES)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">54</span><span role="cell" style="">Trang tổng cao cố định 900 px: màn thấp hơn thì phải cuộn cả bảng rồi lại cuộn trong trang, thanh trạng thái trôi mất; nội dung cuối sát mép dưới</span><span role="cell" style="">Vỏ app cao bằng khung nhìn (tối thiểu 620 px): thanh điều hướng và thanh trạng thái luôn đứng yên, không còn lớp cuộn bên ngoài. Mỗi trang một vùng cuộn chính, cuối vùng có khoảng trắng ≈ 1/3 màn hình. Timeline: danh sách và khung chi tiết cuộn chung, khung chi tiết dính trên. Tab Wiki × Timeline: thanh công cụ đứng yên, bảng là vùng cuộn duy nhất, hàng Chương và khung Tại mốc dính trên. Riêng Soạn thảo giữ hai vùng song song: trang viết và cột công cụ, mỗi vùng một cấp</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">55</span><span role="cell" style="">Timeline ít icon: khung chi tiết, chú giải, lưới chỉ có chữ và chấm màu; cây trong tab Soạn thảo thiếu icon cảnh so với Thư viện</span><span role="cell" style="">Thêm icon có chọn lọc, theo cài đặt Icon mục (tắt thì về chữ cái/chấm): cảnh trong cây (cả tab Soạn thảo) mang icon loại cảnh, bỏ chấm màu trùng khi tô theo Loại cảnh; Chương có sự kiện quan trọng có ★ nhỏ; khung chi tiết: Loại cảnh, Địa điểm có icon, Wiki trong cảnh thành chip người có icon, Cảnh trong Chương dùng icon loại cảnh; chú giải Loại cảnh dùng icon thay chấm; Lưới có icon nhân vật/địa điểm ở đầu hàng. Không thêm icon cho nút kiểu xem, dòng số liệu Chương, thanh công cụ. Tab Timeline bỏ kiểu Danh sách mục (chỉ dùng ở Thư viện)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">56</span><span role="cell" style="">Chọn người, chủ thể bằng hàng nút liệt kê hết: 100 nhân vật thành 100 nút</span><span role="cell" style="">Bộ chọn rút gọn: hàng nhanh chỉ hiện 4 mục dùng nhiều (có mặt ở cảnh, gần đây, xuất hiện nhiều; mục đang chọn luôn hiện) + nút “+ n … khác” mở cửa sổ danh sách: ô gõ để lọc (không dấu vẫn khớp), nhóm Gần đây / Có mặt / theo loại, số lần dùng, chọn một hoặc nhiều, Bỏ chọn, Xong. Danh sách ngắn, ổn định (≤ 5 mục, như góc nhìn nhân vật) dùng menu đổ xuống. Đã áp: A8 Người nói, Người nhận, Gắn với, lọc Nhân vật; A5 và tab Wiki × Timeline A0 thanh Chủ thể; A5 Góc nhìn: Sự thật / Độc giả / POV + menu Nhân vật</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">57</span><span role="cell" style="">Mỗi chỗ chọn tự làm một kiểu cửa sổ; cửa sổ 440 px quá nhỏ cho Wiki hàng trăm hồ sơ</span><span role="cell" style="">Bộ dạng cửa sổ (A11), chọn theo số mục: Menu đổ xuống (≤ 7 mục ổn định), Popover có ô lọc (8–30), Cửa sổ vừa 480 px (30–150, một chiều lọc), Cửa sổ lớn 1080 × 680 (Wiki, nhân vật, vật phẩm, ảnh: tìm, phạm vi Cảnh này / Chương này / Cả Truyện / Dùng chung, lọc Loại · Xuất hiện · Thẻ có số đếm, xếp Dùng nhiều / Gần nhất / Tên, Danh sách hoặc Lưới, chữ cái để nhảy, Hiện thêm 40, khung xem trước, khay đã chọn, nút chính ghi số, không kết quả thì gợi ý bỏ lọc và tạo mới). Thêm Bảng lệnh Ctrl+K (> lệnh, @ hồ sơ, # Chương), Hộp xác nhận, Xem trước tác động, Khung trượt không chặn trang. Quy tắc: không lồng quá một cấp, nhớ bộ lọc theo nơi mở, bàn phím đầy đủ, màn nhỏ thì cửa sổ lớn chiếm cả khung</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">58</span><span role="cell" style="">Khối, hàng thẻ chiếm chỗ cố định; muốn thấy chủ thể chính phải cuộn qua đầu trang, chú giải, gợi ý</span><span role="cell" style="">Mọi khối có tiêu đề và mọi hàng thẻ đều tắt mở được (mục 9): thu gọn còn một dòng có số mục và dấu hiệu (◆ đổi, ! lỗi); hàng thẻ ẩn để lại nút “Thẻ · n”, bộ lọc vẫn chạy; khung bên gập thành dải icon; đầu trang lớn gập thành thanh tên khi cuộn; Thu gọn tất cả khi từ 4 khối; nhớ theo máy và theo nơi, khối có lỗi mới tự mở lại một lần. Bảng rà 16 chỗ: 1 có, 7 một phần, 8 chưa</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">59</span><span role="cell" style="">Mỗi bảng tự làm hàng nút chọn (Cấu hình, Chủ đề, Lớp xem, Kiểu xem…) bằng nút chữ giống nhau, khó đoán hệ quả</span><span role="cell" style="">Bộ mẫu bộ chọn, bộ lọc (A12), chọn theo số lựa chọn, một hay nhiều, chỗ đặt, có cần giải thích: nút đoạn có icon (lớp xem), icon + chú giải (kiểu xem Timeline), thẻ lựa chọn có mô tả, nút “Nhãn: giá trị ▾” (góc nhìn, sắp xếp), câu hệ quả dưới lựa chọn (mức kiểm tra), thanh nấc cho mức có thứ tự (mức Wiki, Timeline), ma trận hai chiều có ô gạch chéo (cấu hình mô-đun), ô màu + tên (chủ đề), bậc thang phạm vi có số hồ sơ, công tắc có mô tả; lọc: chip có số đếm, hộp kiểm có thanh tỉ lệ, câu lọc, ô tìm có token, lớp có mắt và Chỉ lớp này, khoảng Chương có biểu đồ, nút Bộ lọc · n, bộ lọc đã lưu. Quy tắc: luôn hiện giá trị đang chọn, báo kết quả trước khi đóng, icon đi kèm chữ, ô không hợp lệ vẫn hiện, cùng mẫu cho cùng việc</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">60</span><span role="cell" style="">Thanh nổi T1 có Liên kết, T3 có Cảnh</span><span role="cell" style="">Đậm · Nghiêng · Ngoặc | Ghi chú · Wiki · Cảnh (Cảnh chỉ ở mức Nâng cao); Liên kết ở Thêm › Định dạng</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">61</span><span role="cell" style="">Thêm Quyển đầu tiên gom mọi Chương chưa chia Quyển vào Quyển 1</span><span role="cell" style="">Thêm Quyển (trống) không dời Chương nào; các Chương đã có chuyển sang Chương ngoài Quyển. Gom Chương vào Quyển… là lệnh riêng: chọn từng Chương (ngoại truyện bỏ chọn sẵn, bản thảo không có trong danh sách), chọn Quyển đích hoặc Quyển mới, đánh số lại theo thứ tự kể (24/11)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">62</span><span role="cell" style="">Trạng thái Chương: A0 dùng Xong / Đang viết / Dự kiến / Nháp, tài liệu dùng Xong nháp / Đã biên tập / Sẵn sàng đăng</span><span role="cell" style="">Một bộ 6 nhãn hai trục: Dự kiến, Đang viết (đang viết) · Xong nháp, Đã biên tập, Sẵn sàng đăng, Đã đăng (tác giả xác nhận; Đã đăng ghi từ lần đăng). Tác giả bật nhãn dùng theo Truyện ở ⋯ › Nhãn trạng thái Chương, mặc định 3 nhãn; nhãn tắt hiện theo nhãn bật gần nhất phía trước; bộ lọc chỉ hiện nhãn đang dùng. “Nháp” trong bộ lọc đổi thành Bản thảo (24/11)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">63</span><span role="cell" style="">Tỷ lệ thành phần văn bản thuộc Kiểm tra Nâng cao</span><span role="cell" style="">Thuộc Kiểm tra Cơ bản: tỷ lệ và độ phủ theo nhãn gán tay và bộ ký hiệu (A14); Nâng cao thêm gợi ý vai trò tự động theo ngôn ngữ (24/11)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">64</span><span role="cell" style="">Mở gần nhất là cách xếp trong mọi danh sách tài liệu, chưa rõ lần mở nào được tính</span><span role="cell" style="">Chỉ có ở danh sách bản thảo (Chương, Bản thảo); chỉ tính lần mở ở khung chính. Mỗi bản thảo nhớ các khung phụ đang mở cùng nó; mở lại bản thảo thì mở lại các khung phụ đó và đúng bố cục. Danh sách Truyện, Wiki, Timeline, Ý tưởng, Ảnh, Tất cả không có cách xếp này. Bản thảo ở đây gồm cả Chương (24–25/11)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">65</span><span role="cell" style="">Timeline trong Soạn thảo: Cây là danh sách lồng Quyển › Chương › Cảnh; mỗi Quyển, mỗi phạm vi là một mục riêng trong menu + (Timeline Quyển 2, Timeline cả Truyện, Wiki × Timeline Quyển 2, Wiki × Timeline cả Truyện)</span><span role="cell" style="">Cây là một trục dọc: Chương là chấm lớn, cảnh là chấm nhỏ trên cùng trục, chấm có icon (Chữ T cũng vậy). Bấm Chương mở cảnh, bấm cảnh hiện khung trích cảnh bên cạnh (Chèn trích dẫn vào bản thảo, Mở ở khung phụ). Menu + chỉ còn Timeline, Wiki × Timeline, Mệnh đề; phạm vi Quyển 1 · Quyển 2 · Cả Truyện chọn trong tab. Mở từ bản thảo thì tab về đúng Quyển và mốc Chương đang viết, cuộn được về trước và sau; nút ◎ Ch.N đang viết để quay lại (25/11)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">66</span><span role="cell" style="">Lượt của mệnh đề bật tắt từng sự việc rời nhau; danh sách mệnh đề là các thẻ</span><span role="cell" style="">Mỗi lượt là một cảnh: mở lượt sau thì các lượt trước mở theo, tắt một lượt thì các lượt sau tắt theo; sự việc trong lượt vẫn bật tắt riêng (bản thay thế). Danh sách mệnh đề mặc định là trục mốc theo cảnh: mỗi mệnh đề một thanh từ lượt đầu tới điểm kết thúc (▸ còn mở, ■ đã đóng); tầng theo nhãn Chính / Phụ / Phụ 2, không nhãn thì theo thứ tự xuất hiện, chồng nhau thì lên tầng, không chồng thì nối tiếp cùng tầng; Ngoại truyện là làn dưới trục. Bấm thanh mở mệnh đề và các lượt ngay dưới trục. Thẻ trạng thái và bộ lọc không ẩn mục mà tô xám mục không khớp; bộ lọc nâng cao mở trong cửa sổ (nhân vật có ô tìm và nhóm Đang chọn / Có trong mệnh đề, cảnh chọn theo Chương). Lượt đứng cạnh bảng, cao bằng bảng và tự cuộn, có chế độ Tiêu đề / Chi tiết; ô bảng có chế độ Gọn (rút gọn bằng …) / Chi tiết (cột rộng vừa chữ, cuộn ngang) (A8, 25/11)</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">67</span><span role="cell" style="">Bản thảo chính khi một mình là trang giấy giữa bàn, khi có khung phụ lại là khung có thanh đầu, tiêu đề không sửa được, đầu trang ghi phiên bản</span><span role="cell" style="">Một khung bản thảo dùng chung: thanh đầu (Chính / Phụ, tên, Đang sửa), trang giấy có lề, dòng kẻ, tiêu đề sửa tại chỗ, đầu trang Quyển · Chương, chân trang số chương. Một mình thì khung rộng bằng trang và ở giữa; đi cùng khung phụ thì chia cột. Nút đổi chỗ chỉ hiện khi có từ hai khung.</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">68</span><span role="cell" style="">Timeline dạng cây: trích dẫn hiện ngay dưới cảnh, chiếm chỗ trong cây; bên phải cây để trống</span><span role="cell" style="">Cây hẹp bên trái, khung đọc dính bên phải: cảnh đang chọn hiện đủ văn bản theo đoạn có số, cuộn trong khung; cảnh dài hiện từng loạt 10 đoạn (Hiện thêm, Hiện hết), có số tiếng và thời gian đọc, cảnh trước / sau. Bấm số đoạn để chọn khoảng trích rồi Chèn trích dẫn (tab Timeline) hoặc Sao chép (Thư viện).</span></div><div role="row" style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">69</span><span role="cell" style="">A8: bảng của mệnh đề có một cột cho mỗi cảnh của Truyện; khung lượt đứng cạnh cả thẻ (câu hỏi, sự thật, điểm kết thúc)</span><span role="cell" style="">Mỗi lượt là một cột, có bao nhiêu lượt có bấy nhiêu cột; cảnh xen giữa không có sự việc của mệnh đề không hiện ở bảng lẫn khung lượt. Lượt tắt thu thành cột hẹp gạch chéo, bấm đầu cột để bật; bấm cột đang mở để xem tại cảnh đó. Phần câu hỏi trải rộng phía trên, khung lượt đứng cạnh bảng.</span></div></div></section>
+<section><h2 style="margin:0 0 6px;font-size:22px;font-weight:600">2 · Thư viện: hai cách trình bày giữ song song</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--muted);max-width:980px">Bản tổng quan (Main, Hệ thiết kế) và bản mô-đun (M01, M01n, P01) vẽ Thư viện khác nhau ở các điểm dưới đây. Không chọn một bỏ một: cả hai thành tùy chọn ở Cài đặt › Giao diện › Chế độ xem Thư viện.</p><div role="table"><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 4px 10px;border-bottom:1px solid var(--line)"><span role="columnheader">Điểm khác</span><span role="columnheader">Cách A · mặc định (Gọn)</span><span role="columnheader">Cách B (Tủ sách)</span><span role="columnheader">Khóa cài đặt</span></div><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Khối Viết tiếp</span><span role="cell" style="">Một dòng dưới tiêu đề “Thư viện”, nút cỡ thường (P01, M01)</span><span role="cell" style="">Tên chương lớn, đường dẫn và đoạn đang dở; nút lớn (Main)</span><span role="cell" style=""><code>libResume</code> Gọn / Nổi bật</span></div><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Bìa Truyện</span><span role="cell" style="">Băng ngang 120 px, chữ giữa, thẻ có viền (P01)</span><span role="cell" style="">Bìa đứng 3:4 như gáy sách, tên ở trên, số quyển ở dưới (Main)</span><span role="cell" style=""><code>libCover</code> Băng ngang / Gáy sách</span></div><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Chọn Truyện ở Theo truyện</span><span role="cell" style="">Danh sách Truyện → bấm để mở chi tiết, có “← Tất cả truyện” (P01)</span><span role="cell" style="">Hàng chip Truyện ở trên, giữ khi đổi nhóm (M01n)</span><span role="cell" style=""><code>libPick</code> Thẻ / Dải chip</span></div><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Bảng chi tiết</span><span role="cell" style="">Không có; bấm là mở ngay (P01, nguyên tắc “chọn là mở”)</span><span role="cell" style="">Cột phải 330 px: tóm tắt, đoạn đầu, siêu dữ liệu, thao tác phụ; bấm lại để mở (M01)</span><span role="cell" style=""><code>libDetail</code> Tắt / Bên phải</span></div><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Nhãn nhóm</span><span role="cell" style="">Biểu tượng + số mục (P01)</span><span role="cell" style="">Chỉ chữ (Main, M01n)</span><span role="cell" style=""><code>libTabs</code></span></div><div role="row" style="display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Thanh đường dẫn (cấp khung)</span><span role="cell" style="">Không có; đường dẫn ở đầu khung viết</span><span role="cell" style="">Thanh 48 px “LILIKAN | Thư viện › …”, bấm được từng cấp (Main, M01)</span><span role="cell" style=""><code>pathBar</code> Tắt / Bật</span></div></div><p class="desc" style="max-width:none;margin-top:10px">Ô “Bộ trình bày” trong Cài đặt đặt nhanh cả nhóm: Gọn = cách A, Tủ sách = Viết tiếp nổi bật + gáy sách + bảng chi tiết + chỉ chữ. Chọn Truyện và thanh đường dẫn chỉnh riêng. Nút “Chế độ xem” trên thanh công cụ Thư viện mở đúng khối này. Những điểm giống nhau giữa các bản (6 nhóm × 2 phạm vi, tìm, sắp xếp, kiểu xem, bộ lọc nâng cao thu gọn, phân trang 10/20/50, mở chương kèm Duyệt nhanh) chỉ có một cách.</p></section>
+<section><h2 style="margin:0 0 6px;font-size:22px;font-weight:600">3 · Thiết lập bố cục đã chuyển vào Cài đặt</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--muted);max-width:980px">Phần thiết lập trong Bố cục & thiết lập (L1, L3) và Bộ công cụ (T2) giờ nằm trong Cài đặt của trang tổng; đổi là áp ngay lên khung, Thư viện và trang Soạn thảo.</p><div role="table"><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 4px 10px;border-bottom:1px solid var(--line)"><span role="columnheader">Thiết lập</span><span role="columnheader">Lấy từ</span><span role="columnheader">Nằm ở Cài đặt</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Cỡ thanh điều hướng: thêm Rộng</span><span role="cell" style="">L1, L3 §2</span><span role="cell" style="">Giao diện › Thanh điều hướng và thanh trạng thái</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Cỡ thanh trạng thái Gọn 26 / Vừa 34 px</span><span role="cell" style="">L3 §2</span><span role="cell" style="">như trên</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Thanh trạng thái “Ẩn, hiện khi có lỗi”</span><span role="cell" style="">L1, L3 §1</span><span role="cell" style="">như trên</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Mục thanh trạng thái: Số ký tự, Vị trí đoạn, Ngôn ngữ tài liệu</span><span role="cell" style="">L3 §3</span><span role="cell" style="">như trên · mặc định theo L3</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Độ rộng cột công cụ 240 / 280 / 360</span><span role="cell" style="">L3 §2</span><span role="cell" style="">Giao diện › Không gian soạn thảo</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Bố cục Thư viện: Kệ / Nhóm theo tab</span><span role="cell" style="">Yêu cầu 22/11 · Main, P01</span><span role="cell" style="">Giao diện › Thư viện › Chế độ xem Thư viện</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Biểu tượng mục: Icon / Chữ cái đầu</span><span role="cell" style="">Yêu cầu 22/11 · A4</span><span role="cell" style="">Giao diện › Thư viện › Chế độ xem Thư viện</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Mục bên dưới Kệ và trang Truyện: Tab ngang / Xếp dọc</span><span role="cell" style="">Yêu cầu 22/11 (lần 2)</span><span role="cell" style="">Giao diện › Thư viện › Chế độ xem Thư viện</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Mở Timeline từ Soạn thảo vào: Tab toàn không gian / Khung phụ</span><span role="cell" style="">L3 §4, T3 (chỉ có khung phụ)</span><span role="cell" style="">Giao diện › Soạn thảo: tab, khung, cột › Tab và khung soạn thảo</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Cột công cụ khi mở tài liệu: Mở / Thu gọn</span><span role="cell" style="">Hệ thiết kế (chế độ Đơn giản)</span><span role="cell" style="">như trên</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Cột công cụ ở phía đối diện navbar dọc</span><span role="cell" style="">L3 §1</span><span role="cell" style="">Tự động, ghi trong mô tả</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Thanh định dạng: lệnh ghim và Đặt lại</span><span role="cell" style="">T2 §6</span><span role="cell" style="">như trên · liệt kê lệnh đang ghim</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Mặt giấy vùng viết: Theo chủ đề / Luôn giấy ấm</span><span role="cell" style="">L1, L3 §8</span><span role="cell" style="">Soạn thảo › Vùng viết</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Chế độ viết khi mở (4 chế độ)</span><span role="cell" style="">Hệ thiết kế</span><span role="cell" style="">Soạn thảo › Vùng viết</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Kiểu xem Timeline khi mở, tô màu mặc định, nút to cho Chương quan trọng, Arc chồng, cảnh dự kiến</span><span role="cell" style="">M05b, M05c</span><span role="cell" style="">Giao diện › Thư viện › Timeline của một Truyện</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Bố cục cho tab mới (5 bố cục)</span><span role="cell" style="">L2, L3 §7</span><span role="cell" style="">Giao diện › Soạn thảo: tab, khung, cột</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Mở bản thảo phụ vào: khung nhận mở nhanh / tab mới</span><span role="cell" style="">L3 §4, T3</span><span role="cell" style="">như trên</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Thao tác đầu khung: luôn hiện / khi rê chuột, focus</span><span role="cell" style="">L3 §8c</span><span role="cell" style="">như trên</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Khôi phục tab khi mở lại; đặt lại tỷ lệ khung; hoàn nguyên bố cục</span><span role="cell" style="">L3 §6–7</span><span role="cell" style="">như trên</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Mục thanh trạng thái Quyền sửa, Bản chính</span><span role="cell" style="">L3 §3</span><span role="cell" style="">Giao diện › Thanh điều hướng và trạng thái</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Phím tab và khung (Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+1…9, Ctrl+\, Ctrl+Shift+M/E, Shift+F6)</span><span role="cell" style="">L3 §10</span><span role="cell" style="">Phím tắt › nhóm Tab và khung</span></div><div role="row" style="display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">Chủ đề, kiểu trình bày, giấy kẻ, lề sổ, vị trí chương (chọn trên thanh của L2)</span><span role="cell" style="">L2</span><span role="cell" style="">Không còn trên thanh tab; chỉ ở Cài đặt (Chung, Soạn thảo › Vùng viết)</span></div></div></section>
+<section><h2 style="margin:0 0 6px;font-size:22px;font-weight:600">4 · Thứ tự ghép vào trang tổng</h2><p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--muted);max-width:980px">Mỗi lần ghép một mục: chuyển sang token và lớp chung, đối chiếu với tài liệu, ghi bất đồng vào bảng ở mục 1.</p><div role="table"><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 4px 10px;border-bottom:1px solid var(--line)"><span role="columnheader">#</span><span role="columnheader">Mục</span><span role="columnheader">Ghép từ</span><span role="columnheader">Trạng thái</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">1</span><span role="cell" style="">Khung, navbar, thanh trạng thái, Cài đặt</span><span role="cell" style="">P10, P10b, L1, Main</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong></span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">2</span><span role="cell" style="">Thư viện</span><span role="cell" style="">P01 (6 mục × 2 phạm vi), Main, M01, M01n, Duyệt nhanh (M03b)</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · bố cục Kệ mặc định</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">3</span><span role="cell" style="">Trang Truyện (P02), trang Quyển (P03), tạo tức thì</span><span role="cell" style="">Yêu cầu 22/11 và 23/11, tài liệu 16 §3</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · Tạo Truyện, Quyển, Chương, nháp không qua biểu mẫu: tạo ngay mục trống, mở trang của nó (Truyện, Quyển) hoặc trang viết (Chương = Chương cuối + 1, nháp); tên, mô tả hiện chữ gợi ý và sửa tại chỗ; ảnh bìa mặc định; thể loại riêng cho Truyện và cho từng Quyển · còn: Tạo Chương từ bản thảo, chuyển Chương giữa Quyển, chọn ảnh bìa</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">4</span><span role="cell" style="">Soạn thảo</span><span role="cell" style="">M02, T1/T2 (thanh định dạng, Thêm có ghim, thanh nổi, Tìm–thay), T3 (ray; Quyển/Chương, Phiên bản, Kiểm tra, Ghi chú), 4 chế độ viết</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · còn: Bản thảo phụ, Timeline, Wiki, Công cụ nâng cao</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">5</span><span role="cell" style="">Tab, bố cục, khung Chính / Phụ / Tài liệu, Bản thảo phụ</span><span role="cell" style="">L2, L3 §4–7, T3</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · mẫu cho Bước 8–10; nền V1 dùng một khung</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">6</span><span role="cell" style="">Timeline trong Thư viện (mở một Truyện)</span><span role="cell" style="">M05 Cây, M05c Chữ T + lớp tô, M05b A–E</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · Ngang, Làn ở Nâng cao</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">7</span><span role="cell" style="">Tab toàn không gian trong Soạn thảo (Timeline)</span><span role="cell" style="">Timeline ở trên + L2, L3 (thanh tab)</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · sau này dùng cho Wiki, Ý tưởng</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">8</span><span role="cell" style="">Cột công cụ đủ bảng: Timeline cột, Wiki theo thẻ, Thêm công cụ; hộp Công cụ nâng cao</span><span role="cell" style="">T3, T4, T1</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · còn: hộp Công cụ và kiểm tra của Quyển</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">9</span><span role="cell" style="">Bộ icon gắn mục</span><span role="cell" style="">A4</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · Wiki (Kệ, cột), Timeline Cây và cột; còn: Chữ T, Lưới, bảng chọn F24 ở trang Wiki</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">10</span><span role="cell" style="">Trang Wiki × Timeline</span><span role="cell" style="">A5 · 09 WIKI-07–09, TL-08 · 02 nhóm 5–9</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · tab toàn không gian dùng nguyên bản A5: 4 lớp (Trạng thái, Quan hệ, Người biết, Một chủ thể), hai trục Được kể / Xảy ra, góc nhìn Sự thật / Độc giả / POV / nhân vật, cột Gọn / Chi tiết, thử dời mốc, ghi trạng thái, khung Tại mốc, chú giải · còn: lọc cột theo Quyển cho tab “Quyển 2”, nối mức Wiki, Timeline trong Cài đặt</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">11</span><span role="cell" style="">Gợi ý Wiki tự động · mô phỏng</span><span role="cell" style="">A6</span><span role="cell" style="">Bảng mô phỏng chạy được · còn: lớp Phiên bản và khung Gợi ý trong A5, ứng viên trong cột Wiki của A0</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">12</span><span role="cell" style="">Duyệt Wiki sau Chương, hồ sơ tại Chương N</span><span role="cell" style="">A7</span><span role="cell" style="">Bảng thiết kế A7 chạy được · còn: nút Duyệt Wiki ở cột công cụ A0, hồ sơ Wiki A0 dùng bố cục theo mốc</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">13</span><span role="cell" style="">Mệnh đề không cần AI</span><span role="cell" style="">A8 · ví dụ chậu cây Ch.20–22, phù thủy</span><span role="cell" style="">Bảng A8 chạy được, có danh sách và bộ lọc, điểm kết thúc (R21–R25) · còn: đưa danh sách vào trang Wiki (mục Mệnh đề) và thẻ Tài liệu của A0, nút “+ Cách hiểu” trong hồ sơ A0, mốc ■ ở lớp Người biết của tab Wiki × Timeline, sửa tài liệu 09 WIKI-09 và 11 dòng 04</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">14</span><span role="cell" style="">Hồ sơ Wiki chi tiết, khung tài liệu, mục nhỏ tự tạo</span><span role="cell" style="">A9 · tài liệu 02, 09 WIKI-01–09, 10 DLK-07, 16</span><span role="cell" style=""><strong style="color:var(--accent)">Có trong A0</strong> · trang Chi tiết Wiki, khung phụ phẳng chia hai khung · còn: sửa tại chỗ, sắp xếp thẻ trong A0</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">15</span><span role="cell" style="">Các dạng cửa sổ và bộ duyệt hồ sơ</span><span role="cell" style="">A11</span><span role="cell" style="">Bảng A11 chạy được · còn: thay cửa sổ chọn chủ thể A0/A5 và “Gắn với” A8 bằng cửa sổ lớn, “Xem tất cả” ở cột Wiki mở cửa sổ lớn, Bảng lệnh vào A0</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">16</span><span role="cell" style="">Mẫu bộ chọn, bộ lọc dùng chung</span><span role="cell" style="">A12</span><span role="cell" style="">Bảng A12 chạy được (19 mẫu, bảng áp vào Lilikan) · còn: thay hàng nút Cấu hình, Chủ đề ở A5 bằng ma trận, ô màu; lớp xem A0/A5 dùng nút đoạn có icon; câu lọc cho danh sách mệnh đề A8; lớp có mắt cho Timeline</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">17</span><span role="cell" style="">Phiên bản bản thảo và luồng mở</span><span role="cell" style="">A13 · 09 §01.3, §07.2 · 16 §2 · Thiết kế lưu trữ §5.1, §5.3</span><span role="cell" style="">Bảng A13 chạy được: bản đồ phiên bản, luồng mở 6 lối, 5 thao tác, 6 ca kiểm · còn: nối vào A0 (cột công cụ Phiên bản dạng bản đồ, nhãn đầu trang ghi bản chính, khung phụ mở mốc ghim chỉ đọc, Viết tiếp theo điểm cục bộ)</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">18</span><span role="cell" style="">Bộ định dạng vai trò, thành phần văn bản</span><span role="cell" style="">A14 · 09 §01.4, §02 Thành phần văn bản</span><span role="cell" style="">Bảng A14 chạy được: 11 ký hiệu, 4 bộ có sẵn, chấm điểm ngoặc kép (câu thoại / trong câu / chưa chắc), vai trò tự đặt, tỉ lệ và độ phủ · còn: Cài đặt › Soạn thảo › Bộ định dạng vai trò và Kiểm tra › Thành phần văn bản trong A0, gói A10 bật sẵn bộ</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">19</span><span role="cell" style="">Trang chọn bộ công cụ (Công cụ và kiểm tra)</span><span role="cell" style="">A10 · Hồ sơ sáng tác §2–3, §6–7</span><span role="cell" style="">Bảng A10 chạy được · <strong style="color:var(--accent)">Một phần trong A0</strong>: chọn thể loại gợi ý thêm gói, chip Bộ công cụ ở trang Truyện và trang Quyển (cách viết + gói; Quyển kế thừa hoặc khác Truyện), ⋯ › Bộ công cụ… · còn: trang tinh chỉnh từng công cụ trong A0, hộp Công cụ nâng cao, thay ba bộ khởi đầu ở Cài đặt, ẩn/hiện mục ray theo bộ</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">20</span><span role="cell" style="">Trang Wiki, Ý tưởng riêng; Cần xử lý</span><span role="cell" style="">M03, M04, tài liệu 09</span><span role="cell" style="">Bước kế tiếp</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">21</span><span role="cell" style="">Tìm kiếm</span><span role="cell" style="">M06</span><span role="cell" style="">Chờ</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">22</span><span role="cell" style="">Ý tưởng, Wiki, Timeline</span><span role="cell" style="">M03–M05c, T3 (Timeline cột, Wiki theo thẻ)</span><span role="cell" style="">Chờ</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">23</span><span role="cell" style="">Ngôn ngữ, Hành trình viết</span><span role="cell" style="">M07, M08</span><span role="cell" style="">Sau V1</span></div><div role="row" style="display:grid;grid-template-columns:36px 220px minmax(0,1fr) 150px;gap:14px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.55;align-items:start"><span role="cell" style="font-weight:600">24</span><span role="cell" style="">Trạng thái khó</span><span role="cell" style="">Trang-thai (lỗi lưu, chỉ đọc, kho trống)</span><span role="cell" style="">Ghép theo từng mục</span></div></div></section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":11700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

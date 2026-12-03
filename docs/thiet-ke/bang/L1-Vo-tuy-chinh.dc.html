@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Vỏ ứng dụng tùy chỉnh</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #1D5FD0;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+</style>
+</helmet>
+<div style="display:flex;height:900px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;background:#E9E3D2;color:#2C332A">
+
+  <!-- ===== CỬA SỔ XEM TRƯỚC ===== -->
+  <div style="flex:1 1 0;min-width:0;padding:22px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#5C6558"><span>{{previewNote}}</span><span>{{sizeNote}}</span></div>
+    <div lang="{{langCode}}" style="{{winStyle}}">
+      <sc-if value="{{navFirst}}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="{{tNav}}" style="{{navStyle}}">
+          <div role="img" aria-label="Lilikan" style="{{logoStyle}}"><span style="{{logoGlyph}}">L</span><span aria-hidden="true" style="{{logoDot}}"></span></div>
+          <sc-for list="{{navItems}}" as="n" hint-placeholder-count="6">
+            <sc-if value="{{n.spacer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:1 1 auto"></span></sc-if>
+            <sc-if value="{{n.real}}" hint-placeholder-val="{{ true }}"><button aria-label="{{n.label}}" title="{{n.label}}" aria-current="{{n.cur}}" style="{{n.style}}"><svg width="{{n.ico}}" height="{{n.ico}}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{n.path}}"></path></svg><sc-if value="{{n.showLabel}}" hint-placeholder-val="{{ false }}"><span style="{{n.labelStyle}}">{{n.label}}</span></sc-if></button></sc-if>
+          </sc-for>
+        </nav>
+      </sc-if>
+
+      <div style="flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column">
+        <sc-if value="{{statusTop}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="{{statusStyle}}"><sc-for list="{{statusItems}}" as="s" hint-placeholder-count="4"><span style="{{s.style}}"><span aria-hidden="true" style="{{s.dot}}"></span>{{s.text}}</span></sc-for></div>
+        </sc-if>
+        <header style="{{headStyle}}">
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden"><span style="opacity:.75">{{tLib}}</span><span style="opacity:.5">›</span><span style="opacity:.75">Mùa gió chướng</span><span style="opacity:.5">›</span><strong>{{tChapter}}</strong></span>
+          <span style="display:flex;gap:10px;align-items:center;flex:none"><span style="{{chipStyle}}">{{tMode}}</span><span style="{{chipStyle}}">{{tFind}} · Ctrl+H</span></span>
+        </header>
+        <div style="{{deskStyle}}">
+          <article lang="vi" style="{{paperStyle}}">
+            <sc-if value="{{showMargin}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="{{marginStyle}}"></span></sc-if>
+            <p style="{{kickerStyle}}"><sc-if value="{{showDash}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="{{dashStyle}}"></span></sc-if>{{tKicker}}</p>
+            <h1 style="{{h1Style}}">Cầu Bến Gió</h1>
+            <sc-if value="{{showSubtitle}}" hint-placeholder-val="{{ true }}"><p style="{{subtitleStyle}}">{{tSubtitle}}</p></sc-if>
+            <div style="{{bodyStyle}}">
+              <p style="margin:0;text-indent:1.7em">Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe tiếng tre gõ vào nhau, khô khốc như người đang đếm điều gì đó mà không muốn nói thành lời.</p>
+              <p style="margin:0;text-indent:1.7em">Ông Sáu đứng đợi ở đầu cầu từ lúc nào, không ai biết.</p>
+            </div>
+            <p style="{{mutedColor}}">{{tDocLangNote}}</p>
+            <sc-if value="{{showFoot}}" hint-placeholder-val="{{ true }}"><div style="{{footStyle}}"><span>Lilikan · {{tFootLabel}}</span><span>{{pageNo}}</span></div></sc-if>
+          </article>
+        </div>
+        <sc-if value="{{statusBottom}}" hint-placeholder-val="{{ true }}">
+          <div role="status" style="{{statusStyle}}"><sc-for list="{{statusItems}}" as="s" hint-placeholder-count="4"><span style="{{s.style}}"><span aria-hidden="true" style="{{s.dot}}"></span>{{s.text}}</span></sc-for></div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{navLast}}" hint-placeholder-val="{{ false }}">
+        <nav aria-label="{{tNav}}" style="{{navStyle}}">
+          <div role="img" aria-label="Lilikan" style="{{logoStyle}}"><span style="{{logoGlyph}}">L</span><span aria-hidden="true" style="{{logoDot}}"></span></div>
+          <sc-for list="{{navItems}}" as="n" hint-placeholder-count="6">
+            <sc-if value="{{n.spacer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:1 1 auto"></span></sc-if>
+            <sc-if value="{{n.real}}" hint-placeholder-val="{{ true }}"><button aria-label="{{n.label}}" title="{{n.label}}" aria-current="{{n.cur}}" style="{{n.style}}"><svg width="{{n.ico}}" height="{{n.ico}}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{n.path}}"></path></svg><sc-if value="{{n.showLabel}}" hint-placeholder-val="{{ false }}"><span style="{{n.labelStyle}}">{{n.label}}</span></sc-if></button></sc-if>
+          </sc-for>
+        </nav>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- ===== BẢNG CÀI ĐẶT ===== -->
+  <aside aria-label="{{tSettings}}" style="flex:0 0 380px;background:#FFFAEE;border-left:1px solid rgba(44,51,42,.16);overflow:auto;padding:24px 24px 28px;display:flex;flex-direction:column;gap:20px">
+    <div>
+      <p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5C6558;font-weight:600">{{tSettings}} › {{tAppearance}}</p>
+      <h2 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px">{{tAppearance}}</h2>
+      <p style="margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#5C6558">{{tLocalNote}}</p>
+    </div>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="7">
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <h3 style="margin:0;font-size:13.5px;font-weight:600">{{g.title}}</h3>
+        <div role="radiogroup" aria-label="{{g.title}}" style="display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid #7a8274;border-radius:10px;background:#F4EFE3">
+          <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+            <button role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{g.hasHint}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;line-height:1.5;color:#5C6558">{{g.hint}}</p></sc-if>
+      </section>
+    </sc-for>
+    <section style="display:flex;flex-direction:column;gap:6px">
+      <h3 style="margin:0;font-size:13.5px;font-weight:600">{{tPaperOpts}}</h3>
+      <sc-for list="{{paperToggles}}" as="t" hint-placeholder-count="3">
+        <label style="display:flex;align-items:center;gap:9px;font-size:13.5px"><input type="checkbox" checked="{{t.on}}" onChange="{{t.toggle}}" style="width:16px;height:16px;accent-color:#3C624F">{{t.label}}</label>
+      </sc-for>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#5C6558">{{tPaperHint}}</p>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:6px">
+      <h3 style="margin:0;font-size:13.5px;font-weight:600">{{tStatusItems}}</h3>
+      <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:#5C6558"><input type="checkbox" checked="" disabled="" style="width:16px;height:16px">{{tSaveAlways}}</label>
+      <sc-for list="{{itemToggles}}" as="t" hint-placeholder-count="5">
+        <label style="display:flex;align-items:center;gap:9px;font-size:13.5px"><input type="checkbox" checked="{{t.on}}" onChange="{{t.toggle}}" style="width:16px;height:16px;accent-color:#3C624F">{{t.label}}</label>
+      </sc-for>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid rgba(44,51,42,.16)">
+      <label style="display:flex;align-items:center;gap:9px;font-size:13.5px"><input type="checkbox" checked="{{errOn}}" onChange="{{toggleErr}}" style="width:16px;height:16px;accent-color:#A83A2A">{{tSimErr}}</label>
+      <button onClick="{{reset}}" style="align-self:flex-start;margin-top:6px;height:34px;padding:0 14px;border:1px solid rgba(44,51,42,.2);border-radius:10px;background:#F4EFE3;color:#2C332A;font-size:13px">{{tReset}}</button>
+    </section>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.defaults();
+  }
+  defaults() {
+    return { lang: 'sys', theme: 'sys', pstyle: 'sheet', paper: 'theme', lined: false, marginLine: true, pages: true, navPos: 'left', navSize: 'mid', stPos: 'bottom', stSize: 'mid', items: { words: true, chars: false, para: true, docLang: true, edit: true }, err: false };
+  }
+  renderVals() {
+    const hcGuard = (t) => t === 'hc';
+    const st = this.state;
+    const lang = st.lang === 'en' ? 'en' : 'vi';
+    const D = {
+      vi: { nav: 'Điều hướng chính', lib: 'Thư viện', search: 'Tìm kiếm', write: 'Trở lại vùng viết', idea: 'Ý tưởng', wiki: 'Wiki', time: 'Timeline', settings: 'Cài đặt', appearance: 'Giao diện',
+        chapter: 'Chương 12 · Cầu Bến Gió', mode: 'Bình thường', find: 'Tìm–thay', kicker: 'Quyển 2 · Chương 12', saved: 'Đã lưu trên máy · 11:42', err: 'Chưa lưu được · Thử lại', words: '1.284 tiếng', chars: '5.902 ký tự', para: 'Đoạn 2 / 14', docLang: 'Tài liệu: Tiếng Việt', edit: 'Đang sửa',
+        docLangNote: 'Đổi ngôn ngữ giao diện không đổi ngôn ngữ của tài liệu này (vi).',
+        localNote: 'Lưu trên máy này. Không đổi dữ liệu truyện, và áp dụng ngay khi bạn chọn.',
+        g_lang: 'Ngôn ngữ giao diện', g_theme: 'Chủ đề', g_pstyle: 'Kiểu trình bày vùng viết', o_flat: 'Phẳng', o_sheet: 'Trang giấy', o_float: 'Bàn nổi', o_nga: 'Ngà · Altair 2.4', o_dongco: 'Đồng cỏ · Altair Soạn thảo', h_pstyle: 'Trang giấy theo Altair 2.4, Bàn nổi theo Altair Soạn thảo, Phẳng gọn nhất cho màn hẹp.', paperOpts: 'Tùy chọn giấy', p_lined: 'Giấy kẻ dòng · thử', p_margin: 'Đường lề sổ', p_pages: 'Vị trí chương ở chân trang', pageNo: '12 / 31 chương', paperHint: 'Chỉ đổi cách hiển thị; không đổi nội dung hay định dạng khi xuất.', subtitle: 'Bản chính · Tiếng Việt v2', footLabel: 'Chương 12', g_paper: 'Mặt giấy vùng viết', g_navPos: 'Thanh điều hướng · vị trí', g_navSize: 'Thanh điều hướng · kích thước', g_stPos: 'Thanh trạng thái · vị trí', g_stSize: 'Thanh trạng thái · cỡ',
+        o_sys: 'Theo hệ thống', o_vi: 'Tiếng Việt', o_en: 'English', o_light: 'Sáng', o_giay: 'Giấy ấm', o_dark: 'Tối', o_hc: 'Tương phản', o_theme: 'Theo chủ đề', o_warm: 'Luôn giấy ấm',
+        o_left: 'Trái', o_right: 'Phải', o_top: 'Trên', o_bottom: 'Dưới', o_s: 'Gọn', o_m: 'Vừa', o_l: 'Rộng', o_hide: 'Ẩn, hiện khi có lỗi',
+        h_lang: 'Theo hệ thống: dùng Tiếng Việt hoặc English theo Windows, ngoài hai ngôn ngữ này thì dùng English.',
+        h_theme: 'Tương phản dùng màu hệ thống của Windows cho mọi điều khiển; bản xem trước chỉ mô phỏng.',
+        h_navSize: 'Rộng hiện nhãn bên cạnh biểu tượng. Gọn chỉ biểu tượng, có chú giải khi rê hoặc focus.',
+        h_stPos: 'Trạng thái lưu và lỗi luôn hiện, kể cả khi đã ẩn thanh.',
+        statusItems: 'Mục trên thanh trạng thái', saveAlways: 'Trạng thái lưu (luôn hiện)', i_words: 'Số tiếng', i_chars: 'Số ký tự', i_para: 'Vị trí đoạn', i_docLang: 'Ngôn ngữ tài liệu', i_edit: 'Quyền sửa',
+        simErr: 'Mô phỏng lỗi lưu', reset: 'Khôi phục mặc định', preview: 'Xem trước trực tiếp · cửa sổ 1.020 × 830', sysRes: 'Hệ thống đang dùng: Sáng · Tiếng Việt' },
+      en: { nav: 'Main navigation', lib: 'Library', search: 'Search', write: 'Back to writing', idea: 'Ideas', wiki: 'Wiki', time: 'Timeline', settings: 'Settings', appearance: 'Appearance',
+        chapter: 'Chapter 12 · Cầu Bến Gió', mode: 'Normal', find: 'Find & replace', kicker: 'Volume 2 · Chapter 12', saved: 'Saved on this device · 11:42', err: 'Couldn’t save · Retry', words: '1,284 words', chars: '5,902 characters', para: 'Paragraph 2 / 14', docLang: 'Document: Vietnamese', edit: 'Editing',
+        docLangNote: 'Changing the interface language does not change this document’s language (vi).',
+        localNote: 'Saved on this device. Story data is not changed; changes apply as you choose.',
+        g_lang: 'Interface language', g_theme: 'Theme', g_pstyle: 'Writing area style', o_flat: 'Flat', o_sheet: 'Paper sheet', o_float: 'Floating desk', o_nga: 'Ivory · Altair 2.4', o_dongco: 'Meadow · Altair Editor', h_pstyle: 'Paper sheet follows Altair 2.4, Floating desk follows Altair Editor, Flat is most compact for narrow windows.', paperOpts: 'Paper options', p_lined: 'Ruled lines · trial', p_margin: 'Margin line', p_pages: 'Chapter position in footer', pageNo: 'chapter 12 / 31', paperHint: 'Display only; content and export formatting are not changed.', subtitle: 'Main draft · Vietnamese v2', footLabel: 'Chapter 12', g_paper: 'Writing paper', g_navPos: 'Navigation bar · position', g_navSize: 'Navigation bar · size', g_stPos: 'Status bar · position', g_stSize: 'Status bar · size',
+        o_sys: 'Use system', o_vi: 'Tiếng Việt', o_en: 'English', o_light: 'Light', o_giay: 'Warm paper', o_dark: 'Dark', o_hc: 'Contrast', o_theme: 'Follow theme', o_warm: 'Always warm paper',
+        o_left: 'Left', o_right: 'Right', o_top: 'Top', o_bottom: 'Bottom', o_s: 'Compact', o_m: 'Medium', o_l: 'Wide', o_hide: 'Hidden, shown on errors',
+        h_lang: 'Use system: Vietnamese or English from Windows; any other language falls back to English.',
+        h_theme: 'Contrast uses Windows system colors for every control; this preview only simulates it.',
+        h_navSize: 'Wide shows labels next to icons. Compact shows icons only, with tooltips on hover or focus.',
+        h_stPos: 'Save status and errors always appear, even when the bar is hidden.',
+        statusItems: 'Status bar items', saveAlways: 'Save status (always shown)', i_words: 'Word count', i_chars: 'Character count', i_para: 'Paragraph position', i_docLang: 'Document language', i_edit: 'Editing right',
+        simErr: 'Simulate a save error', reset: 'Restore defaults', preview: 'Live preview · 1,020 × 830 window', sysRes: 'System currently: Light · Vietnamese' }
+    }[lang];
+
+    const TH = {
+      nga: { bg: '#faf8f0', paper: '#fffcf4', ink: '#26382c', muted: '#5f6f62', line: 'rgba(50,74,57,.14)', rail: '#233d32', railInk: 'rgba(236,242,229,.75)', railOn: 'rgba(210,231,201,.19)', accent: '#3E6B56', sel: '#e9eee5', title: '#233d32', warm: '#cc875e', rule: 'rgba(165,179,161,.38)', marginline: 'rgba(191,160,135,.32)', shadow: '0 22px 66px rgba(46,60,44,.085),0 2px 12px rgba(46,60,44,.045)', pborder: 'rgba(159,180,152,.32)' },
+      dongco: { bg: '#E4EEE3', desk: 'linear-gradient(180deg,#E4EEE3 0%,#F2EFE0 100%)', paper: '#FCFAF4', ink: '#24312B', muted: '#56655C', line: '#D9E0D3', rail: '#F7F5EE', railInk: '#56655C', railOn: '#3E6B56', accent: '#3E6B56', sel: '#DAE8DD', logo: '#3E6B56', warm: '#B3822F', rule: '#E7E2D2', marginline: 'rgba(179,130,47,.3)', shadow: '0 1px 2px rgba(30,45,38,.08),0 10px 28px rgba(30,45,38,.12)' },
+      light: { bg: '#F3F5F2', paper: '#FFFFFF', ink: '#20302A', muted: '#58655E', line: 'rgba(32,48,42,.16)', rail: '#233D32', railInk: 'rgba(235,242,230,.8)', railOn: 'rgba(210,231,201,.22)', accent: '#325F4B', sel: '#E3EAE4' },
+      giay: { bg: '#F4EFE3', paper: '#FFFAEE', ink: '#2C332A', muted: '#5C6558', line: 'rgba(44,51,42,.16)', rail: '#233D32', railInk: 'rgba(235,242,230,.8)', railOn: 'rgba(210,231,201,.22)', accent: '#3C624F', sel: '#E6E2D0' },
+      dark: { bg: '#19231F', paper: '#232F28', ink: '#E7EFE8', muted: '#A9B8AD', line: 'rgba(235,245,234,.16)', rail: '#12231C', railInk: 'rgba(231,239,232,.78)', railOn: 'rgba(171,210,184,.2)', accent: '#ABD2B8', sel: '#2D4034' },
+      hc: { bg: '#000000', paper: '#000000', ink: '#FFFFFF', muted: '#FFFFFF', line: '#FFFFFF', rail: '#000000', railInk: '#FFFFFF', railOn: '#1AEBFF', accent: '#FFFF00', sel: '#1AEBFF' }
+    };
+    const themeKey = st.theme === 'sys' ? 'light' : st.theme;
+    const PS = hcGuard(st.theme) ? 'flat' : st.pstyle;
+    const T = TH[themeKey];
+    const hc = themeKey === 'hc';
+    const paperT = (st.paper === 'warm' && !hc) ? TH.giay : T;
+
+    const vertical = st.navPos === 'left' || st.navPos === 'right';
+    const NSZ = { s: vertical ? 56 : 44, mid: vertical ? 72 : 52, l: vertical ? 200 : 56 }[st.navSize === 's' ? 's' : st.navSize];
+    const wide = st.navSize === 'l';
+    const icoSize = st.navSize === 's' ? 20 : 22;
+    const btnSize = st.navSize === 's' ? 40 : 46;
+
+    const P = {
+      lib: 'M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20', search: 'M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z',
+      pen: 'm4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4', bulb: 'M9 18h6M10 21h4M8 14c-1.2-1-2-2.5-2-4.5a6 6 0 0 1 12 0c0 2-.8 3.5-2 4.5-.8.8-1 1.6-1 2.5H9c0-.9-.2-1.7-1-2.5Z',
+      wiki: 'M12 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM10 8l-3 8m7-8 3 8M8 19h8',
+      time: 'M4 6h9M4 12h16M4 18h7M17 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM15 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+      gear: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8'
+    };
+    const defs = [['lib', D.lib], ['search', D.search], ['pen', D.write], ['bulb', D.idea], ['wiki', D.wiki], ['time', D.time], null, ['gear', D.settings]];
+    const navItems = defs.map(d => {
+      if (!d) return { spacer: true, real: false };
+      const on = d[0] === 'pen';
+      const showLabel = wide;
+      const base = 'position:relative;border:0;display:flex;align-items:center;gap:10px;font:inherit;color:' + (on ? (hc ? '#000' : '#fff') : T.railInk) + ';background:' + (on ? T.railOn : 'transparent') + ';border-radius:12px;' + (hc ? 'outline:' + (on ? '0' : '1px solid #fff') + ';' : '');
+      const sz = (vertical && !wide) ? 'width:' + btnSize + 'px;height:' + btnSize + 'px;justify-content:center;' : (vertical ? 'width:calc(100% - 20px);height:42px;padding:0 12px;' : (wide ? 'height:40px;padding:0 12px;' : 'width:' + btnSize + 'px;height:' + Math.min(btnSize, NSZ - 8) + 'px;justify-content:center;'));
+      return { spacer: false, real: true, label: d[1], cur: on ? 'page' : 'false', path: P[d[0]], ico: icoSize, showLabel,
+        labelStyle: 'font-size:13.5px;white-space:nowrap', style: base + sz };
+    });
+    const navStyle = 'flex:0 0 ' + NSZ + 'px;background:' + T.rail + ';display:flex;' + (vertical ? 'flex-direction:column;align-items:' + (wide ? 'stretch' : 'center') + ';padding:14px 0;gap:6px;' + (wide ? 'padding-left:10px;' : '') : 'flex-direction:row;align-items:center;padding:0 12px;gap:6px;') + (hc ? 'border-' + ({ left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[st.navPos]) + ':1px solid #fff;' : '');
+    const logoPx = vertical ? (st.navSize === 's' ? 38 : 44) : Math.min(36, NSZ - 12);
+    const logoStyle = 'position:relative;flex:none;width:' + logoPx + 'px;height:' + logoPx + 'px;border-radius:' + Math.round(logoPx * .27) + 'px;background:' + (T.logo || 'rgba(255,255,255,.1)') + ';border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;' + (vertical ? 'margin:0 auto 10px;' + (wide ? 'margin-left:6px;' : '') : 'margin-right:10px;');
+    const logoGlyph = "font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1;color:#F3EFE3;font-size:" + Math.round(logoPx * .68) + 'px;margin-top:-' + Math.round(logoPx * .05) + 'px';
+    const logoDot = 'position:absolute;left:' + Math.round(logoPx * .62) + 'px;bottom:' + Math.round(logoPx * .22) + 'px;width:' + Math.max(4, Math.round(logoPx * .12)) + 'px;height:' + Math.max(4, Math.round(logoPx * .12)) + 'px;border-radius:50%;background:#E0AE8A';
+
+    const stH = st.stSize === 's' ? 26 : 34;
+    const showStatusBar = st.stPos !== 'hide' || st.err;
+    const statusAt = st.stPos === 'hide' ? 'bottom' : st.stPos;
+    const errC = hc ? '#FFFF00' : (themeKey === 'dark' ? '#F0A394' : '#A83A2A');
+    const sItems = [];
+    sItems.push({ text: st.err ? D.err : D.saved, color: st.err ? errC : T.accent, dot: true, weight: st.err ? 700 : 500, shape: st.err ? 'sq' : 'ci' });
+    if (!(st.stPos === 'hide')) {
+      if (st.items.edit) sItems.push({ text: D.edit, color: T.muted });
+      if (st.items.words) sItems.push({ text: D.words, color: T.muted });
+      if (st.items.chars) sItems.push({ text: D.chars, color: T.muted });
+      if (st.items.para) sItems.push({ text: D.para, color: T.muted });
+      if (st.items.docLang) sItems.push({ text: D.docLang, color: T.muted });
+    }
+    const statusItems = sItems.map((s, i) => ({ text: s.text,
+      style: 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:' + s.color + ';font-weight:' + (s.weight || 400) + ';' + (i === 0 ? 'margin-right:auto;' : ''),
+      dot: s.dot ? ('display:inline-block;width:8px;height:8px;background:' + s.color + ';border-radius:' + (s.shape === 'sq' ? '2px' : '50%')) : 'display:none' }));
+    const statusStyle = 'flex:0 0 ' + stH + 'px;display:flex;align-items:center;gap:18px;padding:0 18px;font-size:' + (st.stSize === 's' ? 11.5 : 12.5) + 'px;background:' + (st.err ? (hc ? '#000' : (themeKey === 'dark' ? '#3A2622' : '#FBE9E3')) : T.bg) + ';border-' + (statusAt === 'top' ? 'bottom' : 'top') + ':1px solid ' + (st.err ? errC : T.line);
+
+    const winStyle = 'flex:1 1 0;min-height:0;display:flex;flex-direction:' + (vertical ? 'row' : 'column') + ';background:' + T.bg + ';color:' + T.ink + ';border:1px solid rgba(44,51,42,.3);border-radius:10px;overflow:hidden;box-shadow:0 18px 50px rgba(30,45,38,.18)';
+    const headStyle = PS === 'float' ? 'flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;margin:10px 12px 0;border:1px solid ' + T.line + ';border-radius:14px;background:' + (hc ? '#000' : 'rgba(251,249,243,.9)') + ';box-shadow:' + (T.shadow || 'none') : 'flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 20px;border-bottom:1px solid ' + T.line + ';background:' + T.bg;
+    const chipStyle = 'display:inline-flex;align-items:center;height:30px;padding:0 10px;border:1px solid ' + T.line + ';border-radius:8px;background:' + T.paper + ';font-size:12.5px;white-space:nowrap';
+    const deskStyle = 'flex:1 1 0;min-height:0;overflow:auto;display:flex;justify-content:center;background:' + (T.desk || T.bg);
+    const sheet = PS !== 'flat';
+    const paperStyle = 'position:relative;width:calc(100% - 40px);max-width:' + (sheet ? 680 : 640) + 'px;box-sizing:border-box;margin:' + (sheet ? '30px 20px' : '22px 20px') + ';padding:' + (PS === 'sheet' ? '57px 73px 28px' : (PS === 'float' ? '48px 64px 26px' : '40px 48px')) + ';background:' + paperT.paper + ';color:' + paperT.ink + ';border:1px solid ' + (paperT.pborder || paperT.line) + ';border-radius:' + (PS === 'sheet' ? 3 : 6) + 'px;align-self:flex-start;' + (sheet && paperT.shadow && !hc ? 'box-shadow:' + paperT.shadow + ';' : '');
+    const lh = 30;
+    const bodyStyle = "font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:" + lh + 'px;' + (st.lined && !hc ? 'background-image:repeating-linear-gradient(to bottom,transparent 0,transparent ' + (lh - 1) + 'px,' + (paperT.rule || paperT.line) + ' ' + (lh - 1) + 'px,' + (paperT.rule || paperT.line) + ' ' + lh + 'px);' : '');
+    const kickerStyle = 'display:flex;align-items:center;gap:10px;margin:0 0 ' + (sheet ? 10 : 4) + 'px;font-size:' + (sheet ? 10.5 : 11.5) + 'px;letter-spacing:' + (PS === 'sheet' ? '.21em' : '.16em') + ';text-transform:uppercase;font-weight:600;color:' + (sheet ? paperT.muted : (st.paper === 'warm' && !hc ? '#3C624F' : T.accent));
+    const dashStyle = 'width:23px;height:1px;background:' + (hc ? '#fff' : (paperT.warm || '#A4572F'));
+    const h1Style = "margin:0 0 " + (sheet ? 6 : 22) + "px;font-family:'Source Serif 4',Georgia,serif;font-weight:" + (sheet ? 400 : 500) + ';font-size:' + (sheet ? 35 : 30) + 'px;letter-spacing:' + (sheet ? '-.02em' : '0') + ';color:' + (paperT.title || paperT.ink);
+    const subtitleStyle = "margin:0 0 24px;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:15px;color:" + paperT.muted;
+    const marginStyle = 'position:absolute;left:36px;top:28px;bottom:28px;width:1px;background:' + (paperT.marginline || paperT.line);
+    const footStyle = (PS === 'float'
+      ? 'display:flex;justify-content:center;gap:14px;margin:26px auto 0;padding:6px 14px;width:max-content;border-radius:999px;border:1px solid ' + paperT.line + ';'
+      : 'display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:14px;border-top:1px solid ' + paperT.line + ';') + 'font-family:Georgia,serif;font-style:italic;font-size:11.5px;color:' + paperT.muted;
+
+    const opt = (key, v, label) => ({ label, checked: st[key] === v ? 'true' : 'false', pick: () => this.setState({ [key]: v }),
+      style: 'flex:1 1 auto;min-width:0;height:32px;padding:0 10px;border:1.5px solid ' + (st[key] === v ? '#3C624F' : 'transparent') + ';border-radius:8px;font-size:12.5px;white-space:nowrap;color:#2C332A;background:' + (st[key] === v ? '#FFFAEE' : 'transparent') + ';font-weight:' + (st[key] === v ? '600' : '400') + ';box-shadow:' + (st[key] === v ? '0 1px 3px rgba(30,45,38,.15)' : 'none') });
+    const G = (title, key, opts, hint) => ({ title, opts: opts.map(o => opt(key, o[0], o[1])), hasHint: !!hint, hint: hint || '' });
+    const groups = [
+      G(D.g_lang, 'lang', [['sys', D.o_sys], ['vi', D.o_vi], ['en', D.o_en]], D.h_lang),
+      G(D.g_theme, 'theme', [['sys', D.o_sys], ['light', D.o_light], ['giay', D.o_giay], ['nga', D.o_nga], ['dongco', D.o_dongco], ['dark', D.o_dark], ['hc', D.o_hc]], D.h_theme),
+      G(D.g_pstyle, 'pstyle', [['flat', D.o_flat], ['sheet', D.o_sheet], ['float', D.o_float]], D.h_pstyle),
+      G(D.g_paper, 'paper', [['theme', D.o_theme], ['warm', D.o_warm]]),
+      G(D.g_navPos, 'navPos', [['left', D.o_left], ['right', D.o_right], ['top', D.o_top], ['bottom', D.o_bottom]]),
+      G(D.g_navSize, 'navSize', [['s', D.o_s], ['mid', D.o_m], ['l', D.o_l]], D.h_navSize),
+      G(D.g_stPos, 'stPos', [['bottom', D.o_bottom], ['top', D.o_top], ['hide', D.o_hide]], D.h_stPos),
+      G(D.g_stSize, 'stSize', [['s', D.o_s], ['mid', D.o_m]]),
+    ];
+    const paperToggles = [['lined', D.p_lined], ['marginLine', D.p_margin], ['pages', D.p_pages]].map(([k, label]) => ({ label, on: !!st[k], toggle: () => this.setState({ [k]: !st[k] }) }));
+    const itemToggles = [['edit', D.i_edit], ['words', D.i_words], ['chars', D.i_chars], ['para', D.i_para], ['docLang', D.i_docLang]].map(([k, label]) => ({ label, on: !!st.items[k],
+      toggle: () => { const it = Object.assign({}, st.items); it[k] = !it[k]; this.setState({ items: it }); } }));
+
+    return {
+      langCode: lang, tNav: D.nav, tLib: D.lib, tChapter: D.chapter, tMode: D.mode, tFind: D.find, tKicker: D.kicker, tDocLangNote: D.docLangNote,
+      tSettings: D.settings, tAppearance: D.appearance, tLocalNote: D.localNote, tStatusItems: D.statusItems, tSaveAlways: D.saveAlways, tSimErr: D.simErr, tReset: D.reset,
+      previewNote: D.preview, sizeNote: (st.theme === 'sys' || st.lang === 'sys') ? D.sysRes : '',
+      winStyle, navStyle, navItems, logoStyle, logoGlyph, logoDot,
+      navFirst: st.navPos === 'left' || st.navPos === 'top', navLast: st.navPos === 'right' || st.navPos === 'bottom',
+      statusTop: showStatusBar && statusAt === 'top', statusBottom: showStatusBar && statusAt === 'bottom', statusStyle, statusItems,
+      headStyle, chipStyle, deskStyle, paperStyle, bodyStyle, kickerStyle, dashStyle, h1Style, subtitleStyle, marginStyle, footStyle,
+      showDash: sheet, showSubtitle: sheet, showMargin: sheet && st.marginLine && !hc, showFoot: sheet, tSubtitle: D.subtitle, tFootLabel: D.footLabel, pageNo: st.pages ? D.pageNo : '',
+      tPaperOpts: D.paperOpts, tPaperHint: D.paperHint, paperToggles,
+      mutedColor: 'margin:18px 0 0;font-size:12px;color:' + paperT.muted,
+      groups, itemToggles, errOn: st.err, toggleErr: () => this.setState({ err: !st.err }), reset: () => this.setState(this.defaults()),
+    };
+  }
+}
+</script>
+</body>
+</html>

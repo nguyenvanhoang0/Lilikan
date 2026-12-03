@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Cài đặt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #1D5FD0;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+</style>
+</helmet>
+<div style="position:relative;display:flex;height:900px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#2C332A;background:#F4EFE3">
+  <nav aria-label="Điều hướng chính" style="flex:0 0 64px;background:#233D32;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px">
+    <div role="img" aria-label="Lilikan" style="width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;margin-bottom:10px"><span style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1;color:#F3EFE3;margin-top:-2px">L</span></div>
+    <sc-for list="{{appNav}}" as="an" hint-placeholder-count="4"><button aria-label="{{an.label}}" title="{{an.label}}" aria-current="{{an.cur}}" style="{{an.style}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{an.path}}"></path></svg></button></sc-for>
+  </nav>
+
+  <!-- nhóm cài đặt -->
+  <aside aria-label="Nhóm cài đặt" style="flex:0 0 260px;display:flex;flex-direction:column;gap:4px;padding:22px 14px;border-right:1px solid rgba(44,51,42,.14);background:#EFE9DB">
+    <button onClick="{{goBack}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;margin-bottom:10px;border:1px solid #7a8274;border-radius:8px;background:#FFFAEE;color:#2C332A;font-size:12.5px"><span aria-hidden="true">←</span>Trở lại Chương 12</button>
+    <h1 style="margin:0 0 12px 4px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:30px">Cài đặt</h1>
+    <label style="position:relative;display:block;margin-bottom:12px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tìm cài đặt</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:11px;top:11px;fill:none;stroke:#5C6558;stroke-width:1.8;stroke-linecap:round"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"></path></svg>
+      <input type="search" value="{{q}}" onInput="{{onQ}}" placeholder="Tìm cài đặt" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px 0 33px;border:1px solid #7a8274;border-radius:10px;background:#FFFAEE;color:#2C332A;font-size:13px"></label>
+    <sc-for list="{{groups}}" as="gr" hint-placeholder-count="5">
+      <button aria-current="{{gr.cur}}" onClick="{{gr.go}}" style="{{gr.style}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{gr.path}}"></path></svg><span style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0"><span>{{gr.label}}</span><span style="font-size:11.5px;font-weight:400;color:#5C6558">{{gr.sub}}</span></span><sc-if value="{{gr.hasCount}}" hint-placeholder-val="{{ false }}"><span aria-label="{{gr.countAria}}" style="margin-left:auto;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#3C624F;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center">{{gr.count}}</span></sc-if></button>
+    </sc-for>
+    <div style="margin-top:auto;padding:12px 4px 0;border-top:1px solid rgba(44,51,42,.14);font-size:12px;line-height:1.5;color:#5C6558">Thay đổi lưu ngay trên máy. Cấu hình của từng Truyện nằm ở <button onClick="{{goScope}}" style="padding:0;border:0;background:transparent;color:#3C624F;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px">Công cụ và kiểm tra</button>.</div>
+  </aside>
+
+  <!-- nội dung -->
+  <main style="flex:1 1 0;min-width:0;overflow:auto">
+    <div style="max-width:860px;margin:0 auto;padding:28px 40px 120px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:6px">
+        <h2 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:28px">{{title}}</h2>
+        <sc-if value="{{hasResetAll}}" hint-placeholder-val="{{ false }}"><button onClick="{{resetAll}}" style="height:32px;padding:0 12px;border:1px solid #7a8274;border-radius:8px;background:#FFFAEE;color:#2C332A;font-size:12.5px">{{resetAllLabel}}</button></sc-if>
+      </div>
+      <p style="margin:0 0 18px;font-size:13.5px;color:#5C6558">{{lead}}</p>
+      <sc-if value="{{hasTabs}}" hint-placeholder-val="{{ false }}">
+        <div role="tablist" aria-label="Mục con" style="display:flex;gap:2px;margin-bottom:18px;border-bottom:1px solid rgba(44,51,42,.16)"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4"><button role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button></sc-for></div>
+      </sc-if>
+
+      <sc-for list="{{blocks}}" as="bl" hint-placeholder-count="3">
+        <section aria-label="{{bl.title}}" style="margin-bottom:26px">
+          <sc-if value="{{bl.hasTitle}}" hint-placeholder-val="{{ true }}"><h3 style="margin:0 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#5C6558;font-weight:600">{{bl.title}}</h3></sc-if>
+
+          <!-- xem trước giao diện -->
+          <sc-if value="{{bl.isPreview}}" hint-placeholder-val="{{ false }}">
+            <div role="img" aria-label="{{pvAria}}" style="{{pvDesk}}">
+              <span aria-hidden="true" style="{{pvRail}}"></span>
+              <div style="{{pvPaper}}"><span style="{{pvKicker}}">Quyển 2 · Chương 12</span><span style="{{pvTitle}}">Cầu Bến Gió</span><span style="{{pvBody}}">Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe tiếng tre gõ vào nhau, khô khốc như người đang đếm điều gì đó…</span></div>
+              <span style="position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#5C6558;background:rgba(255,250,238,.9);padding:2px 8px;border-radius:99px">{{pvNote}}</span>
+            </div>
+          </sc-if>
+
+          <!-- hàng cài đặt -->
+          <sc-if value="{{bl.isRows}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{bl.rows}}" as="rw" hint-placeholder-count="4">
+              <div style="{{rw.box}}">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                  <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span id="{{rw.lid}}" style="font-size:14px;font-weight:600">{{rw.label}}</span><span style="{{rw.scopeStyle}}">{{rw.scope}}</span><sc-if value="{{rw.hasMs}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;border:1px dashed #7a8274;font-size:11px;color:#5C6558">{{rw.ms}}</span></sc-if></span>
+                  <span style="font-size:12.5px;line-height:1.5;color:#5C6558">{{rw.desc}}</span>
+                  <sc-if value="{{rw.changed}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#5C6558">Đã đổi · mặc định: {{rw.defText}} · <button onClick="{{rw.reset}}" aria-label="{{rw.resetAria}}" style="padding:0;border:0;background:transparent;color:#3C624F;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px">Đặt lại</button></span></sc-if>
+                </div>
+                <div style="flex:none;display:flex;align-items:center;gap:6px;max-width:440px;flex-wrap:wrap;justify-content:flex-end">
+                  <sc-if value="{{rw.isSeg}}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-labelledby="{{rw.lid}}" style="display:flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid #7a8274;border-radius:10px;background:#FFFAEE"><sc-for list="{{rw.opts}}" as="op" hint-placeholder-count="3"><button role="radio" aria-checked="{{op.checked}}" aria-disabled="{{op.dis}}" onClick="{{op.go}}" style="{{op.style}}">{{op.label}}</button></sc-for></div></sc-if>
+                  <sc-if value="{{rw.isSwitch}}" hint-placeholder-val="{{ false }}"><button role="switch" aria-checked="{{rw.onStr}}" aria-labelledby="{{rw.lid}}" onClick="{{rw.toggle}}" style="display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 4px;border:0;background:transparent;color:#2C332A;font-size:12.5px"><span aria-hidden="true" style="{{rw.track}}"><span style="{{rw.knob}}"></span></span>{{rw.onText}}</button></sc-if>
+                  <sc-if value="{{rw.isStep}}" hint-placeholder-val="{{ false }}"><div role="group" aria-labelledby="{{rw.lid}}" style="display:flex;align-items:center;border:1px solid #7a8274;border-radius:10px;background:#FFFAEE"><button aria-label="{{rw.decAria}}" aria-disabled="{{rw.decDis}}" onClick="{{rw.dec}}" style="{{rw.decStyle}}">−</button><span role="status" style="min-width:88px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">{{rw.valText}}</span><button aria-label="{{rw.incAria}}" aria-disabled="{{rw.incDis}}" onClick="{{rw.inc}}" style="{{rw.incStyle}}">+</button></div></sc-if>
+                  <sc-if value="{{rw.isChecks}}" hint-placeholder-val="{{ false }}"><div role="group" aria-labelledby="{{rw.lid}}" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end"><sc-for list="{{rw.checks}}" as="cb" hint-placeholder-count="3"><button aria-pressed="{{cb.pressed}}" onClick="{{cb.go}}" style="{{cb.style}}"><span aria-hidden="true" style="{{cb.box}}">{{cb.mark}}</span>{{cb.label}}</button></sc-for></div></sc-if>
+                  <sc-if value="{{rw.isBtns}}" hint-placeholder-val="{{ false }}"><sc-for list="{{rw.btns}}" as="bt" hint-placeholder-count="2"><button onClick="{{bt.go}}" style="{{bt.style}}">{{bt.label}}</button></sc-for></sc-if>
+                  <sc-if value="{{rw.isInfo}}" hint-placeholder-val="{{ false }}"><span style="{{rw.infoStyle}}">{{rw.info}}</span></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <!-- phím tắt -->
+          <sc-if value="{{bl.isKeys}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap"><sc-for list="{{keyFilters}}" as="kf" hint-placeholder-count="4"><button aria-pressed="{{kf.pressed}}" onClick="{{kf.go}}" style="{{kf.style}}">{{kf.label}}</button></sc-for></div>
+            <div role="table" aria-label="Danh mục phím tắt">
+              <div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) 190px 150px 90px;gap:12px;padding:8px 4px;font-size:12px;color:#5C6558;border-bottom:1px solid rgba(44,51,42,.16)"><span role="columnheader">Lệnh</span><span role="columnheader">Phím</span><span role="columnheader">Kiểm với bộ gõ</span><span role="columnheader"></span></div>
+              <sc-for list="{{keyRows}}" as="kr" hint-placeholder-count="6">
+                <div role="row" style="{{kr.rowStyle}}">
+                  <span role="rowheader" style="display:flex;flex-direction:column;gap:1px"><span style="font-size:13.5px">{{kr.name}}</span><span style="font-size:11.5px;color:#5C6558">{{kr.group}}</span></span>
+                  <span role="cell"><sc-if value="{{kr.capturing}}" hint-placeholder-val="{{ false }}"><span role="status" style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1.5px dashed #1D5FD0;border-radius:7px;font-size:12.5px;color:#1D5FD0">Nhấn tổ hợp phím…</span></sc-if><sc-if value="{{kr.showKeys}}" hint-placeholder-val="{{ true }}"><span style="{{kr.keyStyle}}">{{kr.keys}}</span></sc-if></span>
+                  <span role="cell" style="{{kr.statusStyle}}">{{kr.status}}</span>
+                  <span role="cell" style="text-align:right"><button aria-label="{{kr.editAria}}" onClick="{{kr.edit}}" style="height:28px;padding:0 10px;border:1px solid #7a8274;border-radius:7px;background:#FFFAEE;color:#2C332A;font-size:12px">{{kr.editLabel}}</button></span>
+                </div>
+                <sc-if value="{{kr.capturing}}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 4px 12px;border-bottom:1px solid rgba(44,51,42,.12);font-size:12px;color:#5C6558"><span>Giả lập nhấn:</span><sc-for list="{{captureOpts}}" as="co" hint-placeholder-count="4"><button onClick="{{co.go}}" style="height:28px;padding:0 9px;border:1px solid #7a8274;border-radius:7px;background:#FFFAEE;color:#2C332A;font-size:12px;font-family:ui-monospace,Consolas,monospace">{{co.k}}</button></sc-for><button onClick="{{clearKey}}" style="height:28px;padding:0 9px;border:0;background:transparent;color:#3C624F;font-size:12px;font-weight:600;text-decoration:underline">Bỏ gán</button><button onClick="{{cancelCapture}}" style="height:28px;padding:0 9px;border:0;background:transparent;color:#5C6558;font-size:12px;text-decoration:underline">Hủy (Esc)</button></div>
+                </sc-if>
+              </sc-for>
+            </div>
+            <sc-if value="{{hasConflict}}" hint-placeholder-val="{{ false }}">
+              <div role="alertdialog" aria-label="Phím có thể xung đột" style="margin-top:12px;padding:14px 16px;border:1.5px solid #A4572F;border-radius:10px;background:#FFFAEE;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5"><strong>{{conflictTitle}}</strong><span style="color:#5C6558">{{conflictText}}</span><div style="display:flex;gap:8px;justify-content:flex-end"><button onClick="{{cancelConflict}}" style="height:32px;padding:0 12px;border:1px solid #7a8274;border-radius:8px;background:#FFFAEE;color:#2C332A;font-size:12.5px">Chọn phím khác</button><button onClick="{{acceptConflict}}" style="height:32px;padding:0 14px;border:0;border-radius:8px;background:#233D32;color:#fff;font-size:12.5px;font-weight:600">{{conflictOk}}</button></div></div>
+            </sc-if>
+          </sc-if>
+
+          <!-- preset truyện mới -->
+          <sc-if value="{{bl.isPresets}}" hint-placeholder-val="{{ false }}">
+            <div role="radiogroup" aria-label="Bộ khởi đầu cho Truyện mới" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 6px">
+              <sc-for list="{{presets}}" as="ps" hint-placeholder-count="3"><button role="radio" aria-checked="{{ps.checked}}" onClick="{{ps.go}}" style="{{ps.style}}"><strong style="font-size:14px">{{ps.name}}</strong><span style="font-size:12.5px;line-height:1.45;color:#5C6558">{{ps.desc}}</span><span style="font-size:12px;color:#3C624F;font-weight:600">{{ps.mark}}</span></button></sc-for>
+            </div>
+            <sc-if value="{{customNote}}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0 0;font-size:12.5px;color:#5C6558">Đang dùng bộ tùy chỉnh · khác “{{basePreset}}” ở {{diffCount}} công cụ.</p></sc-if>
+          </sc-if>
+
+          <!-- sao lưu -->
+          <sc-if value="{{bl.isBackup}}" hint-placeholder-val="{{ false }}">
+            <div style="{{bkCard}}">
+              <span aria-hidden="true" style="{{bkIcon}}">{{bkGlyph}}</span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><strong style="font-size:14px">{{bkTitle}}</strong><span style="font-size:12.5px;color:#5C6558">{{bkText}}</span></div>
+              <sc-if value="{{bkErr}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px"><button onClick="{{bkRetry}}" style="height:32px;padding:0 12px;border:0;border-radius:8px;background:#233D32;color:#fff;font-size:12.5px;font-weight:600">Thử lại</button><button onClick="{{bkChange}}" style="height:32px;padding:0 12px;border:1px solid #7a8274;border-radius:8px;background:#FFFAEE;color:#2C332A;font-size:12.5px">Đổi nơi lưu</button></div></sc-if>
+            </div>
+            <div role="table" aria-label="Sao lưu theo phạm vi" style="margin-top:8px">
+              <sc-for list="{{bkRows}}" as="br" hint-placeholder-count="4"><div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(44,51,42,.12);font-size:13px"><span role="rowheader" style="font-weight:600">{{br.name}}</span><span role="cell" style="color:#5C6558">{{br.when}}</span><span role="cell" style="{{br.stStyle}}"><span aria-hidden="true" style="{{br.dot}}"></span>{{br.state}}</span></div></sc-for>
+            </div>
+          </sc-if>
+
+          <!-- hoạt động trên máy -->
+          <sc-if value="{{bl.isActivity}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{actRows}}" as="ar" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(44,51,42,.12)">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span id="{{ar.lid}}" style="font-size:13.5px;font-weight:600">{{ar.name}}</span><span style="font-size:12px;color:#5C6558">{{ar.sub}}</span></div>
+                <button role="switch" aria-checked="{{ar.onStr}}" aria-labelledby="{{ar.lid}}" aria-disabled="{{ar.dis}}" onClick="{{ar.toggle}}" style="display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 4px;border:0;background:transparent;color:#2C332A;font-size:12.5px"><span aria-hidden="true" style="{{ar.track}}"><span style="{{ar.knob}}"></span></span>{{ar.onText}}</button>
+              </div>
+            </sc-for>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button onClick="{{readHist}}" style="height:34px;padding:0 12px;border:1px solid #7a8274;border-radius:9px;background:#FFFAEE;color:#2C332A;font-size:13px">Đọc lịch sử</button><button onClick="{{exportHist}}" style="height:34px;padding:0 12px;border:1px solid #7a8274;border-radius:9px;background:#FFFAEE;color:#2C332A;font-size:13px">Xuất nhật ký cá nhân…</button><button onClick="{{askDelete}}" style="height:34px;padding:0 12px;border:1px solid #A83A2A;border-radius:9px;background:#FFFAEE;color:#8A2A1D;font-size:13px">Xóa dữ liệu hoạt động…</button></div>
+          </sc-if>
+
+          <!-- chẩn đoán -->
+          <sc-if value="{{bl.isDiag}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{diagOpen}}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:6px;padding:14px 16px;border:1px solid #7a8274;border-radius:10px;background:#FFFAEE;display:flex;flex-direction:column;gap:8px">
+                <strong style="font-size:13.5px">Xem trước gói chẩn đoán · chọn phần đưa vào</strong>
+                <sc-for list="{{diagItems}}" as="di" hint-placeholder-count="4"><button role="checkbox" aria-checked="{{di.onStr}}" aria-disabled="{{di.dis}}" onClick="{{di.go}}" style="display:flex;align-items:flex-start;gap:10px;padding:4px 0;border:0;background:transparent;color:#2C332A;text-align:left"><span aria-hidden="true" style="{{di.box}}">{{di.mark}}</span><span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:13px">{{di.label}}</span><span style="font-size:12px;color:#5C6558">{{di.sub}}</span></span></button></sc-for>
+                <span style="font-size:12px;color:#5C6558">{{diagSize}}</span>
+                <div style="display:flex;gap:8px;justify-content:flex-end"><button onClick="{{closeDiag}}" style="height:32px;padding:0 12px;border:1px solid #7a8274;border-radius:8px;background:#FFFAEE;color:#2C332A;font-size:12.5px">Hủy</button><button onClick="{{saveDiag}}" style="height:32px;padding:0 14px;border:0;border-radius:8px;background:#233D32;color:#fff;font-size:12.5px;font-weight:600">Lưu gói ra tệp…</button></div>
+              </div>
+            </sc-if>
+          </sc-if>
+        </section>
+      </sc-for>
+      <sc-if value="{{noResult}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size:14px;color:#5C6558">Không có cài đặt khớp “{{q}}”. Thử “phông”, “phím”, “sao lưu”.</p></sc-if>
+    </div>
+  </main>
+
+  <!-- xóa dữ liệu hoạt động -->
+  <sc-if value="{{delOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(22,32,27,.42);display:flex;align-items:center;justify-content:center;z-index:20">
+      <div role="alertdialog" aria-modal="true" aria-label="Xóa dữ liệu hoạt động" style="width:500px;background:#FFFAEE;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.3);padding:22px 24px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:22px">Xóa dữ liệu hoạt động?</h2>
+        <div role="radiogroup" aria-label="Phạm vi xóa" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{delScopes}}" as="ds" hint-placeholder-count="3"><button role="radio" aria-checked="{{ds.checked}}" onClick="{{ds.go}}" style="{{ds.style}}">{{ds.label}}</button></sc-for></div>
+        <p style="margin:0;font-size:13.5px;line-height:1.6">{{delText}}</p>
+        <p style="margin:0;font-size:12.5px;line-height:1.5;color:#5C6558">Không chạm bản thảo, phiên bản, sao lưu, tiến độ và lần đăng. Không hoàn tác được sau khi xóa.</p>
+        <button role="checkbox" aria-checked="{{delExportStr}}" onClick="{{toggleDelExport}}" style="display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:#2C332A;font-size:13px;text-align:left"><span aria-hidden="true" style="{{delExportBox}}">{{delExportMark}}</span>Xuất nhật ký trước khi xóa</button>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button onClick="{{closeDel}}" style="height:38px;padding:0 14px;border:1px solid #7a8274;border-radius:10px;background:#FFFAEE;color:#2C332A;font-size:13.5px">Hủy</button><button onClick="{{confirmDel}}" style="height:38px;padding:0 16px;border:0;border-radius:10px;background:#A83A2A;color:#fff;font-size:13.5px;font-weight:600">{{delOk}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute;right:16px;bottom:14px;width:230px;border-radius:12px;background:rgba(255,250,238,.97);border:1px solid #7a8274;box-shadow:0 10px 28px rgba(30,45,38,.12);padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12px;z-index:6">
+    <strong style="font-size:12.5px">Xem thử</strong>
+    <sc-for list="{{demo}}" as="dm" hint-placeholder-count="2"><button aria-pressed="{{dm.pressed}}" onClick="{{dm.go}}" style="{{dm.style}}">{{dm.label}}</button></sc-for>
+  </div>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:absolute;left:58%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:#233D32;color:#fff;font-size:13px;box-shadow:0 12px 32px rgba(20,35,28,.3);white-space:nowrap;z-index:9">{{toast}}<button onClick="{{clearToast}}" style="height:26px;padding:0 8px;border:1px solid rgba(255,255,255,.35);border-radius:7px;background:transparent;color:#fff;font-size:12px">Đóng</button></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  static D() { return { DEF: {
+  lang: 'sys', region: 'vi', tz: 'sys', theme: 'sys', pstyle: 'sheet', navPos: 'left', navSize: 'mid', stPos: 'bottom', stWords: true, stVer: true, stLang: true, stSession: false, motion: 'sys',
+  libView: 'auto', per: 10, railOrder: 'default',
+  font: 'serif', size: 18, lh: '1.75', width: 680, lined: false, margin: true, chpos: true, mode: 'normal',
+  quotes: 'curly', smart: true, ellipsis: true, spellVi: true, spellEn: true, wikiNames: true, unit: 'tieng', goal: 2000,
+  preset: 'mix', lvIdea: 'basic', lvWiki: 'basic', lvTl: 'basic', lvSearch: 'basic', lvJourney: 'off', lvLang: 'off', rule: 'warn', docLang: 'vi',
+  storeDir: 'default', bkKeep: 10, bkWhen: 'session', idxAuto: true,
+  actLog: true, actMgc: true, actBlt: false, actSolo: true,
+  updates: 'notify', telemetry: false,
+}, KEYS: [
+  { id: 'new', name: 'Tạo nháp', group: 'Viết', k: 'Ctrl+N' }, { id: 'save', name: 'Lưu ngay', group: 'Viết', k: 'Ctrl+S' },
+  { id: 'undo', name: 'Hoàn tác', group: 'Viết', k: 'Ctrl+Z' }, { id: 'bold', name: 'Đậm', group: 'Định dạng', k: 'Ctrl+B' },
+  { id: 'italic', name: 'Nghiêng', group: 'Định dạng', k: 'Ctrl+I' }, { id: 'clear', name: 'Xóa định dạng', group: 'Định dạng', k: '' },
+  { id: 'strike', name: 'Gạch ngang', group: 'Định dạng', k: '' }, { id: 'find', name: 'Tìm ở nơi đang chọn', group: 'Điều hướng', k: 'Ctrl+F' },
+  { id: 'replace', name: 'Tìm và thay', group: 'Điều hướng', k: 'Ctrl+H' }, { id: 'quick', name: 'Mở nhanh', group: 'Điều hướng', k: 'Ctrl+P' },
+  { id: 'regions', name: 'Đi qua các vùng', group: 'Điều hướng', k: 'F6' }, { id: 'adv', name: 'Công cụ nâng cao', group: 'Công cụ', k: 'Ctrl+Shift+P' },
+  { id: 'panel', name: 'Thu / giãn cột công cụ', group: 'Công cụ', k: 'Ctrl+Shift+L' }, { id: 'idea', name: 'Ghi ý nhanh', group: 'Công cụ', k: '' },
+  { id: 'noteSel', name: 'Ghi chú cho vùng chọn', group: 'Công cụ', k: '' }, { id: 'focus', name: 'Tập trung', group: 'Viết', k: 'F11' },
+] }; }
+  constructor(props) {
+    super(props);
+    const { DEF, KEYS } = Component.D();
+    this.state = { g: 'look', sub: 'defaults', q: '', v: Object.assign({}, DEF), keys: KEYS.map(x => Object.assign({}, x)), kf: '', capture: null, conflict: null,
+      v1: false, bkErr: false, diagOpen: false, diag: { log: true, cfg: true, dev: true, idx: false }, del: null, delScope: 'all', delExport: true, toast: '' };
+  }
+  renderVals() {
+    const { DEF, KEYS } = Component.D();
+    const st = this.state, v = st.v, V1 = st.v1;
+    const say = (t) => this.setState({ toast: t });
+    const set = (k, val, msg) => this.setState({ v: Object.assign({}, v, { [k]: val }), toast: msg || 'Đã lưu trên máy' });
+    const P = {
+      look: 'M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4ZM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01',
+      write: 'm4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4', keys: 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8', data: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+      help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
+      lib: 'M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20', search: 'M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z', pen: 'm4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4', gear: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8',
+    };
+    // ---- điều khiển dùng chung ----
+    const SCOPE = { pc: ['Trên máy này', 'background:#E6E2D0;color:#2C332A'], new: ['Cho Truyện mới', 'background:#DCE6DD;color:#233D32'], app: ['Cả ứng dụng', 'background:#E6E2D0;color:#2C332A'] };
+    const optSt = (on, dis) => 'height:28px;padding:0 10px;border:1.5px solid ' + (on ? '#3C624F' : 'transparent') + ';border-radius:8px;font-size:12.5px;color:#2C332A;background:' + (on ? '#E6E2D0' : 'transparent') + ';font-weight:' + (on ? '600' : '400') + ';opacity:' + (dis ? '.45' : '1');
+    const track = (on) => 'position:relative;display:inline-block;width:38px;height:22px;box-sizing:border-box;border-radius:11px;border:1.5px solid ' + (on ? '#3C624F' : '#7a8274') + ';background:' + (on ? '#3C624F' : '#FFFAEE');
+    const knob = (on) => 'position:absolute;top:2px;left:' + (on ? 18 : 2) + 'px;width:15px;height:15px;border-radius:50%;background:' + (on ? '#fff' : '#7a8274');
+    const stepSt = (dis) => 'width:34px;height:32px;border:0;background:transparent;color:#2C332A;font-size:16px;opacity:' + (dis ? '.4' : '1');
+    const btnSt = (kind) => 'height:32px;padding:0 12px;border-radius:8px;font-size:12.5px;' + ({ pri: 'border:0;background:#233D32;color:#fff;font-weight:600', sec: 'border:1px solid #7a8274;background:#FFFAEE;color:#2C332A', danger: 'border:1px solid #A83A2A;background:#FFFAEE;color:#8A2A1D' }[kind || 'sec']);
+    let lidN = 0;
+    const row = (o) => {
+      const noop = () => {};
+      const r = Object.assign({ isSeg: false, isSwitch: false, isStep: false, isChecks: false, isBtns: false, isInfo: false, hasMs: !!o.ms, ms: o.ms || '', desc: '', scope: 'pc', opts: [], btns: [], checks: [], onStr: 'false', onText: '', track: '', knob: '', toggle: noop, valText: '', decAria: '', incAria: '', decDis: 'false', incDis: 'false', decStyle: '', incStyle: '', dec: noop, inc: noop, info: '', infoStyle: '' }, o);
+      r.lid = 'cd-' + (lidN++);
+      const sc = SCOPE[r.scope]; r.scopeStyle = 'display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;font-size:11px;font-weight:600;' + sc[1]; r.scope = sc[0];
+      r.changed = !!(r.key && v[r.key] !== DEF[r.key]); r.defText = r.defText || ''; r.reset = r.key ? (() => set(r.key, DEF[r.key], r.label + ' · đã đặt lại mặc định')) : (() => {}); r.resetAria = 'Đặt lại ' + r.label;
+      if (r.type === 'seg') { r.isSeg = true; r.opts = r.o.map(([val, label, dis]) => ({ label, checked: v[r.key] === val ? 'true' : 'false', dis: dis ? 'true' : 'false', style: optSt(v[r.key] === val, dis), go: () => (dis ? say(dis) : set(r.key, val, r.label + ': ' + label + (r.after ? ' · ' + r.after : ''))) }));
+        if (!r.defText) { const d = r.o.find(x => x[0] === DEF[r.key]); r.defText = d ? d[1] : ''; } }
+      if (r.type === 'switch') { const on = !!v[r.key]; r.isSwitch = true; r.onStr = on ? 'true' : 'false'; r.onText = on ? 'Bật' : 'Tắt'; r.track = track(on); r.knob = knob(on); r.toggle = () => set(r.key, !on, r.label + (on ? ' · tắt' : ' · bật')); r.defText = DEF[r.key] ? 'Bật' : 'Tắt'; }
+      if (r.type === 'step') { const val = v[r.key]; r.isStep = true; r.valText = r.fmt(val); r.decDis = val <= r.min ? 'true' : 'false'; r.incDis = val >= r.max ? 'true' : 'false'; r.decStyle = stepSt(val <= r.min); r.incStyle = stepSt(val >= r.max);
+        r.dec = () => (val > r.min ? set(r.key, Math.round((val - r.step) * 100) / 100) : null); r.inc = () => (val < r.max ? set(r.key, Math.round((val + r.step) * 100) / 100) : null); r.decAria = 'Giảm ' + r.label; r.incAria = 'Tăng ' + r.label; r.defText = r.fmt(DEF[r.key]); }
+      if (r.type === 'checks') r.isChecks = true;
+      if (r.type === 'btns') { r.isBtns = true; r.btns = r.b.map(([label, go, kind]) => ({ label, go, style: btnSt(kind) })); }
+      if (r.type === 'info') { r.isInfo = true; r.infoStyle = 'font-size:13px;font-weight:600;color:' + (r.warn ? '#8A2A1D' : '#2C332A'); }
+      r.box = 'display:flex;align-items:center;gap:18px;padding:13px 0;border-bottom:1px solid rgba(44,51,42,.12)';
+      if (typeof r.checks === 'undefined') r.checks = [];
+      return r;
+    };
+    const checkBtn = (label, key) => { const on = !!v[key]; return { label, pressed: on ? 'true' : 'false', mark: on ? '✓' : '', go: () => set(key, !on),
+      box: 'width:16px;height:16px;box-sizing:border-box;border-radius:4px;border:1.5px solid ' + (on ? '#3C624F' : '#7a8274') + ';background:' + (on ? '#3C624F' : '#FFFAEE') + ';color:#fff;font-size:11px;line-height:13px;text-align:center',
+      style: 'display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid ' + (on ? '#3C624F' : '#7a8274') + ';border-radius:8px;background:#FFFAEE;color:#2C332A;font-size:12.5px' }; };
+    const now = new Date(2026, 10, 21, 20, 34);
+    const fmtDate = v.region === 'en' ? '11/21/2026 · 8:34 PM · 1,284.5' : (v.region === 'iso' ? '2026-11-21 · 20:34 · 1 284,5' : '21/11/2026 · 20:34 · 1.284,5');
+
+    // ---- nhóm ----
+    const LV = [['off', 'Tắt'], ['basic', 'Cơ bản'], ['adv', 'Nâng cao']];
+    const PRESETS = { free: { name: 'Viết tự do', desc: 'Soạn thảo và Ý tưởng. Wiki, Timeline tắt cho tới khi cần.', lv: { lvIdea: 'basic', lvWiki: 'off', lvTl: 'off', lvSearch: 'basic', lvJourney: 'off', lvLang: 'off' } },
+      plan: { name: 'Lập kế hoạch', desc: 'Ý tưởng, Wiki, Timeline nâng cao; dựng thế giới trước khi viết.', lv: { lvIdea: 'basic', lvWiki: 'adv', lvTl: 'adv', lvSearch: 'basic', lvJourney: 'off', lvLang: 'off' } },
+      mix: { name: 'Kết hợp', desc: 'Mọi công cụ ở mức Cơ bản; bật Nâng cao khi Truyện cần.', lv: { lvIdea: 'basic', lvWiki: 'basic', lvTl: 'basic', lvSearch: 'basic', lvJourney: 'off', lvLang: 'off' } } };
+    const lvKeys = ['lvIdea', 'lvWiki', 'lvTl', 'lvSearch', 'lvJourney', 'lvLang'];
+    const matchPreset = Object.keys(PRESETS).find(k => lvKeys.every(x => PRESETS[k].lv[x] === v[x]));
+    const lvRow = (key, label, desc, ms) => row({ key, label, desc, scope: 'new', type: 'seg', o: LV.map(([a, b]) => [a, b, (ms && V1 && a !== 'off') ? 'Chưa có trong bản này' : '']), ms: V1 ? ms : '' });
+
+    const S = {
+      look: { label: 'Giao diện', sub: 'Ngôn ngữ, chủ đề, bố cục', lead: 'Cách Lilikan trông và sắp xếp trên máy này. Không đổi nội dung hay ngôn ngữ tài liệu.', blocks: () => [
+        { title: 'Xem trước', isPreview: true },
+        { title: 'Ngôn ngữ và vùng', rows: [
+          row({ key: 'lang', label: 'Ngôn ngữ giao diện', desc: 'Menu, thông báo, trợ giúp, nhãn phím. Đổi ngay, không cần mở lại.', scope: 'app', type: 'seg', o: [['sys', 'Theo hệ thống'], ['vi', 'Tiếng Việt'], ['en', 'English']], after: 'tài liệu giữ nguyên ngôn ngữ' }),
+          row({ key: 'region', label: 'Định dạng ngày và số', desc: 'Ví dụ: ' + fmtDate + '. Không sửa ngày do bạn gõ trong truyện.', type: 'seg', o: [['vi', 'Việt Nam'], ['en', 'Hoa Kỳ'], ['iso', 'ISO']] }),
+          row({ key: 'tz', label: 'Múi giờ hiển thị', desc: 'Dùng cho giờ lưu, phiên viết, sao lưu.', type: 'seg', o: [['sys', 'Theo hệ thống · UTC+7'], ['utc', 'UTC']] }),
+        ] },
+        { title: 'Chủ đề và trình bày', rows: [
+          row({ key: 'theme', label: 'Chủ đề', desc: 'Theo hệ thống đi theo Sáng/Tối của Windows. Chế độ Tương phản của Windows luôn được ưu tiên.', type: 'seg', o: [['sys', 'Theo hệ thống'], ['light', 'Sáng'], ['giay', 'Giấy ấm'], ['nga', 'Ngà'], ['dongco', 'Đồng cỏ'], ['dark', 'Tối']] }),
+          row({ key: 'pstyle', label: 'Kiểu trình bày vùng viết', desc: 'Trang giấy theo Altair 2.4, Bàn nổi theo Altair Soạn thảo, Phẳng gọn nhất.', type: 'seg', o: [['flat', 'Phẳng'], ['sheet', 'Trang giấy'], ['float', 'Bàn nổi']] }),
+          row({ key: 'motion', label: 'Chuyển động', desc: 'Hiệu ứng mở bảng và cuộn. Theo hệ thống tôn trọng “Giảm hiệu ứng” của Windows.', type: 'seg', o: [['sys', 'Theo hệ thống'], ['less', 'Giảm'], ['none', 'Tắt']] }),
+        ] },
+        { title: 'Bố cục', rows: [
+          row({ key: 'navPos', label: 'Thanh điều hướng', desc: 'Vị trí thanh Thư viện / Tìm / Trở lại vùng viết.', type: 'seg', o: [['left', 'Trái'], ['right', 'Phải'], ['top', 'Trên'], ['bottom', 'Dưới']] }),
+          row({ key: 'navSize', label: 'Cỡ thanh điều hướng', desc: 'Lớn có nhãn chữ dưới biểu tượng.', type: 'seg', o: [['s', 'Gọn'], ['mid', 'Vừa'], ['l', 'Lớn']] }),
+          row({ key: 'stPos', label: 'Thanh trạng thái', desc: 'Trạng thái lưu luôn hiện ở đầu khung viết dù ẩn thanh.', type: 'seg', o: [['bottom', 'Dưới'], ['top', 'Trên'], ['hide', 'Ẩn']] }),
+          row({ label: 'Mục trên thanh trạng thái', desc: 'Trạng thái lưu luôn có; chọn thêm các mục khác.', type: 'checks', checks: [checkBtn('Số tiếng', 'stWords'), checkBtn('Phiên bản', 'stVer'), checkBtn('Ngôn ngữ', 'stLang'), checkBtn('Thời gian phiên', 'stSession')] }),
+          row({ label: 'Thanh định dạng', desc: 'Lệnh đã ghim: Gạch chân. Ghim thêm trong menu Thêm của Soạn thảo.', type: 'btns', b: [['Đặt lại thanh', () => say('Thanh định dạng về mặc định · bỏ mọi lệnh ghim')]] }),
+          row({ key: 'railOrder', label: 'Thứ tự cột công cụ', desc: 'Kéo trên ray để đổi; ở đây chỉ đặt lại.', type: 'btns', b: [['Đặt lại thứ tự', () => set('railOrder', 'default', 'Cột công cụ về thứ tự mặc định')]] }),
+          row({ label: 'Bố cục đã lưu', desc: 'Tab soạn thảo, khung, tỷ lệ của máy này.', type: 'btns', b: [['Hoàn nguyên bố cục…', () => say('Xem trước bố cục mặc định · Áp dụng hoặc Hủy')]] }),
+        ] },
+        { title: 'Thư viện', rows: [
+          row({ key: 'libView', label: 'Kiểu xem mặc định', desc: 'Tự chọn: lưới cho Truyện và Ảnh, danh sách cho mục khác.', type: 'seg', o: [['auto', 'Tự chọn'], ['list', 'Danh sách'], ['grid', 'Lưới']] }),
+          row({ key: 'per', label: 'Số mục mỗi trang', desc: 'Áp cho danh sách mới mở; mỗi danh sách vẫn nhớ lựa chọn riêng.', type: 'seg', o: [[10, '10'], [20, '20'], [50, '50']] }),
+        ] },
+      ] },
+      write: { label: 'Soạn thảo', sub: 'Phông, giấy, quy ước', lead: 'Mặc định khi mở tài liệu. Đổi tạm trong Soạn thảo không ghi đè ở đây.', blocks: () => [
+        { title: 'Vùng viết', rows: [
+          row({ key: 'font', label: 'Phông vùng viết', desc: 'Phông dự phòng theo ngôn ngữ đoạn (Nhật, Hàn, Trung) tự chọn.', type: 'seg', o: [['serif', 'Serif · Source Serif 4'], ['sans', 'Sans · Segoe UI'], ['sys', 'Phông hệ thống']] }),
+          row({ key: 'size', label: 'Cỡ chữ', desc: 'Khuyến nghị 17–18 pt cho viết lâu.', type: 'step', min: 14, max: 24, step: 0.5, fmt: (x) => String(x).replace('.', ',') + ' pt' }),
+          row({ key: 'lh', label: 'Giãn dòng', desc: 'Khoảng 1,65–1,8 dễ đọc nhất với tiếng Việt có dấu.', type: 'seg', o: [['1.6', '1,6'], ['1.75', '1,75'], ['1.9', '1,9']] }),
+          row({ key: 'width', label: 'Chiều rộng dòng', desc: 'Khoảng 620–740 px; khung hẹp hơn thì theo khung.', type: 'step', min: 560, max: 820, step: 20, fmt: (x) => x + ' px' }),
+          row({ key: 'mode', label: 'Chế độ khi mở', desc: 'Tập trung luôn có lối thoát bằng Esc và hiện lỗi lưu.', type: 'seg', o: [['normal', 'Bình thường'], ['simple', 'Đơn giản'], ['focus', 'Tập trung']] }),
+          row({ label: 'Tùy chọn giấy', desc: 'Giấy kẻ là preset thử; vị trí chương ghi “12 / 31 chương” ở chân trang.', type: 'checks', isChecks: true, checks: [checkBtn('Giấy kẻ · thử', 'lined'), checkBtn('Lề sổ', 'margin'), checkBtn('Vị trí chương', 'chpos')] }),
+          row({ label: 'Lưu', desc: 'Lilikan lưu sau mỗi lần ngừng gõ và trước mọi lần chuyển. Không tắt được.', type: 'info', info: 'Luôn bật', scope: 'app' }),
+        ].map(r => (r.label === 'Tùy chọn giấy' ? Object.assign(r, { isChecks: true }) : r)) },
+        { title: 'Quy ước biên tập', rows: [
+          row({ key: 'quotes', label: 'Kiểu ngoặc kép', desc: 'Dùng khi tự đổi ngoặc thẳng và khi bao vùng chọn.', type: 'seg', o: [['curly', '“ … ”'], ['guill', '« … »'], ['straight', '" … "']] }),
+          row({ key: 'smart', label: 'Tự đổi ngoặc thẳng', desc: 'Ctrl+Z ngay sau khi đổi trả lại ngoặc thẳng.', type: 'switch' }),
+          row({ key: 'ellipsis', label: 'Tự đổi “...” thành “…”', desc: 'Áp cả khi dán; hoàn tác được.', type: 'switch' }),
+          row({ label: 'Kiểm chính tả', desc: 'Theo ngôn ngữ của đoạn. Tên đã duyệt trong Wiki không bị gạch.', type: 'checks', checks: [checkBtn('Tiếng Việt', 'spellVi'), checkBtn('English', 'spellEn'), checkBtn('Bỏ qua tên Wiki', 'wikiNames')] }),
+          row({ key: 'unit', label: 'Đơn vị đếm', desc: 'Số tiếng đếm theo khoảng trắng; số ký tự hợp với tiếng Nhật, Trung.', type: 'seg', o: [['tieng', 'Số tiếng'], ['char', 'Số ký tự']] }),
+          row({ key: 'goal', label: 'Mục tiêu mặc định mỗi chương', desc: 'Hiện ở Kiểm tra; đặt riêng ở từng chương được.', type: 'step', min: 0, max: 10000, step: 250, fmt: (x) => x ? x.toLocaleString('vi-VN') + ' tiếng' : 'Không đặt' }),
+        ].map(r => (r.label === 'Kiểm chính tả' ? Object.assign(r, { isChecks: true }) : r)) },
+      ] },
+      keys: { label: 'Phím tắt', sub: 'Danh mục, xung đột', lead: 'Phím do bộ gõ đang xử lý (Telex, VNI, IME Đông Á) luôn được ưu tiên. Lilikan báo trước khi gán phím dễ trùng.', blocks: () => [{ title: '', isKeys: true }] },
+      data: { label: 'Dữ liệu', sub: 'Truyện mới, sao lưu, hoạt động', lead: '', tabs: [['defaults', 'Mặc định cho Truyện mới'], ['store', 'Kho và sao lưu'], ['activity', 'Hoạt động trên máy'], ['index', 'Chỉ mục tìm kiếm']], blocks: () => ({
+        defaults: [
+          { title: 'Bộ khởi đầu', isPresets: true },
+          { title: 'Mức công cụ cho Truyện mới', rows: [
+            lvRow('lvIdea', 'Ý tưởng', 'Ghi nhanh, Chưa sử dụng, chuyển vào Wiki.', 'Bước 7C'), lvRow('lvWiki', 'Wiki', 'Hồ sơ, bí danh, quan hệ; Nâng cao thêm neo theo đoạn.', 'Bước 7A'),
+            lvRow('lvTl', 'Timeline', 'Cảnh, thứ tự kể; Nâng cao thêm mốc xảy ra và rà nhất quán.', 'Bước 7B'), lvRow('lvSearch', 'Tìm toàn kho', 'Tìm trong Doc luôn có; mục này là tìm cả Thư viện.', ''),
+            lvRow('lvJourney', 'Hành trình viết', 'Phiên, thời gian viết, mục tiêu theo kỳ.', 'Sau V1'), lvRow('lvLang', 'Ngôn ngữ và đối chiếu', 'Bản dịch, liên kết cảnh, Cần rà.', 'Sau V1'),
+          ] },
+          { title: 'Khác', rows: [
+            row({ key: 'rule', label: 'Quy tắc rà tùy chọn', desc: 'Mức mặc định của các quy tắc không bắt buộc. Quy tắc bảo vệ dữ liệu luôn chạy.', scope: 'new', type: 'seg', o: [['off', 'Tắt'], ['record', 'Ghi nhận'], ['warn', 'Cảnh báo'], ['confirm', 'Yêu cầu xác nhận']] }),
+            row({ key: 'docLang', label: 'Ngôn ngữ tài liệu mặc định', desc: 'Ngôn ngữ của Chương mới (BCP 47).', scope: 'new', type: 'seg', o: [['vi', 'Tiếng Việt · vi'], ['en', 'English · en'], ['ja', '日本語 · ja']] }),
+            row({ label: 'Thẻ Wiki và loại cảnh', desc: '6 thẻ Wiki, 6 loại cảnh mặc định. Truyện tự thêm thẻ riêng ở cột Wiki.', scope: 'new', type: 'btns', b: [['Sửa danh sách mặc định…', () => say('Mở danh sách thẻ Wiki và loại cảnh mặc định cho Truyện mới')]], ms: V1 ? 'Bước 7A–7B' : '' }),
+            row({ label: 'Truyện đã có', desc: 'Không đổi theo mục này. Mở cấu hình đúng phạm vi:', scope: 'app', type: 'btns', b: [['Mùa gió chướng ›', () => say('Mở Truyện · Mùa gió chướng › Công cụ và kiểm tra')], ['Truyện khác…', () => say('Chọn Truyện hoặc Quyển để mở Công cụ và kiểm tra')]] }),
+          ] },
+        ],
+        store: [
+          { title: 'Trạng thái sao lưu', isBackup: true },
+          { title: 'Thiết lập', rows: [
+            row({ label: 'Thư mục kho', desc: 'C:\\Users\\Hanh\\Documents\\Lilikan · 1,8 GB · 3 Truyện, 7 bản thảo độc lập.', type: 'btns', b: [['Mở thư mục', () => say('Mở thư mục kho trong File Explorer')], ['Chuyển kho…', () => say('Chuyển kho: chọn thư mục mới, xem trước, chép rồi kiểm trước khi đổi')]] }),
+            row({ key: 'bkWhen', label: 'Khi nào sao lưu', desc: 'Cuối phiên luôn có; tạo bù khi mở nếu lần trước bị ngắt.', type: 'seg', o: [['session', 'Cuối mỗi phiên'], ['hour', 'Mỗi giờ khi đang viết']] }),
+            row({ key: 'bkKeep', label: 'Giữ số thế hệ', desc: 'Mỗi Truyện giữ các gói gần nhất; gói cũ hơn bị xóa sau gói mới đủ.', type: 'seg', o: [[5, '5'], [10, '10'], [20, '20']] }),
+            row({ label: 'Nơi lưu gói', desc: 'D:\\Sao lưu\\Lilikan · còn trống ' + (st.bkErr ? '0,2 GB' : '48 GB') + '.', type: 'btns', b: [['Đổi nơi lưu…', () => say('Chọn thư mục hoặc ổ khác cho gói sao lưu')]] }),
+            row({ label: 'Sao lưu toàn Thư viện', desc: 'Một gói nhiều Truyện cùng mốc, gồm Dùng chung, nháp và cấu hình.', type: 'btns', b: [['Mở ở Thư viện', () => say('Thư viện › Sao lưu toàn Thư viện')]], ms: V1 ? 'Khi giao công cụ' : '' }),
+            row({ label: 'Phục hồi', desc: 'Chọn gói, kiểm phạm vi và chênh lệch, chọn đích, xem báo cáo rồi mới mở.', type: 'btns', b: [['Phục hồi từ gói…', () => say('Thư viện › Nhập / Phục hồi · bước 1: chọn bộ tệp')]] }),
+          ] },
+        ],
+        activity: [
+          { title: 'Ghi hoạt động', rows: [row({ key: 'actLog', label: 'Ghi hoạt động trên máy', desc: 'Phiên, thời gian viết, lượng gõ theo phiên. Chỉ lưu trên máy này. Tắt thì khép quãng ghi; lịch sử cũ vẫn đọc được.', type: 'switch' })] },
+          { title: 'Theo phạm vi', isActivity: true },
+        ],
+        index: [{ title: 'Chỉ mục', rows: [
+          row({ label: 'Trạng thái', desc: 'Dùng cho Tìm kiếm và Mở nhanh. Tìm trong Doc không cần chỉ mục.', type: 'info', info: 'Đã cập nhật 20:31 · 3 Truyện' }),
+          row({ key: 'idxAuto', label: 'Cập nhật khi rảnh', desc: 'Chạy nền khi không gõ; tạm dừng khi dùng pin dưới 20 %.', type: 'switch' }),
+          row({ label: 'Dựng lại chỉ mục', desc: 'Khi kết quả tìm thiếu hoặc sau khi chép kho bằng tay. Vẫn viết được trong lúc dựng.', type: 'btns', b: [['Dựng lại', () => say('Đang dựng lại chỉ mục · Tìm kiếm báo “đang cập nhật” tới khi xong')]] }),
+        ] }],
+      })[st.sub] },
+      help: { label: 'Trợ giúp', sub: 'Phiên bản, chẩn đoán', lead: 'Lilikan hoạt động ngoại tuyến. Không gửi dữ liệu đi đâu nếu bạn không chọn.', blocks: () => [
+        { title: 'Phiên bản', rows: [
+          row({ label: 'Lilikan', desc: 'Bản nền V1 · Windows 11 · WebView2 131.', type: 'info', info: '0.1.0 (2026.11)', scope: 'app' }),
+          row({ key: 'updates', label: 'Cập nhật', desc: 'Lilikan không tự cài; luôn hỏi và sao lưu trước.', type: 'seg', o: [['notify', 'Báo khi có bản mới'], ['manual', 'Tôi tự kiểm']], scope: 'app' }),
+          row({ label: 'Kiểm tra cập nhật', desc: 'Cần mạng. Lần kiểm gần nhất: chưa kiểm.', type: 'btns', b: [['Kiểm tra ngay', () => say('Đang ngoại tuyến · thử lại khi có mạng')]], scope: 'app' }),
+        ] },
+        { title: 'Trợ giúp theo việc', rows: [
+          row({ label: 'Hướng dẫn', desc: 'Bắt đầu viết, xếp chương vào Quyển, sao lưu và phục hồi, phím tắt.', type: 'btns', b: [['Mở hướng dẫn', () => say('Mở trợ giúp ngoại tuyến ở cửa sổ riêng')]], scope: 'app' }),
+          row({ label: 'Giấy phép mã nguồn mở', desc: 'Thành phần trong gói cài đặt và nghĩa vụ giấy phép.', type: 'btns', b: [['Xem', () => say('Danh sách giấy phép · Source Serif 4 (OFL), WebView2, Rust crates…')]], scope: 'app' }),
+        ] },
+        { title: 'Chẩn đoán', rows: [
+          row({ key: 'telemetry', label: 'Gửi số liệu sử dụng ẩn danh', desc: 'Tắt mặc định. Khi bật, chỉ gửi số đo kỹ thuật đã liệt kê, không gửi chữ.', type: 'switch', scope: 'app' }),
+          row({ label: 'Gói chẩn đoán', desc: 'Lưu ra tệp để bạn tự gửi. Luôn xem trước nội dung.', type: 'btns', b: [['Tạo gói chẩn đoán…', () => this.setState({ diagOpen: true })]], scope: 'app' }),
+        ] },
+        { title: '', isDiag: true },
+      ] },
+    };
+    const order = ['look', 'write', 'keys', 'data', 'help'];
+
+    // ---- chuẩn hóa khối ----
+    const norm = (b) => Object.assign({ title: '', hasTitle: !!b.title, isRows: !!b.rows, rows: [], isPreview: false, isKeys: false, isPresets: false, isBackup: false, isActivity: false, isDiag: false }, b, { hasTitle: !!b.title, isRows: !!b.rows });
+    const q = st.q.trim().toLowerCase();
+    let blocks, title, lead, hasTabs = false, tabs = [];
+    if (q) {
+      blocks = [];
+      order.forEach(g => { const sec = S[g]; const subs = sec.tabs ? sec.tabs.map(t => t[0]) : [null];
+        subs.forEach(sb => { const saved = st.sub; const bl = sb ? (this.state.sub = sb, sec.blocks()) : sec.blocks(); this.state.sub = saved;
+          bl.filter(b => b.rows).forEach(b => { const rows = b.rows.filter(r => (r.label + ' ' + r.desc).toLowerCase().indexOf(q) >= 0); if (rows.length) blocks.push(norm({ title: sec.label + (sb ? ' › ' + sec.tabs.find(t => t[0] === sb)[1] : '') + ' › ' + b.title, rows })); }); }); });
+      const km = st.keys.filter(k => (k.name + ' phím tắt ' + k.k).toLowerCase().indexOf(q) >= 0);
+      if (km.length || 'phím tắt'.indexOf(q) >= 0) blocks.push(norm({ title: 'Phím tắt', isKeys: true }));
+      title = 'Kết quả cho “' + st.q + '”'; lead = blocks.length ? 'Đổi ngay tại đây; mỗi hàng ghi nhóm chứa nó.' : '';
+    } else {
+      const sec = S[st.g]; blocks = sec.blocks().map(norm); title = sec.label; lead = sec.lead || (st.g === 'data' ? { defaults: 'Bộ mặc định chỉ áp cho Truyện tạo sau này.', store: 'Lilikan lưu trên máy; sao lưu là bản chụp hoàn chỉnh theo Truyện.', activity: 'Dữ liệu cá nhân, chỉ trên máy này. Lưu, Viết tiếp, sao lưu, tiến độ không phụ thuộc mục này.', index: 'Chỉ mục giúp tìm nhanh trong cả Thư viện.' }[st.sub] : '');
+      if (sec.tabs) { hasTabs = true; tabs = sec.tabs.map(([k, label]) => ({ label, sel: st.sub === k ? 'true' : 'false', go: () => this.setState({ sub: k }),
+        style: 'height:38px;padding:0 12px;border:0;margin-bottom:-1px;background:transparent;font-size:13.5px;color:#2C332A;font-weight:' + (st.sub === k ? '600' : '400') + ';border-bottom:2.5px solid ' + (st.sub === k ? '#3C624F' : 'transparent') })); }
+    }
+    // đếm thay đổi theo nhóm
+    const groupKeys = { look: ['lang', 'region', 'tz', 'theme', 'pstyle', 'motion', 'navPos', 'navSize', 'stPos', 'stWords', 'stVer', 'stLang', 'stSession', 'railOrder', 'libView', 'per'], write: ['font', 'size', 'lh', 'width', 'mode', 'lined', 'margin', 'chpos', 'quotes', 'smart', 'ellipsis', 'spellVi', 'spellEn', 'wikiNames', 'unit', 'goal'],
+      keys: [], data: ['preset', 'lvIdea', 'lvWiki', 'lvTl', 'lvSearch', 'lvJourney', 'lvLang', 'rule', 'docLang', 'bkWhen', 'bkKeep', 'idxAuto', 'actLog', 'actMgc', 'actBlt', 'actSolo'], help: ['updates', 'telemetry'] };
+    const keyChanged = st.keys.filter((k, i) => k.k !== KEYS[i].k).length;
+    const changedIn = (g) => g === 'keys' ? keyChanged : groupKeys[g].filter(k => v[k] !== DEF[k]).length;
+    const groups = order.map(g => { const n = changedIn(g), on = !q && st.g === g;
+      return { label: S[g].label, sub: S[g].sub, path: P[g], cur: on ? 'page' : 'false', hasCount: n > 0, count: String(n), countAria: n + ' mục đã đổi khỏi mặc định',
+        style: 'width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:0;border-radius:10px;text-align:left;font-size:13.5px;font-weight:600;color:#2C332A;background:' + (on ? '#FFFAEE' : 'transparent') + ';' + (on ? 'box-shadow:inset 3px 0 0 #3C624F' : ''),
+        go: () => this.setState({ g, q: '', capture: null, conflict: null }) }; });
+    const curChanged = q ? 0 : changedIn(st.g);
+    const resetAll = () => { if (st.g === 'keys') return this.setState({ keys: KEYS.map(x => Object.assign({}, x)), toast: 'Phím tắt về mặc định' });
+      const nv = Object.assign({}, v); groupKeys[st.g].forEach(k => { nv[k] = DEF[k]; }); this.setState({ v: nv, toast: S[st.g].label + ' về mặc định' }); };
+
+    // ---- xem trước ----
+    const TH = { sys: ['#F3F5F2', '#FFFFFF', '#1F2A24', '#2C4A3B'], light: ['#F3F5F2', '#FFFFFF', '#1F2A24', '#2C4A3B'], giay: ['#F4EFE3', '#FFFAEE', '#2C332A', '#233D32'], nga: ['#faf8f0', '#fffcf4', '#26382c', '#233d32'], dongco: ['#E4EEE3', '#FCFAF4', '#24312B', '#3E6B56'], dark: ['#1B2320', '#232D29', '#E7ECE6', '#121815'] }[v.theme];
+    const fontF = { serif: "'Source Serif 4',Georgia,serif", sans: "'Segoe UI Variable Text','Segoe UI',sans-serif", sys: 'system-ui,sans-serif' }[v.font];
+    const pvSheet = v.pstyle !== 'flat';
+    const navH = v.navPos === 'top' || v.navPos === 'bottom', navW = { s: 22, mid: 30, l: 40 }[v.navSize];
+
+    // ---- phím tắt ----
+    const groupsK = ['Viết', 'Định dạng', 'Điều hướng', 'Công cụ'];
+    const pill = (on) => 'height:28px;padding:0 10px;border-radius:99px;font-size:12px;color:#2C332A;border:1px solid ' + (on ? '#3C624F' : '#7a8274') + ';background:' + (on ? '#E6E2D0' : '#FFFAEE') + ';font-weight:' + (on ? '600' : '400');
+    const keyFilters = [['', 'Tất cả'], ['__conf', 'Cần chú ý'], ...groupsK.map(g => [g, g])].map(([k, label]) => ({ label, pressed: st.kf === k ? 'true' : 'false', style: pill(st.kf === k), go: () => this.setState({ kf: k }) }));
+    const risk = (k) => !k ? 'none' : (/^Ctrl\+Alt\+/.test(k) ? 'altgr' : (/^Alt\+Shift|^Ctrl\+Shift\+[0-9]$|^Ctrl\+Space$/.test(k) ? 'ime' : (/^Alt\+[A-Z]$/.test(k) ? 'menu' : 'ok')));
+    const RISK = { ok: ['Đã kiểm Telex/VNI', '#3C624F'], altgr: ['Trùng AltGr ở vài bàn phím', '#8A2A1D'], ime: ['Trùng phím đổi bộ gõ', '#8A2A1D'], menu: ['Trùng phím truy cập menu', '#8F5409'], none: ['Chưa gán', '#5C6558'] };
+    const keyRows = st.keys.filter(k => (!st.kf || (st.kf === '__conf' ? risk(k.k) !== 'ok' : k.group === st.kf)) && (!q || (k.name + ' ' + k.k).toLowerCase().indexOf(q) >= 0)).map(k => { const r = risk(k.k), cap = st.capture === k.id, i0 = KEYS.find(x => x.id === k.id);
+      return { name: k.name, group: k.group + (k.k !== i0.k ? ' · đã đổi' : ''), keys: k.k || '—', capturing: cap, showKeys: !cap, status: RISK[r][0],
+        keyStyle: k.k ? 'display:inline-flex;align-items:center;height:26px;padding:0 9px;border:1px solid rgba(44,51,42,.3);border-bottom-width:2px;border-radius:6px;background:#FFFAEE;font-family:ui-monospace,Consolas,monospace;font-size:12.5px' : 'font-size:13px;color:#5C6558',
+        statusStyle: 'font-size:12px;color:' + RISK[r][1] + ';font-weight:' + (r === 'ok' ? '400' : '600'),
+        rowStyle: 'display:grid;grid-template-columns:minmax(0,1fr) 190px 150px 90px;gap:12px;align-items:center;padding:9px 4px;' + (cap ? 'background:#EEF3FB;' : 'border-bottom:1px solid rgba(44,51,42,.12);'),
+        editLabel: cap ? 'Đang chờ' : (k.k ? 'Đổi' : 'Gán'), editAria: (k.k ? 'Đổi phím cho ' : 'Gán phím cho ') + k.name,
+        edit: () => this.setState({ capture: cap ? null : k.id, conflict: null }) }; });
+    const assign = (id, key) => {
+      const other = st.keys.find(x => x.k === key && x.id !== id), r = risk(key), me = st.keys.find(x => x.id === id);
+      if (other) return this.setState({ conflict: { id, key, kind: 'dup', other: other.id } });
+      if (r !== 'ok') return this.setState({ conflict: { id, key, kind: r } });
+      this.setState({ keys: st.keys.map(x => x.id === id ? Object.assign({}, x, { k: key }) : x), capture: null, conflict: null, toast: me.name + ': ' + key });
+    };
+    const capId = st.capture;
+    const captureOpts = ['Ctrl+Shift+N', 'Ctrl+Alt+N', 'Alt+I', 'Ctrl+B', 'Ctrl+Space'].map(k => ({ k, go: () => assign(capId, k) }));
+    const cf = st.conflict;
+    let conflictTitle = '', conflictText = '', conflictOk = '';
+    if (cf) { const me = st.keys.find(x => x.id === cf.id);
+      if (cf.kind === 'dup') { const o = st.keys.find(x => x.id === cf.other); conflictTitle = cf.key + ' đang dùng cho “' + o.name + '”'; conflictText = 'Gán cho “' + me.name + '” thì “' + o.name + '” sẽ không còn phím tắt.'; conflictOk = 'Chuyển sang ' + me.name; }
+      else { conflictTitle = cf.key + ' có thể không chạy trên mọi máy'; conflictText = { altgr: 'Ctrl+Alt là AltGr trên bàn phím Ba Lan, Đức, Pháp… và có thể gõ ra ký tự thay vì chạy lệnh.', ime: 'Tổ hợp này thường dùng để đổi bộ gõ hoặc bật tắt IME trên Windows.', menu: 'Alt + chữ cái mở menu bằng phím trong nhiều hộp thoại; Lilikan sẽ nhường khi menu đang mở.' }[cf.kind]; conflictOk = 'Vẫn dùng ' + cf.key; } }
+    const acceptConflict = () => { const c = st.conflict; if (!c) return; const keys = st.keys.map(x => x.id === c.id ? Object.assign({}, x, { k: c.key }) : (c.kind === 'dup' && x.id === c.other ? Object.assign({}, x, { k: '' }) : x)); this.setState({ keys, capture: null, conflict: null, toast: 'Đã gán ' + c.key }); };
+
+    // ---- preset ----
+    const presets = Object.keys(PRESETS).map(k => { const on = matchPreset === k;
+      return { name: PRESETS[k].name, desc: PRESETS[k].desc, checked: on ? 'true' : 'false', mark: on ? '✓ Đang dùng' : 'Xem và dùng',
+        style: 'display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:14px;border:1.5px solid ' + (on ? '#3C624F' : 'rgba(44,51,42,.2)') + ';border-radius:10px;background:' + (on ? '#E6E2D0' : '#FFFAEE') + ';color:#2C332A;text-align:left',
+        go: () => { const nv = Object.assign({}, v, PRESETS[k].lv, { preset: k }); const diff = lvKeys.filter(x => v[x] !== PRESETS[k].lv[x]).length;
+          this.setState({ v: nv, toast: PRESETS[k].name + ' cho Truyện mới' + (diff ? ' · đổi ' + diff + ' công cụ' : ' · không đổi gì') }); } }; });
+    const basePreset = PRESETS[v.preset] ? PRESETS[v.preset].name : 'Kết hợp';
+    const diffCount = PRESETS[v.preset] ? lvKeys.filter(x => PRESETS[v.preset].lv[x] !== v[x]).length : 0;
+
+    // ---- sao lưu ----
+    const bkRows = [['Mùa gió chướng', 'Hôm nay 11:44', st.bkErr ? 'err' : 'ok'], ['Bến Lục Thủy', 'Hôm qua 21:30', 'ok'], ['Chợ nổi', '12/11 · không có phiên mới', 'ok'], ['Bản thảo độc lập', st.bkErr ? 'Đang chờ' : 'Hôm nay 11:44', st.bkErr ? 'wait' : 'ok']].map(([name, when, s]) => ({ name, when,
+      state: { ok: 'Gói đủ', err: 'Lỗi · ổ đích đầy', wait: 'Đang chờ' }[s], stStyle: 'display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:' + { ok: '#3C624F', err: '#8A2A1D', wait: '#8F5409' }[s],
+      dot: 'width:8px;height:8px;' + { ok: 'border-radius:50%;background:#3C624F', err: 'border-radius:2px;background:#A83A2A', wait: 'border-radius:50%;border:2px solid #8F5409;box-sizing:border-box' }[s] }));
+
+    // ---- hoạt động ----
+    const actRows = [['actMgc', 'Mùa gió chướng', 'Đang ghi · 42 phiên'], ['actBlt', 'Bến Lục Thủy', 'Tắt từ 10/11 · khoảng 10/11 → nay chưa đo'], ['actSolo', 'Bản thảo độc lập', 'Đang ghi · 9 phiên']].map(([k, name, sub]) => { const on = v.actLog && v[k];
+      return { name, sub: v.actLog ? sub : 'Tắt theo cài đặt chung', lid: 'act-' + k, onStr: on ? 'true' : 'false', onText: on ? 'Ghi' : 'Không ghi', dis: v.actLog ? 'false' : 'true', track: track(on) + (v.actLog ? '' : ';opacity:.5'), knob: knob(on),
+        toggle: () => (v.actLog ? set(k, !v[k], name + (v[k] ? ' · ngừng ghi, khép quãng tại 20:34' : ' · ghi tiếp từ bây giờ')) : say('Bật “Ghi hoạt động trên máy” trước')) }; });
+    const DELN = { all: [412, 'mọi phạm vi'], mgc: [318, 'Mùa gió chướng'], solo: [41, 'bản thảo độc lập'] };
+    const delScopes = [['all', 'Tất cả'], ['mgc', 'Mùa gió chướng'], ['solo', 'Bản thảo độc lập']].map(([k, label]) => ({ label, checked: st.delScope === k ? 'true' : 'false', style: optSt(st.delScope === k) + ';border-color:' + (st.delScope === k ? '#3C624F' : '#7a8274'), go: () => this.setState({ delScope: k }) }));
+
+    // ---- chẩn đoán ----
+    const DI = [['log', 'Nhật ký kỹ thuật 7 ngày', 'Lỗi, thời gian lưu, khởi động. Không có chữ trong truyện.', false], ['cfg', 'Cài đặt của máy', 'Các giá trị ở trang này, trừ đường dẫn có tên bạn.', false], ['dev', 'Thông tin máy', 'Windows, WebView2, DPI, ngôn ngữ, bộ gõ đang dùng.', false], ['idx', 'Trạng thái chỉ mục và kho', 'Số tài liệu, dung lượng; tên Truyện được thay bằng mã.', false], ['text', 'Nội dung truyện', 'Không bao giờ có trong gói chẩn đoán.', true]];
+    const diagItems = DI.map(([k, label, sub, locked]) => { const on = !locked && !!st.diag[k];
+      return { label, sub, onStr: on ? 'true' : 'false', dis: locked ? 'true' : 'false', mark: on ? '✓' : (locked ? '×' : ''),
+        box: 'flex:none;width:18px;height:18px;margin-top:1px;box-sizing:border-box;border-radius:4px;border:1.5px solid ' + (on ? '#3C624F' : '#7a8274') + ';background:' + (on ? '#3C624F' : '#FFFAEE') + ';color:' + (on ? '#fff' : '#5C6558') + ';font-size:12px;line-height:15px;text-align:center',
+        go: () => (locked ? say('Nội dung truyện không bao giờ vào gói chẩn đoán') : this.setState({ diag: Object.assign({}, st.diag, { [k]: !st.diag[k] }) })) }; });
+    const diagKb = Object.keys(st.diag).filter(k => st.diag[k]).reduce((a, k) => a + { log: 420, cfg: 6, dev: 3, idx: 12 }[k], 0);
+
+    const appNav = [['lib', 'Thư viện'], ['search', 'Tìm kiếm'], ['pen', 'Trở lại vùng viết'], ['gear', 'Cài đặt']].map(([k, label]) => ({ label, path: P[k], cur: k === 'gear' ? 'page' : 'false',
+      style: 'width:44px;height:44px;border:0;border-radius:12px;display:grid;place-items:center;' + (k === 'gear' ? 'margin-top:auto;' : '') + 'color:' + (k === 'gear' ? '#fff' : 'rgba(236,242,229,.75)') + ';background:' + (k === 'gear' ? 'rgba(210,231,201,.19)' : 'transparent') }));
+    const demoSt = (on) => 'width:100%;min-height:28px;padding:4px 10px;border-radius:8px;font-size:12px;text-align:left;color:#2C332A;border:1px solid ' + (on ? '#3C624F' : '#7a8274') + ';background:' + (on ? '#E6E2D0' : '#FFFAEE') + ';font-weight:' + (on ? '600' : '400');
+    const demo = [['v1', 'Nền V1 · ghi mốc mô-đun sau'], ['bkErr', 'Sao lưu lỗi (ổ đích đầy)']].map(([k, label]) => ({ label, pressed: st[k] ? 'true' : 'false', style: demoSt(st[k]), go: () => this.setState({ [k]: !st[k] }) }));
+
+    return {
+      appNav, groups, q: st.q, onQ: (e) => this.setState({ q: e.target.value }), goBack: () => say('Trở lại Chương 12 · đúng vị trí con trỏ'), goScope: () => say('Chọn Truyện hoặc Quyển để mở Công cụ và kiểm tra'),
+      title, lead, hasTabs, tabs, blocks, noResult: !!q && blocks.length === 0,
+      hasResetAll: !q && curChanged > 0, resetAllLabel: 'Đặt lại ' + curChanged + ' mục', resetAll,
+      pvAria: 'Xem trước: chủ đề ' + v.theme + ', kiểu ' + v.pstyle, pvNote: 'Xem trước · chưa đổi bố cục đang mở',
+      pvDesk: 'position:relative;display:flex;' + (navH ? 'flex-direction:column;' : '') + 'height:170px;border-radius:12px;overflow:hidden;border:1px solid rgba(44,51,42,.18);background:' + TH[0] + ';' + (v.navPos === 'right' ? 'flex-direction:row-reverse;' : '') + (v.navPos === 'bottom' ? 'flex-direction:column-reverse;' : ''),
+      pvRail: (navH ? 'flex:0 0 ' + Math.round(navW * .8) + 'px;width:100%;' : 'flex:0 0 ' + navW + 'px;') + 'background:' + TH[3],
+      pvPaper: 'margin:16px auto;width:62%;display:flex;flex-direction:column;gap:4px;padding:' + (pvSheet ? '18px 26px' : '12px 18px') + ';background:' + TH[1] + ';color:' + TH[2] + ';border-radius:' + (v.pstyle === 'sheet' ? 3 : 8) + 'px;' + (pvSheet ? 'box-shadow:0 10px 30px rgba(30,45,38,.12);' : 'border:1px solid rgba(44,51,42,.16);') + (v.lined ? 'background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 17px,rgba(44,51,42,.12) 17px,rgba(44,51,42,.12) 18px);' : ''),
+      pvKicker: 'font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.75', pvTitle: 'font-family:' + fontF + ';font-size:20px', pvBody: 'font-family:' + fontF + ';font-size:' + (v.size * 0.62).toFixed(1) + 'px;line-height:' + v.lh + ';opacity:.9',
+      keyFilters, keyRows, captureOpts, clearKey: () => this.setState({ keys: st.keys.map(x => x.id === capId ? Object.assign({}, x, { k: '' }) : x), capture: null, toast: 'Đã bỏ phím tắt' }), cancelCapture: () => this.setState({ capture: null }),
+      hasConflict: !!cf, conflictTitle, conflictText, conflictOk, acceptConflict, cancelConflict: () => this.setState({ conflict: null }),
+      presets, customNote: !matchPreset, basePreset, diffCount: String(diffCount),
+      bkCard: 'display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:1.5px solid ' + (st.bkErr ? '#A83A2A' : '#3C624F') + ';background:' + (st.bkErr ? '#FBE9E3' : '#FFFAEE'),
+      bkIcon: 'flex:none;width:34px;height:34px;border-radius:' + (st.bkErr ? '6px' : '50%') + ';display:grid;place-items:center;color:#fff;font-weight:700;background:' + (st.bkErr ? '#A83A2A' : '#3C624F'), bkGlyph: st.bkErr ? '!' : '✓',
+      bkTitle: st.bkErr ? 'Chưa sao lưu được Mùa gió chướng' : 'Mọi phạm vi đã có gói hoàn chỉnh',
+      bkText: st.bkErr ? 'Ổ D: còn 0,2 GB. Gói đủ gần nhất: hôm qua 21:30. Bản thảo vẫn lưu bình thường trên máy.' : 'Gói gần nhất: hôm nay 11:44 · 3 Truyện và bản thảo độc lập · giữ 10 thế hệ',
+      bkErr: st.bkErr, bkRetry: () => this.setState({ bkErr: false, toast: 'Đã sao lưu Mùa gió chướng · gói đủ' }), bkChange: () => say('Chọn nơi lưu gói khác'), bkRows,
+      actRows, readHist: () => say('Mở lịch sử hoạt động ở chế độ đọc'), exportHist: () => say('Xuất nhật ký cá nhân · chọn phạm vi và định dạng CSV / JSON'), askDelete: () => this.setState({ del: true }),
+      delOpen: !!st.del, delScopes, delText: 'Xóa ' + DELN[st.delScope][0] + ' phiên, ghi chú kết phiên và thói quen của ' + DELN[st.delScope][1] + ' trên máy này.',
+      delExportStr: st.delExport ? 'true' : 'false', delExportMark: st.delExport ? '✓' : '', toggleDelExport: () => this.setState({ delExport: !st.delExport }),
+      delExportBox: 'flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:4px;border:1.5px solid ' + (st.delExport ? '#3C624F' : '#7a8274') + ';background:' + (st.delExport ? '#3C624F' : '#FFFAEE') + ';color:#fff;font-size:12px;line-height:15px;text-align:center',
+      delOk: (st.delExport ? 'Xuất rồi xóa ' : 'Xóa ') + DELN[st.delScope][0] + ' phiên', closeDel: () => this.setState({ del: null }),
+      confirmDel: () => this.setState({ del: null, toast: (st.delExport ? 'Đã xuất nhật ký và xóa ' : 'Đã xóa ') + DELN[st.delScope][0] + ' phiên của ' + DELN[st.delScope][1] }),
+      diagOpen: st.diagOpen, diagItems, diagSize: 'Ước tính ' + diagKb + ' KB · tệp .zip lưu ở nơi bạn chọn, không tự gửi', closeDiag: () => this.setState({ diagOpen: false }), saveDiag: () => this.setState({ diagOpen: false, toast: 'Đã lưu Lilikan-chan-doan-2026-11-21.zip' }),
+      demo, hasToast: !!st.toast, toast: st.toast, clearToast: () => this.setState({ toast: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

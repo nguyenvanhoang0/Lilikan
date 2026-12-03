@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Soạn thảo nhiều tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select{font-family:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #1D5FD0;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+  <nav aria-label="Điều hướng chính" style="{{navStyle}}">
+    <div role="img" aria-label="Lilikan" style="{{logoStyle}}"><span style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:28px;line-height:1;color:#F3EFE3;margin-top:-2px">L</span><span aria-hidden="true" style="position:absolute;left:25px;bottom:9px;width:5px;height:5px;border-radius:50%;background:#E0AE8A"></span></div>
+    <sc-for list="{{navBtns}}" as="n" hint-placeholder-count="3">
+      <button aria-label="{{n.label}}" title="{{n.label}}" aria-current="{{n.cur}}" style="{{n.style}}"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{n.path}}"></path></svg></button>
+    </sc-for>
+  </nav>
+
+  <div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;position:relative">
+    <header style="{{headStyle}}">
+      <div style="display:flex;align-items:center;gap:18px;min-width:0"><span style="font-family:'Source Serif 4',Georgia,serif;font-size:20px;letter-spacing:.2em;font-weight:500;color:var(--title)">LILIKAN</span><span aria-hidden="true" style="width:1px;height:22px;background:var(--line)"></span><span style="font-size:13px;color:var(--muted);white-space:nowrap">Thư viện › <strong style="color:var(--ink)">Mùa gió chướng</strong> · không gian sáng tác</span></div>
+      <span style="margin-left:auto;margin-right:16px;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;border:1px dashed var(--ctl);font-size:12px;color:var(--muted)">Mẫu cho Bước 8–10 · nền V1 dùng một khung</span>
+      <span role="status" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--accent)"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:var(--accent)"></span>Đã lưu trên máy · 11:42</span>
+    </header>
+
+    <!-- tab + công cụ -->
+    <div style="{{barsWrap}}">
+      <div role="tablist" aria-label="Tab soạn thảo" style="{{tabStripStyle}}">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <div style="{{t.wrap}}">
+            <button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="{{t.style}}">
+              <sc-if value="{{t.hasMain}}" hint-placeholder-val="{{ false }}"><span title="Có bản thảo chính" aria-label="có bản thảo chính" style="color:var(--warmtext);font-size:13px">★</span></sc-if>
+              <span>{{t.name}}</span>
+              <sc-if value="{{t.hasEdit}}" hint-placeholder-val="{{ false }}"><span title="Đang giữ quyền sửa" aria-label="đang giữ quyền sửa" style="width:7px;height:7px;border-radius:50%;background:var(--accent)"></span></sc-if>
+            </button>
+            <button aria-label="{{t.closeAria}}" title="Đóng tab (Ctrl+W)" onClick="{{t.close}}" style="width:26px;height:26px;margin-right:4px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:15px;line-height:1">×</button>
+          </div>
+        </sc-for>
+        <button aria-label="Tab mới" title="Tab mới (Ctrl+T)" onClick="{{addTab}}" style="align-self:center;width:30px;height:30px;margin-left:4px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:18px">+</button>
+      </div>
+
+      <div style="{{toolStyle}}">
+        <div role="radiogroup" aria-label="Bố cục của tab" style="display:flex;align-items:center;gap:4px">
+          <span style="font-size:12.5px;color:var(--muted);margin-right:6px">Bố cục</span>
+          <sc-for list="{{layouts}}" as="l" hint-placeholder-count="5">
+            <button role="radio" aria-checked="{{l.checked}}" aria-label="{{l.name}}" title="{{l.name}}" onClick="{{l.pick}}" style="{{l.btn}}">
+              <span aria-hidden="true" style="{{l.grid}}"><sc-for list="{{l.cells}}" as="c" hint-placeholder-count="3"><span style="{{c}}"></span></sc-for></span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div role="radiogroup" aria-label="Kiểu trình bày" style="display:flex;gap:2px;padding:3px;border:1px solid var(--ctl);border-radius:10px;background:var(--paper)">
+            <sc-for list="{{styles}}" as="s" hint-placeholder-count="3"><button role="radio" aria-checked="{{s.checked}}" onClick="{{s.pick}}" title="{{s.hint}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">Chủ đề
+            <select onChange="{{pickTheme}}" style="height:32px;padding:0 8px;border:1px solid var(--ctl);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12.5px">
+              <option value="nga">Ngà · Altair 2.4</option><option value="dongco">Đồng cỏ · Altair Soạn thảo</option><option value="giay">Giấy ấm · Lilikan</option>
+            </select></label>
+          <div role="group" aria-label="Tùy chọn giấy" style="display:flex;gap:4px">
+            <sc-for list="{{paperOpts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.toggle}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- khung -->
+    <div style="{{gridStyle}}">
+      <sc-for list="{{panes}}" as="p" hint-placeholder-count="3">
+        <section aria-label="{{p.aria}}" style="{{p.box}}">
+          <sc-if value="{{p.empty}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:13.5px;border:1.5px dashed var(--ctl);border-radius:8px;margin:4px">
+              <span>Khung trống · mở bản thảo hoặc tài liệu</span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><sc-for list="{{p.openers}}" as="o" hint-placeholder-count="3"><button onClick="{{o.go}}" style="height:30px;padding:0 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12.5px">{{o.label}}</button></sc-for></span>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.full}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{p.margin}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;left:28px;top:24px;bottom:24px;width:1px;background:var(--marginline)"></span></sc-if>
+            <!-- đầu khung kiểu Phẳng -->
+            <sc-if value="{{p.flatHead}}" hint-placeholder-val="{{ false }}">
+              <div style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)">
+                <div style="min-width:0;display:flex;flex-direction:column;gap:3px">
+                  <div style="display:flex;align-items:center;gap:7px;min-width:0"><span style="{{p.roleChip}}">{{p.role}}</span><strong style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.title}}</strong></div>
+                  <span style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.sub}} · <span style="{{p.editStyle}}">{{p.edit}}</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;flex:none">
+                  <sc-if value="{{p.canMain}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.makeMain}}" style="{{p.actBtn}}">Đặt làm chính</button></sc-if>
+                  <sc-if value="{{p.canEdit}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.takeEdit}}" style="{{p.actBtn}}">Sửa ở đây</button></sc-if>
+                  <button aria-label="Nhận mở nhanh" title="Nhận mở nhanh" aria-pressed="{{p.quickPressed}}" onClick="{{p.setQuick}}" style="{{p.quickStyle}}">⇥</button>
+                  <button aria-label="Đổi chỗ" title="Đổi chỗ (không đổi vai trò, không đổi quyền sửa)" onClick="{{p.moveLeft}}" style="{{p.iconBtn}}">⇆</button>
+                  <button aria-label="Đóng khung" title="Đóng khung" onClick="{{p.close}}" style="{{p.iconBtn}}">×</button>
+                </div>
+              </div>
+            </sc-if>
+            <!-- đầu khung kiểu Trang giấy / Bàn nổi -->
+            <sc-if value="{{p.paperHead}}" hint-placeholder-val="{{ true }}">
+              <div style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:2px;z-index:2">
+                <sc-if value="{{p.canMain}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.makeMain}}" style="{{p.docAct}}">Đặt làm chính</button></sc-if>
+                <sc-if value="{{p.canEdit}}" hint-placeholder-val="{{ false }}"><button onClick="{{p.takeEdit}}" style="{{p.docAct}}">Sửa ở đây</button></sc-if>
+                <button aria-label="Nhận mở nhanh" title="Nhận mở nhanh" aria-pressed="{{p.quickPressed}}" onClick="{{p.setQuick}}" style="{{p.quickStyle}}">⇥</button>
+                <button aria-label="Đổi chỗ" title="Đổi chỗ" onClick="{{p.moveLeft}}" style="{{p.iconBtn}}">⇆</button>
+                <button aria-label="Đóng khung" title="Đóng khung" onClick="{{p.close}}" style="{{p.iconBtn}}">×</button>
+              </div>
+              <div style="{{p.metaWrap}}">
+                <div style="display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600"><span aria-hidden="true" style="width:22px;height:1px;background:var(--warm)"></span><span style="{{p.roleMeta}}">{{p.role}}</span><span>{{p.sub}}</span></div>
+                <h2 style="{{p.titleStyle}}">{{p.title}}</h2>
+                <span style="{{p.subtitleStyle}}">{{p.edit}}</span>
+              </div>
+            </sc-if>
+            <div lang="{{p.lang}}" style="{{p.bodyStyle}}">{{p.body}}</div>
+            <sc-if value="{{p.paperFoot}}" hint-placeholder-val="{{ true }}">
+              <div style="{{p.footStyle}}"><span>Lilikan · {{p.footLeft}}</span><span>{{p.pageNo}}</span></div>
+            </sc-if>
+          </sc-if>
+        </section>
+      </sc-for>
+      <sc-for list="{{grips}}" as="g" hint-placeholder-count="2">
+        <span role="separator" aria-label="Kéo để đổi tỷ lệ khung" aria-orientation="{{g.orient}}" tabindex="0" style="{{g.style}}"><span aria-hidden="true" style="{{g.pill}}"></span></span>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{barFooter}}" hint-placeholder-val="{{ true }}">
+      <footer role="status" style="flex:0 0 32px;display:flex;align-items:center;gap:22px;padding:0 20px;border-top:1px solid var(--line);background:var(--chrome);font-size:12.5px;color:var(--muted)">
+        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--accent)"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>Đã lưu trên máy</span>
+        <span>★ Bản chính: <strong style="color:var(--ink)">{{mainText}}</strong></span>
+        <span>✎ Quyền sửa: <strong style="color:var(--ink)">{{editText}}</strong></span>
+        <span style="margin-left:auto">{{tabNote}}</span>
+      </footer>
+    </sc-if>
+    <sc-if value="{{pillFooter}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:7px 16px;border-radius:999px;background:var(--chrome);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 1px 2px rgba(30,45,38,.08),0 10px 28px rgba(30,45,38,.12);font-size:12.5px;color:var(--muted);white-space:nowrap;z-index:5">
+        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--accent)"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>Đã lưu</span>
+        <span>★ <strong style="color:var(--ink)">{{mainText}}</strong></span>
+        <span>✎ <strong style="color:var(--ink)">{{editText}}</strong></span>
+        <span><strong style="color:var(--ink)">1.284</strong> tiếng</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(22,32,27,.42);display:flex;align-items:center;justify-content:center;z-index:20">
+      <div role="dialog" aria-modal="true" aria-label="{{dlgTitle}}" style="width:480px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.3);padding:22px 24px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:22px;color:var(--title)">{{dlgTitle}}</h2>
+        <p style="margin:0;font-size:13.5px;line-height:1.6;white-space:pre-line">{{dlgBody}}</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+          <button onClick="{{dlgCancel}}" style="height:38px;padding:0 14px;border:1px solid var(--ctl);border-radius:10px;background:var(--paper);color:var(--ink);font-size:13.5px">Hủy</button>
+          <button onClick="{{dlgOk}}" style="height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--btn);color:#fff;font-size:13.5px;font-weight:600">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      active: 0,
+      tabs: [
+        { name: 'Viết · Ch.12', layout: 'main2', panes: ['ch12', 'ch11', 'wSau'], quick: 2 },
+        { name: 'Dịch · Ch.11', layout: 'col3', panes: ['ch11vi', 'ch11en', 'wGio'], quick: 2 },
+        { name: 'Tra cứu', layout: 'col2', panes: ['tl', 'idea'], quick: 0 },
+      ],
+      main: 'ch12', edit: 'ch12', dlg: null, seq: 1,
+      style: 'paper', theme: 'nga', lined: false, marginLine: true, pages: true,
+    };
+  }
+  docs() {
+    return {
+      ch12: { title: 'Cầu Bến Gió', label: 'Chương 12', sub: 'Chương 12 · VI v2', kind: 'draft', lang: 'vi', page: '12 / 31', body: 'Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe tiếng tre gõ vào nhau, khô khốc như người đang đếm điều gì đó mà không muốn nói thành lời.\nCô gấp lá thư làm tư rồi nhét vào túi áo. Con đò cuối ngày vẫn chưa cập bến.\nÔng Sáu đứng đợi ở đầu cầu từ lúc nào, không ai biết. Hạnh định hỏi, nhưng ông đã giơ tay ra hiệu im lặng.' },
+      ch11: { title: 'Lá thư gấp tư', label: 'Chương 11', sub: 'Chương 11 · VI v1', kind: 'draft', lang: 'vi', page: '11 / 31', body: 'Bà ngoại đặt lá thư lên bàn, vuốt phẳng những nếp gấp đã ngả màu.\n“Con đọc đi. Bà đọc không nổi nữa.”' },
+      ch11vi: { title: 'Lá thư gấp tư', label: 'Chương 11', sub: 'Bản gốc · VI v1', kind: 'draft', lang: 'vi', page: '11 / 31', body: 'Bà ngoại đặt lá thư lên bàn, vuốt phẳng những nếp gấp đã ngả màu.\n“Con đọc đi. Bà đọc không nổi nữa.”' },
+      ch11en: { title: 'The Folded Letter', label: 'Chương 11 (EN)', sub: 'Bản dịch · EN v1 · từ VI v1.4', kind: 'draft', lang: 'en', page: '11 / 31', body: 'Grandmother laid the letter on the table and smoothed out its yellowed creases.\n“You read it. I can’t anymore.”' },
+      wSau: { title: 'Ông Sáu', label: 'Wiki · Ông Sáu', sub: 'Wiki · Nhân vật', kind: 'doc', lang: 'vi', page: '', body: 'Danh tính · Lái đò ở bến Cầu Gió hơn ba mươi năm\nNgoại hình · Gầy, lưng hơi còng\nQuan hệ · giữ hộ → Lá thư gấp tư\nNơi dùng · Chương 2, 11, 12' },
+      wGio: { title: 'Gió chướng', label: 'Wiki · Gió chướng', sub: 'Wiki · Thuật ngữ · Dùng chung', kind: 'doc', lang: 'vi', page: '', body: 'vi · gió chướng\nen · the contrary wind (đã duyệt)\nGhi chú dịch · giữ nghĩa “gió ngược mùa”, tránh “monsoon”' },
+      tl: { title: 'Quyển 2 · thứ tự kể', label: 'Timeline · Quyển 2', sub: 'Timeline', kind: 'doc', lang: 'vi', page: '', body: '8 · Phố huyện — 2 cảnh\n9 · Người viết thư ★ — 3 cảnh\n10 · Về lại bến — 2 cảnh\n11 · Lá thư gấp tư — 3 cảnh\n12 · Cầu Bến Gió ★ — 3 cảnh\nChưa phân bổ — 2 cảnh dự kiến' },
+      idea: { title: 'Chưa sử dụng', label: 'Ý tưởng', sub: 'Ý tưởng · 12 ý', kind: 'doc', lang: 'vi', page: '', body: '“Nước lên thì người ta nhớ, nước rút thì người ta quên.”\nÔng Sáu từng chở cha Hạnh qua sông đêm cuối cùng\nKết: Hạnh tự chèo đò qua sông lần đầu' },
+      note: { title: 'Quyển 2', label: 'Ghi chú · Quyển 2', sub: 'Ghi chú · 3 chưa xử lý', kind: 'doc', lang: 'vi', page: '', body: 'Ông Sáu biết tên cha Hạnh từ khi nào?\nThêm mùi dầu đèn ở cảnh đầu cầu\nThống nhất “mũi ghe” / “mũi đò”' },
+    };
+  }
+  findDoc(id) {
+    const tabs = this.state.tabs;
+    for (let t = 0; t < tabs.length; t++) { const p = tabs[t].panes.indexOf(id); if (p >= 0) return { t, p }; }
+    return null;
+  }
+  renderVals() {
+    const st = this.state, D = this.docs();
+    const tab = st.tabs[st.active];
+    const TH = {
+      nga: { desk: '#faf8f0', chrome: '#fffcf4', tabbar: '#f2f4ec', paper: '#fffcf4', ink: '#26382c', title: '#233d32', muted: '#5f6f62', line: 'rgba(50,74,57,.12)', ctl: '#7a887d', accent: '#3E6B56', btn: '#233d32', warm: '#cc875e', warmtext: '#9a5a36', sel: '#e9eee5', marginline: 'rgba(191,160,135,.32)', rule: 'rgba(165,179,161,.38)',
+        rail: '#233d32', railInk: 'rgba(236,242,229,.7)', railOn: 'rgba(210,231,201,.19)', railOnInk: '#fff', logo: 'rgba(255,255,255,.09)', shadow: '0 22px 66px rgba(46,60,44,.085),0 2px 12px rgba(46,60,44,.045)', paperBorder: 'rgba(159,180,152,.32)' },
+      dongco: { desk: 'linear-gradient(180deg,#E4EEE3 0%,#F2EFE0 100%)', chrome: 'rgba(251,249,243,.88)', tabbar: 'rgba(251,249,243,.88)', paper: '#FCFAF4', ink: '#24312B', title: '#24312B', muted: '#56655C', line: '#D9E0D3', ctl: '#76857b', accent: '#3E6B56', btn: '#3E6B56', warm: '#B3822F', warmtext: '#8F5409', sel: '#DAE8DD', marginline: 'rgba(179,130,47,.3)', rule: '#E7E2D2',
+        rail: 'rgba(251,249,243,.88)', railInk: '#56655C', railOn: '#3E6B56', railOnInk: '#fff', logo: '#3E6B56', shadow: '0 1px 2px rgba(30,45,38,.08),0 10px 28px rgba(30,45,38,.12)', paperBorder: '#D9E0D3' },
+      giay: { desk: '#F4EFE3', chrome: '#F4EFE3', tabbar: '#EAE4D3', paper: '#FFFAEE', ink: '#2C332A', title: '#2C332A', muted: '#5C6558', line: 'rgba(44,51,42,.16)', ctl: '#7a8274', accent: '#3C624F', btn: '#3C624F', warm: '#A4572F', warmtext: '#A4572F', sel: '#E6E2D0', marginline: 'rgba(164,87,47,.25)', rule: 'rgba(44,51,42,.10)',
+        rail: '#233D32', railInk: 'rgba(235,242,230,.78)', railOn: 'rgba(210,231,201,.2)', railOnInk: '#fff', logo: 'rgba(255,255,255,.1)', shadow: '0 10px 28px rgba(30,45,38,.07)', paperBorder: 'rgba(44,51,42,.16)' },
+    };
+    const T = TH[st.theme];
+    const S = st.style;
+    const floaty = S === 'float';
+    const vars = Object.keys(T).map(k => '--' + k + ':' + T[k]).join(';');
+    const rootStyle = 'position:relative;display:flex;height:900px;font-family:\'Segoe UI Variable Text\',\'Segoe UI\',system-ui,sans-serif;color:var(--ink);background:' + T.desk + ';' + vars + ';' + (floaty ? 'padding:8px 8px 0 8px;gap:10px;box-sizing:border-box' : '');
+
+    const navStyle = floaty
+      ? 'flex:0 0 58px;align-self:flex-start;margin-top:66px;background:var(--rail);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:' + T.shadow + ';display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px'
+      : 'flex:0 0 72px;background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px';
+    const logoStyle = 'position:relative;width:40px;height:40px;border-radius:11px;background:' + T.logo + ';border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:' + (floaty ? '6px' : '12px');
+    const P = { lib: 'M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20', search: 'M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z', pen: 'm4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4', time: 'M4 6h9M4 12h16M4 18h7M17 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM15 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z' };
+    const navBtns = [['lib', 'Thư viện'], ['search', 'Tìm kiếm'], ['pen', 'Trở lại vùng viết'], ['time', 'Timeline']].map(([k, label]) => {
+      const on = k === 'pen', sz = floaty ? 44 : 48;
+      return { label, path: P[k], cur: on ? 'page' : 'false', style: 'width:' + sz + 'px;height:' + sz + 'px;border:0;border-radius:' + (floaty ? 10 : 14) + 'px;display:grid;place-items:center;color:' + (on ? T.railOnInk : T.railInk) + ';background:' + (on ? T.railOn : 'transparent') };
+    });
+
+    const headStyle = floaty
+      ? 'flex:0 0 50px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--chrome);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:' + T.shadow
+      : 'flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--chrome)';
+    const barsWrap = floaty ? 'flex:none;display:flex;flex-direction:column;gap:8px;margin-top:8px' : 'flex:none;display:flex;flex-direction:column';
+    const tabStripStyle = floaty
+      ? 'display:flex;align-items:center;gap:2px;padding:4px 8px;background:var(--tabbar);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;box-shadow:' + T.shadow
+      : 'flex:0 0 42px;display:flex;align-items:flex-end;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--tabbar)';
+    const toolStyle = floaty
+      ? 'align-self:center;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:6px 12px;background:var(--chrome);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;box-shadow:' + T.shadow
+      : 'flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--chrome)';
+
+    const LAY = {
+      one: { name: 'Một khung', cap: 1, cols: '1fr', rows: '1fr', areas: ['a'], tpl: '"a"', grips: [] },
+      col2: { name: 'Hai cột · 60:40', cap: 2, cols: '3fr 2fr', rows: '1fr', areas: ['a', 'b'], tpl: '"a b"', grips: [['v', 60, 0, 100]] },
+      col3: { name: 'Ba cột · 2:1:1', cap: 3, cols: '2fr 1fr 1fr', rows: '1fr', areas: ['a', 'b', 'c'], tpl: '"a b c"', grips: [['v', 50, 0, 100], ['v', 75, 0, 100]] },
+      main2: { name: 'Một lớn, hai chồng', cap: 3, cols: '3fr 2fr', rows: '1fr 1fr', areas: ['a', 'b', 'c'], tpl: '"a b" "a c"', grips: [['v', 60, 0, 100], ['h', 50, 60, 100]] },
+      top2: { name: 'Hai trên, một dưới', cap: 3, cols: '1fr 1fr', rows: '3fr 2fr', areas: ['a', 'b', 'c'], tpl: '"a b" "c c"', grips: [['v', 50, 0, 60], ['h', 60, 0, 100]] },
+    };
+    const L = LAY[tab.layout];
+    const upd = (fn) => { const tabs = st.tabs.map(t => Object.assign({}, t, { panes: t.panes.slice() })); fn(tabs); return tabs; };
+    const roleOf = (id) => !id ? null : (D[id].kind === 'doc' ? 'Tài liệu' : (st.main === id ? 'Chính' : 'Phụ'));
+    const where = (id) => { const f = this.findDoc(id); return f ? st.tabs[f.t].name : 'không mở'; };
+
+    const tabs = st.tabs.map((t, i) => {
+      const sel = i === st.active;
+      return { name: t.name, closeAria: 'Đóng tab ' + t.name, sel: sel ? 'true' : 'false', hasMain: t.panes.indexOf(st.main) >= 0, hasEdit: t.panes.indexOf(st.edit) >= 0,
+        wrap: floaty
+          ? 'display:flex;align-items:center;border-radius:9px;background:' + (sel ? 'var(--sel)' : 'transparent')
+          : 'display:flex;align-items:center;border-radius:9px 9px 0 0;border:1px solid ' + (sel ? 'var(--line)' : 'transparent') + ';border-bottom:0;background:' + (sel ? T.paper : 'transparent') + ';margin-bottom:-1px',
+        style: 'display:flex;align-items:center;gap:7px;height:' + (floaty ? 32 : 36) + 'px;padding:0 6px 0 12px;border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:' + (sel ? '600' : '400'),
+        pick: () => this.setState({ active: i }),
+        close: () => {
+          if (t.panes.indexOf(st.main) >= 0) this.setState({ dlg: { kind: 'closeTab', t: i } });
+          else { const tabsN = st.tabs.filter((_, k) => k !== i); if (tabsN.length) this.setState({ tabs: tabsN, active: Math.max(0, Math.min(st.active, tabsN.length - 1)) }); }
+        } };
+    });
+
+    const layouts = Object.keys(LAY).map(k => {
+      const on = tab.layout === k, l = LAY[k];
+      return { name: l.name, checked: on ? 'true' : 'false',
+        cells: l.areas.map(a => 'grid-area:' + a + ';background:' + (on ? T.accent : 'rgba(95,111,98,.55)') + ';border-radius:1.5px'),
+        grid: 'display:grid;width:26px;height:18px;gap:2px;grid-template-columns:' + l.cols + ';grid-template-rows:' + l.rows + ';grid-template-areas:' + l.tpl,
+        btn: 'width:38px;height:32px;border:1px solid ' + (on ? T.accent : T.ctl) + ';border-radius:8px;background:' + (on ? T.sel : T.paper) + ';display:grid;place-items:center',
+        pick: () => this.setState({ tabs: upd(ts => { ts[st.active].layout = k; }) }) };
+    });
+
+    const segBtn = (on) => 'height:28px;padding:0 11px;border:1.5px solid ' + (on ? T.accent : 'transparent') + ';border-radius:8px;font-size:12.5px;color:var(--ink);background:' + (on ? T.sel : 'transparent') + ';font-weight:' + (on ? '600' : '400');
+    const styles = [['flat', 'Phẳng', 'Khung phẳng có đường viền, đầu khung dạng thanh'], ['paper', 'Trang giấy', 'Mỗi khung là một tờ giấy trên bàn, có lề sổ và chân trang (Altair 2.4)'], ['float', 'Bàn nổi', 'Thanh công cụ nổi bo góc trên nền trời, chân trang dạng viên (Altair Soạn thảo)']]
+      .map(([k, label, hint]) => ({ label, hint, checked: S === k ? 'true' : 'false', style: segBtn(S === k), pick: () => this.setState({ style: k }) }));
+    const chipStyle = (on) => 'height:30px;padding:0 10px;border-radius:99px;font-size:12px;color:var(--ink);border:1px solid ' + (on ? T.accent : T.ctl) + ';background:' + (on ? T.sel : T.paper) + ';font-weight:' + (on ? '600' : '400');
+    const paperOpts = [['lined', 'Giấy kẻ · thử'], ['marginLine', 'Lề sổ'], ['pages', 'Vị trí chương']].map(([k, label]) => ({ label, pressed: st[k] ? 'true' : 'false', style: chipStyle(st[k]), toggle: () => this.setState({ [k]: !st[k] }) }));
+
+    const slots = [];
+    for (let i = 0; i < L.cap; i++) slots.push(tab.panes[i] || null);
+    const hidden = Math.max(0, tab.panes.length - L.cap);
+    const openers = (slot) => ['ch11', 'note', 'tl', 'wSau', 'idea'].filter(id => !this.findDoc(id)).slice(0, 3).map(id => ({ label: D[id].label,
+      go: () => this.setState({ tabs: upd(ts => { const ps = ts[st.active].panes; if (slot < ps.length) ps[slot] = id; else ps.push(id); }) }) }));
+    const sheet = S !== 'flat';
+    const panes = slots.map((id, i) => {
+      const area = 'grid-area:' + L.areas[i] + ';';
+      if (!id) return { empty: true, full: false, aria: 'Khung trống', openers: openers(i), box: area + 'min-width:0;min-height:0;display:flex;flex-direction:column' };
+      const d = D[id], role = roleOf(id), isEdit = st.edit === id, draft = d.kind === 'draft';
+      const big = L.cap === 1 || (i === 0 && tab.layout !== 'col3');
+      const roleCol = role === 'Chính' ? 'background:' + T.btn + ';color:#fff' : (role === 'Phụ' ? 'background:transparent;color:var(--ink);border:1px solid var(--ink)' : 'background:var(--sel);color:var(--ink)');
+      const fs = draft ? (L.cap === 1 ? 19 : (i === 0 ? 17.5 : 15.5)) : 13.5;
+      const lhpx = Math.round(fs * 1.8 * 10) / 10;
+      const linedBg = (st.lined && draft) ? 'background-image:repeating-linear-gradient(to bottom,transparent 0,transparent ' + (lhpx - 1) + 'px,' + T.rule + ' ' + (lhpx - 1) + 'px,' + T.rule + ' ' + lhpx + 'px);background-position:0 4px;' : '';
+      const padX = sheet ? (L.cap === 1 ? 72 : (i === 0 ? 52 : 36)) : 28;
+      const boxSheet = area + 'position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--paperBorder);border-radius:' + (floaty ? 6 : 3) + 'px;box-shadow:' + T.shadow + ';overflow:hidden;' + (isEdit ? 'outline:2px solid ' + T.accent + ';outline-offset:-2px;' : '');
+      const boxFlat = area + 'position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:' + (draft ? T.paper : T.sel) + ';border:1px solid var(--line);border-top:3px solid ' + (isEdit ? T.accent : T.line) + ';border-radius:8px;overflow:hidden';
+      return {
+        empty: false, full: true, aria: role + ': ' + d.label, title: d.title, sub: d.sub, lang: d.lang, role,
+        flatHead: !sheet, paperHead: sheet, paperFoot: sheet,
+        margin: sheet && st.marginLine && draft,
+        roleChip: 'flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:700;box-sizing:border-box;' + roleCol,
+        roleMeta: 'padding:2px 7px;border-radius:99px;letter-spacing:.08em;' + roleCol,
+        edit: isEdit ? '✎ Đang sửa' : (draft ? 'Chỉ đọc' : 'Chỉ đọc · sửa ở trang của mô-đun'),
+        editStyle: isEdit ? 'color:var(--accent);font-weight:600' : 'color:var(--muted)',
+        subtitleStyle: "font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:14px;color:" + (isEdit ? T.accent : T.muted),
+        metaWrap: 'flex:none;display:flex;flex-direction:column;gap:8px;padding:' + (floaty ? 40 : 46) + 'px ' + padX + 'px 18px ' + padX + 'px',
+        titleStyle: "margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.2;color:var(--title);font-size:" + (draft ? (big ? 32 : 25) : 22) + 'px',
+        canMain: draft && role !== 'Chính', canEdit: draft && !isEdit,
+        quickPressed: tab.quick === i ? 'true' : 'false',
+        quickStyle: 'width:28px;height:28px;border:0;border-radius:7px;font-size:13px;color:' + (tab.quick === i ? '#fff' : T.muted) + ';background:' + (tab.quick === i ? '#2F6DB5' : 'transparent'),
+        iconBtn: 'width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:14px',
+        actBtn: 'height:28px;padding:0 9px;border:1px solid var(--ctl);border-radius:7px;background:var(--paper);color:var(--ink);font-size:12px;white-space:nowrap',
+        docAct: 'height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:11.5px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ctl)',
+        box: sheet ? boxSheet : boxFlat,
+        bodyStyle: 'flex:1;overflow:auto;white-space:pre-line;' + linedBg + (draft
+          ? "padding:" + (sheet ? 6 : 22) + "px " + padX + "px 24px " + padX + "px;font-family:'Source Serif 4',Georgia,serif;font-size:" + fs + 'px;line-height:' + lhpx + 'px;'
+          : 'padding:' + (sheet ? 4 : 16) + 'px ' + (sheet ? padX : 18) + 'px 20px;font-size:13.5px;line-height:1.85;') + 'color:var(--ink)',
+        body: d.body,
+        footStyle: 'flex:none;display:flex;justify-content:space-between;gap:12px;margin:0 ' + padX + 'px;padding:14px 0 18px;border-top:1px solid var(--line);font-family:Georgia,serif;font-style:italic;font-size:11.5px;color:var(--muted)',
+        footLeft: d.label, pageNo: (st.pages && d.page) ? d.page + ' chương' : '',
+        makeMain: () => { const f = this.findDoc(st.main); if (f && f.t !== st.active) this.setState({ dlg: { kind: 'main', id, from: f.t } }); else this.setState({ main: id, edit: id }); },
+        takeEdit: () => this.setState({ edit: id }),
+        setQuick: () => this.setState({ tabs: upd(ts => { ts[st.active].quick = i; }) }),
+        moveLeft: () => this.setState({ tabs: upd(ts => { const ps = ts[st.active].panes; const n = Math.min(ps.length, L.cap); if (n < 2) return; const j = (i - 1 + n) % n; const x = ps[i]; ps[i] = ps[j]; ps[j] = x; }) }),
+        close: () => { if (id === st.main) return this.setState({ dlg: { kind: 'closeMain', id } }); this.setState({ tabs: upd(ts => { ts[st.active].panes.splice(i, 1); }), edit: st.edit === id ? st.main : st.edit }); },
+      };
+    });
+
+    const gap = sheet ? 22 : 8, pad = floaty ? 12 : (sheet ? 22 : 10), padB = floaty ? 64 : pad;
+    const pillCol = T.ctl;
+    const grips = (sheet ? L.grips : []).map(([o, at, from, to]) => {
+      const W = '(100% - ' + (2 * pad) + 'px)', H = '(100% - ' + (pad + padB) + 'px)';
+      if (o === 'v') return { orient: 'vertical', style: 'position:absolute;top:calc(' + pad + 'px + ' + H + ' * ' + (from / 100) + ');height:calc(' + H + ' * ' + ((to - from) / 100) + ');left:calc(' + pad + 'px + ' + W + ' * ' + (at / 100) + ' - 6px);width:12px;display:flex;align-items:center;justify-content:center;cursor:col-resize;z-index:3', pill: 'width:5px;height:44px;border-radius:10px;background:' + pillCol };
+      return { orient: 'horizontal', style: 'position:absolute;left:calc(' + pad + 'px + ' + W + ' * ' + (from / 100) + ' + 12px);width:calc(' + W + ' * ' + ((to - from) / 100) + ' - 12px);top:calc(' + pad + 'px + ' + H + ' * ' + (at / 100) + ' - 6px);height:12px;display:flex;align-items:center;justify-content:center;cursor:row-resize;z-index:3', pill: 'width:44px;height:5px;border-radius:10px;background:' + pillCol };
+    });
+
+    let dlgTitle = '', dlgBody = '', dlgOkLabel = 'Đồng ý', dlgOk = () => this.setState({ dlg: null });
+    const dl = st.dlg;
+    if (dl && dl.kind === 'main') {
+      dlgTitle = 'Chuyển bản thảo chính sang tab này?';
+      dlgBody = 'Bản chính đang là “' + D[st.main].label + ' · ' + D[st.main].title + '” ở tab “' + st.tabs[dl.from].name + '”.\n\nLilikan sẽ lưu bản đó trước, đổi nó thành bản phụ ở tab cũ, rồi đặt “' + D[dl.id].label + '” làm bản chính và giao quyền sửa. Viết tiếp sẽ mở bản này.';
+      dlgOkLabel = 'Lưu và chuyển';
+      dlgOk = () => this.setState({ main: dl.id, edit: dl.id, dlg: null });
+    } else if (dl && dl.kind === 'closeTab') {
+      dlgTitle = 'Đóng tab đang giữ bản thảo chính?';
+      dlgBody = 'Tab “' + st.tabs[dl.t].name + '” giữ bản chính “' + D[st.main].label + '”. Lilikan lưu trước khi đóng.\n\nSau đó không tab nào có bản chính; Viết tiếp vẫn mở lại đúng bản và vị trí này.';
+      dlgOkLabel = 'Lưu và đóng tab';
+      dlgOk = () => { const tabsN = st.tabs.filter((_, k) => k !== dl.t); const ids = [].concat(...tabsN.map(t => t.panes)); const ed = ids.filter(x => D[x].kind === 'draft')[0] || null; this.setState({ tabs: tabsN, active: 0, main: null, edit: ed, dlg: null }); };
+    } else if (dl && dl.kind === 'closeMain') {
+      dlgTitle = 'Đóng khung bản thảo chính?';
+      dlgBody = 'Lilikan lưu “' + D[dl.id].label + '” trước khi đóng. Tab này sẽ không còn bản chính; Viết tiếp vẫn mở lại đúng bản và vị trí đã lưu.';
+      dlgOkLabel = 'Lưu và đóng khung';
+      dlgOk = () => this.setState({ tabs: upd(ts => { const ps = ts[st.active].panes; ps.splice(ps.indexOf(dl.id), 1); }), main: null, edit: (tab.panes.filter(x => x !== dl.id && D[x].kind === 'draft')[0] || null), dlg: null });
+    }
+
+    const tabNote = (tab.panes.indexOf(st.main) >= 0 ? 'Tab viết · có bản chính' : 'Tab tra cứu / đối chiếu') + (hidden ? ' · ' + hidden + ' khung thu vào tab con' : '');
+    return {
+      rootStyle, navStyle, logoStyle, navBtns, headStyle, barsWrap, tabStripStyle, toolStyle,
+      tabs, layouts, styles, paperOpts, panes, grips, tabNote,
+      pickTheme: (e) => this.setState({ theme: e.target.value }),
+      gridStyle: 'flex:1 1 0;min-height:0;position:relative;display:grid;gap:' + gap + 'px;padding:' + pad + 'px ' + pad + 'px ' + padB + 'px;grid-template-columns:' + L.cols + ';grid-template-rows:' + L.rows + ';grid-template-areas:' + L.tpl,
+      barFooter: !floaty, pillFooter: floaty,
+      addTab: () => { const n = st.seq + 1; this.setState({ seq: n, tabs: st.tabs.concat([{ name: 'Tab mới ' + n, layout: 'col2', panes: [], quick: 0 }]), active: st.tabs.length }); },
+      mainText: st.main ? D[st.main].label + ' · ' + where(st.main) : 'chưa có',
+      editText: st.edit ? D[st.edit].label + ' · ' + where(st.edit) : 'không khung nào',
+      dlgOpen: !!st.dlg, dlgTitle, dlgBody, dlgOkLabel, dlgOk, dlgCancel: () => this.setState({ dlg: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

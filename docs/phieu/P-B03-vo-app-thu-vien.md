@@ -1,0 +1,40 @@
+# P-B03 · Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu
+
+- **Làn** B · **Bước** 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B02](P-B02-bo-ui-chung.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
+
+## Mục tiêu
+
+Vỏ app và màn hình N2 dựng bằng adapter mẫu (cùng kiểu với adapter thật sẽ nối ở P-B05).
+
+## Đọc
+
+- [16 · Thư viện](../hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md#thu-vien)
+- Bảng A0, A1.x, F1, F9 ở `docs/thiet-ke/`
+
+## Phạm vi sửa
+
+`app/src/app/`, `app/src/lib/features/thu_vien/`
+
+## Hợp đồng
+
+Dùng kiểu sinh từ P-A03 nếu đã có, chưa có thì kiểu tạm cùng tên trong `app/src/lib/mau/`.
+
+## Dữ liệu
+
+Bộ mẫu P-D01.
+
+## Nghiệm thu
+
+- [ ] Thư viện: danh sách Truyện trên, các mục khác dưới; phân trang chọn cỡ
+- [ ] Bấm Truyện mở chi tiết: bìa, tên, thể loại, tổng Chương/chữ, Quyển mở sẵn
+- [ ] Trạng thái rỗng, lỗi, cửa sổ hẹp có ảnh chụp
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+
+## Không làm
+
+Không nối lõi thật.
+
+## Bàn giao
+
+(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
