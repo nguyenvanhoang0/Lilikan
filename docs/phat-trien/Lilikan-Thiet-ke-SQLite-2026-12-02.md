@@ -179,7 +179,7 @@ Các ca KT-02–KT-08 cần lõi bắt kịp sự kiện và bộ đọc ghi gó
 | Danh mục mã mở rộng | `danh_muc_ma.toml` có phần, mô-đun cần, kind, event_kind, feature_key; còn loại hồ sơ, loại cảnh, mã quy tắc kiểm tra, mã việc Cần xử lý, mã thiết lập |
 | Đo trên Windows | Kích thước, thời gian mở, ghi tự lưu với dữ liệu sinh theo phép tính 02/12; chỉ mục thừa hoặc thiếu theo truy vấn thật |
 | Bộ bỏ dấu tiếng Việt cho `body_folded` | Chọn và đo; giữ phiên bản ở `search_meta.analyzer_version` |
-| Cập nhật tài liệu hiện hành | Khi duyệt: 17, 11, 15, 10, ERD theo dòng **Ảnh hưởng đến** |
+| Cập nhật tài liệu hiện hành | **Xong 03/12:** 10 (căn cứ và bên ghi DLK theo N1–N6, M1–M10), 11 (§2–4 theo 16 phần), 17 (§3 nhóm bảng theo DDL v0, tên bảng, phụ lục DLK); 15 §3 và ERD đã có ghi chú 02/12 |
 
 <a id="v0"></a>
 
