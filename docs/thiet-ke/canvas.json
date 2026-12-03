@@ -1,0 +1,617 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "A1-0-Muc-luc.dc.html": {
+   "expand": "fill",
+   "h": 2700,
+   "is_interactive": true,
+   "page": "tong-quan",
+   "title": "A1.0 · Mục lục · các trang thiết kế và đầu mục trong từng trang",
+   "w": 1440,
+   "x": 3040,
+   "y": 0
+  },
+  "A1-2-Quyet-dinh-va-lo-trinh-ban-sao.dc.html": {
+   "expand": "fill",
+   "h": 8000,
+   "page": "tong-quan",
+   "title": "A1.2 (bản sao) · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép",
+   "w": 1440,
+   "x": 12160,
+   "y": 0
+  },
+  "A0-Trang-tong.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "tong",
+   "title": "A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "A1-1-Nen-tang-chung.dc.html": {
+   "expand": "fill",
+   "h": 4800,
+   "page": "tong-quan",
+   "title": "A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được",
+   "w": 1440,
+   "x": 4560,
+   "y": 0
+  },
+  "A1-2-Quyet-dinh-va-lo-trinh.dc.html": {
+   "expand": "fill",
+   "h": 8000,
+   "page": "tong",
+   "title": "A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép",
+   "w": 1440,
+   "x": 0,
+   "y": 1020
+  },
+  "A10-Bo-cong-cu.dc.html": {
+   "expand": "fill",
+   "h": 5360,
+   "page": "tong",
+   "title": "A10 · Trang chọn bộ công cụ · cách viết + 13 gói thể loại, cấu trúc, phát hành xếp lớp · tinh chỉnh 4 phần nền, 10 mô-đun có phụ thuộc",
+   "w": 1440,
+   "x": 9120,
+   "y": 0
+  },
+  "A11-Cac-dang-cua-so.dc.html": {
+   "expand": "fill",
+   "h": 2940,
+   "page": "tong-quan",
+   "title": "A11 · Các dạng cửa sổ · menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn (bộ duyệt 154 hồ sơ Wiki), bảng lệnh, xác nhận, x",
+   "w": 1440,
+   "x": 7600,
+   "y": 0
+  },
+  "A12-Mau-bo-chon.dc.html": {
+   "expand": "fill",
+   "h": 5000,
+   "page": "tong-quan",
+   "title": "A12 · Mẫu bộ chọn, bộ lọc · 11 mẫu chọn một (nút đoạn có icon, thẻ, Nhãn: giá trị, thanh nấc, ma trận, ô màu, bậc thang",
+   "w": 1440,
+   "x": 6080,
+   "y": 0
+  },
+  "A13-Phien-ban-va-luong-mo.dc.html": {
+   "expand": "fill",
+   "h": 8000,
+   "page": "tong",
+   "title": "A13 · Phiên bản, nhánh và đăng tải · bản đồ Chương 12 (VI v1–v5 với 12 mốc gộp, nhánh C, EN v1–v3), bản chính chọn hoặc",
+   "w": 1440,
+   "x": 12160,
+   "y": 0
+  },
+  "A14-Bo-dinh-dang-vai-tro.dc.html": {
+   "expand": "fill",
+   "h": 4300,
+   "page": "tong",
+   "title": "A14 · Bộ định dạng vai trò · 11 ký hiệu (\" \", nghiêng, - , Tên:, [ ], { }, | |, \\ \\, < >, *…*, / /) gán vai trò, 4 bộ có",
+   "w": 1440,
+   "x": 10640,
+   "y": 0
+  },
+  "A15-Soan-Wiki.dc.html": {
+   "expand": "fill",
+   "h": 4300,
+   "is_interactive": true,
+   "page": "tong",
+   "title": "A15 · Soạn Wiki trong Soạn thảo · tab nhãn Wiki, Mục Wiki, Bản thảo / Điền trường, chuyển và sắp xếp mục giữa các khung,",
+   "w": 1440,
+   "x": 1520,
+   "y": 5480
+  },
+  "A3-Form-thiet-ke-lai.dc.html": {
+   "expand": "fill",
+   "h": 8000,
+   "page": "tong-quan",
+   "title": "A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2",
+   "w": 1440,
+   "x": 9120,
+   "y": 0
+  },
+  "A4-Bo-icon.dc.html": {
+   "expand": "fill",
+   "h": 5540,
+   "page": "tong-quan",
+   "title": "A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F24 · quy tắc",
+   "w": 1440,
+   "x": 10640,
+   "y": 0
+  },
+  "A5-Wiki-x-Timeline.dc.html": {
+   "expand": "fill",
+   "h": 4870,
+   "page": "da-ghep",
+   "title": "A5 · Wiki × Timeline · trạng thái, quan hệ, người biết theo mốc · góc nhìn Sự thật / Độc giả / POV / nhân vật · chạy thử · đã ghép vào A0",
+   "w": 1440,
+   "x": 9120,
+   "y": 0
+  },
+  "A6-Mo-phong-goi-y.dc.html": {
+   "expand": "fill",
+   "h": 3360,
+   "page": "tong",
+   "title": "A6 · Mô phỏng gợi ý Wiki · chậu mai của ông Bảy · 5 nhân vật, 7 chương · phiên bản + nhóm + gợi ý theo lô · số liệu cần",
+   "w": 1440,
+   "x": 7600,
+   "y": 0
+  },
+  "A7-Duyet-Wiki-sau-chuong.dc.html": {
+   "expand": "fill",
+   "h": 2440,
+   "page": "tong",
+   "title": "A7 · Duyệt Wiki sau Chương · chậu cây vỡ ở Chương 20 · xuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chung, man",
+   "w": 1440,
+   "x": 6080,
+   "y": 0
+  },
+  "A8-Menh-de.dc.html": {
+   "expand": "fill",
+   "h": 6500,
+   "page": "tong",
+   "title": "A8 · Mệnh đề không cần AI · chậu cây Ch.20–22, phù thủy, Đồ ma lệnh · danh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồng,",
+   "w": 1440,
+   "x": 4560,
+   "y": 0
+  },
+  "A9-Ho-so-Wiki.dc.html": {
+   "expand": "fill",
+   "h": 5360,
+   "page": "tong",
+   "title": "A9 · Hồ sơ Wiki · kiểu Hiện đại (sửa tại chỗ, gõ nhanh, dòng thay đổi) và Cổ điển · 8 mục lớn, mục nhỏ tự tạo, khung tài",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "He-thiet-ke.dc.html": {
+   "expand": "fill",
+   "h": 1700,
+   "page": "tong-quan",
+   "title": "Hệ thiết kế · token, chữ, thành phần",
+   "w": 1440,
+   "x": 0,
+   "y": 1020
+  },
+  "Ke-thua-Altair.dc.html": {
+   "expand": "fill",
+   "h": 2600,
+   "page": "tong-quan",
+   "title": "Kế thừa từ Altair · giữ, đổi, bỏ",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "L1-Vo-tuy-chinh.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "Vỏ ứng dụng tùy chỉnh · thiết lập đã chuyển vào Cài đặt của A0 (giữ làm bản xem trước) (chạy thử)",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "L2-Studio-nhieu-tab.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "Soạn thảo nhiều tab · đã ghép vào A0 (tab, 5 bố cục, khung Chính / Phụ / Tài liệu) (chạy thử)",
+   "w": 1440,
+   "x": 3040,
+   "y": 0
+  },
+  "L3-Quy-tac-bo-cuc.dc.html": {
+   "expand": "fill",
+   "h": 3800,
+   "page": "da-ghep",
+   "title": "Quy tắc bố cục · thanh, vai trò khung, tab, chủ đề, kiểu trình bày, ngôn ngữ (thiết lập đã vào Cài đặt của A0)",
+   "w": 1440,
+   "x": 0,
+   "y": 1020
+  },
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "Vỏ ứng dụng bản đầu · Thư viện kiểu Tủ sách đã thành tùy chọn trong A0 (giữ làm lịch sử)",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P10-Cai-dat.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "P10 · Cài đặt bản trước · đã làm sạch vào A0 Trang tổng (chạy thử)",
+   "w": 1440,
+   "x": 4560,
+   "y": 0
+  },
+  "P10b-Danh-muc-cai-dat.dc.html": {
+   "expand": "fill",
+   "h": 3700,
+   "page": "da-ghep",
+   "title": "Danh mục cài đặt · nguyên tắc, khóa, nơi lưu, mốc, cập nhật tài liệu",
+   "w": 1440,
+   "x": 4560,
+   "y": 1020
+  },
+  "R1-Doi-chieu-luu-y.dc.html": {
+   "expand": "fill",
+   "h": 3000,
+   "page": "ra-soat",
+   "title": "Đối chiếu thiết kế với lưu ý trong repo · đã sửa, đạt, còn mở",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "T1-Bo-cong-cu.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "Bộ công cụ soạn thảo · đã ghép đủ vào A0 (thanh định dạng, Thêm có ghim, lưới Công cụ nâng cao)",
+   "w": 1440,
+   "x": 6080,
+   "y": 0
+  },
+  "T2-Quy-tac-bo-cong-cu.dc.html": {
+   "expand": "fill",
+   "h": 4200,
+   "page": "da-ghep",
+   "title": "Quy tắc bộ công cụ · tầng lệnh, ma trận, thu gọn, ghim, bàn phím",
+   "w": 1440,
+   "x": 6080,
+   "y": 1020
+  },
+  "T3-Cot-cong-cu.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "Cột công cụ · đã ghép đủ vào A0 (ray, Bản thảo phụ, Timeline cột, Wiki theo thẻ, Thêm công cụ)",
+   "w": 1440,
+   "x": 7600,
+   "y": 0
+  },
+  "T4-Quy-tac-cot-cong-cu.dc.html": {
+   "expand": "fill",
+   "h": 3600,
+   "page": "da-ghep",
+   "title": "Quy tắc cột công cụ · 7 bảng, Timeline cột, phím tắt, cập nhật tài liệu",
+   "w": 1440,
+   "x": 7600,
+   "y": 1020
+  },
+  "Trang-thai.dc.html": {
+   "expand": "fill",
+   "h": 1500,
+   "page": "tong-quan",
+   "title": "Trạng thái & ca khó · lỗi lưu, chỉ đọc, kho trống, khung phụ",
+   "w": 1440,
+   "x": 0,
+   "y": 2840
+  },
+  "A16-Lich-hu-cau.dc.html": {
+   "x": 3040,
+   "y": 4990,
+   "w": 1440,
+   "h": 8000,
+   "page": "tong",
+   "title": "A16 · Lịch hư cấu · bắt đầu từ “1”; nhiều bộ lịch theo khu vực; mốc thế giới và truyện bắt đầu; Cơ bản / Nâng cao; sự kiện lặp"
+  },
+  "A17-Thoi-gian-dac-biet.dc.html": {
+   "x": 4560,
+   "y": 6620,
+   "w": 1440,
+   "h": 3400,
+   "page": "tong",
+   "title": "A17 · Ba trường hợp thời gian · ×100 (nơi chốn), 1 = 100 ngày (lịch), trùng sinh (mạch kể)"
+  },
+  "A18-Quan-he-Wiki.dc.html": {
+   "x": 6080,
+   "y": 2560,
+   "w": 1440,
+   "h": 7400,
+   "page": "tong",
+   "title": "A18 · Quan hệ Wiki × Wiki v3 · hai mức Cơ bản / Nâng cao · 16 họ, mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốn"
+  },
+  "F1-So-do-dieu-huong.dc.html": {
+   "expand": "fill",
+   "h": 2780,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F1 · Sơ đồ điều hướng · từ thanh điều hướng tới từng màn hình, trạng thái và số thao tác",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "F2-Luong-thao-tac.dc.html": {
+   "expand": "fill",
+   "h": 2880,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F2 · Luồng thao tác chức năng · 79 chức năng, đường vào từng bước, hướng sửa",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "F3-Ma-tran-CRUD.dc.html": {
+   "expand": "fill",
+   "h": 3180,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F3 · Ma trận tạo, xem, sửa, xóa · 24 loại dữ liệu, thao tác còn thiếu và nơi đã thiết kế",
+   "w": 1440,
+   "x": 3040,
+   "y": 0
+  },
+  "F4-Mat-do-man-hinh.dc.html": {
+   "expand": "fill",
+   "h": 3500,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F4 · Mật độ màn hình · màn ngợp nút, ngợp chữ ở A0 và các bảng chưa ghép",
+   "w": 1440,
+   "x": 4560,
+   "y": 0
+  },
+  "F5-Nhom-viec.dc.html": {
+   "expand": "fill",
+   "h": 4450,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F5 · Nhóm việc · việc còn lại gom theo chỗ làm, xếp theo lô (15 nhóm)",
+   "w": 1440,
+   "x": 6080,
+   "y": 0
+  },
+  "F6-Du-lieu-chua-thiet-ke.dc.html": {
+   "expand": "fill",
+   "h": 3760,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F6 · Phần chạm dữ liệu · đối chiếu tài liệu; mọi mục thiếu đã có thiết kế ở F7, F8",
+   "w": 1440,
+   "x": 7600,
+   "y": 0
+  },
+  "F7-Xoa-Quyen-gop-ho-so.dc.html": {
+   "expand": "fill",
+   "h": 4780,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F7 · Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển kho · quyết định 02/12",
+   "w": 1440,
+   "x": 9120,
+   "y": 0
+  },
+  "F8-Ca-du-lieu-con-lai.dc.html": {
+   "expand": "fill",
+   "h": 4260,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F8 · Các ca dữ liệu còn lại · đánh số theo loại Chương, xóa Chương, gỡ quan hệ, bỏ lịch, nhập tệp",
+   "w": 1440,
+   "x": 10640,
+   "y": 0
+  },
+  "F9-Thu-vien-chuc-nang.dc.html": {
+   "expand": "fill",
+   "h": 3980,
+   "is_interactive": true,
+   "page": "luong",
+   "title": "F9 · Thư viện chức năng · thống kê sử dụng, gửi về trang quản lý, nhật ký cá nhân",
+   "w": 1440,
+   "x": 12160,
+   "y": 0
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-11-21T07:10:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "page": "tong",
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "t1",
+  "t3",
+  "t4",
+  "t5",
+  "t6",
+  "t7",
+  "t9",
+  "t10",
+  "t11",
+  "t12",
+  "t20"
+ ],
+ "notes": {
+  "t1": {
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "tong-quan",
+   "text": "Lilikan · Mở là viết ngay",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t10": {
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "tong-quan",
+   "text": "Dùng chung · nền tảng và thành phần",
+   "w": 240,
+   "x": 4560,
+   "y": -300
+  },
+  "t11": {
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "tong",
+   "text": "Mục lớn · Wiki và Timeline",
+   "w": 240,
+   "x": 1520,
+   "y": -300
+  },
+  "t12": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "tong",
+   "text": "Mục lớn · Soạn thảo, phiên bản và nhánh",
+   "w": 240,
+   "x": 9120,
+   "y": -300
+  },
+  "t3": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "da-ghep",
+   "text": "Vỏ ứng dụng và bố cục · đã ghép vào A0",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t4": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "da-ghep",
+   "text": "Bộ công cụ soạn thảo · đã ghép vào A0",
+   "w": 240,
+   "x": 6080,
+   "y": -300
+  },
+  "t5": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "ra-soat",
+   "text": "Đối chiếu với lưu ý trong repo",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t6": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "da-ghep",
+   "text": "Cột công cụ soạn thảo · đã ghép vào A0",
+   "w": 240,
+   "x": 7600,
+   "y": -300
+  },
+  "t7": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "da-ghep",
+   "text": "Cài đặt · đã ghép vào A0",
+   "w": 240,
+   "x": 4560,
+   "y": -300
+  },
+  "t9": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "tong",
+   "text": "Trang tổng · bản ghép và lộ trình",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "g5": {
+   "kind": "title1",
+   "page": "da-ghep",
+   "text": "Wiki × Timeline · đã ghép vào A0",
+   "x": 9120,
+   "y": -300,
+   "maxW": 1440
+  },
+  "t20": {
+   "kind": "title1",
+   "maxW": 13600,
+   "page": "luong",
+   "text": "Luồng điều hướng · đối chiếu A0 ngày 01/12",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  }
+ },
+ "order": [
+  "A0-Trang-tong.dc.html",
+  "A1-0-Muc-luc.dc.html",
+  "A1-1-Nen-tang-chung.dc.html",
+  "A1-2-Quyet-dinh-va-lo-trinh.dc.html",
+  "A1-2-Quyet-dinh-va-lo-trinh-ban-sao.dc.html",
+  "A3-Form-thiet-ke-lai.dc.html",
+  "A4-Bo-icon.dc.html",
+  "A5-Wiki-x-Timeline.dc.html",
+  "A6-Mo-phong-goi-y.dc.html",
+  "A7-Duyet-Wiki-sau-chuong.dc.html",
+  "A8-Menh-de.dc.html",
+  "A9-Ho-so-Wiki.dc.html",
+  "A10-Bo-cong-cu.dc.html",
+  "A11-Cac-dang-cua-so.dc.html",
+  "A12-Mau-bo-chon.dc.html",
+  "A13-Phien-ban-va-luong-mo.dc.html",
+  "A14-Bo-dinh-dang-vai-tro.dc.html",
+  "A15-Soan-Wiki.dc.html",
+  "Main.dc.html",
+  "He-thiet-ke.dc.html",
+  "Trang-thai.dc.html",
+  "Ke-thua-Altair.dc.html",
+  "L1-Vo-tuy-chinh.dc.html",
+  "L2-Studio-nhieu-tab.dc.html",
+  "L3-Quy-tac-bo-cuc.dc.html",
+  "T1-Bo-cong-cu.dc.html",
+  "T2-Quy-tac-bo-cong-cu.dc.html",
+  "R1-Doi-chieu-luu-y.dc.html",
+  "T3-Cot-cong-cu.dc.html",
+  "T4-Quy-tac-cot-cong-cu.dc.html",
+  "P10-Cai-dat.dc.html",
+  "P10b-Danh-muc-cai-dat.dc.html",
+  "A16-Lich-hu-cau.dc.html",
+  "A17-Thoi-gian-dac-biet.dc.html",
+  "A18-Quan-he-Wiki.dc.html",
+  "F1-So-do-dieu-huong.dc.html",
+  "F2-Luong-thao-tac.dc.html",
+  "F3-Ma-tran-CRUD.dc.html",
+  "F4-Mat-do-man-hinh.dc.html",
+  "F5-Nhom-viec.dc.html",
+  "F6-Du-lieu-chua-thiet-ke.dc.html",
+  "F7-Xoa-Quyen-gop-ho-so.dc.html",
+  "F8-Ca-du-lieu-con-lai.dc.html",
+  "F9-Thu-vien-chuc-nang.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "tong",
+   "name": "Trang tổng"
+  },
+  {
+   "id": "tong-quan",
+   "name": "Tổng quan"
+  },
+  {
+   "id": "ra-soat",
+   "name": "Đối chiếu lưu ý repo"
+  },
+  {
+   "id": "luong",
+   "name": "Luồng điều hướng"
+  },
+  {
+   "id": "da-ghep",
+   "name": "Đã ghép vào A0"
+  }
+ ],
+ "title": "Lilikan · Thiết kế UI/UX"
+}

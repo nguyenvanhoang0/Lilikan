@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/lilikan-core"]
+# src-tauri được thêm vào members ở phiếu P-B01 (dựng vỏ Tauri 2 + Svelte 5).
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.88"
+license = "UNLICENSED"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+ts-rs = { version = "12", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }
+thiserror = "2"

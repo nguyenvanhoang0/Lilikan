@@ -1,0 +1,266 @@
+<!-- Sinh từ bang/A0-Trang-tong.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+
+Lilikan · Trang tổng
+L
+LILIKAN›
+## Thư viện
+Viết tiếp
+## Thư viện
+Viết tiếp
++Tạo nhápCtrl+N
+⋯
+Xem theo mốc
+Mở ở khung phụ
+Không có lựa chọn khớp
+Đã ghimcũng hiện ở khung phụ
+✓
+### Truyện
++Tạo Truyện
+Danh sách có lọc ›
+Không có lựa chọn khớp
+Thêm vào bộ công cụ
+Để sau
+Xong
+Cách viết
+Không có lựa chọn khớp
+Tinh chỉnh từng công cụ…
+Xong
++Chương
+⋯
+Gom Chương vào Quyển
+Chương ngoài Quyển · chọn từng Chương
+Vào Quyển
+Không có lựa chọn khớp
+Hủy
+Nhãn trạng thái Chương
+Đang viết
+Tác giả xác nhận
+Về mặc định
+Xong
+Không có lựa chọn khớp
+Mở trang Quyển ›
+Danh sách đầy đủ · tìm, lọc, sắp xếp, phân trang
+←Tất cả truyện
+Viết tiếp truyện này
+Không có lựa chọn khớp
+Truyện
+Giữ Truyện này khi đổi nhóm
+Không có lựa chọn khớp
+Mở thành tab Soạn thảo
+Không có lựa chọn khớp
+Xóa lọc
+Chế độ xem
+Xóa lọc
++ Cảnh dự kiến
+‹
+›
+×
+Hiện hết
+Trích dẫn cảnh
+Chỉ Chương quan trọng
+Mở tất cả cảnh
+Thu gọn
+Theo
+Nút to: Chương có sự kiện quan trọng · viền đứt: dự kiến, chưa có văn bản · cung: Arc, tầng trên là Arc chồng lấn · màu là lớp tô duy nhất đổi theo lựa chọn.
+Không có lựa chọn khớp
+
+Mỗi làn một nhân vật · chấm đặc: có mặt, chấm rỗng: được nhắc · đường chấm nối các nhân vật có mặt cùng Chương.
+
+#### Phần cảnh
+#### Cảnh trong Chương
+#### Arc
+#### Wiki trong cảnh
+#### Thao tác khác
+Cùng các lệnh này có ở menu chuột phải trên mỗi hàng. Bấm lại mục đang chọn để mở.
+‹
+…
+›
+Mỗi trang
+Không có lựa chọn khớp
+←Về danh sách
+‹
+›
+⋯
+×
++
+Ký hiệu · gõ :sao:
+Công cụ nâng cao…Bảng lệnh
+Ghim tối đa 4 lệnh; lệnh ghim nằm sau Nghiêng.
+Tìm trong tài liệu
+‹
+›
+Aa
+Cả từ
+Thay bằng
+Thay
+Thay tất cả…
+×
+Thư viện › Mùa gió chướng › Wiki
+### Wiki × Timeline
+Đổi trong Cài đặt
+Không có lựa chọn khớp
+Trục
+Không có lựa chọn khớp
+‹
+›
+Cột
+Không có lựa chọn khớp
+Góc nhìn
+Không có lựa chọn khớp
+Chủ thể
+Không có lựa chọn khớp
+Sự kiện
+Giá trị có hiệu lựcChưa xác địnhCần đối chiếuMốc đang thửChưa kể tới (chống lộ)Chương hồi tưởng▸ tiếp diễn
+Chỉ số tại mốc
+Trạng thái tại mốc
+‹ Biến chuyển trước
+Biến chuyển sau ›
+Thuộc tính
+Giá trị
+Hiệu lực
+Căn cứ
+Hủy
+Ghi
+Quan hệ có hiệu lực
+Được kể ở
+Viền liền: có mặt · viền đứt: được nhắc
+Mức tiết lộ
+Ai biết tại mốc
+Nơi tiết lộ
+×
+Lọc theo tên
+Không có tên nào khớp.
+Chọn một · 4 mục dùng gần đây và xuất hiện nhiều hiện sẵn trên thanh
+Đóng
+Không có lựa chọn khớp
+Góc nhìn
+Không có lựa chọn khớp
+Chủ thể
+Không có lựa chọn khớp
+Mô hình đầy đủ (lượt, ngụ ý, hai tầng) theo A8 ·↺ Chương hồi tưởng · bấm tên để mở hồ sơ ở khung phụ
+Chủ thể
+Mở hồ sơ ở khung phụ
+Xem toàn bộ theo mốc
+Không có lựa chọn khớp
+Mở thành tab Soạn thảo
+Không có lựa chọn khớp
++ Cảnh dự kiến
+‹
+›
+×
+Hiện hết
+Trích dẫn cảnh
+Chỉ Chương quan trọng
+Mở tất cả cảnh
+Thu gọn
+Theo
+Nút to: Chương có sự kiện quan trọng · viền đứt: dự kiến, chưa có văn bản · cung: Arc, tầng trên là Arc chồng lấn · màu là lớp tô duy nhất đổi theo lựa chọn.
+Không có lựa chọn khớp
+
+Mỗi làn một nhân vật · chấm đặc: có mặt, chấm rỗng: được nhắc · đường chấm nối các nhân vật có mặt cùng Chương.
+#### Phần cảnh
+#### Cảnh trong Chương
+#### Arc
+#### Wiki trong cảnh
+Khung trống · mở một tài liệu vào đây
+Đặt làm chính
+Sửa ở đây
+Viết bản này
+⇥
+⇆
+×
+Trang hồ sơ ↗
+×
+Không có lựa chọn khớp
+Bản thảo độc lập không thuộc Quyển nào, nên chưa có danh sách chương. Dời vào Truyện để xếp chương và Quyển.
+Dời vào Truyện / Quyển…
+Bấm để mở ở khung phụ. Thẻ phân loại theo tag của Wiki; quản lý thẻ ở công cụ Wiki.
+Mở cột Cảnh
+Timeline Quyển ở khung phụ
+#### Mở thành tab toàn không gian
+Tạo phiên bản…
+Đặt làm bản chính
+Trang viết chỉ hiện bản đang thao tác; đổi bản ở đây hoặc ở nhãn đầu trang.
+Không có lựa chọn khớp
+Sắp xếp và ẩn
+↑
+↓
+Ghi chú mới
+Thêm
+Gắn vào vùng chọn “tiếng tre gõ vào nhau” · đoạn 1
+Chưa có Timeline. Bản thảo độc lập chưa thuộc Truyện nên cảnh chưa có chỗ trên dòng thời gian.
+Dời vào Truyện / Quyển…
+‹
+›
+Về chương đang viết
++
+Hủy
+Tạo cảnh
++ Tạo cảnh từ các đoạn này
+Bỏ tô
+Cao theo số đoạn · viền đứt: dự kiến · bấm khối để tô đoạn trên trang · bấm + giữa hai khối để thêm cảnh.
+Chưa có mệnh đề. Bản thảo độc lập chưa thuộc Truyện nên chưa có người và cảnh để gắn mệnh đề.
++ Thêm mệnh đề
+Tab Mệnh đề ⇱
+Không có lựa chọn khớp
+Chương này chưa có lượt của mệnh đề nào. Chọn Cả Truyện để xem hết.
+Công cụ nâng cao…Cơ bản / Nâng cao theo phạm vi · cũng có trong Bảng lệnh (Ctrl+Shift+P)
+#### Thứ tự trên ray
+↑
+↓
+Đặt lại thứ tự
+Lưu trên máy này · kéo trên ray cũng đổi được thứ tự.
+#### Chưa thiết kế, chưa ghép
+Mở Timeline toàn không gian
+Tab riêng che cả thanh định dạng và cột công cụ; quay lại bằng tab viết.
+Ghép ở bước sau · nguồn T3
+Thoát tập trungEsc
+## Chưa có tài liệu đang mở
+Mở một chương từ Thư viện hoặc tạo nháp. Lilikan mở lại đúng vị trí con trỏ lần sau.
+Mở Chương 12 mẫu
+Đến Thư viện
+## Cài đặt
+Tìm trong Cài đặt
+Không có lựa chọn khớp
+−
++
+↺
+Quyển 2 · Chương 12
+## Cầu Bến Gió
+Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe tiếng tre gõ vào nhau, khô khốc như người đang đếm điều gì đó mà không muốn nói thành lời.
+Không có lựa chọn khớp
+
+| Lệnh | Phím | Kiểm tra | Thao tác |
+|---|---|---|---|
+Nhấn tổ hợp phím mới, hoặc thử:
+Bỏ phím
+Hủy
+
+Không có lựa chọn khớp
+Thử lại
+Đổi nơi lưu…
+
+Xem lịch sử
+Xuất nhật ký…
+Xóa lịch sử…
+Không thuộc giao diện thật.
+Đóng
+×
+Lọc theo tên
+Không có tên nào khớp.
+Đóng
+Soạn thảo · công cụ theo phạm vi
+### Công cụ nâng cao
+Không có lựa chọn khớp
+×
+Đóng
+Mở Công cụ và kiểm tra
+Hủy
+Chọn phím khác
+### Xóa lịch sử hoạt động?
+Không có lựa chọn khớp
+Hủy
+### Tạo gói chẩn đoán
+Chọn những gì đưa vào gói. Gói lưu ra tệp; bạn tự quyết gửi cho ai.
+Hủy
+Lưu gói…

@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Hồ sơ Wiki</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>.dd{position:relative;display:inline-block;vertical-align:middle;max-width:100%;width:max-content;justify-self:start;margin:0}.dd-btn{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;padding:0 9px 0 12px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}.dd-btn:hover{background:var(--line2)}.dd-btn[aria-expanded=true]{border-color:var(--accent)}.dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd-btn>svg{flex:none;width:12px;height:12px;color:var(--muted)}.dd-bk{position:fixed;inset:0;z-index:59;background:transparent}.dd-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:220px;width:max-content;max-width:min(420px,92vw);max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:4px;background:var(--surface);border:1px solid var(--ctl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}.dd-list{display:flex;flex-direction:column;gap:1px}.dd-q{flex:none;height:30px;margin:2px 2px 6px;padding:0 10px;border:1px solid var(--ctl);border-radius:7px;background:var(--bg);font:inherit;font-size:13px;color:var(--ink)}.dd-none{margin:6px 10px;font-size:12.5px;color:var(--muted)}.dd-list>button{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;flex:none;width:100%;min-height:32px;height:auto;margin:0;padding:6px 10px 6px 28px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}.dd-list>button:hover{background:var(--line2)}.dd-list>button[aria-selected=true]{background:var(--sel)}.dd-list>button[aria-selected=true]::before{content:"✓";position:absolute;left:10px;top:6px;color:var(--accent)}.dd-list>button[aria-disabled=true]{opacity:.45;cursor:default}.dd-list>button>*{max-width:100%}.dd-list>button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%}.dd-menu [class*=radio],.dd-menu [class*=-chk],.dd-menu [class*=check]{display:none}
+body{margin:0}
+.app{position:relative;display:flex;height:900px;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+:where(.app) button,:where(.app) input{font:inherit;color:inherit}
+:where(.app) button{cursor:pointer}
+.app :focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 4px var(--halo)}
+.app[data-nav=right]{flex-direction:row-reverse}
+.app[data-nav=top]{flex-direction:column}
+.app[data-nav=bottom]{flex-direction:column-reverse}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- navbar ---------- */
+.nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app[data-nav=top] .nav,.app[data-nav=bottom] .nav{flex-direction:row;padding:0 14px}
+.logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app[data-nav=top] .logo,.app[data-nav=bottom] .logo{margin:0 10px 0 0}
+.logo b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1;color:#F3EFE3;margin-top:-2px}
+.logo i{position:absolute;left:24px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#E0AE8A}
+.spring{flex:1 1 auto}
+.nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.nb:hover{background:var(--railHover)}
+.nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.nb[aria-disabled=true]{opacity:.45;cursor:default}
+.nb svg,.ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nbt{display:none;font-size:10.5px;line-height:1.1;text-align:center}
+.app[data-size=l] .nbt{display:block}
+/* ---------- thân, thanh trạng thái ---------- */
+.body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.si.end{margin-left:auto}
+[data-tone=ok]{color:var(--accent)}
+[data-tone=warn]{color:var(--warn)}
+[data-tone=err]{color:var(--errText);font-weight:600}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+[data-tone=warn] .dot{background:transparent;border:2px solid currentColor}
+[data-tone=err] .dot{border-radius:2px}
+/* ---------- khối chung ---------- */
+.kick{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.lead{margin:8px 0 0;max-width:720px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger{border-color:var(--err);color:var(--errText)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+/* ---------- khung chờ ---------- */
+.slot{flex:1;overflow:auto;padding:32px 40px 60px}
+.slotbox{margin-top:24px;max-width:840px;padding:20px 22px;border:1.5px dashed var(--ctl);border-radius:14px;background:var(--surface)}
+.slotbox h2{margin:0 0 4px;font-size:15px}
+.slotbox p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.slotbox ul{margin:0 0 16px;padding-left:20px;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- vùng viết ---------- */
+.wr{flex:1;min-width:0;display:flex;flex-direction:column}
+.wh{flex:0 0 48px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.crumb{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px;border:0;border-radius:6px;background:transparent;font-size:12.5px;white-space:nowrap}
+.chip{height:28px;padding:0 10px;border:1px solid var(--ctl);border-radius:99px;background:var(--surface);font-size:12.5px;white-space:nowrap}
+.desk{flex:1;min-height:0;overflow:auto;background:var(--desk)}
+.pk{margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.later{position:absolute;right:16px;top:60px;width:230px;padding:12px 14px;border:1.5px dashed var(--ctl);border-radius:12px;background:var(--surface);font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.later b{display:block;margin-bottom:4px;color:var(--ink)}
+.empty{margin:auto;max-width:440px;text-align:center}
+.empty p{color:var(--muted);font-size:14px;line-height:1.6}
+/* ---------- cài đặt ---------- */
+.set{flex:1;min-width:0;display:flex}
+.side{flex:0 0 272px;display:flex;flex-direction:column;gap:12px;padding:24px 14px 14px;border-right:1px solid var(--line);background:var(--bg2);overflow:auto}
+.side .h1{margin:0 8px;font-size:30px}
+.sbox{position:relative;display:block}
+.sbox .ico{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--muted)}
+.inp{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px}
+.inp:focus{border-color:var(--accent);outline:0}
+.grps{display:flex;flex-direction:column;gap:2px}
+.grp{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 10px;border:0;border-radius:10px;background:transparent;text-align:left}
+.grp:hover{background:var(--line2)}
+.grp[aria-current=page]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+.gt{flex:1;min-width:0;display:flex;flex-direction:column}
+.gt b{font-size:13.5px;font-weight:600}
+.gt small{font-size:12px;color:var(--muted)}
+.cnt{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:var(--onaccent);font-size:11px;font-weight:700;display:grid;place-items:center}
+.side .back{margin-top:auto;justify-content:flex-start}
+.main{flex:1;min-width:0;overflow:auto;padding:28px 40px 90px}
+.mh{display:flex;align-items:flex-start;gap:16px;max-width:1000px}
+.mh>div{flex:1}
+.tabs{display:flex;gap:4px;max-width:1000px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tab{height:38px;margin-bottom:-1px;padding:0 12px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:13.5px}
+.tab[aria-selected=true]{border-bottom-color:var(--accent)}
+.blk{max-width:1000px;margin-top:26px}
+.blk h3{margin:0 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.row{position:relative;display:flex;align-items:center;gap:18px;padding:13px 0 13px 14px;border-bottom:1px solid var(--line2)}
+.row[data-changed=true]::before{content:'';position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:2px;background:var(--accent)}
+.rl{flex:1;min-width:0}
+.rlh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab{font-size:14px;font-weight:600}
+.scope{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;background:var(--sel);color:var(--ink2);font-size:11px;font-weight:600}
+.scope[data-k=new]{background:var(--accentBg);color:var(--accent)}
+.ms{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;background:var(--warnBg);color:var(--warn);font-size:11px;font-weight:600}
+.desc{margin:3px 0 0;max-width:520px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.rc{flex:none;max-width:580px;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.rr{flex:0 0 32px;display:flex;justify-content:center}
+.rst{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:16px}
+.rst:hover{background:var(--line2);color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.sw{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 4px;border:0;background:transparent;font-size:12.5px}
+.trk{position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ctl);background:var(--surface)}
+.knb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ctl);transition:left .15s}
+.app[data-motion=none] .knb{transition:none}
+.sw[aria-checked=true] .trk{border-color:var(--accent);background:var(--accent)}
+.sw[aria-checked=true] .knb{left:18px;background:var(--onaccent)}
+.sw[aria-disabled=true]{opacity:.5;cursor:default}
+.step{display:flex;align-items:center;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.step button{width:34px;height:32px;border:0;background:transparent;font-size:16px}
+.step button[aria-disabled=true]{opacity:.4;cursor:default}
+.step output{min-width:96px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.chk{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12.5px}
+.box{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ctl);background:var(--surface);color:var(--onaccent);font-size:11px;line-height:13px;text-align:center}
+.chk[aria-checked=true]{border-color:var(--accent)}
+[aria-checked=true]>.box{border-color:var(--accent);background:var(--accent)}
+[aria-disabled=true]>.box{color:var(--muted)}
+.info{font-size:13px;font-weight:600}
+.note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.noq{margin-top:30px;font-size:14px;color:var(--muted)}
+/* xem trước vùng viết */
+.pv{margin-top:10px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--desk)}
+/* phím tắt */
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.pill{height:28px;padding:0 11px;border:1px solid var(--ctl);border-radius:99px;background:var(--surface);font-size:12px}
+.pill[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) 190px 200px 90px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+.krow[data-cap=true]{background:var(--sel);border-bottom:0}
+.khead{padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.krow b{display:block;font-weight:600}
+.krow small{font-size:12px;color:var(--muted)}
+.kbd{display:inline-flex;align-items:center;height:26px;padding:0 9px;border:1px solid var(--ctl);border-bottom-width:2px;border-radius:6px;background:var(--surface);font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.kbd.none{border:0;background:transparent;color:var(--muted);font-family:inherit}
+.kst{font-size:12px}
+.capbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px 12px;background:var(--sel);border-bottom:1px solid var(--line2);font-size:12.5px}
+/* bộ khởi đầu */
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.preset{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}
+.preset[aria-checked=true]{border-color:var(--accent);background:var(--sel)}
+.preset>span{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.preset small{margin-top:auto;font-size:12px;font-weight:600;color:var(--accent)}
+/* sao lưu */
+.bk{display:flex;align-items:center;gap:14px;margin-top:8px;padding:14px 16px;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface)}
+.bk[data-tone=err]{border-color:var(--err);background:var(--errBg)}
+.bki{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--onaccent);font-weight:700}
+.bk[data-tone=err] .bki{border-radius:6px;background:var(--err)}
+.bk>div{flex:1}
+.bk b{display:block;font-size:14px;color:var(--ink)}
+.bk>div>span{font-size:12.5px;color:var(--ink2)}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 220px 180px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+.bst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+/* hộp thoại, dock, toast */
+.scrim{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(15,25,20,.42)}
+.dlg{width:540px;max-width:calc(100% - 40px);padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 24px 60px rgba(15,25,20,.35)}
+.dlg h2{margin:0 0 8px;font-size:17px}
+.dlg p{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.dlg .acts{justify-content:flex-end;margin-top:16px}
+.ditem{width:100%;display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border:0;border-radius:8px;background:transparent;text-align:left}
+.ditem:hover{background:var(--line2)}
+.ditem b{display:block;font-size:13.5px}
+.ditem small{font-size:12.5px;color:var(--muted)}
+.dock{position:absolute;right:16px;bottom:46px;z-index:20;width:240px;border:1px solid var(--ctl);border-radius:12px;background:var(--surface);box-shadow:0 10px 28px var(--shadow)}
+.app[data-st=top] .dock,.app[data-st=hide] .dock{bottom:16px}
+.dockh{width:100%;display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 12px;border:0;background:transparent;font-size:12.5px;font-weight:600}
+.dockb{display:flex;flex-direction:column;gap:5px;padding:0 12px 12px}
+.dockb p{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.dk{width:100%;min-height:28px;padding:4px 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12px;text-align:left}
+.dk[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.toast{position:absolute;left:50%;bottom:46px;z-index:30;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:var(--btn);color:var(--onbtn);font-size:13px;white-space:nowrap;box-shadow:0 12px 32px rgba(15,25,20,.3)}
+.app[data-st=top] .toast,.app[data-st=hide] .toast{bottom:16px}
+.toast button{height:26px;padding:0 8px;border:1px solid currentColor;border-radius:7px;background:transparent;font-size:12px;opacity:.85}
+
+/* ---------- thanh đường dẫn ---------- */
+.topbar{order:-2;flex:0 0 48px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+.wm{font-family:'Source Serif 4',Georgia,serif;font-size:18px;letter-spacing:.32em;color:var(--ink)}
+.tcrumb{display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);min-width:0}
+.tcrumb b{color:var(--ink);font-weight:600}
+.crl{border:0;background:transparent;padding:2px 4px;border-radius:6px;font-size:13px;color:var(--muted)}
+.crl:hover{background:var(--line2);color:var(--ink)}
+/* ---------- thư viện ---------- */
+.lib{flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 36px 0}
+.lh{display:flex;align-items:flex-end;gap:20px}
+.lht{flex:1;min-width:0}
+.meta{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.hero{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15}
+.lha{flex:none;align-items:center}
+.btn.lg{height:46px;padding:0 18px;font-size:15px;border-radius:10px}
+.btn .ico{width:17px;height:17px}
+.kbd.sm{height:20px;padding:0 6px;font-size:11px;border-bottom-width:1px;color:var(--muted)}
+.popw{position:relative;display:inline-flex}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:25;min-width:220px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 14px 36px var(--shadow)}
+.pop.r{left:auto;right:0}
+.mi{width:100%;display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 10px;border:0;border-radius:8px;background:transparent;font-size:13px;text-align:left}
+.mi:hover{background:var(--line2)}
+.mi[aria-selected=true]{background:var(--sel)}
+.mi .mk{width:14px;color:var(--accent)}
+.mi>span:first-child:not(.mk):not(.glyph){flex:1}
+.sbar2{display:flex;align-items:center;gap:12px;margin-top:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sbar2 b{display:block;font-size:15px}
+.sbar2 small{font-size:12.5px;color:var(--muted)}
+.ltabs{display:flex;align-items:flex-end;gap:16px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tablist{flex:1;display:flex;gap:2px;min-width:0}
+.ltabs .seg{margin-bottom:8px}
+.tabL{display:inline-flex;align-items:center;gap:7px;height:42px;margin-bottom:-1px;padding:0 13px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:14px}
+.tabL:hover{color:var(--accent)}
+.tabL[aria-selected=true]{border-bottom-color:var(--accent)}
+.tcount{font-size:12px;color:var(--muted);font-weight:400}
+.crow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.clab{font-size:12.5px;color:var(--muted);margin-right:2px}
+.chipS{height:28px;padding:0 11px;border:1px solid var(--ctl);border-radius:99px;background:var(--surface);font-size:12.5px}
+.chipS:hover{background:var(--line2)}
+.chipS[aria-checked=true],.chipS[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.ltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ltool .inp{height:36px}
+.ltool .sbox .ico{top:9px}
+.ltool .btn{height:36px}
+.muted2{color:var(--muted)}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.vt{display:flex;gap:2px;padding:2px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.ibtn{width:34px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;font-size:16px}
+.ibtn:hover{background:var(--line2)}
+.ibtn[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.ibtn[aria-disabled=true]{opacity:.4;cursor:default}
+.ibtn.bd{border:1px solid var(--ctl);background:var(--surface)}
+.advp{display:flex;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fct{display:flex;flex-direction:column;gap:6px}
+.lbody{flex:1;min-height:0;display:flex;gap:24px;margin-top:14px}
+.lcol{flex:1;min-width:0;overflow:auto;padding-bottom:16px}
+.lrow{width:100%;display:grid;gap:16px;align-items:center;padding:8px 12px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+.lrow:hover{background:var(--line2)}
+button.lrow[aria-current=true]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.lhead{position:sticky;top:0;z-index:1;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--muted)}
+.lhead:hover{background:var(--bg)}
+.lname{display:flex;align-items:center;gap:12px;min-width:0}
+.lt2{min-width:0;display:flex;flex-direction:column}
+.lt2 b,.lt2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt2 b{font-size:14px;font-weight:600}
+.lt2 small{font-size:12px;color:var(--muted)}
+.lc{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards{display:grid;gap:16px}
+.cards.band{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cards.spine{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.card{display:flex;flex-direction:column;align-items:stretch;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;overflow:hidden}
+.card:hover{border-color:var(--ctl)}
+.card[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bandc{display:grid;place-items:center;width:100%;padding:0 10px;color:#fff;font-family:'Source Serif 4',Georgia,serif;font-size:22px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.cbody{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px}
+.cbody b{font-size:14px;font-weight:600}
+.cbody small{font-size:12px;color:var(--muted)}
+.cards.spine .card{border:0;background:transparent;overflow:visible}
+.cards.spine .card[aria-current=true]{box-shadow:none}
+.cards.spine .card[aria-current=true] .spinec{outline:3px solid var(--accent);outline-offset:3px}
+.cards.spine .cbody{padding:12px 2px 0}
+.spinec{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;padding:18px 18px 16px 26px;border-radius:10px;color:#fff;box-shadow:inset 9px 0 0 rgba(0,0,0,.16),0 10px 24px var(--shadow)}
+.spinec b{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:25px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.spinec small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.laside{flex:0 0 330px;overflow:auto;padding:4px 0 20px 24px;border-left:1px solid var(--line)}
+.ex{margin:0 0 16px;font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.7;color:var(--ink2)}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 18px;font-size:13px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0}
+.h3s{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lempty{max-width:460px;margin:60px auto;text-align:center}
+.lempty p{color:var(--muted);font-size:14px;line-height:1.6}
+.pg{flex:0 0 58px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.pgn{min-width:32px;height:32px;border:1.5px solid transparent;border-radius:8px;background:transparent;font-size:13px}
+.pgn:hover{background:var(--line2)}
+.pgn[aria-current=page]{border-color:var(--accent);background:var(--sel)}
+/* duyệt nhanh trong vùng viết */
+.brw{display:flex;align-items:center;gap:4px;padding:2px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.bpos{display:flex;flex-direction:column;align-items:center;min-width:132px;font-size:11.5px;line-height:1.25}
+.bpos b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.bpos small{max-width:180px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- soạn thảo ---------- */
+.mtx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtx small{font-size:12px;color:var(--muted);font-weight:400}
+.fbar{flex:0 0 auto;display:flex;align-items:center;gap:2px;min-height:48px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;height:34px;padding:0 8px;border:0;border-radius:8px;background:transparent;font-size:13px;white-space:nowrap}
+.tb:hover{background:var(--line2)}
+.tb[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.tb[aria-expanded=true]{background:var(--sel)}
+.tb[aria-disabled=true]{opacity:.42;cursor:default}
+.tb.bd2{border:1px solid var(--ctl);height:32px;background:var(--surface)}
+.tb.para{min-width:130px;justify-content:space-between}
+.tb .ico{width:18px;height:18px}
+.caret{font-size:10px;color:var(--muted)}
+.tsep{flex:none;width:1px;height:22px;margin:0 6px;background:var(--line)}
+.pop.wide{min-width:300px}
+.mgrp{padding:4px 0}
+.mgrp+.mgrp{border-top:1px solid var(--line2)}
+.mgh{margin:6px 10px 4px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mline{display:flex;align-items:center;gap:2px}
+.mline .mi{flex:1}
+.pin{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.pin:hover{background:var(--line2)}
+.pin[aria-pressed=true]{background:var(--sel);color:var(--accent)}
+.pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.pin[aria-pressed=true] svg{fill:currentColor}
+.glyph{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sel);font-family:'Source Serif 4',Georgia,serif;font-size:16px}
+.syms{display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px 8px}
+.syms button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:'Source Serif 4',Georgia,serif;font-size:16px}
+.syms button:hover{border-color:var(--ctl)}
+.findbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.findbar .inp{height:34px}
+.findbar .sbox .ico{top:8px}
+.hit{background:var(--hi);color:#26382C;border-radius:2px}
+.hitcur{background:var(--hiCur);color:#26382C;border-radius:2px;box-shadow:0 0 0 1.5px var(--warn)}
+.selhl{background:var(--accentBg);box-shadow:0 0 0 1px var(--accent);border-radius:2px}
+.selbar{position:absolute;z-index:6;display:flex;align-items:center;gap:2px;padding:4px;border-radius:10px;background:#1F2E27;color:#F1F5EF;box-shadow:0 10px 26px rgba(15,25,20,.3);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.selbar .tsep{background:rgba(241,245,239,.25)}
+.sbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;height:30px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:12.5px;text-indent:0}
+.sbtn:hover{background:rgba(241,245,239,.12)}
+.sbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wbody{flex:1;min-height:0;display:flex}
+.wbody .desk{flex:1;min-width:0}
+.wbody[data-side=left] .tcol{order:-1;flex-direction:row-reverse}
+.wbody[data-side=left] .tpanel{border-left:0;border-right:1px solid var(--line)}
+.wbody[data-side=left] .tray{border-left:0;border-right:1px solid var(--line)}
+.tcol{flex:none;display:flex;min-height:0}
+.tpanel{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
+.tph{flex:none;display:flex;align-items:flex-start;gap:8px;padding:16px 16px 10px}
+.tph>div{flex:1;min-width:0}
+.tph h2{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:22px;line-height:1.2}
+.tpb{flex:1;min-height:0;overflow:auto;padding:0 16px 20px;display:flex;flex-direction:column;gap:14px}
+.tray{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-left:1px solid var(--line);background:var(--bg2)}
+.rb{position:relative;width:52px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;border:0;border-radius:10px;background:transparent;color:var(--ink2)}
+.rb:hover{background:var(--line2)}
+.rb[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.rb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rbt{font-size:10.5px;line-height:1.1}
+.rbadge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--warn);color:var(--surface);font-size:10.5px;font-weight:700;display:grid;place-items:center}
+.rsep{width:32px;height:1px;margin:4px 0;background:var(--line)}
+.trow{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line2)}
+.trow[data-cur=true]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.trb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border:0;background:transparent;text-align:left;font-size:13px}
+.trb:hover{background:var(--line2)}
+.trb .crt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trb small{flex:none;font-size:11.5px;color:var(--muted)}
+.trow[data-cur=true] .crt{font-weight:700}
+.sdot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.sdot[data-s=writing]{border-radius:2px;background:var(--warn)}
+.sdot[data-s=plan]{background:transparent;border:1.5px solid var(--muted)}
+.sdot[data-s=draft]{background:transparent;border:1.5px dashed var(--muted)}
+.vrow{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left}
+.vrow:hover{border-color:var(--ctl)}
+.vrow[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);background:var(--sel)}
+.vrow b{font-size:14px}
+.vrow small{font-size:12px;color:var(--muted)}
+.vrow .warnt{color:var(--warn);font-weight:600}
+.mrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.mctl{width:100%;display:flex;align-items:center;gap:4px;margin:-2px 0 8px 22px}
+.mbtn{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+.mbtn:hover{background:var(--line2)}
+.mbtn b{font-size:15px;font-weight:600}
+.sev{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;background:var(--accent)}
+.sev[data-sev="1"]{background:transparent;border:2px solid var(--warn)}
+.sev[data-sev="2"]{border-radius:2px;background:var(--err)}
+.bar{display:block;height:5px;margin-top:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.nrow{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.nrow .mtx b{font-size:13.5px;font-weight:600}
+.nrow[data-done=true] .mtx b{text-decoration:line-through;color:var(--muted);font-weight:400}
+.todo{padding:14px;border:1.5px dashed var(--ctl);border-radius:12px;background:var(--surface);font-size:13px;line-height:1.55;color:var(--ink2)}
+.todo ul{margin:6px 0 0;padding-left:18px}
+.exitf{position:absolute;top:14px;right:16px;z-index:12}
+.app[data-mode=focus1] .exitf{top:62px}
+.app[data-mode=focus1] .nav,.app[data-mode=focus2] .nav,.app[data-mode=focus1] .topbar,.app[data-mode=focus2] .topbar{display:none}
+.app[data-mode=focus1] .wh,.app[data-mode=focus2] .wh,.app[data-mode=focus2] .fbar,.app[data-mode=focus2] .findbar{display:none}
+.app[data-mode=focus1] .tcol,.app[data-mode=focus2] .tcol{display:none}
+/* navbar Rộng: nhãn bên cạnh */
+.app[data-size=wide] .nb{width:calc(100% - 20px);flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px}
+.app[data-size=wide] .nbt{display:block;font-size:13.5px;text-align:left}
+.app[data-size=wide][data-nav=top] .nb,.app[data-size=wide][data-nav=bottom] .nb{width:auto}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+
+/* ---------- tab và khung soạn thảo ---------- */
+.tabsx{flex:0 0 44px;display:flex;align-items:flex-end;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.wtab{display:flex;align-items:center;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;margin-bottom:-1px}
+.wtab[data-sel=true]{background:var(--bg);border-color:var(--line)}
+.wtb{display:flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 12px;border:0;background:transparent;font-size:13px;white-space:nowrap}
+.wtab[data-sel=true] .wtb{}
+.star{color:var(--warn);font-size:12px}
+.edot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.wtx{width:24px;height:24px;margin-right:4px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px}
+.wtx:hover{background:var(--line2);color:var(--ink)}
+.tabsx .ibtn{align-self:center}
+.tabsx .meta{align-self:center;margin:0 10px 0 0;white-space:nowrap}
+.lays{display:flex;gap:4px;align-self:center}
+.lay{width:38px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.lay:hover{border-color:var(--accent)}
+.lay[aria-checked=true]{border-color:var(--accent);background:var(--sel)}
+.lg{display:grid;width:24px;height:16px;gap:2px}
+.lg i{border-radius:1.5px;background:var(--muted)}
+.lay[aria-checked=true] .lg i{background:var(--accent)}
+.frames{flex:1;min-width:0;min-height:0;display:grid;gap:18px;padding:18px;background:var(--desk)}
+.frame{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--pborder);overflow:hidden}
+.frame[data-kind=doc],.frame[data-kind=wiki]{background:var(--surface)}
+/* ---------- hồ sơ Wiki trong khung phụ: phẳng, không thẻ lồng ---------- */
+.wkp{display:flex;flex-direction:column;gap:12px;font-size:13px}
+.wkp-split{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line2);padding-bottom:8px}
+.wkp-split .spring{flex:1}
+.wkp-here{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink2);padding-left:10px;border-left:3px solid var(--accent)}
+.wkp-stats{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.wkp-stats>span{flex:1 1 30%;min-width:110px;padding:7px 10px 7px 0;display:flex;flex-direction:column;gap:1px}
+.wkp-stats span+span{border-left:1px solid var(--line2);padding-left:10px}
+.wkp-stats small{font-size:11px;color:var(--muted)}
+.wkp-stats b{font-size:14px;font-weight:600}
+.wkp-stats i{font-style:normal;font-size:10.5px;color:#3C8A5A}
+.wkp-sec h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.wkp-sec h3 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wkp-sec h3 small{margin-left:auto;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.wkp-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:8px;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.wkp-row:last-child{border-bottom:0}
+.wkp-row .k{color:var(--muted);font-size:12.5px}
+.wkp-row .v{color:var(--ink)}
+.wkp-row em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}
+.wkp-row small{display:block;font-size:10.5px;color:#3C8A5A}
+.wkp-row small:empty{display:none}
+.wkp-bar{display:block;height:4px;border-radius:9px;background:var(--line2);margin-top:4px;max-width:160px}
+.wkp-bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+/* ---------- trang Chi tiết Wiki trong Thư viện ---------- */
+.wkg-hero{display:flex;gap:18px;align-items:center;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 11%,var(--surface)),var(--surface) 60%)}
+.wkg-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.wkg-av svg,.wkg-ic svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.wkg-hero h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:32px;line-height:1.1}
+.wkg-hero p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);max-width:640px;line-height:1.5}
+.wkg-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wkg-meta>span{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--ink2)}
+.wkg-bar{position:sticky;top:-18px;z-index:4;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line2)}
+.wkg-bar .nm{font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
+.wkg-bar .hint{font-size:12px;color:var(--muted)}
+.wkg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.wkg-card{border:1px solid var(--line);border-top:3px solid var(--cc);border-radius:14px;background:var(--surface);padding:0 14px 12px;min-width:0}
+.wkg-ch{display:flex;align-items:center;gap:8px;margin:0 -14px 8px;padding:9px 14px;background:color-mix(in srgb,var(--cc) 9%,transparent);border-radius:11px 11px 0 0}
+.wkg-ch b{flex:1;font-size:14px}
+.wkg-ch small{font-size:11.5px;color:var(--muted)}
+.wkg-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,var(--surface))}
+.wkg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.wkg-tile{border-radius:12px;background:var(--bg2);padding:9px 12px}
+.wkg-tile small{display:block;font-size:11.5px;color:var(--muted)}
+.wkg-tile b{display:block;font-size:16px;font-weight:600}
+.wkg-tile i{font-style:normal;font-size:11px;color:#3C8A5A;font-weight:600}
+.wkg-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.wkg-row:last-child{border-bottom:0}
+.wkg-row .k{color:var(--muted);font-size:12.5px}
+.wkg-row em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}
+.wkg-row small{display:block;font-size:11px;color:#3C8A5A;font-weight:600}
+.wkg-row small:empty{display:none}
+.wkg-ok{width:26px;height:26px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700}
+.frame[data-edit=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.fh{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:42px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line2)}
+.role{flex:none;height:20px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;border:1px solid transparent}
+.role[data-r=main]{background:var(--btn);color:var(--onbtn)}
+.role[data-r=side]{border-color:var(--ink)}
+.role[data-r=doc]{background:var(--sel)}
+.fl{flex:1 1 80px;min-width:80px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fst{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);white-space:nowrap}
+.fwarn{margin:-6px 0 12px;font-size:12.5px;font-weight:600;color:var(--warn)}
+.facts{flex:0 1 auto;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin-left:auto}
+.selbar[data-c=true] .sbtn span{display:none}
+.app[data-facts=hover] .frame:not(:hover):not(:focus-within) .facts{opacity:0}
+.fa{height:28px;min-width:28px;padding:0 7px;border:0;border-radius:7px;background:transparent;font-size:12px;color:var(--muted);white-space:nowrap}
+.fa:hover{background:var(--line2);color:var(--ink)}
+.fa.lnk{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ctl)}
+.fa[aria-pressed=true]{background:#2F6DB5;color:#fff}
+.fb{flex:1;min-height:0;overflow:auto}
+.ff{flex:none;display:flex;justify-content:space-between;gap:12px;margin:0 22px;padding:10px 0 12px;border-top:1px solid var(--line2);font-family:Georgia,serif;font-style:italic;font-size:11.5px;color:var(--muted)}
+.fempty{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border:1.5px dashed var(--ctl);border-radius:8px;color:var(--muted);font-size:13px;text-align:center}
+.app[data-mode=focus1] .tabsx,.app[data-mode=focus2] .tabsx{display:none}
+.dlist{display:flex;flex-direction:column}
+.drow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.drow .mtx b{font-size:13.5px;font-weight:600}
+.drow .warnt{color:var(--warn);font-weight:600}
+
+/* ---------- Timeline trong Thư viện ---------- */
+.tltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chipW{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1.5px solid var(--warn);border-radius:8px;background:var(--warnBg);color:var(--warn);font-size:12.5px;font-weight:600}
+.chipW u{text-underline-offset:3px}
+.ttree{display:flex;flex-direction:column}
+.tbk,.tch,.tsc,.tun,.thd{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left}
+.tbk{min-height:42px;padding:0 10px;border-bottom:1px solid var(--line);font-size:14.5px}
+.tbk b{font-weight:600}
+.tch{min-height:38px;padding:0 10px 0 28px;font-size:14px}
+.tch b{font-weight:600}
+.tch .tn{width:26px;color:var(--muted);font-size:13px}
+.tsc{min-height:50px;padding:4px 10px 4px 58px;border-radius:8px}
+.tbk:hover,.tch:hover,.tsc:hover,.tun:hover{background:var(--line2)}
+.tch[aria-current=true],.tsc[aria-current=true]{background:var(--sel)}
+.ttree [data-dim=true]{opacity:.35}
+.chev{width:14px;color:var(--muted);font-size:11px}
+.tbk small,.tch small,.thd small{margin-left:auto;font-size:12px;color:var(--muted)}
+.tbars{display:flex;gap:3px;align-self:stretch;padding:6px 0}
+.tbars i{width:3px;border-radius:2px}
+.tsc .mtx>span{font-size:13.5px}
+.thd{margin-top:18px;padding:10px;border-top:1px solid var(--line);font-size:14px}
+.thd b{font-weight:600}
+.thd .lnk2{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent)}
+.tun{min-height:50px;padding:4px 10px 4px 30px;border-radius:8px}
+.pillD{margin-left:auto;height:26px;padding:0 10px;border-radius:99px;background:var(--sel);font-size:12px;color:var(--ink2);display:inline-flex;align-items:center}
+.tmapw{border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow-x:auto}
+.tmapbar{display:flex;align-items:center;gap:14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.tmapbar .lnk3{border:0;background:transparent;padding:0;font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer}
+.lgd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lgi{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12.5px}
+.lgi[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.lgi small{color:var(--muted)}
+.tgridw{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px;overflow-x:auto}
+.tgr{display:grid;gap:6px;align-items:center;min-width:520px}
+.tgr .gh{font-size:11.5px;text-align:center;color:var(--muted)}
+.tgr .gh[data-cur=true]{color:var(--ink);font-weight:700}
+.tgr .gn{font-size:13px;font-weight:600}
+.tdrow{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0 0 16px;font-size:13px}
+.tdrow dt{color:var(--muted)}
+.tdrow dd{margin:0}
+.tdli{width:100%;display:flex;align-items:flex-start;gap:10px;padding:8px 0;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+.tdli:hover{background:var(--line2)}
+.tdli .mtx>span{font-size:13.5px}
+.tdp{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.tdp small{display:block;font-size:12px;color:var(--muted)}
+.tdp[data-tone=warn] small{color:var(--warn);font-weight:600}
+
+.fullsp{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 28px 0;background:var(--bg)}
+.fullsp .tltool:first-child{margin-top:12px}
+
+/* ---------- Thư viện kiểu kệ ---------- */
+.sh-wrap{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:30px;margin:0 -36px;padding:18px 36px 48px}
+.sh-box{display:flex;flex-direction:column;gap:30px}
+.sh-box.sh-tabbed{gap:16px}
+.sh-tabs{position:sticky;top:-18px;z-index:3;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--bg);margin-top:-6px;padding-top:6px}
+.sh-tab{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--ink2);font-size:14px;white-space:nowrap;cursor:pointer;border-radius:8px 8px 0 0}
+.sh-tab:hover{background:var(--line2);color:var(--ink)}
+.sh-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.sh-tab .ico{width:17px;height:17px;color:var(--muted)}
+.sh-tab[aria-selected=true] .ico{color:var(--accent)}
+.sh-tab small{font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.sh-tabbed .sh-head{min-height:32px;margin-bottom:10px}
+.sh-tabbed .sh-head .sh-sub{font-size:13px}
+.sh-gen{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12.5px;color:var(--ink2)}
+.sh-backl{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:0;margin:0 0 10px;color:var(--muted);font-size:13px;cursor:pointer}
+.sh-backl:hover{color:var(--ink)}
+.sh-head{display:flex;align-items:center;gap:10px;margin:0 0 12px;min-height:36px;flex-wrap:wrap}
+.sh-head h2{margin:0;font-size:17px;font-weight:600}
+.sh-fold{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:4px 8px;margin-left:-8px;border-radius:8px;color:var(--ink)}
+button.sh-fold:hover{background:var(--line2)}
+.sh-fold .ico{width:18px;height:18px;color:var(--muted)}
+.sh-fold .chev{width:12px;color:var(--muted);font-size:11px}
+.sh-cnt{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sh-sub{font-size:12.5px;color:var(--muted)}
+.sh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px}
+.sh-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;text-align:left;padding:0}
+.sh-card:hover{border-color:var(--ctl);box-shadow:0 8px 20px rgba(15,25,20,.10)}
+.sh-cover{height:118px;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.2;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.sh-cb{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}
+.sh-cb small{font-size:12px;color:var(--muted)}
+.sh-cb small:first-child{color:var(--ink2)}
+.sh-prog{display:block;height:4px;border-radius:2px;background:var(--line2);overflow:hidden;margin:4px 0 2px}
+.sh-prog i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.sh-rows{display:flex;flex-direction:column}
+.sh-flat{border-top:1px solid var(--line2)}
+.sh-rw{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding-right:6px}
+.sh-row{flex:1;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) 120px 100px;align-items:center;gap:12px;min-height:44px;padding:5px 8px;border:0;background:transparent;text-align:left;font-size:13.5px;color:var(--ink)}
+.sh-row:hover{background:var(--bg2)}
+.sh-row .g{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sel);font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sh-row .tt{min-width:0;display:flex;flex-direction:column}
+.sh-row .tt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-row .tt small{font-size:12px;color:var(--muted)}
+.sh-row .st{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.sh-row .st i{width:8px;height:8px;border-radius:50%;flex:none}
+.sh-row .m{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.sh-tile{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;min-width:0}
+.sh-tile:hover{border-color:var(--ctl)}
+.sh-tile .av.ic .ico,.wk-av.ic .ico{width:18px;height:18px}
+.sh-tile .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
+.sh-tile .tt{min-width:0}
+.sh-tile b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-tile small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-thumbs{display:flex;gap:12px;overflow:hidden}
+.sh-thumb{flex:0 0 136px;border:0;padding:0;background:transparent;text-align:left}
+.sh-thumb small{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-note{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--ink2)}
+.sh-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.sh-tl{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sh-dots{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sh-back{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.sh-hero{display:grid;grid-template-columns:184px minmax(0,1fr);gap:30px;align-items:start;padding-top:6px}
+.sh-bigcover{height:256px;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;font-family:'Source Serif 4',Georgia,serif;box-shadow:0 16px 34px rgba(15,25,20,.22);text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.sh-bigcover b{font-size:23px;line-height:1.2;font-weight:500}
+.sh-bigcover small{font-size:12px;opacity:.9;margin-top:6px}
+.sh-hinfo{min-width:0}
+.sh-title{margin:4px 0 10px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.12;letter-spacing:-.01em}
+.sh-stats{display:flex;gap:28px;flex-wrap:wrap;margin:2px 0 14px}
+.sh-stats div{display:flex;flex-direction:column-reverse}
+.sh-stats dt{font-size:12px;color:var(--muted)}
+.sh-stats dd{margin:0;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.sh-desc{margin:0 0 6px;font-size:15px;font-weight:500;color:var(--ink)}
+.sh-intro{max-width:780px;font-family:'Source Serif 4',Georgia,serif;font-size:15.5px;line-height:1.65;color:var(--ink2)}
+.sh-intro p{margin:0}
+.sh-intro[data-open=false] p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-book{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:12px;overflow:hidden}
+.sh-bh{display:grid;grid-template-columns:16px minmax(0,1fr) auto 130px;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;background:transparent;text-align:left;color:var(--ink)}
+.sh-bh:hover{background:var(--bg2)}
+.sh-bh .chev{color:var(--muted);font-size:11px}
+.sh-bh b{display:block;font-size:15px;font-weight:600}
+.sh-bh small{font-size:12px;color:var(--muted)}
+.sh-bh .sh-prog{margin:0}
+.sh-book .sh-rows{border-top:1px solid var(--line2)}
+.sh-book .sh-rw:last-child{border-bottom:0}
+.sh-book .sh-row{padding-left:14px}
+.sh-more{width:100%;border:0;border-top:1px solid var(--line2);background:transparent;padding:10px;color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer}
+
+/* ---------- cột công cụ: Timeline cột, Wiki theo thẻ, Thêm công cụ, Công cụ nâng cao ---------- */
+.cc-w{display:flex;flex-direction:column;gap:12px}
+.cc-nav{display:flex;align-items:center;gap:8px}
+.cc-nav .mtx{flex:1;min-width:0;text-align:center}
+.cc-nav .mtx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-col{display:flex;flex-direction:column}
+.cc-gap{display:flex;align-items:center;justify-content:center;width:100%;height:14px;border:0;background:transparent;padding:0;color:var(--muted);cursor:pointer;position:relative}
+.cc-gap>span{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:13px;line-height:16px;opacity:.35;z-index:1}
+.cc-gap::before{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:1px dashed transparent}
+.cc-gap:hover>span,.cc-gap:focus-visible>span{opacity:1;border-color:var(--accent);color:var(--accent)}
+.cc-gap:hover::before{border-top-color:var(--accent)}
+.cc-b{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;width:100%;padding:7px 10px;border:1px solid var(--line);border-left:4px solid var(--ctl);border-radius:8px;text-align:left;color:var(--ink);cursor:pointer}
+.cc-b b{font-size:12.5px;font-weight:600}
+.cc-bt{display:flex;align-items:center;gap:6px}
+.cc-bt .ico{width:15px;height:15px;stroke-width:1.75}
+.tic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-right:2px}
+.tic .ico{width:15px;height:15px;stroke-width:1.75}
+.cc-b small{font-size:11.5px;color:var(--ink2)}
+.cc-b[aria-pressed=true]{box-shadow:0 0 0 2px var(--focus)}
+.cc-un{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:9px 10px;border:1.5px dashed var(--warn);border-radius:8px;background:color-mix(in srgb,var(--warnBg) 60%,transparent)}
+.cc-un b{font-size:12.5px}.cc-un small{font-size:11.5px;color:var(--ink2)}
+.cc-form{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--accent);border-radius:8px;background:var(--surface);margin:2px 0}
+.cc-hi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--sel);font-size:12px}
+.cc-hi span{flex:1}
+.cc-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted)}
+.cc-leg span{display:inline-flex;align-items:center;gap:5px}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.wk-man{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.wk-mr{display:flex;align-items:center;gap:10px;min-height:36px}
+.wk-mr .mtx{flex:1}
+.wk-mr[data-hid=true] .mtx{opacity:.5}
+.wk-sw{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);padding:0;cursor:pointer;flex:none}
+.wk-list{display:flex;flex-direction:column}
+.wk-r{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px 6px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.wk-r:hover{background:var(--bg2)}
+.wk-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.wk-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.wk-t{display:inline-flex;align-items:center;height:18px;padding:0 6px;border:1px solid;border-radius:99px;font-size:10.5px;font-weight:600;background:var(--surface)}
+.mo-adv{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--accentBg);text-align:left;color:var(--ink);cursor:pointer}
+.mo-adv .mtx{flex:1}
+.mo-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--surface);color:var(--accent);flex:none}
+.mo-row{display:flex;align-items:center;gap:6px;min-height:38px;border-bottom:1px solid var(--line2)}
+.mo-ctl{display:flex;align-items:center;gap:4px;flex:none}
+.mo-row .ibtn{width:28px;height:28px}
+.mo-row .chk{padding:0 4px}
+.wk-cands{display:flex;flex-direction:column}
+.wk-cand{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.wk-cand .acts{gap:6px}
+.mo-l{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-l .ico{width:16px;height:16px;color:var(--muted)}
+.mo-later{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid var(--line2);font-size:12.5px;color:var(--muted)}
+.mo-later b{font-weight:600;color:var(--ink2)}
+.ax-dlg{width:980px;max-height:calc(100% - 60px);overflow:auto;padding:26px 28px 20px}
+.ax-hd{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.ax-hd h2{margin:4px 0 2px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:30px}
+.ax-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ax-c{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:168px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;color:var(--ink);cursor:pointer}
+.ax-c:hover{border-color:var(--ctl)}
+.ax-c[aria-disabled=true]{background:var(--bg2);cursor:default;opacity:.8}
+.ax-t{display:flex;align-items:center;gap:10px}
+.ax-t b{font-size:14.5px}
+.ax-i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--sel);color:var(--accent)}
+.ax-l{font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.ax-l i{font-style:normal;font-weight:600;color:var(--ink)}
+.ax-f{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%}
+.ax-s{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.ax-s[data-k=on]{background:var(--btn);color:var(--onbtn)}
+.ax-s[data-k=base]{background:var(--accentBg);color:var(--accent)}
+.ax-s[data-k=muted]{border:1px dashed var(--ctl);color:var(--muted)}
+.ax-a{margin-left:auto;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ax-ft{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+
+
+:where(.hsx) button{font:inherit;color:inherit;cursor:pointer}
+.hsx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+.hsx *{box-sizing:border-box}
+.hsx .seg{margin:0}
+.hsx .hs-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.hsx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.hsx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.hs-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hs-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.hs-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.hs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hs-lbl{font-size:12.5px;color:var(--muted)}
+.hs-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.hs-frame{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:760px;overflow:hidden}
+.hs-nav{background:var(--bg2);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.hs-nav .ttl{font-size:11.5px;color:var(--muted);padding:2px 10px 8px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.hs-nb{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;text-align:left;font-size:13.5px}
+.hs-nb span{flex:1}
+.hs-nb small{font-size:11.5px;color:var(--muted)}
+.hs-nb[data-on=true]{background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
+.hs-nb[data-na=true]{color:var(--muted);opacity:.6}
+.hs-body{padding:22px 26px 26px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.hs-head{display:flex;gap:16px;align-items:flex-start}
+.hs-av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none}
+.hs-head h3{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:30px;line-height:1.1}
+.hs-head p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.55;max-width:640px}
+.hs-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hs-meta>span{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--ink2)}
+.hs-meta span.al{background:transparent;border:1px dashed var(--line)}
+.hs-ctl{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:none}
+.hs-sec{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hs-sh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.hs-sh b{font-size:14.5px}
+.hs-sh small{font-size:12px;color:var(--muted)}
+.hs-sh .sp{flex:1}
+.hs-g{padding:4px 0}
+.hs-gh{display:flex;align-items:center;gap:8px;padding:8px 14px 4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.hs-gh i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500;font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+.hs-it{display:grid;grid-template-columns:200px minmax(0,1fr) 28px;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid var(--line2)}
+.hs-it .k{font-size:13px;color:var(--ink2)}
+.hs-it .v{font-size:14px;min-width:0}
+.hs-it .v small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.hs-chips{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
+.hs-chips>span{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px}
+.hs-bar{height:6px;border-radius:999px;background:var(--line2);margin-top:5px;overflow:hidden;max-width:360px}
+.hs-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.hs-pin{border:0;background:transparent;font-size:16px;color:var(--ctl);padding:0;line-height:1}
+.hs-pin[aria-pressed=true]{color:#B7791F}
+.hs-empty{padding:8px 14px 10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hs-empty button{height:24px;padding:0 9px;border-radius:999px;border:1px dashed var(--line);background:transparent;font-size:12px;color:var(--ink2)}
+.hs-na{font-size:12.5px;color:var(--muted);padding:2px 2px 0}
+.hs-dock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;min-height:560px;overflow:hidden}
+.hs-ed{padding:30px 40px;background:var(--paper);font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.9;color:var(--ink)}
+.hs-ed .crumb{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12px;color:var(--muted);margin-bottom:14px}
+.hs-kw{border:0;background:color-mix(in srgb,var(--accent) 12%,transparent);border-bottom:2px solid color-mix(in srgb,var(--accent) 55%,transparent);padding:0 2px;font:inherit;border-radius:3px}
+.hs-kw[data-on=true]{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+.hs-cur{display:inline-block;width:2px;height:22px;background:var(--accent);vertical-align:-4px;margin-left:2px}
+.hs-side{border-left:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
+.hs-side .top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.hs-side .top b{font-size:15px;display:block}
+.hs-side .top small{font-size:11.5px;color:var(--muted)}
+.hs-side .top .sp{flex:1}
+.hs-ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;font-size:13px}
+.hs-ib[aria-pressed=true]{background:var(--accentBg);border-color:var(--accent)}
+.hs-mocbar{padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;gap:8px}
+.hs-mocbar b{color:var(--ink)}
+.hs-here{margin:10px 12px 0;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));padding:8px 10px}
+.hs-here div{font-size:12.5px;line-height:1.45;padding:3px 0}
+.hs-here div b{font-weight:600}
+.hs-pins{padding:8px 12px 2px}
+.hs-pins .h{font-size:11.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase;font-weight:600}
+.hs-pr{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line2)}
+.hs-pr span{color:var(--muted)}
+.hs-pr b{font-weight:600;text-align:right}
+.hs-acc{border-top:1px solid var(--line2)}
+.hs-ah{display:flex;width:100%;align-items:center;gap:8px;border:0;background:transparent;padding:9px 14px;font-size:13px;text-align:left}
+.hs-ah span{flex:1}
+.hs-ah small{color:var(--muted);font-size:11.5px}
+.hs-ai{padding:0 14px 8px}
+.hs-ai div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0}
+.hs-ai div span{color:var(--muted)}
+.hs-ai div b{font-weight:500;text-align:right}
+.hs-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.hs-tb th,.hs-tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+.hs-tb th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg2)}
+.hs-tb td.c{text-align:center;font-size:14px}
+.hs-tb td.c[data-on=true]{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.hs-tb th[data-on=true]{color:var(--accent)}
+.hs-tb td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.hs-build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px}
+.hs-fg{margin:0 0 12px}
+.hs-fg .hs-lbl{display:block;margin-bottom:5px}
+.hs-chipsb{display:flex;gap:5px;flex-wrap:wrap}
+.hs-chipsb button{height:27px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:12.5px}
+.hs-chipsb button[aria-pressed=true]{background:var(--accentBg);border-color:var(--accent)}
+.hs-fl{display:grid;grid-template-columns:minmax(0,1fr) 120px 22px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line2);font-size:13px}
+.hs-fl small{color:var(--muted)}
+.hs-x{border:0;background:transparent;color:var(--muted);font-size:16px;padding:0}
+.hs-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hs-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;font-size:13px;line-height:1.55;color:var(--ink2)}
+.hs-card h3{margin:0 0 6px;font-size:14px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.hs-card ul{margin:0;padding-left:18px}
+.hm{display:flex;flex-direction:column;gap:14px}
+.hm-hero{display:flex;gap:18px;align-items:center;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface) 60%);border:1px solid var(--line)}
+.hm-hero .hs-av{width:72px;height:72px}
+.hm-hero h3{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.05}
+.hm-hero p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);max-width:620px;line-height:1.5}
+.hm-hero .ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.hm-scrub{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.hm-arr{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:transparent;font-size:16px}
+.hm-stops{flex:1;display:flex;align-items:center;position:relative}
+.hm-stops::before{content:'';position:absolute;left:14px;right:14px;top:13px;height:2px;background:var(--line)}
+.hm-stop{flex:1;position:relative;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;font-size:12px;color:var(--muted)}
+.hm-stop i{width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--ctl);z-index:1}
+.hm-stop b{font-weight:600;color:var(--ink2)}
+.hm-stop small{font-size:10.5px}
+.hm-stop[data-on=true] i{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.hm-stop[data-on=true] b{color:var(--ink)}
+.hm-stop[data-ch=true] small{color:#B7791F;font-weight:600}
+.hm-quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--bg2);font-size:12.5px;color:var(--muted)}
+.hm-quick kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink2)}
+.hm-quick button.q{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;color:var(--ink);font-family:ui-monospace,Consolas,monospace}
+.hm-qprev{flex-basis:100%;display:flex;align-items:center;gap:10px;padding-top:6px;color:var(--ink)}
+.hm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.hm-grid[data-mode=masonry]{display:block;columns:3;column-gap:14px}
+.hm-grid[data-mode=masonry] .hm-card{break-inside:avoid;margin:0 0 14px;width:100%}
+.hm-grid[data-mode=masonry] .hm-card[data-w='3']{column-span:all}
+.hm-sticky{position:sticky;top:0;z-index:6;display:flex;flex-direction:column;gap:8px;margin:0 -10px;padding:8px 10px 10px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line2)}
+.hm-mini{flex:none;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px}
+.hm-stnote{font-size:11.5px;color:var(--muted)}
+.hm-grid[data-mode=list]{grid-template-columns:minmax(0,1fr)}
+.hm-grid[data-mode=list] .hm-card{grid-column:auto !important}
+.hm-set,.hm-cust,.hm-hid{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hm-cust{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.hm-hid button{height:26px;padding:0 10px;border-radius:999px;border:1px dashed var(--line);background:transparent;font-size:12px;color:var(--ink2)}
+.hm-set .btn[data-on=true]{background:var(--accentBg);border-color:var(--accent)}
+.hm-card{display:flex;flex-direction:column;border-top-width:1px}
+.hm-card[data-col=true]{border-top:3px solid var(--cc)}
+.hm-card[data-col=true] .hm-ch{background:color-mix(in srgb,var(--cc) 9%,transparent);margin:-12px -14px 8px;padding:10px 14px 8px;border-radius:13px 13px 0 0}
+.hm-dot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center}
+.hm-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;align-self:center}
+.hm-ico svg,.hs-nic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hs-nic{font-style:normal;display:grid;place-items:center;width:18px;color:var(--muted)}
+.hs-nb[data-on=true] .hs-nic{color:var(--accent)}
+.hm-ch b{flex:1}
+.hm-ctl{display:flex;gap:4px;align-items:center;margin:-2px 0 8px;padding:4px;border-radius:9px;background:var(--bg2)}
+.hm-ctl button{min-width:26px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:12px;padding:0 6px}
+.hm-ctl button[aria-pressed=true]{background:var(--accentBg);border-color:var(--accent)}
+.hm-ctl button.sw{width:24px;min-width:24px;border-radius:50%;margin-left:auto}
+.hm-more{margin-top:auto;align-self:flex-start;border:0;background:transparent;color:var(--accent);font-size:12.5px;font-weight:600;padding:6px 0 0}
+.hm-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 14px;min-width:0;box-shadow:0 1px 2px var(--shadow)}
+.hm-ch{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.hm-ch b{font-size:14px}
+.hm-ch small{font-size:11.5px;color:var(--muted)}
+.hm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.hm-tile{border:0;text-align:left;border-radius:12px;background:var(--bg2);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.hm-tile small{font-size:11.5px;color:var(--muted)}
+.hm-tile b{font-size:19px;font-weight:600;line-height:1.2}
+.hm-tile .d{font-size:11px;color:#3C8A5A;font-weight:600}
+.hm-gt{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin:8px 0 2px;display:flex;gap:6px;align-items:center}
+.hm-gt i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+.hm-row{border-radius:9px;margin:0 -6px;padding:0 6px}
+.hm-row[data-ed=true]{background:color-mix(in srgb,var(--accent) 8%,var(--surface));padding-bottom:8px}
+.hm-rv{width:100%;border:0;background:transparent;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:8px;align-items:baseline;text-align:left;padding:6px 0;border-radius:8px}
+.hm-rv:hover .v{text-decoration:underline dotted;text-underline-offset:3px}
+.hm-rv .k{font-size:12.5px;color:var(--muted)}
+.hm-rv .v{font-size:13.5px}
+.hm-rv .v[data-blur=true]{filter:blur(4px);user-select:none}
+.hm-rv .d{grid-column:2;font-size:11px;color:#3C8A5A;font-weight:600;margin-top:-2px}
+.hm-row .hs-chips{margin:0 0 4px}
+.hm-row .hs-chips:empty,.hm-rv .d:empty{display:none}
+.hm-tile b{font-size:16.5px !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm-ed{display:flex;flex-direction:column;gap:7px;padding:4px 0 0}
+.hm-ed .hs-chipsb button{height:25px;font-size:12px}
+.hm-ea{display:flex;align-items:center;gap:8px}
+.hm-ea .btn{height:28px}
+.hm-ea small{font-size:11.5px;color:var(--muted)}
+.hm-sug{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px}
+.hm-sug:first-of-type{border-top:0}
+.hm-sug div{flex:1}
+.hm-sug small{display:block;color:var(--muted);font-size:11.5px}
+.hm-ok{width:26px;height:26px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700}
+.hm-feed{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line2);font-size:12.5px}
+.hm-feed:first-of-type{border-top:0}
+.hm-feed button.w{flex:none;border:0;background:var(--bg2);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;color:var(--ink2)}
+.hm-feed[data-on=true] button.w{background:var(--accent);color:var(--onaccent)}
+.hm-feed[data-fut=true]{opacity:.45}
+.hm-feed span{flex:1}
+.hm-feed .u{border:0;background:transparent;color:var(--muted);font-size:13px;padding:0}
+.hm-spark{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:6px}
+.hm-spark i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--accent) 35%,var(--surface));min-height:2px}
+.hm-spark i[data-on=true]{background:var(--accent)}
+.hm-spark i[data-z=true]{background:var(--line2)}
+.hm-add{display:flex;gap:6px;flex-wrap:wrap}
+.hm-add button{height:30px;padding:0 12px;border-radius:10px;border:1px dashed var(--line);background:transparent;font-size:12.5px}
+.hs-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px}
+</style>
+</helmet>
+<div class="hsx" style="{{rootVars}}"><div class="hs-pg">
+<header><p class="hs-kick">Wiki · hồ sơ chi tiết</p><h1>Hồ sơ Wiki: tám mục lớn, mục nhỏ tự tạo, đọc tại đúng mốc.</h1><p class="hs-lead">Một hồ sơ hiện ở hai nơi: trang đầy đủ để đọc và sửa, và khung tài liệu cạnh bản văn khi đang viết. Mục lớn dùng chung cho mọi loại hồ sơ, tự phân loại từ tài liệu thuộc tính và đặc tả; bên trong, tác giả tự tạo mục nhỏ như chỉ số, kỹ năng, túi đồ. Ba hồ sơ mẫu: Dũng (nhân vật), Fabrisse (nhân vật LitRPG có bảng chỉ số), Chậu cây (vật phẩm).</p><div role="note" aria-label="Mô-đun và phụ thuộc" style="margin-top:14px;max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden"><div style="background:var(--surface);padding:10px 12px;min-width:0"><div style="font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--muted);margin-bottom:3px">Mô-đun</div><div style="font-size:12.5px;line-height:1.5;color:var(--ink2)"><b style="color:var(--ink)">M2 · Wiki</b>: hồ sơ, mục, trường, nguồn.</div></div><div style="background:var(--surface);padding:10px 12px;min-width:0"><div style="font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--muted);margin-bottom:3px">Cần</div><div style="font-size:12.5px;line-height:1.5;color:var(--ink2)">Chỉ phần nền.</div></div><div style="background:var(--surface);padding:10px 12px;min-width:0"><div style="font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--muted);margin-bottom:3px">Dùng thêm khi có</div><div style="font-size:12.5px;line-height:1.5;color:var(--ink2)"><b style="color:var(--ink)">Dữ kiện theo mốc</b>: thanh mốc, Tình trạng tại mốc, Ai biết gì (Nâng cao). <b style="color:var(--ink)">Quan hệ và thế giới</b>: mục và tab Quan hệ. <b style="color:var(--ink)">Mệnh đề</b>: mệnh đề đang hoạt động. <b style="color:var(--ink)">Timeline</b>: hành trình theo cảnh.</div></div><div style="background:var(--surface);padding:10px 12px;min-width:0"><div style="font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--muted);margin-bottom:3px">Lối vào</div><div style="font-size:12.5px;line-height:1.5;color:var(--ink2)">Thư viện › Wiki, “Mở đầy đủ” ở khung tài liệu, liên kết từ khóa trong bản văn.</div></div><div style="background:var(--surface);padding:10px 12px;min-width:0"><div style="font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--muted);margin-bottom:3px">Khi tắt</div><div style="font-size:12.5px;line-height:1.5;color:var(--ink2)">Mô-đun dùng thêm tắt thì mục của nó ẩn, dữ liệu giữ; hồ sơ mở bản tổng quan.</div></div></div><div class="hs-row" style="margin-top:16px"><span class="hs-lbl">Chủ đề</span><sc-if value="{{themes_0__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Chủ đề"><sc-for list="{{themes}}" as="th" hint-placeholder-count="5"><button role="radio" aria-checked="{{th.on}}" onClick="{{th.go}}">{{th.label}}</button></sc-for></div></sc-if><sc-if value="{{themes_0__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{themes_0__open}}" aria-label="Chủ đề" onClick="{{themes_0__tog}}"><span>{{themes_0__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{themes_0__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{themes_0__close}}"></div><div class="dd-menu"><sc-if value="{{themes_0__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{themes_0__q}}" onInput="{{themes_0__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Chủ đề" onClick="{{themes_0__close}}"><sc-for list="{{themes_0__items}}" as="th_d0" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{th_d0.__sel}}" onClick="{{th_d0.go}}">{{th_d0.label}}</button></sc-for><sc-if value="{{themes_0__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div></header><section><h2>1 · Trang hồ sơ đầy đủ</h2><p class="hs-sub">Mở từ Thư viện › Wiki hoặc bấm “Mở đầy đủ” ở khung tài liệu. Kiểu Hiện đại (mặc định): thanh công cụ (mốc, gõ nhanh, bố cục) dính trên cùng khi cuộn, thẻ ghim lớn, thanh mốc có dấu thay đổi, bấm thẳng vào giá trị để sửa tại mốc đang xem, gõ nhanh, duyệt đề xuất và hoàn tác ngay trong hồ sơ. Kiểu Cổ điển giữ ở Cài đặt: tám mục lớn bên trái; mục không áp dụng cho loại hồ sơ thì mờ, mục trống thì ẩn và gom thành dòng “+ Thêm”. Mọi giá trị đọc tại mốc đang chọn; góc nhìn Độc giả ẩn điều chưa tiết lộ. Sao vàng là mục ghim lên khung tài liệu.</p>
+<div class="hs-row" style="margin-bottom:12px"><span class="hs-lbl">Hồ sơ mẫu</span><sc-if value="{{profiles_1__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Hồ sơ"><sc-for list="{{profiles}}" as="pf" hint-placeholder-count="3"><button role="radio" aria-checked="{{pf.on}}" onClick="{{pf.go}}">{{pf.t}}</button></sc-for></div></sc-if><sc-if value="{{profiles_1__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{profiles_1__open}}" aria-label="Hồ sơ" onClick="{{profiles_1__tog}}"><span>{{profiles_1__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{profiles_1__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{profiles_1__close}}"></div><div class="dd-menu"><sc-if value="{{profiles_1__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{profiles_1__q}}" onInput="{{profiles_1__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Hồ sơ" onClick="{{profiles_1__close}}"><sc-for list="{{profiles_1__items}}" as="pf_d1" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{pf_d1.__sel}}" onClick="{{pf_d1.go}}">{{pf_d1.t}}</button></sc-for><sc-if value="{{profiles_1__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div>
+<div class="hs-row" style="margin:-4px 0 12px"><span class="hs-lbl">Kiểu trình bày</span><sc-if value="{{layouts_2__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Kiểu trình bày"><sc-for list="{{layouts}}" as="ly" hint-placeholder-count="2"><button role="radio" aria-checked="{{ly.on}}" onClick="{{ly.go}}">{{ly.t}}</button></sc-for></div></sc-if><sc-if value="{{layouts_2__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{layouts_2__open}}" aria-label="Kiểu trình bày" onClick="{{layouts_2__tog}}"><span>{{layouts_2__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{layouts_2__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{layouts_2__close}}"></div><div class="dd-menu"><sc-if value="{{layouts_2__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{layouts_2__q}}" onInput="{{layouts_2__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Kiểu trình bày" onClick="{{layouts_2__close}}"><sc-for list="{{layouts_2__items}}" as="ly_d2" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{ly_d2.__sel}}" onClick="{{ly_d2.go}}">{{ly_d2.t}}</button></sc-for><sc-if value="{{layouts_2__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if><span class="hs-lbl">{{layoutNote}}</span></div>
+<sc-if value="{{isModern}}" hint-placeholder-val="{{ true }}"><div class="hm">
+  <div class="hm-hero"><span class="hs-av" style="{{pChip}}"><svg viewBox="0 0 24 24" style="width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="{{pIcon}}"/></svg></span>
+    <div style="min-width:0"><h3>{{pName}}</h3><div class="hs-meta"><span>{{pType}}</span><sc-for list="{{pTags}}" as="mtg" hint-placeholder-count="2"><span>{{mtg.t}}</span></sc-for><sc-for list="{{pAl}}" as="mal" hint-placeholder-count="2"><span class="al">{{mal.t}}</span></sc-for></div><p>{{pDesc}}</p></div>
+    <div class="ctl"><sc-if value="{{views_3__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Góc nhìn"><sc-for list="{{views}}" as="mvw" hint-placeholder-count="2"><button role="radio" aria-checked="{{mvw.on}}" onClick="{{mvw.go}}">{{mvw.t}}</button></sc-for></div></sc-if><sc-if value="{{views_3__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{views_3__open}}" aria-label="Góc nhìn" onClick="{{views_3__tog}}"><span>{{views_3__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{views_3__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{views_3__close}}"></div><div class="dd-menu"><sc-if value="{{views_3__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{views_3__q}}" onInput="{{views_3__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Góc nhìn" onClick="{{views_3__close}}"><sc-for list="{{views_3__items}}" as="mvw_d3" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{mvw_d3.__sel}}" onClick="{{mvw_d3.go}}">{{mvw_d3.t}}</button></sc-for><sc-if value="{{views_3__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div></div>
+  <div class="hm-sticky"><div class="hm-scrub"><span class="hm-mini" style="{{pChip}}">{{pName}}</span><button class="hm-arr" aria-label="Mốc trước" onClick="{{scPrev}}">‹</button><div class="hm-stops"><sc-for list="{{scrub}}" as="sb" hint-placeholder-count="4"><button class="hm-stop" data-on="{{sb.on}}" data-ch="{{sb.ch}}" onClick="{{sb.go}}" title="{{sb.tip}}"><i></i><b>{{sb.t}}</b><small>{{sb.n}}</small></button></sc-for></div><button class="hm-arr" aria-label="Mốc sau" onClick="{{scNext}}">›</button></div>
+  <div class="hm-quick"><kbd>/</kbd><span>Gõ nhanh “tên trường + giá trị”, ghi tại mốc đang xem. Thử:</span><sc-for list="{{qcs}}" as="qc" hint-placeholder-count="3"><button class="q" onClick="{{qc.go}}">{{qc.t}}</button></sc-for>
+    <sc-if value="{{qHas}}" hint-placeholder-val="{{ false }}"><div class="hm-qprev"><span>{{qPrev}}</span><button class="btn pri" onClick="{{qApply}}">Ghi · Enter</button><button class="btn ghost" onClick="{{qCancel}}">Esc</button></div></sc-if></div>
+  <div class="hm-set">
+    <span class="hs-lbl">Bố cục</span><sc-if value="{{gModes_4__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Bố cục thẻ"><sc-for list="{{gModes}}" as="gm" hint-placeholder-count="3"><button role="radio" aria-checked="{{gm.on}}" onClick="{{gm.go}}">{{gm.t}}</button></sc-for></div></sc-if><sc-if value="{{gModes_4__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{gModes_4__open}}" aria-label="Bố cục thẻ" onClick="{{gModes_4__tog}}"><span>{{gModes_4__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{gModes_4__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{gModes_4__close}}"></div><div class="dd-menu"><sc-if value="{{gModes_4__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{gModes_4__q}}" onInput="{{gModes_4__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Bố cục thẻ" onClick="{{gModes_4__close}}"><sc-for list="{{gModes_4__items}}" as="gm_d4" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{gm_d4.__sel}}" onClick="{{gm_d4.go}}">{{gm_d4.t}}</button></sc-for><sc-if value="{{gModes_4__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
+    <span class="hs-lbl">Màu thẻ</span><sc-if value="{{cModes_5__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Màu thẻ"><sc-for list="{{cModes}}" as="cm" hint-placeholder-count="3"><button role="radio" aria-checked="{{cm.on}}" onClick="{{cm.go}}">{{cm.t}}</button></sc-for></div></sc-if><sc-if value="{{cModes_5__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{cModes_5__open}}" aria-label="Màu thẻ" onClick="{{cModes_5__tog}}"><span>{{cModes_5__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{cModes_5__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{cModes_5__close}}"></div><div class="dd-menu"><sc-if value="{{cModes_5__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{cModes_5__q}}" onInput="{{cModes_5__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Màu thẻ" onClick="{{cModes_5__close}}"><sc-for list="{{cModes_5__items}}" as="cm_d5" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{cm_d5.__sel}}" onClick="{{cm_d5.go}}">{{cm_d5.t}}</button></sc-for><sc-if value="{{cModes_5__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
+    <span class="hs-lbl">Mỗi thẻ</span><sc-if value="{{rModes_6__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Số dòng mỗi thẻ"><sc-for list="{{rModes}}" as="rm" hint-placeholder-count="3"><button role="radio" aria-checked="{{rm.on}}" onClick="{{rm.go}}">{{rm.t}}</button></sc-for></div></sc-if><sc-if value="{{rModes_6__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{rModes_6__open}}" aria-label="Số dòng mỗi thẻ" onClick="{{rModes_6__tog}}"><span>{{rModes_6__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{rModes_6__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{rModes_6__close}}"></div><div class="dd-menu"><sc-if value="{{rModes_6__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{rModes_6__q}}" onInput="{{rModes_6__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Số dòng mỗi thẻ" onClick="{{rModes_6__close}}"><sc-for list="{{rModes_6__items}}" as="rm_d6" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{rm_d6.__sel}}" onClick="{{rm_d6.go}}">{{rm_d6.t}}</button></sc-for><sc-if value="{{rModes_6__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
+    <span style="flex:1"></span><button class="btn" data-on="{{custOn}}" onClick="{{custGo}}">{{custT}}</button></div><div class="hm-stnote">Thanh này dính trên cùng khi cuộn: đổi mốc, gõ nhanh, bố cục luôn trong tầm tay · phím: / gõ nhanh · J K đổi mốc · E sửa · V góc nhìn · Esc thoát</div></div>
+  <sc-if value="{{custom}}" hint-placeholder-val="{{ false }}"><div class="hm-cust">
+    <span class="hs-lbl">Mẫu bố cục</span><sc-if value="{{presets_7__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{presets}}" as="pz" hint-placeholder-count="4"><button aria-pressed="{{pz.on}}" onClick="{{pz.go}}">{{pz.t}}</button></sc-for></div></sc-if><sc-if value="{{presets_7__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{presets_7__open}}" onClick="{{presets_7__tog}}"><span>{{presets_7__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{presets_7__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{presets_7__close}}"></div><div class="dd-menu"><sc-if value="{{presets_7__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{presets_7__q}}" onInput="{{presets_7__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{presets_7__close}}"><sc-for list="{{presets_7__items}}" as="pz_d7" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{pz_d7.__sel}}" onClick="{{pz_d7.go}}">{{pz_d7.t}}</button></sc-for><sc-if value="{{presets_7__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
+    <span class="hs-lbl">Lưu cho</span><sc-if value="{{lScopes_8__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{lScopes}}" as="ls" hint-placeholder-count="2"><button aria-pressed="{{ls.on}}" onClick="{{ls.go}}">{{ls.t}}</button></sc-for></div></sc-if><sc-if value="{{lScopes_8__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{lScopes_8__open}}" onClick="{{lScopes_8__tog}}"><span>{{lScopes_8__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{lScopes_8__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{lScopes_8__close}}"></div><div class="dd-menu"><sc-if value="{{lScopes_8__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{lScopes_8__q}}" onInput="{{lScopes_8__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{lScopes_8__close}}"><sc-for list="{{lScopes_8__items}}" as="ls_d8" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{ls_d8.__sel}}" onClick="{{ls_d8.go}}">{{ls_d8.t}}</button></sc-for><sc-if value="{{lScopes_8__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
+    <button class="btn ghost" onClick="{{layReset}}">Đặt lại</button><span class="hs-lbl" style="flex-basis:100%">Trên mỗi thẻ: ‹ › đổi chỗ · 1 2 3 độ rộng · chấm màu đổi màu · 👁 ẩn. Bố cục lưu theo loại hồ sơ, đổi ở Cài đặt › Wiki.</span></div></sc-if>
+  <sc-if value="{{hasHidden}}" hint-placeholder-val="{{ false }}"><div class="hm-hid"><span class="hs-lbl">Đang ẩn</span><sc-for list="{{hidden}}" as="hd" hint-placeholder-count="2"><button onClick="{{hd.go}}">{{hd.t}} · hiện lại</button></sc-for></div></sc-if>
+  <div class="hm-grid" data-mode="{{gMode}}">
+    <sc-for list="{{mcards}}" as="mcd" hint-placeholder-count="8"><div class="hm-card" data-col="{{mcd.colOn}}" data-w="{{mcd.w}}" style="{{mcd.style}}">
+      <div class="hm-ch"><span class="hm-ico" style="{{mcd.icS}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{mcd.icD}}"/></svg></span><b>{{mcd.t}}</b><small>{{mcd.n}}</small>
+        <sc-if value="{{mcd.isSug}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{mcd.sugAll}}">{{mcd.sugAllT}}</button></sc-if></div>
+      <sc-if value="{{mcd.cust}}" hint-placeholder-val="{{ false }}"><div class="hm-ctl"><button aria-label="Lên trước" onClick="{{mcd.mvPrev}}">‹</button><button aria-label="Ra sau" onClick="{{mcd.mvNext}}">›</button><sc-for list="{{mcd.ws}}" as="mw" hint-placeholder-count="3"><button aria-pressed="{{mw.on}}" onClick="{{mw.go}}">{{mw.t}}</button></sc-for><button class="sw" style="{{mcd.swS}}" aria-label="Đổi màu" title="Đổi màu thẻ" onClick="{{mcd.colGo}}"></button><button aria-label="Ẩn thẻ" title="Ẩn thẻ" onClick="{{mcd.hide}}">👁</button></div></sc-if>
+      <sc-if value="{{mcd.isPin}}" hint-placeholder-val="{{ false }}"><div class="hm-tiles"><sc-for list="{{mcd.tiles}}" as="mtl" hint-placeholder-count="4"><button class="hm-tile" onClick="{{mtl.go}}"><small>{{mtl.k}}</small><b>{{mtl.v}}</b><span class="d">{{mtl.d}}</span><sc-if value="{{mtl.hasBar}}" hint-placeholder-val="{{ false }}"><div class="hs-bar"><i style="{{mtl.barS}}"></i></div></sc-if></button></sc-for></div></sc-if>
+      <sc-for list="{{mcd.groups}}" as="mg" hint-placeholder-count="2"><sc-if value="{{mg.showT}}" hint-placeholder-val="{{ false }}"><div class="hm-gt">{{mg.t}}<sc-if value="{{mg.custom}}" hint-placeholder-val="{{ false }}"><i>{{mg.sub}}</i></sc-if></div></sc-if>
+        <sc-for list="{{mg.items}}" as="mi" hint-placeholder-count="3"><div class="hm-row" data-ed="{{mi.isEd}}"><button class="hm-rv" onClick="{{mi.go}}" title="{{mi.goT}}"><span class="k">{{mi.k}}</span><span class="v" data-blur="{{mi.blur}}">{{mi.v}}</span><span class="d">{{mi.d}}</span></button><span class="hs-chips"><sc-for list="{{mi.chips}}" as="mcp" hint-placeholder-count="1"><span style="{{mcp.s}}">{{mcp.t}}</span></sc-for></span>
+          <sc-if value="{{mi.isEd}}" hint-placeholder-val="{{ false }}"><div class="hm-ed"><sc-if value="{{mi.eOpts_9__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{mi.eOpts}}" as="eo" hint-placeholder-count="3"><button aria-pressed="{{eo.on}}" onClick="{{eo.go}}">{{eo.t}}</button></sc-for></div></sc-if><sc-if value="{{mi.eOpts_9__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{mi.eOpts_9__open}}" onClick="{{mi.eOpts_9__tog}}"><span>{{mi.eOpts_9__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{mi.eOpts_9__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{mi.eOpts_9__close}}"></div><div class="dd-menu"><sc-if value="{{mi.eOpts_9__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{mi.eOpts_9__q}}" onInput="{{mi.eOpts_9__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{mi.eOpts_9__close}}"><sc-for list="{{mi.eOpts_9__items}}" as="eo_d9" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{eo_d9.__sel}}" onClick="{{eo_d9.go}}">{{eo_d9.t}}</button></sc-for><sc-if value="{{mi.eOpts_9__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if><sc-if value="{{mi.eScope_10__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{mi.eScope}}" as="es" hint-placeholder-count="2"><button aria-pressed="{{es.on}}" onClick="{{es.go}}">{{es.t}}</button></sc-for></div></sc-if><sc-if value="{{mi.eScope_10__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{mi.eScope_10__open}}" onClick="{{mi.eScope_10__tog}}"><span>{{mi.eScope_10__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{mi.eScope_10__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{mi.eScope_10__close}}"></div><div class="dd-menu"><sc-if value="{{mi.eScope_10__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{mi.eScope_10__q}}" onInput="{{mi.eScope_10__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{mi.eScope_10__close}}"><sc-for list="{{mi.eScope_10__items}}" as="es_d10" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{es_d10.__sel}}" onClick="{{es_d10.go}}">{{es_d10.t}}</button></sc-for><sc-if value="{{mi.eScope_10__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if><div class="hm-ea"><button class="btn pri" onClick="{{mi.eSave}}">Ghi</button><button class="btn ghost" onClick="{{mi.eCancel}}">Hủy</button><small>{{mi.eNote}}</small></div></div></sc-if>
+        </div></sc-for></sc-for>
+      <sc-for list="{{mcd.sugs}}" as="msu" hint-placeholder-count="3"><div class="hm-sug"><div>{{msu.t}}<small>{{msu.sub}}</small></div><button class="hm-ok" aria-label="Nhận" onClick="{{msu.ok}}">✓</button><button class="hs-x" aria-label="Bỏ qua" onClick="{{msu.no}}">×</button></div></sc-for>
+      <sc-for list="{{mcd.feed}}" as="mfd" hint-placeholder-count="4"><div class="hm-feed" data-on="{{mfd.on}}" data-fut="{{mfd.fut}}"><button class="w" onClick="{{mfd.go}}">{{mfd.w}}</button><span>{{mfd.t}}</span><button class="u" aria-label="Hoàn tác" title="Hoàn tác thay đổi này" onClick="{{mfd.undo}}">↶</button></div></sc-for>
+      <sc-if value="{{mcd.isSpark}}" hint-placeholder-val="{{ false }}"><div class="hm-spark"><sc-for list="{{mcd.spark}}" as="msp" hint-placeholder-count="20"><i style="{{msp.s}}" data-on="{{msp.on}}" data-z="{{msp.z}}" title="{{msp.tip}}"></i></sc-for></div></sc-if>
+      <sc-if value="{{mcd.isAdd}}" hint-placeholder-val="{{ false }}"><div class="hm-add"><sc-for list="{{mcd.add}}" as="mat" hint-placeholder-count="4"><button onClick="{{mat.go}}">+ {{mat.t}}</button></sc-for></div><p class="hs-na" style="margin-top:8px">{{mcd.na}}</p></sc-if>
+      <sc-if value="{{mcd.hasMore}}" hint-placeholder-val="{{ false }}"><button class="hm-more" onClick="{{mcd.moreGo}}">{{mcd.moreT}}</button></sc-if>
+    </div></sc-for>
+  </div>
+</div></sc-if>
+<sc-if value="{{isClassic}}" hint-placeholder-val="{{ false }}"><div class="hs-box hs-frame">
+  <nav class="hs-nav" aria-label="Mục lớn"><div class="ttl">Mục lớn</div><sc-for list="{{nav}}" as="nb" hint-placeholder-count="9"><button class="hs-nb" data-on="{{nb.on}}" data-na="{{nb.na}}" onClick="{{nb.go}}" title="{{nb.tip}}"><i class="hs-nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{nb.icD}}"/></svg></i><span>{{nb.t}}</span><small>{{nb.n}}</small></button></sc-for></nav>
+  <div class="hs-body">
+    <div class="hs-head"><span class="hs-av" style="{{pChip}}"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="{{pIcon}}"/></svg></span>
+      <div style="min-width:0"><h3>{{pName}}</h3><div class="hs-meta"><span>{{pType}}</span><sc-for list="{{pTags}}" as="tg" hint-placeholder-count="2"><span>{{tg.t}}</span></sc-for><sc-for list="{{pAl}}" as="al" hint-placeholder-count="2"><span class="al">{{al.t}}</span></sc-for></div><p>{{pDesc}}</p></div>
+      <div class="hs-ctl"><div class="hs-row" style="gap:8px"><span class="hs-lbl">Tại</span><sc-if value="{{mocs_11__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Mốc"><sc-for list="{{mocs}}" as="mc" hint-placeholder-count="4"><button role="radio" aria-checked="{{mc.on}}" onClick="{{mc.go}}">{{mc.t}}</button></sc-for></div></sc-if><sc-if value="{{mocs_11__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{mocs_11__open}}" aria-label="Mốc" onClick="{{mocs_11__tog}}"><span>{{mocs_11__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{mocs_11__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{mocs_11__close}}"></div><div class="dd-menu"><sc-if value="{{mocs_11__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{mocs_11__q}}" onInput="{{mocs_11__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Mốc" onClick="{{mocs_11__close}}"><sc-for list="{{mocs_11__items}}" as="mc_d11" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{mc_d11.__sel}}" onClick="{{mc_d11.go}}">{{mc_d11.t}}</button></sc-for><sc-if value="{{mocs_11__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div>
+        <div class="hs-row" style="gap:8px"><span class="hs-lbl">Góc nhìn</span><sc-if value="{{views_12__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Góc nhìn"><sc-for list="{{views}}" as="vw" hint-placeholder-count="2"><button role="radio" aria-checked="{{vw.on}}" onClick="{{vw.go}}">{{vw.t}}</button></sc-for></div></sc-if><sc-if value="{{views_12__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{views_12__open}}" aria-label="Góc nhìn" onClick="{{views_12__tog}}"><span>{{views_12__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{views_12__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{views_12__close}}"></div><div class="dd-menu"><sc-if value="{{views_12__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{views_12__q}}" onInput="{{views_12__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Góc nhìn" onClick="{{views_12__close}}"><sc-for list="{{views_12__items}}" as="vw_d12" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{vw_d12.__sel}}" onClick="{{vw_d12.go}}">{{vw_d12.t}}</button></sc-for><sc-if value="{{views_12__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div></div></div>
+    <sc-for list="{{secs}}" as="sx" hint-placeholder-count="4"><div class="hs-sec">
+      <div class="hs-sh"><span class="hm-ico" style="{{sx.icS}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{sx.icD}}"/></svg></span><b>{{sx.t}}</b><small>{{sx.sub}}</small><span class="sp"></span><small>{{sx.n}}</small></div>
+      <sc-for list="{{sx.groups}}" as="gp" hint-placeholder-count="2"><div class="hs-g"><div class="hs-gh">{{gp.t}}<sc-if value="{{gp.custom}}" hint-placeholder-val="{{ false }}"><i>{{gp.sub}}</i></sc-if></div>
+        <sc-for list="{{gp.items}}" as="it" hint-placeholder-count="3"><div class="hs-it"><span class="k">{{it.k}}</span><div class="v">{{it.v}}<span class="hs-chips"><sc-for list="{{it.chips}}" as="cp" hint-placeholder-count="1"><span style="{{cp.s}}">{{cp.t}}</span></sc-for></span><small>{{it.note}}</small><sc-if value="{{it.hasBar}}" hint-placeholder-val="{{ false }}"><div class="hs-bar"><i style="{{it.barS}}"></i></div></sc-if></div><button class="hs-pin" aria-pressed="{{it.pin}}" aria-label="{{it.pinA}}" title="{{it.pinA}}" onClick="{{it.pinGo}}">★</button></div></sc-for></div></sc-for>
+      <sc-if value="{{sx.hasEmpty}}" hint-placeholder-val="{{ false }}"><div class="hs-empty"><span>{{sx.emptyT}}</span><sc-for list="{{sx.adds}}" as="ad" hint-placeholder-count="2"><button onClick="{{ad.go}}">+ {{ad.t}}</button></sc-for></div></sc-if>
+    </div></sc-for>
+    <p class="hs-na">{{naText}}</p>
+  </div>
+</div></sc-if></section><section><h2>6 · Số thao tác: Cổ điển và Hiện đại</h2><p class="hs-sub">Ước tính theo mô hình thao tác chuẩn; một bấm đã biết chỗ ~1,2 giây, một ô gõ ngắn ~5–6 giây.</p><div class="hs-box" style="overflow:hidden"><table class="hs-tb"><thead><tr><th>Việc</th><th>Cổ điển</th><th>Hiện đại</th><th>Vì sao giảm</th></tr></thead><tbody><tr><td><b>Sửa một giá trị tại mốc đang xem</b></td><td>Mở sửa, chọn trường, gõ, chọn mốc, lưu · 5 thao tác, 1 ô gõ · ~12 giây</td><td>Bấm giá trị, chọn gợi ý, Ghi · 3 bấm, 0 ô gõ · ~4 giây</td><td>Gợi ý lấy từ lịch sử và mẫu; mốc mặc định là mốc đang xem</td></tr><tr><td><b>Ghi bằng bàn phím</b></td><td>Như trên</td><td>“/” + “cân nặng 33” + Enter · 1 ô gõ · ~5 giây</td><td>Khớp tên trường và đơn vị bằng luật, không cần AI</td></tr><tr><td><b>Biết giá trị đổi ở Chương nào</b></td><td>Đổi mốc từng bước, so lại · 2–4 bấm</td><td>Đọc dòng thay đổi hoặc nhãn “↑ từ Ch.13” · 0 bấm</td><td>Thay đổi hiện sẵn theo thời gian</td></tr><tr><td><b>Nhảy tới mốc có thay đổi</b></td><td>Chọn trong danh sách mốc · 1–2 bấm</td><td>Bấm điểm có dấu cam trên thanh mốc, hoặc mốc trong dòng thay đổi · 1 bấm</td><td>Mốc có thay đổi được đánh dấu</td></tr><tr><td><b>Duyệt 3 đề xuất sau Chương cho hồ sơ này</b></td><td>Mở Duyệt Wiki, đi 6 bước · ~12 bấm</td><td>“Nhận cả 3” trong hồ sơ · 1 bấm</td><td>Đề xuất của hồ sơ hiện ngay trong hồ sơ; A7 vẫn dùng cho cả Chương</td></tr><tr><td><b>Thêm nhóm chỉ số cơ thể</b></td><td>Mở trình tạo, chọn mẫu, chọn mục lớn, lưu · 4 bấm</td><td>“+ Chỉ số cơ thể” · 1 bấm</td><td>Mẫu theo loại hồ sơ đặt sẵn mục lớn</td></tr><tr><td><b>Hoàn tác một thay đổi sai</b></td><td>Mở lịch sử, tìm, hoàn tác · 3 bấm</td><td>↶ trên dòng thay đổi · 1 bấm</td><td>Mỗi thay đổi có nút hoàn tác riêng</td></tr><tr><td><b>Xem hồ sơ như độc giả</b></td><td>Đổi góc nhìn, điều giấu biến mất · 1 bấm</td><td>Đổi góc nhìn, điều giấu mờ đi tại chỗ · 1 bấm</td><td>Giữ bố cục, thấy rõ chỗ nào đang ẩn</td></tr></tbody></table></div></section><section><h2>2 · Hồ sơ trong khung tài liệu</h2><p class="hs-sub">Bấm từ khóa Wiki trong bản văn (kể cả bí danh như “thằng nhỏ”) để mở hồ sơ ở khung tài liệu bên phải. Khung đọc mốc theo con trỏ; bấm khóa để giữ hồ sơ và mốc đứng yên khi viết tiếp (khung tham chiếu mở ở trạng thái khóa, tài liệu 16). Trên cùng là “Ở cảnh này”, rồi các mục đã ghim, rồi mục lớn gập lại.</p>
+<div class="hs-box hs-dock">
+  <div class="hs-ed"><div class="crumb">{{edCrumb}}</div><sc-for list="{{edSeg}}" as="sg" hint-placeholder-count="6"><sc-if value="{{sg.kw}}" hint-placeholder-val="{{ false }}"><button class="hs-kw" data-on="{{sg.on}}" onClick="{{sg.go}}" title="{{sg.tip}}">{{sg.t}}</button></sc-if><sc-if value="{{sg.plain}}" hint-placeholder-val="{{ true }}">{{sg.t}}</sc-if></sc-for><span class="hs-cur"></span></div>
+  <aside class="hs-side" style="{{sideW}}" aria-label="Khung tài liệu">
+    <div class="top"><span class="hs-av" style="{{dChip}}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="{{dIcon}}"/></svg></span><div><b>{{dName}}</b><small>{{dType}}</small></div><span class="sp"></span>
+      <button class="hs-ib" aria-pressed="{{dLock}}" aria-label="Khóa khung" title="{{dLockT}}" onClick="{{dLockGo}}">{{dLockI}}</button><button class="hs-ib" aria-pressed="false" aria-label="Đổi độ rộng" title="Đổi độ rộng khung" onClick="{{dWideGo}}">⇔</button><button class="hs-ib" aria-pressed="false" aria-label="Mở đầy đủ" title="Mở trang hồ sơ đầy đủ" onClick="{{dFullGo}}">⤢</button></div>
+    <div class="hs-mocbar"><span>{{dMocK}}</span><b>{{dMoc}}</b></div>
+    <div class="hs-here"><sc-for list="{{dHere}}" as="hr" hint-placeholder-count="3"><div><b>{{hr.k}}</b> · {{hr.v}}</div></sc-for></div>
+    <div class="hs-pins"><div class="h">Đã ghim · {{dPinN}}</div><sc-for list="{{dPins}}" as="pr" hint-placeholder-count="4"><div class="hs-pr"><span>{{pr.k}}</span><b>{{pr.v}}</b></div></sc-for></div>
+    <sc-for list="{{dAcc}}" as="ac" hint-placeholder-count="6"><div class="hs-acc"><button class="hs-ah" aria-expanded="{{ac.on}}" onClick="{{ac.go}}"><i class="hs-nic" style="{{ac.icS}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ac.icD}}"/></svg></i><span>{{ac.t}}</span><small>{{ac.n}}</small><small>{{ac.arrow}}</small></button>
+      <sc-if value="{{ac.open}}" hint-placeholder-val="{{ false }}"><div class="hs-ai"><sc-for list="{{ac.items}}" as="ai" hint-placeholder-count="3"><div><span>{{ai.k}}</span><b>{{ai.v}}</b></div></sc-for></div></sc-if></div></sc-for>
+  </aside>
+</div></section><section><h2>3 · Mục lớn theo loại hồ sơ</h2><p class="hs-sub">Tự phân loại từ tài liệu 02 (12 nhóm thuộc tính), 09 (WIKI-01–09) và 10 (DLK-07) thành 8 mục lớn dùng chung cho mọi loại hồ sơ. ● hiện mặc định · ○ bật khi cần · – không áp dụng. Thứ tự kéo thả được và lưu theo loại.</p><div class="hs-row" style="margin-bottom:10px"><span class="hs-lbl">Tô cột</span><sc-if value="{{tTypes_13__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Loại hồ sơ"><sc-for list="{{tTypes}}" as="ty" hint-placeholder-count="7"><button role="radio" aria-checked="{{ty.on}}" onClick="{{ty.go}}">{{ty.t}}</button></sc-for></div></sc-if><sc-if value="{{tTypes_13__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{tTypes_13__open}}" aria-label="Loại hồ sơ" onClick="{{tTypes_13__tog}}"><span>{{tTypes_13__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{tTypes_13__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{tTypes_13__close}}"></div><div class="dd-menu"><sc-if value="{{tTypes_13__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{tTypes_13__q}}" onInput="{{tTypes_13__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Loại hồ sơ" onClick="{{tTypes_13__close}}"><sc-for list="{{tTypes_13__items}}" as="ty_d13" hint-placeholder-count="7"><button type="button" role="option" aria-selected="{{ty_d13.__sel}}" onClick="{{ty_d13.go}}">{{ty_d13.t}}</button></sc-for><sc-if value="{{tTypes_13__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if><span class="hs-lbl">{{tTypeNote}}</span></div><div class="hs-box" style="overflow:hidden"><table class="hs-tb"><thead><tr><th style="width:180px">Mục lớn</th><th>Gồm</th><th style="width:220px">Nguồn tài liệu · mức</th><th data-on="{{th_nv}}" style="text-align:center;width:78px">Nhân vật</th><th data-on="{{th_sv}}" style="text-align:center;width:78px">Sinh vật</th><th data-on="{{th_vp}}" style="text-align:center;width:78px">Vật phẩm</th><th data-on="{{th_dd}}" style="text-align:center;width:78px">Địa điểm</th><th data-on="{{th_tc}}" style="text-align:center;width:78px">Tổ chức</th><th data-on="{{th_tn}}" style="text-align:center;width:78px">Thuật ngữ</th><th data-on="{{th_ht}}" style="text-align:center;width:78px">Hệ thống, quy tắc</th></tr></thead><tbody><tr><td><b>Tổng quan</b></td><td>Tên, bí danh và cách gọi, loại (một hoặc nhiều), tag, mô tả, ảnh, phạm vi (truyện hoặc dùng chung), vai trong dàn</td><td>02 §5 Danh tính · §12 Tên gọi · 10 DLK-07 · WIKI-01–03<small>Cơ bản</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">●</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">●</td><td class="c" data-on="{{th_ht}}">●</td></tr><tr><td><b>Tình trạng tại mốc</b></td><td>Ngoại hình, thể chất, tinh thần, vị trí, tồn tại; với vật: nguyên vẹn, hư hỏng; với nơi: bị chiếm, bị phá</td><td>02 §5 Tình trạng theo thời điểm · §6 · §7 · WIKI-07<small>Theo mốc khi bật Dữ kiện theo mốc (tắt: một giá trị)</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">●</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">○</td><td class="c" data-on="{{th_ht}}">○</td></tr><tr><td><b>Chỉ số và năng lực</b></td><td>Năng lực, giới hạn, chi phí; chỉ số, kỹ năng, trang bị, túi đồ; với vật: công dụng, điều kiện, số lượng. Phần lớn là mục nhỏ tự tạo</td><td>02 §5 Năng lực và giới hạn · §6 Hệ thống, Vật phẩm · 10 DLK-07<small>Cơ bản + mục tự tạo</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">○</td><td class="c" data-on="{{th_tc}}">○</td><td class="c" data-on="{{th_tn}}">○</td><td class="c" data-on="{{th_ht}}">●</td></tr><tr><td><b>Tính cách và động cơ</b></td><td>Tính cách, giá trị, nỗi sợ, giọng nói, ham muốn và mục tiêu, xuất thân; với tổ chức: mục tiêu công khai và thật</td><td>02 §5 Tính cách, Giọng nói, Ham muốn, Xuất thân · §6 Tổ chức<small>Cơ bản</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">○</td><td class="c" data-on="{{th_vp}}">–</td><td class="c" data-on="{{th_dd}}">–</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">–</td><td class="c" data-on="{{th_ht}}">–</td></tr><tr><td><b>Quan hệ</b></td><td>Xã hội, tình cảm, sở hữu, thành viên, vị trí, nguồn gốc; có chiều, mức độ, khoảng hiệu lực và người nhận thức</td><td>02 §9 Quan hệ · WIKI-04 · WIKI-07<small>Quan hệ và thế giới (theo mốc: Dữ kiện theo mốc)</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">●</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">○</td><td class="c" data-on="{{th_ht}}">●</td></tr><tr><td><b>Ai biết gì</b></td><td>Điều giấu và manh mối, bản chất và vỏ bọc, mệnh đề đang hoạt động (A8), mốc tiết lộ cho độc giả</td><td>02 §8 Sự thật, vỏ bọc, tiết lộ · WIKI-09<small>Dữ kiện theo mốc Nâng cao; mệnh đề khi bật Mệnh đề</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">●</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">○</td><td class="c" data-on="{{th_ht}}">○</td></tr><tr><td><b>Hành trình và dấu vết</b></td><td>Xuất hiện theo Chương, cảnh; lần đầu, lần cuối; sự kiện liên quan; hành trình nhân vật (xuất phát, bước ngoặt, kết)</td><td>02 §5 Hành trình, Dấu vết · §7 · TL-04 · WIKI-06<small>Cơ bản (theo cảnh khi Timeline bật)</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">●</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">●</td><td class="c" data-on="{{th_ht}}">●</td></tr><tr><td><b>Nguồn và ghi chú</b></td><td>Căn cứ, ý tưởng nguồn, ghi chú tác giả, vấn đề mở, quyết định, lịch sử thay đổi</td><td>02 §11 · WIKI-04, 05, 08<small>Cơ bản</small></td><td class="c" data-on="{{th_nv}}">●</td><td class="c" data-on="{{th_sv}}">●</td><td class="c" data-on="{{th_vp}}">●</td><td class="c" data-on="{{th_dd}}">●</td><td class="c" data-on="{{th_tc}}">●</td><td class="c" data-on="{{th_tn}}">●</td><td class="c" data-on="{{th_ht}}">●</td></tr></tbody></table></div></section><section><h2>4 · Mục nhỏ tự tạo</h2><p class="hs-sub">Tác giả tự tạo nhóm trường bên trong một mục lớn: chỉ số cơ thể, chỉ số hệ thống, bảng kỹ năng, túi đồ, hay bất cứ thứ gì truyện cần. Mỗi trường có kiểu, có thể đổi theo mốc, ghim lên khung tài liệu, và áp làm mẫu cho mọi hồ sơ cùng loại.</p>
+<div class="hs-box hs-build">
+  <div>
+    <div class="hs-fg"><span class="hs-lbl">Bắt đầu từ mẫu</span><sc-if value="{{bPre_14__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{bPre}}" as="bp" hint-placeholder-count="5"><button aria-pressed="{{bp.on}}" onClick="{{bp.go}}">{{bp.t}}</button></sc-for></div></sc-if><sc-if value="{{bPre_14__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{bPre_14__open}}" onClick="{{bPre_14__tog}}"><span>{{bPre_14__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{bPre_14__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{bPre_14__close}}"></div><div class="dd-menu"><sc-if value="{{bPre_14__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{bPre_14__q}}" onInput="{{bPre_14__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{bPre_14__close}}"><sc-for list="{{bPre_14__items}}" as="bp_d14" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{bp_d14.__sel}}" onClick="{{bp_d14.go}}">{{bp_d14.t}}</button></sc-for><sc-if value="{{bPre_14__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div>
+    <div class="hs-fg"><span class="hs-lbl">Đặt trong mục lớn</span><sc-if value="{{bSec_15__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{bSec}}" as="bs" hint-placeholder-count="8"><button aria-pressed="{{bs.on}}" onClick="{{bs.go}}">{{bs.t}}</button></sc-for></div></sc-if><sc-if value="{{bSec_15__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{bSec_15__open}}" onClick="{{bSec_15__tog}}"><span>{{bSec_15__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{bSec_15__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{bSec_15__close}}"></div><div class="dd-menu"><sc-if value="{{bSec_15__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{bSec_15__q}}" onInput="{{bSec_15__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{bSec_15__close}}"><sc-for list="{{bSec_15__items}}" as="bs_d15" hint-placeholder-count="8"><button type="button" role="option" aria-selected="{{bs_d15.__sel}}" onClick="{{bs_d15.go}}">{{bs_d15.t}}</button></sc-for><sc-if value="{{bSec_15__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div>
+    <div class="hs-fg"><span class="hs-lbl">Thêm trường · bấm kiểu</span><div class="hs-chipsb"><sc-for list="{{bTypes}}" as="bt" hint-placeholder-count="8"><button aria-pressed="false" onClick="{{bt.go}}">+ {{bt.t}}</button></sc-for></div></div>
+    <div class="hs-fg"><span class="hs-lbl">Tùy chọn</span><div class="hs-chipsb"><sc-for list="{{bOpts}}" as="bo" hint-placeholder-count="3"><button aria-pressed="{{bo.on}}" onClick="{{bo.go}}">{{bo.t}}</button></sc-for></div></div>
+    <div class="hs-fg"><span class="hs-lbl">Áp cho</span><sc-if value="{{bScope_16__seg}}" hint-placeholder-val="{{ true }}"><div class="hs-chipsb"><sc-for list="{{bScope}}" as="bc" hint-placeholder-count="3"><button aria-pressed="{{bc.on}}" onClick="{{bc.go}}">{{bc.t}}</button></sc-for></div></sc-if><sc-if value="{{bScope_16__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{bScope_16__open}}" onClick="{{bScope_16__tog}}"><span>{{bScope_16__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{bScope_16__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{bScope_16__close}}"></div><div class="dd-menu"><sc-if value="{{bScope_16__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{bScope_16__q}}" onInput="{{bScope_16__qset}}"></sc-if><div class="dd-list" role="listbox" onClick="{{bScope_16__close}}"><sc-for list="{{bScope_16__items}}" as="bc_d16" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{bc_d16.__sel}}" onClick="{{bc_d16.go}}">{{bc_d16.t}}</button></sc-for><sc-if value="{{bScope_16__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></div>
+    <sc-for list="{{bFields}}" as="bf" hint-placeholder-count="3"><div class="hs-fl"><span>{{bf.t}}</span><small>{{bf.ty}}</small><button class="hs-x" aria-label="Xóa trường" onClick="{{bf.del}}">×</button></div></sc-for>
+  </div>
+  <div><span class="hs-lbl">Xem trước trong hồ sơ · {{bWhere}}</span>
+    <div class="hs-sec" style="margin-top:8px"><div class="hs-sh"><b>{{bSecT}}</b><span class="sp"></span><small>{{bScopeT}}</small></div>
+      <div class="hs-g"><div class="hs-gh">{{bName}}<i>tự tạo</i></div><sc-for list="{{bPrev}}" as="it" hint-placeholder-count="3"><div class="hs-it"><span class="k">{{it.k}}</span><div class="v">{{it.v}}<span class="hs-chips"><sc-for list="{{it.chips}}" as="cp" hint-placeholder-count="1"><span style="{{cp.s}}">{{cp.t}}</span></sc-for></span><small>{{it.note}}</small><sc-if value="{{it.hasBar}}" hint-placeholder-val="{{ false }}"><div class="hs-bar"><i style="{{it.barS}}"></i></div></sc-if></div><button class="hs-pin" aria-pressed="{{it.pin}}" aria-label="{{it.pinA}}" title="{{it.pinA}}" onClick="{{it.pinGo}}">★</button></div></sc-for>
+      <sc-if value="{{bNone}}" hint-placeholder-val="{{ false }}"><div class="hs-empty">Chưa có trường. Bấm một kiểu ở bên trái.</div></sc-if></div></div>
+    <p class="hs-sub" style="margin:10px 0 0">{{bNote}}</p></div>
+</div></section><section><h2>5 · Quy tắc của trang hồ sơ</h2><div class="hs-cards"><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Giá trị theo mốc</h3><ul><li>Mỗi trường có thể đổi theo Chương hoặc cảnh; trang hiện giá trị tại mốc đang chọn và ghi “từ Ch.13 · trước: 29 cân”.</li><li>Giá trị theo mốc thuộc Dữ kiện theo mốc (cần Timeline). Tắt thì mỗi trường một giá trị, thanh mốc ẩn; Lịch tắt thì mốc là vị trí kể (Chương, cảnh).</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Ẩn mục trống</h3><ul><li>Trường không có giá trị tại mốc thì ẩn; nhóm rỗng ẩn; mục lớn rỗng gom vào dòng “+ Thêm”.</li><li>Mục không áp dụng cho loại hồ sơ (Tính cách của Vật phẩm) mờ ở thanh bên.</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Góc nhìn</h3><ul><li>Tác giả thấy hết, điều giấu có nhãn Chưa tiết lộ.</li><li>Độc giả: ẩn điều giấu chưa tiết lộ tới mốc, chỉ ghi số mục bị ẩn. Góc nhìn nhân vật đọc mệnh đề của người đó (A8).</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Mục nhỏ tự tạo</h3><ul><li>Áp cho một hồ sơ, mọi hồ sơ cùng loại trong truyện, hoặc lưu làm mẫu dùng ở truyện khác.</li><li>Đổi mẫu thì hồ sơ đang dùng nhận trường mới; trường bị bỏ được giữ trong lịch sử.</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Khung tài liệu</h3><ul><li>Thứ tự: Ở cảnh này → Đã ghim → mục lớn gập.</li><li>Mốc theo con trỏ; khóa để giữ. Hai độ rộng 340 và 440; “Mở đầy đủ” chuyển sang trang hồ sơ, giữ đường quay lại.</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Bảng hệ thống và luật</h3><ul><li>Chỉ số, kỹ năng, nhiệm vụ đọc từ bảng hệ thống bằng luật, không cần AI.</li><li>EXP tự kiểm cộng trừ với Chương trước; kỹ năng mở khóa tách khỏi đủ điều kiện; lựa chọn treo được nhắc.</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Thanh công cụ cố định</h3><ul><li>Thanh mốc, gõ nhanh, góc nhìn và cài đặt bố cục dính trên cùng khi cuộn, để đổi mốc hay ghi giá trị không phải cuộn lên đầu trang.</li><li>Khi cuộn xuống, thanh thu còn một dòng (tên hồ sơ, mốc, ô gõ nhanh); cuộn lên lại hiện đủ.</li></ul></div><div class="hs-card"><h3><svg style="width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Phím tắt</h3><ul><li>/ gõ nhanh · J, K đổi mốc · E sửa trường đang chọn · P ghim · V đổi góc nhìn · Esc thoát sửa.</li><li>Phím chỉ chạy khi con trỏ không ở ô nhập; ghi trong Cài đặt › Phím tắt.</li></ul></div></div></section><sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="hs-toast" role="status">{{toast}}</div></sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.__rv0();
+    const C = [{"list": "themes", "p": "themes_0", "sk": "on", "lk": "label", "ph": "Chủ đề"}, {"list": "profiles", "p": "profiles_1", "sk": "on", "lk": "t", "ph": "Hồ sơ"}, {"list": "layouts", "p": "layouts_2", "sk": "on", "lk": "t", "ph": "Kiểu trình bày"}, {"list": "views", "p": "views_3", "sk": "on", "lk": "t", "ph": "Góc nhìn"}, {"list": "gModes", "p": "gModes_4", "sk": "on", "lk": "t", "ph": "Bố cục thẻ"}, {"list": "cModes", "p": "cModes_5", "sk": "on", "lk": "t", "ph": "Màu thẻ"}, {"list": "rModes", "p": "rModes_6", "sk": "on", "lk": "t", "ph": "Số dòng mỗi thẻ"}, {"list": "presets", "p": "presets_7", "sk": "on", "lk": "t", "ph": ""}, {"list": "lScopes", "p": "lScopes_8", "sk": "on", "lk": "t", "ph": ""}, {"chain": ["mcards", "groups", "items"], "key": "eOpts", "p": "eOpts_9", "sk": "on", "lk": "t", "ph": ""}, {"chain": ["mcards", "groups", "items"], "key": "eScope", "p": "eScope_10", "sk": "on", "lk": "t", "ph": ""}, {"list": "mocs", "p": "mocs_11", "sk": "on", "lk": "t", "ph": "Mốc"}, {"list": "views", "p": "views_12", "sk": "on", "lk": "t", "ph": "Góc nhìn"}, {"list": "tTypes", "p": "tTypes_13", "sk": "on", "lk": "t", "ph": "Loại hồ sơ"}, {"list": "bPre", "p": "bPre_14", "sk": "on", "lk": "t", "ph": ""}, {"list": "bSec", "p": "bSec_15", "sk": "on", "lk": "t", "ph": ""}, {"list": "bScope", "p": "bScope_16", "sk": "on", "lk": "t", "ph": ""}];
+    const st = this.state || {};
+    const isSel = (x) => x === true || x === 'true' || (typeof x === 'string' && /(^|\s)(on|sel|active|cur|is-on|chon)(\s|$)/.test(x));
+    const fill = (o, arr, P, id, c) => {
+      arr = Array.isArray(arr) ? arr : [];
+      const ok = arr.length > 3, open = ok && st.__dd === id;
+      const cur = arr.find((it) => it && isSel(it[c.sk]));
+      o[P + '__dd'] = ok; o[P + '__seg'] = !ok; o[P + '__open'] = open;
+      o[P + '__cur'] = cur && c.lk && cur[c.lk] != null ? String(cur[c.lk]) : (c.ph ? c.ph + '…' : 'Chọn…');
+      o[P + '__tog'] = () => this.setState({ __dd: (this.state || {}).__dd === id ? null : id, __ddq: '' });
+      o[P + '__close'] = () => this.setState({ __dd: null, __ddq: '' });
+      const out = arr.map((it) => (it && typeof it === 'object') ? Object.assign({}, it, { __sel: isSel(it[c.sk]) }) : it);
+      const find = arr.length > 7, q = open && find ? String(st.__ddq || '') : '';
+      const ql = q.trim().toLowerCase();
+      const items = ql ? out.filter((it) => it && c.lk && String(it[c.lk] == null ? '' : it[c.lk]).toLowerCase().indexOf(ql) >= 0) : out;
+      o[P + '__find'] = find; o[P + '__q'] = q; o[P + '__items'] = items; o[P + '__none'] = items.length === 0;
+      o[P + '__qset'] = (e) => this.setState({ __ddq: e && e.target ? e.target.value : '' });
+      return out;
+    };
+    for (const c of C) {
+      if (c.list) { v[c.list] = fill(v, v[c.list], c.p, c.p, c); }
+      else { const walk = (arr, path, idx) => Array.isArray(arr) ? arr.map((r, i) => { if (!r || typeof r !== 'object') return r; const o = Object.assign({}, r); if (path.length) o[path[0]] = walk(r[path[0]], path.slice(1), idx + '.' + i); else o[c.key] = fill(o, r[c.key], c.p, c.p + '#' + idx + '.' + i, c); return o; }) : arr; v[c.chain[0]] = walk(v[c.chain[0]], c.chain.slice(1), ''); }
+    }
+    return v;
+  }
+
+  constructor(p) { super(p); this.state = { theme: 'light', p: 'dung', moc: { dung: 3, fab: 3, chau: 2 }, view: 'author', focus: 'all', pins: {}, added: {}, lock: false, wide: false, acc: 'chi', tType: 'nv',
+    bP: 'body', bS: 'chi', bF: null, bOpt: { moc: true, pin: true, rd: false }, bScope: 'type', layout: 'modern', gMode: 'even', cMode: 'sec', rows: 5, custom: false, lay: {}, layScope: 'type', more: {}, edit: null, eVal: null, eScope: 'here', ov: {}, fix: {}, undo: {}, sugOk: {}, qc: null, toast: '' }; }
+  __rv0() {
+    const DATA = {"SECS": [["tq", "Tổng quan", "Tên, bí danh và cách gọi, loại (một hoặc nhiều), tag, mô tả, ảnh, phạm vi (truyện hoặc dùng chung), vai trong dàn", "02 §5 Danh tính · §12 Tên gọi · 10 DLK-07 · WIKI-01–03", "Cơ bản", "nnnnnnn"], ["moc", "Tình trạng tại mốc", "Ngoại hình, thể chất, tinh thần, vị trí, tồn tại; với vật: nguyên vẹn, hư hỏng; với nơi: bị chiếm, bị phá", "02 §5 Tình trạng theo thời điểm · §6 · §7 · WIKI-07", "Theo mốc khi bật Dữ kiện theo mốc (tắt: một giá trị)", "nnnnnoo"], ["chi", "Chỉ số và năng lực", "Năng lực, giới hạn, chi phí; chỉ số, kỹ năng, trang bị, túi đồ; với vật: công dụng, điều kiện, số lượng. Phần lớn là mục nhỏ tự tạo", "02 §5 Năng lực và giới hạn · §6 Hệ thống, Vật phẩm · 10 DLK-07", "Cơ bản + mục tự tạo", "nnnooon"], ["tc", "Tính cách và động cơ", "Tính cách, giá trị, nỗi sợ, giọng nói, ham muốn và mục tiêu, xuất thân; với tổ chức: mục tiêu công khai và thật", "02 §5 Tính cách, Giọng nói, Ham muốn, Xuất thân · §6 Tổ chức", "Cơ bản", "no--n--"], ["qh", "Quan hệ", "Xã hội, tình cảm, sở hữu, thành viên, vị trí, nguồn gốc; có chiều, mức độ, khoảng hiệu lực và người nhận thức", "02 §9 Quan hệ · WIKI-04 · WIKI-07", "Quan hệ và thế giới (theo mốc: Dữ kiện theo mốc)", "nnnnnon"], ["bm", "Ai biết gì", "Điều giấu và manh mối, bản chất và vỏ bọc, mệnh đề đang hoạt động (A8), mốc tiết lộ cho độc giả", "02 §8 Sự thật, vỏ bọc, tiết lộ · WIKI-09", "Dữ kiện theo mốc Nâng cao; mệnh đề khi bật Mệnh đề", "nnnnnoo"], ["dv", "Hành trình và dấu vết", "Xuất hiện theo Chương, cảnh; lần đầu, lần cuối; sự kiện liên quan; hành trình nhân vật (xuất phát, bước ngoặt, kết)", "02 §5 Hành trình, Dấu vết · §7 · TL-04 · WIKI-06", "Cơ bản (theo cảnh khi Timeline bật)", "nnnnnnn"], ["ng", "Nguồn và ghi chú", "Căn cứ, ý tưởng nguồn, ghi chú tác giả, vấn đề mở, quyết định, lịch sử thay đổi", "02 §11 · WIKI-04, 05, 08", "Cơ bản", "nnnnnnn"]], "TYPES": [["nv", "Nhân vật"], ["sv", "Sinh vật"], ["vp", "Vật phẩm"], ["dd", "Địa điểm"], ["tc", "Tổ chức"], ["tn", "Thuật ngữ"], ["ht", "Hệ thống, quy tắc"]], "P": {"dung": {"name": "Dũng", "type": "nv", "typeT": "Nhân vật · chính", "icon": "nguoi", "color": "#2F6DB5", "story": "Truyện Chậu cây vỡ", "mocs": ["Ch.10", "Ch.19", "Ch.20 · cảnh 4", "Ch.22"], "cursor": 2, "aliases": ["“thằng nhỏ” (anh thợ gọi)", "Dũng con"], "tags": ["Đội bóng", "Lớp 6A"], "desc": "Cậu bé mê bóng đá, ít nói. Bị anh thợ đổ oan làm vỡ chậu cây của ông lão.", "secs": {"tq": [["Danh tính", "", [["ten", "Tên gọi", [[0, "Dũng"]], {}], ["vai", "Vai trong dàn", [[0, "Trọng tâm · tuyến chính"]], {}], ["pv", "Phạm vi", [[0, "Truyện Chậu cây vỡ"]], {}]]]], "moc": [["Tình trạng", "", [["tt", "Tinh thần", [[0, "Vui vẻ"], [3, "Ấm ức vì bị đổ oan", "Ch.20 · cảnh 5"]], {"pin": true}], ["vt", "Vị trí", [[0, "Trường"], [2, "Hẻm, trước hiên nhà ông lão", "Ch.20 · cảnh 4"], [3, "Hẻm nhà"]], {}]]]], "chi": [["Chỉ số cơ thể", "tự tạo · mẫu cho mọi Nhân vật", [["tuoi", "Tuổi", [[0, "11 tuổi", "Ch.1"], [1, "12 tuổi", "Ch.15"]], {"pin": true}], ["can", "Cân nặng", [[0, "29 cân", "Ch.1"], [1, "31 cân", "Ch.13"]], {}], ["cao", "Chiều cao", [[0, "1m42", "Ch.1"], [1, "1m45", "Ch.13"]], {}]]], ["Bóng đá", "tự tạo · riêng hồ sơ này", [["vtd", "Vị trí trong đội", [[0, "Tiền đạo", "Ch.5"]], {"pin": true}], ["ao", "Số áo", [[0, "9"]], {}], ["ban", "Bàn thắng mùa này", [[0, "3 / 10"], [1, "7 / 10"]], {"bar": [[0, 30], [1, 70]]}]]]], "tc": [["Tính cách và động cơ", "", [["tcach", "Tính cách", [[0, "Ít nói, dễ đỏ mặt"]], {}], ["mt", "Mục tiêu", [[0, "Vào đội tuyển trường"]], {}]]]], "qh": [["Quan hệ", "", [["minh", "Minh", [[0, "Bạn thân · từ Ch.1"]], {}], ["lan", "Lan", [[0, "Bạn cùng lớp"]], {}], ["ong", "Ông lão", [[3, "Ông giận, đòi đền · từ Ch.20 cảnh 5"]], {"chips": [["dựa trên P1 · cần đối chiếu nếu P1 đổi", "#B7791F"]]}]]]], "bm": [["Điều giấu", "", [["giai", "Đạt giải bóng đá lúc 11 tuổi", [[0, "Sự thật từ Ch.1"]], {"rd": -1, "chips": [["Chưa tiết lộ", "#7B5AA6"]]}], ["thich", "Yêu thầm Lan", [[0, "Manh mối: Ch.3, 6, 10"], [2, "Manh mối: Ch.3, 6, 10, 20"]], {"rd": -1, "chips": [["Chưa tiết lộ", "#7B5AA6"]]}]]], ["Mệnh đề đang hoạt động", "A8", [["p1", "Ai làm vỡ chậu cây?", [[2, "Anh thợ · Biết (chứng kiến cảnh 3)"]], {"pin": true, "chips": [["Biết", "#3C8A5A"]]}], ["p3", "Dũng có thích Lan không?", [[0, "Có · riêng tư, chỉ Dũng là thành viên"]], {"rd": -1, "chips": [["Riêng", "#6B7A72"]]}]]]], "dv": [["Dấu vết", "", [["xh", "Xuất hiện", [[0, "10 / 10 Chương"], [1, "19 / 19 Chương"], [2, "20 / 20 · Ch.20 cảnh 1–5"], [3, "22 / 22 Chương"]], {}], ["dau", "Lần đầu", [[0, "Ch.1 · Người bạn mới đến"]], {}], ["sk", "Sự kiện liên quan", [[0, "Ch.5 vào đội"], [2, "Ch.5 vào đội · Ch.20 bị đổ oan"]], {}]]], ["Hành trình", "", [["ht", "Hành trình", [[0, "Nhút nhát → dám lên tiếng"]], {"chips": [["Bước ngoặt dự kiến Ch.25", "#6B7A72"]]}]]]], "ng": [["Nguồn và ghi chú", "", [["yt", "Ý tưởng nguồn", [[0, "Ý tưởng #12 · cậu bé bị đổ oan"]], {}], ["gc", "Ghi chú", [[2, "Ch.22 cần cảnh ông lão xin lỗi"]], {}], ["vd", "Vấn đề mở", [[0, "Ch.3 viết “12 tuổi”, hồ sơ ghi 11"]], {"chips": [["Cần xử lý", "#C2452D"]]}], ["ls", "Lịch sử", [[0, "6 thay đổi"], [2, "9 thay đổi · lần cuối: Duyệt Wiki Ch.20"]], {}]]]]}, "empty": {"moc": ["Ngoại hình"], "tc": ["Nỗi sợ", "Giọng nói"], "chi": []}, "mocCh": [10, 19, 20, 22], "pres": [3, 2, 4, 2, 3, 2, 2, 3, 2, 4, 2, 3, 3, 2, 3, 2, 2, 3, 2, 5, 2, 3], "opts": {"tt": ["Nhẹ nhõm", "Giận ông lão"], "can": ["32 cân", "33 cân"], "tuoi": ["13 tuổi"], "vt": ["Sân trường"], "ong": ["Áy náy, muốn xin lỗi · từ Ch.22"]}, "sugs": [["Vị trí → Hẻm nhà", "Ch.22 cảnh 1 · khớp tên địa điểm"], ["Xuất hiện Ch.22 cảnh 2 · chỉ nhắc", "khớp bí danh “thằng nhỏ”"], ["Manh mối “Yêu thầm Lan” ở Ch.22", "Lan cùng cảnh · tác giả quyết"]], "quick": [["cân nặng 33", "can", "33 cân"], ["tuổi 13", "tuoi", "13 tuổi"], ["vị trí sân trường", "vt", "Sân trường"]], "editor": {"scene": "Ch.20 · cảnh 4", "seg": [["Ông lão về tới, thấy ", ""], ["chậu cây", "chau"], [" nằm vỡ. ", ""], ["Anh thợ", ""], [" nói vọng xuống: “", ""], ["Thằng nhỏ", "dung"], [" đá bóng làm bể đó bác.” ", ""], ["Dũng", "dung"], [" đứng chết lặng.", ""]], "here": [["Ở cảnh này", "Tham gia · được gọi là “thằng nhỏ” (bí danh)"], ["P1 · Ai làm vỡ?", "Anh thợ vừa nói với ông lão là Dũng · app gắn nói dối"], ["Tình trạng", "Vị trí: hẻm, trước hiên nhà ông lão"]]}}, "fab": {"name": "Fabrisse", "type": "nv", "typeT": "Nhân vật · chính · POV", "icon": "nguoi", "color": "#3C8A5A", "story": "Truyện Eidralith (LitRPG)", "mocs": ["Ch.13", "Ch.14 · cảnh 2", "Ch.14 · cảnh 3", "Ch.14 · cuối"], "cursor": 3, "aliases": ["Fab"], "tags": ["Học viện", "Hệ Thổ"], "desc": "Học viên tỉ mỉ đến mức tự cản dòng aether của mình. Mang theo túi đá, mỗi viên một dấu ấn.", "secs": {"tq": [["Danh tính", "", [["ten", "Tên gọi", [[0, "Fabrisse"]], {}], ["vai", "Vai trong dàn", [[0, "Trọng tâm · người kể (POV)"]], {}], ["pv", "Phạm vi", [[0, "Truyện Eidralith"]], {}]]]], "moc": [["Tình trạng", "", [["vt", "Vị trí", [[0, "Học viện"], [1, "Hào trong vườn"], [3, "Đường về ký túc"]], {}], ["tg", "Thời gian trong truyện", [[1, "Chiều"], [2, "Một giờ sau"], [3, "Hoàng hôn"]], {}]]]], "chi": [["Chỉ số hệ thống", "tự tạo · mẫu LitRPG cho truyện này", [["exp", "EXP", [[0, "2030 / 2400"], [2, "2290 / 2400"]], {"pin": true, "bar": [[0, 85], [2, 95]], "chips": [["kiểm: 2290 − 260 = 2030 khớp Ch.13", "#3C8A5A"]]}]]], ["Kỹ năng", "tự tạo · bảng, đọc từ bảng hệ thống", [["shs", "Stratal Harmonic Sense", [[1, "Đang học · 36%"], [2, "Rank I · 100%"]], {"pin": true, "bar": [[1, 36], [2, 100]]}], ["sr", "Strata Recall", [[0, "Rank II"], [3, "Rank II · tự kích hoạt khi chạm đá có dấu ấn"]], {}], ["po", "Prerequisite Optimization", [[2, "Rank I"]], {"chips": [["Chỉ định: chưa chọn · lựa chọn treo", "#B7791F"]]}], ["lhd", "Lithic Harmonic Dissection", [[2, "Rare · hiện trong cây"]], {"chips": [["Chưa đủ điều kiện: cần SHS Rank III", "#C2452D"]]}], ["sic", "Stratal Imprint Cartography", [[2, "Rare · hiện trong cây"]], {"chips": [["Cần SHS Rank II, Strata Recall Rank III", "#C2452D"]]}]]], ["Nhiệm vụ", "tự tạo", [["fs", "Foundational Specialization", [[0, "Đang làm"], [2, "Hoàn thành · +260 EXP"]], {}]]], ["Túi đồ", "tự tạo · danh sách có số lượng", [["da", "Đá trong túi", [[0, "15 viên"], [3, "16 viên"]], {}], ["spar", "Starfeld spar", [[3, "1 viên · dấu ấn: xấu hổ"]], {"chips": [["Chủ thật: Veliane", "#7B5AA6"]]}]]]], "tc": [["Tính cách và động cơ", "", [["tcach", "Tính cách", [[0, "Cẩn thận quá mức, dừng ở từng bước để tự kiểm"]], {}], ["mt", "Mục tiêu", [[0, "Làm chủ dòng aether"]], {}]]]], "qh": [["Quan hệ", "", [["vel", "Veliane", [[0, "Bạn cùng năm"], [1, "Cùng thầy Lugano"], [3, "Cùng thầy · cảm mến, chưa nói"]], {"pin": true}], ["lug", "Lugano", [[0, "Thầy dạy"]], {}]]]], "bm": [["Mệnh đề đang hoạt động", "A8", [["spar", "Viên spar là của ai?", [[3, "Veliane · Biết (cô nhận ở dòng 183)"]], {"chips": [["Biết", "#3C8A5A"]]}], ["hoc", "Fabrisse đã học được SHS?", [[2, "Biết · Veliane chỉ thấy tia sáng, không hỏi"]], {"chips": [["Bảng hệ thống chỉ Fabrisse thấy", "#6B7A72"]]}]]]], "dv": [["Dấu vết", "", [["xh", "Xuất hiện", [[0, "13 / 13 Chương · POV"], [1, "14 / 14 · Ch.14 cảnh 1–4"]], {}], ["sk", "Sự kiện liên quan", [[2, "Ch.14 học được Stratal Harmonic Sense"]], {}]]]], "ng": [["Nguồn và ghi chú", "", [["src", "Nguồn", [[2, "Bảng hệ thống dòng 87–115 · đọc bằng luật, không cần AI"]], {}], ["ls", "Lịch sử", [[0, "31 thay đổi"], [3, "43 thay đổi · 9 từ bảng hệ thống"]], {}]]]]}, "empty": {"moc": ["Ngoại hình", "Thể chất"], "tc": ["Giọng nói"], "chi": []}, "mocCh": [13, 14, 14, 14], "pres": [2, 3, 2, 3, 2, 2, 3, 2, 3, 2, 3, 2, 3, 4], "opts": {"exp": ["2400 / 2400 · lên cấp"], "sr": ["Rank III"], "da": ["17 viên"], "vt": ["Ký túc xá"]}, "sugs": [["EXP 2290 → 2400 · lên cấp", "bảng hệ thống Ch.15 dòng 4 · cộng trừ khớp"], ["Strata Recall · Rank III", "bảng hệ thống Ch.15 dòng 12"], ["Starfeld spar · trả cho Veliane?", "Ch.15 cảnh 1 · chờ tác giả"]], "quick": [["exp 2400", "exp", "2400 / 2400 · lên cấp"], ["đá trong túi 17", "da", "17 viên"], ["strata recall rank III", "sr", "Rank III"]], "editor": {"scene": "Ch.14 · cuối", "seg": [["", ""], ["Fabrisse", "fab"], [" located the ", ""], ["starfeld spar", ""], [" beneath the other stones…", ""]], "here": [["Ở cảnh này", "Tham gia · POV"], ["Strata Recall", "Tự kích hoạt khi chạm viên spar"], ["Túi đồ", "16 viên · starfeld spar mang dấu ấn xấu hổ"]]}}, "chau": {"name": "Chậu cây của ông lão", "type": "vp", "typeT": "Vật phẩm", "icon": "thaoduoc", "color": "#B7791F", "story": "Truyện Chậu cây vỡ", "mocs": ["Ch.20 · cảnh 2", "Ch.20 · cảnh 4", "Ch.22"], "cursor": 1, "aliases": ["“chậu”", "“chậu mai” (bản 7 Chương, A6)"], "tags": ["Kỷ vật"], "desc": "Chậu mai đặt trước hiên nhà ông lão. Vỡ khi cây sắt từ giàn giáo rơi xuống.", "secs": {"tq": [["Danh tính", "", [["ten", "Tên gọi", [[0, "Chậu cây của ông lão"]], {}], ["pv", "Phạm vi", [[0, "Truyện Chậu cây vỡ"]], {}]]]], "moc": [["Tình trạng", "", [["tt", "Tình trạng", [[0, "Nguyên vẹn"], [1, "Vỡ", "Ch.20 · cảnh 3"]], {"pin": true}], ["vt", "Vị trí", [[0, "Hiên nhà ông lão"], [2, "Mảnh vỡ cất trong nhà"]], {}]]]], "chi": [["Thuộc tính vật phẩm", "mặc định cho Vật phẩm", [["chu", "Chủ sở hữu", [[0, "Ông lão"]], {"pin": true}], ["sl", "Số lượng", [[0, "1"]], {}], ["cd", "Công dụng", [[0, "Trồng cây mai"]], {}], ["gt", "Giá trị với chủ", [[0, "Kỷ vật của người vợ đã mất"]], {"rd": -1, "chips": [["Chưa tiết lộ", "#7B5AA6"]]}]]]], "qh": [["Quan hệ", "", [["thuoc", "Thuộc về", [[0, "Ông lão"]], {}], ["o", "Nằm ở", [[0, "Hiên nhà ông lão"], [2, "Trong nhà ông lão"]], {}]]]], "bm": [["Mệnh đề đang hoạt động", "A8", [["p1", "Ai làm vỡ chậu cây?", [[1, "Sự thật: Anh thợ · 5 người biết, ông lão tin sai"]], {"pin": true, "chips": [["1 người tin sai", "#C2452D"]]}], ["p6", "Chậu cây · Tình trạng?", [[1, "Mẹ Dũng tin sai vì lỗi thời (thấy từ sáng)"]], {"chips": [["Lỗi thời", "#C2452D"]]}]]]], "dv": [["Dấu vết", "", [["xh", "Xuất hiện", [[0, "Ch.20 cảnh 2 · chỉ nhắc"], [1, "Ch.20 cảnh 2–4"], [2, "Ch.20 cảnh 2–5 · Ch.22"]], {}]]]], "ng": [["Nguồn và ghi chú", "", [["vd", "Vấn đề mở", [[1, "Ai đền chậu? Ch.22 chưa quyết"]], {"chips": [["Vấn đề mở", "#B7791F"]]}]]]]}, "empty": {"chi": []}, "mocCh": [20, 20, 22], "pres": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1], "opts": {"tt": ["Đã dán lại", "Chậu mới (anh thợ đền)"], "vt": ["Sân sau"], "chu": ["Nhà Dũng (đền)"]}, "sugs": [["Tình trạng → Chậu mới", "Ch.23 · nếu cảnh đền được viết"], ["Xuất hiện Ch.22 cảnh 3 · chỉ nhắc", "khớp tên “chậu cây”"]], "quick": [["tình trạng đã dán lại", "tt", "Đã dán lại"], ["vị trí sân sau", "vt", "Sân sau"]], "editor": {"scene": "Ch.20 · cảnh 4", "seg": [["Ông lão về tới, thấy ", ""], ["chậu cây", "chau"], [" nằm vỡ. ", ""], ["Anh thợ", ""], [" nói vọng xuống: “", ""], ["Thằng nhỏ", "dung"], [" đá bóng làm bể đó bác.”", ""]], "here": [["Ở cảnh này", "Chỉ nhắc · ông lão thấy chậu vỡ"], ["Tình trạng", "Vỡ từ cảnh 3"], ["P1 · Ai làm vỡ?", "Ông lão bắt đầu tin Dũng làm"]]}}}, "PRESETS": [["body", "Chỉ số cơ thể", [["Tuổi", "num", "12 tuổi"], ["Cân nặng", "num", "31 cân"], ["Chiều cao", "num", "1m45"]]], ["rpg", "Chỉ số hệ thống (LitRPG)", [["Cấp", "num", "7"], ["EXP", "bar", "2290 / 2400"], ["Máu", "bar", "84 / 120"], ["Mana", "bar", "40 / 90"]]], ["skill", "Bảng kỹ năng", [["Tên kỹ năng", "ref", "Stratal Harmonic Sense"], ["Hạng", "pick", "Rank I"], ["Tiến độ", "bar", "100%"], ["Điều kiện", "text", "Cần SHS Rank III"]]], ["inv", "Túi đồ", [["Món", "list", "Đá · 16 viên"], ["Món", "list", "Starfeld spar · 1"], ["Tiền", "num", "12 đồng bạc"]]], ["new", "Mục trống", []]], "FTYPES": [["num", "Số + đơn vị", "0"], ["bar", "Thanh tiến độ", "3 / 10"], ["text", "Chữ ngắn", "…"], ["pick", "Lựa chọn", "Một trong danh sách"], ["ref", "Tham chiếu hồ sơ", "Chọn hồ sơ Wiki"], ["list", "Danh sách có số lượng", "Món · 1"], ["secret", "Điều giấu", "Chưa tiết lộ"], ["date", "Ngày trong truyện", "Năm 10 · th.11"]], "IC": {"nguoi": "M16 7.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5", "thaoduoc": "M5 19C5 10 10 5 20 4c-1 10-6 15-15 15ZM5 19l8-8", "khoa": "M5.5 11h13v9.5h-13ZM8 11V7.5a4 4 0 0 1 8 0V11M12 14.5v2.5", "mat": "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", "lienket": "M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"}, "SIC": {"all": "M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2ZM12 6.5v13", "tq": "M16 7.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5", "pin": "M9 3.5h6M10 3.5v5L7 12v2h10v-2l-3-3.5v-5M12 14v6.5", "moc": "M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 7v5l3 2", "chi": "M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z", "tc": "M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.4C20 15.4 12 20 12 20Z", "qh": "M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM2.5 20c.6-3.5 3-5.5 6.5-5.5s5.9 2 6.5 5.5M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.7c2.2.6 3.6 2.4 4 5.3", "bm": "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", "dv": "M9 3c1.7 0 2.5 2 2.5 4.5S10.5 12 9 12 6.5 10 6.5 7.5 7.3 3 9 3ZM7 14h4v.5a2 2 0 0 1-4 0ZM15 7.5c1.7 0 2.5 2 2.5 4.5s-1 4.5-2.5 4.5-2.5-2-2.5-4.5 .8-4.5 2.5-4.5ZM13 18.5h4v.5a2 2 0 0 1-4 0Z", "ng": "M4 20l1-4.5L16 4.5 19.5 8 8.5 19ZM13.5 7l3.5 3.5", "sug": "M9.5 18h5M10 21h4M8.5 15c-1.6-1.2-2.5-3-2.5-5a6 6 0 0 1 12 0c0 2-.9 3.8-2.5 5l-.5 3h-6Z", "feed": "M4 6h16v14H4ZM4 10h16M8 3.5V7M16 3.5V7M8 14h2M12 14h2M8 17h2", "spark": "M4 4h6v5H4ZM14 15h6v5h-6ZM14 4h6v5h-6ZM7 9v8.5h7M17 9v6", "add": "M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"}}, TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "giay": "--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--desk:#F1EBDD;--ink:#2C332A;--ink2:#3D453A;--muted:#5C6558;--line:rgba(44,51,42,.16);--line2:rgba(44,51,42,.09);--ctl:#7A8274;--accent:#3C624F;--onaccent:#FFFFFF;--sel:#E6E2D0;--accentBg:#DCE6DD;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(44,51,42,.16);--shadow:rgba(46,60,44,.1);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "nga": "--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--desk:#F6F5EC;--ink:#26382C;--ink2:#3D4F43;--muted:#5F6F62;--line:rgba(50,74,57,.15);--line2:rgba(50,74,57,.09);--ctl:#7A887D;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#E9EEE5;--accentBg:#E0EBE2;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(236,242,229,.8);--railHover:rgba(236,242,229,.1);--railOn:rgba(210,231,201,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(159,180,152,.45);--shadow:rgba(46,60,44,.085);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dongco": "--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--desk:#E9EFE4;--ink:#24312B;--ink2:#3A4A41;--muted:#56655C;--line:rgba(36,49,43,.15);--line2:rgba(36,49,43,.09);--ctl:#76857B;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#DAE8DD;--accentBg:#D3E5D8;--btn:#24312B;--onbtn:#FFFFFF;--rail:#F7F5EE;--railInk:#56655C;--railHover:rgba(36,49,43,.07);--railOn:#3E6B56;--railOnInk:#FFFFFF;--logoBg:#3E6B56;--logoLine:rgba(36,49,43,.15);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:#D9E0D3;--shadow:rgba(46,60,44,.09);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"}, TH = [["light", "Sáng"], ["giay", "Giấy ấm"], ["nga", "Ngà"], ["dongco", "Đồng cỏ"], ["dark", "Tối"]];
+    const st = this.state, set = (o) => this.setState(Object.assign({ toast: '' }, o));
+    const pk = st.p, PF = DATA.P[pk], IC = DATA.IC;
+    const ti = DATA.TYPES.findIndex(t => t[0] === PF.type);
+    const chipC = (c) => 'color:' + c + ';background:color-mix(in srgb,' + c + ' 14%,var(--surface))';
+    // ---------- đọc giá trị tại mốc
+    const valAt = (vals, m) => { let cur = null, prev = null; vals.forEach(v => { if (v[0] <= m) { prev = cur; cur = v; } }); return { cur, prev }; };
+    const isPin = (id, o) => { const k = pk + '|' + id; return st.pins[k] !== undefined ? st.pins[k] : !!o.pin; };
+    const modern = st.layout === 'modern';
+    const valsOf = (id, base) => base.concat(st.ov[pk + '|' + id] || []).filter(v => !st.undo[pk + '|' + id + '|' + v[0] + '|' + v[1]]).map(v => { const f = st.fix[pk + '|' + id + '|' + v[0]]; return f !== undefined ? [v[0], f, v[2]] : v; }).sort((a, b) => a[0] - b[0]);
+    const numOf = (t) => { const x = String(t).replace(/(\d)m(\d)/, '$1.$2').match(/-?\d+([.,]\d+)?/); return x ? parseFloat(x[0].replace(',', '.')) : null; };
+    const itemRow = (it, m, reader) => { const [id, k, vals0, o] = it; const vals = valsOf(id, vals0); const { cur, prev } = valAt(vals, m); if (!cur) return null;
+      const secret = reader && o.rd === -1; if (secret && !modern) return 'hidden';
+      let note = ''; if (prev) note = 'từ ' + (cur[2] || PF.mocs[cur[0]]) + ' · trước: ' + prev[1]; else if (cur[2]) note = 'từ ' + cur[2];
+      let d = ''; if (prev) { const a = numOf(prev[1]), b = numOf(cur[1]); d = (a !== null && b !== null && a !== b ? (b > a ? '↑ ' : '↓ ') : '↻ ') + 'từ ' + (cur[2] || PF.mocs[cur[0]]); }
+      let bw = null; if (o.bar) { o.bar.forEach(b => { if (b[0] <= m) bw = b[1]; }); }
+      const pin = isPin(id, o); const isEd = st.edit === pk + '|' + id && !secret;
+      const hist = []; vals.forEach(v => { if (v[1] !== cur[1] && hist.indexOf(v[1]) < 0) hist.push(v[1]); }); ((PF.opts || {})[id] || []).forEach(v => { if (v !== cur[1] && hist.indexOf(v) < 0) hist.push(v); });
+      const ev = st.eVal; const atCur = cur[0] === m;
+      return { id, k, v: secret ? 'Ẩn với độc giả' : cur[1], note, d: secret ? '' : d, blur: secret ? 'true' : 'false', chips: secret ? [{ t: 'Chưa tiết lộ', s: chipC('#7B5AA6') }] : (o.chips || []).filter(c => !(reader && c[0] === 'Chưa tiết lộ')).map(c => ({ t: c[0], s: chipC(c[1]) })), hasBar: bw !== null && !secret, barS: 'width:' + (bw || 0) + '%',
+        pin: pin ? 'true' : 'false', pinA: pin ? 'Bỏ ghim khỏi khung tài liệu' : 'Ghim lên khung tài liệu', pinGo: () => set({ pins: Object.assign({}, st.pins, { [pk + '|' + id]: !pin }), toast: (pin ? 'Đã bỏ ghim ' : 'Đã ghim ') + k + ' lên khung tài liệu' }),
+        goT: secret ? 'Đang ở góc nhìn Độc giả' : 'Bấm để sửa tại ' + PF.mocs[m], go: () => (secret ? set({ toast: 'Đổi sang góc nhìn Tác giả để sửa' }) : set({ edit: isEd ? null : pk + '|' + id, eVal: null, eScope: atCur ? 'fix' : 'here' })), isEd,
+        eOpts: hist.slice(0, 4).map(v => ({ t: v, on: ev === v ? 'true' : 'false', go: () => set({ eVal: v }) })).concat([{ t: 'Gõ giá trị khác…', on: ev === '…' ? 'true' : 'false', go: () => set({ eVal: '…' }) }]),
+        eScope: [['here', atCur ? 'Đổi từ ' + PF.mocs[m] : 'Từ ' + PF.mocs[m] + ' trở đi'], ['fix', 'Sửa giá trị tại ' + (cur[2] || PF.mocs[cur[0]])]].map(([kk, t]) => ({ t, on: st.eScope === kk ? 'true' : 'false', go: () => set({ eScope: kk }) })),
+        eNote: ev === '…' ? 'mở 1 ô gõ' : ev ? '3 bấm · không gõ' : 'chọn một giá trị',
+        eSave: () => { if (!ev) { set({ toast: 'Chọn một giá trị trước' }); return; } const val = ev === '…' ? cur[1] + ' (sửa)' : ev;
+          if (st.eScope === 'fix') set({ fix: Object.assign({}, st.fix, { [pk + '|' + id + '|' + cur[0]]: val }), edit: null, toast: 'Đã sửa ' + k + ' tại ' + (cur[2] || PF.mocs[cur[0]]) + ': ' + val });
+          else set({ ov: Object.assign({}, st.ov, { [pk + '|' + id]: (st.ov[pk + '|' + id] || []).filter(v => v[0] !== m).concat([[m, val, PF.mocs[m]]]) }), edit: null, toast: 'Đã ghi ' + k + ' = ' + val + ' từ ' + PF.mocs[m] }); },
+        eCancel: () => set({ edit: null }) }; };
+    const SEC = DATA.SECS;
+    const build = (m, reader) => SEC.map(s => { const ap = s[5][ti]; const groups0 = (PF.secs[s[0]] || []).concat((st.added[pk + '|' + s[0]] || []).map(a => [a, 'tự tạo · vừa thêm', [[s[0] + a, a, [[0, '—']], {}]]]));
+      let hid = 0; const groups = groups0.map(([g, sub, items]) => { const rows = []; items.forEach(it => { const r = itemRow(it, m, reader); if (r === 'hidden') hid++; else if (r) rows.push(r); }); return { t: g, sub, custom: !!sub && sub !== 'A8', items: rows }; }).filter(g => g.items.length);
+      return { s, ap, groups, hid, n: groups.reduce((a, g) => a + g.items.length, 0) }; });
+    const m = st.moc[pk], reader = st.view === 'reader';
+    const B = build(m, reader);
+    const nav = [{ icD: DATA.SIC.all, t: 'Tất cả', n: String(B.reduce((a, x) => a + x.n, 0)), on: st.focus === 'all' ? 'true' : 'false', na: 'false', tip: 'Hiện mọi mục lớn có dữ liệu', go: () => set({ focus: 'all' }) }]
+      .concat(B.map(x => ({ icD: DATA.SIC[x.s[0]], t: x.s[1], n: x.ap === '-' ? 'không áp dụng' : String(x.n), on: st.focus === x.s[0] ? 'true' : 'false', na: x.ap === '-' ? 'true' : 'false', tip: x.s[2], go: () => (x.ap === '-' ? set({ toast: x.s[1] + ' không áp dụng cho ' + DATA.TYPES[ti][1] }) : set({ focus: x.s[0] })) })));
+    const EMP = PF.empty || {};
+    const secs = B.filter(x => x.ap !== '-' && (st.focus === 'all' || st.focus === x.s[0]) && (x.n > 0 || x.hid > 0 || (EMP[x.s[0]] || []).length || st.focus === x.s[0])).map(x => {
+      const emp = (EMP[x.s[0]] || []).filter(t => !(st.added[pk + '|' + x.s[0]] || []).includes(t));
+      const sc0 = { tq: '#6B7A72', moc: '#3C8A5A', chi: '#2F6DB5', tc: '#7B5AA6', qh: '#A3473C', bm: '#8C5A2B', dv: '#2F6A9A', ng: '#6B7A72' }[x.s[0]];
+      return { icD: DATA.SIC[x.s[0]], icS: 'color:' + sc0 + ';background:color-mix(in srgb,' + sc0 + ' 16%,var(--surface))', t: x.s[1], sub: x.hid ? x.hid + ' mục chưa tiết lộ với độc giả' : (x.ap === 'o' ? 'bật khi cần' : ''), n: x.n + ' trường', groups: x.groups,
+        hasEmpty: emp.length > 0 || x.n === 0, emptyT: x.n === 0 && !emp.length ? 'Chưa có trường nào tại mốc này.' : 'Trống, đang ẩn:', adds: (emp.length ? emp : ['Mục nhỏ']).map(t => ({ t, go: () => set({ added: Object.assign({}, st.added, { [pk + '|' + x.s[0]]: (st.added[pk + '|' + x.s[0]] || []).concat([t]) }), toast: 'Đã thêm “' + t + '” vào ' + x.s[1] }) })) }; });
+    const emptySecs = B.filter(x => x.ap !== '-' && x.n === 0 && !x.hid && !(EMP[x.s[0]] || []).length).map(x => x.s[1]);
+    const naSecs = B.filter(x => x.ap === '-').map(x => x.s[1]);
+    const naText = (emptySecs.length ? 'Mục lớn trống tại mốc này, đang ẩn: ' + emptySecs.join(', ') + '. ' : '') + (naSecs.length ? 'Không áp dụng cho ' + DATA.TYPES[ti][1] + ': ' + naSecs.join(', ') + '.' : '');
+    // ---------- khung tài liệu
+    const ED = PF.editor; const dm = st.lock ? m : PF.cursor;
+    const Bd = build(dm, false);
+    const pinsD = []; Bd.forEach(x => x.groups.forEach(g => g.items.forEach(it => { if (it.pin === 'true') pinsD.push({ k: it.k, v: it.v }); })));
+    const dAcc = Bd.filter(x => x.ap !== '-' && x.n > 0).map(x => { const open = st.acc === x.s[0]; const items = []; x.groups.forEach(g => g.items.forEach(it => items.push({ k: it.k, v: it.v })));
+      const ac0 = { tq: '#6B7A72', moc: '#3C8A5A', chi: '#2F6DB5', tc: '#7B5AA6', qh: '#A3473C', bm: '#8C5A2B', dv: '#2F6A9A', ng: '#6B7A72' }[x.s[0]];
+      return { icD: DATA.SIC[x.s[0]], icS: 'color:' + ac0, t: x.s[1], n: String(x.n), on: open ? 'true' : 'false', open, arrow: open ? '▾' : '▸', items, go: () => set({ acc: open ? '' : x.s[0] }) }; });
+    const edSeg = ED.seg.filter(s => s[0]).map(([t, kw]) => ({ t, kw: !!kw, plain: !kw, on: kw === pk ? 'true' : 'false', tip: kw ? 'Mở hồ sơ ' + DATA.P[kw].name + ' ở khung tài liệu' : '', go: () => (kw ? set({ p: kw, toast: 'Khung tài liệu: ' + DATA.P[kw].name + (t !== DATA.P[kw].name ? ' (khớp bí danh “' + t + '”)' : '') }) : null) }));
+    // ---------- bảng loại
+    const tTi = DATA.TYPES.findIndex(t => t[0] === st.tType);
+    const thOn = {}; DATA.TYPES.forEach(([k]) => { thOn['th_' + k] = k === st.tType ? 'true' : 'false'; });
+    const cnt = { n: 0, o: 0 }; SEC.forEach(s => { const c = s[5][tTi]; if (c === 'n') cnt.n++; if (c === 'o') cnt.o++; });
+    // ---------- tạo mục nhỏ
+    const PRE = DATA.PRESETS.find(p => p[0] === st.bP); const FT = {}; DATA.FTYPES.forEach(f => { FT[f[0]] = f; });
+    const fields = st.bF || PRE[2].map(f => f.slice());
+    const setF = (f) => set({ bF: f });
+    const bName = PRE[1] === 'Mục trống' ? 'Mục mới' : PRE[1];
+    const bPrev = fields.map((f, i) => { const isBar = f[1] === 'bar'; const nums = String(f[2]).match(/(\d+)\s*\/\s*(\d+)/); const pct = String(f[2]).match(/(\d+)%/);
+      const w = nums ? Math.round(100 * nums[1] / nums[2]) : pct ? +pct[1] : 40;
+      return { id: 'f' + i, k: f[0], v: f[1] === 'secret' ? 'Chưa tiết lộ' : f[2], note: FT[f[1]][1] + (st.bOpt.moc ? ' · theo mốc' : ''), chips: f[1] === 'secret' ? [{ t: 'Chưa tiết lộ', s: chipC('#7B5AA6') }] : [], hasBar: isBar, barS: 'width:' + w + '%',
+        pin: st.bOpt.pin && i < 2 ? 'true' : 'false', pinA: 'Ghim lên khung tài liệu', pinGo: () => set({ toast: 'Ghim theo tùy chọn “Hiện trong khung tài liệu”' }) }; });
+    const SC = { one: ['Hồ sơ này', 'Chỉ ' + PF.name], type: ['Mọi ' + DATA.TYPES[ti][1] + ' trong truyện', 'Áp cho 5 hồ sơ ' + DATA.TYPES[ti][1]], lib: ['Lưu làm mẫu cho truyện khác', 'Mẫu dùng chung · chọn khi tạo truyện'] };
+    const bNote = 'Kiểu trường quyết định cách nhập và cách hiện: Số có đơn vị và lịch sử theo mốc; Thanh tiến độ vẽ thanh; Tham chiếu hồ sơ nối sang hồ sơ khác và hiện ở mục Quan hệ của bên kia; Danh sách có số lượng dùng cho túi đồ; Điều giấu theo luật tiết lộ.' + (st.bOpt.rd ? ' Độc giả chỉ thấy trường này từ mốc tiết lộ.' : '');
+    // ---------- kiểu Hiện đại
+    const allItems = []; SEC.forEach(sx => (PF.secs[sx[0]] || []).forEach(([g, sub, items]) => items.forEach(it => allItems.push(it))));
+    const chAt = (i) => { let n = 0; allItems.forEach(it => { const vs = valsOf(it[0], it[2]); vs.forEach((v, j) => { if (j > 0 && v[0] === i) n++; }); }); return n; };
+    const scrub = PF.mocs.map((t, i) => { const n = i ? chAt(i) : 0; return { t, on: i === m ? 'true' : 'false', ch: n ? 'true' : 'false', n: i === 0 ? 'mốc đầu' : n ? n + ' thay đổi' : 'không đổi', tip: t + (n ? ' · ' + n + ' thay đổi so với mốc trước' : ''), go: () => set({ moc: Object.assign({}, st.moc, { [pk]: i }), edit: null }) }; });
+    const tiles = []; B.forEach(x => x.groups.forEach(g => g.items.forEach(it => { if (it.pin === 'true') tiles.push({ k: it.k, v: it.v, d: it.d || it.note || ' ', hasBar: it.hasBar, barS: it.barS, go: it.go }); })));
+    const cards = B.filter(x => x.ap !== '-' && x.s[0] !== 'tq' && (x.n > 0 || x.hid > 0)).map(x => ({ t: x.s[1], n: x.n + ' trường' + (x.hid ? ' · ' + x.hid + ' ẩn với độc giả' : ''), span: x.n > 6 ? 'grid-column:span 2' : '',
+      groups: x.groups.map((g, gi) => ({ t: g.t, sub: g.sub, custom: g.custom, showT: x.groups.length > 1 || g.custom, items: g.items })) }));
+    const feed = []; allItems.forEach(it => { const vs = valsOf(it[0], it[2]); vs.forEach((v, j) => { if (j > 0) { const key = pk + '|' + it[0] + '|' + v[0] + '|' + v[1];
+      feed.push({ mi: v[0], w: v[2] || PF.mocs[v[0]], t: it[1] + ': ' + vs[j - 1][1] + ' → ' + v[1], on: v[0] === m ? 'true' : 'false', fut: v[0] > m ? 'true' : 'false', go: () => set({ moc: Object.assign({}, st.moc, { [pk]: v[0] }) }), undo: () => set({ undo: Object.assign({}, st.undo, { [key]: true }), toast: 'Đã hoàn tác: ' + it[1] + ' → ' + vs[j - 1][1] }) }); } }); });
+    feed.sort((a, b) => b.mi - a.mi);
+    const sugL = (PF.sugs || []).map((x, i) => ({ x, i })).filter(z => st.sugOk[pk + '|' + z.i] === undefined);
+    const ch = PF.mocCh[m]; const maxP = Math.max.apply(null, PF.pres.concat([1]));
+    const spark = PF.pres.map((n, i) => ({ s: 'height:' + (n ? 8 + Math.round(48 * n / maxP) : 2) + 'px', on: i + 1 === ch ? 'true' : 'false', z: n ? 'false' : 'true', tip: 'Ch.' + (i + 1) + ' · ' + (n ? n + ' cảnh' : 'không xuất hiện') }));
+    const QK = PF.quick || []; const qi = st.qc; const qItem = qi !== null && QK[qi] ? allItems.find(it => it[0] === QK[qi][1]) : null;
+    const TPLM = [['Chỉ số cơ thể', 'chi'], ['Kỹ năng', 'chi'], ['Túi đồ', 'chi'], ['Ghi chú', 'ng']];
+    // ---------- thẻ: thứ tự, độ rộng, màu, ẩn (lưu theo loại hồ sơ hoặc theo hồ sơ)
+    const PAL = ['#2F6DB5', '#3C8A5A', '#B7791F', '#7B5AA6', '#A3473C', '#2F6A9A', '#8C5A2B', '#6B7A72'];
+    const DEF = [['pin', 'Đã ghim', 3, '#B7791F'], ['moc', 'Tình trạng tại mốc', 1, '#3C8A5A'], ['chi', 'Chỉ số và năng lực', 1, '#2F6DB5'], ['bm', 'Ai biết gì', 1, '#8C5A2B'], ['qh', 'Quan hệ', 1, '#A3473C'], ['tc', 'Tính cách và động cơ', 1, '#7B5AA6'],
+      ['sug', 'Chờ duyệt từ Duyệt Wiki', 1, '#2F6DB5'], ['feed', 'Dòng thay đổi', 1, '#6B7A72'], ['dv', 'Hành trình và dấu vết', 1, '#2F6A9A'], ['spark', 'Xuất hiện theo Chương', 1, '#3C8A5A'], ['ng', 'Nguồn và ghi chú', 1, '#6B7A72'], ['add', 'Thêm mục nhỏ', 1, '#6B7A72']];
+    const LPRE = { viet: ['Viết truyện', ['pin', 'moc', 'qh', 'bm', 'sug', 'feed', 'dv'], { chi: 1 }], rpg: ['Chỉ số LitRPG', ['pin', 'chi', 'moc', 'sug', 'feed', 'bm'], { chi: 3 }], gon: ['Tối giản', ['pin', 'moc', 'sug'], {}], full: ['Đầy đủ', DEF.map(d => d[0]), {}] };
+    const lk = st.layScope === 'one' ? 'p:' + pk : 't:' + PF.type;
+    const L0 = st.lay[lk] || {}; const order = (L0.order || DEF.map(d => d[0])).concat(DEF.map(d => d[0]).filter(k => !(L0.order || []).includes(k) && L0.order)); const hide = L0.hide || {}; const wv = L0.w || {}; const col = L0.col || {};
+    const setL = (o) => set({ lay: Object.assign({}, st.lay, { [lk]: Object.assign({ order: order.slice(), hide: Object.assign({}, hide), w: Object.assign({}, wv), col: Object.assign({}, col) }, o) }) });
+    const secCard = {}; cards.forEach(c => { const sid = SEC.find(x => x[1] === c.t)[0]; secCard[sid] = c; });
+    const avail = (k) => k === 'pin' ? tiles.length > 0 : k === 'sug' ? sugL.length > 0 : ['feed', 'spark', 'add'].includes(k) ? true : !!secCard[k];
+    const DM = {}; DEF.forEach(d => { DM[d[0]] = d; });
+    const vis = order.filter(k => DM[k] && avail(k) && !hide[k]);
+    const mcards = vis.map((k, idx) => { const d = DM[k]; const w = Math.min(3, wv[k] || (k === 'chi' && (secCard.chi || {}).n > 6 ? 2 : d[2])); const cc = st.cMode === 'mono' ? 'var(--accent)' : (col[k] || d[3]); const colOn = st.cMode !== 'off';
+      let groups = [], hasMore = false, moreT = '', moreGo = () => {};
+      if (secCard[k]) { const lim = st.rows === 99 || st.more[pk + '|' + k] ? 999 : st.rows; let used = 0, total = 0;
+        groups = secCard[k].groups.map(g => { total += g.items.length; const items = g.items.filter(() => { used++; return used <= lim; }); return Object.assign({}, g, { items }); }).filter(g => g.items.length);
+        if (total > lim) { hasMore = true; moreT = 'Hiện thêm ' + (total - lim) + ' trường'; moreGo = () => set({ more: Object.assign({}, st.more, { [pk + '|' + k]: true }) }); }
+        else if (st.more[pk + '|' + k] && st.rows !== 99 && total > st.rows) { hasMore = true; moreT = 'Thu gọn'; moreGo = () => set({ more: Object.assign({}, st.more, { [pk + '|' + k]: false }) }); } }
+      const move = (dir) => { const o = order.slice(); const i = o.indexOf(k); let j = i + dir; while (j >= 0 && j < o.length && !vis.includes(o[j])) j += dir; if (j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); setL({ order: o }); };
+      return { t: d[1], n: secCard[k] ? secCard[k].n : k === 'pin' ? tiles.length + ' mục · bấm ô để sửa' : k === 'sug' ? sugL.length + ' đề xuất' : k === 'feed' ? 'bấm mốc để nhảy · ↶ hoàn tác' : k === 'spark' ? PF.pres.filter(n => n).length + ' / ' + PF.pres.length + ' Chương' : '1 bấm từ mẫu',
+        w: String(w), style: 'grid-column:span ' + w + ';--cc:' + cc, colOn: colOn ? 'true' : 'false', dotS: 'background:' + (colOn ? cc : 'var(--ctl)'),
+        icD: DATA.SIC[k] || '', icS: colOn ? 'color:' + cc + ';background:color-mix(in srgb,' + cc + ' 16%,var(--surface))' : 'color:var(--muted);background:var(--bg2)',
+        isPin: k === 'pin', tiles: k === 'pin' ? tiles : [], groups, isSug: k === 'sug', sugs: k === 'sug' ? sugL.map(z => ({ t: z.x[0], sub: z.x[1], ok: () => set({ sugOk: Object.assign({}, st.sugOk, { [pk + '|' + z.i]: true }), toast: 'Đã nhận: ' + z.x[0] }), no: () => set({ sugOk: Object.assign({}, st.sugOk, { [pk + '|' + z.i]: false }), toast: 'Đã bỏ qua' }) })) : [],
+        sugAllT: 'Nhận cả ' + sugL.length, sugAll: () => { const o = Object.assign({}, st.sugOk); sugL.forEach(z => { o[pk + '|' + z.i] = true; }); set({ sugOk: o, toast: 'Đã nhận ' + sugL.length + ' đề xuất · 1 bấm' }); },
+        feed: k === 'feed' ? feed.slice(0, st.rows === 99 ? 20 : st.rows + 1) : [], isSpark: k === 'spark', spark: k === 'spark' ? spark : [], isAdd: k === 'add', add: k === 'add' ? TPLM.map(([t, sec]) => ({ t, go: () => set({ added: Object.assign({}, st.added, { [pk + '|' + sec]: (st.added[pk + '|' + sec] || []).concat([t]) }), toast: 'Đã thêm nhóm “' + t + '” từ mẫu · 1 bấm' }) })) : [], na: naText,
+        hasMore, moreT, moreGo, cust: st.custom, mvPrev: () => move(-1), mvNext: () => move(1),
+        ws: [1, 2, 3].map(n => ({ t: String(n), on: w === n ? 'true' : 'false', go: () => setL({ w: Object.assign({}, wv, { [k]: n }) }) })),
+        swS: 'background:' + cc, colGo: () => { const cur = col[k] || d[3]; const nx = PAL[(PAL.indexOf(cur) + 1) % PAL.length]; setL({ col: Object.assign({}, col, { [k]: nx }) }); },
+        hide: () => { setL({ hide: Object.assign({}, hide, { [k]: true }) }); } }; });
+    const hidden = order.filter(k => hide[k] && DM[k]).map(k => ({ t: DM[k][1], go: () => { const h = Object.assign({}, hide); delete h[k]; setL({ hide: h }); } }));
+    return {
+      layouts: [['modern', 'Hiện đại'], ['classic', 'Cổ điển']].map(([k, t]) => ({ t, on: st.layout === k ? 'true' : 'false', go: () => set({ layout: k, edit: null }) })), layoutNote: modern ? 'mặc định · Cổ điển là tùy chọn ở Cài đặt › Wiki' : 'tùy chọn ở Cài đặt › Wiki',
+      gMode: st.gMode, gModes: [['even', 'Lưới đều'], ['masonry', 'Pinterest'], ['list', 'Danh sách']].map(([k, t]) => ({ t, on: st.gMode === k ? 'true' : 'false', go: () => set({ gMode: k }) })),
+      cModes: [['sec', 'Theo mục'], ['mono', 'Một màu'], ['off', 'Tắt']].map(([k, t]) => ({ t, on: st.cMode === k ? 'true' : 'false', go: () => set({ cMode: k }) })),
+      rModes: [[5, '5 dòng'], [8, '8 dòng'], [99, 'Tất cả']].map(([k, t]) => ({ t, on: st.rows === k ? 'true' : 'false', go: () => set({ rows: k }) })),
+      custom: st.custom, custOn: st.custom ? 'true' : 'false', custT: st.custom ? 'Xong' : 'Sắp xếp bố cục', custGo: () => set({ custom: !st.custom, edit: null }),
+      presets: Object.keys(LPRE).map(k => ({ t: LPRE[k][0], on: L0.preset === k ? 'true' : 'false', go: () => { const [t, keep, w] = LPRE[k]; const h = {}; DEF.forEach(d => { if (!keep.includes(d[0])) h[d[0]] = true; }); setL({ order: keep.concat(DEF.map(d => d[0]).filter(x => !keep.includes(x))), hide: h, w, preset: k }); } })),
+      lScopes: [['type', 'Mọi ' + DATA.TYPES[ti][1] + ' trong truyện'], ['one', 'Chỉ ' + PF.name]].map(([k, t]) => ({ t, on: st.layScope === k ? 'true' : 'false', go: () => set({ layScope: k }) })),
+      layReset: () => { const o = Object.assign({}, st.lay); delete o[lk]; set({ lay: o, toast: 'Đã đặt lại bố cục' }); },
+      hasHidden: hidden.length > 0, hidden, mcards,
+      isModern: modern, isClassic: !modern, scrub, scPrev: () => set({ moc: Object.assign({}, st.moc, { [pk]: Math.max(0, m - 1) }), edit: null }), scNext: () => set({ moc: Object.assign({}, st.moc, { [pk]: Math.min(PF.mocs.length - 1, m + 1) }), edit: null }),
+      qcs: QK.map((q, i) => ({ t: q[0], go: () => set({ qc: i }) })), qHas: !!qItem, qPrev: qItem ? 'Khớp trường “' + qItem[1] + '” · giá trị ' + QK[qi][2] + ' · từ ' + PF.mocs[m] + ' (mốc đang xem) · khớp tên, không cần AI' : '',
+      qApply: () => { if (!qItem) return; const id = qItem[0]; set({ ov: Object.assign({}, st.ov, { [pk + '|' + id]: (st.ov[pk + '|' + id] || []).filter(v => v[0] !== m).concat([[m, QK[qi][2], PF.mocs[m]]]) }), qc: null, toast: 'Đã ghi ' + qItem[1] + ' = ' + QK[qi][2] + ' từ ' + PF.mocs[m] + ' · 1 ô gõ + Enter' }); }, qCancel: () => set({ qc: null }),
+      pinN: tiles.length + ' mục', tiles, cards,
+      hasSug: sugL.length > 0, sugAllT: 'Nhận cả ' + sugL.length, sugAll: () => { const o = Object.assign({}, st.sugOk); sugL.forEach(z => { o[pk + '|' + z.i] = true; }); set({ sugOk: o, toast: 'Đã nhận ' + sugL.length + ' đề xuất · 1 bấm' }); },
+      sugs: sugL.map(z => ({ t: z.x[0], sub: z.x[1], ok: () => set({ sugOk: Object.assign({}, st.sugOk, { [pk + '|' + z.i]: true }), toast: 'Đã nhận: ' + z.x[0] }), no: () => set({ sugOk: Object.assign({}, st.sugOk, { [pk + '|' + z.i]: false }), toast: 'Đã bỏ qua' }) })),
+      feed: feed.slice(0, 8), spark, sparkT: PF.pres.filter(n => n).length + ' / ' + PF.pres.length + ' Chương · đang ở Ch.' + ch,
+      addTpl: TPLM.map(([t, sec]) => ({ t, go: () => set({ added: Object.assign({}, st.added, { [pk + '|' + sec]: (st.added[pk + '|' + sec] || []).concat([t]) }), toast: 'Đã thêm nhóm “' + t + '” từ mẫu · 1 bấm' }) })),
+      rootVars: TV[st.theme], themes: TH.map(([k, label]) => ({ label, on: k === st.theme ? 'true' : 'false', go: () => this.setState({ theme: k }) })),
+      profiles: Object.keys(DATA.P).map(k => ({ t: DATA.P[k].name, on: k === pk ? 'true' : 'false', go: () => set({ p: k, focus: 'all' }) })),
+      nav, pChip: chipC(PF.color), pIcon: IC[PF.icon], pName: PF.name, pType: PF.typeT, pTags: PF.tags.map(t => ({ t })), pAl: PF.aliases.map(t => ({ t: 'còn gọi: ' + t })), pDesc: PF.desc,
+      mocs: PF.mocs.map((t, i) => ({ t, on: i === m ? 'true' : 'false', go: () => set({ moc: Object.assign({}, st.moc, { [pk]: i }) }) })),
+      views: [['author', 'Tác giả'], ['reader', 'Độc giả']].map(([k, t]) => ({ t, on: st.view === k ? 'true' : 'false', go: () => set({ view: k }) })),
+      secs, naText,
+      edCrumb: PF.story + ' · ' + ED.scene + ' · con trỏ ở cuối đoạn', edSeg,
+      sideW: 'width:' + (st.wide ? 440 : 340) + 'px', dChip: chipC(PF.color), dIcon: IC[PF.icon], dName: PF.name, dType: PF.typeT,
+      dLock: st.lock ? 'true' : 'false', dLockI: st.lock ? '🔒' : '🔓', dLockT: st.lock ? 'Đang khóa: hồ sơ và mốc đứng yên' : 'Khóa hồ sơ và mốc', dLockGo: () => set({ lock: !st.lock, toast: st.lock ? 'Bỏ khóa: khung đi theo con trỏ' : 'Đã khóa ở mốc ' + PF.mocs[m] }),
+      dWideGo: () => set({ wide: !st.wide }), dFullGo: () => set({ focus: 'all', toast: 'Mở trang hồ sơ đầy đủ (mục 1) · giữ đường quay lại bản văn' }),
+      dMocK: st.lock ? 'Đã khóa ở' : 'Theo con trỏ', dMoc: PF.mocs[dm], dHere: ED.here.map(([k, v]) => ({ k, v })), dPinN: pinsD.length + ' mục', dPins: pinsD, dAcc,
+      ...thOn, tTypes: DATA.TYPES.map(([k, t]) => ({ t, on: k === st.tType ? 'true' : 'false', go: () => set({ tType: k }) })), tTypeNote: DATA.TYPES[tTi][1] + ': ' + cnt.n + ' mục mặc định, ' + cnt.o + ' mục bật khi cần',
+      bPre: DATA.PRESETS.map(p => ({ t: p[1], on: p[0] === st.bP ? 'true' : 'false', go: () => set({ bP: p[0], bF: null }) })),
+      bSec: SEC.map(s => ({ t: s[1], on: s[0] === st.bS ? 'true' : 'false', go: () => set({ bS: s[0] }) })),
+      bTypes: DATA.FTYPES.map(f => ({ t: f[1], go: () => setF(fields.concat([['Trường mới', f[0], f[2]]])) })),
+      bOpts: [['moc', 'Theo mốc'], ['pin', 'Hiện trong khung tài liệu'], ['rd', 'Độc giả thấy từ khi tiết lộ']].map(([k, t]) => ({ t, on: st.bOpt[k] ? 'true' : 'false', go: () => set({ bOpt: Object.assign({}, st.bOpt, { [k]: !st.bOpt[k] }) }) })),
+      bScope: Object.keys(SC).map(k => ({ t: SC[k][0], on: st.bScope === k ? 'true' : 'false', go: () => set({ bScope: k }) })),
+      bFields: fields.map((f, i) => ({ t: f[0], ty: FT[f[1]][1], del: () => setF(fields.filter((x, j) => j !== i)) })),
+      bWhere: PF.name, bSecT: SEC.find(s => s[0] === st.bS)[1], bScopeT: SC[st.bScope][1], bName, bPrev, bNone: fields.length === 0, bNote,
+      hasToast: !!st.toast, toast: st.toast };
+  }
+}
+</script>
+</body>
+</html>

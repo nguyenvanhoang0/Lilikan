@@ -1,0 +1,43 @@
+name: Kiểm
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tai-lieu:
+    name: Hợp đồng dữ liệu và giao tiếp
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install jsonschema referencing
+      - name: DDL v0, danh mục, tham số, bỏ dấu
+        run: python3 docs/phat-trien/sqlite/kiem_tra.py
+      - name: Hợp đồng giao tiếp và hợp đồng đọc
+        run: python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
+      - name: Ranh giới thư mục và chủ sở hữu
+        run: python3 tools/kiem_ranh_gioi.py
+
+  rust:
+    name: Lõi Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: Kiểu TypeScript sinh ra đã được commit
+        shell: bash
+        run: git diff --exit-code -- app/src/lib/types/gen

@@ -1,0 +1,39 @@
+# Lilikan · Sổ chủ sở hữu thư mục (khung làm việc nhiều AI, 03/12)
+# Mỗi thư mục mã có đúng một phần sở hữu và một làn mặc định. PR sửa thư mục của làn khác phải ghi lý do và
+# được người duyệt chấp nhận (docs/quy-trinh/duyet-pr.md). tools/kiem_ranh_gioi.py kiểm mọi thư mục mã có mục ở đây.
+#
+# Làn: A lõi lưu trữ Rust · B giao diện (vỏ, UI, editor, bridge) · C cấu hình, tìm kiếm, công cụ, CI
+#      D mô-đun (từ S4; trước đó dữ liệu mẫu, bản giả, gallery) · TL tài liệu và hợp đồng (người duyệt quyết)
+
+[lan]
+A = "Lõi lưu trữ Rust: kết nối SQLite, migration, N1, N2, N3, N4 phía Rust, project_io"
+B = "Giao diện: vỏ Tauri, Svelte, bộ UI, editor Tiptap, workspace, bridge"
+C = "Cấu hình N6, tìm kiếm N5, bộ ghi phiên, sinh kiểu và hằng TS, CI, công cụ kiểm"
+D = "Mô-đun M1–M10 theo phiếu; trước S4: dữ liệu mẫu, bản giả, gallery màn hình"
+TL = "Tài liệu, hợp đồng, DDL: đổi qua PR riêng, người duyệt quyết"
+
+[thu_muc]
+"crates/lilikan-core/src/chung" = { chu = "n1", lan = "A" }
+"crates/lilikan-core/src/hop_dong" = { chu = "TL", lan = "TL" }
+"crates/lilikan-core/src/nen/n1_kho" = { chu = "n1", lan = "A" }
+"crates/lilikan-core/src/nen/n2_thu_vien" = { chu = "n2", lan = "A" }
+"crates/lilikan-core/src/nen/n3_soan_thao" = { chu = "n3", lan = "A" }
+"crates/lilikan-core/src/nen/n4_phien_ban" = { chu = "n4", lan = "A" }
+"crates/lilikan-core/src/nen/n5_tim_kiem" = { chu = "n5", lan = "C" }
+"crates/lilikan-core/src/nen/n6_khung" = { chu = "n6", lan = "C" }
+"crates/lilikan-core/src/mo_dun/m01_idea" = { chu = "m01_idea", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m02_wiki" = { chu = "m02_wiki", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m03_rel" = { chu = "m03_rel", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m04_tl" = { chu = "m04_tl", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m05_cal" = { chu = "m05_cal", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m06_prop" = { chu = "m06_prop", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m07_moc" = { chu = "m07_moc", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m08_journey" = { chu = "m08_journey", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m09_pub" = { chu = "m09_pub", lan = "D" }
+"crates/lilikan-core/src/mo_dun/m10_tr" = { chu = "m10_tr", lan = "D" }
+"src-tauri" = { chu = "n6", lan = "B" }
+"app" = { chu = "n6", lan = "B" }
+"app/src/lib/types/gen" = { chu = "TL", lan = "C", sinh_tu_dong = true }
+"tools" = { chu = "TL", lan = "C" }
+".github" = { chu = "TL", lan = "C" }
+"docs" = { chu = "TL", lan = "TL" }

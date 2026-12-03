@@ -1,0 +1,58 @@
+# Lilikan · Phiếu việc
+
+- **Tạo lúc** 2026-12-03 16:55 (UTC+07:00)
+- **Ảnh hưởng đến** [SO_HUU.toml](../../SO_HUU.toml) (làn), [quy trình phiếu](../quy-trinh/phieu-viec.md); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §4 bước 0–4 và [Chia nhóm lưu trữ](../phat-trien/Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) §11 S0–S4 được chia thành các phiếu dưới.
+- **Bản sửa của** Không có.
+
+Đợt đầu: 17 phiếu đưa dự án tới **bước 4 (luồng viết thật)**. Người nhận đổi cột Trạng thái và Nhận trong PR của phiếu. Phiếu `cho` chuyển `san_sang` khi mọi phiếu cần có trước đã `xong`.
+
+## Làn và người nhận gợi ý
+
+| Làn | Phạm vi | Gợi ý |
+|---|---|---|
+| A | Lõi lưu trữ Rust (N1–N4) | Một tài khoản AI làm liên tục: đây là đường găng |
+| B | Giao diện: vỏ, UI, editor, đấu luồng | Claude (đọc được canvas thiết kế) |
+| C | Cấu hình, bộ ghi phiên, tìm kiếm, sinh kiểu, CI | Một tài khoản AI |
+| D | Dữ liệu mẫu, hợp đồng đọc, sau này mô-đun M1–M10 | Tài khoản AI thứ ba hoặc thứ tư khi kích hoạt |
+
+## Danh sách
+
+| Phiếu | Kết quả | Làn | Bước | Cần có trước | Trạng thái | Nhận |
+|---|---|---|---|---|---|---|
+| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0 | A | S0 | — | san_sang | — |
+| [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) | Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến | A | S1 | P-A01 | cho | — |
+| [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | P-A02 | cho | — |
+| [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | P-A02 | cho | — |
+| [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính, khôi phục và dọn lịch sử tự động | A | S2 | P-A04 | cho | — |
+| [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | P-A02 | cho | — |
+| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | — | san_sang | — |
+| [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | P-A02 | cho | — |
+| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | P-A01 | cho | — |
+| [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | P-A04 | cho | — |
+| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | — | san_sang | — |
+| [P-B02](P-B02-bo-ui-chung.md) | Token và thành phần UI chung có catalog | B | 2 | P-B01 | cho | — |
+| [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | P-B02, P-D01 | cho | — |
+| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | P-B01 | cho | — |
+| [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | P-A03, P-A04, P-C01, P-B03, P-B04 | cho | — |
+| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | — | san_sang | — |
+| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | — | san_sang | — |
+
+## Có thể bắt đầu ngay
+
+`P-A01`, `P-C01`, `P-B01`, `P-D01`, `P-D02` không phụ thuộc nhau: năm tài khoản có thể nhận cùng lúc.
+
+```
+P-A01 ─┬─ P-A02 ─┬─ P-A03 ─────────────┐
+       │         ├─ P-A04 ─┬─ P-A05    │
+       │         │         └─ P-C04    │
+       │         ├─ P-A06              ├─ P-B05 (luồng viết)
+       │         └─ P-C02              │
+       └─ P-C03                        │
+P-C01 ─────────────────────────────────┤
+P-B01 ─┬─ P-B02 ─┬─ P-B03 ─────────────┤
+       │  P-D01 ─┘                     │
+       └─ P-B04 ───────────────────────┘
+P-D02 (độc lập, mở khóa mô-đun M3, M5, M6, M7 ở đợt sau)
+```
+
+Đợt sau (bước 5–7): sao lưu và gói, nhập xuất, mô-đun 7A–7F; viết khi đợt này gần xong để bám đúng mã thật.

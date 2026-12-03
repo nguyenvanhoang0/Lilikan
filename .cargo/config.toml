@@ -1,0 +1,4 @@
+# Hợp đồng giao tiếp v0 §1: ts-rs sinh kiểu TypeScript vào app; i64 (thời điểm *_utc_ms) xuất thành number.
+[env]
+TS_RS_EXPORT_DIR = { value = "app/src/lib/types/gen", relative = true }
+TS_RS_LARGE_INT = "number"

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · Bộ công cụ soạn thảo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #1D5FD0;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+</style>
+</helmet>
+<div style="position:relative;display:flex;height:900px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#26382c;background:#faf8f0">
+
+  <!-- điều hướng app -->
+  <nav aria-label="Điều hướng chính" style="flex:0 0 72px;background:#233d32;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px">
+    <div role="img" aria-label="Lilikan" style="position:relative;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:12px"><span style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:28px;line-height:1;color:#F3EFE3;margin-top:-2px">L</span><span aria-hidden="true" style="position:absolute;left:25px;bottom:9px;width:5px;height:5px;border-radius:50%;background:#E0AE8A"></span></div>
+    <sc-for list="{{appNav}}" as="n" hint-placeholder-count="4">
+      <button aria-label="{{n.label}}" title="{{n.label}}" aria-current="{{n.cur}}" style="{{n.style}}"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{n.path}}"></path></svg></button>
+    </sc-for>
+  </nav>
+
+  <div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;position:relative">
+    <!-- đầu P04 -->
+    <header style="flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px 0 24px;border-bottom:1px solid rgba(50,74,57,.12);background:#fffcf4">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;color:#5f6f62;white-space:nowrap"><span>Mùa gió chướng</span><span aria-hidden="true">›</span><span>Quyển 2</span><span aria-hidden="true">›</span><strong style="color:#26382c;font-size:13.5px">Chương 12 · Cầu Bến Gió</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;background:#233d32;color:#fff;font-size:11.5px;font-weight:700">✎ VI v2 · bản chính</span></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button aria-label="Tìm trong chương (Ctrl+F)" title="Tìm trong chương (Ctrl+F)" aria-pressed="{{findPressed}}" onClick="{{toggleFind}}" style="{{findBtnStyle}}"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"></path></svg></button>
+        <span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #7a887d;border-radius:99px;font-size:12.5px">Bình thường <span aria-hidden="true" style="font-size:10px">▾</span></span>
+        <button aria-label="Menu tài liệu" title="Chi tiết, lịch sử, xuất" style="width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#26382c;font-size:18px;line-height:1">⋯</button>
+      </div>
+    </header>
+
+    <!-- thanh định dạng -->
+    <div role="toolbar" aria-label="Định dạng và chèn · áp dụng cho khung đang sửa" style="flex:0 0 50px;display:flex;align-items:center;gap:4px;padding:0 14px;border-bottom:1px solid rgba(50,74,57,.12);background:#fffcf4;position:relative;z-index:6">
+      <sc-for list="{{tools}}" as="t" hint-placeholder-count="10">
+        <sc-if value="{{t.isSep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:1px;height:22px;background:rgba(50,74,57,.16);margin:0 6px"></span></sc-if>
+        <sc-if value="{{t.isSpring}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:1 1 auto"></span></sc-if>
+        <sc-if value="{{t.isBtn}}" hint-placeholder-val="{{ true }}">
+          <div style="position:relative">
+            <sc-if value="{{t.toggle}}" hint-placeholder-val="{{ false }}"><button aria-label="{{t.label}}" title="{{t.tip}}" aria-pressed="{{t.pressed}}" aria-disabled="{{t.disabled}}" onClick="{{t.go}}" style="{{t.style}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="{{t.path}}"></path></svg></button></sc-if>
+            <sc-if value="{{t.plain}}" hint-placeholder-val="{{ true }}"><button aria-label="{{t.label}}" title="{{t.tip}}" aria-disabled="{{t.disabled}}" aria-haspopup="{{t.haspop}}" aria-expanded="{{t.expanded}}" onClick="{{t.go}}" style="{{t.style}}"><sc-if value="{{t.hasIcon}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="{{t.path}}"></path></svg></sc-if><sc-if value="{{t.showText}}" hint-placeholder-val="{{ false }}"><span>{{t.text}}</span></sc-if><sc-if value="{{t.caret}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-size:9px;opacity:.8">▾</span></sc-if></button></sc-if>
+
+            <!-- menu kiểu đoạn -->
+            <sc-if value="{{t.popPara}}" hint-placeholder-val="{{ false }}">
+              <div role="menu" aria-label="Kiểu đoạn" style="{{popPara}}">
+                <sc-for list="{{paraMenu}}" as="pm" hint-placeholder-count="6"><button role="menuitemradio" aria-checked="{{pm.checked}}" onClick="{{pm.go}}" style="{{pm.style}}"><span aria-hidden="true" style="width:14px;color:#3E6B56">{{pm.mark}}</span><span style="{{pm.sample}}">{{pm.label}}</span><span style="margin-left:auto;font-size:11.5px;color:#5f6f62">{{pm.hint}}</span></button></sc-for>
+              </div>
+            </sc-if>
+            <!-- menu chèn -->
+            <sc-if value="{{t.popInsert}}" hint-placeholder-val="{{ false }}">
+              <div role="menu" aria-label="Chèn" style="{{popIns}}">
+                <sc-for list="{{insertMenu}}" as="im" hint-placeholder-count="5"><button role="menuitem" onClick="{{im.go}}" style="{{menuItem}}"><span aria-hidden="true" style="{{im.iconBox}}">{{im.glyph}}</span><span style="display:flex;flex-direction:column;gap:1px;text-align:left"><span>{{im.label}}</span><span style="font-size:11.5px;color:#5f6f62">{{im.sub}}</span></span><span style="margin-left:auto;font-size:11.5px;color:#5f6f62">{{im.hint}}</span></button></sc-for>
+                <div style="border-top:1px solid rgba(50,74,57,.12);margin:6px 4px 0;padding:10px 6px 4px">
+                  <div style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#5f6f62;font-weight:600;margin-bottom:8px">Ký hiệu đã ghim</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{symbols}}" as="y" hint-placeholder-count="8"><button aria-label="{{y.aria}}" title="{{y.name}}" onClick="{{y.go}}" style="width:34px;height:34px;border:1px solid #7a887d;border-radius:8px;background:#fffcf4;color:#26382c;font-family:'Source Serif 4',Georgia,serif;font-size:17px">{{y.c}}</button></sc-for><button onClick="{{symMore}}" style="height:34px;padding:0 10px;border:1px dashed #7a887d;border-radius:8px;background:transparent;color:#26382c;font-size:12px">Tất cả ký hiệu…</button></div>
+                </div>
+              </div>
+            </sc-if>
+            <!-- menu thêm -->
+            <sc-if value="{{t.popMore}}" hint-placeholder-val="{{ false }}">
+              <div role="menu" aria-label="Thêm công cụ" style="{{popMoreSt}}">
+                <sc-for list="{{moreGroups}}" as="g" hint-placeholder-count="3">
+                  <div style="padding:8px 8px 2px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#5f6f62;font-weight:600">{{g.title}}</div>
+                  <sc-for list="{{g.items}}" as="mi" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:2px">
+                      <button role="menuitem" aria-disabled="{{mi.disabled}}" onClick="{{mi.go}}" style="{{mi.style}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="{{mi.path}}"></path></svg><span style="display:flex;flex-direction:column;gap:1px;text-align:left;min-width:0"><span>{{mi.label}}</span><sc-if value="{{mi.hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#9a5a36">{{mi.note}}</span></sc-if></span><span style="margin-left:auto;font-size:11.5px;color:#5f6f62;white-space:nowrap">{{mi.hint}}</span></button>
+                      <sc-if value="{{mi.pinnable}}" hint-placeholder-val="{{ true }}"><button aria-label="{{mi.pinLabel}}" title="{{mi.pinLabel}}" aria-pressed="{{mi.pinned}}" onClick="{{mi.pin}}" style="{{mi.pinStyle}}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="{{mi.pinIcon}}"><path d="M9 3h6l-1 6.5 3.5 3.5h-11L10 9.5 9 3ZM12 13v8"></path></svg></button></sc-if>
+                    </div>
+                  </sc-for>
+                </sc-for>
+                <div style="border-top:1px solid rgba(50,74,57,.12);margin:8px 4px 0;padding:10px 6px 4px;display:flex;flex-direction:column;gap:8px">
+                  <button onClick="{{openAdv}}" style="display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:1px solid #3E6B56;border-radius:10px;background:#e9eee5;color:#233d32;font-size:13px;font-weight:600"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg>Công cụ nâng cao…<span style="margin-left:auto;font-weight:400;font-size:11.5px">Ctrl+Shift+P</span></button>
+                  <span style="font-size:11.5px;color:#5f6f62">Ghim để đưa lệnh lên thanh · lưu trên máy này</span>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </sc-for>
+      <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}">
+        <span style="display:inline-flex;align-items:center;gap:8px;margin-left:8px;font-size:12.5px;color:#5f6f62;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Khung đang khóa<button onClick="{{unlock}}" style="height:30px;padding:0 10px;border:1px solid #3E6B56;border-radius:8px;background:#fffcf4;color:#233d32;font-size:12.5px;font-weight:600">Mở khóa để sửa</button></span>
+      </sc-if>
+      <sc-if value="{{targetShown}}" hint-placeholder-val="{{ true }}">
+        <span style="margin-left:8px;font-size:12px;color:#5f6f62;white-space:nowrap">✎ <strong style="color:#26382c;font-weight:600">Chương 12</strong></span>
+      </sc-if>
+    </div>
+
+    <!-- tìm–thay -->
+    <sc-if value="{{find}}" hint-placeholder-val="{{ false }}">
+      <div role="search" aria-label="Tìm và thay trong Chương 12" style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(50,74,57,.12);background:#f4f6ee;font-size:12.5px;flex-wrap:wrap">
+        <span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;min-width:180px;border:1px solid #7a887d;border-radius:8px;background:#fffcf4"><span style="color:#5f6f62">Tìm</span><strong style="font-weight:500">gió</strong></span>
+        <span role="status" style="min-width:150px;color:#26382c">{{findCount}}</span>
+        <button aria-label="Kết quả trước" onClick="{{findPrev}}" style="{{smallBtn}}">↑</button><button aria-label="Kết quả sau" onClick="{{findNext}}" style="{{smallBtn}}">↓</button>
+        <span aria-hidden="true" style="width:1px;height:20px;background:rgba(50,74,57,.16)"></span>
+        <span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;min-width:150px;border:1px solid #7a887d;border-radius:8px;background:#fffcf4"><span style="color:#5f6f62">Thay bằng</span><strong style="font-weight:500">gió chướng</strong></span>
+        <button aria-disabled="{{lockedStr}}" onClick="{{replaceOne}}" style="{{findAct}}">Thay</button>
+        <button aria-disabled="{{lockedStr}}" onClick="{{replaceAll}}" style="{{findAct}}">{{replaceAllLabel}}</button>
+        <span aria-hidden="true" style="width:1px;height:20px;background:rgba(50,74,57,.16)"></span>
+        <sc-for list="{{findOpts}}" as="o" hint-placeholder-count="4"><button aria-pressed="{{o.pressed}}" aria-disabled="{{o.disabled}}" title="{{o.tip}}" onClick="{{o.go}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+        <button aria-label="Đóng tìm–thay (Esc)" onClick="{{toggleFind}}" style="{{closeFindSt}}">×</button>
+      </div>
+    </sc-if>
+
+    <!-- bàn và giấy -->
+    <div style="flex:1 1 0;min-height:0;overflow:auto;position:relative">
+      <article aria-label="Bản thảo Chương 12" lang="vi" style="{{paperStyle}}">
+        <span aria-hidden="true" style="position:absolute;left:36px;top:28px;bottom:28px;width:1px;background:rgba(191,160,135,.32)"></span>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.21em;text-transform:uppercase;color:#5f6f62;font-weight:600"><span aria-hidden="true" style="width:23px;height:1px;background:#cc875e"></span>Quyển 2 · Chương 12</div>
+        <h1 style="margin:10px 0 6px;font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:35px;letter-spacing:-.02em;color:#233d32">Cầu Bến Gió</h1>
+        <p style="{{subStyle}}">{{subText}}</p>
+        <sc-for list="{{paras}}" as="p" hint-placeholder-count="5">
+          <sc-if value="{{p.isBreak}}" hint-placeholder-val="{{ false }}"><div role="separator" aria-label="Dấu phân cảnh" style="text-align:center;margin:14px 0;color:#9a5a36;font-family:'Source Serif 4',Georgia,serif;font-size:18px;letter-spacing:.6em">✦ ✦ ✦</div></sc-if>
+          <sc-if value="{{p.isText}}" hint-placeholder-val="{{ true }}"><p style="{{p.style}}"><sc-for list="{{p.parts}}" as="s" hint-placeholder-count="3"><span style="{{s.style}}">{{s.t}}</span></sc-for></p></sc-if>
+        </sc-for>
+        <div style="display:flex;justify-content:space-between;margin-top:30px;padding-top:14px;border-top:1px solid rgba(50,74,57,.12);font-family:Georgia,serif;font-style:italic;font-size:11.5px;color:#5f6f62"><span>Lilikan · Chương 12</span><span>12 / 31 chương</span></div>
+
+        <!-- thanh nổi vùng chọn -->
+        <sc-if value="{{selBar}}" hint-placeholder-val="{{ true }}">
+          <div role="toolbar" aria-label="Công cụ cho vùng chọn" style="position:absolute;top:142px;left:190px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:#233d32;color:#fff;box-shadow:0 10px 30px rgba(20,35,28,.28);z-index:4">
+            <sc-for list="{{selTools}}" as="sb" hint-placeholder-count="5">
+              <sc-if value="{{sb.isSep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:1px;height:20px;background:rgba(255,255,255,.22);margin:0 4px"></span></sc-if>
+              <sc-if value="{{sb.isBtn}}" hint-placeholder-val="{{ true }}"><div style="position:relative"><button title="{{sb.tip}}" onClick="{{sb.go}}" style="{{sb.style}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="{{sb.path}}"></path></svg><span>{{sb.label}}</span></button>
+                <sc-if value="{{sb.popWrap}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Bao vùng chọn" style="position:absolute;top:calc(100% + 8px);left:0;width:210px;padding:6px;border-radius:12px;background:#fffcf4;color:#26382c;border:1px solid rgba(50,74,57,.16);box-shadow:0 18px 50px rgba(30,45,38,.2)"><sc-for list="{{wraps}}" as="w" hint-placeholder-count="5"><button role="menuitem" onClick="{{w.go}}" style="{{menuItem}}"><span>{{w.label}}</span><span style="margin-left:auto;font-family:'Source Serif 4',Georgia,serif;font-size:15px;color:#5f6f62">{{w.demo}}</span></button></sc-for></div></sc-if>
+              </div></sc-if>
+            </sc-for>
+          </div>
+        </sc-if>
+      </article>
+
+      <!-- bảng xem thử trạng thái -->
+      <div style="position:absolute;left:16px;bottom:14px;width:300px;border-radius:14px;background:rgba(255,252,244,.96);border:1px solid rgba(50,74,57,.2);box-shadow:0 10px 28px rgba(30,45,38,.12);z-index:5">
+        <button aria-expanded="{{dockStr}}" onClick="{{toggleDock}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 14px;border:0;background:transparent;color:#26382c;font-size:12.5px;font-weight:600">Xem thử trạng thái <span aria-hidden="true" style="font-size:10px">{{dockCaret}}</span></button>
+        <sc-if value="{{dock}}" hint-placeholder-val="{{ true }}">
+          <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;font-size:12px">
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="color:#5f6f62">Mức công cụ của Quyển (từ Công cụ và kiểm tra)</span>
+              <div role="radiogroup" aria-label="Mức công cụ" style="display:flex;gap:2px;padding:3px;border:1px solid #7a887d;border-radius:10px"><sc-for list="{{levels}}" as="lv" hint-placeholder-count="2"><button role="radio" aria-checked="{{lv.checked}}" onClick="{{lv.go}}" style="{{lv.style}}">{{lv.label}}</button></sc-for></div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{demoChips}}" as="dc" hint-placeholder-count="5"><button aria-pressed="{{dc.pressed}}" onClick="{{dc.go}}" style="{{dc.style}}">{{dc.label}}</button></sc-for></div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <footer role="status" style="flex:0 0 32px;display:flex;align-items:center;gap:20px;padding:0 20px;border-top:1px solid rgba(50,74,57,.12);background:#fffcf4;font-size:12.5px;color:#5f6f62">
+      <span style="display:inline-flex;align-items:center;gap:6px;color:#3E6B56"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#3E6B56"></span>Đã lưu trên máy · 11:42</span>
+      <span><strong style="color:#26382c">1.284</strong> tiếng</span><span>Đoạn 1 / 14</span><span>Tiếng Việt</span>
+      <span style="margin-left:auto">{{levelNote}}</span>
+    </footer>
+
+    <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;left:50%;bottom:48px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:12px;background:#233d32;color:#fff;font-size:13px;box-shadow:0 12px 32px rgba(20,35,28,.3);z-index:9;white-space:nowrap">{{toast}}<button onClick="{{clearToast}}" style="height:26px;padding:0 8px;border:1px solid rgba(255,255,255,.35);border-radius:7px;background:transparent;color:#fff;font-size:12px">Đóng</button></div>
+    </sc-if>
+  </div>
+
+  <!-- cột công cụ -->
+  <sc-if value="{{panelOpen}}" hint-placeholder-val="{{ true }}">
+    <aside aria-label="{{panelTitle}}" style="flex:0 0 312px;display:flex;flex-direction:column;background:#fffcf4;border-left:1px solid rgba(50,74,57,.12)">
+      <div style="flex:none;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 16px 12px 20px;border-bottom:1px solid rgba(50,74,57,.12)">
+        <div><div style="font-size:10.5px;letter-spacing:.21em;text-transform:uppercase;color:#5f6f62;font-weight:600">Công cụ viết · {{panelLevel}}</div><h2 style="margin:4px 0 0;font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:24px;color:#233d32">{{panelTitle}}</h2></div>
+        <button aria-label="Thu cột công cụ" onClick="{{closePanel}}" style="width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#5f6f62;font-size:16px">×</button>
+      </div>
+      <div style="flex:1;overflow:auto;padding:14px 16px 20px 20px;display:flex;flex-direction:column;gap:14px">
+        <sc-for list="{{panelBlocks}}" as="pb" hint-placeholder-count="3">
+          <section style="display:flex;flex-direction:column;gap:0">
+            <sc-if value="{{pb.hasHead}}" hint-placeholder-val="{{ true }}"><h3 style="margin:0 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5f6f62;font-weight:600">{{pb.head}}</h3></sc-if>
+            <sc-for list="{{pb.rows}}" as="r" hint-placeholder-count="3">
+              <button onClick="{{r.go}}" style="{{r.style}}"><span style="display:flex;justify-content:space-between;gap:10px;width:100%"><span style="{{r.labelStyle}}">{{r.label}}</span><span style="font-size:12px;color:#5f6f62;white-space:nowrap">{{r.meta}}</span></span><sc-if value="{{r.hasBar}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display:block;width:100%;height:6px;border-radius:3px;background:#e9eee5"><span style="{{r.bar}}"></span></span></sc-if><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:1.5;color:#5f6f62;text-align:left">{{r.sub}}</span></sc-if></button>
+            </sc-for>
+            <sc-if value="{{pb.locked}}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1.5px dashed #7a887d;border-radius:10px;font-size:12.5px;line-height:1.5;color:#5f6f62"><span><strong style="color:#26382c">Nâng cao · chưa bật cho Quyển 2.</strong> {{pb.lockText}}</span><button onClick="{{previewAdv}}" style="align-self:flex-start;height:30px;padding:0 10px;border:1px solid #3E6B56;border-radius:8px;background:#fffcf4;color:#233d32;font-size:12.5px;font-weight:600">Xem trước và bật…</button></div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
+    </aside>
+  </sc-if>
+  <aside aria-label="Thanh công cụ của Soạn thảo" style="flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:#f2f4ec;border-left:1px solid rgba(50,74,57,.12)">
+    <sc-for list="{{rail}}" as="rl" hint-placeholder-count="6">
+      <sc-if value="{{rl.isSep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:1 1 auto"></span></sc-if>
+      <sc-if value="{{rl.isBtn}}" hint-placeholder-val="{{ true }}"><button aria-label="{{rl.label}}" title="{{rl.label}}" aria-pressed="{{rl.pressed}}" onClick="{{rl.go}}" style="{{rl.style}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{rl.path}}"></path></svg><sc-if value="{{rl.badge}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#9a5a36;color:#fff;font-size:10px;font-weight:700;line-height:16px">{{rl.badgeText}}</span></sc-if></button></sc-if>
+    </sc-for>
+  </aside>
+
+  <!-- công cụ nâng cao -->
+  <sc-if value="{{adv}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(22,32,27,.42);display:flex;align-items:center;justify-content:center;z-index:20">
+      <div role="dialog" aria-modal="true" aria-label="Công cụ nâng cao" style="width:980px;max-height:820px;overflow:auto;background:#fffcf4;border:1px solid rgba(159,180,152,.32);border-radius:6px;box-shadow:0 22px 66px rgba(20,35,28,.25);padding:34px 40px 28px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px">
+          <div><div style="display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.21em;text-transform:uppercase;color:#5f6f62;font-weight:600"><span aria-hidden="true" style="width:23px;height:1px;background:#cc875e"></span>Soạn thảo · công cụ theo phạm vi</div>
+            <h2 style="margin:8px 0 4px;font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:32px;color:#233d32">Công cụ nâng cao</h2>
+            <p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:15px;color:#5f6f62">Quyển 2 · {{advScope}}</p></div>
+          <button aria-label="Đóng" onClick="{{closeAdv}}" style="width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#5f6f62;font-size:18px">×</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px">
+          <sc-for list="{{advCards}}" as="c" hint-placeholder-count="9">
+            <button aria-disabled="{{c.disabled}}" aria-label="{{c.aria}}" onClick="{{c.go}}" style="{{c.box}}">
+              <span style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:34px;height:34px;border-radius:9px;background:#e9eee5;color:#233d32;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="{{c.path}}"></path></svg></span><strong style="font-size:14.5px">{{c.title}}</strong></span>
+              <span style="font-size:12.5px;line-height:1.5;color:#26382c"><span style="color:#5f6f62">Cơ bản · </span>{{c.basic}}</span>
+              <span style="font-size:12.5px;line-height:1.5;color:#26382c"><span style="color:#5f6f62">Nâng cao · </span>{{c.advd}}</span>
+              <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;width:100%">
+                <span style="{{c.chip}}">{{c.status}}</span>
+                <span style="{{c.actStyle}}">{{c.act}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(50,74,57,.12)">
+          <span style="font-size:12.5px;color:#5f6f62">Bật Nâng cao qua bước xem trước ở Công cụ và kiểm tra.</span>
+          <div style="display:flex;gap:8px"><button onClick="{{closeAdv}}" style="height:38px;padding:0 14px;border:1px solid #7a887d;border-radius:10px;background:#fffcf4;color:#26382c;font-size:13px">Đóng</button><button onClick="{{goConfig}}" style="height:38px;padding:0 16px;border:0;border-radius:10px;background:#233d32;color:#fff;font-size:13px;font-weight:600">Mở Công cụ và kiểm tra</button></div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pop: null, adv: false, panel: 'stats', level: 'basic', modules: true, locked: false, sel: true, narrow: false, find: false,
+      pins: ['underline'], para: 'p', bold: false, italic: false, wrap: null, toast: '', dock: true,
+      fo: { nodau: false, whole: false, kase: false }, fi: 1 };
+  }
+  renderVals() {
+    const st = this.state;
+    const adv = st.level === 'adv', mod = st.modules, lk = st.locked, nar = st.narrow;
+    const P = {
+      undo: 'M8 8H4V4M4 8c4-5 12-4 15 1 3 5-.5 11-6.5 11H10', redo: 'M16 8h4V4M20 8C16 3 8 4 5 9c-3 5 .5 11 6.5 11H14',
+      bold: 'M6 4h7a4 4 0 0 1 0 8H6Zm0 8h8a4 4 0 0 1 0 8H6Z', italic: 'M11 4h8M5 20h8M15 4 9 20',
+      underline: 'M7 4v7a5 5 0 0 0 10 0V4M5 21h14', strike: 'M5 12h14M16 6.5C15 5 13.6 4.5 12 4.5c-2.5 0-4 1.3-4 3.2 0 1.4.8 2.4 2.6 3M8 17.2c1 1.6 2.5 2.3 4.3 2.3 2.6 0 4.2-1.4 4.2-3.4 0-.7-.2-1.3-.5-1.8',
+      clear: 'M6 4h12M12 4l-3 16M15 13l6 6M21 13l-6 6', list: 'M9 6h12M9 12h12M9 18h12M4.5 6h.01M4.5 12h.01M4.5 18h.01', olist: 'M10 6h11M10 12h11M10 18h11M4 4.5h1.5V9M4 9h3M4 14.5c.6-.6 2.8-.8 2.8.9 0 1.1-2.8 2.1-2.8 3.6h3',
+      quote: 'M6 17c-1.5 0-2.5-1-2.5-3 0-3 2-6 5-7.5M15 17c-1.5 0-2.5-1-2.5-3 0-3 2-6 5-7.5', link: 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1',
+      insert: 'M12 5v14M5 12h14', note: 'M5 4h14v12l-4 4H5ZM15 20v-4h4M9 9h6M9 13h4', idea: 'M9 18h6M10 21h4M8 14c-1.2-1-2-2.5-2-4.5a6 6 0 0 1 12 0c0 2-.8 3.5-2 4.5-.8.8-1 1.6-1 2.5H9c0-.9-.2-1.7-1-2.5Z',
+      scene: 'M12 3v18M5 8l7-5 7 5M7 21h10', wiki: 'M12 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM10 8l-3 8m7-8 3 8M8 19h8',
+      search: 'M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z', replace: 'M4 7h11l-3-3M20 17H9l3 3M4 7v3M20 17v-3',
+      focus: 'M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5', two: 'M3 5h8v14H3zM13 5h8v14h-8z', toc: 'M4 6h16M4 11h11M4 16h16M4 21h8', type: 'M4 7V5h16v2M12 5v14M9 19h6',
+      chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', check: 'm5 12.5 4.2 4.2L19 7', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', more: 'M5 12h.01M12 12h.01M19 12h.01',
+      time: 'M4 6h9M4 12h16M4 18h7M17 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM15 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', hist: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+      lang: 'M3 5h12M9 3v2M5 5c1 4 4 7 8 8M13 5c-1 4-4 7-8 9M14 21l4-9 4 9M15.5 18h5', ai: 'M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8ZM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z',
+      lib: 'M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20', pen: 'm4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4', gear: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8',
+      symbol: 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4',
+    };
+    const say = (t) => this.setState({ toast: t, pop: null });
+    const blocked = () => say('Khung đang khóa · Mở khóa để sửa trước khi định dạng hoặc chèn');
+    const W = (fn) => () => (lk ? blocked() : fn());
+    const popToggle = (k) => () => this.setState({ pop: st.pop === k ? null : k });
+
+    // ----- danh mục lệnh -----
+    const CMD = {
+      underline: { label: 'Gạch chân', hint: 'Ctrl+U', path: P.underline, write: true },
+      strike: { label: 'Gạch ngang', hint: '', path: P.strike, write: true },
+      clear: { label: 'Xóa định dạng', hint: '', path: P.clear, write: true },
+      list: { label: 'Danh sách', hint: 'Ctrl+Shift+8', path: P.list, write: true },
+      olist: { label: 'Danh sách đánh số', hint: 'Ctrl+Shift+7', path: P.olist, write: true },
+      link: { label: 'Liên kết', hint: 'Ctrl+K', path: P.link, write: true },
+      find: { label: 'Tìm và thay', hint: 'Ctrl+H', path: P.replace, write: false },
+      wikilink: { label: 'Liên kết Wiki cho vùng chọn', hint: 'Ctrl+Shift+K', path: P.wiki, write: true, needMod: true },
+      check: { label: 'Kiểm tra trong lúc viết', hint: '', path: P.check, write: false },
+      focus: { label: 'Tập trung', hint: 'F11', path: P.focus, write: false },
+      two: { label: 'Hai trang giấy', hint: '', path: P.two, write: false },
+      toc: { label: 'Mục lục theo tiêu đề / cảnh', hint: 'Ctrl+Shift+O', path: P.toc, write: false },
+      display: { label: 'Hiển thị trang', hint: 'Phông · cỡ · dòng · rộng', path: P.type, write: false },
+    };
+    const runCmd = (k) => {
+      const c = CMD[k];
+      if (c.write && lk) return blocked();
+      if (c.needMod && !mod) return say('Wiki chưa được giao cho Quyển này');
+      if (k === 'find') return this.setState({ find: true, pop: null });
+      if (k === 'toc') return this.setState({ panel: 'toc', pop: null });
+      if (k === 'check') return this.setState({ panel: 'check', pop: null });
+      if (k === 'wikilink') return this.setState({ panel: 'wiki', pop: null, toast: 'Chọn hồ sơ cho “tiếng tre gõ vào nhau” ở cột Wiki · chưa lưu cho tới khi xác nhận' });
+      say(c.label + (c.write ? ' · đã áp cho vùng chọn · Ctrl+Z để hoàn tác' : ' · mở'));
+    };
+    const pinned = st.pins.filter(k => CMD[k]);
+
+    // ----- thanh định dạng -----
+    const baseBtn = (on, dis, wide) => 'display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;' + (wide ? 'padding:0 10px;' : 'width:34px;') + 'border:0;border-radius:8px;font-size:13px;white-space:nowrap;color:' + (on ? '#fff' : '#26382c') + ';background:' + (on ? '#3E6B56' : 'transparent') + ';opacity:' + (dis ? '.42' : '1');
+    const btn = (o) => Object.assign({ isBtn: true, isSep: false, isSpring: false, toggle: false, plain: true, hasIcon: true, showText: false, caret: false, text: '', haspop: 'false', expanded: 'false', disabled: 'false', pressed: 'false', popPara: false, popInsert: false, popMore: false, tip: o.label }, o);
+    const SEP = { isSep: true, isBtn: false, isSpring: false };
+    const PARA = { p: 'Đoạn thường', h1: 'Tiêu đề 1', h2: 'Tiêu đề 2', thought: 'Suy nghĩ', quote: 'Trích dẫn', letter: 'Thư', poem: 'Thơ' };
+    const tools = [
+      btn({ label: 'Hoàn tác', tip: 'Hoàn tác (Ctrl+Z)', path: P.undo, disabled: lk ? 'true' : 'false', style: baseBtn(false, lk), go: W(() => say('Đã hoàn tác: định dạng nghiêng · Ctrl+Y để làm lại')) }),
+      btn({ label: 'Làm lại', tip: 'Làm lại (Ctrl+Y)', path: P.redo, disabled: lk ? 'true' : 'false', style: baseBtn(false, lk), go: W(() => say('Không còn bước để làm lại')) }),
+      SEP,
+      btn({ label: 'Kiểu đoạn: ' + PARA[st.para], tip: 'Kiểu đoạn', hasIcon: false, path: '', showText: true, text: PARA[st.para], caret: true, haspop: 'menu', expanded: st.pop === 'para' ? 'true' : 'false', disabled: lk ? 'true' : 'false',
+        style: baseBtn(false, lk, true) + ';min-width:' + (nar ? 104 : 128) + 'px;justify-content:space-between;border:1px solid #7a887d;height:32px', popPara: st.pop === 'para', go: W(popToggle('para')) }),
+      btn({ toggle: true, plain: false, label: 'Đậm', tip: 'Đậm (Ctrl+B)', path: P.bold, pressed: st.bold ? 'true' : 'false', disabled: lk ? 'true' : 'false', style: baseBtn(st.bold, lk), go: W(() => this.setState({ bold: !st.bold, pop: null })) }),
+      btn({ toggle: true, plain: false, label: 'Nghiêng', tip: 'Nghiêng (Ctrl+I)', path: P.italic, pressed: st.italic ? 'true' : 'false', disabled: lk ? 'true' : 'false', style: baseBtn(st.italic, lk), go: W(() => this.setState({ italic: !st.italic, pop: null })) }),
+    ];
+    if (!nar) pinned.forEach(k => tools.push(btn({ label: CMD[k].label, tip: CMD[k].label + (CMD[k].hint ? ' (' + CMD[k].hint + ')' : '') + ' · đã ghim', path: CMD[k].path, disabled: (CMD[k].write && lk) ? 'true' : 'false', style: baseBtn(false, CMD[k].write && lk), go: () => runCmd(k) })));
+    tools.push(SEP);
+    tools.push(btn({ label: 'Chèn', tip: 'Chèn dấu phân cảnh, ký hiệu, liên kết, bảng, ảnh', path: P.insert, showText: !nar, text: 'Chèn', caret: true, haspop: 'menu', expanded: st.pop === 'insert' ? 'true' : 'false', disabled: lk ? 'true' : 'false', style: baseBtn(false, lk, !nar), popInsert: st.pop === 'insert', go: W(popToggle('insert')) }));
+    if (mod && !nar) {
+      tools.push(btn({ label: 'Ghi chú', tip: 'Gắn ghi chú vào đoạn', path: P.note, showText: true, text: 'Ghi chú', style: baseBtn(false, false, true), go: () => this.setState({ panel: 'notes', pop: null, toast: 'Ghi chú mới gắn vào đoạn 1 · nhập ở cột phải' }) }));
+      tools.push(btn({ label: 'Ý tưởng', tip: 'Ghi ý nhanh (Alt+I)', path: P.idea, showText: true, text: 'Ý tưởng', style: baseBtn(false, false, true), go: () => say('Ghi ý nhanh · khung nhỏ mở cạnh con trỏ, Enter để lưu') }));
+      tools.push(btn({ label: 'Gắn cảnh', tip: adv ? 'Gắn đoạn vào cảnh' : 'Gắn cảnh · cần Dàn ý nâng cao', path: P.scene, showText: true, text: 'Cảnh', disabled: adv ? 'false' : 'true', style: baseBtn(false, !adv, true), go: () => (adv ? say('Chọn cảnh trong Dàn ý · đoạn 1–3 sẽ thuộc “Đầu cầu”') : this.setState({ panel: 'toc', pop: null, toast: 'Gắn cảnh thuộc Dàn ý nâng cao · xem ở cột Mục lục' })) }));
+    }
+    tools.push({ isSpring: true, isSep: false, isBtn: false });
+    tools.push(btn({ label: 'Thêm công cụ', tip: 'Thêm công cụ và công cụ nâng cao', path: P.more, showText: !nar, text: 'Thêm', caret: true, haspop: 'menu', expanded: st.pop === 'more' ? 'true' : 'false', style: baseBtn(st.pop === 'more', false, !nar) + (st.pop === 'more' ? '' : ';border:1px solid #7a887d;height:32px'), popMore: st.pop === 'more', go: popToggle('more') }));
+
+    const menuItem = 'width:100%;display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:#26382c;font-size:13px;text-align:left';
+    const paraMenu = Object.keys(PARA).map(k => ({ label: PARA[k], checked: st.para === k ? 'true' : 'false', mark: st.para === k ? '✓' : '',
+      hint: { p: 'mặc định', h1: 'vào mục lục', h2: 'vào mục lục', thought: 'nghiêng', quote: 'thụt lề', letter: 'giữ xuống dòng', poem: 'giữ xuống dòng' }[k],
+      sample: { p: '', h1: "font-family:'Source Serif 4',Georgia,serif;font-size:17px", h2: "font-family:'Source Serif 4',Georgia,serif;font-size:15px", thought: 'font-style:italic', quote: 'padding-left:8px;border-left:2px solid #a5b3a1', letter: "font-family:'Source Serif 4',Georgia,serif", poem: "font-family:'Source Serif 4',Georgia,serif;font-style:italic" }[k],
+      style: menuItem + (st.para === k ? ';background:#e9eee5;font-weight:600' : ''),
+      go: () => this.setState({ para: k, pop: null }) }));
+    const ins = (glyph, label, sub, hint, msg, extra) => Object.assign({ glyph, label, sub, hint, iconBox: 'flex:none;width:30px;height:30px;border-radius:8px;background:#e9eee5;display:grid;place-items:center;font-family:\'Source Serif 4\',Georgia,serif;font-size:16px;color:#233d32', go: () => say(msg) }, extra || {});
+    const insertMenu = [
+      ins('✦', 'Dấu phân cảnh', 'Điều hướng được trong Mục lục', ':canh:', 'Đã chèn dấu phân cảnh sau đoạn 2 · Ctrl+Z để hoàn tác'),
+      ins('↗', 'Liên kết', 'Tới trang web hoặc Doc khác', 'Ctrl+K', 'Nhập địa chỉ hoặc tìm Doc · liên kết áp cho vùng chọn'),
+      ins('▦', 'Bảng', 'Hàng / cột đơn giản', '', 'Bảng 2 × 3 · Tab để sang ô kế, thêm hoặc xóa hàng trong menu ô'),
+      ins('▣', 'Ảnh từ tệp', 'Giữ trong dự án, có mô tả thay thế', '', 'Mở hộp chọn tệp của Windows · ảnh được chép vào dự án'),
+    ];
+    if (mod) insertMenu.push(ins('◎', 'Tham chiếu Wiki', 'Chèn tên đã duyệt, tác giả xác nhận', '@', 'Gõ tên hoặc bí danh · chọn đúng hồ sơ nếu trùng tên', { go: () => (lk ? blocked() : this.setState({ panel: 'wiki', pop: null })) }));
+    const SYM = [['…', 'dấu ba chấm'], ['—', 'gạch dài'], ['→', 'mũi tên'], ['✦', 'sao bốn cánh'], ['“', 'ngoặc kép mở'], ['”', 'ngoặc kép đóng'], ['«', 'ngoặc góc mở'], ['»', 'ngoặc góc đóng']];
+    const symbols = SYM.map(([c, name]) => ({ c, name, aria: 'Chèn ' + name, go: () => say('Đã chèn “' + c + '” · ' + name) }));
+
+    const item = (k) => {
+      const c = CMD[k], dis = (c.write && lk) || (c.needMod && !mod), isPinned = st.pins.indexOf(k) >= 0, pinnable = k !== 'display';
+      return { label: c.label, hint: c.hint, path: c.path, disabled: dis ? 'true' : 'false', hasNote: !!(c.needMod && !mod) || (k === 'two'), note: (c.needMod && !mod) ? 'Cần Wiki trong Quyển này' : 'Cùng một Doc · preset thử sau V1',
+        style: 'flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:transparent;font-size:13px;color:#26382c;opacity:' + (dis ? '.45' : '1'),
+        go: () => runCmd(k), pinnable, pinned: isPinned ? 'true' : 'false', pinIcon: 'fill:' + (isPinned ? 'currentColor' : 'none') + ';stroke:currentColor;stroke-width:1.7;stroke-linejoin:round', pinLabel: (isPinned ? 'Bỏ ghim ' : 'Ghim lên thanh: ') + c.label,
+        pinStyle: 'flex:none;width:32px;height:32px;border:0;border-radius:8px;background:' + (isPinned ? '#e9eee5' : 'transparent') + ';color:' + (isPinned ? '#233d32' : '#5f6f62'),
+        pin: () => this.setState({ pins: isPinned ? st.pins.filter(x => x !== k) : st.pins.concat([k]) }) };
+    };
+    const moreGroups = [
+      { title: 'Định dạng', items: ['underline', 'strike', 'clear', 'list', 'olist', 'link'].map(item) },
+      { title: 'Tra cứu', items: ['find', 'wikilink', 'check'].map(item) },
+      { title: 'Chế độ xem', items: ['focus', 'two', 'toc', 'display'].map(item) },
+    ];
+    if (nar) {
+      const folded = pinned.map(item);
+      if (mod) folded.push({ label: 'Ghi chú · Ý tưởng · Cảnh', hint: '', path: P.note, disabled: 'false', hasNote: true, note: 'Lệnh mô-đun thu vào vì khung hẹp', style: 'flex:1;display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:transparent;font-size:13px;color:#26382c', go: () => this.setState({ panel: 'notes', pop: null }), pinnable: false, pinLabel: '', pinned: 'false', pin: () => {}, pinStyle: '', pinIcon: '' });
+      if (folded.length) moreGroups.unshift({ title: 'Đã ghim · thu vào do khung hẹp', items: folded });
+    }
+
+    // ----- giấy -----
+    const fo = st.fo;
+    const re = new RegExp((fo.whole ? '\\b' : '') + 'gió' + (fo.whole ? '(?![\\p{L}])' : ''), fo.kase ? 'gu' : 'giu');
+    let matchNo = 0;
+    const segs = (text, base) => {
+      if (!st.find) return [{ t: text, style: base }];
+      const out = []; let last = 0; let m; const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+      while ((m = r.exec(text))) {
+        if (m.index > last) out.push({ t: text.slice(last, m.index), style: base });
+        matchNo++;
+        const cur = matchNo === st.fi;
+        out.push({ t: m[0], style: base + ';background:' + (cur ? '#E2BE5E' : '#F4E6B8') + ';border-radius:2px;' + (cur ? 'box-shadow:0 0 0 1.5px #8F5409' : '') });
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) out.push({ t: text.slice(last), style: base });
+      return out;
+    };
+    const selSt = (st.sel ? 'background:#CFE0D4;border-radius:2px;' : '') + (st.bold ? 'font-weight:600;' : '') + (st.italic ? 'font-style:italic;' : '');
+    const wikiSt = mod ? 'border-bottom:1.5px dotted #3E6B56;cursor:pointer' : '';
+    const RAW = [
+      [['Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe ', ''], ['tiếng tre gõ vào nhau', selSt], [', khô khốc như người đang đếm điều gì đó mà không muốn nói thành lời.', '']],
+      [['Cô gấp lá thư làm tư rồi nhét vào túi áo. Con đò cuối ngày vẫn chưa cập bến. Ngoài sông, gió đẩy những lớp sóng nhỏ dồn về phía cầu.', '']],
+      null,
+      [['Ông Sáu', wikiSt], [' đứng đợi ở đầu cầu từ lúc nào, không ai biết. Hạnh định hỏi, nhưng ông đã giơ tay ra hiệu im lặng. Trong tiếng gió, cô nghe có ai gọi tên mình.', '']],
+      [['Nếu cha còn sống, cha sẽ nói gì với ông?', 'font-style:italic']],
+    ];
+    const pStyle = (k) => {
+      const b = "margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:31px;color:#26382c;";
+      return b + ({ p: 'text-indent:1.7em', h1: 'font-size:26px;line-height:1.3;margin:6px 0 10px;color:#233d32', h2: 'font-size:22px;line-height:1.3;margin:6px 0 8px;color:#233d32', thought: 'text-indent:1.7em;font-style:italic', quote: 'margin:6px 0 6px 1.2em;padding-left:16px;border-left:2px solid #a5b3a1;color:#3d4f43', letter: 'margin:4px 2.2em;white-space:pre-line', poem: 'margin:4px 0 4px 3em;font-style:italic;white-space:pre-line' }[k]);
+    };
+    const paras = RAW.map((r, i) => r ? { isBreak: false, isText: true, style: i === 0 ? pStyle(st.para) : pStyle('p'), parts: [].concat(...r.map(([t, s]) => segs(t, s))) } : { isBreak: true, isText: false, style: '', parts: [] });
+    const total = matchNo;
+
+    const sb = (o) => Object.assign({ isBtn: true, isSep: false, popWrap: false, style: 'display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:12.5px;white-space:nowrap' }, o);
+    const selTools = lk ? [
+      sb({ label: 'Sao chép', tip: 'Ctrl+C', path: 'M8 8h11v12H8zM5 16V4h11', go: () => say('Đã sao chép vùng chọn') }),
+      sb({ label: 'Tìm', tip: 'Tìm vùng chọn trong chương', path: P.search, go: () => this.setState({ find: true, pop: null }) }),
+      sb({ label: 'Mở khóa', tip: 'Mở khóa để sửa (Ctrl+Shift+E)', path: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 7.5-2', go: () => this.setState({ locked: false }) }),
+    ] : [
+      sb({ label: 'Đậm', tip: 'Ctrl+B', path: P.bold, go: () => this.setState({ bold: !st.bold }) }),
+      sb({ label: 'Nghiêng', tip: 'Ctrl+I', path: P.italic, go: () => this.setState({ italic: !st.italic }) }),
+      sb({ label: 'Ngoặc', tip: 'Bao vùng chọn (Ctrl+Shift+G)', path: 'M8 4c-2 2-3 5-3 8s1 6 3 8M16 4c2 2 3 5 3 8s-1 6-3 8', popWrap: st.wrap === 'open', go: () => this.setState({ wrap: st.wrap === 'open' ? null : 'open' }) }),
+      sb({ label: 'Liên kết', tip: 'Ctrl+K', path: P.link, go: () => say('Nhập địa chỉ hoặc tìm Doc cho “tiếng tre gõ vào nhau”') }),
+    ];
+    if (!lk && mod) selTools.push({ isSep: true, isBtn: false }, sb({ label: 'Ghi chú', tip: 'Gắn ghi chú', path: P.note, go: () => this.setState({ panel: 'notes', toast: 'Ghi chú gắn vào “tiếng tre gõ vào nhau”' }) }), sb({ label: 'Wiki', tip: 'Liên kết Wiki', path: P.wiki, go: () => this.setState({ panel: 'wiki' }) }));
+    const wraps = [['Ngoặc tròn', '( … )'], ['Ngoặc vuông', '[ … ]'], ['Ngoặc kép', '“ … ”'], ['Ngoặc góc', '« … »'], ['Gạch dài', '— … —']].map(([label, demo]) => ({ label, demo, go: () => this.setState({ wrap: null, toast: 'Đã bao bằng ' + label.toLowerCase() + ' · Ctrl+Z để hoàn tác' }) }));
+
+    // ----- tìm–thay -----
+    const fBtn = (on, dis) => 'height:30px;padding:0 10px;border-radius:99px;font-size:12px;border:1px solid ' + (on ? '#3E6B56' : '#7a887d') + ';background:' + (on ? '#e9eee5' : '#fffcf4') + ';color:#26382c;font-weight:' + (on ? '600' : '400') + ';opacity:' + (dis ? '.45' : '1');
+    const findOpts = [
+      { k: 'kase', label: 'Aa', tip: 'Phân biệt hoa thường' }, { k: 'whole', label: 'Cả từ', tip: 'Khớp cả từ' }, { k: 'nodau', label: 'Không dấu', tip: 'Tìm không dấu, d = đ (P1)', p1: true },
+    ].map(o => ({ label: o.label, tip: o.tip, pressed: fo[o.k] ? 'true' : 'false', disabled: 'false', style: fBtn(fo[o.k]), go: () => this.setState({ fo: Object.assign({}, fo, { [o.k]: !fo[o.k] }), fi: 1 }) }));
+    findOpts.push({ label: 'Gần đúng · Nâng cao', tip: adv ? 'Khớp gần đúng, xem trước trước khi thay tất cả' : 'Cần Soạn thảo nâng cao', pressed: 'false', disabled: adv ? 'false' : 'true', style: fBtn(false, !adv), go: () => (adv ? say('Gần đúng: 4 kết quả, xem trước từng chỗ trước khi thay') : this.setState({ adv: true, pop: null })) });
+
+    // ----- cột công cụ -----
+    const row = (label, meta, o) => Object.assign({ label, meta, hasBar: false, hasSub: false, sub: '', bar: '', labelStyle: 'font-size:13.5px;text-align:left', style: 'display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 2px;border:0;border-bottom:1px solid rgba(50,74,57,.12);border-radius:0;background:transparent;color:#26382c;text-align:left', go: () => {} }, o || {});
+    const blk = (head, rows, o) => Object.assign({ head, hasHead: !!head, rows, locked: false, lockText: '' }, o || {});
+    const PANELS = {
+      toc: { title: 'Mục lục', blocks: [
+        blk('Theo tiêu đề và dấu cảnh', [row('Hiên nhà', 'đoạn 1–2', { go: () => say('Tới đoạn 1') }), row('✦ Đầu cầu', 'đoạn 3–4', { go: () => say('Tới dấu phân cảnh 1') })]),
+        blk(adv ? 'Cảnh · Dàn ý' : 'Cảnh · Dàn ý', adv ? [row('Cảnh 12.1 · Hiên nhà', 'Hội thoại · 2 đoạn', { hasSub: true, sub: 'Năm 11 · ngày 3, chạng vạng' }), row('Cảnh 12.2 · Đầu cầu', 'Thông tin · 2 đoạn', { hasSub: true, sub: 'Năm 11 · ngày 3, đầu đêm' })] : [], { locked: !adv, lockText: 'Gắn đoạn vào cảnh, xem mốc Timeline của cảnh.' }),
+      ] },
+      notes: { title: 'Ghi chú', blocks: [blk('Chương 12 · 3 chưa xử lý', [
+        row('Thêm mùi dầu đèn ở cảnh đầu cầu', 'đoạn 3', { go: () => say('Tới đoạn 3') }), row('Ông Sáu biết tên cha Hạnh từ khi nào?', 'Quyển 2'), row('Thống nhất “mũi ghe” / “mũi đò”', 'Truyện'),
+      ])] },
+      wiki: { title: 'Wiki trong đoạn', blocks: [
+        blk('Ứng viên theo tên đã duyệt', [row('Ông Sáu', 'Nhân vật', { hasSub: true, sub: 'Đã liên kết · Lái đò bến Cầu Gió' }), row('Bến Cầu Gió', 'Địa điểm', { hasSub: true, sub: 'Ứng viên · bấm để xem, xác nhận trước khi lưu liên kết' }), row('gió chướng', 'Thuật ngữ', { hasSub: true, sub: 'Ứng viên · trùng từ thường, bỏ qua nếu không phải thuật ngữ' })]),
+        blk('Neo theo đoạn', adv ? [row('Ông Sáu → đoạn 3', 'neo ổn định'), row('Lá thư gấp tư → đoạn 2', 'Cần gắn lại', { labelStyle: 'font-size:13.5px;color:#9a5a36' })] : [], { locked: !adv, lockText: 'Neo Wiki theo đoạn, tìm gần đúng theo cách đọc, Cần gắn lại khi mơ hồ.' }),
+      ] },
+      stats: { title: 'Thống kê', blocks: [
+        blk('Tài liệu hiện tại', [row('1.284 tiếng', '14 đoạn'), row('≈ 62 câu', 'ước tính', { hasSub: true, sub: 'Bộ tách câu tự động · có thể sai với “TS.”, “Dr.”' }), row('Câu dài nhất · 41 tiếng', 'đoạn 7', { go: () => say('Tới câu dài nhất ở đoạn 7') })]),
+        blk('Từ lặp gần nhau', [row('gió', '6 lần · 3 đoạn', { go: () => this.setState({ find: true }) }), row('cầu', '4 lần · 2 đoạn')]),
+        blk('Thành phần văn bản', adv ? ['Hội thoại|38|#3E6B56', 'Suy nghĩ|14|#678574', 'Thông tin|31|#9a5a36', 'Khác|17|#a5b3a1'].map(s => { const [n, v, c] = s.split('|'); return row(n, v + ' %', { hasBar: true, bar: 'display:block;height:6px;border-radius:3px;width:' + v + '%;background:' + c }); }).concat([row('Độ phủ', '64 % đã phân loại', { hasSub: true, sub: 'Tỷ lệ tính trên phần đã gán nhãn · 36 % chưa phân loại' })]) : [], { locked: !adv, lockText: 'Tỷ lệ hội thoại, suy nghĩ, thông tin, khác kèm độ phủ; xem theo cảnh, vùng chọn, phiên bản.' }),
+      ] },
+      check: { title: 'Kiểm tra', blocks: [
+        blk('Trong chương này', [row('2 ứng viên Wiki chưa xác nhận', 'Wiki', { go: () => this.setState({ panel: 'wiki' }) }), row('Từ lặp “gió”', '6 lần', { go: () => this.setState({ find: true }) })]),
+        blk('Rà theo quan hệ', adv ? [row('1 neo Cần gắn lại', 'Wiki'), row('Cảnh 12.2 trước mốc của cảnh 12.1?', 'Timeline · Chưa rà')] : [], { locked: !adv, lockText: 'Rà nhất quán với Wiki và Timeline, hiện mức phủ và mở Cần xử lý.' }),
+      ] },
+    };
+    const panelOpen = !!st.panel && !!PANELS[st.panel];
+    const pnl = panelOpen ? PANELS[st.panel] : { title: '', blocks: [] };
+    const railBtn = (k, label, path, badge) => ({ isBtn: true, isSep: false, label, path, pressed: st.panel === k ? 'true' : 'false', badge: !!badge, badgeText: badge || '',
+      style: 'position:relative;width:42px;height:42px;border:0;border-radius:11px;display:grid;place-items:center;color:' + (st.panel === k ? '#fff' : '#3d4f43') + ';background:' + (st.panel === k ? '#3E6B56' : 'transparent'),
+      go: () => this.setState({ panel: st.panel === k ? null : k, pop: null }) });
+    const rail = [railBtn('toc', 'Mục lục (Ctrl+Shift+O)', P.toc)];
+    if (mod) rail.push(railBtn('notes', 'Ghi chú · 3 chưa xử lý', P.note, '3'), railBtn('wiki', 'Wiki trong đoạn', P.wiki));
+    rail.push(railBtn('stats', 'Thống kê', P.chart), railBtn('check', 'Kiểm tra', P.check, '2'));
+    rail.push({ isSep: true, isBtn: false }, { isBtn: true, isSep: false, label: 'Công cụ nâng cao (Ctrl+Shift+P)', path: P.grid, pressed: st.adv ? 'true' : 'false', badge: false, badgeText: '', style: 'position:relative;width:42px;height:42px;border:1px solid #7a887d;border-radius:11px;display:grid;place-items:center;color:#233d32;background:#fffcf4', go: () => this.setState({ adv: true, pop: null }) });
+
+    // ----- công cụ nâng cao -----
+    const card = (title, path, basic, advd, kind, o) => {
+      const on = kind === 'core' || (kind === 'mod' && mod) || (kind === 'adv' && mod);
+      let status, chip, act = '', hasAct = true, go = () => {};
+      if (kind === 'later') { status = 'Sau nền V1'; chip = 'muted'; hasAct = false; }
+      else if (kind === 'mod' && !mod) { status = 'Chưa giao cho Quyển'; chip = 'muted'; act = 'Xem cách bật'; go = () => this.setState({ adv: false, toast: 'Bật mô-đun ở Công cụ và kiểm tra của Quyển 2' }); }
+      else if (adv) { status = 'Nâng cao · đang bật'; chip = 'on'; act = 'Mở'; go = () => this.setState({ adv: false, panel: (o && o.panel) || null, toast: (o && o.panel) ? '' : title + ' · mở' }); }
+      else { status = 'Cơ bản · đang dùng'; chip = 'base'; act = 'Xem trước nâng cao'; go = () => this.setState({ adv: false, toast: 'Xem trước ' + title + ' nâng cao · loại cảnh báo mới, phần dữ liệu đủ nguồn, cách rà' }); }
+      const chipCss = { on: 'background:#233d32;color:#fff', base: 'background:#e9eee5;color:#233d32', muted: 'background:transparent;color:#5f6f62;border:1px dashed rgba(50,74,57,.4)' }[chip];
+      return { title, path, basic, advd, status, act, hasAct, go, disabled: kind === 'later' ? 'true' : 'false', aria: title + ' · ' + status + (act ? ' · ' + act : ''),
+        actStyle: 'font-size:12.5px;font-weight:600;color:#233d32;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;' + (hasAct ? '' : 'display:none'),
+        chip: 'display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:600;box-sizing:border-box;' + chipCss,
+        box: 'display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:176px;padding:16px;text-align:left;font:inherit;color:#26382c;cursor:' + (kind === 'later' ? 'default' : 'pointer') + ';border:1px solid ' + (kind === 'later' ? 'rgba(50,74,57,.14)' : 'rgba(159,180,152,.5)') + ';border-radius:6px;background:' + (kind === 'later' ? '#f6f6ef' : '#fffcf4') + ';box-sizing:border-box' };
+    };
+    const advCards = [
+      card('Dàn ý và cảnh', P.toc, 'mục lục theo tiêu đề và dấu cảnh.', 'gắn đoạn vào cảnh, loại cảnh, mốc Timeline.', 'adv', { panel: 'toc' }),
+      card('Wiki tham chiếu', P.wiki, 'ứng viên theo tên đã duyệt, xác nhận rồi mới lưu.', 'neo theo đoạn, gần đúng, Cần gắn lại.', 'mod', { panel: 'wiki' }),
+      card('Ghi chú', P.note, 'ghi chú theo đoạn, chưa xử lý.', 'lọc theo phạm vi, chuyển thành ý tưởng.', 'mod', { panel: 'notes' }),
+      card('Thống kê', P.chart, 'tiếng / từ / ký tự, câu, đoạn, từ lặp.', 'thành phần văn bản và độ phủ, theo cảnh hoặc phiên bản.', 'core', { panel: 'stats' }),
+      card('Kiểm tra', P.check, 'từ lặp, câu dài, ứng viên Wiki.', 'rà theo Wiki và Timeline, mức phủ, Cần xử lý.', 'core', { panel: 'check' }),
+      card('Lịch sử', P.hist, 'phiên bản lớn (v1, v2), khôi phục sau xem trước.', 'mốc theo phiên và các bước còn lưu.', 'core'),
+      card('Tìm–thay', P.replace, 'trong Doc, thay một hoặc tất cả, hoàn tác cả lượt.', 'không dấu, d/đ, khớp gần đúng có xem trước.', 'core'),
+      card('Đối chiếu bản dịch', P.lang, 'mở bản dịch ở khung phụ.', 'liên kết cảnh, Cần rà khi nguồn đổi, gói bối cảnh.', 'later'),
+      card('Tiện ích AI', P.ai, 'tắt, công cụ viết vẫn dùng được.', 'chat ở khung phụ, đề xuất có xem trước.', 'later'),
+    ];
+
+    const levels = [['basic', 'Cơ bản'], ['adv', 'Nâng cao']].map(([k, label]) => ({ label, checked: st.level === k ? 'true' : 'false', go: () => this.setState({ level: k }),
+      style: 'flex:1;height:28px;border:' + (st.level === k ? '1.5px solid #3E6B56' : '1.5px solid transparent') + ';border-radius:8px;font-size:12.5px;color:#26382c;background:' + (st.level === k ? '#e9eee5' : 'transparent') + ';font-weight:' + (st.level === k ? '600' : '400') }));
+    const chipBtn = (on) => 'height:28px;padding:0 10px;border-radius:99px;font-size:12px;color:#26382c;border:1px solid ' + (on ? '#3E6B56' : '#7a887d') + ';background:' + (on ? '#e9eee5' : '#fffcf4') + ';font-weight:' + (on ? '600' : '400');
+    const demoChips = [['modules', 'Có Wiki · Ý tưởng'], ['sel', 'Đang bôi chọn'], ['locked', 'Khung khóa'], ['narrow', 'Cửa sổ hẹp'], ['find', 'Tìm–thay']].map(([k, label]) => ({ label, pressed: st[k] ? 'true' : 'false', style: chipBtn(st[k]), go: () => this.setState({ [k]: !st[k], pop: null }) }));
+
+    const appNav = [['lib', 'Thư viện'], ['search', 'Tìm kiếm'], ['pen', 'Trở lại vùng viết'], ['time', 'Timeline'], ['gear', 'Cài đặt']].map(([k, label]) => ({ label, path: P[k], cur: k === 'pen' ? 'page' : 'false',
+      style: 'width:48px;height:48px;border:0;border-radius:14px;display:grid;place-items:center;' + (k === 'gear' ? 'margin-top:auto;' : '') + 'color:' + (k === 'pen' ? '#fff' : 'rgba(236,242,229,.75)') + ';background:' + (k === 'pen' ? 'rgba(210,231,201,.19)' : 'transparent') }));
+
+    const POP = 'position:absolute;top:calc(100% + 8px);left:0;padding:6px;border-radius:12px;background:#fffcf4;border:1px solid rgba(50,74,57,.16);box-shadow:0 18px 50px rgba(30,45,38,.18);z-index:30;box-sizing:border-box';
+    const smallBtn = 'width:30px;height:30px;border:1px solid #7a887d;border-radius:8px;background:#fffcf4;color:#26382c;font-size:14px';
+    const findAct = 'height:30px;padding:0 12px;border:1px solid #7a887d;border-radius:8px;background:#fffcf4;color:#26382c;font-size:12.5px;opacity:' + (lk ? '.45' : '1');
+    return {
+      appNav, tools, paraMenu, insertMenu, symbols, moreGroups, menuItem,
+      popPara: POP + ';width:250px', popIns: POP + ';width:300px', popMoreSt: POP + ';right:0;left:auto;width:340px;max-height:640px;overflow:auto', closeFindSt: smallBtn + ';margin-left:auto',
+      popStyle: 'position:absolute;top:calc(100% + 8px);left:0;padding:6px;border-radius:12px;background:#fffcf4;border:1px solid rgba(50,74,57,.16);box-shadow:0 18px 50px rgba(30,45,38,.18);z-index:30;box-sizing:border-box',
+      symMore: () => say('Bảng ký hiệu Unicode · tìm theo tên, ghim ký hiệu hay dùng'),
+      openAdv: () => this.setState({ adv: true, pop: null }), closeAdv: () => this.setState({ adv: false }), goConfig: () => this.setState({ adv: false, toast: 'Mở Công cụ và kiểm tra của Quyển 2 (P03) · quay lại đúng vị trí viết' }),
+      locked: lk, lockedStr: lk ? 'true' : 'false', unlock: () => this.setState({ locked: false }), targetShown: !lk && !nar,
+      find: st.find, findPressed: st.find ? 'true' : 'false', toggleFind: () => this.setState({ find: !st.find, fi: 1, pop: null }),
+      findBtnStyle: 'width:34px;height:34px;border:0;border-radius:9px;display:grid;place-items:center;color:' + (st.find ? '#fff' : '#26382c') + ';background:' + (st.find ? '#3E6B56' : 'transparent'),
+      findCount: total ? (st.fi + ' / ' + total + ' kết quả trong Chương 12') : 'Không có kết quả trong Chương 12',
+      findPrev: () => this.setState({ fi: total ? ((st.fi - 2 + total) % total) + 1 : 1 }), findNext: () => this.setState({ fi: total ? (st.fi % total) + 1 : 1 }),
+      replaceOne: W(() => say('Đã thay kết quả ' + st.fi + ' · Ctrl+Z để hoàn tác')), replaceAll: W(() => say('Đã thay ' + total + ' kết quả trong Chương 12 · hoàn tác cả lượt bằng Ctrl+Z')), replaceAllLabel: 'Thay tất cả (' + total + ')',
+      findOpts, smallBtn, findAct,
+      paperStyle: 'position:relative;max-width:800px;box-sizing:border-box;margin:30px auto 120px;padding:57px 73px 28px;background:#fffcf4;border:1px solid rgba(159,180,152,.32);border-radius:3px;box-shadow:0 22px 66px rgba(46,60,44,.085),0 2px 12px rgba(46,60,44,.045);' + (lk ? '' : 'outline:2px solid #3E6B56;outline-offset:-2px'),
+      subStyle: "margin:0 0 24px;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:15px;color:" + (lk ? '#5f6f62' : '#3E6B56'),
+      subText: lk ? 'Chỉ đọc · khung đã khóa để rà' : '✎ Đang sửa · Tiếng Việt v2',
+      paras, selBar: st.sel, selTools, wraps,
+      dock: st.dock, dockStr: st.dock ? 'true' : 'false', dockCaret: st.dock ? '▾' : '▸', toggleDock: () => this.setState({ dock: !st.dock }), levels, demoChips,
+      levelNote: 'Mức công cụ: ' + (adv ? 'Nâng cao' : 'Cơ bản') + ' · đặt ở Quyển 2' + (mod ? '' : ' · Wiki, Ý tưởng chưa giao'),
+      hasToast: !!st.toast, toast: st.toast, clearToast: () => this.setState({ toast: '' }),
+      panelOpen, panelTitle: pnl.title, panelBlocks: pnl.blocks, panelLevel: adv ? 'Nâng cao' : 'Cơ bản', closePanel: () => this.setState({ panel: null }),
+      previewAdv: () => this.setState({ adv: true }), rail,
+      adv: st.adv, advCards, advScope: adv ? 'mức Nâng cao, kế thừa từ Truyện' : 'mức Cơ bản, kế thừa từ Truyện',
+    };
+  }
+}
+</script>
+</body>
+</html>
