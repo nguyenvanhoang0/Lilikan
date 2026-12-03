@@ -26,11 +26,11 @@ content = "noi_dung.schema.json"
 [workspace.review_queue]
 payload = "tu_do: chi tiết việc theo item_kind của bên gửi"
 [workspace.scope_settings]
-value = "tu_do: giá trị theo setting_key trong danh mục thiết lập"
+value = "tu_do: kiểu theo danh_muc_ma.toml [setting.scope]; bộ kiểm DM đối chiếu dữ liệu mẫu"
 [workspace.story_received_defaults]
 value = "tu_do: giá trị theo setting_key trong danh mục thiết lập"
 [workspace.local_settings]
-value = "tu_do: giá trị theo setting_key trong danh mục thiết lập máy"
+value = "tu_do: kiểu theo danh_muc_ma.toml [setting.local]; bộ kiểm DM đối chiếu dữ liệu mẫu"
 [workspace.kit_applies]
 kit = "bo_cong_cu.schema.json"
 [workspace.user_kits]

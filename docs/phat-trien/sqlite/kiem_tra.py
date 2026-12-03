@@ -13,9 +13,14 @@ Ca kiểm (tài liệu Chia nhóm lưu trữ §10):
   LT-05  lưu trữ rồi khôi phục một Quyển không đổi số dòng của bảng nào ngoài objects, archive_*, core_events
   LT-12  objects không xóa được, không đổi loại
   JSON   mọi cột JSON có hợp đồng ở cot_json.toml; schema hợp lệ; ví dụ và dữ liệu mẫu đạt schema
+  DM     danh mục bổ sung 03/12 tự nhất quán (nhãn, mục, quy tắc, gói, thiết lập) và dữ liệu mẫu dùng đúng mã
+  TS     tham_so_mac_dinh.toml đủ trường; khớp mặc định thiết lập liên quan
+  BD     bộ bỏ dấu ra đúng bo_dau_mau.json; tìm không dấu và có dấu trên FTS5 thật
   MÃ     mã ở danh_muc_ma.toml đạt CHECK của cột; mã sai dạng bị chặn; mã dự trữ ghi được; kind và mã mở trong dữ liệu mẫu có ở danh mục
 """
 import glob, hashlib, json, os, random, re, sqlite3, sys, tempfile, tomllib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bo_dau, unicodedata
 
 try:
     import jsonschema, referencing
@@ -247,6 +252,87 @@ def kiem_ma(kq, ws, so_ws):
         kq.kiem(mod in dm['phan'] and all(c in dm['phan'] for c in can), f'MÃ mô-đun cần {mod}')
 
 
+def kiem_danh_muc(kq, ws):
+    dm = tomllib.load(open(os.path.join(GOC, 'danh_muc_ma.toml'), 'rb'))
+    phan, feat = set(dm['phan']), set(dm['feature'])
+    for ma, v in dm['wiki_section'].items():
+        kq.kiem(all(t == '*' or t in dm['wiki_type'] for t in v['ap_dung']), f'DM mục Wiki {ma}: nhãn có trong danh mục')
+        kq.kiem(v.get('feature') is None or v['feature'] in feat, f'DM mục Wiki {ma}: feature có trong danh mục')
+    for ma, v in dm['review_item'].items():
+        kq.kiem(v['chu'] == '*' or v['chu'] in phan, f'DM việc Cần xử lý {ma}: bên gửi hợp lệ')
+    for ma, v in dm['rule'].items():
+        kq.kiem(v['chu'] in phan and v['muc'] in ('off', 'record', 'warn', 'confirm') and v['phien_ban'] >= 1,
+                f'DM quy tắc {ma}: chủ, mức, phiên bản')
+        kq.kiem(ma.split('.')[0] in {'ed', 'wiki', 'rel', 'tl', 'cal', 'prop', 'moc', 'tr'}, f'DM quy tắc {ma}: tiền tố nhóm')
+    for nhom in ('kit_base', 'kit_pack'):
+        for ma, v in dm[nhom].items():
+            kq.kiem(all(f in feat for f in v['them_30_11']), f'DM {nhom} {ma}: tính năng có trong danh mục')
+    bc = json.load(open(os.path.join(GOC, 'json', 'bo_cong_cu.schema.json')))
+    kq.kiem(set(bc['properties']['base']['enum']) == set(dm['kit_base']), 'DM cách viết khớp bo_cong_cu.schema.json')
+    for pv in ('scope', 'local'):
+        for k, v in dm['setting'][pv].items():
+            ok = (v['chu'] in phan) and v['kieu'] in ('bool', 'enum', 'string', 'uuid', 'int')
+            if v['kieu'] == 'enum':
+                ok = ok and v['mac_dinh'] in v['chon']
+            if v['kieu'] == 'bool':
+                ok = ok and isinstance(v['mac_dinh'], bool)
+            if v['kieu'] == 'int':
+                ok = ok and isinstance(v['mac_dinh'], int) and not isinstance(v['mac_dinh'], bool)
+            kq.kiem(ok, f'DM thiết lập {pv} {k}: chủ, kiểu, mặc định')
+    def hop_le(v, gt):
+        if v['kieu'] == 'bool': return isinstance(gt, bool)
+        if v['kieu'] == 'int': return isinstance(gt, int) and not isinstance(gt, bool)
+        if v['kieu'] == 'enum': return gt in v['chon']
+        return isinstance(gt, str)
+    # Dữ liệu mẫu dùng đúng mã
+    for bang, nhom in (('wiki_type_catalog', 'wiki_type'), ('tl_scene_types', 'tl_scene_type')):
+        for ma, builtin in ws.execute(f'SELECT type_code, builtin FROM {bang}'):
+            kq.kiem((ma in dm[nhom]) == bool(builtin), f'DM mẫu {bang} {ma}: builtin khi và chỉ khi có trong danh mục')
+    for ma, builtin in ws.execute('SELECT section_code, builtin FROM wiki_section_catalog'):
+        kq.kiem((ma in dm['wiki_section']) == bool(builtin), f'DM mẫu mục Wiki {ma}')
+    for nguon, ma in ws.execute('SELECT source_part, item_kind FROM review_queue'):
+        v = dm['review_item'].get(ma)
+        kq.kiem(v is not None and v['chu'] in ('*', nguon), f'DM mẫu Cần xử lý {ma} từ {nguon}')
+    for ma, pb in ws.execute('SELECT rule_code, rule_version FROM policy_rules'):
+        kq.kiem(ma in dm['rule'] and pb <= dm['rule'][ma]['phien_ban'], f'DM mẫu quy tắc {ma} v{pb}')
+    for bang, pv in (('scope_settings', 'scope'), ('local_settings', 'local')):
+        for k, gt in ws.execute(f'SELECT setting_key, value FROM {bang}'):
+            v = dm['setting'][pv].get(k)
+            kq.kiem(v is not None and hop_le(v, json.loads(gt)), f'DM mẫu {bang} {k}')
+
+
+def kiem_tham_so(kq):
+    ts = tomllib.load(open(os.path.join(GOC, 'tham_so_mac_dinh.toml'), 'rb'))
+    dm = tomllib.load(open(os.path.join(GOC, 'danh_muc_ma.toml'), 'rb'))
+    for nhom, muc in ts.items():
+        for k, v in muc.items():
+            kq.kiem({'gia_tri', 'don_vi', 'trang_thai', 'nguon', 'mo_ta'} <= set(v) and v['trang_thai'] in ('thu', 'chot'),
+                    f'TS {nhom}.{k}: đủ trường')
+    kq.kiem(ts['phien']['giu_quang_viet']['gia_tri'] == dm['setting']['local']['journal.span_retention']['mac_dinh'],
+            'TS giữ quãng viết khớp mặc định thiết lập journal.span_retention')
+    kq.kiem(ts['tim']['phien_ban_bo_phan_tich']['gia_tri'] == bo_dau.PHIEN_BAN, 'TS phiên bản bộ phân tích khớp bo_dau.py')
+    kq.kiem(ts['luu']['tu_luu_lang']['gia_tri'] < ts['luu']['tu_luu_toi_da']['gia_tri'], 'TS nhịp tự lưu: lặng < tối đa')
+
+
+def kiem_bo_dau(kq, ix):
+    mau = json.load(open(os.path.join(GOC, 'bo_dau_mau.json'), encoding='utf-8'))
+    kq.kiem(mau['phien_ban'] == bo_dau.PHIEN_BAN, 'BD phiên bản ca mẫu khớp')
+    for c in mau['ca']:
+        kq.kiem(bo_dau.giu_dau(c['vao']) == c['giu_dau'] and bo_dau.bo_dau(c['vao']) == c['bo_dau'] and bo_dau.co_dau(c['vao']) == c['co_dau'],
+                f'BD ca {c["vao"]!r}')
+    van = ['Đường về Hà Nội qua Cầu Bến Gió', unicodedata.normalize('NFD', 'Thuyền trưởng Lan'), 'Hope và Cây Thông Thiên', 'đang đi']
+    for i, v in enumerate(van, 1):
+        ix.execute('INSERT INTO search_postings (rowid, body, body_folded) VALUES (?, ?, ?)', (i, bo_dau.giu_dau(v), bo_dau.bo_dau(v)))
+    def tim(q):
+        cot = 'body' if bo_dau.co_dau(q) else 'body_folded'
+        qq = bo_dau.giu_dau(q) if cot == 'body' else bo_dau.bo_dau(q)
+        return sorted(r[0] for r in ix.execute(f'SELECT rowid FROM search_postings WHERE {cot} MATCH ?', (f'"{qq}"',)))
+    for q, mong in (('duong', [1]), ('Đường', [1]), ('đường', [1]), ('dương', []), ('ben gio', [1]), ('thuyen truong', [2]),
+                    ('Thuyền trưởng', [2]), ('dang', [4]), ('đang', [4]), ('hope', [3]), ('cay thong', [3])):
+        kq.kiem(tim(q) == mong, f'BD tìm {q!r} → {mong}', str(tim(q)))
+    ix.execute("DELETE FROM search_postings")
+
+
 def dem(con):
     return {b: con.execute(f'SELECT count(*) FROM "{b}"').fetchone()[0] for b in bang_cua(con)}
 
@@ -308,6 +394,9 @@ def main():
         kq.kiem(not vi_pham, f'FK dữ liệu mẫu {ten}', str(vi_pham[:5]))
     kiem_json(kq, cons)
     kiem_ma(kq, ws, so_tep['workspace'])
+    kiem_danh_muc(kq, ws)
+    kiem_tham_so(kq)
+    kiem_bo_dau(kq, cons['index'])
     co_du_lieu = {b for b, n in dem(ws).items() if n}
     for chu in [c for c in TIEN_TO if c != 'm08_journey']:
         kq.kiem(any(b.startswith(TIEN_TO[chu]) for b in co_du_lieu), f'Dữ liệu mẫu có ở {chu}')

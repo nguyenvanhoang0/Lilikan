@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) (tên bảng đã chốt theo DDL, XN-01–05 đã chốt 02/12); [ERD](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) (đã thêm ghi chú đầu tệp; ERD thành tài liệu đọc, DDL ở thư mục [sqlite](sqlite/README.md) là nguồn chính); [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §2.1, §3, §5.5 và [10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.4 (như tài liệu Chia nhóm); [11](../hien-hanh/Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) §4, [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §3 (bên ghi lần đăng, mệnh đề, dữ kiện theo mốc); [Danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) D-03, D-19, D-20 (đã có bảng và hợp đồng JSON; đã ghi chú).
 - **Bản sửa của** Không có. Viết DDL cho [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md).
 
-Thiết kế SQLite đầy đủ cho ứng dụng, **đóng làm DDL v0 ngày 03/12** (mục 11): năm tệp, **193 bảng** cùng một bảng FTS5, chia theo 6 phần nền và 10 mô-đun. DDL nằm ở [`sqlite/`](sqlite/README.md), mỗi tệp `.sql` là một migration của đúng một chủ; cùng thư mục có hợp đồng JSON (`json/`, `cot_json.toml`) và danh mục mã (`danh_muc_ma.toml`). Bộ kiểm `sqlite/kiem_tra.py` dựng mọi tệp, nạp dữ liệu mẫu chạm cả mười mô-đun và chạy các ca của tài liệu Chia nhóm, kiểm hợp đồng JSON và danh mục mã; lần chạy cuối (03/12, sau khi mở chỗ trống mở rộng): **1.630 ca đạt, 0 lỗi** trên SQLite 3.53.1.
+Thiết kế SQLite đầy đủ cho ứng dụng, **đóng làm DDL v0 ngày 03/12** (mục 11): năm tệp, **193 bảng** cùng một bảng FTS5, chia theo 6 phần nền và 10 mô-đun. DDL nằm ở [`sqlite/`](sqlite/README.md), mỗi tệp `.sql` là một migration của đúng một chủ; cùng thư mục có hợp đồng JSON (`json/`, `cot_json.toml`) và danh mục mã (`danh_muc_ma.toml`). Bộ kiểm `sqlite/kiem_tra.py` dựng mọi tệp, nạp dữ liệu mẫu chạm cả mười mô-đun và chạy các ca của tài liệu Chia nhóm, kiểm hợp đồng JSON và danh mục mã; lần chạy cuối (03/12, sau khi bổ sung danh mục, tham số và bộ bỏ dấu ở mục 12): **1.811 ca đạt, 0 lỗi** trên SQLite 3.53.1.
 
 ## 1. Quyết định đã chốt
 
@@ -176,9 +176,9 @@ Các ca KT-02–KT-08 cần lõi bắt kịp sự kiện và bộ đọc ghi gó
 | Việc | Ghi chú |
 |---|---|
 | Hợp đồng JSON còn để tự do | 27 cột ghi `tu_do` ở `cot_json.toml` (thiết lập, biên nhận, ảnh chụp đã duyệt, nhật ký gộp hồ sơ…): viết schema khi làm tính năng dùng chúng |
-| Danh mục mã mở rộng | `danh_muc_ma.toml` có phần, mô-đun cần, kind, event_kind, feature_key; còn loại hồ sơ, loại cảnh, mã quy tắc kiểm tra, mã việc Cần xử lý, mã thiết lập |
+| Danh mục mã mở rộng | **Xong 03/12** (mục 12): nhãn và mục Wiki, loại cảnh, việc Cần xử lý, quy tắc kiểm tra, cách viết và gói thể loại, khóa thiết lập. Còn: phần gốc của sáu gói thể loại theo bảng A10 trên canvas |
 | Đo trên Windows | Kích thước, thời gian mở, ghi tự lưu với dữ liệu sinh theo phép tính 02/12; chỉ mục thừa hoặc thiếu theo truy vấn thật |
-| Bộ bỏ dấu tiếng Việt cho `body_folded` | Chọn và đo; giữ phiên bản ở `search_meta.analyzer_version` |
+| Bộ bỏ dấu tiếng Việt cho `body_folded` | **Chọn xong 03/12** (mục 12.3, `bo_dau.py` phiên bản 1). Còn: đo tốc độ dựng chỉ mục trên Windows |
 | Cập nhật tài liệu hiện hành | **Xong 03/12:** 10 (căn cứ và bên ghi DLK theo N1–N6, M1–M10), 11 (§2–4 theo 16 phần), 17 (§3 nhóm bảng theo DDL v0, tên bảng, phụ lục DLK); 15 §3 và ERD đã có ghi chú 02/12 |
 
 <a id="v0"></a>
@@ -217,3 +217,55 @@ Bản này là **DDL v0**: điểm xuất phát của mã. Từ đây, mọi tha
 2. Không thêm `CHECK IN` cho tập sẽ còn tăng; dùng mã mở và danh mục.
 3. Mỗi migration đổi định dạng ghi một khóa `vault_capabilities` khi bản cũ không đọc đúng được dữ liệu mới.
 4. Chạy `python3 kiem_tra.py --tao-so` rồi `python3 kiem_tra.py` trước mỗi commit chạm `sqlite/`.
+
+<a id="hop-dong-v0"></a>
+
+## 12. Hợp đồng dữ liệu bổ sung (03/12)
+
+Ba phần dưới hoàn tất hợp đồng dữ liệu v0. Lõi Rust, giao diện và bộ kiểm đọc chung các tệp này; không tự đặt mã hay số trong mã nguồn.
+
+### 12.1. Danh mục mã bổ sung · `danh_muc_ma.toml`
+
+| Nhóm | Dùng ở | Nội dung | Nguồn |
+|---|---|---|---|
+| `[wiki_type]` | `wiki_type_catalog` | 7 nhãn builtin | Đặc tả 30/11 §1.2 |
+| `[wiki_section]` | `wiki_section_catalog` | 18 mục: 5 dùng chung, 13 theo nhãn; mục cần tính năng ghi `feature` | Đặc tả 30/11 §1.2 |
+| `[tl_scene_type]` | `tl_scene_types` | 6 loại cảnh kèm màu gợi ý (lớp tô mặc định) | DDL, quyết định 20/11 |
+| `[review_item]` | `review_queue.item_kind` | 15 loại việc, mỗi loại một bên gửi, kèm mẫu `dedupe_key` | Quyết định 26/11–02/12, 17 §6 |
+| `[rule]` | `policy_rules.rule_code` | 13 quy tắc kiểm tra, chủ, mức mặc định, phiên bản | **Đề xuất v0**, xem 12.4 |
+| `[kit_base]`, `[kit_pack]` | `bo_cong_cu.schema.json` | 4 cách viết, 6 gói thể loại; ghi phần thêm 30/11 | Đặc tả 30/11 §5.2 |
+| `[setting.scope]`, `[setting.local]` | `scope_settings`, `story_received_defaults`, `local_settings` | 8 khóa theo phạm vi, 15 khóa theo máy; kiểu, mặc định, lựa chọn | Quyết định giao diện 20/11–02/12 |
+
+Mã builtin là mặc định của app; tác giả thêm mã tự đặt ở bảng danh mục theo phạm vi, DDL không chặn. Bộ kiểm **DM** đối chiếu: nhãn, tính năng, bên gửi tồn tại; mức và kiểu hợp lệ; dữ liệu mẫu có `builtin = 1` khi và chỉ khi mã có trong danh mục; giá trị thiết lập đúng kiểu.
+
+Sửa khi rà: dữ liệu mẫu cũ ghi việc “Cảnh chưa có giờ” do Timeline gửi; từ 26/11 giờ cảnh thuộc Lịch (`cal_scene_times`) nên bên gửi là `m05_cal`.
+
+### 12.2. Tham số mặc định · `tham_so_mac_dinh.toml`
+
+24 tham số trong 8 nhóm: vòng ghi, lịch sử, sự kiện nền, gói, phiên, chẩn đoán, tìm kiếm, hiệu năng. Mỗi tham số ghi giá trị, đơn vị, nguồn và trạng thái **thu** (giá trị xuất phát, đo trên Windows rồi chốt) hoặc **chot**. Phần lớn lấy từ 17 §5.3, §6.6, §7.2, §8 và XN-04. Ba giá trị mới:
+
+| Tham số | Giá trị | Lý do |
+|---|---|---|
+| `luu.tu_luu_lang` | 1.500 ms | Ghi khi ngưng gõ; đủ ngắn để mất tối đa một câu khi sập, đủ dài để không ghi giữa chữ khi gõ Telex |
+| `luu.tu_luu_toi_da` | 10.000 ms | Gõ liên tục không ngừng vẫn có mốc ghi |
+| `goi.the_he_sao_luu` | 5 | Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện; 17 §7.3 chưa ghi số |
+
+Bộ kiểm **TS**: đủ trường, nhịp lặng nhỏ hơn nhịp tối đa, mặc định giữ quãng viết khớp thiết lập `journal.span_retention`, phiên bản bộ phân tích khớp `bo_dau.py`.
+
+### 12.3. Bộ bỏ dấu · `bo_dau.py`, `bo_dau_mau.json`
+
+Đo trên SQLite 3.53.1: tokenizer `unicode61 remove_diacritics 2` bỏ được dấu thanh nhưng **không quy `đ`/`Đ` về `d`** (U+0111 không tách được bằng NFD), nên tìm “duong” không ra “Đường”. Vì vậy giữ thiết kế hai cột và bỏ dấu trước khi ghi:
+
+| Hàm | Quy tắc phiên bản 1 | Dùng cho |
+|---|---|---|
+| `giu_dau` | NFC | Cột `body`, truy vấn có dấu |
+| `bo_dau` | NFD → bỏ ký tự loại Mn → `đ`→`d`, `Đ`→`D` → chữ thường Unicode (không casefold) → NFC | Cột `body_folded`, truy vấn không dấu |
+| `co_dau` | `bo_dau(q)` khác chữ thường của `giu_dau(q)` | Chọn cột: có dấu thì tìm đúng dấu, không dấu thì tìm cả hai dạng |
+
+Tokenizer giữ `unicode61 remove_diacritics 0` cho cả hai cột. `bo_dau_mau.json` có 17 ca (chữ hoa, NFD, đ/Đ, ư/ơ, chữ Hy Lạp, ký tự ghép, chuỗi rỗng); lõi Rust phải ra đúng từng ca. Bộ kiểm **BD** chạy các ca đó và 11 lượt tìm thật trên bảng FTS5 (ví dụ “duong”, “Đường”, “đường” ra cùng đoạn; “dương” không ra “đường”). Đổi bất kỳ bước nào thì tăng `phien_ban_bo_phan_tich` và dựng lại chỉ mục.
+
+### 12.4. Còn cần bạn duyệt
+
+- **13 quy tắc kiểm tra** là danh sách xuất phát: tên, chủ và mức mặc định. Quy tắc cụ thể viết khi làm mô-đun chủ; đổi nội dung thì tăng phiên bản.
+- **Phần gốc của sáu gói thể loại** nằm ở bảng A10 trên canvas; danh mục mới ghi phần thêm ngày 30/11.
+- **Ba tham số mới** ở 12.2.

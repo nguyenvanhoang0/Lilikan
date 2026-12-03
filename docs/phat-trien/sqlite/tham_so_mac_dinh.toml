@@ -1,0 +1,49 @@
+# Lilikan · Tham số mặc định của lõi (hợp đồng v0, 03/12)
+# Mọi bên (lõi Rust, giao diện, bộ kiểm) đọc giá trị ở đây; không tự đặt số trong mã.
+# gia_tri: số hoặc chuỗi theo don_vi · nguon: nơi đã ghi giá trị · trang_thai: "thu" = giá trị xuất phát, đo trên Windows rồi chốt;
+# "chot" = đã quyết định. Đổi giá trị: sửa ở đây kèm lý do trong commit; lõi đọc khi khởi động.
+
+[luu]
+# Vòng ghi bản làm việc (17 §5.2)
+tu_luu_lang = { gia_tri = 1500, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất 03/12", mo_ta = "Ngưng gõ bao lâu thì ghi bản làm việc" }
+tu_luu_toi_da = { gia_tri = 10000, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất 03/12", mo_ta = "Gõ liên tục vẫn ghi ít nhất mỗi khoảng này" }
+ghi_khi_doi_dich = { gia_tri = true, don_vi = "bool", trang_thai = "chot", nguon = "17 §5.2", mo_ta = "Chuyển Doc, chủ động lưu, kết phiên: chốt phần đang sửa ngay" }
+nhac_don_phan_dem = { gia_tri = 7, don_vi = "ngày", trang_thai = "thu", nguon = "17 §8", mo_ta = "Nhắc dọn bản cứu phần đệm cục bộ" }
+
+[lich_su]
+# Giữ lịch sử tự động (17 §5.3); mốc được bảo vệ (đầu, tip, ghim, căn cứ) không tính vào đây
+moc_ky_thuat_so_luong = { gia_tri = 12, don_vi = "mốc", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Mốc tự lưu kỹ thuật mỗi ngữ cảnh/Doc/phiên bản" }
+moc_ky_thuat_cua_so = { gia_tri = 24, don_vi = "giờ", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Cửa sổ giữ mốc kỹ thuật gần đây" }
+moc_phien_hang_ngay = { gia_tri = 30, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Giữ một phiên tiêu biểu mỗi ngày" }
+moc_phien_hang_tuan_den = { gia_tri = 180, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Từ ngày 31 đến đây giữ một phiên mỗi tuần" }
+ngan_sach_tu_dong = { gia_tri = 512, don_vi = "MiB", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Byte blob nén chỉ do lịch sử tự động giữ, mỗi Thư viện" }
+
+[su_kien]
+giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon = "XN-04", mo_ta = "Cắt core_events cũ; bên nhận quá hạn đối chiếu toàn phần" }
+
+[goi]
+# Gói sao lưu và chia sẻ (17 §7.2)
+lo_byte = { gia_tri = 16, don_vi = "MiB", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn chưa nén mỗi lô" }
+lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn bản ghi mỗi lô; cắt tại biên bản ghi" }
+the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
+
+[phien]
+# Bộ ghi phiên (17 §6.6)
+phien_su_dung_ranh = { gia_tri = 15, don_vi = "phút", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Rảnh quá thì khép phiên sử dụng" }
+tach_phien_viet = { gia_tri = 4, don_vi = "giờ", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Tách phiên thống kê ở thao tác kế tiếp" }
+cap_thao_tac_tich_cuc = { gia_tri = 60, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Hai thao tác cùng Doc cách nhau tối đa bấy nhiêu thì tính viết tích cực" }
+cum_go = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Ngưỡng cụm gõ" }
+giu_quang_viet = { gia_tri = "12m", don_vi = "lựa chọn", trang_thai = "chot", nguon = "quyết định 02/12", mo_ta = "Mặc định của journal.span_retention (3m, 12m, all)" }
+
+[chan_doan]
+giu_chan_doan = { gia_tri = 14, don_vi = "ngày", trang_thai = "thu", nguon = "Hướng xử lý tồn đọng 20/11", mo_ta = "Hạn giữ diagnostics.sqlite3" }
+tran_chan_doan = { gia_tri = 32, don_vi = "MiB", trang_thai = "thu", nguon = "Hướng xử lý tồn đọng 20/11", mo_ta = "Trần dung lượng tính cả WAL" }
+
+[tim]
+phien_ban_bo_phan_tich = { gia_tri = 1, don_vi = "phiên bản", trang_thai = "chot", nguon = "Thiết kế SQLite §12.3", mo_ta = "search_meta.analyzer_version; đổi quy tắc bỏ dấu thì tăng và dựng lại chỉ mục" }
+
+[hieu_nang]
+# Mục tiêu nghiệm thu (12, 17 §8)
+mo_nguoi = { gia_tri = 2000, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_ta = "Mở nguội đến lúc sửa được chương gần nhất, laptop 8 GB" }
+tim_p95 = { gia_tri = 200, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_ta = "p95 đến nhóm kết quả đầu, ~20 triệu từ" }
+mau_p95 = { gia_tri = 100, don_vi = "lượt", trang_thai = "chot", nguon = "17 §8", mo_ta = "Số lượt hợp lệ mỗi nhóm khi báo p95" }
