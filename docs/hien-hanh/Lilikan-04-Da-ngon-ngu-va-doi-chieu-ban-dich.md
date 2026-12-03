@@ -1,6 +1,6 @@
 # Lilikan — Hỗ trợ đa ngôn ngữ
 
-[Mục lục và định hướng](Lilikan-00-Muc-luc-va-dinh-huong.md) · [Yêu cầu editor và ca nghiệm thu](Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md) · [Danh mục nguồn](Lilikan-08-Danh-muc-nguon-tham-khao.md)
+[Mục lục và định hướng](Lilikan-00-Muc-luc-va-dinh-huong.md) · [Yêu cầu editor và ca nghiệm thu](Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md) · [Danh mục nguồn](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-08-Danh-muc-nguon-tham-khao.md)
 
 **Ngày tổng hợp** 17/11/2026  
 **Trạng thái** Đề xuất để rà soát. Mã yêu cầu, mức ưu tiên và thứ tự phát hành trong tài liệu là đề xuất.  
