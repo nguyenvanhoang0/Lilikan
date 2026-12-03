@@ -48,6 +48,7 @@ ed_doc_open = { loai = "query", buoc = 3, mo_ta = "Mở Doc: nội dung bản l�
 ed_doc_save = { loai = "mutation", buoc = 3, mo_ta = "Ghi bản làm việc với expected_rev; nhịp theo tham_so_mac_dinh [luu]" }
 ed_doc_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo bản thảo độc lập hoặc Doc trong Chương" }
 ed_resume_get = { loai = "query", buoc = 4, mo_ta = "Điểm Viết tiếp và Mở gần nhất" }
+ed_resume_set = { loai = "mutation", buoc = 4, mo_ta = "Ghi điểm Viết tiếp (Doc, revision, vị trí con trỏ, cuộn) khi đổi đích hoặc đóng; bảng local_resume_points" }
 ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn" }
 ver_list = { loai = "query", buoc = 3, mo_ta = "Phiên bản và mốc của Doc" }
 ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ bản đang có" }
@@ -61,3 +62,4 @@ cfg_module_set = { loai = "mutation", buoc = 2, mo_ta = "Bật, tắt, đổi m�
 cfg_kit_apply = { loai = "mutation", buoc = 2, mo_ta = "Áp bộ công cụ, hoàn tác được" }
 cfg_local_get = { loai = "query", buoc = 2, mo_ta = "Thiết lập máy" }
 cfg_local_set = { loai = "mutation", buoc = 2, mo_ta = "Đổi thiết lập máy" }
+cfg_diag_mark = { loai = "mutation", buoc = 4, mo_ta = "Giao diện báo mốc đo của phiên chạy (cửa sổ đầu, Thư viện thao tác được, Doc tiếp tục sửa được) và kết quả Viết tiếp; lõi ghi diagnostics.sqlite3 khi ghi nhận bật" }

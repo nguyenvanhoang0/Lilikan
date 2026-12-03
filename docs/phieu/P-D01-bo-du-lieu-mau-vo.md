@@ -1,7 +1,7 @@
 # P-D01 · Bộ dữ liệu mẫu cho vỏ và gallery
 
-- **Làn** D · **Bước** 2 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
+- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B01](P-B01-dung-vo-tauri-svelte.md) (cần `tsconfig`, `svelte-check` để kiểm kiểu adapter mẫu) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
 
@@ -9,7 +9,7 @@
 
 ## Đọc
 
-- 15 §5 Bộ dữ liệu mẫu
+- [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §5 Bộ dữ liệu mẫu
 - `docs/phat-trien/sqlite/du_lieu_mau/workspace.sql` (cùng tên, cùng ID khi có thể)
 
 ## Phạm vi sửa
@@ -23,6 +23,12 @@ Không đổi.
 ## Dữ liệu
 
 Đủ: bản thảo độc lập, Chương ngoài và trong Quyển, tên dài, Việt–Anh, Unicode tổ hợp, ảnh, mục Dùng chung, thiếu dữ liệu.
+
+## Tiến độ
+
+- [ ] Dữ liệu mẫu JSON theo kiểu thật
+- [ ] Adapter mẫu cho Thư viện và Studio
+- [ ] Đối chiếu ID với `du_lieu_mau/workspace.sql`
 
 ## Nghiệm thu
 

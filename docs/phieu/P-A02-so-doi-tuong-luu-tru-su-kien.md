@@ -1,6 +1,6 @@
 # P-A02 · Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến
 
-- **Làn** A · **Bước** S1 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A06](P-A06-viec-nen-va-anh.md), [P-C02](P-C02-cau-hinh-theo-pham-vi.md)
 
 ## Mục tiêu
@@ -25,6 +25,13 @@ Ghi và đọc qua `Kho::ghi`, `Kho::doc` của P-A01 (không cầm `Connection`
 ## Dữ liệu
 
 Giữ sự kiện 90 ngày (`tham_so [su_kien]`); bên nhận quá hạn đánh dấu `rebuild_needed`.
+
+## Tiến độ
+
+- [ ] Tạo đối tượng và đọc sổ
+- [ ] Lưu trữ, khôi phục (bảng `archive_*`)
+- [ ] Xóa vĩnh viễn để `purged_stub`
+- [ ] `core_events` cùng giao dịch, con trỏ `event_consumers`, cắt sự kiện cũ
 
 ## Nghiệm thu
 

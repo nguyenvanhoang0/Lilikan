@@ -1,6 +1,6 @@
 # P-D02 · Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả
 
-- **Làn** D · **Bước** S4 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** S4 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — · **Mở khóa** —
 
 ## Mục tiêu
@@ -23,6 +23,13 @@ Không đổi định nghĩa; chỉ hiện thực hóa.
 ## Dữ liệu
 
 —
+
+## Tiến độ
+
+- [ ] Kiểu Rust của ba hợp đồng
+- [ ] Trait bên cung cấp
+- [ ] Bản giả đọc `gia/*.json`
+- [ ] Bộ thử kiểu ra JSON đạt schema
 
 ## Nghiệm thu
 

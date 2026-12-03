@@ -1,7 +1,7 @@
 # P-A04 · Ghi và mở Doc theo revision, không mất chữ khi ngắt
 
-- **Làn** A · **Bước** S2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-A05](P-A05-phien-ban-va-lich-su.md), [P-C04](P-C04-tim-kiem-co-ban.md), [P-B05](P-B05-dau-luong-viet.md)
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-A05](P-A05-phien-ban-va-lich-su.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md), [P-C04](P-C04-tim-kiem-co-ban.md), [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
 
@@ -25,6 +25,13 @@ Ca dùng N3, N4 cho `ed_doc_create`, `ed_doc_open`, `ed_doc_save`: nội dung c�
 ## Dữ liệu
 
 Nhịp ghi theo `tham_so [luu]` (lõi nhận lệnh; nhịp do giao diện). Ghi sự kiện `doc.saved` sau ghi bền.
+
+## Tiến độ
+
+- [ ] `content_blobs` theo hash
+- [ ] `ed_doc_create`, `ed_doc_open`
+- [ ] `ed_doc_save` kiểm `expected_rev`, ghi `doc.saved`
+- [ ] Bộ thử ngắt giữa giao dịch
 
 ## Nghiệm thu
 

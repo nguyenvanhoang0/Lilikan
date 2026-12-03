@@ -1,6 +1,6 @@
 # P-A06 · Việc nền chạy lại được và kho byte ảnh theo hash
 
-- **Làn** A · **Bước** S1 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -23,6 +23,12 @@ Sự kiện tiến độ `job://<id>` do adapter phát; lõi chỉ ghi trạng t
 ## Dữ liệu
 
 Ảnh ghi tệp tạm rồi đổi tên; hash trùng dùng lại.
+
+## Tiến độ
+
+- [ ] `op_jobs`, `op_attempts` và chạy lại theo `job_id`
+- [ ] Hủy ở biên lô
+- [ ] Kho byte ảnh theo SHA-256, ghi tạm rồi đổi tên
 
 ## Nghiệm thu
 

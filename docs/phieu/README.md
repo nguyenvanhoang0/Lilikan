@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [SO_HUU.toml](../../SO_HUU.toml) (làn), [quy trình phiếu](../quy-trinh/phieu-viec.md); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §4 bước 0–4 và [Chia nhóm lưu trữ](../phat-trien/Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) §11 S0–S4 được chia thành các phiếu dưới.
 - **Bản sửa của** Không có.
 
-Đợt đầu: 21 phiếu (17 phiếu gốc, 03/12 tách P-A01, P-A05, P-B02 thành 7 phiếu cỡ M) đưa dự án tới **bước 4 (luồng viết thật)**. Người nhận đổi cột Trạng thái và Nhận trong PR của phiếu. Phiếu `cho` chuyển `san_sang` khi mọi phiếu cần có trước đã `xong`.
+Đợt đầu: 23 phiếu (17 phiếu gốc; 03/12 tách P-A01, P-A05, P-B02 và thêm P-A09, P-C05 cho phần luồng viết còn thiếu) đưa dự án tới **bước 4 (luồng viết thật)**. Người nhận đổi cột Trạng thái và Nhận trong PR của phiếu. Phiếu `cho` chuyển `san_sang` khi mọi phiếu cần có trước đã `xong`.
 
 ## Làn và người nhận gợi ý
 
@@ -17,47 +17,51 @@
 
 ## Danh sách
 
-| Phiếu | Kết quả | Làn | Bước | Cần có trước | Trạng thái | Nhận |
-|---|---|---|---|---|---|---|
-| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite, chạy đủ dãy migration v0, có API giao dịch | A | S0 | — | san_sang | — |
-| [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) | Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến | A | S1 | P-A01 | cho | — |
-| [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | P-A02 | cho | — |
-| [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | P-A02 | cho | — |
-| [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính và khôi phục mốc | A | S2 | P-A04 | cho | — |
-| [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | P-A02 | cho | — |
-| [P-A07](P-A07-hang-ghi-va-kiem-migration.md) | Một luồng ghi, đọc song song, từ chối migration bị sửa | A | S0 | P-A01 | cho | — |
-| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | P-A05 | cho | — |
-| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | — | san_sang | — |
-| [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | P-A02 | cho | — |
-| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | P-A01 | cho | — |
-| [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | P-A04 | cho | — |
-| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | — | san_sang | — |
-| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | P-B01 | cho | — |
-| [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab, trạng thái | B | 2 | P-B02 | cho | — |
-| [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | P-B02 | cho | — |
-| [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | P-B06, P-B07, P-D01 | cho | — |
-| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | P-B01 | cho | — |
-| [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | P-A03, P-A04, P-A07, P-C01, P-B03, P-B04 | cho | — |
-| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | — | san_sang | — |
-| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | — | san_sang | — |
+| Phiếu | Kết quả | Làn | Bước | Cỡ | Cần có trước | Trạng thái | Nhận |
+|---|---|---|---|---|---|---|---|
+| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0 | A | S0 | M | — | san_sang | — |
+| [P-A07](P-A07-hang-ghi-va-kiem-migration.md) | Một luồng ghi, đọc song song và từ chối migration bị sửa | A | S0 | M | P-A01 | cho | — |
+| [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) | Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến | A | S1 | M | P-A01 | cho | — |
+| [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | M | P-A02 | cho | — |
+| [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | M | P-A02 | cho | — |
+| [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính và khôi phục mốc | A | S2 | M | P-A04 | cho | — |
+| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | P-A05 | cho | — |
+| [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | P-A02 | cho | — |
+| [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07 | cho | — |
+| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | san_sang | — |
+| [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | cho | — |
+| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | cho | — |
+| [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | P-A04 | cho | — |
+| [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | cho | — |
+| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | san_sang | — |
+| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | cho | — |
+| [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | P-B02 | cho | — |
+| [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | P-B02 | cho | — |
+| [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | cho | — |
+| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | cho | — |
+| [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-C05, P-C01, P-B03, P-B04 | cho | — |
+| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | cho | — |
+| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | san_sang | — |
 
 ## Có thể bắt đầu ngay
 
-`P-A01`, `P-C01`, `P-B01`, `P-D01`, `P-D02` không phụ thuộc nhau: năm tài khoản có thể nhận cùng lúc. Sau P-A01, P-A02 và P-A07 chạy song song (P-A07 giữ nguyên API giao dịch); sau P-B02, P-B06 và P-B07 chạy song song (khác thư mục, catalog tự gom).
+`P-A01`, `P-C01`, `P-B01`, `P-D02` không phụ thuộc nhau và không sửa chung tệp: bốn tài khoản nhận cùng lúc được (`P-C01` không sửa `.github/`, CI tự chạy mọi `tools/kiem_*.py`). Kế đó: sau P-A01 thì P-A02, P-A07, P-C03, P-C05 song song (P-A07 giữ nguyên API giao dịch); sau P-B01 thì P-B02, P-B04, P-D01; sau P-B02 thì P-B06 và P-B07 song song (khác thư mục, catalog tự gom).
 
 ```
-P-A01 ─┬─ P-A02 ─┬─ P-A03 ───────────────────┐
-       │         ├─ P-A04 ─┬─ P-A05 ─ P-A08  │
-       │         │         └─ P-C04          │
-       │         ├─ P-A06                    │
-       │         └─ P-C02                    │
-       ├─ P-A07 ─────────────────────────────┤
-       └─ P-C03                              ├─ P-B05 (luồng viết)
-P-C01 ───────────────────────────────────────┤
-P-B01 ─┬─ P-B02 ─┬─ P-B06 ─┬─ P-B03 ─────────┤
-       │         └─ P-B07 ─┤                 │
-       │            P-D01 ─┘                 │
-       └─ P-B04 ─────────────────────────────┘
+P-A01 ─┬─ P-A02 ─┬─ P-A03 ───────────────────────┐
+       │         ├─ P-A04 ─┬─ P-A05 ─ P-A08      │
+       │         │         ├─ P-A09 ─────────────┤
+       │         │         └─ P-C04              │
+       │         ├─ P-A06                        │
+       │         └─ P-C02                        │
+       ├─ P-A07 ─ (cùng P-A04 mở P-A09) ─────────┤
+       ├─ P-C03                                  │
+       └─ P-C05 ─────────────────────────────────┤
+P-C01 ───────────────────────────────────────────┼─ P-B05 (luồng viết)
+P-B01 ─┬─ P-B02 ─┬─ P-B06 ─┬─ P-B03 ─────────────┤
+       │         └─ P-B07 ─┤                     │
+       ├─ P-D01 ───────────┘                     │
+       └─ P-B04 ─────────────────────────────────┘
 P-D02 (độc lập, mở khóa mô-đun M3, M5, M6, M7 ở đợt sau)
 ```
 

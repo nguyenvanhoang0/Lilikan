@@ -1,6 +1,6 @@
 # P-A03 · Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện
 
-- **Làn** A · **Bước** S2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
@@ -11,7 +11,8 @@ Ca dùng N2 cho các lệnh `lib_story_create`, `lib_story_get`, `lib_volume_cre
 
 - [09 · N2](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md#mo-dun-01)
 - `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql`
-- Quyết định 23/11 tạo tức thì, 02/12 đánh số và xóa Quyển (Tổng hợp quyết định)
+- [A1.2 · Quyết định và lộ trình](../thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) dòng 3 (tạo tức thì Truyện, Quyển, Chương)
+- [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-11-24) dòng "Quyển và Chương ngoài Quyển"; [mục 02/12](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md#quyet-dinh-2026-12-02) dòng "Xóa Quyển", "Lưu trữ cả Quyển", "Đánh số Chương"
 - `docs/phat-trien/hop-dong/lenh_nen_v0.toml` các lệnh `lib_*`
 
 ## Phạm vi sửa
@@ -25,6 +26,13 @@ Theo tên lệnh trong `lenh_nen_v0.toml`; mutation có `op_id`.
 ## Dữ liệu
 
 Ghi `structure_ops` cho dời, đánh số lại. Xóa Quyển có nội dung: chuyển lên Truyện (giữ ràng buộc) hoặc lưu trữ cả Quyển qua N1.
+
+## Tiến độ
+
+- [ ] `lib_story_create`, `lib_story_get`, `lib_shelf_list`
+- [ ] `lib_volume_create`, `lib_volume_delete`
+- [ ] `lib_chapter_create`, `lib_chapter_list` và đánh số theo Truyện
+- [ ] `lib_chapter_move`, ghi `structure_ops`
 
 ## Nghiệm thu
 

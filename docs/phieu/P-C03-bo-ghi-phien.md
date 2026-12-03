@@ -1,6 +1,6 @@
 # P-C03 · Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết
 
-- **Làn** C · **Bước** S3 · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -23,6 +23,13 @@ Không đổi.
 ## Dữ liệu
 
 Tích lũy trong bộ nhớ, ghi theo lô; khóa lô ổn định khi ghi lại.
+
+## Tiến độ
+
+- [ ] Tích lũy trong bộ nhớ, ghi theo lô có khóa ổn định
+- [ ] Quy tắc phiên: rảnh, qua nửa đêm, dán và undo
+- [ ] Tổng hợp ngày có `hour_hist`
+- [ ] Giữ quãng theo `journal.span_retention`
 
 ## Nghiệm thu
 
