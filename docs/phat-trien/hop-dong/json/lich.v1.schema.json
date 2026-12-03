@@ -1,0 +1,178 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://lilikan.app/schema/lich.v1.schema.json",
+ "title": "Hợp đồng đọc Lịch v1",
+ "$defs": {
+  "Id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+   "description": "UUID chữ thường có gạch; trong SQLite là BLOB 16 byte"
+  },
+  "WorldLine": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "name",
+    "from_line_id",
+    "split_world_min"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/Id"
+    },
+    "kind": {
+     "enum": [
+      "main",
+      "auto",
+      "new",
+      "rebirth"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "from_line_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "split_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   }
+  },
+  "SceneTime": {
+   "type": "object",
+   "required": [
+    "scene_id",
+    "line_id",
+    "start_world_min",
+    "end_world_min",
+    "end_inferred",
+    "calendar_id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "scene_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "line_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "start_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "end_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "end_inferred": {
+     "type": "boolean"
+    },
+    "calendar_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "null khi lịch đã bỏ (liên kết ẩn)"
+    }
+   }
+  },
+  "WorldEvent": {
+   "type": "object",
+   "required": [
+    "event_id",
+    "title",
+    "line_id",
+    "start_world_min",
+    "end_world_min",
+    "placement",
+    "told_in"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "event_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "title": {
+     "type": "string"
+    },
+    "line_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "start_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "end_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "placement": {
+     "enum": [
+      "trial",
+      "confirmed"
+     ]
+    },
+    "told_in": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Id"
+     },
+     "description": "scene_id các cảnh kể lại"
+    }
+   }
+  },
+  "Label": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "parts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ }
+}

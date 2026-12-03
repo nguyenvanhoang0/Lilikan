@@ -1,0 +1,77 @@
+{
+ "hop_dong": "lich",
+ "phien_ban": 1,
+ "nguon": "sqlite/du_lieu_mau/workspace.sql",
+ "ca": [
+  {
+   "phuong_thuc": "lines",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011"
+   },
+   "ket_qua": [
+    {
+     "id": "00000000-0000-0000-0000-0000000000fc",
+     "kind": "main",
+     "name": "Dòng chính",
+     "from_line_id": null,
+     "split_world_min": null
+    }
+   ]
+  },
+  {
+   "phuong_thuc": "scene_times",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011",
+    "scene_ids": [
+     "00000000-0000-0000-0000-000000000026"
+    ]
+   },
+   "ket_qua": [
+    {
+     "scene_id": "00000000-0000-0000-0000-000000000026",
+     "line_id": "00000000-0000-0000-0000-0000000000fc",
+     "start_world_min": 4320,
+     "end_world_min": null,
+     "end_inferred": false,
+     "calendar_id": null
+    }
+   ]
+  },
+  {
+   "phuong_thuc": "events_in_range",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011",
+    "line_id": "00000000-0000-0000-0000-0000000000fc",
+    "from_world_min": null,
+    "to_world_min": null
+   },
+   "ket_qua": [
+    {
+     "event_id": "00000000-0000-0000-0000-000000000029",
+     "title": "Lũ về",
+     "line_id": "00000000-0000-0000-0000-0000000000fc",
+     "start_world_min": 2880,
+     "end_world_min": null,
+     "placement": "confirmed",
+     "told_in": [
+      "00000000-0000-0000-0000-000000000026"
+     ]
+    }
+   ]
+  },
+  {
+   "phuong_thuc": "format",
+   "tham_so": {
+    "calendar_id": "00000000-0000-0000-0000-000000000028",
+    "world_min": 4320
+   },
+   "ket_qua": {
+    "text": "4/1",
+    "parts": {
+     "ngay": 4,
+     "thang": 1
+    }
+   }
+  }
+ ]
+}

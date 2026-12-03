@@ -1,0 +1,187 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://lilikan.app/schema/wiki.v1.schema.json",
+ "title": "Hợp đồng đọc Wiki v1",
+ "$defs": {
+  "Id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+   "description": "UUID chữ thường có gạch; trong SQLite là BLOB 16 byte"
+  },
+  "Name": {
+   "type": "object",
+   "required": [
+    "text",
+    "language_tag",
+    "role"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "language_tag": {
+     "type": "string"
+    },
+    "role": {
+     "enum": [
+      "primary",
+      "alias",
+      "title",
+      "nickname",
+      "translated"
+     ]
+    }
+   }
+  },
+  "ProfileCard": {
+   "type": "object",
+   "required": [
+    "id",
+    "title",
+    "types",
+    "names",
+    "lifecycle"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/Id"
+    },
+    "title": {
+     "type": "string"
+    },
+    "summary": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "types": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "names": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Name"
+     },
+     "description": "Chỉ tên đã xác nhận"
+    },
+    "lifecycle": {
+     "enum": [
+      "active",
+      "archived"
+     ]
+    },
+    "redirected_from": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "ProfileGetResult": {
+   "type": "object",
+   "required": [
+    "profiles",
+    "missing"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "profiles": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ProfileCard"
+     }
+    },
+    "missing": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Id"
+     }
+    }
+   }
+  },
+  "NameMatch": {
+   "type": "object",
+   "required": [
+    "profile_id",
+    "matched_text",
+    "role",
+    "exact"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "profile_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "matched_text": {
+     "type": "string"
+    },
+    "role": {
+     "enum": [
+      "primary",
+      "alias",
+      "title",
+      "nickname",
+      "translated"
+     ]
+    },
+    "exact": {
+     "type": "boolean",
+     "description": "Khớp đúng dấu"
+    }
+   }
+  },
+  "ProfilePage": {
+   "type": "object",
+   "required": [
+    "items",
+    "next"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "title",
+       "types"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/Id"
+       },
+       "title": {
+        "type": "string"
+       },
+       "types": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "next": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
+ }
+}

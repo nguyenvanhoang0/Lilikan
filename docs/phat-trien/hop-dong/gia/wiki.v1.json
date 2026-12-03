@@ -1,0 +1,123 @@
+{
+ "hop_dong": "wiki",
+ "phien_ban": 1,
+ "nguon": "sqlite/du_lieu_mau/workspace.sql",
+ "ca": [
+  {
+   "phuong_thuc": "profile_get",
+   "tham_so": {
+    "ids": [
+     "00000000-0000-0000-0000-000000000022",
+     "00000000-0000-0000-0000-000000000021",
+     "00000000-0000-0000-0000-000000000099"
+    ]
+   },
+   "ket_qua": {
+    "profiles": [
+     {
+      "id": "00000000-0000-0000-0000-000000000022",
+      "title": "Ông Sáu",
+      "summary": null,
+      "types": [
+       "character"
+      ],
+      "names": [
+       {
+        "text": "ông lái đò",
+        "language_tag": "vi",
+        "role": "alias"
+       }
+      ],
+      "lifecycle": "active",
+      "redirected_from": null
+     },
+     {
+      "id": "00000000-0000-0000-0000-000000000021",
+      "title": "Hạnh",
+      "summary": null,
+      "types": [
+       "character"
+      ],
+      "names": [],
+      "lifecycle": "active",
+      "redirected_from": null
+     }
+    ],
+    "missing": [
+     "00000000-0000-0000-0000-000000000099"
+    ]
+   }
+  },
+  {
+   "phuong_thuc": "find_by_name",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000010",
+    "text": "ong lai do",
+    "language_tag": null,
+    "limit": 20
+   },
+   "ket_qua": [
+    {
+     "profile_id": "00000000-0000-0000-0000-000000000022",
+     "matched_text": "ông lái đò",
+     "role": "alias",
+     "exact": false
+    }
+   ]
+  },
+  {
+   "phuong_thuc": "find_by_name",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000010",
+    "text": "Bến Gió",
+    "language_tag": null,
+    "limit": 20
+   },
+   "ket_qua": [
+    {
+     "profile_id": "00000000-0000-0000-0000-000000000023",
+     "matched_text": "Bến Gió",
+     "role": "primary",
+     "exact": true
+    }
+   ]
+  },
+  {
+   "phuong_thuc": "profiles_list",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000010",
+    "types": [
+     "character"
+    ],
+    "after": null,
+    "limit": 50
+   },
+   "ket_qua": {
+    "items": [
+     {
+      "id": "00000000-0000-0000-0000-000000000021",
+      "title": "Hạnh",
+      "types": [
+       "character"
+      ]
+     },
+     {
+      "id": "00000000-0000-0000-0000-000000000022",
+      "title": "Ông Sáu",
+      "types": [
+       "character"
+      ]
+     }
+    ],
+    "next": null
+   }
+  },
+  {
+   "phuong_thuc": "resolve",
+   "tham_so": {
+    "id": "00000000-0000-0000-0000-000000000021"
+   },
+   "ket_qua": "00000000-0000-0000-0000-000000000021"
+  }
+ ]
+}
