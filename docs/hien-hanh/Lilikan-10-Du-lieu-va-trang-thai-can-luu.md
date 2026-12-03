@@ -168,7 +168,7 @@ Các ca dưới đây kiểm riêng hai đích phục hồi. Mở lại SQLite t
 | **SQLite** | [Thiết kế SQLite](../phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md) · DDL v0, chủ sở hữu từng bảng, quy tắc migration |
 | **CN** | [12 · Công nghệ và lộ trình nền tảng](Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) · Công nghệ bản Windows, kiến trúc và tiêu chí kiểm thử |
 | **Phân loại** | [11 · Phân loại dữ liệu và trạng thái](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) · Bên ghi, bên đọc và nơi lưu trạng thái |
-| **T01, WF** | [Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md](https://chatgpt.com/library?file_id=libfile_0e7e7e49847c8191a4f44a46be293108&account_id=personal) · Nhu cầu sáng tác, góp ý và phát hành |
+| **T01, WF** | [Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md) · Nhu cầu sáng tác, góp ý và phát hành |
 | **T02** | [Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md](https://chatgpt.com/library?file_id=libfile_87074ef58844819197ee82fb6cf7a599&account_id=personal) · Thuộc tính, quan hệ và ba trục của chi tiết; các trường mở rộng dùng theo nhu cầu của từng truyện |
 | **ED** | [Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md](https://chatgpt.com/library?file_id=libfile_ce2e40e962748191a5c7e688a27ffe10&account_id=personal) · Văn bản, Unicode, phiên bản, neo và phục hồi |
 | **NN** | [Lilikan-04-Da-ngon-ngu-va-doi-chieu-ban-dich.md](https://chatgpt.com/library?file_id=libfile_6acae17debb48191bb9f3e7bba4c2c5d&account_id=personal) · Ngôn ngữ và vùng, toàn vẹn bản văn, đối chiếu và xuất |

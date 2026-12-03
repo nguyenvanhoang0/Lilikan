@@ -21,18 +21,20 @@ Khi tác giả trở lại truyện đang viết, Lilikan đưa họ về bản 
 
 Cảnh Timeline có thể lập khi chưa có Chương. Tiến độ và nhãn Đã đăng thuộc Chương và bản đã xác nhận, giữ nguyên khi đổi vị trí kể. Khi tắt Hành trình viết, vẫn tra tiến độ ở Truyện, Quyển hoặc Soạn thảo. [Quyết định C06, C08–C09](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md)
 
+**Chuyển repo (03/12/2026).** Bốn tài liệu nghiên cứu và kinh doanh không dùng trực tiếp khi phát triển app (01 Quy trình sáng tác, 06 Thị trường, 07 Thương hiệu và pháp lý, 08 Danh mục nguồn) đã chuyển sang repo riêng [Lilikan-doc](https://github.com/nguyenvanhoang0/Lilikan-doc) (thư mục `nghien-cuu/`). Liên kết bên dưới trỏ sang đó; mã 01, 06, 07, 08 giữ nguyên để tra cứu.
+
 ## Đọc theo công việc
 
 | Việc đang làm | Tài liệu đọc trước | Nội dung |
 |---|---|---|
-| Hiểu tác giả làm việc thế nào | [01 · Quy trình sáng tác và nhu cầu tác giả](Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md) | Vòng đời tác phẩm, các cách viết, đọc beta, phiên bản, Wiki và bài thử trên bản thảo thật. |
+| Hiểu tác giả làm việc thế nào | [01 · Quy trình sáng tác và nhu cầu tác giả](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md) | Vòng đời tác phẩm, các cách viết, đọc beta, phiên bản, Wiki và bài thử trên bản thảo thật. |
 | Phân tích hoặc mô hình hóa truyện | [02 · Thuộc tính và quan hệ trong truyện](Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md) | 12 nhóm nội dung, 16 họ quan hệ, biến thể, trạng thái, nguồn, sự thật và tiết lộ. |
 | Đặc tả và nghiệm thu editor | [03 · Yêu cầu soạn thảo và nghiệm thu](Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md) | 14 yêu cầu ED, 7 ca KT-ED, hành vi nhập, lưu, mở lại, tìm, phục hồi và xuất. |
 | Kiểm tra ngôn ngữ, bản dịch và xuất | [04 · Đa ngôn ngữ và đối chiếu bản dịch](Lilikan-04-Da-ngon-ngu-va-doi-chieu-ban-dich.md) | 11 yêu cầu NN, lộ trình, chi tiết của 10 ngôn ngữ, ca thử và ánh xạ sang editor. |
 | Đo khả năng viết ngay và bảo toàn bản thảo | [05 · Chỉ số sử dụng và hiệu năng](Lilikan-05-Chi-so-su-dung-va-hieu-nang.md) | 57 chỉ số, bộ tối thiểu 10 chỉ số, quy tắc đếm, ghi nhận cục bộ và điều kiện kiểm chứng. |
-| Chọn tệp thử, kênh và giả thuyết thương mại | [06 · Thị trường và thử nghiệm sản phẩm](Lilikan-06-Thi-truong-va-thu-nghiem-san-pham.md) | Đối thủ, bằng chứng thị trường, kịch bản lượt tải và chuyển đổi, thử việc dùng lại và trả tiền. |
-| Chốt tên, bộ cài hoặc phương án phát hành | [07 · Thương hiệu và pháp lý phát hành](Lilikan-07-Thuong-hieu-va-phap-ly-phat-hanh.md) | Lịch sử đổi tên, 19 vụ việc, các điểm cần xác minh và mốc rà trước phát hành. |
-| Đối chiếu nghiên cứu và xuất xứ | [08 · Danh mục nguồn tham khảo](Lilikan-08-Danh-muc-nguon-tham-khao.md) | 90 mục nguồn nghiên cứu và thị trường, ánh xạ mã và đường dẫn đến nguồn chuyên đề. |
+| Chọn tệp thử, kênh và giả thuyết thương mại | [06 · Thị trường và thử nghiệm sản phẩm](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-06-Thi-truong-va-thu-nghiem-san-pham.md) | Đối thủ, bằng chứng thị trường, kịch bản lượt tải và chuyển đổi, thử việc dùng lại và trả tiền. |
+| Chốt tên, bộ cài hoặc phương án phát hành | [07 · Thương hiệu và pháp lý phát hành](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-07-Thuong-hieu-va-phap-ly-phat-hanh.md) | Lịch sử đổi tên, 19 vụ việc, các điểm cần xác minh và mốc rà trước phát hành. |
+| Đối chiếu nghiên cứu và xuất xứ | [08 · Danh mục nguồn tham khảo](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-08-Danh-muc-nguon-tham-khao.md) | 90 mục nguồn nghiên cứu và thị trường, ánh xạ mã và đường dẫn đến nguồn chuyên đề. |
 
 Dùng **SD-02** để đọc kết quả mở lại đúng chỗ và **HP-01** để biết lúc có thể thao tác. Khi thử với tác giả, quan sát thêm thời điểm họ thực sự bắt đầu viết. Tiêu chí lưu và phục hồi nằm trong hai hồ sơ soạn thảo và chỉ số. Nếu thử cả tra cứu khi viết, dùng các bài thử ở hồ sơ 01 và nhóm TT trong hồ sơ 05.
 
