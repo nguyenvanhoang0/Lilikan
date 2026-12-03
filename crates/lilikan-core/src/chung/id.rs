@@ -30,20 +30,41 @@ macro_rules! id_loai {
     };
 }
 
-id_loai!(/// Thư viện (`objects.kind = 'library'`).
-    LibraryId, "string & { readonly __k: 'library' }");
-id_loai!(/// Truyện.
-    StoryId, "string & { readonly __k: 'story' }");
-id_loai!(/// Nhánh (ngữ cảnh) của Truyện hoặc Thư viện.
-    ContextId, "string & { readonly __k: 'context' }");
-id_loai!(/// Quyển.
-    VolumeId, "string & { readonly __k: 'volume' }");
-id_loai!(/// Chương.
-    ChapterId, "string & { readonly __k: 'chapter' }");
-id_loai!(/// Doc (bản văn).
-    DocId, "string & { readonly __k: 'doc' }");
-id_loai!(/// ID thao tác của một mutation; gửi lại cùng op_id không tạo bản ghi trùng.
-    OpId, "string & { readonly __k: 'op' }");
+id_loai!(
+    /// Thư viện (`objects.kind = 'library'`).
+    LibraryId,
+    "string & { readonly __k: 'library' }"
+);
+id_loai!(
+    /// Truyện.
+    StoryId,
+    "string & { readonly __k: 'story' }"
+);
+id_loai!(
+    /// Nhánh (ngữ cảnh) của Truyện hoặc Thư viện.
+    ContextId,
+    "string & { readonly __k: 'context' }"
+);
+id_loai!(
+    /// Quyển.
+    VolumeId,
+    "string & { readonly __k: 'volume' }"
+);
+id_loai!(
+    /// Chương.
+    ChapterId,
+    "string & { readonly __k: 'chapter' }"
+);
+id_loai!(
+    /// Doc (bản văn).
+    DocId,
+    "string & { readonly __k: 'doc' }"
+);
+id_loai!(
+    /// ID thao tác của một mutation; gửi lại cùng op_id không tạo bản ghi trùng.
+    OpId,
+    "string & { readonly __k: 'op' }"
+);
 
 #[cfg(test)]
 mod thu {
