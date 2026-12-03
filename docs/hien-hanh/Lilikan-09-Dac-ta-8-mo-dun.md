@@ -1159,7 +1159,7 @@ Các [ngưỡng thử](#tham-so-thu) độc lập với nhau. Ví dụ, ba thao 
 
 ### Tham chiếu
 
-- [Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md](https://chatgpt.com/library?file_id=libfile_0e7e7e49847c8191a4f44a46be293108&account_id=personal) · trọng tâm mục 1–4, 6–7
+- [Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md) · trọng tâm mục 1–4, 6–7
 - [Lilikan-01-Dac-ta-mo-dun-Thu-vien.md](#mo-dun-01)
 - [Lilikan-02-Dac-ta-mo-dun-Soan-thao.md](#mo-dun-02)
 - [Lilikan-07-Dac-ta-mo-dun-Ngon-ngu-va-doi-chieu.md](#mo-dun-07)

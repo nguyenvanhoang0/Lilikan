@@ -1,6 +1,6 @@
 # Lilikan · Danh mục thuộc tính và quan hệ trong truyện
 
-[Mục lục và định hướng](Lilikan-00-Muc-luc-va-dinh-huong.md) · [Quy trình sáng tác](Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md)
+[Mục lục và định hướng](Lilikan-00-Muc-luc-va-dinh-huong.md) · [Quy trình sáng tác](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md)
 
 Bản tổng hợp ngày 17/11/2026. Danh mục khái niệm để mô tả câu chuyện, thế giới, bản văn và ý định viết. Mỗi tác phẩm có thể dùng các chiều phù hợp với nội dung. Các nhóm dưới đây dùng cho tra cứu nghiên cứu.
 
@@ -16,7 +16,7 @@ Dùng nhóm **1–4** để tra ý tưởng và cách tổ chức truyện, **5�
 
 ## 1. Ý tưởng và định hướng
 
-Tiền đề là giả định nền, chủ đề là điều tác phẩm khám phá, cốt truyện là diễn biến. Độc giả dự kiến thuộc dụng ý sáng tác. Phản hồi của người đọc thật được tra ở [nghiên cứu quy trình sáng tác](Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md).
+Tiền đề là giả định nền, chủ đề là điều tác phẩm khám phá, cốt truyện là diễn biến. Độc giả dự kiến thuộc dụng ý sáng tác. Phản hồi của người đọc thật được tra ở [nghiên cứu quy trình sáng tác](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md).
 
 | Đầu mục | Thuộc tính và biến thể | Trạng thái | Quan hệ |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ Một số liên kết thường đi theo cặp: thành viên và trung thành (
 
 ## 10. Điểm nhìn, lời kể và biểu đạt
 
-Điểm nhìn xác định ai trải nghiệm, người kể xác định ai thuật lại, ngôi kể xác định hình thức xưng hô. Độ tin cậy có thể thay đổi theo từng mệnh đề. Kiểu trình bày trên màn hình và kiểm tra xuất bản nằm ở [nghiên cứu quy trình sáng tác](Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md).
+Điểm nhìn xác định ai trải nghiệm, người kể xác định ai thuật lại, ngôi kể xác định hình thức xưng hô. Độ tin cậy có thể thay đổi theo từng mệnh đề. Kiểu trình bày trên màn hình và kiểm tra xuất bản nằm ở [nghiên cứu quy trình sáng tác](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md).
 
 | Đầu mục | Thuộc tính và biến thể | Trạng thái | Quan hệ |
 | --- | --- | --- | --- |

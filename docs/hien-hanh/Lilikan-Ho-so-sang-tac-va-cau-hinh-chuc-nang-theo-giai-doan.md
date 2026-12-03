@@ -365,6 +365,6 @@ Khi kiểm chứng với tác giả thật, đo **số thao tác trước khi vi
 | Quyết định ngày 20/11 | Quyền của Quyển, Doc chưa là Chapter, mốc tiết lộ, tiến độ/phát hành, hành vi bật/tắt và những lựa chọn xử lý tồn đọng |
 | Kiểm chứng | Mẫu áp dụng, hành vi thực tế, chất lượng cảnh báo và chỉ số Windows được đánh giá qua §12 và §14 |
 
-- Bối cảnh hành vi. [01 · Quy trình sáng tác và nhu cầu tác giả](Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md)
+- Bối cảnh hành vi. [01 · Quy trình sáng tác và nhu cầu tác giả](https://github.com/nguyenvanhoang0/Lilikan-doc/blob/main/nghien-cuu/Lilikan-01-Quy-trinh-sang-tac-va-nhu-cau-tac-gia.md)
 - Quy tắc sản phẩm hợp nhất. [Biên bản quyết định 20/11](https://chatgpt.com/library?file_id=libfile_24a643715bd481918d9aa9cb59a6265b&account_id=personal) · [Phương án xử lý 20 mục](https://chatgpt.com/library?file_id=libfile_92c3fa33f1248191840a0177906870ab&account_id=personal)
 - Điểm vào, quyền và vòng đời dữ liệu. [09 · Đặc tả mô-đun](https://chatgpt.com/library?file_id=libfile_38997bd6c64081918382f346ce097e3d&account_id=personal) · [16 · Bản đồ trang](https://chatgpt.com/library?file_id=libfile_2155573bb5f48191bc43294af1518ae1&account_id=personal) · [Thiết kế lưu trữ và sao lưu](https://chatgpt.com/library?file_id=libfile_8db5b3920cc08191acfbf21823377d28&account_id=personal)
