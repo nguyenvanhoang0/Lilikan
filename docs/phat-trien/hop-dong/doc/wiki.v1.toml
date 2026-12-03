@@ -1,0 +1,35 @@
+# Hợp đồng đọc Wiki v1 · bên cung cấp m02_wiki
+# Bên đọc: m03_rel, m06_prop, m07_moc, m10_tr, m04_tl (có mặt), n5 (nguồn tìm), n3 (liên kết từ khóa)
+# Tên phương thức gọi trong lõi: wiki.v1.<tên>. Kết quả theo json/wiki.v1.schema.json#/$defs/<kieu>.
+# nguon: cột DDL mà bên cung cấp đọc; bộ kiểm xác nhận cột có trong DDL v0.
+
+[hop_dong]
+ma = "wiki"
+phien_ban = 1
+chu = "m02_wiki"
+su_kien = ["wiki.profile_changed", "wiki.profile_merged"]
+khi_tat = "contract.provider_off; bên đọc giữ ID, hiện tên đã lưu trong bản ghi của mình nếu có, không gọi lại"
+
+[phuong_thuc.profile_get]
+mo_ta = "Thẻ hồ sơ theo danh sách ID; ID đã gộp tự đi theo chuyển hướng, ID không có trả trong 'missing'"
+tham_so = { ids = "Id[] (1–500)" }
+ket_qua = "ProfileGetResult"
+nguon = ["wiki_profiles.profile_id", "wiki_profiles.title", "wiki_profiles.summary", "wiki_profile_types.type_code", "wiki_names.name_text", "wiki_names.language_tag", "wiki_names.name_role", "wiki_names.review_code", "wiki_redirects.to_profile_id", "objects.lifecycle"]
+
+[phuong_thuc.find_by_name]
+mo_ta = "Tìm hồ sơ theo tên hoặc bí danh đã xác nhận; so khớp bằng bo_dau (không dấu) trong phạm vi; dùng cho gợi ý và liên kết từ khóa"
+tham_so = { scope_id = "Id", text = "string", language_tag = "string?", limit = "int (mặc định 20)" }
+ket_qua = "NameMatch[]"
+nguon = ["wiki_names.name_text", "wiki_names.name_role", "wiki_names.review_code", "wiki_profiles.title", "objects.owner_scope_id"]
+
+[phuong_thuc.profiles_list]
+mo_ta = "Danh sách hồ sơ của phạm vi, lọc theo nhãn, phân trang theo con trỏ"
+tham_so = { scope_id = "Id", types = "string[]?", after = "string?", limit = "int (mặc định 50, tối đa 500)" }
+ket_qua = "ProfilePage"
+nguon = ["wiki_profiles.profile_id", "wiki_profiles.title", "wiki_profile_types.type_code", "objects.owner_scope_id", "objects.lifecycle"]
+
+[phuong_thuc.resolve]
+mo_ta = "ID hiện hành sau gộp hồ sơ"
+tham_so = { id = "Id" }
+ket_qua = "Id"
+nguon = ["wiki_redirects.from_profile_id", "wiki_redirects.to_profile_id"]

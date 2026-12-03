@@ -1,0 +1,63 @@
+# Lilikan · Lệnh Tauri của luồng viết (S0–S3), hợp đồng giao tiếp v0, 03/12
+# Tên lệnh: <tiền tố>_<đối tượng>_<việc>, chữ thường gạch dưới; tiền tố cho biết phần sở hữu (bảng [tien_to]).
+# Mỗi lệnh nhận đúng một tham số req: <TenLenh>Req, trả Result<<TenLenh>Res, AppError>. Tên kiểu là tên lệnh viết PascalCase.
+# loai: query (chỉ đọc) · mutation (ghi; req có op_id UUID để thử lại không trùng, Doc có expected_rev)
+# buoc: bước của tài liệu 15 nơi lệnh phải có
+
+[tien_to]
+vault = "n1"
+lib = "n2"
+ed = "n3"
+ver = "n4"
+search = "n5"
+cfg = "n6"
+idea = "m01_idea"
+wiki = "m02_wiki"
+rel = "m03_rel"
+tl = "m04_tl"
+cal = "m05_cal"
+prop = "m06_prop"
+moc = "m07_moc"
+jour = "m08_journey"
+pub = "m09_pub"
+tr = "m10_tr"
+
+[lenh]
+vault_open = { loai = "mutation", buoc = 3, mo_ta = "Mở kho theo đường dẫn; trả thông tin kho, khóa vault_capabilities lạ nếu có" }
+vault_status = { loai = "query", buoc = 3, mo_ta = "Trạng thái thư mục kho, chế độ chỉ đọc, sao lưu gần nhất" }
+vault_rebuild_folder = { loai = "mutation", buoc = 5, mo_ta = "Dựng thư mục kho mới từ SQLite khi thư mục bị dời" }
+vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Đưa đối tượng vào Lưu trữ kèm mục đi cùng" }
+vault_restore = { loai = "mutation", buoc = 4, mo_ta = "Khôi phục từ Lưu trữ" }
+vault_backup_now = { loai = "mutation", buoc = 5, mo_ta = "Sao lưu ngay phạm vi chọn" }
+vault_import = { loai = "mutation", buoc = 5, mo_ta = "Nhập gói, .docx, .md, .txt; trả job_id" }
+vault_export = { loai = "mutation", buoc = 5, mo_ta = "Xuất phạm vi; trả job_id" }
+vault_job_status = { loai = "query", buoc = 5, mo_ta = "Tiến độ việc nền theo job_id" }
+lib_shelf_list = { loai = "query", buoc = 4, mo_ta = "Kệ Thư viện: Truyện và mục khác, phân trang, sắp xếp, lọc" }
+lib_story_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Truyện rỗng ngay, không biểu mẫu" }
+lib_story_get = { loai = "query", buoc = 4, mo_ta = "Chi tiết Truyện: bìa, tên, thể loại, tổng Chương và chữ, Quyển" }
+lib_story_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên, mô tả, thể loại, bìa" }
+lib_volume_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Quyển rỗng" }
+lib_volume_delete = { loai = "mutation", buoc = 4, mo_ta = "Xóa Quyển: rỗng thì xóa; có nội dung thì dời lên Truyện hoặc lưu trữ cả Quyển" }
+lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau Chương cuối, mở trang viết" }
+lib_chapter_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Chương, đánh số lại theo Truyện" }
+lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương" }
+lib_draft_to_chapter = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương từ bản thảo" }
+lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý, lọc theo bên gửi" }
+lib_review_resolve = { loai = "mutation", buoc = 4, mo_ta = "Đánh dấu xong hoặc bỏ qua một việc" }
+ed_doc_open = { loai = "query", buoc = 3, mo_ta = "Mở Doc: nội dung bản làm việc, rev, quyền sửa, điểm Viết tiếp" }
+ed_doc_save = { loai = "mutation", buoc = 3, mo_ta = "Ghi bản làm việc với expected_rev; nhịp theo tham_so_mac_dinh [luu]" }
+ed_doc_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo bản thảo độc lập hoặc Doc trong Chương" }
+ed_resume_get = { loai = "query", buoc = 4, mo_ta = "Điểm Viết tiếp và Mở gần nhất" }
+ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn" }
+ver_list = { loai = "query", buoc = 3, mo_ta = "Phiên bản và mốc của Doc" }
+ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ bản đang có" }
+ver_set_main = { loai = "mutation", buoc = 3, mo_ta = "Đặt bản chính" }
+ver_restore = { loai = "mutation", buoc = 3, mo_ta = "Khôi phục một mốc thành bản làm việc" }
+ver_compare = { loai = "query", buoc = 3, mo_ta = "So sánh hai mốc" }
+search_query = { loai = "query", buoc = 6, mo_ta = "Tìm có dấu hoặc không dấu theo bo_dau.py; lọc nguồn mô-đun đang tắt" }
+search_status = { loai = "query", buoc = 6, mo_ta = "Chỉ mục đang cập nhật, thế hệ, phiên bản bộ phân tích" }
+cfg_scope_get = { loai = "query", buoc = 2, mo_ta = "Giá trị hiệu lực: mức mô-đun, tính năng, thiết lập, quy tắc tại một phạm vi" }
+cfg_module_set = { loai = "mutation", buoc = 2, mo_ta = "Bật, tắt, đổi mức mô-đun ở phạm vi; ghi một sự kiện scope.level_changed" }
+cfg_kit_apply = { loai = "mutation", buoc = 2, mo_ta = "Áp bộ công cụ, hoàn tác được" }
+cfg_local_get = { loai = "query", buoc = 2, mo_ta = "Thiết lập máy" }
+cfg_local_set = { loai = "mutation", buoc = 2, mo_ta = "Đổi thiết lập máy" }

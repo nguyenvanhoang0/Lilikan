@@ -1,0 +1,34 @@
+# Hợp đồng đọc Lịch v1 · bên cung cấp m05_cal
+# Bên đọc: m03_rel (khoảng hiệu lực theo lịch), m07_moc (mốc thế giới), m04_tl (Timeline theo thời gian thế giới), n5 (tìm theo khoảng)
+# Đơn vị chung là phút thế giới (world_min, số thực) trên một dòng thời gian; nhãn hiển thị do lịch quy đổi.
+
+[hop_dong]
+ma = "lich"
+phien_ban = 1
+chu = "m05_cal"
+su_kien = ["cal.time_changed", "cal.calendar_changed"]
+khi_tat = "contract.provider_off; bên đọc chỉ dùng thứ tự kể, không có mốc thế giới"
+
+[phuong_thuc.lines]
+mo_ta = "Các dòng thời gian của nhánh (chính, rẽ, mới, trùng sinh)"
+tham_so = { context_id = "Id" }
+ket_qua = "WorldLine[]"
+nguon = ["cal_world_lines.line_id", "cal_world_lines.line_kind", "cal_world_lines.name", "cal_world_lines.from_line_id", "cal_world_lines.split_world_min"]
+
+[phuong_thuc.scene_times]
+mo_ta = "Giờ đầu và cuối của cảnh; cuối trống lấy đầu cảnh kế tiếp theo thứ tự kể (end_inferred = true); vẫn trống thì null"
+tham_so = { context_id = "Id", scene_ids = "Id[] (1–500)" }
+ket_qua = "SceneTime[]"
+nguon = ["cal_scene_times.scene_id", "cal_scene_times.line_id", "cal_scene_times.start_world_min", "cal_scene_times.end_world_min", "cal_scene_times.shown_calendar_id", "cal_scene_times.calendar_link_hidden"]
+
+[phuong_thuc.events_in_range]
+mo_ta = "Sự kiện đã đặt trên một dòng trong khoảng phút thế giới, kèm cảnh kể lại"
+tham_so = { context_id = "Id", line_id = "Id", from_world_min = "number?", to_world_min = "number?" }
+ket_qua = "WorldEvent[]"
+nguon = ["cal_events.event_id", "cal_events.title", "cal_event_placements.event_id", "cal_event_placements.placement_code", "cal_event_placements.start_point_id", "cal_world_points.world_min", "cal_tellings.scene_id"]
+
+[phuong_thuc.format]
+mo_ta = "Quy đổi phút thế giới sang nhãn của một lịch"
+tham_so = { calendar_id = "Id", world_min = "number" }
+ket_qua = "Label"
+nguon = ["cal_calendars.world_min_per_unit", "cal_calendars.anchor", "cal_calendars.display", "cal_levels.level_id", "cal_levels.spec"]

@@ -1,0 +1,162 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://lilikan.app/schema/timeline.v1.schema.json",
+ "title": "Hợp đồng đọc Timeline v1",
+ "$defs": {
+  "Id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+   "description": "UUID chữ thường có gạch; trong SQLite là BLOB 16 byte"
+  },
+  "NarrativeUnit": {
+   "type": "object",
+   "required": [
+    "index",
+    "kind",
+    "chapter_id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "kind": {
+     "enum": [
+      "scene",
+      "chapter"
+     ]
+    },
+    "chapter_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "null khi cảnh chưa có bản văn"
+    },
+    "scene_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "Scene": {
+   "type": "object",
+   "required": [
+    "id",
+    "title",
+    "planning",
+    "type_code"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/Id"
+    },
+    "title": {
+     "type": "string"
+    },
+    "summary": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "planning": {
+     "enum": [
+      "planned",
+      "drafted",
+      "written",
+      "cut"
+     ]
+    },
+    "type_code": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "lane_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "SceneGetResult": {
+   "type": "object",
+   "required": [
+    "scenes",
+    "missing"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "scenes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Scene"
+     }
+    },
+    "missing": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Id"
+     }
+    }
+   }
+  },
+  "Presence": {
+   "type": "object",
+   "required": [
+    "code",
+    "chapter_id",
+    "scene_id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "enum": [
+      "present",
+      "mentioned",
+      "pov"
+     ]
+    },
+    "chapter_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scene_id": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

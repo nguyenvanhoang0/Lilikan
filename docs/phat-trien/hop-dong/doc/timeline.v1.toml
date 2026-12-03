@@ -1,0 +1,29 @@
+# Hợp đồng đọc Timeline v1 · bên cung cấp m04_tl
+# Bên đọc: m05_cal, m06_prop, m07_moc, m01_idea (gieo, thu hoạch), n5 (tìm cảnh), m02_wiki (có mặt)
+# Thứ tự kể: Chương theo chapter_placements.sort_key trong nhánh; cảnh theo vị trí neo Bản văn của phần đầu,
+# cảnh chưa có bản văn theo plan_sort_key. Chương không có cảnh là một đơn vị (quyết định 26/11).
+
+[hop_dong]
+ma = "timeline"
+phien_ban = 1
+chu = "m04_tl"
+su_kien = ["tl.scene_changed", "tl.order_changed"]
+khi_tat = "contract.provider_off; bên đọc dùng đơn vị Chương (N2 vẫn cung cấp thứ tự Chương)"
+
+[phuong_thuc.narrative_units]
+mo_ta = "Dãy đơn vị kể theo thứ tự trong một nhánh: cảnh, hoặc Chương khi Chương chưa chia cảnh; index liên tục từ 1"
+tham_so = { context_id = "Id", from_chapter_id = "Id?", to_chapter_id = "Id?" }
+ket_qua = "NarrativeUnit[]"
+nguon = ["chapter_placements.chapter_id", "chapter_placements.sort_key", "tl_scenes.scene_id", "tl_scenes.plan_sort_key", "tl_scene_parts.part_order", "tl_scene_parts.prose_anchor_id", "anchor_revisions.doc_id"]
+
+[phuong_thuc.scene_get]
+mo_ta = "Thông tin cảnh theo danh sách ID"
+tham_so = { context_id = "Id", ids = "Id[] (1–500)" }
+ket_qua = "SceneGetResult"
+nguon = ["tl_scenes.scene_id", "tl_scenes.title", "tl_scenes.summary", "tl_scenes.planning_code", "tl_scenes.type_code", "tl_scenes.lane_id", "tl_scenes.volume_id"]
+
+[phuong_thuc.presence]
+mo_ta = "Hồ sơ có mặt, được nhắc hoặc là góc nhìn ở đâu (chỉ liên kết đã xác nhận)"
+tham_so = { context_id = "Id", subject_id = "Id" }
+ket_qua = "Presence[]"
+nguon = ["tl_mentions.subject_id", "tl_mentions.mention_code", "tl_mentions.chapter_id", "tl_mentions.scene_id", "tl_mentions.confirm_code"]

@@ -1,0 +1,59 @@
+{
+ "hop_dong": "timeline",
+ "phien_ban": 1,
+ "nguon": "sqlite/du_lieu_mau/workspace.sql",
+ "ca": [
+  {
+   "phuong_thuc": "narrative_units",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011",
+    "from_chapter_id": null,
+    "to_chapter_id": null
+   },
+   "ket_qua": [
+    {
+     "index": 1,
+     "kind": "scene",
+     "chapter_id": "00000000-0000-0000-0000-000000000013",
+     "scene_id": "00000000-0000-0000-0000-000000000026"
+    }
+   ]
+  },
+  {
+   "phuong_thuc": "scene_get",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011",
+    "ids": [
+     "00000000-0000-0000-0000-000000000026"
+    ]
+   },
+   "ket_qua": {
+    "scenes": [
+     {
+      "id": "00000000-0000-0000-0000-000000000026",
+      "title": "Đêm trước khi đi",
+      "summary": null,
+      "planning": "written",
+      "type_code": null,
+      "lane_id": null
+     }
+    ],
+    "missing": []
+   }
+  },
+  {
+   "phuong_thuc": "presence",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011",
+    "subject_id": "00000000-0000-0000-0000-000000000022"
+   },
+   "ket_qua": [
+    {
+     "code": "present",
+     "chapter_id": "00000000-0000-0000-0000-000000000013",
+     "scene_id": "00000000-0000-0000-0000-000000000026"
+    }
+   ]
+  }
+ ]
+}

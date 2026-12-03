@@ -60,6 +60,13 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "scope.level_changed" = "Đổi mức mô-đun hoặc tính năng ở một phạm vi"
 "asset.replaced" = "Thay tệp ảnh"
 "import.completed" = "Nhập xong"
+# Sự kiện của mô-đun cung cấp hợp đồng đọc (hop-dong/doc/*.toml); ghi vào core_events cùng giao dịch, tiền tố là mã hợp đồng
+"wiki.profile_changed" = "Hồ sơ đổi tên, bí danh, nhãn hoặc vòng đời"
+"wiki.profile_merged" = "Hồ sơ đã gộp; ID cũ chuyển hướng"
+"tl.scene_changed" = "Cảnh thêm, sửa, xóa"
+"tl.order_changed" = "Thứ tự kể đổi (dời cảnh, dời Chương, gắn neo)"
+"cal.time_changed" = "Giờ cảnh hoặc mốc thế giới đổi"
+"cal.calendar_changed" = "Lịch sửa, bỏ hoặc khôi phục liên kết"
 
 [feature]
 # feature_key (A10) → mô-đun sở hữu, mức; dùng ở feature_overrides, bộ công cụ, thống kê dùng chức năng
