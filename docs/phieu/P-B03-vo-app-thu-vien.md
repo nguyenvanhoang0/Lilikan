@@ -1,7 +1,7 @@
 # P-B03 · Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu
 
-- **Làn** B · **Bước** 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B02](P-B02-bo-ui-chung.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B06](P-B06-thanh-phan-co-ban.md), [P-B07](P-B07-lop-phu-va-bo-chon.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
 
@@ -24,11 +24,18 @@ Dùng kiểu sinh từ P-A03 nếu đã có, chưa có thì kiểu tạm cùng t
 
 Bộ mẫu P-D01.
 
+## Tiến độ
+
+- [ ] Vỏ app: navbar, định tuyến
+- [ ] Thư viện
+- [ ] Trang Truyện
+- [ ] Trang Quyển và các trạng thái rỗng, lỗi, cửa sổ hẹp
+
 ## Nghiệm thu
 
 - [ ] Thư viện: danh sách Truyện trên, các mục khác dưới; phân trang chọn cỡ
 - [ ] Bấm Truyện mở chi tiết: bìa, tên, thể loại, tổng Chương/chữ, Quyển mở sẵn
-- [ ] Trạng thái rỗng, lỗi, cửa sổ hẹp có ảnh chụp
+- [ ] **Người kiểm:** ảnh chụp trạng thái thường, rỗng, lỗi, cửa sổ hẹp đính vào PR
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

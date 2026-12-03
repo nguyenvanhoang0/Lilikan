@@ -1,6 +1,6 @@
 # P-C04 · Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu
 
-- **Làn** C · **Bước** S3 · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A04](P-A04-vong-ghi-ban-van.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -24,6 +24,13 @@ Không đổi.
 ## Dữ liệu
 
 Chỉ mục dựng lại được; đổi bộ phân tích thì tăng `analyzer_version` và dựng lại.
+
+## Tiến độ
+
+- [ ] Hàm bỏ dấu Rust và 17 ca mẫu
+- [ ] Cập nhật chỉ mục từ `doc.saved` qua con trỏ `search`
+- [ ] `search_query`, `search_status`
+- [ ] Lọc nguồn của mô-đun đang tắt
 
 ## Nghiệm thu
 

@@ -1,0 +1,49 @@
+# P-A08 · Dọn lịch sử tự động theo tham số và so sánh hai mốc
+
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A05](P-A05-phien-ban-va-lich-su.md) · **Mở khóa** —
+
+## Mục tiêu
+
+Việc dọn mốc kỹ thuật theo `tham_so [lich_su]` giữ mốc được bảo vệ, và `ver_compare` trả khác biệt theo đoạn giữa hai mốc.
+
+## Đọc
+
+- [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §5.3
+- `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` mục `[lich_su]`
+- `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql`
+- `docs/phat-trien/sqlite/json/noi_dung.schema.json` (đơn vị đoạn)
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/nen/n4_phien_ban/`
+
+## Hợp đồng
+
+`ver_compare` theo `lenh_nen_v0.toml`. Dọn lịch sử là hàm lõi gọi được từ việc nền (P-A06), không phải lệnh Tauri.
+
+## Dữ liệu
+
+Giữ theo `tham_so [lich_su]`: `moc_ky_thuat_so_luong` trong `moc_ky_thuat_cua_so`, một phiên mỗi ngày đến `moc_phien_hang_ngay`, một phiên mỗi tuần đến `moc_phien_hang_tuan_den`, tổng không quá `ngan_sach_tu_dong`. Đọc giá trị từ tệp tham số, không chép số vào mã. Blob không còn ai trỏ tới mới được xóa.
+
+## Tiến độ
+
+- [ ] Chọn mốc giữ theo từng tầng
+- [ ] Ngân sách byte và xóa blob mồ côi
+- [ ] `ver_compare` theo đoạn
+
+## Nghiệm thu
+
+- [ ] Dọn không xóa mốc ghim, tip của phiên bản, mốc là căn cứ neo
+- [ ] Bộ thử dựng lịch sử 200 ngày giả lập: số mốc còn lại đúng từng tầng
+- [ ] Vượt ngân sách: xóa mốc tự động cũ nhất trước, không đụng mốc bảo vệ
+- [ ] So sánh hai mốc trả đoạn thêm, bỏ, sửa; hai mốc giống nhau trả rỗng
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+
+## Không làm
+
+Không làm giao diện Phiên bản; không lên lịch việc nền (chỉ đưa hàm).
+
+## Bàn giao
+
+(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)

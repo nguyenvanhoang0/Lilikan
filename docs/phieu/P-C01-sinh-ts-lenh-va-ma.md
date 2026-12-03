@@ -1,11 +1,11 @@
 # P-C01 · Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML
 
-- **Làn** C · **Bước** 0 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** 0 · **Cỡ** S · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
 
-Script `tools/sinh_ts.py` sinh `app/src/lib/bridge/gen/lenh.ts` (hàm gọi có kiểu cho mỗi lệnh) và `app/src/lib/types/gen/ma.ts` (hằng mã loại, sự kiện, thiết lập, lỗi); CI kiểm đã commit.
+Script `tools/sinh_ts.py` sinh `app/src/lib/bridge/gen/lenh.ts` (hàm gọi có kiểu cho mỗi lệnh) và `app/src/lib/types/gen/ma.ts` (hằng mã loại, sự kiện, thiết lập, lỗi); bộ kiểm `tools/kiem_sinh_ts.py` báo lỗi khi bản sinh khác bản đã commit (CI tự chạy mọi `tools/kiem_*.py`).
 
 ## Đọc
 
@@ -14,15 +14,21 @@ Script `tools/sinh_ts.py` sinh `app/src/lib/bridge/gen/lenh.ts` (hàm gọi có 
 
 ## Phạm vi sửa
 
-`tools/`, `app/src/lib/bridge/gen/`, `app/src/lib/types/gen/ma.ts`, `.github/workflows/kiem.yml`
+`tools/`, `app/src/lib/bridge/gen/`, `app/src/lib/types/gen/ma.ts`. Không sửa `.github/` (để P-B01 chạy song song).
 
 ## Hợp đồng
 
-Không đổi; chỉ đọc TOML.
+Không đổi; chỉ đọc TOML. `lenh.ts` nhập `invoke` từ `@tauri-apps/api/core`; kiểm kiểu TypeScript chạy ở job Giao diện khi P-B01 đã gộp, trước đó chỉ kiểm sinh ổn định.
 
 ## Dữ liệu
 
 —
+
+## Tiến độ
+
+- [ ] Sinh `ma.ts` từ các danh mục
+- [ ] Sinh `lenh.ts` từ `lenh_nen_v0.toml`
+- [ ] `tools/kiem_sinh_ts.py` so bản sinh với bản đã commit
 
 ## Nghiệm thu
 

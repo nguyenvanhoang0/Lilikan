@@ -36,7 +36,7 @@ Chữ ký lệnh phía TypeScript sinh từ `hop-dong/lenh_nen_v0.toml` bằng m
 | Chạy dài | Nhập, xuất, sao lưu, dựng lại chỉ mục trả `job_id`; tiến độ qua sự kiện và `vault_job_status` |
 | Chủ sở hữu | Lệnh chỉ ghi bảng của phần mang tiền tố; cần ghi phần khác thì gọi lệnh lõi của phần đó trong cùng giao dịch |
 
-Danh sách 38 lệnh của luồng viết (S0–S3) ở `hop-dong/lenh_nen_v0.toml`, mỗi lệnh ghi loại và bước của tài liệu 15. Lệnh mô-đun thêm vào cùng tệp khi giao bước 7.
+Danh sách 40 lệnh của luồng viết (S0–S3; 03/12 bổ sung `ed_resume_set` ghi điểm Viết tiếp và `cfg_diag_mark` nhận mốc đo từ giao diện, cho bước 4) ở `hop-dong/lenh_nen_v0.toml`, mỗi lệnh ghi loại và bước của tài liệu 15. Lệnh mô-đun thêm vào cùng tệp khi giao bước 7.
 
 ## 3. Ánh xạ kiểu
 

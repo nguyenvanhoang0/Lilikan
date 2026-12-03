@@ -1,6 +1,6 @@
 # P-C02 · Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun
 
-- **Làn** C · **Bước** S3 · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -25,6 +25,13 @@ Bật tắt chỉ ghi `module_preferences`/`feature_overrides` và một sự ki
 ## Dữ liệu
 
 Thiếu dòng là kế thừa; Truyện giữ bộ mặc định đã nhận.
+
+## Tiến độ
+
+- [ ] `cfg_scope_get` và kế thừa Thư viện → Truyện → Quyển
+- [ ] `cfg_module_set` và sự kiện `scope.level_changed`
+- [ ] `cfg_kit_apply` và hoàn tác
+- [ ] `cfg_local_get`, `cfg_local_set`, kiểm kiểu giá trị
 
 ## Nghiệm thu
 
