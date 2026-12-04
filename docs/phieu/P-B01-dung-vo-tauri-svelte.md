@@ -32,12 +32,12 @@ Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `p
 - [x] Dựng `app/` (Vite, Svelte 5, TypeScript strict), script `check` và `build`
 - [x] Prettier (mặc định + `prettier-plugin-svelte`) và ESLint flat config (`typescript-eslint` type-checked, `eslint-plugin-svelte`), script `lint`, `format:check`; `src-tauri` crate khai `[lints] workspace = true`
 - [x] Lệnh mẫu `vault_status` qua bridge, trả `AppError` khi lỗi
-- [ ] CI job Giao diện và Lõi Rust xanh
+- [x] CI job Giao diện và Lõi Rust xanh
 
 ## Nghiệm thu
 
 - [ ] **Người kiểm:** `pnpm tauri dev` mở cửa sổ trên Windows
-- [ ] CI xanh cả job Lõi Rust và Giao diện trên Linux, Windows
+- [x] CI xanh cả job Lõi Rust và Giao diện trên Linux, Windows
 - [x] Lệnh mẫu trả `AppError` đúng kiểu khi lỗi
 - [x] `pnpm run lint` và `pnpm run format:check` đạt trên mã vừa dựng
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
@@ -52,7 +52,7 @@ Không làm giao diện thật.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` đạt trên Linux, gồm 2 ca IPC Tauri và 13 ca lõi.
 - `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.858 ca, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 200 ca, `python3 tools/check_boundaries.py` đạt 92 ca.
 - `pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build` và `pnpm tauri build --debug --no-bundle` đạt trên Linux. Đã chụp bốn trạng thái của bản dựng trong Chromium với IPC mô phỏng.
-- Đồng bộ với `main` sau PR #11. CI Giao diện và Lõi Rust trên Linux, Windows đang chờ chạy trên PR.
+- Đồng bộ với `main` sau PR #11 tại `e9f7031b00c5`. Kiểm định dạng Windows dùng LF từ commit `151b32237c09`. [CI đạt cả năm job, gồm Giao diện và Lõi Rust trên Linux, Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47249005329).
 - P-B01 · Tauri dùng định danh `io.github.nguyenvanhoang0.lilikan` theo tên repo. Định danh phát hành sẽ dùng giá trị này hay tên đã đăng ký khác?
 - P-B01 · `Cargo.lock` gốc nằm ngoài phạm vi cho phép. Cargo trong CI tự giải các phụ thuộc Tauri. Có chốt lockfile Rust cập nhật trong một phiếu chung không?
 - P-B05 · `path` tùy chọn và ba trường kết quả hiện phục vụ kho giả. Kiểu của luồng thật sẽ được chốt cùng các phiếu mở kho.
