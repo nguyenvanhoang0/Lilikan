@@ -14,14 +14,14 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n1_kho/` (mô-đun con `luu_tru`), `Cargo.toml` của crate (thêm `rusqlite` có `bundled`, FTS5; `sha2`). Không chạm `docs/phat-trien/sqlite/`.
+`crates/lilikan-core/src/foundation/n1_vault/` (mô-đun con `storage`), `Cargo.toml` của crate (thêm `rusqlite` có `bundled`, FTS5; `sha2`). Không chạm `docs/phat-trien/sqlite/`.
 
 ## Hợp đồng
 
 Không đổi hợp đồng ngoài. API trong lõi do phiếu này đặt và **P-A07 giữ nguyên chữ ký**:
 
-- `Kho::ghi(tep, |tx| -> Result<T, AppError>)`: một giao dịch ghi, commit khi `Ok`, rollback khi `Err` hoặc panic.
-- `Kho::doc(tep, |conn| -> Result<T, AppError>)`: đọc.
+- `Vault::write(file, |tx| -> Result<T, AppError>)`: một giao dịch ghi, commit khi `Ok`, rollback khi `Err` hoặc panic.
+- `Vault::read(file, |conn| -> Result<T, AppError>)`: đọc.
 
 Ở phiếu này cài đơn giản (mỗi tệp một kết nối sau `Mutex`). Phiếu sau chỉ gọi hai hàm trên, không cầm `Connection` trực tiếp.
 

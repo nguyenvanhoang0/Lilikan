@@ -5,6 +5,6 @@
  */
 export type FieldError = { field: string, 
 /**
- * Khóa lý do để giao diện tra thông báo, ví dụ `bat_buoc`, `qua_dai`.
+ * Khóa lý do để giao diện tra thông báo, ví dụ `required`, `too_long`.
  */
 reason_key: string, };

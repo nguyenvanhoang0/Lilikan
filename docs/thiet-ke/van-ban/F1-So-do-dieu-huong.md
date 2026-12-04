@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F1-So-do-dieu-huong.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F1-So-do-dieu-huong.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Sơ đồ điều hướng
 Luồng điều hướng · đối chiếu A0 bản 1796117113-4daa

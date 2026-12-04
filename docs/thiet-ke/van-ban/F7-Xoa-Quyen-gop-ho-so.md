@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F7-Xoa-Quyen-gop-ho-so.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F7-Xoa-Quyen-gop-ho-so.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Xóa Quyển, lưu trữ Quyển, gộp hồ sơ
 Luồng điều hướng · thiết kế cho phần dữ liệu còn thiếu

@@ -12,6 +12,7 @@ Dựng `src-tauri/` (Tauri 2) và `app/` (Vite, Svelte 5, TypeScript); thêm `sr
 - [app/README.md](../../app/README.md), `src-tauri/README.md`
 - [Hợp đồng giao tiếp](../phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md) §2
 - [12 · Công nghệ](../hien-hanh/Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md)
+- [Quy ước mã](../quy-trinh/quy-uoc-ma.md) §2, §5
 
 ## Phạm vi sửa
 
@@ -19,7 +20,7 @@ Dựng `src-tauri/` (Tauri 2) và `app/` (Vite, Svelte 5, TypeScript); thêm `sr
 
 ## Hợp đồng
 
-Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `packageManager` (pnpm, ghim phiên bản), script `check` (svelte-check) và `build`, lockfile `app/pnpm-lock.yaml`; `tauri.conf.json` đặt `frontendDist` là `../app/dist`. Cần khác thì sửa `kiem.yml` trong cùng PR và ghi lý do.
+Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `packageManager` (pnpm, ghim phiên bản), script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`, lockfile `app/pnpm-lock.yaml`; `tauri.conf.json` đặt `frontendDist` là `../app/dist`. Cần khác thì sửa `kiem.yml` trong cùng PR và ghi lý do.
 
 ## Dữ liệu
 
@@ -28,7 +29,8 @@ Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `p
 ## Tiến độ
 
 - [ ] Dựng `src-tauri/`, thêm vào workspace Cargo
-- [ ] Dựng `app/` (Vite, Svelte 5, TypeScript), script `check` và `build`
+- [ ] Dựng `app/` (Vite, Svelte 5, TypeScript strict), script `check` và `build`
+- [ ] Prettier (mặc định + `prettier-plugin-svelte`) và ESLint flat config (`typescript-eslint` type-checked, `eslint-plugin-svelte`), script `lint`, `format:check`; `src-tauri` crate khai `[lints] workspace = true`
 - [ ] Lệnh mẫu `vault_status` qua bridge, trả `AppError` khi lỗi
 - [ ] CI job Giao diện và Lõi Rust xanh
 
@@ -37,6 +39,7 @@ Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `p
 - [ ] **Người kiểm:** `pnpm tauri dev` mở cửa sổ trên Windows
 - [ ] CI xanh cả job Lõi Rust và Giao diện trên Linux, Windows
 - [ ] Lệnh mẫu trả `AppError` đúng kiểu khi lỗi
+- [ ] `pnpm run lint` và `pnpm run format:check` đạt trên mã vừa dựng
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

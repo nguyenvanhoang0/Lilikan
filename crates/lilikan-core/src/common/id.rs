@@ -5,82 +5,88 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-macro_rules! id_loai {
-    ($(#[$doc:meta])* $ten:ident, $kind:literal) => {
+macro_rules! define_id {
+    ($(#[$doc:meta])* $name:ident, $kind:literal) => {
         $(#[$doc])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
         #[serde(transparent)]
         #[ts(export, type = $kind)]
-        pub struct $ten(pub Uuid);
+        pub struct $name(pub Uuid);
 
-        impl $ten {
+        impl Default for $name {
+            fn default() -> Self {
+                Self::new()
+            }
+        }
+
+        impl $name {
             /// ID mới (UUID v4).
-            pub fn moi() -> Self {
+            pub fn new() -> Self {
                 Self(Uuid::new_v4())
             }
             /// 16 byte để ghi vào cột BLOB.
-            pub fn byte(&self) -> [u8; 16] {
+            pub fn to_bytes(&self) -> [u8; 16] {
                 *self.0.as_bytes()
             }
             /// Đọc từ cột BLOB 16 byte.
-            pub fn tu_byte(b: [u8; 16]) -> Self {
-                Self(Uuid::from_bytes(b))
+            pub fn from_bytes(bytes: [u8; 16]) -> Self {
+                Self(Uuid::from_bytes(bytes))
             }
         }
     };
 }
 
-id_loai!(
+define_id!(
     /// Thư viện (`objects.kind = 'library'`).
     LibraryId,
     "string & { readonly __k: 'library' }"
 );
-id_loai!(
+define_id!(
     /// Truyện.
     StoryId,
     "string & { readonly __k: 'story' }"
 );
-id_loai!(
+define_id!(
     /// Nhánh (ngữ cảnh) của Truyện hoặc Thư viện.
     ContextId,
     "string & { readonly __k: 'context' }"
 );
-id_loai!(
+define_id!(
     /// Quyển.
     VolumeId,
     "string & { readonly __k: 'volume' }"
 );
-id_loai!(
+define_id!(
     /// Chương.
     ChapterId,
     "string & { readonly __k: 'chapter' }"
 );
-id_loai!(
+define_id!(
     /// Doc (bản văn).
     DocId,
     "string & { readonly __k: 'doc' }"
 );
-id_loai!(
+define_id!(
     /// ID thao tác của một mutation; gửi lại cùng op_id không tạo bản ghi trùng.
     OpId,
     "string & { readonly __k: 'op' }"
 );
 
 #[cfg(test)]
-mod thu {
+mod tests {
     use super::*;
 
     #[test]
-    fn byte_qua_lai() {
-        let a = DocId::moi();
-        assert_eq!(DocId::tu_byte(a.byte()), a);
+    fn bytes_round_trip() {
+        let id = DocId::new();
+        assert_eq!(DocId::from_bytes(id.to_bytes()), id);
     }
 
     #[test]
-    fn json_la_chuoi_chu_thuong() {
-        let a = StoryId(Uuid::from_bytes([0xAB; 16]));
+    fn serializes_as_lowercase_string() {
+        let id = StoryId(Uuid::from_bytes([0xAB; 16]));
         assert_eq!(
-            serde_json::to_string(&a).unwrap(),
+            serde_json::to_string(&id).unwrap(),
             "\"abababab-abab-abab-abab-abababababab\""
         );
     }

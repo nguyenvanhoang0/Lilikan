@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A6-Mo-phong-goi-y.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A6-Mo-phong-goi-y.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Mô phỏng gợi ý Wiki
 Thử nghiệm luồng · gợi ý Wiki tự động

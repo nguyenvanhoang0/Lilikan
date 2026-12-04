@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A13-Phien-ban-va-luong-mo.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A13-Phien-ban-va-luong-mo.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Phiên bản, nhánh và luồng mở
 Soạn thảo · Thư viện · Đối chiếu bản dịch · Timeline

@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F3-Ma-tran-CRUD.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F3-Ma-tran-CRUD.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Ma trận tạo, xem, sửa, xóa
 Luồng điều hướng · tạo, xem, sửa, xóa

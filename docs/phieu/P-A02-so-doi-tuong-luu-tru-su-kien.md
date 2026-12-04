@@ -16,11 +16,11 @@ Ca dùng N1 tạo đối tượng, lưu trữ, khôi phục, xóa vĩnh viễn (
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n1_kho/`
+`crates/lilikan-core/src/foundation/n1_vault/`
 
 ## Hợp đồng
 
-Ghi và đọc qua `Kho::ghi`, `Kho::doc` của P-A01 (không cầm `Connection`). Dùng `event_kind` trong `danh_muc_ma.toml`; payload theo `json/su_kien.schema.json`.
+Ghi và đọc qua `Vault::write`, `Vault::read` của P-A01 (không cầm `Connection`). Dùng `event_kind` trong `danh_muc_ma.toml`; payload theo `json/su_kien.schema.json`.
 
 ## Dữ liệu
 

@@ -9,7 +9,7 @@ use ts_rs::TS;
 #[ts(export)]
 pub struct FieldError {
     pub field: String,
-    /// Khóa lý do để giao diện tra thông báo, ví dụ `bat_buoc`, `qua_dai`.
+    /// Khóa lý do để giao diện tra thông báo, ví dụ `required`, `too_long`.
     pub reason_key: String,
 }
 
@@ -28,11 +28,11 @@ pub struct AppError {
 }
 
 impl AppError {
-    /// Lỗi theo mã có trong loi.toml. `retry` lấy theo danh mục ở bảng MA bên dưới.
+    /// Lỗi theo mã có trong loi.toml. `retry` lấy theo danh mục ở bảng `ERROR_CODES` bên dưới.
     pub fn new(code: &str) -> Self {
-        let retry = MA
+        let retry = ERROR_CODES
             .iter()
-            .find(|(m, _)| *m == code)
+            .find(|(c, _)| *c == code)
             .map(|(_, r)| *r)
             .unwrap_or(false);
         Self {
@@ -43,14 +43,15 @@ impl AppError {
         }
     }
 
-    pub fn voi_chi_tiet(mut self, detail: impl Into<String>) -> Self {
+    /// Gắn chi tiết cho chẩn đoán.
+    pub fn with_detail(mut self, detail: impl Into<String>) -> Self {
         self.detail = Some(detail.into());
         self
     }
 }
 
-/// Bản sao mã và cờ retry của loi.toml cho lõi; bộ thử `khop_loi_toml` giữ hai nơi khớp nhau.
-pub const MA: &[(&str, bool)] = &[
+/// Bản sao mã và cờ retry của loi.toml cho lõi; bộ thử `matches_loi_toml` giữ hai nơi khớp nhau.
+pub const ERROR_CODES: &[(&str, bool)] = &[
     ("vault.not_found", false),
     ("vault.locked", true),
     ("vault.format_newer", false),
@@ -76,29 +77,32 @@ pub const MA: &[(&str, bool)] = &[
 ];
 
 #[cfg(test)]
-mod thu {
+mod tests {
     use super::*;
 
     #[test]
-    fn khop_loi_toml() {
+    fn matches_loi_toml() {
         let toml_src = include_str!("../../../../docs/phat-trien/hop-dong/loi.toml");
-        let mut trong_toml = Vec::new();
-        for dong in toml_src.lines() {
-            if let Some(rest) = dong.strip_prefix('"') {
-                let (ma, sau) = rest.split_once('"').unwrap();
-                let retry = sau.contains("retry = true");
-                trong_toml.push((ma.to_string(), retry));
+        let mut in_toml = Vec::new();
+        for line in toml_src.lines() {
+            if let Some(rest) = line.strip_prefix('"') {
+                let (code, tail) = rest.split_once('"').unwrap();
+                let retry = tail.contains("retry = true");
+                in_toml.push((code.to_string(), retry));
             }
         }
-        let trong_ma: Vec<(String, bool)> = MA.iter().map(|(m, r)| (m.to_string(), *r)).collect();
+        let in_code: Vec<(String, bool)> = ERROR_CODES
+            .iter()
+            .map(|(c, r)| (c.to_string(), *r))
+            .collect();
         assert_eq!(
-            trong_ma, trong_toml,
-            "chung/loi.rs MA phải khớp docs/phat-trien/hop-dong/loi.toml"
+            in_code, in_toml,
+            "common/error.rs ERROR_CODES phải khớp docs/phat-trien/hop-dong/loi.toml"
         );
     }
 
     #[test]
-    fn retry_theo_danh_muc() {
+    fn retry_follows_catalog() {
         assert!(AppError::new("db.busy").retry);
         assert!(!AppError::new("conflict.stale").retry);
     }

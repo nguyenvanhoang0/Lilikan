@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F2-Luong-thao-tac.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F2-Luong-thao-tac.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Luồng thao tác chức năng
 Luồng điều hướng · bảng chức năng

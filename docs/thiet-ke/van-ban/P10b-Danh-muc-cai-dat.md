@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/P10b-Danh-muc-cai-dat.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/P10b-Danh-muc-cai-dat.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Danh mục cài đặt
 P10 · Cài đặt · đề xuất

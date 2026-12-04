@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F9-Thu-vien-chuc-nang.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F9-Thu-vien-chuc-nang.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Thư viện chức năng, thống kê sử dụng
 Luồng điều hướng · thống kê sử dụng và nhật ký

@@ -5,7 +5,7 @@
 
 ## Mục tiêu
 
-`app/src/lib/ui/co_ban/`: nút (các vai trò, có icon, đang chạy), trường chữ, ô chọn, công tắc, danh sách có chọn, tab, trạng thái rỗng, lỗi, đang tải; mỗi thành phần có tệp `*.catalog.svelte`.
+`app/src/lib/ui/basic/`: nút (các vai trò, có icon, đang chạy), trường chữ, ô chọn, công tắc, danh sách có chọn, tab, trạng thái rỗng, lỗi, đang tải; mỗi thành phần có tệp `*.catalog.svelte`.
 
 ## Đọc
 
@@ -16,7 +16,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/ui/co_ban/`
+`app/src/lib/ui/basic/`
 
 ## Hợp đồng
 
@@ -40,6 +40,7 @@ Không đổi. Chỉ dùng biến token của P-B02.
 - [ ] Trạng thái lỗi nhận một `AppError` và hiện theo `hien` trong `loi.toml`
 - [ ] `svelte-check` không cảnh báo a11y
 - [ ] **Người kiểm:** ảnh chụp catalog các thành phần ở chủ đề sáng và tối
+- [ ] Mọi chữ hiện cho tác giả đi qua `t()` ([quy-uoc-ma.md](../quy-trinh/quy-uoc-ma.md) §5), khóa thêm vào `vi.json`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

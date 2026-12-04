@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A16-Lich-hu-cau.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A16-Lich-hu-cau.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Lịch hư cấu
 Lịch hư cấu · bắt đầu từ số 1

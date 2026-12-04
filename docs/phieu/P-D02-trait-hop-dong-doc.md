@@ -5,7 +5,7 @@
 
 ## Mục tiêu
 
-`crates/lilikan-core/src/hop_dong/`: trait và kiểu theo `docs/phat-trien/hop-dong/doc/*.toml`; bản giả đọc `docs/phat-trien/hop-dong/gia/*.json` để mô-đun bên đọc dựng trước.
+`crates/lilikan-core/src/contracts/`: trait và kiểu theo `docs/phat-trien/hop-dong/doc/*.toml`; bản giả đọc `docs/phat-trien/hop-dong/gia/*.json` để mô-đun bên đọc dựng trước.
 
 ## Đọc
 
@@ -14,7 +14,7 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/hop_dong/` (thư mục TL: cần người duyệt chấp nhận)
+`crates/lilikan-core/src/contracts/` (thư mục TL: cần người duyệt chấp nhận)
 
 ## Hợp đồng
 

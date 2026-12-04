@@ -17,7 +17,7 @@ Ca dùng N2 cho các lệnh `lib_story_create`, `lib_story_get`, `lib_volume_cre
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n2_thu_vien/`; kiểu Req/Res mới đặt cạnh ca dùng, sinh vào `app/src/lib/types/gen/`.
+`crates/lilikan-core/src/foundation/n2_library/`; kiểu Req/Res mới đặt cạnh ca dùng, sinh vào `app/src/lib/types/gen/`.
 
 ## Hợp đồng
 

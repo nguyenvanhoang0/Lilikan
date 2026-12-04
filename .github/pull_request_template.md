@@ -15,7 +15,7 @@
 - [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
 - [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py`
 - [ ] `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`
-- [ ] `python3 tools/kiem_ranh_gioi.py`
+- [ ] `python3 tools/check_boundaries.py`
 - [ ] Ca nghiệm thu của phiếu: <!-- liệt kê -->
 
 ## Hợp đồng, DDL, danh mục

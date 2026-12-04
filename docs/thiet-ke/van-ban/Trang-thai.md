@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/Trang-thai.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/Trang-thai.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Trạng thái và ca khó
 Trạng thái và ca khó

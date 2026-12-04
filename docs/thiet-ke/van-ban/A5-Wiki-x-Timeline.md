@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A5-Wiki-x-Timeline.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A5-Wiki-x-Timeline.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Wiki × Timeline
 Trang mô-đun ghép · Wiki Nâng cao × Timeline

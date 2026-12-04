@@ -14,7 +14,7 @@ Ghi phiên, quãng viết, số thêm/bỏ theo `tham_so [phien]`; tổng hợp 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n6_khung/` (mô-đun con `bo_ghi_phien`)
+`crates/lilikan-core/src/foundation/n6_framework/` (mô-đun con `bo_ghi_phien`)
 
 ## Hợp đồng
 

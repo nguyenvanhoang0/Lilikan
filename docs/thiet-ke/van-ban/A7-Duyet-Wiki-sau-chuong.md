@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A7-Duyet-Wiki-sau-chuong.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A7-Duyet-Wiki-sau-chuong.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Duyệt Wiki sau Chương
 Luồng Wiki · sau khi viết xong một Chương

@@ -16,7 +16,7 @@ Nối adapter thật cho Thư viện và Studio; tự lưu theo nhịp `tham_so 
 
 ## Phạm vi sửa
 
-`app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/thu_vien/`, `src-tauri/`
+`app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/library/`, `src-tauri/`
 
 ## Hợp đồng
 

@@ -5,7 +5,7 @@
 
 ## Mục tiêu
 
-`app/src/lib/ui/lop_phu/`: lớp đặt vị trí nổi dùng chung, dropdown chọn một (có tìm khi danh sách dài), dialog, menu ngữ cảnh và menu nút; theo các mẫu chọn một của A12. Mỗi thành phần có tệp `*.catalog.svelte`.
+`app/src/lib/ui/overlay/`: lớp đặt vị trí nổi dùng chung, dropdown chọn một (có tìm khi danh sách dài), dialog, menu ngữ cảnh và menu nút; theo các mẫu chọn một của A12. Mỗi thành phần có tệp `*.catalog.svelte`.
 
 ## Đọc
 
@@ -16,7 +16,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/ui/lop_phu/`
+`app/src/lib/ui/overlay/`
 
 ## Hợp đồng
 
@@ -40,6 +40,7 @@ Không đổi. Chỉ dùng biến token của P-B02. Có thể chạy song song 
 - [ ] Dropdown, menu: mũi tên chọn, gõ chữ nhảy tới mục, Esc đóng không đổi giá trị
 - [ ] Lớp nổi không tràn khỏi cửa sổ hẹp
 - [ ] **Người kiểm:** ảnh chụp dropdown, dialog, menu ở cửa sổ thường và hẹp
+- [ ] Mọi chữ hiện cho tác giả đi qua `t()` ([quy-uoc-ma.md](../quy-trinh/quy-uoc-ma.md) §5), khóa thêm vào `vi.json`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/Ke-thua-Altair.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/Ke-thua-Altair.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Kế thừa từ Altair
 Đọc lại hai bản Altair · Writing Studio v2.4.1 và Altair Soạn thảo

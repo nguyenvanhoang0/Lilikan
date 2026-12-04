@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/T3-Cot-cong-cu.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/T3-Cot-cong-cu.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Cột công cụ soạn thảo
 L

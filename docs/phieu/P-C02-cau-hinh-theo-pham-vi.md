@@ -16,7 +16,7 @@ Ca dùng N6 cho `cfg_scope_get`, `cfg_module_set`, `cfg_kit_apply`, `cfg_local_g
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n6_khung/`
+`crates/lilikan-core/src/foundation/n6_framework/`
 
 ## Hợp đồng
 

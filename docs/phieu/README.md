@@ -45,7 +45,7 @@
 
 ## Có thể bắt đầu ngay
 
-`P-A01`, `P-C01`, `P-B01`, `P-D02` không phụ thuộc nhau và không sửa chung tệp: bốn tài khoản nhận cùng lúc được (`P-C01` không sửa `.github/`, CI tự chạy mọi `tools/kiem_*.py`). Kế đó: sau P-A01 thì P-A02, P-A07, P-C03, P-C05 song song (P-A07 giữ nguyên API giao dịch); sau P-B01 thì P-B02, P-B04, P-D01; sau P-B02 thì P-B06 và P-B07 song song (khác thư mục, catalog tự gom).
+`P-A01`, `P-C01`, `P-B01`, `P-D02` không phụ thuộc nhau và không sửa chung tệp: bốn tài khoản nhận cùng lúc được (`P-C01` không sửa `.github/`, CI tự chạy mọi `tools/check_*.py`). Kế đó: sau P-A01 thì P-A02, P-A07, P-C03, P-C05 song song (P-A07 giữ nguyên API giao dịch); sau P-B01 thì P-B02, P-B04, P-D01; sau P-B02 thì P-B06 và P-B07 song song (khác thư mục, catalog tự gom).
 
 ```
 P-A01 ─┬─ P-A02 ─┬─ P-A03 ───────────────────────┐

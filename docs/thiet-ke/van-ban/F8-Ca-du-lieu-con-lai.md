@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F8-Ca-du-lieu-con-lai.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F8-Ca-du-lieu-con-lai.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Các ca dữ liệu còn lại
 Luồng điều hướng · các ca dữ liệu còn lại

@@ -19,13 +19,14 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 
 ## 2. Trước khi sửa
 
-- Tìm thứ có sẵn để dùng lại: kiểu trong `crates/lilikan-core/src/chung`, thành phần trong `app/src/lib/ui`, lệnh trong `hop-dong/lenh_nen_v0.toml`.
+- Tìm thứ có sẵn để dùng lại: kiểu trong `crates/lilikan-core/src/common`, thành phần trong `app/src/lib/ui`, lệnh trong `hop-dong/lenh_nen_v0.toml`.
 - Liệt kê thư mục sẽ chạm; đối chiếu [SO_HUU.toml](../../SO_HUU.toml). Ngoài làn của phiếu thì dừng lại, hỏi người duyệt hoặc tách phiếu.
 
 ## 3. Trong phiên
 
 - Làm theo ca dùng, từ hợp đồng vào trong: kiểu và lệnh → ca dùng → lưu trữ → bộ thử. Giao diện nối adapter theo hợp đồng; adapter mẫu và thật trả cùng kiểu.
 - Mã, số, tên lấy từ danh mục (`danh_muc_ma.toml`, `tham_so_mac_dinh.toml`, `loi.toml`). Không đặt hằng mới trong mã.
+- Theo [quy-uoc-ma.md](quy-uoc-ma.md): định danh tiếng Anh theo bảng từ, chú thích tiếng Việt, chữ giao diện qua `t()`.
 - Mỗi hành vi mới có bộ thử gần nó. Mô-đun có ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp.
 - Gặp chỗ đặc tả chưa nói: chọn cách hẹp nhất, ghi câu hỏi vào mục Bàn giao của phiếu.
 
@@ -37,7 +38,8 @@ Rà diff: mã chết, biến thể thành phần trùng, CSS toàn cục, đư�
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 python3 docs/phat-trien/sqlite/kiem_tra.py
 python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
-python3 tools/kiem_ranh_gioi.py
+python3 tools/check_boundaries.py   # và mọi tools/check_*.py khác
+# khi đã có app/: cd app && pnpm run check && pnpm run lint && pnpm run format:check
 git status   # kiểu TS trong app/src/lib/types/gen thay đổi thì commit cùng
 ```
 

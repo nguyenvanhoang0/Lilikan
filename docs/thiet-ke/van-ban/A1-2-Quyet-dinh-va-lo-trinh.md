@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · A1.2 Quyết định và lộ trình ghép
 A1.2 · Trang tổng · quyết định đã chốt
