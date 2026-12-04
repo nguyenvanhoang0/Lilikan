@@ -53,13 +53,14 @@ Không làm hàng ghi một luồng, kiểm checksum khi mở (P-A07). Không vi
 
 ## Bàn giao
 
-- Commit mã: `d9db15c61087775fe6b9d21b9f475d80fab6d802`.
-- Đã chạy lại bốn lệnh kiểm trên commit `6143bb1c1ea7f06a757dd34b8fc55238fc712150` của PR #9.
-- `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`: đạt, 18 bài kiểm thử Rust.
+- Commit sửa theo duyệt: `9e6251c22ce9cb4e23c2189a2ba8d5f4a7924bd8`. Nhánh đã rebase lên `main` tại `bacaa26decca75e982b29e3cef496d29bad18666`.
+- Áp dụng [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7397949064) và [quy ước mã bổ sung](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7398221111).
+- `Vault::open` tạo thư mục bản làm việc khi cần. Migration của tệp lỗi rollback riêng, các tệp đã chốt được giữ và lần mở tiếp tục các migration còn thiếu. Ca lỗi ở tệp thứ ba kiểm cả rollback lẫn mở tiếp.
+- Mỗi tệp vẫn dùng `BEGIN IMMEDIATE` trước khi đọc sổ migration, kể cả khi đã cập nhật. P-A07 cần xác nhận có yêu cầu mở kho đã cập nhật khi chưa lấy được khóa ghi hay không.
+- `Vault::read` dùng `query_only` và trả `internal.bug` khi closure cố ghi. P-A07 chuyển sang kết nối `SQLITE_OPEN_READ_ONLY` và giữ chữ ký.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: đạt 19 bài kiểm thử Rust trên Linux. `cargo metadata --locked --offline --format-version 1` đạt và kiểu TypeScript sinh ra khớp bản đã commit.
 - `python3 docs/phat-trien/sqlite/kiem_tra.py`: đạt 1858 ca, dựng 193 bảng.
 - `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`: đạt 200 ca.
-- `python3 tools/kiem_ranh_gioi.py`: đạt 96 ca.
-- PR #9 đang chờ góp ý duyệt.
-- P-A01 — Cần chốt mức `synchronous` cho bốn tệp phụ. Mã dùng `FULL` theo nghiệm thu P-A01. Thiết kế SQLite §3 ghi `NORMAL` cho bốn tệp đó.
-- P-A01 — `Kho::mo` nhận thư mục kho đã tồn tại. Cần xác nhận lớp gọi nào sẽ tạo thư mục khi lập kho mới. Cargo sinh lại `Cargo.lock` khi chạy kiểm. Việc đưa tệp khóa vào repo cần được duyệt vì nằm ngoài phạm vi phiếu.
-- Phiếu kế: P-A02, P-A07, P-C03 và P-C05. P-A07 đảm nhiệm kiểm checksum lúc mở và hàng ghi.
+- `python3 tools/check_boundaries.py`: đạt 96 ca.
+- CI Linux, Windows và kiểm kiểu TypeScript theo dõi ở [Checks của PR #9](https://github.com/nguyenvanhoang0/Lilikan/pull/9/checks).
+- Phiếu kế: P-A02, P-A07, P-C03 và P-C05. P-A07 phụ trách hàng ghi và kiểm checksum lúc mở. P-A09 phụ trách thư mục kho của tác giả và khóa tiến trình.
