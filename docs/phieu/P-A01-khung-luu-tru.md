@@ -23,7 +23,7 @@ Không đổi hợp đồng ngoài. API trong lõi do phiếu này đặt và **
 - `Vault::write(file, |tx| -> Result<T, AppError>)`: một giao dịch ghi, commit khi `Ok`, rollback khi `Err` hoặc panic.
 - `Vault::read(file, |conn| -> Result<T, AppError>)`: đọc.
 
-Ở phiếu này cài đơn giản (mỗi tệp một kết nối sau `Mutex`). Phiếu sau chỉ gọi hai hàm trên, không cầm `Connection` trực tiếp.
+Ở phiếu này cài đơn giản (mỗi tệp một kết nối sau `Mutex`). Phiếu sau chỉ đọc và ghi qua hai hàm giao dịch, không cầm `Connection` trực tiếp.
 
 Migration nhúng từ `docs/phat-trien/sqlite/` (ví dụ `include_dir`), không chép sang chỗ khác để chỉ có một nguồn.
 
@@ -35,15 +35,16 @@ Chạy dãy `nen` rồi các mô-đun theo `kiem_tra.py::TEP`. Mỗi tệp migra
 
 - [x] Mở năm tệp, đặt PRAGMA và `application_id`
 - [x] Bộ chạy migration theo thứ tự, ghi `schema_migrations`
-- [x] `Kho::ghi`, `Kho::doc` và bộ thử rollback
+- [x] `Vault::write`, `Vault::read` và bộ thử rollback
 - [x] Bộ thử dựng đủ bảng và nạp dữ liệu mẫu
 
 ## Nghiệm thu
 
-- [x] Kết nối: `journal_mode=WAL`, `synchronous=FULL`, `foreign_keys=ON`, `application_id` đúng từng tệp
+- [x] Kết nối: `journal_mode=WAL`, `foreign_keys=ON`, `synchronous` theo Thiết kế SQLite §3 (FULL cho workspace, NORMAL cho bốn tệp còn lại), `application_id` đúng từng tệp
 - [x] Dựng mới: số bảng 168/14/3/5/3; nạp `du_lieu_mau/*.sql` không vi phạm FK
 - [x] Mở lại kho đã dựng: không chạy lại migration đã có
-- [x] `Kho::ghi` trả `Err` hoặc panic trong closure: không dòng nào được ghi
+- [x] Lỗi migration ở tệp thứ ba: giữ nguyên hai tệp đầu, lần mở kế tiếp sau khi xử lý lỗi dựng đủ năm tệp
+- [x] `Vault::write` trả `Err` hoặc panic trong closure: không dòng nào được ghi
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
