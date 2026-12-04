@@ -1,4 +1,4 @@
-use lilikan_core::chung::loi::AppError;
+use lilikan_core::common::error::AppError;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -30,14 +30,14 @@ pub(crate) fn vault_status(req: VaultStatusReq) -> Result<VaultStatusRes, AppErr
 
 #[cfg(test)]
 mod tests {
-    use crate::gan_lenh;
+    use crate::register_commands;
     use serde_json::{Value, json};
     use tauri::ipc::{CallbackFn, InvokeBody};
     use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder, mock_context, noop_assets};
     use tauri::webview::InvokeRequest;
 
-    fn goi_trang_thai(req: Value) -> Result<Value, Value> {
-        let app = gan_lenh(mock_builder())
+    fn invoke_vault_status(req: Value) -> Result<Value, Value> {
+        let app = register_commands(mock_builder())
             .build(mock_context(noop_assets()))
             .unwrap();
         let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
@@ -65,17 +65,19 @@ mod tests {
     }
 
     #[test]
-    fn trang_thai_kho_mau() {
+    // Nghiệm thu P-B01: nhận trạng thái mẫu qua lệnh đã đăng ký.
+    fn returns_mock_status_over_ipc() {
         assert_eq!(
-            goi_trang_thai(json!({})).unwrap(),
+            invoke_vault_status(json!({})).unwrap(),
             json!({ "folder_exists": true, "read_only": false, "last_backup_utc_ms": null })
         );
     }
 
     #[test]
-    fn loi_kho_khong_tim_thay_theo_hop_dong() {
+    // Nghiệm thu P-B01: lỗi qua IPC có đầy đủ các trường AppError.
+    fn returns_app_error_for_missing_vault() {
         assert_eq!(
-            goi_trang_thai(json!({ "path": "kho-khong-ton-tai" })).unwrap_err(),
+            invoke_vault_status(json!({ "path": "missing-vault" })).unwrap_err(),
             json!({ "code": "vault.not_found", "retry": false, "detail": null, "fields": null })
         );
     }

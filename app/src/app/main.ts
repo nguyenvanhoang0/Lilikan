@@ -2,5 +2,5 @@ import { mount } from "svelte";
 import App from "./App.svelte";
 
 const target = document.getElementById("app");
-if (!target) throw new Error("Thiếu điểm gắn ứng dụng.");
+if (!target) throw new Error("Missing application mount point.");
 mount(App, { target });

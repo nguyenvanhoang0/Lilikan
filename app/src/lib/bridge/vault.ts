@@ -9,10 +9,10 @@ export type VaultStatusRes = {
   last_backup_utc_ms: number | null;
 };
 
-function laAppError(loi: unknown): loi is AppError {
-  if (loi === null || typeof loi !== "object") return false;
+function isAppError(error: unknown): error is AppError {
+  if (error === null || typeof error !== "object") return false;
 
-  const { code, retry, detail, fields } = loi as Partial<AppError>;
+  const { code, retry, detail, fields } = error as Partial<AppError>;
   return (
     typeof code === "string" &&
     typeof retry === "boolean" &&
@@ -29,16 +29,24 @@ function laAppError(loi: unknown): loi is AppError {
   );
 }
 
-export async function vault_status(req: VaultStatusReq): Promise<VaultStatusRes> {
+export async function vaultStatus(
+  req: VaultStatusReq,
+): Promise<VaultStatusRes> {
   try {
     return await invoke<VaultStatusRes>("vault_status", { req });
-  } catch (loi) {
-    if (laAppError(loi)) throw loi;
+  } catch (error) {
+    if (isAppError(error)) throw error;
 
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Hợp đồng IPC dùng bản ghi AppError.
     throw {
       code: "internal.bug",
       retry: false,
-      detail: loi instanceof Error ? loi.message : typeof loi === "string" ? loi : null,
+      detail:
+        error instanceof Error
+          ? error.message
+          : typeof error === "string"
+            ? error
+            : null,
       fields: null,
     } satisfies AppError;
   }

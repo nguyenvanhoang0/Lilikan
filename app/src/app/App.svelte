@@ -1,88 +1,79 @@
 <script lang="ts">
-  import { vault_status, type VaultStatusRes } from "../lib/bridge/vault";
+  import { vaultStatus, type VaultStatusRes } from "../lib/bridge/vault";
   import type { AppError } from "../lib/types/gen/AppError";
+  import { t } from "./shell-text";
 
-  let trangThai = $state<VaultStatusRes | null>(null);
-  let loi = $state<AppError | null>(null);
-  let dangGoi = $state(false);
+  let status = $state<VaultStatusRes | null>(null);
+  let error = $state<AppError | null>(null);
+  let pending = $state(false);
 
-  async function kiemTra(path?: string) {
-    trangThai = null;
-    loi = null;
-    dangGoi = true;
+  async function checkStatus(path?: string) {
+    status = null;
+    error = null;
+    pending = true;
 
     try {
-      trangThai = await vault_status(path === undefined ? {} : { path });
+      status = await vaultStatus(path === undefined ? {} : { path });
     } catch (received) {
       // Bridge luôn chuẩn hóa giá trị bị từ chối thành AppError.
-      loi = received as AppError;
+      error = received as AppError;
     } finally {
-      dangGoi = false;
+      pending = false;
     }
   }
 </script>
 
 <main>
-  <h1>Lilikan</h1>
-  <p>Kiểm tra lệnh mẫu <code>vault_status</code>.</p>
+  <h1>{t("shell.vault_status.title")}</h1>
+  <p>{t("shell.vault_status.description")} <code>vault_status</code>.</p>
 
-  <div class="actions">
-    <button type="button" disabled={dangGoi} onclick={() => kiemTra()}>Gọi lệnh mẫu</button>
-    <button type="button" disabled={dangGoi} onclick={() => kiemTra("kho-khong-ton-tai")}>
-      Thử lỗi kho
+  <div>
+    <button type="button" disabled={pending} onclick={() => void checkStatus()}>
+      {t("shell.vault_status.invoke")}
+    </button>
+    <button
+      type="button"
+      disabled={pending}
+      onclick={() => void checkStatus("missing-vault")}
+    >
+      {t("shell.vault_status.simulate_error")}
     </button>
   </div>
 
-  {#if loi}
-    <p role="alert">Lệnh thất bại · <code>{loi.code}</code></p>
-  {:else if dangGoi}
-    <p role="status">Đang gọi lệnh…</p>
-  {:else if trangThai}
-    <section aria-label="Kết quả lệnh mẫu">
+  {#if error}
+    <p role="alert">
+      {t("shell.vault_status.failed")} · <code>{error.code}</code>
+    </p>
+  {:else if pending}
+    <p role="status">{t("shell.vault_status.pending")}</p>
+  {:else if status}
+    <section aria-label={t("shell.vault_status.result")}>
       <dl>
-        <dt>Thư mục kho</dt>
-        <dd>{trangThai.folder_exists ? "Có" : "Không tìm thấy"}</dd>
-        <dt>Chế độ</dt>
-        <dd>{trangThai.read_only ? "Chỉ đọc" : "Đọc và ghi"}</dd>
-        <dt>Sao lưu gần nhất</dt>
+        <dt>{t("shell.vault_status.folder")}</dt>
         <dd>
-          {trangThai.last_backup_utc_ms === null
-            ? "Chưa có"
-            : new Date(trangThai.last_backup_utc_ms).toLocaleString("vi-VN")}
+          {t(
+            status.folder_exists
+              ? "shell.vault_status.exists"
+              : "shell.vault_status.missing",
+          )}
+        </dd>
+        <dt>{t("shell.vault_status.mode")}</dt>
+        <dd>
+          {t(
+            status.read_only
+              ? "shell.vault_status.read_only"
+              : "shell.vault_status.read_write",
+          )}
+        </dd>
+        <dt>{t("shell.vault_status.last_backup")}</dt>
+        <dd>
+          {status.last_backup_utc_ms === null
+            ? t("shell.vault_status.no_backup")
+            : new Date(status.last_backup_utc_ms).toLocaleString("vi-VN")}
         </dd>
       </dl>
     </section>
   {:else}
-    <p>Chưa có kết quả.</p>
+    <p>{t("shell.vault_status.empty")}</p>
   {/if}
 </main>
-
-<style>
-  main {
-    font: 1rem/1.5 system-ui, sans-serif;
-    max-width: 40rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  button {
-    font: inherit;
-    padding: 0.35rem 0.65rem;
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.25rem 1rem;
-  }
-
-  dd {
-    margin: 0;
-  }
-</style>

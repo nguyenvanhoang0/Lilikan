@@ -1,7 +1,8 @@
 # app · Giao diện Svelte 5 + TypeScript (làn B)
 
 Từ thư mục `app/`, chạy `pnpm install --frozen-lockfile`, rồi `pnpm tauri dev` để mở cửa sổ.
-Dùng `pnpm run check` để kiểm kiểu và `pnpm run build` để tạo bản tĩnh trong `dist/`.
+Dùng `pnpm run check`, `pnpm run lint`, `pnpm run format:check` để kiểm mã và
+`pnpm run build` để tạo bản tĩnh trong `dist/`.
 Riêng `src/lib/types/gen/` đã có: kiểu sinh bởi ts-rs từ `crates/lilikan-core` (`cargo test`), không sửa tay.
 
 Bố cục đã chốt (15 §2):
