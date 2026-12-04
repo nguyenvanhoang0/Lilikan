@@ -2,6 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use rusqlite::Transaction;
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::*;
@@ -84,6 +85,66 @@ fn read_rejects_writes() {
     vault.write(DbFile::Usage, insert_usage_row).unwrap();
 }
 
+// Nghiệm thu P-A01: lỗi nghiệp vụ trả từ closure đọc giữ nguyên mã và chi tiết.
+#[test]
+fn read_preserves_business_read_only_error() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let error = AppError::new("vault.read_only").with_detail("Vault opened for review");
+
+    let result: Result<(), _> = vault.read(DbFile::Usage, |_| Err(error.clone()));
+
+    assert_eq!(result, Err(error));
+}
+
+// Nghiệm thu P-A01: tệp SQLite có sẵn, ID 0 và chưa có schema được dựng như tệp mới.
+#[test]
+fn accepts_existing_empty_database() {
+    let directory = TempDir::new();
+    let path = directory.0.join(DbFile::Workspace.name());
+    let conn = Connection::open(&path).unwrap();
+    // Tạo sẵn header SQLite để kiểm tệp rỗng có schema trống, kể cả khi tệp có byte.
+    conn.execute_batch("VACUUM").unwrap();
+    drop(conn);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let (application_id, migration_count): (i32, i64) = vault
+        .read(DbFile::Workspace, |conn| {
+            let application_id =
+                conn.pragma_query_value(None, "application_id", |row| row.get(0))?;
+            let migration_count =
+                conn.query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
+                    row.get(0)
+                })?;
+            Ok((application_id, migration_count))
+        })
+        .unwrap();
+
+    assert_eq!(application_id, DbFile::Workspace.application_id());
+    assert_eq!(migration_count, 16);
+}
+
+// Nghiệm thu P-A01: tệp ID 0 có schema lạ bị từ chối và giữ nguyên byte.
+#[test]
+fn rejects_zero_application_id_without_changing_foreign_database() {
+    let directory = TempDir::new();
+    let path = directory.0.join(DbFile::Workspace.name());
+    let conn = Connection::open(&path).unwrap();
+    conn.execute_batch("CREATE TABLE unrelated (id INTEGER)")
+        .unwrap();
+    drop(conn);
+    let before = Sha256::digest(fs::read(&path).unwrap());
+
+    let error = Vault::open(&directory.0).err().unwrap();
+
+    assert_eq!(error.code, "io.unreadable");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("workspace.sqlite3: application_id=0")
+    );
+    assert_eq!(Sha256::digest(fs::read(path).unwrap()), before);
+}
+
 // Nghiệm thu P-A01: tệp có application_id của loại khác bị từ chối.
 #[test]
 fn rejects_wrong_application_id() {
@@ -96,6 +157,11 @@ fn rejects_wrong_application_id() {
 
     let error = Vault::open(&directory.0).err().unwrap();
     assert_eq!(error.code, "io.unreadable");
+    let detail = format!(
+        "workspace.sqlite3: application_id={}",
+        DbFile::Journal.application_id()
+    );
+    assert_eq!(error.detail.as_deref(), Some(detail.as_str()));
     let conn = Connection::open(path).unwrap();
     let mode: String = conn
         .pragma_query_value(None, "journal_mode", |row| row.get(0))
@@ -184,8 +250,7 @@ fn creates_five_files_and_loads_sample_data() {
     ] {
         // Dữ liệu mẫu có BEGIN và COMMIT riêng.
         vault
-            .with_connection(file, |conn| {
-                conn.pragma_update(None, "query_only", false)?;
+            .with_connection(file, false, |conn| {
                 conn.execute_batch(sample).map_err(AppError::from)
             })
             .unwrap();
@@ -227,8 +292,6 @@ fn creates_five_files_and_loads_sample_data() {
 // Nghiệm thu P-A01: mở lại giữ tên migration, checksum và thời điểm chạy.
 #[test]
 fn keeps_migration_ledger_on_reopen() {
-    use sha2::{Digest, Sha256};
-
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
     vault

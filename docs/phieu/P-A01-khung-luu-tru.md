@@ -43,8 +43,10 @@ Chạy dãy `nen` rồi các mô-đun theo `kiem_tra.py::TEP`. Mỗi tệp migra
 - [x] Kết nối: `journal_mode=WAL`, `foreign_keys=ON`, `synchronous` theo Thiết kế SQLite §3 (FULL cho workspace, NORMAL cho bốn tệp còn lại), `application_id` đúng từng tệp
 - [x] Dựng mới: số bảng 168/14/3/5/3; nạp `du_lieu_mau/*.sql` không vi phạm FK
 - [x] Mở lại kho đã dựng: không chạy lại migration đã có
+- [x] Tệp đã có với `application_id = 0` được dựng như mới khi `sqlite_schema` rỗng. Tệp có schema lạ hoặc ID khác bị từ chối với `io.unreadable` và giữ nguyên nội dung.
 - [x] Lỗi migration ở tệp thứ ba: giữ nguyên hai tệp đầu, lần mở kế tiếp sau khi xử lý lỗi dựng đủ năm tệp
 - [x] `Vault::write` trả `Err` hoặc panic trong closure: không dòng nào được ghi
+- [x] `Vault::read` báo `internal.bug` cho lệnh ghi SQLite bị `query_only` chặn và giữ nguyên lỗi nghiệp vụ từ closure.
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

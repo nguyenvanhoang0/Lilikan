@@ -1,12 +1,13 @@
 //! Năm tệp SQLite của kho.
 
-use std::fs;
+use std::cell::Cell;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::Path;
 use std::sync::Mutex;
 use std::time::Duration;
+use std::{fs, io};
 
-use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior};
+use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior, ffi};
 
 use crate::common::error::AppError;
 
@@ -14,6 +15,11 @@ mod migration;
 
 #[cfg(test)]
 mod tests;
+
+thread_local! {
+    // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
+    static QUERY_ONLY: Cell<bool> = const { Cell::new(false) };
+}
 
 /// Tệp SQLite được chọn cho một thao tác.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,15 +68,11 @@ impl Vault {
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
         let directory = directory.as_ref();
         fs::create_dir_all(directory).map_err(|error| {
-            let code = match error.kind() {
-                std::io::ErrorKind::PermissionDenied => "io.permission",
-                std::io::ErrorKind::StorageFull => "db.disk_full",
-                _ => "io.unreadable",
-            };
-            AppError::new(code).with_detail(format!(
+            let detail = format!(
                 "Failed to create workspace directory {}: {error}",
                 directory.display()
-            ))
+            );
+            AppError::from(error).with_detail(detail)
         })?;
         let open = |file| open_file(directory, file).map(Mutex::new);
         Ok(Self {
@@ -88,8 +90,7 @@ impl Vault {
         file: DbFile,
         write: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
-        self.with_connection(file, |conn| {
-            conn.pragma_update(None, "query_only", false)?;
+        self.with_connection(file, false, |conn| {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let result = write(&tx)?;
             tx.commit()?;
@@ -104,22 +105,13 @@ impl Vault {
         file: DbFile,
         read: impl FnOnce(&Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
-        self.with_connection(file, |conn| {
-            conn.pragma_update(None, "query_only", true)?;
-            match read(conn) {
-                // Closure chạy ở chế độ chỉ đọc, nên lỗi ghi ở đây là lỗi gọi API.
-                Err(error) if error.code == "vault.read_only" => Err(AppError {
-                    detail: error.detail,
-                    ..AppError::new("internal.bug")
-                }),
-                result => result,
-            }
-        })
+        self.with_connection(file, true, |conn| read(conn))
     }
 
     fn with_connection<T>(
         &self,
         file: DbFile,
+        query_only: bool,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
         let mutex = match file {
@@ -134,7 +126,12 @@ impl Vault {
         })?;
         // Transaction đã rollback khi unwind. Mở khóa trước khi tiếp tục panic
         // để các lần đọc và ghi kế tiếp vẫn dùng được kết nối này.
-        let result = catch_unwind(AssertUnwindSafe(|| operation(&mut conn)));
+        let previous_query_only = QUERY_ONLY.replace(query_only);
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            conn.pragma_update(None, "query_only", query_only)?;
+            operation(&mut conn)
+        }));
+        QUERY_ONLY.set(previous_query_only);
         drop(conn);
         match result {
             Ok(result) => result,
@@ -144,13 +141,19 @@ impl Vault {
 }
 
 fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
-    let mut conn = Connection::open(directory.join(file.name()))?;
+    let path = directory.join(file.name());
+    // Kiểm tệp có sẵn ở chế độ chỉ đọc trước khi SQLite có thể ghi hoặc phục hồi journal.
+    if path.try_exists()? {
+        let conn = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        validate_file(&conn, file)?;
+    }
+    let mut conn = Connection::open(path)?;
+    validate_file(&conn, file)?;
     // Thiết kế SQLite §3 quy định thời gian chờ cho workspace và journal.
     if matches!(file, DbFile::Workspace | DbFile::Journal) {
         conn.busy_timeout(Duration::from_millis(5000))?;
         conn.pragma_update(None, "trusted_schema", false)?;
     }
-    validate_file(&conn, file)?;
     // journal_mode trả về chế độ thực tế, có thể khác chế độ yêu cầu.
     let mode: String =
         conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
@@ -174,6 +177,7 @@ fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {
     if application_id == file.application_id() {
         return Ok(());
     }
+    // Thiết kế SQLite §3: nếu migration đầu rollback thì cả ID lẫn schema đều rỗng.
     if application_id == 0 {
         let empty = conn.query_row(
             "SELECT NOT EXISTS (SELECT 1 FROM sqlite_schema)",
@@ -188,12 +192,31 @@ fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {
         .with_detail(format!("{}: application_id={application_id}", file.name())))
 }
 
+impl From<io::Error> for AppError {
+    fn from(error: io::Error) -> Self {
+        let code = match error.kind() {
+            io::ErrorKind::PermissionDenied => "io.permission",
+            io::ErrorKind::StorageFull => "db.disk_full",
+            _ => "io.unreadable",
+        };
+        Self::new(code).with_detail(error.to_string())
+    }
+}
+
 impl From<rusqlite::Error> for AppError {
     fn from(error: rusqlite::Error) -> Self {
         let code = match error.sqlite_error_code() {
             Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => "db.busy",
             Some(ErrorCode::DiskFull) => "db.disk_full",
             Some(ErrorCode::PermissionDenied) => "io.permission",
+            Some(ErrorCode::ReadOnly)
+                if QUERY_ONLY.get()
+                    && error
+                        .sqlite_error()
+                        .is_some_and(|error| error.extended_code == ffi::SQLITE_READONLY) =>
+            {
+                "internal.bug"
+            }
             Some(ErrorCode::ReadOnly) => "vault.read_only",
             Some(ErrorCode::CannotOpen | ErrorCode::NotADatabase | ErrorCode::DatabaseCorrupt) => {
                 "io.unreadable"
