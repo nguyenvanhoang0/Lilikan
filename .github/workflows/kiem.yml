@@ -19,12 +19,12 @@ jobs:
         run: python3 docs/phat-trien/sqlite/kiem_tra.py
       - name: Hợp đồng giao tiếp và hợp đồng đọc
         run: python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
-      # Mọi tools/kiem_*.py tự chạy ở đây (ranh giới, kiểu TS sinh từ TOML, …): phiếu thêm bộ kiểm không phải sửa tệp này.
+      # Mọi tools/check_*.py tự chạy ở đây (ranh giới, kiểu TS sinh từ TOML, …): phiếu thêm bộ kiểm không phải sửa tệp này.
       - name: Các bộ kiểm trong tools/
         shell: bash
         run: |
           set -e
-          for f in tools/kiem_*.py; do echo "== $f"; python3 "$f"; done
+          for f in tools/check_*.py; do echo "== $f"; python3 "$f"; done
 
   rust:
     name: Lõi Rust (${{ matrix.os }})
@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: git diff --exit-code -- app/src/lib/types/gen
 
-  # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check) và `build`.
+  # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
     name: Giao diện (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -87,6 +87,12 @@ jobs:
       - if: steps.co.outputs.co == 'true'
         working-directory: app
         run: pnpm run check
+      - if: steps.co.outputs.co == 'true'
+        working-directory: app
+        run: pnpm run lint
+      - if: steps.co.outputs.co == 'true'
+        working-directory: app
+        run: pnpm run format:check
       - if: steps.co.outputs.co == 'true'
         working-directory: app
         run: pnpm run build

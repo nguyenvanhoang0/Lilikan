@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/L3-Quy-tac-bo-cuc.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/L3-Quy-tac-bo-cuc.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Quy tắc bố cục
 Bố cục và thiết lập · đề xuất

@@ -28,7 +28,13 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 - [ ] Tên lệnh, kiểu, mã lỗi, mã loại, tham số lấy từ danh mục; không có hằng mới trong mã.
 - [ ] Có đổi hợp đồng: bên dùng được liệt kê và đã theo, bản giả cập nhật, `kiem_hop_dong.py` đạt.
-- [ ] Mô-đun không import mô-đun khác; đọc qua `hop_dong`.
+- [ ] Mô-đun không import mô-đun khác; đọc qua `contracts`.
+
+## 4b. Quy ước mã
+
+- [ ] Định danh, tên tệp mã, chuỗi chẩn đoán tiếng Anh; chú thích tiếng Việt; từ khớp bảng từ ([quy-uoc-ma.md](quy-uoc-ma.md) §1).
+- [ ] Chữ hiện cho tác giả qua `t()`, không viết cứng; không `TODO` trống.
+- [ ] Thư viện mới qua `[workspace.dependencies]`, `Cargo.lock` đã commit.
 
 ## 5. Hành vi
 

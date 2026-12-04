@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A12-Mau-bo-chon.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A12-Mau-bo-chon.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Mẫu bộ chọn, bộ lọc
 Thành phần chung · bộ chọn và bộ lọc

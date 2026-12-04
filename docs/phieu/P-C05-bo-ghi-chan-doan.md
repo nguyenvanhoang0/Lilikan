@@ -16,7 +16,7 @@ N6 ghi `diag_runs` (một dòng mỗi tiến trình app, các mốc sẵn sàng,
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n6_khung/` (mô-đun con `chan_doan`); kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
+`crates/lilikan-core/src/foundation/n6_framework/` (mô-đun con `chan_doan`); kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
 
 ## Hợp đồng
 

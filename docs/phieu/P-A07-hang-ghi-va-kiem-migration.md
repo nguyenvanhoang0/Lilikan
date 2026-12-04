@@ -5,7 +5,7 @@
 
 ## Mục tiêu
 
-Thay phần cài đặt của `Kho::ghi`/`Kho::doc` (P-A01) bằng hàng ghi tuần tự một luồng mỗi tệp và các kết nối đọc song song, **không đổi chữ ký**; khi mở kho, kiểm checksum migration đã chạy và từ chối kho có migration lạ.
+Thay phần cài đặt của `Vault::write`/`Vault::read` (P-A01) bằng hàng ghi tuần tự một luồng mỗi tệp và các kết nối đọc song song, **không đổi chữ ký**; khi mở kho, kiểm checksum migration đã chạy và từ chối kho có migration lạ.
 
 ## Đọc
 
@@ -15,11 +15,11 @@ Thay phần cài đặt của `Kho::ghi`/`Kho::doc` (P-A01) bằng hàng ghi tu�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n1_kho/` (mô-đun con `luu_tru`)
+`crates/lilikan-core/src/foundation/n1_vault/` (mô-đun con `storage`)
 
 ## Hợp đồng
 
-Không đổi. Chữ ký `Kho::ghi`, `Kho::doc` giữ như P-A01; phiếu khác đang dùng chúng không phải sửa.
+Không đổi. Chữ ký `Vault::write`, `Vault::read` giữ như P-A01; phiếu khác đang dùng chúng không phải sửa.
 
 Lỗi khi mở:
 
@@ -38,7 +38,7 @@ Số kết nối đọc không phải tham số sản phẩm. Cần cấu hình 
 
 ## Nghiệm thu
 
-- [ ] Nhiều luồng cùng gọi `Kho::ghi`: các giao dịch chạy tuần tự, không `SQLITE_BUSY`
+- [ ] Nhiều luồng cùng gọi `Vault::write`: các giao dịch chạy tuần tự, không `SQLITE_BUSY`
 - [ ] Đọc trong lúc một giao dịch ghi dài đang chạy trả ngay dữ liệu đã commit trước đó
 - [ ] Sửa một tệp migration giả lập rồi mở kho: `internal.bug`
 - [ ] Thêm dòng `schema_migrations` lạ rồi mở kho: `vault.format_newer`

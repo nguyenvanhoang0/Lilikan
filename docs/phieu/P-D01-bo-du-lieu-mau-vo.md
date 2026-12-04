@@ -5,7 +5,7 @@
 
 ## Mục tiêu
 
-`app/src/lib/mau/`: dữ liệu mẫu JSON theo kiểu thật và adapter mẫu cho Thư viện, Studio.
+`app/src/lib/samples/`: dữ liệu mẫu JSON theo kiểu thật và adapter mẫu cho Thư viện, Studio.
 
 ## Đọc
 
@@ -14,7 +14,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/mau/`
+`app/src/lib/samples/`
 
 ## Hợp đồng
 

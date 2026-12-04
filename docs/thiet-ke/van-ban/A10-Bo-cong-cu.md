@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A10-Bo-cong-cu.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A10-Bo-cong-cu.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Bộ công cụ
 Công cụ và kiểm tra · bộ công cụ theo Truyện

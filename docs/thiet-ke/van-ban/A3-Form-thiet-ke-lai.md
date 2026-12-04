@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A3-Form-thiet-ke-lai.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A3-Form-thiet-ke-lai.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Form thiết kế lại
 Trang tổng · form · thiết kế lại

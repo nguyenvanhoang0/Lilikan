@@ -7,11 +7,11 @@
 Bản để mọi tài khoản AI đọc được thiết kế mà không cần mở canvas. Mỗi bảng có hai dạng:
 
 - `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
-- `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/thiet_ke_sang_van_ban.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
+- `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/design_to_text.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
 
 **Nguồn quyết định:** khi bảng và tài liệu khác nhau, theo [A1.2 · Quyết định và lộ trình](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md); các bảng ở trang **Đã ghép vào A0** là bản cũ để tra, A0 là bản hiện hành.
 
-**Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/thiet_ke_sang_van_ban.py`.
+**Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/design_to_text.py`.
 
 ## Trang tổng
 

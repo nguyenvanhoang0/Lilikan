@@ -14,6 +14,6 @@ Bố cục đã chốt (15 §2):
 | `src/lib/bridge/` | Lời gọi Tauri có kiểu (sinh từ `docs/phat-trien/hop-dong/lenh_nen_v0.toml`), đổi lỗi thành `AppError` |
 | `src/lib/features/<mô-đun>/` | Màn hình và trạng thái riêng của từng phần; không import features khác (RG-06) |
 | `src/lib/types/gen/` | Kiểu sinh tự động từ Rust |
-| `src/lib/mau/` | Bộ dữ liệu mẫu và adapter mẫu cho gallery (15 §5), cùng kiểu với adapter thật |
+| `src/lib/samples/` | Bộ dữ liệu mẫu và adapter mẫu cho gallery (15 §5), cùng kiểu với adapter thật |
 
 Thiết kế tham chiếu: `docs/thiet-ke/` (HTML gốc từng bảng canvas và mục lục).

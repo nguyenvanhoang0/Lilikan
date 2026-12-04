@@ -17,7 +17,7 @@ Ca dùng cho `vault_open`, `vault_status` (N1) và `ed_resume_get`, `ed_resume_s
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n1_kho/` (mở kho), `crates/lilikan-core/src/nen/n3_soan_thao/` (Viết tiếp); kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
+`crates/lilikan-core/src/foundation/n1_vault/` (mở kho), `crates/lilikan-core/src/foundation/n3_editor/` (Viết tiếp); kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
 
 ## Hợp đồng
 

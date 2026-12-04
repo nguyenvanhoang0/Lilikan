@@ -16,7 +16,7 @@ Ca dùng N4 cho `ver_list`, `ver_create`, `ver_set_main`, `ver_restore`: tạo p
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n4_phien_ban/`; kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
+`crates/lilikan-core/src/foundation/n4_versions/`; kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
 
 ## Hợp đồng
 

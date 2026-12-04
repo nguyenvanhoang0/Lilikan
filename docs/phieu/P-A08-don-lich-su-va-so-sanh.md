@@ -16,7 +16,7 @@ Việc dọn mốc kỹ thuật theo `tham_so [lich_su]` giữ mốc được b�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n4_phien_ban/`
+`crates/lilikan-core/src/foundation/n4_versions/`
 
 ## Hợp đồng
 

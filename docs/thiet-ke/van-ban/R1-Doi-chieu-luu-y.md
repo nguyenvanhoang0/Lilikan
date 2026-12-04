@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/R1-Doi-chieu-luu-y.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/R1-Doi-chieu-luu-y.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Đối chiếu lưu ý trong repo
 Rà thiết kế · đối chiếu repo lilikan @ c90435a · 21/11/2026

@@ -15,7 +15,7 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n5_tim_kiem/`
+`crates/lilikan-core/src/foundation/n5_search/`
 
 ## Hợp đồng
 

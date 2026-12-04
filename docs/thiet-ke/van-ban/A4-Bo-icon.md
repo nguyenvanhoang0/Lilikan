@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A4-Bo-icon.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A4-Bo-icon.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Bộ icon gắn mục
 Trang tổng · biểu tượng gắn mục

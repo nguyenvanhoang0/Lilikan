@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/F4-Mat-do-man-hinh.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/F4-Mat-do-man-hinh.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Mật độ màn hình
 Luồng điều hướng · mật độ màn hình

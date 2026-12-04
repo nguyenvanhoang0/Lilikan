@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A14-Bo-dinh-dang-vai-tro.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A14-Bo-dinh-dang-vai-tro.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Bộ định dạng vai trò
 Soạn thảo · Kiểm tra · Thành phần văn bản

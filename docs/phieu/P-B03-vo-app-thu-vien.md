@@ -14,11 +14,11 @@ Vỏ app và màn hình N2 dựng bằng adapter mẫu (cùng kiểu với adapt
 
 ## Phạm vi sửa
 
-`app/src/app/`, `app/src/lib/features/thu_vien/`
+`app/src/app/`, `app/src/lib/features/library/`
 
 ## Hợp đồng
 
-Dùng kiểu sinh từ P-A03 nếu đã có, chưa có thì kiểu tạm cùng tên trong `app/src/lib/mau/`.
+Dùng kiểu sinh từ P-A03 nếu đã có, chưa có thì kiểu tạm cùng tên trong `app/src/lib/samples/`.
 
 ## Dữ liệu
 
@@ -36,6 +36,7 @@ Bộ mẫu P-D01.
 - [ ] Thư viện: danh sách Truyện trên, các mục khác dưới; phân trang chọn cỡ
 - [ ] Bấm Truyện mở chi tiết: bìa, tên, thể loại, tổng Chương/chữ, Quyển mở sẵn
 - [ ] **Người kiểm:** ảnh chụp trạng thái thường, rỗng, lỗi, cửa sổ hẹp đính vào PR
+- [ ] Mọi chữ hiện cho tác giả đi qua `t()` ([quy-uoc-ma.md](../quy-trinh/quy-uoc-ma.md) §5), khóa thêm vào `vi.json`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

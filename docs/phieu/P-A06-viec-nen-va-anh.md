@@ -14,7 +14,7 @@ Khung `op_jobs`/`op_attempts` (job_id ổn định, thử lại, hủy ở biên
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n1_kho/`
+`crates/lilikan-core/src/foundation/n1_vault/`
 
 ## Hợp đồng
 

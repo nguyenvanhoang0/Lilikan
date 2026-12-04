@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/L2-Studio-nhieu-tab.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/L2-Studio-nhieu-tab.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Soạn thảo nhiều tab
 L

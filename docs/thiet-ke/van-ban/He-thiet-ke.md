@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/He-thiet-ke.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/He-thiet-ke.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Hệ thiết kế
 Lilikan · hệ thiết kế đề xuất cho Windows

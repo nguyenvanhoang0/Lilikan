@@ -16,7 +16,7 @@ Ca dùng N3, N4 cho `ed_doc_create`, `ed_doc_open`, `ed_doc_save`: nội dung c�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/nen/n3_soan_thao/`, `nen/n4_phien_ban/`
+`crates/lilikan-core/src/foundation/n3_editor/`, `foundation/n4_versions/`
 
 ## Hợp đồng
 

@@ -1,4 +1,4 @@
-<!-- Sinh từ bang/A17-Thoi-gian-dac-biet.dc.html bằng tools/thiet_ke_sang_van_ban.py; không sửa tay -->
+<!-- Sinh từ bang/A17-Thoi-gian-dac-biet.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Ba trường hợp thời gian
 Lịch hư cấu · ba trường hợp dễ lẫn
