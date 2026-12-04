@@ -60,6 +60,8 @@ Dãy `nen` của `workspace` chạy theo thứ tự dựng ở tài liệu Chia 
 
 Mỗi tệp đặt `application_id` ở migration đầu và `user_version` bằng phiên bản định dạng; app từ chối mở tệp có `application_id` lạ.
 
+Khi mở (quyết định 04/12): tệp chưa có thì tạo; tệp có `application_id = 0` **và** `sqlite_schema` rỗng coi như tệp mới (vừa tạo, hoặc migration đầu đã rollback, vì `PRAGMA application_id` nằm trong giao dịch); tệp có `application_id` đúng thì chạy tiếp migration còn thiếu. Tệp có `application_id = 0` mà đã có schema, hoặc `application_id` khác, bị từ chối với `io.unreadable` (chi tiết ghi tên tệp và giá trị đọc được) và không bị ghi gì.
+
 ## 4. Danh mục loại đối tượng
 
 `objects.kind` lấy từ danh sách dưới đây; mỗi loại có đúng một bảng chi tiết.
