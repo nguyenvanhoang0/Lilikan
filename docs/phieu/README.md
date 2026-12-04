@@ -28,7 +28,7 @@
 | [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | P-A05 | cho | — |
 | [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | P-A02 | cho | — |
 | [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07 | cho | — |
-| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | san_sang | — |
+| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | dang_lam | nguyenvanhoang0 |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | cho | — |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | cho | — |
 | [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | P-A04 | cho | — |
