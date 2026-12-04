@@ -24,7 +24,7 @@ internal = "Lỗi trong lõi"
 "db.integrity" = { retry = false, hien = "dialog", mo_ta = "Vi phạm ràng buộc không mong đợi; lõi ghi chẩn đoán" }
 "db.disk_full" = { retry = true, hien = "banner", mo_ta = "Hết chỗ ghi; bản làm việc giữ ở bộ đệm cứu" }
 "io.permission" = { retry = false, hien = "dialog", mo_ta = "Hệ điều hành từ chối đọc hoặc ghi tệp" }
-"io.unreadable" = { retry = false, hien = "dialog", mo_ta = "Tệp nhập hỏng hoặc sai định dạng" }
+"io.unreadable" = { retry = false, hien = "dialog", mo_ta = "Tệp hỏng hoặc sai định dạng: tệp nhập, hoặc tệp SQLite trong thư mục bản làm việc không phải của Lilikan (application_id lạ, hoặc bằng 0 mà đã có schema)" }
 "input.invalid" = { retry = false, hien = "inline", mo_ta = "Trường sai; fields liệt kê từng trường và khóa lý do" }
 "input.too_large" = { retry = false, hien = "inline", mo_ta = "Vượt giới hạn kích thước" }
 "notfound.object" = { retry = false, hien = "toast", mo_ta = "ID không có hoặc đã xóa vĩnh viễn (purged_stub)" }
