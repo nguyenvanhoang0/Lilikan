@@ -1,6 +1,6 @@
 # P-B01 · Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-B02](P-B02-bo-ui-chung.md), [P-B04](P-B04-editor-toi-thieu.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md)
 
 ## Mục tiêu
