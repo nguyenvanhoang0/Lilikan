@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import { vaultStatus } from "../lib/bridge/vault";
   import type { AppError } from "../lib/types/gen/AppError";
+  import { ERROR_CATALOG } from "../lib/types/gen/error-catalog";
   import type { VaultStatusRes } from "../lib/types/gen/VaultStatusRes";
   import { errorMessage, t } from "./shell-text";
 
@@ -9,10 +10,16 @@
   let error = $state<AppError | null>(null);
   let pending = $state(false);
   let errorDialog: HTMLDialogElement;
-  let errorTrigger: HTMLButtonElement | null = null;
+  // Giữ lượt mở hộp thoại đến khi sự kiện close đã dọn xong trạng thái.
+  let errorTrigger = $state<HTMLButtonElement | null>(null);
+  const busy = $derived(pending || errorTrigger !== null);
+  const errorPresentation = $derived(
+    error &&
+      ERROR_CATALOG[error.code as keyof typeof ERROR_CATALOG].presentation,
+  );
 
   async function checkStatus(trigger: HTMLButtonElement, path: string | null) {
-    if (pending) return;
+    if (busy) return;
 
     status = null;
     error = null;
@@ -23,21 +30,21 @@
     } catch (received) {
       // Bridge luôn chuẩn hóa giá trị bị từ chối thành AppError.
       error = received as AppError;
+      if (errorPresentation === "dialog") {
+        errorTrigger = trigger;
+        await tick();
+        errorDialog.showModal();
+      }
     } finally {
       pending = false;
-    }
-
-    if (error) {
-      errorTrigger = trigger;
-      await tick();
-      errorDialog.showModal();
     }
   }
 
   function closeError() {
+    const trigger = errorTrigger;
     error = null;
-    errorTrigger?.focus();
     errorTrigger = null;
+    trigger?.focus();
   }
 </script>
 
@@ -48,14 +55,14 @@
   <div>
     <button
       type="button"
-      aria-disabled={pending}
+      aria-disabled={busy}
       onclick={(event) => void checkStatus(event.currentTarget, null)}
     >
       {t("shell.vault_status.invoke")}
     </button>
     <button
       type="button"
-      aria-disabled={pending}
+      aria-disabled={busy}
       onclick={(event) =>
         void checkStatus(event.currentTarget, "missing-vault")}
     >
@@ -65,6 +72,8 @@
 
   {#if pending}
     <p role="status">{t("shell.vault_status.pending")}</p>
+  {:else if error && errorPresentation !== "dialog"}
+    <p role="alert">{errorMessage(error.code)}</p>
   {:else if status}
     <section aria-label={t("shell.vault_status.result")}>
       <dl>
@@ -102,7 +111,7 @@
     aria-describedby="vault-error-message"
     onclose={closeError}
   >
-    {#if error}
+    {#if error && errorPresentation === "dialog"}
       <h2 id="vault-error-title">{t("shell.vault_status.failed")}</h2>
       <p id="vault-error-message">{errorMessage(error.code)}</p>
       <form method="dialog">
@@ -111,9 +120,3 @@
     {/if}
   </dialog>
 </main>
-
-<style>
-  button[aria-disabled="true"] {
-    color: GrayText;
-  }
-</style>

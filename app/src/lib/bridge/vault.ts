@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../types/gen/AppError";
-import { ERROR_RETRY } from "../types/gen/error-retry";
+import { ERROR_CATALOG } from "../types/gen/error-catalog";
 import type { VaultStatusReq } from "../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../types/gen/VaultStatusRes";
 
@@ -10,8 +10,8 @@ function isAppError(error: unknown): error is AppError {
   const { code, retry, detail, fields } = error as Partial<AppError>;
   return (
     typeof code === "string" &&
-    Object.hasOwn(ERROR_RETRY, code) &&
-    retry === ERROR_RETRY[code as keyof typeof ERROR_RETRY] &&
+    Object.hasOwn(ERROR_CATALOG, code) &&
+    retry === ERROR_CATALOG[code as keyof typeof ERROR_CATALOG].retry &&
     (detail === null || typeof detail === "string") &&
     (fields === null ||
       (Array.isArray(fields) &&
@@ -36,7 +36,7 @@ export async function vaultStatus(
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- Hợp đồng IPC dùng bản ghi AppError.
     throw {
       code: "internal.bug",
-      retry: ERROR_RETRY["internal.bug"],
+      retry: ERROR_CATALOG["internal.bug"].retry,
       detail:
         error instanceof Error
           ? error.message

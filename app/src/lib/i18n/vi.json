@@ -17,6 +17,7 @@
   "shell.vault_status.last_backup": "Sao lưu gần nhất",
   "shell.vault_status.no_backup": "Chưa có",
   "shell.vault_status.empty": "Chưa có kết quả.",
+  "loi.input.invalid": "Thông tin kiểm tra kho không hợp lệ.",
   "loi.vault.not_found": "Không tìm thấy thư mục kho.",
   "loi.internal.bug": "Đã xảy ra lỗi khi gọi lệnh kiểm tra kho."
 }
