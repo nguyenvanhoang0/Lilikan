@@ -9,13 +9,17 @@ pub mod v1 {
 
     use crate::common::error::AppError;
     use crate::common::id::{ChapterId, ContextId};
+    use crate::contracts::integer::deserialize_positive_u64;
 
     /// Khoảng chương cần đọc theo thứ tự kể trong nhánh.
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct NarrativeUnitsRequest {
+        /// Nhánh quy định thứ tự kể.
         pub context_id: ContextId,
+        /// Cận chương đầu. Trống thì bắt đầu từ đầu nhánh.
         pub from_chapter_id: Option<ChapterId>,
+        /// Cận chương cuối. Trống thì đọc đến hết nhánh.
         pub to_chapter_id: Option<ChapterId>,
     }
 
@@ -23,7 +27,9 @@ pub mod v1 {
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct SceneGetRequest {
+        /// Nhánh cần tra cảnh.
         pub context_id: ContextId,
+        /// Danh sách từ 1 đến 500 ID cảnh.
         pub ids: Vec<Uuid>,
     }
 
@@ -31,7 +37,9 @@ pub mod v1 {
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PresenceRequest {
+        /// Nhánh cần tra liên kết.
         pub context_id: ContextId,
+        /// ID hồ sơ làm chủ thể của liên kết đã xác nhận.
         pub subject_id: Uuid,
     }
 
@@ -39,17 +47,23 @@ pub mod v1 {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
     #[serde(rename_all = "snake_case")]
     pub enum NarrativeUnitKind {
+        /// Một cảnh trong thứ tự kể.
         Scene,
+        /// Một chương chưa chia cảnh.
         Chapter,
     }
 
     /// Cảnh hoặc chương chưa chia cảnh; chỉ số thứ tự kể bắt đầu từ 1.
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct NarrativeUnit {
+        /// Thứ tự kể liên tục từ 1 trong dãy kết quả.
+        #[serde(deserialize_with = "deserialize_positive_u64")]
         pub index: NonZeroU64,
+        /// Đơn vị được tính theo cảnh hay chương.
         pub kind: NarrativeUnitKind,
         /// Trống khi cảnh chưa có bản văn.
         pub chapter_id: Option<ChapterId>,
+        /// ID cảnh nếu đơn vị là cảnh. Trống với chương chưa chia cảnh.
         pub scene_id: Option<Uuid>,
     }
 
@@ -57,27 +71,39 @@ pub mod v1 {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
     #[serde(rename_all = "snake_case")]
     pub enum ScenePlanning {
+        /// Cảnh đã lên kế hoạch.
         Planned,
+        /// Cảnh đã có bản nháp.
         Drafted,
+        /// Cảnh đã viết.
         Written,
+        /// Cảnh đã cắt.
         Cut,
     }
 
     /// Thông tin cảnh theo schema Timeline v1.
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct Scene {
+        /// ID cảnh trong nhánh được tra.
         pub id: Uuid,
+        /// Tiêu đề cảnh.
         pub title: String,
+        /// Tóm tắt cảnh, nếu có.
         pub summary: Option<String>,
+        /// Trạng thái lập kế hoạch của cảnh.
         pub planning: ScenePlanning,
+        /// Mã loại cảnh, nếu đã phân loại.
         pub type_code: Option<String>,
+        /// ID làn Timeline, nếu cảnh thuộc một làn.
         pub lane_id: Option<Uuid>,
     }
 
     /// Kết quả tra lô cảnh, tách các ID không tìm thấy.
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct SceneGetResult {
+        /// Các cảnh tìm được trong nhánh.
         pub scenes: Vec<Scene>,
+        /// ID yêu cầu mà bên cung cấp không tìm thấy trong nhánh.
         pub missing: Vec<Uuid>,
     }
 
@@ -85,16 +111,22 @@ pub mod v1 {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
     #[serde(rename_all = "snake_case")]
     pub enum PresenceCode {
+        /// Hồ sơ có mặt.
         Present,
+        /// Hồ sơ được nhắc đến.
         Mentioned,
+        /// Hồ sơ là điểm nhìn.
         Pov,
     }
 
     /// Nơi một hồ sơ xuất hiện, được nhắc đến hoặc làm góc nhìn.
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct Presence {
+        /// Cách hồ sơ liên hệ với đơn vị kể.
         pub code: PresenceCode,
+        /// ID chương nếu liên kết chỉ tới chương.
         pub chapter_id: Option<ChapterId>,
+        /// ID cảnh nếu liên kết chỉ tới cảnh.
         pub scene_id: Option<Uuid>,
     }
 
@@ -111,6 +143,7 @@ pub mod v1 {
         ) -> Result<Vec<NarrativeUnit>, AppError>;
 
         /// Đọc thông tin cảnh theo lô và gom ID thiếu vào `missing`.
+        /// Bên cung cấp kiểm lô 1 đến 500 ID trước khi tra. Ngoài cận trả `input.invalid`.
         fn scene_get(&self, tx: &Tx, request: SceneGetRequest) -> Result<SceneGetResult, AppError>;
 
         /// Đọc liên kết đã xác nhận giữa hồ sơ và các đơn vị kể.

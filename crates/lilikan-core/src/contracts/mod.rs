@@ -3,6 +3,8 @@
 //! Định nghĩa của TL ở `docs/phat-trien/hop-dong/`. Bên đọc chỉ dùng các kiểu của hợp đồng,
 //! không đọc bảng của bên cung cấp.
 
+mod integer;
+
 /// Hợp đồng đọc Lịch.
 pub mod calendar;
 /// Bên cung cấp mẫu đọc các ca JSON của hợp đồng.
