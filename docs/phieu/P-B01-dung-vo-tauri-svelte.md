@@ -28,19 +28,19 @@ Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `p
 
 ## Tiến độ
 
-- [ ] Dựng `src-tauri/`, thêm vào workspace Cargo
-- [ ] Dựng `app/` (Vite, Svelte 5, TypeScript strict), script `check` và `build`
+- [x] Dựng `src-tauri/`, thêm vào workspace Cargo
+- [x] Dựng `app/` (Vite, Svelte 5, TypeScript strict), script `check` và `build`
 - [ ] Prettier (mặc định + `prettier-plugin-svelte`) và ESLint flat config (`typescript-eslint` type-checked, `eslint-plugin-svelte`), script `lint`, `format:check`; `src-tauri` crate khai `[lints] workspace = true`
-- [ ] Lệnh mẫu `vault_status` qua bridge, trả `AppError` khi lỗi
+- [x] Lệnh mẫu `vault_status` qua bridge, trả `AppError` khi lỗi
 - [ ] CI job Giao diện và Lõi Rust xanh
 
 ## Nghiệm thu
 
 - [ ] **Người kiểm:** `pnpm tauri dev` mở cửa sổ trên Windows
 - [ ] CI xanh cả job Lõi Rust và Giao diện trên Linux, Windows
-- [ ] Lệnh mẫu trả `AppError` đúng kiểu khi lỗi
+- [x] Lệnh mẫu trả `AppError` đúng kiểu khi lỗi
 - [ ] `pnpm run lint` và `pnpm run format:check` đạt trên mã vừa dựng
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 

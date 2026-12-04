@@ -1,7 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lilikan-core"]
-# src-tauri được thêm vào members ở phiếu P-B01 (dựng vỏ Tauri 2 + Svelte 5).
+members = ["crates/lilikan-core", "src-tauri"]
 
 [workspace.package]
 edition = "2024"

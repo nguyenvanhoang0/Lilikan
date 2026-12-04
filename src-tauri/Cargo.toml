@@ -1,0 +1,18 @@
+[package]
+name = "lilikan"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+lilikan-core = { path = "../crates/lilikan-core" }
+serde.workspace = true
+tauri = { version = "2", features = [] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tauri = { version = "~2.11.6", features = ["test"] }
