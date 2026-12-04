@@ -13,5 +13,8 @@ uuid.workspace = true
 ts-rs.workspace = true
 thiserror.workspace = true
 
+[dev-dependencies]
+toml.workspace = true
+
 [lints]
 workspace = true

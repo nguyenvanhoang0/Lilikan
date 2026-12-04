@@ -8,6 +8,8 @@ use calendar::CalendarProvider;
 use timeline::TimelineProvider;
 use wiki::WikiProvider;
 
+use crate::contracts::integer::same_number_value;
+
 impl Case {
     fn request<T: DeserializeOwned>(&self) -> T {
         T::deserialize(&self.parameters).unwrap()
@@ -25,8 +27,8 @@ impl Case {
     }
 }
 
-// Bộ kiểm hợp đồng xác nhận JSON mẫu đạt schema; đầu ra Rust phải bằng chính JSON đó.
-// Số phút `f64` có thể viết 4320.0, cùng giá trị JSON với 4320 trong bản mẫu.
+// Bộ kiểm hợp đồng xác nhận JSON mẫu đạt schema. Đối chiếu giá trị JSON, kể cả
+// khi cùng một số được viết dưới dạng nguyên, thập phân hoặc có số mũ.
 fn same_json(actual: &Value, expected: &Value) -> bool {
     match (actual, expected) {
         (Value::Array(actual), Value::Array(expected)) => {
@@ -39,13 +41,7 @@ fn same_json(actual: &Value, expected: &Value) -> bool {
                     .iter()
                     .all(|(key, a)| expected.get(key).is_some_and(|e| same_json(a, e)))
         }
-        (Value::Number(actual), Value::Number(expected))
-            if actual.is_f64() && !expected.is_f64() =>
-        {
-            actual.as_f64().is_some_and(|number| {
-                number.fract() == 0.0 && format!("{number:.0}") == expected.to_string()
-            })
-        }
+        (Value::Number(actual), Value::Number(expected)) => same_number_value(actual, expected),
         _ => actual == expected,
     }
 }
@@ -122,51 +118,42 @@ fn rejects_parameters_without_a_fixture() {
 #[test]
 fn read_limits_match_the_contract_definitions() {
     // Nghiệm thu P-D02: bắt lệch nếu cận hoặc mặc định đổi trong TOML.
-    let wiki = include_str!("../../../../../docs/phat-trien/hop-dong/doc/wiki.v1.toml");
-    let timeline = include_str!("../../../../../docs/phat-trien/hop-dong/doc/timeline.v1.toml");
-    let calendar = include_str!("../../../../../docs/phat-trien/hop-dong/doc/lich.v1.toml");
+    let wiki: toml::Value = toml::from_str(include_str!(
+        "../../../../../docs/phat-trien/hop-dong/doc/wiki.v1.toml"
+    ))
+    .unwrap();
+    let timeline: toml::Value = toml::from_str(include_str!(
+        "../../../../../docs/phat-trien/hop-dong/doc/timeline.v1.toml"
+    ))
+    .unwrap();
+    let calendar: toml::Value = toml::from_str(include_str!(
+        "../../../../../docs/phat-trien/hop-dong/doc/lich.v1.toml"
+    ))
+    .unwrap();
     let batch_type = format!("Id[] ({}–{})", ID_BATCH_SIZE.start(), ID_BATCH_SIZE.end());
     for (contract, method, field) in [
-        (wiki, "profile_get", "ids"),
-        (timeline, "scene_get", "ids"),
-        (calendar, "scene_times", "scene_ids"),
+        (&wiki, "profile_get", "ids"),
+        (&timeline, "scene_get", "ids"),
+        (&calendar, "scene_times", "scene_ids"),
     ] {
         assert_parameter_type(contract, method, field, &batch_type);
     }
     assert_parameter_type(
-        wiki,
+        &wiki,
         "find_by_name",
         "limit",
         &format!("int (mặc định {DEFAULT_FIND_BY_NAME_LIMIT})"),
     );
     assert_parameter_type(
-        wiki,
+        &wiki,
         "profiles_list",
         "limit",
         &format!("int (mặc định {DEFAULT_PROFILES_LIST_LIMIT}, tối đa {MAX_PROFILES_LIST_LIMIT})"),
     );
 }
 
-fn assert_parameter_type(contract: &str, method: &str, field: &str, expected: &str) {
-    let heading = format!("[phuong_thuc.{method}]");
-    let parameters = contract
-        .lines()
-        .map(str::trim)
-        .skip_while(|line| *line != heading)
-        .skip(1)
-        .take_while(|line| !line.starts_with('['))
-        .find_map(|line| {
-            let (key, value) = line.split_once('=')?;
-            (key.trim() == "tham_so").then_some(value)
-        })
-        .expect("method must declare parameters");
-    // `tham_so` là bảng nội tuyến với mô tả từng tham số trong chuỗi.
-    let quoted_parts: Vec<_> = parameters.split('"').collect();
-    let (pairs, _) = quoted_parts.as_chunks::<2>();
-    let actual = pairs.iter().find_map(|[prefix, value]| {
-        let (key, _) = prefix.rsplit(['{', ',']).next()?.split_once('=')?;
-        (key.trim() == field).then_some(*value)
-    });
+fn assert_parameter_type(contract: &toml::Value, method: &str, field: &str, expected: &str) {
+    let actual = contract["phuong_thuc"][method]["tham_so"][field].as_str();
     assert_eq!(actual, Some(expected), "{method}.{field}");
 }
 
@@ -246,9 +233,13 @@ fn timeline_round_trips_integral_float_indices_through_the_fixture() {
         .unwrap();
     let request: timeline::NarrativeUnitsRequest = case.request();
     let expected = case.result.clone();
-    case.result[0]["index"] = json!(1.0);
+    case.result[0]["index"] = serde_json::from_str("1.0").unwrap();
     let result = fixtures.narrative_units(&(), request).unwrap();
-    assert_eq!(serde_json::to_value(result).unwrap(), expected);
+    let actual = serde_json::to_value(result).unwrap();
+    assert!(
+        same_json(&actual, &expected),
+        "got {actual}, expected {expected}"
+    );
 }
 
 #[test]
@@ -263,9 +254,32 @@ fn calendar_round_trips_integral_float_label_parts_through_the_fixture() {
         .unwrap();
     let request: calendar::FormatRequest = case.request();
     let expected = case.result.clone();
-    case.result["parts"]["ngay"] = json!(4.0);
+    case.result["parts"]["ngay"] = serde_json::from_str("4.0").unwrap();
     let result = fixtures.format(&(), request).unwrap();
-    assert_eq!(serde_json::to_value(result).unwrap(), expected);
+    let actual = serde_json::to_value(result).unwrap();
+    assert!(
+        same_json(&actual, &expected),
+        "got {actual}, expected {expected}"
+    );
+}
+
+#[test]
+fn fixture_comparison_matches_exact_numeric_values_in_both_directions() {
+    // Nghiệm thu P-D02: khác cách viết được chấp nhận, khác giá trị phải báo lỗi.
+    for (left, right, same) in [
+        ("1", "1.0", true),
+        ("4", "4.0", true),
+        ("-0.0", "0", true),
+        ("1.50e-1", "0.15", true),
+        ("9007199254740993.0", "9007199254740993", true),
+        ("9007199254740993.0", "9007199254740994", false),
+        ("4.0000000000000001", "4", false),
+    ] {
+        let left: Value = serde_json::from_str(left).unwrap();
+        let right: Value = serde_json::from_str(right).unwrap();
+        assert_eq!(same_json(&left, &right), same, "{left} vs {right}");
+        assert_eq!(same_json(&right, &left), same, "{right} vs {left}");
+    }
 }
 
 #[test]
