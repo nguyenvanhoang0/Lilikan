@@ -55,12 +55,13 @@ Không làm hàng ghi một luồng, kiểm checksum khi mở (P-A07). Không vi
 
 ## Bàn giao
 
-- Commit sửa theo duyệt: `9e6251c22ce9cb4e23c2189a2ba8d5f4a7924bd8`. Nhánh đã rebase lên `main` tại `bacaa26decca75e982b29e3cef496d29bad18666`.
-- Áp dụng [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7397949064) và [quy ước mã bổ sung](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7398221111).
+- Commit sửa vòng duyệt này: `ef023b062fda00888dd34a808fedec9a650295d2`. Nhánh đã rebase lên `main` tại `8a1ea607537859dafd99be6f4c378dc155a1a77c`.
+- Áp dụng [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7397949064), [quy ước mã bổ sung](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7398221111) và [quyết định về application_id](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7398872553) ở Thiết kế SQLite §3.
 - `Vault::open` tạo thư mục bản làm việc khi cần. Migration của tệp lỗi rollback riêng, các tệp đã chốt được giữ và lần mở tiếp tục các migration còn thiếu. Ca lỗi ở tệp thứ ba kiểm cả rollback lẫn mở tiếp.
+- Tệp chưa có được tạo mới. Tệp có sẵn với `application_id = 0` chỉ được dựng như tệp mới khi `sqlite_schema` rỗng, kể cả sau khi migration đầu rollback. Tệp có ID 0 kèm schema hoặc ID khác bị từ chối với `io.unreadable`, ghi tên tệp và ID đọc được. Tệp đã có được xác thực bằng kết nối chỉ đọc trước bước cấu hình. Ca tệp ID 0 có bảng lạ so SHA-256 trước và sau.
 - Mỗi tệp vẫn dùng `BEGIN IMMEDIATE` trước khi đọc sổ migration, kể cả khi đã cập nhật. P-A07 cần xác nhận có yêu cầu mở kho đã cập nhật khi chưa lấy được khóa ghi hay không.
-- `Vault::read` dùng `query_only` và trả `internal.bug` khi closure cố ghi. P-A07 chuyển sang kết nối `SQLITE_OPEN_READ_ONLY` và giữ chữ ký.
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: đạt 19 bài kiểm thử Rust trên Linux. `cargo metadata --locked --offline --format-version 1` đạt và kiểu TypeScript sinh ra khớp bản đã commit.
+- `Vault::read` dùng `query_only`. Thao tác ghi bị SQLite chặn trả `internal.bug`, còn lỗi nghiệp vụ từ closure được trả nguyên vẹn. P-A07 chuyển sang kết nối `SQLITE_OPEN_READ_ONLY` và giữ chữ ký.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: đạt 22 bài kiểm thử Rust trên Linux. `cargo metadata --locked --offline --format-version 1` đạt và kiểu TypeScript sinh ra khớp bản đã commit.
 - `python3 docs/phat-trien/sqlite/kiem_tra.py`: đạt 1858 ca, dựng 193 bảng.
 - `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`: đạt 200 ca.
 - `python3 tools/check_boundaries.py`: đạt 96 ca.
