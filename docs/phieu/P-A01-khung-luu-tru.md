@@ -1,6 +1,6 @@
 # P-A01 · Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0
 
-- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-C03](P-C03-bo-ghi-phien.md), [P-C05](P-C05-bo-ghi-chan-doan.md)
 
 ## Mục tiêu
@@ -33,18 +33,18 @@ Chạy dãy `nen` rồi các mô-đun theo `kiem_tra.py::TEP`. Mỗi tệp migra
 
 ## Tiến độ
 
-- [ ] Mở năm tệp, đặt PRAGMA và `application_id`
-- [ ] Bộ chạy migration theo thứ tự, ghi `schema_migrations`
-- [ ] `Kho::ghi`, `Kho::doc` và bộ thử rollback
-- [ ] Bộ thử dựng đủ bảng và nạp dữ liệu mẫu
+- [x] Mở năm tệp, đặt PRAGMA và `application_id`
+- [x] Bộ chạy migration theo thứ tự, ghi `schema_migrations`
+- [x] `Kho::ghi`, `Kho::doc` và bộ thử rollback
+- [x] Bộ thử dựng đủ bảng và nạp dữ liệu mẫu
 
 ## Nghiệm thu
 
-- [ ] Kết nối: `journal_mode=WAL`, `synchronous=FULL`, `foreign_keys=ON`, `application_id` đúng từng tệp
-- [ ] Dựng mới: số bảng 168/14/3/5/3; nạp `du_lieu_mau/*.sql` không vi phạm FK
-- [ ] Mở lại kho đã dựng: không chạy lại migration đã có
-- [ ] `Kho::ghi` trả `Err` hoặc panic trong closure: không dòng nào được ghi
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Kết nối: `journal_mode=WAL`, `synchronous=FULL`, `foreign_keys=ON`, `application_id` đúng từng tệp
+- [x] Dựng mới: số bảng 168/14/3/5/3; nạp `du_lieu_mau/*.sql` không vi phạm FK
+- [x] Mở lại kho đã dựng: không chạy lại migration đã có
+- [x] `Kho::ghi` trả `Err` hoặc panic trong closure: không dòng nào được ghi
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
@@ -52,4 +52,12 @@ Không làm hàng ghi một luồng, kiểm checksum khi mở (P-A07). Không vi
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit mã: `d9db15c61087775fe6b9d21b9f475d80fab6d802`.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: đạt, 18 bài kiểm thử Rust.
+- `python3 docs/phat-trien/sqlite/kiem_tra.py`: đạt 1858 ca, dựng 193 bảng.
+- `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`: đạt 200 ca.
+- `python3 tools/kiem_ranh_gioi.py`: đạt 96 ca.
+- Người kiểm: chờ người kiểm.
+- P-A01 — Cần chốt mức `synchronous` cho bốn tệp phụ. Mã dùng `FULL` theo nghiệm thu P-A01. Thiết kế SQLite §3 ghi `NORMAL` cho bốn tệp đó.
+- P-A01 — `Kho::mo` nhận thư mục kho đã tồn tại. Cần xác nhận lớp gọi nào sẽ tạo thư mục khi lập kho mới. Cargo sinh lại `Cargo.lock` khi chạy kiểm. Việc đưa tệp khóa vào repo cần được duyệt vì nằm ngoài phạm vi phiếu.
+- Phiếu kế: P-A02, P-A07, P-C03 và P-C05. P-A07 đảm nhiệm kiểm checksum lúc mở và hàng ghi.
