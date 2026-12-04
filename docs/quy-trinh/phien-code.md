@@ -32,7 +32,7 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 
 ## 4. Trước khi kết thúc
 
-Rà diff: mã chết, biến thể thành phần trùng, CSS toàn cục, đường gọi cũ, adapter mẫu còn trong luồng thật, cấu hình tạm. Rồi chạy:
+Tự duyệt diff theo [duyet-pr.md](duyet-pr.md) (đủ danh sách, như người duyệt vòng 1) và rà: mã chết, biến thể thành phần trùng, CSS toàn cục, đường gọi cũ, adapter mẫu còn trong luồng thật, cấu hình tạm. Rồi chạy:
 
 ```sh
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test

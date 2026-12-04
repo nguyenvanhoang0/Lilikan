@@ -1,10 +1,10 @@
 # Lilikan · Danh sách kiểm khi duyệt PR
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục).
+- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7).
 - **Bản sửa của** Không có.
 
-Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi theo thứ tự; dừng ở mục đầu tiên không đạt.
+Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi **hết** danh sách theo thứ tự và báo mọi lỗi trong một lần; không dừng ở mục đầu tiên không đạt. Mục 1 đỏ (CI) là lỗi chặn, nhưng vẫn duyệt các mục còn lại để người làm sửa một lượt. Cách phân mức và số vòng ở mục 7.
 
 ## 1. Máy kiểm
 
@@ -47,3 +47,37 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 - [ ] Mục Bàn giao của phiếu đã điền; phần tạm thời có mã việc; trạng thái phiếu đúng.
 - [ ] Gộp bằng merge commit; phiếu kế được đổi `san_sang` nếu đủ phụ thuộc.
+
+## 7. Phân mức và các vòng duyệt
+
+### Mức góp ý
+
+| Mức | Nghĩa | Xử lý |
+|---|---|---|
+| **Chặn** | Sai ca nghiệm thu hoặc vi phạm mục "Không làm" của phiếu; vi phạm danh sách này hoặc [quy-uoc-ma.md](quy-uoc-ma.md); CI đỏ; có thể mất hoặc hỏng dữ liệu | Sửa trước khi gộp |
+| **Nên sửa** | Đúng nhưng chưa gọn, thiếu bộ thử phụ, tên chưa hay | Gộp trước; người duyệt ghi thành đề xuất phiếu dọn dẹp |
+| **Gợi ý** | Sở thích, cách khác cũng được | Người làm tự quyết, không cần trả lời |
+
+Chỉ được chặn dựa trên: phiếu (Nghiệm thu, Không làm), tệp này, [quy-uoc-ma.md](quy-uoc-ma.md) và các mục đặc tả phiếu chỉ tới. Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải lỗi, nếu người làm đã chọn cách hẹp và ghi câu hỏi ở Bàn giao.
+
+### Các vòng
+
+1. **Vòng 1** duyệt đủ danh sách, báo mọi lỗi một lần, mỗi lỗi ghi mức.
+2. **Từ vòng 2**: kiểm các lỗi Chặn của vòng trước đã sửa chưa, và chỉ xem phần đã đổi (`git diff <commit đã duyệt>..HEAD`). Không nêu góp ý mới về mã không đổi, trừ lỗi Chặn có bằng chứng.
+3. **Bằng chứng** (bắt buộc cho mọi lỗi Chặn từ vòng 2): một bộ thử thất bại, hoặc ca cụ thể "đầu vào X → được Y, đáng lẽ Z" chỉ đúng tệp:dòng và điều khoản bị vi phạm. Không có bằng chứng thì góp ý hạ xuống **Nên sửa**.
+4. **Người làm phản biện được**: không đồng ý thì trả lời kèm lý do; hai bên giữ ý thì chủ dự án chốt, quyết định ghi vào tài liệu sở hữu hành vi để không hỏi lại.
+5. **Vòng 3 vẫn còn lỗi Chặn có bằng chứng**: dừng vá. Chủ dự án chọn một hướng và ghi vào ghi chú phiếu:
+
+| Nguyên nhân | Hướng |
+|---|---|
+| Phiếu quá to hoặc gom nhiều cơ chế | Gộp phần đã chắc, tách phần còn lỗi thành phiếu mới |
+| Đặc tả mơ hồ, mỗi vòng hiểu một kiểu | Chốt đặc tả trước rồi mới sửa mã |
+| Tài khoản làm yếu ở loại việc này | Đổi người làm hoặc model |
+| Thiết kế phần đó sai | Viết lại phần đó theo hướng mới, không vá tiếp |
+
+Cùng một tài khoản duyệt cả các vòng của một PR. Ghi số vòng vào ghi chú phiếu.
+
+### Dấu hiệu lặp
+
+Lỗi đã sửa bị nêu lại; người duyệt trái với chính mình ở vòng trước; số lỗi Chặn không giảm; góp ý dồn vào mã PR không chạm. Gặp dấu hiệu nào thì dừng duyệt, chủ dự án tự đọc danh sách và phân mức.
+
