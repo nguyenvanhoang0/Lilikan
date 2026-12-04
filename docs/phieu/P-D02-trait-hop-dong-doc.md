@@ -26,10 +26,10 @@ Không đổi định nghĩa; chỉ hiện thực hóa.
 
 ## Tiến độ
 
-- [ ] Kiểu Rust của ba hợp đồng
-- [ ] Trait bên cung cấp
-- [ ] Bản giả đọc `gia/*.json`
-- [ ] Bộ thử kiểu ra JSON đạt schema
+- [x] Kiểu Rust của ba hợp đồng
+- [x] Trait bên cung cấp
+- [x] Bản giả đọc `gia/*.json`
+- [x] Bộ thử kiểu ra JSON đạt schema
 
 ## Nghiệm thu
 
