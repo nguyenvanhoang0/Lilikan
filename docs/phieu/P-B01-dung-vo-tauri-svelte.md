@@ -1,6 +1,6 @@
 # P-B01 · Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-B02](P-B02-bo-ui-chung.md), [P-B04](P-B04-editor-toi-thieu.md), [P-D01](P-D01-bo-du-lieu-mau-vo.md)
 
 ## Mục tiêu
@@ -48,4 +48,14 @@ Không làm giao diện thật.
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit triển khai `1ac138f42f9a`.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` đạt trên Linux, gồm 2 ca IPC Tauri và 13 ca lõi.
+- `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.858 ca, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 200 ca, `python3 tools/kiem_ranh_gioi.py` đạt 92 ca.
+- `pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm run build` và `pnpm tauri build --debug --no-bundle` đạt trên Linux. Đã chụp bốn trạng thái của bản dựng trong Chromium với IPC mô phỏng.
+- CI Giao diện và Lõi Rust trên Linux, Windows đang chờ chạy trên PR.
+- P-B01 · Tauri dùng định danh `io.github.nguyenvanhoang0.lilikan` theo tên repo. Định danh phát hành sẽ dùng giá trị này hay tên đã đăng ký khác?
+- P-B01 · `Cargo.lock` gốc nằm ngoài phạm vi cho phép. Cargo trong CI tự giải các phụ thuộc Tauri. Có chốt lockfile Rust cập nhật trong một phiếu chung không?
+- P-B05 · `path` tùy chọn và ba trường kết quả hiện phục vụ kho giả. Kiểu của luồng thật sẽ được chốt cùng các phiếu mở kho.
+- Phiếu kế [P-B02](P-B02-bo-ui-chung.md), [P-B04](P-B04-editor-toi-thieu.md) và [P-D01](P-D01-bo-du-lieu-mau-vo.md).
+- Hạn mức đã dùng chưa có số liệu.
+- Người kiểm: chờ người kiểm chạy `pnpm tauri dev` trên Windows.
