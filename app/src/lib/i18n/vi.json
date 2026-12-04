@@ -4,6 +4,8 @@
   "shell.vault_status.invoke": "Gọi lệnh mẫu",
   "shell.vault_status.simulate_error": "Thử lỗi kho",
   "shell.vault_status.failed": "Lệnh thất bại",
+  "shell.vault_status.close": "Đóng",
+  "shell.vault_status.unexpected_error": "Không thể kiểm tra trạng thái kho.",
   "shell.vault_status.pending": "Đang gọi lệnh…",
   "shell.vault_status.result": "Kết quả lệnh mẫu",
   "shell.vault_status.folder": "Thư mục kho",
@@ -14,5 +16,7 @@
   "shell.vault_status.read_write": "Đọc và ghi",
   "shell.vault_status.last_backup": "Sao lưu gần nhất",
   "shell.vault_status.no_backup": "Chưa có",
-  "shell.vault_status.empty": "Chưa có kết quả."
+  "shell.vault_status.empty": "Chưa có kết quả.",
+  "loi.vault.not_found": "Không tìm thấy thư mục kho.",
+  "loi.internal.bug": "Đã xảy ra lỗi khi gọi lệnh kiểm tra kho."
 }

@@ -8,8 +8,9 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "build": "vite build",
     "tauri": "cd .. && tauri",
+    "test": "playwright test",
     "lint": "eslint src vite.config.ts",
-    "format:check": "prettier --check index.html \"src/**/*.{ts,svelte,json,css}\" \"*.{js,ts,json}\""
+    "format:check": "prettier --check index.html \"src/**/*.{ts,svelte,json,css}\" \"tests/**/*.js\" \"*.{js,ts,json}\""
   },
   "dependencies": {
     "@tauri-apps/api": "~2.11.1",
@@ -17,6 +18,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "~2.11.5",
     "eslint": "^10.16.0",

@@ -1,25 +1,43 @@
 <script lang="ts">
-  import { vaultStatus, type VaultStatusRes } from "../lib/bridge/vault";
+  import { tick } from "svelte";
+  import { vaultStatus } from "../lib/bridge/vault";
   import type { AppError } from "../lib/types/gen/AppError";
-  import { t } from "./shell-text";
+  import type { VaultStatusRes } from "../lib/types/gen/VaultStatusRes";
+  import { errorMessage, t } from "./shell-text";
 
   let status = $state<VaultStatusRes | null>(null);
   let error = $state<AppError | null>(null);
   let pending = $state(false);
+  let errorDialog: HTMLDialogElement;
+  let errorTrigger: HTMLButtonElement | null = null;
 
-  async function checkStatus(path?: string) {
+  async function checkStatus(trigger: HTMLButtonElement, path: string | null) {
+    if (pending) return;
+
     status = null;
     error = null;
     pending = true;
 
     try {
-      status = await vaultStatus(path === undefined ? {} : { path });
+      status = await vaultStatus({ path });
     } catch (received) {
       // Bridge luôn chuẩn hóa giá trị bị từ chối thành AppError.
       error = received as AppError;
     } finally {
       pending = false;
     }
+
+    if (error) {
+      errorTrigger = trigger;
+      await tick();
+      errorDialog.showModal();
+    }
+  }
+
+  function closeError() {
+    error = null;
+    errorTrigger?.focus();
+    errorTrigger = null;
   }
 </script>
 
@@ -28,23 +46,24 @@
   <p>{t("shell.vault_status.description")} <code>vault_status</code>.</p>
 
   <div>
-    <button type="button" disabled={pending} onclick={() => void checkStatus()}>
+    <button
+      type="button"
+      aria-disabled={pending}
+      onclick={(event) => void checkStatus(event.currentTarget, null)}
+    >
       {t("shell.vault_status.invoke")}
     </button>
     <button
       type="button"
-      disabled={pending}
-      onclick={() => void checkStatus("missing-vault")}
+      aria-disabled={pending}
+      onclick={(event) =>
+        void checkStatus(event.currentTarget, "missing-vault")}
     >
       {t("shell.vault_status.simulate_error")}
     </button>
   </div>
 
-  {#if error}
-    <p role="alert">
-      {t("shell.vault_status.failed")} · <code>{error.code}</code>
-    </p>
-  {:else if pending}
+  {#if pending}
     <p role="status">{t("shell.vault_status.pending")}</p>
   {:else if status}
     <section aria-label={t("shell.vault_status.result")}>
@@ -73,7 +92,28 @@
         </dd>
       </dl>
     </section>
-  {:else}
+  {:else if !error}
     <p>{t("shell.vault_status.empty")}</p>
   {/if}
+
+  <dialog
+    bind:this={errorDialog}
+    aria-labelledby="vault-error-title"
+    aria-describedby="vault-error-message"
+    onclose={closeError}
+  >
+    {#if error}
+      <h2 id="vault-error-title">{t("shell.vault_status.failed")}</h2>
+      <p id="vault-error-message">{errorMessage(error.code)}</p>
+      <form method="dialog">
+        <button type="submit">{t("shell.vault_status.close")}</button>
+      </form>
+    {/if}
+  </dialog>
 </main>
+
+<style>
+  button[aria-disabled="true"] {
+    color: GrayText;
+  }
+</style>

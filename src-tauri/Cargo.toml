@@ -6,16 +6,18 @@ rust-version.workspace = true
 license.workspace = true
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build.workspace = true
 
 [dependencies]
 lilikan-core = { path = "../crates/lilikan-core" }
 serde.workspace = true
-tauri = { version = "2", features = [] }
+tauri.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
-tauri = { version = "~2.11.6", features = ["test"] }
+tauri = { workspace = true, features = ["test"] }
+toml.workspace = true
+ts-rs.workspace = true
 
 [lints]
 workspace = true

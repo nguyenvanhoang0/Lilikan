@@ -2,11 +2,13 @@ use lilikan_core::common::error::AppError;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultStatusReq {
     path: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultStatusRes {
     folder_exists: bool,
     read_only: bool,
