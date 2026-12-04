@@ -32,12 +32,12 @@ Không đổi. Để khớp CI soạn sẵn: `app/package.json` có trường `p
 - [x] Dựng `app/` (Vite, Svelte 5, TypeScript strict), script `check` và `build`
 - [x] Prettier (mặc định + `prettier-plugin-svelte`) và ESLint flat config (`typescript-eslint` type-checked, `eslint-plugin-svelte`), script `lint`, `format:check`; `src-tauri` crate khai `[lints] workspace = true`
 - [x] Lệnh mẫu `vault_status` qua bridge, trả `AppError` khi lỗi
-- [ ] CI job Giao diện và Lõi Rust xanh trên bản sửa vòng 1
+- [x] CI job Giao diện và Lõi Rust xanh trên bản sửa vòng 1
 
 ## Nghiệm thu
 
 - [ ] **Người kiểm:** `pnpm tauri dev` mở cửa sổ trên Windows
-- [ ] CI bản sửa vòng 1 xanh cả job Lõi Rust và Giao diện trên Linux, Windows
+- [x] CI bản sửa vòng 1 xanh cả job Lõi Rust và Giao diện trên Linux, Windows
 - [x] Lệnh mẫu trả `AppError` đúng kiểu khi lỗi
 - [x] `pnpm run lint` và `pnpm run format:check` đạt trên mã vừa dựng
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
@@ -53,7 +53,7 @@ Không làm giao diện thật.
 - `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.858 ca, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 200 ca, `python3 tools/check_boundaries.py` đạt 92 ca.
 - `pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build` và `pnpm tauri build --debug --no-bundle` đạt trên Linux. `pnpm test` đạt 4 ca Chromium sau khi cài bằng `pnpm exec playwright install chromium`.
 - Ảnh Chromium với IPC mô phỏng gồm [thường](../../app/screenshots/P-B01/normal.png), [rỗng](../../app/screenshots/P-B01/empty.png), [hộp thoại lỗi](../../app/screenshots/P-B01/error.png), [đang gọi](../../app/screenshots/P-B01/pending.png) và [cửa sổ hẹp](../../app/screenshots/P-B01/narrow.png).
-- [Kết quả CI của bản sửa trên Linux và Windows](https://github.com/nguyenvanhoang0/Lilikan/pull/12/checks).
+- CI của bản sửa đạt cả 5 job tại `ab208a1`, gồm Lõi Rust và Giao diện trên Linux và Windows. [Kết quả CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47292270156)
 - **P-B01.** Tauri dùng định danh `io.github.nguyenvanhoang0.lilikan` theo tên repo. Bản phát hành sẽ dùng định danh này hay dùng tên đã đăng ký khác?
 - **[P-B02](P-B02-bo-ui-chung.md).** Khi có hạ tầng dịch chung, có chuyển màn hình thử sang `t()` dùng chung trong cùng PR không? Điểm chuyển là `shell-text.ts`. Chuyển các khóa đang dùng trong `vi.json`, kể cả `loi.<code>`, sang bộ dịch chung.
 - **[P-C01](P-C01-sinh-ts-lenh-va-ma.md).** PR nào gộp sau thì rebase và thay `bridge/vault.ts` bằng wrapper sinh từ hợp đồng ngay trong PR đó. Dùng `VaultStatusReq` và `VaultStatusRes` do ts-rs sinh, đưa bảng `retry` từ `loi.toml` vào bộ sinh chung, giữ các ca kiểm payload lệch rồi bỏ bộ sinh bảng riêng của P-B01.
