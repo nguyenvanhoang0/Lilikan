@@ -1,6 +1,6 @@
 # P-B06 · Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B02](P-B02-bo-ui-chung.md) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu

@@ -1,6 +1,6 @@
 # P-A04 · Ghi và mở Doc theo revision, không mất chữ khi ngắt
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-A05](P-A05-phien-ban-va-lich-su.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md), [P-C04](P-C04-tim-kiem-co-ban.md), [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
