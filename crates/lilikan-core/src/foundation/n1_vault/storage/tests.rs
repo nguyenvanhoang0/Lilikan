@@ -7,6 +7,8 @@ use uuid::Uuid;
 
 use super::*;
 
+mod interruption;
+
 struct TempDir(PathBuf);
 
 impl TempDir {
