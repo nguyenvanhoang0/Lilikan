@@ -1,6 +1,6 @@
 # P-C06 · SQLite đã sửa WAL-reset, Playwright và bộ thử Node chạy trong CI, kiểm tên kiểu lệnh
 
-- **Làn** C · **Bước** 3 · **Cỡ** S · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** 3 · **Cỡ** S · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
