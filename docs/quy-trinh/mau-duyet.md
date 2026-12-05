@@ -13,9 +13,7 @@ Duyệt PR #<số>, phiếu <mã> (Loại <nen|hop-dong|nghiep-vu>), vòng <n>.
 Đọc: phiếu, docs/quy-trinh/duyet-pr.md (§7–8), docs/quy-trinh/mien-ho-tro.md.
 Vòng 1: đi hết danh sách của Loại, báo mọi lỗi một lần.
 Từ vòng 2: chỉ xem git diff <commit đã duyệt>..HEAD và kiểm lỗi Chặn vòng trước.
-Một lỗi chỉ là Chặn khi đủ bốn điều kiện: có bằng chứng; có căn cứ trong phiếu, danh sách hoặc quy ước;
-đầu vào thuộc miền hỗ trợ; ảnh hưởng thật tới nghiệm thu hoặc phiếu phụ thuộc.
-Thiếu một điều kiện thì ghi Nên sửa hoặc Gợi ý. Đặc tả mơ hồ ghi vào Câu hỏi, không ghi vào lỗi.
+Phân mức theo duyet-pr.md §7 (bốn điều kiện của lỗi Chặn). Đặc tả mơ hồ ghi vào Câu hỏi, không ghi vào lỗi.
 Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của PR này.
 ```
 
@@ -57,4 +55,4 @@ Chạy:    <lệnh>
 Miền:    <mã MHT hoặc điều phiếu ghi, chứng minh đầu vào thuộc miền>
 ```
 
-Không có đủ năm dòng thì lỗi chưa đủ bằng chứng và ở mức Nên sửa.
+Đây là dạng bằng chứng mà [duyet-pr.md](duyet-pr.md) §7 đòi cho lỗi Chặn.

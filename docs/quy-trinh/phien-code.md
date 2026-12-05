@@ -21,7 +21,7 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 
 - Tìm thứ có sẵn để dùng lại: kiểu trong `crates/lilikan-core/src/common`, thành phần trong `app/src/lib/ui`, lệnh trong `hop-dong/lenh_nen_v0.toml`.
 - Liệt kê thư mục sẽ chạm; đối chiếu [SO_HUU.toml](../../SO_HUU.toml). Ngoài làn của phiếu thì dừng lại, hỏi người duyệt hoặc tách phiếu.
-- Đọc mục **Miền hỗ trợ** của phiếu và [mien-ho-tro.md](mien-ho-tro.md). Mã phủ đúng miền đó; không thêm cơ chế để phủ ca ngoài miền, ghi ca đó thành câu hỏi ở Bàn giao.
+- Đọc mục **Miền hỗ trợ** của phiếu. Mã phủ đúng miền đó; ca ngoài miền ghi thành câu hỏi ở Bàn giao.
 
 ## 3. Trong phiên
 
@@ -54,11 +54,11 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 
 ## 6. Sửa sau khi duyệt
 
-Áp dụng cho mọi vòng sửa theo góp ý của [duyet-pr.md](duyet-pr.md).
+Áp dụng cho bản sửa **lỗi Chặn**. Mục Nên sửa và Gợi ý sửa bình thường.
 
 1. **Liệt kê bất biến trước khi sửa.** Với lỗi chạm một cơ chế, ghi các bất biến cơ chế đó phải giữ, ví dụ của P-A01 là năm trạng thái tệp: mới, hợp lệ, lạ, migration lỗi, đang phục hồi. Mỗi bất biến có đúng một bộ thử. Sửa theo nhóm bất biến, không sửa từng ca một.
 2. **Ca tái hiện thành bộ thử hồi quy.** Ca "đầu vào X → được Y, đáng lẽ Z" của người duyệt trở thành bộ thử và phải **đỏ** trên mã trước khi sửa (ghi lệnh chạy và kết quả vào Bàn giao), rồi xanh sau khi sửa.
-3. **Không tự thêm cơ chế.** Bản sửa không thêm tệp mới ngoài phiếu, đổi feature hoặc phụ thuộc cấp workspace. Cần thêm thì dừng, ghi vào **Câu hỏi cho chủ dự án** và chờ trả lời. Ca nằm ngoài miền hỗ trợ thì không sửa; ghi lại.
+3. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
 4. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
 
 ## Khi hai phiếu cần cùng một thay đổi chung

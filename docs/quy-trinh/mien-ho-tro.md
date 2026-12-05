@@ -16,10 +16,6 @@ Miền hỗ trợ là tập đầu vào mà mã phải xử lý đúng. Ngoài m
 
 ## Cách dùng
 
-- **Người duyệt:** đầu vào ngoài miền không thể là lỗi Chặn ([duyet-pr.md](duyet-pr.md) §7). Ghi lại ở mức Nên sửa hoặc Gợi ý. Ngoại lệ: PR tự đưa vào việc mất hoặc hỏng dữ liệu, ví dụ ghi vào tệp ngoài miền mà đáng lẽ để nguyên.
-- **Người làm:** mục **Miền hỗ trợ** của phiếu dẫn các mã MHT áp dụng và nêu thêm điều phiếu cần. Mã chỉ cần phủ miền đó. Không thêm cơ chế để phủ ca ngoài miền; thấy ca đáng lo thì ghi vào mục **Câu hỏi cho chủ dự án** ở Bàn giao.
-- **Chủ dự án:** thêm hoặc đổi một dòng bằng PR làn TL. Dòng mới ghi tài liệu sở hữu hành vi và sửa tài liệu đó cùng PR. Dòng chỉ có ở đây mà tài liệu sở hữu chưa ghi thì chưa có hiệu lực.
-
-## Cách ghi một dòng
-
-Mỗi dòng một câu cho miền và một câu cho phần ngoài miền. Không ghi lý do dài; lý do nằm ở tài liệu sở hữu. Có thể kiểm bằng máy thì thêm ca vào bộ kiểm tương ứng. MHT-01 do `kiem_hop_dong.py` (ca HD-SO) kiểm.
+- Phiếu dẫn các mã MHT áp dụng ở mục **Miền hỗ trợ** ([phieu-viec.md](phieu-viec.md)). Mã chỉ cần phủ miền đó.
+- Lỗi ngoài miền không là lỗi Chặn ([duyet-pr.md](duyet-pr.md) §7).
+- Thêm hoặc đổi một dòng bằng PR làn TL, sửa tài liệu sở hữu hành vi cùng PR. Mỗi dòng một câu cho miền, một câu cho phần ngoài miền; kiểm được bằng máy thì thêm ca vào bộ kiểm (MHT-01 có ca HD-SO).

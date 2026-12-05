@@ -1,7 +1,7 @@
 # Lilikan · Danh sách kiểm khi duyệt PR
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn và [miền hỗ trợ](mien-ho-tro.md), mục Câu hỏi cho chủ dự án, ngân sách bản sửa, tiêu chuẩn theo loại phiếu, gộp sớm (mục 7–8); [mẫu lời nhắc duyệt](mau-duyet.md).
+- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn, câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
 - **Bản sửa của** Không có.
 
 Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi **hết** danh sách theo thứ tự và báo mọi lỗi trong một lần; không dừng ở mục đầu tiên không đạt. Mục 1 đỏ (CI) là lỗi chặn, nhưng vẫn duyệt các mục còn lại để người làm sửa một lượt. Cách phân mức và số vòng ở mục 7.
@@ -60,7 +60,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 **Bốn điều kiện của lỗi Chặn.** Thiếu một điều kiện thì hạ xuống Nên sửa hoặc Gợi ý.
 
-1. **Có bằng chứng:** bộ thử thất bại, hoặc ca "đầu vào X → được Y, đáng lẽ Z" (chi tiết ở các vòng bên dưới).
+1. **Có bằng chứng:** bộ thử thất bại, hoặc ca tái hiện theo [mau-duyet.md](mau-duyet.md#ca-tái-hiện).
 2. **Có căn cứ:** điều khoản của phiếu (Nghiệm thu, Không làm), tệp này, [quy-uoc-ma.md](quy-uoc-ma.md) hoặc mục đặc tả phiếu chỉ tới.
 3. **Đầu vào thuộc miền hỗ trợ:** dòng MHT trong [mien-ho-tro.md](mien-ho-tro.md), hoặc điều phiếu ghi ở mục **Miền hỗ trợ**.
 4. **Ảnh hưởng thật:** làm sai một ca nghiệm thu, hoặc phiếu phụ thuộc không dùng được.
@@ -73,11 +73,10 @@ Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải 
 
 ### Các vòng
 
-1. **Vòng 1** duyệt đủ danh sách, báo mọi lỗi một lần, mỗi lỗi ghi mức. Câu hỏi về đặc tả hoặc miền hỗ trợ tách khỏi bảng lỗi, ghi riêng thành mục **Câu hỏi cho chủ dự án**. Chủ dự án trả lời song song lúc người làm sửa. Đặc tả mơ hồ thì báo chủ dự án ngay ở vòng 1, không chờ vòng 3.
+1. **Vòng 1** duyệt đủ danh sách, báo mọi lỗi một lần, mỗi lỗi ghi mức. Câu hỏi về đặc tả hoặc miền ghi riêng ở mục **Câu hỏi cho chủ dự án**, để chủ dự án trả lời song song lúc người làm sửa, không chờ vòng 3.
 2. **Từ vòng 2**: kiểm các lỗi Chặn của vòng trước đã sửa chưa, và chỉ xem phần đã đổi (`git diff <commit đã duyệt>..HEAD`). Không nêu góp ý mới về mã không đổi, trừ lỗi Chặn có bằng chứng.
-3. **Bằng chứng** (bắt buộc cho mọi lỗi Chặn từ vòng 2): một bộ thử thất bại, hoặc ca cụ thể "đầu vào X → được Y, đáng lẽ Z" chỉ đúng tệp:dòng và điều khoản bị vi phạm. Không có bằng chứng thì góp ý hạ xuống **Nên sửa**.
-4. **Người làm phản biện được**: không đồng ý thì trả lời kèm lý do; hai bên giữ ý thì chủ dự án chốt, quyết định ghi vào tài liệu sở hữu hành vi để không hỏi lại.
-5. **Vòng 3 vẫn còn lỗi Chặn có bằng chứng**: dừng vá. Chủ dự án chọn một hướng và ghi vào ghi chú phiếu:
+3. **Người làm phản biện được**: không đồng ý thì trả lời kèm lý do; hai bên giữ ý thì chủ dự án chốt, quyết định ghi vào tài liệu sở hữu hành vi để không hỏi lại.
+4. **Vòng 3 vẫn còn lỗi Chặn có bằng chứng**: dừng vá. Chủ dự án chọn một hướng và ghi vào ghi chú phiếu:
 
 | Nguyên nhân | Hướng |
 |---|---|
@@ -92,18 +91,19 @@ Cùng một tài khoản duyệt cả các vòng của một PR. Ghi số vòng 
 
 Lỗi đã sửa bị nêu lại; người duyệt trái với chính mình ở vòng trước; số lỗi Chặn không giảm; góp ý dồn vào mã PR không chạm. Gặp dấu hiệu nào thì dừng duyệt, chủ dự án tự đọc danh sách và phân mức.
 
-
 ## 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước
 
 ### Loại phiếu
 
-Phiếu ghi **Loại** ở dòng đầu ([phieu-viec.md](phieu-viec.md)). Người duyệt chỉ áp mục duyệt của loại đó; mục hoãn thì ghi rõ phiếu nào nhận lại. Phiếu chưa ghi Loại: chủ dự án ghi vào ghi chú phiếu khi giao.
+Loại suy từ phiếu, không cần ghi: phiếu mô-đun M1–M10 và phiếu đấu luồng (như P-B05) là `nghiep-vu`; phiếu hợp đồng đọc và bản giả (như P-D02) là `hop-dong`; còn lại là `nen`. Phiếu chỉ ghi **Loại** khi khác cách suy này.
 
-| Loại | Ví dụ | Áp dụng | Hoãn |
-|---|---|---|---|
-| `nen` (dựng nền) | P-A01, P-B01 | Mục 1, 2, 4, 4b, 6; mục 3 nếu có migration; mục 5: ca nghiệm thu, đường hiện lỗi | Giao diện: ảnh chụp trạng thái rỗng, cửa sổ hẹp và chuẩn focus đầy đủ chuyển cho phiếu bộ UI chung (P-B02, P-B06, P-B07) |
-| `hop-dong` (hợp đồng và bản giả) | P-D02 | Mục 1, 2, 4, 4b, 6; kiểm schema, bản giả và ca mẫu | Mục 3 và mục 5 khi PR không đổi DDL và không có giao diện |
-| `nghiep-vu` (nghiệp vụ mới) | phiếu mô-đun, luồng viết | Cả danh sách, gồm ba bộ thử của mô-đun | Không |
+| Loại | Áp dụng |
+|---|---|
+| `nen` | Mục 1, 2, 4, 4b, 6; mục 3 nếu có migration; ở mục 5 chỉ ca nghiệm thu và đường hiện lỗi |
+| `hop-dong` | Mục 1, 2, 4, 4b, 6; schema, bản giả và ca mẫu |
+| `nghiep-vu` | Cả danh sách |
+
+Mục bỏ qua của `nen` (ảnh chụp đủ trạng thái, chuẩn focus đầy đủ) do phiếu bộ UI chung P-B02, P-B06, P-B07 nhận.
 
 ### Gộp sớm
 
@@ -112,7 +112,3 @@ Hết lỗi Chặn thì gộp, không chờ mục Nên sửa. Mục Nên sửa d
 ### Đóng băng quy ước theo đợt
 
 Thay đổi quy ước mã hoặc luật duyệt chỉ áp dụng cho phiếu mở sau thời điểm đổi (ghi ở dòng "Cập nhật" đầu tài liệu). PR đang duyệt giữ quy ước lúc phiếu mở. Ngoại lệ: lỗi an toàn dữ liệu.
-
-### Mục tiêu số lượt
-
-Dự kiến 3–4 lượt cho một phiếu: một lượt làm có tự duyệt, một lượt duyệt đủ, một lượt sửa, một lượt xác nhận chỉ xem diff. Phiếu cỡ S có thể thử giới hạn 2 vòng rồi để chủ dự án quyết. Đây là đề xuất cần thử; ghi số vòng thực tế vào ghi chú phiếu để có dữ liệu.
