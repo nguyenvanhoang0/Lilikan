@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
 // docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 65d4265f6bc29c4cb0411b83e1e748bf6e12e22dc9f91af0337c1d12899ed659
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 12f3265a2ed366e8e36259f07a319a916db9200892b9d2412d43e8fd6eb0347e
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 9247349c3b16e084691e6052a1bccd1b09eeace2955ab3bb3010bac9266ef300
 
 export const KIND = {
   "asset": "asset",
@@ -143,4 +143,29 @@ export const ERROR_CODE = {
   "vault.locked": "vault.locked",
   "vault.not_found": "vault.not_found",
   "vault.read_only": "vault.read_only"
+} as const;
+
+export const ERROR_RETRY = {
+  "conflict.edit_rights": false,
+  "conflict.stale": false,
+  "conflict.state": false,
+  "contract.provider_off": false,
+  "contract.version": false,
+  "db.busy": true,
+  "db.disk_full": true,
+  "db.integrity": false,
+  "input.invalid": false,
+  "input.too_large": false,
+  "internal.bug": false,
+  "io.permission": false,
+  "io.unreadable": false,
+  "module.off": false,
+  "notfound.archived": false,
+  "notfound.object": false,
+  "op.cancelled": true,
+  "op.timeout": true,
+  "vault.format_newer": false,
+  "vault.locked": true,
+  "vault.not_found": false,
+  "vault.read_only": false
 } as const;

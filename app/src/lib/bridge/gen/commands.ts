@@ -1,11 +1,11 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
 // docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 93abfa029d1d2b701fd78594c21403520f99a833f429fd2ac652f9f2f506c454
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 12f3265a2ed366e8e36259f07a319a916db9200892b9d2412d43e8fd6eb0347e
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 9247349c3b16e084691e6052a1bccd1b09eeace2955ab3bb3010bac9266ef300
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
 import type { FieldError } from "../../types/gen/FieldError";
-import { ERROR_CODE } from "../../types/gen/codes";
+import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
 
 type CfgDiagMarkReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgDiagMarkRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -99,15 +99,16 @@ function isFieldError(field: unknown): field is FieldError {
   );
 }
 
-function isAppError(error: unknown): error is AppError {
+// MHT-03: giá trị lỗi IPC phải khớp danh mục, kể cả cờ thử lại.
+export function isAppError(error: unknown): error is AppError {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
     typeof error.code === "string" &&
-    Object.prototype.hasOwnProperty.call(ERROR_CODE, error.code) &&
+    Object.prototype.hasOwnProperty.call(ERROR_RETRY, error.code) &&
     "retry" in error &&
-    typeof error.retry === "boolean" &&
+    error.retry === ERROR_RETRY[error.code as keyof typeof ERROR_RETRY] &&
     "detail" in error &&
     (error.detail === null || typeof error.detail === "string") &&
     "fields" in error &&
@@ -122,7 +123,7 @@ function throwAppError(error: unknown): never {
   // Lỗi vận chuyển IPC có thể là chuỗi hoặc đối tượng ngoài hợp đồng.
   throw {
     code: ERROR_CODE["internal.bug"],
-    retry: false,
+    retry: ERROR_RETRY["internal.bug"],
     detail: error instanceof Error ? error.message : typeof error === "string" ? error : null,
     fields: null,
   } satisfies AppError;

@@ -39,6 +39,7 @@ test("passes the wire command name and request to invoke", async () => {
 test("preserves valid Rust errors, including field details", async () => {
   for (const error of [
     { code: "vault.not_found", retry: false, detail: null, fields: null },
+    { code: "db.busy", retry: true, detail: null, fields: null },
     {
       code: "input.invalid",
       retry: false,
@@ -74,3 +75,18 @@ test("normalizes strings, Error objects and malformed AppError records", async (
     });
   }
 });
+
+// Nghiệm thu P-C01: theo MHT-03, cả hai chiều lệch cờ thử lại đều là lỗi lõi.
+for (const [code, retry] of [["vault.not_found", true], ["db.busy", false]]) {
+  test(`rejects ${code} with retry=${retry} against the catalog`, async () => {
+    const rejection = { code, retry, detail: null, fields: null };
+    const { vaultStatus } = await loadCommands(async () => { throw rejection; });
+    await assert.rejects(vaultStatus({}), (error) => {
+      assert.equal(error.code, "internal.bug");
+      assert.equal(error.retry, false);
+      assert.equal(error.detail, null);
+      assert.equal(error.fields, null);
+      return true;
+    });
+  });
+}

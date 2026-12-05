@@ -34,6 +34,7 @@ def generate_codes(catalog: dict, errors: dict) -> str:
             scope: code_map(entries) for scope, entries in catalog["setting"].items()
         },
         "ERROR_CODE": code_map(errors["ma"]),
+        "ERROR_RETRY": {code: entry["retry"] for code, entry in errors["ma"].items()},
     }
     blocks = []
     for name, group in groups.items():
@@ -42,8 +43,7 @@ def generate_codes(catalog: dict, errors: dict) -> str:
     return "\n\n".join(blocks)
 
 
-def error_handling(errors: dict) -> str:
-    retry = json.dumps(errors["ma"][INTERNAL_ERROR]["retry"])
+def error_handling() -> str:
     return f"""function isFieldError(field: unknown): field is FieldError {{
   return (
     typeof field === "object" &&
@@ -55,15 +55,16 @@ def error_handling(errors: dict) -> str:
   );
 }}
 
-function isAppError(error: unknown): error is AppError {{
+// MHT-03: giá trị lỗi IPC phải khớp danh mục, kể cả cờ thử lại.
+export function isAppError(error: unknown): error is AppError {{
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
     typeof error.code === "string" &&
-    Object.prototype.hasOwnProperty.call(ERROR_CODE, error.code) &&
+    Object.prototype.hasOwnProperty.call(ERROR_RETRY, error.code) &&
     "retry" in error &&
-    typeof error.retry === "boolean" &&
+    error.retry === ERROR_RETRY[error.code as keyof typeof ERROR_RETRY] &&
     "detail" in error &&
     (error.detail === null || typeof error.detail === "string") &&
     "fields" in error &&
@@ -78,20 +79,20 @@ function throwAppError(error: unknown): never {{
   // Lỗi vận chuyển IPC có thể là chuỗi hoặc đối tượng ngoài hợp đồng.
   throw {{
     code: ERROR_CODE["{INTERNAL_ERROR}"],
-    retry: {retry},
+    retry: ERROR_RETRY["{INTERNAL_ERROR}"],
     detail: error instanceof Error ? error.message : typeof error === "string" ? error : null,
     fields: null,
   }} satisfies AppError;
 }}"""
 
 
-def generate_commands(commands: dict, errors: dict) -> str:
+def generate_commands(commands: dict) -> str:
     type_import = "../../types/gen"
     imports = [
         'import { invoke } from "@tauri-apps/api/core";',
         f'import type {{ AppError }} from "{type_import}/AppError";',
         f'import type {{ FieldError }} from "{type_import}/FieldError";',
-        f'import {{ ERROR_CODE }} from "{type_import}/codes";',
+        f'import {{ ERROR_CODE, ERROR_RETRY }} from "{type_import}/codes";',
     ]
     placeholders = []
     wrappers = []
@@ -115,7 +116,7 @@ def generate_commands(commands: dict, errors: dict) -> str:
     blocks = ["\n".join(imports)]
     if placeholders:
         blocks.append("\n".join(placeholders))
-    blocks.extend([error_handling(errors), *wrappers])
+    blocks.extend([error_handling(), *wrappers])
     return "\n\n".join(blocks)
 
 
@@ -125,7 +126,7 @@ def generate() -> dict[Path, str]:
     commands, commands_source = read_toml(CONTRACTS / "lenh_nen_v0.toml")
     return {
         TYPES_DIR / "codes.ts": f"{HEADER}\n{catalog_source}\n{errors_source}\n\n{generate_codes(catalog, errors)}\n",
-        COMMANDS_DIR / "commands.ts": f"{HEADER}\n{commands_source}\n{errors_source}\n\n{generate_commands(commands['lenh'], errors)}\n",
+        COMMANDS_DIR / "commands.ts": f"{HEADER}\n{commands_source}\n{errors_source}\n\n{generate_commands(commands['lenh'])}\n",
     }
 
 
