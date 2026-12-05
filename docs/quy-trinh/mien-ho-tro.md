@@ -10,7 +10,7 @@ Miền hỗ trợ là tập đầu vào mà mã phải xử lý đúng. Ngoài m
 
 | Mã | Miền hỗ trợ | Ngoài miền thì | Nơi chốt |
 |---|---|---|---|
-| MHT-01 | Số nguyên qua IPC và hợp đồng đọc nằm trong từ −(2^53 − 1) đến 2^53 − 1 (`9007199254740991`), vì phía TypeScript dùng `number`. | Schema từ chối; mã Rust không cần đọc chính xác số lớn hơn và không bật `arbitrary_precision`. | Hợp đồng giao tiếp §3 |
+| MHT-01 | Số nguyên qua IPC và hợp đồng đọc nằm trong từ −(2^53 − 1) đến 2^53 − 1 (`9007199254740991`), vì phía TypeScript dùng `number`, và được viết dạng số nguyên trong JSON (không phần lẻ, không mũ; `JSON.stringify` và bản giả đều viết như vậy). | Bị từ chối: số vượt cận, và cả dạng `1.0` hay `1e3` dù giá trị nguyên. Mã Rust đọc bằng `as_i64`/`as_u64`, không qua số thực và không bật `arbitrary_precision`. | Hợp đồng giao tiếp §3 |
 | MHT-02 | Tệp SQLite của kho là tệp rỗng hoặc tệp do Lilikan tạo (`journal_mode = WAL`, `application_id` đúng). Lilikan bị ngắt giữa lúc tạo tệp vẫn thuộc miền. | `io.unreadable`, không ghi gì vào tệp. Không phục hồi giao dịch dở của tệp chế độ khác (ví dụ `journal_mode = DELETE`). | Thiết kế SQLite §3 |
 | MHT-03 | Giá trị lỗi qua IPC khớp `loi.toml`: mã có trong danh mục, `retry` đúng với mã, đủ bốn trường. | Giao diện coi là `internal.bug`, không chuẩn hóa để che lỗi và không tin cờ `retry` ngoài danh mục. Kiểu và mã cùng sinh từ TOML nên sai nghĩa là lỗi phía lõi. Bộ xác thực nằm trong mã sinh của `tools/gen_ts.py`; chỗ gọi lệnh dùng lại, không viết riêng. | Hợp đồng giao tiếp §4 |
 
