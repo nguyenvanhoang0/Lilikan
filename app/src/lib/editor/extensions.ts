@@ -35,6 +35,7 @@ const ID_BLOCKS = ["paragraph", "heading"];
 const newBlockId = (): string => crypto.randomUUID();
 
 // Xuống dòng chủ ý trong đoạn (ED-02), khác đoạn mới. Shift+Enter hoặc Ctrl+Enter.
+// Schema nút không cho hardBreak mang dấu: dấu chỉ nằm trên chữ hai bên.
 export const HardBreak = Node.create({
   name: "hardBreak",
   inline: true,
@@ -45,9 +46,39 @@ export const HardBreak = Node.create({
   renderHTML: () => ["br"],
   renderText: () => "\n",
   addKeyboardShortcuts() {
+    // Giữ định dạng đang bật ở con trỏ cho chữ gõ sau chỗ xuống dòng.
     const insert = () =>
-      this.editor.commands.insertContent({ type: this.name });
+      this.editor.commands.command(({ tr, state, dispatch }) => {
+        const { $from, $to } = state.selection;
+        const marks =
+          state.storedMarks ?? ($to.parentOffset > 0 ? $from.marks() : null);
+        if (dispatch) {
+          tr.replaceSelectionWith(this.type.create(), false);
+          if (marks !== null) tr.ensureMarks(marks);
+          tr.scrollIntoView();
+        }
+        return true;
+      });
     return { "Shift-Enter": insert, "Mod-Enter": insert };
+  },
+  addProseMirrorPlugins() {
+    const name = this.name;
+    return [
+      new Plugin({
+        key: new PluginKey("hardBreakMarks"),
+        // Định dạng một vùng có chỗ xuống dòng hoặc dán HTML có <br> trong thẻ định dạng
+        // gắn dấu lên hardBreak: gỡ ngay trong cùng bước hoàn tác.
+        appendTransaction: (transactions, _oldState, newState) => {
+          if (!transactions.some((tr) => tr.docChanged)) return null;
+          const tr = newState.tr;
+          newState.doc.descendants((node, pos) => {
+            if (node.type.name === name && node.marks.length > 0)
+              tr.removeMark(pos, pos + node.nodeSize);
+          });
+          return tr.docChanged ? tr : null;
+        },
+      }),
+    ];
   },
 });
 
@@ -159,19 +190,32 @@ function adjacentSceneBreak(
   };
 }
 
-// Khi dấu phân cảnh đang được chọn, chỗ đặt chữ: đầu đoạn sau, không có thì cuối đoạn trước.
-function textTargetBeside(state: EditorState, name: string): number | null {
-  const { selection } = state;
+// Khi dấu phân cảnh đang được chọn, chỗ đặt chữ: đầu đoạn chữ ngay sau, không có thì cuối đoạn chữ
+// ngay trước; hai bên không có đoạn chữ (dấu liền nhau, biên Doc) thì đầu đoạn chữ kế tiếp, không có
+// nữa thì một đoạn mới ngay sau dấu đang chọn. Dấu không bao giờ bị thay (Q3, 17 §5.2).
+function textTargetBeside(
+  state: EditorState,
+  name: string,
+): { pos: number; create: boolean } | null {
+  const { selection, doc } = state;
   if (
     !(selection instanceof NodeSelection) ||
     selection.node.type.name !== name
   )
     return null;
-  const after = state.doc.resolve(selection.to).nodeAfter;
-  if (after?.isTextblock) return selection.to + 1;
-  const before = state.doc.resolve(selection.from).nodeBefore;
-  if (before?.isTextblock) return selection.from - 1;
-  return null;
+  if (doc.resolve(selection.to).nodeAfter?.isTextblock)
+    return { pos: selection.to + 1, create: false };
+  if (doc.resolve(selection.from).nodeBefore?.isTextblock)
+    return { pos: selection.from - 1, create: false };
+  let next: number | null = null;
+  doc.nodesBetween(selection.to, doc.content.size, (node, pos) => {
+    if (next !== null) return false;
+    if (node.isTextblock && pos >= selection.to) next = pos + 1;
+    return false;
+  });
+  return next === null
+    ? { pos: selection.to, create: true }
+    : { pos: next, create: false };
 }
 
 // Dấu phân cảnh là nút khối riêng, không phải đường kẻ trang trí: lưu theo nghĩa, hiển thị do CSS.
@@ -202,9 +246,12 @@ export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
     const name = this.name;
     const moveCaret = (state: EditorState) => {
       const target = textTargetBeside(state, name);
-      return target === null
-        ? null
-        : state.tr.setSelection(TextSelection.create(state.doc, target));
+      if (target === null) return null;
+      const tr = state.tr;
+      if (target.create)
+        tr.insert(target.pos, state.schema.nodes.paragraph.create());
+      const caret = target.create ? target.pos + 1 : target.pos;
+      return tr.setSelection(TextSelection.create(tr.doc, caret));
     };
     return [
       new Plugin({

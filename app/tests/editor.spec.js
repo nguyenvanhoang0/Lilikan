@@ -520,6 +520,8 @@ const SCENE = {
   ],
 };
 const types = (content) => content.content.map((node) => node.type);
+const getTextOf = (content, index) =>
+  (content.content[index].content ?? []).map((node) => node.text).join("");
 const caretAt = (page, where) =>
   page.evaluate((target) => {
     const { editor } = window.docEditor;
@@ -772,4 +774,292 @@ test("loads a 20,000 word chapter and measures one typing transaction", async ({
   const report = `words_whitespace=${counted.whitespace} words_segmenter=${counted.segmenter} blocks=${chapter.blocks} load_ms=${loadMs.toFixed(1)} typing_median_ms=${median.toFixed(2)} typing_max_ms=${max.toFixed(2)} samples=${samples.length}`;
   testInfo.annotations.push({ type: "measurement", description: report });
   console.log(`P-B04 long chapter: ${report}`);
+});
+
+// ---- Duyệt vòng 2 (quyết định 05/12, vòng 2) ----
+// Bất biến của hardBreak:
+//   HB1 định dạng qua chỗ xuống dòng: chữ mang dấu, hardBreak không mang, cây đạt schema; hoàn tác về cây cũ;
+//   HB2 dán HTML có định dạng bao cả chỗ <br>: như HB1;
+//   HB3 định dạng đang bật ở con trỏ giữ qua lần xuống dòng chủ ý;
+//   HB4 xuất rồi nạp lại cây có hardBreak cạnh chữ định dạng cho cùng cây.
+const BOLD_ITALIC = [{ type: "bold" }, { type: "italic" }];
+
+test("formats across a line break without marks on the break", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.insertText("Dòng một");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.insertText("Dòng hai");
+  const plain = await getContent(page);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.keyboard.press("ControlOrMeta+i");
+  const formatted = await getContent(page);
+  expectValidContent(formatted);
+  expect(stripIds(formatted).content[0].content).toEqual([
+    { type: "text", marks: BOLD_ITALIC, text: "Dòng một" },
+    { type: "hardBreak" },
+    { type: "text", marks: BOLD_ITALIC, text: "Dòng hai" },
+  ]);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press("ControlOrMeta+z");
+  const undone = await getContent(page);
+  expectValidContent(undone);
+  expect(undone).toEqual(plain);
+});
+
+test("pastes formatting around a line break without marks on the break", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await paste(page, {
+    "text/html": "<p><strong><em>Dòng một<br>Dòng hai</em></strong></p>",
+    "text/plain": "Dòng một\nDòng hai",
+  });
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(stripIds(content).content[0].content).toEqual([
+    { type: "text", marks: BOLD_ITALIC, text: "Dòng một" },
+    { type: "hardBreak" },
+    { type: "text", marks: BOLD_ITALIC, text: "Dòng hai" },
+  ]);
+});
+
+test("keeps active formatting after an intentional line break", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.press("ControlOrMeta+i");
+  await page.keyboard.insertText("Dòng một");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.insertText("Dòng hai");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(stripIds(content).content[0].content).toEqual([
+    { type: "text", marks: [{ type: "italic" }], text: "Dòng một" },
+    { type: "hardBreak" },
+    { type: "text", marks: [{ type: "italic" }], text: "Dòng hai" },
+  ]);
+});
+
+test("reloads formatted line breaks unchanged", async ({ page }) => {
+  await mountEditor(page);
+  await page.keyboard.insertText("Dòng một");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.insertText("Dòng hai");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+b");
+  const exported = await getContent(page);
+  await page.evaluate((json) => window.docEditor.setContent(json), exported);
+  const reloaded = await getContent(page);
+  expectValidContent(reloaded);
+  expect(reloaded).toEqual(exported);
+});
+
+// Bất biến của chế độ chọn dấu phân cảnh (Q3):
+//   SB1 gõ khi một dấu đang chọn không xóa dấu nào; chữ vào đầu đoạn chữ sau, không có thì cuối
+//       đoạn chữ trước; hai bên đều là dấu thì vào đoạn chữ kế tiếp, không có thì một đoạn mới
+//       ngay sau dấu đang chọn; cây đạt schema;
+//   SB2 như SB1 khi gõ qua IME, chữ đúng một lần;
+//   SB3 dấu ở đầu Doc, cuối Doc, Doc chỉ có dấu;
+//   SB4 Delete hoặc Backspace khi dấu đang chọn chỉ xóa dấu đó;
+//   SB5 một lần hoàn tác trả lại cây trước khi gõ.
+const para = (id, text) => ({
+  type: "paragraph",
+  attrs: { id },
+  content: [{ type: "text", text }],
+});
+const BREAK = { type: "sceneBreak" };
+const RUN = {
+  type: "doc",
+  content: [
+    para("p-truoc", "Trước"),
+    BREAK,
+    BREAK,
+    BREAK,
+    para("p-sau", "Sau"),
+  ],
+};
+const breaks = (content) =>
+  content.content.filter((node) => node.type === "sceneBreak").length;
+
+// Chọn dấu thứ index bằng chuột, như tác giả bấm vào dấu.
+async function selectBreak(page, index) {
+  await page.locator(".ProseMirror hr").nth(index).click();
+  expect(
+    await page.evaluate(
+      () => window.docEditor.editor.state.selection.node?.type.name,
+    ),
+  ).toBe("sceneBreak");
+}
+
+test("types beside the middle of three selected scene breaks", async ({
+  page,
+}) => {
+  await mountEditor(page, RUN);
+  await selectBreak(page, 1);
+  await page.keyboard.press("x");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(types(content)).toEqual([
+    "paragraph",
+    "sceneBreak",
+    "sceneBreak",
+    "sceneBreak",
+    "paragraph",
+  ]);
+  expect(getTextOf(content, 4)).toBe("xSau");
+  await page.keyboard.press("y");
+  expect(getTextOf(await getContent(page), 4)).toBe("xySau");
+});
+
+test("composes beside the middle of three selected scene breaks", async ({
+  page,
+}) => {
+  await mountEditor(page, RUN);
+  await selectBreak(page, 1);
+  const client = await page.context().newCDPSession(page);
+  await compose(client, ["c", "ch", "chư", "chữ"], "chữ");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(breaks(content)).toBe(3);
+  expect(getTextOf(content, 4)).toBe("chữSau");
+});
+
+test("types beside a selected scene break at either end of the doc", async ({
+  page,
+}) => {
+  await mountEditor(page, {
+    type: "doc",
+    content: [BREAK, para("p-sau", "Sau")],
+  });
+  await selectBreak(page, 0);
+  await page.keyboard.press("x");
+  let content = await getContent(page);
+  expectValidContent(content);
+  expect(types(content)).toEqual(["sceneBreak", "paragraph"]);
+  expect(getTextOf(content, 1)).toBe("xSau");
+
+  await page.evaluate((json) => window.docEditor.setContent(json), {
+    type: "doc",
+    content: [para("p-truoc", "Trước"), BREAK],
+  });
+  await selectBreak(page, 0);
+  await page.keyboard.press("x");
+  content = await getContent(page);
+  expectValidContent(content);
+  expect(types(content)).toEqual(["paragraph", "sceneBreak"]);
+  expect(getTextOf(content, 0)).toBe("Trướcx");
+
+  // Dấu cuối Doc nằm sau một dấu khác: không có đoạn chữ kề hay kế tiếp, tạo đoạn mới cuối Doc.
+  await page.evaluate((json) => window.docEditor.setContent(json), {
+    type: "doc",
+    content: [para("p-truoc", "Trước"), BREAK, BREAK],
+  });
+  await selectBreak(page, 1);
+  await page.keyboard.press("x");
+  content = await getContent(page);
+  expectValidContent(content);
+  expect(types(content)).toEqual([
+    "paragraph",
+    "sceneBreak",
+    "sceneBreak",
+    "paragraph",
+  ]);
+  expect(getTextOf(content, 3)).toBe("x");
+});
+
+test("creates a paragraph when only scene breaks surround the selection", async ({
+  page,
+}) => {
+  await mountEditor(page, { type: "doc", content: [BREAK, BREAK] });
+  await selectBreak(page, 0);
+  await page.keyboard.press("x");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(types(content)).toEqual(["sceneBreak", "paragraph", "sceneBreak"]);
+  expect(getTextOf(content, 1)).toBe("x");
+
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(stripIds(await getContent(page))).toEqual({
+    type: "doc",
+    content: [BREAK, BREAK],
+  });
+});
+
+test("deletes only the selected scene break", async ({ page }) => {
+  for (const key of ["Delete", "Backspace"]) {
+    await mountEditor(page, RUN);
+    await selectBreak(page, 1);
+    await page.keyboard.press(key);
+    const content = await getContent(page);
+    expectValidContent(content);
+    expect(types(content)).toEqual([
+      "paragraph",
+      "sceneBreak",
+      "sceneBreak",
+      "paragraph",
+    ]);
+    expect(stripIds(content).content[0]).toEqual(stripIds(RUN.content[0]));
+    expect(stripIds(content).content[3]).toEqual(stripIds(RUN.content[4]));
+  }
+});
+
+test("undoes typing beside a selected scene break in one step", async ({
+  page,
+}) => {
+  await mountEditor(page, RUN);
+  await selectBreak(page, 1);
+  await page.keyboard.press("x");
+  await page.keyboard.press("ControlOrMeta+z");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(content).toEqual(RUN);
+});
+
+// Nên sửa vòng 2: bỏ prop sceneBreakBackspace của thành phần Svelte thì về mặc định select.
+test("falls back to select when the component prop is cleared", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async (initial) => {
+    const source = await (
+      await fetch("/src/lib/editor/DocEditor.svelte")
+    ).text();
+    // Dùng đúng bản svelte mà thành phần đã biên dịch nạp, để mount và props cùng một runtime.
+    const runtime = (name) =>
+      source.match(
+        new RegExp(`from "(/node_modules/[^"]*/${name}\\.js[^"]*)"`),
+      )[1];
+    const { mount, flushSync } = await import(runtime("svelte"));
+    const { proxy } = await import(runtime("svelte_internal_client"));
+    const { default: Component } =
+      await import("/src/lib/editor/DocEditor.svelte");
+    const host = document.createElement("div");
+    document.body.append(host);
+    const props = proxy({
+      content: initial,
+      label: "editor",
+      lang: "vi",
+      sceneBreakBackspace: "delete",
+    });
+    const component = mount(Component, { target: host, props });
+    flushSync();
+    window.docEditor = component.docEditor();
+    window.clearProp = () => {
+      props.sceneBreakBackspace = undefined;
+      flushSync();
+    };
+  }, SCENE);
+  await page.evaluate(() => window.clearProp());
+  await page.getByRole("textbox", { name: "editor" }).click();
+  await caretAt(page, "start-after");
+  await page.keyboard.press("Backspace");
+  expect(types(await getContent(page))).toEqual([
+    "paragraph",
+    "sceneBreak",
+    "paragraph",
+  ]);
 });

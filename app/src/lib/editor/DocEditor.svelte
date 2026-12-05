@@ -6,7 +6,10 @@
     type DocContent,
     type DocEditor,
   } from "./create-editor";
-  import type { SceneBreakBackspace } from "./extensions";
+  import {
+    DEFAULT_SCENE_BREAK_BACKSPACE,
+    type SceneBreakBackspace,
+  } from "./extensions";
 
   interface Props {
     content?: DocContent;
@@ -50,8 +53,10 @@
     instance?.setLang(lang);
   });
   $effect(() => {
-    if (sceneBreakBackspace)
-      instance?.setSceneBreakBackspace(sceneBreakBackspace);
+    // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
+    instance?.setSceneBreakBackspace(
+      sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
+    );
   });
 </script>
 
