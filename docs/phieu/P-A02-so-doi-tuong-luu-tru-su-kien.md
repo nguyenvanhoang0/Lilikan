@@ -50,16 +50,41 @@ Không làm việc nền, gói, sao lưu.
 
 ## Bàn giao
 
-- Commit mã `a912d7e`.
-- Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (57 ca).
-- Đạt `python3 docs/phat-trien/sqlite/kiem_tra.py` (1858 mục), `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` (211 mục), `python3 tools/check_boundaries.py` (102 mục) và `python3 tools/check_generated_ts.py`.
+- Commit triển khai `9a1c85b` sau rebase. Sửa A02-1, Q1, Q2 và Q4 ở `c0bd6fc`. Sửa A02-2, Q3 và N12 ở `46141f8`.
+- Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (64 ca).
+- Đạt `python3 docs/phat-trien/sqlite/kiem_tra.py` (1859 mục), `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` (211 mục), `python3 tools/check_boundaries.py` (102 mục) và `python3 tools/check_generated_ts.py`.
 - Đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check` trong `app/`.
 - Phiếu kế [P-A03](P-A03-cau-truc-thu-vien.md). P-A02 cũng mở khóa P-A04, P-A06 và P-C02 sau khi gộp.
 - Hạn mức đã dùng chưa có số đo.
 
+### Bất biến khi sửa sau duyệt vòng 1
+
+- **A02-1 (LT-06, LT-12)** · Mọi bộ dọn đã cài nhận cùng giao dịch và danh sách mục, kể cả mô-đun đang tắt. Một bộ dọn lỗi thì dữ liệu và lượt cũ được giữ, không có dấu stub hay sự kiện mới. Thành công giữ ID của các mục, phát một sự kiện cho cả lượt và khi thử lại không dọn lặp.
+- **A02-2 (XN-04)** · Mốc đối chiếu thuộc đúng snapshot đã quét. Cập nhật mốc và trạng thái chạy cùng giao dịch, giữ các sự kiện phát sinh sau snapshot cho lần đọc tiếp. Bên nhận mới bắt đầu từ mốc hiện tại sau lần dựng đầu. Cắt sự kiện chưa xử lý vẫn yêu cầu đối chiếu.
+
+### Hồi quy sau duyệt vòng 1
+
+Chạy `cargo test -q -p lilikan-core <tên_ca>` cho từng ca. Bản trước sửa dựa trên `0b02ff1` sau rebase.
+
+| Mục | Ca thử | Trước sửa | Sau sửa |
+|---|---|---|---|
+| A02-1 | `purge_removes_data_through_cleaners_even_for_paused_module` | Đỏ (101). Sau purge còn một hồ sơ Wiki và một tham chiếu Timeline. | Xanh. Hai bộ dọn chạy trong giao dịch. Thử lại cùng `op_id` giữ nguyên kết quả. |
+| A02-1 | `purge_rolls_back_when_a_cleaner_fails` | Bổ sung cùng API nhận bộ dọn. | Xanh. Lỗi bộ dọn thứ hai hoàn tác cả hai bước dọn, giữ lượt archive và sự kiện cũ. |
+| A02-2 | `rebuild_resumes_at_the_scanned_sequence` | Đỏ (101). Luồng đăng ký lại từ ca duyệt giữ `rebuild_needed`. | Xanh. Hoàn tất theo snapshot và đọc lại `doc.saved` được commit trong lúc quét WAL. |
+| Q3 | `new_consumer_starts_at_current_sequence` | Đỏ (101). Mốc bên nhận mới là 0 dù đã có sự kiện. | Xanh. Đăng ký từ mốc hiện tại hoặc mốc của lần dựng đầu rồi đọc tiếp phần phát sinh. |
+| XN-04 | `rebuild_requires_a_new_snapshot_if_later_events_expire` | Bổ sung cùng API hoàn tất đối chiếu. | Xanh. Nếu phần sự kiện sau snapshot đã bị cắt, bên nhận tiếp tục ở `rebuild_needed`. |
+| Q1 | `archiving_skips_children_already_archived_separately` | Đỏ (101) với `notfound.archived` cho Chương đã lưu trữ riêng. | Xanh. Gốc được lưu trữ và khôi phục theo lượt, Chương giữ lượt riêng. |
+| Q4 | `empty_volume_can_be_purged_without_archiving` | Bổ sung cùng API xóa Quyển rỗng. | Xanh. N2 kiểm rỗng trong giao dịch. N1 ghi một lượt `purge` và giữ `purged_stub`. |
+
+### Quyết định của chủ dự án
+
+- **Q1 và Q4** · N2 xác định mục đi cùng và kiểm Quyển rỗng. N1 bỏ qua mục đã lưu trữ riêng và chỉ khôi phục mục của lượt hiện tại. Quyển rỗng đi thẳng qua `purge_empty_volume`.
+- **Q2** · Một sự kiện mỗi lượt, payload có `op_id` và danh sách UUID. `context_id` để trống theo Chia nhóm §6. Bổ sung trường khi có bên nhận cần.
+- **Q3** · Khi quét, lấy mốc cao nhất đã cấp trong cùng snapshot WAL, kể cả khi dòng ứng với mốc đã bị cắt. Đặt `last_seq` và trạng thái chạy cùng giao dịch. Bên nhận mới bắt đầu ở mốc của lần dựng đầu.
+- **Q5** · MHT-02 đưa ca tệp journal ngoài WAL về [P-A11](P-A11-don-dep-lan-a.md) theo quyết định của chủ dự án.
+- **N12** · Build script dùng crate `toml` đã khai cấp workspace để đọc `[su_kien].giu_su_kien_nen.gia_tri`. Chuỗi số mili giây được đưa vào lõi khi biên dịch.
+- Sinh bảng danh mục Rust và mở rộng đối chiếu validator với schema thuộc đợt TL dọn dẹp theo review vòng 1.
+
 ### Câu hỏi cho chủ dự án
 
-- **LT-05, LT-12** · N1 nhận danh sách mục đi cùng từ phần sở hữu, kiểm cùng phạm vi, rồi khôi phục hoặc xóa vĩnh viễn cả lượt của gốc. N2 xác định Chương đi cùng Quyển theo nhánh nào nếu Chương có vị trí khác nhau giữa các nhánh? Có cần ca dùng cho một mục con riêng lẻ trong lượt?
-- **Hợp đồng sự kiện §5** · Theo ca LT-05, mỗi lượt phát một sự kiện cho gốc. Payload chứa `op_id` và `items` là các UUID, gồm cả gốc. Cấu trúc này dùng được cho các bên nhận khi xử lý vòng đời và dọn dữ liệu của phần sở hữu sau `object.purged` chứ?
-- **XN-04** · N1 đánh dấu `rebuild_needed` khi cắt mất sự kiện chưa xác nhận. Bên nhận xác nhận hoàn tất đối chiếu tại mốc nào để tiếp tục đọc?
-- **MHT-02, P-A01** · Khi tệp có `application_id` khớp nhưng đang ở chế độ journal khác WAL, đường mở kho hiện có có thể chuyển tệp sang WAL. Nên đặt kiểm tra từ chối trước khi ghi ở P-A07 hay một phiếu riêng?
+Các câu hỏi Q1–Q5 đã được chốt trong Chia nhóm §6, XN-04 và PR #30.
