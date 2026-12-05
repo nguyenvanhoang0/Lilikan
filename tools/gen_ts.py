@@ -86,6 +86,10 @@ function throwAppError(error: unknown): never {{
 }}"""
 
 
+def command_type_stem(command: str) -> str:
+    return "".join(word.capitalize() for word in command.split("_"))
+
+
 def generate_commands(commands: dict) -> str:
     type_import = "../../types/gen"
     imports = [
@@ -97,10 +101,8 @@ def generate_commands(commands: dict) -> str:
     placeholders = []
     wrappers = []
     for command in sorted(commands):
-        first, *rest = command.split("_")
-        suffix = "".join(word.capitalize() for word in rest)
-        name = first + suffix
-        type_stem = first.capitalize() + suffix
+        type_stem = command_type_stem(command)
+        name = type_stem[:1].lower() + type_stem[1:]
         req, res = f"{type_stem}Req", f"{type_stem}Res"
         for type_name in (req, res):
             if (TYPES_DIR / f"{type_name}.ts").is_file():

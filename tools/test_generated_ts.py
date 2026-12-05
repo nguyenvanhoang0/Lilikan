@@ -1,4 +1,4 @@
-"""Tái chạy các ca nghiệm thu P-C01 trên bản sao tạm."""
+"""Tái chạy các ca nghiệm thu P-C01 và P-C06 trên bản sao tạm."""
 
 import json
 import os
@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import tomllib
 import unittest
 from pathlib import Path
@@ -39,6 +40,36 @@ class GeneratedTypeScriptTest(unittest.TestCase):
     def run_tool(self, name):
         return subprocess.run(
             [sys.executable, f"tools/{name}.py"], cwd=self.root,
+            capture_output=True, text=True, encoding="utf-8",
+        )
+
+    def commit_fixture(self):
+        for args in (
+            ("init", "-q"),
+            ("add", "."),
+            ("-c", "user.name=Test", "-c", "user.email=test@example.com",
+             "commit", "--no-gpg-sign", "-qm", "Fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=self.root, check=True)
+
+    def run_rust_generated_check(self):
+        # Chạy đúng bước của job Rust để kiểm cả thứ tự lẫn lệnh CI sử dụng.
+        workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
+        rust_job = workflow.split("\n  rust:\n", 1)[1].split("\n  giao-dien:\n", 1)[0]
+        step = re.search(
+            r"^      - name: Kiểu TypeScript sinh ra đã được commit\n"
+            r"        shell: bash\n"
+            r"        run: (?P<command>[^\n]+)\n"
+            r"(?P<block>(?:^          [^\n]*\n)*)",
+            rust_job, re.MULTILINE,
+        )
+        self.assertIsNotNone(step)
+        self.assertIn("\n      - run: cargo test\n", rust_job[:step.start()])
+        command = step["command"]
+        if command == "|":
+            command = textwrap.dedent(step["block"])
+        return subprocess.run(
+            ["bash", "-e", "-o", "pipefail", "-c", command], cwd=self.root,
             capture_output=True, text=True, encoding="utf-8",
         )
 
@@ -112,6 +143,69 @@ class GeneratedTypeScriptTest(unittest.TestCase):
                         else:
                             self.assertIn(placeholder, output)
                             self.assertNotIn(imported, output)
+
+    def test_checker_requires_catalogued_request_and_response_names(self):
+        # Nghiệm thu P-C06: tên kiểu phải chứa đúng tiền tố của lệnh trong danh mục.
+        types = self.root / CODES_FILE.parent
+        for suffix in ("Req", "Res"):
+            name = f"CfgDiagMark{suffix}"
+            (types / f"{name}.ts").write_text(
+                f"export type {name} = unknown;\n", encoding="utf-8",
+            )
+        self.regenerate()
+        result = self.run_tool("check_generated_ts")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        for suffix in ("Req", "Res"):
+            name = f"DiagMark{suffix}"
+            (types / f"{name}.ts").write_text(
+                f"export type {name} = unknown;\n", encoding="utf-8",
+            )
+        result = self.run_tool("check_generated_ts")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("/DiagMarkReq.ts", result.stderr)
+        self.assertIn("/DiagMarkRes.ts", result.stderr)
+
+    def test_rust_check_rejects_untracked_diag_mark_exports(self):
+        # Nghiệm thu P-C06: tái hiện hai đầu ra ts-rs của P-C05 tại cdc25f6.
+        self.commit_fixture()
+        exports = {
+            "DiagMarkReq": "{ op_id: OpId, observation: DiagObservation, }",
+            "DiagMarkRes": "{ accepted: boolean, }",
+        }
+        for name, fields in exports.items():
+            path = self.root / CODES_FILE.with_name(f"{name}.ts")
+            path.write_text(f"export type {name} = {fields};\n", encoding="utf-8")
+
+        result = self.run_rust_generated_check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        for name in exports:
+            self.assertIn(f"/gen/{name}.ts", result.stderr)
+
+    def test_rust_check_rejects_changes_in_both_generated_directories(self):
+        # Nghiệm thu P-C06: Git phải thấy cả tệp mới lẫn tệp đã theo dõi bị sửa.
+        self.commit_fixture()
+        for relative in (CODES_FILE, COMMANDS_FILE):
+            with self.subTest(directory=relative.parent):
+                path = self.root / relative.with_name("Extra.ts")
+                path.write_text("export type Extra = string;\n", encoding="utf-8")
+                result = self.run_rust_generated_check()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"?? {path.relative_to(self.root).as_posix()}", result.stdout)
+                path.unlink()
+
+        path = self.root / CODES_FILE.with_name("OpId.ts")
+        with path.open("a", encoding="utf-8") as output:
+            output.write("\n")
+        result = self.run_rust_generated_check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(path.relative_to(self.root).as_posix(), result.stdout)
+
+    def test_rust_check_accepts_a_clean_generated_tree(self):
+        # Nghiệm thu P-C06: đầu ra đúng hợp đồng và đã commit phải đạt.
+        self.commit_fixture()
+        result = self.run_rust_generated_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_second_generation_preserves_bytes_and_mtime(self):
         self.regenerate()
