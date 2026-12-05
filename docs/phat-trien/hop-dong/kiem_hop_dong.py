@@ -9,7 +9,7 @@ Ca kiểm
   HD-DOC   doc/*.toml: chủ và sự kiện có trong danh mục; mọi cột nguồn có trong DDL v0; kiểu kết quả có trong schema
   HD-GIA   gia/*.json: tham số khớp định nghĩa, kết quả đạt schema
   HD-SO    json/*.schema.json: mọi trường integer có minimum và maximum trong ±(2^53 - 1); cận nhận, vượt cận bị từ chối;
-           kiểu integer chặt: dạng 1.0 bị từ chối, bản giả (HD-GIA) phải viết số nguyên dạng nguyên
+           kiểu integer chặt: dạng 1.0 bị từ chối, bản giả (HD-GIA) phải viết số nguyên dạng chính tắc (không -0)
   HD-THAM  truy vấn tham chiếu trên dữ liệu mẫu của DDL v0 cho ra đúng bản giả (trừ phương thức cần lõi: narrative order
            theo vị trí chữ, quy đổi lịch)
 Bản giả là đầu vào của bên đọc khi bên cung cấp chưa làm xong; lõi thật phải trả đúng các ca này trên dữ liệu mẫu.
@@ -33,6 +33,18 @@ ChatValidator = validators.extend(
     type_checker=Draft202012Validator.TYPE_CHECKER.redefine(
         'integer', lambda _, x: isinstance(x, int) and not isinstance(x, bool)),
 )
+
+
+def doc_gia(duong_dan):
+    """Đọc bản giả, trả (dữ liệu, các token số nguyên không chính tắc). JSON cho phép -0; JSON.stringify không tạo ra."""
+    la = []
+
+    def so_nguyen(token):
+        if token == '-0':
+            la.append(token)
+        return int(token)
+
+    return json.load(open(duong_dan, encoding='utf-8'), parse_int=so_nguyen), la
 
 
 def truong_so_nguyen(nut, duong=''):
@@ -289,7 +301,8 @@ def main():
             for n in v['nguon']:
                 b, c = n.split('.')
                 kq.kiem(c in cot.get(b, set()), f'HD-DOC {ten_hd}.{pt} cột {n} có trong DDL')
-        gia = json.load(open(os.path.join(GOC, 'gia', f'{ten_hd}.json'), encoding='utf-8'))
+        gia, la = doc_gia(os.path.join(GOC, 'gia', f'{ten_hd}.json'))
+        kq.kiem(not la, f'HD-GIA {ten_hd} số nguyên viết dạng chính tắc (MHT-01)', ', '.join(la))
         kq.kiem(gia['hop_dong'] == hd['ma'] and gia['phien_ban'] == hd['phien_ban'], f'HD-GIA {ten_hd} khớp phiên bản')
         da_co = set()
         for i, ca in enumerate(gia['ca']):
