@@ -1,7 +1,7 @@
 # Lilikan · Danh sách kiểm khi duyệt PR
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn, câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
+- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
 - **Bản sửa của** Không có.
 
 Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi **hết** danh sách theo thứ tự và báo mọi lỗi trong một lần; không dừng ở mục đầu tiên không đạt. Mục 1 đỏ (CI) là lỗi chặn, nhưng vẫn duyệt các mục còn lại để người làm sửa một lượt. Cách phân mức và số vòng ở mục 7.
@@ -63,7 +63,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 1. **Có bằng chứng:** bộ thử thất bại, hoặc ca tái hiện theo [mau-duyet.md](mau-duyet.md#ca-tái-hiện).
 2. **Có căn cứ:** điều khoản của phiếu (Nghiệm thu, Không làm), tệp này, [quy-uoc-ma.md](quy-uoc-ma.md) hoặc mục đặc tả phiếu chỉ tới.
 3. **Đầu vào thuộc miền hỗ trợ:** dòng MHT trong [mien-ho-tro.md](mien-ho-tro.md), hoặc điều phiếu ghi ở mục **Miền hỗ trợ**.
-4. **Ảnh hưởng thật:** làm sai một ca nghiệm thu, hoặc phiếu phụ thuộc không dùng được.
+4. **Ảnh hưởng thật:** làm sai một ca nghiệm thu, hoặc phiếu phụ thuộc không dùng được, với đầu vào có thể xuất hiện thật: do một bên trong hệ thống tạo ra (mã, bản giả và dữ liệu mẫu đã commit, `JSON.stringify` của giao diện), hoặc đến qua đường dùng bình thường của tác giả và hệ điều hành. Bản giả hay đầu vào người duyệt tự dựng mà không bên nào tạo ra không tính; ghi ở mức Gợi ý hoặc Câu hỏi.
 
 Lỗi ngoài miền vẫn được ghi, nhưng chỉ ở mức Nên sửa hoặc Gợi ý. **Ngoại lệ:** lỗi mất hoặc hỏng dữ liệu do chính PR đưa vào (ví dụ ghi vào tệp ngoài miền mà đáng lẽ để nguyên) vẫn là Chặn.
 

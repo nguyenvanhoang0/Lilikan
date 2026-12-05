@@ -56,7 +56,7 @@ Trường tùy chọn là `Option<T>` → `T | null` (không dùng `undefined`).
 
 **Miền số nguyên (quyết định 05/12, MHT-01).** Mọi số nguyên qua IPC và hợp đồng đọc nằm trong từ −9007199254740991 đến 9007199254740991 (±(2^53 − 1)), vì TypeScript dùng `number`. Schema ghi cả `minimum` và `maximum` cho mọi trường `integer` (`kiem_hop_dong.py` ca HD-SO kiểm); số ngoài khoảng bị schema từ chối, mã Rust không bật `arbitrary_precision`.
 
-**Cách viết số nguyên (quyết định 05/12, MHT-01).** Trường số nguyên trong JSON viết dạng số nguyên, không phần lẻ, không mũ. `JSON.stringify` của TypeScript và các bản giả trong `gia/` đều viết như vậy. Mã Rust đọc bằng `as_i64`/`as_u64` và từ chối dạng `1.0`, `1e3`, dù JSON Schema coi các dạng đó là số nguyên; nhờ vậy không có bước đọc qua số thực làm lệch giá trị gần 2^53. Bộ kiểm HD-GIA đọc bản giả với kiểu `integer` chặt (chỉ số nguyên viết dạng nguyên).
+**Cách viết số nguyên (quyết định 05/12, MHT-01).** Trường số nguyên trong JSON viết ở dạng chính tắc mà `JSON.stringify` tạo ra: chỉ chữ số, có thể có dấu trừ, không `-0`, không phần lẻ, không mũ. Miền tính theo nguồn tạo ra trong hệ thống (`JSON.stringify` của giao diện, bản giả trong `gia/`), không theo mọi cách viết mà JSON hay JSON Schema cho phép. Mã Rust đọc bằng `as_i64`/`as_u64` và từ chối mọi dạng khác (`-0`, `1.0`, `1e3`); không cần đọc đúng các dạng đó, nên không có bước đọc qua số thực hay giữ chuỗi số gốc. Bộ kiểm HD-GIA đọc bản giả với kiểu `integer` chặt và từ chối token `-0`.
 
 ## 4. Lỗi
 
@@ -116,7 +116,7 @@ Hành vi chốt trong v1:
 | HD-LENH | Tên lệnh đúng dạng, tiền tố trỏ phần có trong danh mục, loại và bước hợp lệ |
 | HD-DOC | Chủ và sự kiện có trong danh mục; **mọi cột nguồn có trong DDL v0**; kiểu kết quả có trong schema; schema hợp lệ |
 | HD-GIA | Tham số bản giả khớp định nghĩa, kết quả đạt schema, mọi phương thức có ca |
-| HD-SO | Mọi trường `integer` trong schema có `minimum` và `maximum` trong ±(2^53 − 1); giá trị cận nhận, vượt cận và dạng thập phân như `1.0` bị từ chối |
+| HD-SO | Mọi trường `integer` trong schema có `minimum` và `maximum` trong ±(2^53 − 1); giá trị cận nhận, vượt cận và dạng thập phân như `1.0` bị từ chối; bản giả không có token `-0` |
 | HD-THAM | **Truy vấn tham chiếu trên dữ liệu mẫu cho ra đúng bản giả** (10 trong 11 phương thức; `format` cần bộ quy đổi lịch của lõi) |
 
 Đã thử làm sai một bản giả và một cột nguồn: bộ kiểm bắt cả hai. Truy vấn tham chiếu trong tệp là đặc tả hành vi để đối chiếu; `narrative_units` dùng `plan_sort_key` thay cho vị trí chữ (lõi thật xếp theo vị trí chữ của neo).
