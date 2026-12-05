@@ -1,8 +1,10 @@
 //! Năm tệp SQLite của kho.
 
 use std::cell::Cell;
+use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf, absolute};
+use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 use std::{fs, io};
 
@@ -17,6 +19,8 @@ use writer::Writer;
 
 #[cfg(test)]
 mod tests;
+
+static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultStorage>>> = Mutex::new(BTreeMap::new());
 
 thread_local! {
     // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
@@ -55,8 +59,12 @@ impl DbFile {
     }
 }
 
-/// Kho có hàng ghi riêng cho mỗi tệp và mở kết nối riêng cho mỗi lượt đọc.
+/// Kho có một hàng ghi cho mỗi tệp và một kết nối riêng cho mỗi lượt đọc.
 pub struct Vault {
+    storage: Arc<VaultStorage>,
+}
+
+struct VaultStorage {
     directory: PathBuf,
     workspace: Writer,
     journal: Writer,
@@ -67,6 +75,7 @@ pub struct Vault {
 
 impl Vault {
     /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng năm tệp SQLite.
+    /// Các lượt mở cùng đường dẫn trong tiến trình dùng chung kho và hàng ghi.
     /// Giữ các tệp đã dựng nếu migration lỗi. Trả `internal.bug` nếu sai
     /// checksum, hoặc `vault.format_newer` nếu có migration lạ trong sổ.
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
@@ -78,15 +87,27 @@ impl Vault {
             );
             AppError::from(error).with_detail(detail)
         })?;
+
+        let key = directory.canonicalize()?;
+        let mut vaults = OPEN_VAULTS.lock().map_err(|error| {
+            AppError::new("internal.bug").with_detail(format!("Vault registry lock: {error}"))
+        })?;
+        if let Some(storage) = vaults.get(&key).and_then(Weak::upgrade) {
+            return Ok(Self { storage });
+        }
+        vaults.retain(|_, storage| storage.strong_count() != 0);
+        // Giữ khóa đến khi mở thành công để hai lần mở đồng thời không dựng hai hàng ghi.
         let open = |file| Writer::start(file, open_file(&directory, file)?);
-        Ok(Self {
+        let storage = Arc::new(VaultStorage {
             workspace: open(DbFile::Workspace)?,
             journal: open(DbFile::Journal)?,
             index: open(DbFile::Index)?,
             usage: open(DbFile::Usage)?,
             diagnostics: open(DbFile::Diagnostics)?,
             directory,
-        })
+        });
+        vaults.insert(key, Arc::downgrade(&storage));
+        Ok(Self { storage })
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
@@ -103,14 +124,19 @@ impl Vault {
         })
     }
 
-    /// Đọc dữ liệu đã commit qua kết nối riêng, kể cả khi tệp đang có giao dịch ghi.
+    /// Đọc cùng một mốc nhất quán trong suốt closure, kể cả khi có commit xen giữa.
     /// Thao tác ghi bị `query_only` chặn và trả `internal.bug`.
     pub fn read<T>(
         &self,
         file: DbFile,
         read: impl FnOnce(&Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
-        self.with_connection(file, true, |conn| read(conn))
+        self.with_connection(file, true, |conn| {
+            let tx = conn.transaction()?;
+            let result = read(&tx)?;
+            tx.commit()?;
+            Ok(result)
+        })
     }
 
     fn with_connection<T>(
@@ -122,7 +148,7 @@ impl Vault {
         with_query_only(query_only, || {
             if query_only {
                 let mut conn = Connection::open_with_flags(
-                    self.directory.join(file.name()),
+                    self.storage.directory.join(file.name()),
                     OpenFlags::SQLITE_OPEN_READ_ONLY,
                 )?;
                 configure_connection(&conn, file)?;
@@ -130,11 +156,11 @@ impl Vault {
                 return operation(&mut conn);
             }
             let writer = match file {
-                DbFile::Workspace => &self.workspace,
-                DbFile::Journal => &self.journal,
-                DbFile::Index => &self.index,
-                DbFile::Usage => &self.usage,
-                DbFile::Diagnostics => &self.diagnostics,
+                DbFile::Workspace => &self.storage.workspace,
+                DbFile::Journal => &self.storage.journal,
+                DbFile::Index => &self.storage.index,
+                DbFile::Usage => &self.storage.usage,
+                DbFile::Diagnostics => &self.storage.diagnostics,
             };
             writer.run(|conn| {
                 conn.pragma_update(None, "query_only", false)?;

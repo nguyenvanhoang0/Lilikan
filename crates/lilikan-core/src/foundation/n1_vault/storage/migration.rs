@@ -123,17 +123,19 @@ fn verify_ledger(
 ) -> Result<(), AppError> {
     let mut statement = conn.prepare("SELECT owner, seq, checksum FROM schema_migrations")?;
     let mut rows = statement.query([])?;
+    let mut unknown = None;
     while let Some(row) = rows.next()? {
         let owner: String = row.get(0)?;
         let seq: i64 = row.get(1)?;
-        let recorded_checksum: String = row.get(2)?;
-        let migration = migrations
+        let Some(migration) = migrations
             .iter_mut()
             .find(|migration| migration.owner == owner && migration.seq == seq)
-            .ok_or_else(|| {
-                AppError::new("vault.format_newer")
-                    .with_detail(format!("{}: unknown migration {owner}/{seq}", file.name()))
-            })?;
+        else {
+            // Thiết kế SQLite §3 ưu tiên checksum sai dù gặp dòng lạ trước.
+            unknown.get_or_insert((owner, seq));
+            continue;
+        };
+        let recorded_checksum: String = row.get(2)?;
         if checksum(migration.sql) != recorded_checksum {
             return Err(AppError::new("internal.bug").with_detail(format!(
                 "{}: migration checksum mismatch: {}",
@@ -142,6 +144,10 @@ fn verify_ledger(
             )));
         }
         migration.applied = true;
+    }
+    if let Some((owner, seq)) = unknown {
+        return Err(AppError::new("vault.format_newer")
+            .with_detail(format!("{}: unknown migration {owner}/{seq}", file.name())));
     }
     Ok(())
 }
