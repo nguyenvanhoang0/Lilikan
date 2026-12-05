@@ -33,14 +33,14 @@
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | san_sang | — |
 | [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | P-A04 | cho | — |
 | [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | san_sang | — |
-| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | cho_duyet | nguyenvanhoang0 |
-| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | cho | — |
+| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | xong | nguyenvanhoang0 |
+| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | san_sang | — |
 | [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | P-B02 | cho | — |
 | [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | P-B02 | cho | — |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | cho | — |
-| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | cho | — |
+| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | san_sang | — |
 | [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-C05, P-C01, P-B03, P-B04 | cho | — |
-| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | cho | — |
+| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | san_sang | — |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
 
 ## Có thể bắt đầu ngay

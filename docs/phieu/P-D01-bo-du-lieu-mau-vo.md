@@ -1,6 +1,6 @@
 # P-D01 · Bộ dữ liệu mẫu cho vỏ và gallery
 
-- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B01](P-B01-dung-vo-tauri-svelte.md) (cần `tsconfig`, `svelte-check` để kiểm kiểu adapter mẫu) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
@@ -23,6 +23,9 @@ Không đổi.
 ## Dữ liệu
 
 Đủ: bản thảo độc lập, Chương ngoài và trong Quyển, tên dài, Việt–Anh, Unicode tổ hợp, ảnh, mục Dùng chung, thiếu dữ liệu.
+
+## Miền hỗ trợ
+Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 

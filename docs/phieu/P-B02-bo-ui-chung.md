@@ -1,6 +1,6 @@
 # P-B02 · Token, chủ đề, kiểu trình bày và trang catalog
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B01](P-B01-dung-vo-tauri-svelte.md) · **Mở khóa** [P-B06](P-B06-thanh-phan-co-ban.md), [P-B07](P-B07-lop-phu-va-bo-chon.md)
 
 ## Mục tiêu
@@ -29,6 +29,9 @@ Không đổi. Quy ước để P-B06 và P-B07 làm song song không đụng t�
 ## Dữ liệu
 
 —
+
+## Miền hỗ trợ
+Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 
