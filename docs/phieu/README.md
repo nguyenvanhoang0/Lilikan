@@ -37,7 +37,7 @@
 | [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | san_sang | — |
 | [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | san_sang | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | xong | nguyenvanhoang0 |
-| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | dang_lam | claude (nguyenvanhoang0) |
+| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | cho_duyet | claude (nguyenvanhoang0) |
 | [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | P-B02 | cho | — |
 | [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | P-B02 | cho | — |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | cho | — |
