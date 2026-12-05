@@ -1,7 +1,7 @@
 # Lilikan · Danh sách kiểm khi duyệt PR
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
+- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8); tra tài liệu trước khi hỏi (mục 7). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
 - **Bản sửa của** Không có.
 
 Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi **hết** danh sách theo thứ tự và báo mọi lỗi trong một lần; không dừng ở mục đầu tiên không đạt. Mục 1 đỏ (CI) là lỗi chặn, nhưng vẫn duyệt các mục còn lại để người làm sửa một lượt. Cách phân mức và số vòng ở mục 7.
@@ -70,6 +70,25 @@ Lỗi ngoài miền vẫn được ghi, nhưng chỉ ở mức Nên sửa hoặc
 Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải lỗi, nếu người làm đã chọn cách hẹp và ghi câu hỏi ở Bàn giao. Người duyệt không hạ câu hỏi thành lỗi Chặn. Lỗi thật mà cách sửa đúng còn phụ thuộc một câu hỏi chưa trả lời thì ghi ở mục Câu hỏi, kèm hướng sửa dự kiến cho từng câu trả lời; lỗi mà đặc tả hoặc DDL đã quyết hướng sửa thì vẫn là Chặn.
 
 **Lỗi ở mã của phiếu đã gộp** (không do PR này đưa vào) không chặn PR đang duyệt. Người duyệt đề xuất phiếu mới ở mục Câu hỏi.
+
+**Tra tài liệu trước khi hỏi hoặc nêu vấn đề** (05/12). Trước khi ghi một câu hỏi, hoặc một lỗi dựa trên chỗ "đặc tả chưa nói", người duyệt tra theo thứ tự:
+
+1. Phiếu này và các phiếu kề: Miền hỗ trợ, Nghiệm thu, Không làm, Bàn giao của phiếu đang duyệt, phiếu phụ thuộc và phiếu nó mở khóa (một việc có thể đã giao cho phiếu khác).
+2. Các mục đặc tả phiếu dẫn tới.
+3. [mien-ho-tro.md](mien-ho-tro.md).
+4. Quyết định đã ghi: các khối "Quyết định dd/mm" trong tài liệu sở hữu, [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md), tài liệu xử lý duyệt trong `docs/phat-trien/` (ví dụ [đợt 2](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md)) và bình luận quyết định của chủ dự án trên PR.
+5. Danh mục và hợp đồng: `lenh_nen_v0.toml`, `loi.toml`, `danh_muc_ma.toml`, `tham_so_mac_dinh.toml`, `so_chu_so_huu.toml`, JSON Schema trong `docs/phat-trien/`.
+
+Kết quả tra quyết định cách ghi:
+
+| Tài liệu | Ghi |
+|---|---|
+| Đã trả lời | Không hỏi. Ghi lỗi hoặc hướng sửa, dẫn tệp và mục |
+| Đã giao việc đó cho phiếu khác | Không phải lỗi của PR này. Ghi một dòng dẫn tới phiếu đó, nếu cần |
+| Trả lời một phần | Câu hỏi nêu đoạn đã tra và phần còn thiếu |
+| Không nói | Câu hỏi kèm dòng **Đã tra:** liệt kê các nguồn ở trên đã xem |
+
+Câu hỏi thiếu dòng **Đã tra** thì chủ dự án trả về cho người duyệt.
 
 **Bản sửa không tự mở rộng.** Bản sửa thêm tệp mới ngoài phiếu, đổi feature hoặc phụ thuộc cấp workspace (`Cargo.toml` gốc, `[workspace.dependencies]`) là Chặn, trừ khi có phiếu `TL` đã gộp cho thay đổi đó. Người làm gặp ca cần mở rộng thì dừng và hỏi ở mục Câu hỏi cho chủ dự án.
 

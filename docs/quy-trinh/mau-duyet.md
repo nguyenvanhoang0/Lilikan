@@ -14,6 +14,8 @@ Duyệt PR #<số>, phiếu <mã> (Loại <nen|hop-dong|nghiep-vu>), vòng <n>.
 Vòng 1: đi hết danh sách của Loại, báo mọi lỗi một lần.
 Từ vòng 2: chỉ xem git diff <commit đã duyệt>..HEAD và kiểm lỗi Chặn vòng trước.
 Phân mức theo duyet-pr.md §7 (bốn điều kiện của lỗi Chặn). Đặc tả mơ hồ ghi vào Câu hỏi, không ghi vào lỗi.
+Trước khi hỏi hoặc nêu một chỗ "đặc tả chưa nói": tra phiếu và phiếu kề, đặc tả phiếu dẫn tới, mien-ho-tro.md,
+các quyết định đã ghi và danh mục, hợp đồng (duyet-pr.md §7). Tài liệu đã trả lời thì dẫn nguồn, không hỏi.
 Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của PR này.
 ```
 
@@ -37,7 +39,7 @@ Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của 
 Danh sách ngắn, không cần trả lời.
 
 ## 4. Câu hỏi cho chủ dự án
-Mỗi câu một dòng: đặc tả hoặc miền chưa nói điều gì, người làm đã chọn gì, hai cách có thể chọn.
+Mỗi câu một dòng: đặc tả hoặc miền chưa nói điều gì, người làm đã chọn gì, hai cách có thể chọn, và dòng **Đã tra:** (nguồn đã xem, đoạn trả lời một phần nếu có). Việc tài liệu đã giao cho phiếu khác không đưa vào đây.
 
 ## 5. Dừng vá (chỉ khi vòng 3 còn lỗi Chặn có bằng chứng)
 Nguyên nhân theo bảng ở duyet-pr.md §7 và hướng đề xuất.
