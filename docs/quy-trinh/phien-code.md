@@ -1,7 +1,7 @@
 # Lilikan · Quy trình một phiên viết mã
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [AGENTS.md](../../AGENTS.md) (dẫn tới đây); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §8 (bản này là dạng làm được của bảng đó).
+- **Ảnh hưởng đến** [AGENTS.md](../../AGENTS.md) (dẫn tới đây); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §8 (bản này là dạng làm được của bảng đó). Cập nhật 05/12: đọc miền hỗ trợ trước khi sửa (mục 2), sửa sau khi duyệt theo nhóm bất biến (mục 6).
 - **Bản sửa của** Không có.
 
 Áp dụng cho mọi tài khoản (Claude và AI khác). Mục tiêu: không sửa chồng, không lệch hợp đồng, phiên sau bắt đầu được từ trạng thái đã xác nhận.
@@ -21,6 +21,7 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 
 - Tìm thứ có sẵn để dùng lại: kiểu trong `crates/lilikan-core/src/common`, thành phần trong `app/src/lib/ui`, lệnh trong `hop-dong/lenh_nen_v0.toml`.
 - Liệt kê thư mục sẽ chạm; đối chiếu [SO_HUU.toml](../../SO_HUU.toml). Ngoài làn của phiếu thì dừng lại, hỏi người duyệt hoặc tách phiếu.
+- Đọc mục **Miền hỗ trợ** của phiếu. Mã phủ đúng miền đó; ca ngoài miền ghi thành câu hỏi ở Bàn giao.
 
 ## 3. Trong phiên
 
@@ -50,6 +51,15 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 - Điền mục Bàn giao của phiếu: commit, lệnh kiểm và kết quả, phần còn mở (có mã), phiếu kế.
 - Đổi trạng thái `cho_duyet`, mở PR vào `main` theo mẫu. Một PR một phiếu.
 - Không gộp PR của chính mình. Không đẩy thẳng `main`.
+
+## 6. Sửa sau khi duyệt
+
+Áp dụng cho bản sửa **lỗi Chặn**. Mục Nên sửa và Gợi ý sửa bình thường.
+
+1. **Liệt kê bất biến trước khi sửa.** Với lỗi chạm một cơ chế, ghi các bất biến cơ chế đó phải giữ, ví dụ của P-A01 là năm trạng thái tệp: mới, hợp lệ, lạ, migration lỗi, đang phục hồi. Mỗi bất biến có đúng một bộ thử. Sửa theo nhóm bất biến, không sửa từng ca một.
+2. **Ca tái hiện thành bộ thử hồi quy.** Ca "đầu vào X → được Y, đáng lẽ Z" của người duyệt trở thành bộ thử và phải **đỏ** trên mã trước khi sửa (ghi lệnh chạy và kết quả vào Bàn giao), rồi xanh sau khi sửa.
+3. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
+4. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
 
 ## Khi hai phiếu cần cùng một thay đổi chung
 

@@ -1,7 +1,7 @@
 # Lilikan · Quy trình phiếu việc
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [docs/phieu](../phieu/README.md) (mọi phiếu theo mẫu này); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §7 Phiếu việc tối thiểu (bản này là dạng dùng được của bảng đó).
+- **Ảnh hưởng đến** [docs/phieu](../phieu/README.md) (mọi phiếu theo mẫu này); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §7 Phiếu việc tối thiểu (bản này là dạng dùng được của bảng đó). Cập nhật 05/12: mục **Miền hỗ trợ** và câu hỏi cho chủ dự án.
 - **Bản sửa của** Không có.
 
 Một phiếu là một kết quả quan sát được, làm xong trong một đến vài phiên, ra một PR. Phiếu ghi đủ để người nhận không phải đọc thêm ngoài các mục phiếu chỉ tới.
@@ -13,7 +13,7 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 ## Trạng thái
 
-`cho` (chưa đủ phụ thuộc) → `san_sang` → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp). Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
+`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp). Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
 
 ## Mẫu
 
@@ -38,6 +38,9 @@ Lệnh, kiểu, lỗi, sự kiện, bảng được ghi. Có đổi hợp đồn
 ## Dữ liệu
 Migration nào chạy; dữ liệu mẫu dùng; cách phục hồi khi lỗi.
 
+## Miền hỗ trợ
+Mặc định: "Chỉ các mã MHT" ([mien-ho-tro.md](mien-ho-tro.md)). Chỉ viết thêm khi phiếu chạm ranh giới chưa có dòng MHT: đầu vào nào phải xử lý đúng, đầu vào nào chỉ cần từ chối.
+
 ## Tiến độ
 3–5 bước con có ô đánh dấu, theo thứ tự làm. Hết phiên giữa chừng: tick tới đâu, mở PR nháp, phiên sau tiếp từ ô chưa tick.
 
@@ -49,6 +52,7 @@ Những việc dễ lan sang mà thuộc phiếu khác.
 
 ## Bàn giao
 (Người làm điền khi xong) commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.
+**Câu hỏi cho chủ dự án:** đặc tả chưa nói, hoặc ca ngoài miền đáng lo (nêu đầu vào và điều đã chọn).
 ```
 
 ## Quy tắc
@@ -57,4 +61,5 @@ Những việc dễ lan sang mà thuộc phiếu khác.
 - **Tách mà vẫn song song:** phiếu đầu đặt API hoặc quy ước (chữ ký hàm, thư mục, cách gom) trong mục Hợp đồng; phiếu sau giữ nguyên để các phiếu khác không phải chờ.
 - **Một làn:** phiếu chạm hai làn tách thành hai phiếu nối nhau, hoặc ghi rõ phần của làn kia là gọi API có sẵn.
 - **Không đổi hợp đồng ngầm:** cần đổi DDL, danh mục, lệnh, lỗi, hợp đồng đọc thì mở phiếu `TL` riêng hoặc ghi mục **Hợp đồng** là "đổi", liệt kê bên dùng bị ảnh hưởng; người duyệt quyết.
-- **Thiếu đặc tả:** ghi câu hỏi vào mục Bàn giao, chọn cách an toàn nhất trong phạm vi, không tự mở rộng tính năng.
+- **Thiếu đặc tả:** ghi vào **Câu hỏi cho chủ dự án** ở Bàn giao, chọn cách hẹp và an toàn nhất trong phạm vi, không tự mở rộng tính năng.
+- **Ranh giới mới trước:** phiếu chạm ranh giới chưa có dòng MHT thì thêm dòng bằng phiếu `TL` trước khi chuyển `san_sang`.

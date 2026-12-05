@@ -8,6 +8,7 @@ Ca kiểm
   HD-LENH  lenh_nen_v0.toml: tên lệnh đúng dạng, tiền tố trỏ phần có trong danh mục, loại và bước hợp lệ
   HD-DOC   doc/*.toml: chủ và sự kiện có trong danh mục; mọi cột nguồn có trong DDL v0; kiểu kết quả có trong schema
   HD-GIA   gia/*.json: tham số khớp định nghĩa, kết quả đạt schema
+  HD-SO    json/*.schema.json: mọi trường integer có minimum và maximum trong ±(2^53 - 1); cận nhận, vượt cận bị từ chối
   HD-THAM  truy vấn tham chiếu trên dữ liệu mẫu của DDL v0 cho ra đúng bản giả (trừ phương thức cần lõi: narrative order
            theo vị trí chữ, quy đổi lịch)
 Bản giả là đầu vào của bên đọc khi bên cung cấp chưa làm xong; lõi thật phải trả đúng các ca này trên dữ liệu mẫu.
@@ -23,6 +24,19 @@ from jsonschema import Draft202012Validator  # noqa: E402
 from referencing import Registry, Resource  # noqa: E402
 
 HIEN = {'toast', 'inline', 'dialog', 'banner'}
+SO_TOI_DA = 2 ** 53 - 1  # TypeScript dùng number (Hợp đồng giao tiếp §3, MHT-01)
+
+
+def truong_so_nguyen(nut, duong=''):
+    """Liệt kê (đường dẫn, nút) của mọi nút schema có type integer."""
+    if isinstance(nut, dict):
+        if nut.get('type') == 'integer':
+            yield duong, nut
+        for k, v in nut.items():
+            yield from truong_so_nguyen(v, f'{duong}/{k}')
+    elif isinstance(nut, list):
+        for i, v in enumerate(nut):
+            yield from truong_so_nguyen(v, f'{duong}/{i}')
 
 
 class KQ:
@@ -249,6 +263,16 @@ def main():
             kq.kiem(sk in dm['event_kind'] and sk.startswith(tien_to), f'HD-DOC {ten_hd} sự kiện {sk}')
         sch = json.load(open(os.path.join(GOC, 'json', f'{ten_hd}.schema.json'), encoding='utf-8'))
         Draft202012Validator.check_schema(sch)
+        # HD-SO: cận số nguyên khai báo và có hiệu lực
+        for duong, nut in truong_so_nguyen(sch):
+            cos = 'minimum' in nut and 'maximum' in nut and -SO_TOI_DA <= nut['minimum'] and nut['maximum'] <= SO_TOI_DA
+            kq.kiem(cos, f'HD-SO {ten_hd}{duong} khai báo minimum và maximum trong ±(2^53 - 1)')
+            if not cos:
+                continue
+            v_nut = Draft202012Validator(nut)
+            kq.kiem(v_nut.is_valid(nut['minimum']) and v_nut.is_valid(nut['maximum']), f'HD-SO {ten_hd}{duong} nhận giá trị cận')
+            kq.kiem(not v_nut.is_valid(nut['maximum'] + 1) and not v_nut.is_valid(nut['minimum'] - 1),
+                    f'HD-SO {ten_hd}{duong} từ chối giá trị vượt cận')
         reg = Registry().with_resource(sch['$id'], Resource.from_contents(sch))
         for pt, v in d['phuong_thuc'].items():
             kieu = v['ket_qua'].rstrip('[]')
