@@ -1,0 +1,224 @@
+//! Bên cung cấp mẫu dùng đúng các ca JSON của Hợp đồng giao tiếp §6.
+
+use std::ops::RangeInclusive;
+
+use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::Value;
+use uuid::Uuid;
+
+use super::{calendar::v1 as calendar, timeline::v1 as timeline, wiki::v1 as wiki};
+use crate::common::error::{AppError, FieldError};
+
+const WIKI_FIXTURES: &str = include_str!("../../../../docs/phat-trien/hop-dong/gia/wiki.v1.json");
+const TIMELINE_FIXTURES: &str =
+    include_str!("../../../../docs/phat-trien/hop-dong/gia/timeline.v1.json");
+const CALENDAR_FIXTURES: &str =
+    include_str!("../../../../docs/phat-trien/hop-dong/gia/lich.v1.json");
+
+// Các cận lô và giới hạn trang được bộ thử đối chiếu với TOML của từng hợp đồng.
+const ID_BATCH_SIZE: RangeInclusive<usize> = 1..=500;
+const DEFAULT_FIND_BY_NAME_LIMIT: u32 = 20;
+const DEFAULT_PROFILES_LIST_LIMIT: u32 = 50;
+const MAX_PROFILES_LIST_LIMIT: u32 = 500;
+
+#[derive(Deserialize)]
+struct Cases {
+    #[serde(rename = "ca")]
+    cases: Vec<Case>,
+}
+
+#[derive(Deserialize)]
+struct Case {
+    #[serde(rename = "phuong_thuc")]
+    method: String,
+    #[serde(rename = "tham_so")]
+    parameters: Value,
+    #[serde(rename = "ket_qua")]
+    result: Value,
+}
+
+impl Cases {
+    fn read(json: &str) -> Result<Self, FixtureJsonError> {
+        Ok(serde_json::from_str(json)?)
+    }
+
+    fn find<Request, Response>(&self, method: &str, request: &Request) -> Result<Response, AppError>
+    where
+        Request: DeserializeOwned + PartialEq,
+        Response: DeserializeOwned,
+    {
+        for case in self.cases.iter().filter(|case| case.method == method) {
+            let parameters: Request = decode(&case.parameters)?;
+            if &parameters == request {
+                return Ok(decode(&case.result)?);
+            }
+        }
+
+        Err(AppError::new("internal.bug")
+            .with_detail(format!("No read contract fixture matches {method}")))
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("Invalid read contract fixture: {0}")]
+struct FixtureJsonError(#[from] serde_json::Error);
+
+impl From<FixtureJsonError> for AppError {
+    fn from(error: FixtureJsonError) -> Self {
+        AppError::new("internal.bug").with_detail(error.to_string())
+    }
+}
+
+fn decode<T: DeserializeOwned>(value: &Value) -> Result<T, FixtureJsonError> {
+    Ok(T::deserialize(value)?)
+}
+
+fn invalid_field(field: &str, reason_key: &str, detail: String) -> AppError {
+    let mut error = AppError::new("input.invalid").with_detail(detail);
+    error.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: reason_key.into(),
+    }]);
+    error
+}
+
+fn validate_id_batch(field: &str, count: usize) -> Result<(), AppError> {
+    if ID_BATCH_SIZE.contains(&count) {
+        return Ok(());
+    }
+
+    let reason = if count == 0 { "required" } else { "too_long" };
+    Err(invalid_field(
+        field,
+        reason,
+        format!(
+            "{field} must contain {} to {} IDs",
+            ID_BATCH_SIZE.start(),
+            ID_BATCH_SIZE.end()
+        ),
+    ))
+}
+
+/// Bản giả cho Wiki, Timeline và Lịch, phục vụ các bộ tham số có ca trong `gia/`.
+/// Cận lô và trang sai trả `input.invalid`. Ca thiếu hoặc dữ liệu ca lỗi trả `internal.bug`.
+pub struct FixtureProvider {
+    wiki: Cases,
+    timeline: Cases,
+    calendar: Cases,
+}
+
+impl FixtureProvider {
+    /// Đọc các ca JSON đóng gói sẵn, không cần tệp lúc chạy; lỗi cú pháp trả `internal.bug`.
+    pub fn new() -> Result<Self, AppError> {
+        Ok(Self {
+            wiki: Cases::read(WIKI_FIXTURES)?,
+            timeline: Cases::read(TIMELINE_FIXTURES)?,
+            calendar: Cases::read(CALENDAR_FIXTURES)?,
+        })
+    }
+}
+
+impl<Tx: ?Sized> wiki::WikiProvider<Tx> for FixtureProvider {
+    fn profile_get(
+        &self,
+        _tx: &Tx,
+        request: wiki::ProfileGetRequest,
+    ) -> Result<wiki::ProfileGetResult, AppError> {
+        validate_id_batch("ids", request.ids.len())?;
+        self.wiki.find("profile_get", &request)
+    }
+
+    fn find_by_name(
+        &self,
+        _tx: &Tx,
+        mut request: wiki::FindByNameRequest,
+    ) -> Result<Vec<wiki::NameMatch>, AppError> {
+        request.limit.get_or_insert(DEFAULT_FIND_BY_NAME_LIMIT);
+        self.wiki.find("find_by_name", &request)
+    }
+
+    fn profiles_list(
+        &self,
+        _tx: &Tx,
+        mut request: wiki::ProfilesListRequest,
+    ) -> Result<wiki::ProfilePage, AppError> {
+        let limit = *request.limit.get_or_insert(DEFAULT_PROFILES_LIST_LIMIT);
+        if limit > MAX_PROFILES_LIST_LIMIT {
+            return Err(invalid_field(
+                "limit",
+                "too_large",
+                format!("limit must be at most {MAX_PROFILES_LIST_LIMIT}"),
+            ));
+        }
+        self.wiki.find("profiles_list", &request)
+    }
+
+    fn resolve(&self, _tx: &Tx, request: wiki::ResolveRequest) -> Result<Uuid, AppError> {
+        self.wiki.find("resolve", &request)
+    }
+}
+
+impl<Tx: ?Sized> timeline::TimelineProvider<Tx> for FixtureProvider {
+    fn narrative_units(
+        &self,
+        _tx: &Tx,
+        request: timeline::NarrativeUnitsRequest,
+    ) -> Result<Vec<timeline::NarrativeUnit>, AppError> {
+        self.timeline.find("narrative_units", &request)
+    }
+
+    fn scene_get(
+        &self,
+        _tx: &Tx,
+        request: timeline::SceneGetRequest,
+    ) -> Result<timeline::SceneGetResult, AppError> {
+        validate_id_batch("ids", request.ids.len())?;
+        self.timeline.find("scene_get", &request)
+    }
+
+    fn presence(
+        &self,
+        _tx: &Tx,
+        request: timeline::PresenceRequest,
+    ) -> Result<Vec<timeline::Presence>, AppError> {
+        self.timeline.find("presence", &request)
+    }
+}
+
+impl<Tx: ?Sized> calendar::CalendarProvider<Tx> for FixtureProvider {
+    fn lines(
+        &self,
+        _tx: &Tx,
+        request: calendar::LinesRequest,
+    ) -> Result<Vec<calendar::WorldLine>, AppError> {
+        self.calendar.find("lines", &request)
+    }
+
+    fn scene_times(
+        &self,
+        _tx: &Tx,
+        request: calendar::SceneTimesRequest,
+    ) -> Result<Vec<calendar::SceneTime>, AppError> {
+        validate_id_batch("scene_ids", request.scene_ids.len())?;
+        self.calendar.find("scene_times", &request)
+    }
+
+    fn events_in_range(
+        &self,
+        _tx: &Tx,
+        request: calendar::EventsInRangeRequest,
+    ) -> Result<Vec<calendar::WorldEvent>, AppError> {
+        self.calendar.find("events_in_range", &request)
+    }
+
+    fn format(
+        &self,
+        _tx: &Tx,
+        request: calendar::FormatRequest,
+    ) -> Result<calendar::Label, AppError> {
+        self.calendar.find("format", &request)
+    }
+}
+
+#[cfg(test)]
+mod tests;
