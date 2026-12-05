@@ -29,17 +29,17 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 
-- [ ] Tích lũy trong bộ nhớ, ghi theo lô có khóa ổn định
-- [ ] Quy tắc phiên: rảnh, qua nửa đêm, dán và undo
-- [ ] Tổng hợp ngày có `hour_hist`
-- [ ] Giữ quãng theo `journal.span_retention`
+- [x] Tích lũy trong bộ nhớ, ghi theo lô có khóa ổn định
+- [x] Quy tắc phiên: rảnh, qua nửa đêm, dán và undo
+- [x] Tổng hợp ngày có `hour_hist`
+- [x] Giữ quãng theo `journal.span_retention`
 
 ## Nghiệm thu
 
-- [ ] Phiên qua nửa đêm tính đúng ngày bắt đầu
-- [ ] Rảnh quá 15 phút khép phiên
-- [ ] Dán và undo không tính là gõ
-- [ ] Tắt ghi: khoảng tắt là chưa đo
+- [x] Phiên qua nửa đêm tính đúng ngày bắt đầu
+- [x] Rảnh quá 15 phút khép phiên
+- [x] Dán và undo không tính là gõ
+- [x] Tắt ghi: khoảng tắt là chưa đo
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
