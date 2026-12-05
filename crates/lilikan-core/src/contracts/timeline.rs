@@ -4,12 +4,13 @@
 pub mod v1 {
     use std::num::NonZeroU64;
 
-    use serde::{Deserialize, Serialize};
+    use serde::{Deserialize, Deserializer, Serialize, de::Error};
+    use serde_json::Number;
     use uuid::Uuid;
 
     use crate::common::error::AppError;
     use crate::common::id::{ChapterId, ContextId};
-    use crate::contracts::integer::deserialize_positive_u64;
+    use crate::contracts::as_safe_integer;
 
     /// Khoảng chương cần đọc theo thứ tự kể trong nhánh.
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -56,8 +57,8 @@ pub mod v1 {
     /// Cảnh hoặc chương chưa chia cảnh; chỉ số thứ tự kể bắt đầu từ 1.
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct NarrativeUnit {
-        /// Thứ tự kể liên tục từ 1 trong dãy kết quả.
-        #[serde(deserialize_with = "deserialize_positive_u64")]
+        /// Thứ tự kể liên tục từ 1, trong miền số nguyên MHT-01.
+        #[serde(deserialize_with = "deserialize_index")]
         pub index: NonZeroU64,
         /// Đơn vị được tính theo cảnh hay chương.
         pub kind: NarrativeUnitKind,
@@ -65,6 +66,18 @@ pub mod v1 {
         pub chapter_id: Option<ChapterId>,
         /// ID cảnh nếu đơn vị là cảnh. Trống với chương chưa chia cảnh.
         pub scene_id: Option<Uuid>,
+    }
+
+    fn deserialize_index<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<NonZeroU64, D::Error> {
+        let number = Number::deserialize(deserializer)?;
+        as_safe_integer(&number)
+            .and_then(|value| u64::try_from(value).ok())
+            .and_then(NonZeroU64::new)
+            .ok_or_else(|| {
+                D::Error::custom("expected a positive safe integer for a narrative index")
+            })
     }
 
     /// Trạng thái lập kế hoạch của cảnh theo hợp đồng đọc Timeline.

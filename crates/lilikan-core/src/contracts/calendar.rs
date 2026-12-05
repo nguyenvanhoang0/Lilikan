@@ -4,12 +4,13 @@
 pub mod v1 {
     use std::collections::BTreeMap;
 
-    use serde::{Deserialize, Serialize};
+    use serde::{Deserialize, Deserializer, Serialize, de::Error};
+    use serde_json::Number;
     use uuid::Uuid;
 
     use crate::common::error::AppError;
     use crate::common::id::ContextId;
-    use crate::contracts::integer::deserialize_optional_i64_map;
+    use crate::contracts::as_safe_integer;
 
     /// Nhánh cần liệt kê dòng thời gian.
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -133,13 +134,32 @@ pub mod v1 {
     pub struct Label {
         /// Nhãn hiển thị do lịch quy đổi.
         pub text: String,
-        /// Các thành phần theo tên, nếu lịch cung cấp thêm ngoài nhãn.
+        /// Các thành phần theo tên trong miền số nguyên MHT-01, nếu lịch cung cấp thêm ngoài nhãn.
         #[serde(
             default,
-            deserialize_with = "deserialize_optional_i64_map",
+            deserialize_with = "deserialize_label_parts",
             skip_serializing_if = "Option::is_none"
         )]
         pub parts: Option<BTreeMap<String, i64>>,
+    }
+
+    fn deserialize_label_parts<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<BTreeMap<String, i64>>, D::Error> {
+        let parts = Option::<BTreeMap<String, Number>>::deserialize(deserializer)?;
+        parts
+            .map(|parts| {
+                parts
+                    .into_iter()
+                    .map(|(key, number)| {
+                        let value = as_safe_integer(&number).ok_or_else(|| {
+                            D::Error::custom("expected a safe integer for a label part")
+                        })?;
+                        Ok((key, value))
+                    })
+                    .collect()
+            })
+            .transpose()
     }
 
     /// Cổng đọc Lịch trong giao dịch do bên gọi giữ (Hợp đồng giao tiếp §6).

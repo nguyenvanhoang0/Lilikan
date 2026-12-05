@@ -8,7 +8,7 @@ use calendar::CalendarProvider;
 use timeline::TimelineProvider;
 use wiki::WikiProvider;
 
-use crate::contracts::integer::same_number_value;
+use crate::contracts::as_safe_integer;
 
 impl Case {
     fn request<T: DeserializeOwned>(&self) -> T {
@@ -41,7 +41,12 @@ fn same_json(actual: &Value, expected: &Value) -> bool {
                     .iter()
                     .all(|(key, a)| expected.get(key).is_some_and(|e| same_json(a, e)))
         }
-        (Value::Number(actual), Value::Number(expected)) => same_number_value(actual, expected),
+        (Value::Number(actual), Value::Number(expected)) => {
+            actual == expected
+                || as_safe_integer(actual)
+                    .zip(as_safe_integer(expected))
+                    .is_some_and(|(actual, expected)| actual == expected)
+        }
         _ => actual == expected,
     }
 }
@@ -264,16 +269,15 @@ fn calendar_round_trips_integral_float_label_parts_through_the_fixture() {
 }
 
 #[test]
-fn fixture_comparison_matches_exact_numeric_values_in_both_directions() {
+fn fixture_comparison_matches_equivalent_numeric_values() {
     // Nghiệm thu P-D02: khác cách viết được chấp nhận, khác giá trị phải báo lỗi.
     for (left, right, same) in [
         ("1", "1.0", true),
         ("4", "4.0", true),
         ("-0.0", "0", true),
         ("1.50e-1", "0.15", true),
-        ("9007199254740993.0", "9007199254740993", true),
-        ("9007199254740993.0", "9007199254740994", false),
-        ("4.0000000000000001", "4", false),
+        ("9007199254740991", "9007199254740990", false),
+        ("4.5", "4", false),
     ] {
         let left: Value = serde_json::from_str(left).unwrap();
         let right: Value = serde_json::from_str(right).unwrap();
@@ -298,36 +302,20 @@ fn invalid_fixture_output_keeps_its_json_diagnostic() {
     assert_eq!(error.code, "internal.bug");
     let detail = error.detail.unwrap();
     assert!(detail.starts_with("Invalid read contract fixture:"));
-    assert!(detail.contains("expected an integer in the i64 range"));
+    assert!(detail.contains("expected a safe integer for a label part"));
 }
 
 #[test]
-fn contract_integer_fields_reject_fractions_and_out_of_range_values() {
+fn contract_integer_fields_reject_fractions_strings_and_nonpositive_indices() {
     // Nghiệm thu P-D02: chuẩn hóa biểu diễn số không làm lỏng miền của kiểu số nguyên.
-    for index in [
-        json!(0.0),
-        json!(-1.0),
-        json!(1.5),
-        json!(u64::MAX as f64),
-        json!("1"),
-    ] {
+    for index in [json!(0.0), json!(-1.0), json!(1.5), json!("1")] {
         let unit = json!({"index": index, "kind": "chapter", "chapter_id": null});
         assert!(serde_json::from_value::<timeline::NarrativeUnit>(unit).is_err());
     }
-    for part in [json!(4.5), json!(-(i64::MIN as f64)), json!("4")] {
+    for part in [json!(4.5), json!("4")] {
         let label = json!({"text": "", "parts": {"day": part}});
         assert!(serde_json::from_value::<calendar::Label>(label).is_err());
     }
-
-    let unit = json!({"index": u64::MAX, "kind": "chapter", "chapter_id": null, "scene_id": null});
-    let decoded: timeline::NarrativeUnit = serde_json::from_value(unit.clone()).unwrap();
-    assert_eq!(serde_json::to_value(decoded).unwrap(), unit);
-    let label = json!({"text": "", "parts": {"min": i64::MIN, "max": i64::MAX, "negative": -4.0}});
-    let decoded: calendar::Label = serde_json::from_value(label).unwrap();
-    assert_eq!(
-        serde_json::to_value(decoded).unwrap(),
-        json!({"text": "", "parts": {"min": i64::MIN, "max": i64::MAX, "negative": -4}})
-    );
 }
 
 #[test]
@@ -388,4 +376,74 @@ fn calendar_label_omits_absent_parts() {
         serde_json::to_value(label).unwrap(),
         serde_json::json!({"text": ""})
     );
+}
+
+fn read_fixture_result<T: DeserializeOwned>(result: &str) -> Result<T, AppError> {
+    let json = format!(r#"{{"ca":[{{"phuong_thuc":"test","tham_so":null,"ket_qua":{result}}}]}}"#);
+    Cases::read(&json)?.find("test", &())
+}
+
+#[test]
+fn preserves_label_part_keys_that_match_serde_json_internals() {
+    // Nghiệm thu P-D02: tên khóa trong parts do hợp đồng cho phép phải giữ nguyên.
+    let label: calendar::Label =
+        read_fixture_result(r#"{"text":"","parts":{"$serde_json::private::Number":4}}"#).unwrap();
+    assert_eq!(label.parts.unwrap()["$serde_json::private::Number"], 4);
+}
+
+#[test]
+fn rejects_an_object_instead_of_a_narrative_index() {
+    // Nghiệm thu P-D02: object không được diễn giải thành số.
+    let error = read_fixture_result::<timeline::NarrativeUnit>(
+        r#"{"index":{"$serde_json::private::Number":"1"},"kind":"chapter","chapter_id":null}"#,
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "internal.bug");
+}
+
+#[test]
+fn rejects_integers_outside_mht_01_in_fixtures() {
+    // Nghiệm thu P-D02: từ chối số vượt giới hạn TypeScript ở cả hai hợp đồng.
+    for index in ["9007199254740992", "9007199254740992.0"] {
+        let unit = format!(r#"{{"index":{index},"kind":"chapter","chapter_id":null}}"#);
+        assert_eq!(
+            read_fixture_result::<timeline::NarrativeUnit>(&unit)
+                .unwrap_err()
+                .code,
+            "internal.bug",
+            "{index}"
+        );
+    }
+    for part in [
+        "9007199254740992",
+        "-9007199254740992",
+        "9007199254740992.0",
+        "-9007199254740992.0",
+    ] {
+        let label = format!(r#"{{"text":"","parts":{{"day":{part}}}}}"#);
+        assert_eq!(
+            read_fixture_result::<calendar::Label>(&label)
+                .unwrap_err()
+                .code,
+            "internal.bug",
+            "{part}"
+        );
+    }
+}
+
+#[test]
+fn accepts_mht_01_boundaries_in_fixtures() {
+    // Nghiệm thu P-D02: nhận đúng giá trị cận của chỉ số kể và thành phần nhãn.
+    let unit: timeline::NarrativeUnit =
+        read_fixture_result(r#"{"index":9007199254740991,"kind":"chapter","chapter_id":null}"#)
+            .unwrap();
+    assert_eq!(unit.index.get(), 9_007_199_254_740_991);
+
+    let label: calendar::Label = read_fixture_result(
+        r#"{"text":"","parts":{"min":-9007199254740991,"max":9007199254740991}}"#,
+    )
+    .unwrap();
+    let parts = label.parts.unwrap();
+    assert_eq!(parts["min"], -9_007_199_254_740_991);
+    assert_eq!(parts["max"], 9_007_199_254_740_991);
 }
