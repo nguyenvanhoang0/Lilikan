@@ -7,7 +7,9 @@ use uuid::Uuid;
 
 use super::*;
 
+mod core_events;
 mod interruption;
+mod object_lifecycle;
 
 struct TempDir(PathBuf);
 

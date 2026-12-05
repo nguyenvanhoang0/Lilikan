@@ -31,17 +31,17 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 
-- [ ] Tạo đối tượng và đọc sổ
-- [ ] Lưu trữ, khôi phục (bảng `archive_*`)
-- [ ] Xóa vĩnh viễn để `purged_stub`
-- [ ] `core_events` cùng giao dịch, con trỏ `event_consumers`, cắt sự kiện cũ
+- [x] Tạo đối tượng và đọc sổ
+- [x] Lưu trữ, khôi phục (bảng `archive_*`)
+- [x] Xóa vĩnh viễn để `purged_stub`
+- [x] `core_events` cùng giao dịch, con trỏ `event_consumers`, cắt sự kiện cũ
 
 ## Nghiệm thu
 
-- [ ] LT-05: lưu trữ rồi khôi phục Quyển kèm Chương không đổi dòng bảng khác ngoài `objects`, `archive_*`, `core_events`
-- [ ] LT-12: xóa dòng `objects` bị chặn; xóa vĩnh viễn để `purged_stub`
-- [ ] Sự kiện chỉ thấy sau khi giao dịch commit; rollback không để lại sự kiện
-- [ ] Con trỏ: bên nhận đọc tiếp đúng từ `last_seq`; cắt sự kiện cũ thì bên nhận chậm vào `rebuild_needed`
+- [x] LT-05: lưu trữ rồi khôi phục Quyển kèm Chương không đổi dòng bảng khác ngoài `objects`, `archive_*`, `core_events`
+- [x] LT-12: xóa dòng `objects` bị chặn; xóa vĩnh viễn để `purged_stub`
+- [x] Sự kiện chỉ thấy sau khi giao dịch commit; rollback không để lại sự kiện
+- [x] Con trỏ: bên nhận đọc tiếp đúng từ `last_seq`; cắt sự kiện cũ thì bên nhận chậm vào `rebuild_needed`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
