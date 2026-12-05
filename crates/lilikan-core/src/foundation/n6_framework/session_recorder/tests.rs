@@ -28,19 +28,7 @@ impl Journal {
     }
 
     fn recorder(&self) -> SessionRecorder<'_> {
-        SessionRecorder::open(
-            self.vault.as_ref().unwrap(),
-            RecorderCodes {
-                source: "fixture_source",
-                area: "fixture_area",
-                activity: "fixture_activity",
-                idle: "fixture_idle",
-                writing_limit: "fixture_limit",
-                recording_disabled: "fixture_disabled",
-            },
-            1,
-        )
-        .unwrap()
+        SessionRecorder::open(self.vault.as_ref().unwrap()).unwrap()
     }
 
     fn scalar<T: rusqlite::types::FromSql>(&self, sql: &str) -> T {
@@ -73,6 +61,8 @@ fn at(utc_ms: i64) -> Observation {
     Observation {
         utc_ms,
         tz_offset_min: OFFSET_MIN,
+        monotonic_ms: utc_ms - LOCAL_MIDNIGHT,
+        recording_enabled: true,
     }
 }
 
@@ -120,13 +110,7 @@ fn batches_aggregate_and_replay_without_double_counting() {
     assert_eq!(batch.counts.len(), 1);
     assert_ne!(batch.seq, recorder.pending.seq);
     // Mô phỏng đã ghi thành công nhưng nơi gọi chưa nhận được xác nhận.
-    storage::write_batch(
-        recorder.vault,
-        batch,
-        &recorder.codes,
-        recorder.rule_version,
-    )
-    .unwrap();
+    storage::write_batch(recorder.vault, batch).unwrap();
     recorder.flush().unwrap();
     assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_counts"), 2);
     assert_eq!(
@@ -158,7 +142,7 @@ fn midnight_keeps_the_start_day_and_splits_the_measured_span() {
     ] {
         recorder.record_edit(at(time), typing(doc, Scope::All));
     }
-    recorder.close("fixture_close");
+    recorder.close(SessionBoundary::Closed);
     recorder.flush().unwrap();
 
     assert_eq!(
@@ -214,13 +198,13 @@ fn idle_closes_at_the_last_observation_only_after_fifteen_minutes() {
     );
     assert_eq!(
         journal.scalar::<i64>(
-            "SELECT ended_utc_ms FROM act_sessions WHERE session_kind = 'usage' AND end_reason = 'fixture_idle'",
+            "SELECT ended_utc_ms FROM act_sessions WHERE session_kind = 'usage' AND end_reason = 'idle'",
         ),
         last
     );
     assert_eq!(
         journal.scalar::<i64>(
-            "SELECT ended_utc_ms FROM act_sessions WHERE session_kind = 'writing' AND end_reason = 'fixture_idle'",
+            "SELECT ended_utc_ms FROM act_sessions WHERE session_kind = 'writing' AND end_reason = 'idle'",
         ),
         start
     );
@@ -244,6 +228,12 @@ fn writing_limit_splits_only_the_writing_session_on_the_next_edit() {
     );
 
     recorder.record_edit(at(start + WRITING_LIMIT_MS), typing(doc, Scope::All));
+    recorder.flush().unwrap();
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions"),
+        2
+    );
+    recorder.record_edit(at(start + WRITING_LIMIT_MS + 1), typing(doc, Scope::All));
     recorder.flush().unwrap();
     assert_eq!(
         journal.scalar::<i64>("SELECT count(*) FROM act_sessions"),
@@ -303,7 +293,7 @@ fn paste_and_undo_keep_separate_counts_and_do_not_form_typing_pairs() {
 }
 
 #[test]
-fn disabling_recording_leaves_an_unmeasured_gap_even_after_reopening() {
+fn disabling_recording_closes_at_the_last_signal_and_skips_edits() {
     // Nghiệm thu P-C03: khoảng tắt không phát sinh thời lượng hoặc bộ đếm.
     let journal = Journal::new();
     let mut recorder = journal.recorder();
@@ -311,20 +301,31 @@ fn disabling_recording_leaves_an_unmeasured_gap_even_after_reopening() {
     let start = LOCAL_MIDNIGHT;
     recorder.record_edit(at(start), typing(doc, Scope::All));
     recorder.record_edit(at(start + 1_000), typing(doc, Scope::All));
-    recorder
-        .set_recording_enabled(false, at(start + 2_000))
-        .unwrap();
+    recorder.tick(Observation {
+        recording_enabled: false,
+        ..at(start + 2_000)
+    });
+    recorder.flush().unwrap();
     assert_eq!(
         journal.scalar::<i64>("SELECT max(ended_utc_ms) FROM act_sessions"),
         start + 1_000
     );
 
-    recorder.record_edit(at(start + 3_000), typing(doc, Scope::All));
+    recorder.record_edit(
+        Observation {
+            recording_enabled: false,
+            ..at(start + 3_000)
+        },
+        typing(doc, Scope::All),
+    );
     let mut recorder = journal.recorder();
-    recorder.record_edit(at(start + 4_000), typing(doc, Scope::All));
-    recorder
-        .set_recording_enabled(true, at(start + 5_000))
-        .unwrap();
+    recorder.record_edit(
+        Observation {
+            recording_enabled: false,
+            ..at(start + 4_000)
+        },
+        typing(doc, Scope::All),
+    );
     recorder.record_edit(at(start + 6_000), typing(doc, Scope::All));
     recorder.record_edit(at(start + 7_000), typing(doc, Scope::All));
     recorder.flush().unwrap();
@@ -354,15 +355,23 @@ fn retention_folds_the_elapsed_minutes_into_local_hours_only_once() {
     }
     // 2026-05-31 00:00 UTC. Ngày của quãng cũ hơn 3 tháng nhưng chưa đến 12 tháng.
     let now = at(1_780_185_600_000);
-    assert_eq!(recorder.prune_spans(now).unwrap(), 0);
-    journal.execute(
-        "INSERT INTO act_prefs (singleton, detail_keep, updated_utc_ms) VALUES (1, 'all', 0)",
+    assert_eq!(
+        recorder.prune_spans(now, SpanRetention::default()).unwrap(),
+        0
     );
-    assert_eq!(recorder.prune_spans(now).unwrap(), 0);
-    journal.execute("UPDATE act_prefs SET detail_keep = '3m'");
-
-    assert_eq!(recorder.prune_spans(now).unwrap(), 1);
-    assert_eq!(recorder.prune_spans(now).unwrap(), 0);
+    assert_eq!(recorder.prune_spans(now, SpanRetention::All).unwrap(), 0);
+    assert_eq!(
+        recorder
+            .prune_spans(now, SpanRetention::ThreeMonths)
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        recorder
+            .prune_spans(now, SpanRetention::ThreeMonths)
+            .unwrap(),
+        0
+    );
     assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_spans"), 0);
     assert_eq!(
         journal.scalar::<i64>("SELECT count(*) FROM act_sessions"),
@@ -416,5 +425,318 @@ fn session_parameters_match_the_catalog() {
             value
         );
     }
-    assert_eq!(session["giu_quang_viet"]["gia_tri"].as_str(), Some("12m"));
+    let retention = format!("{}m", SpanRetention::default().months().unwrap());
+    assert_eq!(
+        session["giu_quang_viet"]["gia_tri"].as_str(),
+        Some(retention.as_str())
+    );
+}
+
+#[test]
+fn review_clock_rollback_preserves_the_old_session_and_span() {
+    // Nghiệm thu P-C03: lùi đồng hồ khép phiên tại mốc hợp lệ cuối.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
+    for (utc_ms, monotonic_ms) in [
+        (start, 0),
+        (start + 40_000, 40_000),
+        (start - 20_000, 41_000),
+    ] {
+        recorder.record_edit(
+            Observation {
+                monotonic_ms,
+                ..at(utc_ms)
+            },
+            typing(doc, Scope::All),
+        );
+    }
+    recorder.close(SessionBoundary::Closed);
+    recorder.flush().unwrap();
+
+    assert_eq!(journal.scalar::<i64>(
+        "SELECT count(*) FROM act_sessions WHERE ended_utc_ms < started_utc_ms",
+    ), 0);
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions"),
+        4
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT sum(measured_ms) FROM act_spans"),
+        40_000
+    );
+}
+
+#[test]
+fn review_switching_away_and_back_breaks_the_edit_pair() {
+    // Nghiệm thu P-C03: thời gian mở Doc khác không nhập vào quãng của Doc cũ.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
+    recorder.record_edit(at(start), typing(doc, Scope::All));
+    recorder.observe_doc_change(at(start + 5_000));
+    recorder.observe_doc_change(at(start + 25_000));
+    recorder.record_edit(at(start + 30_000), typing(doc, Scope::All));
+    recorder.flush().unwrap();
+
+    assert_eq!(
+        journal.scalar::<i64>("SELECT coalesce(sum(measured_ms), 0) FROM act_spans"),
+        0
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions WHERE session_kind = 'usage'"),
+        1
+    );
+}
+
+#[test]
+fn review_writing_limit_keeps_the_crossing_pair_once_in_the_old_session() {
+    // Nghiệm thu P-C03: tính cặp qua mốc 4 giờ trước khi mở phiên viết mới.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let start = LOCAL_MIDNIGHT + 8 * HOUR_MS;
+    let limit = start + WRITING_LIMIT_MS;
+    recorder.record_edit(at(start), typing(doc, Scope::All));
+    for time in (start + 10 * MINUTE_MS..limit).step_by((10 * MINUTE_MS) as usize) {
+        recorder.observe_activity(at(time));
+    }
+    recorder.record_edit(at(limit - 2_000), typing(doc, Scope::All));
+    let crossing = recorder.record_edit(at(limit + 1_000), typing(doc, Scope::All));
+    recorder.flush().unwrap();
+
+    assert_eq!(crossing, Some(Duration::from_secs(3)));
+    assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_spans"), 1);
+    assert_eq!(journal.scalar::<i64>(
+        "SELECT started_utc_ms FROM act_spans JOIN act_sessions USING (session_id) WHERE measured_ms = 3000",
+    ), start);
+    assert_eq!(journal.scalar::<i64>(
+        "SELECT started_utc_ms FROM act_counts JOIN act_sessions USING (session_id) WHERE added = 1",
+    ), limit + 1_000);
+}
+
+#[test]
+#[ignore = "C03-4: DDL v0 has no recording coverage history"]
+fn review_disabled_gap_survives_reopening_an_empty_journal() {
+    // Nghiệm thu P-C03: phân biệt tắt ghi và không có hoạt động.
+    let disabled = Journal::new();
+    let enabled = Journal::new();
+    let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
+    {
+        let mut recorder = disabled.recorder();
+        recorder.tick(Observation {
+            recording_enabled: false,
+            ..at(start)
+        });
+        recorder.record_edit(
+            Observation {
+                recording_enabled: false,
+                ..at(start + 1_000)
+            },
+            typing(DocId::new(), Scope::All),
+        );
+        recorder.tick(at(start + 2_000));
+        recorder.flush().unwrap();
+        enabled.recorder().tick(at(start + 2_000));
+    }
+    let history = |journal: &Journal| {
+        let _opened = journal.recorder();
+        journal.scalar::<String>(
+            "SELECT json_array(
+                (SELECT recording_enabled FROM act_prefs),
+                (SELECT updated_utc_ms FROM act_prefs),
+                (SELECT count(*) FROM act_sessions), (SELECT count(*) FROM act_spans),
+                (SELECT count(*) FROM act_counts), (SELECT count(*) FROM act_daily_totals))",
+        )
+    };
+    assert_ne!(history(&disabled), history(&enabled));
+}
+
+#[test]
+fn review_reopening_closes_interrupted_sessions_from_durable_spans() {
+    // Nghiệm thu P-C03: phục hồi phiên chưa chốt chỉ dựa trên dấu vết bền.
+    let journal = Journal::new();
+    let doc = DocId::new();
+    let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
+    {
+        let mut recorder = journal.recorder();
+        recorder.record_edit(at(start), typing(doc, Scope::All));
+        recorder.record_edit(at(start + 15_000), typing(doc, Scope::All));
+        recorder.observe_activity(at(start + 25_000));
+        recorder.flush().unwrap();
+    }
+
+    let mut recorder = journal.recorder();
+    recorder.tick(at(start + HOUR_MS));
+    recorder.record_edit(at(start + HOUR_MS), typing(doc, Scope::All));
+    recorder.close(SessionBoundary::Closed);
+    recorder.flush().unwrap();
+
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions WHERE ended_utc_ms IS NULL"),
+        0
+    );
+    assert_eq!(
+        journal.scalar::<i64>(
+            "SELECT count(*) FROM act_sessions WHERE ended_utc_ms - started_utc_ms = 15000
+         AND end_reason = 'interrupted_estimated'",
+        ),
+        2
+    );
+}
+
+#[test]
+#[ignore = "C03-6: DDL v0 has no scope column in act_counts"]
+fn review_count_detail_retains_the_story_at_the_edit() {
+    // Nghiệm thu P-C03: Doc chuyển Truyện thì dòng đếm giữ phạm vi của giao dịch.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let story_a = StoryId::new();
+    let story_b = StoryId::new();
+    for (offset, added, story) in [(0, 2, story_a), (100_000, 3, story_b)] {
+        recorder.record_edit(
+            at(LOCAL_MIDNIGHT + offset),
+            Edit {
+                kind: TransactionKind::Paste,
+                added,
+                ..typing(doc, Scope::Story(story))
+            },
+        );
+    }
+    recorder.flush().unwrap();
+
+    assert_eq!(
+        journal.scalar::<[u8; 16]>(
+            "SELECT scope_id FROM act_counts JOIN act_sessions USING (session_id) WHERE added = 3",
+        ),
+        story_b.to_bytes()
+    );
+}
+
+#[test]
+fn review_hour_hist_preserves_one_minute_split_between_hours() {
+    // Nghiệm thu P-C03: chia phút theo phần dư lớn nhất tại biên giờ.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let boundary = LOCAL_MIDNIGHT + 9 * HOUR_MS;
+    for time in [boundary - MINUTE_MS / 2, boundary + MINUTE_MS / 2] {
+        recorder.record_edit(at(time), typing(doc, Scope::All));
+    }
+    let later = at(UTC_MIDNIGHT + 400 * DAY_MS);
+    assert_eq!(
+        recorder
+            .prune_spans(later, SpanRetention::default())
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT active_min FROM act_daily_totals"),
+        1
+    );
+    let hours: [i64; 24] =
+        serde_json::from_str(&journal.scalar::<String>("SELECT hour_hist FROM act_daily_totals"))
+            .unwrap();
+    assert_eq!(hours.iter().sum::<i64>(), 1);
+    assert_eq!(hours[8] + hours[9], 1);
+}
+
+#[test]
+fn monotonic_time_controls_active_and_typing_thresholds() {
+    // Nghiệm thu P-C03: hiệu mốc UTC không thay cho số đo trong tiến trình.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
+    for (index, (wall, elapsed)) in [(0, 0), (59_999, 60_001), (65_001, 65_001)]
+        .into_iter()
+        .enumerate()
+    {
+        let pair = recorder.record_edit(
+            Observation {
+                monotonic_ms: elapsed,
+                ..at(start + wall)
+            },
+            typing(doc, Scope::All),
+        );
+        assert_eq!(pair, (index == 2).then_some(Duration::from_secs(5)));
+    }
+    recorder.flush().unwrap();
+    assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_spans"), 1);
+    assert_eq!(
+        journal.scalar::<i64>("SELECT measured_ms FROM act_spans"),
+        5_000
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT end_utc_ms - start_utc_ms FROM act_spans"),
+        5_002
+    );
+}
+
+#[test]
+fn retention_clamps_to_month_end_and_expires_at_local_midnight() {
+    // Nghiệm thu P-C03: quãng kết thúc đúng cutoff được gộp, ngày kế vẫn giữ.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let offset = i64::from(OFFSET_MIN) * MINUTE_MS;
+    let february_28 = 1_772_236_800_000 - offset;
+    for time in [
+        february_28 - MINUTE_MS,
+        february_28,
+        february_28 + HOUR_MS,
+        february_28 + HOUR_MS + MINUTE_MS,
+    ] {
+        recorder.record_edit(at(time), typing(doc, Scope::All));
+    }
+    let may_28 = 1_779_926_400_000 - offset;
+    let prune = |recorder: &mut SessionRecorder<'_>, time| {
+        recorder
+            .prune_spans(at(time), SpanRetention::ThreeMonths)
+            .unwrap()
+    };
+    assert_eq!(prune(&mut recorder, may_28 - 1), 0);
+    assert_eq!(prune(&mut recorder, may_28), 1);
+    assert_eq!(prune(&mut recorder, may_28 + 3 * DAY_MS), 0);
+    assert_eq!(
+        journal.scalar::<i64>("SELECT start_utc_ms FROM act_spans"),
+        february_28 + HOUR_MS
+    );
+}
+
+#[test]
+fn journal_codes_match_the_catalog() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/danh_muc_ma.toml",
+    ));
+    let catalog: toml::Table = source.parse().unwrap();
+    let journal = &catalog["n6"]["journal"];
+    for (key, code) in [
+        ("source_code", SOURCE_CODE),
+        ("area_code", AREA_CODE),
+        ("activity_code", ACTIVITY_CODE),
+    ] {
+        assert_eq!(journal[key].as_str(), Some(code));
+    }
+    assert_eq!(journal["rule_version"].as_integer(), Some(RULE_VERSION));
+    let reasons = [
+        EndReason::Boundary(SessionBoundary::Closed),
+        EndReason::Boundary(SessionBoundary::Sleep),
+        EndReason::Boundary(SessionBoundary::ClockChanged),
+        EndReason::Idle,
+        EndReason::WritingLimit,
+        EndReason::RecordingDisabled,
+        EndReason::InterruptedEstimated,
+    ];
+    let catalog_reasons: Vec<_> = journal["end_reason"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap())
+        .collect();
+    assert_eq!(catalog_reasons, reasons.map(EndReason::code));
 }

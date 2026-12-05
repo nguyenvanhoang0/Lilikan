@@ -31,9 +31,17 @@ pub struct Observation {
     pub utc_ms: i64,
     /// Độ lệch của giờ địa phương so với UTC, tính bằng phút.
     pub tz_offset_min: i32,
+    /// Mili giây từ cùng một gốc đơn điệu trong tiến trình.
+    pub monotonic_ms: i64,
+    /// Giá trị `journal.enabled` hiệu lực do bên phát tín hiệu cung cấp.
+    pub recording_enabled: bool,
 }
 
 impl Observation {
+    fn elapsed_since(self, earlier: Self) -> i64 {
+        self.monotonic_ms - earlier.monotonic_ms
+    }
+
     fn offset_ms(self) -> i64 {
         i64::from(self.tz_offset_min) * MINUTE_MS
     }
@@ -95,20 +103,66 @@ pub struct Edit {
     pub removed: u32,
 }
 
-/// Các mã đo tự động do nơi nối tín hiệu cung cấp cho trường TEXT của DDL.
-pub struct RecorderCodes<'a> {
-    /// Nguồn của phiên tự đo.
-    pub source: &'a str,
-    /// Khu vực của quãng viết.
-    pub area: &'a str,
-    /// Loại hoạt động của quãng viết.
-    pub activity: &'a str,
-    /// Lý do chốt khi rảnh.
-    pub idle: &'a str,
-    /// Lý do tách phiên viết khi đạt giới hạn.
-    pub writing_limit: &'a str,
-    /// Lý do chốt khi tắt ghi.
-    pub recording_disabled: &'a str,
+// Mã N6 trong [n6.journal] của danh_muc_ma.toml.
+const SOURCE_CODE: &str = "auto";
+const AREA_CODE: &str = "editor";
+const ACTIVITY_CODE: &str = "writing";
+const RULE_VERSION: i64 = 1;
+
+/// Các tín hiệu khép phiên do bên phát hiện gửi.
+#[derive(Clone, Copy)]
+pub enum SessionBoundary {
+    /// Tác giả đóng ứng dụng hoặc kho.
+    Closed,
+    /// Hệ điều hành báo khóa hoặc ngủ.
+    Sleep,
+    /// Hệ điều hành báo chỉnh đồng hồ hoặc đổi múi giờ.
+    ClockChanged,
+}
+
+#[derive(Clone, Copy)]
+enum EndReason {
+    Boundary(SessionBoundary),
+    Idle,
+    WritingLimit,
+    RecordingDisabled,
+    InterruptedEstimated,
+}
+
+impl EndReason {
+    fn code(self) -> &'static str {
+        match self {
+            Self::Boundary(SessionBoundary::Closed) => "closed",
+            Self::Boundary(SessionBoundary::Sleep) => "sleep",
+            Self::Boundary(SessionBoundary::ClockChanged) => "clock_changed",
+            Self::Idle => "idle",
+            Self::WritingLimit => "writing_limit",
+            Self::RecordingDisabled => "recording_disabled",
+            Self::InterruptedEstimated => "interrupted_estimated",
+        }
+    }
+}
+
+/// Thời hạn chi tiết hiệu lực do bên gọi cung cấp.
+#[derive(Clone, Copy, Default)]
+pub enum SpanRetention {
+    /// Giữ 3 tháng.
+    ThreeMonths,
+    /// Giữ 12 tháng, mặc định theo danh mục.
+    #[default]
+    TwelveMonths,
+    /// Giữ mọi quãng.
+    All,
+}
+
+impl SpanRetention {
+    fn months(self) -> Option<u8> {
+        match self {
+            Self::ThreeMonths => Some(3),
+            Self::TwelveMonths => Some(12),
+            Self::All => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -130,7 +184,7 @@ struct Session {
     start: Observation,
     last: Observation,
     target: Option<Target>,
-    end_reason: Option<String>,
+    end_reason: Option<EndReason>,
 }
 
 impl Session {
@@ -150,6 +204,7 @@ impl Session {
 struct Span {
     start: Observation,
     end_utc_ms: i64,
+    measured_ms: i64,
     target: Target,
 }
 
@@ -175,7 +230,6 @@ struct Batch {
     sessions: BTreeMap<Uuid, Session>,
     spans: BTreeMap<(Uuid, i64), Span>,
     counts: BTreeMap<CountKey, Count>,
-    recording: Option<(bool, Observation)>,
 }
 
 struct Writing {
@@ -189,36 +243,46 @@ impl Writing {
     fn add_interval(
         &mut self,
         batch: &mut Batch,
-        mut start: Observation,
-        end: i64,
+        start: Observation,
+        end: Observation,
         target: Target,
     ) {
-        // Một quãng giữ nguyên ngày địa phương để gộp trọn ngày khi hết hạn.
-        while start.utc_ms < end {
-            let midnight = (start.local_day() + 1) * DAY_MS - start.offset_ms();
-            let end_utc_ms = end.min(midnight);
+        let mut cursor = start;
+        let mut assigned = 0;
+        let elapsed = end.elapsed_since(start);
+        // Biên lịch chia ngày. Số đo của các phần luôn cộng lại đúng thời lượng đơn điệu.
+        loop {
+            let midnight = (cursor.local_day() + 1) * DAY_MS - cursor.offset_ms();
+            let end_utc_ms = end.utc_ms.min(midnight);
+            let cumulative = apportioned_ms(start.utc_ms, end.utc_ms, end_utc_ms, elapsed);
+            let measured_ms = cumulative - assigned;
             let span = match self.span {
                 Some(mut span)
-                    if span.end_utc_ms == start.utc_ms
-                        && span.start.local_day() == start.local_day()
-                        && span.target == target
-                        && span.start.tz_offset_min == start.tz_offset_min =>
+                    if span.end_utc_ms == cursor.utc_ms
+                        && span.start.local_day() == cursor.local_day()
+                        && span.target == target =>
                 {
                     span.end_utc_ms = end_utc_ms;
+                    span.measured_ms += measured_ms;
                     span
                 }
                 _ => {
                     self.span_no += 1;
                     Span {
-                        start,
+                        start: cursor,
                         end_utc_ms,
+                        measured_ms,
                         target,
                     }
                 }
             };
             self.span = Some(span);
             batch.spans.insert((self.session.id, self.span_no), span);
-            start.utc_ms = end_utc_ms;
+            if end_utc_ms == end.utc_ms {
+                break;
+            }
+            cursor.utc_ms = end_utc_ms;
+            assigned = cumulative;
         }
     }
 
@@ -229,10 +293,9 @@ impl Writing {
         target: Target,
         kind: TransactionKind,
     ) -> Option<Duration> {
-        self.session.last = now;
         let previous = self.previous.replace((now, target, kind));
         let interval = previous.filter(|&(start, old_target, old_kind)| {
-            let gap = now.utc_ms - start.utc_ms;
+            let gap = now.elapsed_since(start);
             (0..=ACTIVE_GAP_MS).contains(&gap)
                 && target == old_target
                 && now.tz_offset_min == start.tz_offset_min
@@ -240,8 +303,12 @@ impl Writing {
                 && old_kind.measures_activity()
         });
         if let Some((start, _, old_kind)) = interval {
-            self.add_interval(batch, start, now.utc_ms, target);
-            let gap = now.utc_ms - start.utc_ms;
+            let gap = now.elapsed_since(start);
+            if gap > 0 {
+                self.add_interval(batch, start, now, target);
+                // Cặp qua biên 4 giờ cần nằm trọn trong biên của phiên cũ.
+                self.session.last = now;
+            }
             if old_kind == TransactionKind::Typing
                 && kind == TransactionKind::Typing
                 && (1..=TYPING_GAP_MS).contains(&gap)
@@ -255,12 +322,18 @@ impl Writing {
     }
 }
 
+// Phần số đo tới một biên lịch. Tích rộng tránh tràn khi đồng hồ nhảy về trước.
+fn apportioned_ms(start: i64, end: i64, boundary: i64, measured: i64) -> i64 {
+    if boundary >= end {
+        return measured;
+    }
+    (i128::from(boundary - start) * i128::from(measured) / i128::from(end - start)) as i64
+}
+
 /// Bộ ghi của một kho. Nơi nhận tín hiệu hữu ích giữ một bộ ghi và chủ động ghi lô.
 pub struct SessionRecorder<'a> {
     vault: &'a Vault,
-    codes: RecorderCodes<'a>,
-    rule_version: i64,
-    recording_enabled: bool,
+    last_signal: Option<Observation>,
     usage: Option<Session>,
     writing: Option<Writing>,
     pending: Batch,
@@ -268,18 +341,12 @@ pub struct SessionRecorder<'a> {
 }
 
 impl<'a> SessionRecorder<'a> {
-    /// Đọc tùy chọn ghi của kho. Lỗi đọc trả mã SQLite đã ánh xạ của Vault.
-    pub fn open(
-        vault: &'a Vault,
-        codes: RecorderCodes<'a>,
-        rule_version: i64,
-    ) -> Result<Self, AppError> {
-        let recording_enabled = storage::recording_enabled(vault)?;
+    /// Khép các phiên còn mở từ lần chạy trước. Lỗi ghi dùng mã của Vault.
+    pub fn open(vault: &'a Vault) -> Result<Self, AppError> {
+        storage::close_interrupted_sessions(vault)?;
         Ok(Self {
             vault,
-            codes,
-            rule_version,
-            recording_enabled,
+            last_signal: None,
             usage: None,
             writing: None,
             pending: Batch::default(),
@@ -289,10 +356,10 @@ impl<'a> SessionRecorder<'a> {
 
     /// Nhận mốc hoạt động hữu ích, kể cả khi tác giả đang ở ngoài Soạn thảo.
     pub fn observe_activity(&mut self, now: Observation) {
-        if !self.recording_enabled {
+        self.tick(now);
+        if !now.recording_enabled {
             return;
         }
-        self.tick(now);
         let usage = self.usage.get_or_insert_with(|| {
             let session = Session::new(now, None, None);
             self.pending.sessions.insert(session.id, session.clone());
@@ -301,31 +368,41 @@ impl<'a> SessionRecorder<'a> {
         usage.last = now;
     }
 
+    /// Cắt quãng khi đổi Doc và giữ phiên sử dụng nếu vẫn có hoạt động.
+    pub fn observe_doc_change(&mut self, now: Observation) {
+        self.observe_activity(now);
+        if let Some(writing) = &mut self.writing {
+            writing.previous = None;
+            writing.span = None;
+        }
+    }
+
     /// Ghi một giao dịch đã chốt. Trả thời lượng cặp gõ đủ điều kiện nếu có.
     pub fn record_edit(&mut self, now: Observation, edit: Edit) -> Option<Duration> {
         self.observe_activity(now);
         let usage_id = self.usage.as_ref()?.id;
-        if self
-            .writing
-            .as_ref()
-            .is_some_and(|writing| now.utc_ms - writing.session.start.utc_ms >= WRITING_LIMIT_MS)
-        {
-            self.end_writing(self.codes.writing_limit);
-        }
         let target = Target {
             doc: edit.doc,
             scope: edit.scope,
         };
+        let mut typing_interval = None;
+        if let Some(writing) = &mut self.writing {
+            typing_interval = writing.observe_edit(&mut self.pending, now, target, edit.kind);
+            if now.elapsed_since(writing.session.start) > WRITING_LIMIT_MS {
+                self.end_writing(EndReason::WritingLimit);
+            }
+        }
         let writing = self.writing.get_or_insert_with(|| {
             let session = Session::new(now, Some(usage_id), Some(target));
             self.pending.sessions.insert(session.id, session.clone());
             Writing {
                 session,
-                previous: None,
+                previous: Some((now, target, edit.kind)),
                 span: None,
                 span_no: 0,
             }
         });
+        writing.session.last = now;
         let doc = target.stored_doc();
         let count = self
             .pending
@@ -341,63 +418,59 @@ impl<'a> SessionRecorder<'a> {
             .or_default();
         count.added += i64::from(edit.added);
         count.removed += i64::from(edit.removed);
-        writing.observe_edit(&mut self.pending, now, target, edit.kind)
+        typing_interval
     }
 
-    /// Chốt phiên quá ngưỡng rảnh theo mốc hữu ích cuối đã biết.
+    /// Khép phần đang đo theo mốc cuối khi đổi lịch, tắt ghi hoặc rảnh quá ngưỡng.
     pub fn tick(&mut self, now: Observation) {
-        if self
+        if let Some(previous) = self.last_signal.replace(now)
+            && (now.utc_ms < previous.utc_ms || now.tz_offset_min != previous.tz_offset_min)
+        {
+            self.end_sessions(EndReason::Boundary(SessionBoundary::ClockChanged));
+        }
+        if !now.recording_enabled {
+            self.end_sessions(EndReason::RecordingDisabled);
+        } else if self
             .usage
             .as_ref()
-            .is_some_and(|usage| now.utc_ms - usage.last.utc_ms > USAGE_IDLE_MS)
+            .is_some_and(|usage| now.elapsed_since(usage.last) > USAGE_IDLE_MS)
         {
-            self.close(self.codes.idle);
+            self.end_sessions(EndReason::Idle);
         }
     }
 
-    /// Chốt phiên khi có tín hiệu đóng hoặc ngủ. Gọi ghi lô để lưu kết quả.
-    pub fn close(&mut self, reason: &str) {
+    /// Báo tín hiệu đóng, ngủ hoặc chỉnh đồng hồ hệ điều hành. Gọi ghi lô để lưu kết quả.
+    pub fn close(&mut self, boundary: SessionBoundary) {
+        self.last_signal = None;
+        self.end_sessions(EndReason::Boundary(boundary));
+    }
+
+    fn end_sessions(&mut self, reason: EndReason) {
         self.end_writing(reason);
         if let Some(mut usage) = self.usage.take() {
-            usage.end_reason = Some(reason.to_owned());
+            usage.end_reason = Some(reason);
             self.pending.sessions.insert(usage.id, usage);
         }
     }
 
-    fn end_writing(&mut self, reason: &str) {
+    fn end_writing(&mut self, reason: EndReason) {
         if let Some(writing) = self.writing.take() {
             let mut session = writing.session;
-            session.end_reason = Some(reason.to_owned());
+            session.end_reason = Some(reason);
             self.pending.sessions.insert(session.id, session);
         }
-    }
-
-    /// Đổi `journal.enabled` và ghi lô. Khi tắt, ngừng đo ngay cả khi ghi lỗi.
-    /// Lỗi ghi trả mã đã ánh xạ của Vault, tùy chọn chờ ghi lại cùng lô.
-    pub fn set_recording_enabled(
-        &mut self,
-        enabled: bool,
-        now: Observation,
-    ) -> Result<(), AppError> {
-        if !enabled {
-            self.close(self.codes.recording_disabled);
-        }
-        self.recording_enabled = enabled;
-        self.pending.recording = Some((enabled, now));
-        self.flush()
     }
 
     /// Ghi lô vào journal.sqlite3. Nếu lỗi, giữ nguyên lô và khóa để thử lại.
     /// Lỗi SQLite dùng mã đã ánh xạ của Vault.
     pub fn flush(&mut self) -> Result<(), AppError> {
         if let Some(batch) = &self.retry {
-            storage::write_batch(self.vault, batch, &self.codes, self.rule_version)?;
+            storage::write_batch(self.vault, batch)?;
             self.retry = None;
         }
         if self.pending.sessions.is_empty()
             && self.pending.spans.is_empty()
             && self.pending.counts.is_empty()
-            && self.pending.recording.is_none()
         {
             return Ok(());
         }
@@ -406,7 +479,7 @@ impl<'a> SessionRecorder<'a> {
             ..Batch::default()
         };
         let batch = std::mem::replace(&mut self.pending, next);
-        let result = storage::write_batch(self.vault, &batch, &self.codes, self.rule_version);
+        let result = storage::write_batch(self.vault, &batch);
         if result.is_err() {
             self.retry = Some(batch);
         }
@@ -415,9 +488,13 @@ impl<'a> SessionRecorder<'a> {
 
     /// Gộp rồi bỏ quãng quá hạn theo `journal.span_retention` của kho.
     /// Trả số quãng đã bỏ hoặc lỗi đã ánh xạ của Vault.
-    pub fn prune_spans(&mut self, now: Observation) -> Result<usize, AppError> {
+    pub fn prune_spans(
+        &mut self,
+        now: Observation,
+        retention: SpanRetention,
+    ) -> Result<usize, AppError> {
         self.tick(now);
         self.flush()?;
-        storage::prune_spans(self.vault, now)
+        storage::prune_spans(self.vault, now, retention)
     }
 }

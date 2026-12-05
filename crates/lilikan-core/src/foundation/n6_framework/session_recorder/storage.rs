@@ -1,5 +1,6 @@
 //! Ghi lô và gộp quãng hết hạn trong các giao dịch riêng của journal.sqlite3.
 
+use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
 use rusqlite::{OptionalExtension, Transaction, params};
@@ -8,48 +9,55 @@ use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, Vault};
 
 use super::{
-    Batch, DAY_MS, DocId, HOUR_MS, MINUTE_MS, Observation, RecorderCodes, Scope, Session, StoryId,
-    TransactionKind,
+    ACTIVITY_CODE, AREA_CODE, Batch, DAY_MS, DocId, EndReason, HOUR_MS, MINUTE_MS, Observation,
+    RULE_VERSION, SOURCE_CODE, Scope, Session, SpanRetention, StoryId, TransactionKind,
+    apportioned_ms,
 };
 
 const HOUR_COUNT: usize = (DAY_MS / HOUR_MS) as usize;
 
-pub(super) fn recording_enabled(vault: &Vault) -> Result<bool, AppError> {
-    vault.read(DbFile::Journal, |conn| {
-        Ok(conn
-            .query_row(
-                "SELECT recording_enabled FROM act_prefs WHERE singleton = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?
-            .unwrap_or(true))
+pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> {
+    vault.write(DbFile::Journal, |tx| {
+        // Mốc đã ghi bền gồm quãng đo và mốc của phiên viết con. Mốc còn trong RAM bị mất.
+        tx.execute(
+            "UPDATE act_sessions AS open
+             SET ended_utc_ms = max(
+                 open.started_utc_ms,
+                 coalesce((SELECT max(end_utc_ms) FROM act_spans
+                           WHERE session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT max(span.end_utc_ms)
+                           FROM act_sessions AS child JOIN act_spans AS span USING (session_id)
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT max(coalesce(child.ended_utc_ms, child.started_utc_ms))
+                           FROM act_sessions AS child
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms)
+             ), end_reason = ?1
+             WHERE open.ended_utc_ms IS NULL",
+            [EndReason::InterruptedEstimated.code()],
+        )?;
+        Ok(())
     })
 }
 
-pub(super) fn write_batch(
-    vault: &Vault,
-    batch: &Batch,
-    codes: &RecorderCodes<'_>,
-    rule_version: i64,
-) -> Result<(), AppError> {
+pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> {
     vault.write(DbFile::Journal, |tx| {
         // Phiên sử dụng phải có trước phiên viết tham chiếu đến nó.
         for session in batch.sessions.values().filter(|s| s.usage_id.is_none()) {
-            write_session(tx, session, codes.source, rule_version)?;
+            write_session(tx, session)?;
         }
         for session in batch.sessions.values().filter(|s| s.usage_id.is_some()) {
-            write_session(tx, session, codes.source, rule_version)?;
+            write_session(tx, session)?;
         }
 
         let mut spans = tx.prepare_cached(
             "INSERT INTO act_spans (
                  session_id, span_no, start_utc_ms, end_utc_ms, measured_ms,
                  tz_offset_min, area_code, activity_code, scope_id, doc_id
-             ) VALUES (?1, ?2, ?3, ?4, ?4 - ?3, ?5, ?6, ?7, ?8, ?9)
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
              ON CONFLICT(session_id, span_no) DO UPDATE SET
                  end_utc_ms = excluded.end_utc_ms, measured_ms = excluded.measured_ms
-             WHERE excluded.end_utc_ms > act_spans.end_utc_ms",
+             WHERE excluded.measured_ms > act_spans.measured_ms
+                OR excluded.end_utc_ms > act_spans.end_utc_ms",
         )?;
         for ((session_id, span_no), span) in &batch.spans {
             spans.execute(params![
@@ -57,9 +65,10 @@ pub(super) fn write_batch(
                 span_no,
                 span.start.utc_ms,
                 span.end_utc_ms,
+                span.measured_ms,
                 span.start.tz_offset_min,
-                codes.area,
-                codes.activity,
+                AREA_CODE,
+                ACTIVITY_CODE,
                 story_bytes(span.target.scope),
                 span.target.stored_doc().map(|doc| doc.to_bytes()),
             ])?;
@@ -88,7 +97,7 @@ pub(super) fn write_batch(
                 kind,
                 count.added,
                 count.removed,
-                rule_version,
+                RULE_VERSION,
                 key.doc.map(|doc| doc.to_bytes()),
                 key.version_id.map(|id| *id.as_bytes()),
             ])?;
@@ -100,31 +109,16 @@ pub(super) fn write_batch(
                     count.added,
                     count.removed,
                     0,
-                    rule_version,
+                    RULE_VERSION,
                 )?;
             }
         }
 
-        if let Some((enabled, now)) = batch.recording {
-            tx.execute(
-                "INSERT INTO act_prefs (singleton, recording_enabled, updated_utc_ms)
-                 VALUES (1, ?1, ?2)
-                 ON CONFLICT(singleton) DO UPDATE SET
-                     recording_enabled = excluded.recording_enabled,
-                     updated_utc_ms = excluded.updated_utc_ms",
-                params![enabled, now.utc_ms],
-            )?;
-        }
         Ok(())
     })
 }
 
-fn write_session(
-    tx: &Transaction<'_>,
-    session: &Session,
-    source: &str,
-    rule_version: i64,
-) -> Result<(), AppError> {
+fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError> {
     let kind = if session.usage_id.is_some() {
         "writing"
     } else {
@@ -143,11 +137,11 @@ fn write_session(
             session.id.as_bytes(),
             session.usage_id.map(|id| *id.as_bytes()),
             kind,
-            source,
+            SOURCE_CODE,
             session.start.utc_ms,
             day_seconds(session.start.local_day()),
             session.start.tz_offset_min,
-            rule_version,
+            RULE_VERSION,
             story_bytes(scope),
             session
                 .target
@@ -155,14 +149,18 @@ fn write_session(
                 .map(|doc| doc.to_bytes()),
         ])?;
     if inserted != 0 && session.usage_id.is_some() {
-        add_counts(tx, session.start.local_day(), scope, 0, 0, 1, rule_version)?;
+        add_counts(tx, session.start.local_day(), scope, 0, 0, 1, RULE_VERSION)?;
     }
-    if let Some(reason) = &session.end_reason {
+    if let Some(reason) = session.end_reason {
         tx.prepare_cached(
             "UPDATE act_sessions SET ended_utc_ms = ?2, end_reason = ?3
              WHERE session_id = ?1 AND ended_utc_ms IS NULL",
         )?
-        .execute(params![session.id.as_bytes(), session.last.utc_ms, reason])?;
+        .execute(params![
+            session.id.as_bytes(),
+            session.last.utc_ms,
+            reason.code()
+        ])?;
     }
     Ok(())
 }
@@ -234,13 +232,19 @@ struct DailyTime {
 }
 
 impl DailyTime {
-    fn add(&mut self, start_local: i64, end_local: i64, rule_version: i64) {
-        let mut cursor = start_local;
-        while cursor < end_local {
+    fn add(&mut self, start: i64, end: i64, measured: i64, rule_version: i64) {
+        let mut cursor = start;
+        let mut assigned = 0;
+        loop {
             let next_hour = cursor - cursor.rem_euclid(HOUR_MS) + HOUR_MS;
-            let next = end_local.min(next_hour);
+            let next = end.min(next_hour);
             let hour = (cursor.rem_euclid(DAY_MS) / HOUR_MS) as usize;
-            self.hour_ms[hour] += next - cursor;
+            let cumulative = apportioned_ms(start, end, next, measured);
+            self.hour_ms[hour] += cumulative - assigned;
+            if next == end {
+                break;
+            }
+            assigned = cumulative;
             cursor = next;
         }
         self.rule_version = rule_version;
@@ -260,10 +264,18 @@ impl DailyTime {
                 .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?,
             None => [0; HOUR_COUNT],
         };
-        for (hour, measured) in hours.iter_mut().zip(self.hour_ms) {
-            *hour += measured / MINUTE_MS;
-        }
         let active_min = self.hour_ms.iter().sum::<i64>() / MINUTE_MS;
+        let whole_minutes = self.hour_ms.map(|measured| measured / MINUTE_MS);
+        let remaining = active_min - whole_minutes.iter().sum::<i64>();
+        let mut by_remainder: [usize; HOUR_COUNT] = std::array::from_fn(|hour| hour);
+        // Khi phần dư bằng nhau, ưu tiên giờ sớm để kết quả ổn định.
+        by_remainder.sort_unstable_by_key(|&hour| (Reverse(self.hour_ms[hour] % MINUTE_MS), hour));
+        for (hour, whole) in hours.iter_mut().zip(whole_minutes) {
+            *hour += whole;
+        }
+        for hour in by_remainder.into_iter().take(remaining as usize) {
+            hours[hour] += 1;
+        }
         let hist = serde_json::to_string(&hours)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
         tx.prepare_cached(
@@ -290,56 +302,45 @@ impl DailyTime {
 const EXPIRED_SPAN: &str =
     "start_utc_ms < ?1 + ?2 AND end_utc_ms + act_spans.tz_offset_min * ?3 <= ?1";
 
-pub(super) fn prune_spans(vault: &Vault, now: Observation) -> Result<usize, AppError> {
+pub(super) fn prune_spans(
+    vault: &Vault,
+    now: Observation,
+    retention: SpanRetention,
+) -> Result<usize, AppError> {
+    let Some(months) = retention.months() else {
+        return Ok(0);
+    };
+    let modifier = format!("-{months} months");
     vault.write(DbFile::Journal, |tx| {
-        let setting = tx
-            .query_row(
-                "SELECT detail_keep FROM act_prefs WHERE singleton = 1",
-                [],
-                |row| row.get::<_, String>(0),
-            )
-            .optional()?;
-        // Mặc định từ act_prefs và [phien] trong tham_so_mac_dinh.toml.
-        let months = match setting.as_deref().unwrap_or("12m") {
-            "all" => return Ok(0),
-            "3m" => "-3 months",
-            "12m" => "-12 months",
-            other => {
-                return Err(AppError::new("db.integrity")
-                    .with_detail(format!("Unknown journal retention: {other}")));
-            }
-        };
         let cutoff_ms: i64 = tx.query_row(
             "SELECT unixepoch(?1, 'unixepoch', ?2, 'floor') * 1000",
-            params![day_seconds(now.local_day()), months],
+            params![day_seconds(now.local_day()), modifier],
             |row| row.get(0),
         )?;
         let cutoff = params![cutoff_ms, DAY_MS, MINUTE_MS];
         let mut query = tx.prepare(&format!(
-            "SELECT start_utc_ms, measured_ms, act_spans.tz_offset_min, act_spans.scope_id,
-                    act_spans.doc_id, rule_version
+            "SELECT start_utc_ms, end_utc_ms, measured_ms, act_spans.tz_offset_min,
+                    act_spans.scope_id, act_spans.doc_id, rule_version
              FROM act_spans JOIN act_sessions USING (session_id) WHERE {EXPIRED_SPAN}"
         ))?;
         let mut rows = query.query(cutoff)?;
         let mut totals = BTreeMap::<_, DailyTime>::new();
         while let Some(row) = rows.next()? {
-            let start = Observation {
-                utc_ms: row.get(0)?,
-                tz_offset_min: row.get(2)?,
-            };
-            let end_local = start.local_ms() + row.get::<_, i64>(1)?;
-            let scope = match (row.get(3)?, row.get(4)?) {
+            let offset = i64::from(row.get::<_, i32>(3)?) * MINUTE_MS;
+            let start_local = row.get::<_, i64>(0)? + offset;
+            let end_local = row.get::<_, i64>(1)? + offset;
+            let measured = row.get(2)?;
+            let scope = match (row.get(4)?, row.get(5)?) {
                 (Some(story), _) => Scope::Story(StoryId::from_bytes(story)),
                 (None, Some(doc)) => Scope::Standalone(DocId::from_bytes(doc)),
                 (None, None) => Scope::All,
             };
-            let rule_version = row.get(5)?;
+            let rule_version = row.get(6)?;
             for scope in scope.with_all() {
-                totals.entry((start.local_day(), scope)).or_default().add(
-                    start.local_ms(),
-                    end_local,
-                    rule_version,
-                );
+                totals
+                    .entry((start_local.div_euclid(DAY_MS), scope))
+                    .or_default()
+                    .add(start_local, end_local, measured, rule_version);
             }
         }
         for ((day, scope), total) in totals {
