@@ -120,6 +120,13 @@ jobs:
       - name: Bộ thử lệnh TypeScript sinh tự động
         if: steps.co.outputs.co == 'true'
         run: node --experimental-vm-modules --test tools/test_generated_commands.mjs
+      - uses: actions/setup-python@v5
+        if: steps.co.outputs.co == 'true'
+        with:
+          python-version: "3.13"
+      - name: Cài thư viện kiểm schema cho bộ thử Node
+        if: steps.co.outputs.co == 'true'
+        run: python -m pip install jsonschema referencing
       - name: Bộ thử Node trong app
         if: steps.co.outputs.co == 'true'
         working-directory: app
