@@ -40,6 +40,8 @@ Tích lũy trong bộ nhớ, ghi theo lô; khóa lô ổn định khi ghi lại.
 - [x] Rảnh quá 15 phút khép phiên
 - [x] Dán và undo không tính là gõ
 - [x] Tắt ghi: lưu khoảng chưa đo theo phạm vi, đọc được cả khi kho chưa có phiên
+- [x] Đóng kho khép khoảng chưa đo. Mở lại khi vẫn tắt ghi tạo khoảng mới theo 17 §6.6
+- [ ] Phục hồi khoảng chưa đo khi ứng dụng bị ngắt, theo dấu vết bền cuối và có dấu ước lượng
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
@@ -47,6 +49,29 @@ Tích lũy trong bộ nhớ, ghi theo lô; khóa lô ổn định khi ghi lại.
 Không làm màn hình Hành trình viết.
 
 ## Bàn giao
+
+### Sửa duyệt vòng 4
+
+- Rebase lên `origin/main` tại `df83c17`, đã có [PR TL #41](https://github.com/nguyenvanhoang0/Lilikan/pull/41). Bản sửa đường đóng kho ở `8361337`, theo [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/23#issuecomment-7439990218).
+- Bên nối P-B05 gửi `tick` tại mốc đóng rồi gọi `close(Closed)` và `flush` trước khi bỏ bộ ghi. Khi mở lại, gửi trạng thái hiện tại qua `observe_recording_setting` cho từng phạm vi cần theo dõi. Phạm vi vẫn tắt mở khoảng mới tại mốc mở lại.
+
+| Bất biến của 17 §6.6 | Bộ thử | Kết quả |
+|---|---|---|
+| Mỗi phạm vi có tối đa một khoảng mở trong một lần mở kho | `unmeasured_gaps_keep_one_open_row_per_scope` | Đạt |
+| Đóng kho khép mọi khoảng của lượt mở theo mốc đơn điệu, thử lại lô giữ khóa | `review_close_ends_all_gaps_at_the_monotonic_observation` | Đỏ → xanh |
+| Mở lại khi vẫn tắt ghi tạo khoảng và khóa mới | `review_reopening_while_disabled_starts_a_new_gap_after_clock_rollback` | Đỏ → xanh, lưu `10:00–10:02` và `09:03–09:04` |
+| Đổi giờ lịch trong cùng lượt mở giữ một khoảng và đo theo đồng hồ đơn điệu | `review_disabled_gap_uses_elapsed_time_after_clock_rollback` | Đạt |
+| Mở lại sau ngắt khép theo dấu vết bền cuối và có dấu ước lượng | `review_interrupted_gap_closes_at_the_last_durable_observation` | Còn đỏ khi chạy riêng, xem câu hỏi bên dưới |
+| Mốc cuối không trước mốc đầu, tắt và bật cùng mili giây có thể bằng nhau | `review_gap_can_end_in_the_millisecond_it_started` | Đạt |
+
+- Trước sửa, `cargo test --locked -q -p lilikan-core review_ -- --include-ignored` cho 11 ca xanh, 3 ca đỏ. Sau sửa, `cargo test --locked -q -p lilikan-core review_` đạt 13 ca, bỏ qua một ca chờ quyết định. Chạy `cargo test --locked -q -p lilikan-core review_interrupted_gap_closes_at_the_last_durable_observation -- --ignored` vẫn đỏ vì `end_utc_ms` còn rỗng khi mở lại sau ngắt.
+- `cargo fmt --check`, Clippy lõi, 113 ca Rust lõi, kiểm DDL (1.860 ca), hợp đồng (211 ca), ranh giới (111 ca), kiểu sinh và bốn lệnh giao diện `check`, `lint`, `format:check`, `build` đạt cục bộ. Clippy và `cargo test` toàn workspace dừng cục bộ ở `glib-2.0` của Tauri, hai lệnh này chạy trên CI.
+
+#### Câu hỏi cho chủ dự án
+
+Bất biến 5 cần chốt cách lưu mốc bền trong lúc khoảng còn mở và dấu ước lượng khi phục hồi. `act_unmeasured` chỉ có `start_utc_ms` và `end_utc_ms`, với mốc cuối rỗng khi đang mở. `reason_code` ghi lý do `recording_off`, còn `interrupted_estimated` hiện là mã kết thúc của `act_sessions`. Đề xuất phiếu TL thêm mốc quan sát cuối ghi theo lô và dấu kết thúc ước lượng riêng cho khoảng chưa đo. Cần chốt cả cách biểu diễn khi dấu vết bền duy nhất là mốc bắt đầu, vì 17 §6.6 chỉ cho phép khoảng dài 0 khi tắt và bật trong cùng một mili giây.
+
+**Đã tra** [17 §6.6](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md), [MHT-04](../quy-trinh/mien-ho-tro.md), [migration journal 0002](../phat-trien/sqlite/journal/nen/0002_n6_khoang_chua_do.sql), [danh mục mã N6](../phat-trien/sqlite/danh_muc_ma.toml) và [PR TL #41](https://github.com/nguyenvanhoang0/Lilikan/pull/41).
 
 ### Sửa duyệt vòng 3
 
@@ -56,8 +81,8 @@ Không làm màn hình Hành trình viết.
 | Mục | Bất biến | Bộ thử |
 |---|---|---|
 | C03-6 | Dòng đếm giữ phạm vi đã chọn lúc thao tác. `NULL` biểu diễn toàn Thư viện. Chuyển lựa chọn giữa phiên giữ nguyên ID phiên và tổng theo phạm vi. | `review_count_detail_retains_library_scope_in_story_session` |
-| Khoảng chưa đo | Trong cùng tiến trình, mốc cuối bằng mốc đầu UTC cộng thời gian đơn điệu. Lùi đồng hồ vẫn giữ một khoảng, cùng khóa, kể cả sau khi ghi lô và mở lại kho. | `review_disabled_gap_uses_elapsed_time_after_clock_rollback` |
-| Khoảng chưa đo qua nhiều tiến trình | Mốc cuối được ước lượng theo lịch và không sớm hơn mốc đầu. Độc lập theo phạm vi và giữ nguyên khóa khi thử ghi lại. | `unmeasured_gaps_resume_by_scope_after_reopening_and_retry` |
+| Khoảng chưa đo | Mốc cuối bằng mốc đầu UTC cộng thời gian đơn điệu. Vòng 4 chốt vòng đời của khoảng theo lần mở kho. | `review_disabled_gap_uses_elapsed_time_after_clock_rollback` |
+| Khoảng chưa đo qua nhiều tiến trình | Vòng 4 yêu cầu khép theo dấu vết bền cuối và đánh dấu ước lượng. | Xem câu hỏi vòng 4 |
 
 - `cargo fmt --check`, Clippy và bộ thử của `lilikan-core` đạt (110 ca, 0 bỏ qua). Clippy và `cargo test` toàn workspace dừng ở bước biên dịch Tauri vì môi trường Linux thiếu gói phát triển `glib-2.0`.
 - Kiểm DDL (1.860 ca), hợp đồng (211 ca), ranh giới (111 ca), TypeScript sinh, `git diff --check` và bốn lệnh giao diện `check`, `lint`, `format:check`, `build` đều đạt.
@@ -68,7 +93,7 @@ Không làm màn hình Hành trình viết.
 - Kiểm Rust toàn workspace trên Linux đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test` (84 ca đạt, 0 bỏ qua). Mã TypeScript sinh lại khớp bản đã commit.
 - Kiểm dữ liệu và mã sinh đạt `kiem_tra.py` (1.860 ca), `kiem_hop_dong.py` (211 ca), `tools/check_boundaries.py` (105 ca) và `tools/check_generated_ts.py`.
 - Kiểm giao diện đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và `pnpm run build`.
-- **P-B05** nhận phần nối tín hiệu, lịch ghi/dọn và ca nghiệm thu khi tắt M8. P-C02 cấp `journal.enabled` hiệu lực. Bên nối truyền cờ hiệu lực cùng từng tín hiệu và báo ngay qua `tick` khi giá trị của phạm vi đang hoạt động đổi. Để lưu lịch sử tắt/bật, gọi `observe_recording_setting` với phạm vi cấu hình thực sự đổi (Thư viện, Truyện hoặc Quyển), kể cả khi chưa có phiên. Khi mở lại kho, gửi trạng thái cấu hình hiện tại để chốt khoảng còn mở nếu phạm vi đã bật.
+- **P-B05** nhận phần nối tín hiệu, lịch ghi/dọn và ca nghiệm thu khi tắt M8. P-C02 cấp `journal.enabled` hiệu lực. Bên nối truyền cờ hiệu lực cùng từng tín hiệu và báo ngay qua `tick` khi giá trị của phạm vi đang hoạt động đổi. Để lưu lịch sử tắt/bật, gọi `observe_recording_setting` với phạm vi cấu hình thực sự đổi (Thư viện, Truyện hoặc Quyển), kể cả khi chưa có phiên. Quy trình đóng và mở lại kho nằm ở Bàn giao vòng 4.
 - Phiếu kế có thể nhận là **P-C05**, đang `san_sang` độc lập với P-C03.
 
 ### Bất biến và hồi quy khi sửa duyệt vòng 2
@@ -76,7 +101,7 @@ Không làm màn hình Hành trình viết.
 | Mục | Bất biến | Bộ thử |
 |---|---|---|
 | C03-4 | Mỗi phạm vi đang tắt có một khoảng mở. Bật lại chốt chính khoảng đó. Kho chưa có phiên vẫn đọc được lịch sử, còn giao dịch bị tắt không góp số đếm hay thời lượng. | `review_disabled_gap_survives_reopening_an_empty_journal` |
-| C03-4 | Hai phạm vi có lịch sử độc lập. Kho mở lại và lô ghi thử lại giữ cùng khóa khoảng. | `unmeasured_gaps_resume_by_scope_after_reopening_and_retry` |
+| C03-4 | Hai phạm vi có lịch sử độc lập. Lô ghi thử lại giữ cùng khóa khoảng. | `unmeasured_gaps_keep_one_open_row_per_scope` và `review_close_ends_all_gaps_at_the_monotonic_observation` theo vòng 4 |
 | C03-5 | Phiên viết và phiên sử dụng còn mở được khép theo mốc bền muộn nhất. Nếu chỉ có ngày của dòng đếm, đầu ngày theo độ lệch lúc ghi là cận dưới. Dấu `interrupted_estimated` và các mốc bền chính xác vẫn được giữ. | `review_reopening_uses_the_last_durable_count_day` (UTC+00 và UTC+07), cùng ca phục hồi theo quãng của vòng 1 |
 | C03-6 | Phạm vi theo dòng đếm. Ở vòng 2, dòng rỗng dùng phạm vi phiên. Quyết định vòng 3 thay quy ước này. Chuyển Truyện giữ một ID phiên và mỗi giao dịch chỉ cộng một lần vào tổng Thư viện. | `review_count_detail_retains_the_story_at_the_edit` |
 
