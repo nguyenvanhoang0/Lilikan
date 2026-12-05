@@ -2,8 +2,7 @@
 
 use std::cell::Cell;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
-use std::path::Path;
-use std::sync::Mutex;
+use std::path::{Path, PathBuf, absolute};
 use std::time::Duration;
 use std::{fs, io};
 
@@ -12,6 +11,9 @@ use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavio
 use crate::common::error::AppError;
 
 mod migration;
+mod writer;
+
+use writer::Writer;
 
 #[cfg(test)]
 mod tests;
@@ -53,34 +55,37 @@ impl DbFile {
     }
 }
 
-/// Kho mở đúng một kết nối cho mỗi tệp.
+/// Kho có hàng ghi riêng cho mỗi tệp và mở kết nối riêng cho mỗi lượt đọc.
 pub struct Vault {
-    workspace: Mutex<Connection>,
-    journal: Mutex<Connection>,
-    index: Mutex<Connection>,
-    usage: Mutex<Connection>,
-    diagnostics: Mutex<Connection>,
+    directory: PathBuf,
+    workspace: Writer,
+    journal: Writer,
+    index: Writer,
+    usage: Writer,
+    diagnostics: Writer,
 }
 
 impl Vault {
     /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng năm tệp SQLite.
-    /// Nếu migration lỗi, giữ các tệp đã dựng và trả lỗi của tệp đang mở.
+    /// Giữ các tệp đã dựng nếu migration lỗi. Trả `internal.bug` nếu sai
+    /// checksum, hoặc `vault.format_newer` nếu có migration lạ trong sổ.
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
-        let directory = directory.as_ref();
-        fs::create_dir_all(directory).map_err(|error| {
+        let directory = absolute(directory.as_ref())?;
+        fs::create_dir_all(&directory).map_err(|error| {
             let detail = format!(
                 "Failed to create workspace directory {}: {error}",
                 directory.display()
             );
             AppError::from(error).with_detail(detail)
         })?;
-        let open = |file| open_file(directory, file).map(Mutex::new);
+        let open = |file| Writer::start(file, open_file(&directory, file)?);
         Ok(Self {
             workspace: open(DbFile::Workspace)?,
             journal: open(DbFile::Journal)?,
             index: open(DbFile::Index)?,
             usage: open(DbFile::Usage)?,
             diagnostics: open(DbFile::Diagnostics)?,
+            directory,
         })
     }
 
@@ -98,7 +103,7 @@ impl Vault {
         })
     }
 
-    /// Đọc trong lúc giữ kết nối của tệp.
+    /// Đọc dữ liệu đã commit qua kết nối riêng, kể cả khi tệp đang có giao dịch ghi.
     /// Thao tác ghi bị `query_only` chặn và trả `internal.bug`.
     pub fn read<T>(
         &self,
@@ -114,29 +119,38 @@ impl Vault {
         query_only: bool,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
-        let mutex = match file {
-            DbFile::Workspace => &self.workspace,
-            DbFile::Journal => &self.journal,
-            DbFile::Index => &self.index,
-            DbFile::Usage => &self.usage,
-            DbFile::Diagnostics => &self.diagnostics,
-        };
-        let mut conn = mutex.lock().map_err(|error| {
-            AppError::new("internal.bug").with_detail(format!("{}: {error}", file.name()))
-        })?;
-        // Transaction đã rollback khi unwind. Mở khóa trước khi tiếp tục panic
-        // để các lần đọc và ghi kế tiếp vẫn dùng được kết nối này.
-        let previous_query_only = QUERY_ONLY.replace(query_only);
-        let result = catch_unwind(AssertUnwindSafe(|| {
-            conn.pragma_update(None, "query_only", query_only)?;
-            operation(&mut conn)
-        }));
-        QUERY_ONLY.set(previous_query_only);
-        drop(conn);
-        match result {
-            Ok(result) => result,
-            Err(panic) => resume_unwind(panic),
-        }
+        with_query_only(query_only, || {
+            if query_only {
+                let mut conn = Connection::open_with_flags(
+                    self.directory.join(file.name()),
+                    OpenFlags::SQLITE_OPEN_READ_ONLY,
+                )?;
+                configure_connection(&conn, file)?;
+                conn.pragma_update(None, "query_only", true)?;
+                return operation(&mut conn);
+            }
+            let writer = match file {
+                DbFile::Workspace => &self.workspace,
+                DbFile::Journal => &self.journal,
+                DbFile::Index => &self.index,
+                DbFile::Usage => &self.usage,
+                DbFile::Diagnostics => &self.diagnostics,
+            };
+            writer.run(|conn| {
+                conn.pragma_update(None, "query_only", false)?;
+                operation(conn)
+            })
+        })
+    }
+}
+
+fn with_query_only<T>(query_only: bool, operation: impl FnOnce() -> T) -> T {
+    let previous = QUERY_ONLY.replace(query_only);
+    let result = catch_unwind(AssertUnwindSafe(operation));
+    QUERY_ONLY.set(previous);
+    match result {
+        Ok(result) => result,
+        Err(panic) => resume_unwind(panic),
     }
 }
 
@@ -149,17 +163,23 @@ fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
     }
     let mut conn = Connection::open(path)?;
     validate_file(&conn, file)?;
-    // Thiết kế SQLite §3 quy định thời gian chờ cho workspace và journal.
-    if matches!(file, DbFile::Workspace | DbFile::Journal) {
-        conn.busy_timeout(Duration::from_millis(5000))?;
-        conn.pragma_update(None, "trusted_schema", false)?;
-    }
+    configure_connection(&conn, file)?;
     // journal_mode trả về chế độ thực tế, có thể khác chế độ yêu cầu.
     let mode: String =
         conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
     if !mode.eq_ignore_ascii_case("wal") {
         return Err(AppError::new("db.integrity")
             .with_detail(format!("{}: journal_mode={mode}", file.name())));
+    }
+    migration::apply(&mut conn, file)?;
+    Ok(conn)
+}
+
+fn configure_connection(conn: &Connection, file: DbFile) -> Result<(), AppError> {
+    // Thiết kế SQLite §3 quy định thời gian chờ cho workspace và journal.
+    if matches!(file, DbFile::Workspace | DbFile::Journal) {
+        conn.busy_timeout(Duration::from_millis(5000))?;
+        conn.pragma_update(None, "trusted_schema", false)?;
     }
     // Thiết kế SQLite §3 cho phép mất lô cuối ở bốn tệp phụ nếu mất điện.
     let synchronous = match file {
@@ -168,8 +188,7 @@ fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
     };
     conn.pragma_update(None, "synchronous", synchronous)?;
     conn.pragma_update(None, "foreign_keys", true)?;
-    migration::apply(&mut conn, file)?;
-    Ok(conn)
+    Ok(())
 }
 
 fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {

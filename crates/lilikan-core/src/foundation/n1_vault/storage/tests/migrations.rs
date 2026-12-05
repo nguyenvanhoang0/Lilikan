@@ -1,0 +1,62 @@
+use rusqlite::params;
+use sha2::{Digest, Sha256};
+
+use super::{DbFile, TempDir, Vault};
+
+// Nghiệm thu P-A07: checksum từ bản dựng có migration bị sửa khiến lần mở sau thất bại.
+#[test]
+fn rejects_checksum_from_modified_migration() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let sql = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql"
+    ));
+    // Giả lập sổ của bản dựng từng chạy cùng migration với nội dung khác.
+    let modified_sql = format!("{sql}\n-- Kiểm checksum.");
+    let checksum = format!("{:x}", Sha256::digest(modified_sql.replace("\r\n", "\n")));
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let changed = tx.execute(
+                "UPDATE schema_migrations SET checksum = ?1 WHERE owner = 'nen' AND seq = 1",
+                params![checksum],
+            )?;
+            assert_eq!(changed, 1);
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+
+    let error = Vault::open(&directory.0).err().unwrap();
+    assert_eq!(error.code, "internal.bug");
+    assert!(error.detail.unwrap().contains("0001_n1_kho.sql"));
+}
+
+// Nghiệm thu P-A07: từ chối migration lạ trước khi chạy tệp còn thiếu trong sổ.
+#[test]
+fn rejects_unknown_migration_before_applying_pending_migrations() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    vault
+        .write(DbFile::Usage, |tx| {
+            let changed = tx.execute(
+                "INSERT INTO schema_migrations
+                    (owner, seq, name, checksum, app_version, applied_utc_ms)
+                 SELECT owner, seq + 1, 'future.sql', checksum, app_version, applied_utc_ms
+                 FROM schema_migrations",
+                [],
+            )?;
+            assert_eq!(changed, 1);
+            tx.execute(
+                "DELETE FROM schema_migrations WHERE name <> 'future.sql'",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+
+    let error = Vault::open(&directory.0).err().unwrap();
+    assert_eq!(error.code, "vault.format_newer");
+    assert!(error.detail.unwrap().contains("usage.sqlite3"));
+}
