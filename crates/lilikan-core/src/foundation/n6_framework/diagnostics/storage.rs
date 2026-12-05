@@ -77,10 +77,11 @@ pub(super) fn record(
         first = Some(event);
     }
     let limits = limits()?;
-    let mut conn = open(directory, &limits, started.utc_ms)?;
+    let opened_utc_ms = utc_ms(started.utc_ms);
+    let mut conn = open(directory, &limits, opened_utc_ms)?;
     prune(
         &mut conn,
-        started.utc_ms.saturating_sub(limits.retention_ms),
+        opened_utc_ms.saturating_sub(limits.retention_ms),
         capacity,
         None,
     )?;

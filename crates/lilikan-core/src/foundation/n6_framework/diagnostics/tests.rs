@@ -263,6 +263,108 @@ fn removes_expired_rows_on_next_open() {
 }
 
 #[test]
+fn removes_expired_sample_when_recording_is_enabled_late() {
+    // Nghiệm thu P-C05: dọn theo lúc mở SQLite, kể cả khi ghi nhận bật muộn.
+    let dir = TempDir::new();
+    let first = recorder(&dir.0);
+    submit(
+        &first,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::LibraryReady,
+        },
+    );
+    first.shutdown();
+
+    let start = Instant::now();
+    let day_ms = 24 * 60 * 60 * 1_000;
+    let now = Stamp::now(start).utc_ms;
+    let started_utc_ms = now - 2 * day_ms;
+    database(&dir)
+        .execute(
+            "UPDATE diag_samples SET recorded_utc_ms = ?1",
+            [started_utc_ms - 13 * day_ms],
+        )
+        .unwrap();
+    let recorder = Recorder::open_with_start(
+        &dir.0,
+        start,
+        false,
+        RunStart {
+            kind: RunKind::Warm,
+            app_version: "0.1.0",
+            started: Stamp {
+                utc_ms: started_utc_ms,
+                elapsed_ms: 0,
+            },
+        },
+        NonZeroUsize::MIN,
+    );
+    recorder.set_enabled(true);
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::FirstWindow,
+        },
+    );
+    recorder.shutdown();
+
+    let conn = database(&dir);
+    let old_samples: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM diag_samples WHERE result_code = 'library_ready'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(old_samples, 0, "a sample aged 15 days at SQLite open");
+}
+
+#[test]
+fn migration_uses_open_time_and_run_keeps_start_time() {
+    // Nghiệm thu P-C05: mở kho mới khi bật muộn có hai mốc lịch riêng.
+    let dir = TempDir::new();
+    let start = Instant::now();
+    let before_open = Stamp::now(start).utc_ms;
+    let started_utc_ms = before_open - 2 * 24 * 60 * 60 * 1_000;
+    let recorder = Recorder::open_with_start(
+        &dir.0,
+        start,
+        false,
+        RunStart {
+            kind: RunKind::Warm,
+            app_version: "0.1.0",
+            started: Stamp {
+                utc_ms: started_utc_ms,
+                elapsed_ms: 0,
+            },
+        },
+        NonZeroUsize::MIN,
+    );
+    recorder.set_enabled(true);
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::FirstWindow,
+        },
+    );
+    recorder.shutdown();
+    let after_open = Stamp::now(start).utc_ms;
+
+    let (applied, started): (i64, i64) = database(&dir)
+        .query_row(
+            "SELECT applied_utc_ms, started_utc_ms FROM schema_migrations CROSS JOIN diag_runs",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert!((before_open..=after_open).contains(&applied));
+    assert_eq!(started, started_utc_ms);
+}
+
+#[test]
 fn full_queue_drops_and_flags_observation_without_waiting() {
     let (sender, receiver) = mpsc::sync_channel(1);
     let dir = TempDir::new();
@@ -398,6 +500,51 @@ fn resume_persists_the_complete_observation_once() {
             "manual.right_doc_right_position".into()
         )
     );
+}
+
+#[test]
+fn rejects_negative_resume_durations_and_keeps_zero_and_null() {
+    // Nghiệm thu P-C05: thời lượng âm bị từ chối, 0 và NULL giữ nghĩa riêng.
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let id = OpId::new();
+    let request = |editable_ms, first_useful_ms| CfgDiagMarkReq {
+        op_id: id,
+        observation: DiagObservation::Resume {
+            sample: ResumeSample {
+                entry: ResumeEntry::Manual,
+                requested_utc_ms: Stamp::now(recorder.start).utc_ms,
+                editable_ms,
+                first_useful_ms,
+                result: ResumeResult::RightDocRightPosition,
+            },
+        },
+    };
+    for (editable, first_useful) in [(Some(-1), None), (Some(0), Some(-2))] {
+        assert!(
+            !recorder
+                .cfg_diag_mark(request(editable, first_useful))
+                .unwrap()
+                .accepted
+        );
+    }
+    assert!(
+        recorder
+            .cfg_diag_mark(request(Some(0), None))
+            .unwrap()
+            .accepted
+    );
+    recorder.shutdown();
+
+    let values: (i64, Option<i64>, Option<f64>) = database(&dir)
+        .query_row(
+            "SELECT count(*), max(value_ms), max(value_num)
+             FROM diag_samples WHERE sample_kind = 'SD-02'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(values, (1, Some(0), None));
 }
 
 #[test]

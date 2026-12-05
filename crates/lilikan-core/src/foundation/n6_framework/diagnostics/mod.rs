@@ -214,7 +214,26 @@ impl Recorder {
         app_version: &'static str,
         queue_capacity: NonZeroUsize,
     ) -> Self {
-        let started = Stamp::now(start);
+        Self::open_with_start(
+            directory,
+            start,
+            enabled,
+            RunStart {
+                kind,
+                app_version,
+                started: Stamp::now(start),
+            },
+            queue_capacity,
+        )
+    }
+
+    fn open_with_start(
+        directory: &Path,
+        start: Instant,
+        enabled: bool,
+        run: RunStart,
+        queue_capacity: NonZeroUsize,
+    ) -> Self {
         let missing = Arc::new(AtomicBool::new(false));
         let mut recorder = Self {
             start,
@@ -228,19 +247,8 @@ impl Recorder {
         let directory = directory.to_path_buf();
         let (sender, receiver) = mpsc::sync_channel(queue_capacity.get());
         if let Ok(worker) = thread::Builder::new().spawn(move || {
-            if storage::record(
-                &directory,
-                RunStart {
-                    kind,
-                    app_version,
-                    started,
-                },
-                enabled,
-                receiver,
-                &missing,
-                queue_capacity,
-            )
-            .is_err()
+            if storage::record(&directory, run, enabled, receiver, &missing, queue_capacity)
+                .is_err()
             {
                 missing.store(true, Ordering::Relaxed);
             }
@@ -258,7 +266,8 @@ impl Recorder {
         self.enabled.store(enabled, Ordering::Relaxed);
     }
 
-    /// Xử lý cfg_diag_mark. Bỏ mẫu nếu hàng đợi đầy hoặc kho đã ngừng, không trả lỗi kho qua IPC.
+    /// Xử lý cfg_diag_mark. Từ chối thời lượng âm trước khi đưa vào hàng đợi.
+    /// Bỏ mẫu nếu hàng đợi đầy hoặc kho đã ngừng, không trả lỗi kho qua IPC.
     pub fn cfg_diag_mark(&self, req: CfgDiagMarkReq) -> Result<CfgDiagMarkRes, AppError> {
         let Some(sender) = self
             .sender
@@ -274,7 +283,16 @@ impl Recorder {
                 }
                 Event::Ready(mark, Stamp::now(self.start))
             }
-            DiagObservation::Resume { sample } => Event::Resume(req.op_id, sample),
+            DiagObservation::Resume { sample } => {
+                if [sample.editable_ms, sample.first_useful_ms]
+                    .into_iter()
+                    .flatten()
+                    .any(|duration| duration < 0)
+                {
+                    return Ok(CfgDiagMarkRes { accepted: false });
+                }
+                Event::Resume(req.op_id, sample)
+            }
         };
         let accepted = self.enqueue(sender, event);
         Ok(CfgDiagMarkRes { accepted })
