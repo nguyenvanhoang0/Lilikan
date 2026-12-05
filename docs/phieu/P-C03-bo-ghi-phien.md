@@ -1,6 +1,6 @@
 # P-C03 · Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết
 
-- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -40,7 +40,7 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 - [x] Rảnh quá 15 phút khép phiên
 - [x] Dán và undo không tính là gõ
 - [x] Tắt ghi: khoảng tắt là chưa đo
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
@@ -48,4 +48,16 @@ Không làm màn hình Hành trình viết.
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit triển khai `0a254cc`.
+- Kiểm cục bộ đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` (55 bài thử).
+- Kiểm dữ liệu và mã sinh đạt `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_boundaries.py` và `tools/check_generated_ts.py`.
+- Kiểm giao diện đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và `pnpm run build`.
+- Miền hỗ trợ áp dụng **MHT-02**. Bộ ghi truy cập tệp SQLite của Lilikan qua `Vault` của P-A01.
+- Phiếu kế có thể nhận là **P-C05**, đang `san_sang` độc lập với P-C03.
+
+### Câu hỏi cho chủ dự án
+
+1. Danh mục nào chốt `source_code`, `area_code`, `activity_code`, `end_reason` và phiên bản quy tắc? API lõi nhận chúng từ nơi nối tín hiệu. Tên bảng theo DDL `act_*` tương ứng các bảng `local_*` ở 17 §6.6.
+2. Những giao dịch nào được tính vào thời gian viết tích cực? Bản này tính cặp gõ hoặc xóa đã chốt trong cùng Doc, phạm vi và độ lệch múi giờ. Dán, nhập và hoàn tác có bộ đếm riêng. Cụm gõ chỉ lấy cặp gõ liên tiếp có thời lượng dương.
+3. Cấu hình theo phạm vi sẽ truyền trạng thái ghi hiệu lực như thế nào? Bản này dùng `act_prefs.recording_enabled` của kho. Cần chốt điểm nối tín hiệu biên tập, thời điểm ghi lô và lịch dọn quãng khi tích hợp với ứng dụng.
+4. Tổng lịch sử có cần giữ phần lẻ của phút hoặc tách phiên bản quy tắc? Bản này gộp thời lượng gốc của quãng hết hạn theo ngày và giờ địa phương, lấy phần nguyên phút sau khi cộng. DDL có một `rule_version` cho mỗi dòng tổng ngày, nên bản này giữ phiên bản của dòng khi đã có.
