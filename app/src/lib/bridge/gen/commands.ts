@@ -6,6 +6,8 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
 import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
+import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 
 type CfgDiagMarkReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgDiagMarkRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -75,8 +77,6 @@ type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultStatusReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultStatusRes = unknown; // Chờ ts-rs sinh kiểu.
 type VerCompareReq = unknown; // Chờ ts-rs sinh kiểu.
 type VerCompareRes = unknown; // Chờ ts-rs sinh kiểu.
 type VerCreateReq = unknown; // Chờ ts-rs sinh kiểu.
