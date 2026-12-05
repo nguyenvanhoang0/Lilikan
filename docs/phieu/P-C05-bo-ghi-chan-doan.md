@@ -42,7 +42,7 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 - [x] Lượt Viết tiếp mở đúng Doc và sai Doc ghi hai kết quả khác nhau
 - [ ] Làm hỏng tệp `diagnostics.sqlite3`: app vẫn mở, viết, lưu bình thường
 - [x] Dữ liệu cũ hơn hạn giữ bị dọn ở lần mở kế
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt trên CI
 
 ## Không làm
 
@@ -61,6 +61,7 @@ Không gửi đi, không `usage.sqlite3`, không màn hình xem chẩn đoán; k
 - MHT-04 và 17 §6.4 đã chốt chẩn đoán dùng UTC mili giây theo DDL v0. Chỉ dữ liệu gom theo ngày địa phương của nhật ký tác giả (17 §6.6) lưu thêm độ lệch múi giờ. [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/22#issuecomment-7435553662).
 - Kiểm cục bộ vòng 2 đạt `cargo fmt --check`, Clippy lõi với `-D warnings`, `cargo test -q -p lilikan-core --locked` (78 ca), `kiem_tra.py` (1860 ca), `kiem_hop_dong.py` (211 ca), mọi `tools/check_*.py`, `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, ca TypeScript strict đọc `accepted` và `git diff --check`. Clippy và test toàn workspace dừng khi build Tauri do môi trường thiếu `glib-2.0.pc`.
 - CI đã đạt 5/5 trên Linux và Windows ở hai đầu nhánh trước rebase: [`001a6d7`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47476993307) và [`cbd7774`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47498781549).
+- CI sau bản sửa vòng 2 đạt 5/5 tại [`23140e7`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47508078886), gồm Clippy và test toàn workspace trên Linux và Windows.
 - Miền áp dụng MHT-01, MHT-02, MHT-03 và MHT-04. Ca app mở, viết và lưu khi tệp chẩn đoán hỏng còn phụ thuộc P-A10/P-B05. Hạn mức phiên chưa có số đo.
 
 ### Câu hỏi cho chủ dự án
