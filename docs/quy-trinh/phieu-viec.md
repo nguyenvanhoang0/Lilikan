@@ -39,7 +39,7 @@ Lệnh, kiểu, lỗi, sự kiện, bảng được ghi. Có đổi hợp đồn
 Migration nào chạy; dữ liệu mẫu dùng; cách phục hồi khi lỗi.
 
 ## Miền hỗ trợ
-Mặc định: "Chỉ các mã MHT" ([mien-ho-tro.md](mien-ho-tro.md)). Chỉ viết thêm khi phiếu chạm ranh giới chưa có dòng MHT: đầu vào nào phải xử lý đúng, đầu vào nào chỉ cần từ chối.
+Mặc định: "Chỉ các mã MHT" ([mien-ho-tro.md](mien-ho-tro.md)), chỉ ghi sau khi đã đọc các mục đặc tả mà phiếu dẫn tới. Phiếu chạm thời gian, tệp trên đĩa, ghi đồng thời, phạm vi hoặc ngưỡng số thì ghi ranh giới: đầu vào nào phải xử lý đúng, đầu vào nào chỉ cần từ chối. Điều đặc tả chưa quyết thì ghi dòng **Cần chốt trước `san_sang`**; phiếu còn dòng này chưa chuyển `san_sang`.
 
 ## Tiến độ
 3–5 bước con có ô đánh dấu, theo thứ tự làm. Hết phiên giữa chừng: tick tới đâu, mở PR nháp, phiên sau tiếp từ ô chưa tick.

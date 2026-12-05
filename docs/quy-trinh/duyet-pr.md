@@ -67,7 +67,9 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 Lỗi ngoài miền vẫn được ghi, nhưng chỉ ở mức Nên sửa hoặc Gợi ý. **Ngoại lệ:** lỗi mất hoặc hỏng dữ liệu do chính PR đưa vào (ví dụ ghi vào tệp ngoài miền mà đáng lẽ để nguyên) vẫn là Chặn.
 
-Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải lỗi, nếu người làm đã chọn cách hẹp và ghi câu hỏi ở Bàn giao. Người duyệt không hạ câu hỏi thành lỗi Chặn.
+Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải lỗi, nếu người làm đã chọn cách hẹp và ghi câu hỏi ở Bàn giao. Người duyệt không hạ câu hỏi thành lỗi Chặn. Lỗi thật mà cách sửa đúng còn phụ thuộc một câu hỏi chưa trả lời thì ghi ở mục Câu hỏi, kèm hướng sửa dự kiến cho từng câu trả lời; lỗi mà đặc tả hoặc DDL đã quyết hướng sửa thì vẫn là Chặn.
+
+**Lỗi ở mã của phiếu đã gộp** (không do PR này đưa vào) không chặn PR đang duyệt. Người duyệt đề xuất phiếu mới ở mục Câu hỏi.
 
 **Bản sửa không tự mở rộng.** Bản sửa thêm tệp mới ngoài phiếu, đổi feature hoặc phụ thuộc cấp workspace (`Cargo.toml` gốc, `[workspace.dependencies]`) là Chặn, trừ khi có phiếu `TL` đã gộp cho thay đổi đó. Người làm gặp ca cần mở rộng thì dừng và hỏi ở mục Câu hỏi cho chủ dự án.
 
