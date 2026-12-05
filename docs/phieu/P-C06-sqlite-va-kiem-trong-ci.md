@@ -36,13 +36,14 @@ Chỉ các mã MHT. Đã đọc 17 §5.2 và Hợp đồng §2; không có ranh 
 
 - [x] Nâng SQLite, bộ thử khẳng định `sqlite_version()` ≥ 3.51.3
 - [x] Playwright và bộ thử Node trong CI
-- [x] Kiểm tên kiểu lệnh trong `check_generated_ts.py` (ca đỏ: thêm tạm `DiagMarkReq.ts`)
+- [x] Kiểm tên kiểu lệnh và tình trạng commit của mã TypeScript sau `cargo test` trong job Rust
 
 ## Nghiệm thu
 
 - [x] `SELECT sqlite_version()` trên bản dựng ≥ 3.51.3, có bộ thử
-- [ ] CI chạy và đạt Playwright, bộ thử Node của `tools/` và `app/` trên Linux và Windows
-- [x] Kiểu `DiagMarkReq` không khớp lệnh nào bị `check_generated_ts.py` báo lỗi; kiểu đúng tên thì đạt
+- [x] CI chạy và đạt Playwright và bộ thử Node của `tools/` trên Linux và Windows
+- [ ] CI chạy và đạt bộ thử Node trong `app/` trên Linux và Windows (chứng minh sau khi P-D01 gộp)
+- [x] CI từ chối kiểu `DiagMarkReq` mới sinh sai tên và thay đổi chưa commit trong hai thư mục mã sinh. Đầu ra đúng hợp đồng đã commit thì đạt.
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
@@ -51,13 +52,11 @@ Không đổi bộ thử Playwright hiện có ngoài cấu hình chạy trong C
 
 ## Bàn giao
 
-- Commit triển khai `2e8ae42`.
-- Kiểm Rust đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` (47 bài thử). `python3 tools/test_bundled_sqlite.py` tái hiện 3.51.1 trước nâng và đạt với 3.51.3 sau nâng. Bộ thử liên kết artefact `rusqlite` do Cargo dựng cho lõi, đặt trong `tools/` theo phạm vi phiếu.
-- Kiểm DDL, hợp đồng và mọi `tools/check_*.py` đạt. `python3 -m unittest tools/test_generated_ts.py` đạt 6 ca, gồm hồi quy `DiagMarkReq` và `DiagMarkRes` trong thư mục tạm. Tên đúng lấy từ `lenh_nen_v0.toml` theo §2.
-- Kiểm giao diện đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build` và 6 ca `pnpm test --browser=chromium`.
-- Bộ thử Node của `tools/` đạt 5 ca. `node --test` tìm và chạy 6 ca trong bản sao tạm của nhánh P-D01 tại `d20f4f8`. Ma trận CI dùng cơ chế tự tìm chuẩn của Node trong `app/`.
+- Commit triển khai `17d06c6`, commit sửa sau duyệt `4a22941`.
+- Job Rust giữ ba bất biến trên Linux và Windows. Tên kiểu lệnh được kiểm sau `cargo test` theo `lenh_nen_v0.toml`. Thay đổi chưa commit, kể cả tệp chưa được theo dõi, làm CI đỏ ở cả `app/src/lib/types/gen` và `app/src/lib/bridge/gen`. Đầu ra đúng hợp đồng đã commit làm bước kiểm đạt.
+- `python3 -m unittest tools/test_generated_ts.py` đỏ trước sửa vì bước cũ trả 0 với cặp `DiagMarkReq.ts`/`DiagMarkRes.ts` và tệp chưa được theo dõi ở từng thư mục mã sinh. Sau sửa, cả 9 ca đạt. Đối chứng trên checkout tạm của P-C05 tại `cdc25f6` với hai tệp sinh bỏ khỏi commit: `cargo test --locked -q -p lilikan-core` sinh lại cả hai, `git diff --exit-code` cũ trả 0, bước CI mới trả 1 và nêu tên cả hai tệp.
+- `cargo fmt --check`, `rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs`, Clippy và 59 ca của `lilikan-core` đạt cục bộ. Clippy và `cargo test` toàn workspace chạy trên CI có thư viện hệ thống của Tauri. Môi trường cục bộ thiếu `glib-2.0` cho hai lệnh này. `python3 tools/test_bundled_sqlite.py` đạt với SQLite 3.51.3, dùng artefact `rusqlite` do Cargo dựng cho lõi. Bản đối chứng trước nâng chạy với 3.51.1 và bị bộ thử từ chối.
+- Kiểm DDL đạt 1860 ca, hợp đồng đạt 211 ca, ranh giới đạt 102 ca. Mọi `tools/check_*.py` đạt.
+- Kiểm giao diện đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và `pnpm run build`. Playwright Chromium đạt 15 ca và Node trong `tools/` đạt 5 ca cục bộ, bằng số ca trên mỗi hệ điều hành ở [lượt CI vòng 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47504218846).
+- Theo quyết định vòng 1, ghi số ca Node trong `app/` trên Linux và Windows vào Bàn giao ở PR đóng phiếu, sau khi P-C06 và [P-D01 (#27)](https://github.com/nguyenvanhoang0/Lilikan/pull/27) cùng vào `main`.
 - Phiếu kế là **P-B05** khi đủ các phụ thuộc.
-
-### Câu hỏi cho chủ dự án
-
-Phiếu dẫn bộ thử `app/src/lib/samples/workspace.test.js`, hiện ở [PR #27 của P-D01](https://github.com/nguyenvanhoang0/Lilikan/pull/27). Nhánh P-C06 lấy từ `main` tại `5163a8e`, nơi bước `node --test` trong `app/` có 0 ca. Ca nghiệm thu liên nền tảng của bộ thử này để mở đến khi có mã P-D01 trên nhánh CI kiểm.
