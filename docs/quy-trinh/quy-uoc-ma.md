@@ -67,6 +67,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 - **Cấm** (lint ở `Cargo.toml` gốc, CI chặn): `unwrap`, `expect`, `panic!`, `todo!`, `dbg!`, `println!`, `unsafe`. Bộ thử được dùng `unwrap`, `expect`, `panic` (`clippy.toml`).
 - **Bố cục:** mỗi phần một thư mục (`foundation/n1_vault/`) có `mod.rs`; thư mục con theo trách nhiệm (`storage/`). Tệp quá khoảng 400 dòng thì tách.
 - **Bộ thử:** `#[cfg(test)] mod tests` cuối tệp, hoặc `tests.rs` cạnh `mod.rs` khi dài. Mỗi ca nghiệm thu của phiếu có ít nhất một bộ thử, chú thích dòng đầu `// Nghiệm thu P-A01: …`.
+- **Kiểm đầu ra bằng schema** (05/12): đầu ra có JSON Schema (nội dung editor theo schema nút, kết quả adapter mẫu, hợp đồng đọc) được kiểm bằng schema ngay trong bộ thử, cả ở các ca kết hợp thao tác (định dạng qua xuống dòng, dán, nạp lại), không chỉ trên dữ liệu mẫu đầu vào.
 - **Bộ thử chỉ xóa thứ nó tạo** (05/12): mỗi lượt chạy tạo thư mục tạm tên riêng (Rust `tempfile`/helper thư mục tạm của N1, Node `fs.mkdtemp`) và chỉ xóa thư mục đó. Không xóa đệ quy một đường dẫn cố định trong repo. Áp dụng cho cả bộ thử Rust, Node và Playwright.
 - **Mục công khai** (`pub`) có `///` tiếng Việt: làm gì, lỗi trả mã nào, bất biến cần giữ.
 - **Thư viện mới:** khai ở `[workspace.dependencies]`, crate dùng `x.workspace = true`, commit `Cargo.lock` cùng PR, ghi lý do chọn trong mô tả PR. Crate mới khai `[lints] workspace = true`.
