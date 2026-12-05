@@ -1,6 +1,6 @@
 // Bộ extension Tiptap của editor tối thiểu (phiếu P-B04).
-// Chỉ các nút và dấu mà content-schema.json khai: đoạn, tiêu đề, dấu phân cảnh, đậm, nghiêng.
-import type { Extensions } from "@tiptap/core";
+// Chỉ các nút và dấu mà content-schema.json khai: đoạn, tiêu đề, dấu phân cảnh, xuống dòng chủ ý, đậm, nghiêng.
+import { Extension, Node, type Extensions } from "@tiptap/core";
 import Bold from "@tiptap/extension-bold";
 import Document from "@tiptap/extension-document";
 import Heading from "@tiptap/extension-heading";
@@ -9,17 +9,231 @@ import Italic from "@tiptap/extension-italic";
 import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import { UndoRedo } from "@tiptap/extensions";
+import type { Node as PmNode } from "@tiptap/pm/model";
+import {
+  NodeSelection,
+  Plugin,
+  PluginKey,
+  TextSelection,
+  type EditorState,
+  type Transaction,
+} from "@tiptap/pm/state";
 
 // Cấp tiêu đề trong thân chương; tên chương nằm ở dữ liệu Chương, không trong Doc.
 export const HEADING_LEVELS = [2, 3] as const;
 export type HeadingLevel = (typeof HEADING_LEVELS)[number];
 
-// Dấu phân cảnh là nút khối riêng, không phải đường kẻ trang trí: lưu theo nghĩa, hiển thị do CSS.
-export const SceneBreak = HorizontalRule.extend({
-  name: "sceneBreak",
+// Giá trị của thiết lập `ed.scene_break_backspace` trong danh_muc_ma.toml.
+export const SCENE_BREAK_BACKSPACE = ["select", "delete"] as const;
+export type SceneBreakBackspace = (typeof SCENE_BREAK_BACKSPACE)[number];
+export const DEFAULT_SCENE_BREAK_BACKSPACE: SceneBreakBackspace = "select";
+
+// Khối mang ID đoạn (17 §5.3: đoạn giữ ID riêng trong phạm vi Doc).
+const ID_BLOCKS = ["paragraph", "heading"];
+
+// ID mới theo dạng ID của hợp đồng giao tiếp: UUID chữ thường có gạch.
+const newBlockId = (): string => crypto.randomUUID();
+
+// Xuống dòng chủ ý trong đoạn (ED-02), khác đoạn mới. Shift+Enter hoặc Ctrl+Enter.
+export const HardBreak = Node.create({
+  name: "hardBreak",
+  inline: true,
+  group: "inline",
+  selectable: false,
+  linebreakReplacement: true,
+  parseHTML: () => [{ tag: "br" }],
+  renderHTML: () => ["br"],
+  renderText: () => "\n",
+  addKeyboardShortcuts() {
+    const insert = () =>
+      this.editor.commands.insertContent({ type: this.name });
+    return { "Shift-Enter": insert, "Mod-Enter": insert };
+  },
 });
 
-export function createExtensions(): Extensions {
+function idOf(node: PmNode): string | null {
+  const id: unknown = node.attrs.id;
+  return typeof id === "string" && id.length > 0 ? id : null;
+}
+
+// Trả giao dịch cấp ID cho khối chưa có hoặc trùng ID; null khi mọi khối đã có ID không trùng.
+// Khi trùng, khối mang ID đó ở trạng thái trước (theo bản đồ vị trí) giữ ID; bản sao nhận ID mới.
+export function assignBlockIds(
+  transactions: readonly Transaction[],
+  oldState: EditorState | null,
+  newState: EditorState,
+): Transaction | null {
+  const owners = new Map<string, number>();
+  oldState?.doc.descendants((node, pos) => {
+    const id = ID_BLOCKS.includes(node.type.name) ? idOf(node) : null;
+    if (id === null) return;
+    let mapped = pos;
+    for (const tr of transactions) mapped = tr.mapping.map(mapped, 1);
+    owners.set(id, mapped);
+  });
+
+  const blocks: { pos: number; id: string | null }[] = [];
+  newState.doc.descendants((node, pos) => {
+    if (ID_BLOCKS.includes(node.type.name))
+      blocks.push({ pos, id: idOf(node) });
+  });
+
+  const owns = (block: { pos: number; id: string | null }) =>
+    block.id !== null && owners.get(block.id) === block.pos;
+  const used = new Set<string>();
+  for (const block of blocks) if (owns(block) && block.id) used.add(block.id);
+
+  const tr = newState.tr;
+  let changed = false;
+  for (const block of blocks) {
+    if (owns(block)) continue;
+    if (block.id !== null && !used.has(block.id)) {
+      used.add(block.id);
+      continue;
+    }
+    tr.setNodeAttribute(block.pos, "id", newBlockId());
+    changed = true;
+  }
+  return changed ? tr.setMeta("addToHistory", false) : null;
+}
+
+// Giữ `attrs.id` có sẵn và cấp ID cho đoạn mới sau mỗi giao dịch.
+export const BlockId = Extension.create({
+  name: "blockId",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ID_BLOCKS,
+        attributes: {
+          id: {
+            default: null,
+            // Tách đoạn thì phần mới chưa có ID; plugin cấp ngay sau đó.
+            keepOnSplit: false,
+            parseHTML: (element) => element.getAttribute("data-id"),
+            renderHTML: (attributes) =>
+              typeof attributes.id === "string"
+                ? { "data-id": attributes.id }
+                : {},
+          },
+        },
+      },
+    ];
+  },
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("blockId"),
+        appendTransaction: (transactions, oldState, newState) =>
+          transactions.some((tr) => tr.docChanged)
+            ? assignBlockIds(transactions, oldState, newState)
+            : null,
+      }),
+    ];
+  },
+});
+
+export interface SceneBreakOptions {
+  // Đọc giá trị thiết lập lúc bấm phím, để đổi trên editor đang mở mà không dựng lại.
+  backspace: () => SceneBreakBackspace;
+}
+
+// Dấu phân cảnh ngay trước (dir -1) hoặc ngay sau (dir 1) con trỏ đang ở biên đoạn.
+function adjacentSceneBreak(
+  state: EditorState,
+  name: string,
+  dir: -1 | 1,
+): { pos: number; size: number } | null {
+  const { selection } = state;
+  if (!(selection instanceof TextSelection) || !selection.empty) return null;
+  const $pos = selection.$from;
+  if (!$pos.parent.isTextblock) return null;
+  if (dir === -1 && $pos.parentOffset !== 0) return null;
+  if (dir === 1 && $pos.parentOffset !== $pos.parent.content.size) return null;
+  const boundary = dir === -1 ? $pos.before() : $pos.after();
+  const $boundary = state.doc.resolve(boundary);
+  const neighbour = dir === -1 ? $boundary.nodeBefore : $boundary.nodeAfter;
+  if (neighbour?.type.name !== name) return null;
+  return {
+    pos: dir === -1 ? boundary - neighbour.nodeSize : boundary,
+    size: neighbour.nodeSize,
+  };
+}
+
+// Khi dấu phân cảnh đang được chọn, chỗ đặt chữ: đầu đoạn sau, không có thì cuối đoạn trước.
+function textTargetBeside(state: EditorState, name: string): number | null {
+  const { selection } = state;
+  if (
+    !(selection instanceof NodeSelection) ||
+    selection.node.type.name !== name
+  )
+    return null;
+  const after = state.doc.resolve(selection.to).nodeAfter;
+  if (after?.isTextblock) return selection.to + 1;
+  const before = state.doc.resolve(selection.from).nodeBefore;
+  if (before?.isTextblock) return selection.from - 1;
+  return null;
+}
+
+// Dấu phân cảnh là nút khối riêng, không phải đường kẻ trang trí: lưu theo nghĩa, hiển thị do CSS.
+// Backspace đầu đoạn sau và Delete cuối đoạn trước theo `ed.scene_break_backspace` (17 §5.2).
+export const SceneBreak = HorizontalRule.extend<SceneBreakOptions>({
+  name: "sceneBreak",
+  addOptions() {
+    return {
+      ...this.parent?.(),
+      backspace: () => DEFAULT_SCENE_BREAK_BACKSPACE,
+    };
+  },
+  addKeyboardShortcuts() {
+    const handle = (dir: -1 | 1) => () => {
+      const { state, view } = this.editor;
+      const found = adjacentSceneBreak(state, this.name, dir);
+      if (found === null) return false;
+      const tr =
+        this.options.backspace() === "delete"
+          ? state.tr.delete(found.pos, found.pos + found.size)
+          : state.tr.setSelection(NodeSelection.create(state.doc, found.pos));
+      view.dispatch(tr.scrollIntoView());
+      return true;
+    };
+    return { Backspace: handle(-1), Delete: handle(1) };
+  },
+  addProseMirrorPlugins() {
+    const name = this.name;
+    const moveCaret = (state: EditorState) => {
+      const target = textTargetBeside(state, name);
+      return target === null
+        ? null
+        : state.tr.setSelection(TextSelection.create(state.doc, target));
+    };
+    return [
+      new Plugin({
+        key: new PluginKey("sceneBreakTyping"),
+        props: {
+          // Gõ chữ khi dấu đang được chọn: bỏ vùng chọn, chèn chữ vào đoạn kế bên, không thay dấu.
+          handleTextInput(view, _from, _to, text) {
+            const tr = moveCaret(view.state);
+            if (tr === null) return false;
+            view.dispatch(tr.insertText(text));
+            return true;
+          },
+          handleDOMEvents: {
+            // IME bắt đầu soạn khi dấu đang được chọn: đưa con trỏ ra đoạn kế bên trước.
+            compositionstart(view) {
+              const tr = moveCaret(view.state);
+              if (tr !== null) view.dispatch(tr);
+              return false;
+            },
+          },
+        },
+      }),
+    ];
+  },
+});
+
+export function createExtensions(
+  backspace: () => SceneBreakBackspace,
+): Extensions {
   return [
     Document,
     Paragraph,
@@ -27,8 +241,10 @@ export function createExtensions(): Extensions {
     Heading.configure({ levels: [...HEADING_LEVELS] }),
     Bold,
     Italic,
-    SceneBreak,
-    // Độ sâu hoàn tác dùng mặc định của Tiptap: danh mục chưa có tham số (Bàn giao P-B04).
+    HardBreak,
+    SceneBreak.configure({ backspace }),
+    BlockId,
+    // Độ sâu hoàn tác dùng mặc định của Tiptap đến phiếu thanh công cụ (quyết định 05/12).
     UndoRedo,
   ];
 }

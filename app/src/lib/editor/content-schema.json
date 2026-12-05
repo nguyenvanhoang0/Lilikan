@@ -9,28 +9,52 @@
       "required": ["type", "content"],
       "additionalProperties": false,
       "properties": {
-        "type": { "const": "doc" },
+        "type": {
+          "const": "doc"
+        },
         "content": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/block" }
+          "items": {
+            "$ref": "#/$defs/block"
+          }
         }
       }
     },
     "block": {
       "oneOf": [
-        { "$ref": "#/$defs/paragraph" },
-        { "$ref": "#/$defs/heading" },
-        { "$ref": "#/$defs/sceneBreak" }
+        {
+          "$ref": "#/$defs/paragraph"
+        },
+        {
+          "$ref": "#/$defs/heading"
+        },
+        {
+          "$ref": "#/$defs/sceneBreak"
+        }
       ]
     },
     "paragraph": {
       "type": "object",
-      "required": ["type"],
+      "required": ["type", "attrs"],
       "additionalProperties": false,
       "properties": {
-        "type": { "const": "paragraph" },
-        "content": { "$ref": "#/$defs/inline" }
+        "type": {
+          "const": "paragraph"
+        },
+        "attrs": {
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/blockId"
+            }
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/inline"
+        }
       }
     },
     "heading": {
@@ -38,39 +62,70 @@
       "required": ["type", "attrs"],
       "additionalProperties": false,
       "properties": {
-        "type": { "const": "heading" },
+        "type": {
+          "const": "heading"
+        },
         "attrs": {
           "type": "object",
-          "required": ["level"],
+          "required": ["level", "id"],
           "additionalProperties": false,
-          "properties": { "level": { "enum": [2, 3] } }
+          "properties": {
+            "level": {
+              "enum": [2, 3]
+            },
+            "id": {
+              "$ref": "#/$defs/blockId"
+            }
+          }
         },
-        "content": { "$ref": "#/$defs/inline" }
+        "content": {
+          "$ref": "#/$defs/inline"
+        }
       }
     },
     "sceneBreak": {
       "type": "object",
       "required": ["type"],
       "additionalProperties": false,
-      "properties": { "type": { "const": "sceneBreak" } }
+      "properties": {
+        "type": {
+          "const": "sceneBreak"
+        }
+      }
     },
     "inline": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/text" }
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/text"
+          },
+          {
+            "$ref": "#/$defs/hardBreak"
+          }
+        ]
+      }
     },
     "text": {
       "type": "object",
       "required": ["type", "text"],
       "additionalProperties": false,
       "properties": {
-        "type": { "const": "text" },
-        "text": { "type": "string", "minLength": 1 },
+        "type": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
         "marks": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/mark" }
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
         }
       }
     },
@@ -78,7 +133,27 @@
       "type": "object",
       "required": ["type"],
       "additionalProperties": false,
-      "properties": { "type": { "enum": ["bold", "italic"] } }
+      "properties": {
+        "type": {
+          "enum": ["bold", "italic"]
+        }
+      }
+    },
+    "blockId": {
+      "description": "ID đoạn, duy nhất trong Doc, giữ qua các mốc (17 §5.3). Đoạn mới nhận UUID chữ thường có gạch; ID có sẵn giữ nguyên.",
+      "type": "string",
+      "minLength": 1
+    },
+    "hardBreak": {
+      "description": "Xuống dòng chủ ý trong đoạn (ED-02).",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "hardBreak"
+        }
+      }
     }
   }
 }

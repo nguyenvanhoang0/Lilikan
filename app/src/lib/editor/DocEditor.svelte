@@ -6,18 +6,20 @@
     type DocContent,
     type DocEditor,
   } from "./create-editor";
+  import type { SceneBreakBackspace } from "./extensions";
 
   interface Props {
     content?: DocContent;
     label: string;
     lang: string;
+    sceneBreakBackspace?: SceneBreakBackspace;
     onChange?: (content: DocContent) => void;
   }
 
-  let { content, label, lang, onChange }: Props = $props();
+  let { content, label, lang, sceneBreakBackspace, onChange }: Props = $props();
 
   let host: HTMLDivElement;
-  let instance: DocEditor | null = null;
+  let instance = $state<DocEditor | null>(null);
 
   // Nơi dùng (thanh công cụ, luồng lưu) lấy editor để gọi lệnh.
   export function docEditor(): DocEditor | null {
@@ -31,12 +33,25 @@
       content,
       label,
       lang,
+      sceneBreakBackspace,
       onChange: (next) => onChange?.(next),
     });
     return () => {
       instance?.destroy();
       instance = null;
     };
+  });
+
+  // Đổi nhãn, ngôn ngữ, thiết lập thì cập nhật editor đang mở, không dựng lại (17 §5.2).
+  $effect(() => {
+    instance?.setLabel(label);
+  });
+  $effect(() => {
+    instance?.setLang(lang);
+  });
+  $effect(() => {
+    if (sceneBreakBackspace)
+      instance?.setSceneBreakBackspace(sceneBreakBackspace);
   });
 </script>
 
