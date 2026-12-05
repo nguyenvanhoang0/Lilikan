@@ -1,6 +1,6 @@
 # P-A01 · Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0
 
-- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-C03](P-C03-bo-ghi-phien.md), [P-C05](P-C05-bo-ghi-chan-doan.md)
 
 ## Mục tiêu

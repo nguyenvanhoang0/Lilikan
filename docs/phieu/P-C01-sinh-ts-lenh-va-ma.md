@@ -1,6 +1,6 @@
 # P-C01 · Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML
 
-- **Làn** C · **Bước** 0 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** 0 · **Cỡ** S · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
