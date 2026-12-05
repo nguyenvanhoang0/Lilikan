@@ -29,15 +29,15 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 
-- [ ] Dữ liệu mẫu JSON theo kiểu thật
-- [ ] Adapter mẫu cho Thư viện và Studio
-- [ ] Đối chiếu ID với `du_lieu_mau/workspace.sql`
+- [x] Dữ liệu mẫu JSON theo kiểu thật
+- [x] Adapter mẫu cho Thư viện và Studio
+- [x] Đối chiếu ID với `du_lieu_mau/workspace.sql`
 
 ## Nghiệm thu
 
-- [ ] Mỗi trường hợp trong 15 §5 có ít nhất một mục
-- [ ] ID dạng UUID, trùng với dữ liệu mẫu SQLite khi cùng đối tượng
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Mỗi trường hợp trong 15 §5 có ít nhất một mục
+- [x] ID dạng UUID, trùng với dữ liệu mẫu SQLite khi cùng đối tượng
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 

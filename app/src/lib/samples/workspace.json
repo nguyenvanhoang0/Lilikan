@@ -1,0 +1,118 @@
+{
+  "library_id": "00000000-0000-0000-0000-000000000001",
+  "library_context_id": "00000000-0000-0000-0000-000000000002",
+  "stories": [
+    {
+      "story_id": "00000000-0000-0000-0000-000000000010",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "title": "Mùa gió chướng",
+      "description": null,
+      "cover_asset_id": "00000000-0000-0000-0000-000000000018"
+    },
+    {
+      "story_id": "c6429ee8-9ad8-42f9-8bba-6fcad040f426",
+      "context_id": "36942374-2527-4b76-bc7f-200c5c6655c5",
+      "title": "Những lá thư gửi từ Bến Gió sau mùa nước lớn, qua những con đường làng chưa một lần hiện trên bản đồ",
+      "description": null,
+      "cover_asset_id": null
+    }
+  ],
+  "volumes": [
+    {
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "story_id": "00000000-0000-0000-0000-000000000010",
+      "title": "Quyển 2"
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
+      "story_id": "00000000-0000-0000-0000-000000000010",
+      "volume_id": null,
+      "doc_id": null,
+      "title": "Bên kia mùa nước lớn"
+    },
+    {
+      "chapter_id": "00000000-0000-0000-0000-000000000013",
+      "story_id": "00000000-0000-0000-0000-000000000010",
+      "volume_id": "00000000-0000-0000-0000-000000000012",
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "title": "Cầu Bến Gió"
+    }
+  ],
+  "docs": [
+    {
+      "doc_id": "00000000-0000-0000-0000-000000000014",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "title": "Cầu Bến Gió",
+      "language_tag": "vi",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Hạnh nghe tiếng mái chèo chạm thành ghe ở Bến Gió."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "At Wind Wharf, Hạnh heard an oar tap the side of the boat."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "cfc0639d-8f04-434d-b515-0f73c2e09bdf",
+      "context_id": "00000000-0000-0000-0000-000000000002",
+      "title": "Ghi chép về Bến Gió",
+      "language_tag": "vi",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Bến Gió vào sáng sớm. The wharf before sunrise."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "asset_items": [
+    {
+      "asset_id": "00000000-0000-0000-0000-000000000018",
+      "display_name": "Bìa"
+    }
+  ],
+  "scope_shared_refs": [
+    {
+      "using_scope_id": "00000000-0000-0000-0000-000000000010",
+      "object_id": "cfc0639d-8f04-434d-b515-0f73c2e09bdf",
+      "object_kind": "doc"
+    }
+  ],
+  "review_queue": [
+    {
+      "item_id": "00000000-0000-0000-0000-0000000000e8",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "source_part": "m05_cal",
+      "item_kind": "scene_missing_time",
+      "target_id": "00000000-0000-0000-0000-000000000026",
+      "target_kind": "tl_scene"
+    }
+  ]
+}
