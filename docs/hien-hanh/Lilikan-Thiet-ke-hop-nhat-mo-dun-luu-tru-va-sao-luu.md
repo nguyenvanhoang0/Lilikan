@@ -402,6 +402,7 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 - Số từ theo ngày dùng ngày địa phương lúc thao tác (quy ước công bố cho chỉ số này).
 - Cặp viết tích cực ở quy tắc bản 1 gồm gõ và xóa; thêm loại khác bằng `rule_version` mới.
 - Mã nguồn, vùng, loại hoạt động và lý do chốt khai ở `danh_muc_ma.toml` mục N6.
+- Khoảng chưa đo lưu ở `act_unmeasured` (mốc đầu, mốc cuối rỗng khi đang tắt, độ lệch, lý do, phạm vi theo chuỗi cấu hình), đọc được cả khi kho chưa có phiên. Dòng đếm `act_counts` mang phạm vi lúc làm; rỗng nghĩa là theo phạm vi của phiên. Migration `journal/nen/0002` (C03-4, C03-6).
 
 <a id="ra-noi-dung-va-do-phu"></a>
 

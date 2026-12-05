@@ -257,3 +257,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }
 "journal.in_backup" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Đưa nhật ký vào bản sao lưu kho" }
 "journey.streak" = { chu = "m08_journey", kieu = "bool", mac_dinh = false, ten = "Chuỗi ngày" }
+
+[journal_gap_reason]
+# act_unmeasured.reason_code (journal/nen/0002): lý do một khoảng không được đo
+recording_off = { ten = "Tác giả tắt ghi hoạt động tại phạm vi này" }

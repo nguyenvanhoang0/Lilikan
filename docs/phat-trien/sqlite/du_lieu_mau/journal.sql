@@ -7,7 +7,7 @@ INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms,
          X'00000000000000000000000000000010', X'00000000000000000000000000000014');
 INSERT INTO act_spans VALUES (X'000000000000000000000000000000B1', 1, 1000, 600000, 590000, 420, 'editor', 'typing',
                               X'00000000000000000000000000000010', X'00000000000000000000000000000014');
-INSERT INTO act_counts VALUES (X'000000000000000000000000000000B1', 1, 1, '2026-12-02', 'typing', 412, 37, 1, X'00000000000000000000000000000014', NULL);
+INSERT INTO act_counts (session_id, batch_seq, item_no, day, txn_kind, added, removed, rule_version, doc_id, version_id) VALUES (X'000000000000000000000000000000B1', 1, 1, '2026-12-02', 'typing', 412, 37, 1, X'00000000000000000000000000000014', NULL);
 INSERT INTO act_daily_totals (day, scope_kind, active_min, words_added, words_removed, sessions, hour_hist, rule_version)
  VALUES ('2026-12-02', 'all', 31, 412, 37, 1, '[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,0,0,0]', 1);
 INSERT INTO journey_prefs (singleton, updated_utc_ms) VALUES (1, 1);
