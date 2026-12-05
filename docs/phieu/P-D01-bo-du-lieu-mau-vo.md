@@ -1,6 +1,6 @@
 # P-D01 · Bộ dữ liệu mẫu cho vỏ và gallery
 
-- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-B01](P-B01-dung-vo-tauri-svelte.md) (cần `tsconfig`, `svelte-check` để kiểm kiểu adapter mẫu) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
@@ -45,4 +45,13 @@ Không viết màn hình.
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit mã `ac7faa9`.
+- Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (47 ca).
+- Đạt `python3 docs/phat-trien/sqlite/kiem_tra.py` (1858 mục), `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` (211 mục), `python3 tools/check_boundaries.py` (97 mục) và `python3 tools/check_generated_ts.py`.
+- Đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và `node --test src/lib/samples/workspace.test.js` (3 ca) trong `app/`.
+- Phiếu kế [P-B03](P-B03-vo-app-thu-vien.md), khi đủ P-B06 và P-B07.
+- Hạn mức đã dùng chưa có số đo.
+
+### Câu hỏi cho chủ dự án
+
+- **15 §5 · Kiểu adapter:** Wrapper của `lib_shelf_list`, `lib_story_get`, `lib_chapter_list` và `ed_doc_open` đang chờ ts-rs sinh kiểu yêu cầu và kết quả. P-D01 dùng kiểu ID và lỗi đã sinh, cùng kiểu đọc cục bộ trong `samples/`. Khi có kiểu thật, P-B03 nên ánh xạ sang kiểu đọc của vỏ hay để vỏ dùng trực tiếp kiểu sinh?
