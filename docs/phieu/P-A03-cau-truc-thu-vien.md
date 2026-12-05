@@ -1,6 +1,6 @@
 # P-A03 · Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu

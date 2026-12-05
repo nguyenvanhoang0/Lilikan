@@ -1,6 +1,6 @@
 # P-A02 · Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến
 
-- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A06](P-A06-viec-nen-va-anh.md), [P-C02](P-C02-cau-hinh-theo-pham-vi.md)
 
 ## Mục tiêu
