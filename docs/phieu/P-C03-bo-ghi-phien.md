@@ -39,7 +39,7 @@ Tích lũy trong bộ nhớ, ghi theo lô; khóa lô ổn định khi ghi lại.
 - [x] Phiên qua nửa đêm tính đúng ngày bắt đầu
 - [x] Rảnh quá 15 phút khép phiên
 - [x] Dán và undo không tính là gõ
-- [ ] Tắt ghi: khoảng tắt là chưa đo (C03-4 còn thiếu dấu vết bền)
+- [x] Tắt ghi: lưu khoảng chưa đo theo phạm vi, đọc được cả khi kho chưa có phiên
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
@@ -48,11 +48,24 @@ Không làm màn hình Hành trình viết.
 
 ## Bàn giao
 
-- Commit triển khai sau rebase `eb4a979`, commit sửa duyệt vòng 1 `3a8b098`.
-- Kiểm cục bộ đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` (63 bài đạt, hai ca schema chạy riêng).
-- Kiểm dữ liệu và mã sinh đạt `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_boundaries.py` và `tools/check_generated_ts.py`.
+- Sau rebase lên `f676342`, commit triển khai là `b1c1ddd`, sửa duyệt vòng 1 là `ddbf944` và sửa duyệt vòng 2 là `9d193c5`. Schema journal 0002 đã có trên `main` qua [PR #35](https://github.com/nguyenvanhoang0/Lilikan/pull/35).
+- Kiểm Rust toàn workspace trên Linux đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test` (84 ca đạt, 0 bỏ qua). Mã TypeScript sinh lại khớp bản đã commit.
+- Kiểm dữ liệu và mã sinh đạt `kiem_tra.py` (1.860 ca), `kiem_hop_dong.py` (211 ca), `tools/check_boundaries.py` (105 ca) và `tools/check_generated_ts.py`.
 - Kiểm giao diện đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và `pnpm run build`.
+- **P-B05** nhận phần nối tín hiệu, lịch ghi/dọn và ca nghiệm thu khi tắt M8. P-C02 cấp `journal.enabled` hiệu lực. Bên nối truyền cờ hiệu lực cùng từng tín hiệu và báo ngay qua `tick` khi giá trị của phạm vi đang hoạt động đổi. Để lưu lịch sử tắt/bật, gọi `observe_recording_setting` với phạm vi cấu hình thực sự đổi (Thư viện, Truyện hoặc Quyển), kể cả khi chưa có phiên. Khi mở lại kho, gửi trạng thái cấu hình hiện tại để chốt khoảng còn mở nếu phạm vi đã bật.
 - Phiếu kế có thể nhận là **P-C05**, đang `san_sang` độc lập với P-C03.
+
+### Bất biến và hồi quy khi sửa duyệt vòng 2
+
+| Mục | Bất biến | Bộ thử |
+|---|---|---|
+| C03-4 | Mỗi phạm vi đang tắt có một khoảng mở. Bật lại chốt chính khoảng đó. Kho chưa có phiên vẫn đọc được lịch sử, còn giao dịch bị tắt không góp số đếm hay thời lượng. | `review_disabled_gap_survives_reopening_an_empty_journal` |
+| C03-4 | Hai phạm vi có lịch sử độc lập. Kho mở lại và lô ghi thử lại giữ cùng khóa khoảng. | `unmeasured_gaps_resume_by_scope_after_reopening_and_retry` |
+| C03-5 | Phiên viết và phiên sử dụng còn mở được khép theo mốc bền muộn nhất. Nếu chỉ có ngày của dòng đếm, đầu ngày theo độ lệch lúc ghi là cận dưới. Dấu `interrupted_estimated` và các mốc bền chính xác vẫn được giữ. | `review_reopening_uses_the_last_durable_count_day` (UTC+00 và UTC+07), cùng ca phục hồi theo quãng của vòng 1 |
+| C03-6 | Phạm vi theo dòng đếm. Dòng cũ rỗng dùng phạm vi phiên. Chuyển Truyện giữ một ID phiên và mỗi giao dịch chỉ cộng một lần vào tổng Thư viện. | `review_count_detail_retains_the_story_at_the_edit` |
+
+- Trước bản sửa, `cargo test -q --locked -p lilikan-core review_` cho 3 ca đỏ và 5 ca xanh trên nhánh vừa rebase. Ba ca đỏ xác nhận sai phạm vi dòng đếm, thiếu khoảng chưa đo và khép phiên vào ngày trước. Sau sửa, cả 8 ca đều xanh, không ca nào bị bỏ qua. `cargo test -q --locked -p lilikan-core unmeasured_gaps` đạt ca thử lại lô.
+- Theo [quyết định vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/23#issuecomment-7435553831) và [MHT-04](../quy-trinh/mien-ho-tro.md), sai lệch 1 phút giữa các ô giờ trong ca lệch 1 ms thuộc dung sai. Giữ nội suy theo UTC và phân bổ phần dư lớn nhất. Việc giữ độ lệch sau khi gộp vẫn ở mức Nên sửa.
 
 ### Bất biến khi sửa duyệt vòng 1
 
@@ -81,8 +94,7 @@ Không làm màn hình Hành trình viết.
 - N6 tiếp tục giữ tổng ngày. Ngày số từ là ngày địa phương của giao dịch. Gõ và xóa đủ điều kiện ở quy tắc bản 1. Hạn 3/12 tháng tính tại đầu ngày địa phương, lùi về cuối tháng đích khi cần. Bài thử kiểm cả cutoff đúng nửa đêm và tháng ngắn hơn.
 - Danh mục `[n6.journal]` nằm trong `danh_muc_ma.toml` theo quyết định Q7. `codes.ts` được sinh lại để cập nhật SHA-256 của nguồn. Bốn ngưỡng Rust vẫn được đối chiếu với `[phien]` trong bài thử, còn lựa chọn giữ mặc định được kiểm qua đường dọn quãng.
 
-### Câu hỏi cho chủ dự án
+### Câu hỏi cho chủ dự án đã chốt
 
-1. **C03-4.** Chọn cách lưu bền khoảng tắt ghi cho kho chưa có phiên. DDL v0 chỉ cho phép phiên `usage` và `writing`; cần quyết định schema trước khi thêm migration.
-2. **C03-6.** Chốt cách lưu phạm vi từng giao dịch trong chi tiết đếm. Cần trường riêng để giữ Truyện lúc thao tác mà vẫn giữ một ID phiên viết.
-3. **Tích hợp.** P-C02 nhận việc trả cấu hình hiệu lực. Đề nghị giao điểm nối các tín hiệu biên tập, lịch ghi lô, dọn quãng và ca kiểm ghi khi tắt M8 cho P-B05. Phạm vi hiện ghi của P-B05 chưa có ca này.
+1. **C03-4 và C03-6.** Chủ dự án chọn bảng `act_unmeasured` và hai cột phạm vi cho phép rỗng trên `act_counts`. [Quyết định schema](https://github.com/nguyenvanhoang0/Lilikan/pull/23#issuecomment-7435867496)
+2. **Tích hợp.** Chủ dự án giao cho P-B05. [Quyết định tích hợp](https://github.com/nguyenvanhoang0/Lilikan/pull/23#issuecomment-7435553831)
