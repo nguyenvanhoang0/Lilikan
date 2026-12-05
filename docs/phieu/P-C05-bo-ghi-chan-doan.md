@@ -1,6 +1,6 @@
 # P-C05 · Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02
 
-- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
@@ -25,6 +25,9 @@ N6 ghi `diag_runs` (một dòng mỗi tiến trình app, các mốc sẵn sàng,
 ## Dữ liệu
 
 Ghi theo cụm ngoài giao dịch nghiệp vụ, hàng đợi có giới hạn; đầy hoặc lỗi thì bỏ mẫu và đánh dấu thiếu, không làm chậm luồng viết. Không ghi văn bản, tên, đường dẫn, ID nghiệp vụ. Hạn giữ và trần đọc từ `[chan_doan]`.
+
+## Miền hỗ trợ
+Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 

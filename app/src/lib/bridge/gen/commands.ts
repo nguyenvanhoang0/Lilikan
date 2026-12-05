@@ -1,0 +1,290 @@
+// Sinh bởi tools/gen_ts.py. Không sửa tay.
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 93abfa029d1d2b701fd78594c21403520f99a833f429fd2ac652f9f2f506c454
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 9247349c3b16e084691e6052a1bccd1b09eeace2955ab3bb3010bac9266ef300
+
+import { invoke } from "@tauri-apps/api/core";
+import type { AppError } from "../../types/gen/AppError";
+import type { FieldError } from "../../types/gen/FieldError";
+import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
+import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
+
+type CfgDiagMarkReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgDiagMarkRes = unknown; // Chờ ts-rs sinh kiểu.
+type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
+type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgLocalGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type CfgLocalSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgLocalSetRes = unknown; // Chờ ts-rs sinh kiểu.
+type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
+type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocOpenReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocOpenRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocSaveReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdDocSaveRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdResumeGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdResumeGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type EdResumeSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type EdResumeSetRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterMoveReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibChapterMoveRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibShelfListReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibShelfListRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibStoryCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibStoryCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibStoryGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibStoryGetRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeDeleteReq = unknown; // Chờ ts-rs sinh kiểu.
+type LibVolumeDeleteRes = unknown; // Chờ ts-rs sinh kiểu.
+type SearchQueryReq = unknown; // Chờ ts-rs sinh kiểu.
+type SearchQueryRes = unknown; // Chờ ts-rs sinh kiểu.
+type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.
+type SearchStatusRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupNowReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupNowRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultExportReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultExportRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultImportRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultOpenReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultOpenRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
+type VerCompareReq = unknown; // Chờ ts-rs sinh kiểu.
+type VerCompareRes = unknown; // Chờ ts-rs sinh kiểu.
+type VerCreateReq = unknown; // Chờ ts-rs sinh kiểu.
+type VerCreateRes = unknown; // Chờ ts-rs sinh kiểu.
+type VerListReq = unknown; // Chờ ts-rs sinh kiểu.
+type VerListRes = unknown; // Chờ ts-rs sinh kiểu.
+type VerRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
+type VerRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
+type VerSetMainReq = unknown; // Chờ ts-rs sinh kiểu.
+type VerSetMainRes = unknown; // Chờ ts-rs sinh kiểu.
+
+function isFieldError(field: unknown): field is FieldError {
+  return (
+    typeof field === "object" &&
+    field !== null &&
+    "field" in field &&
+    typeof field.field === "string" &&
+    "reason_key" in field &&
+    typeof field.reason_key === "string"
+  );
+}
+
+// MHT-03: giá trị lỗi IPC phải khớp danh mục, kể cả cờ thử lại.
+export function isAppError(error: unknown): error is AppError {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    Object.prototype.hasOwnProperty.call(ERROR_RETRY, error.code) &&
+    "retry" in error &&
+    error.retry === ERROR_RETRY[error.code as keyof typeof ERROR_RETRY] &&
+    "detail" in error &&
+    (error.detail === null || typeof error.detail === "string") &&
+    "fields" in error &&
+    (error.fields === null ||
+      (Array.isArray(error.fields) && Array.from(error.fields).every(isFieldError)))
+  );
+}
+
+function throwAppError(error: unknown): never {
+  if (isAppError(error)) throw error;
+
+  // Lỗi vận chuyển IPC có thể là chuỗi hoặc đối tượng ngoài hợp đồng.
+  throw {
+    code: ERROR_CODE["internal.bug"],
+    retry: ERROR_RETRY["internal.bug"],
+    detail: error instanceof Error ? error.message : typeof error === "string" ? error : null,
+    fields: null,
+  } satisfies AppError;
+}
+
+export function cfgDiagMark(req: CfgDiagMarkReq): Promise<CfgDiagMarkRes> {
+  return invoke<CfgDiagMarkRes>("cfg_diag_mark", { req }).catch(throwAppError);
+}
+
+export function cfgKitApply(req: CfgKitApplyReq): Promise<CfgKitApplyRes> {
+  return invoke<CfgKitApplyRes>("cfg_kit_apply", { req }).catch(throwAppError);
+}
+
+export function cfgLocalGet(req: CfgLocalGetReq): Promise<CfgLocalGetRes> {
+  return invoke<CfgLocalGetRes>("cfg_local_get", { req }).catch(throwAppError);
+}
+
+export function cfgLocalSet(req: CfgLocalSetReq): Promise<CfgLocalSetRes> {
+  return invoke<CfgLocalSetRes>("cfg_local_set", { req }).catch(throwAppError);
+}
+
+export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
+  return invoke<CfgModuleSetRes>("cfg_module_set", { req }).catch(throwAppError);
+}
+
+export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
+  return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
+}
+
+export function edDocCreate(req: EdDocCreateReq): Promise<EdDocCreateRes> {
+  return invoke<EdDocCreateRes>("ed_doc_create", { req }).catch(throwAppError);
+}
+
+export function edDocOpen(req: EdDocOpenReq): Promise<EdDocOpenRes> {
+  return invoke<EdDocOpenRes>("ed_doc_open", { req }).catch(throwAppError);
+}
+
+export function edDocSave(req: EdDocSaveReq): Promise<EdDocSaveRes> {
+  return invoke<EdDocSaveRes>("ed_doc_save", { req }).catch(throwAppError);
+}
+
+export function edNoteAdd(req: EdNoteAddReq): Promise<EdNoteAddRes> {
+  return invoke<EdNoteAddRes>("ed_note_add", { req }).catch(throwAppError);
+}
+
+export function edResumeGet(req: EdResumeGetReq): Promise<EdResumeGetRes> {
+  return invoke<EdResumeGetRes>("ed_resume_get", { req }).catch(throwAppError);
+}
+
+export function edResumeSet(req: EdResumeSetReq): Promise<EdResumeSetRes> {
+  return invoke<EdResumeSetRes>("ed_resume_set", { req }).catch(throwAppError);
+}
+
+export function libChapterCreate(req: LibChapterCreateReq): Promise<LibChapterCreateRes> {
+  return invoke<LibChapterCreateRes>("lib_chapter_create", { req }).catch(throwAppError);
+}
+
+export function libChapterList(req: LibChapterListReq): Promise<LibChapterListRes> {
+  return invoke<LibChapterListRes>("lib_chapter_list", { req }).catch(throwAppError);
+}
+
+export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRes> {
+  return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
+}
+
+export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftToChapterRes> {
+  return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
+}
+
+export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {
+  return invoke<LibReviewListRes>("lib_review_list", { req }).catch(throwAppError);
+}
+
+export function libReviewResolve(req: LibReviewResolveReq): Promise<LibReviewResolveRes> {
+  return invoke<LibReviewResolveRes>("lib_review_resolve", { req }).catch(throwAppError);
+}
+
+export function libShelfList(req: LibShelfListReq): Promise<LibShelfListRes> {
+  return invoke<LibShelfListRes>("lib_shelf_list", { req }).catch(throwAppError);
+}
+
+export function libStoryCreate(req: LibStoryCreateReq): Promise<LibStoryCreateRes> {
+  return invoke<LibStoryCreateRes>("lib_story_create", { req }).catch(throwAppError);
+}
+
+export function libStoryGet(req: LibStoryGetReq): Promise<LibStoryGetRes> {
+  return invoke<LibStoryGetRes>("lib_story_get", { req }).catch(throwAppError);
+}
+
+export function libStoryUpdate(req: LibStoryUpdateReq): Promise<LibStoryUpdateRes> {
+  return invoke<LibStoryUpdateRes>("lib_story_update", { req }).catch(throwAppError);
+}
+
+export function libVolumeCreate(req: LibVolumeCreateReq): Promise<LibVolumeCreateRes> {
+  return invoke<LibVolumeCreateRes>("lib_volume_create", { req }).catch(throwAppError);
+}
+
+export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDeleteRes> {
+  return invoke<LibVolumeDeleteRes>("lib_volume_delete", { req }).catch(throwAppError);
+}
+
+export function searchQuery(req: SearchQueryReq): Promise<SearchQueryRes> {
+  return invoke<SearchQueryRes>("search_query", { req }).catch(throwAppError);
+}
+
+export function searchStatus(req: SearchStatusReq): Promise<SearchStatusRes> {
+  return invoke<SearchStatusRes>("search_status", { req }).catch(throwAppError);
+}
+
+export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
+  return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultBackupNow(req: VaultBackupNowReq): Promise<VaultBackupNowRes> {
+  return invoke<VaultBackupNowRes>("vault_backup_now", { req }).catch(throwAppError);
+}
+
+export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {
+  return invoke<VaultExportRes>("vault_export", { req }).catch(throwAppError);
+}
+
+export function vaultImport(req: VaultImportReq): Promise<VaultImportRes> {
+  return invoke<VaultImportRes>("vault_import", { req }).catch(throwAppError);
+}
+
+export function vaultJobStatus(req: VaultJobStatusReq): Promise<VaultJobStatusRes> {
+  return invoke<VaultJobStatusRes>("vault_job_status", { req }).catch(throwAppError);
+}
+
+export function vaultOpen(req: VaultOpenReq): Promise<VaultOpenRes> {
+  return invoke<VaultOpenRes>("vault_open", { req }).catch(throwAppError);
+}
+
+export function vaultRebuildFolder(req: VaultRebuildFolderReq): Promise<VaultRebuildFolderRes> {
+  return invoke<VaultRebuildFolderRes>("vault_rebuild_folder", { req }).catch(throwAppError);
+}
+
+export function vaultRestore(req: VaultRestoreReq): Promise<VaultRestoreRes> {
+  return invoke<VaultRestoreRes>("vault_restore", { req }).catch(throwAppError);
+}
+
+export function vaultStatus(req: VaultStatusReq): Promise<VaultStatusRes> {
+  return invoke<VaultStatusRes>("vault_status", { req }).catch(throwAppError);
+}
+
+export function verCompare(req: VerCompareReq): Promise<VerCompareRes> {
+  return invoke<VerCompareRes>("ver_compare", { req }).catch(throwAppError);
+}
+
+export function verCreate(req: VerCreateReq): Promise<VerCreateRes> {
+  return invoke<VerCreateRes>("ver_create", { req }).catch(throwAppError);
+}
+
+export function verList(req: VerListReq): Promise<VerListRes> {
+  return invoke<VerListRes>("ver_list", { req }).catch(throwAppError);
+}
+
+export function verRestore(req: VerRestoreReq): Promise<VerRestoreRes> {
+  return invoke<VerRestoreRes>("ver_restore", { req }).catch(throwAppError);
+}
+
+export function verSetMain(req: VerSetMainReq): Promise<VerSetMainRes> {
+  return invoke<VerSetMainRes>("ver_set_main", { req }).catch(throwAppError);
+}

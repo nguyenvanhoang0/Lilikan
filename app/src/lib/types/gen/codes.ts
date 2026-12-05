@@ -1,0 +1,171 @@
+// Sinh bởi tools/gen_ts.py. Không sửa tay.
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 65d4265f6bc29c4cb0411b83e1e748bf6e12e22dc9f91af0337c1d12899ed659
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 9247349c3b16e084691e6052a1bccd1b09eeace2955ab3bb3010bac9266ef300
+
+export const KIND = {
+  "asset": "asset",
+  "cal_calendar": "cal_calendar",
+  "cal_event": "cal_event",
+  "chapter": "chapter",
+  "context": "context",
+  "doc": "doc",
+  "doc_version": "doc_version",
+  "idea": "idea",
+  "library": "library",
+  "prop_proposition": "prop_proposition",
+  "pub_target": "pub_target",
+  "rel_rank_system": "rel_rank_system",
+  "rel_relation": "rel_relation",
+  "rel_skill_tree": "rel_skill_tree",
+  "rel_type": "rel_type",
+  "story": "story",
+  "tl_scene": "tl_scene",
+  "volume": "volume",
+  "wiki_profile": "wiki_profile"
+} as const;
+
+export const OPEN_KIND = {
+  "asset_use": {
+    "cover": "cover",
+    "icon": "icon",
+    "map_asset": "map_asset",
+    "moodboard": "moodboard",
+    "place_map": "place_map",
+    "portrait": "portrait",
+    "reference": "reference",
+    "scene_art": "scene_art"
+  },
+  "cal_recurring": {
+    "birth": "birth",
+    "death": "death",
+    "festival": "festival",
+    "other": "other"
+  },
+  "chapter_note": {
+    "beta_read": "beta_read",
+    "feedback": "feedback",
+    "note": "note"
+  },
+  "import_source": {
+    "docx": "docx",
+    "md": "md",
+    "package": "package",
+    "txt": "txt",
+    "vault": "vault"
+  },
+  "route_node": {
+    "chapter": "chapter",
+    "choice": "choice",
+    "ending": "ending",
+    "scene": "scene"
+  },
+  "tl_lane": {
+    "pov": "pov",
+    "subject": "subject",
+    "thread": "thread"
+  },
+  "tr_context_item": {
+    "free": "free",
+    "profile": "profile",
+    "scene_note": "scene_note",
+    "term": "term"
+  }
+} as const;
+
+export const EVENT_KIND = {
+  "asset.replaced": "asset.replaced",
+  "cal.calendar_changed": "cal.calendar_changed",
+  "cal.time_changed": "cal.time_changed",
+  "doc.main_changed": "doc.main_changed",
+  "doc.saved": "doc.saved",
+  "import.completed": "import.completed",
+  "object.archived": "object.archived",
+  "object.purged": "object.purged",
+  "object.restored": "object.restored",
+  "scope.level_changed": "scope.level_changed",
+  "structure.moved": "structure.moved",
+  "tl.order_changed": "tl.order_changed",
+  "tl.scene_changed": "tl.scene_changed",
+  "wiki.profile_changed": "wiki.profile_changed",
+  "wiki.profile_merged": "wiki.profile_merged"
+} as const;
+
+export const SETTING_KEY = {
+  "local": {
+    "ed.frame_actions": "ed.frame_actions",
+    "ed.quick_open_target": "ed.quick_open_target",
+    "ed.restore_tabs": "ed.restore_tabs",
+    "journal.enabled": "journal.enabled",
+    "journal.in_backup": "journal.in_backup",
+    "journal.span_retention": "journal.span_retention",
+    "journey.streak": "journey.streak",
+    "lib.page_size": "lib.page_size",
+    "ui.lang": "ui.lang",
+    "ui.layout_style": "ui.layout_style",
+    "ui.navbar_size": "ui.navbar_size",
+    "ui.paper_chapter_pos": "ui.paper_chapter_pos",
+    "ui.paper_lined": "ui.paper_lined",
+    "ui.paper_margin": "ui.paper_margin",
+    "ui.theme": "ui.theme"
+  },
+  "scope": {
+    "cal.default_calendar": "cal.default_calendar",
+    "check.background": "check.background",
+    "lang.default": "lang.default",
+    "prop.hide_orphans_on_delete": "prop.hide_orphans_on_delete",
+    "tl.color_layer": "tl.color_layer",
+    "ver.main_auto": "ver.main_auto",
+    "wiki.review_after_chapter": "wiki.review_after_chapter",
+    "wiki.suggest": "wiki.suggest"
+  }
+} as const;
+
+export const ERROR_CODE = {
+  "conflict.edit_rights": "conflict.edit_rights",
+  "conflict.stale": "conflict.stale",
+  "conflict.state": "conflict.state",
+  "contract.provider_off": "contract.provider_off",
+  "contract.version": "contract.version",
+  "db.busy": "db.busy",
+  "db.disk_full": "db.disk_full",
+  "db.integrity": "db.integrity",
+  "input.invalid": "input.invalid",
+  "input.too_large": "input.too_large",
+  "internal.bug": "internal.bug",
+  "io.permission": "io.permission",
+  "io.unreadable": "io.unreadable",
+  "module.off": "module.off",
+  "notfound.archived": "notfound.archived",
+  "notfound.object": "notfound.object",
+  "op.cancelled": "op.cancelled",
+  "op.timeout": "op.timeout",
+  "vault.format_newer": "vault.format_newer",
+  "vault.locked": "vault.locked",
+  "vault.not_found": "vault.not_found",
+  "vault.read_only": "vault.read_only"
+} as const;
+
+export const ERROR_RETRY = {
+  "conflict.edit_rights": false,
+  "conflict.stale": false,
+  "conflict.state": false,
+  "contract.provider_off": false,
+  "contract.version": false,
+  "db.busy": true,
+  "db.disk_full": true,
+  "db.integrity": false,
+  "input.invalid": false,
+  "input.too_large": false,
+  "internal.bug": false,
+  "io.permission": false,
+  "io.unreadable": false,
+  "module.off": false,
+  "notfound.archived": false,
+  "notfound.object": false,
+  "op.cancelled": true,
+  "op.timeout": true,
+  "vault.format_newer": false,
+  "vault.locked": true,
+  "vault.not_found": false,
+  "vault.read_only": false
+} as const;

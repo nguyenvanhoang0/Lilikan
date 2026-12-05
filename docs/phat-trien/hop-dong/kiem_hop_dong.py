@@ -8,7 +8,8 @@ Ca kiểm
   HD-LENH  lenh_nen_v0.toml: tên lệnh đúng dạng, tiền tố trỏ phần có trong danh mục, loại và bước hợp lệ
   HD-DOC   doc/*.toml: chủ và sự kiện có trong danh mục; mọi cột nguồn có trong DDL v0; kiểu kết quả có trong schema
   HD-GIA   gia/*.json: tham số khớp định nghĩa, kết quả đạt schema
-  HD-SO    json/*.schema.json: mọi trường integer có minimum và maximum trong ±(2^53 - 1); cận nhận, vượt cận bị từ chối
+  HD-SO    json/*.schema.json: mọi trường integer có minimum và maximum trong ±(2^53 - 1); cận nhận, vượt cận bị từ chối;
+           kiểu integer chặt: dạng 1.0 bị từ chối, bản giả (HD-GIA) phải viết số nguyên dạng chính tắc (không -0)
   HD-THAM  truy vấn tham chiếu trên dữ liệu mẫu của DDL v0 cho ra đúng bản giả (trừ phương thức cần lõi: narrative order
            theo vị trí chữ, quy đổi lịch)
 Bản giả là đầu vào của bên đọc khi bên cung cấp chưa làm xong; lõi thật phải trả đúng các ca này trên dữ liệu mẫu.
@@ -20,11 +21,30 @@ SQL = os.path.join(os.path.dirname(GOC), 'sqlite')
 sys.path.insert(0, SQL)
 import kiem_tra as kt  # noqa: E402
 import bo_dau  # noqa: E402
-from jsonschema import Draft202012Validator  # noqa: E402
+from jsonschema import Draft202012Validator, validators  # noqa: E402
 from referencing import Registry, Resource  # noqa: E402
 
 HIEN = {'toast', 'inline', 'dialog', 'banner'}
 SO_TOI_DA = 2 ** 53 - 1  # TypeScript dùng number (Hợp đồng giao tiếp §3, MHT-01)
+
+# MHT-01: số nguyên viết dạng nguyên. JSON Schema coi 1.0 là integer; bộ kiểm thì không.
+ChatValidator = validators.extend(
+    Draft202012Validator,
+    type_checker=Draft202012Validator.TYPE_CHECKER.redefine(
+        'integer', lambda _, x: isinstance(x, int) and not isinstance(x, bool)),
+)
+
+
+def doc_gia(duong_dan):
+    """Đọc bản giả, trả (dữ liệu, các token số nguyên không chính tắc). JSON cho phép -0; JSON.stringify không tạo ra."""
+    la = []
+
+    def so_nguyen(token):
+        if token == '-0':
+            la.append(token)
+        return int(token)
+
+    return json.load(open(duong_dan, encoding='utf-8'), parse_int=so_nguyen), la
 
 
 def truong_so_nguyen(nut, duong=''):
@@ -269,10 +289,11 @@ def main():
             kq.kiem(cos, f'HD-SO {ten_hd}{duong} khai báo minimum và maximum trong ±(2^53 - 1)')
             if not cos:
                 continue
-            v_nut = Draft202012Validator(nut)
+            v_nut = ChatValidator(nut)
             kq.kiem(v_nut.is_valid(nut['minimum']) and v_nut.is_valid(nut['maximum']), f'HD-SO {ten_hd}{duong} nhận giá trị cận')
             kq.kiem(not v_nut.is_valid(nut['maximum'] + 1) and not v_nut.is_valid(nut['minimum'] - 1),
                     f'HD-SO {ten_hd}{duong} từ chối giá trị vượt cận')
+            kq.kiem(not v_nut.is_valid(float(nut['maximum'])), f'HD-SO {ten_hd}{duong} từ chối dạng thập phân (MHT-01)')
         reg = Registry().with_resource(sch['$id'], Resource.from_contents(sch))
         for pt, v in d['phuong_thuc'].items():
             kieu = v['ket_qua'].rstrip('[]')
@@ -280,7 +301,8 @@ def main():
             for n in v['nguon']:
                 b, c = n.split('.')
                 kq.kiem(c in cot.get(b, set()), f'HD-DOC {ten_hd}.{pt} cột {n} có trong DDL')
-        gia = json.load(open(os.path.join(GOC, 'gia', f'{ten_hd}.json'), encoding='utf-8'))
+        gia, la = doc_gia(os.path.join(GOC, 'gia', f'{ten_hd}.json'))
+        kq.kiem(not la, f'HD-GIA {ten_hd} số nguyên viết dạng chính tắc (MHT-01)', ', '.join(la))
         kq.kiem(gia['hop_dong'] == hd['ma'] and gia['phien_ban'] == hd['phien_ban'], f'HD-GIA {ten_hd} khớp phiên bản')
         da_co = set()
         for i, ca in enumerate(gia['ca']):
@@ -295,7 +317,7 @@ def main():
             s = {'$ref': f"{sch['$id']}#/$defs/{kieu}"}
             if v['ket_qua'].endswith('[]'):
                 s = {'type': 'array', 'items': s}
-            loi_s = list(Draft202012Validator(s, registry=reg).iter_errors(ca['ket_qua']))
+            loi_s = list(ChatValidator(s, registry=reg).iter_errors(ca['ket_qua']))
             kq.kiem(not loi_s, f'HD-GIA {ten_hd}.{pt} ca {i} đạt schema', str(loi_s[:1]))
             f = THAM_CHIEU.get((hd['ma'], pt))
             if f:
