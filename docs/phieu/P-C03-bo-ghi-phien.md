@@ -1,6 +1,6 @@
 # P-C03 · Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết
 
-- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** —
 
 ## Mục tiêu
