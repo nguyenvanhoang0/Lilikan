@@ -109,7 +109,7 @@ Không lưu thật (P-B05).
   - **Bất biến** (phien-code.md §6), mỗi bất biến một bộ thử ở cuối `app/tests/editor.spec.js`; mọi ca kiểm `getContent()` bằng `content-schema.json` và `noi_dung.schema.json`.
     - `hardBreak`: HB1 định dạng đậm, nghiêng qua chỗ xuống dòng: chữ mang dấu, `hardBreak` không mang, hoàn tác về đúng cây cũ; HB2 dán HTML có đậm, nghiêng bao cả `<br>`: như HB1; HB3 định dạng đang bật giữ qua Shift+Enter; HB4 xuất rồi nạp lại cây có `hardBreak` cạnh chữ định dạng cho cùng cây.
     - Chọn dấu phân cảnh: SB1 gõ khi dấu giữa ba dấu liền nhau đang chọn (chọn bằng chuột) giữ đủ ba dấu, chữ vào đoạn chữ kế tiếp; SB2 như SB1 qua IME, chữ đúng một lần; SB3 dấu ở đầu Doc, cuối Doc, dấu cuối Doc nằm sau dấu khác, Doc chỉ có dấu; SB4 Delete hoặc Backspace khi dấu đang chọn chỉ xóa dấu đó; SB5 một lần hoàn tác trả lại cây trước khi gõ, kể cả khi đã tạo đoạn mới.
-  - **Đỏ trước khi sửa**: 12 bộ thử mới trên mã vòng 1: 9 hỏng, 3 đạt (SB4, SB5 khi dấu kề đoạn chữ đã đúng sẵn). HB1, HB2, HB4 báo `additionalProperties: marks` tại `/content/0/content/1`; HB3 chữ sau xuống dòng mất nghiêng; SB1–SB3 dấu bị thay, `getTextOf` nhận `"Sau"`; ca thành phần Svelte vẫn xóa ngay sau khi bỏ prop.
+  - **Đỏ trước khi sửa**: 11 bộ thử mới trên mã vòng 1: 9 hỏng, 2 đạt (SB4 và SB5 với dấu kề đoạn chữ, đã đúng sẵn). HB1, HB2, HB4 báo `additionalProperties: marks` tại `/content/0/content/1`; HB3 chữ sau xuống dòng mất nghiêng; SB1–SB3 dấu bị thay, `getTextOf` nhận `"Sau"`; ca thành phần Svelte vẫn xóa ngay sau khi bỏ prop.
   - **Sửa**
     - `hardBreak`: plugin `appendTransaction` gỡ dấu khỏi `hardBreak` trong cùng bước hoàn tác, nên mọi đường (lệnh định dạng, dán, hoàn tác) cho cây đạt schema. Shift+Enter, Ctrl+Enter chèn `hardBreak` không thừa hưởng dấu rồi giữ định dạng đang bật cho chữ gõ sau.
     - Dấu phân cảnh đang chọn: chữ vào đầu đoạn chữ ngay sau, không có thì cuối đoạn chữ ngay trước; hai bên không có đoạn chữ thì đầu đoạn chữ kế tiếp, không có nữa thì một đoạn mới ngay sau dấu đang chọn. Áp cho cả gõ trực tiếp và IME.
@@ -118,7 +118,7 @@ Không lưu thật (P-B05).
   - **Câu hỏi 11 đã có trả lời**: chấp nhận dán thuần biến cả ranh giới đoạn và `hardBreak` thành đoạn mới (ED-03); Ctrl+V giữ `hardBreak`.
   - **Câu hỏi mới cho chủ dự án**
     14. Câu 12 mở rộng theo vòng 2: khi không có đoạn chữ kề, chữ đi tới đoạn chữ kế tiếp (có thể cách nhiều dấu), chỉ tạo đoạn mới khi phía sau không còn đoạn chữ. Có muốn luôn tạo đoạn mới ngay sau dấu đang chọn thay vì nhảy tới đoạn chữ kế tiếp không?
-    15. `hardBreak` trong nội dung nạp vào (`setContent`) có mang dấu là dữ liệu ngoài hợp đồng; editor gỡ dấu ở giao dịch kế tiếp làm đổi Doc, không gỡ ngay lúc nạp.
+    15. `hardBreak` trong nội dung nạp vào (`setContent`) có mang dấu là dữ liệu ngoài hợp đồng; `setContent` gỡ ngay (đi qua giao dịch); nội dung truyền lúc dựng editor chỉ được gỡ ở giao dịch đổi Doc đầu tiên.
 - **Miền hỗ trợ** Không mã MHT nào áp dụng trực tiếp: phiếu không có IPC và SQLite. Số duy nhất trong cây là cấp tiêu đề 2 hoặc 3, nằm trong MHT-01.
 - **Còn mở** Câu hỏi 6–10, 12–15; ảnh chụp vùng viết chưa có vì editor chưa gắn vào màn hình nào và token P-B02 chưa gộp; hai ca Người kiểm.
 - **Phiếu kế** P-B05 (đấu luồng viết, lưu thật), khi các phiếu cần có trước xong.
