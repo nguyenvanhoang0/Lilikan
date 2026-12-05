@@ -29,7 +29,8 @@ Không đổi. Chỉ dùng biến token của P-B02. Có thể chạy song song 
 ## Miền hỗ trợ
 - Trong miền: như P-B06; thêm cửa sổ hẹp tới bề rộng tối thiểu của vỏ.
 - Ngoài miền: như P-B06.
-- **Cần chốt trước `san_sang`:** như P-B06; bề rộng tối thiểu của cửa sổ để kiểm "lớp nổi không tràn".
+- Đã chốt 05/12: như P-B06, khóa dịch trong khối `ui.overlay.*`.
+- **Cần chốt trước `san_sang`:** bề rộng cửa sổ hẹp dùng để kiểm "lớp nổi không tràn". L3 chỉ nêu ngưỡng 840 px cho điều hướng; chưa có bề rộng tối thiểu của cửa sổ.
 
 ## Tiến độ
 

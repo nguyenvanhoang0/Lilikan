@@ -64,6 +64,8 @@ Khi mở (quyết định 04/12): tệp chưa có thì tạo; tệp có `applica
 
 **Miền hỗ trợ khi mở (quyết định 05/12, MHT-02):** tệp rỗng hoặc tệp do Lilikan tạo (`journal_mode = WAL`, `application_id` đúng). Lilikan bị ngắt giữa lúc tạo tệp vẫn nằm trong miền. Tệp ngoài miền (ví dụ chế độ `DELETE` còn giao dịch dở) trả `io.unreadable` và không bị ghi gì; app không phục hồi giao dịch dở của tệp chế độ khác.
 
+**Hàng ghi và đọc (quyết định 05/12, MHT-05).** Một tiến trình giữ một đối tượng kho cho mỗi đường dẫn; mở lần hai trong cùng tiến trình trả lại đối tượng đó, tiến trình khác nhận `vault.locked`. Hàng ghi cấp lượt tuần tự; giao dịch chạy trên luồng gọi. `Vault::read` mở một giao dịch đọc cho cả closure, để mọi câu SQL thấy cùng một mốc. Khi mở kho, kiểm sổ migration trong `BEGIN IMMEDIATE`. Sổ có cả migration đã có bị sửa và migration lạ thì trả `internal.bug` trước `vault.format_newer`. SQLite nhúng là bản đã sửa lỗi WAL-reset (17 §5.2, P-C06).
+
 ## 4. Danh mục loại đối tượng
 
 `objects.kind` lấy từ danh sách dưới đây; mỗi loại có đúng một bảng chi tiết.

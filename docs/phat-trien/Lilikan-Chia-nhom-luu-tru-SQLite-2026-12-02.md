@@ -181,7 +181,9 @@ Mỗi mô-đun một tiền tố; mọi bảng của mô-đun bắt đầu bằn
 | **Khi tắt** | Con trỏ chuyển `paused`, không xử lý. Mô-đun tắt ở một Quyển nhưng bật ở Quyển khác vẫn chạy; khi xử lý thì bỏ qua sự kiện thuộc phạm vi đang tắt và ghi phạm vi đó vào danh sách cần đối chiếu khi bật. |
 | **Khi bật lại** | Đọc từ `last_seq`. Nếu sự kiện cũ đã bị cắt, chuyển `rebuild_needed` và chạy **đối chiếu toàn phần**: mô-đun quét dữ liệu của mình so với trạng thái nền hiện tại. Mỗi mô-đun bắt buộc có bộ đối chiếu này. |
 | **Giữ sự kiện** | Đề xuất giữ 90 ngày, hoặc lâu hơn đến khi mọi bên nhận đang chạy đã qua. Bên nhận đang tắt **không** chặn việc cắt, để kho không phình khi một mô-đun tắt lâu. |
-| **Xóa vĩnh viễn** | Không đi qua hàng sự kiện. N1 gọi trực tiếp bộ dọn của mọi mô-đun đã cài trong cùng giao dịch, kể cả mô-đun đang tắt (LT-06). |
+| **Xóa vĩnh viễn** | Không đi qua hàng sự kiện. N1 gọi trực tiếp bộ dọn của mọi mô-đun đã cài trong cùng giao dịch, kể cả mô-đun đang tắt (LT-06). `purge` nhận danh sách bộ dọn như `restore` nhận bộ kiểm; một bộ dọn lỗi thì hoàn tác cả lượt (quyết định 05/12). |
+| **Hoàn tất đối chiếu** (05/12) | N1 có API hoàn tất đối chiếu: đọc `seq` lớn nhất trong cùng giao dịch đọc mà bên nhận dùng để quét, đặt `last_seq` bằng giá trị đó và chuyển về chạy. Sự kiện phát sinh trong lúc quét được đọc lại, nên bên nhận phải xử lý lặp được. Bên nhận mới bắt đầu từ `seq` hiện tại sau lần dựng đầu, không phát lại từ 0. |
+| **Lưu trữ theo lượt** (05/12) | N2 quyết định danh sách mục của lượt. N1 bỏ qua mục đã lưu trữ riêng thay vì từ chối cả lượt; khôi phục chỉ trả các mục lưu trữ trong cùng lượt. Một sự kiện mỗi lượt với `op_id` và danh sách UUID; thêm trường khi có bên nhận cần. Quyển rỗng xóa ngay đi thẳng đường xóa vĩnh viễn (`purged_stub`), vì DDL cấm xóa dòng `objects`. |
 
 ## 7. Bảng nền mang mã mô-đun
 
@@ -258,5 +260,5 @@ Phiếu việc mỗi nhóm bảng ghi đủ các mục 17 §3 đòi hỏi: khóa
 | **XN-01** | Nhật ký cá nhân ở `journal.sqlite3` riêng thay vì bảng cục bộ trong `workspace.sqlite3` (17 §2.1)? | Tách (§2) · **chốt 02/12** |
 | **XN-02** | Gửi đọc thử, góp ý thuộc phần nào? | **Chốt 02/12:** N1; là ghi chú tại Chương do tác giả thêm thủ công (`chapter_notes`), không có hệ gói gửi riêng |
 | **XN-03** | Đổi tên bảng theo §9 trước khi viết DDL? | Đổi, cập nhật ERD cùng lúc · **chốt 02/12** |
-| **XN-04** | Giữ sự kiện nền 90 ngày, bên nhận đang tắt không chặn cắt? | Đồng ý; quá hạn thì đối chiếu toàn phần · **chốt 02/12** |
+| **XN-04** | Giữ sự kiện nền 90 ngày, bên nhận đang tắt không chặn cắt? | Đồng ý; quá hạn thì đối chiếu toàn phần · **chốt 02/12**. Cách hoàn tất đối chiếu ở §6 · **chốt 05/12** |
 | **XN-05** | Bảng nền giữ tên không tiền tố theo ERD, chủ ghi ở sổ chủ sở hữu? | Giữ; chỉ bảng mô-đun bắt buộc tiền tố · **chốt 02/12** |

@@ -67,6 +67,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 - **Cấm** (lint ở `Cargo.toml` gốc, CI chặn): `unwrap`, `expect`, `panic!`, `todo!`, `dbg!`, `println!`, `unsafe`. Bộ thử được dùng `unwrap`, `expect`, `panic` (`clippy.toml`).
 - **Bố cục:** mỗi phần một thư mục (`foundation/n1_vault/`) có `mod.rs`; thư mục con theo trách nhiệm (`storage/`). Tệp quá khoảng 400 dòng thì tách.
 - **Bộ thử:** `#[cfg(test)] mod tests` cuối tệp, hoặc `tests.rs` cạnh `mod.rs` khi dài. Mỗi ca nghiệm thu của phiếu có ít nhất một bộ thử, chú thích dòng đầu `// Nghiệm thu P-A01: …`.
+- **Bộ thử chỉ xóa thứ nó tạo** (05/12): mỗi lượt chạy tạo thư mục tạm tên riêng (Rust `tempfile`/helper thư mục tạm của N1, Node `fs.mkdtemp`) và chỉ xóa thư mục đó. Không xóa đệ quy một đường dẫn cố định trong repo. Áp dụng cho cả bộ thử Rust, Node và Playwright.
 - **Mục công khai** (`pub`) có `///` tiếng Việt: làm gì, lỗi trả mã nào, bất biến cần giữ.
 - **Thư viện mới:** khai ở `[workspace.dependencies]`, crate dùng `x.workspace = true`, commit `Cargo.lock` cùng PR, ghi lý do chọn trong mô tả PR. Crate mới khai `[lints] workspace = true`.
 
@@ -85,6 +86,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 - **Svelte 5:** dùng runes (`$state`, `$derived`, `$props`); không dùng store cũ cho trạng thái mới.
 - **CSS:** chỉ biến token của `app/src/lib/ui/token/`; không mã màu, cỡ chữ, khoảng cách cứng.
 - **Chữ hiện cho tác giả:** không viết cứng trong thành phần. Gọi `t('<khóa>', { tham_so })` với khóa tiếng Anh theo dạng `<vùng>.<thành phần>.<ý>` (`library.empty.title`, `error.db.busy`); nội dung tiếng Việt ở `app/src/lib/i18n/vi.json`. Không ghép câu bằng cộng chuỗi; câu có số dùng tham số. Hạ tầng `t()` dựng ở P-B02.
+- **Nhiều phiếu cùng thêm khóa** (05/12): giữ một tệp `vi.json`. Mỗi phiếu thêm khóa trong khối tiền tố vùng của mình (`ui.basic.*`, `ui.overlay.*`…), xếp theo thứ tự chữ trong khối, không sửa khối của phiếu khác. Tham số thiếu giá trị thì giữ nguyên `{name}` và cảnh báo trong console ở bản dev.
 
 ## 6. Mã sinh tự động
 

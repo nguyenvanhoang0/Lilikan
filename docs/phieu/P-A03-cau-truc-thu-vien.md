@@ -30,7 +30,7 @@ Ghi `structure_ops` cho dời, đánh số lại. Xóa Quyển có nội dung: c
 ## Miền hỗ trợ
 - Trong miền: thao tác qua các lệnh `lib_*` có `op_id`; số Chương theo Truyện; Quyển rỗng và Quyển có Chương; Chương ngoài Quyển.
 - Ngoài miền: Req sai kiểu hoặc ID không tồn tại trả `input.invalid` hoặc lỗi `not_found` theo `loi.toml`, không ghi gì.
-- **Cần chốt trước `san_sang`:** "Xóa Quyển rỗng xóa hẳn" mâu thuẫn DDL (cấm xóa dòng `objects`); đề xuất đi thẳng đường xóa vĩnh viễn của N1 (`purged_stub`) và sửa câu nghiệm thu ([Xử lý duyệt đợt 2](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md) A02-Q4). Danh sách Chương khi lưu trữ Quyển: theo nhánh đang thao tác hay mọi nhánh, và Chương đã lưu trữ riêng được bỏ qua (A02-Q1).
+- Đã chốt 05/12 (Chia nhóm §6): Quyển rỗng xóa ngay đi thẳng đường xóa vĩnh viễn của N1 (`purged_stub`). N2 quyết định danh sách Chương của lượt; N1 bỏ qua mục đã lưu trữ riêng.
 
 ## Tiến độ
 
@@ -44,7 +44,7 @@ Ghi `structure_ops` cho dời, đánh số lại. Xóa Quyển có nội dung: c
 - [ ] Tạo Truyện không biểu mẫu: có ngay bìa mặc định, tên rỗng hiển thị "đặt tên truyện"
 - [ ] Chương mới = Chương cuối + 1; Chương ngoài Quyển xen giữa Chương trong Quyển vẫn đúng số vị trí
 - [ ] Gửi lại cùng `op_id` không tạo bản ghi thứ hai
-- [ ] Xóa Quyển rỗng xóa hẳn; Quyển có Chương thì mặc định dời Chương lên Truyện, không đổi vị trí
+- [ ] Xóa Quyển rỗng đi thẳng đường xóa vĩnh viễn (`purged_stub`, không qua Lưu trữ); Quyển có Chương thì mặc định dời Chương lên Truyện, không đổi vị trí
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

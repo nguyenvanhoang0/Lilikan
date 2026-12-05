@@ -29,7 +29,7 @@ Không đổi. Chỉ dùng biến token của P-B02.
 ## Miền hỗ trợ
 - Trong miền: các chủ đề P-B02 đã dựng (`sys`, `giay_am`, `dark`); bàn phím; cửa sổ thường và hẹp; lỗi là `AppError` theo `loi.toml` (MHT-03).
 - Ngoài miền: chế độ tương phản cao của Windows chỉ cần không mất focus và không mất chữ, chưa cần màu riêng (đến phiếu vỏ).
-- **Cần chốt trước `san_sang`:** bộ chủ đề và mã Sáng (B02-Q1); thang khoảng cách và chiều rộng tối đa ghi vào Hệ thiết kế (B02-Q4); cách nhiều phiếu cùng thêm khóa vào `vi.json` (N11).
+- Đã chốt 05/12 ([Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) XII): ba chủ đề `sys`, `giay_am`, `dark`; thang khoảng cách 4–72 px; khóa dịch trong khối `ui.basic.*` của `vi.json` ([quy-uoc-ma.md](../quy-trinh/quy-uoc-ma.md) §5).
 
 ## Tiến độ
 
