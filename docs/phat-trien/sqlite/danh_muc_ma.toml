@@ -261,3 +261,20 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [journal_gap_reason]
 # act_unmeasured.reason_code (journal/nen/0002): lý do một khoảng không được đo
 recording_off = { ten = "Tác giả tắt ghi hoạt động tại phạm vi này" }
+
+# P-C05 · Chẩn đoán N6. result_code dùng bộ mã riêng theo sample_kind.
+[diagnostics]
+resume_event_schema_version = 2
+resume_entry = ["automatic", "manual"]
+# SD-02 v2: result_code ghép resume_entry và resume_result bằng dấu chấm.
+event_schema_version = 1
+metric_rule_version = 1
+run_kind = ["cold", "warm", "after_sleep"]
+run_outcome = ["clean", "crash", "forced_close", "unknown"]
+ready_mark = ["first_window", "library_ready", "resume_editable"]
+missing_observation = "observation_missing"
+resume_result = [
+  "missing_context", "fallback_doc", "open_failed", "wrong_doc",
+  "right_doc_no_anchor", "right_doc_default_position",
+  "right_doc_wrong_position", "right_doc_right_position",
+]
