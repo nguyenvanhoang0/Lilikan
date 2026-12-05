@@ -266,6 +266,9 @@
         "content": [
           {
             "type": "paragraph",
+            "attrs": {
+              "id": "p1"
+            },
             "content": [
               {
                 "type": "text",
@@ -291,9 +294,8 @@
         "version_id": "00000000-0000-0000-0000-000000000015",
         "revision_id": "00000000-0000-0000-0000-000000000016",
         "caret": {
-          "type": "text",
-          "anchor": 6,
-          "head": 6
+          "paragraph_id": "p1",
+          "offset": 6
         },
         "scroll_ratio": 0.25
       }

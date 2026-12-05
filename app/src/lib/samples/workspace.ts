@@ -38,7 +38,7 @@ export interface ResumePoint {
   context_id: ContextId;
   version_id: string;
   revision_id: string;
-  caret: { type: "text"; anchor: number; head: number };
+  caret: { paragraph_id: string; offset: number };
   scroll_ratio: number;
 }
 
@@ -53,6 +53,7 @@ export interface Doc {
     type: "doc";
     content: {
       type: "paragraph";
+      attrs?: { id: string };
       content: { type: "text"; text: string }[];
     }[];
   };

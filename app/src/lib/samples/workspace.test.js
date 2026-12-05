@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -8,6 +9,32 @@ const workspaceSql = new URL(
   "../../../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql",
   import.meta.url,
 );
+const schemaDir = new URL(
+  "../../../../docs/phat-trien/sqlite/json/",
+  import.meta.url,
+);
+
+function validateSchema(value, file, definition) {
+  // Dùng cùng bộ kiểm JSON Schema với kiểm tra SQLite, không thêm gói Node.
+  const result = spawnSync(
+    process.platform === "win32" ? "python" : "python3",
+    [
+      "-c",
+      `import json, sys
+from jsonschema import Draft202012Validator
+with open(sys.argv[1], encoding="utf-8") as file:
+    schema = json.load(file)
+if len(sys.argv) == 3:
+    schema = schema["$defs"][sys.argv[2]]
+Draft202012Validator(schema).validate(json.load(sys.stdin.buffer))`,
+      fileURLToPath(new URL(file, schemaDir)),
+      ...(definition ? [definition] : []),
+    ],
+    { input: JSON.stringify(value), encoding: "utf8" },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr || file);
+}
 
 let server;
 let samples;
@@ -266,14 +293,18 @@ test("opens the SQLite sample revision with a resume point", async () => {
   const doc = await SAMPLE_STUDIO.openDoc(chapterDoc.doc_id);
   assert.equal(doc.rev, "00000000-0000-0000-0000-000000000016");
   assert.equal(doc.read_only, false);
-  assert.deepEqual(doc.resume_point, {
-    doc_id: doc.doc_id,
-    context_id: doc.context_id,
-    version_id: "00000000-0000-0000-0000-000000000015",
-    revision_id: doc.rev,
-    caret: { type: "text", anchor: 6, head: 6 },
-    scroll_ratio: 0.25,
-  });
+  const { doc_id, context_id, version_id, revision_id, scroll_ratio } =
+    doc.resume_point;
+  assert.deepEqual(
+    { doc_id, context_id, version_id, revision_id, scroll_ratio },
+    {
+      doc_id: doc.doc_id,
+      context_id: doc.context_id,
+      version_id: "00000000-0000-0000-0000-000000000015",
+      revision_id: doc.rev,
+      scroll_ratio: 0.25,
+    },
+  );
   const readOnly = await READ_ONLY_SAMPLE_STUDIO.openDoc(chapterDoc.doc_id);
   assert.deepEqual(readOnly, { ...doc, read_only: true });
   assert.equal((await SAMPLE_STUDIO.openDoc(draft.doc_id)).resume_point, null);
@@ -293,4 +324,30 @@ test("opens the SQLite sample revision with a resume point", async () => {
       "u",
     ),
   );
+});
+
+// Nghiệm thu P-D01 · D01-3: vị trí Viết tiếp thuộc nội dung revision đang mở.
+test("returns a schema-valid resume caret in the opened revision", async () => {
+  const doc = await samples.SAMPLE_STUDIO.openDoc(workspace.docs[0].doc_id);
+  const { caret } = doc.resume_point;
+  validateSchema(caret, "chung.schema.json", "vi_tri_van_ban");
+
+  const paragraphs = doc.content.content.filter(
+    ({ type, attrs }) =>
+      type === "paragraph" && attrs?.id === caret.paragraph_id,
+  );
+  assert.equal(paragraphs.length, 1);
+  const [paragraph] = paragraphs;
+  const text = paragraph.content.map((node) => node.text).join("");
+  assert.equal(caret.offset, 6);
+  assert.ok(caret.offset <= text.length);
+  assert.match(text, /^Hạnh nghe/u);
+});
+
+// Nghiệm thu P-D01 · D01-3: kiểm cây nội dung từ kết quả adapter.
+test("returns schema-valid content for each sample document", async () => {
+  for (const { doc_id } of workspace.docs) {
+    const doc = await samples.SAMPLE_STUDIO.openDoc(doc_id);
+    validateSchema(doc.content, "noi_dung.schema.json");
+  }
 });
