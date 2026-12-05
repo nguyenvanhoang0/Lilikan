@@ -45,10 +45,10 @@ Không viết màn hình.
 
 ## Bàn giao
 
-- Commit triển khai `2430c7f` sau rebase. Sửa D01-1, D01-2, D01-3 ở `c6e8522`.
-- Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (47 ca).
-- Đạt `python3 docs/phat-trien/sqlite/kiem_tra.py` (1859 mục), `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` (211 mục), `python3 tools/check_boundaries.py` (97 mục) và `python3 tools/check_generated_ts.py`.
-- Đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build` và `node --test src/lib/samples/workspace.test.js` (6 ca) trong `app/`.
+- Sau rebase lên `f676342`, commit triển khai là `af2eec6`, bản sửa vòng 1 là `aae3854` và bản sửa D01-3 vòng 2 là `d8e8c72`.
+- Đạt `cargo fmt --check`, `cargo clippy -p lilikan-core --all-targets -- -D warnings` và `cargo test -p lilikan-core` (59 ca). Lượt chạy cục bộ `cargo clippy --all-targets -- -D warnings` và `cargo test` toàn workspace dừng vì thiếu `glib-2.0` cho Tauri. Xem kết quả toàn workspace trên các job Rust của PR #27.
+- Đạt `python3 docs/phat-trien/sqlite/kiem_tra.py` (1860 mục), `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` (211 mục), `python3 tools/check_boundaries.py` (102 mục) và `python3 tools/check_generated_ts.py`.
+- Đạt `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build` và `node --test src/lib/samples/workspace.test.js` (8 ca) trong `app/`.
 - Phiếu kế [P-B03](P-B03-vo-app-thu-vien.md), khi đủ P-B06 và P-B07.
 - Hạn mức đã dùng chưa có số đo.
 
@@ -71,6 +71,18 @@ node --test --test-name-pattern='returns story metadata|paginates shelf stories|
 | D01-1 | `returns story metadata and chapter numbers in every scope` | Đỏ. Thể loại là `undefined`. | Xanh. Đủ thể loại, tổng Chương và tổng chữ. Kiểm riêng số 0, thiếu số chữ và số của Chương qua ba phạm vi. |
 | D01-2 | `paginates shelf stories at the configured default and a selected size` | Đỏ. Trang đầu trả 2 Truyện thay vì 24. | Xanh. 25 Truyện vượt một trang ở cỡ mặc định 24. Ca thử kiểm cỡ 10, lọc và xếp tên trước khi phân trang. |
 | D01-3 | `opens the SQLite sample revision with a resume point` | Đỏ. `rev` là `undefined`. | Xanh. Revision đúng với tuple đầu Doc trong SQLite. Ca thử kiểm điểm Viết tiếp, biến thể chỉ đọc và Doc chưa có điểm. |
+
+### Bất biến khi sửa sau duyệt vòng 2
+
+- **D01-3 · Đầu Doc.** Revision mở từ mẫu khớp đầu Doc trong SQLite. Điểm Viết tiếp, nếu có, thuộc cùng Doc, nhánh, phiên bản và revision. Cờ chỉ đọc độc lập với điểm Viết tiếp.
+- **D01-3 · Vị trí con trỏ.** `caret` theo `vi_tri_van_ban` và trỏ tới đúng một đoạn có ID ổn định trong nội dung của revision đang mở. Offset là số nguyên không âm trong đoạn (MHT-01).
+- **D01-3 · Nội dung.** Các cây nội dung trả về qua adapter Studio theo `noi_dung.schema.json`.
+
+### Hồi quy sau duyệt vòng 2
+
+Chạy `node --test src/lib/samples/workspace.test.js` trong `app/`, với Python và `jsonschema` đã dùng cho bộ kiểm SQLite. Trên mã `b83c418` sau rebase, ca `returns a schema-valid resume caret in the opened revision` đỏ vì kết quả `openDoc` thiếu `paragraph_id` (7 đạt, 1 lỗi). Sau sửa, cả 8 ca đạt. Ca hồi quy kiểm `caret` bằng `chung.schema.json#/$defs/vi_tri_van_ban`, rồi xác nhận ID trỏ tới đúng đoạn và offset `6` nằm trong đoạn. Ca `returns schema-valid content for each sample document` kiểm nội dung các Doc trả về bằng `noi_dung.schema.json`.
+
+Danh mục `lenh_nen_v0.toml` mô tả ba lệnh đọc Thư viện. Chưa có JSON Schema cho kết quả đầy đủ của `getStory`, `listShelf`, `listChapters` và `openDoc`. Bộ thử dùng các schema hiện có cho `content` và `resume_point.caret` của `openDoc`, cùng các ca hành vi đã có cho Thư viện.
 
 ### Quyết định của chủ dự án
 
