@@ -22,6 +22,10 @@
 
 <!-- Không đổi / Đổi gì, bên dùng nào bị ảnh hưởng. Đổi DDL là migration mới, không sửa tệp cũ -->
 
+## Miền hỗ trợ và câu hỏi cho chủ dự án
+
+<!-- Mã MHT áp dụng (docs/quy-trinh/mien-ho-tro.md). Câu hỏi: đặc tả chưa nói điều gì, đã chọn gì. Không có thì ghi "Không có" -->
+
 ## Còn mở và bước kế
 
 <!-- Phần tạm thời có mã việc; phiếu kế tiếp -->

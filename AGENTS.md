@@ -9,6 +9,7 @@ Repo này giữ cả mã nguồn và tài liệu phát triển. Tài liệu nghi
 2. **Chỉ đường**: `docs/quy-trinh/chi-duong.md` cho biết mỗi phần nền, mô-đun đọc mục nào của đặc tả.
 3. **Quy trình phiên**: `docs/quy-trinh/phien-code.md`. Làm đúng thứ tự: kiểm nhánh, đọc phiếu, sửa trong vùng của mình, chạy kiểm, mở PR theo mẫu.
 4. **Quy ước mã**: `docs/quy-trinh/quy-uoc-ma.md` (tên, chú thích, lỗi, bộ thử, chữ giao diện).
+5. **Miền hỗ trợ**: `docs/quy-trinh/mien-ho-tro.md`. Mã chỉ cần xử lý đúng đầu vào trong miền; ngoài miền thì từ chối rõ ràng, không thêm cơ chế. Người duyệt chỉ chặn trong miền (`docs/quy-trinh/duyet-pr.md` §7).
 
 ## Bố cục
 

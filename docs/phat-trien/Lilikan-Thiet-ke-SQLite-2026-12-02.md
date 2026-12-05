@@ -1,7 +1,7 @@
 # Lilikan · Thiết kế SQLite
 
 - **Tạo lúc** 2026-12-02 15:58 (UTC+07:00)
-- **Ảnh hưởng đến** [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) (tên bảng đã chốt theo DDL, XN-01–05 đã chốt 02/12); [ERD](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) (đã thêm ghi chú đầu tệp; ERD thành tài liệu đọc, DDL ở thư mục [sqlite](sqlite/README.md) là nguồn chính); [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §2.1, §3, §5.5 và [10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.4 (như tài liệu Chia nhóm); [11](../hien-hanh/Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) §4, [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §3 (bên ghi lần đăng, mệnh đề, dữ kiện theo mốc); [Danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) D-03, D-19, D-20 (đã có bảng và hợp đồng JSON; đã ghi chú).
+- **Ảnh hưởng đến** [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) (tên bảng đã chốt theo DDL, XN-01–05 đã chốt 02/12); [ERD](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) (đã thêm ghi chú đầu tệp; ERD thành tài liệu đọc, DDL ở thư mục [sqlite](sqlite/README.md) là nguồn chính); [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §2.1, §3, §5.5 và [10](../hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md) §1.4 (như tài liệu Chia nhóm); [11](../hien-hanh/Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md) §4, [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §3 (bên ghi lần đăng, mệnh đề, dữ kiện theo mốc); [Danh sách việc 23/11](Lilikan-Danh-sach-viec-chua-lam-2026-11-23.md) D-03, D-19, D-20 (đã có bảng và hợp đồng JSON; đã ghi chú). Cập nhật 05/12: [miền hỗ trợ](../quy-trinh/mien-ho-tro.md) của việc mở tệp (§3).
 - **Bản sửa của** Không có. Viết DDL cho [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md).
 
 Thiết kế SQLite đầy đủ cho ứng dụng, **đóng làm DDL v0 ngày 03/12** (mục 11): năm tệp, **193 bảng** cùng một bảng FTS5, chia theo 6 phần nền và 10 mô-đun. DDL nằm ở [`sqlite/`](sqlite/README.md), mỗi tệp `.sql` là một migration của đúng một chủ; cùng thư mục có hợp đồng JSON (`json/`, `cot_json.toml`) và danh mục mã (`danh_muc_ma.toml`). Bộ kiểm `sqlite/kiem_tra.py` dựng mọi tệp, nạp dữ liệu mẫu chạm cả mười mô-đun và chạy các ca của tài liệu Chia nhóm, kiểm hợp đồng JSON và danh mục mã; lần chạy cuối (03/12, sau khi bổ sung danh mục, tham số và bộ bỏ dấu ở mục 12): **1.858 ca đạt, 0 lỗi** trên SQLite 3.53.1.
@@ -61,6 +61,8 @@ Dãy `nen` của `workspace` chạy theo thứ tự dựng ở tài liệu Chia 
 Mỗi tệp đặt `application_id` ở migration đầu và `user_version` bằng phiên bản định dạng; app từ chối mở tệp có `application_id` lạ.
 
 Khi mở (quyết định 04/12): tệp chưa có thì tạo; tệp có `application_id = 0` **và** `sqlite_schema` rỗng coi như tệp mới (vừa tạo, hoặc migration đầu đã rollback, vì `PRAGMA application_id` nằm trong giao dịch); tệp có `application_id` đúng thì chạy tiếp migration còn thiếu. Tệp có `application_id = 0` mà đã có schema, hoặc `application_id` khác, bị từ chối với `io.unreadable` (chi tiết ghi tên tệp và giá trị đọc được) và không bị ghi gì.
+
+**Miền hỗ trợ khi mở (quyết định 05/12, MHT-02):** tệp rỗng hoặc tệp do Lilikan tạo (`journal_mode = WAL`, `application_id` đúng). Lilikan bị ngắt giữa lúc tạo tệp vẫn nằm trong miền. Tệp ngoài miền (ví dụ chế độ `DELETE` còn giao dịch dở) trả `io.unreadable` và không bị ghi gì; app không phục hồi giao dịch dở của tệp chế độ khác.
 
 ## 4. Danh mục loại đối tượng
 
