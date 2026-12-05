@@ -19,12 +19,16 @@ jobs:
         run: python3 docs/phat-trien/sqlite/kiem_tra.py
       - name: Hợp đồng giao tiếp và hợp đồng đọc
         run: python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
-      # Mọi tools/check_*.py tự chạy ở đây (ranh giới, kiểu TS sinh từ TOML, …): phiếu thêm bộ kiểm không phải sửa tệp này.
+      # Kiểm kiểu TypeScript ở job Rust vì cargo test có thể sinh thêm tệp.
       - name: Các bộ kiểm trong tools/
         shell: bash
         run: |
           set -e
-          for f in tools/check_*.py; do echo "== $f"; python3 "$f"; done
+          for f in tools/check_*.py; do
+            if [ "$f" = tools/check_generated_ts.py ]; then continue; fi
+            echo "== $f"
+            python3 "$f"
+          done
 
       - name: Bộ thử sinh và kiểm tên kiểu lệnh
         run: python3 -m unittest tools/test_generated_ts.py
@@ -56,14 +60,23 @@ jobs:
         if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
-      - run: cargo fmt --check
+      - shell: bash
+        run: |
+          cargo fmt --check
+          rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - name: Phiên bản SQLite nhúng
-        run: python tools/test_bundled_sqlite.py
       - name: Kiểu TypeScript sinh ra đã được commit
         shell: bash
-        run: git diff --exit-code -- app/src/lib/types/gen
+        run: |
+          python tools/check_generated_ts.py
+          generated_status=$(git status --porcelain -- app/src/lib/types/gen app/src/lib/bridge/gen)
+          if [ -n "$generated_status" ]; then
+            printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
+            exit 1
+          fi
+      - name: Phiên bản SQLite nhúng
+        run: python tools/test_bundled_sqlite.py
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
