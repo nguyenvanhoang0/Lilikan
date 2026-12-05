@@ -3,6 +3,43 @@ use sha2::{Digest, Sha256};
 
 use super::{DbFile, TempDir, Vault};
 
+// Nghiệm thu P-A07, MHT-05: mở lỗi giữa chừng không để lại kho dùng chung dở dang.
+#[test]
+fn retries_open_after_a_later_file_fails_migration_check() {
+    let directory = TempDir::new();
+    drop(Vault::open(&directory.0).unwrap());
+
+    let path = directory.0.join(DbFile::Usage.name());
+    let connection = rusqlite::Connection::open(&path).unwrap();
+    let checksum: String = connection
+        .query_row("SELECT checksum FROM schema_migrations", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    connection
+        .execute("UPDATE schema_migrations SET checksum = ''", [])
+        .unwrap();
+    drop(connection);
+
+    let error = Vault::open(&directory.0).err().unwrap();
+    assert_eq!(error.code, "internal.bug");
+    assert!(error.detail.unwrap().contains("usage.sqlite3"));
+    let key = directory.0.canonicalize().unwrap();
+    assert!(!super::super::OPEN_VAULTS.lock().unwrap().contains_key(&key));
+
+    let connection = rusqlite::Connection::open(&path).unwrap();
+    connection
+        .execute("UPDATE schema_migrations SET checksum = ?1", [&checksum])
+        .unwrap();
+    drop(connection);
+
+    let reopened = Vault::open(&directory.0).unwrap();
+    reopened
+        .write(DbFile::Usage, super::insert_usage_row)
+        .unwrap();
+    assert_eq!(super::usage_row_count(&reopened), 1);
+}
+
 // Nghiệm thu P-A07: checksum từ bản dựng có migration bị sửa khiến lần mở sau thất bại.
 #[test]
 fn rejects_checksum_from_modified_migration() {

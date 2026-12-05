@@ -88,11 +88,11 @@ impl Vault {
             AppError::from(error).with_detail(detail)
         })?;
 
-        let key = directory.canonicalize()?;
+        let directory = directory.canonicalize()?;
         let mut vaults = OPEN_VAULTS.lock().map_err(|error| {
             AppError::new("internal.bug").with_detail(format!("Vault registry lock: {error}"))
         })?;
-        if let Some(storage) = vaults.get(&key).and_then(Weak::upgrade) {
+        if let Some(storage) = vaults.get(&directory).and_then(Weak::upgrade) {
             return Ok(Self { storage });
         }
         vaults.retain(|_, storage| storage.strong_count() != 0);
@@ -106,7 +106,7 @@ impl Vault {
             diagnostics: open(DbFile::Diagnostics)?,
             directory,
         });
-        vaults.insert(key, Arc::downgrade(&storage));
+        vaults.insert(storage.directory.clone(), Arc::downgrade(&storage));
         Ok(Self { storage })
     }
 
@@ -130,6 +130,15 @@ impl Vault {
         &self,
         file: DbFile,
         read: impl FnOnce(&Connection) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
+        self.read_transaction(file, |tx| read(tx))
+    }
+
+    /// Dùng giao dịch đọc của kho cho thao tác nội bộ cần kiểu `Transaction`.
+    pub(super) fn read_transaction<T>(
+        &self,
+        file: DbFile,
+        read: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
         self.with_connection(file, true, |conn| {
             let tx = conn.transaction()?;

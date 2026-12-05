@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use std::sync::{Barrier, mpsc};
+use std::sync::{Arc, Barrier, mpsc};
 use std::thread;
 use std::time::Duration;
 
@@ -73,6 +73,89 @@ fn reopened_vaults_share_the_write_queue() {
         let first_count = writer.join().unwrap().unwrap();
         assert_eq!(result, Ok(first_count));
     });
+}
+
+// Nghiệm thu P-A07, MHT-05: đường dẫn khác đến cùng kho dùng chung đối tượng.
+// Đọc và ghi vẫn dùng kho đã mở nếu liên kết ban đầu đổi đích.
+#[test]
+fn alias_and_real_path_use_the_same_vault_for_reads_and_writes() {
+    let directory = TempDir::new();
+    let first_path = directory.0.join("first");
+    let second_path = directory.0.join("second");
+    std::fs::create_dir(&first_path).unwrap();
+
+    #[cfg(unix)]
+    let alias = {
+        let alias = directory.0.join("alias");
+        std::os::unix::fs::symlink(&first_path, &alias).unwrap();
+        alias
+    };
+    #[cfg(not(unix))]
+    let alias = {
+        let child = first_path.join("child");
+        std::fs::create_dir(&child).unwrap();
+        child.join("..")
+    };
+
+    let first = Vault::open(&alias).unwrap();
+    let second = Vault::open(&second_path).unwrap();
+    for (vault, opened) in [(&first, 11), (&second, 22)] {
+        vault
+            .write(DbFile::Usage, |tx| {
+                insert_usage_row(tx)?;
+                tx.execute("UPDATE usage_feature_daily SET opened = ?1", [opened])?;
+                Ok(())
+            })
+            .unwrap();
+    }
+
+    #[cfg(unix)]
+    {
+        std::fs::remove_file(&alias).unwrap();
+        std::os::unix::fs::symlink(&second_path, &alias).unwrap();
+    }
+
+    let reopened = Vault::open(&first_path).unwrap();
+    assert!(Arc::ptr_eq(&first.storage, &reopened.storage));
+    let read_opened = |vault: &Vault| {
+        vault
+            .read(DbFile::Usage, |conn| {
+                Ok(
+                    conn.query_row("SELECT opened FROM usage_feature_daily", [], |row| {
+                        row.get::<_, i64>(0)
+                    })?,
+                )
+            })
+            .unwrap()
+    };
+    assert_eq!(read_opened(&reopened), 11);
+    reopened
+        .write(DbFile::Usage, |tx| {
+            tx.execute("UPDATE usage_feature_daily SET opened = opened + 1", [])?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(read_opened(&reopened), 12);
+    assert_eq!(read_opened(&second), 22);
+}
+
+// Nghiệm thu P-A07, MHT-05: đóng hết lượt mở thì lần sau dựng đối tượng mới.
+#[test]
+fn opens_a_new_storage_after_the_last_handle_closes() {
+    let directory = TempDir::new();
+    let first = Vault::open(&directory.0).unwrap();
+    let second = Vault::open(&directory.0).unwrap();
+    let storage = Arc::downgrade(&first.storage);
+    first.write(DbFile::Usage, insert_usage_row).unwrap();
+
+    drop(first);
+    assert!(storage.upgrade().is_some());
+    drop(second);
+    assert!(storage.upgrade().is_none());
+
+    let reopened = Vault::open(&directory.0).unwrap();
+    assert!(!storage.ptr_eq(&Arc::downgrade(&reopened.storage)));
+    assert_eq!(usage_row_count(&reopened), 1);
 }
 
 // Nghiệm thu P-A07: hai lượt đọc thấy dữ liệu đã commit khi giao dịch ghi còn mở.
