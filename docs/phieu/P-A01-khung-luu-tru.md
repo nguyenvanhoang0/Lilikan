@@ -16,6 +16,10 @@
 
 `crates/lilikan-core/src/foundation/n1_vault/` (mô-đun con `storage`), `Cargo.toml` của crate (thêm `rusqlite` có `bundled`, FTS5; `sha2`). Không chạm `docs/phat-trien/sqlite/`.
 
+## Miền hỗ trợ
+
+Áp dụng [MHT-02](../quy-trinh/mien-ho-tro.md#các-dòng-đã-chốt) theo [Thiết kế SQLite §3](../phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md#kết-nối).
+
 ## Hợp đồng
 
 Không đổi hợp đồng ngoài. API trong lõi do phiếu này đặt và **P-A07 giữ nguyên chữ ký**:
@@ -55,15 +59,17 @@ Không làm hàng ghi một luồng, kiểm checksum khi mở (P-A07). Không vi
 
 ## Bàn giao
 
-- Commit sửa vòng duyệt này: `ef023b062fda00888dd34a808fedec9a650295d2`. Nhánh đã rebase lên `main` tại `8a1ea607537859dafd99be6f4c378dc155a1a77c`.
+- Commit bộ thử vòng 3 là `aff9fed6a671a1c6c39b04db1ad53161aed4586e`. Nhánh đã rebase lên `main` tại `8814cf8b1d39daaa2d19ba11c8eef9c1f0c53532` sau PR #16.
 - Áp dụng [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7397949064), [quy ước mã bổ sung](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7398221111) và [quyết định về application_id](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7398872553) ở Thiết kế SQLite §3.
 - `Vault::open` tạo thư mục bản làm việc khi cần. Migration của tệp lỗi rollback riêng, các tệp đã chốt được giữ và lần mở tiếp tục các migration còn thiếu. Ca lỗi ở tệp thứ ba kiểm cả rollback lẫn mở tiếp.
 - Tệp chưa có được tạo mới. Tệp có sẵn với `application_id = 0` chỉ được dựng như tệp mới khi `sqlite_schema` rỗng, kể cả sau khi migration đầu rollback. Tệp có ID 0 kèm schema hoặc ID khác bị từ chối với `io.unreadable`, ghi tên tệp và ID đọc được. Tệp đã có được xác thực bằng kết nối chỉ đọc trước bước cấu hình. Ca tệp ID 0 có bảng lạ so SHA-256 trước và sau.
+- MHT-02 hỗ trợ tệp rỗng và tệp do Lilikan tạo ở chế độ WAL với đúng `application_id`, kể cả khi việc khởi tạo bị gián đoạn. Bộ thử `reopens_after_interrupted_first_migration` để lại các trang chưa commit trong WAL rồi kiểm lần mở lại gắn đúng ID và ghi đủ 16 mục migration của `workspace`. [Quyết định vòng 3](https://github.com/nguyenvanhoang0/Lilikan/pull/9#issuecomment-7428673711)
+- Quy tắc MHT-02 yêu cầu từ chối tệp ngoài miền với `io.unreadable` và để nguyên tệp. Ca `usage.sqlite3` ở chế độ `DELETE` còn giao dịch dở bị từ chối trước bước cấu hình và hiện trả `vault.read_only`. Chênh lệch mã lỗi được ghi ở mức **Nên sửa** theo quyết định vòng 3. PR này không phục hồi giao dịch dở của tệp ngoài miền. [Góp ý vòng 3](https://github.com/nguyenvanhoang0/Lilikan/pull/9#pullrequestreview-6182510615)
 - Mỗi tệp vẫn dùng `BEGIN IMMEDIATE` trước khi đọc sổ migration, kể cả khi đã cập nhật. P-A07 cần xác nhận có yêu cầu mở kho đã cập nhật khi chưa lấy được khóa ghi hay không.
 - `Vault::read` dùng `query_only`. Thao tác ghi bị SQLite chặn trả `internal.bug`, còn lỗi nghiệp vụ từ closure được trả nguyên vẹn. P-A07 chuyển sang kết nối `SQLITE_OPEN_READ_ONLY` và giữ chữ ký.
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: đạt 22 bài kiểm thử Rust trên Linux. `cargo metadata --locked --offline --format-version 1` đạt và kiểu TypeScript sinh ra khớp bản đã commit.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test` đạt trên Linux với 23 bài kiểm thử Rust. `cargo metadata --locked --offline --format-version 1` đạt và kiểu TypeScript sinh ra khớp bản đã commit.
 - `python3 docs/phat-trien/sqlite/kiem_tra.py`: đạt 1858 ca, dựng 193 bảng.
-- `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`: đạt 200 ca.
+- `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 206 ca.
 - `python3 tools/check_boundaries.py`: đạt 96 ca.
 - CI Linux, Windows và kiểm kiểu TypeScript theo dõi ở [Checks của PR #9](https://github.com/nguyenvanhoang0/Lilikan/pull/9/checks).
 - Phiếu kế: P-A02, P-A07, P-C03 và P-C05. P-A07 phụ trách hàng ghi và kiểm checksum lúc mở. P-A09 phụ trách thư mục kho của tác giả và khóa tiến trình.
