@@ -31,17 +31,17 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 
-- [ ] Mở phiên chạy, ghi mốc bằng đồng hồ đơn điệu
-- [ ] `cfg_diag_mark` và mẫu Viết tiếp
-- [ ] Hàng đợi ghi theo cụm, dọn theo hạn và trần
-- [ ] Mục danh mục mới, `kiem_tra.py` đạt
+- [x] Mở phiên chạy, ghi mốc bằng đồng hồ đơn điệu
+- [x] `cfg_diag_mark` và mẫu Viết tiếp
+- [x] Hàng đợi ghi theo cụm, dọn theo hạn và trần
+- [x] Mục danh mục mới, `kiem_tra.py` đạt
 
 ## Nghiệm thu
 
-- [ ] Một tiến trình một `diag_runs`; mốc gửi hai lần chỉ giữ lần đầu
-- [ ] Lượt Viết tiếp mở đúng Doc và sai Doc ghi hai kết quả khác nhau
+- [x] Một tiến trình một `diag_runs`; mốc gửi hai lần chỉ giữ lần đầu
+- [x] Lượt Viết tiếp mở đúng Doc và sai Doc ghi hai kết quả khác nhau
 - [ ] Làm hỏng tệp `diagnostics.sqlite3`: app vẫn mở, viết, lưu bình thường
-- [ ] Dữ liệu cũ hơn hạn giữ bị dọn ở lần mở kế
+- [x] Dữ liệu cũ hơn hạn giữ bị dọn ở lần mở kế
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

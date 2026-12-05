@@ -1,0 +1,266 @@
+//! Bộ thử ghi nhận chẩn đoán qua giao diện lõi, dùng tệp SQLite thật.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use rusqlite::Connection;
+use uuid::Uuid;
+
+use super::*;
+use crate::foundation::n1_vault::storage::{DbFile, Vault};
+
+pub(super) struct TempDir(pub(super) PathBuf);
+
+impl TempDir {
+    pub(super) fn new() -> Self {
+        Self(std::env::temp_dir().join(Uuid::new_v4().to_string()))
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn recorder(directory: &Path) -> Recorder {
+    Recorder::open(
+        directory,
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::new(8).unwrap(),
+    )
+}
+
+fn submit(recorder: &Recorder, id: OpId, observation: DiagObservation) {
+    assert!(
+        recorder
+            .cfg_diag_mark(DiagMarkReq {
+                op_id: id,
+                observation
+            })
+            .unwrap()
+            .accepted
+    );
+}
+
+fn database(directory: &TempDir) -> Connection {
+    Connection::open(directory.0.join("diagnostics.sqlite3")).unwrap()
+}
+
+#[test]
+fn records_one_run_and_keeps_first_window_mark() {
+    // Nghiệm thu P-C05: một dòng mỗi tiến trình, giữ lần báo mốc đầu.
+    let dir = TempDir::new();
+    let recorder = Recorder::start(
+        &dir.0,
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::new(8).unwrap(),
+    )
+    .unwrap();
+    assert!(
+        Recorder::start(
+            &dir.0,
+            true,
+            RunKind::Warm,
+            "0.1.0",
+            NonZeroUsize::new(8).unwrap()
+        )
+        .is_none()
+    );
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::FirstWindow,
+        },
+    );
+    let after_first = Stamp::now(recorder.start).elapsed_ms;
+    thread::sleep(std::time::Duration::from_millis(10));
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::FirstWindow,
+        },
+    );
+    recorder.finish(RunOutcome::Clean);
+    recorder.shutdown();
+
+    let conn = database(&dir);
+    let run = conn
+        .query_row("SELECT count(*), max(outcome) FROM diag_runs", [], |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+        })
+        .unwrap();
+    assert_eq!(run, (1, "clean".into()));
+    let (count, mark): (i64, i64) = conn
+        .query_row(
+            "SELECT count(*), max(value_ms) FROM diag_samples WHERE result_code = 'first_window'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(count, 1);
+    assert!((0..=after_first).contains(&mark));
+}
+
+#[test]
+fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
+    // Nghiệm thu P-C05: mở đúng Doc và sai Doc tạo kết quả khác nhau.
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let first = OpId::new();
+    submit(
+        &recorder,
+        first,
+        DiagObservation::Resume {
+            result: ResumeResult::RightDocRightPosition,
+        },
+    );
+    submit(
+        &recorder,
+        first,
+        DiagObservation::Resume {
+            result: ResumeResult::RightDocRightPosition,
+        },
+    );
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Resume {
+            result: ResumeResult::WrongDoc,
+        },
+    );
+    recorder.shutdown();
+    let conn = database(&dir);
+    let mut stmt = conn.prepare(
+        "SELECT result_code, value_ms IS NOT NULL FROM diag_samples WHERE sample_kind = 'SD-02' ORDER BY result_code",
+    ).unwrap();
+    let results = stmt
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?))
+        })
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(
+        results,
+        [
+            ("right_doc_right_position".into(), true),
+            ("wrong_doc".into(), false)
+        ]
+    );
+}
+
+#[test]
+fn corrupt_optional_store_does_not_block_workspace_transactions() {
+    // Nghiệm thu P-C05: lỗi tệp chẩn đoán tại vùng dữ liệu ứng dụng độc lập với kho viết.
+    let dir = TempDir::new();
+    fs::create_dir_all(&dir.0).unwrap();
+    let path = dir.0.join("diagnostics.sqlite3");
+    fs::write(&path, b"corrupt").unwrap();
+    let recorder = recorder(&dir.0);
+    let vault = Vault::open(dir.0.join("vault")).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TABLE test_write (value TEXT); INSERT INTO test_write VALUES ('saved');",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    recorder.shutdown();
+    assert_eq!(fs::read(path).unwrap(), b"corrupt");
+    let saved: String = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row("SELECT value FROM test_write", [], |row| row.get(0))?)
+        })
+        .unwrap();
+    assert_eq!(saved, "saved");
+}
+
+#[test]
+fn removes_expired_rows_on_next_open() {
+    // Nghiệm thu P-C05: dọn dữ liệu quá hạn khi mở bộ ghi lần kế.
+    let dir = TempDir::new();
+    let first = recorder(&dir.0);
+    submit(
+        &first,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::LibraryReady,
+        },
+    );
+    first.shutdown();
+    {
+        let conn = database(&dir);
+        conn.execute_batch(
+            "UPDATE diag_samples SET recorded_utc_ms = 0; UPDATE diag_runs SET started_utc_ms = 0;",
+        )
+        .unwrap();
+    }
+    recorder(&dir.0).shutdown();
+    let conn = database(&dir);
+    let counts: (i64, i64) = conn
+        .query_row(
+            "SELECT (SELECT count(*) FROM diag_runs), (SELECT count(*) FROM diag_samples)",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(counts, (1, 0));
+}
+
+#[test]
+fn full_queue_drops_and_flags_observation_without_waiting() {
+    let (sender, _receiver) = mpsc::sync_channel(1);
+    let dir = TempDir::new();
+    let mut recorder = Recorder::open(&dir.0, false, RunKind::Cold, "0.1.0", NonZeroUsize::MIN);
+    recorder.sender = Some(sender);
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::FirstWindow,
+        },
+    );
+    let response = recorder
+        .cfg_diag_mark(DiagMarkReq {
+            op_id: OpId::new(),
+            observation: DiagObservation::Ready {
+                mark: ReadyMark::LibraryReady,
+            },
+        })
+        .unwrap();
+    assert!(!response.accepted);
+    assert!(recorder.has_missing_observations());
+}
+
+#[test]
+fn codes_match_catalog() {
+    let catalog: toml::Table = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
+    ))
+    .parse()
+    .unwrap();
+    let codes = &catalog["diagnostics"];
+    for (key, expected) in [
+        ("run_kind", RunKind::CODES),
+        ("run_outcome", RunOutcome::CODES),
+        ("ready_mark", ReadyMark::CODES),
+        ("resume_result", ResumeResult::CODES),
+    ] {
+        let actual = codes[key]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|value| value.as_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(actual, expected);
+    }
+}
