@@ -409,7 +409,7 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
   2. Đóng kho khép mọi khoảng đang mở tại mốc đóng: mốc cuối = mốc đầu + thời gian trôi theo đồng hồ đơn điệu của lần mở kho đó.
   3. Mở lại kho khi phạm vi vẫn tắt ghi thì mở **khoảng mới** tại mốc mở lại (`gap_id` mới); không mang mốc đơn điệu qua lần đóng.
   4. Trong một lần mở kho, đồng hồ lịch đổi không tách khoảng; thời gian trôi tính theo đồng hồ đơn điệu.
-  5. Kho bị ngắt mà không kịp đóng: lần mở sau khép khoảng còn mở theo dấu vết bền cuối và đánh dấu ước lượng, như phiên (C03-5).
+  5. Kho bị ngắt mà không kịp đóng: lần mở sau khép khoảng còn mở theo dấu vết bền cuối và đánh dấu ước lượng, như phiên (C03-5). Cần thêm cột ở journal 0003; làm ở [P-C07](../phieu/P-C07-phuc-hoi-khoang-chua-do.md).
   6. Mốc cuối không bao giờ nhỏ hơn mốc đầu. Khoảng dài 0 chỉ hợp lệ khi tắt và bật trong cùng một mili giây.
   Ví dụ: tắt 10:00, đóng kho 10:02, đồng hồ lùi, mở lại 09:03 khi vẫn tắt, bật 09:04 → hai khoảng 10:00–10:02 và 09:03–09:04.
 
