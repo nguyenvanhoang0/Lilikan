@@ -1,6 +1,6 @@
 # P-A07 · Một luồng ghi, đọc song song và từ chối migration bị sửa
 
-- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** [P-A09](P-A09-mo-kho-va-viet-tiep.md), [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu

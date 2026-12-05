@@ -1,6 +1,6 @@
 # P-C05 · Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02
 
-- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu

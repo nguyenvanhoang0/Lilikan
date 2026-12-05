@@ -1,6 +1,6 @@
 # P-D01 · Bộ dữ liệu mẫu cho vỏ và gallery
 
-- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** 2 · **Cỡ** S · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-B01](P-B01-dung-vo-tauri-svelte.md) (cần `tsconfig`, `svelte-check` để kiểm kiểu adapter mẫu) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
