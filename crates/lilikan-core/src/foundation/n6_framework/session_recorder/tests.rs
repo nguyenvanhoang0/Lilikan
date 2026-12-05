@@ -576,6 +576,46 @@ fn review_disabled_gap_survives_reopening_an_empty_journal() {
 }
 
 #[test]
+fn review_disabled_gap_uses_elapsed_time_after_clock_rollback() {
+    // Nghiệm thu P-C03: đổi đồng hồ không tách khoảng chưa đo trong cùng tiến trình.
+    let mut journal = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let observation = |wall, elapsed, recording_enabled| Observation {
+        utc_ms: start + wall,
+        tz_offset_min: 0,
+        monotonic_ms: elapsed,
+        recording_enabled,
+    };
+    let gap_id = {
+        let mut recorder = journal.recorder();
+        let disabled = observation(0, 0, false);
+        recorder.tick(disabled);
+        recorder.observe_recording_setting(disabled, scope);
+        recorder.flush().unwrap();
+        let gap_id = recorder.unmeasured_gaps(scope).unwrap()[0].gap_id;
+
+        recorder.tick(observation(2 * MINUTE_MS, 2 * MINUTE_MS, false));
+        recorder.close(SessionBoundary::ClockChanged);
+        recorder.tick(observation(2 * MINUTE_MS - HOUR_MS, 2 * MINUTE_MS, false));
+
+        let enabled = observation(4 * MINUTE_MS - HOUR_MS, 4 * MINUTE_MS, true);
+        recorder.tick(enabled);
+        recorder.observe_recording_setting(enabled, scope);
+        recorder.flush().unwrap();
+        gap_id
+    };
+
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let gaps = journal.recorder().unmeasured_gaps(scope).unwrap();
+    assert_eq!(gaps.len(), 1);
+    assert_eq!(gaps[0].gap_id, gap_id);
+    assert_eq!(gaps[0].start_utc_ms, start);
+    assert_eq!(gaps[0].end_utc_ms, Some(start + 4 * MINUTE_MS));
+}
+
+#[test]
 fn unmeasured_gaps_resume_by_scope_after_reopening_and_retry() {
     // Nghiệm thu P-C03: mỗi phạm vi giữ một khoảng mở và dùng lại khóa khi ghi lỗi.
     let mut journal = Journal::new();
@@ -749,14 +789,53 @@ fn review_count_detail_retains_the_story_at_the_edit() {
         journal.scalar::<i64>("SELECT words_added FROM act_daily_totals WHERE scope_kind = 'all'",),
         5
     );
+}
 
-    // Dòng cũ sau migration có hai cột rỗng và đọc theo Truyện của phiên.
-    journal.execute("UPDATE act_counts SET scope_kind = NULL, scope_id = NULL WHERE added = 2");
+#[test]
+fn review_count_detail_retains_library_scope_in_story_session() {
+    // Nghiệm thu P-C03: dòng đếm toàn Thư viện không kế thừa Truyện của phiên.
+    let journal = Journal::new();
+    let mut recorder = journal.recorder();
+    let doc = DocId::new();
+    let story = Scope::Story(StoryId::new());
+    for (offset, added, scope) in [(0, 2, story), (MINUTE_MS, 3, Scope::All)] {
+        recorder.record_edit(
+            at(LOCAL_MIDNIGHT + offset),
+            Edit {
+                kind: TransactionKind::Paste,
+                added,
+                ..typing(doc, scope)
+            },
+        );
+    }
+    recorder.close(SessionBoundary::Closed);
+    recorder.flush().unwrap();
+
+    assert_eq!(
+        journal.scalar::<i64>("SELECT count(*) FROM act_sessions WHERE session_kind = 'writing'"),
+        1
+    );
+    let session_id = Uuid::from_bytes(journal.scalar("SELECT session_id FROM act_counts LIMIT 1"));
     let details = recorder.count_details(session_id).unwrap();
+    assert_eq!(details.len(), 2);
     assert!(
         details
             .iter()
-            .any(|row| row.added == 2 && row.scope == Scope::Story(story_a))
+            .any(|row| row.added == 2 && row.scope == story)
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT words_added FROM act_daily_totals WHERE scope_kind = 'all'"),
+        5
+    );
+    assert_eq!(
+        journal
+            .scalar::<i64>("SELECT words_added FROM act_daily_totals WHERE scope_kind = 'story'"),
+        2
+    );
+    assert!(
+        details
+            .iter()
+            .any(|row| row.added == 3 && row.scope == Scope::All)
     );
 }
 

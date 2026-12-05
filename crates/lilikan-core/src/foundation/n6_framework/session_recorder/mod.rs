@@ -84,7 +84,7 @@ pub struct UnmeasuredGap {
     pub gap_id: Uuid,
     /// Mốc tắt ghi UTC, tính bằng mili giây.
     pub start_utc_ms: i64,
-    /// Mốc bật lại UTC, rỗng khi phạm vi vẫn tắt.
+    /// Mốc cuối UTC, ước lượng nếu qua nhiều tiến trình, rỗng khi phạm vi vẫn tắt.
     pub end_utc_ms: Option<i64>,
     /// Độ lệch giờ địa phương khi tắt ghi, tính bằng phút.
     pub tz_offset_min: i32,
@@ -115,7 +115,7 @@ impl TransactionKind {
 pub struct CountDetail {
     /// Ngày địa phương lúc thao tác, dạng YYYY-MM-DD.
     pub day: String,
-    /// Phạm vi lúc thao tác hoặc phạm vi của phiên đối với dữ liệu cũ.
+    /// Phạm vi lúc thao tác, gồm cả lựa chọn chỉ thống kê toàn Thư viện.
     pub scope: Scope,
     /// Số từ thêm.
     pub added: i64,
@@ -367,13 +367,18 @@ fn apportioned_ms(start: i64, end: i64, boundary: i64, measured: i64) -> i64 {
     (i128::from(boundary - start) * i128::from(measured) / i128::from(end - start)) as i64
 }
 
+struct OpenGap {
+    gap: UnmeasuredGap,
+    started_monotonic_ms: Option<i64>,
+}
+
 /// Bộ ghi của một kho. Nơi nhận tín hiệu hữu ích giữ một bộ ghi và chủ động ghi lô.
 pub struct SessionRecorder<'a> {
     vault: &'a Vault,
     last_signal: Option<Observation>,
     usage: Option<Session>,
     writing: Option<Writing>,
-    open_gaps: BTreeMap<RecordingScope, UnmeasuredGap>,
+    open_gaps: BTreeMap<RecordingScope, OpenGap>,
     pending: Batch,
     retry: Option<Batch>,
 }
@@ -397,11 +402,18 @@ impl<'a> SessionRecorder<'a> {
     /// Bên nối vẫn gửi cờ hiệu lực của phạm vi đang hoạt động qua các tín hiệu đo.
     pub fn observe_recording_setting(&mut self, now: Observation, scope: RecordingScope) {
         let gap = if now.recording_enabled {
-            let Some(mut gap) = self.open_gaps.remove(&scope) else {
+            let Some(OpenGap {
+                mut gap,
+                started_monotonic_ms,
+            }) = self.open_gaps.remove(&scope)
+            else {
                 return;
             };
-            // Đồng hồ có thể lùi trong lúc tắt ghi. Khoảng lịch không được đảo chiều.
-            gap.end_utc_ms = Some(now.utc_ms.max(gap.start_utc_ms));
+            // Chỉ dùng mốc lịch để ước lượng khi khoảng đã mở từ tiến trình trước.
+            gap.end_utc_ms = Some(match started_monotonic_ms {
+                Some(start) => gap.start_utc_ms + (now.monotonic_ms - start),
+                None => now.utc_ms.max(gap.start_utc_ms),
+            });
             gap
         } else {
             if self.open_gaps.contains_key(&scope) {
@@ -413,7 +425,13 @@ impl<'a> SessionRecorder<'a> {
                 end_utc_ms: None,
                 tz_offset_min: now.tz_offset_min,
             };
-            self.open_gaps.insert(scope, gap);
+            self.open_gaps.insert(
+                scope,
+                OpenGap {
+                    gap,
+                    started_monotonic_ms: Some(now.monotonic_ms),
+                },
+            );
             gap
         };
         self.pending.gaps.insert(gap.gap_id, (scope, gap));

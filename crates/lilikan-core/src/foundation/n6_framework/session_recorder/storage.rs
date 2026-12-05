@@ -12,8 +12,8 @@ use crate::foundation::n1_vault::storage::{DbFile, Vault};
 
 use super::{
     ACTIVITY_CODE, AREA_CODE, Batch, CountDetail, DAY_MS, DocId, EndReason, HOUR_MS, MINUTE_MS,
-    Observation, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session, SpanRetention, StoryId,
-    TransactionKind, UnmeasuredGap, apportioned_ms,
+    Observation, OpenGap, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session, SpanRetention,
+    StoryId, TransactionKind, UnmeasuredGap, apportioned_ms,
 };
 
 const HOUR_COUNT: usize = (DAY_MS / HOUR_MS) as usize;
@@ -67,9 +67,7 @@ fn read_gap(row: &Row<'_>) -> rusqlite::Result<UnmeasuredGap> {
     })
 }
 
-pub(super) fn open_gaps(
-    vault: &Vault,
-) -> Result<BTreeMap<RecordingScope, UnmeasuredGap>, AppError> {
+pub(super) fn open_gaps(vault: &Vault) -> Result<BTreeMap<RecordingScope, OpenGap>, AppError> {
     vault.read(DbFile::Journal, |db| {
         let mut query = db.prepare(
             "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min, scope_kind, scope_id
@@ -83,7 +81,13 @@ pub(super) fn open_gaps(
                 "volume" => RecordingScope::Volume(VolumeId::from_bytes(id)),
                 _ => return Err(rusqlite::Error::InvalidQuery),
             };
-            Ok((scope, read_gap(row)?))
+            Ok((
+                scope,
+                OpenGap {
+                    gap: read_gap(row)?,
+                    started_monotonic_ms: None,
+                },
+            ))
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
     })
@@ -108,26 +112,15 @@ pub(super) fn unmeasured_gaps(
 pub(super) fn count_details(vault: &Vault, session_id: Uuid) -> Result<Vec<CountDetail>, AppError> {
     vault.read(DbFile::Journal, |db| {
         let mut query = db.prepare(
-            "SELECT counts.day, counts.added, counts.removed, counts.scope_kind, counts.scope_id,
-                    session.scope_id, session.doc_id
-             FROM act_counts AS counts JOIN act_sessions AS session USING (session_id)
-             WHERE counts.session_id = ?1
-             ORDER BY counts.batch_seq, counts.item_no",
+            "SELECT day, added, removed, scope_kind, scope_id
+             FROM act_counts WHERE session_id = ?1
+             ORDER BY batch_seq, item_no",
         )?;
         let rows = query.query_map([session_id.as_bytes()], |row| {
             let scope = match row.get::<_, Option<String>>(3)?.as_deref() {
                 Some("story") => Scope::Story(StoryId::from_bytes(row.get(4)?)),
                 Some("standalone") => Scope::Standalone(DocId::from_bytes(row.get(4)?)),
-                None => {
-                    // Migration 0002 để rỗng phạm vi của dòng cũ, theo phiên viết.
-                    let story = row.get::<_, Option<[u8; 16]>>(5)?;
-                    let doc = row.get::<_, Option<[u8; 16]>>(6)?;
-                    match (story, doc) {
-                        (Some(id), _) => Scope::Story(StoryId::from_bytes(id)),
-                        (None, Some(id)) => Scope::Standalone(DocId::from_bytes(id)),
-                        (None, None) => Scope::All,
-                    }
-                }
+                None => Scope::All,
                 Some(_) => return Err(rusqlite::Error::InvalidQuery),
             };
             Ok(CountDetail {
