@@ -1,6 +1,6 @@
 # P-B04 · Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc
 
-- **Làn** B · **Bước** 3 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 3 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B01](P-B01-dung-vo-tauri-svelte.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
