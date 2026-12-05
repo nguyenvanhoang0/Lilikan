@@ -204,11 +204,9 @@ impl Vault {
         &self,
         scan: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,
     ) -> Result<(T, EventSnapshot), AppError> {
-        self.read(DbFile::Workspace, |conn| {
-            let tx = conn.unchecked_transaction()?;
-            let seq = current_event_sequence(&tx)?;
-            let result = scan(&tx)?;
-            tx.commit()?;
+        self.read_transaction(DbFile::Workspace, |tx| {
+            let seq = current_event_sequence(tx)?;
+            let result = scan(tx)?;
             Ok((result, EventSnapshot(seq)))
         })
     }

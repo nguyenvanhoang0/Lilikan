@@ -7,8 +7,10 @@ use uuid::Uuid;
 
 use super::*;
 
+mod concurrency;
 mod core_events;
 mod interruption;
+mod migrations;
 mod object_lifecycle;
 
 const WORKSPACE_SAMPLE: &str = include_str!(concat!(

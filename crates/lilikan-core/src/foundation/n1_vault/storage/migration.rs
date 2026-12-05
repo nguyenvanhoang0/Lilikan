@@ -1,5 +1,7 @@
 //! Chạy các dãy migration và ghi sổ của từng tệp SQLite.
 
+use std::path::Path;
+
 use include_dir::{Dir, include_dir};
 use rusqlite::{Connection, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
@@ -50,18 +52,17 @@ fn directories(file: DbFile) -> Result<Vec<&'static Dir<'static>>, AppError> {
     })
 }
 
-pub(super) fn apply(conn: &mut Connection, file: DbFile) -> Result<(), AppError> {
-    // Khóa ghi trước khi đọc sổ để hai lần mở kho đồng thời không chạy trùng.
-    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    validate_file(&tx, file)?;
-    let mut has_ledger: bool = tx.query_row(
-        "SELECT EXISTS (
-                SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'schema_migrations'
-            )",
-        [],
-        |row| row.get(0),
-    )?;
+struct Migration {
+    owner: &'static str,
+    seq: i64,
+    name: &'static str,
+    path: &'static Path,
+    sql: &'static str,
+    applied: bool,
+}
 
+fn embedded_migrations(file: DbFile) -> Result<Vec<Migration>, AppError> {
+    let mut migrations = Vec::new();
     for directory in directories(file)? {
         let owner = directory
             .path()
@@ -93,39 +94,104 @@ pub(super) fn apply(conn: &mut Connection, file: DbFile) -> Result<(), AppError>
                 .and_then(|(number, _)| number.parse().ok())
                 .ok_or_else(invalid_migration)?;
 
-            if has_ledger
-                && tx.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE owner = ?1 AND seq = ?2)",
-                    params![owner, seq],
-                    |row| row.get(0),
-                )?
-            {
-                continue;
-            }
-
             let sql = migration_file
                 .contents_utf8()
                 .ok_or_else(invalid_migration)?;
-            // Python đọc SQL ở chế độ văn bản. Cùng migration phải có cùng SHA-256
-            // khi checkout dùng CRLF hoặc LF.
-            let checksum = format!("{:x}", Sha256::digest(sql.replace("\r\n", "\n")));
-            tx.execute_batch(sql).map_err(|error| {
-                let mut error = AppError::from(error);
-                error.detail = Some(format!(
-                    "{}: {}",
-                    path.display(),
-                    error.detail.as_deref().unwrap_or_default()
-                ));
-                error
-            })?;
-            tx.execute(
-                "INSERT INTO schema_migrations (owner, seq, name, checksum, app_version, applied_utc_ms)
-                 VALUES (?1, ?2, ?3, ?4, ?5, CAST(ROUND(unixepoch('subsec') * 1000) AS INTEGER))",
-                params![owner, seq, name, checksum, env!("CARGO_PKG_VERSION")],
-            )
-            ?;
-            has_ledger = true;
+            migrations.push(Migration {
+                owner,
+                seq,
+                name,
+                path,
+                sql,
+                applied: false,
+            });
         }
+    }
+    Ok(migrations)
+}
+
+fn checksum(sql: &str) -> String {
+    // Python đọc SQL ở chế độ văn bản. Cùng migration phải có cùng SHA-256
+    // khi checkout dùng CRLF hoặc LF.
+    format!("{:x}", Sha256::digest(sql.replace("\r\n", "\n")))
+}
+
+fn verify_ledger(
+    conn: &Connection,
+    file: DbFile,
+    migrations: &mut [Migration],
+) -> Result<(), AppError> {
+    let mut statement = conn.prepare("SELECT owner, seq, checksum FROM schema_migrations")?;
+    let mut rows = statement.query([])?;
+    let mut unknown = None;
+    while let Some(row) = rows.next()? {
+        let owner: String = row.get(0)?;
+        let seq: i64 = row.get(1)?;
+        let Some(migration) = migrations
+            .iter_mut()
+            .find(|migration| migration.owner == owner && migration.seq == seq)
+        else {
+            // Thiết kế SQLite §3 ưu tiên checksum sai dù gặp dòng lạ trước.
+            unknown.get_or_insert((owner, seq));
+            continue;
+        };
+        let recorded_checksum: String = row.get(2)?;
+        if checksum(migration.sql) != recorded_checksum {
+            return Err(AppError::new("internal.bug").with_detail(format!(
+                "{}: migration checksum mismatch: {}",
+                file.name(),
+                migration.path.display()
+            )));
+        }
+        migration.applied = true;
+    }
+    if let Some((owner, seq)) = unknown {
+        return Err(AppError::new("vault.format_newer")
+            .with_detail(format!("{}: unknown migration {owner}/{seq}", file.name())));
+    }
+    Ok(())
+}
+
+pub(super) fn apply(conn: &mut Connection, file: DbFile) -> Result<(), AppError> {
+    let mut migrations = embedded_migrations(file)?;
+    // Kiểm cả sổ trước khi chạy migration mới, trong cùng giao dịch để hai lần mở không chạy trùng.
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    validate_file(&tx, file)?;
+    let has_ledger: bool = tx.query_row(
+        "SELECT EXISTS (
+                SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'schema_migrations'
+            )",
+        [],
+        |row| row.get(0),
+    )?;
+    if has_ledger {
+        verify_ledger(&tx, file, &mut migrations)?;
+    }
+
+    for migration in migrations
+        .into_iter()
+        .filter(|migration| !migration.applied)
+    {
+        tx.execute_batch(migration.sql).map_err(|error| {
+            let mut error = AppError::from(error);
+            error.detail = Some(format!(
+                "{}: {}",
+                migration.path.display(),
+                error.detail.as_deref().unwrap_or_default()
+            ));
+            error
+        })?;
+        tx.execute(
+            "INSERT INTO schema_migrations (owner, seq, name, checksum, app_version, applied_utc_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5, CAST(ROUND(unixepoch('subsec') * 1000) AS INTEGER))",
+            params![
+                migration.owner,
+                migration.seq,
+                migration.name,
+                checksum(migration.sql),
+                env!("CARGO_PKG_VERSION")
+            ],
+        )?;
     }
     tx.commit().map_err(AppError::from)
 }
