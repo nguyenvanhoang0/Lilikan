@@ -1,6 +1,6 @@
 # P-D02 · Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả
 
-- **Làn** D · **Bước** S4 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** S4 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** —
 
 ## Mục tiêu
