@@ -115,6 +115,7 @@ Không lưu thật (P-B05).
     - Dấu phân cảnh đang chọn: chữ vào đầu đoạn chữ ngay sau, không có thì cuối đoạn chữ ngay trước; hai bên không có đoạn chữ thì đầu đoạn chữ kế tiếp, không có nữa thì một đoạn mới ngay sau dấu đang chọn. Áp cho cả gõ trực tiếp và IME.
     - Nên sửa (làm luôn vì rẻ): `DocEditor.svelte` bỏ prop `sceneBreakBackspace` thì về `select`, có ca qua thành phần Svelte; giữ nghiêng sau xuống dòng (HB3).
   - **Xanh sau khi sửa**: Playwright 46/46 đạt, `--repeat-each 3` 138/138, `--repeat-each 2` 92/92. Chương dài: trung vị gõ 1,7–2,7 ms, lớn nhất 8,3–12,7 ms.
+  - **CI** commit `3530568`: 5/5 check đạt. CI chưa chạy Playwright (P-C06).
   - **Câu hỏi 11 đã có trả lời**: chấp nhận dán thuần biến cả ranh giới đoạn và `hardBreak` thành đoạn mới (ED-03); Ctrl+V giữ `hardBreak`.
   - **Câu hỏi mới cho chủ dự án**
     14. Câu 12 mở rộng theo vòng 2: khi không có đoạn chữ kề, chữ đi tới đoạn chữ kế tiếp (có thể cách nhiều dấu), chỉ tạo đoạn mới khi phía sau không còn đoạn chữ. Có muốn luôn tạo đoạn mới ngay sau dấu đang chọn thay vì nhảy tới đoạn chữ kế tiếp không?
