@@ -6,7 +6,7 @@ use std::time::Duration;
 use uuid::Uuid;
 
 use crate::common::error::AppError;
-use crate::common::id::{DocId, StoryId};
+use crate::common::id::{DocId, LibraryId, StoryId, VolumeId};
 use crate::foundation::n1_vault::storage::Vault;
 
 mod storage;
@@ -66,6 +66,30 @@ pub enum Scope {
     Standalone(DocId),
 }
 
+/// Phạm vi của thiết lập ghi, kể cả khi chưa mở Doc hay phiên.
+#[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
+pub enum RecordingScope {
+    /// Thiết lập ở Thư viện.
+    Library(LibraryId),
+    /// Thiết lập ở Truyện.
+    Story(StoryId),
+    /// Thiết lập ở Quyển.
+    Volume(VolumeId),
+}
+
+/// Khoảng chưa đo đã ghi bền (17 §6.6).
+#[derive(Clone, Copy)]
+pub struct UnmeasuredGap {
+    /// Khóa ổn định khi ghi lại lô.
+    pub gap_id: Uuid,
+    /// Mốc tắt ghi UTC, tính bằng mili giây.
+    pub start_utc_ms: i64,
+    /// Mốc bật lại UTC, rỗng khi phạm vi vẫn tắt.
+    pub end_utc_ms: Option<i64>,
+    /// Độ lệch giờ địa phương khi tắt ghi, tính bằng phút.
+    pub tz_offset_min: i32,
+}
+
 /// Loại giao dịch đã chốt theo DDL của act_counts.
 #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
 pub enum TransactionKind {
@@ -85,6 +109,18 @@ impl TransactionKind {
     fn measures_activity(self) -> bool {
         matches!(self, Self::Typing | Self::Delete)
     }
+}
+
+/// Số từ đã ghi bền cho một nhóm giao dịch của phiên viết.
+pub struct CountDetail {
+    /// Ngày địa phương lúc thao tác, dạng YYYY-MM-DD.
+    pub day: String,
+    /// Phạm vi lúc thao tác hoặc phạm vi của phiên đối với dữ liệu cũ.
+    pub scope: Scope,
+    /// Số từ thêm.
+    pub added: i64,
+    /// Số từ bỏ.
+    pub removed: i64,
 }
 
 /// Một giao dịch văn bản đã chốt, với số từ thêm và bỏ theo quy tắc của bên gọi.
@@ -230,6 +266,7 @@ struct Batch {
     sessions: BTreeMap<Uuid, Session>,
     spans: BTreeMap<(Uuid, i64), Span>,
     counts: BTreeMap<CountKey, Count>,
+    gaps: BTreeMap<Uuid, (RecordingScope, UnmeasuredGap)>,
 }
 
 struct Writing {
@@ -336,6 +373,7 @@ pub struct SessionRecorder<'a> {
     last_signal: Option<Observation>,
     usage: Option<Session>,
     writing: Option<Writing>,
+    open_gaps: BTreeMap<RecordingScope, UnmeasuredGap>,
     pending: Batch,
     retry: Option<Batch>,
 }
@@ -349,9 +387,48 @@ impl<'a> SessionRecorder<'a> {
             last_signal: None,
             usage: None,
             writing: None,
+            open_gaps: storage::open_gaps(vault)?,
             pending: Batch::default(),
             retry: None,
         })
+    }
+
+    /// Nhận thay đổi thiết lập tại phạm vi thực sự được tắt hoặc bật lại.
+    /// Bên nối vẫn gửi cờ hiệu lực của phạm vi đang hoạt động qua các tín hiệu đo.
+    pub fn observe_recording_setting(&mut self, now: Observation, scope: RecordingScope) {
+        let gap = if now.recording_enabled {
+            let Some(mut gap) = self.open_gaps.remove(&scope) else {
+                return;
+            };
+            // Đồng hồ có thể lùi trong lúc tắt ghi. Khoảng lịch không được đảo chiều.
+            gap.end_utc_ms = Some(now.utc_ms.max(gap.start_utc_ms));
+            gap
+        } else {
+            if self.open_gaps.contains_key(&scope) {
+                return;
+            }
+            let gap = UnmeasuredGap {
+                gap_id: Uuid::new_v4(),
+                start_utc_ms: now.utc_ms,
+                end_utc_ms: None,
+                tz_offset_min: now.tz_offset_min,
+            };
+            self.open_gaps.insert(scope, gap);
+            gap
+        };
+        self.pending.gaps.insert(gap.gap_id, (scope, gap));
+    }
+
+    /// Đọc các khoảng đã ghi bền do tắt ghi, kể cả khi kho chưa có phiên.
+    /// Lỗi SQLite dùng mã đã ánh xạ của Vault.
+    pub fn unmeasured_gaps(&self, scope: RecordingScope) -> Result<Vec<UnmeasuredGap>, AppError> {
+        storage::unmeasured_gaps(self.vault, scope)
+    }
+
+    /// Đọc các dòng đếm đã ghi bền của một phiên viết theo thứ tự lô.
+    /// Lỗi SQLite dùng mã đã ánh xạ của Vault.
+    pub fn count_details(&self, session_id: Uuid) -> Result<Vec<CountDetail>, AppError> {
+        storage::count_details(self.vault, session_id)
     }
 
     /// Nhận mốc hoạt động hữu ích, kể cả khi tác giả đang ở ngoài Soạn thảo.
@@ -471,6 +548,7 @@ impl<'a> SessionRecorder<'a> {
         if self.pending.sessions.is_empty()
             && self.pending.spans.is_empty()
             && self.pending.counts.is_empty()
+            && self.pending.gaps.is_empty()
         {
             return Ok(());
         }

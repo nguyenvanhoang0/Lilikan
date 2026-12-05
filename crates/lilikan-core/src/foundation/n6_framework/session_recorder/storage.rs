@@ -3,22 +3,26 @@
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{OptionalExtension, Row, Transaction, params};
+use uuid::Uuid;
 
 use crate::common::error::AppError;
+use crate::common::id::{LibraryId, VolumeId};
 use crate::foundation::n1_vault::storage::{DbFile, Vault};
 
 use super::{
-    ACTIVITY_CODE, AREA_CODE, Batch, DAY_MS, DocId, EndReason, HOUR_MS, MINUTE_MS, Observation,
-    RULE_VERSION, SOURCE_CODE, Scope, Session, SpanRetention, StoryId, TransactionKind,
-    apportioned_ms,
+    ACTIVITY_CODE, AREA_CODE, Batch, CountDetail, DAY_MS, DocId, EndReason, HOUR_MS, MINUTE_MS,
+    Observation, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session, SpanRetention, StoryId,
+    TransactionKind, UnmeasuredGap, apportioned_ms,
 };
 
 const HOUR_COUNT: usize = (DAY_MS / HOUR_MS) as usize;
+// Mã từ [journal_gap_reason] trong danh_muc_ma.toml.
+const RECORDING_OFF: &str = "recording_off";
 
 pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> {
     vault.write(DbFile::Journal, |tx| {
-        // Mốc đã ghi bền gồm quãng đo và mốc của phiên viết con. Mốc còn trong RAM bị mất.
+        // Dòng đếm chỉ giữ ngày. Đầu ngày địa phương là cận dưới, dùng độ lệch của phiên viết.
         tx.execute(
             "UPDATE act_sessions AS open
              SET ended_utc_ms = max(
@@ -30,17 +34,135 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
                            WHERE child.usage_session_id = open.session_id), open.started_utc_ms),
                  coalesce((SELECT max(coalesce(child.ended_utc_ms, child.started_utc_ms))
                            FROM act_sessions AS child
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT unixepoch(max(day)) * 1000 - open.tz_offset_min * ?2
+                           FROM act_counts WHERE session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT max(unixepoch(counts.day) * 1000 - child.tz_offset_min * ?2)
+                           FROM act_sessions AS child JOIN act_counts AS counts USING (session_id)
                            WHERE child.usage_session_id = open.session_id), open.started_utc_ms)
              ), end_reason = ?1
              WHERE open.ended_utc_ms IS NULL",
-            [EndReason::InterruptedEstimated.code()],
+            params![EndReason::InterruptedEstimated.code(), MINUTE_MS],
         )?;
         Ok(())
     })
 }
 
+impl RecordingScope {
+    fn key(self) -> (&'static str, [u8; 16]) {
+        match self {
+            Self::Library(id) => ("library", id.to_bytes()),
+            Self::Story(id) => ("story", id.to_bytes()),
+            Self::Volume(id) => ("volume", id.to_bytes()),
+        }
+    }
+}
+
+fn read_gap(row: &Row<'_>) -> rusqlite::Result<UnmeasuredGap> {
+    Ok(UnmeasuredGap {
+        gap_id: Uuid::from_bytes(row.get(0)?),
+        start_utc_ms: row.get(1)?,
+        end_utc_ms: row.get(2)?,
+        tz_offset_min: row.get(3)?,
+    })
+}
+
+pub(super) fn open_gaps(
+    vault: &Vault,
+) -> Result<BTreeMap<RecordingScope, UnmeasuredGap>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min, scope_kind, scope_id
+             FROM act_unmeasured WHERE end_utc_ms IS NULL AND reason_code = ?1",
+        )?;
+        let rows = query.query_map([RECORDING_OFF], |row| {
+            let id = row.get(5)?;
+            let scope = match row.get_ref(4)?.as_str()? {
+                "library" => RecordingScope::Library(LibraryId::from_bytes(id)),
+                "story" => RecordingScope::Story(StoryId::from_bytes(id)),
+                "volume" => RecordingScope::Volume(VolumeId::from_bytes(id)),
+                _ => return Err(rusqlite::Error::InvalidQuery),
+            };
+            Ok((scope, read_gap(row)?))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn unmeasured_gaps(
+    vault: &Vault,
+    scope: RecordingScope,
+) -> Result<Vec<UnmeasuredGap>, AppError> {
+    let (kind, id) = scope.key();
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min FROM act_unmeasured
+             WHERE scope_kind = ?1 AND scope_id = ?2 AND reason_code = ?3
+             ORDER BY start_utc_ms, gap_id",
+        )?;
+        let rows = query.query_map(params![kind, id, RECORDING_OFF], read_gap)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn count_details(vault: &Vault, session_id: Uuid) -> Result<Vec<CountDetail>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT counts.day, counts.added, counts.removed, counts.scope_kind, counts.scope_id,
+                    session.scope_id, session.doc_id
+             FROM act_counts AS counts JOIN act_sessions AS session USING (session_id)
+             WHERE counts.session_id = ?1
+             ORDER BY counts.batch_seq, counts.item_no",
+        )?;
+        let rows = query.query_map([session_id.as_bytes()], |row| {
+            let scope = match row.get::<_, Option<String>>(3)?.as_deref() {
+                Some("story") => Scope::Story(StoryId::from_bytes(row.get(4)?)),
+                Some("standalone") => Scope::Standalone(DocId::from_bytes(row.get(4)?)),
+                None => {
+                    // Migration 0002 để rỗng phạm vi của dòng cũ, theo phiên viết.
+                    let story = row.get::<_, Option<[u8; 16]>>(5)?;
+                    let doc = row.get::<_, Option<[u8; 16]>>(6)?;
+                    match (story, doc) {
+                        (Some(id), _) => Scope::Story(StoryId::from_bytes(id)),
+                        (None, Some(id)) => Scope::Standalone(DocId::from_bytes(id)),
+                        (None, None) => Scope::All,
+                    }
+                }
+                Some(_) => return Err(rusqlite::Error::InvalidQuery),
+            };
+            Ok(CountDetail {
+                day: row.get(0)?,
+                scope,
+                added: row.get(1)?,
+                removed: row.get(2)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
 pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> {
     vault.write(DbFile::Journal, |tx| {
+        let mut gaps = tx.prepare_cached(
+            "INSERT INTO act_unmeasured (
+                 gap_id, start_utc_ms, end_utc_ms, tz_offset_min, reason_code, scope_kind, scope_id
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT(gap_id) DO UPDATE SET end_utc_ms = excluded.end_utc_ms
+             WHERE act_unmeasured.end_utc_ms IS NULL",
+        )?;
+        for (scope, gap) in batch.gaps.values() {
+            let (kind, id) = scope.key();
+            gaps.execute(params![
+                gap.gap_id.as_bytes(),
+                gap.start_utc_ms,
+                gap.end_utc_ms,
+                gap.tz_offset_min,
+                RECORDING_OFF,
+                kind,
+                id,
+            ])?;
+        }
+
         // Phiên sử dụng phải có trước phiên viết tham chiếu đến nó.
         for session in batch.sessions.values().filter(|s| s.usage_id.is_none()) {
             write_session(tx, session)?;
@@ -77,8 +199,8 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
         let mut counts = tx.prepare_cached(
             "INSERT INTO act_counts (
                  session_id, batch_seq, item_no, day, txn_kind, added, removed,
-                 rule_version, doc_id, version_id
-             ) VALUES (?1, ?2, ?3, date(?4, 'unixepoch'), ?5, ?6, ?7, ?8, ?9, ?10)
+                 rule_version, doc_id, version_id, scope_kind, scope_id
+             ) VALUES (?1, ?2, ?3, date(?4, 'unixepoch'), ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
              ON CONFLICT(session_id, batch_seq, item_no) DO NOTHING",
         )?;
         for (item_no, (key, count)) in (0_i64..).zip(&batch.counts) {
@@ -89,6 +211,7 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
                 TransactionKind::Import => "import",
                 TransactionKind::Undo => "undo",
             };
+            let (scope_kind, scope_id) = key.scope.totals_key();
             let inserted = counts.execute(params![
                 key.session_id.as_bytes(),
                 batch.seq,
@@ -100,6 +223,8 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
                 RULE_VERSION,
                 key.doc.map(|doc| doc.to_bytes()),
                 key.version_id.map(|id| *id.as_bytes()),
+                scope_id.map(|_| scope_kind),
+                scope_id,
             ])?;
             if inserted != 0 {
                 add_counts(

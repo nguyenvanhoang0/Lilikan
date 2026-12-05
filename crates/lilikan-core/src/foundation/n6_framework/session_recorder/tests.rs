@@ -518,18 +518,21 @@ fn review_writing_limit_keeps_the_crossing_pair_once_in_the_old_session() {
 }
 
 #[test]
-#[ignore = "C03-4: DDL v0 has no recording coverage history"]
 fn review_disabled_gap_survives_reopening_an_empty_journal() {
     // Nghiệm thu P-C03: phân biệt tắt ghi và không có hoạt động.
-    let disabled = Journal::new();
+    let mut disabled = Journal::new();
     let enabled = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
     let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
     {
         let mut recorder = disabled.recorder();
-        recorder.tick(Observation {
-            recording_enabled: false,
-            ..at(start)
-        });
+        recorder.observe_recording_setting(
+            Observation {
+                recording_enabled: false,
+                ..at(start)
+            },
+            scope,
+        );
         recorder.record_edit(
             Observation {
                 recording_enabled: false,
@@ -537,21 +540,95 @@ fn review_disabled_gap_survives_reopening_an_empty_journal() {
             },
             typing(DocId::new(), Scope::All),
         );
-        recorder.tick(at(start + 2_000));
+        recorder.observe_recording_setting(at(start + 2_000), scope);
         recorder.flush().unwrap();
         enabled.recorder().tick(at(start + 2_000));
     }
-    let history = |journal: &Journal| {
-        let _opened = journal.recorder();
-        journal.scalar::<String>(
-            "SELECT json_array(
-                (SELECT recording_enabled FROM act_prefs),
-                (SELECT updated_utc_ms FROM act_prefs),
-                (SELECT count(*) FROM act_sessions), (SELECT count(*) FROM act_spans),
-                (SELECT count(*) FROM act_counts), (SELECT count(*) FROM act_daily_totals))",
-        )
+    drop(disabled.vault.take());
+    disabled.vault = Some(Vault::open(&disabled.path).unwrap());
+    let reader = disabled.recorder();
+    let gaps = reader.unmeasured_gaps(scope).unwrap();
+    assert_eq!(gaps.len(), 1);
+    assert_eq!(gaps[0].start_utc_ms, start);
+    assert_eq!(gaps[0].end_utc_ms, Some(start + 2_000));
+    assert_eq!(gaps[0].tz_offset_min, OFFSET_MIN);
+    assert_eq!(
+        disabled.scalar::<i64>(
+            "SELECT count(*) FROM act_unmeasured WHERE reason_code = 'recording_off'",
+        ),
+        1
+    );
+    assert!(
+        enabled
+            .recorder()
+            .unmeasured_gaps(scope)
+            .unwrap()
+            .is_empty()
+    );
+    for journal in [&disabled, &enabled] {
+        assert_eq!(
+            journal.scalar::<i64>("SELECT count(*) FROM act_sessions"),
+            0
+        );
+        assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_counts"), 0);
+        assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_spans"), 0);
+    }
+}
+
+#[test]
+fn unmeasured_gaps_resume_by_scope_after_reopening_and_retry() {
+    // Nghiệm thu P-C03: mỗi phạm vi giữ một khoảng mở và dùng lại khóa khi ghi lỗi.
+    let mut journal = Journal::new();
+    let story = RecordingScope::Story(StoryId::new());
+    let volume = RecordingScope::Volume(VolumeId::new());
+    let start = LOCAL_MIDNIGHT + HOUR_MS;
+    let disabled_at = |utc_ms| Observation {
+        recording_enabled: false,
+        ..at(utc_ms)
     };
-    assert_ne!(history(&disabled), history(&enabled));
+    let gap_id = {
+        let mut recorder = journal.recorder();
+        recorder.observe_recording_setting(disabled_at(start), story);
+        recorder.observe_recording_setting(disabled_at(start + 1), story);
+        recorder.observe_recording_setting(disabled_at(start + 1), volume);
+        recorder.record_edit(
+            at(start + 2),
+            typing(DocId::new(), Scope::Story(StoryId::new())),
+        );
+        recorder.flush().unwrap();
+        let gaps = recorder.unmeasured_gaps(story).unwrap();
+        assert_eq!(gaps.len(), 1);
+        assert_eq!(gaps[0].end_utc_ms, None);
+        gaps[0].gap_id
+    };
+
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let mut recorder = journal.recorder();
+    recorder.observe_recording_setting(disabled_at(start + 3), story);
+    recorder.observe_recording_setting(at(start + 4), story);
+    journal.execute(
+        "CREATE TRIGGER reject_gap_update BEFORE UPDATE ON act_unmeasured
+         BEGIN SELECT raise(ABORT, 'reject gap update'); END;",
+    );
+    assert!(recorder.flush().is_err());
+    assert_eq!(recorder.unmeasured_gaps(story).unwrap()[0].end_utc_ms, None);
+    journal.execute("DROP TRIGGER reject_gap_update");
+    recorder.flush().unwrap();
+
+    let gaps = recorder.unmeasured_gaps(story).unwrap();
+    assert_eq!(gaps.len(), 1);
+    assert_eq!(gaps[0].gap_id, gap_id);
+    assert_eq!(gaps[0].start_utc_ms, start);
+    assert_eq!(gaps[0].end_utc_ms, Some(start + 4));
+    assert_eq!(
+        recorder.unmeasured_gaps(volume).unwrap()[0].end_utc_ms,
+        None
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT sum(added) FROM act_counts"),
+        1
+    );
 }
 
 #[test]
@@ -588,7 +665,50 @@ fn review_reopening_closes_interrupted_sessions_from_durable_spans() {
 }
 
 #[test]
-#[ignore = "C03-6: DDL v0 has no scope column in act_counts"]
+fn review_reopening_uses_the_last_durable_count_day() {
+    // Nghiệm thu P-C03: phiên chỉ có dòng đếm vẫn giữ cận dưới qua nửa đêm.
+    for (midnight, offset) in [(UTC_MIDNIGHT, 0), (LOCAL_MIDNIGHT, OFFSET_MIN)] {
+        let mut journal = Journal::new();
+        let doc = DocId::new();
+        {
+            let mut recorder = journal.recorder();
+            for utc_ms in [midnight - 5_000, midnight + 5_000] {
+                recorder.record_edit(
+                    Observation {
+                        tz_offset_min: offset,
+                        ..at(utc_ms)
+                    },
+                    Edit {
+                        kind: TransactionKind::Paste,
+                        ..typing(doc, Scope::All)
+                    },
+                );
+            }
+            recorder.flush().unwrap();
+        }
+        assert_eq!(journal.scalar::<i64>("SELECT count(*) FROM act_spans"), 0);
+        assert_eq!(
+            journal.scalar::<String>("SELECT max(day) FROM act_counts"),
+            "2026-01-02"
+        );
+
+        drop(journal.vault.take());
+        journal.vault = Some(Vault::open(&journal.path).unwrap());
+        let _recorder = journal.recorder();
+        assert_eq!(
+            journal.scalar::<i64>(
+                "SELECT count(*) FROM act_sessions WHERE end_reason = 'interrupted_estimated'",
+            ),
+            2
+        );
+        assert_eq!(
+            journal.scalar::<i64>("SELECT min(ended_utc_ms) FROM act_sessions"),
+            midnight
+        );
+    }
+}
+
+#[test]
 fn review_count_detail_retains_the_story_at_the_edit() {
     // Nghiệm thu P-C03: Doc chuyển Truyện thì dòng đếm giữ phạm vi của giao dịch.
     let journal = Journal::new();
@@ -608,11 +728,35 @@ fn review_count_detail_retains_the_story_at_the_edit() {
     }
     recorder.flush().unwrap();
 
+    let session_id = Uuid::from_bytes(journal.scalar("SELECT session_id FROM act_counts LIMIT 1"));
+    let details = recorder.count_details(session_id).unwrap();
+    assert_eq!(details.len(), 2);
+    assert!(
+        details
+            .iter()
+            .any(|row| row.added == 2 && row.scope == Scope::Story(story_a))
+    );
+    assert!(
+        details
+            .iter()
+            .any(|row| row.added == 3 && row.scope == Scope::Story(story_b))
+    );
     assert_eq!(
-        journal.scalar::<[u8; 16]>(
-            "SELECT scope_id FROM act_counts JOIN act_sessions USING (session_id) WHERE added = 3",
-        ),
-        story_b.to_bytes()
+        journal.scalar::<i64>("SELECT count(DISTINCT session_id) FROM act_counts"),
+        1
+    );
+    assert_eq!(
+        journal.scalar::<i64>("SELECT words_added FROM act_daily_totals WHERE scope_kind = 'all'",),
+        5
+    );
+
+    // Dòng cũ sau migration có hai cột rỗng và đọc theo Truyện của phiên.
+    journal.execute("UPDATE act_counts SET scope_kind = NULL, scope_id = NULL WHERE added = 2");
+    let details = recorder.count_details(session_id).unwrap();
+    assert!(
+        details
+            .iter()
+            .any(|row| row.added == 2 && row.scope == Scope::Story(story_a))
     );
 }
 
