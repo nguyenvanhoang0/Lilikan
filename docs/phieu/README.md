@@ -34,7 +34,7 @@
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | san_sang | — |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | san_sang | — |
 | [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | P-A04 | cho | — |
-| [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | dang_lam | nguyenvanhoang0 |
+| [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | cho_duyet | nguyenvanhoang0 |
 | [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | san_sang | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | xong | nguyenvanhoang0 |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | xong | claude (nguyenvanhoang0) |
