@@ -1,6 +1,6 @@
 # P-B07 · Lớp phủ và bộ chọn: dropdown, dialog, menu
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B02](P-B02-bo-ui-chung.md) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
@@ -30,7 +30,7 @@ Không đổi. Chỉ dùng biến token của P-B02. Có thể chạy song song 
 - Trong miền: như P-B06; thêm cửa sổ hẹp tới bề rộng tối thiểu của vỏ.
 - Ngoài miền: như P-B06.
 - Đã chốt 05/12: như P-B06, khóa dịch trong khối `ui.overlay.*`.
-- **Cần chốt trước `san_sang`:** bề rộng cửa sổ hẹp dùng để kiểm "lớp nổi không tràn". L3 chỉ nêu ngưỡng 840 px cho điều hướng; chưa có bề rộng tối thiểu của cửa sổ.
+- Đã chốt 05/12: cửa sổ hẹp để kiểm là **760 px** bề rộng (dưới ngưỡng 840 px của L3, cùng mức người duyệt P-B02 đã dùng).
 
 ## Tiến độ
 
@@ -44,8 +44,8 @@ Không đổi. Chỉ dùng biến token của P-B02. Có thể chạy song song 
 - [ ] Nhóm lựa chọn đơn trên 3 mục dùng dropdown; catalog có ví dụ đúng và sai
 - [ ] Dialog: focus vào trong khi mở, Tab không thoát ra ngoài, Esc đóng, đóng trả focus về nút mở
 - [ ] Dropdown, menu: mũi tên chọn, gõ chữ nhảy tới mục, Esc đóng không đổi giá trị
-- [ ] Lớp nổi không tràn khỏi cửa sổ hẹp
-- [ ] **Người kiểm:** ảnh chụp dropdown, dialog, menu ở cửa sổ thường và hẹp
+- [ ] Lớp nổi không tràn khỏi cửa sổ hẹp (760 px)
+- [ ] **Người kiểm:** ảnh chụp dropdown, dialog, menu ở cửa sổ thường và hẹp (760 px)
 - [ ] Mọi chữ hiện cho tác giả đi qua `t()` ([quy-uoc-ma.md](../quy-trinh/quy-uoc-ma.md) §5), khóa thêm vào `vi.json`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
