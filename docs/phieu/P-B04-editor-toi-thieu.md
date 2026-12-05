@@ -52,9 +52,9 @@ Không lưu thật (P-B05).
 ## Bàn giao
 
 - **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B04-editor-tiptap`.
-- **Commit** `4397f39` nhận phiếu; `497aa14` editor, schema nút, bộ thử, thư viện; commit cuối nhánh điền mục này.
+- **Commit** (sau rebase lên `main` 5163a8e) `ca70c40` nhận phiếu; `fc97d00` editor, schema nút, bộ thử, thư viện; `538db34`, `4449099` Bàn giao và CI vòng đầu; `a5a9a00` sửa sau duyệt vòng 1; commit cuối nhánh điền mục này.
 - **Đã làm**
-  - `app/src/lib/editor/extensions.ts`: Tiptap 3.35.1 dựng từ extension riêng lẻ (Document, Paragraph, Text, Heading cấp 2–3, Bold, Italic, dấu phân cảnh `sceneBreak`, UndoRedo), không dùng StarterKit để cây chỉ có nút đã khai.
+  - `app/src/lib/editor/extensions.ts`: Tiptap 3.35.1 dựng từ extension riêng lẻ (Document, Paragraph, Text, Heading cấp 2–3, Bold, Italic, xuống dòng chủ ý `hardBreak`, dấu phân cảnh `sceneBreak`, ID khối, UndoRedo), không dùng StarterKit để cây chỉ có nút đã khai.
   - `app/src/lib/editor/create-editor.ts`: `createDocEditor()` trả lệnh đậm, nghiêng, tiêu đề, đoạn, dấu phân cảnh, hoàn tác, làm lại, `getContent()`, `setContent()` (nạp lại không vào lịch sử hoàn tác). Tắt input rule và paste rule để `*…*`, `**…**`, `---`, `## ` tác giả gõ giữ nguyên chữ (A14, “Không đổi bản văn”). Vùng viết có `role="textbox"`, `aria-label` và `lang` do nơi gọi truyền.
   - `app/src/lib/editor/DocEditor.svelte`: vỏ Svelte, dấu phân cảnh hiện “✦ ✦ ✦” bằng CSS như T1; chỉ dùng biến token (P-B02).
   - `app/src/lib/editor/content-schema.json`: schema nút chi tiết của editor, hẹp hơn khung `noi_dung.schema.json`.
@@ -68,19 +68,43 @@ Không lưu thật (P-B05).
     - kiểu Unikey (xóa lùi rồi gửi chữ có dấu) cho `tiếng đường`;
     - đậm, nghiêng, tiêu đề, dấu phân cảnh, ký hiệu tác giả giữ nguyên, Ctrl+Z và Ctrl+Shift+Z;
     - xuất đạt cả `content-schema.json` và `noi_dung.schema.json`, nạp lại cho cùng cây, giữ dấu tổ hợp, khoảng trắng không ngắt, ZWJ;
-    - chương mẫu sinh trong bộ thử: 20.063 từ, 314 khối (tiêu đề, dấu phân cảnh, đậm, nghiêng, đoạn tiếng Nhật).
-  - **Số đo chương dài** (Chromium headless trên container Linux, không phải WebView2 trên Windows): dựng editor với chương 20.063 từ 32–35 ms; một giao dịch gõ giữa chương, từ keydown tới khi giao dịch áp vào DOM, trung vị 1,5–1,9 ms, lớn nhất 6,7–8,7 ms (36 mẫu, hai lần chạy).
+    - chương mẫu sinh trong bộ thử (số của vòng đầu sai, xem B04-4 bên dưới).
+  - Số đo chương dài của vòng đầu bị thay bằng số đo ở mục Sửa sau duyệt vòng 1.
 - **CI** PR nguyenvanhoang0/Lilikan#28, commit `418cb04`: 5/5 check đạt (Lõi Rust và Giao diện trên ubuntu-latest, windows-latest; Hợp đồng dữ liệu và giao tiếp). CI không chạy `pnpm test`.
 - **Câu hỏi cho chủ dự án**
   1. `noi_dung.schema.json` ghi schema nút chi tiết “công bố cùng editor”. Phạm vi phiếu chỉ có `app/src/lib/editor/`, nên schema đặt ở `app/src/lib/editor/content-schema.json`. Có chuyển sang `docs/phat-trien/sqlite/json/` bằng phiếu TL không?
   2. Tên nút: dấu phân cảnh lưu là `sceneBreak` (đặt theo cách Tiptap đặt tên `horizontalRule`, `hardBreak`); tiêu đề chỉ cấp 2 và 3 vì tên chương nằm ở dữ liệu Chương. Cần chốt hai tên và cấp này trước khi dữ liệu thật được ghi (P-B05).
   3. Ví dụ trong `noi_dung.schema.json` có `attrs.id` ở đoạn. Editor chưa sinh id đoạn vì phiếu không nêu. Neo theo đoạn (A14 “neo theo đoạn”, NN-07, ghi chú chương) có cần id ngay từ bản đầu không?
   4. Danh mục không có tham số độ sâu hoàn tác; đang dùng mặc định Tiptap (100 bước, gom thao tác trong 500 ms).
-  5. ED-01 yêu cầu chốt hành vi Backspace cạnh dấu phân cảnh. Đang giữ mặc định ProseMirror: Backspace đầu đoạn ngay sau dấu chọn dấu phân cảnh, lần nữa thì xóa. Xuống dòng chủ ý trong đoạn (ED-02, `hardBreak`) chưa có vì phiếu không nêu.
+  5. ED-01 yêu cầu chốt hành vi Backspace cạnh dấu phân cảnh. (Đính chính: vòng đầu ghi sai; mã vòng đầu xóa dấu ngay ở lần Backspace đầu.) Xuống dòng chủ ý trong đoạn (ED-02, `hardBreak`) chưa có vì phiếu không nêu.
   6. Editor không giữ chữ giao diện: không có thanh công cụ, `aria-label` do nơi gọi truyền đã dịch. Thanh công cụ dựng ở P-B05 hoặc P-B06 bằng `t()` (P-B02, chưa gộp). Phím tắt là mặc định Tiptap: Ctrl+B, Ctrl+I, Ctrl+Z, Ctrl+Shift+Z/Ctrl+Y, Ctrl+Alt+2/3 cho tiêu đề; chưa có bộ phím theo NN-03.
   7. Sửa ngoài `app/src/lib/editor/`: `app/package.json`, `app/pnpm-lock.yaml` (thư viện Tiptap; `ajv` chỉ cho bộ thử) và `app/tests/editor.spec.js` (Playwright chỉ chạy trong `app/tests/`).
   8. CI chưa chạy `pnpm test`; bộ thử editor chỉ chạy cục bộ. Composition qua CDP đi đúng đường IME của Chromium nhưng không thay được Unikey và IME thật trên WebView2 (hai ca Người kiểm).
+- **Sửa sau duyệt vòng 1** (duyệt commit `aec6f21`; quyết định 05/12 ở 17 §5.2). Commit `a5a9a00`.
+  - **Bất biến** (phien-code.md §6)
+    - B04-1: I1 nạp, `setContent` và xuất giữ nguyên `attrs.id` có sẵn; I2 mọi đoạn và tiêu đề khi xuất có ID, không trùng trong Doc (cả khi dán lại phần chép từ chính Doc); I3 sửa chữ hoặc tách đoạn không đổi ID của đoạn đang có.
+    - B04-2: I1 Shift+Enter tạo `hardBreak` trong cùng đoạn; I2 dán HTML có `<br>` giữ xuống dòng và nghiêng; I3 xuất đạt cả hai schema, nạp lại cho cùng cây.
+    - B04-3: I1 dán thuần bản chép của chính editor giữ đoạn trống; I2 dán thuần bỏ định dạng.
+    - B04-4: đếm trên văn bản đã ghép của Doc đã nạp, theo khoảng trắng và theo `Intl.Segmenter("vi")`, cả hai ≥ 20.000.
+  - **Đỏ trước khi sửa**: bộ thử mới chạy trên mã vòng đầu: `npx playwright test tests/editor.spec.js` 15 hỏng, 5 đạt. B04-1 thiếu `attrs`, ID `[undefined, undefined]`; B04-2 thiếu `hardBreak`, schema báo `additionalProperties attrs`; B04-3 thiếu đoạn trống; B04-4 `Received: 19780` (cần ≥ 20000).
+  - **Sửa**
+    - B04-1: thuộc tính `id` (đọc/ghi `data-id`) cho `paragraph` và `heading`, `keepOnSplit: false`; plugin `appendTransaction` giữ ID của khối sở hữu nó (theo bản đồ vị trí), cấp UUID cho khối thiếu hoặc trùng, không vào lịch sử hoàn tác. `content-schema.json` bắt buộc `attrs.id`.
+    - B04-2: nút `hardBreak` (Shift+Enter, Ctrl+Enter, `<br>`), thêm vào `content-schema.json`.
+    - B04-3: chép chữ thuần nối khối bằng `"\n"`; dán chữ thuần tách mỗi dòng thành một đoạn, dòng rỗng thành đoạn rỗng.
+    - B04-4: chương thử sinh thêm chữ tới khi cả hai cách đếm ≥ 20.000 + 300.
+    - Q3: tham số `sceneBreakBackspace` (`select` mặc định, `delete`) cho Backspace đầu đoạn sau và Delete cuối đoạn trước; đổi được trên editor đang mở. Khi dấu đang được chọn, gõ chữ (cả IME) bỏ vùng chọn và chèn vào đầu đoạn sau, không có thì cuối đoạn trước; dấu giữ nguyên.
+    - Q4: `onChange` chỉ gọi khi IME đã chốt (bỏ qua khi `view.composing`, báo lại sau `compositionend`); `setLabel`, `setLang`, `setSceneBreakBackspace` đổi trên editor đang mở; `spellcheck` theo `lang` của Doc.
+  - **Xanh sau khi sửa**: `npx playwright test` 26/26 đạt, chạy `--repeat-each 3` 78/78 đạt; hai bộ thử từng chập chờn (ID duy nhất, chương dài) chạy `--repeat-each 10` 20/20 đạt. Nguyên nhân chập chờn là ở bộ thử: Tiptap dời `focus()` sang khung hình sau nên mất phím đầu; phím End chỉ đổi vùng chọn DOM nên lệnh dán đến trước khi PM đọc lại vùng chọn.
+  - **Số đo chương dài** (Chromium headless trên container Linux, không phải WebView2 trên Windows): 20.309 từ theo khoảng trắng, 20.526 từ theo `Intl.Segmenter`, 323 khối; dựng editor 39–68 ms; một giao dịch gõ giữa chương, từ keydown tới khi giao dịch áp vào DOM, trung vị 2,0–3,1 ms, lớn nhất 7,3–14,0 ms (36 mẫu mỗi lần, 10 lần chạy).
+  - **Câu hỏi 1–5 đã có trả lời** (17 §5.2): schema nút là hợp đồng, giữ `sceneBreak` và cấp 2–3; giữ và cấp ID đoạn; `ed.scene_break_backspace`; độ sâu hoàn tác và phím tắt giữ mặc định đến phiếu thanh công cụ. Đọc thiết lập qua `cfg_local_get` thuộc P-B05.
+  - **Mục Nên sửa** (mô tả Backspace sai, ghi chú vòng đời cho P-B05, `outline: none` không dùng token) chuyển sang phiếu TL dọn chung theo quyết định chủ dự án; mô tả Backspace đã đính chính ở câu hỏi 5. Playwright trong CI thuộc P-C06.
+  - **Câu hỏi mới cho chủ dự án**
+    9. ID cấp cho cả tiêu đề, không chỉ đoạn, để neo theo khối đồng nhất. Có đúng ý không?
+    10. ID mới dạng UUID chữ thường (`crypto.randomUUID()`), như ID trong hợp đồng giao tiếp. Có cần dạng khác không?
+    11. Chép chữ thuần ghi `hardBreak` thành `"\n"`, nên dán thuần biến xuống dòng chủ ý thành đoạn mới. Dán thường (HTML) giữ `hardBreak`.
+    12. Gõ khi dấu phân cảnh đang được chọn: chữ vào đầu đoạn sau, không có đoạn sau thì cuối đoạn trước.
+    13. Chữ dán có `"\n"` ở cuối tạo thêm một đoạn rỗng cuối. Đang giữ theo nguyên văn.
 - **Miền hỗ trợ** Không mã MHT nào áp dụng trực tiếp: phiếu không có IPC và SQLite. Số duy nhất trong cây là cấp tiêu đề 2 hoặc 3, nằm trong MHT-01.
-- **Còn mở** Câu hỏi 1–6; ảnh chụp vùng viết chưa có vì editor chưa gắn vào màn hình nào và token P-B02 chưa gộp; hai ca Người kiểm.
+- **Còn mở** Câu hỏi 6–13; ảnh chụp vùng viết chưa có vì editor chưa gắn vào màn hình nào và token P-B02 chưa gộp; hai ca Người kiểm.
 - **Phiếu kế** P-B05 (đấu luồng viết, lưu thật), khi các phiếu cần có trước xong.
 - **Hạn mức đã dùng** Không đo được trong phiên.
