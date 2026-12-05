@@ -1,6 +1,6 @@
 # P-A07 · Một luồng ghi, đọc song song và từ chối migration bị sửa
 
-- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A01](P-A01-khung-luu-tru.md) · **Mở khóa** [P-A09](P-A09-mo-kho-va-viet-tiep.md), [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
@@ -29,6 +29,9 @@ Lỗi khi mở:
 ## Dữ liệu
 
 Số kết nối đọc không phải tham số sản phẩm. Cần cấu hình thì ghi câu hỏi ở Bàn giao để thêm vào `tham_so_mac_dinh.toml`; không tự đặt hằng có ý nghĩa sản phẩm.
+
+## Miền hỗ trợ
+Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 
 ## Tiến độ
 
