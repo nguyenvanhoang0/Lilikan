@@ -84,7 +84,7 @@ pub struct UnmeasuredGap {
     pub gap_id: Uuid,
     /// Mốc tắt ghi UTC, tính bằng mili giây.
     pub start_utc_ms: i64,
-    /// Mốc cuối UTC, ước lượng nếu qua nhiều tiến trình, rỗng khi phạm vi vẫn tắt.
+    /// Mốc cuối UTC, rỗng khi khoảng chưa khép.
     pub end_utc_ms: Option<i64>,
     /// Độ lệch giờ địa phương khi tắt ghi, tính bằng phút.
     pub tz_offset_min: i32,
@@ -372,10 +372,21 @@ struct OpenGap {
     started_monotonic_ms: Option<i64>,
 }
 
+impl OpenGap {
+    fn monotonic_end(&self, now_ms: i64) -> Option<i64> {
+        self.started_monotonic_ms.map(|start_ms| {
+            self.gap
+                .start_utc_ms
+                .saturating_add(now_ms.saturating_sub(start_ms).max(0))
+        })
+    }
+}
+
 /// Bộ ghi của một kho. Nơi nhận tín hiệu hữu ích giữ một bộ ghi và chủ động ghi lô.
 pub struct SessionRecorder<'a> {
     vault: &'a Vault,
     last_signal: Option<Observation>,
+    last_monotonic_ms: i64,
     usage: Option<Session>,
     writing: Option<Writing>,
     open_gaps: BTreeMap<RecordingScope, OpenGap>,
@@ -390,6 +401,7 @@ impl<'a> SessionRecorder<'a> {
         Ok(Self {
             vault,
             last_signal: None,
+            last_monotonic_ms: 0,
             usage: None,
             writing: None,
             open_gaps: storage::open_gaps(vault)?,
@@ -401,19 +413,18 @@ impl<'a> SessionRecorder<'a> {
     /// Nhận thay đổi thiết lập tại phạm vi thực sự được tắt hoặc bật lại.
     /// Bên nối vẫn gửi cờ hiệu lực của phạm vi đang hoạt động qua các tín hiệu đo.
     pub fn observe_recording_setting(&mut self, now: Observation, scope: RecordingScope) {
+        self.last_monotonic_ms = now.monotonic_ms;
         let gap = if now.recording_enabled {
-            let Some(OpenGap {
-                mut gap,
-                started_monotonic_ms,
-            }) = self.open_gaps.remove(&scope)
-            else {
+            let Some(open_gap) = self.open_gaps.remove(&scope) else {
                 return;
             };
+            let mut gap = open_gap.gap;
             // Chỉ dùng mốc lịch để ước lượng khi khoảng đã mở từ tiến trình trước.
-            gap.end_utc_ms = Some(match started_monotonic_ms {
-                Some(start) => gap.start_utc_ms + (now.monotonic_ms - start),
-                None => now.utc_ms.max(gap.start_utc_ms),
-            });
+            gap.end_utc_ms = Some(
+                open_gap
+                    .monotonic_end(now.monotonic_ms)
+                    .unwrap_or_else(|| now.utc_ms.max(gap.start_utc_ms)),
+            );
             gap
         } else {
             if self.open_gaps.contains_key(&scope) {
@@ -518,6 +529,7 @@ impl<'a> SessionRecorder<'a> {
 
     /// Khép phần đang đo theo mốc cuối khi đổi lịch, tắt ghi hoặc rảnh quá ngưỡng.
     pub fn tick(&mut self, now: Observation) {
+        self.last_monotonic_ms = now.monotonic_ms;
         if let Some(previous) = self.last_signal.replace(now)
             && (now.utc_ms < previous.utc_ms || now.tz_offset_min != previous.tz_offset_min)
         {
@@ -534,10 +546,23 @@ impl<'a> SessionRecorder<'a> {
         }
     }
 
-    /// Báo tín hiệu đóng, ngủ hoặc chỉnh đồng hồ hệ điều hành. Gọi ghi lô để lưu kết quả.
+    /// Báo tín hiệu đóng, ngủ hoặc chỉnh đồng hồ hệ điều hành.
+    /// Khi đóng kho, gọi `tick` tại mốc đóng rồi gọi `close` và `flush`.
     pub fn close(&mut self, boundary: SessionBoundary) {
         self.last_signal = None;
         self.end_sessions(EndReason::Boundary(boundary));
+        if matches!(boundary, SessionBoundary::Closed) {
+            self.open_gaps.retain(|&scope, open_gap| {
+                // Chỉ khép theo đồng hồ đơn điệu khi mốc đầu thuộc lần mở kho hiện tại.
+                let Some(end_utc_ms) = open_gap.monotonic_end(self.last_monotonic_ms) else {
+                    return true;
+                };
+                let mut gap = open_gap.gap;
+                gap.end_utc_ms = Some(end_utc_ms);
+                self.pending.gaps.insert(gap.gap_id, (scope, gap));
+                false
+            });
+        }
     }
 
     fn end_sessions(&mut self, reason: EndReason) {

@@ -577,7 +577,7 @@ fn review_disabled_gap_survives_reopening_an_empty_journal() {
 
 #[test]
 fn review_disabled_gap_uses_elapsed_time_after_clock_rollback() {
-    // Nghiệm thu P-C03: đổi đồng hồ không tách khoảng chưa đo trong cùng tiến trình.
+    // Nghiệm thu P-C03: đổi đồng hồ không tách khoảng chưa đo trong một lần mở kho.
     let mut journal = Journal::new();
     let scope = RecordingScope::Library(LibraryId::new());
     let start = UTC_MIDNIGHT + 10 * HOUR_MS;
@@ -616,9 +616,9 @@ fn review_disabled_gap_uses_elapsed_time_after_clock_rollback() {
 }
 
 #[test]
-fn unmeasured_gaps_resume_by_scope_after_reopening_and_retry() {
-    // Nghiệm thu P-C03: mỗi phạm vi giữ một khoảng mở và dùng lại khóa khi ghi lỗi.
-    let mut journal = Journal::new();
+fn unmeasured_gaps_keep_one_open_row_per_scope() {
+    // Nghiệm thu P-C03: các tín hiệu tắt lặp lại giữ nguyên khoảng mở của từng phạm vi.
+    let journal = Journal::new();
     let story = RecordingScope::Story(StoryId::new());
     let volume = RecordingScope::Volume(VolumeId::new());
     let start = LOCAL_MIDNIGHT + HOUR_MS;
@@ -626,27 +626,56 @@ fn unmeasured_gaps_resume_by_scope_after_reopening_and_retry() {
         recording_enabled: false,
         ..at(utc_ms)
     };
-    let gap_id = {
-        let mut recorder = journal.recorder();
-        recorder.observe_recording_setting(disabled_at(start), story);
-        recorder.observe_recording_setting(disabled_at(start + 1), story);
-        recorder.observe_recording_setting(disabled_at(start + 1), volume);
-        recorder.record_edit(
-            at(start + 2),
-            typing(DocId::new(), Scope::Story(StoryId::new())),
-        );
-        recorder.flush().unwrap();
-        let gaps = recorder.unmeasured_gaps(story).unwrap();
-        assert_eq!(gaps.len(), 1);
-        assert_eq!(gaps[0].end_utc_ms, None);
-        gaps[0].gap_id
-    };
-
-    drop(journal.vault.take());
-    journal.vault = Some(Vault::open(&journal.path).unwrap());
     let mut recorder = journal.recorder();
-    recorder.observe_recording_setting(disabled_at(start + 3), story);
-    recorder.observe_recording_setting(at(start + 4), story);
+    recorder.observe_recording_setting(disabled_at(start), story);
+    recorder.observe_recording_setting(disabled_at(start + 1), volume);
+    recorder.flush().unwrap();
+    let story_id = recorder.unmeasured_gaps(story).unwrap()[0].gap_id;
+    let volume_id = recorder.unmeasured_gaps(volume).unwrap()[0].gap_id;
+
+    recorder.observe_recording_setting(disabled_at(start + 2), story);
+    recorder.observe_recording_setting(disabled_at(start + 2), volume);
+    recorder.record_edit(
+        at(start + 3),
+        typing(DocId::new(), Scope::Story(StoryId::new())),
+    );
+    recorder.flush().unwrap();
+
+    for (scope, gap_id, started) in [(story, story_id, start), (volume, volume_id, start + 1)] {
+        let gaps = recorder.unmeasured_gaps(scope).unwrap();
+        assert_eq!(gaps.len(), 1);
+        assert_eq!(gaps[0].gap_id, gap_id);
+        assert_eq!(gaps[0].start_utc_ms, started);
+        assert_eq!(gaps[0].end_utc_ms, None);
+    }
+    assert_eq!(
+        journal.scalar::<i64>("SELECT sum(added) FROM act_counts"),
+        1
+    );
+}
+
+#[test]
+fn review_close_ends_all_gaps_at_the_monotonic_observation() {
+    // Nghiệm thu P-C03: đóng kho khép mọi phạm vi, kể cả khi đồng hồ lịch đã lùi.
+    let journal = Journal::new();
+    let story = RecordingScope::Story(StoryId::new());
+    let volume = RecordingScope::Volume(VolumeId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let observation = |wall, elapsed| Observation {
+        utc_ms: start + wall,
+        tz_offset_min: 0,
+        monotonic_ms: elapsed,
+        recording_enabled: false,
+    };
+    let mut recorder = journal.recorder();
+    recorder.observe_recording_setting(observation(0, 0), story);
+    recorder.observe_recording_setting(observation(MINUTE_MS, MINUTE_MS), volume);
+    recorder.flush().unwrap();
+    let story_id = recorder.unmeasured_gaps(story).unwrap()[0].gap_id;
+    let volume_id = recorder.unmeasured_gaps(volume).unwrap()[0].gap_id;
+
+    recorder.tick(observation(2 * MINUTE_MS - HOUR_MS, 2 * MINUTE_MS));
+    recorder.close(SessionBoundary::Closed);
     journal.execute(
         "CREATE TRIGGER reject_gap_update BEFORE UPDATE ON act_unmeasured
          BEGIN SELECT raise(ABORT, 'reject gap update'); END;",
@@ -656,19 +685,114 @@ fn unmeasured_gaps_resume_by_scope_after_reopening_and_retry() {
     journal.execute("DROP TRIGGER reject_gap_update");
     recorder.flush().unwrap();
 
-    let gaps = recorder.unmeasured_gaps(story).unwrap();
+    for (scope, gap_id) in [(story, story_id), (volume, volume_id)] {
+        let gaps = recorder.unmeasured_gaps(scope).unwrap();
+        assert_eq!(gaps.len(), 1);
+        assert_eq!(gaps[0].gap_id, gap_id);
+        assert_eq!(gaps[0].end_utc_ms, Some(start + 2 * MINUTE_MS));
+    }
+}
+
+#[test]
+fn review_reopening_while_disabled_starts_a_new_gap_after_clock_rollback() {
+    // Nghiệm thu P-C03: đóng kho lúc 10:02, mở lại lúc 09:03, bật ghi lúc 09:04.
+    let mut journal = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let observation = |wall, elapsed, recording_enabled| Observation {
+        utc_ms: start + wall,
+        tz_offset_min: 0,
+        monotonic_ms: elapsed,
+        recording_enabled,
+    };
+    let first_id = {
+        let mut recorder = journal.recorder();
+        let disabled = observation(0, 0, false);
+        recorder.tick(disabled);
+        recorder.observe_recording_setting(disabled, scope);
+        recorder.flush().unwrap();
+        let first_id = recorder.unmeasured_gaps(scope).unwrap()[0].gap_id;
+        recorder.tick(observation(2 * MINUTE_MS, 2 * MINUTE_MS, false));
+        recorder.close(SessionBoundary::Closed);
+        recorder.flush().unwrap();
+        first_id
+    };
+
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let mut recorder = journal.recorder();
+    let reopened = observation(3 * MINUTE_MS - HOUR_MS, 3 * MINUTE_MS, false);
+    recorder.tick(reopened);
+    recorder.observe_recording_setting(reopened, scope);
+    let enabled = observation(4 * MINUTE_MS - HOUR_MS, 4 * MINUTE_MS, true);
+    recorder.tick(enabled);
+    recorder.observe_recording_setting(enabled, scope);
+    recorder.flush().unwrap();
+
+    let gaps = recorder.unmeasured_gaps(scope).unwrap();
+    assert_eq!(gaps.len(), 2);
+    let reopened_gap = &gaps[0];
+    assert_ne!(reopened_gap.gap_id, first_id);
+    assert_eq!(reopened_gap.start_utc_ms, reopened.utc_ms);
+    assert_eq!(reopened_gap.end_utc_ms, Some(enabled.utc_ms));
+    let first = &gaps[1];
+    assert_eq!(first.gap_id, first_id);
+    assert_eq!(first.start_utc_ms, start);
+    assert_eq!(first.end_utc_ms, Some(start + 2 * MINUTE_MS));
+}
+
+#[test]
+fn review_gap_can_end_in_the_millisecond_it_started() {
+    // Nghiệm thu P-C03: hai tín hiệu cùng mili giây đơn điệu tạo khoảng dài 0.
+    let journal = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let mut disabled = at(start);
+    disabled.recording_enabled = false;
+    let mut recorder = journal.recorder();
+    recorder.observe_recording_setting(disabled, scope);
+    recorder.observe_recording_setting(
+        Observation {
+            utc_ms: start - HOUR_MS,
+            recording_enabled: true,
+            ..disabled
+        },
+        scope,
+    );
+    recorder.flush().unwrap();
+
+    let gaps = recorder.unmeasured_gaps(scope).unwrap();
+    assert_eq!(gaps.len(), 1);
+    assert_eq!(gaps[0].end_utc_ms, Some(start));
+}
+
+#[test]
+#[ignore = "P-C03: waiting for the durable gap checkpoint and estimate representation"]
+fn review_interrupted_gap_closes_at_the_last_durable_observation() {
+    // Nghiệm thu P-C03: phục hồi khoảng bị ngắt theo mốc ghi bền cuối.
+    let mut journal = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let disabled_at = |utc_ms| Observation {
+        recording_enabled: false,
+        ..at(utc_ms)
+    };
+    let gap_id = {
+        let mut recorder = journal.recorder();
+        recorder.observe_recording_setting(disabled_at(start), scope);
+        recorder.tick(disabled_at(start + 2 * MINUTE_MS));
+        recorder.flush().unwrap();
+        let gap_id = recorder.unmeasured_gaps(scope).unwrap()[0].gap_id;
+        recorder.tick(disabled_at(start + 3 * MINUTE_MS));
+        gap_id
+    };
+
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let gaps = journal.recorder().unmeasured_gaps(scope).unwrap();
     assert_eq!(gaps.len(), 1);
     assert_eq!(gaps[0].gap_id, gap_id);
-    assert_eq!(gaps[0].start_utc_ms, start);
-    assert_eq!(gaps[0].end_utc_ms, Some(start + 4));
-    assert_eq!(
-        recorder.unmeasured_gaps(volume).unwrap()[0].end_utc_ms,
-        None
-    );
-    assert_eq!(
-        journal.scalar::<i64>("SELECT sum(added) FROM act_counts"),
-        1
-    );
+    assert_eq!(gaps[0].end_utc_ms, Some(start + 2 * MINUTE_MS));
 }
 
 #[test]
