@@ -251,6 +251,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "ed.quick_open_target" = { chu = "n3", kieu = "enum", mac_dinh = "pane", chon = ["pane", "new_tab"], ten = "Mở bản thảo phụ vào khung nhận hay tab mới" }
 "ed.frame_actions" = { chu = "n3", kieu = "enum", mac_dinh = "hover", chon = ["always", "hover"], ten = "Thao tác trên đầu khung" }
 "ed.restore_tabs" = { chu = "n3", kieu = "bool", mac_dinh = true, ten = "Khôi phục tab khi mở lại" }
+"ed.scene_break_backspace" = { chu = "n3", kieu = "enum", mac_dinh = "select", chon = ["select", "delete"], ten = "Backspace, Delete cạnh dấu phân cảnh: chọn trước rồi xóa, hoặc xóa ngay" }
 "lib.page_size" = { chu = "n2", kieu = "int", mac_dinh = 24, ten = "Số mục mỗi trang ở Thư viện" }
 "journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
 "journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }

@@ -6,7 +6,7 @@
 ## Mục tiêu
 
 1. SQLite nhúng từ bản **3.51.3** trở lên (bản sửa lỗi WAL-reset, [sqlite.org](https://sqlite.org/wal.html#walresetbug)); hiện là 3.51.1 qua `libsqlite3-sys` 0.36. Nâng `rusqlite`/`libsqlite3-sys` ở `[workspace.dependencies]`, commit `Cargo.lock`.
-2. Job giao diện của CI chạy `pnpm test` (Playwright, Chromium) và `node --experimental-vm-modules --test tools/test_generated_commands.mjs` trên Linux và Windows.
+2. Job giao diện của CI chạy `pnpm test` (Playwright, Chromium), `node --experimental-vm-modules --test tools/test_generated_commands.mjs` và mọi bộ thử Node trong `app/` (hiện có `app/src/lib/samples/workspace.test.js` của P-D01) trên Linux và Windows. Bộ thử Node mới trong `app/` tự vào CI, không phải sửa workflow mỗi lần.
 3. `tools/check_generated_ts.py` báo lỗi khi `app/src/lib/types/gen/` có kiểu `*Req`/`*Res` không khớp tên chuẩn của lệnh nào trong `lenh_nen_v0.toml` (Hợp đồng giao tiếp §2).
 
 ## Đọc
@@ -41,7 +41,7 @@ Chỉ các mã MHT. Đã đọc 17 §5.2 và Hợp đồng §2; không có ranh 
 ## Nghiệm thu
 
 - [ ] `SELECT sqlite_version()` trên bản dựng ≥ 3.51.3, có bộ thử
-- [ ] CI chạy và đạt Playwright, bộ thử Node trên Linux và Windows
+- [ ] CI chạy và đạt Playwright, bộ thử Node của `tools/` và `app/` trên Linux và Windows
 - [ ] Kiểu `DiagMarkReq` không khớp lệnh nào bị `check_generated_ts.py` báo lỗi; kiểu đúng tên thì đạt
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
