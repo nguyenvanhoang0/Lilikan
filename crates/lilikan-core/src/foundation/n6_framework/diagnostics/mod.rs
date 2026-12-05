@@ -86,28 +86,54 @@ codes! {
     }
 }
 
+codes! {
+    /// Đường mở của lượt Viết tiếp đã được bên gọi phân loại.
+    #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
+    ResumeEntry {
+        Automatic => "automatic",
+        Manual => "manual",
+    }
+}
+
+/// Bản tóm tắt SD-02 sau khi bên gọi ghép các mốc của một lượt Viết tiếp.
+#[derive(Debug, Deserialize, Serialize, TS)]
+pub struct ResumeSample {
+    #[ts(inline)]
+    pub entry: ResumeEntry,
+    pub requested_utc_ms: i64,
+    pub editable_ms: Option<i64>,
+    pub first_useful_ms: Option<i64>,
+    pub result: ResumeResult,
+}
+
 /// Báo mốc sẵn sàng hoặc kết quả đã phân loại của một lượt Viết tiếp.
 #[derive(Debug, Deserialize, Serialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 #[ts(export)]
 pub enum DiagObservation {
-    Ready { mark: ReadyMark },
-    Resume { result: ResumeResult },
+    Ready {
+        mark: ReadyMark,
+    },
+    Resume {
+        #[serde(flatten)]
+        sample: ResumeSample,
+    },
 }
 
 /// Yêu cầu cfg_diag_mark. Mỗi lượt Viết tiếp dùng một op_id ngẫu nhiên riêng, giữ nguyên khi gửi lại.
-/// Chỉ nhận mã quan sát; đích và nội dung nghiệp vụ nằm ở luồng gọi.
+/// SD-02 nhận mốc yêu cầu UTC và thời lượng đơn điệu từ yêu cầu tới mỗi mốc.
+/// Đích và nội dung nghiệp vụ nằm ở luồng gọi.
 #[derive(Debug, Deserialize, Serialize, TS)]
 #[ts(export)]
-pub struct DiagMarkReq {
+pub struct CfgDiagMarkReq {
     pub op_id: OpId,
     pub observation: DiagObservation,
 }
 
-/// Kết quả nhận yêu cầu báo mốc. Mẫu đã nhận có thể chưa ghi xuống đĩa.
+/// accepted cho biết yêu cầu này đã vào hàng đợi, chưa bảo đảm ghi xuống đĩa.
 #[derive(Debug, Deserialize, Serialize, TS)]
 #[ts(export)]
-pub struct DiagMarkRes {
+pub struct CfgDiagMarkRes {
     pub accepted: bool,
 }
 
@@ -133,15 +159,22 @@ fn millis(value: u128) -> i64 {
     i64::try_from(value).unwrap_or(i64::MAX)
 }
 
+struct RunStart {
+    kind: RunKind,
+    app_version: &'static str,
+    started: Stamp,
+}
+
 enum Event {
     Ready(ReadyMark, Stamp),
-    Resume(OpId, ResumeResult, Stamp),
+    Resume(OpId, ResumeSample),
     Finished(RunOutcome),
 }
 
 /// Bộ ghi dùng chung cho tiến trình. Lệnh báo mốc chỉ đẩy vào hàng đợi bộ nhớ.
 pub struct Recorder {
     start: Instant,
+    enabled: AtomicBool,
     marks: [AtomicBool; 3],
     finished: AtomicBool,
     missing: Arc<AtomicBool>,
@@ -150,10 +183,11 @@ pub struct Recorder {
 }
 
 impl Recorder {
-    /// Mở bộ ghi một lần tại tiến trình chính, trước khi tạo cửa sổ.
+    /// Mở bộ ghi một lần tại tiến trình chính, với mốc đơn điệu do adapter cấp.
     /// Nếu tắt ghi nhận hoặc mở kho thất bại, luồng nghiệp vụ vẫn tiếp tục.
     pub fn start(
         directory: &Path,
+        start: Instant,
         enabled: bool,
         kind: RunKind,
         app_version: &'static str,
@@ -164,6 +198,7 @@ impl Recorder {
         }
         Some(Self::open(
             directory,
+            start,
             enabled,
             kind,
             app_version,
@@ -173,73 +208,82 @@ impl Recorder {
 
     fn open(
         directory: &Path,
+        start: Instant,
         enabled: bool,
         kind: RunKind,
         app_version: &'static str,
         queue_capacity: NonZeroUsize,
     ) -> Self {
-        let start = Instant::now();
         let started = Stamp::now(start);
         let missing = Arc::new(AtomicBool::new(false));
         let mut recorder = Self {
             start,
+            enabled: AtomicBool::new(enabled),
             marks: Default::default(),
             finished: AtomicBool::new(false),
             missing: Arc::clone(&missing),
             sender: None,
             worker: None,
         };
-        if enabled {
-            let directory = directory.to_path_buf();
-            let (sender, receiver) = mpsc::sync_channel(queue_capacity.get());
-            if let Ok(worker) = thread::Builder::new().spawn(move || {
-                if storage::record(
-                    &directory,
+        let directory = directory.to_path_buf();
+        let (sender, receiver) = mpsc::sync_channel(queue_capacity.get());
+        if let Ok(worker) = thread::Builder::new().spawn(move || {
+            if storage::record(
+                &directory,
+                RunStart {
                     kind,
                     app_version,
                     started,
-                    receiver,
-                    &missing,
-                    queue_capacity,
-                )
-                .is_err()
-                {
-                    missing.store(true, Ordering::Relaxed);
-                }
-            }) {
-                recorder.sender = Some(sender);
-                recorder.worker = Some(worker);
-            } else {
-                recorder.missing.store(true, Ordering::Relaxed);
+                },
+                enabled,
+                receiver,
+                &missing,
+                queue_capacity,
+            )
+            .is_err()
+            {
+                missing.store(true, Ordering::Relaxed);
             }
+        }) {
+            recorder.sender = Some(sender);
+            recorder.worker = Some(worker);
+        } else {
+            recorder.missing.store(true, Ordering::Relaxed);
         }
         recorder
     }
 
+    /// Đổi tùy chọn cho yêu cầu mới; các mẫu đã nhận vẫn được ghi.
+    pub fn set_enabled(&self, enabled: bool) {
+        self.enabled.store(enabled, Ordering::Relaxed);
+    }
+
     /// Xử lý cfg_diag_mark. Bỏ mẫu nếu hàng đợi đầy hoặc kho đã ngừng, không trả lỗi kho qua IPC.
-    pub fn cfg_diag_mark(&self, req: DiagMarkReq) -> Result<DiagMarkRes, AppError> {
-        let Some(sender) = &self.sender else {
-            return Ok(DiagMarkRes { accepted: false });
+    pub fn cfg_diag_mark(&self, req: CfgDiagMarkReq) -> Result<CfgDiagMarkRes, AppError> {
+        let Some(sender) = self
+            .sender
+            .as_ref()
+            .filter(|_| self.enabled.load(Ordering::Relaxed))
+        else {
+            return Ok(CfgDiagMarkRes { accepted: false });
         };
-        let stamp = Stamp::now(self.start);
         let event = match req.observation {
             DiagObservation::Ready { mark } => {
                 if self.marks[mark as usize].swap(true, Ordering::Relaxed) {
-                    return Ok(DiagMarkRes {
-                        accepted: !self.missing.load(Ordering::Relaxed),
-                    });
+                    return Ok(CfgDiagMarkRes { accepted: false });
                 }
-                Event::Ready(mark, stamp)
+                Event::Ready(mark, Stamp::now(self.start))
             }
-            DiagObservation::Resume { result } => Event::Resume(req.op_id, result, stamp),
+            DiagObservation::Resume { sample } => Event::Resume(req.op_id, sample),
         };
         let accepted = self.enqueue(sender, event);
-        Ok(DiagMarkRes { accepted })
+        Ok(CfgDiagMarkRes { accepted })
     }
 
     /// Chốt kết cục đã quan sát, tối đa một lần.
     pub fn finish(&self, outcome: RunOutcome) {
         if let Some(sender) = &self.sender
+            && self.enabled.load(Ordering::Relaxed)
             && !self.finished.swap(true, Ordering::Relaxed)
         {
             self.enqueue(sender, Event::Finished(outcome));

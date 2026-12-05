@@ -4,13 +4,13 @@ use std::num::NonZeroUsize;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use super::{Event, ReadyMark, RunKind, Stamp, millis};
+use super::{Event, ReadyMark, ResumeSample, RunStart, millis};
 use crate::common::error::AppError;
 
 const FILE_NAME: &str = "diagnostics.sqlite3";
@@ -23,6 +23,7 @@ const DEFAULTS: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
 ));
 const EVENT_SCHEMA_VERSION: i64 = 1;
+const RESUME_EVENT_SCHEMA_VERSION: i64 = 2;
 const METRIC_RULE_VERSION: i64 = 1;
 const MISSING: &str = "observation_missing";
 
@@ -32,22 +33,16 @@ struct Limits {
 }
 
 fn limits() -> Result<Limits, AppError> {
-    // Hai khóa này có dạng bảng nội tuyến cố định trong danh mục mặc định của bản dựng.
-    let section = DEFAULTS
-        .lines()
-        .skip_while(|line| *line != "[chan_doan]")
-        .skip(1)
-        .take_while(|line| !line.starts_with('['));
+    let defaults: toml::Table = DEFAULTS.parse().map_err(|error: toml::de::Error| {
+        AppError::new("internal.bug").with_detail(error.to_string())
+    })?;
     let value = |key: &str| {
-        section
-            .clone()
-            .find_map(|line| {
-                let (name, fields) = line.split_once(" = { gia_tri = ")?;
-                if name != key {
-                    return None;
-                }
-                fields.split_once(',')?.0.parse::<u32>().ok()
-            })
+        defaults
+            .get("chan_doan")
+            .and_then(|section| section.get(key))
+            .and_then(|entry| entry.get("gia_tri"))
+            .and_then(toml::Value::as_integer)
+            .and_then(|value| u32::try_from(value).ok())
             .filter(|value| *value > 0)
             .ok_or_else(|| {
                 AppError::new("internal.bug")
@@ -63,19 +58,31 @@ fn limits() -> Result<Limits, AppError> {
 
 pub(super) fn record(
     directory: &Path,
-    kind: RunKind,
-    app_version: &str,
-    started: Stamp,
+    RunStart {
+        kind,
+        app_version,
+        started,
+    }: RunStart,
+    initially_enabled: bool,
     receiver: Receiver<Event>,
     missing: &AtomicBool,
     capacity: NonZeroUsize,
 ) -> Result<(), AppError> {
+    let mut first = None;
+    if !initially_enabled {
+        // Chỉ mở kho khi có mẫu đầu tiên sau lúc bật.
+        let Ok(event) = receiver.recv() else {
+            return Ok(());
+        };
+        first = Some(event);
+    }
     let limits = limits()?;
     let mut conn = open(directory, &limits, started.utc_ms)?;
     prune(
         &mut conn,
         started.utc_ms.saturating_sub(limits.retention_ms),
         capacity,
+        None,
     )?;
     let run = Uuid::new_v4();
     conn.execute(
@@ -91,18 +98,30 @@ pub(super) fn record(
     )?;
 
     let mut saved_missing = false;
-    while let Ok(first) = receiver.recv() {
+    while let Some(first) = first.take().or_else(|| receiver.recv().ok()) {
         let events = std::iter::once(first).chain(receiver.try_iter().take(capacity.get() - 1));
-        if write_batch(&mut conn, run, events).is_err() {
+        if let Err(error) = write_batch(&mut conn, run, events) {
             missing.store(true, Ordering::Relaxed);
+            if error.code == "db.disk_full" {
+                // Ngừng nhận khi đã chạm trần. Dọn bằng đồng hồ lịch tại lúc bảo trì.
+                drop(receiver);
+                let now = utc_ms(started.utc_ms);
+                prune(
+                    &mut conn,
+                    now.saturating_sub(limits.retention_ms),
+                    capacity,
+                    Some(run),
+                )?;
+                break;
+            }
         }
         if !saved_missing && missing.load(Ordering::Relaxed) {
-            saved_missing = save_missing(&conn, run, started.utc_ms).is_ok();
+            saved_missing = save_missing(&conn, run, utc_ms(started.utc_ms)).is_ok();
         }
     }
     // Một lượt đầy hàng đợi có thể xuất hiện sau lần kiểm cuối trong vòng lặp.
     if !saved_missing && missing.load(Ordering::Relaxed) {
-        save_missing(&conn, run, started.utc_ms)?;
+        save_missing(&conn, run, utc_ms(started.utc_ms))?;
     }
     Ok(())
 }
@@ -188,7 +207,12 @@ fn checkpoint(conn: &Connection) -> Result<(), AppError> {
     Ok(())
 }
 
-fn prune(conn: &mut Connection, cutoff: i64, capacity: NonZeroUsize) -> Result<(), AppError> {
+fn prune(
+    conn: &mut Connection,
+    cutoff: i64,
+    capacity: NonZeroUsize,
+    active_run: Option<Uuid>,
+) -> Result<(), AppError> {
     let limit = i64::try_from(capacity.get()).unwrap_or(i64::MAX);
     loop {
         checkpoint(conn)?;
@@ -200,8 +224,11 @@ fn prune(conn: &mut Connection, cutoff: i64, capacity: NonZeroUsize) -> Result<(
         )?;
         let runs = tx.execute(
             "DELETE FROM diag_runs WHERE run_id IN
-             (SELECT run_id FROM diag_runs WHERE started_utc_ms < ?1 LIMIT ?2)",
-            params![cutoff, limit],
+             (SELECT run_id FROM diag_runs AS run WHERE started_utc_ms < ?1
+              AND run_id IS NOT ?3
+              AND NOT EXISTS (SELECT 1 FROM diag_samples WHERE run_id = run.run_id)
+              LIMIT ?2)",
+            params![cutoff, limit, active_run.as_ref().map(Uuid::as_bytes)],
         )?;
         tx.commit()?;
         if samples == 0 && runs == 0 {
@@ -236,22 +263,33 @@ fn write_batch(
                     )?;
                 }
             }
-            Event::Resume(id, result, stamp) => {
-                let elapsed = match result {
-                    super::ResumeResult::RightDocNoAnchor
-                    | super::ResumeResult::RightDocDefaultPosition
-                    | super::ResumeResult::RightDocWrongPosition
-                    | super::ResumeResult::RightDocRightPosition => Some(stamp.elapsed_ms),
-                    _ => None,
-                };
-                sample(
-                    &tx,
-                    run,
-                    id.0,
-                    "SD-02",
-                    result.code(),
-                    elapsed,
-                    stamp.utc_ms,
+            Event::Resume(
+                id,
+                ResumeSample {
+                    entry,
+                    requested_utc_ms,
+                    editable_ms,
+                    first_useful_ms,
+                    result,
+                },
+            ) => {
+                let code = format!("{}.{}", entry.code(), result.code());
+                tx.execute(
+                    "INSERT INTO diag_samples
+                     (sample_kind, sample_id, run_id, event_schema_version, metric_rule_version,
+                      value_num, value_ms, result_code, recorded_utc_ms)
+                     VALUES ('SD-02', ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                     ON CONFLICT(sample_kind, sample_id) DO NOTHING",
+                    params![
+                        id.to_bytes(),
+                        run.as_bytes(),
+                        RESUME_EVENT_SCHEMA_VERSION,
+                        METRIC_RULE_VERSION,
+                        first_useful_ms,
+                        editable_ms,
+                        code,
+                        requested_utc_ms
+                    ],
                 )?;
             }
             Event::Finished(outcome) => {
@@ -264,6 +302,12 @@ fn write_batch(
     }
     tx.commit()?;
     Ok(())
+}
+
+fn utc_ms(fallback: i64) -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(fallback, |duration| millis(duration.as_millis()))
 }
 
 fn save_missing(conn: &Connection, run: Uuid, now: i64) -> Result<(), AppError> {
@@ -312,6 +356,10 @@ mod tests {
             Some(METRIC_RULE_VERSION)
         );
         assert_eq!(codes["missing_observation"].as_str(), Some(MISSING));
+        assert_eq!(
+            codes["resume_event_schema_version"].as_integer(),
+            Some(RESUME_EVENT_SCHEMA_VERSION),
+        );
 
         let defaults: toml::Table = DEFAULTS.parse().unwrap();
         let config = &defaults["chan_doan"];

@@ -5,4 +5,4 @@ import type { ResumeResult } from "./ResumeResult";
 /**
  * Báo mốc sẵn sàng hoặc kết quả đã phân loại của một lượt Viết tiếp.
  */
-export type DiagObservation = { "kind": "ready", mark: ReadyMark, } | { "kind": "resume", result: ResumeResult, };
+export type DiagObservation = { "kind": "ready", mark: ReadyMark, } | { "kind": "resume", entry: "automatic" | "manual", requested_utc_ms: number, editable_ms: number | null, first_useful_ms: number | null, result: ResumeResult, };

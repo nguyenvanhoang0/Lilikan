@@ -26,6 +26,7 @@ impl Drop for TempDir {
 fn recorder(directory: &Path) -> Recorder {
     Recorder::open(
         directory,
+        Instant::now(),
         true,
         RunKind::Cold,
         "0.1.0",
@@ -36,7 +37,7 @@ fn recorder(directory: &Path) -> Recorder {
 fn submit(recorder: &Recorder, id: OpId, observation: DiagObservation) {
     assert!(
         recorder
-            .cfg_diag_mark(DiagMarkReq {
+            .cfg_diag_mark(CfgDiagMarkReq {
                 op_id: id,
                 observation
             })
@@ -55,6 +56,7 @@ fn records_one_run_and_keeps_first_window_mark() {
     let dir = TempDir::new();
     let recorder = Recorder::start(
         &dir.0,
+        Instant::now(),
         true,
         RunKind::Cold,
         "0.1.0",
@@ -64,6 +66,7 @@ fn records_one_run_and_keeps_first_window_mark() {
     assert!(
         Recorder::start(
             &dir.0,
+            Instant::now(),
             true,
             RunKind::Warm,
             "0.1.0",
@@ -79,14 +82,29 @@ fn records_one_run_and_keeps_first_window_mark() {
         },
     );
     let after_first = Stamp::now(recorder.start).elapsed_ms;
-    thread::sleep(std::time::Duration::from_millis(10));
-    submit(
-        &recorder,
-        OpId::new(),
-        DiagObservation::Ready {
-            mark: ReadyMark::FirstWindow,
-        },
+    assert!(
+        !recorder
+            .cfg_diag_mark(CfgDiagMarkReq {
+                op_id: OpId::new(),
+                observation: DiagObservation::Ready {
+                    mark: ReadyMark::FirstWindow
+                }
+            })
+            .unwrap()
+            .accepted
     );
+    for mark in [ReadyMark::LibraryReady, ReadyMark::ResumeEditable] {
+        submit(&recorder, OpId::new(), DiagObservation::Ready { mark });
+        assert!(
+            !recorder
+                .cfg_diag_mark(CfgDiagMarkReq {
+                    op_id: OpId::new(),
+                    observation: DiagObservation::Ready { mark },
+                })
+                .unwrap()
+                .accepted
+        );
+    }
     recorder.finish(RunOutcome::Clean);
     recorder.shutdown();
 
@@ -106,6 +124,17 @@ fn records_one_run_and_keeps_first_window_mark() {
         .unwrap();
     assert_eq!(count, 1);
     assert!((0..=after_first).contains(&mark));
+    let (marks, ready_matches): (i64, bool) = conn
+        .query_row(
+            "SELECT
+            (SELECT count(*) FROM diag_samples WHERE sample_kind = 'HP-01'),
+            ready_ms = (SELECT value_ms FROM diag_samples WHERE result_code = 'resume_editable')
+         FROM diag_runs",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((marks, ready_matches), (3, true));
 }
 
 #[test]
@@ -118,21 +147,39 @@ fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
         &recorder,
         first,
         DiagObservation::Resume {
-            result: ResumeResult::RightDocRightPosition,
+            sample: ResumeSample {
+                entry: ResumeEntry::Manual,
+                requested_utc_ms: Stamp::now(recorder.start).utc_ms,
+                editable_ms: Some(0),
+                first_useful_ms: None,
+                result: ResumeResult::RightDocRightPosition,
+            },
         },
     );
     submit(
         &recorder,
         first,
         DiagObservation::Resume {
-            result: ResumeResult::RightDocRightPosition,
+            sample: ResumeSample {
+                entry: ResumeEntry::Manual,
+                requested_utc_ms: Stamp::now(recorder.start).utc_ms,
+                editable_ms: Some(0),
+                first_useful_ms: None,
+                result: ResumeResult::RightDocRightPosition,
+            },
         },
     );
     submit(
         &recorder,
         OpId::new(),
         DiagObservation::Resume {
-            result: ResumeResult::WrongDoc,
+            sample: ResumeSample {
+                entry: ResumeEntry::Manual,
+                requested_utc_ms: Stamp::now(recorder.start).utc_ms,
+                editable_ms: None,
+                first_useful_ms: None,
+                result: ResumeResult::WrongDoc,
+            },
         },
     );
     recorder.shutdown();
@@ -150,8 +197,8 @@ fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
     assert_eq!(
         results,
         [
-            ("right_doc_right_position".into(), true),
-            ("wrong_doc".into(), false)
+            ("manual.right_doc_right_position".into(), true),
+            ("manual.wrong_doc".into(), false)
         ]
     );
 }
@@ -217,10 +264,18 @@ fn removes_expired_rows_on_next_open() {
 
 #[test]
 fn full_queue_drops_and_flags_observation_without_waiting() {
-    let (sender, _receiver) = mpsc::sync_channel(1);
+    let (sender, receiver) = mpsc::sync_channel(1);
     let dir = TempDir::new();
-    let mut recorder = Recorder::open(&dir.0, false, RunKind::Cold, "0.1.0", NonZeroUsize::MIN);
+    let mut recorder = Recorder::open(
+        &dir.0,
+        Instant::now(),
+        false,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::MIN,
+    );
     recorder.sender = Some(sender);
+    recorder.set_enabled(true);
     submit(
         &recorder,
         OpId::new(),
@@ -229,7 +284,7 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         },
     );
     let response = recorder
-        .cfg_diag_mark(DiagMarkReq {
+        .cfg_diag_mark(CfgDiagMarkReq {
             op_id: OpId::new(),
             observation: DiagObservation::Ready {
                 mark: ReadyMark::LibraryReady,
@@ -238,6 +293,30 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         .unwrap();
     assert!(!response.accepted);
     assert!(recorder.has_missing_observations());
+    let started = Stamp::now(recorder.start);
+    let missing = Arc::clone(&recorder.missing);
+    recorder.shutdown();
+    storage::record(
+        &dir.0,
+        RunStart {
+            kind: RunKind::Cold,
+            app_version: "0.1.0",
+            started,
+        },
+        true,
+        receiver,
+        &missing,
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    let count: i64 = database(&dir)
+        .query_row(
+            "SELECT count(*) FROM diag_samples WHERE result_code = 'observation_missing'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(count, 1);
 }
 
 #[test]
@@ -254,6 +333,7 @@ fn codes_match_catalog() {
         ("run_outcome", RunOutcome::CODES),
         ("ready_mark", ReadyMark::CODES),
         ("resume_result", ResumeResult::CODES),
+        ("resume_entry", ResumeEntry::CODES),
     ] {
         let actual = codes[key]
             .as_array()
@@ -263,4 +343,128 @@ fn codes_match_catalog() {
             .collect::<Vec<_>>();
         assert_eq!(actual, expected);
     }
+}
+
+#[test]
+fn resume_persists_the_complete_observation_once() {
+    // Nghiệm thu P-C05: nhận bản tóm tắt SD-02 đã ghép ở phía gọi.
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let requested_utc_ms = Stamp::now(recorder.start).utc_ms - 500;
+    let mut request = serde_json::json!({
+        "op_id": OpId::new(),
+        "observation": {
+            "kind": "resume",
+            "result": "right_doc_right_position",
+            "entry": "manual",
+            "requested_utc_ms": requested_utc_ms,
+            "editable_ms": 120,
+            "first_useful_ms": 470
+        }
+    });
+    for reported in [470, 900] {
+        request["observation"]["first_useful_ms"] = reported.into();
+        assert!(
+            recorder
+                .cfg_diag_mark(serde_json::from_value(request.clone()).unwrap())
+                .unwrap()
+                .accepted
+        );
+    }
+    recorder.shutdown();
+
+    let conn = database(&dir);
+    let report = conn
+        .query_row(
+            "SELECT recorded_utc_ms, value_ms, value_num, result_code
+         FROM diag_samples WHERE sample_kind = 'SD-02'",
+            [],
+            |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, Option<i64>>(1)?,
+                    row.get::<_, Option<f64>>(2)?,
+                    row.get::<_, String>(3)?,
+                ))
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        report,
+        (
+            requested_utc_ms,
+            Some(120),
+            Some(470.0),
+            "manual.right_doc_right_position".into()
+        )
+    );
+}
+
+#[test]
+fn keeps_fresh_sample_when_its_run_is_old() {
+    // Nghiệm thu P-C05: tuổi của phiên không được làm mất mẫu còn hạn.
+    let dir = TempDir::new();
+    let first = recorder(&dir.0);
+    submit(
+        &first,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::LibraryReady,
+        },
+    );
+    first.shutdown();
+    database(&dir)
+        .execute("UPDATE diag_runs SET started_utc_ms = 0", [])
+        .unwrap();
+    recorder(&dir.0).shutdown();
+
+    let counts: (i64, i64) = database(&dir)
+        .query_row(
+            "SELECT (SELECT count(*) FROM diag_samples), (SELECT count(*) FROM diag_runs)",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(counts, (1, 2));
+}
+
+#[test]
+fn opt_in_and_opt_out_apply_to_the_next_request() {
+    // Nghiệm thu P-C05: thiết lập có hiệu lực với yêu cầu mới trong cùng tiến trình.
+    let dir = TempDir::new();
+    let recorder = Recorder::open(
+        &dir.0,
+        Instant::now(),
+        false,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::new(8).unwrap(),
+    );
+    let send = |mark| {
+        recorder
+            .cfg_diag_mark(CfgDiagMarkReq {
+                op_id: OpId::new(),
+                observation: DiagObservation::Ready { mark },
+            })
+            .unwrap()
+            .accepted
+    };
+    assert!(!send(ReadyMark::FirstWindow));
+    assert!(!dir.0.exists());
+    recorder.set_enabled(true);
+    assert!(send(ReadyMark::FirstWindow));
+    recorder.set_enabled(false);
+    assert!(!send(ReadyMark::LibraryReady));
+    recorder.set_enabled(true);
+    assert!(send(ReadyMark::ResumeEditable));
+    recorder.shutdown();
+
+    let count: i64 = database(&dir)
+        .query_row(
+            "SELECT count(*) FROM diag_samples WHERE sample_kind = 'HP-01'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(count, 2);
 }

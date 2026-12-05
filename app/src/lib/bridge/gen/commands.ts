@@ -6,11 +6,11 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
 import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
+import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 
-type CfgDiagMarkReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgDiagMarkRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.

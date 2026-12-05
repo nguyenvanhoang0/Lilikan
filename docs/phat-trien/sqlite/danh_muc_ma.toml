@@ -264,6 +264,9 @@ recording_off = { ten = "Tác giả tắt ghi hoạt động tại phạm vi nà
 
 # P-C05 · Chẩn đoán N6. result_code dùng bộ mã riêng theo sample_kind.
 [diagnostics]
+resume_event_schema_version = 2
+resume_entry = ["automatic", "manual"]
+# SD-02 v2: result_code ghép resume_entry và resume_result bằng dấu chấm.
 event_schema_version = 1
 metric_rule_version = 1
 run_kind = ["cold", "warm", "after_sleep"]

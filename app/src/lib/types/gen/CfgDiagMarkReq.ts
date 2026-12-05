@@ -4,6 +4,7 @@ import type { OpId } from "./OpId";
 
 /**
  * Yêu cầu cfg_diag_mark. Mỗi lượt Viết tiếp dùng một op_id ngẫu nhiên riêng, giữ nguyên khi gửi lại.
- * Chỉ nhận mã quan sát; đích và nội dung nghiệp vụ nằm ở luồng gọi.
+ * SD-02 nhận mốc yêu cầu UTC và thời lượng đơn điệu từ yêu cầu tới mỗi mốc.
+ * Đích và nội dung nghiệp vụ nằm ở luồng gọi.
  */
-export type DiagMarkReq = { op_id: OpId, observation: DiagObservation, };
+export type CfgDiagMarkReq = { op_id: OpId, observation: DiagObservation, };
