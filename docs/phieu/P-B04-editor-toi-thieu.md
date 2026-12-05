@@ -70,6 +70,7 @@ Không lưu thật (P-B05).
     - xuất đạt cả `content-schema.json` và `noi_dung.schema.json`, nạp lại cho cùng cây, giữ dấu tổ hợp, khoảng trắng không ngắt, ZWJ;
     - chương mẫu sinh trong bộ thử: 20.063 từ, 314 khối (tiêu đề, dấu phân cảnh, đậm, nghiêng, đoạn tiếng Nhật).
   - **Số đo chương dài** (Chromium headless trên container Linux, không phải WebView2 trên Windows): dựng editor với chương 20.063 từ 32–35 ms; một giao dịch gõ giữa chương, từ keydown tới khi giao dịch áp vào DOM, trung vị 1,5–1,9 ms, lớn nhất 6,7–8,7 ms (36 mẫu, hai lần chạy).
+- **CI** PR nguyenvanhoang0/Lilikan#28, commit `418cb04`: 5/5 check đạt (Lõi Rust và Giao diện trên ubuntu-latest, windows-latest; Hợp đồng dữ liệu và giao tiếp). CI không chạy `pnpm test`.
 - **Câu hỏi cho chủ dự án**
   1. `noi_dung.schema.json` ghi schema nút chi tiết “công bố cùng editor”. Phạm vi phiếu chỉ có `app/src/lib/editor/`, nên schema đặt ở `app/src/lib/editor/content-schema.json`. Có chuyển sang `docs/phat-trien/sqlite/json/` bằng phiếu TL không?
   2. Tên nút: dấu phân cảnh lưu là `sceneBreak` (đặt theo cách Tiptap đặt tên `horizontalRule`, `hardBreak`); tiêu đề chỉ cấp 2 và 3 vì tên chương nằm ở dữ liệu Chương. Cần chốt hai tên và cấp này trước khi dữ liệu thật được ghi (P-B05).
