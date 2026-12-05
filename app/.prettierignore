@@ -1,3 +1,2 @@
 dist/
-src/lib/types/gen/
-src/lib/bridge/gen/
+src/lib/**/gen/
