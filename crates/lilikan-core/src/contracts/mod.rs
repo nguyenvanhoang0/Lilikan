@@ -16,11 +16,8 @@ pub mod wiki;
 const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
 
 fn as_safe_integer(number: &serde_json::Number) -> Option<i64> {
-    let value = number.as_f64()?;
-    let bound = MAX_SAFE_INTEGER as f64;
-    if value.fract() == 0.0 && (-bound..=bound).contains(&value) {
-        Some(value as i64)
-    } else {
-        None
-    }
+    let value = number.as_i64()?;
+    (-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER)
+        .contains(&value)
+        .then_some(value)
 }

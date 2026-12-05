@@ -27,8 +27,8 @@ impl Case {
     }
 }
 
-// Bộ kiểm hợp đồng xác nhận JSON mẫu đạt schema. Đối chiếu giá trị JSON, kể cả
-// khi cùng một số được viết dưới dạng nguyên, thập phân hoặc có số mũ.
+// Trường `number` như phút thế giới có thể viết 4320 trong mẫu nhưng được f64
+// tuần tự hóa thành 4320.0. Trường số nguyên phải giữ dạng nguyên theo MHT-01.
 fn same_json(actual: &Value, expected: &Value) -> bool {
     match (actual, expected) {
         (Value::Array(actual), Value::Array(expected)) => {
@@ -41,11 +41,10 @@ fn same_json(actual: &Value, expected: &Value) -> bool {
                     .iter()
                     .all(|(key, a)| expected.get(key).is_some_and(|e| same_json(a, e)))
         }
-        (Value::Number(actual), Value::Number(expected)) => {
+        (Value::Number(actual), Value::Number(expected)) if actual.is_f64() => {
             actual == expected
-                || as_safe_integer(actual)
-                    .zip(as_safe_integer(expected))
-                    .is_some_and(|(actual, expected)| actual == expected)
+                || as_safe_integer(expected)
+                    .is_some_and(|expected| actual.as_f64() == Some(expected as f64))
         }
         _ => actual == expected,
     }
@@ -227,63 +226,49 @@ fn checks_the_profile_page_limit_before_looking_up_fixtures() {
 }
 
 #[test]
-fn timeline_round_trips_integral_float_indices_through_the_fixture() {
-    // Nghiệm thu P-D02: index 1.0 đọc được và tuần tự hóa về 1.
+fn timeline_rejects_decimal_and_exponent_indices_through_the_fixture() {
+    // Nghiệm thu P-D02: chỉ số kể phải viết dạng số nguyên theo MHT-01.
     let mut fixtures = FixtureProvider::new().unwrap();
-    let case = fixtures
+    let case_index = fixtures
         .timeline
         .cases
-        .iter_mut()
-        .find(|case| case.method == "narrative_units")
+        .iter()
+        .position(|case| case.method == "narrative_units")
         .unwrap();
-    let request: timeline::NarrativeUnitsRequest = case.request();
-    let expected = case.result.clone();
-    case.result[0]["index"] = serde_json::from_str("1.0").unwrap();
-    let result = fixtures.narrative_units(&(), request).unwrap();
-    let actual = serde_json::to_value(result).unwrap();
-    assert!(
-        same_json(&actual, &expected),
-        "got {actual}, expected {expected}"
-    );
+    let request: timeline::NarrativeUnitsRequest = fixtures.timeline.cases[case_index].request();
+    for literal in ["1.0", "1e3"] {
+        fixtures.timeline.cases[case_index].result[0]["index"] =
+            serde_json::from_str(literal).unwrap();
+        let error = fixtures.narrative_units(&(), request.clone()).unwrap_err();
+        assert_eq!(error.code, "internal.bug", "{literal}");
+    }
 }
 
 #[test]
-fn calendar_round_trips_integral_float_label_parts_through_the_fixture() {
-    // Nghiệm thu P-D02: parts.ngay 4.0 đọc được và tuần tự hóa về 4.
+fn calendar_rejects_decimal_and_exponent_label_parts_through_the_fixture() {
+    // Nghiệm thu P-D02: thành phần nhãn phải viết dạng số nguyên theo MHT-01.
     let mut fixtures = FixtureProvider::new().unwrap();
-    let case = fixtures
+    let case_index = fixtures
         .calendar
         .cases
-        .iter_mut()
-        .find(|case| case.method == "format")
+        .iter()
+        .position(|case| case.method == "format")
         .unwrap();
-    let request: calendar::FormatRequest = case.request();
-    let expected = case.result.clone();
-    case.result["parts"]["ngay"] = serde_json::from_str("4.0").unwrap();
-    let result = fixtures.format(&(), request).unwrap();
-    let actual = serde_json::to_value(result).unwrap();
-    assert!(
-        same_json(&actual, &expected),
-        "got {actual}, expected {expected}"
-    );
+    let request: calendar::FormatRequest = fixtures.calendar.cases[case_index].request();
+    for literal in ["4.0", "4e0"] {
+        fixtures.calendar.cases[case_index].result["parts"]["ngay"] =
+            serde_json::from_str(literal).unwrap();
+        let error = fixtures.format(&(), request.clone()).unwrap_err();
+        assert_eq!(error.code, "internal.bug", "{literal}");
+    }
 }
 
 #[test]
-fn fixture_comparison_matches_equivalent_numeric_values() {
-    // Nghiệm thu P-D02: khác cách viết được chấp nhận, khác giá trị phải báo lỗi.
-    for (left, right, same) in [
-        ("1", "1.0", true),
-        ("4", "4.0", true),
-        ("-0.0", "0", true),
-        ("1.50e-1", "0.15", true),
-        ("9007199254740991", "9007199254740990", false),
-        ("4.5", "4", false),
-    ] {
-        let left: Value = serde_json::from_str(left).unwrap();
-        let right: Value = serde_json::from_str(right).unwrap();
-        assert_eq!(same_json(&left, &right), same, "{left} vs {right}");
-        assert_eq!(same_json(&right, &left), same, "{right} vs {left}");
-    }
+fn fixture_comparison_preserves_integer_encoding_and_compares_real_values() {
+    // Nghiệm thu P-D02: trường số nguyên so cả dạng số, trường số thực so giá trị.
+    assert!(!same_json(&json!(1), &json!(1.0)));
+    assert!(same_json(&json!(4320.0), &json!(4320)));
+    assert!(!same_json(&json!(4320.5), &json!(4320)));
 }
 
 #[test]
@@ -307,8 +292,8 @@ fn invalid_fixture_output_keeps_its_json_diagnostic() {
 
 #[test]
 fn contract_integer_fields_reject_fractions_strings_and_nonpositive_indices() {
-    // Nghiệm thu P-D02: chuẩn hóa biểu diễn số không làm lỏng miền của kiểu số nguyên.
-    for index in [json!(0.0), json!(-1.0), json!(1.5), json!("1")] {
+    // Nghiệm thu P-D02: chỉ số kể bắt đầu từ 1, các trường số nguyên từ chối phân số và chuỗi.
+    for index in [json!(0), json!(-1), json!(1.5), json!("1")] {
         let unit = json!({"index": index, "kind": "chapter", "chapter_id": null});
         assert!(serde_json::from_value::<timeline::NarrativeUnit>(unit).is_err());
     }
@@ -446,4 +431,14 @@ fn accepts_mht_01_boundaries_in_fixtures() {
     let parts = label.parts.unwrap();
     assert_eq!(parts["min"], -9_007_199_254_740_991);
     assert_eq!(parts["max"], 9_007_199_254_740_991);
+}
+
+#[test]
+fn rejects_decimal_encoding_at_the_mht_01_boundary() {
+    // Nghiệm thu P-D02: cận trên dạng .0 bị từ chối thay vì bị làm tròn.
+    let error = read_fixture_result::<calendar::Label>(
+        r#"{"text":"","parts":{"ngay":9007199254740991.0}}"#,
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "internal.bug");
 }
