@@ -1,0 +1,233 @@
+/*
+ * Token thiết kế Lilikan (phiếu P-B02). Chỉ khai báo biến CSS, không chọn phần tử nào khác :root.
+ * Nguồn: docs/thiet-ke/bang/He-thiet-ke.dc.html (bảng màu, cỡ chữ), L1-Vo-tuy-chinh.dc.html
+ * (giá trị từng chủ đề, hình khối từng kiểu trình bày), L3 §8 và §8b.
+ * Giá trị thuộc tính lấy từ danh_muc_ma.toml: data-chu-de theo `ui.theme`, data-kieu theo `ui.layout_style`.
+ * Thành phần chỉ dùng biến ở đây, không viết mã màu, cỡ chữ, khoảng cách cứng.
+ */
+
+/* Phần không đổi theo chủ đề và kiểu: phông, cỡ chữ, khoảng cách, bo góc điều khiển. */
+:root[data-chu-de][data-kieu] {
+  /* Giao diện Segoe UI, vùng viết Source Serif 4; dự phòng Nhật/Hàn/Trung theo He-thiet-ke. */
+  --font-ui:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, "Yu Gothic UI",
+    "Malgun Gothic", "Microsoft YaHei", sans-serif;
+  --font-writing:
+    "Source Serif 4", Georgia, "Noto Serif CJK JP", "Noto Serif CJK KR",
+    "Noto Serif CJK SC", serif;
+  --font-footer: Georgia, serif;
+
+  /* Thang chữ giao diện: cỡ/giãn dòng như bảng Chữ của He-thiet-ke. */
+  --font-size-page-title: 40px;
+  --line-height-page-title: 46px;
+  --font-size-heading: 15px;
+  --line-height-heading: 22px;
+  --font-size-body: 14px;
+  --line-height-body: 22px;
+  --font-size-secondary: 12.5px;
+  --line-height-secondary: 18px;
+  --font-size-label: 12px;
+  --line-height-label: 16px;
+  --font-size-writing: 18.5px;
+  --line-height-writing: 32px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-strong: 600;
+  /* Nhãn nhóm in hoa giãn chữ, như đầu trang He-thiet-ke. */
+  --label-tracking: 0.1em;
+  /* Vùng viết khoảng 70 ký tự mỗi dòng. */
+  --writing-measure: 70ch;
+
+  /* Khoảng cách: thang bội 4, đỉnh 72 px là khoảng giữa các phần của trang. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Kích thước điều khiển và bo góc dùng chung. */
+  --control-height: 32px;
+  /* Ngưỡng rộng nhất của vùng làm việc (He-thiet-ke, Ngưỡng bề rộng). */
+  --content-max-width: 1180px;
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --selected-ring-width: 1.5px;
+}
+
+/*
+ * Ba bảng màu của He-thiet-ke: Sáng (khi `sys` và Windows đang Sáng), Giấy ấm, Tối.
+ * --color-text-muted là chữ phụ; mọi cặp chữ/nền đạt 4,5 : 1 (tests/tokens.spec.js).
+ */
+:root[data-chu-de="sys"][data-kieu] {
+  color-scheme: light;
+  --color-bg: #f3f5f2;
+  --color-paper: #ffffff;
+  --color-text: #20302a;
+  --color-text-muted: #58655e;
+  --color-line: rgb(32 48 42 / 0.16);
+  --color-accent: #325f4b;
+  --color-on-accent: #ffffff;
+  --color-warm: #a4572f;
+  --color-selected: #e3eae4;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-rail: #233d32;
+  --color-rail-text: rgb(235 242 230 / 0.8);
+  --color-rail-active: rgb(210 231 201 / 0.22);
+  --color-margin-line: rgb(164 87 47 / 0.25);
+  --shadow-rgb: 30 45 38;
+}
+
+:root[data-chu-de="giay_am"][data-kieu] {
+  color-scheme: light;
+  --color-bg: #f4efe3;
+  --color-paper: #fffaee;
+  --color-text: #2c332a;
+  --color-text-muted: #5c6558;
+  --color-line: rgb(44 51 42 / 0.16);
+  --color-accent: #3c624f;
+  --color-on-accent: #ffffff;
+  --color-warm: #a4572f;
+  --color-selected: #e6e2d0;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-rail: #233d32;
+  --color-rail-text: rgb(235 242 230 / 0.8);
+  --color-rail-active: rgb(210 231 201 / 0.22);
+  --color-margin-line: rgb(164 87 47 / 0.25);
+  --shadow-rgb: 46 60 44;
+}
+
+:root[data-chu-de="dark"][data-kieu] {
+  color-scheme: dark;
+  --color-bg: #19231f;
+  --color-paper: #232f28;
+  --color-text: #e7efe8;
+  --color-text-muted: #a9b8ad;
+  --color-line: rgb(235 245 234 / 0.16);
+  --color-accent: #abd2b8;
+  --color-on-accent: #19231f;
+  --color-warm: #e0ae8a;
+  --color-selected: #2d4034;
+  --color-error: #f0a394;
+  --color-error-bg: #3a2622;
+  --color-rail: #12231c;
+  --color-rail-text: rgb(231 239 232 / 0.78);
+  --color-rail-active: rgb(171 210 184 / 0.2);
+  --color-margin-line: rgb(224 174 138 / 0.3);
+  --shadow-rgb: 0 0 0;
+}
+
+/* `sys` theo Sáng/Tối của Windows và đổi ngay khi hệ thống đổi (L3 §8); khối này phải giống khối dark. */
+@media (prefers-color-scheme: dark) {
+  :root[data-chu-de="sys"][data-kieu] {
+    color-scheme: dark;
+    --color-bg: #19231f;
+    --color-paper: #232f28;
+    --color-text: #e7efe8;
+    --color-text-muted: #a9b8ad;
+    --color-line: rgb(235 245 234 / 0.16);
+    --color-accent: #abd2b8;
+    --color-on-accent: #19231f;
+    --color-warm: #e0ae8a;
+    --color-selected: #2d4034;
+    --color-error: #f0a394;
+    --color-error-bg: #3a2622;
+    --color-rail: #12231c;
+    --color-rail-text: rgb(231 239 232 / 0.78);
+    --color-rail-active: rgb(171 210 184 / 0.2);
+    --color-margin-line: rgb(224 174 138 / 0.3);
+    --shadow-rgb: 0 0 0;
+  }
+}
+
+/* Viền focus luôn dùng màu nhấn: đạt 3 : 1 với nền ở cả ba bảng màu. */
+:root[data-chu-de][data-kieu] {
+  --color-focus: var(--color-accent);
+  --shadow-overlay:
+    0 18px 50px rgb(var(--shadow-rgb) / 0.18),
+    0 2px 6px rgb(var(--shadow-rgb) / 0.08);
+}
+
+/*
+ * Ba kiểu trình bày (L3 §8b): chủ đề quyết định màu, kiểu quyết định hình khối.
+ * paper = Trang giấy (Altair 2.4.1), floating = Bàn nổi (Altair Soạn thảo), flat = Phẳng.
+ */
+:root[data-chu-de][data-kieu="paper"] {
+  --radius-paper: 3px;
+  --radius-chrome: 0;
+  --color-chrome: var(--color-bg);
+  --shadow-paper:
+    0 22px 66px rgb(var(--shadow-rgb) / 0.085),
+    0 2px 12px rgb(var(--shadow-rgb) / 0.045);
+  --shadow-chrome: none;
+  --paper-max-width: 680px;
+  --paper-padding: 57px 73px 28px;
+  --paper-gap: 30px;
+  --paper-title-size: 35px;
+  --paper-title-weight: var(--font-weight-regular);
+  --paper-title-tracking: -0.02em;
+  --kicker-size: 10.5px;
+  --kicker-tracking: 0.21em;
+  --kicker-dash-width: 23px;
+  /* Khe kéo giữa các tờ: viên 5 × 44 px. */
+  --splitter-width: 5px;
+  --splitter-length: 44px;
+}
+
+:root[data-chu-de][data-kieu="floating"] {
+  --radius-paper: 6px;
+  --radius-chrome: 14px;
+  /* Thẻ nổi nền mờ 88 %. */
+  --color-chrome: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  --shadow-paper:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.08),
+    0 10px 28px rgb(var(--shadow-rgb) / 0.12);
+  --shadow-chrome: var(--shadow-paper);
+  --paper-max-width: 680px;
+  --paper-padding: 48px 64px 26px;
+  --paper-gap: 30px;
+  --paper-title-size: 30px;
+  --paper-title-weight: var(--font-weight-medium);
+  --paper-title-tracking: 0;
+  --kicker-size: 10.5px;
+  --kicker-tracking: 0.16em;
+  --kicker-dash-width: 23px;
+  --splitter-width: 5px;
+  --splitter-length: 44px;
+}
+
+:root[data-chu-de][data-kieu="flat"] {
+  --radius-paper: 6px;
+  --radius-chrome: 0;
+  --color-chrome: var(--color-bg);
+  --shadow-paper: none;
+  --shadow-chrome: none;
+  --paper-max-width: 640px;
+  --paper-padding: 40px 48px;
+  --paper-gap: 22px;
+  --paper-title-size: 30px;
+  --paper-title-weight: var(--font-weight-medium);
+  --paper-title-tracking: 0;
+  --kicker-size: 11.5px;
+  --kicker-tracking: 0.16em;
+  --kicker-dash-width: 0;
+  --splitter-width: 1px;
+  --splitter-length: 100%;
+}
+
+/* Tương phản Windows: tắt bóng, viền focus dùng màu hệ thống (L3 §8, §8c). */
+@media (forced-colors: active) {
+  :root[data-chu-de][data-kieu] {
+    --shadow-paper: none;
+    --shadow-chrome: none;
+    --shadow-overlay: none;
+    --color-focus: Highlight;
+  }
+}

@@ -1,12 +1,10 @@
-import messages from "../lib/i18n/vi.json";
+import { t } from "../lib/i18n/translate";
 
-// Tra chữ cho màn hình thử trước khi P-B02 cung cấp hạ tầng i18n.
-export function t(key: keyof typeof messages): string {
-  return messages[key];
-}
+export { t };
 
+// Chữ báo lỗi theo mã `loi.toml`; mã chưa có chữ riêng dùng câu chung của màn hình thử.
 export function errorMessage(code: string): string {
   const key = `loi.${code}`;
-  if (Object.hasOwn(messages, key)) return t(key as keyof typeof messages);
-  return t("shell.vault_status.unexpected_error");
+  const message = t(key);
+  return message === key ? t("shell.vault_status.unexpected_error") : message;
 }
