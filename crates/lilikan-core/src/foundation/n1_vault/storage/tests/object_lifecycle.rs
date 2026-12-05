@@ -3,15 +3,15 @@ use std::num::NonZeroU32;
 
 use rusqlite::{params, types::Value};
 
-use super::{DbFile, TempDir, Transaction, Uuid, Vault};
+use super::{DbFile, TempDir, Transaction, Uuid, Vault, load_workspace_sample};
 use crate::common::{
     UtcMs,
     error::AppError,
     id::{ChapterId, OpId, StoryId, VolumeId},
 };
 use crate::foundation::n1_vault::{
-    archive::{ArchiveOperation, archive, purge, restore},
-    object_registry::create_object,
+    archive::{ArchiveOperation, archive, purge, purge_empty_volume, restore},
+    object_registry::{Object, create_object},
 };
 
 fn create_story(tx: &Transaction<'_>, id: StoryId) -> Result<(), AppError> {
@@ -259,7 +259,7 @@ fn purges_only_archived_objects_and_leaves_stubs() {
     let purge_request = operation(volume.0, 3);
 
     let error = vault
-        .write(DbFile::Workspace, |tx| purge(tx, &purge_request))
+        .write(DbFile::Workspace, |tx| purge(tx, &purge_request, &[]))
         .unwrap_err();
     assert_eq!(error.code, "conflict.state");
     let error = vault
@@ -281,7 +281,7 @@ fn purges_only_archived_objects_and_leaves_stubs() {
         .unwrap();
     for _ in 0..2 {
         vault
-            .write(DbFile::Workspace, |tx| purge(tx, &purge_request))
+            .write(DbFile::Workspace, |tx| purge(tx, &purge_request, &[]))
             .unwrap();
     }
     for (id, kind) in [(volume.0, "volume"), (chapter.0, "chapter")] {
@@ -304,4 +304,230 @@ fn purges_only_archived_objects_and_leaves_stubs() {
         .events;
     assert_eq!(events.len(), 2);
     assert_eq!(events[1].event_kind, "object.purged");
+}
+
+fn archive_wiki_sample() -> (TempDir, Vault, Uuid, OpId) {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    load_workspace_sample(&vault).unwrap();
+    let profile = Uuid::from_u128(0x22);
+    let archiving = operation(profile, 9);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE event_consumers SET state = 'paused' WHERE consumer_key = 'm04_tl'",
+                [],
+            )?;
+            archive(tx, &archiving, &[])
+        })
+        .unwrap();
+    (directory, vault, profile, archiving.op_id)
+}
+
+fn wiki_sample_rows(vault: &Vault, profile: Uuid) -> (i64, i64) {
+    vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT (SELECT COUNT(*) FROM wiki_profiles WHERE profile_id = ?1),
+                        (SELECT COUNT(*) FROM tl_mentions WHERE subject_id = ?1)",
+                [profile.as_bytes()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?)
+        })
+        .unwrap()
+}
+
+fn clean_wiki_profile(tx: &Transaction<'_>, items: &[Object]) -> Result<(), AppError> {
+    assert_eq!(items.len(), 1);
+    let id = items[0].object_id.as_bytes();
+    tx.execute("DELETE FROM wiki_text_links WHERE profile_id = ?1", [id])?;
+    tx.execute("DELETE FROM wiki_names WHERE profile_id = ?1", [id])?;
+    tx.execute("DELETE FROM wiki_profile_types WHERE profile_id = ?1", [id])?;
+    assert_eq!(
+        tx.execute("DELETE FROM wiki_profiles WHERE profile_id = ?1", [id])?,
+        1
+    );
+    Ok(())
+}
+
+fn clean_timeline_mentions(tx: &Transaction<'_>, items: &[Object]) -> Result<(), AppError> {
+    assert_eq!(items.len(), 1);
+    assert_eq!(
+        tx.execute(
+            "DELETE FROM tl_mentions WHERE subject_id = ?1",
+            [items[0].object_id.as_bytes()],
+        )?,
+        1
+    );
+    Ok(())
+}
+
+// Nghiệm thu P-A02 · A02-1: xóa hồ sơ dọn cả tham chiếu của Timeline đang tắt.
+#[test]
+fn purge_removes_data_through_cleaners_even_for_paused_module() {
+    let (_directory, vault, profile, _) = archive_wiki_sample();
+    assert_eq!(wiki_sample_rows(&vault, profile), (1, 1));
+    let request = operation(profile, 10);
+    for _ in 0..2 {
+        vault
+            .write(DbFile::Workspace, |tx| {
+                purge(
+                    tx,
+                    &request,
+                    &[&clean_wiki_profile, &clean_timeline_mentions],
+                )
+            })
+            .unwrap();
+    }
+    assert_eq!(wiki_sample_rows(&vault, profile), (0, 0));
+    assert_eq!(
+        vault.read_object(profile).unwrap().unwrap().lifecycle,
+        "purged_stub"
+    );
+    let events = vault
+        .read_core_events("search", NonZeroU32::new(3).unwrap())
+        .unwrap()
+        .events;
+    assert_eq!(events.len(), 2);
+    let event = &events[1];
+    assert_eq!(event.event_kind, "object.purged");
+    assert_eq!(event.context_id, None);
+    assert_eq!(
+        event.payload,
+        Some(serde_json::json!({"op_id": request.op_id, "items": [profile]}))
+    );
+}
+
+// Nghiệm thu P-A02 · A02-1: lỗi bộ dọn sau cùng hoàn tác cả các bước dọn đã chạy.
+#[test]
+fn purge_rolls_back_when_a_cleaner_fails() {
+    let (_directory, vault, profile, archive_id) = archive_wiki_sample();
+    let request = operation(profile, 10);
+    let fail_after_cleanup = |tx: &Transaction<'_>, items: &[Object]| {
+        clean_timeline_mentions(tx, items)?;
+        Err(AppError::new("db.integrity"))
+    };
+    let error = vault
+        .write(DbFile::Workspace, |tx| {
+            purge(tx, &request, &[&clean_wiki_profile, &fail_after_cleanup])
+        })
+        .unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(wiki_sample_rows(&vault, profile), (1, 1));
+    let object = vault.read_object(profile).unwrap().unwrap();
+    assert_eq!(object.lifecycle, "archived");
+    assert_eq!(object.archive_op_id, Some(archive_id.0));
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let ops: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM archive_ops WHERE root_object_id = ?1",
+                [profile.as_bytes()],
+                |row| row.get(0),
+            )?;
+            assert_eq!(ops, 1);
+            Ok(())
+        })
+        .unwrap();
+    let events = vault
+        .read_core_events("search", NonZeroU32::new(3).unwrap())
+        .unwrap()
+        .events;
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].event_kind, "object.archived");
+}
+
+// Nghiệm thu P-A02 · Q1: mục lưu trữ riêng không chuyển vào lượt của Quyển.
+#[test]
+fn archiving_skips_children_already_archived_separately() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let (_, volume, chapter) = create_volume_with_chapter(&vault);
+    let chapter_archive = operation(chapter.0, 2);
+    let volume_archive = operation(volume.0, 3);
+    vault
+        .write(DbFile::Workspace, |tx| archive(tx, &chapter_archive, &[]))
+        .unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive(tx, &volume_archive, &[chapter.0])
+        })
+        .unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive(tx, &volume_archive, &[chapter.0])
+        })
+        .unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            restore(tx, &operation(volume.0, 4), |_, items| {
+                assert_eq!(items.len(), 1);
+                assert_eq!(items[0].object_id, volume.0);
+                Ok(())
+            })
+        })
+        .unwrap();
+    let chapter = vault.read_object(chapter.0).unwrap().unwrap();
+    assert_eq!(chapter.archive_op_id, Some(chapter_archive.op_id.0));
+}
+
+// Nghiệm thu P-A02 · Q4: N2 chỉ cho xóa ngay Quyển rỗng và dùng đúng một lượt purge.
+#[test]
+fn empty_volume_can_be_purged_without_archiving() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let (_, volume, _) = create_volume_with_chapter(&vault);
+    let request = operation(volume.0, 2);
+    let validate_empty = |tx: &Transaction<'_>, volume: &Object| {
+        let has_chapters: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM chapter_placements WHERE volume_id = ?1)",
+            [volume.object_id.as_bytes()],
+            |row| row.get(0),
+        )?;
+        if has_chapters {
+            return Err(AppError::new("conflict.state"));
+        }
+        Ok(())
+    };
+    let clean_volume = |tx: &Transaction<'_>, items: &[Object]| {
+        tx.execute(
+            "DELETE FROM volumes WHERE volume_id = ?1",
+            [items[0].object_id.as_bytes()],
+        )?;
+        Ok(())
+    };
+    let error = vault
+        .write(DbFile::Workspace, |tx| {
+            purge_empty_volume(tx, &request, validate_empty, &[&clean_volume])
+        })
+        .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(
+        vault.read_object(volume.0).unwrap().unwrap().lifecycle,
+        "active"
+    );
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE chapter_placements SET volume_id = NULL WHERE volume_id = ?1",
+                [volume.0.as_bytes()],
+            )?;
+            purge_empty_volume(tx, &request, validate_empty, &[&clean_volume])
+        })
+        .unwrap();
+    assert_eq!(
+        vault.read_object(volume.0).unwrap().unwrap().lifecycle,
+        "purged_stub"
+    );
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let mut ops =
+                conn.prepare("SELECT op_kind FROM archive_ops WHERE root_object_id = ?1")?;
+            let kinds = ops
+                .query_map([volume.0.as_bytes()], |row| row.get::<_, String>(0))?
+                .collect::<Result<Vec<_>, _>>()?;
+            assert_eq!(kinds, ["purge"]);
+            Ok(())
+        })
+        .unwrap();
 }

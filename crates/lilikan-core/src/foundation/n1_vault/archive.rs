@@ -18,6 +18,9 @@ pub struct ArchiveOperation<'a> {
     pub now: UtcMs,
 }
 
+/// Bộ dọn của phần sở hữu, gọi với các mục xóa trong cùng giao dịch kho.
+pub type PurgeCleanup<'a> = dyn Fn(&Transaction<'_>, &[Object]) -> Result<(), AppError> + 'a;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Action {
     Archive,
@@ -52,8 +55,9 @@ impl Action {
 }
 
 /// Lưu trữ gốc và các mục đi cùng do phần sở hữu chọn trong cùng giao dịch ghi kho.
-/// Mục phải đang hoạt động, hiện diện và cùng phạm vi. Sai trạng thái hoặc phạm vi
-/// trả `conflict.state`, mục đã lưu trữ trả `notfound.archived`, ID không còn trả `notfound.object`.
+/// Bỏ qua mục đi cùng đã lưu trữ riêng, các mục còn lại phải hiện diện và cùng phạm vi.
+/// Sai trạng thái hoặc phạm vi trả `conflict.state`, gốc đã lưu trữ trả `notfound.archived`,
+/// ID không còn trả `notfound.object`.
 pub fn archive(
     tx: &Transaction<'_>,
     request: &ArchiveOperation<'_>,
@@ -67,7 +71,9 @@ pub fn archive(
     }
     if already_done(tx, Action::Archive, request)? {
         let recorded = operation_items(tx, request.op_id)?;
-        return if recorded.into_iter().eq(ids) {
+        // Yêu cầu thử lại có thể còn các mục đã được bỏ qua. Lượt đã ghi
+        // luôn giữ nguyên tập mục thực sự lưu trữ.
+        return if recorded.iter().all(|id| ids.contains(id)) {
             Ok(())
         } else {
             Err(conflict("Archive items differ for the same op_id"))
@@ -75,6 +81,9 @@ pub fn archive(
     }
 
     let root = require_object(tx, request.root_object_id)?;
+    if root.lifecycle == "archived" {
+        return Err(AppError::new("notfound.archived"));
+    }
     let root_scope_id = root.owner_scope_id;
     let mut items = vec![root];
     for id in child_ids {
@@ -82,12 +91,11 @@ pub fn archive(
         if root_scope_id.is_none() || child.owner_scope_id != root_scope_id {
             return Err(conflict("Archive items must share the root scope"));
         }
-        items.push(child);
+        if child.lifecycle != "archived" {
+            items.push(child);
+        }
     }
     for item in &items {
-        if item.lifecycle == "archived" {
-            return Err(AppError::new("notfound.archived"));
-        }
         if item.presence != "present" {
             return Err(conflict("Archive item is not present"));
         }
@@ -113,13 +121,50 @@ pub fn restore(
 
 /// Xóa vĩnh viễn cả lượt của gốc đã lưu trữ, giữ ID và loại dưới dạng `purged_stub`.
 /// Gốc phải ở Lưu trữ (`conflict.state`) và chưa bị xóa vĩnh viễn (`notfound.object`).
-/// Phần sở hữu xử lý dữ liệu của mình theo sự kiện `object.purged`.
-pub fn purge(tx: &Transaction<'_>, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
+/// Bên gọi cung cấp bộ dọn của mọi phần đã cài, kể cả đang tắt. Trả lỗi bộ dọn cho
+/// `Vault::write` để hoàn tác toàn bộ. Sự kiện chỉ công bố kết quả sau khi ghi bền.
+pub fn purge(
+    tx: &Transaction<'_>,
+    request: &ArchiveOperation<'_>,
+    cleanups: &[&PurgeCleanup<'_>],
+) -> Result<(), AppError> {
     if already_done(tx, Action::Purge, request)? {
         return Ok(());
     }
     let (_, items) = archived_items(tx, request.root_object_id)?;
-    record_operation(tx, Action::Purge, request, None, &items)
+    record_purge(tx, request, &items, cleanups)
+}
+
+/// Xóa ngay Quyển rỗng theo quyết định Chia nhóm §6. N2 kiểm Quyển rỗng qua
+/// `validate_empty` trong cùng giao dịch; lỗi bộ kiểm hoặc bộ dọn làm hủy lượt.
+/// Đối tượng phải là Quyển đang hoạt động và hiện diện, sai trạng thái trả `conflict.state`.
+pub fn purge_empty_volume(
+    tx: &Transaction<'_>,
+    request: &ArchiveOperation<'_>,
+    validate_empty: impl FnOnce(&Transaction<'_>, &Object) -> Result<(), AppError>,
+    cleanups: &[&PurgeCleanup<'_>],
+) -> Result<(), AppError> {
+    if already_done(tx, Action::Purge, request)? {
+        return Ok(());
+    }
+    let volume = require_object(tx, request.root_object_id)?;
+    if volume.kind != "volume" || volume.lifecycle != "active" || volume.presence != "present" {
+        return Err(conflict("Expected a present, active volume"));
+    }
+    validate_empty(tx, &volume)?;
+    record_purge(tx, request, std::slice::from_ref(&volume), cleanups)
+}
+
+fn record_purge(
+    tx: &Transaction<'_>,
+    request: &ArchiveOperation<'_>,
+    items: &[Object],
+    cleanups: &[&PurgeCleanup<'_>],
+) -> Result<(), AppError> {
+    for cleanup in cleanups {
+        cleanup(tx, items)?;
+    }
+    record_operation(tx, Action::Purge, request, None, items)
 }
 
 fn require_object(tx: &Transaction<'_>, object_id: Uuid) -> Result<Object, AppError> {
