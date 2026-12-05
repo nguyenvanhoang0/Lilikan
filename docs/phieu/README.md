@@ -41,7 +41,7 @@
 | [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | cho | — |
 | [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-C05, P-C01, P-B03, P-B04 | cho | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | cho | — |
-| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | san_sang | — |
+| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
 
 ## Có thể bắt đầu ngay
 

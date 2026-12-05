@@ -1,7 +1,7 @@
 # Lilikan · Hợp đồng giao tiếp v0
 
 - **Tạo lúc** 2026-12-03 16:05 (UTC+07:00)
-- **Ảnh hưởng đến** [15 · Kế hoạch phát triển theo mô-đun](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §3 (đề xuất sinh kiểu TypeScript: chốt ts-rs; quy ước lệnh và lỗi ở đây), §4 bước 0–1 (hợp đồng v0 đã đủ để giao S0); [12 · Công nghệ](../hien-hanh/Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) (thêm ts-rs vào danh sách thư viện); [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) §11 S4 (hợp đồng đọc Wiki, Timeline, Lịch v1 đã có bản giả); [Thiết kế SQLite](Lilikan-Thiet-ke-SQLite-2026-12-02.md) (thêm 6 sự kiện mô-đun vào danh mục, thêm vị trí sự kiện vào dữ liệu mẫu). Cập nhật 05/12: [miền hỗ trợ](../quy-trinh/mien-ho-tro.md) cho số nguyên (§3) và giá trị lỗi (§4).
+- **Ảnh hưởng đến** [15 · Kế hoạch phát triển theo mô-đun](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §3 (đề xuất sinh kiểu TypeScript: chốt ts-rs; quy ước lệnh và lỗi ở đây), §4 bước 0–1 (hợp đồng v0 đã đủ để giao S0); [12 · Công nghệ](../hien-hanh/Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md) (thêm ts-rs vào danh sách thư viện); [Chia nhóm lưu trữ SQLite](Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) §11 S4 (hợp đồng đọc Wiki, Timeline, Lịch v1 đã có bản giả); [Thiết kế SQLite](Lilikan-Thiet-ke-SQLite-2026-12-02.md) (thêm 6 sự kiện mô-đun vào danh mục, thêm vị trí sự kiện vào dữ liệu mẫu). Cập nhật 05/12: [miền hỗ trợ](../quy-trinh/mien-ho-tro.md) cho số nguyên, gồm cách viết dạng nguyên (§3), và giá trị lỗi (§4).
 - **Bản sửa của** Không có.
 
 Hợp đồng giữa lõi Rust và giao diện TypeScript, và giữa các mô-đun với nhau. Cùng với [DDL v0 và hợp đồng dữ liệu](Lilikan-Thiet-ke-SQLite-2026-12-02.md#hop-dong-v0), tài liệu này đóng **hợp đồng v0**: đủ để giao bước S0–S3 cho nhiều tài khoản cùng làm mà không tự đặt tên, kiểu hay mã lỗi riêng. Tệp máy đọc nằm ở [`hop-dong/`](hop-dong/); bộ kiểm `hop-dong/kiem_hop_dong.py` chạy 198 ca, 0 lỗi.
@@ -55,6 +55,8 @@ Danh sách 40 lệnh của luồng viết (S0–S3; 03/12 bổ sung `ed_resume_s
 Trường tùy chọn là `Option<T>` → `T | null` (không dùng `undefined`). Tên trường giữ `snake_case` ở cả hai phía để khớp DDL và JSON Schema.
 
 **Miền số nguyên (quyết định 05/12, MHT-01).** Mọi số nguyên qua IPC và hợp đồng đọc nằm trong từ −9007199254740991 đến 9007199254740991 (±(2^53 − 1)), vì TypeScript dùng `number`. Schema ghi cả `minimum` và `maximum` cho mọi trường `integer` (`kiem_hop_dong.py` ca HD-SO kiểm); số ngoài khoảng bị schema từ chối, mã Rust không bật `arbitrary_precision`.
+
+**Cách viết số nguyên (quyết định 05/12, MHT-01).** Trường số nguyên trong JSON viết ở dạng chính tắc mà `JSON.stringify` tạo ra: chỉ chữ số, có thể có dấu trừ, không `-0`, không phần lẻ, không mũ. Miền tính theo nguồn tạo ra trong hệ thống (`JSON.stringify` của giao diện, bản giả trong `gia/`), không theo mọi cách viết mà JSON hay JSON Schema cho phép. Mã Rust đọc bằng `as_i64`/`as_u64` và từ chối mọi dạng khác (`-0`, `1.0`, `1e3`); không cần đọc đúng các dạng đó, nên không có bước đọc qua số thực hay giữ chuỗi số gốc. Bộ kiểm HD-GIA đọc bản giả với kiểu `integer` chặt và từ chối token `-0`.
 
 ## 4. Lỗi
 
@@ -114,7 +116,7 @@ Hành vi chốt trong v1:
 | HD-LENH | Tên lệnh đúng dạng, tiền tố trỏ phần có trong danh mục, loại và bước hợp lệ |
 | HD-DOC | Chủ và sự kiện có trong danh mục; **mọi cột nguồn có trong DDL v0**; kiểu kết quả có trong schema; schema hợp lệ |
 | HD-GIA | Tham số bản giả khớp định nghĩa, kết quả đạt schema, mọi phương thức có ca |
-| HD-SO | Mọi trường `integer` trong schema có `minimum` và `maximum` trong ±(2^53 − 1); giá trị cận nhận, vượt cận bị từ chối |
+| HD-SO | Mọi trường `integer` trong schema có `minimum` và `maximum` trong ±(2^53 − 1); giá trị cận nhận, vượt cận và dạng thập phân như `1.0` bị từ chối; bản giả không có token `-0` |
 | HD-THAM | **Truy vấn tham chiếu trên dữ liệu mẫu cho ra đúng bản giả** (10 trong 11 phương thức; `format` cần bộ quy đổi lịch của lõi) |
 
 Đã thử làm sai một bản giả và một cột nguồn: bộ kiểm bắt cả hai. Truy vấn tham chiếu trong tệp là đặc tả hành vi để đối chiếu; `narrative_units` dùng `plan_sort_key` thay cho vị trí chữ (lõi thật xếp theo vị trí chữ của neo).
