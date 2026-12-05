@@ -397,7 +397,7 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 - Đổi Doc thì sang quãng mới. Doc đổi Truyện giữa phiên thì dòng đếm mang phạm vi của giao dịch.
 - Khi bộ ghi khởi động, khép mọi phiên còn mở theo dấu vết bền cuối và đánh dấu là ước lượng.
 - Bộ ghi không đọc cấu hình. Bên nối tín hiệu đọc `journal.enabled` hiệu lực qua N6 (P-C02) và truyền cùng từng tín hiệu.
-- Gộp quãng vào tổng ngày: chia phút nguyên theo phần dư lớn nhất trong ngày, để tổng 24 ô `hour_hist` bằng `active_min`. Ngày là ngày địa phương lúc thao tác. Giữ `rule_version` của hàng.
+- Gộp quãng vào tổng ngày: chia phút nguyên theo phần dư lớn nhất trong ngày, để tổng 24 ô `hour_hist` bằng `active_min`. Ngày là ngày địa phương lúc thao tác. Giữ `rule_version` của hàng. Phân bổ là gần đúng: chia theo tỉ lệ UTC của quãng là đủ, mỗi ngày lệch tối đa 1 phút giữa các ô; không cắt quãng theo giờ (làm rõ sau duyệt vòng 2).
 - Hạn 3/12 tháng tính từ đầu ngày địa phương, lùi về ngày cuối của tháng đích khi tháng ngắn hơn.
 - Số từ theo ngày dùng ngày địa phương lúc thao tác (quy ước công bố cho chỉ số này).
 - Cặp viết tích cực ở quy tắc bản 1 gồm gõ và xóa; thêm loại khác bằng `rule_version` mới.
