@@ -23,12 +23,19 @@ const DEFAULT_LOCALE = "vi";
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 
-// Thay `{ten}` bằng tham số cùng tên; thiếu tham số thì giữ nguyên chỗ giữ để dễ thấy khi thử.
-export function format(template: string, params?: MessageParams): string {
-  if (!params) return template;
-  return template.replace(PLACEHOLDER, (whole, name: string) =>
-    Object.hasOwn(params, name) ? String(params[name]) : whole,
-  );
+// Thay `{name}` bằng tham số cùng tên. Thiếu giá trị thì giữ nguyên `{name}` và cảnh báo khi dev
+// (quy ước mã §5, quyết định 05/12).
+export function format(
+  template: string,
+  params?: MessageParams,
+  key = template,
+): string {
+  return template.replace(PLACEHOLDER, (whole, name: string) => {
+    if (params && Object.hasOwn(params, name)) return String(params[name]);
+    if (import.meta.env.DEV)
+      console.warn(`missing i18n param: ${name} in ${key}`);
+    return whole;
+  });
 }
 
 // Tra khóa trong một bảng chữ; khóa thiếu trả chính khóa và cảnh báo khi chạy dev.
@@ -41,7 +48,7 @@ export function lookup(
     if (import.meta.env.DEV) console.warn(`missing i18n key: ${key}`);
     return key;
   }
-  return format(messages[key], params);
+  return format(messages[key], params, key);
 }
 
 export function t(key: string, params?: MessageParams): string {

@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  rmdir,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const THEMES = ["sys", "giay_am", "dark"];
@@ -106,26 +114,72 @@ test("applies theme and layout style changes without reloading", async ({
   expect(await page.evaluate(() => window.sameDocument)).toBe(true);
 });
 
+const UI_ROOT = fileURLToPath(new URL("../src/lib/ui/", import.meta.url));
+
+// Tạo một tệp ví dụ catalog trong thư mục tạm riêng của lượt chạy (vẫn nằm trong glob lib/ui/**),
+// gọi body, rồi chỉ xóa thư mục tạm đó, kể cả khi body lỗi (quy ước mã §3, bộ thử chỉ xóa thứ nó tạo).
+async function withCatalogProbe(name, body) {
+  const folder = await mkdtemp(`${UI_ROOT}catalog-probe-`);
+  try {
+    await writeFile(
+      `${folder}/${name}.catalog.svelte`,
+      "<p>probe</p>\n",
+      "utf8",
+    );
+    return await body(folder);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
 // Nghiệm thu P-B02: thêm một tệp *.catalog.svelte thì catalog hiện mà không sửa tệp khác.
 test("collects a newly added catalog file", async ({ page }) => {
   await page.goto("/#/catalog");
   await expect(page.locator('[data-catalog-entry="Tokens"]')).toBeVisible();
 
-  const folder = fileURLToPath(
-    new URL("../src/lib/ui/catalog-probe/", import.meta.url),
-  );
-  await mkdir(folder, { recursive: true });
-  try {
-    await writeFile(`${folder}Probe.catalog.svelte`, "<p>probe</p>\n", "utf8");
+  await withCatalogProbe("Probe", async () => {
     await expect(async () => {
       await page.reload();
       await expect(page.locator('[data-catalog-entry="Probe"]')).toBeVisible({
         timeout: 1000,
       });
     }).toPass({ timeout: 15000 });
+  });
+});
+
+// Hồi quy B02-1 (duyệt vòng 1 PR #26): ví dụ catalog có sẵn trong catalog-probe/ không bị bộ thử xóa.
+// Bộ thử này chỉ dọn đúng tệp và thư mục chính nó tạo.
+test("keeps catalog examples that existed before the run", async () => {
+  const folder = `${UI_ROOT}catalog-probe/`;
+  const existing = `${folder}Existing.catalog.svelte`;
+  const createdFolder = await mkdir(folder, { recursive: true });
+  await writeFile(existing, "<p>Existing local catalog example</p>\n", {
+    encoding: "utf8",
+    flag: "wx",
+  });
+  try {
+    await withCatalogProbe("Probe", async () => {});
+    expect(await readFile(existing, "utf8")).toBe(
+      "<p>Existing local catalog example</p>\n",
+    );
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await rm(existing, { force: true });
+    // rmdir chỉ xóa thư mục rỗng: không đụng thứ khác có thể đã nằm trong đó.
+    if (createdFolder !== undefined) await rmdir(createdFolder);
   }
+});
+
+// Thư mục tạm của lượt chạy bị dọn cả khi bộ thử bên trong lỗi.
+test("removes its own probe folder even when the check fails", async () => {
+  let folder = "";
+  await expect(
+    withCatalogProbe("Probe", async (created) => {
+      folder = created;
+      throw new Error("probe check failed");
+    }),
+  ).rejects.toThrow("probe check failed");
+  expect(folder.startsWith(`${UI_ROOT}catalog-probe-`)).toBe(true);
+  await expect(stat(folder)).rejects.toMatchObject({ code: "ENOENT" });
 });
 
 // Nghiệm thu P-B02: bộ thử t() cho khóa có, khóa thiếu và tham số.
@@ -155,4 +209,11 @@ test("translates present keys, falls back on missing keys and fills params", asy
     partialParams: "3 / {total} chương",
   });
   expect(warnings).toContain("missing i18n key: catalog.page.not_a_key");
+  expect(warnings).toContain(
+    "missing i18n param: total in catalog.tokens.paper_position",
+  );
+  // Tham số đủ thì không cảnh báo.
+  expect(
+    warnings.filter((text) => text.startsWith("missing i18n param: current")),
+  ).toEqual([]);
 });
