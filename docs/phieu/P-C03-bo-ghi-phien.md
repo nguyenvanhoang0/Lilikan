@@ -48,6 +48,22 @@ Không làm màn hình Hành trình viết.
 
 ## Bàn giao
 
+### Sửa duyệt vòng 3
+
+- Nhánh đã rebase lên `origin/main` tại `d7c3088`. Bản sửa ở `9b59116`, theo [quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/23#issuecomment-7439128931) và [MHT-04](../quy-trinh/mien-ho-tro.md).
+- `cargo test -q --locked -p lilikan-core review_` trước sửa có 2 ca đỏ và 8 ca xanh. Sau sửa cả 10 ca xanh.
+
+| Mục | Bất biến | Bộ thử |
+|---|---|---|
+| C03-6 | Dòng đếm giữ phạm vi đã chọn lúc thao tác. `NULL` biểu diễn toàn Thư viện. Chuyển lựa chọn giữa phiên giữ nguyên ID phiên và tổng theo phạm vi. | `review_count_detail_retains_library_scope_in_story_session` |
+| Khoảng chưa đo | Trong cùng tiến trình, mốc cuối bằng mốc đầu UTC cộng thời gian đơn điệu. Lùi đồng hồ vẫn giữ một khoảng, cùng khóa, kể cả sau khi ghi lô và mở lại kho. | `review_disabled_gap_uses_elapsed_time_after_clock_rollback` |
+| Khoảng chưa đo qua nhiều tiến trình | Mốc cuối được ước lượng theo lịch và không sớm hơn mốc đầu. Độc lập theo phạm vi và giữ nguyên khóa khi thử ghi lại. | `unmeasured_gaps_resume_by_scope_after_reopening_and_retry` |
+
+- `cargo fmt --check`, Clippy và bộ thử của `lilikan-core` đạt (110 ca, 0 bỏ qua). Clippy và `cargo test` toàn workspace dừng ở bước biên dịch Tauri vì môi trường Linux thiếu gói phát triển `glib-2.0`.
+- Kiểm DDL (1.860 ca), hợp đồng (211 ca), ranh giới (111 ca), TypeScript sinh, `git diff --check` và bốn lệnh giao diện `check`, `lint`, `format:check`, `build` đều đạt.
+
+### Bàn giao sau duyệt vòng 2
+
 - Sau rebase lên `f676342`, commit triển khai là `b1c1ddd`, sửa duyệt vòng 1 là `ddbf944` và sửa duyệt vòng 2 là `9d193c5`. Schema journal 0002 đã có trên `main` qua [PR #35](https://github.com/nguyenvanhoang0/Lilikan/pull/35).
 - Kiểm Rust toàn workspace trên Linux đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test` (84 ca đạt, 0 bỏ qua). Mã TypeScript sinh lại khớp bản đã commit.
 - Kiểm dữ liệu và mã sinh đạt `kiem_tra.py` (1.860 ca), `kiem_hop_dong.py` (211 ca), `tools/check_boundaries.py` (105 ca) và `tools/check_generated_ts.py`.
@@ -62,7 +78,7 @@ Không làm màn hình Hành trình viết.
 | C03-4 | Mỗi phạm vi đang tắt có một khoảng mở. Bật lại chốt chính khoảng đó. Kho chưa có phiên vẫn đọc được lịch sử, còn giao dịch bị tắt không góp số đếm hay thời lượng. | `review_disabled_gap_survives_reopening_an_empty_journal` |
 | C03-4 | Hai phạm vi có lịch sử độc lập. Kho mở lại và lô ghi thử lại giữ cùng khóa khoảng. | `unmeasured_gaps_resume_by_scope_after_reopening_and_retry` |
 | C03-5 | Phiên viết và phiên sử dụng còn mở được khép theo mốc bền muộn nhất. Nếu chỉ có ngày của dòng đếm, đầu ngày theo độ lệch lúc ghi là cận dưới. Dấu `interrupted_estimated` và các mốc bền chính xác vẫn được giữ. | `review_reopening_uses_the_last_durable_count_day` (UTC+00 và UTC+07), cùng ca phục hồi theo quãng của vòng 1 |
-| C03-6 | Phạm vi theo dòng đếm. Dòng cũ rỗng dùng phạm vi phiên. Chuyển Truyện giữ một ID phiên và mỗi giao dịch chỉ cộng một lần vào tổng Thư viện. | `review_count_detail_retains_the_story_at_the_edit` |
+| C03-6 | Phạm vi theo dòng đếm. Ở vòng 2, dòng rỗng dùng phạm vi phiên. Quyết định vòng 3 thay quy ước này. Chuyển Truyện giữ một ID phiên và mỗi giao dịch chỉ cộng một lần vào tổng Thư viện. | `review_count_detail_retains_the_story_at_the_edit` |
 
 - Trước bản sửa, `cargo test -q --locked -p lilikan-core review_` cho 3 ca đỏ và 5 ca xanh trên nhánh vừa rebase. Ba ca đỏ xác nhận sai phạm vi dòng đếm, thiếu khoảng chưa đo và khép phiên vào ngày trước. Sau sửa, cả 8 ca đều xanh, không ca nào bị bỏ qua. `cargo test -q --locked -p lilikan-core unmeasured_gaps` đạt ca thử lại lô.
 - Theo [quyết định vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/23#issuecomment-7435553831) và [MHT-04](../quy-trinh/mien-ho-tro.md), sai lệch 1 phút giữa các ô giờ trong ca lệch 1 ms thuộc dung sai. Giữ nội suy theo UTC và phân bổ phần dư lớn nhất. Việc giữ độ lệch sau khi gộp vẫn ở mức Nên sửa.
