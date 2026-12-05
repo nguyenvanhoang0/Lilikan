@@ -19,7 +19,7 @@
 
 | Phiếu | Kết quả | Làn | Bước | Cỡ | Cần có trước | Trạng thái | Nhận |
 |---|---|---|---|---|---|---|---|
-| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0 | A | S0 | M | — | san_sang | — |
+| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0 | A | S0 | M | — | cho_duyet | nguyenvanhoang0 |
 | [P-A07](P-A07-hang-ghi-va-kiem-migration.md) | Một luồng ghi, đọc song song và từ chối migration bị sửa | A | S0 | M | P-A01 | cho | — |
 | [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) | Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến | A | S1 | M | P-A01 | cho | — |
 | [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | M | P-A02 | cho | — |

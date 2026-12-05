@@ -6,12 +6,17 @@ rust-version.workspace = true
 license.workspace = true
 description = "Lõi Lilikan: miền, ca dùng, lưu trữ. Không phụ thuộc Tauri (15 §2 quy tắc 2)."
 
+build = "src/foundation/n1_vault/storage/build.rs"
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 uuid.workspace = true
 ts-rs.workspace = true
 thiserror.workspace = true
+include_dir.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
 
 [dev-dependencies]
 toml.workspace = true
