@@ -404,6 +404,14 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 - Mã nguồn, vùng, loại hoạt động và lý do chốt khai ở `danh_muc_ma.toml` mục N6.
 - Khoảng chưa đo lưu ở `act_unmeasured` (mốc đầu, mốc cuối rỗng khi đang tắt, độ lệch, lý do, phạm vi theo chuỗi cấu hình), đọc được cả khi kho chưa có phiên. Dòng đếm `act_counts` mang phạm vi lúc làm. Migration `journal/nen/0002` (C03-4, C03-6).
 - **Làm rõ sau duyệt vòng 3 P-C03:** khi tác giả thống kê theo đích, mọi dòng đếm mới ghi rõ `scope_kind`/`scope_id` (`story` hoặc `standalone`). `NULL` nghĩa là **toàn Thư viện, không gắn đích**. Quy ước này thay nghĩa "theo phạm vi của phiên" trong chú thích của tệp 0002; chưa có dữ liệu cũ nên không cần chuyển đổi. Mốc cuối của khoảng chưa đo bằng mốc đầu cộng thời gian trôi theo đồng hồ đơn điệu trong cùng tiến trình (MHT-04); đồng hồ đổi trong lúc tắt ghi không tách khoảng. Khoảng nối qua nhiều tiến trình có mốc cuối ước lượng.
+- **Khoảng chưa đo theo vòng đời kho (làm rõ sau duyệt vòng 4 P-C03).** Đóng kho là ranh giới vòng đời của bộ ghi, như với phiên. Bất biến:
+  1. Mỗi lần mở kho có tối đa một khoảng chưa đo đang mở cho mỗi phạm vi.
+  2. Đóng kho khép mọi khoảng đang mở tại mốc đóng: mốc cuối = mốc đầu + thời gian trôi theo đồng hồ đơn điệu của lần mở kho đó.
+  3. Mở lại kho khi phạm vi vẫn tắt ghi thì mở **khoảng mới** tại mốc mở lại (`gap_id` mới); không mang mốc đơn điệu qua lần đóng.
+  4. Trong một lần mở kho, đồng hồ lịch đổi không tách khoảng; thời gian trôi tính theo đồng hồ đơn điệu.
+  5. Kho bị ngắt mà không kịp đóng: lần mở sau khép khoảng còn mở theo dấu vết bền cuối và đánh dấu ước lượng, như phiên (C03-5).
+  6. Mốc cuối không bao giờ nhỏ hơn mốc đầu. Khoảng dài 0 chỉ hợp lệ khi tắt và bật trong cùng một mili giây.
+  Ví dụ: tắt 10:00, đóng kho 10:02, đồng hồ lùi, mở lại 09:03 khi vẫn tắt, bật 09:04 → hai khoảng 10:00–10:02 và 09:03–09:04.
 
 <a id="ra-noi-dung-va-do-phu"></a>
 
