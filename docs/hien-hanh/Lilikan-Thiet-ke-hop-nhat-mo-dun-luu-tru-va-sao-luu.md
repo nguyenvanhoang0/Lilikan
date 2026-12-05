@@ -344,6 +344,14 @@ Các tác vụ dài dùng các mốc yêu cầu → vào hàng đợi → lần 
 
 Kho chẩn đoán có hàng đợi giới hạn và ghi theo cụm ngoài giao dịch nghiệp vụ. Phép đo dùng cùng mã mẫu khi ghi lại một lô để loại trùng. Khi hàng đợi đầy, kho hết chỗ hoặc gặp lỗi, đánh dấu khoảng ghi nhận thiếu nếu có thể và tiếp tục lệnh nghiệp vụ theo kết quả thật. Thử giữ mẫu chi tiết tối đa **14 ngày, ngân sách 32 MiB cho kho chẩn đoán trên máy tính cả WAL**. Đo chi phí trước khi chốt. Hạn chế ghi khi đạt ngân sách, dọn theo lô ngoài lúc viết, và đo cả dung lượng đỉnh khi bảo trì. Số liệu còn bằng chứng sau dọn mới dùng để báo lịch sử. Tùy chọn bật, dừng, xóa chẩn đoán có hiệu lực riêng với nhật ký tác giả.
 
+**Quyết định 05/12 (sau duyệt đợt 2, [xử lý](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md)).**
+
+- Kho chẩn đoán và `usage.sqlite3` mở ở vùng dữ liệu ứng dụng theo máy, ngoài đường mở kho. Lỗi của hai tệp này không chặn mở hay ghi kho (P-A10).
+- HP-01 giữ ba mốc thành ba dòng và `ready_ms` theo DDL v0. Adapter cấp mốc khởi động tiến trình. P-C05 phân nhóm lúc mở tiến trình; nhóm "trở lại sau ngủ" cần tín hiệu hệ điều hành và thuộc P-B05.
+- SD-02: luồng Viết tiếp ghép mốc trong bộ nhớ rồi gửi một mẫu hoàn chỉnh (đường mở, mốc yêu cầu, tới lúc sửa được, tới hành động có ích đầu nếu quan sát được, kết quả). SD-09 thuộc phiếu đo sau.
+- Đổi tùy chọn bật chẩn đoán có hiệu lực ngay cho mẫu mới. `accepted` mô tả đúng yêu cầu được gửi.
+- Khi đạt ngân sách: ngừng nhận mẫu mới và đánh dấu thiếu, rồi dọn theo lô ngoài lúc viết. Dọn mẫu theo tuổi của mẫu; dòng phiên chỉ xóa khi không còn mẫu tham chiếu.
+
 Danh mục đo kỹ thuật gồm phiên bản, loại tác vụ, kích cỡ theo nhóm, kết quả, thời lượng, số mục và mã lỗi đã làm sạch. Văn bản, đoạn dán, chuỗi phím, truy vấn và hash truy vấn, ID nghiệp vụ, tên riêng, tên tệp, URL cá nhân, đường dẫn và lỗi thô chỉ nằm ở luồng có thẩm quyền sử dụng chúng. Chẩn đoán theo lượt tìm giữ mã tạm trong bộ nhớ rồi ghi kết quả đã rút gọn. Gói báo lỗi tự nguyện tạo từ danh mục cho phép, giới hạn theo lỗi và có xem trước, dùng ID mới trong gói khi cần nối mẫu. Nhật ký theo tác phẩm có đường xuất riêng. Số liệu xử lý trên máy. Nghiên cứu tự nguyện có mẫu, đơn vị, thời hạn và cơ chế rút đồng ý riêng theo 05 §4.
 
 ### 6.5. Điểm đo và kết quả theo luồng
@@ -371,7 +379,7 @@ Danh mục đo kỹ thuật gồm phiên bản, loại tác vụ, kích cỡ the
 
 Tác giả chọn ghi hoạt động trên máy. Khi tắt tại phạm vi đang làm, khép quãng tại mốc quan sát cuối. Dừng ghi phiên, quãng gõ, bộ đếm theo phiên, thói quen và cập nhật mục tiêu phụ thuộc hoạt động. Bật lại bắt đầu từ thao tác đủ điều kiện mới. Khoảng tắt được ghi là chưa đo. P10 có lối xem, xuất và xóa lịch sử. Tiến độ tác phẩm, Viết tiếp, Gần đây, sao lưu và chẩn đoán dùng dữ liệu và điều khiển riêng.
 
-Tích lũy các khoảng trong bộ nhớ rồi ghi theo lô. `local_activity_sessions` giữ ID phiên, loại, mốc, quy tắc, phạm vi và lý do chốt. `local_activity_spans` giữ khoảng có căn cứ theo khóa phiên và số thứ tự, khu vực, loại hoạt động, thời lượng đo được, các biên UTC và múi giờ/độ lệch để gom ngày. Có thể tính lại theo múi giờ tác giả chọn trong phần còn đủ biên. `local_writing_counts` giữ số thêm/bỏ đã gộp theo phiên, phần ngày hoặc phạm vi cần báo, loại giao dịch và quy tắc đếm. Dùng khóa lô ổn định khi ghi lại. Tổng hợp ngày do Hành trình viết tính từ các bản ghi đủ độ phủ. Khi đã gộp mất thời điểm gốc, giữ quy tắc và múi giờ của số tổng hợp. Khi Doc chuyển truyện, báo cáo theo cấu trúc hiện hành có thể theo ID Doc, còn chi tiết giữ phạm vi lúc viết. Tổng toàn Thư viện tính một lần mỗi hoạt động. ID Doc và mốc dùng cho báo cáo có thể là tham chiếu yếu, theo chính sách giữ mốc của mục 5.3.
+Tích lũy các khoảng trong bộ nhớ rồi ghi theo lô. `local_activity_sessions` giữ ID phiên, loại, mốc, quy tắc, phạm vi và lý do chốt. `local_activity_spans` giữ khoảng có căn cứ theo khóa phiên và số thứ tự, khu vực, loại hoạt động, thời lượng đo được, các biên UTC và múi giờ/độ lệch để gom ngày. Có thể tính lại theo múi giờ tác giả chọn trong phần còn đủ biên. `local_writing_counts` giữ số thêm/bỏ đã gộp theo phiên, phần ngày hoặc phạm vi cần báo, loại giao dịch và quy tắc đếm. Dùng khóa lô ổn định khi ghi lại. Tổng hợp ngày do N6 giữ (`act_daily_totals` thuộc `n6` theo `so_chu_so_huu.toml`, quyết định 05/12); Hành trình viết đọc và báo cáo từ các bản ghi đủ độ phủ. Khi đã gộp mất thời điểm gốc, giữ quy tắc và múi giờ của số tổng hợp. Khi Doc chuyển truyện, báo cáo theo cấu trúc hiện hành có thể theo ID Doc, còn chi tiết giữ phạm vi lúc viết. Tổng toàn Thư viện tính một lần mỗi hoạt động. ID Doc và mốc dùng cho báo cáo có thể là tham chiếu yếu, theo chính sách giữ mốc của mục 5.3.
 
 **Thời hạn và sao lưu nhật ký (02/12).** Quãng viết chi tiết (`local_activity_spans`) giữ theo lựa chọn của tác giả, mặc định 12 tháng (chọn 3 tháng, 12 tháng hoặc giữ hết), rồi gộp vào `local_daily_totals` kèm `hour_hist` 24 ô để biểu đồ thói quen theo giờ còn sau khi gộp. Phiên và tổng ngày giữ mãi. Nhật ký cá nhân vào bản sao lưu kho thành tệp riêng, mặc định bật; gói chia sẻ không mang theo. Phép đo trên SQLite: 1,1–5,1 KB mỗi phiên khi 100–500 thay đổi được gộp thành quãng, 2,4–54 MB mỗi năm; không ghi từng thay đổi. Bảng mục tiêu, cột mốc, ghi chú phiên, việc ghi tay và tùy chọn nhật ký theo [đặc tả 02/12 §9, §11](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky).
 
@@ -380,6 +388,18 @@ Các khung nhìn thấy có thể cộng thời gian hiển thị song song. Th�
 Đếm văn bản sau giao dịch đã áp dụng và đã hoàn tất IME. Tách gõ trực tiếp, dán, nhập file, thay thế, xóa, chuyển nội bộ, hoàn tác và làm lại. Với dán, giữ nguồn nội bộ/ngoài/chưa rõ khi có căn cứ và đọc tình trạng sử dụng từ Soạn thảo khi luồng theo dõi được bật. Tính ký tự thêm và bỏ từ phần thay đổi thực tế, tính cả biên cụm Unicode bị chạm. So lại lượng tăng ròng với chênh lệch đầu–cuối trong cùng Doc và theo cùng quy tắc. Dời trong một Doc có đổi ròng bằng 0, còn dời xuyên Doc được đối soát theo hai bên. **120 gõ + 50 dán − 30 xóa = 140 ký tự tăng ròng.** Tốc độ gõ của các lượt đủ điều kiện chỉ dùng ký tự gõ và phút của chính các lượt đó. Báo trung vị các phiên đủ mẫu. Nếu dùng tỷ lệ gộp theo 09, ghi rõ đó là tổng ký tự đủ điều kiện chia tổng phút đủ điều kiện. Hai cách báo cùng dùng một tử số và mẫu số theo từng phiên.
 
 TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm người dùng nhìn thấy theo UAX #29, gồm khoảng trắng hiển thị trong dòng theo quy tắc đếm bản 1, bỏ xuống dòng. **Tiếng** theo đơn vị chữ, tách dấu câu và gạch nối, loại đơn vị chỉ gồm số/ký hiệu hoặc emoji, cố định ca chữ viết tắt và văn bản trộn ngôn ngữ. **Từ ước tính** dùng bộ tách đã có bộ đáp án và phiên bản. NFC/NFD tương đương cho cùng số đếm với bản Unicode nguồn được bảo toàn. Đơn vị đếm, offset neo và định dạng bản văn dùng hợp đồng riêng. Khi đổi quy tắc, đánh dấu phiên bản và chỉ tính lại phần còn văn bản hoặc mốc đối chiếu phù hợp. [05 · Quy tắc tính và dữ liệu cục bộ](https://chatgpt.com/library?file_id=libfile_7cdfdd4471e88191b3389200ff4e1add&account_id=personal)
+
+**Quyết định 05/12 về phiên và bộ đếm (sau duyệt đợt 2, [xử lý](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md)).** Thời gian theo [MHT-04](../quy-trinh/mien-ho-tro.md).
+
+- Ngưỡng "sau 4 giờ" là `>`. Cặp gõ qua biên được tính trọn vào phiên cũ; thao tác gây tách mở phiên mới.
+- Đổi Doc thì sang quãng mới. Doc đổi Truyện giữa phiên thì dòng đếm mang phạm vi của giao dịch.
+- Khi bộ ghi khởi động, khép mọi phiên còn mở theo dấu vết bền cuối và đánh dấu là ước lượng.
+- Bộ ghi không đọc cấu hình. Bên nối tín hiệu đọc `journal.enabled` hiệu lực qua N6 (P-C02) và truyền cùng từng tín hiệu.
+- Gộp quãng vào tổng ngày: chia phút nguyên theo phần dư lớn nhất trong ngày, để tổng 24 ô `hour_hist` bằng `active_min`. Ngày là ngày địa phương lúc thao tác. Giữ `rule_version` của hàng.
+- Hạn 3/12 tháng tính từ đầu ngày địa phương, lùi về ngày cuối của tháng đích khi tháng ngắn hơn.
+- Số từ theo ngày dùng ngày địa phương lúc thao tác (quy ước công bố cho chỉ số này).
+- Cặp viết tích cực ở quy tắc bản 1 gồm gõ và xóa; thêm loại khác bằng `rule_version` mới.
+- Mã nguồn, vùng, loại hoạt động và lý do chốt khai ở `danh_muc_ma.toml` mục N6.
 
 <a id="ra-noi-dung-va-do-phu"></a>
 

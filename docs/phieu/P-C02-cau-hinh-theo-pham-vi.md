@@ -29,7 +29,7 @@ Thiếu dòng là kế thừa; Truyện giữ bộ mặc định đã nhận.
 ## Miền hỗ trợ
 - Trong miền: giá trị và kiểu theo `danh_muc_ma.toml`; chuỗi kế thừa Thư viện → Truyện → Quyển; bật tắt mô-đun không đổi dữ liệu (LT-01–12).
 - Ngoài miền: khóa không có trong danh mục hoặc giá trị sai kiểu trả `input.invalid`, không ghi.
-- **Cần chốt trước `san_sang`:** bên khác (bộ ghi phiên P-C03, chẩn đoán P-C05) nhận giá trị hiệu lực thế nào; đề xuất: bên nối tín hiệu đọc giá trị hiệu lực qua P-C02 rồi truyền vào ([Xử lý duyệt đợt 2](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md) C03-Q2).
+- Đã chốt 05/12 (17 §6.6): bên nối tín hiệu đọc giá trị hiệu lực qua P-C02 rồi truyền cho bộ ghi phiên, chẩn đoán; hai bộ ghi không đọc cấu hình.
 
 ## Tiến độ
 

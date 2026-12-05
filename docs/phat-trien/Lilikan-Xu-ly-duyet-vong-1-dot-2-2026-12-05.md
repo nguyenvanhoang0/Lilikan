@@ -4,6 +4,8 @@
 - **Ảnh hưởng đến** Duyệt vòng 1 của [PR #22](https://github.com/nguyenvanhoang0/Lilikan/pull/22) (P-C05), [#23](https://github.com/nguyenvanhoang0/Lilikan/pull/23) (P-C03), [#24](https://github.com/nguyenvanhoang0/Lilikan/pull/24) (P-A02), [#25](https://github.com/nguyenvanhoang0/Lilikan/pull/25) (P-A07), [#26](https://github.com/nguyenvanhoang0/Lilikan/pull/26) (P-B02): phân mức lại, hướng sửa và đề xuất trả lời 35 câu hỏi. [duyet-pr.md](../quy-trinh/duyet-pr.md) §7 và [phieu-viec.md](../quy-trinh/phieu-viec.md) mục Miền hỗ trợ (sửa cùng PR). Mục Miền hỗ trợ của P-A03, P-A04, P-A06, P-C02, P-B06, P-B07 (sửa cùng PR). Đề xuất MHT-04, MHT-05 cho [mien-ho-tro.md](../quy-trinh/mien-ho-tro.md), chờ chủ dự án chốt.
 - **Bản sửa của** Không có.
 
+**Đã chốt 05/12:** chủ dự án đồng ý mọi đề xuất ở mục 3–5, gồm MHT-04, MHT-05. Quyết định đã ghi vào tài liệu sở hữu: 17 §6.4 và §6.6, Chia nhóm §6, Thiết kế SQLite §3, `loi.toml`, `quy-uoc-ma.md`, `mien-ho-tro.md`, Tổng hợp quyết định XII. Phiếu mở thêm: P-A10, P-A11, P-C06; quy ước bộ thử (N10) ghi thẳng vào `quy-uoc-ma.md`. Còn mở: bề rộng cửa sổ hẹp của P-B07.
+
 Năm lượt duyệt vòng 1 báo 16 lỗi Chặn và 35 câu hỏi. Tài liệu này đối chiếu từng mục với đặc tả và với các cách dự án đã dùng, rồi đề xuất xử lý. Mục 3–5 là đề xuất; chủ dự án đánh dấu đồng ý hoặc sửa từng dòng. Mục 6 đã áp dụng trong PR này.
 
 ## 1. Kết quả đối chiếu
