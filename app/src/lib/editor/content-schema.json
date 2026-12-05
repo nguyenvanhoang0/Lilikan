@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cây nội dung của editor tối thiểu (P-B04)",
+  "description": "Schema nút chi tiết công bố cùng editor, hẹp hơn khung noi_dung.schema.json: mọi cây đạt schema này cũng đạt khung.",
+  "$ref": "#/$defs/doc",
+  "$defs": {
+    "doc": {
+      "type": "object",
+      "required": ["type", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "doc"
+        },
+        "content": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      }
+    },
+    "block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/paragraph"
+        },
+        {
+          "$ref": "#/$defs/heading"
+        },
+        {
+          "$ref": "#/$defs/sceneBreak"
+        }
+      ]
+    },
+    "paragraph": {
+      "type": "object",
+      "required": ["type", "attrs"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "paragraph"
+        },
+        "attrs": {
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/blockId"
+            }
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/inline"
+        }
+      }
+    },
+    "heading": {
+      "type": "object",
+      "required": ["type", "attrs"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "heading"
+        },
+        "attrs": {
+          "type": "object",
+          "required": ["level", "id"],
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "enum": [2, 3]
+            },
+            "id": {
+              "$ref": "#/$defs/blockId"
+            }
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/inline"
+        }
+      }
+    },
+    "sceneBreak": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "sceneBreak"
+        }
+      }
+    },
+    "inline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/text"
+          },
+          {
+            "$ref": "#/$defs/hardBreak"
+          }
+        ]
+      }
+    },
+    "text": {
+      "type": "object",
+      "required": ["type", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marks": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
+        }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["bold", "italic"]
+        }
+      }
+    },
+    "blockId": {
+      "description": "ID đoạn, duy nhất trong Doc, giữ qua các mốc (17 §5.3). Đoạn mới nhận UUID chữ thường có gạch; ID có sẵn giữ nguyên.",
+      "type": "string",
+      "minLength": 1
+    },
+    "hardBreak": {
+      "description": "Xuống dòng chủ ý trong đoạn (ED-02).",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "hardBreak"
+        }
+      }
+    }
+  }
+}

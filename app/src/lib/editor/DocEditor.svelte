@@ -1,0 +1,111 @@
+<!-- Vùng viết một Doc (phiếu P-B04). Thanh công cụ do nơi dùng dựng, gọi lệnh qua docEditor(). -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    createDocEditor,
+    type DocContent,
+    type DocEditor,
+  } from "./create-editor";
+  import {
+    DEFAULT_SCENE_BREAK_BACKSPACE,
+    type SceneBreakBackspace,
+  } from "./extensions";
+
+  interface Props {
+    content?: DocContent;
+    label: string;
+    lang: string;
+    sceneBreakBackspace?: SceneBreakBackspace;
+    onChange?: (content: DocContent) => void;
+  }
+
+  let { content, label, lang, sceneBreakBackspace, onChange }: Props = $props();
+
+  let host: HTMLDivElement;
+  let instance = $state<DocEditor | null>(null);
+
+  // Nơi dùng (thanh công cụ, luồng lưu) lấy editor để gọi lệnh.
+  export function docEditor(): DocEditor | null {
+    return instance;
+  }
+
+  onMount(() => {
+    // Editor chỉ dựng một lần; đổi nội dung sau đó đi qua docEditor().setContent.
+    instance = createDocEditor({
+      element: host,
+      content,
+      label,
+      lang,
+      sceneBreakBackspace,
+      onChange: (next) => onChange?.(next),
+    });
+    return () => {
+      instance?.destroy();
+      instance = null;
+    };
+  });
+
+  // Đổi nhãn, ngôn ngữ, thiết lập thì cập nhật editor đang mở, không dựng lại (17 §5.2).
+  $effect(() => {
+    instance?.setLabel(label);
+  });
+  $effect(() => {
+    instance?.setLang(lang);
+  });
+  $effect(() => {
+    // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
+    instance?.setSceneBreakBackspace(
+      sceneBreakBackspace ?? DEFAULT_SCENE_BREAK_BACKSPACE,
+    );
+  });
+</script>
+
+<div class="doc-editor" bind:this={host}></div>
+
+<style>
+  .doc-editor {
+    font-family: var(--font-writing);
+    font-size: var(--font-size-writing);
+    line-height: var(--line-height-writing);
+    color: var(--color-text);
+  }
+
+  .doc-editor :global(.ProseMirror) {
+    max-width: var(--writing-measure);
+    margin: 0 auto;
+    outline: none;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .doc-editor :global(.ProseMirror:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--space-2);
+  }
+
+  .doc-editor :global(p) {
+    margin: 0 0 var(--space-4);
+  }
+
+  .doc-editor :global(h2),
+  .doc-editor :global(h3) {
+    margin: var(--space-6) 0 var(--space-4);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Dấu phân cảnh hiện ba dấu sao như T1; ký hiệu chỉ để trang trí, không vào nội dung. */
+  .doc-editor :global(hr) {
+    margin: var(--space-6) 0;
+    border: 0;
+    color: var(--color-warm);
+    text-align: center;
+  }
+
+  .doc-editor :global(hr)::after {
+    content: "✦ ✦ ✦";
+  }
+
+  .doc-editor :global(hr.ProseMirror-selectednode) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+</style>
