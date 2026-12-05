@@ -18,6 +18,9 @@ include_dir.workspace = true
 rusqlite.workspace = true
 sha2.workspace = true
 
+[build-dependencies]
+toml.workspace = true
+
 [dev-dependencies]
 toml.workspace = true
 

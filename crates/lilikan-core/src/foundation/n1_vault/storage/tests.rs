@@ -7,7 +7,21 @@ use uuid::Uuid;
 
 use super::*;
 
+mod core_events;
 mod interruption;
+mod object_lifecycle;
+
+const WORKSPACE_SAMPLE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
+));
+
+fn load_workspace_sample(vault: &Vault) -> Result<(), AppError> {
+    // Dữ liệu mẫu có giao dịch riêng.
+    vault.with_connection(DbFile::Workspace, false, |conn| {
+        conn.execute_batch(WORKSPACE_SAMPLE).map_err(AppError::from)
+    })
+}
 
 struct TempDir(PathBuf);
 
@@ -235,13 +249,7 @@ fn creates_five_files_and_loads_sample_data() {
     }
 
     for (file, sample) in [
-        (
-            DbFile::Workspace,
-            include_str!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
-            )),
-        ),
+        (DbFile::Workspace, WORKSPACE_SAMPLE),
         (
             DbFile::Journal,
             include_str!(concat!(
