@@ -113,6 +113,28 @@ class GeneratedTypeScriptTest(unittest.TestCase):
                             self.assertIn(placeholder, output)
                             self.assertNotIn(imported, output)
 
+    def test_checker_requires_catalogued_request_and_response_names(self):
+        # Nghiệm thu P-C06: tên kiểu phải chứa đúng tiền tố của lệnh trong danh mục.
+        types = self.root / CODES_FILE.parent
+        for suffix in ("Req", "Res"):
+            name = f"CfgDiagMark{suffix}"
+            (types / f"{name}.ts").write_text(
+                f"export type {name} = unknown;\n", encoding="utf-8",
+            )
+        self.regenerate()
+        result = self.run_tool("check_generated_ts")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        for suffix in ("Req", "Res"):
+            name = f"DiagMark{suffix}"
+            (types / f"{name}.ts").write_text(
+                f"export type {name} = unknown;\n", encoding="utf-8",
+            )
+        result = self.run_tool("check_generated_ts")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("/DiagMarkReq.ts", result.stderr)
+        self.assertIn("/DiagMarkRes.ts", result.stderr)
+
     def test_second_generation_preserves_bytes_and_mtime(self):
         self.regenerate()
         paths = [self.root / relative for relative in (COMMANDS_FILE, CODES_FILE)]

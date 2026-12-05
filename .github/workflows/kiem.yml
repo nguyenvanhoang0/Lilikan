@@ -26,6 +26,9 @@ jobs:
           set -e
           for f in tools/check_*.py; do echo "== $f"; python3 "$f"; done
 
+      - name: Bộ thử sinh và kiểm tên kiểu lệnh
+        run: python3 -m unittest tools/test_generated_ts.py
+
   rust:
     name: Lõi Rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -38,6 +41,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
       # Soạn sẵn cho P-B01: khi có src-tauri, Linux cần thư viện hệ thống của Tauri 2,
       # và tauri::generate_context! cần thư mục giao diện (frontendDist = ../app/dist) tồn tại lúc biên dịch.
@@ -53,6 +59,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+      - name: Phiên bản SQLite nhúng
+        run: python tools/test_bundled_sqlite.py
       - name: Kiểu TypeScript sinh ra đã được commit
         shell: bash
         run: git diff --exit-code -- app/src/lib/types/gen
@@ -96,3 +104,22 @@ jobs:
       - if: steps.co.outputs.co == 'true'
         working-directory: app
         run: pnpm run build
+      - name: Bộ thử lệnh TypeScript sinh tự động
+        if: steps.co.outputs.co == 'true'
+        run: node --experimental-vm-modules --test tools/test_generated_commands.mjs
+      - name: Bộ thử Node trong app
+        if: steps.co.outputs.co == 'true'
+        working-directory: app
+        run: node --test
+      - name: Cài Chromium cho Playwright (Linux)
+        if: steps.co.outputs.co == 'true' && runner.os == 'Linux'
+        working-directory: app
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Cài Chromium cho Playwright (Windows)
+        if: steps.co.outputs.co == 'true' && runner.os == 'Windows'
+        working-directory: app
+        run: pnpm exec playwright install chromium
+      - name: Bộ thử Playwright
+        if: steps.co.outputs.co == 'true'
+        working-directory: app
+        run: pnpm test --browser=chromium
