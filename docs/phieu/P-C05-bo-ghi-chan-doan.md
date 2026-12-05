@@ -16,7 +16,7 @@ N6 ghi `diag_runs` (một dòng mỗi tiến trình app, các mốc sẵn sàng,
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/` (mô-đun con `chan_doan`); kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
+`crates/lilikan-core/src/foundation/n6_framework/` (mô-đun con `diagnostics`); kiểu Req/Res sinh vào `app/src/lib/types/gen/`.
 
 ## Hợp đồng
 
@@ -50,15 +50,16 @@ Không gửi đi, không `usage.sqlite3`, không màn hình xem chẩn đoán; k
 
 ## Bàn giao
 
-- Commit nhận phiếu `d6da057`, commit triển khai `5b9c901`.
-- Đạt `cargo fmt --check`, `cargo clippy -p lilikan-core --all-targets -- -D warnings`, `cargo test -q -p lilikan-core` (55 bộ thử), `kiem_tra.py` (1858), `kiem_hop_dong.py` (211), mọi `tools/check_*.py` và `pnpm run check`, `pnpm run lint`, `pnpm run format:check`.
-- Đã chạy Clippy và test toàn workspace. Cả hai dừng khi build Tauri vì môi trường thiếu `glib-2.0.pc`. Ca tệp chẩn đoán hỏng đã kiểm tại lõi bằng giao dịch kho thật ở thư mục riêng. Ca app Windows mở, viết và lưu vẫn cần chạy qua adapter.
-- Miền hỗ trợ áp dụng MHT-01, MHT-02, MHT-03. IPC này chỉ nhận UUID và mã, không có số nguyên. Tệp sai định dạng được giữ nguyên. Bộ ghi tùy chọn giữ lỗi cho chẩn đoán nội bộ để luồng viết không phụ thuộc kho chẩn đoán.
-- Phiếu kế liên quan là P-B05. Hạn mức phiên chưa có số đo.
+- Sau rebase lên `5163a8e`, commit nhận phiếu là `fbd92b3`, triển khai ban đầu là `cdc25f6`, bản sửa vòng 1 là `4c90127`.
+- Bất biến đã liệt kê trước khi sửa: wrapper nhận Req chuẩn và trả `accepted` kiểu boolean; một mã lượt giữ một mẫu SD-02 đã ghép và gửi lại không thay kết quả đầu; tuổi mẫu quyết định hạn giữ, phiên cũ còn mẫu tham chiếu được giữ.
+- C05-2: ca `tsc --ignoreConfig --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler <probe.ts>` đọc `(await cfgDiagMark(req)).accepted` đỏ với TS2571 trước sửa, xanh sau khi đổi tên Req/Res và chạy `python3 tools/gen_ts.py`.
+- C05-3, C05-4: `cargo test -q -p lilikan-core foundation::n6_framework::diagnostics` đỏ hai ca `resume_persists_the_complete_observation_once` (thiếu trường) và `keeps_fresh_sample_when_its_run_is_old` (mất mẫu còn hạn). Cả hai xanh sau sửa. SD-02 v2 dùng `recorded_utc_ms` cho lúc yêu cầu, `value_ms` cho thời lượng tới lúc sửa được, `value_num` cho thời lượng tới việc có ích đầu, và `result_code` ghép mã đường mở và kết quả theo danh mục. Thời lượng thiếu giữ NULL.
+- Q1–Q6 đã chốt theo 17 §6.4. P-A10 tách kho theo máy khỏi N1. P-B05 nối adapter, cấp mốc đơn điệu lúc khởi động, ghép tín hiệu SD-02 trong bộ nhớ và xử lý nhóm trở lại sau ngủ. SD-09 thuộc phiếu đo sau. Ba mốc HP-01 và `ready_ms` giữ theo DDL v0. Tùy chọn có hiệu lực với yêu cầu mới, `accepted` chỉ có nghĩa yêu cầu đó đã vào hàng đợi. Khi SQLite hết chỗ, bộ ghi ngừng nhận trong phiên và dọn lô hết hạn trên luồng nền.
+- Kiểm cục bộ đạt `cargo fmt --check`, Clippy riêng lõi, `cargo test -q -p lilikan-core --locked` (58 ca), `kiem_tra.py` (1859), `kiem_hop_dong.py` (211), mọi `tools/check_*.py`, `pnpm run check`, `pnpm run lint`, `pnpm run format:check`. Clippy và test toàn workspace đã chạy, dừng khi build Tauri vì thiếu `glib-2.0.pc`.
+- [CI của commit trước khi sửa `001a6d7`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47476993307) đạt 5/5 trên Linux và Windows. Ca app mở, viết và lưu khi tệp hỏng còn phụ thuộc P-A10/P-B05.
+- Miền áp dụng MHT-01, MHT-02, MHT-03 và MHT-04. Phiếu kế liên quan là P-A10 và P-B05. Hạn mức phiên chưa có số đo.
 
 ### Câu hỏi cho chủ dự án
 
-- **P-C05 — điểm nối và tệp tùy chọn.** N1 hiện bắt buộc cả tệp chẩn đoán trong thư mục bản làm việc, trong khi 17 §6.4 đặt kho chẩn đoán tùy chọn theo máy. Lõi N6 dùng riêng đường dẫn dữ liệu ứng dụng do bên gọi cấp. P-B05 có nên nối vòng đời app, thiết lập bật ghi nhận và `cfg_diag_mark` qua adapter đồng thời tách đường mở tệp chẩn đoán bắt buộc ở N1?
-- **P-C05 — biểu diễn mốc.** DDL có một `ready_ms`, còn 17 §6.5 yêu cầu ba mốc. Lõi ghi từng mốc trong `diag_samples` với mã HP-01 và dùng `ready_ms` cho lúc Doc sửa được. Chủ dự án có muốn chốt quy ước này?
-- **P-C05 — nguồn quan sát.** Nhánh hiện nhận mã kết quả SD-02 đã đối chiếu, ghi thời lượng từ lúc khởi chạy khi báo Doc đúng có thể sửa. Đường mở tự động/thủ công, mốc yêu cầu và hành động có ích đầu còn cần nguồn từ P-B05. Nhờ chốt điểm phát các tín hiệu, cách phân loại trở lại sau ngủ trong cùng tiến trình và sức chứa hàng đợi mặc định trước khi nối adapter. Lõi nhận sức chứa hữu hạn từ bên gọi.
-- **P-C05 — ngân sách tệp.** Lõi chừa chỗ cho WAL theo số trang tối đa và bỏ lô nếu SQLite hết chỗ. Tệp có sẵn vượt giới hạn trang bị ngừng ghi. Có cần chính sách dọn thêm cho trường hợp nâng cấp giảm ngân sách hay đo dung lượng đỉnh trước khi thay cách giới hạn?
+- **P-C05 — độ lệch múi giờ.** MHT-04 yêu cầu mốc lịch kèm độ lệch múi giờ. DDL v0 hiện chưa có cột cho độ lệch của mốc khởi động, lúc báo mốc hoặc thời điểm yêu cầu SD-02. Bản sửa giữ UTC mili giây và thời lượng đơn điệu. Xin chốt phiếu đổi DDL để lưu độ lệch riêng.
+- **P-C05 — việc đưa sang TL.** Dùng chung đường mở và helper bộ thử với N1, cùng Việt hóa tiêu đề ts-rs ở nguồn sinh, theo hướng phiếu TL của người duyệt.
