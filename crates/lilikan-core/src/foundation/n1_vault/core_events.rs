@@ -60,6 +60,10 @@ pub struct EventBatch {
     pub events: Vec<CoreEvent>,
 }
 
+/// Mốc sự kiện lấy cùng snapshot quét. Chỉ dùng để hoàn tất đối chiếu của kho đã đọc.
+#[derive(Clone, Copy)]
+pub struct EventSnapshot(i64);
+
 /// Ghi sự kiện trong giao dịch nghiệp vụ và trả `seq`.
 /// Mã lạ hoặc payload sai hợp đồng từ bên phát trả `internal.bug`.
 pub fn append_core_event(
@@ -131,28 +135,81 @@ pub fn advance_event_consumer(
     Ok(())
 }
 
+/// Hoàn tất đối chiếu ở mốc đã quét và chuyển bên nhận về chạy trong cùng giao dịch.
+/// Với bên nhận mới, đăng ký từ mốc của lần dựng đầu. Trả `conflict.state` nếu
+/// bên nhận đã chạy hoặc phần sự kiện cần đọc tiếp đã bị cắt.
+pub fn complete_event_consumer_rebuild(
+    tx: &Transaction<'_>,
+    consumer_key: &str,
+    snapshot: EventSnapshot,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let EventSnapshot(seq) = snapshot;
+    let head = current_event_sequence(tx)?;
+    let retained_after_snapshot: i64 = tx.query_row(
+        "SELECT COUNT(*) FROM core_events WHERE seq > ?1",
+        [seq],
+        |row| row.get(0),
+    )?;
+    // Sự kiện do luồng ghi cấp seq liên tục. Nếu mất phần đuôi sau snapshot
+    // trong khi quét, bên nhận cần đối chiếu lại trước khi chuyển về chạy.
+    if head - seq != retained_after_snapshot {
+        return Err(AppError::new("conflict.state")
+            .with_detail("Core events after the rebuild snapshot are no longer available"));
+    }
+    let updated = tx.execute(
+        "INSERT INTO event_consumers (consumer_key, last_seq, state, updated_utc_ms)
+         VALUES (?1, ?2, 'running', ?3)
+         ON CONFLICT (consumer_key) DO UPDATE
+             SET last_seq = excluded.last_seq, state = excluded.state, updated_utc_ms = excluded.updated_utc_ms
+             WHERE event_consumers.state = 'rebuild_needed'
+               AND event_consumers.last_seq <= excluded.last_seq",
+        params![consumer_key, seq, now],
+    )?;
+    if updated == 0 {
+        return Err(AppError::new("conflict.state").with_detail("Cannot complete event rebuild"));
+    }
+    Ok(())
+}
+
+fn current_event_sequence(tx: &Transaction<'_>) -> Result<i64, AppError> {
+    // sqlite_sequence giữ seq cao nhất đã cấp trong snapshot, kể cả khi dòng
+    // tương ứng đã bị cắt khỏi core_events.
+    Ok(tx.query_row(
+        "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
 impl Vault {
-    /// Đăng ký bên nhận từ đầu luồng và giữ con trỏ nếu đã đăng ký.
-    /// Khi luồng từng bị cắt, bên nhận mới cần đối chiếu toàn phần. Lỗi ghi trả `db.*`.
+    /// Đăng ký từ mốc hiện tại khi bên nhận đã có dữ liệu tương ứng.
+    /// Giữ con trỏ nếu đã đăng ký. Khi cần quét cho lần dựng đầu, dùng
+    /// `read_event_snapshot` và `complete_event_consumer_rebuild`. Lỗi ghi trả `db.*`.
     pub fn register_event_consumer(&self, consumer_key: &str, now: UtcMs) -> Result<(), AppError> {
         self.write(DbFile::Workspace, |tx| {
-            if tx.execute(
-                "INSERT INTO event_consumers (consumer_key, updated_utc_ms)
-                 VALUES (?1, ?2) ON CONFLICT (consumer_key) DO NOTHING",
-                params![consumer_key, now],
-            )? != 0
-            {
-                // INSERT do SQLite cấp seq liên tục cho luồng đã commit.
-                // sqlite_sequence vẫn giữ mốc cao nhất khi đã cắt hết các dòng.
-                tx.execute(
-                    "UPDATE event_consumers SET state = 'rebuild_needed'
-                     WHERE consumer_key = ?1
-                       AND (SELECT COUNT(*) FROM core_events) <
-                           COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
-                    [consumer_key],
-                )?;
-            }
+            tx.execute(
+                "INSERT INTO event_consumers (consumer_key, last_seq, updated_utc_ms)
+                 VALUES (?1, ?2, ?3) ON CONFLICT (consumer_key) DO NOTHING",
+                params![consumer_key, current_event_sequence(tx)?, now],
+            )?;
             Ok(())
+        })
+    }
+
+    /// Quét dữ liệu nghiệp vụ trong snapshot đọc và lấy mốc của chính snapshot đó.
+    /// Bên nhận áp dụng kết quả quét rồi chuyển mốc qua `complete_event_consumer_rebuild`.
+    /// Lỗi quét được trả nguyên, lỗi SQLite trả `db.*`.
+    pub fn read_event_snapshot<T>(
+        &self,
+        scan: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,
+    ) -> Result<(T, EventSnapshot), AppError> {
+        self.read(DbFile::Workspace, |conn| {
+            let tx = conn.unchecked_transaction()?;
+            let seq = current_event_sequence(&tx)?;
+            let result = scan(&tx)?;
+            tx.commit()?;
+            Ok((result, EventSnapshot(seq)))
         })
     }
 
@@ -229,20 +286,9 @@ impl Vault {
 }
 
 fn event_retention_ms() -> Result<i64, AppError> {
-    const DEFAULTS: &str =
-        include_str!("../../../../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
-    const DAY_MS: i64 = 24 * 60 * 60 * 1000;
-    // Đọc đúng số ngày của tham số này trong bảng nội tuyến của tệp mặc định.
-    DEFAULTS
-        .lines()
-        .find_map(|line| line.strip_prefix("giu_su_kien_nen = { gia_tri = "))
-        .and_then(|entry| entry.split_once(','))
-        .and_then(|(days, _)| days.trim().parse::<i64>().ok())
-        .filter(|days| *days > 0)
-        .and_then(|days| days.checked_mul(DAY_MS))
-        .ok_or_else(|| {
-            AppError::new("internal.bug").with_detail("Invalid core event retention default")
-        })
+    env!("LILIKAN_EVENT_RETENTION_MS").parse().map_err(|error| {
+        AppError::new("internal.bug").with_detail(format!("Invalid core event retention: {error}"))
+    })
 }
 
 #[cfg(test)]
