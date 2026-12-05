@@ -36,6 +36,7 @@ Không có migration mới.
 
 - [ ] Kiểm chế độ journal trước khi đổi (ca đỏ trước khi sửa)
 - [ ] Đọc TOML bằng crate `toml`
+- [ ] Giới hạn chờ khởi tạo kho theo từng đường dẫn để lượt mở kho khác vẫn tra được đối tượng đã mở ([PR #25, duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/25#pullrequestreview-6201716163))
 - [ ] Liệt kê các mục Nên sửa đã nhận và đã bỏ (kèm lý do) ở Bàn giao
 
 ## Nghiệm thu

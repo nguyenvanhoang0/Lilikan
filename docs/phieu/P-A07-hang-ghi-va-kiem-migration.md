@@ -58,7 +58,6 @@ Không đổi chữ ký API; không viết ca dùng nghiệp vụ.
 
 - Cùng tiến trình, các lượt mở cùng đường dẫn dùng chung một kho và một hàng ghi mỗi tệp. Giao dịch đều lần lượt nhận kết nối, cả sau khi lượt trước rollback. Bộ thử hồi quy A07-1 là `reopened_vaults_share_the_write_queue`. Ca rollback đã có ở `commits_only_when_write_succeeds`.
 - Kho mới và kho đã nhả hết lượt mở vẫn có thể dựng hoặc kiểm lại sổ migration trong `BEGIN IMMEDIATE`. Các ca P-A01 đã có bộ thử cho tạo kho, mở lại, từ chối ID lạ, rollback migration và phục hồi sau gián đoạn.
-- Tiến trình thứ hai nhận `vault.locked` trước khi ghi theo MHT-05. Phần khóa liên tiến trình cần chốt cách làm trong phạm vi phiếu.
 - Mọi câu SQL trong một closure đọc thấy cùng mốc đã commit, trong khi giao dịch ghi vẫn có thể commit. Bộ thử `read_keeps_one_snapshot_across_a_commit`.
 - Nếu sổ có cả checksum sai và migration lạ, `internal.bug` đi trước `vault.format_newer`. Bộ thử `prefers_checksum_mismatch_to_unknown_migration` đi cùng hai ca mã lỗi riêng đã có.
 
@@ -80,6 +79,18 @@ Lệnh `cargo test -q -p lilikan-core foundation::n1_vault::storage::tests::` tr
 | Q2 | Hai lần đọc trong một closure thấy `(0, 1)` sau commit xen giữa. | Cùng closure thấy `(0, 0)`. Lượt đọc tiếp theo thấy `1`. |
 | Q4 | Dòng migration lạ đứng trước làm trả `vault.format_newer`. | Checksum sai của migration đã biết trả `internal.bug` trước. |
 
-### Câu hỏi cho chủ dự án
+### Bất biến của bảng tra kho sau duyệt vòng 2
 
-- **A07-1, phần liên tiến trình còn chặn.** MHT-05 yêu cầu tiến trình thứ hai nhận `vault.locked` trước khi ghi. Workspace đặt Rust tối thiểu 1.88, còn `std::fs::File::try_lock` có từ 1.89. Dùng SQLite hiện có để giữ khóa liên tiến trình cần một tệp khóa riêng, chưa có trong bố cục kho đã chốt. Xin chốt tệp khóa qua phiếu TL hoặc xác nhận giao phần liên tiến trình cho P-A09, vốn đã có ca nghiệm thu hai tiến trình. [P-A09](P-A09-mo-kho-va-viet-tiep.md)
+- Mở lần hai cùng đường dẫn khi kho còn sống dùng chung hàng ghi. Ca `reopened_vaults_share_the_write_queue`.
+- Các đường dẫn khác nhau cùng trỏ đến một kho dùng chung đối tượng, với mọi kết nối đọc và ghi bám đường dẫn chuẩn hóa lúc mở. Ca `alias_and_real_path_use_the_same_vault_for_reads_and_writes` trên Unix đổi đích symlink và kiểm giá trị ở cả hai kho.
+- Sau khi đóng hết các lượt mở, lần mở tiếp theo dựng đối tượng mới và đọc lại được dữ liệu đã commit. Ca `opens_a_new_storage_after_the_last_handle_closes`.
+- Mở lỗi ở tệp sau khi đã mở các tệp trước không đăng ký kho dở dang. Có thể mở lại khi nguyên nhân lỗi đã được xử lý. Ca `retries_open_after_a_later_file_fails_migration_check`.
+
+Theo MHT-05, [P-A09](P-A09-mo-kho-va-viet-tiep.md) nhận khóa liên tiến trình (`vault.locked`) và phát hiện thư mục kho thay đổi từ bên ngoài qua `vault_status`. [P-A11](P-A11-don-dep-lan-a.md) nhận việc giới hạn chờ khởi tạo theo từng đường dẫn. [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/25#issuecomment-7435553975)
+
+### Kết quả kiểm vòng 3
+
+- Rebase lên `main` tại `f676342`, giữ trạng thái các phiếu và bộ thử P-A02 từ `main`.
+- Lệnh `cargo test --locked -q -p lilikan-core storage::tests::` trước sửa cho 31 ca đạt và 4 ca lỗi. Ca hồi quy symlink đọc `22` từ kho B, thay vì `11` từ kho A. Ba ca P-A02 vướng giao dịch đọc lồng sau rebase.
+- Commit `305bd68` dùng chung đường dẫn chuẩn hóa cho bảng tra và các kết nối. `read_event_snapshot` dùng giao dịch đọc của kho để giữ cả phép quét và mốc sự kiện trong cùng giao dịch. Chạy lại cùng lệnh đạt 35/35, gồm ca symlink đọc `11` trước khi ghi và `12` sau khi ghi, còn kho B giữ `22`.
+- Trên Linux, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (74 ca, gồm 69 ca lõi) và `git diff --check` đều đạt. Kiểm DDL đạt 1.860 ca, hợp đồng đạt 211 ca, mọi `tools/check_*.py` đạt. Trong `app/`, `pnpm run check`, `pnpm run lint` và `pnpm run format:check` đều đạt.
