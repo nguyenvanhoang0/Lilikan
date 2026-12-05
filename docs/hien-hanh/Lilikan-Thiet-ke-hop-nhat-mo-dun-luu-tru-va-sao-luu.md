@@ -235,7 +235,7 @@ Lõi Rust là bên cấp quyền sửa của mỗi không gian sáng tác. Tối
 
 Một tiến trình app giữ quyền ghi cho một kho. Dùng hàng ghi tuần tự, khóa ngoại bật trên từng kết nối SQLite và retry có giới hạn. Đề xuất WAL cục bộ với `synchronous=FULL` cho kết nối ghi nghiệp vụ. Chọn bản SQLite đi kèm đã sửa WAL-reset và hỗ trợ công cụ lập chỉ mục được chọn. Đo lại trên Windows trước phát hành. [SQLite WAL](https://sqlite.org/wal.html) · [Khóa ngoại SQLite](https://sqlite.org/foreignkeys.html) · [PRAGMA synchronous](https://sqlite.org/pragma.html#pragma_synchronous)
 
-**Quyết định 05/12 về editor (sau duyệt P-B04, PR #28).** Editor báo nội dung cho bên lưu khi IME đã chốt, không gửi chuỗi đang tổ hợp. Đổi ngôn ngữ giao diện hoặc thiết lập thì cập nhật trên đối tượng editor đang mở, không dựng lại. Schema nút chi tiết do editor công bố là hợp đồng của `noi_dung.schema.json`; đổi tên hay cấp nút qua PR TL. Editor giữ `attrs.id` của đoạn khi nạp lại và sinh ID cho đoạn mới. Backspace và Delete cạnh dấu phân cảnh theo thiết lập `ed.scene_break_backspace` (mặc định chọn trước rồi xóa).
+**Quyết định 05/12 về editor (sau duyệt P-B04, PR #28).** Editor báo nội dung cho bên lưu khi IME đã chốt, không gửi chuỗi đang tổ hợp. Đổi ngôn ngữ giao diện hoặc thiết lập thì cập nhật trên đối tượng editor đang mở, không dựng lại. Schema nút chi tiết do editor công bố là hợp đồng của `noi_dung.schema.json`; đổi tên hay cấp nút qua PR TL. Editor giữ `attrs.id` của đoạn khi nạp lại và sinh ID cho đoạn mới. Backspace và Delete cạnh dấu phân cảnh theo thiết lập `ed.scene_break_backspace` (mặc định chọn trước rồi xóa). Khi dấu phân cảnh đang chọn và không có đoạn chữ kề, editor tạo một đoạn trống để nhận chữ; đó là một thay đổi cấu trúc riêng, được báo như sửa thường. Hủy IME sau đó để lại đoạn trống là chấp nhận được (hoàn tác được); điều bị cấm vẫn là gửi chuỗi đang tổ hợp (làm rõ sau duyệt vòng 3 P-B04).
 
 ### 5.3. Cách lưu và giới hạn lịch sử
 
@@ -402,7 +402,8 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 - Số từ theo ngày dùng ngày địa phương lúc thao tác (quy ước công bố cho chỉ số này).
 - Cặp viết tích cực ở quy tắc bản 1 gồm gõ và xóa; thêm loại khác bằng `rule_version` mới.
 - Mã nguồn, vùng, loại hoạt động và lý do chốt khai ở `danh_muc_ma.toml` mục N6.
-- Khoảng chưa đo lưu ở `act_unmeasured` (mốc đầu, mốc cuối rỗng khi đang tắt, độ lệch, lý do, phạm vi theo chuỗi cấu hình), đọc được cả khi kho chưa có phiên. Dòng đếm `act_counts` mang phạm vi lúc làm; rỗng nghĩa là theo phạm vi của phiên. Migration `journal/nen/0002` (C03-4, C03-6).
+- Khoảng chưa đo lưu ở `act_unmeasured` (mốc đầu, mốc cuối rỗng khi đang tắt, độ lệch, lý do, phạm vi theo chuỗi cấu hình), đọc được cả khi kho chưa có phiên. Dòng đếm `act_counts` mang phạm vi lúc làm. Migration `journal/nen/0002` (C03-4, C03-6).
+- **Làm rõ sau duyệt vòng 3 P-C03:** khi tác giả thống kê theo đích, mọi dòng đếm mới ghi rõ `scope_kind`/`scope_id` (`story` hoặc `standalone`). `NULL` nghĩa là **toàn Thư viện, không gắn đích**. Quy ước này thay nghĩa "theo phạm vi của phiên" trong chú thích của tệp 0002; chưa có dữ liệu cũ nên không cần chuyển đổi. Mốc cuối của khoảng chưa đo bằng mốc đầu cộng thời gian trôi theo đồng hồ đơn điệu trong cùng tiến trình (MHT-04); đồng hồ đổi trong lúc tắt ghi không tách khoảng. Khoảng nối qua nhiều tiến trình có mốc cuối ước lượng.
 
 <a id="ra-noi-dung-va-do-phu"></a>
 

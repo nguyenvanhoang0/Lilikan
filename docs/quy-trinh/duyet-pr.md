@@ -1,7 +1,7 @@
 # Lilikan · Danh sách kiểm khi duyệt PR
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8); tra tài liệu trước khi hỏi (mục 7). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
+- **Ảnh hưởng đến** [.github/pull_request_template.md](../../.github/pull_request_template.md) (người mở PR điền theo cùng các mục). Cập nhật 04/12: duyệt hết danh sách một lần, phân mức góp ý, luật các vòng (mục 7). Cập nhật 05/12: bốn điều kiện của lỗi Chặn (điều kiện 4 tính theo đầu vào có thể xuất hiện thật), câu hỏi cho chủ dự án, ngân sách bản sửa (mục 7); loại phiếu, gộp sớm, đóng băng quy ước (mục 8); tra tài liệu trước khi hỏi, câu trả lời đòi thêm cơ chế (mục 7). Xem lại sau đợt 2 theo số vòng ghi ở phiếu; không giảm so với đợt đầu thì gỡ phần thêm.
 - **Bản sửa của** Không có.
 
 Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn duyệt lần cuối) đi **hết** danh sách theo thứ tự và báo mọi lỗi trong một lần; không dừng ở mục đầu tiên không đạt. Mục 1 đỏ (CI) là lỗi chặn, nhưng vẫn duyệt các mục còn lại để người làm sửa một lượt. Cách phân mức và số vòng ở mục 7.
@@ -89,6 +89,8 @@ Kết quả tra quyết định cách ghi:
 | Không nói | Câu hỏi kèm dòng **Đã tra:** liệt kê các nguồn ở trên đã xem |
 
 Câu hỏi thiếu dòng **Đã tra** thì chủ dự án trả về cho người duyệt.
+
+**Câu trả lời đòi thêm cơ chế** (05/12). Khi câu trả lời của chủ dự án buộc người làm thêm một cơ chế (chế độ tương tác, bảng, cột, bước CI, công cụ kiểm), câu trả lời ghi kèm miền hỗ trợ và các bất biến của cơ chế đó: giá trị rỗng nghĩa là gì, đồng hồ đổi, hủy hoặc ngắt giữa chừng, các ca kề nhau, công cụ dùng. Người làm và người duyệt đọc ranh giới ở đó, không tự suy. Lý do: ở đợt 2, mọi lỗi Chặn vòng 3 nằm trong cơ chế sinh từ câu trả lời thiếu phần này (chế độ chọn dấu phân cảnh, `NULL` của cột phạm vi, công cụ kiểm schema).
 
 **Bản sửa không tự mở rộng.** Bản sửa thêm tệp mới ngoài phiếu, đổi feature hoặc phụ thuộc cấp workspace (`Cargo.toml` gốc, `[workspace.dependencies]`) là Chặn, trừ khi có phiếu `TL` đã gộp cho thay đổi đó. Người làm gặp ca cần mở rộng thì dừng và hỏi ở mục Câu hỏi cho chủ dự án.
 
