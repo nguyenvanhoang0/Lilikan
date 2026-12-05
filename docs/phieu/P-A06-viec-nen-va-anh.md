@@ -24,6 +24,11 @@ Sự kiện tiến độ `job://<id>` do adapter phát; lõi chỉ ghi trạng t
 
 Ảnh ghi tệp tạm rồi đổi tên; hash trùng dùng lại.
 
+## Miền hỗ trợ
+- Trong miền: việc chạy lại theo cùng `job_id`; hủy ở biên lô; tệp byte ảnh do Lilikan ghi vào thư mục kho, tên theo SHA-256; ngắt giữa lúc ghi tệp.
+- Ngoài miền: tệp byte bị sửa hoặc xóa ngoài app được phát hiện khi đọc (hash không khớp, thiếu tệp) và báo `io.unreadable`, không tự sửa.
+- **Cần chốt trước `san_sang`:** cách ghi tệp byte để ngắt giữa chừng không để lại tệp dở mang tên hash (đề xuất: ghi tệp tạm rồi đổi tên); mốc thời gian của lần thử theo MHT-04 (đề xuất).
+
 ## Tiến độ
 
 - [ ] `op_jobs`, `op_attempts` và chạy lại theo `job_id`

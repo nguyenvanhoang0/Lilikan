@@ -26,6 +26,11 @@ Không đổi. Chỉ dùng biến token của P-B02.
 
 —
 
+## Miền hỗ trợ
+- Trong miền: các chủ đề P-B02 đã dựng (`sys`, `giay_am`, `dark`); bàn phím; cửa sổ thường và hẹp; lỗi là `AppError` theo `loi.toml` (MHT-03).
+- Ngoài miền: chế độ tương phản cao của Windows chỉ cần không mất focus và không mất chữ, chưa cần màu riêng (đến phiếu vỏ).
+- **Cần chốt trước `san_sang`:** bộ chủ đề và mã Sáng (B02-Q1); thang khoảng cách và chiều rộng tối đa ghi vào Hệ thiết kế (B02-Q4); cách nhiều phiếu cùng thêm khóa vào `vi.json` (N11).
+
 ## Tiến độ
 
 - [ ] Nút, trường, ô chọn, công tắc

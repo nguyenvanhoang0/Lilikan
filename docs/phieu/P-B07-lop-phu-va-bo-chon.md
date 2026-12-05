@@ -26,6 +26,11 @@ Không đổi. Chỉ dùng biến token của P-B02. Có thể chạy song song 
 
 —
 
+## Miền hỗ trợ
+- Trong miền: như P-B06; thêm cửa sổ hẹp tới bề rộng tối thiểu của vỏ.
+- Ngoài miền: như P-B06.
+- **Cần chốt trước `san_sang`:** như P-B06; bề rộng tối thiểu của cửa sổ để kiểm "lớp nổi không tràn".
+
 ## Tiến độ
 
 - [ ] Lớp đặt vị trí nổi (lật khi sát mép cửa sổ)
