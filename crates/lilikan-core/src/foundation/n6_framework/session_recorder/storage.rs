@@ -1,0 +1,472 @@
+//! Ghi lô và gộp quãng hết hạn trong các giao dịch riêng của journal.sqlite3.
+
+use std::cmp::Reverse;
+use std::collections::BTreeMap;
+
+use rusqlite::{OptionalExtension, Row, Transaction, params};
+use uuid::Uuid;
+
+use crate::common::error::AppError;
+use crate::common::id::{LibraryId, VolumeId};
+use crate::foundation::n1_vault::storage::{DbFile, Vault};
+
+use super::{
+    ACTIVITY_CODE, AREA_CODE, Batch, CountDetail, DAY_MS, DocId, EndReason, HOUR_MS, MINUTE_MS,
+    Observation, OpenGap, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session, SpanRetention,
+    StoryId, TransactionKind, UnmeasuredGap, apportioned_ms,
+};
+
+const HOUR_COUNT: usize = (DAY_MS / HOUR_MS) as usize;
+// Mã từ [journal_gap_reason] trong danh_muc_ma.toml.
+const RECORDING_OFF: &str = "recording_off";
+
+pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> {
+    vault.write(DbFile::Journal, |tx| {
+        // Dòng đếm chỉ giữ ngày. Đầu ngày địa phương là cận dưới, dùng độ lệch của phiên viết.
+        tx.execute(
+            "UPDATE act_sessions AS open
+             SET ended_utc_ms = max(
+                 open.started_utc_ms,
+                 coalesce((SELECT max(end_utc_ms) FROM act_spans
+                           WHERE session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT max(span.end_utc_ms)
+                           FROM act_sessions AS child JOIN act_spans AS span USING (session_id)
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT max(coalesce(child.ended_utc_ms, child.started_utc_ms))
+                           FROM act_sessions AS child
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT unixepoch(max(day)) * 1000 - open.tz_offset_min * ?2
+                           FROM act_counts WHERE session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT max(unixepoch(counts.day) * 1000 - child.tz_offset_min * ?2)
+                           FROM act_sessions AS child JOIN act_counts AS counts USING (session_id)
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms)
+             ), end_reason = ?1
+             WHERE open.ended_utc_ms IS NULL",
+            params![EndReason::InterruptedEstimated.code(), MINUTE_MS],
+        )?;
+        Ok(())
+    })
+}
+
+impl RecordingScope {
+    fn key(self) -> (&'static str, [u8; 16]) {
+        match self {
+            Self::Library(id) => ("library", id.to_bytes()),
+            Self::Story(id) => ("story", id.to_bytes()),
+            Self::Volume(id) => ("volume", id.to_bytes()),
+        }
+    }
+}
+
+fn read_gap(row: &Row<'_>) -> rusqlite::Result<UnmeasuredGap> {
+    Ok(UnmeasuredGap {
+        gap_id: Uuid::from_bytes(row.get(0)?),
+        start_utc_ms: row.get(1)?,
+        end_utc_ms: row.get(2)?,
+        tz_offset_min: row.get(3)?,
+    })
+}
+
+pub(super) fn open_gaps(vault: &Vault) -> Result<BTreeMap<RecordingScope, OpenGap>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min, scope_kind, scope_id
+             FROM act_unmeasured WHERE end_utc_ms IS NULL AND reason_code = ?1",
+        )?;
+        let rows = query.query_map([RECORDING_OFF], |row| {
+            let id = row.get(5)?;
+            let scope = match row.get_ref(4)?.as_str()? {
+                "library" => RecordingScope::Library(LibraryId::from_bytes(id)),
+                "story" => RecordingScope::Story(StoryId::from_bytes(id)),
+                "volume" => RecordingScope::Volume(VolumeId::from_bytes(id)),
+                _ => return Err(rusqlite::Error::InvalidQuery),
+            };
+            Ok((
+                scope,
+                OpenGap {
+                    gap: read_gap(row)?,
+                    started_monotonic_ms: None,
+                },
+            ))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn unmeasured_gaps(
+    vault: &Vault,
+    scope: RecordingScope,
+) -> Result<Vec<UnmeasuredGap>, AppError> {
+    let (kind, id) = scope.key();
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min FROM act_unmeasured
+             WHERE scope_kind = ?1 AND scope_id = ?2 AND reason_code = ?3
+             ORDER BY start_utc_ms, gap_id",
+        )?;
+        let rows = query.query_map(params![kind, id, RECORDING_OFF], read_gap)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn count_details(vault: &Vault, session_id: Uuid) -> Result<Vec<CountDetail>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let mut query = db.prepare(
+            "SELECT day, added, removed, scope_kind, scope_id
+             FROM act_counts WHERE session_id = ?1
+             ORDER BY batch_seq, item_no",
+        )?;
+        let rows = query.query_map([session_id.as_bytes()], |row| {
+            let scope = match row.get::<_, Option<String>>(3)?.as_deref() {
+                Some("story") => Scope::Story(StoryId::from_bytes(row.get(4)?)),
+                Some("standalone") => Scope::Standalone(DocId::from_bytes(row.get(4)?)),
+                None => Scope::All,
+                Some(_) => return Err(rusqlite::Error::InvalidQuery),
+            };
+            Ok(CountDetail {
+                day: row.get(0)?,
+                scope,
+                added: row.get(1)?,
+                removed: row.get(2)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> {
+    vault.write(DbFile::Journal, |tx| {
+        let mut gaps = tx.prepare_cached(
+            "INSERT INTO act_unmeasured (
+                 gap_id, start_utc_ms, end_utc_ms, tz_offset_min, reason_code, scope_kind, scope_id
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT(gap_id) DO UPDATE SET end_utc_ms = excluded.end_utc_ms
+             WHERE act_unmeasured.end_utc_ms IS NULL",
+        )?;
+        for (scope, gap) in batch.gaps.values() {
+            let (kind, id) = scope.key();
+            gaps.execute(params![
+                gap.gap_id.as_bytes(),
+                gap.start_utc_ms,
+                gap.end_utc_ms,
+                gap.tz_offset_min,
+                RECORDING_OFF,
+                kind,
+                id,
+            ])?;
+        }
+
+        // Phiên sử dụng phải có trước phiên viết tham chiếu đến nó.
+        for session in batch.sessions.values().filter(|s| s.usage_id.is_none()) {
+            write_session(tx, session)?;
+        }
+        for session in batch.sessions.values().filter(|s| s.usage_id.is_some()) {
+            write_session(tx, session)?;
+        }
+
+        let mut spans = tx.prepare_cached(
+            "INSERT INTO act_spans (
+                 session_id, span_no, start_utc_ms, end_utc_ms, measured_ms,
+                 tz_offset_min, area_code, activity_code, scope_id, doc_id
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(session_id, span_no) DO UPDATE SET
+                 end_utc_ms = excluded.end_utc_ms, measured_ms = excluded.measured_ms
+             WHERE excluded.measured_ms > act_spans.measured_ms
+                OR excluded.end_utc_ms > act_spans.end_utc_ms",
+        )?;
+        for ((session_id, span_no), span) in &batch.spans {
+            spans.execute(params![
+                session_id.as_bytes(),
+                span_no,
+                span.start.utc_ms,
+                span.end_utc_ms,
+                span.measured_ms,
+                span.start.tz_offset_min,
+                AREA_CODE,
+                ACTIVITY_CODE,
+                story_bytes(span.target.scope),
+                span.target.stored_doc().map(|doc| doc.to_bytes()),
+            ])?;
+        }
+
+        let mut counts = tx.prepare_cached(
+            "INSERT INTO act_counts (
+                 session_id, batch_seq, item_no, day, txn_kind, added, removed,
+                 rule_version, doc_id, version_id, scope_kind, scope_id
+             ) VALUES (?1, ?2, ?3, date(?4, 'unixepoch'), ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+             ON CONFLICT(session_id, batch_seq, item_no) DO NOTHING",
+        )?;
+        for (item_no, (key, count)) in (0_i64..).zip(&batch.counts) {
+            let kind = match key.kind {
+                TransactionKind::Typing => "typing",
+                TransactionKind::Paste => "paste",
+                TransactionKind::Delete => "delete",
+                TransactionKind::Import => "import",
+                TransactionKind::Undo => "undo",
+            };
+            let (scope_kind, scope_id) = key.scope.totals_key();
+            let inserted = counts.execute(params![
+                key.session_id.as_bytes(),
+                batch.seq,
+                item_no,
+                day_seconds(key.day),
+                kind,
+                count.added,
+                count.removed,
+                RULE_VERSION,
+                key.doc.map(|doc| doc.to_bytes()),
+                key.version_id.map(|id| *id.as_bytes()),
+                scope_id.map(|_| scope_kind),
+                scope_id,
+            ])?;
+            if inserted != 0 {
+                add_counts(
+                    tx,
+                    key.day,
+                    key.scope,
+                    count.added,
+                    count.removed,
+                    0,
+                    RULE_VERSION,
+                )?;
+            }
+        }
+
+        Ok(())
+    })
+}
+
+fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError> {
+    let kind = if session.usage_id.is_some() {
+        "writing"
+    } else {
+        "usage"
+    };
+    let scope = session.target.map_or(Scope::All, |target| target.scope);
+    let inserted = tx
+        .prepare_cached(
+            "INSERT INTO act_sessions (
+                 session_id, usage_session_id, session_kind, source_code, started_utc_ms,
+                 local_day, tz_offset_min, rule_version, scope_id, doc_id
+             ) VALUES (?1, ?2, ?3, ?4, ?5, date(?6, 'unixepoch'), ?7, ?8, ?9, ?10)
+             ON CONFLICT(session_id) DO NOTHING",
+        )?
+        .execute(params![
+            session.id.as_bytes(),
+            session.usage_id.map(|id| *id.as_bytes()),
+            kind,
+            SOURCE_CODE,
+            session.start.utc_ms,
+            day_seconds(session.start.local_day()),
+            session.start.tz_offset_min,
+            RULE_VERSION,
+            story_bytes(scope),
+            session
+                .target
+                .and_then(|target| target.stored_doc())
+                .map(|doc| doc.to_bytes()),
+        ])?;
+    if inserted != 0 && session.usage_id.is_some() {
+        add_counts(tx, session.start.local_day(), scope, 0, 0, 1, RULE_VERSION)?;
+    }
+    if let Some(reason) = session.end_reason {
+        tx.prepare_cached(
+            "UPDATE act_sessions SET ended_utc_ms = ?2, end_reason = ?3
+             WHERE session_id = ?1 AND ended_utc_ms IS NULL",
+        )?
+        .execute(params![
+            session.id.as_bytes(),
+            session.last.utc_ms,
+            reason.code()
+        ])?;
+    }
+    Ok(())
+}
+
+fn day_seconds(day: i64) -> i64 {
+    day * (DAY_MS / 1_000)
+}
+
+fn story_bytes(scope: Scope) -> Option<[u8; 16]> {
+    match scope {
+        Scope::Story(id) => Some(id.to_bytes()),
+        _ => None,
+    }
+}
+
+impl Scope {
+    fn totals_key(self) -> (&'static str, Option<[u8; 16]>) {
+        match self {
+            Self::All => ("all", None),
+            Self::Story(id) => ("story", Some(id.to_bytes())),
+            Self::Standalone(id) => ("standalone", Some(id.to_bytes())),
+        }
+    }
+
+    fn with_all(self) -> impl Iterator<Item = Self> {
+        [Some(Self::All), (self != Self::All).then_some(self)]
+            .into_iter()
+            .flatten()
+    }
+}
+
+fn add_counts(
+    tx: &Transaction<'_>,
+    day: i64,
+    scope: Scope,
+    added: i64,
+    removed: i64,
+    sessions: i64,
+    rule_version: i64,
+) -> Result<(), AppError> {
+    let mut insert = tx.prepare_cached(
+        "INSERT INTO act_daily_totals (
+             day, scope_kind, scope_id, words_added, words_removed, sessions, rule_version
+         ) VALUES (date(?1, 'unixepoch'), ?2, ifnull(?3, x''), ?4, ?5, ?6, ?7)
+         ON CONFLICT(day, scope_kind, scope_id) DO UPDATE SET
+             words_added = act_daily_totals.words_added + excluded.words_added,
+             words_removed = act_daily_totals.words_removed + excluded.words_removed,
+             sessions = act_daily_totals.sessions + excluded.sessions",
+    )?;
+    for scope in scope.with_all() {
+        let (kind, id) = scope.totals_key();
+        insert.execute(params![
+            day_seconds(day),
+            kind,
+            id,
+            added,
+            removed,
+            sessions,
+            rule_version
+        ])?;
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+struct DailyTime {
+    hour_ms: [i64; HOUR_COUNT],
+    rule_version: i64,
+}
+
+impl DailyTime {
+    fn add(&mut self, start: i64, end: i64, measured: i64, rule_version: i64) {
+        let mut cursor = start;
+        let mut assigned = 0;
+        loop {
+            let next_hour = cursor - cursor.rem_euclid(HOUR_MS) + HOUR_MS;
+            let next = end.min(next_hour);
+            let hour = (cursor.rem_euclid(DAY_MS) / HOUR_MS) as usize;
+            let cumulative = apportioned_ms(start, end, next, measured);
+            self.hour_ms[hour] += cumulative - assigned;
+            if next == end {
+                break;
+            }
+            assigned = cumulative;
+            cursor = next;
+        }
+        self.rule_version = rule_version;
+    }
+
+    fn write(self, tx: &Transaction<'_>, day: i64, scope: Scope) -> Result<(), AppError> {
+        let (kind, id) = scope.totals_key();
+        let existing = tx
+            .prepare_cached(
+                "SELECT hour_hist FROM act_daily_totals
+                 WHERE day = date(?1, 'unixepoch') AND scope_kind = ?2 AND scope_id = ifnull(?3, x'')",
+            )?
+            .query_row(params![day_seconds(day), kind, id], |row| row.get::<_, String>(0))
+            .optional()?;
+        let mut hours = match existing {
+            Some(json) => serde_json::from_str::<[i64; HOUR_COUNT]>(&json)
+                .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?,
+            None => [0; HOUR_COUNT],
+        };
+        let active_min = self.hour_ms.iter().sum::<i64>() / MINUTE_MS;
+        let whole_minutes = self.hour_ms.map(|measured| measured / MINUTE_MS);
+        let remaining = active_min - whole_minutes.iter().sum::<i64>();
+        let mut by_remainder: [usize; HOUR_COUNT] = std::array::from_fn(|hour| hour);
+        // Khi phần dư bằng nhau, ưu tiên giờ sớm để kết quả ổn định.
+        by_remainder.sort_unstable_by_key(|&hour| (Reverse(self.hour_ms[hour] % MINUTE_MS), hour));
+        for (hour, whole) in hours.iter_mut().zip(whole_minutes) {
+            *hour += whole;
+        }
+        for hour in by_remainder.into_iter().take(remaining as usize) {
+            hours[hour] += 1;
+        }
+        let hist = serde_json::to_string(&hours)
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        tx.prepare_cached(
+            "INSERT INTO act_daily_totals (
+                 day, scope_kind, scope_id, active_min, hour_hist, rule_version
+             ) VALUES (date(?1, 'unixepoch'), ?2, ifnull(?3, x''), ?4, ?5, ?6)
+             ON CONFLICT(day, scope_kind, scope_id) DO UPDATE SET
+                 active_min = act_daily_totals.active_min + excluded.active_min,
+                 hour_hist = excluded.hour_hist",
+        )?
+        .execute(params![
+            day_seconds(day),
+            kind,
+            id,
+            active_min,
+            hist,
+            self.rule_version
+        ])?;
+        Ok(())
+    }
+}
+
+// Dùng mốc địa phương của quãng và chỉ bỏ những ngày đã qua ngưỡng giữ.
+const EXPIRED_SPAN: &str =
+    "start_utc_ms < ?1 + ?2 AND end_utc_ms + act_spans.tz_offset_min * ?3 <= ?1";
+
+pub(super) fn prune_spans(
+    vault: &Vault,
+    now: Observation,
+    retention: SpanRetention,
+) -> Result<usize, AppError> {
+    let Some(months) = retention.months() else {
+        return Ok(0);
+    };
+    let modifier = format!("-{months} months");
+    vault.write(DbFile::Journal, |tx| {
+        let cutoff_ms: i64 = tx.query_row(
+            "SELECT unixepoch(?1, 'unixepoch', ?2, 'floor') * 1000",
+            params![day_seconds(now.local_day()), modifier],
+            |row| row.get(0),
+        )?;
+        let cutoff = params![cutoff_ms, DAY_MS, MINUTE_MS];
+        let mut query = tx.prepare(&format!(
+            "SELECT start_utc_ms, end_utc_ms, measured_ms, act_spans.tz_offset_min,
+                    act_spans.scope_id, act_spans.doc_id, rule_version
+             FROM act_spans JOIN act_sessions USING (session_id) WHERE {EXPIRED_SPAN}"
+        ))?;
+        let mut rows = query.query(cutoff)?;
+        let mut totals = BTreeMap::<_, DailyTime>::new();
+        while let Some(row) = rows.next()? {
+            let offset = i64::from(row.get::<_, i32>(3)?) * MINUTE_MS;
+            let start_local = row.get::<_, i64>(0)? + offset;
+            let end_local = row.get::<_, i64>(1)? + offset;
+            let measured = row.get(2)?;
+            let scope = match (row.get(4)?, row.get(5)?) {
+                (Some(story), _) => Scope::Story(StoryId::from_bytes(story)),
+                (None, Some(doc)) => Scope::Standalone(DocId::from_bytes(doc)),
+                (None, None) => Scope::All,
+            };
+            let rule_version = row.get(6)?;
+            for scope in scope.with_all() {
+                totals
+                    .entry((start_local.div_euclid(DAY_MS), scope))
+                    .or_default()
+                    .add(start_local, end_local, measured, rule_version);
+            }
+        }
+        for ((day, scope), total) in totals {
+            total.write(tx, day, scope)?;
+        }
+        Ok(tx.execute(
+            &format!("DELETE FROM act_spans WHERE {EXPIRED_SPAN}"),
+            cutoff,
+        )?)
+    })
+}

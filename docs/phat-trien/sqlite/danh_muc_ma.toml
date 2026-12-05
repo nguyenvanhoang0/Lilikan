@@ -278,3 +278,11 @@ resume_result = [
   "right_doc_no_anchor", "right_doc_default_position",
   "right_doc_wrong_position", "right_doc_right_position",
 ]
+
+[n6.journal]
+# Mã của bộ ghi phiên tự động, theo 17 §6.6 và quyết định 05/12.
+source_code = "auto"
+area_code = "editor"
+activity_code = "writing"
+rule_version = 1
+end_reason = ["closed", "sleep", "clock_changed", "idle", "writing_limit", "recording_disabled", "interrupted_estimated"]

@@ -32,7 +32,7 @@
 | [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | P-A02, P-A07 | san_sang | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | xong | nguyenvanhoang0 |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | san_sang | — |
-| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | san_sang | — |
+| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | cho_duyet | nguyenvanhoang0 |
 | [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | P-A04 | cho | — |
 | [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |
 | [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | xong | nguyenvanhoang0 |
