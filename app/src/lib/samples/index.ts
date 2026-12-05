@@ -3,7 +3,7 @@ import type { DocId } from "../types/gen/DocId";
 import type { LibraryId } from "../types/gen/LibraryId";
 import type { StoryId } from "../types/gen/StoryId";
 import type { VolumeId } from "../types/gen/VolumeId";
-import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
+import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
 import coverUrl from "./wind-wharf.png";
 import { SAMPLE_WORKSPACE } from "./workspace";
 import type {
@@ -19,11 +19,32 @@ import type {
 type Draft = Pick<Doc, "doc_id" | "title" | "language_tag">;
 type StoryCard = Story & { cover: (Asset & { src: string }) | null };
 
+// Giá trị mặc định của lib.page_size trong danh_muc_ma.toml.
+const DEFAULT_SHELF_PAGE_SIZE = 24;
+const TITLE_COLLATOR = new Intl.Collator("vi");
+
+export interface LibraryShelfQuery {
+  // Trang bắt đầu từ 1. Cỡ trang là số nguyên dương.
+  page?: number;
+  page_size?: number;
+  query?: string;
+  sort?: "title_asc" | "title_desc";
+}
+
 export interface LibraryShelf {
   library_id: LibraryId;
   stories: StoryCard[];
   drafts: Draft[];
+  page: number;
+  page_size: number;
+  total_stories: number;
+  total_drafts: number;
 }
+
+export type ChapterScope =
+  | { kind: typeof KIND.story; story_id: StoryId }
+  | { kind: typeof KIND.volume; story_id: StoryId; volume_id: VolumeId }
+  | { kind: "outside_volume"; story_id: StoryId };
 
 export interface StoryDetails extends StoryCard {
   volumes: Volume[];
@@ -34,12 +55,9 @@ export interface StoryDetails extends StoryCard {
 
 // Kiểu đọc của vỏ trong P-D01. P-B03 có thể dùng cùng kiểu khi lắp adapter thật.
 export interface LibraryAdapter {
-  listShelf(): Promise<LibraryShelf>;
+  listShelf(query?: LibraryShelfQuery): Promise<LibraryShelf>;
   getStory(storyId: StoryId): Promise<StoryDetails>;
-  listChapters(
-    storyId: StoryId,
-    volumeId?: VolumeId | null,
-  ): Promise<Chapter[]>;
+  listChapters(scope: ChapterScope): Promise<Chapter[]>;
 }
 
 export interface StudioAdapter {
@@ -64,6 +82,24 @@ function toDraft({ doc_id, title, language_tag }: Doc): Draft {
   return { doc_id, title, language_tag };
 }
 
+function queryShelfTitles<T extends { title: string }>(
+  items: T[],
+  query: string,
+  sort: LibraryShelfQuery["sort"],
+): T[] {
+  const matching = items.filter((item) =>
+    item.title.normalize("NFC").toLocaleLowerCase("vi").includes(query),
+  );
+  if (sort) {
+    const direction = sort === "title_asc" ? 1 : -1;
+    matching.sort(
+      (left, right) =>
+        direction * TITLE_COLLATOR.compare(left.title, right.title),
+    );
+  }
+  return matching;
+}
+
 function createLibrary(workspace: typeof SAMPLE_WORKSPACE): LibraryAdapter {
   function toStoryCard(story: Story): StoryCard {
     const asset = workspace.asset_items.find(
@@ -73,13 +109,31 @@ function createLibrary(workspace: typeof SAMPLE_WORKSPACE): LibraryAdapter {
   }
 
   return {
-    listShelf() {
+    listShelf({
+      page = 1,
+      page_size: pageSize = DEFAULT_SHELF_PAGE_SIZE,
+      query = "",
+      sort,
+    } = {}) {
+      const titleQuery = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+      const stories = queryShelfTitles(workspace.stories, titleQuery, sort);
+      const drafts = queryShelfTitles(
+        workspace.docs.filter(
+          (doc) => doc.context_id === workspace.library_context_id,
+        ),
+        titleQuery,
+        sort,
+      );
+      const start = (page - 1) * pageSize;
+      const end = start + pageSize;
       return Promise.resolve({
         library_id: workspace.library_id,
-        stories: workspace.stories.map(toStoryCard),
-        drafts: workspace.docs
-          .filter((doc) => doc.context_id === workspace.library_context_id)
-          .map(toDraft),
+        stories: stories.slice(start, end).map(toStoryCard),
+        drafts: drafts.slice(start, end).map(toDraft),
+        page,
+        page_size: pageSize,
+        total_stories: stories.length,
+        total_drafts: drafts.length,
       });
     },
     getStory(storyId) {
@@ -110,15 +164,16 @@ function createLibrary(workspace: typeof SAMPLE_WORKSPACE): LibraryAdapter {
         }),
       );
     },
-    listChapters(storyId, volumeId) {
+    listChapters(scope) {
+      const storyId = scope.story_id;
       if (!workspace.stories.some((story) => story.story_id === storyId)) {
         return missingObject();
       }
       if (
-        volumeId != null &&
+        scope.kind === KIND.volume &&
         !workspace.volumes.some(
           (volume) =>
-            volume.story_id === storyId && volume.volume_id === volumeId,
+            volume.story_id === storyId && volume.volume_id === scope.volume_id,
         )
       ) {
         return missingObject();
@@ -128,7 +183,9 @@ function createLibrary(workspace: typeof SAMPLE_WORKSPACE): LibraryAdapter {
           workspace.chapters.filter(
             (chapter) =>
               chapter.story_id === storyId &&
-              (volumeId === undefined || chapter.volume_id === volumeId),
+              (scope.kind === KIND.story ||
+                chapter.volume_id ===
+                  (scope.kind === KIND.volume ? scope.volume_id : null)),
           ),
         ),
       );

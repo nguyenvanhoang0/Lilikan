@@ -7,14 +7,225 @@
       "context_id": "00000000-0000-0000-0000-000000000011",
       "title": "Mùa gió chướng",
       "description": null,
-      "cover_asset_id": "00000000-0000-0000-0000-000000000018"
+      "cover_asset_id": "00000000-0000-0000-0000-000000000018",
+      "genre": "Đời thường",
+      "word_count": 24
     },
     {
       "story_id": "c6429ee8-9ad8-42f9-8bba-6fcad040f426",
       "context_id": "36942374-2527-4b76-bc7f-200c5c6655c5",
       "title": "Những lá thư gửi từ Bến Gió sau mùa nước lớn, qua những con đường làng chưa một lần hiện trên bản đồ",
       "description": null,
-      "cover_asset_id": null
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": 0
+    },
+    {
+      "story_id": "2c31458a-e9f9-5883-9bbc-d7f5317ba6a3",
+      "context_id": "cd1d5c91-9b1b-519d-9017-271f3ea7fadc",
+      "title": "Bến Gió lúc triều lên",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "973ddb3e-9b2c-55ba-a2ae-85707289d5d6",
+      "context_id": "54fa277a-8dc9-51bc-9b9b-bb9fd8ceb6cb",
+      "title": "Nhà ga cuối tuyến",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "88eaa1d1-6a71-5a75-be3b-d0e1c786afbc",
+      "context_id": "4aced1e9-d7f6-53b1-afeb-eb50737b65c5",
+      "title": "Tấm ảnh từ năm cũ",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "27c40f60-de19-56d4-aa4f-0cead04524ed",
+      "context_id": "ab3460b4-7750-56d9-967a-b71f7892e987",
+      "title": "Đèn bên kia sông",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "3c0ad648-2853-5077-896e-236c242f0001",
+      "context_id": "37aa2173-8b54-5e35-9a75-a2af5f52c7ca",
+      "title": "Một đêm trông vườn",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "15a488c6-9955-5560-af0b-18d4a2b13e09",
+      "context_id": "9e637878-d40c-5dbf-86e5-324455ea10c5",
+      "title": "Chuyến phà cuối ngày",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "919cf96f-7fa3-5019-ba5a-f3c06cb9c40f",
+      "context_id": "77e63262-b71e-5dce-909c-96f7c60ca291",
+      "title": "Qua đèo mùa sương",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "57b253d0-5772-59c7-9333-9a35b4b1d9fd",
+      "context_id": "8e4f8c7d-f108-53a0-9bf2-9caf99bd1304",
+      "title": "Căn bếp nhìn ra ngõ",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "81b35e6e-492d-51ee-82b4-781131c84be0",
+      "context_id": "224f9aad-5d2c-513c-bff9-abd12b24e74b",
+      "title": "Tiếng sáo trên đồng",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "06a28833-e1c5-5f16-bcd8-4369fe01ad5e",
+      "context_id": "5414c2e1-d231-56ac-9144-add1d7f4806d",
+      "title": "Mùa mưa ở phố nhỏ",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "bc5f1c73-d351-5526-aaad-a9c57cf047ff",
+      "context_id": "c2c2c130-2c99-5467-8f61-4fb0ea51e006",
+      "title": "Đường lên đồi trúc",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "e858e6f2-5aed-5389-ad00-fdb1efab16a6",
+      "context_id": "9155b03e-7f78-5288-8e3f-f1bc29fc3724",
+      "title": "Người giữ ngọn hải đăng",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "2231b926-c2d7-5466-b44b-1483eeeb3982",
+      "context_id": "ce93d0b6-5cff-5796-a12e-cdc6d9330d74",
+      "title": "Bản đồ trong ngăn kéo",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "3cf5d36f-ab32-5fa8-bc77-2321bf6cbc5b",
+      "context_id": "65bd43cf-cf36-5b42-afa3-2594af5ca215",
+      "title": "Mấy cánh diều trên bãi",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "c0137ca2-9dc4-598b-9896-a63d330fa794",
+      "context_id": "7be61663-a7a7-547e-84fa-e7cff53e192f",
+      "title": "Nước chảy qua cầu đá",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "fe752b36-5f80-57cd-a62a-c0dc744b9305",
+      "context_id": "bd1db196-c4a9-5270-92ef-f451c8ceebf8",
+      "title": "Giấc mơ của người thợ mộc",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "e3adc41f-f700-5ca0-8042-aefe3b466d79",
+      "context_id": "53c13259-a36e-55f4-b138-bf56199f8dea",
+      "title": "Lời hẹn đầu mùa",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "4c3b7349-5009-5571-a172-d3256328e2f5",
+      "context_id": "76124760-6708-5d3b-a1e0-5ae660e284a3",
+      "title": "Chiếc đồng hồ bỏ quên",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "20259766-7820-5334-bed3-7f12cf45e9cd",
+      "context_id": "3a378d04-92c6-533c-939d-142586bedcf4",
+      "title": "Thư gửi từ cao nguyên",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "5489393f-ea11-5721-a806-ea875273db2b",
+      "context_id": "198a7c87-2656-5c4c-9828-c0b955c21de3",
+      "title": "Hàng me phía sau trường",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "c07c8983-c1e5-5fe8-9f53-b26fad6986c3",
+      "context_id": "7584f43d-77c2-5eac-bab8-ee20e4b46c94",
+      "title": "Chiều vàng bên sườn núi",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "3639576f-f6a5-52fb-aac6-df0c9e1167eb",
+      "context_id": "28c18887-c29f-58b1-af01-a77faf9f1111",
+      "title": "Người khách trên chuyến tàu",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
+    },
+    {
+      "story_id": "121dec1f-47db-5b43-8648-d4adcec2abae",
+      "context_id": "fff981e9-899e-5ef4-9f9c-d56a00e5b014",
+      "title": "Những ngày ở cửa biển",
+      "description": null,
+      "cover_asset_id": null,
+      "genre": null,
+      "word_count": null
     }
   ],
   "volumes": [
@@ -30,14 +241,18 @@
       "story_id": "00000000-0000-0000-0000-000000000010",
       "volume_id": null,
       "doc_id": null,
-      "title": "Bên kia mùa nước lớn"
+      "title": "Bên kia mùa nước lớn",
+      "position_no": 1,
+      "chapter_no": null
     },
     {
       "chapter_id": "00000000-0000-0000-0000-000000000013",
       "story_id": "00000000-0000-0000-0000-000000000010",
       "volume_id": "00000000-0000-0000-0000-000000000012",
       "doc_id": "00000000-0000-0000-0000-000000000014",
-      "title": "Cầu Bến Gió"
+      "title": "Cầu Bến Gió",
+      "position_no": 2,
+      "chapter_no": 1
     }
   ],
   "docs": [
@@ -68,6 +283,19 @@
             ]
           }
         ]
+      },
+      "rev": "00000000-0000-0000-0000-000000000016",
+      "resume_point": {
+        "doc_id": "00000000-0000-0000-0000-000000000014",
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "version_id": "00000000-0000-0000-0000-000000000015",
+        "revision_id": "00000000-0000-0000-0000-000000000016",
+        "caret": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "scroll_ratio": 0.25
       }
     },
     {
@@ -88,7 +316,9 @@
             ]
           }
         ]
-      }
+      },
+      "rev": "d3d7dde1-3d53-5908-93d9-2e8c6cc710d4",
+      "resume_point": null
     }
   ],
   "asset_items": [

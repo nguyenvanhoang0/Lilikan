@@ -13,6 +13,8 @@ export interface Story {
   title: string;
   description: string | null;
   cover_asset_id: string | null;
+  genre: string | null;
+  word_count: number | null;
 }
 
 export interface Volume {
@@ -27,6 +29,17 @@ export interface Chapter {
   volume_id: VolumeId | null;
   doc_id: DocId | null;
   title: string;
+  position_no: number;
+  chapter_no: number | null;
+}
+
+export interface ResumePoint {
+  doc_id: DocId;
+  context_id: ContextId;
+  version_id: string;
+  revision_id: string;
+  caret: { type: "text"; anchor: number; head: number };
+  scroll_ratio: number;
 }
 
 export interface Doc {
@@ -34,6 +47,8 @@ export interface Doc {
   context_id: ContextId;
   title: string;
   language_tag: string;
+  rev: string;
+  resume_point: ResumePoint | null;
   content: {
     type: "doc";
     content: {
