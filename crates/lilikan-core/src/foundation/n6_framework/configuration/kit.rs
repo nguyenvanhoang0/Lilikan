@@ -11,9 +11,7 @@ use super::{
     catalog::{Catalog, FeatureTier, catalog, invalid},
     module::append_level_change,
     received::bump_defaults_version,
-    scope::{
-        CfgScopeGetRes, ScopeSource, Selections, decode, scope_configuration, scope_path, set,
-    },
+    scope::{CfgScopeGetRes, decode, scope_configuration, scope_path},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -103,7 +101,7 @@ pub fn cfg_kit_apply(
                         previous.as_ref().map(|entry| entry.0), now],
                 )?;
                 if let ScopeTarget::Library(library) = target
-                    && previous.is_none_or(|entry| entry.1 != kit)
+                    && previous.is_none_or(|entry| !entry.1.same_selection(&kit))
                 {
                     bump_defaults_version(tx, library, now)?;
                 }
@@ -130,7 +128,7 @@ pub fn cfg_kit_apply(
                 params![apply_id.to_bytes(), now],
             )?;
             if let ScopeTarget::Library(library) = target
-                && current_kit(tx, target)?.is_none_or(|entry| entry.1 != current)
+                && current_kit(tx, target)?.is_none_or(|entry| !entry.1.same_selection(&current))
             {
                 bump_defaults_version(tx, library, now)?;
             }
@@ -175,6 +173,14 @@ fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
 }
 
 impl Kit {
+    fn same_selection(&self, other: &Self) -> bool {
+        self.base == other.base
+            && self.manual == other.manual
+            && self.policy == other.policy
+            && self.packs.iter().collect::<BTreeSet<_>>()
+                == other.packs.iter().collect::<BTreeSet<_>>()
+    }
+
     fn validate(&self, catalog: &Catalog) -> Result<(), AppError> {
         if !catalog.kit_bases.contains_key(&self.base) {
             return Err(invalid("base", "Unknown kit base"));
@@ -201,9 +207,7 @@ impl Kit {
     pub(super) fn layer(
         &self,
         catalog: &Catalog,
-        selections: &mut Selections,
-        source: ScopeSource,
-    ) -> Result<(), AppError> {
+    ) -> Result<(BTreeMap<String, bool>, RuleLevel), AppError> {
         let base = catalog
             .kit_bases
             .get(&self.base)
@@ -227,22 +231,16 @@ impl Kit {
                 .map(|(key, &enabled)| (key.as_str(), enabled)),
         );
 
-        // Kit chỉ đặt khóa đã chọn. Mức mô-đun và phụ thuộc được suy ra sau khi xếp lớp.
-        for (key, enabled) in features {
-            if catalog
-                .features
-                .get(key)
-                .is_some_and(|feature| feature.tier != FeatureTier::Core)
-            {
-                set(&mut selections.features, key.into(), enabled, source);
-            }
-        }
-        let volume = matches!(source, ScopeSource::Scope(ScopeTarget::Volume(_)));
-        selections.set_rule_levels(
-            self.policy.unwrap_or(policy),
-            source,
-            volume && self.policy.is_none(),
-        );
-        Ok(())
+        let features = features
+            .into_iter()
+            .filter(|(key, _)| {
+                catalog
+                    .features
+                    .get(*key)
+                    .is_some_and(|feature| feature.tier != FeatureTier::Core)
+            })
+            .map(|(key, enabled)| (key.to_owned(), enabled))
+            .collect();
+        Ok((features, self.policy.unwrap_or(policy)))
     }
 }

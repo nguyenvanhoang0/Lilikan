@@ -12,7 +12,7 @@ use super::{
     catalog::{Catalog, FeatureTier, catalog, invalid},
     kit::{Kit, current_kit},
     local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
-    module::resolve_modules,
+    module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
     received::{DEFAULTS_VERSION, read_received},
 };
 use crate::{
@@ -134,7 +134,8 @@ pub struct RulePreference {
 }
 
 pub(super) struct Selections {
-    pub(super) module_choices: BTreeMap<String, Effective<ModuleLevel>>,
+    pub(super) module_choices: BTreeMap<String, Effective<ModulePreference>>,
+    availability: ModuleAvailability,
     pub(super) features: BTreeMap<String, Effective<bool>>,
     pub(super) settings: BTreeMap<String, Effective<Value>>,
     pub(super) rules: BTreeMap<String, Effective<RulePreference>>,
@@ -154,6 +155,7 @@ impl Selections {
         let source = ScopeSource::Catalog;
         Self {
             module_choices: BTreeMap::new(),
+            availability: ModuleAvailability::default(),
             features: BTreeMap::new(),
             settings: catalog
                 .settings
@@ -189,12 +191,7 @@ impl Selections {
         }
     }
 
-    pub(super) fn set_rule_levels(
-        &mut self,
-        level: RuleLevel,
-        source: ScopeSource,
-        raise_only: bool,
-    ) {
+    fn set_rule_levels(&mut self, level: RuleLevel, source: ScopeSource, raise_only: bool) {
         for rule in self.rules.values_mut() {
             if !raise_only || level > rule.value.level {
                 rule.value.level = level;
@@ -203,72 +200,25 @@ impl Selections {
         }
     }
 
-    fn apply_module_choice(
-        &mut self,
-        catalog: &Catalog,
-        code: String,
-        level: ModuleLevel,
-        source: ScopeSource,
-    ) {
-        if level != ModuleLevel::Off {
-            for (key, feature) in &catalog.features {
-                if feature.owner == code
-                    && feature.tier != FeatureTier::Core
-                    && feature.tier.minimum_level() <= level
-                    && self
-                        .features
-                        .get(key)
-                        .is_none_or(|entry| entry.source != source)
-                {
-                    set(&mut self.features, key.clone(), true, source);
-                }
-            }
-        }
-        set(&mut self.module_choices, code, level, source);
-    }
-
-    pub(super) fn inherit_features(&mut self, catalog: &Catalog) {
-        let availability = resolve_modules(catalog, &self.module_choices, &self.features);
-        // Cấp con nhận khả dụng của từng khóa, giữ dữ liệu lựa chọn gốc ở cấp cha.
-        for (key, choice) in &mut self.features {
-            let feature = &catalog.features[key];
-            if availability
-                .modules
-                .get(&feature.owner)
-                .is_some_and(|module| module.value == ModuleLevel::Off)
-            {
-                choice.value = false;
-            }
-        }
-    }
-
-    pub(super) fn effective(self, catalog: &Catalog) -> CfgScopeGetRes {
-        let availability = resolve_modules(catalog, &self.module_choices, &self.features);
+    fn effective(self, catalog: &Catalog) -> CfgScopeGetRes {
         let features = catalog
             .features
             .iter()
             .map(|(key, feature)| {
-                let mut choice = self.features.get(key).cloned().unwrap_or(Effective {
+                let choice = self.features.get(key).cloned().unwrap_or(Effective {
                     value: feature.tier == FeatureTier::Core,
                     source: ScopeSource::Catalog,
                 });
-                if availability
-                    .modules
-                    .get(&feature.owner)
-                    .is_some_and(|module| module.value == ModuleLevel::Off)
-                {
-                    choice.value = false;
-                }
                 (key.clone(), choice)
             })
             .collect();
 
         CfgScopeGetRes {
-            modules: availability.modules,
+            modules: self.availability.modules,
             features,
             settings: self.settings,
             rules: self.rules,
-            missing_dependencies: availability.missing_dependencies,
+            missing_dependencies: self.availability.missing_dependencies,
         }
     }
 }
@@ -310,7 +260,6 @@ pub(super) fn selections_at(
         if !read_received(conn, &mut selections, catalog, story)? {
             selections.apply_scope(conn, catalog, ScopeTarget::Library(path.library), None)?;
         }
-        selections.inherit_features(catalog);
         selections.apply_scope(
             conn,
             catalog,
@@ -318,7 +267,6 @@ pub(super) fn selections_at(
             preview.filter(|_| target == ScopeTarget::Story(story)),
         )?;
         if matches!(target, ScopeTarget::Volume(_)) {
-            selections.inherit_features(catalog);
             selections.apply_scope(conn, catalog, target, preview)?;
         }
     } else {
@@ -328,7 +276,7 @@ pub(super) fn selections_at(
 }
 
 impl Selections {
-    pub(super) fn apply_scope(
+    fn apply_scope(
         &mut self,
         conn: &Connection,
         catalog: &Catalog,
@@ -344,25 +292,37 @@ impl Selections {
             stored = current_kit(conn, target)?.map(|(_, kit)| kit);
             stored.as_ref()
         };
+        let mut layer = ScopeLayer::default();
         if let Some(kit) = kit {
-            kit.layer(catalog, self, source)?;
+            let (features, policy) = kit.layer(catalog)?;
+            layer.suggested.features = features;
+            self.set_rule_levels(
+                policy,
+                source,
+                matches!(target, ScopeTarget::Volume(_)) && kit.policy.is_none(),
+            );
         }
         let args = params![id.as_bytes(), target.kind()];
         let choices = params![id.as_bytes(), target.kind(), kit.is_none()];
-        // Các dòng không ghim là mặc định cũ của đích; bộ đã áp thay lớp đó.
+        // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
         let mut stmt = conn.prepare(
-            "SELECT module_code, json_quote(level) FROM module_preferences
+            "SELECT module_code, json_quote(level), pinned FROM module_preferences
              WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
         )?;
         let mut rows = stmt.query(choices)?;
         while let Some(row) = rows.next()? {
             let code: String = row.get(0)?;
             if catalog.contains_module(&code) {
-                self.apply_module_choice(catalog, code, decode(&row.get::<_, String>(1)?)?, source);
+                let values = if row.get::<_, bool>(2)? {
+                    &mut layer.authored.modules
+                } else {
+                    &mut layer.suggested.modules
+                };
+                values.insert(code, decode(&row.get::<_, String>(1)?)?);
             }
         }
         let mut stmt = conn.prepare(
-            "SELECT feature_key, enabled FROM feature_overrides
+            "SELECT feature_key, enabled, pinned FROM feature_overrides
              WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
         )?;
         let mut rows = stmt.query(choices)?;
@@ -373,21 +333,21 @@ impl Selections {
                 .get(&key)
                 .is_some_and(|feature| feature.tier != FeatureTier::Core)
             {
-                set(&mut self.features, key, row.get(1)?, source);
+                let values = if row.get::<_, bool>(2)? {
+                    &mut layer.authored.features
+                } else {
+                    &mut layer.suggested.features
+                };
+                values.insert(key, row.get(1)?);
             }
         }
-        // Một lựa chọn riêng có thể bật lại mô-đun đã tắt ở cấp trên. Ghim tắt
-        // tại chính đích vẫn chặn mọi tính năng của mô-đun và các phụ thuộc.
-        for (key, feature) in &self.features {
-            if feature.value && feature.source == source {
-                let owner = &catalog.features[key].owner;
-                if self.module_choices.get(owner).is_some_and(|choice| {
-                    choice.source != source && choice.value == ModuleLevel::Off
-                }) {
-                    self.module_choices.remove(owner);
-                }
-            }
-        }
+        self.availability = resolve_scope(
+            catalog,
+            &mut self.module_choices,
+            &mut self.features,
+            layer,
+            source,
+        );
         let mut stmt = conn.prepare(
             "SELECT setting_key, value FROM scope_settings WHERE target_id = ?1 AND target_kind = ?2",
         )?;

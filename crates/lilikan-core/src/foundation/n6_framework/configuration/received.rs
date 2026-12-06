@@ -5,6 +5,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use super::{
     ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog},
+    module::ModulePreference,
     scope::{
         RulePreference, ScopeSource, Selections, decode, library_id, scope_path, selections_at, set,
     },
@@ -77,7 +78,13 @@ pub(super) fn read_received(
         if selections.settings.contains_key(&key) {
             set(&mut selections.settings, key, decode(&value)?, source);
         } else if catalog.contains_module(&key) {
-            set(&mut selections.module_choices, key, decode(&value)?, source);
+            // Bản chụp lưu mức sàn hoặc mức Tắt đã ghim bằng mã mức của DDL v0.
+            set(
+                &mut selections.module_choices,
+                key,
+                ModulePreference::from_selection(decode(&value)?),
+                source,
+            );
         } else if catalog
             .features
             .get(&key)
@@ -114,8 +121,7 @@ pub fn receive_story_defaults(
     let defaults_version = defaults_version(tx, library_id)?;
     let library = ScopeTarget::Library(library_id);
     let path = scope_path(tx, library)?;
-    let mut selected = selections_at(tx, catalog, &path, library, None)?;
-    selected.inherit_features(catalog);
+    let selected = selections_at(tx, catalog, &path, library, None)?;
     let mut stmt = tx.prepare(
         "INSERT INTO story_received_defaults (story_id, setting_key, value, defaults_version, received_utc_ms)
          VALUES (?1, ?2, ?3, ?4, ?5)",
@@ -131,7 +137,7 @@ pub fn receive_story_defaults(
         save(key, Ok(entry.value.to_string()))?;
     }
     for (key, entry) in selected.module_choices {
-        save(key, serde_json::to_string(&entry.value))?;
+        save(key, serde_json::to_string(&entry.value.level()))?;
     }
     for (key, entry) in selected.features {
         save(key, serde_json::to_string(&entry.value))?;

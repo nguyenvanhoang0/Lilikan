@@ -223,7 +223,9 @@ fn inherits_per_key_and_preserves_received_story_defaults() {
         get_scope(&vault, STORY).modules["m04_tl"].value,
         ModuleLevel::Off
     );
-    assert!(volume.features["tl.lin"].value);
+    // Mức Cơ bản chưa ghim của Quyển là sàn, không chọn tl.lin.
+    assert_eq!(volume.modules["m04_tl"].value, ModuleLevel::Basic);
+    assert!(!volume.features["tl.lin"].value);
 }
 
 #[test]

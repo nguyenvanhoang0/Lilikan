@@ -10,7 +10,7 @@ use super::{
     ModuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
     received::bump_defaults_version,
-    scope::{Effective, ScopePath, ScopeSource, scope_path},
+    scope::{Effective, ScopePath, ScopeSource, scope_path, set},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -201,46 +201,152 @@ pub(super) fn append_level_change(
     )
 }
 
+/// Lựa chọn mức có thể kế thừa. Ghim Tắt chặn mô-đun và mô-đun phụ thuộc.
+#[derive(Clone, Copy)]
+pub(super) enum ModulePreference {
+    Floor(ModuleLevel),
+    Disabled,
+}
+
+impl ModulePreference {
+    /// Đọc mức ghim của tác giả hoặc mức đã chụp trong bản mặc định.
+    pub(super) fn from_selection(level: ModuleLevel) -> Self {
+        match level {
+            ModuleLevel::Off => Self::Disabled,
+            _ => Self::Floor(level),
+        }
+    }
+
+    /// Mã mức dùng trong kết quả và bản chụp v0.
+    pub(super) fn level(self) -> ModuleLevel {
+        match self {
+            Self::Floor(level) => level,
+            Self::Disabled => ModuleLevel::Off,
+        }
+    }
+}
+
+/// Các khóa mô-đun và tính năng do cùng một nguồn tại đích đặt.
+#[derive(Default)]
+pub(super) struct LayerChoices {
+    pub(super) modules: BTreeMap<String, ModuleLevel>,
+    pub(super) features: BTreeMap<String, bool>,
+}
+
+/// Tách giá trị ghim khỏi lớp do bộ công cụ hoặc mặc định cung cấp.
+#[derive(Default)]
+pub(super) struct ScopeLayer {
+    pub(super) authored: LayerChoices,
+    pub(super) suggested: LayerChoices,
+}
+
+#[derive(Default)]
 pub(super) struct ModuleAvailability {
     pub(super) modules: BTreeMap<String, Effective<ModuleLevel>>,
     pub(super) missing_dependencies: BTreeMap<String, Vec<String>>,
 }
 
-// 17 §4.1: chỉ mức được suy ra ở đây, các lựa chọn tính năng không thay đổi.
-pub(super) fn resolve_modules(
+/// Giải cấu hình tại một đích từ khóa hiệu lực của cấp trên và lựa chọn riêng đã đọc.
+pub(super) fn resolve_scope(
     catalog: &Catalog,
-    module_choices: &BTreeMap<String, Effective<ModuleLevel>>,
-    features: &BTreeMap<String, Effective<bool>>,
+    module_preferences: &mut BTreeMap<String, Effective<ModulePreference>>,
+    features: &mut BTreeMap<String, Effective<bool>>,
+    layer: ScopeLayer,
+    source: ScopeSource,
 ) -> ModuleAvailability {
+    // 17 §4.1: chỉ ghim Tắt mới tạo chặn. Mức gợi ý không chọn tính năng.
+    for (code, level) in &layer.authored.modules {
+        set(
+            module_preferences,
+            code.clone(),
+            ModulePreference::from_selection(*level),
+            source,
+        );
+    }
+    for (key, feature) in &catalog.features {
+        if feature.tier == FeatureTier::Core {
+            continue;
+        }
+        let selected_by_module = layer
+            .authored
+            .modules
+            .get(&feature.owner)
+            .is_some_and(|&level| level >= feature.tier.minimum_level());
+        let local = layer
+            .authored
+            .features
+            .get(key)
+            .copied()
+            .or_else(|| selected_by_module.then_some(true))
+            .or_else(|| layer.suggested.features.get(key).copied());
+        if let Some(enabled) = local {
+            set(features, key.clone(), enabled, source);
+            // Nguồn tại đích có thể mở lại mô-đun của tính năng đã chọn.
+            // Các khóa còn lại vẫn nhận giá trị hiệu lực từ cấp trên.
+            if enabled
+                && module_preferences
+                    .get(&feature.owner)
+                    .is_some_and(|choice| {
+                        choice.source != source
+                            && matches!(choice.value, ModulePreference::Disabled)
+                    })
+            {
+                module_preferences.remove(&feature.owner);
+            }
+        }
+    }
+    for (code, level) in layer.suggested.modules {
+        if level > ModuleLevel::Off
+            && module_preferences.get(&code).is_none_or(
+                |choice| matches!(choice.value, ModulePreference::Floor(floor) if level > floor),
+            )
+        {
+            set(
+                module_preferences,
+                code,
+                ModulePreference::Floor(level),
+                source,
+            );
+        }
+    }
+
     let mut modules: BTreeMap<_, _> = catalog
         .modules()
         .map(|code| {
-            let choice = module_choices.get(code).cloned().unwrap_or(Effective {
-                value: ModuleLevel::Off,
-                source: ScopeSource::Catalog,
-            });
+            let choice = module_preferences.get(code).map_or(
+                Effective {
+                    value: ModuleLevel::Off,
+                    source: ScopeSource::Catalog,
+                },
+                |entry| Effective {
+                    value: entry.value.level(),
+                    source: entry.source,
+                },
+            );
             (code.clone(), choice)
         })
         .collect();
 
+    let mut blocked: BTreeSet<_> = module_preferences
+        .iter()
+        .filter_map(|(code, choice)| {
+            matches!(choice.value, ModulePreference::Disabled).then_some(code.as_str())
+        })
+        .collect();
     for (key, choice) in features.iter().filter(|(_, choice)| choice.value) {
         let feature = &catalog.features[key];
-        if let Some(module) = modules.get_mut(&feature.owner) {
-            let minimum = feature.tier.minimum_level();
-            if minimum > module.value {
-                *module = Effective {
-                    value: minimum,
-                    source: choice.source,
-                };
-            }
+        if let Some(module) = modules.get_mut(&feature.owner)
+            && !blocked.contains(feature.owner.as_str())
+            && feature.tier.minimum_level() > module.value
+        {
+            *module = Effective {
+                value: feature.tier.minimum_level(),
+                source: choice.source,
+            };
         }
     }
 
-    // Chỉ mức Off đã chọn mới chặn phụ thuộc; Off mặc định có thể được nâng lên Cơ bản.
-    let mut blocked: BTreeSet<_> = module_choices
-        .iter()
-        .filter_map(|(code, choice)| (choice.value == ModuleLevel::Off).then_some(code.as_str()))
-        .collect();
+    // Chặn lan theo phụ thuộc trước khi nâng mức mô-đun gốc cho các mô-đun còn bật.
     loop {
         let dependents: Vec<_> = catalog
             .dependencies
@@ -295,6 +401,12 @@ pub(super) fn resolve_modules(
                 };
                 pending.push((dependency.clone(), source));
             }
+        }
+    }
+    // Cấp con chỉ nhận tính khả dụng, còn lựa chọn đã ghi vẫn nằm trong SQLite.
+    for (key, choice) in features {
+        if blocked.contains(catalog.features[key].owner.as_str()) {
+            choice.value = false;
         }
     }
     ModuleAvailability {

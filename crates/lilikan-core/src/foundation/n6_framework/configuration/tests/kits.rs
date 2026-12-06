@@ -580,3 +580,163 @@ fn review_c02_defaults_version_tracks_changes_and_kit_undo() {
         );
     }
 }
+
+// C02-6: so sánh mức sàn với ghim Tắt thật, rồi bỏ ghim tại cùng đích.
+#[test]
+fn review_c02_6_module_choice_matrix() {
+    #[derive(Clone, Copy, Debug)]
+    enum ModuleRow {
+        SuggestedOff,
+        SuggestedBasic,
+        PinnedOff,
+        Inherit,
+    }
+    use ModuleRow::*;
+
+    for target in [STORY, VOLUME] {
+        for row in [SuggestedOff, SuggestedBasic, PinnedOff, Inherit] {
+            let (_directory, vault) = sample_vault();
+            match row {
+                SuggestedOff | SuggestedBasic => {
+                    // Dữ liệu mẫu có Tắt ở Truyện và Cơ bản ở Quyển; dùng cả hai mức ở mỗi đích.
+                    let level = if matches!(row, SuggestedOff) {
+                        "off"
+                    } else {
+                        "basic"
+                    };
+                    vault
+                        .write(DbFile::Workspace, |tx| {
+                            tx.execute(
+                                "UPDATE module_preferences SET level = ?2
+                             WHERE target_id = ?1 AND module_code = 'm04_tl' AND pinned = 0",
+                                rusqlite::params![target.id().as_bytes(), level],
+                            )?;
+                            Ok(())
+                        })
+                        .unwrap();
+                }
+                PinnedOff | Inherit => write_module(&vault, target, "m04_tl", ModuleLevel::Off),
+            }
+
+            let state = || {
+                let scope = get_scope(&vault, target);
+                let expects = (
+                    scope.modules["m04_tl"].value,
+                    scope.modules["m05_cal"].value,
+                    scope.features["tl.cal"].value,
+                    scope.features["tl.lin"].value,
+                    scope.features["tl.world"].value,
+                );
+                (expects, scope.missing_dependencies.get("m05_cal").cloned())
+            };
+            let initial_timeline = if matches!(row, SuggestedBasic) {
+                ModuleLevel::Basic
+            } else {
+                ModuleLevel::Off
+            };
+            let initial = state();
+            set_feature(&vault, target, "tl.cal", true);
+            let calendar_pinned = state();
+            set_feature(&vault, target, "tl.lin", true);
+
+            let blocked = matches!(row, PinnedOff | Inherit);
+            let (timeline, calendar, missing) = if blocked {
+                (
+                    ModuleLevel::Off,
+                    ModuleLevel::Off,
+                    Some(vec!["m04_tl".to_string()]),
+                )
+            } else {
+                (ModuleLevel::Basic, ModuleLevel::Basic, None)
+            };
+            assert_eq!(
+                (initial, calendar_pinned, state()),
+                (
+                    (
+                        (initial_timeline, ModuleLevel::Off, false, false, false),
+                        None
+                    ),
+                    (
+                        (timeline, calendar, !blocked, false, false),
+                        missing.clone()
+                    ),
+                    ((timeline, calendar, !blocked, !blocked, false), missing),
+                ),
+                "{target:?}, {row:?}",
+            );
+
+            if matches!(row, Inherit) {
+                cfg_module_set(
+                    &vault,
+                    CfgModuleSetReq {
+                        op_id: OpId::new(),
+                        target,
+                        change: ModuleChange::Module {
+                            module_code: "m04_tl".into(),
+                            level: Selection::Inherited(InheritedChoice::Inherit),
+                        },
+                    },
+                    10,
+                )
+                .unwrap();
+                assert_eq!(
+                    state(),
+                    (
+                        (ModuleLevel::Basic, ModuleLevel::Basic, true, true, false),
+                        None
+                    ),
+                    "{target:?}, {row:?}",
+                );
+                vault
+                    .read(DbFile::Workspace, |conn| {
+                        let (modules, features) = conn.query_row(
+                            "SELECT
+                            (SELECT count(*) FROM module_preferences
+                             WHERE target_id = ?1 AND module_code = 'm04_tl'),
+                            (SELECT count(*) FROM feature_overrides
+                             WHERE target_id = ?1 AND feature_key IN ('tl.lin', 'tl.cal')
+                               AND enabled = 1 AND pinned = 1)",
+                            [target.id().as_bytes()],
+                            |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)),
+                        )?;
+                        assert_eq!((modules, features), (0, 2));
+                        Ok(())
+                    })
+                    .unwrap();
+            }
+        }
+    }
+}
+
+#[test]
+fn review_c02_defaults_version_ignores_pack_order_on_apply_and_undo() {
+    let (_directory, vault) = sample_vault();
+    apply(&vault, LIBRARY, kit("free", &["pov", "life"]));
+    let first = get_scope(&vault, LIBRARY);
+    let initial_version = library_defaults_counter(&vault);
+
+    let second = apply(&vault, LIBRARY, kit("free", &["life", "pov"]));
+    let after_apply = get_scope(&vault, LIBRARY);
+    let applied_version = library_defaults_counter(&vault);
+    cfg_kit_apply(
+        &vault,
+        CfgKitApplyReq {
+            op_id: OpId::new(),
+            target: LIBRARY,
+            action: KitAction::Undo { apply_id: second },
+        },
+        10,
+    )
+    .unwrap();
+
+    assert_eq!(after_apply, first);
+    assert_eq!(get_scope(&vault, LIBRARY), first);
+    assert_eq!(
+        (
+            initial_version,
+            applied_version,
+            library_defaults_counter(&vault)
+        ),
+        (Some(1), Some(1), Some(1))
+    );
+}
