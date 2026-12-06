@@ -329,6 +329,11 @@ Quy tắc xuất bản kết quả giữa hai SQLite dùng **kiểm phiên bản
 
 Với tiếng Việt, giữ nguyên bản văn. Dùng NFC trên khóa có dấu của cả đoạn lập chỉ mục và truy vấn, với tokenizer giữ dấu, ví dụ `unicode61 remove_diacritics 0`. Trường không dấu sinh ở Rust, gồm xử lý đ/Đ. Gắn phiên bản quy tắc vào chỉ mục và dựng lại khi đổi quy tắc. Tìm có dấu là mặc định. Khi tìm không dấu, ưu tiên kết quả khớp dấu như đặc tả 12. Kết quả hiển thị ánh xạ lại offset của đoạn gốc. Chỉ lập mặc định cho bản chính hoặc đích được luồng tìm chỉ định. Tra bản cũ theo yêu cầu. Khi Tìm kiếm tắt, giữ dấu nguồn có sẵn trong nghiệp vụ. Khi bật lại, đối chiếu đầu với chỉ mục và xử lý cả Doc chuyển phạm vi hoặc biến mất.
 
+**Quyết định 06/12 (sau duyệt vòng 1 P-C04).**
+- **Căn cước kho của N5.** N5 chỉ khởi động sau khi `vault_open` đã có ID kho ở `vault_info` (P-A09); `search_meta.vault_id` luôn là ID kho thật. Không có giai đoạn ID tạm hay quy tắc chuyển ID. Chỉ mục mang ID kho khác ID đang mở thì dựng lại.
+- **Tắt tìm theo phạm vi.** v0 không có: `search.all` là tính năng mức lõi, con trỏ `search` là một con trỏ chung của kho. Lưu trạng thái tắt theo phạm vi và bù mốc khi bật lại để đợt sau, kèm mở một phiếu và đổi danh mục.
+- **Giao dịch.** Như đoạn trên: N5 đọc snapshot và tính chỉ mục ngoài giao dịch ghi Workspace; giao dịch Workspace chỉ dùng ngắn để xác nhận mốc và tiến con trỏ.
+
 ### 6.3. Tối giản trạng thái và nhật ký
 
 | Đầu vào cần lưu | Kết quả tính từ đầu vào |
