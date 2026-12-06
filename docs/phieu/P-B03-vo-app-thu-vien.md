@@ -57,13 +57,24 @@ Không nối lõi thật.
 | B03-3 | `StoryPage.svelte` (bìa, tên, thể loại, tổng Quyển · Chương · chữ, Chương ngoài Quyển, Quyển mở sẵn bằng `details open`), `VolumePage.svelte`, `ChapterList.svelte`; đang tải, rỗng, lỗi, không thấy, cửa sổ 760 px; `null` hiện "Chưa có số chữ", 0 hiện "0 chữ" (D01-1) | › B03-3 (4 ca) |
 | B03-4 | 22 khóa `loi.<code>` viết cho tác giả; `ErrorState` dùng đường mặc định, nơi gọi vẫn ghi đè bằng `message` | `app/src/app/error-messages.test.js` (3 ca, chạy bằng `node --test`) |
 
-- **Bất biến và ca đỏ trước khi sửa** (phien-code.md §6):
+- **Duyệt vòng 1** (`2216b52`, 06/12): ba mục Chặn và một mục Nên sửa, sửa ở `e1c2c61`.
+
+| Mục | Bất biến (mỗi bất biến một ca trong `tests/library.spec.js`) | Đã sửa |
+|---|---|---|
+| B03-R1 · quay lại Kệ mất focus và vị trí cuộn | (a) giữ trang và cỡ trang (ca B03-2); (b) focus về thẻ Truyện vừa mở; (c) vị trí cuộn như lúc rời (ca B03-R1, mở và trở về bằng phím) | `LibraryPage.svelte` ghi `ShelfReturn` (thẻ, vị trí cuộn) khi mở Truyện, giữ ở vỏ; khôi phục sau khi danh sách đúng trang dựng xong |
+| B03-R2 · thiếu hai chuyển đổi bố cục theo bề rộng | (a) ≥ 1.024 px giữ kiểu đã chọn, < 1.024 px kiểu Phẳng, rộng ra thì áp lại; (b) ≥ 840 px thanh có nhãn, < 840 px Gọn chỉ biểu tượng, tên truy cập giữ (ca B03-R2 ở 1.024/1.023/840/839/760 px và ca nới rộng) | `main.ts` áp kiểu theo `matchMedia` chỉ cho vỏ (catalog tự chọn kiểu); `Navbar.svelte` có biểu tượng, `aria-label`, `title`, và quy tắc Gọn dưới 840 px |
+| B03-R3 · trang Thư viện chưa ráp hộp thoại lỗi | (a) `hien = dialog` mở Dialog P-B07, đóng thì lỗi còn trên trang (ca B03-R3 ở Kệ, Truyện, Quyển); (b) mức khác giữ `ErrorState` (ca toast `db.busy`); (c) giá trị ngoài danh mục coi là `internal.bug` qua `isAppError` sinh sẵn (MHT-03) | `features/library/LoadError.svelte` dùng chung cho ba trang; `?sample=error&code=<mã>` chọn mã lỗi mẫu khi chạy dev |
+| Nên sửa · `/#/story/%` trắng trang | Hash không giải mã được mở trang "Không có trang này" | `router.ts` bắt lỗi giải mã, trả `not_found` |
+
+  - Ca đỏ trước khi sửa: `library.spec.js` (18 ca) trên `2216b52` cho **11 failed, 7 passed**. Bảy ca đạt là sáu ca B03-1..3 cũ và ca toast `db.busy`, là hành vi đúng cần giữ. Sau khi sửa: 18/18.
+  - Ảnh chụp cập nhật, thêm `thu-vien-loi-hop-thoai.png` (lỗi mức hộp thoại) và `thu-vien-1000.png` (kiểu Phẳng, thanh có nhãn).
+- **Ca đỏ trước khi sửa, vòng nháp** (phien-code.md §6):
   - B03-1..3: `tests/library.spec.js` chạy trên mã trước khi sửa (giữ bộ thử, cất mã mới): **6 failed** (không thấy thanh điều hướng, Kệ, Dropdown, trang Truyện, trạng thái rỗng/lỗi). Sau khi sửa: 6 passed.
   - B03-4: `node --test src/app/error-messages.test.js` trên `vi.json` cũ: `not ok 1 - every generated error code has an author-facing message` (thiếu 19 khóa). Sau khi sửa: 3/3 đạt.
-- **Kiểm đã chạy** (ở `1c8456f`):
+- **Kiểm đã chạy** (ở `e1c2c61`; vòng nháp ở `1c8456f` cũng đạt):
   - `cargo fmt --check`: đạt. `cargo clippy` và `cargo test` chạy cho `lilikan-core` (đạt, 234 bộ thử); máy phiên thiếu thư viện GTK nên không dựng được `src-tauri`. PR không đổi mã Rust; CI chạy đủ workspace.
   - `kiem_tra.py`: Đạt 1865 · Lỗi 0. `kiem_hop_dong.py`: Đạt 211 · Lỗi 0. `check_boundaries.py`: Đạt 136 · Lỗi 0. `check_generated_ts.py`: khớp.
-  - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 90/90.
+  - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 102/102.
 - **Chạm ngoài phạm vi phiếu** (ghi lý do theo AGENTS.md):
   - `vi.json`: ngoài khối `loi.*` thêm khối `library.*` và `shell.nav.*`, `shell.not_found.*`, vì Nghiệm thu yêu cầu mọi chữ qua `t()`.
   - `app/tests/`: thêm `library.spec.js`; `vault.spec.js` mở `#/vault-status` (màn thử P-B01 dời khỏi `/` để vỏ chiếm đường gốc) và cùng `basic.spec.js` đổi câu mong đợi theo câu `loi.*` mới.
@@ -75,6 +86,6 @@ Không nối lõi thật.
 - **Câu hỏi cho chủ dự án**
   1. Phiếu chưa có mục **Miền hỗ trợ**. Đề xuất: MHT-01 cho số trang, cỡ trang và số liệu; MHT-03 cho trạng thái lỗi; ba chủ đề, bàn phím và cửa sổ hẹp như P-B06. Ghi vào phiếu là việc của chủ dự án hoặc phiếu TL.
   2. Cận dưới cửa sổ hẹp cho vỏ: bộ thử dùng 760 px như P-B07 (L3 đổi bố cục dưới 840 px). Có cần bề rộng nhỏ hơn?
-  3. Cỡ trang: 16 §3 ghi 10/20/50, danh mục chốt mặc định `lib.page_size` = 24. Mã lấy cỡ mặc định từ adapter và thêm vào lựa chọn, nên Dropdown có bốn mục 10/20/24/50. Có đưa ba cỡ chọn vào danh mục, hay đổi mặc định về một trong ba cỡ?
+  3. Cỡ trang: 16 §3 ghi 10/20/50, danh mục chốt mặc định `lib.page_size` = 24. Mã lấy cỡ mặc định từ adapter và thêm vào lựa chọn, nên lần tải đầu có 10/20/24/50; chọn cỡ khác thì 24 rời danh sách. Người duyệt vòng 1 hỏi cùng ý: 24 là giá trị khởi tạo kèm cách trở về mặc định, hay là cỡ chọn thứ tư luôn có mặt? Chưa đổi mã, chờ quyết định.
 - **Phiếu kế**: P-B05.
 - **Hạn mức đã dùng**: không đo được trong phiên.
