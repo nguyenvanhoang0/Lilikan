@@ -1,6 +1,6 @@
 # P-C07 · Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-C03](P-C03-bo-ghi-phien.md) · **Mở khóa** —
 
 ## Mục tiêu
