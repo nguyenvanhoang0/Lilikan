@@ -96,3 +96,18 @@ Rebase lên `main` (`23a562d`), giữ câu chữ của `main` ở `docs/phieu/RE
 - **Nên sửa của vòng 1** (cỡ A11 và token, tách catalog, ca ngưỡng 3/4 và ba chủ đề, ổn định khi chạy song song, nối dialog vào vỏ P-B01): người duyệt xếp vào phiếu TL dọn dẹp của đợt; chưa làm ở bản sửa này.
 - **Câu hỏi cho chủ dự án:** B07-3 chọn cách kẹp lớp nổi vào cửa sổ khi neo đã cuộn ra ngoài (lớp nổi vẫn mở, tách khỏi neo), không tự đóng. Có cần đóng lớp nổi khi neo ra khỏi cửa sổ không?
 
+### Sửa sau duyệt vòng 2 (06/12)
+
+Rebase lên `main` (`e65deab`, đã có P-B06, P-A03, P-A04, P-A06, P-A10, P-C07). Chỉ xung đột ở `docs/phieu/README.md`: giữ câu chữ của `main` rồi áp lại trạng thái P-B07. Sau rebase, các commit trên ghi theo mã cũ: `e01e374` → `92cc058`, `f25c714` → `6a05f0e`, `c9b5156` → `c6aa391`. Bản sửa vòng 2: commit `d42b3b8`. Không thêm tệp mới, feature hay phụ thuộc.
+
+| Lỗi | Bất biến phải giữ (mỗi bất biến một bộ thử) | Sửa | Bộ thử hồi quy |
+|---|---|---|---|
+| B07-5 | Mục đang trỏ bằng phím luôn nằm trong vùng nhìn thấy của lớp nổi | `Floating`: sự kiện cuộn phát từ chính lớp nổi không gọi `update()` (đo lại đặt `scrollTop` về 0); `scrollIntoView` của dropdown giữ được vị trí | `arrow keys keep the active option visible inside a scrolling dropdown` |
+| B07-5 | Cuộn bên trong lớp nổi giữ vị trí; chỉ cuộn khung khác hoặc đổi cỡ mới tính lại vị trí | Như trên | `wheel scrolling inside a dropdown keeps its scroll position` |
+
+- **Đỏ trước khi sửa** (`pnpm exec playwright test tests/overlay.spec.js -g "scrolling dropdown|wheel scrolling" --workers 1`, `Floating.svelte` của `6a05f0e`): mục đang trỏ ở y = 691 trong khi lớp nổi kết thúc ở y = 592; `scrollTop` = 0 sau con lăn. Sau khi sửa: 2/2 đạt. Ca B07-3 (cuộn khung cha) vẫn đạt.
+- **Nên sửa vòng 2:** bỏ dòng trắng thừa cuối phiếu.
+- **Ca thử ô lọc** (`dropdown with more than seven options filters as you type`) đỏ ổn định sau rebase, vì catalog P-B06 cũng có một listbox tên "Chương". Đã đổi ca thử sang tìm listbox theo `aria-controls` của nút; mã không đổi.
+- **Kiểm sau sửa:** `cargo fmt --check` đạt; `cargo clippy`/`cargo test` của `lilikan-core` đạt (199 đạt; `src-tauri` cần GTK, chờ CI). `kiem_tra.py` Đạt 1865 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 126 · Lỗi 0; `check_generated_ts.py` khớp; `git diff --check origin/main` sạch. `pnpm run check` 0 lỗi 0 cảnh báo, `lint`, `format:check` đạt. Playwright 2 worker: 78/79. Ca đỏ là ca đổi chủ đề của P-B02 (`catalog.spec.js`: `.catalog` bị null khi trang dựng lại); chạy riêng 6 lần đạt 4. Đây là lỗi chập chờn thuộc P-B08, không sửa ở đây. Theo quyết định cho P-B06, CI đỏ chỉ vì ca này thì chạy lại job.
+- **Câu hỏi cho chủ dự án** (còn mở từ vòng 1, người duyệt vòng 2 cũng hỏi): khi nút neo cuộn ra khỏi cửa sổ, giữ lớp nổi mở (kẹp vào lề, như mã hiện tại) hay đóng nó?
+
