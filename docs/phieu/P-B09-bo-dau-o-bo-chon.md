@@ -63,7 +63,7 @@ Không đổi `bo_dau.py`. Không dùng cho tìm kiếm toàn kho (P-C04 làm �
   - `kiem_tra.py` Đạt 1865 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 135 · Lỗi 0; `check_generated_ts.py` khớp; `git diff --check` sạch.
   - `pnpm run check` 0 lỗi 0 cảnh báo; `lint`, `format:check` đạt.
   - Playwright toàn bộ, 2 worker: 84/84 đạt, gồm bộ thử P-B07.
-- **CI:** xem mô tả PR.
+- **CI** ([PR #59](https://github.com/nguyenvanhoang0/Lilikan/pull/59), commit `f4561e5`): 5/5 check đạt: Lõi Rust (ubuntu, windows), Giao diện (ubuntu, windows), Hợp đồng dữ liệu và giao tiếp.
 - **Câu hỏi cho chủ dự án:**
   1. Nhảy chữ đầu của **menu** (menu nút, menu ngữ cảnh) vẫn so có dấu. Phiếu và quyết định XII chỉ nói bộ chọn (dropdown), nên tôi chọn cách hẹp nhất: không đổi `keyboard.ts`, `MenuList`. Có áp `foldVi` cho menu không?
   2. Bảng ký tự Unicode (loại Mn, chữ thường) của engine JavaScript (WebView2) và của `unicodedata` trong Python có thể khác phiên bản với ký tự mới. Với miền của phiếu (chữ Việt, Latinh, số) không khác. Ngoài miền tôi không thêm cơ chế.
