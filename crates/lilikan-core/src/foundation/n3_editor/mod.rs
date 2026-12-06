@@ -71,7 +71,7 @@ impl SaveKind {
     }
 }
 
-/// Yêu cầu tạo Doc độc lập, giữ nguyên `op_id` khi gửi lại.
+/// Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct EdDocCreateReq {
     pub op_id: OpId,
@@ -155,52 +155,8 @@ impl Editor {
     /// Tạo Doc, bản trắng v1 và các đầu trong một lần commit.
     /// Trả `notfound.*` nếu ngữ cảnh không dùng được, hoặc `conflict.state` nếu dùng lại mã thao tác cho yêu cầu khác.
     pub fn ed_doc_create(&self, req: EdDocCreateReq) -> Result<EdDocCreateRes, AppError> {
-        // Dùng ID thao tác làm ID Doc để nhận ra lần gửi lại ngay cả khi đã mở lại kho.
-        let doc_id = DocId(req.op_id.0);
-        self.vault.write(DbFile::Workspace, |tx| {
-            let scope_id = read_context_scope(tx, req.context_id)?;
-            let existing: Option<bool> = tx
-                .query_row(
-                    "SELECT d.title = ?2 AND d.doc_kind = ?3 AND d.language_tag = ?4
-                            AND EXISTS (SELECT 1 FROM doc_heads
-                                        WHERE doc_id = d.doc_id AND context_id = ?5)
-                     FROM docs AS d WHERE d.doc_id = ?1",
-                    params![
-                        doc_id.to_bytes(),
-                        req.title,
-                        req.doc_kind.as_str(),
-                        req.language_tag,
-                        req.context_id.to_bytes()
-                    ],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            match existing {
-                Some(true) => return Ok(EdDocCreateRes { doc_id }),
-                Some(false) => return Err(op_conflict()),
-                None => {}
-            }
-
-            let now = utc_now()?;
-            create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
-            tx.execute(
-                "INSERT INTO docs (doc_id, title, doc_kind, language_tag, created_utc_ms, updated_utc_ms)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
-                params![
-                    doc_id.to_bytes(),
-                    req.title,
-                    req.doc_kind.as_str(),
-                    req.language_tag,
-                    now
-                ],
-            )?;
-            let blank = json!({
-                "type": "doc",
-                "content": [{"type": "paragraph", "attrs": {"id": Uuid::new_v4()}}],
-            });
-            n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, now)?;
-            Ok(EdDocCreateRes { doc_id })
-        })
+        self.vault
+            .write(DbFile::Workspace, |tx| create_doc(tx, req))
     }
 
     /// Đọc mốc làm việc và blob tại cùng một snapshot. Đọc được từ khung chỉ đọc.
@@ -341,6 +297,68 @@ impl Editor {
         )?;
         Ok(EdDocSaveRes { revision_id })
     }
+}
+
+/// Tạo Doc trắng và ghi `doc.created` trong giao dịch của bên gọi.
+/// Lỗi `notfound.*` báo ngữ cảnh không dùng được, `conflict.state` báo dùng lại mã thao tác sai đích.
+/// Bên gọi quyết định commit hay rollback cả Doc và thay đổi đi cùng.
+pub fn create_doc(tx: &Transaction<'_>, req: EdDocCreateReq) -> Result<EdDocCreateRes, AppError> {
+    // Dùng ID thao tác làm ID Doc để nhận ra lần gửi lại ngay cả khi đã mở lại kho.
+    let doc_id = DocId(req.op_id.0);
+    let scope_id = read_context_scope(tx, req.context_id)?;
+    let existing: Option<bool> = tx
+        .query_row(
+            "SELECT d.title = ?2 AND d.doc_kind = ?3 AND d.language_tag = ?4
+                    AND EXISTS (SELECT 1 FROM doc_heads
+                                WHERE doc_id = d.doc_id AND context_id = ?5)
+             FROM docs AS d WHERE d.doc_id = ?1",
+            params![
+                doc_id.to_bytes(),
+                req.title,
+                req.doc_kind.as_str(),
+                req.language_tag,
+                req.context_id.to_bytes()
+            ],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match existing {
+        Some(true) => return Ok(EdDocCreateRes { doc_id }),
+        Some(false) => return Err(op_conflict()),
+        None => {}
+    }
+
+    let now = utc_now()?;
+    create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
+    tx.execute(
+        "INSERT INTO docs (doc_id, title, doc_kind, language_tag, created_utc_ms, updated_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
+        params![
+            doc_id.to_bytes(),
+            req.title,
+            req.doc_kind.as_str(),
+            req.language_tag,
+            now
+        ],
+    )?;
+    let blank = json!({
+        "type": "doc",
+        "content": [{"type": "paragraph", "attrs": {"id": Uuid::new_v4()}}],
+    });
+    let revision = n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, now)?;
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "doc.created",
+            scope_id: Some(scope_id),
+            context_id: Some(req.context_id.0),
+            object_id: Some(doc_id.0),
+            object_kind: Some("doc"),
+            payload: Some(&json!({ "revision_id": revision.revision_id, "op_id": req.op_id })),
+        },
+        now,
+    )?;
+    Ok(EdDocCreateRes { doc_id })
 }
 
 fn read_context_scope(conn: &Connection, context_id: ContextId) -> Result<Uuid, AppError> {

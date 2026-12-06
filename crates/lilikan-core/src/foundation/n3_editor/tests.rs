@@ -193,7 +193,7 @@ fn doc_state(editor: &Editor, target: DocTarget) -> DocState {
         .unwrap()
 }
 
-// Nghiệm thu P-A04: mở bản trắng v1 hợp lệ, gửi lại yêu cầu tạo không nhân bản Doc.
+// Nghiệm thu P-A04: mở bản trắng v1 hợp lệ và gửi lại lệnh tạo chỉ có một sự kiện.
 #[test]
 fn creates_one_blank_version_on_create_retry() {
     let (_directory, editor, context_id) = setup();
@@ -221,6 +221,102 @@ fn creates_one_blank_version_on_create_retry() {
     assert!(!state.is_content_write);
     assert_eq!(state.last_content_write, None);
     assert!(!open.can_edit);
+
+    let payloads = editor
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            let mut statement = conn.prepare(
+                "SELECT payload FROM core_events
+                 WHERE event_kind = 'doc.created' AND object_id = ?1 AND context_id = ?2
+                   AND object_kind = 'doc'
+                   AND scope_id = (SELECT scope_id FROM contexts WHERE context_id = ?2)",
+            )?;
+            Ok(statement
+                .query_map(
+                    params![target.doc_id.to_bytes(), context_id.to_bytes()],
+                    |row| row.get::<_, String>(0),
+                )?
+                .collect::<Result<Vec<_>, _>>()?)
+        })
+        .unwrap();
+    let expected_payload = json!({ "op_id": op_id, "revision_id": open.revision_id });
+    assert_eq!(payloads.len(), 1);
+    assert_eq!(
+        serde_json::from_str::<Value>(&payloads[0]).unwrap(),
+        expected_payload
+    );
+}
+
+// Nghiệm thu P-A04: lỗi của bên gọi hủy cả Doc trắng và sự kiện tạo trong giao dịch chung.
+#[test]
+fn rolls_back_doc_creation_with_the_callers_transaction() {
+    let (_directory, editor, context_id) = setup();
+    let op_id = OpId::new();
+    let error = editor
+        .vault
+        .write::<()>(DbFile::Workspace, |tx| {
+            let created = super::create_doc(tx, create_request(context_id, op_id))?;
+            let pending: bool = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM doc_heads WHERE doc_id = ?1)
+                    AND EXISTS (SELECT 1 FROM core_events
+                                WHERE object_id = ?1 AND event_kind = 'doc.created')",
+                [created.doc_id.to_bytes()],
+                |row| row.get(0),
+            )?;
+            assert!(pending);
+            Err(crate::common::error::AppError::new("conflict.state"))
+        })
+        .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    let untouched: bool = editor
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT NOT EXISTS (SELECT 1 FROM objects WHERE kind IN ('doc', 'doc_version'))
+                    AND NOT EXISTS (SELECT 1 FROM docs)
+                    AND NOT EXISTS (SELECT 1 FROM doc_revisions)
+                    AND NOT EXISTS (SELECT 1 FROM content_blobs)
+                    AND NOT EXISTS (SELECT 1 FROM core_events WHERE event_kind = 'doc.created')",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert!(untouched);
+    assert!(
+        editor
+            .ed_doc_create(create_request(context_id, op_id))
+            .is_ok()
+    );
+}
+
+// Nghiệm thu P-A04: lần lưu không đổi thử lại được theo MHT-06, sau lần ghi mới thì báo mốc cũ.
+#[test]
+fn retries_an_unchanged_save_only_while_its_base_is_current() {
+    let (_directory, editor, target, token) = setup_editing();
+    let blank = opened(&editor, target);
+    let op_id = OpId::new();
+    let retry_unchanged = || {
+        let mut req = save_request(target, token, blank.revision_id, blank.content.clone());
+        req.op_id = op_id;
+        editor.ed_doc_save(req)
+    };
+    let before = doc_state(&editor, target);
+    assert_eq!(retry_unchanged().unwrap().revision_id, blank.revision_id);
+    assert_eq!(retry_unchanged().unwrap().revision_id, blank.revision_id);
+    assert_eq!(doc_state(&editor, target), before);
+
+    let latest = save(
+        &editor,
+        target,
+        token,
+        blank.revision_id,
+        text_content("New content"),
+    );
+    let after = doc_state(&editor, target);
+    assert_eq!(retry_unchanged().unwrap_err().code, "conflict.stale");
+    assert_eq!(doc_state(&editor, target), after);
+    assert_eq!(opened(&editor, target).revision_id, latest);
 }
 
 // Nghiệm thu P-A04: lưu và mở lại nguyên Unicode tổ hợp, NFC và NFD cho hai blob.
@@ -408,6 +504,58 @@ fn retries_a_save_after_a_later_revision_without_writing_again() {
     assert_eq!(editor.ed_doc_save(retry).unwrap().revision_id, written);
     assert_eq!(opened(&editor, target).revision_id, latest);
     assert_eq!(doc_state(&editor, target), before);
+}
+
+// Nghiệm thu P-A04: lưu rồi mở lại cây xuất từ editor P-B04 và giữ nguyên ID đoạn.
+#[test]
+fn round_trips_the_pb04_editor_tree_and_preserves_block_ids() {
+    let (directory, editor, target, token) = setup_editing();
+    let initial_rev = opened(&editor, target).revision_id;
+    // Kết quả getContent() sau Shift+Enter và gõ tiếp ở đoạn đang in đậm.
+    let exported = json!({
+        "type": "doc",
+        "content": [
+            {
+                "type": "heading",
+                "attrs": {"id": "h-thu", "level": 3},
+                "content": [{"type": "text", "text": "Thư gửi Hạnh"}],
+            },
+            {
+                "type": "paragraph",
+                "attrs": {"id": "p-gio"},
+                "content": [
+                    {"type": "text", "marks": [{"type": "bold"}], "text": "Tie\u{0302}\u{0301}ng gió"},
+                    {"type": "hardBreak"},
+                    {"type": "text", "marks": [{"type": "bold"}], "text": "Gió lại về."},
+                ],
+            },
+            {"type": "sceneBreak"},
+            {"type": "paragraph", "attrs": {"id": "p-trong"}},
+        ],
+    });
+    let saved = save(&editor, target, token, initial_rev, exported.clone());
+    drop(editor);
+
+    let editor = directory.open();
+    let reopened = opened(&editor, target);
+    assert_eq!(reopened.revision_id, saved);
+    assert_eq!(reopened.content, exported);
+    assert_matches_content_schema(&reopened.content);
+    let editor_schema: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../app/src/lib/editor/content-schema.json"
+    )))
+    .unwrap();
+    jsonschema::validator_for(&editor_schema)
+        .unwrap()
+        .validate(&reopened.content)
+        .unwrap();
+    let blocks = reopened.content["content"].as_array().unwrap();
+    let ids: Vec<_> = blocks
+        .iter()
+        .filter_map(|block| block["attrs"]["id"].as_str())
+        .collect();
+    assert_eq!(ids, ["h-thu", "p-gio", "p-trong"]);
 }
 
 // Nghiệm thu P-A04: đo vòng lưu/mở chương 20.000 từ mà không áp trần kích thước.

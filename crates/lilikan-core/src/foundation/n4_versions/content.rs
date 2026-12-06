@@ -4,7 +4,6 @@ use std::{io::Read, sync::OnceLock};
 
 use jsonschema::Validator;
 use rusqlite::{Connection, Transaction, params};
-use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -13,6 +12,8 @@ use crate::common::error::{AppError, FieldError};
 const SCHEMA_VERSION: i64 = 1;
 // Cận số nguyên qua IPC theo MHT-01.
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+// Bộ đọc serde_json mặc định từ chối khi gặp object hoặc array ở tầng 128.
+const JSON_RECURSION_LIMIT: usize = 128;
 const CONTENT_SCHEMA: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../docs/phat-trien/sqlite/json/noi_dung.schema.json"
@@ -26,18 +27,15 @@ pub(in crate::foundation) struct ContentBlob {
 }
 
 impl ContentBlob {
-    /// Kiểm cây trước khi tạo blob; cây sai schema trả `input.invalid`.
+    /// Kiểm cây trước khi tạo blob; cây sai schema hoặc vượt cận trả `input.invalid`.
     pub(in crate::foundation) fn from_content(mut content: Value) -> Result<Self, AppError> {
+        validate_content_limits(&content)?;
         if let Err(error) = content_validator()?.validate(&content) {
             return Err(invalid_content(format!(
                 "Invalid content at JSON pointer {:?}",
                 error.instance_path()
             )));
         }
-        if has_out_of_range_integer(&content) {
-            return Err(invalid_content("Content integer is outside the IPC range"));
-        }
-
         // Thứ tự khóa ổn định kể cả khi serde_json giữ thứ tự chèn. Chuỗi được giữ nguyên.
         content.sort_all_objects();
         let raw = serde_json::to_vec(&content)
@@ -117,13 +115,7 @@ pub(in crate::foundation) fn read_content(conn: &Connection, key: &str) -> Resul
         return Err(blob_integrity("Content blob length or hash mismatch"));
     }
 
-    // Dùng cùng miền cây với đầu ghi để một blob đã ghi sâu hơn giới hạn mặc định vẫn mở được.
-    let mut decoder = serde_json::Deserializer::from_slice(&raw);
-    decoder.disable_recursion_limit();
-    let content = Value::deserialize(serde_stacker::Deserializer::new(&mut decoder))
-        .map_err(|error| blob_integrity(format!("Cannot read content blob JSON: {error}")))?;
-    decoder
-        .end()
+    let content = serde_json::from_slice(&raw)
         .map_err(|error| blob_integrity(format!("Cannot read content blob JSON: {error}")))?;
     if !content_validator()?.is_valid(&content) {
         return Err(blob_integrity("Content blob does not match its schema"));
@@ -152,24 +144,27 @@ fn content_key(schema_version: i64, sha256: &str) -> String {
     format!("{schema_version}:{sha256}")
 }
 
-fn has_out_of_range_integer(content: &Value) -> bool {
-    let mut pending = vec![content];
-    while let Some(value) = pending.pop() {
+fn validate_content_limits(content: &Value) -> Result<(), AppError> {
+    let mut pending = vec![(content, 1)];
+    while let Some((value, depth)) = pending.pop() {
+        if depth == JSON_RECURSION_LIMIT && (value.is_array() || value.is_object()) {
+            return Err(invalid_content("Content exceeds the JSON depth limit"));
+        }
         match value {
-            Value::Object(fields) => pending.extend(fields.values()),
-            Value::Array(items) => pending.extend(items),
+            Value::Object(fields) => pending.extend(fields.values().map(|item| (item, depth + 1))),
+            Value::Array(items) => pending.extend(items.iter().map(|item| (item, depth + 1))),
             Value::Number(number)
                 if number
                     .as_u64()
                     .or_else(|| number.as_i64().map(i64::unsigned_abs))
                     .is_some_and(|magnitude| magnitude > MAX_SAFE_INTEGER) =>
             {
-                return true;
+                return Err(invalid_content("Content integer is outside the IPC range"));
             }
             _ => {}
         }
     }
-    false
+    Ok(())
 }
 
 fn invalid_content(detail: impl Into<String>) -> AppError {
@@ -244,13 +239,21 @@ mod tests {
         }
     }
 
-    // Nghiệm thu P-A04: cây hợp lệ có nhiều tầng vẫn mở được sau khi đã lưu.
+    // Nghiệm thu P-A04: đầu ghi dùng cùng giới hạn độ sâu với bộ đọc JSON mặc định.
     #[test]
-    fn round_trips_content_deeper_than_the_default_json_reader_limit() {
-        let mut content = json!({"type": "paragraph"});
-        for _ in 0..90 {
-            content = json!({"type": "blockquote", "content": [content]});
-        }
+    fn rejects_content_beyond_the_default_json_reader_limit() {
+        let nested_content = |arrays| {
+            let mut nested = Value::Null;
+            for _ in 0..arrays {
+                nested = Value::Array(vec![nested]);
+            }
+            json!({"type": "doc", "attrs": {"nested": nested}})
+        };
+        // Gốc và attrs góp hai tầng. Bộ đọc chấp nhận 127 tầng, từ chối tầng 128.
+        let content = nested_content(125);
+        let too_deep = nested_content(126);
+        assert!(serde_json::from_slice::<Value>(&serde_json::to_vec(&too_deep).unwrap()).is_err());
+
         let mut conn = Connection::open_in_memory().unwrap();
         conn.execute_batch(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -262,6 +265,12 @@ mod tests {
         blob.store(&tx).unwrap();
         tx.commit().unwrap();
         assert_eq!(read_content(&conn, blob.key()).unwrap(), content);
+
+        let Err(error) = ContentBlob::from_content(too_deep) else {
+            panic!("accepted content beyond the JSON depth limit");
+        };
+        assert_eq!(error.code, "input.invalid");
+        assert_eq!(error.fields.unwrap()[0].field, "content");
     }
 
     // Nghiệm thu P-A04: bộ đọc chấp nhận codec DDL và kiểm hash của byte chưa nén.

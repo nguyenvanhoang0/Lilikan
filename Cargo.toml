@@ -9,7 +9,7 @@ license = "UNLICENSED"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip", "unbounded_depth"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 ts-rs = { version = "12", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }
 thiserror = "2"
@@ -20,7 +20,6 @@ rusqlite = { version = "0.39", features = ["bundled"] }
 sha2 = "0.10"
 toml = { version = "1", default-features = false, features = ["parse", "serde"] }
 jsonschema = { version = "0.64", default-features = false }
-serde_stacker = "0.1"
 zstd = "0.13"
 
 # Quy ước mã (docs/quy-trinh/quy-uoc-ma.md §3): không unwrap/expect/panic ngoài bộ thử, không unsafe.
