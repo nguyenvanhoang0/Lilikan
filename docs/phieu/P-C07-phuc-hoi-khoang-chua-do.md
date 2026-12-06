@@ -1,6 +1,6 @@
 # P-C07 · Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-C03](P-C03-bo-ghi-phien.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -52,7 +52,7 @@ ALTER TABLE act_unmeasured ADD COLUMN end_estimated INTEGER NOT NULL DEFAULT 0 C
 - [x] `review_interrupted_gap_closes_at_the_last_durable_observation` đạt: khoảng khép tại mốc 10:02 đã `flush`, có cờ ước lượng
 - [ ] Ngắt trước lần `flush` đầu tiên của khoảng: khép tại mốc đầu, có cờ ước lượng
 - [x] Đồng hồ lùi rồi ngắt: mốc cuối không nhỏ hơn mốc đầu
-- [ ] Các ca của P-C03 vẫn đạt; bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Các ca của P-C03 vẫn đạt; bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
@@ -60,5 +60,17 @@ Không đổi cách khép phiên (đã có ở P-C03). Không đọc cấu hình
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit thực hiện `c5f3ce3`.
+- Ca phục hồi đã tái hiện trên `ebd2951` bằng `cargo test --locked -p lilikan-core review_interrupted_gap_closes_at_the_last_durable_observation -- --ignored`. Kết quả trước sửa là `None` ở mốc cuối, thay vì 10:02.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` đều đạt. Bộ thử Rust đạt 121 ca, gồm 28 ca của bộ ghi phiên.
+- `kiem_tra.py --tao-so` đã sinh lại sổ chủ sở hữu. Sổ ghi migration tạo bảng nên `journal.act_unmeasured` vẫn có chủ N6 và nguồn 0002.
+- `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1860 ca. `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 211 ca. `tools/check_boundaries.py` đạt 111 ca và `tools/check_generated_ts.py` xác nhận kiểu sinh khớp nguồn.
+- `pnpm run check`, `pnpm run lint` và `pnpm run format:check` trong `app/` đều đạt.
+- Phiếu kế theo mục Mở khóa · —.
+
 **Câu hỏi cho chủ dự án:**
+
+- **P-C07-1** Có chốt thiết kế hai cột của migration 0003 và ghi ngoại lệ này vào bất biến 6 của 17 §6.6 không? Khi mốc đầu là dấu vết bền duy nhất, bất biến 5 yêu cầu khép ngay tại mốc đó. Bản sửa lưu khoảng dài 0 với `end_estimated = 1`. Bất biến 6 hiện chỉ nêu ca tắt rồi bật trong cùng một mili giây.
+- **P-C07-2** Nghiệm thu “trước lần `flush` đầu tiên” có phải là trước lần cập nhật mốc quan sát đầu tiên sau khi mốc đầu đã ghi bền? Bộ thử xác nhận phục hồi tại mốc đầu ở ca này và ở hàng cũ từ migration 0002. Nếu kho bị ngắt trước khi cả mốc đầu được ghi bền, kết quả đọc rỗng theo nguyên tắc chỉ phục hồi dấu vết bền.
+
+**Đã tra** mục Dữ liệu, Miền hỗ trợ và Nghiệm thu của P-C07, MHT-02 và MHT-04, 17 §6.6, mục 4 duyệt vòng 5 và DDL journal 0002. [17 §6.6](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#66-phiên-và-bộ-đếm-của-tác-giả) · [PR #23](https://github.com/nguyenvanhoang0/Lilikan/pull/23)
