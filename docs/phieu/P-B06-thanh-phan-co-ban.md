@@ -1,6 +1,6 @@
 # P-B06 · Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B02](P-B02-bo-ui-chung.md) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
@@ -77,8 +77,14 @@ Không làm dropdown, dialog, menu (P-B07).
   5. Nhãn tab dài cắt ở cuối kèm chú giải. L3 §6 nói "cắt giữa" cho tab soạn thảo; cắt giữa cần đo chữ, để phiếu vỏ nhiều tab làm?
   6. Bộ thử chập chờn của P-B02 ở câu kiểm trên: sửa bằng phiếu TL nhỏ (chờ `.catalog` hiện trước khi đọc).
   7. Ảnh chụp: ba ảnh catalog (Giấy ấm, Tối, cửa sổ 360 px) đã chụp cục bộ nhưng không đính được vào PR từ phiên này; ca Người kiểm vẫn cần ảnh chụp trên Windows.
+  8. Bộ thử Playwright trên CI hỏng ở lần nạp trang đầu (mục Đang vướng): sửa cấu hình Vite hoặc phần chờ trang chung bằng phiếu TL hay trong phiếu này?
 - **Miền hỗ trợ** MHT-03 (giá trị lỗi ngoài danh mục coi là `internal.bug`, có bộ thử). Tương phản cao của Windows ngoài miền: chỉ kiểm không mất focus, không mất chữ.
-- **CI** CI chưa chạy lúc điền mục này; cập nhật sau khi mở PR.
-- **Còn mở** Câu hỏi 1–7; ca Người kiểm.
+- **CI** PR nguyenvanhoang0/Lilikan#43 (nháp). Lõi Rust (ubuntu, windows) và Hợp đồng đạt. **Giao diện (ubuntu, windows) hỏng** ở bộ thử vòng focus của `tests/basic.spec.js`, CI nay chạy Playwright (P-C06).
+- **Đang vướng** (dừng theo quy tắc: cùng một lỗi đã sửa ba vòng)
+  - Cục bộ `tests/basic.spec.js` đạt ổn định (`--repeat-each 4 --workers 4`: 48/48). Trên CI, "shows a visible focus ring" hỏng ở ca chạy đầu, mỗi lần một chủ đề khác nhau.
+  - Ba vòng đã thử: (1) focus bằng script sau phím Shift: CI báo `:focus-visible` sai; (2) lùi một bước rồi Tab: CI báo trang `inactive`; (3) ép `:focus-visible` qua DevTools `CSS.forcePseudoState`, có lấy lại nút: CI báo `Could not find node with given id` (`4fca967`, `0eb27af`, `73e578d`).
+  - Giả thuyết chưa kiểm: trên CI trang tải lại một lần ngay sau khi mở (Vite tối ưu thư viện ở lần nạp đầu của checkout mới), làm cũ nút DevTools và mất focus cửa sổ. Bộ thử `catalog.spec.js` của P-B02 hỏng cùng kiểu trên windows ở `73e578d` (đọc `.catalog` trước khi trang dựng xong), nên nhiều khả năng là chung một nguyên nhân. Nếu đúng, cách sửa là cấu hình `optimizeDeps` của Vite hoặc chờ trang ổn định trong bộ thử dùng chung, ngoài phạm vi phiếu này: cần chủ dự án quyết định (câu hỏi 8).
+
+- **Còn mở** Câu hỏi 1–8; ca Người kiểm; CI Giao diện hỏng (mục Đang vướng).
 - **Phiếu kế** P-B03 (cần thêm P-B07, P-D01).
 - **Hạn mức đã dùng** Không đo được trong phiên.
