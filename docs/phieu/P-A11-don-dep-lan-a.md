@@ -1,6 +1,6 @@
 # P-A11 · Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu
 
-- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md) · **Mở khóa** [P-A09](P-A09-mo-kho-va-viet-tiep.md)
 
 ## Mục tiêu
