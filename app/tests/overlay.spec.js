@@ -142,7 +142,10 @@ test("dropdown with more than seven options filters as you type", async ({
   await trigger.click();
   const filter = page.getByRole("combobox", { name: "Lọc Chương" });
   await expect(filter).toBeFocused();
-  const listbox = page.getByRole("listbox", { name: "Chương" });
+  // Tìm theo aria-controls: catalog P-B06 cũng có một danh sách tên "Chương".
+  const listbox = page.locator(
+    `#${await trigger.getAttribute("aria-controls")}`,
+  );
   await expect(listbox.getByRole("option")).toHaveCount(12);
 
   await page.keyboard.type("1");
@@ -512,4 +515,59 @@ test("clicking empty space outside returns focus to the opener", async ({
   const other = page.locator('[data-row="letter"]');
   await other.click();
   await expect(other).toBeFocused();
+});
+
+// ---- Hồi quy duyệt vòng 2 PR #47 (lỗi Chặn B07-5). ----
+
+// Mở dropdown "Chương" (12 mục) ở giữa cửa sổ hẹp; lớp nổi thấp hơn nội dung nên phải cuộn trong.
+async function openChapterDropdown(page) {
+  await page.setViewportSize(NARROW);
+  await page.goto("/#/catalog");
+  const trigger = example(page, "filter").getByRole("combobox", {
+    name: "Chương",
+    exact: true,
+  });
+  await trigger.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  const popover = page.locator(":popover-open");
+  await expect(popover).toBeVisible();
+  return { trigger, popover };
+}
+
+// Hồi quy B07-5: bất biến "mục đang trỏ bằng phím luôn nằm trong vùng nhìn thấy của lớp nổi".
+test("arrow keys keep the active option visible inside a scrolling dropdown", async ({
+  page,
+}) => {
+  const { trigger, popover } = await openChapterDropdown(page);
+  const filter = page.getByRole("combobox", { name: "Lọc Chương" });
+  // Ô lọc giữ Home/End cho con trỏ chữ, nên đi bằng mũi tên: lên tới Chương 1 rồi xuống lại Chương 11.
+  const keys = [...Array(11).fill("ArrowUp"), ...Array(10).fill("ArrowDown")];
+  for (const key of keys) {
+    await page.keyboard.press(key);
+    await expect(async () => {
+      const id = await filter.getAttribute("aria-activedescendant");
+      const option = await page.locator(`#${id}`).boundingBox();
+      const frame = await popover.boundingBox();
+      expect(option.y).toBeGreaterThanOrEqual(frame.y);
+      expect(option.y + option.height).toBeLessThanOrEqual(
+        frame.y + frame.height,
+      );
+    }).toPass({ timeout: 2000 });
+  }
+  await page.keyboard.press("Enter");
+  await expect(trigger).toContainText("Chương 11");
+});
+
+// Hồi quy B07-5: bất biến "cuộn bên trong lớp nổi giữ vị trí; chỉ cuộn khung cha hay đổi cỡ mới đặt lại vị trí".
+test("wheel scrolling inside a dropdown keeps its scroll position", async ({
+  page,
+}) => {
+  const { popover } = await openChapterDropdown(page);
+  const box = await popover.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 200);
+  await expect(async () => {
+    expect(await popover.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  }).toPass({ timeout: 2000 });
+  await expect(popover).toBeVisible();
 });

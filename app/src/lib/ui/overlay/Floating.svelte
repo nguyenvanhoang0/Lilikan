@@ -49,6 +49,14 @@
     return anchor;
   }
 
+  // Cuộn của chính lớp nổi (danh sách dài) không đổi vị trí neo. Tính lại lúc đó sẽ bỏ giới hạn
+  // chiều cao để đo, làm trình duyệt đặt `scrollTop` về 0 (hồi quy B07-5). Chỉ cuộn khung khác mới tính lại.
+  function onScroll(event: Event): void {
+    const target = event.target;
+    if (target instanceof Node && element?.contains(target)) return;
+    update();
+  }
+
   function update(): void {
     const box = anchorBox();
     const view = element?.ownerDocument.defaultView;
@@ -112,13 +120,13 @@
     update();
     view.addEventListener("resize", update);
     // Cuộn ở bất kỳ khung cha nào cũng làm neo dời chỗ.
-    view.addEventListener("scroll", update, true);
+    view.addEventListener("scroll", onScroll, true);
     view.addEventListener("pointerdown", onPointerDown, true);
     node.addEventListener("mousedown", keepFocus);
     return () => {
       node.removeEventListener("mousedown", keepFocus);
       view.removeEventListener("resize", update);
-      view.removeEventListener("scroll", update, true);
+      view.removeEventListener("scroll", onScroll, true);
       view.removeEventListener("pointerdown", onPointerDown, true);
       if (node.matches(":popover-open")) node.hidePopover();
     };
