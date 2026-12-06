@@ -30,6 +30,7 @@ fn initializes_and_reopens_without_reapplying_migrations() {
     let folder = TempDir::new();
     let (vault, first) = vault_open(request(&workspace.0, Some(&folder.0))).unwrap();
     assert!(first.vault_id.is_some());
+    assert!(first.status.folder_exists);
     assert_eq!(first.status.folder_state, Some(VaultFolderState::Ok));
     assert!(fs::read_dir(&folder.0).unwrap().next().is_none());
     for database in [DbFile::Workspace, DbFile::Journal, DbFile::Index] {
@@ -114,7 +115,8 @@ fn reports_renamed_folder_without_disabling_workspace() {
     let (vault, first) = vault_open(request(&workspace.0, Some(&folder))).unwrap();
     fs::rename(&folder, parent.0.join("moved")).unwrap();
 
-    let missing = vault_status(&vault, VaultStatusReq {}).unwrap();
+    let missing = vault_status(&vault, VaultStatusReq::default()).unwrap();
+    assert!(!missing.folder_exists);
     assert_eq!(missing.vault_folder, first.status.vault_folder);
     assert_eq!(missing.folder_state, Some(VaultFolderState::Missing));
     assert_eq!(
@@ -195,4 +197,23 @@ fn clears_only_interrupted_asset_staging_when_opening() {
     assert!(!staged.exists());
     assert!(other.exists());
     assert!(published.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn reports_retargeted_folder_link_while_workspace_is_open() {
+    let workspace = TempDir::new();
+    let first = TempDir::new();
+    let second = TempDir::new();
+    let parent = TempDir::new();
+    let link = parent.0.join("vault");
+    std::os::unix::fs::symlink(&first.0, &link).unwrap();
+    let (vault, opened) = vault_open(request(&workspace.0, Some(&link))).unwrap();
+    assert_eq!(opened.status.folder_state, Some(VaultFolderState::Ok));
+    fs::remove_file(&link).unwrap();
+    std::os::unix::fs::symlink(&second.0, &link).unwrap();
+
+    let status = vault_status(&vault, VaultStatusReq::default()).unwrap();
+    assert_eq!(status.folder_state, Some(VaultFolderState::Missing));
+    assert_eq!(status.folder_error.unwrap().code, "vault.not_found");
 }
