@@ -43,13 +43,15 @@ pub struct VaultOpenRes {
     /// Khóa đã ghi mà bản lõi này chưa nhận biết.
     pub unknown_capabilities: Vec<String>,
     /// Trạng thái hiện tại của kho trên máy.
-    pub status: VaultStatusRes,
+    pub status: VaultStatusSnapshot,
 }
 
-/// Đọc trạng thái của kho hiện mở.
-#[derive(Debug, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct VaultStatusReq {}
+/// Đọc trạng thái của kho hiện mở. Adapter hiện có sở hữu kiểu IPC của truy vấn.
+#[derive(Debug, Default, Serialize, Deserialize)]
+pub struct VaultStatusReq {
+    /// Nếu có, đường dẫn phải chỉ đúng đích đã lưu.
+    pub path: Option<String>,
+}
 
 /// Trạng thái đích bộ tệp theo DDL N1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -67,7 +69,9 @@ pub enum VaultFolderState {
 /// Trạng thái thư mục và chế độ của bản làm việc.
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct VaultStatusRes {
+pub struct VaultStatusSnapshot {
+    /// Đích đã lưu hiện còn truy cập được.
+    pub folder_exists: bool,
     /// Đường dẫn được lưu khi tác giả chọn thư mục.
     pub vault_folder: Option<String>,
     /// Rỗng nếu chưa có đích được lưu.
@@ -79,6 +83,9 @@ pub struct VaultStatusRes {
     /// Mốc công bố gần nhất đã lưu, nếu có.
     pub last_backup_utc_ms: Option<UtcMs>,
 }
+
+/// Phản hồi của ca dùng N1. Snapshot đầy đủ cũng đi cùng kết quả mở kho.
+pub type VaultStatusRes = VaultStatusSnapshot;
 
 #[derive(Default)]
 pub(super) struct OpenPolicy {
@@ -157,9 +164,21 @@ pub fn vault_open(req: VaultOpenReq) -> Result<(Vault, VaultOpenRes), AppError> 
 
 /// Đọc chế độ của bản làm việc và kiểm lại đích đã lưu. Thư mục mất được báo bằng
 /// `vault.not_found` trong trạng thái; lỗi tệp SQLite vẫn trả theo mã của kho.
-pub fn vault_status(vault: &Vault, _req: VaultStatusReq) -> Result<VaultStatusRes, AppError> {
+pub fn vault_status(vault: &Vault, req: VaultStatusReq) -> Result<VaultStatusRes, AppError> {
     vault.read(DbFile::Workspace, |conn| {
-        status_at(vault, conn, read_info(conn)?)
+        let info = read_info(conn)?;
+        if let Some(requested) = req.path
+            && (requested.is_empty()
+                || info
+                    .as_ref()
+                    .and_then(|info| info.folder.as_deref())
+                    .map(Path::new)
+                    != Some(absolute(requested)?.as_path()))
+        {
+            return Err(AppError::new("vault.not_found")
+                .with_detail("Requested vault folder is not assigned"));
+        }
+        status_at(vault, conn, info)
     })
 }
 
@@ -237,7 +256,8 @@ fn status_at(
     conn: &Connection,
     info: Option<VaultInfo>,
 ) -> Result<VaultStatusRes, AppError> {
-    let mut status = VaultStatusRes {
+    let mut status = VaultStatusSnapshot {
+        folder_exists: false,
         vault_folder: None,
         folder_state: None,
         folder_error: None,
@@ -253,6 +273,7 @@ fn status_at(
     {
         match check_folder(Path::new(&folder)) {
             Ok(path) if vault.matches_folder_origin(&path) => {
+                status.folder_exists = true;
                 status.folder_state = Some(if info.rebuilding {
                     VaultFolderState::Rebuilding
                 } else {

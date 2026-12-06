@@ -8,7 +8,14 @@ use std::{
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use ts_rs::TS;
 use uuid::Uuid;
+
+mod resume;
+pub use resume::{
+    EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
+    ResumeScope,
+};
 
 use super::{
     n1_vault::{
@@ -25,7 +32,8 @@ use crate::common::{
 };
 
 /// Đích Doc trong một ngữ cảnh, dùng chung cho mở, cấp quyền và lưu.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct DocTarget {
     pub context_id: ContextId,
     pub doc_id: DocId,
@@ -89,20 +97,29 @@ pub struct EdDocCreateRes {
 }
 
 /// Yêu cầu đọc bản làm việc ở một khung.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct EdDocOpenReq {
     #[serde(flatten)]
     pub target: DocTarget,
     pub pane_id: String,
+    /// Adapter xác định khung chính để lịch sử không tính lượt mở tham chiếu.
+    #[serde(default)]
+    pub is_main_pane: bool,
+    /// Không gian có điểm Viết tiếp cần đọc kèm.
+    pub workspace_key: Option<String>,
 }
 
 /// Nội dung và mốc làm việc đã commit, kèm quyền của khung yêu cầu.
-#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct EdDocOpenRes {
     pub revision_id: Uuid,
     pub version_id: Uuid,
     pub can_edit: bool,
     pub content: Value,
+    /// Điểm Viết tiếp khi adapter cấp không gian.
+    pub resume: Option<ResumePoint>,
 }
 
 /// Yêu cầu lưu nội dung đã chốt với mốc gốc và mã quyền của khung.
@@ -163,11 +180,17 @@ impl Editor {
     /// Trả `notfound.*` cho đích không dùng được, hoặc `db.integrity` khi blob không toàn vẹn.
     pub fn ed_doc_open(&self, req: EdDocOpenReq) -> Result<EdDocOpenRes, AppError> {
         let grant = self.lock_grant()?;
-        self.vault.read(DbFile::Workspace, |conn| {
+        let open = |conn: &Connection| {
             read_context_scope(conn, req.target.context_id)?;
             read_doc_scope(conn, req.target.doc_id)?;
             let revision =
                 n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?;
+            let resume = req
+                .workspace_key
+                .as_deref()
+                .map(|key| resume::doc_resume(conn, key, req.target))
+                .transpose()?
+                .flatten();
             Ok(EdDocOpenRes {
                 revision_id: revision.revision_id,
                 version_id: revision.version_id,
@@ -175,13 +198,26 @@ impl Editor {
                     .as_ref()
                     .is_some_and(|grant| grant.matches(req.target, &req.pane_id)),
                 content: n4_versions::read_content(conn, &revision.content_key)?,
+                resume,
             })
-        })
+        };
+        if req.is_main_pane && !self.vault.is_read_only() {
+            self.vault.write(DbFile::Workspace, |tx| {
+                let result = open(tx)?;
+                resume::record_open(tx, req.target, utc_now()?)?;
+                Ok(result)
+            })
+        } else {
+            self.vault.read(DbFile::Workspace, open)
+        }
     }
 
     /// Cấp mã quyền cho đích và khung, hoặc trả lại mã đang giữ của cùng đích.
     /// Trả `conflict.edit_rights` khi một lượt sửa khác đang giữ quyền.
     pub fn acquire_edit_rights(&self, target: DocTarget, pane_id: &str) -> Result<Uuid, AppError> {
+        if self.vault.is_read_only() {
+            return Err(AppError::new("vault.read_only"));
+        }
         let mut grant = self.lock_grant()?;
         if let Some(grant) = grant.as_ref() {
             return if grant.matches(target, pane_id) {

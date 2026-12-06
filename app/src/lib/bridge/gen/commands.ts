@@ -8,6 +8,12 @@ import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
+import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
+import type { EdDocOpenRes } from "../../types/gen/EdDocOpenRes";
+import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
+import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
+import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
+import type { EdResumeSetRes } from "../../types/gen/EdResumeSetRes";
 import type { LibChapterCreateReq } from "../../types/gen/LibChapterCreateReq";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
 import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
@@ -24,6 +30,8 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
+import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 
@@ -39,16 +47,10 @@ type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdDocCreateReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdDocCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type EdDocOpenReq = unknown; // Chờ ts-rs sinh kiểu.
-type EdDocOpenRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdDocSaveReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdDocSaveRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type EdResumeGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type EdResumeGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type EdResumeSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type EdResumeSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -71,8 +73,6 @@ type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultOpenReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultOpenRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
