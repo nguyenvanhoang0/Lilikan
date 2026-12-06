@@ -271,6 +271,8 @@ Trạng thái đang xem giữ truyện, nhánh, Doc và vị trí. Điểm Viế
 
 Kiểm đích nội dung trước khi phục hồi vị trí. Nếu vị trí cũ hết hiệu lực nhưng đích còn đúng, giữ revision đó, thử neo hợp lệ gần nhất rồi dùng đầu Doc nếu chưa có vị trí phù hợp. Nếu phải dùng đích Mở thông thường, áp vị trí mặc định của đích. Trên máy mới, gói vẫn giữ mốc làm việc và có thể mở từ danh sách phiên bản. Điểm Viết tiếp theo Doc/không gian và tọa độ cục bộ được tạo trên máy đang dùng.
 
+**Quyết định 06/12 (sau duyệt P-A09).** "Giữ revision đó" nghĩa là giữ Doc và nhánh của điểm; nội dung mở luôn là đích sẽ được ghi tiếp (đích Mở thông thường), để lần lưu kế không lệch `expected_rev`. Nếu điểm trỏ một revision cũ hơn đích đó, N3 dò vị trí trên revision đang mở: còn đoạn cùng `paragraph_id` thì giữ đoạn và kẹp `offset` vào độ dài đoạn, mất đoạn thì về đầu Doc; kết quả trả kèm cờ đã dò lại. Nội dung, ID revision và vị trí trả về luôn thuộc cùng một revision. Khi thiếu điểm hợp lệ, Doc dự phòng ở cấp không gian do N3 lấy từ trạng thái khung (`local_panes`) theo `workspace_key`; giao diện chỉ truyền `workspace_key`.
+
 Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Điểm không gian được cập nhật nếu đang trỏ đúng Doc và nhánh. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
 
 #### Hợp đồng lịch sử Thư viện ↔ Soạn thảo
