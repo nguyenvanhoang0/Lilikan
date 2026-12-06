@@ -1,0 +1,23 @@
+// Quy tắc chọn mẫu cho nhóm chọn một (phiếu P-B07).
+// Hai ngưỡng dưới đây là quy tắc thiết kế đã chốt, không phải tham số chỉnh được:
+// A12 §4 "Hơn 3 lựa chọn" (quy tắc 01/12) và A11 §3 "Trên 7 lựa chọn có ô lọc ở đầu menu".
+
+export interface ChoiceOption {
+  // Giá trị lưu, thường là mã danh mục (ví dụ `giay_am`).
+  readonly value: string;
+  // Chữ hiện cho tác giả, đã qua t().
+  readonly label: string;
+  // Dòng mô tả dưới tên (A12 P6: thẻ có mô tả chuyển sang dropdown vẫn giữ dòng mô tả).
+  readonly description?: string;
+}
+
+// Từ 4 lựa chọn trở lên dùng dropdown; 2–3 lựa chọn mới dùng nút đoạn, nút icon hoặc thẻ.
+export const DROPDOWN_MIN_OPTIONS = 4;
+
+// Từ 8 lựa chọn trở lên, dropdown có ô lọc ở đầu.
+export const FILTER_MIN_OPTIONS = 8;
+
+// Số lựa chọn đổi theo dữ liệu thì tự đổi kiểu (A12 §4): nơi dùng gọi hàm này thay vì tự so số.
+export function usesDropdown(optionCount: number): boolean {
+  return optionCount >= DROPDOWN_MIN_OPTIONS;
+}

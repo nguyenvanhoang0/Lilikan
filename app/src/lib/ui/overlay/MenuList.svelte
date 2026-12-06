@@ -1,0 +1,156 @@
+<!--
+  Danh sách mục của menu nút và menu ngữ cảnh (phiếu P-B07). Focus đi vào từng mục (roving tabindex).
+  Bàn phím: ↑↓ Home End di chuyển, chữ cái đầu nhảy tới mục, Enter/Space chọn, Esc đóng, Tab đóng.
+-->
+<script lang="ts">
+  import { tick } from "svelte";
+  import type { MenuItem, MenuStart } from "./menu";
+  import { isTypeaheadKey, nextByInitial, stepIndex } from "./keyboard";
+
+  interface Props {
+    items: readonly MenuItem[];
+    label: string;
+    start: MenuStart;
+    onselect: (id: string) => void;
+    // Đóng không chọn (Esc, Tab).
+    onclose: () => void;
+  }
+
+  let { items, label, start, onselect, onclose }: Props = $props();
+
+  let list = $state<HTMLUListElement>();
+  let active = $state(-1);
+
+  const isDisabled = (index: number) => items[index]?.disabled === true;
+
+  function focusItem(index: number): void {
+    active = index;
+    void tick().then(() => {
+      list?.querySelectorAll<HTMLElement>('[role="menuitem"]')[index]?.focus();
+    });
+  }
+
+  $effect(() => {
+    // Mở menu là focus vào mục đầu hoặc mục cuối làm được.
+    const from = start === "first" ? -1 : items.length;
+    focusItem(
+      stepIndex(
+        items.length,
+        from,
+        start === "first" ? "ArrowDown" : "ArrowUp",
+        isDisabled,
+      ),
+    );
+  });
+
+  function activate(item: MenuItem): void {
+    if (item.disabled) return;
+    onselect(item.id);
+  }
+
+  function onKeydown(event: KeyboardEvent): void {
+    const key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      onclose();
+    } else if (key === "Tab") {
+      onclose();
+    } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+      event.preventDefault();
+      focusItem(stepIndex(items.length, active, key, isDisabled));
+    } else if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      const item = items[active];
+      if (item) activate(item);
+    } else if (isTypeaheadKey(event)) {
+      event.preventDefault();
+      focusItem(
+        nextByInitial(
+          items.map((item) => item.label),
+          active,
+          event.key,
+          isDisabled,
+        ),
+      );
+    }
+  }
+</script>
+
+<ul bind:this={list} role="menu" aria-label={label} tabindex="-1">
+  {#each items as item, index (item.id)}
+    {#if item.separatorBefore && index > 0}
+      <li role="separator" class="separator"></li>
+    {/if}
+    <li
+      role="menuitem"
+      tabindex={index === active ? 0 : -1}
+      aria-disabled={item.disabled ? "true" : undefined}
+      class:danger={item.danger}
+      onclick={() => activate(item)}
+      onkeydown={onKeydown}
+      onpointermove={() => {
+        if (!item.disabled && index !== active) focusItem(index);
+      }}
+    >
+      <span class="label">{item.label}</span>
+      {#if item.shortcut}
+        <kbd>{item.shortcut}</kbd>
+      {/if}
+    </li>
+  {/each}
+</ul>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    outline: none;
+  }
+
+  li[role="menuitem"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  li[role="menuitem"]:focus {
+    outline: none;
+    background: var(--color-selected);
+  }
+
+  li[role="menuitem"]:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  li[aria-disabled="true"] {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  .danger {
+    color: var(--color-error);
+  }
+
+  .label {
+    flex: 1;
+  }
+
+  kbd {
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--font-size-label);
+  }
+
+  .separator {
+    height: var(--border-width);
+    margin: var(--space-1) 0;
+    background: var(--color-line);
+  }
+</style>
