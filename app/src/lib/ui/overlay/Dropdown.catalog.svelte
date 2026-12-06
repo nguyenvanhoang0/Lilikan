@@ -25,7 +25,8 @@
     }),
   );
 
-  const characters = ["hanh", "loi", "tu"].map((key) =>
+  // "Đào" và "Dũng" để thử nhảy chữ đầu không phân biệt dấu: nhấn `d` tới Đ và D (P-B09).
+  const characters = ["hanh", "loi", "tu", "dao", "dung"].map((key) =>
     t(`ui.overlay.catalog.character.${key}`),
   );
   const povOptions: ChoiceOption[] = [
