@@ -49,8 +49,8 @@
     return anchor;
   }
 
-  // Cuộn của chính lớp nổi (danh sách dài) không đổi vị trí neo. Tính lại lúc đó sẽ bỏ giới hạn
-  // chiều cao để đo, làm trình duyệt đặt `scrollTop` về 0 (hồi quy B07-5). Chỉ cuộn khung khác mới tính lại.
+  // Cuộn của chính lớp nổi (danh sách dài) do người dùng làm và không dời neo, nên không đặt lại vị trí.
+  // Chỉ cuộn khung khác mới tính lại.
   function onScroll(event: Event): void {
     const target = event.target;
     if (target instanceof Node && element?.contains(target)) return;
@@ -61,25 +61,35 @@
     const box = anchorBox();
     const view = element?.ownerDocument.defaultView;
     if (!element || !box || !view) return;
-    // Đặt kiểu trực tiếp để đo được cỡ tự nhiên ngay, trước khi áp giới hạn của lần đặt mới.
+    // Bất biến lớp nổi (chủ dự án chốt 06/12 sau duyệt vòng 3, Tổng hợp quyết định XII):
+    // 1. Không tháo giới hạn chiều cao của phần tử đang cuộn: chiều cao nội dung đọc bằng `scrollHeight`
+    //    (cộng viền), nên trình duyệt không phải đặt lại `scrollTop`.
+    // 2. Sau mỗi lần đặt lại vị trí, mục đang trỏ (`data-overlay-active`) được cuộn vào vùng nhìn thấy.
+    // 3. Ngoài bước 2, `scrollTop` chỉ đổi do người dùng.
     const style = element.style;
-    style.maxHeight = "";
-    style.maxWidth = "";
+    const margin = spacing(view, "--space-2");
+    const viewport = { width: view.innerWidth, height: view.innerHeight };
+    // Bề rộng không giữ vị trí cuộn dọc: áp giới hạn trước rồi đo bề rộng thật.
     style.minWidth = matchAnchorWidth
       ? `max(calc(3 * var(--space-8)), ${box.width}px)`
       : "";
-    const size = { width: element.offsetWidth, height: element.offsetHeight };
-    const placement = placeFloating(
-      box,
-      size,
-      { width: view.innerWidth, height: view.innerHeight },
-      { gap: spacing(view, "--space-1"), margin: spacing(view, "--space-2") },
-    );
+    style.maxWidth = `${Math.max(0, viewport.width - 2 * margin)}px`;
+    const size = {
+      width: element.offsetWidth,
+      height:
+        element.scrollHeight + element.offsetHeight - element.clientHeight,
+    };
+    const placement = placeFloating(box, size, viewport, {
+      gap: spacing(view, "--space-1"),
+      margin,
+    });
     style.top = `${placement.top}px`;
     style.left = `${placement.left}px`;
     style.maxHeight = `${placement.maxHeight}px`;
-    style.maxWidth = `${placement.maxWidth}px`;
     side = placement.side;
+    element
+      .querySelector<HTMLElement>("[data-overlay-active]")
+      ?.scrollIntoView({ block: "nearest" });
   }
 
   function onPointerDown(event: PointerEvent): void {

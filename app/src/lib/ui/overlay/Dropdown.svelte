@@ -153,8 +153,10 @@
     }
   }
 
+  // Lọc đổi danh sách: mục đang trỏ về mục đầu và được cuộn vào vùng nhìn thấy (bất biến 2 của lớp nổi).
   function onQueryInput(): void {
     active = visible.length > 0 ? 0 : -1;
+    scrollActive();
   }
 </script>
 
@@ -214,6 +216,7 @@
         role="option"
         aria-selected={option.value === value}
         class:active={index === active}
+        data-overlay-active={index === active ? "" : undefined}
         onclick={() => choose(option)}
         onpointermove={() => (active = index)}
       >

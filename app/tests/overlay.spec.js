@@ -571,3 +571,47 @@ test("wheel scrolling inside a dropdown keeps its scroll position", async ({
   }).toPass({ timeout: 2000 });
   await expect(popover).toBeVisible();
 });
+
+// ---- Hồi quy duyệt vòng 3 PR #47 (B07-5 còn lại; hướng chủ dự án chốt 06/12). ----
+// Bất biến lớp nổi: (1) đang mở thì không tháo giới hạn chiều cao của phần tử cuộn;
+// (2) sau mọi lần đặt lại vị trí, mục đang trỏ nằm trong vùng nhìn thấy;
+// (3) scrollTop chỉ đổi do người dùng hoặc bước (2).
+
+// Mục do ô lọc trỏ tới nằm trọn trong khung lớp nổi.
+async function expectActiveOptionVisible(page, popover) {
+  const filter = page.getByRole("combobox", { name: "Lọc Chương" });
+  const id = await filter.getAttribute("aria-activedescendant");
+  const option = await page.locator(`#${id}`).boundingBox();
+  const frame = await popover.boundingBox();
+  expect(option.y).toBeGreaterThanOrEqual(frame.y);
+  expect(option.y + option.height).toBeLessThanOrEqual(frame.y + frame.height);
+}
+
+const REPOSITIONS = {
+  // Đổi chiều cao cửa sổ 1 px.
+  "a window resize": async (page) =>
+    page.setViewportSize({ width: 760, height: 601 }),
+  // Cuộn trang 24 px tại một điểm ngoài lớp nổi.
+  "a parent scroll": async (page) => {
+    await page.mouse.move(743, 300);
+    await page.mouse.wheel(0, 24);
+  },
+};
+
+for (const [name, reposition] of Object.entries(REPOSITIONS)) {
+  test(`keeps the active option visible after ${name}`, async ({ page }) => {
+    const { trigger, popover } = await openChapterDropdown(page);
+    await page.keyboard.press("ArrowUp");
+    await expectActiveOptionVisible(page, popover);
+    const before = await popover.boundingBox();
+    await reposition(page);
+    // Chờ lớp nổi được đặt lại (khung đổi), rồi kiểm ngay, không chờ mục tự hiện lại.
+    await expect(async () => {
+      const after = await popover.boundingBox();
+      expect(after).not.toEqual(before);
+    }).toPass({ timeout: 2000 });
+    await expectActiveOptionVisible(page, popover);
+    await page.keyboard.press("Enter");
+    await expect(trigger).toContainText("Chương 11");
+  });
+}

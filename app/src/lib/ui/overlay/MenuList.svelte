@@ -94,6 +94,7 @@
     <li
       role="menuitem"
       tabindex={index === active ? 0 : -1}
+      data-overlay-active={index === active ? "" : undefined}
       aria-disabled={item.disabled ? "true" : undefined}
       class:danger={item.danger}
       onclick={() => activate(item)}
