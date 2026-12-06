@@ -34,17 +34,17 @@ Ghi `structure_ops` cho dời, đánh số lại. Xóa Quyển có nội dung: c
 
 ## Tiến độ
 
-- [ ] `lib_story_create`, `lib_story_get`, `lib_shelf_list`
-- [ ] `lib_volume_create`, `lib_volume_delete`
-- [ ] `lib_chapter_create`, `lib_chapter_list` và đánh số theo Truyện
-- [ ] `lib_chapter_move`, ghi `structure_ops`
+- [x] `lib_story_create`, `lib_story_get`, `lib_shelf_list`
+- [x] `lib_volume_create`, `lib_volume_delete`
+- [x] `lib_chapter_create`, `lib_chapter_list` và đánh số theo Truyện
+- [x] `lib_chapter_move`, ghi `structure_ops`
 
 ## Nghiệm thu
 
-- [ ] Tạo Truyện không biểu mẫu: có ngay bìa mặc định, tên rỗng hiển thị "đặt tên truyện"
-- [ ] Chương mới = Chương cuối + 1; Chương ngoài Quyển xen giữa Chương trong Quyển vẫn đúng số vị trí
-- [ ] Gửi lại cùng `op_id` không tạo bản ghi thứ hai
-- [ ] Xóa Quyển rỗng đi thẳng đường xóa vĩnh viễn (`purged_stub`, không qua Lưu trữ); Quyển có Chương thì mặc định dời Chương lên Truyện, không đổi vị trí
+- [x] Tạo Truyện không biểu mẫu: có ngay bìa mặc định, tên rỗng hiển thị "đặt tên truyện"
+- [x] Chương mới = Chương cuối + 1; Chương ngoài Quyển xen giữa Chương trong Quyển vẫn đúng số vị trí
+- [x] Gửi lại cùng `op_id` không tạo bản ghi thứ hai
+- [x] Xóa Quyển rỗng đi thẳng đường xóa vĩnh viễn (`purged_stub`, không qua Lưu trữ); Quyển có Chương thì mặc định dời Chương lên Truyện, không đổi vị trí
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

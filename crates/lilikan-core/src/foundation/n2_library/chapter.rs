@@ -1,0 +1,300 @@
+//! Tạo, đọc và dời Chương theo thứ tự kể của Truyện trong một nhánh.
+
+use std::collections::HashMap;
+
+use rusqlite::{Connection, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use ts_rs::TS;
+
+use super::{
+    storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
+    structure::{Change, move_recorded, publish_move, record_changes},
+};
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
+    },
+    foundation::n1_vault::{
+        object_registry::create_object,
+        storage::{DbFile, Vault},
+    },
+};
+
+/// Chương và số tính trong Truyện, kể cả khi danh sách chỉ lấy một Quyển.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Chapter {
+    pub chapter_id: ChapterId,
+    pub volume_id: Option<VolumeId>,
+    pub title: String,
+    pub kind_id: String,
+    pub position: Option<i64>,
+    pub chapter_no: Option<i64>,
+    pub sort_key: String,
+}
+
+/// Lệnh tạo Chương chính ở cuối Truyện, có thể thuộc một Quyển.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterCreateReq {
+    pub op_id: OpId,
+    pub story_id: StoryId,
+    pub context_id: Option<ContextId>,
+    pub volume_id: Option<VolumeId>,
+}
+
+/// Định danh Chương đã tạo, giữ nguyên khi gửi lại.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterCreateRes {
+    pub chapter_id: ChapterId,
+}
+
+/// Chọn Truyện hoặc Quyển để đọc Chương. Ngữ cảnh trống chọn nhánh chính.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterListReq {
+    pub story_id: StoryId,
+    pub context_id: Option<ContextId>,
+    pub volume_id: Option<VolumeId>,
+}
+
+/// Các Chương theo thứ tự kể của nhánh.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterListRes {
+    pub chapters: Vec<Chapter>,
+}
+
+/// Dời một Chương trong nhánh, trước Chương làm mốc hoặc xuống cuối khi không có mốc.
+/// Quyển đích trống đưa Chương ra cấp Truyện.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterMoveReq {
+    pub op_id: OpId,
+    pub story_id: StoryId,
+    pub context_id: Option<ContextId>,
+    pub chapter_id: ChapterId,
+    pub volume_id: Option<VolumeId>,
+    pub before_chapter_id: Option<ChapterId>,
+}
+
+/// Định danh Chương đã dời, giữ nguyên khi gửi lại.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterMoveRes {
+    pub chapter_id: ChapterId,
+}
+
+/// Thêm Chương chính sau Chương cuối trong nhánh, kể cả khi thêm vào một Quyển trước đó.
+/// Trả `notfound.*` hoặc `input.invalid` nếu đích không hợp lệ.
+pub fn lib_chapter_create(
+    vault: &Vault,
+    req: LibChapterCreateReq,
+    now: UtcMs,
+) -> Result<LibChapterCreateRes, AppError> {
+    let chapter_id = ChapterId(req.op_id.0);
+    vault.write(DbFile::Workspace, |tx| {
+        if !creation_recorded(tx, req.op_id, "chapter", req.story_id)? {
+            let context_id = story_context(tx, req.story_id, req.context_id)?;
+            if let Some(volume_id) = req.volume_id {
+                require_volume(tx, req.story_id, volume_id)?;
+            }
+            let previous_key = previous_key(tx, context_id, None, None)?;
+            let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+            create_object(tx, chapter_id.0, "chapter", Some(req.story_id.0), now)?;
+            tx.execute(
+                "INSERT INTO chapters (chapter_id, story_id, title, created_utc_ms)
+                 VALUES (?1, ?2, '', ?3)",
+                params![chapter_id.to_bytes(), req.story_id.to_bytes(), now],
+            )?;
+            tx.execute(
+                "INSERT INTO chapter_placements (context_id, chapter_id, story_id, volume_id, sort_key)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![
+                    context_id.to_bytes(),
+                    chapter_id.to_bytes(),
+                    req.story_id.to_bytes(),
+                    req.volume_id.map(|id| id.to_bytes()),
+                    sort_key
+                ],
+            )?;
+        }
+        Ok(LibChapterCreateRes { chapter_id })
+    })
+}
+
+/// Đọc số kể và số Chương trên toàn Truyện trước khi lọc Quyển.
+/// Trả `notfound.*` hoặc `input.invalid` nếu đích không hợp lệ.
+pub fn lib_chapter_list(
+    vault: &Vault,
+    req: LibChapterListReq,
+) -> Result<LibChapterListRes, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let context_id = story_context(conn, req.story_id, req.context_id)?;
+        let mut chapters = read_chapters(conn, context_id)?;
+        if let Some(volume_id) = req.volume_id {
+            require_volume(conn, req.story_id, volume_id)?;
+            chapters.retain(|chapter| chapter.volume_id == Some(volume_id));
+        }
+        Ok(LibChapterListRes { chapters })
+    })
+}
+
+/// Dời một Chương, giữ ID và ghi vị trí cùng số Chương đã đổi trong giao dịch.
+/// Trả `notfound.*` nếu mục không ở trong mạch, `input.invalid` nếu đích sai,
+/// hoặc `conflict.state` khi mã lượt đã dùng cho việc khác.
+pub fn lib_chapter_move(
+    vault: &Vault,
+    req: LibChapterMoveReq,
+    now: UtcMs,
+) -> Result<LibChapterMoveRes, AppError> {
+    let res = LibChapterMoveRes {
+        chapter_id: req.chapter_id,
+    };
+    vault.write(DbFile::Workspace, |tx| {
+        if move_recorded(tx, req.op_id, req.chapter_id.0)? {
+            return Ok(res);
+        }
+        let context_id = story_context(tx, req.story_id, req.context_id)?;
+        if let Some(volume_id) = req.volume_id {
+            require_volume(tx, req.story_id, volume_id)?;
+        }
+        if req.before_chapter_id == Some(req.chapter_id) {
+            return Err(
+                AppError::new("input.invalid").with_detail("Chapter cannot be its own anchor")
+            );
+        }
+        let before = read_chapters(tx, context_id)?;
+        let moved_before = find_chapter(tx, &before, req.chapter_id)?;
+        let next = req
+            .before_chapter_id
+            .map(|id| find_chapter(tx, &before, id))
+            .transpose()?
+            .map(|chapter| chapter.sort_key.as_str());
+        // Giữ cả khóa của mục đang lưu trữ để lần khôi phục vẫn có vị trí cũ.
+        let previous = previous_key(tx, context_id, Some(req.chapter_id), next)?;
+        let sort_key = sort_key_between(previous.as_deref(), next)?;
+        tx.execute(
+            "UPDATE chapter_placements SET volume_id = ?3, sort_key = ?4
+             WHERE context_id = ?1 AND chapter_id = ?2",
+            params![
+                context_id.to_bytes(),
+                req.chapter_id.to_bytes(),
+                req.volume_id.map(|id| id.to_bytes()),
+                sort_key
+            ],
+        )?;
+        let after = read_chapters(tx, context_id)?;
+        let moved_after = find_chapter(tx, &after, req.chapter_id)?;
+        let target = chapter_change(context_id, moved_before, moved_after);
+        publish_move(tx, req.op_id, req.story_id, Some(context_id), &target, now)?;
+
+        let after_by_id: HashMap<_, _> = after
+            .iter()
+            .map(|chapter| (chapter.chapter_id, chapter))
+            .collect();
+        let mut changes = vec![target];
+        for old in before
+            .iter()
+            .filter(|chapter| chapter.chapter_id != req.chapter_id)
+        {
+            if let Some(new) = after_by_id.get(&old.chapter_id)
+                && (old.chapter_no != new.chapter_no || old.position != new.position)
+            {
+                changes.push(chapter_change(context_id, old, new));
+            }
+        }
+        record_changes(tx, req.op_id, context_id, "move", &changes, now)?;
+        Ok(res)
+    })
+}
+
+fn find_chapter<'a>(
+    conn: &Connection,
+    chapters: &'a [Chapter],
+    id: ChapterId,
+) -> Result<&'a Chapter, AppError> {
+    if let Some(chapter) = chapters.iter().find(|chapter| chapter.chapter_id == id) {
+        return Ok(chapter);
+    }
+    require_active(conn, id.0, "chapter")?;
+    Err(AppError::new("notfound.object").with_detail("Chapter is not placed in this context"))
+}
+
+fn chapter_change(context_id: ContextId, before: &Chapter, after: &Chapter) -> Change {
+    Change {
+        object_id: before.chapter_id.0,
+        kind: "chapter",
+        before: Some(chapter_snapshot(context_id, before)),
+        after: Some(chapter_snapshot(context_id, after)),
+    }
+}
+
+fn chapter_snapshot(context_id: ContextId, chapter: &Chapter) -> Value {
+    json!({
+        "context_id": context_id,
+        "volume_id": chapter.volume_id,
+        "sort_key": chapter.sort_key,
+        "position": chapter.position,
+        "chapter_no": chapter.chapter_no,
+    })
+}
+
+fn previous_key(
+    conn: &Connection,
+    context_id: ContextId,
+    excluded: Option<ChapterId>,
+    upper: Option<&str>,
+) -> Result<Option<String>, AppError> {
+    Ok(conn.query_row(
+        "SELECT MAX(sort_key) FROM chapter_placements
+         WHERE context_id = ?1 AND chapter_id IS NOT ?2 AND (?3 IS NULL OR sort_key < ?3)",
+        params![
+            context_id.to_bytes(),
+            excluded.map(|id| id.to_bytes()),
+            upper
+        ],
+        |row| row.get(0),
+    )?)
+}
+
+pub(super) fn read_chapters(
+    conn: &Connection,
+    context_id: ContextId,
+) -> Result<Vec<Chapter>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT c.chapter_id, p.volume_id, c.title, c.kind_id, p.sort_key,
+                CASE WHEN k.counts_in_order THEN COUNT(*) FILTER (WHERE k.counts_in_order) OVER story END,
+                CASE k.numbering
+                  WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
+                  WHEN 'own_seq' THEN COUNT(*) OVER kind
+                END
+         FROM chapter_placements p
+         JOIN chapters c ON c.chapter_id = p.chapter_id
+         JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
+         JOIN objects o ON o.object_id = c.chapter_id
+         LEFT JOIN volumes v ON v.volume_id = p.volume_id
+         LEFT JOIN objects vo ON vo.object_id = v.volume_id
+         WHERE p.context_id = ?1 AND c.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
+           AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))
+         WINDOW story AS (ORDER BY p.sort_key, c.chapter_id), kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key, c.chapter_id)
+         ORDER BY p.sort_key, c.chapter_id",
+    )?;
+    Ok(stmt
+        .query_map([context_id.to_bytes()], |row| {
+            Ok(Chapter {
+                chapter_id: ChapterId::from_bytes(row.get(0)?),
+                volume_id: row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
+                title: row.get(2)?,
+                kind_id: row.get(3)?,
+                sort_key: row.get(4)?,
+                position: row.get(5)?,
+                chapter_no: row.get(6)?,
+            })
+        })?
+        .collect::<Result<_, _>>()?)
+}
