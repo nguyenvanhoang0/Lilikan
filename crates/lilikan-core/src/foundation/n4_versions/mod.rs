@@ -1,4 +1,201 @@
-//! N4 · Phiên bản và nhánh.
-//!
-//! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+//! N4 · Blob nội dung, revision bất biến và đầu bản văn theo ngữ cảnh.
+
+mod content;
+
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
+use serde_json::Value;
+use uuid::Uuid;
+
+use super::n1_vault::object_registry::create_object;
+use crate::common::{
+    UtcMs,
+    error::AppError,
+    id::{ContextId, DocId},
+};
+
+pub(super) use content::{ContentBlob, read_content};
+
+/// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
+pub(super) struct Revision {
+    pub(super) context_id: ContextId,
+    pub(super) doc_id: DocId,
+    pub(super) version_id: Uuid,
+    pub(super) revision_id: Uuid,
+    pub(super) parent_revision_id: Option<Uuid>,
+    pub(super) content_key: String,
+    pub(super) save_kind: String,
+}
+
+/// Tạo v1, revision trắng, tip và head trong giao dịch tạo Doc. Bản trắng chưa tính là lần ghi nội dung.
+pub(super) fn initialize(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    doc_id: DocId,
+    scope_id: Uuid,
+    content: Value,
+    now: UtcMs,
+) -> Result<Revision, AppError> {
+    let blob = ContentBlob::from_content(content)?;
+    let revision = Revision {
+        context_id,
+        doc_id,
+        version_id: Uuid::new_v4(),
+        revision_id: Uuid::new_v4(),
+        parent_revision_id: None,
+        content_key: blob.key().to_owned(),
+        save_kind: "manual".to_owned(),
+    };
+    create_object(tx, revision.version_id, "doc_version", Some(scope_id), now)?;
+    tx.execute(
+        "INSERT INTO doc_versions (version_id, doc_id, version_no, created_utc_ms)
+         VALUES (?1, ?2, 1, ?3)",
+        params![revision.version_id.as_bytes(), doc_id.to_bytes(), now],
+    )?;
+    blob.store(tx)?;
+    insert_revision(tx, &revision, false, now)?;
+    tx.execute(
+        "INSERT INTO doc_version_tips (context_id, doc_id, version_id, revision_id)
+         VALUES (?1, ?2, ?3, ?4)",
+        params![
+            context_id.to_bytes(),
+            doc_id.to_bytes(),
+            revision.version_id.as_bytes(),
+            revision.revision_id.as_bytes(),
+        ],
+    )?;
+    tx.execute(
+        "INSERT INTO doc_heads (context_id, doc_id, main_version_id, working_revision_id)
+         VALUES (?1, ?2, ?3, ?4)",
+        params![
+            context_id.to_bytes(),
+            doc_id.to_bytes(),
+            revision.version_id.as_bytes(),
+            revision.revision_id.as_bytes(),
+        ],
+    )?;
+    Ok(revision)
+}
+
+/// Đọc mốc làm việc của Doc trong ảnh chụp của bên gọi. Trả `notfound.object` nếu đích không có đầu.
+pub(super) fn read_working_revision(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<Revision, AppError> {
+    conn.query_row(
+        "SELECT h.context_id, r.doc_id, r.version_id, r.revision_id,
+                r.parent_revision_id, r.content_key, r.save_kind
+         FROM doc_heads AS h
+         JOIN doc_revisions AS r
+           ON r.doc_id = h.doc_id AND r.revision_id = h.working_revision_id
+         WHERE h.context_id = ?1 AND h.doc_id = ?2",
+        params![context_id.to_bytes(), doc_id.to_bytes()],
+        revision_from_row,
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
+}
+
+/// Đọc mốc đã ghi bằng ID để đối chiếu khi gửi lại một lệnh lưu.
+pub(super) fn find_revision(
+    conn: &Connection,
+    revision_id: Uuid,
+) -> Result<Option<Revision>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT context_id, doc_id, version_id, revision_id,
+                    parent_revision_id, content_key, save_kind
+             FROM doc_revisions WHERE revision_id = ?1",
+            [revision_id.as_bytes()],
+            revision_from_row,
+        )
+        .optional()?)
+}
+
+/// Ghi mốc mới sau khi bên gọi đã đối chiếu quyền và đầu làm việc trong cùng giao dịch.
+/// Tip đi theo phiên bản đang sửa, còn bản chính chỉ đổi khi bật chọn tự động.
+pub(super) fn write_revision(
+    tx: &Transaction<'_>,
+    current: &Revision,
+    revision_id: Uuid,
+    content: &ContentBlob,
+    save_kind: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let revision = Revision {
+        context_id: current.context_id,
+        doc_id: current.doc_id,
+        version_id: current.version_id,
+        revision_id,
+        parent_revision_id: Some(current.revision_id),
+        content_key: content.key().to_owned(),
+        save_kind: save_kind.to_owned(),
+    };
+    content.store(tx)?;
+    insert_revision(tx, &revision, true, now)?;
+    let tip_count = tx.execute(
+        "UPDATE doc_version_tips SET revision_id = ?4
+         WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
+        params![
+            revision.context_id.to_bytes(),
+            revision.doc_id.to_bytes(),
+            revision.version_id.as_bytes(),
+            revision_id.as_bytes(),
+        ],
+    )?;
+    if tip_count != 1 {
+        return Err(AppError::new("db.integrity").with_detail("Missing working version tip"));
+    }
+    tx.execute(
+        "UPDATE doc_heads
+         SET main_version_id = CASE WHEN main_auto = 1 THEN ?3 ELSE main_version_id END,
+             working_revision_id = ?4,
+             last_content_write_utc_ms = ?5
+         WHERE context_id = ?1 AND doc_id = ?2",
+        params![
+            revision.context_id.to_bytes(),
+            revision.doc_id.to_bytes(),
+            revision.version_id.as_bytes(),
+            revision_id.as_bytes(),
+            now,
+        ],
+    )?;
+    Ok(())
+}
+
+fn insert_revision(
+    tx: &Transaction<'_>,
+    revision: &Revision,
+    is_content_write: bool,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO doc_revisions (revision_id, doc_id, version_id, context_id, content_key,
+                                    parent_revision_id, save_kind, is_content_write, saved_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![
+            revision.revision_id.as_bytes(),
+            revision.doc_id.to_bytes(),
+            revision.version_id.as_bytes(),
+            revision.context_id.to_bytes(),
+            revision.content_key,
+            revision.parent_revision_id.as_ref().map(Uuid::as_bytes),
+            revision.save_kind,
+            is_content_write,
+            now,
+        ],
+    )?;
+    Ok(())
+}
+
+fn revision_from_row(row: &Row<'_>) -> rusqlite::Result<Revision> {
+    Ok(Revision {
+        context_id: ContextId::from_bytes(row.get(0)?),
+        doc_id: DocId::from_bytes(row.get(1)?),
+        version_id: Uuid::from_bytes(row.get(2)?),
+        revision_id: Uuid::from_bytes(row.get(3)?),
+        parent_revision_id: row.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
+        content_key: row.get(5)?,
+        save_kind: row.get(6)?,
+    })
+}

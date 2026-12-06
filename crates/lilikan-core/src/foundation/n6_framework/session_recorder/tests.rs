@@ -551,6 +551,7 @@ fn review_disabled_gap_survives_reopening_an_empty_journal() {
     assert_eq!(gaps.len(), 1);
     assert_eq!(gaps[0].start_utc_ms, start);
     assert_eq!(gaps[0].end_utc_ms, Some(start + 2_000));
+    assert!(!gaps[0].end_estimated);
     assert_eq!(gaps[0].tz_offset_min, OFFSET_MIN);
     assert_eq!(
         disabled.scalar::<i64>(
@@ -647,6 +648,7 @@ fn unmeasured_gaps_keep_one_open_row_per_scope() {
         assert_eq!(gaps[0].gap_id, gap_id);
         assert_eq!(gaps[0].start_utc_ms, started);
         assert_eq!(gaps[0].end_utc_ms, None);
+        assert!(!gaps[0].end_estimated);
     }
     assert_eq!(
         journal.scalar::<i64>("SELECT sum(added) FROM act_counts"),
@@ -690,6 +692,7 @@ fn review_close_ends_all_gaps_at_the_monotonic_observation() {
         assert_eq!(gaps.len(), 1);
         assert_eq!(gaps[0].gap_id, gap_id);
         assert_eq!(gaps[0].end_utc_ms, Some(start + 2 * MINUTE_MS));
+        assert!(!gaps[0].end_estimated);
     }
 }
 
@@ -767,9 +770,8 @@ fn review_gap_can_end_in_the_millisecond_it_started() {
 }
 
 #[test]
-#[ignore = "P-C03: waiting for the durable gap checkpoint and estimate representation"]
 fn review_interrupted_gap_closes_at_the_last_durable_observation() {
-    // Nghiệm thu P-C03: phục hồi khoảng bị ngắt theo mốc ghi bền cuối.
+    // Nghiệm thu P-C07: mốc ghi bền cuối có thể đến từ lô chỉ có khoảng đang mở.
     let mut journal = Journal::new();
     let scope = RecordingScope::Library(LibraryId::new());
     let start = UTC_MIDNIGHT + 10 * HOUR_MS;
@@ -780,6 +782,7 @@ fn review_interrupted_gap_closes_at_the_last_durable_observation() {
     let gap_id = {
         let mut recorder = journal.recorder();
         recorder.observe_recording_setting(disabled_at(start), scope);
+        recorder.flush().unwrap();
         recorder.tick(disabled_at(start + 2 * MINUTE_MS));
         recorder.flush().unwrap();
         let gap_id = recorder.unmeasured_gaps(scope).unwrap()[0].gap_id;
@@ -789,10 +792,116 @@ fn review_interrupted_gap_closes_at_the_last_durable_observation() {
 
     drop(journal.vault.take());
     journal.vault = Some(Vault::open(&journal.path).unwrap());
-    let gaps = journal.recorder().unmeasured_gaps(scope).unwrap();
+    let mut recorder = journal.recorder();
+    let gaps = recorder.unmeasured_gaps(scope).unwrap();
     assert_eq!(gaps.len(), 1);
     assert_eq!(gaps[0].gap_id, gap_id);
     assert_eq!(gaps[0].end_utc_ms, Some(start + 2 * MINUTE_MS));
+    assert!(gaps[0].end_estimated);
+
+    // Tín hiệu đầu tiên khi mở lại cho biết phạm vi vẫn tắt ghi.
+    let reopened_at = start + HOUR_MS;
+    recorder.observe_recording_setting(disabled_at(reopened_at), scope);
+    recorder.flush().unwrap();
+    let gaps = recorder.unmeasured_gaps(scope).unwrap();
+    assert_eq!(gaps.len(), 2);
+    assert_eq!(gaps[0].gap_id, gap_id);
+    assert_ne!(gaps[1].gap_id, gap_id);
+    assert_eq!(gaps[1].start_utc_ms, reopened_at);
+    assert_eq!(gaps[1].end_utc_ms, None);
+    assert!(!gaps[1].end_estimated);
+}
+
+#[test]
+fn interrupted_gap_closes_at_start_when_only_start_is_durable() {
+    // Nghiệm thu P-C07: trước lần ghi mốc tiếp theo, chỉ có mốc đầu để phục hồi.
+    let mut journal = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
+    let legacy_scope = RecordingScope::Story(StoryId::new());
+    let unflushed_scope = RecordingScope::Volume(VolumeId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let disabled = Observation {
+        recording_enabled: false,
+        ..at(start)
+    };
+    {
+        let mut recorder = journal.recorder();
+        recorder.observe_recording_setting(disabled, scope);
+        recorder.observe_recording_setting(disabled, legacy_scope);
+        recorder.flush().unwrap();
+        // Hàng mở từ migration 0002 có mốc quan sát NULL sau khi thêm cột.
+        journal.execute(
+            "UPDATE act_unmeasured SET last_seen_utc_ms = NULL WHERE scope_kind = 'story'",
+        );
+        let later = Observation {
+            recording_enabled: false,
+            ..at(start + MINUTE_MS)
+        };
+        recorder.tick(later);
+        recorder.observe_recording_setting(later, unflushed_scope);
+    }
+
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let recorder = journal.recorder();
+    for scope in [scope, legacy_scope] {
+        let gaps = recorder.unmeasured_gaps(scope).unwrap();
+        assert_eq!(gaps.len(), 1);
+        assert_eq!(gaps[0].start_utc_ms, start);
+        assert_eq!(gaps[0].end_utc_ms, Some(start));
+        assert!(gaps[0].end_estimated);
+    }
+    assert!(
+        recorder
+            .unmeasured_gaps(unflushed_scope)
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn interrupted_gap_recovers_monotonic_time_after_clock_rollback() {
+    // Nghiệm thu P-C07: đồng hồ lịch lùi và lô thất bại không đổi mốc bền cuối.
+    let mut journal = Journal::new();
+    let scope = RecordingScope::Library(LibraryId::new());
+    let start = UTC_MIDNIGHT + 10 * HOUR_MS;
+    let disabled = Observation {
+        recording_enabled: false,
+        ..at(start)
+    };
+    {
+        let mut recorder = journal.recorder();
+        recorder.tick(disabled);
+        recorder.observe_recording_setting(disabled, scope);
+        recorder.flush().unwrap();
+
+        let rolled_back = Observation {
+            utc_ms: start - HOUR_MS,
+            monotonic_ms: disabled.monotonic_ms + 2 * MINUTE_MS,
+            ..disabled
+        };
+        recorder.tick(rolled_back);
+        recorder.flush().unwrap();
+
+        journal.execute(
+            "CREATE TEMP TRIGGER reject_gap_checkpoint BEFORE UPDATE ON act_unmeasured
+             BEGIN SELECT raise(ABORT, 'reject gap checkpoint'); END;",
+        );
+        recorder.tick(Observation {
+            utc_ms: rolled_back.utc_ms + MINUTE_MS,
+            monotonic_ms: rolled_back.monotonic_ms + MINUTE_MS,
+            ..rolled_back
+        });
+        assert_eq!(recorder.flush().unwrap_err().code, "db.integrity");
+    }
+
+    drop(journal.vault.take());
+    journal.vault = Some(Vault::open(&journal.path).unwrap());
+    let gaps = journal.recorder().unmeasured_gaps(scope).unwrap();
+    assert_eq!(gaps.len(), 1);
+    assert_eq!(gaps[0].start_utc_ms, start);
+    assert_eq!(gaps[0].end_utc_ms, Some(start + 2 * MINUTE_MS));
+    assert!(gaps[0].end_estimated);
 }
 
 #[test]
