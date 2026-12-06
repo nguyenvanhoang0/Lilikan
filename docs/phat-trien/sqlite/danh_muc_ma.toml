@@ -234,6 +234,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 # scope_settings.setting_key (Thư viện → Truyện → Quyển, thiếu là kế thừa). kieu: bool, enum, string, uuid, int
 "lang.default" = { chu = "n3", kieu = "string", mac_dinh = "vi", ten = "Ngôn ngữ mặc định của Doc mới (BCP 47)" }
 "ver.main_auto" = { chu = "n4", kieu = "bool", mac_dinh = true, ten = "Bản chính tự động theo lần ghi nội dung mới nhất" }
+"cfg.defaults_version" = { chu = "n6", kieu = "int", mac_dinh = 0, ten = "Số lần đổi mặc định Truyện mới (nội bộ, chỉ ở Thư viện, không hiện trong cài đặt)" }
 "check.background" = { chu = "n6", kieu = "enum", mac_dinh = "gradual", chon = ["gradual", "selected", "changes_only", "off"], ten = "Cách rà khi bật Nâng cao" }
 "wiki.suggest" = { chu = "m02_wiki", kieu = "enum", mac_dinh = "queue", chon = ["off", "inline", "queue"], ten = "Gợi ý Wiki từ bản văn" }
 "wiki.review_after_chapter" = { chu = "m02_wiki", kieu = "bool", mac_dinh = true, ten = "Mở Duyệt Wiki khi xong Chương" }

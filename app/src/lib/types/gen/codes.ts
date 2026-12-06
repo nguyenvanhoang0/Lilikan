@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 54d88f37235bfdbb5cb2460d7245ecbe711a5a5a811f32080b0030c4100accb1
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 899c0b9dd13ac0375997d8d131ff85053962ab3b56c61421384c9a349cc903bf
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 c283a5ddddf3ebc9220daa939ff868896405586adf5469fe709d3137a4667275
 
 export const KIND = {
@@ -113,6 +113,7 @@ export const SETTING_KEY = {
   },
   "scope": {
     "cal.default_calendar": "cal.default_calendar",
+    "cfg.defaults_version": "cfg.defaults_version",
     "check.background": "check.background",
     "lang.default": "lang.default",
     "prop.hide_orphans_on_delete": "prop.hide_orphans_on_delete",
