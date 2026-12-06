@@ -6,6 +6,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import { foldVi } from "../../text/fold-vi";
   import Floating from "./Floating.svelte";
   import { FILTER_MIN_OPTIONS, type ChoiceOption } from "./choice";
   import {
@@ -43,12 +44,14 @@
 
   const filterable = $derived(options.length >= FILTER_MIN_OPTIONS);
   const selected = $derived(options.find((option) => option.value === value));
-  // Lọc không phân biệt hoa thường; có phân biệt dấu (xem câu hỏi ở Bàn giao P-B07).
+  // Lọc và nhảy chữ đầu không phân biệt hoa thường, không phân biệt dấu: so trên chữ đã qua `foldVi`
+  // (bo_dau.py v1; phiếu P-B09). Gõ `chuong` khớp `Chương`, `d` khớp `Đoạn`.
+  const foldedLabels = $derived(options.map((option) => foldVi(option.label)));
   const visible = $derived.by(() => {
-    const needle = query.trim().toLocaleLowerCase("vi");
+    const needle = foldVi(query.trim());
     if (!needle) return options;
-    return options.filter((option) =>
-      option.label.toLocaleLowerCase("vi").includes(needle),
+    return options.filter((_, index) =>
+      (foldedLabels[index] ?? "").includes(needle),
     );
   });
   const activeOption = $derived(visible[active]);
@@ -120,9 +123,9 @@
       event.preventDefault();
       moveTo(
         nextByInitial(
-          visible.map((option) => option.label),
+          visible.map((option) => foldVi(option.label)),
           active,
-          event.key,
+          foldVi(event.key),
         ),
       );
     }
@@ -142,13 +145,7 @@
       // Gõ chữ khi đang đóng: mở và nhảy tới mục đầu khớp.
       event.preventDefault();
       void show().then(() =>
-        moveTo(
-          nextByInitial(
-            options.map((option) => option.label),
-            active,
-            event.key,
-          ),
-        ),
+        moveTo(nextByInitial(foldedLabels, active, foldVi(event.key))),
       );
     }
   }
