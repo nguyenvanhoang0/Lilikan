@@ -53,6 +53,8 @@ fn opens_blank_chapter_doc_and_replays_across_reopen() {
                     doc_id: created.doc_id,
                 },
                 pane_id: "main-pane".to_owned(),
+                is_main_pane: false,
+                workspace_key: None,
             })
             .unwrap()
     };
