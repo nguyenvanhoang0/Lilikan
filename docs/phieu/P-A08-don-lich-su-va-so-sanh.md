@@ -31,6 +31,9 @@ Giữ theo `tham_so [lich_su]`: `moc_ky_thuat_so_luong` trong `moc_ky_thuat_cua_
 - [ ] Chọn mốc giữ theo từng tầng
 - [ ] Ngân sách byte và xóa blob mồ côi
 - [ ] `ver_compare` theo đoạn
+- [ ] Thêm 06/12 (duyệt P-A05, [Xử lý duyệt đợt 4](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-4-2026-12-06.md) mục 4): `ver_create` phát `version.created`; khôi phục đổi nội dung phát `doc.saved`
+- [ ] Thêm 06/12: dọn không xóa revision mới nhất có `is_content_write = 1` của mỗi Doc và nhánh
+- [ ] Thêm 06/12: khôi phục gọi ca dùng của N3 trong cùng giao dịch để cập nhật quyền sửa khung và `docs.updated_utc_ms`
 
 ## Nghiệm thu
 

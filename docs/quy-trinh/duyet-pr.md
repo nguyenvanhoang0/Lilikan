@@ -50,6 +50,8 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 7. Phân mức và các vòng duyệt
 
+**Không duyệt khi chưa có commit mới.** Từ vòng 2, người duyệt `git fetch` rồi so commit đã duyệt vòng trước với đầu nhánh. Diff rỗng (người làm chưa đẩy bản sửa) thì không viết báo cáo và không tính là một vòng; chỉ ghi một dòng "Chưa có bản sửa" nếu cần (thêm 06/12 sau PR #61).
+
 **Không duyệt PR nháp.** PR ở trạng thái nháp (`draft`) chưa vào vòng duyệt: người duyệt không viết báo cáo, không ghi lỗi Chặn cho phần chưa làm. Vòng 1 bắt đầu khi PR chuyển sang sẵn sàng duyệt. Ngoại lệ: người làm ghi rõ trong PR cần xem trước một phần cụ thể; khi đó chỉ góp ý phần đó và không tính là vòng duyệt (thêm 06/12 sau PR #58).
 
 ### Mức góp ý
