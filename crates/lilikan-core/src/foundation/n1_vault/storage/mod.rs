@@ -1,14 +1,18 @@
 //! Mở tệp SQLite của bản làm việc và tệp dữ liệu theo máy.
 
 use std::cell::Cell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 use std::{fs, io};
 
-use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior, ffi};
+use rusqlite::{
+    Connection, ErrorCode, MAIN_DB, OpenFlags, Transaction, TransactionBehavior, TransactionState,
+    ffi,
+};
+use uuid::Uuid;
 
 use crate::common::error::AppError;
 
@@ -73,11 +77,26 @@ pub struct Vault {
 
 struct VaultStorage {
     directory: PathBuf,
+    active_jobs: Mutex<HashSet<Uuid>>,
     workspace: Writer,
     journal: Writer,
     index: Writer,
     // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
     _slot: Arc<VaultSlot>,
+}
+
+pub(super) struct JobClaim<'a> {
+    active_jobs: &'a Mutex<HashSet<Uuid>>,
+    job_id: Uuid,
+}
+
+impl Drop for JobClaim<'_> {
+    fn drop(&mut self) {
+        self.active_jobs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&self.job_id);
+    }
 }
 
 impl Vault {
@@ -112,9 +131,53 @@ impl Vault {
             index: open(DbFile::Index)?,
             directory,
             _slot: Arc::clone(&slot),
+            active_jobs: Mutex::default(),
         });
         *opened = Arc::downgrade(&storage);
         Ok(Self { storage })
+    }
+
+    /// Đường dẫn kho đã chuẩn hóa tại lúc mở.
+    pub(super) fn directory(&self) -> &Path {
+        &self.storage.directory
+    }
+
+    /// Chặn giao dịch sai đích bằng `conflict.state` trước khi công bố tệp cho Workspace.
+    pub(super) fn require_workspace_write(&self, tx: &Transaction<'_>) -> Result<(), AppError> {
+        let workspace = self.directory().join(DbFile::Workspace.name());
+        // Giữ nguyên byte tên tệp trên Unix. Khi cách viết đường dẫn khác nhau,
+        // chuẩn hóa đường dẫn của SQLite như lúc mở kho, kể cả tiền tố trên Windows.
+        let filename: Vec<u8> = tx.query_row(
+            "SELECT CAST(file AS BLOB) FROM pragma_database_list WHERE name = 'main'",
+            [],
+            |row| row.get(0),
+        )?;
+        let same_file = filename == workspace.as_os_str().as_encoded_bytes()
+            || std::str::from_utf8(&filename)
+                .ok()
+                .and_then(|path| Path::new(path).canonicalize().ok())
+                .is_some_and(|path| path == workspace);
+        if !same_file || tx.transaction_state(Some(MAIN_DB))? != TransactionState::Write {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Asset publication requires a write transaction for this workspace"));
+        }
+        Ok(())
+    }
+
+    /// Giữ một lượt chạy cho mỗi việc trong tiến trình (MHT-05).
+    /// Trả `conflict.state` nếu việc đang có lượt chạy.
+    pub(super) fn claim_job(&self, job_id: Uuid) -> Result<JobClaim<'_>, AppError> {
+        let active_jobs = &self.storage.active_jobs;
+        let mut jobs = active_jobs.lock().map_err(|error| {
+            AppError::new("internal.bug").with_detail(format!("Active job lock: {error}"))
+        })?;
+        if !jobs.insert(job_id) {
+            return Err(AppError::new("conflict.state").with_detail("Job already running"));
+        }
+        Ok(JobClaim {
+            active_jobs,
+            job_id,
+        })
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.

@@ -7,9 +7,11 @@ use uuid::Uuid;
 
 use super::*;
 
+mod assets;
 mod concurrency;
 mod core_events;
 mod interruption;
+mod jobs;
 mod machine;
 mod migrations;
 mod object_lifecycle;
