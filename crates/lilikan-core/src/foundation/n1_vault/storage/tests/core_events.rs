@@ -88,8 +88,12 @@ fn rejects_event_payloads_that_do_not_match_the_schema() {
     let doc = DocId::new();
     for invalid in [
         json!([]),
-        json!({"op_id": "missing-hyphens"}),
+        json!({"module": 1}),
+        json!({"op_id": "00000000000000000000000000000001"}),
+        json!({"revision_id": "00000000-0000-0000-0000-00000000000A"}),
+        json!({"job_id": 1}),
         json!({"level": null}),
+        json!({"level": "unknown"}),
         json!({"items": {}}),
     ] {
         let error = vault

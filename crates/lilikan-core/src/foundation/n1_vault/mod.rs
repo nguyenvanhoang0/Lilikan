@@ -6,3 +6,7 @@ pub mod archive;
 pub mod core_events;
 pub mod object_registry;
 pub mod storage;
+
+mod catalog {
+    include!(concat!(env!("OUT_DIR"), "/vault_catalog.rs"));
+}

@@ -18,6 +18,8 @@ mod writer;
 use writer::Writer;
 
 #[cfg(test)]
+mod defaults;
+#[cfg(test)]
 mod tests;
 
 static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultStorage>>> = Mutex::new(BTreeMap::new());

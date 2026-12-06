@@ -35,14 +35,14 @@ Không có migration mới.
 ## Tiến độ
 
 - [x] Kiểm chế độ journal trước khi đổi (ca đỏ trước khi sửa)
-- [ ] Đọc TOML bằng crate `toml`
+- [x] Đọc TOML bằng crate `toml`
 - [ ] Giới hạn chờ khởi tạo kho theo từng đường dẫn để lượt mở kho khác vẫn tra được đối tượng đã mở ([PR #25, duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/25#pullrequestreview-6201716163))
 - [ ] Liệt kê các mục Nên sửa đã nhận và đã bỏ (kèm lý do) ở Bàn giao
 
 ## Nghiệm thu
 
 - [x] Tệp `usage` hoặc `workspace` có ID đúng ở chế độ `DELETE` có giao dịch dở: `io.unreadable`, SHA-256 tệp và tệp `-journal` không đổi
-- [ ] Đổi thứ tự khóa `gia_tri`/`don_vi` trong một mục TOML: kết quả không đổi
+- [x] Đổi thứ tự khóa `gia_tri`/`don_vi` trong một mục TOML: kết quả không đổi
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
