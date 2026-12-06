@@ -9,7 +9,7 @@ license = "UNLICENSED"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip", "unbounded_depth"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 ts-rs = { version = "12", features = ["uuid-impl", "serde-json-impl", "no-serde-warnings"] }
 thiserror = "2"
@@ -19,6 +19,9 @@ include_dir = "0.7"
 rusqlite = { version = "0.39", features = ["bundled"] }
 sha2 = "0.10"
 toml = { version = "1", default-features = false, features = ["parse", "serde"] }
+jsonschema = { version = "0.64", default-features = false }
+serde_stacker = "0.1"
+zstd = "0.13"
 
 # Quy ước mã (docs/quy-trinh/quy-uoc-ma.md §3): không unwrap/expect/panic ngoài bộ thử, không unsafe.
 # Crate nào cũng khai `[lints] workspace = true`. Ngoại lệ trong bộ thử ở clippy.toml.

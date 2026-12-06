@@ -1,0 +1,440 @@
+use std::fs;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::path::PathBuf;
+use std::time::Instant;
+
+use rusqlite::params;
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use super::{
+    DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocOpenRes, EdDocSaveReq, Editor, SaveKind,
+};
+use crate::common::id::{ContextId, LibraryId, OpId};
+use crate::foundation::n1_vault::{
+    object_registry::create_object,
+    storage::{DbFile, Vault},
+};
+
+const PANE: &str = "main-pane";
+const OTHER_PANE: &str = "side-pane";
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new() -> Self {
+        let path = std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn open(&self) -> Editor {
+        Editor::new(Vault::open(&self.0).unwrap())
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn setup() -> (TempDir, Editor, ContextId) {
+    let directory = TempDir::new();
+    let editor = directory.open();
+    let library = LibraryId::new();
+    let context = ContextId::new();
+    editor
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            create_object(tx, library.0, "library", None, 1)?;
+            tx.execute(
+                "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms) VALUES (?1, 'library', 1)",
+                [library.0.as_bytes()],
+            )?;
+            create_object(tx, context.0, "context", Some(library.0), 1)?;
+            tx.execute(
+                "INSERT INTO contexts (context_id, scope_id, context_kind, created_utc_ms)
+                 VALUES (?1, ?2, 'library', 1)",
+                params![context.0.as_bytes(), library.0.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    (directory, editor, context)
+}
+
+fn create_request(context_id: ContextId, op_id: OpId) -> EdDocCreateReq {
+    EdDocCreateReq {
+        op_id,
+        context_id,
+        title: "Bản văn".to_owned(),
+        doc_kind: DocKind::Prose,
+        language_tag: "vi".to_owned(),
+    }
+}
+
+fn create_doc(editor: &Editor, context_id: ContextId) -> DocTarget {
+    let req = create_request(context_id, OpId::new());
+    let doc_id = editor.ed_doc_create(req).unwrap().doc_id;
+    DocTarget { context_id, doc_id }
+}
+
+fn setup_editing() -> (TempDir, Editor, DocTarget, Uuid) {
+    let (directory, editor, context) = setup();
+    let target = create_doc(&editor, context);
+    let token = editor.acquire_edit_rights(target, PANE).unwrap();
+    (directory, editor, target, token)
+}
+
+fn opened(editor: &Editor, target: DocTarget) -> EdDocOpenRes {
+    editor
+        .ed_doc_open(EdDocOpenReq {
+            target,
+            pane_id: PANE.to_owned(),
+        })
+        .unwrap()
+}
+
+fn text_content(text: &str) -> Value {
+    json!({
+        "type": "doc",
+        "content": [{
+            "type": "paragraph",
+            "attrs": {"id": "paragraph-1"},
+            "content": [{"type": "text", "text": text, "marks": [{"type": "bold"}]}],
+        }],
+    })
+}
+
+fn assert_matches_content_schema(content: &Value) {
+    let schema: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/json/noi_dung.schema.json"
+    )))
+    .unwrap();
+    jsonschema::validator_for(&schema)
+        .unwrap()
+        .validate(content)
+        .unwrap();
+}
+
+fn save_request(
+    target: DocTarget,
+    edit_token: Uuid,
+    expected_rev: Uuid,
+    content: Value,
+) -> EdDocSaveReq {
+    EdDocSaveReq {
+        op_id: OpId::new(),
+        target,
+        pane_id: PANE.to_owned(),
+        edit_token,
+        expected_rev,
+        save_kind: SaveKind::Auto,
+        content,
+    }
+}
+
+fn save(
+    editor: &Editor,
+    target: DocTarget,
+    edit_token: Uuid,
+    expected_rev: Uuid,
+    content: Value,
+) -> Uuid {
+    editor
+        .ed_doc_save(save_request(target, edit_token, expected_rev, content))
+        .unwrap()
+        .revision_id
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct DocState {
+    blobs: i64,
+    revisions: i64,
+    saved_events: i64,
+    working: [u8; 16],
+    tip: [u8; 16],
+    last_content_write: Option<i64>,
+    is_content_write: bool,
+}
+
+fn doc_state(editor: &Editor, target: DocTarget) -> DocState {
+    editor
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT (SELECT COUNT(*) FROM content_blobs),
+                        (SELECT COUNT(*) FROM doc_revisions WHERE doc_id = ?2),
+                        (SELECT COUNT(*) FROM core_events
+                         WHERE event_kind = 'doc.saved' AND context_id = ?1 AND object_id = ?2),
+                        h.working_revision_id, tip.revision_id, h.last_content_write_utc_ms,
+                        r.is_content_write
+                 FROM doc_heads h
+                 JOIN doc_version_tips tip ON tip.context_id = h.context_id
+                     AND tip.doc_id = h.doc_id AND tip.version_id = h.main_version_id
+                 JOIN doc_revisions r ON r.revision_id = h.working_revision_id
+                 WHERE h.context_id = ?1 AND h.doc_id = ?2",
+                params![target.context_id.0.as_bytes(), target.doc_id.0.as_bytes()],
+                |row| {
+                    Ok(DocState {
+                        blobs: row.get(0)?,
+                        revisions: row.get(1)?,
+                        saved_events: row.get(2)?,
+                        working: row.get(3)?,
+                        tip: row.get(4)?,
+                        last_content_write: row.get(5)?,
+                        is_content_write: row.get(6)?,
+                    })
+                },
+            )?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-A04: mở bản trắng v1 hợp lệ, gửi lại yêu cầu tạo không nhân bản Doc.
+#[test]
+fn creates_one_blank_version_on_create_retry() {
+    let (_directory, editor, context_id) = setup();
+    let op_id = OpId::new();
+    let first = editor
+        .ed_doc_create(create_request(context_id, op_id))
+        .unwrap();
+    let retry = editor
+        .ed_doc_create(create_request(context_id, op_id))
+        .unwrap();
+    assert_eq!(first.doc_id, retry.doc_id);
+    let target = DocTarget {
+        context_id,
+        doc_id: first.doc_id,
+    };
+    let open = opened(&editor, target);
+    assert_matches_content_schema(&open.content);
+    let state = doc_state(&editor, target);
+    assert_eq!(state.working, *open.revision_id.as_bytes());
+    assert_eq!(state.tip, state.working);
+    assert_eq!(
+        (state.blobs, state.revisions, state.saved_events),
+        (1, 1, 0)
+    );
+    assert!(!state.is_content_write);
+    assert_eq!(state.last_content_write, None);
+    assert!(!open.can_edit);
+}
+
+// Nghiệm thu P-A04: lưu và mở lại nguyên Unicode tổ hợp, NFC và NFD cho hai blob.
+#[test]
+fn round_trips_unicode_without_normalizing() {
+    let (directory, editor, target, token) = setup_editing();
+    let blank = opened(&editor, target);
+    let composed = text_content("Tiếng 👩‍💻");
+    let decomposed = text_content("Tie\u{0302}\u{0301}ng 👩‍💻");
+    let first_rev = save(&editor, target, token, blank.revision_id, composed.clone());
+    assert_eq!(opened(&editor, target).content, composed);
+    let second_rev = save(&editor, target, token, first_rev, decomposed.clone());
+    assert_ne!(second_rev, first_rev);
+    assert_eq!(doc_state(&editor, target).blobs, 3);
+    drop(editor);
+
+    let editor = directory.open();
+    let reopened = opened(&editor, target);
+    assert_eq!(reopened.revision_id, second_rev);
+    assert_eq!(reopened.version_id, blank.version_id);
+    assert_eq!(reopened.content, decomposed);
+    assert_matches_content_schema(&reopened.content);
+}
+
+// Nghiệm thu P-A04: hai revision dùng chung blob; đổi thứ tự khóa không tạo revision.
+#[test]
+fn deduplicates_content_and_preserves_the_revision_on_no_op() {
+    let (_directory, editor, target, token) = setup_editing();
+    let seed = opened(&editor, target).revision_id;
+    let first: Value =
+        serde_json::from_str(r#"{"type":"doc","attrs":{"b":2,"a":1},"content":[]}"#).unwrap();
+    let reordered: Value =
+        serde_json::from_str(r#"{"content":[],"attrs":{"a":1,"b":2},"type":"doc"}"#).unwrap();
+    let saved_a = save(&editor, target, token, seed, first.clone());
+    let saved_b = save(&editor, target, token, saved_a, text_content("B"));
+    let restored_a = save(&editor, target, token, saved_b, first);
+    assert_ne!(saved_a, restored_a);
+    let before_no_op = doc_state(&editor, target);
+    assert_eq!(
+        (
+            before_no_op.blobs,
+            before_no_op.revisions,
+            before_no_op.saved_events
+        ),
+        (3, 4, 3)
+    );
+    assert_eq!(before_no_op.working, *restored_a.as_bytes());
+    assert_eq!(before_no_op.tip, before_no_op.working);
+    assert!(before_no_op.is_content_write);
+    assert!(before_no_op.last_content_write.is_some());
+    let no_op = save(&editor, target, token, restored_a, reordered.clone());
+    assert_eq!(no_op, restored_a);
+    assert_eq!(doc_state(&editor, target), before_no_op);
+    let open = opened(&editor, target);
+    assert_eq!(open.content, reordered);
+    assert_matches_content_schema(&open.content);
+}
+
+// Nghiệm thu P-A04: từ chối expected_rev cũ ngay cả khi nội dung đã khớp đầu mới.
+#[test]
+fn rejects_a_stale_revision_without_writing() {
+    let (_directory, editor, target, token) = setup_editing();
+    let initial_rev = opened(&editor, target).revision_id;
+    let content = text_content("Nội dung mới");
+    let committed = save(&editor, target, token, initial_rev, content.clone());
+    let before = doc_state(&editor, target);
+
+    for stale_content in [content.clone(), text_content("Nội dung cũ")] {
+        let error = editor
+            .ed_doc_save(save_request(target, token, initial_rev, stale_content))
+            .unwrap_err();
+        assert_eq!(error.code, "conflict.stale");
+        assert_eq!(doc_state(&editor, target), before);
+    }
+    let open = opened(&editor, target);
+    assert_eq!(open.revision_id, committed);
+    assert_eq!(open.content, content);
+}
+
+// Nghiệm thu P-A04: panic sau khi ghi nhưng trước commit giữ đầu, tip, blob và sự kiện trước.
+#[test]
+fn reopens_the_last_committed_revision_after_a_panic() {
+    let (directory, editor, target, token) = setup_editing();
+    let initial_rev = opened(&editor, target).revision_id;
+    let content = text_content("Đã lưu bền");
+    let committed = save(&editor, target, token, initial_rev, content.clone());
+    let before = doc_state(&editor, target);
+    let pending = save_request(target, token, committed, text_content("Chưa commit"));
+
+    let interrupted = catch_unwind(AssertUnwindSafe(|| {
+        editor.vault.write::<()>(DbFile::Workspace, |tx| {
+            let uncommitted = editor.save_doc(tx, pending)?.revision_id;
+            let event_written: bool = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM core_events WHERE event_kind = 'doc.saved'
+                 AND json_extract(payload, '$.revision_id') = ?1)",
+                [uncommitted.to_string()],
+                |row| row.get(0),
+            )?;
+            assert!(event_written);
+            assert_eq!(doc_state(&editor, target), before);
+            panic!("interrupt after saving");
+        })
+    }))
+    .unwrap_err();
+    assert_eq!(
+        interrupted.downcast_ref::<&str>(),
+        Some(&"interrupt after saving")
+    );
+    drop(editor);
+
+    let editor = directory.open();
+    let open = opened(&editor, target);
+    assert_eq!(open.revision_id, committed);
+    assert_eq!(open.content, content);
+    assert_eq!(doc_state(&editor, target), before);
+}
+
+// Nghiệm thu P-A04: nội dung sai schema bị từ chối mà không ghi.
+#[test]
+fn rejects_nonconforming_content_without_writing() {
+    let (_directory, editor, target, token) = setup_editing();
+    let initial_rev = opened(&editor, target).revision_id;
+    let before = doc_state(&editor, target);
+    for content in [
+        json!({"content": []}),
+        json!({"type":"doc","content":[{"type":"text","text":1}]}),
+        json!({"type":"doc","attrs":[]}),
+    ] {
+        let error = editor
+            .ed_doc_save(save_request(target, token, initial_rev, content))
+            .unwrap_err();
+        assert_eq!(error.code, "input.invalid");
+        let fields = error.fields.unwrap();
+        assert!(fields.iter().any(|field| field.field == "content"));
+        assert_eq!(doc_state(&editor, target), before);
+    }
+}
+
+// Nghiệm thu P-A04: mỗi không gian chỉ có một khung giữ quyền; mã quyền cũ bị từ chối.
+#[test]
+fn rejects_other_panes_and_tokens_from_an_earlier_grant() {
+    let (_directory, editor, context) = setup();
+    let target = create_doc(&editor, context);
+    let other = create_doc(&editor, context);
+    let token = editor.acquire_edit_rights(target, PANE).unwrap();
+    assert!(opened(&editor, target).can_edit);
+    assert!(!opened(&editor, other).can_edit);
+    for candidate in [target, other] {
+        let error = editor
+            .acquire_edit_rights(candidate, OTHER_PANE)
+            .unwrap_err();
+        assert_eq!(error.code, "conflict.edit_rights");
+    }
+
+    let initial_rev = opened(&editor, target).revision_id;
+    let before = doc_state(&editor, target);
+    let mut foreign = save_request(target, token, initial_rev, text_content("Khung khác"));
+    foreign.pane_id = OTHER_PANE.to_owned();
+    let error = editor.ed_doc_save(foreign).unwrap_err();
+    assert_eq!(error.code, "conflict.edit_rights");
+
+    editor.release_edit_rights(token).unwrap();
+    let fresh = editor.acquire_edit_rights(target, PANE).unwrap();
+    assert_ne!(fresh, token);
+    let expired = save_request(target, token, initial_rev, text_content("Quyền cũ"));
+    let error = editor.ed_doc_save(expired).unwrap_err();
+    assert_eq!(error.code, "conflict.edit_rights");
+    assert_eq!(doc_state(&editor, target), before);
+}
+
+// Nghiệm thu P-A04: gửi lại op_id đã thành công không ghi thêm revision hay sự kiện.
+#[test]
+fn retries_a_save_after_a_later_revision_without_writing_again() {
+    let (_directory, editor, target, token) = setup_editing();
+    let initial_rev = opened(&editor, target).revision_id;
+    let content = text_content("A");
+    let first = save_request(target, token, initial_rev, content.clone());
+    let op_id = first.op_id;
+    let written = editor.ed_doc_save(first).unwrap().revision_id;
+    let latest = save(&editor, target, token, written, text_content("B"));
+    let before = doc_state(&editor, target);
+    let mut retry = save_request(target, token, initial_rev, content);
+    retry.op_id = op_id;
+
+    assert_eq!(editor.ed_doc_save(retry).unwrap().revision_id, written);
+    assert_eq!(opened(&editor, target).revision_id, latest);
+    assert_eq!(doc_state(&editor, target), before);
+}
+
+// Nghiệm thu P-A04: đo vòng lưu/mở chương 20.000 từ mà không áp trần kích thước.
+#[test]
+fn saves_and_opens_a_twenty_thousand_word_chapter() {
+    let (_directory, editor, target, token) = setup_editing();
+    let initial_rev = opened(&editor, target).revision_id;
+    let paragraphs: Vec<_> = (0..200)
+        .map(|index| {
+            let words = format!("Chương {} ", index).repeat(50);
+            json!({
+                "type": "paragraph",
+                "attrs": {"id": format!("paragraph-{index}")},
+                "content": [{"type": "text", "text": words}],
+            })
+        })
+        .collect();
+    let content = json!({"type": "doc", "content": paragraphs});
+    let req = save_request(target, token, initial_rev, content.clone());
+    let start_save = Instant::now();
+    let saved = editor.ed_doc_save(req).unwrap().revision_id;
+    let save_elapsed = start_save.elapsed();
+    let start_open = Instant::now();
+    let open = opened(&editor, target);
+    let open_elapsed = start_open.elapsed();
+    eprintln!("20,000 words: save {save_elapsed:?}, open {open_elapsed:?}");
+    assert_eq!(open.revision_id, saved);
+    assert_eq!(open.content, content);
+    assert_matches_content_schema(&open.content);
+}

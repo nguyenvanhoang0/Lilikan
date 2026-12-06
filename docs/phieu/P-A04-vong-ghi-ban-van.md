@@ -33,17 +33,17 @@ Nhịp ghi theo `tham_so [luu]` (lõi nhận lệnh; nhịp do giao diện). Ghi
 
 ## Tiến độ
 
-- [ ] `content_blobs` theo hash
-- [ ] `ed_doc_create`, `ed_doc_open`
-- [ ] `ed_doc_save` kiểm `expected_rev`, ghi `doc.saved`
-- [ ] Bộ thử ngắt giữa giao dịch
+- [x] `content_blobs` theo hash
+- [x] `ed_doc_create`, `ed_doc_open`
+- [x] `ed_doc_save` kiểm `expected_rev`, ghi `doc.saved`
+- [x] Bộ thử ngắt giữa giao dịch
 
 ## Nghiệm thu
 
-- [ ] Lưu rồi mở lại đúng nội dung, kể cả Unicode tổ hợp và NFD
-- [ ] Hai lần lưu cùng nội dung dùng chung một blob
-- [ ] `expected_rev` cũ bị từ chối, không đè bản mới
-- [ ] Ngắt giữa giao dịch (giả lập panic trước commit): mở lại thấy revision trước, không hỏng
+- [x] Lưu rồi mở lại đúng nội dung, kể cả Unicode tổ hợp và NFD
+- [x] Hai lần lưu cùng nội dung dùng chung một blob
+- [x] `expected_rev` cũ bị từ chối, không đè bản mới
+- [x] Ngắt giữa giao dịch (giả lập panic trước commit): mở lại thấy revision trước, không hỏng
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
