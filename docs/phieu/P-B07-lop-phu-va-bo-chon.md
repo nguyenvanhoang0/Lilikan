@@ -55,7 +55,7 @@ Không làm bộ lọc nhiều chọn, bảng màu, thanh nấc (đợt sau nế
 
 ## Bàn giao
 
-- **Commit:** `ff157a5` (mã, bộ thử, ảnh), commit nhận phiếu và commit bàn giao trên nhánh `lam/P-B07-lop-phu-bo-chon`.
+- **Commit:** `e01e374` (mã, bộ thử, ảnh; sau rebase lên `main` 06/12), commit nhận phiếu và commit bàn giao trên nhánh `lam/P-B07-lop-phu-bo-chon`.
 - **Đã làm** trong `app/src/lib/ui/overlay/`: `placement.ts` (hàm thuần đặt vị trí, lật lên khi dưới không đủ chỗ, kẹp vào lề), `Floating.svelte` (lớp nổi qua thuộc tính `popover`, tính lại khi đổi cỡ, cuộn; bấm ngoài thì đóng), `Dropdown.svelte` (mẫu P6, ô lọc từ 8 lựa chọn, dòng mô tả), `Dialog.svelte` (`<dialog>` modal, bẫy Tab, Esc = Hủy, trả focus), `MenuButton.svelte`, `ContextMenu.svelte` (chuột phải, Shift+F10, phím Menu), `MenuList.svelte`, `keyboard.ts`, `choice.ts` (`usesDropdown`: từ 4 lựa chọn), `menu.ts`; catalog `Dropdown`, `Dialog`, `Menu` (gồm menu nút và menu ngữ cảnh).
 - **Ngoài phạm vi sửa** (ghi lý do trong PR): `app/src/lib/i18n/vi.json` (khối `ui.overlay.*`, phiếu yêu cầu), `app/tests/overlay.spec.js` (bộ thử Playwright, cùng chỗ bộ thử của P-B02), `app/screenshots/P-B07/` (ảnh cửa sổ 1280 px và 760 px).
 - **Kiểm đã chạy (cục bộ, Linux):**
@@ -76,3 +76,22 @@ Không làm bộ lọc nhiều chọn, bảng màu, thanh nấc (đợt sau nế
 - **Phần còn mở:** ca **Người kiểm** (ảnh chụp ở cửa sổ thường và 760 px) chờ người kiểm; ảnh tham khảo ở `app/screenshots/P-B07/`.
 - **Phiếu kế:** P-B03 (còn chờ P-B06).
 - **Hạn mức đã dùng:** không đo được trong phiên.
+
+### Sửa sau duyệt vòng 1 (06/12)
+
+Rebase lên `main` (`23a562d`), giữ câu chữ của `main` ở `docs/phieu/README.md` rồi áp lại trạng thái P-B07. Bản sửa: commit `f25c714`. Không thêm tệp mới, feature hay phụ thuộc.
+
+| Lỗi | Bất biến phải giữ (mỗi bất biến một bộ thử) | Sửa | Bộ thử hồi quy |
+|---|---|---|---|
+| B07-1 | Enter/Space chỉ kích hoạt mục đang có focus thật; mục bị tắt không bao giờ kích hoạt | `MenuList`: phím xử lý theo mục nhận sự kiện, `onfocus` đồng bộ chỉ số | `menu ignores Enter/Space on a disabled item focused by mouse` |
+| B07-2 | Phím đang được bộ gõ xử lý (`isComposing`, keyCode 229) không chọn, không đóng lớp phủ hay dialog | `keyboard.ts` `isComposing`; dropdown và menu bỏ qua; dialog chặn yêu cầu đóng mặc định khi Esc trong tổ hợp | `Enter that commits an IME composition…`, `Escape that cancels an IME composition…` |
+| B07-3 | Khung lớp nổi luôn nằm trong lề cửa sổ, với mọi vị trí neo | `placeFloating` giới hạn chiều cao theo cửa sổ và kẹp `top` | `placement stays inside the window when the anchor is outside it` (hàm thuần), `open dropdown stays inside the window after scrolling past its anchor` |
+| B07-4 | Lớp nổi còn mở thì Esc luôn đóng và giữ giá trị; đóng do bấm ra ngoài thì focus về nút mở, trừ khi đích bấm nhận focus | `Floating`: bấm chỗ không nhận focus trong lớp nổi không lấy focus; sau khi đóng từ ngoài, focus rơi về body thì trả về `returnFocus` | `Escape still closes a dropdown after clicking its padding`, `clicking empty space outside returns focus to the opener` |
+
+- **Đỏ trước khi sửa** (`pnpm exec playwright test tests/overlay.spec.js --workers 1` trên `7db6df3` cộng bộ thử mới): 8 ca mới đều đỏ. B07-1 "Received: Đã chọn: Xóa"; B07-2 dropdown đã đóng và dialog đã đóng; B07-3 `top` = −2 (hàm thuần) và −180 (sau cuộn); B07-4 Esc không đóng (còn 1 `:popover-open`), focus không về nút mở. Sau khi sửa: 16/16 đạt.
+- Lượt sửa đầu của B07-4 chặn mọi lần bấm trong lớp nổi lấy focus, làm B07-1 đỏ lại (focus ở "Xóa" nên Enter chạy "Xóa"). Đã thu hẹp: chỉ chặn khi bấm vào chỗ không nhận focus.
+- **Kiểm sau sửa:** `cargo fmt --check` đạt; `cargo clippy`/`cargo test` của `lilikan-core` đạt (119 đạt, 1 bỏ qua; `src-tauri` cần GTK, chờ CI). `kiem_tra.py` Đạt 1864 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 112 · Lỗi 0; `check_generated_ts.py` khớp; `git diff --check` sạch. `pnpm run check` 0 lỗi 0 cảnh báo, `lint`, `format:check` đạt. Playwright 2 worker: 62/62 đạt. 3 worker: 61/62, ca đỏ là `catalog.spec.js` "applies theme and layout style changes" của P-B02, lỗi chập chờn đã giao P-B08.
+- **Đã có quyết định của chủ dự án (06/12):** bỏ dấu trong bộ chọn làm ở P-B09, PR này giữ so khớp có dấu; Tab ở dropdown đóng, giữ giá trị, focus đi tiếp (như mã hiện tại).
+- **Nên sửa của vòng 1** (cỡ A11 và token, tách catalog, ca ngưỡng 3/4 và ba chủ đề, ổn định khi chạy song song, nối dialog vào vỏ P-B01): người duyệt xếp vào phiếu TL dọn dẹp của đợt; chưa làm ở bản sửa này.
+- **Câu hỏi cho chủ dự án:** B07-3 chọn cách kẹp lớp nổi vào cửa sổ khi neo đã cuộn ra ngoài (lớp nổi vẫn mở, tách khỏi neo), không tự đóng. Có cần đóng lớp nổi khi neo ra khỏi cửa sổ không?
+
