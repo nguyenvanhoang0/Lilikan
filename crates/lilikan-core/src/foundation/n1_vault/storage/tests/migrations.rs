@@ -9,7 +9,7 @@ fn retries_open_after_a_later_file_fails_migration_check() {
     let directory = TempDir::new();
     drop(Vault::open(&directory.0).unwrap());
 
-    let path = directory.0.join(DbFile::Usage.name());
+    let path = directory.0.join(DbFile::Index.name());
     let connection = rusqlite::Connection::open(&path).unwrap();
     let checksum: String = connection
         .query_row("SELECT checksum FROM schema_migrations", [], |row| {
@@ -23,7 +23,7 @@ fn retries_open_after_a_later_file_fails_migration_check() {
 
     let error = Vault::open(&directory.0).err().unwrap();
     assert_eq!(error.code, "internal.bug");
-    assert!(error.detail.unwrap().contains("usage.sqlite3"));
+    assert!(error.detail.unwrap().contains("index.sqlite3"));
     let key = directory.0.canonicalize().unwrap();
     let live_slot = super::super::OPEN_VAULTS
         .lock()
@@ -39,10 +39,12 @@ fn retries_open_after_a_later_file_fails_migration_check() {
     drop(connection);
 
     let reopened = Vault::open(&directory.0).unwrap();
-    reopened
-        .write(DbFile::Usage, super::insert_usage_row)
+    let updated = reopened
+        .write(DbFile::Index, |tx| {
+            Ok(tx.execute("UPDATE schema_migrations SET applied_utc_ms = 0", [])?)
+        })
         .unwrap();
-    assert_eq!(super::usage_row_count(&reopened), 1);
+    assert_eq!(updated, 1);
 }
 
 // Nghiệm thu P-A07: checksum từ bản dựng có migration bị sửa khiến lần mở sau thất bại.
@@ -80,7 +82,7 @@ fn rejects_unknown_migration_before_applying_pending_migrations() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
     vault
-        .write(DbFile::Usage, |tx| {
+        .write(DbFile::Index, |tx| {
             let changed = tx.execute(
                 "INSERT INTO schema_migrations
                     (owner, seq, name, checksum, app_version, applied_utc_ms)
@@ -100,7 +102,7 @@ fn rejects_unknown_migration_before_applying_pending_migrations() {
 
     let error = Vault::open(&directory.0).err().unwrap();
     assert_eq!(error.code, "vault.format_newer");
-    assert!(error.detail.unwrap().contains("usage.sqlite3"));
+    assert!(error.detail.unwrap().contains("index.sqlite3"));
 }
 
 // Nghiệm thu P-A07, Q4: checksum sai có ưu tiên cao hơn migration lạ.
@@ -109,7 +111,7 @@ fn prefers_checksum_mismatch_to_unknown_migration() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
     vault
-        .write(DbFile::Usage, |tx| {
+        .write(DbFile::Index, |tx| {
             // Đặt dòng lạ trước để ca này bắt được cách trả lỗi theo dòng gặp đầu tiên.
             let changed = tx.execute(
                 "INSERT INTO schema_migrations
@@ -130,5 +132,5 @@ fn prefers_checksum_mismatch_to_unknown_migration() {
 
     let error = Vault::open(&directory.0).err().unwrap();
     assert_eq!(error.code, "internal.bug");
-    assert!(error.detail.unwrap().contains("0001_n6_thong_ke.sql"));
+    assert!(error.detail.unwrap().contains("0001_n5_tim_kiem.sql"));
 }

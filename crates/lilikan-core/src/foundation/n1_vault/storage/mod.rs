@@ -1,4 +1,4 @@
-//! Năm tệp SQLite của kho.
+//! Mở tệp SQLite của bản làm việc và tệp dữ liệu theo máy.
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashSet};
@@ -29,6 +29,9 @@ mod tests;
 type VaultSlot = Mutex<Weak<VaultStorage>>;
 
 static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultSlot>>> = Mutex::new(BTreeMap::new());
+
+// DDL v0 đặt user_version = 1 ở migration đầu của cả năm tệp.
+const SUPPORTED_FORMAT_VERSION: i32 = 1;
 
 thread_local! {
     // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
@@ -78,8 +81,6 @@ struct VaultStorage {
     workspace: Writer,
     journal: Writer,
     index: Writer,
-    usage: Writer,
-    diagnostics: Writer,
     // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
     _slot: Arc<VaultSlot>,
 }
@@ -99,11 +100,11 @@ impl Drop for JobClaim<'_> {
 }
 
 impl Vault {
-    /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng năm tệp SQLite.
+    /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng workspace, journal và index.
     /// Các lượt mở cùng đường dẫn trong tiến trình dùng chung kho và hàng ghi.
     /// Giữ các tệp đã dựng nếu migration lỗi. Trả `internal.bug` nếu sai
-    /// checksum, `vault.format_newer` nếu có migration lạ trong sổ hoặc
-    /// `io.unreadable` nếu tệp không thuộc định dạng kho.
+    /// checksum, `vault.format_newer` nếu định dạng mới hơn hoặc có migration lạ trong sổ,
+    /// và `io.unreadable` nếu tệp không thuộc định dạng kho.
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
         let directory = absolute(directory.as_ref())?;
         fs::create_dir_all(&directory).map_err(|error| {
@@ -128,8 +129,6 @@ impl Vault {
             workspace: open(DbFile::Workspace)?,
             journal: open(DbFile::Journal)?,
             index: open(DbFile::Index)?,
-            usage: open(DbFile::Usage)?,
-            diagnostics: open(DbFile::Diagnostics)?,
             directory,
             _slot: Arc::clone(&slot),
             active_jobs: Mutex::default(),
@@ -182,6 +181,7 @@ impl Vault {
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
+    /// Trả `internal.bug` nếu chọn tệp theo máy.
     pub fn write<T>(
         &self,
         file: DbFile,
@@ -196,7 +196,7 @@ impl Vault {
     }
 
     /// Đọc cùng một mốc nhất quán trong suốt closure, kể cả khi có commit xen giữa.
-    /// Thao tác ghi bị `query_only` chặn và trả `internal.bug`.
+    /// Trả `internal.bug` nếu chọn tệp theo máy hoặc cố ghi qua kết nối đọc.
     pub fn read<T>(
         &self,
         file: DbFile,
@@ -225,6 +225,15 @@ impl Vault {
         query_only: bool,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
+        let writer = match file {
+            DbFile::Workspace => &self.storage.workspace,
+            DbFile::Journal => &self.storage.journal,
+            DbFile::Index => &self.storage.index,
+            DbFile::Usage | DbFile::Diagnostics => {
+                return Err(AppError::new("internal.bug")
+                    .with_detail(format!("{}: not a workspace database", file.name())));
+            }
+        };
         with_query_only(query_only, || {
             if query_only {
                 let mut conn = Connection::open_with_flags(
@@ -235,13 +244,6 @@ impl Vault {
                 conn.pragma_update(None, "query_only", true)?;
                 return operation(&mut conn);
             }
-            let writer = match file {
-                DbFile::Workspace => &self.storage.workspace,
-                DbFile::Journal => &self.storage.journal,
-                DbFile::Index => &self.storage.index,
-                DbFile::Usage => &self.storage.usage,
-                DbFile::Diagnostics => &self.storage.diagnostics,
-            };
             writer.run(|conn| {
                 conn.pragma_update(None, "query_only", false)?;
                 operation(conn)
@@ -273,15 +275,31 @@ fn with_query_only<T>(query_only: bool, operation: impl FnOnce() -> T) -> T {
     }
 }
 
+/// Mở kết nối ghi riêng cho tệp theo máy trong vùng dữ liệu ứng dụng.
+/// Bên gọi sở hữu kết nối để ghi theo lô trên luồng riêng.
+/// Trả `internal.bug` nếu chọn tệp của bản làm việc hoặc checksum sai,
+/// `io.unreadable` nếu tệp không thuộc định dạng kho, `vault.format_newer` nếu định dạng
+/// mới hơn hoặc có migration lạ trong sổ, và `db.busy` nếu hết thời gian chờ khóa.
+pub fn open_machine_file(
+    directory: impl AsRef<Path>,
+    file: DbFile,
+) -> Result<Connection, AppError> {
+    if !matches!(file, DbFile::Diagnostics | DbFile::Usage) {
+        return Err(AppError::new("internal.bug")
+            .with_detail(format!("{}: expected a machine database", file.name())));
+    }
+    let directory = directory.as_ref();
+    fs::create_dir_all(directory)?;
+    open_file(directory, file)
+}
+
 fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
     let path = directory.join(file.name());
     // Kiểm tệp có sẵn ở chế độ chỉ đọc trước khi SQLite có thể ghi hoặc phục hồi journal.
     if path.try_exists()? {
-        let conn = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        validate_file(&conn, file)?;
+        open_checked_connection(&path, file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     }
-    let mut conn = Connection::open(path)?;
-    validate_file(&conn, file)?;
+    let mut conn = open_checked_connection(&path, file, OpenFlags::default())?;
     configure_connection(&conn, file)?;
     // journal_mode trả về chế độ thực tế, có thể khác chế độ yêu cầu.
     let mode: String =
@@ -291,6 +309,20 @@ fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
             .with_detail(format!("{}: journal_mode={mode}", file.name())));
     }
     migration::apply(&mut conn, file)?;
+    Ok(conn)
+}
+
+fn open_checked_connection(
+    path: &Path,
+    file: DbFile,
+    flags: OpenFlags,
+) -> Result<Connection, AppError> {
+    let conn = Connection::open_with_flags(path, flags)?;
+    // A10-Q1: báo thiếu khi chẩn đoán bận, kể cả lúc kiểm chỉ đọc.
+    if file == DbFile::Diagnostics {
+        conn.busy_timeout(Duration::ZERO)?;
+    }
+    validate_file(&conn, file)?;
     Ok(conn)
 }
 
@@ -324,17 +356,22 @@ fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {
             }
             AppError::from(error)
         })?;
-    if application_id == file.application_id() {
-        // Thiết kế SQLite §3: ID đúng chưa đủ để cho phép đổi chế độ journal.
-        let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
-        if mode.eq_ignore_ascii_case("wal") {
-            return Ok(());
-        }
-        return Err(AppError::new("io.unreadable")
-            .with_detail(format!("{}: journal_mode={mode}", file.name())));
+    let invalid_id = || {
+        AppError::new("io.unreadable")
+            .with_detail(format!("{}: application_id={application_id}", file.name()))
+    };
+    if application_id != 0 && application_id != file.application_id() {
+        return Err(invalid_id());
     }
-    // Thiết kế SQLite §3: nếu migration đầu rollback thì cả ID lẫn schema đều rỗng.
+    let user_version: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    // Migration đầu đặt ID, phiên bản và schema trong cùng giao dịch.
     if application_id == 0 {
+        if user_version != 0 {
+            return Err(AppError::new("io.unreadable").with_detail(format!(
+                "{}: application_id=0, user_version={user_version}",
+                file.name()
+            )));
+        }
         let empty = conn.query_row(
             "SELECT NOT EXISTS (SELECT 1 FROM sqlite_schema)",
             [],
@@ -343,9 +380,20 @@ fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {
         if empty {
             return Ok(());
         }
+        return Err(invalid_id());
     }
-    Err(AppError::new("io.unreadable")
-        .with_detail(format!("{}: application_id={application_id}", file.name())))
+    // Thiết kế SQLite §3: ID đúng chưa đủ để cho phép đổi chế độ journal.
+    let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
+    if !mode.eq_ignore_ascii_case("wal") {
+        return Err(AppError::new("io.unreadable")
+            .with_detail(format!("{}: journal_mode={mode}", file.name())));
+    }
+    // A10-Q2: phiên bản định dạng có thể mới hơn dù sổ migration khớp.
+    if user_version > SUPPORTED_FORMAT_VERSION {
+        return Err(AppError::new("vault.format_newer")
+            .with_detail(format!("{}: user_version={user_version}", file.name())));
+    }
+    Ok(())
 }
 
 impl From<io::Error> for AppError {
