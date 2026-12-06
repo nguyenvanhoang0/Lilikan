@@ -8,7 +8,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
-    storage::{creation_recorded, story_context},
+    storage::{creation_recorded, ensure_library_scope, story_context},
     structure::publish_creation,
     volume::{Volume, read_volumes},
 };
@@ -18,9 +18,12 @@ use crate::{
         error::AppError,
         id::{ContextId, OpId, StoryId},
     },
-    foundation::n1_vault::{
-        object_registry::create_object,
-        storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::{
+            object_registry::create_object,
+            storage::{DbFile, Vault},
+        },
+        n6_framework::configuration::receive_story_defaults,
     },
 };
 
@@ -99,7 +102,7 @@ pub struct LibShelfListRes {
     pub total_stories: i64,
 }
 
-/// Tạo Truyện, phạm vi, nhánh chính và loại Chương chính trong một giao dịch.
+/// Tạo Truyện, cấu trúc ban đầu và bản chụp mặc định Thư viện trong một giao dịch.
 /// Giữ nguyên ID khi gửi lại. Trả `conflict.state` nếu ID lượt đã cấp cho loại khác.
 pub fn lib_story_create(
     vault: &Vault,
@@ -109,6 +112,7 @@ pub fn lib_story_create(
     let story_id = StoryId(req.op_id.0);
     vault.write(DbFile::Workspace, |tx| {
         if !creation_recorded(tx, req.op_id, "story", story_id)? {
+            ensure_library_scope(tx, now)?;
             create_object(tx, story_id.0, "story", Some(story_id.0), now)?;
             tx.execute(
                 "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms) VALUES (?1, 'story', ?2)",
@@ -132,6 +136,7 @@ pub fn lib_story_create(
                 [story_id.to_bytes()],
             )?;
             publish_creation(tx, req.op_id, story_id, context_id, "story", now)?;
+            receive_story_defaults(tx, story_id, now)?;
         }
         Ok(LibStoryCreateRes { story_id })
     })

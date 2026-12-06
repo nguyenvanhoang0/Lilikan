@@ -35,17 +35,17 @@ Tạo Truyện: một giao dịch ghi Truyện, sự kiện `structure.created` 
 
 ## Tiến độ
 
-- [ ] Gọi ca dùng tạo Doc của N3 trong giao dịch của `lib_chapter_create`
-- [ ] Trả ID Doc trong `LibChapterCreateRes`, sinh lại kiểu TS
-- [ ] Bộ thử ngắt và gửi lại
-- [ ] `lib_story_create` gọi `receive_story_defaults` trong cùng giao dịch
+- [x] Gọi ca dùng tạo Doc của N3 trong giao dịch của `lib_chapter_create`
+- [x] Trả ID Doc trong `LibChapterCreateRes`, sinh lại kiểu TS
+- [x] Bộ thử ngắt và gửi lại
+- [x] `lib_story_create` gọi `receive_story_defaults` trong cùng giao dịch
 
 ## Nghiệm thu
 
-- [ ] Tạo Chương rồi `ed_doc_open` Doc trả về: mở được revision trắng
-- [ ] Lỗi khi tạo Doc (giả lập) thì không có dòng Chương nào
-- [ ] Gửi lại cùng `op_id` không tạo Chương hay Doc thứ hai
-- [ ] Truyện mới giữ bộ mặc định đã nhận khi Thư viện đổi mặc định sau đó; gửi lại cùng `op_id` không chụp lần hai
+- [x] Tạo Chương rồi `ed_doc_open` Doc trả về: mở được revision trắng
+- [x] Lỗi khi tạo Doc (giả lập) thì không có dòng Chương nào
+- [x] Gửi lại cùng `op_id` không tạo Chương hay Doc thứ hai
+- [x] Truyện mới giữ bộ mặc định đã nhận khi Thư viện đổi mặc định sau đó; gửi lại cùng `op_id` không chụp lần hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
