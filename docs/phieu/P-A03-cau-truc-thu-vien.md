@@ -1,7 +1,7 @@
 # P-A03 · Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện
 
 - **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
-- **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
+- **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-A12](P-A12-chuong-co-doc-trong.md), [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
 
@@ -28,9 +28,9 @@ Theo tên lệnh trong `lenh_nen_v0.toml`; mutation có `op_id`.
 Ghi `structure_ops` cho dời, đánh số lại. Xóa Quyển có nội dung: chuyển lên Truyện (giữ ràng buộc) hoặc lưu trữ cả Quyển qua N1.
 
 ## Miền hỗ trợ
-- Trong miền: thao tác qua các lệnh `lib_*` có `op_id`; số Chương theo Truyện; Quyển rỗng và Quyển có Chương; Chương ngoài Quyển.
+- Trong miền: thao tác qua các lệnh `lib_*` có `op_id`; số Chương theo Truyện; Quyển rỗng và Quyển có Chương; Chương ngoài Quyển. Gửi lại theo [MHT-06](../quy-trinh/mien-ho-tro.md).
 - Ngoài miền: Req sai kiểu hoặc ID không tồn tại trả `input.invalid` hoặc lỗi `not_found` theo `loi.toml`, không ghi gì.
-- Đã chốt 05/12 (Chia nhóm §6): Quyển rỗng xóa ngay đi thẳng đường xóa vĩnh viễn của N1 (`purged_stub`). N2 quyết định danh sách Chương của lượt; N1 bỏ qua mục đã lưu trữ riêng.
+- Đã chốt 05/12 (Chia nhóm §6): Quyển rỗng xóa ngay đi thẳng đường xóa vĩnh viễn của N1 (`purged_stub`). N2 quyết định danh sách Chương của lượt; N1 bỏ qua mục đã lưu trữ riêng. Theo quyết định 06/12, Lưu trữ cả Quyển từ nhánh phụ trả `conflict.state`.
 
 ## Tiến độ
 
@@ -53,21 +53,48 @@ Không làm giao diện; không Doc.
 
 ## Bàn giao
 
-- **Commit thực hiện** `a7add4f` cho lõi và kiểu ts-rs. `4e30dd9` sinh lại `app/src/lib/bridge/gen/commands.ts` theo phạm vi bổ sung đã được duyệt.
-- **Kiểm Rust** `cargo fmt --check` và `cargo clippy --all-targets -- -D warnings` đạt. `cargo test -q` toàn workspace đạt 150 ca, bỏ qua 1 ca có sẵn.
-- **Kiểm bộ đặc tả** `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.860 ca. `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 211 ca.
-- **Kiểm công cụ** `python3 tools/check_boundaries.py` đạt 118 ca. `python3 tools/check_generated_ts.py` đạt.
-- **Kiểm app** `pnpm run check`, `pnpm run lint`, `pnpm run format:check` đều đạt.
-- **Phiếu kế** [P-B05](P-B05-dau-luong-viet.md) nối ca dùng vào luồng viết sau khi các phụ thuộc đủ.
+- **Commit thực hiện** `f18d175` cho lõi và kiểu ts-rs, `b1b333f` sinh lại cầu nối đã được duyệt, `6d96dfb` sửa sau duyệt vòng 1 trên `23a562d`.
+- **Kiểm Rust** `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked -q` đều đạt. Toàn workspace đạt 165 ca, bỏ qua 1 ca có sẵn.
+- **Kiểm đặc tả** `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.864 ca. `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 211 ca.
+- **Kiểm công cụ** `python3 tools/check_boundaries.py` đạt 119 ca. `python3 tools/check_generated_ts.py` và `git diff --check` đạt.
+- **Kiểm app** `pnpm run check`, `pnpm run lint`, `pnpm run format:check` đạt. `node --test` đạt 8/8 ca của P-D01.
+- **Phiếu kế** [P-A12](P-A12-chuong-co-doc-trong.md) nối Doc cho Chương sau P-A03 và P-A04, rồi [P-B05](P-B05-dau-luong-viet.md) nối luồng viết khi đủ phụ thuộc.
 - **Hạn mức** Chưa có số liệu của phiên.
+
+### Duyệt vòng 1
+
+Bất biến ghi trước khi sửa, theo phiên bản đã rebase lên `23a562d`.
+
+- C1 · Mặc định cỡ trang lấy từ danh mục. Tổng Truyện là tổng sau lọc, trước khi phân trang. Các trang kế tiếp giữ thứ tự Kệ đã chốt và không trùng mục.
+- C2 · Lọc tên tiếng Việt tương đương NFC/NFD, không phân biệt hoa/thường. Xếp tên theo hướng đã chọn trước khi cắt trang. Tiêu đề trả về giữ nguyên dữ liệu đã lưu.
+- C3 · Chi tiết Truyện có hai trường nullable `genre`, `word_count`, luôn `null` trong v0 theo quyết định của chủ dự án.
+- C4 · Ba phạm vi có tên rõ. Các số vị trí và số Chương được tính trước khi lọc theo phạm vi.
+- C5 · Lịch sử dời ghi vị trí trước–sau và mốc sát bên ở cả hai vị trí cùng giao dịch. Gửi lại trong MHT-06 không ghi thêm lịch sử hay sự kiện.
+- C6 · Xóa Quyển rỗng giữ ảnh chụp Quyển trong lịch sử của cùng lượt, xóa dòng Quyển và giữ dấu `purged_stub` qua N1.
+- C7 · Lưu trữ Quyển từ nhánh phụ trả `conflict.state` trước mọi thay đổi. Nhánh chính và nhánh phụ giữ Chương ở đúng vị trí.
+- Q1 · Tạo Truyện, Quyển và Chương ghi đúng một sự kiện mới mỗi lượt cùng giao dịch. Gửi lại trong MHT-06 giữ ID và số sự kiện.
+
+Chạy `cargo test --locked -q -p lilikan-core review_` trên `c6cc4c2` với các bộ thử hồi quy. Tám ca đỏ đúng lỗi bên dưới. Cùng lệnh trên `6d96dfb` cho 21 ca đạt, 1 ca có sẵn bỏ qua, 0 lỗi. Hai nhóm lọc `foundation::n2_library::tests::review_` và `foundation::n2_library::tests::volume::review_` đều đạt, đủ tám ca.
+
+| Mục | Bộ thử hồi quy | Đỏ trước sửa |
+| --- | --- | --- |
+| C1 | `review_default_shelf_pages_report_the_filtered_total` | Trang mặc định trả 25 Truyện thay vì 24. |
+| C2 | `review_shelf_matches_vietnamese_titles_and_sorts_before_paging` | Truy vấn tiếng Việt trả 0 Truyện thay vì 2. |
+| C3 | `review_story_details_include_unavailable_genre_and_word_count` | Thiếu trường metadata, trong khi v0 phải có trường nullable. |
+| C4 | `review_named_chapter_scopes_keep_story_numbers` | Phạm vi ngoài Quyển trả cả hai Chương. |
+| C5 | `review_move_records_neighbors_at_both_positions` | Cột `neighbors` là NULL sau lượt dời. |
+| C6 | `review_empty_volume_purge_preserves_its_snapshot` | Thiếu ảnh chụp Quyển ở lượt xóa. |
+| C7 | `review_archiving_from_a_branch_leaves_both_contexts_unchanged` | Cả hai nhánh mất Chương khi Lưu trữ từ nhánh phụ. |
+| Q1 | `review_creates_emit_one_event_per_operation` | Không có sự kiện tạo cho Truyện, Quyển hoặc Chương. |
+
+Bổ sung ca gửi lại lượt bỏ nhóm sau khi mở lại kho. Kết quả giữ nguyên vị trí Chương, một lượt N1, một lịch sử N2 và hai sự kiện của lượt theo MHT-06.
 
 ### Câu hỏi cho chủ dự án
 
-- `lib_volume_delete`: đặc tả 02/12 §3.1 và nghiệm thu P-A03 mặc định đưa Chương về Truyện. Ví dụ `conflict.state` trong `loi.toml` nói thiếu lựa chọn thì xung đột. Mã theo đặc tả. Có cập nhật ví dụ trong danh mục không?
-  - **Đã tra** `loi.toml`, 09 · N2 §2, đặc tả 02/12 §3 và phiếu P-A03.
-- `lib_volume_delete`: xóa Quyển có Chương ghi đủ vị trí để đưa Chương lên Truyện và đi qua N1 sau khi bỏ nhóm. Cần API Hoàn tác riêng để trả Quyển và các vị trí về trước lượt xóa. Với Lưu trữ, N1 lưu vòng đời theo đối tượng. Nếu Chương còn đặt ở ngoài Quyển trong nhánh khác, lượt Lưu trữ trả `conflict.state`. Quyển có Doc đặt trực tiếp cũng trả `conflict.state` trong phạm vi P-A03. Chốt hợp đồng Hoàn tác và cách lưu trữ chỉ trong một nhánh ở phiếu nào?
-  - **Đã tra** 09 · N2 §2, đặc tả 02/12 §3.1–3.2, Chia nhóm §6, DDL N2 và API N1 của P-A02.
-- `lib_shelf_list`, `lib_story_get`, `lib_chapter_move`: bảng lệnh mô tả hành vi, chưa chốt từng trường. Kệ hiện liệt kê Truyện, lọc theo đoạn tên và phân trang bằng độ lệch; dời Chương dùng ID Chương đứng sau vị trí đích, bỏ trống để đưa xuống cuối. P-B05 có dùng các trường này không, và phần mục khác trên Kệ, thể loại và tổng chữ của Truyện sẽ nối qua nguồn nào?
-  - **Đã tra** `lenh_nen_v0.toml`, 09 · N2 §1–2, DDL N2 và mục Không làm của P-A03.
-- `lib_story_create`, `lib_volume_create`, `lib_chapter_create`: hợp đồng v0 §2 yêu cầu sự kiện cùng giao dịch. Danh mục có `structure.moved` cho dời và đổi thứ tự, chưa có mã sự kiện tạo tức thì. Mã dùng sự kiện có sẵn cho dời, xóa và lưu trữ. Có cần bổ sung mã tạo trong phiếu TL không?
-  - **Đã tra** Hợp đồng giao tiếp v0 §2, `danh_muc_ma.toml` mục `event_kind` và `lenh_nen_v0.toml`.
+Đã có câu trả lời cho các câu hỏi vòng 1 trong [quyết định ngày 06/12](https://github.com/nguyenvanhoang0/Lilikan/pull/49#issuecomment-7453791930).
+
+- Dùng `structure.created` đã gộp ở #52. Mỗi lần tạo ghi một sự kiện theo loại đối tượng, cùng giao dịch.
+- Kệ mặc định theo khóa Kệ, thời điểm tạo và ID. Lọc tên giữ dấu tiếng Việt, xử lý tương đương NFC/NFD và hoa/thường. Khóa phân số là chuỗi mờ nội bộ N2. Tên rỗng của loại Chương chính dùng khóa dịch khi hiển thị.
+- V0 trả `genre` và `word_count` là `null`. Nguồn thể loại thuộc bước hồ sơ Truyện, số chữ thuộc bước thống kê bản chính.
+- Hoàn tác và trạng thái Lưu trữ riêng từng nhánh chuyển bước sau. V0 lưu dữ liệu Hoàn tác và bảo vệ nhánh chính trước yêu cầu Lưu trữ từ nhánh phụ.
+- Theo góp ý Nên sửa, việc điền `FieldError`, đổi lời đầu tệp ts-rs ở nguồn sinh và chỉnh ví dụ `conflict.state` trong `loi.toml` chuyển phiếu TL dọn dẹp. Mặc định xóa Quyển có Chương vẫn đưa Chương lên Truyện và giữ thứ tự.
