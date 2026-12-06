@@ -31,6 +31,8 @@ pub struct AssetObject {
 pub struct StagedAsset {
     temporary: TemporaryAsset,
     object: AssetObject,
+    // Giữ khóa kho khi còn tệp tạm có chủ trong tiến trình.
+    _vault: Vault,
 }
 
 struct TemporaryAsset(PathBuf);
@@ -103,7 +105,11 @@ impl Vault {
             })
         })();
         drop(file);
-        result.map(|object| StagedAsset { temporary, object })
+        result.map(|object| StagedAsset {
+            temporary,
+            object,
+            _vault: self.clone(),
+        })
     }
 
     /// Công bố byte và đăng ký trong giao dịch ghi workspace được cấp bởi chính kho này.
@@ -116,7 +122,9 @@ impl Vault {
         staged: StagedAsset,
     ) -> Result<AssetObject, AppError> {
         self.require_workspace_write(tx)?;
-        let StagedAsset { temporary, object } = staged;
+        let StagedAsset {
+            temporary, object, ..
+        } = staged;
         let directory = self.directory().join("assets");
         if temporary.0.parent() != Some(directory.as_path()) {
             return Err(
@@ -172,6 +180,29 @@ impl Vault {
         let file = verify_file(&path, &object)?;
         Ok((object, file))
     }
+}
+
+pub(super) fn remove_interrupted_staging(workspace: &Path) -> Result<(), AppError> {
+    let directory = workspace.join("assets");
+    let entries = match fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error.into()),
+    };
+    for entry in entries {
+        let entry = entry?;
+        let name = entry.file_name();
+        if name
+            .to_str()
+            .and_then(|name| name.strip_prefix('.')?.strip_suffix(".tmp"))
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .is_some_and(|id| name == format!(".{id}.tmp").as_str())
+            && entry.file_type()?.is_file()
+        {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    Ok(())
 }
 
 fn hash_path(directory: &Path, sha256: &str) -> Result<(PathBuf, PathBuf), AppError> {

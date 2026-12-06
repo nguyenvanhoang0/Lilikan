@@ -29,16 +29,16 @@ Bộ tệp trong thư mục kho thuộc bước 5 (sao lưu); phiếu này chỉ
 
 ## Tiến độ
 
-- [ ] `vault_open` lần đầu và lần sau, khóa tiến trình
-- [ ] `vault_status`
+- [x] `vault_open` lần đầu và lần sau, khóa tiến trình
+- [x] `vault_status`
 - [ ] `ed_resume_set`, `ed_resume_get`
 - [ ] Ghi `local_doc_opens` khi mở thành công
 
 ## Nghiệm thu
 
-- [ ] Lần đầu `vault_open` trên thư mục trống: tạo bản làm việc, dựng đủ bảng; mở lại không chạy lại migration
-- [ ] Hai tiến trình cùng mở một kho: tiến trình sau nhận `vault.locked`
-- [ ] Đổi tên thư mục kho bên ngoài: `vault_status` báo thiếu thư mục, bản làm việc vẫn mở được
+- [x] Lần đầu `vault_open` trên thư mục trống: tạo bản làm việc, dựng đủ bảng; mở lại không chạy lại migration
+- [x] Hai tiến trình cùng mở một kho: tiến trình sau nhận `vault.locked`
+- [x] Đổi tên thư mục kho bên ngoài: `vault_status` báo thiếu thư mục, bản làm việc vẫn mở được
 - [ ] `ed_resume_set` rồi đóng, mở lại: `ed_resume_get` trả đúng Doc, revision, vị trí; Doc đã bị lưu trữ thì trả rỗng kèm lý do, không lỗi
 - [ ] Mở gần nhất xếp theo lần mở thành công, lần mở lỗi không tính
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
