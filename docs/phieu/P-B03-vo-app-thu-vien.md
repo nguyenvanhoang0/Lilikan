@@ -57,6 +57,6 @@ Không nối lõi thật.
 - **Câu hỏi cho chủ dự án**
   1. Phiếu chưa có mục **Miền hỗ trợ**. Đề xuất áp MHT-03 (lỗi ngoài danh mục coi là `internal.bug`) cho trạng thái lỗi và giữ miền của P-B06 (ba chủ đề, bàn phím, cửa sổ thường và hẹp). Xin xác nhận.
 - **Kiểm đã chạy**: chưa có thay đổi mã; không chạy lại bộ kiểm.
-- **CI**: điền sau khi mở PR nháp.
+- **CI**: PR nguyenvanhoang0/Lilikan#58 (nháp), commit `cdd6113`: 5/5 check đạt (chưa có thay đổi mã).
 - **Phiếu kế**: P-B03 tiếp tục ở phiên mới; sau đó P-B05.
 - **Hạn mức đã dùng**: không đo được trong phiên.
