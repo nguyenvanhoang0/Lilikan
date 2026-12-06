@@ -25,7 +25,12 @@ fn retries_open_after_a_later_file_fails_migration_check() {
     assert_eq!(error.code, "internal.bug");
     assert!(error.detail.unwrap().contains("usage.sqlite3"));
     let key = directory.0.canonicalize().unwrap();
-    assert!(!super::super::OPEN_VAULTS.lock().unwrap().contains_key(&key));
+    let live_slot = super::super::OPEN_VAULTS
+        .lock()
+        .unwrap()
+        .get(&key)
+        .and_then(std::sync::Weak::upgrade);
+    assert!(live_slot.is_none());
 
     let connection = rusqlite::Connection::open(&path).unwrap();
     connection

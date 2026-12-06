@@ -3,31 +3,9 @@
 use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use uuid::Uuid;
 
+use super::catalog::OBJECT_OWNERS;
 use super::storage::{DbFile, Vault};
 use crate::common::{UtcMs, error::AppError};
-
-// Đối chiếu mục [kind] của danh_muc_ma.toml trong bộ thử.
-const OBJECT_OWNERS: &[(&str, &str)] = &[
-    ("library", "n2"),
-    ("story", "n2"),
-    ("context", "n2"),
-    ("volume", "n2"),
-    ("chapter", "n2"),
-    ("asset", "n2"),
-    ("doc", "n3"),
-    ("doc_version", "n4"),
-    ("idea", "m01_idea"),
-    ("wiki_profile", "m02_wiki"),
-    ("rel_type", "m03_rel"),
-    ("rel_relation", "m03_rel"),
-    ("rel_rank_system", "m03_rel"),
-    ("rel_skill_tree", "m03_rel"),
-    ("tl_scene", "m04_tl"),
-    ("cal_calendar", "m05_cal"),
-    ("cal_event", "m05_cal"),
-    ("prop_proposition", "m06_prop"),
-    ("pub_target", "m09_pub"),
-];
 
 /// Dòng trong sổ đối tượng, kể cả dấu tham chiếu sau khi xóa vĩnh viễn.
 #[derive(Clone, Debug, PartialEq, Eq)]

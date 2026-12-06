@@ -6,28 +6,10 @@ use rusqlite::{Error as SqlError, Transaction, params, types::Type};
 use serde_json::Value;
 use uuid::Uuid;
 
+use super::catalog::EVENT_KINDS;
 use super::object_registry::optional_uuid_at;
 use super::storage::{DbFile, Vault};
 use crate::common::{UtcMs, error::AppError};
-
-// Đối chiếu mục [event_kind] của danh_muc_ma.toml trong bộ thử.
-const EVENT_KINDS: &[&str] = &[
-    "doc.saved",
-    "doc.main_changed",
-    "structure.moved",
-    "object.archived",
-    "object.restored",
-    "object.purged",
-    "scope.level_changed",
-    "asset.replaced",
-    "import.completed",
-    "wiki.profile_changed",
-    "wiki.profile_merged",
-    "tl.scene_changed",
-    "tl.order_changed",
-    "cal.time_changed",
-    "cal.calendar_changed",
-];
 
 /// Sự kiện cần ghi cùng thay đổi nghiệp vụ. Giá trị payload theo su_kien.schema.json.
 pub struct NewCoreEvent<'a> {
@@ -294,6 +276,29 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
+
+    #[test]
+    fn event_payload_accepts_schema_examples_and_levels() {
+        let schema: Value = serde_json::from_str(include_str!(
+            "../../../../../docs/phat-trien/sqlite/json/su_kien.schema.json"
+        ))
+        .unwrap();
+        for example in schema["examples"].as_array().unwrap() {
+            assert!(payload_matches_schema(example));
+        }
+        for level in schema["properties"]["level"]["enum"].as_array().unwrap() {
+            assert!(payload_matches_schema(
+                &serde_json::json!({ "level": level })
+            ));
+        }
+        assert!(payload_matches_schema(&serde_json::json!({
+            "revision_id": "00000000-0000-0000-0000-000000000001",
+            "op_id": "00000000-0000-0000-0000-000000000002",
+            "job_id": "00000000-0000-0000-0000-000000000003",
+            "items": [],
+            "optional_field": null
+        })));
+    }
 
     #[test]
     fn event_kinds_and_retention_match_defaults() {

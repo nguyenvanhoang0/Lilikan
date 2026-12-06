@@ -347,6 +347,7 @@ fn resumes_after_third_file_migration_fails() {
     let directory = TempDir::new();
     let index_path = directory.0.join(DbFile::Index.name());
     let index = Connection::open(&index_path).unwrap();
+    index.pragma_update(None, "journal_mode", "WAL").unwrap();
     index
         .pragma_update(None, "application_id", DbFile::Index.application_id())
         .unwrap();

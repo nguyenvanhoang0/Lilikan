@@ -18,9 +18,13 @@ mod writer;
 use writer::Writer;
 
 #[cfg(test)]
+mod defaults;
+#[cfg(test)]
 mod tests;
 
-static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultStorage>>> = Mutex::new(BTreeMap::new());
+type VaultSlot = Mutex<Weak<VaultStorage>>;
+
+static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultSlot>>> = Mutex::new(BTreeMap::new());
 
 thread_local! {
     // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
@@ -71,13 +75,16 @@ struct VaultStorage {
     index: Writer,
     usage: Writer,
     diagnostics: Writer,
+    // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
+    _slot: Arc<VaultSlot>,
 }
 
 impl Vault {
     /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng năm tệp SQLite.
     /// Các lượt mở cùng đường dẫn trong tiến trình dùng chung kho và hàng ghi.
     /// Giữ các tệp đã dựng nếu migration lỗi. Trả `internal.bug` nếu sai
-    /// checksum, hoặc `vault.format_newer` nếu có migration lạ trong sổ.
+    /// checksum, `vault.format_newer` nếu có migration lạ trong sổ hoặc
+    /// `io.unreadable` nếu tệp không thuộc định dạng kho.
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
         let directory = absolute(directory.as_ref())?;
         fs::create_dir_all(&directory).map_err(|error| {
@@ -89,14 +96,14 @@ impl Vault {
         })?;
 
         let directory = directory.canonicalize()?;
-        let mut vaults = OPEN_VAULTS.lock().map_err(|error| {
-            AppError::new("internal.bug").with_detail(format!("Vault registry lock: {error}"))
+        let slot = vault_slot(&directory)?;
+        let mut opened = slot.lock().map_err(|error| {
+            AppError::new("internal.bug").with_detail(format!("Vault initialization lock: {error}"))
         })?;
-        if let Some(storage) = vaults.get(&directory).and_then(Weak::upgrade) {
+        if let Some(storage) = opened.upgrade() {
             return Ok(Self { storage });
         }
-        vaults.retain(|_, storage| storage.strong_count() != 0);
-        // Giữ khóa đến khi mở thành công để hai lần mở đồng thời không dựng hai hàng ghi.
+        // Chỉ các lượt mở cùng đường dẫn chờ dựng kho và kiểm migration.
         let open = |file| Writer::start(file, open_file(&directory, file)?);
         let storage = Arc::new(VaultStorage {
             workspace: open(DbFile::Workspace)?,
@@ -105,8 +112,9 @@ impl Vault {
             usage: open(DbFile::Usage)?,
             diagnostics: open(DbFile::Diagnostics)?,
             directory,
+            _slot: Arc::clone(&slot),
         });
-        vaults.insert(storage.directory.clone(), Arc::downgrade(&storage));
+        *opened = Arc::downgrade(&storage);
         Ok(Self { storage })
     }
 
@@ -179,6 +187,19 @@ impl Vault {
     }
 }
 
+fn vault_slot(directory: &Path) -> Result<Arc<VaultSlot>, AppError> {
+    let mut vaults = OPEN_VAULTS.lock().map_err(|error| {
+        AppError::new("internal.bug").with_detail(format!("Vault registry lock: {error}"))
+    })?;
+    if let Some(slot) = vaults.get(directory).and_then(Weak::upgrade) {
+        return Ok(slot);
+    }
+    vaults.retain(|_, slot| slot.strong_count() != 0);
+    let slot = Arc::new(Mutex::new(Weak::new()));
+    vaults.insert(directory.to_path_buf(), Arc::downgrade(&slot));
+    Ok(slot)
+}
+
 fn with_query_only<T>(query_only: bool, operation: impl FnOnce() -> T) -> T {
     let previous = QUERY_ONLY.replace(query_only);
     let result = catch_unwind(AssertUnwindSafe(operation));
@@ -227,9 +248,27 @@ fn configure_connection(conn: &Connection, file: DbFile) -> Result<(), AppError>
 }
 
 fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {
-    let application_id: i32 = conn.pragma_query_value(None, "application_id", |row| row.get(0))?;
+    let application_id: i32 = conn
+        .pragma_query_value(None, "application_id", |row| row.get(0))
+        .map_err(|error| {
+            // MHT-02: journal rollback còn dở thuộc tệp ngoài miền.
+            if error
+                .sqlite_error()
+                .is_some_and(|error| error.extended_code == ffi::SQLITE_READONLY_ROLLBACK)
+            {
+                return AppError::new("io.unreadable")
+                    .with_detail(format!("{}: {error}", file.name()));
+            }
+            AppError::from(error)
+        })?;
     if application_id == file.application_id() {
-        return Ok(());
+        // Thiết kế SQLite §3: ID đúng chưa đủ để cho phép đổi chế độ journal.
+        let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
+        if mode.eq_ignore_ascii_case("wal") {
+            return Ok(());
+        }
+        return Err(AppError::new("io.unreadable")
+            .with_detail(format!("{}: journal_mode={mode}", file.name())));
     }
     // Thiết kế SQLite §3: nếu migration đầu rollback thì cả ID lẫn schema đều rỗng.
     if application_id == 0 {
