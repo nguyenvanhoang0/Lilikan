@@ -1,6 +1,6 @@
 # P-B06 · Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái
 
-- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B02](P-B02-bo-ui-chung.md) · **Mở khóa** [P-B03](P-B03-vo-app-thu-vien.md)
 
 ## Mục tiêu
@@ -88,7 +88,7 @@ Không làm dropdown, dialog, menu (P-B07).
   - **Câu hỏi 1–8 đã có trả lời** (06/12): Q1 lỗi `.catalog` thuộc P-B08, CI chỉ đỏ ở ca đó thì chạy lại job; Q2 câu mặc định `loi.<code>`, ráp hộp thoại ở P-B03/P-B05; Q3 ô chọn chỉ Space, công tắc Space và Enter, nút cả hai; Q4 như mục Sửa. Câu 1, 5, 7 của vòng đầu giữ như ghi chú cho nơi dùng; câu 8 (CI) thay bằng mục này.
   - **Nên sửa chuyển phiếu TL dọn dẹp của đợt** (theo người duyệt): chú giải nhìn thấy khi dùng Tab cho nút biểu tượng và tab, cắt giữa cho tab soạn thảo (P-B03 và vỏ tab); `ErrorState` gắn `fields` của `input.invalid` vào `TextField` khi nối; phân biệt bật/tắt của `Switch` ở tương phản cao (phiếu vỏ); `16rem` và cỡ biểu tượng `19` trong catalog dùng token; dùng chung phép đo tương phản với `catalog.spec.js` và đo trên nền thực của trạng thái (hàng đang chọn).
   - **Câu hỏi mới**: 9. Mã lỗi chưa có khóa `loi.<code>` (19/22 mã) hiện câu chung `ui.basic.error_state.message` và cảnh báo thiếu khóa khi dev; các câu `loi.*` hiện có viết cho màn hình thử kho. Viết đủ khối `loi.*` ở phiếu nào?
-- **CI** đang chạy lúc điền mục này; ghi kết quả ở commit kế.
+- **CI** commit `dea7995`: 5/5 check đạt (Lõi Rust và Giao diện trên ubuntu-latest, windows-latest; Hợp đồng dữ liệu và giao tiếp). Giao diện Windows chạy Playwright 61/61 đạt. Giao diện Ubuntu lần đầu hỏng ở bước `actions/setup-node` (`manifest.filter is not a function`, trước khi chạy bộ thử); chạy lại job thì đạt.
 - **Còn mở** Câu hỏi 9; ca Người kiểm; mục Nên sửa ở phiếu TL; lỗi `.catalog` ở P-B08.
 - **Phiếu kế** P-B03 (cần thêm P-B07, P-D01).
 - **Hạn mức đã dùng** Không đo được trong phiên.
