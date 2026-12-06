@@ -29,7 +29,8 @@
 | [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | P-A02 | san_sang | — |
 | [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07 | cho | — |
 | [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | P-A07, P-C05 | san_sang | — |
-| [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | P-A02, P-A07 | cho_duyet | nguyenvanhoang0 |
+| [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | P-A02, P-A07 | xong | nguyenvanhoang0 |
+| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | P-A03, P-A04 | cho | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | xong | nguyenvanhoang0 |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | san_sang | — |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |
@@ -41,9 +42,11 @@
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | xong | claude (nguyenvanhoang0) |
 | [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | P-B02 | san_sang | — |
 | [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | P-B02 | san_sang | — |
+| [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | san_sang | — |
+| [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | P-B07 | cho | — |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | cho | — |
 | [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | xong | claude (nguyenvanhoang0) |
-| [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-C05, P-C06, P-C01, P-B03, P-B04 | cho | — |
+| [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | cho | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | xong | nguyenvanhoang0 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
 
@@ -70,5 +73,7 @@ P-D02 (độc lập, mở khóa mô-đun M3, M5, M6, M7 ở đợt sau)
 ```
 
 Phiếu thêm 05/12 ([Xử lý duyệt đợt 2](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md)): P-A10 (sau P-A07, P-C05) và P-C06 (bắt đầu ngay) cùng mở khóa P-B05; P-A11 (sau P-A02, P-A07) mở khóa P-A09.
+
+Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-3-2026-12-06.md)): P-A12 (sau P-A03, P-A04) mở khóa P-B05; P-B08 (bắt đầu ngay) sửa bộ thử chập chờn của P-B02; P-B09 (sau P-B07).
 
 Đợt sau (bước 5–7): sao lưu và gói, nhập xuất, mô-đun 7A–7F; viết khi đợt này gần xong để bám đúng mã thật.

@@ -31,6 +31,8 @@ value = "tu_do: kiểu theo danh_muc_ma.toml [setting.scope]; bộ kiểm DM đ�
 value = "tu_do: giá trị theo setting_key trong danh mục thiết lập"
 [workspace.local_settings]
 value = "tu_do: kiểu theo danh_muc_ma.toml [setting.local]; bộ kiểm DM đối chiếu dữ liệu mẫu"
+[workspace.local_scope_settings]
+value = "tu_do: kiểu theo danh_muc_ma.toml [setting.local], cùng khóa ở local_settings"
 [workspace.kit_applies]
 kit = "bo_cong_cu.schema.json"
 [workspace.user_kits]

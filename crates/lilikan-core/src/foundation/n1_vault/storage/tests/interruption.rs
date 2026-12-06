@@ -60,7 +60,7 @@ fn reopens_after_interrupted_first_migration() {
                     row.get(0)
                 })?;
             assert_eq!(application_id, DbFile::Workspace.application_id());
-            assert_eq!(migration_count, 16);
+            assert_eq!(migration_count, 17);
             Ok(())
         })
         .unwrap();

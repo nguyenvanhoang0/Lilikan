@@ -92,7 +92,9 @@ Câu hỏi thiếu dòng **Đã tra** thì chủ dự án trả về cho ngườ
 
 **Câu trả lời đòi thêm cơ chế** (05/12). Khi câu trả lời của chủ dự án buộc người làm thêm một cơ chế (chế độ tương tác, bảng, cột, bước CI, công cụ kiểm), câu trả lời ghi kèm miền hỗ trợ và các bất biến của cơ chế đó: giá trị rỗng nghĩa là gì, đồng hồ đổi, hủy hoặc ngắt giữa chừng, các ca kề nhau, công cụ dùng. Người làm và người duyệt đọc ranh giới ở đó, không tự suy. Lý do: ở đợt 2, mọi lỗi Chặn vòng 3 nằm trong cơ chế sinh từ câu trả lời thiếu phần này (chế độ chọn dấu phân cảnh, `NULL` của cột phạm vi, công cụ kiểm schema).
 
-**Bản sửa không tự mở rộng.** Bản sửa thêm tệp mới ngoài phiếu, đổi feature hoặc phụ thuộc cấp workspace (`Cargo.toml` gốc, `[workspace.dependencies]`) là Chặn, trừ khi có phiếu `TL` đã gộp cho thay đổi đó. Người làm gặp ca cần mở rộng thì dừng và hỏi ở mục Câu hỏi cho chủ dự án.
+**Bản sửa không tự mở rộng.** *Bản sửa* là commit người làm đẩy sau một vòng duyệt. Bản sửa thêm tệp mới ngoài phiếu, đổi feature hoặc phụ thuộc cấp workspace (`Cargo.toml` gốc, `[workspace.dependencies]`) là Chặn, trừ khi có phiếu `TL` đã gộp cho thay đổi đó. Người làm gặp ca cần mở rộng thì dừng và hỏi ở mục Câu hỏi cho chủ dự án.
+
+Lượt làm đầu (trước vòng duyệt 1) được thêm thư viện mới qua `[workspace.dependencies]` kèm `Cargo.lock`, như prompt Bắt đầu phiếu cho phép. Lượt làm đầu **đổi feature hoặc phiên bản của thư viện đã có** trong workspace thì người duyệt ghi Câu hỏi cho chủ dự án (feature đó ảnh hưởng mọi crate), không ghi Chặn (làm rõ 06/12 sau duyệt P-A04).
 
 ### Các vòng
 

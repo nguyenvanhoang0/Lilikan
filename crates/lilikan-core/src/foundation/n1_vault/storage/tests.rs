@@ -139,7 +139,7 @@ fn accepts_existing_empty_database() {
         .unwrap();
 
     assert_eq!(application_id, DbFile::Workspace.application_id());
-    assert_eq!(migration_count, 16);
+    assert_eq!(migration_count, 17);
 }
 
 // Nghiệm thu P-A01: tệp ID 0 có schema lạ bị từ chối và giữ nguyên byte.
@@ -195,7 +195,7 @@ fn creates_five_files_and_loads_sample_data() {
     let vault = Vault::open(&directory).unwrap();
 
     for (file, application_id, synchronous, table_count, migration_count) in [
-        (DbFile::Workspace, b"LLKW", 2, 168, 16),
+        (DbFile::Workspace, b"LLKW", 2, 169, 17),
         (DbFile::Journal, b"LLKJ", 1, 15, 3),
         (DbFile::Index, b"LLKI", 1, 3, 1),
         (DbFile::Usage, b"LLKU", 1, 5, 1),
@@ -361,7 +361,7 @@ fn resumes_after_third_file_migration_fails() {
     assert_eq!(error.code, "db.integrity");
     assert!(error.detail.unwrap().contains("0001_n5_tim_kiem.sql"));
 
-    for (file, expected_count) in [(DbFile::Workspace, 16), (DbFile::Journal, 3)] {
+    for (file, expected_count) in [(DbFile::Workspace, 17), (DbFile::Journal, 3)] {
         let conn = Connection::open(directory.0.join(file.name())).unwrap();
         let count: i64 = conn
             .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
@@ -394,7 +394,7 @@ fn resumes_after_third_file_migration_fails() {
 
     let vault = Vault::open(&directory.0).unwrap();
     for (file, expected_count, previous_count) in [
-        (DbFile::Workspace, 16, 16),
+        (DbFile::Workspace, 17, 17),
         (DbFile::Journal, 3, 3),
         (DbFile::Index, 1, 0),
         (DbFile::Usage, 1, 0),
