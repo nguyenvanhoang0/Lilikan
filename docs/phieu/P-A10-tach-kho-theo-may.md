@@ -51,13 +51,29 @@ Không chuyển dữ liệu từ tệp cũ trong bản làm việc (chưa có ng
 
 ## Bàn giao
 
-- Commit mã và bộ thử `768959a`.
-- Kiểm đã chạy và đạt gồm `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`, `python3 docs/phat-trien/sqlite/kiem_tra.py`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `python3 tools/check_boundaries.py`, `python3 tools/check_generated_ts.py`, và `pnpm run check`, `pnpm run lint`, `pnpm run format:check` trong `app/`.
-- Phiếu kế là [P-B05](P-B05-dau-luong-viet.md) khi đủ các phiếu phụ thuộc. P-A11 cũng nêu phần kiểm WAL đã thực hiện trong hàm mở chung theo MHT-02.
+- Commit triển khai sau rebase `f263300`. Commit sửa sau duyệt vòng 1 `a2d1819`. Nền `main` tại `23a562d` đã có phần kiểm WAL của P-A11 và bộ thử workspace với 17 migration, 169 bảng.
+- Kiểm đạt gồm `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (133 đạt, một ca phụ trợ bỏ qua), `python3 docs/phat-trien/sqlite/kiem_tra.py` (1.864 ca), `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` (211 ca), mọi `tools/check_*.py`, `python3 -m unittest tools/test_generated_ts.py` (9 ca) và `git diff --check`. Trong `app/`, `pnpm run check`, `pnpm run lint` và `pnpm run format:check` đều đạt.
+- Phiếu kế là [P-B05](P-B05-dau-luong-viet.md) khi đủ các phiếu phụ thuộc.
 - Hạn mức đã dùng chưa có số liệu.
 
 **Câu hỏi cho chủ dự án:**
 
-- Thiết kế SQLite §3 ấn định `busy_timeout` cho `workspace` và `journal`. P-A10 giữ mức 0 ms của bộ ghi P-C05 cho chẩn đoán. Có nên chốt mức này trong đặc tả?
-- P-C05 từng kiểm riêng `user_version`. Đường mở chung dùng sổ migration theo Thiết kế SQLite §3 và hợp đồng P-A07, đồng thời giữ khóa `diagnostics` mà P-C05 đã ghi. Có cần quy định cách xử lý khi chỉ `user_version` vượt bản hiện tại mà sổ vẫn khớp?
-- **Đã tra** Thiết kế SQLite §3, 17 §6.4, hợp đồng P-A07, mã bộ ghi P-C05 và `loi.toml`.
+- A10-Q1 đã chốt 0 ms cho cả kiểm chỉ đọc và mở ghi chẩn đoán. A10-Q2 đã chốt trả `vault.format_newer` khi phiên bản định dạng mới hơn dù sổ khớp. [Xử lý duyệt đợt 3 §3.4](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-3-2026-12-06.md#34-việc-nền-ảnh-kho-theo-máy-p-a06-p-a10)
+
+### Bất biến khi sửa A10-1
+
+- Tệp mới, tệp rỗng và tệp WAL đang dựng dở vẫn chạy migration đầu. Ca `machine_files_migrate_with_the_required_pragmas`.
+- Tệp chẩn đoán tương thích mở lại và giữ nguyên sổ migration. Ca `accepts_existing_diagnostics_ledger`.
+- Tệp theo máy có ID 0 nhưng đã mang phiên bản định dạng riêng bị từ chối với `io.unreadable` trước khi ghi, kể cả schema trống. Ca `rejects_unrecognized_machine_metadata_without_writing`.
+- Tệp WAL đúng ID có định dạng mới hơn bị từ chối với `vault.format_newer` dù sổ khớp. Ca `rejects_newer_machine_format_with_matching_ledger`.
+- Chẩn đoán hỏng hoặc bị từ chối làm bộ ghi báo thiếu. Bản làm việc vẫn ghi và đọc được. Ca `rejected_diagnostics_does_not_block_workspace_transactions`.
+
+### Kiểm trước và sau bản sửa
+
+Trên mã trước sửa tại `823d488` cùng các bộ thử hồi quy, cả ba lệnh sau đều đỏ (mã thoát 101).
+
+- `cargo test -q -p lilikan-core rejects_unrecognized_machine_metadata_without_writing` thấy byte gốc của tệp chẩn đoán DELETE có `user_version=7` bị đổi.
+- `cargo test -q -p lilikan-core rejects_newer_machine_format_with_matching_ledger` thấy hàm mở trả `Ok` với tệp WAL có `user_version=2` dù sổ khớp.
+- `cargo test -q -p lilikan-core rejected_diagnostics_does_not_block_workspace_transactions` thấy bộ ghi không báo thiếu cho tệp có siêu dữ liệu lạ.
+
+Sau sửa tại `a2d1819`, cả ba ca đạt qua `cargo test -q`. Ca `diagnostics_checks_use_zero_busy_timeout` xác nhận hai chế độ mở đều dùng 0 ms cho chẩn đoán. Ca dựng tệp theo máy kiểm lại số bảng và nội dung sổ migration. Ca `first_migration_fits_budget_before_checkpoint` đo tệp chính và WAL sau migration đầu, trước checkpoint của bộ ghi.
