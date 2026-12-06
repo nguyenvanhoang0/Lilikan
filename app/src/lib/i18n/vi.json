@@ -57,6 +57,8 @@
   "library.count.words_unknown": "Chưa có số chữ",
   "library.empty.description": "Tạo Truyện hoặc một bản thảo độc lập để bắt đầu viết.",
   "library.empty.title": "Chưa có gì trong Thư viện.",
+  "library.error.close": "Đóng",
+  "library.error.dialog_title": "Không mở được trang này",
   "library.page.title": "Thư viện",
   "library.shelf.drafts": "Bản thảo độc lập · {count}",
   "library.shelf.drafts_empty": "Không còn bản thảo độc lập ở trang này.",

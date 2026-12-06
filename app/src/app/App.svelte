@@ -4,6 +4,7 @@
   import { untrack } from "svelte";
   import { t } from "../lib/i18n/translate";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
+  import type { ShelfReturn } from "../lib/features/library/page-size";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
   import type { LibraryAdapter } from "../lib/samples";
@@ -25,6 +26,7 @@
   // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
   let shelfPage = $state(1);
   let shelfPageSize = $state<number | null>(null);
+  let shelfReturn = $state<ShelfReturn | null>(null);
 
   const libraryHref = routeHref({ page: "library" });
   const inLibrary = $derived(
@@ -61,6 +63,7 @@
           {library}
           bind:page={shelfPage}
           bind:pageSize={shelfPageSize}
+          bind:returnTo={shelfReturn}
           {storyHref}
         />
       {:else if route.page === "story"}

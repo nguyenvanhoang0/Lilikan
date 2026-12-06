@@ -7,8 +7,8 @@
   import { KIND } from "../../types/gen/codes";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
-  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText } from "./counts";
 
@@ -64,7 +64,7 @@
   {#if error !== null}
     <a class="back" href={storyHref}>{t("library.volume.back")}</a>
     <h1>{t("library.volume.title")}</h1>
-    <ErrorState {error} onretry={() => (attempt += 1)} />
+    <LoadError {error} onretry={() => (attempt += 1)} />
   {:else if loaded === null}
     <LoadingState />
   {:else}

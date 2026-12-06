@@ -1,11 +1,14 @@
 <!-- P01 · Thư viện, bố cục Kệ (phiếu P-B03, 16 §3): Truyện ở trên, Bản thảo độc lập ở dưới,
      mỗi danh sách phân trang theo cỡ chọn. Đọc qua `LibraryAdapter`; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
+  import { tick } from "svelte";
+  import type { StoryId } from "../../types/gen/StoryId";
+  import type { ShelfReturn } from "./page-size";
   import { t } from "../../i18n/translate";
   import type { LibraryAdapter, LibraryShelf } from "../../samples";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
-  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import LoadError from "./LoadError.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { pageSizeChoices } from "./page-size";
@@ -17,15 +20,21 @@
     page: number;
     // `null` dùng cỡ mặc định của adapter (`lib.page_size`).
     pageSize: number | null;
-    storyHref: (storyId: LibraryShelf["stories"][number]["story_id"]) => string;
+    // Giữ ở vỏ cùng trang và cỡ trang; Kệ khôi phục rồi xóa sau khi dựng xong.
+    returnTo: ShelfReturn | null;
+    storyHref: (storyId: StoryId) => string;
   }
 
   let {
     library,
     page = $bindable(),
     pageSize = $bindable(),
+    returnTo = $bindable(),
     storyHref,
   }: Props = $props();
+
+  let scrollY = $state(0);
+  let cards = $state<HTMLElement>();
 
   let shelf = $state<LibraryShelf | null>(null);
   let error = $state<unknown>(null);
@@ -57,7 +66,9 @@
     error = null;
     library.listShelf(query).then(
       (result) => {
-        if (current) shelf = result;
+        if (!current) return;
+        shelf = result;
+        void restore();
       },
       (received: unknown) => {
         if (current) {
@@ -71,17 +82,32 @@
     };
   });
 
+  // Chạy sau khi danh sách đúng trang đã dựng: trả focus về thẻ vừa mở và cuộn về chỗ cũ.
+  async function restore() {
+    const target = returnTo;
+    if (target === null) return;
+    returnTo = null;
+    await tick();
+    const link = cards?.querySelector<HTMLElement>(
+      `[data-story-id="${CSS.escape(target.storyId)}"]`,
+    );
+    link?.focus({ preventScroll: true });
+    cards?.ownerDocument.defaultView?.scrollTo({ top: target.scrollY });
+  }
+
   function changePageSize(value: string) {
     pageSize = Number(value);
     page = 1;
   }
 </script>
 
+<svelte:window bind:scrollY />
+
 <section class="library" aria-labelledby="library-title">
   <h1 id="library-title">{t("library.page.title")}</h1>
 
   {#if error !== null}
-    <ErrorState {error} onretry={() => (attempt += 1)} />
+    <LoadError {error} onretry={() => (attempt += 1)} />
   {:else if shelf === null}
     <LoadingState />
   {:else if shelf.total_stories === 0 && shelf.total_drafts === 0}
@@ -97,10 +123,16 @@
       {#if shelf.stories.length === 0}
         <p class="muted">{t("library.shelf.stories_empty")}</p>
       {:else}
-        <ul class="cards">
+        <ul class="cards" bind:this={cards}>
           {#each shelf.stories as story (story.story_id)}
             <li>
-              <a class="card" href={storyHref(story.story_id)}>
+              <a
+                class="card"
+                href={storyHref(story.story_id)}
+                data-story-id={story.story_id}
+                onclick={() =>
+                  (returnTo = { storyId: story.story_id, scrollY })}
+              >
                 {#if story.cover}
                   <img class="cover" src={story.cover.src} alt="" />
                 {:else}
