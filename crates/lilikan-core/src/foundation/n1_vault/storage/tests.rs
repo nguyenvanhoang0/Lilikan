@@ -15,6 +15,7 @@ mod jobs;
 mod machine;
 mod migrations;
 mod object_lifecycle;
+mod opening;
 
 const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
