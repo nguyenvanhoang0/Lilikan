@@ -8,7 +8,10 @@ use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 use std::{fs, io};
 
-use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior, ffi};
+use rusqlite::{
+    Connection, ErrorCode, MAIN_DB, OpenFlags, Transaction, TransactionBehavior, TransactionState,
+    ffi,
+};
 use uuid::Uuid;
 
 use crate::common::error::AppError;
@@ -138,6 +141,28 @@ impl Vault {
     /// Đường dẫn kho đã chuẩn hóa tại lúc mở.
     pub(super) fn directory(&self) -> &Path {
         &self.storage.directory
+    }
+
+    /// Chặn giao dịch sai đích bằng `conflict.state` trước khi công bố tệp cho Workspace.
+    pub(super) fn require_workspace_write(&self, tx: &Transaction<'_>) -> Result<(), AppError> {
+        let workspace = self.directory().join(DbFile::Workspace.name());
+        // Giữ nguyên byte tên tệp trên Unix. Khi cách viết đường dẫn khác nhau,
+        // chuẩn hóa đường dẫn của SQLite như lúc mở kho, kể cả tiền tố trên Windows.
+        let filename: Vec<u8> = tx.query_row(
+            "SELECT CAST(file AS BLOB) FROM pragma_database_list WHERE name = 'main'",
+            [],
+            |row| row.get(0),
+        )?;
+        let same_file = filename == workspace.as_os_str().as_encoded_bytes()
+            || std::str::from_utf8(&filename)
+                .ok()
+                .and_then(|path| Path::new(path).canonicalize().ok())
+                .is_some_and(|path| path == workspace);
+        if !same_file || tx.transaction_state(Some(MAIN_DB))? != TransactionState::Write {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Asset publication requires a write transaction for this workspace"));
+        }
+        Ok(())
     }
 
     /// Giữ một lượt chạy cho mỗi việc trong tiến trình (MHT-05).

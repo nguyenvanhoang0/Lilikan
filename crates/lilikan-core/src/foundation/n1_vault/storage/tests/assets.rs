@@ -71,6 +71,54 @@ fn repeated_import_reuses_one_file_and_row() {
     assert_eq!(bytes, GIF);
 }
 
+// A06-1: giao dịch nhầm kho không đổi byte hay metadata và lần nhập đúng vẫn dùng được.
+#[test]
+fn rejects_publication_in_another_vault() {
+    let directory_a = TempDir::new();
+    let directory_b = TempDir::new();
+    let vault_a = Vault::open(&directory_a.0).unwrap();
+    let vault_b = Vault::open(&directory_b.0).unwrap();
+    let staged_a = stage_gif(&vault_a);
+    let staged_b = stage_gif(&vault_b);
+
+    let misplaced = vault_b.write(DbFile::Workspace, |tx| vault_a.publish_asset(tx, staged_a));
+    let state_a = (gif_path(&directory_a.0).exists(), asset_count(&vault_a));
+    let state_b = (gif_path(&directory_b.0).exists(), asset_count(&vault_b));
+    let retried = vault_b.write(DbFile::Workspace, |tx| vault_b.publish_asset(tx, staged_b));
+    assert_eq!(
+        (misplaced.err().map(|error| error.code), state_a, state_b),
+        (Some("conflict.state".into()), (false, 0), (false, 0)),
+        "Retry in the right vault returned {retried:?}"
+    );
+
+    let object = retried.unwrap();
+    let (stored, mut file) = vault_b.read_asset(&object.sha256).unwrap();
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).unwrap();
+    assert_eq!(stored, object);
+    assert_eq!(bytes, GIF);
+}
+
+#[test]
+fn publication_requires_workspace_write_transaction() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let wrong_file = stage_gif(&vault);
+    let read_only = stage_gif(&vault);
+
+    let other_db = vault.write(DbFile::Journal, |tx| vault.publish_asset(tx, wrong_file));
+    let reader = vault.read_transaction(DbFile::Workspace, |tx| vault.publish_asset(tx, read_only));
+    assert_eq!(
+        (
+            other_db.err().map(|error| error.code),
+            reader.err().map(|error| error.code)
+        ),
+        (Some("conflict.state".into()), Some("conflict.state".into()))
+    );
+    assert!(!gif_path(&directory.0).exists());
+    assert_eq!(asset_count(&vault), 0);
+}
+
 #[test]
 fn reading_missing_or_changed_bytes_reports_unreadable() {
     let directory = TempDir::new();

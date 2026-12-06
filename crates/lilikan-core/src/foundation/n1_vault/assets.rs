@@ -108,12 +108,14 @@ impl Vault {
 
     /// Công bố byte và đăng ký trong giao dịch ghi workspace được cấp bởi chính kho này.
     /// Ca dùng gắn tham chiếu trong cùng giao dịch. Rollback có thể để lại tệp hợp lệ cho lượt sau dùng lại.
-    /// Byte cũ thiếu hoặc sai hash trả `io.unreadable`; tệp tạm của kho khác trả `conflict.state`.
+    /// Byte cũ thiếu hoặc sai hash trả `io.unreadable`. Giao dịch sai đích hoặc tệp tạm
+    /// của kho khác trả `conflict.state` trước khi công bố.
     pub fn publish_asset(
         &self,
         tx: &Transaction<'_>,
         staged: StagedAsset,
     ) -> Result<AssetObject, AppError> {
+        self.require_workspace_write(tx)?;
         let StagedAsset { temporary, object } = staged;
         let directory = self.directory().join("assets");
         if temporary.0.parent() != Some(directory.as_path()) {
