@@ -133,6 +133,8 @@ Danh mục trong ứng dụng khai mã tính năng, mô-đun, cấp hỗ trợ, 
 | Doc/Chapter | Áp cấu hình tại vị trí tổ chức trong nhánh. Ngoại lệ kiểm tra giữ quy tắc, đối tượng, ngữ cảnh, căn cứ và lý do |
 | Máy và phiên | Bố cục, Viết tiếp, hiển thị, thu thập hoạt động cá nhân và chế độ tập trung ở dữ liệu cục bộ. Hoãn lời nhắc theo phiên khi tác giả chọn |
 
+**Quyết định 06/12 (sau duyệt P-C02).** Lần áp bộ công cụ lưu cả phiên bản danh mục lúc áp và kết quả đã áp theo từng khóa, để đọc lại đúng mà không cần giữ danh mục cũ. Quyển xếp lớp bộ công cụ chỉ ghi các khóa bộ đó thực sự đặt; khóa vắng tiếp tục kế thừa Truyện. Bỏ một gói thì tính lại từ các nguồn còn hiệu lực, gồm lựa chọn tác giả đã ghim. "Theo cấp trên" của một khóa là giá trị `inherit` trong lệnh đặt mức hiện có: lõi xóa dòng tại phạm vi đó. Thư viện chưa đặt mặc định thì chỉ có mức lõi, mọi mô-đun tùy chọn tắt; `defaults_version` là bộ đếm lần đổi mặc định Thư viện, bắt đầu từ 0 khi chưa đặt.
+
 Thiếu giá trị riêng nghĩa là kế thừa. Giữ lựa chọn mà tác giả chủ động cố định. Khi dời Doc, tính lại ở đích. Ngoại lệ cũ chỉ áp nếu khớp phạm vi, ngữ cảnh và căn cứ còn hiệu lực. Cảnh qua nhiều Quyển xét mức can thiệp đủ căn cứ mạnh nhất của các phần thực sự bị tác động. Cấu hình quyết định lệnh được thực hiện, còn lõi kiểm quyền, toàn vẹn, ghi bền và xác nhận thay đổi bản công bố theo thao tác. Tài liệu nghiệp vụ đi cùng gói, cấu hình máy đích điều khiển bố cục và thao tác cá nhân.
 
 | Mức | Hành vi tại phạm vi dùng |
@@ -239,7 +241,7 @@ Một tiến trình app giữ quyền ghi cho một kho. Dùng hàng ghi tuần 
 
 ### 5.3. Cách lưu và giới hạn lịch sử
 
-Nội dung một mốc là cây ProseMirror JSON UTF-8 theo schema đã công bố. Codec quy định thứ tự khóa và cách mã hóa giá trị ổn định để các thiết bị kiểm cùng hash. Giữ nguyên Unicode người viết, ngắt đoạn, thứ tự phần tử, định dạng, ID đoạn và tham chiếu ảnh. Đoạn giữ ID qua các mốc khi vẫn là cùng đoạn, và giữ ID riêng trong phạm vi Doc. Định danh nội dung là cặp **phiên bản schema + SHA-256 của byte JSON UTF-8 ổn định chưa nén**. Nén lossless từng blob, đề xuất thử zlib mức 3. Bộ đọc kiểm codec, byte giải nén và hash. Mỗi mốc còn giữ đọc được trực tiếp từ blob của nó. Chia cây thành khối dùng chung là phương án tối ưu sau khi đo tải, đi qua cùng hợp đồng mốc và hash có phiên bản.
+Nội dung một mốc là cây ProseMirror JSON UTF-8 theo schema đã công bố. Codec quy định thứ tự khóa và cách mã hóa giá trị ổn định để các thiết bị kiểm cùng hash. Giữ nguyên Unicode người viết, ngắt đoạn, thứ tự phần tử, định dạng, ID đoạn và tham chiếu ảnh. Đoạn giữ ID qua các mốc khi vẫn là cùng đoạn, và giữ ID riêng trong phạm vi Doc. Định danh nội dung là cặp **phiên bản schema + SHA-256 của byte JSON UTF-8 ổn định chưa nén**. Nén lossless từng blob bằng codec `zstd` ở mức mặc định của thư viện, hoặc `none`, đúng tập codec của DDL v0 (quyết định 06/12, thay đề xuất thử zlib mức 3). Byte ổn định v0: JSON UTF-8 khóa sắp theo thứ tự byte, số viết như `serde_json` với `float_roundtrip`, định danh `1:<sha256 hex>`. Cây sâu quá giới hạn đệ quy mặc định của `serde_json` (128) nằm ngoài miền nội dung, trả `input.invalid`. Bộ đọc kiểm codec, byte giải nén và hash. Mỗi mốc còn giữ đọc được trực tiếp từ blob của nó. Chia cây thành khối dùng chung là phương án tối ưu sau khi đo tải, đi qua cùng hợp đồng mốc và hash có phiên bản.
 
 | Hạng mốc | Chính sách đề xuất |
 | --- | --- |
@@ -397,6 +399,7 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 - Đổi Doc thì sang quãng mới. Doc đổi Truyện giữa phiên thì dòng đếm mang phạm vi của giao dịch.
 - Khi bộ ghi khởi động, khép mọi phiên còn mở theo dấu vết bền cuối và đánh dấu là ước lượng.
 - Bộ ghi không đọc cấu hình. Bên nối tín hiệu đọc `journal.enabled` hiệu lực qua N6 (P-C02) và truyền cùng từng tín hiệu.
+- **Tùy chọn ghi theo phạm vi (quyết định 06/12, sau duyệt P-C02).** Cấp Thư viện là dòng `journal.enabled` ở `local_settings`; lựa chọn riêng của Truyện hoặc Quyển ở `local_scope_settings` (workspace 0008, chủ N6). Giá trị hiệu lực tại một đích: dòng của Quyển, nếu thiếu thì của Truyện, rồi Thư viện, rồi mặc định danh mục (`true`). Đặt giá trị `null` qua lệnh đặt cục bộ là xóa dòng, trở về kế thừa. Bất biến: (1) mỗi khóa có tối đa một dòng mỗi đích; (2) đọc trả cả giá trị và cấp nguồn (`volume`, `story`, `library`, `default`); (3) v0 chỉ `journal.enabled` được lưu theo phạm vi, khóa khác trả `input.invalid`; (4) dòng của đích đã xóa vĩnh viễn bị bỏ qua khi đọc, không có khóa ngoại; (5) đổi giá trị ở Truyện không chạm dòng của Quyển con; (6) dữ liệu cục bộ, không vào gói chia sẻ. `act_prefs.recording_enabled` không phải nguồn của giá trị hiệu lực.
 - Gộp quãng vào tổng ngày: chia phút nguyên theo phần dư lớn nhất trong ngày, để tổng 24 ô `hour_hist` bằng `active_min`. Ngày là ngày địa phương lúc thao tác. Giữ `rule_version` của hàng. Phân bổ là gần đúng: chia theo tỉ lệ UTC của quãng là đủ, mỗi ngày lệch tối đa 1 phút giữa các ô; không cắt quãng theo giờ (làm rõ sau duyệt vòng 2).
 - Hạn 3/12 tháng tính từ đầu ngày địa phương, lùi về ngày cuối của tháng đích khi tháng ngắn hơn.
 - Số từ theo ngày dùng ngày địa phương lúc thao tác (quy ước công bố cho chỉ số này).
@@ -410,7 +413,9 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
   3. Mở lại kho khi phạm vi vẫn tắt ghi thì mở **khoảng mới** tại mốc mở lại (`gap_id` mới); không mang mốc đơn điệu qua lần đóng.
   4. Trong một lần mở kho, đồng hồ lịch đổi không tách khoảng; thời gian trôi tính theo đồng hồ đơn điệu.
   5. Kho bị ngắt mà không kịp đóng: lần mở sau khép khoảng còn mở theo dấu vết bền cuối và đánh dấu ước lượng, như phiên (C03-5). Cần thêm cột ở journal 0003; làm ở [P-C07](../phieu/P-C07-phuc-hoi-khoang-chua-do.md).
-  6. Mốc cuối không bao giờ nhỏ hơn mốc đầu. Khoảng dài 0 chỉ hợp lệ khi tắt và bật trong cùng một mili giây.
+  6. Mốc cuối không bao giờ nhỏ hơn mốc đầu. Khoảng dài 0 hợp lệ ở hai ca: tắt và bật trong cùng một mili giây; hoặc khoảng khép theo bất biến 5 mà chỉ còn mốc đầu bền (`end_estimated = 1`). Ca thứ hai thêm 06/12 sau duyệt P-C07.
+  7. Chỉ phục hồi dấu vết đã ghi bền: ngắt trước khi dòng mở khoảng được ghi bền thì không có khoảng nào (ngoài miền đo được). Mốc quan sát bền (`last_seen_utc_ms`) cập nhật ở mỗi lần `flush` khi khoảng còn mở; lần mở kho sau khép tại `COALESCE(last_seen_utc_ms, start_utc_ms)` với `end_estimated = 1` (journal 0003, P-C07).
+  8. Hàng đã khép trước journal 0003 có `end_estimated = 0`, nghĩa là "không có dấu ước lượng đã lưu", không khẳng định mốc cuối đo chính xác. Không thêm trạng thái "chưa biết": 0002 chưa phát hành nên không có dữ liệu thật cần phân biệt.
   Ví dụ: tắt 10:00, đóng kho 10:02, đồng hồ lùi, mở lại 09:03 khi vẫn tắt, bật 09:04 → hai khoảng 10:00–10:02 và 09:03–09:04.
 
 <a id="ra-noi-dung-va-do-phu"></a>

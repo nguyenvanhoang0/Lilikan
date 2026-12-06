@@ -334,6 +334,11 @@ chu = "n3"
 dong_goi = "may"
 migration = "workspace/nen/0003_n3_soan_thao.sql"
 
+[workspace.local_scope_settings]
+chu = "n6"
+dong_goi = "may"
+migration = "workspace/nen/0008_n6_cau_hinh_cuc_bo_theo_pham_vi.sql"
+
 [workspace.local_settings]
 chu = "n6"
 dong_goi = "may"
