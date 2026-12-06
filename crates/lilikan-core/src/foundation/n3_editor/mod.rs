@@ -111,6 +111,7 @@ pub struct EdDocOpenReq {
 }
 
 /// Nội dung và mốc làm việc đã commit, kèm quyền của khung yêu cầu.
+/// `resume_relocated` cho biết vị trí đã được dò lại trên mốc làm việc.
 #[derive(Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EdDocOpenRes {
@@ -120,6 +121,7 @@ pub struct EdDocOpenRes {
     pub content: Value,
     /// Điểm Viết tiếp khi adapter cấp không gian.
     pub resume: Option<ResumePoint>,
+    pub resume_relocated: bool,
 }
 
 /// Yêu cầu lưu nội dung đã chốt với mốc gốc và mã quyền của khung.
@@ -185,20 +187,24 @@ impl Editor {
             read_doc_scope(conn, req.target.doc_id)?;
             let revision =
                 n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?;
-            let resume = req
-                .workspace_key
-                .as_deref()
-                .map(|key| resume::doc_resume(conn, key, req.target))
-                .transpose()?
-                .flatten();
+            let content = n4_versions::read_content(conn, &revision.content_key)?;
+            let (resume, resume_relocated) = match req.workspace_key.as_deref() {
+                Some(key) => {
+                    let (point, relocated) =
+                        resume::resume_for_open(conn, key, &revision, &content)?;
+                    (Some(point), relocated)
+                }
+                None => (None, false),
+            };
             Ok(EdDocOpenRes {
                 revision_id: revision.revision_id,
                 version_id: revision.version_id,
                 can_edit: grant
                     .as_ref()
                     .is_some_and(|grant| grant.matches(req.target, &req.pane_id)),
-                content: n4_versions::read_content(conn, &revision.content_key)?,
+                content,
                 resume,
+                resume_relocated,
             })
         };
         if req.is_main_pane && !self.vault.is_read_only() {

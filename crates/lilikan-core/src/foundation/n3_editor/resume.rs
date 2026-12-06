@@ -2,7 +2,7 @@
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -13,7 +13,10 @@ use crate::{
         error::{AppError, FieldError},
         id::{ContextId, DocId, OpId},
     },
-    foundation::n1_vault::storage::DbFile,
+    foundation::{
+        n1_vault::storage::DbFile,
+        n4_versions::{self, Revision},
+    },
 };
 
 /// Một điểm theo Doc và nhánh, hoặc điểm chung của không gian.
@@ -47,7 +50,7 @@ pub struct ResumePoint {
     pub target: DocTarget,
     /// Phiên bản của revision đã chọn.
     pub version_id: Uuid,
-    /// Đích nội dung được giữ cả khi đầu làm việc tiến lên.
+    /// Revision gắn với vị trí đang lưu hoặc trả về.
     pub revision_id: Uuid,
     /// Neo hoặc vị trí do editor lưu cho revision này.
     pub caret: Option<Value>,
@@ -100,6 +103,7 @@ pub struct RecentDoc {
 }
 
 /// Điểm Viết tiếp, lý do khi đích mất và các Doc còn mở được.
+/// `resume_relocated` cho biết vị trí đã được dò lại trên mốc làm việc.
 #[derive(Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EdResumeGetRes {
@@ -109,6 +113,7 @@ pub struct EdResumeGetRes {
     pub reason: Option<AppError>,
     /// Danh sách theo lần mở thành công ở khung chính, mới trước.
     pub recent: Vec<RecentDoc>,
+    pub resume_relocated: bool,
 }
 
 impl Editor {
@@ -166,23 +171,16 @@ impl Editor {
         self.vault.read(DbFile::Workspace, |conn| {
             let recent = read_recent(conn)?;
             let outcome = match req.scope {
-                ResumeScope::Doc(target) => doc_resume(conn, &req.workspace_key, target),
-                ResumeScope::Space => {
-                    let mut result = saved_resume(conn, &req.workspace_key, req.scope);
-                    if matches!(result, Ok(None))
-                        && let Some(doc) = recent.first()
-                    {
-                        result = doc_resume(conn, &req.workspace_key, doc.target);
-                    }
-                    result
-                }
+                ResumeScope::Doc(target) => doc_resume(conn, &req.workspace_key, target).map(Some),
+                ResumeScope::Space => space_resume(conn, &req.workspace_key),
             };
-            let (point, reason) = match outcome {
-                Ok(point) => (point, None),
+            let (point, reason, resume_relocated) = match outcome {
+                Ok(Some((point, relocated))) => (Some(point), None, relocated),
+                Ok(None) => (None, None, false),
                 Err(error)
                     if matches!(error.code.as_str(), "notfound.archived" | "notfound.object") =>
                 {
-                    (None, Some(error))
+                    (None, Some(error), false)
                 }
                 Err(error) => return Err(error),
             };
@@ -190,6 +188,7 @@ impl Editor {
                 point,
                 reason,
                 recent,
+                resume_relocated,
             })
         })
     }
@@ -211,37 +210,141 @@ fn invalid(field: &str) -> AppError {
     error
 }
 
-pub(super) fn doc_resume(
+pub(super) fn resume_for_open(
+    conn: &Connection,
+    workspace_key: &str,
+    revision: &Revision,
+    content: &Value,
+) -> Result<(ResumePoint, bool), AppError> {
+    let target = DocTarget {
+        context_id: revision.context_id,
+        doc_id: revision.doc_id,
+    };
+    let saved = saved_resume(conn, workspace_key, ResumeScope::Doc(target))?;
+    resolve_resume(conn, revision, saved, Some(content))
+}
+
+fn doc_resume(
     conn: &Connection,
     workspace_key: &str,
     target: DocTarget,
-) -> Result<Option<ResumePoint>, AppError> {
-    if let Some(point) = saved_resume(conn, workspace_key, ResumeScope::Doc(target))? {
-        return Ok(Some(point));
-    }
+) -> Result<(ResumePoint, bool), AppError> {
+    let saved = saved_resume(conn, workspace_key, ResumeScope::Doc(target))?;
+    current_resume(conn, target, saved)
+}
+
+fn current_resume(
+    conn: &Connection,
+    target: DocTarget,
+    saved: Option<ResumePoint>,
+) -> Result<(ResumePoint, bool), AppError> {
     require_target(conn, target)?;
-    // Thiếu bản đã lưu thì chọn đầu bản chính của chính Doc, theo lối Mở thông thường.
+    let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
+    resolve_resume(conn, &revision, saved, None)
+}
+
+fn space_resume(
+    conn: &Connection,
+    workspace_key: &str,
+) -> Result<Option<(ResumePoint, bool)>, AppError> {
+    if let Some(point) = saved_resume(conn, workspace_key, ResumeScope::Space)? {
+        return current_resume(conn, point.target, Some(point)).map(Some);
+    }
+    main_pane_target(conn, workspace_key)?
+        .map(|target| doc_resume(conn, workspace_key, target))
+        .transpose()
+}
+
+fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<DocTarget>, AppError> {
     Ok(conn
         .query_row(
-            "SELECT tip.version_id, tip.revision_id FROM doc_heads AS head
-         JOIN doc_version_tips AS tip
-           ON tip.context_id = head.context_id AND tip.doc_id = head.doc_id
-              AND tip.version_id = head.main_version_id
-         JOIN objects AS version ON version.object_id = tip.version_id
-         WHERE head.context_id = ?1 AND head.doc_id = ?2
-           AND version.lifecycle = 'active' AND version.presence = 'present'",
-            params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
+            "SELECT pane.context_id, pane.target_id FROM local_panes AS pane
+             LEFT JOIN local_workspace_tabs AS tab
+               ON tab.workspace_key = pane.workspace_key AND tab.tab_no = pane.tab_no
+             JOIN doc_heads AS head ON head.context_id = pane.context_id AND head.doc_id = pane.target_id
+             JOIN objects AS doc ON doc.object_id = head.doc_id
+             JOIN objects AS context ON context.object_id = head.context_id
+             WHERE pane.workspace_key = ?1 AND pane.pane_role = 'main' AND pane.target_kind = 'doc'
+               AND (tab.is_active = 1 OR pane.tab_no IS NULL)
+               AND doc.lifecycle = 'active' AND doc.presence = 'present'
+               AND context.lifecycle = 'active' AND context.presence = 'present'
+             ORDER BY (tab.is_active IS 1) DESC, pane.pane_id LIMIT 1",
+            [workspace_key],
             |row| {
-                Ok(ResumePoint {
-                    target,
-                    version_id: Uuid::from_bytes(row.get(0)?),
-                    revision_id: Uuid::from_bytes(row.get(1)?),
-                    caret: None,
-                    scroll_ratio: None,
+                Ok(DocTarget {
+                    context_id: ContextId::from_bytes(row.get(0)?),
+                    doc_id: DocId::from_bytes(row.get(1)?),
                 })
             },
         )
         .optional()?)
+}
+
+fn resolve_resume(
+    conn: &Connection,
+    revision: &Revision,
+    saved: Option<ResumePoint>,
+    opened_content: Option<&Value>,
+) -> Result<(ResumePoint, bool), AppError> {
+    let mut current = ResumePoint {
+        target: DocTarget {
+            context_id: revision.context_id,
+            doc_id: revision.doc_id,
+        },
+        version_id: revision.version_id,
+        revision_id: revision.revision_id,
+        caret: None,
+        scroll_ratio: None,
+    };
+    let Some(saved) = saved else {
+        return Ok((current, false));
+    };
+    if saved.revision_id == current.revision_id && saved.version_id == current.version_id {
+        return Ok((saved, false));
+    }
+    if let Some(caret) = saved.caret.as_ref() {
+        current.caret = match opened_content {
+            Some(content) => relocate_caret(content, caret),
+            None => relocate_caret(
+                &n4_versions::read_content(conn, &revision.content_key)?,
+                caret,
+            ),
+        };
+    }
+    // Tỷ lệ cuộn thuộc bản cũ. Khi không tìm thấy đoạn, vị trí rỗng là đầu Doc.
+    Ok((current, true))
+}
+
+fn relocate_caret(content: &Value, caret: &Value) -> Option<Value> {
+    let id = caret["paragraph_id"].as_str()?;
+    let offset = caret["offset"].as_u64()?;
+    let paragraph = find_paragraph(content, id)?;
+    // Tiptap dùng đơn vị UTF-16 cho chữ và một đơn vị cho nút xuống dòng.
+    let length: usize = paragraph["content"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|inline| match inline["type"].as_str() {
+            Some("text") => inline["text"]
+                .as_str()
+                .map_or(0, |text| text.encode_utf16().count()),
+            Some("hardBreak") => 1,
+            _ => 0,
+        })
+        .sum();
+    Some(json!({ "paragraph_id": id, "offset": offset.min(length as u64) }))
+}
+
+fn find_paragraph<'a>(node: &'a Value, id: &str) -> Option<&'a Value> {
+    if matches!(node["type"].as_str(), Some("paragraph" | "heading"))
+        && node["attrs"]["id"].as_str() == Some(id)
+    {
+        return Some(node);
+    }
+    node["content"]
+        .as_array()?
+        .iter()
+        .find_map(|child| find_paragraph(child, id))
 }
 
 fn saved_resume(
@@ -322,10 +425,13 @@ pub(super) fn record_open(
     target: DocTarget,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    // Mỗi lần mở lấy thứ tự mới trong hàng ghi, kể cả khi cập nhật cùng một Doc.
     tx.execute(
-        "INSERT INTO local_doc_opens (doc_id, context_id, last_opened_utc_ms) VALUES (?1, ?2, ?3)
+        "INSERT INTO local_doc_opens (rowid, doc_id, context_id, last_opened_utc_ms)
+         VALUES ((SELECT COALESCE(MAX(rowid), 0) + 1 FROM local_doc_opens), ?1, ?2, ?3)
          ON CONFLICT (doc_id, context_id) DO UPDATE SET
-             last_opened_utc_ms = excluded.last_opened_utc_ms, open_count = local_doc_opens.open_count + 1",
+             rowid = excluded.rowid, last_opened_utc_ms = excluded.last_opened_utc_ms,
+             open_count = local_doc_opens.open_count + 1",
         params![target.doc_id.to_bytes(), target.context_id.to_bytes(), now],
     )?;
     Ok(())
@@ -340,7 +446,7 @@ fn read_recent(conn: &Connection) -> Result<Vec<RecentDoc>, AppError> {
          JOIN objects AS context ON context.object_id = opened.context_id
          WHERE doc.lifecycle = 'active' AND doc.presence = 'present'
            AND context.lifecycle = 'active' AND context.presence = 'present'
-         ORDER BY opened.last_opened_utc_ms DESC, opened.doc_id, opened.context_id",
+         ORDER BY opened.rowid DESC",
     )?;
     let rows = statement.query_map([], |row| {
         Ok(RecentDoc {

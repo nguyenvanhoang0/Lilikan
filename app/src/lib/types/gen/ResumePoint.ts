@@ -15,7 +15,7 @@ target: DocTarget,
  */
 version_id: string, 
 /**
- * Đích nội dung được giữ cả khi đầu làm việc tiến lên.
+ * Revision gắn với vị trí đang lưu hoặc trả về.
  */
 revision_id: string, 
 /**
