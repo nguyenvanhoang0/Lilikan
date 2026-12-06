@@ -133,7 +133,18 @@ Danh mục trong ứng dụng khai mã tính năng, mô-đun, cấp hỗ trợ, 
 | Doc/Chapter | Áp cấu hình tại vị trí tổ chức trong nhánh. Ngoại lệ kiểm tra giữ quy tắc, đối tượng, ngữ cảnh, căn cứ và lý do |
 | Máy và phiên | Bố cục, Viết tiếp, hiển thị, thu thập hoạt động cá nhân và chế độ tập trung ở dữ liệu cục bộ. Hoãn lời nhắc theo phiên khi tác giả chọn |
 
-**Quyết định 06/12 (sau duyệt P-C02).** Lần áp bộ công cụ lưu cả phiên bản danh mục lúc áp và kết quả đã áp theo từng khóa, để đọc lại đúng mà không cần giữ danh mục cũ. Quyển xếp lớp bộ công cụ chỉ ghi các khóa bộ đó thực sự đặt; khóa vắng tiếp tục kế thừa Truyện. Bỏ một gói thì tính lại từ các nguồn còn hiệu lực, gồm lựa chọn tác giả đã ghim. "Theo cấp trên" của một khóa là giá trị `inherit` trong lệnh đặt mức hiện có: lõi xóa dòng tại phạm vi đó. Thư viện chưa đặt mặc định thì chỉ có mức lõi, mọi mô-đun tùy chọn tắt; `defaults_version` là bộ đếm lần đổi mặc định Thư viện, bắt đầu từ 0 khi chưa đặt.
+**Quyết định 06/12 (sau duyệt P-C02, làm rõ sau duyệt vòng 2).** Quyển xếp lớp bộ công cụ chỉ ghi các khóa bộ đó thực sự đặt; khóa vắng tiếp tục kế thừa Truyện. Bỏ một gói thì tính lại từ các nguồn còn hiệu lực, gồm lựa chọn tác giả đã ghim. "Theo cấp trên" của một khóa là giá trị `inherit` trong lệnh đặt mức hiện có: lõi xóa dòng tại phạm vi đó. Thư viện chưa đặt mặc định thì chỉ có mức lõi, mọi mô-đun tùy chọn tắt.
+
+- **Phiên bản danh mục bộ công cụ.** v0 chỉ có một danh mục bộ công cụ, nên lần áp đọc lại từ `base/packs/man/pol` đã lưu theo danh mục đang chạy là đủ; không lưu phiên bản hay kết quả đã áp. Khi danh mục có bản 2, phiếu TL thêm cột phiên bản vào `kit_applies` (dòng cũ nhận 1) trước khi đổi danh mục.
+- **Bộ đếm mặc định Thư viện.** `defaults_version` là bộ đếm lần đổi mặc định Thư viện, lưu ở `scope_settings` tại đích Thư viện với khóa `cfg.defaults_version` (chủ N6, `danh_muc_ma.toml` [setting.scope]). Thiếu dòng là 0. N6 tăng 1 trong cùng giao dịch với mỗi lần đổi mặc định Thư viện; Truyện mới chụp giá trị hiện tại. Khóa chỉ có nghĩa ở Thư viện, không kế thừa xuống Truyện hay Quyển, không hiện trong cài đặt.
+- **Tính năng và mức mô-đun.** Bất biến (17 §4.1, A10 §3 "kết quả là hợp các tính năng"):
+  1. Đơn vị lựa chọn là tính năng (`feature_key`). Giá trị một tính năng tại một đích lấy theo thứ tự: lựa chọn ghim tại đích, bộ công cụ áp tại đích (cách viết, gói, tự chỉnh), kế thừa cấp trên, mặc định (tắt, trừ tính năng mức lõi).
+  2. Mức mô-đun hiệu lực được suy ra: cao nhất trong mức ghim của mô-đun và mức tối thiểu (`muc` trong danh mục) của các tính năng đang bật thuộc mô-đun; cộng mức Cơ bản cho mô-đun gốc khi một mô-đun phụ thuộc đang bật.
+  3. Nâng mức gián tiếp (do bộ công cụ cần một tính năng, do ghim một tính năng, do phụ thuộc) không bật thêm tính năng nào khác của mô-đun đó.
+  4. Ghim mô-đun ở mức X là lựa chọn của tác giả cho mọi tính năng của mô-đun có mức ≤ X mà chưa có lựa chọn riêng ở cùng đích.
+  5. Ghim tắt mô-đun tắt mọi tính năng của nó, và mô-đun phụ thuộc tắt theo; lựa chọn tính năng đã lưu giữ nguyên để bật lại.
+  6. Ở Quyển, chỉ các khóa do nguồn tại Quyển đặt mới khác Truyện; mọi khóa khác kế thừa Truyện từng khóa, kể cả khi bộ công cụ ở Quyển nâng mức mô-đun.
+  Ví dụ: Truyện áp `free` không gói; Quyển áp `free` + `pov` → Quyển bật `tl.multi`, Timeline ở Nâng cao, còn `tl.series`, `tl.cal` theo Truyện. Ghim `wiki.prof` rồi bỏ gói `life` → `wiki.prof` bật, Wiki ở Cơ bản, `wiki.cite` theo các nguồn còn lại.
 
 Thiếu giá trị riêng nghĩa là kế thừa. Giữ lựa chọn mà tác giả chủ động cố định. Khi dời Doc, tính lại ở đích. Ngoại lệ cũ chỉ áp nếu khớp phạm vi, ngữ cảnh và căn cứ còn hiệu lực. Cảnh qua nhiều Quyển xét mức can thiệp đủ căn cứ mạnh nhất của các phần thực sự bị tác động. Cấu hình quyết định lệnh được thực hiện, còn lõi kiểm quyền, toàn vẹn, ghi bền và xác nhận thay đổi bản công bố theo thao tác. Tài liệu nghiệp vụ đi cùng gói, cấu hình máy đích điều khiển bố cục và thao tác cá nhân.
 

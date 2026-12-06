@@ -119,3 +119,14 @@ Việc ghi lại, chưa mở phiếu: lệnh Hoàn tác cấu trúc, Lưu trữ 
 2. P-C07 (#51) khi người làm đã sửa phiếu theo C07-Q1–Q3 (không cần thêm vòng sửa mã).
 3. P-A10, P-A06, P-B07, P-B06 khi vòng 2 Đạt; P-B08 càng sớm càng tốt.
 4. P-A04 rồi P-A03 (hoặc ngược lại), rồi P-A12; P-C02 sau khi dùng bảng 0008.
+
+## 6. Bổ sung sau duyệt vòng 2 (06/12)
+
+Duyệt vòng 2 [PR #48](https://github.com/nguyenvanhoang0/Lilikan/pull/48) nêu C02-5 (nâng mức mô-đun gián tiếp bật thêm tính năng) và hai câu hỏi cho thấy câu trả lời C02-Q3, C02-Q4 ở mục 3.5 đòi lưu dữ liệu mà DDL chưa có chỗ. C02-2, C02-3, C02-5 cùng một nhóm bất biến, nên chốt nhóm đó trước vòng 3 theo luật "câu trả lời đòi thêm cơ chế" ([duyet-pr.md](../quy-trinh/duyet-pr.md) §7). Đã sửa [17 §4.1](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#thiet-lap-theo-pham-vi):
+
+| Mục | Quyết định | K |
+|---|---|---|
+| C02-Q3 (sửa) | v0 không lưu phiên bản danh mục hay kết quả đã áp; đọc lại từ `base/packs/man/pol`. Thêm cột phiên bản khi danh mục bộ công cụ có bản 2 | K1 |
+| C02-Q4 (sửa) | Bộ đếm ở `scope_settings` tại Thư viện, khóa `cfg.defaults_version` (đã thêm vào danh mục) | K7, K8 |
+| C02-5 | Sáu bất biến tính năng và mức mô-đun ở 17 §4.1 | K3 |
+| B08-Q2 (PR #53) | Giữ: bản sao trong thư mục tạm hệ điều hành sau SIGINT nằm ngoài miền; nghiệm thu chỉ đòi `app/src/` sạch | K1 |
