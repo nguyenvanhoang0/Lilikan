@@ -22,7 +22,9 @@ mod defaults;
 #[cfg(test)]
 mod tests;
 
-static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultStorage>>> = Mutex::new(BTreeMap::new());
+type VaultSlot = Mutex<Weak<VaultStorage>>;
+
+static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultSlot>>> = Mutex::new(BTreeMap::new());
 
 thread_local! {
     // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
@@ -73,6 +75,8 @@ struct VaultStorage {
     index: Writer,
     usage: Writer,
     diagnostics: Writer,
+    // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
+    _slot: Arc<VaultSlot>,
 }
 
 impl Vault {
@@ -92,14 +96,14 @@ impl Vault {
         })?;
 
         let directory = directory.canonicalize()?;
-        let mut vaults = OPEN_VAULTS.lock().map_err(|error| {
-            AppError::new("internal.bug").with_detail(format!("Vault registry lock: {error}"))
+        let slot = vault_slot(&directory)?;
+        let mut opened = slot.lock().map_err(|error| {
+            AppError::new("internal.bug").with_detail(format!("Vault initialization lock: {error}"))
         })?;
-        if let Some(storage) = vaults.get(&directory).and_then(Weak::upgrade) {
+        if let Some(storage) = opened.upgrade() {
             return Ok(Self { storage });
         }
-        vaults.retain(|_, storage| storage.strong_count() != 0);
-        // Giữ khóa đến khi mở thành công để hai lần mở đồng thời không dựng hai hàng ghi.
+        // Chỉ các lượt mở cùng đường dẫn chờ dựng kho và kiểm migration.
         let open = |file| Writer::start(file, open_file(&directory, file)?);
         let storage = Arc::new(VaultStorage {
             workspace: open(DbFile::Workspace)?,
@@ -108,8 +112,9 @@ impl Vault {
             usage: open(DbFile::Usage)?,
             diagnostics: open(DbFile::Diagnostics)?,
             directory,
+            _slot: Arc::clone(&slot),
         });
-        vaults.insert(storage.directory.clone(), Arc::downgrade(&storage));
+        *opened = Arc::downgrade(&storage);
         Ok(Self { storage })
     }
 
@@ -180,6 +185,19 @@ impl Vault {
             })
         })
     }
+}
+
+fn vault_slot(directory: &Path) -> Result<Arc<VaultSlot>, AppError> {
+    let mut vaults = OPEN_VAULTS.lock().map_err(|error| {
+        AppError::new("internal.bug").with_detail(format!("Vault registry lock: {error}"))
+    })?;
+    if let Some(slot) = vaults.get(directory).and_then(Weak::upgrade) {
+        return Ok(slot);
+    }
+    vaults.retain(|_, slot| slot.strong_count() != 0);
+    let slot = Arc::new(Mutex::new(Weak::new()));
+    vaults.insert(directory.to_path_buf(), Arc::downgrade(&slot));
+    Ok(slot)
 }
 
 fn with_query_only<T>(query_only: bool, operation: impl FnOnce() -> T) -> T {

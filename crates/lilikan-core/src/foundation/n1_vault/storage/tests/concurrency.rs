@@ -1,9 +1,12 @@
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 use std::sync::{Arc, Barrier, mpsc};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use super::{DbFile, TempDir, Vault, insert_usage_row, usage_row_count};
+use rusqlite::{Connection, TransactionBehavior};
+
+use super::{AppError, DbFile, TempDir, Vault, insert_usage_row, usage_row_count};
 
 // Nghiệm thu P-A07: các lần ghi đồng thời lần lượt commit và trả đúng kết quả.
 #[test]
@@ -73,6 +76,105 @@ fn reopened_vaults_share_the_write_queue() {
         let first_count = writer.join().unwrap().unwrap();
         assert_eq!(result, Ok(first_count));
     });
+}
+
+// Nghiệm thu P-A11, MHT-05: kho B mở lại được khi kho A đang chờ migration.
+#[test]
+fn opening_one_vault_does_not_block_reopening_another() {
+    let new_directory = TempDir::new();
+    let existing_directory = TempDir::new();
+    let existing = Vault::open(&existing_directory.0).unwrap();
+    let mut locker = Connection::open(new_directory.0.join(DbFile::Journal.name())).unwrap();
+    locker.pragma_update(None, "journal_mode", "WAL").unwrap();
+    let held = locker
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .unwrap();
+
+    thread::scope(|scope| {
+        let opening = scope.spawn(|| Vault::open(&new_directory.0));
+        // Workspace xuất hiện khi lượt mở đã bắt đầu và chưa qua tệp journal đang bị khóa.
+        let workspace = new_directory.0.join(DbFile::Workspace.name());
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !workspace.exists() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(1));
+        }
+        assert!(workspace.exists());
+
+        let concurrent_open = scope.spawn(|| Vault::open(&new_directory.0));
+        let (finished, reopening) = mpsc::channel();
+        let existing_path = &existing_directory.0;
+        scope.spawn(move || finished.send(Vault::open(existing_path)).unwrap());
+        let reopened = reopening.recv_timeout(Duration::from_secs(2));
+        let still_opening = !opening.is_finished() && !concurrent_open.is_finished();
+        held.rollback().unwrap();
+
+        let first = opening.join().unwrap().unwrap();
+        let second = concurrent_open.join().unwrap().unwrap();
+        assert!(Arc::ptr_eq(&first.storage, &second.storage));
+        assert!(still_opening);
+        assert!(Arc::ptr_eq(
+            &existing.storage,
+            &reopened.unwrap().unwrap().storage
+        ));
+    });
+}
+
+// Nghiệm thu P-A11, PR #25: lượt đang chờ nhận lại kết nối sau lỗi hoặc panic.
+#[test]
+fn waiting_writer_commits_after_rollback_or_panic() {
+    const WAIT: Duration = Duration::from_secs(5);
+    for panics in [false, true] {
+        let directory = TempDir::new();
+        let vault = Vault::open(&directory.0).unwrap();
+        let (started, writing) = mpsc::channel();
+        let (finish, release) = mpsc::channel();
+        let (requested, requesting) = mpsc::channel();
+        let (observed, reading) = mpsc::channel();
+
+        thread::scope(|scope| {
+            let first_vault = &vault;
+            let first = scope.spawn(move || {
+                catch_unwind(AssertUnwindSafe(|| {
+                    first_vault.write(DbFile::Usage, |tx| {
+                        insert_usage_row(tx)?;
+                        started.send(()).unwrap();
+                        release.recv_timeout(WAIT).unwrap();
+                        assert!(!panics, "interrupted writer");
+                        Err::<(), _>(AppError::new("input.invalid"))
+                    })
+                }))
+            });
+            writing.recv_timeout(WAIT).unwrap();
+
+            let second_vault = &vault;
+            let second = scope.spawn(move || {
+                requested.send(()).unwrap();
+                second_vault.write(DbFile::Usage, |tx| {
+                    let count: i64 =
+                        tx.query_row("SELECT COUNT(*) FROM usage_feature_daily", [], |row| {
+                            row.get(0)
+                        })?;
+                    observed.send(count).unwrap();
+                    insert_usage_row(tx)
+                })
+            });
+            requesting.recv_timeout(WAIT).unwrap();
+            let waiting = reading.recv_timeout(Duration::from_millis(100));
+            finish.send(()).unwrap();
+
+            assert_eq!(waiting, Err(mpsc::RecvTimeoutError::Timeout));
+            let result = first.join().unwrap();
+            if panics {
+                assert!(result.is_err());
+            } else {
+                assert_eq!(result.unwrap().unwrap_err().code, "input.invalid");
+            }
+            second.join().unwrap().unwrap();
+            assert_eq!(reading.recv_timeout(WAIT), Ok(0));
+        });
+
+        assert_eq!(usage_row_count(&vault), 1);
+    }
 }
 
 // Nghiệm thu P-A07, MHT-05: đường dẫn khác đến cùng kho dùng chung đối tượng.
