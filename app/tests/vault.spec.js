@@ -8,7 +8,7 @@ for (const code of ["ipc.unknown", "vault.not_found"]) {
           Promise.reject({ code, retry: true, detail: null, fields: null }),
       };
     }, code);
-    await page.goto("/");
+    await page.goto("/#/vault-status");
 
     const result = await page.evaluate(async () => {
       const { vaultStatus } = await import("/src/lib/bridge/vault.ts");
@@ -43,7 +43,7 @@ test("keeps the keyboard focus and ignores repeat activation during IPC", async 
       },
     };
   });
-  await page.goto("/");
+  await page.goto("/#/vault-status");
   const invoke = page.getByRole("button", { name: "Gọi lệnh mẫu" });
   const simulateError = page.getByRole("button", { name: "Thử lỗi kho" });
 
@@ -79,12 +79,12 @@ test("shows the catalog error in a dialog and returns focus", async ({
         }),
     };
   });
-  await page.goto("/");
+  await page.goto("/#/vault-status");
   const trigger = page.getByRole("button", { name: "Thử lỗi kho" });
   await trigger.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Lệnh thất bại" });
   await expect(dialog).toHaveAccessibleDescription(
-    "Không tìm thấy thư mục kho.",
+    "Không tìm thấy thư mục kho. Có thể thư mục đã bị dời hoặc đổi tên.",
   );
   await expect(dialog).not.toContainText("Diagnostic detail");
   await expect(dialog.getByRole("button", { name: "Đóng" })).toBeFocused();
@@ -108,7 +108,7 @@ test("waits for dialog close before reopening on Enter", async ({ page }) => {
       },
     };
   });
-  await page.goto("/");
+  await page.goto("/#/vault-status");
   const trigger = page.getByRole("button", { name: "Thử lỗi kho" });
   const dialog = page.getByRole("dialog", { name: "Lệnh thất bại" });
   await trigger.press("Enter");
@@ -139,7 +139,7 @@ test("waits for dialog close before reopening on Enter", async ({ page }) => {
   await expect(trigger).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveAccessibleDescription(
-    "Không tìm thấy thư mục kho.",
+    "Không tìm thấy thư mục kho. Có thể thư mục đã bị dời hoặc đổi tên.",
   );
   const close = dialog.getByRole("button", { name: "Đóng" });
   await expect(close).toBeFocused();
@@ -161,12 +161,12 @@ test("shows input.invalid inline without taking focus", async ({ page }) => {
         }),
     };
   });
-  await page.goto("/");
+  await page.goto("/#/vault-status");
   const trigger = page.getByRole("button", { name: "Gọi lệnh mẫu" });
   await trigger.press("Enter");
 
   await expect(page.getByRole("alert")).toHaveText(
-    "Thông tin kiểm tra kho không hợp lệ.",
+    "Có thông tin chưa hợp lệ. Xem lại các trường được đánh dấu.",
   );
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(trigger).toBeFocused();

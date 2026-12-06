@@ -329,7 +329,7 @@ test("routes each AppError by loi.toml, dialog as a temporary banner", async ({
 
   // Câu mặc định lấy từ khóa loi.<code>.
   await expect(sample("input.invalid").getByRole("alert")).toHaveText(
-    "Thông tin kiểm tra kho không hợp lệ.",
+    "Có thông tin chưa hợp lệ. Xem lại các trường được đánh dấu.",
   );
   // Câu theo ngữ cảnh của nơi gọi thắng câu mặc định.
   await expect(sample("vault.read_only").getByRole("alert")).toContainText(
@@ -359,7 +359,7 @@ test("routes each AppError by loi.toml, dialog as a temporary banner", async ({
     sample("outside").locator("[data-presentation]"),
   ).toHaveAttribute("data-presentation", PRESENTATION["internal.bug"]);
   await expect(sample("outside").getByRole("alert")).toContainText(
-    "Đã xảy ra lỗi khi gọi lệnh kiểm tra kho.",
+    "Lilikan gặp lỗi ngoài dự kiến.",
   );
   await expect(
     sample("outside").getByRole("button", { name: "Thử lại" }),
