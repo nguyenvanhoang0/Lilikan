@@ -7,6 +7,7 @@ pub mod assets;
 pub mod core_events;
 pub mod jobs;
 pub mod object_registry;
+pub mod opening;
 pub mod storage;
 
 mod catalog {

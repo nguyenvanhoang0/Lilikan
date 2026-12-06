@@ -4,9 +4,12 @@ use std::cell::Cell;
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf, absolute};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
-use std::{fs, io};
+use std::{
+    fs::{self, File, OpenOptions},
+    io,
+};
 
 use rusqlite::{
     Connection, ErrorCode, MAIN_DB, OpenFlags, Transaction, TransactionBehavior, TransactionState,
@@ -14,6 +17,7 @@ use rusqlite::{
 };
 use uuid::Uuid;
 
+use super::{assets::remove_interrupted_staging, opening::read_open_policy};
 use crate::common::error::AppError;
 
 mod migration;
@@ -71,6 +75,7 @@ impl DbFile {
 }
 
 /// Kho có một hàng ghi cho mỗi tệp và một kết nối riêng cho mỗi lượt đọc.
+#[derive(Clone)]
 pub struct Vault {
     storage: Arc<VaultStorage>,
 }
@@ -78,11 +83,19 @@ pub struct Vault {
 struct VaultStorage {
     directory: PathBuf,
     active_jobs: Mutex<HashSet<Uuid>>,
+    writers: Option<VaultWriters>,
+    folder_origin: OnceLock<PathBuf>,
+    unknown_capabilities: Vec<String>,
+    // Giữ khóa đến sau khi đóng kết nối ghi. Hệ điều hành nhả khóa nếu tiến trình bị ngắt.
+    _process_lock: File,
+    // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
+    _slot: Arc<VaultSlot>,
+}
+
+struct VaultWriters {
     workspace: Writer,
     journal: Writer,
     index: Writer,
-    // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
-    _slot: Arc<VaultSlot>,
 }
 
 pub(super) struct JobClaim<'a> {
@@ -123,12 +136,43 @@ impl Vault {
         if let Some(storage) = opened.upgrade() {
             return Ok(Self { storage });
         }
-        // Chỉ các lượt mở cùng đường dẫn chờ dựng kho và kiểm migration.
-        let open = |file| Writer::start(file, open_file(&directory, file)?);
+        let process_lock = lock_workspace(&directory)?;
+        let workspace = directory.join(DbFile::Workspace.name());
+        let policy = if workspace.try_exists()? {
+            let conn = open_checked_connection(
+                &workspace,
+                DbFile::Workspace,
+                OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )?;
+            read_open_policy(&conn)?
+        } else {
+            Default::default()
+        };
+        let writers = if policy.read_only {
+            for file in [DbFile::Workspace, DbFile::Journal, DbFile::Index] {
+                let path = directory.join(file.name());
+                if path.try_exists()? {
+                    let mut conn =
+                        open_checked_connection(&path, file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+                    migration::check(&mut conn, file)?;
+                }
+            }
+            None
+        } else {
+            let open = |file| Writer::start(file, open_file(&directory, file)?);
+            let writers = VaultWriters {
+                workspace: open(DbFile::Workspace)?,
+                journal: open(DbFile::Journal)?,
+                index: open(DbFile::Index)?,
+            };
+            remove_interrupted_staging(&directory)?;
+            Some(writers)
+        };
         let storage = Arc::new(VaultStorage {
-            workspace: open(DbFile::Workspace)?,
-            journal: open(DbFile::Journal)?,
-            index: open(DbFile::Index)?,
+            writers,
+            folder_origin: OnceLock::new(),
+            unknown_capabilities: policy.unknown_capabilities,
+            _process_lock: process_lock,
             directory,
             _slot: Arc::clone(&slot),
             active_jobs: Mutex::default(),
@@ -140,6 +184,24 @@ impl Vault {
     /// Đường dẫn kho đã chuẩn hóa tại lúc mở.
     pub(super) fn directory(&self) -> &Path {
         &self.storage.directory
+    }
+
+    /// Kho chỉ đọc khi thông tin kho hoặc khả năng lạ yêu cầu.
+    pub fn is_read_only(&self) -> bool {
+        self.storage.writers.is_none()
+    }
+
+    /// Giữ đích chuẩn hóa quan sát được để nhận ra liên kết đổi đích trong cùng lượt mở.
+    pub(super) fn matches_folder_origin(&self, path: &Path) -> bool {
+        self.storage
+            .folder_origin
+            .get_or_init(|| path.to_path_buf())
+            == path
+    }
+
+    /// Khả năng đã ghi mà bản lõi này chưa nhận biết.
+    pub(super) fn unknown_capabilities(&self) -> &[String] {
+        &self.storage.unknown_capabilities
     }
 
     /// Chặn giao dịch sai đích bằng `conflict.state` trước khi công bố tệp cho Workspace.
@@ -225,15 +287,10 @@ impl Vault {
         query_only: bool,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
-        let writer = match file {
-            DbFile::Workspace => &self.storage.workspace,
-            DbFile::Journal => &self.storage.journal,
-            DbFile::Index => &self.storage.index,
-            DbFile::Usage | DbFile::Diagnostics => {
-                return Err(AppError::new("internal.bug")
-                    .with_detail(format!("{}: not a workspace database", file.name())));
-            }
-        };
+        if matches!(file, DbFile::Usage | DbFile::Diagnostics) {
+            return Err(AppError::new("internal.bug")
+                .with_detail(format!("{}: not a workspace database", file.name())));
+        }
         with_query_only(query_only, || {
             if query_only {
                 let mut conn = Connection::open_with_flags(
@@ -244,12 +301,41 @@ impl Vault {
                 conn.pragma_update(None, "query_only", true)?;
                 return operation(&mut conn);
             }
+            let writers = self
+                .storage
+                .writers
+                .as_ref()
+                .ok_or_else(|| AppError::new("vault.read_only"))?;
+            let writer = match file {
+                DbFile::Workspace => &writers.workspace,
+                DbFile::Journal => &writers.journal,
+                DbFile::Index => &writers.index,
+                DbFile::Usage | DbFile::Diagnostics => return Err(AppError::new("internal.bug")),
+            };
             writer.run(|conn| {
                 conn.pragma_update(None, "query_only", false)?;
                 operation(conn)
             })
         })
     }
+}
+
+fn lock_workspace(directory: &Path) -> Result<File, AppError> {
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(directory.join(format!("{}.lock", DbFile::Workspace.name())))?;
+    // Không xóa tệp khóa khi đóng, để hai tiến trình luôn khóa cùng một tệp.
+    fs2::FileExt::try_lock_exclusive(&file).map_err(|error| {
+        if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() {
+            AppError::new("vault.locked")
+        } else {
+            AppError::from(error)
+        }
+    })?;
+    Ok(file)
 }
 
 fn vault_slot(directory: &Path) -> Result<Arc<VaultSlot>, AppError> {

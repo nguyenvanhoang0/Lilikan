@@ -156,19 +156,31 @@ fn verify_ledger(
     Ok(())
 }
 
+pub(super) fn check(conn: &mut Connection, file: DbFile) -> Result<(), AppError> {
+    let tx = conn.transaction()?;
+    if has_ledger(&tx)? {
+        verify_ledger(&tx, file, &mut embedded_migrations(file)?)?;
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+fn has_ledger(conn: &Connection) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (
+            SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'schema_migrations'
+        )",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
 pub(super) fn apply(conn: &mut Connection, file: DbFile) -> Result<(), AppError> {
     let mut migrations = embedded_migrations(file)?;
     // Kiểm cả sổ trước khi chạy migration mới, trong cùng giao dịch để hai lần mở không chạy trùng.
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     validate_file(&tx, file)?;
-    let has_ledger: bool = tx.query_row(
-        "SELECT EXISTS (
-                SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'schema_migrations'
-            )",
-        [],
-        |row| row.get(0),
-    )?;
-    if has_ledger {
+    if has_ledger(&tx)? {
         verify_ledger(&tx, file, &mut migrations)?;
     }
 
