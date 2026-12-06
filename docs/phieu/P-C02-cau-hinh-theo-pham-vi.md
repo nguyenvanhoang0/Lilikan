@@ -1,6 +1,6 @@
 # P-C02 · Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun
 
-- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** —
 
 ## Mục tiêu
