@@ -1,11 +1,11 @@
 use std::fs;
 
-use rusqlite::{Connection, TransactionBehavior};
+use rusqlite::{Connection, OpenFlags, TransactionBehavior};
 use sha2::{Digest, Sha256};
 
 use super::{
-    DbFile, TempDir, Vault, create_test_write_table, insert_test_row, open_machine_file,
-    test_row_count,
+    DbFile, TempDir, Vault, assert_database_schema, create_test_write_table, insert_test_row,
+    open_checked_connection, open_machine_file, test_row_count,
 };
 
 // Nghiệm thu P-A10: kho bỏ qua cả hai tệp theo máy, kể cả tệp cũ còn trong thư mục.
@@ -44,7 +44,7 @@ fn machine_files_migrate_with_the_required_pragmas() {
         if state != "missing" {
             fs::create_dir(&app_data).unwrap();
         }
-        for file in [DbFile::Diagnostics, DbFile::Usage] {
+        for (file, table_count) in [(DbFile::Diagnostics, 3), (DbFile::Usage, 5)] {
             let path = app_data.join(file.name());
             if state == "empty" {
                 fs::File::create(&path).unwrap();
@@ -68,13 +68,24 @@ fn machine_files_migrate_with_the_required_pragmas() {
                     .unwrap(),
                 "wal"
             );
-            let count: i64 = conn
-                .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
-                    row.get(0)
-                })
-                .unwrap();
-            assert_eq!(count, 1);
+            assert_database_schema(&conn, file, table_count, 1).unwrap();
         }
+    }
+}
+
+// Nghiệm thu A10-Q1: cả hai kết nối kiểm tệp chẩn đoán đều không chờ khóa.
+#[test]
+fn diagnostics_checks_use_zero_busy_timeout() {
+    let directory = TempDir::new();
+    let file = DbFile::Diagnostics;
+    drop(open_machine_file(&directory.0, file).unwrap());
+    let path = directory.0.join(file.name());
+    for flags in [OpenFlags::SQLITE_OPEN_READ_ONLY, OpenFlags::default()] {
+        let conn = open_checked_connection(&path, file, flags).unwrap();
+        let timeout: i32 = conn
+            .pragma_query_value(None, "busy_timeout", |row| row.get(0))
+            .unwrap();
+        assert_eq!(timeout, 0);
     }
 }
 
@@ -93,6 +104,42 @@ fn rejects_non_wal_machine_file_without_writing() {
     let error = open_machine_file(&directory.0, file).unwrap_err();
     assert_eq!(error.code, "io.unreadable");
     assert_eq!(fs::read(path).unwrap(), before);
+}
+
+// Hồi quy A10-1, MHT-02: schema trống chưa đủ khi tệp đã mang siêu dữ liệu riêng.
+#[test]
+fn rejects_unrecognized_machine_metadata_without_writing() {
+    let directory = TempDir::new();
+    for file in [DbFile::Diagnostics, DbFile::Usage] {
+        let path = directory.0.join(file.name());
+        let conn = Connection::open(&path).unwrap();
+        conn.execute_batch("PRAGMA journal_mode = DELETE; PRAGMA user_version = 7;")
+            .unwrap();
+        drop(conn);
+        let before = fs::read(&path).unwrap();
+        assert!(!before.is_empty());
+
+        let result = open_machine_file(&directory.0, file).map(drop);
+        assert!(fs::read(&path).unwrap() == before, "{file:?} changed");
+        assert_eq!(result.unwrap_err().code, "io.unreadable");
+    }
+}
+
+// Nghiệm thu A10-Q2: sổ khớp không cho phép ghi vào định dạng mới hơn.
+#[test]
+fn rejects_newer_machine_format_with_matching_ledger() {
+    let directory = TempDir::new();
+    for file in [DbFile::Diagnostics, DbFile::Usage] {
+        let conn = open_machine_file(&directory.0, file).unwrap();
+        conn.pragma_update(None, "user_version", 2).unwrap();
+        drop(conn);
+        let path = directory.0.join(file.name());
+        let before = fs::read(&path).unwrap();
+
+        let error = open_machine_file(&directory.0, file).unwrap_err();
+        assert_eq!(error.code, "vault.format_newer");
+        assert!(fs::read(path).unwrap() == before, "{file:?} changed");
+    }
 }
 
 // Nghiệm thu P-A10: khóa tệp chẩn đoán chỉ ảnh hưởng lần mở tệp đó.

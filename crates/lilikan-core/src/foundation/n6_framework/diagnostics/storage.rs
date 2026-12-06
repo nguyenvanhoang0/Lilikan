@@ -315,6 +315,17 @@ mod tests {
         );
     }
 
+    // Nghiệm thu P-A10: đo tệp và WAL sau migration đầu, trước khi bộ ghi thu WAL.
+    #[test]
+    fn first_migration_fits_budget_before_checkpoint() {
+        let dir = super::super::tests::TempDir::new();
+        let _conn = open_machine_file(&dir.0, DbFile::Diagnostics).unwrap();
+        let size = |file| std::fs::metadata(dir.0.join(file)).unwrap().len();
+        let wal_bytes = size("diagnostics.sqlite3-wal");
+        assert!(wal_bytes > 0);
+        assert!(size("diagnostics.sqlite3") + wal_bytes <= limits().unwrap().bytes as u64);
+    }
+
     #[test]
     fn page_budget_counts_wal_and_rejects_growth() {
         let dir = super::super::tests::TempDir::new();

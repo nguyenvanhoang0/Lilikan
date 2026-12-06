@@ -155,9 +155,7 @@ fn waiting_writer_commits_after_rollback_or_panic() {
                 requested.send(()).unwrap();
                 second_vault.write(DbFile::Workspace, |tx| {
                     let count: i64 =
-                        tx.query_row("SELECT COUNT(*) FROM test_writes", [], |row| {
-                            row.get(0)
-                        })?;
+                        tx.query_row("SELECT COUNT(*) FROM test_writes", [], |row| row.get(0))?;
                     observed.send(count).unwrap();
                     insert_test_row(tx)
                 })

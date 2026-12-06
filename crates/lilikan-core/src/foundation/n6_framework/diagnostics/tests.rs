@@ -7,7 +7,7 @@ use rusqlite::Connection;
 use uuid::Uuid;
 
 use super::*;
-use crate::foundation::n1_vault::storage::{DbFile, Vault};
+use crate::foundation::n1_vault::storage::{DbFile, Vault, open_machine_file};
 
 pub(super) struct TempDir(pub(super) PathBuf);
 
@@ -204,32 +204,45 @@ fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
 }
 
 #[test]
-fn corrupt_optional_store_does_not_block_workspace_transactions() {
-    // Nghiệm thu P-C05, P-A10: tệp chẩn đoán hỏng báo thiếu và kho vẫn ghi, đọc được.
-    let dir = TempDir::new();
-    fs::create_dir_all(&dir.0).unwrap();
-    let path = dir.0.join("diagnostics.sqlite3");
-    fs::write(&path, b"corrupt").unwrap();
-    let recorder = recorder(&dir.0);
-    let missing = Arc::clone(&recorder.missing);
-    let vault = Vault::open(dir.0.join("vault")).unwrap();
-    vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute_batch(
-                "CREATE TABLE test_write (value TEXT); INSERT INTO test_write VALUES ('saved');",
-            )?;
-            Ok(())
-        })
-        .unwrap();
-    recorder.shutdown();
-    assert!(missing.load(Ordering::Relaxed));
-    assert_eq!(fs::read(path).unwrap(), b"corrupt");
-    let saved: String = vault
-        .read(DbFile::Workspace, |conn| {
-            Ok(conn.query_row("SELECT value FROM test_write", [], |row| row.get(0))?)
-        })
-        .unwrap();
-    assert_eq!(saved, "saved");
+fn rejected_diagnostics_does_not_block_workspace_transactions() {
+    // Nghiệm thu P-C05, A10-1 và A10-Q2: lỗi mở chẩn đoán chỉ làm bộ ghi báo thiếu.
+    for case in ["corrupt", "foreign_metadata", "newer_format"] {
+        let dir = TempDir::new();
+        fs::create_dir_all(&dir.0).unwrap();
+        let path = dir.0.join("diagnostics.sqlite3");
+        match case {
+            "corrupt" => fs::write(&path, b"corrupt").unwrap(),
+            "foreign_metadata" => Connection::open(&path)
+                .unwrap()
+                .execute_batch("PRAGMA journal_mode = DELETE; PRAGMA user_version = 7;")
+                .unwrap(),
+            _ => open_machine_file(&dir.0, DbFile::Diagnostics)
+                .unwrap()
+                .pragma_update(None, "user_version", 2)
+                .unwrap(),
+        }
+        let before = fs::read(&path).unwrap();
+        let recorder = recorder(&dir.0);
+        let missing = Arc::clone(&recorder.missing);
+        let vault = Vault::open(dir.0.join("vault")).unwrap();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch(
+                    "CREATE TABLE test_write (value TEXT); INSERT INTO test_write VALUES ('saved');",
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        recorder.shutdown();
+        assert!(missing.load(Ordering::Relaxed), "{case}");
+        assert!(fs::read(&path).unwrap() == before, "{case} changed");
+        let saved: String = vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row("SELECT value FROM test_write", [], |row| row.get(0))?)
+            })
+            .unwrap();
+        assert_eq!(saved, "saved");
+    }
 }
 
 #[test]

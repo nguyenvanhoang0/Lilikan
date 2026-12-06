@@ -196,6 +196,32 @@ fn rejects_wrong_application_id() {
     assert_eq!(mode, "delete");
 }
 
+fn assert_database_schema(
+    conn: &Connection,
+    file: DbFile,
+    table_count: i64,
+    migration_count: i64,
+) -> Result<(), AppError> {
+    let tables: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM sqlite_schema
+         WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+         AND sql NOT LIKE 'CREATE VIRTUAL%' AND name NOT LIKE 'search_postings_%'",
+        [],
+        |row| row.get(0),
+    )?;
+    assert_eq!(tables, table_count, "{file:?}");
+    let migrations: (i64, i64) = conn.query_row(
+        "SELECT COUNT(*), COUNT(*) FILTER (
+             WHERE length(checksum) = 64 AND checksum NOT GLOB '*[^0-9a-f]*'
+             AND applied_utc_ms > 0 AND app_version <> ''
+         ) FROM schema_migrations",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    assert_eq!(migrations, (migration_count, migration_count), "{file:?}");
+    Ok(())
+}
+
 // Nghiệm thu P-A01: mở các tệp bản làm việc, kiểm PRAGMA và nạp dữ liệu mẫu.
 #[test]
 fn creates_workspace_files_and_loads_sample_data() {
@@ -230,29 +256,7 @@ fn creates_workspace_files_and_loads_sample_data() {
                 let wal: String =
                     conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
                 assert_eq!(wal, "wal");
-                let count = |sql| {
-                    conn.query_row(sql, [], |row| row.get::<_, i64>(0))
-                        .map_err(AppError::from)
-                };
-                assert_eq!(
-                    count(
-                        "SELECT COUNT(*) FROM sqlite_schema
-                     WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
-                     AND sql NOT LIKE 'CREATE VIRTUAL%' AND name NOT LIKE 'search_postings_%'"
-                    )?,
-                    table_count,
-                    "{file:?}"
-                );
-                assert_eq!(
-                    count(
-                        "SELECT COUNT(*) FROM schema_migrations
-                     WHERE length(checksum) = 64 AND checksum NOT GLOB '*[^0-9a-f]*'
-                     AND applied_utc_ms > 0 AND app_version <> ''"
-                    )?,
-                    migration_count,
-                    "{file:?}"
-                );
-                Ok(())
+                assert_database_schema(conn, file, table_count, migration_count)
             })
             .unwrap();
     }
