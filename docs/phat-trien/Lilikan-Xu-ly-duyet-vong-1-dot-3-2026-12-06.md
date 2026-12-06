@@ -130,3 +130,20 @@ Duyệt vòng 2 [PR #48](https://github.com/nguyenvanhoang0/Lilikan/pull/48) nê
 | C02-Q4 (sửa) | Bộ đếm ở `scope_settings` tại Thư viện, khóa `cfg.defaults_version` (đã thêm vào danh mục) | K7, K8 |
 | C02-5 | Sáu bất biến tính năng và mức mô-đun ở 17 §4.1 | K3 |
 | B08-Q2 (PR #53) | Giữ: bản sao trong thư mục tạm hệ điều hành sau SIGINT nằm ngoài miền; nghiệm thu chỉ đòi `app/src/` sạch | K1 |
+
+## 7. Chọn hướng sau Dừng vá vòng 3 (06/12)
+
+Duyệt vòng 3 của [PR #48](https://github.com/nguyenvanhoang0/Lilikan/pull/48) và [PR #47](https://github.com/nguyenvanhoang0/Lilikan/pull/47) ghi Dừng vá. Cả hai lỗi còn lại nằm ở một cơ chế chưa có bất biến đủ, không ở từng ca.
+
+| PR | Nguyên nhân | Hướng đã chọn |
+|---|---|---|
+| #48 · P-C02 (C02-6) | Mặc định và ghim của tác giả cùng một loại lựa chọn; sáu bất biến ở #54 chưa nói nghĩa của dòng `pinned = 0` (thiếu sót của chủ dự án) | Bất biến 7 ở 17 §4.1. Viết lại phần giải cấu hình thành một hàm theo bất biến 1–7, kèm bảng ca bắt buộc (mô-đun đặt bởi `pinned = 0` / ghim Tắt / `inherit` × tính năng ghim / không ghim × Truyện / Quyển, gồm hai ca C02-5 và C02-6). Vòng 4 còn Chặn thì tách phần bộ công cụ sang phiếu riêng, gộp phần cờ ghi theo phạm vi |
+| #47 · P-B07 (B07-5) | Mỗi lần đo lại tháo giới hạn chiều cao của chính phần tử đang cuộn | Ba bất biến đo và đặt lớp nổi (Tổng hợp quyết định XII, dòng 06/12): không tháo giới hạn khi đang mở, đọc `scrollHeight`; mục đang trỏ luôn trong vùng nhìn thấy sau mọi lần đặt lại; `scrollTop` chỉ đổi do người dùng hoặc bước đó. Ca hồi quy: đổi cỡ 600 → 601, cuộn khung cha 24 px |
+
+Câu hỏi kèm theo:
+
+| Câu | Quyết định |
+|---|---|
+| C02 · điểm nối N2 khi tạo Truyện | Thêm vào [P-A12](../phieu/P-A12-chuong-co-doc-trong.md): `lib_story_create` gọi `receive_story_defaults` trong cùng giao dịch; P-A12 cần thêm P-C02 |
+| C02 · bộ đếm tăng khi đảo thứ tự gói | Sửa cùng vòng: so gói theo tập hợp |
+| B07 · nút neo cuộn hẳn ra ngoài | Giữ: lớp nổi bám mép, vẫn mở |

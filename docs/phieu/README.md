@@ -30,7 +30,7 @@
 | [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07 | cho | — |
 | [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | P-A07, P-C05 | cho_duyet | nguyenvanhoang0 |
 | [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | P-A02, P-A07 | xong | nguyenvanhoang0 |
-| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | P-A03, P-A04 | cho | — |
+| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | P-A03, P-A04, P-C02 | cho | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | xong | nguyenvanhoang0 |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | san_sang | — |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |
@@ -74,6 +74,6 @@ P-D02 (độc lập, mở khóa mô-đun M3, M5, M6, M7 ở đợt sau)
 
 Phiếu thêm 05/12 ([Xử lý duyệt đợt 2](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md)): P-A10 (sau P-A07, P-C05) và P-C06 (bắt đầu ngay) cùng mở khóa P-B05; P-A11 (sau P-A02, P-A07) mở khóa P-A09.
 
-Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-3-2026-12-06.md)): P-A12 (sau P-A03, P-A04) mở khóa P-B05; P-B08 (bắt đầu ngay) sửa bộ thử chập chờn của P-B02; P-B09 (sau P-B07).
+Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-3-2026-12-06.md)): P-A12 (sau P-A03, P-A04, P-C02; thêm điểm nối nhận mặc định khi tạo Truyện) mở khóa P-B05; P-B08 (bắt đầu ngay) sửa bộ thử chập chờn của P-B02; P-B09 (sau P-B07).
 
 Đợt sau (bước 5–7): sao lưu và gói, nhập xuất, mô-đun 7A–7F; viết khi đợt này gần xong để bám đúng mã thật.
