@@ -1,0 +1,111 @@
+<!--
+  Menu nút: nút mở danh sách lệnh neo dưới nút (phiếu P-B07).
+  Click, Enter, Space, ↓ mở và focus mục đầu; ↑ mở và focus mục cuối. Chọn, Esc, Tab đều đóng và trả focus về nút.
+-->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import Floating from "./Floating.svelte";
+  import MenuList from "./MenuList.svelte";
+  import type { MenuItem, MenuStart } from "./menu";
+
+  interface Props {
+    items: readonly MenuItem[];
+    // Tên truy cập của nút và menu, đã qua t(). Nút chỉ có icon thì đây cũng là chú giải khi rê.
+    label: string;
+    onselect: (id: string) => void;
+    // Nội dung nút; bỏ trống thì hiện `label`.
+    children?: Snippet;
+  }
+
+  let { items, label, onselect, children }: Props = $props();
+
+  const id = $props.id();
+  let trigger = $state<HTMLButtonElement>();
+  let open = $state(false);
+  let start = $state<MenuStart>("first");
+
+  function show(from: MenuStart): void {
+    start = from;
+    open = true;
+  }
+
+  function close(): void {
+    open = false;
+    trigger?.focus();
+  }
+
+  function onKeydown(event: KeyboardEvent): void {
+    if (open) return;
+    if (["ArrowDown", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      show("first");
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      show("last");
+    }
+  }
+</script>
+
+<button
+  bind:this={trigger}
+  type="button"
+  class="trigger"
+  aria-haspopup="menu"
+  aria-expanded={open}
+  aria-controls={`${id}-menu`}
+  aria-label={children ? label : undefined}
+  title={children ? label : undefined}
+  onclick={() => (open ? close() : show("first"))}
+  onkeydown={onKeydown}
+>
+  {#if children}{@render children()}{:else}{label}{/if}
+</button>
+
+<Floating
+  {open}
+  anchor={trigger}
+  returnFocus={trigger}
+  id={`${id}-menu`}
+  onDismiss={() => (open = false)}
+>
+  {#if open}
+    <MenuList
+      {items}
+      {label}
+      {start}
+      onclose={close}
+      onselect={(itemId: string) => {
+        close();
+        onselect(itemId);
+      }}
+    />
+  {/if}
+</Floating>
+
+<style>
+  .trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: var(--control-height);
+    height: var(--control-height);
+    padding: 0 var(--space-3);
+    background: var(--color-paper);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    cursor: pointer;
+  }
+
+  .trigger[aria-expanded="true"] {
+    background: var(--color-selected);
+  }
+
+  .trigger:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+</style>
