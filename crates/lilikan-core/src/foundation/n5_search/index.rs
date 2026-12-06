@@ -1,7 +1,8 @@
 //! Bên nhận sự kiện search và các giao dịch dựng chỉ mục N5.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
+use std::sync::{Arc, Mutex, Weak};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
@@ -10,7 +11,7 @@ use uuid::Uuid;
 use crate::common::{UtcMs, error::AppError};
 use crate::foundation::{
     n1_vault::{
-        core_events::{advance_event_consumer, complete_event_consumer_rebuild},
+        core_events::{CoreEvent, advance_event_consumer, complete_event_consumer_rebuild},
         storage::{DbFile, Vault},
     },
     n4_versions::read_content,
@@ -20,6 +21,9 @@ use super::analyzer::{ANALYZER_VERSION, fold_accents, keep_accents};
 
 const CONSUMER: &str = "search";
 pub(super) const DOC_PART: &str = "n3";
+
+type UpdateLock = Mutex<()>;
+static UPDATE_LOCKS: Mutex<BTreeMap<[u8; 16], Weak<UpdateLock>>> = Mutex::new(BTreeMap::new());
 
 pub(super) struct IndexMeta {
     vault_id: [u8; 16],
@@ -50,15 +54,13 @@ pub(super) fn read_index_meta(conn: &Connection) -> Result<Option<IndexMeta>, Ap
 }
 
 pub(super) fn vault_id(conn: &Connection) -> Result<Option<[u8; 16]>, AppError> {
-    // Trước khi luồng mở kho điền vault_info, căn cước Thư viện đã bền theo kho.
-    Ok(conn.query_row(
-        "SELECT coalesce(
-            (SELECT vault_id FROM vault_info WHERE singleton = 1),
-            (SELECT scope_id FROM scopes WHERE scope_kind = 'library')
-         )",
-        [],
-        |row| row.get(0),
-    )?)
+    Ok(conn
+        .query_row(
+            "SELECT vault_id FROM vault_info WHERE singleton = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?)
 }
 
 pub(super) fn consumer_state(conn: &Connection) -> Result<Option<(String, i64)>, AppError> {
@@ -71,58 +73,148 @@ pub(super) fn consumer_state(conn: &Connection) -> Result<Option<(String, i64)>,
         .optional()?)
 }
 
+pub(super) fn event_head(conn: &Connection) -> Result<i64, AppError> {
+    Ok(conn.query_row(
+        "SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+fn update_lock(id: [u8; 16]) -> Result<Arc<UpdateLock>, AppError> {
+    let mut locks = UPDATE_LOCKS.lock().map_err(|_| {
+        AppError::new("internal.bug").with_detail("Search update registry lock failed")
+    })?;
+    if let Some(lock) = locks.get(&id).and_then(Weak::upgrade) {
+        return Ok(lock);
+    }
+    locks.retain(|_, lock| lock.strong_count() != 0);
+    let lock = Arc::new(Mutex::new(()));
+    locks.insert(id, Arc::downgrade(&lock));
+    Ok(lock)
+}
+
 /// Xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
-/// Lỗi ghi dùng mã của Vault. Con trỏ chỉ tiến sau khi lô chỉ mục đã commit.
+/// Chờ lượt N5 cùng kho, rồi đọc Workspace và ghi Index ngoài hàng ghi Workspace.
+/// Trả `conflict.state` nếu mốc đã đổi. Chỉ tiến con trỏ sau khi Index commit.
 pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Result<(), AppError> {
-    // Giữ lượt ghi Workspace cho cả chu kỳ để hai lượt cùng con trỏ không ghi đè nhau.
-    vault.write(DbFile::Workspace, |workspace| {
-        let Some(id) = vault_id(workspace)? else {
+    let Some(id) = vault.read(DbFile::Workspace, vault_id)? else {
+        return Ok(());
+    };
+    let lock = update_lock(id)?;
+    // Khóa chỉ điều phối N5. Workspace vẫn có thể commit dù Index đang chờ.
+    let _update = lock
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+
+    let consumer = vault.read(DbFile::Workspace, consumer_state)?;
+    let state = consumer.as_ref().map(|(state, _)| state.as_str());
+    if state == Some("paused") {
+        return Ok(());
+    }
+    let meta = vault.read(DbFile::Index, read_index_meta)?;
+    let incremental = if let Some(meta) = meta
+        .as_ref()
+        .filter(|meta| meta.matches(id) && state == Some("running"))
+    {
+        // Lấy lô trước snapshot đọc Doc để không xác nhận sự kiện mới hơn dữ liệu đã đọc.
+        let batch = vault.read_core_events(CONSUMER, limit)?;
+        if consumer.as_ref() != Some(&(batch.state, batch.last_seq)) {
+            return Err(AppError::new("conflict.state").with_detail("Search cursor changed"));
+        }
+        let Some(seq) = batch.events.last().map(|event| event.seq) else {
             return Ok(());
         };
-        let consumer = consumer_state(workspace)?;
-        let state = consumer.as_ref().map(|(state, _)| state.as_str());
-        if state == Some("paused") {
-            return Ok(());
+        Some((batch.events, seq, meta.generation))
+    } else {
+        None
+    };
+
+    let confirm_workspace = |workspace: &Connection| {
+        if vault_id(workspace)? != Some(id) || consumer_state(workspace)? != consumer {
+            return Err(AppError::new("conflict.state").with_detail("Search snapshot changed"));
         }
-        let meta = vault.read(DbFile::Index, read_index_meta)?;
-        let batch = if state == Some("running") {
-            Some(vault.read_core_events(CONSUMER, limit)?)
+        Ok(())
+    };
+    let ((seq, generation), snapshot) = vault.read_event_snapshot(|source| {
+        confirm_workspace(source)?;
+        if let Some((events, seq, generation)) = &incremental {
+            apply_events(vault, source, events, *generation)?;
+            Ok((*seq, *generation))
         } else {
-            None
-        };
-
-        if !meta.as_ref().is_some_and(|meta| meta.matches(id)) || batch.is_none() {
-            let (_, snapshot) = vault
-                .read_event_snapshot(|source| rebuild(vault, source, id, meta.as_ref(), now))?;
-            if batch.is_none() {
-                return complete_event_consumer_rebuild(workspace, CONSUMER, snapshot, now);
-            }
-        } else if let (Some(meta), Some(batch)) = (&meta, &batch) {
-            let targets = batch
-                .events
-                .iter()
-                .filter(|event| event.event_kind == "doc.saved")
-                .map(|event| {
-                    event.context_id.zip(event.object_id).ok_or_else(|| {
-                        AppError::new("internal.bug").with_detail("doc.saved has no search target")
-                    })
-                })
-                .collect::<Result<BTreeSet<_>, _>>()?;
-            if !targets.is_empty() {
-                vault.write(DbFile::Index, |index| {
-                    for (context, doc) in targets {
-                        remove_doc(index, context, doc)?;
-                        index_doc(workspace, index, context, doc, meta.generation)?;
-                    }
-                    Ok(())
-                })?;
-            }
+            let seq = event_head(source)?;
+            let generation = rebuild(vault, source, id, meta.as_ref(), now)?;
+            Ok((seq, generation))
         }
+    })?;
 
-        if let Some(batch) = batch
-            && let Some(last) = batch.events.last()
-        {
-            advance_event_consumer(workspace, CONSUMER, batch.last_seq, last.seq, now)?;
+    vault.write(DbFile::Workspace, |workspace| {
+        confirm_workspace(workspace)?;
+        let current = vault.read(DbFile::Index, read_index_meta)?;
+        if !current.is_some_and(|meta| meta.matches(id) && meta.generation == generation) {
+            return Err(AppError::new("conflict.state").with_detail("Search generation changed"));
+        }
+        match &consumer {
+            Some((state, last_seq)) if state == "running" => {
+                advance_event_consumer(workspace, CONSUMER, *last_seq, seq, now)
+            }
+            _ => complete_event_consumer_rebuild(workspace, CONSUMER, snapshot, now),
+        }
+    })
+}
+
+fn apply_events(
+    vault: &Vault,
+    source: &Connection,
+    events: &[CoreEvent],
+    generation: i64,
+) -> Result<(), AppError> {
+    let mut targets = BTreeSet::new();
+    for event in events {
+        match event.event_kind.as_str() {
+            "doc.created" | "doc.saved" => {
+                targets.insert(event.context_id.zip(event.object_id).ok_or_else(|| {
+                    AppError::new("internal.bug")
+                        .with_detail(format!("{} has no search target", event.event_kind))
+                })?);
+            }
+            "object.restored" => {
+                let items = event
+                    .payload
+                    .as_ref()
+                    .and_then(|payload| payload.get("items"))
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| {
+                        AppError::new("internal.bug").with_detail("object.restored has no items")
+                    })?;
+                // Đích gốc của lượt khôi phục có thể khác Doc. Một Doc có đầu ở nhiều nhánh.
+                let mut heads =
+                    source.prepare("SELECT context_id FROM doc_heads WHERE doc_id = ?1")?;
+                for item in items {
+                    let doc = item
+                        .as_str()
+                        .and_then(|id| Uuid::parse_str(id).ok())
+                        .ok_or_else(|| {
+                            AppError::new("internal.bug")
+                                .with_detail("object.restored has an invalid item ID")
+                        })?;
+                    let contexts = heads
+                        .query_map([doc.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?;
+                    for context in contexts {
+                        targets.insert((context?, doc));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if targets.is_empty() {
+        return Ok(());
+    }
+    vault.write(DbFile::Index, |index| {
+        for (context, doc) in targets {
+            remove_doc(index, context, doc)?;
+            index_doc(source, index, context, doc, generation)?;
         }
         Ok(())
     })
@@ -134,7 +226,7 @@ fn rebuild(
     id: [u8; 16],
     meta: Option<&IndexMeta>,
     now: UtcMs,
-) -> Result<(), AppError> {
+) -> Result<i64, AppError> {
     let generation = meta.map_or(1, |meta| meta.generation + 1);
     vault.write(DbFile::Index, |index| {
         if meta.is_some_and(|meta| meta.vault_id == id) {
@@ -172,7 +264,7 @@ fn rebuild(
                built_utc_ms = excluded.built_utc_ms",
             params![id, generation, ANALYZER_VERSION, now],
         )?;
-        Ok(())
+        Ok(generation)
     })
 }
 
@@ -218,14 +310,13 @@ fn index_doc(
 ) -> Result<(), AppError> {
     let head = source
         .query_row(
-            "SELECT d.title, r.revision_id, r.content_key
+            "SELECT d.title, r.revision_id, r.content_key, h.last_content_write_utc_ms IS NOT NULL
              FROM doc_heads h JOIN docs d USING (doc_id)
              JOIN objects o ON o.object_id = d.doc_id
              JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
                                        (h.context_id, h.doc_id, h.main_version_id)
              JOIN doc_revisions r ON (r.doc_id, r.revision_id) = (t.doc_id, t.revision_id)
              WHERE h.context_id = ?1 AND h.doc_id = ?2
-               AND h.last_content_write_utc_ms IS NOT NULL
                AND o.presence = 'present' AND o.lifecycle = 'active'",
             params![context.as_bytes(), doc.as_bytes()],
             |row| {
@@ -233,11 +324,12 @@ fn index_doc(
                     row.get::<_, String>(0)?,
                     row.get::<_, [u8; 16]>(1)?,
                     row.get::<_, String>(2)?,
+                    row.get::<_, bool>(3)?,
                 ))
             },
         )
         .optional()?;
-    let Some((title, revision, content_key)) = head else {
+    let Some((title, revision, content_key, written)) = head else {
         return Ok(());
     };
     let stamp = Uuid::from_bytes(revision).to_string();
@@ -271,6 +363,9 @@ fn index_doc(
     };
     // Con trỏ JSON rỗng mở cả Doc khi khớp tiêu đề, còn đoạn dùng đường dẫn trong revision.
     write_segment("", &title)?;
+    if !written {
+        return Ok(());
+    }
     let content = read_content(source, &content_key)?;
     visit_segments(&content, "", &write_segment)
 }

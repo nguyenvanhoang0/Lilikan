@@ -1,14 +1,19 @@
+use std::cell::RefCell;
 use std::fs;
 use std::num::NonZeroU32;
 use std::path::PathBuf;
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::thread;
+use std::time::Duration;
 
-use rusqlite::params;
+use rusqlite::{Connection, TransactionBehavior, params};
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::common::id::{ContextId, LibraryId, OpId};
 use crate::foundation::{
     n1_vault::{
+        archive::{ArchiveOperation, archive, restore},
         object_registry::create_object,
         storage::{DbFile, Vault},
     },
@@ -55,6 +60,7 @@ impl Workspace {
                 Ok(())
             })
             .unwrap();
+        write_vault_id(&vault, Uuid::new_v4());
         Self {
             directory,
             vault: Some(vault),
@@ -101,16 +107,207 @@ impl Workspace {
     }
 
     fn query(&self, text: &str) -> Vec<super::SearchHit> {
+        self.query_with_limit(text, BATCH_LIMIT)
+    }
+
+    fn query_with_limit(&self, text: &str, limit: NonZeroU32) -> Vec<super::SearchHit> {
         search_query(
             self.vault(),
             SearchQueryReq {
                 query: text,
                 scope: SearchScope::Context(self.context),
-                limit: BATCH_LIMIT,
+                limit,
             },
         )
         .unwrap()
     }
+}
+
+fn write_vault_id(vault: &Vault, id: Uuid) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO vault_info
+                    (singleton, vault_id, format_version, created_utc_ms, created_app_version)
+                 VALUES (1, ?1, 1, ?2, ?3)",
+                params![id.as_bytes(), NOW, env!("CARGO_PKG_VERSION")],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+const WAIT: Duration = Duration::from_secs(10);
+
+thread_local! {
+    static INDEX_WAIT: RefCell<Option<(Sender<()>, Receiver<()>)>> = const { RefCell::new(None) };
+}
+
+fn wait_for_index_lock(_: i32) -> bool {
+    INDEX_WAIT.with(|wait| {
+        wait.borrow_mut().take().is_some_and(|(waiting, resume)| {
+            waiting.send(()).is_ok() && resume.recv_timeout(WAIT).is_ok()
+        })
+    })
+}
+
+#[test]
+fn review_c04_b1_saves_while_index_write_is_blocked() {
+    // Nghiệm thu C04-B1: khóa Index báo đúng lúc SQLite bắt đầu chờ ghi.
+    for incremental in [false, true] {
+        let workspace = Workspace::new();
+        let vault = workspace.vault();
+        if incremental {
+            workspace.update();
+        }
+        let editor = workspace.editor();
+        let target = workspace.create_doc(&editor, "Bản thảo");
+        save(&editor, target, "Đường cũ");
+        let head: i64 = vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row("SELECT max(seq) FROM core_events", [], |row| row.get(0))?)
+            })
+            .unwrap();
+        vault
+            .write(DbFile::Index, |tx| {
+                tx.busy_handler(Some(wait_for_index_lock))?;
+                Ok(())
+            })
+            .unwrap();
+        let mut locker = Connection::open(workspace.directory.join("index.sqlite3")).unwrap();
+        let lock = locker
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+
+        let new_revision = thread::scope(|scope| {
+            let (waiting, blocked) = mpsc::channel();
+            let (resume, resumed) = mpsc::channel();
+            let updating = scope.spawn(move || {
+                INDEX_WAIT.with(|wait| wait.replace(Some((waiting, resumed))));
+                update_search_index(vault, BATCH_LIMIT, NOW)
+            });
+            blocked.recv_timeout(WAIT).unwrap();
+            let (finished, saved) = mpsc::channel();
+            let editor = &editor;
+            let writing = scope.spawn(move || {
+                let _ = finished.send(save(editor, target, "Bản mới"));
+            });
+            let saved_while_blocked = saved.recv_timeout(Duration::from_secs(2));
+            lock.rollback().unwrap();
+            resume.send(()).unwrap();
+            updating.join().unwrap().unwrap();
+            writing.join().unwrap();
+            saved_while_blocked.expect("Workspace must commit while Index is blocked")
+        });
+        assert_eq!(workspace.cursor(), head);
+        assert!(search_status(vault).unwrap().updating);
+        assert!(workspace.query("bản mới").is_empty());
+        workspace.update();
+        assert_eq!(
+            workspace.query("bản mới")[0].revision_id,
+            Some(new_revision)
+        );
+    }
+}
+
+#[test]
+fn review_c04_b2_indexes_restored_doc_from_group_items() {
+    // Nghiệm thu C04-B2: doc.saved đã qua con trỏ khi Doc còn lưu trữ.
+    let workspace = Workspace::new();
+    workspace.update();
+    let editor = workspace.editor();
+    let root = workspace.create_doc(&editor, "Mục gốc");
+    let target = workspace.create_doc(&editor, "Bản thảo");
+    let revision = save(&editor, target, "Đường về Hà Nội");
+    let archive_request = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: root.doc_id.0,
+        reason: None,
+        now: NOW,
+    };
+    let vault = workspace.vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive(tx, &archive_request, &[target.doc_id.0])
+        })
+        .unwrap();
+    workspace.update();
+    assert!(!search_status(vault).unwrap().updating);
+    assert!(workspace.query("duong").is_empty());
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            restore(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    ..archive_request
+                },
+                |_, _| Ok(()),
+            )
+        })
+        .unwrap();
+    workspace.update();
+    assert!(!search_status(vault).unwrap().updating);
+    let hits = workspace.query("duong");
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].source_id, target.doc_id.0);
+    assert_eq!(hits[0].revision_id, Some(revision));
+}
+
+#[test]
+fn review_c04_b3_indexes_committed_title_before_first_content_save() {
+    // Nghiệm thu C04-B3: dựng đầu và lô doc.created đều thấy tiêu đề Doc trắng.
+    for incremental in [false, true] {
+        let workspace = Workspace::new();
+        if incremental {
+            workspace.update();
+        }
+        let editor = workspace.editor();
+        let target = workspace.create_doc(&editor, "Bình minh");
+        let open = editor
+            .ed_doc_open(EdDocOpenReq {
+                target,
+                pane_id: PANE.into(),
+            })
+            .unwrap();
+        workspace.update();
+        let hits = workspace.query("bình minh");
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].source_id, target.doc_id.0);
+        assert_eq!(hits[0].revision_id, Some(open.revision_id));
+        assert!(hits[0].segment_key.is_empty());
+    }
+}
+
+#[test]
+fn review_c04_b4_prioritizes_exact_title_and_original_accents() {
+    // Nghiệm thu C04-B4: chữ hoa/thường và đúng dấu được xét trước khi giới hạn.
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let street = workspace.create_doc(&editor, "Đường");
+    save(&editor, street, "Sớm mai");
+    let body_match = workspace.create_doc(&workspace.editor(), "Một lời");
+    save(&workspace.editor(), body_match, "đường đường đường đường");
+    workspace.update();
+    let first = NonZeroU32::MIN;
+    for query in ["đường", "Đường", "ĐƯỜNG"] {
+        let hits = workspace.query_with_limit(query, first);
+        assert_eq!(hits[0].source_id, street.doc_id.0, "{query}");
+        assert!(hits[0].segment_key.is_empty());
+    }
+    assert!(workspace.query("dương").is_empty());
+
+    let accented = workspace.create_doc(&editor, "Hòa");
+    save(&workspace.editor(), accented, "Sớm mai");
+    workspace.update();
+    let flower = workspace.create_doc(&editor, "Hoa");
+    save(&workspace.editor(), flower, "Sớm mai");
+    workspace.update();
+    assert_eq!(
+        workspace.query_with_limit("hoa", first)[0].source_id,
+        flower.doc_id.0
+    );
 }
 
 impl Drop for Workspace {
@@ -332,6 +529,8 @@ fn rebuilds_a_stale_analyzer_from_saved_content() {
     let revision = save(&editor, target, "Đường về Hà Nội");
     workspace.update();
     let original = search_status(workspace.vault()).unwrap();
+    let later = workspace.create_doc(&editor, "Bến nước");
+    save(&workspace.editor(), later, "Mưa đầu mùa");
     workspace
         .vault()
         .write(DbFile::Index, |tx| {
@@ -346,7 +545,7 @@ fn rebuilds_a_stale_analyzer_from_saved_content() {
     assert!(search_status(workspace.vault()).unwrap().updating);
     assert!(workspace.query("duong").is_empty());
 
-    workspace.update();
+    update_search_index(workspace.vault(), NonZeroU32::MIN, NOW).unwrap();
     let status = search_status(workspace.vault()).unwrap();
     assert!(!status.updating);
     assert_eq!(status.analyzer_version, original.analyzer_version);
@@ -357,4 +556,56 @@ fn rebuilds_a_stale_analyzer_from_saved_content() {
     let hits = workspace.query("duong");
     assert_eq!(hits.len(), 1);
     assert_eq!(hits[0].revision_id, Some(revision));
+    assert_eq!(workspace.query("mua dau mua")[0].source_id, later.doc_id.0);
+}
+
+#[test]
+fn waits_for_permanent_vault_id_and_rebuilds_foreign_index() {
+    // Nghiệm thu C04-2: ID Thư viện không thay thế vault_info của luồng mở kho.
+    let workspace = Workspace::new();
+    let vault = workspace.vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("DELETE FROM vault_info", [])?;
+            Ok(())
+        })
+        .unwrap();
+    workspace.create_doc(&workspace.editor(), "Bình minh");
+    workspace.update();
+    assert!(!search_status(vault).unwrap().updating);
+    assert!(search_status(vault).unwrap().generation.is_none());
+    assert!(
+        vault
+            .read(DbFile::Workspace, consumer_state)
+            .unwrap()
+            .is_none()
+    );
+    assert!(workspace.query("bình minh").is_empty());
+
+    let id = Uuid::new_v4();
+    write_vault_id(vault, id);
+    workspace.update();
+    assert_eq!(workspace.query("bình minh").len(), 1);
+
+    vault
+        .write(DbFile::Index, |tx| {
+            tx.execute(
+                "UPDATE search_meta SET vault_id = ?1",
+                [Uuid::new_v4().into_bytes()],
+            )?;
+            tx.execute("DELETE FROM search_postings", [])?;
+            Ok(())
+        })
+        .unwrap();
+    assert!(search_status(vault).unwrap().updating);
+    assert!(workspace.query("bình minh").is_empty());
+    workspace.update();
+    let indexed_id: [u8; 16] = vault
+        .read(DbFile::Index, |conn| {
+            Ok(conn.query_row("SELECT vault_id FROM search_meta", [], |row| row.get(0))?)
+        })
+        .unwrap();
+    assert_eq!(indexed_id, id.into_bytes());
+    assert!(!search_status(vault).unwrap().updating);
+    assert_eq!(workspace.query("bình minh").len(), 1);
 }

@@ -15,7 +15,7 @@ use crate::foundation::{
 };
 
 use super::analyzer::{fold_accents, has_accents, keep_accents};
-use super::index::{DOC_PART, consumer_state, read_index_meta, vault_id};
+use super::index::{DOC_PART, consumer_state, event_head, read_index_meta, vault_id};
 
 /// Phạm vi của lần tìm cơ bản trong một ngữ cảnh.
 #[derive(Clone, Copy)]
@@ -70,23 +70,23 @@ pub struct SearchStatus {
 /// Đọc trạng thái dựng và độ trễ con trỏ. Lỗi đọc dùng mã của Vault.
 pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
     vault.read(DbFile::Workspace, |workspace| {
-        let id = vault_id(workspace)?;
+        let Some(id) = vault_id(workspace)? else {
+            return Ok(SearchStatus {
+                updating: false,
+                generation: None,
+                analyzer_version: None,
+            });
+        };
         let consumer = consumer_state(workspace)?;
         let meta = vault.read(DbFile::Index, read_index_meta)?;
-        let event_head: i64 = workspace.query_row(
-            "SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
-            [],
-            |row| row.get(0),
-        )?;
-        let updating = id.is_some_and(|id| {
-            !consumer
-                .as_ref()
-                .is_some_and(|(state, _)| state == "paused")
-                && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
-                    || !consumer
-                        .as_ref()
-                        .is_some_and(|(state, seq)| state == "running" && *seq == event_head))
-        });
+        let event_head = event_head(workspace)?;
+        let updating = !consumer
+            .as_ref()
+            .is_some_and(|(state, _)| state == "paused")
+            && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
+                || !consumer
+                    .as_ref()
+                    .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
         Ok(SearchStatus {
             updating,
             generation: meta.as_ref().map(|meta| meta.generation),
@@ -102,38 +102,37 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
     if query.is_empty() {
         return Ok(Vec::new());
     }
-    let (column, term) = if has_accents(query) {
-        ("body", keep_accents(query))
-    } else {
-        ("body_folded", fold_accents(query))
-    };
     // Cho FTS5 tách từ trong một cụm chữ, kể cả khi tác giả gõ dấu câu hoặc từ khóa FTS.
-    let pattern = format!("{column}: \"{}\"", term.replace('"', "\"\""));
+    let phrase = |column, term: &str| format!("{column}: \"{}\"", term.replace('"', "\"\""));
+    let folded = fold_accents(query);
+    let original = phrase("body", &keep_accents(query));
+    let pattern = if has_accents(query) {
+        original.clone()
+    } else {
+        phrase("body_folded", &folded)
+    };
     let context = req.scope.context();
     vault.read(DbFile::Workspace, |workspace| {
+        let Some(id) = vault_id(workspace)? else {
+            return Ok(Vec::new());
+        };
         let target = config_target(workspace, req.scope)?;
         let config = cfg_scope_get(vault, CfgScopeGetReq { target })?;
-        if !config
-            .features
-            .get("search.all")
-            .is_some_and(|setting| setting.value)
-        {
-            return Ok(Vec::new());
-        }
         vault.read(DbFile::Index, |index| {
-            let Some(id) = vault_id(workspace)? else {
-                return Ok(Vec::new());
-            };
             let Some(meta) = read_index_meta(index)?.filter(|meta| meta.matches(id)) else {
                 return Ok(Vec::new());
             };
+            // MATCH giữ quy tắc hoa/thường của FTS. Khóa không dấu so độ dài đủ của tiêu đề.
+            // Khi tìm không dấu, MATCH trên cột gốc dùng để ưu tiên trước điểm FTS.
             let mut postings = index.prepare(
                 "SELECT s.source_part, s.source_kind, s.source_id, s.source_revision_id,
                         s.segment_key, p.body
                  FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
                  WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.generation = ?3
-                 ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND
-                           CASE ?5 WHEN 'body' THEN p.body ELSE p.body_folded END = ?6) DESC,
+                 ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5) DESC,
+                          CASE WHEN ?1 <> ?6 THEN p.rowid IN (
+                              SELECT rowid FROM search_postings WHERE search_postings MATCH ?6
+                          ) ELSE 0 END DESC,
                           p.rank, s.fts_rowid",
             )?;
             let mut rows = postings.query(params![
@@ -141,8 +140,8 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                 context.to_bytes(),
                 meta.generation,
                 DOC_PART,
-                column,
-                term
+                folded,
+                original
             ])?;
             let mut hits = Vec::new();
             while let Some(row) = rows.next()? {
