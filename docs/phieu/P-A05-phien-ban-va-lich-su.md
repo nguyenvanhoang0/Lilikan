@@ -28,17 +28,17 @@ Khôi phục là ghi revision mới trỏ về nội dung mốc cũ; không xóa
 
 ## Tiến độ
 
-- [ ] `ver_list`
-- [ ] `ver_create`
-- [ ] `ver_set_main` và bản chính tự động
-- [ ] `ver_restore`
+- [x] `ver_list`
+- [x] `ver_create`
+- [x] `ver_set_main` và bản chính tự động
+- [x] `ver_restore`
 
 ## Nghiệm thu
 
-- [ ] Bản chính tự động theo lần ghi nội dung mới nhất khi `ver.main_auto` bật; tắt thì giữ bản đã chọn
-- [ ] `ver_create` tạo v2 cùng nội dung, sửa v2 không đổi v1
-- [ ] Khôi phục một mốc tạo revision mới, lịch sử trước đó còn nguyên
-- [ ] Gửi lại cùng `op_id` không tạo phiên bản thứ hai
+- [x] Bản chính tự động theo lần ghi nội dung mới nhất khi `ver.main_auto` bật; tắt thì giữ bản đã chọn
+- [x] `ver_create` tạo v2 cùng nội dung, sửa v2 không đổi v1
+- [x] Khôi phục một mốc tạo revision mới, lịch sử trước đó còn nguyên
+- [x] Gửi lại cùng `op_id` không tạo phiên bản thứ hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
