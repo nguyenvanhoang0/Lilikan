@@ -1,4 +1,14 @@
-//! N2 · Thư viện và cấu trúc.
-//!
-//! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+//! N2 · Tạo tức thì và sắp xếp Truyện, Quyển, Chương trong kho.
+
+mod chapter;
+mod storage;
+mod story;
+mod structure;
+mod volume;
+
+pub use chapter::*;
+pub use story::*;
+pub use volume::*;
+
+#[cfg(test)]
+mod tests;

@@ -8,6 +8,22 @@ import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
+import type { LibChapterCreateReq } from "../../types/gen/LibChapterCreateReq";
+import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
+import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
+import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
+import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
+import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
+import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
+import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
+import type { LibStoryCreateRes } from "../../types/gen/LibStoryCreateRes";
+import type { LibStoryGetReq } from "../../types/gen/LibStoryGetReq";
+import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
+import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
+import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
+import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
+import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 
@@ -33,30 +49,14 @@ type EdResumeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdResumeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdResumeSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdResumeSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibChapterMoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibShelfListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibShelfListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibStoryCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibStoryCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibStoryGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibStoryGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibVolumeCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibVolumeCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibVolumeDeleteReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibVolumeDeleteRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchQueryReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchQueryRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.

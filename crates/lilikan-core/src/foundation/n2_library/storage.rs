@@ -1,0 +1,130 @@
+//! Các bất biến dùng chung khi đọc và ghi cấu trúc N2.
+
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use uuid::Uuid;
+
+use crate::common::{
+    error::AppError,
+    id::{ContextId, OpId, StoryId, VolumeId},
+};
+
+pub(super) fn require_active(conn: &Connection, id: Uuid, kind: &str) -> Result<(), AppError> {
+    let lifecycle = conn
+        .query_row(
+            "SELECT lifecycle FROM objects
+             WHERE object_id = ?1 AND kind = ?2 AND presence = 'present'",
+            params![id.as_bytes(), kind],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?;
+    match lifecycle.as_deref() {
+        Some("active") => Ok(()),
+        Some("archived") => Err(AppError::new("notfound.archived")),
+        _ => Err(AppError::new("notfound.object")),
+    }
+}
+
+pub(super) fn story_context(
+    conn: &Connection,
+    story_id: StoryId,
+    context_id: Option<ContextId>,
+) -> Result<ContextId, AppError> {
+    require_active(conn, story_id.0, "story")?;
+    if let Some(id) = context_id {
+        require_active(conn, id.0, "context")?;
+    }
+    let context: Option<[u8; 16]> = conn
+        .query_row(
+            "SELECT c.context_id FROM contexts c JOIN objects o ON o.object_id = c.context_id
+             WHERE c.scope_id = ?1 AND o.lifecycle = 'active' AND o.presence = 'present'
+               AND CASE WHEN ?2 IS NULL THEN c.context_kind = 'main' ELSE c.context_id = ?2 END",
+            params![story_id.to_bytes(), context_id.map(|id| id.to_bytes())],
+            |row| row.get(0),
+        )
+        .optional()?;
+    context.map(ContextId::from_bytes).ok_or_else(|| {
+        if context_id.is_some() {
+            AppError::new("input.invalid").with_detail("Context belongs to another story")
+        } else {
+            AppError::new("db.integrity").with_detail("Story has no active main context")
+        }
+    })
+}
+
+pub(super) fn require_volume(
+    conn: &Connection,
+    story_id: StoryId,
+    volume_id: VolumeId,
+) -> Result<(), AppError> {
+    require_active(conn, volume_id.0, "volume")?;
+    let owner = conn
+        .query_row(
+            "SELECT story_id FROM volumes WHERE volume_id = ?1 AND detached = 0",
+            [volume_id.to_bytes()],
+            |row| row.get::<_, [u8; 16]>(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    if owner != story_id.to_bytes() {
+        return Err(AppError::new("input.invalid").with_detail("Volume belongs to another story"));
+    }
+    Ok(())
+}
+
+// ID đối tượng do N2 cấp từ op_id, còn lại trong sổ cả sau khi xóa.
+pub(super) fn creation_recorded(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    kind: &str,
+    story_id: StoryId,
+) -> Result<bool, AppError> {
+    let previous = tx
+        .query_row(
+            "SELECT kind = ?2 AND owner_scope_id IS ?3 FROM objects WHERE object_id = ?1",
+            params![op_id.to_bytes(), kind, story_id.to_bytes()],
+            |row| row.get::<_, bool>(0),
+        )
+        .optional()?;
+    match previous {
+        Some(true) => Ok(true),
+        Some(false) => Err(AppError::new("conflict.state").with_detail("op_id already used")),
+        None => Ok(false),
+    }
+}
+
+// Hợp đồng giao tiếp §3 dùng khóa phân số, so theo cùng thứ tự byte với SQLite.
+pub(super) fn sort_key_between(
+    lower: Option<&str>,
+    mut upper: Option<&str>,
+) -> Result<String, AppError> {
+    const FIRST: u8 = b'!';
+    const LAST: u8 = b'~';
+    let lower = lower.unwrap_or_default();
+    if upper.is_some_and(|upper| lower >= upper || upper.ends_with(char::from(FIRST)))
+        || !lower
+            .bytes()
+            .chain(upper.into_iter().flat_map(str::bytes))
+            .all(|byte| (FIRST..=LAST).contains(&byte))
+    {
+        return Err(AppError::new("db.integrity").with_detail("Invalid fractional sort keys"));
+    }
+
+    let mut key = String::new();
+    let width = lower.len().max(upper.map_or(0, str::len));
+    for index in 0..=width {
+        let left = lower.as_bytes().get(index).copied().unwrap_or(FIRST);
+        let right = upper
+            .and_then(|upper| upper.as_bytes().get(index))
+            .copied()
+            .unwrap_or(LAST);
+        if right > left + 1 {
+            key.push(char::from(left + (right - left) / 2));
+            return Ok(key);
+        }
+        key.push(char::from(left));
+        if right > left {
+            upper = None;
+        }
+    }
+    Err(AppError::new("internal.bug").with_detail("Fractional sort key exhausted"))
+}
