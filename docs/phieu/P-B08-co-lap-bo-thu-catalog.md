@@ -1,6 +1,6 @@
 # P-B08 · Bộ thử Playwright không làm nhau đỏ khi chạy song song
 
-- **Làn** B · **Bước** 2 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** Claude
+- **Làn** B · **Bước** 2 · **Cỡ** S · **Trạng thái** xong · **Nhận** Claude
 - **Cần có trước** — · **Mở khóa** —
 
 ## Mục tiêu

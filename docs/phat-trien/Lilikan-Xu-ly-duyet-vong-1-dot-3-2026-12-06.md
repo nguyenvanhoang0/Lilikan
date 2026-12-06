@@ -147,3 +147,4 @@ Câu hỏi kèm theo:
 | C02 · điểm nối N2 khi tạo Truyện | Thêm vào [P-A12](../phieu/P-A12-chuong-co-doc-trong.md): `lib_story_create` gọi `receive_story_defaults` trong cùng giao dịch; P-A12 cần thêm P-C02 |
 | C02 · bộ đếm tăng khi đảo thứ tự gói | Sửa cùng vòng: so gói theo tập hợp |
 | B07 · nút neo cuộn hẳn ra ngoài | Giữ: lớp nổi bám mép, vẫn mở |
+| B06-Q9 · ai thêm câu lỗi cho 22 mã | [P-B03](../phieu/P-B03-vo-app-thu-vien.md): khối khóa `loi.*` trong `vi.json` cho đủ mã của `loi.toml`, kèm bộ thử đối chiếu với `codes.ts`; P-B03 là phiếu đầu tiên ráp màn hình |

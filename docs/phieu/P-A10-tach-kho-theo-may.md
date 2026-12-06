@@ -1,6 +1,6 @@
 # P-A10 · Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho
 
-- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-C05](P-C05-bo-ghi-chan-doan.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu

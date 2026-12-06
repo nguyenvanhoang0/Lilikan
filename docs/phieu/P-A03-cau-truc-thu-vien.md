@@ -1,6 +1,6 @@
 # P-A03 · Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** [P-A12](P-A12-chuong-co-doc-trong.md), [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
