@@ -133,3 +133,4 @@ Rebase lên `main` (`16e5db0`, đã có P-B08 và TL #55). Chỉ xung đột ở
 - **Nút neo cuộn hẳn ra ngoài:** chủ dự án chốt giữ như hiện tại, lớp nổi bám mép và vẫn mở. Câu hỏi đã đóng.
 - **Nên sửa:** bỏ dòng trắng thừa cuối phiếu (thêm lại ở commit ghi CI vòng 2).
 - **Kiểm sau sửa:** `cargo fmt --check` đạt; `cargo clippy`/`cargo test` của `lilikan-core` đạt (199; `src-tauri` cần GTK, chờ CI). `kiem_tra.py` Đạt 1865 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 126 · Lỗi 0; `check_generated_ts.py` khớp. `pnpm run check` 0 lỗi 0 cảnh báo, `lint`, `format:check` đạt. Playwright 2 worker: 81/81 đạt.
+- **CI sau sửa** (commit `a7d1f67`): 5/5 check đạt ngay lần đầu, không chạy lại: Lõi Rust (ubuntu, windows), Giao diện (ubuntu, windows), Hợp đồng dữ liệu và giao tiếp.
