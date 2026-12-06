@@ -56,7 +56,14 @@ Không nối lõi thật.
   - Bộ thử Playwright ở `app/tests/`; `catalog.spec.js` có một ca chập chờn giao P-B08.
 - **Câu hỏi cho chủ dự án**
   1. Phiếu chưa có mục **Miền hỗ trợ**. Đề xuất áp MHT-03 (lỗi ngoài danh mục coi là `internal.bug`) cho trạng thái lỗi và giữ miền của P-B06 (ba chủ đề, bàn phím, cửa sổ thường và hẹp). Xin xác nhận.
+- **Lượt duyệt trên bản nháp** (commit `166243a`, 06/12): chủ dự án quyết định lượt này **không tính là vòng 1** (PR nháp, chưa có mã; luật "không duyệt PR nháp" ở `duyet-pr.md` §7). Bốn mục là danh sách việc còn lại, đối chiếu khi làm tiếp ở **phiên mới**, rồi chuyển PR sang sẵn sàng duyệt:
+  - B03-1: vỏ có thanh điều hướng và đường mở Thư viện, Truyện, Quyển từ adapter mẫu (Mục tiêu, A1.1 §2, 16 §2).
+  - B03-2: Thư viện đặt Truyện ở trên, các mục khác ở dưới; đổi cỡ trang và sang trang trên dữ liệu P-D01 (16 §3 P01).
+  - B03-3: bấm Truyện hiện bìa, tên, thể loại, tổng Chương/chữ, Quyển mở sẵn; có đường tới Chi tiết Quyển và các trạng thái rỗng, lỗi, cửa sổ hẹp (16 §3 P02/P03).
+  - B03-4: đủ 22 câu `loi.<code>` viết cho tác giả theo nghĩa `loi.toml`, nơi gọi ghi đè được; bộ thử đối chiếu trực tiếp danh sách mã sinh để mã mới thiếu câu thì đỏ; dùng đường mặc định của `ErrorState`.
+  - Người duyệt cũng nêu: ghi MHT-03 vào mục Miền hỗ trợ của phiếu (câu hỏi 1) và hỏi cận dưới cửa sổ hẹp của vỏ (câu hỏi 2).
 - **Kiểm đã chạy**: chưa có thay đổi mã; không chạy lại bộ kiểm.
 - **CI**: PR nguyenvanhoang0/Lilikan#58 (nháp), commit `cdd6113`: 5/5 check đạt (chưa có thay đổi mã).
+- **Câu hỏi thêm**: 2. Cận dưới cửa sổ hẹp cho vỏ P-B03: dùng 760 px như P-B07 (L3 đổi bố cục dưới 840 px), hay cần bề rộng nhỏ hơn? (câu hỏi của người duyệt, chưa có trả lời)
 - **Phiếu kế**: P-B03 tiếp tục ở phiên mới; sau đó P-B05.
 - **Hạn mức đã dùng**: không đo được trong phiên.
