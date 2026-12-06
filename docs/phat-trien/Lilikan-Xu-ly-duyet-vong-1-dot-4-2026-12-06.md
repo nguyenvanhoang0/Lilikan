@@ -1,7 +1,7 @@
 # Lilikan · Xử lý kết quả duyệt vòng 1, đợt 4
 
 - **Tạo lúc** 2026-12-06 21:00 (UTC+07:00)
-- **Ảnh hưởng đến** Duyệt vòng 1 của [PR #61](https://github.com/nguyenvanhoang0/Lilikan/pull/61) (P-A09, mục 3: 09 "Mở tài liệu và Viết tiếp", MHT-05, Hợp đồng giao tiếp §2), [PR #57](https://github.com/nguyenvanhoang0/Lilikan/pull/57) (P-A12), [#58](https://github.com/nguyenvanhoang0/Lilikan/pull/58) (P-B03, nháp), [#59](https://github.com/nguyenvanhoang0/Lilikan/pull/59) (P-B09), [#60](https://github.com/nguyenvanhoang0/Lilikan/pull/60) (P-C04): trả lời 6 câu hỏi. Sửa cùng PR: [duyet-pr.md](../quy-trinh/duyet-pr.md) §7 (không duyệt PR nháp), [17 §6.2](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (căn cước kho của N5, tắt tìm theo phạm vi), [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) XII (phím chữ ở bộ chọn có ô lọc, phạm vi bảo đảm của `foldVi`).
+- **Ảnh hưởng đến** Duyệt vòng 1 của [PR #61](https://github.com/nguyenvanhoang0/Lilikan/pull/61) (P-A09, mục 3: 09 "Mở tài liệu và Viết tiếp", MHT-05, Hợp đồng giao tiếp §2), [PR #58](https://github.com/nguyenvanhoang0/Lilikan/pull/58), [#61](https://github.com/nguyenvanhoang0/Lilikan/pull/61), [#64](https://github.com/nguyenvanhoang0/Lilikan/pull/64) (mục 4: duyet-pr.md §7, 16 §3, danh mục `version.created`, phiếu P-A08), [PR #57](https://github.com/nguyenvanhoang0/Lilikan/pull/57) (P-A12), [#58](https://github.com/nguyenvanhoang0/Lilikan/pull/58) (P-B03, nháp), [#59](https://github.com/nguyenvanhoang0/Lilikan/pull/59) (P-B09), [#60](https://github.com/nguyenvanhoang0/Lilikan/pull/60) (P-C04): trả lời 6 câu hỏi. Sửa cùng PR: [duyet-pr.md](../quy-trinh/duyet-pr.md) §7 (không duyệt PR nháp), [17 §6.2](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (căn cước kho của N5, tắt tìm theo phạm vi), [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) XII (phím chữ ở bộ chọn có ô lọc, phạm vi bảo đảm của `foldVi`).
 - **Bản sửa của** Không có.
 
 **Đã chốt 06/12.** Chủ dự án đồng ý các đề xuất dưới đây; câu trả lời đã đăng trên từng PR.
@@ -39,3 +39,16 @@ Bốn lỗi Chặn. Hai lỗi nằm ở mép miền, chi phí sửa không tươ
 | A09-4 · đồng hồ lùi đảo Mở gần nhất | Giữ Chặn: xếp theo thứ tự ghi bền, UTC chỉ để hiển thị (MHT-04) | — |
 | A09-Q2 · Doc dự phòng ở cấp không gian | N3 lấy từ `local_panes` theo `workspace_key` | K3 |
 | A09-Q3 · ai dò vị trí gần nhất | N3, trả kèm cờ đã dò lại | K3 |
+
+## 4. Lượt duyệt tối 06/12 (P-B03, P-A05, P-A09)
+
+| Mục | Quyết định | K |
+|---|---|---|
+| Quy trình · duyệt lại commit chưa đổi (#61) | Từ vòng 2, diff rỗng thì không viết báo cáo, không tính vòng ([duyet-pr.md](../quy-trinh/duyet-pr.md) §7). Lượt "vòng 2" của #61 không tính | — |
+| B03 · cỡ trang | 16 §3 đổi lựa chọn thành 12/24/48, mặc định 24 theo `lib.page_size`; một nguồn với danh mục | K2 |
+| B03 · cận dưới cửa sổ vỏ | 760 px, như P-B07 (Tổng hợp quyết định XII) | K7 |
+| A05-Q1 · sự kiện tạo phiên bản | Thêm `version.created` vào danh mục. Phát ở [P-A08](../phieu/P-A08-don-lich-su-va-so-sanh.md); khôi phục đổi nội dung phát `doc.saved`, cùng byte thì không phát | K8, K5 |
+| A05-Q2 · `main_auto` khi chưa ghi nội dung | Giữ như PR; giá trị hiệu lực của `ver.main_auto` đọc tại thời điểm lưu | — |
+| A05-Q3 · bản căn cứ sau khi dọn | P-A08 bảo vệ revision mới nhất có `is_content_write = 1` của mỗi Doc và nhánh, suy ra từ dữ liệu sẵn có | K1, K7 |
+| A05 · quyền sửa khung và `updated_utc_ms` khi khôi phục | Giao P-A08: N4 gọi ca dùng của N3 trong cùng giao dịch. Màn Lịch sử thuộc đợt sau | K5 |
+| A05 · số phiên bản theo nhánh (A13) | Để phiếu Nhánh, không sửa migration cũ | K5 |

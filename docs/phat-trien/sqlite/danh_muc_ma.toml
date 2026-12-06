@@ -54,6 +54,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "doc.created" = "Tạo Doc trắng (revision đầu không ghi nội dung)"
 "doc.saved" = "Doc đã lưu bền"
 "doc.main_changed" = "Đổi bản chính"
+"version.created" = "Tạo phiên bản (bản sao độc lập của revision)"
 "structure.created" = "Tạo Truyện, Quyển hoặc Chương"
 "structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
 "object.archived" = "Đối tượng vào Lưu trữ"
