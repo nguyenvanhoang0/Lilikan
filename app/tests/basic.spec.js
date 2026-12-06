@@ -192,15 +192,26 @@ const FOCUSABLE = [
 // đang có focus (CI chạy song song nên trang có thể "inactive"); việc Tab tới được kiểm ở bộ thử Tab.
 async function focusRing(page, client, target) {
   await target.evaluate((element) => element.setAttribute("data-ring", ""));
-  const { root } = await client.send("DOM.getDocument", { depth: 0 });
-  const { nodeId } = await client.send("DOM.querySelector", {
-    nodeId: root.nodeId,
-    selector: "[data-ring]",
-  });
-  await client.send("CSS.forcePseudoState", {
-    nodeId,
-    forcedPseudoClasses: ["focus", "focus-visible"],
-  });
+  // Nút DevTools có thể cũ khi trang vừa dựng lại: lấy lại cây và thử thêm, tối đa ba lần.
+  let nodeId = 0;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await client.send("DOM.getDocument", { depth: 0 });
+      const { result } = await client.send("Runtime.evaluate", {
+        expression: 'document.querySelector("[data-ring]")',
+      });
+      ({ nodeId } = await client.send("DOM.requestNode", {
+        objectId: result.objectId,
+      }));
+      await client.send("CSS.forcePseudoState", {
+        nodeId,
+        forcedPseudoClasses: ["focus", "focus-visible"],
+      });
+      break;
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
+  }
   const ring = await target.evaluate((element) => {
     const style = getComputedStyle(element);
     const probe = document.createElement("span");
