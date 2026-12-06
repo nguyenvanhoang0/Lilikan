@@ -1,0 +1,394 @@
+//! Giải cấu hình trong một snapshot đọc. N2 chụp bộ mặc định khi tạo Truyện.
+
+use std::collections::BTreeMap;
+
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde_json::Value;
+use uuid::Uuid;
+
+use super::{
+    ModuleLevel, RuleLevel, ScopeTarget,
+    catalog::{Catalog, FeatureTier, catalog, invalid},
+    kit::{Kit, current_kit},
+    local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
+    module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
+    received::{DEFAULTS_VERSION, read_received},
+};
+use crate::{
+    common::{
+        error::AppError,
+        id::{LibraryId, StoryId},
+    },
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
+
+/// Yêu cầu cfg_scope_get tại Thư viện, Truyện hoặc Quyển.
+#[derive(Debug, Deserialize, Serialize)]
+pub struct CfgScopeGetReq {
+    /// Đích dùng để giải các lớp và nhận giá trị ghi nhật ký.
+    pub target: ScopeTarget,
+}
+
+/// Nguồn cung cấp giá trị đã chọn ở từng khóa.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(tag = "kind", content = "target", rename_all = "snake_case")]
+pub enum ScopeSource {
+    /// Mặc định của danh mục nghiệp vụ.
+    Catalog,
+    /// Bộ mặc định đã chụp khi tạo Truyện.
+    Received(StoryId),
+    /// Lựa chọn hoặc bộ công cụ đã áp tại đích.
+    Scope(ScopeTarget),
+    /// Cấp của một khóa cục bộ thuộc 17 §6.6.
+    Local(LocalSettingSource),
+}
+
+/// Giá trị tại phạm vi và nơi cung cấp lựa chọn.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Effective<T> {
+    /// Giá trị sau khi áp các lớp và kiểm phụ thuộc.
+    pub value: T,
+    /// Nơi cung cấp lựa chọn, kể cả khi phụ thuộc làm giảm mức hiệu lực.
+    pub source: ScopeSource,
+}
+
+/// Cấu hình theo từng khóa; mô-đun thiếu phụ thuộc có mức hiệu lực tắt.
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub struct CfgScopeGetRes {
+    /// Mức hiệu lực của mô-đun sau khi kiểm phụ thuộc.
+    pub modules: BTreeMap<String, Effective<ModuleLevel>>,
+    /// Trạng thái có thể dùng của từng tính năng.
+    pub features: BTreeMap<String, Effective<bool>>,
+    /// Thiết lập nghiệp vụ và cờ journal.enabled theo nguồn cục bộ.
+    pub settings: BTreeMap<String, Effective<Value>>,
+    /// Mức hiệu lực của quy tắc theo phiên bản.
+    pub rules: BTreeMap<String, Effective<RulePreference>>,
+    /// Phụ thuộc trực tiếp đang tắt, theo mô-đun đã chọn bật.
+    pub missing_dependencies: BTreeMap<String, Vec<String>>,
+}
+
+pub(super) struct ScopePath {
+    pub(super) library: LibraryId,
+    pub(super) story: Option<StoryId>,
+}
+
+impl ScopePath {
+    pub(super) fn scope_id(&self) -> Uuid {
+        self.story.map_or(self.library.0, |story| story.0)
+    }
+}
+
+pub(super) fn scope_path(conn: &Connection, target: ScopeTarget) -> Result<ScopePath, AppError> {
+    let id = target.id();
+    let object = conn
+        .query_row(
+            "SELECT kind, lifecycle FROM objects WHERE object_id = ?1",
+            [id.as_bytes()],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+        )
+        .optional()?;
+    let Some((kind, lifecycle)) = object else {
+        return Err(AppError::new("notfound.object"));
+    };
+    if kind != target.kind() {
+        return Err(invalid(
+            "target",
+            "Configuration target kind does not match its ID",
+        ));
+    }
+    match lifecycle.as_str() {
+        "active" => {}
+        "archived" => return Err(AppError::new("notfound.archived")),
+        _ => return Err(AppError::new("notfound.object")),
+    }
+    let library = match target {
+        ScopeTarget::Library(library) => library,
+        _ => library_id(conn)?,
+    };
+    let story = match target {
+        ScopeTarget::Library(_) => None,
+        ScopeTarget::Story(story) => Some(story),
+        ScopeTarget::Volume(_) => Some(StoryId::from_bytes(conn.query_row(
+            "SELECT story_id FROM volumes WHERE volume_id = ?1",
+            [id.as_bytes()],
+            |row| row.get(0),
+        )?)),
+    };
+    Ok(ScopePath { library, story })
+}
+
+pub(super) fn library_id(conn: &Connection) -> Result<LibraryId, AppError> {
+    Ok(LibraryId::from_bytes(conn.query_row(
+        "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+        [],
+        |row| row.get(0),
+    )?))
+}
+
+/// Mức kiểm tra hiệu lực cùng phiên bản quy tắc trong danh mục.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub struct RulePreference {
+    pub level: RuleLevel,
+    pub version: i64,
+}
+
+pub(super) struct Selections {
+    pub(super) module_choices: BTreeMap<String, Effective<ModulePreference>>,
+    availability: ModuleAvailability,
+    pub(super) features: BTreeMap<String, Effective<bool>>,
+    pub(super) settings: BTreeMap<String, Effective<Value>>,
+    pub(super) rules: BTreeMap<String, Effective<RulePreference>>,
+}
+
+pub(super) fn set<T>(
+    entries: &mut BTreeMap<String, Effective<T>>,
+    key: String,
+    value: T,
+    source: ScopeSource,
+) {
+    entries.insert(key, Effective { value, source });
+}
+
+impl Selections {
+    fn defaults(catalog: &Catalog) -> Self {
+        let source = ScopeSource::Catalog;
+        Self {
+            module_choices: BTreeMap::new(),
+            availability: ModuleAvailability::default(),
+            features: BTreeMap::new(),
+            settings: catalog
+                .settings
+                .scope
+                .iter()
+                .filter(|(key, _)| key.as_str() != DEFAULTS_VERSION)
+                .map(|(key, setting)| {
+                    (
+                        key.clone(),
+                        Effective {
+                            value: setting.default.clone(),
+                            source,
+                        },
+                    )
+                })
+                .collect(),
+            rules: catalog
+                .rules
+                .iter()
+                .map(|(key, rule)| {
+                    (
+                        key.clone(),
+                        Effective {
+                            value: RulePreference {
+                                level: rule.default,
+                                version: rule.version,
+                            },
+                            source,
+                        },
+                    )
+                })
+                .collect(),
+        }
+    }
+
+    fn set_rule_levels(&mut self, level: RuleLevel, source: ScopeSource, raise_only: bool) {
+        for rule in self.rules.values_mut() {
+            if !raise_only || level > rule.value.level {
+                rule.value.level = level;
+                rule.source = source;
+            }
+        }
+    }
+
+    fn effective(self, catalog: &Catalog) -> CfgScopeGetRes {
+        let features = catalog
+            .features
+            .iter()
+            .map(|(key, feature)| {
+                let choice = self.features.get(key).cloned().unwrap_or(Effective {
+                    value: feature.tier == FeatureTier::Core,
+                    source: ScopeSource::Catalog,
+                });
+                (key.clone(), choice)
+            })
+            .collect();
+
+        CfgScopeGetRes {
+            modules: self.availability.modules,
+            features,
+            settings: self.settings,
+            rules: self.rules,
+            missing_dependencies: self.availability.missing_dependencies,
+        }
+    }
+}
+
+/// Đọc giá trị hiệu lực. Đích sai loại trả `input.invalid`, thiếu hoặc lưu trữ trả `notfound.*`.
+pub fn cfg_scope_get(vault: &Vault, req: CfgScopeGetReq) -> Result<CfgScopeGetRes, AppError> {
+    let catalog = catalog()?;
+    vault.read(DbFile::Workspace, |conn| {
+        let path = scope_path(conn, req.target)?;
+        scope_configuration(conn, catalog, &path, req.target, None)
+    })
+}
+
+pub(super) fn scope_configuration(
+    conn: &Connection,
+    catalog: &Catalog,
+    path: &ScopePath,
+    target: ScopeTarget,
+    preview: Option<&Kit>,
+) -> Result<CfgScopeGetRes, AppError> {
+    let mut result = selections_at(conn, catalog, path, target, preview)?.effective(catalog);
+    result.settings.insert(
+        JOURNAL_ENABLED.into(),
+        read_journal_setting(conn, target, path)?,
+    );
+    Ok(result)
+}
+
+pub(super) fn selections_at(
+    conn: &Connection,
+    catalog: &Catalog,
+    path: &ScopePath,
+    target: ScopeTarget,
+    preview: Option<&Kit>,
+) -> Result<Selections, AppError> {
+    let mut selections = Selections::defaults(catalog);
+    if let Some(story) = path.story {
+        // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
+        if !read_received(conn, &mut selections, catalog, story)? {
+            selections.apply_scope(conn, catalog, ScopeTarget::Library(path.library), None)?;
+        }
+        selections.apply_scope(
+            conn,
+            catalog,
+            ScopeTarget::Story(story),
+            preview.filter(|_| target == ScopeTarget::Story(story)),
+        )?;
+        if matches!(target, ScopeTarget::Volume(_)) {
+            selections.apply_scope(conn, catalog, target, preview)?;
+        }
+    } else {
+        selections.apply_scope(conn, catalog, target, preview)?;
+    }
+    Ok(selections)
+}
+
+impl Selections {
+    fn apply_scope(
+        &mut self,
+        conn: &Connection,
+        catalog: &Catalog,
+        target: ScopeTarget,
+        preview: Option<&Kit>,
+    ) -> Result<(), AppError> {
+        let id = target.id();
+        let source = ScopeSource::Scope(target);
+        let stored;
+        let kit = if let Some(kit) = preview {
+            Some(kit)
+        } else {
+            stored = current_kit(conn, target)?.map(|(_, kit)| kit);
+            stored.as_ref()
+        };
+        let mut layer = ScopeLayer::default();
+        if let Some(kit) = kit {
+            let (features, policy) = kit.layer(catalog)?;
+            layer.suggested.features = features;
+            self.set_rule_levels(
+                policy,
+                source,
+                matches!(target, ScopeTarget::Volume(_)) && kit.policy.is_none(),
+            );
+        }
+        let args = params![id.as_bytes(), target.kind()];
+        let choices = params![id.as_bytes(), target.kind(), kit.is_none()];
+        // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
+        let mut stmt = conn.prepare(
+            "SELECT module_code, json_quote(level), pinned FROM module_preferences
+             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
+        )?;
+        let mut rows = stmt.query(choices)?;
+        while let Some(row) = rows.next()? {
+            let code: String = row.get(0)?;
+            if catalog.contains_module(&code) {
+                let values = if row.get::<_, bool>(2)? {
+                    &mut layer.authored.modules
+                } else {
+                    &mut layer.suggested.modules
+                };
+                values.insert(code, decode(&row.get::<_, String>(1)?)?);
+            }
+        }
+        let mut stmt = conn.prepare(
+            "SELECT feature_key, enabled, pinned FROM feature_overrides
+             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
+        )?;
+        let mut rows = stmt.query(choices)?;
+        while let Some(row) = rows.next()? {
+            let key: String = row.get(0)?;
+            if catalog
+                .features
+                .get(&key)
+                .is_some_and(|feature| feature.tier != FeatureTier::Core)
+            {
+                let values = if row.get::<_, bool>(2)? {
+                    &mut layer.authored.features
+                } else {
+                    &mut layer.suggested.features
+                };
+                values.insert(key, row.get(1)?);
+            }
+        }
+        self.availability = resolve_scope(
+            catalog,
+            &mut self.module_choices,
+            &mut self.features,
+            layer,
+            source,
+        );
+        let mut stmt = conn.prepare(
+            "SELECT setting_key, value FROM scope_settings WHERE target_id = ?1 AND target_kind = ?2",
+        )?;
+        let mut rows = stmt.query(args)?;
+        while let Some(row) = rows.next()? {
+            let key: String = row.get(0)?;
+            if self.settings.contains_key(&key) {
+                set(
+                    &mut self.settings,
+                    key,
+                    decode(&row.get::<_, String>(1)?)?,
+                    source,
+                );
+            }
+        }
+        let mut stmt = conn.prepare(
+            "SELECT rule_code, json_quote(level), rule_version FROM policy_rules WHERE target_id = ?1 AND target_kind = ?2",
+        )?;
+        let mut rows = stmt.query(args)?;
+        while let Some(row) = rows.next()? {
+            let code: String = row.get(0)?;
+            let version: i64 = row.get(2)?;
+            if catalog
+                .rules
+                .get(&code)
+                .is_some_and(|rule| rule.version == version)
+            {
+                let level = decode(&row.get::<_, String>(1)?)?;
+                set(
+                    &mut self.rules,
+                    code,
+                    RulePreference { level, version },
+                    source,
+                );
+            }
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn decode<T: DeserializeOwned>(text: &str) -> Result<T, AppError> {
+    serde_json::from_str(text)
+        .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
+}
