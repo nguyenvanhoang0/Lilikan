@@ -30,7 +30,7 @@
 | [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07, P-A11 | san_sang | — |
 | [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | P-A07, P-C05 | xong | nguyenvanhoang0 |
 | [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | P-A02, P-A07 | xong | nguyenvanhoang0 |
-| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | P-A03, P-A04, P-C02 | san_sang | — |
+| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | P-A03, P-A04, P-C02 | cho_duyet | nguyenvanhoang0 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | xong | nguyenvanhoang0 |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |

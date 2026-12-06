@@ -2,24 +2,31 @@
 
 use std::collections::HashMap;
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ts_rs::TS;
 
 use super::{
-    storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
+    storage::{
+        creation_recorded, has_library_scope, require_active, require_volume, sort_key_between,
+        story_context,
+    },
     structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
 };
 use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
-    foundation::n1_vault::{
-        object_registry::create_object,
-        storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::{
+            object_registry::create_object,
+            storage::{DbFile, Vault},
+        },
+        n3_editor::{DocKind, EdDocCreateReq, create_doc},
+        n6_framework::configuration::{CfgScopeGetReq, ScopeTarget, cfg_scope_get},
     },
 };
 
@@ -46,11 +53,12 @@ pub struct LibChapterCreateReq {
     pub volume_id: Option<VolumeId>,
 }
 
-/// Định danh Chương đã tạo, giữ nguyên khi gửi lại.
+/// Định danh Chương và Doc chính đã tạo, giữ nguyên khi gửi lại.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibChapterCreateRes {
     pub chapter_id: ChapterId,
+    pub doc_id: DocId,
 }
 
 /// Phạm vi đọc Chương. Số Chương luôn được tính trên cả Truyện.
@@ -100,8 +108,9 @@ pub struct LibChapterMoveRes {
     pub chapter_id: ChapterId,
 }
 
-/// Thêm Chương chính sau Chương cuối trong nhánh, kể cả khi thêm vào một Quyển trước đó.
-/// Trả `notfound.*` hoặc `input.invalid` nếu đích không hợp lệ.
+/// Thêm Chương chính cùng Doc trắng sau Chương cuối trong nhánh trong một giao dịch.
+/// Trả `notfound.*` hoặc `input.invalid` nếu đích không hợp lệ, và `conflict.state`
+/// nếu mã lượt đã dùng cho việc khác hoặc Chương cũ chưa có Doc chính.
 pub fn lib_chapter_create(
     vault: &Vault,
     req: LibChapterCreateReq,
@@ -109,11 +118,23 @@ pub fn lib_chapter_create(
 ) -> Result<LibChapterCreateRes, AppError> {
     let chapter_id = ChapterId(req.op_id.0);
     vault.write(DbFile::Workspace, |tx| {
-        if !creation_recorded(tx, req.op_id, "chapter", req.story_id)? {
-            let context_id = story_context(tx, req.story_id, req.context_id)?;
+        let recorded = creation_recorded(tx, req.op_id, "chapter", req.story_id)?;
+        let context_id = story_context(tx, req.story_id, req.context_id)?;
+        let doc_id = if recorded {
+            // Liên kết bền giữ đúng ID Doc khi gửi lại sau khi mở lại kho.
+            tx.query_row(
+                "SELECT doc_id FROM chapter_docs
+                 WHERE context_id = ?1 AND chapter_id = ?2 AND role_code = 'main'",
+                params![context_id.to_bytes(), chapter_id.to_bytes()],
+                |row| row.get(0).map(DocId::from_bytes),
+            )
+            .optional()?
+            .ok_or_else(|| AppError::new("conflict.state").with_detail("Chapter has no main doc"))?
+        } else {
             if let Some(volume_id) = req.volume_id {
                 require_volume(tx, req.story_id, volume_id)?;
             }
+            let language_tag = chapter_doc_language(vault, tx, req.story_id, req.volume_id)?;
             let previous_key = previous_key(tx, context_id, None, None)?;
             let sort_key = sort_key_between(previous_key.as_deref(), None)?;
             create_object(tx, chapter_id.0, "chapter", Some(req.story_id.0), now)?;
@@ -134,9 +155,47 @@ pub fn lib_chapter_create(
                 ],
             )?;
             publish_creation(tx, req.op_id, req.story_id, context_id, "chapter", now)?;
-        }
-        Ok(LibChapterCreateRes { chapter_id })
+            let doc = create_doc(
+                tx,
+                EdDocCreateReq {
+                    // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
+                    op_id: OpId::new(),
+                    context_id,
+                    title: String::new(),
+                    doc_kind: DocKind::Prose,
+                    language_tag,
+                },
+            )?;
+            tx.execute(
+                "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
+                 VALUES (?1, ?2, ?3, 'main')",
+                params![context_id.to_bytes(), chapter_id.to_bytes(), doc.doc_id.to_bytes()],
+            )?;
+            doc.doc_id
+        };
+        Ok(LibChapterCreateRes { chapter_id, doc_id })
     })
+}
+
+fn chapter_doc_language(
+    vault: &Vault,
+    conn: &Connection,
+    story_id: StoryId,
+    volume_id: Option<VolumeId>,
+) -> Result<String, AppError> {
+    if !has_library_scope(conn)? {
+        // Kho cũ chưa có phạm vi Thư viện dùng mặc định lang.default trong danh mục.
+        return Ok("vi".to_owned());
+    }
+    // Hàng ghi workspace giữ cấu hình đã commit ổn định trong lúc N6 đọc.
+    let target = volume_id.map_or(ScopeTarget::Story(story_id), ScopeTarget::Volume);
+    let configuration = cfg_scope_get(vault, CfgScopeGetReq { target })?;
+    configuration
+        .settings
+        .get("lang.default")
+        .and_then(|setting| setting.value.as_str())
+        .map(str::to_owned)
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid lang.default"))
 }
 
 /// Đọc số kể và số Chương trên toàn Truyện trước khi lọc Quyển.

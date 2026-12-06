@@ -4,9 +4,40 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
 use crate::common::{
+    UtcMs,
     error::AppError,
-    id::{ContextId, OpId, StoryId, VolumeId},
+    id::{ContextId, LibraryId, OpId, StoryId, VolumeId},
 };
+use crate::foundation::n1_vault::object_registry::create_object;
+
+pub(super) fn has_library_scope(conn: &Connection) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM scopes WHERE scope_kind = 'library')",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+pub(super) fn ensure_library_scope(tx: &Transaction<'_>, now: UtcMs) -> Result<(), AppError> {
+    // Kho vừa dựng chưa có phạm vi để N6 đọc bộ mặc định Thư viện.
+    if !has_library_scope(tx)? {
+        let library_id = LibraryId::new();
+        create_object(tx, library_id.0, "library", None, now)?;
+        tx.execute(
+            "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms)
+             VALUES (?1, 'library', ?2)",
+            params![library_id.to_bytes(), now],
+        )?;
+        let context_id = ContextId::new();
+        create_object(tx, context_id.0, "context", Some(library_id.0), now)?;
+        tx.execute(
+            "INSERT INTO contexts (context_id, scope_id, context_kind, created_utc_ms)
+             VALUES (?1, ?2, 'library', ?3)",
+            params![context_id.to_bytes(), library_id.to_bytes(), now],
+        )?;
+    }
+    Ok(())
+}
 
 pub(super) fn require_active(conn: &Connection, id: Uuid, kind: &str) -> Result<(), AppError> {
     let lifecycle = conn
