@@ -20,7 +20,7 @@ Ca dùng N6 cho `cfg_scope_get`, `cfg_module_set`, `cfg_kit_apply`, `cfg_local_g
 
 ## Hợp đồng
 
-Bật tắt chỉ ghi một lựa chọn ở `module_preferences` hoặc `feature_overrides` và một sự kiện `scope.level_changed` (LT-02). Giá trị `inherit` xóa dòng lựa chọn tại đích.
+Bật tắt chỉ ghi một lựa chọn ở `module_preferences` hoặc `feature_overrides` và một sự kiện `scope.level_changed` (LT-02). Giá trị `inherit` xóa dòng lựa chọn tại đích. Khi thay đổi mặc định Thư viện, N6 tăng thêm bộ đếm nội bộ `cfg.defaults_version` cùng giao dịch theo 17 §4.1.
 
 ## Dữ liệu
 
@@ -65,9 +65,18 @@ Không làm giao diện Cài đặt.
 - **Đầu mối kế** · P-A03 nối `receive_story_defaults` trong giao dịch tạo Truyện. Khi Thư viện chưa chọn mặc định, chỉ mức lõi và bộ đếm là 0 theo Q4. P-B05 đọc cờ hiệu lực từ N6 rồi chuyển cho P-C03. Điều khiển riêng của chẩn đoán thuộc luồng P-C05/P-B05 theo 17 §6.4/6.6. P-B05 cũng tiếp nhận ca tích hợp KT-01 Tối giản và việc nối lỗi theo trường `invalid` vào bản dịch.
 - **Dọn dẹp theo review** · Để ở TL các mục mức đã chọn và nguồn của từng thành phần kit, kiểm schema của bản ghi kit, đo đúng một dòng cho từng lệnh trong chuỗi 500 lượt, dùng chung cận MHT-01 và thư mục tạm, tách thêm phần đọc/xếp lớp trong `scope.rs`.
 
+### Sửa sau duyệt vòng 2
+
+- Rebase lên `e65deab` có PR #54. Commit bản sửa cho vòng 3 là `912ef85`. Quyết định 06/12 ở 17 §4.1 thay phần hỏi Q3/Q4 của Bàn giao vòng 1.
+- **C02-2/3/5 · Sáu bất biến.** Tính từng khóa theo ghim → kit → cấp trên → danh mục. Mức mô-đun lấy mức cao nhất từ ghim mức và các tính năng đã chọn. Mô-đun gốc có thể được nâng Cơ bản để phục vụ phụ thuộc. Ba đường nâng gián tiếp chỉ đổi mức, còn ghim mức trực tiếp chọn những tính năng phù hợp chưa có lựa chọn riêng ở đích. Ghim tắt chặn mô-đun và các mô-đun cần nó, giữ nguyên lựa chọn đã lưu. Quyển nhận giá trị hiệu lực từng khóa của Truyện trước khi áp nguồn của Quyển. Dòng mặc định cũ chưa ghim của đích được dùng khi chưa có kit ở đích.
+- **Đỏ trước sửa** · `cargo test -q -p lilikan-core review_c02` trên `78d5f56` với ca tái hiện. Ca kit Quyển nhận `tl.series=true`, ca ghim Wiki nhận `wiki.cite=true` sau khi bỏ `life`, ca enum `ui.theme` chấp nhận `null`. Cả ba xanh ở `912ef85`. Bộ thử thêm nguồn theo đích, ghim mức, nâng phụ thuộc, ghim tắt và mở lại ở Quyển.
+- **C02-4 và enum máy.** Giữ sáu bất biến 17 §6.6. Chỉ `journal.enabled` nhận `null` để kế thừa. Giá trị enum sai kiểu trả `input.invalid` và giữ dữ liệu trước đó.
+- **Q3 · Kit v0.** Đọc lại từ `base/packs/man/pol` và danh mục hiện hành theo #54. Đổi danh mục sang bản 2 thuộc phiếu TL khi có bản mới.
+- **Q4 · Mặc định Thư viện.** Đếm từ 0 bằng `scope_settings.cfg.defaults_version`. Thay đổi ghim, áp kit hoặc hoàn tác làm đổi mặc định cập nhật bộ đếm trong cùng giao dịch. Xem trước, gửi lại và đặt lại cùng lựa chọn giữ nguyên số đếm. `receive_story_defaults(tx, story, now)` lấy số hiện hành trong giao dịch của bên gọi, giữ nguyên bản đã nhận khi thử lại và bỏ khóa nội bộ khỏi kết quả cấu hình.
+- **Kiểm cục bộ** · `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` đều đạt. Có 233 ca Rust đạt, gồm 29 ca cấu hình N6. `kiem_tra.py` đạt 1.865 mục, `kiem_hop_dong.py` đạt 211 mục, mọi `tools/check_*.py` và ba lệnh `pnpm run check`, `lint`, `format:check` đều đạt.
+
 ### Câu hỏi cho chủ dự án
 
-- **C02-Q3 · Phần hợp đồng lưu kết quả kit.** 17 §4.1 đã chốt lưu phiên bản danh mục và kết quả đã áp theo khóa. `kit_applies` v0 chứa một cột JSON theo `bo_cong_cu.schema.json`, giới hạn ở `base/packs/man/pol`. Danh mục hiện chưa định danh phiên bản kit. Cần chỉ định thay đổi hợp đồng lưu và nguồn phiên bản trong TL. Bản sửa vòng này đọc/hoàn tác kit theo cấu hình mã đã lưu và danh mục hiện hành.
-- **C02-Q4 · Nguồn lưu bộ đếm.** 17 §4.1 đã chốt bộ đếm số lần đổi mặc định Thư viện. DDL hiện chỉ có `defaults_version` ở bản chụp của Truyện. P-A03 nhận trách nhiệm truyền bộ đếm vào N6 khi tạo Truyện. Cần chốt nơi giữ bộ đếm của Thư viện qua các lần đổi, gồm cả sau khi cắt sự kiện.
+- **Điểm nối v0 ở N2.** `lib_story_create` đã gộp qua P-A03 (#49) và hiện chưa gọi ca chụp của N6. Chỉ định phiếu N2 hoặc bước nối trước P-B05 để gọi `receive_story_defaults(tx, story, now)` ngay trong giao dịch tạo Truyện. Phần N6 của P-C02 đã có API và ca thử chụp bộ đếm qua giao dịch.
 
-**Đã tra** 17 §4.1/6.6, MHT-06, quyết định PR #48/#52, DDL N6 `0007`/`0008`, danh mục mã, hợp đồng v0 và `bo_cong_cu.schema.json`.
+**Đã tra** 17 §4.1/6.6, MHT-06, review vòng 2 và quyết định #54, DDL N6 `0007`/`0008`, danh mục mã, `bo_cong_cu.schema.json` và ca dùng tạo Truyện ở N2.
