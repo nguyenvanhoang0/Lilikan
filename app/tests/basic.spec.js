@@ -203,8 +203,11 @@ for (const scheme of ["light", "dark"]) {
       for (const [name, selector] of FOCUSABLE) {
         const target = entry(page, name).locator(selector).first();
         // Focus bằng bàn phím để :focus-visible bật như khi người viết bấm Tab.
-        await page.keyboard.press("Shift");
+        // Tới phần tử bằng phím Tab thật (lùi một bước rồi tiến lại) để :focus-visible chắc chắn bật.
         await target.focus();
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press("Tab");
+        await expect(target).toBeFocused();
         const ring = await target.evaluate((element) => {
           const style = getComputedStyle(element);
           const probe = document.createElement("span");
@@ -238,8 +241,10 @@ test("keeps focus ring and labels in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await openCatalog(page);
   const toggle = entry(page, "Switch").getByRole("switch").first();
-  await page.keyboard.press("Shift");
   await toggle.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(toggle).toBeFocused();
   const outline = await toggle.evaluate(
     (element) => getComputedStyle(element).outlineStyle,
   );
