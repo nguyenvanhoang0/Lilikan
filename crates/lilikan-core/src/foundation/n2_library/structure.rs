@@ -1,4 +1,4 @@
-//! Lịch sử và sự kiện cấu trúc dùng chung cho Chương và Quyển.
+//! Lịch sử và sự kiện cấu trúc dùng chung cho Truyện, Quyển và Chương.
 
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
@@ -18,6 +18,7 @@ pub(super) struct Change {
     pub kind: &'static str,
     pub before: Option<Value>,
     pub after: Option<Value>,
+    pub neighbors: Option<Value>,
 }
 
 pub(super) fn move_recorded(
@@ -55,8 +56,8 @@ pub(super) fn record_changes(
         params![op_id.to_bytes(), context_id.to_bytes(), kind, now],
     )?;
     let mut insert = tx.prepare(
-        "INSERT INTO structure_op_items (op_id, item_no, object_id, object_kind, before, after)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO structure_op_items (op_id, item_no, object_id, object_kind, before, after, neighbors)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
     )?;
     for (item_no, change) in changes.iter().enumerate() {
         let item_no = i64::try_from(item_no).map_err(|_| {
@@ -69,8 +70,33 @@ pub(super) fn record_changes(
             change.kind,
             change.before.as_ref().map(Value::to_string),
             change.after.as_ref().map(Value::to_string),
+            change.neighbors.as_ref().map(Value::to_string),
         ])?;
     }
+    Ok(())
+}
+
+pub(super) fn publish_creation(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    story_id: StoryId,
+    context_id: ContextId,
+    object_kind: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    // Các ca tạo dùng op_id làm ID đối tượng. Ghi sự kiện chỉ khi đã cấp đối tượng mới.
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "structure.created",
+            scope_id: Some(story_id.0),
+            context_id: Some(context_id.0),
+            object_id: Some(op_id.0),
+            object_kind: Some(object_kind),
+            payload: Some(&json!({ "op_id": op_id })),
+        },
+        now,
+    )?;
     Ok(())
 }
 

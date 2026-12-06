@@ -4,4 +4,4 @@ import type { Story } from "./Story";
 /**
  * Các Truyện trên trang Kệ.
  */
-export type LibShelfListRes = { stories: Array<Story>, };
+export type LibShelfListRes = { stories: Array<Story>, total_stories: number, };

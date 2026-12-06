@@ -9,7 +9,7 @@ use ts_rs::TS;
 
 use super::{
     storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
-    structure::{Change, move_recorded, publish_move, record_changes},
+    structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
 };
 use crate::{
     common::{
@@ -31,7 +31,7 @@ pub struct Chapter {
     pub volume_id: Option<VolumeId>,
     pub title: String,
     pub kind_id: String,
-    pub position: Option<i64>,
+    pub position_no: Option<i64>,
     pub chapter_no: Option<i64>,
     pub sort_key: String,
 }
@@ -53,12 +53,23 @@ pub struct LibChapterCreateRes {
     pub chapter_id: ChapterId,
 }
 
-/// Chọn Truyện hoặc Quyển để đọc Chương. Ngữ cảnh trống chọn nhánh chính.
+/// Phạm vi đọc Chương. Số Chương luôn được tính trên cả Truyện.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum ChapterListScope {
+    Story,
+    Volume,
+    OutsideVolume,
+}
+
+/// Chọn phạm vi để đọc Chương. Ngữ cảnh trống chọn nhánh chính.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibChapterListReq {
     pub story_id: StoryId,
     pub context_id: Option<ContextId>,
+    #[ts(inline)]
+    pub scope: ChapterListScope,
     pub volume_id: Option<VolumeId>,
 }
 
@@ -122,6 +133,7 @@ pub fn lib_chapter_create(
                     sort_key
                 ],
             )?;
+            publish_creation(tx, req.op_id, req.story_id, context_id, "chapter", now)?;
         }
         Ok(LibChapterCreateRes { chapter_id })
     })
@@ -136,9 +148,19 @@ pub fn lib_chapter_list(
     vault.read(DbFile::Workspace, |conn| {
         let context_id = story_context(conn, req.story_id, req.context_id)?;
         let mut chapters = read_chapters(conn, context_id)?;
-        if let Some(volume_id) = req.volume_id {
-            require_volume(conn, req.story_id, volume_id)?;
-            chapters.retain(|chapter| chapter.volume_id == Some(volume_id));
+        match (req.scope, req.volume_id) {
+            (ChapterListScope::Story, None) => {}
+            (ChapterListScope::OutsideVolume, None) => {
+                chapters.retain(|chapter| chapter.volume_id.is_none());
+            }
+            (ChapterListScope::Volume, Some(volume_id)) => {
+                require_volume(conn, req.story_id, volume_id)?;
+                chapters.retain(|chapter| chapter.volume_id == Some(volume_id));
+            }
+            _ => {
+                return Err(AppError::new("input.invalid")
+                    .with_detail("Chapter scope and volume_id do not match"));
+            }
         }
         Ok(LibChapterListRes { chapters })
     })
@@ -190,7 +212,11 @@ pub fn lib_chapter_move(
         )?;
         let after = read_chapters(tx, context_id)?;
         let moved_after = find_chapter(tx, &after, req.chapter_id)?;
-        let target = chapter_change(context_id, moved_before, moved_after);
+        let mut target = chapter_change(context_id, moved_before, moved_after);
+        target.neighbors = Some(json!({
+            "before": chapter_neighbors(&before, req.chapter_id),
+            "after": chapter_neighbors(&after, req.chapter_id),
+        }));
         publish_move(tx, req.op_id, req.story_id, Some(context_id), &target, now)?;
 
         let after_by_id: HashMap<_, _> = after
@@ -203,7 +229,7 @@ pub fn lib_chapter_move(
             .filter(|chapter| chapter.chapter_id != req.chapter_id)
         {
             if let Some(new) = after_by_id.get(&old.chapter_id)
-                && (old.chapter_no != new.chapter_no || old.position != new.position)
+                && (old.chapter_no != new.chapter_no || old.position_no != new.position_no)
             {
                 changes.push(chapter_change(context_id, old, new));
             }
@@ -231,6 +257,7 @@ fn chapter_change(context_id: ContextId, before: &Chapter, after: &Chapter) -> C
         kind: "chapter",
         before: Some(chapter_snapshot(context_id, before)),
         after: Some(chapter_snapshot(context_id, after)),
+        neighbors: None,
     }
 }
 
@@ -239,8 +266,22 @@ fn chapter_snapshot(context_id: ContextId, chapter: &Chapter) -> Value {
         "context_id": context_id,
         "volume_id": chapter.volume_id,
         "sort_key": chapter.sort_key,
-        "position": chapter.position,
+        "position_no": chapter.position_no,
         "chapter_no": chapter.chapter_no,
+    })
+}
+
+fn chapter_neighbors(chapters: &[Chapter], chapter_id: ChapterId) -> Value {
+    let index = chapters
+        .iter()
+        .position(|chapter| chapter.chapter_id == chapter_id);
+    let previous = index
+        .and_then(|index| index.checked_sub(1))
+        .and_then(|index| chapters.get(index));
+    let next = index.and_then(|index| chapters.get(index + 1));
+    json!({
+        "previous_chapter_id": previous.map(|chapter| chapter.chapter_id),
+        "next_chapter_id": next.map(|chapter| chapter.chapter_id),
     })
 }
 
@@ -292,7 +333,7 @@ pub(super) fn read_chapters(
                 title: row.get(2)?,
                 kind_id: row.get(3)?,
                 sort_key: row.get(4)?,
-                position: row.get(5)?,
+                position_no: row.get(5)?,
                 chapter_no: row.get(6)?,
             })
         })?

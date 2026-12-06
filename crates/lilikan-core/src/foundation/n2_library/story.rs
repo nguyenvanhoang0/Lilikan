@@ -1,5 +1,7 @@
 //! Ca dùng Truyện và phần Truyện trên Kệ Thư viện.
 
+use std::sync::OnceLock;
+
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -7,6 +9,7 @@ use uuid::Uuid;
 
 use super::{
     storage::{creation_recorded, story_context},
+    structure::publish_creation,
     volume::{Volume, read_volumes},
 };
 use crate::{
@@ -55,6 +58,7 @@ pub struct LibStoryGetReq {
 }
 
 /// Trang Truyện, ngữ cảnh chính và các Quyển còn trong mạch.
+/// V0 chưa có nguồn thể loại và số chữ theo bản chính nên hai trường đó luôn rỗng.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibStoryGetRes {
@@ -62,6 +66,8 @@ pub struct LibStoryGetRes {
     pub context_id: ContextId,
     pub volumes: Vec<Volume>,
     pub chapter_count: i64,
+    pub genre: Option<String>,
+    pub word_count: Option<i64>,
 }
 
 /// Trang Kệ theo vị trí bắt đầu, giới hạn và phần tên cần lọc.
@@ -80,6 +86,8 @@ pub struct LibShelfListReq {
 #[ts(export)]
 pub enum ShelfSort {
     Title,
+    TitleAsc,
+    TitleDesc,
     CreatedUtcMs,
 }
 
@@ -88,6 +96,7 @@ pub enum ShelfSort {
 #[ts(export)]
 pub struct LibShelfListRes {
     pub stories: Vec<Story>,
+    pub total_stories: i64,
 }
 
 /// Tạo Truyện, phạm vi, nhánh chính và loại Chương chính trong một giao dịch.
@@ -122,6 +131,7 @@ pub fn lib_story_create(
                  VALUES (?1, 'main', '', 1)",
                 [story_id.to_bytes()],
             )?;
+            publish_creation(tx, req.op_id, story_id, context_id, "story", now)?;
         }
         Ok(LibStoryCreateRes { story_id })
     })
@@ -149,6 +159,8 @@ pub fn lib_story_get(vault: &Vault, req: LibStoryGetReq) -> Result<LibStoryGetRe
             context_id,
             volumes,
             chapter_count,
+            genre: None,
+            word_count: None,
         })
     })
 }
@@ -159,7 +171,10 @@ pub fn lib_shelf_list(vault: &Vault, req: LibShelfListReq) -> Result<LibShelfLis
     // MHT-01: số nguyên phải biểu diễn chính xác ở cả hai phía IPC.
     const MAX_SAFE_INTEGER: i64 = (1 << f64::MANTISSA_DIGITS) - 1;
     let offset = req.offset.unwrap_or_default();
-    let limit = req.limit.unwrap_or(MAX_SAFE_INTEGER);
+    let limit = match req.limit {
+        Some(limit) => limit,
+        None => default_shelf_page_size()?,
+    };
     if !(0..=MAX_SAFE_INTEGER).contains(&offset) || !(0..=MAX_SAFE_INTEGER).contains(&limit) {
         return Err(AppError::new("input.invalid").with_detail("Invalid shelf offset or limit"));
     }
@@ -172,27 +187,165 @@ const STORY_SELECT: &str =
     "SELECT s.story_id, s.title, s.description, s.cover_asset_id, s.created_utc_ms, s.updated_utc_ms
      FROM stories s";
 
+fn default_shelf_page_size() -> Result<i64, AppError> {
+    const CATALOG: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
+    ));
+    static PAGE_SIZE: OnceLock<Result<i64, AppError>> = OnceLock::new();
+    PAGE_SIZE
+        .get_or_init(|| {
+            let catalog: toml::Table = toml::from_str(CATALOG)
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            catalog
+                .get("setting")
+                .and_then(|value| value.get("local"))
+                .and_then(|value| value.get("lib.page_size"))
+                .and_then(|value| value.get("mac_dinh"))
+                .and_then(toml::Value::as_integer)
+                .filter(|size| *size > 0)
+                .ok_or_else(|| {
+                    AppError::new("internal.bug").with_detail("Invalid lib.page_size default")
+                })
+        })
+        .clone()
+}
+
 fn shelf_page(
     conn: &Connection,
     req: &LibShelfListReq,
     offset: i64,
     limit: i64,
 ) -> Result<LibShelfListRes, AppError> {
-    let order = match req.sort {
-        None => "s.sort_key, s.created_utc_ms",
-        Some(ShelfSort::Title) => "s.title, s.created_utc_ms",
-        Some(ShelfSort::CreatedUtcMs) => "s.created_utc_ms DESC",
-    };
     let mut stmt = conn.prepare(&format!(
         "{STORY_SELECT} JOIN objects o ON o.object_id = s.story_id
          WHERE o.lifecycle = 'active' AND o.presence = 'present'
-           AND (?1 IS NULL OR instr(s.title, ?1) > 0)
-         ORDER BY {order}, s.story_id LIMIT ?2 OFFSET ?3"
+         ORDER BY s.sort_key, s.created_utc_ms, s.story_id"
     ))?;
-    let stories = stmt
-        .query_map(params![req.title_filter, limit, offset], read_story)?
-        .collect::<Result<_, _>>()?;
-    Ok(LibShelfListRes { stories })
+    let query = normalize_shelf_title(req.title_filter.as_deref().unwrap_or_default().trim());
+    let mut stories = Vec::new();
+    for story in stmt.query_map([], read_story)? {
+        let story = story?;
+        if query.is_empty() || normalize_shelf_title(&story.title).contains(&query) {
+            stories.push(story);
+        }
+    }
+    match req.sort {
+        Some(ShelfSort::Title | ShelfSort::TitleAsc) => {
+            stories.sort_by_cached_key(|story| title_sort_key(&story.title));
+        }
+        Some(ShelfSort::TitleDesc) => {
+            stories.sort_by_cached_key(|story| std::cmp::Reverse(title_sort_key(&story.title)));
+        }
+        Some(ShelfSort::CreatedUtcMs) => {
+            stories.sort_by_key(|story| (std::cmp::Reverse(story.created_utc_ms), story.story_id));
+        }
+        None => {}
+    }
+    let total_stories = i64::try_from(stories.len())
+        .map_err(|_| AppError::new("db.integrity").with_detail("Story count overflow"))?;
+    let stories = stories
+        .into_iter()
+        .skip(usize::try_from(offset).unwrap_or(usize::MAX))
+        .take(usize::try_from(limit).unwrap_or(usize::MAX))
+        .collect();
+    Ok(LibShelfListRes {
+        stories,
+        total_stories,
+    })
+}
+
+// Theo thứ tự dấu tiếng Việt: ngang, huyền, hỏi, ngã, sắc, nặng.
+const VOWEL_TONES: [(char, &str); 12] = [
+    ('a', "aàảãáạ"),
+    ('ă', "ăằẳẵắặ"),
+    ('â', "âầẩẫấậ"),
+    ('e', "eèẻẽéẹ"),
+    ('ê', "êềểễếệ"),
+    ('i', "iìỉĩíị"),
+    ('o', "oòỏõóọ"),
+    ('ô', "ôồổỗốộ"),
+    ('ơ', "ơờởỡớợ"),
+    ('u', "uùủũúụ"),
+    ('ư', "ưừửữứự"),
+    ('y', "yỳỷỹýỵ"),
+];
+const TONE_MARKS: [char; 5] = ['\u{0300}', '\u{0309}', '\u{0303}', '\u{0301}', '\u{0323}'];
+
+fn vowel_tone(letter: char) -> Option<(char, usize)> {
+    VOWEL_TONES.iter().find_map(|(vowel, tones)| {
+        tones
+            .chars()
+            .position(|candidate| candidate == letter)
+            .map(|tone| (*vowel, tone))
+    })
+}
+
+// Ghép dấu của nguyên âm tiếng Việt, giữ nguyên những dấu nằm ngoài tổ hợp hợp lệ.
+fn normalize_shelf_title(title: &str) -> String {
+    let lowercase = title.to_lowercase();
+    let mut letters = lowercase.chars().peekable();
+    let mut normalized = String::new();
+    while let Some(letter) = letters.next() {
+        let Some((mut vowel, mut tone)) = vowel_tone(letter) else {
+            normalized.push(letter);
+            continue;
+        };
+        while let Some(&mark) = letters.peek() {
+            match (vowel, mark) {
+                ('a', '\u{0306}') => vowel = 'ă',
+                ('a', '\u{0302}') => vowel = 'â',
+                ('e', '\u{0302}') => vowel = 'ê',
+                ('o', '\u{0302}') => vowel = 'ô',
+                ('o', '\u{031b}') => vowel = 'ơ',
+                ('u', '\u{031b}') => vowel = 'ư',
+                _ => {
+                    let Some(next_tone) = TONE_MARKS
+                        .iter()
+                        .position(|&key| key == mark)
+                        .filter(|_| tone == 0)
+                    else {
+                        break;
+                    };
+                    tone = next_tone + 1;
+                }
+            }
+            letters.next();
+        }
+        let composed = VOWEL_TONES
+            .iter()
+            .find(|(base, _)| *base == vowel)
+            .and_then(|(_, tones)| tones.chars().nth(tone));
+        normalized.push(composed.unwrap_or(letter));
+    }
+    normalized
+}
+
+fn title_sort_key(title: &str) -> (Vec<u32>, Vec<usize>, Vec<bool>) {
+    let normalized = normalize_shelf_title(title);
+    let (letters, tones) = normalized
+        .chars()
+        .map(|letter| {
+            let (vowel, tone) = vowel_tone(letter).unwrap_or((letter, 0));
+            let (base, shape) = match vowel {
+                'ă' => ('a', 1),
+                'â' => ('a', 2),
+                'đ' => ('d', 1),
+                'ê' => ('e', 1),
+                'ô' => ('o', 1),
+                'ơ' => ('o', 2),
+                'ư' => ('u', 1),
+                letter => (letter, 0),
+            };
+            (u32::from(base) * 3 + shape, tone)
+        })
+        .unzip();
+    let case = title
+        .chars()
+        .filter(|letter| letter.is_alphabetic())
+        .map(char::is_uppercase)
+        .collect();
+    (letters, tones, case)
 }
 
 fn read_story(row: &Row<'_>) -> rusqlite::Result<Story> {
@@ -204,4 +357,20 @@ fn read_story(row: &Row<'_>) -> rusqlite::Result<Story> {
         created_utc_ms: row.get(4)?,
         updated_utc_ms: row.get(5)?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::title_sort_key;
+
+    // Nghiệm thu P-A03 · C2: khóa xếp phân biệt chữ cái, dấu thanh và hoa/thường.
+    #[test]
+    fn vietnamese_sort_orders_letters_and_tones() {
+        let expected = ["a", "A", "à", "ả", "ã", "á", "ạ", "ă", "â", "d", "đ", "e"];
+        let mut shuffled = expected;
+        shuffled.reverse();
+        shuffled.sort_by_cached_key(|title| title_sort_key(title));
+        assert_eq!(shuffled, expected);
+        assert_eq!(title_sort_key("BẾN"), title_sort_key("BE\u{0302}\u{0301}N"));
+    }
 }

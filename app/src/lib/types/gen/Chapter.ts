@@ -5,4 +5,4 @@ import type { VolumeId } from "./VolumeId";
 /**
  * Chương và số tính trong Truyện, kể cả khi danh sách chỉ lấy một Quyển.
  */
-export type Chapter = { chapter_id: ChapterId, volume_id: VolumeId | null, title: string, kind_id: string, position: number | null, chapter_no: number | null, sort_key: string, };
+export type Chapter = { chapter_id: ChapterId, volume_id: VolumeId | null, title: string, kind_id: string, position_no: number | null, chapter_no: number | null, sort_key: string, };

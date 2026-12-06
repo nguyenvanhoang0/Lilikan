@@ -4,6 +4,6 @@ import type { StoryId } from "./StoryId";
 import type { VolumeId } from "./VolumeId";
 
 /**
- * Chọn Truyện hoặc Quyển để đọc Chương. Ngữ cảnh trống chọn nhánh chính.
+ * Chọn phạm vi để đọc Chương. Ngữ cảnh trống chọn nhánh chính.
  */
-export type LibChapterListReq = { story_id: StoryId, context_id: ContextId | null, volume_id: VolumeId | null, };
+export type LibChapterListReq = { story_id: StoryId, context_id: ContextId | null, scope: "story" | "volume" | "outside_volume", volume_id: VolumeId | null, };

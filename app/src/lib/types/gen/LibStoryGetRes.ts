@@ -5,5 +5,6 @@ import type { Volume } from "./Volume";
 
 /**
  * Trang Truyện, ngữ cảnh chính và các Quyển còn trong mạch.
+ * V0 chưa có nguồn thể loại và số chữ theo bản chính nên hai trường đó luôn rỗng.
  */
-export type LibStoryGetRes = { story: Story, context_id: ContextId, volumes: Array<Volume>, chapter_count: number, };
+export type LibStoryGetRes = { story: Story, context_id: ContextId, volumes: Array<Volume>, chapter_count: number, genre: string | null, word_count: number | null, };

@@ -3,4 +3,4 @@
 /**
  * Cột sắp xếp Truyện trên Kệ, dùng thứ tự Kệ khi không truyền.
  */
-export type ShelfSort = "title" | "created_utc_ms";
+export type ShelfSort = "title" | "title_asc" | "title_desc" | "created_utc_ms";

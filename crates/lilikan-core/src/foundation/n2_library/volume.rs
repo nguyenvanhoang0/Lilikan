@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::{
     storage::{creation_recorded, require_volume, sort_key_between, story_context},
-    structure::{Change, publish_move, record_changes},
+    structure::{Change, publish_creation, publish_move, record_changes},
 };
 use crate::{
     common::{
@@ -57,12 +57,14 @@ pub enum VolumeDeleteMode {
 }
 
 /// Lệnh xóa Quyển. Cách mặc định đưa Chương lên Truyện.
+/// Ngữ cảnh rỗng chọn nhánh chính. Lưu trữ cả Quyển chỉ thực hiện từ nhánh chính.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibVolumeDeleteReq {
     pub op_id: OpId,
     pub story_id: StoryId,
     pub volume_id: VolumeId,
+    pub context_id: Option<ContextId>,
     pub mode: Option<VolumeDeleteMode>,
 }
 
@@ -107,9 +109,11 @@ pub fn lib_volume_create(
                     kind: "volume",
                     before: None,
                     after: Some(json!({ "sort_key": sort_key })),
+                    neighbors: None,
                 }],
                 now,
             )?;
+            publish_creation(tx, req.op_id, req.story_id, context_id, "volume", now)?;
         }
         Ok(LibVolumeCreateRes { volume_id })
     })
@@ -170,6 +174,13 @@ fn delete_volume(
     now: UtcMs,
 ) -> Result<bool, AppError> {
     let context_id = story_context(tx, req.story_id, None)?;
+    if let Some(requested) = req.context_id {
+        let requested = story_context(tx, req.story_id, Some(requested))?;
+        if requested != context_id && matches!(req.mode, Some(VolumeDeleteMode::Archive)) {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Archiving a volume requires its main context"));
+        }
+    }
     require_volume(tx, req.story_id, req.volume_id)?;
     let volume_id = req.volume_id.to_bytes();
     let has_docs = tx.query_row(
@@ -217,48 +228,53 @@ fn delete_volume(
                 kind: "volume",
                 before: Some(json!({ "lifecycle": "active" })),
                 after: Some(json!({ "lifecycle": "archived" })),
+                neighbors: None,
             }],
             now,
         )?;
         return Ok(true);
     }
 
+    let before = tx.query_row(
+        "SELECT title, sort_key, cover_asset_id, created_utc_ms FROM volumes WHERE volume_id = ?1",
+        [volume_id],
+        |row| {
+            Ok(json!({
+                "story_id": req.story_id,
+                "lifecycle": "active",
+                "title": row.get::<_, String>(0)?,
+                "sort_key": row.get::<_, String>(1)?,
+                "cover_asset_id": row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
+                "created_utc_ms": row.get::<_, UtcMs>(3)?,
+            }))
+        },
+    )?;
+    let volume_change = Change {
+        object_id: req.volume_id.0,
+        kind: "volume",
+        before: Some(before),
+        after: Some(json!({ "lifecycle": "purged_stub" })),
+        neighbors: None,
+    };
     if !placements.is_empty() {
-        let before = tx.query_row(
-            "SELECT title, sort_key, cover_asset_id, created_utc_ms FROM volumes WHERE volume_id = ?1",
-            [volume_id],
-            |row| {
-                Ok(json!({
-                    "lifecycle": "active",
-                    "title": row.get::<_, String>(0)?,
-                    "sort_key": row.get::<_, String>(1)?,
-                    "cover_asset_id": row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                    "created_utc_ms": row.get::<_, UtcMs>(3)?,
-                }))
-            },
-        )?;
-        let volume_change = Change {
-            object_id: req.volume_id.0,
-            kind: "volume",
-            before: Some(before),
-            after: Some(json!({ "lifecycle": "purged_stub" })),
-        };
         publish_move(tx, req.op_id, req.story_id, None, &volume_change, now)?;
-        let mut changes = vec![volume_change];
-        changes.extend(placements.iter().map(|(context_id, chapter_id, sort_key, _)| {
-            Change {
-                object_id: chapter_id.0,
-                kind: "chapter",
-                before: Some(json!({ "context_id": context_id, "volume_id": req.volume_id, "sort_key": sort_key })),
-                after: Some(json!({ "context_id": context_id, "volume_id": null, "sort_key": sort_key })),
-            }
-        }));
+    }
+    let mut changes = vec![volume_change];
+    changes.extend(placements.iter().map(|(context_id, chapter_id, sort_key, _)| Change {
+        object_id: chapter_id.0,
+        kind: "chapter",
+        before: Some(json!({ "context_id": context_id, "volume_id": req.volume_id, "sort_key": sort_key })),
+        after: Some(json!({ "context_id": context_id, "volume_id": null, "sort_key": sort_key })),
+        neighbors: None,
+    }));
+    if !placements.is_empty() {
         tx.execute(
             "UPDATE chapter_placements SET volume_id = NULL WHERE volume_id = ?1",
             [volume_id],
         )?;
-        record_changes(tx, req.op_id, context_id, "group_move", &changes, now)?;
     }
+    // Dùng cùng dạng lượt bỏ nhóm cho Quyển rỗng để lưu ảnh chụp Quyển trước khi N1 xóa.
+    record_changes(tx, req.op_id, context_id, "group_move", &changes, now)?;
 
     purge_empty_volume(
         tx,
