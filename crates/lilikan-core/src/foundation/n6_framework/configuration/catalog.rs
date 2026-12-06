@@ -1,0 +1,118 @@
+//! Đọc trực tiếp các mục cấu hình của danh_muc_ma.toml.
+
+use std::{collections::BTreeMap, sync::OnceLock};
+
+use serde::Deserialize;
+use serde_json::Value;
+
+use super::RuleLevel;
+use crate::common::error::{AppError, FieldError};
+
+#[derive(Deserialize)]
+pub(super) struct Catalog {
+    #[serde(rename = "phan")]
+    parts: BTreeMap<String, String>,
+    #[serde(rename = "mo_dun_can")]
+    pub(super) dependencies: BTreeMap<String, Vec<String>>,
+    #[serde(rename = "feature")]
+    pub(super) features: BTreeMap<String, Feature>,
+    #[serde(rename = "setting")]
+    pub(super) settings: Settings,
+    #[serde(rename = "rule")]
+    pub(super) rules: BTreeMap<String, Rule>,
+    #[serde(rename = "kit_base")]
+    pub(super) kit_bases: BTreeMap<String, KitLayer>,
+    #[serde(rename = "kit_pack")]
+    pub(super) kit_packs: BTreeMap<String, KitLayer>,
+}
+
+impl Catalog {
+    pub(super) fn modules(&self) -> impl Iterator<Item = &String> {
+        self.parts.keys().filter(|code| code.starts_with('m'))
+    }
+
+    pub(super) fn contains_module(&self, code: &str) -> bool {
+        code.starts_with('m') && self.parts.contains_key(code)
+    }
+}
+
+#[derive(Deserialize)]
+pub(super) struct Feature {
+    #[serde(rename = "chu")]
+    pub(super) owner: String,
+    #[serde(rename = "muc")]
+    pub(super) tier: FeatureTier,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum FeatureTier {
+    Core,
+    Basic,
+    Adv,
+}
+
+#[derive(Deserialize)]
+pub(super) struct Settings {
+    pub(super) scope: BTreeMap<String, Setting>,
+    pub(super) local: BTreeMap<String, Setting>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct Setting {
+    #[serde(rename = "kieu")]
+    pub(super) kind: SettingKind,
+    #[serde(rename = "mac_dinh")]
+    pub(super) default: Value,
+    #[serde(rename = "chon", default)]
+    pub(super) choices: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum SettingKind {
+    Bool,
+    Enum,
+    String,
+    Uuid,
+    Int,
+}
+
+#[derive(Deserialize)]
+pub(super) struct Rule {
+    #[serde(rename = "muc")]
+    pub(super) default: RuleLevel,
+    #[serde(rename = "phien_ban")]
+    pub(super) version: i64,
+}
+
+#[derive(Deserialize)]
+pub(super) struct KitLayer {
+    #[serde(rename = "tinh_nang")]
+    pub(super) features: Vec<String>,
+    #[serde(rename = "kiem_tra")]
+    pub(super) policy: RuleLevel,
+}
+
+pub(super) fn catalog() -> Result<&'static Catalog, AppError> {
+    static CATALOG: OnceLock<Result<Catalog, AppError>> = OnceLock::new();
+    CATALOG
+        .get_or_init(|| {
+            toml::from_str(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
+            )))
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+pub(super) fn invalid(field: &str, detail: impl Into<String>) -> AppError {
+    let mut error = AppError::new("input.invalid").with_detail(detail);
+    error.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: "invalid".into(),
+    }]);
+    error
+}

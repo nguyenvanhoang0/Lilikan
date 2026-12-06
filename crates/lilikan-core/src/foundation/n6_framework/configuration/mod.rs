@@ -1,0 +1,82 @@
+//! Ca dùng cấu hình N6 trên dữ liệu của kho và danh mục đã chốt.
+
+mod catalog;
+mod kit;
+mod local;
+mod module;
+mod received;
+mod scope;
+
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::common::id::{LibraryId, StoryId, VolumeId};
+
+pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
+pub use local::{
+    CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, cfg_local_get, cfg_local_set,
+};
+pub use module::{CfgModuleSetReq, CfgModuleSetRes, ModuleChange, cfg_module_set};
+pub use received::receive_story_defaults;
+pub use scope::{
+    CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
+};
+
+/// Đích thiết lập được xác định bằng ID của đối tượng trong kho.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(tag = "kind", content = "id", rename_all = "snake_case")]
+pub enum ScopeTarget {
+    Library(LibraryId),
+    Story(StoryId),
+    Volume(VolumeId),
+}
+
+impl ScopeTarget {
+    fn id(self) -> Uuid {
+        match self {
+            Self::Library(id) => id.0,
+            Self::Story(id) => id.0,
+            Self::Volume(id) => id.0,
+        }
+    }
+
+    fn kind(self) -> &'static str {
+        match self {
+            Self::Library(_) => "library",
+            Self::Story(_) => "story",
+            Self::Volume(_) => "volume",
+        }
+    }
+}
+
+/// Mức của mô-đun tùy chọn theo DDL N6.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ModuleLevel {
+    Off,
+    Basic,
+    Adv,
+}
+
+impl ModuleLevel {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Basic => "basic",
+            Self::Adv => "adv",
+        }
+    }
+}
+
+/// Mức can thiệp kiểm tra theo danh mục và DDL N6.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RuleLevel {
+    Off,
+    Record,
+    Warn,
+    Confirm,
+}
+
+#[cfg(test)]
+mod tests;

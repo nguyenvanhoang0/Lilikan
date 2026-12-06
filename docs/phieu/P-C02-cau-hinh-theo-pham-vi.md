@@ -33,10 +33,10 @@ Thiếu dòng là kế thừa; Truyện giữ bộ mặc định đã nhận.
 
 ## Tiến độ
 
-- [ ] `cfg_scope_get` và kế thừa Thư viện → Truyện → Quyển
-- [ ] `cfg_module_set` và sự kiện `scope.level_changed`
-- [ ] `cfg_kit_apply` và hoàn tác
-- [ ] `cfg_local_get`, `cfg_local_set`, kiểm kiểu giá trị
+- [x] `cfg_scope_get` và kế thừa Thư viện → Truyện → Quyển
+- [x] `cfg_module_set` và sự kiện `scope.level_changed`
+- [x] `cfg_kit_apply` và hoàn tác
+- [x] `cfg_local_get`, `cfg_local_set`, kiểm kiểu giá trị
 
 ## Nghiệm thu
 
