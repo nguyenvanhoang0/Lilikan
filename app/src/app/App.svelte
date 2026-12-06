@@ -1,122 +1,117 @@
+<!-- Vỏ app (phiếu P-B03): thanh điều hướng và vùng trang theo tuyến hash. Dữ liệu đọc qua `LibraryAdapter`;
+     P-B03 dùng adapter mẫu, P-B05 thay bằng adapter thật cùng kiểu. -->
 <script lang="ts">
-  import { tick } from "svelte";
-  import { vaultStatus } from "../lib/bridge/vault";
-  import type { AppError } from "../lib/types/gen/AppError";
-  import { ERROR_CATALOG } from "../lib/types/gen/error-catalog";
-  import type { VaultStatusRes } from "../lib/types/gen/VaultStatusRes";
-  import { errorMessage, t } from "./shell-text";
+  import { untrack } from "svelte";
+  import { t } from "../lib/i18n/translate";
+  import LibraryPage from "../lib/features/library/LibraryPage.svelte";
+  import StoryPage from "../lib/features/library/StoryPage.svelte";
+  import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import type { LibraryAdapter } from "../lib/samples";
+  import type { StoryId } from "../lib/types/gen/StoryId";
+  import type { VolumeId } from "../lib/types/gen/VolumeId";
+  import Navbar from "./Navbar.svelte";
+  import { parseRoute, routeHref, type Route } from "./router";
+  import VaultStatusPage from "./VaultStatusPage.svelte";
 
-  let status = $state<VaultStatusRes | null>(null);
-  let error = $state<AppError | null>(null);
-  let pending = $state(false);
-  let errorDialog: HTMLDialogElement;
-  // Giữ lượt mở hộp thoại đến khi sự kiện close đã dọn xong trạng thái.
-  let errorTrigger = $state<HTMLButtonElement | null>(null);
-  const busy = $derived(pending || errorTrigger !== null);
-  const errorPresentation = $derived(
-    error &&
-      ERROR_CATALOG[error.code as keyof typeof ERROR_CATALOG].presentation,
-  );
-
-  async function checkStatus(trigger: HTMLButtonElement, path: string | null) {
-    if (busy) return;
-
-    status = null;
-    error = null;
-    pending = true;
-
-    try {
-      status = await vaultStatus({ path });
-    } catch (received) {
-      // Bridge luôn chuẩn hóa giá trị bị từ chối thành AppError.
-      error = received as AppError;
-      if (errorPresentation === "dialog") {
-        errorTrigger = trigger;
-        await tick();
-        errorDialog.showModal();
-      }
-    } finally {
-      pending = false;
-    }
+  interface Props {
+    library: LibraryAdapter;
+    // `location.hash` lúc mở app; sau đó tuyến đổi theo sự kiện hashchange.
+    initialHash: string;
   }
 
-  function closeError() {
-    const trigger = errorTrigger;
-    error = null;
-    errorTrigger = null;
-    trigger?.focus();
+  let { library, initialHash }: Props = $props();
+
+  let route = $state<Route>(parseRoute(untrack(() => initialHash)));
+  // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
+  let shelfPage = $state(1);
+  let shelfPageSize = $state<number | null>(null);
+
+  const libraryHref = routeHref({ page: "library" });
+  const inLibrary = $derived(
+    route.page === "library" ||
+      route.page === "story" ||
+      route.page === "volume",
+  );
+
+  function storyHref(storyId: StoryId): string {
+    return routeHref({ page: "story", storyId });
+  }
+
+  function volumeHrefIn(storyId: StoryId): (volumeId: VolumeId) => string {
+    return (volumeId) => routeHref({ page: "volume", storyId, volumeId });
+  }
+
+  function followHash(event: HashChangeEvent) {
+    route = parseRoute(new URL(event.newURL).hash);
   }
 </script>
 
-<main>
-  <h1>{t("shell.vault_status.title")}</h1>
-  <p>{t("shell.vault_status.description")} <code>vault_status</code>.</p>
+<svelte:window onhashchange={followHash} />
 
-  <div>
-    <button
-      type="button"
-      aria-disabled={busy}
-      onclick={(event) => void checkStatus(event.currentTarget, null)}
-    >
-      {t("shell.vault_status.invoke")}
-    </button>
-    <button
-      type="button"
-      aria-disabled={busy}
-      onclick={(event) =>
-        void checkStatus(event.currentTarget, "missing-vault")}
-    >
-      {t("shell.vault_status.simulate_error")}
-    </button>
+{#if route.page === "vault_status"}
+  <VaultStatusPage />
+{:else}
+  <div class="shell">
+    <div class="rail-slot">
+      <Navbar {inLibrary} {libraryHref} />
+    </div>
+    <main class="content">
+      {#if route.page === "library"}
+        <LibraryPage
+          {library}
+          bind:page={shelfPage}
+          bind:pageSize={shelfPageSize}
+          {storyHref}
+        />
+      {:else if route.page === "story"}
+        {@const storyId = route.storyId}
+        <StoryPage
+          {library}
+          {storyId}
+          {libraryHref}
+          volumeHref={volumeHrefIn(storyId)}
+        />
+      {:else if route.page === "volume"}
+        <VolumePage
+          {library}
+          storyId={route.storyId}
+          volumeId={route.volumeId}
+          storyHref={storyHref(route.storyId)}
+        />
+      {:else}
+        <h1>{t("shell.not_found.title")}</h1>
+        <p>{t("shell.not_found.description")}</p>
+        <a href={libraryHref}>{t("shell.not_found.back")}</a>
+      {/if}
+    </main>
   </div>
+{/if}
 
-  {#if pending}
-    <p role="status">{t("shell.vault_status.pending")}</p>
-  {:else if error && errorPresentation !== "dialog"}
-    <p role="alert">{errorMessage(error.code)}</p>
-  {:else if status}
-    <section aria-label={t("shell.vault_status.result")}>
-      <dl>
-        <dt>{t("shell.vault_status.folder")}</dt>
-        <dd>
-          {t(
-            status.folder_exists
-              ? "shell.vault_status.exists"
-              : "shell.vault_status.missing",
-          )}
-        </dd>
-        <dt>{t("shell.vault_status.mode")}</dt>
-        <dd>
-          {t(
-            status.read_only
-              ? "shell.vault_status.read_only"
-              : "shell.vault_status.read_write",
-          )}
-        </dd>
-        <dt>{t("shell.vault_status.last_backup")}</dt>
-        <dd>
-          {status.last_backup_utc_ms === null
-            ? t("shell.vault_status.no_backup")
-            : new Date(status.last_backup_utc_ms).toLocaleString("vi-VN")}
-        </dd>
-      </dl>
-    </section>
-  {:else if !error}
-    <p>{t("shell.vault_status.empty")}</p>
-  {/if}
+<style>
+  .shell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-block-size: 100vh;
+    background: var(--color-bg);
+  }
 
-  <dialog
-    bind:this={errorDialog}
-    aria-labelledby="vault-error-title"
-    aria-describedby="vault-error-message"
-    onclose={closeError}
-  >
-    {#if error && errorPresentation === "dialog"}
-      <h2 id="vault-error-title">{t("shell.vault_status.failed")}</h2>
-      <p id="vault-error-message">{errorMessage(error.code)}</p>
-      <form method="dialog">
-        <button type="submit">{t("shell.vault_status.close")}</button>
-      </form>
-    {/if}
-  </dialog>
-</main>
+  /* Thanh điều hướng đứng yên khi cuộn trang, Cài đặt luôn ở đáy cửa sổ (A1.1 §2). */
+  .rail-slot {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100vh;
+  }
+
+  .content {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--content-max-width);
+    padding: var(--space-6);
+  }
+
+  @media (width < 840px) {
+    .content {
+      padding: var(--space-4);
+    }
+  }
+</style>

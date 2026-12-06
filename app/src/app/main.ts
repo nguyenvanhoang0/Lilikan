@@ -5,6 +5,7 @@ import {
   DEFAULT_LAYOUT_STYLE,
   DEFAULT_THEME,
 } from "../lib/ui/token/appearance";
+import { sampleLibraryFor } from "../lib/features/library/sample-adapters";
 import App from "./App.svelte";
 
 const target = document.getElementById("app");
@@ -20,7 +21,13 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
     await import("../lib/ui/catalog/CatalogPage.svelte");
   mount(CatalogPage, { target });
 } else {
-  mount(App, { target });
+  mount(App, {
+    target,
+    props: {
+      library: sampleLibraryFor(location.search),
+      initialHash: location.hash,
+    },
+  });
 }
 
 // Đổi giữa app và catalog bằng địa chỉ thì dựng lại từ đầu, giữ hai trang tách nhau.
