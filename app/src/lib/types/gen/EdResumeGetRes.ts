@@ -5,6 +5,7 @@ import type { ResumePoint } from "./ResumePoint";
 
 /**
  * Điểm Viết tiếp, lý do khi đích mất và các Doc còn mở được.
+ * `resume_relocated` cho biết vị trí đã được dò lại trên mốc làm việc.
  */
 export type EdResumeGetRes = { 
 /**
@@ -18,4 +19,4 @@ reason: AppError | null,
 /**
  * Danh sách theo lần mở thành công ở khung chính, mới trước.
  */
-recent: Array<RecentDoc>, };
+recent: Array<RecentDoc>, resume_relocated: boolean, };

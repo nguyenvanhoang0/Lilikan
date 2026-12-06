@@ -4,9 +4,10 @@ import type { JsonValue } from "./serde_json/JsonValue";
 
 /**
  * Nội dung và mốc làm việc đã commit, kèm quyền của khung yêu cầu.
+ * `resume_relocated` cho biết vị trí đã được dò lại trên mốc làm việc.
  */
 export type EdDocOpenRes = { revision_id: string, version_id: string, can_edit: boolean, content: JsonValue, 
 /**
  * Điểm Viết tiếp khi adapter cấp không gian.
  */
-resume: ResumePoint | null, };
+resume: ResumePoint | null, resume_relocated: boolean, };
