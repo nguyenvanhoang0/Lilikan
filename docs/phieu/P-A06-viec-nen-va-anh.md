@@ -31,15 +31,15 @@ Sự kiện tiến độ `job://<id>` do adapter phát; lõi chỉ ghi trạng t
 
 ## Tiến độ
 
-- [ ] `op_jobs`, `op_attempts` và chạy lại theo `job_id`
-- [ ] Hủy ở biên lô
-- [ ] Kho byte ảnh theo SHA-256, ghi tạm rồi đổi tên
+- [x] `op_jobs`, `op_attempts` và chạy lại theo `job_id`
+- [x] Hủy ở biên lô
+- [x] Kho byte ảnh theo SHA-256, ghi tạm rồi đổi tên
 
 ## Nghiệm thu
 
-- [ ] Ngắt giữa việc: chạy lại cùng job_id tiếp từ lô còn dở
-- [ ] Hủy dừng ở biên lô, trạng thái `op.cancelled`
-- [ ] Cùng ảnh nhập hai lần chỉ một tệp byte
+- [x] Ngắt giữa việc: chạy lại cùng job_id tiếp từ lô còn dở
+- [x] Hủy dừng ở biên lô, trạng thái `op.cancelled`
+- [x] Cùng ảnh nhập hai lần chỉ một tệp byte
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

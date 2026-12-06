@@ -1,7 +1,7 @@
 //! Năm tệp SQLite của kho.
 
 use std::cell::Cell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf, absolute};
 use std::sync::{Arc, Mutex, Weak};
@@ -9,6 +9,7 @@ use std::time::Duration;
 use std::{fs, io};
 
 use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior, ffi};
+use uuid::Uuid;
 
 use crate::common::error::AppError;
 
@@ -70,6 +71,7 @@ pub struct Vault {
 
 struct VaultStorage {
     directory: PathBuf,
+    active_jobs: Mutex<HashSet<Uuid>>,
     workspace: Writer,
     journal: Writer,
     index: Writer,
@@ -77,6 +79,20 @@ struct VaultStorage {
     diagnostics: Writer,
     // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
     _slot: Arc<VaultSlot>,
+}
+
+pub(super) struct JobClaim<'a> {
+    active_jobs: &'a Mutex<HashSet<Uuid>>,
+    job_id: Uuid,
+}
+
+impl Drop for JobClaim<'_> {
+    fn drop(&mut self) {
+        self.active_jobs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&self.job_id);
+    }
 }
 
 impl Vault {
@@ -113,9 +129,31 @@ impl Vault {
             diagnostics: open(DbFile::Diagnostics)?,
             directory,
             _slot: Arc::clone(&slot),
+            active_jobs: Mutex::default(),
         });
         *opened = Arc::downgrade(&storage);
         Ok(Self { storage })
+    }
+
+    /// Đường dẫn kho đã chuẩn hóa tại lúc mở.
+    pub(super) fn directory(&self) -> &Path {
+        &self.storage.directory
+    }
+
+    /// Giữ một lượt chạy cho mỗi việc trong tiến trình (MHT-05).
+    /// Trả `conflict.state` nếu việc đang có lượt chạy.
+    pub(super) fn claim_job(&self, job_id: Uuid) -> Result<JobClaim<'_>, AppError> {
+        let active_jobs = &self.storage.active_jobs;
+        let mut jobs = active_jobs.lock().map_err(|error| {
+            AppError::new("internal.bug").with_detail(format!("Active job lock: {error}"))
+        })?;
+        if !jobs.insert(job_id) {
+            return Err(AppError::new("conflict.state").with_detail("Job already running"));
+        }
+        Ok(JobClaim {
+            active_jobs,
+            job_id,
+        })
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
