@@ -47,7 +47,7 @@ Không đổi. Chỉ dùng biến token của P-B02. Có thể chạy song song 
 - [x] Lớp nổi không tràn khỏi cửa sổ hẹp (760 px)
 - [ ] **Người kiểm:** ảnh chụp dropdown, dialog, menu ở cửa sổ thường và hẹp (760 px) (chờ người kiểm)
 - [x] Mọi chữ hiện cho tác giả đi qua `t()` ([quy-uoc-ma.md](../quy-trinh/quy-uoc-ma.md) §5), khóa thêm vào `vi.json`
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt (cục bộ đạt, trừ `cargo clippy`/`cargo test` của `src-tauri` vì máy Linux thiếu GTK; chờ CI)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt (CI đạt ở Linux và Windows; cục bộ thiếu GTK cho `src-tauri`)
 
 ## Không làm
 
@@ -63,7 +63,7 @@ Không làm bộ lọc nhiều chọn, bảng màu, thanh nấc (đợt sau nế
   - `kiem_tra.py`: Đạt 1860 · Lỗi 0. `kiem_hop_dong.py`: Đạt 211 · Lỗi 0. `check_boundaries.py`: Đạt 111 · Lỗi 0. `check_generated_ts.py`: khớp.
   - `pnpm run check`: 0 lỗi, 0 cảnh báo. `pnpm run lint`: đạt. `pnpm run format:check`: đạt.
   - Playwright toàn bộ (`tests/*.spec.js`): 54 đạt, trong đó 8 ca mới của P-B07. Máy này phải trỏ `executablePath` tới Chromium cài sẵn bằng cấu hình tạm (không commit).
-- **CI:** xem mô tả PR.
+- **CI** ([PR #47](https://github.com/nguyenvanhoang0/Lilikan/pull/47), commit `7b43c01`): 5/5 check đạt: Lõi Rust (ubuntu, windows), Giao diện (ubuntu, windows), Hợp đồng dữ liệu và giao tiếp.
 - **Câu hỏi cho chủ dự án:**
   1. Cỡ dialog 420/480/640 px (A11 §1) đang khai làm biến CSS cục bộ trong `Dialog.svelte` vì token P-B02 chưa có cỡ cửa sổ. Có chuyển thành token ở một phiếu TL không?
   2. Bề rộng tối thiểu menu lấy `3 × --space-8` = 216 px, gần mức 220 px của A11 §1 mà không đặt số mới. Chấp nhận hay cần token riêng?
