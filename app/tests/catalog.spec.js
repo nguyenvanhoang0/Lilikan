@@ -1,14 +1,20 @@
 import { expect, test } from "@playwright/test";
 import {
+  cp,
   mkdir,
   mkdtemp,
   readFile,
   rm,
   rmdir,
   stat,
+  symlink,
+  unlink,
   writeFile,
 } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 
 const THEMES = ["sys", "giay_am", "dark"];
 const LAYOUT_STYLES = ["paper", "floating", "flat"];
@@ -91,11 +97,11 @@ test("applies theme and layout style changes without reloading", async ({
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-chu-de", "sys");
   await expect(root).toHaveAttribute("data-kieu", "paper");
+  // Tìm lại `.catalog` ở mỗi lần đọc: trang có thể dựng lại giữa hai lần đo (phiếu P-B08).
   const background = () =>
-    page.evaluate(
-      () =>
-        getComputedStyle(document.querySelector(".catalog")).backgroundColor,
-    );
+    page
+      .locator(".catalog")
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
   const before = await background();
 
   await page.getByRole("radio", { name: "Tối" }).check();
@@ -103,26 +109,74 @@ test("applies theme and layout style changes without reloading", async ({
 
   await expect(root).toHaveAttribute("data-chu-de", "dark");
   await expect(root).toHaveAttribute("data-kieu", "flat");
-  expect(await background()).not.toBe(before);
-  expect(
-    await page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--shadow-paper")
-        .trim(),
-    ),
-  ).toBe("none");
+  await expect.poll(background).not.toBe(before);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--shadow-paper")
+          .trim(),
+      ),
+    )
+    .toBe("none");
   expect(await page.evaluate(() => window.sameDocument)).toBe(true);
 });
 
-const UI_ROOT = fileURLToPath(new URL("../src/lib/ui/", import.meta.url));
+const APP_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-// Tạo một tệp ví dụ catalog trong thư mục tạm riêng của lượt chạy (vẫn nằm trong glob lib/ui/**),
-// gọi body, rồi chỉ xóa thư mục tạm đó, kể cả khi body lỗi (quy ước mã §3, bộ thử chỉ xóa thứ nó tạo).
-async function withCatalogProbe(name, body) {
-  const folder = await mkdtemp(`${UI_ROOT}catalog-probe-`);
+// Chép phần trang cần để dựng app vào thư mục tạm riêng của lượt chạy, ngoài `app/`, gọi body với
+// thư mục đó, rồi chỉ xóa thư mục tạm đó, kể cả khi body lỗi (quy ước mã §3, bộ thử chỉ xóa thứ
+// nó tạo). Bản sao nằm ngoài `app/` nên tệp ghi vào đó không phát cập nhật nóng tới máy chủ Vite
+// chung mà ca khác đang đo, và bộ thử không bao giờ ghi vào `app/src/` (phiếu P-B08).
+async function withAppCopy(body) {
+  const root = await mkdtemp(join(tmpdir(), "lilikan-catalog-"));
+  const modules = join(root, "node_modules");
+  try {
+    for (const entry of ["index.html", "svelte.config.js", "tsconfig.json"]) {
+      await cp(join(APP_ROOT, entry), join(root, entry));
+    }
+    await cp(join(APP_ROOT, "src"), join(root, "src"), { recursive: true });
+    // Dùng chung thư viện đã cài; `junction` để Windows không cần quyền tạo liên kết.
+    await symlink(join(APP_ROOT, "node_modules"), modules, "junction");
+    return await body(root);
+  } finally {
+    // Gỡ liên kết trước để bước xóa đệ quy không đi vào `app/node_modules`.
+    // Bước chép lỗi trước khi tạo liên kết thì không có gì để gỡ.
+    await unlink(modules).catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
+// Chạy máy chủ Vite riêng trên bản sao, cùng cấu hình `vite.config.ts` nhưng cổng do hệ điều hành cấp.
+async function withViteServer(root, body) {
+  const server = await createServer({
+    configFile: join(APP_ROOT, "vite.config.ts"),
+    root,
+    cacheDir: join(root, ".vite"),
+    logLevel: "error",
+    server: { port: 0, strictPort: false, fs: { allow: [root, APP_ROOT] } },
+  });
+  try {
+    await server.listen();
+    const [url] = server.resolvedUrls?.local ?? [];
+    if (url === undefined) throw new Error("isolated vite server has no url");
+    return await body(url);
+  } finally {
+    await server.close();
+  }
+}
+
+// Tạo một tệp ví dụ catalog trong thư mục tạm riêng dưới `lib/ui` của bản sao (vẫn nằm trong
+// glob lib/ui/**), gọi body, rồi chỉ xóa thư mục tạm đó, kể cả khi body lỗi.
+async function withCatalogProbe(root, name, body) {
+  const folder = await mkdtemp(
+    join(root, "src", "lib", "ui", "catalog-probe-"),
+  );
   try {
     await writeFile(
-      `${folder}/${name}.catalog.svelte`,
+      join(folder, `${name}.catalog.svelte`),
       "<p>probe</p>\n",
       "utf8",
     );
@@ -133,53 +187,72 @@ async function withCatalogProbe(name, body) {
 }
 
 // Nghiệm thu P-B02: thêm một tệp *.catalog.svelte thì catalog hiện mà không sửa tệp khác.
+// Nghiệm thu P-B08: ca này chạy trên máy chủ Vite riêng, không ghi tệp vào `app/src/`.
 test("collects a newly added catalog file", async ({ page }) => {
-  await page.goto("/#/catalog");
-  await expect(page.locator('[data-catalog-entry="Tokens"]')).toBeVisible();
-
-  await withCatalogProbe("Probe", async () => {
-    await expect(async () => {
-      await page.reload();
-      await expect(page.locator('[data-catalog-entry="Probe"]')).toBeVisible({
-        timeout: 1000,
+  // Máy chủ riêng dùng bộ đệm mới nên lần tải đầu phải gói lại thư viện, chậm hơn trên Windows.
+  test.slow();
+  await withAppCopy((root) =>
+    withViteServer(root, async (url) => {
+      await page.goto(`${url}#/catalog`);
+      await expect(page.locator('[data-catalog-entry="Tokens"]')).toBeVisible({
+        timeout: 15000,
       });
-    }).toPass({ timeout: 15000 });
-  });
+
+      await withCatalogProbe(root, "Probe", async () => {
+        await expect(async () => {
+          await page.reload();
+          await expect(
+            page.locator('[data-catalog-entry="Probe"]'),
+          ).toBeVisible({ timeout: 1000 });
+        }).toPass({ timeout: 15000 });
+      });
+    }),
+  );
 });
 
 // Hồi quy B02-1 (duyệt vòng 1 PR #26): ví dụ catalog có sẵn trong catalog-probe/ không bị bộ thử xóa.
 // Bộ thử này chỉ dọn đúng tệp và thư mục chính nó tạo.
 test("keeps catalog examples that existed before the run", async () => {
-  const folder = `${UI_ROOT}catalog-probe/`;
-  const existing = `${folder}Existing.catalog.svelte`;
-  const createdFolder = await mkdir(folder, { recursive: true });
-  await writeFile(existing, "<p>Existing local catalog example</p>\n", {
-    encoding: "utf8",
-    flag: "wx",
+  await withAppCopy(async (root) => {
+    const folder = join(root, "src", "lib", "ui", "catalog-probe");
+    const existing = join(folder, "Existing.catalog.svelte");
+    const createdFolder = await mkdir(folder, { recursive: true });
+    await writeFile(existing, "<p>Existing local catalog example</p>\n", {
+      encoding: "utf8",
+      flag: "wx",
+    });
+    try {
+      await withCatalogProbe(root, "Probe", async () => {});
+      expect(await readFile(existing, "utf8")).toBe(
+        "<p>Existing local catalog example</p>\n",
+      );
+    } finally {
+      await rm(existing, { force: true });
+      // rmdir chỉ xóa thư mục rỗng: không đụng thứ khác có thể đã nằm trong đó.
+      if (createdFolder !== undefined) await rmdir(createdFolder);
+    }
   });
-  try {
-    await withCatalogProbe("Probe", async () => {});
-    expect(await readFile(existing, "utf8")).toBe(
-      "<p>Existing local catalog example</p>\n",
-    );
-  } finally {
-    await rm(existing, { force: true });
-    // rmdir chỉ xóa thư mục rỗng: không đụng thứ khác có thể đã nằm trong đó.
-    if (createdFolder !== undefined) await rmdir(createdFolder);
-  }
 });
 
-// Thư mục tạm của lượt chạy bị dọn cả khi bộ thử bên trong lỗi.
+// Thư mục tạm của lượt chạy bị dọn cả khi bộ thử bên trong lỗi, và nằm ngoài `app/`.
 test("removes its own probe folder even when the check fails", async () => {
+  let copy = "";
   let folder = "";
   await expect(
-    withCatalogProbe("Probe", async (created) => {
-      folder = created;
-      throw new Error("probe check failed");
+    withAppCopy(async (root) => {
+      copy = root;
+      await withCatalogProbe(root, "Probe", async (created) => {
+        folder = created;
+        throw new Error("probe check failed");
+      });
     }),
   ).rejects.toThrow("probe check failed");
-  expect(folder.startsWith(`${UI_ROOT}catalog-probe-`)).toBe(true);
+  expect(copy.startsWith(join(tmpdir(), "lilikan-catalog-"))).toBe(true);
+  expect(
+    folder.startsWith(join(copy, "src", "lib", "ui", "catalog-probe-")),
+  ).toBe(true);
   await expect(stat(folder)).rejects.toMatchObject({ code: "ENOENT" });
+  await expect(stat(copy)).rejects.toMatchObject({ code: "ENOENT" });
 });
 
 // Nghiệm thu P-B02: bộ thử t() cho khóa có, khóa thiếu và tham số.
