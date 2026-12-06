@@ -75,8 +75,35 @@ Không làm giao diện Cài đặt.
 - **Q4 · Mặc định Thư viện.** Đếm từ 0 bằng `scope_settings.cfg.defaults_version`. Thay đổi ghim, áp kit hoặc hoàn tác làm đổi mặc định cập nhật bộ đếm trong cùng giao dịch. Xem trước, gửi lại và đặt lại cùng lựa chọn giữ nguyên số đếm. `receive_story_defaults(tx, story, now)` lấy số hiện hành trong giao dịch của bên gọi, giữ nguyên bản đã nhận khi thử lại và bỏ khóa nội bộ khỏi kết quả cấu hình.
 - **Kiểm cục bộ** · `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` đều đạt. Có 233 ca Rust đạt, gồm 29 ca cấu hình N6. `kiem_tra.py` đạt 1.865 mục, `kiem_hop_dong.py` đạt 211 mục, mọi `tools/check_*.py` và ba lệnh `pnpm run check`, `lint`, `format:check` đều đạt.
 
+### Sửa sau duyệt vòng 3
+
+**Bất biến bộ giải cấu hình (17 §4.1, PR #54 và #55)**
+
+1. Từng khóa tính năng lấy ghim tại đích, kit tại đích, cấp trên rồi mặc định lõi (`review_c02_feature_sources_resolve_in_order_at_each_scope`).
+2. Mức hiệu lực lấy mức cao nhất từ lựa chọn mô-đun và tính năng đang bật, cộng mức Cơ bản cho mô-đun gốc khi cần (`review_c02_required_module_raises_level_without_selecting_its_features`).
+3. Nâng mức gián tiếp không bật khóa bên cạnh (`review_c02_5_pinned_feature_does_not_enable_its_sibling_after_pack_removal`).
+4. Ghim mức chọn các tính năng phù hợp chưa có ghim riêng tại đích (`review_c02_module_pin_selects_tiers_without_overriding_an_individual_choice`).
+5. Ghim Tắt chặn tính năng và mô-đun phụ thuộc nhưng giữ dòng ghim tính năng (`review_c02_6_module_choice_matrix`).
+6. Kit Quyển chỉ đổi các khóa nó chọn và để nguyên nguồn cấp trên của khóa còn lại (`review_c02_5_volume_pack_does_not_enable_unselected_features`).
+7. Dòng `pinned = 0` là giá trị gợi ý. Mức mô-đun chỉ là sàn. `inherit` xóa dòng tại đích và tính lại từ các nguồn còn hiệu lực (`review_c02_6_module_choice_matrix`).
+
+- Rebase lên `16e5db0` có PR #55. Commit sửa vòng 4 là `91e3143`. `resolve_scope` dùng chung cho đọc theo đích, xem trước kit và chụp mặc định. Lớp gợi ý lấy khóa từ kit đang áp hoặc các dòng mặc định cũ khi đích chưa có kit.
+- **Đỏ trước sửa** · `cargo test -q -p lilikan-core review_c02` tại `65b0550` với hai ca mới, 18 đạt và 2 đỏ. C02-6 trả Timeline và Lịch ở mức Tắt dù đã ghim `tl.cal`; ca đảo thứ tự gói cho bộ đếm `1 → 2 → 3`. `cargo test -q` toàn workspace cũng đỏ đúng hai ca này. Formatter, Clippy và các bộ kiểm Python đạt trước khi sửa.
+
+| Ca | Đích | Không ghim tính năng | Khi ghim hoặc đổi lựa chọn |
+|---|---|---|---|
+| `pinned = 0`, mức Tắt | Truyện, Quyển | Timeline và Lịch tắt | Ghim `tl.cal` nâng hai mô-đun lên Cơ bản và giữ `tl.lin` tắt. Ghim thêm `tl.lin` bật riêng khóa đó. |
+| `pinned = 0`, mức Cơ bản | Truyện, Quyển | Timeline Cơ bản, `tl.lin` tắt | Giữ mức sàn và chỉ bật các khóa đã ghim. |
+| Ghim Tắt | Truyện, Quyển | Timeline và Lịch tắt | Hai mô-đun vẫn tắt khi ghim `tl.cal` và `tl.lin`; Lịch báo thiếu Timeline. |
+| Ghim Tắt rồi chọn `inherit` | Truyện, Quyển | Khi còn ghim Tắt, Timeline và Lịch tắt | Bỏ ghim Tắt xóa đúng dòng mô-đun, giữ hai ghim tính năng và cho chúng hiệu lực lại. |
+| C02-5 · kit `free + pov` | Quyển | `tl.series` và `tl.cal` theo Truyện | `tl.multi` bật, Timeline Nâng cao. Hai khóa ngoài gói vẫn theo Truyện. |
+| C02-5 · ghim `wiki.prof`, bỏ `life` | Truyện | Kit chọn các khóa theo danh mục | Wiki Cơ bản, `wiki.prof` bật còn `wiki.cite` tắt. |
+
+- **Lý do cập nhật ca kế thừa cũ** · Bất biến 7 làm rõ mức Cơ bản chưa ghim của Quyển chỉ là sàn. Ca kiểm bản đã nhận giờ xác nhận Timeline Cơ bản và `tl.lin` tắt cho dữ liệu mẫu đó.
+- **Nên sửa · Bộ đếm** · So mã gói theo tập hợp ở cả áp và hoàn tác. Ca đảo `pov, life` thành `life, pov` và hoàn tác giữ bộ đếm `1 → 1 → 1`.
+- **Kiểm sau sửa** · 31 ca cấu hình N6 đạt. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` đạt (235 ca Rust). `kiem_tra.py` đạt 1.865 mục, `kiem_hop_dong.py` đạt 211 mục và mọi `tools/check_*.py` đạt. `pnpm run check`, `pnpm run lint`, `pnpm run format:check` trong `app/` đều đạt.
+- **Phiếu kế** · [P-A12](P-A12-chuong-co-doc-trong.md) gọi `receive_story_defaults(tx, story, now)` trong giao dịch `lib_story_create`, rồi P-B05 dùng cấu hình khi nối luồng viết. P-A12 đã có P-C02 trong danh sách phụ thuộc theo #55.
+
 ### Câu hỏi cho chủ dự án
 
-- **Điểm nối v0 ở N2.** `lib_story_create` đã gộp qua P-A03 (#49) và hiện chưa gọi ca chụp của N6. Chỉ định phiếu N2 hoặc bước nối trước P-B05 để gọi `receive_story_defaults(tx, story, now)` ngay trong giao dịch tạo Truyện. Phần N6 của P-C02 đã có API và ca thử chụp bộ đếm qua giao dịch.
-
-**Đã tra** 17 §4.1/6.6, MHT-06, review vòng 2 và quyết định #54, DDL N6 `0007`/`0008`, danh mục mã, `bo_cong_cu.schema.json` và ca dùng tạo Truyện ở N2.
+Không có câu hỏi mới. Điểm nối N2 đã chốt cho P-A12, thay đầu mối P-A03 ghi ở vòng trước. [Quyết định sau duyệt vòng 3](https://github.com/nguyenvanhoang0/Lilikan/pull/48#issuecomment-7455275844)
