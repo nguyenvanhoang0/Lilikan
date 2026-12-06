@@ -1,6 +1,6 @@
 # P-A09 · Mở kho, trạng thái kho và điểm Viết tiếp
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A04](P-A04-vong-ghi-ban-van.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-A11](P-A11-don-dep-lan-a.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
