@@ -1,0 +1,111 @@
+use super::{
+    DbFile, Editor, OpId, RevisionSaveKind, TestDirectory, Uuid, VerRestoreReq, context,
+    count_event, create_req, doc, find_revision, history, opened, ver_create, ver_restore,
+    write_text,
+};
+use crate::foundation::n3_editor::DocTarget;
+
+fn restore_req(target: DocTarget, expected_rev: Uuid, source_revision_id: Uuid) -> VerRestoreReq {
+    VerRestoreReq {
+        op_id: OpId::new(),
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+        expected_rev,
+        source_revision_id,
+    }
+}
+
+// Nghiệm thu P-A05: khôi phục ghi revision mới, giữ lịch sử bất biến và gửi lại được sau mở kho.
+#[test]
+fn restores_a_revision_into_the_working_version_and_keeps_history() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let source = write_text(&editor, target, "Mốc cần khôi phục");
+    let old_content = opened(&editor, target).content;
+    let v2 = ver_create(&vault, create_req(&editor, target), 2).unwrap();
+    let previous = write_text(&editor, target, "Mốc đang viết");
+    let before = history(&vault, target);
+    let req = restore_req(target, previous, source);
+
+    let restored = ver_restore(&vault, req, 3).unwrap();
+    assert_ne!(restored.revision_id, source);
+    assert_eq!(restored.version_id, v2.version_id);
+    let open = opened(&editor, target);
+    assert_eq!(open.revision_id, restored.revision_id);
+    assert_eq!(open.content, old_content);
+
+    let after = history(&vault, target);
+    let (new, old) = after.revisions.split_last().unwrap();
+    assert_eq!(old, before.revisions);
+    assert_eq!(new.save_kind, RevisionSaveKind::Restore);
+    assert!(new.is_content_write);
+    assert_eq!(new.parent_revision_id, Some(previous));
+    assert_eq!(after.versions[0].tip_revision_id, source);
+    assert_eq!(after.versions[1].tip_revision_id, restored.revision_id);
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let original = find_revision(conn, source)?.unwrap();
+            let restored = find_revision(conn, restored.revision_id)?.unwrap();
+            assert_eq!(original.content_key, restored.content_key);
+            Ok(())
+        })
+        .unwrap();
+
+    drop(editor);
+    drop(vault);
+    let reopened = directory.open();
+    assert_eq!(ver_restore(&reopened, req, 4).unwrap(), restored);
+    assert_eq!(history(&reopened, target), after);
+    assert_eq!(count_event(&reopened, "doc.saved", req.op_id.0), 1);
+}
+
+// Nghiệm thu P-A05: khôi phục cùng byte vẫn có mốc mới và không giành bản chính.
+#[test]
+fn restoring_identical_content_records_the_revision_without_a_content_write() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let source = write_text(&editor, target, "Nội dung giữ nguyên");
+    let main_before = history(&vault, target).main_version_id;
+    let copy = ver_create(&vault, create_req(&editor, target), 2).unwrap();
+
+    let req = restore_req(target, copy.revision_id, source);
+    let restored = ver_restore(&vault, req, 3).unwrap();
+    let list = history(&vault, target);
+    let revision = list.revisions.last().unwrap();
+    assert_eq!(revision.revision_id, restored.revision_id);
+    assert_eq!(list.working_revision_id, restored.revision_id);
+    assert_eq!(revision.save_kind, RevisionSaveKind::Restore);
+    assert!(!revision.is_content_write);
+    assert_eq!(list.main_version_id, main_before);
+    assert_eq!(count_event(&vault, "doc.saved", restored.revision_id), 0);
+}
+
+// Nghiệm thu P-A05: mốc cũ của đầu làm việc hoặc nguồn của Doc khác không được ghi.
+#[test]
+fn refuses_a_stale_head_or_unrelated_source_without_changing_history() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let context_id = context(&vault);
+    let target = doc(&editor, context_id);
+    let unrelated = doc(&editor, context_id);
+    let old = history(&vault, target).working_revision_id;
+    let new = write_text(&editor, target, "Sửa sau khi xem trước");
+    let before = history(&vault, target);
+
+    let stale = restore_req(target, old, old);
+    assert_eq!(
+        ver_restore(&vault, stale, 2).unwrap_err().code,
+        "conflict.stale"
+    );
+    let wrong_source = restore_req(target, new, history(&vault, unrelated).working_revision_id);
+    assert_eq!(
+        ver_restore(&vault, wrong_source, 3).unwrap_err().code,
+        "notfound.object"
+    );
+    assert_eq!(history(&vault, target), before);
+}
