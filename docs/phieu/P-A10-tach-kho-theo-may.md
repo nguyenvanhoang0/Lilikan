@@ -1,6 +1,6 @@
 # P-A10 · Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho
 
-- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S0 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-C05](P-C05-bo-ghi-chan-doan.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
@@ -40,10 +40,10 @@ Không có migration mới. Migration của `diagnostics` và `usage` chạy khi
 
 ## Nghiệm thu
 
-- [ ] Ghi `b"corrupt"` vào `diagnostics.sqlite3` theo máy: `Vault::open`, ghi và đọc bản làm việc đều đạt; bộ ghi chẩn đoán báo thiếu, không báo lỗi lên kho
-- [ ] Bản làm việc không còn tạo `diagnostics.sqlite3`, `usage.sqlite3`
-- [ ] Các ca của P-A01, P-A07, P-C05 vẫn đạt
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Ghi `b"corrupt"` vào `diagnostics.sqlite3` theo máy: `Vault::open`, ghi và đọc bản làm việc đều đạt; bộ ghi chẩn đoán báo thiếu, không báo lỗi lên kho
+- [x] Bản làm việc không còn tạo `diagnostics.sqlite3`, `usage.sqlite3`
+- [x] Các ca của P-A01, P-A07, P-C05 vẫn đạt
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
@@ -51,5 +51,13 @@ Không chuyển dữ liệu từ tệp cũ trong bản làm việc (chưa có ng
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit mã và bộ thử `768959a`.
+- Kiểm đã chạy và đạt gồm `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`, `python3 docs/phat-trien/sqlite/kiem_tra.py`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `python3 tools/check_boundaries.py`, `python3 tools/check_generated_ts.py`, và `pnpm run check`, `pnpm run lint`, `pnpm run format:check` trong `app/`.
+- Phiếu kế là [P-B05](P-B05-dau-luong-viet.md) khi đủ các phiếu phụ thuộc. P-A11 cũng nêu phần kiểm WAL đã thực hiện trong hàm mở chung theo MHT-02.
+- Hạn mức đã dùng chưa có số liệu.
+
 **Câu hỏi cho chủ dự án:**
+
+- Thiết kế SQLite §3 ấn định `busy_timeout` cho `workspace` và `journal`. P-A10 giữ mức 0 ms của bộ ghi P-C05 cho chẩn đoán. Có nên chốt mức này trong đặc tả?
+- P-C05 từng kiểm riêng `user_version`. Đường mở chung dùng sổ migration theo Thiết kế SQLite §3 và hợp đồng P-A07, đồng thời giữ khóa `diagnostics` mà P-C05 đã ghi. Có cần quy định cách xử lý khi chỉ `user_version` vượt bản hiện tại mà sổ vẫn khớp?
+- **Đã tra** Thiết kế SQLite §3, 17 §6.4, hợp đồng P-A07, mã bộ ghi P-C05 và `loi.toml`.
