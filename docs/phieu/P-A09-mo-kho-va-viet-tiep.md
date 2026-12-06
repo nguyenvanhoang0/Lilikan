@@ -5,7 +5,7 @@
 
 ## Mục tiêu
 
-Ca dùng cho `vault_open`, `vault_status` (N1) và `ed_resume_get`, `ed_resume_set` (N3): lần đầu tạo bản làm việc và ghi thư mục kho tác giả chọn, lần sau mở thẳng; Viết tiếp trả đúng Doc, revision và vị trí đã lưu; Mở gần nhất theo lần mở thành công.
+Ca dùng cho `vault_open`, `vault_status` (N1) và `ed_resume_get`, `ed_resume_set` (N3): lần đầu tạo bản làm việc và ghi thư mục kho tác giả chọn, lần sau mở thẳng; Viết tiếp giữ đúng Doc và nhánh, trả vị trí trên revision sẽ ghi tiếp. Mở gần nhất theo thứ tự ghi bền của lần mở thành công.
 
 ## Đọc
 
@@ -21,7 +21,7 @@ Ca dùng cho `vault_open`, `vault_status` (N1) và `ed_resume_get`, `ed_resume_s
 
 ## Hợp đồng
 
-Theo `lenh_nen_v0.toml`. Lõi nhận đường dẫn do adapter đưa (thư mục dữ liệu ứng dụng cho bản làm việc, thư mục kho tác giả chọn); lõi không mở hộp chọn tệp. Lỗi: `vault.locked` khi tiến trình khác đang giữ kho; `vault.not_found` khi thư mục kho đã ghi không còn; `vault.format_newer`, `vault.read_only` theo `vault_capabilities`.
+Theo `lenh_nen_v0.toml`. Lõi nhận đường dẫn do adapter đưa (thư mục dữ liệu ứng dụng cho bản làm việc, thư mục kho tác giả chọn); lõi không mở hộp chọn tệp. `vault.locked` báo tiến trình khác đang giữ kho. `vault_status` trả `vault.not_found` trong snapshot khi thư mục bộ tệp đã lưu mất, bản làm việc vẫn mở được. `vault.format_newer` và `vault.read_only` theo `vault_capabilities`.
 
 ## Dữ liệu
 
@@ -29,7 +29,7 @@ Bộ tệp trong thư mục kho thuộc bước 5 (sao lưu); phiếu này chỉ
 
 ## Miền hỗ trợ
 
-- MHT-02 và MHT-05 áp dụng cho bản làm việc SQLite và khóa tiến trình. Thư mục bộ tệp bị dời hoặc đổi đích liên kết trong lượt mở được báo qua trạng thái.
+- MHT-02 và MHT-05 áp dụng cho bản làm việc SQLite và khóa tiến trình. Thư mục bộ tệp bị dời hoặc đổi đích liên kết trong lượt mở được báo qua trạng thái. v0 nhận diện thư mục theo đường dẫn, ca thay thư mục vào cùng đường dẫn nằm ngoài miền.
 - MHT-01, MHT-03, MHT-04 và MHT-06 áp dụng cho kiểu số, mã lỗi, mốc UTC và lượt gửi lại trước mutation tiếp theo trên cùng đích.
 - Điểm Viết tiếp cục bộ dùng đích, phiên bản và revision của Lilikan; Doc đã Lưu trữ hoặc mất trả rỗng kèm lý do.
 
@@ -45,7 +45,7 @@ Bộ tệp trong thư mục kho thuộc bước 5 (sao lưu); phiếu này chỉ
 - [x] Lần đầu `vault_open` trên thư mục trống: tạo bản làm việc, dựng đủ bảng; mở lại không chạy lại migration
 - [x] Hai tiến trình cùng mở một kho: tiến trình sau nhận `vault.locked`
 - [x] Đổi tên thư mục kho bên ngoài: `vault_status` báo thiếu thư mục, bản làm việc vẫn mở được
-- [x] `ed_resume_set` rồi đóng, mở lại: `ed_resume_get` trả đúng Doc, revision, vị trí; Doc đã bị lưu trữ thì trả rỗng kèm lý do, không lỗi
+- [x] `ed_resume_set` rồi đóng, mở lại: `ed_resume_get` trả đúng Doc và vị trí trên revision sẽ ghi tiếp. Doc đã Lưu trữ trả rỗng kèm lý do
 - [x] Mở gần nhất xếp theo lần mở thành công, lần mở lỗi không tính
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
@@ -55,16 +55,36 @@ Không ghi bộ tệp, không sao lưu, không dựng lại thư mục kho (`vau
 
 ## Bàn giao
 
-- Commit nhận phiếu `d629e46`, mở và kiểm trạng thái kho `cff504c`, Viết tiếp và Mở gần nhất `1d260b0`. Nhánh bắt đầu từ `bed1a95` đã ghi P-A04, P-A07 và P-A11 là `xong`.
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` đạt cục bộ với 258 ca Rust. Hai bộ kiểm Python đạt 1.865 mục SQLite và 211 mục hợp đồng. Mọi `tools/check_*.py`, `pnpm run check`, `pnpm run lint` và `pnpm run format:check` trong `app/` đều đạt.
+- Commit nhận phiếu `9c4ad4e`, mở và kiểm trạng thái kho `7371189`, Viết tiếp và Mở gần nhất `d3d6ef9`. Rebase lên `708c60d` giữ các phụ thuộc đã gộp ở main và `fs2` từ lượt nhận phiếu. `0267c00` bổ sung giá trị mặc định vào ba lời gọi thử N2/N5 để dùng chữ ký mở Doc trên nhánh. `14a4ff0` là bản sửa nghiệp vụ sau duyệt.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` toàn workspace đạt cục bộ, gồm 276 ca Rust. Hai bộ kiểm Python đạt 1.865 mục SQLite và 211 mục hợp đồng. Mọi `tools/check_*.py` đều đạt, gồm 144 mục ranh giới và kiểm mã sinh. `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và 8 ca `node --test` đều đạt. `git diff --check 4367b2c..HEAD` đạt cho bản sửa.
 - Khóa hệ điều hành ở cạnh `workspace.sqlite3` được giữ đến khi đóng kết nối. `fs2` hỗ trợ khóa này trên Windows và Linux, tương thích phiên bản Rust tối thiểu của workspace. Khi mở kho ghi, N1 dọn tệp ảnh tạm đúng mẫu của P-A06 theo A06-Q4.
-- P-B05 nối adapter thật và cấp `workspace_key`, `is_main_pane` cùng định dạng vị trí của editor. Adapter mẫu P-B01 vẫn dùng các kiểu IPC `vault_status` hiện có. Snapshot đầy đủ của N1 có kiểu riêng để tránh trùng lúc sinh mã. Wrapper trong `app/src/lib/bridge/gen/` được sinh lại từ công cụ có sẵn.
+- P-B05 nối adapter thật, cấp `workspace_key`, `is_main_pane` và lưu trạng thái khung theo DDL `local_panes` hiện có. Adapter mẫu P-B01 vẫn dùng các kiểu IPC `vault_status` hiện có. Snapshot đầy đủ của N1 có kiểu riêng để tránh trùng lúc sinh mã. Wrapper trong `app/src/lib/bridge/gen/` được sinh lại từ công cụ có sẵn.
 - Phiếu kế [P-B05](P-B05-dau-luong-viet.md).
+
+### Sửa sau duyệt vòng 1
+
+Bất biến ghi trước khi sửa trên `4367b2c`, sau rebase lên `708c60d`.
+
+- A09-1 · Nội dung, phiên bản, revision và vị trí trả về cùng thuộc đích sẽ ghi tiếp. Điểm ở đúng revision giữ vị trí đã lưu.
+- A09-1 · Khi revision đã đổi, còn đoạn cùng ID thì giữ đoạn, kẹp offset vào độ dài hiện tại và báo đã dò. Khi mất đoạn, về đầu Doc và báo đã dò.
+- A09-Q2 · Khi thiếu điểm cấp không gian, chọn Doc của khung chính theo `workspace_key` và tab đang hoạt động. Điểm đã Lưu trữ vẫn trả rỗng kèm lý do.
+- A09-4 · Mở gần nhất theo thứ tự ghi thành công, kể cả khi UTC lùi, trùng mili giây hoặc mở lại Doc đã có trong danh sách. Giữ UTC để hiển thị và giữ tổng số lượt mở.
+
+Lệnh hồi quy `cargo test --locked -q -p lilikan-core foundation::n3_editor::tests::resume::review_` cho năm ca đỏ trên `0267c00` với bộ thử mới, và 5/5 xanh trên `14a4ff0`.
+
+| Mục | Bộ thử | Đỏ trước sửa |
+| --- | --- | --- |
+| A09-1 | `review_resume_rejoins_the_opened_revision_and_clamps_offset_after_reopen` | Điểm vẫn trỏ revision cũ và offset cũ. |
+| A09-1 | `review_resume_uses_the_document_start_when_the_paragraph_is_gone` | Nội dung thuộc revision hiện hành, điểm vẫn trỏ revision có đoạn đã mất. |
+| A09-4 | `review_recent_follows_open_order_when_the_clock_moves_back` | Lượt cũ đứng đầu sau khi đồng hồ lùi. |
+| A09-4 | `review_recent_follows_open_order_at_equal_utc_and_moves_reopened_docs` | Hai lượt cùng UTC xếp theo ID, chưa theo thứ tự mở. |
+| A09-Q2 | `review_space_falls_back_to_the_main_pane_of_its_active_tab` | Doc mở sau ở không gian khác được chọn thay Doc khung chính. |
 
 ### Câu hỏi cho chủ dự án
 
-- **A09-Q1** · Phiếu nêu `vault.not_found` khi thư mục đã lưu mất, còn đặc tả §5 yêu cầu tác giả vẫn viết được. Lõi trả mã này trong snapshot trạng thái và mở bản làm việc bình thường. P-B05 sẽ hiển thị trạng thái sao lưu tạm dừng từ snapshot này chứ?
-- **A09-Q2** · §09 ưu tiên Doc hợp lệ ở khung chính khi thiếu đích Viết tiếp của không gian. Ca nghiệm thu yêu cầu điểm trỏ tới Doc đã Lưu trữ trả rỗng kèm lý do. Lõi trả rỗng và danh sách Mở gần nhất còn hợp lệ trong ca Lưu trữ. P-B05 có dùng danh sách này để đề xuất mở mục khác không?
-- **A09-Q3** · DDL lưu `caret` dưới dạng JSON. N3 giữ nguyên vị trí đã lưu cho revision còn hợp lệ và dùng đầu Doc khi phải quay về đích Mở thông thường. P-B05 sẽ chốt dạng neo và quy tắc chọn neo gần nhất khi editor không thể dùng vị trí cũ chứ?
-- **A09-Q4** · Lõi phát hiện liên kết đổi đích so với vị trí đã quan sát trong cùng lượt mở. Việc nhận dạng bộ tệp bị thay tại đúng đường dẫn qua các lượt mở cần mã kho từ kê khai của bước 5. Khi có kê khai, dùng nó làm căn cứ kiểm đích chứ?
-- **A09-Q5** · Mở gần nhất xếp theo UTC mili giây. Cùng mốc thì phân thứ tự bằng ID để kết quả ổn định. Có cần lưu thứ tự thực thi riêng để phân biệt các lượt mở cùng mili giây không?
+Các câu hỏi vòng 1 đã được chốt ở [PR #63](https://github.com/nguyenvanhoang0/Lilikan/pull/63) và [quyết định trên PR #61](https://github.com/nguyenvanhoang0/Lilikan/pull/61#issuecomment-7458782366).
+
+- **A09-Q1/Q4** · Snapshot của kho báo mất thư mục bộ tệp, bản làm việc vẫn dùng được. Nhận dạng qua kê khai thuộc bước 5. A09-2 là ca ngoài MHT-05 khi một thư mục khác được đặt vào đúng chỗ cũ.
+- **A09-Q2/Q3** · N3 đọc Doc dự phòng từ `local_panes` của cùng `workspace_key`, ưu tiên tab đang hoạt động và giữ lý do khi điểm đã Lưu trữ. `ed_resume_get` và `ed_doc_open` có cờ `resume_relocated`. N3 giữ đoạn còn ID, kẹp offset theo UTF-16 và dùng vị trí rỗng để về đầu Doc khi mất đoạn.
+- **A09-Q5** · Mở gần nhất dùng `rowid` tăng theo lượt được ghi thành công. UTC phục vụ hiển thị. A09-3 theo Hợp đồng §2, lịch sử mở cục bộ có thể tăng khi gửi lại một lệnh đọc, ngoài quy tắc mutation MHT-06.
+- **Việc theo phiếu** · P-B05 thống nhất kiểu của adapter mẫu và thật. TL dọn dẹp xử lý xác thực kiểu vị trí tại biên lưu và khoảng trắng sẵn có trong mã ts-rs. Các fixture của ca hồi quy dùng neo hợp lệ và kiểm schema đầu ra.
