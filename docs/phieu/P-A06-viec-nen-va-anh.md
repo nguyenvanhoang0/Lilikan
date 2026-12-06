@@ -1,6 +1,6 @@
 # P-A06 · Việc nền chạy lại được và kho byte ảnh theo hash
 
-- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -40,7 +40,7 @@ Sự kiện tiến độ `job://<id>` do adapter phát; lõi chỉ ghi trạng t
 - [x] Ngắt giữa việc: chạy lại cùng job_id tiếp từ lô còn dở
 - [x] Hủy dừng ở biên lô, trạng thái `op.cancelled`
 - [x] Cùng ảnh nhập hai lần chỉ một tệp byte
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
@@ -48,4 +48,15 @@ Không làm gói sao lưu (bước 5).
 
 ## Bàn giao
 
-(Người làm điền khi xong: commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.)
+- Commit nhận phiếu `9ffff07`. Commit triển khai `86bed75`.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` đạt trên Linux. Rust có 126 ca đạt, 1 ca P-C03 đã có từ trước được đánh dấu bỏ qua.
+- `python3 docs/phat-trien/sqlite/kiem_tra.py`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` và mọi `tools/check_*.py` đạt. `pnpm run check`, `pnpm run lint`, `pnpm run format:check` trong `app/` đều đạt.
+- Miền áp dụng: MHT-02, MHT-04, MHT-05. Có ca tự động ngắt tiến trình giữa lô và trước/sau khi công bố byte ảnh.
+- Phiếu kế gợi ý: P-A03 đang `san_sang`. P-A06 không có phiếu phụ thuộc trực tiếp.
+
+### Câu hỏi cho chủ dự án
+
+- DDL dùng `cancelled` cho pha, còn phiếu gọi trạng thái `op.cancelled`. Lõi lưu pha `cancelled` và trả mã lỗi có thể thử lại `op.cancelled` theo danh mục. Yêu cầu hủy đến trong lô cuối có nên thắng kết quả của lô đó? Hiện lô cuối thành công chốt `done`.
+- `item_count` là số mục đã commit và là vị trí tiếp tục trong nguồn có thứ tự ổn định. Khi nối các luồng bước 5, loại việc nào cần mốc tiếp tục khác, kết quả riêng hoặc mốc `usable_utc_ms`? Hiện biên nhận giữ kết quả chi tiết khi hoàn tất, còn lần thử bị ngắt giữ các mốc đã quan sát.
+- Ca dùng cấp `job_kind`, `format_code` và bộ xác thực nội dung ảnh theo MIME. Danh mục mã việc, định dạng và MIME nào sẽ dùng khi nối các ca nhập/xuất?
+- Tệp tạm do tiến trình bị ngắt và tệp hash hợp lệ đã công bố nhưng chưa được tham chiếu có thể còn trên đĩa. Ca nhập lại dùng được tệp hash hợp lệ. Phiếu nào sẽ chốt vòng đời dọn các tệp này?
