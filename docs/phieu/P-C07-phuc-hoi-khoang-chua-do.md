@@ -43,15 +43,15 @@ ALTER TABLE act_unmeasured ADD COLUMN end_estimated INTEGER NOT NULL DEFAULT 0 C
 
 ## Tiến độ
 
-- [ ] Migration 0003, sinh lại sổ chủ sở hữu, cập nhật số migration trong bộ thử N1
-- [ ] Cập nhật `last_seen_utc_ms` khi `flush`; khép khi mở kho
-- [ ] Bỏ cờ bỏ qua ở ca phục hồi, thêm ca chỉ có mốc đầu
+- [x] Migration 0003, sinh lại sổ chủ sở hữu, cập nhật số migration trong bộ thử N1
+- [x] Cập nhật `last_seen_utc_ms` khi `flush`; khép khi mở kho
+- [x] Bỏ cờ bỏ qua ở ca phục hồi, thêm ca chỉ có mốc đầu
 
 ## Nghiệm thu
 
-- [ ] `review_interrupted_gap_closes_at_the_last_durable_observation` đạt: khoảng khép tại mốc 10:02 đã `flush`, có cờ ước lượng
+- [x] `review_interrupted_gap_closes_at_the_last_durable_observation` đạt: khoảng khép tại mốc 10:02 đã `flush`, có cờ ước lượng
 - [ ] Ngắt trước lần `flush` đầu tiên của khoảng: khép tại mốc đầu, có cờ ước lượng
-- [ ] Đồng hồ lùi rồi ngắt: mốc cuối không nhỏ hơn mốc đầu
+- [x] Đồng hồ lùi rồi ngắt: mốc cuối không nhỏ hơn mốc đầu
 - [ ] Các ca của P-C03 vẫn đạt; bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
