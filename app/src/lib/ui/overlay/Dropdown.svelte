@@ -8,7 +8,12 @@
   import { t } from "../../i18n/translate";
   import Floating from "./Floating.svelte";
   import { FILTER_MIN_OPTIONS, type ChoiceOption } from "./choice";
-  import { isTypeaheadKey, nextByInitial, stepIndex } from "./keyboard";
+  import {
+    isComposing,
+    isTypeaheadKey,
+    nextByInitial,
+    stepIndex,
+  } from "./keyboard";
 
   interface Props {
     // Nhãn của lựa chọn, đã qua t(), ví dụ "Chủ đề".
@@ -95,6 +100,7 @@
   }
 
   function onListKeydown(event: KeyboardEvent): void {
+    if (isComposing(event)) return;
     const key = event.key;
     if (key === "Escape") {
       event.preventDefault();
@@ -123,6 +129,7 @@
   }
 
   function onTriggerKeydown(event: KeyboardEvent): void {
+    if (isComposing(event)) return;
     if (open) {
       onListKeydown(event);
       return;
@@ -178,6 +185,7 @@
   {open}
   anchor={trigger}
   matchAnchorWidth
+  returnFocus={trigger}
   onDismiss={() => (open = false)}
 >
   {#if filterable}

@@ -7,7 +7,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
-  import { tabbables } from "./keyboard";
+  import { isComposing, tabbables } from "./keyboard";
 
   // Cỡ theo A11 §1: hộp xác nhận 420 px, cửa sổ vừa 480 px, xem trước tác động 640 px.
   type DialogSize = "confirm" | "medium" | "impact";
@@ -70,6 +70,11 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
+    if (isComposing(event)) {
+      // Esc lúc đang gõ tổ hợp chỉ hủy tổ hợp: chặn yêu cầu đóng mặc định của `<dialog>` (hồi quy B07-2).
+      if (event.key === "Escape") event.preventDefault();
+      return;
+    }
     if (event.key !== "Tab" || !dialog) return;
     const items = tabbables(dialog);
     const first = items[0];

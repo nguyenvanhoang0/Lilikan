@@ -137,6 +137,7 @@ test("dropdown with more than seven options filters as you type", async ({
   await page.goto("/#/catalog");
   const trigger = example(page, "filter").getByRole("combobox", {
     name: "Chương",
+    exact: true,
   });
   await trigger.click();
   const filter = page.getByRole("combobox", { name: "Lọc Chương" });
@@ -336,4 +337,179 @@ test("overlays stay inside a 760 px window", async ({ page }) => {
     page,
     page.getByRole("dialog", { name: "Đổi tên Chương" }),
   );
+});
+
+// ---- Hồi quy duyệt vòng 1 PR #47 (lỗi Chặn B07-1…B07-4). ----
+
+// Hồi quy B07-1: bất biến "Enter/Space chỉ kích hoạt mục đang nhận focus thật"
+// và "mục bị tắt không bao giờ kích hoạt".
+for (const key of ["Enter", " "]) {
+  test(`menu ignores ${key === " " ? "Space" : key} on a disabled item focused by mouse`, async ({
+    page,
+  }) => {
+    await page.goto("/#/catalog");
+    const button = page.getByRole("button", { name: "Thêm lệnh" });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu", { name: "Thêm lệnh" });
+    await page.keyboard.press("End");
+    await expect(menu.getByRole("menuitem", { name: "Xóa" })).toBeFocused();
+    // Bấm chuột thật vào giữa mục (Playwright không cho click() vào mục aria-disabled).
+    const archive = await menu
+      .getByRole("menuitem", { name: "Lưu trữ" })
+      .boundingBox();
+    await page.mouse.click(
+      archive.x + archive.width / 2,
+      archive.y + archive.height / 2,
+    );
+    await page.keyboard.press(key);
+    await expect(page.getByTestId("menu-chosen")).toHaveText("");
+    await expect(menu).toBeVisible();
+  });
+}
+
+// Hồi quy B07-2: bất biến "phím đang được bộ gõ xử lý (isComposing) không được lớp phủ xử lý".
+test("Enter that commits an IME composition does not choose an option", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW);
+  await page.goto("/#/catalog");
+  const trigger = example(page, "filter").getByRole("combobox", {
+    name: "Chương",
+    exact: true,
+  });
+  await trigger.click();
+  const filter = page.getByRole("combobox", { name: "Lọc Chương" });
+  await expect(filter).toBeFocused();
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.imeSetComposition", {
+    text: "Ch",
+    selectionStart: 2,
+    selectionEnd: 2,
+  });
+  await page.keyboard.press("Enter");
+  await expect(filter).toBeVisible();
+  await expect(trigger).toContainText("Chương 12");
+});
+
+test("Escape that cancels an IME composition keeps the dialog open", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW);
+  await page.goto("/#/catalog");
+  await page.getByRole("button", { name: "Đổi tên Chương…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Đổi tên Chương" });
+  await dialog.getByRole("textbox", { name: "Tên Chương" }).focus();
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.imeSetComposition", {
+    text: "Ch",
+    selectionStart: 2,
+    selectionEnd: 2,
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+});
+
+// Hồi quy B07-3: bất biến "lớp nổi luôn nằm trong cửa sổ", kể cả khi neo đã ra ngoài cửa sổ.
+test("placement stays inside the window when the anchor is outside it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const { placeFloating } = await import("/src/lib/ui/overlay/placement.ts");
+    const options = { gap: 4, margin: 8 };
+    const viewport = { width: 760, height: 600 };
+    const size = { width: 240, height: 160 };
+    return [
+      placeFloating(
+        { top: -38, left: 100, width: 120, height: 32 },
+        size,
+        viewport,
+        options,
+      ),
+      placeFloating(
+        { top: 640, left: 100, width: 120, height: 32 },
+        size,
+        viewport,
+        options,
+      ),
+    ];
+  });
+  for (const placement of result) {
+    const height = Math.min(160, placement.maxHeight);
+    expect(placement.top).toBeGreaterThanOrEqual(8);
+    expect(placement.top + height).toBeLessThanOrEqual(592);
+  }
+});
+
+test("open dropdown stays inside the window after scrolling past its anchor", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW);
+  await page.goto("/#/catalog");
+  const trigger = example(page, "right").getByRole("combobox", {
+    name: "Sắp xếp",
+  });
+  await trigger.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  await page.mouse.move(5, 300);
+  await page.mouse.wheel(0, 500);
+  await expect(async () => {
+    const anchor = await trigger.boundingBox();
+    expect(anchor.y + anchor.height).toBeLessThan(0);
+  }).toPass();
+  const popover = page.locator(":popover-open");
+  if ((await popover.count()) > 0) await expectInsideViewport(page, popover);
+});
+
+// Hồi quy B07-4: bất biến "lớp nổi còn mở thì Esc luôn đóng và giữ giá trị"
+// và "đóng do bấm vùng không nhận focus thì focus về nút mở; đích nhận focus thì giữ ở đích".
+test("Escape still closes a dropdown after clicking its padding", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW);
+  await page.goto("/#/catalog");
+  const trigger = example(page, "right").getByRole("combobox", {
+    name: "Sắp xếp",
+  });
+  await trigger.click();
+  const popover = page.locator(":popover-open");
+  const box = await popover.boundingBox();
+  await page.mouse.click(box.x + 2, box.y + 2);
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect(example(page, "right").getByTestId("sort-value")).toHaveText(
+    "Đang chọn: Thứ tự truyện",
+  );
+});
+
+test("clicking empty space outside returns focus to the opener", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW);
+  await page.goto("/#/catalog");
+  const chapter = example(page, "filter").getByRole("combobox", {
+    name: "Chương",
+    exact: true,
+  });
+  await chapter.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await chapter.click();
+  await page.mouse.click(5, 300);
+  await expect(page.locator(":popover-open")).toHaveCount(0);
+  await expect(chapter).toBeFocused();
+
+  const more = page.getByRole("button", { name: "Thêm lệnh" });
+  await more.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await more.click();
+  await expect(page.getByRole("menu", { name: "Thêm lệnh" })).toBeVisible();
+  await page.mouse.click(5, 300);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(more).toBeFocused();
+
+  // Đích bấm nhận focus được thì focus ở lại đích.
+  await more.click();
+  const other = page.locator('[data-row="letter"]');
+  await other.click();
+  await expect(other).toBeFocused();
 });

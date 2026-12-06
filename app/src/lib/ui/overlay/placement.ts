@@ -34,7 +34,7 @@ export interface PlacementOptions {
 
 // Neo dưới nút, canh mép trái (A11 §1: menu đổ xuống "Neo dưới nút").
 // Dưới không đủ chỗ mà trên rộng hơn thì lật lên trên; sát mép phải thì canh theo mép phải của neo,
-// vẫn tràn thì kẹp vào lề cửa sổ.
+// vẫn tràn thì kẹp vào lề cửa sổ. Bất biến: khung trả về luôn nằm trong lề cửa sổ.
 export function placeFloating(
   anchor: Box,
   floating: Size,
@@ -48,9 +48,20 @@ export function placeFloating(
     floating.height <= spaceBelow || spaceBelow >= spaceAbove
       ? "below"
       : "above";
-  const maxHeight = side === "below" ? spaceBelow : spaceAbove;
+  // Neo có thể đã ra ngoài cửa sổ (cuộn khi lớp nổi đang mở): chỗ trống tính từ neo khi đó vượt
+  // cửa sổ, nên giới hạn chiều cao và kẹp `top` để lớp nổi luôn nằm trong lề (hồi quy B07-3).
+  const innerHeight = Math.max(0, viewport.height - 2 * margin);
+  const maxHeight = Math.min(
+    side === "below" ? spaceBelow : spaceAbove,
+    innerHeight,
+  );
   const height = Math.min(floating.height, maxHeight);
-  const top = side === "below" ? anchorBottom + gap : anchor.top - gap - height;
+  const preferredTop =
+    side === "below" ? anchorBottom + gap : anchor.top - gap - height;
+  const top = Math.min(
+    Math.max(preferredTop, margin),
+    viewport.height - margin - height,
+  );
 
   const maxWidth = Math.max(0, viewport.width - 2 * margin);
   const width = Math.min(floating.width, maxWidth);

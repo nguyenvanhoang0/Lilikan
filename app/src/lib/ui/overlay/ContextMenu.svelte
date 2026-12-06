@@ -24,7 +24,7 @@
   let open = $state(false);
   let anchor = $state<Box>();
   let origin: Element | undefined;
-  let returnFocus: HTMLElement | undefined;
+  let returnFocus = $state<HTMLElement>();
 
   function show(at: Box, from: Element): void {
     origin = from;
@@ -69,7 +69,7 @@
   });
 </script>
 
-<Floating {open} {anchor} onDismiss={() => (open = false)}>
+<Floating {open} {anchor} {returnFocus} onDismiss={() => (open = false)}>
   {#if open}
     <MenuList
       {items}

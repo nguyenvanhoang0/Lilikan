@@ -5,7 +5,12 @@
 <script lang="ts">
   import { tick } from "svelte";
   import type { MenuItem, MenuStart } from "./menu";
-  import { isTypeaheadKey, nextByInitial, stepIndex } from "./keyboard";
+  import {
+    isComposing,
+    isTypeaheadKey,
+    nextByInitial,
+    stepIndex,
+  } from "./keyboard";
 
   interface Props {
     items: readonly MenuItem[];
@@ -48,7 +53,11 @@
     onselect(item.id);
   }
 
-  function onKeydown(event: KeyboardEvent): void {
+  // `index` là mục nhận sự kiện, tức mục đang có focus thật; không dùng `active`
+  // vì chuột có thể đưa focus tới mục khác (kể cả mục bị tắt) mà không qua focusItem (hồi quy B07-1).
+  function onKeydown(event: KeyboardEvent, index: number): void {
+    if (isComposing(event)) return;
+    active = index;
     const key = event.key;
     if (key === "Escape") {
       event.preventDefault();
@@ -61,7 +70,7 @@
       focusItem(stepIndex(items.length, active, key, isDisabled));
     } else if (key === "Enter" || key === " ") {
       event.preventDefault();
-      const item = items[active];
+      const item = items[index];
       if (item) activate(item);
     } else if (isTypeaheadKey(event)) {
       event.preventDefault();
@@ -88,7 +97,8 @@
       aria-disabled={item.disabled ? "true" : undefined}
       class:danger={item.danger}
       onclick={() => activate(item)}
-      onkeydown={onKeydown}
+      onkeydown={(event) => onKeydown(event, index)}
+      onfocus={() => (active = index)}
       onpointermove={() => {
         if (!item.disabled && index !== active) focusItem(index);
       }}

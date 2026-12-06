@@ -1,5 +1,11 @@
 // Phím dùng chung của dropdown, menu và dialog (phiếu P-B07, A11 §3).
 
+// Phím đang được bộ gõ xử lý (chốt hoặc hủy tổ hợp): lớp phủ bỏ qua, không chọn, không đóng
+// (Hệ thiết kế, Phím tắt Windows; hồi quy B07-2). keyCode 229 là dạng Chromium báo phím của IME.
+export function isComposing(event: KeyboardEvent): boolean {
+  return event.isComposing || event.keyCode === 229;
+}
+
 // Một phím chữ in được (không kèm Ctrl, Alt, Meta), dùng để nhảy tới mục theo chữ cái đầu.
 export function isTypeaheadKey(event: KeyboardEvent): boolean {
   return (

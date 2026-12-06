@@ -14,6 +14,8 @@
     anchor: HTMLElement | Box | undefined;
     // Bấm chuột ngoài lớp nổi và ngoài phần tử neo.
     onDismiss: () => void;
+    // Nơi trả focus khi đóng do bấm ra ngoài mà đích bấm không nhận focus (A11 §4; hồi quy B07-4).
+    returnFocus: HTMLElement | undefined;
     // Rộng ít nhất bằng phần tử neo (dropdown).
     matchAnchorWidth?: boolean;
     children: Snippet;
@@ -23,6 +25,7 @@
     open,
     anchor,
     onDismiss,
+    returnFocus,
     matchAnchorWidth = false,
     children,
     ...rest
@@ -77,6 +80,28 @@
     if (element?.contains(target)) return;
     if (anchor instanceof HTMLElement && anchor.contains(target)) return;
     onDismiss();
+    // Chờ hết lượt bấm: đích nhận focus được thì giữ focus ở đích, còn lại (focus rơi về body
+    // vì lớp nổi đã ẩn) thì trả về nơi mở.
+    const doc = target.ownerDocument;
+    doc?.defaultView?.setTimeout(() => {
+      const focused = doc.activeElement;
+      if (!focused || focused === doc.body) returnFocus?.focus();
+    }, 0);
+  }
+
+  // Bấm vào chỗ không nhận focus của lớp nổi (khoảng đệm, mục dropdown) không được lấy focus khỏi
+  // nút mở, ô lọc hay mục menu, để Esc và phím mũi tên vẫn tới đúng chỗ (hồi quy B07-4).
+  // Phần tử nhận focus được (ô nhập, mục menu có tabindex) vẫn nhận focus như thường.
+  function keepFocus(event: MouseEvent): void {
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest(
+        "input, textarea, select, [contenteditable='true'], [tabindex]",
+      )
+    )
+      return;
+    event.preventDefault();
   }
 
   $effect(() => {
@@ -89,7 +114,9 @@
     // Cuộn ở bất kỳ khung cha nào cũng làm neo dời chỗ.
     view.addEventListener("scroll", update, true);
     view.addEventListener("pointerdown", onPointerDown, true);
+    node.addEventListener("mousedown", keepFocus);
     return () => {
+      node.removeEventListener("mousedown", keepFocus);
       view.removeEventListener("resize", update);
       view.removeEventListener("scroll", update, true);
       view.removeEventListener("pointerdown", onPointerDown, true);

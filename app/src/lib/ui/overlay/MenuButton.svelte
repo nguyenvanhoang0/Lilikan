@@ -64,6 +64,7 @@
 <Floating
   {open}
   anchor={trigger}
+  returnFocus={trigger}
   id={`${id}-menu`}
   onDismiss={() => (open = false)}
 >
