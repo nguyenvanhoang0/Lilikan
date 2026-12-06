@@ -11,7 +11,7 @@ use super::{
     catalog::{Catalog, FeatureTier, catalog, invalid},
     module::append_level_change,
     scope::{
-        CfgScopeGetRes, Effective, ScopeSource, Selections, decode, scope_path, selections_at,
+        CfgScopeGetRes, Effective, ScopeSource, Selections, decode, scope_configuration, scope_path,
     },
 };
 use crate::{
@@ -73,7 +73,7 @@ pub fn cfg_kit_apply(
             kit.validate(catalog)?;
             let path = scope_path(conn, target)?;
             let kit = keep_manual(conn, target, kit)?;
-            let configuration = selections_at(conn, catalog, &path, target, Some(&kit))?.effective(catalog);
+            let configuration = scope_configuration(conn, catalog, &path, target, Some(&kit))?;
             Ok(CfgKitApplyRes::Preview { configuration })
         }),
         KitAction::Apply { kit } => {
@@ -134,9 +134,11 @@ pub(super) fn current_kit(
     let id = target.id();
     Ok(conn
         .query_row(
-            "SELECT apply_id, kit FROM kit_applies
-         WHERE target_id = ?1 AND target_kind = ?2 AND undone_utc_ms IS NULL
-         ORDER BY rowid DESC LIMIT 1",
+            "SELECT current.apply_id, current.kit FROM kit_applies current
+             WHERE current.target_id = ?1 AND current.target_kind = ?2
+               AND current.undone_utc_ms IS NULL
+               AND NOT EXISTS (SELECT 1 FROM kit_applies next
+                   WHERE next.prev_apply_id = current.apply_id AND next.undone_utc_ms IS NULL)",
             params![id.as_bytes(), target.kind()],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
@@ -239,33 +241,50 @@ impl Kit {
             }
         }
 
+        let volume = matches!(source, ScopeSource::Scope(ScopeTarget::Volume(_)));
         for (code, module) in &mut selections.modules {
-            *module = Effective {
-                value: levels
-                    .get(code.as_str())
-                    .copied()
-                    .unwrap_or(ModuleLevel::Off),
-                source,
-            };
+            if volume {
+                // Gói của Quyển chỉ đặt các khóa đã chọn và có thể mở thêm công cụ.
+                if let Some(&level) = levels.get(code.as_str()) {
+                    *module = Effective {
+                        value: level.max(module.value),
+                        source,
+                    };
+                }
+            } else {
+                *module = Effective {
+                    value: levels
+                        .get(code.as_str())
+                        .copied()
+                        .unwrap_or(ModuleLevel::Off),
+                    source,
+                };
+            }
         }
         for (key, feature) in &catalog.features {
             if feature.tier == FeatureTier::Core {
                 continue;
             }
-            if !catalog.contains_module(&feature.owner)
-                || levels.contains_key(feature.owner.as_str())
-                || self.manual.contains_key(key)
-            {
+            let enabled = features.contains(key.as_str());
+            let selected = enabled || self.manual.contains_key(key);
+            let set_by_full_kit = !volume
+                && (!catalog.contains_module(&feature.owner)
+                    || levels.contains_key(feature.owner.as_str()));
+            if selected || set_by_full_kit {
                 selections.features.insert(
                     key.clone(),
                     Effective {
-                        value: features.contains(key.as_str()),
+                        value: enabled,
                         source,
                     },
                 );
             }
         }
-        selections.set_rule_levels(self.policy.unwrap_or(policy), source);
+        selections.set_rule_levels(
+            self.policy.unwrap_or(policy),
+            source,
+            volume && self.policy.is_none(),
+        );
         Ok(())
     }
 }

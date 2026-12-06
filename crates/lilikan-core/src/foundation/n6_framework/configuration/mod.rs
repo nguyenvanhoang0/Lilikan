@@ -14,9 +14,12 @@ use crate::common::id::{LibraryId, StoryId, VolumeId};
 
 pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
 pub use local::{
-    CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, cfg_local_get, cfg_local_set,
+    CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,
+    cfg_local_get, cfg_local_set,
 };
-pub use module::{CfgModuleSetReq, CfgModuleSetRes, ModuleChange, cfg_module_set};
+pub use module::{
+    CfgModuleSetReq, CfgModuleSetRes, InheritedChoice, ModuleChange, Selection, cfg_module_set,
+};
 pub use received::receive_story_defaults;
 pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,

@@ -1,90 +1,194 @@
 //! Thiết lập trên máy, lưu giá trị JSON theo danh mục N6.
 
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
+    ScopeTarget,
     catalog::{Setting, SettingKind, catalog, invalid},
-    scope::decode,
+    scope::{Effective, ScopePath, ScopeSource, decode, scope_path},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 
+pub(super) const JOURNAL_ENABLED: &str = "journal.enabled";
+
+/// Cấp cung cấp giá trị cục bộ theo 17 §6.6.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LocalSettingSource {
+    /// Giá trị riêng của Quyển.
+    Volume,
+    /// Giá trị riêng của Truyện.
+    Story,
+    /// Giá trị chung trên máy, ở bảng local_settings.
+    Library,
+    /// Mặc định của danh mục khi mọi cấp đều thiếu.
+    Default,
+}
+
 /// Yêu cầu cfg_local_get theo một khóa thiết lập trên máy.
 #[derive(Debug, Deserialize, Serialize)]
 pub struct CfgLocalGetReq {
+    /// Khóa ở mục setting.local.
     pub key: String,
+    /// Đích riêng của journal.enabled; bỏ trống để đọc cấp máy.
+    pub target: Option<ScopeTarget>,
 }
 
-/// Giá trị hiện hành hoặc mặc định của khóa.
-#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
-pub struct CfgLocalGetRes {
-    pub value: Value,
-}
+/// Giá trị hiệu lực và cấp cung cấp giá trị cục bộ.
+pub type CfgLocalGetRes = Effective<Value>;
 
 /// Yêu cầu cfg_local_set. Khóa và giá trị theo mục setting.local của danh mục.
 #[derive(Debug, Deserialize, Serialize)]
 pub struct CfgLocalSetReq {
+    /// ID giữ nguyên khi gửi lại theo MHT-06.
     pub op_id: OpId,
+    /// Khóa ở mục setting.local.
     pub key: String,
+    /// Đích riêng của journal.enabled; bỏ trống để ghi cấp máy.
+    pub target: Option<ScopeTarget>,
+    /// Giá trị mới; null xóa lựa chọn riêng để trở về kế thừa.
     pub value: Value,
 }
 
-/// Giá trị đã lưu của khóa.
+/// Giá trị đã đặt hoặc null khi xóa lựa chọn riêng.
 #[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct CfgLocalSetRes {
     pub value: Value,
 }
 
-/// Đọc thiết lập máy. Khóa lạ trả `input.invalid`; thiếu dòng lấy mặc định của danh mục.
+/// Đọc thiết lập máy và cấp nguồn. Đích riêng chỉ hợp lệ với journal.enabled.
+/// Khóa hay loại đích sai trả `input.invalid`; đích đã xóa hoặc lưu trữ trả `notfound.*`.
 pub fn cfg_local_get(vault: &Vault, req: CfgLocalGetReq) -> Result<CfgLocalGetRes, AppError> {
-    let setting = local_setting(&req.key)?;
+    let setting = local_setting(&req.key, req.target)?;
     vault.read(DbFile::Workspace, |conn| {
-        let stored: Option<String> = conn
-            .query_row(
-                "SELECT value FROM local_settings WHERE setting_key = ?1",
-                [&req.key],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let value = match stored {
-            Some(encoded) => decode(&encoded)?,
-            None => setting.default.clone(),
-        };
-        Ok(CfgLocalGetRes { value })
+        let path = req
+            .target
+            .map(|target| scope_path(conn, target))
+            .transpose()?;
+        read_local_setting(conn, &req.key, setting, req.target, path.as_ref())
     })
 }
 
-/// Ghi đúng kiểu trong một giao dịch. Khóa hay giá trị sai trả `input.invalid` trước khi ghi.
-/// Ghi lại cùng giá trị giữ nguyên dấu thời gian.
+pub(super) fn read_journal_setting(
+    conn: &Connection,
+    target: ScopeTarget,
+    path: &ScopePath,
+) -> Result<Effective<Value>, AppError> {
+    read_local_setting(
+        conn,
+        JOURNAL_ENABLED,
+        local_setting(JOURNAL_ENABLED, Some(target))?,
+        Some(target),
+        Some(path),
+    )
+}
+
+fn read_local_setting(
+    conn: &Connection,
+    key: &str,
+    setting: &Setting,
+    target: Option<ScopeTarget>,
+    path: Option<&ScopePath>,
+) -> Result<Effective<Value>, AppError> {
+    let volume = target.filter(|scope| matches!(scope, ScopeTarget::Volume(_)));
+    let story = path.and_then(|path| path.story).map(ScopeTarget::Story);
+    for (scope, source) in [
+        (volume, LocalSettingSource::Volume),
+        (story, LocalSettingSource::Story),
+    ] {
+        if let Some(scope) = scope {
+            let stored: Option<String> = conn
+                .query_row(
+                    "SELECT pref.value FROM local_scope_settings pref JOIN objects object
+                    ON object.object_id = pref.target_id AND object.kind = pref.target_kind
+                 WHERE pref.setting_key = ?1 AND pref.target_kind = ?2 AND pref.target_id = ?3
+                   AND object.lifecycle <> 'purged_stub'",
+                    params![key, scope.kind(), scope.id().as_bytes()],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(stored) = stored {
+                return Ok(Effective {
+                    value: decode(&stored)?,
+                    source: ScopeSource::Local(source),
+                });
+            }
+        }
+    }
+    let stored: Option<String> = conn
+        .query_row(
+            "SELECT value FROM local_settings WHERE setting_key = ?1",
+            [key],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let (value, source) = match stored {
+        Some(stored) => (decode(&stored)?, LocalSettingSource::Library),
+        None => (setting.default.clone(), LocalSettingSource::Default),
+    };
+    Ok(Effective {
+        value,
+        source: ScopeSource::Local(source),
+    })
+}
+
+/// Ghi đúng kiểu trong một giao dịch. Null xóa đúng dòng ở cấp được chọn.
+/// Khóa hay giá trị sai trả `input.invalid`. Gửi lại cùng giá trị giữ nguyên dấu thời gian.
 pub fn cfg_local_set(
     vault: &Vault,
     req: CfgLocalSetReq,
     now: UtcMs,
 ) -> Result<CfgLocalSetRes, AppError> {
-    let setting = local_setting(&req.key)?;
-    if !matches_setting(setting, &req.value) {
+    let setting = local_setting(&req.key, req.target)?;
+    if !req.value.is_null() && !matches_setting(setting, &req.value) {
         return Err(invalid(
             "value",
             format!("Invalid value for local setting {}", req.key),
         ));
     }
     vault.write(DbFile::Workspace, |tx| {
-        tx.execute(
-            "INSERT INTO local_settings (setting_key, value, updated_utc_ms) VALUES (?1, ?2, ?3)
-             ON CONFLICT (setting_key) DO UPDATE SET value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
-             WHERE local_settings.value <> excluded.value",
-            params![req.key, req.value.to_string(), now],
-        )?;
+        if let Some(target) = req.target {
+            scope_path(tx, target)?;
+        }
+        let scoped = req.target.filter(|target| !matches!(target, ScopeTarget::Library(_)));
+        let encoded = req.value.to_string();
+        match (scoped, req.value.is_null()) {
+            (Some(scope), true) => tx.execute(
+                "DELETE FROM local_scope_settings WHERE setting_key = ?1 AND target_kind = ?2 AND target_id = ?3",
+                params![req.key, scope.kind(), scope.id().as_bytes()],
+            )?,
+            (Some(scope), false) => tx.execute(
+                "INSERT INTO local_scope_settings (setting_key, target_kind, target_id, value, updated_utc_ms)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT (setting_key, target_kind, target_id) DO UPDATE SET value = excluded.value,
+                     updated_utc_ms = excluded.updated_utc_ms WHERE local_scope_settings.value <> excluded.value",
+                params![req.key, scope.kind(), scope.id().as_bytes(), encoded, now],
+            )?,
+            (None, true) => tx.execute("DELETE FROM local_settings WHERE setting_key = ?1", [&req.key])?,
+            (None, false) => tx.execute(
+                "INSERT INTO local_settings (setting_key, value, updated_utc_ms) VALUES (?1, ?2, ?3)
+                 ON CONFLICT (setting_key) DO UPDATE SET value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
+                 WHERE local_settings.value <> excluded.value",
+                params![req.key, encoded, now],
+            )?,
+        };
         Ok(CfgLocalSetRes { value: req.value })
     })
 }
 
-fn local_setting(key: &str) -> Result<&'static Setting, AppError> {
+fn local_setting(key: &str, target: Option<ScopeTarget>) -> Result<&'static Setting, AppError> {
+    if target.is_some() && key != JOURNAL_ENABLED {
+        return Err(invalid(
+            "target",
+            format!("Local setting {key} does not support a scope"),
+        ));
+    }
     catalog()?
         .settings
         .local

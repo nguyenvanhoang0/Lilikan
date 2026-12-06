@@ -43,7 +43,7 @@ fn get_scope(vault: &Vault, target: ScopeTarget) -> CfgScopeGetRes {
 fn module_change(code: &str, level: ModuleLevel) -> ModuleChange {
     ModuleChange::Module {
         module_code: code.into(),
-        level,
+        level: level.into(),
     }
 }
 
@@ -129,7 +129,7 @@ fn switches_leave_schema_and_other_tables_unchanged() {
         } else {
             ModuleChange::Feature {
                 feature_key: features[pick(features.len())].to_string(),
-                enabled: pick(2) == 0,
+                enabled: (pick(2) == 0).into(),
             }
         };
         cfg_module_set(
@@ -278,13 +278,22 @@ fn retries_return_original_event_and_failed_events_rollback() {
 fn local_values_follow_catalog_and_invalid_input_never_writes() {
     // Nghiệm thu P-C02: sai kiểu hoặc khóa ngoài danh mục trả input.invalid và giữ dữ liệu.
     let (_directory, vault) = sample_vault();
-    let read = |key: &str| cfg_local_get(&vault, CfgLocalGetReq { key: key.into() });
+    let read = |key: &str| {
+        cfg_local_get(
+            &vault,
+            CfgLocalGetReq {
+                key: key.into(),
+                target: None,
+            },
+        )
+    };
     let write = |key: &str, value| {
         cfg_local_set(
             &vault,
             CfgLocalSetReq {
                 op_id: OpId::new(),
                 key: key.into(),
+                target: None,
                 value,
             },
             10,
@@ -311,11 +320,221 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
     assert_eq!(read("journal.enabled").unwrap().value, false);
     assert_eq!(read("ui.theme").unwrap().value, "dark");
     assert_eq!(read("lib.page_size").unwrap().value, 24);
-    assert!(
-        !get_scope(&vault, VOLUME)
-            .settings
-            .contains_key("journal.enabled")
+    assert_eq!(
+        get_scope(&vault, VOLUME).settings["journal.enabled"].value,
+        false
     );
 }
 
 mod kits;
+
+fn read_journal(vault: &Vault, target: Option<ScopeTarget>) -> Effective<serde_json::Value> {
+    cfg_local_get(
+        vault,
+        CfgLocalGetReq {
+            key: "journal.enabled".into(),
+            target,
+        },
+    )
+    .unwrap()
+}
+
+fn set_journal(vault: &Vault, target: Option<ScopeTarget>, value: serde_json::Value) {
+    cfg_local_set(
+        vault,
+        CfgLocalSetReq {
+            op_id: OpId::new(),
+            key: "journal.enabled".into(),
+            target,
+            value,
+        },
+        9,
+    )
+    .unwrap();
+}
+
+#[test]
+fn review_c02_4_scope_resolves_distinct_journal_flags() {
+    let (_directory, vault) = sample_vault();
+    let expected = |value, source| Effective {
+        value: json!(value),
+        source: ScopeSource::Local(source),
+    };
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        expected(true, LocalSettingSource::Default)
+    );
+    set_journal(&vault, None, json!(false));
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        expected(false, LocalSettingSource::Library)
+    );
+    set_journal(&vault, Some(STORY), json!(true));
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        expected(true, LocalSettingSource::Story)
+    );
+    set_journal(&vault, Some(STORY), json!(false));
+    set_journal(&vault, Some(VOLUME), json!(true));
+    assert_eq!(
+        get_scope(&vault, STORY).settings["journal.enabled"],
+        expected(false, LocalSettingSource::Story)
+    );
+    assert_eq!(
+        get_scope(&vault, VOLUME).settings["journal.enabled"],
+        expected(true, LocalSettingSource::Volume)
+    );
+    set_journal(&vault, Some(VOLUME), json!(null));
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        expected(false, LocalSettingSource::Story)
+    );
+    set_journal(&vault, Some(STORY), json!(null));
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        expected(false, LocalSettingSource::Library)
+    );
+    set_journal(&vault, Some(LIBRARY), json!(null));
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        expected(true, LocalSettingSource::Default)
+    );
+}
+
+#[test]
+fn review_c02_4_replay_keeps_one_row_for_the_same_key_and_target() {
+    let (_directory, vault) = sample_vault();
+    let op_id = OpId::new();
+    for now in [9, 10] {
+        cfg_local_set(
+            &vault,
+            CfgLocalSetReq {
+                op_id,
+                key: "journal.enabled".into(),
+                target: Some(VOLUME),
+                value: json!(false),
+            },
+            now,
+        )
+        .unwrap();
+    }
+    vault.read(DbFile::Workspace, |conn| {
+        let stored: (i64, i64) = conn.query_row(
+            "SELECT count(*), max(updated_utc_ms) FROM local_scope_settings WHERE setting_key = 'journal.enabled'",
+            [], |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        assert_eq!(stored, (1, 9));
+        Ok(())
+    }).unwrap();
+}
+
+#[test]
+fn review_c02_4_other_keys_reject_a_target_before_writing() {
+    let (_directory, vault) = sample_vault();
+    let before = snapshot(&vault);
+    let target = Some(STORY);
+    let error = cfg_local_get(
+        &vault,
+        CfgLocalGetReq {
+            key: "ui.theme".into(),
+            target,
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "input.invalid");
+    let error = cfg_local_set(
+        &vault,
+        CfgLocalSetReq {
+            op_id: OpId::new(),
+            key: "ui.theme".into(),
+            target,
+            value: json!("dark"),
+        },
+        9,
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "input.invalid");
+    assert_eq!(snapshot(&vault), before);
+}
+
+#[test]
+fn review_c02_4_purged_scope_preferences_are_ignored() {
+    let (_directory, vault) = sample_vault();
+    set_journal(&vault, Some(STORY), json!(false));
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [STORY.id().as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let error = cfg_local_get(
+        &vault,
+        CfgLocalGetReq {
+            key: "journal.enabled".into(),
+            target: Some(STORY),
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "notfound.object");
+    assert_eq!(
+        read_journal(&vault, Some(VOLUME)),
+        Effective {
+            value: json!(true),
+            source: ScopeSource::Local(LocalSettingSource::Default),
+        }
+    );
+}
+
+#[test]
+fn review_c02_4_story_write_leaves_child_override_untouched() {
+    let (_directory, vault) = sample_vault();
+    set_journal(&vault, Some(VOLUME), json!(true));
+    let before = read_journal(&vault, Some(VOLUME));
+    set_journal(&vault, Some(STORY), json!(false));
+    assert_eq!(read_journal(&vault, Some(STORY)).value, false);
+    assert_eq!(read_journal(&vault, Some(VOLUME)), before);
+}
+
+#[test]
+fn review_c02_4_journal_preferences_only_change_machine_tables() {
+    let (_directory, vault) = sample_vault();
+    let (schema, before) = snapshot(&vault);
+    set_journal(&vault, None, json!(false));
+    set_journal(&vault, Some(VOLUME), json!(true));
+    let (after_schema, after) = snapshot(&vault);
+    assert_eq!(schema, after_schema);
+    let owners: toml::Value = toml::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/so_chu_so_huu.toml"
+    )))
+    .unwrap();
+    for (table, rows) in before {
+        if matches!(table.as_str(), "local_settings" | "local_scope_settings") {
+            assert_eq!(
+                owners["workspace"][&table]["dong_goi"].as_str(),
+                Some("may")
+            );
+            assert_ne!(after[&table], rows);
+        } else {
+            assert_eq!(after[&table], rows, "Unexpected write to {table}");
+        }
+    }
+}
+
+#[test]
+fn library_without_defaults_enables_only_core_features() {
+    let (_directory, vault) = sample_vault();
+    let scope = get_scope(&vault, LIBRARY);
+    assert!(
+        scope
+            .modules
+            .values()
+            .all(|module| module.value == ModuleLevel::Off)
+    );
+    let catalog = catalog::catalog().unwrap();
+    assert!(scope.features.iter().all(|(key, feature)| feature.value
+        == (catalog.features[key].tier == catalog::FeatureTier::Core)));
+}

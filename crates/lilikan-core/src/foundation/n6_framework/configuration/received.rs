@@ -43,7 +43,8 @@ pub(super) fn read_received(
 }
 
 /// Chụp bộ mặc định Thư viện trong giao dịch tạo Truyện của N2. Giữ bộ đã nhận khi thử lại.
-/// Trả lỗi `db.*` hoặc lỗi cấu hình Thư viện. Bên tạo cấp phiên bản bộ mặc định.
+/// Trả lỗi `db.*` hoặc lỗi cấu hình Thư viện. Bên tạo truyền bộ đếm đổi mặc định Thư viện,
+/// với 0 khi Thư viện chưa đặt mặc định (17 §4.1).
 pub fn receive_story_defaults(
     tx: &Transaction<'_>,
     story: StoryId,

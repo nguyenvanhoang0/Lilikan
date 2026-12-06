@@ -1,6 +1,6 @@
 //! Giải cấu hình trong một snapshot đọc. N2 chụp bộ mặc định khi tạo Truyện.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -11,6 +11,7 @@ use super::{
     ModuleLevel, RuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
     kit::{Kit, current_kit},
+    local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
     received::read_received,
 };
 use crate::{
@@ -24,6 +25,7 @@ use crate::{
 /// Yêu cầu cfg_scope_get tại Thư viện, Truyện hoặc Quyển.
 #[derive(Debug, Deserialize, Serialize)]
 pub struct CfgScopeGetReq {
+    /// Đích dùng để giải các lớp và nhận giá trị ghi nhật ký.
     pub target: ScopeTarget,
 }
 
@@ -31,24 +33,35 @@ pub struct CfgScopeGetReq {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(tag = "kind", content = "target", rename_all = "snake_case")]
 pub enum ScopeSource {
+    /// Mặc định của danh mục nghiệp vụ.
     Catalog,
+    /// Bộ mặc định đã chụp khi tạo Truyện.
     Received(StoryId),
+    /// Lựa chọn hoặc bộ công cụ đã áp tại đích.
     Scope(ScopeTarget),
+    /// Cấp của một khóa cục bộ thuộc 17 §6.6.
+    Local(LocalSettingSource),
 }
 
 /// Giá trị tại phạm vi và nơi cung cấp lựa chọn.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Effective<T> {
+    /// Giá trị sau khi áp các lớp và kiểm phụ thuộc.
     pub value: T,
+    /// Nơi cung cấp lựa chọn, kể cả khi phụ thuộc làm giảm mức hiệu lực.
     pub source: ScopeSource,
 }
 
 /// Cấu hình theo từng khóa; mô-đun thiếu phụ thuộc có mức hiệu lực tắt.
 #[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct CfgScopeGetRes {
+    /// Mức hiệu lực của mô-đun sau khi kiểm phụ thuộc.
     pub modules: BTreeMap<String, Effective<ModuleLevel>>,
+    /// Trạng thái có thể dùng của từng tính năng.
     pub features: BTreeMap<String, Effective<bool>>,
+    /// Thiết lập nghiệp vụ và cờ journal.enabled theo nguồn cục bộ.
     pub settings: BTreeMap<String, Effective<Value>>,
+    /// Mức hiệu lực của quy tắc theo phiên bản.
     pub rules: BTreeMap<String, Effective<RulePreference>>,
     /// Phụ thuộc trực tiếp đang tắt, theo mô-đun đã chọn bật.
     pub missing_dependencies: BTreeMap<String, Vec<String>>,
@@ -121,6 +134,7 @@ pub struct RulePreference {
 
 pub(super) struct Selections {
     pub(super) modules: BTreeMap<String, Effective<ModuleLevel>>,
+    explicit_modules: BTreeSet<String>,
     pub(super) features: BTreeMap<String, Effective<bool>>,
     pub(super) settings: BTreeMap<String, Effective<Value>>,
     pub(super) rules: BTreeMap<String, Effective<RulePreference>>,
@@ -151,6 +165,7 @@ impl Selections {
                     )
                 })
                 .collect(),
+            explicit_modules: BTreeSet::new(),
             features: BTreeMap::new(),
             settings: catalog
                 .settings
@@ -185,10 +200,38 @@ impl Selections {
         }
     }
 
-    pub(super) fn set_rule_levels(&mut self, level: RuleLevel, source: ScopeSource) {
+    pub(super) fn set_rule_levels(
+        &mut self,
+        level: RuleLevel,
+        source: ScopeSource,
+        raise_only: bool,
+    ) {
         for rule in self.rules.values_mut() {
-            rule.value.level = level;
-            rule.source = source;
+            if !raise_only || level > rule.value.level {
+                rule.value.level = level;
+                rule.source = source;
+            }
+        }
+    }
+
+    fn apply_pinned_feature_level(&mut self, owner: &str, tier: FeatureTier, source: ScopeSource) {
+        if self.explicit_modules.contains(owner) {
+            return;
+        }
+        let minimum = match tier {
+            FeatureTier::Core => return,
+            FeatureTier::Basic => ModuleLevel::Basic,
+            FeatureTier::Adv => ModuleLevel::Adv,
+        };
+        if let Some(module) = self
+            .modules
+            .get_mut(owner)
+            .filter(|module| module.value < minimum)
+        {
+            *module = Effective {
+                value: minimum,
+                source,
+            };
         }
     }
 
@@ -275,8 +318,23 @@ pub fn cfg_scope_get(vault: &Vault, req: CfgScopeGetReq) -> Result<CfgScopeGetRe
     let catalog = catalog()?;
     vault.read(DbFile::Workspace, |conn| {
         let path = scope_path(conn, req.target)?;
-        Ok(selections_at(conn, catalog, &path, req.target, None)?.effective(catalog))
+        scope_configuration(conn, catalog, &path, req.target, None)
     })
+}
+
+pub(super) fn scope_configuration(
+    conn: &Connection,
+    catalog: &Catalog,
+    path: &ScopePath,
+    target: ScopeTarget,
+    preview: Option<&Kit>,
+) -> Result<CfgScopeGetRes, AppError> {
+    let mut result = selections_at(conn, catalog, path, target, preview)?.effective(catalog);
+    result.settings.insert(
+        JOURNAL_ENABLED.into(),
+        read_journal_setting(conn, target, path)?,
+    );
+    Ok(result)
 }
 
 pub(super) fn selections_at(
@@ -328,18 +386,23 @@ impl Selections {
         };
         if let Some(kit) = kit {
             kit.layer(catalog, self, source)?;
+            self.explicit_modules
+                .retain(|code| self.modules[code].source != source);
         }
         let args = params![id.as_bytes(), target.kind()];
-        let overrides = params![id.as_bytes(), target.kind(), kit.is_none()];
-        // Khi có bộ công cụ, các lựa chọn ghim ở đích vẫn được ưu tiên.
+        // Dòng ghim thắng lớp bộ công cụ. Dòng khác vẫn dùng được nếu bộ không đặt khóa.
         let mut stmt = conn.prepare(
-            "SELECT module_code, json_quote(level) FROM module_preferences
-             WHERE target_id = ?1 AND target_kind = ?2 AND (?3 OR pinned = 1)",
+            "SELECT module_code, json_quote(level), pinned FROM module_preferences
+             WHERE target_id = ?1 AND target_kind = ?2",
         )?;
-        let mut rows = stmt.query(overrides)?;
+        let mut rows = stmt.query(args)?;
         while let Some(row) = rows.next()? {
             let code: String = row.get(0)?;
-            if catalog.contains_module(&code) {
+            let pinned: bool = row.get(2)?;
+            if catalog.contains_module(&code) && (pinned || self.modules[&code].source != source) {
+                if pinned {
+                    self.explicit_modules.insert(code.clone());
+                }
                 set(
                     &mut self.modules,
                     code,
@@ -349,14 +412,27 @@ impl Selections {
             }
         }
         let mut stmt = conn.prepare(
-            "SELECT feature_key, enabled FROM feature_overrides
-             WHERE target_id = ?1 AND target_kind = ?2 AND (?3 OR pinned = 1)",
+            "SELECT feature_key, enabled, pinned FROM feature_overrides
+             WHERE target_id = ?1 AND target_kind = ?2",
         )?;
-        let mut rows = stmt.query(overrides)?;
+        let mut rows = stmt.query(args)?;
         while let Some(row) = rows.next()? {
             let key: String = row.get(0)?;
-            if catalog.features.contains_key(&key) {
-                set(&mut self.features, key, row.get(1)?, source);
+            let Some(feature) = catalog.features.get(&key) else {
+                continue;
+            };
+            let pinned: bool = row.get(2)?;
+            let enabled: bool = row.get(1)?;
+            if pinned
+                || self
+                    .features
+                    .get(&key)
+                    .is_none_or(|entry| entry.source != source)
+            {
+                set(&mut self.features, key, enabled, source);
+                if pinned && enabled {
+                    self.apply_pinned_feature_level(&feature.owner, feature.tier, source);
+                }
             }
         }
         let mut stmt = conn.prepare(

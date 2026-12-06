@@ -17,17 +17,47 @@ use crate::{
     },
 };
 
+/// Lựa chọn ghi giá trị riêng hoặc bỏ dòng tại đích để theo cấp trên.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum Selection<T> {
+    /// Giá trị chọn tại phạm vi hiện tại.
+    Explicit(T),
+    /// Bỏ lựa chọn riêng, nhận giá trị từ các lớp còn lại.
+    Inherited(InheritedChoice),
+}
+
+/// Giá trị dây `inherit` dùng khi trở về kế thừa.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InheritedChoice {
+    /// Xóa lựa chọn riêng của khóa tại đích.
+    Inherit,
+}
+
+impl<T> From<T> for Selection<T> {
+    fn from(value: T) -> Self {
+        Self::Explicit(value)
+    }
+}
+
 /// Lựa chọn đổi mức mô-đun hoặc bật tắt một tính năng tại đích.
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ModuleChange {
+    /// Đặt mức hoặc bỏ lựa chọn riêng của một mô-đun.
     Module {
+        /// Mã mô-đun tùy chọn ở danh mục.
         module_code: String,
-        level: ModuleLevel,
+        /// Mức riêng hoặc `inherit`.
+        level: Selection<ModuleLevel>,
     },
+    /// Đặt trạng thái hoặc bỏ lựa chọn riêng của một tính năng.
     Feature {
+        /// Mã tính năng ở danh mục.
         feature_key: String,
-        enabled: bool,
+        /// Trạng thái riêng hoặc `inherit`.
+        enabled: Selection<bool>,
     },
 }
 
@@ -45,7 +75,8 @@ pub struct CfgModuleSetRes {
     pub event_seq: i64,
 }
 
-/// Ghim lựa chọn và ghi một sự kiện trong cùng giao dịch. Khóa sai trả `input.invalid`.
+/// Đặt ghim hoặc xóa dòng của một khóa và ghi sự kiện cùng giao dịch.
+/// Khóa sai trả `input.invalid`.
 /// Gửi lại op_id trả mốc cũ khi sự kiện còn trong nhật ký.
 pub fn cfg_module_set(
     vault: &Vault,
@@ -61,7 +92,14 @@ pub fn cfg_module_set(
             if !catalog.contains_module(module_code) {
                 return Err(invalid("module_code", "Unknown optional module"));
             }
-            json!({ "op_id": op_id, "module": module_code, "level": level })
+            match level {
+                Selection::Explicit(level) => {
+                    json!({ "op_id": op_id, "module": module_code, "level": level })
+                }
+                Selection::Inherited(_) => {
+                    json!({ "op_id": op_id, "module": module_code, "inherit": true })
+                }
+            }
         }
         ModuleChange::Feature {
             feature_key,
@@ -73,7 +111,14 @@ pub fn cfg_module_set(
                 .get(feature_key)
                 .filter(|feature| feature.tier != FeatureTier::Core)
                 .ok_or_else(|| invalid("feature_key", "Unknown or always enabled feature"))?;
-            json!({ "op_id": op_id, "module": feature.owner, "feature_key": feature_key, "enabled": enabled })
+            match enabled {
+                Selection::Explicit(enabled) => {
+                    json!({ "op_id": op_id, "module": feature.owner, "feature_key": feature_key, "enabled": enabled })
+                }
+                Selection::Inherited(_) => {
+                    json!({ "op_id": op_id, "module": feature.owner, "feature_key": feature_key, "inherit": true })
+                }
+            }
         }
     };
     vault.write(DbFile::Workspace, |tx| {
@@ -89,7 +134,7 @@ pub fn cfg_module_set(
         let id = req.target.id();
         let kind = req.target.kind();
         match &req.change {
-            ModuleChange::Module { module_code, level } => {
+            ModuleChange::Module { module_code, level: Selection::Explicit(level) } => {
                 tx.execute(
                     "INSERT INTO module_preferences (target_id, target_kind, module_code, level, pinned, updated_utc_ms)
                      VALUES (?1, ?2, ?3, ?4, 1, ?5)
@@ -98,13 +143,25 @@ pub fn cfg_module_set(
                     params![id.as_bytes(), kind, module_code, level.as_str(), now],
                 )?;
             }
-            ModuleChange::Feature { feature_key, enabled } => {
+            ModuleChange::Module { module_code, level: Selection::Inherited(_) } => {
+                tx.execute(
+                    "DELETE FROM module_preferences WHERE target_id = ?1 AND target_kind = ?2 AND module_code = ?3",
+                    params![id.as_bytes(), kind, module_code],
+                )?;
+            }
+            ModuleChange::Feature { feature_key, enabled: Selection::Explicit(enabled) } => {
                 tx.execute(
                     "INSERT INTO feature_overrides (target_id, target_kind, feature_key, enabled, pinned, updated_utc_ms)
                      VALUES (?1, ?2, ?3, ?4, 1, ?5)
                      ON CONFLICT (target_id, feature_key) DO UPDATE SET
                          enabled = excluded.enabled, pinned = excluded.pinned, updated_utc_ms = excluded.updated_utc_ms",
                     params![id.as_bytes(), kind, feature_key, enabled, now],
+                )?;
+            }
+            ModuleChange::Feature { feature_key, enabled: Selection::Inherited(_) } => {
+                tx.execute(
+                    "DELETE FROM feature_overrides WHERE target_id = ?1 AND target_kind = ?2 AND feature_key = ?3",
+                    params![id.as_bytes(), kind, feature_key],
                 )?;
             }
         }
