@@ -1,0 +1,242 @@
+//! Ca dùng đọc chỉ mục và đối chiếu phạm vi hiện tại của kết quả.
+
+use std::num::NonZeroU32;
+
+use rusqlite::{Connection, OptionalExtension, params};
+use uuid::Uuid;
+
+use crate::common::{
+    error::AppError,
+    id::{ContextId, DocId, LibraryId, StoryId, VolumeId},
+};
+use crate::foundation::{
+    n1_vault::storage::{DbFile, Vault},
+    n6_framework::configuration::{CfgScopeGetReq, ModuleLevel, ScopeTarget, cfg_scope_get},
+};
+
+use super::analyzer::{fold_accents, has_accents, keep_accents};
+use super::index::{DOC_PART, consumer_state, read_index_meta, vault_id};
+
+/// Phạm vi của lần tìm cơ bản trong một ngữ cảnh.
+#[derive(Clone, Copy)]
+pub enum SearchScope {
+    /// Thư viện hoặc ngữ cảnh của một Truyện.
+    Context(ContextId),
+    /// Nháp và Chương ở Quyển trong ngữ cảnh đã chọn.
+    Volume(ContextId, VolumeId),
+    /// Chỉ một bản thảo trong ngữ cảnh đã chọn.
+    Doc(ContextId, DocId),
+}
+
+impl SearchScope {
+    fn context(self) -> ContextId {
+        match self {
+            Self::Context(id) | Self::Volume(id, _) | Self::Doc(id, _) => id,
+        }
+    }
+}
+
+/// Truy vấn văn bản và số kết quả tối đa do nơi gọi chọn.
+pub struct SearchQueryReq<'a> {
+    pub query: &'a str,
+    pub scope: SearchScope,
+    pub limit: NonZeroU32,
+}
+
+/// Kết quả kèm revision tại lúc lập chỉ mục và vị trí mở đoạn.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SearchHit {
+    pub source_part: String,
+    pub source_kind: String,
+    pub source_id: Uuid,
+    pub context_id: ContextId,
+    pub revision_id: Option<Uuid>,
+    /// Với Doc, con trỏ JSON tới đoạn trong revision, rỗng khi khớp tiêu đề.
+    pub segment_key: String,
+    pub excerpt: String,
+    pub title: Option<String>,
+    pub volume_title: Option<String>,
+    pub chapter_title: Option<String>,
+}
+
+/// Thế hệ và phiên bản trên đĩa, rỗng trước lần dựng chỉ mục đầu tiên.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SearchStatus {
+    pub updating: bool,
+    pub generation: Option<i64>,
+    pub analyzer_version: Option<i64>,
+}
+
+/// Đọc trạng thái dựng và độ trễ con trỏ. Lỗi đọc dùng mã của Vault.
+pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
+    vault.read(DbFile::Workspace, |workspace| {
+        let id = vault_id(workspace)?;
+        let consumer = consumer_state(workspace)?;
+        let meta = vault.read(DbFile::Index, read_index_meta)?;
+        let event_head: i64 = workspace.query_row(
+            "SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
+            [],
+            |row| row.get(0),
+        )?;
+        let updating = id.is_some_and(|id| {
+            !consumer
+                .as_ref()
+                .is_some_and(|(state, _)| state == "paused")
+                && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
+                    || !consumer
+                        .as_ref()
+                        .is_some_and(|(state, seq)| state == "running" && *seq == event_head))
+        });
+        Ok(SearchStatus {
+            updating,
+            generation: meta.as_ref().map(|meta| meta.generation),
+            analyzer_version: meta.as_ref().map(|meta| meta.analyzer_version),
+        })
+    })
+}
+
+/// Tìm cụm từ có dấu hoặc không dấu theo §12.3 và giữ phạm vi hiện hành.
+/// Phạm vi thiếu trả `notfound.*`; lỗi đọc dùng mã của Vault.
+pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<SearchHit>, AppError> {
+    let query = req.query.trim();
+    if query.is_empty() {
+        return Ok(Vec::new());
+    }
+    let (column, term) = if has_accents(query) {
+        ("body", keep_accents(query))
+    } else {
+        ("body_folded", fold_accents(query))
+    };
+    // Cho FTS5 tách từ trong một cụm chữ, kể cả khi tác giả gõ dấu câu hoặc từ khóa FTS.
+    let pattern = format!("{column}: \"{}\"", term.replace('"', "\"\""));
+    let context = req.scope.context();
+    vault.read(DbFile::Workspace, |workspace| {
+        let target = config_target(workspace, req.scope)?;
+        let config = cfg_scope_get(vault, CfgScopeGetReq { target })?;
+        if !config
+            .features
+            .get("search.all")
+            .is_some_and(|setting| setting.value)
+        {
+            return Ok(Vec::new());
+        }
+        vault.read(DbFile::Index, |index| {
+            let Some(id) = vault_id(workspace)? else {
+                return Ok(Vec::new());
+            };
+            let Some(meta) = read_index_meta(index)?.filter(|meta| meta.matches(id)) else {
+                return Ok(Vec::new());
+            };
+            let mut postings = index.prepare(
+                "SELECT s.source_part, s.source_kind, s.source_id, s.source_revision_id,
+                        s.segment_key, p.body
+                 FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
+                 WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.generation = ?3
+                 ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND
+                           CASE ?5 WHEN 'body' THEN p.body ELSE p.body_folded END = ?6) DESC,
+                          p.rank, s.fts_rowid",
+            )?;
+            let mut rows = postings.query(params![
+                pattern,
+                context.to_bytes(),
+                meta.generation,
+                DOC_PART,
+                column,
+                term
+            ])?;
+            let mut hits = Vec::new();
+            while let Some(row) = rows.next()? {
+                let part: String = row.get(0)?;
+                if part != DOC_PART
+                    && (!matches!(req.scope, SearchScope::Context(_))
+                        || !config
+                            .modules
+                            .get(&part)
+                            .is_some_and(|level| level.value != ModuleLevel::Off))
+                {
+                    continue;
+                }
+                let source_id = Uuid::from_bytes(row.get(2)?);
+                let mut hit = SearchHit {
+                    source_part: part,
+                    source_kind: row.get(1)?,
+                    source_id,
+                    context_id: context,
+                    revision_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
+                    segment_key: row.get(4)?,
+                    excerpt: row.get(5)?,
+                    title: None,
+                    volume_title: None,
+                    chapter_title: None,
+                };
+                if hit.source_part == DOC_PART && !resolve_doc(workspace, req.scope, &mut hit)? {
+                    continue;
+                }
+                hits.push(hit);
+                if hits.len() == req.limit.get() as usize {
+                    break;
+                }
+            }
+            Ok(hits)
+        })
+    })
+}
+
+fn config_target(conn: &Connection, scope: SearchScope) -> Result<ScopeTarget, AppError> {
+    let volume = match scope {
+        SearchScope::Volume(_, volume) => Some(volume),
+        _ => None,
+    };
+    let (id, is_library) = conn.query_row(
+        "SELECT c.scope_id, s.scope_kind = 'library' FROM contexts c JOIN scopes s USING (scope_id)
+         JOIN objects o ON o.object_id = c.context_id
+         WHERE c.context_id = ?1 AND o.lifecycle = 'active' AND o.presence = 'present'
+           AND (?2 IS NULL OR EXISTS (
+               SELECT 1 FROM volumes v WHERE v.volume_id = ?2 AND v.story_id = c.scope_id))",
+        params![scope.context().to_bytes(), volume.as_ref().map(VolumeId::to_bytes)],
+        |row| Ok((row.get::<_, [u8; 16]>(0)?, row.get::<_, bool>(1)?)),
+    ).optional()?.ok_or_else(|| AppError::new("notfound.object"))?;
+    Ok(match volume {
+        Some(volume) => ScopeTarget::Volume(volume),
+        None if is_library => ScopeTarget::Library(LibraryId::from_bytes(id)),
+        None => ScopeTarget::Story(StoryId::from_bytes(id)),
+    })
+}
+
+fn resolve_doc(
+    conn: &Connection,
+    scope: SearchScope,
+    hit: &mut SearchHit,
+) -> Result<bool, AppError> {
+    let volume = match scope {
+        SearchScope::Volume(_, id) => Some(id.to_bytes()),
+        _ => None,
+    };
+    if let SearchScope::Doc(_, doc) = scope
+        && doc != DocId(hit.source_id)
+    {
+        return Ok(false);
+    }
+    let result = conn.query_row(
+        "SELECT d.title, v.title, ch.title
+         FROM docs d JOIN doc_heads h USING (doc_id)
+         JOIN objects o ON o.object_id = d.doc_id
+         LEFT JOIN doc_placements p ON (p.context_id, p.doc_id) = (h.context_id, h.doc_id)
+         LEFT JOIN chapter_docs cd ON (cd.context_id, cd.doc_id) = (h.context_id, h.doc_id)
+         LEFT JOIN chapters ch ON ch.chapter_id = cd.chapter_id
+         LEFT JOIN chapter_placements cp ON (cp.context_id, cp.chapter_id) = (cd.context_id, cd.chapter_id)
+         LEFT JOIN volumes v ON v.volume_id = coalesce(p.volume_id, cp.volume_id)
+         WHERE d.doc_id = ?1 AND h.context_id = ?2
+           AND o.lifecycle = 'active' AND o.presence = 'present'
+           AND (?3 IS NULL OR v.volume_id = ?3)",
+        params![hit.source_id.as_bytes(), hit.context_id.to_bytes(), volume],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+    ).optional()?;
+    if let Some((title, volume, chapter)) = result {
+        hit.title = Some(title);
+        hit.volume_title = volume;
+        hit.chapter_title = chapter;
+        return Ok(true);
+    }
+    Ok(false)
+}

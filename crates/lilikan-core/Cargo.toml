@@ -20,6 +20,8 @@ sha2.workspace = true
 toml.workspace = true
 jsonschema.workspace = true
 zstd.workspace = true
+unicode-general-category.workspace = true
+unicode-normalization.workspace = true
 [build-dependencies]
 toml.workspace = true
 

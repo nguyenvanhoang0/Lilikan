@@ -27,18 +27,18 @@ Chỉ mục dựng lại được; đổi bộ phân tích thì tăng `analyzer_
 
 ## Tiến độ
 
-- [ ] Hàm bỏ dấu Rust và 17 ca mẫu
-- [ ] Cập nhật chỉ mục từ `doc.saved` qua con trỏ `search`
-- [ ] `search_query`, `search_status`
-- [ ] Lọc nguồn của mô-đun đang tắt
+- [x] Hàm bỏ dấu Rust và 17 ca mẫu
+- [x] Cập nhật chỉ mục từ `doc.saved` qua con trỏ `search`
+- [x] `search_query`, `search_status`
+- [x] Lọc nguồn của mô-đun đang tắt
 
 ## Nghiệm thu
 
-- [ ] 17 ca `bo_dau_mau.json` khớp từng trường
-- [ ] "duong" và "Đường" ra cùng đoạn, "dương" không ra "đường"
-- [ ] Lưu Doc rồi tìm thấy trong một chu kỳ con trỏ
-- [ ] Nguồn của mô-đun đang tắt bị lọc, không xóa
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt
+- [x] 17 ca `bo_dau_mau.json` khớp từng trường
+- [x] "duong" và "Đường" ra cùng đoạn, "dương" không ra "đường"
+- [x] Lưu Doc rồi tìm thấy trong một chu kỳ con trỏ
+- [x] Nguồn của mô-đun đang tắt bị lọc, không xóa
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm
 
