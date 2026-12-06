@@ -1,0 +1,105 @@
+<!-- Công tắc bật/tắt có hiệu lực ngay (phiếu P-B06). Nút `role="switch"`: Space và Enter
+     đều kích hoạt như mọi nút. -->
+<script lang="ts">
+  interface Props {
+    // Nhãn đã dịch bởi nơi gọi qua t().
+    label: string;
+    checked?: boolean;
+    disabled?: boolean;
+    onchange?: (checked: boolean) => void;
+  }
+
+  let {
+    label,
+    checked = $bindable(false),
+    disabled = false,
+    onchange,
+  }: Props = $props();
+
+  function toggle() {
+    checked = !checked;
+    onchange?.(checked);
+  }
+</script>
+
+<button
+  type="button"
+  class="switch"
+  role="switch"
+  aria-checked={checked}
+  {disabled}
+  onclick={toggle}
+>
+  <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+  <span class="label">{label}</span>
+</button>
+
+<style>
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    cursor: pointer;
+  }
+
+  .track {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: var(--space-7);
+    block-size: var(--space-5);
+    padding: var(--space-1);
+    border: var(--border-width) solid var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+  }
+
+  .thumb {
+    block-size: var(--space-4);
+    inline-size: var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-text-muted);
+    transition: transform 0.15s ease;
+  }
+
+  [aria-checked="true"] .track {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+
+  [aria-checked="true"] .thumb {
+    background: var(--color-on-accent);
+    transform: translateX(
+      calc(
+        var(--space-7) - var(--space-4) - var(--space-2) - var(--border-width) *
+          2
+      )
+    );
+  }
+
+  .switch:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .switch:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thumb {
+      transition: none;
+    }
+  }
+</style>
