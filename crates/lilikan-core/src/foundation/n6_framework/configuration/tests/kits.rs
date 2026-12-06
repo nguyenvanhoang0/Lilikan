@@ -327,3 +327,256 @@ fn active_kit_follows_history_link_when_rowids_are_reordered() {
     )
     .unwrap();
 }
+
+#[test]
+fn review_c02_5_volume_pack_does_not_enable_unselected_features() {
+    let (_directory, vault) = sample_vault();
+    apply(&vault, STORY, kit("free", &[]));
+    let inherited = get_scope(&vault, STORY);
+    let before = get_scope(&vault, VOLUME);
+    for key in ["tl.series", "tl.cal"] {
+        assert!(!before.features[key].value);
+    }
+    apply(&vault, VOLUME, kit("free", &["pov"]));
+    let volume = get_scope(&vault, VOLUME);
+    assert!(volume.features["tl.multi"].value);
+    for key in ["tl.series", "tl.cal"] {
+        assert_eq!(volume.features[key], inherited.features[key], "{key}");
+    }
+    assert_eq!(get_scope(&vault, STORY), inherited);
+}
+
+#[test]
+fn review_c02_5_pinned_feature_does_not_enable_its_sibling_after_pack_removal() {
+    let (_directory, vault) = sample_vault();
+    apply(&vault, STORY, kit("free", &["life"]));
+    cfg_module_set(
+        &vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: STORY,
+            change: ModuleChange::Feature {
+                feature_key: "wiki.prof".into(),
+                enabled: true.into(),
+            },
+        },
+        9,
+    )
+    .unwrap();
+    let before = get_scope(&vault, STORY);
+    assert!(before.features["wiki.prof"].value);
+    assert!(!before.features["wiki.cite"].value);
+
+    apply(&vault, STORY, kit("free", &[]));
+    let after = get_scope(&vault, STORY);
+    assert_eq!(after.modules["m02_wiki"].value, ModuleLevel::Basic);
+    assert!(after.features["wiki.prof"].value);
+    assert!(!after.features["wiki.cite"].value);
+}
+
+fn set_feature(vault: &Vault, target: ScopeTarget, key: &str, enabled: bool) {
+    cfg_module_set(
+        vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target,
+            change: ModuleChange::Feature {
+                feature_key: key.into(),
+                enabled: enabled.into(),
+            },
+        },
+        9,
+    )
+    .unwrap();
+}
+
+#[test]
+fn review_c02_feature_sources_resolve_in_order_at_each_scope() {
+    let (_directory, vault) = sample_vault();
+    apply(&vault, STORY, kit("none", &[]));
+    apply(&vault, VOLUME, kit("none", &[]));
+    assert_eq!(
+        get_scope(&vault, VOLUME).features["wiki.prof"],
+        Effective {
+            value: false,
+            source: ScopeSource::Catalog,
+        }
+    );
+    apply(&vault, LIBRARY, kit("free", &["life"]));
+    assert_eq!(
+        get_scope(&vault, VOLUME).features["wiki.prof"],
+        Effective {
+            value: true,
+            source: ScopeSource::Scope(LIBRARY),
+        }
+    );
+    let mut local = kit("none", &[]);
+    local.manual.insert("wiki.prof".into(), false);
+    apply(&vault, STORY, local.clone());
+    assert_eq!(
+        get_scope(&vault, VOLUME).features["wiki.prof"],
+        Effective {
+            value: false,
+            source: ScopeSource::Scope(STORY),
+        }
+    );
+    set_feature(&vault, STORY, "wiki.prof", true);
+    assert_eq!(
+        get_scope(&vault, VOLUME).features["wiki.prof"],
+        Effective {
+            value: true,
+            source: ScopeSource::Scope(STORY),
+        }
+    );
+    apply(&vault, VOLUME, local);
+    assert_eq!(
+        get_scope(&vault, VOLUME).features["wiki.prof"],
+        Effective {
+            value: false,
+            source: ScopeSource::Scope(VOLUME),
+        }
+    );
+    set_feature(&vault, VOLUME, "wiki.prof", true);
+    assert_eq!(
+        get_scope(&vault, VOLUME).features["wiki.prof"],
+        Effective {
+            value: true,
+            source: ScopeSource::Scope(VOLUME),
+        }
+    );
+}
+
+#[test]
+fn review_c02_module_pin_selects_tiers_without_overriding_an_individual_choice() {
+    let (_directory, vault) = sample_vault();
+    apply(&vault, STORY, kit("none", &[]));
+    set_feature(&vault, STORY, "wiki.canon", true);
+    set_feature(&vault, STORY, "wiki.cite", false);
+    let from_feature = get_scope(&vault, STORY);
+    assert_eq!(from_feature.modules["m02_wiki"].value, ModuleLevel::Adv);
+    assert!(!from_feature.features["wiki.prof"].value);
+
+    write_module(&vault, STORY, "m02_wiki", ModuleLevel::Basic);
+    let from_module = get_scope(&vault, STORY);
+    assert_eq!(from_module.modules["m02_wiki"].value, ModuleLevel::Adv);
+    assert!(from_module.features["wiki.prof"].value);
+    assert!(!from_module.features["wiki.cite"].value);
+    assert!(from_module.features["wiki.canon"].value);
+}
+
+#[test]
+fn review_c02_required_module_raises_level_without_selecting_its_features() {
+    let (_directory, vault) = sample_vault();
+    apply(&vault, STORY, kit("none", &[]));
+    set_feature(&vault, STORY, "wiki.relx", true);
+
+    let scope = get_scope(&vault, STORY);
+    assert_eq!(scope.modules["m03_rel"].value, ModuleLevel::Adv);
+    assert_eq!(scope.modules["m02_wiki"].value, ModuleLevel::Basic);
+    assert!(scope.features["wiki.relx"].value);
+    for key in ["wiki.rel", "wiki.prof", "wiki.cite"] {
+        assert!(!scope.features[key].value, "{key}");
+    }
+
+    write_module(&vault, STORY, "m02_wiki", ModuleLevel::Off);
+    let scope = get_scope(&vault, STORY);
+    assert!(!scope.features["wiki.relx"].value);
+    assert_eq!(scope.missing_dependencies["m03_rel"], ["m02_wiki"]);
+
+    let change = serde_json::from_value(json!({
+        "kind": "module", "module_code": "m02_wiki", "level": "inherit"
+    }))
+    .unwrap();
+    cfg_module_set(
+        &vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: STORY,
+            change,
+        },
+        11,
+    )
+    .unwrap();
+    assert!(get_scope(&vault, STORY).features["wiki.relx"].value);
+}
+
+#[test]
+fn review_c02_volume_reopening_module_inherits_gated_story_keys() {
+    let (_directory, vault) = sample_vault();
+    set_feature(&vault, STORY, "tl.series", true);
+    write_module(&vault, STORY, "m04_tl", ModuleLevel::Off);
+    apply(&vault, VOLUME, kit("free", &["pov"]));
+    let story = get_scope(&vault, STORY);
+    let volume = get_scope(&vault, VOLUME);
+    assert!(!story.features["tl.series"].value);
+    assert_eq!(volume.features["tl.series"], story.features["tl.series"]);
+    assert_eq!(volume.modules["m04_tl"].value, ModuleLevel::Adv);
+    assert!(volume.features["tl.multi"].value);
+}
+
+#[test]
+fn review_c02_defaults_version_tracks_changes_and_kit_undo() {
+    let (_directory, vault) = sample_vault();
+    assert_eq!(library_defaults_counter(&vault), None);
+    write_module(&vault, STORY, "m04_tl", ModuleLevel::Basic);
+    assert_eq!(library_defaults_counter(&vault), None);
+
+    let request = |op_id, action| CfgKitApplyReq {
+        op_id,
+        target: LIBRARY,
+        action,
+    };
+    cfg_kit_apply(
+        &vault,
+        request(
+            OpId::new(),
+            KitAction::Preview {
+                kit: kit("free", &["life"]),
+            },
+        ),
+        9,
+    )
+    .unwrap();
+    assert_eq!(library_defaults_counter(&vault), None);
+    let first = OpId::new();
+    for _ in 0..2 {
+        cfg_kit_apply(
+            &vault,
+            request(
+                first,
+                KitAction::Apply {
+                    kit: kit("free", &["life"]),
+                },
+            ),
+            9,
+        )
+        .unwrap();
+    }
+    assert_eq!(library_defaults_counter(&vault), Some(1));
+    let same = apply(&vault, LIBRARY, kit("free", &["life"]));
+    assert_eq!(library_defaults_counter(&vault), Some(1));
+
+    cfg_kit_apply(
+        &vault,
+        request(OpId::new(), KitAction::Undo { apply_id: same }),
+        10,
+    )
+    .unwrap();
+    assert_eq!(library_defaults_counter(&vault), Some(1));
+    for _ in 0..2 {
+        cfg_kit_apply(
+            &vault,
+            request(OpId::new(), KitAction::Undo { apply_id: first }),
+            11,
+        )
+        .unwrap();
+    }
+    assert_eq!(library_defaults_counter(&vault), Some(2));
+    for target in [LIBRARY, STORY, VOLUME] {
+        assert!(
+            !get_scope(&vault, target)
+                .settings
+                .contains_key("cfg.defaults_version")
+        );
+    }
+}

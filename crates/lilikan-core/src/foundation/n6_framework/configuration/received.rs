@@ -1,15 +1,63 @@
 //! Bộ mặc định đã nhận của Truyện (17 §4.1).
 
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
 use super::{
     ScopeTarget,
-    catalog::{Catalog, catalog},
+    catalog::{Catalog, FeatureTier, catalog},
     scope::{
         RulePreference, ScopeSource, Selections, decode, library_id, scope_path, selections_at, set,
     },
 };
-use crate::common::{UtcMs, error::AppError, id::StoryId};
+use crate::common::{
+    UtcMs,
+    error::AppError,
+    id::{LibraryId, StoryId},
+};
+
+pub(super) const DEFAULTS_VERSION: &str = "cfg.defaults_version";
+
+fn defaults_version(conn: &Connection, library: LibraryId) -> Result<i64, AppError> {
+    let stored: Option<String> = conn
+        .query_row(
+            "SELECT value FROM scope_settings
+         WHERE target_id = ?1 AND target_kind = 'library' AND setting_key = ?2",
+            params![library.to_bytes(), DEFAULTS_VERSION],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match stored {
+        Some(value) => decode(&value),
+        None => catalog()?
+            .settings
+            .scope
+            .get(DEFAULTS_VERSION)
+            .and_then(|setting| setting.default.as_i64())
+            .ok_or_else(|| {
+                AppError::new("internal.bug").with_detail("Missing default library version")
+            }),
+    }
+}
+
+pub(super) fn bump_defaults_version(
+    tx: &Transaction<'_>,
+    library: LibraryId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let next = defaults_version(tx, library)?
+        .checked_add(1)
+        .ok_or_else(|| {
+            AppError::new("db.integrity").with_detail("Library defaults version overflow")
+        })?;
+    tx.execute(
+        "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+         VALUES (?1, 'library', ?2, ?3, ?4)
+         ON CONFLICT (target_id, setting_key) DO UPDATE SET
+             value = excluded.value, updated_utc_ms = excluded.updated_utc_ms",
+        params![library.to_bytes(), DEFAULTS_VERSION, next.to_string(), now],
+    )?;
+    Ok(())
+}
 
 pub(super) fn read_received(
     conn: &Connection,
@@ -26,11 +74,15 @@ pub(super) fn read_received(
         found = true;
         let key: String = row.get(0)?;
         let value: String = row.get(1)?;
-        if catalog.settings.scope.contains_key(&key) {
+        if selections.settings.contains_key(&key) {
             set(&mut selections.settings, key, decode(&value)?, source);
         } else if catalog.contains_module(&key) {
-            set(&mut selections.modules, key, decode(&value)?, source);
-        } else if catalog.features.contains_key(&key) {
+            set(&mut selections.module_choices, key, decode(&value)?, source);
+        } else if catalog
+            .features
+            .get(&key)
+            .is_some_and(|feature| feature.tier != FeatureTier::Core)
+        {
             set(&mut selections.features, key, decode(&value)?, source);
         } else if let Some(rule) = catalog.rules.get(&key) {
             let stored: RulePreference = decode(&value)?;
@@ -43,12 +95,10 @@ pub(super) fn read_received(
 }
 
 /// Chụp bộ mặc định Thư viện trong giao dịch tạo Truyện của N2. Giữ bộ đã nhận khi thử lại.
-/// Trả lỗi `db.*` hoặc lỗi cấu hình Thư viện. Bên tạo truyền bộ đếm đổi mặc định Thư viện,
-/// với 0 khi Thư viện chưa đặt mặc định (17 §4.1).
+/// Đọc bộ đếm bền cùng giao dịch với bản chụp. Trả lỗi `db.*` hoặc lỗi cấu hình Thư viện.
 pub fn receive_story_defaults(
     tx: &Transaction<'_>,
     story: StoryId,
-    defaults_version: i64,
     now: UtcMs,
 ) -> Result<(), AppError> {
     let already_received: bool = tx.query_row(
@@ -60,9 +110,12 @@ pub fn receive_story_defaults(
         return Ok(());
     }
     let catalog = catalog()?;
-    let library = ScopeTarget::Library(library_id(tx)?);
+    let library_id = library_id(tx)?;
+    let defaults_version = defaults_version(tx, library_id)?;
+    let library = ScopeTarget::Library(library_id);
     let path = scope_path(tx, library)?;
-    let selected = selections_at(tx, catalog, &path, library, None)?;
+    let mut selected = selections_at(tx, catalog, &path, library, None)?;
+    selected.inherit_features(catalog);
     let mut stmt = tx.prepare(
         "INSERT INTO story_received_defaults (story_id, setting_key, value, defaults_version, received_utc_ms)
          VALUES (?1, ?2, ?3, ?4, ?5)",
@@ -77,7 +130,7 @@ pub fn receive_story_defaults(
     for (key, entry) in selected.settings {
         save(key, Ok(entry.value.to_string()))?;
     }
-    for (key, entry) in selected.modules {
+    for (key, entry) in selected.module_choices {
         save(key, serde_json::to_string(&entry.value))?;
     }
     for (key, entry) in selected.features {

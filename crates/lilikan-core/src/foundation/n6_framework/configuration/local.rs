@@ -138,7 +138,7 @@ fn read_local_setting(
     })
 }
 
-/// Ghi đúng kiểu trong một giao dịch. Null xóa đúng dòng ở cấp được chọn.
+/// Ghi đúng kiểu trong một giao dịch. Null chỉ xóa lựa chọn journal.enabled.
 /// Khóa hay giá trị sai trả `input.invalid`. Gửi lại cùng giá trị giữ nguyên dấu thời gian.
 pub fn cfg_local_set(
     vault: &Vault,
@@ -146,7 +146,8 @@ pub fn cfg_local_set(
     now: UtcMs,
 ) -> Result<CfgLocalSetRes, AppError> {
     let setting = local_setting(&req.key, req.target)?;
-    if !req.value.is_null() && !matches_setting(setting, &req.value) {
+    let reset_journal = req.key == JOURNAL_ENABLED && req.value.is_null();
+    if !reset_journal && !matches_setting(setting, &req.value) {
         return Err(invalid(
             "value",
             format!("Invalid value for local setting {}", req.key),

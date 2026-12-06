@@ -1,6 +1,6 @@
 //! Giải cấu hình trong một snapshot đọc. N2 chụp bộ mặc định khi tạo Truyện.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -12,7 +12,8 @@ use super::{
     catalog::{Catalog, FeatureTier, catalog, invalid},
     kit::{Kit, current_kit},
     local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
-    received::read_received,
+    module::resolve_modules,
+    received::{DEFAULTS_VERSION, read_received},
 };
 use crate::{
     common::{
@@ -133,8 +134,7 @@ pub struct RulePreference {
 }
 
 pub(super) struct Selections {
-    pub(super) modules: BTreeMap<String, Effective<ModuleLevel>>,
-    explicit_modules: BTreeSet<String>,
+    pub(super) module_choices: BTreeMap<String, Effective<ModuleLevel>>,
     pub(super) features: BTreeMap<String, Effective<bool>>,
     pub(super) settings: BTreeMap<String, Effective<Value>>,
     pub(super) rules: BTreeMap<String, Effective<RulePreference>>,
@@ -153,24 +153,13 @@ impl Selections {
     fn defaults(catalog: &Catalog) -> Self {
         let source = ScopeSource::Catalog;
         Self {
-            modules: catalog
-                .modules()
-                .map(|code| {
-                    (
-                        code.clone(),
-                        Effective {
-                            value: ModuleLevel::Off,
-                            source,
-                        },
-                    )
-                })
-                .collect(),
-            explicit_modules: BTreeSet::new(),
+            module_choices: BTreeMap::new(),
             features: BTreeMap::new(),
             settings: catalog
                 .settings
                 .scope
                 .iter()
+                .filter(|(key, _)| key.as_str() != DEFAULTS_VERSION)
                 .map(|(key, setting)| {
                     (
                         key.clone(),
@@ -214,103 +203,74 @@ impl Selections {
         }
     }
 
-    fn apply_pinned_feature_level(&mut self, owner: &str, tier: FeatureTier, source: ScopeSource) {
-        if self.explicit_modules.contains(owner) {
-            return;
+    fn apply_module_choice(
+        &mut self,
+        catalog: &Catalog,
+        code: String,
+        level: ModuleLevel,
+        source: ScopeSource,
+    ) {
+        if level != ModuleLevel::Off {
+            for (key, feature) in &catalog.features {
+                if feature.owner == code
+                    && feature.tier != FeatureTier::Core
+                    && feature.tier.minimum_level() <= level
+                    && self
+                        .features
+                        .get(key)
+                        .is_none_or(|entry| entry.source != source)
+                {
+                    set(&mut self.features, key.clone(), true, source);
+                }
+            }
         }
-        let minimum = match tier {
-            FeatureTier::Core => return,
-            FeatureTier::Basic => ModuleLevel::Basic,
-            FeatureTier::Adv => ModuleLevel::Adv,
-        };
-        if let Some(module) = self
-            .modules
-            .get_mut(owner)
-            .filter(|module| module.value < minimum)
-        {
-            *module = Effective {
-                value: minimum,
-                source,
-            };
+        set(&mut self.module_choices, code, level, source);
+    }
+
+    pub(super) fn inherit_features(&mut self, catalog: &Catalog) {
+        let availability = resolve_modules(catalog, &self.module_choices, &self.features);
+        // Cấp con nhận khả dụng của từng khóa, giữ dữ liệu lựa chọn gốc ở cấp cha.
+        for (key, choice) in &mut self.features {
+            let feature = &catalog.features[key];
+            if availability
+                .modules
+                .get(&feature.owner)
+                .is_some_and(|module| module.value == ModuleLevel::Off)
+            {
+                choice.value = false;
+            }
         }
     }
 
     pub(super) fn effective(self, catalog: &Catalog) -> CfgScopeGetRes {
-        let selected = self.modules;
-        let mut modules = selected.clone();
-        // Lặp tới khi các phụ thuộc bắc cầu đều đã phản ánh mức tắt.
-        loop {
-            let blocked = blocked_modules(catalog, &modules);
-            if blocked.is_empty() {
-                break;
-            }
-            for code in blocked {
-                if let Some(module) = modules.get_mut(code) {
-                    module.value = ModuleLevel::Off;
-                }
-            }
-        }
-        let missing_dependencies = catalog
-            .dependencies
-            .iter()
-            .filter(|(code, _)| selected[*code].value != ModuleLevel::Off)
-            .filter_map(|(code, dependencies)| {
-                let missing: Vec<_> = dependencies
-                    .iter()
-                    .filter(|dependency| modules[*dependency].value == ModuleLevel::Off)
-                    .cloned()
-                    .collect();
-                (!missing.is_empty()).then(|| (code.clone(), missing))
-            })
-            .collect();
-
+        let availability = resolve_modules(catalog, &self.module_choices, &self.features);
         let features = catalog
             .features
             .iter()
             .map(|(key, feature)| {
-                let module = modules.get(&feature.owner);
-                let level = module.map_or(ModuleLevel::Adv, |entry| entry.value);
-                let available = match feature.tier {
-                    FeatureTier::Core => true,
-                    FeatureTier::Basic => level >= ModuleLevel::Basic,
-                    FeatureTier::Adv => level == ModuleLevel::Adv,
-                };
-                let selection = self.features.get(key);
-                let source = selection.map_or_else(
-                    || module.map_or(ScopeSource::Catalog, |entry| entry.source),
-                    |entry| entry.source,
-                );
-                let value = feature.tier == FeatureTier::Core
-                    || (available && selection.map_or(module.is_some(), |entry| entry.value));
-                (key.clone(), Effective { value, source })
+                let mut choice = self.features.get(key).cloned().unwrap_or(Effective {
+                    value: feature.tier == FeatureTier::Core,
+                    source: ScopeSource::Catalog,
+                });
+                if availability
+                    .modules
+                    .get(&feature.owner)
+                    .is_some_and(|module| module.value == ModuleLevel::Off)
+                {
+                    choice.value = false;
+                }
+                (key.clone(), choice)
             })
             .collect();
 
         CfgScopeGetRes {
-            modules,
+            modules: availability.modules,
             features,
             settings: self.settings,
             rules: self.rules,
-            missing_dependencies,
+            missing_dependencies: availability.missing_dependencies,
         }
     }
-}
-
-fn blocked_modules<'a>(
-    catalog: &'a Catalog,
-    modules: &BTreeMap<String, Effective<ModuleLevel>>,
-) -> Vec<&'a String> {
-    catalog
-        .dependencies
-        .iter()
-        .filter(|(code, dependencies)| {
-            modules[*code].value != ModuleLevel::Off
-                && dependencies
-                    .iter()
-                    .any(|dependency| modules[dependency].value == ModuleLevel::Off)
-        })
-        .map(|(code, _)| code)
-        .collect()
 }
 
 /// Đọc giá trị hiệu lực. Đích sai loại trả `input.invalid`, thiếu hoặc lưu trữ trả `notfound.*`.
@@ -350,6 +310,7 @@ pub(super) fn selections_at(
         if !read_received(conn, &mut selections, catalog, story)? {
             selections.apply_scope(conn, catalog, ScopeTarget::Library(path.library), None)?;
         }
+        selections.inherit_features(catalog);
         selections.apply_scope(
             conn,
             catalog,
@@ -357,6 +318,7 @@ pub(super) fn selections_at(
             preview.filter(|_| target == ScopeTarget::Story(story)),
         )?;
         if matches!(target, ScopeTarget::Volume(_)) {
+            selections.inherit_features(catalog);
             selections.apply_scope(conn, catalog, target, preview)?;
         }
     } else {
@@ -379,59 +341,50 @@ impl Selections {
         let kit = if let Some(kit) = preview {
             Some(kit)
         } else {
-            stored = current_kit(conn, target)?
-                .map(|(_, encoded)| decode::<Kit>(&encoded))
-                .transpose()?;
+            stored = current_kit(conn, target)?.map(|(_, kit)| kit);
             stored.as_ref()
         };
         if let Some(kit) = kit {
             kit.layer(catalog, self, source)?;
-            self.explicit_modules
-                .retain(|code| self.modules[code].source != source);
         }
         let args = params![id.as_bytes(), target.kind()];
-        // Dòng ghim thắng lớp bộ công cụ. Dòng khác vẫn dùng được nếu bộ không đặt khóa.
+        let choices = params![id.as_bytes(), target.kind(), kit.is_none()];
+        // Các dòng không ghim là mặc định cũ của đích; bộ đã áp thay lớp đó.
         let mut stmt = conn.prepare(
-            "SELECT module_code, json_quote(level), pinned FROM module_preferences
-             WHERE target_id = ?1 AND target_kind = ?2",
+            "SELECT module_code, json_quote(level) FROM module_preferences
+             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
         )?;
-        let mut rows = stmt.query(args)?;
+        let mut rows = stmt.query(choices)?;
         while let Some(row) = rows.next()? {
             let code: String = row.get(0)?;
-            let pinned: bool = row.get(2)?;
-            if catalog.contains_module(&code) && (pinned || self.modules[&code].source != source) {
-                if pinned {
-                    self.explicit_modules.insert(code.clone());
-                }
-                set(
-                    &mut self.modules,
-                    code,
-                    decode(&row.get::<_, String>(1)?)?,
-                    source,
-                );
+            if catalog.contains_module(&code) {
+                self.apply_module_choice(catalog, code, decode(&row.get::<_, String>(1)?)?, source);
             }
         }
         let mut stmt = conn.prepare(
-            "SELECT feature_key, enabled, pinned FROM feature_overrides
-             WHERE target_id = ?1 AND target_kind = ?2",
+            "SELECT feature_key, enabled FROM feature_overrides
+             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
         )?;
-        let mut rows = stmt.query(args)?;
+        let mut rows = stmt.query(choices)?;
         while let Some(row) = rows.next()? {
             let key: String = row.get(0)?;
-            let Some(feature) = catalog.features.get(&key) else {
-                continue;
-            };
-            let pinned: bool = row.get(2)?;
-            let enabled: bool = row.get(1)?;
-            if pinned
-                || self
-                    .features
-                    .get(&key)
-                    .is_none_or(|entry| entry.source != source)
+            if catalog
+                .features
+                .get(&key)
+                .is_some_and(|feature| feature.tier != FeatureTier::Core)
             {
-                set(&mut self.features, key, enabled, source);
-                if pinned && enabled {
-                    self.apply_pinned_feature_level(&feature.owner, feature.tier, source);
+                set(&mut self.features, key, row.get(1)?, source);
+            }
+        }
+        // Một lựa chọn riêng có thể bật lại mô-đun đã tắt ở cấp trên. Ghim tắt
+        // tại chính đích vẫn chặn mọi tính năng của mô-đun và các phụ thuộc.
+        for (key, feature) in &self.features {
+            if feature.value && feature.source == source {
+                let owner = &catalog.features[key].owner;
+                if self.module_choices.get(owner).is_some_and(|choice| {
+                    choice.source != source && choice.value == ModuleLevel::Off
+                }) {
+                    self.module_choices.remove(owner);
                 }
             }
         }
@@ -441,7 +394,7 @@ impl Selections {
         let mut rows = stmt.query(args)?;
         while let Some(row) = rows.next()? {
             let key: String = row.get(0)?;
-            if catalog.settings.scope.contains_key(&key) {
+            if self.settings.contains_key(&key) {
                 set(
                     &mut self.settings,
                     key,

@@ -89,10 +89,12 @@ fn snapshot(vault: &Vault) -> (Rows, BTreeMap<String, Rows>) {
                     )
                 })
                 .map(|table| {
-                    Ok((
-                        table.clone(),
-                        read_rows(&format!("SELECT * FROM \"{table}\""))?,
-                    ))
+                    let rows = if table == "scope_settings" {
+                        read_rows("SELECT * FROM scope_settings WHERE setting_key <> 'cfg.defaults_version'")?
+                    } else {
+                        read_rows(&format!("SELECT * FROM \"{table}\""))?
+                    };
+                    Ok((table.clone(), rows))
                 })
                 .collect::<Result<_, AppError>>()?;
             Ok((schema, tables))
@@ -167,17 +169,31 @@ fn inherits_per_key_and_preserves_received_story_defaults() {
                 "INSERT INTO scope_settings VALUES (?1, 'library', 'lang.default', '\"en\"', 9)",
                 [LIBRARY.id().as_bytes()],
             )?;
-            receive_story_defaults(tx, STORY_ID, 1, 9)
+            receive_story_defaults(tx, STORY_ID, 9)
         })
         .unwrap();
     write_module(&vault, LIBRARY, "m01_idea", ModuleLevel::Off);
     vault
         .write(DbFile::Workspace, |tx| {
             tx.execute(
-                "UPDATE scope_settings SET value = '\"vi\"' WHERE target_kind = 'library'",
+                "UPDATE scope_settings SET value = '\"vi\"' WHERE target_kind = 'library' AND setting_key = 'lang.default'",
                 [],
             )?;
-            receive_story_defaults(tx, STORY_ID, 2, 10)
+            receive_story_defaults(tx, STORY_ID, 10)
+        })
+        .unwrap();
+
+    assert_eq!(library_defaults_counter(&vault), Some(2));
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let versions: (i64, i64) = conn.query_row(
+                "SELECT min(defaults_version), max(defaults_version)
+             FROM story_received_defaults WHERE story_id = ?1",
+                [STORY_ID.to_bytes()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?;
+            assert_eq!(versions, (1, 1));
+            Ok(())
         })
         .unwrap();
 
@@ -537,4 +553,98 @@ fn library_without_defaults_enables_only_core_features() {
     let catalog = catalog::catalog().unwrap();
     assert!(scope.features.iter().all(|(key, feature)| feature.value
         == (catalog.features[key].tier == catalog::FeatureTier::Core)));
+}
+
+#[test]
+fn review_c02_local_enum_rejects_null_without_erasing_saved_value() {
+    let (_directory, vault) = sample_vault();
+    let request = |value| CfgLocalSetReq {
+        op_id: OpId::new(),
+        key: "ui.theme".into(),
+        target: None,
+        value,
+    };
+    cfg_local_set(&vault, request(json!("dark")), 9).unwrap();
+    let error = cfg_local_set(&vault, request(json!(null)), 10).unwrap_err();
+    assert_eq!(error.code, "input.invalid");
+    let theme = cfg_local_get(
+        &vault,
+        CfgLocalGetReq {
+            key: "ui.theme".into(),
+            target: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(theme.value, "dark");
+}
+
+fn library_defaults_counter(vault: &Vault) -> Option<i64> {
+    use rusqlite::OptionalExtension;
+    vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT json_extract(value, '$') FROM scope_settings
+         WHERE setting_key = 'cfg.defaults_version' AND target_kind = 'library' AND target_id = ?1",
+                    [LIBRARY.id().as_bytes()],
+                    |row| row.get(0),
+                )
+                .optional()?)
+        })
+        .unwrap()
+}
+
+#[test]
+fn review_c02_default_snapshot_uses_zero_before_first_library_change() {
+    let (_directory, vault) = sample_vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            receive_story_defaults(tx, STORY_ID, 9)
+        })
+        .unwrap();
+    assert_eq!(library_defaults_counter(&vault), None);
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let (version, internal_rows): (i64, i64) = conn.query_row(
+                "SELECT max(defaults_version), sum(setting_key = 'cfg.defaults_version')
+             FROM story_received_defaults WHERE story_id = ?1",
+                [STORY_ID.to_bytes()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?;
+            assert_eq!((version, internal_rows), (0, 0));
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn review_c02_library_counter_and_choice_rollback_together() {
+    let (_directory, vault) = sample_vault();
+    let op_id = OpId::new();
+    let request = |op_id, enabled: bool| CfgModuleSetReq {
+        op_id,
+        target: LIBRARY,
+        change: ModuleChange::Feature {
+            feature_key: "idea.quick".into(),
+            enabled: enabled.into(),
+        },
+    };
+    cfg_module_set(&vault, request(op_id, true), 9).unwrap();
+    cfg_module_set(&vault, request(op_id, true), 10).unwrap();
+    cfg_module_set(&vault, request(OpId::new(), true), 11).unwrap();
+    assert_eq!(library_defaults_counter(&vault), Some(1));
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER test_fail_library_event BEFORE INSERT ON core_events
+                          BEGIN SELECT RAISE(ABORT, 'test event failure'); END",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let error = cfg_module_set(&vault, request(OpId::new(), false), 12).unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(library_defaults_counter(&vault), Some(1));
+    assert!(get_scope(&vault, LIBRARY).features["idea.quick"].value);
 }

@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, sync::OnceLock};
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::RuleLevel;
+use super::{ModuleLevel, RuleLevel};
 use crate::common::error::{AppError, FieldError};
 
 #[derive(Deserialize)]
@@ -50,6 +50,16 @@ pub(super) enum FeatureTier {
     Core,
     Basic,
     Adv,
+}
+
+impl FeatureTier {
+    pub(super) fn minimum_level(self) -> ModuleLevel {
+        match self {
+            Self::Core => ModuleLevel::Off,
+            Self::Basic => ModuleLevel::Basic,
+            Self::Adv => ModuleLevel::Adv,
+        }
+    }
 }
 
 #[derive(Deserialize)]

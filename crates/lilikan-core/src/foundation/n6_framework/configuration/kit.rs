@@ -7,11 +7,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use super::{
-    ModuleLevel, RuleLevel, ScopeTarget,
+    RuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
     module::append_level_change,
+    received::bump_defaults_version,
     scope::{
-        CfgScopeGetRes, Effective, ScopeSource, Selections, decode, scope_configuration, scope_path,
+        CfgScopeGetRes, ScopeSource, Selections, decode, scope_configuration, scope_path, set,
     },
 };
 use crate::{
@@ -20,7 +21,7 @@ use crate::{
 };
 
 /// Bộ công cụ theo bo_cong_cu.schema.json. Khóa tự chỉnh là feature_key.
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Kit {
     pub base: String,
@@ -92,15 +93,20 @@ pub fn cfg_kit_apply(
                 }
                 let path = scope_path(tx, target)?;
                 let previous = current_kit(tx, target)?;
-                let kit = merge_manual(kit, previous.as_ref())?;
+                let kit = merge_manual(kit, previous.as_ref().map(|(_, kit)| kit));
                 let encoded = serde_json::to_string(&kit)
                     .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
                 tx.execute(
                     "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms)
                      VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
                     params![apply_id.to_bytes(), target_id.as_bytes(), target.kind(), encoded,
-                        previous.map(|entry| entry.0), now],
+                        previous.as_ref().map(|entry| entry.0), now],
                 )?;
+                if let ScopeTarget::Library(library) = target
+                    && previous.is_none_or(|entry| entry.1 != kit)
+                {
+                    bump_defaults_version(tx, library, now)?;
+                }
                 append_level_change(tx, &path, target, &payload, now)?;
                 Ok(CfgKitApplyRes::Applied { apply_id })
             })
@@ -112,15 +118,22 @@ pub fn cfg_kit_apply(
                 params![apply_id.to_bytes(), target_id.as_bytes(), target.kind()],
                 |row| row.get::<_, Option<UtcMs>>(0),
             ).optional()?;
-            match undone {
-                Some(Some(_)) => return Ok(CfgKitApplyRes::Undone { apply_id }),
-                Some(None) if current_kit(tx, target)?.is_some_and(|entry| entry.0 == apply_id.to_bytes()) => {}
-                _ => return Err(AppError::new("conflict.state").with_detail("Kit application is not current")),
+            if matches!(undone, Some(Some(_))) {
+                return Ok(CfgKitApplyRes::Undone { apply_id });
             }
+            let Some((_, current)) = current_kit(tx, target)?
+                .filter(|entry| entry.0 == apply_id.to_bytes()) else {
+                return Err(AppError::new("conflict.state").with_detail("Kit application is not current"));
+            };
             tx.execute(
                 "UPDATE kit_applies SET undone_utc_ms = ?2 WHERE apply_id = ?1",
                 params![apply_id.to_bytes(), now],
             )?;
+            if let ScopeTarget::Library(library) = target
+                && current_kit(tx, target)?.is_none_or(|entry| entry.1 != current)
+            {
+                bump_defaults_version(tx, library, now)?;
+            }
             append_level_change(tx, &path, target, &payload, now)?;
             Ok(CfgKitApplyRes::Undone { apply_id })
         }),
@@ -130,9 +143,9 @@ pub fn cfg_kit_apply(
 pub(super) fn current_kit(
     conn: &Connection,
     target: ScopeTarget,
-) -> Result<Option<([u8; 16], String)>, AppError> {
+) -> Result<Option<([u8; 16], Kit)>, AppError> {
     let id = target.id();
-    Ok(conn
+    let row: Option<([u8; 16], String)> = conn
         .query_row(
             "SELECT current.apply_id, current.kit FROM kit_applies current
              WHERE current.target_id = ?1 AND current.target_kind = ?2
@@ -142,20 +155,23 @@ pub(super) fn current_kit(
             params![id.as_bytes(), target.kind()],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
-        .optional()?)
+        .optional()?;
+    row.map(|(id, encoded)| Ok((id, decode(&encoded)?)))
+        .transpose()
 }
 
 fn keep_manual(conn: &Connection, target: ScopeTarget, kit: Kit) -> Result<Kit, AppError> {
-    merge_manual(kit, current_kit(conn, target)?.as_ref())
+    let previous = current_kit(conn, target)?;
+    Ok(merge_manual(kit, previous.as_ref().map(|(_, kit)| kit)))
 }
 
-fn merge_manual(mut kit: Kit, previous: Option<&([u8; 16], String)>) -> Result<Kit, AppError> {
-    if let Some((_, previous)) = previous {
-        let mut manual = decode::<Kit>(previous)?.manual;
+fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
+    if let Some(previous) = previous {
+        let mut manual = previous.manual.clone();
         manual.append(&mut kit.manual);
         kit.manual = manual;
     }
-    Ok(kit)
+    kit
 }
 
 impl Kit {
@@ -192,94 +208,36 @@ impl Kit {
             .kit_bases
             .get(&self.base)
             .ok_or_else(|| AppError::new("db.integrity").with_detail("Unknown stored kit base"))?;
-        let mut features: BTreeSet<_> = base.features.iter().map(String::as_str).collect();
+        let mut features: BTreeMap<_, _> = base
+            .features
+            .iter()
+            .map(|key| (key.as_str(), true))
+            .collect();
         let mut policy = base.policy;
         for pack in &self.packs {
             let pack = catalog.kit_packs.get(pack).ok_or_else(|| {
                 AppError::new("db.integrity").with_detail("Unknown stored kit pack")
             })?;
-            features.extend(pack.features.iter().map(String::as_str));
+            features.extend(pack.features.iter().map(|key| (key.as_str(), true)));
             policy = policy.max(pack.policy);
         }
-        for (key, enabled) in &self.manual {
-            if *enabled {
-                features.insert(key);
-            } else {
-                features.remove(key.as_str());
-            }
-        }
+        features.extend(
+            self.manual
+                .iter()
+                .map(|(key, &enabled)| (key.as_str(), enabled)),
+        );
 
-        let mut levels: BTreeMap<&str, ModuleLevel> = BTreeMap::new();
-        for key in &features {
-            let Some(feature) = catalog.features.get(*key) else {
-                continue;
-            };
-            if catalog.contains_module(&feature.owner) {
-                let level = match feature.tier {
-                    FeatureTier::Core => continue,
-                    FeatureTier::Basic => ModuleLevel::Basic,
-                    FeatureTier::Adv => ModuleLevel::Adv,
-                };
-                let current = levels.entry(&feature.owner).or_insert(ModuleLevel::Off);
-                *current = (*current).max(level);
+        // Kit chỉ đặt khóa đã chọn. Mức mô-đun và phụ thuộc được suy ra sau khi xếp lớp.
+        for (key, enabled) in features {
+            if catalog
+                .features
+                .get(key)
+                .is_some_and(|feature| feature.tier != FeatureTier::Core)
+            {
+                set(&mut selections.features, key.into(), enabled, source);
             }
         }
-        let mut pending: Vec<_> = levels.keys().copied().collect();
-        while let Some(module) = pending.pop() {
-            for dependency in catalog.dependencies.get(module).into_iter().flatten() {
-                if !levels.contains_key(dependency.as_str()) {
-                    levels.insert(dependency, ModuleLevel::Basic);
-                    pending.push(dependency);
-                    // Bật kèm luồng Cơ bản của mô-đun ở cột Cần.
-                    features.extend(catalog.features.iter().filter_map(|(key, feature)| {
-                        (feature.owner == *dependency
-                            && feature.tier == FeatureTier::Basic
-                            && self.manual.get(key) != Some(&false))
-                        .then_some(key.as_str())
-                    }));
-                }
-            }
-        }
-
         let volume = matches!(source, ScopeSource::Scope(ScopeTarget::Volume(_)));
-        for (code, module) in &mut selections.modules {
-            if volume {
-                // Gói của Quyển chỉ đặt các khóa đã chọn và có thể mở thêm công cụ.
-                if let Some(&level) = levels.get(code.as_str()) {
-                    *module = Effective {
-                        value: level.max(module.value),
-                        source,
-                    };
-                }
-            } else {
-                *module = Effective {
-                    value: levels
-                        .get(code.as_str())
-                        .copied()
-                        .unwrap_or(ModuleLevel::Off),
-                    source,
-                };
-            }
-        }
-        for (key, feature) in &catalog.features {
-            if feature.tier == FeatureTier::Core {
-                continue;
-            }
-            let enabled = features.contains(key.as_str());
-            let selected = enabled || self.manual.contains_key(key);
-            let set_by_full_kit = !volume
-                && (!catalog.contains_module(&feature.owner)
-                    || levels.contains_key(feature.owner.as_str()));
-            if selected || set_by_full_kit {
-                selections.features.insert(
-                    key.clone(),
-                    Effective {
-                        value: enabled,
-                        source,
-                    },
-                );
-            }
-        }
         selections.set_rule_levels(
             self.policy.unwrap_or(policy),
             source,

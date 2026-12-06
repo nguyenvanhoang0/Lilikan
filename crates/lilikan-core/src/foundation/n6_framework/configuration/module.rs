@@ -1,13 +1,16 @@
 //! Bật tắt chỉ tác động tới một lựa chọn và một sự kiện nền (LT-02).
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::{
     ModuleLevel, ScopeTarget,
-    catalog::{FeatureTier, catalog, invalid},
-    scope::{ScopePath, scope_path},
+    catalog::{Catalog, FeatureTier, catalog, invalid},
+    received::bump_defaults_version,
+    scope::{Effective, ScopePath, ScopeSource, scope_path},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -133,37 +136,42 @@ pub fn cfg_module_set(
         let path = scope_path(tx, req.target)?;
         let id = req.target.id();
         let kind = req.target.kind();
-        match &req.change {
+        let changed = match &req.change {
             ModuleChange::Module { module_code, level: Selection::Explicit(level) } => {
                 tx.execute(
                     "INSERT INTO module_preferences (target_id, target_kind, module_code, level, pinned, updated_utc_ms)
                      VALUES (?1, ?2, ?3, ?4, 1, ?5)
                      ON CONFLICT (target_id, module_code) DO UPDATE SET
-                         level = excluded.level, pinned = excluded.pinned, updated_utc_ms = excluded.updated_utc_ms",
+                         level = excluded.level, pinned = excluded.pinned, updated_utc_ms = excluded.updated_utc_ms
+                     WHERE module_preferences.level <> excluded.level OR module_preferences.pinned <> excluded.pinned",
                     params![id.as_bytes(), kind, module_code, level.as_str(), now],
-                )?;
+                )?
             }
             ModuleChange::Module { module_code, level: Selection::Inherited(_) } => {
                 tx.execute(
                     "DELETE FROM module_preferences WHERE target_id = ?1 AND target_kind = ?2 AND module_code = ?3",
                     params![id.as_bytes(), kind, module_code],
-                )?;
+                )?
             }
             ModuleChange::Feature { feature_key, enabled: Selection::Explicit(enabled) } => {
                 tx.execute(
                     "INSERT INTO feature_overrides (target_id, target_kind, feature_key, enabled, pinned, updated_utc_ms)
                      VALUES (?1, ?2, ?3, ?4, 1, ?5)
                      ON CONFLICT (target_id, feature_key) DO UPDATE SET
-                         enabled = excluded.enabled, pinned = excluded.pinned, updated_utc_ms = excluded.updated_utc_ms",
+                         enabled = excluded.enabled, pinned = excluded.pinned, updated_utc_ms = excluded.updated_utc_ms
+                     WHERE feature_overrides.enabled <> excluded.enabled OR feature_overrides.pinned <> excluded.pinned",
                     params![id.as_bytes(), kind, feature_key, enabled, now],
-                )?;
+                )?
             }
             ModuleChange::Feature { feature_key, enabled: Selection::Inherited(_) } => {
                 tx.execute(
                     "DELETE FROM feature_overrides WHERE target_id = ?1 AND target_kind = ?2 AND feature_key = ?3",
                     params![id.as_bytes(), kind, feature_key],
-                )?;
+                )?
             }
+        };
+        if changed != 0 && let ScopeTarget::Library(library) = req.target {
+            bump_defaults_version(tx, library, now)?;
         }
         let event_seq = append_level_change(tx, &path, req.target, &payload, now)?;
         Ok(CfgModuleSetRes { event_seq })
@@ -191,4 +199,106 @@ pub(super) fn append_level_change(
         },
         now,
     )
+}
+
+pub(super) struct ModuleAvailability {
+    pub(super) modules: BTreeMap<String, Effective<ModuleLevel>>,
+    pub(super) missing_dependencies: BTreeMap<String, Vec<String>>,
+}
+
+// 17 §4.1: chỉ mức được suy ra ở đây, các lựa chọn tính năng không thay đổi.
+pub(super) fn resolve_modules(
+    catalog: &Catalog,
+    module_choices: &BTreeMap<String, Effective<ModuleLevel>>,
+    features: &BTreeMap<String, Effective<bool>>,
+) -> ModuleAvailability {
+    let mut modules: BTreeMap<_, _> = catalog
+        .modules()
+        .map(|code| {
+            let choice = module_choices.get(code).cloned().unwrap_or(Effective {
+                value: ModuleLevel::Off,
+                source: ScopeSource::Catalog,
+            });
+            (code.clone(), choice)
+        })
+        .collect();
+
+    for (key, choice) in features.iter().filter(|(_, choice)| choice.value) {
+        let feature = &catalog.features[key];
+        if let Some(module) = modules.get_mut(&feature.owner) {
+            let minimum = feature.tier.minimum_level();
+            if minimum > module.value {
+                *module = Effective {
+                    value: minimum,
+                    source: choice.source,
+                };
+            }
+        }
+    }
+
+    // Chỉ mức Off đã chọn mới chặn phụ thuộc; Off mặc định có thể được nâng lên Cơ bản.
+    let mut blocked: BTreeSet<_> = module_choices
+        .iter()
+        .filter_map(|(code, choice)| (choice.value == ModuleLevel::Off).then_some(code.as_str()))
+        .collect();
+    loop {
+        let dependents: Vec<_> = catalog
+            .dependencies
+            .iter()
+            .filter_map(|(code, dependencies)| {
+                (!blocked.contains(code.as_str())
+                    && dependencies
+                        .iter()
+                        .any(|dependency| blocked.contains(dependency.as_str())))
+                .then_some(code.as_str())
+            })
+            .collect();
+        if dependents.is_empty() {
+            break;
+        }
+        blocked.extend(dependents);
+    }
+
+    let mut missing_dependencies = BTreeMap::new();
+    for (code, module) in &mut modules {
+        if !blocked.contains(code.as_str()) {
+            continue;
+        }
+        if module.value != ModuleLevel::Off
+            && let Some(dependencies) = catalog.dependencies.get(code)
+        {
+            let missing: Vec<_> = dependencies
+                .iter()
+                .filter(|dependency| blocked.contains(dependency.as_str()))
+                .cloned()
+                .collect();
+            if !missing.is_empty() {
+                missing_dependencies.insert(code.clone(), missing);
+            }
+        }
+        module.value = ModuleLevel::Off;
+    }
+
+    let mut pending: Vec<_> = modules
+        .iter()
+        .filter_map(|(code, module)| {
+            (module.value != ModuleLevel::Off).then_some((code.clone(), module.source))
+        })
+        .collect();
+    while let Some((code, source)) = pending.pop() {
+        for dependency in catalog.dependencies.get(&code).into_iter().flatten() {
+            let module = modules.get_mut(dependency);
+            if let Some(module) = module.filter(|module| module.value == ModuleLevel::Off) {
+                *module = Effective {
+                    value: ModuleLevel::Basic,
+                    source,
+                };
+                pending.push((dependency.clone(), source));
+            }
+        }
+    }
+    ModuleAvailability {
+        modules,
+        missing_dependencies,
+    }
 }
