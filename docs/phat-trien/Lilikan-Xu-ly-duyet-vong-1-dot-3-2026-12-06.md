@@ -6,7 +6,7 @@
 
 Chín lượt duyệt vòng 1 báo 19 lỗi Chặn, 49 mục Nên sửa và 29 câu hỏi. P-A11 Đạt và đã gộp; P-C07 Đạt nhưng chờ câu trả lời về thiết kế. Tài liệu này phân mức lại các lỗi Chặn theo [duyet-pr.md](../quy-trinh/duyet-pr.md) §7 và đề xuất trả lời từng câu hỏi bằng các cách K1–K8 ở [Xử lý duyệt đợt 2](Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md) §2.
 
-**Đề xuất, chốt khi gộp PR này.** Mục 2–4 là đề xuất của trợ lý; quyết định đã ghi sẵn vào tài liệu sở hữu ở cùng PR. Chủ dự án sửa dòng nào không đồng ý trước khi gộp. Gộp PR là chốt.
+**Đã chốt 06/12:** chủ dự án đồng ý mọi đề xuất ở mục 2–4; câu trả lời đã đăng trên từng PR. Quyết định ghi vào tài liệu sở hữu ở cùng PR này.
 
 ## 1. Kết quả đối chiếu
 
