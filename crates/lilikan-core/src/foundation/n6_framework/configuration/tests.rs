@@ -102,7 +102,7 @@ fn snapshot(vault: &Vault) -> (Rows, BTreeMap<String, Rows>) {
 
 #[test]
 fn switches_leave_schema_and_other_tables_unchanged() {
-    // Nghiệm thu P-C02: KT-01, 500 lệnh trên dữ liệu của mọi mô-đun có trong mẫu.
+    // Nghiệm thu P-C02: LT-01/LT-02, 500 lệnh trên dữ liệu của mọi mô-đun có trong mẫu.
     let (_directory, vault) = sample_vault();
     let before = snapshot(&vault);
     let catalog = catalog::catalog().unwrap();
