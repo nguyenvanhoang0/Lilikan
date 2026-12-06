@@ -55,15 +55,15 @@ Không làm dropdown, dialog, menu (P-B07).
 ## Bàn giao
 
 - **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B06-thanh-phan-co-ban`.
-- **Commit** `6486bf3` nhận phiếu; `6fc5bc4` thành phần, catalog, khóa dịch, bộ thử; commit cuối nhánh điền mục này.
+- **Commit** (sau rebase lên `main` ngày 06/12) `21c48e5` nhận phiếu; `1a44d11` thành phần, catalog, khóa dịch, bộ thử; `a089b79` Bàn giao; `a41a43f`, `c82986d`, `c114230` ba vòng thử vá bộ thử vòng focus; `697a917` ghi chỗ vướng; `66cbf6f` sửa sau duyệt vòng 1; commit cuối nhánh điền mục này.
 - **Đã làm** (`app/src/lib/ui/basic/`)
   - `Button`: vai trò `primary` (đích chính) và `secondary` theo He-thiet-ke; có biểu tượng; chỉ biểu tượng (nhãn thành `aria-label` và `title`); đang chạy (`aria-busy`, giữ focus, bỏ qua lần bấm, vòng chờ); tắt.
-  - `TextField` (nhãn bền vững, dấu bắt buộc, giải thích và lỗi sát trường qua `aria-describedby`, `aria-invalid`), `Checkbox` (ô gốc), `Switch` (`role="switch"`).
-  - `SelectableList` (`listbox`, một điểm dừng Tab, mũi tên lên/xuống, Home/End, đi vòng; Enter/Space hoặc bấm chuột mở mục) và `Tabs` (`tablist`, mũi tên trái/phải đổi tab ngay, Home/End; nhãn dài cắt cuối, `title` đủ tên). Phím dùng chung ở `roving.ts`, kiểu dữ liệu ở `types.ts`.
+  - `TextField` (nhãn bền vững, dấu bắt buộc, giải thích và lỗi sát trường qua `aria-describedby`, `aria-invalid`), `Checkbox` (ô gốc, chỉ Space), `Switch` (`role="switch"`).
+  - `SelectableList` (`listbox`, một điểm dừng Tab, mũi tên lên/xuống, Home/End, đi vòng; Enter/Space hoặc bấm chuột mở mục) và `Tabs` (`tablist`, mũi tên trái/phải đổi tab ngay, Home/End; nhãn dài cắt cuối, `title` đủ tên; tab đang chọn biến mất thì chọn tab kề, hết tab thì không có `tabpanel`). Phím dùng chung ở `roving.ts`, kiểu dữ liệu ở `types.ts`.
   - `EmptyState`, `LoadingState` (`role="status"`), `ErrorState`, `Spinner` (giảm chuyển động thì đứng yên).
-  - `ErrorState` nhận giá trị lỗi, kiểm bằng `isAppError` sinh sẵn ở `bridge/gen` (MHT-03: ngoài danh mục coi là `internal.bug`), hiện theo `presentation` sinh từ `hien`: `inline` dòng cảnh báo, `banner` khung cảnh báo, `toast` thẻ `role="status"` (nơi dùng đặt vị trí), `dialog` hiện như `banner` (câu hỏi 2). "Thử lại" chỉ khi mã có `retry` và nơi gọi truyền `onretry`; "Xem chi tiết" khi có `ondetails`.
+  - `ErrorState` nhận giá trị lỗi, kiểm bằng `isAppError` sinh sẵn ở `bridge/gen` (MHT-03: ngoài danh mục coi là `internal.bug`), hiện theo `presentation` sinh từ `hien`: `inline` dòng cảnh báo, `banner` khung cảnh báo, `toast` thẻ `role="status"` (nơi dùng đặt vị trí), `dialog` tạm hiện như `banner`, ráp với hộp thoại P-B07 ở nơi dùng (P-B03, P-B05). Câu mặc định theo khóa `loi.<code>`, nơi gọi ghi đè bằng câu theo ngữ cảnh; mã chưa có khóa thì dùng câu chung. "Thử lại" chỉ khi mã có `retry` và nơi gọi truyền `onretry`; "Xem chi tiết" khi có `ondetails`.
   - Mỗi thành phần một tệp `*.catalog.svelte`; chỉ dùng biến token P-B02; vòng focus bằng `outline` để còn thấy ở tương phản cao.
-  - 33 khóa trong khối `ui.basic.*` cuối `vi.json`, xếp theo chữ.
+  - 36 khóa trong khối `ui.basic.*` cuối `vi.json`, xếp theo chữ.
 - **Kiểm đã chạy** (cục bộ, Linux)
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` 118 đạt; `kiem_tra.py` Đạt 1860 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 111 · Lỗi 0; `check_generated_ts.py` khớp.
   - `pnpm run check` 0 lỗi, 0 cảnh báo (gồm a11y); `lint`, `format:check`, `build` đạt.
@@ -77,14 +77,18 @@ Không làm dropdown, dialog, menu (P-B07).
   5. Nhãn tab dài cắt ở cuối kèm chú giải. L3 §6 nói "cắt giữa" cho tab soạn thảo; cắt giữa cần đo chữ, để phiếu vỏ nhiều tab làm?
   6. Bộ thử chập chờn của P-B02 ở câu kiểm trên: sửa bằng phiếu TL nhỏ (chờ `.catalog` hiện trước khi đọc).
   7. Ảnh chụp: ba ảnh catalog (Giấy ấm, Tối, cửa sổ 360 px) đã chụp cục bộ nhưng không đính được vào PR từ phiên này; ca Người kiểm vẫn cần ảnh chụp trên Windows.
-  8. Bộ thử Playwright trên CI hỏng ở lần nạp trang đầu (mục Đang vướng): sửa cấu hình Vite hoặc phần chờ trang chung bằng phiếu TL hay trong phiếu này?
+  8. Bộ thử Playwright trên CI hỏng ở lần nạp trang đầu: đã xử lý ở mục Sửa sau duyệt vòng 1 (B06-1).
 - **Miền hỗ trợ** MHT-03 (giá trị lỗi ngoài danh mục coi là `internal.bug`, có bộ thử). Tương phản cao của Windows ngoài miền: chỉ kiểm không mất focus, không mất chữ.
-- **CI** PR nguyenvanhoang0/Lilikan#43 (nháp). Lõi Rust (ubuntu, windows) và Hợp đồng đạt. **Giao diện (ubuntu, windows) hỏng** ở bộ thử vòng focus của `tests/basic.spec.js`, CI nay chạy Playwright (P-C06).
-- **Đang vướng** (dừng theo quy tắc: cùng một lỗi đã sửa ba vòng)
-  - Cục bộ `tests/basic.spec.js` đạt ổn định (`--repeat-each 4 --workers 4`: 48/48). Trên CI, "shows a visible focus ring" hỏng ở ca chạy đầu, mỗi lần một chủ đề khác nhau.
-  - Ba vòng đã thử: (1) focus bằng script sau phím Shift: CI báo `:focus-visible` sai; (2) lùi một bước rồi Tab: CI báo trang `inactive`; (3) ép `:focus-visible` qua DevTools `CSS.forcePseudoState`, có lấy lại nút: CI báo `Could not find node with given id` (`4fca967`, `0eb27af`, `73e578d`).
-  - Giả thuyết chưa kiểm: trên CI trang tải lại một lần ngay sau khi mở (Vite tối ưu thư viện ở lần nạp đầu của checkout mới), làm cũ nút DevTools và mất focus cửa sổ. Bộ thử `catalog.spec.js` của P-B02 hỏng cùng kiểu trên windows ở `73e578d` (đọc `.catalog` trước khi trang dựng xong), nên nhiều khả năng là chung một nguyên nhân. Nếu đúng, cách sửa là cấu hình `optimizeDeps` của Vite hoặc chờ trang ổn định trong bộ thử dùng chung, ngoài phạm vi phiếu này: cần chủ dự án quyết định (câu hỏi 8).
-
-- **Còn mở** Câu hỏi 1–8; ca Người kiểm; CI Giao diện hỏng (mục Đang vướng).
+- **Sửa sau duyệt vòng 1** (duyệt commit `6062213`; quyết định chủ dự án 06/12 trên PR). Commit `66cbf6f`.
+  - **B06-1 (Chặn) · Bất biến của phép đo vòng focus** (phien-code.md §6): I1 đo đúng phần tử đang hiển thị, tìm lại ở mỗi lần thử; I2 phần tử bị thay giữa lúc đo (catalog dựng lại khi bộ thử khác tạo tệp catalog, Vite cập nhật nóng) không làm hỏng phép đo hay bước dọn; I3 số đo đọc trên chính phần tử đã ép `:focus-visible`. Bộ thử hồi quy "measures the focus ring when the catalog re-renders mid-measure" thay nút bằng bản sao ngay lúc trang đọc kiểu đã tính.
+  - **Đỏ trước khi sửa** (`npx playwright test tests/basic.spec.js`, bộ thử mới trên mã `6062213`): 6 hỏng, 9 đạt. B06-1 hỏng đúng lỗi của CI `CSS.forcePseudoState: Could not find node with given id`; Q3 ô chọn đổi khi Enter; Q2 ca dialog và câu mặc định; Q4 hai ca đóng tab; ca Tab đếm thêm nút đóng tab mới của catalog.
+  - **Sửa**: `focusRing` đánh dấu mới qua locator ở mỗi lần thử, đo bằng `Runtime.callFunctionOn` trên chính phần tử đã ép, phần tử đã rời trang thì đo lại; bước dọn bỏ qua phần tử đã bị thay. Q2: câu mặc định `loi.<code>`, ca thử đổi tên "routes each AppError by loi.toml, dialog as a temporary banner", ca dialog dùng `vault.not_found` và kiểm không có `role="dialog"`. Q3: bỏ Enter ở `Checkbox`. Q4: `Tabs` chọn tab kề (bên phải, hết thì bên trái), cập nhật `bind:selected`, chuyển focus khi focus đang trong `Tabs`; catalog có nút đóng tab và phím Delete trên tab để kiểm.
+  - **Xanh sau khi sửa**: `tests/basic.spec.js` 15/15, `--repeat-each 3 --workers 4` 45/45. Toàn bộ Playwright `--workers 2 --repeat-each 3` (cấu hình như CI, có bộ thử tạo tệp catalog của P-B02 chạy song song): 182 đạt, 1 hỏng ở `catalog.spec.js` "applies theme and layout style changes without reloading" của P-B02, giao phiếu P-B08 theo quyết định Q1.
+  - **Kiểm khác**: `cargo test` 124 đạt; `kiem_tra.py` Đạt 1864 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 112 · Lỗi 0; `check_generated_ts.py` khớp; `pnpm run check` 0 lỗi 0 cảnh báo, `lint`, `format:check`, `build`, `git diff --check` đạt.
+  - **Câu hỏi 1–8 đã có trả lời** (06/12): Q1 lỗi `.catalog` thuộc P-B08, CI chỉ đỏ ở ca đó thì chạy lại job; Q2 câu mặc định `loi.<code>`, ráp hộp thoại ở P-B03/P-B05; Q3 ô chọn chỉ Space, công tắc Space và Enter, nút cả hai; Q4 như mục Sửa. Câu 1, 5, 7 của vòng đầu giữ như ghi chú cho nơi dùng; câu 8 (CI) thay bằng mục này.
+  - **Nên sửa chuyển phiếu TL dọn dẹp của đợt** (theo người duyệt): chú giải nhìn thấy khi dùng Tab cho nút biểu tượng và tab, cắt giữa cho tab soạn thảo (P-B03 và vỏ tab); `ErrorState` gắn `fields` của `input.invalid` vào `TextField` khi nối; phân biệt bật/tắt của `Switch` ở tương phản cao (phiếu vỏ); `16rem` và cỡ biểu tượng `19` trong catalog dùng token; dùng chung phép đo tương phản với `catalog.spec.js` và đo trên nền thực của trạng thái (hàng đang chọn).
+  - **Câu hỏi mới**: 9. Mã lỗi chưa có khóa `loi.<code>` (19/22 mã) hiện câu chung `ui.basic.error_state.message` và cảnh báo thiếu khóa khi dev; các câu `loi.*` hiện có viết cho màn hình thử kho. Viết đủ khối `loi.*` ở phiếu nào?
+- **CI** đang chạy lúc điền mục này; ghi kết quả ở commit kế.
+- **Còn mở** Câu hỏi 9; ca Người kiểm; mục Nên sửa ở phiếu TL; lỗi `.catalog` ở P-B08.
 - **Phiếu kế** P-B03 (cần thêm P-B07, P-D01).
 - **Hạn mức đã dùng** Không đo được trong phiên.
