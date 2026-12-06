@@ -1,6 +1,6 @@
 # P-A06 · Việc nền chạy lại được và kho byte ảnh theo hash
 
-- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S1 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) · **Mở khóa** —
 
 ## Mục tiêu
