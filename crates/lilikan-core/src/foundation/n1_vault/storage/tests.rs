@@ -196,7 +196,7 @@ fn creates_five_files_and_loads_sample_data() {
 
     for (file, application_id, synchronous, table_count, migration_count) in [
         (DbFile::Workspace, b"LLKW", 2, 169, 17),
-        (DbFile::Journal, b"LLKJ", 1, 15, 3),
+        (DbFile::Journal, b"LLKJ", 1, 15, 4),
         (DbFile::Index, b"LLKI", 1, 3, 1),
         (DbFile::Usage, b"LLKU", 1, 5, 1),
         (DbFile::Diagnostics, b"LLKD", 1, 3, 1),
@@ -361,7 +361,7 @@ fn resumes_after_third_file_migration_fails() {
     assert_eq!(error.code, "db.integrity");
     assert!(error.detail.unwrap().contains("0001_n5_tim_kiem.sql"));
 
-    for (file, expected_count) in [(DbFile::Workspace, 17), (DbFile::Journal, 3)] {
+    for (file, expected_count) in [(DbFile::Workspace, 17), (DbFile::Journal, 4)] {
         let conn = Connection::open(directory.0.join(file.name())).unwrap();
         let count: i64 = conn
             .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
@@ -395,7 +395,7 @@ fn resumes_after_third_file_migration_fails() {
     let vault = Vault::open(&directory.0).unwrap();
     for (file, expected_count, previous_count) in [
         (DbFile::Workspace, 17, 17),
-        (DbFile::Journal, 3, 3),
+        (DbFile::Journal, 4, 4),
         (DbFile::Index, 1, 0),
         (DbFile::Usage, 1, 0),
         (DbFile::Diagnostics, 1, 0),

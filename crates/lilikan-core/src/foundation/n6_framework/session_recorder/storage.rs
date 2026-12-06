@@ -7,13 +7,12 @@ use rusqlite::{OptionalExtension, Row, Transaction, params};
 use uuid::Uuid;
 
 use crate::common::error::AppError;
-use crate::common::id::{LibraryId, VolumeId};
 use crate::foundation::n1_vault::storage::{DbFile, Vault};
 
 use super::{
-    ACTIVITY_CODE, AREA_CODE, Batch, CountDetail, DAY_MS, DocId, EndReason, HOUR_MS, MINUTE_MS,
-    Observation, OpenGap, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session, SpanRetention,
-    StoryId, TransactionKind, UnmeasuredGap, apportioned_ms,
+    ACTIVITY_CODE, AREA_CODE, Batch, CountDetail, DAY_MS, DocId, EndReason, GapWrite, HOUR_MS,
+    MINUTE_MS, Observation, RULE_VERSION, RecordingScope, SOURCE_CODE, Scope, Session,
+    SpanRetention, StoryId, TransactionKind, UnmeasuredGap, apportioned_ms,
 };
 
 const HOUR_COUNT: usize = (DAY_MS / HOUR_MS) as usize;
@@ -64,32 +63,19 @@ fn read_gap(row: &Row<'_>) -> rusqlite::Result<UnmeasuredGap> {
         start_utc_ms: row.get(1)?,
         end_utc_ms: row.get(2)?,
         tz_offset_min: row.get(3)?,
+        end_estimated: row.get(4)?,
     })
 }
 
-pub(super) fn open_gaps(vault: &Vault) -> Result<BTreeMap<RecordingScope, OpenGap>, AppError> {
-    vault.read(DbFile::Journal, |db| {
-        let mut query = db.prepare(
-            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min, scope_kind, scope_id
-             FROM act_unmeasured WHERE end_utc_ms IS NULL AND reason_code = ?1",
+pub(super) fn close_interrupted_gaps(vault: &Vault) -> Result<(), AppError> {
+    vault.write(DbFile::Journal, |tx| {
+        tx.execute(
+            "UPDATE act_unmeasured
+             SET end_utc_ms = coalesce(last_seen_utc_ms, start_utc_ms), end_estimated = 1
+             WHERE end_utc_ms IS NULL",
+            [],
         )?;
-        let rows = query.query_map([RECORDING_OFF], |row| {
-            let id = row.get(5)?;
-            let scope = match row.get_ref(4)?.as_str()? {
-                "library" => RecordingScope::Library(LibraryId::from_bytes(id)),
-                "story" => RecordingScope::Story(StoryId::from_bytes(id)),
-                "volume" => RecordingScope::Volume(VolumeId::from_bytes(id)),
-                _ => return Err(rusqlite::Error::InvalidQuery),
-            };
-            Ok((
-                scope,
-                OpenGap {
-                    gap: read_gap(row)?,
-                    started_monotonic_ms: None,
-                },
-            ))
-        })?;
-        Ok(rows.collect::<Result<_, _>>()?)
+        Ok(())
     })
 }
 
@@ -100,7 +86,7 @@ pub(super) fn unmeasured_gaps(
     let (kind, id) = scope.key();
     vault.read(DbFile::Journal, |db| {
         let mut query = db.prepare(
-            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min FROM act_unmeasured
+            "SELECT gap_id, start_utc_ms, end_utc_ms, tz_offset_min, end_estimated FROM act_unmeasured
              WHERE scope_kind = ?1 AND scope_id = ?2 AND reason_code = ?3
              ORDER BY start_utc_ms, gap_id",
         )?;
@@ -138,12 +124,20 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
     vault.write(DbFile::Journal, |tx| {
         let mut gaps = tx.prepare_cached(
             "INSERT INTO act_unmeasured (
-                 gap_id, start_utc_ms, end_utc_ms, tz_offset_min, reason_code, scope_kind, scope_id
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-             ON CONFLICT(gap_id) DO UPDATE SET end_utc_ms = excluded.end_utc_ms
+                 gap_id, start_utc_ms, end_utc_ms, tz_offset_min, reason_code, scope_kind, scope_id,
+                 last_seen_utc_ms
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+             ON CONFLICT(gap_id) DO UPDATE SET
+                 end_utc_ms = excluded.end_utc_ms,
+                 last_seen_utc_ms = coalesce(excluded.last_seen_utc_ms, act_unmeasured.last_seen_utc_ms)
              WHERE act_unmeasured.end_utc_ms IS NULL",
         )?;
-        for (scope, gap) in batch.gaps.values() {
+        for GapWrite {
+            scope,
+            gap,
+            last_seen_utc_ms,
+        } in batch.gaps.values()
+        {
             let (kind, id) = scope.key();
             gaps.execute(params![
                 gap.gap_id.as_bytes(),
@@ -153,6 +147,7 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
                 RECORDING_OFF,
                 kind,
                 id,
+                last_seen_utc_ms,
             ])?;
         }
 

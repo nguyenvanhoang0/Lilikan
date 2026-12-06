@@ -86,6 +86,8 @@ pub struct UnmeasuredGap {
     pub start_utc_ms: i64,
     /// Mốc cuối UTC, rỗng khi khoảng chưa khép.
     pub end_utc_ms: Option<i64>,
+    /// Mốc cuối được ước lượng từ dấu vết bền sau khi kho bị ngắt.
+    pub end_estimated: bool,
     /// Độ lệch giờ địa phương khi tắt ghi, tính bằng phút.
     pub tz_offset_min: i32,
 }
@@ -260,13 +262,34 @@ struct Count {
     removed: i64,
 }
 
+struct GapWrite {
+    scope: RecordingScope,
+    gap: UnmeasuredGap,
+    last_seen_utc_ms: Option<i64>,
+}
+
 #[derive(Default)]
 struct Batch {
     seq: i64,
     sessions: BTreeMap<Uuid, Session>,
     spans: BTreeMap<(Uuid, i64), Span>,
     counts: BTreeMap<CountKey, Count>,
-    gaps: BTreeMap<Uuid, (RecordingScope, UnmeasuredGap)>,
+    gaps: BTreeMap<Uuid, GapWrite>,
+}
+
+impl Batch {
+    fn close_gap(&mut self, scope: RecordingScope, open_gap: OpenGap, now_ms: i64) {
+        let mut gap = open_gap.gap;
+        gap.end_utc_ms = Some(open_gap.monotonic_end(now_ms));
+        self.gaps.insert(
+            gap.gap_id,
+            GapWrite {
+                scope,
+                gap,
+                last_seen_utc_ms: None,
+            },
+        );
+    }
 }
 
 struct Writing {
@@ -369,16 +392,14 @@ fn apportioned_ms(start: i64, end: i64, boundary: i64, measured: i64) -> i64 {
 
 struct OpenGap {
     gap: UnmeasuredGap,
-    started_monotonic_ms: Option<i64>,
+    started_monotonic_ms: i64,
 }
 
 impl OpenGap {
-    fn monotonic_end(&self, now_ms: i64) -> Option<i64> {
-        self.started_monotonic_ms.map(|start_ms| {
-            self.gap
-                .start_utc_ms
-                .saturating_add(now_ms.saturating_sub(start_ms).max(0))
-        })
+    fn monotonic_end(&self, now_ms: i64) -> i64 {
+        self.gap
+            .start_utc_ms
+            .saturating_add(now_ms.saturating_sub(self.started_monotonic_ms).max(0))
     }
 }
 
@@ -395,16 +416,18 @@ pub struct SessionRecorder<'a> {
 }
 
 impl<'a> SessionRecorder<'a> {
-    /// Khép các phiên còn mở từ lần chạy trước. Lỗi ghi dùng mã của Vault.
+    /// Khép các phiên và khoảng chưa đo còn mở từ lần mở kho trước.
+    /// Lỗi ghi dùng mã của Vault.
     pub fn open(vault: &'a Vault) -> Result<Self, AppError> {
         storage::close_interrupted_sessions(vault)?;
+        storage::close_interrupted_gaps(vault)?;
         Ok(Self {
             vault,
             last_signal: None,
             last_monotonic_ms: 0,
             usage: None,
             writing: None,
-            open_gaps: storage::open_gaps(vault)?,
+            open_gaps: BTreeMap::new(),
             pending: Batch::default(),
             retry: None,
         })
@@ -414,38 +437,22 @@ impl<'a> SessionRecorder<'a> {
     /// Bên nối vẫn gửi cờ hiệu lực của phạm vi đang hoạt động qua các tín hiệu đo.
     pub fn observe_recording_setting(&mut self, now: Observation, scope: RecordingScope) {
         self.last_monotonic_ms = now.monotonic_ms;
-        let gap = if now.recording_enabled {
-            let Some(open_gap) = self.open_gaps.remove(&scope) else {
-                return;
-            };
-            let mut gap = open_gap.gap;
-            // Chỉ dùng mốc lịch để ước lượng khi khoảng đã mở từ tiến trình trước.
-            gap.end_utc_ms = Some(
-                open_gap
-                    .monotonic_end(now.monotonic_ms)
-                    .unwrap_or_else(|| now.utc_ms.max(gap.start_utc_ms)),
-            );
-            gap
-        } else {
-            if self.open_gaps.contains_key(&scope) {
-                return;
+        if now.recording_enabled {
+            if let Some(open_gap) = self.open_gaps.remove(&scope) {
+                self.pending.close_gap(scope, open_gap, now.monotonic_ms);
             }
-            let gap = UnmeasuredGap {
-                gap_id: Uuid::new_v4(),
-                start_utc_ms: now.utc_ms,
-                end_utc_ms: None,
-                tz_offset_min: now.tz_offset_min,
-            };
-            self.open_gaps.insert(
-                scope,
-                OpenGap {
-                    gap,
-                    started_monotonic_ms: Some(now.monotonic_ms),
+        } else {
+            self.open_gaps.entry(scope).or_insert_with(|| OpenGap {
+                gap: UnmeasuredGap {
+                    gap_id: Uuid::new_v4(),
+                    start_utc_ms: now.utc_ms,
+                    end_utc_ms: None,
+                    end_estimated: false,
+                    tz_offset_min: now.tz_offset_min,
                 },
-            );
-            gap
-        };
-        self.pending.gaps.insert(gap.gap_id, (scope, gap));
+                started_monotonic_ms: now.monotonic_ms,
+            });
+        }
     }
 
     /// Đọc các khoảng đã ghi bền do tắt ghi, kể cả khi kho chưa có phiên.
@@ -552,16 +559,10 @@ impl<'a> SessionRecorder<'a> {
         self.last_signal = None;
         self.end_sessions(EndReason::Boundary(boundary));
         if matches!(boundary, SessionBoundary::Closed) {
-            self.open_gaps.retain(|&scope, open_gap| {
-                // Chỉ khép theo đồng hồ đơn điệu khi mốc đầu thuộc lần mở kho hiện tại.
-                let Some(end_utc_ms) = open_gap.monotonic_end(self.last_monotonic_ms) else {
-                    return true;
-                };
-                let mut gap = open_gap.gap;
-                gap.end_utc_ms = Some(end_utc_ms);
-                self.pending.gaps.insert(gap.gap_id, (scope, gap));
-                false
-            });
+            for (scope, open_gap) in std::mem::take(&mut self.open_gaps) {
+                self.pending
+                    .close_gap(scope, open_gap, self.last_monotonic_ms);
+            }
         }
     }
 
@@ -587,6 +588,18 @@ impl<'a> SessionRecorder<'a> {
         if let Some(batch) = &self.retry {
             storage::write_batch(self.vault, batch)?;
             self.retry = None;
+        }
+        // Chốt mốc của khoảng đang mở ngay cả khi lô không có hoạt động được đo.
+        for (&scope, open_gap) in &self.open_gaps {
+            let gap = open_gap.gap;
+            self.pending.gaps.insert(
+                gap.gap_id,
+                GapWrite {
+                    scope,
+                    gap,
+                    last_seen_utc_ms: Some(open_gap.monotonic_end(self.last_monotonic_ms)),
+                },
+            );
         }
         if self.pending.sessions.is_empty()
             && self.pending.spans.is_empty()
