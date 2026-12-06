@@ -47,7 +47,7 @@ Không nối lõi thật.
 
 ## Bàn giao
 
-- **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B03-vo-app-thu-vien`. Commit mã `6a9a492`.
+- **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B03-vo-app-thu-vien`. Commit mã `1c8456f`.
 - **Lượt duyệt trên bản nháp** (`166243a`, 06/12) không tính là vòng 1 (quyết định của chủ dự án). Bốn mục B03-1..4 đã làm:
 
 | Mục | Đã làm | Bộ thử chứng minh |
@@ -60,7 +60,7 @@ Không nối lõi thật.
 - **Bất biến và ca đỏ trước khi sửa** (phien-code.md §6):
   - B03-1..3: `tests/library.spec.js` chạy trên mã trước khi sửa (giữ bộ thử, cất mã mới): **6 failed** (không thấy thanh điều hướng, Kệ, Dropdown, trang Truyện, trạng thái rỗng/lỗi). Sau khi sửa: 6 passed.
   - B03-4: `node --test src/app/error-messages.test.js` trên `vi.json` cũ: `not ok 1 - every generated error code has an author-facing message` (thiếu 19 khóa). Sau khi sửa: 3/3 đạt.
-- **Kiểm đã chạy** (ở `6a9a492`):
+- **Kiểm đã chạy** (ở `1c8456f`):
   - `cargo fmt --check`: đạt. `cargo clippy` và `cargo test` chạy cho `lilikan-core` (đạt, 234 bộ thử); máy phiên thiếu thư viện GTK nên không dựng được `src-tauri`. PR không đổi mã Rust; CI chạy đủ workspace.
   - `kiem_tra.py`: Đạt 1865 · Lỗi 0. `kiem_hop_dong.py`: Đạt 211 · Lỗi 0. `check_boundaries.py`: Đạt 136 · Lỗi 0. `check_generated_ts.py`: khớp.
   - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 90/90.
