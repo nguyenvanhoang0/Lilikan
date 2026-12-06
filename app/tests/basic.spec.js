@@ -188,6 +188,51 @@ const FOCUSABLE = [
   ["Tabs", '[role="tabpanel"]'],
 ];
 
+// Ép trạng thái :focus-visible qua DevTools rồi đọc viền đã tính. Không dựa vào cửa sổ trình duyệt
+// đang có focus (CI chạy song song nên trang có thể "inactive"); việc Tab tới được kiểm ở bộ thử Tab.
+async function focusRing(page, client, target) {
+  await target.evaluate((element) => element.setAttribute("data-ring", ""));
+  const { root } = await client.send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await client.send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: "[data-ring]",
+  });
+  await client.send("CSS.forcePseudoState", {
+    nodeId,
+    forcedPseudoClasses: ["focus", "focus-visible"],
+  });
+  const ring = await target.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    probe.style.color = "var(--color-bg)";
+    const bg = getComputedStyle(probe).color;
+    probe.style.color = "var(--color-paper)";
+    const paper = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      style: style.outlineStyle,
+      width: parseFloat(style.outlineWidth),
+      color: style.outlineColor,
+      bg,
+      paper,
+    };
+  });
+  await client.send("CSS.forcePseudoState", {
+    nodeId,
+    forcedPseudoClasses: [],
+  });
+  await target.evaluate((element) => element.removeAttribute("data-ring"));
+  return ring;
+}
+
+async function devtools(page) {
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+  return client;
+}
+
 // Nghiệm thu P-B06: vòng focus thấy rõ ở cả 3 chủ đề (viền ≥ 2 px, tương phản ≥ 3 : 1 với nền).
 for (const scheme of ["light", "dark"]) {
   for (const theme of THEMES) {
@@ -200,33 +245,10 @@ for (const scheme of ["light", "dark"]) {
       await page.evaluate((value) => {
         document.documentElement.dataset.chuDe = value;
       }, theme);
+      const client = await devtools(page);
       for (const [name, selector] of FOCUSABLE) {
         const target = entry(page, name).locator(selector).first();
-        // Focus bằng bàn phím để :focus-visible bật như khi người viết bấm Tab.
-        // Tới phần tử bằng phím Tab thật (lùi một bước rồi tiến lại) để :focus-visible chắc chắn bật.
-        await target.focus();
-        await page.keyboard.press("Shift+Tab");
-        await page.keyboard.press("Tab");
-        await expect(target).toBeFocused();
-        const ring = await target.evaluate((element) => {
-          const style = getComputedStyle(element);
-          const probe = document.createElement("span");
-          document.body.append(probe);
-          probe.style.color = "var(--color-bg)";
-          const bg = getComputedStyle(probe).color;
-          probe.style.color = "var(--color-paper)";
-          const paper = getComputedStyle(probe).color;
-          probe.remove();
-          return {
-            visible: element.matches(":focus-visible"),
-            style: style.outlineStyle,
-            width: parseFloat(style.outlineWidth),
-            color: style.outlineColor,
-            bg,
-            paper,
-          };
-        });
-        expect(ring.visible, `${name} ${selector}`).toBe(true);
+        const ring = await focusRing(page, client, target);
         expect(ring.style, `${name} ${selector}`).toBe("solid");
         expect(ring.width).toBeGreaterThanOrEqual(2);
         expect(contrastOf(ring.color, ring.bg)).toBeGreaterThanOrEqual(3);
@@ -241,14 +263,8 @@ test("keeps focus ring and labels in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await openCatalog(page);
   const toggle = entry(page, "Switch").getByRole("switch").first();
-  await toggle.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await expect(toggle).toBeFocused();
-  const outline = await toggle.evaluate(
-    (element) => getComputedStyle(element).outlineStyle,
-  );
-  expect(outline).not.toBe("none");
+  const ring = await focusRing(page, await devtools(page), toggle);
+  expect(ring.style).not.toBe("none");
   await expect(toggle).toContainText("Theo dõi hành trình viết");
 });
 
