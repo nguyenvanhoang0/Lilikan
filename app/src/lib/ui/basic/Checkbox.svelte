@@ -1,5 +1,6 @@
 <!-- Ô chọn bật/tắt một lựa chọn độc lập (phiếu P-B06). Dùng ô gốc của trình duyệt để giữ
-     hành vi bàn phím và chế độ tương phản cao của Windows. -->
+     hành vi bàn phím và chế độ tương phản cao của Windows: chỉ Space bật/tắt, theo vai trò ARIA
+     (quyết định Q3, 06/12). -->
 <script lang="ts">
   interface Props {
     // Nhãn đã dịch bởi nơi gọi qua t().
@@ -15,14 +16,6 @@
     disabled = false,
     onchange,
   }: Props = $props();
-
-  // Nghiệm thu P-B06 cho Space và Enter cùng kích hoạt; ô gốc chỉ nhận Space.
-  function handleKeydown(event: KeyboardEvent) {
-    if (event.key !== "Enter" || disabled) return;
-    event.preventDefault();
-    checked = !checked;
-    onchange?.(checked);
-  }
 </script>
 
 <label class="checkbox">
@@ -31,7 +24,6 @@
     bind:checked
     {disabled}
     onchange={() => onchange?.(checked)}
-    onkeydown={handleKeydown}
   />
   <span>{label}</span>
 </label>

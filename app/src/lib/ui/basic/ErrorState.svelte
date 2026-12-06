@@ -1,6 +1,7 @@
 <!-- Trạng thái lỗi (phiếu P-B06): nhận một AppError, hiện theo `hien` của mã trong loi.toml.
      Giá trị ngoài danh mục coi là `internal.bug` (MHT-03), xác thực bằng bộ kiểm sinh sẵn ở bridge.
-     `dialog` thuộc lớp phủ (P-B07): đến khi có hộp thoại, mức này hiện như `banner` để lỗi luôn thấy được. -->
+     `dialog` thuộc lớp phủ (P-B07): thành phần hiện tạm như `banner` để lỗi luôn thấy được; ráp với
+     hộp thoại ở nơi dùng (P-B03, P-B05; quyết định Q2 06/12). -->
 <script lang="ts">
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
@@ -12,7 +13,7 @@
   interface Props {
     // Giá trị lỗi nhận từ bridge; kiểm lại ở đây vì thành phần không tin nơi gọi.
     error: unknown;
-    // Câu báo theo ngữ cảnh, đã dịch (ví dụ "Chưa lưu được."); bỏ trống dùng câu chung.
+    // Câu báo theo ngữ cảnh, đã dịch (ví dụ "Chưa lưu được."); bỏ trống dùng câu theo mã `loi.<code>`.
     message?: string;
     // Có `retry` của mã và nơi gọi cho phép thì hiện "Thử lại".
     onretry?: () => void;
@@ -33,7 +34,14 @@
   const presentation = $derived(
     ERROR_CATALOG[shown.code as keyof typeof ERROR_CATALOG].presentation,
   );
-  const text = $derived(message ?? t("ui.basic.error_state.message"));
+  // Câu mặc định theo khóa `loi.<code>` (Hợp đồng giao tiếp §4, quyết định Q2 06/12); mã chưa có câu
+  // thì dùng câu chung thay vì hiện khóa thô cho tác giả.
+  const defaultText = $derived.by(() => {
+    const key = `loi.${shown.code}`;
+    const text = t(key);
+    return text === key ? t("ui.basic.error_state.message") : text;
+  });
+  const text = $derived(message ?? defaultText);
   const canRetry = $derived(shown.retry && onretry !== undefined);
 </script>
 

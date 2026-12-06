@@ -58,7 +58,8 @@ test("tabs through every basic component", async ({ page }) => {
   // Danh sách và nhóm tab mỗi thứ một điểm dừng; nội dung tab thêm một.
   expect(stops("SelectableList")).toBe(1);
   expect(stops("Switch")).toBe(2);
-  expect(stops("Tabs")).toBe(2);
+  // Tab đang chọn, nội dung tab, nút đóng của catalog.
+  expect(stops("Tabs")).toBe(3);
   expect(stops("TextField")).toBe(3);
   expect(visited).not.toContain("LoadingState");
   expect(visited).not.toContain("Spinner");
@@ -147,7 +148,10 @@ test("activates components with Space and Enter", async ({ page }) => {
   await box.focus();
   await page.keyboard.press("Space");
   await expect(box).toBeChecked();
+  // Quyết định Q3 (06/12): ô chọn theo vai trò ARIA chỉ nhận Space, Enter không đổi.
   await page.keyboard.press("Enter");
+  await expect(box).toBeChecked();
+  await page.keyboard.press("Space");
   await expect(box).not.toBeChecked();
 
   const options = entry(page, "SelectableList").getByRole("option");
@@ -188,17 +192,41 @@ const FOCUSABLE = [
   ["Tabs", '[role="tabpanel"]'],
 ];
 
-// Ép trạng thái :focus-visible qua DevTools rồi đọc viền đã tính. Không dựa vào cửa sổ trình duyệt
+// Đo viền của phần tử ở trạng thái :focus-visible ép qua DevTools, không dựa vào cửa sổ trình duyệt
 // đang có focus (CI chạy song song nên trang có thể "inactive"); việc Tab tới được kiểm ở bộ thử Tab.
+// Hồi quy B06-1: mỗi lần thử tìm lại phần tử đang hiển thị qua locator và đánh dấu mới, không giữ
+// ID DevTools cũ; số đo đọc trên chính phần tử đã ép, phần tử bị thay giữa chừng thì đo lại.
+const MEASURE = `function () {
+  const style = getComputedStyle(this);
+  const ring = {
+    style: style.outlineStyle,
+    width: parseFloat(style.outlineWidth),
+    color: style.outlineColor,
+  };
+  const probe = document.createElement("span");
+  document.body.append(probe);
+  probe.style.color = "var(--color-bg)";
+  const bg = getComputedStyle(probe).color;
+  probe.style.color = "var(--color-paper)";
+  const paper = getComputedStyle(probe).color;
+  probe.remove();
+  this.removeAttribute("data-ring");
+  return { ...ring, bg, paper, connected: this.isConnected };
+}`;
+
 async function focusRing(page, client, target) {
-  await target.evaluate((element) => element.setAttribute("data-ring", ""));
-  // Nút DevTools có thể cũ khi trang vừa dựng lại: lấy lại cây và thử thêm, tối đa ba lần.
-  let nodeId = 0;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  const ATTEMPTS = 3;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+    const mark = `ring-${attempt}`;
+    let nodeId = 0;
     try {
+      await target.evaluate(
+        (element, value) => element.setAttribute("data-ring", value),
+        mark,
+      );
       await client.send("DOM.getDocument", { depth: 0 });
       const { result } = await client.send("Runtime.evaluate", {
-        expression: 'document.querySelector("[data-ring]")',
+        expression: `document.querySelector('[data-ring="${mark}"]')`,
       });
       ({ nodeId } = await client.send("DOM.requestNode", {
         objectId: result.objectId,
@@ -207,34 +235,23 @@ async function focusRing(page, client, target) {
         nodeId,
         forcedPseudoClasses: ["focus", "focus-visible"],
       });
-      break;
+      const { result: measured } = await client.send("Runtime.callFunctionOn", {
+        objectId: result.objectId,
+        functionDeclaration: MEASURE,
+        returnByValue: true,
+      });
+      if (measured.value.connected) return measured.value;
     } catch (error) {
-      if (attempt === 2) throw error;
+      if (attempt === ATTEMPTS) throw error;
+    } finally {
+      // Phần tử đã bị thay thì trạng thái ép mất cùng nó: lỗi dọn ở đây không ảnh hưởng số đo.
+      if (nodeId !== 0)
+        await client
+          .send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] })
+          .catch(() => {});
     }
   }
-  const ring = await target.evaluate((element) => {
-    const style = getComputedStyle(element);
-    const probe = document.createElement("span");
-    document.body.append(probe);
-    probe.style.color = "var(--color-bg)";
-    const bg = getComputedStyle(probe).color;
-    probe.style.color = "var(--color-paper)";
-    const paper = getComputedStyle(probe).color;
-    probe.remove();
-    return {
-      style: style.outlineStyle,
-      width: parseFloat(style.outlineWidth),
-      color: style.outlineColor,
-      bg,
-      paper,
-    };
-  });
-  await client.send("CSS.forcePseudoState", {
-    nodeId,
-    forcedPseudoClasses: [],
-  });
-  await target.evaluate((element) => element.removeAttribute("data-ring"));
-  return ring;
+  throw new Error("focus ring target re-rendered on every attempt");
 }
 
 async function devtools(page) {
@@ -279,8 +296,10 @@ test("keeps focus ring and labels in forced colors", async ({ page }) => {
   await expect(toggle).toContainText("Theo dõi hành trình viết");
 });
 
-// Nghiệm thu P-B06: trạng thái lỗi nhận một AppError và hiện theo `hien` trong loi.toml.
-test("shows each AppError by its presentation in loi.toml", async ({
+// Nghiệm thu P-B06 và quyết định Q2 (06/12): nhận một AppError, hiện theo `hien` của loi.toml,
+// câu mặc định theo khóa `loi.<code>` (Hợp đồng giao tiếp §4), nơi gọi ghi đè bằng câu theo ngữ cảnh.
+// Mức `dialog` chưa có hộp thoại (P-B07): tạm hiện thành cảnh báo dạng banner.
+test("routes each AppError by loi.toml, dialog as a temporary banner", async ({
   page,
 }) => {
   await openCatalog(page);
@@ -290,7 +309,7 @@ test("shows each AppError by its presentation in loi.toml", async ({
     "input.invalid",
     "vault.read_only",
     "db.busy",
-    "io.unreadable",
+    "vault.not_found",
   ]) {
     await expect(
       sample(code).locator("[data-presentation]"),
@@ -308,8 +327,13 @@ test("shows each AppError by its presentation in loi.toml", async ({
     ),
   ).toEqual(new Set(["inline", "banner", "toast", "dialog"]));
 
+  // Câu mặc định lấy từ khóa loi.<code>.
   await expect(sample("input.invalid").getByRole("alert")).toHaveText(
-    "Không làm được việc vừa rồi.",
+    "Thông tin kiểm tra kho không hợp lệ.",
+  );
+  // Câu theo ngữ cảnh của nơi gọi thắng câu mặc định.
+  await expect(sample("vault.read_only").getByRole("alert")).toContainText(
+    "Kho đang mở chỉ đọc.",
   );
   // Thử lại chỉ hiện khi mã cho phép thử lại (db.busy có retry = true).
   await expect(sample("db.busy").getByRole("status")).toContainText(
@@ -324,13 +348,19 @@ test("shows each AppError by its presentation in loi.toml", async ({
   await expect(
     sample("vault.read_only").getByRole("button", { name: "Xem chi tiết" }),
   ).toBeVisible();
-  // Mức dialog chưa có hộp thoại (P-B07): vẫn hiện thành cảnh báo thấy được.
-  await expect(sample("io.unreadable").getByRole("alert")).toBeVisible();
+  // Mức dialog: một cảnh báo thấy được, chưa có hộp thoại.
+  await expect(sample("vault.not_found").getByRole("alert")).toContainText(
+    "Không tìm thấy thư mục kho.",
+  );
+  await expect(sample("vault.not_found").getByRole("dialog")).toHaveCount(0);
 
   // MHT-03: mã ngoài danh mục coi là internal.bug, không tin cờ retry của giá trị lạ.
   await expect(
     sample("outside").locator("[data-presentation]"),
   ).toHaveAttribute("data-presentation", PRESENTATION["internal.bug"]);
+  await expect(sample("outside").getByRole("alert")).toContainText(
+    "Đã xảy ra lỗi khi gọi lệnh kiểm tra kho.",
+  );
   await expect(
     sample("outside").getByRole("button", { name: "Thử lại" }),
   ).toHaveCount(0);
@@ -378,4 +408,87 @@ test("fits basic components in a narrow window", async ({ page }) => {
     );
     expect(overflow, name).toBeLessThanOrEqual(0);
   }
+});
+
+// Hồi quy B06-1: catalog dựng lại giữa lúc đo (Vite cập nhật nóng khi bộ thử khác tạo tệp catalog).
+// Bất biến: đo đúng phần tử đang hiển thị; phần tử bị thay giữa chừng không làm hỏng phép đo
+// hay bước dọn; số đo lấy từ đúng phần tử đã ép trạng thái.
+test("measures the focus ring when the catalog re-renders mid-measure", async ({
+  page,
+}) => {
+  await openCatalog(page);
+  // Lần đầu trang đọc kiểu đã tính của nút, thay nút bằng bản sao như khi Svelte dựng lại.
+  await page.evaluate((selector) => {
+    const original = window.getComputedStyle;
+    let replaced = false;
+    window.getComputedStyle = (element, pseudo) => {
+      const style = original.call(window, element, pseudo);
+      if (
+        !replaced &&
+        element instanceof Element &&
+        element.matches(selector)
+      ) {
+        replaced = true;
+        element.replaceWith(element.cloneNode(true));
+      }
+      return style;
+    };
+  }, '[data-catalog-entry="Button"] button');
+  const ring = await focusRing(
+    page,
+    await devtools(page),
+    entry(page, "Button").locator("button").first(),
+  );
+  expect(ring.style).toBe("solid");
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+});
+
+// Quyết định Q4 (06/12): tab đang chọn biến mất thì Tabs chọn tab kề (bên phải, hết thì bên trái),
+// cập nhật bind:selected và chuyển focus nếu focus đang trong Tabs.
+test("selects the neighbour tab when the selected tab is closed", async ({
+  page,
+}) => {
+  await openCatalog(page);
+  const tabs = entry(page, "Tabs").getByRole("tab");
+  const bound = page.getByTestId("tabs-selected");
+  await tabs.nth(0).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(bound).toHaveText("Đang chọn: wiki");
+  // Đóng khi focus ở trong Tabs: chọn tab bên phải và focus theo.
+  await page.keyboard.press("Delete");
+  await expect(tabs).toHaveCount(2);
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(bound).toHaveText("Đang chọn: long");
+  await expect(entry(page, "Tabs").getByRole("tabpanel")).toContainText(
+    "Nhãn tab dài",
+  );
+  // Tab cuối đóng khi focus ở ngoài: chọn tab bên trái, focus ở nguyên chỗ.
+  const close = entry(page, "Tabs").getByRole("button", {
+    name: "Đóng tab đang chọn",
+  });
+  await close.click();
+  await expect(tabs).toHaveCount(1);
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await expect(bound).toHaveText("Đang chọn: chapter");
+  await expect(close).toBeFocused();
+});
+
+// Quyết định Q4: hết tab thì không có tabpanel và không còn điểm dừng Tab nào trong Tabs.
+test("leaves no tab panel or tab stop when every tab is closed", async ({
+  page,
+}) => {
+  await openCatalog(page);
+  const close = entry(page, "Tabs").getByRole("button", {
+    name: "Đóng tab đang chọn",
+  });
+  for (let count = 0; count < 3; count += 1) await close.click();
+  await expect(entry(page, "Tabs").getByRole("tab")).toHaveCount(0);
+  await expect(entry(page, "Tabs").getByRole("tabpanel")).toHaveCount(0);
+  await expect(
+    entry(page, "Tabs").locator(
+      '[role="tablist"] [tabindex], [role="tabpanel"]',
+    ),
+  ).toHaveCount(0);
+  await expect(page.getByTestId("tabs-selected")).toHaveText("Đang chọn:");
 });

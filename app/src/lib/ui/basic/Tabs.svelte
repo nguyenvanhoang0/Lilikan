@@ -1,5 +1,6 @@
 <!-- Tab (phiếu P-B06; L3 §6 cho nhãn): mũi tên trái/phải, Home, End đổi tab ngay; Tab đi từ tab
-     đang chọn vào nội dung. Nhãn dài cắt bớt, chú giải hiện đủ tên. -->
+     đang chọn vào nội dung. Nhãn dài cắt bớt, chú giải hiện đủ tên. Tab đang chọn biến mất thì tự
+     chọn tab kề (quyết định Q4, 06/12). -->
 <script lang="ts">
   import type { TabItem } from "./types";
   import { tick, type Snippet } from "svelte";
@@ -24,14 +25,34 @@
   }: Props = $props();
 
   const id = $props.id();
+  let root: HTMLDivElement;
   let buttons: HTMLElement[] = $state([]);
 
-  const current = $derived(
-    Math.max(
-      0,
-      tabs.findIndex((tab) => tab.id === selected),
-    ),
-  );
+  // Chỉ số của tab đang chọn; -1 khi không còn tab nào hoặc ID chọn chưa có trong danh sách.
+  const current = $derived(tabs.findIndex((tab) => tab.id === selected));
+  // Chỗ của tab đang chọn ở lần vẽ trước, để biết tab kề khi nó biến mất.
+  let lastIndex = 0;
+  $effect(() => {
+    if (current >= 0) lastIndex = current;
+  });
+
+  // Quyết định Q4 (06/12): tab đang chọn biến mất (đóng, lọc) thì chọn tab kề: tab đứng vào chỗ đó
+  // (bên phải), hết thì tab cuối (bên trái); cập nhật bind:selected và chuyển focus nếu focus đang
+  // trong Tabs. Chạy trước khi DOM đổi để còn đọc được focus trên nút sắp bị bỏ.
+  $effect.pre(() => {
+    if (current >= 0) return;
+    if (tabs.length === 0) {
+      if (selected !== "") selected = "";
+      return;
+    }
+    const hadFocus = root?.contains(root.ownerDocument.activeElement) ?? false;
+    const next = Math.min(lastIndex, tabs.length - 1);
+    const tab = tabs[next];
+    if (tab === undefined) return;
+    selected = tab.id;
+    onselect?.(tab.id);
+    if (hadFocus) void tick().then(() => buttons[next]?.focus());
+  });
 
   function choose(index: number) {
     const tab = tabs[index];
@@ -50,7 +71,7 @@
   }
 </script>
 
-<div class="tabs">
+<div class="tabs" bind:this={root}>
   <div class="tablist" role="tablist" aria-label={label}>
     {#each tabs as tab, index (tab.id)}
       <button
@@ -70,15 +91,18 @@
       </button>
     {/each}
   </div>
-  <div
-    class="panel"
-    role="tabpanel"
-    id={`${id}-panel`}
-    aria-labelledby={`${id}-tab-${tabs[current]?.id ?? ""}`}
-    tabindex="0"
-  >
-    {@render panel(tabs[current]?.id ?? "")}
-  </div>
+  <!-- Hết tab: không có tabpanel, không còn điểm dừng Tab (quyết định Q4). -->
+  {#if current >= 0}
+    <div
+      class="panel"
+      role="tabpanel"
+      id={`${id}-panel`}
+      aria-labelledby={`${id}-tab-${selected}`}
+      tabindex="0"
+    >
+      {@render panel(selected)}
+    </div>
+  {/if}
 </div>
 
 <style>
