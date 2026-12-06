@@ -77,7 +77,8 @@ impl Vault {
     /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng năm tệp SQLite.
     /// Các lượt mở cùng đường dẫn trong tiến trình dùng chung kho và hàng ghi.
     /// Giữ các tệp đã dựng nếu migration lỗi. Trả `internal.bug` nếu sai
-    /// checksum, hoặc `vault.format_newer` nếu có migration lạ trong sổ.
+    /// checksum, `vault.format_newer` nếu có migration lạ trong sổ hoặc
+    /// `io.unreadable` nếu tệp không thuộc định dạng kho.
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
         let directory = absolute(directory.as_ref())?;
         fs::create_dir_all(&directory).map_err(|error| {
@@ -227,9 +228,27 @@ fn configure_connection(conn: &Connection, file: DbFile) -> Result<(), AppError>
 }
 
 fn validate_file(conn: &Connection, file: DbFile) -> Result<(), AppError> {
-    let application_id: i32 = conn.pragma_query_value(None, "application_id", |row| row.get(0))?;
+    let application_id: i32 = conn
+        .pragma_query_value(None, "application_id", |row| row.get(0))
+        .map_err(|error| {
+            // MHT-02: journal rollback còn dở thuộc tệp ngoài miền.
+            if error
+                .sqlite_error()
+                .is_some_and(|error| error.extended_code == ffi::SQLITE_READONLY_ROLLBACK)
+            {
+                return AppError::new("io.unreadable")
+                    .with_detail(format!("{}: {error}", file.name()));
+            }
+            AppError::from(error)
+        })?;
     if application_id == file.application_id() {
-        return Ok(());
+        // Thiết kế SQLite §3: ID đúng chưa đủ để cho phép đổi chế độ journal.
+        let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
+        if mode.eq_ignore_ascii_case("wal") {
+            return Ok(());
+        }
+        return Err(AppError::new("io.unreadable")
+            .with_detail(format!("{}: journal_mode={mode}", file.name())));
     }
     // Thiết kế SQLite §3: nếu migration đầu rollback thì cả ID lẫn schema đều rỗng.
     if application_id == 0 {
