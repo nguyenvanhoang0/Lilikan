@@ -38,7 +38,7 @@ Không đổi.
 ## Nghiệm thu
 
 - [x] `pnpm test --workers=2` đạt 10 lần liền trên Linux
-- [ ] Job Giao diện Windows của CI đạt 3 lần chạy lại liền
+- [x] Job Giao diện Windows của CI đạt 3 lần chạy lại liền
 - [x] Không còn tệp tạm trong `app/src/` sau khi bộ thử chạy xong hoặc bị ngắt
 
 ## Không làm
@@ -64,15 +64,25 @@ Người làm: Claude. Commit `cbe5ff0` (mã), nhận phiếu ở commit đầu 
 - `pnpm run check` (0 lỗi), `pnpm run lint`, `pnpm run format:check`: đạt.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`: đạt.
 - `kiem_tra.py` 1864 đạt, `kiem_hop_dong.py` 211 đạt, `check_boundaries.py` 112 đạt, `check_generated_ts.py` đạt.
-- Chưa kiểm: job Giao diện Windows của CI 3 lần chạy lại liền (Nghiệm thu 2), chờ CI của PR. Liên kết `junction` trên Windows chưa chạy thử cục bộ.
+- Nghiệm thu 2 (B08-1, duyệt vòng 1): chủ dự án chạy lại job Giao diện (windows-latest) ba lần liên tiếp trên head `26bec2a`, cả ba đạt. Tính cả lượt đầu, job Windows đạt 4/4 lần trên head này. Liên kết `junction` vì vậy đã chạy trên Windows trong CI.
+
+  | Lượt | Kết quả | Lần chạy |
+  |---|---|---|
+  | 1 | success | [attempt 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47626865368/attempts/2) |
+  | 2 | success | [attempt 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47626865368/attempts/3) |
+  | 3 | success | [attempt 4](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47626865368/attempts/4) |
 
 **Câu hỏi cho chủ dự án**
 
-- Q1 · Cách cô lập. Phiếu gợi ý dự án Playwright riêng hoặc chạy nối tiếp; cả hai cần `projects`, mà `--browser=chromium` trong CI (P-C06) không cho dùng cùng `projects`. Đã chọn máy chủ Vite riêng trên bản sao ngoài `app/`, không đổi CI. Nếu muốn dùng `projects` thì cần phiếu làn C bỏ `--browser` và đặt `browserName` trong cấu hình.
-- Q2 · Bản sao còn lại sau khi ngắt. Ctrl+C hoặc tiến trình bị giết giữa ca tạo tệp để lại `lilikan-catalog-*` trong thư mục tạm của hệ điều hành (ngoài `app/`, có liên kết `node_modules`). Nghiệm thu chỉ nói `app/src/`, nên không thêm cơ chế dọn ở lượt sau. Cần dọn thì chốt nơi và cách.
+- Q1 · Cách cô lập. Khai `projects` (dự án riêng, hoặc chạy nối tiếp qua `dependencies`/`teardown`) không dùng được cùng `--browser=chromium` của CI (P-C06). Chạy nối tiếp bằng hai lượt Playwright (lọc ca probe khỏi bộ chính rồi chạy riêng) thì không cần `projects`, nhưng phải đổi lệnh `pnpm test` hoặc CI, cả hai nằm ngoài phạm vi sửa. Đã chọn máy chủ Vite riêng trên bản sao ngoài `app/`, nằm trong phạm vi phiếu.
+- Q2 · Bản sao còn lại sau khi ngắt. Ctrl+C hoặc tiến trình bị giết giữa ca tạo tệp để lại `lilikan-catalog-*` trong thư mục tạm của hệ điều hành (ngoài `app/`, có liên kết `node_modules`). **Chủ dự án chốt 06/12:** giữ như hiện tại; bản sao trong thư mục tạm của hệ điều hành nằm ngoài miền, không thêm xử lý tín hiệu.
 - Q3 · Hồi quy B02-1 nay chạy trên bản sao. Ca vẫn kiểm helper chỉ xóa thư mục nó tạo, nhưng không còn chạm `catalog-probe/` thật trong `app/src/lib/ui/`. Đã chọn giữ ca trên bản sao vì ghi vào `src/` là đúng điều phiếu này bỏ.
 
-**Còn mở:** Nghiệm thu 2 (CI Windows 3 lần liền) chờ CI. Ca focus của P-B06 không sửa ở đây (Không làm).
+**Kiểm sau rebase lên `main` `e65deab`** (đã có `basic.spec.js` của P-B06): `pnpm test --workers=2` 3 lần liền, mỗi lần 61/61; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `kiem_tra.py` 1865 đạt, `kiem_hop_dong.py` 211 đạt, `check_boundaries.py` 126 đạt, `check_generated_ts.py`, `pnpm run check`, `lint`, `format:check`, `git diff --check`: đạt.
+
+**Duyệt vòng 1** ([PR #53](https://github.com/nguyenvanhoang0/Lilikan/pull/53)): B08-1 đã đóng bằng bảng chạy lại ở trên. Nên sửa về câu mô tả giới hạn công cụ đã sửa ở Q1. Nên sửa về tự động hóa ca ngắt tiến trình chuyển sang phiếu TL dọn dẹp theo quyết định của chủ dự án.
+
+**Còn mở:** ca tự động kiểm `app/src/` sạch khi tiến trình bị ngắt (phiếu TL dọn dẹp). Ca focus của P-B06 không sửa ở đây (Không làm).
 
 **Phiếu kế:** không có phiếu nào chờ P-B08; P-B06 có thể bỏ ghi chú chạy lại job khi ca `.catalog` hỏng.
 
