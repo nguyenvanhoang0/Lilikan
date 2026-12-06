@@ -1,6 +1,6 @@
 # P-A12 · Chương mới có Doc trống trong cùng giao dịch
 
-- **Làn** A · **Bước** S2 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** S · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-C02](P-C02-cau-hinh-theo-pham-vi.md) · **Mở khóa** [P-B05](P-B05-dau-luong-viet.md)
 
 ## Mục tiêu
