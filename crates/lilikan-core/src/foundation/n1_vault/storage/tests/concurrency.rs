@@ -6,14 +6,17 @@ use std::time::{Duration, Instant};
 
 use rusqlite::{Connection, TransactionBehavior};
 
-use super::{AppError, DbFile, TempDir, Vault, insert_usage_row, usage_row_count};
+use super::{
+    AppError, DbFile, TempDir, Vault, create_test_write_table, insert_test_row, test_row_count,
+};
 
 // Nghiệm thu P-A07: các lần ghi đồng thời lần lượt commit và trả đúng kết quả.
 #[test]
 fn serializes_concurrent_writes() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
-    vault.write(DbFile::Usage, insert_usage_row).unwrap();
+    create_test_write_table(&vault);
+    vault.write(DbFile::Workspace, insert_test_row).unwrap();
 
     const WRITERS: usize = 8;
     let start = Barrier::new(WRITERS);
@@ -25,14 +28,14 @@ fn serializes_concurrent_writes() {
                     // Closure mượn dữ liệu và trả kết quả không Send như chữ ký P-A01 cho phép.
                     let increment = Rc::new(1);
                     let result = vault
-                        .write(DbFile::Usage, |tx| {
-                            let opened: i64 = tx.query_row(
-                                "UPDATE usage_feature_daily SET opened = opened + ?1
-                                 RETURNING opened",
+                        .write(DbFile::Workspace, |tx| {
+                            let value: i64 = tx.query_row(
+                                "UPDATE test_writes SET value = value + ?1
+                                 RETURNING value",
                                 [*increment],
                                 |row| row.get(0),
                             )?;
-                            Ok(Rc::new(opened))
+                            Ok(Rc::new(value))
                         })
                         .unwrap();
                     *result
@@ -126,6 +129,7 @@ fn waiting_writer_commits_after_rollback_or_panic() {
     for panics in [false, true] {
         let directory = TempDir::new();
         let vault = Vault::open(&directory.0).unwrap();
+        create_test_write_table(&vault);
         let (started, writing) = mpsc::channel();
         let (finish, release) = mpsc::channel();
         let (requested, requesting) = mpsc::channel();
@@ -135,8 +139,8 @@ fn waiting_writer_commits_after_rollback_or_panic() {
             let first_vault = &vault;
             let first = scope.spawn(move || {
                 catch_unwind(AssertUnwindSafe(|| {
-                    first_vault.write(DbFile::Usage, |tx| {
-                        insert_usage_row(tx)?;
+                    first_vault.write(DbFile::Workspace, |tx| {
+                        insert_test_row(tx)?;
                         started.send(()).unwrap();
                         release.recv_timeout(WAIT).unwrap();
                         assert!(!panics, "interrupted writer");
@@ -149,13 +153,13 @@ fn waiting_writer_commits_after_rollback_or_panic() {
             let second_vault = &vault;
             let second = scope.spawn(move || {
                 requested.send(()).unwrap();
-                second_vault.write(DbFile::Usage, |tx| {
+                second_vault.write(DbFile::Workspace, |tx| {
                     let count: i64 =
-                        tx.query_row("SELECT COUNT(*) FROM usage_feature_daily", [], |row| {
+                        tx.query_row("SELECT COUNT(*) FROM test_writes", [], |row| {
                             row.get(0)
                         })?;
                     observed.send(count).unwrap();
-                    insert_usage_row(tx)
+                    insert_test_row(tx)
                 })
             });
             requesting.recv_timeout(WAIT).unwrap();
@@ -173,7 +177,7 @@ fn waiting_writer_commits_after_rollback_or_panic() {
             assert_eq!(reading.recv_timeout(WAIT), Ok(0));
         });
 
-        assert_eq!(usage_row_count(&vault), 1);
+        assert_eq!(test_row_count(&vault), 1);
     }
 }
 
@@ -201,11 +205,12 @@ fn alias_and_real_path_use_the_same_vault_for_reads_and_writes() {
 
     let first = Vault::open(&alias).unwrap();
     let second = Vault::open(&second_path).unwrap();
-    for (vault, opened) in [(&first, 11), (&second, 22)] {
+    for (vault, value) in [(&first, 11), (&second, 22)] {
+        create_test_write_table(vault);
         vault
-            .write(DbFile::Usage, |tx| {
-                insert_usage_row(tx)?;
-                tx.execute("UPDATE usage_feature_daily SET opened = ?1", [opened])?;
+            .write(DbFile::Workspace, |tx| {
+                insert_test_row(tx)?;
+                tx.execute("UPDATE test_writes SET value = ?1", [value])?;
                 Ok(())
             })
             .unwrap();
@@ -219,26 +224,24 @@ fn alias_and_real_path_use_the_same_vault_for_reads_and_writes() {
 
     let reopened = Vault::open(&first_path).unwrap();
     assert!(Arc::ptr_eq(&first.storage, &reopened.storage));
-    let read_opened = |vault: &Vault| {
+    let read_value = |vault: &Vault| {
         vault
-            .read(DbFile::Usage, |conn| {
-                Ok(
-                    conn.query_row("SELECT opened FROM usage_feature_daily", [], |row| {
-                        row.get::<_, i64>(0)
-                    })?,
-                )
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row("SELECT value FROM test_writes", [], |row| {
+                    row.get::<_, i64>(0)
+                })?)
             })
             .unwrap()
     };
-    assert_eq!(read_opened(&reopened), 11);
+    assert_eq!(read_value(&reopened), 11);
     reopened
-        .write(DbFile::Usage, |tx| {
-            tx.execute("UPDATE usage_feature_daily SET opened = opened + 1", [])?;
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE test_writes SET value = value + 1", [])?;
             Ok(())
         })
         .unwrap();
-    assert_eq!(read_opened(&reopened), 12);
-    assert_eq!(read_opened(&second), 22);
+    assert_eq!(read_value(&reopened), 12);
+    assert_eq!(read_value(&second), 22);
 }
 
 // Nghiệm thu P-A07, MHT-05: đóng hết lượt mở thì lần sau dựng đối tượng mới.
@@ -246,9 +249,10 @@ fn alias_and_real_path_use_the_same_vault_for_reads_and_writes() {
 fn opens_a_new_storage_after_the_last_handle_closes() {
     let directory = TempDir::new();
     let first = Vault::open(&directory.0).unwrap();
+    create_test_write_table(&first);
     let second = Vault::open(&directory.0).unwrap();
     let storage = Arc::downgrade(&first.storage);
-    first.write(DbFile::Usage, insert_usage_row).unwrap();
+    first.write(DbFile::Workspace, insert_test_row).unwrap();
 
     drop(first);
     assert!(storage.upgrade().is_some());
@@ -257,7 +261,7 @@ fn opens_a_new_storage_after_the_last_handle_closes() {
 
     let reopened = Vault::open(&directory.0).unwrap();
     assert!(!storage.ptr_eq(&Arc::downgrade(&reopened.storage)));
-    assert_eq!(usage_row_count(&reopened), 1);
+    assert_eq!(test_row_count(&reopened), 1);
 }
 
 // Nghiệm thu P-A07: hai lượt đọc thấy dữ liệu đã commit khi giao dịch ghi còn mở.
@@ -266,14 +270,15 @@ fn readers_run_in_parallel_with_open_write() {
     const WAIT: Duration = Duration::from_secs(5);
     let directory = TempDir::new();
     let vault = &Vault::open(&directory.0).unwrap();
+    create_test_write_table(vault);
 
     thread::scope(|scope| {
         let (write_started, writing) = mpsc::channel();
         let (finish_write, write_finished) = mpsc::channel();
         let writer = scope.spawn(move || {
             vault
-                .write(DbFile::Usage, |tx| {
-                    insert_usage_row(tx)?;
+                .write(DbFile::Workspace, |tx| {
+                    insert_test_row(tx)?;
                     write_started.send(()).unwrap();
                     write_finished.recv_timeout(WAIT).unwrap();
                     Ok(())
@@ -286,11 +291,9 @@ fn readers_run_in_parallel_with_open_write() {
         let (finish_read, read_finished) = mpsc::channel();
         let reader = scope.spawn(move || {
             vault
-                .read(DbFile::Usage, |conn| {
+                .read(DbFile::Workspace, |conn| {
                     let count: i64 =
-                        conn.query_row("SELECT COUNT(*) FROM usage_feature_daily", [], |row| {
-                            row.get(0)
-                        })?;
+                        conn.query_row("SELECT COUNT(*) FROM test_writes", [], |row| row.get(0))?;
                     read_started.send(count).unwrap();
                     read_finished.recv_timeout(WAIT).unwrap();
                     Ok(())
@@ -298,14 +301,14 @@ fn readers_run_in_parallel_with_open_write() {
                 .unwrap();
         });
         assert_eq!(reading.recv_timeout(WAIT).unwrap(), 0);
-        assert_eq!(usage_row_count(vault), 0);
+        assert_eq!(test_row_count(vault), 0);
         finish_read.send(()).unwrap();
         reader.join().unwrap();
         finish_write.send(()).unwrap();
         writer.join().unwrap();
     });
 
-    assert_eq!(usage_row_count(vault), 1);
+    assert_eq!(test_row_count(vault), 1);
 }
 
 // Nghiệm thu P-A07, Q2: hai câu SQL trong cùng lượt đọc giữ một mốc dù có commit xen giữa.
@@ -313,20 +316,21 @@ fn readers_run_in_parallel_with_open_write() {
 fn read_keeps_one_snapshot_across_a_commit() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
+    create_test_write_table(&vault);
 
     let counts = vault
-        .read(DbFile::Usage, |conn| {
+        .read(DbFile::Workspace, |conn| {
             let count_rows = || {
-                conn.query_row("SELECT COUNT(*) FROM usage_feature_daily", [], |row| {
+                conn.query_row("SELECT COUNT(*) FROM test_writes", [], |row| {
                     row.get::<_, i64>(0)
                 })
             };
             let before = count_rows()?;
-            vault.write(DbFile::Usage, insert_usage_row)?;
+            vault.write(DbFile::Workspace, insert_test_row)?;
             Ok((before, count_rows()?))
         })
         .unwrap();
 
     assert_eq!(counts, (0, 0));
-    assert_eq!(usage_row_count(&vault), 1);
+    assert_eq!(test_row_count(&vault), 1);
 }

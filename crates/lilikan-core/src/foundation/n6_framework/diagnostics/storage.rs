@@ -6,18 +6,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
-use sha2::{Digest, Sha256};
+use rusqlite::{Connection, TransactionBehavior, params};
 use uuid::Uuid;
 
 use super::{Event, ReadyMark, ResumeSample, RunStart, millis};
 use crate::common::error::AppError;
+use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
 
-const FILE_NAME: &str = "diagnostics.sqlite3";
-const MIGRATION: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../docs/phat-trien/sqlite/diagnostics/0001_n6_chan_doan.sql"
-));
 const DEFAULTS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
@@ -78,7 +73,7 @@ pub(super) fn record(
     }
     let limits = limits()?;
     let opened_utc_ms = utc_ms(started.utc_ms);
-    let mut conn = open(directory, &limits, opened_utc_ms)?;
+    let mut conn = open(directory, &limits)?;
     prune(
         &mut conn,
         opened_utc_ms.saturating_sub(limits.retention_ms),
@@ -127,25 +122,10 @@ pub(super) fn record(
     Ok(())
 }
 
-fn open(directory: &Path, limits: &Limits, now: i64) -> Result<Connection, AppError> {
-    let path = directory.join(FILE_NAME);
-    if path.try_exists()? {
-        let read = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        validate(&read)?;
-    }
-    std::fs::create_dir_all(directory)?;
-    let mut conn = Connection::open(path)?;
-    validate(&conn)?;
-    // Tệp tùy chọn không chờ tiến trình khác nhả khóa.
-    conn.busy_timeout(Duration::ZERO)?;
-    let mode: String =
-        conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
-    if !mode.eq_ignore_ascii_case("wal") {
-        return Err(AppError::new("db.integrity"));
-    }
-    conn.execute_batch(
-        "PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA cache_spill = OFF;",
-    )?;
+fn open(directory: &Path, limits: &Limits) -> Result<Connection, AppError> {
+    let conn = open_machine_file(directory, DbFile::Diagnostics)?;
+    // Giữ tối đa một bản của mỗi trang trong WAL của một giao dịch ghi lô.
+    conn.pragma_update(None, "cache_spill", false)?;
     checkpoint(&conn)?;
     let page_size: i64 = conn.pragma_query_value(None, "page_size", |row| row.get(0))?;
     // SQLite WAL: đầu tệp 32 byte, đầu mỗi frame 24 byte. Dành chỗ cho
@@ -157,47 +137,7 @@ fn open(directory: &Path, limits: &Limits, now: i64) -> Result<Connection, AppEr
         return Err(AppError::new("db.disk_full"));
     }
 
-    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    if validate(&tx)? {
-        tx.execute_batch(MIGRATION)?;
-        let checksum = format!("{:x}", Sha256::digest(MIGRATION.replace("\r\n", "\n")));
-        tx.execute(
-            "INSERT INTO schema_migrations (owner, seq, name, checksum, app_version, applied_utc_ms)
-             VALUES ('diagnostics', 1, '0001_n6_chan_doan.sql', ?1, ?2, ?3)",
-            params![checksum, env!("CARGO_PKG_VERSION"), now],
-        )?;
-    }
-    tx.commit()?;
     Ok(conn)
-}
-
-fn validate(conn: &Connection) -> Result<bool, AppError> {
-    let id: i32 = conn.pragma_query_value(None, "application_id", |row| row.get(0))?;
-    let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
-    let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    if id == i32::from_be_bytes(*b"LLKD") && mode.eq_ignore_ascii_case("wal") {
-        return match version {
-            1 => Ok(false),
-            2.. => Err(AppError::new("vault.format_newer")),
-            _ => Err(AppError::new("io.unreadable")),
-        };
-    }
-    if id == 0
-        && version == 0
-        && (mode.eq_ignore_ascii_case("wal")
-            || conn
-                .path()
-                .and_then(|path| std::fs::metadata(path).ok())
-                .is_some_and(|metadata| metadata.len() == 0))
-        && conn.query_row(
-            "SELECT NOT EXISTS (SELECT 1 FROM sqlite_schema)",
-            [],
-            |row| row.get(0),
-        )?
-    {
-        return Ok(true);
-    }
-    Err(AppError::new("io.unreadable"))
 }
 
 fn checkpoint(conn: &Connection) -> Result<(), AppError> {
@@ -382,14 +322,16 @@ mod tests {
             retention_ms: 0,
             bytes: 128 * 1024,
         };
-        let conn = open(&dir.0, &limits, 0).unwrap();
+        let conn = open(&dir.0, &limits).unwrap();
         checkpoint(&conn).unwrap();
         conn.execute_batch(
             "CREATE TABLE size_test (payload BLOB); INSERT INTO size_test VALUES (zeroblob(8192));",
         )
         .unwrap();
         let size = |file| std::fs::metadata(dir.0.join(file)).unwrap().len();
-        assert!(size(FILE_NAME) + size("diagnostics.sqlite3-wal") <= limits.bytes as u64);
+        assert!(
+            size("diagnostics.sqlite3") + size("diagnostics.sqlite3-wal") <= limits.bytes as u64
+        );
         checkpoint(&conn).unwrap();
         let error = conn
             .execute(
@@ -398,6 +340,8 @@ mod tests {
             )
             .unwrap_err();
         assert_eq!(AppError::from(error).code, "db.disk_full");
-        assert!(size(FILE_NAME) + size("diagnostics.sqlite3-wal") <= limits.bytes as u64);
+        assert!(
+            size("diagnostics.sqlite3") + size("diagnostics.sqlite3-wal") <= limits.bytes as u64
+        );
     }
 }

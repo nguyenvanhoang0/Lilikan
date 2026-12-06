@@ -33,10 +33,10 @@ Không có migration mới. Migration của `diagnostics` và `usage` chạy khi
 
 ## Tiến độ
 
-- [ ] Hàm mở tệp dùng chung (kiểm ID, migration, PRAGMA theo Thiết kế SQLite §3)
-- [ ] `Vault::open` chỉ mở ba tệp của bản làm việc
-- [ ] N6 chẩn đoán dùng hàm dùng chung, bỏ phần chép lại
-- [ ] Bộ thử
+- [x] Hàm mở tệp dùng chung (kiểm ID, migration, PRAGMA theo Thiết kế SQLite §3)
+- [x] `Vault::open` chỉ mở ba tệp của bản làm việc
+- [x] N6 chẩn đoán dùng hàm dùng chung, bỏ phần chép lại
+- [x] Bộ thử
 
 ## Nghiệm thu
 

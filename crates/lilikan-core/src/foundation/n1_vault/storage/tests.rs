@@ -10,6 +10,7 @@ use super::*;
 mod concurrency;
 mod core_events;
 mod interruption;
+mod machine;
 mod migrations;
 mod object_lifecycle;
 
@@ -41,21 +42,27 @@ impl Drop for TempDir {
     }
 }
 
-const INSERT_USAGE_ROW: &str = "INSERT INTO usage_feature_daily
-    (day, feature_key, entry_key, opened, used_ok) VALUES ('2026-12-03', 'lib.core', 'cmd', 1, 0)";
+const INSERT_TEST_ROW: &str = "INSERT INTO test_writes (value) VALUES (1)";
 
-fn insert_usage_row(tx: &Transaction<'_>) -> Result<(), AppError> {
-    tx.execute(INSERT_USAGE_ROW, [])?;
+fn create_test_write_table(vault: &Vault) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch("CREATE TABLE test_writes (value INTEGER NOT NULL)")?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+fn insert_test_row(tx: &Transaction<'_>) -> Result<(), AppError> {
+    tx.execute(INSERT_TEST_ROW, [])?;
     Ok(())
 }
 
-fn usage_row_count(vault: &Vault) -> i64 {
+fn test_row_count(vault: &Vault) -> i64 {
     vault
-        .read(DbFile::Usage, |conn| {
-            conn.query_row("SELECT COUNT(*) FROM usage_feature_daily", [], |row| {
-                row.get(0)
-            })
-            .map_err(AppError::from)
+        .read(DbFile::Workspace, |conn| {
+            conn.query_row("SELECT COUNT(*) FROM test_writes", [], |row| row.get(0))
+                .map_err(AppError::from)
         })
         .unwrap()
 }
@@ -65,26 +72,27 @@ fn usage_row_count(vault: &Vault) -> i64 {
 fn commits_only_when_write_succeeds() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
+    create_test_write_table(&vault);
 
     let error = AppError::new("input.invalid");
-    let result: Result<(), _> = vault.write(DbFile::Usage, |tx| {
-        insert_usage_row(tx)?;
+    let result: Result<(), _> = vault.write(DbFile::Workspace, |tx| {
+        insert_test_row(tx)?;
         Err(error.clone())
     });
     assert_eq!(result, Err(error));
-    assert_eq!(usage_row_count(&vault), 0);
+    assert_eq!(test_row_count(&vault), 0);
 
     let panic = catch_unwind(AssertUnwindSafe(|| {
-        let _: Result<(), _> = vault.write(DbFile::Usage, |tx| {
-            insert_usage_row(tx)?;
+        let _: Result<(), _> = vault.write(DbFile::Workspace, |tx| {
+            insert_test_row(tx)?;
             panic!("test rollback");
         });
     }));
     assert!(panic.is_err());
-    assert_eq!(usage_row_count(&vault), 0);
+    assert_eq!(test_row_count(&vault), 0);
 
-    vault.write(DbFile::Usage, insert_usage_row).unwrap();
-    assert_eq!(usage_row_count(&vault), 1);
+    vault.write(DbFile::Workspace, insert_test_row).unwrap();
+    assert_eq!(test_row_count(&vault), 1);
 }
 
 // Nghiệm thu P-A01: kết nối đọc chặn ghi và báo lỗi gọi sai API.
@@ -92,15 +100,16 @@ fn commits_only_when_write_succeeds() {
 fn read_rejects_writes() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
+    create_test_write_table(&vault);
 
     let error = vault
-        .read(DbFile::Usage, |conn| {
-            conn.execute(INSERT_USAGE_ROW, []).map_err(AppError::from)
+        .read(DbFile::Workspace, |conn| {
+            conn.execute(INSERT_TEST_ROW, []).map_err(AppError::from)
         })
         .unwrap_err();
     assert_eq!(error.code, "internal.bug");
-    assert_eq!(usage_row_count(&vault), 0);
-    vault.write(DbFile::Usage, insert_usage_row).unwrap();
+    assert_eq!(test_row_count(&vault), 0);
+    vault.write(DbFile::Workspace, insert_test_row).unwrap();
 }
 
 // Nghiệm thu P-A01: lỗi nghiệp vụ trả từ closure đọc giữ nguyên mã và chi tiết.
@@ -110,7 +119,7 @@ fn read_preserves_business_read_only_error() {
     let vault = Vault::open(&directory.0).unwrap();
     let error = AppError::new("vault.read_only").with_detail("Vault opened for review");
 
-    let result: Result<(), _> = vault.read(DbFile::Usage, |_| Err(error.clone()));
+    let result: Result<(), _> = vault.read(DbFile::Workspace, |_| Err(error.clone()));
 
     assert_eq!(result, Err(error));
 }
@@ -187,9 +196,9 @@ fn rejects_wrong_application_id() {
     assert_eq!(mode, "delete");
 }
 
-// Nghiệm thu P-A01: mở đủ năm tệp, kiểm PRAGMA và nạp dữ liệu mẫu.
+// Nghiệm thu P-A01: mở các tệp bản làm việc, kiểm PRAGMA và nạp dữ liệu mẫu.
 #[test]
-fn creates_five_files_and_loads_sample_data() {
+fn creates_workspace_files_and_loads_sample_data() {
     let temp_dir = TempDir::new();
     let directory = temp_dir.0.join("missing").join("workspace");
     let vault = Vault::open(&directory).unwrap();
@@ -198,8 +207,6 @@ fn creates_five_files_and_loads_sample_data() {
         (DbFile::Workspace, b"LLKW", 2, 169, 17),
         (DbFile::Journal, b"LLKJ", 1, 15, 3),
         (DbFile::Index, b"LLKI", 1, 3, 1),
-        (DbFile::Usage, b"LLKU", 1, 5, 1),
-        (DbFile::Diagnostics, b"LLKD", 1, 3, 1),
     ] {
         assert!(directory.join(file.name()).is_file());
         vault
@@ -397,8 +404,6 @@ fn resumes_after_third_file_migration_fails() {
         (DbFile::Workspace, 17, 17),
         (DbFile::Journal, 3, 3),
         (DbFile::Index, 1, 0),
-        (DbFile::Usage, 1, 0),
-        (DbFile::Diagnostics, 1, 0),
     ] {
         let counts: (i64, i64) = vault
             .read(file, |conn| {

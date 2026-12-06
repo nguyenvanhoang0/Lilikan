@@ -205,12 +205,13 @@ fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
 
 #[test]
 fn corrupt_optional_store_does_not_block_workspace_transactions() {
-    // Nghiệm thu P-C05: lỗi tệp chẩn đoán tại vùng dữ liệu ứng dụng độc lập với kho viết.
+    // Nghiệm thu P-C05, P-A10: tệp chẩn đoán hỏng báo thiếu và kho vẫn ghi, đọc được.
     let dir = TempDir::new();
     fs::create_dir_all(&dir.0).unwrap();
     let path = dir.0.join("diagnostics.sqlite3");
     fs::write(&path, b"corrupt").unwrap();
     let recorder = recorder(&dir.0);
+    let missing = Arc::clone(&recorder.missing);
     let vault = Vault::open(dir.0.join("vault")).unwrap();
     vault
         .write(DbFile::Workspace, |tx| {
@@ -221,6 +222,7 @@ fn corrupt_optional_store_does_not_block_workspace_transactions() {
         })
         .unwrap();
     recorder.shutdown();
+    assert!(missing.load(Ordering::Relaxed));
     assert_eq!(fs::read(path).unwrap(), b"corrupt");
     let saved: String = vault
         .read(DbFile::Workspace, |conn| {

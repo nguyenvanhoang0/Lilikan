@@ -68,7 +68,11 @@ fn embedded_migrations(file: DbFile) -> Result<Vec<Migration>, AppError> {
             .path()
             .file_name()
             .and_then(|name| name.to_str())
-            .unwrap_or("nen");
+            .unwrap_or(match file {
+                // Giữ khóa sổ của tệp theo máy do bộ ghi P-C05 đã tạo.
+                DbFile::Diagnostics => "diagnostics",
+                _ => "nen",
+            });
         let mut files: Vec<_> = directory
             .files()
             .filter(|file| {

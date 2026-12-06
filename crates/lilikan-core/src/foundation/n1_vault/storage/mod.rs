@@ -1,4 +1,4 @@
-//! Năm tệp SQLite của kho.
+//! Mở tệp SQLite của bản làm việc và tệp dữ liệu theo máy.
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -73,14 +73,12 @@ struct VaultStorage {
     workspace: Writer,
     journal: Writer,
     index: Writer,
-    usage: Writer,
-    diagnostics: Writer,
     // Giữ mục tra cứu sống trong suốt thời gian kho còn mở.
     _slot: Arc<VaultSlot>,
 }
 
 impl Vault {
-    /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng năm tệp SQLite.
+    /// Tạo thư mục bản làm việc khi cần, rồi mở hoặc dựng workspace, journal và index.
     /// Các lượt mở cùng đường dẫn trong tiến trình dùng chung kho và hàng ghi.
     /// Giữ các tệp đã dựng nếu migration lỗi. Trả `internal.bug` nếu sai
     /// checksum, `vault.format_newer` nếu có migration lạ trong sổ hoặc
@@ -109,8 +107,6 @@ impl Vault {
             workspace: open(DbFile::Workspace)?,
             journal: open(DbFile::Journal)?,
             index: open(DbFile::Index)?,
-            usage: open(DbFile::Usage)?,
-            diagnostics: open(DbFile::Diagnostics)?,
             directory,
             _slot: Arc::clone(&slot),
         });
@@ -119,6 +115,7 @@ impl Vault {
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
+    /// Trả `internal.bug` nếu chọn tệp theo máy.
     pub fn write<T>(
         &self,
         file: DbFile,
@@ -133,7 +130,7 @@ impl Vault {
     }
 
     /// Đọc cùng một mốc nhất quán trong suốt closure, kể cả khi có commit xen giữa.
-    /// Thao tác ghi bị `query_only` chặn và trả `internal.bug`.
+    /// Trả `internal.bug` nếu chọn tệp theo máy hoặc cố ghi qua kết nối đọc.
     pub fn read<T>(
         &self,
         file: DbFile,
@@ -162,6 +159,15 @@ impl Vault {
         query_only: bool,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
+        let writer = match file {
+            DbFile::Workspace => &self.storage.workspace,
+            DbFile::Journal => &self.storage.journal,
+            DbFile::Index => &self.storage.index,
+            DbFile::Usage | DbFile::Diagnostics => {
+                return Err(AppError::new("internal.bug")
+                    .with_detail(format!("{}: not a workspace database", file.name())));
+            }
+        };
         with_query_only(query_only, || {
             if query_only {
                 let mut conn = Connection::open_with_flags(
@@ -172,13 +178,6 @@ impl Vault {
                 conn.pragma_update(None, "query_only", true)?;
                 return operation(&mut conn);
             }
-            let writer = match file {
-                DbFile::Workspace => &self.storage.workspace,
-                DbFile::Journal => &self.storage.journal,
-                DbFile::Index => &self.storage.index,
-                DbFile::Usage => &self.storage.usage,
-                DbFile::Diagnostics => &self.storage.diagnostics,
-            };
             writer.run(|conn| {
                 conn.pragma_update(None, "query_only", false)?;
                 operation(conn)
@@ -210,6 +209,22 @@ fn with_query_only<T>(query_only: bool, operation: impl FnOnce() -> T) -> T {
     }
 }
 
+/// Mở kết nối ghi riêng cho tệp theo máy trong vùng dữ liệu ứng dụng.
+/// Bên gọi sở hữu kết nối để ghi theo lô trên luồng riêng.
+/// Trả `internal.bug` nếu chọn tệp của bản làm việc, hoặc lỗi khi mở và kiểm migration.
+pub fn open_machine_file(
+    directory: impl AsRef<Path>,
+    file: DbFile,
+) -> Result<Connection, AppError> {
+    if !matches!(file, DbFile::Diagnostics | DbFile::Usage) {
+        return Err(AppError::new("internal.bug")
+            .with_detail(format!("{}: expected a machine database", file.name())));
+    }
+    let directory = directory.as_ref();
+    fs::create_dir_all(directory)?;
+    open_file(directory, file)
+}
+
 fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
     let path = directory.join(file.name());
     // Kiểm tệp có sẵn ở chế độ chỉ đọc trước khi SQLite có thể ghi hoặc phục hồi journal.
@@ -232,10 +247,15 @@ fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
 }
 
 fn configure_connection(conn: &Connection, file: DbFile) -> Result<(), AppError> {
-    // Thiết kế SQLite §3 quy định thời gian chờ cho workspace và journal.
-    if matches!(file, DbFile::Workspace | DbFile::Journal) {
-        conn.busy_timeout(Duration::from_millis(5000))?;
-        conn.pragma_update(None, "trusted_schema", false)?;
+    match file {
+        DbFile::Workspace | DbFile::Journal => {
+            // Thiết kế SQLite §3 quy định thời gian chờ cho workspace và journal.
+            conn.busy_timeout(Duration::from_millis(5000))?;
+            conn.pragma_update(None, "trusted_schema", false)?;
+        }
+        // Giữ chính sách P-C05: bỏ ghi nhận nếu tệp chẩn đoán đang bận.
+        DbFile::Diagnostics => conn.busy_timeout(Duration::ZERO)?,
+        DbFile::Index | DbFile::Usage => {}
     }
     // Thiết kế SQLite §3 cho phép mất lô cuối ở bốn tệp phụ nếu mất điện.
     let synchronous = match file {
