@@ -169,3 +169,113 @@ test("B03-3 narrow window keeps the navbar and has no horizontal scroll", async 
     ).toBe(true);
   }
 });
+
+// B03-R1: quay lại Kệ bằng bàn phím khôi phục trang, mục vừa mở (focus) và vị trí cuộn (16 §2, §3 P01).
+test("B03-R1 returning to the shelf restores focus and scroll position", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Mỗi trang" }).click();
+  await page.getByRole("option", { name: "10 mục" }).click();
+  await page.getByRole("button", { name: "Trang sau" }).click();
+  await page.getByRole("button", { name: "Trang sau" }).click();
+  await expect(page.getByText("Trang 3 / 3")).toBeVisible();
+
+  const last = storyCards(page).last().getByRole("link");
+  const title = (await last.innerText()).split("\n")[0];
+  await last.focus();
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  expect(scrollBefore).toBeGreaterThan(100);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+
+  await page.getByRole("link", { name: "← Thư viện" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Trang 3 / 3")).toBeVisible();
+  await expect(storyCards(page).last().getByRole("link")).toBeFocused();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBe(scrollBefore);
+});
+
+// B03-R2: hai ngưỡng bề rộng của vỏ — dưới 1.024 px kiểu Phẳng (quyết định P-B02 05/12),
+// dưới 840 px điều hướng dọc chuyển Gọn chỉ biểu tượng, giữ tên truy cập (L3 §1). Kiểm hai phía mỗi ngưỡng.
+for (const [width, kieu, compact] of [
+  [1024, "paper", false],
+  [1023, "flat", false],
+  [840, "flat", false],
+  [839, "flat", true],
+  [760, "flat", true],
+]) {
+  test(`B03-R2 layout at ${width} px is ${kieu}, navbar ${compact ? "compact" : "labelled"}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto("/");
+    await page.setViewportSize({ width, height: 600 });
+    await expect(page.locator("html")).toHaveAttribute("data-kieu", kieu);
+    const library = nav(page).getByRole("link", { name: "Thư viện" });
+    await expect(library).toBeVisible();
+    const label = library.locator("[data-nav-label]");
+    if (compact) await expect(label).toBeHidden();
+    else await expect(label).toBeVisible();
+    // Gọn dùng nút 40 px (L3 §2); thanh hẹp hơn bản có nhãn.
+    const railWidth = await nav(page).evaluate(
+      (node) => node.getBoundingClientRect().width,
+    );
+    if (compact) expect(railWidth).toBeLessThan(72);
+    else expect(railWidth).toBeGreaterThan(72);
+  });
+}
+
+test("B03-R2 widening the window restores the chosen layout style", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 760, height: 600 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-kieu", "flat");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(page.locator("html")).toHaveAttribute("data-kieu", "paper");
+});
+
+// B03-R3: lỗi `hien=dialog` ráp Dialog P-B07 tại nơi dùng (B06-Q2); mức khác giữ ErrorState.
+for (const path of [
+  "/?sample=error&code=vault.not_found",
+  "/?sample=error&code=vault.not_found#/story/x",
+  "/?sample=error&code=vault.not_found#/story/x/volume/y",
+]) {
+  test(`B03-R3 dialog-level error opens a dialog at ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(messages["loi.vault.not_found"]);
+    await expect(page.locator("[data-presentation]")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    // Đóng hộp thoại thì lỗi vẫn còn thấy được trên trang.
+    await expect(page.getByText(messages["loi.vault.not_found"])).toBeVisible();
+  });
+}
+
+test("B03-R3 toast-level error stays an ErrorState with retry", async ({
+  page,
+}) => {
+  await page.goto("/?sample=error&code=db.busy");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("[data-presentation]")).toHaveAttribute(
+    "data-presentation",
+    "toast",
+  );
+  await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
+});
+
+// Nên sửa vòng 1: hash không giải mã được mở trang "không có trang này", không làm trắng trang.
+test("malformed route falls back to the not-found page", async ({ page }) => {
+  await page.goto("/#/story/%");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    messages["shell.not_found.title"],
+  );
+});

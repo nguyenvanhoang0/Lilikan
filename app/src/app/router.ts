@@ -19,7 +19,13 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "library") return { page: "library" };
   if (path === VAULT_STATUS_PATH) return { page: "vault_status" };
 
-  const parts = path.split("/").map((part) => decodeURIComponent(part));
+  let parts: string[];
+  try {
+    parts = path.split("/").map((part) => decodeURIComponent(part));
+  } catch {
+    // Hash gõ tay không giải mã được (ví dụ `%`): coi như không có trang, giữ đường về Thư viện.
+    return { page: "not_found" };
+  }
   if (parts[0] === "story" && parts[1]) {
     const storyId = parts[1] as StoryId;
     if (parts.length === 2) return { page: "story", storyId };

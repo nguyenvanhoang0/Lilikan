@@ -1,6 +1,8 @@
 <!-- Thanh điều hướng của vỏ (phiếu P-B03, A1.1 §2): Logo · Thư viện · Tìm kiếm · Trở lại vùng viết ·
      (khoảng trống) · Cài đặt. Đích đang ở mang aria-current="page". Tìm kiếm, vùng viết và Cài đặt chưa có
-     trang ở phiếu này nên ở trạng thái Tắt (aria-disabled); vùng viết tắt vì chưa mở tài liệu (A1.1 §2). -->
+     trang ở phiếu này nên ở trạng thái Tắt (aria-disabled); vùng viết tắt vì chưa mở tài liệu (A1.1 §2).
+     Dưới 840 px thanh chuyển Gọn, chỉ biểu tượng, nút 40 px (L3 §1–2); tên truy cập giữ bằng aria-label,
+     chú giải bằng title. -->
 <script lang="ts">
   import { t } from "../lib/i18n/translate";
 
@@ -13,29 +15,65 @@
   let { inLibrary, libraryHref }: Props = $props();
 </script>
 
+{#snippet icon(path: string)}
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d={path}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+{/snippet}
+
 <nav class="rail" aria-label={t("shell.nav.label")}>
   <span class="logo" role="img" aria-label={t("shell.nav.logo")}>L</span>
   <a
     class="item"
     href={libraryHref}
     aria-current={inLibrary ? "page" : undefined}
+    aria-label={t("shell.nav.library")}
+    title={t("shell.nav.library")}
   >
-    {t("shell.nav.library")}
+    {@render icon("M4 4h4v16H4ZM10 4h4v16h-4ZM16 5.5l3.4-.9 3.1 14.8-3.4.9Z")}
+    <span data-nav-label>{t("shell.nav.library")}</span>
   </a>
-  <button type="button" class="item" aria-disabled="true">
-    {t("shell.nav.search")}
+  <button
+    type="button"
+    class="item"
+    aria-disabled="true"
+    aria-label={t("shell.nav.search")}
+    title={t("shell.nav.search")}
+  >
+    {@render icon(
+      "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20",
+    )}
+    <span data-nav-label>{t("shell.nav.search")}</span>
   </button>
   <button
     type="button"
     class="item"
     aria-disabled="true"
+    aria-label={t("shell.nav.write")}
     title={t("shell.nav.write_unavailable")}
   >
-    {t("shell.nav.write")}
+    {@render icon("M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4")}
+    <span data-nav-label>{t("shell.nav.write")}</span>
   </button>
   <span class="spacer"></span>
-  <button type="button" class="item" aria-disabled="true">
-    {t("shell.nav.settings")}
+  <button
+    type="button"
+    class="item"
+    aria-disabled="true"
+    aria-label={t("shell.nav.settings")}
+    title={t("shell.nav.settings")}
+  >
+    {@render icon(
+      "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+    )}
+    <span data-nav-label>{t("shell.nav.settings")}</span>
   </button>
 </nav>
 
@@ -65,6 +103,7 @@
   .item {
     display: flex;
     align-items: center;
+    gap: var(--space-2);
     min-block-size: var(--control-height);
     padding: 0 var(--space-3);
     border: 0;
@@ -102,5 +141,28 @@
 
   .spacer {
     flex: 1;
+  }
+
+  .icon {
+    flex: none;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng, nút vuông cao bằng ô điều khiển. */
+  @media (width < 840px) {
+    .rail {
+      padding-inline: var(--space-2);
+    }
+
+    .item {
+      justify-content: center;
+      inline-size: var(--control-height);
+      padding: 0;
+    }
+
+    [data-nav-label] {
+      display: none;
+    }
   }
 </style>
