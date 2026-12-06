@@ -112,3 +112,24 @@ Rebase lên `main` (`e65deab`, đã có P-B06, P-A03, P-A04, P-A06, P-A10, P-C07
 - **CI sau sửa** (commit `c918793`, [run 47631251925](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47631251925)): Lõi Rust (ubuntu, windows) và Hợp đồng đạt. Giao diện lần đầu đỏ trên cả hai hệ, chỉ ở ca đổi chủ đề của P-B02 (78/79). Chạy lại job lỗi một lần: windows đạt; ubuntu đỏ lại đúng ca đó (78/79). Mọi ca của P-B07 đạt. Ca này chờ P-B08.
 - **Câu hỏi cho chủ dự án** (còn mở từ vòng 1, người duyệt vòng 2 cũng hỏi): khi nút neo cuộn ra khỏi cửa sổ, giữ lớp nổi mở (kẹp vào lề, như mã hiện tại) hay đóng nó?
 
+### Sửa sau duyệt vòng 3 (06/12)
+
+Rebase lên `main` (`16e5db0`, đã có P-B08 và TL #55). Chỉ xung đột ở `docs/phieu/README.md`: giữ câu chữ của `main` rồi áp lại trạng thái P-B07. Bản sửa: commit `dfe866e`. Không thêm tệp mới, feature hay phụ thuộc.
+
+**Ba bất biến của lớp nổi** (chủ dự án chốt 06/12, Tổng hợp quyết định XII):
+
+1. Khi lớp nổi đang mở, không bao giờ tháo giới hạn chiều cao của phần tử cuộn. Chiều cao nội dung đọc bằng `scrollHeight` (cộng viền); chỗ trống tính từ khung của nút neo và cửa sổ.
+2. Sau mọi lần đặt lại vị trí, mục đang trỏ nằm trong vùng nhìn thấy: `Floating.update()` gọi `scrollIntoView({block: "nearest"})` trên mục có `data-overlay-active` (dropdown, menu). Lọc ở dropdown cũng cuộn mục đang trỏ vào vùng nhìn thấy.
+3. `scrollTop` chỉ đổi do người dùng hoặc do bước 2. Cuộn bên trong lớp nổi là thao tác của người dùng, không gọi đặt lại vị trí.
+
+| Bất biến | Bộ thử |
+|---|---|
+| 1, 2 · đổi cỡ | `keeps the active option visible after a window resize` (760×600 → 760×601 sau ArrowUp tới Chương 11, rồi Enter) |
+| 1, 2 · cuộn khung cha | `keeps the active option visible after a parent scroll` (cuộn 24 px tại (743, 300) sau ArrowUp, rồi Enter) |
+| 2 · mũi tên | `arrow keys keep the active option visible inside a scrolling dropdown` (giữ từ vòng 2) |
+| 3 · con lăn | `wheel scrolling inside a dropdown keeps its scroll position` (giữ từ vòng 2) |
+
+- **Đỏ trước khi sửa** (`pnpm exec playwright test tests/overlay.spec.js -g "after a " --workers 1` trên `b1af213` cộng bộ thử mới): đổi cỡ, mục kết thúc ở y = 691 trong khi khung kết thúc ở y = 593; cuộn khung cha, mục kết thúc ở y = 667 trong khi khung kết thúc ở y = 592. Sau khi sửa: 20/20 ca của `overlay.spec.js` đạt.
+- **Nút neo cuộn hẳn ra ngoài:** chủ dự án chốt giữ như hiện tại, lớp nổi bám mép và vẫn mở. Câu hỏi đã đóng.
+- **Nên sửa:** bỏ dòng trắng thừa cuối phiếu (thêm lại ở commit ghi CI vòng 2).
+- **Kiểm sau sửa:** `cargo fmt --check` đạt; `cargo clippy`/`cargo test` của `lilikan-core` đạt (199; `src-tauri` cần GTK, chờ CI). `kiem_tra.py` Đạt 1865 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `check_boundaries.py` Đạt 126 · Lỗi 0; `check_generated_ts.py` khớp. `pnpm run check` 0 lỗi 0 cảnh báo, `lint`, `format:check` đạt. Playwright 2 worker: 81/81 đạt.
