@@ -6,7 +6,10 @@ use std::{
     time::Instant,
 };
 
-use lilikan_core::foundation::n6_framework::diagnostics::{Recorder, RunKind};
+use lilikan_core::foundation::{
+    n1_vault::storage::Vault,
+    n6_framework::diagnostics::{Recorder, RunKind},
+};
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{
@@ -341,4 +344,98 @@ fn keeps_one_workspace_per_vault() {
     let mut expected = [first_id, second_id].map(|id| id.as_str().unwrap().to_owned());
     expected.sort();
     assert_eq!(directories, expected);
+}
+
+fn open_request(folder: Option<&str>) -> crate::vault::VaultOpenReq {
+    serde_json::from_value(json!({ "op_id": op(), "vault_folder": folder })).unwrap()
+}
+
+fn workspace_directories(data: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(data.join("vaults"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+// Bất biến B1 (duyệt vòng 1, C1): hai lượt mở lần đầu cùng thư mục chỉ dựng một bản làm việc.
+fn concurrent_first_opens_share_one_workspace() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let folder = root.path().join("Kho chung");
+    std::fs::create_dir(&folder).unwrap();
+    // Cả hai lượt đều đã vào hộp chọn trước khi một lượt được xác nhận.
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+    let states: Vec<AppState> = (0..2)
+        .map(|_| {
+            let barrier = std::sync::Arc::clone(&barrier);
+            let folder = folder.clone();
+            AppState::new(
+                data.clone(),
+                Box::new(move || {
+                    barrier.wait();
+                    Some(folder.clone())
+                }),
+                None,
+            )
+        })
+        .collect();
+    let ids: Vec<Value> = std::thread::scope(|scope| {
+        let handles: Vec<_> = states
+            .iter()
+            .map(|state| scope.spawn(move || crate::vault::open_vault(state, open_request(None))))
+            .collect();
+        handles
+            .into_iter()
+            .map(|handle| json!(handle.join().unwrap().unwrap().vault_id))
+            .collect()
+    });
+    assert_eq!(ids[0], ids[1]);
+    assert_eq!(
+        workspace_directories(&data),
+        [ids[0].as_str().unwrap().to_owned()]
+    );
+}
+
+#[test]
+// Bất biến B2 (duyệt vòng 1, C2): bản làm việc dựng dở không chặn tự mở kho duy nhất đã gắn thư mục.
+fn opens_single_bound_vault_beside_interrupted_staging() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let folder = root.path().join("Kho A");
+    std::fs::create_dir(&folder).unwrap();
+    let vault_id = {
+        let app = Harness::with_picker(&data, Some(folder.clone()));
+        let id = app.open_vault()["vault_id"].clone();
+        app.call("lib_story_create", json!({ "op_id": op() }));
+        id
+    };
+    // Lượt dựng kho B bị ngắt sau khi tạo SQLite, trước khi gắn thư mục kho.
+    drop(Vault::open(data.join("vaults").join(op())).unwrap());
+
+    let app = Harness::with_picker(&data, None);
+    assert_eq!(app.open_vault()["vault_id"], vault_id);
+}
+
+#[test]
+// Bất biến B3: gửi lại cùng op_id dùng lại thư mục dựng dở của lượt đó.
+fn resumes_interrupted_creation_with_the_same_op_id() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let folder = root.path().join("Kho B");
+    std::fs::create_dir(&folder).unwrap();
+    let op_id = op();
+    drop(Vault::open(data.join("vaults").join(&op_id)).unwrap());
+
+    let app = Harness::with_picker(&data, None);
+    let opened = app.call(
+        "vault_open",
+        json!({ "op_id": op_id, "vault_folder": folder.to_str().unwrap() }),
+    );
+    assert_eq!(
+        workspace_directories(&data),
+        [opened["vault_id"].as_str().unwrap().to_owned()]
+    );
 }
