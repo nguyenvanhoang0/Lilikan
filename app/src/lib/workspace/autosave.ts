@@ -1,6 +1,7 @@
 // Vòng tự lưu của Studio (phiếu P-B05, 17 §5.2). Ngưng gõ `[luu] tu_luu_lang` thì ghi; gõ liên tục vẫn ghi
 // sau `[luu] tu_luu_toi_da`; đổi đích, lưu tay và đóng thì chốt ngay (`ghi_khi_doi_dich`).
 // Mỗi đích một hàng đợi: lượt chưa có kết quả được gửi lại nguyên văn, cùng `op_id`, trước mọi lượt mới (MHT-06).
+// Mỗi lượt chờ tối đa `[luu] cho_ket_qua_toi_da`; quá hạn coi như chưa có kết quả (Hợp đồng §2).
 import { isAppError } from "../bridge/gen/commands";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
@@ -8,13 +9,11 @@ import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocSaveReq } from "../types/gen/EdDocSaveReq";
 import type { EdDocSaveRes } from "../types/gen/EdDocSaveRes";
 import type { OpId } from "../types/gen/OpId";
+import { PARAMS } from "../types/gen/params";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 
-// Hằng tạm chép từ `[luu]` của docs/phat-trien/sqlite/tham_so_mac_dinh.toml; P-C09 sinh `params.ts` thay chúng (B05-Q4).
-export const AUTOSAVE_IDLE_MS = 1500;
-export const AUTOSAVE_MAX_MS = 10000;
-// `[luu] gui_lai_toi_da`: số lần gửi lại một lượt chưa có kết quả trước khi dừng vòng lưu (B05-Q8).
-export const AUTOSAVE_MAX_RESENDS = 3;
+const { cho_ket_qua_toi_da, gui_lai_toi_da, tu_luu_lang, tu_luu_toi_da } =
+  PARAMS.luu;
 
 export type SaveKind = EdDocSaveReq["save_kind"];
 // Hợp đồng lỗi: từ chối bằng `AppError` như wrapper bridge `edDocSave` (lỗi IPC thành `internal.bug`).
@@ -45,6 +44,34 @@ function toAppError(error: unknown): AppError {
 // Lỗi chưa chắc là kết quả của lõi (IPC hỏng thành `internal.bug`) hoặc lỗi cho phép thử lại: gửi lại cùng lượt.
 function canResend(error: AppError): boolean {
   return error.retry || error.code === "internal.bug";
+}
+
+// Kết quả của lượt chờ quá hạn, để phân biệt với lỗi do lõi trả.
+const TIMED_OUT = Symbol("timed out");
+
+// Chờ kết quả của một lượt tối đa `cho_ket_qua_toi_da`. Phản hồi muộn bị bỏ qua; lõi chống trùng theo `op_id`.
+function withDeadline(
+  attempt: Promise<EdDocSaveRes>,
+): Promise<EdDocSaveRes | typeof TIMED_OUT> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const deadline = new Promise<typeof TIMED_OUT>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(TIMED_OUT);
+    }, cho_ket_qua_toi_da);
+  });
+  return Promise.race([attempt, deadline]).finally(() => {
+    if (timer !== null) clearTimeout(timer);
+  });
+}
+
+// Lượt quá hạn thành `op.timeout` (có thể thử lại); chọn mã này là câu hỏi B05-Q16.
+function timeoutError(): AppError {
+  return {
+    code: ERROR_CODE["op.timeout"],
+    retry: ERROR_RETRY["op.timeout"],
+    detail: "ed_doc_save gave no result in time",
+    fields: null,
+  };
 }
 
 export class Autosave {
@@ -80,10 +107,10 @@ export class Autosave {
     this.#dirty = content;
     if (this.#failed !== null) return;
     if (this.#idleTimer !== null) clearTimeout(this.#idleTimer);
-    this.#idleTimer = setTimeout(() => this.#autoFlush(), AUTOSAVE_IDLE_MS);
+    this.#idleTimer = setTimeout(() => this.#autoFlush(), tu_luu_lang);
     if (this.#firstChangeAt === null) {
       this.#firstChangeAt = Date.now();
-      this.#maxTimer = setTimeout(() => this.#autoFlush(), AUTOSAVE_MAX_MS);
+      this.#maxTimer = setTimeout(() => this.#autoFlush(), tu_luu_toi_da);
     }
   }
 
@@ -135,28 +162,41 @@ export class Autosave {
   }
 
   async #send(req: EdDocSaveReq): Promise<void> {
-    try {
-      const res = await this.#options.save(req);
+    for (;;) {
+      let res: EdDocSaveRes;
+      let timedOut = false;
+      try {
+        const result = await withDeadline(this.#options.save(req));
+        if (result === TIMED_OUT) {
+          timedOut = true;
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- Quá hạn đi chung nhánh lỗi với AppError.
+          throw timeoutError();
+        }
+        res = result;
+      } catch (rejection) {
+        const error = toAppError(rejection);
+        if (canResend(error) && this.#resends < gui_lai_toi_da) {
+          if (timedOut) {
+            // Quá hạn: gửi lại ngay nguyên lượt, cùng `op_id`, tính vào `gui_lai_toi_da`.
+            this.#resends += 1;
+            continue;
+          }
+          // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước.
+          this.#idleTimer ??= setTimeout(() => this.#autoFlush(), tu_luu_lang);
+        } else {
+          // Hết lượt gửi lại hoặc lỗi không gửi lại được: dừng vòng lưu, giữ chữ, báo lỗi một lần.
+          this.#pending = null;
+          this.#dirty ??= req.content;
+          this.#failed = error;
+          this.#options.onError?.(error);
+        }
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- Bên gọi `flush` nhận AppError như bridge.
+        throw error;
+      }
       this.#pending = null;
       this.#revision = res.revision_id;
       this.#options.onSaved?.(res.revision_id);
-    } catch (rejection) {
-      const error = toAppError(rejection);
-      if (canResend(error) && this.#resends < AUTOSAVE_MAX_RESENDS) {
-        // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước.
-        this.#idleTimer ??= setTimeout(
-          () => this.#autoFlush(),
-          AUTOSAVE_IDLE_MS,
-        );
-      } else {
-        // Hết lượt gửi lại hoặc lỗi không gửi lại được: dừng vòng lưu, giữ chữ, báo lỗi một lần.
-        this.#pending = null;
-        this.#dirty ??= req.content;
-        this.#failed = error;
-        this.#options.onError?.(error);
-      }
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Bên gọi `flush` nhận AppError như bridge.
-      throw error;
+      return;
     }
   }
 }

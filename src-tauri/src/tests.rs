@@ -144,7 +144,8 @@ fn reopens_resume_point_at_saved_doc_and_caret() {
     {
         let app = Harness::with_picker(&workspace, Some(folder.clone()));
         let opened = app.open_vault();
-        assert_eq!(opened["status"]["folder_exists"], json!(true));
+        assert_eq!(opened["status"], json!("opened"));
+        assert_eq!(opened["vault_status"]["folder_exists"], json!(true));
         vault_id = opened["vault_id"].clone();
 
         let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
@@ -196,7 +197,8 @@ fn reopens_resume_point_at_saved_doc_and_caret() {
     // Mở lại: kho đã có thư mục, không hỏi lại hộp chọn.
     let app = Harness::with_picker(&workspace, None);
     let reopened = app.open_vault();
-    assert_eq!(reopened["status"]["folder_exists"], json!(true));
+    assert_eq!(reopened["status"], json!("opened"));
+    assert_eq!(reopened["vault_status"]["folder_exists"], json!(true));
     let resume = app.call(
         "ed_resume_get",
         json!({ "workspace_key": WORKSPACE_KEY, "scope": { "kind": "space" } }),
@@ -227,14 +229,14 @@ fn rejects_commands_before_the_vault_is_open() {
 }
 
 #[test]
-fn reports_missing_folder_when_the_picker_is_cancelled() {
+// Bất biến B8 (duyệt vòng 3, C6): bấm Hủy hộp chọn là kết quả bình thường `cancelled`.
+fn returns_cancelled_when_the_picker_is_cancelled() {
     let root = tempfile::tempdir().unwrap();
-    let app = Harness::with_picker(&root.path().join("workspace"), None);
-    let error = app
-        .invoke("vault_open", json!({ "op_id": op(), "vault_folder": null }))
-        .unwrap_err();
-    assert_eq!(error["code"], json!("input.invalid"));
-    assert_eq!(error["fields"][0]["field"], json!("vault_folder"));
+    let app = Harness::with_picker(&root.path().join("data"), None);
+    assert_eq!(
+        app.call("vault_open", json!({ "op_id": op(), "vault_folder": null })),
+        json!({ "status": "cancelled" })
+    );
 }
 
 #[test]
@@ -427,7 +429,7 @@ fn concurrent_first_opens_share_one_workspace() {
             .collect();
         handles
             .into_iter()
-            .map(|handle| json!(handle.join().unwrap().unwrap().vault_id))
+            .map(|handle| json!(opened_id(handle.join().unwrap().unwrap())))
             .collect()
     });
     assert_eq!(ids[0], ids[1]);
@@ -510,49 +512,99 @@ fn keeps_edit_rights_when_switching_to_a_missing_doc_fails() {
     );
 }
 
-#[test]
-// Bất biến B5 (duyệt vòng 2, C3): kho đang bị tiến trình khác khóa không chặn hộp chọn khi khởi động.
-fn locked_vault_does_not_block_the_startup_picker() {
-    let root = tempfile::tempdir().unwrap();
-    let data = root.path().join("data");
-    let mut registered: Vec<(String, PathBuf)> = ["Kho A", "Kho B"]
-        .into_iter()
+// Đăng ký các kho theo thứ tự bằng AppState riêng, bị hủy ngay để kho đóng hẳn và nhả khóa N1.
+fn register_vaults(root: &Path, data: &Path, names: &[&str]) -> Vec<(String, PathBuf)> {
+    names
+        .iter()
         .map(|name| {
-            let folder = root.path().join(name);
+            let folder = root.join(name);
             std::fs::create_dir(&folder).unwrap();
-            // AppState riêng bị hủy ngay, nên kho đóng hẳn và nhả khóa N1.
-            let state = AppState::new(data.clone(), Box::new(|| None), None);
+            let state = AppState::new(data.to_path_buf(), Box::new(|| None), None);
             let opened =
                 crate::vault::open_vault(&state, open_request(Some(folder.to_str().unwrap())))
                     .unwrap();
-            (opened.vault_id.unwrap().to_string(), folder)
+            (opened_id(opened), folder)
         })
-        .collect();
-    // A là kho xếp trước, B xếp sau; một tiến trình khác giữ khóa N1 của B.
-    registered.sort();
-    let (free_id, free_folder) = registered[0].clone();
+        .collect()
+}
+
+fn opened_id(res: crate::vault::VaultOpenRes) -> String {
+    serde_json::to_value(res).unwrap()["vault_id"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+// Giữ khóa N1 của một kho như một tiến trình khác.
+fn hold_vault_lock(data: &Path, vault_id: &str) -> std::fs::File {
     let lock = std::fs::OpenOptions::new()
         .read(true)
         .write(true)
         .open(
             data.join("vaults")
-                .join(&registered[1].0)
+                .join(vault_id)
                 .join("workspace.sqlite3.lock"),
         )
         .unwrap();
     fs2::FileExt::try_lock_exclusive(&lock).unwrap();
+    lock
+}
 
+fn counting_picker(
+    data: &Path,
+    picked: Option<PathBuf>,
+) -> (AppState, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
     let picks = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let counter = std::sync::Arc::clone(&picks);
     let state = AppState::new(
-        data.clone(),
+        data.to_path_buf(),
         Box::new(move || {
             counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            Some(free_folder.clone())
+            picked.clone()
         }),
         None,
     );
-    let opened = crate::vault::open_vault(&state, open_request(None));
+    (state, picks)
+}
+
+#[test]
+// Bất biến B5 (duyệt vòng 2, C3): kho gần nhất đang bị tiến trình khác khóa thì hiện hộp chọn, mở kho rảnh.
+fn locked_vault_does_not_block_the_startup_picker() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    let _lock = hold_vault_lock(&data, &registered[1].0);
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
     assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
-    assert_eq!(opened.unwrap().vault_id.unwrap().to_string(), free_id);
+    assert_eq!(opened_id(opened), registered[0].0);
+}
+
+#[test]
+// Bất biến B6 (duyệt vòng 3, C4): khởi động không chỉ định kho thì mở kho mở thành công gần nhất.
+fn startup_opens_the_most_recently_opened_vault() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(opened_id(opened), registered[1].0);
+}
+
+#[test]
+// Bất biến B7 (duyệt vòng 3, C5): yêu cầu kho rảnh không nhận khóa của kho khác.
+fn opening_a_free_vault_ignores_locks_on_other_vaults() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let mut registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    registered.sort();
+    let _lock = hold_vault_lock(&data, &registered[0].0);
+    let state = AppState::new(data.clone(), Box::new(|| None), None);
+    let opened = crate::vault::open_vault(
+        &state,
+        open_request(Some(registered[1].1.to_str().unwrap())),
+    )
+    .unwrap();
+    assert_eq!(opened_id(opened), registered[1].0);
 }

@@ -10,6 +10,6 @@ export type VaultOpenReq = {
  */
 op_id: OpId, 
 /**
- * Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho duy nhất đã có.
+ * Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho mở thành công gần nhất.
  */
 vault_folder: string | null, };

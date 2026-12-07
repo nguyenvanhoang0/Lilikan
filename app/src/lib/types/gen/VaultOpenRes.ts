@@ -2,9 +2,9 @@
 import type { VaultStatusSnapshot } from "./VaultStatusSnapshot";
 
 /**
- * Thông tin của bản làm việc đã mở.
+ * Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, hoặc tác giả bấm Hủy hộp chọn.
  */
-export type VaultOpenRes = { 
+export type VaultOpenRes = { "status": "opened", 
 /**
  * Kho chỉ đọc cũ có thể chưa có dòng thông tin.
  */
@@ -18,6 +18,6 @@ format_version: number,
  */
 unknown_capabilities: Array<string>, 
 /**
- * Trạng thái hiện tại của kho trên máy.
+ * Trạng thái kho trên máy; đổi tên vì `status` là nhãn kết quả (B05-Q15).
  */
-status: VaultStatusSnapshot, };
+vault_status: VaultStatusSnapshot, } | { "status": "cancelled" };

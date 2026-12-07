@@ -8,19 +8,17 @@ use std::{
 
 use fs2::FileExt;
 use lilikan_core::{
-    common::{
-        error::{AppError, FieldError},
-        id::OpId,
-    },
+    common::{UtcMs, error::AppError, id::OpId},
     foundation::n1_vault::{
-        opening::{self, VaultOpenRes},
+        opening::{self, VaultStatusSnapshot},
         storage::Vault,
     },
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
+use uuid::Uuid;
 
-use crate::state::AppState;
+use crate::state::{AppState, utc_now_ms};
 
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -42,14 +40,42 @@ pub(crate) struct VaultStatusRes {
 pub(crate) struct VaultOpenReq {
     /// ID giữ nguyên nếu gửi lại yêu cầu mở.
     op_id: OpId,
-    /// Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho duy nhất đã có.
+    /// Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho mở thành công gần nhất.
     vault_folder: Option<String>,
 }
 
-/// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1).
-/// Có thư mục kho thì tìm bản làm việc đã gắn thư mục đó, không có thì dựng mới. Bỏ trống thì mở
-/// bản làm việc duy nhất đã gắn thư mục kho; chưa có, có nhiều hoặc không dò được thì mở hộp chọn thư mục. Tác giả
-/// hủy hộp chọn thì trả `input.invalid` (trường `vault_folder`). Lỗi của lõi trả nguyên mã.
+/// Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, hoặc tác giả bấm Hủy hộp chọn.
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub(crate) enum VaultOpenRes {
+    Opened {
+        /// Kho chỉ đọc cũ có thể chưa có dòng thông tin.
+        vault_id: Option<Uuid>,
+        /// Phiên bản định dạng của bản làm việc.
+        format_version: i32,
+        /// Khóa đã ghi mà bản lõi này chưa nhận biết.
+        unknown_capabilities: Vec<String>,
+        /// Trạng thái kho trên máy; đổi tên vì `status` là nhãn kết quả (B05-Q15).
+        vault_status: VaultStatusSnapshot,
+    },
+    Cancelled,
+}
+
+impl From<opening::VaultOpenRes> for VaultOpenRes {
+    fn from(res: opening::VaultOpenRes) -> Self {
+        Self::Opened {
+            vault_id: res.vault_id,
+            format_version: res.format_version,
+            unknown_capabilities: res.unknown_capabilities,
+            vault_status: res.status,
+        }
+    }
+}
+
+/// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1); sổ đăng ký
+/// kho ánh xạ thư mục kho sang bản làm việc (MHT-05). Bỏ trống thư mục thì mở kho mở thành công gần
+/// nhất, không mở được mới hiện hộp chọn; Hủy hộp chọn trả `cancelled`. Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
 pub(crate) fn vault_open(
     state: State<'_, AppState>,
@@ -60,153 +86,184 @@ pub(crate) fn vault_open(
 
 /// Thân của `vault_open`, tách ra để bộ thử gọi trực tiếp từ nhiều luồng.
 pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpenRes, AppError> {
-    let vaults = state.data_directory().join(VAULTS_DIRECTORY);
+    let data = state.data_directory();
     let folder = match req.vault_folder {
         Some(folder) => folder,
         None => {
-            if let Some(res) = open_single(state, &vaults, req.op_id)? {
+            let recent = Registry::lock(data)?.most_recent();
+            // Kho gần nhất không mở được (bị khóa, bị xóa...) thì để tác giả chọn.
+            if let Some(entry) = recent
+                && let Ok(res) = open_entry(state, data, &entry, req.op_id)
+            {
                 return Ok(res);
             }
-            // Hộp chọn chạy ngoài khóa; lượt tra theo thư mục bên dưới đọc lại danh sách trong khóa.
-            let folder = state.pick_folder().ok_or_else(missing_folder)?;
-            folder.to_str().map(str::to_owned).ok_or_else(|| {
+            let Some(folder) = state.pick_folder() else {
+                return Ok(VaultOpenRes::Cancelled);
+            };
+            folder.into_os_string().into_string().map_err(|_| {
                 AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8")
             })?
         }
     };
-    let _lock = lock_vaults(&vaults)?;
-    let wanted = absolute(&folder)?;
-    for workspace in existing_workspaces(&vaults)? {
-        if let Some(opened) = open_workspace(&workspace, req.op_id, None)?
-            && opened.1.status.vault_folder.as_deref().map(Path::new) == Some(wanted.as_path())
-        {
-            return keep(state, &vaults, &workspace, req.op_id, opened);
-        }
+    let key = registry_key(&folder)?;
+    let mut registry = Registry::lock(data)?;
+    if let Some(entry) = registry.find(&key) {
+        // Nhả khóa sổ rồi mới lấy khóa của đúng kho đó.
+        drop(registry);
+        return open_entry(state, data, &entry, req.op_id);
     }
-    // Bản làm việc mới dựng dưới tên `op_id` (gửi lại dùng lại thư mục này), rồi đổi tên theo `vault_id`.
+    // Bản làm việc mới dựng dưới tên `op_id` (gửi lại dùng lại thư mục này), đổi tên theo `vault_id`
+    // rồi mới ghi mục vào sổ, vẫn dưới khóa sổ để hai lượt mở cùng thư mục chỉ dựng một bản.
+    let vaults = data.join(VAULTS_DIRECTORY);
     let staging = vaults.join(req.op_id.0.to_string());
-    let opened = open_workspace(&staging, req.op_id, Some(folder))?.ok_or_else(missing_folder)?;
-    keep(state, &vaults, &staging, req.op_id, opened)
+    let (vault, res) = opening::vault_open(opening::VaultOpenReq {
+        op_id: req.op_id,
+        workspace_directory: utf8(&staging)?,
+        vault_folder: Some(folder),
+    })?;
+    let (vault, res, workspace) = match res.vault_id {
+        Some(vault_id) => {
+            let workspace = vault_id.to_string();
+            drop(vault);
+            fs::rename(&staging, vaults.join(&workspace))?;
+            let (vault, res) = open_workspace(&vaults.join(&workspace), req.op_id)?;
+            (vault, res, workspace)
+        }
+        None => (vault, res, req.op_id.0.to_string()),
+    };
+    registry.record(RegistryEntry {
+        folder: key,
+        vault_id: res.vault_id,
+        workspace,
+        last_opened_utc_ms: utc_now_ms()?,
+    })?;
+    drop(registry);
+    state.keep_session(res.vault_id, vault)?;
+    Ok(res.into())
 }
 
 const VAULTS_DIRECTORY: &str = "vaults";
+const REGISTRY_FILE: &str = "vaults.json";
 
-/// Mở bản làm việc duy nhất đã gắn thư mục kho. Bản dựng dở (chưa gắn) không được tính (MHT-02).
-/// Không xác nhận được đúng một đích (ví dụ một kho đang bị tiến trình khác khóa) thì trả `None`
-/// để bên gọi mở hộp chọn; lỗi khóa chỉ trả về khi tác giả đã chọn đúng kho đó.
-fn open_single(
+/// Mở bản làm việc của một mục trong sổ, giữ làm phiên và ghi lại lần mở thành công.
+fn open_entry(
     state: &AppState,
-    vaults: &Path,
+    data: &Path,
+    entry: &RegistryEntry,
     op_id: OpId,
-) -> Result<Option<VaultOpenRes>, AppError> {
-    let _lock = lock_vaults(vaults)?;
-    let mut bound = Vec::new();
-    for workspace in existing_workspaces(vaults)? {
-        match open_workspace(&workspace, op_id, None) {
-            Ok(Some(opened)) => bound.push((workspace, opened)),
-            Ok(None) => {}
-            Err(_) => return Ok(None),
-        }
-    }
-    match bound.pop() {
-        Some((workspace, opened)) if bound.is_empty() => {
-            keep(state, vaults, &workspace, op_id, opened).map(Some)
-        }
-        _ => Ok(None),
-    }
+) -> Result<VaultOpenRes, AppError> {
+    let workspace = data.join(VAULTS_DIRECTORY).join(&entry.workspace);
+    let (vault, res) = open_workspace(&workspace, op_id)?;
+    Registry::lock(data)?.record(RegistryEntry {
+        last_opened_utc_ms: utc_now_ms()?,
+        ..entry.clone()
+    })?;
+    state.keep_session(res.vault_id, vault)?;
+    Ok(res.into())
 }
 
-/// Khóa tệp giữa các tiến trình và các lượt mở, từ lúc tra danh sách tới khi bản làm việc mang tên
-/// `vault_id`, để một thư mục kho chỉ có một bản làm việc. Tên theo mẫu `workspace.sqlite3.lock` của N1.
-fn lock_vaults(vaults: &Path) -> Result<File, AppError> {
-    fs::create_dir_all(vaults)?;
-    let file = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .open(vaults.with_extension("lock"))?;
-    FileExt::lock_exclusive(&file)?;
-    Ok(file)
-}
-
-fn existing_workspaces(vaults: &Path) -> Result<Vec<PathBuf>, AppError> {
-    let entries = match fs::read_dir(vaults) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(error.into()),
-    };
-    let mut workspaces = Vec::new();
-    for entry in entries {
-        let entry = entry?;
-        if entry.file_type()?.is_dir() {
-            workspaces.push(entry.path());
-        }
-    }
-    workspaces.sort();
-    Ok(workspaces)
-}
-
-/// Mở một bản làm việc. Bản chưa gắn thư mục kho (dựng dở) trả `None` để bên gọi bỏ qua.
+/// Mở bản làm việc đã gắn thư mục kho. Bản chưa gắn (sổ hỏng hoặc thư mục bị xóa) là lỗi của lõi.
 fn open_workspace(
     workspace: &Path,
     op_id: OpId,
-    vault_folder: Option<String>,
-) -> Result<Option<(Vault, VaultOpenRes)>, AppError> {
-    let workspace_directory = workspace
-        .to_str()
-        .ok_or_else(|| {
-            AppError::new("io.permission").with_detail("Workspace directory is not valid UTF-8")
-        })?
-        .to_owned();
-    match opening::vault_open(opening::VaultOpenReq {
+) -> Result<(Vault, opening::VaultOpenRes), AppError> {
+    opening::vault_open(opening::VaultOpenReq {
         op_id,
-        workspace_directory,
-        vault_folder,
-    }) {
-        Ok(opened) => Ok(Some(opened)),
-        Err(error) if needs_vault_folder(&error) => Ok(None),
-        Err(error) => Err(error),
+        workspace_directory: utf8(workspace)?,
+        vault_folder: None,
+    })
+}
+
+fn utf8(path: &Path) -> Result<String, AppError> {
+    path.to_str().map(str::to_owned).ok_or_else(|| {
+        AppError::new("io.permission").with_detail("Workspace directory is not valid UTF-8")
+    })
+}
+
+/// Khóa của sổ: đường dẫn tuyệt đối như lõi lưu đích của kho (`absolute`, không giải liên kết).
+fn registry_key(folder: &str) -> Result<String, AppError> {
+    absolute(folder)?
+        .into_os_string()
+        .into_string()
+        .map_err(|_| AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8"))
+}
+
+/// Một kho trong sổ: thư mục kho, `vault_id`, thư mục bản làm việc (tên dưới `vaults/`) và lần mở
+/// thành công cuối.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct RegistryEntry {
+    folder: String,
+    vault_id: Option<Uuid>,
+    workspace: String,
+    last_opened_utc_ms: UtcMs,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+struct RegistryFile {
+    vaults: Vec<RegistryEntry>,
+}
+
+/// Sổ đăng ký kho trên máy (MHT-05), đọc và ghi dưới khóa tệp ngắn `vaults.lock` của riêng sổ.
+/// Khóa nhả khi giá trị bị hủy. Tên khóa theo mẫu `workspace.sqlite3.lock` của N1.
+struct Registry {
+    path: PathBuf,
+    file: RegistryFile,
+    _lock: File,
+}
+
+impl Registry {
+    fn lock(data: &Path) -> Result<Self, AppError> {
+        fs::create_dir_all(data)?;
+        let lock = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(data.join(VAULTS_DIRECTORY).with_extension("lock"))?;
+        FileExt::lock_exclusive(&lock)?;
+        let path = data.join(REGISTRY_FILE);
+        let file = match fs::read(&path) {
+            Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| {
+                AppError::new("internal.bug").with_detail(format!("Vault registry: {error}"))
+            })?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => RegistryFile::default(),
+            Err(error) => return Err(error.into()),
+        };
+        Ok(Self {
+            path,
+            file,
+            _lock: lock,
+        })
     }
-}
 
-/// Giữ kho làm phiên hiện tại. Thư mục chưa mang tên `vault_id` (vừa dựng, hoặc bị ngắt trước khi
-/// đổi tên) được đóng, đổi tên rồi mở lại.
-fn keep(
-    state: &AppState,
-    vaults: &Path,
-    workspace: &Path,
-    op_id: OpId,
-    (vault, res): (Vault, VaultOpenRes),
-) -> Result<VaultOpenRes, AppError> {
-    let (vault, res) = match res.vault_id.map(|id| vaults.join(id.to_string())) {
-        Some(target) if target != workspace => {
-            drop(vault);
-            fs::rename(workspace, &target)?;
-            open_workspace(&target, op_id, None)?.ok_or_else(missing_folder)?
-        }
-        _ => (vault, res),
-    };
-    state.keep_session(res.vault_id, vault)?;
-    Ok(res)
-}
+    fn find(&self, folder: &str) -> Option<RegistryEntry> {
+        self.file
+            .vaults
+            .iter()
+            .find(|entry| entry.folder == folder)
+            .cloned()
+    }
 
-/// Lõi đòi thư mục kho khi bản làm việc chưa có đích đã lưu.
-fn needs_vault_folder(error: &AppError) -> bool {
-    error.code == "input.invalid"
-        && error
-            .fields
-            .as_ref()
-            .is_some_and(|fields| fields.iter().any(|field| field.field == "vault_folder"))
-}
+    /// Mục mở thành công gần nhất; cùng mốc thì mục ghi sau thắng.
+    fn most_recent(&self) -> Option<RegistryEntry> {
+        self.file
+            .vaults
+            .iter()
+            .max_by_key(|entry| entry.last_opened_utc_ms)
+            .cloned()
+    }
 
-fn missing_folder() -> AppError {
-    let mut error = AppError::new("input.invalid");
-    error.fields = Some(vec![FieldError {
-        field: "vault_folder".into(),
-        reason_key: "required".into(),
-    }]);
-    error
+    /// Ghi mục (thay mục cùng thư mục kho) lên cuối sổ: ghi tệp tạm rồi đổi tên để sổ không dở dang.
+    fn record(&mut self, entry: RegistryEntry) -> Result<(), AppError> {
+        self.file.vaults.retain(|kept| kept.folder != entry.folder);
+        self.file.vaults.push(entry);
+        let bytes = serde_json::to_vec_pretty(&self.file)
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        let staging = self.path.with_extension("json.tmp");
+        fs::write(&staging, bytes)?;
+        fs::rename(&staging, &self.path)?;
+        Ok(())
+    }
 }
 
 /// Trạng thái kho đang mở. Đường dẫn chỉ định phải trùng đích đã lưu, nếu không trả `vault.not_found`.

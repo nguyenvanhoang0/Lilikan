@@ -190,3 +190,41 @@ test("timers save after the idle gap, within the max gap, and resend on their ow
   assert.ok(resend.calls.every((call) => call.op_id === resend.calls[0].op_id));
   assert.equal(errors.length, 1);
 });
+
+test("session_end flush resends a save left unanswered past cho_ket_qua_toi_da", async (t) => {
+  // Duyệt vòng 3, C7: IPC treo, mỗi lượt chờ tối đa `[luu] cho_ket_qua_toi_da`.
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+
+  const calls = [];
+  const errors = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: (req) => {
+      calls.push(structuredClone(req));
+      return new Promise(() => undefined);
+    },
+    onError: (error) => errors.push(error),
+  });
+  autosave.change({ type: "doc" });
+  let outcome = "pending";
+  autosave.flush("session_end").then(
+    () => (outcome = "resolved"),
+    (error) => (outcome = error),
+  );
+  for (let elapsed = 0; elapsed < 70000; elapsed += 1000) {
+    mock.timers.tick(1000);
+    await settle();
+  }
+  autosave.dispose();
+
+  assert.equal(calls.length, 4);
+  assert.ok(calls.every((call) => JSON.stringify(call) === JSON.stringify(calls[0])));
+  assert.notEqual(outcome, "pending");
+  assert.notEqual(outcome, "resolved");
+  assert.equal(outcome.code, "op.timeout");
+  assert.equal(errors.length, 1);
+  assert.equal(autosave.hasUnsaved, true);
+});
