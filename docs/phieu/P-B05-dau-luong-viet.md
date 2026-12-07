@@ -106,12 +106,32 @@ Kiểm sau bản sửa (cục bộ, Linux):
 - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (16 ca) và `git diff --check` đều đạt.
 - CI đạt 5/5 trên Linux và Windows tại `429b7c3`: [run 47742108623](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47742108623).
 
+### Sửa sau duyệt vòng 2
+
+Nhánh đã rebase lên `main` có P-A13 và P-C09, không xung đột. Bất biến B1–B4 giữ nguyên, thêm một bất biến:
+
+- B5: chỉ tự mở khi xác nhận được đúng một kho đã gắn thư mục. Lỗi khi dò trước lúc có đường dẫn (ví dụ `vault.locked` của kho khác) trả điều khiển về hộp chọn. Ca `locked_vault_does_not_block_the_startup_picker`.
+
+C3, sửa ở `74a68f0`:
+
+- `open_single` coi lỗi dò như "không xác nhận được đích" và trả về hộp chọn. Lượt dò lại theo thư mục sau hộp chọn vẫn nằm trong khóa `vaults.lock` (giữ B1), vẫn bỏ qua bản dựng dở (giữ B2).
+- Ca thử: hai kho đăng ký, một handle tệp riêng giữ khóa N1 của kho xếp sau, hộp chọn trả kho xếp trước.
+- `cargo test -q -p lilikan locked_vault`: trước khi sửa đỏ (hộp chọn được gọi 0 lần, lỗi khóa lan ra); sau khi sửa xanh (gọi 1 lần, mở đúng kho rảnh).
+- Hằng tạm của vòng lưu chưa thay bằng `params.ts` của P-C09, vì đó là đầu việc của P-B10.
+
+Kiểm sau bản sửa vòng 2 (cục bộ, Linux):
+
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 296 ca, adapter 17 ca, danh mục lỗi 1 ca.
+- `kiem_tra.py` đạt 1868/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 152/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
+- `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (16 ca) và `git diff --check` đều đạt.
+- CI: ghi sau lượt đẩy.
+
 ### Câu hỏi cho chủ dự án
 
 - B05-Q1 đến Q8 đã chốt 07/12 (PR #72).
 - **B05-Q9.** Bỏ trống `vault_folder` khi có nhiều bản làm việc thì adapter mở hộp chọn, vì chưa có nơi ghi kho mở gần nhất. Kho đang được tiến trình khác giữ (`vault.locked`) làm dừng cả lượt tìm theo thư mục. Như vậy không dựng trùng bản làm việc cho cùng thư mục, nhưng tác giả cũng không mở được kho khác cho tới khi kho kia nhả khóa.
 - **B05-Q10** (câu hỏi 1 của người duyệt, nối B05-Q9): khởi động với `vault_folder: null` khi có nhiều kho đã gắn thư mục. V0 giữ hộp chọn, hay nhớ kho mở thành công gần nhất trên máy để tự mở?
-- **B05-Q11** (câu hỏi 2): khi tra theo thư mục mà gặp kho khác đang bị khóa, adapter dừng cả lượt bằng `vault.locked`. Làm vậy để giữ B1, vì chưa biết thư mục của kho bị khóa khi chưa mở được nó. Muốn chỉ trả `vault.locked` cho đúng kho được yêu cầu thì cần một ánh xạ thư mục → bản làm việc đọc được mà không lấy khóa kho.
+- **B05-Q11** (câu hỏi 2): sau khi đã có đường dẫn (truyền thẳng, hoặc từ hộp chọn), lượt tra theo thư mục mà gặp kho khác đang bị khóa thì adapter dừng cả lượt bằng `vault.locked`. Lượt dò lúc khởi động khi chưa có đường dẫn đã sửa ở vòng 2 (C3, B5). Làm vậy để giữ B1, vì chưa biết thư mục của kho bị khóa khi chưa mở được nó. Muốn chỉ trả `vault.locked` cho đúng kho được yêu cầu thì cần một ánh xạ thư mục → bản làm việc đọc được mà không lấy khóa kho.
 - **B05-Q12** (câu hỏi 3): tác giả hủy hộp chọn thì adapter trả `input.invalid` với trường `vault_folder` (`required`), cùng mã mà lõi dùng khi thiếu thư mục. P-B10 nên hiểu đó là "chưa chọn" và trở lại trạng thái trước khi mở, hay xin chọn lại? Trước khi có quyết định, P-B10 dùng đúng hợp đồng này.
 - **B05-Q13** (câu hỏi 4): lượt lưu IPC không bao giờ trả kết quả thì vòng lưu chờ mãi, vì gửi lại chỉ chạy sau khi Promise bị từ chối. Hạn chờ nên đặt ở bridge hay ở vòng lưu, và hạn nào? Chưa có tham số trong `[luu]`.
 - **B05-Q14:** dùng chung `SaveKind`, `EdDocSaveRes` và hàm mốc UTC với lõi cần thêm `TS` và công khai hàm ở N1/N3 (làn A). Đề nghị đưa vào phiếu TL dọn dẹp của đợt.
