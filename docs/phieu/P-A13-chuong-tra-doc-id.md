@@ -1,6 +1,6 @@
 # P-A13 · Danh sách Chương trả `doc_id`
 
-- **Làn** A · **Bước** S2 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S2 · **Cỡ** S · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A12](P-A12-chuong-co-doc-trong.md) · **Mở khóa** [P-B10](P-B10-noi-giao-dien-luong-viet.md)
 
 ## Mục tiêu

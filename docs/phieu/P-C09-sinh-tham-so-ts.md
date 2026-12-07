@@ -1,6 +1,6 @@
 # P-C09 · Sinh tham số mặc định sang TypeScript
 
-- **Làn** C · **Bước** 1 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** 1 · **Cỡ** S · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** [P-B10](P-B10-noi-giao-dien-luong-viet.md)
 
 ## Mục tiêu
