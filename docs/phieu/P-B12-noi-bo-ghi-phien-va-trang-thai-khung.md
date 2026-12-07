@@ -75,7 +75,7 @@ Không đổi bất biến kết phiên của P-B10, không thêm nút "Trở l�
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 315 ca, adapter 30 ca, danh mục lỗi 1 ca; kiểu TS sinh lại (`EdResumeGetRes.ts`, `ResumeSource.ts`) đã commit.
   - `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` và `test_bundled_sqlite.py` đạt, `rustfmt --check tools/test_bundled_sqlite.rs` đạt.
   - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (30 ca của `workspace/` và `app/`), Playwright cả bộ 121 ca (Chromium cài sẵn của máy).
-- CI: xem dòng cuối mục này.
+- CI: PR [#86](https://github.com/nguyenvanhoang0/Lilikan/pull/86), 5 check của [run 47844832595](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47844832595) đang chờ chạy lúc mở PR, chưa có kết quả. Ô nghiệm thu "CI xanh" để trống tới khi có kết quả.
 - Ngoài phạm vi sửa, có lý do:
   - `crates/lilikan-core/src/foundation/n3_editor/`: ngoài phần nguồn điểm của `ed_resume_get`, thêm ghi `local_panes` trong `ed_doc_open` và `Editor::doc_scope`. `local_panes` thuộc N3 (`so_chu_so_huu.toml`) và adapter không chạy SQL, nên tiến độ 2 không làm được ở chỗ khác; `doc_scope` cần để đọc cờ theo đích (tiến độ 1).
   - `app/src/lib/bridge/sample-commands.ts`: bộ lệnh mẫu trả thêm `point_source` để cùng kiểu với lõi; không mô phỏng khung chính.
