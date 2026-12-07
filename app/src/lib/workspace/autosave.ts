@@ -9,9 +9,11 @@ import type { EdDocSaveRes } from "../types/gen/EdDocSaveRes";
 import type { OpId } from "../types/gen/OpId";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 
-// Giá trị `[luu]` của tham_so_mac_dinh.toml; chưa có bản sinh sang TypeScript (câu hỏi B05-Q4).
+// Hằng tạm chép từ `[luu]` của docs/phat-trien/sqlite/tham_so_mac_dinh.toml; P-C09 sinh `params.ts` thay chúng (B05-Q4).
 export const AUTOSAVE_IDLE_MS = 1500;
 export const AUTOSAVE_MAX_MS = 10000;
+// `[luu] gui_lai_toi_da`: số lần gửi lại một lượt chưa có kết quả trước khi dừng vòng lưu (B05-Q8).
+export const AUTOSAVE_MAX_RESENDS = 3;
 
 export type SaveKind = EdDocSaveReq["save_kind"];
 export type SaveDoc = (req: EdDocSaveReq) => Promise<EdDocSaveRes>;
@@ -37,6 +39,8 @@ export class Autosave {
   #dirty: JsonValue | null = null;
   // Lượt đã gửi mà chưa nhận kết quả; giữ nguyên `op_id` và nội dung để gửi lại.
   #pending: EdDocSaveReq | null = null;
+  // Số lần đã gửi lại lượt đang chờ.
+  #resends = 0;
   #failed: unknown = null;
   #firstChangeAt: number | null = null;
   #idleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -96,7 +100,10 @@ export class Autosave {
   async #drain(kind: SaveKind): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- Giữ nguyên AppError của lượt lỗi cho bên gọi.
     if (this.#failed !== null) throw this.#failed;
-    if (this.#pending !== null) await this.#send(this.#pending);
+    if (this.#pending !== null) {
+      this.#resends += 1;
+      await this.#send(this.#pending);
+    }
     if (this.#dirty === null) return;
     const req: EdDocSaveReq = {
       op_id: crypto.randomUUID() as OpId,
@@ -109,6 +116,7 @@ export class Autosave {
     };
     this.#dirty = null;
     this.#pending = req;
+    this.#resends = 0;
     await this.#send(req);
   }
 
@@ -119,18 +127,19 @@ export class Autosave {
       this.#revision = res.revision_id;
       this.#options.onSaved?.(res.revision_id);
     } catch (error) {
-      if (canResend(error)) {
+      if (canResend(error) && this.#resends < AUTOSAVE_MAX_RESENDS) {
         // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước.
         this.#idleTimer ??= setTimeout(
           () => this.#autoFlush(),
           AUTOSAVE_IDLE_MS,
         );
       } else {
+        // Hết lượt gửi lại hoặc lỗi không gửi lại được: dừng vòng lưu, giữ chữ, báo lỗi một lần.
         this.#pending = null;
         this.#dirty ??= req.content;
         this.#failed = error;
+        if (isAppError(error)) this.#options.onError?.(error);
       }
-      if (isAppError(error)) this.#options.onError?.(error);
       throw error;
     }
   }

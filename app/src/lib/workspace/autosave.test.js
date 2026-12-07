@@ -74,3 +74,33 @@ test("stops after a non-retryable error and keeps the unsaved content", async ()
   assert.equal(calls.length, 1);
   assert.equal(autosave.hasUnsaved, true);
 });
+
+test("stops after resending the same op_id gui_lai_toi_da times", async () => {
+  // Bridge đổi lỗi IPC thành `internal.bug` (B05-Q8).
+  const lost = () => appError("internal.bug", false);
+  const { calls, save } = recordingSave([
+    lost(),
+    lost(),
+    lost(),
+    lost(),
+    lost(),
+  ]);
+  const errors = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onError: (error) => errors.push(error),
+  });
+  autosave.change({ type: "doc" });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await assert.rejects(autosave.flush("auto"));
+  }
+  autosave.dispose();
+  // Lượt đầu và 3 lần gửi lại (`[luu] gui_lai_toi_da`), cùng một op_id; sau đó không gửi nữa.
+  assert.equal(calls.length, 4);
+  assert.ok(calls.every((call) => call.op_id === calls[0].op_id));
+  assert.equal(autosave.hasUnsaved, true);
+  assert.equal(errors.length, 1);
+});
