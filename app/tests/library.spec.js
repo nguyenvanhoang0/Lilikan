@@ -83,23 +83,55 @@ test("B03-2 shelf puts stories above drafts and pages by the chosen size", async
 
   const size = page.getByRole("combobox", { name: "Mỗi trang" });
   await size.click();
-  await page.getByRole("option", { name: "10 mục" }).click();
-  await expect(storyCards(page)).toHaveCount(10);
+  await page.getByRole("option", { name: "12 mục" }).click();
+  await expect(storyCards(page)).toHaveCount(12);
   await expect(page.getByText("Trang 1 / 3")).toBeVisible();
 
   const next = page.getByRole("button", { name: "Trang sau" });
   await next.click();
   await expect(page.getByText("Trang 2 / 3")).toBeVisible();
-  await expect(storyCards(page)).toHaveCount(10);
+  await expect(storyCards(page)).toHaveCount(12);
   await next.click();
-  await expect(storyCards(page)).toHaveCount(STORY_COUNT - 20);
+  await expect(storyCards(page)).toHaveCount(STORY_COUNT - 24);
   await expect(next).toBeDisabled();
 
   // Quay lại từ Truyện khôi phục trang và cỡ trang (16 §2 Quay lại cấp trang).
   await storyCards(page).first().getByRole("link").click();
   await page.goBack();
   await expect(page.getByText("Trang 3 / 3")).toBeVisible();
-  await expect(size).toContainText("10 mục");
+  await expect(size).toContainText("12 mục");
+});
+
+// Bất biến vỏ 1 (Tổng hợp quyết định XII, quyết định 06/12 và 07/12 trên #58): bộ chọn cỡ trang luôn
+// đúng tập {12, 24, 48}, mặc định 24 từ `lib.page_size` qua adapter; chọn 12 rồi 48 rồi quay lại 24.
+test("B03-R4 page size choices are always 12, 24 and 48 with 24 by default", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const size = page.getByRole("combobox", { name: "Mỗi trang" });
+  const choices = async () => {
+    await size.click();
+    const listbox = page.locator(
+      `#${await size.getAttribute("aria-controls")}`,
+    );
+    const names = await listbox.getByRole("option").allInnerTexts();
+    return names.map((name) => name.trim());
+  };
+  const pick = (name) => page.getByRole("option", { name }).click();
+  const ALL = ["12 mục", "24 mục", "48 mục"];
+
+  await expect(size).toContainText("24 mục");
+  await expect(storyCards(page)).toHaveCount(24);
+  expect(await choices()).toEqual(ALL);
+  await pick("12 mục");
+  await expect(storyCards(page)).toHaveCount(12);
+  expect(await choices()).toEqual(ALL);
+  await pick("48 mục");
+  await expect(storyCards(page)).toHaveCount(STORY_COUNT);
+  expect(await choices()).toEqual(ALL);
+  await pick("24 mục");
+  await expect(storyCards(page)).toHaveCount(24);
+  await expect(size).toContainText("24 mục");
 });
 
 test("B03-3 story and volume pages show sample data and open volumes", async ({
@@ -177,10 +209,9 @@ test("B03-R1 returning to the shelf restores focus and scroll position", async (
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/");
   await page.getByRole("combobox", { name: "Mỗi trang" }).click();
-  await page.getByRole("option", { name: "10 mục" }).click();
+  await page.getByRole("option", { name: "12 mục" }).click();
   await page.getByRole("button", { name: "Trang sau" }).click();
-  await page.getByRole("button", { name: "Trang sau" }).click();
-  await expect(page.getByText("Trang 3 / 3")).toBeVisible();
+  await expect(page.getByText("Trang 2 / 3")).toBeVisible();
 
   const last = storyCards(page).last().getByRole("link");
   const title = (await last.innerText()).split("\n")[0];
@@ -192,7 +223,7 @@ test("B03-R1 returning to the shelf restores focus and scroll position", async (
 
   await page.getByRole("link", { name: "← Thư viện" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Trang 3 / 3")).toBeVisible();
+  await expect(page.getByText("Trang 2 / 3")).toBeVisible();
   await expect(storyCards(page).last().getByRole("link")).toBeFocused();
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
@@ -287,9 +318,8 @@ test("B03-R1 returning after a resize keeps the focused card in view", async ({
 }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Mỗi trang" }).click();
-  await page.getByRole("option", { name: "20 mục" }).click();
-  await expect(storyCards(page)).toHaveCount(20);
+  // Cỡ mặc định 24 mục: thẻ cuối nằm xa dưới khung nhìn.
+  await expect(storyCards(page)).toHaveCount(24);
 
   await storyCards(page).last().getByRole("link").focus();
   await page.keyboard.press("Enter");
@@ -352,3 +382,44 @@ test("dialog error falls back to a page focus target when its opener is gone", a
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("link", { name: "← Thư viện" })).toBeFocused();
 });
+
+// Bất biến vỏ 2 (Tổng hợp quyết định XII, L3 §2): mọi mục điều hướng có vùng bấm ít nhất 40 × 40 px ở
+// mọi cỡ thanh. Đo từng mục ở hai phía ngưỡng 840 px và ở cửa sổ rộng, rồi bấm ở mép vùng 40 px quanh
+// tâm mục Thư viện.
+for (const width of [760, 839, 840, 1280]) {
+  test(`B03-R5 every navbar target is at least 40 × 40 px at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto(`/#/story/${STORY.story_id}`);
+    await expect(page.getByRole("article")).toBeVisible();
+    const items = nav(page).locator("a, button");
+    expect(await items.count()).toBe(4);
+    for (const item of await items.all()) {
+      const box = await item.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      });
+      expect(box.width).toBeGreaterThanOrEqual(40);
+      expect(box.height).toBeGreaterThanOrEqual(40);
+    }
+    // Bấm ở trung điểm mép dưới và mép trái của vùng 40 px quanh tâm (góc vùng bấm có bo tròn).
+    for (const [dx, dy] of [
+      [0, 19],
+      [-19, 0],
+    ]) {
+      await page.goto(`/#/story/${STORY.story_id}`);
+      await expect(page.getByRole("article")).toBeVisible();
+      const center = await nav(page)
+        .getByRole("link", { name: "Thư viện" })
+        .evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        });
+      await page.mouse.click(center.x + dx, center.y + dy);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Thư viện",
+      );
+    }
+  });
+}

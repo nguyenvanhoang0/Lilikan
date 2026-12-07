@@ -11,7 +11,7 @@
   import LoadError from "./LoadError.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { pageSizeChoices } from "./page-size";
+  import { PAGE_SIZE_CHOICES } from "./page-size";
   import { wordCountText } from "./counts";
 
   interface Props {
@@ -51,14 +51,10 @@
         )
       : 1,
   );
-  const sizeOptions = $derived(
-    shelf
-      ? pageSizeChoices(shelf.page_size).map((size) => ({
-          value: String(size),
-          label: t("library.shelf.page_size_option", { count: size }),
-        }))
-      : [],
-  );
+  const sizeOptions = PAGE_SIZE_CHOICES.map((size) => ({
+    value: String(size),
+    label: t("library.shelf.page_size_option", { count: size }),
+  }));
 
   $effect(() => {
     const query = pageSize === null ? { page } : { page, page_size: pageSize };

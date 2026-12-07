@@ -79,6 +79,10 @@
 
 <style>
   .rail {
+    /* Vùng bấm tối thiểu 40 px ở mọi cỡ thanh (L3 §2; bất biến vỏ 2 ở Tổng hợp quyết định XII), dựng từ
+       thang khoảng cách: 40 = 32 + 8. */
+    --rail-target: calc(var(--space-6) + var(--space-2));
+
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -104,7 +108,8 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-block-size: var(--control-height);
+    min-inline-size: var(--rail-target);
+    min-block-size: var(--rail-target);
     padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--radius-control);
@@ -149,21 +154,18 @@
     block-size: 1.25em;
   }
 
-  /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng. Cỡ Gọn theo L3 §2 và A1 quyết định 18: thanh 56 px,
-     vùng bấm 40 × 40 px (nút không nhỏ hơn 40 px ở mọi cỡ). Dựng từ thang khoảng cách: 40 = 32 + 8,
-     56 = 40 + 2 × 8. */
+  /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng. Cỡ Gọn theo L3 §2 và A1 quyết định 18: thanh 56 px
+     (= 40 + 2 × 8), mỗi mục vuông 40 × 40 px. */
   @media (width < 840px) {
     .rail {
-      --rail-compact-target: calc(var(--space-6) + var(--space-2));
-
-      inline-size: calc(var(--rail-compact-target) + 2 * var(--space-2));
+      inline-size: calc(var(--rail-target) + 2 * var(--space-2));
       padding-inline: var(--space-2);
     }
 
     .item {
       justify-content: center;
-      inline-size: var(--rail-compact-target);
-      block-size: var(--rail-compact-target);
+      inline-size: var(--rail-target);
+      block-size: var(--rail-target);
       padding: 0;
     }
 
