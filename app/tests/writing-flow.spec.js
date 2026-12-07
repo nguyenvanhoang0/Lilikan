@@ -13,7 +13,10 @@ import { expect, test } from "@playwright/test";
 //   B10-8 đọc điểm lỗi lúc khởi động (mọi mã) thì hiện lỗi kèm nút đọc lại (C5, R2-04);
 //   B10-9 ghi điểm lỗi có thể thử thì gửi lại cùng `op_id` (C5);
 //   B10-10 cửa sổ đang đóng (chờ mẫu SD-02) không nhận điều hướng, không mở Doc khác (bất biến 7, R3-01).
-// Sự kiện đóng cửa sổ chỉ có trong Tauri: B10-10 gọi cùng đường đóng qua móc dev; các ca còn lại của đường đóng
+// Yêu cầu đóng có mã thế hệ (phiếu P-B13, 17 §5.2 bất biến 7):
+//   B13-1 đúng chuỗi R4-01 của duyệt vòng 4 #81: sau Tiếp tục viết, mẫu SD-02 trả về không hủy cửa sổ, B được lưu;
+//   B13-2 yêu cầu đóng khi hộp xác nhận đang mở chỉ đưa focus về hộp, không có lượt chờ mới.
+// Sự kiện đóng cửa sổ chỉ có trong Tauri: B10-10, B13-1, B13-2 gọi cùng đường đóng qua móc dev; các ca còn lại của đường đóng
 // (C1, C7, C8, bridge mô phỏng) ở writing-session.test.js.
 const SAMPLE_KEY = "lilikan.sample";
 // Lỗi đặt trước cho lần tải trang kế (móc chỉ có khi chạy dev, xem sample-commands.ts).
@@ -402,4 +405,115 @@ test("B10-10 while the window is closing, the author cannot open another chapter
 
   await releaseHeld(page);
   await expect.poll(() => page.evaluate(() => window.lilikanClosed)).toBe(true);
+});
+
+// Gọi đường đóng cửa sổ qua móc dev; kết quả lần thứ `index` ghi vào `window.lilikanCloses`.
+const requestClose = (page, index) =>
+  page.evaluate((slot) => {
+    window.lilikanCloses ??= [];
+    window.lilikanCloses[slot] = null;
+    void window.lilikanSample.requestClose().then((value) => {
+      window.lilikanCloses[slot] = value;
+    });
+  }, index);
+const closeResult = (page, index) =>
+  page.evaluate((slot) => window.lilikanCloses[slot], index);
+// Focus đang nằm trong hộp xác nhận đóng.
+const focusInDialog = (page) =>
+  page.evaluate(() => Boolean(document.activeElement?.closest("dialog[open]")));
+// Trạng thái lưu ở thanh Studio; hộp báo lỗi lưu cũng có vai `status`.
+const studioSaved = (page) =>
+  page.getByRole("status").filter({ hasText: /^Đã lưu$/ });
+const closeDialog = (page) =>
+  page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
+
+// Mở lại app vào A bằng Viết tiếp, gõ để phát mẫu SD-02 và giữ phản hồi mẫu; lần đóng đầu nhận `db.busy`
+// khi lưu, lần đóng thứ hai mở hộp xác nhận.
+async function openCloseQuestion(page) {
+  await createChapter(page);
+  await page.keyboard.type("Chương A");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect
+    .poll(async () => (await sampleState(page)).space_point)
+    .not.toBeNull();
+  await page.goto("/");
+  await expect(editor(page)).toBeFocused();
+  await expect
+    .poll(async () =>
+      (await sampleState(page)).diagnostics.map((req) => req.observation.mark),
+    )
+    .toContain("resume_editable");
+  await addFault(page, { command: "cfgDiagMark", hold: true });
+  await addFault(page, {
+    command: "edDocSave",
+    match: { save_kind: "session_end" },
+    code: "db.busy",
+  });
+  await page.keyboard.type("!");
+  await expect.poll(() => heldCount(page)).toBe(1);
+
+  await requestClose(page, 0);
+  await expect.poll(() => closeResult(page, 0)).toBe(false);
+  await expect(page.getByText("Kho đang bận")).toBeVisible();
+  await requestClose(page, 1);
+  await expect.poll(() => closeResult(page, 1)).toBe(false);
+  await expect(closeDialog(page)).toBeVisible();
+}
+
+// Nghiệm thu P-B13: đúng chuỗi R4-01 (duyệt vòng 4 #81).
+test("B13-1 keeping writing cancels a pending close; doc B is still saved", async ({
+  page,
+}) => {
+  await openCloseQuestion(page);
+  // Tự lưu gửi lại và thành công trong lúc hộp xác nhận còn mở.
+  await expect(studioSaved(page)).toBeVisible();
+  await expect(closeDialog(page)).toBeVisible();
+  // Lần đóng thứ ba khi hộp đang mở.
+  await requestClose(page, 2);
+  await page.getByRole("button", { name: "Tiếp tục viết" }).click();
+  await expect(closeDialog(page)).toBeHidden();
+
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(pageTitle(page)).toHaveText("Thư viện");
+  await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.type("Chương B");
+  // Phản hồi SD-02 về trước nhịp tự lưu của B.
+  await releaseHeld(page);
+
+  // Yêu cầu đóng thứ ba không hủy cửa sổ; B được tự lưu theo nhịp.
+  await expect.poll(() => closeResult(page, 2)).toBe(false);
+  await expect(studioSaved(page)).toBeVisible();
+  await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+  const state = await sampleState(page);
+  const texts = Object.values(state.docs).map((doc) =>
+    JSON.stringify(doc.content),
+  );
+  expect(texts.some((text) => text.includes("Chương B"))).toBe(true);
+});
+
+// Nghiệm thu P-B13: yêu cầu đóng khi hộp xác nhận đang mở chỉ đưa focus về hộp.
+test("B13-2 a close request while the close question is open only focuses the question", async ({
+  page,
+}) => {
+  await openCloseQuestion(page);
+  const saves = (await calls(page, "edDocSave")).length;
+  const marks = (await calls(page, "cfgDiagMark")).length;
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+  expect(await focusInDialog(page)).toBe(false);
+
+  await requestClose(page, 2);
+  await expect.poll(() => closeResult(page, 2)).toBe(false);
+  expect(await focusInDialog(page)).toBe(true);
+  // Không có lượt chờ mới: không chốt, không gửi mẫu; mẫu đang giữ vẫn là mẫu cũ.
+  expect(await calls(page, "edDocSave")).toHaveLength(saves);
+  expect(await calls(page, "cfgDiagMark")).toHaveLength(marks);
+  expect(await heldCount(page)).toBe(1);
+  await expect(editor(page)).toHaveAttribute("contenteditable", "false");
 });

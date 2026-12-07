@@ -378,6 +378,86 @@ test("closing waits for an SD-02 sample already sent and still in flight", async
   assert.equal(await first, true);
 });
 
+// Nghiệm thu P-B13, bất biến 3: hộp xác nhận đóng đang mở thì yêu cầu đóng mới chỉ đưa focus về hộp.
+test("a close request while the discard question is open only brings it back, without a new wait", async (t) => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  const { log, fail, commands } = recordingCommands();
+  fail.save.push(busy);
+  let asked = 0;
+  const { writing } = open(commands, {
+    onCloseBlocked: () => {
+      asked += 1;
+    },
+  });
+  writing.change(content("chưa lưu"));
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(asked, 1);
+  // Tự lưu gửi lại và thành công trong lúc hộp còn mở (R4-01): phiên hết phần chưa lưu.
+  mock.timers.tick(15000);
+  await settle();
+  assert.equal(writing.hasUnsaved, false);
+  const calls = log.length;
+  // Hộp đang mở: không chốt, không ghi điểm, không chờ mẫu; chỉ gọi lại để nơi dùng đưa focus về hộp.
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(asked, 2);
+  assert.equal(log.length, calls);
+  assert.equal(session.isWindowClosing(), true);
+  session.cancelWindowClose();
+  assert.equal(session.isWindowClosing(), false);
+  writing.dispose();
+});
+
+// Nghiệm thu P-B13, bất biến 1–2: hủy thao tác đóng làm yêu cầu đang chờ mẫu SD-02 mất hiệu lực.
+test("keeping writing invalidates a close request still waiting for SD-02", async () => {
+  const { commands } = recordingCommands();
+  let releaseMark = () => undefined;
+  commands.cfgDiagMark = () =>
+    new Promise((resolve) => {
+      releaseMark = () => resolve({ accepted: true });
+    });
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  measure.useful();
+  open(commands);
+  const pending = session.requestWindowClose();
+  await tick();
+  assert.equal(session.isWindowClosing(), true);
+  session.cancelWindowClose();
+  releaseMark();
+  // Yêu cầu cũ mất hiệu lực: không được hủy cửa sổ.
+  assert.equal(await pending, false);
+  assert.equal(session.isWindowClosing(), false);
+
+  // Yêu cầu mới sau khi hủy có thế hệ mới và đóng bình thường.
+  open(commands);
+  assert.equal(await session.requestWindowClose(), true);
+  session.cancelWindowClose();
+});
+
+// Nghiệm thu P-B13, bất biến 2: đường bỏ phần chưa lưu cũng kiểm thế hệ ngay trước khi hủy cửa sổ.
+test("discarding closes only while no cancel happened during the SD-02 wait", async () => {
+  const { commands } = recordingCommands();
+  let releaseMark = () => undefined;
+  commands.cfgDiagMark = () =>
+    new Promise((resolve) => {
+      releaseMark = () => resolve({ accepted: true });
+    });
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  measure.useful();
+  open(commands);
+  const discarded = session.discardAndClose();
+  await tick();
+  session.cancelWindowClose();
+  releaseMark();
+  assert.equal(await discarded, false);
+
+  open(commands);
+  assert.equal(await session.discardAndClose(), true);
+});
+
 test("the window close event goes through the gate: kept on error, confirm next, destroyed after success", async () => {
   // Bridge Tauri mô phỏng: ghi lệnh IPC, giữ callback của sự kiện đóng cửa sổ.
   const ipc = [];
