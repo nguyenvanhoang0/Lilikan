@@ -238,3 +238,30 @@ fn startup_without_a_space_point_falls_back_to_the_main_pane() {
     assert_eq!(fallback["reason"], Value::Null);
     app.state().close_vault();
 }
+
+#[test]
+// MHT-06: gửi lại cùng `op_id` không thành thao tác gõ thứ hai, nên một lần lưu không tạo cặp quãng.
+fn resending_a_save_is_not_a_second_edit() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let story = app.create_story(1);
+    let target = &story.docs[0];
+    let revision = app.open_main(target)["revision_id"].clone();
+    let save = json!({ "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+                       "pane_id": PANE_ID, "expected_rev": revision, "save_kind": "auto",
+                       "content": text_content("Gió lại") });
+    let first = app.call("ed_doc_save", save.clone());
+    thread::sleep(BETWEEN_SAVES);
+    assert_eq!(app.call("ed_doc_save", save), first);
+    app.state().close_vault();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM act_sessions WHERE session_kind = 'writing'"
+        ),
+        1
+    );
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_spans"), 0);
+}

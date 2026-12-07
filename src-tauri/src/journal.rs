@@ -14,7 +14,7 @@ use std::{
 
 use chrono::{Local, Offset};
 use lilikan_core::{
-    common::error::AppError,
+    common::{error::AppError, id::OpId},
     foundation::{
         n1_vault::storage::Vault,
         n3_editor::{DocTarget, Editor},
@@ -52,6 +52,8 @@ enum Signal {
 pub(crate) struct Journal {
     sender: Sender<Signal>,
     worker: Mutex<Option<JoinHandle<()>>>,
+    // Lần lưu cuối đã báo. Gửi lại chỉ đến trước mọi mutation khác (MHT-06), nên giữ một mã là đủ.
+    last_save: Mutex<Option<OpId>>,
 }
 
 impl Journal {
@@ -69,6 +71,7 @@ impl Journal {
         Some(Self {
             sender,
             worker: Mutex::new(Some(worker)),
+            last_save: Mutex::new(None),
         })
     }
 
@@ -88,8 +91,22 @@ impl Journal {
         }
     }
 
-    /// Báo một lần lưu đã tạo revision mới của Doc.
-    pub(crate) fn edited(&self, clock: &Clock, editor: &Editor, vault: &Vault, target: DocTarget) {
+    /// Báo một lần lưu đã tạo revision mới của Doc. Lượt gửi lại cùng `op_id` không báo lần hai.
+    pub(crate) fn edited(
+        &self,
+        clock: &Clock,
+        editor: &Editor,
+        vault: &Vault,
+        target: DocTarget,
+        op_id: OpId,
+    ) {
+        let Ok(mut last_save) = self.last_save.lock() else {
+            return;
+        };
+        if last_save.replace(op_id) == Some(op_id) {
+            return;
+        }
+        drop(last_save);
         if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
             && let Ok(now) = clock.observe(recording_enabled)
         {

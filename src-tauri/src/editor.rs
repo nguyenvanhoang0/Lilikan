@@ -126,8 +126,9 @@ pub(crate) fn ed_doc_save(
         .filter(|grant| grant.target == req.target && grant.pane_id == req.pane_id)
         .map(|grant| grant.token)
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
+    let op_id = req.op_id;
     let res = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
-        op_id: req.op_id,
+        op_id,
         target: req.target,
         pane_id: req.pane_id,
         edit_token,
@@ -136,11 +137,17 @@ pub(crate) fn ed_doc_save(
         content: req.content,
     })?;
     // Chỉ lần lưu tạo revision mới là tín hiệu gõ; lưu trả lại `expected_rev` (nội dung tương đương
-    // hoặc gửi lại cùng `op_id` sau khi đã đổi) không phải thao tác mới.
+    // hoặc gửi lại cùng `op_id`, MHT-06) không phải thao tác mới.
     if res.revision_id != req.expected_rev
         && let Some(journal) = &session.journal
     {
-        journal.edited(state.clock(), &session.editor, &session.vault, req.target);
+        journal.edited(
+            state.clock(),
+            &session.editor,
+            &session.vault,
+            req.target,
+            op_id,
+        );
     }
     Ok(EdDocSaveRes {
         revision_id: res.revision_id,
