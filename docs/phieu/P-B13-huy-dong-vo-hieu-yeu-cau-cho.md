@@ -38,7 +38,7 @@ Khi tác giả hủy thao tác đóng cửa sổ (chọn Tiếp tục viết, ho
 - [x] Ca R4-01 (đúng chuỗi của lượt duyệt vòng 4 #81): sau Tiếp tục viết, mẫu SD-02 trả về không hủy cửa sổ; chữ ở B được tự lưu theo nhịp
 - [x] Ca: yêu cầu đóng khi hộp xác nhận đang mở chỉ đưa focus về hộp, không có lượt chờ mới
 - [x] Các ca kết phiên của P-B10 (B10-1 đến B10-10) vẫn đạt
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -67,7 +67,7 @@ Không đổi vòng lưu, lệnh, hay bộ ghi chẩn đoán.
   - `cargo fmt --check` đạt. Clippy đạt; `cargo test`: lõi 312, adapter 26, danh mục 1 đạt (Clippy cần gói GTK, WebKit như CI cài).
   - Bộ kiểm SQLite 1869/0, hợp đồng 211/0, ranh giới 158/0, `check_generated_ts.py` đạt.
   - Playwright chạy bằng một cấu hình tạm ngoài repo, chỉ trỏ `executablePath` tới Chromium có sẵn trong máy; không sửa `playwright.config.js`.
-- **CI:** chạy sau khi mở PR; kết quả ghi ở commit kế.
+- **CI:** 5/5 đạt trên Linux và Windows tại `4ffc1cf`: [run 47845868937](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47845868937). Commit kế chỉ ghi kết quả này.
 - **Không có ca Người kiểm.** Đường `onCloseRequested` thật trên Windows chưa chạy tay; ca Node qua bridge mô phỏng của P-B10 vẫn đạt.
 - **Hạn mức đã dùng:** không biết.
 - **Phiếu kế:** P-B12 (sẵn sàng).
