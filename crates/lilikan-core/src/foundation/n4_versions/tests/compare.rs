@@ -156,3 +156,52 @@ fn review_a08_b4_matches_a_newly_assigned_paragraph_id_by_position() {
     assert_eq!(diff.removed, [old["content"][1].clone()]);
     assert!(diff.changed.is_empty());
 }
+
+// Kiểm A08-Q2: đổi chỗ hai ID giữ nguyên byte đoạn tạo đúng một mục moved.
+#[test]
+fn review_a08_q2_reports_paragraph_moves_without_content_changes() {
+    use crate::foundation::n3_editor::SaveKind;
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let paragraph = |id| {
+        json!({
+            "type": "paragraph", "attrs": { "id": id }, "content": [{"type": "text", "text": id}]
+        })
+    };
+    let first = paragraph("p1");
+    let second = paragraph("p2");
+    let before = save_content(
+        &editor,
+        target,
+        json!({"type":"doc","content":[first,second]}),
+        SaveKind::Auto,
+    );
+    let after = save_content(
+        &editor,
+        target,
+        json!({"type":"doc","content":[second,first]}),
+        SaveKind::Auto,
+    );
+    let res = ver_compare(
+        &vault,
+        VerCompareReq {
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+            before_revision_id: before,
+            after_revision_id: after,
+        },
+    )
+    .unwrap();
+    assert!(res.added.is_empty() && res.removed.is_empty() && res.changed.is_empty());
+    let wire = serde_json::to_value(res).unwrap();
+    let moved = wire["moved"].as_array().expect("missing moved group");
+    assert_eq!(moved.len(), 1);
+    assert_ne!(moved[0]["before_position"], moved[0]["after_position"]);
+    assert!(matches!(
+        moved[0]["paragraph_id"].as_str(),
+        Some("p1" | "p2")
+    ));
+}

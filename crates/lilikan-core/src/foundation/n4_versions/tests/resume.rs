@@ -227,3 +227,68 @@ fn review_a08_b1_resume_opens_and_saves_on_the_selected_tip() {
         assert_eq!(after.content, content);
     }
 }
+
+// Hồi quy A08-B5: khi thiếu điểm cục bộ, mở và ghi tiếp dùng bản chính đã chọn.
+#[test]
+fn review_a08_b5_resume_without_a_local_point_opens_and_saves_the_main_tip() {
+    use crate::foundation::n3_editor::{EdDocOpenReq, EdDocSaveReq, SaveKind};
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let main_tip = write_text(&editor, target, "Hải đăng");
+    let main = opened(&editor, target).version_id;
+    ver_set_main(&vault, main_req(&editor, target, Some(main)), 2).unwrap();
+    let copy = ver_create(&vault, create_req(&editor, target), 3).unwrap();
+    let copy_tip = write_text(&editor, target, "Mưa ngâu");
+    let workspace_key = "main".to_owned();
+    let point = editor
+        .ed_resume_get(EdResumeGetReq {
+            workspace_key: workspace_key.clone(),
+            scope: ResumeScope::Doc(target),
+        })
+        .unwrap()
+        .point
+        .unwrap();
+    assert_eq!(point.revision_id, main_tip);
+    assert_eq!(point.version_id, main);
+    assert!(point.caret.is_none());
+
+    let open = editor
+        .ed_doc_open(EdDocOpenReq {
+            target,
+            pane_id: PANE.into(),
+            is_main_pane: true,
+            workspace_key: Some(workspace_key),
+        })
+        .unwrap();
+    assert_eq!(open.revision_id, point.revision_id);
+    assert_eq!(open.resume, Some(point));
+    assert_eq!(open.content["content"][0]["content"][0]["text"], "Hải đăng");
+    assert_eq!(history(&vault, target).working_revision_id, copy_tip);
+
+    let mut content = open.content;
+    content["content"][0]["content"][0]["text"] = json!("Hải đăng sáng");
+    let saved = editor
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id: PANE.into(),
+            edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
+            expected_rev: open.revision_id,
+            save_kind: SaveKind::Auto,
+            content: content.clone(),
+        })
+        .unwrap();
+    let after = opened(&editor, target);
+    assert_eq!(after.revision_id, saved.revision_id);
+    assert_eq!(after.version_id, main);
+    assert_eq!(after.content, content);
+    assert!(
+        history(&vault, target)
+            .versions
+            .iter()
+            .any(|v| v.version_id == copy.version_id && v.tip_revision_id == copy_tip)
+    );
+}

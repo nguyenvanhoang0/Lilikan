@@ -77,6 +77,15 @@ Ghi trước khi sửa trên `7fb6156`, sau rebase lên `513e5c6`. [Duyệt vòn
 - Kiểm lại toàn workspace đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (308 ca Rust), `git diff --check`, các bộ kiểm SQLite/hợp đồng (1.868/211), mọi `tools/check_*.py` (157 mục ranh giới và kiểm mã sinh), `python3 -m unittest tools/test_generated_ts.py`, và `pnpm run check`, `pnpm run lint`, `pnpm run format:check`.
 - Theo duyệt vòng 1, hai mục Nên sửa về dùng chung cách đi cây đoạn và kiểm thứ tự khi đồng hồ trùng hoặc lùi thuộc phiếu TL. Cách khung xin lại quyền sau khôi phục thuộc màn Lịch sử đợt sau.
 
+### Bất biến khi sửa sau duyệt vòng 2
+
+Ghi trước khi sửa tại `922f105` sau rebase lên `0f7c014`. [Duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/71#pullrequestreview-6215325633) · [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/71#issuecomment-7471127159)
+
+- **A08-B5.** Khi thiếu điểm Viết tiếp hợp lệ, đích mặc định là tip bản chính đã chọn. Điểm, nội dung mở và lần lưu kế dùng cùng revision. Ca A08-B1 có điểm cục bộ tiếp tục đạt.
+- **A08-B6.** Chỉ nguồn chính xác của lượt khôi phục còn chờ đối chiếu có lý do giữ. Các revision tự lưu hết hạn cùng blob trở lại chính sách dọn riêng. Gửi lại theo MHT-06 giữ kết quả, quyền và sự kiện như A08-B3.
+- **A08-Q1.** Giữ kỳ UTC và tuần ISO. Trong cùng ngữ cảnh, Doc và phiên bản, chọn và ghép mốc theo thứ tự ghi bền dù UTC trùng hoặc lùi.
+- **A08-Q2.** So sánh trả đủ bốn nhóm. ID chung ngoài dãy con tăng dài nhất được tính là đổi vị trí. Thêm, bỏ và sửa giữ đúng thứ tự, vị trí và nội dung. Ca đoạn thiếu ID của A08-B4 tiếp tục đạt.
+
 ### Câu hỏi cho chủ dự án
 
 - Phiên đại diện dùng ngày UTC, tuần bắt đầu thứ Hai và tách theo ngữ cảnh/Doc/phiên bản. Mã ghép đầu/cuối theo thời điểm rồi thứ tự dòng đang có. Với các ứng viên trùng UTC, mã tạm ưu tiên UUID lớn hơn khi chọn và bỏ UUID nhỏ hơn trước khi giảm ngân sách. Phiếu TL nên dùng thứ tự ghi bền cho cả chọn và ghép, hay cần dữ liệu nhận diện phiên riêng?

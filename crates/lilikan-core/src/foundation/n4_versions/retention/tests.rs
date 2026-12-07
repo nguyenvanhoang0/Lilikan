@@ -209,3 +209,41 @@ fn budget_evicts_oldest_first_without_charging_pinned_or_anchored_blobs() {
         Ok(())
     }).unwrap();
 }
+
+// Kiểm A08-Q1: phiên được ghép và chọn theo thứ tự ghi khi UTC trùng hoặc lùi.
+#[test]
+fn review_a08_q1_uses_durable_session_order_when_utc_repeats_or_moves_back() {
+    for end_time in [2 * HOUR_MS, 4 * HOUR_MS] {
+        let dir = TestDirectory::new();
+        let vault = dir.open();
+        let target = doc(&Editor::new(dir.open()), context(&vault));
+        let day = 350 * DAY_MS;
+        let (old, recent) = vault
+            .write(DbFile::Workspace, |tx| {
+                let initial = read_working_revision(tx, target.context_id, target.doc_id)?;
+                let shared = blob("shared");
+                let add = |begin, end| -> Result<[Uuid; 2], AppError> {
+                    let start = create_revision(tx, &initial, &shared, "auto", false, day + begin)?;
+                    add_checkpoint(tx, target, start, "session_start", day + begin)?;
+                    let finish =
+                        create_revision(tx, &initial, &shared, "session_end", false, day + end)?;
+                    add_checkpoint(tx, target, finish, "session_end", day + end)?;
+                    Ok([start, finish])
+                };
+                Ok((add(HOUR_MS, 4 * HOUR_MS)?, add(3 * HOUR_MS, end_time)?))
+            })
+            .unwrap();
+        prune_history(&vault, day + DAY_MS).unwrap();
+        vault
+            .read(DbFile::Workspace, |conn| {
+                for revision in old {
+                    assert!(find_revision(conn, revision)?.is_none());
+                }
+                for revision in recent {
+                    assert!(find_revision(conn, revision)?.is_some());
+                }
+                Ok(())
+            })
+            .unwrap();
+    }
+}

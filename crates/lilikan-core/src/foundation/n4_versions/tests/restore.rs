@@ -244,3 +244,50 @@ fn review_a08_b3_retries_a_restore_after_pruning_without_repeating_the_write() {
             .any(|revision| revision.revision_id == source)
     );
 }
+
+// Hồi quy A08-B6: chỉ nguồn thật của lần khôi phục được giữ trong các mốc dùng chung blob.
+#[test]
+fn review_a08_b6_prunes_expired_autosaves_that_only_share_the_restore_blob() {
+    use super::{prune_history, write_text_as};
+    use crate::foundation::n3_editor::SaveKind;
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let mut same_content = Vec::new();
+    let mut previous = Uuid::nil();
+    for _ in 0..15 {
+        same_content.push(write_text_as(&editor, target, "Hải đăng", SaveKind::Auto));
+        previous = write_text_as(&editor, target, "Mưa ngâu", SaveKind::Auto);
+    }
+    let source = *same_content.last().unwrap();
+    let now = updated_at(&vault, target) + 25 * 60 * 60 * 1_000;
+    let req = restore_req(target, previous, source);
+    let restored = ver_restore(&editor, req, now).unwrap();
+    prune_history(&vault, now).unwrap();
+
+    let kept: Vec<_> = history(&vault, target)
+        .revisions
+        .iter()
+        .filter(|revision| same_content.contains(&revision.revision_id))
+        .map(|revision| revision.revision_id)
+        .collect();
+    assert_eq!(kept, [source]);
+    drop(editor);
+    drop(vault);
+    let reopened = dir.open();
+    let editor = Editor::new(dir.open());
+    assert_eq!(ver_restore(&editor, req, now).unwrap(), restored);
+    assert_eq!(count_event(&reopened, "doc.saved", req.op_id.0), 1);
+    let different_source = VerRestoreReq {
+        source_revision_id: same_content[0],
+        ..req
+    };
+    assert_eq!(
+        ver_restore(&editor, different_source, now)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+}
