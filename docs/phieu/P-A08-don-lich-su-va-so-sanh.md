@@ -68,9 +68,16 @@ Ghi trước khi sửa trên `7fb6156`, sau rebase lên `513e5c6`. [Duyệt vòn
 - **A08-B3.** Gửi lại khôi phục trong MHT-06 vẫn trả đúng revision sau khi dọn. Lượt gửi lại giữ quyền sửa mới và số sự kiện, và yêu cầu xung đột vẫn bị từ chối.
 - **A08-B4.** So sánh khớp ID có ở cả hai phía trước, rồi khớp theo vị trí khi một phía thiếu ID. Cấp ID và sửa một đoạn mẫu cũ được tính là một đoạn sửa.
 
+### Kiểm trước và sau bản sửa
+
+- Trên `ed56d44` với bốn ca mới, `cargo test -q -p lilikan-core review_a08_` đỏ 4/4, mã thoát 101. A08-B1 mở v2 sau khi nhận tip v1. A08-B2 mất mốc cuối phiên. A08-B3 trả `notfound.object` khi gửi lại. A08-B4 báo một thêm và một bỏ.
+- Sau bản sửa `3afb60f`, lệnh trên đạt 4/4. Ca A08-B1 chạy mở và lưu từ cả hai phạm vi, kèm kiểm mốc cũ trả `conflict.stale`. Ca A08-B2 kiểm gửi lại giữ một checkpoint trước và sau dọn. Ca A08-B3 kiểm yêu cầu xung đột, quyền sửa và thời điểm nguồn lại được dọn. Ca A08-B4 dùng Doc Cầu Bến Gió từ bản mẫu và kiểm ID trùng được ghép trước vị trí.
+- A08-B1 ghi đầu làm việc cùng tip và hai điểm ngay trong `ver_set_main`. `ed_doc_open` vẫn là ca đọc có ghi lịch sử mở cục bộ theo hợp đồng. Lượt đặt lại khi cả bản chính, chế độ và đầu làm việc đã khớp chỉ trả kết quả hiện hành.
+- A08-B3 giữ các revision nguồn khả dĩ có cùng blob, cùng Doc và nhánh, ghi trước mốc khôi phục đang là đầu làm việc. Sau lần ghi làm đầu chuyển đi, yêu cầu gửi lại cũ thuộc ngoài MHT-06 và các mốc này trở lại chính sách dọn thường.
+- Kiểm lại toàn workspace đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (308 ca Rust), `git diff --check`, các bộ kiểm SQLite/hợp đồng (1.868/211), mọi `tools/check_*.py` (157 mục ranh giới và kiểm mã sinh), `python3 -m unittest tools/test_generated_ts.py`, và `pnpm run check`, `pnpm run lint`, `pnpm run format:check`.
+- Theo duyệt vòng 1, hai mục Nên sửa về dùng chung cách đi cây đoạn và kiểm thứ tự khi đồng hồ trùng hoặc lùi thuộc phiếu TL. Cách khung xin lại quyền sau khôi phục thuộc màn Lịch sử đợt sau.
+
 ### Câu hỏi cho chủ dự án
 
-- Phiên đại diện: tạm chọn phiên mới nhất theo UTC cho từng ngữ cảnh/Doc/phiên bản, tuần bắt đầu thứ Hai. DDL chưa có ID phiên, nên ghép mốc đầu với mốc cuối kế tiếp cùng đích, và xem lần lưu `session_end` không có checkpoint là một mốc cuối. Có cần quy tắc lịch hoặc ID phiên khác không?
-- `ver_compare`: danh mục mới định tên query. Lõi trả `added`, `removed`, `changed` gồm các nút đoạn; khớp theo ID, dùng thứ tự cho đoạn cũ thiếu ID. Có cần trả riêng thay đổi thứ tự đoạn hoặc chốt DTO khi nối adapter Tauri không?
-- A05-B1: `ed_resume_get` trả tip đã chọn, còn `ed_doc_open` mở đầu làm việc theo hành vi hiện hành. Khi nối luồng sử dụng điểm Viết tiếp, ở bước nào cần chuyển đầu làm việc sang tip đã chọn để lưu với đúng `expected_rev`?
-- Khôi phục thu quyền sửa cũ khi tạo revision thành công, kể cả cùng byte. `docs.updated_utc_ms` và `doc.saved` chỉ đổi khi nội dung khác. Khung đang mở nên tự xin lại quyền hay yêu cầu tác giả xác nhận?
+- Phiên đại diện dùng ngày UTC, tuần bắt đầu thứ Hai và tách theo ngữ cảnh/Doc/phiên bản. Mã ghép đầu/cuối theo thời điểm rồi thứ tự dòng đang có. Với các ứng viên trùng UTC, mã tạm ưu tiên UUID lớn hơn khi chọn và bỏ UUID nhỏ hơn trước khi giảm ngân sách. Phiếu TL nên dùng thứ tự ghi bền cho cả chọn và ghép, hay cần dữ liệu nhận diện phiên riêng?
+- `ver_compare` trả ba nhóm `added`, `removed`, `changed`. Khi hai đoạn giữ nguyên ID và nội dung nhưng đổi chỗ, có cần trả vị trí đổi chỗ khi chốt DTO để nối adapter Tauri không?
