@@ -1,0 +1,90 @@
+// Giao diện đọc hẹp của trang Thư viện (phiếu P-B10, quyết định B05-Q6): chỉ gồm trường lõi trả qua các lệnh
+// `lib_*`, không bịa trường lõi chưa có (bìa đã giải, số chữ trên Kệ, Bản thảo độc lập). Adapter thật và mẫu
+// dựng từ cùng `WritingCommands`, nên cùng kiểu và cùng cách đổi trang Kệ sang `offset`/`limit`.
+import type { WritingCommands } from "../../bridge/commands";
+import type { Chapter } from "../../types/gen/Chapter";
+import type { ContextId } from "../../types/gen/ContextId";
+import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
+import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
+import type { OpId } from "../../types/gen/OpId";
+import type { Story } from "../../types/gen/Story";
+import type { StoryId } from "../../types/gen/StoryId";
+import type { VolumeId } from "../../types/gen/VolumeId";
+
+// Giá trị mặc định của `lib.page_size` trong danh_muc_ma.toml; lõi dùng cùng giá trị khi `limit` trống.
+// Kệ cần biết cỡ trang để tính số trang nên adapter luôn gửi `limit`.
+export const DEFAULT_SHELF_PAGE_SIZE = 24;
+
+export interface ShelfQuery {
+  // Trang bắt đầu từ 1. Cỡ trang trống dùng `lib.page_size`.
+  readonly page: number;
+  readonly page_size: number | null;
+}
+
+export interface ShelfPage {
+  readonly stories: Story[];
+  readonly total_stories: number;
+  readonly page: number;
+  readonly page_size: number;
+}
+
+export type StoryDetails = LibStoryGetRes;
+
+export type ChapterScope =
+  | { readonly kind: "story" }
+  | { readonly kind: "volume"; readonly volume_id: VolumeId }
+  | { readonly kind: "outside_volume" };
+
+export interface NewChapter {
+  readonly op_id: OpId;
+  readonly story_id: StoryId;
+  readonly context_id: ContextId;
+  readonly volume_id: VolumeId | null;
+}
+
+export interface LibraryAdapter {
+  listShelf(query: ShelfQuery): Promise<ShelfPage>;
+  getStory(storyId: StoryId): Promise<StoryDetails>;
+  listChapters(storyId: StoryId, scope: ChapterScope): Promise<Chapter[]>;
+  // Mutation: gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
+  createStory(opId: OpId): Promise<StoryId>;
+  createChapter(chapter: NewChapter): Promise<LibChapterCreateRes>;
+}
+
+export function libraryAdapter(
+  commands: Pick<
+    WritingCommands,
+    | "libShelfList"
+    | "libStoryGet"
+    | "libChapterList"
+    | "libStoryCreate"
+    | "libChapterCreate"
+  >,
+): LibraryAdapter {
+  return {
+    async listShelf({ page, page_size }) {
+      const size = page_size ?? DEFAULT_SHELF_PAGE_SIZE;
+      const res = await commands.libShelfList({
+        offset: (page - 1) * size,
+        limit: size,
+        title_filter: null,
+        sort: null,
+      });
+      return { ...res, page, page_size: size };
+    },
+    getStory: (storyId) => commands.libStoryGet({ story_id: storyId }),
+    async listChapters(storyId, scope) {
+      const res = await commands.libChapterList({
+        story_id: storyId,
+        context_id: null,
+        scope: scope.kind,
+        volume_id: scope.kind === "volume" ? scope.volume_id : null,
+      });
+      return res.chapters;
+    },
+    async createStory(opId) {
+      return (await commands.libStoryCreate({ op_id: opId })).story_id;
+    },
+    createChapter: (chapter) => commands.libChapterCreate(chapter),
+  };
+}

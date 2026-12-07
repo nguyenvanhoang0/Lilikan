@@ -1,0 +1,500 @@
+// Bộ thử phiên viết (phiếu P-B10): cổng kết phiên theo 17 §5.2 (khóa vùng viết, chốt `session_end` và chờ kết
+// quả; lỗi thì mở lại và giữ chữ), điểm Viết tiếp cho Doc và không gian, đường đóng cửa sổ, đối chiếu SD-02.
+import assert from "node:assert/strict";
+import { after, before, mock, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+let server;
+let session;
+let diagnostics;
+let runtime;
+
+before(async () => {
+  server = await createServer({
+    root: fileURLToPath(new URL("../../..", import.meta.url)),
+    logLevel: "silent",
+    server: { middlewareMode: true },
+  });
+  session = await server.ssrLoadModule("/src/lib/workspace/writing-session.ts");
+  diagnostics = await server.ssrLoadModule("/src/lib/workspace/diagnostics.ts");
+  runtime = await server.ssrLoadModule("/src/lib/bridge/runtime.ts");
+});
+
+after(() => server.close());
+
+const target = { context_id: "c", doc_id: "d" };
+const opened = {
+  revision_id: "r0",
+  version_id: "v0",
+  can_edit: true,
+  content: { type: "doc", content: [] },
+  resume: null,
+  resume_relocated: false,
+};
+const busy = { code: "db.busy", retry: true, detail: null, fields: null };
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+// Bộ lệnh ghi lại mọi lượt gọi theo thứ tự; `fail` đặt lỗi cho lượt kế của từng lệnh, `hold` giữ lượt lưu kế.
+function recordingCommands() {
+  const log = [];
+  const saves = [];
+  const points = [];
+  const marks = [];
+  const fail = { save: [], point: [] };
+  const held = [];
+  let holdNextSave = false;
+  let revision = 0;
+  return {
+    log,
+    saves,
+    points,
+    marks,
+    fail,
+    held,
+    holdSave() {
+      holdNextSave = true;
+    },
+    commands: {
+      async edDocSave(req) {
+        log.push("save");
+        saves.push(req);
+        if (holdNextSave) {
+          holdNextSave = false;
+          await new Promise((resolve) => held.push(resolve));
+        }
+        const error = fail.save.shift();
+        if (error) throw error;
+        revision += 1;
+        return { revision_id: `r${revision}` };
+      },
+      edResumeSet(req) {
+        log.push(`point:${req.scope.kind}`);
+        points.push(req);
+        const error = fail.point.shift();
+        if (error) return Promise.reject(error);
+        return Promise.resolve({ point: req.point });
+      },
+      cfgDiagMark(req) {
+        log.push("mark");
+        marks.push(req.observation);
+        return Promise.resolve({ accepted: true });
+      },
+    },
+  };
+}
+
+function open(commands, extra = {}) {
+  const editable = [];
+  const errors = [];
+  const writing = session.startWriting({
+    commands,
+    target,
+    opened,
+    readCaret: () => ({ paragraph_id: "p1", offset: 4 }),
+    setEditable: (value) => editable.push(value),
+    onError: (error) => errors.push(error.code),
+    ...extra,
+  });
+  return { writing, editable, errors };
+}
+
+const content = (text) => ({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
+
+test("end locks the editor, saves session_end, then records the doc and space points", async () => {
+  const { log, saves, points, commands } = recordingCommands();
+  const { writing, editable } = open(commands);
+  writing.change(content("chữ"));
+  const results = await Promise.all([writing.end(), writing.end()]);
+
+  assert.deepEqual(results, [true, true]);
+  // Khóa trước khi gửi lượt chốt; thành công thì không mở lại (C8).
+  assert.deepEqual(editable, [false]);
+  assert.deepEqual(log, ["save", "point:doc", "point:space"]);
+  assert.deepEqual(
+    saves.map((req) => [req.save_kind, req.expected_rev, req.pane_id]),
+    [["session_end", "r0", session.MAIN_PANE_ID]],
+  );
+  for (const req of points) {
+    assert.equal(req.workspace_key, session.WORKSPACE_KEY);
+    assert.deepEqual(req.point, {
+      target,
+      version_id: "v0",
+      revision_id: "r1",
+      caret: { paragraph_id: "p1", offset: 4 },
+      scroll_ratio: null,
+    });
+  }
+  // Phiên đã khép: cổng không còn phiên để chốt.
+  assert.equal(await session.endActiveSession(), true);
+  assert.equal(saves.length, 1);
+});
+
+test("a session without a durable edit records only the doc point", async () => {
+  const { log, commands } = recordingCommands();
+  const { writing } = open(commands);
+  assert.equal(await writing.end(), true);
+  assert.deepEqual(log, ["point:doc"]);
+});
+
+test("a retryable save error cancels the end, unlocks and keeps the text", async () => {
+  const { saves, points, fail, commands } = recordingCommands();
+  fail.save.push(busy);
+  const { writing, editable, errors } = open(commands);
+  writing.change(content("chưa lưu"));
+
+  assert.equal(await writing.end(), false);
+  assert.deepEqual(editable, [false, true]);
+  assert.deepEqual(errors, ["db.busy"]);
+  assert.equal(points.length, 0);
+  assert.equal(writing.hasUnsaved, true);
+
+  // Lần chốt kế gửi lại nguyên lượt, cùng `op_id` (MHT-06), rồi mới khép phiên.
+  assert.equal(await session.endActiveSession(), true);
+  assert.equal(saves.length, 2);
+  assert.equal(saves[1].op_id, saves[0].op_id);
+  assert.deepEqual(saves[1].content, content("chưa lưu"));
+});
+
+test("end waits for a slow save before it resolves", async () => {
+  const recorder = recordingCommands();
+  recorder.holdSave();
+  const { writing } = open(recorder.commands);
+  writing.change(content("chậm"));
+  let settled = false;
+  const ending = writing.end().then((ok) => {
+    settled = ok;
+  });
+  await tick();
+  assert.equal(recorder.held.length, 1);
+  assert.equal(settled, false);
+  assert.equal(recorder.points.length, 0);
+  recorder.held[0]();
+  await ending;
+  assert.equal(settled, true);
+});
+
+test("the resume caret is the one taken with the content sent to save", async () => {
+  const recorder = recordingCommands();
+  recorder.holdSave();
+  let caret = { paragraph_id: "p1", offset: 2 };
+  const { writing } = open(recorder.commands, { readCaret: () => caret });
+  writing.change(content("Đoạn đầu"));
+  const ending = writing.end();
+  await tick();
+  // Con trỏ đổi sau khi bản nội dung đã gửi đi (C4).
+  caret = { paragraph_id: "p2", offset: 0 };
+  recorder.held[0]();
+  await ending;
+  for (const req of recorder.points) {
+    assert.deepEqual(req.point.caret, { paragraph_id: "p1", offset: 2 });
+  }
+});
+
+test("a retryable resume write is resent with the same op_id before the end resolves", async () => {
+  const { points, fail, commands } = recordingCommands();
+  const { writing } = open(commands);
+  writing.change(content("chữ"));
+  fail.point.push(null, busy);
+  assert.equal(await writing.end(), true);
+  const spaces = points.filter((req) => req.scope.kind === "space");
+  assert.equal(spaces.length, 2);
+  assert.equal(spaces[1].op_id, spaces[0].op_id);
+});
+
+// Bất biến 7: từ yêu cầu đóng tới khi cửa sổ bị hủy hoặc thao tác đóng bị hủy, cửa sổ ở trạng thái đang đóng.
+// Sau lần đóng thành công đầu tiên, mô-đun ở trạng thái cửa sổ đã hủy: các ca cần điều hướng đứng trước đây.
+test("while the window is closing, navigation is refused even after the session has ended", async () => {
+  const { log, commands } = recordingCommands();
+  let releaseMark = () => undefined;
+  commands.cfgDiagMark = () =>
+    new Promise((resolve) => {
+      releaseMark = () => resolve({ accepted: true });
+    });
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  measure.useful();
+  const { writing } = open(commands);
+  writing.change(content("A"));
+  let closed = null;
+  void session.requestWindowClose().then((value) => {
+    closed = value;
+  });
+  await tick();
+  // Phiên A đã chốt; cửa sổ còn chờ mẫu SD-02 (R3-01): không được rời Doc, không mở phiên mới.
+  assert.deepEqual(log, ["save", "point:doc", "point:space"]);
+  try {
+    assert.equal(closed, null);
+    assert.equal(await session.endActiveSession(), false);
+    assert.equal(session.isWindowClosing(), true);
+  } finally {
+    releaseMark();
+  }
+  await tick();
+  assert.equal(closed, true);
+  session.cancelWindowClose();
+});
+
+test("the discard question keeps the window closing and locked until the author keeps writing", async () => {
+  const { fail, commands } = recordingCommands();
+  fail.save.push(busy);
+  let asked = 0;
+  const { writing, editable } = open(commands, {
+    onCloseBlocked: () => {
+      asked += 1;
+    },
+  });
+  writing.change(content("chưa lưu"));
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(asked, 1);
+  // Đang hỏi: cửa sổ vẫn đang đóng, vùng viết khóa, không rời Doc.
+  assert.deepEqual(editable, [false, true, false]);
+  assert.equal(await session.endActiveSession(), false);
+  // Tác giả chọn Tiếp tục viết: thao tác đóng bị hủy.
+  session.cancelWindowClose();
+  assert.deepEqual(editable, [false, true, false, true]);
+  assert.equal(await session.endActiveSession(), true);
+});
+
+test("closing sends the pending SD-02 sample with first_useful_ms null before the window goes", async () => {
+  const { log, marks, commands } = recordingCommands();
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  open(commands);
+  assert.equal(await session.requestWindowClose(), true);
+  assert.deepEqual(log, ["point:doc", "mark"]);
+  assert.equal(marks[0].kind, "resume");
+  assert.equal(marks[0].result, "right_doc_right_position");
+  assert.equal(typeof marks[0].editable_ms, "number");
+  assert.equal(marks[0].first_useful_ms, null);
+});
+
+test("closing after a failed save keeps the window; the next request asks to discard", async () => {
+  const { saves, fail, commands } = recordingCommands();
+  fail.save.push(busy);
+  let asked = 0;
+  const { writing, editable } = open(commands, {
+    onCloseBlocked: () => {
+      asked += 1;
+    },
+  });
+  writing.change(content("chưa lưu"));
+  assert.equal(await session.requestWindowClose(), false);
+  assert.deepEqual(editable, [false, true]);
+  assert.equal(asked, 0);
+  // Lưu vẫn chưa xong: lần đóng kế hỏi bỏ phần chưa lưu, không gửi lượt lưu mới.
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(asked, 1);
+  assert.equal(saves.length, 1);
+  writing.dispose();
+});
+
+// Chờ hết việc đang xếp (Promise, setImmediate không bị giả lập), dùng khi `setTimeout` bị giả lập.
+async function settle() {
+  for (let round = 0; round < 20; round += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}
+
+test("a late duplicate success of an earlier save does not move the resume point back", async (t) => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  const { points, commands } = recordingCommands();
+  let releaseFirst = () => undefined;
+  let call = 0;
+  commands.edDocSave = (req) => {
+    call += 1;
+    if (call === 1) {
+      return new Promise((resolve) => {
+        releaseFirst = () => resolve({ revision_id: "rA" });
+      });
+    }
+    return Promise.resolve({ revision_id: call === 2 ? "rA" : "rB" });
+  };
+  let caret = { paragraph_id: "p1", offset: 3 };
+  const { writing } = open(commands, { readCaret: () => caret });
+  writing.change(content("abc"));
+  mock.timers.tick(1500);
+  await settle();
+  // Quá hạn chờ: gửi lại cùng `op_id`, lượt gửi lại thành công trước.
+  mock.timers.tick(15000);
+  await settle();
+  caret = { paragraph_id: "p1", offset: 6 };
+  writing.change(content("abcdef"));
+  mock.timers.tick(1500);
+  await settle();
+  // Phản hồi đầu của lượt A về muộn, sau lượt B (R2-01).
+  releaseFirst();
+  await settle();
+  const spaces = points.filter((req) => req.scope.kind === "space");
+  assert.deepEqual(
+    spaces.map((req) => [req.point.revision_id, req.point.caret.offset]),
+    [
+      ["rA", 3],
+      ["rB", 6],
+    ],
+  );
+  writing.dispose();
+});
+
+test("a save that keeps the revision is not a durable edit", async () => {
+  const { log, commands } = recordingCommands();
+  // Nội dung không đổi: lõi trả lại `expected_rev` (R2-02).
+  commands.edDocSave = (req) => {
+    log.push("save");
+    return Promise.resolve({ revision_id: req.expected_rev });
+  };
+  const { writing } = open(commands);
+  writing.change(content(""));
+  assert.equal(await writing.end(), true);
+  assert.deepEqual(log, ["save", "point:doc"]);
+});
+
+test("closing waits for an SD-02 sample already sent and still in flight", async () => {
+  const { commands } = recordingCommands();
+  let releaseMark = () => undefined;
+  commands.cfgDiagMark = () =>
+    new Promise((resolve) => {
+      releaseMark = () => resolve({ accepted: true });
+    });
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  measure.useful();
+  open(commands);
+  let closed = null;
+  const first = session.requestWindowClose();
+  // Hai yêu cầu đóng chồng nhau chờ cùng một Promise (R2-03).
+  assert.equal(session.requestWindowClose(), first);
+  void first.then((value) => {
+    closed = value;
+  });
+  await tick();
+  assert.equal(closed, null);
+  releaseMark();
+  assert.equal(await first, true);
+});
+
+test("the window close event goes through the gate: kept on error, confirm next, destroyed after success", async () => {
+  // Bridge Tauri mô phỏng: ghi lệnh IPC, giữ callback của sự kiện đóng cửa sổ.
+  const ipc = [];
+  const callbacks = [];
+  globalThis.window = globalThis;
+  globalThis.__TAURI_INTERNALS__ = {
+    metadata: {
+      currentWindow: { label: "main" },
+      currentWebview: { windowLabel: "main", label: "main" },
+    },
+    transformCallback: (callback) => callbacks.push(callback) - 1,
+    invoke: (command) => {
+      ipc.push(command);
+      return Promise.resolve(0);
+    },
+  };
+  await runtime.onWindowCloseRequested(session.requestWindowClose);
+  const closeRequested = () =>
+    callbacks[0]({ event: "tauri://close-requested", id: 0, payload: null });
+
+  const recorder = recordingCommands();
+  recorder.fail.save.push(busy);
+  let asked = 0;
+  const { writing, editable } = open(recorder.commands, {
+    onCloseBlocked: () => {
+      asked += 1;
+    },
+  });
+  writing.change(content("chưa lưu"));
+  await closeRequested();
+  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  assert.deepEqual(editable, [false, true]);
+  await closeRequested();
+  assert.equal(asked, 1);
+  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  writing.dispose();
+
+  // IPC chậm: cửa sổ chỉ bị hủy sau khi lượt chốt có kết quả.
+  const slow = recordingCommands();
+  slow.holdSave();
+  const second = open(slow.commands);
+  second.writing.change(content("chậm"));
+  const pending = closeRequested();
+  await tick();
+  assert.deepEqual(second.editable, [false]);
+  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  slow.held[0]();
+  await pending;
+  assert.deepEqual(ipc, ["plugin:event|listen", "plugin:window|destroy"]);
+  delete globalThis.__TAURI_INTERNALS__;
+  delete globalThis.window;
+});
+
+test("startup without a space point reports missing_context once", async () => {
+  const { marks, commands } = recordingCommands();
+  commands.edResumeGet = () =>
+    Promise.resolve({
+      point: null,
+      reason: null,
+      recent: [],
+      resume_relocated: false,
+    });
+  assert.equal(await session.findStartupResume(commands), null);
+  assert.equal(marks.length, 1);
+  assert.equal(marks[0].kind, "resume");
+  assert.equal(marks[0].entry, "automatic");
+  assert.equal(marks[0].result, "missing_context");
+  assert.equal(marks[0].editable_ms, null);
+});
+
+test("a failed startup read is an error, not a missing point", async () => {
+  const { marks, commands } = recordingCommands();
+  commands.edResumeGet = () => Promise.reject(busy);
+  await assert.rejects(session.findStartupResume(commands), busy);
+  assert.deepEqual(
+    marks.map((mark) => mark.result),
+    ["open_failed"],
+  );
+});
+
+test("resume results follow the fallback, anchor and caret placement", async () => {
+  const { commands } = recordingCommands();
+  const point = {
+    target,
+    version_id: "v0",
+    revision_id: "r0",
+    caret: { paragraph_id: "p1", offset: 2 },
+    scroll_ratio: null,
+  };
+  commands.edResumeGet = () =>
+    Promise.resolve({
+      point,
+      reason: null,
+      recent: [],
+      resume_relocated: false,
+    });
+  const resume = await session.findStartupResume(commands);
+  assert.deepEqual(resume.caret, { paragraph_id: "p1", offset: 2 });
+  assert.equal(
+    session.resumeResult(resume, "exact"),
+    "right_doc_right_position",
+  );
+  assert.equal(
+    session.resumeResult(resume, "clamped"),
+    "right_doc_wrong_position",
+  );
+  assert.equal(
+    session.resumeResult(resume, "missing"),
+    "right_doc_default_position",
+  );
+  assert.equal(session.resumeResult(resume, null), "right_doc_no_anchor");
+  assert.equal(
+    session.resumeResult({ ...resume, relocated: true }, null),
+    "right_doc_default_position",
+  );
+  assert.equal(
+    session.resumeResult({ ...resume, fallback: true }, "exact"),
+    "fallback_doc",
+  );
+});

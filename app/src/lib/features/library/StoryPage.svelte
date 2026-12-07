@@ -1,13 +1,19 @@
 <!-- P02 · Chi tiết Truyện (phiếu P-B03, 16 §3): bìa, tên, thể loại, tổng Chương và chữ, Chương ngoài
-     Quyển và các Quyển mở sẵn kèm Chương của từng Quyển. Đọc qua `LibraryAdapter`. -->
+     Quyển và các Quyển mở sẵn kèm Chương của từng Quyển. Đọc qua `LibraryAdapter`; nút Chương mới tạo Chương
+     ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Lõi chưa giải bìa thành ảnh nên bìa là bìa mặc định. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
-  import type { LibraryAdapter, StoryDetails } from "../../samples";
-  import type { Chapter } from "../../samples/workspace";
-  import { KIND } from "../../types/gen/codes";
+  import { newOpId } from "../../bridge/commands";
+  import type { Chapter } from "../../types/gen/Chapter";
+  import type { DocId } from "../../types/gen/DocId";
+  import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import type { LibraryAdapter, StoryDetails } from "./library-adapter";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
@@ -17,9 +23,12 @@
     storyId: StoryId;
     libraryHref: string;
     volumeHref: (volumeId: VolumeId) => string;
+    docHref: (target: DocTarget) => string;
+    openDoc: (target: DocTarget) => void;
   }
 
-  let { library, storyId, libraryHref, volumeHref }: Props = $props();
+  let { library, storyId, libraryHref, volumeHref, docHref, openDoc }: Props =
+    $props();
 
   interface Loaded {
     story: StoryDetails;
@@ -31,18 +40,21 @@
   let error = $state<unknown>(null);
   let attempt = $state(0);
   let backLink = $state<HTMLAnchorElement>();
+  // `op_id` của lượt tạo Chương chưa có kết quả, gửi lại khi bấm lại (MHT-06); xong thì bỏ.
+  let chapterOp: OpId | null = null;
+  let creating = $state(false);
+  let createError = $state<unknown>(null);
 
   async function load(id: StoryId): Promise<Loaded> {
     const [story, outside] = await Promise.all([
       library.getStory(id),
-      library.listChapters({ kind: "outside_volume", story_id: id }),
+      library.listChapters(id, { kind: "outside_volume" }),
     ]);
     const volumes = await Promise.all(
       story.volumes.map(async (volume) => ({
         volume,
-        chapters: await library.listChapters({
-          kind: KIND.volume,
-          story_id: id,
+        chapters: await library.listChapters(id, {
+          kind: "volume",
           volume_id: volume.volume_id,
         }),
       })),
@@ -68,6 +80,34 @@
       current = false;
     };
   });
+
+  function chapterHref(docId: DocId): string {
+    return loaded === null
+      ? ""
+      : docHref({ context_id: loaded.story.context_id, doc_id: docId });
+  }
+
+  // Chương mới ở cuối Truyện, ngoài Quyển, rồi mở Doc chính của nó trong Studio.
+  async function createChapter(story: StoryDetails) {
+    if (creating) return;
+    creating = true;
+    createError = null;
+    chapterOp ??= newOpId();
+    try {
+      const created = await library.createChapter({
+        op_id: chapterOp,
+        story_id: story.story.story_id,
+        context_id: story.context_id,
+        volume_id: null,
+      });
+      chapterOp = null;
+      openDoc({ context_id: story.context_id, doc_id: created.doc_id });
+    } catch (received) {
+      createError = received;
+    } finally {
+      creating = false;
+    }
+  }
 </script>
 
 <article class="story">
@@ -87,13 +127,9 @@
   {:else}
     {@const story = loaded.story}
     <header class="head">
-      {#if story.cover}
-        <img class="cover" src={story.cover.src} alt="" />
-      {:else}
-        <span class="cover placeholder" aria-hidden="true"></span>
-      {/if}
+      <span class="cover placeholder" aria-hidden="true"></span>
       <div class="facts">
-        <h1>{story.title}</h1>
+        <h1>{story.story.title || t("library.story.untitled")}</h1>
         <dl>
           <dt>{t("library.story.genre")}</dt>
           <dd>{story.genre ?? t("library.story.genre_unset")}</dd>
@@ -106,8 +142,19 @@
             })}
           </dd>
         </dl>
-        {#if story.description}
-          <p class="description">{story.description}</p>
+        {#if story.story.description}
+          <p class="description">{story.story.description}</p>
+        {/if}
+        <div class="actions">
+          <Button
+            label={t("library.story.new_chapter")}
+            variant="primary"
+            busy={creating}
+            onclick={() => void createChapter(story)}
+          />
+        </div>
+        {#if createError !== null}
+          <ErrorState error={createError} />
         {/if}
       </div>
     </header>
@@ -117,6 +164,7 @@
       <ChapterList
         chapters={loaded.outside}
         empty={t("library.story.outside_volume_empty")}
+        docHref={chapterHref}
       />
     </section>
 
@@ -134,6 +182,7 @@
             <ChapterList
               {chapters}
               empty={t("library.volume.chapters_empty")}
+              docHref={chapterHref}
             />
             <a href={volumeHref(volume.volume_id)}>
               {t("library.story.open_volume", { title: volume.title })}

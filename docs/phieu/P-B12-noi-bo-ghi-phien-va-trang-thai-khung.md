@@ -1,6 +1,6 @@
 # P-B12 · Nối bộ ghi phiên và trạng thái khung qua adapter
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục tiêu

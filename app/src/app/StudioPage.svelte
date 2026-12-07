@@ -1,0 +1,265 @@
+<!-- Studio (phiếu P-B10): mở một Doc ở khung chính bằng `DocEditor`, đặt lại vị trí Viết tiếp, nối vòng tự lưu
+     qua `WritingSession`. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của `WritingSession`
+     (17 §5.2); Studio khóa, mở lại vùng viết theo cổng và hiện hộp xác nhận đóng khi lưu vẫn lỗi. Tải lại trang
+     không chờ được: chỉ gửi lượt chốt. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo
+     mốc `resume_editable`. -->
+<script lang="ts">
+  import type { Editor } from "@tiptap/core";
+  import { onMount, untrack } from "svelte";
+  import type { WritingCommands } from "../lib/bridge/commands";
+  import {
+    destroyWindow,
+    onPageHide,
+    pageLanguage,
+  } from "../lib/bridge/runtime";
+  import DocEditor from "../lib/editor/DocEditor.svelte";
+  import type {
+    DocContent,
+    DocEditor as DocEditorApi,
+  } from "../lib/editor/create-editor";
+  import LoadError from "../lib/features/library/LoadError.svelte";
+  import { t } from "../lib/i18n/translate";
+  import type { AppError } from "../lib/types/gen/AppError";
+  import type { DocTarget } from "../lib/types/gen/DocTarget";
+  import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import Button from "../lib/ui/basic/Button.svelte";
+  import ErrorState from "../lib/ui/basic/ErrorState.svelte";
+  import LoadingState from "../lib/ui/basic/LoadingState.svelte";
+  import Dialog from "../lib/ui/overlay/Dialog.svelte";
+  import {
+    asCaret,
+    caretOf,
+    placeCaret,
+    type Caret,
+    type CaretPlacement,
+  } from "../lib/workspace/caret";
+  import { markReady, sendPendingMeasures } from "../lib/workspace/diagnostics";
+  import {
+    cancelWindowClose,
+    isWindowClosing,
+    MAIN_PANE_ID,
+    resumeResult,
+    startWriting,
+    WORKSPACE_KEY,
+    type StartupResume,
+    type WritingSession,
+  } from "../lib/workspace/writing-session";
+
+  interface Props {
+    commands: WritingCommands;
+    target: DocTarget;
+    // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
+    resume: StartupResume | null;
+    libraryHref: string;
+  }
+
+  let { commands, target, resume, libraryHref }: Props = $props();
+
+  let editor = $state<{ docEditor(): DocEditorApi | null }>();
+  let opened = $state<EdDocOpenRes | null>(null);
+  let error = $state<unknown>(null);
+  let unsaved = $state(false);
+  let saveError = $state<AppError | null>(null);
+  let backLink = $state<HTMLAnchorElement>();
+  // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
+  let confirmClose = $state(false);
+  let session: WritingSession | null = null;
+  let prepared = false;
+  // Con trỏ sau cùng; giữ ngoài editor để vẫn ghi được điểm khi editor đã tháo.
+  let lastCaret: Caret | null = null;
+  // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
+  const lang = pageLanguage();
+
+  onMount(() => {
+    const current = untrack(() => ({ target, resume, commands }));
+    let alive = true;
+    current.commands
+      .edDocOpen({
+        pane_id: MAIN_PANE_ID,
+        is_main_pane: true,
+        workspace_key: WORKSPACE_KEY,
+        ...current.target,
+      })
+      .then(
+        (res) => {
+          if (alive) opened = res;
+        },
+        (received: unknown) => {
+          if (!alive) return;
+          error = received;
+          current.resume?.measure.settle("open_failed", false);
+        },
+      );
+    const leave = () => void session?.end();
+    const stopWatching = onPageHide(leave);
+    return () => {
+      alive = false;
+      stopWatching();
+      void current.resume?.measure.send();
+      leave();
+    };
+  });
+
+  // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
+  $effect(() => {
+    const instance = editor?.docEditor();
+    const res = opened;
+    if (!instance || res === null || prepared) return;
+    prepared = true;
+    untrack(() => {
+      prepare(instance.editor, res);
+    });
+  });
+
+  function prepare(tiptap: Editor, res: EdDocOpenRes) {
+    // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
+    const writable = res.can_edit && !isWindowClosing();
+    tiptap.setEditable(writable);
+    // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
+    const caret = resume ? resume.caret : asCaret(res.resume?.caret ?? null);
+    const placement: CaretPlacement | null =
+      caret === null ? null : placeCaret(tiptap, caret);
+    lastCaret = caretOf(tiptap);
+    tiptap.on("selectionUpdate", () => {
+      lastCaret = caretOf(tiptap);
+    });
+    if (writable) {
+      session = startWriting({
+        commands,
+        target,
+        opened: res,
+        readCaret: () => lastCaret,
+        setEditable: (editable) => {
+          tiptap.setEditable(editable);
+          if (editable) tiptap.commands.focus();
+        },
+        onCloseBlocked: () => {
+          confirmClose = true;
+        },
+        onSaved: () => {
+          saveError = null;
+          unsaved = session?.hasUnsaved ?? false;
+        },
+        onError: (received) => {
+          saveError = received;
+          unsaved = session?.hasUnsaved ?? true;
+        },
+      });
+      tiptap.commands.focus();
+    }
+    if (resume) {
+      resume.measure.settle(resumeResult(resume, placement), res.can_edit);
+      if (res.can_edit) markReady(commands, "resume_editable");
+    }
+  }
+
+  function changed(content: DocContent) {
+    if (session === null) return;
+    session.change(content);
+    unsaved = true;
+    resume?.measure.useful();
+  }
+
+  function keepWriting() {
+    confirmClose = false;
+    cancelWindowClose();
+  }
+
+  // Tác giả chọn đóng và bỏ phần chưa lưu: chốt mẫu SD-02 đang chờ rồi hủy cửa sổ.
+  async function discardAndClose() {
+    confirmClose = false;
+    session?.dispose();
+    await sendPendingMeasures();
+    await destroyWindow();
+  }
+</script>
+
+<article class="studio" aria-labelledby="studio-title">
+  <header class="bar">
+    <a class="back" href={libraryHref} bind:this={backLink}>
+      {t("studio.page.back")}
+    </a>
+    <h1 id="studio-title">{t("studio.page.title")}</h1>
+    {#if opened !== null && opened.can_edit}
+      <span class="status" role="status">
+        {unsaved ? t("studio.save.unsaved") : t("studio.save.saved")}
+      </span>
+    {/if}
+  </header>
+
+  {#if error !== null}
+    <LoadError {error} focusFallback={backLink} />
+  {:else if opened === null}
+    <LoadingState />
+  {:else}
+    {#if !opened.can_edit}
+      <p class="notice">{t("studio.read_only")}</p>
+    {/if}
+    {#if saveError !== null}
+      <ErrorState error={saveError} />
+    {/if}
+    <DocEditor
+      bind:this={editor}
+      content={opened.content as DocContent}
+      label={t("studio.editor.label")}
+      {lang}
+      onChange={changed}
+    />
+  {/if}
+</article>
+
+<Dialog
+  bind:open={confirmClose}
+  title={t("studio.close.title")}
+  oncancel={keepWriting}
+>
+  <p>{t("studio.close.description")}</p>
+  {#snippet footer()}
+    <!-- Viết tiếp đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
+    <Button label={t("studio.close.keep")} onclick={keepWriting} />
+    <Button
+      label={t("studio.close.discard")}
+      onclick={() => void discardAndClose()}
+    />
+  {/snippet}
+</Dialog>
+
+<style>
+  .studio {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    font-family: var(--font-ui);
+    color: var(--color-text);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-heading);
+  }
+
+  .back {
+    color: var(--color-accent);
+  }
+
+  .back:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .status,
+  .notice {
+    margin: 0;
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    color: var(--color-text-muted);
+  }
+</style>

@@ -47,15 +47,15 @@
 | [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | P-B02 | xong | claude (nguyenvanhoang0) |
 | [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | xong | Claude |
 | [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | P-B07 | xong | claude (nguyenvanhoang0) |
-| [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-B05, P-A13, P-C09 | san_sang | — |
+| [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-B05, P-A13, P-C09 | xong | claude (nguyenvanhoang0) |
 | [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | P-B05 | xong | claude (nguyenvanhoang0) |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | xong | claude (nguyenvanhoang0) |
 | [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | xong | claude (nguyenvanhoang0) |
 | [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | xong | claude (nguyenvanhoang0) |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | xong | nguyenvanhoang0 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
-| [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | cho | — |
-| [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | P-B10 | cho | — |
+| [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | san_sang | — |
+| [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | P-B10 | san_sang | — |
 
 ## Có thể bắt đầu ngay
 
@@ -91,7 +91,7 @@ Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duy
 
 Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần giao diện sang P-B10. Thêm P-A13 (`doc_id` ở danh sách Chương), P-C09 (sinh tham số sang TS), cả hai bắt đầu ngay.
 
-Tách 07/12 đêm (sau duyệt vòng 4 PR #81): R4-01 (hủy đóng không vô hiệu yêu cầu đóng đang chờ) sang P-B13; gộp P-B10.
+Tách 07/12 đêm (sau duyệt vòng 4 PR #81): R4-01 (hủy đóng không vô hiệu yêu cầu đóng đang chờ) sang P-B13; gộp P-B10 (#81). Mở khóa P-B12, P-B13 (sẵn sàng).
 
 Tách 07/12 tối (sau duyệt vòng 1 PR #81): nối bộ ghi phiên và trạng thái khung `local_panes` từ P-B10 sang P-B12; bất biến kết phiên ở 17 §5.2. MHT-06 làm rõ: chỉ gửi lại `op_id` trong cùng một lần chạy ứng dụng.
 

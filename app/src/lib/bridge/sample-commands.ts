@@ -1,0 +1,526 @@
+// Bộ lệnh mẫu cho trình duyệt (phiếu P-B10): cùng kiểu `WritingCommands` với lõi thật, dữ liệu khởi đầu từ bộ
+// mẫu P-D01 và giữ trong `Storage` của tab (sessionStorage), để tải lại trang vẫn còn Truyện, Chương, chữ đã
+// lưu và điểm Viết tiếp. Chỉ dùng khi không chạy trong Tauri; không phải lõi, chỉ giữ đủ hành vi cho luồng viết:
+// gửi lại cùng `op_id` trả lại kết quả cũ (MHT-06), lưu sai `expected_rev` trả `conflict.stale`.
+// Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
+// trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
+import type { AppError } from "../types/gen/AppError";
+import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
+import type { Chapter } from "../types/gen/Chapter";
+import type { ChapterId } from "../types/gen/ChapterId";
+import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
+import type { ContextId } from "../types/gen/ContextId";
+import type { DocId } from "../types/gen/DocId";
+import type { DocTarget } from "../types/gen/DocTarget";
+import type { ResumePoint } from "../types/gen/ResumePoint";
+import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import type { Story } from "../types/gen/Story";
+import type { StoryId } from "../types/gen/StoryId";
+import type { Volume } from "../types/gen/Volume";
+import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { WritingCommands } from "./commands";
+
+type ErrorCode = keyof typeof ERROR_CODE;
+
+// Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
+const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
+const STORAGE_KEY = "lilikan.sample";
+const TITLE_COLLATOR = new Intl.Collator("vi");
+
+interface SampleStory {
+  story: Story;
+  context_id: ContextId;
+  volumes: Volume[];
+  genre: string | null;
+  word_count: number | null;
+}
+
+interface SampleChapter extends Chapter {
+  story_id: StoryId;
+}
+
+interface SampleDoc {
+  context_id: ContextId;
+  version_id: string;
+  revision_id: string;
+  content: JsonValue;
+}
+
+interface SampleState {
+  stories: SampleStory[];
+  chapters: SampleChapter[];
+  docs: Record<string, SampleDoc>;
+  // Điểm Viết tiếp theo Doc (khóa `context_id/doc_id`) và điểm của không gian `main`.
+  doc_points: Record<string, ResumePoint>;
+  space_point: ResumePoint | null;
+  // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
+  ops: Record<string, unknown>;
+  // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
+  diagnostics: CfgDiagMarkReq[];
+}
+
+export interface SampleOptions {
+  readonly empty: boolean;
+  readonly failLibraryWith: ErrorCode | null;
+}
+
+function appError(code: ErrorCode, detail: string | null = null): AppError {
+  return {
+    code: ERROR_CODE[code],
+    retry: ERROR_RETRY[code],
+    detail,
+    fields: null,
+  };
+}
+
+// Từ chối như lõi: bên gọi nhận đúng `AppError`, `attempt`/`libraryRead` đổi thành Promise bị từ chối.
+function fail(code: ErrorCode): never {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
+  throw appError(code);
+}
+
+function rejectWith(error: AppError): Promise<never> {
+  // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Bridge IPC trả lỗi theo AppError.
+  return Promise.reject(error);
+}
+
+// Chương như lõi trả, bỏ khóa Truyện chỉ dùng để lọc trong bản mẫu.
+function toChapter(chapter: SampleChapter): Chapter {
+  return {
+    chapter_id: chapter.chapter_id,
+    volume_id: chapter.volume_id,
+    title: chapter.title,
+    kind_id: chapter.kind_id,
+    position_no: chapter.position_no,
+    chapter_no: chapter.chapter_no,
+    sort_key: chapter.sort_key,
+    doc_id: chapter.doc_id,
+  };
+}
+
+function targetKey(target: DocTarget): string {
+  return `${target.context_id}/${target.doc_id}`;
+}
+
+function sortKey(position: number): string {
+  return String(position).padStart(8, "0");
+}
+
+// Dữ liệu khởi đầu từ bộ mẫu P-D01, chỉ giữ trường mà lõi trả (B05-Q6); chưa có thì để trống.
+function seedState(empty: boolean): SampleState {
+  const workspace = SAMPLE_WORKSPACE;
+  const stories: SampleStory[] = empty
+    ? []
+    : workspace.stories.map((story) => ({
+        story: {
+          story_id: story.story_id,
+          title: story.title,
+          description: story.description,
+          cover_asset_id: story.cover_asset_id,
+          created_utc_ms: 0,
+          updated_utc_ms: 0,
+        },
+        context_id: story.context_id,
+        volumes: workspace.volumes
+          .filter((volume) => volume.story_id === story.story_id)
+          .map((volume) => ({
+            volume_id: volume.volume_id,
+            title: volume.title,
+            cover_asset_id: null,
+          })),
+        genre: story.genre,
+        word_count: story.word_count,
+      }));
+  const chapters: SampleChapter[] = empty
+    ? []
+    : workspace.chapters.map((chapter) => ({
+        chapter_id: chapter.chapter_id,
+        story_id: chapter.story_id,
+        volume_id: chapter.volume_id,
+        title: chapter.title,
+        kind_id: KIND.chapter,
+        position_no: chapter.position_no,
+        chapter_no: chapter.chapter_no,
+        sort_key: sortKey(chapter.position_no),
+        doc_id: chapter.doc_id,
+      }));
+  const docs: Record<string, SampleDoc> = {};
+  if (!empty) {
+    for (const doc of workspace.docs) {
+      docs[doc.doc_id] = {
+        context_id: doc.context_id,
+        version_id: doc.resume_point?.version_id ?? doc.rev,
+        revision_id: doc.rev,
+        content: doc.content,
+      };
+    }
+  }
+  return {
+    stories,
+    chapters,
+    docs,
+    doc_points: {},
+    space_point: null,
+    ops: {},
+    diagnostics: [],
+  };
+}
+
+export function sampleOptionsFor(search: string): SampleOptions {
+  if (!import.meta.env.DEV) return { empty: false, failLibraryWith: null };
+  const params = new URLSearchParams(search);
+  const code = params.get("code");
+  return {
+    empty: params.get("sample") === "empty",
+    failLibraryWith:
+      params.get("sample") === "error"
+        ? code !== null && Object.hasOwn(ERROR_CODE, code)
+          ? (code as ErrorCode)
+          : SAMPLE_LOAD_ERROR_CODE
+        : null,
+  };
+}
+
+// Chỉ khi chạy dev: bộ thử đặt `globalThis.lilikanSample` để giữ lệnh (IPC chậm) hoặc trả lỗi trước khi lệnh
+// chạy (lỗi có thể thử lại), và đọc thứ tự lệnh đã gọi; dựng bảng ca kết phiên của P-B10. Mỗi lỗi đặt trước
+// khớp một lần gọi rồi bị gỡ. Không có móc này thì lệnh chạy như thường.
+interface SampleFault {
+  readonly command: string;
+  // Trường của yêu cầu phải khớp (so bằng JSON), ví dụ `{ save_kind: "session_end" }`.
+  readonly match?: Record<string, unknown>;
+  readonly code?: ErrorCode;
+  readonly hold?: boolean;
+}
+
+interface SampleHook {
+  readonly faults: SampleFault[];
+  // Lệnh đang bị giữ; bộ thử gọi hàm đầu để thả.
+  readonly held: (() => void)[];
+  readonly calls: { command: string; req: unknown; done: boolean }[];
+}
+
+function sampleHook(): SampleHook | null {
+  if (!import.meta.env.DEV) return null;
+  return (globalThis as { lilikanSample?: SampleHook }).lilikanSample ?? null;
+}
+
+function matches(req: unknown, match: Record<string, unknown> | undefined) {
+  if (match === undefined) return true;
+  const fields = req as Record<string, unknown>;
+  return Object.entries(match).every(
+    ([key, value]) => JSON.stringify(fields[key]) === JSON.stringify(value),
+  );
+}
+
+async function viaHook(
+  command: string,
+  req: unknown,
+  run: (req: unknown) => Promise<unknown>,
+): Promise<unknown> {
+  const hook = sampleHook();
+  if (hook === null) return run(req);
+  const call = { command, req, done: false };
+  hook.calls.push(call);
+  const index = hook.faults.findIndex(
+    (fault) => fault.command === command && matches(req, fault.match),
+  );
+  const fault = index < 0 ? null : (hook.faults.splice(index, 1)[0] ?? null);
+  if (fault?.hold === true) {
+    await new Promise<void>((resolve) => hook.held.push(resolve));
+  }
+  try {
+    return await (fault?.code === undefined
+      ? run(req)
+      : rejectWith(appError(fault.code)));
+  } finally {
+    call.done = true;
+  }
+}
+
+export function sampleCommands(
+  storage: Storage,
+  options: SampleOptions,
+): WritingCommands {
+  const stored = storage.getItem(STORAGE_KEY);
+  const state: SampleState =
+    stored === null
+      ? seedState(options.empty)
+      : (JSON.parse(stored) as SampleState);
+
+  function persist(): void {
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // Mutation chạy một lần theo `op_id`; gửi lại trả đúng kết quả lần đầu.
+  function once<T>(opId: string, run: () => T): Promise<T> {
+    if (Object.hasOwn(state.ops, opId)) {
+      return Promise.resolve(structuredClone(state.ops[opId] as T));
+    }
+    const result = run();
+    state.ops[opId] = result;
+    persist();
+    return Promise.resolve(structuredClone(result));
+  }
+
+  function libraryRead<T>(read: () => T): Promise<T> {
+    if (options.failLibraryWith !== null) {
+      return rejectWith(appError(options.failLibraryWith));
+    }
+    try {
+      return Promise.resolve(structuredClone(read()));
+    } catch (error) {
+      return rejectWith(error as AppError);
+    }
+  }
+
+  function findStory(storyId: StoryId): SampleStory {
+    const found = state.stories.find((item) => item.story.story_id === storyId);
+    if (!found) fail("notfound.object");
+    return found;
+  }
+
+  function findDoc(target: DocTarget): SampleDoc {
+    const doc = state.docs[target.doc_id];
+    if (!doc || doc.context_id !== target.context_id) {
+      fail("notfound.object");
+    }
+    return doc;
+  }
+
+  // Điểm đã lưu trên mốc làm việc hiện tại; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
+  function pointOn(target: DocTarget, saved: ResumePoint | null): ResumePoint {
+    const doc = findDoc(target);
+    return {
+      target,
+      version_id: doc.version_id,
+      revision_id: doc.revision_id,
+      caret: saved?.caret ?? null,
+      scroll_ratio: saved?.scroll_ratio ?? null,
+    };
+  }
+
+  function attempt<T>(run: () => T): Promise<T> {
+    try {
+      return Promise.resolve(structuredClone(run()));
+    } catch (error) {
+      return rejectWith(error as AppError);
+    }
+  }
+
+  const commands: WritingCommands = {
+    vaultOpen: () =>
+      Promise.resolve({
+        status: "opened",
+        vault_id: null,
+        format_version: 1,
+        unknown_capabilities: [],
+        vault_status: {
+          folder_exists: true,
+          vault_folder: null,
+          folder_state: "ok",
+          folder_error: null,
+          read_only: false,
+          last_backup_utc_ms: null,
+        },
+      }),
+    libShelfList: (req) =>
+      libraryRead(() => {
+        const filter = (req.title_filter ?? "")
+          .trim()
+          .normalize("NFC")
+          .toLocaleLowerCase("vi");
+        const stories = state.stories
+          .map((item) => item.story)
+          .filter((story) =>
+            story.title
+              .normalize("NFC")
+              .toLocaleLowerCase("vi")
+              .includes(filter),
+          );
+        if (req.sort === "title_asc" || req.sort === "title_desc") {
+          const direction = req.sort === "title_asc" ? 1 : -1;
+          stories.sort(
+            (left, right) =>
+              direction * TITLE_COLLATOR.compare(left.title, right.title),
+          );
+        }
+        const offset = req.offset ?? 0;
+        const end = req.limit === null ? undefined : offset + req.limit;
+        return {
+          stories: stories.slice(offset, end),
+          total_stories: stories.length,
+        };
+      }),
+    libStoryGet: (req) =>
+      libraryRead(() => {
+        const found = findStory(req.story_id);
+        return {
+          story: found.story,
+          context_id: found.context_id,
+          volumes: found.volumes,
+          chapter_count: state.chapters.filter(
+            (chapter) => chapter.story_id === req.story_id,
+          ).length,
+          genre: found.genre,
+          word_count: found.word_count,
+        };
+      }),
+    libChapterList: (req) =>
+      libraryRead(() => {
+        const found = findStory(req.story_id);
+        if (
+          req.scope === "volume" &&
+          !found.volumes.some((volume) => volume.volume_id === req.volume_id)
+        ) {
+          fail("notfound.object");
+        }
+        const chapters = state.chapters
+          .filter(
+            (chapter) =>
+              chapter.story_id === req.story_id &&
+              (req.scope === "story" ||
+                chapter.volume_id ===
+                  (req.scope === "volume" ? req.volume_id : null)),
+          )
+          .sort((left, right) => left.sort_key.localeCompare(right.sort_key));
+        return {
+          chapters: chapters.map(toChapter),
+        };
+      }),
+    libStoryCreate: (req) =>
+      once(req.op_id, () => {
+        const storyId = req.op_id as unknown as StoryId;
+        const now = Date.now();
+        state.stories.unshift({
+          story: {
+            story_id: storyId,
+            title: "",
+            description: null,
+            cover_asset_id: null,
+            created_utc_ms: now,
+            updated_utc_ms: now,
+          },
+          context_id: crypto.randomUUID() as ContextId,
+          volumes: [],
+          genre: null,
+          word_count: null,
+        });
+        return { story_id: storyId };
+      }),
+    libChapterCreate: (req) =>
+      attempt(() => findStory(req.story_id)).then((found) =>
+        once(req.op_id, () => {
+          const position =
+            state.chapters.filter(
+              (chapter) => chapter.story_id === req.story_id,
+            ).length + 1;
+          const chapterId = req.op_id as unknown as ChapterId;
+          const docId = crypto.randomUUID() as DocId;
+          const contextId = req.context_id ?? found.context_id;
+          state.chapters.push({
+            chapter_id: chapterId,
+            story_id: req.story_id,
+            volume_id: req.volume_id,
+            title: "",
+            kind_id: KIND.chapter,
+            position_no: position,
+            chapter_no: position,
+            sort_key: sortKey(position),
+            doc_id: docId,
+          });
+          state.docs[docId] = {
+            context_id: contextId,
+            version_id: crypto.randomUUID(),
+            revision_id: crypto.randomUUID(),
+            content: { type: "doc", content: [{ type: "paragraph" }] },
+          };
+          return { chapter_id: chapterId, doc_id: docId };
+        }),
+      ),
+    edDocOpen: (req) =>
+      attempt(() => {
+        const target = { context_id: req.context_id, doc_id: req.doc_id };
+        const doc = findDoc(target);
+        return {
+          revision_id: doc.revision_id,
+          version_id: doc.version_id,
+          can_edit: true,
+          content: doc.content,
+          resume:
+            req.workspace_key === null
+              ? null
+              : pointOn(target, state.doc_points[targetKey(target)] ?? null),
+          resume_relocated: false,
+        };
+      }),
+    edDocSave: (req) => {
+      // Gửi lại cùng `op_id` trả revision của lượt đầu, không tạo revision thứ hai (MHT-06).
+      if (Object.hasOwn(state.ops, req.op_id)) {
+        return once(req.op_id, () => ({ revision_id: "" }));
+      }
+      return attempt(() => findDoc(req).revision_id).then((current) =>
+        current !== req.expected_rev
+          ? rejectWith(appError("conflict.stale"))
+          : once(req.op_id, () => {
+              const doc = findDoc(req);
+              doc.content = req.content;
+              doc.revision_id = crypto.randomUUID();
+              return { revision_id: doc.revision_id };
+            }),
+      );
+    },
+    edResumeGet: (req) =>
+      attempt(() => {
+        const saved =
+          req.scope.kind === "space"
+            ? state.space_point
+            : (state.doc_points[targetKey(req.scope.target)] ?? null);
+        if (saved === null) {
+          return {
+            point: null,
+            reason: null,
+            recent: [],
+            resume_relocated: false,
+          };
+        }
+        try {
+          return {
+            point: pointOn(saved.target, saved),
+            reason: null,
+            recent: [],
+            resume_relocated: false,
+          };
+        } catch (error) {
+          return {
+            point: null,
+            reason: error as AppError,
+            recent: [],
+            resume_relocated: false,
+          };
+        }
+      }),
+    edResumeSet: (req) =>
+      once(req.op_id, () => {
+        if (req.scope.kind === "space") state.space_point = req.point;
+        else state.doc_points[targetKey(req.scope.target)] = req.point;
+        return { point: req.point };
+      }),
+    cfgDiagMark: (req) =>
+      once(req.op_id, () => {
+        state.diagnostics.push(req);
+        return { accepted: true };
+      }),
+  };
+  // Yêu cầu qua IPC thật được tuần tự hóa JSON; bản mẫu nhận bản sao giống vậy, không giữ tham chiếu của
+  // giao diện (kể cả proxy trạng thái của Svelte).
+  const viaJson = Object.fromEntries(
+    Object.entries(commands).map(([name, command]) => [
+      name,
+      (req: unknown) =>
+        viaHook(name, JSON.parse(JSON.stringify(req)) as unknown, (copy) =>
+          (command as (req: unknown) => Promise<unknown>)(copy),
+        ),
+    ]),
+  );
+  return viaJson as unknown as WritingCommands;
+}

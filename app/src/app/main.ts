@@ -5,7 +5,13 @@ import {
   DEFAULT_LAYOUT_STYLE,
   DEFAULT_THEME,
 } from "../lib/ui/token/appearance";
-import { sampleLibraryFor } from "../lib/features/library/sample-adapters";
+import { TAURI_COMMANDS } from "../lib/bridge/commands";
+import { isTauri, onWindowCloseRequested } from "../lib/bridge/runtime";
+import {
+  sampleCommands,
+  sampleOptionsFor,
+} from "../lib/bridge/sample-commands";
+import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
 
 const target = document.getElementById("app");
@@ -32,12 +38,28 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   applyShellAppearance();
   narrowLayout.addEventListener("change", applyShellAppearance);
 
+  // Trong cửa sổ Tauri dùng lõi thật; trên trình duyệt dùng bộ lệnh mẫu cùng kiểu, dữ liệu giữ theo tab.
+  const desktop = isTauri();
+  const commands = desktop
+    ? TAURI_COMMANDS
+    : sampleCommands(sessionStorage, sampleOptionsFor(location.search));
+  if (desktop) {
+    // Đóng cửa sổ đi qua cổng kết phiên; lưu lỗi thì cửa sổ ở lại (B05-R2, 17 §5.2).
+    void onWindowCloseRequested(requestWindowClose);
+  } else if (import.meta.env.DEV) {
+    // Chỉ khi chạy dev trên trình duyệt: bộ thử gọi đường đóng cửa sổ như sự kiện `onCloseRequested` (trình duyệt
+    // không có cửa sổ để hủy), qua móc `lilikanSample` của bộ lệnh mẫu.
+    const hook = (
+      globalThis as {
+        lilikanSample?: { requestClose?: () => Promise<boolean> };
+      }
+    ).lilikanSample;
+    if (hook) hook.requestClose = requestWindowClose;
+  }
+
   mount(App, {
     target,
-    props: {
-      library: sampleLibraryFor(location.search),
-      initialHash: location.hash,
-    },
+    props: { commands, initialHash: location.hash },
   });
 }
 

@@ -1,0 +1,50 @@
+// Bộ lệnh của luồng viết mà giao diện dùng (phiếu P-B10). Trong Tauri gọi lõi qua wrapper sinh từ hợp đồng;
+// trên trình duyệt dùng bản mẫu `sample-commands.ts` cùng kiểu, nên Thư viện, Studio và khởi động đi chung
+// một đường mã. Chỉ gồm lệnh đã có ở adapter `src-tauri/` (Bàn giao P-B05); phiếu không thêm lệnh.
+import {
+  cfgDiagMark,
+  edDocOpen,
+  edDocSave,
+  edResumeGet,
+  edResumeSet,
+  libChapterCreate,
+  libChapterList,
+  libShelfList,
+  libStoryCreate,
+  libStoryGet,
+  vaultOpen,
+} from "./gen/commands";
+import type { OpId } from "../types/gen/OpId";
+
+// `op_id` mới cho một mutation; giữ lại và gửi lại khi lượt trước chưa có kết quả (MHT-06).
+export function newOpId(): OpId {
+  return crypto.randomUUID() as OpId;
+}
+
+export interface WritingCommands {
+  readonly vaultOpen: typeof vaultOpen;
+  readonly libShelfList: typeof libShelfList;
+  readonly libStoryGet: typeof libStoryGet;
+  readonly libStoryCreate: typeof libStoryCreate;
+  readonly libChapterList: typeof libChapterList;
+  readonly libChapterCreate: typeof libChapterCreate;
+  readonly edDocOpen: typeof edDocOpen;
+  readonly edDocSave: typeof edDocSave;
+  readonly edResumeGet: typeof edResumeGet;
+  readonly edResumeSet: typeof edResumeSet;
+  readonly cfgDiagMark: typeof cfgDiagMark;
+}
+
+export const TAURI_COMMANDS: WritingCommands = {
+  vaultOpen,
+  libShelfList,
+  libStoryGet,
+  libStoryCreate,
+  libChapterList,
+  libChapterCreate,
+  edDocOpen,
+  edDocSave,
+  edResumeGet,
+  edResumeSet,
+  cfgDiagMark,
+};

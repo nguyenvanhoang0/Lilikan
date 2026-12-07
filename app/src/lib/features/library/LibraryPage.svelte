@@ -1,18 +1,21 @@
-<!-- P01 · Thư viện, bố cục Kệ (phiếu P-B03, 16 §3): Truyện ở trên, Bản thảo độc lập ở dưới,
-     mỗi danh sách phân trang theo cỡ chọn. Đọc qua `LibraryAdapter`; mở Truyện bằng liên kết tuyến. -->
+<!-- P01 · Thư viện, bố cục Kệ (phiếu P-B03, 16 §3): Truyện phân trang theo cỡ chọn. Đọc qua giao diện hẹp
+     `LibraryAdapter` (P-B10, B05-Q6): chỉ trường lõi trả, nên chưa có Bản thảo độc lập, bìa và số chữ trên Kệ.
+     Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
   import { tick } from "svelte";
+  import { newOpId } from "../../bridge/commands";
+  import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { ShelfReturn } from "./page-size";
   import { t } from "../../i18n/translate";
-  import type { LibraryAdapter, LibraryShelf } from "../../samples";
+  import type { LibraryAdapter, ShelfPage } from "./library-adapter";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import LoadError from "./LoadError.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { PAGE_SIZE_CHOICES } from "./page-size";
-  import { wordCountText } from "./counts";
 
   interface Props {
     library: LibraryAdapter;
@@ -23,6 +26,9 @@
     // Giữ ở vỏ cùng trang và cỡ trang; Kệ khôi phục rồi xóa sau khi dựng xong.
     returnTo: ShelfReturn | null;
     storyHref: (storyId: StoryId) => string;
+    openStory: (storyId: StoryId) => void;
+    // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
+    onready?: () => void;
   }
 
   let {
@@ -31,25 +37,24 @@
     pageSize = $bindable(),
     returnTo = $bindable(),
     storyHref,
+    openStory,
+    onready,
   }: Props = $props();
 
   let cards = $state<HTMLElement>();
 
-  let shelf = $state<LibraryShelf | null>(null);
+  let shelf = $state<ShelfPage | null>(null);
+  // `op_id` của lượt tạo Truyện chưa có kết quả, gửi lại khi bấm lại (MHT-06); xong thì bỏ.
+  let storyOp: OpId | null = null;
+  let creating = $state(false);
+  let createError = $state<unknown>(null);
   let error = $state<unknown>(null);
   let attempt = $state(0);
   // Đích focus dự phòng khi đóng hộp thoại lỗi: Kệ không có liên kết quay lại.
   let title = $state<HTMLHeadingElement>();
 
   const pageCount = $derived(
-    shelf
-      ? Math.max(
-          1,
-          Math.ceil(
-            Math.max(shelf.total_stories, shelf.total_drafts) / shelf.page_size,
-          ),
-        )
-      : 1,
+    shelf ? Math.max(1, Math.ceil(shelf.total_stories / shelf.page_size)) : 1,
   );
   const sizeOptions = PAGE_SIZE_CHOICES.map((size) => ({
     value: String(size),
@@ -57,7 +62,7 @@
   }));
 
   $effect(() => {
-    const query = pageSize === null ? { page } : { page, page_size: pageSize };
+    const query = { page, page_size: pageSize };
     void attempt;
     let current = true;
     error = null;
@@ -65,6 +70,7 @@
       (result) => {
         if (!current) return;
         shelf = result;
+        onready?.();
         void restore();
       },
       (received: unknown) => {
@@ -101,6 +107,22 @@
     }
   }
 
+  async function createStory() {
+    if (creating) return;
+    creating = true;
+    createError = null;
+    storyOp ??= newOpId();
+    try {
+      const storyId = await library.createStory(storyOp);
+      storyOp = null;
+      openStory(storyId);
+    } catch (received) {
+      createError = received;
+    } finally {
+      creating = false;
+    }
+  }
+
   function changePageSize(value: string) {
     pageSize = Number(value);
     page = 1;
@@ -111,12 +133,25 @@
   <h1 id="library-title" tabindex="-1" bind:this={title}>
     {t("library.page.title")}
   </h1>
+  {#if error === null && shelf !== null}
+    <div class="actions">
+      <Button
+        label={t("library.shelf.new_story")}
+        variant="primary"
+        busy={creating}
+        onclick={() => void createStory()}
+      />
+    </div>
+    {#if createError !== null}
+      <ErrorState error={createError} />
+    {/if}
+  {/if}
 
   {#if error !== null}
     <LoadError {error} onretry={() => (attempt += 1)} focusFallback={title} />
   {:else if shelf === null}
     <LoadingState />
-  {:else if shelf.total_stories === 0 && shelf.total_drafts === 0}
+  {:else if shelf.total_stories === 0}
     <EmptyState
       title={t("library.empty.title")}
       description={t("library.empty.description")}
@@ -143,30 +178,12 @@
                       event.currentTarget.getBoundingClientRect().top,
                   })}
               >
-                {#if story.cover}
-                  <img class="cover" src={story.cover.src} alt="" />
-                {:else}
-                  <span class="cover placeholder" aria-hidden="true"></span>
-                {/if}
-                <span class="card-title">{story.title}</span>
-                <span class="muted">{wordCountText(story.word_count)}</span>
+                <span class="cover placeholder" aria-hidden="true"></span>
+                <span class="card-title">
+                  {story.title || t("library.story.untitled")}
+                </span>
               </a>
             </li>
-          {/each}
-        </ul>
-      {/if}
-    </section>
-
-    <section class="group" aria-labelledby="library-drafts">
-      <h2 id="library-drafts">
-        {t("library.shelf.drafts", { count: shelf.total_drafts })}
-      </h2>
-      {#if shelf.drafts.length === 0}
-        <p class="muted">{t("library.shelf.drafts_empty")}</p>
-      {:else}
-        <ul class="rows">
-          {#each shelf.drafts as draft (draft.doc_id)}
-            <li>{draft.title}</li>
           {/each}
         </ul>
       {/if}
@@ -274,17 +291,6 @@
   .card-title {
     font-weight: var(--font-weight-medium);
     overflow-wrap: anywhere;
-  }
-
-  .rows {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .rows li {
-    padding: var(--space-2) 0;
-    border-block-end: var(--border-width) solid var(--color-line);
   }
 
   .pager {
