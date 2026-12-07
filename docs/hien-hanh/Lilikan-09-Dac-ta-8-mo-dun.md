@@ -275,6 +275,8 @@ Kiểm đích nội dung trước khi phục hồi vị trí. Nếu vị trí c�
 
 **Bất biến chọn đích Viết tiếp (07/12, Dừng vá vòng 3 P-A08).** Viết tiếp trong Doc làm hai bước tách biệt. (1) **Chọn đích ghi**: luôn là đích Mở thông thường của Doc và nhánh (tip bản chính, theo chế độ chọn tay hoặc tự động); bước này không đọc revision hay phiên bản của điểm đã lưu. (2) **Dò neo**: đặt neo của điểm đã lưu lên đích vừa chọn; điểm trỏ revision cũ hoặc phiên bản khác thì dò theo `paragraph_id` và trả cờ đã dò lại; thiếu điểm thì về đầu Doc. Bảng ca bắt buộc: có hoặc không có điểm × điểm trên tip, trên revision cũ của bản chính, trên phiên bản khác × bản chính chọn tay hoặc tự động.
 
+**Điểm hợp lệ (07/12, sau duyệt vòng 4 P-A08).** Điểm Viết tiếp cục bộ hợp lệ khi Doc và nhánh của điểm còn tồn tại và chưa bị Lưu trữ. "Đích nội dung mất hiệu lực" chỉ là các ca đó: Doc đã xóa, đã Lưu trữ, hoặc nhánh không còn. Revision mà điểm trỏ tới bị dọn lịch sử (17 §5.3) không làm điểm mất hiệu lực; bước chọn đích không đọc revision đó, bước dò neo dò theo `paragraph_id` trên đích Mở thông thường và trả cờ đã dò lại. Ví dụ: điểm ở r1, dọn lịch sử xóa r1, tip là r2 thì Viết tiếp cấp không gian mở Doc tại r2 với neo đã dò lại, không về Thư viện.
+
 Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Điểm không gian được cập nhật nếu đang trỏ đúng Doc và nhánh. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
 
 #### Hợp đồng lịch sử Thư viện ↔ Soạn thảo
