@@ -33,12 +33,13 @@
     storyHref,
   }: Props = $props();
 
-  let scrollY = $state(0);
   let cards = $state<HTMLElement>();
 
   let shelf = $state<LibraryShelf | null>(null);
   let error = $state<unknown>(null);
   let attempt = $state(0);
+  // Đích focus dự phòng khi đóng hộp thoại lỗi: Kệ không có liên kết quay lại.
+  let title = $state<HTMLHeadingElement>();
 
   const pageCount = $derived(
     shelf
@@ -82,7 +83,8 @@
     };
   });
 
-  // Chạy sau khi danh sách đúng trang đã dựng: trả focus về thẻ vừa mở và cuộn về chỗ cũ.
+  // Chạy sau khi danh sách đúng trang đã dựng: trả focus về thẻ vừa mở, đặt thẻ về đúng khoảng cách
+  // với đỉnh khung nhìn như lúc rời. Bố cục đổi làm chỗ đó nằm ngoài khung thì cuộn vừa đủ để thẻ hiện.
   async function restore() {
     const target = returnTo;
     if (target === null) return;
@@ -91,8 +93,16 @@
     const link = cards?.querySelector<HTMLElement>(
       `[data-story-id="${CSS.escape(target.storyId)}"]`,
     );
-    link?.focus({ preventScroll: true });
-    cards?.ownerDocument.defaultView?.scrollTo({ top: target.scrollY });
+    const view = link?.ownerDocument.defaultView;
+    if (!link || !view) return;
+    link.focus({ preventScroll: true });
+    view.scrollBy({
+      top: link.getBoundingClientRect().top - target.viewportTop,
+    });
+    const rect = link.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > view.innerHeight) {
+      link.scrollIntoView({ block: "nearest" });
+    }
   }
 
   function changePageSize(value: string) {
@@ -101,13 +111,13 @@
   }
 </script>
 
-<svelte:window bind:scrollY />
-
 <section class="library" aria-labelledby="library-title">
-  <h1 id="library-title">{t("library.page.title")}</h1>
+  <h1 id="library-title" tabindex="-1" bind:this={title}>
+    {t("library.page.title")}
+  </h1>
 
   {#if error !== null}
-    <LoadError {error} onretry={() => (attempt += 1)} />
+    <LoadError {error} onretry={() => (attempt += 1)} focusFallback={title} />
   {:else if shelf === null}
     <LoadingState />
   {:else if shelf.total_stories === 0 && shelf.total_drafts === 0}
@@ -130,8 +140,12 @@
                 class="card"
                 href={storyHref(story.story_id)}
                 data-story-id={story.story_id}
-                onclick={() =>
-                  (returnTo = { storyId: story.story_id, scrollY })}
+                onclick={(event) =>
+                  (returnTo = {
+                    storyId: story.story_id,
+                    viewportTop:
+                      event.currentTarget.getBoundingClientRect().top,
+                  })}
               >
                 {#if story.cover}
                   <img class="cover" src={story.cover.src} alt="" />

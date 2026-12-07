@@ -279,3 +279,76 @@ test("malformed route falls back to the not-found page", async ({ page }) => {
     messages["shell.not_found.title"],
   );
 });
+
+// B03-R1 vòng 2: đổi bề rộng khi đang ở Truyện; quay lại Kệ thì thẻ vừa mở có focus và nằm trong
+// vùng nhìn thấy của bố cục mới (16 §2 Quay lại cấp trang).
+test("B03-R1 returning after a resize keeps the focused card in view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Mỗi trang" }).click();
+  await page.getByRole("option", { name: "20 mục" }).click();
+  await expect(storyCards(page)).toHaveCount(20);
+
+  await storyCards(page).last().getByRole("link").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("article")).toBeVisible();
+  await page.setViewportSize({ width: 760, height: 600 });
+  await page.getByRole("link", { name: "← Thư viện" }).focus();
+  await page.keyboard.press("Enter");
+
+  const card = storyCards(page).last().getByRole("link");
+  await expect(card).toBeFocused();
+  await expect
+    .poll(() =>
+      card.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= window.innerHeight;
+      }),
+    )
+    .toBe(true);
+});
+
+// B03-R2 vòng 2: thanh Gọn 56 px, vùng bấm 40 × 40 px (L3 §2, A1 quyết định 18); bấm trong vùng
+// 40 px (cách mép trái thanh 44 px) vẫn trúng mục.
+for (const width of [839, 760]) {
+  test(`B03-R2 compact navbar at ${width} px is 56 px with 40 px targets`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto(`/#/story/${STORY.story_id}`);
+    await expect(page.getByRole("article")).toBeVisible();
+    const rail = await nav(page).boundingBox();
+    expect(rail.width).toBe(56);
+    for (const item of await nav(page).locator(".item").all()) {
+      const box = await item.boundingBox();
+      expect([box.width, box.height]).toEqual([40, 40]);
+    }
+    const library = await nav(page)
+      .getByRole("link", { name: "Thư viện" })
+      .boundingBox();
+    await page.mouse.click(rail.x + 44, library.y + library.height / 2);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Thư viện",
+    );
+  });
+}
+
+// Nên sửa vòng 2: hộp thoại lỗi mở tự động khi phần tử nguồn đã rời trang; đóng thì focus về
+// đích trên trang lỗi hiện tại, không rơi về BODY.
+test("dialog error falls back to a page focus target when its opener is gone", async ({
+  page,
+}) => {
+  await page.goto(
+    `/?sample=error&code=vault.not_found#/story/${STORY.story_id}/volume/v`,
+  );
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "← Truyện" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("link", { name: "← Thư viện" })).toBeFocused();
+});

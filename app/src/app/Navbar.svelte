@@ -149,15 +149,21 @@
     block-size: 1.25em;
   }
 
-  /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng, nút vuông cao bằng ô điều khiển. */
+  /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng. Cỡ Gọn theo L3 §2 và A1 quyết định 18: thanh 56 px,
+     vùng bấm 40 × 40 px (nút không nhỏ hơn 40 px ở mọi cỡ). Dựng từ thang khoảng cách: 40 = 32 + 8,
+     56 = 40 + 2 × 8. */
   @media (width < 840px) {
     .rail {
+      --rail-compact-target: calc(var(--space-6) + var(--space-2));
+
+      inline-size: calc(var(--rail-compact-target) + 2 * var(--space-2));
       padding-inline: var(--space-2);
     }
 
     .item {
       justify-content: center;
-      inline-size: var(--control-height);
+      inline-size: var(--rail-compact-target);
+      block-size: var(--rail-compact-target);
       padding: 0;
     }
 

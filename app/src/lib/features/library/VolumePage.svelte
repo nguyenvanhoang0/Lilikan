@@ -30,6 +30,7 @@
   let loaded = $state<Loaded | null>(null);
   let error = $state<unknown>(null);
   let attempt = $state(0);
+  let backLink = $state<HTMLAnchorElement>();
 
   async function load(story_id: StoryId, volume_id: VolumeId): Promise<Loaded> {
     const [story, chapters] = await Promise.all([
@@ -62,9 +63,15 @@
 
 <article class="volume">
   {#if error !== null}
-    <a class="back" href={storyHref}>{t("library.volume.back")}</a>
+    <a class="back" href={storyHref} bind:this={backLink}>
+      {t("library.volume.back")}
+    </a>
     <h1>{t("library.volume.title")}</h1>
-    <LoadError {error} onretry={() => (attempt += 1)} />
+    <LoadError
+      {error}
+      onretry={() => (attempt += 1)}
+      focusFallback={backLink}
+    />
   {:else if loaded === null}
     <LoadingState />
   {:else}
