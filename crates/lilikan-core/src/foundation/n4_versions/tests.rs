@@ -1,0 +1,405 @@
+use std::{fs, path::PathBuf};
+
+use rusqlite::params;
+use uuid::Uuid;
+
+use super::*;
+use crate::{
+    common::id::OpId,
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n2_library::{LibStoryCreateReq, LibStoryGetReq, lib_story_create, lib_story_get},
+        n3_editor::{DocKind, DocTarget, EdDocCreateReq, Editor},
+    },
+};
+
+struct TestDirectory(PathBuf);
+
+impl TestDirectory {
+    fn new() -> Self {
+        let path = std::env::temp_dir().join(format!("lilikan-n4-{}", Uuid::new_v4()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn open(&self) -> Vault {
+        Vault::open(&self.0).unwrap()
+    }
+}
+
+impl Drop for TestDirectory {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn context(vault: &Vault) -> ContextId {
+    let story_id = lib_story_create(vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
+    lib_story_get(vault, LibStoryGetReq { story_id })
+        .unwrap()
+        .context_id
+}
+
+fn doc(editor: &Editor, context_id: ContextId) -> DocTarget {
+    let res = editor
+        .ed_doc_create(EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id,
+            title: String::new(),
+            doc_kind: DocKind::Prose,
+            language_tag: "vi".to_owned(),
+        })
+        .unwrap();
+    DocTarget {
+        context_id,
+        doc_id: res.doc_id,
+    }
+}
+
+fn history(vault: &Vault, target: DocTarget) -> VerListRes {
+    ver_list(
+        vault,
+        VerListReq {
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+        },
+    )
+    .unwrap()
+}
+
+// Nghiệm thu P-A05: danh sách trả phiên bản, revision và mốc phiên trong cùng ngữ cảnh.
+#[test]
+fn lists_versions_and_their_checkpoints_for_the_requested_doc() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let context_id = context(&vault);
+    let target = doc(&editor, context_id);
+    let other = doc(&editor, context_id);
+    let initial = history(&vault, target);
+    let version = &initial.versions[0];
+    assert_eq!(initial.versions.len(), 1);
+    assert_eq!(version.version_no, 1);
+    assert_eq!(version.label, None);
+    assert_eq!(version.source_revision_id, None);
+    assert!(initial.main_auto);
+    assert_eq!(initial.main_version_id, version.version_id);
+    assert_eq!(initial.working_revision_id, version.tip_revision_id);
+    assert_eq!(initial.revisions.len(), 1);
+    assert!(!initial.revisions[0].is_content_write);
+    assert_eq!(initial.revisions[0].save_kind, RevisionSaveKind::Manual);
+    assert!(initial.checkpoints.is_empty());
+
+    let checkpoint_id = Uuid::new_v4();
+    vault.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "INSERT INTO doc_checkpoints (checkpoint_id, doc_id, revision_id, checkpoint_kind, created_utc_ms)
+             VALUES (?1, ?2, ?3, 'session_end', ?4)",
+            params![checkpoint_id.as_bytes(), target.doc_id.to_bytes(), version.tip_revision_id.as_bytes(), 2],
+        )?;
+        Ok(())
+    }).unwrap();
+    let updated = history(&vault, target);
+    assert_eq!(updated.checkpoints.len(), 1);
+    assert_eq!(updated.checkpoints[0].checkpoint_id, checkpoint_id);
+    assert_eq!(updated.checkpoints[0].version_id, version.version_id);
+    assert_eq!(updated.checkpoints[0].revision_id, version.tip_revision_id);
+    assert_eq!(
+        updated.checkpoints[0].checkpoint_kind,
+        CheckpointKind::SessionEnd
+    );
+    assert!(history(&vault, other).checkpoints.is_empty());
+
+    let wrong_context = context(&vault);
+    let err = ver_list(
+        &vault,
+        VerListReq {
+            context_id: wrong_context,
+            doc_id: target.doc_id,
+        },
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "notfound.object");
+}
+
+const PANE: &str = "main";
+
+fn opened(editor: &Editor, target: DocTarget) -> crate::foundation::n3_editor::EdDocOpenRes {
+    editor
+        .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
+            target,
+            pane_id: PANE.to_owned(),
+        })
+        .unwrap()
+}
+
+fn write_text(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
+    use crate::foundation::n3_editor::{EdDocSaveReq, SaveKind};
+
+    let current = opened(editor, target);
+    let mut content = current.content;
+    content["content"][0]["content"] = serde_json::json!([{ "type": "text", "text": text }]);
+    editor
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id: PANE.to_owned(),
+            edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
+            expected_rev: current.revision_id,
+            save_kind: SaveKind::Manual,
+            content,
+        })
+        .unwrap()
+        .revision_id
+}
+
+fn create_req(editor: &Editor, target: DocTarget) -> VerCreateReq {
+    VerCreateReq {
+        op_id: OpId::new(),
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+        expected_rev: opened(editor, target).revision_id,
+        source_revision_id: None,
+        label: None,
+    }
+}
+
+// Nghiệm thu P-A05: v2 giữ đúng nội dung mốc nguồn và sửa v2 không đổi v1.
+#[test]
+fn copies_a_pinned_source_and_edits_only_the_new_version() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let source_id = write_text(&editor, target, "Nội dung nguồn");
+    let source_content = opened(&editor, target).content;
+    let last_v1 = write_text(&editor, target, "Phần mới của v1");
+    let v1 = opened(&editor, target).version_id;
+    let req = VerCreateReq {
+        source_revision_id: Some(source_id),
+        label: Some("Bản thử".to_owned()),
+        ..create_req(&editor, target)
+    };
+    let v2 = ver_create(&vault, req, 2).unwrap();
+    assert_eq!(v2.version_no, 2);
+    let copy = opened(&editor, target);
+    assert_eq!(
+        (copy.version_id, copy.revision_id),
+        (v2.version_id, v2.revision_id)
+    );
+    assert_eq!(copy.content, source_content);
+    assert_eq!(history(&vault, target).main_version_id, v1);
+
+    let updated = write_text(&editor, target, "Phần riêng của v2");
+    let list = history(&vault, target);
+    assert_eq!(list.versions[0].tip_revision_id, last_v1);
+    assert_eq!(list.versions[1].tip_revision_id, updated);
+    assert_eq!(list.versions[1].source_revision_id, Some(source_id));
+    assert_eq!(list.versions[1].label.as_deref(), Some("Bản thử"));
+    assert!(
+        !list
+            .revisions
+            .iter()
+            .find(|rev| rev.revision_id == v2.revision_id)
+            .unwrap()
+            .is_content_write
+    );
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let old = find_revision(conn, source_id)?.unwrap();
+            assert_eq!(read_content(conn, &old.content_key)?, source_content);
+            let pinned: bool = conn.query_row(
+                "SELECT EXISTS (
+                SELECT 1 FROM doc_pins WHERE revision_id = ?1 AND reason_code = 'version_source'
+                  AND reason_part = 'n4' AND reason_ref = ?2
+             )",
+                params![source_id.as_bytes(), v2.version_id.as_bytes()],
+                |row| row.get(0),
+            )?;
+            assert!(pinned);
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-A05 · MHT-06: gửi lại trong lần mở kho mới giữ đúng ID và số phiên bản.
+#[test]
+fn replays_version_creation_after_reopen_without_writing_again() {
+    let directory = TestDirectory::new();
+    let (target, req, result) = {
+        let vault = directory.open();
+        let editor = Editor::new(directory.open());
+        let target = doc(&editor, context(&vault));
+        let req = create_req(&editor, target);
+        let result = ver_create(&vault, req.clone(), 2).unwrap();
+        (target, req, result)
+    };
+    let reopened = directory.open();
+    assert_eq!(ver_create(&reopened, req, 3).unwrap(), result);
+    let list = history(&reopened, target);
+    assert_eq!(list.versions.len(), 2);
+    assert_eq!(list.revisions.len(), 2);
+    assert_eq!(list.working_revision_id, result.revision_id);
+    assert_eq!(list.versions[1].created_utc_ms, 2);
+}
+
+fn main_req(editor: &Editor, target: DocTarget, version_id: Option<Uuid>) -> VerSetMainReq {
+    VerSetMainReq {
+        op_id: OpId::new(),
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+        expected_rev: opened(editor, target).revision_id,
+        version_id,
+    }
+}
+
+fn count_event(vault: &Vault, event_kind: &str, op_id: Uuid) -> i64 {
+    vault.read(DbFile::Workspace, |conn| {
+        Ok(conn.query_row(
+            "SELECT COUNT(*) FROM core_events WHERE event_kind = ?1 AND json_extract(payload, '$.op_id') = ?2",
+            params![event_kind, op_id.to_string()],
+            |row| row.get(0),
+        )?)
+    }).unwrap()
+}
+
+// Nghiệm thu P-A05: bản sao không giành bản chính, chọn tay giữ bản, bật lại theo lần ghi thật.
+#[test]
+fn manual_main_survives_other_edits_and_auto_tracks_content_writes() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let v1 = history(&vault, target).main_version_id;
+    write_text(&editor, target, "Bản thứ nhất");
+    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+        .unwrap()
+        .version_id;
+    assert_eq!(history(&vault, target).main_version_id, v1);
+
+    let manual = main_req(&editor, target, Some(v1));
+    let selected = ver_set_main(&vault, manual, 3).unwrap();
+    assert_eq!(selected.main_version_id, v1);
+    assert!(!selected.main_auto);
+    assert_eq!(ver_set_main(&vault, manual, 4).unwrap(), selected);
+    assert_eq!(count_event(&vault, "doc.main_changed", manual.op_id.0), 1);
+
+    let v2_tip = write_text(&editor, target, "Bản thứ hai");
+    let pinned = history(&vault, target);
+    assert_eq!(pinned.main_version_id, v1);
+    assert_eq!(pinned.working_revision_id, v2_tip);
+    assert_eq!(count_event(&vault, "doc.main_changed", v2_tip), 0);
+
+    let auto = ver_set_main(&vault, main_req(&editor, target, None), 5).unwrap();
+    assert!(auto.main_auto);
+    assert_eq!(auto.main_version_id, v2);
+    assert_eq!(opened(&editor, target).revision_id, v2_tip);
+
+    let v3 = ver_create(&vault, create_req(&editor, target), 6)
+        .unwrap()
+        .version_id;
+    assert_eq!(history(&vault, target).main_version_id, v2);
+    let v3_tip = write_text(&editor, target, "Bản thứ ba");
+    let updated = history(&vault, target);
+    assert!(updated.main_auto);
+    assert_eq!(updated.main_version_id, v3);
+    assert_eq!(updated.working_revision_id, v3_tip);
+    assert_eq!(count_event(&vault, "doc.main_changed", v3_tip), 1);
+    assert_eq!(count_event(&vault, "doc.saved", v3_tip), 1);
+}
+
+// Kiểm A05-Q2: mốc ghi đọc cấu hình trong cùng giao dịch và tôn trọng bản chính tay.
+#[test]
+fn review_a05_reads_effective_main_auto_in_the_save_transaction() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let v1 = history(&vault, target).main_version_id;
+    write_text(&editor, target, "Bản thứ nhất");
+    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+        .unwrap()
+        .version_id;
+
+    let save_with_setting = |enabled: bool, text, now| {
+        let mut content = opened(&editor, target).content;
+        content["content"][0]["content"] = serde_json::json!([{ "type": "text", "text": text }]);
+        let blob = ContentBlob::from_content(content).unwrap();
+        let revision = Uuid::new_v4();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+                     SELECT scope_id, 'story', 'ver.main_auto', ?2, ?3
+                     FROM contexts WHERE context_id = ?1
+                     ON CONFLICT (target_id, setting_key) DO UPDATE SET
+                         value = excluded.value, updated_utc_ms = excluded.updated_utc_ms",
+                    params![target.context_id.to_bytes(), enabled.to_string(), now],
+                )?;
+                let current = read_working_revision(tx, target.context_id, target.doc_id)?;
+                write_revision(tx, &current, revision, &blob, "manual", now)
+            })
+            .unwrap();
+        revision
+    };
+
+    let disabled = save_with_setting(false, "Tự động đang tắt ở Truyện", 3);
+    let after = history(&vault, target);
+    assert_eq!(after.working_revision_id, disabled);
+    assert_eq!(after.main_version_id, v1);
+    assert!(after.main_auto);
+    assert_eq!(count_event(&vault, "doc.main_changed", disabled), 0);
+
+    let enabled = save_with_setting(true, "Tự động bật lại ở Truyện", 4);
+    assert_eq!(history(&vault, target).main_version_id, v2);
+    assert_eq!(count_event(&vault, "doc.main_changed", enabled), 1);
+
+    ver_set_main(&vault, main_req(&editor, target, Some(v1)), 5).unwrap();
+    let manual = save_with_setting(true, "Giữ bản chính chọn tay", 6);
+    let after = history(&vault, target);
+    assert_eq!(after.working_revision_id, manual);
+    assert_eq!(after.main_version_id, v1);
+    assert!(!after.main_auto);
+    assert_eq!(count_event(&vault, "doc.main_changed", manual), 0);
+}
+
+// Nghiệm thu P-A05 · MHT-04: đổi đồng hồ và trùng mili giây vẫn chọn lần ghi sau cùng.
+#[test]
+fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+
+    let write_at = |timestamp, text| {
+        let mut content = opened(&editor, target).content;
+        content["content"][0]["content"] = serde_json::json!([{ "type": "text", "text": text }]);
+        let blob = ContentBlob::from_content(content).unwrap();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                let initial = read_working_revision(tx, target.context_id, target.doc_id)?;
+                write_revision(tx, &initial, Uuid::new_v4(), &blob, "manual", timestamp)
+            })
+            .unwrap();
+    };
+
+    let v1 = history(&vault, target).main_version_id;
+    ver_set_main(&vault, main_req(&editor, target, Some(v1)), 100).unwrap();
+    write_at(200, "Ghi trước");
+    let v2 = ver_create(&vault, create_req(&editor, target), 210)
+        .unwrap()
+        .version_id;
+    write_at(100, "Đồng hồ lùi");
+    let v3 = ver_create(&vault, create_req(&editor, target), 110)
+        .unwrap()
+        .version_id;
+    write_at(100, "Ghi trùng giờ");
+    let latest = ver_set_main(&vault, main_req(&editor, target, None), 120).unwrap();
+    assert_eq!(latest.main_version_id, v3);
+    assert_ne!(latest.main_version_id, v1);
+    assert_ne!(latest.main_version_id, v2);
+}
+
+mod restore;

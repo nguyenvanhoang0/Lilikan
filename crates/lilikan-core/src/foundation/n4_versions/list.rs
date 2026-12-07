@@ -1,0 +1,194 @@
+//! Ảnh chụp phiên bản và mốc của Doc trong một ngữ cảnh.
+
+use rusqlite::{Connection, Row, params, types::Type};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use ts_rs::TS;
+use uuid::Uuid;
+
+use super::storage::{optional_uuid_at, read_head, uuid_at};
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ContextId, DocId},
+    },
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
+
+/// Đích đọc phiên bản của một Doc.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VerListReq {
+    pub context_id: ContextId,
+    pub doc_id: DocId,
+}
+
+/// Phiên bản lớn và đầu đọc của phiên bản trong ngữ cảnh yêu cầu.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct DocVersionInfo {
+    pub version_id: Uuid,
+    pub version_no: i64,
+    pub label: Option<String>,
+    pub source_revision_id: Option<Uuid>,
+    pub tip_revision_id: Uuid,
+    pub created_utc_ms: UtcMs,
+}
+
+/// Loại lần ghi của mốc, theo DDL N4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum RevisionSaveKind {
+    Auto,
+    SessionEnd,
+    Manual,
+    Import,
+    Branch,
+    Restore,
+}
+
+/// Mốc bất biến của một phiên bản. Cha kỹ thuật có thể đã được dọn khỏi lịch sử.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RevisionInfo {
+    pub revision_id: Uuid,
+    pub version_id: Uuid,
+    pub parent_revision_id: Option<Uuid>,
+    pub save_kind: RevisionSaveKind,
+    pub is_content_write: bool,
+    pub saved_utc_ms: UtcMs,
+}
+
+/// Loại mốc phiên theo DDL N4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum CheckpointKind {
+    SessionStart,
+    SessionEnd,
+    Daily,
+    Weekly,
+}
+
+/// Mốc phiên gắn vào một revision của Doc để bên đọc nhóm theo phiên bản.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct CheckpointInfo {
+    pub checkpoint_id: Uuid,
+    pub revision_id: Uuid,
+    pub version_id: Uuid,
+    pub checkpoint_kind: CheckpointKind,
+    pub label: Option<String>,
+    pub created_utc_ms: UtcMs,
+}
+
+/// Đầu Doc và lịch sử còn khả dụng trong cùng ảnh chụp.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VerListRes {
+    pub main_version_id: Uuid,
+    pub main_auto: bool,
+    pub working_revision_id: Uuid,
+    pub versions: Vec<DocVersionInfo>,
+    pub revisions: Vec<RevisionInfo>,
+    pub checkpoints: Vec<CheckpointInfo>,
+}
+
+/// Đọc các phiên bản đang có, theo số phiên bản tăng dần, cùng các mốc và mốc phiên đã lưu.
+/// Đích thiếu hoặc đã lưu trữ trả `notfound.*`.
+pub fn ver_list(vault: &Vault, req: VerListReq) -> Result<VerListRes, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let head = read_head(conn, req.context_id, req.doc_id)?;
+        Ok(VerListRes {
+            main_version_id: head.main_version_id,
+            main_auto: head.main_auto,
+            working_revision_id: head.working_revision_id,
+            versions: query_history(
+                conn,
+                req,
+                "SELECT version_id, version_no, label, source_revision_id, revision_id, created_utc_ms
+                 FROM visible_versions ORDER BY version_no",
+                |row| {
+                    Ok(DocVersionInfo {
+                        version_id: uuid_at(row, 0)?,
+                        version_no: row.get(1)?,
+                        label: row.get(2)?,
+                        source_revision_id: optional_uuid_at(row, 3)?,
+                        tip_revision_id: uuid_at(row, 4)?,
+                        created_utc_ms: row.get(5)?,
+                    })
+                },
+            )?,
+            revisions: query_history(
+                conn,
+                req,
+                "SELECT r.revision_id, r.version_id, r.parent_revision_id, r.save_kind,
+                        r.is_content_write, r.saved_utc_ms
+                 FROM visible_versions v JOIN doc_revisions r ON r.version_id = v.version_id
+                 WHERE r.context_id = ?1 ORDER BY v.version_no, r.rowid",
+                |row| {
+                    Ok(RevisionInfo {
+                        revision_id: uuid_at(row, 0)?,
+                        version_id: uuid_at(row, 1)?,
+                        parent_revision_id: optional_uuid_at(row, 2)?,
+                        save_kind: read_code(row, 3)?,
+                        is_content_write: row.get(4)?,
+                        saved_utc_ms: row.get(5)?,
+                    })
+                },
+            )?,
+            checkpoints: query_history(
+                conn,
+                req,
+                "SELECT p.checkpoint_id, p.revision_id, r.version_id, p.checkpoint_kind, p.label,
+                        p.created_utc_ms
+                 FROM visible_versions v JOIN doc_revisions r ON r.version_id = v.version_id
+                 JOIN doc_checkpoints p ON p.doc_id = r.doc_id AND p.revision_id = r.revision_id
+                 WHERE r.context_id = ?1
+                 ORDER BY v.version_no, p.created_utc_ms, p.checkpoint_id",
+                |row| {
+                    Ok(CheckpointInfo {
+                        checkpoint_id: uuid_at(row, 0)?,
+                        revision_id: uuid_at(row, 1)?,
+                        version_id: uuid_at(row, 2)?,
+                        checkpoint_kind: read_code(row, 3)?,
+                        label: row.get(4)?,
+                        created_utc_ms: row.get(5)?,
+                    })
+                },
+            )?,
+        })
+    })
+}
+
+fn query_history<T>(
+    conn: &Connection,
+    req: VerListReq,
+    query: &str,
+    from_row: impl FnMut(&Row<'_>) -> rusqlite::Result<T>,
+) -> Result<Vec<T>, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "WITH visible_versions AS (
+             SELECT v.version_id, v.version_no, v.label, v.source_revision_id,
+                    t.revision_id, v.created_utc_ms
+             FROM doc_version_tips t JOIN doc_versions v ON v.version_id = t.version_id
+             JOIN objects o ON o.object_id = t.version_id
+             WHERE t.context_id = ?1 AND t.doc_id = ?2 AND o.lifecycle = 'active'
+               AND o.presence = 'present'
+         ) {query}"
+    ))?;
+    Ok(stmt
+        .query_map(
+            params![req.context_id.to_bytes(), req.doc_id.to_bytes()],
+            from_row,
+        )?
+        .collect::<Result<_, _>>()?)
+}
+
+fn read_code<T: DeserializeOwned>(row: &Row<'_>, column: usize) -> rusqlite::Result<T> {
+    let code = serde_json::Value::String(row.get(column)?);
+    serde_json::from_value(code).map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error))
+    })
+}

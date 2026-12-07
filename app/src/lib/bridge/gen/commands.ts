@@ -34,6 +34,14 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
+import type { VerCreateReq } from "../../types/gen/VerCreateReq";
+import type { VerCreateRes } from "../../types/gen/VerCreateRes";
+import type { VerListReq } from "../../types/gen/VerListReq";
+import type { VerListRes } from "../../types/gen/VerListRes";
+import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
+import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
+import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
+import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -79,14 +87,6 @@ type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type VerCompareReq = unknown; // Chờ ts-rs sinh kiểu.
 type VerCompareRes = unknown; // Chờ ts-rs sinh kiểu.
-type VerCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type VerCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type VerListReq = unknown; // Chờ ts-rs sinh kiểu.
-type VerListRes = unknown; // Chờ ts-rs sinh kiểu.
-type VerRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type VerRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type VerSetMainReq = unknown; // Chờ ts-rs sinh kiểu.
-type VerSetMainRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (

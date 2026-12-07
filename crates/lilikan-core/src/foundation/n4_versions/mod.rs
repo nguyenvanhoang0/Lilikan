@@ -1,16 +1,30 @@
 //! N4 · Blob nội dung, revision bất biến và đầu bản văn theo ngữ cảnh.
 
 mod content;
+mod create;
+mod list;
+mod main_version;
+mod restore;
+mod storage;
+
+pub use create::*;
+pub use list::*;
+pub use main_version::*;
+pub use restore::*;
+
+#[cfg(test)]
+mod tests;
 
 use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
 
+use self::storage::{Head, publish_doc_event, read_head, read_main_auto};
 use super::n1_vault::object_registry::create_object;
 use crate::common::{
     UtcMs,
     error::AppError,
-    id::{ContextId, DocId},
+    id::{ContextId, DocId, OpId},
 };
 
 pub(super) use content::{ContentBlob, read_content};
@@ -53,16 +67,7 @@ pub(super) fn initialize(
     )?;
     blob.store(tx)?;
     insert_revision(tx, &revision, false, now)?;
-    tx.execute(
-        "INSERT INTO doc_version_tips (context_id, doc_id, version_id, revision_id)
-         VALUES (?1, ?2, ?3, ?4)",
-        params![
-            context_id.to_bytes(),
-            doc_id.to_bytes(),
-            revision.version_id.as_bytes(),
-            revision.revision_id.as_bytes(),
-        ],
-    )?;
+    insert_tip(tx, &revision)?;
     tx.execute(
         "INSERT INTO doc_heads (context_id, doc_id, main_version_id, working_revision_id)
          VALUES (?1, ?2, ?3, ?4)",
@@ -113,7 +118,7 @@ pub(super) fn find_revision(
 }
 
 /// Ghi mốc mới sau khi bên gọi đã đối chiếu quyền và đầu làm việc trong cùng giao dịch.
-/// Tip đi theo phiên bản đang sửa, còn bản chính chỉ đổi khi bật chọn tự động.
+/// Tip đi theo phiên bản đang sửa. Bản chính tự động còn phụ thuộc cấu hình tại lúc ghi.
 pub(super) fn write_revision(
     tx: &Transaction<'_>,
     current: &Revision,
@@ -131,8 +136,24 @@ pub(super) fn write_revision(
         content_key: content.key().to_owned(),
         save_kind: save_kind.to_owned(),
     };
+    let head = read_head(tx, current.context_id, current.doc_id)?;
     content.store(tx)?;
-    insert_revision(tx, &revision, true, now)?;
+    advance_revision(tx, &head, &revision, true, now)
+}
+
+fn advance_revision(
+    tx: &Transaction<'_>,
+    head: &Head,
+    revision: &Revision,
+    is_content_write: bool,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let main_version_id = if is_content_write && head.main_auto && read_main_auto(tx, head)? {
+        revision.version_id
+    } else {
+        head.main_version_id
+    };
+    insert_revision(tx, revision, is_content_write, now)?;
     let tip_count = tx.execute(
         "UPDATE doc_version_tips SET revision_id = ?4
          WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3",
@@ -140,24 +161,52 @@ pub(super) fn write_revision(
             revision.context_id.to_bytes(),
             revision.doc_id.to_bytes(),
             revision.version_id.as_bytes(),
-            revision_id.as_bytes(),
+            revision.revision_id.as_bytes(),
         ],
     )?;
     if tip_count != 1 {
         return Err(AppError::new("db.integrity").with_detail("Missing working version tip"));
     }
+
+    let last_content_write = if is_content_write {
+        Some(now)
+    } else {
+        head.last_content_write_utc_ms
+    };
     tx.execute(
         "UPDATE doc_heads
-         SET main_version_id = CASE WHEN main_auto = 1 THEN ?3 ELSE main_version_id END,
-             working_revision_id = ?4,
-             last_content_write_utc_ms = ?5
+         SET main_version_id = ?3, working_revision_id = ?4, last_content_write_utc_ms = ?5
          WHERE context_id = ?1 AND doc_id = ?2",
         params![
             revision.context_id.to_bytes(),
             revision.doc_id.to_bytes(),
-            revision.version_id.as_bytes(),
-            revision_id.as_bytes(),
+            main_version_id.as_bytes(),
+            revision.revision_id.as_bytes(),
+            last_content_write,
+        ],
+    )?;
+    if main_version_id != head.main_version_id {
+        publish_doc_event(
+            tx,
+            head,
+            "doc.main_changed",
+            revision.revision_id,
+            OpId(revision.revision_id),
             now,
+        )?;
+    }
+    Ok(())
+}
+
+fn insert_tip(tx: &Transaction<'_>, revision: &Revision) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO doc_version_tips (context_id, doc_id, version_id, revision_id)
+         VALUES (?1, ?2, ?3, ?4)",
+        params![
+            revision.context_id.to_bytes(),
+            revision.doc_id.to_bytes(),
+            revision.version_id.as_bytes(),
+            revision.revision_id.as_bytes(),
         ],
     )?;
     Ok(())
