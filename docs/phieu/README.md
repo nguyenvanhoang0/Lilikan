@@ -48,6 +48,7 @@
 | [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | xong | Claude |
 | [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | P-B07 | xong | claude (nguyenvanhoang0) |
 | [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-B05, P-A13, P-C09 | cho | — |
+| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | P-B05 | cho | — |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | xong | claude (nguyenvanhoang0) |
 | [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | xong | claude (nguyenvanhoang0) |
 | [P-B05](P-B05-dau-luong-viet.md) | Luồng viết thật: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | san_sang | — |
@@ -87,5 +88,7 @@ Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duy
 Đóng 07/12 sáng: P-A09 (#61), P-A05 (#64), P-B03 (#58) đã gộp; #67 sửa biên dịch bộ thử N4 sau khi gộp A05 cùng A09. Mở khóa P-A08, P-C08, P-B05.
 
 Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần giao diện sang P-B10. Thêm P-A13 (`doc_id` ở danh sách Chương), P-C09 (sinh tham số sang TS), cả hai bắt đầu ngay.
+
+Tách 07/12 chiều (sau duyệt vòng 5 PR #69): phục hồi tạo kho khi tiến trình bị ngắt (C8, C11) sang P-B11; cho tới khi P-B11 gộp, ca này ngoài miền của P-B05 (MHT-05). P-B05 làm thêm một vòng chỉ cho C10 và bộ nhớ vòng lưu.
 
 Đợt sau (bước 5–7): sao lưu và gói, nhập xuất, mô-đun 7A–7F; viết khi đợt này gần xong để bám đúng mã thật.
