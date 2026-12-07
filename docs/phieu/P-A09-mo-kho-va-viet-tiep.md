@@ -80,6 +80,20 @@ Lệnh hồi quy `cargo test --locked -q -p lilikan-core foundation::n3_editor::
 | A09-4 | `review_recent_follows_open_order_at_equal_utc_and_moves_reopened_docs` | Hai lượt cùng UTC xếp theo ID, chưa theo thứ tự mở. |
 | A09-Q2 | `review_space_falls_back_to_the_main_pane_of_its_active_tab` | Doc mở sau ở không gian khác được chọn thay Doc khung chính. |
 
+### Sửa sau duyệt vòng 2
+
+Bất biến A09-5 ghi trước khi sửa trên `c58df00`, sau rebase lên `7a2457e`. [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/61#issuecomment-7468860629)
+
+- Điểm Viết tiếp giữ Doc và nhánh. `ed_resume_get` và `ed_doc_open` dùng cùng revision sẽ ghi tiếp và báo `resume_relocated` khi dò lại.
+- Vị trí dò lại thuộc cùng đoạn và nằm ở biên ký tự trong tọa độ UTF-16. Khi hai biên cách đều, chọn biên đứng trước. Ca mất đoạn vẫn dùng đầu Doc.
+- Gõ từ vị trí đã dò rồi lưu với `expected_rev` của revision trả về giữ nguyên ký tự ngoài BMP và tạo revision mới hợp lệ.
+
+- Bản sửa A09-5 ở `a49aa03`. Bản sửa nghiệp vụ vòng 1 có commit `21f20f6` sau rebase.
+- `cargo test --locked -q -p lilikan-core review_resume_relocates_to_a_utf16_boundary_and_can_save_the_next_edit` đỏ trên `c58df00` với bộ thử mới. Đổi `x🚀` thành `🚀` giữ offset 1, nên gõ tiếp gặp `LoneSurrogate`.
+- `cargo test --locked -q -p lilikan-core foundation::n3_editor::tests::resume` đạt 8/8 ca sau sửa. Ca A09-5 xác nhận cả hai lệnh trả offset 0, gõ `Z` giữ nguyên emoji và lưu được `Z🚀` thành revision mới. Thử chèn chữ qua `TextSelection` của ProseMirror tại biên này cũng đạt.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` toàn workspace đạt. Lần chạy đầu dùng danh mục sự kiện sinh còn cũ sau rebase. Sau `cargo clean -p lilikan-core` trong thư mục build của phiên, chạy lại đạt 277 ca Rust.
+- `kiem_tra.py` đạt 1.866 mục SQLite, `kiem_hop_dong.py` đạt 211 mục, `check_boundaries.py` đạt 144 mục và `check_generated_ts.py` xác nhận mã sinh. `pnpm run check`, `pnpm run lint` và `pnpm run format:check` đều đạt.
+
 ### Câu hỏi cho chủ dự án
 
 Các câu hỏi vòng 1 đã được chốt ở [PR #63](https://github.com/nguyenvanhoang0/Lilikan/pull/63) và [quyết định trên PR #61](https://github.com/nguyenvanhoang0/Lilikan/pull/61#issuecomment-7458782366).
