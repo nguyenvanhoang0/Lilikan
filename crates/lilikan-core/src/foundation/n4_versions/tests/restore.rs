@@ -137,11 +137,11 @@ fn review_a05_b2_refuses_to_restore_into_an_archived_version() {
     let target = doc(&editor, context(&vault));
     let v1 = history(&vault, target).main_version_id;
     let source = write_text(&editor, target, "hải đăng");
-    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+    super::ver_set_main(&vault, super::main_req(&editor, target, Some(v1)), 2).unwrap();
+    let v2 = ver_create(&vault, create_req(&editor, target), 3)
         .unwrap()
         .version_id;
     let previous = write_text(&editor, target, "mưa ngâu");
-    super::ver_set_main(&vault, super::main_req(&editor, target, Some(v1)), 3).unwrap();
     vault
         .write(DbFile::Workspace, |tx| {
             archive(

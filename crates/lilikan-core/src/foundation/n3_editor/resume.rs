@@ -303,23 +303,6 @@ fn current_resume(
 ) -> Result<(ResumePoint, bool), AppError> {
     require_target(conn, target)?;
     let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
-    if saved
-        .as_ref()
-        .is_some_and(|point| point.revision_id == revision.revision_id)
-    {
-        return resolve_resume(conn, &revision, saved, None);
-    }
-    // Điểm vừa chuyển sang tip bản chính vẫn có giá trị khi đầu đang viết thuộc phiên bản khác.
-    // Khi chưa có điểm, bản chính do tác giả chọn là đích mở mặc định.
-    if let Some((main, main_auto)) =
-        n4_versions::main_resume_revision(conn, target.context_id, target.doc_id)?
-        && (saved
-            .as_ref()
-            .is_some_and(|point| point.revision_id == main.revision_id)
-            || (saved.is_none() && !main_auto))
-    {
-        return resolve_resume(conn, &main, saved, None);
-    }
     resolve_resume(conn, &revision, saved, None)
 }
 

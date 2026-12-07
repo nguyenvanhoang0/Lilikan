@@ -297,17 +297,17 @@ fn manual_main_survives_other_edits_and_auto_tracks_content_writes() {
     let target = doc(&editor, context(&vault));
     let v1 = history(&vault, target).main_version_id;
     write_text(&editor, target, "Bản thứ nhất");
-    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+    let manual = main_req(&editor, target, Some(v1));
+    let selected = ver_set_main(&vault, manual, 2).unwrap();
+    assert_eq!(selected.main_version_id, v1);
+    assert!(!selected.main_auto);
+    assert_eq!(ver_set_main(&vault, manual, 3).unwrap(), selected);
+    assert_eq!(count_event(&vault, "doc.main_changed", manual.op_id.0), 1);
+
+    let v2 = ver_create(&vault, create_req(&editor, target), 4)
         .unwrap()
         .version_id;
     assert_eq!(history(&vault, target).main_version_id, v1);
-
-    let manual = main_req(&editor, target, Some(v1));
-    let selected = ver_set_main(&vault, manual, 3).unwrap();
-    assert_eq!(selected.main_version_id, v1);
-    assert!(!selected.main_auto);
-    assert_eq!(ver_set_main(&vault, manual, 4).unwrap(), selected);
-    assert_eq!(count_event(&vault, "doc.main_changed", manual.op_id.0), 1);
 
     let v2_tip = write_text(&editor, target, "Bản thứ hai");
     let pinned = history(&vault, target);
@@ -380,9 +380,11 @@ fn review_a05_reads_effective_main_auto_in_the_save_transaction() {
     assert_eq!(count_event(&vault, "doc.main_changed", enabled), 1);
 
     ver_set_main(&vault, main_req(&editor, target, Some(v1)), 5).unwrap();
-    let manual = save_with_setting(true, "Giữ bản chính chọn tay", 6);
+    let copy = ver_create(&vault, create_req(&editor, target), 6).unwrap();
+    let manual = save_with_setting(true, "Giữ bản chính chọn tay", 7);
     let after = history(&vault, target);
     assert_eq!(after.working_revision_id, manual);
+    assert_eq!(opened(&editor, target).version_id, copy.version_id);
     assert_eq!(after.main_version_id, v1);
     assert!(!after.main_auto);
     assert_eq!(count_event(&vault, "doc.main_changed", manual), 0);
@@ -456,7 +458,14 @@ fn review_a08_b2_closes_an_autosaved_session_without_rewriting_content() {
     };
     assert_eq!(close_session().unwrap().revision_id, closed);
     assert_eq!(close_session().unwrap().revision_id, closed);
-    assert_eq!(history(&vault, target).revisions, before_close.revisions);
+    let after_close = history(&vault, target);
+    assert_eq!(after_close.revisions, before_close.revisions);
+    assert_eq!(after_close.checkpoints.len(), 1);
+    assert_eq!(after_close.checkpoints[0].revision_id, closed);
+    assert_eq!(
+        after_close.checkpoints[0].checkpoint_kind,
+        CheckpointKind::SessionEnd
+    );
     assert_eq!(count_event(&vault, "doc.saved", close_id.0), 0);
 
     let live = write_text_as(&editor, target, "Mưa ngâu", SaveKind::Auto);
@@ -469,12 +478,7 @@ fn review_a08_b2_closes_an_autosaved_session_without_rewriting_content() {
     prune_history(&vault, now).unwrap();
     let after_prune = history(&vault, target);
     assert_eq!(after_prune.working_revision_id, live);
-    assert_eq!(after_prune.checkpoints.len(), 1);
-    assert_eq!(after_prune.checkpoints[0].revision_id, closed);
-    assert_eq!(
-        after_prune.checkpoints[0].checkpoint_kind,
-        CheckpointKind::SessionEnd
-    );
+    assert_eq!(after_prune.checkpoints, after_close.checkpoints);
     assert!(
         after_prune
             .revisions

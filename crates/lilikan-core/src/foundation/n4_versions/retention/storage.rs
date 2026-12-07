@@ -15,6 +15,7 @@ use crate::common::error::AppError;
 pub(super) fn read_revisions(tx: &Transaction<'_>) -> Result<Vec<RevisionEntry>, AppError> {
     let mut protected = referenced_revisions(tx)?;
     protect_latest_content_writes(tx, &mut protected)?;
+    protect_restore_sources(tx, &mut protected)?;
     let mut stmt = tx.prepare(
         "SELECT r.context_id, r.doc_id, r.version_id, r.revision_id, r.saved_utc_ms,
                 r.content_key, b.stored_bytes, r.save_kind = 'auto',
@@ -55,6 +56,29 @@ fn referenced_revisions(tx: &Transaction<'_>) -> Result<HashSet<Uuid>, AppError>
         }
     }
     Ok(protected)
+}
+
+fn protect_restore_sources(
+    tx: &Transaction<'_>,
+    protected: &mut HashSet<Uuid>,
+) -> Result<(), AppError> {
+    // Khi mốc khôi phục còn là đầu làm việc, lượt gửi lại vẫn cần đối chiếu blob
+    // của nguồn. DDL chỉ giữ blob trong revision khôi phục, nên giữ các mốc nguồn
+    // có thể có trước nó trong cùng Doc và nhánh.
+    let mut stmt = tx.prepare(
+        "SELECT source.revision_id
+         FROM doc_heads h
+         JOIN doc_revisions restored ON restored.revision_id = h.working_revision_id
+           AND restored.context_id = h.context_id
+         JOIN doc_revisions source ON source.content_key = restored.content_key
+           AND source.doc_id = restored.doc_id AND source.context_id = restored.context_id
+           AND source.rowid < restored.rowid
+         WHERE restored.save_kind = 'restore'",
+    )?;
+    for id in stmt.query_map([], |row| uuid_at(row, 0))? {
+        protected.insert(id?);
+    }
+    Ok(())
 }
 
 fn protect_latest_content_writes(

@@ -322,23 +322,40 @@ impl Editor {
                 revision_id: prior.revision_id,
             });
         }
-        if blob.key() == current.content_key {
+        let content_changed = blob.key() != current.content_key;
+        let session_end = req.save_kind == SaveKind::SessionEnd;
+        if !content_changed && !session_end {
             return Ok(EdDocSaveRes {
                 revision_id: current.revision_id,
             });
         }
 
-        let revision_id = req.op_id.0;
         let now = utc_now()?;
-        n4_versions::write_revision(
-            tx,
-            &current,
-            revision_id,
-            &blob,
-            req.save_kind.as_str(),
-            now,
-        )?;
-        record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
+        let revision_id = if content_changed {
+            let revision_id = req.op_id.0;
+            n4_versions::write_revision(
+                tx,
+                &current,
+                revision_id,
+                &blob,
+                req.save_kind.as_str(),
+                now,
+            )?;
+            record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
+            revision_id
+        } else {
+            current.revision_id
+        };
+        if session_end {
+            n4_versions::record_session_end(
+                tx,
+                req.target.context_id,
+                req.target.doc_id,
+                revision_id,
+                req.op_id,
+                now,
+            )?;
+        }
         Ok(EdDocSaveRes { revision_id })
     }
 }

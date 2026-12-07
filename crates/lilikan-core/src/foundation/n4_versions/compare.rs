@@ -69,30 +69,44 @@ fn paragraphs<'a>(node: &'a Value, output: &mut Vec<&'a Value>) {
     }
 }
 
-#[derive(PartialEq, Eq, Hash)]
-enum ParagraphKey<'a> {
-    Id(&'a str),
-    Position(usize),
+fn paragraph_id(node: &Value) -> Option<&str> {
+    node["attrs"]["id"].as_str().filter(|id| !id.is_empty())
 }
 
-fn paragraph_keys(content: &Value) -> impl Iterator<Item = (ParagraphKey<'_>, &Value)> {
-    let mut nodes = Vec::new();
-    paragraphs(content, &mut nodes);
-    nodes.into_iter().enumerate().map(|(index, node)| {
-        let key = match node["attrs"]["id"].as_str() {
-            Some(id) if !id.is_empty() => ParagraphKey::Id(id),
-            // Cây khung chấp nhận đoạn chưa được editor cấp ID.
-            _ => ParagraphKey::Position(index),
-        };
-        (key, node)
-    })
-}
-
-fn compare_paragraphs(before: &Value, after: &Value) -> VerCompareRes {
-    let mut before_index: HashMap<_, _> = paragraph_keys(before).collect();
+fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompareRes {
+    let mut before = Vec::new();
+    let mut after = Vec::new();
+    paragraphs(before_content, &mut before);
+    paragraphs(after_content, &mut after);
+    let before_by_id: HashMap<_, _> = before
+        .iter()
+        .enumerate()
+        .filter_map(|(index, paragraph)| Some((paragraph_id(paragraph)?, index)))
+        .collect();
+    let mut used_before = vec![false; before.len()];
+    let mut matches: Vec<_> = after
+        .iter()
+        .map(|paragraph| {
+            let index = *before_by_id.get(paragraph_id(paragraph)?)?;
+            used_before[index] = true;
+            Some(index)
+        })
+        .collect();
+    // Đoạn cũ có thể vừa được cấp ID khi mở. Chỉ khớp vị trí sau khi đã dành
+    // các đoạn có ID trùng, để việc đổi thứ tự không lấy mất đoạn đã nhận diện.
+    for (index, matched) in matches.iter_mut().enumerate() {
+        if matched.is_none()
+            && let Some(previous) = before.get(index)
+            && !used_before[index]
+            && (paragraph_id(previous).is_none() || paragraph_id(after[index]).is_none())
+        {
+            *matched = Some(index);
+            used_before[index] = true;
+        }
+    }
     let mut result = VerCompareRes::default();
-    for (key, paragraph) in paragraph_keys(after) {
-        match before_index.remove(&key) {
+    for (paragraph, matched) in after.into_iter().zip(matches) {
+        match matched.map(|index| before[index]) {
             Some(previous) if previous != paragraph => result.changed.push(ParagraphChange {
                 before: previous.clone(),
                 after: paragraph.clone(),
@@ -101,9 +115,11 @@ fn compare_paragraphs(before: &Value, after: &Value) -> VerCompareRes {
             None => result.added.push(paragraph.clone()),
         }
     }
-    result.removed = paragraph_keys(before)
-        .filter(|(key, _)| before_index.contains_key(key))
-        .map(|(_, paragraph)| paragraph.clone())
+    result.removed = before
+        .into_iter()
+        .zip(used_before)
+        .filter(|(_, used)| !used)
+        .map(|(paragraph, _)| paragraph.clone())
         .collect();
     result
 }

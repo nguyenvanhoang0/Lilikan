@@ -32,7 +32,6 @@ use crate::common::{
 };
 
 pub(super) use content::{ContentBlob, read_content};
-pub(super) use main_version::main_resume_revision;
 
 /// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
 pub(super) struct Revision {
@@ -144,6 +143,39 @@ pub(super) fn write_revision(
     let head = read_head(tx, current.context_id, current.doc_id)?;
     content.store(tx)?;
     advance_revision(tx, &head, &revision, true, now)
+}
+
+/// Ghi mốc cuối phiên trên revision đã lưu, kể cả khi lượt chốt dùng lại byte tự lưu.
+/// Một revision có ghi nội dung chỉ có một mốc cuối phiên, cả khi lệnh được gửi lại.
+pub(super) fn record_session_end(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    doc_id: DocId,
+    revision_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO doc_checkpoints
+             (checkpoint_id, doc_id, revision_id, checkpoint_kind, created_utc_ms)
+         SELECT ?1, r.doc_id, r.revision_id, 'session_end', ?5
+         FROM doc_revisions r
+         WHERE r.context_id = ?2 AND r.doc_id = ?3 AND r.revision_id = ?4
+           AND r.is_content_write = 1
+           AND NOT EXISTS (
+               SELECT 1 FROM doc_checkpoints c
+               WHERE c.doc_id = r.doc_id AND c.revision_id = r.revision_id
+                 AND c.checkpoint_kind = 'session_end'
+           )",
+        params![
+            op_id.0.as_bytes(),
+            context_id.to_bytes(),
+            doc_id.to_bytes(),
+            revision_id.as_bytes(),
+            now,
+        ],
+    )?;
+    Ok(())
 }
 
 fn advance_revision(

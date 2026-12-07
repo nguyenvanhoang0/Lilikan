@@ -40,7 +40,7 @@ pub struct VerSetMainRes {
     pub main_auto: bool,
 }
 
-/// Đặt bản chính và chế độ của Doc trong một giao dịch, giữ đầu làm việc.
+/// Đặt bản chính, đầu làm việc tại tip đã chọn và điểm Viết tiếp trong cùng giao dịch.
 /// Đích hoặc phiên bản không dùng được trả `notfound.*`, đầu làm việc cũ trả `conflict.stale`.
 pub fn ver_set_main(
     vault: &Vault,
@@ -49,9 +49,6 @@ pub fn ver_set_main(
 ) -> Result<VerSetMainRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let head = read_head(tx, req.context_id, req.doc_id)?;
-        if head.working_revision_id != req.expected_rev {
-            return Err(AppError::new("conflict.stale"));
-        }
         let main_version_id = match req.version_id {
             Some(version) => version,
             None if head.main_auto => head.main_version_id,
@@ -59,45 +56,39 @@ pub fn ver_set_main(
         };
         let tip = read_tip(tx, req.context_id, req.doc_id, main_version_id)?;
         let main_auto = req.version_id.is_none();
-        if main_version_id != head.main_version_id || main_auto != head.main_auto {
+        let result = VerSetMainRes {
+            main_version_id,
+            main_auto,
+        };
+        let main_changed = main_version_id != head.main_version_id || main_auto != head.main_auto;
+        let working_changed = tip != head.working_revision_id;
+        if head.working_revision_id != req.expected_rev {
+            // Gửi lại sau khi đầu đã chuyển chỉ đọc kết quả đặt giá trị đã có.
+            if !main_changed && !working_changed {
+                return Ok(result);
+            }
+            return Err(AppError::new("conflict.stale"));
+        }
+        if main_changed || working_changed {
             tx.execute(
-                "UPDATE doc_heads SET main_version_id = ?3, main_auto = ?4
+                "UPDATE doc_heads SET main_version_id = ?3, main_auto = ?4, working_revision_id = ?5
                  WHERE context_id = ?1 AND doc_id = ?2",
                 params![
                     req.context_id.to_bytes(),
                     req.doc_id.to_bytes(),
                     main_version_id.as_bytes(),
-                    main_auto
+                    main_auto,
+                    tip.as_bytes(),
                 ],
             )?;
+        }
+        if main_changed {
             publish_doc_event(tx, &head, "doc.main_changed", tip, req.op_id, now)?;
         }
         let destination = read_tip_revision(tx, req.context_id, tip)?;
         retarget_resume_points(tx, &destination, now)?;
-        Ok(VerSetMainRes {
-            main_version_id,
-            main_auto,
-        })
+        Ok(result)
     })
-}
-
-/// Đọc tip bản chính và chế độ hiện hành cho đường Viết tiếp của N3.
-pub(in crate::foundation) fn main_resume_revision(
-    conn: &Connection,
-    context_id: ContextId,
-    doc_id: DocId,
-) -> Result<Option<(Revision, bool)>, AppError> {
-    let head = read_head(conn, context_id, doc_id)?;
-    match read_tip(conn, context_id, doc_id, head.main_version_id) {
-        Ok(tip) => Ok(Some((
-            read_tip_revision(conn, context_id, tip)?,
-            head.main_auto,
-        ))),
-        Err(error) if matches!(error.code.as_str(), "notfound.archived" | "notfound.object") => {
-            Ok(None)
-        }
-        Err(error) => Err(error),
-    }
 }
 
 fn read_tip_revision(
