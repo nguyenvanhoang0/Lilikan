@@ -131,6 +131,8 @@ fn opened(editor: &Editor, target: DocTarget) -> crate::foundation::n3_editor::E
         .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
             target,
             pane_id: PANE.to_owned(),
+            is_main_pane: false,
+            workspace_key: None,
         })
         .unwrap()
 }
