@@ -656,14 +656,14 @@ fn follows_main_version_changes_and_retries_failed_index_write() {
         assert!(workspace.query(absent).is_empty());
     };
     assert_main("mưa ngâu", "hải đăng", v2_tip);
-    let set_main = |version_id| {
+    let set_main = |version_id, expected_rev| {
         ver_set_main(
             vault,
             VerSetMainReq {
                 op_id: OpId::new(),
                 context_id: target.context_id,
                 doc_id: target.doc_id,
-                expected_rev: v2_tip,
+                expected_rev,
                 version_id: Some(version_id),
             },
             NOW,
@@ -671,7 +671,7 @@ fn follows_main_version_changes_and_retries_failed_index_write() {
         .unwrap();
     };
     let initial_seq = workspace.cursor();
-    set_main(v1);
+    set_main(v1, v2_tip);
     let event = vault
         .read_core_events("search", BATCH_LIMIT)
         .unwrap()
@@ -705,7 +705,7 @@ fn follows_main_version_changes_and_retries_failed_index_write() {
     assert_eq!(workspace.cursor(), event.seq);
     assert_main("hải đăng", "mưa ngâu", v1_tip);
 
-    set_main(v2.version_id);
+    set_main(v2.version_id, v1_tip);
     workspace.update();
     assert_main("mưa ngâu", "hải đăng", v2_tip);
 }
