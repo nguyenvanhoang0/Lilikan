@@ -272,3 +272,85 @@ test("accepts a late success of an earlier attempt while the same op_id is resen
   assert.equal(errors.length, 0);
   assert.equal(autosave.hasUnsaved, false);
 });
+
+test("accepts a late success after a retryable error of a later attempt", async (t) => {
+  // Duyệt vòng 5, C10: lượt hai trả db.busy lúc 15.200 ms, lượt đầu thành công lúc 17.000 ms.
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+
+  const calls = [];
+  const sentAt = [];
+  const saved = [];
+  const errors = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: (req) => {
+      calls.push(structuredClone(req));
+      sentAt.push(Date.now());
+      if (calls.length === 1) {
+        return new Promise((resolve) =>
+          setTimeout(() => resolve({ revision_id: "r1" }), 17000),
+        );
+      }
+      if (calls.length === 2) {
+        return new Promise((_, reject) =>
+          setTimeout(() => reject(appError("db.busy", true)), 200),
+        );
+      }
+      return new Promise(() => undefined);
+    },
+    onSaved: (revision) => saved.push(revision),
+    onError: (error) => errors.push(error),
+  });
+  autosave.change({ type: "doc" });
+  autosave.flush("session_end").catch(() => undefined);
+  await settle();
+  for (let elapsed = 0; elapsed < 70000; elapsed += 100) {
+    mock.timers.tick(100);
+    await settle();
+  }
+  autosave.dispose();
+
+  assert.deepEqual(sentAt, [0, 15000, 16700]);
+  assert.ok(
+    calls.every((call) => JSON.stringify(call) === JSON.stringify(calls[0])),
+  );
+  assert.deepEqual(saved, ["r1"]);
+  assert.equal(errors.length, 0);
+  assert.equal(autosave.revision, "r1");
+  assert.equal(autosave.hasUnsaved, false);
+});
+
+test("heap does not grow with the number of saves", async () => {
+  // Duyệt vòng 5 (Nên sửa): nhánh chờ của mỗi yêu cầu được giải phóng khi yêu cầu kết thúc.
+  const { setFlagsFromString } = await import("node:v8");
+  const { runInNewContext } = await import("node:vm");
+  setFlagsFromString("--expose-gc");
+  const gc = runInNewContext("gc");
+  const batch = async () => {
+    let revision = 0;
+    const autosave = new Autosave({
+      target,
+      paneId: "main",
+      revision: "r0",
+      save: () => Promise.resolve({ revision_id: `r${++revision}` }),
+    });
+    for (let save = 0; save < 4000; save += 1) {
+      autosave.change({ type: "doc", save });
+      await autosave.flush("auto");
+    }
+    autosave.dispose();
+    gc();
+    return process.memoryUsage().heapUsed;
+  };
+  await batch();
+  const first = await batch();
+  let last = first;
+  for (let round = 0; round < 4; round += 1) last = await batch();
+  assert.ok(
+    last - first < 1024 * 1024,
+    `heap grew ${Math.round((last - first) / 1024)} KiB`,
+  );
+});

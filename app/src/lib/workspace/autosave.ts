@@ -46,16 +46,11 @@ function canResend(error: AppError): boolean {
   return error.retry || error.code === "internal.bug";
 }
 
-// Promise không bao giờ xong: thành công của một lượt không kết thúc nhánh lỗi của lượt đó.
-const NEVER = new Promise<never>(() => undefined);
-
 // Kết quả của lượt chờ quá hạn, để phân biệt với lỗi do lõi trả.
 const TIMED_OUT = Symbol("timed out");
 
 // Chờ kết quả của một lượt tối đa `cho_ket_qua_toi_da`. Phản hồi muộn bị bỏ qua; lõi chống trùng theo `op_id`.
-function withDeadline(
-  attempt: Promise<EdDocSaveRes>,
-): Promise<EdDocSaveRes | typeof TIMED_OUT> {
+function withDeadline<T>(attempt: Promise<T>): Promise<T | typeof TIMED_OUT> {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const deadline = new Promise<typeof TIMED_OUT>((resolve) => {
     timer = setTimeout(() => {
@@ -77,12 +72,30 @@ function timeoutError(): AppError {
   };
 }
 
+// Yêu cầu lưu đã gửi mà chưa có kết quả. Việc chờ kết quả gắn với yêu cầu, không với từng lượt gửi:
+// thành công đầu tiên của bất kỳ lượt nào cùng `op_id` kết thúc yêu cầu (Hợp đồng §2).
+interface PendingSave {
+  readonly req: EdDocSaveReq;
+  // Xong khi yêu cầu kết thúc: kết quả thành công, hoặc `null` khi vòng lưu bỏ yêu cầu. Mọi nhánh chờ
+  // của các lượt gửi đều treo vào Promise này, nên được giải phóng cùng lúc yêu cầu kết thúc.
+  readonly settled: Promise<EdDocSaveRes | null>;
+  readonly settle: (res: EdDocSaveRes | null) => void;
+}
+
+function pendingSave(req: EdDocSaveReq): PendingSave {
+  let settle: (res: EdDocSaveRes | null) => void = () => undefined;
+  const settled = new Promise<EdDocSaveRes | null>((resolve) => {
+    settle = resolve;
+  });
+  return { req, settled, settle };
+}
+
 export class Autosave {
   readonly #options: AutosaveOptions;
   #revision: string;
   #dirty: JsonValue | null = null;
   // Lượt đã gửi mà chưa nhận kết quả; giữ nguyên `op_id` và nội dung để gửi lại.
-  #pending: EdDocSaveReq | null = null;
+  #pending: PendingSave | null = null;
   // Số lần đã gửi lại lượt đang chờ.
   #resends = 0;
   #failed: AppError | null = null;
@@ -149,7 +162,7 @@ export class Autosave {
       await this.#send(this.#pending);
     }
     if (this.#dirty === null) return;
-    const req: EdDocSaveReq = {
+    const pending = pendingSave({
       op_id: crypto.randomUUID() as OpId,
       context_id: this.#options.target.context_id,
       doc_id: this.#options.target.doc_id,
@@ -157,37 +170,38 @@ export class Autosave {
       expected_rev: this.#revision,
       save_kind: kind,
       content: this.#dirty,
-    };
+    });
     this.#dirty = null;
-    this.#pending = req;
+    this.#pending = pending;
     this.#resends = 0;
-    await this.#send(req);
+    await this.#send(pending);
   }
 
-  async #send(req: EdDocSaveReq): Promise<void> {
-    // Kết quả thành công đầu tiên của bất kỳ lượt nào cùng `op_id`, kể cả lượt đã quá hạn (Hợp đồng §2).
-    let accept: (res: EdDocSaveRes) => void = () => undefined;
-    const firstSuccess = new Promise<EdDocSaveRes>((resolve) => {
-      accept = resolve;
-    });
+  async #send(pending: PendingSave): Promise<void> {
     for (;;) {
-      let res: EdDocSaveRes;
       let timedOut = false;
       try {
-        const attempt = this.#options.save(req);
-        attempt.then(accept, () => undefined);
-        // Lỗi chỉ tính cho lượt đang chờ; thành công của mọi lượt đi qua `firstSuccess`.
-        const failure = attempt.then(() => NEVER);
+        const attempt = this.#options.save(pending.req);
+        attempt.then(
+          (res) => {
+            this.#complete(pending, res);
+          },
+          () => undefined,
+        );
+        // Lỗi chỉ tính cho lượt đang chờ; thành công của mọi lượt đi qua `pending.settled`.
+        const failure = attempt.then(() => pending.settled);
         const result = await withDeadline(
-          Promise.race([firstSuccess, failure]),
+          Promise.race([pending.settled, failure]),
         );
         if (result === TIMED_OUT) {
           timedOut = true;
           // eslint-disable-next-line @typescript-eslint/only-throw-error -- Quá hạn đi chung nhánh lỗi với AppError.
           throw timeoutError();
         }
-        res = result;
+        return;
       } catch (rejection) {
+        // Một lượt khác cùng `op_id` đã thành công trong lúc chờ: yêu cầu đã xong.
+        if (this.#pending !== pending) return;
         const error = toAppError(rejection);
         if (canResend(error) && this.#resends < gui_lai_toi_da) {
           if (timedOut) {
@@ -195,22 +209,28 @@ export class Autosave {
             this.#resends += 1;
             continue;
           }
-          // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước.
+          // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước; yêu cầu vẫn chờ kết quả của mọi lượt.
           this.#idleTimer ??= setTimeout(() => this.#autoFlush(), tu_luu_lang);
         } else {
           // Hết lượt gửi lại hoặc lỗi không gửi lại được: dừng vòng lưu, giữ chữ, báo lỗi một lần.
           this.#pending = null;
-          this.#dirty ??= req.content;
+          pending.settle(null);
+          this.#dirty ??= pending.req.content;
           this.#failed = error;
           this.#options.onError?.(error);
         }
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Bên gọi `flush` nhận AppError như bridge.
         throw error;
       }
-      this.#pending = null;
-      this.#revision = res.revision_id;
-      this.#options.onSaved?.(res.revision_id);
-      return;
     }
+  }
+
+  // Kết quả thành công đầu tiên của yêu cầu đang chờ. Yêu cầu đã kết thúc (đã nhận, hoặc đã bỏ) thì bỏ qua.
+  #complete(pending: PendingSave, res: EdDocSaveRes): void {
+    if (this.#pending !== pending) return;
+    this.#pending = null;
+    pending.settle(res);
+    this.#revision = res.revision_id;
+    this.#options.onSaved?.(res.revision_id);
   }
 }
