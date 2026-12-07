@@ -137,6 +137,8 @@ pub(crate) enum CreateStep {
     Renamed,
     /// Mục đã chốt trong sổ, lượt mở chưa trả kết quả.
     Committed,
+    /// Lượt mở đã mở được bản làm việc, chưa giữ phiên.
+    WorkspaceOpened,
 }
 
 #[cfg(test)]
@@ -145,9 +147,11 @@ thread_local! {
         const { std::cell::Cell::new(None) };
 }
 
+/// Điểm ngắt chỉ nổ một lần: nổ xong thì xóa, để bộ thử biết lượt đã thực sự đi tới bước đó.
 fn checkpoint(step: CreateStep) -> Result<(), AppError> {
     #[cfg(test)]
     if CRASH_AFTER.with(std::cell::Cell::get) == Some(step) {
+        CRASH_AFTER.with(|crash| crash.set(None));
         return Err(AppError::new("internal.bug").with_detail("Interrupted by test"));
     }
     let _ = step;
@@ -169,6 +173,7 @@ fn open_entry(
         return Err(AppError::new("vault.not_found").with_detail("Vault folder is missing"));
     }
     Registry::lock(data)?.record(entry.clone())?;
+    checkpoint(CreateStep::WorkspaceOpened)?;
     state.keep_session(res.vault_id, vault)?;
     Ok(res.into())
 }
