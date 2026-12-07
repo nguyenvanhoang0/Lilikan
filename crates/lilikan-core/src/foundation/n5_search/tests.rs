@@ -18,6 +18,7 @@ use crate::foundation::{
         storage::{DbFile, Vault},
     },
     n3_editor::{DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
+    n4_versions::{VerCreateReq, VerSetMainReq, ver_create, ver_set_main},
     n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
@@ -612,4 +613,99 @@ fn waits_for_permanent_vault_id_and_rebuilds_foreign_index() {
     assert_eq!(indexed_id, id.into_bytes());
     assert!(!search_status(vault).unwrap().updating);
     assert_eq!(workspace.query("bình minh").len(), 1);
+}
+
+#[test]
+fn follows_main_version_changes_and_retries_failed_index_write() {
+    // Nghiệm thu P-C08: đổi bản chính hai chiều và thử lại khi ghi Index lỗi.
+    let workspace = Workspace::new();
+    let vault = workspace.vault();
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo");
+    let v1_tip = save(&editor, target, "hải đăng");
+    let v1 = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT main_version_id FROM doc_heads WHERE context_id = ?1 AND doc_id = ?2",
+                params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
+                |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap();
+    workspace.update();
+    let v2 = ver_create(
+        vault,
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+            expected_rev: v1_tip,
+            source_revision_id: None,
+            label: None,
+        },
+        NOW,
+    )
+    .unwrap();
+    let v2_tip = save(&editor, target, "mưa ngâu");
+    workspace.update();
+    let assert_main = |present: &str, absent: &str, revision| {
+        let hits = workspace.query(present);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].source_id, target.doc_id.0);
+        assert_eq!(hits[0].revision_id, Some(revision));
+        assert!(workspace.query(absent).is_empty());
+    };
+    assert_main("mưa ngâu", "hải đăng", v2_tip);
+    let set_main = |version_id| {
+        ver_set_main(
+            vault,
+            VerSetMainReq {
+                op_id: OpId::new(),
+                context_id: target.context_id,
+                doc_id: target.doc_id,
+                expected_rev: v2_tip,
+                version_id: Some(version_id),
+            },
+            NOW,
+        )
+        .unwrap();
+    };
+    let initial_seq = workspace.cursor();
+    set_main(v1);
+    let event = vault
+        .read_core_events("search", BATCH_LIMIT)
+        .unwrap()
+        .events
+        .pop()
+        .unwrap();
+    assert_eq!(event.event_kind, "doc.main_changed");
+    vault
+        .write(DbFile::Index, |tx| {
+            tx.execute_batch(
+                "CREATE TEMP TRIGGER reject_posting BEFORE INSERT ON search_sources
+             BEGIN SELECT raise(ABORT, 'fixture failure'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        update_search_index(vault, BATCH_LIMIT, NOW)
+            .unwrap_err()
+            .code,
+        "db.integrity"
+    );
+    assert_eq!(workspace.cursor(), initial_seq);
+    vault
+        .write(DbFile::Index, |tx| {
+            tx.execute_batch("DROP TRIGGER reject_posting")?;
+            Ok(())
+        })
+        .unwrap();
+    workspace.update();
+    assert_eq!(workspace.cursor(), event.seq);
+    assert_main("hải đăng", "mưa ngâu", v1_tip);
+
+    set_main(v2.version_id);
+    workspace.update();
+    assert_main("mưa ngâu", "hải đăng", v2_tip);
 }

@@ -39,7 +39,7 @@
 | [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |
 | [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | xong | nguyenvanhoang0 |
 | [P-C07](P-C07-phuc-hoi-khoang-chua-do.md) | Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt | C | S3 | S | P-C03 | xong | nguyenvanhoang0 |
-| [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | P-A05, P-C04 | san_sang | — |
+| [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | P-A05, P-C04 | cho_duyet | nguyenvanhoang0 |
 | [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | cho_duyet | nguyenvanhoang0 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | xong | nguyenvanhoang0 |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | xong | claude (nguyenvanhoang0) |
