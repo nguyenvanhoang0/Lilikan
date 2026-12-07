@@ -274,6 +274,21 @@ impl Editor {
         })
     }
 
+    /// Thư viện của kho, để bên nối bộ ghi phiên báo các phạm vi đang tắt ghi lúc mở kho (duyệt #86
+    /// C2). Kho cũ chưa có phạm vi Thư viện trả rỗng.
+    pub fn library_scope(&self) -> Result<Option<LibraryId>, AppError> {
+        self.vault.read(DbFile::Workspace, |conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+                    [],
+                    |row| row.get::<_, [u8; 16]>(0),
+                )
+                .optional()?
+                .map(LibraryId::from_bytes))
+        })
+    }
+
     /// Cấp mã quyền cho đích và khung, hoặc trả lại mã đang giữ của cùng đích.
     /// Trả `conflict.edit_rights` khi một lượt sửa khác đang giữ quyền.
     pub fn acquire_edit_rights(&self, target: DocTarget, pane_id: &str) -> Result<Uuid, AppError> {

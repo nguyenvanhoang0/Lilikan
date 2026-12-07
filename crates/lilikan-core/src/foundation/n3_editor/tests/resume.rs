@@ -524,6 +524,7 @@ fn doc_scope_names_the_library_of_a_library_doc() {
     let target = create_doc(&editor, context);
     let scope = editor.doc_scope(target).unwrap();
     assert!(scope.library_id.is_some());
+    assert_eq!(editor.library_scope().unwrap(), scope.library_id);
     assert_eq!(scope.story_id, None);
     assert_eq!(scope.volume_id, None);
     let missing = DocTarget {

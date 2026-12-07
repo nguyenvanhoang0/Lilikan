@@ -17,7 +17,7 @@ use lilikan_core::{
 };
 use uuid::Uuid;
 
-use crate::journal::{Clock, Journal};
+use crate::journal::{Clock, Journal, Timing};
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
@@ -54,6 +54,8 @@ pub(crate) struct AppState {
     session: Mutex<Option<Arc<Session>>>,
     recorder: Mutex<Option<Recorder>>,
     clock: Clock,
+    /// Nhịp và ngưỡng của bộ ghi phiên; đọc lỗi thì không mở nhật ký (nhật ký không chặn luồng viết).
+    journal_timing: Option<Timing>,
 }
 
 impl AppState {
@@ -68,12 +70,8 @@ impl AppState {
             session: Mutex::new(None),
             recorder: Mutex::new(recorder),
             clock: Clock::new(),
+            journal_timing: Timing::from_defaults().ok(),
         }
-    }
-
-    /// Đồng hồ chung của tín hiệu nhật ký trong tiến trình.
-    pub(crate) fn clock(&self) -> &Clock {
-        &self.clock
     }
 
     /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
@@ -105,17 +103,21 @@ impl AppState {
             .as_ref()
             .is_none_or(|current| current.vault_id != vault_id)
         {
-            let journal = Journal::start(&vault);
-            let previous = session.replace(Arc::new(Session {
+            // Đóng nhật ký của kho cũ trước khi mở nhật ký của kho mới.
+            if let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref()) {
+                journal.close();
+            }
+            let editor = Editor::new(vault.clone());
+            let journal = self
+                .journal_timing
+                .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
+            *session = Some(Arc::new(Session {
                 vault_id,
-                editor: Editor::new(vault.clone()),
+                editor,
                 vault,
                 edit_grant: Mutex::new(None),
                 journal,
             }));
-            if let Some(journal) = previous.as_ref().and_then(|old| old.journal.as_ref()) {
-                journal.close(&self.clock);
-            }
         }
         Ok(())
     }
@@ -125,7 +127,7 @@ impl AppState {
         if let Ok(mut session) = self.lock_session()
             && let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref())
         {
-            journal.close(&self.clock);
+            journal.close();
         }
     }
 

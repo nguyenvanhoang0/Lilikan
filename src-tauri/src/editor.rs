@@ -71,7 +71,7 @@ pub(crate) fn ed_doc_open(
     let res = session.editor.ed_doc_open(req)?;
     // Mở hay đổi Doc ở khung chính là tín hiệu đổi Doc của nhật ký (17 §6.6, P-B12).
     if is_main_pane && let Some(journal) = &session.journal {
-        journal.doc_opened(state.clock(), &session.editor, &session.vault, target);
+        journal.doc_opened(&session.editor, &session.vault, target);
     }
     Ok(res)
 }
@@ -126,9 +126,8 @@ pub(crate) fn ed_doc_save(
         .filter(|grant| grant.target == req.target && grant.pane_id == req.pane_id)
         .map(|grant| grant.token)
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
-    let op_id = req.op_id;
     let res = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
-        op_id,
+        op_id: req.op_id,
         target: req.target,
         pane_id: req.pane_id,
         edit_token,
@@ -136,18 +135,12 @@ pub(crate) fn ed_doc_save(
         save_kind: req.save_kind.into(),
         content: req.content,
     })?;
-    // Chỉ lần lưu tạo revision mới là tín hiệu gõ; lưu trả lại `expected_rev` (nội dung tương đương
-    // hoặc gửi lại cùng `op_id`, MHT-06) không phải thao tác mới.
+    // Chỉ lần lưu tạo revision mới là hoạt động có ích; lưu trả lại `expected_rev` (nội dung tương
+    // đương) không phải thao tác mới. Quãng và dòng đếm chờ tín hiệu thao tác (P-B14).
     if res.revision_id != req.expected_rev
         && let Some(journal) = &session.journal
     {
-        journal.edited(
-            state.clock(),
-            &session.editor,
-            &session.vault,
-            req.target,
-            op_id,
-        );
+        journal.activity(&session.editor, &session.vault, req.target);
     }
     Ok(EdDocSaveRes {
         revision_id: res.revision_id,

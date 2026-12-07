@@ -2,138 +2,178 @@
 //! mỗi lần mở kho, vì nó mượn `Vault` suốt vòng đời; lệnh chỉ gửi tín hiệu và không chờ ghi.
 //! Nhật ký không chặn luồng viết: lỗi đọc cờ, mở hay ghi nhật ký đều bị bỏ qua, lô lỗi được bộ ghi
 //! giữ để lần ghi sau thử lại. Hành trình viết (M8) không được đọc ở đây, nên tắt M8 vẫn ghi.
+//! Quyết định 07/12 (duyệt #86 C1): chưa có tín hiệu thao tác của editor, nên chỉ ghi phiên sử dụng
+//! và khoảng chưa đo; quãng, cụm gõ và dòng đếm là việc của P-B14.
 
 use std::{
     sync::{
         Mutex,
-        mpsc::{self, Receiver, Sender},
+        mpsc::{self, Receiver, RecvTimeoutError, Sender},
     },
     thread::{self, JoinHandle},
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 use chrono::{Local, Offset};
 use lilikan_core::{
-    common::{error::AppError, id::OpId},
+    common::error::AppError,
     foundation::{
         n1_vault::storage::Vault,
+        n2_library::{LibShelfListReq, LibStoryGetReq, lib_shelf_list, lib_story_get},
         n3_editor::{DocTarget, Editor},
         n6_framework::{
             configuration::{
-                CfgLocalGetReq, LocalSettingSource, ScopeSource, ScopeTarget, cfg_local_get,
+                CfgLocalGetReq, Effective, LocalSettingSource, ScopeSource, ScopeTarget,
+                cfg_local_get,
             },
-            session_recorder::{
-                Edit, Observation, RecordingScope, Scope, SessionBoundary, SessionRecorder,
-                TransactionKind,
-            },
+            session_recorder::{Observation, RecordingScope, SessionBoundary, SessionRecorder},
         },
     },
 };
+use serde_json::Value;
 
-use crate::state::utc_now_ms;
+use crate::{default_parameter, state::utc_now_ms};
 
 // Khóa thiết lập ghi nhật ký theo `danh_muc_ma.toml` (`journal.enabled`, chủ n6).
 const RECORDING_SETTING: &str = "journal.enabled";
 
-enum Signal {
+/// Tín hiệu gửi cho luồng nhật ký, mỗi tín hiệu một mốc quan sát.
+pub(crate) enum Signal {
+    /// Mốc mở kho, kèm các phạm vi đang tắt ghi (17 §6.6 bất biến 3; duyệt #86 C2).
+    Opened {
+        now: Observation,
+        disabled: Vec<RecordingScope>,
+    },
     /// Khung chính mở hoặc đổi sang một Doc, kèm phạm vi đang cấp cờ ghi cho Doc đó.
     DocOpened {
         now: Observation,
         setting_scope: Option<RecordingScope>,
     },
-    /// Lần lưu đã tạo revision mới.
-    Edited { now: Observation, edit: Edit },
+    /// Hoạt động có ích: một lần lưu đã tạo revision mới.
+    Activity { now: Observation },
+    /// Nhịp quan sát `[phien] nhip_quan_sat`, để nhận rảnh, tắt ghi và ranh giới đồng hồ.
+    Tick { now: Observation },
     /// Đóng kho: khép phiên và khoảng chưa đo tại mốc này rồi dừng luồng.
     Closed { now: Observation },
+}
+
+impl Signal {
+    fn now(&self) -> Observation {
+        match self {
+            Self::Opened { now, .. }
+            | Self::DocOpened { now, .. }
+            | Self::Activity { now }
+            | Self::Tick { now }
+            | Self::Closed { now } => *now,
+        }
+    }
+}
+
+/// Nhịp quan sát và ngưỡng lệch đồng hồ của bộ ghi, theo `[phien]` của `tham_so_mac_dinh.toml`.
+#[derive(Clone, Copy)]
+pub(crate) struct Timing {
+    pub(crate) tick: Duration,
+    pub(crate) boundary_ms: i64,
+}
+
+impl Timing {
+    /// Đọc `nhip_quan_sat` và `lech_ranh_gioi` (giây). Sai khóa trả `internal.bug`.
+    pub(crate) fn from_defaults() -> Result<Self, AppError> {
+        let seconds = |key| {
+            default_parameter("phien", key).and_then(|value| {
+                u64::try_from(value).map_err(|error| {
+                    AppError::new("internal.bug").with_detail(format!("[phien] {key}: {error}"))
+                })
+            })
+        };
+        let tick = seconds("nhip_quan_sat")?;
+        let boundary = seconds("lech_ranh_gioi")?;
+        Ok(Self {
+            tick: Duration::from_secs(tick),
+            boundary_ms: i64::try_from(boundary.saturating_mul(1000)).unwrap_or(i64::MAX),
+        })
+    }
 }
 
 /// Bộ ghi phiên của một lần mở kho. Đóng bằng `close`; bỏ đi mà không đóng thì lần mở sau khép
 /// phần còn mở theo dấu vết bền cuối (17 §6.6, bất biến 5).
 pub(crate) struct Journal {
-    sender: Sender<Signal>,
+    clock: Clock,
+    sender: Mutex<Option<Sender<Signal>>>,
     worker: Mutex<Option<JoinHandle<()>>>,
-    // Lần lưu cuối đã báo. Gửi lại chỉ đến trước mọi mutation khác (MHT-06), nên giữ một mã là đủ.
-    last_save: Mutex<Option<OpId>>,
 }
 
 impl Journal {
-    /// Mở bộ ghi ở luồng riêng. Kho chỉ đọc không ghi nhật ký.
-    pub(crate) fn start(vault: &Vault) -> Option<Self> {
+    /// Mở bộ ghi ở luồng riêng và báo mốc mở kho cùng các phạm vi đang tắt ghi. Kho chỉ đọc không
+    /// ghi nhật ký.
+    pub(crate) fn start(
+        editor: &Editor,
+        vault: &Vault,
+        clock: Clock,
+        timing: Timing,
+    ) -> Option<Self> {
         if vault.is_read_only() {
             return None;
         }
-        let vault = vault.clone();
+        let owned = vault.clone();
         let (sender, receiver) = mpsc::channel();
         let worker = thread::Builder::new()
             .name("journal".into())
-            .spawn(move || run(&vault, &receiver))
+            .spawn(move || run(&owned, &receiver, clock, timing))
             .ok()?;
-        Some(Self {
-            sender,
+        let journal = Self {
+            clock,
+            sender: Mutex::new(Some(sender)),
             worker: Mutex::new(Some(worker)),
-            last_save: Mutex::new(None),
-        })
-    }
-
-    /// Báo khung chính đã mở Doc: đổi Doc cắt quãng (C03-2), và ghi trạng thái cờ của phạm vi cấp
-    /// cờ để phạm vi đang tắt có khoảng chưa đo từ mốc này.
-    pub(crate) fn doc_opened(
-        &self,
-        clock: &Clock,
-        editor: &Editor,
-        vault: &Vault,
-        target: DocTarget,
-    ) {
-        if let Ok((recording_enabled, setting_scope)) = recording_setting(editor, vault, target)
-            && let Ok(now) = clock.observe(recording_enabled)
-        {
-            let _ = self.sender.send(Signal::DocOpened { now, setting_scope });
-        }
-    }
-
-    /// Báo một lần lưu đã tạo revision mới của Doc. Lượt gửi lại cùng `op_id` không báo lần hai.
-    pub(crate) fn edited(
-        &self,
-        clock: &Clock,
-        editor: &Editor,
-        vault: &Vault,
-        target: DocTarget,
-        op_id: OpId,
-    ) {
-        let Ok(mut last_save) = self.last_save.lock() else {
-            return;
         };
-        if last_save.replace(op_id) == Some(op_id) {
-            return;
-        }
-        drop(last_save);
-        if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
-            && let Ok(now) = clock.observe(recording_enabled)
-        {
-            // Còn lại: B12-Q1, B12-Q2. Lần lưu chưa phân loại giao dịch và chưa đếm từ (quy tắc đếm của
-            // N3 chưa có), nên mỗi lần lưu là một lượt gõ không cộng số từ, phạm vi toàn Thư viện.
-            let edit = Edit {
-                doc: target.doc_id,
-                scope: Scope::All,
-                version_id: None,
-                kind: TransactionKind::Typing,
-                added: 0,
-                removed: 0,
-            };
-            let _ = self.sender.send(Signal::Edited { now, edit });
-        }
-    }
-
-    /// Khép phiên và khoảng chưa đo tại mốc đóng, ghi lô cuối và chờ luồng dừng.
-    pub(crate) fn close(&self, clock: &Clock) {
-        // Mốc đóng chỉ dùng để khép; cờ ghi không đổi kết quả của `close`.
         if let Ok(now) = clock.observe(true) {
-            let _ = self.sender.send(Signal::Closed { now });
+            let disabled = disabled_scopes(editor, vault).unwrap_or_default();
+            journal.send(Signal::Opened { now, disabled });
         }
-        self.join();
+        Some(journal)
     }
 
-    fn join(&self) {
+    /// Báo khung chính đã mở Doc: đổi Doc (C03-2), và trạng thái cờ của phạm vi cấp cờ để phạm vi
+    /// đang tắt có khoảng chưa đo.
+    pub(crate) fn doc_opened(&self, editor: &Editor, vault: &Vault, target: DocTarget) {
+        if let Ok((recording_enabled, setting_scope)) = recording_setting(editor, vault, target)
+            && let Ok(now) = self.clock.observe(recording_enabled)
+        {
+            self.send(Signal::DocOpened { now, setting_scope });
+        }
+    }
+
+    /// Báo một lần lưu đã tạo revision mới: hoạt động có ích của phiên sử dụng.
+    pub(crate) fn activity(&self, editor: &Editor, vault: &Vault, target: DocTarget) {
+        if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
+            && let Ok(now) = self.clock.observe(recording_enabled)
+        {
+            self.send(Signal::Activity { now });
+        }
+    }
+
+    /// Gửi một tín hiệu; luồng đã dừng thì bỏ qua.
+    pub(crate) fn send(&self, signal: Signal) {
+        if let Ok(sender) = self.sender.lock()
+            && let Some(sender) = sender.as_ref()
+        {
+            let _ = sender.send(signal);
+        }
+    }
+
+    /// Khép phiên và khoảng chưa đo tại mốc đóng, ghi lô cuối và chờ luồng dừng. Không lấy được mốc
+    /// đóng thì vẫn đóng kênh để luồng dừng.
+    pub(crate) fn close(&self) {
+        if let Ok(now) = self.clock.observe(true) {
+            self.send(Signal::Closed { now });
+        }
+        self.stop();
+    }
+
+    fn stop(&self) {
+        if let Ok(mut sender) = self.sender.lock() {
+            sender.take();
+        }
         if let Ok(mut worker) = self.worker.lock()
             && let Some(worker) = worker.take()
         {
@@ -143,41 +183,166 @@ impl Journal {
 }
 
 impl Drop for Journal {
-    /// Bỏ bộ ghi mà không đóng (đường thoát bất thường, bộ thử): ngắt kênh rồi chờ luồng dừng, để
+    /// Bỏ bộ ghi mà không đóng (đường thoát bất thường, bộ thử): đóng kênh rồi chờ luồng dừng, để
     /// bản `Vault` của luồng được trả trước khi kho được mở lại. Phần còn mở được khép ở lần mở sau.
     fn drop(&mut self) {
-        drop(std::mem::replace(&mut self.sender, mpsc::channel().0));
-        self.join();
+        self.stop();
     }
 }
 
-fn run(vault: &Vault, receiver: &Receiver<Signal>) {
-    let Ok(mut recorder) = SessionRecorder::open(vault) else {
-        return;
-    };
-    for signal in receiver {
+struct Worker<'a> {
+    recorder: SessionRecorder<'a>,
+    timing: Timing,
+    /// Mốc quan sát trước, để so ΔUTC với Δ đơn điệu.
+    last: Option<Observation>,
+    /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
+    recording_enabled: bool,
+}
+
+impl Worker<'_> {
+    /// Xử lý một tín hiệu; trả `true` khi đã đóng kho.
+    fn handle(&mut self, signal: Signal) -> bool {
+        let now = signal.now();
+        self.check_boundary(now);
         match signal {
-            Signal::DocOpened { now, setting_scope } => {
-                if let Some(scope) = setting_scope {
-                    recorder.observe_recording_setting(now, scope);
+            Signal::Opened { now, disabled } => {
+                for scope in disabled {
+                    let off = Observation {
+                        recording_enabled: false,
+                        ..now
+                    };
+                    self.recorder.observe_recording_setting(off, scope);
                 }
-                recorder.observe_doc_change(now);
             }
-            Signal::Edited { now, edit } => {
-                recorder.record_edit(now, edit);
+            Signal::DocOpened { now, setting_scope } => {
+                self.recording_enabled = now.recording_enabled;
+                if let Some(scope) = setting_scope {
+                    self.recorder.observe_recording_setting(now, scope);
+                }
+                self.recorder.observe_doc_change(now);
             }
+            Signal::Activity { now } => {
+                self.recording_enabled = now.recording_enabled;
+                self.recorder.observe_activity(now);
+            }
+            Signal::Tick { now } => self.recorder.tick(now),
             Signal::Closed { now } => {
                 // Thứ tự đóng kho theo Bàn giao P-C03: `tick` tại mốc đóng, `close`, rồi `flush`.
-                recorder.tick(now);
-                recorder.close(SessionBoundary::Closed);
-                let _ = recorder.flush();
-                return;
+                self.recorder.tick(Observation {
+                    recording_enabled: self.recording_enabled,
+                    ..now
+                });
+                self.recorder.close(SessionBoundary::Closed);
+                let _ = self.recorder.flush();
+                return true;
             }
         }
-        // Ghi sau mỗi tín hiệu: tín hiệu đến theo nhịp lưu, nên lô đã gộp các thao tác giữa hai lần
-        // lưu, và dấu vết bền luôn mới cho lần phục hồi sau ngắt.
-        let _ = recorder.flush();
+        false
     }
+
+    /// Ranh giới đồng hồ và ngủ máy (C03-1; duyệt #86 C3).
+    /// Giữa hai mốc quan sát liên tiếp (nhịp quan sát hay tín hiệu), `|ΔUTC − Δđơn điệu|` vượt
+    /// `[phien] lech_ranh_gioi` thì chốt phiên ở mốc quan sát hợp lệ cuối; thao tác sau mở phiên
+    /// mới. Khoảng chưa đo không đổi: N6 vẫn đo nó theo đồng hồ đơn điệu.
+    fn check_boundary(&mut self, now: Observation) {
+        if let Some(previous) = self.last.replace(now) {
+            let utc = now.utc_ms.saturating_sub(previous.utc_ms);
+            let monotonic = now.monotonic_ms.saturating_sub(previous.monotonic_ms);
+            if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms {
+                // Còn lại: B12-Q8, chưa phân biệt ngủ máy với chỉnh đồng hồ nên ghi `clock_changed`.
+                self.recorder.close(SessionBoundary::ClockChanged);
+            }
+        }
+    }
+}
+
+fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing) {
+    let Ok(recorder) = SessionRecorder::open(vault) else {
+        return;
+    };
+    let mut worker = Worker {
+        recorder,
+        timing,
+        last: None,
+        recording_enabled: true,
+    };
+    loop {
+        let signal = match receiver.recv_timeout(timing.tick) {
+            Ok(signal) => signal,
+            Err(RecvTimeoutError::Timeout) => match clock.observe(worker.recording_enabled) {
+                Ok(now) => Signal::Tick { now },
+                Err(_) => continue,
+            },
+            Err(RecvTimeoutError::Disconnected) => return,
+        };
+        if worker.handle(signal) {
+            return;
+        }
+        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
+        let _ = worker.recorder.flush();
+    }
+}
+
+fn enabled(effective: &Effective<Value>) -> Result<bool, AppError> {
+    effective.value.as_bool().ok_or_else(|| {
+        AppError::new("internal.bug").with_detail("journal.enabled is not a boolean")
+    })
+}
+
+fn read_setting(vault: &Vault, target: Option<ScopeTarget>) -> Result<Effective<Value>, AppError> {
+    cfg_local_get(
+        vault,
+        CfgLocalGetReq {
+            key: RECORDING_SETTING.into(),
+            target,
+        },
+    )
+}
+
+/// Các phạm vi đang tắt ghi theo N6: Thư viện nếu giá trị chung tắt, và mọi Truyện, Quyển có lựa
+/// chọn riêng là tắt (17 §6.6, quyết định 06/12). Phạm vi chỉ kế thừa giá trị tắt đã nằm trong
+/// khoảng của Thư viện.
+fn disabled_scopes(editor: &Editor, vault: &Vault) -> Result<Vec<RecordingScope>, AppError> {
+    let mut scopes = Vec::new();
+    if !enabled(&read_setting(vault, None)?)?
+        && let Some(library) = editor.library_scope()?
+    {
+        scopes.push(RecordingScope::Library(library));
+    }
+    let explicitly_off = |target, level| -> Result<bool, AppError> {
+        let effective = read_setting(vault, Some(target))?;
+        Ok(effective.source == ScopeSource::Local(level) && !enabled(&effective)?)
+    };
+    let mut offset = 0;
+    loop {
+        let page = lib_shelf_list(
+            vault,
+            LibShelfListReq {
+                offset: Some(offset),
+                ..LibShelfListReq::default()
+            },
+        )?;
+        if page.stories.is_empty() {
+            break;
+        }
+        offset += i64::try_from(page.stories.len()).unwrap_or(i64::MAX);
+        for story in page.stories {
+            let story_id = story.story_id;
+            if explicitly_off(ScopeTarget::Story(story_id), LocalSettingSource::Story)? {
+                scopes.push(RecordingScope::Story(story_id));
+            }
+            for volume in lib_story_get(vault, LibStoryGetReq { story_id })?.volumes {
+                let volume_id = volume.volume_id;
+                if explicitly_off(ScopeTarget::Volume(volume_id), LocalSettingSource::Volume)? {
+                    scopes.push(RecordingScope::Volume(volume_id));
+                }
+            }
+        }
+        if offset >= page.total_stories {
+            break;
+        }
+    }
+    Ok(scopes)
 }
 
 /// Giá trị `journal.enabled` hiệu lực tại Doc (Quyển, rồi Truyện, rồi Thư viện, rồi mặc định) và
@@ -193,16 +358,7 @@ fn recording_setting(
         .map(ScopeTarget::Volume)
         .or(scope.story_id.map(ScopeTarget::Story))
         .or(scope.library_id.map(ScopeTarget::Library));
-    let effective = cfg_local_get(
-        vault,
-        CfgLocalGetReq {
-            key: RECORDING_SETTING.into(),
-            target: setting_target,
-        },
-    )?;
-    let enabled = effective.value.as_bool().ok_or_else(|| {
-        AppError::new("internal.bug").with_detail("journal.enabled is not a boolean")
-    })?;
+    let effective = read_setting(vault, setting_target)?;
     let setting_scope = match effective.source {
         ScopeSource::Local(LocalSettingSource::Volume) => {
             scope.volume_id.map(RecordingScope::Volume)
@@ -213,11 +369,12 @@ fn recording_setting(
         }
         _ => None,
     };
-    Ok((enabled, setting_scope))
+    Ok((enabled(&effective)?, setting_scope))
 }
 
 /// Đồng hồ của các tín hiệu trong một tiến trình: mốc UTC, độ lệch múi giờ lúc ghi và đồng hồ đơn
 /// điệu chung một gốc (MHT-04).
+#[derive(Clone, Copy)]
 pub(crate) struct Clock {
     origin: Instant,
 }
@@ -229,7 +386,7 @@ impl Clock {
         }
     }
 
-    fn observe(&self, recording_enabled: bool) -> Result<Observation, AppError> {
+    pub(crate) fn observe(&self, recording_enabled: bool) -> Result<Observation, AppError> {
         let monotonic_ms = i64::try_from(self.origin.elapsed().as_millis())
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
         Ok(Observation {

@@ -4,18 +4,27 @@ use std::{path::Path, thread, time::Duration};
 
 use lilikan_core::{
     common::id::{OpId, StoryId},
-    foundation::n6_framework::configuration::{
-        CfgLocalSetReq, CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection,
-        cfg_local_set, cfg_module_set,
+    foundation::{
+        n3_editor::Editor,
+        n6_framework::{
+            configuration::{
+                CfgLocalSetReq, CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection,
+                cfg_local_set, cfg_module_set,
+            },
+            session_recorder::Observation,
+        },
     },
 };
 use serde_json::{Value, json};
 use tauri::Manager;
 
 use super::{Harness, PANE_ID, WORKSPACE_KEY, op, text_content};
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    journal::{Clock, Journal, Signal, Timing},
+    state::{AppState, utc_now_ms},
+};
 
-// Hai lần lưu cách nhau đủ để đồng hồ đơn điệu tăng: cặp thao tác cần khoảng dương (17 §6.6).
+// Khoảng nghỉ ngắn giữa hai thao tác, để mốc đơn điệu tăng.
 const BETWEEN_SAVES: Duration = Duration::from_millis(20);
 
 struct Story {
@@ -94,8 +103,9 @@ fn start(root: &Path) -> (Harness, Value) {
 }
 
 #[test]
-// Nghiệm thu P-B12: gõ ở hai Doc rồi đóng kho, nhật ký có phiên và quãng đúng khi M8 tắt.
-fn records_sessions_and_spans_in_two_docs_while_journey_is_off() {
+// Nghiệm thu P-B12 (quyết định 07/12, duyệt #86 C1): gõ ở hai Doc rồi đóng kho, nhật ký có phiên
+// đúng khi M8 tắt; không có quãng hay dòng đếm suy từ lần lưu (việc của P-B14).
+fn records_sessions_without_spans_or_counts_in_two_docs_while_journey_is_off() {
     let root = tempfile::tempdir().unwrap();
     let (app, vault_id) = start(root.path());
     let story = app.create_story(2);
@@ -131,7 +141,7 @@ fn records_sessions_and_spans_in_two_docs_while_journey_is_off() {
             &conn,
             "SELECT COUNT(*) FROM act_sessions WHERE session_kind = 'writing'"
         ),
-        1
+        0
     );
     // Đóng kho khép mọi phiên tại mốc đóng.
     assert_eq!(
@@ -141,15 +151,8 @@ fn records_sessions_and_spans_in_two_docs_while_journey_is_off() {
         ),
         0
     );
-    // Đổi Doc cắt quãng: mỗi Doc một quãng từ cặp lưu của chính nó (C03-2).
-    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_spans"), 2);
-    assert_eq!(
-        count(
-            &conn,
-            "SELECT COUNT(*) FROM act_spans WHERE measured_ms <= 0"
-        ),
-        0
-    );
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_spans"), 0);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_counts"), 0);
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_unmeasured"), 0);
 }
 
@@ -240,28 +243,129 @@ fn startup_without_a_space_point_falls_back_to_the_main_pane() {
 }
 
 #[test]
-// MHT-06: gửi lại cùng `op_id` không thành thao tác gõ thứ hai, nên một lần lưu không tạo cặp quãng.
-fn resending_a_save_is_not_a_second_edit() {
+// Duyệt #86 C2: mở lại kho khi Truyện vẫn tắt ghi mở khoảng chưa đo mới tại mốc mở kho, kể cả khi
+// chưa mở Doc nào (17 §6.6 bất biến 3).
+fn reopening_with_recording_off_starts_a_new_gap_before_any_doc_opens() {
     let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
     let (app, vault_id) = start(root.path());
     let story = app.create_story(1);
-    let target = &story.docs[0];
-    let revision = app.open_main(target)["revision_id"].clone();
-    let save = json!({ "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
-                       "pane_id": PANE_ID, "expected_rev": revision, "save_kind": "auto",
-                       "content": text_content("Gió lại") });
-    let first = app.call("ed_doc_save", save.clone());
+    let session = app.state().session().unwrap();
+    cfg_local_set(
+        &session.vault,
+        CfgLocalSetReq {
+            op_id: OpId::new(),
+            key: "journal.enabled".into(),
+            target: Some(ScopeTarget::Story(story_id(&story))),
+            value: json!(false),
+        },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
+    drop(session);
+    app.open_main(&story.docs[0]);
+    app.state().close_vault();
+    drop(app);
+
+    let app = Harness::with_picker(&data, None);
+    assert_eq!(app.open_vault()["status"], json!("opened"));
     thread::sleep(BETWEEN_SAVES);
-    assert_eq!(app.call("ed_doc_save", save), first);
     app.state().close_vault();
 
-    let conn = journal(&root.path().join("data"), &vault_id);
+    let conn = journal(&data, &vault_id);
     assert_eq!(
         count(
             &conn,
-            "SELECT COUNT(*) FROM act_sessions WHERE session_kind = 'writing'"
+            "SELECT COUNT(DISTINCT gap_id) FROM act_unmeasured WHERE scope_kind = 'story'"
         ),
-        1
+        2
     );
-    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_spans"), 0);
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM act_unmeasured WHERE end_utc_ms IS NULL"
+        ),
+        0
+    );
+}
+
+// Bộ ghi riêng trên kho vừa mở, với nhịp quan sát dài để chỉ các mốc của bộ thử được xử lý.
+fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
+    let (app, vault_id) = start(root);
+    let vault = app.state().session().unwrap().vault.clone();
+    app.state().close_vault();
+    drop(app);
+    let clock = Clock::new();
+    let timing = Timing {
+        tick: Duration::from_secs(3600),
+        ..Timing::from_defaults().unwrap()
+    };
+    let editor = Editor::new(vault.clone());
+    let journal = Journal::start(&editor, &vault, clock, timing).unwrap();
+    (journal, clock, vault_id)
+}
+
+fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {
+    Observation {
+        utc_ms: base.utc_ms + utc_ms,
+        monotonic_ms: base.monotonic_ms + monotonic_ms,
+        ..base
+    }
+}
+
+fn usage_sessions(conn: &rusqlite::Connection) -> Vec<(i64, Option<i64>)> {
+    let mut statement = conn
+        .prepare(
+            "SELECT started_utc_ms, ended_utc_ms FROM act_sessions
+             WHERE session_kind = 'usage' ORDER BY started_utc_ms",
+        )
+        .unwrap();
+    statement
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect()
+}
+
+#[test]
+// Duyệt #86 C3: đồng hồ hệ thống chỉnh tới 1 giờ giữa hai tín hiệu cách 1 giây đơn điệu thì chốt
+// phiên ở mốc quan sát hợp lệ cuối và mở phiên mới từ thao tác sau.
+fn a_forward_clock_change_between_two_signals_splits_the_session() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    recorder.send(Signal::Activity { now: base });
+    recorder.send(Signal::Activity {
+        now: shifted(base, 3_601_000, 1_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let sessions = usage_sessions(&conn);
+    assert_eq!(sessions.len(), 2);
+    assert_eq!(sessions[0], (base.utc_ms, Some(base.utc_ms)));
+    assert_eq!(sessions[1].0, base.utc_ms + 3_601_000);
+}
+
+#[test]
+// Duyệt #86 C3: mô phỏng ngủ máy, đồng hồ đơn điệu chỉ tiến một nhịp trong khi giờ UTC tiến 2 giờ;
+// nhịp quan sát nhận ranh giới, thao tác sau mở phiên mới.
+fn a_sleep_seen_by_the_observation_tick_splits_the_session() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    recorder.send(Signal::Activity { now: base });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 7_200_000, 5_000),
+    });
+    recorder.send(Signal::Activity {
+        now: shifted(base, 7_200_500, 5_500),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let sessions = usage_sessions(&conn);
+    assert_eq!(sessions.len(), 2);
+    assert_eq!(sessions[0], (base.utc_ms, Some(base.utc_ms)));
+    assert_eq!(sessions[1].0, base.utc_ms + 7_200_500);
 }
