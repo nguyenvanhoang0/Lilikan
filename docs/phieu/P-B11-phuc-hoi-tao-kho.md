@@ -43,7 +43,7 @@ Tiến trình bị ngắt ở bất kỳ bước nào khi adapter tạo bản l�
 - [x] Bảng ca: điểm ngắt {sau ghi `pending`, sau dựng xong, sau ghi `vault_id`, sau đổi tên, sau chốt mục} × {một lần ngắt, ngắt lần hai trong lúc phục hồi ở từng điểm tương ứng} → gửi lại cùng `op_id` cho đúng một bản làm việc, cùng `vault_id`, không thư mục tạm
 - [x] C11: mở A, ngắt khi đang tạo B sau đổi tên, dời thư mục B; khởi động với `vault_folder = null` tự mở A, không gọi hộp chọn, `open_seq` của A vẫn lớn nhất
 - [x] Ca C1–C10 của P-B05 vẫn đạt
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt; CI 5/5
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt; CI 5/5
 
 ## Không làm
 
@@ -70,7 +70,9 @@ Không đổi vòng lưu, không đổi giao diện, không thêm mã lỗi hay 
 
 Đỏ trước khi sửa, ở f3072a6: `RUST_BACKTRACE=0 cargo test -q -p lilikan recovery` → 3 ca sai. Bảng ca sai ở `Built then Some(Renamed)` (đúng ca C8 của người duyệt: hai `vault_id` khác nhau cho kho A); C11 gọi hộp chọn 1 lần (cần 0); ca bất biến 3 gọi hộp chọn 0 lần (cần 1, mã cũ tự mở kho chưa từng mở). Xanh ở c73281f.
 
-**Kiểm đã chạy** (Linux, cục bộ, ở c73281f): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 24 ca, lõi 312 ca); `kiem_tra.py` Đạt 1869 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `tools/check_boundaries.py` Đạt 158 · Lỗi 0; `tools/check_generated_ts.py` đạt; `tools/test_generated_ts.py`, `tools/test_bundled_sqlite.py` đạt; `app/`: `pnpm run check`, `lint`, `format:check` đạt. Kiểu TS sinh ra không đổi. CI: ghi sau khi mở PR.
+**Kiểm đã chạy** (Linux, cục bộ, ở c73281f): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 24 ca, lõi 312 ca); `kiem_tra.py` Đạt 1869 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `tools/check_boundaries.py` Đạt 158 · Lỗi 0; `tools/check_generated_ts.py` đạt; `tools/test_generated_ts.py`, `tools/test_bundled_sqlite.py` đạt; `app/`: `pnpm run check`, `lint`, `format:check` đạt. Kiểu TS sinh ra không đổi.
+
+**CI.** PR #80, commit f70c6d4: 5/5 check đạt (Hợp đồng dữ liệu và giao tiếp; Lõi Rust ubuntu, windows; Giao diện ubuntu, windows), [run 47802193341](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47802193341).
 
 **Câu hỏi cho chủ dự án.**
 
