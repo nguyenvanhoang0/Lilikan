@@ -60,22 +60,22 @@ Không sao lưu, tìm kiếm, màn Lịch sử phiên bản.
 
 ## Bàn giao
 
-- Commit: `d900906` nhận phiếu; `71e6938` Thư viện đọc qua giao diện hẹp, bộ lệnh thật và mẫu, nút Truyện mới, Chương mới; `61b5f22` Studio, tự lưu, `session_end`, Viết tiếp lúc khởi động, mốc HP-01 và SD-02 (các mã này là mã trước khi rebase lên `main` sau #82). Sửa sau duyệt vòng 1: `903937a` cổng kết phiên; xem mục "Sửa sau duyệt vòng 1".
+- Commit: `d900906` nhận phiếu; `71e6938` Thư viện đọc qua giao diện hẹp, bộ lệnh thật và mẫu, nút Truyện mới, Chương mới; `61b5f22` Studio, tự lưu, `session_end`, Viết tiếp lúc khởi động, mốc HP-01 và SD-02 (các mã này là mã trước khi rebase lên `main` sau #82). Sửa sau duyệt vòng 1: cổng kết phiên (`903937a` trước rebase vòng 2, nay `8b5b1b5`). Sửa sau duyệt vòng 2: `44ecb97`. Xem hai mục "Sửa sau duyệt".
 - Phiếu cần có trước: P-B05 (#69), P-A13 (#74), P-C09 (#73) đã gộp vào `main`; bảng phiếu chưa đổi `xong` vì PR #79 còn mở.
 - Đã xong:
   - **B05-R1.** `bridge/commands.ts` gom 11 lệnh đã có ở adapter thành `WritingCommands`. `main.ts` chọn lõi thật khi `isTauri()`, bộ lệnh mẫu `bridge/sample-commands.ts` trên trình duyệt (dữ liệu khởi đầu từ bộ mẫu P-D01, giữ trong `sessionStorage`, gửi lại cùng `op_id` trả kết quả cũ). Thư viện gõ kiểu theo `features/library/library-adapter.ts` (B05-Q6), dựng từ cùng bộ lệnh nên thật và mẫu cùng kiểu. Nút Truyện mới (Kệ), Chương mới (trang Truyện); Chương có `doc_id` mở vào Studio. Lượt tạo lỗi giữ `op_id` để lần bấm sau gửi lại (MHT-06).
   - **B05-R2.** Tuyến `#/studio/<context_id>/<doc_id>`, `StudioPage.svelte` mở Doc bằng `ed_doc_open` (khung chính, `workspace_key = main`), dựng `DocEditor`, đặt lại con trỏ, nối `Autosave` qua `workspace/writing-session.ts`. Điểm Viết tiếp `{paragraph_id, offset}` UTF-16 (`workspace/caret.ts`) ghi theo bất biến kết phiên (mục dưới). Đổi Chương, rời Studio và `onCloseRequested` đi qua một cổng kết phiên; tải lại trang (`pagehide`) không chờ được nên chỉ gửi lượt chốt.
-  - **B05-R3.** Khởi động gọi `vault_open` (`vault_folder: null`), Hủy hộp chọn hiện màn Chưa mở kho có nút Mở kho (Hợp đồng §2), lỗi hiện `ErrorState` và giữ `op_id` khi thử lại. Rồi `ed_resume_get(space)`: có điểm thì vào Studio đúng Doc và vị trí; đọc được mà `point = null` thì vào Thư viện; đọc lỗi thì hiện lỗi kèm Thử lại. Địa chỉ đã chỉ trang (tải lại một tuyến) giữ trang đó.
+  - **B05-R3.** Khởi động gọi `vault_open` (`vault_folder: null`), Hủy hộp chọn hiện màn Chưa mở kho có nút Mở kho (Hợp đồng §2), lỗi hiện `ErrorState` và giữ `op_id` khi thử lại. Rồi `ed_resume_get(space)`: có điểm thì vào Studio đúng Doc và vị trí; đọc được mà `point = null` thì vào Thư viện; đọc lỗi (mọi mã) thì hiện lỗi kèm nút Đọc lại. Địa chỉ đã chỉ trang (tải lại một tuyến) giữ trang đó.
   - **B05-R4.** `workspace/diagnostics.ts` gửi `first_window` (dựng vỏ), `library_ready` (Kệ dựng xong lần đầu), `resume_editable` (Doc của lượt Viết tiếp tự động sửa được), mỗi mốc một lần mỗi tiến trình. Mẫu SD-02 ghép trong bộ nhớ, gửi một lần ở hành động có ích đầu (lần sửa đầu), khi rời Doc, hoặc trên đường đóng cửa sổ trước khi hủy cửa sổ (`first_useful_ms = null`).
   - **Nhịp lưu.** `autosave.ts` đã đọc `PARAMS.luu` từ P-B05 vòng 3; không còn hằng tạm, phiếu này không đổi tệp đó.
   - Bộ thử: `tests/writing-flow.spec.js` (B10-1 tạo, gõ, chờ nhịp lưu, tải lại và mở lại vào đúng Doc, vị trí, kèm ba mốc HP-01 và mẫu SD-02; B10-2 rời Studio trước nhịp lưu vẫn lưu; B10-3 không có điểm thì vào Thư viện, báo `missing_context`). `src/lib/workspace/writing-session.test.js` (ca Node). Ca của bất biến kết phiên: mục dưới. B03-2 và B03-3 sửa theo Kệ hẹp: không còn Bản thảo độc lập, bìa ảnh, số chữ trên thẻ Kệ; số chữ kiểm ở trang Truyện.
 - Chuyển sang [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) (quyết định 07/12, B10-Q1, B10-Q2): nối bộ ghi phiên và lưu `local_panes`. Giới hạn còn lại ở P-B10: cờ dự phòng của SD-02 vẫn là `reason !== null`, nên Doc lấy từ khung chính (lõi trả `reason: null`) chưa được tính là `fallback_doc`.
 - Nghiệm thu `diagnostics.sqlite3` (gồm ca C7: đóng ngay sau Viết tiếp): chưa kiểm được dòng trong tệp qua luồng giao diện, vì container không chạy cửa sổ Tauri. Đường đóng có ca Node (mẫu SD-02 gửi xong với `first_useful_ms = null` trước khi cho hủy cửa sổ); trên bộ lệnh mẫu, B10-1 kiểm đủ ba mốc và mẫu SD-02. Đề nghị kiểm cùng hai ca Người kiểm. Ô để trống.
 - Kiểm đã chạy (cục bộ, Linux):
-  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 312 ca, adapter 22 ca, danh mục lỗi 1 ca (không đổi mã Rust).
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 312 ca, adapter 26 ca, danh mục lỗi 1 ca (không đổi mã Rust).
   - `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
-  - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (31 ca), Playwright cả bộ 120 ca (chạy bằng Chromium cài sẵn của máy) và `git diff --check` đều đạt (vòng 2, sau rebase lên `main` có #82).
-- CI vòng 1 đạt 5/5 tại `580dbe9` (mã trước rebase): [run 47804643011](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47804643011). CI vòng 2 đạt 5/5 trên Linux và Windows tại `397780f`: [run 47815065335](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47815065335).
+  - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (35 ca), Playwright cả bộ 120 ca (chạy bằng Chromium cài sẵn của máy) và `git diff --check` đều đạt (vòng 3, sau rebase lên `main` có #79, #80, #83).
+- CI vòng 1 đạt 5/5 tại `580dbe9` (mã trước rebase): [run 47804643011](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47804643011). CI vòng 2 đạt 5/5 trên Linux và Windows tại `397780f` (mã trước rebase): [run 47815065335](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47815065335).
 - Ngoài phạm vi sửa: `app/src/lib/i18n/vi.json` (khóa chữ mới `library.*`, `shell.startup.*`, `studio.*` gồm `studio.close.*` của hộp xác nhận đóng, bỏ `library.shelf.drafts*` không còn dùng; quy ước bắt chữ giao diện qua `t()`), `app/screenshots/P-B10/` (ảnh đính PR; vòng 2 bỏ ảnh trùng `viet-tiep-khi-mo-lai.png`, đổi tên sang tiếng Anh theo quy-ước §1).
 - Phiếu kế: [P-B11](P-B11-phuc-hoi-tao-kho.md), [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md).
 - Hạn mức đã dùng: chưa có số đo.
@@ -110,6 +110,30 @@ Theo quyết định của chủ dự án trên PR #81 và 17 §5.2 "Bất biế
 - **Chính sách điểm khi lỗi:** như bất biến 5. `scroll_ratio` luôn `null`: P-B10 chỉ khôi phục neo con trỏ UTF-16, chưa khôi phục vị trí cuộn.
 - **Nên sửa** của vòng 1 để cho phiếu dọn TL theo quyết định của chủ dự án, trừ ảnh trùng và tên ảnh đã sửa ở vòng này.
 
+### Sửa sau duyệt vòng 2 (07/12)
+
+Rebase lên `main` có #79, #80 và #83; xung đột chỉ ở dòng trạng thái phiếu, giữ câu chữ của `main` và áp lại trạng thái của P-B10. Căn cứ là 17 §5.2 sau #83 (bất biến 5 làm rõ, thêm bất biến 6) và MHT-06 sau #83.
+
+- **Bất biến thêm và làm rõ**, mỗi bất biến có bộ thử riêng:
+  - 6a. Điểm chỉ ghi từ kết quả thành công mà `Autosave` đã chấp nhận (`onSaved` nay báo kèm yêu cầu), với neo chụp lúc gửi lần đầu của yêu cầu đó. Phản hồi trùng cùng `op_id` về muộn không ghi gì (R2-01). Ca Node "a late duplicate success…".
+  - 6b. Điểm cấp không gian chỉ ghi khi revision thật sự đổi; lưu trả lại `expected_rev` không phải lần sửa bền (R2-02). Ca Node "a save that keeps the revision…".
+  - 5a. Mẫu SD-02 đã gửi mà chưa có phản hồi vẫn tính là đang chờ; đường đóng chờ phản hồi đó. Các yêu cầu đóng chồng nhau nhận cùng một Promise (R2-03). Ca Node "closing waits for an SD-02 sample already sent…".
+  - 5b. Khởi động đọc điểm lỗi với mọi mã, kể cả `internal.bug` có `retry = false`, hiện lỗi kèm nút Đọc lại. Đọc lại không dùng cờ `retry` vì đọc không phải mutation (R2-04). Playwright B10-8 dùng lỗi `internal.bug`.
+- **Đỏ trước khi sửa** (`43229c8`, cùng bộ thử mới):
+  - `node --test src/lib/workspace/writing-session.test.js` cho 3 ca hỏng:
+    - R2-01: có thêm điểm `(rA, 3)` sau `(rB, 6)`.
+    - R2-02: có thêm `point:space`.
+    - R2-03: hai yêu cầu đóng nhận hai Promise khác nhau.
+  - `npx playwright test tests/writing-flow.spec.js -g B10-8` hỏng vì không có nút Đọc lại.
+  - Sau khi sửa: Node 35/35, Playwright 120/120.
+- **R2-05 không sửa:** ngoài miền theo MHT-06 sửa ở #83. Chỉ gửi lại trong vòng đời của trang giao diện; tải lại WebView là ngoài miền.
+- **Nên sửa, đường sự kiện đóng:** thêm ca Node qua bridge Tauri mô phỏng (`__TAURI_INTERNALS__`), dùng `onWindowCloseRequested(requestWindowClose)` thật. Ca kiểm:
+  - Lưu lỗi: không có `plugin:window|destroy`, vùng viết mở lại.
+  - Lần đóng kế: hỏi xác nhận, không lưu lại.
+  - IPC chậm: vùng viết khóa, `destroy` chỉ sau khi lượt chốt có kết quả.
+  
+  Ca này xanh ngay trên mã vòng 2, vì đây là phủ thêm ca chứ không phải lỗi. Dòng SQLite trên máy thật vẫn chờ kiểm như đã ghi.
+
 ### Câu hỏi cho chủ dự án
 
 Đã có quyết định 07/12: B10-Q1, B10-Q2 và phần dự phòng của B10-Q7 chuyển sang P-B12; B10-Q5 tạm dùng `<html lang>` cho v0 (khoảng trống đã biết); B10-Q6 thay bằng bất biến kết phiên; B10-Q7 giữ lần sửa đầu làm hành động có ích đầu, nút "Trở lại vùng viết" và phép đo thủ công để phiếu sau.
@@ -123,6 +147,6 @@ Theo quyết định của chủ dự án trên PR #81 và 17 §5.2 "Bất biế
 - **B10-Q7 · Phân loại SD-02.** Ánh xạ đang dùng: điểm có `reason` → `fallback_doc`; không có điểm → `missing_context` (mỗi lần khởi động); `ed_resume_get` hay `ed_doc_open` lỗi → `open_failed`; không có `caret` → `right_doc_no_anchor`, hoặc `right_doc_default_position` khi lõi đã dò lại; đặt đúng → `right_doc_right_position`; `offset` bị kẹp → `right_doc_wrong_position`; mất đoạn → `right_doc_default_position`. Chỉ đo lượt tự động lúc khởi động; nút Trở lại vùng viết còn tắt nên chưa có lượt `manual`.
 - **B10-Q8 · Cỡ trang mặc định.** Kệ cần cỡ trang để tính số trang, nên adapter luôn gửi `limit`, mặc định 24 theo `lib.page_size` của `danh_muc_ma.toml` (hằng có chú thích dẫn nguồn). Đề nghị `tools/gen_ts.py` sinh giá trị mặc định của thiết lập.
 - **B10-Q9 · Tên mới rỗng.** Lõi tạo Truyện, Chương với tên rỗng; giao diện hiện "Truyện chưa đặt tên", "Chương chưa đặt tên". Đổi tên cần `lib_story_update` và lệnh đổi tên Chương, adapter chưa có.
-- **B10-Q10 · Lưu lỗi không thử được khi đổi Chương.** Lỗi không gửi lại được (ví dụ `conflict.stale`) hoặc hết `gui_lai_toi_da` làm `Autosave` dừng hẳn, nên cổng kết phiên luôn hủy việc rời Doc. Tác giả chỉ thoát được bằng đóng cửa sổ (có hộp xác nhận). Chọn hẹp: không thêm đường bỏ phần chưa lưu khi đổi Chương. Có cần không?
+- **B10-Q10 (đã trả lời ở duyệt vòng 2: theo bất biến 2, hủy đổi Chương khi lưu lỗi) · Lưu lỗi không thử được khi đổi Chương.** Lỗi không gửi lại được (ví dụ `conflict.stale`) hoặc hết `gui_lai_toi_da` làm `Autosave` dừng hẳn, nên cổng kết phiên luôn hủy việc rời Doc. Tác giả chỉ thoát được bằng đóng cửa sổ (có hộp xác nhận). Chọn hẹp: không thêm đường bỏ phần chưa lưu khi đổi Chương. Có cần không?
 - **B10-Q11 · Lần đóng kế sau khi lưu lỗi.** Hiện hộp xác nhận chỉ khi phần đang sửa vẫn chưa lưu được. Nếu trong lúc đó lượt gửi lại tự động đã lưu xong thì lần đóng kế đi qua cổng bình thường, không hỏi. Cách hiểu này có đúng ý "mà lưu vẫn lỗi" không?
-- **B10-Q12 · Đọc điểm lỗi không thử được lúc khởi động.** Nút Thử lại theo `retry` của `loi.toml` (`ErrorState`); lỗi `retry = false` chỉ hiện lỗi, không có đường vào Thư viện. Có cần nút vào Thư viện cho ca này không?
+- **B10-Q12 (đã xử lý theo bất biến 5 sau #83: nút Đọc lại với mọi mã) · Đọc điểm lỗi không thử được lúc khởi động.** Nút Thử lại theo `retry` của `loi.toml` (`ErrorState`); lỗi `retry = false` chỉ hiện lỗi, không có đường vào Thư viện. Có cần nút vào Thư viện cho ca này không?
