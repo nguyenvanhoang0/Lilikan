@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 // Vỏ app, Thư viện, trang Truyện và Quyển của phiếu P-B03 trên bộ mẫu P-D01.
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
 //   B03-1 vỏ luôn có thanh điều hướng, Thư viện mở được từ đó và quay lại được;
-//   B03-2 Kệ đặt Truyện trên Bản thảo độc lập, cỡ trang và sang trang đổi đúng số mục, quay lại giữ trang;
+//   B03-2 Kệ hiện Truyện, cỡ trang và sang trang đổi đúng số mục, quay lại giữ trang (P-B10: Kệ chỉ hiện
+//         trường lõi trả, nên chưa có Bản thảo độc lập, B05-Q6);
 //   B03-3 trang Truyện và Quyển hiện đủ số liệu, phân biệt chưa có số liệu với số 0, và có trạng thái rỗng,
 //         lỗi, cửa sổ hẹp.
 const workspace = JSON.parse(
@@ -56,30 +57,17 @@ test("B03-1 shell has a navbar that opens the Library and comes back", async ({
   expect(warnings).toEqual([]);
 });
 
-test("B03-2 shelf puts stories above drafts and pages by the chosen size", async ({
+test("B03-2 shelf lists stories and pages by the chosen size", async ({
   page,
 }) => {
   await page.goto("/");
-  const stories = page.getByRole("heading", {
-    name: `Truyện · ${STORY_COUNT}`,
-  });
-  const drafts = page.getByRole("heading", { name: /^Bản thảo độc lập · / });
-  await expect(stories).toBeVisible();
-  await expect(drafts).toBeVisible();
-  // Truyện đứng trước Bản thảo độc lập trong thứ tự tài liệu (16 §3 P01, bố cục Kệ).
-  expect(
-    await stories.evaluate(
-      (node, other) =>
-        Boolean(
-          node.compareDocumentPosition(other) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-        ),
-      await drafts.elementHandle(),
-    ),
-  ).toBe(true);
   await expect(
-    page.getByRole("region", { name: /^Bản thảo độc lập/ }),
-  ).toContainText("Ghi chép về Bến Gió");
+    page.getByRole("heading", { name: `Truyện · ${STORY_COUNT}` }),
+  ).toBeVisible();
+  // Lõi chưa trả Bản thảo độc lập trên Kệ: giao diện hẹp không bịa danh sách đó (B05-Q6).
+  await expect(
+    page.getByRole("heading", { name: /^Bản thảo độc lập/ }),
+  ).toHaveCount(0);
 
   const size = page.getByRole("combobox", { name: "Mỗi trang" });
   await size.click();
@@ -137,18 +125,17 @@ test("B03-R4 page size choices are always 12, 24 and 48 with 24 by default", asy
 test("B03-3 story and volume pages show sample data and open volumes", async ({
   page,
 }) => {
-  await page.goto("/");
-  // D01-1: 0 là số liệu, null là chưa có số liệu.
-  await expect(
-    storyCards(page).filter({ hasText: workspace.stories[1].title }),
-  ).toContainText("0 chữ");
-  await expect(
-    storyCards(page).filter({ hasText: workspace.stories[2].title }),
-  ).toContainText("Chưa có số chữ");
+  // D01-1: 0 là số liệu, null là chưa có số liệu. Số chữ có ở trang Truyện (`lib_story_get`), không ở Kệ.
+  await page.goto(`/#/story/${workspace.stories[1].story_id}`);
+  await expect(page.getByRole("article")).toContainText("· 0 chữ");
+  await page.goto(`/#/story/${workspace.stories[2].story_id}`);
+  await expect(page.getByRole("article")).toContainText("Chưa có số chữ");
 
+  await page.goto("/");
   await page.getByRole("link", { name: new RegExp(`^${STORY.title}`) }).click();
   const article = page.getByRole("article");
-  await expect(article.locator("img.cover")).toBeVisible();
+  // Lõi chưa giải bìa thành ảnh: trang Truyện dùng bìa mặc định.
+  await expect(article.locator(".cover.placeholder")).toBeVisible();
   await expect(article).toContainText(STORY.genre);
   await expect(article).toContainText("1 Quyển · 2 Chương · 24 chữ");
   await expect(article).toContainText("Bên kia mùa nước lớn");
