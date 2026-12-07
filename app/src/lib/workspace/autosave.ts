@@ -46,6 +46,9 @@ function canResend(error: AppError): boolean {
   return error.retry || error.code === "internal.bug";
 }
 
+// Promise không bao giờ xong: thành công của một lượt không kết thúc nhánh lỗi của lượt đó.
+const NEVER = new Promise<never>(() => undefined);
+
 // Kết quả của lượt chờ quá hạn, để phân biệt với lỗi do lõi trả.
 const TIMED_OUT = Symbol("timed out");
 
@@ -162,11 +165,22 @@ export class Autosave {
   }
 
   async #send(req: EdDocSaveReq): Promise<void> {
+    // Kết quả thành công đầu tiên của bất kỳ lượt nào cùng `op_id`, kể cả lượt đã quá hạn (Hợp đồng §2).
+    let accept: (res: EdDocSaveRes) => void = () => undefined;
+    const firstSuccess = new Promise<EdDocSaveRes>((resolve) => {
+      accept = resolve;
+    });
     for (;;) {
       let res: EdDocSaveRes;
       let timedOut = false;
       try {
-        const result = await withDeadline(this.#options.save(req));
+        const attempt = this.#options.save(req);
+        attempt.then(accept, () => undefined);
+        // Lỗi chỉ tính cho lượt đang chờ; thành công của mọi lượt đi qua `firstSuccess`.
+        const failure = attempt.then(() => NEVER);
+        const result = await withDeadline(
+          Promise.race([firstSuccess, failure]),
+        );
         if (result === TIMED_OUT) {
           timedOut = true;
           // eslint-disable-next-line @typescript-eslint/only-throw-error -- Quá hạn đi chung nhánh lỗi với AppError.

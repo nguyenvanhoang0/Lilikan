@@ -460,27 +460,6 @@ fn opens_single_bound_vault_beside_interrupted_staging() {
 }
 
 #[test]
-// Bất biến B3: gửi lại cùng op_id dùng lại thư mục dựng dở của lượt đó.
-fn resumes_interrupted_creation_with_the_same_op_id() {
-    let root = tempfile::tempdir().unwrap();
-    let data = root.path().join("data");
-    let folder = root.path().join("Kho B");
-    std::fs::create_dir(&folder).unwrap();
-    let op_id = op();
-    drop(Vault::open(data.join("vaults").join(&op_id)).unwrap());
-
-    let app = Harness::with_picker(&data, None);
-    let opened = app.call(
-        "vault_open",
-        json!({ "op_id": op_id, "vault_folder": folder.to_str().unwrap() }),
-    );
-    assert_eq!(
-        workspace_directories(&data),
-        [opened["vault_id"].as_str().unwrap().to_owned()]
-    );
-}
-
-#[test]
 // Duyệt vòng 1 (Nên sửa): mở đích mới thất bại thì khung vẫn giữ quyền sửa ở đích cũ.
 fn keeps_edit_rights_when_switching_to_a_missing_doc_fails() {
     let root = tempfile::tempdir().unwrap();
@@ -606,5 +585,80 @@ fn opening_a_free_vault_ignores_locks_on_other_vaults() {
         open_request(Some(registered[1].1.to_str().unwrap())),
     )
     .unwrap();
+    assert_eq!(opened_id(opened), registered[1].0);
+}
+
+#[test]
+// Bất biến B6 (duyệt vòng 4, C4): kho gần nhất mất thư mục thì hiện hộp chọn, không trả `opened`.
+fn startup_shows_the_picker_when_the_recent_vault_folder_is_gone() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    std::fs::rename(&registered[1].1, root.path().join("Kho B đã dời")).unwrap();
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(opened_id(opened), registered[0].0);
+}
+
+#[test]
+// Bất biến B3 và B10 (duyệt vòng 4, C8): tiến trình dừng ở bất kỳ bước dựng kho nào, gửi lại cùng
+// op_id vẫn cho đúng một bản làm việc của thư mục kho; không còn thư mục tạm.
+fn resending_after_an_interrupted_creation_keeps_one_workspace() {
+    use crate::vault::{CRASH_AFTER, CreateStep};
+    for step in [CreateStep::Pending, CreateStep::Built, CreateStep::Renamed] {
+        let root = tempfile::tempdir().unwrap();
+        let data = root.path().join("data");
+        let folder = root.path().join("Kho A");
+        std::fs::create_dir(&folder).unwrap();
+        let req = json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap() });
+        let interrupted = AppState::new(data.clone(), Box::new(|| None), None);
+        CRASH_AFTER.with(|crash| crash.set(Some(step)));
+        let result =
+            crate::vault::open_vault(&interrupted, serde_json::from_value(req.clone()).unwrap());
+        CRASH_AFTER.with(|crash| crash.set(None));
+        assert!(result.is_err(), "{step:?}");
+        drop(interrupted);
+
+        let state = AppState::new(data.clone(), Box::new(|| None), None);
+        let vault_id = opened_id(
+            crate::vault::open_vault(&state, serde_json::from_value(req).unwrap()).unwrap(),
+        );
+        assert_eq!(
+            workspace_directories(&data),
+            std::slice::from_ref(&vault_id),
+            "{step:?}"
+        );
+        let staging = data.join("vaults.staging");
+        assert!(
+            !staging.exists() || std::fs::read_dir(&staging).unwrap().next().is_none(),
+            "{step:?}"
+        );
+        drop(state);
+        let state = AppState::new(data.clone(), Box::new(|| None), None);
+        let reopened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+        assert_eq!(opened_id(reopened), vault_id, "{step:?}");
+    }
+}
+
+#[test]
+// Bất biến B11 (duyệt vòng 4, C9): kho gần nhất theo thứ tự lần mở đã ghi, không theo giờ hệ thống.
+fn startup_follows_open_order_when_the_clock_moves_back() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    // Giờ hệ thống lùi 60 phút sau lần mở A: mốc của A lớn hơn mốc của B.
+    let registry = data.join("vaults.json");
+    let mut file: Value = serde_json::from_slice(&std::fs::read(&registry).unwrap()).unwrap();
+    for entry in file["vaults"].as_array_mut().unwrap() {
+        if entry["vault_id"] == json!(registered[0].0) {
+            let opened = entry["last_opened_utc_ms"].as_i64().unwrap();
+            entry["last_opened_utc_ms"] = json!(opened + 3_600_000);
+        }
+    }
+    std::fs::write(&registry, serde_json::to_vec(&file).unwrap()).unwrap();
+    let (state, picks) = counting_picker(&data, None);
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
     assert_eq!(opened_id(opened), registered[1].0);
 }

@@ -221,10 +221,54 @@ test("session_end flush resends a save left unanswered past cho_ket_qua_toi_da",
   autosave.dispose();
 
   assert.equal(calls.length, 4);
-  assert.ok(calls.every((call) => JSON.stringify(call) === JSON.stringify(calls[0])));
+  assert.ok(
+    calls.every((call) => JSON.stringify(call) === JSON.stringify(calls[0])),
+  );
   assert.notEqual(outcome, "pending");
   assert.notEqual(outcome, "resolved");
   assert.equal(outcome.code, "op.timeout");
   assert.equal(errors.length, 1);
   assert.equal(autosave.hasUnsaved, true);
+});
+
+test("accepts a late success of an earlier attempt while the same op_id is resent", async (t) => {
+  // Duyệt vòng 4, C10: lượt đầu trả thành công ở 16.000 ms, sau khi đã gửi lại lúc 15.000 ms.
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+
+  const calls = [];
+  const saved = [];
+  const errors = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: (req) => {
+      calls.push(structuredClone(req));
+      if (calls.length > 1) return new Promise(() => undefined);
+      return new Promise((resolve) =>
+        setTimeout(() => resolve({ revision_id: "r1" }), 16000),
+      );
+    },
+    onSaved: (revision) => saved.push(revision),
+    onError: (error) => errors.push(error),
+  });
+  autosave.change({ type: "doc" });
+  let outcome = "pending";
+  autosave.flush("session_end").then(
+    (revision) => (outcome = revision),
+    (error) => (outcome = error),
+  );
+  for (let elapsed = 0; elapsed < 70000; elapsed += 1000) {
+    mock.timers.tick(1000);
+    await settle();
+  }
+  autosave.dispose();
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], calls[0]);
+  assert.equal(outcome, "r1");
+  assert.deepEqual(saved, ["r1"]);
+  assert.equal(errors.length, 0);
+  assert.equal(autosave.hasUnsaved, false);
 });
