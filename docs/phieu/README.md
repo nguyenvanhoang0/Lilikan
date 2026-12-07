@@ -25,7 +25,7 @@
 | [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính và khôi phục mốc | A | S2 | M | P-A04 | xong | nguyenvanhoang0 |
-| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | P-A05, P-A09 | san_sang | — |
+| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | P-A05, P-A09 | dang_lam | nguyenvanhoang0 |
 | [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07, P-A11 | xong | nguyenvanhoang0 |
 | [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | P-A07, P-C05 | xong | nguyenvanhoang0 |
