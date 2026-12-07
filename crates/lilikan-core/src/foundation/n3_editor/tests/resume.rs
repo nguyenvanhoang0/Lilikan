@@ -535,3 +535,42 @@ fn doc_scope_names_the_library_of_a_library_doc() {
         "notfound.object"
     );
 }
+
+// Duyệt #86 C4: điểm cấp không gian đã Lưu trữ không che Doc dự phòng hợp lệ ở khung chính; lý do
+// của điểm được giữ (A09-Q2).
+#[test]
+fn review_an_archived_space_point_falls_back_to_the_main_pane() {
+    let (_directory, editor, context) = setup();
+    let saved = create_doc(&editor, context);
+    let fallback = create_doc(&editor, context);
+    put(
+        &editor,
+        ResumeScope::Space,
+        position(&editor, saved, 0),
+        OpId::new(),
+    );
+    open_main(&editor, fallback);
+    editor
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: saved.doc_id.0,
+                    reason: None,
+                    now: 1,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let resume = get(&editor, ResumeScope::Space);
+    assert_eq!(resume.point.unwrap().target, fallback);
+    assert_eq!(resume.point_source, Some(ResumeSource::MainPane));
+    assert_eq!(resume.reason.unwrap().code, "notfound.archived");
+    // Phạm vi Doc không có đường dự phòng: vẫn trả rỗng kèm lý do.
+    let doc = get(&editor, ResumeScope::Doc(saved));
+    assert!(doc.point.is_none());
+    assert_eq!(doc.reason.unwrap().code, "notfound.archived");
+}

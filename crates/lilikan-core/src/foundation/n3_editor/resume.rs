@@ -109,7 +109,8 @@ pub struct RecentDoc {
 pub struct EdResumeGetRes {
     /// Điểm còn hợp lệ hoặc đích mặc định khi chưa có điểm.
     pub point: Option<ResumePoint>,
-    /// Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được.
+    /// Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được; vẫn có khi `point` là Doc
+    /// dự phòng từ khung chính.
     pub reason: Option<AppError>,
     /// Danh sách theo lần mở thành công ở khung chính, mới trước.
     pub recent: Vec<RecentDoc>,
@@ -183,22 +184,19 @@ impl Editor {
         validate_workspace_key(&req.workspace_key)?;
         self.vault.read(DbFile::Workspace, |conn| {
             let recent = read_recent(conn)?;
-            let outcome = match req.scope {
-                ResumeScope::Doc(target) => doc_resume(conn, &req.workspace_key, target)
-                    .map(|(point, relocated)| Some((point, relocated, ResumeSource::SavedPoint))),
-                ResumeScope::Space => space_resume(conn, &req.workspace_key),
+            let (outcome, reason) = match req.scope {
+                ResumeScope::Doc(target) => match doc_resume(conn, &req.workspace_key, target) {
+                    Ok((point, relocated)) => {
+                        (Some((point, relocated, ResumeSource::SavedPoint)), None)
+                    }
+                    Err(error) if is_lost_target(&error) => (None, Some(error)),
+                    Err(error) => return Err(error),
+                },
+                ResumeScope::Space => space_resume(conn, &req.workspace_key)?,
             };
-            let (point, reason, resume_relocated, point_source) = match outcome {
-                Ok(Some((point, relocated, source))) => {
-                    (Some(point), None, relocated, Some(source))
-                }
-                Ok(None) => (None, None, false, None),
-                Err(error)
-                    if matches!(error.code.as_str(), "notfound.archived" | "notfound.object") =>
-                {
-                    (None, Some(error), false, None)
-                }
-                Err(error) => return Err(error),
+            let (point, resume_relocated, point_source) = match outcome {
+                Some((point, relocated, source)) => (Some(point), relocated, Some(source)),
+                None => (None, false, None),
             };
             Ok(EdResumeGetRes {
                 point,
@@ -312,10 +310,16 @@ fn doc_resume(
     resolve_resume(conn, &revision, saved, None)
 }
 
-fn space_resume(
-    conn: &Connection,
-    workspace_key: &str,
-) -> Result<Option<(ResumePoint, bool, ResumeSource)>, AppError> {
+/// Đích đã lưu không còn dùng được (09 "Điểm hợp lệ"): Doc hoặc nhánh đã Lưu trữ hay không còn.
+fn is_lost_target(error: &AppError) -> bool {
+    matches!(error.code.as_str(), "notfound.archived" | "notfound.object")
+}
+
+type SpaceResume = (Option<(ResumePoint, bool, ResumeSource)>, Option<AppError>);
+
+/// Điểm cấp không gian, kèm lý do khi điểm đã lưu mất hiệu lực. Thiếu đích hợp lệ (chưa có điểm,
+/// hoặc điểm mất hiệu lực) thì dùng Doc ở khung chính (09, A09-Q2; duyệt #86 C4).
+fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, AppError> {
     // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn bản chính trước khi đọc neo.
     let (kind, key) = ResumeScope::Space.key(workspace_key);
     let target = conn
@@ -332,18 +336,29 @@ fn space_resume(
             },
         )
         .optional()?;
+    let mut reason = None;
     if let Some(target) = target {
-        let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
-        let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
-        return resolve_resume(conn, &revision, saved, None)
-            .map(|(point, relocated)| Some((point, relocated, ResumeSource::SavedPoint)));
+        let saved = n4_versions::read_main_tip(conn, target.context_id, target.doc_id).and_then(
+            |revision| {
+                let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
+                resolve_resume(conn, &revision, saved, None)
+            },
+        );
+        match saved {
+            Ok((point, relocated)) => {
+                return Ok((Some((point, relocated, ResumeSource::SavedPoint)), None));
+            }
+            Err(error) if is_lost_target(&error) => reason = Some(error),
+            Err(error) => return Err(error),
+        }
     }
-    main_pane_target(conn, workspace_key)?
+    let fallback = main_pane_target(conn, workspace_key)?
         .map(|target| {
             doc_resume(conn, workspace_key, target)
                 .map(|(point, relocated)| (point, relocated, ResumeSource::MainPane))
         })
-        .transpose()
+        .transpose()?;
+    Ok((fallback, reason))
 }
 
 fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<DocTarget>, AppError> {

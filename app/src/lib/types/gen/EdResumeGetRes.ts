@@ -14,7 +14,8 @@ export type EdResumeGetRes = {
  */
 point: ResumePoint | null, 
 /**
- * Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được.
+ * Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được; vẫn có khi `point` là Doc
+ * dự phòng từ khung chính.
  */
 reason: AppError | null, 
 /**
