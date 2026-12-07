@@ -52,6 +52,7 @@ Không đổi xếp hạng, không đổi bộ bỏ dấu.
 - Nền main: `4567f9b`. Commit xử lý: `5f97cf6`; commit bộ thử: `f327e93`.
 - Đã thêm ca ghép N4–N5 kiểm bản chính tự động khi lưu, đổi tay hai chiều, lỗi ghi Index giữ con trỏ và thử lại. Chưa xác nhận kết quả chạy.
 - Kiểm cục bộ chưa chạy: môi trường không có Cargo, pnpm, gh, không phân giải được github.com để lấy checkout. Dùng API GitHub tạo nhánh từ main và commit thay cho git/gh. Chưa đánh dấu nghiệm thu.
+- CI chưa chạy (không có workflow run hoặc trạng thái commit sau khi mở PR #70).
 - Còn mở P-C08: chạy đủ kiểm AGENTS.md, tự duyệt đầy đủ và xác nhận CI trước khi chuyển cho_duyet.
 - Câu hỏi cho chủ dự án: Không có câu hỏi đặc tả mới.
 - Phiếu kế: —. Hạn mức đã dùng: không biết.
