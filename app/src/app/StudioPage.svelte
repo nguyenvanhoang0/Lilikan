@@ -35,6 +35,8 @@
   } from "../lib/workspace/caret";
   import { markReady, sendPendingMeasures } from "../lib/workspace/diagnostics";
   import {
+    cancelWindowClose,
+    isWindowClosing,
     MAIN_PANE_ID,
     resumeResult,
     startWriting,
@@ -110,7 +112,9 @@
   });
 
   function prepare(tiptap: Editor, res: EdDocOpenRes) {
-    tiptap.setEditable(res.can_edit);
+    // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
+    const writable = res.can_edit && !isWindowClosing();
+    tiptap.setEditable(writable);
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
     const caret = resume ? resume.caret : asCaret(res.resume?.caret ?? null);
     const placement: CaretPlacement | null =
@@ -119,7 +123,7 @@
     tiptap.on("selectionUpdate", () => {
       lastCaret = caretOf(tiptap);
     });
-    if (res.can_edit) {
+    if (writable) {
       session = startWriting({
         commands,
         target,
@@ -158,6 +162,7 @@
 
   function keepWriting() {
     confirmClose = false;
+    cancelWindowClose();
   }
 
   // Tác giả chọn đóng và bỏ phần chưa lưu: chốt mẫu SD-02 đang chờ rồi hủy cửa sổ.

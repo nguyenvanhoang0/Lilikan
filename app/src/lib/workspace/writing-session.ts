@@ -7,7 +7,9 @@
 //   5. lượt ghi điểm chưa có kết quả gửi lại cùng `op_id`; đóng cửa sổ chờ cả mẫu SD-02 đang chờ (kể cả mẫu đã
 //      gửi mà chưa có phản hồi);
 //   6. ghi điểm một nguồn: chỉ từ kết quả thành công mà vòng lưu đã chấp nhận, kèm neo chụp lúc gửi lượt đó;
-//      điểm cấp không gian chỉ khi revision thật sự đổi.
+//      điểm cấp không gian chỉ khi revision thật sự đổi;
+//   7. trạng thái đang đóng ở cấp cửa sổ: từ yêu cầu đóng tới khi cửa sổ bị hủy hoặc thao tác đóng bị hủy, cửa sổ
+//      không nhận điều hướng, không mở phiên viết mới, vùng viết khóa; mọi việc chờ của bất biến 5 nằm trong đó.
 import { newOpId, type WritingCommands } from "../bridge/commands";
 import type { AppError } from "../types/gen/AppError";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -56,9 +58,28 @@ let closeRefusedBy: WritingSession | null = null;
 // Yêu cầu đóng đang xử lý; yêu cầu chồng lên nhận cùng Promise.
 let closing: Promise<boolean> | null = null;
 
-// Cổng kết phiên cho đổi Chương và rời trang. Không có phiên thì qua ngay; `false` là phải ở lại Doc.
+// Cửa sổ đang đóng (bất biến 7). Chỉ trở lại `false` khi thao tác đóng bị hủy; đóng xong thì cửa sổ bị hủy.
+let windowClosing = false;
+
+export function isWindowClosing(): boolean {
+  return windowClosing;
+}
+
+// Cổng kết phiên cho đổi tuyến (đổi Chương, rời Studio). Cửa sổ đang đóng thì từ chối; không có phiên thì qua
+// ngay; `false` là phải ở lại Doc.
 export function endActiveSession(): Promise<boolean> {
+  if (windowClosing) return Promise.resolve(false);
+  return endSession();
+}
+
+function endSession(): Promise<boolean> {
   return activeSession?.end() ?? Promise.resolve(true);
+}
+
+// Tác giả chọn Tiếp tục viết ở hộp xác nhận đóng: hủy thao tác đóng, mở lại điều hướng và vùng viết.
+export function cancelWindowClose(): void {
+  windowClosing = false;
+  activeSession?.resumeWriting();
 }
 
 // Yêu cầu đóng cửa sổ: qua cổng kết phiên rồi chốt mẫu SD-02 đang chờ. `true` là được hủy cửa sổ. Lần đóng
@@ -71,20 +92,25 @@ export function requestWindowClose(): Promise<boolean> {
 }
 
 async function closeWindow(): Promise<boolean> {
+  windowClosing = true;
   const session = activeSession;
   if (session !== null && closeRefusedBy === session && session.hasUnsaved) {
+    // Vẫn đang đóng cho tới khi tác giả chọn: bỏ phần chưa lưu (hủy cửa sổ) hoặc Tiếp tục viết.
     session.askToDiscard();
     return false;
   }
-  if (!(await endActiveSession())) {
+  if (!(await endSession())) {
+    // Lưu lỗi: thao tác đóng bị hủy, cổng đã mở lại vùng viết (bất biến 2).
     closeRefusedBy = session;
+    windowClosing = false;
     return false;
   }
   await sendPendingMeasures();
+  // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy.
   return true;
 }
 
-// Mở phiên viết và đặt nó làm phiên đang mở của cửa sổ.
+// Mở phiên viết và đặt nó làm phiên đang mở của cửa sổ. Nơi dùng không mở phiên khi cửa sổ đang đóng.
 export function startWriting(options: WritingSessionOptions): WritingSession {
   const session = new WritingSession(options);
   activeSession = session;
@@ -134,8 +160,17 @@ export class WritingSession {
     return this.#ending;
   }
 
+  // Hỏi bỏ phần chưa lưu; vùng viết khóa trong lúc hỏi.
   askToDiscard(): void {
+    this.#options.setEditable(false);
     this.#options.onCloseBlocked?.();
+  }
+
+  // Mở lại vùng viết sau khi thao tác đóng bị hủy; phiên đã khép thì giữ khóa.
+  resumeWriting(): void {
+    if (activeSession === this && this.#ending === null) {
+      this.#options.setEditable(true);
+    }
   }
 
   // Bỏ phiên mà không chốt (tác giả chọn đóng cửa sổ và bỏ phần chưa lưu).

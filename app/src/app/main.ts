@@ -46,6 +46,15 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   if (desktop) {
     // Đóng cửa sổ đi qua cổng kết phiên; lưu lỗi thì cửa sổ ở lại (B05-R2, 17 §5.2).
     void onWindowCloseRequested(requestWindowClose);
+  } else if (import.meta.env.DEV) {
+    // Chỉ khi chạy dev trên trình duyệt: bộ thử gọi đường đóng cửa sổ như sự kiện `onCloseRequested` (trình duyệt
+    // không có cửa sổ để hủy), qua móc `lilikanSample` của bộ lệnh mẫu.
+    const hook = (
+      globalThis as {
+        lilikanSample?: { requestClose?: () => Promise<boolean> };
+      }
+    ).lilikanSample;
+    if (hook) hook.requestClose = requestWindowClose;
   }
 
   mount(App, {

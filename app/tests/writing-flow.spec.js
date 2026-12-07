@@ -11,8 +11,10 @@ import { expect, test } from "@playwright/test";
 //   B10-6 phiên chỉ xem không đổi đích Viết tiếp cấp không gian (C3);
 //   B10-7 vị trí trong điểm Viết tiếp thuộc revision đã lưu (C4);
 //   B10-8 đọc điểm lỗi lúc khởi động (mọi mã) thì hiện lỗi kèm nút đọc lại (C5, R2-04);
-//   B10-9 ghi điểm lỗi có thể thử thì gửi lại cùng `op_id` (C5).
-// Đường đóng cửa sổ (C1, C7, C8) chỉ có trong Tauri: kiểm ở writing-session.test.js.
+//   B10-9 ghi điểm lỗi có thể thử thì gửi lại cùng `op_id` (C5);
+//   B10-10 cửa sổ đang đóng (chờ mẫu SD-02) không nhận điều hướng, không mở Doc khác (bất biến 7, R3-01).
+// Sự kiện đóng cửa sổ chỉ có trong Tauri: B10-10 gọi cùng đường đóng qua móc dev; các ca còn lại của đường đóng
+// (C1, C7, C8, bridge mô phỏng) ở writing-session.test.js.
 const SAMPLE_KEY = "lilikan.sample";
 // Lỗi đặt trước cho lần tải trang kế (móc chỉ có khi chạy dev, xem sample-commands.ts).
 const FAULTS_KEY = "lilikan.sample.faults";
@@ -347,4 +349,57 @@ test("B10-9 a retryable resume write is resent with the same op_id", async ({
   await page.goto("/");
   await expect(editor(page)).toHaveText("Chương B");
   expect(page.url()).toBe(chapterB);
+});
+
+test("B10-10 while the window is closing, the author cannot open another chapter", async ({
+  page,
+}) => {
+  await createChapter(page);
+  const chapterA = page.url();
+  await page.keyboard.type("Chương A");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect
+    .poll(async () => (await sampleState(page)).space_point)
+    .not.toBeNull();
+  // Mở lại app: Viết tiếp vào A, mẫu SD-02 chờ hành động có ích đầu.
+  await page.goto("/");
+  await expect(editor(page)).toBeFocused();
+  await expect
+    .poll(async () =>
+      (await sampleState(page)).diagnostics.map((req) => req.observation.mark),
+    )
+    .toContain("resume_editable");
+  await addFault(page, { command: "cfgDiagMark", hold: true });
+  await page.keyboard.type("!");
+  await expect.poll(() => heldCount(page)).toBe(1);
+
+  await page.evaluate(() => {
+    window.lilikanClosed = null;
+    void window.lilikanSample.requestClose().then((value) => {
+      window.lilikanClosed = value;
+    });
+  });
+  // Phiên A đã chốt và ghi điểm; cửa sổ còn chờ phản hồi mẫu SD-02.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.lilikanSample.calls.some(
+          (call) =>
+            call.command === "edResumeSet" &&
+            call.req.scope.kind === "space" &&
+            call.done,
+        ),
+      ),
+    )
+    .toBe(true);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  // Địa chỉ đổi khi bấm rồi được trả lại: chờ trình xử lý hashchange.
+  await expect(page).toHaveURL(chapterA);
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  await expect(editor(page)).toHaveAttribute("contenteditable", "false");
+  expect(await calls(page, "edDocOpen")).toHaveLength(1);
+  expect(await page.evaluate(() => window.lilikanClosed)).toBeNull();
+
+  await releaseHeld(page);
+  await expect.poll(() => page.evaluate(() => window.lilikanClosed)).toBe(true);
 });

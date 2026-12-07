@@ -22,6 +22,7 @@
   import {
     endActiveSession,
     findStartupResume,
+    isWindowClosing,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import Navbar from "./Navbar.svelte";
@@ -101,8 +102,13 @@
   }
 
   // Rời Studio đi qua cổng kết phiên: lưu xong mới đổi tuyến; lưu lỗi thì ở lại Doc và trả địa chỉ cũ.
+  // Cửa sổ đang đóng thì không nhận điều hướng nào (17 §5.2, bất biến 7).
   function followHash(event: HashChangeEvent) {
     const next = parseRoute(new URL(event.newURL).hash);
+    if (isWindowClosing()) {
+      replaceRoute(route);
+      return;
+    }
     if (route.page !== "studio") {
       show(next);
       return;
@@ -114,7 +120,7 @@
     void endActiveSession().then((ended) => {
       const target = leavingTo;
       leavingTo = null;
-      if (ended && target !== null) show(target);
+      if (ended && target !== null && !isWindowClosing()) show(target);
       else replaceRoute(stay);
     });
   }

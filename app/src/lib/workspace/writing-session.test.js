@@ -205,6 +205,61 @@ test("a retryable resume write is resent with the same op_id before the end reso
   assert.equal(spaces[1].op_id, spaces[0].op_id);
 });
 
+// Bất biến 7: từ yêu cầu đóng tới khi cửa sổ bị hủy hoặc thao tác đóng bị hủy, cửa sổ ở trạng thái đang đóng.
+// Sau lần đóng thành công đầu tiên, mô-đun ở trạng thái cửa sổ đã hủy: các ca cần điều hướng đứng trước đây.
+test("while the window is closing, navigation is refused even after the session has ended", async () => {
+  const { log, commands } = recordingCommands();
+  let releaseMark = () => undefined;
+  commands.cfgDiagMark = () =>
+    new Promise((resolve) => {
+      releaseMark = () => resolve({ accepted: true });
+    });
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  measure.useful();
+  const { writing } = open(commands);
+  writing.change(content("A"));
+  let closed = null;
+  void session.requestWindowClose().then((value) => {
+    closed = value;
+  });
+  await tick();
+  // Phiên A đã chốt; cửa sổ còn chờ mẫu SD-02 (R3-01): không được rời Doc, không mở phiên mới.
+  assert.deepEqual(log, ["save", "point:doc", "point:space"]);
+  try {
+    assert.equal(closed, null);
+    assert.equal(await session.endActiveSession(), false);
+    assert.equal(session.isWindowClosing(), true);
+  } finally {
+    releaseMark();
+  }
+  await tick();
+  assert.equal(closed, true);
+  session.cancelWindowClose();
+});
+
+test("the discard question keeps the window closing and locked until the author keeps writing", async () => {
+  const { fail, commands } = recordingCommands();
+  fail.save.push(busy);
+  let asked = 0;
+  const { writing, editable } = open(commands, {
+    onCloseBlocked: () => {
+      asked += 1;
+    },
+  });
+  writing.change(content("chưa lưu"));
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(await session.requestWindowClose(), false);
+  assert.equal(asked, 1);
+  // Đang hỏi: cửa sổ vẫn đang đóng, vùng viết khóa, không rời Doc.
+  assert.deepEqual(editable, [false, true, false]);
+  assert.equal(await session.endActiveSession(), false);
+  // Tác giả chọn Tiếp tục viết: thao tác đóng bị hủy.
+  session.cancelWindowClose();
+  assert.deepEqual(editable, [false, true, false, true]);
+  assert.equal(await session.endActiveSession(), true);
+});
+
 test("closing sends the pending SD-02 sample with first_useful_ms null before the window goes", async () => {
   const { log, marks, commands } = recordingCommands();
   const measure = new diagnostics.ResumeMeasure(commands, "automatic");
