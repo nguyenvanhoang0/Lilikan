@@ -36,5 +36,5 @@ internal = "Lỗi trong lõi"
 "contract.version" = { retry = false, hien = "banner", mo_ta = "Mô-đun cần hợp đồng đọc phiên bản bên cung cấp không còn phục vụ" }
 "contract.provider_off" = { retry = false, hien = "inline", mo_ta = "Mô-đun cung cấp hợp đồng đọc đang tắt; bên đọc hiện phần ẩn" }
 "op.cancelled" = { retry = true, hien = "toast", mo_ta = "Việc nền bị hủy; dừng ở biên lô, chạy lại được" }
-"op.timeout" = { retry = true, hien = "toast", mo_ta = "Việc nền quá hạn" }
+"op.timeout" = { retry = true, hien = "toast", mo_ta = "Việc nền quá hạn, hoặc lượt lưu qua IPC hết số lần gửi lại mà không có kết quả" }
 "internal.bug" = { retry = false, hien = "dialog", mo_ta = "Lỗi không lường; lõi ghi chẩn đoán và mã lượt" }
