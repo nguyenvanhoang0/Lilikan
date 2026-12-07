@@ -3,6 +3,7 @@ use super::{
     count_event, create_req, doc, find_revision, history, opened, ver_create, ver_restore,
     write_text,
 };
+use crate::foundation::n1_vault::archive::{ArchiveOperation, archive};
 use crate::foundation::n3_editor::DocTarget;
 
 fn restore_req(target: DocTarget, expected_rev: Uuid, source_revision_id: Uuid) -> VerRestoreReq {
@@ -108,4 +109,64 @@ fn refuses_a_stale_head_or_unrelated_source_without_changing_history() {
         "notfound.object"
     );
     assert_eq!(history(&vault, target), before);
+}
+
+// Hồi quy A05-B2: nguồn dùng được, nhưng phiên bản đang viết đã vào Lưu trữ.
+#[test]
+fn review_a05_b2_refuses_to_restore_into_an_archived_version() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let v1 = history(&vault, target).main_version_id;
+    let source = write_text(&editor, target, "hải đăng");
+    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+        .unwrap()
+        .version_id;
+    let previous = write_text(&editor, target, "mưa ngâu");
+    super::ver_set_main(&vault, super::main_req(&editor, target, Some(v1)), 3).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: v2,
+                    reason: None,
+                    now: 4,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let before = history(&vault, target);
+    assert_eq!(before.main_version_id, v1);
+    assert_eq!(before.working_revision_id, previous);
+    let stored = || {
+        vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT revision_id,
+                            (SELECT count(*) FROM doc_revisions WHERE version_id = ?1),
+                            (SELECT count(*) FROM core_events)
+                     FROM doc_version_tips WHERE version_id = ?1",
+                    [v2.as_bytes()],
+                    |row| {
+                        Ok((
+                            row.get::<_, [u8; 16]>(0)?,
+                            row.get::<_, i64>(1)?,
+                            row.get::<_, i64>(2)?,
+                        ))
+                    },
+                )?)
+            })
+            .unwrap()
+    };
+    let stored_before = stored();
+    let req = restore_req(target, previous, source);
+    let error = ver_restore(&vault, req, 5).unwrap_err();
+    assert_eq!(error.code, "notfound.archived");
+    assert_eq!(history(&vault, target), before);
+    assert_eq!(stored(), stored_before);
+    assert_eq!(count_event(&vault, "doc.saved", req.op_id.0), 0);
 }

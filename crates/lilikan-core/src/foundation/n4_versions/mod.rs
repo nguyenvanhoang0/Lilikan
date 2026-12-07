@@ -19,7 +19,7 @@ use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
 
-use self::storage::{Head, publish_doc_event, read_head};
+use self::storage::{Head, publish_doc_event, read_head, read_main_auto};
 use super::n1_vault::object_registry::create_object;
 use crate::common::{
     UtcMs,
@@ -118,7 +118,7 @@ pub(super) fn find_revision(
 }
 
 /// Ghi mốc mới sau khi bên gọi đã đối chiếu quyền và đầu làm việc trong cùng giao dịch.
-/// Tip đi theo phiên bản đang sửa, còn bản chính chỉ đổi khi bật chọn tự động.
+/// Tip đi theo phiên bản đang sửa. Bản chính tự động còn phụ thuộc cấu hình tại lúc ghi.
 pub(super) fn write_revision(
     tx: &Transaction<'_>,
     current: &Revision,
@@ -148,6 +148,11 @@ fn advance_revision(
     is_content_write: bool,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    let main_version_id = if is_content_write && head.main_auto && read_main_auto(tx, head)? {
+        revision.version_id
+    } else {
+        head.main_version_id
+    };
     insert_revision(tx, revision, is_content_write, now)?;
     let tip_count = tx.execute(
         "UPDATE doc_version_tips SET revision_id = ?4
@@ -163,11 +168,6 @@ fn advance_revision(
         return Err(AppError::new("db.integrity").with_detail("Missing working version tip"));
     }
 
-    let main_version_id = if is_content_write && head.main_auto {
-        revision.version_id
-    } else {
-        head.main_version_id
-    };
     let last_content_write = if is_content_write {
         Some(now)
     } else {

@@ -7,11 +7,14 @@ use uuid::Uuid;
 use crate::common::{
     UtcMs,
     error::AppError,
-    id::{ContextId, DocId, OpId},
+    id::{ContextId, DocId, LibraryId, OpId, StoryId, VolumeId},
 };
 
 use super::{Revision, find_revision};
-use crate::foundation::n1_vault::core_events::{NewCoreEvent, append_core_event};
+use crate::foundation::{
+    n1_vault::core_events::{NewCoreEvent, append_core_event},
+    n6_framework::configuration::{ScopeTarget, read_scope_setting},
+};
 
 pub(super) struct Head {
     pub(super) context_id: ContextId,
@@ -110,6 +113,31 @@ pub(super) fn read_source(
         .ok_or_else(|| AppError::new("notfound.object"))?;
     read_tip(conn, context_id, doc_id, source.version_id)?;
     Ok(source)
+}
+
+/// Đọc chế độ tự động hiệu lực theo vị trí Doc trong giao dịch đang ghi.
+/// Giá trị đã lưu sai kiểu trả `db.integrity`.
+pub(super) fn read_main_auto(tx: &Transaction<'_>, head: &Head) -> Result<bool, AppError> {
+    let (scope, is_library, volume, has_library) = tx.query_row(
+        "SELECT c.scope_id, s.scope_kind = 'library',
+                coalesce(p.volume_id, cp.volume_id),
+                EXISTS(SELECT 1 FROM scopes WHERE scope_kind = 'library')
+         FROM contexts c JOIN scopes s USING (scope_id)
+         LEFT JOIN doc_placements p ON p.context_id = c.context_id AND p.doc_id = ?2
+         LEFT JOIN chapter_docs cd ON cd.context_id = c.context_id AND cd.doc_id = ?2
+         LEFT JOIN chapter_placements cp ON (cp.context_id, cp.chapter_id) = (cd.context_id, cd.chapter_id)
+         WHERE c.context_id = ?1",
+        params![head.context_id.to_bytes(), head.doc_id.to_bytes()],
+        |row| Ok((uuid_at(row, 0)?, row.get::<_, bool>(1)?, optional_uuid_at(row, 2)?, row.get::<_, bool>(3)?)),
+    )?;
+    let target = has_library.then_some(match volume {
+        Some(id) => ScopeTarget::Volume(VolumeId(id)),
+        None if is_library => ScopeTarget::Library(LibraryId(scope)),
+        None => ScopeTarget::Story(StoryId(scope)),
+    });
+    read_scope_setting(tx, target, "ver.main_auto")?
+        .as_bool()
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid ver.main_auto setting"))
 }
 
 pub(super) fn uuid_at(row: &Row<'_>, column: usize) -> Result<Uuid, Error> {

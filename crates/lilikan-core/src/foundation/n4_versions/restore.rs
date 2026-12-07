@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::{
     Revision, advance_revision, find_revision, read_content, read_working_revision,
-    storage::{publish_doc_event, read_head, read_source},
+    storage::{publish_doc_event, read_head, read_source, read_tip},
 };
 use crate::{
     common::{
@@ -67,6 +67,7 @@ pub fn ver_restore(
             });
         }
         let current = read_working_revision(tx, req.context_id, req.doc_id)?;
+        read_tip(tx, req.context_id, req.doc_id, current.version_id)?;
         read_content(tx, &source.content_key)?;
         let is_content_write = current.content_key != source.content_key;
         let revision = Revision {

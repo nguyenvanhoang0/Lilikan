@@ -21,6 +21,7 @@ pub use module::{
     CfgModuleSetReq, CfgModuleSetRes, InheritedChoice, ModuleChange, Selection, cfg_module_set,
 };
 pub use received::receive_story_defaults;
+pub(in crate::foundation) use scope::read_scope_setting;
 pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
 };

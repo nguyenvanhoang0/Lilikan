@@ -232,6 +232,32 @@ pub fn cfg_scope_get(vault: &Vault, req: CfgScopeGetReq) -> Result<CfgScopeGetRe
     })
 }
 
+/// Đọc một thiết lập nghiệp vụ theo các lớp hiệu lực trong giao dịch của bên gọi.
+/// Kho cũ chưa có phạm vi Thư viện dùng mặc định danh mục. Khóa sai trả `internal.bug`.
+pub(in crate::foundation) fn read_scope_setting(
+    conn: &Connection,
+    target: Option<ScopeTarget>,
+    key: &str,
+) -> Result<Value, AppError> {
+    let catalog = catalog()?;
+    let value = if let Some(target) = target {
+        let path = scope_path(conn, target)?;
+        selections_at(conn, catalog, &path, target, None)?
+            .settings
+            .remove(key)
+            .map(|setting| setting.value)
+    } else {
+        catalog
+            .settings
+            .scope
+            .get(key)
+            .map(|setting| setting.default.clone())
+    };
+    value.ok_or_else(|| {
+        AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
+    })
+}
+
 pub(super) fn scope_configuration(
     conn: &Connection,
     catalog: &Catalog,

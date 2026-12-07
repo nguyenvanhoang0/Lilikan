@@ -310,6 +310,61 @@ fn manual_main_survives_other_edits_and_auto_tracks_content_writes() {
     assert_eq!(count_event(&vault, "doc.saved", v3_tip), 1);
 }
 
+// Kiểm A05-Q2: mốc ghi đọc cấu hình trong cùng giao dịch và tôn trọng bản chính tay.
+#[test]
+fn review_a05_reads_effective_main_auto_in_the_save_transaction() {
+    let directory = TestDirectory::new();
+    let vault = directory.open();
+    let editor = Editor::new(directory.open());
+    let target = doc(&editor, context(&vault));
+    let v1 = history(&vault, target).main_version_id;
+    write_text(&editor, target, "Bản thứ nhất");
+    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+        .unwrap()
+        .version_id;
+
+    let save_with_setting = |enabled: bool, text, now| {
+        let mut content = opened(&editor, target).content;
+        content["content"][0]["content"] = serde_json::json!([{ "type": "text", "text": text }]);
+        let blob = ContentBlob::from_content(content).unwrap();
+        let revision = Uuid::new_v4();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+                     SELECT scope_id, 'story', 'ver.main_auto', ?2, ?3
+                     FROM contexts WHERE context_id = ?1
+                     ON CONFLICT (target_id, setting_key) DO UPDATE SET
+                         value = excluded.value, updated_utc_ms = excluded.updated_utc_ms",
+                    params![target.context_id.to_bytes(), enabled.to_string(), now],
+                )?;
+                let current = read_working_revision(tx, target.context_id, target.doc_id)?;
+                write_revision(tx, &current, revision, &blob, "manual", now)
+            })
+            .unwrap();
+        revision
+    };
+
+    let disabled = save_with_setting(false, "Tự động đang tắt ở Truyện", 3);
+    let after = history(&vault, target);
+    assert_eq!(after.working_revision_id, disabled);
+    assert_eq!(after.main_version_id, v1);
+    assert!(after.main_auto);
+    assert_eq!(count_event(&vault, "doc.main_changed", disabled), 0);
+
+    let enabled = save_with_setting(true, "Tự động bật lại ở Truyện", 4);
+    assert_eq!(history(&vault, target).main_version_id, v2);
+    assert_eq!(count_event(&vault, "doc.main_changed", enabled), 1);
+
+    ver_set_main(&vault, main_req(&editor, target, Some(v1)), 5).unwrap();
+    let manual = save_with_setting(true, "Giữ bản chính chọn tay", 6);
+    let after = history(&vault, target);
+    assert_eq!(after.working_revision_id, manual);
+    assert_eq!(after.main_version_id, v1);
+    assert!(!after.main_auto);
+    assert_eq!(count_event(&vault, "doc.main_changed", manual), 0);
+}
+
 // Nghiệm thu P-A05 · MHT-04: đổi đồng hồ và trùng mili giây vẫn chọn lần ghi sau cùng.
 #[test]
 fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
