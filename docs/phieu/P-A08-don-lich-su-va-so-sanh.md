@@ -103,6 +103,23 @@ Ghi trước khi sửa trên `817afd3`, sau rebase lên `e26b68c`. [Duyệt vòn
 - **A08-B7.** Chọn đích ghi từ tip bản chính của Doc và nhánh, ở cả chế độ chọn tay và tự động. Đích này độc lập với phiên bản và revision của điểm cục bộ.
 - **A08-B1/B5/B7.** Sau khi chọn đích, giữ neo trên cùng tip, dò neo từ revision cũ hay phiên bản khác theo `paragraph_id`, hoặc dùng đầu Doc khi thiếu điểm. Kết quả của hai phạm vi Viết tiếp, lần mở và lần lưu với `expected_rev` từ lần mở nhất quán về revision và phiên bản.
 
+### Bảng ca và kết quả vòng 4
+
+Bản viết lại `fe8c907` chọn tip bản chính từ N4 trước khi đọc neo trong N3. Phạm vi không gian chỉ đọc Doc và nhánh để chọn đích, rồi mới đọc vị trí. Lượt lưu xác thực `expected_rev` trên tip còn hiệu lực. Mở Viết tiếp với khóa không gian giữ nguyên đầu làm việc cho tới lượt lưu.
+
+Mỗi ô gọi `ed_resume_get` cho Doc và không gian, `ed_doc_open`, rồi `ed_doc_save` với `expected_rev` từ lần mở. Cả tám ô xác nhận lượt lưu ghi vào bản chính và tip của bản khác giữ nguyên.
+
+| Điểm cục bộ | Chọn tay | Tự động |
+| --- | --- | --- |
+| Trên tip bản chính | Dùng neo tại tip sau đổi bản chính (A08-B1) | Giữ neo tại tip |
+| Trên revision cũ của bản chính | Dò neo trên tip, bật cờ đã dò (A08-B7) | Dò neo trên tip, bật cờ đã dò |
+| Trên phiên bản khác | Dò neo trên tip bản chính, bật cờ đã dò | Dò neo trên tip bản chính, bật cờ đã dò |
+| Thiếu điểm | Mở đầu Doc tại tip bản chính (A08-B5) | Mở đầu Doc tại tip bản chính |
+
+- `cargo test -q -p lilikan-core review_a08_b7_` trên `ea25ea5` đỏ với mốc trên v2 thay cho tip v1 trong ô A08-B7. Sau `fe8c907`, cả tám ô đạt và `cargo test -q -p lilikan-core review_a08_` đạt 9/9 ca.
+- Khi chạy toàn workspace sau rebase, bộ thử ghép N4–N5 của P-C08 trả `conflict.stale` ở bước đổi về v2 vì dùng tip v2 làm `expected_rev` sau khi đầu đã chuyển sang v1. Commit `49f6af6` sửa hai đầu vào của bộ thử để dùng đúng tip hiện hành. Ca chỉ mục, lỗi ghi Index và thử lại đều đạt.
+- Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (319 ca), `git diff --check`, kiểm SQLite/hợp đồng (1.869/211), mọi `tools/check_*.py` (158 mục ranh giới và kiểm mã sinh), 10 ca `tools/test_generated_ts.py`, cùng `pnpm run check`, `pnpm run lint` và `pnpm run format:check`.
+
 ### Câu hỏi cho chủ dự án
 
 A08-Q1 và A08-Q2 đã có quyết định và bộ thử ở vòng 2. Việc dùng chung cách đi cây đoạn thuộc phiếu TL. [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/71#issuecomment-7471127159)
