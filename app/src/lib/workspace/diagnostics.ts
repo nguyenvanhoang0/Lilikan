@@ -20,12 +20,13 @@ export function markReady(commands: DiagCommands, mark: ReadyMark): void {
     .catch(() => undefined);
 }
 
-// Mẫu SD-02 đã có kết quả mà chưa gửi; đường đóng cửa sổ chốt chúng trước khi hủy cửa sổ (17 §5.2, bất biến 5).
-const unsent = new Set<ResumeMeasure>();
+// Mẫu SD-02 đang chờ: đã có kết quả mà chưa gửi, hoặc đã gửi mà chưa có phản hồi. Đường đóng cửa sổ chốt và
+// chờ chúng trước khi hủy cửa sổ (17 §5.2, bất biến 5).
+const pending = new Set<ResumeMeasure>();
 
-// Gửi mọi mẫu đang chờ (chưa có hành động có ích thì `first_useful_ms` trống) và chờ kết quả.
+// Gửi mọi mẫu chưa gửi (chưa có hành động có ích thì `first_useful_ms` trống) và chờ phản hồi của mọi mẫu.
 export async function sendPendingMeasures(): Promise<void> {
-  await Promise.all([...unsent].map((measure) => measure.send()));
+  await Promise.all([...pending].map((measure) => measure.send()));
 }
 
 // Một lượt Viết tiếp (SD-02). Mốc yêu cầu theo UTC, các mốc sau là thời lượng đơn điệu tính từ yêu cầu (MHT-04).
@@ -39,7 +40,8 @@ export class ResumeMeasure {
   #result: ResumeResult | null = null;
   #editableMs: number | null = null;
   #firstUsefulMs: number | null = null;
-  #sent = false;
+  // Lượt gửi mẫu, giữ tới khi có phản hồi; gọi lại `send` trả cùng Promise.
+  #delivery: Promise<void> | null = null;
 
   constructor(commands: DiagCommands, entry: "automatic" | "manual") {
     this.#commands = commands;
@@ -52,7 +54,7 @@ export class ResumeMeasure {
     this.#result = result;
     if (editable) {
       this.#editableMs = this.#elapsed();
-      unsent.add(this);
+      pending.add(this);
     } else {
       void this.send();
     }
@@ -66,11 +68,11 @@ export class ResumeMeasure {
   }
 
   // Gửi mẫu đúng một lần; chưa có hành động có ích (rời Doc, đóng app) thì `first_useful_ms` trống.
-  async send(): Promise<void> {
-    if (this.#sent || this.#result === null) return;
-    this.#sent = true;
-    unsent.delete(this);
-    await this.#commands
+  send(): Promise<void> {
+    if (this.#delivery !== null) return this.#delivery;
+    if (this.#result === null) return Promise.resolve();
+    pending.add(this);
+    this.#delivery = this.#commands
       .cfgDiagMark({
         op_id: this.#opId,
         observation: {
@@ -82,7 +84,14 @@ export class ResumeMeasure {
           result: this.#result,
         },
       })
-      .catch(() => undefined);
+      .then(
+        () => undefined,
+        () => undefined,
+      )
+      .finally(() => {
+        pending.delete(this);
+      });
+    return this.#delivery;
   }
 
   #elapsed(): number {

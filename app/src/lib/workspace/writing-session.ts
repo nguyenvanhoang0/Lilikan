@@ -4,7 +4,10 @@
 //   2. lưu lỗi (kể cả lỗi có thể thử): hủy việc rời Doc, mở lại vùng viết, giữ phần đang sửa, báo lỗi;
 //   3. vị trí ghi vào điểm lấy cùng lúc với bản nội dung gửi lưu;
 //   4. điểm cấp Doc ghi khi kết phiên; điểm cấp không gian chỉ khi phiên có lần sửa đã ghi bền;
-//   5. lượt ghi điểm chưa có kết quả gửi lại cùng `op_id`; đóng cửa sổ chờ cả mẫu SD-02 đang chờ.
+//   5. lượt ghi điểm chưa có kết quả gửi lại cùng `op_id`; đóng cửa sổ chờ cả mẫu SD-02 đang chờ (kể cả mẫu đã
+//      gửi mà chưa có phản hồi);
+//   6. ghi điểm một nguồn: chỉ từ kết quả thành công mà vòng lưu đã chấp nhận, kèm neo chụp lúc gửi lượt đó;
+//      điểm cấp không gian chỉ khi revision thật sự đổi.
 import { newOpId, type WritingCommands } from "../bridge/commands";
 import type { AppError } from "../types/gen/AppError";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -50,6 +53,8 @@ export interface WritingSessionOptions {
 let activeSession: WritingSession | null = null;
 // Phiên đã làm hủy một lần đóng cửa sổ vì lưu lỗi.
 let closeRefusedBy: WritingSession | null = null;
+// Yêu cầu đóng đang xử lý; yêu cầu chồng lên nhận cùng Promise.
+let closing: Promise<boolean> | null = null;
 
 // Cổng kết phiên cho đổi Chương và rời trang. Không có phiên thì qua ngay; `false` là phải ở lại Doc.
 export function endActiveSession(): Promise<boolean> {
@@ -58,7 +63,14 @@ export function endActiveSession(): Promise<boolean> {
 
 // Yêu cầu đóng cửa sổ: qua cổng kết phiên rồi chốt mẫu SD-02 đang chờ. `true` là được hủy cửa sổ. Lần đóng
 // trước đã bị hủy vì lưu lỗi và phần đang sửa vẫn chưa lưu được thì hỏi tác giả thay vì chốt lại.
-export async function requestWindowClose(): Promise<boolean> {
+export function requestWindowClose(): Promise<boolean> {
+  closing ??= closeWindow().finally(() => {
+    closing = null;
+  });
+  return closing;
+}
+
+async function closeWindow(): Promise<boolean> {
   const session = activeSession;
   if (session !== null && closeRefusedBy === session && session.hasUnsaved) {
     session.askToDiscard();
@@ -84,6 +96,8 @@ export class WritingSession {
   readonly #autosave: Autosave;
   // Vị trí lấy cùng bản nội dung của từng yêu cầu lưu; lượt gửi lại giữ vị trí của lượt đầu.
   readonly #sentCarets = new Map<OpId, Caret | null>();
+  // Revision bền sau cùng mà vòng lưu đã chấp nhận.
+  #revision: string;
   // Ghi điểm theo thứ tự lưu, để điểm sau cùng không bị lượt cũ đè.
   #resumeChain: Promise<void> = Promise.resolve();
   // Phiên đã có lần sửa ghi bền: được ghi điểm cấp không gian.
@@ -92,12 +106,16 @@ export class WritingSession {
 
   constructor(options: WritingSessionOptions) {
     this.#options = options;
+    this.#revision = options.opened.revision_id;
     this.#autosave = new Autosave({
       target: options.target,
       paneId: MAIN_PANE_ID,
       revision: options.opened.revision_id,
       save: (req) => this.#save(req),
-      onSaved: () => options.onSaved?.(),
+      onSaved: (revision, req) => {
+        this.#saved(revision, req.op_id);
+        options.onSaved?.();
+      },
       onError: options.onError,
     });
   }
@@ -146,20 +164,25 @@ export class WritingSession {
     return true;
   }
 
+  // Chụp neo lúc gửi lần đầu của mỗi yêu cầu, cùng bản nội dung của nó.
   #save(req: Parameters<SessionCommands["edDocSave"]>[0]) {
     if (!this.#sentCarets.has(req.op_id)) {
       this.#sentCarets.set(req.op_id, this.#options.readCaret());
     }
-    const caret = this.#sentCarets.get(req.op_id) ?? null;
-    return this.#options.commands.edDocSave(req).then((res) => {
-      this.#sentCarets.delete(req.op_id);
-      this.#durableEdit = true;
-      // Lượt chốt tự ghi điểm sau khi có kết quả; lượt tự lưu ghi ngay để điểm luôn theo revision bền.
-      if (this.#ending === null) {
-        void this.#recordResume(res.revision_id, caret, false);
-      }
-      return res;
-    });
+    return this.#options.commands.edDocSave(req);
+  }
+
+  // Kết quả đã được vòng lưu chấp nhận (mỗi yêu cầu đúng một lần). Lưu không đổi nội dung trả lại revision cũ:
+  // không phải lần sửa bền.
+  #saved(revision: string, opId: OpId): void {
+    const caret = this.#sentCarets.get(opId) ?? null;
+    this.#sentCarets.delete(opId);
+    if (revision !== this.#revision) this.#durableEdit = true;
+    this.#revision = revision;
+    // Lượt chốt tự ghi điểm sau khi có kết quả; lượt tự lưu có sửa bền ghi ngay để điểm luôn theo revision bền.
+    if (this.#ending === null && this.#durableEdit) {
+      void this.#recordResume(revision, caret, false);
+    }
   }
 
   #recordResume(

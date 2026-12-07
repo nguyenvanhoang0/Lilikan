@@ -1,13 +1,14 @@
 // Bộ thử phiên viết (phiếu P-B10): cổng kết phiên theo 17 §5.2 (khóa vùng viết, chốt `session_end` và chờ kết
 // quả; lỗi thì mở lại và giữ chữ), điểm Viết tiếp cho Doc và không gian, đường đóng cửa sổ, đối chiếu SD-02.
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { after, before, mock, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
 let server;
 let session;
 let diagnostics;
+let runtime;
 
 before(async () => {
   server = await createServer({
@@ -17,6 +18,7 @@ before(async () => {
   });
   session = await server.ssrLoadModule("/src/lib/workspace/writing-session.ts");
   diagnostics = await server.ssrLoadModule("/src/lib/workspace/diagnostics.ts");
+  runtime = await server.ssrLoadModule("/src/lib/bridge/runtime.ts");
 });
 
 after(() => server.close());
@@ -234,6 +236,144 @@ test("closing after a failed save keeps the window; the next request asks to dis
   assert.equal(asked, 1);
   assert.equal(saves.length, 1);
   writing.dispose();
+});
+
+// Chờ hết việc đang xếp (Promise, setImmediate không bị giả lập), dùng khi `setTimeout` bị giả lập.
+async function settle() {
+  for (let round = 0; round < 20; round += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}
+
+test("a late duplicate success of an earlier save does not move the resume point back", async (t) => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  const { points, commands } = recordingCommands();
+  let releaseFirst = () => undefined;
+  let call = 0;
+  commands.edDocSave = (req) => {
+    call += 1;
+    if (call === 1) {
+      return new Promise((resolve) => {
+        releaseFirst = () => resolve({ revision_id: "rA" });
+      });
+    }
+    return Promise.resolve({ revision_id: call === 2 ? "rA" : "rB" });
+  };
+  let caret = { paragraph_id: "p1", offset: 3 };
+  const { writing } = open(commands, { readCaret: () => caret });
+  writing.change(content("abc"));
+  mock.timers.tick(1500);
+  await settle();
+  // Quá hạn chờ: gửi lại cùng `op_id`, lượt gửi lại thành công trước.
+  mock.timers.tick(15000);
+  await settle();
+  caret = { paragraph_id: "p1", offset: 6 };
+  writing.change(content("abcdef"));
+  mock.timers.tick(1500);
+  await settle();
+  // Phản hồi đầu của lượt A về muộn, sau lượt B (R2-01).
+  releaseFirst();
+  await settle();
+  const spaces = points.filter((req) => req.scope.kind === "space");
+  assert.deepEqual(
+    spaces.map((req) => [req.point.revision_id, req.point.caret.offset]),
+    [
+      ["rA", 3],
+      ["rB", 6],
+    ],
+  );
+  writing.dispose();
+});
+
+test("a save that keeps the revision is not a durable edit", async () => {
+  const { log, commands } = recordingCommands();
+  // Nội dung không đổi: lõi trả lại `expected_rev` (R2-02).
+  commands.edDocSave = (req) => {
+    log.push("save");
+    return Promise.resolve({ revision_id: req.expected_rev });
+  };
+  const { writing } = open(commands);
+  writing.change(content(""));
+  assert.equal(await writing.end(), true);
+  assert.deepEqual(log, ["save", "point:doc"]);
+});
+
+test("closing waits for an SD-02 sample already sent and still in flight", async () => {
+  const { commands } = recordingCommands();
+  let releaseMark = () => undefined;
+  commands.cfgDiagMark = () =>
+    new Promise((resolve) => {
+      releaseMark = () => resolve({ accepted: true });
+    });
+  const measure = new diagnostics.ResumeMeasure(commands, "automatic");
+  measure.settle("right_doc_right_position", true);
+  measure.useful();
+  open(commands);
+  let closed = null;
+  const first = session.requestWindowClose();
+  // Hai yêu cầu đóng chồng nhau chờ cùng một Promise (R2-03).
+  assert.equal(session.requestWindowClose(), first);
+  void first.then((value) => {
+    closed = value;
+  });
+  await tick();
+  assert.equal(closed, null);
+  releaseMark();
+  assert.equal(await first, true);
+});
+
+test("the window close event goes through the gate: kept on error, confirm next, destroyed after success", async () => {
+  // Bridge Tauri mô phỏng: ghi lệnh IPC, giữ callback của sự kiện đóng cửa sổ.
+  const ipc = [];
+  const callbacks = [];
+  globalThis.window = globalThis;
+  globalThis.__TAURI_INTERNALS__ = {
+    metadata: {
+      currentWindow: { label: "main" },
+      currentWebview: { windowLabel: "main", label: "main" },
+    },
+    transformCallback: (callback) => callbacks.push(callback) - 1,
+    invoke: (command) => {
+      ipc.push(command);
+      return Promise.resolve(0);
+    },
+  };
+  await runtime.onWindowCloseRequested(session.requestWindowClose);
+  const closeRequested = () =>
+    callbacks[0]({ event: "tauri://close-requested", id: 0, payload: null });
+
+  const recorder = recordingCommands();
+  recorder.fail.save.push(busy);
+  let asked = 0;
+  const { writing, editable } = open(recorder.commands, {
+    onCloseBlocked: () => {
+      asked += 1;
+    },
+  });
+  writing.change(content("chưa lưu"));
+  await closeRequested();
+  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  assert.deepEqual(editable, [false, true]);
+  await closeRequested();
+  assert.equal(asked, 1);
+  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  writing.dispose();
+
+  // IPC chậm: cửa sổ chỉ bị hủy sau khi lượt chốt có kết quả.
+  const slow = recordingCommands();
+  slow.holdSave();
+  const second = open(slow.commands);
+  second.writing.change(content("chậm"));
+  const pending = closeRequested();
+  await tick();
+  assert.deepEqual(second.editable, [false]);
+  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  slow.held[0]();
+  await pending;
+  assert.deepEqual(ipc, ["plugin:event|listen", "plugin:window|destroy"]);
+  delete globalThis.__TAURI_INTERNALS__;
+  delete globalThis.window;
 });
 
 test("startup without a space point reports missing_context once", async () => {

@@ -120,7 +120,7 @@
   }
 
   // Điểm Viết tiếp cấp không gian: có điểm thì vào Studio, đọc được mà không có điểm thì ở Thư viện, đọc lỗi thì
-  // hiện lỗi kèm thử lại (17 §5.2, bất biến 5).
+  // hiện lỗi kèm nút đọc lại với mọi mã lỗi (17 §5.2, bất biến 5).
   async function resumeAtStartup() {
     phase = "opening";
     startError = null;
@@ -177,8 +177,16 @@
 {:else if phase === "opening"}
   <main class="gate"><LoadingState /></main>
 {:else if phase === "resume_failed"}
+  <!-- Đọc lại không phụ thuộc cờ `retry` (cờ đó dành cho gửi lại mutation): đọc điểm không phải mutation. -->
   <main class="gate">
-    <ErrorState error={startError} onretry={() => void resumeAtStartup()} />
+    <ErrorState error={startError} />
+    <div>
+      <Button
+        variant="primary"
+        label={t("shell.startup.read_again")}
+        onclick={() => void resumeAtStartup()}
+      />
+    </div>
   </main>
 {:else if phase === "closed" || phase === "failed"}
   <main class="gate">

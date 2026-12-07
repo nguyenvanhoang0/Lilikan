@@ -25,7 +25,8 @@ export interface AutosaveOptions {
   // Mốc làm việc lúc mở Doc; mỗi lần lưu xong thành `expected_rev` của lần kế.
   readonly revision: string;
   readonly save: SaveDoc;
-  readonly onSaved?: (revision: string) => void;
+  // Kết quả thành công đã được vòng lưu chấp nhận (phản hồi trùng cùng `op_id` đã bị loại), kèm yêu cầu của nó.
+  readonly onSaved?: (revision: string, req: EdDocSaveReq) => void;
   readonly onError?: (error: AppError) => void;
 }
 
@@ -233,6 +234,6 @@ export class Autosave {
     this.#pending = null;
     pending.settle(res);
     this.#revision = res.revision_id;
-    this.#options.onSaved?.(res.revision_id);
+    this.#options.onSaved?.(res.revision_id, pending.req);
   }
 }

@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
 //   B10-5 lưu lỗi có thể thử: hủy việc rời Doc, mở lại vùng viết, giữ chữ, hiện lỗi (C1);
 //   B10-6 phiên chỉ xem không đổi đích Viết tiếp cấp không gian (C3);
 //   B10-7 vị trí trong điểm Viết tiếp thuộc revision đã lưu (C4);
-//   B10-8 đọc điểm lỗi lúc khởi động thì hiện lỗi kèm thử lại (C5);
+//   B10-8 đọc điểm lỗi lúc khởi động (mọi mã) thì hiện lỗi kèm nút đọc lại (C5, R2-04);
 //   B10-9 ghi điểm lỗi có thể thử thì gửi lại cùng `op_id` (C5).
 // Đường đóng cửa sổ (C1, C7, C8) chỉ có trong Tauri: kiểm ở writing-session.test.js.
 const SAMPLE_KEY = "lilikan.sample";
@@ -309,12 +309,13 @@ test("B10-8 a failed startup read shows the error with retry", async ({
 
   await page.evaluate(
     ([key, faults]) => sessionStorage.setItem(key, JSON.stringify(faults)),
-    [FAULTS_KEY, [{ command: "edResumeGet", code: "db.busy" }]],
+    // Lỗi IPC chuẩn hóa thành `internal.bug` (`retry = false`): đọc lại vẫn được, vì đọc không phải mutation (R2-04).
+    [FAULTS_KEY, [{ command: "edResumeGet", code: "internal.bug" }]],
   );
   await page.goto("/");
-  await expect(page.getByText("Kho đang bận")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Đọc lại" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Thư viện" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Thử lại" }).click();
+  await page.getByRole("button", { name: "Đọc lại" }).click();
   await expect(editor(page)).toHaveText("Có điểm");
   expect(page.url()).toBe(studioUrl);
 });

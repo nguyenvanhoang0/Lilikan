@@ -12,6 +12,7 @@
   "shell.startup.closed_description": "Chọn thư mục kho để bắt đầu viết.",
   "shell.startup.closed_title": "Chưa mở kho",
   "shell.startup.open_vault": "Mở kho",
+  "shell.startup.read_again": "Đọc lại",
   "shell.vault_status.title": "Lilikan",
   "shell.vault_status.description": "Kiểm tra lệnh mẫu",
   "shell.vault_status.invoke": "Gọi lệnh mẫu",
