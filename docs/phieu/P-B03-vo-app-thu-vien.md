@@ -47,7 +47,7 @@ Không nối lõi thật.
 
 ## Bàn giao
 
-- **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B03-vo-app-thu-vien`. Commit mã `3ce0273`.
+- **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B03-vo-app-thu-vien`. Commit mã `793503f`.
 - **Lượt duyệt trên bản nháp** (`166243a`, 06/12) không tính là vòng 1 (quyết định của chủ dự án). Bốn mục B03-1..4 đã làm:
 
 | Mục | Đã làm | Bộ thử chứng minh |
@@ -57,7 +57,7 @@ Không nối lõi thật.
 | B03-3 | `StoryPage.svelte` (bìa, tên, thể loại, tổng Quyển · Chương · chữ, Chương ngoài Quyển, Quyển mở sẵn bằng `details open`), `VolumePage.svelte`, `ChapterList.svelte`; đang tải, rỗng, lỗi, không thấy, cửa sổ 760 px; `null` hiện "Chưa có số chữ", 0 hiện "0 chữ" (D01-1) | › B03-3 (4 ca) |
 | B03-4 | 22 khóa `loi.<code>` viết cho tác giả; `ErrorState` dùng đường mặc định, nơi gọi vẫn ghi đè bằng `message` | `app/src/app/error-messages.test.js` (3 ca, chạy bằng `node --test`) |
 
-- **Duyệt vòng 1** (`2216b52`, 06/12): ba mục Chặn và một mục Nên sửa, sửa ở `72396e7`.
+- **Duyệt vòng 1** (`2216b52`, 06/12): ba mục Chặn và một mục Nên sửa, sửa ở `8c1bf97`.
 
 | Mục | Bất biến (mỗi bất biến một ca trong `tests/library.spec.js`) | Đã sửa |
 |---|---|---|
@@ -68,7 +68,7 @@ Không nối lõi thật.
 
   - Ca đỏ trước khi sửa: `library.spec.js` (18 ca) trên `2216b52` cho **11 failed, 7 passed**. Bảy ca đạt là sáu ca B03-1..3 cũ và ca toast `db.busy`, là hành vi đúng cần giữ. Sau khi sửa: 18/18.
   - Ảnh chụp cập nhật, thêm `thu-vien-loi-hop-thoai.png` (lỗi mức hộp thoại) và `thu-vien-1000.png` (kiểu Phẳng, thanh có nhãn).
-- **Duyệt vòng 2** (`a503959`, 06/12): hai mục Chặn sửa chưa đúng và một mục Nên sửa, sửa ở `614cb42`. Nhánh rebase lên `main` `3f7cdfe` trước khi sửa (không xung đột), nên các commit trước đổi mã: vòng nháp `3ce0273`, vòng 1 `72396e7`.
+- **Duyệt vòng 2** (`a503959`, 06/12): hai mục Chặn sửa chưa đúng và một mục Nên sửa, sửa ở `c395223`. Mã commit ghi theo nhánh sau lần rebase lên `7a2457e` ở vòng 3.
 
 | Mục | Bất biến (mỗi bất biến một ca trong `tests/library.spec.js`) | Đã sửa |
 |---|---|---|
@@ -76,14 +76,24 @@ Không nối lõi thật.
 | B03-R2 · vùng bấm thanh Gọn | Thanh Gọn rộng 56 px, mỗi mục 40 × 40 px, bấm cách mép trái 44 px vẫn trúng mục (ca `B03-R2 compact navbar at 839/760 px…`) | `Navbar.svelte` dưới 840 px: `--rail-compact-target` = 32 + 8 px, thanh = 40 + 2 × 8 px (L3 §2, A1 quyết định 18) |
 | Nên sửa · focus rơi về BODY | Đóng hộp thoại tự mở khi phần tử mở nó đã rời trang thì focus về đích trên trang lỗi (ca `dialog error falls back…`) | `LoadError` nhận `focusFallback`: liên kết quay lại ở Truyện, Quyển; tiêu đề `tabindex="-1"` ở Kệ |
 
-  - Ca đỏ trước khi sửa: `library.spec.js` (22 ca) trên `1c4076b` cho **4 failed, 18 passed**: thẻ ra ngoài khung; thanh 48 px thay vì 56 (hai ca); focus `inactive`. Sau khi sửa: 22/22.
+  - Ca đỏ trước khi sửa: `library.spec.js` (22 ca) trên `72db934` cho **4 failed, 18 passed**: thẻ ra ngoài khung; thanh 48 px thay vì 56 (hai ca); focus `inactive`. Sau khi sửa: 22/22.
+- **Duyệt vòng 3** (`3f2fcab`, 07/12): B03-R1, B03-R2 đạt; hai mục Chặn mới (B03-R4, B03-R5) và một mục Nên sửa, sửa ở `9e564f3`. Người duyệt ghi Dừng vá; chủ dự án chốt hướng 07/12 (Xử lý duyệt đợt 4 mục 5, PR #66): vòng 4 sửa theo **hai bất biến của vỏ** (Tổng hợp quyết định XII), là vòng cuối. Trước khi sửa, nhánh rebase lên `main` `7a2457e`; xung đột ở `docs/phieu/README.md` giữ câu chữ của `main`, chỉ áp lại dòng P-B03.
+
+| Mục | Bất biến | Đã sửa |
+|---|---|---|
+| B03-R4 · bộ chọn chưa dùng cỡ đã chốt | Bất biến vỏ 1: bộ chọn luôn đúng tập {12, 24, 48}, mặc định 24 từ `lib.page_size` qua adapter (ca `B03-R4 page size choices…`: chọn 12, 48 rồi quay lại 24, kiểm tập lựa chọn sau mỗi lần). Ca B03-2 và B03-R1 vòng 1 đổi sang 12 mục | `page-size.ts`: `PAGE_SIZE_CHOICES = [12, 24, 48]`, bỏ việc ghép cỡ mặc định vào lựa chọn |
+| B03-R5 · thanh có nhãn cao 32 px | Bất biến vỏ 2: mọi mục điều hướng có vùng bấm ít nhất 40 × 40 px ở mọi cỡ (ca `B03-R5 … at 760/839/840/1280 px`: đo `getBoundingClientRect()` từng mục, bấm ở trung điểm mép dưới và mép trái vùng 40 px quanh tâm mục Thư viện) | `Navbar.svelte`: token `--rail-target` (32 + 8 px) làm `min-inline-size`, `min-block-size` của mọi mục; thanh Gọn dùng cùng token |
+| Nên sửa · focus dự phòng kiểm quá sớm | Đóng hộp thoại tự mở khi phần tử mở nó đã rời trang thì focus về đích trên trang lỗi; focus đã hợp lệ thì giữ | `LoadError.svelte`: bắt `close` ở pha capture trên vỏ bọc `display: contents`, kiểm sau khi mọi trình xử lý của lượt đóng chạy xong |
+
+  - Ca đỏ trước khi sửa: `library.spec.js` (27 ca) trên `dfd691a` cho **5 failed, 22 passed**: B03-2, B03-R1 vòng 1, B03-R4 (cỡ cũ) và B03-R5 ở 840, 1.280 px. Ở 760 và 839 px vùng bấm đã đạt từ vòng 2. Sau khi sửa: 27/27.
+  - Mục Nên sửa chỉ tái hiện trên Chromium hệ thống 156 của người duyệt; Chromium của phiên (bản Playwright cài sẵn) không tái hiện được nên không có ca đỏ. Ca `dialog error falls back…` chạy lặp 20 lượt đều đạt.
 - **Ca đỏ trước khi sửa, vòng nháp** (phien-code.md §6):
   - B03-1..3: `tests/library.spec.js` chạy trên mã trước khi sửa (giữ bộ thử, cất mã mới): **6 failed** (không thấy thanh điều hướng, Kệ, Dropdown, trang Truyện, trạng thái rỗng/lỗi). Sau khi sửa: 6 passed.
   - B03-4: `node --test src/app/error-messages.test.js` trên `vi.json` cũ: `not ok 1 - every generated error code has an author-facing message` (thiếu 19 khóa). Sau khi sửa: 3/3 đạt.
-- **Kiểm đã chạy** (ở `614cb42`; vòng nháp và vòng 1 cũng đạt):
+- **Kiểm đã chạy** (ở `9e564f3`; các vòng trước cũng đạt):
   - `cargo fmt --check`: đạt. `cargo clippy` và `cargo test` chạy cho `lilikan-core` (đạt, 234 bộ thử); máy phiên thiếu thư viện GTK nên không dựng được `src-tauri`. PR không đổi mã Rust; CI chạy đủ workspace.
   - `kiem_tra.py`: Đạt 1866 · Lỗi 0. `kiem_hop_dong.py`: Đạt 211 · Lỗi 0. `check_boundaries.py`: Đạt 140 · Lỗi 0. `check_generated_ts.py`: khớp.
-  - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 106/106.
+  - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 111/111.
 - **Chạm ngoài phạm vi phiếu** (ghi lý do theo AGENTS.md):
   - `vi.json`: ngoài khối `loi.*` thêm khối `library.*` và `shell.nav.*`, `shell.not_found.*`, vì Nghiệm thu yêu cầu mọi chữ qua `t()`.
   - `app/tests/`: thêm `library.spec.js`; `vault.spec.js` mở `#/vault-status` (màn thử P-B01 dời khỏi `/` để vỏ chiếm đường gốc) và cùng `basic.spec.js` đổi câu mong đợi theo câu `loi.*` mới.
@@ -94,7 +104,7 @@ Không nối lõi thật.
   - Ca chập chờn `catalog.spec.js` đã được P-B08 (#53) cô lập; phiên này chạy lại cả bộ Playwright đạt 90/90.
 - **Câu hỏi cho chủ dự án**
   1. Phiếu chưa có mục **Miền hỗ trợ**. Đề xuất: MHT-01 cho số trang, cỡ trang và số liệu; MHT-03 cho trạng thái lỗi; ba chủ đề, bàn phím và cửa sổ hẹp như P-B06. Ghi vào phiếu là việc của chủ dự án hoặc phiếu TL.
-  2. Cận dưới cửa sổ hẹp cho vỏ: bộ thử dùng 760 px như P-B07 (L3 đổi bố cục dưới 840 px). Có cần bề rộng nhỏ hơn?
-  3. Cỡ trang: 16 §3 ghi 10/20/50, danh mục chốt mặc định `lib.page_size` = 24. Mã lấy cỡ mặc định từ adapter và thêm vào lựa chọn, nên lần tải đầu có 10/20/24/50; chọn cỡ khác thì 24 rời danh sách. Người duyệt vòng 1 hỏi cùng ý: 24 là giá trị khởi tạo kèm cách trở về mặc định, hay là cỡ chọn thứ tư luôn có mặt? Chưa đổi mã, chờ quyết định.
+  2. Cận dưới cửa sổ hẹp (đã chốt): chủ dự án chọn 760 px, không thêm mốc hẹp hơn (06/12).
+  3. Cỡ trang (đã chốt): chủ dự án chọn 12/24/48, mặc định 24 theo `lib.page_size`; đã áp ở vòng 3 (B03-R4).
 - **Phiếu kế**: P-B05.
 - **Hạn mức đã dùng**: không đo được trong phiên.
