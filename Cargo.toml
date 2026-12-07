@@ -15,6 +15,7 @@ ts-rs = { version = "12", features = ["uuid-impl", "serde-json-impl", "no-serde-
 thiserror = "2"
 tauri = "~2.11.6"
 tauri-build = "2"
+tauri-plugin-dialog = "2"
 include_dir = "0.7"
 rusqlite = { version = "0.39", features = ["bundled"] }
 sha2 = "0.10"
@@ -24,6 +25,7 @@ zstd = "0.13"
 unicode-general-category = "1.1"
 unicode-normalization = "0.1"
 fs2 = "0.4"
+tempfile = "3"
 
 # Quy ước mã (docs/quy-trinh/quy-uoc-ma.md §3): không unwrap/expect/panic ngoài bộ thử, không unsafe.
 # Crate nào cũng khai `[lints] workspace = true`. Ngoại lệ trong bộ thử ở clippy.toml.

@@ -1,15 +1,103 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod diagnostics;
+mod editor;
+mod library;
+mod state;
+#[cfg(test)]
+mod tests;
 mod vault;
 
-use lilikan_core::common::error::AppError;
+use std::{num::NonZeroUsize, time::Instant};
+
+use lilikan_core::{
+    common::error::AppError,
+    foundation::n6_framework::diagnostics::{Recorder, RunKind},
+};
+use tauri::{Manager, RunEvent};
+use tauri_plugin_dialog::DialogExt;
+
+use crate::state::AppState;
+
+const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
+
+/// Sức chứa hàng đợi của bộ ghi chẩn đoán theo `[chan_doan] hang_doi_chan_doan` (B05-Q2).
+/// Tệp tham số được nhúng lúc biên dịch; thiếu hoặc sai khóa trả `internal.bug`.
+fn diagnostics_queue_capacity() -> Result<NonZeroUsize, AppError> {
+    let defaults: toml::Table = DEFAULTS.parse().map_err(|error: toml::de::Error| {
+        AppError::new("internal.bug").with_detail(error.to_string())
+    })?;
+    defaults
+        .get("chan_doan")
+        .and_then(|section| section.get("hang_doi_chan_doan"))
+        .and_then(|entry| entry.get("gia_tri"))
+        .and_then(toml::Value::as_integer)
+        .and_then(|value| usize::try_from(value).ok())
+        .and_then(NonZeroUsize::new)
+        .ok_or_else(|| {
+            AppError::new("internal.bug")
+                .with_detail("tham_so_mac_dinh.toml: invalid [chan_doan] hang_doi_chan_doan")
+        })
+}
 
 fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
-    builder.invoke_handler(tauri::generate_handler![vault::vault_status])
+    builder.invoke_handler(tauri::generate_handler![
+        vault::vault_open,
+        vault::vault_status,
+        library::lib_shelf_list,
+        library::lib_story_create,
+        library::lib_story_get,
+        library::lib_volume_create,
+        library::lib_volume_delete,
+        library::lib_chapter_create,
+        library::lib_chapter_list,
+        library::lib_chapter_move,
+        editor::ed_doc_open,
+        editor::ed_doc_save,
+        editor::ed_resume_get,
+        editor::ed_resume_set,
+        diagnostics::cfg_diag_mark,
+    ])
 }
 
 fn main() -> Result<(), AppError> {
-    register_commands(tauri::Builder::default())
-        .run(tauri::generate_context!())
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+    // Mốc đơn điệu của HP-01 lấy sớm nhất có thể trong tiến trình.
+    let started = Instant::now();
+    let app = register_commands(tauri::Builder::default().plugin(tauri_plugin_dialog::init()))
+        .setup(move |app| {
+            // Bản làm việc và tệp theo máy cùng nằm trong vùng dữ liệu cục bộ của ứng dụng (B05-Q1).
+            let directory = app.path().app_local_data_dir()?;
+            // Còn lại: B05-Q3, chưa có khóa thiết lập bật tắt chẩn đoán; bản v0 luôn ghi trên máy.
+            // Không đọc được tham số thì chạy không có bộ ghi: chẩn đoán không chặn luồng viết.
+            let recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
+                Recorder::start(
+                    &directory,
+                    started,
+                    true,
+                    RunKind::Cold,
+                    env!("CARGO_PKG_VERSION"),
+                    capacity,
+                )
+            });
+            let handle = app.handle().clone();
+            let pick_folder = Box::new(move || {
+                handle
+                    .dialog()
+                    .file()
+                    .blocking_pick_folder()
+                    .and_then(|folder| folder.into_path().ok())
+            });
+            app.manage(AppState::new(directory, pick_folder, recorder));
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+    app.run(|handle, event| {
+        if let RunEvent::Exit = event
+            && let Some(state) = handle.try_state::<AppState>()
+        {
+            state.finish_recorder();
+        }
+    });
+    Ok(())
 }

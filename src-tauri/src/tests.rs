@@ -1,0 +1,664 @@
+//! Bộ thử tích hợp adapter thật trên kho tạm, gọi lệnh qua IPC giả của Tauri.
+
+use std::{
+    num::NonZeroUsize,
+    path::{Path, PathBuf},
+    time::Instant,
+};
+
+use lilikan_core::foundation::{
+    n1_vault::storage::Vault,
+    n6_framework::diagnostics::{Recorder, RunKind},
+};
+use serde_json::{Value, json};
+use tauri::ipc::{CallbackFn, InvokeBody};
+use tauri::test::{
+    INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context, noop_assets,
+};
+use tauri::webview::InvokeRequest;
+use tauri::{Manager, WebviewWindow};
+use uuid::Uuid;
+
+use crate::{register_commands, state::AppState};
+
+const WORKSPACE_KEY: &str = "main";
+const PANE_ID: &str = "main";
+
+struct Harness {
+    _app: tauri::App<MockRuntime>,
+    webview: WebviewWindow<MockRuntime>,
+}
+
+impl Harness {
+    fn start(state: AppState) -> Self {
+        let app = register_commands(mock_builder())
+            .build(mock_context(noop_assets()))
+            .unwrap();
+        app.manage(state);
+        let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
+        Self { _app: app, webview }
+    }
+
+    fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
+        Self::start(AppState::new(
+            workspace.to_path_buf(),
+            Box::new(move || picked.clone()),
+            None,
+        ))
+    }
+
+    fn invoke(&self, cmd: &str, req: Value) -> Result<Value, Value> {
+        get_ipc_response(
+            &self.webview,
+            InvokeRequest {
+                cmd: cmd.into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: if cfg!(windows) {
+                    "http://tauri.localhost"
+                } else {
+                    "tauri://localhost"
+                }
+                .parse()
+                .unwrap(),
+                body: InvokeBody::Json(json!({ "req": req })),
+                headers: Default::default(),
+                invoke_key: INVOKE_KEY.into(),
+            },
+        )
+        .map(|response| response.deserialize().unwrap())
+    }
+
+    fn call(&self, cmd: &str, req: Value) -> Value {
+        self.invoke(cmd, req)
+            .unwrap_or_else(|error| panic!("{cmd} failed: {error}"))
+    }
+
+    fn open_vault(&self) -> Value {
+        self.call(
+            "vault_open",
+            json!({ "op_id": Uuid::new_v4(), "vault_folder": null }),
+        )
+    }
+}
+
+fn op() -> String {
+    Uuid::new_v4().to_string()
+}
+
+// Số revision bền của Doc, đọc thẳng từ bản làm việc của kho.
+fn revision_count(data: &Path, vault_id: &Value, doc_id: &Value) -> i64 {
+    let path = data
+        .join("vaults")
+        .join(vault_id.as_str().unwrap())
+        .join("workspace.sqlite3");
+    let conn =
+        rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let doc_id: Uuid = serde_json::from_value(doc_id.clone()).unwrap();
+    conn.query_row(
+        "SELECT COUNT(*) FROM doc_revisions WHERE doc_id = ?1",
+        [doc_id.as_bytes().as_slice()],
+        |row| row.get(0),
+    )
+    .unwrap()
+}
+
+// quy-uoc-ma.md §3: nội dung đọc ra qua IPC phải khớp schema nội dung editor.
+fn assert_matches_content_schema(content: &Value) {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../../docs/phat-trien/sqlite/json/noi_dung.schema.json"
+    ))
+    .unwrap();
+    jsonschema::validator_for(&schema)
+        .unwrap()
+        .validate(content)
+        .unwrap();
+}
+
+fn text_content(text: &str) -> Value {
+    json!({
+        "type": "doc",
+        "content": [
+            { "type": "paragraph", "attrs": { "id": "p-mo-dau" },
+              "content": [{ "type": "text", "text": "Mở đầu." }] },
+            { "type": "paragraph", "attrs": { "id": "p-viet" },
+              "content": [{ "type": "text", "text": text }] },
+        ],
+    })
+}
+
+#[test]
+// Nghiệm thu P-B05: tạo Truyện, Chương, lưu, mở lại Viết tiếp đúng Doc và vị trí.
+fn reopens_resume_point_at_saved_doc_and_caret() {
+    let root = tempfile::tempdir().unwrap();
+    let workspace = root.path().join("workspace");
+    let folder = root.path().join("Kho truyện");
+    std::fs::create_dir(&folder).unwrap();
+
+    let target;
+    let vault_id;
+    let caret = json!({ "paragraph_id": "p-viet", "offset": 9 });
+    {
+        let app = Harness::with_picker(&workspace, Some(folder.clone()));
+        let opened = app.open_vault();
+        assert_eq!(opened["status"], json!("opened"));
+        assert_eq!(opened["vault_status"]["folder_exists"], json!(true));
+        vault_id = opened["vault_id"].clone();
+
+        let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+        let story = app.call("lib_story_get", json!({ "story_id": story_id }));
+        let chapter = app.call(
+            "lib_chapter_create",
+            json!({ "op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null }),
+        );
+        target = json!({ "context_id": story["context_id"], "doc_id": chapter["doc_id"] });
+        let chapters = app.call(
+            "lib_chapter_list",
+            json!({ "story_id": story_id, "context_id": null, "scope": "story", "volume_id": null }),
+        );
+        assert_eq!(chapters["chapters"].as_array().unwrap().len(), 1);
+
+        let doc = app.call(
+            "ed_doc_open",
+            json!({ "context_id": target["context_id"], "doc_id": target["doc_id"],
+                    "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
+        );
+        assert_eq!(doc["can_edit"], json!(true));
+        let save = json!({
+            "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+            "pane_id": PANE_ID, "expected_rev": doc["revision_id"], "save_kind": "session_end",
+            "content": text_content("Gió lại về bến."),
+        });
+        let before = revision_count(&workspace, &vault_id, &target["doc_id"]);
+        let saved = app.call("ed_doc_save", save.clone());
+        // MHT-06: gửi lại cùng op_id khi lượt đầu chưa trả kết quả không tạo revision thứ hai.
+        assert_eq!(app.call("ed_doc_save", save), saved);
+        assert_eq!(
+            revision_count(&workspace, &vault_id, &target["doc_id"]),
+            before + 1
+        );
+
+        let point = json!({ "target": target, "version_id": doc["version_id"],
+                            "revision_id": saved["revision_id"], "caret": caret, "scroll_ratio": 0.5 });
+        for scope in [
+            json!({ "kind": "doc", "target": target }),
+            json!({ "kind": "space" }),
+        ] {
+            app.call(
+                "ed_resume_set",
+                json!({ "op_id": op(), "workspace_key": WORKSPACE_KEY, "scope": scope, "point": point }),
+            );
+        }
+    }
+
+    // Mở lại: kho đã có thư mục, không hỏi lại hộp chọn.
+    let app = Harness::with_picker(&workspace, None);
+    let reopened = app.open_vault();
+    assert_eq!(reopened["status"], json!("opened"));
+    assert_eq!(reopened["vault_status"]["folder_exists"], json!(true));
+    let resume = app.call(
+        "ed_resume_get",
+        json!({ "workspace_key": WORKSPACE_KEY, "scope": { "kind": "space" } }),
+    );
+    assert_eq!(resume["point"]["target"], target);
+    let doc = app.call(
+        "ed_doc_open",
+        json!({ "context_id": target["context_id"], "doc_id": target["doc_id"],
+                "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
+    );
+    assert_eq!(doc["content"], text_content("Gió lại về bến."));
+    assert_matches_content_schema(&doc["content"]);
+    assert_eq!(doc["resume"]["caret"], caret);
+    assert_eq!(doc["can_edit"], json!(true));
+}
+
+#[test]
+fn rejects_commands_before_the_vault_is_open() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(root.path(), None);
+    let error = app
+        .invoke(
+            "lib_shelf_list",
+            json!({ "offset": null, "limit": null, "title_filter": null, "sort": null }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("conflict.state"));
+}
+
+#[test]
+// Bất biến B8 (duyệt vòng 3, C6): bấm Hủy hộp chọn là kết quả bình thường `cancelled`.
+fn returns_cancelled_when_the_picker_is_cancelled() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), None);
+    assert_eq!(
+        app.call("vault_open", json!({ "op_id": op(), "vault_folder": null })),
+        json!({ "status": "cancelled" })
+    );
+}
+
+#[test]
+fn refuses_save_from_a_pane_without_edit_rights() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("kho");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("workspace"), Some(folder));
+    app.open_vault();
+    let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+    let story = app.call("lib_story_get", json!({ "story_id": story_id }));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({ "op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null }),
+    );
+    let doc = app.call(
+        "ed_doc_open",
+        json!({ "context_id": story["context_id"], "doc_id": chapter["doc_id"],
+                "pane_id": "reference", "is_main_pane": false, "workspace_key": null }),
+    );
+    assert_eq!(doc["can_edit"], json!(false));
+    let error = app
+        .invoke(
+            "ed_doc_save",
+            json!({ "op_id": op(), "context_id": story["context_id"], "doc_id": chapter["doc_id"],
+                    "pane_id": "reference", "expected_rev": doc["revision_id"], "save_kind": "auto",
+                    "content": text_content("x") }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("conflict.edit_rights"));
+}
+
+#[test]
+// Nghiệm thu P-B05: HP-01 và SD-02 có dòng trong diagnostics.sqlite3 sau một vòng mở, viết, đóng.
+fn records_ready_marks_and_resume_sample() {
+    let root = tempfile::tempdir().unwrap();
+    let machine = root.path().join("machine");
+    let recorder = Recorder::start(
+        &machine,
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "test",
+        NonZeroUsize::new(8).unwrap(),
+    )
+    .expect("recorder starts once per process");
+    let app = Harness::start(AppState::new(
+        root.path().join("workspace"),
+        Box::new(|| None),
+        Some(recorder),
+    ));
+    for mark in ["first_window", "library_ready", "resume_editable"] {
+        let res = app.call(
+            "cfg_diag_mark",
+            json!({ "op_id": op(), "observation": { "kind": "ready", "mark": mark } }),
+        );
+        assert_eq!(res["accepted"], json!(true));
+    }
+    let res = app.call(
+        "cfg_diag_mark",
+        json!({ "op_id": op(), "observation": {
+            "kind": "resume", "entry": "automatic", "requested_utc_ms": 1_765_000_000_000_i64,
+            "editable_ms": 420, "first_useful_ms": null, "result": "right_doc_right_position" } }),
+    );
+    assert_eq!(res["accepted"], json!(true));
+    app.webview.state::<AppState>().finish_recorder();
+
+    let conn = rusqlite::Connection::open(machine.join("diagnostics.sqlite3")).unwrap();
+    let count = |kind: &str| -> i64 {
+        conn.query_row(
+            "SELECT count(*) FROM diag_samples WHERE sample_kind = ?1",
+            [kind],
+            |row| row.get(0),
+        )
+        .unwrap()
+    };
+    assert!(count("HP-01") >= 1);
+    assert_eq!(count("SD-02"), 1);
+    let (result, editable): (String, i64) = conn
+        .query_row(
+            "SELECT result_code, value_ms FROM diag_samples WHERE sample_kind = 'SD-02'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(result, "automatic.right_doc_right_position");
+    assert_eq!(editable, 420);
+}
+
+#[test]
+// B05-Q2: sức chứa hàng đợi chẩn đoán lấy từ tham_so_mac_dinh.toml, không đặt trong mã.
+fn reads_diagnostics_queue_capacity_from_defaults() {
+    let defaults: toml::Value = toml::from_str(include_str!(
+        "../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
+    ))
+    .unwrap();
+    let expected = defaults["chan_doan"]["hang_doi_chan_doan"]["gia_tri"]
+        .as_integer()
+        .unwrap();
+    assert_eq!(
+        crate::diagnostics_queue_capacity().unwrap().get(),
+        usize::try_from(expected).unwrap()
+    );
+}
+
+#[test]
+// Nghiệm thu P-B05 (B05-Q1): hai kho mở lần lượt không dùng chung bản làm việc.
+fn keeps_one_workspace_per_vault() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let [first, second] = ["Kho một", "Kho hai"].map(|name| {
+        let folder = root.path().join(name);
+        std::fs::create_dir(&folder).unwrap();
+        folder.to_str().unwrap().to_owned()
+    });
+    let app = Harness::with_picker(&data, None);
+    let open = |folder: &str| {
+        app.call(
+            "vault_open",
+            json!({ "op_id": op(), "vault_folder": folder }),
+        )["vault_id"]
+            .clone()
+    };
+    let shelf = || {
+        app.call(
+            "lib_shelf_list",
+            json!({ "offset": null, "limit": null, "title_filter": null, "sort": null }),
+        )["total_stories"]
+            .clone()
+    };
+
+    let first_id = open(&first);
+    app.call("lib_story_create", json!({ "op_id": op() }));
+    let second_id = open(&second);
+    assert_ne!(first_id, second_id);
+    assert_eq!(shelf(), json!(0));
+    assert_eq!(open(&first), first_id);
+    assert_eq!(shelf(), json!(1));
+
+    let mut directories: Vec<String> = std::fs::read_dir(data.join("vaults"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    directories.sort();
+    let mut expected = [first_id, second_id].map(|id| id.as_str().unwrap().to_owned());
+    expected.sort();
+    assert_eq!(directories, expected);
+}
+
+fn open_request(folder: Option<&str>) -> crate::vault::VaultOpenReq {
+    serde_json::from_value(json!({ "op_id": op(), "vault_folder": folder })).unwrap()
+}
+
+fn workspace_directories(data: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(data.join("vaults"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+// Bất biến B1 (duyệt vòng 1, C1): hai lượt mở lần đầu cùng thư mục chỉ dựng một bản làm việc.
+fn concurrent_first_opens_share_one_workspace() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let folder = root.path().join("Kho chung");
+    std::fs::create_dir(&folder).unwrap();
+    // Cả hai lượt đều đã vào hộp chọn trước khi một lượt được xác nhận.
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+    let states: Vec<AppState> = (0..2)
+        .map(|_| {
+            let barrier = std::sync::Arc::clone(&barrier);
+            let folder = folder.clone();
+            AppState::new(
+                data.clone(),
+                Box::new(move || {
+                    barrier.wait();
+                    Some(folder.clone())
+                }),
+                None,
+            )
+        })
+        .collect();
+    let ids: Vec<Value> = std::thread::scope(|scope| {
+        let handles: Vec<_> = states
+            .iter()
+            .map(|state| scope.spawn(move || crate::vault::open_vault(state, open_request(None))))
+            .collect();
+        handles
+            .into_iter()
+            .map(|handle| json!(opened_id(handle.join().unwrap().unwrap())))
+            .collect()
+    });
+    assert_eq!(ids[0], ids[1]);
+    assert_eq!(
+        workspace_directories(&data),
+        [ids[0].as_str().unwrap().to_owned()]
+    );
+}
+
+#[test]
+// Bất biến B2 (duyệt vòng 1, C2): bản làm việc dựng dở không chặn tự mở kho duy nhất đã gắn thư mục.
+fn opens_single_bound_vault_beside_interrupted_staging() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let folder = root.path().join("Kho A");
+    std::fs::create_dir(&folder).unwrap();
+    let vault_id = {
+        let app = Harness::with_picker(&data, Some(folder.clone()));
+        let id = app.open_vault()["vault_id"].clone();
+        app.call("lib_story_create", json!({ "op_id": op() }));
+        id
+    };
+    // Lượt dựng kho B bị ngắt sau khi tạo SQLite, trước khi gắn thư mục kho.
+    drop(Vault::open(data.join("vaults").join(op())).unwrap());
+
+    let app = Harness::with_picker(&data, None);
+    assert_eq!(app.open_vault()["vault_id"], vault_id);
+}
+
+#[test]
+// Duyệt vòng 1 (Nên sửa): mở đích mới thất bại thì khung vẫn giữ quyền sửa ở đích cũ.
+fn keeps_edit_rights_when_switching_to_a_missing_doc_fails() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("kho");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+    let story = app.call("lib_story_get", json!({ "story_id": story_id }));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({ "op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null }),
+    );
+    let open = |doc_id: &Value| {
+        app.invoke(
+            "ed_doc_open",
+            json!({ "context_id": story["context_id"], "doc_id": doc_id,
+                    "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
+        )
+    };
+    let doc = open(&chapter["doc_id"]).unwrap();
+    let missing = open(&json!(op())).unwrap_err();
+    assert_eq!(missing["code"], json!("notfound.object"));
+    app.call(
+        "ed_doc_save",
+        json!({ "op_id": op(), "context_id": story["context_id"], "doc_id": chapter["doc_id"],
+                "pane_id": PANE_ID, "expected_rev": doc["revision_id"], "save_kind": "auto",
+                "content": text_content("Vẫn viết tiếp được.") }),
+    );
+}
+
+// Đăng ký các kho theo thứ tự bằng AppState riêng, bị hủy ngay để kho đóng hẳn và nhả khóa N1.
+fn register_vaults(root: &Path, data: &Path, names: &[&str]) -> Vec<(String, PathBuf)> {
+    names
+        .iter()
+        .map(|name| {
+            let folder = root.join(name);
+            std::fs::create_dir(&folder).unwrap();
+            let state = AppState::new(data.to_path_buf(), Box::new(|| None), None);
+            let opened =
+                crate::vault::open_vault(&state, open_request(Some(folder.to_str().unwrap())))
+                    .unwrap();
+            (opened_id(opened), folder)
+        })
+        .collect()
+}
+
+fn opened_id(res: crate::vault::VaultOpenRes) -> String {
+    serde_json::to_value(res).unwrap()["vault_id"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+// Giữ khóa N1 của một kho như một tiến trình khác.
+fn hold_vault_lock(data: &Path, vault_id: &str) -> std::fs::File {
+    let lock = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(
+            data.join("vaults")
+                .join(vault_id)
+                .join("workspace.sqlite3.lock"),
+        )
+        .unwrap();
+    fs2::FileExt::try_lock_exclusive(&lock).unwrap();
+    lock
+}
+
+fn counting_picker(
+    data: &Path,
+    picked: Option<PathBuf>,
+) -> (AppState, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+    let picks = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = std::sync::Arc::clone(&picks);
+    let state = AppState::new(
+        data.to_path_buf(),
+        Box::new(move || {
+            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            picked.clone()
+        }),
+        None,
+    );
+    (state, picks)
+}
+
+#[test]
+// Bất biến B5 (duyệt vòng 2, C3): kho gần nhất đang bị tiến trình khác khóa thì hiện hộp chọn, mở kho rảnh.
+fn locked_vault_does_not_block_the_startup_picker() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    let _lock = hold_vault_lock(&data, &registered[1].0);
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(opened_id(opened), registered[0].0);
+}
+
+#[test]
+// Bất biến B6 (duyệt vòng 3, C4): khởi động không chỉ định kho thì mở kho mở thành công gần nhất.
+fn startup_opens_the_most_recently_opened_vault() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(opened_id(opened), registered[1].0);
+}
+
+#[test]
+// Bất biến B7 (duyệt vòng 3, C5): yêu cầu kho rảnh không nhận khóa của kho khác.
+fn opening_a_free_vault_ignores_locks_on_other_vaults() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let mut registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    registered.sort();
+    let _lock = hold_vault_lock(&data, &registered[0].0);
+    let state = AppState::new(data.clone(), Box::new(|| None), None);
+    let opened = crate::vault::open_vault(
+        &state,
+        open_request(Some(registered[1].1.to_str().unwrap())),
+    )
+    .unwrap();
+    assert_eq!(opened_id(opened), registered[1].0);
+}
+
+#[test]
+// Bất biến B6 (duyệt vòng 4, C4): kho gần nhất mất thư mục thì hiện hộp chọn, không trả `opened`.
+fn startup_shows_the_picker_when_the_recent_vault_folder_is_gone() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    std::fs::rename(&registered[1].1, root.path().join("Kho B đã dời")).unwrap();
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(opened_id(opened), registered[0].0);
+}
+
+#[test]
+// Bất biến B3 và B10 (duyệt vòng 4, C8): tiến trình dừng ở bất kỳ bước dựng kho nào, gửi lại cùng
+// op_id vẫn cho đúng một bản làm việc của thư mục kho; không còn thư mục tạm.
+fn resending_after_an_interrupted_creation_keeps_one_workspace() {
+    use crate::vault::{CRASH_AFTER, CreateStep};
+    for step in [CreateStep::Pending, CreateStep::Built, CreateStep::Renamed] {
+        let root = tempfile::tempdir().unwrap();
+        let data = root.path().join("data");
+        let folder = root.path().join("Kho A");
+        std::fs::create_dir(&folder).unwrap();
+        let req = json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap() });
+        let interrupted = AppState::new(data.clone(), Box::new(|| None), None);
+        CRASH_AFTER.with(|crash| crash.set(Some(step)));
+        let result =
+            crate::vault::open_vault(&interrupted, serde_json::from_value(req.clone()).unwrap());
+        CRASH_AFTER.with(|crash| crash.set(None));
+        assert!(result.is_err(), "{step:?}");
+        drop(interrupted);
+
+        let state = AppState::new(data.clone(), Box::new(|| None), None);
+        let vault_id = opened_id(
+            crate::vault::open_vault(&state, serde_json::from_value(req).unwrap()).unwrap(),
+        );
+        assert_eq!(
+            workspace_directories(&data),
+            std::slice::from_ref(&vault_id),
+            "{step:?}"
+        );
+        let staging = data.join("vaults.staging");
+        assert!(
+            !staging.exists() || std::fs::read_dir(&staging).unwrap().next().is_none(),
+            "{step:?}"
+        );
+        drop(state);
+        let state = AppState::new(data.clone(), Box::new(|| None), None);
+        let reopened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+        assert_eq!(opened_id(reopened), vault_id, "{step:?}");
+    }
+}
+
+#[test]
+// Bất biến B11 (duyệt vòng 4, C9): kho gần nhất theo thứ tự lần mở đã ghi, không theo giờ hệ thống.
+fn startup_follows_open_order_when_the_clock_moves_back() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    // Giờ hệ thống lùi 60 phút sau lần mở A: mốc của A lớn hơn mốc của B.
+    let registry = data.join("vaults.json");
+    let mut file: Value = serde_json::from_slice(&std::fs::read(&registry).unwrap()).unwrap();
+    for entry in file["vaults"].as_array_mut().unwrap() {
+        if entry["vault_id"] == json!(registered[0].0) {
+            let opened = entry["last_opened_utc_ms"].as_i64().unwrap();
+            entry["last_opened_utc_ms"] = json!(opened + 3_600_000);
+        }
+    }
+    std::fs::write(&registry, serde_json::to_vec(&file).unwrap()).unwrap();
+    let (state, picks) = counting_picker(&data, None);
+    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(opened_id(opened), registered[1].0);
+}

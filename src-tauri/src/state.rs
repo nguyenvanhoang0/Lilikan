@@ -1,0 +1,136 @@
+//! Trạng thái adapter trong một tiến trình: kho đang mở, dịch vụ soạn thảo và bộ ghi chẩn đoán.
+//! Adapter chỉ giữ đối tượng lõi và mã quyền sửa của khung; nghiệp vụ nằm trong `lilikan-core`.
+
+use std::{
+    path::PathBuf,
+    sync::{Arc, Mutex, MutexGuard},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+use lilikan_core::{
+    common::{UtcMs, error::AppError},
+    foundation::{
+        n1_vault::storage::Vault,
+        n3_editor::{DocTarget, Editor},
+        n6_framework::diagnostics::{Recorder, RunOutcome},
+    },
+};
+use uuid::Uuid;
+
+/// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
+pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
+
+/// Quyền sửa mà adapter đã nhận cho một khung, giữ để điền `edit_token` khi lưu.
+pub(crate) struct EditGrant {
+    pub(crate) target: DocTarget,
+    pub(crate) pane_id: String,
+    pub(crate) token: Uuid,
+}
+
+/// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
+pub(crate) struct Session {
+    pub(crate) vault_id: Option<Uuid>,
+    pub(crate) vault: Vault,
+    pub(crate) editor: Editor,
+    pub(crate) edit_grant: Mutex<Option<EditGrant>>,
+}
+
+impl Session {
+    pub(crate) fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
+        self.edit_grant
+            .lock()
+            .map_err(|_| AppError::new("internal.bug").with_detail("Edit grant mutex poisoned"))
+    }
+}
+
+/// Trạng thái quản lý bởi Tauri. Lệnh khóa ngắn để lấy phiên, rồi gọi lõi ngoài khóa.
+pub(crate) struct AppState {
+    data_directory: PathBuf,
+    pick_folder: FolderPicker,
+    session: Mutex<Option<Arc<Session>>>,
+    recorder: Mutex<Option<Recorder>>,
+}
+
+impl AppState {
+    pub(crate) fn new(
+        data_directory: PathBuf,
+        pick_folder: FolderPicker,
+        recorder: Option<Recorder>,
+    ) -> Self {
+        Self {
+            data_directory,
+            pick_folder,
+            session: Mutex::new(None),
+            recorder: Mutex::new(recorder),
+        }
+    }
+
+    /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
+    pub(crate) fn data_directory(&self) -> &PathBuf {
+        &self.data_directory
+    }
+
+    pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
+        (self.pick_folder)()
+    }
+
+    /// Phiên đang mở. Lệnh gọi trước `vault_open` nhận `conflict.state`.
+    pub(crate) fn session(&self) -> Result<Arc<Session>, AppError> {
+        self.lock_session()?
+            .clone()
+            .ok_or_else(|| AppError::new("conflict.state").with_detail("Vault is not open"))
+    }
+
+    /// Giữ kho vừa mở làm phiên hiện tại. Mở lại cùng kho dùng lại dịch vụ soạn thảo đã có;
+    /// mở kho khác thì thay phiên, quyền sửa của kho cũ hết cùng phiên cũ.
+    pub(crate) fn keep_session(
+        &self,
+        vault_id: Option<Uuid>,
+        vault: Vault,
+    ) -> Result<(), AppError> {
+        let mut session = self.lock_session()?;
+        if session
+            .as_ref()
+            .is_none_or(|current| current.vault_id != vault_id)
+        {
+            *session = Some(Arc::new(Session {
+                vault_id,
+                editor: Editor::new(vault.clone()),
+                vault,
+                edit_grant: Mutex::new(None),
+            }));
+        }
+        Ok(())
+    }
+
+    fn lock_session(&self) -> Result<MutexGuard<'_, Option<Arc<Session>>>, AppError> {
+        self.session
+            .lock()
+            .map_err(|_| AppError::new("internal.bug").with_detail("Session mutex poisoned"))
+    }
+
+    pub(crate) fn lock_recorder(&self) -> Result<MutexGuard<'_, Option<Recorder>>, AppError> {
+        self.recorder
+            .lock()
+            .map_err(|_| AppError::new("internal.bug").with_detail("Recorder mutex poisoned"))
+    }
+
+    /// Chốt kết cục sạch và chờ lô chẩn đoán cuối khi tiến trình thoát bình thường.
+    pub(crate) fn finish_recorder(&self) {
+        if let Ok(mut recorder) = self.lock_recorder()
+            && let Some(recorder) = recorder.take()
+        {
+            recorder.finish(RunOutcome::Clean);
+            recorder.shutdown();
+        }
+    }
+}
+
+/// Mốc UTC mili giây cho ca dùng lõi nhận `now` (MHT-04: mốc lịch là UTC mili giây).
+pub(crate) fn utc_now_ms() -> Result<UtcMs, AppError> {
+    let elapsed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+    UtcMs::try_from(elapsed.as_millis())
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+}

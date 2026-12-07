@@ -21,8 +21,8 @@ use crate::common::{
 };
 
 /// Đường dẫn do adapter cấp. Sau lần thiết lập có thể bỏ trống thư mục kho.
-#[derive(Debug, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// Kiểu IPC do adapter khai, không có `workspace_directory` (B05-Q1), nên kiểu này không sinh TS.
+#[derive(Debug, Serialize, Deserialize)]
 pub struct VaultOpenReq {
     /// ID giữ nguyên nếu gửi lại yêu cầu mở.
     pub op_id: OpId,
@@ -32,9 +32,8 @@ pub struct VaultOpenReq {
     pub vault_folder: Option<String>,
 }
 
-/// Thông tin của bản làm việc đã mở.
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// Thông tin của bản làm việc đã mở. Adapter hiện có sở hữu kiểu IPC (thêm nhãn `status`).
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VaultOpenRes {
     /// Kho chỉ đọc cũ có thể chưa có dòng thông tin.
     pub vault_id: Option<Uuid>,
