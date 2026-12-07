@@ -16,7 +16,7 @@ use std::{
 
 use chrono::{Local, Offset};
 use lilikan_core::{
-    common::error::AppError,
+    common::{error::AppError, id::OpId},
     foundation::{
         n1_vault::storage::Vault,
         n2_library::{LibShelfListReq, LibStoryGetReq, lib_shelf_list, lib_story_get},
@@ -51,7 +51,7 @@ pub(crate) enum Signal {
     },
     /// Hoạt động có ích: một lần lưu đã tạo revision mới.
     Activity { now: Observation },
-    /// Nhịp quan sát `[phien] nhip_quan_sat`, để nhận rảnh, tắt ghi và ranh giới đồng hồ.
+    /// Nhịp quan sát `[phien] nhip_quan_sat`, để nhận rảnh, tắt ghi, đổi đồng hồ và ngủ máy.
     Tick { now: Observation },
     /// Đóng kho: khép phiên và khoảng chưa đo tại mốc này rồi dừng luồng.
     Closed { now: Observation },
@@ -74,6 +74,8 @@ impl Signal {
 pub(crate) struct Timing {
     pub(crate) tick: Duration,
     pub(crate) boundary_ms: i64,
+    /// Thời gian luồng chờ tín hiệu trước khi tự tạo tick; bằng `tick`, trừ bộ thử cần chặn tick thật.
+    pub(crate) wait: Duration,
 }
 
 impl Timing {
@@ -90,8 +92,17 @@ impl Timing {
         let boundary = seconds("lech_ranh_gioi")?;
         Ok(Self {
             tick: Duration::from_secs(tick),
+            wait: Duration::from_secs(tick),
             boundary_ms: i64::try_from(boundary.saturating_mul(1000)).unwrap_or(i64::MAX),
         })
+    }
+
+    /// `nhip_quan_sat + lech_ranh_gioi` (ms): Δ đơn điệu giữa hai mốc vượt mức này là khoảng trống
+    /// của luồng tick.
+    fn tick_gap_ms(self) -> i64 {
+        i64::try_from(self.tick.as_millis())
+            .unwrap_or(i64::MAX)
+            .saturating_add(self.boundary_ms)
     }
 }
 
@@ -101,6 +112,9 @@ pub(crate) struct Journal {
     clock: Clock,
     sender: Mutex<Option<Sender<Signal>>>,
     worker: Mutex<Option<JoinHandle<()>>>,
+    /// `op_id` của lần lưu cuối đã báo hoạt động, theo từng Doc (duyệt vòng 2 #86 C5). Gửi lại cùng
+    /// `op_id` chỉ đến trước mọi mutation khác lên cùng đích (MHT-06), nên giữ một mã mỗi đích là đủ.
+    reported: Mutex<Vec<(DocTarget, OpId)>>,
 }
 
 impl Journal {
@@ -125,6 +139,7 @@ impl Journal {
             clock,
             sender: Mutex::new(Some(sender)),
             worker: Mutex::new(Some(worker)),
+            reported: Mutex::new(Vec::new()),
         };
         if let Ok(now) = clock.observe(true) {
             let disabled = disabled_scopes(editor, vault).unwrap_or_default();
@@ -143,12 +158,35 @@ impl Journal {
         }
     }
 
-    /// Báo một lần lưu đã tạo revision mới: hoạt động có ích của phiên sử dụng.
-    pub(crate) fn activity(&self, editor: &Editor, vault: &Vault, target: DocTarget) {
+    /// Báo một lần lưu đã tạo revision mới: hoạt động có ích của phiên sử dụng. Lượt gửi lại cùng
+    /// `op_id` (MHT-06) không phải hoạt động mới: mốc hoạt động vẫn là của lượt đã báo.
+    pub(crate) fn activity(&self, editor: &Editor, vault: &Vault, target: DocTarget, op_id: OpId) {
+        if !self.first_report(target, op_id) {
+            return;
+        }
         if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
             && let Ok(now) = self.clock.observe(recording_enabled)
         {
             self.send(Signal::Activity { now });
+        }
+    }
+
+    /// Ghi nhận `op_id` cho đích; trả `false` khi `op_id` này đã được báo. Kiểm và ghi trong cùng một
+    /// lần giữ khóa, để hai lượt đồng thời của cùng `op_id` chỉ báo một lần.
+    fn first_report(&self, target: DocTarget, op_id: OpId) -> bool {
+        let Ok(mut reported) = self.reported.lock() else {
+            return true;
+        };
+        match reported.iter_mut().find(|(doc, _)| *doc == target) {
+            Some((_, last)) if *last == op_id => false,
+            Some((_, last)) => {
+                *last = op_id;
+                true
+            }
+            None => {
+                reported.push((target, op_id));
+                true
+            }
         }
     }
 
@@ -240,16 +278,23 @@ impl Worker<'_> {
         false
     }
 
-    /// Ranh giới đồng hồ và ngủ máy (C03-1; duyệt #86 C3).
-    /// Giữa hai mốc quan sát liên tiếp (nhịp quan sát hay tín hiệu), `|ΔUTC − Δđơn điệu|` vượt
-    /// `[phien] lech_ranh_gioi` thì chốt phiên ở mốc quan sát hợp lệ cuối; thao tác sau mở phiên
-    /// mới. Khoảng chưa đo không đổi: N6 vẫn đo nó theo đồng hồ đơn điệu.
+    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3).
+    /// Luồng nhật ký tạo một mốc quan sát ít nhất mỗi `[phien] nhip_quan_sat` (tick khi không có tín
+    /// hiệu), nên giữa hai mốc liên tiếp, nhịp hay tín hiệu, có:
+    /// (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi`: đồng hồ hệ thống đổi, lý do `clock_changed`;
+    /// (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến
+    /// trình bị treo; QPC của Windows chạy cả lúc ngủ nên (a) không thấy), lý do `sleep`.
+    /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
+    /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
+    /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
+    /// N6 vẫn đo nó theo đồng hồ đơn điệu.
     fn check_boundary(&mut self, now: Observation) {
         if let Some(previous) = self.last.replace(now) {
             let utc = now.utc_ms.saturating_sub(previous.utc_ms);
             let monotonic = now.monotonic_ms.saturating_sub(previous.monotonic_ms);
-            if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms {
-                // Còn lại: B12-Q8, chưa phân biệt ngủ máy với chỉnh đồng hồ nên ghi `clock_changed`.
+            if monotonic > self.timing.tick_gap_ms() {
+                self.recorder.close(SessionBoundary::Sleep);
+            } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms {
                 self.recorder.close(SessionBoundary::ClockChanged);
             }
         }
@@ -267,7 +312,7 @@ fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing)
         recording_enabled: true,
     };
     loop {
-        let signal = match receiver.recv_timeout(timing.tick) {
+        let signal = match receiver.recv_timeout(timing.wait) {
             Ok(signal) => signal,
             Err(RecvTimeoutError::Timeout) => match clock.observe(worker.recording_enabled) {
                 Ok(now) => Signal::Tick { now },

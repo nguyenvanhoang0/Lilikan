@@ -11,15 +11,17 @@ use lilikan_core::{
                 CfgLocalSetReq, CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection,
                 cfg_local_set, cfg_module_set,
             },
-            session_recorder::Observation,
+            session_recorder::{Observation, RecordingScope},
         },
     },
 };
 use serde_json::{Value, json};
 use tauri::Manager;
+use uuid::Uuid;
 
 use super::{Harness, PANE_ID, WORKSPACE_KEY, op, text_content};
 use crate::{
+    default_parameter,
     journal::{Clock, Journal, Signal, Timing},
     state::{AppState, utc_now_ms},
 };
@@ -289,7 +291,8 @@ fn reopening_with_recording_off_starts_a_new_gap_before_any_doc_opens() {
     );
 }
 
-// Bộ ghi riêng trên kho vừa mở, với nhịp quan sát dài để chỉ các mốc của bộ thử được xử lý.
+// Bộ ghi riêng trên kho vừa mở. Luồng chờ rất lâu trước khi tự tạo tick, để chỉ các mốc của bộ thử
+// được xử lý; ngưỡng ranh giới vẫn theo tham số sinh.
 fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
     let (app, vault_id) = start(root);
     let vault = app.state().session().unwrap().vault.clone();
@@ -297,7 +300,7 @@ fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
     drop(app);
     let clock = Clock::new();
     let timing = Timing {
-        tick: Duration::from_secs(3600),
+        wait: Duration::from_secs(3600),
         ..Timing::from_defaults().unwrap()
     };
     let editor = Editor::new(vault.clone());
@@ -313,22 +316,62 @@ fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {
     }
 }
 
-fn usage_sessions(conn: &rusqlite::Connection) -> Vec<(i64, Option<i64>)> {
+fn usage_sessions(conn: &rusqlite::Connection) -> Vec<(i64, Option<i64>, Option<String>)> {
     let mut statement = conn
         .prepare(
-            "SELECT started_utc_ms, ended_utc_ms FROM act_sessions
+            "SELECT started_utc_ms, ended_utc_ms, end_reason FROM act_sessions
              WHERE session_kind = 'usage' ORDER BY started_utc_ms",
         )
         .unwrap();
     statement
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
         .unwrap()
         .map(Result::unwrap)
         .collect()
 }
 
+// Ngưỡng của tham số sinh: Δ đơn điệu vượt nhịp cộng mức lệch là khoảng trống của luồng tick.
+fn tick_gap_limit_ms() -> i64 {
+    let defaults = Timing::from_defaults().unwrap();
+    i64::try_from(defaults.tick.as_millis()).unwrap() + defaults.boundary_ms
+}
+
+// Bất biến ranh giới phiên (quyết định 07/12 sau duyệt vòng 2 #86, C3), mỗi bất biến một bộ thử:
+// B1 hai mốc liên tiếp trong ngưỡng thì không tách phiên;
+// B2 `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi` thì chốt phiên ở mốc hợp lệ cuối, lý do `clock_changed`;
+// B3 `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi` (luồng tick không chạy) thì chốt, lý do `sleep`;
+// B4 ranh giới không cắt khoảng chưa đo: khoảng vẫn tính theo đồng hồ đơn điệu.
+// Các ca dưới gửi thẳng mốc cho luồng nhật ký với nhịp thật dài, nên không có tick trung gian nào
+// ngoài các mốc của bộ thử, như khi luồng tick bị dừng lúc máy ngủ.
+
 #[test]
-// Duyệt #86 C3: đồng hồ hệ thống chỉnh tới 1 giờ giữa hai tín hiệu cách 1 giây đơn điệu thì chốt
+// B1: hoạt động, tick, hoạt động cách nhau đúng ngưỡng (không vượt) vẫn là một phiên.
+fn observations_within_both_thresholds_keep_one_session() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let limit = tick_gap_limit_ms();
+    let skew = Timing::from_defaults().unwrap().boundary_ms;
+    let base = clock.observe(true).unwrap();
+    recorder.send(Signal::Activity { now: base });
+    recorder.send(Signal::Tick {
+        now: shifted(base, limit + skew, limit),
+    });
+    recorder.send(Signal::Activity {
+        now: shifted(base, 2 * limit + skew, 2 * limit),
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 2 * limit + skew + 1_000, 2 * limit + 1_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let sessions = usage_sessions(&conn);
+    assert_eq!(sessions.len(), 1);
+    assert_eq!(sessions[0].2.as_deref(), Some("closed"));
+}
+
+#[test]
+// B2, duyệt #86 C3: đồng hồ hệ thống chỉnh tới 1 giờ giữa hai tín hiệu cách 1 giây đơn điệu thì chốt
 // phiên ở mốc quan sát hợp lệ cuối và mở phiên mới từ thao tác sau.
 fn a_forward_clock_change_between_two_signals_splits_the_session() {
     let root = tempfile::tempdir().unwrap();
@@ -338,19 +381,62 @@ fn a_forward_clock_change_between_two_signals_splits_the_session() {
     recorder.send(Signal::Activity {
         now: shifted(base, 3_601_000, 1_000),
     });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 3_602_000, 2_000),
+    });
     recorder.close();
 
     let conn = journal(&root.path().join("data"), &vault_id);
     let sessions = usage_sessions(&conn);
     assert_eq!(sessions.len(), 2);
-    assert_eq!(sessions[0], (base.utc_ms, Some(base.utc_ms)));
+    assert_eq!(
+        sessions[0],
+        (base.utc_ms, Some(base.utc_ms), Some("clock_changed".into()))
+    );
     assert_eq!(sessions[1].0, base.utc_ms + 3_601_000);
 }
 
 #[test]
-// Duyệt #86 C3: mô phỏng ngủ máy, đồng hồ đơn điệu chỉ tiến một nhịp trong khi giờ UTC tiến 2 giờ;
-// nhịp quan sát nhận ranh giới, thao tác sau mở phiên mới.
-fn a_sleep_seen_by_the_observation_tick_splits_the_session() {
+// B3, duyệt vòng 2 #86 C3 (ca của người duyệt): Windows ngủ một phút. QPC chạy cả lúc ngủ nên
+// ΔUTC = Δđơn điệu = 60.000 ms, nhưng luồng tick không chạy nên không có tick trung gian. Hoạt động
+// trước và sau khi ngủ thuộc hai phiên sử dụng, phiên trước khép ở mốc hợp lệ cuối với lý do `sleep`.
+fn a_windows_sleep_without_intermediate_ticks_splits_the_session() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    recorder.send(Signal::Activity { now: base });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 60_000, 60_000),
+    });
+    recorder.send(Signal::Activity {
+        now: shifted(base, 61_000, 61_000),
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 62_000, 62_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let sessions = usage_sessions(&conn);
+    assert_eq!(sessions.len(), 2);
+    assert_eq!(
+        sessions[0],
+        (base.utc_ms, Some(base.utc_ms), Some("sleep".into()))
+    );
+    assert_eq!(
+        sessions[1],
+        (
+            base.utc_ms + 61_000,
+            Some(base.utc_ms + 61_000),
+            Some("closed".into())
+        )
+    );
+}
+
+#[test]
+// B2 trên nền tảng có đồng hồ đơn điệu dừng khi ngủ: đơn điệu chỉ tiến một nhịp trong khi UTC tiến
+// 2 giờ; nhịp quan sát nhận ranh giới theo độ lệch hai đồng hồ, thao tác sau mở phiên mới.
+fn a_utc_jump_over_a_paused_monotonic_clock_splits_the_session() {
     let root = tempfile::tempdir().unwrap();
     let (recorder, clock, vault_id) = standalone_journal(root.path());
     let base = clock.observe(true).unwrap();
@@ -361,11 +447,82 @@ fn a_sleep_seen_by_the_observation_tick_splits_the_session() {
     recorder.send(Signal::Activity {
         now: shifted(base, 7_200_500, 5_500),
     });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 7_201_000, 6_000),
+    });
     recorder.close();
 
     let conn = journal(&root.path().join("data"), &vault_id);
     let sessions = usage_sessions(&conn);
     assert_eq!(sessions.len(), 2);
-    assert_eq!(sessions[0], (base.utc_ms, Some(base.utc_ms)));
+    assert_eq!(
+        sessions[0],
+        (base.utc_ms, Some(base.utc_ms), Some("clock_changed".into()))
+    );
     assert_eq!(sessions[1].0, base.utc_ms + 7_200_500);
+}
+
+#[test]
+// B4: ngủ máy khi phạm vi đang tắt ghi không cắt khoảng chưa đo; khoảng kéo tới mốc đóng theo đồng
+// hồ đơn điệu (17 §6.6, MHT-04).
+fn a_sleep_boundary_keeps_the_unmeasured_gap_on_the_monotonic_clock() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(false).unwrap();
+    let scope = RecordingScope::Story(StoryId(Uuid::new_v4()));
+    recorder.send(Signal::Opened {
+        now: base,
+        disabled: vec![scope],
+    });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 60_000, 60_000),
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 62_000, 62_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_sessions"), 0);
+    let gaps: Vec<(i64, i64)> = conn
+        .prepare("SELECT start_utc_ms, end_utc_ms FROM act_unmeasured")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(gaps, vec![(base.utc_ms, base.utc_ms + 62_000)]);
+}
+
+#[test]
+// Duyệt vòng 2 #86 C5 (MHT-06): lượt lưu đầu đã commit nhưng phản hồi không tới giao diện; giao diện
+// gửi lại nguyên yêu cầu cùng `op_id` sau `[luu] cho_ket_qua_toi_da`. Hai lượt trả cùng revision, và
+// lượt gửi lại không phải hoạt động mới nên mốc kết phiên sử dụng không đổi.
+fn resending_the_same_save_keeps_the_usage_session_end() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let story = app.create_story(1);
+    let target = &story.docs[0];
+    let opened = app.open_main(target);
+    thread::sleep(BETWEEN_SAVES);
+    let save = json!({ "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+                       "pane_id": PANE_ID, "expected_rev": opened["revision_id"], "save_kind": "auto",
+                       "content": text_content("Mưa về") });
+    let first = app.call("ed_doc_save", save.clone());
+    let first_returned = utc_now_ms().unwrap();
+    let wait = default_parameter("luu", "cho_ket_qua_toi_da").unwrap();
+    thread::sleep(Duration::from_millis(u64::try_from(wait).unwrap()));
+    let resent = app.call("ed_doc_save", save);
+    assert_eq!(resent["revision_id"], first["revision_id"]);
+    app.state().close_vault();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let sessions = usage_sessions(&conn);
+    assert_eq!(sessions.len(), 1);
+    let ended = sessions[0].1.unwrap();
+    assert!(
+        ended <= first_returned,
+        "usage session ended {} ms after the first save returned",
+        ended - first_returned
+    );
 }
