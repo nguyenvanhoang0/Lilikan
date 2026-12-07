@@ -285,3 +285,19 @@ fn records_ready_marks_and_resume_sample() {
     assert_eq!(result, "automatic.right_doc_right_position");
     assert_eq!(editable, 420);
 }
+
+#[test]
+// B05-Q2: sức chứa hàng đợi chẩn đoán lấy từ tham_so_mac_dinh.toml, không đặt trong mã.
+fn reads_diagnostics_queue_capacity_from_defaults() {
+    let defaults: toml::Value = toml::from_str(include_str!(
+        "../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
+    ))
+    .unwrap();
+    let expected = defaults["chan_doan"]["hang_doi_chan_doan"]["gia_tri"]
+        .as_integer()
+        .unwrap();
+    assert_eq!(
+        crate::diagnostics_queue_capacity().unwrap().get(),
+        usize::try_from(expected).unwrap()
+    );
+}

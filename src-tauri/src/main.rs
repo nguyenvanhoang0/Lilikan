@@ -19,11 +19,26 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::state::AppState;
 
-// Còn lại: B05-Q2, sức chứa hàng đợi chẩn đoán chưa có trong tham_so_mac_dinh.toml; tạm theo bộ thử P-C05.
-const DIAGNOSTICS_QUEUE_CAPACITY: NonZeroUsize = match NonZeroUsize::new(8) {
-    Some(capacity) => capacity,
-    None => NonZeroUsize::MIN,
-};
+const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
+
+/// Sức chứa hàng đợi của bộ ghi chẩn đoán theo `[chan_doan] hang_doi_chan_doan` (B05-Q2).
+/// Tệp tham số được nhúng lúc biên dịch; thiếu hoặc sai khóa trả `internal.bug`.
+fn diagnostics_queue_capacity() -> Result<NonZeroUsize, AppError> {
+    let defaults: toml::Table = DEFAULTS.parse().map_err(|error: toml::de::Error| {
+        AppError::new("internal.bug").with_detail(error.to_string())
+    })?;
+    defaults
+        .get("chan_doan")
+        .and_then(|section| section.get("hang_doi_chan_doan"))
+        .and_then(|entry| entry.get("gia_tri"))
+        .and_then(toml::Value::as_integer)
+        .and_then(|value| usize::try_from(value).ok())
+        .and_then(NonZeroUsize::new)
+        .ok_or_else(|| {
+            AppError::new("internal.bug")
+                .with_detail("tham_so_mac_dinh.toml: invalid [chan_doan] hang_doi_chan_doan")
+        })
+}
 
 fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder.invoke_handler(tauri::generate_handler![
@@ -53,14 +68,17 @@ fn main() -> Result<(), AppError> {
             // Bản làm việc và tệp theo máy cùng nằm trong vùng dữ liệu cục bộ của ứng dụng (B05-Q1).
             let directory = app.path().app_local_data_dir()?;
             // Còn lại: B05-Q3, chưa có khóa thiết lập bật tắt chẩn đoán; bản v0 luôn ghi trên máy.
-            let recorder = Recorder::start(
-                &directory,
-                started,
-                true,
-                RunKind::Cold,
-                env!("CARGO_PKG_VERSION"),
-                DIAGNOSTICS_QUEUE_CAPACITY,
-            );
+            // Không đọc được tham số thì chạy không có bộ ghi: chẩn đoán không chặn luồng viết.
+            let recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
+                Recorder::start(
+                    &directory,
+                    started,
+                    true,
+                    RunKind::Cold,
+                    env!("CARGO_PKG_VERSION"),
+                    capacity,
+                )
+            });
             let handle = app.handle().clone();
             let pick_folder = Box::new(move || {
                 handle

@@ -14,13 +14,13 @@ serde.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
 uuid.workspace = true
+toml.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 rusqlite.workspace = true
 tempfile.workspace = true
 tauri = { workspace = true, features = ["test"] }
-toml.workspace = true
 ts-rs.workspace = true
 
 [lints]
