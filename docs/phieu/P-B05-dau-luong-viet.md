@@ -180,6 +180,32 @@ Kiểm sau bản sửa vòng 4 (cục bộ, Linux):
 - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (18 ca) và `git diff --check` đều đạt.
 - CI đạt 5/5 trên Linux và Windows tại `6f8e288`: [run 47788487315](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47788487315).
 
+### Sửa sau duyệt vòng 5
+
+Nhánh đã rebase lên `main` có #78, không xung đột. Theo quyết định của chủ dự án sau duyệt vòng 5, vòng này chỉ sửa C10 và mục Nên sửa về bộ nhớ, cùng ở `autosave.ts`. C8 (ngắt hai lần) và C11 (chốt mục phục hồi tăng `open_seq`) hạ xuống Nên sửa và chuyển sang P-B11. Mã `pending`/`recover` giữ nguyên. Cho tới khi P-B11 gộp, tiến trình bị ngắt giữa lúc tạo kho lần đầu nằm ngoài miền của P-B05 (MHT-05).
+
+Bất biến của vòng lưu (Hợp đồng §2, #78), kèm ca thử:
+
+- B12 (C10): việc chờ kết quả gắn với yêu cầu, không với từng lượt gửi. Từ lượt gửi đầu tới khi thành công hoặc hết `gui_lai_toi_da`, lỗi có thể thử lại hay quá hạn của một lượt không bỏ kết quả của lượt khác cùng `op_id`. Hạn chờ từng lượt giữ nguyên.
+  - Lượt *k* thành công sau khi lượt *j* > *k* quá hạn: ca `accepts a late success of an earlier attempt while the same op_id is resent`.
+  - Lượt *k* thành công sau khi lượt *j* > *k* trả lỗi có thể thử lại: ca `accepts a late success after a retryable error of a later attempt` (ca của người duyệt).
+- B13 (Nên sửa, bộ nhớ): mọi nhánh chờ của các lượt gửi treo vào Promise của yêu cầu, được giải phóng khi yêu cầu thành công hoặc bị bỏ; không còn Promise cấp mô-đun không bao giờ kết thúc. Ca `heap does not grow with the number of saves`: 6 lô × 4.000 lần lưu, chạy GC giữa các lô, heap của lô cuối không vượt lô thứ hai quá 1 MiB.
+
+C10 và mục bộ nhớ, sửa ở `2dd68ce`:
+
+- `autosave.ts`: yêu cầu đang chờ (`PendingSave`) giữ nội dung gửi và một Promise `settled`, sống qua các lần gọi `#drain` và `#send`. Thành công của bất kỳ lượt nào gọi `#complete`, chỉ có tác dụng một lần cho yêu cầu còn chờ. Lượt đang chờ đua giữa `settled`, lỗi của chính nó và hạn chờ.
+- Đỏ trước khi sửa:
+  - Ca C10 gửi lượt bốn lúc 31.700 ms; gửi lúc `[0, 15000, 16700, 31700]` thay vì `[0, 15000, 16700]`.
+  - Ca bộ nhớ: heap tăng khoảng 20.500 KiB.
+- Sau khi sửa cả hai xanh; heap tăng 5 KiB (ba lần chạy).
+
+Kiểm sau bản sửa vòng 5 (cục bộ, Linux):
+
+- `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -q --workspace`: lõi 312 ca, adapter 22 ca, danh mục lỗi 1 ca.
+- `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
+- `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (20 ca) và `git diff --check` đều đạt.
+- CI: ghi sau khi đẩy.
+
 ### Câu hỏi cho chủ dự án
 
 - B05-Q1 đến Q8 đã chốt 07/12 (PR #72).
