@@ -1,6 +1,6 @@
 # P-B05 · Adapter Tauri thật và vòng tự lưu
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md), [P-C05](P-C05-bo-ghi-chan-doan.md), [P-C01](P-C01-sinh-ts-lenh-va-ma.md), [P-B03](P-B03-vo-app-thu-vien.md), [P-B04](P-B04-editor-toi-thieu.md), [P-A10](P-A10-tach-kho-theo-may.md), [P-A12](P-A12-chuong-co-doc-trong.md), [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -37,15 +37,15 @@ Kho thật trong thư mục tác giả chọn. Bản làm việc mỗi kho một
 
 - [x] Adapter Tauri thật: 15 lệnh lõi, hộp chọn thư mục kho, quyền sửa, bộ ghi chẩn đoán
 - [x] Vòng tự lưu `autosave.ts` theo `[luu]`, hàng đợi theo đích, gửi lại cùng `op_id` trước lượt mới
-- [ ] Thêm 07/12 (B05-Q1): bản làm việc theo `vault_id`; kiểu IPC của `vault_open` bỏ `workspace_directory`, adapter tự điền
-- [ ] Thêm 07/12 (B05-Q2): đọc sức chứa hàng đợi chẩn đoán từ `tham_so_mac_dinh.toml` `[chan_doan] hang_doi_chan_doan`
-- [ ] Thêm 07/12 (B05-Q8): gửi lại tối đa 3 lần (`[luu] gui_lai_toi_da`), sau đó dừng vòng lưu, giữ chữ, báo lỗi
+- [x] Thêm 07/12 (B05-Q1): bản làm việc theo `vault_id`; kiểu IPC của `vault_open` bỏ `workspace_directory`, adapter tự điền
+- [x] Thêm 07/12 (B05-Q2): đọc sức chứa hàng đợi chẩn đoán từ `tham_so_mac_dinh.toml` `[chan_doan] hang_doi_chan_doan`
+- [x] Thêm 07/12 (B05-Q8): gửi lại tối đa 3 lần (`[luu] gui_lai_toi_da`), sau đó dừng vòng lưu, giữ chữ, báo lỗi
 
 ## Nghiệm thu
 
 - [x] Bộ thử tích hợp (adapter thật, kho tạm): tạo Truyện, Chương, lưu, mở lại Viết tiếp đúng Doc và vị trí
-- [ ] Hai kho khác nhau mở lần lượt không dùng chung bản làm việc
-- [ ] Lỗi lặp lại ở `ed_doc_save`: gửi lại đúng 3 lần cùng `op_id` rồi dừng; không tạo revision thứ hai
+- [x] Hai kho khác nhau mở lần lượt không dùng chung bản làm việc
+- [x] Lỗi lặp lại ở `ed_doc_save`: gửi lại đúng 3 lần cùng `op_id` rồi dừng; không tạo revision thứ hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -54,49 +54,27 @@ Không sao lưu, tìm kiếm. Không nối giao diện (P-B10).
 
 ## Bàn giao
 
-**Phiên dừng giữa chừng (PR nháp), trạng thái giữ `dang_lam`.** Ngữ cảnh phiên chạm ngưỡng dừng nên phần giao diện chưa làm. Chưa tick ô Tiến độ nào vì cả bốn ô còn phần giao diện.
-
-- Commit: `8d8b2fb` nhận phiếu; `287b147` adapter Tauri thật; `7175ffb` vòng tự lưu.
-- Phiếu cần có trước: README còn ghi P-A09, P-B03 là `cho_duyet` nhưng cả hai đã gộp vào `main` (#61, #58) nên phiên vẫn làm.
-
-### Đã xong
-
-- `src-tauri/`: bỏ `vault_status` giả của P-B01. Đăng ký 15 lệnh gọi lõi thật: `vault_open`, `vault_status`, 8 lệnh `lib_*` có ca dùng lõi, `ed_doc_open`, `ed_doc_save`, `ed_resume_get`, `ed_resume_set`, `cfg_diag_mark`. Không thêm lệnh mới. Các lệnh `lib_*` chưa có ca dùng lõi (`lib_story_update`, `lib_draft_to_chapter`, `lib_review_*`) chưa đăng ký.
-- Hộp chọn thư mục kho dùng `tauri-plugin-dialog`, gọi từ Rust. Khi lõi báo thiếu `vault_folder`, `vault_open` mở hộp chọn rồi gửi lại cùng `op_id`. Tác giả hủy hộp chọn thì nhận lại lỗi `input.invalid` của lõi.
-- Quyền sửa: `ed_doc_open` ở khung chính nhận quyền, trả quyền của đích cũ nếu có, và adapter giữ mã quyền. `ed_doc_save` qua IPC không có `edit_token` (kiểu `EdDocSaveReq` do adapter khai, sinh TS). Khung chưa có quyền nhận `conflict.edit_rights`.
-- Bộ ghi chẩn đoán khởi động trong `setup` với mốc `Instant` lấy đầu `main`. Khi thoát bình thường, bộ ghi chốt `clean` rồi đóng.
-- `capabilities/default.json`: `core:default` và `core:window:allow-destroy` cho bước chốt khi đóng cửa sổ (giao diện sẽ dùng).
-- `app/src/lib/workspace/autosave.ts`: vòng tự lưu theo `[luu]` với hàng đợi theo đích. Lượt chưa có kết quả được gửi lại nguyên văn, cùng `op_id`, trước lượt mới (MHT-06). Lỗi không thử lại được làm dừng vòng lưu nhưng giữ chữ.
-- Thư viện mới: `tauri-plugin-dialog` (hộp chọn thư mục chuẩn của Tauri 2); `tempfile`, `rusqlite` chỉ dùng trong bộ thử. Đã commit `Cargo.lock`.
-
-### Còn lại cho phiên sau
-
-- B05-R1, bridge TS: adapter thật `LibraryAdapter` cho Thư viện, dùng thật trong Tauri (`isTauri()`) và mẫu trên trình duyệt. Thêm nút Truyện mới, Chương mới (`lib_story_create`, `lib_chapter_create`). Trang hiện gõ kiểu theo `samples/`, cần giao diện đọc hẹp hơn ở `features/library` (xem B05-Q5, B05-Q6).
-- B05-R2, `workspace/`: Studio mở Doc bằng `DocEditor` và nối `Autosave`. Chốt `session_end` khi đổi đích, rời trang và `onCloseRequested`. Ghi `ed_resume_set` cho cả phạm vi Doc và Space, con trỏ dạng `{paragraph_id, offset}` theo đơn vị UTF-16.
-- B05-R3: lúc khởi động gọi `vault_open` rồi `ed_resume_get(space)`. Có điểm thì vào Studio, không có thì vào Thư viện.
-- B05-R4: báo `first_window`, `library_ready`, `resume_editable` và mẫu SD-02 qua `cfg_diag_mark`.
-- Phần nối giao diện cần sửa `app/src/app/` (tuyến Studio, chọn adapter thật). Thư mục này ngoài Phạm vi sửa nên phải ghi lý do trong PR.
-
-### Kiểm đã chạy (cục bộ, Linux)
-
-- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 295 ca, adapter 9 ca, kiểm danh mục lỗi 1 ca. Tất cả đạt.
-- `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1866/0. `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 211/0. `tools/check_boundaries.py` đạt 151/0. `tools/check_generated_ts.py` đạt.
-- Trong `app/`: `pnpm run check`, `pnpm run lint`, `pnpm run format:check` và `node --test` (13 ca) đều đạt.
-- CI chưa chạy: PR nháp [#69](https://github.com/nguyenvanhoang0/Lilikan/pull/69) không có check nào ở commit đầu nhánh. Kiểm cục bộ không thay được CI.
+- Commit sau khi dựng lại nhánh trên `main` (#72): `03cecdc` adapter Tauri thật; `5f8f399` vòng tự lưu; `4dd59f2` nhận phiếu theo bản tách 07/12; `9495fdc` B05-Q8; `a7e6c95` B05-Q2; `ae4a521` B05-Q1. Commit gộp `main` của chủ dự án được thay bằng rebase; tệp phiếu giữ đúng bản chủ dự án đã sửa.
+- Đã xong:
+  - Adapter `src-tauri/` gọi lõi cho 15 lệnh: `vault_open`, `vault_status`, 8 lệnh `lib_*` có ca dùng lõi, `ed_doc_open`, `ed_doc_save`, `ed_resume_get`, `ed_resume_set`, `cfg_diag_mark`.
+  - Hộp chọn thư mục kho dùng `tauri-plugin-dialog`, gọi từ Rust. Quyền sửa do adapter giữ; `EdDocSaveReq` qua IPC không có `edit_token`. Bộ ghi chẩn đoán chốt `clean` khi thoát.
+  - `app/src/lib/workspace/autosave.ts` chạy vòng tự lưu theo `[luu]`, có hàng đợi theo đích (MHT-06).
+- B05-Q1:
+  - Mỗi kho một bản làm việc ở `app_local_data_dir/vaults/<vault_id>/`; `diagnostics.sqlite3` ở gốc `app_local_data_dir`. Kiểu IPC `VaultOpenReq` do adapter khai, bỏ `workspace_directory`.
+  - Có `vault_folder` thì tìm bản làm việc đã gắn thư mục đó; không có thì dựng mới dưới tên `op_id`, rồi đóng và đổi tên theo `vault_id`. Gửi lại cùng `op_id` dùng lại thư mục đó.
+  - Bỏ trống `vault_folder` thì mở bản làm việc duy nhất; chưa có hoặc có nhiều thì mở hộp chọn.
+  - Ca `keeps_one_workspace_per_vault` đỏ trước khi sửa (`missing field workspace_directory`), xanh sau khi sửa.
+- B05-Q2: sức chứa hàng đợi đọc từ `[chan_doan] hang_doi_chan_doan`, tệp tham số nhúng lúc biên dịch. Đọc lỗi thì chạy không có bộ ghi. Ca `reads_diagnostics_queue_capacity_from_defaults` đỏ trước khi sửa (chưa có hàm), xanh sau khi sửa.
+- B05-Q8: gửi lại cùng `op_id` tối đa `AUTOSAVE_MAX_RESENDS = 3` lần, rồi dừng vòng lưu, giữ chữ và báo lỗi một lần. Hằng tạm có chú thích dẫn `tham_so_mac_dinh.toml`, P-C09 sẽ thay. Ca Node `stops after resending the same op_id gui_lai_toi_da times` đỏ trước khi sửa (5 lượt gửi thay vì 4), xanh sau khi sửa. Ca Rust `reopens_resume_point_at_saved_doc_and_caret` cho thấy gửi lại cùng `op_id` không tạo revision thứ hai.
+- Kiểm đã chạy (cục bộ, Linux):
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 294 ca (bớt một ca vì ts-rs không còn xuất `VaultOpenReq` từ lõi), adapter 12 ca, danh mục lỗi 1 ca.
+  - `kiem_tra.py` đạt 1868/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 151/0, `check_generated_ts.py` đạt.
+  - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (14 ca) đều đạt.
+- Ngoài phạm vi sửa: bỏ `TS` khỏi `VaultOpenReq` của lõi (`crates/lilikan-core/src/foundation/n1_vault/opening.rs`, làn A). Nếu không, lõi và adapter cùng ghi `VaultOpenReq.ts`. Thêm `toml` vào dependencies thường của `src-tauri` (thư viện đã có ở workspace).
+- Phiếu kế: [P-B10](P-B10-noi-giao-dien-luong-viet.md) sau P-A13 và P-C09.
+- Hạn mức đã dùng: chưa có số đo.
 
 ### Câu hỏi cho chủ dự án
 
-- **B05-Q1.** Bản làm việc SQLite và tệp theo máy (`diagnostics.sqlite3`) cùng đặt ở `app_local_data_dir`, không đặt tên thư mục con. Đặc tả chưa nêu thư mục. `workspace_directory` từ giao diện bị adapter thay vì giao diện không biết đường dẫn hệ điều hành. Có nên bỏ trường này khỏi `VaultOpenReq` không?
-- **B05-Q2.** Sức chứa hàng đợi của bộ ghi chẩn đoán chưa có trong `tham_so_mac_dinh.toml`, nên tạm đặt 8 như bộ thử P-C05.
-- **B05-Q3.** Chưa có khóa thiết lập bật tắt chẩn đoán trong `danh_muc_ma.toml`, nên bản v0 luôn bật. `RunKind` luôn là `cold`, vì chưa có tín hiệu phân biệt `warm` hay `after_sleep`.
-- **B05-Q4.** `[luu] tu_luu_lang` và `tu_luu_toi_da` chưa được sinh sang TS, nên tạm chép 1500 và 10000 ms vào `autosave.ts`. Đề nghị `gen_ts.py` (làn C) sinh `tham_so`.
-- **B05-Q5.** `Chapter` của `lib_chapter_list` không có `doc_id`, nên không mở được Chương cũ từ danh sách. Chỉ vào được qua Chương mới, Viết tiếp hoặc Mở gần nhất. Đề nghị phiếu làn A thêm trường này.
-- **B05-Q6.** `lib_shelf_list` không trả `context_id` hay `library_id`, trong khi kiểu `LibraryAdapter` của `samples/` đòi các trường đó. Đề nghị cho trang Thư viện gõ kiểu theo giao diện đọc hẹp hơn, đặt ở `features/library`, thay vì bịa giá trị.
-- **B05-Q7.** `workspace_key` của Viết tiếp chưa có quy ước. Đề nghị dùng nhãn cửa sổ (`main`).
-- **B05-Q8.** Lỗi IPC bị bridge sinh đổi thành `internal.bug`, nên vòng lưu coi `internal.bug` là chưa có kết quả và gửi lại cùng `op_id`. Lõi chống trùng nên không tạo revision thứ hai.
-
-### Phiếu kế
-
-Tiếp P-B05 (B05-R1 đến R4) sau khi chốt B05-Q5 và Q6.
-
-Hạn mức đã dùng: chưa có số đo.
+- B05-Q1 đến Q8 đã chốt 07/12 (PR #72).
+- **B05-Q9.** Bỏ trống `vault_folder` khi có nhiều bản làm việc thì adapter mở hộp chọn, vì chưa có nơi ghi kho mở gần nhất. Kho đang được tiến trình khác giữ (`vault.locked`) làm dừng cả lượt tìm theo thư mục. Như vậy không dựng trùng bản làm việc cho cùng thư mục, nhưng tác giả cũng không mở được kho khác cho tới khi kho kia nhả khóa.
