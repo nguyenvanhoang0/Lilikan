@@ -60,7 +60,7 @@ Không sao lưu, tìm kiếm, màn Lịch sử phiên bản.
 
 ## Bàn giao
 
-- Commit: `d900906` nhận phiếu; `71e6938` Thư viện đọc qua giao diện hẹp, bộ lệnh thật và mẫu, nút Truyện mới, Chương mới; `61b5f22` Studio, tự lưu, `session_end`, Viết tiếp lúc khởi động, mốc HP-01 và SD-02 (các mã này là mã trước khi rebase lên `main` sau #82). Sửa sau duyệt vòng 1: cổng kết phiên (`903937a` trước rebase vòng 2, nay `8b5b1b5`). Sửa sau duyệt vòng 2: `44ecb97`. Xem hai mục "Sửa sau duyệt".
+- Commit: `d900906` nhận phiếu; `71e6938` Thư viện đọc qua giao diện hẹp, bộ lệnh thật và mẫu, nút Truyện mới, Chương mới; `61b5f22` Studio, tự lưu, `session_end`, Viết tiếp lúc khởi động, mốc HP-01 và SD-02 (các mã này là mã trước khi rebase lên `main` sau #82). Sửa sau duyệt vòng 1: cổng kết phiên (`903937a` trước rebase vòng 2, nay `8b5b1b5`). Sửa sau duyệt vòng 2: `44ecb97` (nay `57b5ddf`). Sửa sau duyệt vòng 3: `658b173`. Xem các mục "Sửa sau duyệt".
 - Phiếu cần có trước: P-B05 (#69), P-A13 (#74), P-C09 (#73) đã gộp vào `main`; bảng phiếu chưa đổi `xong` vì PR #79 còn mở.
 - Đã xong:
   - **B05-R1.** `bridge/commands.ts` gom 11 lệnh đã có ở adapter thành `WritingCommands`. `main.ts` chọn lõi thật khi `isTauri()`, bộ lệnh mẫu `bridge/sample-commands.ts` trên trình duyệt (dữ liệu khởi đầu từ bộ mẫu P-D01, giữ trong `sessionStorage`, gửi lại cùng `op_id` trả kết quả cũ). Thư viện gõ kiểu theo `features/library/library-adapter.ts` (B05-Q6), dựng từ cùng bộ lệnh nên thật và mẫu cùng kiểu. Nút Truyện mới (Kệ), Chương mới (trang Truyện); Chương có `doc_id` mở vào Studio. Lượt tạo lỗi giữ `op_id` để lần bấm sau gửi lại (MHT-06).
@@ -74,7 +74,7 @@ Không sao lưu, tìm kiếm, màn Lịch sử phiên bản.
 - Kiểm đã chạy (cục bộ, Linux):
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 312 ca, adapter 26 ca, danh mục lỗi 1 ca (không đổi mã Rust).
   - `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
-  - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (35 ca), Playwright cả bộ 120 ca (chạy bằng Chromium cài sẵn của máy) và `git diff --check` đều đạt (vòng 3, sau rebase lên `main` có #79, #80, #83).
+  - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (37 ca), Playwright cả bộ 121 ca (chạy bằng Chromium cài sẵn của máy) và `git diff --check` đều đạt (vòng 4, sau rebase lên `main` có #84).
 - CI vòng 1 đạt 5/5 tại `580dbe9` (mã trước rebase): [run 47804643011](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47804643011). CI vòng 2 đạt 5/5 trên Linux và Windows tại `397780f` (mã trước rebase): [run 47815065335](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47815065335). CI vòng 3 đạt 5/5 trên Linux và Windows tại `0e07ae5`: [run 47824021051](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47824021051).
 - Ngoài phạm vi sửa: `app/src/lib/i18n/vi.json` (khóa chữ mới `library.*`, `shell.startup.*`, `studio.*` gồm `studio.close.*` của hộp xác nhận đóng, bỏ `library.shelf.drafts*` không còn dùng; quy ước bắt chữ giao diện qua `t()`), `app/screenshots/P-B10/` (ảnh đính PR; vòng 2 bỏ ảnh trùng `viet-tiep-khi-mo-lai.png`, đổi tên sang tiếng Anh theo quy-ước §1).
 - Phiếu kế: [P-B11](P-B11-phuc-hoi-tao-kho.md), [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md).
@@ -131,8 +131,33 @@ Rebase lên `main` có #79, #80 và #83; xung đột chỉ ở dòng trạng th�
   - Lưu lỗi: không có `plugin:window|destroy`, vùng viết mở lại.
   - Lần đóng kế: hỏi xác nhận, không lưu lại.
   - IPC chậm: vùng viết khóa, `destroy` chỉ sau khi lượt chốt có kết quả.
-  
+
   Ca này xanh ngay trên mã vòng 2, vì đây là phủ thêm ca chứ không phải lỗi. Dòng SQLite trên máy thật vẫn chờ kiểm như đã ghi.
+
+### Sửa sau duyệt vòng 3 (07/12)
+
+Rebase lên `main` có #84 (không xung đột). Căn cứ: 17 §5.2 bất biến 7 do chủ dự án thêm ở #84 sau mục "Dừng vá" của vòng 3. Theo hướng đó, tôi viết lại phần điều phối theo trạng thái cấp cửa sổ, không vá riêng R3-01.
+
+- **Bất biến 7, trạng thái đang đóng ở cấp cửa sổ** (`workspace/writing-session.ts`: `isWindowClosing`, `cancelWindowClose`):
+  - Từ yêu cầu đóng tới khi cửa sổ bị hủy hoặc thao tác đóng bị hủy:
+    - Cổng đổi tuyến từ chối, và App trả lại địa chỉ cũ cho mọi tuyến.
+    - Studio không mở phiên viết mới.
+    - Vùng viết khóa, kể cả lúc chờ mẫu SD-02 và lúc hiện hộp xác nhận bỏ phần chưa lưu.
+  - Chỉ mở lại khi thao tác đóng bị hủy:
+    - lưu lỗi (bất biến 2), hoặc
+    - tác giả chọn Tiếp tục viết, hay Esc ở hộp xác nhận.
+  - Đổi tuyến và đóng cửa sổ dùng chung bộ điều phối. Một cổng đổi tuyến đã bắt đầu trước yêu cầu đóng cũng không đổi tuyến khi cửa sổ đang đóng.
+- **Bộ thử:**
+  - Playwright B10-10, ca tích hợp R3-01: khởi động vào A, giữ phản hồi mẫu SD-02, gọi đường đóng, chờ A chốt và ghi điểm, rồi bấm sang Thư viện. Kết quả mong đợi: địa chỉ trở lại A, vùng viết khóa, không có `ed_doc_open` mới, đóng chỉ xong sau phản hồi mẫu.
+    - Trình duyệt không có sự kiện đóng, nên B10-10 gọi `requestWindowClose` qua một móc chỉ chạy ở dev trong `main.ts` (`lilikanSample.requestClose`). Bản phát hành không có nhánh này.
+  - Hai ca Node:
+    - "while the window is closing, navigation is refused…";
+    - "the discard question keeps the window closing…".
+- **Đỏ trước khi sửa** (`3921b9e`, cùng bộ thử mới):
+  - `node --test src/lib/workspace/writing-session.test.js`: 2 ca hỏng. Cổng đổi tuyến trả `true` khi cửa sổ đang chờ mẫu SD-02, và vùng viết không khóa lúc hỏi.
+  - `npx playwright test tests/writing-flow.spec.js -g B10-10`: hỏng, địa chỉ sang `#/library`.
+  - Sau khi sửa: Node 37/37, Playwright 121/121.
+- **Nên sửa:** đã xóa khoảng trắng ở dòng trống trong Bàn giao. `git diff --check origin/main..HEAD` sạch.
 
 ### Câu hỏi cho chủ dự án
 
