@@ -48,7 +48,7 @@ pub(crate) struct VaultOpenReq {
 
 /// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1).
 /// Có thư mục kho thì tìm bản làm việc đã gắn thư mục đó, không có thì dựng mới. Bỏ trống thì mở
-/// bản làm việc duy nhất đã gắn thư mục kho; chưa có hoặc có nhiều thì mở hộp chọn thư mục. Tác giả
+/// bản làm việc duy nhất đã gắn thư mục kho; chưa có, có nhiều hoặc không dò được thì mở hộp chọn thư mục. Tác giả
 /// hủy hộp chọn thì trả `input.invalid` (trường `vault_folder`). Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
 pub(crate) fn vault_open(
@@ -92,6 +92,8 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
 const VAULTS_DIRECTORY: &str = "vaults";
 
 /// Mở bản làm việc duy nhất đã gắn thư mục kho. Bản dựng dở (chưa gắn) không được tính (MHT-02).
+/// Không xác nhận được đúng một đích (ví dụ một kho đang bị tiến trình khác khóa) thì trả `None`
+/// để bên gọi mở hộp chọn; lỗi khóa chỉ trả về khi tác giả đã chọn đúng kho đó.
 fn open_single(
     state: &AppState,
     vaults: &Path,
@@ -100,8 +102,10 @@ fn open_single(
     let _lock = lock_vaults(vaults)?;
     let mut bound = Vec::new();
     for workspace in existing_workspaces(vaults)? {
-        if let Some(opened) = open_workspace(&workspace, op_id, None)? {
-            bound.push((workspace, opened));
+        match open_workspace(&workspace, op_id, None) {
+            Ok(Some(opened)) => bound.push((workspace, opened)),
+            Ok(None) => {}
+            Err(_) => return Ok(None),
         }
     }
     match bound.pop() {

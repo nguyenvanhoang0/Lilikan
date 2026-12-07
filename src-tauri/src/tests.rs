@@ -509,3 +509,50 @@ fn keeps_edit_rights_when_switching_to_a_missing_doc_fails() {
                 "content": text_content("Vẫn viết tiếp được.") }),
     );
 }
+
+#[test]
+// Bất biến B5 (duyệt vòng 2, C3): kho đang bị tiến trình khác khóa không chặn hộp chọn khi khởi động.
+fn locked_vault_does_not_block_the_startup_picker() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let mut registered: Vec<(String, PathBuf)> = ["Kho A", "Kho B"]
+        .into_iter()
+        .map(|name| {
+            let folder = root.path().join(name);
+            std::fs::create_dir(&folder).unwrap();
+            // AppState riêng bị hủy ngay, nên kho đóng hẳn và nhả khóa N1.
+            let state = AppState::new(data.clone(), Box::new(|| None), None);
+            let opened =
+                crate::vault::open_vault(&state, open_request(Some(folder.to_str().unwrap())))
+                    .unwrap();
+            (opened.vault_id.unwrap().to_string(), folder)
+        })
+        .collect();
+    // A là kho xếp trước, B xếp sau; một tiến trình khác giữ khóa N1 của B.
+    registered.sort();
+    let (free_id, free_folder) = registered[0].clone();
+    let lock = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(
+            data.join("vaults")
+                .join(&registered[1].0)
+                .join("workspace.sqlite3.lock"),
+        )
+        .unwrap();
+    fs2::FileExt::try_lock_exclusive(&lock).unwrap();
+
+    let picks = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = std::sync::Arc::clone(&picks);
+    let state = AppState::new(
+        data.clone(),
+        Box::new(move || {
+            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Some(free_folder.clone())
+        }),
+        None,
+    );
+    let opened = crate::vault::open_vault(&state, open_request(None));
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(opened.unwrap().vault_id.unwrap().to_string(), free_id);
+}
