@@ -55,7 +55,7 @@ Không đổi bất biến kết phiên của P-B10, không thêm nút "Trở l�
 
 ## Bàn giao
 
-- Commit (sau rebase lên `main` có #88): `fc51f5d` nhận phiếu; `236f6d6` adapter nối bộ ghi phiên, N3 ghi `local_panes`, `doc_scope` và `point_source`; `701a8e6` SD-02 dùng `point_source`; `0fc63ce` gửi lại cùng `op_id`. Sửa sau duyệt vòng 1: `42befc2` (C4), `09db781` (C1–C3). Phần mô tả tín hiệu gõ, quãng và số đếm dưới đây đã được thay bằng mục "Sửa sau duyệt vòng 1".
+- Commit (sau rebase lên `main` có #89): `50dea10` nhận phiếu; `db8e81b` adapter nối bộ ghi phiên, N3 ghi `local_panes`, `doc_scope` và `point_source`; `afb0bc0` SD-02 dùng `point_source`; `9dd9330` gửi lại cùng `op_id`. Sửa sau duyệt vòng 1: `a36303f` (C4), `b57f011` (C1–C3). Sửa sau duyệt vòng 2: `fc6d49d` (C3, C5). Phần mô tả tín hiệu gõ, quãng và số đếm dưới đây đã được thay bằng mục "Sửa sau duyệt vòng 1".
 - Đã xong:
   - **Bộ ghi phiên** (`src-tauri/src/journal.rs`). Mỗi lần mở kho có một bộ ghi N6 chạy ở luồng riêng (bộ ghi mượn `Vault` suốt vòng đời); lệnh chỉ gửi tín hiệu, không chờ ghi. Tín hiệu:
     - `ed_doc_open` ở khung chính thành công → đổi Doc (`observe_doc_change`), kèm `observe_recording_setting` cho phạm vi đang cấp cờ (Quyển, Truyện hoặc Thư viện theo `source` của N6).
@@ -90,7 +90,7 @@ Rebase lên `main` có #88 (thu hẹp P-B12, tách P-B14, thêm `[phien] nhip_qu
 - **Bất biến** (mỗi bất biến một bộ thử; adapter ở `src-tauri/src/tests/journal.rs`, N3 ở `tests/resume.rs`):
   1. Nhật ký không ghi quãng hay dòng đếm suy từ lần lưu; lần lưu tạo revision mới chỉ là hoạt động của phiên sử dụng (C1). Ca "records_sessions_without_spans_or_counts_in_two_docs_while_journey_is_off" (nghiệm thu 1 theo câu chữ mới).
   2. Mỗi lần mở kho, mọi phạm vi đang tắt `journal.enabled` có khoảng chưa đo mở tại mốc mở kho, kể cả khi chưa mở Doc nào (C2; 17 §6.6 bất biến 3). Ca "reopening_with_recording_off_starts_a_new_gap_before_any_doc_opens" (mở, đóng, mở lại ở Thư viện rồi đóng → 2 khoảng, `gap_id` khác nhau, đều đã khép).
-  3. Giữa hai mốc quan sát liên tiếp, `|ΔUTC − Δđơn điệu|` vượt `lech_ranh_gioi` thì phiên đang mở được chốt ở mốc quan sát hợp lệ cuối, thao tác sau mở phiên mới; khoảng chưa đo vẫn do N6 đo theo đồng hồ đơn điệu (C3). Ca "a_forward_clock_change_between_two_signals_splits_the_session" (ΔUTC = 3.601.000 ms, Δđơn điệu = 1.000 ms → 2 phiên) và "a_sleep_seen_by_the_observation_tick_splits_the_session" (nhịp quan sát thấy UTC tiến 2 giờ khi đơn điệu tiến 5 giây → 2 phiên).
+  3. Giữa hai mốc quan sát liên tiếp, `|ΔUTC − Δđơn điệu|` vượt `lech_ranh_gioi` thì phiên đang mở được chốt ở mốc quan sát hợp lệ cuối, thao tác sau mở phiên mới; khoảng chưa đo vẫn do N6 đo theo đồng hồ đơn điệu (C3). Ca "a_forward_clock_change_between_two_signals_splits_the_session" (ΔUTC = 3.601.000 ms, Δđơn điệu = 1.000 ms → 2 phiên) và "a_sleep_seen_by_the_observation_tick_splits_the_session" (nhịp quan sát thấy UTC tiến 2 giờ khi đơn điệu tiến 5 giây → 2 phiên; vòng 2 đổi tên thành "a_utc_jump_over_a_paused_monotonic_clock_splits_the_session"). Bất biến này được thiết kế lại ở vòng 2.
   4. Điểm cấp không gian mất hiệu lực (`notfound.archived`, `notfound.object`) không che Doc dự phòng ở khung chính; lý do của điểm được giữ; lỗi khác giữ nguyên (C4). Ca "review_an_archived_space_point_falls_back_to_the_main_pane".
 - **Cách làm:**
   - C2: lúc mở kho adapter đọc qua N6 (`cfg_local_get`) giá trị Thư viện và lựa chọn riêng của từng Truyện, Quyển (duyệt Kệ bằng `lib_shelf_list`, Quyển bằng `lib_story_get`), rồi gửi `observe_recording_setting` cho từng phạm vi tắt. Phạm vi chỉ kế thừa giá trị tắt nằm trong khoảng của Thư viện. N3 thêm `Editor::library_scope` để có ID Thư viện.
@@ -105,9 +105,27 @@ Rebase lên `main` có #88 (thu hẹp P-B12, tách P-B14, thêm `[phien] nhip_qu
 - **Kiểm đã chạy (vòng 2, cục bộ, Linux):** `cargo fmt --check`, Clippy, `cargo test -q` (lõi 316, adapter 32, danh mục lỗi 1); `kiem_tra.py` 1871/0, `kiem_hop_dong.py` 211/0, `check_boundaries.py` 158/0, `check_generated_ts.py`, `test_generated_ts.py`, `test_bundled_sqlite.py`; `pnpm run check`, `lint`, `format:check`; Node 33/33; Playwright 123/123.
 - **CI vòng 2:** đạt 5/5 trên Linux và Windows tại `12a4602`: [run 47856035097](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47856035097). Commit sau đó chỉ sửa tệp phiếu.
 
+### Sửa sau duyệt vòng 2 (07/12)
+
+Rebase lên `main` có #89 (khối quyết định vòng 2: C3 thiết kế lại, C5, B12-Q7/Q8/Q9), không xung đột. Vòng 3 chỉ xét C3 và C5.
+
+- **Bất biến của ranh giới phiên (C3)**, mỗi bất biến một bộ thử ở `src-tauri/src/tests/journal.rs`; các ca gửi thẳng mốc cho luồng nhật ký, luồng chờ rất lâu trước khi tự tạo tick nên không có tick trung gian (như luồng tick bị dừng lúc ngủ), ngưỡng vẫn theo tham số sinh:
+  - B1. Hai mốc liên tiếp có `|ΔUTC − Δđơn điệu|` ≤ `lech_ranh_gioi` và `Δđơn điệu` ≤ `nhip_quan_sat + lech_ranh_gioi` thì không tách phiên. Ca "observations_within_both_thresholds_keep_one_session" (đúng bằng cả hai ngưỡng → 1 phiên, khép `closed`).
+  - B2. (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi` → chốt ở mốc hợp lệ cuối, lý do `clock_changed`. Ca "a_forward_clock_change_between_two_signals_splits_the_session" (ΔUTC = 3.601.000 ms, Δđơn điệu = 1.000 ms → 2 phiên) và "a_utc_jump_over_a_paused_monotonic_clock_splits_the_session" (nền tảng có đồng hồ đơn điệu dừng khi ngủ).
+  - B3. (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi` → chốt ở mốc hợp lệ cuối, lý do `sleep`. Ca của người duyệt "a_windows_sleep_without_intermediate_ticks_splits_the_session" (`Activity(0)`, `Tick(60.000)` với ΔUTC = Δđơn điệu, `Activity(61.000)`, `Closed(62.000)` → 2 phiên sử dụng, phiên đầu khép `sleep` tại mốc 0).
+  - B4. Ranh giới không cắt khoảng chưa đo; khoảng tính theo đồng hồ đơn điệu tới mốc đóng. Ca "a_sleep_boundary_keeps_the_unmeasured_gap_on_the_monotonic_clock" (một khoảng, dài 62.000 ms).
+- **Cách làm C3:** luồng nhật ký tạo một mốc quan sát ít nhất mỗi `nhip_quan_sat` (tick khi không có tín hiệu), nên hai điều kiện được so giữa mọi hai mốc liên tiếp, nhịp hay tín hiệu: ca bắt buộc có `Activity(0)` rồi `Tick(60.000)` mà không có tick nào trước đó, và ca chỉnh đồng hồ có hai tín hiệu không có nhịp xen giữa. Cả (a) và (b) cùng đúng thì ghi `sleep` (khoảng trống của luồng tick là dấu hiệu trực tiếp; đồng hồ đồng bộ lại khi thức thuộc cùng ranh giới); quyết định chưa nói ca này nên chọn cách này, đổi được nếu chủ dự án muốn. `Timing` thêm trường `wait` (thời gian chờ trước khi tự tạo tick, bằng `nhip_quan_sat`) để bộ thử chặn tick thật mà không đổi ngưỡng.
+- **C5 (MHT-06):** bộ ghi nhớ `op_id` của lần lưu cuối đã báo hoạt động theo từng Doc; lượt gửi lại cùng `op_id` không gửi `Activity`. Kiểm và ghi trong một lần giữ khóa, nên hai lượt đồng thời cùng `op_id` chỉ báo một lần. Gửi lại chỉ đến trước mọi mutation khác lên cùng đích (MHT-06), nên một mã mỗi đích là đủ. Ca bắt buộc "resending_the_same_save_keeps_the_usage_session_end": lưu, chờ `[luu] cho_ket_qua_toi_da` (đọc từ tham số sinh), gửi lại nguyên yêu cầu → cùng revision, mốc kết phiên sử dụng không muộn hơn lúc lượt đầu trả.
+- **Đỏ trước khi sửa** (`cargo test -p lilikan journal` trên mã vòng 2 với bộ thử mới): 2 hỏng, 8 đạt.
+  - `a_windows_sleep_without_intermediate_ticks_splits_the_session`: 1 phiên, cần 2.
+  - `resending_the_same_save_keeps_the_usage_session_end`: phiên sử dụng khép 15.014 ms sau khi lượt đầu trả.
+  - Sau khi sửa: 10/10.
+- **B12-Q7 theo quyết định:** phiên viết chuyển sang P-B14; P-B12 không sửa N6, 0 phiên viết là đúng (bộ thử nghiệm thu 1 giữ khẳng định 0 phiên viết).
+- **Kiểm đã chạy (vòng 3, cục bộ, Linux):** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (lõi 316, adapter 36, danh mục lỗi 1); `kiem_tra.py` 1871/0, `kiem_hop_dong.py` 211/0, `check_boundaries.py` 158/0, `check_generated_ts.py`, `test_generated_ts.py`, `test_bundled_sqlite.py`; `git diff --check` sạch. Vòng này không sửa `app/` nên không chạy lại bộ kiểm giao diện.
+
 ### Câu hỏi cho chủ dự án
 
-Đã trả lời 07/12 (PR #86): B12-Q1, Q2, Q3 chuyển sang P-B14 (PR này không ghi quãng và dòng đếm); B12-Q4 sửa theo C2; B12-Q5 sửa theo C3; B12-Q6 chấp nhận.
+Đã trả lời 07/12 (PR #86): B12-Q1, Q2, Q3 chuyển sang P-B14 (PR này không ghi quãng và dòng đếm); B12-Q4 sửa theo C2; B12-Q5 sửa theo C3; B12-Q6 chấp nhận. Sau duyệt vòng 2: B12-Q7 chuyển phiên viết sang P-B14; B12-Q8 theo hai điều kiện của C3 (`clock_changed`, `sleep`); B12-Q9 giữ cách adapter ghép các lệnh đọc có sẵn. Ba mục dưới giữ để tra lại.
 
 - **B12-Q7 · Phiên viết.** Quyết định 07/12 ghi "chỉ ghi phiên (sử dụng, viết)", nhưng N6 chỉ mở phiên viết qua `record_edit`, mà ca này luôn ghi một dòng `act_counts`. Không sửa N6 (ngoài phạm vi), nên PR này chỉ ghi phiên sử dụng và khoảng chưa đo; phiên viết đến cùng tín hiệu thao tác ở P-B14. Nếu cần phiên viết ngay, N6 cần một ca mở phiên viết không ghi dòng đếm.
 - **B12-Q8 · Lý do chốt khi ngủ máy.** Lệch giữa ΔUTC và Δđơn điệu không cho biết là ngủ máy hay chỉnh đồng hồ, nên mọi ranh giới phát hiện được ghi `clock_changed`. Đề nghị giữ vậy, hoặc nghe sự kiện ngủ của hệ điều hành ở phiếu sau để ghi `sleep`.
