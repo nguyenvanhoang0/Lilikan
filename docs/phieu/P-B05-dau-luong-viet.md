@@ -126,6 +126,34 @@ Kiểm sau bản sửa vòng 2 (cục bộ, Linux):
 - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (16 ca) và `git diff --check` đều đạt.
 - CI đạt 5/5 trên Linux và Windows tại `0cfc881`: [run 47746917907](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47746917907).
 
+### Sửa sau duyệt vòng 3
+
+Nhánh đã rebase lên `main` có #75, #76, P-A13 và P-C09, không xung đột. Làm theo quyết định B05-Q9a–d của #75 và MHT-05 (07/12). Cơ chế quét bản làm việc được thay hẳn bằng sổ đăng ký kho.
+
+Bất biến sau vòng 3, kèm ca thử giữ từng bất biến:
+
+- B1 (C1): mỗi kho đúng một bản làm việc kể cả khi hai lượt mở đồng thời. Tra và tạo mục dưới khóa `vaults.lock` của sổ; bản mới dựng xong mới ghi mục. Ca `concurrent_first_opens_share_one_workspace`.
+- B2 (C2): bản dựng dở không có mục trong sổ nên không được tính; gửi lại cùng `op_id` dùng lại thư mục dựng dở. Ca `opens_single_bound_vault_beside_interrupted_staging`, `resumes_interrupted_creation_with_the_same_op_id`.
+- B5 (C3): kho gần nhất không mở được (ví dụ bị tiến trình khác khóa) thì hiện hộp chọn. Ca `locked_vault_does_not_block_the_startup_picker`.
+- B6 (C4): khởi động với `vault_folder: null` mở kho mở thành công gần nhất trong sổ, không gọi hộp chọn. Ca `startup_opens_the_most_recently_opened_vault`.
+- B7 (C5): mọi tra cứu đi qua sổ; adapter chỉ lấy khóa của đúng kho được yêu cầu, `vault.locked` chỉ trả cho kho đó. Ca `opening_a_free_vault_ignores_locks_on_other_vaults`.
+- B8 (C6): bấm Hủy hộp chọn trả `{ "status": "cancelled" }`, không phải lỗi. Ca `returns_cancelled_when_the_picker_is_cancelled`.
+- B9 (C7): mỗi lượt lưu chờ tối đa `[luu] cho_ket_qua_toi_da`; quá hạn thì gửi lại nguyên lượt cùng `op_id`, tính vào `gui_lai_toi_da`; hết lượt thì `flush` kết thúc bằng lỗi, giữ chữ, `onError` một lần. Ca node `session_end flush resends a save left unanswered past cho_ket_qua_toi_da`.
+
+C4–C7, sửa ở `f36b708`:
+
+- `vault.rs`: sổ `<vùng dữ liệu>/vaults.json` (thư mục kho tuyệt đối → `vault_id` → thư mục bản làm việc, kèm `last_opened_utc_ms`). Ghi tệp tạm rồi đổi tên. Lượt mở mục đã có nhả khóa sổ trước khi mở kho, rồi ghi lại lần mở thành công.
+- `VaultOpenRes` của IPC là kiểu adapter có nhãn `status` (`opened` / `cancelled`). Bỏ `TS` khỏi `VaultOpenRes` của lõi (làn A, chỉ một dòng derive) để tên kiểu sinh ra không trùng, như đã làm với `VaultOpenReq`. Đã sinh lại `VaultOpenRes.ts`.
+- `autosave.ts` đọc `tu_luu_lang`, `tu_luu_toi_da`, `gui_lai_toi_da`, `cho_ket_qua_toi_da` từ `params.ts` (bỏ hằng tạm B05-Q4).
+- Đỏ trước khi sửa (ca mới chạy trên `HEAD` cũ): C3 và C5 nhận `vault.locked` của kho khác; C4 hộp chọn bị gọi 1 lần thay vì 0; C6 nhận `input.invalid` (`vault_folder`, `required`); C7 chỉ 1 lượt gửi, `flush` còn chờ sau 70.000 ms. Sau khi sửa cả năm ca xanh.
+
+Kiểm sau bản sửa vòng 3 (cục bộ, Linux):
+
+- `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -q --workspace`: lõi 296 ca, adapter 20 ca, danh mục lỗi 1 ca.
+- `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 152/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
+- `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (17 ca) đạt. `git diff --check` chỉ báo khoảng trắng cuối dòng trong `VaultOpenRes.ts` do ts-rs sinh, như các tệp sinh khác.
+- CI: ghi sau khi đẩy.
+
 ### Câu hỏi cho chủ dự án
 
 - B05-Q1 đến Q8 đã chốt 07/12 (PR #72).
@@ -135,3 +163,7 @@ Kiểm sau bản sửa vòng 2 (cục bộ, Linux):
 - **B05-Q12** (câu hỏi 3): tác giả hủy hộp chọn thì adapter trả `input.invalid` với trường `vault_folder` (`required`), cùng mã mà lõi dùng khi thiếu thư mục. P-B10 nên hiểu đó là "chưa chọn" và trở lại trạng thái trước khi mở, hay xin chọn lại? Trước khi có quyết định, P-B10 dùng đúng hợp đồng này.
 - **B05-Q13** (câu hỏi 4): lượt lưu IPC không bao giờ trả kết quả thì vòng lưu chờ mãi, vì gửi lại chỉ chạy sau khi Promise bị từ chối. Hạn chờ nên đặt ở bridge hay ở vòng lưu, và hạn nào? Chưa có tham số trong `[luu]`.
 - **B05-Q14:** dùng chung `SaveKind`, `EdDocSaveRes` và hàm mốc UTC với lõi cần thêm `TS` và công khai hàm ở N1/N3 (làn A). Đề nghị đưa vào phiếu TL dọn dẹp của đợt.
+- B05-Q9 đến Q13 đã chốt 07/12 (#75, B05-Q9a–d), áp ở vòng 3.
+- **B05-Q15:** biến thể `opened` của `VaultOpenRes` cần nhãn `status`, mà lõi đã dùng `status` cho trạng thái kho. Adapter đổi tên trường đó thành `vault_status`, các trường khác giữ như lõi. Cần tên khác thì báo.
+- **B05-Q16:** lượt lưu quá hạn mà hết lượt gửi lại thì `flush` từ chối bằng `op.timeout` (có sẵn trong `loi.toml`, `retry = true`). Mô tả của mã nói về việc nền; nếu cần mã riêng cho lưu thì cần thêm vào `loi.toml`.
+- **B05-Q17:** tên và dạng sổ đăng ký kho chưa có trong tài liệu. Adapter dùng `vaults.json` (JSON) cạnh `vaults.lock` trong vùng dữ liệu, khóa của mục là đường dẫn tuyệt đối như lõi lưu đích (`absolute`, không giải liên kết). Sổ hỏng (JSON sai) trả `internal.bug`. Mục trỏ tới bản làm việc đã bị xóa thì lượt mở theo thư mục trả lỗi của lõi, chưa tự dựng lại.
