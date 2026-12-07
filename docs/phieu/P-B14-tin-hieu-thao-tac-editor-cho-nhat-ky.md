@@ -7,7 +7,7 @@
 
 ## Mục tiêu
 
-Nhật ký (17 §6.6) đo viết tích cực, cụm gõ và số đếm từ **từng thao tác đã chốt** của editor (gõ, xóa, dán, hoàn tác), không suy từ sự kiện lưu. Tách từ P-B12 ngày 07/12 sau duyệt vòng 1 PR #86: C1 (gõ nhiều lần trong một nhịp lưu thì 0 quãng) và câu hỏi B12-Q2/Q3 (số đếm, phạm vi khi chưa có bộ đếm).
+Nhật ký (17 §6.6) xác định phiên viết, đo viết tích cực, cụm gõ và số đếm từ **từng thao tác đã chốt** của editor (gõ, xóa, dán, hoàn tác), không suy từ sự kiện lưu. Tách từ P-B12 ngày 07/12 sau duyệt vòng 1 PR #86: C1 (gõ nhiều lần trong một nhịp lưu thì 0 quãng) và câu hỏi B12-Q2/Q3 (số đếm, phạm vi khi chưa có bộ đếm); phiên viết thêm vào sau duyệt vòng 2 (B12-Q7), vì N6 gắn việc mở phiên viết với ghi dòng đếm.
 
 ## Đọc
 
@@ -25,6 +25,7 @@ Hướng dự kiến: editor gom các thao tác đã chốt (sau IME) thành dan
 
 ## Nghiệm thu (dự kiến)
 
+- [ ] Gõ ở hai Doc với M8 tắt: có phiên viết đúng
 - [ ] Gõ hai lượt trong một nhịp lưu ở mỗi Doc: mỗi Doc có quãng đúng theo `cap_thao_tac_tich_cuc`
 - [ ] Dán và hoàn tác không tính là gõ
 - [ ] Số đếm theo phạm vi đã chọn lúc thao tác; chưa đo thì không ghi `0`

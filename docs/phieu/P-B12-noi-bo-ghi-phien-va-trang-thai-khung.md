@@ -15,6 +15,17 @@ Bộ ghi phiên (nhật ký) nhận tín hiệu gõ và đổi Doc từ luồng 
 - **Doc dự phòng (C4):** khi điểm đã lưu gặp `notfound.archived` hoặc `notfound.object`, N3 tra Doc dự phòng ở khung chính trước khi trả rỗng, giữ mã lý do của điểm (A09-Q2); lỗi khác giữ nguyên.
 - **Phạm vi sửa (B12-Q6):** chấp nhận thêm ghi `local_panes` và `Editor::doc_scope` trong N3, `sample-commands.ts`, và khai `chrono` ở workspace.
 
+## Quyết định 07/12 sau duyệt vòng 2 (PR #86)
+
+- **Phiên viết sang P-B14 (B12-Q7):** phiên viết cũng xác định từ thao tác soạn thảo (17 §6.6) và API N6 gắn việc mở phiên viết với ghi dòng đếm, nên chuyển cùng quãng và dòng đếm sang P-B14. Câu "chỉ ghi phiên (sử dụng, viết)" ở khối vòng 1 sửa thành: P-B12 ghi **phiên sử dụng, khoảng chưa đo và ranh giới**; không ghi phiên viết, quãng hay dòng đếm; không sửa N6. Nghiệm thu 1 đọc là "phiên sử dụng và khoảng chưa đo đúng, kể cả khi M8 tắt".
+- **C3, thiết kế lại (thay mục Ranh giới ở khối vòng 1):** đồng hồ đơn điệu của Windows (QPC) chạy cả lúc ngủ, nên chỉ so ΔUTC với Δđơn điệu không phát hiện được ngủ máy. Giữa hai tick liên tiếp, adapter gửi tín hiệu ranh giới khi:
+  - (a) `|ΔUTC − Δđơn điệu|` > `[phien] lech_ranh_gioi` → lý do `clock_changed`;
+  - (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi` (luồng tick không chạy: ngủ máy hoặc tiến trình bị treo) → lý do `sleep`.
+  Ranh giới chốt phiên ở mốc quan sát hợp lệ cuối, phiên mới mở từ hoạt động sau. Khoảng chưa đo vẫn tính theo đồng hồ đơn điệu. Máy quá tải làm tick trễ quá ngưỡng có thể tạo ranh giới thừa; chấp nhận trong khi tham số ở trạng thái thử. Đây cũng là câu trả lời B12-Q8.
+- **C5:** lượt gửi lại cùng `op_id` không phải hoạt động mới; adapter nhớ `op_id` đã báo nhật ký và không báo lại.
+- **B12-Q9:** giữ cách adapter ghép các lệnh đọc có sẵn qua N2/N6 để lấy phạm vi tắt ghi (K7); lệnh đọc danh sách ở N6 chỉ làm khi đo thấy mở kho chậm.
+- **Vòng 3 là vòng cuối trước Dừng vá**, chỉ xét C3 và C5. Ca bắt buộc: ngủ Windows (ΔUTC = Δđơn điệu = 60.000 ms giữa hai tick → hai phiên sử dụng); chỉnh đồng hồ tới; gửi lại cùng `op_id` (cùng revision, mốc kết phiên không đổi).
+
 ## Đọc
 
 - P-B10 Bàn giao; P-C03 Nghiệm thu, Bàn giao; P-A09 Bàn giao (A09-Q2, A09-Q3)
