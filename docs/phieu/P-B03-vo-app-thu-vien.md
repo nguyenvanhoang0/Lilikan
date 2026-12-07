@@ -47,7 +47,7 @@ Không nối lõi thật.
 
 ## Bàn giao
 
-- **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B03-vo-app-thu-vien`. Commit mã `1c8456f`.
+- **Người làm** claude (nguyenvanhoang0), nhánh `lam/P-B03-vo-app-thu-vien`. Commit mã `3ce0273`.
 - **Lượt duyệt trên bản nháp** (`166243a`, 06/12) không tính là vòng 1 (quyết định của chủ dự án). Bốn mục B03-1..4 đã làm:
 
 | Mục | Đã làm | Bộ thử chứng minh |
@@ -57,7 +57,7 @@ Không nối lõi thật.
 | B03-3 | `StoryPage.svelte` (bìa, tên, thể loại, tổng Quyển · Chương · chữ, Chương ngoài Quyển, Quyển mở sẵn bằng `details open`), `VolumePage.svelte`, `ChapterList.svelte`; đang tải, rỗng, lỗi, không thấy, cửa sổ 760 px; `null` hiện "Chưa có số chữ", 0 hiện "0 chữ" (D01-1) | › B03-3 (4 ca) |
 | B03-4 | 22 khóa `loi.<code>` viết cho tác giả; `ErrorState` dùng đường mặc định, nơi gọi vẫn ghi đè bằng `message` | `app/src/app/error-messages.test.js` (3 ca, chạy bằng `node --test`) |
 
-- **Duyệt vòng 1** (`2216b52`, 06/12): ba mục Chặn và một mục Nên sửa, sửa ở `e1c2c61`.
+- **Duyệt vòng 1** (`2216b52`, 06/12): ba mục Chặn và một mục Nên sửa, sửa ở `72396e7`.
 
 | Mục | Bất biến (mỗi bất biến một ca trong `tests/library.spec.js`) | Đã sửa |
 |---|---|---|
@@ -68,13 +68,22 @@ Không nối lõi thật.
 
   - Ca đỏ trước khi sửa: `library.spec.js` (18 ca) trên `2216b52` cho **11 failed, 7 passed**. Bảy ca đạt là sáu ca B03-1..3 cũ và ca toast `db.busy`, là hành vi đúng cần giữ. Sau khi sửa: 18/18.
   - Ảnh chụp cập nhật, thêm `thu-vien-loi-hop-thoai.png` (lỗi mức hộp thoại) và `thu-vien-1000.png` (kiểu Phẳng, thanh có nhãn).
+- **Duyệt vòng 2** (`a503959`, 06/12): hai mục Chặn sửa chưa đúng và một mục Nên sửa, sửa ở `614cb42`. Nhánh rebase lên `main` `3f7cdfe` trước khi sửa (không xung đột), nên các commit trước đổi mã: vòng nháp `3ce0273`, vòng 1 `72396e7`.
+
+| Mục | Bất biến (mỗi bất biến một ca trong `tests/library.spec.js`) | Đã sửa |
+|---|---|---|
+| B03-R1 · đổi bề rộng khi đang ở Truyện | (a) giữ trang và cỡ trang (ca B03-2); (b) focus về thẻ vừa mở và (c) cùng bố cục thì cuộn như lúc rời (ca B03-R1 vòng 1); (d) bố cục đổi thì thẻ có focus nằm trong khung nhìn (ca `B03-R1 returning after a resize…`, ca tái hiện 20 mục, 1.280 → 760 px) | `ShelfReturn` lưu khoảng cách từ đỉnh khung nhìn tới thẻ (`viewportTop`) thay vì `scrollY`. Khi trở về, đặt thẻ về đúng khoảng cách đó; nếu thẻ vẫn ra ngoài khung thì `scrollIntoView({ block: "nearest" })` |
+| B03-R2 · vùng bấm thanh Gọn | Thanh Gọn rộng 56 px, mỗi mục 40 × 40 px, bấm cách mép trái 44 px vẫn trúng mục (ca `B03-R2 compact navbar at 839/760 px…`) | `Navbar.svelte` dưới 840 px: `--rail-compact-target` = 32 + 8 px, thanh = 40 + 2 × 8 px (L3 §2, A1 quyết định 18) |
+| Nên sửa · focus rơi về BODY | Đóng hộp thoại tự mở khi phần tử mở nó đã rời trang thì focus về đích trên trang lỗi (ca `dialog error falls back…`) | `LoadError` nhận `focusFallback`: liên kết quay lại ở Truyện, Quyển; tiêu đề `tabindex="-1"` ở Kệ |
+
+  - Ca đỏ trước khi sửa: `library.spec.js` (22 ca) trên `1c4076b` cho **4 failed, 18 passed**: thẻ ra ngoài khung; thanh 48 px thay vì 56 (hai ca); focus `inactive`. Sau khi sửa: 22/22.
 - **Ca đỏ trước khi sửa, vòng nháp** (phien-code.md §6):
   - B03-1..3: `tests/library.spec.js` chạy trên mã trước khi sửa (giữ bộ thử, cất mã mới): **6 failed** (không thấy thanh điều hướng, Kệ, Dropdown, trang Truyện, trạng thái rỗng/lỗi). Sau khi sửa: 6 passed.
   - B03-4: `node --test src/app/error-messages.test.js` trên `vi.json` cũ: `not ok 1 - every generated error code has an author-facing message` (thiếu 19 khóa). Sau khi sửa: 3/3 đạt.
-- **Kiểm đã chạy** (ở `e1c2c61`; vòng nháp ở `1c8456f` cũng đạt):
+- **Kiểm đã chạy** (ở `614cb42`; vòng nháp và vòng 1 cũng đạt):
   - `cargo fmt --check`: đạt. `cargo clippy` và `cargo test` chạy cho `lilikan-core` (đạt, 234 bộ thử); máy phiên thiếu thư viện GTK nên không dựng được `src-tauri`. PR không đổi mã Rust; CI chạy đủ workspace.
-  - `kiem_tra.py`: Đạt 1865 · Lỗi 0. `kiem_hop_dong.py`: Đạt 211 · Lỗi 0. `check_boundaries.py`: Đạt 136 · Lỗi 0. `check_generated_ts.py`: khớp.
-  - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 102/102.
+  - `kiem_tra.py`: Đạt 1866 · Lỗi 0. `kiem_hop_dong.py`: Đạt 211 · Lỗi 0. `check_boundaries.py`: Đạt 140 · Lỗi 0. `check_generated_ts.py`: khớp.
+  - `pnpm run check`, `lint`, `format:check`, `build`: đạt. `node --test`: 11/11. Playwright: 106/106.
 - **Chạm ngoài phạm vi phiếu** (ghi lý do theo AGENTS.md):
   - `vi.json`: ngoài khối `loi.*` thêm khối `library.*` và `shell.nav.*`, `shell.not_found.*`, vì Nghiệm thu yêu cầu mọi chữ qua `t()`.
   - `app/tests/`: thêm `library.spec.js`; `vault.spec.js` mở `#/vault-status` (màn thử P-B01 dời khỏi `/` để vỏ chiếm đường gốc) và cùng `basic.spec.js` đổi câu mong đợi theo câu `loi.*` mới.
