@@ -43,7 +43,7 @@ Tiến trình bị ngắt ở bất kỳ bước nào khi adapter tạo bản l�
 - [x] Bảng ca: điểm ngắt {sau ghi `pending`, sau dựng xong, sau ghi `vault_id`, sau đổi tên, sau chốt mục} × {một lần ngắt, ngắt lần hai trong lúc phục hồi ở từng điểm tương ứng} → gửi lại cùng `op_id` cho đúng một bản làm việc, cùng `vault_id`, không thư mục tạm
 - [x] C11: mở A, ngắt khi đang tạo B sau đổi tên, dời thư mục B; khởi động với `vault_folder = null` tự mở A, không gọi hộp chọn, `open_seq` của A vẫn lớn nhất
 - [x] Ca C1–C10 của P-B05 vẫn đạt
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt; CI 5/5 (cục bộ đạt; CI của vòng sửa đang chờ)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt; CI 5/5
 
 ## Không làm
 
@@ -80,7 +80,7 @@ Phạm vi đã thử: ngắt mô phỏng bằng điểm ngắt trong bản thử
 
 **Kiểm đã chạy** (Linux, cục bộ, ở ac0a24a): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 26 ca, lõi 312 ca); `kiem_tra.py` Đạt 1869 · Lỗi 0; `kiem_hop_dong.py` Đạt 211 · Lỗi 0; `tools/check_boundaries.py` Đạt 158 · Lỗi 0; `tools/check_generated_ts.py` đạt; `tools/test_generated_ts.py`, `tools/test_bundled_sqlite.py` đạt; `app/`: `pnpm run check`, `lint`, `format:check` đạt. Kiểu TS sinh ra không đổi.
 
-**CI.** Vòng đầu: 5/5 ở commit trước rebase. Sau duyệt vòng 1: ghi vào mô tả PR #80 khi chạy xong.
+**CI.** Vòng đầu: 5/5 ở commit trước rebase. Sau duyệt vòng 1: 5/5 check đạt ở 58ab5f5 (Hợp đồng dữ liệu và giao tiếp; Lõi Rust ubuntu, windows; Giao diện ubuntu, windows), [run 47813613916](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47813613916).
 
 **Sửa sau duyệt vòng 1 #80** (theo quyết định của chủ dự án trên #80):
 
