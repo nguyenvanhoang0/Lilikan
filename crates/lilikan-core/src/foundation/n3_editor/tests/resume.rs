@@ -162,6 +162,55 @@ fn review_resume_rejoins_the_opened_revision_and_clamps_offset_after_reopen() {
     }
 }
 
+// Nghiệm thu P-A09 · A09-5: gõ và lưu tiếp từ biên ký tự trên revision đã dò.
+#[test]
+fn review_resume_relocates_to_a_utf16_boundary_and_can_save_the_next_edit() {
+    let (_directory, editor, target, token) = setup_editing();
+    let initial = opened(&editor, target).revision_id;
+    let first = save(&editor, target, token, initial, text_content("x🚀"));
+    let scope = ResumeScope::Doc(target);
+    put(&editor, scope, position(&editor, target, 1), OpId::new());
+    let latest = save(&editor, target, token, first, text_content("🚀"));
+
+    let resolved = get(&editor, scope);
+    let reopened = open_with_resume(&editor, target);
+    assert!(resolved.resume_relocated);
+    assert!(reopened.resume_relocated);
+    assert_eq!(reopened.revision_id, latest);
+    let point = resolved.point.unwrap();
+    assert_eq!(reopened.resume.as_ref(), Some(&point));
+    assert_eq!(point.revision_id, latest);
+    let caret = point.caret.unwrap();
+    assert_caret_schema(&caret);
+    let paragraph = &reopened.content["content"][0];
+    assert_eq!(caret["paragraph_id"], paragraph["attrs"]["id"]);
+
+    // Editor chèn chữ tại offset UTF-16 của đoạn. Cắt giữa hai surrogate làm chuỗi mất hợp lệ.
+    let offset = caret["offset"].as_u64().unwrap() as usize;
+    let mut units: Vec<_> = paragraph["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .encode_utf16()
+        .collect();
+    units.insert(offset, u16::from(b'Z'));
+    let typed =
+        String::from_utf16(&units).expect("restored caret must preserve the surrogate pair");
+    assert_eq!(offset, 0);
+    assert_eq!(typed, "Z🚀");
+    let content = text_content(&typed);
+    let next = save(
+        &editor,
+        target,
+        token,
+        reopened.revision_id,
+        content.clone(),
+    );
+    let reopened = opened(&editor, target);
+    assert_ne!(next, latest);
+    assert_eq!(reopened.revision_id, next);
+    assert_eq!(reopened.content, content);
+}
+
 // Nghiệm thu P-A09 · A09-1: mất đoạn cũ thì về đầu revision đang mở.
 #[test]
 fn review_resume_uses_the_document_start_when_the_paragraph_is_gone() {

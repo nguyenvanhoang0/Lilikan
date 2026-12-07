@@ -320,19 +320,28 @@ fn relocate_caret(content: &Value, caret: &Value) -> Option<Value> {
     let offset = caret["offset"].as_u64()?;
     let paragraph = find_paragraph(content, id)?;
     // Tiptap dùng đơn vị UTF-16 cho chữ và một đơn vị cho nút xuống dòng.
-    let length: usize = paragraph["content"]
+    let characters = paragraph["content"]
         .as_array()
         .into_iter()
         .flatten()
-        .map(|inline| match inline["type"].as_str() {
-            Some("text") => inline["text"]
-                .as_str()
-                .map_or(0, |text| text.encode_utf16().count()),
-            Some("hardBreak") => 1,
-            _ => 0,
-        })
-        .sum();
-    Some(json!({ "paragraph_id": id, "offset": offset.min(length as u64) }))
+        .flat_map(|inline| {
+            let text = match inline["type"].as_str() {
+                Some("text") => inline["text"].as_str().unwrap_or_default(),
+                Some("hardBreak") => "\n",
+                _ => "",
+            };
+            text.chars()
+        });
+    let mut boundary = 0;
+    for character in characters {
+        let next = boundary + character.len_utf16() as u64;
+        if next > offset {
+            // Giữa cặp surrogate, hai biên cách đều nên chọn biên trước.
+            break;
+        }
+        boundary = next;
+    }
+    Some(json!({ "paragraph_id": id, "offset": boundary }))
 }
 
 fn find_paragraph<'a>(node: &'a Value, id: &str) -> Option<&'a Value> {
