@@ -1,0 +1,137 @@
+// Vòng tự lưu của Studio (phiếu P-B05, 17 §5.2). Ngưng gõ `[luu] tu_luu_lang` thì ghi; gõ liên tục vẫn ghi
+// sau `[luu] tu_luu_toi_da`; đổi đích, lưu tay và đóng thì chốt ngay (`ghi_khi_doi_dich`).
+// Mỗi đích một hàng đợi: lượt chưa có kết quả được gửi lại nguyên văn, cùng `op_id`, trước mọi lượt mới (MHT-06).
+import { isAppError } from "../bridge/gen/commands";
+import type { AppError } from "../types/gen/AppError";
+import type { DocTarget } from "../types/gen/DocTarget";
+import type { EdDocSaveReq } from "../types/gen/EdDocSaveReq";
+import type { EdDocSaveRes } from "../types/gen/EdDocSaveRes";
+import type { OpId } from "../types/gen/OpId";
+import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+
+// Giá trị `[luu]` của tham_so_mac_dinh.toml; chưa có bản sinh sang TypeScript (câu hỏi B05-Q4).
+export const AUTOSAVE_IDLE_MS = 1500;
+export const AUTOSAVE_MAX_MS = 10000;
+
+export type SaveKind = EdDocSaveReq["save_kind"];
+export type SaveDoc = (req: EdDocSaveReq) => Promise<EdDocSaveRes>;
+
+export interface AutosaveOptions {
+  readonly target: DocTarget;
+  readonly paneId: string;
+  // Mốc làm việc lúc mở Doc; mỗi lần lưu xong thành `expected_rev` của lần kế.
+  readonly revision: string;
+  readonly save: SaveDoc;
+  readonly onSaved?: (revision: string) => void;
+  readonly onError?: (error: AppError) => void;
+}
+
+// Lỗi chưa chắc là kết quả của lõi (IPC hỏng thành `internal.bug`) hoặc lỗi cho phép thử lại: gửi lại cùng lượt.
+function canResend(error: unknown): boolean {
+  return !isAppError(error) || error.retry || error.code === "internal.bug";
+}
+
+export class Autosave {
+  readonly #options: AutosaveOptions;
+  #revision: string;
+  #dirty: JsonValue | null = null;
+  // Lượt đã gửi mà chưa nhận kết quả; giữ nguyên `op_id` và nội dung để gửi lại.
+  #pending: EdDocSaveReq | null = null;
+  #failed: unknown = null;
+  #firstChangeAt: number | null = null;
+  #idleTimer: ReturnType<typeof setTimeout> | null = null;
+  #maxTimer: ReturnType<typeof setTimeout> | null = null;
+  #chain: Promise<void> = Promise.resolve();
+
+  constructor(options: AutosaveOptions) {
+    this.#options = options;
+    this.#revision = options.revision;
+  }
+
+  get revision(): string {
+    return this.#revision;
+  }
+
+  // Có chữ chưa ghi bền (kể cả lượt đang chờ gửi lại).
+  get hasUnsaved(): boolean {
+    return this.#dirty !== null || this.#pending !== null;
+  }
+
+  // Editor báo nội dung đã chốt IME.
+  change(content: JsonValue): void {
+    this.#dirty = content;
+    if (this.#failed !== null) return;
+    if (this.#idleTimer !== null) clearTimeout(this.#idleTimer);
+    this.#idleTimer = setTimeout(() => this.#autoFlush(), AUTOSAVE_IDLE_MS);
+    if (this.#firstChangeAt === null) {
+      this.#firstChangeAt = Date.now();
+      this.#maxTimer = setTimeout(() => this.#autoFlush(), AUTOSAVE_MAX_MS);
+    }
+  }
+
+  // Chốt ngay và trả mốc làm việc sau cùng. Lỗi không gửi lại được làm dừng vòng lưu, chữ vẫn giữ trong bộ nhớ.
+  flush(kind: SaveKind): Promise<string> {
+    this.#clearTimers();
+    const run = this.#chain.then(() => this.#drain(kind));
+    this.#chain = run.catch(() => undefined);
+    return run.then(() => this.#revision);
+  }
+
+  dispose(): void {
+    this.#clearTimers();
+  }
+
+  #autoFlush(): void {
+    this.flush("auto").catch(() => undefined);
+  }
+
+  #clearTimers(): void {
+    if (this.#idleTimer !== null) clearTimeout(this.#idleTimer);
+    if (this.#maxTimer !== null) clearTimeout(this.#maxTimer);
+    this.#idleTimer = null;
+    this.#maxTimer = null;
+    this.#firstChangeAt = null;
+  }
+
+  async #drain(kind: SaveKind): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Giữ nguyên AppError của lượt lỗi cho bên gọi.
+    if (this.#failed !== null) throw this.#failed;
+    if (this.#pending !== null) await this.#send(this.#pending);
+    if (this.#dirty === null) return;
+    const req: EdDocSaveReq = {
+      op_id: crypto.randomUUID() as OpId,
+      context_id: this.#options.target.context_id,
+      doc_id: this.#options.target.doc_id,
+      pane_id: this.#options.paneId,
+      expected_rev: this.#revision,
+      save_kind: kind,
+      content: this.#dirty,
+    };
+    this.#dirty = null;
+    this.#pending = req;
+    await this.#send(req);
+  }
+
+  async #send(req: EdDocSaveReq): Promise<void> {
+    try {
+      const res = await this.#options.save(req);
+      this.#pending = null;
+      this.#revision = res.revision_id;
+      this.#options.onSaved?.(res.revision_id);
+    } catch (error) {
+      if (canResend(error)) {
+        // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước.
+        this.#idleTimer ??= setTimeout(
+          () => this.#autoFlush(),
+          AUTOSAVE_IDLE_MS,
+        );
+      } else {
+        this.#pending = null;
+        this.#dirty ??= req.content;
+        this.#failed = error;
+      }
+      if (isAppError(error)) this.#options.onError?.(error);
+      throw error;
+    }
+  }
+}
