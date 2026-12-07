@@ -47,24 +47,39 @@ Không dọn lịch sử, không so sánh (P-A08). Không làm nhánh, tuyến.
 
 ## Bàn giao
 
-- **Commit thực hiện** `a96d920` cho lõi N4 và kiểu ts-rs, `70afb1d` sinh lại cầu nối TypeScript theo phạm vi bổ sung đã được duyệt.
-- **Kiểm Rust** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` trên nền `bfa79bb` đều đạt. Toàn workspace đạt 260 ca, gồm 8 ca dùng N4 của phiếu.
-- **Kiểm đặc tả** `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.865 ca. `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 211 ca.
-- **Kiểm công cụ** `python3 tools/check_boundaries.py` đạt 143 ca. `python3 tools/check_generated_ts.py` và `git diff --check` đạt.
+- **Commit thực hiện** `f499699` cho lõi N4 và kiểu ts-rs, `ca0c8be` sinh cầu nối TypeScript. Commit sửa sau duyệt lại `0c3ef90`, trên nền `main` tại `7a2457e`.
+- **Kiểm Rust** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` đều đạt. Toàn workspace đạt 272 ca, gồm hai ca hồi quy của lượt duyệt lại.
+- **Kiểm đặc tả** `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt 1.866 mục. `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt 211 mục.
+- **Kiểm công cụ** Mọi `tools/check_*.py` đạt, gồm 147 mục ranh giới và kiểm TypeScript sinh. `git diff --check` đạt.
 - **Kiểm app** `pnpm run check`, `pnpm run lint` và `pnpm run format:check` đều đạt.
 - **Miền áp dụng** MHT-01/03/04 cho số, lỗi và thời điểm. MHT-02/05 qua kho SQLite và hàng ghi dùng chung. MHT-06 cho gửi lại trước mutation khác cùng đích. Nguồn là revision của cùng Doc và ngữ cảnh.
-- **Phiếu kế** [P-A08](P-A08-don-lich-su-va-so-sanh.md) dọn lịch sử theo tham số và so sánh hai mốc.
+- **Phiếu kế** [P-A08](P-A08-don-lich-su-va-so-sanh.md), phụ thuộc P-A05 và P-A09.
 - **Hạn mức** Chưa có số liệu của phiên.
 
-### Câu hỏi cho chủ dự án
+### Quyết định của chủ dự án
 
-- **Sự kiện của phiên bản và lượt khôi phục cùng nội dung.** Hợp đồng v0 §2 yêu cầu sự kiện theo mutation. Danh mục có `doc.created` cho Doc trắng, `doc.saved` cho lần ghi nội dung và `doc.main_changed` cho đổi bản chính. N4 phát hai sự kiện sau theo thay đổi thực. Tạo phiên bản và khôi phục cùng byte có revision mới để nhận lượt. Có cần phiếu TL bổ sung mã sự kiện cho hai ca này không?
-  - **Đã tra** Hợp đồng giao tiếp v0 §2, `danh_muc_ma.toml` mục `event_kind`, 09 · N4 PB‑01–03 và 17 §5.3.
-- **Mặc định tự động và lần bật lại.** N4 dùng `doc_heads.main_auto` theo từng Doc, mặc định true theo DDL. Khi bật lại mà chưa có lần ghi nội dung, giữ phiên bản chính hiện tại. Có cần truyền cấu hình `ver.main_auto` theo phạm vi lúc khởi tạo đầu Doc hoặc chốt trường hợp chưa từng ghi nội dung khác đi không?
-  - **Đã tra** 09 · N4 PB‑02, quyết định Q‑06, A13 §9, `danh_muc_ma.toml` mục `setting.scope` và DDL `doc_heads`.
-- **Điểm nối với Soạn thảo.** Các mutation kiểm `expected_rev` trong giao dịch. Khôi phục cập nhật revision, tip và đầu N4. P‑B05 có cần API N3 riêng để nối quyền sửa của khung và cập nhật `docs.updated_utc_ms` trong cùng giao dịch khi khôi phục nội dung không?
-  - **Đã tra** Hợp đồng giao tiếp v0 §2, A13 §6–7, phạm vi P‑A05 và đường ghi của P‑A04.
-- **Mốc dùng để chọn lại bản chính sau dọn.** Khi bật lại chế độ tự động, N4 tra lần ghi nội dung theo `last_content_write_utc_ms` và phân biệt các mốc cùng giờ theo thứ tự ghi. P‑A08 cần giữ revision của lần ghi này khi tip đã là một mốc khôi phục cùng byte hay lưu căn cứ tương đương?
-  - **Đã tra** 17 §5.3, DDL N4 và `tham_so_mac_dinh.toml` mục `lich_su`.
-- **Số phiên bản khi triển khai nhánh.** A13 §9 mô tả số riêng theo Doc và nhánh, còn DDL v0 đặt `UNIQUE (doc_id, version_no)`. P-A05 lấy số kế tiếp theo khóa của DDL. Phiếu Nhánh sẽ chốt lại quan hệ giữa số phiên bản và ngữ cảnh ở đâu?
-  - **Đã tra** A13 §9, `0004_n4_phien_ban.sql` và mục Không làm của P-A05.
+- **A05-Q1.** Khôi phục đổi nội dung phát `doc.saved`. Lượt cùng byte chỉ ghi mốc lịch sử. Phát `version.created` đã giao P-A08.
+- **A05-Q2.** Giữ bản chính hiện tại khi bật lại mà chưa từng ghi nội dung. Khi ghi, N4 đọc `ver.main_auto` hiệu lực qua N6 trong cùng giao dịch. N6 thêm điểm đọc nội bộ trên kết nối của bên gọi theo quyết định duyệt lại. Kho cũ chưa có phạm vi Thư viện dùng mặc định của danh mục.
+- **A05-Q3.** P-A08 giữ revision mới nhất có `is_content_write = 1` của mỗi Doc và nhánh khi dọn.
+- **A05-B1 và điểm nối N3.** P-A08 nhận việc chuyển điểm Viết tiếp khi đổi bản chính, cùng quyền sửa khung và `docs.updated_utc_ms` khi khôi phục. Màn Lịch sử thuộc đợt sau.
+- **Số phiên bản.** Số theo nhánh thuộc phiếu Nhánh. P-A05 dùng khóa số phiên bản theo Doc của DDL v0.
+- **Chỉ mục bản chính.** Bên nhận `doc.main_changed` thuộc [P-C08](P-C08-tim-theo-ban-chinh.md).
+- **Dọn mã.** Bốn mục Nên sửa ban đầu thuộc TL theo quyết định #65, gồm helper đọc ID, kiểu loại lưu, ca `expected_rev` cũ của hai lệnh và chú thích API nội bộ.
+
+[Quyết định sau duyệt lần đầu](https://github.com/nguyenvanhoang0/Lilikan/pull/64#issuecomment-7460174743) · [Quyết định sau duyệt lại](https://github.com/nguyenvanhoang0/Lilikan/pull/64#issuecomment-7468860826)
+
+### Bất biến khi sửa sau duyệt lại vòng 1
+
+- **A05-B2.** Khôi phục hợp lệ ghi một revision mới vào tip và đầu làm việc của phiên bản đang dùng, giữ mốc nguồn và lịch sử. Gửi lại trong MHT-06 trả mốc đã ghi.
+- **A05-B2.** Phiên bản đích phải hiện diện và hoạt động. Phiên bản đã Lưu trữ trả `notfound.archived` và giữ nguyên đầu, tip, số revision và sự kiện. Đích thiếu trả `notfound.object`.
+- **A05-Q1.** Khôi phục đổi nội dung phát `doc.saved`. Khôi phục cùng byte ghi mốc lịch sử mà không tính là lần ghi nội dung.
+- **A05-Q2.** Khi ghi nội dung, chỉ đổi bản chính tự động nếu chế độ trên Doc và `ver.main_auto` hiệu lực cùng bật. Đọc cấu hình trong giao dịch ghi mốc. Lựa chọn bản chính tay tiếp tục giữ bản đã chọn.
+
+### Kiểm trước và sau bản sửa
+
+Trên mã trước sửa `1f52969` cùng hai ca mới, `cargo test -q -p lilikan-core review_a05` đỏ 2/2 (mã thoát 101).
+
+- `review_a05_b2_refuses_to_restore_into_an_archived_version` thấy `ver_restore` trả `Ok` và sinh revision ở phiên bản đã Lưu trữ.
+- `review_a05_reads_effective_main_auto_in_the_save_transaction` thấy bản chính đổi sang v2 dù trong cùng giao dịch đã đặt `ver.main_auto=false` cho Truyện.
+
+Sau sửa tại `0c3ef90`, cả hai ca đạt qua `cargo test -q`. Ca A05-B2 so lại đầu, tip, số revision và sự kiện. Ca A05-Q2 kiểm cấu hình tắt, bật lại và lựa chọn bản chính tay.
