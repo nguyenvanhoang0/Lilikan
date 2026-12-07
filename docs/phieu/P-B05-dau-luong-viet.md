@@ -75,7 +75,43 @@ Không sao lưu, tìm kiếm. Không nối giao diện (P-B10).
 - Phiếu kế: [P-B10](P-B10-noi-giao-dien-luong-viet.md) sau P-A13 và P-C09.
 - Hạn mức đã dùng: chưa có số đo.
 
+
+### Sửa sau duyệt vòng 1
+
+Bất biến của cơ chế mở kho, liệt kê trước khi sửa. Mỗi bất biến có một bộ thử trong `src-tauri/src/tests.rs`:
+
+- B1: một thư mục kho ứng với đúng một bản làm việc, kể cả khi hai lượt mở lần đầu chạy đồng thời. Ca `concurrent_first_opens_share_one_workspace`.
+- B2: bản làm việc dựng dở (chưa gắn thư mục kho) không được tính khi tự mở kho. Ca `opens_single_bound_vault_beside_interrupted_staging`.
+- B3: gửi lại cùng `op_id` dùng lại thư mục dựng dở của lượt đó. Ca `resumes_interrupted_creation_with_the_same_op_id`.
+- B4: hai kho khác nhau không dùng chung bản làm việc. Ca `keeps_one_workspace_per_vault`.
+
+Cách sửa và kết quả:
+
+- **C1, C2** (`13365ca`):
+  - Tra danh sách, dựng và đổi tên bản làm việc nằm trong khóa tệp `vaults.lock` (khóa giữa các tiến trình bằng `fs2`). Tên đặt theo mẫu `workspace.sqlite3.lock` của N1.
+  - Hộp chọn chạy ngoài khóa; danh sách được tra lại sau khi chọn.
+  - Tự mở chỉ tính bản làm việc đã gắn thư mục kho.
+  - Lệnh `cargo test -q -p lilikan`. Trước khi sửa, hai ca đỏ: C1 ra hai `vault_id` khác nhau, C2 trả `input.invalid` (`vault_folder`). Sau khi sửa, cả hai xanh. Ca B3 xanh cả trước và sau.
+- **Nên sửa, quyền sửa** (`ee3ab1f`): đổi sang đích mới thất bại thì adapter nhận lại quyền ở đích cũ. Ca `keeps_edit_rights_when_switching_to_a_missing_doc_fails` đỏ trước khi sửa (`conflict.edit_rights`), xanh sau khi sửa.
+- **Nên sửa, bộ thử Rust** (`ee3ab1f`): ca nghiệm thu đếm revision bền sau lượt phát lại (tăng đúng 1) và kiểm nội dung đọc lại bằng `noi_dung.schema.json`.
+- **Nên sửa, lỗi thô ở vòng lưu** (`63bcf5c`): hợp đồng lỗi của `SaveDoc` là `AppError`. Lời từ chối ngoài hợp đồng được ánh xạ thành `internal.bug` như bridge, nên khi dừng luôn báo đúng một `AppError`. Ca lỗi thô đỏ trước khi sửa (`onError` 0 lần), xanh sau khi sửa.
+- **Nên sửa, ca hẹn giờ** (`63bcf5c`): thêm ca nhịp yên, nhịp tối đa và tự gửi lại khi không gõ thêm (`mock.timers`). Ca này xanh ngay trên mã cũ.
+- **Nên sửa, nhật ký và `local_panes`:** chuyển sang Tiến độ của P-B10. Việc nối bộ ghi phiên (17 §6.6) và lưu `local_panes` (P-A09, A09-Q2) thuộc phần nối giao diện.
+- **Nên sửa, kiểu lặp với lõi:** chưa sửa (B05-Q14). `EditorSaveKind`, `EdDocSaveRes` và `utc_now_ms` lặp kiểu lõi vì `SaveKind`, `EdDocSaveRes` của N3 không sinh TS và `utc_now` của N1/N3 không công khai. Dùng chung cần sửa API lõi làn A.
+
+Kiểm sau bản sửa (cục bộ, Linux):
+
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 294 ca, adapter 16 ca, danh mục lỗi 1 ca.
+- `kiem_tra.py` đạt 1868/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 151/0, `check_generated_ts.py` đạt, `python3 -m unittest tools/test_generated_ts.py` đạt.
+- `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (16 ca) và `git diff --check` đều đạt.
+- CI: ghi sau lượt đẩy.
+
 ### Câu hỏi cho chủ dự án
 
 - B05-Q1 đến Q8 đã chốt 07/12 (PR #72).
 - **B05-Q9.** Bỏ trống `vault_folder` khi có nhiều bản làm việc thì adapter mở hộp chọn, vì chưa có nơi ghi kho mở gần nhất. Kho đang được tiến trình khác giữ (`vault.locked`) làm dừng cả lượt tìm theo thư mục. Như vậy không dựng trùng bản làm việc cho cùng thư mục, nhưng tác giả cũng không mở được kho khác cho tới khi kho kia nhả khóa.
+- **B05-Q10** (câu hỏi 1 của người duyệt, nối B05-Q9): khởi động với `vault_folder: null` khi có nhiều kho đã gắn thư mục. V0 giữ hộp chọn, hay nhớ kho mở thành công gần nhất trên máy để tự mở?
+- **B05-Q11** (câu hỏi 2): khi tra theo thư mục mà gặp kho khác đang bị khóa, adapter dừng cả lượt bằng `vault.locked`. Làm vậy để giữ B1, vì chưa biết thư mục của kho bị khóa khi chưa mở được nó. Muốn chỉ trả `vault.locked` cho đúng kho được yêu cầu thì cần một ánh xạ thư mục → bản làm việc đọc được mà không lấy khóa kho.
+- **B05-Q12** (câu hỏi 3): tác giả hủy hộp chọn thì adapter trả `input.invalid` với trường `vault_folder` (`required`), cùng mã mà lõi dùng khi thiếu thư mục. P-B10 nên hiểu đó là "chưa chọn" và trở lại trạng thái trước khi mở, hay xin chọn lại? Trước khi có quyết định, P-B10 dùng đúng hợp đồng này.
+- **B05-Q13** (câu hỏi 4): lượt lưu IPC không bao giờ trả kết quả thì vòng lưu chờ mãi, vì gửi lại chỉ chạy sau khi Promise bị từ chối. Hạn chờ nên đặt ở bridge hay ở vòng lưu, và hạn nào? Chưa có tham số trong `[luu]`.
+- **B05-Q14:** dùng chung `SaveKind`, `EdDocSaveRes` và hàm mốc UTC với lõi cần thêm `TS` và công khai hàm ở N1/N3 (làn A). Đề nghị đưa vào phiếu TL dọn dẹp của đợt.

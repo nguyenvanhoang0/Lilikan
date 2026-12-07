@@ -39,6 +39,8 @@ Không ghi bảng trực tiếp; mọi ghi đi qua lệnh lõi.
 - [ ] B05-R3: khởi động gọi `vault_open` rồi `ed_resume_get(space)`; có điểm thì vào Studio, không thì vào Thư viện
 - [ ] B05-R4: báo `first_window`, `library_ready`, `resume_editable` và mẫu SD-02 qua `cfg_diag_mark`
 - [ ] Nhịp lưu đọc từ tham số sinh (P-C09), bỏ hằng tạm
+- [ ] Nối bộ ghi phiên (nhật ký, 17 §6.6, Bàn giao P-C03): tín hiệu gõ và đổi Doc; cờ ghi là giá trị hiệu lực theo từng đích do N6 trả; vòng đời theo mở, đóng kho; ca tắt M8 vẫn ghi (chuyển từ Miền hỗ trợ P-B05, duyệt #69 vòng 1)
+- [ ] Lưu trạng thái khung `local_panes` theo Bàn giao P-A09 và quyết định A09-Q2, giữ đường dự phòng Viết tiếp (duyệt #69 vòng 1)
 
 ## Nghiệm thu
 
