@@ -94,7 +94,7 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
     assert_eq!(read("new", ResumeScope::Doc(target)).revision_id, tip_v1);
     let branch_point = read("branch", ResumeScope::Space);
     assert_eq!(branch_point.target, branch);
-    assert_eq!(branch_point.revision_id, tip_v2);
+    assert_eq!(branch_point.revision_id, tip_v1);
     let branch_open = editor
         .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
             target: branch_point.target,
@@ -103,8 +103,19 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
             workspace_key: Some("branch".into()),
         })
         .unwrap();
-    assert_eq!(branch_open.revision_id, tip_v2);
+    assert_eq!(branch_open.revision_id, tip_v1);
     assert_eq!(branch_open.resume, Some(branch_point));
+    let saved_branch_revision = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT revision_id FROM local_resume_points
+                 WHERE workspace_key = 'branch' AND resume_kind = 'space'",
+                [],
+                |row| super::storage::uuid_at(row, 0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(saved_branch_revision, tip_v2);
     assert_eq!(history(&vault, target).working_revision_id, tip_v1);
     assert_eq!(ver_set_main(&vault, req, 4).unwrap(), set);
     assert_eq!(count_event(&vault, "doc.main_changed", req.op_id.0), 1);

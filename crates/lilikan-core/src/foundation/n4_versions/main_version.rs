@@ -103,23 +103,16 @@ fn read_tip_revision(
     Ok(revision)
 }
 
-/// Đọc tip bản chính do tác giả đặt, dùng làm đích mở mặc định khi thiếu điểm.
-pub(in crate::foundation) fn manual_main_tip(
+/// Đọc tip bản chính hiệu lực của Doc và nhánh. Đích mất trả `notfound.*`.
+pub(in crate::foundation) fn read_main_tip(
     conn: &Connection,
     context_id: ContextId,
     doc_id: DocId,
-) -> Result<Option<Revision>, AppError> {
+) -> Result<Revision, AppError> {
     let head = read_head(conn, context_id, doc_id)?;
-    if head.main_auto {
-        return Ok(None);
-    }
-    match read_tip(conn, context_id, doc_id, head.main_version_id) {
-        Ok(tip) => Ok(Some(read_tip_revision(conn, context_id, tip)?)),
-        Err(error) if matches!(error.code.as_str(), "notfound.archived" | "notfound.object") => {
-            Ok(None)
-        }
-        Err(error) => Err(error),
-    }
+    // N4 cập nhật bản chính tự động cùng lần ghi nội dung. Chế độ tay giữ ID đã chọn.
+    let tip = read_tip(conn, context_id, doc_id, head.main_version_id)?;
+    read_tip_revision(conn, context_id, tip)
 }
 
 fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>, AppError> {

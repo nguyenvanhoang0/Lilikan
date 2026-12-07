@@ -273,27 +273,16 @@ pub(in crate::foundation) fn retarget_resume_points(
     Ok(())
 }
 
-/// Chọn mốc Viết tiếp và vị trí đã lưu từ cùng ảnh chụp.
-pub(super) fn resume_target(
+/// Đọc neo theo Doc hoặc neo không gian cùng Doc và nhánh sau khi đã chọn đích.
+pub(super) fn saved_doc_position(
     conn: &Connection,
     workspace_key: &str,
     target: DocTarget,
-) -> Result<(Revision, Option<ResumePoint>), AppError> {
-    require_target(conn, target)?;
-    let saved = match saved_resume(conn, workspace_key, ResumeScope::Doc(target), Some(target))? {
-        point @ Some(_) => point,
-        // Điểm không gian vẫn hợp lệ khi chỉ có nó lưu đúng Doc và nhánh đang mở.
-        None => saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?,
-    };
-    if let Some(main) = n4_versions::manual_main_tip(conn, target.context_id, target.doc_id)?
-        && saved
-            .as_ref()
-            .is_none_or(|point| point.revision_id == main.revision_id)
-    {
-        return Ok((main, saved));
+) -> Result<Option<ResumePoint>, AppError> {
+    match saved_resume(conn, workspace_key, ResumeScope::Doc(target), Some(target))? {
+        point @ Some(_) => Ok(point),
+        None => saved_resume(conn, workspace_key, ResumeScope::Space, Some(target)),
     }
-    let working = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
-    Ok((working, saved))
 }
 
 fn doc_resume(
@@ -301,7 +290,8 @@ fn doc_resume(
     workspace_key: &str,
     target: DocTarget,
 ) -> Result<(ResumePoint, bool), AppError> {
-    let (revision, saved) = resume_target(conn, workspace_key, target)?;
+    let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
+    let saved = saved_doc_position(conn, workspace_key, target)?;
     resolve_resume(conn, &revision, saved, None)
 }
 
@@ -309,9 +299,26 @@ fn space_resume(
     conn: &Connection,
     workspace_key: &str,
 ) -> Result<Option<(ResumePoint, bool)>, AppError> {
-    if let Some(point) = saved_resume(conn, workspace_key, ResumeScope::Space, None)? {
-        let (revision, _) = resume_target(conn, workspace_key, point.target)?;
-        return resolve_resume(conn, &revision, Some(point), None).map(Some);
+    // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn bản chính trước khi đọc neo.
+    let (kind, key) = ResumeScope::Space.key(workspace_key);
+    let target = conn
+        .query_row(
+            "SELECT context_id, doc_id FROM local_resume_points
+             WHERE workspace_key = ?1 AND resume_kind = ?2 AND resume_key = ?3
+               AND context_id IS NOT NULL AND doc_id IS NOT NULL",
+            params![workspace_key, kind, key],
+            |row| {
+                Ok(DocTarget {
+                    context_id: ContextId::from_bytes(row.get(0)?),
+                    doc_id: DocId::from_bytes(row.get(1)?),
+                })
+            },
+        )
+        .optional()?;
+    if let Some(target) = target {
+        let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
+        let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
+        return resolve_resume(conn, &revision, saved, None).map(Some);
     }
     main_pane_target(conn, workspace_key)?
         .map(|target| doc_resume(conn, workspace_key, target))

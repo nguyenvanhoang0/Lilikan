@@ -185,22 +185,16 @@ impl Editor {
     pub fn ed_doc_open(&self, req: EdDocOpenReq) -> Result<EdDocOpenRes, AppError> {
         let grant = self.lock_grant()?;
         let open = |conn: &Connection| {
-            let (revision, saved) = if let Some(key) = req.workspace_key.as_deref() {
-                resume::resume_target(conn, key, req.target)?
+            let revision = if req.workspace_key.is_some() {
+                n4_versions::read_main_tip(conn, req.target.context_id, req.target.doc_id)?
             } else {
                 read_context_scope(conn, req.target.context_id)?;
                 read_doc_scope(conn, req.target.doc_id)?;
-                (
-                    n4_versions::read_working_revision(
-                        conn,
-                        req.target.context_id,
-                        req.target.doc_id,
-                    )?,
-                    None,
-                )
+                n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?
             };
             let content = n4_versions::read_content(conn, &revision.content_key)?;
-            let (resume, resume_relocated) = if req.workspace_key.is_some() {
+            let (resume, resume_relocated) = if let Some(key) = req.workspace_key.as_deref() {
+                let saved = resume::saved_doc_position(conn, key, req.target)?;
                 let (point, relocated) =
                     resume::resolve_resume(conn, &revision, saved, Some(&content))?;
                 (Some(point), relocated)
@@ -317,9 +311,11 @@ impl Editor {
         let current = if prior.is_none() && req.expected_rev != current.revision_id {
             // Mở Viết tiếp có thể đọc tip chính khi đầu làm việc còn ở bản khác.
             // Lượt lưu chỉ có thể chuyển đầu từ một tip còn hiệu lực.
-            n4_versions::manual_main_tip(tx, req.target.context_id, req.target.doc_id)?
-                .filter(|main| main.revision_id == req.expected_rev)
-                .ok_or_else(|| AppError::new("conflict.stale"))?
+            let main = n4_versions::read_main_tip(tx, req.target.context_id, req.target.doc_id)?;
+            if main.revision_id != req.expected_rev {
+                return Err(AppError::new("conflict.stale"));
+            }
+            main
         } else {
             current
         };
