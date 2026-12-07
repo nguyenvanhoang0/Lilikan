@@ -1,6 +1,6 @@
 # P-B13 · Hủy đóng vô hiệu yêu cầu đóng đang chờ
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục tiêu
