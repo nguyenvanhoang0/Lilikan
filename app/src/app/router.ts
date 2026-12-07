@@ -1,5 +1,9 @@
-// Định tuyến của vỏ app theo địa chỉ hash (phiếu P-B03, 16 §2): Thư viện → Chi tiết Truyện → Chi tiết Quyển.
+// Định tuyến của vỏ app theo địa chỉ hash (phiếu P-B03, 16 §2): Thư viện → Chi tiết Truyện → Chi tiết Quyển,
+// và Studio mở một Doc theo nhánh (phiếu P-B10).
 // Dùng hash vì cửa sổ Tauri nạp một tệp tĩnh; tự viết vì chỉ có ba tuyến, chưa cần thư viện định tuyến.
+import type { ContextId } from "../lib/types/gen/ContextId";
+import type { DocId } from "../lib/types/gen/DocId";
+import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { StoryId } from "../lib/types/gen/StoryId";
 import type { VolumeId } from "../lib/types/gen/VolumeId";
 
@@ -7,6 +11,7 @@ export type Route =
   | { page: "library" }
   | { page: "story"; storyId: StoryId }
   | { page: "volume"; storyId: StoryId; volumeId: VolumeId }
+  | { page: "studio"; target: DocTarget }
   // Màn thử lệnh `vault_status` của P-B01, giữ cho bộ thử IPC; không có trên thanh điều hướng.
   | { page: "vault_status" }
   | { page: "not_found" };
@@ -26,6 +31,12 @@ export function parseRoute(hash: string): Route {
     // Hash gõ tay không giải mã được (ví dụ `%`): coi như không có trang, giữ đường về Thư viện.
     return { page: "not_found" };
   }
+  if (parts[0] === "studio" && parts.length === 3 && parts[1] && parts[2]) {
+    return {
+      page: "studio",
+      target: { context_id: parts[1] as ContextId, doc_id: parts[2] as DocId },
+    };
+  }
   if (parts[0] === "story" && parts[1]) {
     const storyId = parts[1] as StoryId;
     if (parts.length === 2) return { page: "story", storyId };
@@ -34,6 +45,16 @@ export function parseRoute(hash: string): Route {
     }
   }
   return { page: "not_found" };
+}
+
+// Sang tuyến mới, có mục trong lịch sử để quay lại.
+export function navigate(route: Route): void {
+  location.hash = routeHref(route);
+}
+
+// Thay tuyến hiện tại mà không thêm mục lịch sử và không phát hashchange (tuyến đầu lúc khởi động).
+export function replaceRoute(route: Route): void {
+  history.replaceState(null, "", routeHref(route));
 }
 
 export function routeHref(route: Route): string {
@@ -45,6 +66,8 @@ export function routeHref(route: Route): string {
       return `#/story/${encodeURIComponent(route.storyId)}`;
     case "volume":
       return `#/story/${encodeURIComponent(route.storyId)}/volume/${encodeURIComponent(route.volumeId)}`;
+    case "studio":
+      return `#/studio/${encodeURIComponent(route.target.context_id)}/${encodeURIComponent(route.target.doc_id)}`;
     case "vault_status":
       return `#/${VAULT_STATUS_PATH}`;
   }
