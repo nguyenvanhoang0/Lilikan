@@ -46,7 +46,7 @@ Kho thật trong thư mục tác giả chọn. Bản làm việc mỗi kho một
 - [x] Bộ thử tích hợp (adapter thật, kho tạm): tạo Truyện, Chương, lưu, mở lại Viết tiếp đúng Doc và vị trí
 - [x] Hai kho khác nhau mở lần lượt không dùng chung bản làm việc
 - [x] Lỗi lặp lại ở `ed_doc_save`: gửi lại đúng 3 lần cùng `op_id` rồi dừng; không tạo revision thứ hai
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -70,6 +70,7 @@ Không sao lưu, tìm kiếm. Không nối giao diện (P-B10).
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 294 ca (bớt một ca vì ts-rs không còn xuất `VaultOpenReq` từ lõi), adapter 12 ca, danh mục lỗi 1 ca.
   - `kiem_tra.py` đạt 1868/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 151/0, `check_generated_ts.py` đạt.
   - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (14 ca) đều đạt.
+- CI đạt 5/5 trên Linux và Windows tại `e0d7b15`: [run 47740098508](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47740098508).
 - Ngoài phạm vi sửa: bỏ `TS` khỏi `VaultOpenReq` của lõi (`crates/lilikan-core/src/foundation/n1_vault/opening.rs`, làn A). Nếu không, lõi và adapter cùng ghi `VaultOpenReq.ts`. Thêm `toml` vào dependencies thường của `src-tauri` (thư viện đã có ở workspace).
 - Phiếu kế: [P-B10](P-B10-noi-giao-dien-luong-viet.md) sau P-A13 và P-C09.
 - Hạn mức đã dùng: chưa có số đo.
