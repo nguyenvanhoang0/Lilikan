@@ -122,6 +122,7 @@ Rebase lên `main` có #89 (khối quyết định vòng 2: C3 thiết kế lạ
   - Sau khi sửa: 10/10.
 - **B12-Q7 theo quyết định:** phiên viết chuyển sang P-B14; P-B12 không sửa N6, 0 phiên viết là đúng (bộ thử nghiệm thu 1 giữ khẳng định 0 phiên viết).
 - **Kiểm đã chạy (vòng 3, cục bộ, Linux):** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (lõi 316, adapter 36, danh mục lỗi 1); `kiem_tra.py` 1871/0, `kiem_hop_dong.py` 211/0, `check_boundaries.py` 158/0, `check_generated_ts.py`, `test_generated_ts.py`, `test_bundled_sqlite.py`; `git diff --check` sạch. Vòng này không sửa `app/` nên không chạy lại bộ kiểm giao diện.
+- **CI vòng 3:** đạt 5/5 trên Linux và Windows tại `9822180`: [run 47867204946](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47867204946). Commit sau đó chỉ sửa tệp phiếu.
 
 ### Câu hỏi cho chủ dự án
 
