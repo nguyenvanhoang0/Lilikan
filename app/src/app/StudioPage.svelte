@@ -26,6 +26,7 @@
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
+  import { tabbables } from "../lib/ui/overlay/keyboard";
   import {
     asCaret,
     caretOf,
@@ -33,9 +34,10 @@
     type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
-  import { markReady, sendPendingMeasures } from "../lib/workspace/diagnostics";
+  import { markReady } from "../lib/workspace/diagnostics";
   import {
     cancelWindowClose,
+    discardAndClose,
     isWindowClosing,
     MAIN_PANE_ID,
     resumeResult,
@@ -63,6 +65,8 @@
   let backLink = $state<HTMLAnchorElement>();
   // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
   let confirmClose = $state(false);
+  // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
+  let closeDescription = $state<HTMLParagraphElement>();
   let session: WritingSession | null = null;
   let prepared = false;
   // Con trỏ sau cùng; giữ ngoài editor để vẫn ghi được điểm khi editor đã tháo.
@@ -134,7 +138,8 @@
           if (editable) tiptap.commands.focus();
         },
         onCloseBlocked: () => {
-          confirmClose = true;
+          if (confirmClose) focusCloseDialog();
+          else confirmClose = true;
         },
         onSaved: () => {
           saveError = null;
@@ -165,12 +170,20 @@
     cancelWindowClose();
   }
 
-  // Tác giả chọn đóng và bỏ phần chưa lưu: chốt mẫu SD-02 đang chờ rồi hủy cửa sổ.
-  async function discardAndClose() {
+  // Yêu cầu đóng khi hộp xác nhận đang mở: chỉ đưa focus về hộp (P-B13, bất biến 3). Focus còn trong hộp thì
+  // giữ nguyên; nếu không, về phần tử Tab tới được đầu tiên như lúc hộp mở.
+  function focusCloseDialog() {
+    const dialog = closeDescription?.closest("dialog");
+    if (!dialog || dialog.contains(dialog.ownerDocument.activeElement)) return;
+    const first = tabbables(dialog)[0];
+    if (first) first.focus();
+    else dialog.focus();
+  }
+
+  // Tác giả chọn đóng và bỏ phần chưa lưu: chốt mẫu SD-02 đang chờ rồi hủy cửa sổ khi yêu cầu còn hiệu lực.
+  async function discard() {
     confirmClose = false;
-    session?.dispose();
-    await sendPendingMeasures();
-    await destroyWindow();
+    if (await discardAndClose()) await destroyWindow();
   }
 </script>
 
@@ -213,14 +226,11 @@
   title={t("studio.close.title")}
   oncancel={keepWriting}
 >
-  <p>{t("studio.close.description")}</p>
+  <p bind:this={closeDescription}>{t("studio.close.description")}</p>
   {#snippet footer()}
     <!-- Viết tiếp đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
     <Button label={t("studio.close.keep")} onclick={keepWriting} />
-    <Button
-      label={t("studio.close.discard")}
-      onclick={() => void discardAndClose()}
-    />
+    <Button label={t("studio.close.discard")} onclick={() => void discard()} />
   {/snippet}
 </Dialog>
 

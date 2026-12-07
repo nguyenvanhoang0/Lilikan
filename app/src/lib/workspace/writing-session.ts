@@ -10,6 +10,8 @@
 //      điểm cấp không gian chỉ khi revision thật sự đổi;
 //   7. trạng thái đang đóng ở cấp cửa sổ: từ yêu cầu đóng tới khi cửa sổ bị hủy hoặc thao tác đóng bị hủy, cửa sổ
 //      không nhận điều hướng, không mở phiên viết mới, vùng viết khóa; mọi việc chờ của bất biến 5 nằm trong đó.
+// Yêu cầu đóng có mã thế hệ (phiếu P-B13): hủy thao tác đóng làm mọi yêu cầu đang chờ mất hiệu lực, cửa sổ chỉ bị
+// hủy khi yêu cầu còn hiệu lực; hộp xác nhận đóng đang mở thì yêu cầu mới chỉ đưa focus về hộp.
 import { newOpId, type WritingCommands } from "../bridge/commands";
 import type { AppError } from "../types/gen/AppError";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -49,6 +51,7 @@ export interface WritingSessionOptions {
   readonly onSaved?: () => void;
   readonly onError?: (error: AppError) => void;
   // Lần yêu cầu đóng cửa sổ sau một lần đóng đã bị hủy vì lưu lỗi: nơi dùng hỏi tác giả có bỏ phần chưa lưu.
+  // Gọi lại khi hộp hỏi đang mở: nơi dùng chỉ đưa focus về hộp (P-B13, bất biến 3).
   readonly onCloseBlocked?: () => void;
 }
 
@@ -60,6 +63,11 @@ let closing: Promise<boolean> | null = null;
 
 // Cửa sổ đang đóng (bất biến 7). Chỉ trở lại `false` khi thao tác đóng bị hủy; đóng xong thì cửa sổ bị hủy.
 let windowClosing = false;
+// Thế hệ yêu cầu đóng của cửa sổ (P-B13, bất biến 1). Mỗi yêu cầu mang thế hệ lúc nó bắt đầu; hủy thao tác đóng
+// sang thế hệ mới nên mọi yêu cầu đang chờ mất hiệu lực (bất biến 2).
+let closeGeneration = 0;
+// Phiên đang hiện hộp hỏi bỏ phần chưa lưu; khác `null` là hộp xác nhận đóng đang mở.
+let discardAskedBy: WritingSession | null = null;
 
 export function isWindowClosing(): boolean {
   return windowClosing;
@@ -78,13 +86,25 @@ function endSession(): Promise<boolean> {
 
 // Tác giả chọn Tiếp tục viết ở hộp xác nhận đóng: hủy thao tác đóng, mở lại điều hướng và vùng viết.
 export function cancelWindowClose(): void {
-  windowClosing = false;
+  cancelClose();
   activeSession?.resumeWriting();
 }
 
+// Hủy thao tác đóng: mọi yêu cầu đóng đang chờ mất hiệu lực, cửa sổ mở lại điều hướng.
+function cancelClose(): void {
+  closeGeneration += 1;
+  discardAskedBy = null;
+  windowClosing = false;
+}
+
 // Yêu cầu đóng cửa sổ: qua cổng kết phiên rồi chốt mẫu SD-02 đang chờ. `true` là được hủy cửa sổ. Lần đóng
-// trước đã bị hủy vì lưu lỗi và phần đang sửa vẫn chưa lưu được thì hỏi tác giả thay vì chốt lại.
+// trước đã bị hủy vì lưu lỗi và phần đang sửa vẫn chưa lưu được thì hỏi tác giả thay vì chốt lại. Hộp hỏi đang
+// mở thì không bắt đầu lượt chờ mới, chỉ đưa focus về hộp (P-B13, bất biến 3).
 export function requestWindowClose(): Promise<boolean> {
+  if (discardAskedBy !== null) {
+    discardAskedBy.askToDiscard();
+    return Promise.resolve(false);
+  }
   closing ??= closeWindow().finally(() => {
     closing = null;
   });
@@ -92,22 +112,33 @@ export function requestWindowClose(): Promise<boolean> {
 }
 
 async function closeWindow(): Promise<boolean> {
+  const generation = closeGeneration;
   windowClosing = true;
   const session = activeSession;
   if (session !== null && closeRefusedBy === session && session.hasUnsaved) {
     // Vẫn đang đóng cho tới khi tác giả chọn: bỏ phần chưa lưu (hủy cửa sổ) hoặc Tiếp tục viết.
+    discardAskedBy = session;
     session.askToDiscard();
     return false;
   }
   if (!(await endSession())) {
     // Lưu lỗi: thao tác đóng bị hủy, cổng đã mở lại vùng viết (bất biến 2).
     closeRefusedBy = session;
-    windowClosing = false;
+    cancelClose();
     return false;
   }
   await sendPendingMeasures();
-  // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy.
-  return true;
+  // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
+  return generation === closeGeneration;
+}
+
+// Tác giả chọn bỏ phần chưa lưu ở hộp xác nhận đóng: bỏ phiên, chốt mẫu SD-02 đang chờ. `true` là được hủy cửa
+// sổ; kiểm lại thế hệ ngay trước khi hủy như mọi yêu cầu đóng (P-B13, bất biến 2).
+export async function discardAndClose(): Promise<boolean> {
+  const generation = closeGeneration;
+  activeSession?.dispose();
+  await sendPendingMeasures();
+  return generation === closeGeneration;
 }
 
 // Mở phiên viết và đặt nó làm phiên đang mở của cửa sổ. Nơi dùng không mở phiên khi cửa sổ đang đóng.
@@ -173,10 +204,11 @@ export class WritingSession {
     }
   }
 
-  // Bỏ phiên mà không chốt (tác giả chọn đóng cửa sổ và bỏ phần chưa lưu).
+  // Bỏ phiên mà không chốt (tác giả chọn đóng cửa sổ và bỏ phần chưa lưu). Hộp hỏi của phiên này cũng hết.
   dispose(): void {
     this.#autosave.dispose();
     if (activeSession === this) activeSession = null;
+    if (discardAskedBy === this) discardAskedBy = null;
   }
 
   async #end(): Promise<boolean> {
