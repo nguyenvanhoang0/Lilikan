@@ -302,3 +302,181 @@ fn review_a08_b5_resume_without_a_local_point_opens_and_saves_the_main_tip() {
             .any(|v| v.version_id == copy.version_id && v.tip_revision_id == copy_tip)
     );
 }
+
+#[derive(Clone, Copy, Debug)]
+enum SavedPoint {
+    OlderMain,
+    OnTip,
+    OtherVersion,
+    Missing,
+}
+
+// Hồi quy A08-B7 và bảng nghiệm thu vòng 4: đích ghi độc lập với mốc lưu neo.
+#[test]
+fn review_a08_b7_resume_uses_the_main_tip_for_every_saved_point_state() {
+    for choose_main in [true, false] {
+        for saved in [
+            SavedPoint::OlderMain,
+            SavedPoint::OnTip,
+            SavedPoint::OtherVersion,
+            SavedPoint::Missing,
+        ] {
+            check_resume_destination(choose_main, saved);
+        }
+    }
+}
+
+fn check_resume_destination(choose_main: bool, saved: SavedPoint) {
+    use crate::foundation::n3_editor::{EdDocOpenReq, EdDocSaveReq, SaveKind};
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let old_main = write_text_as(&editor, target, "Hải đăng", SaveKind::Auto);
+    let original = opened(&editor, target);
+    let main = original.version_id;
+    let paragraph_id = original.content["content"][0]["attrs"]["id"]
+        .as_str()
+        .unwrap();
+    let caret = json!({"paragraph_id": paragraph_id, "offset": 4});
+    let workspace_key = "main";
+    let scopes = [ResumeScope::Doc(target), ResumeScope::Space];
+    let remember = |version_id, revision_id| {
+        for scope in scopes {
+            editor
+                .ed_resume_set(EdResumeSetReq {
+                    op_id: OpId::new(),
+                    workspace_key: workspace_key.into(),
+                    scope,
+                    point: ResumePoint {
+                        target,
+                        version_id,
+                        revision_id,
+                        caret: Some(caret.clone()),
+                        scroll_ratio: Some(0.5),
+                    },
+                })
+                .unwrap();
+        }
+    };
+
+    if choose_main {
+        ver_set_main(&vault, main_req(&editor, target, Some(main)), 2).unwrap();
+    }
+    if matches!(saved, SavedPoint::OlderMain) {
+        remember(main, old_main);
+    }
+    let main_tip = write_text_as(&editor, target, "Hải đăng sáng", SaveKind::Auto);
+    let copy = ver_create(&vault, create_req(&editor, target), 3).unwrap();
+    let copy_tip = if choose_main {
+        write_text_as(&editor, target, "Mưa ngâu", SaveKind::Auto)
+    } else {
+        // Bản sao chưa ghi nội dung nên bản chính tự động vẫn là v1.
+        copy.revision_id
+    };
+
+    match saved {
+        SavedPoint::OlderMain => {}
+        SavedPoint::OnTip if choose_main => {
+            // A08-B1: chọn lại bản chính khi đang ở phiên bản khác chuyển cả hai điểm.
+            remember(copy.version_id, copy_tip);
+            ver_set_main(&vault, main_req(&editor, target, Some(main)), 4).unwrap();
+        }
+        SavedPoint::OnTip => remember(main, main_tip),
+        SavedPoint::OtherVersion => remember(copy.version_id, copy_tip),
+        SavedPoint::Missing => {
+            // A08-B5: không có điểm, phạm vi không gian lấy Doc ở khung chính.
+            vault
+                .write(DbFile::Workspace, |tx| {
+                    tx.execute(
+                        "INSERT INTO local_panes
+                        (workspace_key, pane_id, pane_role, target_kind, target_id, context_id)
+                     VALUES (?1, ?2, 'main', 'doc', ?3, ?4)",
+                        params![
+                            workspace_key,
+                            PANE,
+                            target.doc_id.to_bytes(),
+                            target.context_id.to_bytes()
+                        ],
+                    )?;
+                    Ok(())
+                })
+                .unwrap();
+        }
+    }
+    let before = history(&vault, target);
+    assert_eq!(before.main_version_id, main);
+    assert_eq!(before.main_auto, !choose_main);
+    let expected = ResumePoint {
+        target,
+        version_id: main,
+        revision_id: main_tip,
+        caret: (!matches!(saved, SavedPoint::Missing)).then_some(caret),
+        scroll_ratio: if matches!(saved, SavedPoint::OnTip) && !choose_main {
+            Some(0.5)
+        } else {
+            None
+        },
+    };
+    let relocated = matches!(saved, SavedPoint::OlderMain | SavedPoint::OtherVersion);
+    for scope in scopes {
+        let result = editor
+            .ed_resume_get(EdResumeGetReq {
+                workspace_key: workspace_key.into(),
+                scope,
+            })
+            .unwrap();
+        assert_eq!(
+            result.point.as_ref(),
+            Some(&expected),
+            "choose_main={choose_main}, saved={saved:?}, scope={scope:?}",
+        );
+        assert_eq!(result.resume_relocated, relocated);
+        assert!(result.reason.is_none());
+    }
+    let open = editor
+        .ed_doc_open(EdDocOpenReq {
+            target,
+            pane_id: PANE.into(),
+            is_main_pane: true,
+            workspace_key: Some(workspace_key.into()),
+        })
+        .unwrap();
+    assert_eq!(open.revision_id, expected.revision_id);
+    assert_eq!(open.version_id, expected.version_id);
+    assert_eq!(open.resume, Some(expected));
+    assert_eq!(open.resume_relocated, relocated);
+    assert_eq!(
+        open.content["content"][0]["content"][0]["text"],
+        "Hải đăng sáng"
+    );
+    assert_eq!(
+        history(&vault, target).working_revision_id,
+        before.working_revision_id
+    );
+
+    let mut content = open.content;
+    content["content"][0]["content"][0]["text"] = json!("Hải đăng sáng mãi");
+    let saved = editor
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id: PANE.into(),
+            edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
+            expected_rev: open.revision_id,
+            save_kind: SaveKind::Auto,
+            content: content.clone(),
+        })
+        .unwrap();
+    let after = opened(&editor, target);
+    assert_eq!(after.revision_id, saved.revision_id);
+    assert_eq!(after.version_id, main);
+    assert_eq!(after.content, content);
+    assert!(
+        history(&vault, target)
+            .versions
+            .iter()
+            .any(|v| v.version_id == copy.version_id && v.tip_revision_id == copy_tip)
+    );
+}

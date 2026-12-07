@@ -96,6 +96,13 @@ Ghi trước khi sửa tại `922f105` sau rebase lên `0f7c014`. [Duyệt vòng
 - **A08-Q2.** `ver_compare` trả `added`, `removed`, `changed`, `moved`. Vị trí tính từ 0. Mỗi mục dùng `null` cho vị trí và nội dung ở phía vắng đoạn. Lấy ID ở mốc mới nếu có, rồi đến mốc cũ. Đoạn thiếu ID ở cả hai mốc dùng `paragraph_id: null`. Ca đổi thứ tự xác nhận độ dài dãy con tăng và cho phép một đoạn vừa sửa vừa đổi vị trí. Kiểu Req, Res và mục thay đổi sinh qua ts-rs, cầu nối sinh theo hợp đồng.
 - Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (317 ca), `git diff --check`, bộ kiểm SQLite/hợp đồng (1.868/211), mọi `tools/check_*.py` (158 mục ranh giới và kiểm mã sinh), 10 ca `tools/test_generated_ts.py`, và `pnpm run check`, `pnpm run lint`, `pnpm run format:check`.
 
+### Bất biến cho bản viết lại vòng 4
+
+Ghi trước khi sửa trên `817afd3`, sau rebase lên `e26b68c`. [Duyệt vòng 3](https://github.com/nguyenvanhoang0/Lilikan/pull/71#pullrequestreview-6217313012) · [Hướng sửa đã chốt](https://github.com/nguyenvanhoang0/Lilikan/pull/71#issuecomment-7475658019)
+
+- **A08-B7.** Chọn đích ghi từ tip bản chính của Doc và nhánh, ở cả chế độ chọn tay và tự động. Đích này độc lập với phiên bản và revision của điểm cục bộ.
+- **A08-B1/B5/B7.** Sau khi chọn đích, giữ neo trên cùng tip, dò neo từ revision cũ hay phiên bản khác theo `paragraph_id`, hoặc dùng đầu Doc khi thiếu điểm. Kết quả của hai phạm vi Viết tiếp, lần mở và lần lưu với `expected_rev` từ lần mở nhất quán về revision và phiên bản.
+
 ### Câu hỏi cho chủ dự án
 
 A08-Q1 và A08-Q2 đã có quyết định và bộ thử ở vòng 2. Việc dùng chung cách đi cây đoạn thuộc phiếu TL. [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/71#issuecomment-7471127159)
