@@ -17,6 +17,8 @@ pub use resume::{
     ResumeScope,
 };
 
+pub(super) use resume::retarget_resume_points;
+
 use super::{
     n1_vault::{
         core_events::{NewCoreEvent, append_core_event},
@@ -178,23 +180,26 @@ impl Editor {
             .write(DbFile::Workspace, |tx| create_doc(tx, req))
     }
 
-    /// Đọc mốc làm việc và blob tại cùng một snapshot. Đọc được từ khung chỉ đọc.
+    /// Đọc mốc và blob tại cùng một snapshot theo đầu làm việc hoặc đích Viết tiếp.
     /// Trả `notfound.*` cho đích không dùng được, hoặc `db.integrity` khi blob không toàn vẹn.
     pub fn ed_doc_open(&self, req: EdDocOpenReq) -> Result<EdDocOpenRes, AppError> {
         let grant = self.lock_grant()?;
         let open = |conn: &Connection| {
-            read_context_scope(conn, req.target.context_id)?;
-            read_doc_scope(conn, req.target.doc_id)?;
-            let revision =
-                n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?;
+            let revision = if req.workspace_key.is_some() {
+                n4_versions::read_main_tip(conn, req.target.context_id, req.target.doc_id)?
+            } else {
+                read_context_scope(conn, req.target.context_id)?;
+                read_doc_scope(conn, req.target.doc_id)?;
+                n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?
+            };
             let content = n4_versions::read_content(conn, &revision.content_key)?;
-            let (resume, resume_relocated) = match req.workspace_key.as_deref() {
-                Some(key) => {
-                    let (point, relocated) =
-                        resume::resume_for_open(conn, key, &revision, &content)?;
-                    (Some(point), relocated)
-                }
-                None => (None, false),
+            let (resume, resume_relocated) = if let Some(key) = req.workspace_key.as_deref() {
+                let saved = resume::saved_doc_position(conn, key, req.target)?;
+                let (point, relocated) =
+                    resume::resolve_resume(conn, &revision, saved, Some(&content))?;
+                (Some(point), relocated)
+            } else {
+                (None, false)
             };
             Ok(EdDocOpenRes {
                 revision_id: revision.revision_id,
@@ -275,6 +280,21 @@ impl Editor {
             .write(DbFile::Workspace, |tx| self.save_doc(tx, req))
     }
 
+    /// Giữ quyền sửa đến khi giao dịch khôi phục xong, rồi thu quyền cũ của đúng Doc và nhánh.
+    /// Lỗi ghi hoặc gửi lại một lần đã thành công giữ nguyên quyền đang cấp.
+    pub(super) fn with_restore<T>(
+        &self,
+        target: DocTarget,
+        restore: impl FnOnce(&Transaction<'_>) -> Result<(T, bool), AppError>,
+    ) -> Result<T, AppError> {
+        let mut grant = self.lock_grant()?;
+        let (result, restored) = self.vault.write(DbFile::Workspace, restore)?;
+        if restored && grant.as_ref().is_some_and(|grant| grant.target == target) {
+            *grant = None;
+        }
+        Ok(result)
+    }
+
     fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
         self.edit_grant
             .lock()
@@ -288,9 +308,17 @@ impl Editor {
             n4_versions::read_working_revision(tx, req.target.context_id, req.target.doc_id)?;
         // Revision của lần lưu có đổi nội dung cũng là dấu nhận của op_id, kể cả sau lần lưu kế.
         let prior = n4_versions::find_revision(tx, req.op_id.0)?;
-        if prior.is_none() && req.expected_rev != current.revision_id {
-            return Err(AppError::new("conflict.stale"));
-        }
+        let current = if prior.is_none() && req.expected_rev != current.revision_id {
+            // Mở Viết tiếp có thể đọc tip chính khi đầu làm việc còn ở bản khác.
+            // Lượt lưu chỉ có thể chuyển đầu từ một tip còn hiệu lực.
+            let main = n4_versions::read_main_tip(tx, req.target.context_id, req.target.doc_id)?;
+            if main.revision_id != req.expected_rev {
+                return Err(AppError::new("conflict.stale"));
+            }
+            main
+        } else {
+            current
+        };
         let blob = ContentBlob::from_content(req.content)?;
         if let Some(prior) = prior {
             if prior.doc_id != req.target.doc_id
@@ -305,40 +333,70 @@ impl Editor {
                 revision_id: prior.revision_id,
             });
         }
-        if blob.key() == current.content_key {
+        let content_changed = blob.key() != current.content_key;
+        let session_end = req.save_kind == SaveKind::SessionEnd;
+        if !content_changed && !session_end {
             return Ok(EdDocSaveRes {
                 revision_id: current.revision_id,
             });
         }
 
-        let revision_id = req.op_id.0;
         let now = utc_now()?;
-        n4_versions::write_revision(
-            tx,
-            &current,
-            revision_id,
-            &blob,
-            req.save_kind.as_str(),
-            now,
-        )?;
-        tx.execute(
-            "UPDATE docs SET updated_utc_ms = ?2 WHERE doc_id = ?1",
-            params![req.target.doc_id.to_bytes(), now],
-        )?;
-        append_core_event(
-            tx,
-            &NewCoreEvent {
-                event_kind: "doc.saved",
-                scope_id,
-                context_id: Some(req.target.context_id.0),
-                object_id: Some(req.target.doc_id.0),
-                object_kind: Some("doc"),
-                payload: Some(&json!({ "revision_id": revision_id, "op_id": req.op_id })),
-            },
-            now,
-        )?;
+        let revision_id = if content_changed {
+            let revision_id = req.op_id.0;
+            n4_versions::write_revision(
+                tx,
+                &current,
+                revision_id,
+                &blob,
+                req.save_kind.as_str(),
+                now,
+            )?;
+            record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
+            revision_id
+        } else {
+            current.revision_id
+        };
+        if session_end {
+            n4_versions::record_session_end(
+                tx,
+                req.target.context_id,
+                req.target.doc_id,
+                revision_id,
+                req.op_id,
+                now,
+            )?;
+        }
         Ok(EdDocSaveRes { revision_id })
     }
+}
+
+/// Ghi thời điểm sửa Doc và phát `doc.saved` trong giao dịch đã ghi revision đổi nội dung.
+pub(super) fn record_content_write(
+    tx: &Transaction<'_>,
+    target: DocTarget,
+    scope_id: Option<Uuid>,
+    revision_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE docs SET updated_utc_ms = ?2 WHERE doc_id = ?1",
+        params![target.doc_id.to_bytes(), now],
+    )?;
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "doc.saved",
+            scope_id,
+            context_id: Some(target.context_id.0),
+            object_id: Some(target.doc_id.0),
+            object_kind: Some("doc"),
+            payload: Some(&json!({ "revision_id": revision_id, "op_id": op_id })),
+        },
+        now,
+    )?;
+    Ok(())
 }
 
 /// Tạo Doc trắng và ghi `doc.created` trong giao dịch của bên gọi.

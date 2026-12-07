@@ -34,6 +34,8 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
+import type { VerCompareReq } from "../../types/gen/VerCompareReq";
+import type { VerCompareRes } from "../../types/gen/VerCompareRes";
 import type { VerCreateReq } from "../../types/gen/VerCreateReq";
 import type { VerCreateRes } from "../../types/gen/VerCreateRes";
 import type { VerListReq } from "../../types/gen/VerListReq";
@@ -85,8 +87,6 @@ type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type VerCompareReq = unknown; // Chờ ts-rs sinh kiểu.
-type VerCompareRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (

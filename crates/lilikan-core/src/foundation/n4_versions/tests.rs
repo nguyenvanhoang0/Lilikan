@@ -13,16 +13,16 @@ use crate::{
     },
 };
 
-struct TestDirectory(PathBuf);
+pub(super) struct TestDirectory(PathBuf);
 
 impl TestDirectory {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let path = std::env::temp_dir().join(format!("lilikan-n4-{}", Uuid::new_v4()));
         fs::create_dir(&path).unwrap();
         Self(path)
     }
 
-    fn open(&self) -> Vault {
+    pub(super) fn open(&self) -> Vault {
         Vault::open(&self.0).unwrap()
     }
 }
@@ -33,7 +33,7 @@ impl Drop for TestDirectory {
     }
 }
 
-fn context(vault: &Vault) -> ContextId {
+pub(super) fn context(vault: &Vault) -> ContextId {
     let story_id = lib_story_create(vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id;
@@ -42,7 +42,7 @@ fn context(vault: &Vault) -> ContextId {
         .context_id
 }
 
-fn doc(editor: &Editor, context_id: ContextId) -> DocTarget {
+pub(super) fn doc(editor: &Editor, context_id: ContextId) -> DocTarget {
     let res = editor
         .ed_doc_create(EdDocCreateReq {
             op_id: OpId::new(),
@@ -138,19 +138,39 @@ fn opened(editor: &Editor, target: DocTarget) -> crate::foundation::n3_editor::E
 }
 
 fn write_text(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
-    use crate::foundation::n3_editor::{EdDocSaveReq, SaveKind};
+    write_text_as(
+        editor,
+        target,
+        text,
+        crate::foundation::n3_editor::SaveKind::Manual,
+    )
+}
 
-    let current = opened(editor, target);
-    let mut content = current.content;
+fn write_text_as(
+    editor: &Editor,
+    target: DocTarget,
+    text: &str,
+    save_kind: crate::foundation::n3_editor::SaveKind,
+) -> Uuid {
+    let mut content = opened(editor, target).content;
     content["content"][0]["content"] = serde_json::json!([{ "type": "text", "text": text }]);
+    save_content(editor, target, content, save_kind)
+}
+
+fn save_content(
+    editor: &Editor,
+    target: DocTarget,
+    content: serde_json::Value,
+    save_kind: crate::foundation::n3_editor::SaveKind,
+) -> Uuid {
     editor
-        .ed_doc_save(EdDocSaveReq {
+        .ed_doc_save(crate::foundation::n3_editor::EdDocSaveReq {
             op_id: OpId::new(),
             target,
             pane_id: PANE.to_owned(),
             edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
-            expected_rev: current.revision_id,
-            save_kind: SaveKind::Manual,
+            expected_rev: opened(editor, target).revision_id,
+            save_kind,
             content,
         })
         .unwrap()
@@ -239,12 +259,13 @@ fn replays_version_creation_after_reopen_without_writing_again() {
         (target, req, result)
     };
     let reopened = directory.open();
-    assert_eq!(ver_create(&reopened, req, 3).unwrap(), result);
+    assert_eq!(ver_create(&reopened, req.clone(), 3).unwrap(), result);
     let list = history(&reopened, target);
     assert_eq!(list.versions.len(), 2);
     assert_eq!(list.revisions.len(), 2);
     assert_eq!(list.working_revision_id, result.revision_id);
     assert_eq!(list.versions[1].created_utc_ms, 2);
+    assert_eq!(count_event(&reopened, "version.created", req.op_id.0), 1);
 }
 
 fn main_req(editor: &Editor, target: DocTarget, version_id: Option<Uuid>) -> VerSetMainReq {
@@ -276,17 +297,17 @@ fn manual_main_survives_other_edits_and_auto_tracks_content_writes() {
     let target = doc(&editor, context(&vault));
     let v1 = history(&vault, target).main_version_id;
     write_text(&editor, target, "Bản thứ nhất");
-    let v2 = ver_create(&vault, create_req(&editor, target), 2)
+    let manual = main_req(&editor, target, Some(v1));
+    let selected = ver_set_main(&vault, manual, 2).unwrap();
+    assert_eq!(selected.main_version_id, v1);
+    assert!(!selected.main_auto);
+    assert_eq!(ver_set_main(&vault, manual, 3).unwrap(), selected);
+    assert_eq!(count_event(&vault, "doc.main_changed", manual.op_id.0), 1);
+
+    let v2 = ver_create(&vault, create_req(&editor, target), 4)
         .unwrap()
         .version_id;
     assert_eq!(history(&vault, target).main_version_id, v1);
-
-    let manual = main_req(&editor, target, Some(v1));
-    let selected = ver_set_main(&vault, manual, 3).unwrap();
-    assert_eq!(selected.main_version_id, v1);
-    assert!(!selected.main_auto);
-    assert_eq!(ver_set_main(&vault, manual, 4).unwrap(), selected);
-    assert_eq!(count_event(&vault, "doc.main_changed", manual.op_id.0), 1);
 
     let v2_tip = write_text(&editor, target, "Bản thứ hai");
     let pinned = history(&vault, target);
@@ -359,9 +380,11 @@ fn review_a05_reads_effective_main_auto_in_the_save_transaction() {
     assert_eq!(count_event(&vault, "doc.main_changed", enabled), 1);
 
     ver_set_main(&vault, main_req(&editor, target, Some(v1)), 5).unwrap();
-    let manual = save_with_setting(true, "Giữ bản chính chọn tay", 6);
+    let copy = ver_create(&vault, create_req(&editor, target), 6).unwrap();
+    let manual = save_with_setting(true, "Giữ bản chính chọn tay", 7);
     let after = history(&vault, target);
     assert_eq!(after.working_revision_id, manual);
+    assert_eq!(opened(&editor, target).version_id, copy.version_id);
     assert_eq!(after.main_version_id, v1);
     assert!(!after.main_auto);
     assert_eq!(count_event(&vault, "doc.main_changed", manual), 0);
@@ -405,3 +428,61 @@ fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
 }
 
 mod restore;
+
+mod compare;
+mod resume;
+
+// Hồi quy A08-B2: khép phiên sau tự lưu, gửi lại, rồi dọn sau cửa sổ kỹ thuật.
+#[test]
+fn review_a08_b2_closes_an_autosaved_session_without_rewriting_content() {
+    use crate::foundation::n3_editor::{EdDocSaveReq, SaveKind};
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let closed = write_text_as(&editor, target, "Hải đăng", SaveKind::Auto);
+    let closed_content = opened(&editor, target).content;
+    let before_close = history(&vault, target);
+    let close_id = OpId::new();
+    let close_session = || {
+        editor.ed_doc_save(EdDocSaveReq {
+            op_id: close_id,
+            target,
+            pane_id: PANE.into(),
+            edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
+            expected_rev: closed,
+            save_kind: SaveKind::SessionEnd,
+            content: closed_content.clone(),
+        })
+    };
+    assert_eq!(close_session().unwrap().revision_id, closed);
+    assert_eq!(close_session().unwrap().revision_id, closed);
+    let after_close = history(&vault, target);
+    assert_eq!(after_close.revisions, before_close.revisions);
+    assert_eq!(after_close.checkpoints.len(), 1);
+    assert_eq!(after_close.checkpoints[0].revision_id, closed);
+    assert_eq!(
+        after_close.checkpoints[0].checkpoint_kind,
+        CheckpointKind::SessionEnd
+    );
+    assert_eq!(count_event(&vault, "doc.saved", close_id.0), 0);
+
+    let live = write_text_as(&editor, target, "Mưa ngâu", SaveKind::Auto);
+    let now = history(&vault, target)
+        .revisions
+        .last()
+        .unwrap()
+        .saved_utc_ms
+        + 25 * 60 * 60 * 1_000;
+    prune_history(&vault, now).unwrap();
+    let after_prune = history(&vault, target);
+    assert_eq!(after_prune.working_revision_id, live);
+    assert_eq!(after_prune.checkpoints, after_close.checkpoints);
+    assert!(
+        after_prune
+            .revisions
+            .iter()
+            .any(|revision| revision.revision_id == closed)
+    );
+}

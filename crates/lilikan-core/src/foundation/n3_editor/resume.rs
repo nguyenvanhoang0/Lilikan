@@ -210,18 +210,79 @@ fn invalid(field: &str) -> AppError {
     error
 }
 
-pub(super) fn resume_for_open(
-    conn: &Connection,
-    workspace_key: &str,
+/// Chuyển điểm Doc và các điểm không gian đang cùng trỏ đích sang tip bản chính.
+/// Tọa độ được dò lại theo ID đoạn. Lượt áp lại cùng tip giữ nguyên các dòng hiện có.
+pub(in crate::foundation) fn retarget_resume_points(
+    tx: &Transaction<'_>,
     revision: &Revision,
-    content: &Value,
-) -> Result<(ResumePoint, bool), AppError> {
+    now: UtcMs,
+) -> Result<(), AppError> {
     let target = DocTarget {
         context_id: revision.context_id,
         doc_id: revision.doc_id,
     };
-    let saved = saved_resume(conn, workspace_key, ResumeScope::Doc(target))?;
-    resolve_resume(conn, revision, saved, Some(content))
+    let mut stmt = tx.prepare(
+        "SELECT workspace_key, resume_kind, resume_key
+         FROM local_resume_points WHERE context_id = ?1 AND doc_id = ?2
+           AND (version_id IS NOT ?3 OR revision_id IS NOT ?4)",
+    )?;
+    let rows = stmt
+        .query_map(
+            params![
+                target.context_id.to_bytes(),
+                target.doc_id.to_bytes(),
+                revision.version_id.as_bytes(),
+                revision.revision_id.as_bytes(),
+            ],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                ))
+            },
+        )?
+        .collect::<Result<Vec<_>, _>>()?;
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let content = n4_versions::read_content(tx, &revision.content_key)?;
+    let mut update = tx.prepare_cached(
+        "UPDATE local_resume_points
+         SET version_id = ?4, revision_id = ?5, caret = ?6, scroll_ratio = NULL, updated_utc_ms = ?7
+         WHERE workspace_key = ?1 AND resume_kind = ?2 AND resume_key = ?3",
+    )?;
+    for (workspace_key, kind, key) in rows {
+        let scope = if kind == "doc" {
+            ResumeScope::Doc(target)
+        } else {
+            ResumeScope::Space
+        };
+        let saved = saved_resume(tx, &workspace_key, scope, Some(target))?;
+        let (point, _) = resolve_resume(tx, revision, saved, Some(&content))?;
+        update.execute(params![
+            workspace_key,
+            kind,
+            key,
+            revision.version_id.as_bytes(),
+            revision.revision_id.as_bytes(),
+            point.caret.as_ref().map(Value::to_string),
+            now,
+        ])?;
+    }
+    Ok(())
+}
+
+/// Đọc neo theo Doc hoặc neo không gian cùng Doc và nhánh sau khi đã chọn đích.
+pub(super) fn saved_doc_position(
+    conn: &Connection,
+    workspace_key: &str,
+    target: DocTarget,
+) -> Result<Option<ResumePoint>, AppError> {
+    match saved_resume(conn, workspace_key, ResumeScope::Doc(target), Some(target))? {
+        point @ Some(_) => Ok(point),
+        None => saved_resume(conn, workspace_key, ResumeScope::Space, Some(target)),
+    }
 }
 
 fn doc_resume(
@@ -229,17 +290,8 @@ fn doc_resume(
     workspace_key: &str,
     target: DocTarget,
 ) -> Result<(ResumePoint, bool), AppError> {
-    let saved = saved_resume(conn, workspace_key, ResumeScope::Doc(target))?;
-    current_resume(conn, target, saved)
-}
-
-fn current_resume(
-    conn: &Connection,
-    target: DocTarget,
-    saved: Option<ResumePoint>,
-) -> Result<(ResumePoint, bool), AppError> {
-    require_target(conn, target)?;
-    let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
+    let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
+    let saved = saved_doc_position(conn, workspace_key, target)?;
     resolve_resume(conn, &revision, saved, None)
 }
 
@@ -247,8 +299,26 @@ fn space_resume(
     conn: &Connection,
     workspace_key: &str,
 ) -> Result<Option<(ResumePoint, bool)>, AppError> {
-    if let Some(point) = saved_resume(conn, workspace_key, ResumeScope::Space)? {
-        return current_resume(conn, point.target, Some(point)).map(Some);
+    // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn bản chính trước khi đọc neo.
+    let (kind, key) = ResumeScope::Space.key(workspace_key);
+    let target = conn
+        .query_row(
+            "SELECT context_id, doc_id FROM local_resume_points
+             WHERE workspace_key = ?1 AND resume_kind = ?2 AND resume_key = ?3
+               AND context_id IS NOT NULL AND doc_id IS NOT NULL",
+            params![workspace_key, kind, key],
+            |row| {
+                Ok(DocTarget {
+                    context_id: ContextId::from_bytes(row.get(0)?),
+                    doc_id: DocId::from_bytes(row.get(1)?),
+                })
+            },
+        )
+        .optional()?;
+    if let Some(target) = target {
+        let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
+        let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
+        return resolve_resume(conn, &revision, saved, None).map(Some);
     }
     main_pane_target(conn, workspace_key)?
         .map(|target| doc_resume(conn, workspace_key, target))
@@ -280,7 +350,8 @@ fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<Doc
         .optional()?)
 }
 
-fn resolve_resume(
+/// Dò vị trí cũ trên mốc nội dung đã chọn.
+pub(super) fn resolve_resume(
     conn: &Connection,
     revision: &Revision,
     saved: Option<ResumePoint>,
@@ -360,6 +431,7 @@ fn saved_resume(
     conn: &Connection,
     workspace_key: &str,
     scope: ResumeScope,
+    expected: Option<DocTarget>,
 ) -> Result<Option<ResumePoint>, AppError> {
     let (kind, key) = scope.key(workspace_key);
     let row = conn.query_row(
@@ -383,7 +455,7 @@ fn saved_resume(
         context_id: ContextId::from_bytes(context),
         doc_id: DocId::from_bytes(doc),
     };
-    if matches!(scope, ResumeScope::Doc(expected) if target != expected) {
+    if expected.is_some_and(|expected| target != expected) {
         return Ok(None);
     }
     require_target(conn, target)?;

@@ -5,14 +5,20 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::storage::{Head, publish_doc_event, read_head, read_tip, uuid_at};
+use super::{
+    Revision, find_revision,
+    storage::{Head, publish_doc_event, read_head, read_tip, uuid_at},
+};
 use crate::{
     common::{
         UtcMs,
         error::AppError,
         id::{ContextId, DocId, OpId},
     },
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n3_editor::retarget_resume_points,
+    },
 };
 
 /// Chọn một phiên bản làm bản chính. `version_id` rỗng bật lại chế độ tự động.
@@ -34,7 +40,7 @@ pub struct VerSetMainRes {
     pub main_auto: bool,
 }
 
-/// Đặt bản chính và chế độ của Doc trong một giao dịch, giữ đầu làm việc.
+/// Đặt bản chính, đầu làm việc tại tip đã chọn và điểm Viết tiếp trong cùng giao dịch.
 /// Đích hoặc phiên bản không dùng được trả `notfound.*`, đầu làm việc cũ trả `conflict.stale`.
 pub fn ver_set_main(
     vault: &Vault,
@@ -43,9 +49,6 @@ pub fn ver_set_main(
 ) -> Result<VerSetMainRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let head = read_head(tx, req.context_id, req.doc_id)?;
-        if head.working_revision_id != req.expected_rev {
-            return Err(AppError::new("conflict.stale"));
-        }
         let main_version_id = match req.version_id {
             Some(version) => version,
             None if head.main_auto => head.main_version_id,
@@ -53,24 +56,63 @@ pub fn ver_set_main(
         };
         let tip = read_tip(tx, req.context_id, req.doc_id, main_version_id)?;
         let main_auto = req.version_id.is_none();
-        if main_version_id != head.main_version_id || main_auto != head.main_auto {
+        let result = VerSetMainRes {
+            main_version_id,
+            main_auto,
+        };
+        let main_changed = main_version_id != head.main_version_id || main_auto != head.main_auto;
+        let working_changed = tip != head.working_revision_id;
+        if head.working_revision_id != req.expected_rev {
+            // Gửi lại sau khi đầu đã chuyển chỉ đọc kết quả đặt giá trị đã có.
+            if !main_changed && !working_changed {
+                return Ok(result);
+            }
+            return Err(AppError::new("conflict.stale"));
+        }
+        if main_changed || working_changed {
             tx.execute(
-                "UPDATE doc_heads SET main_version_id = ?3, main_auto = ?4
+                "UPDATE doc_heads SET main_version_id = ?3, main_auto = ?4, working_revision_id = ?5
                  WHERE context_id = ?1 AND doc_id = ?2",
                 params![
                     req.context_id.to_bytes(),
                     req.doc_id.to_bytes(),
                     main_version_id.as_bytes(),
-                    main_auto
+                    main_auto,
+                    tip.as_bytes(),
                 ],
             )?;
+        }
+        if main_changed {
             publish_doc_event(tx, &head, "doc.main_changed", tip, req.op_id, now)?;
         }
-        Ok(VerSetMainRes {
-            main_version_id,
-            main_auto,
-        })
+        let destination = read_tip_revision(tx, req.context_id, tip)?;
+        retarget_resume_points(tx, &destination, now)?;
+        Ok(result)
     })
+}
+
+fn read_tip_revision(
+    conn: &Connection,
+    context_id: ContextId,
+    tip: Uuid,
+) -> Result<Revision, AppError> {
+    let mut revision = find_revision(conn, tip)?
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing main version tip"))?;
+    // Tip nhánh có thể giữ revision được ghi ở ngữ cảnh cha.
+    revision.context_id = context_id;
+    Ok(revision)
+}
+
+/// Đọc tip bản chính hiệu lực của Doc và nhánh. Đích mất trả `notfound.*`.
+pub(in crate::foundation) fn read_main_tip(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<Revision, AppError> {
+    let head = read_head(conn, context_id, doc_id)?;
+    // N4 cập nhật bản chính tự động cùng lần ghi nội dung. Chế độ tay giữ ID đã chọn.
+    let tip = read_tip(conn, context_id, doc_id, head.main_version_id)?;
+    read_tip_revision(conn, context_id, tip)
 }
 
 fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>, AppError> {
