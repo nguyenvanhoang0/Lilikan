@@ -1,6 +1,6 @@
 # P-B11 · Phục hồi tạo kho khi tiến trình bị ngắt
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B05](P-B05-dau-luong-viet.md) · **Mở khóa** —
 
 ## Mục tiêu

@@ -1,6 +1,6 @@
 # P-B05 · Adapter Tauri thật và vòng tự lưu
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** xong · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A07](P-A07-hang-ghi-va-kiem-migration.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md), [P-C05](P-C05-bo-ghi-chan-doan.md), [P-C01](P-C01-sinh-ts-lenh-va-ma.md), [P-B03](P-B03-vo-app-thu-vien.md), [P-B04](P-B04-editor-toi-thieu.md), [P-A10](P-A10-tach-kho-theo-may.md), [P-A12](P-A12-chuong-co-doc-trong.md), [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) · **Mở khóa** —
 
 ## Mục tiêu

@@ -25,13 +25,13 @@
 | [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính và khôi phục mốc | A | S2 | M | P-A04 | xong | nguyenvanhoang0 |
-| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | P-A05, P-A09 | cho_duyet | nguyenvanhoang0 |
+| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | P-A05, P-A09 | xong | nguyenvanhoang0 |
 | [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | P-A04, P-A07, P-A11 | xong | nguyenvanhoang0 |
 | [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | P-A07, P-C05 | xong | nguyenvanhoang0 |
 | [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | P-A02, P-A07 | xong | nguyenvanhoang0 |
 | [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | P-A03, P-A04, P-C02 | xong | nguyenvanhoang0 |
-| [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | P-A12 | cho_duyet | nguyenvanhoang0 |
+| [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | P-A12 | xong | nguyenvanhoang0 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | xong | nguyenvanhoang0 |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | P-A02 | xong | nguyenvanhoang0 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |
@@ -39,19 +39,19 @@
 | [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | P-A01 | xong | nguyenvanhoang0 |
 | [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | xong | nguyenvanhoang0 |
 | [P-C07](P-C07-phuc-hoi-khoang-chua-do.md) | Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt | C | S3 | S | P-C03 | xong | nguyenvanhoang0 |
-| [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | P-A05, P-C04 | cho_duyet | nguyenvanhoang0 |
-| [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | cho_duyet | nguyenvanhoang0 |
+| [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | P-A05, P-C04 | xong | nguyenvanhoang0 |
+| [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | xong | nguyenvanhoang0 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | xong | nguyenvanhoang0 |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | P-B01 | xong | claude (nguyenvanhoang0) |
 | [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | P-B02 | xong | claude (nguyenvanhoang0) |
 | [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | P-B02 | xong | claude (nguyenvanhoang0) |
 | [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | xong | Claude |
 | [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | P-B07 | xong | claude (nguyenvanhoang0) |
-| [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-B05, P-A13, P-C09 | cho | — |
-| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | P-B05 | cho | — |
+| [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-B05, P-A13, P-C09 | san_sang | — |
+| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | P-B05 | san_sang | — |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | xong | claude (nguyenvanhoang0) |
 | [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | xong | claude (nguyenvanhoang0) |
-| [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | cho_duyet | claude (nguyenvanhoang0) |
+| [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | xong | claude (nguyenvanhoang0) |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | xong | nguyenvanhoang0 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
 | [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | cho | — |
@@ -93,5 +93,7 @@ Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần g
 Tách 07/12 tối (sau duyệt vòng 1 PR #81): nối bộ ghi phiên và trạng thái khung `local_panes` từ P-B10 sang P-B12; bất biến kết phiên ở 17 §5.2. MHT-06 làm rõ: chỉ gửi lại `op_id` trong cùng một lần chạy ứng dụng.
 
 Tách 07/12 chiều (sau duyệt vòng 5 PR #69): phục hồi tạo kho khi tiến trình bị ngắt (C8, C11) sang P-B11; cho tới khi P-B11 gộp, ca này ngoài miền của P-B05 (MHT-05). P-B05 làm thêm một vòng chỉ cho C10 và bộ nhớ vòng lưu.
+
+Đóng 07/12 chiều: P-C09 (#73), P-A13 (#74), P-C08 (#70), P-A08 (#71), P-B05 (#69) đã gộp. Mở khóa P-B10, P-B11 (sẵn sàng).
 
 Đợt sau (bước 5–7): sao lưu và gói, nhập xuất, mô-đun 7A–7F; viết khi đợt này gần xong để bám đúng mã thật.
