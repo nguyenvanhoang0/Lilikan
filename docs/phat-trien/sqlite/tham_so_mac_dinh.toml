@@ -8,6 +8,7 @@
 tu_luu_lang = { gia_tri = 1500, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Ngưng gõ bao lâu thì ghi bản làm việc" }
 tu_luu_toi_da = { gia_tri = 10000, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Gõ liên tục vẫn ghi ít nhất mỗi khoảng này" }
 ghi_khi_doi_dich = { gia_tri = true, don_vi = "bool", trang_thai = "chot", nguon = "17 §5.2", mo_ta = "Chuyển Doc, chủ động lưu, kết phiên: chốt phần đang sửa ngay" }
+gui_lai_toi_da = { gia_tri = 3, don_vi = "lần", trang_thai = "thu", nguon = "B05-Q8, 07/12", mo_ta = "Số lần gửi lại một lượt lưu chưa có kết quả trước khi dừng vòng lưu (MHT-06)" }
 nhac_don_phan_dem = { gia_tri = 7, don_vi = "ngày", trang_thai = "thu", nguon = "17 §8", mo_ta = "Nhắc dọn bản cứu phần đệm cục bộ" }
 
 [lich_su]
@@ -38,6 +39,7 @@ giu_quang_viet = { gia_tri = "12m", don_vi = "lựa chọn", trang_thai = "chot"
 [chan_doan]
 giu_chan_doan = { gia_tri = 14, don_vi = "ngày", trang_thai = "thu", nguon = "Hướng xử lý tồn đọng 20/11", mo_ta = "Hạn giữ diagnostics.sqlite3" }
 tran_chan_doan = { gia_tri = 32, don_vi = "MiB", trang_thai = "thu", nguon = "Hướng xử lý tồn đọng 20/11", mo_ta = "Trần dung lượng tính cả WAL" }
+hang_doi_chan_doan = { gia_tri = 8, don_vi = "mẫu", trang_thai = "thu", nguon = "B05-Q2, 07/12 (như bộ thử P-C05)", mo_ta = "Sức chứa hàng đợi của bộ ghi chẩn đoán" }
 
 [tim]
 phien_ban_bo_phan_tich = { gia_tri = 1, don_vi = "phiên bản", trang_thai = "chot", nguon = "Thiết kế SQLite §12.3", mo_ta = "search_meta.analyzer_version; đổi quy tắc bỏ dấu thì tăng và dựng lại chỉ mục" }
