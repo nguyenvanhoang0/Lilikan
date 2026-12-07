@@ -1,6 +1,6 @@
 # P-B10 · Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B05](P-B05-dau-luong-viet.md), [P-A13](P-A13-chuong-tra-doc-id.md), [P-C09](P-C09-sinh-tham-so-ts.md) · **Mở khóa** —
 
 ## Mục tiêu

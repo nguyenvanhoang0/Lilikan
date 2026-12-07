@@ -1,6 +1,6 @@
 # P-C08 · Tìm kiếm theo bản chính sau khi đổi bản chính
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A05](P-A05-phien-ban-va-lich-su.md), [P-C04](P-C04-tim-kiem-co-ban.md) · **Mở khóa** —
 
 ## Mục tiêu

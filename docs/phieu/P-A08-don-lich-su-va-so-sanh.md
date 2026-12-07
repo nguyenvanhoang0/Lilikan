@@ -1,6 +1,6 @@
 # P-A08 · Dọn lịch sử tự động theo tham số và so sánh hai mốc
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A05](P-A05-phien-ban-va-lich-su.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md) · **Mở khóa** —
 
 ## Mục tiêu
