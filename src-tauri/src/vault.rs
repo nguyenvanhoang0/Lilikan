@@ -1,5 +1,13 @@
-use lilikan_core::common::error::AppError;
+//! Lệnh `vault_*` của N1: mở kho thật và đọc trạng thái kho đang mở.
+
+use lilikan_core::{
+    common::error::AppError,
+    foundation::n1_vault::opening::{self, VaultOpenReq, VaultOpenRes},
+};
 use serde::{Deserialize, Serialize};
+use tauri::State;
+
+use crate::state::AppState;
 
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -15,72 +23,67 @@ pub(crate) struct VaultStatusRes {
     last_backup_utc_ms: Option<i64>,
 }
 
-/// Kho giả của P-B01. Truy vấn mặc định trả trạng thái mẫu; đường dẫn
-/// được chỉ định mô phỏng kho không tìm thấy, không truy cập hệ tệp.
-#[tauri::command]
-pub(crate) fn vault_status(req: VaultStatusReq) -> Result<VaultStatusRes, AppError> {
-    if req.path.is_some() {
-        return Err(AppError::new("vault.not_found"));
-    }
-
-    Ok(VaultStatusRes {
-        folder_exists: true,
-        read_only: false,
-        last_backup_utc_ms: None,
-    })
+/// Mở bản làm việc trong vùng dữ liệu ứng dụng. `workspace_directory` do adapter cấp, giá trị từ
+/// giao diện bị thay. Lần đầu chưa có thư mục kho thì adapter mở hộp chọn thư mục rồi gửi lại cùng
+/// `op_id`; tác giả hủy hộp chọn thì trả lỗi `input.invalid` (trường `vault_folder`) của lõi.
+#[tauri::command(async)]
+pub(crate) fn vault_open(
+    state: State<'_, AppState>,
+    req: VaultOpenReq,
+) -> Result<VaultOpenRes, AppError> {
+    let VaultOpenReq {
+        op_id,
+        vault_folder,
+        ..
+    } = req;
+    let workspace_directory = state
+        .workspace_directory()
+        .to_str()
+        .ok_or_else(|| {
+            AppError::new("io.permission").with_detail("Workspace directory is not valid UTF-8")
+        })?
+        .to_owned();
+    let request = |vault_folder| VaultOpenReq {
+        op_id,
+        workspace_directory: workspace_directory.clone(),
+        vault_folder,
+    };
+    let (vault, res) = match opening::vault_open(request(vault_folder.clone())) {
+        Err(error) if vault_folder.is_none() && needs_vault_folder(&error) => {
+            let Some(folder) = state.pick_folder() else {
+                return Err(error);
+            };
+            let folder = folder.to_str().map(str::to_owned).ok_or_else(|| {
+                AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8")
+            })?;
+            opening::vault_open(request(Some(folder)))?
+        }
+        result => result?,
+    };
+    state.keep_session(vault)?;
+    Ok(res)
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::register_commands;
-    use serde_json::{Value, json};
-    use tauri::ipc::{CallbackFn, InvokeBody};
-    use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder, mock_context, noop_assets};
-    use tauri::webview::InvokeRequest;
+/// Lõi đòi thư mục kho khi bản làm việc chưa có đích đã lưu.
+fn needs_vault_folder(error: &AppError) -> bool {
+    error.code == "input.invalid"
+        && error
+            .fields
+            .as_ref()
+            .is_some_and(|fields| fields.iter().any(|field| field.field == "vault_folder"))
+}
 
-    fn invoke_vault_status(req: Value) -> Result<Value, Value> {
-        let app = register_commands(mock_builder())
-            .build(mock_context(noop_assets()))
-            .unwrap();
-        let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
-            .build()
-            .unwrap();
-        get_ipc_response(
-            &webview,
-            InvokeRequest {
-                cmd: "vault_status".into(),
-                callback: CallbackFn(0),
-                error: CallbackFn(1),
-                url: if cfg!(windows) {
-                    "http://tauri.localhost"
-                } else {
-                    "tauri://localhost"
-                }
-                .parse()
-                .unwrap(),
-                body: InvokeBody::Json(json!({ "req": req })),
-                headers: Default::default(),
-                invoke_key: INVOKE_KEY.into(),
-            },
-        )
-        .map(|response| response.deserialize().unwrap())
-    }
-
-    #[test]
-    // Nghiệm thu P-B01: nhận trạng thái mẫu qua lệnh đã đăng ký.
-    fn returns_mock_status_over_ipc() {
-        assert_eq!(
-            invoke_vault_status(json!({})).unwrap(),
-            json!({ "folder_exists": true, "read_only": false, "last_backup_utc_ms": null })
-        );
-    }
-
-    #[test]
-    // Nghiệm thu P-B01: lỗi qua IPC có đầy đủ các trường AppError.
-    fn returns_app_error_for_missing_vault() {
-        assert_eq!(
-            invoke_vault_status(json!({ "path": "missing-vault" })).unwrap_err(),
-            json!({ "code": "vault.not_found", "retry": false, "detail": null, "fields": null })
-        );
-    }
+/// Trạng thái kho đang mở. Đường dẫn chỉ định phải trùng đích đã lưu, nếu không trả `vault.not_found`.
+#[tauri::command]
+pub(crate) fn vault_status(
+    state: State<'_, AppState>,
+    req: VaultStatusReq,
+) -> Result<VaultStatusRes, AppError> {
+    let session = state.session()?;
+    let status = opening::vault_status(&session.vault, opening::VaultStatusReq { path: req.path })?;
+    Ok(VaultStatusRes {
+        folder_exists: status.folder_exists,
+        read_only: status.read_only,
+        last_backup_utc_ms: status.last_backup_utc_ms,
+    })
 }

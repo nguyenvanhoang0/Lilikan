@@ -1,0 +1,287 @@
+//! Bộ thử tích hợp adapter thật trên kho tạm, gọi lệnh qua IPC giả của Tauri.
+
+use std::{
+    num::NonZeroUsize,
+    path::{Path, PathBuf},
+    time::Instant,
+};
+
+use lilikan_core::foundation::n6_framework::diagnostics::{Recorder, RunKind};
+use serde_json::{Value, json};
+use tauri::ipc::{CallbackFn, InvokeBody};
+use tauri::test::{
+    INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context, noop_assets,
+};
+use tauri::webview::InvokeRequest;
+use tauri::{Manager, WebviewWindow};
+use uuid::Uuid;
+
+use crate::{register_commands, state::AppState};
+
+const WORKSPACE_KEY: &str = "main";
+const PANE_ID: &str = "main";
+
+struct Harness {
+    _app: tauri::App<MockRuntime>,
+    webview: WebviewWindow<MockRuntime>,
+}
+
+impl Harness {
+    fn start(state: AppState) -> Self {
+        let app = register_commands(mock_builder())
+            .build(mock_context(noop_assets()))
+            .unwrap();
+        app.manage(state);
+        let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
+        Self { _app: app, webview }
+    }
+
+    fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
+        Self::start(AppState::new(
+            workspace.to_path_buf(),
+            Box::new(move || picked.clone()),
+            None,
+        ))
+    }
+
+    fn invoke(&self, cmd: &str, req: Value) -> Result<Value, Value> {
+        get_ipc_response(
+            &self.webview,
+            InvokeRequest {
+                cmd: cmd.into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: if cfg!(windows) {
+                    "http://tauri.localhost"
+                } else {
+                    "tauri://localhost"
+                }
+                .parse()
+                .unwrap(),
+                body: InvokeBody::Json(json!({ "req": req })),
+                headers: Default::default(),
+                invoke_key: INVOKE_KEY.into(),
+            },
+        )
+        .map(|response| response.deserialize().unwrap())
+    }
+
+    fn call(&self, cmd: &str, req: Value) -> Value {
+        self.invoke(cmd, req)
+            .unwrap_or_else(|error| panic!("{cmd} failed: {error}"))
+    }
+
+    fn open_vault(&self) -> Value {
+        self.call(
+            "vault_open",
+            json!({ "op_id": Uuid::new_v4(), "workspace_directory": "", "vault_folder": null }),
+        )
+    }
+}
+
+fn op() -> String {
+    Uuid::new_v4().to_string()
+}
+
+fn text_content(text: &str) -> Value {
+    json!({
+        "type": "doc",
+        "content": [
+            { "type": "paragraph", "attrs": { "id": "p-mo-dau" },
+              "content": [{ "type": "text", "text": "Mở đầu." }] },
+            { "type": "paragraph", "attrs": { "id": "p-viet" },
+              "content": [{ "type": "text", "text": text }] },
+        ],
+    })
+}
+
+#[test]
+// Nghiệm thu P-B05: tạo Truyện, Chương, lưu, mở lại Viết tiếp đúng Doc và vị trí.
+fn reopens_resume_point_at_saved_doc_and_caret() {
+    let root = tempfile::tempdir().unwrap();
+    let workspace = root.path().join("workspace");
+    let folder = root.path().join("Kho truyện");
+    std::fs::create_dir(&folder).unwrap();
+
+    let target;
+    let caret = json!({ "paragraph_id": "p-viet", "offset": 9 });
+    {
+        let app = Harness::with_picker(&workspace, Some(folder.clone()));
+        let opened = app.open_vault();
+        assert_eq!(opened["status"]["folder_exists"], json!(true));
+
+        let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+        let story = app.call("lib_story_get", json!({ "story_id": story_id }));
+        let chapter = app.call(
+            "lib_chapter_create",
+            json!({ "op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null }),
+        );
+        target = json!({ "context_id": story["context_id"], "doc_id": chapter["doc_id"] });
+        let chapters = app.call(
+            "lib_chapter_list",
+            json!({ "story_id": story_id, "context_id": null, "scope": "story", "volume_id": null }),
+        );
+        assert_eq!(chapters["chapters"].as_array().unwrap().len(), 1);
+
+        let doc = app.call(
+            "ed_doc_open",
+            json!({ "context_id": target["context_id"], "doc_id": target["doc_id"],
+                    "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
+        );
+        assert_eq!(doc["can_edit"], json!(true));
+        let save = json!({
+            "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+            "pane_id": PANE_ID, "expected_rev": doc["revision_id"], "save_kind": "session_end",
+            "content": text_content("Gió lại về bến."),
+        });
+        let saved = app.call("ed_doc_save", save.clone());
+        // MHT-06: gửi lại cùng op_id khi lượt đầu chưa trả kết quả không tạo revision thứ hai.
+        assert_eq!(app.call("ed_doc_save", save), saved);
+
+        let point = json!({ "target": target, "version_id": doc["version_id"],
+                            "revision_id": saved["revision_id"], "caret": caret, "scroll_ratio": 0.5 });
+        for scope in [
+            json!({ "kind": "doc", "target": target }),
+            json!({ "kind": "space" }),
+        ] {
+            app.call(
+                "ed_resume_set",
+                json!({ "op_id": op(), "workspace_key": WORKSPACE_KEY, "scope": scope, "point": point }),
+            );
+        }
+    }
+
+    // Mở lại: kho đã có thư mục, không hỏi lại hộp chọn.
+    let app = Harness::with_picker(&workspace, None);
+    let reopened = app.open_vault();
+    assert_eq!(reopened["status"]["folder_exists"], json!(true));
+    let resume = app.call(
+        "ed_resume_get",
+        json!({ "workspace_key": WORKSPACE_KEY, "scope": { "kind": "space" } }),
+    );
+    assert_eq!(resume["point"]["target"], target);
+    let doc = app.call(
+        "ed_doc_open",
+        json!({ "context_id": target["context_id"], "doc_id": target["doc_id"],
+                "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
+    );
+    assert_eq!(doc["content"], text_content("Gió lại về bến."));
+    assert_eq!(doc["resume"]["caret"], caret);
+    assert_eq!(doc["can_edit"], json!(true));
+}
+
+#[test]
+fn rejects_commands_before_the_vault_is_open() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(root.path(), None);
+    let error = app
+        .invoke(
+            "lib_shelf_list",
+            json!({ "offset": null, "limit": null, "title_filter": null, "sort": null }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("conflict.state"));
+}
+
+#[test]
+fn reports_missing_folder_when_the_picker_is_cancelled() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(&root.path().join("workspace"), None);
+    let error = app
+        .invoke(
+            "vault_open",
+            json!({ "op_id": op(), "workspace_directory": "", "vault_folder": null }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("input.invalid"));
+    assert_eq!(error["fields"][0]["field"], json!("vault_folder"));
+}
+
+#[test]
+fn refuses_save_from_a_pane_without_edit_rights() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("kho");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("workspace"), Some(folder));
+    app.open_vault();
+    let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+    let story = app.call("lib_story_get", json!({ "story_id": story_id }));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({ "op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null }),
+    );
+    let doc = app.call(
+        "ed_doc_open",
+        json!({ "context_id": story["context_id"], "doc_id": chapter["doc_id"],
+                "pane_id": "reference", "is_main_pane": false, "workspace_key": null }),
+    );
+    assert_eq!(doc["can_edit"], json!(false));
+    let error = app
+        .invoke(
+            "ed_doc_save",
+            json!({ "op_id": op(), "context_id": story["context_id"], "doc_id": chapter["doc_id"],
+                    "pane_id": "reference", "expected_rev": doc["revision_id"], "save_kind": "auto",
+                    "content": text_content("x") }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("conflict.edit_rights"));
+}
+
+#[test]
+// Nghiệm thu P-B05: HP-01 và SD-02 có dòng trong diagnostics.sqlite3 sau một vòng mở, viết, đóng.
+fn records_ready_marks_and_resume_sample() {
+    let root = tempfile::tempdir().unwrap();
+    let machine = root.path().join("machine");
+    let recorder = Recorder::start(
+        &machine,
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "test",
+        NonZeroUsize::new(8).unwrap(),
+    )
+    .expect("recorder starts once per process");
+    let app = Harness::start(AppState::new(
+        root.path().join("workspace"),
+        Box::new(|| None),
+        Some(recorder),
+    ));
+    for mark in ["first_window", "library_ready", "resume_editable"] {
+        let res = app.call(
+            "cfg_diag_mark",
+            json!({ "op_id": op(), "observation": { "kind": "ready", "mark": mark } }),
+        );
+        assert_eq!(res["accepted"], json!(true));
+    }
+    let res = app.call(
+        "cfg_diag_mark",
+        json!({ "op_id": op(), "observation": {
+            "kind": "resume", "entry": "automatic", "requested_utc_ms": 1_765_000_000_000_i64,
+            "editable_ms": 420, "first_useful_ms": null, "result": "right_doc_right_position" } }),
+    );
+    assert_eq!(res["accepted"], json!(true));
+    app.webview.state::<AppState>().finish_recorder();
+
+    let conn = rusqlite::Connection::open(machine.join("diagnostics.sqlite3")).unwrap();
+    let count = |kind: &str| -> i64 {
+        conn.query_row(
+            "SELECT count(*) FROM diag_samples WHERE sample_kind = ?1",
+            [kind],
+            |row| row.get(0),
+        )
+        .unwrap()
+    };
+    assert!(count("HP-01") >= 1);
+    assert_eq!(count("SD-02"), 1);
+    let (result, editable): (String, i64) = conn
+        .query_row(
+            "SELECT result_code, value_ms FROM diag_samples WHERE sample_kind = 'SD-02'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(result, "automatic.right_doc_right_position");
+    assert_eq!(editable, 420);
+}

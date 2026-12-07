@@ -1,0 +1,133 @@
+//! Lệnh `ed_*` của N3. Adapter nhận quyền sửa cho khung chính khi mở Doc và tự điền mã quyền khi lưu,
+//! để mã quyền không đi qua IPC.
+
+use lilikan_core::{
+    common::{error::AppError, id::OpId},
+    foundation::n3_editor::{
+        self, DocTarget, EdDocOpenReq, EdDocOpenRes, EdResumeGetReq, EdResumeGetRes,
+        EdResumeSetReq, EdResumeSetRes, SaveKind,
+    },
+};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use tauri::State;
+use uuid::Uuid;
+
+use crate::state::{AppState, EditGrant, Session};
+
+/// Loại lần lưu giao diện được gửi; các loại khác của N4 (nhập, nhánh, khôi phục) do lõi tự ghi.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub(crate) enum EditorSaveKind {
+    Auto,
+    SessionEnd,
+    Manual,
+}
+
+impl From<EditorSaveKind> for SaveKind {
+    fn from(kind: EditorSaveKind) -> Self {
+        match kind {
+            EditorSaveKind::Auto => Self::Auto,
+            EditorSaveKind::SessionEnd => Self::SessionEnd,
+            EditorSaveKind::Manual => Self::Manual,
+        }
+    }
+}
+
+/// Yêu cầu lưu qua IPC: như ca dùng lõi nhưng không có mã quyền, adapter điền từ quyền đang giữ.
+#[derive(Debug, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct EdDocSaveReq {
+    op_id: OpId,
+    #[serde(flatten)]
+    target: DocTarget,
+    pane_id: String,
+    expected_rev: Uuid,
+    #[cfg_attr(test, ts(inline))]
+    save_kind: EditorSaveKind,
+    content: Value,
+}
+
+/// Mốc bền của lần lưu.
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct EdDocSaveRes {
+    revision_id: Uuid,
+}
+
+/// Mở Doc. Khung chính nhận quyền sửa trước khi đọc (trả quyền của đích cũ nếu có), nên
+/// `can_edit` của kết quả phản ánh quyền vừa nhận. Kho chỉ đọc thì mở không quyền.
+#[tauri::command]
+pub(crate) fn ed_doc_open(
+    state: State<'_, AppState>,
+    req: EdDocOpenReq,
+) -> Result<EdDocOpenRes, AppError> {
+    let session = state.session()?;
+    if req.is_main_pane && !session.vault.is_read_only() {
+        acquire(&session, req.target, &req.pane_id)?;
+    }
+    session.editor.ed_doc_open(req)
+}
+
+fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<(), AppError> {
+    let mut grant = session.lock_grant()?;
+    if let Some(held) = grant.as_ref() {
+        if held.target == target && held.pane_id == pane_id {
+            return Ok(());
+        }
+        // Giao diện đã chốt phần đang sửa của đích cũ trước khi đổi đích (`[luu] ghi_khi_doi_dich`).
+        session.editor.release_edit_rights(held.token)?;
+        *grant = None;
+    }
+    let token = session.editor.acquire_edit_rights(target, pane_id)?;
+    *grant = Some(EditGrant {
+        target,
+        pane_id: pane_id.to_owned(),
+        token,
+    });
+    Ok(())
+}
+
+/// Lưu bản làm việc. Khung chưa nhận quyền qua `ed_doc_open` nhận `conflict.edit_rights`.
+#[tauri::command]
+pub(crate) fn ed_doc_save(
+    state: State<'_, AppState>,
+    req: EdDocSaveReq,
+) -> Result<EdDocSaveRes, AppError> {
+    let session = state.session()?;
+    let edit_token = session
+        .lock_grant()?
+        .as_ref()
+        .filter(|grant| grant.target == req.target && grant.pane_id == req.pane_id)
+        .map(|grant| grant.token)
+        .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
+    let res = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
+        op_id: req.op_id,
+        target: req.target,
+        pane_id: req.pane_id,
+        edit_token,
+        expected_rev: req.expected_rev,
+        save_kind: req.save_kind.into(),
+        content: req.content,
+    })?;
+    Ok(EdDocSaveRes {
+        revision_id: res.revision_id,
+    })
+}
+
+#[tauri::command]
+pub(crate) fn ed_resume_get(
+    state: State<'_, AppState>,
+    req: EdResumeGetReq,
+) -> Result<EdResumeGetRes, AppError> {
+    state.session()?.editor.ed_resume_get(req)
+}
+
+#[tauri::command]
+pub(crate) fn ed_resume_set(
+    state: State<'_, AppState>,
+    req: EdResumeSetReq,
+) -> Result<EdResumeSetRes, AppError> {
+    state.session()?.editor.ed_resume_set(req)
+}
