@@ -172,9 +172,11 @@ fn open_entry(
     if require_folder && !res.status.folder_exists {
         return Err(AppError::new("vault.not_found").with_detail("Vault folder is missing"));
     }
-    Registry::lock(data)?.record(entry.clone())?;
     checkpoint(CreateStep::WorkspaceOpened)?;
+    // Giữ phiên trước rồi mới ghi thứ tự mở (P-B11, bất biến 3): bị ngắt trước khi giữ phiên thì kho
+    // mở gần nhất không đổi; bị ngắt sau khi ghi thì coi như kho đã mở.
     state.keep_session(res.vault_id, vault)?;
+    Registry::lock(data)?.record(entry.clone())?;
     Ok(res.into())
 }
 
@@ -215,15 +217,15 @@ fn registry_key(folder: &str) -> Result<String, AppError> {
 }
 
 /// Một kho trong sổ: thư mục kho, `vault_id`, thư mục bản làm việc (tên dưới `vaults/`), số thứ tự
-/// lần mở thành công cuối và giờ UTC của lần đó (chỉ để hiển thị, MHT-04). Cả hai bằng 0 khi kho mới
-/// được chốt mà chưa mở thành công lần nào (P-B11, bất biến 3).
+/// lần mở thành công cuối và giờ UTC của lần đó (chỉ để hiển thị, MHT-04). Kho mới được chốt mà chưa
+/// mở thành công lần nào có `open_seq` = 0 và chưa có giờ mở (`null`) (P-B11, bất biến 3).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct RegistryEntry {
     folder: String,
     vault_id: Uuid,
     workspace: String,
     open_seq: u64,
-    last_opened_utc_ms: UtcMs,
+    last_opened_utc_ms: Option<UtcMs>,
 }
 
 /// Ý định dựng kho, ghi trước khi đổi tên thư mục tạm (MHT-05 (a)). `vault_id` có sau khi dựng xong.
@@ -301,7 +303,7 @@ impl Registry {
         self.file.open_seq += 1;
         let entry = RegistryEntry {
             open_seq: self.file.open_seq,
-            last_opened_utc_ms: utc_now_ms()?,
+            last_opened_utc_ms: Some(utc_now_ms()?),
             ..entry
         };
         self.file.vaults.retain(|kept| kept.folder != entry.folder);
@@ -384,7 +386,7 @@ impl Registry {
     /// 3. bỏ `pending` và công bố mục trong cùng một lần thay sổ.
     ///
     /// Không biết được `vault_id` (bản tạm chưa dựng đủ) thì bỏ mục; thư mục tạm thành rác. Mục chốt
-    /// ở đây chưa phải lần mở: `open_seq` giữ 0, không đổi "mở gần nhất" (bất biến 3).
+    /// ở đây chưa phải lần mở: `open_seq` giữ 0, chưa có giờ mở, không đổi "mở gần nhất" (bất biến 3).
     fn settle_first(&mut self, built: Option<Uuid>) -> Result<Option<RegistryEntry>, AppError> {
         let Some(pending) = self.file.pending.first().cloned() else {
             return Ok(None);
@@ -421,7 +423,7 @@ impl Registry {
             vault_id,
             workspace: vault_id.to_string(),
             open_seq: 0,
-            last_opened_utc_ms: 0,
+            last_opened_utc_ms: None,
         };
         self.file.vaults.retain(|kept| kept.folder != entry.folder);
         self.file.vaults.push(entry.clone());
