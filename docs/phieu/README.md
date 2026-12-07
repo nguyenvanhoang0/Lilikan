@@ -48,7 +48,7 @@
 | [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | xong | Claude |
 | [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | P-B07 | xong | claude (nguyenvanhoang0) |
 | [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | P-B05, P-A13, P-C09 | san_sang | — |
-| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | P-B05 | san_sang | — |
+| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | P-B05 | xong | claude (nguyenvanhoang0) |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | P-B06, P-B07, P-D01 | xong | claude (nguyenvanhoang0) |
 | [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | P-B01 | xong | claude (nguyenvanhoang0) |
 | [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | xong | claude (nguyenvanhoang0) |
