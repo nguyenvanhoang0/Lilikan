@@ -2,7 +2,7 @@
 import type { OpId } from "./OpId";
 
 /**
- * Đường dẫn do adapter cấp. Sau lần thiết lập có thể bỏ trống thư mục kho.
+ * Yêu cầu mở kho qua IPC: như ca dùng lõi nhưng không có `workspace_directory`, adapter tự điền (B05-Q1).
  */
 export type VaultOpenReq = { 
 /**
@@ -10,10 +10,6 @@ export type VaultOpenReq = {
  */
 op_id: OpId, 
 /**
- * Thư mục chứa SQLite trong vùng dữ liệu của ứng dụng.
- */
-workspace_directory: string, 
-/**
- * Thư mục bộ tệp do tác giả chọn lần đầu.
+ * Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho duy nhất đã có.
  */
 vault_folder: string | null, };

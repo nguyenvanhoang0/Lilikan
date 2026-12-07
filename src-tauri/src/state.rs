@@ -29,6 +29,7 @@ pub(crate) struct EditGrant {
 
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
+    pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
@@ -44,7 +45,7 @@ impl Session {
 
 /// Trạng thái quản lý bởi Tauri. Lệnh khóa ngắn để lấy phiên, rồi gọi lõi ngoài khóa.
 pub(crate) struct AppState {
-    workspace_directory: PathBuf,
+    data_directory: PathBuf,
     pick_folder: FolderPicker,
     session: Mutex<Option<Arc<Session>>>,
     recorder: Mutex<Option<Recorder>>,
@@ -52,21 +53,21 @@ pub(crate) struct AppState {
 
 impl AppState {
     pub(crate) fn new(
-        workspace_directory: PathBuf,
+        data_directory: PathBuf,
         pick_folder: FolderPicker,
         recorder: Option<Recorder>,
     ) -> Self {
         Self {
-            workspace_directory,
+            data_directory,
             pick_folder,
             session: Mutex::new(None),
             recorder: Mutex::new(recorder),
         }
     }
 
-    /// Thư mục SQLite của bản làm việc trong vùng dữ liệu ứng dụng; giao diện không chọn đường dẫn này.
-    pub(crate) fn workspace_directory(&self) -> &PathBuf {
-        &self.workspace_directory
+    /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
+    pub(crate) fn data_directory(&self) -> &PathBuf {
+        &self.data_directory
     }
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
@@ -80,11 +81,20 @@ impl AppState {
             .ok_or_else(|| AppError::new("conflict.state").with_detail("Vault is not open"))
     }
 
-    /// Giữ phiên đầu tiên; lượt mở lại cùng kho dùng lại dịch vụ soạn thảo đã có.
-    pub(crate) fn keep_session(&self, vault: Vault) -> Result<(), AppError> {
+    /// Giữ kho vừa mở làm phiên hiện tại. Mở lại cùng kho dùng lại dịch vụ soạn thảo đã có;
+    /// mở kho khác thì thay phiên, quyền sửa của kho cũ hết cùng phiên cũ.
+    pub(crate) fn keep_session(
+        &self,
+        vault_id: Option<Uuid>,
+        vault: Vault,
+    ) -> Result<(), AppError> {
         let mut session = self.lock_session()?;
-        if session.is_none() {
+        if session
+            .as_ref()
+            .is_none_or(|current| current.vault_id != vault_id)
+        {
             *session = Some(Arc::new(Session {
+                vault_id,
                 editor: Editor::new(vault.clone()),
                 vault,
                 edit_grant: Mutex::new(None),

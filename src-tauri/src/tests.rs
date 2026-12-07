@@ -76,7 +76,7 @@ impl Harness {
     fn open_vault(&self) -> Value {
         self.call(
             "vault_open",
-            json!({ "op_id": Uuid::new_v4(), "workspace_directory": "", "vault_folder": null }),
+            json!({ "op_id": Uuid::new_v4(), "vault_folder": null }),
         )
     }
 }
@@ -190,10 +190,7 @@ fn reports_missing_folder_when_the_picker_is_cancelled() {
     let root = tempfile::tempdir().unwrap();
     let app = Harness::with_picker(&root.path().join("workspace"), None);
     let error = app
-        .invoke(
-            "vault_open",
-            json!({ "op_id": op(), "workspace_directory": "", "vault_folder": null }),
-        )
+        .invoke("vault_open", json!({ "op_id": op(), "vault_folder": null }))
         .unwrap_err();
     assert_eq!(error["code"], json!("input.invalid"));
     assert_eq!(error["fields"][0]["field"], json!("vault_folder"));
@@ -300,4 +297,48 @@ fn reads_diagnostics_queue_capacity_from_defaults() {
         crate::diagnostics_queue_capacity().unwrap().get(),
         usize::try_from(expected).unwrap()
     );
+}
+
+#[test]
+// Nghiệm thu P-B05 (B05-Q1): hai kho mở lần lượt không dùng chung bản làm việc.
+fn keeps_one_workspace_per_vault() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let [first, second] = ["Kho một", "Kho hai"].map(|name| {
+        let folder = root.path().join(name);
+        std::fs::create_dir(&folder).unwrap();
+        folder.to_str().unwrap().to_owned()
+    });
+    let app = Harness::with_picker(&data, None);
+    let open = |folder: &str| {
+        app.call(
+            "vault_open",
+            json!({ "op_id": op(), "vault_folder": folder }),
+        )["vault_id"]
+            .clone()
+    };
+    let shelf = || {
+        app.call(
+            "lib_shelf_list",
+            json!({ "offset": null, "limit": null, "title_filter": null, "sort": null }),
+        )["total_stories"]
+            .clone()
+    };
+
+    let first_id = open(&first);
+    app.call("lib_story_create", json!({ "op_id": op() }));
+    let second_id = open(&second);
+    assert_ne!(first_id, second_id);
+    assert_eq!(shelf(), json!(0));
+    assert_eq!(open(&first), first_id);
+    assert_eq!(shelf(), json!(1));
+
+    let mut directories: Vec<String> = std::fs::read_dir(data.join("vaults"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    directories.sort();
+    let mut expected = [first_id, second_id].map(|id| id.as_str().unwrap().to_owned());
+    expected.sort();
+    assert_eq!(directories, expected);
 }
