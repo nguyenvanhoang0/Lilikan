@@ -24,6 +24,9 @@ use crate::{register_commands, state::AppState};
 // Bảng ca ngắt khi tạo kho (P-B11), thay ca C8 một lần ngắt của P-B05.
 mod recovery;
 
+// Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
+mod journal;
+
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 

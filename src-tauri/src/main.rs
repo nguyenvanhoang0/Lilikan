@@ -2,6 +2,7 @@
 
 mod diagnostics;
 mod editor;
+mod journal;
 mod library;
 mod state;
 #[cfg(test)]
@@ -96,6 +97,7 @@ fn main() -> Result<(), AppError> {
         if let RunEvent::Exit = event
             && let Some(state) = handle.try_state::<AppState>()
         {
+            state.close_vault();
             state.finish_recorder();
         }
     });

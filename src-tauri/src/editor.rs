@@ -67,7 +67,13 @@ pub(crate) fn ed_doc_open(
     if req.is_main_pane && !session.vault.is_read_only() {
         acquire(&session, req.target, &req.pane_id)?;
     }
-    session.editor.ed_doc_open(req)
+    let (target, is_main_pane) = (req.target, req.is_main_pane);
+    let res = session.editor.ed_doc_open(req)?;
+    // Mở hay đổi Doc ở khung chính là tín hiệu đổi Doc của nhật ký (17 §6.6, P-B12).
+    if is_main_pane && let Some(journal) = &session.journal {
+        journal.doc_opened(state.clock(), &session.editor, &session.vault, target);
+    }
+    Ok(res)
 }
 
 fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<(), AppError> {
@@ -129,6 +135,13 @@ pub(crate) fn ed_doc_save(
         save_kind: req.save_kind.into(),
         content: req.content,
     })?;
+    // Chỉ lần lưu tạo revision mới là tín hiệu gõ; lưu trả lại `expected_rev` (nội dung tương đương
+    // hoặc gửi lại cùng `op_id` sau khi đã đổi) không phải thao tác mới.
+    if res.revision_id != req.expected_rev
+        && let Some(journal) = &session.journal
+    {
+        journal.edited(state.clock(), &session.editor, &session.vault, req.target);
+    }
     Ok(EdDocSaveRes {
         revision_id: res.revision_id,
     })

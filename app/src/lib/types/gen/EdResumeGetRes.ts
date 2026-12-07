@@ -2,6 +2,7 @@
 import type { AppError } from "./AppError";
 import type { RecentDoc } from "./RecentDoc";
 import type { ResumePoint } from "./ResumePoint";
+import type { ResumeSource } from "./ResumeSource";
 
 /**
  * Điểm Viết tiếp, lý do khi đích mất và các Doc còn mở được.
@@ -19,4 +20,8 @@ reason: AppError | null,
 /**
  * Danh sách theo lần mở thành công ở khung chính, mới trước.
  */
-recent: Array<RecentDoc>, resume_relocated: boolean, };
+recent: Array<RecentDoc>, resume_relocated: boolean, 
+/**
+ * Nguồn của `point`; rỗng khi không có điểm. Giao diện dùng để phân loại lượt dự phòng SD-02.
+ */
+point_source: ResumeSource | null, };

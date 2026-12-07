@@ -17,6 +17,8 @@ use lilikan_core::{
 };
 use uuid::Uuid;
 
+use crate::journal::{Clock, Journal};
+
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
 
@@ -33,6 +35,8 @@ pub(crate) struct Session {
     pub(crate) vault: Vault,
     pub(crate) editor: Editor,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
+    /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
+    pub(crate) journal: Option<Journal>,
 }
 
 impl Session {
@@ -49,6 +53,7 @@ pub(crate) struct AppState {
     pick_folder: FolderPicker,
     session: Mutex<Option<Arc<Session>>>,
     recorder: Mutex<Option<Recorder>>,
+    clock: Clock,
 }
 
 impl AppState {
@@ -62,7 +67,13 @@ impl AppState {
             pick_folder,
             session: Mutex::new(None),
             recorder: Mutex::new(recorder),
+            clock: Clock::new(),
         }
+    }
+
+    /// Đồng hồ chung của tín hiệu nhật ký trong tiến trình.
+    pub(crate) fn clock(&self) -> &Clock {
+        &self.clock
     }
 
     /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
@@ -82,7 +93,8 @@ impl AppState {
     }
 
     /// Giữ kho vừa mở làm phiên hiện tại. Mở lại cùng kho dùng lại dịch vụ soạn thảo đã có;
-    /// mở kho khác thì thay phiên, quyền sửa của kho cũ hết cùng phiên cũ.
+    /// mở kho khác thì thay phiên, quyền sửa của kho cũ hết cùng phiên cũ và nhật ký của kho cũ
+    /// được đóng (17 §6.6: đóng kho là ranh giới vòng đời của bộ ghi).
     pub(crate) fn keep_session(
         &self,
         vault_id: Option<Uuid>,
@@ -93,14 +105,28 @@ impl AppState {
             .as_ref()
             .is_none_or(|current| current.vault_id != vault_id)
         {
-            *session = Some(Arc::new(Session {
+            let journal = Journal::start(&vault);
+            let previous = session.replace(Arc::new(Session {
                 vault_id,
                 editor: Editor::new(vault.clone()),
                 vault,
                 edit_grant: Mutex::new(None),
+                journal,
             }));
+            if let Some(journal) = previous.as_ref().and_then(|old| old.journal.as_ref()) {
+                journal.close(&self.clock);
+            }
         }
         Ok(())
+    }
+
+    /// Đóng kho đang mở khi tiến trình thoát bình thường: khép nhật ký tại mốc đóng.
+    pub(crate) fn close_vault(&self) {
+        if let Ok(mut session) = self.lock_session()
+            && let Some(journal) = session.take().as_ref().and_then(|old| old.journal.as_ref())
+        {
+            journal.close(&self.clock);
+        }
     }
 
     fn lock_session(&self) -> Result<MutexGuard<'_, Option<Arc<Session>>>, AppError> {
