@@ -112,11 +112,11 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         drop(registry);
         return open_entry(state, data, &entry, req.op_id, false);
     }
-    // Dựng mới dưới khóa sổ, để hai lượt mở cùng thư mục chỉ dựng một bản làm việc.
-    let (vault, res) = registry.create(key, folder, req.op_id)?;
+    // Dựng mới dưới khóa sổ, để hai lượt mở cùng thư mục chỉ dựng một bản làm việc. Mục chốt rồi mới
+    // mở như mọi kho đã có; chỉ lượt mở đó tăng `open_seq` (P-B11, bất biến 3).
+    let entry = registry.create(key, folder, req.op_id)?;
     drop(registry);
-    state.keep_session(res.vault_id, vault)?;
-    Ok(res.into())
+    open_entry(state, data, &entry, req.op_id, false)
 }
 
 const VAULTS_DIRECTORY: &str = "vaults";
@@ -210,7 +210,8 @@ fn registry_key(folder: &str) -> Result<String, AppError> {
 }
 
 /// Một kho trong sổ: thư mục kho, `vault_id`, thư mục bản làm việc (tên dưới `vaults/`), số thứ tự
-/// lần mở thành công cuối và giờ UTC của lần đó (chỉ để hiển thị, MHT-04).
+/// lần mở thành công cuối và giờ UTC của lần đó (chỉ để hiển thị, MHT-04). Cả hai bằng 0 khi kho mới
+/// được chốt mà chưa mở thành công lần nào (P-B11, bất biến 3).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct RegistryEntry {
     folder: String,
@@ -280,11 +281,12 @@ impl Registry {
             .cloned()
     }
 
-    /// Mục có `open_seq` lớn nhất.
+    /// Mục có `open_seq` lớn nhất trong các kho đã mở thành công ít nhất một lần (`open_seq` > 0).
     fn most_recent(&self) -> Option<RegistryEntry> {
         self.file
             .vaults
             .iter()
+            .filter(|entry| entry.open_seq > 0)
             .max_by_key(|entry| entry.open_seq)
             .cloned()
     }
@@ -302,16 +304,17 @@ impl Registry {
         self.save()
     }
 
-    /// Dựng bản làm việc mới: ghi `pending`, dựng ở thư mục tạm `vaults.staging/<op_id>`, ghi
-    /// `vault_id` vào `pending`, đổi tên thành `vaults/<vault_id>`, rồi chốt mục.
+    /// Dựng bản làm việc mới: ghi `pending`, dựng ở thư mục tạm `vaults.staging/<op_id>`, rồi hoàn tất
+    /// như đường phục hồi (`settle_first`). Trả mục đã chốt, chưa mở; lỗi dựng trả nguyên mã của lõi.
     fn create(
         &mut self,
         folder: String,
         vault_folder: String,
         op_id: OpId,
-    ) -> Result<(Vault, opening::VaultOpenRes), AppError> {
+    ) -> Result<RegistryEntry, AppError> {
         let staging_name = op_id.0.to_string();
         let staging = self.data.join(STAGING_DIRECTORY).join(&staging_name);
+        // `lock` vừa phục hồi xong nên mục này là mục `pending` duy nhất, `settle_first` xử lý đúng nó.
         self.file.pending.push(PendingEntry {
             folder,
             op_id,
@@ -344,17 +347,9 @@ impl Registry {
             }
         };
         checkpoint(CreateStep::Built)?;
-        if let Some(pending) = self.file.pending.last_mut() {
-            pending.vault_id = Some(vault_id);
-        }
-        self.save()?;
-        checkpoint(CreateStep::VaultIdSaved)?;
-        let workspace = self.data.join(VAULTS_DIRECTORY).join(vault_id.to_string());
-        fs::create_dir_all(self.data.join(VAULTS_DIRECTORY))?;
-        fs::rename(&staging, &workspace)?;
-        checkpoint(CreateStep::Renamed)?;
-        self.recover()?;
-        open_workspace(&workspace, op_id)
+        self.settle_first(Some(vault_id))?.ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Built workspace was not committed")
+        })
     }
 
     /// Hoàn tất hoặc bỏ các mục `pending` (lượt dựng bị ngắt; lượt đang dựng luôn giữ khóa sổ) và
@@ -364,33 +359,8 @@ impl Registry {
         if self.file.pending.is_empty() && !staging_root.exists() {
             return Ok(());
         }
-        while let Some(pending) = self.file.pending.first().cloned() {
-            let staging = staging_root.join(&pending.staging);
-            let vault_id = pending
-                .vault_id
-                .or_else(|| built_vault_id(&staging, pending.op_id));
-            if let Some(vault_id) = vault_id {
-                let workspace = self.data.join(VAULTS_DIRECTORY).join(vault_id.to_string());
-                if staging.is_dir() && !workspace.exists() {
-                    fs::create_dir_all(self.data.join(VAULTS_DIRECTORY))?;
-                    fs::rename(&staging, &workspace)?;
-                    checkpoint(CreateStep::Renamed)?;
-                }
-                if workspace.is_dir() {
-                    self.file.pending.remove(0);
-                    self.record(RegistryEntry {
-                        folder: pending.folder,
-                        vault_id,
-                        workspace: vault_id.to_string(),
-                        open_seq: 0,
-                        last_opened_utc_ms: 0,
-                    })?;
-                    checkpoint(CreateStep::Committed)?;
-                    continue;
-                }
-            }
-            self.file.pending.remove(0);
-            self.save()?;
+        while !self.file.pending.is_empty() {
+            self.settle_first(None)?;
         }
         // Mọi thư mục tạm còn lại là rác. Dọn được hay không cũng không chặn lượt mở.
         if let Ok(entries) = fs::read_dir(&staging_root) {
@@ -399,6 +369,60 @@ impl Registry {
             }
         }
         Ok(())
+    }
+
+    /// Đưa mục `pending` đầu tiên tới kết cục, dùng chung cho đường tạo (`built` là `vault_id` vừa dựng)
+    /// và đường phục hồi. Mỗi bước là một lần ghi bền, và mọi trạng thái đĩa giữa hai bước đều tiếp tục
+    /// được từ `pending` (P-B11, bất biến 1–2):
+    /// 1. ghi `vault_id` vào `pending` nếu chưa ghi, trước mọi lần đổi tên;
+    /// 2. đổi tên thư mục tạm thành `vaults/<vault_id>` nếu chưa đổi;
+    /// 3. bỏ `pending` và công bố mục trong cùng một lần thay sổ.
+    ///
+    /// Không biết được `vault_id` (bản tạm chưa dựng đủ) thì bỏ mục; thư mục tạm thành rác. Mục chốt
+    /// ở đây chưa phải lần mở: `open_seq` giữ 0, không đổi "mở gần nhất" (bất biến 3).
+    fn settle_first(&mut self, built: Option<Uuid>) -> Result<Option<RegistryEntry>, AppError> {
+        let Some(pending) = self.file.pending.first().cloned() else {
+            return Ok(None);
+        };
+        let staging = self.data.join(STAGING_DIRECTORY).join(&pending.staging);
+        let vault_id = pending
+            .vault_id
+            .or(built)
+            .or_else(|| built_vault_id(&staging, pending.op_id));
+        let Some(vault_id) = vault_id else {
+            self.file.pending.remove(0);
+            self.save()?;
+            return Ok(None);
+        };
+        if pending.vault_id.is_none() {
+            self.file.pending[0].vault_id = Some(vault_id);
+            self.save()?;
+            checkpoint(CreateStep::VaultIdSaved)?;
+        }
+        let workspace = self.data.join(VAULTS_DIRECTORY).join(vault_id.to_string());
+        if staging.is_dir() && !workspace.exists() {
+            fs::create_dir_all(self.data.join(VAULTS_DIRECTORY))?;
+            fs::rename(&staging, &workspace)?;
+            checkpoint(CreateStep::Renamed)?;
+        }
+        self.file.pending.remove(0);
+        if !workspace.is_dir() {
+            // Cả thư mục tạm lẫn bản làm việc đều không còn: không có gì để chốt.
+            self.save()?;
+            return Ok(None);
+        }
+        let entry = RegistryEntry {
+            folder: pending.folder,
+            vault_id,
+            workspace: vault_id.to_string(),
+            open_seq: 0,
+            last_opened_utc_ms: 0,
+        };
+        self.file.vaults.retain(|kept| kept.folder != entry.folder);
+        self.file.vaults.push(entry.clone());
+        self.save()?;
+        checkpoint(CreateStep::Committed)?;
+        Ok(Some(entry))
     }
 
     /// Ghi tệp tạm rồi đổi tên để sổ không bao giờ dở dang.
