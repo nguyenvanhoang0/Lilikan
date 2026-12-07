@@ -95,6 +95,16 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
     let branch_point = read("branch", ResumeScope::Space);
     assert_eq!(branch_point.target, branch);
     assert_eq!(branch_point.revision_id, tip_v2);
+    let branch_open = editor
+        .ed_doc_open(crate::foundation::n3_editor::EdDocOpenReq {
+            target: branch_point.target,
+            pane_id: PANE.into(),
+            is_main_pane: true,
+            workspace_key: Some("branch".into()),
+        })
+        .unwrap();
+    assert_eq!(branch_open.revision_id, tip_v2);
+    assert_eq!(branch_open.resume, Some(branch_point));
     assert_eq!(history(&vault, target).working_revision_id, tip_v1);
     assert_eq!(ver_set_main(&vault, req, 4).unwrap(), set);
     assert_eq!(count_event(&vault, "doc.main_changed", req.op_id.0), 1);

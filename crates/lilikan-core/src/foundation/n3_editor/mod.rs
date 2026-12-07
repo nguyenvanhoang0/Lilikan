@@ -180,23 +180,32 @@ impl Editor {
             .write(DbFile::Workspace, |tx| create_doc(tx, req))
     }
 
-    /// Đọc mốc làm việc và blob tại cùng một snapshot. Đọc được từ khung chỉ đọc.
+    /// Đọc mốc và blob tại cùng một snapshot theo đầu làm việc hoặc đích Viết tiếp.
     /// Trả `notfound.*` cho đích không dùng được, hoặc `db.integrity` khi blob không toàn vẹn.
     pub fn ed_doc_open(&self, req: EdDocOpenReq) -> Result<EdDocOpenRes, AppError> {
         let grant = self.lock_grant()?;
         let open = |conn: &Connection| {
-            read_context_scope(conn, req.target.context_id)?;
-            read_doc_scope(conn, req.target.doc_id)?;
-            let revision =
-                n4_versions::read_working_revision(conn, req.target.context_id, req.target.doc_id)?;
+            let (revision, saved) = if let Some(key) = req.workspace_key.as_deref() {
+                resume::resume_target(conn, key, req.target)?
+            } else {
+                read_context_scope(conn, req.target.context_id)?;
+                read_doc_scope(conn, req.target.doc_id)?;
+                (
+                    n4_versions::read_working_revision(
+                        conn,
+                        req.target.context_id,
+                        req.target.doc_id,
+                    )?,
+                    None,
+                )
+            };
             let content = n4_versions::read_content(conn, &revision.content_key)?;
-            let (resume, resume_relocated) = match req.workspace_key.as_deref() {
-                Some(key) => {
-                    let (point, relocated) =
-                        resume::resume_for_open(conn, key, &revision, &content)?;
-                    (Some(point), relocated)
-                }
-                None => (None, false),
+            let (resume, resume_relocated) = if req.workspace_key.is_some() {
+                let (point, relocated) =
+                    resume::resolve_resume(conn, &revision, saved, Some(&content))?;
+                (Some(point), relocated)
+            } else {
+                (None, false)
             };
             Ok(EdDocOpenRes {
                 revision_id: revision.revision_id,
@@ -305,9 +314,15 @@ impl Editor {
             n4_versions::read_working_revision(tx, req.target.context_id, req.target.doc_id)?;
         // Revision của lần lưu có đổi nội dung cũng là dấu nhận của op_id, kể cả sau lần lưu kế.
         let prior = n4_versions::find_revision(tx, req.op_id.0)?;
-        if prior.is_none() && req.expected_rev != current.revision_id {
-            return Err(AppError::new("conflict.stale"));
-        }
+        let current = if prior.is_none() && req.expected_rev != current.revision_id {
+            // Mở Viết tiếp có thể đọc tip chính khi đầu làm việc còn ở bản khác.
+            // Lượt lưu chỉ có thể chuyển đầu từ một tip còn hiệu lực.
+            n4_versions::manual_main_tip(tx, req.target.context_id, req.target.doc_id)?
+                .filter(|main| main.revision_id == req.expected_rev)
+                .ok_or_else(|| AppError::new("conflict.stale"))?
+        } else {
+            current
+        };
         let blob = ContentBlob::from_content(req.content)?;
         if let Some(prior) = prior {
             if prior.doc_id != req.target.doc_id

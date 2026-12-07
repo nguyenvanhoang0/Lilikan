@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -19,7 +20,8 @@ use crate::{
 };
 
 /// Hai mốc trong cùng Doc và ngữ cảnh, theo chiều trước → sau.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct VerCompareReq {
     pub context_id: ContextId,
     pub doc_id: DocId,
@@ -27,19 +29,25 @@ pub struct VerCompareReq {
     pub after_revision_id: Uuid,
 }
 
-/// Hai trạng thái của cùng một đoạn theo schema nội dung.
-#[derive(Debug, PartialEq, Serialize, Deserialize)]
+/// Trạng thái của một đoạn theo schema nội dung và vị trí tính từ 0 ở mỗi mốc.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct ParagraphChange {
-    pub before: Value,
-    pub after: Value,
+    pub paragraph_id: Option<String>,
+    pub before_position: Option<usize>,
+    pub after_position: Option<usize>,
+    pub before: Option<Value>,
+    pub after: Option<Value>,
 }
 
-/// Đoạn thêm, bỏ và sửa, theo thứ tự xuất hiện ở phía tương ứng.
-#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
+/// Đoạn thêm, bỏ, sửa và đổi chỗ, theo vị trí mới hoặc vị trí cũ nếu bị bỏ.
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct VerCompareRes {
-    pub added: Vec<Value>,
-    pub removed: Vec<Value>,
+    pub added: Vec<ParagraphChange>,
+    pub removed: Vec<ParagraphChange>,
     pub changed: Vec<ParagraphChange>,
+    pub moved: Vec<ParagraphChange>,
 }
 
 /// So sánh các đoạn của hai revision trong cùng ảnh chụp của Kho.
@@ -73,6 +81,46 @@ fn paragraph_id(node: &Value) -> Option<&str> {
     node["attrs"]["id"].as_str().filter(|id| !id.is_empty())
 }
 
+fn paragraph_change(
+    before: Option<(usize, &Value)>,
+    after: Option<(usize, &Value)>,
+) -> ParagraphChange {
+    ParagraphChange {
+        paragraph_id: after
+            .and_then(|(_, node)| paragraph_id(node))
+            .or_else(|| before.and_then(|(_, node)| paragraph_id(node)))
+            .map(str::to_owned),
+        before_position: before.map(|(position, _)| position),
+        after_position: after.map(|(position, _)| position),
+        before: before.map(|(_, node)| node.clone()),
+        after: after.map(|(_, node)| node.clone()),
+    }
+}
+
+fn longest_increasing_subsequence(matches: &[Option<usize>]) -> Vec<bool> {
+    // Mỗi đuôi lưu vị trí cũ nhỏ nhất của một dãy có độ dài tương ứng
+    // và vị trí mới để lần ngược các phần tử của dãy dài nhất.
+    let mut tails: Vec<(usize, usize)> = Vec::new();
+    let mut previous = vec![None; matches.len()];
+    for (after, &before) in matches.iter().enumerate() {
+        let Some(before) = before else { continue };
+        let length = tails.partition_point(|&(tail, _)| tail < before);
+        previous[after] = length.checked_sub(1).map(|index| tails[index].1);
+        if let Some(tail) = tails.get_mut(length) {
+            *tail = (before, after);
+        } else {
+            tails.push((before, after));
+        }
+    }
+    let mut in_order = vec![false; matches.len()];
+    let mut position = tails.last().map(|&(_, after)| after);
+    while let Some(index) = position {
+        in_order[index] = true;
+        position = previous[index];
+    }
+    in_order
+}
+
 fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompareRes {
     let mut before = Vec::new();
     let mut after = Vec::new();
@@ -88,10 +136,14 @@ fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompa
         .iter()
         .map(|paragraph| {
             let index = *before_by_id.get(paragraph_id(paragraph)?)?;
+            if used_before[index] {
+                return None;
+            }
             used_before[index] = true;
             Some(index)
         })
         .collect();
+    let in_order = longest_increasing_subsequence(&matches);
     // Đoạn cũ có thể vừa được cấp ID khi mở. Chỉ khớp vị trí sau khi đã dành
     // các đoạn có ID trùng, để việc đổi thứ tự không lấy mất đoạn đã nhận diện.
     for (index, matched) in matches.iter_mut().enumerate() {
@@ -105,21 +157,28 @@ fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompa
         }
     }
     let mut result = VerCompareRes::default();
-    for (paragraph, matched) in after.into_iter().zip(matches) {
-        match matched.map(|index| before[index]) {
-            Some(previous) if previous != paragraph => result.changed.push(ParagraphChange {
-                before: previous.clone(),
-                after: paragraph.clone(),
-            }),
-            Some(_) => {}
-            None => result.added.push(paragraph.clone()),
+    for (position, (paragraph, matched)) in after.into_iter().zip(matches).enumerate() {
+        let after = Some((position, paragraph));
+        let Some(before_position) = matched else {
+            result.added.push(paragraph_change(None, after));
+            continue;
+        };
+        let previous = before[before_position];
+        let before = Some((before_position, previous));
+        let shared_id =
+            paragraph_id(previous).is_some_and(|id| paragraph_id(paragraph) == Some(id));
+        if shared_id && !in_order[position] {
+            result.moved.push(paragraph_change(before, after));
+        }
+        if previous != paragraph {
+            result.changed.push(paragraph_change(before, after));
         }
     }
     result.removed = before
         .into_iter()
-        .zip(used_before)
-        .filter(|(_, used)| !used)
-        .map(|(paragraph, _)| paragraph.clone())
+        .enumerate()
+        .filter(|(position, _)| !used_before[*position])
+        .map(|before| paragraph_change(Some(before), None))
         .collect();
     result
 }

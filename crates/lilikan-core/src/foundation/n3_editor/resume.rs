@@ -258,7 +258,7 @@ pub(in crate::foundation) fn retarget_resume_points(
         } else {
             ResumeScope::Space
         };
-        let saved = saved_resume(tx, &workspace_key, scope)?;
+        let saved = saved_resume(tx, &workspace_key, scope, Some(target))?;
         let (point, _) = resolve_resume(tx, revision, saved, Some(&content))?;
         update.execute(params![
             workspace_key,
@@ -273,18 +273,27 @@ pub(in crate::foundation) fn retarget_resume_points(
     Ok(())
 }
 
-pub(super) fn resume_for_open(
+/// Chọn mốc Viết tiếp và vị trí đã lưu từ cùng ảnh chụp.
+pub(super) fn resume_target(
     conn: &Connection,
     workspace_key: &str,
-    revision: &Revision,
-    content: &Value,
-) -> Result<(ResumePoint, bool), AppError> {
-    let target = DocTarget {
-        context_id: revision.context_id,
-        doc_id: revision.doc_id,
+    target: DocTarget,
+) -> Result<(Revision, Option<ResumePoint>), AppError> {
+    require_target(conn, target)?;
+    let saved = match saved_resume(conn, workspace_key, ResumeScope::Doc(target), Some(target))? {
+        point @ Some(_) => point,
+        // Điểm không gian vẫn hợp lệ khi chỉ có nó lưu đúng Doc và nhánh đang mở.
+        None => saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?,
     };
-    let saved = saved_resume(conn, workspace_key, ResumeScope::Doc(target))?;
-    resolve_resume(conn, revision, saved, Some(content))
+    if let Some(main) = n4_versions::manual_main_tip(conn, target.context_id, target.doc_id)?
+        && saved
+            .as_ref()
+            .is_none_or(|point| point.revision_id == main.revision_id)
+    {
+        return Ok((main, saved));
+    }
+    let working = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
+    Ok((working, saved))
 }
 
 fn doc_resume(
@@ -292,17 +301,7 @@ fn doc_resume(
     workspace_key: &str,
     target: DocTarget,
 ) -> Result<(ResumePoint, bool), AppError> {
-    let saved = saved_resume(conn, workspace_key, ResumeScope::Doc(target))?;
-    current_resume(conn, target, saved)
-}
-
-fn current_resume(
-    conn: &Connection,
-    target: DocTarget,
-    saved: Option<ResumePoint>,
-) -> Result<(ResumePoint, bool), AppError> {
-    require_target(conn, target)?;
-    let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
+    let (revision, saved) = resume_target(conn, workspace_key, target)?;
     resolve_resume(conn, &revision, saved, None)
 }
 
@@ -310,8 +309,9 @@ fn space_resume(
     conn: &Connection,
     workspace_key: &str,
 ) -> Result<Option<(ResumePoint, bool)>, AppError> {
-    if let Some(point) = saved_resume(conn, workspace_key, ResumeScope::Space)? {
-        return current_resume(conn, point.target, Some(point)).map(Some);
+    if let Some(point) = saved_resume(conn, workspace_key, ResumeScope::Space, None)? {
+        let (revision, _) = resume_target(conn, workspace_key, point.target)?;
+        return resolve_resume(conn, &revision, Some(point), None).map(Some);
     }
     main_pane_target(conn, workspace_key)?
         .map(|target| doc_resume(conn, workspace_key, target))
@@ -343,7 +343,8 @@ fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<Doc
         .optional()?)
 }
 
-fn resolve_resume(
+/// Dò vị trí cũ trên mốc nội dung đã chọn.
+pub(super) fn resolve_resume(
     conn: &Connection,
     revision: &Revision,
     saved: Option<ResumePoint>,
@@ -423,6 +424,7 @@ fn saved_resume(
     conn: &Connection,
     workspace_key: &str,
     scope: ResumeScope,
+    expected: Option<DocTarget>,
 ) -> Result<Option<ResumePoint>, AppError> {
     let (kind, key) = scope.key(workspace_key);
     let row = conn.query_row(
@@ -446,7 +448,7 @@ fn saved_resume(
         context_id: ContextId::from_bytes(context),
         doc_id: DocId::from_bytes(doc),
     };
-    if matches!(scope, ResumeScope::Doc(expected) if target != expected) {
+    if expected.is_some_and(|expected| target != expected) {
         return Ok(None);
     }
     require_target(conn, target)?;

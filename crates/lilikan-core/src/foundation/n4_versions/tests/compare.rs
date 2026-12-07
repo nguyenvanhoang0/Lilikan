@@ -45,13 +45,34 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
     };
 
     let response = ver_compare(&vault, req).unwrap();
-    assert_eq!(response.added, [added]);
-    assert_eq!(response.removed, [removed]);
+    assert_eq!(
+        response.added,
+        [ParagraphChange {
+            paragraph_id: Some("added".to_owned()),
+            before_position: None,
+            after_position: Some(0),
+            before: None,
+            after: Some(added),
+        }]
+    );
+    assert_eq!(
+        response.removed,
+        [ParagraphChange {
+            paragraph_id: Some("removed".to_owned()),
+            before_position: Some(2),
+            after_position: None,
+            before: Some(removed),
+            after: None,
+        }]
+    );
     assert_eq!(
         response.changed,
         [ParagraphChange {
-            before: old,
-            after: new
+            paragraph_id: Some("changed".to_owned()),
+            before_position: Some(0),
+            after_position: Some(2),
+            before: Some(old),
+            after: Some(new),
         }]
     );
     let schema: Value = serde_json::from_str(include_str!(concat!(
@@ -60,13 +81,16 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
     )))
     .unwrap();
     let validator = jsonschema::validator_for(&schema).unwrap();
-    for node in response.added.iter().chain(&response.removed).chain(
-        response
-            .changed
-            .iter()
-            .flat_map(|change| [&change.before, &change.after]),
-    ) {
-        assert!(validator.is_valid(node));
+    for change in response
+        .added
+        .iter()
+        .chain(&response.removed)
+        .chain(&response.changed)
+        .chain(&response.moved)
+    {
+        for node in change.before.iter().chain(&change.after) {
+            assert!(validator.is_valid(node));
+        }
     }
     for revision_id in [after, copy.revision_id] {
         assert_eq!(
@@ -140,21 +164,25 @@ fn review_a08_b4_matches_a_newly_assigned_paragraph_id_by_position() {
     assert_eq!(
         compare(after),
         VerCompareRes {
-            added: vec![],
-            removed: vec![],
             changed: vec![ParagraphChange {
-                before: old["content"][1].clone(),
-                after: new["content"][1].clone(),
+                paragraph_id: new["content"][1]["attrs"]["id"].as_str().map(str::to_owned),
+                before_position: Some(1),
+                after_position: Some(1),
+                before: Some(old["content"][1].clone()),
+                after: Some(new["content"][1].clone()),
             }],
+            ..VerCompareRes::default()
         }
     );
 
     new["content"].as_array_mut().unwrap().swap(0, 1);
     let reordered = save_content(&editor, target, new.clone(), SaveKind::Auto);
     let diff = compare(reordered);
-    assert_eq!(diff.added, [new["content"][0].clone()]);
-    assert_eq!(diff.removed, [old["content"][1].clone()]);
-    assert!(diff.changed.is_empty());
+    assert_eq!(diff.added.len(), 1);
+    assert_eq!(diff.added[0].after.as_ref(), Some(&new["content"][0]));
+    assert_eq!(diff.removed.len(), 1);
+    assert_eq!(diff.removed[0].before.as_ref(), Some(&old["content"][1]));
+    assert!(diff.changed.is_empty() && diff.moved.is_empty());
 }
 
 // Kiểm A08-Q2: đổi chỗ hai ID giữ nguyên byte đoạn tạo đúng một mục moved.
@@ -185,23 +213,43 @@ fn review_a08_q2_reports_paragraph_moves_without_content_changes() {
         json!({"type":"doc","content":[second,first]}),
         SaveKind::Auto,
     );
-    let res = ver_compare(
-        &vault,
-        VerCompareReq {
-            context_id: target.context_id,
-            doc_id: target.doc_id,
-            before_revision_id: before,
-            after_revision_id: after,
-        },
-    )
-    .unwrap();
+    let compare = |after_revision_id| {
+        ver_compare(
+            &vault,
+            VerCompareReq {
+                context_id: target.context_id,
+                doc_id: target.doc_id,
+                before_revision_id: before,
+                after_revision_id,
+            },
+        )
+        .unwrap()
+    };
+    let res = compare(after);
     assert!(res.added.is_empty() && res.removed.is_empty() && res.changed.is_empty());
-    let wire = serde_json::to_value(res).unwrap();
-    let moved = wire["moved"].as_array().expect("missing moved group");
-    assert_eq!(moved.len(), 1);
-    assert_ne!(moved[0]["before_position"], moved[0]["after_position"]);
-    assert!(matches!(
-        moved[0]["paragraph_id"].as_str(),
-        Some("p1" | "p2")
-    ));
+    assert_eq!(
+        res.moved,
+        [ParagraphChange {
+            paragraph_id: Some("p2".to_owned()),
+            before_position: Some(1),
+            after_position: Some(0),
+            before: Some(second.clone()),
+            after: Some(second.clone()),
+        }]
+    );
+    let wire = serde_json::to_value(&res).unwrap();
+    assert!(wire["moved"][0]["after_position"].is_number());
+
+    let mut edited = second;
+    edited["content"][0]["text"] = json!("Hải đăng");
+    let after_edit = save_content(
+        &editor,
+        target,
+        json!({"type":"doc","content":[edited,first]}),
+        SaveKind::Auto,
+    );
+    let res = compare(after_edit);
+    assert_eq!(res.changed, res.moved);
+    assert_eq!(res.moved.len(), 1);
+    assert_eq!(res.moved[0].after, Some(edited));
 }

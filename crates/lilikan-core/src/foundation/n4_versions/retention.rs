@@ -15,7 +15,7 @@ use crate::{
     common::{UtcMs, error::AppError},
     foundation::n1_vault::storage::{DbFile, Vault},
 };
-use storage::{read_revisions, read_sessions};
+use storage::{read_revisions, read_sessions, release_restore_source_pins};
 
 const HOUR_MS: i64 = 60 * 60 * 1_000;
 const DAY_MS: i64 = 24 * HOUR_MS;
@@ -78,6 +78,7 @@ struct RevisionEntry {
     key: HistoryKey,
     id: Uuid,
     saved: UtcMs,
+    write_order: i64,
     content_key: String,
     stored_bytes: u64,
     technical: bool,
@@ -88,6 +89,7 @@ struct SessionPoint {
     checkpoint_id: Option<Uuid>,
     revision: Uuid,
     created: UtcMs,
+    write_order: (i64, i64),
     kind: String,
 }
 
@@ -125,8 +127,7 @@ impl RetentionBucket {
 }
 
 struct Retained {
-    saved: UtcMs,
-    tie_break: Uuid,
+    write_order: (i64, i64),
     bucket: RetentionBucket,
     revisions: Vec<Uuid>,
     checkpoints: Vec<Uuid>,
@@ -151,8 +152,7 @@ fn retention_candidates(
                 RetentionBucket::for_session(session.key, now, last.created, policy)
         {
             candidates.push(Retained {
-                saved: last.created,
-                tie_break: last.checkpoint_id.unwrap_or(last.revision),
+                write_order: last.write_order,
                 bucket,
                 revisions: session.points.iter().map(|point| point.revision).collect(),
                 checkpoints: session
@@ -171,14 +171,14 @@ fn retention_candidates(
             && !session_revisions.contains(&entry.id)
     }) {
         candidates.push(Retained {
-            saved: revision.saved,
-            tie_break: revision.id,
+            write_order: (revision.write_order, 0),
             bucket: RetentionBucket::Technical(revision.key),
             revisions: vec![revision.id],
             checkpoints: Vec::new(),
         });
     }
-    candidates.sort_unstable_by_key(|entry| (entry.saved, entry.tie_break));
+    // UTC xác định cửa sổ và kỳ lưu. Thứ tự ghi quyết định mốc nào mới hơn.
+    candidates.sort_unstable_by_key(|entry| entry.write_order);
     let mut counts = HashMap::new();
     let mut selected = Vec::new();
     for entry in candidates.into_iter().rev() {
@@ -256,6 +256,7 @@ fn prune(
     now: UtcMs,
     policy: &RetentionPolicy,
 ) -> Result<HistoryCleanup, AppError> {
+    release_restore_source_pins(tx)?;
     let revisions = read_revisions(tx)?;
     let (mut selected, checkpoints) =
         retention_candidates(&revisions, read_sessions(tx)?, now, policy);

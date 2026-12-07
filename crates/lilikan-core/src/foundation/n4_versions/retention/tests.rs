@@ -85,7 +85,7 @@ fn retains_recent_technical_writes_and_two_ends_of_each_selected_session() {
         .write(DbFile::Workspace, |tx| {
             let initial = read_working_revision(tx, target.context_id, target.doc_id)?;
             expected.insert(initial.revision_id);
-            for age in 1..=200 {
+            for age in (1..=200).rev() {
                 for session in [0, HOUR_MS] {
                     let time = today - age * DAY_MS + session;
                     let start = create_revision(tx, &initial, &shared, "auto", false, time)?;
@@ -100,7 +100,7 @@ fn retains_recent_technical_writes_and_two_ends_of_each_selected_session() {
                     }
                 }
             }
-            for offset in 1..=20 {
+            for offset in (1..=20).rev() {
                 let id = create_revision(tx, &initial, &shared, "auto", false, now - offset)?;
                 if offset <= 12 {
                     expected.insert(id);

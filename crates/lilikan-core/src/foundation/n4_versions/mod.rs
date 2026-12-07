@@ -32,6 +32,7 @@ use crate::common::{
 };
 
 pub(super) use content::{ContentBlob, read_content};
+pub(super) use main_version::manual_main_tip;
 
 /// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
 pub(super) struct Revision {

@@ -15,11 +15,10 @@ use crate::common::error::AppError;
 pub(super) fn read_revisions(tx: &Transaction<'_>) -> Result<Vec<RevisionEntry>, AppError> {
     let mut protected = referenced_revisions(tx)?;
     protect_latest_content_writes(tx, &mut protected)?;
-    protect_restore_sources(tx, &mut protected)?;
     let mut stmt = tx.prepare(
         "SELECT r.context_id, r.doc_id, r.version_id, r.revision_id, r.saved_utc_ms,
                 r.content_key, b.stored_bytes, r.save_kind = 'auto',
-                r.save_kind NOT IN ('auto', 'session_end')
+                r.save_kind NOT IN ('auto', 'session_end'), r.rowid
          FROM doc_revisions r JOIN content_blobs b USING (content_key)",
     )?;
     Ok(stmt
@@ -29,6 +28,7 @@ pub(super) fn read_revisions(tx: &Transaction<'_>) -> Result<Vec<RevisionEntry>,
                 key: (row.get(0)?, row.get(1)?, row.get(2)?),
                 id,
                 saved: row.get(4)?,
+                write_order: row.get(9)?,
                 content_key: row.get(5)?,
                 stored_bytes: row.get::<_, i64>(6)? as u64,
                 technical: row.get(7)?,
@@ -58,26 +58,22 @@ fn referenced_revisions(tx: &Transaction<'_>) -> Result<HashSet<Uuid>, AppError>
     Ok(protected)
 }
 
-fn protect_restore_sources(
-    tx: &Transaction<'_>,
-    protected: &mut HashSet<Uuid>,
-) -> Result<(), AppError> {
-    // Khi mốc khôi phục còn là đầu làm việc, lượt gửi lại vẫn cần đối chiếu blob
-    // của nguồn. DDL chỉ giữ blob trong revision khôi phục, nên giữ các mốc nguồn
-    // có thể có trước nó trong cùng Doc và nhánh.
-    let mut stmt = tx.prepare(
-        "SELECT source.revision_id
-         FROM doc_heads h
-         JOIN doc_revisions restored ON restored.revision_id = h.working_revision_id
-           AND restored.context_id = h.context_id
-         JOIN doc_revisions source ON source.content_key = restored.content_key
-           AND source.doc_id = restored.doc_id AND source.context_id = restored.context_id
-           AND source.rowid < restored.rowid
-         WHERE restored.save_kind = 'restore'",
+/// Bỏ ghim nguồn khôi phục khi đầu làm việc đã chuyển sang revision khác (MHT-06).
+pub(super) fn release_restore_source_pins(tx: &Transaction<'_>) -> Result<(), AppError> {
+    tx.execute(
+        "DELETE FROM doc_pins AS p
+         WHERE p.reason_code = 'version_source' AND p.reason_part = 'n4'
+           AND EXISTS (
+               SELECT 1 FROM doc_revisions r
+               WHERE r.revision_id = p.reason_ref AND r.save_kind = 'restore'
+                 AND NOT EXISTS (
+                     SELECT 1 FROM doc_heads h
+                     WHERE h.context_id = r.context_id AND h.doc_id = r.doc_id
+                       AND h.working_revision_id = r.revision_id
+                 )
+           )",
+        [],
     )?;
-    for id in stmt.query_map([], |row| uuid_at(row, 0))? {
-        protected.insert(id?);
-    }
     Ok(())
 }
 
@@ -119,22 +115,24 @@ fn protect_latest_content_writes(
 
 /// Đọc các điểm đầu và cuối phiên theo phạm vi của phiên bản.
 pub(super) fn read_sessions(tx: &Transaction<'_>) -> Result<Vec<Session>, AppError> {
-    // Lưu cuối phiên của editor có thể chỉ ghi revision, chưa có dòng checkpoint.
+    // Bản cũ có thể chỉ ghi revision cuối phiên. Thứ tự revision ghép được cả
+    // hai nguồn; các checkpoint dùng chung revision lấy thứ tự ghi của chính chúng.
     let mut stmt = tx.prepare(
         "WITH points AS (
              SELECT r.context_id, r.doc_id, r.version_id, p.checkpoint_id, p.revision_id,
-                    p.created_utc_ms, p.checkpoint_kind, p.rowid AS sequence
+                    p.created_utc_ms, p.checkpoint_kind, r.rowid AS revision_order,
+                    p.rowid AS checkpoint_order
              FROM doc_checkpoints p JOIN doc_revisions r USING (doc_id, revision_id)
              UNION ALL
              SELECT r.context_id, r.doc_id, r.version_id, NULL, r.revision_id,
-                    r.saved_utc_ms, 'session_end', r.rowid
+                    r.saved_utc_ms, 'session_end', r.rowid, 0
              FROM doc_revisions r WHERE r.save_kind = 'session_end'
                AND NOT EXISTS (SELECT 1 FROM doc_checkpoints p
                                WHERE p.doc_id = r.doc_id AND p.revision_id = r.revision_id)
          )
          SELECT context_id, doc_id, version_id, checkpoint_id, revision_id, created_utc_ms,
-                checkpoint_kind
-         FROM points ORDER BY created_utc_ms, sequence",
+                checkpoint_kind, revision_order, checkpoint_order
+         FROM points ORDER BY revision_order, checkpoint_order",
     )?;
     let rows = stmt.query_map([], |row| {
         Ok((
@@ -144,6 +142,7 @@ pub(super) fn read_sessions(tx: &Transaction<'_>) -> Result<Vec<Session>, AppErr
                 revision: uuid_at(row, 4)?,
                 created: row.get(5)?,
                 kind: row.get(6)?,
+                write_order: (row.get(7)?, row.get(8)?),
             },
         ))
     })?;
