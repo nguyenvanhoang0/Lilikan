@@ -1,6 +1,6 @@
 # P-A05 · Phiên bản, bản chính và khôi phục mốc
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A04](P-A04-vong-ghi-ban-van.md) · **Mở khóa** [P-A08](P-A08-don-lich-su-va-so-sanh.md)
 
 ## Mục tiêu
