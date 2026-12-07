@@ -75,7 +75,7 @@ Không đổi bất biến kết phiên của P-B10, không thêm nút "Trở l�
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 315 ca, adapter 30 ca, danh mục lỗi 1 ca; kiểu TS sinh lại (`EdResumeGetRes.ts`, `ResumeSource.ts`) đã commit.
   - `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` và `test_bundled_sqlite.py` đạt, `rustfmt --check tools/test_bundled_sqlite.rs` đạt.
   - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (30 ca của `workspace/` và `app/`), Playwright cả bộ 121 ca (Chromium cài sẵn của máy).
-- CI vòng 1: PR [#86](https://github.com/nguyenvanhoang0/Lilikan/pull/86) đạt 5/5 trên Linux và Windows tại `681a25c` (mã trước rebase): [run 47844917187](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47844917187). CI vòng 2: xem mục Sửa sau duyệt vòng 1.
+- CI vòng 1: PR [#86](https://github.com/nguyenvanhoang0/Lilikan/pull/86) đạt 5/5 trên Linux và Windows tại `681a25c` (mã trước rebase): [run 47844917187](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47844917187). CI vòng 2: xem mục Sửa sau duyệt vòng 1 (đạt).
 - Ngoài phạm vi sửa, có lý do:
   - `crates/lilikan-core/src/foundation/n3_editor/`: ngoài phần nguồn điểm của `ed_resume_get`, thêm ghi `local_panes` trong `ed_doc_open` và `Editor::doc_scope`. `local_panes` thuộc N3 (`so_chu_so_huu.toml`) và adapter không chạy SQL, nên tiến độ 2 không làm được ở chỗ khác; `doc_scope` cần để đọc cờ theo đích (tiến độ 1).
   - `app/src/lib/bridge/sample-commands.ts`: bộ lệnh mẫu trả thêm `point_source` để cùng kiểu với lõi; không mô phỏng khung chính.
@@ -103,7 +103,7 @@ Rebase lên `main` có #88 (thu hẹp P-B12, tách P-B14, thêm `[phien] nhip_qu
   - Sau khi sửa: adapter 32/32, lõi 316/316.
 - **Không làm trong vòng này, đưa sang phiếu dọn TL:** bản mẫu giữ Doc khung chính cùng ca Playwright từ khởi động tới `fallback_doc`; khoảng trắng cuối dòng do ts-rs ở `EdResumeGetRes.ts`.
 - **Kiểm đã chạy (vòng 2, cục bộ, Linux):** `cargo fmt --check`, Clippy, `cargo test -q` (lõi 316, adapter 32, danh mục lỗi 1); `kiem_tra.py` 1871/0, `kiem_hop_dong.py` 211/0, `check_boundaries.py` 158/0, `check_generated_ts.py`, `test_generated_ts.py`, `test_bundled_sqlite.py`; `pnpm run check`, `lint`, `format:check`; Node 33/33; Playwright 123/123.
-- **CI vòng 2:** xem dòng cuối mục này.
+- **CI vòng 2:** đạt 5/5 trên Linux và Windows tại `12a4602`: [run 47856035097](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47856035097). Commit sau đó chỉ sửa tệp phiếu.
 
 ### Câu hỏi cho chủ dự án
 
