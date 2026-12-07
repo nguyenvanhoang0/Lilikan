@@ -26,19 +26,12 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
     let mut new = old.clone();
     new["content"][0]["marks"] = json!([{ "type": "bold" }]);
     let store = |content| {
-        let current = opened(&editor, target).revision_id;
-        editor
-            .ed_doc_save(crate::foundation::n3_editor::EdDocSaveReq {
-                op_id: OpId::new(),
-                target,
-                pane_id: PANE.into(),
-                edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
-                expected_rev: current,
-                save_kind: crate::foundation::n3_editor::SaveKind::Auto,
-                content,
-            })
-            .unwrap()
-            .revision_id
+        save_content(
+            &editor,
+            target,
+            content,
+            crate::foundation::n3_editor::SaveKind::Auto,
+        )
     };
     let before = store(json!({"type": "doc", "content": [old, same, removed]}));
     let after_content = json!({"type": "doc", "content": [added, same, new]});
@@ -101,4 +94,65 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
         .code,
         "notfound.object"
     );
+}
+
+// Hồi quy A08-B4: đoạn cũ trong bản mẫu được cấp ID ngay khi nạp vào editor.
+#[test]
+fn review_a08_b4_matches_a_newly_assigned_paragraph_id_by_position() {
+    use crate::foundation::n3_editor::SaveKind;
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let sample: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../app/src/lib/samples/workspace.json"
+    )))
+    .unwrap();
+    let old = sample["docs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|doc| doc["title"] == "Cầu Bến Gió")
+        .unwrap()["content"]
+        .clone();
+    assert!(old["content"][1]["attrs"]["id"].is_null());
+    let before = save_content(&editor, target, old.clone(), SaveKind::Auto);
+
+    let mut new = old.clone();
+    new["content"][1]["attrs"] = json!({ "id": Uuid::new_v4() });
+    new["content"][1]["content"][0]["text"] = json!("At Wind Wharf, Hạnh heard an oar.");
+    let after = save_content(&editor, target, new.clone(), SaveKind::Auto);
+    let compare = |after_revision_id| {
+        ver_compare(
+            &vault,
+            VerCompareReq {
+                context_id: target.context_id,
+                doc_id: target.doc_id,
+                before_revision_id: before,
+                after_revision_id,
+            },
+        )
+        .unwrap()
+    };
+
+    assert_eq!(
+        compare(after),
+        VerCompareRes {
+            added: vec![],
+            removed: vec![],
+            changed: vec![ParagraphChange {
+                before: old["content"][1].clone(),
+                after: new["content"][1].clone(),
+            }],
+        }
+    );
+
+    new["content"].as_array_mut().unwrap().swap(0, 1);
+    let reordered = save_content(&editor, target, new.clone(), SaveKind::Auto);
+    let diff = compare(reordered);
+    assert_eq!(diff.added, [new["content"][0].clone()]);
+    assert_eq!(diff.removed, [old["content"][1].clone()]);
+    assert!(diff.changed.is_empty());
 }

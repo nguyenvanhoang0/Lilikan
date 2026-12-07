@@ -138,19 +138,39 @@ fn opened(editor: &Editor, target: DocTarget) -> crate::foundation::n3_editor::E
 }
 
 fn write_text(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
-    use crate::foundation::n3_editor::{EdDocSaveReq, SaveKind};
+    write_text_as(
+        editor,
+        target,
+        text,
+        crate::foundation::n3_editor::SaveKind::Manual,
+    )
+}
 
-    let current = opened(editor, target);
-    let mut content = current.content;
+fn write_text_as(
+    editor: &Editor,
+    target: DocTarget,
+    text: &str,
+    save_kind: crate::foundation::n3_editor::SaveKind,
+) -> Uuid {
+    let mut content = opened(editor, target).content;
     content["content"][0]["content"] = serde_json::json!([{ "type": "text", "text": text }]);
+    save_content(editor, target, content, save_kind)
+}
+
+fn save_content(
+    editor: &Editor,
+    target: DocTarget,
+    content: serde_json::Value,
+    save_kind: crate::foundation::n3_editor::SaveKind,
+) -> Uuid {
     editor
-        .ed_doc_save(EdDocSaveReq {
+        .ed_doc_save(crate::foundation::n3_editor::EdDocSaveReq {
             op_id: OpId::new(),
             target,
             pane_id: PANE.to_owned(),
             edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
-            expected_rev: current.revision_id,
-            save_kind: SaveKind::Manual,
+            expected_rev: opened(editor, target).revision_id,
+            save_kind,
             content,
         })
         .unwrap()
@@ -409,3 +429,56 @@ mod restore;
 
 mod compare;
 mod resume;
+
+// Hồi quy A08-B2: khép phiên sau tự lưu, gửi lại, rồi dọn sau cửa sổ kỹ thuật.
+#[test]
+fn review_a08_b2_closes_an_autosaved_session_without_rewriting_content() {
+    use crate::foundation::n3_editor::{EdDocSaveReq, SaveKind};
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let closed = write_text_as(&editor, target, "Hải đăng", SaveKind::Auto);
+    let closed_content = opened(&editor, target).content;
+    let before_close = history(&vault, target);
+    let close_id = OpId::new();
+    let close_session = || {
+        editor.ed_doc_save(EdDocSaveReq {
+            op_id: close_id,
+            target,
+            pane_id: PANE.into(),
+            edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
+            expected_rev: closed,
+            save_kind: SaveKind::SessionEnd,
+            content: closed_content.clone(),
+        })
+    };
+    assert_eq!(close_session().unwrap().revision_id, closed);
+    assert_eq!(close_session().unwrap().revision_id, closed);
+    assert_eq!(history(&vault, target).revisions, before_close.revisions);
+    assert_eq!(count_event(&vault, "doc.saved", close_id.0), 0);
+
+    let live = write_text_as(&editor, target, "Mưa ngâu", SaveKind::Auto);
+    let now = history(&vault, target)
+        .revisions
+        .last()
+        .unwrap()
+        .saved_utc_ms
+        + 25 * 60 * 60 * 1_000;
+    prune_history(&vault, now).unwrap();
+    let after_prune = history(&vault, target);
+    assert_eq!(after_prune.working_revision_id, live);
+    assert_eq!(after_prune.checkpoints.len(), 1);
+    assert_eq!(after_prune.checkpoints[0].revision_id, closed);
+    assert_eq!(
+        after_prune.checkpoints[0].checkpoint_kind,
+        CheckpointKind::SessionEnd
+    );
+    assert!(
+        after_prune
+            .revisions
+            .iter()
+            .any(|revision| revision.revision_id == closed)
+    );
+}

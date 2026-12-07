@@ -140,3 +140,90 @@ fn inherited_branch(vault: &Vault, target: DocTarget, main: Uuid, working: Uuid)
         ..target
     }
 }
+
+// Hồi quy A08-B1: cả hai phạm vi Viết tiếp mở và lưu trên tip mới chọn.
+#[test]
+fn review_a08_b1_resume_opens_and_saves_on_the_selected_tip() {
+    use crate::foundation::n3_editor::{EdDocOpenReq, EdDocSaveReq, SaveKind};
+
+    for space in [false, true] {
+        let dir = TestDirectory::new();
+        let vault = dir.open();
+        let editor = Editor::new(dir.open());
+        let target = doc(&editor, context(&vault));
+        let v1 = write_text(&editor, target, "Hải đăng");
+        let old_version = opened(&editor, target).version_id;
+        ver_create(&vault, create_req(&editor, target), 2).unwrap();
+        let v2 = write_text(&editor, target, "Mưa ngâu");
+        let current = opened(&editor, target);
+        let paragraph_id = current.content["content"][0]["attrs"]["id"]
+            .as_str()
+            .unwrap();
+        let workspace_key = "resume".to_owned();
+        for scope in [ResumeScope::Doc(target), ResumeScope::Space] {
+            editor
+                .ed_resume_set(EdResumeSetReq {
+                    op_id: OpId::new(),
+                    workspace_key: workspace_key.clone(),
+                    scope,
+                    point: ResumePoint {
+                        target,
+                        version_id: current.version_id,
+                        revision_id: v2,
+                        caret: Some(json!({"paragraph_id": paragraph_id, "offset": 8})),
+                        scroll_ratio: None,
+                    },
+                })
+                .unwrap();
+        }
+
+        ver_set_main(&vault, main_req(&editor, target, Some(old_version)), 3).unwrap();
+        let scope = if space {
+            ResumeScope::Space
+        } else {
+            ResumeScope::Doc(target)
+        };
+        let point = editor
+            .ed_resume_get(EdResumeGetReq {
+                workspace_key: workspace_key.clone(),
+                scope,
+            })
+            .unwrap()
+            .point
+            .unwrap();
+        assert_eq!(point.revision_id, v1);
+
+        let open = editor
+            .ed_doc_open(EdDocOpenReq {
+                target: point.target,
+                pane_id: PANE.into(),
+                is_main_pane: true,
+                workspace_key: Some(workspace_key),
+            })
+            .unwrap();
+        assert_eq!(open.revision_id, point.revision_id);
+        assert_eq!(open.version_id, old_version);
+        assert_eq!(open.resume, Some(point.clone()));
+        assert_eq!(open.content["content"][0]["content"][0]["text"], "Hải đăng");
+
+        let mut content = open.content;
+        content["content"][0]["content"][0]["text"] = json!("Hải đăng sáng");
+        let save = |expected_rev| {
+            editor.ed_doc_save(EdDocSaveReq {
+                op_id: OpId::new(),
+                target,
+                pane_id: PANE.into(),
+                edit_token: editor.acquire_edit_rights(target, PANE).unwrap(),
+                expected_rev,
+                save_kind: SaveKind::Auto,
+                content: content.clone(),
+            })
+        };
+        assert_eq!(save(v2).unwrap_err().code, "conflict.stale");
+        let saved = save(point.revision_id).unwrap();
+        let after = opened(&editor, target);
+        assert_eq!(after.revision_id, saved.revision_id);
+        assert_eq!(after.version_id, old_version);
+        assert_eq!(after.content, content);
+    }
+}

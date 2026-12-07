@@ -59,6 +59,15 @@ Không làm giao diện Phiên bản; không lên lịch việc nền (chỉ đ�
 - Phiếu kế: — (mục Mở khóa của P-A08).
 - Hạn mức đã dùng: chưa có số đo.
 
+### Bất biến khi sửa sau duyệt vòng 1
+
+Ghi trước khi sửa trên `7fb6156`, sau rebase lên `513e5c6`. [Duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/71#pullrequestreview-6215206406)
+
+- **A08-B1.** Hai phạm vi Viết tiếp cùng trả tip vừa được chọn. Mở Doc trả nội dung và vị trí trên đúng tip đó, và lần lưu kế tiếp kiểm `expected_rev` trên cùng mốc. Điểm không gian khác Doc hoặc nhánh giữ nguyên đích.
+- **A08-B2.** Chốt phiên đã có ghi bền giữ đúng revision cuối theo tầng ngày, kể cả khi byte lượt chốt bằng lần tự lưu trước. Gửi lại lượt chốt dùng cùng checkpoint, revision và blob; chỉ lần đổi nội dung mới phát `doc.saved`.
+- **A08-B3.** Gửi lại khôi phục trong MHT-06 vẫn trả đúng revision sau khi dọn. Lượt gửi lại giữ quyền sửa mới và số sự kiện, và yêu cầu xung đột vẫn bị từ chối.
+- **A08-B4.** So sánh khớp ID có ở cả hai phía trước, rồi khớp theo vị trí khi một phía thiếu ID. Cấp ID và sửa một đoạn mẫu cũ được tính là một đoạn sửa.
+
 ### Câu hỏi cho chủ dự án
 
 - Phiên đại diện: tạm chọn phiên mới nhất theo UTC cho từng ngữ cảnh/Doc/phiên bản, tuần bắt đầu thứ Hai. DDL chưa có ID phiên, nên ghép mốc đầu với mốc cuối kế tiếp cùng đích, và xem lần lưu `session_end` không có checkpoint là một mốc cuối. Có cần quy tắc lịch hoặc ID phiên khác không?

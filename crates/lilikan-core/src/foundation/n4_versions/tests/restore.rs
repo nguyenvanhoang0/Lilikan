@@ -199,3 +199,48 @@ fn updated_at(vault: &super::Vault, target: DocTarget) -> i64 {
         })
         .unwrap()
 }
+
+// Hồi quy A08-B3: dọn chạy xen giữa lượt khôi phục và lần gửi lại trong MHT-06.
+#[test]
+fn review_a08_b3_retries_a_restore_after_pruning_without_repeating_the_write() {
+    use super::{prune_history, write_text_as};
+    use crate::foundation::n3_editor::SaveKind;
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let target = doc(&editor, context(&vault));
+    let source = write_text_as(&editor, target, "Hải đăng", SaveKind::Auto);
+    let previous = write_text_as(&editor, target, "Mưa ngâu", SaveKind::Auto);
+    let now = updated_at(&vault, target) + 25 * 60 * 60 * 1_000;
+    let req = restore_req(target, previous, source);
+    let restored = ver_restore(&editor, req, now).unwrap();
+    let edit_token = editor.acquire_edit_rights(target, super::PANE).unwrap();
+    prune_history(&vault, now).unwrap();
+
+    let after_prune = history(&vault, target);
+    assert_eq!(ver_restore(&editor, req, now).unwrap(), restored);
+    assert_eq!(history(&vault, target), after_prune);
+    assert_eq!(count_event(&vault, "doc.saved", req.op_id.0), 1);
+    assert_eq!(
+        editor.acquire_edit_rights(target, super::PANE).unwrap(),
+        edit_token
+    );
+    let mismatch = VerRestoreReq {
+        expected_rev: source,
+        ..req
+    };
+    assert_eq!(
+        ver_restore(&editor, mismatch, now).unwrap_err().code,
+        "conflict.state"
+    );
+
+    write_text_as(&editor, target, "Thay bản làm việc", SaveKind::Auto);
+    prune_history(&vault, now).unwrap();
+    assert!(
+        !history(&vault, target)
+            .revisions
+            .iter()
+            .any(|revision| revision.revision_id == source)
+    );
+}
