@@ -13,16 +13,16 @@ use crate::{
     },
 };
 
-struct TestDirectory(PathBuf);
+pub(super) struct TestDirectory(PathBuf);
 
 impl TestDirectory {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let path = std::env::temp_dir().join(format!("lilikan-n4-{}", Uuid::new_v4()));
         fs::create_dir(&path).unwrap();
         Self(path)
     }
 
-    fn open(&self) -> Vault {
+    pub(super) fn open(&self) -> Vault {
         Vault::open(&self.0).unwrap()
     }
 }
@@ -33,7 +33,7 @@ impl Drop for TestDirectory {
     }
 }
 
-fn context(vault: &Vault) -> ContextId {
+pub(super) fn context(vault: &Vault) -> ContextId {
     let story_id = lib_story_create(vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id;
@@ -42,7 +42,7 @@ fn context(vault: &Vault) -> ContextId {
         .context_id
 }
 
-fn doc(editor: &Editor, context_id: ContextId) -> DocTarget {
+pub(super) fn doc(editor: &Editor, context_id: ContextId) -> DocTarget {
     let res = editor
         .ed_doc_create(EdDocCreateReq {
             op_id: OpId::new(),
@@ -239,12 +239,13 @@ fn replays_version_creation_after_reopen_without_writing_again() {
         (target, req, result)
     };
     let reopened = directory.open();
-    assert_eq!(ver_create(&reopened, req, 3).unwrap(), result);
+    assert_eq!(ver_create(&reopened, req.clone(), 3).unwrap(), result);
     let list = history(&reopened, target);
     assert_eq!(list.versions.len(), 2);
     assert_eq!(list.revisions.len(), 2);
     assert_eq!(list.working_revision_id, result.revision_id);
     assert_eq!(list.versions[1].created_utc_ms, 2);
+    assert_eq!(count_event(&reopened, "version.created", req.op_id.0), 1);
 }
 
 fn main_req(editor: &Editor, target: DocTarget, version_id: Option<Uuid>) -> VerSetMainReq {
@@ -405,3 +406,6 @@ fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
 }
 
 mod restore;
+
+mod compare;
+mod resume;

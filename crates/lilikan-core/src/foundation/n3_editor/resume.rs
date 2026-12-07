@@ -210,6 +210,69 @@ fn invalid(field: &str) -> AppError {
     error
 }
 
+/// Chuyển điểm Doc và các điểm không gian đang cùng trỏ đích sang tip bản chính.
+/// Tọa độ được dò lại theo ID đoạn. Lượt áp lại cùng tip giữ nguyên các dòng hiện có.
+pub(in crate::foundation) fn retarget_resume_points(
+    tx: &Transaction<'_>,
+    revision: &Revision,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let target = DocTarget {
+        context_id: revision.context_id,
+        doc_id: revision.doc_id,
+    };
+    let mut stmt = tx.prepare(
+        "SELECT workspace_key, resume_kind, resume_key
+         FROM local_resume_points WHERE context_id = ?1 AND doc_id = ?2
+           AND (version_id IS NOT ?3 OR revision_id IS NOT ?4)",
+    )?;
+    let rows = stmt
+        .query_map(
+            params![
+                target.context_id.to_bytes(),
+                target.doc_id.to_bytes(),
+                revision.version_id.as_bytes(),
+                revision.revision_id.as_bytes(),
+            ],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                ))
+            },
+        )?
+        .collect::<Result<Vec<_>, _>>()?;
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let content = n4_versions::read_content(tx, &revision.content_key)?;
+    let mut update = tx.prepare_cached(
+        "UPDATE local_resume_points
+         SET version_id = ?4, revision_id = ?5, caret = ?6, scroll_ratio = NULL, updated_utc_ms = ?7
+         WHERE workspace_key = ?1 AND resume_kind = ?2 AND resume_key = ?3",
+    )?;
+    for (workspace_key, kind, key) in rows {
+        let scope = if kind == "doc" {
+            ResumeScope::Doc(target)
+        } else {
+            ResumeScope::Space
+        };
+        let saved = saved_resume(tx, &workspace_key, scope)?;
+        let (point, _) = resolve_resume(tx, revision, saved, Some(&content))?;
+        update.execute(params![
+            workspace_key,
+            kind,
+            key,
+            revision.version_id.as_bytes(),
+            revision.revision_id.as_bytes(),
+            point.caret.as_ref().map(Value::to_string),
+            now,
+        ])?;
+    }
+    Ok(())
+}
+
 pub(super) fn resume_for_open(
     conn: &Connection,
     workspace_key: &str,
@@ -240,6 +303,23 @@ fn current_resume(
 ) -> Result<(ResumePoint, bool), AppError> {
     require_target(conn, target)?;
     let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
+    if saved
+        .as_ref()
+        .is_some_and(|point| point.revision_id == revision.revision_id)
+    {
+        return resolve_resume(conn, &revision, saved, None);
+    }
+    // Điểm vừa chuyển sang tip bản chính vẫn có giá trị khi đầu đang viết thuộc phiên bản khác.
+    // Khi chưa có điểm, bản chính do tác giả chọn là đích mở mặc định.
+    if let Some((main, main_auto)) =
+        n4_versions::main_resume_revision(conn, target.context_id, target.doc_id)?
+        && (saved
+            .as_ref()
+            .is_some_and(|point| point.revision_id == main.revision_id)
+            || (saved.is_none() && !main_auto))
+    {
+        return resolve_resume(conn, &main, saved, None);
+    }
     resolve_resume(conn, &revision, saved, None)
 }
 

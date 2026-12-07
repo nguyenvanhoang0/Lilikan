@@ -5,14 +5,20 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::storage::{Head, publish_doc_event, read_head, read_tip, uuid_at};
+use super::{
+    Revision, find_revision,
+    storage::{Head, publish_doc_event, read_head, read_tip, uuid_at},
+};
 use crate::{
     common::{
         UtcMs,
         error::AppError,
         id::{ContextId, DocId, OpId},
     },
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n3_editor::retarget_resume_points,
+    },
 };
 
 /// Chọn một phiên bản làm bản chính. `version_id` rỗng bật lại chế độ tự động.
@@ -66,11 +72,44 @@ pub fn ver_set_main(
             )?;
             publish_doc_event(tx, &head, "doc.main_changed", tip, req.op_id, now)?;
         }
+        let destination = read_tip_revision(tx, req.context_id, tip)?;
+        retarget_resume_points(tx, &destination, now)?;
         Ok(VerSetMainRes {
             main_version_id,
             main_auto,
         })
     })
+}
+
+/// Đọc tip bản chính và chế độ hiện hành cho đường Viết tiếp của N3.
+pub(in crate::foundation) fn main_resume_revision(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<Option<(Revision, bool)>, AppError> {
+    let head = read_head(conn, context_id, doc_id)?;
+    match read_tip(conn, context_id, doc_id, head.main_version_id) {
+        Ok(tip) => Ok(Some((
+            read_tip_revision(conn, context_id, tip)?,
+            head.main_auto,
+        ))),
+        Err(error) if matches!(error.code.as_str(), "notfound.archived" | "notfound.object") => {
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn read_tip_revision(
+    conn: &Connection,
+    context_id: ContextId,
+    tip: Uuid,
+) -> Result<Revision, AppError> {
+    let mut revision = find_revision(conn, tip)?
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Missing main version tip"))?;
+    // Tip nhánh có thể giữ revision được ghi ở ngữ cảnh cha.
+    revision.context_id = context_id;
+    Ok(revision)
 }
 
 fn latest_content_version(conn: &Connection, head: &Head) -> Result<Option<Uuid>, AppError> {

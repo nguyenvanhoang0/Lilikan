@@ -1,16 +1,20 @@
 //! N4 · Blob nội dung, revision bất biến và đầu bản văn theo ngữ cảnh.
 
+mod compare;
 mod content;
 mod create;
 mod list;
 mod main_version;
 mod restore;
+mod retention;
 mod storage;
 
+pub use compare::*;
 pub use create::*;
 pub use list::*;
 pub use main_version::*;
 pub use restore::*;
+pub use retention::{HistoryCleanup, prune_history};
 
 #[cfg(test)]
 mod tests;
@@ -28,6 +32,7 @@ use crate::common::{
 };
 
 pub(super) use content::{ContentBlob, read_content};
+pub(super) use main_version::main_resume_revision;
 
 /// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
 pub(super) struct Revision {

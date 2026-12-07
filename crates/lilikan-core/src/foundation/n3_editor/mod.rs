@@ -17,6 +17,8 @@ pub use resume::{
     ResumeScope,
 };
 
+pub(super) use resume::retarget_resume_points;
+
 use super::{
     n1_vault::{
         core_events::{NewCoreEvent, append_core_event},
@@ -275,6 +277,21 @@ impl Editor {
             .write(DbFile::Workspace, |tx| self.save_doc(tx, req))
     }
 
+    /// Giữ quyền sửa đến khi giao dịch khôi phục xong, rồi thu quyền cũ của đúng Doc và nhánh.
+    /// Lỗi ghi hoặc gửi lại một lần đã thành công giữ nguyên quyền đang cấp.
+    pub(super) fn with_restore<T>(
+        &self,
+        target: DocTarget,
+        restore: impl FnOnce(&Transaction<'_>) -> Result<(T, bool), AppError>,
+    ) -> Result<T, AppError> {
+        let mut grant = self.lock_grant()?;
+        let (result, restored) = self.vault.write(DbFile::Workspace, restore)?;
+        if restored && grant.as_ref().is_some_and(|grant| grant.target == target) {
+            *grant = None;
+        }
+        Ok(result)
+    }
+
     fn lock_grant(&self) -> Result<MutexGuard<'_, Option<EditGrant>>, AppError> {
         self.edit_grant
             .lock()
@@ -321,24 +338,37 @@ impl Editor {
             req.save_kind.as_str(),
             now,
         )?;
-        tx.execute(
-            "UPDATE docs SET updated_utc_ms = ?2 WHERE doc_id = ?1",
-            params![req.target.doc_id.to_bytes(), now],
-        )?;
-        append_core_event(
-            tx,
-            &NewCoreEvent {
-                event_kind: "doc.saved",
-                scope_id,
-                context_id: Some(req.target.context_id.0),
-                object_id: Some(req.target.doc_id.0),
-                object_kind: Some("doc"),
-                payload: Some(&json!({ "revision_id": revision_id, "op_id": req.op_id })),
-            },
-            now,
-        )?;
+        record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
         Ok(EdDocSaveRes { revision_id })
     }
+}
+
+/// Ghi thời điểm sửa Doc và phát `doc.saved` trong giao dịch đã ghi revision đổi nội dung.
+pub(super) fn record_content_write(
+    tx: &Transaction<'_>,
+    target: DocTarget,
+    scope_id: Option<Uuid>,
+    revision_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE docs SET updated_utc_ms = ?2 WHERE doc_id = ?1",
+        params![target.doc_id.to_bytes(), now],
+    )?;
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "doc.saved",
+            scope_id,
+            context_id: Some(target.context_id.0),
+            object_id: Some(target.doc_id.0),
+            object_kind: Some("doc"),
+            payload: Some(&json!({ "revision_id": revision_id, "op_id": op_id })),
+        },
+        now,
+    )?;
+    Ok(())
 }
 
 /// Tạo Doc trắng và ghi `doc.created` trong giao dịch của bên gọi.

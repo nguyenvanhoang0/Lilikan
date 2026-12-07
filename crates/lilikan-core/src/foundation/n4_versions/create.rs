@@ -16,6 +16,7 @@ use crate::{
         id::{ContextId, DocId, OpId},
     },
     foundation::n1_vault::{
+        core_events::{NewCoreEvent, append_core_event},
         object_registry::create_object,
         storage::{DbFile, Vault},
     },
@@ -99,6 +100,21 @@ pub fn ver_create(vault: &Vault, req: VerCreateReq, now: UtcMs) -> Result<VerCre
                 req.doc_id.to_bytes(),
                 revision.revision_id.as_bytes()
             ],
+        )?;
+        append_core_event(
+            tx,
+            &NewCoreEvent {
+                event_kind: "version.created",
+                scope_id: head.scope_id,
+                context_id: Some(req.context_id.0),
+                object_id: Some(version_id),
+                object_kind: Some("doc_version"),
+                payload: Some(&serde_json::json!({
+                    "revision_id": revision.revision_id,
+                    "op_id": req.op_id,
+                })),
+            },
+            now,
         )?;
         Ok(VerCreateRes {
             version_id,

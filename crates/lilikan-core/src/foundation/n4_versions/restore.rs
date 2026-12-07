@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::{
     Revision, advance_revision, find_revision, read_content, read_working_revision,
-    storage::{publish_doc_event, read_head, read_source, read_tip},
+    storage::{read_head, read_source, read_tip},
 };
 use crate::{
     common::{
@@ -14,7 +14,7 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId, OpId},
     },
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::n3_editor::{DocTarget, Editor, record_content_write},
 };
 
 /// Khôi phục mốc nguồn của cùng Doc và ngữ cảnh, với đầu làm việc đã đối chiếu.
@@ -38,13 +38,18 @@ pub struct VerRestoreRes {
 
 /// Ghi một revision mới vào bản làm việc. Giữ nguyên nội dung và lịch sử của mốc nguồn.
 /// Đích hoặc nguồn không dùng được trả `notfound.*`, mốc đích cũ trả `conflict.stale`.
+/// Dùng cùng Editor với các khung để thu quyền cũ khi commit thành công.
 /// Lượt gửi lại giữ revision đã ghi. Mã lượt xung đột trả `conflict.state`.
 pub fn ver_restore(
-    vault: &Vault,
+    editor: &Editor,
     req: VerRestoreReq,
     now: UtcMs,
 ) -> Result<VerRestoreRes, AppError> {
-    vault.write(DbFile::Workspace, |tx| {
+    let target = DocTarget {
+        context_id: req.context_id,
+        doc_id: req.doc_id,
+    };
+    editor.with_restore(target, |tx| {
         let head = read_head(tx, req.context_id, req.doc_id)?;
         let prior = find_revision(tx, req.op_id.0)?;
         if prior.is_none() && head.working_revision_id != req.expected_rev {
@@ -61,10 +66,13 @@ pub fn ver_restore(
                 return Err(AppError::new("conflict.state")
                     .with_detail("op_id already belongs to a different restore request"));
             }
-            return Ok(VerRestoreRes {
-                revision_id: prior.revision_id,
-                version_id: prior.version_id,
-            });
+            return Ok((
+                VerRestoreRes {
+                    revision_id: prior.revision_id,
+                    version_id: prior.version_id,
+                },
+                false,
+            ));
         }
         let current = read_working_revision(tx, req.context_id, req.doc_id)?;
         read_tip(tx, req.context_id, req.doc_id, current.version_id)?;
@@ -82,11 +90,21 @@ pub fn ver_restore(
         // Mốc mới dùng lại đúng blob đã kiểm. Bản sao giống hệt vẫn có lịch sử khôi phục.
         advance_revision(tx, &head, &revision, is_content_write, now)?;
         if is_content_write {
-            publish_doc_event(tx, &head, "doc.saved", revision.revision_id, req.op_id, now)?;
+            record_content_write(
+                tx,
+                target,
+                head.scope_id,
+                revision.revision_id,
+                req.op_id,
+                now,
+            )?;
         }
-        Ok(VerRestoreRes {
-            revision_id: revision.revision_id,
-            version_id: revision.version_id,
-        })
+        Ok((
+            VerRestoreRes {
+                revision_id: revision.revision_id,
+                version_id: revision.version_id,
+            },
+            true,
+        ))
     })
 }
