@@ -36,7 +36,7 @@ tach_phien_viet = { gia_tri = 4, don_vi = "giờ", trang_thai = "thu", nguon = "
 cap_thao_tac_tich_cuc = { gia_tri = 60, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Hai thao tác cùng Doc cách nhau tối đa bấy nhiêu thì tính viết tích cực" }
 cum_go = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Ngưỡng cụm gõ" }
 nhip_quan_sat = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #86 C3, 07/12", mo_ta = "Nhịp adapter gửi tick cho bộ ghi phiên để phát hiện ranh giới" }
-lech_ranh_gioi = { gia_tri = 2, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #86 C3, 07/12", mo_ta = "Lệch giữa ΔUTC và Δ đơn điệu của hai tick vượt mức này thì coi là đổi đồng hồ hoặc ngủ máy" }
+lech_ranh_gioi = { gia_tri = 2, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #86 C3, 07/12", mo_ta = "Giữa hai tick: |ΔUTC − Δ đơn điệu| vượt mức này là đổi đồng hồ; Δ đơn điệu vượt nhịp cộng mức này là ngủ máy hoặc treo (duyệt vòng 2 #86)" }
 giu_quang_viet = { gia_tri = "12m", don_vi = "lựa chọn", trang_thai = "chot", nguon = "quyết định 02/12", mo_ta = "Mặc định của journal.span_retention (3m, 12m, all)" }
 
 [chan_doan]
