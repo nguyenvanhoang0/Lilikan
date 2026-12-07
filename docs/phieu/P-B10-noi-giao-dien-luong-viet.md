@@ -48,7 +48,7 @@ Không ghi bảng trực tiếp; mọi ghi đi qua lệnh lõi.
 - [ ] **Người kiểm:** trên Windows tạo Truyện, Chương, gõ, đóng app, mở lại vào đúng chỗ (chờ người kiểm)
 - [ ] **Người kiểm:** tắt tiến trình bằng Task Manager giữa lúc gõ, mở lại chỉ mất phần chưa qua nhịp lưu (chờ người kiểm)
 - [ ] SD-02, HP-01 có dòng đúng trong `diagnostics.sqlite3` sau một vòng mở, viết, đóng, mở lại
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Bất biến kết phiên (07/12, sau duyệt vòng 1 #81)
 
@@ -75,6 +75,7 @@ Không sao lưu, tìm kiếm, màn Lịch sử phiên bản.
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 312 ca, adapter 22 ca, danh mục lỗi 1 ca (không đổi mã Rust).
   - `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
   - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build`, `node --test` (24 ca), Playwright cả bộ 114 ca (chạy bằng Chromium cài sẵn của máy) và `git diff --check` đều đạt. Bộ B10 chạy lặp 3 lần đều xanh.
+- CI đạt 5/5 trên Linux và Windows tại `580dbe9`: [run 47804643011](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47804643011).
 - Ngoài phạm vi sửa: `app/src/lib/i18n/vi.json` (khóa chữ mới `library.*`, `shell.startup.*`, `studio.*`, bỏ `library.shelf.drafts*` không còn dùng; quy ước bắt chữ giao diện qua `t()`), `app/screenshots/P-B10/` (ảnh đính PR).
 - Phiếu kế: [P-B11](P-B11-phuc-hoi-tao-kho.md); phiếu tách cho bộ ghi phiên và `local_panes` nếu chủ dự án đồng ý B10-Q1, B10-Q2.
 - Hạn mức đã dùng: chưa có số đo.
