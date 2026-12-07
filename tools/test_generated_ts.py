@@ -1,4 +1,4 @@
-"""Tái chạy các ca nghiệm thu P-C01 và P-C06 trên bản sao tạm."""
+"""Tái chạy các ca nghiệm thu P-C01, P-C06 và P-C09 trên bản sao tạm."""
 
 import json
 import os
@@ -16,8 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMANDS_SOURCE = Path("docs/phat-trien/hop-dong/lenh_nen_v0.toml")
 ERRORS_SOURCE = Path("docs/phat-trien/hop-dong/loi.toml")
 CATALOG_SOURCE = Path("docs/phat-trien/sqlite/danh_muc_ma.toml")
+PARAMS_SOURCE = Path("docs/phat-trien/sqlite/tham_so_mac_dinh.toml")
 COMMANDS_FILE = Path("app/src/lib/bridge/gen/commands.ts")
 CODES_FILE = Path("app/src/lib/types/gen/codes.ts")
+PARAMS_FILE = Path("app/src/lib/types/gen/params.ts")
 
 
 class GeneratedTypeScriptTest(unittest.TestCase):
@@ -26,7 +28,7 @@ class GeneratedTypeScriptTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         for relative in (
-            COMMANDS_SOURCE, ERRORS_SOURCE, CATALOG_SOURCE,
+            COMMANDS_SOURCE, ERRORS_SOURCE, CATALOG_SOURCE, PARAMS_SOURCE,
             COMMANDS_FILE, Path("tools/gen_ts.py"),
             Path("tools/check_generated_ts.py"),
         ):
@@ -209,7 +211,7 @@ class GeneratedTypeScriptTest(unittest.TestCase):
 
     def test_second_generation_preserves_bytes_and_mtime(self):
         self.regenerate()
-        paths = [self.root / relative for relative in (COMMANDS_FILE, CODES_FILE)]
+        paths = [self.root / relative for relative in (COMMANDS_FILE, CODES_FILE, PARAMS_FILE)]
         for path in paths:
             os.utime(path, (1_700_000_000, 1_700_000_000))
         before = [(path.read_bytes(), path.stat().st_mtime_ns) for path in paths]
@@ -235,6 +237,33 @@ class GeneratedTypeScriptTest(unittest.TestCase):
                 self.regenerate()
                 result = self.run_tool("check_generated_ts")
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_checker_rejects_changed_parameter_value_until_regenerated(self):
+        # Nghiệm thu P-C09: đổi giá trị thật trong bản sao của danh mục.
+        source = self.read(PARAMS_SOURCE)
+        default = tomllib.loads(source)["luu"]["tu_luu_lang"]
+        old_value = default["gia_tri"]
+        unit = default["don_vi"]
+        new_value = old_value + 1
+        updated, count = re.subn(
+            rf"^(tu_luu_lang = \{{ gia_tri = ){old_value},",
+            lambda match: f"{match[1]}{new_value},",
+            source,
+            flags=re.MULTILINE,
+        )
+        self.assertEqual(count, 1)
+        (self.root / PARAMS_SOURCE).write_text(updated, encoding="utf-8")
+
+        result = self.run_tool("check_generated_ts")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(PARAMS_FILE.as_posix(), result.stderr)
+        self.assertNotIn(CODES_FILE.as_posix(), result.stderr)
+        self.assertNotIn(COMMANDS_FILE.as_posix(), result.stderr)
+
+        self.regenerate()
+        result = self.run_tool("check_generated_ts")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f'"tu_luu_lang": {new_value}, // Đơn vị: {unit}', self.read(PARAMS_FILE))
 
 
 if __name__ == "__main__":

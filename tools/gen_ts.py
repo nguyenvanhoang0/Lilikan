@@ -1,4 +1,4 @@
-"""Sinh chữ ký lệnh và hằng TypeScript từ hợp đồng v0."""
+"""Sinh chữ ký lệnh và hằng TypeScript từ hợp đồng v0 và tham số mặc định."""
 
 import json
 import tomllib
@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "docs/phat-trien/hop-dong"
+SQLITE = ROOT / "docs/phat-trien/sqlite"
 COMMANDS_DIR = ROOT / "app/src/lib/bridge/gen"
 TYPES_DIR = ROOT / "app/src/lib/types/gen"
 HEADER = "// Sinh bởi tools/gen_ts.py. Không sửa tay."
@@ -41,6 +42,24 @@ def generate_codes(catalog: dict, errors: dict) -> str:
         values = json.dumps(group, ensure_ascii=False, indent=2, sort_keys=True)
         blocks.append(f"export const {name} = {values} as const;")
     return "\n\n".join(blocks)
+
+
+def generate_params(defaults: dict) -> str:
+    lines = ["export const PARAMS = {"]
+    for group, entries in sorted(defaults.items()):
+        group_key = json.dumps(group, ensure_ascii=False)
+        lines.append(f"  {group_key}: {{")
+        for name, entry in sorted(entries.items()):
+            value = entry["gia_tri"]
+            if not isinstance(value, (int, float, str, bool)):
+                raise ValueError(f"Unsupported default parameter value: {group}.{name}")
+            key = json.dumps(name, ensure_ascii=False)
+            literal = json.dumps(value, ensure_ascii=False, allow_nan=False)
+            unit = " ".join(entry["don_vi"].splitlines())
+            lines.append(f"    {key}: {literal}, // Đơn vị: {unit}")
+        lines.append("  },")
+    lines.append("} as const;")
+    return "\n".join(lines)
 
 
 def error_handling() -> str:
@@ -123,11 +142,13 @@ def generate_commands(commands: dict) -> str:
 
 
 def generate() -> dict[Path, str]:
-    catalog, catalog_source = read_toml(ROOT / "docs/phat-trien/sqlite/danh_muc_ma.toml")
+    catalog, catalog_source = read_toml(SQLITE / "danh_muc_ma.toml")
     errors, errors_source = read_toml(CONTRACTS / "loi.toml")
     commands, commands_source = read_toml(CONTRACTS / "lenh_nen_v0.toml")
+    defaults, defaults_source = read_toml(SQLITE / "tham_so_mac_dinh.toml")
     return {
         TYPES_DIR / "codes.ts": f"{HEADER}\n{catalog_source}\n{errors_source}\n\n{generate_codes(catalog, errors)}\n",
+        TYPES_DIR / "params.ts": f"{HEADER}\n{defaults_source}\n\n{generate_params(defaults)}\n",
         COMMANDS_DIR / "commands.ts": f"{HEADER}\n{commands_source}\n{errors_source}\n\n{generate_commands(commands['lenh'])}\n",
     }
 

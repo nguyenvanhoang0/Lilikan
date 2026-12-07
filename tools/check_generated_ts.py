@@ -1,4 +1,4 @@
-"""Kiểm các tệp TypeScript đã lưu khớp với hợp đồng v0."""
+"""Kiểm các tệp TypeScript đã lưu khớp với các nguồn TOML."""
 
 import sys
 

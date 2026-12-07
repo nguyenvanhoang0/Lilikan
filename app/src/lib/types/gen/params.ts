@@ -1,0 +1,47 @@
+// Sinh bởi tools/gen_ts.py. Không sửa tay.
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 f920e4a3c281917d1adffbca63440d811f8af060d844d985bc572ce521a6b91e
+
+export const PARAMS = {
+  "chan_doan": {
+    "giu_chan_doan": 14, // Đơn vị: ngày
+    "hang_doi_chan_doan": 8, // Đơn vị: mẫu
+    "tran_chan_doan": 32, // Đơn vị: MiB
+  },
+  "goi": {
+    "lo_ban_ghi": 512, // Đơn vị: bản ghi
+    "lo_byte": 16, // Đơn vị: MiB
+    "the_he_sao_luu": 5, // Đơn vị: thế hệ
+  },
+  "hieu_nang": {
+    "mau_p95": 100, // Đơn vị: lượt
+    "mo_nguoi": 2000, // Đơn vị: ms
+    "tim_p95": 200, // Đơn vị: ms
+  },
+  "lich_su": {
+    "moc_ky_thuat_cua_so": 24, // Đơn vị: giờ
+    "moc_ky_thuat_so_luong": 12, // Đơn vị: mốc
+    "moc_phien_hang_ngay": 30, // Đơn vị: ngày
+    "moc_phien_hang_tuan_den": 180, // Đơn vị: ngày
+    "ngan_sach_tu_dong": 512, // Đơn vị: MiB
+  },
+  "luu": {
+    "ghi_khi_doi_dich": true, // Đơn vị: bool
+    "gui_lai_toi_da": 3, // Đơn vị: lần
+    "nhac_don_phan_dem": 7, // Đơn vị: ngày
+    "tu_luu_lang": 1500, // Đơn vị: ms
+    "tu_luu_toi_da": 10000, // Đơn vị: ms
+  },
+  "phien": {
+    "cap_thao_tac_tich_cuc": 60, // Đơn vị: giây
+    "cum_go": 5, // Đơn vị: giây
+    "giu_quang_viet": "12m", // Đơn vị: lựa chọn
+    "phien_su_dung_ranh": 15, // Đơn vị: phút
+    "tach_phien_viet": 4, // Đơn vị: giờ
+  },
+  "su_kien": {
+    "giu_su_kien_nen": 90, // Đơn vị: ngày
+  },
+  "tim": {
+    "phien_ban_bo_phan_tich": 1, // Đơn vị: phiên bản
+  },
+} as const;
