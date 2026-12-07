@@ -31,7 +31,7 @@ export interface AutosaveOptions {
 
 // Lời từ chối ngoài hợp đồng `SaveDoc` coi như lỗi IPC: cùng ánh xạ `internal.bug` của bridge, để bên nối
 // luôn nhận `AppError` khi vòng lưu dừng.
-function toAppError(error: unknown): AppError {
+export function toAppError(error: unknown): AppError {
   if (isAppError(error)) return error;
   return {
     code: ERROR_CODE["internal.bug"],
@@ -42,15 +42,17 @@ function toAppError(error: unknown): AppError {
 }
 
 // Lỗi chưa chắc là kết quả của lõi (IPC hỏng thành `internal.bug`) hoặc lỗi cho phép thử lại: gửi lại cùng lượt.
-function canResend(error: AppError): boolean {
+export function canResend(error: AppError): boolean {
   return error.retry || error.code === "internal.bug";
 }
 
 // Kết quả của lượt chờ quá hạn, để phân biệt với lỗi do lõi trả.
-const TIMED_OUT = Symbol("timed out");
+export const TIMED_OUT = Symbol("timed out");
 
 // Chờ kết quả của một lượt tối đa `cho_ket_qua_toi_da`. Phản hồi muộn bị bỏ qua; lõi chống trùng theo `op_id`.
-function withDeadline<T>(attempt: Promise<T>): Promise<T | typeof TIMED_OUT> {
+export function withDeadline<T>(
+  attempt: Promise<T>,
+): Promise<T | typeof TIMED_OUT> {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const deadline = new Promise<typeof TIMED_OUT>((resolve) => {
     timer = setTimeout(() => {

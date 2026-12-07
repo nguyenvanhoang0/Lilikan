@@ -20,6 +20,14 @@ export function markReady(commands: DiagCommands, mark: ReadyMark): void {
     .catch(() => undefined);
 }
 
+// Mẫu SD-02 đã có kết quả mà chưa gửi; đường đóng cửa sổ chốt chúng trước khi hủy cửa sổ (17 §5.2, bất biến 5).
+const unsent = new Set<ResumeMeasure>();
+
+// Gửi mọi mẫu đang chờ (chưa có hành động có ích thì `first_useful_ms` trống) và chờ kết quả.
+export async function sendPendingMeasures(): Promise<void> {
+  await Promise.all([...unsent].map((measure) => measure.send()));
+}
+
 // Một lượt Viết tiếp (SD-02). Mốc yêu cầu theo UTC, các mốc sau là thời lượng đơn điệu tính từ yêu cầu (MHT-04).
 export class ResumeMeasure {
   readonly #commands: DiagCommands;
@@ -42,22 +50,27 @@ export class ResumeMeasure {
   settle(result: ResumeResult, editable: boolean): void {
     if (this.#result !== null) return;
     this.#result = result;
-    if (editable) this.#editableMs = this.#elapsed();
-    else this.send();
+    if (editable) {
+      this.#editableMs = this.#elapsed();
+      unsent.add(this);
+    } else {
+      void this.send();
+    }
   }
 
   // Hành động có ích đầu: lần sửa đầu tiên sau khi Doc sửa được.
   useful(): void {
     if (this.#editableMs === null || this.#firstUsefulMs !== null) return;
     this.#firstUsefulMs = this.#elapsed();
-    this.send();
+    void this.send();
   }
 
   // Gửi mẫu đúng một lần; chưa có hành động có ích (rời Doc, đóng app) thì `first_useful_ms` trống.
-  send(): void {
+  async send(): Promise<void> {
     if (this.#sent || this.#result === null) return;
     this.#sent = true;
-    this.#commands
+    unsent.delete(this);
+    await this.#commands
       .cfgDiagMark({
         op_id: this.#opId,
         observation: {

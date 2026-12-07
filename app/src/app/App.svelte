@@ -20,6 +20,7 @@
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import { markReady } from "../lib/workspace/diagnostics";
   import {
+    endActiveSession,
     findStartupResume,
     type StartupResume,
   } from "../lib/workspace/writing-session";
@@ -44,9 +45,15 @@
 
   const library = libraryAdapter(untrack(() => commands));
   let route = $state<Route>(parseRoute(untrack(() => initialHash)));
-  // Mở kho: đang mở, tác giả bấm Hủy hộp chọn, lỗi, hoặc đã mở.
-  let phase = $state<"opening" | "closed" | "failed" | "ready">("opening");
+  // Mở kho: đang mở, tác giả bấm Hủy hộp chọn, lỗi, đọc điểm Viết tiếp lỗi, hoặc đã mở.
+  let phase = $state<
+    "opening" | "closed" | "failed" | "resume_failed" | "ready"
+  >("opening");
   let startError = $state<unknown>(null);
+  // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
+  let leavingTo: Route | null = null;
+  // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
+  let routeVersion = $state(0);
   // `op_id` của lượt mở kho chưa có kết quả, gửi lại khi thử lại (MHT-06).
   let vaultOp: OpId | null = null;
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
@@ -87,9 +94,48 @@
     markReady(commands, "library_ready");
   }
 
-  function followHash(event: HashChangeEvent) {
-    route = parseRoute(new URL(event.newURL).hash);
+  function show(next: Route) {
+    route = next;
+    routeVersion += 1;
     startupResume = null;
+  }
+
+  // Rời Studio đi qua cổng kết phiên: lưu xong mới đổi tuyến; lưu lỗi thì ở lại Doc và trả địa chỉ cũ.
+  function followHash(event: HashChangeEvent) {
+    const next = parseRoute(new URL(event.newURL).hash);
+    if (route.page !== "studio") {
+      show(next);
+      return;
+    }
+    const waiting = leavingTo !== null;
+    leavingTo = next;
+    if (waiting) return;
+    const stay = route;
+    void endActiveSession().then((ended) => {
+      const target = leavingTo;
+      leavingTo = null;
+      if (ended && target !== null) show(target);
+      else replaceRoute(stay);
+    });
+  }
+
+  // Điểm Viết tiếp cấp không gian: có điểm thì vào Studio, đọc được mà không có điểm thì ở Thư viện, đọc lỗi thì
+  // hiện lỗi kèm thử lại (17 §5.2, bất biến 5).
+  async function resumeAtStartup() {
+    phase = "opening";
+    startError = null;
+    try {
+      const resume = await findStartupResume(commands);
+      if (resume !== null) {
+        startupResume = resume;
+        route = { page: "studio", target: resume.target };
+        replaceRoute(route);
+      }
+      phase = "ready";
+    } catch (received) {
+      startError = received;
+      phase = "resume_failed";
+    }
   }
 
   async function start() {
@@ -112,12 +158,8 @@
       return;
     }
     if (initialHash === "") {
-      const resume = await findStartupResume(commands);
-      if (resume !== null) {
-        startupResume = resume;
-        route = { page: "studio", target: resume.target };
-        replaceRoute(route);
-      }
+      await resumeAtStartup();
+      return;
     }
     phase = "ready";
   }
@@ -134,6 +176,10 @@
   <VaultStatusPage />
 {:else if phase === "opening"}
   <main class="gate"><LoadingState /></main>
+{:else if phase === "resume_failed"}
+  <main class="gate">
+    <ErrorState error={startError} onretry={() => void resumeAtStartup()} />
+  </main>
 {:else if phase === "closed" || phase === "failed"}
   <main class="gate">
     <h1>{t("shell.startup.closed_title")}</h1>
@@ -185,7 +231,7 @@
           {docHref}
         />
       {:else if route.page === "studio"}
-        {#key docHref(route.target)}
+        {#key routeVersion}
           <StudioPage
             {commands}
             target={route.target}

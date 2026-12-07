@@ -181,6 +181,62 @@ export function sampleOptionsFor(search: string): SampleOptions {
   };
 }
 
+// Chỉ khi chạy dev: bộ thử đặt `globalThis.lilikanSample` để giữ lệnh (IPC chậm) hoặc trả lỗi trước khi lệnh
+// chạy (lỗi có thể thử lại), và đọc thứ tự lệnh đã gọi; dựng bảng ca kết phiên của P-B10. Mỗi lỗi đặt trước
+// khớp một lần gọi rồi bị gỡ. Không có móc này thì lệnh chạy như thường.
+interface SampleFault {
+  readonly command: string;
+  // Trường của yêu cầu phải khớp (so bằng JSON), ví dụ `{ save_kind: "session_end" }`.
+  readonly match?: Record<string, unknown>;
+  readonly code?: ErrorCode;
+  readonly hold?: boolean;
+}
+
+interface SampleHook {
+  readonly faults: SampleFault[];
+  // Lệnh đang bị giữ; bộ thử gọi hàm đầu để thả.
+  readonly held: (() => void)[];
+  readonly calls: { command: string; req: unknown; done: boolean }[];
+}
+
+function sampleHook(): SampleHook | null {
+  if (!import.meta.env.DEV) return null;
+  return (globalThis as { lilikanSample?: SampleHook }).lilikanSample ?? null;
+}
+
+function matches(req: unknown, match: Record<string, unknown> | undefined) {
+  if (match === undefined) return true;
+  const fields = req as Record<string, unknown>;
+  return Object.entries(match).every(
+    ([key, value]) => JSON.stringify(fields[key]) === JSON.stringify(value),
+  );
+}
+
+async function viaHook(
+  command: string,
+  req: unknown,
+  run: (req: unknown) => Promise<unknown>,
+): Promise<unknown> {
+  const hook = sampleHook();
+  if (hook === null) return run(req);
+  const call = { command, req, done: false };
+  hook.calls.push(call);
+  const index = hook.faults.findIndex(
+    (fault) => fault.command === command && matches(req, fault.match),
+  );
+  const fault = index < 0 ? null : (hook.faults.splice(index, 1)[0] ?? null);
+  if (fault?.hold === true) {
+    await new Promise<void>((resolve) => hook.held.push(resolve));
+  }
+  try {
+    return await (fault?.code === undefined
+      ? run(req)
+      : rejectWith(appError(fault.code)));
+  } finally {
+    call.done = true;
+  }
+}
+
 export function sampleCommands(
   storage: Storage,
   options: SampleOptions,
@@ -461,8 +517,8 @@ export function sampleCommands(
     Object.entries(commands).map(([name, command]) => [
       name,
       (req: unknown) =>
-        (command as (req: unknown) => Promise<unknown>)(
-          JSON.parse(JSON.stringify(req)),
+        viaHook(name, JSON.parse(JSON.stringify(req)) as unknown, (copy) =>
+          (command as (req: unknown) => Promise<unknown>)(copy),
         ),
     ]),
   );

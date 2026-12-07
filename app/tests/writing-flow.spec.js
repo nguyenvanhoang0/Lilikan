@@ -5,7 +5,44 @@ import { expect, test } from "@playwright/test";
 //   B10-1 tạo Truyện, Chương, gõ, chờ nhịp lưu; tải lại và mở lại app đều vào đúng Doc và vị trí;
 //   B10-2 rời Studio trước nhịp lưu vẫn chốt `session_end`: chữ còn khi mở lại Chương;
 //   B10-3 khởi động không có điểm Viết tiếp thì vào Thư viện và báo lượt thiếu ngữ cảnh.
+// Bất biến kết phiên (17 §5.2, duyệt vòng 1 #81), chạy với móc lỗi/giữ lệnh của bộ lệnh mẫu:
+//   B10-4 cổng kết phiên chờ `session_end`: chưa có kết quả thì chưa rời Doc, vùng viết khóa (C2, C8);
+//   B10-5 lưu lỗi có thể thử: hủy việc rời Doc, mở lại vùng viết, giữ chữ, hiện lỗi (C1);
+//   B10-6 phiên chỉ xem không đổi đích Viết tiếp cấp không gian (C3);
+//   B10-7 vị trí trong điểm Viết tiếp thuộc revision đã lưu (C4);
+//   B10-8 đọc điểm lỗi lúc khởi động thì hiện lỗi kèm thử lại (C5);
+//   B10-9 ghi điểm lỗi có thể thử thì gửi lại cùng `op_id` (C5).
+// Đường đóng cửa sổ (C1, C7, C8) chỉ có trong Tauri: kiểm ở writing-session.test.js.
 const SAMPLE_KEY = "lilikan.sample";
+// Lỗi đặt trước cho lần tải trang kế (móc chỉ có khi chạy dev, xem sample-commands.ts).
+const FAULTS_KEY = "lilikan.sample.faults";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((key) => {
+    window.lilikanSample = {
+      faults: JSON.parse(sessionStorage.getItem(key) ?? "[]"),
+      held: [],
+      calls: [],
+    };
+    sessionStorage.removeItem(key);
+  }, FAULTS_KEY);
+});
+
+const addFault = (page, fault) =>
+  page.evaluate((item) => window.lilikanSample.faults.push(item), fault);
+const heldCount = (page) =>
+  page.evaluate(() => window.lilikanSample.held.length);
+const releaseHeld = (page) =>
+  page.evaluate(() => window.lilikanSample.held.shift()());
+const calls = (page, command) =>
+  page.evaluate(
+    (name) =>
+      window.lilikanSample.calls
+        .filter((call) => call.command === name)
+        .map((call) => call.req),
+    command,
+  );
+const pageTitle = (page) => page.getByRole("heading", { level: 1 });
 
 const sampleState = (page) =>
   page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), SAMPLE_KEY);
@@ -145,4 +182,168 @@ test("B10-3 startup without a resume point opens the Library", async ({
         }),
       ]),
     );
+});
+
+test("B10-4 changing chapters waits for session_end and locks the editor meanwhile", async ({
+  page,
+}) => {
+  await createChapter(page);
+  await page.keyboard.type("Chương A");
+  await addFault(page, {
+    command: "edDocSave",
+    match: { save_kind: "session_end" },
+    hold: true,
+  });
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect.poll(() => heldCount(page)).toBe(1);
+  // Chưa có kết quả lưu: vẫn ở Doc A, vùng viết không nhận chữ gõ trong lúc chốt.
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  await expect(editor(page)).toHaveAttribute("contenteditable", "false");
+  await editor(page).click();
+  await page.keyboard.type(" gõ lúc chốt");
+  await expect(editor(page)).toHaveText("Chương A");
+
+  await releaseHeld(page);
+  await expect(pageTitle(page)).toHaveText("Thư viện");
+  await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  // Doc B chỉ mở sau khi lượt lưu A đã có kết quả.
+  expect(await calls(page, "edDocOpen")).toHaveLength(2);
+
+  const state = await sampleState(page);
+  const texts = Object.values(state.docs).map((doc) =>
+    JSON.stringify(doc.content),
+  );
+  expect(texts.some((text) => text.includes("Chương A"))).toBe(true);
+  expect(texts.some((text) => text.includes("gõ lúc chốt"))).toBe(false);
+});
+
+test("B10-5 a retryable save error keeps the author in the doc with the text", async ({
+  page,
+}) => {
+  await createChapter(page);
+  await page.keyboard.type("Giữ lại");
+  await addFault(page, {
+    command: "edDocSave",
+    match: { save_kind: "session_end" },
+    code: "db.busy",
+  });
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(page.getByText("Kho đang bận")).toBeVisible();
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+  await editor(page).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" nữa");
+
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(pageTitle(page)).toHaveText("Thư viện");
+  // Lượt lỗi được gửi lại nguyên văn, cùng `op_id`, trước lượt mới (MHT-06).
+  const ends = (await calls(page, "edDocSave")).filter(
+    (req) => req.save_kind === "session_end",
+  );
+  expect(ends[1].op_id).toBe(ends[0].op_id);
+  await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+  await page.getByRole("link", { name: "Chương chưa đặt tên" }).click();
+  await expect(editor(page)).toHaveText("Giữ lại nữa");
+});
+
+test("B10-6 a chapter only viewed does not take over the space resume point", async ({
+  page,
+}) => {
+  await createChapter(page);
+  const chapterA = page.url();
+  await page.keyboard.type("Đã viết ở A");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(editor(page)).toBeFocused();
+  expect(page.url()).not.toBe(chapterA);
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(pageTitle(page)).toHaveText("Thư viện");
+
+  await page.goto("/");
+  await expect(editor(page)).toHaveText("Đã viết ở A");
+  expect(page.url()).toBe(chapterA);
+});
+
+test("B10-7 the resume caret belongs to the saved revision", async ({
+  page,
+}) => {
+  await createChapter(page);
+  for (let index = 0; index < 2; index += 1) {
+    await addFault(page, {
+      command: "edDocSave",
+      match: { save_kind: "auto" },
+      hold: true,
+    });
+  }
+  await page.keyboard.type("Đoạn đầu");
+  await expect.poll(() => heldCount(page)).toBe(1);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Đoạn chưa lưu");
+  await releaseHeld(page);
+  await expect
+    .poll(async () => (await sampleState(page)).space_point)
+    .not.toBeNull();
+  const state = await sampleState(page);
+  const point = state.space_point;
+  const doc = state.docs[point.target.doc_id];
+  expect(doc.revision_id).toBe(point.revision_id);
+  const ids = doc.content.content.map((block) => block.attrs?.id);
+  expect(ids).toContain(point.caret.paragraph_id);
+});
+
+test("B10-8 a failed startup read shows the error with retry", async ({
+  page,
+}) => {
+  await createChapter(page);
+  const studioUrl = page.url();
+  await page.keyboard.type("Có điểm");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect
+    .poll(async () => (await sampleState(page)).space_point)
+    .not.toBeNull();
+
+  await page.evaluate(
+    ([key, faults]) => sessionStorage.setItem(key, JSON.stringify(faults)),
+    [FAULTS_KEY, [{ command: "edResumeGet", code: "db.busy" }]],
+  );
+  await page.goto("/");
+  await expect(page.getByText("Kho đang bận")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thư viện" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await expect(editor(page)).toHaveText("Có điểm");
+  expect(page.url()).toBe(studioUrl);
+});
+
+test("B10-9 a retryable resume write is resent with the same op_id", async ({
+  page,
+}) => {
+  await createChapter(page);
+  await page.keyboard.type("Chương A");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(editor(page)).toBeFocused();
+  const chapterB = page.url();
+  await page.keyboard.type("Chương B");
+  await addFault(page, {
+    command: "edResumeSet",
+    match: { scope: { kind: "space" } },
+    code: "db.busy",
+  });
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(pageTitle(page)).toHaveText("Thư viện");
+  const spaces = (await calls(page, "edResumeSet")).filter(
+    (req) => req.scope.kind === "space",
+  );
+  expect(spaces.at(-1).op_id).toBe(spaces.at(-2).op_id);
+
+  await page.goto("/");
+  await expect(editor(page)).toHaveText("Chương B");
+  expect(page.url()).toBe(chapterB);
 });

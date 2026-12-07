@@ -1,17 +1,30 @@
-// Phiên viết một Doc ở khung chính (phiếu P-B10, 09 "Mở tài liệu và Viết tiếp"): nối vòng tự lưu của P-B05,
-// ghi điểm Viết tiếp cho Doc và cho không gian sau mỗi lần lưu bền, và chốt `session_end` khi rời Doc
-// (đổi đích, rời trang, đóng cửa sổ). Điểm Viết tiếp chỉ trỏ revision đã ghi bền.
+// Phiên viết một Doc ở khung chính (phiếu P-B10, 09 "Mở tài liệu và Viết tiếp"): nối vòng tự lưu của P-B05 và
+// ghi điểm Viết tiếp. Đổi Chương, rời trang và đóng cửa sổ đi qua một cổng kết phiên (17 §5.2, bất biến kết phiên):
+//   1. khóa vùng viết, lấy vị trí con trỏ, chốt `session_end` và chờ kết quả; chỉ khi thành công mới rời Doc;
+//   2. lưu lỗi (kể cả lỗi có thể thử): hủy việc rời Doc, mở lại vùng viết, giữ phần đang sửa, báo lỗi;
+//   3. vị trí ghi vào điểm lấy cùng lúc với bản nội dung gửi lưu;
+//   4. điểm cấp Doc ghi khi kết phiên; điểm cấp không gian chỉ khi phiên có lần sửa đã ghi bền;
+//   5. lượt ghi điểm chưa có kết quả gửi lại cùng `op_id`; đóng cửa sổ chờ cả mẫu SD-02 đang chờ.
 import { newOpId, type WritingCommands } from "../bridge/commands";
 import type { AppError } from "../types/gen/AppError";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
+import type { EdResumeSetReq } from "../types/gen/EdResumeSetReq";
+import type { OpId } from "../types/gen/OpId";
+import { PARAMS } from "../types/gen/params";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { ResumeResult } from "../types/gen/ResumeResult";
 import type { ResumeScope } from "../types/gen/ResumeScope";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
-import { Autosave } from "./autosave";
+import {
+  Autosave,
+  canResend,
+  TIMED_OUT,
+  toAppError,
+  withDeadline,
+} from "./autosave";
 import { asCaret, type Caret, type CaretPlacement } from "./caret";
-import { ResumeMeasure } from "./diagnostics";
+import { ResumeMeasure, sendPendingMeasures } from "./diagnostics";
 
 // Nhãn cửa sổ dùng làm `workspace_key` của Viết tiếp; v0 một cửa sổ `main` (quyết định B05-Q7).
 export const WORKSPACE_KEY = "main";
@@ -24,17 +37,39 @@ export interface WritingSessionOptions {
   readonly commands: SessionCommands;
   readonly target: DocTarget;
   readonly opened: EdDocOpenRes;
-  // Con trỏ sau cùng đã quan sát; nơi dùng giữ bản sao để vẫn đọc được khi editor đã tháo.
+  // Con trỏ hiện tại của vùng viết; nơi dùng giữ bản sao để vẫn đọc được khi editor đã tháo.
   readonly readCaret: () => Caret | null;
+  // Khóa (false) và mở lại (true) vùng viết quanh lượt chốt.
+  readonly setEditable: (editable: boolean) => void;
   readonly onSaved?: () => void;
   readonly onError?: (error: AppError) => void;
+  // Lần yêu cầu đóng cửa sổ sau một lần đóng đã bị hủy vì lưu lỗi: nơi dùng hỏi tác giả có bỏ phần chưa lưu.
+  readonly onCloseBlocked?: () => void;
 }
 
 let activeSession: WritingSession | null = null;
+// Phiên đã làm hủy một lần đóng cửa sổ vì lưu lỗi.
+let closeRefusedBy: WritingSession | null = null;
 
-// Chốt phiên đang mở (sự kiện đóng cửa sổ). Không có phiên thì xong ngay.
-export function endActiveSession(): Promise<void> {
-  return activeSession?.end() ?? Promise.resolve();
+// Cổng kết phiên cho đổi Chương và rời trang. Không có phiên thì qua ngay; `false` là phải ở lại Doc.
+export function endActiveSession(): Promise<boolean> {
+  return activeSession?.end() ?? Promise.resolve(true);
+}
+
+// Yêu cầu đóng cửa sổ: qua cổng kết phiên rồi chốt mẫu SD-02 đang chờ. `true` là được hủy cửa sổ. Lần đóng
+// trước đã bị hủy vì lưu lỗi và phần đang sửa vẫn chưa lưu được thì hỏi tác giả thay vì chốt lại.
+export async function requestWindowClose(): Promise<boolean> {
+  const session = activeSession;
+  if (session !== null && closeRefusedBy === session && session.hasUnsaved) {
+    session.askToDiscard();
+    return false;
+  }
+  if (!(await endActiveSession())) {
+    closeRefusedBy = session;
+    return false;
+  }
+  await sendPendingMeasures();
+  return true;
 }
 
 // Mở phiên viết và đặt nó làm phiên đang mở của cửa sổ.
@@ -47,9 +82,13 @@ export function startWriting(options: WritingSessionOptions): WritingSession {
 export class WritingSession {
   readonly #options: WritingSessionOptions;
   readonly #autosave: Autosave;
+  // Vị trí lấy cùng bản nội dung của từng yêu cầu lưu; lượt gửi lại giữ vị trí của lượt đầu.
+  readonly #sentCarets = new Map<OpId, Caret | null>();
   // Ghi điểm theo thứ tự lưu, để điểm sau cùng không bị lượt cũ đè.
   #resumeChain: Promise<void> = Promise.resolve();
-  #ended: Promise<void> | null = null;
+  // Phiên đã có lần sửa ghi bền: được ghi điểm cấp không gian.
+  #durableEdit = false;
+  #ending: Promise<boolean> | null = null;
 
   constructor(options: WritingSessionOptions) {
     this.#options = options;
@@ -57,11 +96,8 @@ export class WritingSession {
       target: options.target,
       paneId: MAIN_PANE_ID,
       revision: options.opened.revision_id,
-      save: options.commands.edDocSave,
-      onSaved: (revision) => {
-        void this.#recordResume(revision, options.readCaret());
-        options.onSaved?.();
-      },
+      save: (req) => this.#save(req),
+      onSaved: () => options.onSaved?.(),
       onError: options.onError,
     });
   }
@@ -71,26 +107,66 @@ export class WritingSession {
   }
 
   change(content: JsonValue): void {
-    if (this.#ended === null) this.#autosave.change(content);
+    this.#autosave.change(content);
   }
 
-  // Chốt `session_end` rồi ghi điểm Viết tiếp tại revision bền sau cùng; gọi lại trả cùng một Promise.
-  // Lưu không được thì điểm trỏ revision bền trước đó; chữ chưa lưu vẫn ở vòng lưu cho tới khi bỏ phiên.
-  end(): Promise<void> {
-    if (this.#ended !== null) return this.#ended;
-    const caret = this.#options.readCaret();
-    this.#ended = this.#autosave
-      .flush("session_end")
-      .catch(() => this.#autosave.revision)
-      .then((revision) => this.#recordResume(revision, caret))
-      .finally(() => {
-        this.#autosave.dispose();
-        if (activeSession === this) activeSession = null;
-      });
-    return this.#ended;
+  // Cổng kết phiên; gọi lại khi đang chốt trả cùng một Promise. `false`: lưu lỗi, phiên vẫn mở.
+  end(): Promise<boolean> {
+    this.#ending ??= this.#end();
+    return this.#ending;
   }
 
-  #recordResume(revision: string, caret: Caret | null): Promise<void> {
+  askToDiscard(): void {
+    this.#options.onCloseBlocked?.();
+  }
+
+  // Bỏ phiên mà không chốt (tác giả chọn đóng cửa sổ và bỏ phần chưa lưu).
+  dispose(): void {
+    this.#autosave.dispose();
+    if (activeSession === this) activeSession = null;
+  }
+
+  async #end(): Promise<boolean> {
+    const { setEditable, readCaret, onError } = this.#options;
+    setEditable(false);
+    // Vùng viết đã khóa: vị trí này đi cùng bản nội dung của lượt chốt, hoặc của revision bền sau cùng
+    // khi không còn gì để lưu.
+    const caret = readCaret();
+    let revision: string;
+    try {
+      revision = await this.#autosave.flush("session_end");
+    } catch (error) {
+      this.#ending = null;
+      setEditable(true);
+      onError?.(toAppError(error));
+      return false;
+    }
+    await this.#recordResume(revision, caret, true);
+    this.dispose();
+    return true;
+  }
+
+  #save(req: Parameters<SessionCommands["edDocSave"]>[0]) {
+    if (!this.#sentCarets.has(req.op_id)) {
+      this.#sentCarets.set(req.op_id, this.#options.readCaret());
+    }
+    const caret = this.#sentCarets.get(req.op_id) ?? null;
+    return this.#options.commands.edDocSave(req).then((res) => {
+      this.#sentCarets.delete(req.op_id);
+      this.#durableEdit = true;
+      // Lượt chốt tự ghi điểm sau khi có kết quả; lượt tự lưu ghi ngay để điểm luôn theo revision bền.
+      if (this.#ending === null) {
+        void this.#recordResume(res.revision_id, caret, false);
+      }
+      return res;
+    });
+  }
+
+  #recordResume(
+    revision: string,
+    caret: Caret | null,
+    ending: boolean,
+  ): Promise<void> {
     const { commands, target, opened } = this.#options;
     const point: ResumePoint = {
       target,
@@ -99,22 +175,38 @@ export class WritingSession {
       caret,
       scroll_ratio: null,
     };
-    const scopes: ResumeScope[] = [{ kind: "doc", target }, { kind: "space" }];
+    const scopes: ResumeScope[] = [];
+    if (ending || this.#durableEdit) scopes.push({ kind: "doc", target });
+    if (this.#durableEdit) scopes.push({ kind: "space" });
     const run = this.#resumeChain.then(async () => {
       for (const scope of scopes) {
-        // Điểm là dữ liệu tiện ích trên máy: lỗi không chặn viết, lần lưu kế ghi điểm mới hơn.
-        await commands
-          .edResumeSet({
-            op_id: newOpId(),
-            workspace_key: WORKSPACE_KEY,
-            scope,
-            point,
-          })
-          .catch(() => undefined);
+        await setResumePoint(commands, {
+          op_id: newOpId(),
+          workspace_key: WORKSPACE_KEY,
+          scope,
+          point,
+        });
       }
     });
     this.#resumeChain = run;
     return run;
+  }
+}
+
+// Ghi một điểm và chờ kết quả. Lượt chưa có kết quả (quá hạn, lỗi IPC, lỗi có thể thử) gửi lại nguyên văn, cùng
+// `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06). Hết lượt hoặc lỗi khác thì bỏ: điểm là dữ liệu tiện ích.
+async function setResumePoint(
+  commands: SessionCommands,
+  req: EdResumeSetReq,
+): Promise<void> {
+  for (let resends = 0; ; resends += 1) {
+    try {
+      const result = await withDeadline(commands.edResumeSet(req));
+      if (result !== TIMED_OUT) return;
+    } catch (error) {
+      if (!canResend(toAppError(error))) return;
+    }
+    if (resends >= PARAMS.luu.gui_lai_toi_da) return;
   }
 }
 
@@ -128,7 +220,8 @@ export interface StartupResume {
   readonly measure: ResumeMeasure;
 }
 
-// Đọc điểm của không gian. Không có điểm (kể cả khi đọc lỗi) thì về Thư viện và báo lượt thiếu ngữ cảnh.
+// Đọc điểm của không gian. Đọc thành công mà không có điểm thì về Thư viện và báo lượt thiếu ngữ cảnh; đọc lỗi
+// thì báo lượt mở lỗi và trả lỗi để nơi gọi hiện kèm thử lại (17 §5.2, bất biến 5).
 export async function findStartupResume(
   commands: Pick<WritingCommands, "edResumeGet" | "cfgDiagMark">,
 ): Promise<StartupResume | null> {
@@ -149,9 +242,9 @@ export async function findStartupResume(
       fallback: res.reason !== null,
       measure,
     };
-  } catch {
+  } catch (error) {
     measure.settle("open_failed", false);
-    return null;
+    throw error;
   }
 }
 

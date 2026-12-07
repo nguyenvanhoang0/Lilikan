@@ -18,11 +18,18 @@ export function pageLanguage(): string {
   return document.documentElement.lang;
 }
 
-// Tauri chờ `handler` xong rồi mới hủy cửa sổ. Lỗi của `handler` không giữ cửa sổ lại: tác giả luôn đóng được.
+// Yêu cầu đóng cửa sổ. Tauri chờ `handler` rồi hủy cửa sổ, trừ khi `handler` trả `false`: khi đó cửa sổ ở lại
+// (lưu lỗi, 17 §5.2 bất biến kết phiên). Lỗi ngoài dự kiến của `handler` cũng giữ cửa sổ, để không mất chữ.
 export function onWindowCloseRequested(
-  handler: () => Promise<void>,
+  handler: () => Promise<boolean>,
 ): Promise<() => void> {
-  return getCurrentWindow().onCloseRequested(() =>
-    handler().catch(() => undefined),
-  );
+  return getCurrentWindow().onCloseRequested(async (event) => {
+    const close = await handler().catch(() => false);
+    if (!close) event.preventDefault();
+  });
+}
+
+// Hủy cửa sổ không qua sự kiện yêu cầu đóng (tác giả đã xác nhận đóng, quyền `core:window:allow-destroy`).
+export function destroyWindow(): Promise<void> {
+  return getCurrentWindow().destroy();
 }

@@ -11,7 +11,7 @@ import {
   sampleCommands,
   sampleOptionsFor,
 } from "../lib/bridge/sample-commands";
-import { endActiveSession } from "../lib/workspace/writing-session";
+import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
 
 const target = document.getElementById("app");
@@ -44,8 +44,8 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
     ? TAURI_COMMANDS
     : sampleCommands(sessionStorage, sampleOptionsFor(location.search));
   if (desktop) {
-    // Đóng cửa sổ: chốt `session_end` và ghi điểm Viết tiếp trước khi thoát (B05-R2).
-    void onWindowCloseRequested(endActiveSession);
+    // Đóng cửa sổ đi qua cổng kết phiên; lưu lỗi thì cửa sổ ở lại (B05-R2, 17 §5.2).
+    void onWindowCloseRequested(requestWindowClose);
   }
 
   mount(App, {

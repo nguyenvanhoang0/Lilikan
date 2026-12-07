@@ -1,11 +1,17 @@
 <!-- Studio (phiếu P-B10): mở một Doc ở khung chính bằng `DocEditor`, đặt lại vị trí Viết tiếp, nối vòng tự lưu
-     qua `WritingSession`. Rời trang (đổi tuyến, tải lại, đóng cửa sổ) thì chốt `session_end` và ghi điểm Viết
-     tiếp. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo mốc `resume_editable`. -->
+     qua `WritingSession`. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của `WritingSession`
+     (17 §5.2); Studio khóa, mở lại vùng viết theo cổng và hiện hộp xác nhận đóng khi lưu vẫn lỗi. Tải lại trang
+     không chờ được: chỉ gửi lượt chốt. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo
+     mốc `resume_editable`. -->
 <script lang="ts">
   import type { Editor } from "@tiptap/core";
   import { onMount, untrack } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
-  import { onPageHide, pageLanguage } from "../lib/bridge/runtime";
+  import {
+    destroyWindow,
+    onPageHide,
+    pageLanguage,
+  } from "../lib/bridge/runtime";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import type {
     DocContent,
@@ -16,8 +22,10 @@
   import type { AppError } from "../lib/types/gen/AppError";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
+  import Dialog from "../lib/ui/overlay/Dialog.svelte";
   import {
     asCaret,
     caretOf,
@@ -25,7 +33,7 @@
     type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
-  import { markReady } from "../lib/workspace/diagnostics";
+  import { markReady, sendPendingMeasures } from "../lib/workspace/diagnostics";
   import {
     MAIN_PANE_ID,
     resumeResult,
@@ -51,6 +59,8 @@
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
   let backLink = $state<HTMLAnchorElement>();
+  // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
+  let confirmClose = $state(false);
   let session: WritingSession | null = null;
   let prepared = false;
   // Con trỏ sau cùng; giữ ngoài editor để vẫn ghi được điểm khi editor đã tháo.
@@ -83,7 +93,7 @@
     return () => {
       alive = false;
       stopWatching();
-      current.resume?.measure.send();
+      void current.resume?.measure.send();
       leave();
     };
   });
@@ -115,11 +125,20 @@
         target,
         opened: res,
         readCaret: () => lastCaret,
+        setEditable: (editable) => {
+          tiptap.setEditable(editable);
+          if (editable) tiptap.commands.focus();
+        },
+        onCloseBlocked: () => {
+          confirmClose = true;
+        },
         onSaved: () => {
+          saveError = null;
           unsaved = session?.hasUnsaved ?? false;
         },
         onError: (received) => {
           saveError = received;
+          unsaved = session?.hasUnsaved ?? true;
         },
       });
       tiptap.commands.focus();
@@ -135,6 +154,18 @@
     session.change(content);
     unsaved = true;
     resume?.measure.useful();
+  }
+
+  function keepWriting() {
+    confirmClose = false;
+  }
+
+  // Tác giả chọn đóng và bỏ phần chưa lưu: chốt mẫu SD-02 đang chờ rồi hủy cửa sổ.
+  async function discardAndClose() {
+    confirmClose = false;
+    session?.dispose();
+    await sendPendingMeasures();
+    await destroyWindow();
   }
 </script>
 
@@ -171,6 +202,22 @@
     />
   {/if}
 </article>
+
+<Dialog
+  bind:open={confirmClose}
+  title={t("studio.close.title")}
+  oncancel={keepWriting}
+>
+  <p>{t("studio.close.description")}</p>
+  {#snippet footer()}
+    <!-- Viết tiếp đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
+    <Button label={t("studio.close.keep")} onclick={keepWriting} />
+    <Button
+      label={t("studio.close.discard")}
+      onclick={() => void discardAndClose()}
+    />
+  {/snippet}
+</Dialog>
 
 <style>
   .studio {
