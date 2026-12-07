@@ -44,11 +44,12 @@ Không đổi cách lõi Rust đọc tham số.
 
 ## Bàn giao
 
-- Commit triển khai `9607aa2`.
+- Commit triển khai `9607aa2`, commit bộ thử CI `7290963`.
 - Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và `cargo test -q` (300 ca trên Linux).
 - Đạt `python3 docs/phat-trien/sqlite/kiem_tra.py`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` và mọi `tools/check_*.py` (`check_boundaries.py`, `check_generated_ts.py`).
 - Đạt `pnpm run check`, `pnpm run lint` và `pnpm run format:check` trong `app/`.
 - Ca lệch nguồn trên bản sao tạm: đổi `luu.tu_luu_lang` khiến `python3 tools/check_generated_ts.py` trả 1 và báo `params.ts` cũ. Chạy `python3 tools/gen_ts.py` rồi kiểm lại trả 0. Đối chiếu đủ 26 giá trị và chú thích đơn vị với TOML.
+- CI lượt đầu tái hiện lỗi thiếu bản sao `tham_so_mac_dinh.toml` trong bộ thử. Sau khi bổ sung nguồn và ca hồi quy P-C09, `python3 -m unittest tools/test_generated_ts.py` đạt cả 10 ca.
 - Phiếu kế [P-B10](P-B10-noi-giao-dien-luong-viet.md) dùng `PARAMS` khi nối giao diện luồng viết.
 - Hạn mức đã dùng chưa có số đo.
 
