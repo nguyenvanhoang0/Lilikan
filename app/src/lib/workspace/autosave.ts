@@ -3,6 +3,7 @@
 // Mỗi đích một hàng đợi: lượt chưa có kết quả được gửi lại nguyên văn, cùng `op_id`, trước mọi lượt mới (MHT-06).
 import { isAppError } from "../bridge/gen/commands";
 import type { AppError } from "../types/gen/AppError";
+import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocSaveReq } from "../types/gen/EdDocSaveReq";
 import type { EdDocSaveRes } from "../types/gen/EdDocSaveRes";
@@ -16,6 +17,7 @@ export const AUTOSAVE_MAX_MS = 10000;
 export const AUTOSAVE_MAX_RESENDS = 3;
 
 export type SaveKind = EdDocSaveReq["save_kind"];
+// Hợp đồng lỗi: từ chối bằng `AppError` như wrapper bridge `edDocSave` (lỗi IPC thành `internal.bug`).
 export type SaveDoc = (req: EdDocSaveReq) => Promise<EdDocSaveRes>;
 
 export interface AutosaveOptions {
@@ -28,9 +30,21 @@ export interface AutosaveOptions {
   readonly onError?: (error: AppError) => void;
 }
 
+// Lời từ chối ngoài hợp đồng `SaveDoc` coi như lỗi IPC: cùng ánh xạ `internal.bug` của bridge, để bên nối
+// luôn nhận `AppError` khi vòng lưu dừng.
+function toAppError(error: unknown): AppError {
+  if (isAppError(error)) return error;
+  return {
+    code: ERROR_CODE["internal.bug"],
+    retry: ERROR_RETRY["internal.bug"],
+    detail: error instanceof Error ? error.message : null,
+    fields: null,
+  };
+}
+
 // Lỗi chưa chắc là kết quả của lõi (IPC hỏng thành `internal.bug`) hoặc lỗi cho phép thử lại: gửi lại cùng lượt.
-function canResend(error: unknown): boolean {
-  return !isAppError(error) || error.retry || error.code === "internal.bug";
+function canResend(error: AppError): boolean {
+  return error.retry || error.code === "internal.bug";
 }
 
 export class Autosave {
@@ -41,7 +55,7 @@ export class Autosave {
   #pending: EdDocSaveReq | null = null;
   // Số lần đã gửi lại lượt đang chờ.
   #resends = 0;
-  #failed: unknown = null;
+  #failed: AppError | null = null;
   #firstChangeAt: number | null = null;
   #idleTimer: ReturnType<typeof setTimeout> | null = null;
   #maxTimer: ReturnType<typeof setTimeout> | null = null;
@@ -126,7 +140,8 @@ export class Autosave {
       this.#pending = null;
       this.#revision = res.revision_id;
       this.#options.onSaved?.(res.revision_id);
-    } catch (error) {
+    } catch (rejection) {
+      const error = toAppError(rejection);
       if (canResend(error) && this.#resends < AUTOSAVE_MAX_RESENDS) {
         // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước.
         this.#idleTimer ??= setTimeout(
@@ -138,8 +153,9 @@ export class Autosave {
         this.#pending = null;
         this.#dirty ??= req.content;
         this.#failed = error;
-        if (isAppError(error)) this.#options.onError?.(error);
+        this.#options.onError?.(error);
       }
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Bên gọi `flush` nhận AppError như bridge.
       throw error;
     }
   }

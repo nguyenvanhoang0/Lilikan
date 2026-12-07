@@ -1,6 +1,6 @@
 // Bộ thử vòng tự lưu (phiếu P-B05): hàng đợi theo đích và gửi lại cùng op_id (MHT-06).
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { after, before, mock, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
@@ -102,5 +102,91 @@ test("stops after resending the same op_id gui_lai_toi_da times", async () => {
   assert.equal(calls.length, 4);
   assert.ok(calls.every((call) => call.op_id === calls[0].op_id));
   assert.equal(autosave.hasUnsaved, true);
+  assert.equal(errors.length, 1);
+});
+
+// Nhả các Promise đang chờ sau mỗi lần đẩy đồng hồ giả.
+async function settle() {
+  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+}
+
+test("reports a raw IPC rejection as internal.bug once the loop stops", async () => {
+  const { calls, save } = recordingSave(
+    [1, 2, 3, 4].map(() => new Error("ipc lost")),
+  );
+  const errors = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onError: (error) => errors.push(error),
+  });
+  autosave.change({ type: "doc" });
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await assert.rejects(autosave.flush("auto"));
+  }
+  autosave.dispose();
+  assert.equal(calls.length, 4);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].code, "internal.bug");
+  assert.equal(errors[0].retry, false);
+});
+
+test("timers save after the idle gap, within the max gap, and resend on their own", async (t) => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+
+  const idle = recordingSave([{ revision_id: "r1" }]);
+  const idleSave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: idle.save,
+  });
+  idleSave.change({ type: "doc" });
+  mock.timers.tick(1499);
+  await settle();
+  assert.equal(idle.calls.length, 0);
+  mock.timers.tick(1);
+  await settle();
+  assert.equal(idle.calls.length, 1);
+  idleSave.dispose();
+
+  // Gõ liên tục mỗi giây: nhịp yên không tới, nhịp tối đa vẫn ghi.
+  const typing = recordingSave([{ revision_id: "r1" }]);
+  const typingSave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: typing.save,
+  });
+  for (let second = 0; second < 10; second += 1) {
+    typingSave.change({ type: "doc", second });
+    mock.timers.tick(1000);
+    await settle();
+  }
+  assert.equal(typing.calls.length, 1);
+  typingSave.dispose();
+
+  // Không gõ thêm: lượt lỗi tự gửi lại theo nhịp yên tới gui_lai_toi_da lần rồi dừng.
+  const lost = () => appError("internal.bug", false);
+  const resend = recordingSave([lost(), lost(), lost(), lost()]);
+  const errors = [];
+  const resendSave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save: resend.save,
+    onError: (error) => errors.push(error),
+  });
+  resendSave.change({ type: "doc" });
+  for (let gap = 0; gap < 8; gap += 1) {
+    mock.timers.tick(1500);
+    await settle();
+  }
+  resendSave.dispose();
+  assert.equal(resend.calls.length, 4);
+  assert.ok(resend.calls.every((call) => call.op_id === resend.calls[0].op_id));
   assert.equal(errors.length, 1);
 });
