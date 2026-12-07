@@ -329,7 +329,8 @@ export async function findStartupResume(
       target: res.point.target,
       caret: asCaret(res.point.caret),
       relocated: res.resume_relocated,
-      fallback: res.reason !== null,
+      // Doc lấy từ khung chính khi không gian thiếu điểm là lượt dự phòng của SD-02 (P-B12).
+      fallback: res.point_source === "main_pane",
       measure,
     };
   } catch (error) {
