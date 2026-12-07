@@ -86,7 +86,16 @@ Ghi trước khi sửa tại `922f105` sau rebase lên `0f7c014`. [Duyệt vòng
 - **A08-Q1.** Giữ kỳ UTC và tuần ISO. Trong cùng ngữ cảnh, Doc và phiên bản, chọn và ghép mốc theo thứ tự ghi bền dù UTC trùng hoặc lùi.
 - **A08-Q2.** So sánh trả đủ bốn nhóm. ID chung ngoài dãy con tăng dài nhất được tính là đổi vị trí. Thêm, bỏ và sửa giữ đúng thứ tự, vị trí và nội dung. Ca đoạn thiếu ID của A08-B4 tiếp tục đạt.
 
+### Kiểm trước và sau bản sửa vòng 2
+
+- `cargo test -q -p lilikan-core review_a08_` trên `ea0ddc5` đạt 4 ca vòng 1 và đỏ 4 ca mới (mã thoát 101). A08-B5 trả tip v2 khi thiếu điểm. A08-B6 giữ cả 15 revision có chung blob. A08-Q1 giữ phiên cũ sau khi UTC lùi. A08-Q2 thiếu nhóm `moved`.
+- Sau bản sửa `95b6d9b`, lệnh trên đạt 8/8. Bộ thử cả workspace xác nhận điểm không gian của nhánh khác vẫn dùng đúng tip khi mở, cả khi điểm này là điểm duy nhất được lưu cho nhánh đó.
+- **A08-B5.** Đọc điểm và mở Doc dùng chung cách chọn revision. Điểm không gian còn hợp lệ cho đúng Doc và nhánh có thể cấp vị trí khi thiếu điểm theo Doc. Khi thiếu điểm hợp lệ, dùng tip bản chính đã đặt. Ca lưu kiểm `expected_rev` trên đầu làm việc hoặc tip bản chính còn hiệu lực trước khi ghi.
+- **A08-B6.** Ghim chính xác revision nguồn trong `doc_pins` bằng mã `version_source`, với `reason_ref` là revision khôi phục. Dọn gỡ ghim này khi đầu làm việc đã chuyển. Lượt gửi lại trong MHT-06 đối chiếu ID nguồn đã ghi, kể cả khi mở lại kho. Ca A08-B3 và ca yêu cầu xung đột tiếp tục đạt.
+- **A08-Q1.** Kỳ ngày theo UTC và tuần ISO bắt đầu thứ Hai. Dùng thứ tự ghi bền của revision và thứ tự checkpoint khi cùng revision để ghép trong từng ngữ cảnh/Doc/phiên bản và chọn khi giờ trùng hoặc lùi.
+- **A08-Q2.** `ver_compare` trả `added`, `removed`, `changed`, `moved`. Vị trí tính từ 0. Mục thiếu vị trí, nội dung hoặc ID ở mốc cũ dùng `null` cho trường tương ứng. Ca đổi thứ tự xác nhận độ dài dãy con tăng và cho phép một đoạn vừa sửa vừa đổi vị trí. Kiểu Req, Res và mục thay đổi sinh qua ts-rs, cầu nối sinh theo hợp đồng.
+- Đạt `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q` (317 ca), `git diff --check`, bộ kiểm SQLite/hợp đồng (1.868/211), mọi `tools/check_*.py` (158 mục ranh giới và kiểm mã sinh), 10 ca `tools/test_generated_ts.py`, và `pnpm run check`, `pnpm run lint`, `pnpm run format:check`.
+
 ### Câu hỏi cho chủ dự án
 
-- Phiên đại diện dùng ngày UTC, tuần bắt đầu thứ Hai và tách theo ngữ cảnh/Doc/phiên bản. Mã ghép đầu/cuối theo thời điểm rồi thứ tự dòng đang có. Với các ứng viên trùng UTC, mã tạm ưu tiên UUID lớn hơn khi chọn và bỏ UUID nhỏ hơn trước khi giảm ngân sách. Phiếu TL nên dùng thứ tự ghi bền cho cả chọn và ghép, hay cần dữ liệu nhận diện phiên riêng?
-- `ver_compare` trả ba nhóm `added`, `removed`, `changed`. Khi hai đoạn giữ nguyên ID và nội dung nhưng đổi chỗ, có cần trả vị trí đổi chỗ khi chốt DTO để nối adapter Tauri không?
+A08-Q1 và A08-Q2 đã có quyết định và bộ thử ở vòng 2. Việc dùng chung cách đi cây đoạn thuộc phiếu TL. [Quyết định của chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/71#issuecomment-7471127159)
