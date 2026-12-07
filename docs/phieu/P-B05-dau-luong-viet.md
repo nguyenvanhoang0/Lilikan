@@ -124,7 +124,7 @@ Kiểm sau bản sửa vòng 2 (cục bộ, Linux):
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -q`: lõi 296 ca, adapter 17 ca, danh mục lỗi 1 ca.
 - `kiem_tra.py` đạt 1868/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 152/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
 - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (16 ca) và `git diff --check` đều đạt.
-- CI: ghi sau lượt đẩy.
+- CI đạt 5/5 trên Linux và Windows tại `0cfc881`: [run 47746917907](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47746917907).
 
 ### Câu hỏi cho chủ dự án
 
