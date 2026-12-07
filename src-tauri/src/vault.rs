@@ -123,16 +123,20 @@ const VAULTS_DIRECTORY: &str = "vaults";
 const STAGING_DIRECTORY: &str = "vaults.staging";
 const REGISTRY_FILE: &str = "vaults.json";
 
-/// Bước dựng kho mới. Bộ thử ngắt lượt mở ngay sau một bước, như tiến trình bị dừng ở đó:
-/// lượt bị ngắt trả lỗi mà không dọn gì.
+/// Bước dựng kho mới, ở đường tạo lẫn đường phục hồi. Bộ thử ngắt lượt mở ngay sau một bước, như
+/// tiến trình bị dừng ở đó: lượt bị ngắt trả lỗi mà không dọn gì.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CreateStep {
     /// Đã ghi mục `pending` vào sổ.
     Pending,
     /// Bản làm việc tạm đã dựng và gắn thư mục kho.
     Built,
+    /// `vault_id` đã ghi bền vào `pending`, chưa đổi tên.
+    VaultIdSaved,
     /// Thư mục tạm đã đổi tên theo `vault_id`, mục chưa chốt.
     Renamed,
+    /// Mục đã chốt trong sổ, lượt mở chưa trả kết quả.
+    Committed,
 }
 
 #[cfg(test)]
@@ -344,6 +348,7 @@ impl Registry {
             pending.vault_id = Some(vault_id);
         }
         self.save()?;
+        checkpoint(CreateStep::VaultIdSaved)?;
         let workspace = self.data.join(VAULTS_DIRECTORY).join(vault_id.to_string());
         fs::create_dir_all(self.data.join(VAULTS_DIRECTORY))?;
         fs::rename(&staging, &workspace)?;
@@ -369,6 +374,7 @@ impl Registry {
                 if staging.is_dir() && !workspace.exists() {
                     fs::create_dir_all(self.data.join(VAULTS_DIRECTORY))?;
                     fs::rename(&staging, &workspace)?;
+                    checkpoint(CreateStep::Renamed)?;
                 }
                 if workspace.is_dir() {
                     self.file.pending.remove(0);
@@ -379,6 +385,7 @@ impl Registry {
                         open_seq: 0,
                         last_opened_utc_ms: 0,
                     })?;
+                    checkpoint(CreateStep::Committed)?;
                     continue;
                 }
             }

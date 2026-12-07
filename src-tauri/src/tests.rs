@@ -21,6 +21,9 @@ use uuid::Uuid;
 
 use crate::{register_commands, state::AppState};
 
+// Bảng ca ngắt khi tạo kho (P-B11), thay ca C8 một lần ngắt của P-B05.
+mod recovery;
+
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 
@@ -599,46 +602,6 @@ fn startup_shows_the_picker_when_the_recent_vault_folder_is_gone() {
     let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
     assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
     assert_eq!(opened_id(opened), registered[0].0);
-}
-
-#[test]
-// Bất biến B3 và B10 (duyệt vòng 4, C8): tiến trình dừng ở bất kỳ bước dựng kho nào, gửi lại cùng
-// op_id vẫn cho đúng một bản làm việc của thư mục kho; không còn thư mục tạm.
-fn resending_after_an_interrupted_creation_keeps_one_workspace() {
-    use crate::vault::{CRASH_AFTER, CreateStep};
-    for step in [CreateStep::Pending, CreateStep::Built, CreateStep::Renamed] {
-        let root = tempfile::tempdir().unwrap();
-        let data = root.path().join("data");
-        let folder = root.path().join("Kho A");
-        std::fs::create_dir(&folder).unwrap();
-        let req = json!({ "op_id": op(), "vault_folder": folder.to_str().unwrap() });
-        let interrupted = AppState::new(data.clone(), Box::new(|| None), None);
-        CRASH_AFTER.with(|crash| crash.set(Some(step)));
-        let result =
-            crate::vault::open_vault(&interrupted, serde_json::from_value(req.clone()).unwrap());
-        CRASH_AFTER.with(|crash| crash.set(None));
-        assert!(result.is_err(), "{step:?}");
-        drop(interrupted);
-
-        let state = AppState::new(data.clone(), Box::new(|| None), None);
-        let vault_id = opened_id(
-            crate::vault::open_vault(&state, serde_json::from_value(req).unwrap()).unwrap(),
-        );
-        assert_eq!(
-            workspace_directories(&data),
-            std::slice::from_ref(&vault_id),
-            "{step:?}"
-        );
-        let staging = data.join("vaults.staging");
-        assert!(
-            !staging.exists() || std::fs::read_dir(&staging).unwrap().next().is_none(),
-            "{step:?}"
-        );
-        drop(state);
-        let state = AppState::new(data.clone(), Box::new(|| None), None);
-        let reopened = crate::vault::open_vault(&state, open_request(None)).unwrap();
-        assert_eq!(opened_id(reopened), vault_id, "{step:?}");
-    }
 }
 
 #[test]
