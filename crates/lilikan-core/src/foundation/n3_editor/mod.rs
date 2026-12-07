@@ -14,7 +14,7 @@ use uuid::Uuid;
 mod resume;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
-    ResumeScope,
+    ResumeScope, ResumeSource,
 };
 
 pub(super) use resume::retarget_resume_points;
@@ -30,8 +30,16 @@ use super::{
 use crate::common::{
     UtcMs,
     error::AppError,
-    id::{ContextId, DocId, OpId},
+    id::{ContextId, DocId, LibraryId, OpId, StoryId, VolumeId},
 };
+
+/// Các phạm vi chứa một Doc; rỗng khi Doc không thuộc cấp đó. Kho cũ có thể chưa có Thư viện.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DocScope {
+    pub library_id: Option<LibraryId>,
+    pub story_id: Option<StoryId>,
+    pub volume_id: Option<VolumeId>,
+}
 
 /// Đích Doc trong một ngữ cảnh, dùng chung cho mở, cấp quyền và lưu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -216,11 +224,69 @@ impl Editor {
             self.vault.write(DbFile::Workspace, |tx| {
                 let result = open(tx)?;
                 resume::record_open(tx, req.target, utc_now()?)?;
+                // Khung chính của một không gian thành nguồn dự phòng của Viết tiếp (P-B12, A09-Q2).
+                if let Some(key) = req.workspace_key.as_deref() {
+                    resume::record_main_pane(
+                        tx,
+                        key,
+                        &req.pane_id,
+                        req.target,
+                        result.version_id,
+                        result.revision_id,
+                    )?;
+                }
                 Ok(result)
             })
         } else {
             self.vault.read(DbFile::Workspace, open)
         }
+    }
+
+    /// Thư viện, Truyện và Quyển chứa Doc trong nhánh, để bên nối bộ ghi phiên đọc cờ ghi hiệu lực
+    /// theo đích (17 §6.6, P-B12). Doc hay nhánh không dùng được trả `notfound.*`.
+    pub fn doc_scope(&self, target: DocTarget) -> Result<DocScope, AppError> {
+        self.vault.read(DbFile::Workspace, |conn| {
+            read_doc_scope(conn, target.doc_id)?;
+            let scope_id = read_context_scope(conn, target.context_id)?;
+            Ok(conn.query_row(
+                "SELECT (SELECT scope_id FROM scopes WHERE scope_kind = 'library'),
+                        (SELECT story_id FROM stories WHERE story_id = ?1),
+                        (SELECT placement.volume_id
+                         FROM chapter_docs AS chapter_doc JOIN chapter_placements AS placement
+                           ON placement.context_id = chapter_doc.context_id
+                          AND placement.chapter_id = chapter_doc.chapter_id
+                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3)",
+                params![
+                    scope_id.as_bytes(),
+                    target.context_id.to_bytes(),
+                    target.doc_id.to_bytes()
+                ],
+                |row| {
+                    Ok(DocScope {
+                        library_id: row
+                            .get::<_, Option<[u8; 16]>>(0)?
+                            .map(LibraryId::from_bytes),
+                        story_id: row.get::<_, Option<[u8; 16]>>(1)?.map(StoryId::from_bytes),
+                        volume_id: row.get::<_, Option<[u8; 16]>>(2)?.map(VolumeId::from_bytes),
+                    })
+                },
+            )?)
+        })
+    }
+
+    /// Thư viện của kho, để bên nối bộ ghi phiên báo các phạm vi đang tắt ghi lúc mở kho (duyệt #86
+    /// C2). Kho cũ chưa có phạm vi Thư viện trả rỗng.
+    pub fn library_scope(&self) -> Result<Option<LibraryId>, AppError> {
+        self.vault.read(DbFile::Workspace, |conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+                    [],
+                    |row| row.get::<_, [u8; 16]>(0),
+                )
+                .optional()?
+                .map(LibraryId::from_bytes))
+        })
     }
 
     /// Cấp mã quyền cho đích và khung, hoặc trả lại mã đang giữ của cùng đích.

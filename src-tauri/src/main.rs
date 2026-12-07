@@ -2,6 +2,7 @@
 
 mod diagnostics;
 mod editor;
+mod journal;
 mod library;
 mod state;
 #[cfg(test)]
@@ -21,18 +22,28 @@ use crate::state::AppState;
 
 const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
 
-/// Sức chứa hàng đợi của bộ ghi chẩn đoán theo `[chan_doan] hang_doi_chan_doan` (B05-Q2).
-/// Tệp tham số được nhúng lúc biên dịch; thiếu hoặc sai khóa trả `internal.bug`.
-fn diagnostics_queue_capacity() -> Result<NonZeroUsize, AppError> {
+/// Giá trị nguyên `gia_tri` của `[section] key` trong `tham_so_mac_dinh.toml`. Tệp tham số được nhúng
+/// lúc biên dịch; thiếu hoặc sai khóa trả `internal.bug`.
+pub(crate) fn default_parameter(section: &str, key: &str) -> Result<i64, AppError> {
     let defaults: toml::Table = DEFAULTS.parse().map_err(|error: toml::de::Error| {
         AppError::new("internal.bug").with_detail(error.to_string())
     })?;
     defaults
-        .get("chan_doan")
-        .and_then(|section| section.get("hang_doi_chan_doan"))
+        .get(section)
+        .and_then(|section| section.get(key))
         .and_then(|entry| entry.get("gia_tri"))
         .and_then(toml::Value::as_integer)
-        .and_then(|value| usize::try_from(value).ok())
+        .ok_or_else(|| {
+            AppError::new("internal.bug")
+                .with_detail(format!("tham_so_mac_dinh.toml: invalid [{section}] {key}"))
+        })
+}
+
+/// Sức chứa hàng đợi của bộ ghi chẩn đoán theo `[chan_doan] hang_doi_chan_doan` (B05-Q2).
+fn diagnostics_queue_capacity() -> Result<NonZeroUsize, AppError> {
+    let value = default_parameter("chan_doan", "hang_doi_chan_doan")?;
+    usize::try_from(value)
+        .ok()
         .and_then(NonZeroUsize::new)
         .ok_or_else(|| {
             AppError::new("internal.bug")
@@ -96,6 +107,7 @@ fn main() -> Result<(), AppError> {
         if let RunEvent::Exit = event
             && let Some(state) = handle.try_state::<AppState>()
         {
+            state.close_vault();
             state.finish_recorder();
         }
     });

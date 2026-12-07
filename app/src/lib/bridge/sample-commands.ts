@@ -481,6 +481,7 @@ export function sampleCommands(
             reason: null,
             recent: [],
             resume_relocated: false,
+            point_source: null,
           };
         }
         try {
@@ -489,6 +490,7 @@ export function sampleCommands(
             reason: null,
             recent: [],
             resume_relocated: false,
+            point_source: "saved_point",
           };
         } catch (error) {
           return {
@@ -496,6 +498,7 @@ export function sampleCommands(
             reason: error as AppError,
             recent: [],
             resume_relocated: false,
+            point_source: null,
           };
         }
       }),

@@ -6,7 +6,9 @@ use crate::{
     common::{UtcMs, id::DocId},
     foundation::{
         n1_vault::archive::{ArchiveOperation, archive},
-        n3_editor::{EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, ResumePoint, ResumeScope},
+        n3_editor::{
+            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, ResumePoint, ResumeScope, ResumeSource,
+        },
     },
 };
 
@@ -460,4 +462,116 @@ fn review_recent_follows_open_order_at_equal_utc_and_moves_reopened_docs() {
         [(first, 2), (second, 1)]
     );
     assert!(recent.iter().all(|row| row.last_opened_utc_ms == 1));
+}
+
+fn open_main(editor: &Editor, target: DocTarget) {
+    editor
+        .ed_doc_open(EdDocOpenReq {
+            target,
+            pane_id: "main".into(),
+            is_main_pane: true,
+            workspace_key: Some(SPACE.into()),
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-B12: mở rồi đổi Doc ở khung chính ghi `local_panes`; không gian thiếu điểm thì
+// Viết tiếp mở Doc khung chính đang giữ và báo nguồn dự phòng.
+#[test]
+fn main_pane_opens_feed_the_space_fallback_with_its_source() {
+    let (_directory, editor, context) = setup();
+    let first = create_doc(&editor, context);
+    let second = create_doc(&editor, context);
+    open_main(&editor, first);
+    open_main(&editor, second);
+    // Lượt mở ở khung khác không đổi Doc dự phòng.
+    open_with_resume(&editor, first);
+    let panes: i64 = editor
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT COUNT(*) FROM local_panes WHERE workspace_key = ?1",
+                [SPACE],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(panes, 1);
+    let fallback = get(&editor, ResumeScope::Space);
+    assert_eq!(fallback.point.unwrap().target, second);
+    assert_eq!(fallback.point_source, Some(ResumeSource::MainPane));
+    assert!(fallback.reason.is_none());
+
+    put(
+        &editor,
+        ResumeScope::Space,
+        position(&editor, first, 0),
+        OpId::new(),
+    );
+    let saved = get(&editor, ResumeScope::Space);
+    assert_eq!(saved.point.unwrap().target, first);
+    assert_eq!(saved.point_source, Some(ResumeSource::SavedPoint));
+    let doc = get(&editor, ResumeScope::Doc(second));
+    assert_eq!(doc.point_source, Some(ResumeSource::SavedPoint));
+    let empty = get_in_space(&editor, "empty", ResumeScope::Space);
+    assert_eq!(empty.point_source, None);
+}
+
+// P-B12: bộ nối bộ ghi phiên đọc Thư viện, Truyện và Quyển chứa Doc.
+#[test]
+fn doc_scope_names_the_library_of_a_library_doc() {
+    let (_directory, editor, context) = setup();
+    let target = create_doc(&editor, context);
+    let scope = editor.doc_scope(target).unwrap();
+    assert!(scope.library_id.is_some());
+    assert_eq!(editor.library_scope().unwrap(), scope.library_id);
+    assert_eq!(scope.story_id, None);
+    assert_eq!(scope.volume_id, None);
+    let missing = DocTarget {
+        context_id: context,
+        doc_id: DocId::new(),
+    };
+    assert_eq!(
+        editor.doc_scope(missing).unwrap_err().code,
+        "notfound.object"
+    );
+}
+
+// Duyệt #86 C4: điểm cấp không gian đã Lưu trữ không che Doc dự phòng hợp lệ ở khung chính; lý do
+// của điểm được giữ (A09-Q2).
+#[test]
+fn review_an_archived_space_point_falls_back_to_the_main_pane() {
+    let (_directory, editor, context) = setup();
+    let saved = create_doc(&editor, context);
+    let fallback = create_doc(&editor, context);
+    put(
+        &editor,
+        ResumeScope::Space,
+        position(&editor, saved, 0),
+        OpId::new(),
+    );
+    open_main(&editor, fallback);
+    editor
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: saved.doc_id.0,
+                    reason: None,
+                    now: 1,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let resume = get(&editor, ResumeScope::Space);
+    assert_eq!(resume.point.unwrap().target, fallback);
+    assert_eq!(resume.point_source, Some(ResumeSource::MainPane));
+    assert_eq!(resume.reason.unwrap().code, "notfound.archived");
+    // Phạm vi Doc không có đường dự phòng: vẫn trả rỗng kèm lý do.
+    let doc = get(&editor, ResumeScope::Doc(saved));
+    assert!(doc.point.is_none());
+    assert_eq!(doc.reason.unwrap().code, "notfound.archived");
 }

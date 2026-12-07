@@ -2,6 +2,7 @@
 import type { AppError } from "./AppError";
 import type { RecentDoc } from "./RecentDoc";
 import type { ResumePoint } from "./ResumePoint";
+import type { ResumeSource } from "./ResumeSource";
 
 /**
  * Điểm Viết tiếp, lý do khi đích mất và các Doc còn mở được.
@@ -13,10 +14,15 @@ export type EdResumeGetRes = {
  */
 point: ResumePoint | null, 
 /**
- * Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được.
+ * Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được; vẫn có khi `point` là Doc
+ * dự phòng từ khung chính.
  */
 reason: AppError | null, 
 /**
  * Danh sách theo lần mở thành công ở khung chính, mới trước.
  */
-recent: Array<RecentDoc>, resume_relocated: boolean, };
+recent: Array<RecentDoc>, resume_relocated: boolean, 
+/**
+ * Nguồn của `point`; rỗng khi không có điểm. Giao diện dùng để phân loại lượt dự phòng SD-02.
+ */
+point_source: ResumeSource | null, };

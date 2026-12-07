@@ -109,11 +109,25 @@ pub struct RecentDoc {
 pub struct EdResumeGetRes {
     /// Điểm còn hợp lệ hoặc đích mặc định khi chưa có điểm.
     pub point: Option<ResumePoint>,
-    /// Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được.
+    /// Lý do `notfound.*` nếu Doc hoặc nhánh đã lưu không còn dùng được; vẫn có khi `point` là Doc
+    /// dự phòng từ khung chính.
     pub reason: Option<AppError>,
     /// Danh sách theo lần mở thành công ở khung chính, mới trước.
     pub recent: Vec<RecentDoc>,
     pub resume_relocated: bool,
+    /// Nguồn của `point`; rỗng khi không có điểm. Giao diện dùng để phân loại lượt dự phòng SD-02.
+    pub point_source: Option<ResumeSource>,
+}
+
+/// Nơi lấy đích của điểm Viết tiếp (09 "Mở tài liệu và Viết tiếp", P-B12).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum ResumeSource {
+    /// Điểm đã lưu của phạm vi được hỏi, hoặc chính Doc được hỏi ở phạm vi Doc.
+    SavedPoint,
+    /// Không gian thiếu điểm: Doc dự phòng lấy từ khung chính (`local_panes`).
+    MainPane,
 }
 
 impl Editor {
@@ -170,25 +184,26 @@ impl Editor {
         validate_workspace_key(&req.workspace_key)?;
         self.vault.read(DbFile::Workspace, |conn| {
             let recent = read_recent(conn)?;
-            let outcome = match req.scope {
-                ResumeScope::Doc(target) => doc_resume(conn, &req.workspace_key, target).map(Some),
-                ResumeScope::Space => space_resume(conn, &req.workspace_key),
+            let (outcome, reason) = match req.scope {
+                ResumeScope::Doc(target) => match doc_resume(conn, &req.workspace_key, target) {
+                    Ok((point, relocated)) => {
+                        (Some((point, relocated, ResumeSource::SavedPoint)), None)
+                    }
+                    Err(error) if is_lost_target(&error) => (None, Some(error)),
+                    Err(error) => return Err(error),
+                },
+                ResumeScope::Space => space_resume(conn, &req.workspace_key)?,
             };
-            let (point, reason, resume_relocated) = match outcome {
-                Ok(Some((point, relocated))) => (Some(point), None, relocated),
-                Ok(None) => (None, None, false),
-                Err(error)
-                    if matches!(error.code.as_str(), "notfound.archived" | "notfound.object") =>
-                {
-                    (None, Some(error), false)
-                }
-                Err(error) => return Err(error),
+            let (point, resume_relocated, point_source) = match outcome {
+                Some((point, relocated, source)) => (Some(point), relocated, Some(source)),
+                None => (None, false, None),
             };
             Ok(EdResumeGetRes {
                 point,
                 reason,
                 recent,
                 resume_relocated,
+                point_source,
             })
         })
     }
@@ -295,10 +310,16 @@ fn doc_resume(
     resolve_resume(conn, &revision, saved, None)
 }
 
-fn space_resume(
-    conn: &Connection,
-    workspace_key: &str,
-) -> Result<Option<(ResumePoint, bool)>, AppError> {
+/// Đích đã lưu không còn dùng được (09 "Điểm hợp lệ"): Doc hoặc nhánh đã Lưu trữ hay không còn.
+fn is_lost_target(error: &AppError) -> bool {
+    matches!(error.code.as_str(), "notfound.archived" | "notfound.object")
+}
+
+type SpaceResume = (Option<(ResumePoint, bool, ResumeSource)>, Option<AppError>);
+
+/// Điểm cấp không gian, kèm lý do khi điểm đã lưu mất hiệu lực. Thiếu đích hợp lệ (chưa có điểm,
+/// hoặc điểm mất hiệu lực) thì dùng Doc ở khung chính (09, A09-Q2; duyệt #86 C4).
+fn space_resume(conn: &Connection, workspace_key: &str) -> Result<SpaceResume, AppError> {
     // Phạm vi không gian dùng Doc và nhánh đã lưu để chọn bản chính trước khi đọc neo.
     let (kind, key) = ResumeScope::Space.key(workspace_key);
     let target = conn
@@ -315,14 +336,29 @@ fn space_resume(
             },
         )
         .optional()?;
+    let mut reason = None;
     if let Some(target) = target {
-        let revision = n4_versions::read_main_tip(conn, target.context_id, target.doc_id)?;
-        let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
-        return resolve_resume(conn, &revision, saved, None).map(Some);
+        let saved = n4_versions::read_main_tip(conn, target.context_id, target.doc_id).and_then(
+            |revision| {
+                let saved = saved_resume(conn, workspace_key, ResumeScope::Space, Some(target))?;
+                resolve_resume(conn, &revision, saved, None)
+            },
+        );
+        match saved {
+            Ok((point, relocated)) => {
+                return Ok((Some((point, relocated, ResumeSource::SavedPoint)), None));
+            }
+            Err(error) if is_lost_target(&error) => reason = Some(error),
+            Err(error) => return Err(error),
+        }
     }
-    main_pane_target(conn, workspace_key)?
-        .map(|target| doc_resume(conn, workspace_key, target))
-        .transpose()
+    let fallback = main_pane_target(conn, workspace_key)?
+        .map(|target| {
+            doc_resume(conn, workspace_key, target)
+                .map(|(point, relocated)| (point, relocated, ResumeSource::MainPane))
+        })
+        .transpose()?;
+    Ok((fallback, reason))
 }
 
 fn main_pane_target(conn: &Connection, workspace_key: &str) -> Result<Option<DocTarget>, AppError> {
@@ -514,6 +550,38 @@ pub(super) fn record_open(
              rowid = excluded.rowid, last_opened_utc_ms = excluded.last_opened_utc_ms,
              open_count = local_doc_opens.open_count + 1",
         params![target.doc_id.to_bytes(), target.context_id.to_bytes(), now],
+    )?;
+    Ok(())
+}
+
+/// Ghi Doc đang mở ở khung chính của không gian, nguồn dự phòng của Viết tiếp cấp không gian
+/// (A09-Q2). Khung chính v0 không có tab (B10-Q4), nên `tab_no` rỗng; mở lại cùng khung ghi đè.
+pub(super) fn record_main_pane(
+    tx: &Transaction<'_>,
+    workspace_key: &str,
+    pane_id: &str,
+    target: DocTarget,
+    version_id: Uuid,
+    revision_id: Uuid,
+) -> Result<(), AppError> {
+    validate_workspace_key(workspace_key)?;
+    tx.execute(
+        "INSERT INTO local_panes
+            (workspace_key, pane_id, tab_no, pane_role, target_kind, target_id, context_id,
+             version_id, revision_id)
+         VALUES (?1, ?2, NULL, 'main', 'doc', ?3, ?4, ?5, ?6)
+         ON CONFLICT (workspace_key, pane_id) DO UPDATE SET
+            tab_no = NULL, pane_role = 'main', target_kind = 'doc', target_id = excluded.target_id,
+            context_id = excluded.context_id, version_id = excluded.version_id,
+            revision_id = excluded.revision_id, read_pos = NULL",
+        params![
+            workspace_key,
+            pane_id,
+            target.doc_id.to_bytes(),
+            target.context_id.to_bytes(),
+            version_id.as_bytes(),
+            revision_id.as_bytes(),
+        ],
     )?;
     Ok(())
 }

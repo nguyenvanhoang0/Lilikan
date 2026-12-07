@@ -519,6 +519,7 @@ test("startup without a space point reports missing_context once", async () => {
       reason: null,
       recent: [],
       resume_relocated: false,
+      point_source: null,
     });
   assert.equal(await session.findStartupResume(commands), null);
   assert.equal(marks.length, 1);
@@ -553,8 +554,10 @@ test("resume results follow the fallback, anchor and caret placement", async () 
       reason: null,
       recent: [],
       resume_relocated: false,
+      point_source: "saved_point",
     });
   const resume = await session.findStartupResume(commands);
+  assert.equal(resume.fallback, false);
   assert.deepEqual(resume.caret, { paragraph_id: "p1", offset: 2 });
   assert.equal(
     session.resumeResult(resume, "exact"),
@@ -576,5 +579,34 @@ test("resume results follow the fallback, anchor and caret placement", async () 
   assert.equal(
     session.resumeResult({ ...resume, fallback: true }, "exact"),
     "fallback_doc",
+  );
+});
+
+// Nghiệm thu P-B12: Doc dự phòng từ khung chính (lõi trả `reason: null`) được tính là `fallback_doc`.
+test("a point taken from the main pane is a fallback resume", async () => {
+  const { marks, commands } = recordingCommands();
+  commands.edResumeGet = () =>
+    Promise.resolve({
+      point: {
+        target,
+        version_id: "v0",
+        revision_id: "r0",
+        caret: null,
+        scroll_ratio: null,
+      },
+      reason: null,
+      recent: [],
+      resume_relocated: false,
+      point_source: "main_pane",
+    });
+  const resume = await session.findStartupResume(commands);
+  assert.equal(resume.fallback, true);
+  assert.equal(session.resumeResult(resume, null), "fallback_doc");
+  resume.measure.settle(session.resumeResult(resume, null), true);
+  resume.measure.useful();
+  await tick();
+  assert.deepEqual(
+    marks.map((mark) => mark.result),
+    ["fallback_doc"],
   );
 });

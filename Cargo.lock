@@ -1976,6 +1976,7 @@ dependencies = [
 name = "lilikan"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "fs2",
  "jsonschema",
  "lilikan-core",
