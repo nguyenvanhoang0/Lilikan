@@ -54,6 +54,7 @@
 | [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | P-A03, P-A04, P-A07, P-A09, P-A10, P-A12, P-C05, P-C06, P-C01, P-B03, P-B04 | cho_duyet | claude (nguyenvanhoang0) |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | P-B01 | xong | nguyenvanhoang0 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
+| [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | cho | — |
 
 ## Có thể bắt đầu ngay
 
@@ -88,6 +89,8 @@ Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duy
 Đóng 07/12 sáng: P-A09 (#61), P-A05 (#64), P-B03 (#58) đã gộp; #67 sửa biên dịch bộ thử N4 sau khi gộp A05 cùng A09. Mở khóa P-A08, P-C08, P-B05.
 
 Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần giao diện sang P-B10. Thêm P-A13 (`doc_id` ở danh sách Chương), P-C09 (sinh tham số sang TS), cả hai bắt đầu ngay.
+
+Tách 07/12 tối (sau duyệt vòng 1 PR #81): nối bộ ghi phiên và trạng thái khung `local_panes` từ P-B10 sang P-B12; bất biến kết phiên ở 17 §5.2. MHT-06 làm rõ: chỉ gửi lại `op_id` trong cùng một lần chạy ứng dụng.
 
 Tách 07/12 chiều (sau duyệt vòng 5 PR #69): phục hồi tạo kho khi tiến trình bị ngắt (C8, C11) sang P-B11; cho tới khi P-B11 gộp, ca này ngoài miền của P-B05 (MHT-05). P-B05 làm thêm một vòng chỉ cho C10 và bộ nhớ vòng lưu.
 
