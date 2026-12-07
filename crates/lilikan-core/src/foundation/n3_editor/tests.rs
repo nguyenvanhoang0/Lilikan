@@ -16,6 +16,8 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault},
 };
 
+mod resume;
+
 const PANE: &str = "main-pane";
 const OTHER_PANE: &str = "side-pane";
 
@@ -92,6 +94,8 @@ fn opened(editor: &Editor, target: DocTarget) -> EdDocOpenRes {
         .ed_doc_open(EdDocOpenReq {
             target,
             pane_id: PANE.to_owned(),
+            is_main_pane: true,
+            workspace_key: None,
         })
         .unwrap()
 }

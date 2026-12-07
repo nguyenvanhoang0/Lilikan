@@ -22,6 +22,7 @@ jsonschema.workspace = true
 zstd.workspace = true
 unicode-general-category.workspace = true
 unicode-normalization.workspace = true
+fs2.workspace = true
 [build-dependencies]
 toml.workspace = true
 

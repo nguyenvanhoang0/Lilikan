@@ -269,6 +269,8 @@ fn review_c04_b3_indexes_committed_title_before_first_content_save() {
             .ed_doc_open(EdDocOpenReq {
                 target,
                 pane_id: PANE.into(),
+                is_main_pane: false,
+                workspace_key: None,
             })
             .unwrap();
         workspace.update();
@@ -323,6 +325,8 @@ fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
         .ed_doc_open(EdDocOpenReq {
             target,
             pane_id: PANE.into(),
+            is_main_pane: false,
+            workspace_key: None,
         })
         .unwrap()
         .revision_id;
