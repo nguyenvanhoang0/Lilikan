@@ -79,3 +79,14 @@ Phiên đầu của P-B05 ([PR #69](https://github.com/nguyenvanhoang0/Lilikan/p
 | B05-Q6 · kiểu `samples/` đòi trường lõi không có | Trang Thư viện gõ kiểu theo giao diện đọc hẹp ở `features/library`; không bịa giá trị | K1 |
 | B05-Q7 · `workspace_key` | Nhãn cửa sổ, v0 là `main` | — |
 | B05-Q8 · lỗi IPC thành `internal.bug` rồi gửi lại | Gửi lại cùng `op_id` tối đa `[luu] gui_lai_toi_da = 3` lần, sau đó dừng vòng lưu, giữ chữ, báo lỗi; tránh vòng gửi lại vô hạn khi lõi lỗi thật | K1, K8 |
+
+## 7. Câu hỏi duyệt vòng 1 P-A08 và P-B05 (07/12)
+
+| Câu | Quyết định | K |
+|---|---|---|
+| A08-Q1 · kỳ giữ, ghép phiên | Ngày UTC, tuần ISO từ thứ Hai; ghép trong ngữ cảnh/Doc/phiên bản; UTC trùng hoặc lùi theo thứ tự ghi bền. Không thêm nhận diện phiên ([17 §5.3](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md)) | K1, K7 |
+| A08-Q2 · `ver_compare` khi đổi chỗ | Thêm nhóm `moved` (ngoài dãy con tăng dài nhất của thứ tự ID chung); mỗi mục có `paragraph_id`, vị trí trước, sau | K3 |
+| B05-Q9a · nhiều kho lúc khởi động | Tự mở kho mở thành công gần nhất theo sổ đăng ký kho trên máy; không mở được mới hiện hộp chọn ([Hợp đồng §2](Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md)) | — |
+| B05-Q9b · kho khác đang khóa | Tra sổ trước dưới khóa ngắn riêng, rồi lấy khóa đúng kho; mục ghi sau khi dựng xong. Một bản làm việc mỗi kho, `vault.locked` chỉ cho kho được yêu cầu ([MHT-05](../quy-trinh/mien-ho-tro.md)). Sửa luôn C1, C2 | K3 |
+| B05-Q9c · Hủy hộp chọn | `{ status: "cancelled" }` là kết quả bình thường, không phải lỗi | — |
+| B05-Q9d · lượt lưu IPC treo | Hạn chờ ở vòng lưu, `[luu] cho_ket_qua_toi_da = 15000 ms`; quá hạn gửi lại cùng `op_id`, tính vào `gui_lai_toi_da` | K8 |
