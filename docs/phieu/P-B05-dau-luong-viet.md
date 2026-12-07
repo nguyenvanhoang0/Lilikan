@@ -152,7 +152,7 @@ Kiểm sau bản sửa vòng 3 (cục bộ, Linux):
 - `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -q --workspace`: lõi 296 ca, adapter 20 ca, danh mục lỗi 1 ca.
 - `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 152/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
 - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (17 ca) đạt. `git diff --check` chỉ báo khoảng trắng cuối dòng trong `VaultOpenRes.ts` do ts-rs sinh, như các tệp sinh khác.
-- CI: ghi sau khi đẩy.
+- CI đạt 5/5 trên Linux và Windows tại `99ebbae`: [run 47780076851](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47780076851).
 
 ### Câu hỏi cho chủ dự án
 
