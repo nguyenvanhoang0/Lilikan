@@ -154,6 +154,32 @@ Kiểm sau bản sửa vòng 3 (cục bộ, Linux):
 - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (17 ca) đạt. `git diff --check` chỉ báo khoảng trắng cuối dòng trong `VaultOpenRes.ts` do ts-rs sinh, như các tệp sinh khác.
 - CI đạt 5/5 trên Linux và Windows tại `99ebbae`: [run 47780076851](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47780076851).
 
+### Sửa sau duyệt vòng 4
+
+Nhánh đã rebase lên `main` có #71 và #77, không xung đột. Làm theo quyết định của chủ dự án sau duyệt vòng 4 (không tách phiếu) và thiết kế sổ ở MHT-05 (a)–(c), Hợp đồng §2.
+
+Bất biến thêm hoặc đổi ở vòng 4, kèm ca thử:
+
+- B3 và B10 (C8): tiến trình dừng ở bất kỳ bước dựng kho nào (sau ghi `pending`, sau dựng xong, sau đổi tên), gửi lại cùng `op_id` vẫn cho đúng một bản làm việc của thư mục kho, cùng `vault_id`, không còn thư mục tạm. Ca `resending_after_an_interrupted_creation_keeps_one_workspace` (ngắt bằng điểm dừng chỉ có trong bộ thử, lượt bị ngắt trả lỗi mà không dọn gì). Ca B3 cũ (thư mục dựng dở dưới `vaults/`) bỏ vì thư mục tạm đã chuyển sang `vaults.staging/`; ca mới thay nó.
+- B11 (C9): kho gần nhất là mục có `open_seq` lớn nhất; giờ UTC chỉ để hiển thị. Ca `startup_follows_open_order_when_the_clock_moves_back`: sửa mốc UTC của A trong sổ lớn hơn của B, như giờ hệ thống lùi 60 phút trước khi mở B.
+- B6 bổ sung (C4): tự mở kho gần nhất mà `folder_exists = false` thì hiện hộp chọn, không trả `opened`, không ghi lần mở. Ca `startup_shows_the_picker_when_the_recent_vault_folder_is_gone`.
+- B12 (C10): vòng lưu nhận kết quả thành công đầu tiên của bất kỳ lượt nào cùng `op_id`, kể cả lượt đã quá hạn, rồi dừng gửi lại; hạn chờ và `gui_lai_toi_da` giữ nguyên. Ca node `accepts a late success of an earlier attempt while the same op_id is resent`.
+- B1, B2, B5, B7–B9 giữ nguyên; các ca cũ vẫn xanh.
+
+C4, C8–C10, sửa ở `467c0b7`:
+
+- Dựng kho mới dưới khóa sổ: ghi mục `pending` (đường dẫn chuẩn hóa, `op_id`, thư mục tạm `vaults.staging/<op_id>`), dựng bản làm việc, ghi `vault_id` vào `pending`, đổi tên thành `vaults/<vault_id>`, rồi chốt mục. Mỗi lần lấy khóa sổ: mục `pending` nào có bản làm việc đã dựng đủ (mở được và đã gắn thư mục kho) thì hoàn tất, không thì bỏ; thư mục tạm còn lại bị dọn.
+- Sổ có `open_seq` của sổ và của từng mục; mỗi lần mở thành công tăng thêm một.
+- `autosave.ts`: mỗi lượt gửi gắn vào một `firstSuccess` chung của lượt lưu; lỗi chỉ tính cho lượt đang chờ.
+- Đỏ trước khi sửa: C4 hộp chọn được gọi 0 lần (mong 1); C8 bước đổi tên cho hai bản làm việc của cùng thư mục; C9 mở A thay vì B; C10 gửi 4 lượt và `flush` trả `op.timeout` dù lượt đầu đã thành công ở 16.000 ms. Sau khi sửa cả bốn xanh.
+
+Kiểm sau bản sửa vòng 4 (cục bộ, Linux):
+
+- `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -q --workspace`: lõi 312 ca, adapter 22 ca, danh mục lỗi 1 ca.
+- `kiem_tra.py` đạt 1869/0, `kiem_hop_dong.py` đạt 211/0, `check_boundaries.py` đạt 158/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt.
+- `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `node --test` (18 ca) và `git diff --check` đều đạt.
+- CI: ghi sau khi đẩy.
+
 ### Câu hỏi cho chủ dự án
 
 - B05-Q1 đến Q8 đã chốt 07/12 (PR #72).
@@ -165,5 +191,5 @@ Kiểm sau bản sửa vòng 3 (cục bộ, Linux):
 - **B05-Q14:** dùng chung `SaveKind`, `EdDocSaveRes` và hàm mốc UTC với lõi cần thêm `TS` và công khai hàm ở N1/N3 (làn A). Đề nghị đưa vào phiếu TL dọn dẹp của đợt.
 - B05-Q9 đến Q13 đã chốt 07/12 (#75, B05-Q9a–d), áp ở vòng 3.
 - **B05-Q15:** biến thể `opened` của `VaultOpenRes` cần nhãn `status`, mà lõi đã dùng `status` cho trạng thái kho. Adapter đổi tên trường đó thành `vault_status`, các trường khác giữ như lõi. Cần tên khác thì báo.
-- **B05-Q16:** lượt lưu quá hạn mà hết lượt gửi lại thì `flush` từ chối bằng `op.timeout` (có sẵn trong `loi.toml`, `retry = true`). Mô tả của mã nói về việc nền; nếu cần mã riêng cho lưu thì cần thêm vào `loi.toml`.
-- **B05-Q17:** tên và dạng sổ đăng ký kho chưa có trong tài liệu. Adapter dùng `vaults.json` (JSON) cạnh `vaults.lock` trong vùng dữ liệu, khóa của mục là đường dẫn tuyệt đối như lõi lưu đích (`absolute`, không giải liên kết). Sổ hỏng (JSON sai) trả `internal.bug`. Mục trỏ tới bản làm việc đã bị xóa thì lượt mở theo thư mục trả lỗi của lõi, chưa tự dựng lại.
+- **B05-Q16** đã chốt 07/12 (#77): dùng lại `op.timeout`, nghĩa mã đã mở rộng trong `loi.toml`.
+- **B05-Q17:** tên và dạng sổ đăng ký kho chưa có trong tài liệu. Adapter dùng `vaults.json` (JSON) cạnh `vaults.lock` trong vùng dữ liệu, khóa của mục là đường dẫn tuyệt đối như lõi lưu đích (`absolute`, không giải liên kết). Sổ hỏng (JSON sai) trả `internal.bug`. Mục trỏ tới bản làm việc đã bị xóa thì lượt mở theo thư mục trả lỗi của lõi, chưa tự dựng lại. Vòng 4 thêm thư mục tạm `vaults.staging/` cạnh sổ (tách khỏi `vaults/` để chỉ dọn thư mục tạm, không bao giờ đụng bản làm việc) và trường `open_seq`, `pending` trong sổ; tên thư mục này cũng chưa có trong tài liệu.
