@@ -90,3 +90,11 @@ Phiên đầu của P-B05 ([PR #69](https://github.com/nguyenvanhoang0/Lilikan/p
 | B05-Q9b · kho khác đang khóa | Tra sổ trước dưới khóa ngắn riêng, rồi lấy khóa đúng kho; mục ghi sau khi dựng xong. Một bản làm việc mỗi kho, `vault.locked` chỉ cho kho được yêu cầu ([MHT-05](../quy-trinh/mien-ho-tro.md)). Sửa luôn C1, C2 | K3 |
 | B05-Q9c · Hủy hộp chọn | `{ status: "cancelled" }` là kết quả bình thường, không phải lỗi | — |
 | B05-Q9d · lượt lưu IPC treo | Hạn chờ ở vòng lưu, `[luu] cho_ket_qua_toi_da = 15000 ms`; quá hạn gửi lại cùng `op_id`, tính vào `gui_lai_toi_da` | K8 |
+
+## 8. Lượt duyệt chiều 07/12 (P-A08, P-B05 Dừng vá; P-C08 vòng 1)
+
+| PR | Lỗi | Quyết định | K |
+|---|---|---|---|
+| #71 · P-A08 | A08-B7 · điểm trên revision cũ của bản chính làm Viết tiếp ghi sang v2 | Dừng vá. Mã lệch quyết định 06/12 ở 09: chọn đích ghi bằng revision của điểm. Vòng 4 viết lại theo **bất biến chọn đích Viết tiếp** (09, 07/12): chọn đích ghi không đọc điểm; dò neo là bước riêng; bảng ca bắt buộc | K3, K6 |
+| #69 · P-B05 | C4–C7 · lệch quyết định #75 | Dừng vá. Commit được duyệt đẩy trước khi #75 gộp; bốn lỗi là bốn quyết định chưa áp. Vòng 4 rebase, thay cơ chế quét bằng sổ đăng ký kho (MHT-05, thêm: không mở bản làm việc kho khác để dò), `cancelled`, hạn chờ ở vòng lưu; bảng ca C4–C7. Vòng 4 còn Chặn thì tách sổ đăng ký kho sang phiếu riêng | K3 |
+| #70 · P-C08 | C1 · chỉ mục do bản trước P-C08 dựng vẫn lệch sau cập nhật | Hạ Nên sửa: trước bản phát hành đầu, dữ liệu dẫn xuất do bản phát triển cũ tạo nằm ngoài miền, dựng lại là đủ (MHT-02, 07/12). Không dùng `analyzer_version` để ép dựng lại. PR không còn Chặn | K1 |

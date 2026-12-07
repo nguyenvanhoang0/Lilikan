@@ -273,6 +273,8 @@ Kiểm đích nội dung trước khi phục hồi vị trí. Nếu vị trí c�
 
 **Quyết định 06/12 (sau duyệt P-A09).** "Giữ revision đó" nghĩa là giữ Doc và nhánh của điểm; nội dung mở luôn là đích sẽ được ghi tiếp (đích Mở thông thường), để lần lưu kế không lệch `expected_rev`. Nếu điểm trỏ một revision cũ hơn đích đó, N3 dò vị trí trên revision đang mở: còn đoạn cùng `paragraph_id` thì giữ đoạn và kẹp `offset` vào độ dài đoạn, mất đoạn thì về đầu Doc; kết quả trả kèm cờ đã dò lại. Nội dung, ID revision và vị trí trả về luôn thuộc cùng một revision. Khi thiếu điểm hợp lệ, Doc dự phòng ở cấp không gian do N3 lấy từ trạng thái khung (`local_panes`) theo `workspace_key`; giao diện chỉ truyền `workspace_key`.
 
+**Bất biến chọn đích Viết tiếp (07/12, Dừng vá vòng 3 P-A08).** Viết tiếp trong Doc làm hai bước tách biệt. (1) **Chọn đích ghi**: luôn là đích Mở thông thường của Doc và nhánh (tip bản chính, theo chế độ chọn tay hoặc tự động); bước này không đọc revision hay phiên bản của điểm đã lưu. (2) **Dò neo**: đặt neo của điểm đã lưu lên đích vừa chọn; điểm trỏ revision cũ hoặc phiên bản khác thì dò theo `paragraph_id` và trả cờ đã dò lại; thiếu điểm thì về đầu Doc. Bảng ca bắt buộc: có hoặc không có điểm × điểm trên tip, trên revision cũ của bản chính, trên phiên bản khác × bản chính chọn tay hoặc tự động.
+
 Khi tác giả xác nhận đổi bản chính, điểm Viết tiếp của Doc chuyển sang bản được chọn. Điểm không gian được cập nhật nếu đang trỏ đúng Doc và nhánh. Lần sửa đã lưu tiếp theo có thể cập nhật điểm này.
 
 #### Hợp đồng lịch sử Thư viện ↔ Soạn thảo
