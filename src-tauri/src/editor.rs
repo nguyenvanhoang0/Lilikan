@@ -78,7 +78,25 @@ fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<(), Ap
         }
         // Giao diện đã chốt phần đang sửa của đích cũ trước khi đổi đích (`[luu] ghi_khi_doi_dich`).
         session.editor.release_edit_rights(held.token)?;
-        *grant = None;
+        let token = match session.editor.acquire_edit_rights(target, pane_id) {
+            Ok(token) => token,
+            Err(error) => {
+                // Đích mới không mở được: nhận lại quyền ở đích cũ để khung vẫn lưu tiếp được (17 §5.2).
+                let restored = session
+                    .editor
+                    .acquire_edit_rights(held.target, &held.pane_id)?;
+                if let Some(held) = grant.as_mut() {
+                    held.token = restored;
+                }
+                return Err(error);
+            }
+        };
+        *grant = Some(EditGrant {
+            target,
+            pane_id: pane_id.to_owned(),
+            token,
+        });
+        return Ok(());
     }
     let token = session.editor.acquire_edit_rights(target, pane_id)?;
     *grant = Some(EditGrant {

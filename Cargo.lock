@@ -1977,6 +1977,7 @@ name = "lilikan"
 version = "0.1.0"
 dependencies = [
  "fs2",
+ "jsonschema",
  "lilikan-core",
  "rusqlite",
  "serde",

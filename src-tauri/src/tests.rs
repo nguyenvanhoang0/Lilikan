@@ -88,6 +88,36 @@ fn op() -> String {
     Uuid::new_v4().to_string()
 }
 
+// Số revision bền của Doc, đọc thẳng từ bản làm việc của kho.
+fn revision_count(data: &Path, vault_id: &Value, doc_id: &Value) -> i64 {
+    let path = data
+        .join("vaults")
+        .join(vault_id.as_str().unwrap())
+        .join("workspace.sqlite3");
+    let conn =
+        rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let doc_id: Uuid = serde_json::from_value(doc_id.clone()).unwrap();
+    conn.query_row(
+        "SELECT COUNT(*) FROM doc_revisions WHERE doc_id = ?1",
+        [doc_id.as_bytes().as_slice()],
+        |row| row.get(0),
+    )
+    .unwrap()
+}
+
+// quy-uoc-ma.md §3: nội dung đọc ra qua IPC phải khớp schema nội dung editor.
+fn assert_matches_content_schema(content: &Value) {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../../docs/phat-trien/sqlite/json/noi_dung.schema.json"
+    ))
+    .unwrap();
+    jsonschema::validator_for(&schema)
+        .unwrap()
+        .validate(content)
+        .unwrap();
+}
+
 fn text_content(text: &str) -> Value {
     json!({
         "type": "doc",
@@ -109,11 +139,13 @@ fn reopens_resume_point_at_saved_doc_and_caret() {
     std::fs::create_dir(&folder).unwrap();
 
     let target;
+    let vault_id;
     let caret = json!({ "paragraph_id": "p-viet", "offset": 9 });
     {
         let app = Harness::with_picker(&workspace, Some(folder.clone()));
         let opened = app.open_vault();
         assert_eq!(opened["status"]["folder_exists"], json!(true));
+        vault_id = opened["vault_id"].clone();
 
         let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
         let story = app.call("lib_story_get", json!({ "story_id": story_id }));
@@ -139,9 +171,14 @@ fn reopens_resume_point_at_saved_doc_and_caret() {
             "pane_id": PANE_ID, "expected_rev": doc["revision_id"], "save_kind": "session_end",
             "content": text_content("Gió lại về bến."),
         });
+        let before = revision_count(&workspace, &vault_id, &target["doc_id"]);
         let saved = app.call("ed_doc_save", save.clone());
         // MHT-06: gửi lại cùng op_id khi lượt đầu chưa trả kết quả không tạo revision thứ hai.
         assert_eq!(app.call("ed_doc_save", save), saved);
+        assert_eq!(
+            revision_count(&workspace, &vault_id, &target["doc_id"]),
+            before + 1
+        );
 
         let point = json!({ "target": target, "version_id": doc["version_id"],
                             "revision_id": saved["revision_id"], "caret": caret, "scroll_ratio": 0.5 });
@@ -171,6 +208,7 @@ fn reopens_resume_point_at_saved_doc_and_caret() {
                 "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
     );
     assert_eq!(doc["content"], text_content("Gió lại về bến."));
+    assert_matches_content_schema(&doc["content"]);
     assert_eq!(doc["resume"]["caret"], caret);
     assert_eq!(doc["can_edit"], json!(true));
 }
@@ -437,5 +475,37 @@ fn resumes_interrupted_creation_with_the_same_op_id() {
     assert_eq!(
         workspace_directories(&data),
         [opened["vault_id"].as_str().unwrap().to_owned()]
+    );
+}
+
+#[test]
+// Duyệt vòng 1 (Nên sửa): mở đích mới thất bại thì khung vẫn giữ quyền sửa ở đích cũ.
+fn keeps_edit_rights_when_switching_to_a_missing_doc_fails() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("kho");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story_id = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+    let story = app.call("lib_story_get", json!({ "story_id": story_id }));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({ "op_id": op(), "story_id": story_id, "context_id": null, "volume_id": null }),
+    );
+    let open = |doc_id: &Value| {
+        app.invoke(
+            "ed_doc_open",
+            json!({ "context_id": story["context_id"], "doc_id": doc_id,
+                    "pane_id": PANE_ID, "is_main_pane": true, "workspace_key": WORKSPACE_KEY }),
+        )
+    };
+    let doc = open(&chapter["doc_id"]).unwrap();
+    let missing = open(&json!(op())).unwrap_err();
+    assert_eq!(missing["code"], json!("notfound.object"));
+    app.call(
+        "ed_doc_save",
+        json!({ "op_id": op(), "context_id": story["context_id"], "doc_id": chapter["doc_id"],
+                "pane_id": PANE_ID, "expected_rev": doc["revision_id"], "save_kind": "auto",
+                "content": text_content("Vẫn viết tiếp được.") }),
     );
 }
