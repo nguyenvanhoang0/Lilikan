@@ -7,6 +7,14 @@
 
 Bộ ghi phiên (nhật ký) nhận tín hiệu gõ và đổi Doc từ luồng viết thật, kể cả khi tắt Hành trình viết (M8); trạng thái khung (`local_panes`) được ghi để Viết tiếp cấp không gian có đường dự phòng đúng 09; SD-02 phân biệt được điểm lấy từ khung dự phòng. Tách từ P-B10 ngày 07/12 sau duyệt vòng 1 PR #81 (câu hỏi B10-Q1, B10-Q2 và phần dự phòng của B10-Q7), vì cần sửa `src-tauri/` và N3, ngoài làn giao diện của P-B10.
 
+## Quyết định 07/12 sau duyệt vòng 1 (PR #86)
+
+- **Thu hẹp:** quãng viết, cụm gõ và số đếm cần tín hiệu thao tác của editor, chuyển sang [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) (C1, B12-Q2/Q3). P-B12 **không ghi quãng và dòng đếm suy từ sự kiện lưu**; chỉ ghi phiên (sử dụng, viết) và khoảng chưa đo. Nghiệm thu 1 đọc là "phiên và khoảng chưa đo đúng, kể cả khi M8 tắt; không có quãng hay dòng đếm".
+- **Mở kho:** gửi `observe_recording_setting` cho mọi phạm vi đang tắt ghi ngay tại mốc mở kho (C2, Bàn giao P-C03; 17 §6.6 bất biến 3).
+- **Ranh giới đồng hồ và ngủ máy (C3, C03-1):** adapter gửi `tick` mỗi `[phien] nhip_quan_sat`; giữa hai tick liên tiếp, nếu `|ΔUTC − Δđơn điệu|` vượt `[phien] lech_ranh_gioi` thì gửi tín hiệu ranh giới (chốt phiên ở mốc quan sát hợp lệ cuối, phiên mới từ thao tác sau). Khoảng chưa đo vẫn tính theo đồng hồ đơn điệu như cũ.
+- **Doc dự phòng (C4):** khi điểm đã lưu gặp `notfound.archived` hoặc `notfound.object`, N3 tra Doc dự phòng ở khung chính trước khi trả rỗng, giữ mã lý do của điểm (A09-Q2); lỗi khác giữ nguyên.
+- **Phạm vi sửa (B12-Q6):** chấp nhận thêm ghi `local_panes` và `Editor::doc_scope` trong N3, `sample-commands.ts`, và khai `chrono` ở workspace.
+
 ## Đọc
 
 - P-B10 Bàn giao; P-C03 Nghiệm thu, Bàn giao; P-A09 Bàn giao (A09-Q2, A09-Q3)
