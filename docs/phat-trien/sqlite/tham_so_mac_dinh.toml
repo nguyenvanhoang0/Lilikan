@@ -8,6 +8,7 @@
 tu_luu_lang = { gia_tri = 1500, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Ngưng gõ bao lâu thì ghi bản làm việc" }
 tu_luu_toi_da = { gia_tri = 10000, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Gõ liên tục vẫn ghi ít nhất mỗi khoảng này" }
 ghi_khi_doi_dich = { gia_tri = true, don_vi = "bool", trang_thai = "chot", nguon = "17 §5.2", mo_ta = "Chuyển Doc, chủ động lưu, kết phiên: chốt phần đang sửa ngay" }
+cho_ket_qua_toi_da = { gia_tri = 15000, don_vi = "ms", trang_thai = "thu", nguon = "B05-Q9d, 07/12", mo_ta = "Hạn chờ kết quả một lượt lưu qua IPC trước khi coi như chưa có kết quả và gửi lại" }
 gui_lai_toi_da = { gia_tri = 3, don_vi = "lần", trang_thai = "thu", nguon = "B05-Q8, 07/12", mo_ta = "Số lần gửi lại một lượt lưu chưa có kết quả trước khi dừng vòng lưu (MHT-06)" }
 nhac_don_phan_dem = { gia_tri = 7, don_vi = "ngày", trang_thai = "thu", nguon = "17 §8", mo_ta = "Nhắc dọn bản cứu phần đệm cục bộ" }
 

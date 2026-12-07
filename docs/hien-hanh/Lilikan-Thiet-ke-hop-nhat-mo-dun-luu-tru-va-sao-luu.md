@@ -266,6 +266,10 @@ Các mốc số lượng và dung lượng là **tham số thử nghiệm**, c�
 
 Tính tập giữ từ tham chiếu nghiệp vụ thật. Nhật ký mở, log phân tích, dấu tiến độ chỉ mục và dấu mốc trước của tự lưu được phép giữ ID yếu phục vụ chẩn đoán hoặc số liệu. Sau khi hết đủ điều kiện dọn, bỏ revision và blob chỉ còn được lịch sử có thể dọn giữ. Dãy thời gian hoặc cache có thể tính lại. Dọn trang và thu dung lượng tệp là hai việc riêng. Chạy bảo trì phù hợp với dung lượng trống, ngoài đường lưu bản thảo. Với `VACUUM`, dự trù có thể cần thêm tới hai lần kích thước kho theo hướng dẫn SQLite. [SQLite VACUUM](https://sqlite.org/lang_vacuum.html)
 
+**Quyết định 07/12 (sau duyệt vòng 1 P-A08).**
+- **Kỳ giữ mốc phiên.** Ngày tính theo UTC; tuần theo ISO, bắt đầu thứ Hai. Lý do: `doc_checkpoints` chỉ lưu UTC, độ lệch múi giờ chỉ ở nhật ký (MHT-04); ranh giới ngày chỉ ảnh hưởng việc chọn mốc tiêu biểu, không hiện cho tác giả. Ghép đầu và cuối phiên trong cùng ngữ cảnh, Doc và phiên bản. Khi UTC trùng hoặc lùi, chọn và ghép theo thứ tự ghi bền (`rowid`), như Mở gần nhất (A09-4). Không thêm dữ liệu nhận diện phiên.
+- **`ver_compare`.** Kết quả có bốn nhóm: `added`, `removed`, `changed`, `moved`. Mỗi mục mang `paragraph_id` và vị trí trước, sau (nếu có). Đoạn có ở cả hai mốc mà không thuộc dãy con tăng dài nhất của thứ tự ID chung là `moved`; một đoạn có thể vừa `moved` vừa `changed`. Các mục xếp theo vị trí ở mốc mới, đoạn bị bỏ xếp theo vị trí ở mốc cũ. Kiểu sinh qua ts-rs.
+
 ### 5.4. Giao dịch an toàn với tệp ảnh
 
 - Khi nhập ảnh, đọc theo luồng và tính SHA-256. Ghi tệp tạm trong vùng tài nguyên của kho. Xác thực độ dài, kiểu, hash và hoàn tất ghi tệp. Công bố tên theo hash cùng hệ tệp, rồi mới commit `asset_id` và tham chiếu SQLite. Nếu hash đã có, dùng lại file sau khi xác nhận có đủ byte. Tên tệp do người dùng đặt thuộc metadata hiển thị. Từ lúc công bố tên hash tới khi commit hoặc hủy, bộ điều phối giữ hash mới để tác vụ dọn bỏ qua. Nhập từ gói dùng cùng quy tắc.

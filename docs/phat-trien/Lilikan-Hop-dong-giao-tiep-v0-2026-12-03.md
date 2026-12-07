@@ -38,6 +38,11 @@ Chữ ký lệnh phía TypeScript sinh từ `hop-dong/lenh_nen_v0.toml` bằng m
 
 **Lệnh đọc ghi lịch sử mở cục bộ (quyết định 06/12, sau duyệt P-A09).** `ed_doc_open` vẫn là lệnh đọc, không có `op_id`. Lượt mở ở khung chính được ghi kèm vào lịch sử mở cục bộ (`local_doc_opens`); đây là dữ liệu tiện ích trên máy, không cần chống trùng: gửi lại cùng yêu cầu có thể đếm thêm một lần. Thứ tự Mở gần nhất xếp theo thứ tự ghi bền, không theo giờ UTC (MHT-04).
 
+**Mở kho và vòng lưu ở adapter (quyết định 07/12, sau duyệt P-B05).**
+- Khởi động không chỉ định kho thì adapter mở kho mở thành công gần nhất trên máy (theo sổ đăng ký kho); không mở được mới hiện hộp chọn.
+- Kiểu IPC của `vault_open` trả `{ status: "opened", ... }` hoặc `{ status: "cancelled" }` khi tác giả bấm Hủy hộp chọn. Hủy là kết quả bình thường, giao diện về trạng thái trước khi mở, không hiện lỗi.
+- Vòng lưu (không phải bridge) đặt hạn chờ kết quả mỗi lượt `[luu] cho_ket_qua_toi_da`. Quá hạn coi như chưa có kết quả, gửi lại nguyên nội dung cùng `op_id`, tính vào `gui_lai_toi_da`; phản hồi muộn của lượt trước được lõi chống trùng. `flush("session_end")` chờ tối đa hạn này mỗi lần thử.
+
 **Gửi lại cùng `op_id` (quyết định 06/12, MHT-06).** Giao diện chỉ gửi lại khi lượt đầu chưa trả kết quả, và gửi lại trước mọi mutation khác lên cùng đích. Lõi chống lặp bằng bảng lịch sử thao tác sẵn có của từng phần (`archive_ops`, `structure_ops`, revision Doc…) hoặc dùng `op_id` làm ID của đối tượng mới; lệnh đặt giá trị áp lại cùng giá trị là đủ. Không có bảng biên nhận chung. Mutation tạo đối tượng ghi sự kiện tạo (`structure.created`, `doc.created`) như mọi mutation khác.
 
 Danh sách 40 lệnh của luồng viết (S0–S3; 03/12 bổ sung `ed_resume_set` ghi điểm Viết tiếp và `cfg_diag_mark` nhận mốc đo từ giao diện, cho bước 4) ở `hop-dong/lenh_nen_v0.toml`, mỗi lệnh ghi loại và bước của tài liệu 15. Lệnh mô-đun thêm vào cùng tệp khi giao bước 7.
