@@ -52,3 +52,15 @@ Bốn lỗi Chặn. Hai lỗi nằm ở mép miền, chi phí sửa không tươ
 | A05-Q3 · bản căn cứ sau khi dọn | P-A08 bảo vệ revision mới nhất có `is_content_write = 1` của mỗi Doc và nhánh, suy ra từ dữ liệu sẵn có | K1, K7 |
 | A05 · quyền sửa khung và `updated_utc_ms` khi khôi phục | Giao P-A08: N4 gọi ca dùng của N3 trong cùng giao dịch. Màn Lịch sử thuộc đợt sau | K5 |
 | A05 · số phiên bản theo nhánh (A13) | Để phiếu Nhánh, không sửa migration cũ | K5 |
+
+## 5. Lượt duyệt sáng 07/12 (P-A09 vòng 2, P-A05 duyệt lại, P-B03 vòng 3)
+
+| Mục | Quyết định | K |
+|---|---|---|
+| Quy trình · Đạt khi chưa chạy bộ thử (#64) | Lượt Đạt của #64 không chạy được bộ thử và bỏ sót hai lỗi Chặn. Thêm luật: chỉ ghi Đạt khi đã chạy bộ thử; không chạy được thì ghi "Duyệt hạn chế", kết luận tạm ([duyet-pr.md](../quy-trinh/duyet-pr.md) §7) | — |
+| A09-5 · offset rơi giữa cặp surrogate | Giữ Chặn. Sau khi kẹp, đưa offset về biên ký tự gần nhất trong đoạn; thêm ca gõ và lưu tiếp sau phục hồi | — |
+| A05-B2 · khôi phục vào phiên bản đã Lưu trữ | Giữ Chặn. Kiểm vòng đời phiên bản đích trước khi ghi, trả `notfound.archived` | — |
+| A05-B1 · đổi bản chính không chuyển điểm Viết tiếp | Giao [P-A08](../phieu/P-A08-don-lich-su-va-so-sanh.md) (cần ca dùng N3 của P-A09, chưa gộp). Trong lúc đó Viết tiếp vẫn mở bản chính và dò vị trí theo quyết định A09-1; P-A08 cần thêm P-A09 | K5 |
+| A05 · `main_auto` theo cấu hình hiệu lực | Sửa cùng vòng: theo A05-Q2, đọc `ver.main_auto` hiệu lực khi lưu | — |
+| N5 bỏ qua `doc.main_changed` | Lỗi ở mã P-C04 đã gộp: phiếu mới [P-C08](../phieu/P-C08-tim-theo-ban-chinh.md) | K5 |
+| P-B03 · Dừng vá vòng 3 (R4, R5) | Không phải lỗi thiết kế: bản sửa chưa áp quyết định cỡ trang và mới áp vùng bấm cho thanh Gọn. Ghi hai bất biến của vỏ ở Tổng hợp quyết định XII; vòng 4 sửa theo bất biến. Vòng 4 còn Chặn thì gộp phần đạt, tách phần còn lại sang phiếu nhỏ | K3 |

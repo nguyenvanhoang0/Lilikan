@@ -1,6 +1,6 @@
 # P-C04 · Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu
 
-- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** M · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A04](P-A04-vong-ghi-ban-van.md) · **Mở khóa** —
 
 ## Mục tiêu
