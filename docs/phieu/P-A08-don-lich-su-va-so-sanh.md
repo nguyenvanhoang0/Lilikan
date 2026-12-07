@@ -1,7 +1,7 @@
 # P-A08 · Dọn lịch sử tự động theo tham số và so sánh hai mốc
 
 - **Làn** A · **Bước** S2 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A05](P-A05-phien-ban-va-lich-su.md) · **Mở khóa** —
+- **Cần có trước** [P-A05](P-A05-phien-ban-va-lich-su.md), [P-A09](P-A09-mo-kho-va-viet-tiep.md) · **Mở khóa** —
 
 ## Mục tiêu
 
@@ -34,6 +34,7 @@ Giữ theo `tham_so [lich_su]`: `moc_ky_thuat_so_luong` trong `moc_ky_thuat_cua_
 - [ ] Thêm 06/12 (duyệt P-A05, [Xử lý duyệt đợt 4](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-4-2026-12-06.md) mục 4): `ver_create` phát `version.created`; khôi phục đổi nội dung phát `doc.saved`
 - [ ] Thêm 06/12: dọn không xóa revision mới nhất có `is_content_write = 1` của mỗi Doc và nhánh
 - [ ] Thêm 06/12: khôi phục gọi ca dùng của N3 trong cùng giao dịch để cập nhật quyền sửa khung và `docs.updated_utc_ms`
+- [ ] Thêm 07/12 (A05-B1): `ver_set_main` gọi ca dùng điểm Viết tiếp của N3 (P-A09) trong cùng giao dịch: điểm của Doc chuyển sang tip bản được chọn, điểm không gian cập nhật nếu đang trỏ đúng Doc và nhánh (09 "Mở tài liệu và Viết tiếp", 17 §5.1). Kiểm cả hai phạm vi qua `ed_resume_get`
 
 ## Nghiệm thu
 

@@ -1,6 +1,6 @@
 # P-B09 · Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu
 
-- **Làn** B · **Bước** 2 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 2 · **Cỡ** S · **Trạng thái** xong · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B07](P-B07-lop-phu-va-bo-chon.md) · **Mở khóa** —
 
 ## Mục tiêu
