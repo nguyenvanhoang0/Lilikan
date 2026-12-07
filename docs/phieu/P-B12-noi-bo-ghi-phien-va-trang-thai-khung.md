@@ -11,7 +11,7 @@ Bộ ghi phiên (nhật ký) nhận tín hiệu gõ và đổi Doc từ luồng 
 
 - **Thu hẹp:** quãng viết, cụm gõ và số đếm cần tín hiệu thao tác của editor, chuyển sang [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) (C1, B12-Q2/Q3). P-B12 **không ghi quãng và dòng đếm suy từ sự kiện lưu**; chỉ ghi phiên (sử dụng, viết) và khoảng chưa đo. Nghiệm thu 1 đọc là "phiên và khoảng chưa đo đúng, kể cả khi M8 tắt; không có quãng hay dòng đếm".
 - **Mở kho:** gửi `observe_recording_setting` cho mọi phạm vi đang tắt ghi ngay tại mốc mở kho (C2, Bàn giao P-C03; 17 §6.6 bất biến 3).
-- **Ranh giới đồng hồ và ngủ máy (C3, C03-1):** adapter gửi `tick` mỗi `[phien] nhip_quan_sat`; giữa hai tick liên tiếp, nếu `|ΔUTC − Δđơn điệu|` vượt `[phien] lech_ranh_gioi` thì gửi tín hiệu ranh giới (chốt phiên ở mốc quan sát hợp lệ cuối, phiên mới từ thao tác sau). Khoảng chưa đo vẫn tính theo đồng hồ đơn điệu như cũ.
+- **Ranh giới đồng hồ và ngủ máy (C3, C03-1):** adapter gửi `tick` mỗi `[phien] nhip_quan_sat`; giữa hai tick liên tiếp, nếu `|ΔUTC − Δđơn điệu|` vượt `[phien] lech_ranh_gioi` thì gửi tín hiệu ranh giới (khép phiên tại mốc hoạt động cuối đã biết, phiên mới từ hoạt động sau; mục này đã được thay ở khối vòng 2). Khoảng chưa đo vẫn tính theo đồng hồ đơn điệu như cũ.
 - **Doc dự phòng (C4):** khi điểm đã lưu gặp `notfound.archived` hoặc `notfound.object`, N3 tra Doc dự phòng ở khung chính trước khi trả rỗng, giữ mã lý do của điểm (A09-Q2); lỗi khác giữ nguyên.
 - **Phạm vi sửa (B12-Q6):** chấp nhận thêm ghi `local_panes` và `Editor::doc_scope` trong N3, `sample-commands.ts`, và khai `chrono` ở workspace.
 
@@ -21,10 +21,10 @@ Bộ ghi phiên (nhật ký) nhận tín hiệu gõ và đổi Doc từ luồng 
 - **C3, thiết kế lại (thay mục Ranh giới ở khối vòng 1):** đồng hồ đơn điệu của Windows (QPC) chạy cả lúc ngủ, nên chỉ so ΔUTC với Δđơn điệu không phát hiện được ngủ máy. Giữa hai tick liên tiếp, adapter gửi tín hiệu ranh giới khi:
   - (a) `|ΔUTC − Δđơn điệu|` > `[phien] lech_ranh_gioi` → lý do `clock_changed`;
   - (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi` (luồng tick không chạy: ngủ máy hoặc tiến trình bị treo) → lý do `sleep`.
-  Ranh giới chốt phiên ở mốc quan sát hợp lệ cuối, phiên mới mở từ hoạt động sau. Khoảng chưa đo vẫn tính theo đồng hồ đơn điệu. Máy quá tải làm tick trễ quá ngưỡng có thể tạo ranh giới thừa; chấp nhận trong khi tham số ở trạng thái thử. Đây cũng là câu trả lời B12-Q8.
+  Ranh giới khép phiên tại **mốc hoạt động cuối đã biết** (17 §6.6), phiên mới mở từ hoạt động sau; tick chỉ dùng để phát hiện ranh giới, không phải mốc hoạt động (sửa câu chữ 07/12 sau duyệt vòng 3: bản trước ghi nhầm "mốc quan sát hợp lệ cuối"). Khoảng chưa đo vẫn tính theo đồng hồ đơn điệu. Máy quá tải làm tick trễ quá ngưỡng có thể tạo ranh giới thừa; chấp nhận trong khi tham số ở trạng thái thử. Đây cũng là câu trả lời B12-Q8.
 - **C5:** lượt gửi lại cùng `op_id` không phải hoạt động mới; adapter nhớ `op_id` đã báo nhật ký và không báo lại.
 - **B12-Q9:** giữ cách adapter ghép các lệnh đọc có sẵn qua N2/N6 để lấy phạm vi tắt ghi (K7); lệnh đọc danh sách ở N6 chỉ làm khi đo thấy mở kho chậm.
-- **Vòng 3 là vòng cuối trước Dừng vá**, chỉ xét C3 và C5. Ca bắt buộc: ngủ Windows (ΔUTC = Δđơn điệu = 60.000 ms giữa hai tick → hai phiên sử dụng); chỉnh đồng hồ tới; gửi lại cùng `op_id` (cùng revision, mốc kết phiên không đổi).
+- **Vòng 3 là vòng cuối trước Dừng vá**, chỉ xét C3 và C5. Ca bắt buộc: ngủ Windows (ΔUTC = Δđơn điệu = 60.000 ms giữa hai tick → hai phiên sử dụng); chỉnh đồng hồ tới; có tick hợp lệ sau hoạt động cuối rồi ngủ → phiên cũ khép tại hoạt động cuối; gửi lại cùng `op_id` (cùng revision, mốc kết phiên không đổi).
 
 ## Đọc
 
