@@ -172,7 +172,7 @@ fn apply_events(
     let mut targets = BTreeSet::new();
     for event in events {
         match event.event_kind.as_str() {
-            "doc.created" | "doc.saved" => {
+            "doc.created" | "doc.saved" | "doc.main_changed" => {
                 targets.insert(event.context_id.zip(event.object_id).ok_or_else(|| {
                     AppError::new("internal.bug")
                         .with_detail(format!("{} has no search target", event.event_kind))
