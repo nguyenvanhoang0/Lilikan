@@ -1,7 +1,7 @@
 # Lilikan · Xử lý kết quả duyệt vòng 1, đợt 4
 
 - **Tạo lúc** 2026-12-06 21:00 (UTC+07:00)
-- **Ảnh hưởng đến** Duyệt vòng 1 của [PR #61](https://github.com/nguyenvanhoang0/Lilikan/pull/61) (P-A09, mục 3: 09 "Mở tài liệu và Viết tiếp", MHT-05, Hợp đồng giao tiếp §2), [PR #58](https://github.com/nguyenvanhoang0/Lilikan/pull/58), [#61](https://github.com/nguyenvanhoang0/Lilikan/pull/61), [#64](https://github.com/nguyenvanhoang0/Lilikan/pull/64) (mục 4: duyet-pr.md §7, 16 §3, danh mục `version.created`, phiếu P-A08), [PR #57](https://github.com/nguyenvanhoang0/Lilikan/pull/57) (P-A12), [#58](https://github.com/nguyenvanhoang0/Lilikan/pull/58) (P-B03, nháp), [#59](https://github.com/nguyenvanhoang0/Lilikan/pull/59) (P-B09), [#60](https://github.com/nguyenvanhoang0/Lilikan/pull/60) (P-C04): trả lời 6 câu hỏi. Sửa cùng PR: [duyet-pr.md](../quy-trinh/duyet-pr.md) §7 (không duyệt PR nháp), [17 §6.2](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (căn cước kho của N5, tắt tìm theo phạm vi), [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) XII (phím chữ ở bộ chọn có ô lọc, phạm vi bảo đảm của `foldVi`).
+- **Ảnh hưởng đến** [PR #69](https://github.com/nguyenvanhoang0/Lilikan/pull/69) (P-B05, mục 6: tách P-B10, phiếu P-A13, P-C09, `tham_so_mac_dinh.toml`), Duyệt vòng 1 của [PR #61](https://github.com/nguyenvanhoang0/Lilikan/pull/61) (P-A09, mục 3: 09 "Mở tài liệu và Viết tiếp", MHT-05, Hợp đồng giao tiếp §2), [PR #58](https://github.com/nguyenvanhoang0/Lilikan/pull/58), [#61](https://github.com/nguyenvanhoang0/Lilikan/pull/61), [#64](https://github.com/nguyenvanhoang0/Lilikan/pull/64) (mục 4: duyet-pr.md §7, 16 §3, danh mục `version.created`, phiếu P-A08), [PR #57](https://github.com/nguyenvanhoang0/Lilikan/pull/57) (P-A12), [#58](https://github.com/nguyenvanhoang0/Lilikan/pull/58) (P-B03, nháp), [#59](https://github.com/nguyenvanhoang0/Lilikan/pull/59) (P-B09), [#60](https://github.com/nguyenvanhoang0/Lilikan/pull/60) (P-C04): trả lời 6 câu hỏi. Sửa cùng PR: [duyet-pr.md](../quy-trinh/duyet-pr.md) §7 (không duyệt PR nháp), [17 §6.2](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (căn cước kho của N5, tắt tìm theo phạm vi), [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) XII (phím chữ ở bộ chọn có ô lọc, phạm vi bảo đảm của `foldVi`).
 - **Bản sửa của** Không có.
 
 **Đã chốt 06/12.** Chủ dự án đồng ý các đề xuất dưới đây; câu trả lời đã đăng trên từng PR.
@@ -64,3 +64,18 @@ Bốn lỗi Chặn. Hai lỗi nằm ở mép miền, chi phí sửa không tươ
 | A05 · `main_auto` theo cấu hình hiệu lực | Sửa cùng vòng: theo A05-Q2, đọc `ver.main_auto` hiệu lực khi lưu | — |
 | N5 bỏ qua `doc.main_changed` | Lỗi ở mã P-C04 đã gộp: phiếu mới [P-C08](../phieu/P-C08-tim-theo-ban-chinh.md) | K5 |
 | P-B03 · Dừng vá vòng 3 (R4, R5) | Không phải lỗi thiết kế: bản sửa chưa áp quyết định cỡ trang và mới áp vùng bấm cho thanh Gọn. Ghi hai bất biến của vỏ ở Tổng hợp quyết định XII; vòng 4 sửa theo bất biến. Vòng 4 còn Chặn thì gộp phần đạt, tách phần còn lại sang phiếu nhỏ | K3 |
+
+## 6. P-B05 dừng ở nửa phiếu: tách phiếu và trả lời B05-Q1 đến Q8 (07/12)
+
+Phiên đầu của P-B05 ([PR #69](https://github.com/nguyenvanhoang0/Lilikan/pull/69), nháp) dừng vì ngữ cảnh sau khi xong adapter Tauri và vòng tự lưu; phần giao diện chưa làm. Phiếu ghép adapter Rust, vòng lưu và bốn màn giao diện là quá to cho một phiên. Tách: P-B05 giữ adapter và vòng tự lưu (sửa phiếu trên nhánh #69); phần giao diện B05-R1 đến R4 và hai ca Người kiểm sang [P-B10](../phieu/P-B10-noi-giao-dien-luong-viet.md), thêm `app/src/app/` vào phạm vi.
+
+| Câu | Quyết định | K |
+|---|---|---|
+| B05-Q1 · thư mục bản làm việc | Mỗi kho một thư mục con `app_local_data_dir/vaults/<vault_id>/`; `diagnostics.sqlite3` theo máy ở gốc. Kiểu IPC của `vault_open` bỏ `workspace_directory`, adapter tự điền (như `EdDocSaveReq`) | K7 |
+| B05-Q2 · sức chứa hàng đợi chẩn đoán | `[chan_doan] hang_doi_chan_doan = 8` trong `tham_so_mac_dinh.toml` | K8 |
+| B05-Q3 · chẩn đoán luôn bật, chỉ `cold` | Chấp nhận cho v0 (dữ liệu cục bộ). `warm`, `after_sleep` để sau | K1 |
+| B05-Q4 · tham số `[luu]` chưa có ở TS | Phiếu [P-C09](../phieu/P-C09-sinh-tham-so-ts.md) sinh `params.ts`; tới lúc đó giữ hằng tạm có chú thích dẫn nguồn | K5 |
+| B05-Q5 · `lib_chapter_list` thiếu `doc_id` | Phiếu [P-A13](../phieu/P-A13-chuong-tra-doc-id.md), trước P-B10 | K5 |
+| B05-Q6 · kiểu `samples/` đòi trường lõi không có | Trang Thư viện gõ kiểu theo giao diện đọc hẹp ở `features/library`; không bịa giá trị | K1 |
+| B05-Q7 · `workspace_key` | Nhãn cửa sổ, v0 là `main` | — |
+| B05-Q8 · lỗi IPC thành `internal.bug` rồi gửi lại | Gửi lại cùng `op_id` tối đa `[luu] gui_lai_toi_da = 3` lần, sau đó dừng vòng lưu, giữ chữ, báo lỗi; tránh vòng gửi lại vô hạn khi lõi lỗi thật | K1, K8 |
