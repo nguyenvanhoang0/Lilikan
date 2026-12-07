@@ -21,8 +21,8 @@ Tiến trình bị ngắt ở bất kỳ bước nào khi adapter tạo bản l�
 ## Bất biến (bắt buộc)
 
 1. **Ghi trước, đổi tên sau.** Không lần đổi tên hay dời thư mục bản làm việc nào xảy ra khi mục `pending` chưa ghi bền `vault_id` của đích, ở cả đường tạo lẫn đường phục hồi. Đường phục hồi đọc được `vault_id` từ thư mục tạm thì ghi `vault_id` vào `pending` (thay sổ nguyên tử) trước khi đổi tên.
-2. **Xóa `pending` sau cùng.** `pending` chỉ bị xóa trong cùng lần thay sổ chốt mục đã công bố; mọi trạng thái đĩa giữa hai lần thay sổ đều tiếp tục được từ `pending`.
-3. **Phục hồi không phải là mở.** Chốt mục khi phục hồi không tăng `open_seq` và không đổi mục "mở gần nhất". Chỉ lượt mở trả `opened` mới tăng `open_seq`.
+2. **Xóa `pending` sau cùng.** Với bản đã dựng đủ, `pending` chỉ bị xóa trong cùng lần thay sổ chốt mục đã công bố; bản tạm dựng chưa đủ thì được bỏ `pending` và dọn thư mục tạm (MHT-05 (a); sửa 07/12 sau duyệt vòng 1 #80); mọi trạng thái đĩa giữa hai lần thay sổ đều tiếp tục được từ `pending`.
+3. **Phục hồi không phải là mở.** Chốt mục khi phục hồi không tăng `open_seq` và không đổi mục "mở gần nhất". Chỉ lượt mở đã giữ phiên thành công mới tăng `open_seq`, và ghi sau bước giữ phiên; bị ngắt sau khi ghi thì coi như kho đã mở. Không đòi việc ghi sổ và việc trả `opened` cho giao diện xảy ra nguyên tử (làm rõ 07/12 sau duyệt vòng 1 #80). Kho chưa từng mở có `last_opened_utc_ms = null`.
 4. **Một kho, một bản làm việc.** Sau mọi chuỗi ngắt trong bảng ca, mỗi thư mục kho có đúng một bản làm việc trong `vaults/`; không còn thư mục tạm mồ côi sau lần lấy khóa sổ kế tiếp.
 
 Được phép bỏ hẳn bước đổi tên (thư mục bản làm việc đặt tên cố định ngay từ đầu, ghi sổ là bước công bố duy nhất) nếu giữ được bốn bất biến; khi đó ghi lựa chọn và lý do vào Bàn giao.

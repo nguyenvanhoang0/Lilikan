@@ -39,8 +39,8 @@ Không ghi bảng trực tiếp; mọi ghi đi qua lệnh lõi.
 - [ ] B05-R3: khởi động gọi `vault_open` rồi `ed_resume_get(space)`; có điểm thì vào Studio, không thì vào Thư viện
 - [ ] B05-R4: báo `first_window`, `library_ready`, `resume_editable` và mẫu SD-02 qua `cfg_diag_mark`
 - [ ] Nhịp lưu đọc từ tham số sinh (P-C09), bỏ hằng tạm
-- [ ] Nối bộ ghi phiên (nhật ký, 17 §6.6, Bàn giao P-C03): tín hiệu gõ và đổi Doc; cờ ghi là giá trị hiệu lực theo từng đích do N6 trả; vòng đời theo mở, đóng kho; ca tắt M8 vẫn ghi (chuyển từ Miền hỗ trợ P-B05, duyệt #69 vòng 1)
-- [ ] Lưu trạng thái khung `local_panes` theo Bàn giao P-A09 và quyết định A09-Q2, giữ đường dự phòng Viết tiếp (duyệt #69 vòng 1)
+- [ ] ~~Nối bộ ghi phiên~~ → chuyển [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) (07/12, B10-Q1). Mô tả cũ: (nhật ký, 17 §6.6, Bàn giao P-C03): tín hiệu gõ và đổi Doc; cờ ghi là giá trị hiệu lực theo từng đích do N6 trả; vòng đời theo mở, đóng kho; ca tắt M8 vẫn ghi (chuyển từ Miền hỗ trợ P-B05, duyệt #69 vòng 1)
+- [ ] ~~Lưu trạng thái khung~~ → chuyển P-B12 (07/12, B10-Q2). Mô tả cũ: `local_panes` theo Bàn giao P-A09 và quyết định A09-Q2, giữ đường dự phòng Viết tiếp (duyệt #69 vòng 1)
 
 ## Nghiệm thu
 
@@ -49,6 +49,10 @@ Không ghi bảng trực tiếp; mọi ghi đi qua lệnh lõi.
 - [ ] **Người kiểm:** tắt tiến trình bằng Task Manager giữa lúc gõ, mở lại chỉ mất phần chưa qua nhịp lưu
 - [ ] SD-02, HP-01 có dòng đúng trong `diagnostics.sqlite3` sau một vòng mở, viết, đóng, mở lại
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Bất biến kết phiên (07/12, sau duyệt vòng 1 #81)
+
+Theo 17 §5.2, khối "Bất biến kết phiên". Bảng ca bắt buộc: {đổi Chương, rời trang, đóng cửa sổ} × {lưu thành công, lỗi có thể thử, IPC chậm} × {gõ trong lúc chốt}, cùng các ca C3–C5, C7 của duyệt vòng 1.
 
 ## Không làm
 

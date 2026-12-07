@@ -249,6 +249,13 @@ Lõi Rust là bên cấp quyền sửa của mỗi không gian sáng tác. Tối
 
 Một tiến trình app giữ quyền ghi cho một kho. Dùng hàng ghi tuần tự, khóa ngoại bật trên từng kết nối SQLite và retry có giới hạn. Đề xuất WAL cục bộ với `synchronous=FULL` cho kết nối ghi nghiệp vụ. Chọn bản SQLite đi kèm đã sửa WAL-reset và hỗ trợ công cụ lập chỉ mục được chọn. Đo lại trên Windows trước phát hành. [SQLite WAL](https://sqlite.org/wal.html) · [Khóa ngoại SQLite](https://sqlite.org/foreignkeys.html) · [PRAGMA synchronous](https://sqlite.org/pragma.html#pragma_synchronous)
 
+**Bất biến kết phiên (07/12, sau duyệt vòng 1 P-B10, PR #81).** Đổi Chương, rời trang và đóng cửa sổ đi qua **một cổng kết phiên**:
+1. Khóa vùng viết (không nhận chữ mới), lấy vị trí con trỏ, chốt `session_end` và chờ kết quả. Chỉ sau kết quả thành công mới mở Doc mới ở khung chính hoặc hủy cửa sổ.
+2. Lưu lỗi, kể cả lỗi có thể thử (`retry = true`): hủy thao tác đang làm, mở lại vùng viết, giữ phần đang sửa và hiện lỗi theo `loi.toml`. Khi đóng cửa sổ mà lưu vẫn lỗi, lần yêu cầu đóng kế tiếp hiện hộp xác nhận đóng và bỏ phần chưa lưu, để tác giả không bị kẹt.
+3. Vị trí ghi vào điểm Viết tiếp lấy cùng lúc với bản nội dung gửi lưu, để nội dung, revision và vị trí thuộc cùng một revision (09, quyết định 06/12).
+4. Điểm Viết tiếp cấp Doc ghi khi kết phiên; điểm cấp không gian chỉ ghi khi phiên có ít nhất một lần sửa đã ghi bền (09, "Viết tiếp ở cấp không gian").
+5. Trước khi hủy cửa sổ: lượt ghi điểm chưa có kết quả thì gửi lại cùng `op_id` (tối đa `[luu] gui_lai_toi_da`); mẫu SD-02 của lượt mở đang chờ được chốt (có thể `first_useful_ms = null`). Lúc khởi động, đọc điểm lỗi thì hiện lỗi kèm thử lại; chỉ khi đọc thành công với `point = null` mới về Thư viện.
+
 **Quyết định 05/12 về editor (sau duyệt P-B04, PR #28).** Editor báo nội dung cho bên lưu khi IME đã chốt, không gửi chuỗi đang tổ hợp. Đổi ngôn ngữ giao diện hoặc thiết lập thì cập nhật trên đối tượng editor đang mở, không dựng lại. Schema nút chi tiết do editor công bố là hợp đồng của `noi_dung.schema.json`; đổi tên hay cấp nút qua PR TL. Editor giữ `attrs.id` của đoạn khi nạp lại và sinh ID cho đoạn mới. Backspace và Delete cạnh dấu phân cảnh theo thiết lập `ed.scene_break_backspace` (mặc định chọn trước rồi xóa). Khi dấu phân cảnh đang chọn và không có đoạn chữ kề, editor tạo một đoạn trống để nhận chữ; đó là một thay đổi cấu trúc riêng, được báo như sửa thường. Hủy IME sau đó để lại đoạn trống là chấp nhận được (hoàn tác được); điều bị cấm vẫn là gửi chuỗi đang tổ hợp (làm rõ sau duyệt vòng 3 P-B04).
 
 ### 5.3. Cách lưu và giới hạn lịch sử
