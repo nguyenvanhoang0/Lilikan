@@ -58,6 +58,10 @@
 | [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | P-B10 | xong | claude (nguyenvanhoang0) |
 | [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | P-B12 | xong | claude (nguyenvanhoang0) |
 | [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | P-B14 | xong | claude (nguyenvanhoang0) |
+| [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) | Giao diện sập không làm kẹt cửa sổ và kho | B | 4 | M | P-B10, P-B13 | cho | — |
+| [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) | Mở Lilikan lần hai đưa cửa sổ đang mở lên trước | B | 4 | S | P-B16 | cho | — |
+| [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md) | Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt | B | 4 | S | P-B10 | san_sang | — |
+| [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | P-C05, P-A10 | cho | — |
 
 ## Có thể bắt đầu ngay
 
