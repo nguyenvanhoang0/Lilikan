@@ -24,9 +24,15 @@ Mốc neo của miền đồng hồ (17 §6.6 bất biến 10) chỉ do tick c�
 - Trong miền: MHT-01 đến MHT-06; IPC chậm theo P-B14; worker bận quá hạn nhịp; đổi đồng hồ, múi giờ, ngủ theo MHT-04.
 - Khi P-B15 gộp, miền tạm thời của R4-01 (17 §6.6 bất biến 10, MHT-04) hết hiệu lực; PR đóng phiếu đánh dấu hết hiệu lực ở hai chỗ đó.
 
+## Quyết định 08/12 sau duyệt vòng 2 (PR #98)
+
+- C1–C4 đã sửa. **C5** (mở kho chậm làm tick đầu bị tính là ngủ) sửa theo 17 §6.6 bất biến 11 (d): phép thử ngủ đo giữa hai tick liên tiếp, tick đầu so với lúc bắt đầu nhịp sau `Opened`. Ca bắt buộc: `Opened` tới sau 5.100 ms, hoạt động ở +5.200, +9.000, +10.200 ms, đóng ở +11.100 ms → một phiên sử dụng kết `closed`.
+- **C6 không phải lỗi:** `src-tauri/src/journal.rs` là tệp gốc của mô-đun `journal/`; phạm vi sửa ghi thiếu, đã bổ sung dưới đây.
+- **Vòng 3 là vòng cuối trước Dừng vá**, chỉ xét C5.
+
 ## Phạm vi sửa
 
-`src-tauri/src/journal/`, `src-tauri/src/tests/`
+`src-tauri/src/journal/`, `src-tauri/src/tests/`, `src-tauri/src/journal.rs` (tệp gốc của mô-đun `journal/`, bổ sung 08/12)
 
 ## Bất biến (bắt buộc)
 
