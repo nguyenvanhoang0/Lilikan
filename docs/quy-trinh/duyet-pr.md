@@ -104,6 +104,8 @@ Lượt làm đầu (trước vòng duyệt 1) được thêm thư viện mới 
 
 ### Các vòng
 
+Trước mỗi vòng, kể cả vòng 1: kiểm điều kiện bằng `python3 tools/check_phieu_doc.py --gate duyet-1|duyet-2 <mã-phiếu> <số PR>` trên nhánh của PR (08/12, [mục lục theo bước](muc-luc-doc-theo-buoc.md) Bước 0). Còn điều kiện DỪNG thì không đọc tài liệu, không viết báo cáo, không tính vòng.
+
 1. **Vòng 1** duyệt đủ danh sách, báo mọi lỗi một lần, mỗi lỗi ghi mức. Câu hỏi về đặc tả hoặc miền ghi riêng ở mục **Câu hỏi cho chủ dự án**, để chủ dự án trả lời song song lúc người làm sửa, không chờ vòng 3.
 2. **Từ vòng 2**: kiểm các lỗi Chặn của vòng trước đã sửa chưa, và chỉ xem phần đã đổi (`git diff <commit đã duyệt>..HEAD`). Không nêu góp ý mới về mã không đổi, trừ lỗi Chặn có bằng chứng.
 3. **Người làm phản biện được**: không đồng ý thì trả lời kèm lý do; hai bên giữ ý thì chủ dự án chốt, quyết định ghi vào tài liệu sở hữu hành vi để không hỏi lại.
