@@ -831,7 +831,7 @@ fn rows(conn: &rusqlite::Connection, sql: &str) -> Vec<String> {
 }
 
 /// Kết quả ghi bền của ca R4-01: số đếm theo ngày, lý do kết các phiên viết và ảnh chụp các bảng nhật ký (bỏ
-/// khóa sinh ngẫu nhiên).
+/// khóa sinh ngẫu nhiên: `session_id`, `usage_session_id`, `item_no`).
 struct LateBatchOutcome {
     days: Vec<(String, i64)>,
     writing_reasons: Vec<Option<String>>,
@@ -907,10 +907,11 @@ fn late_batch_after_a_time_zone_change(doc: DocId, tick_first: bool) -> LateBatc
         "SELECT span_no, start_utc_ms, end_utc_ms, measured_ms, tz_offset_min, area_code,
                 activity_code, doc_id
          FROM act_spans ORDER BY start_utc_ms, span_no",
-        "SELECT s.started_utc_ms, c.batch_seq, c.item_no, c.day, c.txn_kind, c.added, c.removed,
+        // `item_no` đánh theo thứ tự `session_id` sinh ngẫu nhiên trong một lô, nên bỏ như `session_id`.
+        "SELECT s.started_utc_ms, c.batch_seq, c.day, c.txn_kind, c.added, c.removed,
                 c.rule_version, c.doc_id, c.version_id
          FROM act_counts c JOIN act_sessions s USING (session_id)
-         ORDER BY s.started_utc_ms, c.batch_seq, c.item_no",
+         ORDER BY s.started_utc_ms, c.batch_seq, c.day, c.txn_kind",
         "SELECT * FROM act_daily_totals ORDER BY day, scope_kind, scope_id",
         "SELECT start_utc_ms, end_utc_ms FROM act_unmeasured ORDER BY start_utc_ms",
     ]
