@@ -4,7 +4,7 @@
 
 use std::{
     sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use lilikan_core::{
@@ -82,6 +82,9 @@ struct Worker<'a> {
     /// tín hiệu từ lệnh, kể cả mốc nhận của lô dấu, lấy mốc ở luồng khác và có thể vào kênh sau một nhịp có mốc
     /// muộn hơn (17 §6.6 bất biến 10, R4-01 của #93, phiếu P-B15).
     last: Option<Observation>,
+    /// Mốc đơn điệu của nhịp trước, hoặc lúc bắt đầu nhịp (xử lý `Opened`) khi chưa có nhịp: phép thử ngủ đo
+    /// giữa hai nhịp liên tiếp, nhịp đầu so với lúc bắt đầu nhịp, không so với mốc mở kho (bất biến 11 (d), C5).
+    beat_ms: Option<i64>,
     /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
     recording_enabled: bool,
     /// Dấu, hoạt động, nhịp, đổi Doc và ranh giới chưa phát, xếp theo mốc đơn điệu (cùng mốc thì theo thứ tự đến). Dấu
@@ -260,8 +263,9 @@ impl Worker<'_> {
     /// (17 §6.6 bất biến 10, phiếu P-B15). Luồng tạo một nhịp mỗi `[phien] nhip_quan_sat`, kể cả khi tín hiệu
     /// đến dày (`run`), nên giữa hai nhịp liên tiếp có:
     /// (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi`: đồng hồ hệ thống đổi, lý do `clock_changed`;
-    /// (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến
-    /// trình bị treo; QPC của Windows chạy cả lúc ngủ nên (a) không thấy), lý do `sleep`;
+    /// (b) `Δđơn điệu` từ nhịp trước (nhịp đầu: từ lúc bắt đầu nhịp, bất biến 11 (d)) > `nhip_quan_sat +
+    /// lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến trình bị treo; QPC của Windows chạy cả lúc
+    /// ngủ nên (a) không thấy), lý do `sleep`;
     /// (c) độ lệch múi giờ đổi: lý do `clock_changed` (bất biến 10, R3-01).
     /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
     /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
@@ -277,7 +281,11 @@ impl Worker<'_> {
         };
         let utc = now.utc_ms.saturating_sub(previous.utc_ms);
         let monotonic = now.monotonic_ms.saturating_sub(previous.monotonic_ms);
-        let boundary = if monotonic > self.timing.tick_gap_ms() {
+        let beat = now
+            .monotonic_ms
+            .saturating_sub(self.beat_ms.unwrap_or(previous.monotonic_ms));
+        self.beat_ms = Some(now.monotonic_ms);
+        let boundary = if beat > self.timing.tick_gap_ms() {
             Some(SessionBoundary::Sleep)
         } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms
             || now.tz_offset_min != previous.tz_offset_min
@@ -296,7 +304,8 @@ impl Worker<'_> {
 /// Nguồn tín hiệu và thời gian của luồng nhật ký: kênh và đồng hồ thật khi chạy; bộ thử thay bằng lịch điều
 /// khiển được để dựng ca luồng bận quá hạn nhịp khi tín hiệu đã nằm sẵn trong kênh (17 §6.6 bất biến 11).
 pub(crate) trait Pace {
-    /// Mốc đơn điệu hiện tại (ms), để tính hạn nhịp.
+    /// Mốc đơn điệu hiện tại (ms), cùng đồng hồ với `Observation::monotonic_ms`: hạn nhịp và lúc bắt đầu nhịp so
+    /// được với mốc của nhịp (bất biến 11 (d)).
     fn now_ms(&mut self) -> i64;
     /// Tín hiệu kế, chờ tối đa `timeout` (`None`: chờ tới khi có tín hiệu hoặc kênh đóng).
     fn next(&mut self, timeout: Option<Duration>) -> Result<Signal, RecvTimeoutError>;
@@ -310,12 +319,11 @@ pub(crate) trait Pace {
 struct Channel<'a> {
     receiver: &'a Receiver<Signal>,
     clock: Clock,
-    origin: Instant,
 }
 
 impl Pace for Channel<'_> {
     fn now_ms(&mut self) -> i64 {
-        i64::try_from(self.origin.elapsed().as_millis()).unwrap_or(i64::MAX)
+        self.clock.monotonic_ms()
     }
 
     fn next(&mut self, timeout: Option<Duration>) -> Result<Signal, RecvTimeoutError> {
@@ -338,11 +346,7 @@ impl Pace for Channel<'_> {
 }
 
 pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing) {
-    let mut channel = Channel {
-        receiver,
-        clock,
-        origin: Instant::now(),
-    };
+    let mut channel = Channel { receiver, clock };
     run_with(vault, &mut channel, timing);
 }
 
@@ -355,6 +359,7 @@ pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
         recorder,
         timing,
         last: None,
+        beat_ms: None,
         recording_enabled: true,
         held: Vec::new(),
         floor: None,
@@ -380,7 +385,9 @@ pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
                     return;
                 }
                 if opens && next_tick.is_none() {
-                    next_tick = pace.now_ms().checked_add(wait_ms);
+                    let start = pace.now_ms();
+                    worker.beat_ms = Some(start);
+                    next_tick = start.checked_add(wait_ms);
                 }
             }
             Err(RecvTimeoutError::Timeout) => {

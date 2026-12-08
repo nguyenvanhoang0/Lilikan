@@ -445,6 +445,11 @@ impl Clock {
         }
     }
 
+    /// Mốc đơn điệu hiện tại (ms từ gốc của đồng hồ), như `monotonic_ms` của `observe`.
+    pub(crate) fn monotonic_ms(&self) -> i64 {
+        i64::try_from(self.origin.elapsed().as_millis()).unwrap_or(i64::MAX)
+    }
+
     pub(crate) fn observe(&self, recording_enabled: bool) -> Result<Observation, AppError> {
         let monotonic_ms = i64::try_from(self.origin.elapsed().as_millis())
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
