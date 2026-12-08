@@ -15,7 +15,7 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 
 - Đọc phiếu, đổi trạng thái thành `dang_lam` và ghi tên tài khoản (commit đầu của nhánh).
 - Kiểm phiếu cần có trước đã `xong`. Chưa xong thì dừng, báo `bi_chan`.
-- Đọc đúng các mục phiếu chỉ tới và [chỉ đường](chi-duong.md) của phần mình.
+- **Đọc theo Mục lục đọc của phiếu** (08/12): chạy `python3 tools/check_phieu_doc.py --print <mã-phiếu>`. Lệnh in đúng N mục, mỗi mục là một phần của tệp (mục, khối, dòng bảng), không phải cả tệp. Đọc đủ N/N mục trước khi sửa; không mở cả tệp tài liệu chỉ để tìm. Cần thêm một phần ngoài mục lục thì ghi phần đó và lý do vào Bàn giao. Ghi "Đã đọc N/N" vào Bàn giao.
 - **Phiếu UI/UX** (quyết định 08/12): phiếu có dấu **UI/UX** ở dòng đầu, hoặc có Phạm vi sửa chạm màn hình, thành phần, token, chữ giao diện hay tương tác của tác giả (`app/src/app/`, `app/src/lib/ui/`, `app/src/lib/features/`, phần hiển thị của `app/src/lib/editor/`).
   - Chỉ nhận khi tài khoản là **Claude mở được canvas gốc** «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42). Không mở được thì dừng, không nhận phiếu, báo chủ dự án.
   - **Canvas là chuẩn** về bố cục, kích thước, chữ, màu, trạng thái và tương tác. Đọc bảng trên canvas (bản hiện hành), không chỉ bản sao `docs/thiet-ke/`; hai bên khác nhau thì theo canvas và ghi chỗ khác vào Bàn giao. Các bảng trong canvas khác nhau thì theo A0 và A1.2 như `docs/thiet-ke/README.md`. Canvas trái đặc tả hiện hành về dữ liệu hay hành vi thì ghi câu hỏi cho chủ dự án, không tự chọn.
@@ -52,7 +52,7 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 
 ## 5. Bàn giao
 
-- Điền mục Bàn giao của phiếu: commit, lệnh kiểm và kết quả, phần còn mở (có mã), phiếu kế.
+- Điền mục Bàn giao của phiếu: "Đã đọc N/N" (kèm phần đọc thêm ngoài mục lục nếu có), commit, lệnh kiểm và kết quả, phần còn mở (có mã), phiếu kế.
 - Đổi trạng thái `cho_duyet`, mở PR vào `main` theo mẫu. Một PR một phiếu.
 - Không gộp PR của chính mình. Không đẩy thẳng `main`.
 

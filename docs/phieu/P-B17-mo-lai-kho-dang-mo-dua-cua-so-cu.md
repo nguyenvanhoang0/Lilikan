@@ -3,15 +3,21 @@
 - **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md); chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
 
+## Mục lục đọc
+
+**5 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B17`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | Mở tài liệu và Viết tiếp | 260–281 | 701 |
+| 2 | `docs/phieu/P-A09-mo-kho-va-viet-tiep.md` | Hợp đồng | 22–25 | 66 |
+| 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Bàn giao › khối B05-R3. | 68–68 | 77 |
+| 4 | `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` | 2. Lệnh Tauri | 27–57 | 990 |
+| 5 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
+
 ## Mục tiêu
 
 Tác giả mở Lilikan khi một tiến trình Lilikan đang chạy thì thấy cửa sổ đang có được đưa lên trước, không có cửa sổ thứ hai chỉ để báo "Kho đang mở ở một cửa sổ Lilikan khác". Phát hiện khi người kiểm P-B10 trên Windows ngày 08/12 (lần chạy thứ hai chỉ có mốc `first_window`, màn Chưa mở kho với `vault.locked`).
-
-## Đọc
-
-- [09](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) "Mở tài liệu và Viết tiếp"
-- P-A09 mục Hợp đồng (`vault.locked`) và P-B10 mục Bàn giao (B05-R3, màn Chưa mở kho)
-- [Hợp đồng giao tiếp](../phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md) §2
 
 ## Phạm vi sửa
 

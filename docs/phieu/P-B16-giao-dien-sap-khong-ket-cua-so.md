@@ -3,6 +3,20 @@
 - **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md); chốt hai dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md)
 
+## Mục lục đọc
+
+**7 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B16`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 5.2. Vòng ghi và quyền sửa › khối Bất biến kết phiên | 252–259 | 527 |
+| 2 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 1 (07/12) | 83–112 | 727 |
+| 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 3 (07/12) | 137–161 | 372 |
+| 4 | `docs/phieu/P-B13-huy-dong-vo-hieu-yeu-cau-cho.md` | Bàn giao | 47–80 | 798 |
+| 5 | `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` | 2. Lệnh Tauri | 27–57 | 990 |
+| 6 | `app/src/lib/bridge/runtime.ts` | toàn tệp | 1–35 | 207 |
+| 7 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
+
 ## Mục tiêu
 
 Khi tiến trình WebView2 của Lilikan sập hoặc bị tắt, tác giả vẫn thoát được app và mở lại được kho, chỉ mất phần chưa qua nhịp lưu. Phát hiện khi người kiểm P-B10 trên Windows ngày 08/12: tắt nhóm "WebView2 Manager" trong Task Manager làm cửa sổ đen, bấm X không đóng, tiến trình chính vẫn giữ khóa kho nên lần mở sau báo `vault.locked`.
@@ -12,12 +26,6 @@ Khi tiến trình WebView2 của Lilikan sập hoặc bị tắt, tác giả v�
 - `app/src/lib/bridge/runtime.ts`: yêu cầu đóng chờ giao diện chốt phần đang sửa rồi mới hủy cửa sổ (17 §5.2, bất biến kết phiên). Giao diện đã chết thì không bao giờ trả lời, cửa sổ ở lại mãi.
 - `src-tauri/src/main.rs`: không nghe sự kiện tiến trình WebView2 lỗi, không có đường đóng dự phòng phía Rust.
 - Khóa kho (`fs2`, `n1_vault/storage/mod.rs`) đúng thiết kế: nhả khi tiến trình chính chết. Không sửa.
-
-## Đọc
-
-- [17](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) §5.2, khối "Bất biến kết phiên" (bất biến 2, 5, 7)
-- P-B10 mục Bàn giao (cổng kết phiên, `requestWindowClose`) và P-B13 (thế hệ yêu cầu đóng)
-- [Hợp đồng giao tiếp](../phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md) §2
 
 ## Phạm vi sửa
 
