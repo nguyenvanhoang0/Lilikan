@@ -41,7 +41,8 @@ function recordingCommands() {
   const saves = [];
   const points = [];
   const marks = [];
-  const fail = { save: [], point: [] };
+  const activity = [];
+  const fail = { save: [], point: [], activity: [] };
   const held = [];
   let holdNextSave = false;
   let revision = 0;
@@ -50,6 +51,7 @@ function recordingCommands() {
     saves,
     points,
     marks,
+    activity,
     fail,
     held,
     holdSave() {
@@ -78,6 +80,13 @@ function recordingCommands() {
       cfgDiagMark(req) {
         log.push("mark");
         marks.push(req.observation);
+        return Promise.resolve({ accepted: true });
+      },
+      cfgActivityMark(req) {
+        log.push("activity");
+        activity.push(req);
+        const error = fail.activity.shift();
+        if (error) return Promise.reject(error);
         return Promise.resolve({ accepted: true });
       },
     },
@@ -609,4 +618,34 @@ test("a point taken from the main pane is a fallback resume", async () => {
     marks.map((mark) => mark.result),
     ["fallback_doc"],
   );
+});
+
+// Nghiệm thu P-B14: dấu của lượt lưu thành công đi qua `cfg_activity_mark` kèm Doc và revision của lượt đó,
+// theo thứ tự, tuổi không âm; lượt chưa có kết quả gửi lại nguyên văn, cùng `op_id` (MHT-06).
+test("marks of a successful save are sent with its revision and resent unchanged", async () => {
+  const { log, activity, fail, commands } = recordingCommands();
+  const { writing } = open(commands);
+  fail.activity.push(busy);
+  const now = performance.now();
+  writing.change(content("Xin chào"), [
+    { kind: "typing", at: now - 1_000, added: 1, removed: 0 },
+    { kind: "typing", at: now, added: 1, removed: 0 },
+  ]);
+  assert.equal(await writing.end(), true);
+  for (let turn = 0; turn < 5; turn += 1) await tick();
+
+  assert.equal(log.filter((entry) => entry === "activity").length, 2);
+  assert.deepEqual(activity[1], activity[0]);
+  const [req] = activity;
+  assert.equal(req.doc_id, target.doc_id);
+  assert.equal(req.revision_id, "r1");
+  assert.deepEqual(
+    req.marks.map((mark) => [mark.kind, mark.added, mark.removed]),
+    [
+      ["typing", 1, 0],
+      ["typing", 1, 0],
+    ],
+  );
+  assert.ok(req.marks.every((mark) => mark.age_ms >= 0));
+  assert.ok(req.marks[0].age_ms >= req.marks[1].age_ms + 1_000);
 });

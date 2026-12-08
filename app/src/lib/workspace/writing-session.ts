@@ -12,8 +12,12 @@
 //      không nhận điều hướng, không mở phiên viết mới, vùng viết khóa; mọi việc chờ của bất biến 5 nằm trong đó.
 // Yêu cầu đóng có mã thế hệ (phiếu P-B13): hủy thao tác đóng làm mọi yêu cầu đang chờ mất hiệu lực, cửa sổ chỉ bị
 // hủy khi yêu cầu còn hiệu lực; hộp xác nhận đóng đang mở thì yêu cầu mới chỉ đưa focus về hộp.
+// Dấu thao tác của editor (phiếu P-B14) gửi qua `cfg_activity_mark` sau khi lượt lưu chứa chúng thành công.
+import type { EditMark } from "../editor/activity-marks";
 import { newOpId, type WritingCommands } from "../bridge/commands";
+import type { ActivityMark } from "../types/gen/ActivityMark";
 import type { AppError } from "../types/gen/AppError";
+import type { CfgActivityMarkReq } from "../types/gen/CfgActivityMarkReq";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
 import type { EdResumeSetReq } from "../types/gen/EdResumeSetReq";
@@ -38,7 +42,10 @@ export const WORKSPACE_KEY = "main";
 // Khung chính của cửa sổ `main`; cùng nhãn với khung chính trong bộ thử adapter P-B05.
 export const MAIN_PANE_ID = "main";
 
-type SessionCommands = Pick<WritingCommands, "edDocSave" | "edResumeSet">;
+type SessionCommands = Pick<
+  WritingCommands,
+  "edDocSave" | "edResumeSet" | "cfgActivityMark"
+>;
 
 export interface WritingSessionOptions {
   readonly commands: SessionCommands;
@@ -157,6 +164,8 @@ export class WritingSession {
   #revision: string;
   // Ghi điểm theo thứ tự lưu, để điểm sau cùng không bị lượt cũ đè.
   #resumeChain: Promise<void> = Promise.resolve();
+  // Gửi dấu lần lượt: lượt gửi lại cùng `op_id` xong trước khi lượt dấu kế của Doc đi (MHT-06).
+  #markChain: Promise<void> = Promise.resolve();
   // Phiên đã có lần sửa ghi bền: được ghi điểm cấp không gian.
   #durableEdit = false;
   #ending: Promise<boolean> | null = null;
@@ -173,6 +182,9 @@ export class WritingSession {
         this.#saved(revision, req.op_id);
         options.onSaved?.();
       },
+      onMarks: (revision, marks) => {
+        this.#sendMarks(revision, marks);
+      },
       onError: options.onError,
     });
   }
@@ -181,8 +193,8 @@ export class WritingSession {
     return this.#autosave.hasUnsaved;
   }
 
-  change(content: JsonValue): void {
-    this.#autosave.change(content);
+  change(content: JsonValue, marks: readonly EditMark[] = []): void {
+    this.#autosave.change(content, marks);
   }
 
   // Cổng kết phiên; gọi lại khi đang chốt trả cùng một Promise. `false`: lưu lỗi, phiên vẫn mở.
@@ -252,6 +264,27 @@ export class WritingSession {
     }
   }
 
+  // Dấu của một lượt lưu thành công, kèm `revision_id` của lượt đó. Tuổi tính lúc gửi lần đầu; lượt gửi lại
+  // giữ nguyên yêu cầu. Dấu là dữ liệu tiện ích: hết lượt gửi lại thì bỏ.
+  #sendMarks(revision: string, marks: readonly EditMark[]): void {
+    const sentAt = performance.now();
+    const req: CfgActivityMarkReq = {
+      op_id: newOpId(),
+      doc_id: this.#options.target.doc_id,
+      revision_id: revision,
+      marks: marks.map((mark): ActivityMark => ({
+        kind: mark.kind,
+        age_ms: Math.max(0, Math.round(sentAt - mark.at)),
+        added: mark.added,
+        removed: mark.removed,
+      })),
+    };
+    const { commands } = this.#options;
+    this.#markChain = this.#markChain.then(() =>
+      sendWithResends(() => commands.cfgActivityMark(req)),
+    );
+  }
+
   #recordResume(
     revision: string,
     caret: Caret | null,
@@ -283,15 +316,20 @@ export class WritingSession {
   }
 }
 
-// Ghi một điểm và chờ kết quả. Lượt chưa có kết quả (quá hạn, lỗi IPC, lỗi có thể thử) gửi lại nguyên văn, cùng
-// `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06). Hết lượt hoặc lỗi khác thì bỏ: điểm là dữ liệu tiện ích.
-async function setResumePoint(
+// Ghi một điểm và chờ kết quả (dữ liệu tiện ích, xem `sendWithResends`).
+function setResumePoint(
   commands: SessionCommands,
   req: EdResumeSetReq,
 ): Promise<void> {
+  return sendWithResends(() => commands.edResumeSet(req));
+}
+
+// Gửi một mutation tiện ích và chờ kết quả. Lượt chưa có kết quả (quá hạn, lỗi IPC, lỗi có thể thử) gửi lại
+// nguyên văn, cùng `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06). Hết lượt hoặc lỗi khác thì bỏ.
+async function sendWithResends(send: () => Promise<unknown>): Promise<void> {
   for (let resends = 0; ; resends += 1) {
     try {
-      const result = await withDeadline(commands.edResumeSet(req));
+      const result = await withDeadline(send());
       if (result !== TIMED_OUT) return;
     } catch (error) {
       if (!canResend(toAppError(error))) return;

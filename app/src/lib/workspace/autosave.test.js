@@ -354,3 +354,75 @@ test("heap does not grow with the number of saves", async () => {
     `heap grew ${Math.round((last - first) / 1024)} KiB`,
   );
 });
+
+// Dấu thao tác (phiếu P-B14). Mỗi dấu là một giao dịch đã chốt; `at` theo `performance.now`.
+const mark = (kind, at) => ({ kind, at, added: 1, removed: 0 });
+
+// Nghiệm thu P-B14: lượt lưu lỗi rồi thành công ở lượt sau → dấu được gửi đúng một lần, kèm `revision_id` của
+// lượt thành công.
+test("marks go out once, with the revision of the save that finally succeeds", async () => {
+  const { calls, save } = recordingSave([
+    new Error("ipc lost"),
+    { revision_id: "r1" },
+    { revision_id: "r2" },
+  ]);
+  const sent = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onMarks: (revision, marks) => sent.push({ revision, marks }),
+  });
+  autosave.change({ type: "doc", n: 1 }, [
+    mark("typing", 1),
+    mark("typing", 2),
+  ]);
+  await assert.rejects(autosave.flush("auto"));
+  assert.deepEqual(sent, []);
+  autosave.change({ type: "doc", n: 2 }, [mark("delete", 3)]);
+  assert.equal(await autosave.flush("auto"), "r2");
+  autosave.dispose();
+
+  assert.equal(calls.length, 3);
+  assert.deepEqual(sent, [
+    { revision: "r1", marks: [mark("typing", 1), mark("typing", 2)] },
+    { revision: "r2", marks: [mark("delete", 3)] },
+  ]);
+});
+
+// Lượt lỗi không gửi lại được: dấu quay về phần chưa lưu; tác giả bỏ phần chưa lưu thì không gửi dấu nào.
+test("marks of content the author discards are never sent", async () => {
+  const { calls, save } = recordingSave([appError("conflict.stale", false)]);
+  const sent = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onMarks: (revision, marks) => sent.push({ revision, marks }),
+  });
+  autosave.change({ type: "doc" }, [mark("typing", 1)]);
+  await assert.rejects(autosave.flush("auto"));
+  autosave.change({ type: "doc", n: 2 }, [mark("typing", 2)]);
+  autosave.dispose();
+  assert.equal(calls.length, 1);
+  assert.deepEqual(sent, []);
+});
+
+// Hợp đồng §2: lưu không đổi revision không gửi dấu.
+test("a save that keeps the revision sends no marks", async () => {
+  const { save } = recordingSave([{ revision_id: "r0" }]);
+  const sent = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onMarks: (revision, marks) => sent.push({ revision, marks }),
+  });
+  autosave.change({ type: "doc" }, [mark("typing", 1), mark("delete", 2)]);
+  assert.equal(await autosave.flush("auto"), "r0");
+  autosave.dispose();
+  assert.deepEqual(sent, []);
+});

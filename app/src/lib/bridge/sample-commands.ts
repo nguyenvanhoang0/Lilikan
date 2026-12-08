@@ -513,6 +513,8 @@ export function sampleCommands(
         state.diagnostics.push(req);
         return { accepted: true };
       }),
+    // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
+    cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
   };
   // Yêu cầu qua IPC thật được tuần tự hóa JSON; bản mẫu nhận bản sao giống vậy, không giữ tham chiếu của
   // giao diện (kể cả proxy trạng thái của Svelte).

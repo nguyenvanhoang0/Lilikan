@@ -12,6 +12,7 @@
     onPageHide,
     pageLanguage,
   } from "../lib/bridge/runtime";
+  import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import type {
     DocContent,
@@ -158,9 +159,9 @@
     }
   }
 
-  function changed(content: DocContent) {
+  function changed(content: DocContent, marks: EditMark[]) {
     if (session === null) return;
-    session.change(content);
+    session.change(content, marks);
     unsaved = true;
     resume?.measure.useful();
   }
