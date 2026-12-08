@@ -4,12 +4,14 @@
 use std::{thread, time::Duration};
 
 use lilikan_core::{
-    common::id::{DocId, OpId},
+    common::id::{DocId, OpId, StoryId},
     foundation::{
         n6_framework::configuration::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection, cfg_module_set,
         },
-        n6_framework::session_recorder::{Edit, Scope, SessionRecorder, TransactionKind},
+        n6_framework::session_recorder::{
+            Edit, RecordingScope, Scope, SessionRecorder, TransactionKind,
+        },
     },
 };
 use serde_json::{Value, json};
@@ -23,7 +25,7 @@ use super::{
 };
 use crate::{
     default_parameter,
-    journal::{Mark, Signal, place_mark},
+    journal::{Floor, Mark, Signal, place_mark},
     state::utc_now_ms,
 };
 
@@ -149,11 +151,14 @@ fn five_keys_a_second_apart_make_one_typing_burst() {
     let doc: DocId = serde_json::from_value(story.docs[0]["doc_id"].clone()).unwrap();
     let received = crate::journal::Clock::new().observe(true).unwrap();
     let received = shifted(received, 20_000, 20_000);
-    let mut floor = None;
+    let mut floor = Floor::default();
     let mut bursts = Vec::new();
     for age_ms in [11_000, 10_000, 9_000, 8_000, 7_000, 1_000, 0] {
         let now = place_mark(received, age_ms, floor);
-        floor = Some(now);
+        floor = Floor {
+            monotonic_ms: Some(now.monotonic_ms),
+            utc_ms: Some(now.utc_ms),
+        };
         bursts.push(recorder.record_edit(
             now,
             Edit {
@@ -318,5 +323,195 @@ fn marks_older_than_the_save_and_the_tick_keep_their_own_times() {
     assert_eq!(
         count(&conn, "SELECT MIN(start_utc_ms) FROM act_spans"),
         base.utc_ms
+    );
+}
+
+#[test]
+// Duyệt vòng 1 #93 C3 (MHT-06): adapter nhớ mọi `op_id` của lần mở kho. Thứ tự r1(op1) → r2(op2) → r1(op1)
+// không đếm lô r1 hai lần.
+fn resending_an_older_batch_after_a_newer_one_changes_nothing() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let story = app.create_story(1);
+    let target = &story.docs[0];
+    let opened = app.open_main(target)["revision_id"].clone();
+    let first = app.save_text(target, &opened, "Gió");
+    let second = app.save_text(target, &first, "Gió lại");
+    let typing = json!([{ "kind": "typing", "age_ms": 0, "added": 1, "removed": 0 }]);
+    let (op1, op2) = (op(), op());
+    for (op_id, revision) in [(&op1, &first), (&op2, &second), (&op1, &first)] {
+        assert_eq!(
+            app.mark(op_id, target, revision, typing.clone()),
+            json!({ "accepted": true })
+        );
+    }
+    app.state().close_vault();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(count(&conn, "SELECT SUM(added) FROM act_counts"), 2);
+}
+
+#[test]
+// Duyệt vòng 1 #93 B14-Q2: đích của lô lấy từ `revision_id`; revision không có trong lần mở kho, hoặc
+// thuộc Doc khác `doc_id` của lô, thì bỏ lô.
+fn marks_for_an_unknown_revision_are_dropped() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let story = app.create_story(2);
+    let target = &story.docs[0];
+    let opened = app.open_main(target)["revision_id"].clone();
+    app.save_text(target, &opened, "Gió lại về");
+    app.open_main(&story.docs[1]);
+    let typing = json!([{ "kind": "typing", "age_ms": 0, "added": 1, "removed": 0 }]);
+    let unknown = json!(uuid::Uuid::new_v4());
+    assert_eq!(
+        app.mark(&op(), target, &unknown, typing.clone()),
+        json!({ "accepted": false })
+    );
+    assert_eq!(
+        app.mark(&op(), &story.docs[1], &opened, typing),
+        json!({ "accepted": false })
+    );
+    app.state().close_vault();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_counts"), 0);
+}
+
+#[test]
+// Duyệt vòng 1 #93 C4 (MHT-04; 17 §6.6 bất biến 8): sau ranh giới `clock_changed`, dấu mới mang mốc của
+// miền đồng hồ mới; sàn UTC cũ không kẹp chúng.
+fn marks_after_the_clock_goes_back_keep_the_new_clock() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    let doc = DocId::new();
+    let typing = || Mark {
+        age_ms: 0,
+        edit: Edit {
+            doc,
+            scope: Scope::Standalone(doc),
+            version_id: None,
+            kind: TransactionKind::Typing,
+            added: 1,
+            removed: 0,
+        },
+    };
+    const HOUR: i64 = 3_600_000;
+    // Nhịp hợp lệ ở 4.500 ms; nhịp ở 9.500 ms thấy đồng hồ lùi một giờ; gõ ở 10.900 và 11.900 ms.
+    recorder.send(Signal::Tick {
+        now: shifted(base, 4_500, 4_500),
+    });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 9_500 - HOUR, 9_500),
+    });
+    recorder.send(Signal::Marks {
+        received: shifted(base, 12_000 - HOUR, 12_000),
+        marks: vec![
+            Mark {
+                age_ms: 1_100,
+                ..typing()
+            },
+            Mark {
+                age_ms: 100,
+                ..typing()
+            },
+        ],
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 13_000 - HOUR, 13_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(
+        count(&conn, "SELECT SUM(measured_ms) FROM act_spans"),
+        1_000
+    );
+    assert_eq!(
+        count(&conn, "SELECT MIN(start_utc_ms) FROM act_spans"),
+        base.utc_ms + 10_900 - HOUR
+    );
+}
+
+#[test]
+// Duyệt vòng 1 #93 C5 (17 §6.6 bất biến 8; khoảng chưa đo theo vòng đời kho): mở kho khi một phạm vi đang
+// tắt ghi rồi tiến trình bị ngắt sau một nhịp, không có tín hiệu đóng → khoảng chưa đo đã ghi bền.
+fn a_disabled_scope_at_open_is_durable_before_close() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    recorder.send(Signal::Opened {
+        now: base,
+        disabled: vec![RecordingScope::Story(StoryId::new())],
+    });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 5_000, 5_000),
+    });
+    // Ngắt kênh không có `Closed`: bỏ bộ ghi chỉ chờ luồng dừng.
+    drop(recorder);
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM act_unmeasured WHERE scope_kind = 'story'"
+        ),
+        1
+    );
+}
+
+#[test]
+// Duyệt vòng 1 #93, Nên sửa (ca kết hợp): hai lượt lưu ở hai Doc, lô dấu của Doc A tới chậm, sau khi khung chính
+// đã chuyển sang Doc B. Đổi Doc nằm trong cửa sổ sắp xếp (17 §6.6 bất biến 8) nên dấu của A vẫn mang mốc
+// theo tuổi, trước mốc đổi Doc, và mỗi Doc có quãng đúng khoảng giữa hai dấu của nó.
+fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let story = app.create_story(2);
+    let (first, second) = (&story.docs[0], &story.docs[1]);
+    let opened = app.open_main(first)["revision_id"].clone();
+    thread::sleep(Duration::from_millis(400));
+    let saved = app.save_text(first, &opened, "Gió lại về");
+    let reopened = app.open_main(second)["revision_id"].clone();
+    thread::sleep(Duration::from_millis(400));
+    // Lô của A tới sau khi mở B; tuổi đặt hai dấu trong khoảng A đang mở.
+    let typing = |ages: [u32; 2]| {
+        json!([
+            { "kind": "typing", "age_ms": ages[0], "added": 1, "removed": 0 },
+            { "kind": "typing", "age_ms": ages[1], "added": 1, "removed": 0 },
+        ])
+    };
+    assert_eq!(
+        app.mark(&op(), first, &saved, typing([700, 500])),
+        json!({ "accepted": true })
+    );
+    let saved_second = app.save_text(second, &reopened, "Mưa");
+    assert_eq!(
+        app.mark(&op(), second, &saved_second, typing([300, 200])),
+        json!({ "accepted": true })
+    );
+    app.state().close_vault();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let mut statement = conn
+        .prepare("SELECT doc_id, measured_ms FROM act_spans ORDER BY start_utc_ms")
+        .unwrap();
+    let spans: Vec<(Vec<u8>, i64)> = statement
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    let doc = |target: &Value| {
+        let doc_id: DocId = serde_json::from_value(target["doc_id"].clone()).unwrap();
+        doc_id.0.as_bytes().to_vec()
+    };
+    assert_eq!(spans, [(doc(first), 200), (doc(second), 100)]);
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM act_sessions WHERE session_kind = 'writing'"
+        ),
+        1
     );
 }
