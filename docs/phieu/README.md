@@ -57,7 +57,7 @@
 | [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | xong | claude (nguyenvanhoang0) |
 | [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | P-B10 | xong | claude (nguyenvanhoang0) |
 | [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | P-B12 | xong | claude (nguyenvanhoang0) |
-| [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | P-B14 | dang_lam | claude (nguyenvanhoang0) |
+| [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | P-B14 | cho_duyet | claude (nguyenvanhoang0) |
 
 ## Có thể bắt đầu ngay
 

@@ -1,6 +1,6 @@
 # P-B15 · Phát hiện ranh giới chỉ theo tick
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -47,9 +47,9 @@ Mốc neo của miền đồng hồ (17 §6.6 bất biến 10) chỉ do tick c�
 
 ## Nghiệm thu
 
-- [ ] Ca R4-01 (đúng mốc của lượt duyệt vòng 4 #93): ngày 15/12 và 14/12 mỗi ngày 2 tiếng; chỉ một lần đổi múi giờ tại tick +6.800 ms
-- [ ] Cùng dữ liệu, đảo thứ tự nhận giữa tick và lô A: kết quả SQLite giống hệt
-- [ ] Bảng ca 10 ô của bất biến 10 và các ca hồi quy của P-B14 vẫn đạt
+- [x] Ca R4-01 (đúng mốc của lượt duyệt vòng 4 #93): ngày 15/12 và 14/12 mỗi ngày 2 tiếng; chỉ một lần đổi múi giờ tại tick +6.800 ms
+- [x] Cùng dữ liệu, đảo thứ tự nhận giữa tick và lô A: kết quả SQLite giống hệt
+- [x] Bảng ca 10 ô của bất biến 10 và các ca hồi quy của P-B14 vẫn đạt
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -58,4 +58,28 @@ Không đổi hợp đồng `cfg_activity_mark`, quy tắc đếm, cửa sổ s�
 
 ## Bàn giao
 
-(chưa có)
+**Commit** (nhánh `lam/P-B15-ranh-gioi-theo-tick`): `a6be6df` nhận phiếu; `f3a5b1a` ca R4-01 và ca đảo thứ tự (đỏ); `a0f447f` sửa phát hiện ranh giới; `1f9b695` ảnh chụp SQLite bỏ `item_no`; commit bàn giao này.
+
+**Đã làm** (`src-tauri/src/journal/worker.rs`)
+- Chỉ `Signal::Tick` chạy `check_boundary` và thay `last`; mốc mở kho chỉ mở mốc neo đầu khi chưa có nhịp nào. Hoạt động, đổi Doc, đóng kho và mốc nhận của lô dấu chỉ lấy giờ lịch từ mốc neo (bất biến 1). Nhịp do chính luồng tạo theo thứ tự đơn điệu, nên `anchors` tăng ngặt và `calendar` tìm trên danh sách có thứ tự (bất biến 2).
+- Vòng lặp `run` tính hạn nhịp kế từ nhịp trước (không từ tín hiệu cuối); nhịp đã tới hạn chạy trước tín hiệu đang chờ trong kênh. Cần vì trước đây mọi tín hiệu thay được nhịp: khi chỉ nhịp phát hiện, tín hiệu dày hơn `nhip_quan_sat` (lưu khi gõ liên tục, `tu_luu_lang` 1,5 s) sẽ hoãn nhịp và sinh ranh giới `sleep` giả.
+
+**Bộ thử** (`src-tauri/src/tests/`)
+- `a_late_batch_after_a_time_zone_tick_keeps_its_own_day` (R4-01, đúng mốc của người duyệt) và `receive_order_of_a_tick_and_a_batch_does_not_change_the_journal` (so ảnh chụp `act_sessions`, `act_spans`, `act_counts`, `act_daily_totals`, `act_unmeasured`, bỏ khóa sinh ngẫu nhiên).
+- Đỏ trên mã P-B14 (`f3a5b1a`): `cargo test -q -p lilikan late_batch` → `left: [("2026-12-15", 4)]`, `right: [("2026-12-14", 2), ("2026-12-15", 2)]`; `cargo test -q -p lilikan receive_order` → ảnh chụp khác ở phiên, quãng, dòng đếm và tổng ngày (lượt nhịp-trước ghi cả bốn tiếng vào 15/12 và có thêm lần chốt `clock_changed`). Xanh từ `a0f447f`.
+- `dense_signals_do_not_delay_the_tick` (nhịp thật 250 ms, tín hiệu mỗi 100 ms trong 2,5 s): đỏ khi chỉ đổi phát hiện mà giữ vòng lặp cũ (`[Some("sleep")]`), xanh với vòng lặp mới; chạy lại 4 lần đều xanh.
+- Ca B2 `a_forward_clock_change_between_two_signals_splits_the_session` (#86 C3) dựa vào hoạt động phát hiện ranh giới; đã thêm một nhịp giữa hai hoạt động, kết quả mong đợi giữ nguyên.
+- Thêm helper `standalone_journal_with` (nhịp và mốc mở kho cho trước) trong `tests/journal.rs`.
+
+**Kiểm đã chạy** (Linux, cục bộ): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 58/58, `lilikan-core` 321/321); `kiem_tra.py` 1872/0; `kiem_hop_dong.py` 212/0; `check_boundaries.py` 159/0; `check_generated_ts.py` khớp; `app/`: `pnpm run check` 0 lỗi, `lint` đạt, `format:check` đạt. CI: xem dòng cuối.
+
+**Câu hỏi cho chủ dự án**
+1. Miền tạm thời của R4-01 ở `docs/quy-trinh/mien-ho-tro.md` (ghi chú 08/12 của MHT-04) và câu "Miền tạm thời…" cuối 17 §6.6 bất biến 10 ghi "cho tới khi P-B15 gộp". Hai tệp ngoài phạm vi sửa nên phiếu không xóa; cần một PR làn TL (hoặc chủ dự án) đánh dấu hết hiệu lực khi gộp.
+2. Vòng lặp nhịp theo hạn (mục Đã làm) là thay đổi cần thiết để bất biến 1 không làm hỏng phát hiện ngủ máy, không phải cơ chế mới; xin xác nhận nằm trong phiếu.
+3. Ca B2 của #86 đổi đầu vào (thêm nhịp). Theo 17 §6.6 bất biến 10, đổi đồng hồ giữa hai tín hiệu mà chưa có nhịp thì tín hiệu sau lấy giờ lịch theo mốc neo cũ cho tới nhịp kế (sai lệch tối đa một `nhip_quan_sat`, đã công bố). Chọn cách hẹp nhất: không phát hiện ở tín hiệu.
+4. Mốc mở kho tới worker sau nhịp đầu (đọc phạm vi tắt ghi lâu hơn `nhip_quan_sat`, ca rất hiếm): mốc mở không mở mốc neo, nhịp đầu đã mở. Chọn cách hẹp nhất, không thêm xử lý.
+5. `act_counts.item_no` trong một lô đánh theo thứ tự `BTreeMap` mà khóa đầu là `session_id` sinh ngẫu nhiên (N6, `lilikan-core`), nên đổi giữa hai lượt chạy kể cả khi cùng thứ tự nhận. Ca "giống hệt" bỏ `item_no` như `session_id`. Nếu cần `item_no` tất định thì là việc của N6, ngoài phạm vi phiếu này.
+
+**Phiếu kế**: không có (phiếu không mở khóa phiếu nào).
+
+**Hạn mức đã dùng**: không biết.
