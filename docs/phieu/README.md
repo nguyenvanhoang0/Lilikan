@@ -92,6 +92,12 @@ Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duy
 
 Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần giao diện sang P-B10. Thêm P-A13 (`doc_id` ở danh sách Chương), P-C09 (sinh tham số sang TS), cả hai bắt đầu ngay.
 
+Trạng thái 08/12 sáng: 37/38 phiếu `xong`, không còn PR mở; CI main 5/5 (`ae1bc52`). Đóng thêm từ 07/12 chiều: P-B11 (#80), P-B10 (#81), P-B13 (#87), P-B12 (#86). Luồng viết bước 4 (Thư viện → viết → tự lưu → đóng → Viết tiếp) chạy đủ trên main.
+Còn lại:
+- **P-B14** (`cho`, cần chốt hợp đồng tín hiệu thao tác editor): phiên viết, quãng viết, cụm gõ, số đếm của nhật ký.
+- **Người kiểm trên Windows** của P-B10, chạy trên main: tạo Truyện, Chương, gõ, đóng rồi mở lại vào đúng chỗ; dừng tiến trình giữa lúc gõ rồi mở lại; kiểm dòng SD-02 và HP-01 trong `diagnostics.sqlite3`.
+- **Phiếu dọn TL**: gom các mục Nên sửa còn để lại ở bình luận quyết định của các PR #69, #71, #73, #74, #80, #81, #86, #87 (chưa tạo).
+
 Tách 07/12 đêm (sau duyệt vòng 1 PR #86): quãng viết và số đếm theo thao tác editor từ P-B12 sang P-B14 (cần chốt hợp đồng); thêm `[phien] nhip_quan_sat`, `lech_ranh_gioi`.
 
 Tách 07/12 đêm (sau duyệt vòng 4 PR #81): R4-01 (hủy đóng không vô hiệu yêu cầu đóng đang chờ) sang P-B13; gộp P-B10 (#81). Mở khóa P-B12, P-B13 (sẵn sàng).
