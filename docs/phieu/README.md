@@ -56,7 +56,7 @@
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
 | [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | xong | claude (nguyenvanhoang0) |
 | [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | P-B10 | xong | claude (nguyenvanhoang0) |
-| [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | P-B12 | cho | — |
+| [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | P-B12 | san_sang | — |
 
 ## Có thể bắt đầu ngay
 
@@ -94,7 +94,7 @@ Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần g
 
 Trạng thái 08/12 sáng: 37/38 phiếu `xong`, không còn PR mở; CI main 5/5 (`ae1bc52`). Đóng thêm từ 07/12 chiều: P-B11 (#80), P-B10 (#81), P-B13 (#87), P-B12 (#86). Luồng viết bước 4 (Thư viện → viết → tự lưu → đóng → Viết tiếp) chạy đủ trên main.
 Còn lại:
-- **P-B14** (`cho`, cần chốt hợp đồng tín hiệu thao tác editor): phiên viết, quãng viết, cụm gõ, số đếm của nhật ký.
+- **P-B14** (`san_sang` từ 08/12: hợp đồng `cfg_activity_mark` và quy tắc đếm bản 1 đã chốt): phiên viết, quãng viết, cụm gõ, số đếm của nhật ký.
 - **Người kiểm trên Windows** của P-B10, chạy trên main: tạo Truyện, Chương, gõ, đóng rồi mở lại vào đúng chỗ; dừng tiến trình giữa lúc gõ rồi mở lại; kiểm dòng SD-02 và HP-01 trong `diagnostics.sqlite3`.
 - **Phiếu dọn TL**: gom các mục Nên sửa còn để lại ở bình luận quyết định của các PR #69, #71, #73, #74, #80, #81, #86, #87 (chưa tạo).
 
