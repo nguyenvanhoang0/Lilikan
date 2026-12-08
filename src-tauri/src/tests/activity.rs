@@ -1,7 +1,10 @@
 //! Bộ thử lệnh `cfg_activity_mark`: dấu thao tác editor thành phiên viết, quãng, cụm gõ và dòng đếm
 //! của nhật ký (phiếu P-B14; Hợp đồng giao tiếp §2; 17 §6.6 bất biến 1–7).
 
-use std::{thread, time::Duration};
+use std::{
+    thread,
+    time::{Duration, Instant},
+};
 
 use lilikan_core::{
     common::id::{DocId, OpId, StoryId},
@@ -273,8 +276,7 @@ fn no_marks_leave_no_count_rows() {
 // khoảng giữa hai dấu, không có ranh giới đồng hồ giả.
 fn marks_older_than_the_save_and_the_tick_keep_their_own_times() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     let doc = DocId::new();
     let edit = |kind, added| Edit {
         doc,
@@ -380,8 +382,7 @@ fn marks_for_an_unknown_revision_are_dropped() {
 // miền đồng hồ mới; sàn UTC cũ không kẹp chúng.
 fn marks_after_the_clock_goes_back_keep_the_new_clock() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     let doc = DocId::new();
     let typing = || Mark {
         age_ms: 0,
@@ -436,8 +437,7 @@ fn marks_after_the_clock_goes_back_keep_the_new_clock() {
 // tắt ghi rồi tiến trình bị ngắt sau một nhịp, không có tín hiệu đóng → khoảng chưa đo đã ghi bền.
 fn a_disabled_scope_at_open_is_durable_before_close() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     recorder.send(Signal::Opened {
         now: base,
         disabled: vec![RecordingScope::Story(StoryId::new())],
@@ -468,19 +468,28 @@ fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
     let story = app.create_story(2);
     let (first, second) = (&story.docs[0], &story.docs[1]);
     let opened = app.open_main(first)["revision_id"].clone();
-    thread::sleep(Duration::from_millis(400));
+    // Hai lần gõ ở A, ghi mốc thật của từng lần; tuổi tính từ các mốc này lúc gửi, như `performance.now` của
+    // giao diện, nên dấu luôn rơi trong khoảng A đang mở dù máy bận.
+    thread::sleep(Duration::from_millis(100));
+    let first_key = Instant::now();
+    thread::sleep(Duration::from_millis(200));
+    let second_key = Instant::now();
+    thread::sleep(Duration::from_millis(100));
     let saved = app.save_text(first, &opened, "Gió lại về");
     let reopened = app.open_main(second)["revision_id"].clone();
     thread::sleep(Duration::from_millis(400));
-    // Lô của A tới sau khi mở B; tuổi đặt hai dấu trong khoảng A đang mở.
     let typing = |ages: [u32; 2]| {
         json!([
             { "kind": "typing", "age_ms": ages[0], "added": 1, "removed": 0 },
             { "kind": "typing", "age_ms": ages[1], "added": 1, "removed": 0 },
         ])
     };
+    // Lô của A tới sau khi mở B.
+    let sent = Instant::now();
+    let age = |key: Instant| u32::try_from((sent - key).as_millis()).unwrap();
+    let ages = [age(first_key), age(second_key)];
     assert_eq!(
-        app.mark(&op(), first, &saved, typing([700, 500])),
+        app.mark(&op(), first, &saved, typing(ages)),
         json!({ "accepted": true })
     );
     let saved_second = app.save_text(second, &reopened, "Mưa");
@@ -503,7 +512,8 @@ fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
         let doc_id: DocId = serde_json::from_value(target["doc_id"].clone()).unwrap();
         doc_id.0.as_bytes().to_vec()
     };
-    assert_eq!(spans, [(doc(first), 200), (doc(second), 100)]);
+    let measured_first = i64::from(ages[0] - ages[1]);
+    assert_eq!(spans, [(doc(first), measured_first), (doc(second), 100)]);
     assert_eq!(
         count(
             &conn,
@@ -533,8 +543,7 @@ fn typing_mark(doc: DocId, age_ms: u32) -> Mark {
 // `sleep`, nhưng mọi ranh giới đặt lại sàn UTC: dấu sau khi thức mang mốc của miền đồng hồ mới.
 fn marks_after_waking_with_the_clock_back_keep_the_new_clock() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     let doc = DocId::new();
     const HOUR: i64 = 3_600_000;
     recorder.send(Signal::Tick {
@@ -569,8 +578,7 @@ fn marks_after_waking_with_the_clock_back_keep_the_new_clock() {
 // tích cực nào nối qua ranh giới, số đếm vẫn đủ.
 fn a_batch_across_a_sleep_boundary_makes_no_span_over_it() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     let doc = DocId::new();
     recorder.send(Signal::Tick {
         now: shifted(base, 500, 500),
@@ -613,8 +621,7 @@ fn a_batch_across_a_sleep_boundary_makes_no_span_over_it() {
 // mang mốc thật; khoảng chưa đo vẫn được ghi.
 fn late_marks_keep_their_times_after_switching_to_a_disabled_doc() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     let doc = DocId::new();
     recorder.send(Signal::DocOpened {
         now: Observation {
@@ -648,4 +655,155 @@ fn late_marks_keep_their_times_after_switching_to_a_disabled_doc() {
         ),
         1
     );
+}
+
+/// Một kiểu đổi đồng hồ của bảng ca chung (17 §6.6 bất biến 10).
+#[derive(Clone, Copy, Debug)]
+enum ClockChange {
+    UtcForward,
+    UtcBack,
+    Sleep,
+    SleepWithUtcBack,
+    TimeZoneOnly,
+}
+
+impl ClockChange {
+    /// Mốc đơn điệu của nhịp phát hiện (ms từ gốc), độ nhảy UTC và độ lệch múi giờ mới (phút).
+    fn detection(self) -> (i64, i64, i32) {
+        const HOUR: i64 = 3_600_000;
+        match self {
+            Self::UtcForward => (1_500, 24 * HOUR, 0),
+            Self::UtcBack => (1_500, -HOUR, 0),
+            Self::Sleep => (10_500, 0, 0),
+            Self::SleepWithUtcBack => (10_500, -HOUR, 0),
+            Self::TimeZoneOnly => (1_500, 0, -60),
+        }
+    }
+}
+
+// Ngày địa phương `YYYY-MM-DD` của một mốc UTC với độ lệch cho trước, như `act_counts.day`.
+fn local_day(utc_ms: i64, tz_offset_min: i32) -> String {
+    chrono::DateTime::from_timestamp_millis(utc_ms + i64::from(tz_offset_min) * 60_000)
+        .unwrap()
+        .date_naive()
+        .to_string()
+}
+
+// Chạy một ô của bảng ca: gốc 2026-12-15 00:00:04 UTC, độ lệch +00:00; nhịp ở +500 ms; nhịp phát hiện thay đổi;
+// lô nhận sau nhịp phát hiện 1.500 ms. Lô một phía: hai dấu sau ranh giới (+500, +1.000 ms sau nhịp phát hiện);
+// lô hai phía: một dấu ở +1.000 ms (trước) và một dấu 500 ms sau nhịp phát hiện. Kiểm số đếm theo ngày địa phương
+// lúc thao tác, quãng và mốc đầu quãng.
+fn clock_case(change: ClockChange, two_sided: bool) {
+    const ORIGIN_UTC: i64 = 1_797_292_804_000;
+    let case = format!("{change:?}, two_sided = {two_sided}");
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
+    let (detected, jump, tz) = change.detection();
+    let before = |ms: i64| Observation {
+        utc_ms: ORIGIN_UTC + ms,
+        tz_offset_min: 0,
+        monotonic_ms: base.monotonic_ms + ms,
+        recording_enabled: true,
+    };
+    let after = |ms: i64| Observation {
+        utc_ms: ORIGIN_UTC + ms + jump,
+        tz_offset_min: tz,
+        monotonic_ms: base.monotonic_ms + ms,
+        recording_enabled: true,
+    };
+    let doc = DocId::new();
+    let received = detected + 1_500;
+    let marks: Vec<i64> = if two_sided {
+        vec![1_000, detected + 500]
+    } else {
+        vec![detected + 500, detected + 1_000]
+    };
+    recorder.send(Signal::Tick { now: before(500) });
+    recorder.send(Signal::Tick {
+        now: after(detected),
+    });
+    recorder.send(Signal::Marks {
+        received: after(received),
+        marks: marks
+            .iter()
+            .map(|&ms| typing_mark(doc, u32::try_from(received - ms).unwrap()))
+            .collect(),
+    });
+    recorder.send(Signal::Closed {
+        now: after(received + 1_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let days: Vec<(String, i64)> = conn
+        .prepare("SELECT day, SUM(added) FROM act_counts GROUP BY day ORDER BY day")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    let at = |ms: i64| {
+        if ms < detected { before(ms) } else { after(ms) }
+    };
+    let mut expected: Vec<(String, i64)> = Vec::new();
+    for &ms in &marks {
+        let day = local_day(at(ms).utc_ms, at(ms).tz_offset_min);
+        match expected.iter_mut().find(|(known, _)| *known == day) {
+            Some((_, added)) => *added += 1,
+            None => expected.push((day, 1)),
+        }
+    }
+    expected.sort();
+    assert_eq!(days, expected, "{case}: counts by local day");
+    let spans: Vec<(i64, i64)> = conn
+        .prepare("SELECT start_utc_ms, measured_ms FROM act_spans")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    if two_sided {
+        assert_eq!(spans, [], "{case}: no span across the boundary");
+    } else {
+        assert_eq!(
+            spans,
+            [(at(detected + 500).utc_ms, 500)],
+            "{case}: one span on the new clock"
+        );
+    }
+}
+
+#[test]
+// Bảng ca chung của 17 §6.6 bất biến 10 (Dừng vá vòng 3 #93): đổi UTC tới.
+fn clock_domains_utc_forward() {
+    clock_case(ClockChange::UtcForward, false);
+    clock_case(ClockChange::UtcForward, true);
+}
+
+#[test]
+// Bảng ca chung, bất biến 10: đổi UTC lùi.
+fn clock_domains_utc_back() {
+    clock_case(ClockChange::UtcBack, false);
+    clock_case(ClockChange::UtcBack, true);
+}
+
+#[test]
+// Bảng ca chung, bất biến 10: ngủ máy.
+fn clock_domains_sleep() {
+    clock_case(ClockChange::Sleep, false);
+    clock_case(ClockChange::Sleep, true);
+}
+
+#[test]
+// Bảng ca chung, bất biến 10: ngủ máy kèm đổi UTC.
+fn clock_domains_sleep_with_utc_back() {
+    clock_case(ClockChange::SleepWithUtcBack, false);
+    clock_case(ClockChange::SleepWithUtcBack, true);
+}
+
+#[test]
+// Bảng ca chung, bất biến 10, ca R3-01 của duyệt vòng 3: đổi riêng múi giờ, UTC và đơn điệu vẫn chạy đều.
+fn clock_domains_time_zone_only() {
+    clock_case(ClockChange::TimeZoneOnly, false);
+    clock_case(ClockChange::TimeZoneOnly, true);
 }

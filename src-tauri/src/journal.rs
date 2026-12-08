@@ -154,6 +154,18 @@ impl Journal {
         clock: Clock,
         timing: Timing,
     ) -> Option<Self> {
+        Self::start_at(editor, vault, clock, timing, clock.observe(true).ok())
+    }
+
+    /// Như `start`, với mốc mở kho cho trước (`None`: không báo mốc mở). Mốc mở là mốc neo đầu của miền đồng hồ
+    /// (17 §6.6 bất biến 10); bộ thử dùng chính mốc này làm gốc để giờ lịch suy ra không lệch phần lẻ mili giây.
+    pub(crate) fn start_at(
+        editor: &Editor,
+        vault: &Vault,
+        clock: Clock,
+        timing: Timing,
+        opened: Option<Observation>,
+    ) -> Option<Self> {
         if vault.is_read_only() {
             return None;
         }
@@ -171,7 +183,7 @@ impl Journal {
             marked: Mutex::new(HashSet::new()),
             revisions: Mutex::new(HashMap::new()),
         };
-        if let Ok(now) = clock.observe(true) {
+        if let Some(now) = opened {
             let disabled = disabled_scopes(editor, vault).unwrap_or_default();
             journal.send(Signal::Opened { now, disabled });
         }

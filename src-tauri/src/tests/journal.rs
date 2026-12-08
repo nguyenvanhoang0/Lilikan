@@ -292,8 +292,9 @@ fn reopening_with_recording_off_starts_a_new_gap_before_any_doc_opens() {
 }
 
 // Bộ ghi riêng trên kho vừa mở. Luồng chờ rất lâu trước khi tự tạo tick, để chỉ các mốc của bộ thử
-// được xử lý; ngưỡng ranh giới vẫn theo tham số sinh.
-pub(super) fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
+// được xử lý; ngưỡng ranh giới vẫn theo tham số sinh. Trả kèm mốc mở kho: đó là mốc neo đầu (17 §6.6 bất biến
+// 10), nên các mốc bộ thử dựng từ nó có giờ lịch đúng tới mili giây.
+pub(super) fn standalone_journal(root: &Path) -> (Journal, Observation, Value) {
     let (app, vault_id) = start(root);
     let vault = app.state().session().unwrap().vault.clone();
     app.state().close_vault();
@@ -304,8 +305,9 @@ pub(super) fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
         ..Timing::from_defaults().unwrap()
     };
     let editor = Editor::new(vault.clone());
-    let journal = Journal::start(&editor, &vault, clock, timing).unwrap();
-    (journal, clock, vault_id)
+    let opened = clock.observe(true).unwrap();
+    let journal = Journal::start_at(&editor, &vault, clock, timing, Some(opened)).unwrap();
+    (journal, opened, vault_id)
 }
 
 pub(super) fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {
@@ -350,10 +352,9 @@ fn tick_gap_limit_ms() -> i64 {
 // B1: hoạt động, tick, hoạt động cách nhau đúng ngưỡng (không vượt) vẫn là một phiên.
 fn observations_within_both_thresholds_keep_one_session() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     let limit = tick_gap_limit_ms();
     let skew = Timing::from_defaults().unwrap().boundary_ms;
-    let base = clock.observe(true).unwrap();
     recorder.send(Signal::Activity { now: base });
     recorder.send(Signal::Tick {
         now: shifted(base, limit + skew, limit),
@@ -377,8 +378,7 @@ fn observations_within_both_thresholds_keep_one_session() {
 // phiên ở mốc quan sát hợp lệ cuối và mở phiên mới từ thao tác sau.
 fn a_forward_clock_change_between_two_signals_splits_the_session() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     recorder.send(Signal::Activity { now: base });
     recorder.send(Signal::Activity {
         now: shifted(base, 3_601_000, 1_000),
@@ -404,8 +404,7 @@ fn a_forward_clock_change_between_two_signals_splits_the_session() {
 // trước và sau khi ngủ thuộc hai phiên sử dụng, phiên trước khép ở mốc hợp lệ cuối với lý do `sleep`.
 fn a_windows_sleep_without_intermediate_ticks_splits_the_session() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     recorder.send(Signal::Activity { now: base });
     recorder.send(Signal::Tick {
         now: shifted(base, 60_000, 60_000),
@@ -440,8 +439,7 @@ fn a_windows_sleep_without_intermediate_ticks_splits_the_session() {
 // 2 giờ; nhịp quan sát nhận ranh giới theo độ lệch hai đồng hồ, thao tác sau mở phiên mới.
 fn a_utc_jump_over_a_paused_monotonic_clock_splits_the_session() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(true).unwrap();
+    let (recorder, base, vault_id) = standalone_journal(root.path());
     recorder.send(Signal::Activity { now: base });
     recorder.send(Signal::Tick {
         now: shifted(base, 7_200_000, 5_000),
@@ -469,8 +467,11 @@ fn a_utc_jump_over_a_paused_monotonic_clock_splits_the_session() {
 // hồ đơn điệu (17 §6.6, MHT-04).
 fn a_sleep_boundary_keeps_the_unmeasured_gap_on_the_monotonic_clock() {
     let root = tempfile::tempdir().unwrap();
-    let (recorder, clock, vault_id) = standalone_journal(root.path());
-    let base = clock.observe(false).unwrap();
+    let (recorder, opened, vault_id) = standalone_journal(root.path());
+    let base = Observation {
+        recording_enabled: false,
+        ..opened
+    };
     let scope = RecordingScope::Story(StoryId(Uuid::new_v4()));
     recorder.send(Signal::Opened {
         now: base,
@@ -522,8 +523,11 @@ fn resending_the_same_save_keeps_the_usage_session_end() {
     let sessions = usage_sessions(&conn);
     assert_eq!(sessions.len(), 1);
     let ended = sessions[0].1.unwrap();
+    // Giờ lịch suy từ mốc neo (17 §6.6 bất biến 10) lệch UTC thật dưới `lech_ranh_gioi`; lượt gửi lại đến sau
+    // `cho_ket_qua_toi_da`, xa hơn nhiều.
+    let skew = Timing::from_defaults().unwrap().boundary_ms;
     assert!(
-        ended <= first_returned,
+        ended <= first_returned + skew,
         "usage session ended {} ms after the first save returned",
         ended - first_returned
     );
