@@ -32,6 +32,11 @@ Nhật ký (17 §6.6) xác định phiên viết, đo viết tích cực, cụm 
 - **Hoàn tác cấu trúc:** hoàn tác/làm lại chỉ gỡ hay chèn dấu phân cảnh, đổi kiểu khối thì không cho dấu (bất biến 9).
 - **Vòng 3 là vòng cuối trước Dừng vá**, chỉ xét C4b, R2-01 và ca cho Q6, bất biến 9. Làm luôn mục Nên sửa (gửi lại cùng mã khi đồng hồ đã tiến: chỉ `age_ms` tăng).
 
+## Quyết định 08/12 sau duyệt vòng 3 (PR #93, Dừng vá)
+
+- C4b, R2-01 đã sửa. R3-01 (đổi múi giờ giữa lượt lưu) là vòng thứ ba lộ thêm một kiểu đổi đồng hồ; hướng: thiết kế lại phần quy mốc theo **miền đồng hồ** (17 §6.6 bất biến 10): mốc neo `(đơn điệu, UTC, độ lệch)` mở tại tick phát hiện thay đổi; dấu lấy giờ lịch từ mốc neo của nó; mỗi mốc neo là một ranh giới.
+- **Vòng 4** chỉ xét bất biến 10 và bảng ca chung (10 ô); các ca đã đạt giữ làm hồi quy. Còn Chặn trong phần quy mốc thì chủ dự án thu hẹp miền (K1) theo đúng kiểu đổi đồng hồ còn lỗi và gộp.
+
 ## Phạm vi sửa
 
 - `crates/lilikan-core/src/foundation/n6_framework/session_recorder/` (chỉ thêm kiểu `CfgActivityMarkReq`, `CfgActivityMarkRes`, dấu và ánh xạ `txn_kind`; không đổi quy tắc ghi)
