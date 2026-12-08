@@ -21,7 +21,7 @@ Repo này giữ cả mã nguồn và tài liệu phát triển. Tài liệu nghi
 | `docs/phat-trien/sqlite/` | **DDL v0** (nguồn chính cho bảng, cột, chủ sở hữu), danh mục mã, tham số mặc định, bộ bỏ dấu, bộ kiểm |
 | `docs/phat-trien/hop-dong/` | Lệnh Tauri, mã lỗi, hợp đồng đọc Wiki/Timeline/Lịch kèm JSON Schema và bản giả |
 | `docs/hien-hanh/` | Đặc tả sản phẩm hiện hành (09 mô-đun, 10–11 dữ liệu, 15 kế hoạch, 16 điều hướng, 17 lưu trữ) |
-| `docs/thiet-ke/` | Bộ chuyển giao thiết kế: HTML gốc các bảng canvas, mục lục, quyết định giao diện |
+| `docs/thiet-ke/` | Bản sao bộ thiết kế từ canvas gốc (HTML các bảng, mục lục, quyết định giao diện); canvas mới là chuẩn |
 | `docs/quy-trinh/`, `docs/phieu/` | Quy trình làm việc và phiếu việc |
 | `SO_HUU.toml` | Thư mục nào thuộc phần nào, làn nào |
 | `tools/` | Công cụ kiểm và sinh mã (`check_*.py` tự chạy trong CI) |
@@ -34,7 +34,7 @@ Repo này giữ cả mã nguồn và tài liệu phát triển. Tài liệu nghi
 - **Không tự đặt mã, số, tên.** Mã loại, sự kiện, thiết lập, quy tắc: `danh_muc_ma.toml`. Số (nhịp lưu, giữ lịch sử, lô): `tham_so_mac_dinh.toml`. Mã lỗi: `hop-dong/loi.toml`. Tên lệnh: `hop-dong/lenh_nen_v0.toml`.
 - **Lệnh Tauri** tên `<tiền tố>_<đối tượng>_<việc>`, một `Req` một `Res`, trả `Result<Res, AppError>`; mutation có `op_id`; sửa Doc có `expected_rev`.
 - **Tìm kiếm tiếng Việt** dùng đúng `bo_dau.py` phiên bản 1 (ca chuẩn `bo_dau_mau.json`).
-- **Giao diện** theo `docs/thiet-ke/`. Nhóm lựa chọn đơn trên 3 mục dùng dropdown; vùng dạng canvas kéo được hai chiều.
+- **Giao diện** theo canvas gốc «Lilikan · Thiết kế UI/UX» (artifact Claude, https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42): canvas là **chuẩn**, `docs/thiet-ke/` chỉ là bản sao để tra và có thể cũ. **Phiếu UI/UX chỉ do tài khoản Claude mở được canvas gốc nhận làm** (và duyệt); tài khoản khác không nhận (`docs/quy-trinh/phien-code.md` §1). Nhóm lựa chọn đơn trên 3 mục dùng dropdown; vùng dạng canvas kéo được hai chiều.
 - **Chỉ sửa thư mục của làn trong phiếu.** Cần chạm chỗ khác: ghi lý do trong PR.
 - **Mã viết tiếng Anh, chú thích viết tiếng Việt.** Định danh, tên tệp mã, chuỗi chẩn đoán: tiếng Anh. Chữ hiện cho tác giả qua khóa dịch `t()`. Không `unwrap`/`expect`/`panic` ngoài bộ thử (lint chặn). Chi tiết và bảng từ: `docs/quy-trinh/quy-uoc-ma.md`.
 

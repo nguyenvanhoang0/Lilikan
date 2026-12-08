@@ -40,7 +40,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 - [ ] Ca nghiệm thu của phiếu có bộ thử tương ứng và chạy.
 - [ ] Lỗi có đường hiện cho tác giả (loi.toml `hien`), không nuốt lỗi.
-- [ ] Giao diện: ảnh chụp các trạng thái; theo `docs/thiet-ke`; bàn phím đi được, đóng hộp thoại trả focus.
+- [ ] Giao diện: ảnh chụp các trạng thái đặt cạnh bảng **canvas gốc** (chuẩn, quyết định 08/12; `docs/thiet-ke` chỉ là bản sao); lệch canvas không có lý do trong Bàn giao là lỗi có căn cứ; bàn phím đi được, đóng hộp thoại trả focus. Phiếu UI/UX do tài khoản Claude mở được canvas duyệt; người duyệt không mở được thì ghi **Duyệt hạn chế** cho phần hình.
 - [ ] Mô-đun: ba bộ thử (một mình, phụ thuộc tắt, kết hợp).
 
 ## 6. Bàn giao

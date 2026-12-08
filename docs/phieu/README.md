@@ -95,6 +95,8 @@ Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần g
 
 Tách 08/12 (sau duyệt vòng 4 PR #93): R4-01 (mốc neo mở theo thứ tự nhận) sang P-B15; miền tạm thời ở MHT-04 và 17 §6.6 bất biến 10. Gộp P-B14 (#93); P-B15 gộp (#98), miền tạm thời của R4-01 hết hiệu lực.
 
+**Phiếu UI/UX (quyết định 08/12):** mọi phiếu có phần giao diện (màn hình, thành phần, token, chữ giao diện, tương tác) ghi dấu **UI/UX** ở dòng đầu, chỉ do tài khoản Claude mở được canvas gốc «Lilikan · Thiết kế UI/UX» nhận làm và duyệt, và lấy canvas làm chuẩn ([phien-code](../quy-trinh/phien-code.md) §1). Các phiếu UI đã xong (P-B02, P-B03, P-B06, P-B07, P-B10) chưa đối chiếu canvas; chủ dự án đang thiết kế lại một số phần trước khi mở phiếu khớp thiết kế.
+
 Trạng thái 08/12 sáng: 37/38 phiếu `xong`, không còn PR mở; CI main 5/5 (`ae1bc52`). Đóng thêm từ 07/12 chiều: P-B11 (#80), P-B10 (#81), P-B13 (#87), P-B12 (#86). Luồng viết bước 4 (Thư viện → viết → tự lưu → đóng → Viết tiếp) chạy đủ trên main.
 Còn lại:
 - **P-B14** (`san_sang` từ 08/12: hợp đồng `cfg_activity_mark` và quy tắc đếm bản 1 đã chốt): phiên viết, quãng viết, cụm gõ, số đếm của nhật ký.
