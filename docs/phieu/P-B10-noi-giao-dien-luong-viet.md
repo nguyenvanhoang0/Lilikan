@@ -45,9 +45,9 @@ Không ghi bảng trực tiếp; mọi ghi đi qua lệnh lõi.
 ## Nghiệm thu
 
 - [x] Bộ thử Playwright với adapter mẫu: tạo Truyện, Chương, gõ, chờ nhịp lưu, tải lại trang, vào đúng Doc và vị trí
-- [ ] **Người kiểm:** trên Windows tạo Truyện, Chương, gõ, đóng app, mở lại vào đúng chỗ (chờ người kiểm)
-- [ ] **Người kiểm:** tắt tiến trình bằng Task Manager giữa lúc gõ, mở lại chỉ mất phần chưa qua nhịp lưu (chờ người kiểm)
-- [ ] SD-02, HP-01 có dòng đúng trong `diagnostics.sqlite3` sau một vòng mở, viết, đóng, mở lại
+- [x] **Người kiểm:** trên Windows tạo Truyện, Chương, gõ, đóng app, mở lại vào đúng chỗ (đạt 08/12)
+- [x] **Người kiểm:** tắt tiến trình bằng Task Manager giữa lúc gõ, mở lại chỉ mất phần chưa qua nhịp lưu (đạt 08/12)
+- [x] SD-02, HP-01 có dòng đúng trong `diagnostics.sqlite3` sau một vòng mở, viết, đóng, mở lại (đạt 08/12)
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Bất biến kết phiên (07/12, sau duyệt vòng 1 #81)
@@ -158,6 +158,23 @@ Rebase lên `main` có #84 (không xung đột). Căn cứ: 17 §5.2 bất biế
   - `npx playwright test tests/writing-flow.spec.js -g B10-10`: hỏng, địa chỉ sang `#/library`.
   - Sau khi sửa: Node 37/37, Playwright 121/121.
 - **Nên sửa:** đã xóa khoảng trắng ở dòng trống trong Bàn giao. `git diff --check origin/main..HEAD` sạch.
+
+### Người kiểm trên Windows (08/12)
+
+Chủ dự án chạy `pnpm tauri dev` trên `main` 274fcaa; Claude đọc bản sao `diagnostics.sqlite3` trên máy (chỉ đọc).
+
+| Ca | Kết quả | Căn cứ |
+| --- | --- | --- |
+| Tạo Truyện, Chương, gõ, đóng, mở lại | Đạt | Lần chạy `CB5E4BDF` 15:02: SD-02 `automatic.right_doc_right_position`, HP-01 có `first_window`, `resume_editable` |
+| End task `lilikan.exe` giữa lúc gõ | Đạt | Mất một từ chưa qua nhịp lưu, mở lại vào đúng Chương, con trỏ sau chữ cuối còn lại. Lần chạy `D812B6CE` 15:09: SD-02 `automatic.right_doc_wrong_position` (vị trí bị kẹp về cuối đoạn) |
+| Dòng SD-02, HP-01 trong `diagnostics.sqlite3` | Đạt | Mỗi lần khởi động có HP-01; mỗi lần Viết tiếp có SD-02, khoảng 100 ms |
+
+Lỗi phát hiện, mỗi lỗi một phiếu:
+
+- [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md): tắt nhóm "WebView2 Manager" làm cửa sổ đen không đóng được, tiến trình chính giữ kho.
+- [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md): mở lần hai mở cửa sổ mới chỉ để báo `vault.locked`.
+- [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md): điểm Viết tiếp có `offset` vượt đoạn đã lưu sau khi ngắt (trái bất biến 3, 6a).
+- [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md): lần chạy bị ngắt có `outcome` trống; `library_ready` tính cả lúc tác giả tự sang Thư viện.
 
 ### Câu hỏi cho chủ dự án
 
