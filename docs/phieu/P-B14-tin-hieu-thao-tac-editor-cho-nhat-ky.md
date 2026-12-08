@@ -1,6 +1,6 @@
 # P-B14 · Tín hiệu thao tác editor cho nhật ký
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) · **Mở khóa** —
 
 ## Mục tiêu
@@ -54,14 +54,14 @@ Nhật ký (17 §6.6) xác định phiên viết, đo viết tích cực, cụm 
 
 ## Nghiệm thu
 
-- [ ] C1 của duyệt #86: gõ hai lượt trong một nhịp lưu ở mỗi Doc (M8 tắt) → mỗi Doc có quãng viết đúng `cap_thao_tac_tich_cuc`, có phiên viết
-- [ ] Gõ năm phím cách nhau 1 giây rồi dừng → một cụm gõ; dừng 6 giây rồi gõ tiếp → cụm mới (`cum_go`)
-- [ ] Dán và hoàn tác ghi dòng đếm với `txn_kind` đúng, không tạo cặp viết tích cực (17 §6.6: cặp bản 1 gồm gõ và xóa)
-- [ ] Bảng ca đếm tiếng (tối thiểu): gõ "Xin" (1/0); gõ thêm "h" thành "Xinh" (0/0); gõ " chào" (1/0); xóa "chào" (0/1); dán "Hà Nội, 2026" (2/0, bỏ chuỗi số); gõ "anh-em" (2/0, tách gạch nối); "l'eau" (1/0); thay vùng chọn "mèo" bằng "chó" (0/0); NFD "Việt" cho cùng kết quả NFC; tiếng có chữ số "B52" (1/0)
-- [ ] Lượt lưu lỗi rồi thành công ở lượt sau: dấu được gửi đúng một lần, kèm `revision_id` của lượt thành công; tác giả bỏ phần chưa lưu thì không gửi
-- [ ] Gửi lại `cfg_activity_mark` cùng `op_id`: không tăng dòng đếm, không đổi quãng
-- [ ] Gõ trong lúc IME đang soạn không sinh dấu; chốt IME sinh một dấu `typing`
-- [ ] Không có dòng `act_counts` nào khi không có thao tác (không ghi giữ chỗ)
+- [x] C1 của duyệt #86: gõ hai lượt trong một nhịp lưu ở mỗi Doc (M8 tắt) → mỗi Doc có quãng viết đúng `cap_thao_tac_tich_cuc`, có phiên viết
+- [x] Gõ năm phím cách nhau 1 giây rồi dừng → một cụm gõ; dừng 6 giây rồi gõ tiếp → cụm mới (`cum_go`)
+- [x] Dán và hoàn tác ghi dòng đếm với `txn_kind` đúng, không tạo cặp viết tích cực (17 §6.6: cặp bản 1 gồm gõ và xóa)
+- [x] Bảng ca đếm tiếng (tối thiểu): gõ "Xin" (1/0); gõ thêm "h" thành "Xinh" (0/0); gõ " chào" (1/0); xóa "chào" (0/1); dán "Hà Nội, 2026" (2/0, bỏ chuỗi số); gõ "anh-em" (2/0, tách gạch nối); "l'eau" (1/0); thay vùng chọn "mèo" bằng "chó" (0/0); NFD "Việt" cho cùng kết quả NFC; tiếng có chữ số "B52" (1/0)
+- [x] Lượt lưu lỗi rồi thành công ở lượt sau: dấu được gửi đúng một lần, kèm `revision_id` của lượt thành công; tác giả bỏ phần chưa lưu thì không gửi
+- [x] Gửi lại `cfg_activity_mark` cùng `op_id`: không tăng dòng đếm, không đổi quãng
+- [x] Gõ trong lúc IME đang soạn không sinh dấu; chốt IME sinh một dấu `typing`
+- [x] Không có dòng `act_counts` nào khi không có thao tác (không ghi giữ chỗ)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Miền hỗ trợ
@@ -75,4 +75,45 @@ Không đổi vòng đời phiên sử dụng, khoảng chưa đo, ranh giới �
 
 ## Bàn giao
 
-(chưa có)
+- Commit: `9e498a0` nhận phiếu; `d6a09bc` ca trước (đỏ); `2409378` bộ đếm tiếng; `8fecb85` lệnh `cfg_activity_mark` ở adapter; `39121fa` editor sinh dấu; `861f3de` vòng lưu gom và gửi dấu; `07a0561` tách luồng nhật ký sang `journal/worker.rs`.
+- Đã xong:
+  - **Kiểu N6** (`session_recorder/activity_mark.rs`): `CfgActivityMarkReq { op_id, doc_id, revision_id, marks }`, `ActivityMark { kind, age_ms, added, removed }`, `CfgActivityMarkRes { accepted }`; `TransactionKind` thêm serde/ts-rs, mã theo `[n6.journal] txn_kind`. Quy tắc ghi của N6 không đổi.
+  - **Bộ đếm tiếng** (`app/src/lib/editor/word-count.ts`, ca mẫu `word-count-cases.json`): tiếng theo bất biến 3 (L, M, chữ số, nháy đơn U+0027 giữa hai chữ cái; bỏ chuỗi chỉ gồm số; NFC); số thêm/bỏ theo đổi ròng của vùng chạm (bất biến 4): vùng đổi là phần giữa phần đầu/cuối chung, tiếng chạm biên vùng được tính.
+  - **Dấu ở editor** (`activity-marks.ts`, `create-editor.ts`): mỗi giao dịch đổi văn bản cho một dấu `{ kind, at = performance.now(), added, removed }`; đang soạn IME thì không sinh dấu, chốt IME (giao dịch cuối hoặc `compositionend`) sinh một dấu `typing`; nạp lại nội dung không cho dấu. Phân loại (bất biến 2): giao dịch lịch sử → `undo`; `uiEvent` `paste`/`drop` → `paste`; `cut` hoặc chỉ bỏ chữ → `delete`; còn lại → `typing`. Dấu đi cùng nội dung qua `onChange(content, marks)`.
+  - **Vòng lưu** (`autosave.ts`, `writing-session.ts`): dấu gom vào lượt lưu chứa nội dung của chúng; chỉ khi lượt đó thành công với revision mới mới gọi `cfg_activity_mark` (tuổi tính lúc gửi lần đầu, gửi lại nguyên văn cùng `op_id` tối đa `[luu] gui_lai_toi_da`, các lượt dấu gửi lần lượt); lượt lỗi không gửi lại được trả dấu về phần chưa lưu; `dispose` (bỏ phần chưa lưu) bỏ dấu.
+  - **Adapter** (`src-tauri/src/activity.rs`, `journal.rs`, `journal/worker.rs`): lệnh `cfg_activity_mark`; Doc tra theo các Doc khung chính đã mở trong lần mở kho (lấy nhánh và `version_id` từ `ed_doc_open`); phạm vi `story` nếu Doc thuộc Truyện, còn lại `standalone` (bất biến 6); cờ ghi hiệu lực của Doc như các tín hiệu khác; chống trùng `op_id` theo Doc (cùng cơ chế C5). Mốc dấu = mốc nhận − `age_ms` (UTC và đơn điệu), kẹp không sớm hơn quan sát cuối đã chuyển cho bộ ghi và dấu trước trong lượt; mỗi dấu một lần `record_edit`.
+  - **Thứ tự mốc ở luồng nhật ký** (xem B14-Q1): mốc không phải dấu (mở kho, mở Doc, lưu, nhịp quan sát) được giữ và chuyển cho bộ ghi khi có dấu muộn hơn, khi cũ hơn `tu_luu_toi_da + cho_ket_qua_toi_da`, khi gặp ranh giới hoặc khi đóng kho; phát hiện ranh giới vẫn so trên mốc trực tiếp như P-B12.
+- Đỏ trước khi sửa:
+  - `cargo test -q -p lilikan activity` trên mã `main` với bốn ca qua IPC (hai ca dùng ký hiệu mới chưa biên dịch được nên tách ra): 3 hỏng (`cfg_activity_mark` chưa có), 1 đạt (`no_marks_leave_no_count_rows`).
+  - `node --test src/lib/editor/word-count.test.js`: 15/15 hỏng (chưa có `word-count.ts`).
+- Bộ thử theo nghiệm thu:
+  - C1 #86: `two_edits_in_one_save_give_each_doc_a_span_and_a_writing_session` (M8 tắt, hai Doc, mỗi Doc một lượt lưu với hai dấu → 1 phiên viết, 1 phiên sử dụng, 2 quãng mỗi Doc 200 ms ≤ `cap_thao_tac_tich_cuc`, dòng đếm `story`).
+  - Cụm gõ: `five_keys_a_second_apart_make_one_typing_burst` (mốc quy bằng `place_mark` của adapter, cụm do `record_edit` trả: 4 cặp 1 giây, dừng 6 giây thì cụm mới).
+  - Dán và hoàn tác: `paste_and_undo_count_without_active_pairs` (0 quãng; dòng `paste` 4/0, `undo` 0/2).
+  - Bảng ca đếm tiếng: `word-count.test.js` (11 ca của bảng, gồm NFD, cộng ca gõ từng phím, NFC/NFD toàn văn, xóa khoảng trắng giữa hai tiếng).
+  - Lượt lưu lỗi rồi thành công: `autosave.test.js` "marks go out once, with the revision of the save that finally succeeds", "marks of content the author discards are never sent", "a save that keeps the revision sends no marks"; `writing-session.test.js` "marks of a successful save are sent with its revision and resent unchanged".
+  - Gửi lại cùng `op_id`: `resending_the_same_marks_changes_nothing`.
+  - IME: `editor.spec.js` "an IME composition gives no mark until it commits, then one typing mark"; phân loại: "each committed transaction gives one mark of the right kind" (gõ, thay vùng chọn 0/0, xóa, dán 2/0, hoàn tác, làm lại, định dạng không có dấu).
+  - Không ghi giữ chỗ: `no_marks_leave_no_count_rows` (kèm: dấu của Doc chưa mở trả `accepted: false`).
+  - Thứ tự mốc: `marks_older_than_the_save_and_the_tick_keep_their_own_times` (nhịp 3 s, lưu 6 s, dấu ở 0 và 4 s đến lúc 6,1 s → 1 phiên `closed`, quãng 4.000 ms bắt đầu đúng mốc của dấu đầu).
+  - N6: `transaction_kind_codes_match_the_catalog`.
+- Kiểm đã chạy (cục bộ, Linux):
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (lõi 321, adapter 42, danh mục lỗi 1); kiểu TS sinh lại và `bridge/gen/commands.ts` (`python3 tools/gen_ts.py`) đã commit.
+  - `kiem_tra.py` 1871/0, `kiem_hop_dong.py` 212/0, `check_boundaries.py` 159/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt, `test_bundled_sqlite.py` đạt, `test_generated_commands.mjs` 5/5.
+  - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`; `node --test` 60/60; Playwright cả bộ 125/125 (Chromium cài sẵn của máy, qua tệp cấu hình tạm chỉ đường dẫn trình duyệt, không commit).
+- CI: xem mục dưới khi đã mở PR.
+- Ngoài phạm vi sửa, có lý do:
+  - `app/src/lib/bridge/commands.ts`, `sample-commands.ts`: thêm `cfgActivityMark` vào `WritingCommands` (bản mẫu nhận rồi bỏ) để phiên viết gọi lệnh qua bridge như các lệnh khác.
+  - `app/src/app/StudioPage.svelte`: chuyển dấu từ `DocEditor` sang `session.change` (hai dòng).
+  - `app/src/lib/bridge/gen/commands.ts`: tệp sinh, đổi khi ts-rs có kiểu.
+- Phiếu kế: không có phiếu được mở khóa (mục Mở khóa: —).
+- Hạn mức đã dùng: chưa có số đo.
+
+### Câu hỏi cho chủ dự án
+
+- **B14-Q1 · Kẹp mốc dấu.** Hợp đồng ghi "kẹp không sớm hơn quan sát cuối bộ ghi đã nhận". Làm đúng chữ thì mọi dấu bị kẹp về mốc lưu: `ed_doc_save` báo hoạt động trước khi dấu của chính lượt lưu đó tới, và nhịp quan sát 5 giây chen vào khi gõ liền quá 5 giây trước lượt lưu; dấu cùng mốc thì không có quãng, không có cụm (C1 hỏng). Đã chọn: luồng nhật ký giữ các mốc không phải dấu tới khi có dấu muộn hơn, hoặc tới khi cũ hơn `[luu] tu_luu_toi_da + cho_ket_qua_toi_da` (25 giây, tuổi tối đa của dấu trong một lượt lưu bình thường), rồi chuyển cho bộ ghi theo thứ tự thời gian; chỉ dấu cũ hơn hạn đó mới bị kẹp. Hệ quả: dấu vết bền của hoạt động (phục hồi sau ngắt) và việc nhận rảnh/tắt ghi trễ tối đa chừng ấy. Có muốn một tham số riêng trong `[phien]` thay cho tổng hai tham số `[luu]` không?
+- **B14-Q2 · Đích của dấu.** Yêu cầu chỉ có `doc_id`; adapter lấy nhánh và `version_id` từ lần `ed_doc_open` khung chính gần nhất của Doc trong lần mở kho này, Doc chưa mở thì trả `accepted: false`. `revision_id` được nhận nhưng adapter chưa đối chiếu. Giữ vậy, hay thêm `context_id` vào hợp đồng?
+- **B14-Q3 · Dấu nháy.** Chỉ nháy đơn U+0027 nối tiếng ("l'eau" 1 tiếng); nháy cong U+2019 ("l’eau") tách thành 2 tiếng. Có thêm U+2019 vào quy tắc bản 1 không?
+- **B14-Q4 · Xuống dòng và dấu phân cảnh.** Văn bản đếm tách khối bằng xuống dòng, nên Enter hay chèn dấu phân cảnh là giao dịch đổi văn bản, cho một dấu `typing` (0/0, hoặc 1/0 khi tách đôi một tiếng). Có muốn coi thay đổi chỉ cấu trúc là "không đổi văn bản" (không dấu) không?
+- **B14-Q5 · Dấu khi đóng cửa sổ.** Dấu của lượt `session_end` được gửi sau khi lượt lưu thành công nhưng cổng đóng cửa sổ không chờ (bất biến kết phiên 5 không liệt kê dấu), nên đóng ngay có thể mất dấu của lượt cuối. Có cần thêm vào các việc chờ trước khi hủy cửa sổ không?
+- **Miền hỗ trợ.** MHT-01 (`age_ms`, `added`, `removed` là `u32`), MHT-04 (mốc quy về đồng hồ đơn điệu và UTC của adapter), MHT-05, MHT-06 (gửi lại cùng `op_id` trong cùng lần chạy, trước lượt dấu kế của Doc). Ngoài miền theo phiếu: ký tự UAX #29, từ ước tính, nguồn dán, văn bản ngoài chữ Latinh có dấu (bộ đếm vẫn chạy với chữ L/M bất kỳ nhưng không có ca mẫu).
