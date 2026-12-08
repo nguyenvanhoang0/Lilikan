@@ -10,7 +10,7 @@ use lilikan_core::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection, cfg_module_set,
         },
         n6_framework::session_recorder::{
-            Edit, RecordingScope, Scope, SessionRecorder, TransactionKind,
+            Edit, Observation, RecordingScope, Scope, SessionRecorder, TransactionKind,
         },
     },
 };
@@ -25,7 +25,7 @@ use super::{
 };
 use crate::{
     default_parameter,
-    journal::{Floor, Mark, Signal, place_mark},
+    journal::{Mark, Signal, place_mark},
     state::utc_now_ms,
 };
 
@@ -151,14 +151,11 @@ fn five_keys_a_second_apart_make_one_typing_burst() {
     let doc: DocId = serde_json::from_value(story.docs[0]["doc_id"].clone()).unwrap();
     let received = crate::journal::Clock::new().observe(true).unwrap();
     let received = shifted(received, 20_000, 20_000);
-    let mut floor = Floor::default();
+    let mut floor = None;
     let mut bursts = Vec::new();
     for age_ms in [11_000, 10_000, 9_000, 8_000, 7_000, 1_000, 0] {
         let now = place_mark(received, age_ms, floor);
-        floor = Floor {
-            monotonic_ms: Some(now.monotonic_ms),
-            utc_ms: Some(now.utc_ms),
-        };
+        floor = Some(now.monotonic_ms);
         bursts.push(recorder.record_edit(
             now,
             Edit {
@@ -511,6 +508,143 @@ fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
         count(
             &conn,
             "SELECT COUNT(*) FROM act_sessions WHERE session_kind = 'writing'"
+        ),
+        1
+    );
+}
+
+// Dấu gõ của một Doc độc lập, tuổi cho trước.
+fn typing_mark(doc: DocId, age_ms: u32) -> Mark {
+    Mark {
+        age_ms,
+        edit: Edit {
+            doc,
+            scope: Scope::Standalone(doc),
+            version_id: None,
+            kind: TransactionKind::Typing,
+            added: 1,
+            removed: 0,
+        },
+    }
+}
+
+#[test]
+// Duyệt vòng 2 #93 C4b (17 §6.6 bất biến 8 (b)): máy thức đúng lúc đồng hồ lùi một giờ. Lý do chốt vẫn là
+// `sleep`, nhưng mọi ranh giới đặt lại sàn UTC: dấu sau khi thức mang mốc của miền đồng hồ mới.
+fn marks_after_waking_with_the_clock_back_keep_the_new_clock() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    let doc = DocId::new();
+    const HOUR: i64 = 3_600_000;
+    recorder.send(Signal::Tick {
+        now: shifted(base, 500, 500),
+    });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 10_500 - HOUR, 10_500),
+    });
+    recorder.send(Signal::Marks {
+        received: shifted(base, 12_000 - HOUR, 12_000),
+        marks: vec![typing_mark(doc, 1_400), typing_mark(doc, 400)],
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 13_000 - HOUR, 13_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(
+        count(&conn, "SELECT SUM(measured_ms) FROM act_spans"),
+        1_000
+    );
+    assert_eq!(
+        count(&conn, "SELECT MIN(start_utc_ms) FROM act_spans"),
+        base.utc_ms + 10_600 - HOUR
+    );
+}
+
+#[test]
+// Duyệt vòng 2 #93 R2-01 (17 §6.6 bất biến 8 (a)): một lô lưu chứa hai thao tác ở hai phía ranh giới ngủ. Ranh
+// giới là mục của dòng sắp xếp tại mốc của nhịp phát hiện; mỗi dấu xếp theo mốc của nó, nên không có cặp viết
+// tích cực nào nối qua ranh giới, số đếm vẫn đủ.
+fn a_batch_across_a_sleep_boundary_makes_no_span_over_it() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    let doc = DocId::new();
+    recorder.send(Signal::Tick {
+        now: shifted(base, 500, 500),
+    });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 10_500, 10_500),
+    });
+    recorder.send(Signal::Marks {
+        received: shifted(base, 12_000, 12_000),
+        marks: vec![typing_mark(doc, 11_400), typing_mark(doc, 1_400)],
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 13_000, 13_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_spans"), 0);
+    assert_eq!(count(&conn, "SELECT SUM(added) FROM act_counts"), 2);
+    // Phiên viết trước ranh giới chốt với lý do `sleep`, phiên sau mở sau khi thức.
+    let reasons: Vec<Option<String>> = conn
+        .prepare(
+            "SELECT end_reason FROM act_sessions WHERE session_kind = 'writing'
+             ORDER BY started_utc_ms",
+        )
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(
+        reasons,
+        [Some("sleep".to_owned()), Some("closed".to_owned())]
+    );
+}
+
+#[test]
+// Duyệt vòng 2 #93 B14-Q6 (17 §6.6 bất biến 8 (c)): đổi sang Doc ở phạm vi tắt ghi khi dấu của Doc trước còn đi
+// qua IPC. Thiết lập ghi khi chuyển Doc là mục của dòng sắp xếp, nên dấu của Doc trước tới sau trong cửa sổ vẫn
+// mang mốc thật; khoảng chưa đo vẫn được ghi.
+fn late_marks_keep_their_times_after_switching_to_a_disabled_doc() {
+    let root = tempfile::tempdir().unwrap();
+    let (recorder, clock, vault_id) = standalone_journal(root.path());
+    let base = clock.observe(true).unwrap();
+    let doc = DocId::new();
+    recorder.send(Signal::DocOpened {
+        now: Observation {
+            recording_enabled: false,
+            ..shifted(base, 2_000, 2_000)
+        },
+        setting_scope: Some(RecordingScope::Story(StoryId::new())),
+    });
+    recorder.send(Signal::Marks {
+        received: shifted(base, 2_500, 2_500),
+        marks: vec![typing_mark(doc, 2_000), typing_mark(doc, 1_000)],
+    });
+    recorder.send(Signal::Closed {
+        now: shifted(base, 3_000, 3_000),
+    });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(
+        count(&conn, "SELECT COALESCE(SUM(measured_ms), 0) FROM act_spans"),
+        1_000
+    );
+    assert_eq!(
+        count(&conn, "SELECT MIN(start_utc_ms) FROM act_spans"),
+        base.utc_ms + 500
+    );
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM act_unmeasured WHERE scope_kind = 'story'"
         ),
         1
     );

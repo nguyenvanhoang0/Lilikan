@@ -21,11 +21,11 @@ pub(crate) struct Mark {
 
 /// Mốc đã phát cuối cho bộ ghi, làm sàn cho dấu tới muộn (17 §6.6 bất biến 8).
 #[derive(Clone, Copy, Default)]
-pub(crate) struct Floor {
+struct Floor {
     /// Mốc đơn điệu đã phát cuối; không đặt lại.
-    pub(crate) monotonic_ms: Option<i64>,
-    /// Mốc UTC đã phát cuối trong miền đồng hồ hiện tại; ranh giới `clock_changed` đặt lại.
-    pub(crate) utc_ms: Option<i64>,
+    monotonic_ms: Option<i64>,
+    /// Mốc UTC đã phát cuối trong miền đồng hồ hiện tại; mọi ranh giới đặt lại (làm rõ (b)).
+    utc_ms: Option<i64>,
 }
 
 impl Floor {
@@ -43,21 +43,18 @@ impl Floor {
 
 /// Mốc của một dấu theo đồng hồ của adapter: mốc nhận − `age_ms` theo đồng hồ đơn điệu, UTC suy từ đó trong
 /// miền đồng hồ của mốc nhận (MHT-04; Hợp đồng giao tiếp §2 "Một đồng hồ"). Mốc sớm hơn mốc đơn điệu đã phát
-/// cuối thì kẹp vào mốc đó; UTC không lùi dưới sàn UTC của miền đồng hồ hiện tại (17 §6.6 bất biến 8).
-pub(crate) fn place_mark(received: Observation, age_ms: u32, floor: Floor) -> Observation {
+/// cuối (`floor`) thì kẹp vào mốc đó (17 §6.6 bất biến 8). Dấu rơi trước một ranh giới đang giữ lấy UTC theo
+/// miền đồng hồ trước ranh giới đó (xem `Worker::hold_mark`); sàn UTC áp lúc phát.
+pub(crate) fn place_mark(received: Observation, age_ms: u32, floor: Option<i64>) -> Observation {
     let age = i64::from(age_ms);
     let mut monotonic_ms = received.monotonic_ms.saturating_sub(age);
-    if let Some(floor) = floor.monotonic_ms {
+    if let Some(floor) = floor {
         monotonic_ms = monotonic_ms.max(floor);
     }
-    let mut utc_ms = received
-        .utc_ms
-        .saturating_sub(received.monotonic_ms.saturating_sub(monotonic_ms));
-    if let Some(floor) = floor.utc_ms {
-        utc_ms = utc_ms.max(floor);
-    }
     Observation {
-        utc_ms,
+        utc_ms: received
+            .utc_ms
+            .saturating_sub(received.monotonic_ms.saturating_sub(monotonic_ms)),
         monotonic_ms,
         ..received
     }
@@ -68,8 +65,15 @@ enum Held {
     Edit(Edit),
     Activity,
     Tick,
-    /// Đổi Doc ở khung chính, kèm phạm vi đang cấp cờ ghi đang bật. Đổi Doc cắt quãng nên phải xếp cùng dấu.
+    /// Đổi Doc ở khung chính, kèm phạm vi đang cấp cờ ghi cho Doc mới. Đổi Doc cắt quãng và thiết lập ghi đổi
+    /// theo Doc, nên cả hai xếp cùng dấu (làm rõ (c), B14-Q6).
     DocChange(Option<RecordingScope>),
+    /// Ranh giới ngủ máy hoặc đổi đồng hồ tại mốc của quan sát phát hiện (làm rõ (a), R2-01); `before` là quan
+    /// sát hợp lệ cuối trước ranh giới, để dấu rơi trước ranh giới lấy UTC theo miền đồng hồ cũ.
+    Boundary {
+        reason: SessionBoundary,
+        before: Observation,
+    },
 }
 
 struct Worker<'a> {
@@ -79,10 +83,10 @@ struct Worker<'a> {
     last: Option<Observation>,
     /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
     recording_enabled: bool,
-    /// Dấu, hoạt động, nhịp và đổi Doc chưa phát, xếp theo mốc đơn điệu (cùng mốc thì theo thứ tự đến). Dấu
+    /// Dấu, hoạt động, nhịp, đổi Doc và ranh giới chưa phát, xếp theo mốc đơn điệu (cùng mốc thì theo thứ tự đến). Dấu
     /// của một lượt lưu đến sau chính lượt lưu đó và sau vài nhịp, mà bộ ghi phải nhận mốc theo thứ tự thời
     /// gian (mốc lùi là đổi đồng hồ). Mỗi mục được giữ tới khi cũ hơn cửa sổ so với quan sát mới nhất, hoặc
-    /// tới tín hiệu vòng đời, ranh giới hay đóng kho có mốc muộn hơn nó.
+    /// tới mở kho hay đóng kho có mốc muộn hơn nó.
     held: Vec<(Observation, Held)>,
     /// Sàn của dấu tới muộn: mốc đã phát cuối.
     floor: Floor,
@@ -96,8 +100,7 @@ impl Worker<'_> {
         match signal {
             Signal::Marks { received, marks } => {
                 for mark in marks {
-                    let at = place_mark(received, mark.age_ms, self.floor);
-                    self.hold(at, Held::Edit(mark.edit));
+                    self.hold_mark(received, mark);
                 }
             }
             Signal::Activity { now } => {
@@ -107,16 +110,9 @@ impl Worker<'_> {
             Signal::Tick { now } => self.hold(now, Held::Tick),
             Signal::DocOpened { now, setting_scope } => {
                 self.recording_enabled = now.recording_enabled;
-                match setting_scope {
-                    // Tắt ghi là tín hiệu vòng đời: khoảng chưa đo phải bền ngay (bất biến 8; duyệt #93 C5).
-                    Some(scope) if !now.recording_enabled => {
-                        self.release_until(now.monotonic_ms);
-                        self.emit_setting(now, scope);
-                        self.hold(now, Held::DocChange(None));
-                    }
-                    scope => self.hold(now, Held::DocChange(scope)),
-                }
+                self.hold(now, Held::DocChange(setting_scope));
             }
+            // Mở kho và đóng kho (kèm thiết lập ghi lúc mở) đi thẳng: khoảng chưa đo bền ngay (C5, làm rõ (c)).
             Signal::Opened { now, disabled } => {
                 self.release_until(now.monotonic_ms);
                 for scope in disabled {
@@ -141,6 +137,22 @@ impl Worker<'_> {
         }
         self.release_until(now.monotonic_ms.saturating_sub(self.timing.window_ms));
         false
+    }
+
+    /// Quy mốc một dấu và đưa vào cửa sổ. Dấu rơi trước một ranh giới đang giữ thuộc miền đo trước ranh giới đó:
+    /// UTC suy từ quan sát hợp lệ cuối trước ranh giới, không từ mốc nhận ở miền mới (C4b, R2-01).
+    fn hold_mark(&mut self, received: Observation, mark: Mark) {
+        let mut at = place_mark(received, mark.age_ms, self.floor.monotonic_ms);
+        let before = self.held.iter().find_map(|(held, item)| match item {
+            Held::Boundary { before, .. } if held.monotonic_ms > at.monotonic_ms => Some(*before),
+            _ => None,
+        });
+        if let Some(before) = before {
+            at.utc_ms = before
+                .utc_ms
+                .saturating_add(at.monotonic_ms.saturating_sub(before.monotonic_ms));
+        }
+        self.hold(at, Held::Edit(mark.edit));
     }
 
     /// Thêm một mục vào cửa sổ, sau mọi mục có mốc đơn điệu không muộn hơn nó.
@@ -186,6 +198,16 @@ impl Worker<'_> {
                 self.floor.raise(at);
                 self.recorder.observe_doc_change(at);
             }
+            Held::Boundary { reason, .. } => {
+                // Lý do chốt (`sleep` ưu tiên) tách khỏi đổi miền UTC: mọi ranh giới đặt lại sàn UTC (làm rõ (b)).
+                self.recorder.close(reason);
+                self.floor.monotonic_ms = Some(
+                    self.floor
+                        .monotonic_ms
+                        .map_or(at.monotonic_ms, |floor| floor.max(at.monotonic_ms)),
+                );
+                self.floor.utc_ms = None;
+            }
         }
     }
 
@@ -203,8 +225,9 @@ impl Worker<'_> {
     /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
     /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
     /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
-    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Mọi mục đang giữ đều trước ranh giới nên được phát trước;
-    /// `clock_changed` đặt lại sàn UTC để mốc sau ranh giới theo miền đồng hồ mới (bất biến 8).
+    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của quan sát phát hiện
+    /// (bất biến 8, làm rõ (a)): mục đang giữ và dấu tới muộn có mốc sớm hơn được phát trước nó, mục muộn hơn
+    /// phát sau, nên không cặp viết tích cực nào nối qua ranh giới. Khi phát, ranh giới đặt lại sàn UTC.
     fn check_boundary(&mut self, now: Observation) {
         if let Some(previous) = self.last.replace(now) {
             let utc = now.utc_ms.saturating_sub(previous.utc_ms);
@@ -216,12 +239,14 @@ impl Worker<'_> {
             } else {
                 None
             };
-            if let Some(boundary) = boundary {
-                self.release_until(i64::MAX);
-                self.recorder.close(boundary);
-                if matches!(boundary, SessionBoundary::ClockChanged) {
-                    self.floor.utc_ms = None;
-                }
+            if let Some(reason) = boundary {
+                self.hold(
+                    now,
+                    Held::Boundary {
+                        reason,
+                        before: previous,
+                    },
+                );
             }
         }
     }
