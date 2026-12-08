@@ -29,17 +29,17 @@ use crate::{
 // Khoảng nghỉ ngắn giữa hai thao tác, để mốc đơn điệu tăng.
 const BETWEEN_SAVES: Duration = Duration::from_millis(20);
 
-struct Story {
-    id: Value,
-    docs: Vec<Value>,
+pub(super) struct Story {
+    pub(super) id: Value,
+    pub(super) docs: Vec<Value>,
 }
 
 impl Harness {
-    fn state(&self) -> tauri::State<'_, AppState> {
+    pub(super) fn state(&self) -> tauri::State<'_, AppState> {
         self._app.state::<AppState>()
     }
 
-    fn create_story(&self, chapters: usize) -> Story {
+    pub(super) fn create_story(&self, chapters: usize) -> Story {
         let id = self.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
         let context_id =
             self.call("lib_story_get", json!({ "story_id": id }))["context_id"].clone();
@@ -55,7 +55,7 @@ impl Harness {
         Story { id, docs }
     }
 
-    fn open_main(&self, target: &Value) -> Value {
+    pub(super) fn open_main(&self, target: &Value) -> Value {
         self.call(
             "ed_doc_open",
             json!({ "context_id": target["context_id"], "doc_id": target["doc_id"],
@@ -79,11 +79,11 @@ impl Harness {
     }
 }
 
-fn story_id(story: &Story) -> StoryId {
+pub(super) fn story_id(story: &Story) -> StoryId {
     serde_json::from_value(story.id.clone()).unwrap()
 }
 
-fn journal(data: &Path, vault_id: &Value) -> rusqlite::Connection {
+pub(super) fn journal(data: &Path, vault_id: &Value) -> rusqlite::Connection {
     let path = data
         .join("vaults")
         .join(vault_id.as_str().unwrap())
@@ -91,11 +91,11 @@ fn journal(data: &Path, vault_id: &Value) -> rusqlite::Connection {
     rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap()
 }
 
-fn count(conn: &rusqlite::Connection, sql: &str) -> i64 {
+pub(super) fn count(conn: &rusqlite::Connection, sql: &str) -> i64 {
     conn.query_row(sql, [], |row| row.get(0)).unwrap()
 }
 
-fn start(root: &Path) -> (Harness, Value) {
+pub(super) fn start(root: &Path) -> (Harness, Value) {
     let data = root.join("data");
     let folder = root.join("Kho truyện");
     std::fs::create_dir_all(&folder).unwrap();
@@ -293,7 +293,7 @@ fn reopening_with_recording_off_starts_a_new_gap_before_any_doc_opens() {
 
 // Bộ ghi riêng trên kho vừa mở. Luồng chờ rất lâu trước khi tự tạo tick, để chỉ các mốc của bộ thử
 // được xử lý; ngưỡng ranh giới vẫn theo tham số sinh.
-fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
+pub(super) fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
     let (app, vault_id) = start(root);
     let vault = app.state().session().unwrap().vault.clone();
     app.state().close_vault();
@@ -308,7 +308,7 @@ fn standalone_journal(root: &Path) -> (Journal, Clock, Value) {
     (journal, clock, vault_id)
 }
 
-fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {
+pub(super) fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {
     Observation {
         utc_ms: base.utc_ms + utc_ms,
         monotonic_ms: base.monotonic_ms + monotonic_ms,
@@ -316,7 +316,7 @@ fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {
     }
 }
 
-fn usage_sessions(conn: &rusqlite::Connection) -> Vec<(i64, Option<i64>, Option<String>)> {
+pub(super) fn usage_sessions(conn: &rusqlite::Connection) -> Vec<(i64, Option<i64>, Option<String>)> {
     let mut statement = conn
         .prepare(
             "SELECT started_utc_ms, ended_utc_ms, end_reason FROM act_sessions

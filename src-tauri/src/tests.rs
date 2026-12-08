@@ -27,6 +27,9 @@ mod recovery;
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
 mod journal;
 
+// Dấu thao tác editor cho nhật ký (P-B14).
+mod activity;
+
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 

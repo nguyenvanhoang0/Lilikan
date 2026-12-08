@@ -1,0 +1,82 @@
+{
+  "rule_version": 1,
+  "cases": [
+    {
+      "name": "gõ \"Xin\"",
+      "before": "",
+      "after": "Xin",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "name": "gõ thêm \"h\" thành \"Xinh\"",
+      "before": "Xin",
+      "after": "Xinh",
+      "added": 0,
+      "removed": 0
+    },
+    {
+      "name": "gõ \" chào\"",
+      "before": "Xinh",
+      "after": "Xinh chào",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "name": "xóa \"chào\"",
+      "before": "Xinh chào",
+      "after": "Xinh ",
+      "added": 0,
+      "removed": 1
+    },
+    {
+      "name": "dán \"Hà Nội, 2026\" (bỏ chuỗi số)",
+      "before": "",
+      "after": "Hà Nội, 2026",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "name": "gõ \"anh-em\" (tách gạch nối)",
+      "before": "",
+      "after": "anh-em",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "name": "\"l'eau\" (nháy đơn giữa hai chữ cái)",
+      "before": "",
+      "after": "l'eau",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "name": "thay vùng chọn \"mèo\" bằng \"chó\"",
+      "before": "con mèo",
+      "after": "con chó",
+      "added": 0,
+      "removed": 0
+    },
+    {
+      "name": "NFD \"Việt\" như NFC",
+      "before": "",
+      "after": "Việt",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "name": "NFD rồi gõ thêm dấu chấm như NFC",
+      "before": "Việt",
+      "after": "Việt.",
+      "added": 0,
+      "removed": 0
+    },
+    {
+      "name": "tiếng có chữ số \"B52\"",
+      "before": "",
+      "after": "B52",
+      "added": 1,
+      "removed": 0
+    }
+  ]
+}
