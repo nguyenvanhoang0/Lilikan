@@ -1,6 +1,6 @@
 # P-B15 · Phát hiện ranh giới chỉ theo tick
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** xong · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) · **Mở khóa** —
 
 ## Mục tiêu
