@@ -1196,3 +1196,41 @@ fn journal_codes_match_the_catalog() {
         .collect();
     assert_eq!(catalog_reasons, reasons.map(EndReason::code));
 }
+
+// P-B14: mã `kind` của dấu thao tác qua IPC khớp `[n6.journal] txn_kind` (cùng tập với CHECK của act_counts).
+#[test]
+fn transaction_kind_codes_match_the_catalog() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/danh_muc_ma.toml",
+    ));
+    let catalog: toml::Table = source.parse().unwrap();
+    let codes: Vec<_> = catalog["n6"]["journal"]["txn_kind"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect();
+    let kinds = [
+        TransactionKind::Typing,
+        TransactionKind::Paste,
+        TransactionKind::Delete,
+        TransactionKind::Import,
+        TransactionKind::Undo,
+    ];
+    let serialized: Vec<_> = kinds
+        .iter()
+        .map(|kind| {
+            serde_json::to_value(kind)
+                .unwrap()
+                .as_str()
+                .unwrap()
+                .to_owned()
+        })
+        .collect();
+    assert_eq!(serialized, codes);
+    for (kind, code) in kinds.iter().zip(&codes) {
+        let read: TransactionKind = serde_json::from_value(serde_json::json!(code)).unwrap();
+        assert_eq!(read, *kind);
+    }
+}

@@ -316,7 +316,9 @@ pub(super) fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Obse
     }
 }
 
-pub(super) fn usage_sessions(conn: &rusqlite::Connection) -> Vec<(i64, Option<i64>, Option<String>)> {
+pub(super) fn usage_sessions(
+    conn: &rusqlite::Connection,
+) -> Vec<(i64, Option<i64>, Option<String>)> {
     let mut statement = conn
         .prepare(
             "SELECT started_utc_ms, ended_utc_ms, end_reason FROM act_sessions

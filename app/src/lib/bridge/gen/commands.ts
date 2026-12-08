@@ -6,6 +6,8 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
 import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
+import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
@@ -47,8 +49,6 @@ import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
 
-type CfgActivityMarkReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgActivityMarkRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.

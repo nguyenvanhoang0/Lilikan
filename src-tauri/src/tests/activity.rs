@@ -1,7 +1,7 @@
 //! Bộ thử lệnh `cfg_activity_mark`: dấu thao tác editor thành phiên viết, quãng, cụm gõ và dòng đếm
 //! của nhật ký (phiếu P-B14; Hợp đồng giao tiếp §2; 17 §6.6 bất biến 1–7).
 
-use std::time::Duration;
+use std::{thread, time::Duration};
 
 use lilikan_core::{
     common::id::{DocId, OpId},
@@ -15,11 +15,11 @@ use lilikan_core::{
 use serde_json::{Value, json};
 
 use super::{
-    Harness, PANE_ID, op,
+    Harness, PANE_ID,
     journal::{
         Story, count, journal, shifted, standalone_journal, start, story_id, usage_sessions,
     },
-    text_content,
+    op, text_content,
 };
 use crate::{
     default_parameter,
@@ -46,17 +46,19 @@ impl Harness {
         )
     }
 
-    // Mở Doc ở khung chính, gõ hai lượt trong một nhịp lưu, lưu một lần rồi gửi dấu của lượt lưu đó.
+    // Mở Doc ở khung chính, gõ hai lượt trong một nhịp lưu, lưu một lần rồi gửi dấu của lượt lưu đó. Hai
+    // lượt gõ xảy ra sau khi mở Doc: chờ lâu hơn tuổi của dấu cũ nhất trước khi lưu.
     fn type_twice_in_one_save(&self, target: &Value) {
         let opened = self.open_main(target)["revision_id"].clone();
+        thread::sleep(Duration::from_millis(400));
         let revision = self.save_text(target, &opened, "Gió lại về");
         let res = self.mark(
             &op(),
             target,
             &revision,
             json!([
-                { "kind": "typing", "age_ms": 1_500, "added": 1, "removed": 0 },
-                { "kind": "typing", "age_ms": 500, "added": 1, "removed": 0 },
+                { "kind": "typing", "age_ms": 300, "added": 1, "removed": 0 },
+                { "kind": "typing", "age_ms": 100, "added": 1, "removed": 0 },
             ]),
         );
         assert_eq!(res, json!({ "accepted": true }));
@@ -118,8 +120,8 @@ fn two_edits_in_one_save_give_each_doc_a_span_and_a_writing_session() {
     for ((doc, measured), target) in spans.iter().zip(&story.docs) {
         let doc_id: DocId = serde_json::from_value(target["doc_id"].clone()).unwrap();
         assert_eq!(doc, &doc_id.0.as_bytes().to_vec());
-        // Hai dấu cách 1.000 ms theo tuổi; trong `cap_thao_tac_tich_cuc`.
-        assert_eq!(*measured, 1_000);
+        // Hai dấu cách 200 ms theo tuổi; trong `cap_thao_tac_tich_cuc`.
+        assert_eq!(*measured, 200);
         assert!(*measured <= active_gap_ms());
     }
     // Mỗi Doc một dòng đếm `typing`, phạm vi là Truyện (bất biến 6).
@@ -218,11 +220,12 @@ fn resending_the_same_marks_changes_nothing() {
     let story = app.create_story(1);
     let target = &story.docs[0];
     let opened = app.open_main(target)["revision_id"].clone();
+    thread::sleep(Duration::from_millis(400));
     let revision = app.save_text(target, &opened, "Gió lại về");
     let op_id = op();
     let marks = json!([
-        { "kind": "typing", "age_ms": 1_500, "added": 1, "removed": 0 },
-        { "kind": "delete", "age_ms": 500, "added": 0, "removed": 1 },
+        { "kind": "typing", "age_ms": 300, "added": 1, "removed": 0 },
+        { "kind": "delete", "age_ms": 100, "added": 0, "removed": 1 },
     ]);
     for _ in 0..2 {
         assert_eq!(
@@ -234,7 +237,7 @@ fn resending_the_same_marks_changes_nothing() {
 
     let conn = journal(&root.path().join("data"), &vault_id);
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM act_spans"), 1);
-    assert_eq!(count(&conn, "SELECT SUM(measured_ms) FROM act_spans"), 1_000);
+    assert_eq!(count(&conn, "SELECT SUM(measured_ms) FROM act_spans"), 200);
     assert_eq!(count(&conn, "SELECT SUM(added) FROM act_counts"), 1);
     assert_eq!(count(&conn, "SELECT SUM(removed) FROM act_counts"), 1);
 }
@@ -245,10 +248,16 @@ fn resending_the_same_marks_changes_nothing() {
 fn no_marks_leave_no_count_rows() {
     let root = tempfile::tempdir().unwrap();
     let (app, vault_id) = start(root.path());
-    let story = app.create_story(1);
+    let story = app.create_story(2);
     let target = &story.docs[0];
     let opened = app.open_main(target)["revision_id"].clone();
-    app.save_text(target, &opened, "Gió lại về");
+    let revision = app.save_text(target, &opened, "Gió lại về");
+    // Dấu của Doc chưa mở ở khung chính trong lần mở kho này không được nhận.
+    let typing = json!([{ "kind": "typing", "age_ms": 0, "added": 1, "removed": 0 }]);
+    assert_eq!(
+        app.mark(&op(), &story.docs[1], &revision, typing),
+        json!({ "accepted": false })
+    );
     app.state().close_vault();
 
     let conn = journal(&root.path().join("data"), &vault_id);
@@ -302,7 +311,10 @@ fn marks_older_than_the_save_and_the_tick_keep_their_own_times() {
     let sessions = usage_sessions(&conn);
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].2.as_deref(), Some("closed"));
-    assert_eq!(count(&conn, "SELECT SUM(measured_ms) FROM act_spans"), 4_000);
+    assert_eq!(
+        count(&conn, "SELECT SUM(measured_ms) FROM act_spans"),
+        4_000
+    );
     assert_eq!(
         count(&conn, "SELECT MIN(start_utc_ms) FROM act_spans"),
         base.utc_ms
