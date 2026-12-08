@@ -16,6 +16,10 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 - Đọc phiếu, đổi trạng thái thành `dang_lam` và ghi tên tài khoản (commit đầu của nhánh).
 - Kiểm phiếu cần có trước đã `xong`. Chưa xong thì dừng, báo `bi_chan`.
 - Đọc đúng các mục phiếu chỉ tới và [chỉ đường](chi-duong.md) của phần mình.
+- **Phiếu UI/UX** (quyết định 08/12): phiếu có dấu **UI/UX** ở dòng đầu, hoặc có Phạm vi sửa chạm màn hình, thành phần, token, chữ giao diện hay tương tác của tác giả (`app/src/app/`, `app/src/lib/ui/`, `app/src/lib/features/`, phần hiển thị của `app/src/lib/editor/`).
+  - Chỉ nhận khi tài khoản là **Claude mở được canvas gốc** «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42). Không mở được thì dừng, không nhận phiếu, báo chủ dự án.
+  - **Canvas là chuẩn** về bố cục, kích thước, chữ, màu, trạng thái và tương tác. Đọc bảng trên canvas (bản hiện hành), không chỉ bản sao `docs/thiet-ke/`; hai bên khác nhau thì theo canvas và ghi chỗ khác vào Bàn giao. Các bảng trong canvas khác nhau thì theo A0 và A1.2 như `docs/thiet-ke/README.md`. Canvas trái đặc tả hiện hành về dữ liệu hay hành vi thì ghi câu hỏi cho chủ dự án, không tự chọn.
+  - Ca nghiệm thu bắt buộc: ảnh chụp từng màn và trạng thái đặt cạnh bảng canvas tương ứng, kèm danh sách chỗ lệch còn lại và lý do; lệch không có lý do là chưa xong.
 
 ## 2. Trước khi sửa
 
