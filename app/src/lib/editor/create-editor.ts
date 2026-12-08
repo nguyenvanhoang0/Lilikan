@@ -3,7 +3,14 @@
 import { Editor, type JSONContent } from "@tiptap/core";
 import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
-import { MarkTracker, type EditMark } from "./activity-marks";
+import {
+  inputIntent,
+  keyIntent,
+  MarkTracker,
+  STRUCTURAL_META,
+  type EditMark,
+  type InputIntent,
+} from "./activity-marks";
 import {
   assignBlockIds,
   createExtensions,
@@ -88,6 +95,8 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   let tracker: MarkTracker | null = null;
   // Đang nạp lại nội dung: giao dịch đó không phải thao tác của tác giả, không cho dấu.
   let reloading = false;
+  // Ý định của sự kiện nhập gần nhất, để phân loại dấu (B14 bất biến 2; duyệt #93 C1).
+  let intent: InputIntent = "typing";
   const report = () => {
     if (editor.view.composing) return;
     tracker?.settleComposition(editor.state.doc);
@@ -109,7 +118,16 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editorProps: {
       attributes,
       clipboardTextParser: parsePlainText,
+      // Chạy trước keymap của các phần mở rộng; chỉ ghi ý định, không chặn phím.
+      handleKeyDown: (_view, event) => {
+        intent = keyIntent(event);
+        return false;
+      },
       handleDOMEvents: {
+        beforeinput: (_view, event) => {
+          intent = inputIntent(event);
+          return false;
+        },
         // Giao dịch cuối của IME có thể đến khi cờ composing chưa tắt: báo lại sau sự kiện kết thúc.
         compositionend: () => {
           setTimeout(report, 0);
@@ -119,7 +137,12 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     },
     onTransaction: ({ editor: current, transaction }) => {
       if (!transaction.docChanged || reloading) return;
-      tracker?.observe(transaction, current.state.doc, current.view.composing);
+      tracker?.observe(
+        transaction,
+        current.state.doc,
+        current.view.composing,
+        intent,
+      );
     },
     onUpdate: report,
   });
@@ -136,6 +159,8 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editor.view.dom.setAttribute(name, value);
   };
   const chain = () => editor.chain().focus();
+  // Lệnh cấu trúc: không cho dấu thao tác (B14-Q4).
+  const structural = () => chain().setMeta(STRUCTURAL_META, true);
 
   return {
     editor,
@@ -156,9 +181,9 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     },
     toggleBold: () => void chain().toggleBold().run(),
     toggleItalic: () => void chain().toggleItalic().run(),
-    setHeading: (level) => void chain().setHeading({ level }).run(),
-    setParagraph: () => void chain().setParagraph().run(),
-    insertSceneBreak: () => void chain().setHorizontalRule().run(),
+    setHeading: (level) => void structural().setHeading({ level }).run(),
+    setParagraph: () => void structural().setParagraph().run(),
+    insertSceneBreak: () => void structural().setHorizontalRule().run(),
     undo: () => void chain().undo().run(),
     redo: () => void chain().redo().run(),
     focus: () => void editor.commands.focus(),

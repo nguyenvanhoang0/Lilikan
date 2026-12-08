@@ -4,7 +4,26 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { isHistoryTransaction } from "@tiptap/pm/history";
 import type { Transaction } from "@tiptap/pm/state";
 import type { TransactionKind } from "../types/gen/TransactionKind";
-import { isPureDeletion, wordDelta } from "./word-count";
+import { wordDelta } from "./word-count";
+
+// Siêu dữ liệu của giao dịch do lệnh cấu trúc tạo (chèn dấu phân cảnh, đổi kiểu khối): không cho dấu (B14-Q4).
+export const STRUCTURAL_META = "activityStructural";
+
+// Ý định của sự kiện nhập gần nhất: phím xóa hoặc `beforeinput` kiểu `delete*` là xóa; mọi phím, kiểu nhập
+// khác là gõ (kể cả Enter và gõ đè vùng chọn).
+export type InputIntent = "typing" | "delete";
+
+// Ý định từ phím vừa nhấn. Phím xóa mà keymap của editor xử lý thì trình duyệt không phát `beforeinput`.
+export function keyIntent(event: KeyboardEvent): InputIntent {
+  return event.key === "Backspace" || event.key === "Delete"
+    ? "delete"
+    : "typing";
+}
+
+// Ý định từ `beforeinput` (Input Events: `deleteContentBackward`, `deleteWordForward`, `deleteByCut`…).
+export function inputIntent(event: InputEvent): InputIntent {
+  return event.inputType.startsWith("delete") ? "delete" : "typing";
+}
 
 // Một giao dịch đã chốt. `at` là mốc theo đồng hồ đơn điệu của trang (`performance.now`); khi gửi, bên lưu
 // đổi thành tuổi `age_ms` (dấu không mang giờ).
@@ -20,17 +39,18 @@ function docText(doc: ProseMirrorNode): string {
   return doc.textBetween(0, doc.content.size, "\n", "\n");
 }
 
-// Ánh xạ loại bản 1 (bất biến 2): hoàn tác, làm lại → `undo`; dán, thả kéo → `paste`; cắt và xóa thuần →
-// `delete`; còn lại (gõ, thay vùng chọn bằng gõ, xuống dòng) → `typing`. `import` không sinh từ editor.
+// Ánh xạ loại bản 1 theo siêu dữ liệu của giao dịch và sự kiện nhập tạo ra nó, không so chuỗi (bất biến 2):
+// hoàn tác, làm lại → `undo`; dán, thả kéo → `paste`; cắt, phím xóa → `delete`; lệnh cấu trúc → không có
+// dấu; còn lại (gõ, thay vùng chọn bằng gõ, Enter) → `typing`. `import` không sinh từ editor.
 function classify(
   tr: Transaction,
-  before: string,
-  after: string,
-): TransactionKind {
+  intent: InputIntent,
+): TransactionKind | null {
+  if (tr.getMeta(STRUCTURAL_META) === true) return null;
   if (isHistoryTransaction(tr)) return "undo";
   const event: unknown = tr.getMeta("uiEvent");
   if (event === "paste" || event === "drop") return "paste";
-  if (event === "cut" || isPureDeletion(before, after)) return "delete";
+  if (event === "cut" || intent === "delete") return "delete";
   return "typing";
 }
 
@@ -52,15 +72,20 @@ export class MarkTracker {
     this.#pending = [];
   }
 
-  // Sau mỗi giao dịch đổi tài liệu. Đang soạn IME thì chỉ ghi nhớ; chữ chốt thành một dấu `typing`.
-  observe(tr: Transaction, doc: ProseMirrorNode, composing: boolean): void {
+  // Sau mỗi giao dịch đổi tài liệu, kèm ý định của sự kiện nhập gần nhất. Đang soạn IME thì chỉ ghi nhớ;
+  // chữ chốt thành một dấu `typing`.
+  observe(
+    tr: Transaction,
+    doc: ProseMirrorNode,
+    composing: boolean,
+    intent: InputIntent,
+  ): void {
     if (composing) {
       this.#composed = true;
       return;
     }
-    const text = docText(doc);
-    const kind = this.#composed ? "typing" : classify(tr, this.#text, text);
-    this.#settle(text, kind);
+    const kind = this.#composed ? "typing" : classify(tr, intent);
+    this.#settle(docText(doc), kind);
   }
 
   // IME vừa kết thúc mà giao dịch cuối đến khi cờ soạn chưa tắt: chốt lượt soạn thành một dấu `typing`.
@@ -76,9 +101,14 @@ export class MarkTracker {
     return marks;
   }
 
-  #settle(text: string, kind: TransactionKind): void {
+  // `kind` rỗng (lệnh cấu trúc): chỉ lấy văn bản mới làm gốc.
+  #settle(text: string, kind: TransactionKind | null): void {
     this.#composed = false;
     if (text === this.#text) return;
+    if (kind === null) {
+      this.#text = text;
+      return;
+    }
     const { added, removed } = wordDelta(this.#text, text);
     this.#pending.push({ kind, at: performance.now(), added, removed });
     this.#text = text;

@@ -12,7 +12,8 @@
 //      không nhận điều hướng, không mở phiên viết mới, vùng viết khóa; mọi việc chờ của bất biến 5 nằm trong đó.
 // Yêu cầu đóng có mã thế hệ (phiếu P-B13): hủy thao tác đóng làm mọi yêu cầu đang chờ mất hiệu lực, cửa sổ chỉ bị
 // hủy khi yêu cầu còn hiệu lực; hộp xác nhận đóng đang mở thì yêu cầu mới chỉ đưa focus về hộp.
-// Dấu thao tác của editor (phiếu P-B14) gửi qua `cfg_activity_mark` sau khi lượt lưu chứa chúng thành công.
+// Dấu thao tác của editor (phiếu P-B14) gửi qua `cfg_activity_mark` sau khi lượt lưu chứa chúng thành công, theo
+// một chuỗi của cửa sổ; cổng đóng chờ chuỗi đó tối đa `[luu] cho_ket_qua_toi_da` (17 §5.2 bất biến 5, B14-Q5).
 import type { EditMark } from "../editor/activity-marks";
 import { newOpId, type WritingCommands } from "../bridge/commands";
 import type { ActivityMark } from "../types/gen/ActivityMark";
@@ -75,6 +76,15 @@ let windowClosing = false;
 let closeGeneration = 0;
 // Phiên đang hiện hộp hỏi bỏ phần chưa lưu; khác `null` là hộp xác nhận đóng đang mở.
 let discardAskedBy: WritingSession | null = null;
+// Gửi dấu lần lượt cho cả cửa sổ, qua các lần đổi Doc: chuỗi gửi lại của một lô xong trước khi lô kế đi
+// (MHT-06; duyệt #93 C3). Không bao giờ bị từ chối.
+let markChain: Promise<void> = Promise.resolve();
+
+// Trước khi hủy cửa sổ: chờ dấu đang chờ tối đa `[luu] cho_ket_qua_toi_da`, hết hạn thì bỏ (B14-Q5). Lỗi nhật
+// ký không chặn việc đóng.
+async function sendPendingMarks(): Promise<void> {
+  await withDeadline(markChain);
+}
 
 export function isWindowClosing(): boolean {
   return windowClosing;
@@ -134,7 +144,7 @@ async function closeWindow(): Promise<boolean> {
     cancelClose();
     return false;
   }
-  await sendPendingMeasures();
+  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }
@@ -144,7 +154,7 @@ async function closeWindow(): Promise<boolean> {
 export async function discardAndClose(): Promise<boolean> {
   const generation = closeGeneration;
   activeSession?.dispose();
-  await sendPendingMeasures();
+  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
   return generation === closeGeneration;
 }
 
@@ -164,8 +174,6 @@ export class WritingSession {
   #revision: string;
   // Ghi điểm theo thứ tự lưu, để điểm sau cùng không bị lượt cũ đè.
   #resumeChain: Promise<void> = Promise.resolve();
-  // Gửi dấu lần lượt: lượt gửi lại cùng `op_id` xong trước khi lượt dấu kế của Doc đi (MHT-06).
-  #markChain: Promise<void> = Promise.resolve();
   // Phiên đã có lần sửa ghi bền: được ghi điểm cấp không gian.
   #durableEdit = false;
   #ending: Promise<boolean> | null = null;
@@ -264,24 +272,32 @@ export class WritingSession {
     }
   }
 
-  // Dấu của một lượt lưu thành công, kèm `revision_id` của lượt đó. Tuổi tính lúc gửi lần đầu; lượt gửi lại
-  // giữ nguyên yêu cầu. Dấu là dữ liệu tiện ích: hết lượt gửi lại thì bỏ.
+  // Dấu của một lượt lưu thành công, kèm `revision_id` của lượt đó. Tuổi tính tại từng lượt gọi IPC; lượt gửi
+  // lại cùng `op_id` chỉ khác `age_ms` (Hợp đồng giao tiếp §2; duyệt #93 C2). Dấu là dữ liệu tiện ích: hết lượt
+  // gửi lại thì bỏ.
   #sendMarks(revision: string, marks: readonly EditMark[]): void {
-    const sentAt = performance.now();
-    const req: CfgActivityMarkReq = {
-      op_id: newOpId(),
-      doc_id: this.#options.target.doc_id,
-      revision_id: revision,
-      marks: marks.map((mark): ActivityMark => ({
-        kind: mark.kind,
-        age_ms: Math.max(0, Math.round(sentAt - mark.at)),
-        added: mark.added,
-        removed: mark.removed,
-      })),
+    const { commands, target } = this.#options;
+    const opId = newOpId();
+    const request = (): CfgActivityMarkReq => {
+      const sentAt = performance.now();
+      return {
+        op_id: opId,
+        doc_id: target.doc_id,
+        revision_id: revision,
+        marks: marks.map((mark): ActivityMark => ({
+          kind: mark.kind,
+          age_ms: Math.max(0, Math.round(sentAt - mark.at)),
+          added: mark.added,
+          removed: mark.removed,
+        })),
+      };
     };
-    const { commands } = this.#options;
-    this.#markChain = this.#markChain.then(() =>
-      sendWithResends(() => commands.cfgActivityMark(req)),
+    // Cửa sổ đang đóng: dấu chỉ đi một lượt, không gửi lại (B14-Q5).
+    markChain = markChain.then(() =>
+      sendWithResends(
+        () => commands.cfgActivityMark(request()),
+        () => !windowClosing,
+      ),
     );
   }
 
@@ -325,8 +341,12 @@ function setResumePoint(
 }
 
 // Gửi một mutation tiện ích và chờ kết quả. Lượt chưa có kết quả (quá hạn, lỗi IPC, lỗi có thể thử) gửi lại
-// nguyên văn, cùng `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06). Hết lượt hoặc lỗi khác thì bỏ.
-async function sendWithResends(send: () => Promise<unknown>): Promise<void> {
+// cùng `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06); `send` dựng yêu cầu ở mỗi lượt gọi. Hết lượt, lỗi khác
+// hoặc `mayResend` trả `false` thì bỏ.
+async function sendWithResends(
+  send: () => Promise<unknown>,
+  mayResend: () => boolean = () => true,
+): Promise<void> {
   for (let resends = 0; ; resends += 1) {
     try {
       const result = await withDeadline(send());
@@ -334,7 +354,7 @@ async function sendWithResends(send: () => Promise<unknown>): Promise<void> {
     } catch (error) {
       if (!canResend(toAppError(error))) return;
     }
-    if (resends >= PARAMS.luu.gui_lai_toi_da) return;
+    if (resends >= PARAMS.luu.gui_lai_toi_da || !mayResend()) return;
   }
 }
 

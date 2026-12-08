@@ -1,9 +1,10 @@
 // Bộ đếm tiếng, quy tắc đếm bản 1 (17 §6.6, bất biến 3–4; phiếu P-B14). Ca mẫu: `word-count-cases.json`.
 // Ký tự (UAX #29) và từ ước tính để cho bản quy tắc sau.
 
-// Tiếng: chuỗi dài nhất gồm chữ cái và dấu kết hợp (L, M), có thể kèm chữ số và dấu nháy đơn giữa hai chữ cái.
+// Tiếng: chuỗi dài nhất gồm chữ cái và dấu kết hợp (L, M), có thể kèm chữ số và dấu nháy đơn giữa hai chữ cái
+// (U+0027 hoặc U+2019, B14-Q3).
 // Khoảng trắng, dấu câu, gạch nối nằm ngoài lớp ký tự nên tự tách.
-const WORD = /(?:[\p{L}\p{M}\p{Nd}]|(?<=\p{L}\p{M}*)'(?=\p{L}))+/gu;
+const WORD = /(?:[\p{L}\p{M}\p{Nd}]|(?<=\p{L}\p{M}*)['’](?=\p{L}))+/gu;
 // Chuỗi chỉ gồm số không phải tiếng.
 const LETTER = /\p{L}/u;
 const SPACE = /\s/u;
@@ -71,10 +72,4 @@ export function wordDelta(before: string, after: string): WordDelta {
   const n0 = touched(old, prefix, old.length - suffix);
   const n1 = touched(next, prefix, next.length - suffix);
   return { added: Math.max(n1 - n0, 0), removed: Math.max(n0 - n1, 0) };
-}
-
-// Giao dịch chỉ bỏ chữ, không chèn gì (xóa bằng phím, cắt).
-export function isPureDeletion(before: string, after: string): boolean {
-  const [prefix, suffix] = commonEnds(before, after);
-  return after.length - prefix - suffix === 0 && before.length > after.length;
 }

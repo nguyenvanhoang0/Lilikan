@@ -51,6 +51,13 @@
       "removed": 0
     },
     {
+      "name": "\"l’eau\" (nháy cong U+2019 giữa hai chữ cái, B14-Q3)",
+      "before": "",
+      "after": "l’eau",
+      "added": 1,
+      "removed": 0
+    },
+    {
       "name": "thay vùng chọn \"mèo\" bằng \"chó\"",
       "before": "con mèo",
       "after": "con chó",

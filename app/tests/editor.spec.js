@@ -1139,3 +1139,43 @@ test("each committed transaction gives one mark of the right kind", async ({
   await page.keyboard.press("ControlOrMeta+z");
   expect(await takeMarks(page)).toEqual([]);
 });
+
+// Duyệt vòng 1 #93 C1 (17 §6.6 bất biến 2): gõ đè vùng chọn là `typing` dù chữ gõ trùng chữ đầu vùng chọn;
+// phân loại theo sự kiện nhập, không so chuỗi đầu/cuối.
+test("typing over a selection that keeps its first letter is typing", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.type("mèo");
+  await takeMarks(page);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.type("m");
+  expect(await getText(page)).toBe("m");
+  expect(await takeMarks(page)).toEqual([["typing", 0, 0]]);
+  // Xóa vùng chọn bằng phím vẫn là `delete`.
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Delete");
+  expect(await takeMarks(page)).toEqual([["delete", 0, 1]]);
+});
+
+// Duyệt vòng 1 #93 B14-Q4: Enter tách khối là `typing` theo vùng chạm; chèn dấu phân cảnh và đổi kiểu khối
+// bằng lệnh là thao tác cấu trúc, không cho dấu.
+test("enter is typing, scene breaks and block types give no mark", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.type("Gióbấc");
+  await takeMarks(page);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  // "Gióbấc" thành "Gió" và "bấc": vùng chạm từ một tiếng thành hai (17 §6.6 bất biến 3–4).
+  expect(await takeMarks(page)).toEqual([["typing", 1, 0]]);
+  const changes = await page.evaluate(() => window.changes.length);
+  await page.evaluate(() => window.docEditor.insertSceneBreak());
+  await page.evaluate(() => window.docEditor.setHeading(2));
+  await page.evaluate(() => window.docEditor.setParagraph());
+  await expect
+    .poll(() => page.evaluate(() => window.changes.length))
+    .toBe(changes + 3);
+  expect(await takeMarks(page)).toEqual([]);
+});
