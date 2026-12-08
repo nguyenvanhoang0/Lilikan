@@ -1,13 +1,19 @@
-//! Luồng nhật ký của một lần mở kho (phiếu P-B12, P-B14): nhận tín hiệu theo thứ tự đến, phát hiện ranh giới
-//! đồng hồ và ngủ máy, quy mốc dấu thao tác và chuyển mọi mốc cho bộ ghi phiên N6 theo thứ tự thời gian
-//! (17 §6.6 bất biến 8), với giờ lịch lấy từ miền đồng hồ của từng mốc (bất biến 10).
+//! Luồng nhật ký của một lần mở kho (phiếu P-B12, P-B14, P-B15): nhận tín hiệu theo thứ tự đến, phát hiện ranh
+//! giới đồng hồ và ngủ máy chỉ theo nhịp của chính luồng, quy mốc dấu thao tác và chuyển mọi mốc cho bộ ghi phiên
+//! N6 theo thứ tự thời gian (17 §6.6 bất biến 8), với giờ lịch lấy từ miền đồng hồ của từng mốc (bất biến 10).
 
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::{
+    sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError},
+    time::Duration,
+};
 
-use lilikan_core::foundation::{
-    n1_vault::storage::Vault,
-    n6_framework::session_recorder::{
-        Edit, Observation, RecordingScope, SessionBoundary, SessionRecorder,
+use lilikan_core::{
+    common::error::AppError,
+    foundation::{
+        n1_vault::storage::Vault,
+        n6_framework::session_recorder::{
+            Edit, Observation, RecordingScope, SessionBoundary, SessionRecorder,
+        },
     },
 };
 
@@ -72,8 +78,13 @@ enum Held {
 struct Worker<'a> {
     recorder: SessionRecorder<'a>,
     timing: Timing,
-    /// Mốc quan sát trực tiếp trước (mọi tín hiệu và nhịp, dấu tính theo mốc nhận), để so ΔUTC với Δ đơn điệu.
+    /// Mốc của nhịp trước (hoặc mốc mở kho khi chưa có nhịp), để so ΔUTC với Δ đơn điệu. Chỉ nhịp thay mốc này:
+    /// tín hiệu từ lệnh, kể cả mốc nhận của lô dấu, lấy mốc ở luồng khác và có thể vào kênh sau một nhịp có mốc
+    /// muộn hơn (17 §6.6 bất biến 10, R4-01 của #93, phiếu P-B15).
     last: Option<Observation>,
+    /// Mốc đơn điệu của nhịp trước, hoặc lúc bắt đầu nhịp (xử lý `Opened`) khi chưa có nhịp: phép thử ngủ đo
+    /// giữa hai nhịp liên tiếp, nhịp đầu so với lúc bắt đầu nhịp, không so với mốc mở kho (bất biến 11 (d), C5).
+    beat_ms: Option<i64>,
     /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
     recording_enabled: bool,
     /// Dấu, hoạt động, nhịp, đổi Doc và ranh giới chưa phát, xếp theo mốc đơn điệu (cùng mốc thì theo thứ tự đến). Dấu
@@ -83,15 +94,31 @@ struct Worker<'a> {
     held: Vec<(Observation, Held)>,
     /// Sàn của dấu tới muộn: mốc đơn điệu đã phát cuối.
     floor: Option<i64>,
-    /// Mốc neo của các miền đồng hồ còn dùng được, theo mốc đơn điệu bắt đầu (bất biến 10).
+    /// Mốc neo của các miền đồng hồ còn dùng được, tăng ngặt theo mốc đơn điệu bắt đầu (bất biến 10): chỉ nhịp
+    /// của luồng này mở mốc neo, và nhịp được tạo theo thứ tự đơn điệu.
     anchors: Vec<Anchor>,
 }
 
 impl Worker<'_> {
+    /// Xử lý một tín hiệu rồi ghi; trả `true` khi đã đóng kho.
+    fn step(&mut self, signal: Signal) -> bool {
+        if self.handle(signal) {
+            return true;
+        }
+        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
+        let _ = self.recorder.flush();
+        false
+    }
+
     /// Xử lý một tín hiệu; trả `true` khi đã đóng kho.
     fn handle(&mut self, signal: Signal) -> bool {
         let observed = signal.now();
-        self.check_boundary(observed);
+        match signal {
+            Signal::Tick { .. } => self.check_boundary(observed),
+            // Mốc mở kho là mốc neo khởi tạo: luồng không tạo nhịp trước `Opened` (bất biến 10, 11 (a)).
+            Signal::Opened { .. } if self.last.is_none() => self.check_boundary(observed),
+            _ => {}
+        }
         // Mọi tín hiệu lấy giờ lịch từ mốc neo của nó, không từ đồng hồ lúc quan sát (bất biến 10).
         let now = self.calendar(observed);
         match signal {
@@ -232,20 +259,21 @@ impl Worker<'_> {
         );
     }
 
-    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3).
-    /// Luồng nhật ký tạo một mốc quan sát ít nhất mỗi `[phien] nhip_quan_sat` (tick khi không có tín
-    /// hiệu), nên giữa hai mốc liên tiếp, nhịp hay tín hiệu, có:
+    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3), chỉ xét ở nhịp của luồng
+    /// (17 §6.6 bất biến 10, phiếu P-B15). Luồng tạo một nhịp mỗi `[phien] nhip_quan_sat`, kể cả khi tín hiệu
+    /// đến dày (`run`), nên giữa hai nhịp liên tiếp có:
     /// (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi`: đồng hồ hệ thống đổi, lý do `clock_changed`;
-    /// (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến
-    /// trình bị treo; QPC của Windows chạy cả lúc ngủ nên (a) không thấy), lý do `sleep`;
+    /// (b) `Δđơn điệu` từ nhịp trước (nhịp đầu: từ lúc bắt đầu nhịp, bất biến 11 (d)) > `nhip_quan_sat +
+    /// lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến trình bị treo; QPC của Windows chạy cả lúc
+    /// ngủ nên (a) không thấy), lý do `sleep`;
     /// (c) độ lệch múi giờ đổi: lý do `clock_changed` (bất biến 10, R3-01).
     /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
     /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
     /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
-    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của quan sát phát hiện
+    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của nhịp phát hiện
     /// (bất biến 8, làm rõ (a)): mục đang giữ và dấu tới muộn có mốc sớm hơn được phát trước nó, mục muộn hơn
     /// phát sau, nên không cặp viết tích cực nào nối qua ranh giới. Mỗi ranh giới mở một mốc neo mới tại chính
-    /// quan sát phát hiện (bất biến 10); quan sát đầu tiên mở mốc neo đầu.
+    /// nhịp phát hiện (bất biến 10); mốc mở kho, hoặc nhịp đầu khi không có mốc mở, mở mốc neo đầu.
     fn check_boundary(&mut self, now: Observation) {
         let Some(previous) = self.last.replace(now) else {
             self.anchors.push(Anchor::at(now));
@@ -253,7 +281,11 @@ impl Worker<'_> {
         };
         let utc = now.utc_ms.saturating_sub(previous.utc_ms);
         let monotonic = now.monotonic_ms.saturating_sub(previous.monotonic_ms);
-        let boundary = if monotonic > self.timing.tick_gap_ms() {
+        let beat = now
+            .monotonic_ms
+            .saturating_sub(self.beat_ms.unwrap_or(previous.monotonic_ms));
+        self.beat_ms = Some(now.monotonic_ms);
+        let boundary = if beat > self.timing.tick_gap_ms() {
             Some(SessionBoundary::Sleep)
         } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms
             || now.tz_offset_min != previous.tz_offset_min
@@ -269,7 +301,57 @@ impl Worker<'_> {
     }
 }
 
+/// Nguồn tín hiệu và thời gian của luồng nhật ký: kênh và đồng hồ thật khi chạy; bộ thử thay bằng lịch điều
+/// khiển được để dựng ca luồng bận quá hạn nhịp khi tín hiệu đã nằm sẵn trong kênh (17 §6.6 bất biến 11).
+pub(crate) trait Pace {
+    /// Mốc đơn điệu hiện tại (ms), cùng đồng hồ với `Observation::monotonic_ms`: hạn nhịp và lúc bắt đầu nhịp so
+    /// được với mốc của nhịp (bất biến 11 (d)).
+    fn now_ms(&mut self) -> i64;
+    /// Tín hiệu kế, chờ tối đa `timeout` (`None`: chờ tới khi có tín hiệu hoặc kênh đóng).
+    fn next(&mut self, timeout: Option<Duration>) -> Result<Signal, RecvTimeoutError>;
+    /// Tín hiệu đang có sẵn trong kênh, không chờ.
+    fn ready(&mut self) -> Result<Signal, TryRecvError>;
+    /// Quan sát đồng hồ cho một nhịp.
+    fn observe(&mut self, recording_enabled: bool) -> Result<Observation, AppError>;
+}
+
+/// Kênh và đồng hồ thật của một lần mở kho.
+struct Channel<'a> {
+    receiver: &'a Receiver<Signal>,
+    clock: Clock,
+}
+
+impl Pace for Channel<'_> {
+    fn now_ms(&mut self) -> i64 {
+        self.clock.monotonic_ms()
+    }
+
+    fn next(&mut self, timeout: Option<Duration>) -> Result<Signal, RecvTimeoutError> {
+        match timeout {
+            Some(timeout) => self.receiver.recv_timeout(timeout),
+            None => self
+                .receiver
+                .recv()
+                .map_err(|_| RecvTimeoutError::Disconnected),
+        }
+    }
+
+    fn ready(&mut self) -> Result<Signal, TryRecvError> {
+        self.receiver.try_recv()
+    }
+
+    fn observe(&mut self, recording_enabled: bool) -> Result<Observation, AppError> {
+        self.clock.observe(recording_enabled)
+    }
+}
+
 pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing) {
+    let mut channel = Channel { receiver, clock };
+    run_with(vault, &mut channel, timing);
+}
+
+/// Vòng của luồng nhật ký trên một nguồn tín hiệu và thời gian; dừng khi đóng kho hoặc kênh đóng.
+pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
     let Ok(recorder) = SessionRecorder::open(vault) else {
         return;
     };
@@ -277,24 +359,60 @@ pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timi
         recorder,
         timing,
         last: None,
+        beat_ms: None,
         recording_enabled: true,
         held: Vec::new(),
         floor: None,
         anchors: Vec::new(),
     };
+    let wait_ms = i64::try_from(timing.wait.as_millis()).unwrap_or(i64::MAX);
+    // Hạn của nhịp kế tính từ nhịp trước, không từ tín hiệu cuối: tín hiệu đến dày hơn nhịp (lưu khi gõ liên
+    // tục) không được hoãn nhịp, vì chỉ nhịp phát hiện ranh giới và khoảng trống giữa hai nhịp là dấu hiệu ngủ
+    // máy. Chưa có hạn nào trước `Opened`: mốc mở kho là mốc neo khởi tạo (17 §6.6 bất biến 11 (a)).
+    let mut next_tick: Option<i64> = None;
     loop {
-        let signal = match receiver.recv_timeout(timing.wait) {
-            Ok(signal) => signal,
-            Err(RecvTimeoutError::Timeout) => match clock.observe(worker.recording_enabled) {
-                Ok(now) => Signal::Tick { now },
-                Err(_) => continue,
+        let received = match next_tick {
+            Some(deadline) => match u64::try_from(deadline.saturating_sub(pace.now_ms())) {
+                Ok(remaining) if remaining > 0 => pace.next(Some(Duration::from_millis(remaining))),
+                _ => Err(RecvTimeoutError::Timeout),
             },
-            Err(RecvTimeoutError::Disconnected) => return,
+            None => pace.next(None),
         };
-        if worker.handle(signal) {
-            return;
+        match received {
+            Ok(signal) => {
+                let opens = matches!(signal, Signal::Opened { .. });
+                if worker.step(signal) {
+                    return;
+                }
+                if opens && next_tick.is_none() {
+                    let start = pace.now_ms();
+                    worker.beat_ms = Some(start);
+                    next_tick = start.checked_add(wait_ms);
+                }
+            }
+            Err(RecvTimeoutError::Timeout) => {
+                // Nhịp đến hạn: rút hết tín hiệu đang có sẵn trước rồi mới quan sát đồng hồ, để nhịp không phát
+                // mục nào và không nâng sàn trước một mục sớm hơn đang chờ, cờ ghi của nhịp là cờ sau các tín hiệu
+                // đó, và không có nhịp sau `Closed` (bất biến 11 (b), (c)).
+                loop {
+                    match pace.ready() {
+                        Ok(signal) => {
+                            if worker.step(signal) {
+                                return;
+                            }
+                        }
+                        Err(TryRecvError::Empty) => break,
+                        Err(TryRecvError::Disconnected) => return,
+                    }
+                }
+                next_tick = pace.now_ms().checked_add(wait_ms);
+                if let Ok(now) = pace.observe(worker.recording_enabled)
+                    && worker.step(Signal::Tick { now })
+                {
+                    return;
+                }
+            }
+            Err(RecvTimeoutError::Disconnected) => return,
         }
-        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
-        let _ = worker.recorder.flush();
     }
 }

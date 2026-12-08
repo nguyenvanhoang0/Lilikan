@@ -6,7 +6,7 @@
 
 Cập nhật 05/12: thêm MHT-04 (thời gian) và MHT-05 (một đối tượng kho mỗi tiến trình); làm rõ sau duyệt vòng 2 (độ lệch múi giờ chỉ ở nhật ký, sai số `hour_hist`, phần của P-A09) theo [Xử lý duyệt đợt 2](../phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md).
 
-Cập nhật 08/12 (tạm thời, cho tới khi [P-B15](../phieu/P-B15-phat-hien-ranh-gioi-theo-tick.md) gộp): MHT-04 không gồm ca đồng hồ hoặc múi giờ đổi trong lúc một lô dấu thao tác đã lấy mốc nhận ở adapter nhưng chưa vào worker nhật ký (R4-01 của #93; 17 §6.6 bất biến 10).
+Cập nhật 08/12, **hết hiệu lực** khi P-B15 gộp (PR #98) (tạm thời, cho tới khi [P-B15](../phieu/P-B15-phat-hien-ranh-gioi-theo-tick.md) gộp): MHT-04 không gồm ca đồng hồ hoặc múi giờ đổi trong lúc một lô dấu thao tác đã lấy mốc nhận ở adapter nhưng chưa vào worker nhật ký (R4-01 của #93; 17 §6.6 bất biến 10).
 
 Cập nhật 07/12 tối (3), **hết hiệu lực** khi P-B13 gộp (07/12, PR #87): tạm thời, cho tới khi [P-B13](../phieu/P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) gộp, yêu cầu đóng cửa sổ lần nữa trong lúc hộp xác nhận đóng đang mở là ngoài miền (17 §5.2 bất biến 7; R4-01 của #81).
 

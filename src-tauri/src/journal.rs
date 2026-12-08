@@ -39,9 +39,9 @@ use crate::{default_parameter, state::utc_now_ms};
 mod worker;
 
 pub(crate) use worker::Mark;
-#[cfg(test)]
-pub(crate) use worker::place_mark;
 use worker::run;
+#[cfg(test)]
+pub(crate) use worker::{Pace, place_mark, run_with};
 
 // Khóa thiết lập ghi nhật ký theo `danh_muc_ma.toml` (`journal.enabled`, chủ n6).
 const RECORDING_SETTING: &str = "journal.enabled";
@@ -443,6 +443,11 @@ impl Clock {
         Self {
             origin: Instant::now(),
         }
+    }
+
+    /// Mốc đơn điệu hiện tại (ms từ gốc của đồng hồ), như `monotonic_ms` của `observe`.
+    pub(crate) fn monotonic_ms(&self) -> i64 {
+        i64::try_from(self.origin.elapsed().as_millis()).unwrap_or(i64::MAX)
     }
 
     pub(crate) fn observe(&self, recording_enabled: bool) -> Result<Observation, AppError> {
