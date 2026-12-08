@@ -1,6 +1,6 @@
 # P-B14 · Tín hiệu thao tác editor cho nhật ký
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** xong · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) · **Mở khóa** —
 
 ## Mục tiêu
