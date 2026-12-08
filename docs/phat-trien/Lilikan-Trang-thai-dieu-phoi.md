@@ -34,6 +34,8 @@ Sau khi chốt: TL điền Bất biến, Bảng ca (phiếu Cơ chế), bỏ dò
 - Mốc dừng cứng: một phiếu mỗi phiên; ngữ cảnh khoảng 150k; họ lỗi lần thứ 3.
 - Bàn giao gọn (khoảng 400 chữ), có dòng Tiêu hao. Báo cáo duyệt có giới hạn độ dài. Không commit chỉ để ghi CI.
 - Bảng phiếu trong README sinh tự động; PR của phiếu không sửa README.
+- Mỗi phiếu có **Hạng** (TL, Thẳng, Thường, Cơ chế, Đầu nhóm): quyết định độ sâu tự kiểm, độ sâu vòng 1 (sâu hơn một lớp) và giới hạn vòng (dự kiến + 1). Phiếu bốn đặc điểm rủi ro trở lên thì tách trước khi giao.
+- Quy trình đóng băng trong đợt; chỉ đổi giữa hai đợt. Cuối đợt so số vòng thật với dự kiến theo hạng.
 
 ## Liên kết ngoài repo
 

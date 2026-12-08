@@ -27,53 +27,53 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 
 <!-- bang-phieu: sinh bằng `python3 tools/check_phieu_doc.py --fix`, không sửa tay -->
 
-| Phiếu | Kết quả | Làn | Bước | Cỡ | Dấu | Cần có trước |
-|---|---|---|---|---|---|---|
-| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0 | A | S0 | M | — | — |
-| [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) | Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến | A | S1 | M | — | P-A01 |
-| [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | M | — | P-A02 |
-| [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | M | — | P-A02 |
-| [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính và khôi phục mốc | A | S2 | M | — | P-A04 |
-| [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | — | P-A02 |
-| [P-A07](P-A07-hang-ghi-va-kiem-migration.md) | Một luồng ghi, đọc song song và từ chối migration bị sửa | A | S0 | M | — | P-A01 |
-| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | — | P-A05, P-A09 |
-| [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | — | P-A04, P-A07, P-A11 |
-| [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | — | P-A07, P-C05 |
-| [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | — | P-A02, P-A07 |
-| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | — | P-A03, P-A04, P-C02 |
-| [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | P-A12 |
-| [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế (N0) | — |
-| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — |
-| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | P-B01 |
-| [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | P-B06, P-B07, P-D01 |
-| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | — | P-B01 |
-| [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | — | P-A03, P-A04, P-A07, P-A09, P-C05, P-C01, P-B03, P-B04, P-A10, P-A12, P-C06 |
-| [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | — | P-B02 |
-| [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | — | P-B02 |
-| [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | — |
-| [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | — | P-B07 |
-| [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | — | P-B05, P-A13, P-C09 |
-| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | — | P-B05 |
-| [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | — | P-B10 |
-| [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | — | P-B10 |
-| [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | — | P-B12 |
-| [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | — | P-B14 |
-| [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) | Giao diện sập không làm kẹt cửa sổ và kho | B | 4 | M | Cơ chế (N0, N13) | P-B10, P-B13 |
-| [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) | Mở Lilikan lần hai đưa cửa sổ đang mở lên trước | B | 4 | S | Cơ chế (N13) | P-B16 |
-| [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md) | Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt | B | 4 | S | Cơ chế (N0, N3) | P-B10 |
-| [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) | Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện | B | 4 | S | Cơ chế (N0) | — |
-| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — |
-| [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | P-A02 |
-| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | P-A01 |
-| [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | — | P-A04 |
-| [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | — | P-A01 |
-| [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node chạy trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | — |
-| [P-C07](P-C07-phuc-hoi-khoang-chua-do.md) | Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt | C | S3 | S | — | P-C03 |
-| [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | — | P-A05, P-C04 |
-| [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | — |
-| [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Cơ chế (N0, N8) | P-C05, P-A10 |
-| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | P-B01 |
-| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — |
+| Phiếu | Kết quả | Làn | Bước | Cỡ | Hạng | Dấu | Cần có trước |
+|---|---|---|---|---|---|---|---|
+| [P-A01](P-A01-khung-luu-tru.md) | Lõi mở được năm tệp SQLite và chạy đủ dãy migration v0 | A | S0 | M | — | — | — |
+| [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md) | Sổ đối tượng, Lưu trữ và sự kiện nền chạy đúng bất biến | A | S1 | M | — | — | P-A01 |
+| [P-A03](P-A03-cau-truc-thu-vien.md) | Truyện, Quyển, Chương tạo tức thì và đánh số theo Truyện | A | S2 | M | — | — | P-A02 |
+| [P-A04](P-A04-vong-ghi-ban-van.md) | Ghi và mở Doc theo revision, không mất chữ khi ngắt | A | S2 | M | — | — | P-A02 |
+| [P-A05](P-A05-phien-ban-va-lich-su.md) | Phiên bản, bản chính và khôi phục mốc | A | S2 | M | — | — | P-A04 |
+| [P-A06](P-A06-viec-nen-va-anh.md) | Việc nền chạy lại được và kho byte ảnh theo hash | A | S1 | M | — | — | P-A02 |
+| [P-A07](P-A07-hang-ghi-va-kiem-migration.md) | Một luồng ghi, đọc song song và từ chối migration bị sửa | A | S0 | M | — | — | P-A01 |
+| [P-A08](P-A08-don-lich-su-va-so-sanh.md) | Dọn lịch sử tự động theo tham số và so sánh hai mốc | A | S2 | M | — | — | P-A05, P-A09 |
+| [P-A09](P-A09-mo-kho-va-viet-tiep.md) | Mở kho, trạng thái kho và điểm Viết tiếp | A | S2 | M | — | — | P-A04, P-A07, P-A11 |
+| [P-A10](P-A10-tach-kho-theo-may.md) | Kho chẩn đoán và thống kê mở theo máy, lỗi không chặn mở kho | A | S0 | M | — | — | P-A07, P-C05 |
+| [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | — | — | P-A02, P-A07 |
+| [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | — | — | P-A03, P-A04, P-C02 |
+| [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | — | P-A12 |
+| [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N0) | — |
+| [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
+| [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
+| [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
+| [P-B04](P-B04-editor-toi-thieu.md) | Editor Tiptap gõ tiếng Việt ổn định, xuất nội dung có cấu trúc | B | 3 | M | — | — | P-B01 |
+| [P-B05](P-B05-dau-luong-viet.md) | Adapter Tauri thật và vòng tự lưu | B | 4 | M | — | — | P-A03, P-A04, P-A07, P-A09, P-C05, P-C01, P-B03, P-B04, P-A10, P-A12, P-C06 |
+| [P-B06](P-B06-thanh-phan-co-ban.md) | Thành phần cơ bản: nút, trường, danh sách, tab và các trạng thái | B | 2 | M | — | — | P-B02 |
+| [P-B07](P-B07-lop-phu-va-bo-chon.md) | Lớp phủ và bộ chọn: dropdown, dialog, menu | B | 2 | M | — | — | P-B02 |
+| [P-B08](P-B08-co-lap-bo-thu-catalog.md) | Bộ thử Playwright không làm nhau đỏ khi chạy song song | B | 2 | S | — | — | — |
+| [P-B09](P-B09-bo-dau-o-bo-chon.md) | Ô lọc và nhảy chữ đầu của bộ chọn không phân biệt dấu | B | 2 | S | — | — | P-B07 |
+| [P-B10](P-B10-noi-giao-dien-luong-viet.md) | Nối giao diện luồng viết: Thư viện → viết → lưu → đóng → Viết tiếp | B | 4 | M | — | — | P-B05, P-A13, P-C09 |
+| [P-B11](P-B11-phuc-hoi-tao-kho.md) | Phục hồi tạo kho khi tiến trình bị ngắt | B | 4 | M | — | — | P-B05 |
+| [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | — | — | P-B10 |
+| [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | — | — | P-B10 |
+| [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | — | — | P-B12 |
+| [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | — | — | P-B14 |
+| [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) | Giao diện sập không làm kẹt cửa sổ và kho | B | 4 | M | Đầu nhóm | Cơ chế (N0, N13) | P-B10, P-B13 |
+| [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) | Mở Lilikan lần hai đưa cửa sổ đang mở lên trước | B | 4 | S | Cơ chế | Cơ chế (N13) | P-B16 |
+| [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md) | Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt | B | 4 | S | Cơ chế | Cơ chế (N0, N3) | P-B10 |
+| [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) | Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện | B | 4 | S | Cơ chế | Cơ chế (N0) | — |
+| [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
+| [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
+| [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
+| [P-C04](P-C04-tim-kiem-co-ban.md) | Tìm ngoại tuyến có dấu và không dấu trên bản văn đã lưu | C | S3 | M | — | — | P-A04 |
+| [P-C05](P-C05-bo-ghi-chan-doan.md) | Bộ ghi chẩn đoán tối thiểu cho HP-01 và SD-02 | C | S3 | M | — | — | P-A01 |
+| [P-C06](P-C06-sqlite-va-kiem-trong-ci.md) | SQLite đã sửa WAL-reset, Playwright và bộ thử Node chạy trong CI, kiểm tên kiểu lệnh | C | 3 | S | — | — | — |
+| [P-C07](P-C07-phuc-hoi-khoang-chua-do.md) | Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt | C | S3 | S | — | — | P-C03 |
+| [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | — | — | P-A05, P-C04 |
+| [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | — | — |
+| [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Đầu nhóm | Cơ chế (N0, N8) | P-C05, P-A10 |
+| [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
+| [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 
 <!-- het-bang-phieu -->
 

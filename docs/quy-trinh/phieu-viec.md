@@ -1,7 +1,7 @@
 # Lilikan · Quy trình phiếu việc
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [docs/phieu](../phieu/README.md) (mọi phiếu theo mẫu này); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §7 Phiếu việc tối thiểu (bản này là dạng dùng được của bảng đó). Cập nhật 05/12: mục **Miền hỗ trợ** và câu hỏi cho chủ dự án. Cập nhật 08/12: **Mục lục đọc** thay mục Đọc, kiểm bằng [tools/check_phieu_doc.py](../../tools/check_phieu_doc.py); tối 08/12: dấu **Cơ chế**, **UI/UX**, Bàn giao gọn, quyết định của TL có ví dụ số, bảng phiếu sinh tự động.
+- **Ảnh hưởng đến** [docs/phieu](../phieu/README.md) (mọi phiếu theo mẫu này); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §7 Phiếu việc tối thiểu (bản này là dạng dùng được của bảng đó). Cập nhật 05/12: mục **Miền hỗ trợ** và câu hỏi cho chủ dự án. Cập nhật 08/12: **Mục lục đọc** thay mục Đọc, kiểm bằng [tools/check_phieu_doc.py](../../tools/check_phieu_doc.py); tối 08/12: dấu **Cơ chế**, **UI/UX**, **Hạng** phiếu, Bàn giao gọn, quyết định của TL có ví dụ số, bảng phiếu sinh tự động.
 - **Bản sửa của** Không có.
 
 Một phiếu là một kết quả quan sát được, làm xong trong một đến vài phiên, ra một PR. Phiếu ghi đủ để người nhận không phải đọc thêm ngoài các mục phiếu chỉ tới.
@@ -20,7 +20,7 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 ```markdown
 # P-XNN · <Kết quả quan sát được>
 
-- **Làn** A · **Bước** S1 (15 §4 / Chia nhóm §11) · **Cỡ** S/M · **Dấu** Cơ chế, UI/UX (bỏ dòng này nếu không có) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S1 (15 §4 / Chia nhóm §11) · **Cỡ** S/M · **Hạng** Thẳng/Thường/Cơ chế/Đầu nhóm/TL · **Dấu** Cơ chế (N…), UI/UX (bỏ nếu không có) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** P-…; **Mở khóa** P-…
 
 ## Mục lục đọc
@@ -71,19 +71,30 @@ Những việc dễ lan sang mà thuộc phiếu khác.
 **Câu hỏi cho chủ dự án:** đặc tả chưa nói, hoặc ca ngoài miền đáng lo (nêu đầu vào và điều đã chọn).
 ```
 
-## Mục lục đọc
+## Hạng phiếu
 
-Đặt ngay dưới dòng đầu phiếu, trước Mục tiêu, để người nhận thấy tổng số mục trước khi làm (quyết định 08/12, sau phân tích phiên làn B: ngữ cảnh vượt 150k gấp 2,2–2,5 lần, nhiều lượt đọc cả tệp).
+Mỗi phiếu ghi **Hạng** ở dòng đầu. Hạng quyết định người làm tự kiểm tới đâu, vòng 1 duyệt sâu tới đâu và giới hạn số vòng ([duyet-pr.md](duyet-pr.md) §7, Hạng phiếu). Chọn hạng theo **thang rủi ro**, rút từ số vòng của 39 phiếu đợt đầu:
 
-- **Chỉ đích danh, không cả tệp.** Mỗi dòng là một phần của một tệp. Cột Mục nhận:
-  - `<tiêu đề>`: cả mục, tới tiêu đề kế cùng cấp hoặc cao hơn. Viết đúng chữ của tiêu đề, gồm cả số mục (`5.2. Vòng ghi và quyền sửa`).
-  - `<tiêu đề> › khối <chữ đậm đầu>`: đoạn hoặc gạch đầu dòng mở đầu bằng chữ đậm đó.
-  - `<tiêu đề> › dòng <mã>`: dòng bảng có ô đó (`HP-01`, `KT-25 · Mốc sẵn sàng và phiên app`).
-  - `toàn tệp`: chỉ cho tệp mã hay tệp ngắn mà phiếu sẽ sửa.
-  - `dòng a–b`: chỉ cho tệp không có tiêu đề (TOML, mã); phải sửa khi tệp đổi.
-- **Đủ mà không thừa.** Mọi phần mà Mục tiêu, Hợp đồng, Miền hỗ trợ, Nghiệm thu nhắc tới đều có dòng; không thêm phần "để biết".
-- **Dòng tổng** `**N mục · khoảng X chữ.**` và cột Dòng, Chữ do `python3 tools/check_phieu_doc.py --fix` điền. CI chạy công cụ này: phiếu chưa `xong` thiếu mục lục, hoặc có mục không tìm thấy, là lỗi; cột Dòng, Chữ lệch chỉ cảnh báo vì `--print` luôn tìm lại theo tiêu đề.
-- Phiếu `xong` trước 08/12 giữ mục Đọc cũ.
+| Đặc điểm | Thường 1–2 vòng | Thường 4 vòng trở lên |
+|---|---|---|
+| Cỡ, độ khó | S, Dễ | M, Khó |
+| Số phần hệ thống phải chạm | 1 | từ 3, hoặc vượt làn |
+| Thuộc nhóm ca biên N0–N13 | Không | Có |
+| Bất biến và Bảng ca có sẵn khi giao | Có | Không |
+| Miền hỗ trợ viết sẵn | Có | Viết dần theo lỗi |
+| Lúc giao | Luật đã ổn | Đầu đợt, luật đang đổi |
+
+| Hạng | Khi nào |
+|---|---|
+| **TL** | Chỉ sửa `docs/`, `tools/` |
+| **Thẳng** | Cỡ S, chạm một phần, không thuộc nhóm ca biên; tối đa một đặc điểm ở cột phải |
+| **Thường** | Cỡ M hoặc chạm hai phần, không thuộc nhóm ca biên |
+| **Cơ chế** | Có dấu Cơ chế (thuộc nhóm ca biên) |
+| **Đầu nhóm** | Phiếu Cơ chế đầu tiên của một nhóm ca biên: bảng bất biến của nhóm hình thành cùng phiếu này |
+
+**Bốn đặc điểm trở lên ở cột phải, hoặc chạm từ ba phần: tách phiếu trước khi giao.** Không tách được thì ghi lý do trong phiếu. Ví dụ đợt 2: một phiếu "sao lưu" gom chụp bộ tệp, khôi phục và dựng lại chỉ mục (M, Khó, ba phần, N1) phải tách theo nhóm bất biến, không để thành một P-B05 thứ hai.
+
+`--gate bat-dau` dừng khi phiếu thiếu Hạng, hoặc có dấu Cơ chế mà Hạng không phải Cơ chế hay Đầu nhóm.
 
 ## Phiếu Cơ chế
 
@@ -113,6 +124,20 @@ Phiếu UI/UX chỉ tài khoản Claude mở được canvas gốc nhận ([phie
 - **định nghĩa** mọi thuật ngữ mới ngay tại chỗ;
 - nói rõ ca đó **trong** hay **ngoài** miền;
 - PR TL chạm bất biến, miền hay phạm vi sửa được duyệt như mã: người duyệt đọc từng câu như một đặc tả và chỉ ra chỗ hiểu được hai cách.
+
+## Mục lục đọc
+
+Đặt ngay dưới dòng đầu phiếu, trước Mục tiêu, để người nhận thấy tổng số mục trước khi làm (quyết định 08/12, sau phân tích phiên làn B: ngữ cảnh vượt 150k gấp 2,2–2,5 lần, nhiều lượt đọc cả tệp).
+
+- **Chỉ đích danh, không cả tệp.** Mỗi dòng là một phần của một tệp. Cột Mục nhận:
+  - `<tiêu đề>`: cả mục, tới tiêu đề kế cùng cấp hoặc cao hơn. Viết đúng chữ của tiêu đề, gồm cả số mục (`5.2. Vòng ghi và quyền sửa`).
+  - `<tiêu đề> › khối <chữ đậm đầu>`: đoạn hoặc gạch đầu dòng mở đầu bằng chữ đậm đó.
+  - `<tiêu đề> › dòng <mã>`: dòng bảng có ô đó (`HP-01`, `KT-25 · Mốc sẵn sàng và phiên app`).
+  - `toàn tệp`: chỉ cho tệp mã hay tệp ngắn mà phiếu sẽ sửa.
+  - `dòng a–b`: chỉ cho tệp không có tiêu đề (TOML, mã); phải sửa khi tệp đổi.
+- **Đủ mà không thừa.** Mọi phần mà Mục tiêu, Hợp đồng, Miền hỗ trợ, Nghiệm thu nhắc tới đều có dòng; không thêm phần "để biết".
+- **Dòng tổng** `**N mục · khoảng X chữ.**` và cột Dòng, Chữ do `python3 tools/check_phieu_doc.py --fix` điền. CI chạy công cụ này: phiếu chưa `xong` thiếu mục lục, hoặc có mục không tìm thấy, là lỗi; cột Dòng, Chữ lệch chỉ cảnh báo vì `--print` luôn tìm lại theo tiêu đề.
+- Phiếu `xong` trước 08/12 giữ mục Đọc cũ.
 
 ## Quy tắc
 

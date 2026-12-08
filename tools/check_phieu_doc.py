@@ -280,6 +280,20 @@ UI_PATHS = ("app/src/app/", "app/src/lib/ui/", "app/src/lib/features/", "app/src
 
 MARKS = re.compile(r"\*\*Dấu\*\*\s+([^·\n]+)")
 PLACEHOLDER = "(TL điền"
+TIER = re.compile(r"\*\*Hạng\*\*\s+([^·\n]+)")
+# Hạng → (tự kiểm tới, vòng 1 duyệt ở, vòng dự kiến, giới hạn). Nguồn: duyet-pr.md §7, Hạng phiếu.
+TIERS = {
+    "TL": ("L1", "L2", 1, 2),
+    "Thẳng": ("L2", "L3", 1, 2),
+    "Thường": ("L2", "L3", 2, 3),
+    "Cơ chế": ("L3", "L4", 2, 3),
+    "Đầu nhóm": ("L3", "L4", 3, 4),
+}
+
+
+def tier_of(text: str) -> str:
+    m = TIER.search(text)
+    return m.group(1).strip() if m else ""
 
 
 def marks_of(text: str) -> list[str]:
@@ -364,6 +378,13 @@ def gate(step: str, code: str, pr: str) -> int:
         else:
             passed.append("có Mục lục đọc")
         marks = marks_of(text)
+        tier = tier_of(text)
+        if tier not in TIERS:
+            stops.append(f"phiếu thiếu Hạng hợp lệ ({', '.join(TIERS)}), phieu-viec.md Hạng phiếu")
+        elif "Cơ chế" in marks and tier not in ("Cơ chế", "Đầu nhóm"):
+            stops.append(f"phiếu có dấu Cơ chế nhưng Hạng là `{tier}` (cần Cơ chế hoặc Đầu nhóm)")
+        else:
+            passed.append(f"Hạng `{tier}`")
         scope = section_text(text, "## Phạm vi sửa")
         if "UI/UX" in marks or any(path in scope for path in UI_PATHS):
             notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
@@ -376,6 +397,15 @@ def gate(step: str, code: str, pr: str) -> int:
             if not missing:
                 passed.append("phiếu Cơ chế có Bất biến, Bảng ca, Miền hỗ trợ ghi cả ngoài miền")
                 notes.append("phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch (bất biến → ca đỏ) theo phien-code.md §2, chờ xác nhận rồi mới viết mã")
+    tier = tier_of(text)
+    if step in ("duyet-1", "duyet-2", "sua-gop-y") and tier in TIERS:
+        own, review, expected, limit = TIERS[tier]
+        notes.append(
+            f"Hạng `{tier}`: người làm tự kiểm tới {own}; vòng 1 duyệt ở {review}, từ vòng 2 giữ độ sâu đó; "
+            f"dự kiến {expected} vòng, giới hạn {limit} (duyet-pr.md §7). Vòng hiện tại vượt giới hạn mà còn Chặn: DỪNG, dừng vá"
+        )
+    elif step in ("duyet-1", "duyet-2", "sua-gop-y"):
+        notes.append("phiếu chưa có Hạng: dùng hạng Thường (vòng 1 ở L3, giới hạn 3) và ghi \"Hạng nên là …\" trong báo cáo")
     print(f"# Điều kiện bước {step} · {code}\n")
     for item in passed:
         print(f"ĐẠT · {item}")
@@ -436,12 +466,12 @@ def all_headers() -> list[dict]:
 
 
 def readme_table(heads: list[dict]) -> str:
-    rows = ["| Phiếu | Kết quả | Làn | Bước | Cỡ | Dấu | Cần có trước |", "|---|---|---|---|---|---|---|"]
+    rows = ["| Phiếu | Kết quả | Làn | Bước | Cỡ | Hạng | Dấu | Cần có trước |", "|---|---|---|---|---|---|---|---|"]
     for h in heads:
         deps = ", ".join(h["deps"]) or "—"
         found = MARKS.search(h["text"])
         marks = found.group(1).strip() if found else "—"
-        rows.append(f"| [{h['code']}]({h['file']}) | {h['title']} | {h['lane']} | {h['step']} | {h['size']} | {marks} | {deps} |")
+        rows.append(f"| [{h['code']}]({h['file']}) | {h['title']} | {h['lane']} | {h['step']} | {h['size']} | {tier_of(h['text']) or '—'} | {marks} | {deps} |")
     return "\n".join(rows)
 
 

@@ -107,14 +107,46 @@ Lượt làm đầu (trước vòng duyệt 1) được thêm thư viện mới 
 - **Phiếu Cơ chế** có một lượt duyệt kế hoạch trước khi có mã ([phien-code.md](phien-code.md) §2). Lượt này không tính là vòng duyệt. Kiểm: bất biến hiểu đúng; mỗi ô của Bảng ca có ca đỏ; ca đỏ thật sự chạm điểm ngắt hay thứ tự. Từ vòng 1, ô nào của Bảng ca không có bộ thử là lỗi Chặn có căn cứ.
 - **PR của TL** chạm bất biến, miền hỗ trợ hay phạm vi sửa của phiếu được duyệt như mã ([phieu-viec.md](phieu-viec.md), Quyết định của TL): mỗi câu có ví dụ số chưa; thuật ngữ mới đã định nghĩa chưa; câu nào hiểu được hai cách; ca nào vô tình bị đưa vào miền hay ra khỏi miền.
 
+### Hạng phiếu, độ sâu duyệt và giới hạn vòng
+
+Quyết định 08/12, sau thống kê số vòng của 39 phiếu đợt đầu: phiếu S một phần đạt trong 1 vòng; lõi CRUD 2 vòng; phiếu thời gian, thứ tự, ngắt 4 vòng trở lên; người duyệt càng về sau càng duyệt sâu (đồng hồ điều khiển được, Chromium thật), nên lỗi ở lớp sâu lộ muộn và kéo thêm vòng. Mốc dừng vá cố định ở vòng 3 thay bằng giới hạn theo **Hạng** của phiếu ([phieu-viec.md](phieu-viec.md), Hạng phiếu).
+
+**Lớp độ sâu:**
+
+| Lớp | Người duyệt làm | Ví dụ đợt đầu |
+|---|---|---|
+| L1 · Thủ tục | CI, phạm vi sửa, quy ước mã, Bàn giao | Thiếu `Cargo.lock`, sai tên tệp |
+| L2 · Đặc tả | Mỗi mục đặc tả, ca nghiệm thu có mã và bộ thử | A02 thiếu hoàn tất đối chiếu |
+| L3 · Bảng ca | Mỗi ô Bảng ca có bộ thử; ca kề bên trên từng trục | A09 surrogate, B12 gửi lại `op_id` |
+| L4 · Tái hiện chủ động | Đồng hồ, điểm ngắt điều khiển được, Chromium thật, hệ tệp giả lập lỗi: tìm ca trong miền mà bảng chưa có | Các lỗi tìm ra ở B14, B15 |
+| L5 · Máy thật | Windows thật, kho lớn, đo hiệu năng | P-B16, P-B18. Không giao AI duyệt: là ca **Người kiểm:** và bộ đo |
+
+**Theo hạng:**
+
+| Hạng | Người làm tự kiểm tới | Vòng 1 duyệt ở | Vòng dự kiến | Giới hạn (dự kiến + 1) | Chạm giới hạn còn Chặn thì |
+|---|---|---|---|---|---|
+| TL | L1 | L2 | 1 | 2 | Chủ dự án chốt câu chữ |
+| Thẳng | L2 | L3 | 1 | 2 | TL xem lại phiếu (thường thiếu một mục đặc tả) |
+| Thường | L2 | L3 | 2 | 3 | Gộp phần đã chắc, tách phần còn lỗi |
+| Cơ chế | L3 | L4 | 2 (sau duyệt kế hoạch) | 3 | TL sửa bất biến, Bảng ca hoặc thu hẹp miền, rồi mới vá tiếp |
+| Đầu nhóm | L3 | L4 | 3 (sau duyệt kế hoạch) | 4 | Như Cơ chế, kèm cập nhật bảng bất biến của nhóm |
+
+`--gate duyet-1|duyet-2` in hạng, độ sâu và giới hạn của phiếu.
+
+- **Chỉ vòng 1 đi sâu hơn một lớp.** Từ vòng 2, người duyệt chỉ kiểm lỗi cũ và phần đã đổi ở đúng độ sâu đã dùng, không xuống sâu thêm. Lỗi mới chỉ tìm được ở lớp sâu hơn ghi Nên sửa hoặc đề xuất phiếu sau, trừ mất hoặc hỏng dữ liệu.
+- **Lỗi Chặn tìm ở lớp sâu hơn độ sâu tự kiểm** vẫn sửa bình thường, nhưng là dấu hiệu phiếu xếp hạng thấp: người duyệt ghi một dòng "Hạng nên là …" để TL chỉnh cho phiếu cùng loại về sau.
+- **Dừng sớm:** số lỗi Chặn không giảm qua hai vòng liền thì dừng ngay, không chờ giới hạn.
+- **Vòng thủ tục** (chỉ CI, tên kiểu, bước CI, không có lỗi logic) vẫn tính vào giới hạn vì tốn hạn mức thật, nhưng ghi riêng "vòng thủ tục" trong ghi chú phiếu để thống kê.
+- **Cuối đợt** TL so số vòng thật với số dự kiến theo hạng, chỉnh bảng này cho đợt sau.
+
 ### Các vòng
 
 Trước mỗi vòng, kể cả vòng 1: kiểm điều kiện bằng `python3 tools/check_phieu_doc.py --gate duyet-1|duyet-2 <mã-phiếu> <số PR>` trên nhánh của PR (08/12, [mục lục theo bước](muc-luc-doc-theo-buoc.md) Bước 0). Còn điều kiện DỪNG thì không đọc tài liệu, không viết báo cáo, không tính vòng.
 
-1. **Vòng 1** duyệt đủ danh sách, báo mọi lỗi một lần, mỗi lỗi ghi mức. Câu hỏi về đặc tả hoặc miền ghi riêng ở mục **Câu hỏi cho chủ dự án**, để chủ dự án trả lời song song lúc người làm sửa, không chờ vòng 3.
-2. **Từ vòng 2**: kiểm các lỗi Chặn của vòng trước đã sửa chưa, và chỉ xem phần đã đổi (`git diff <commit đã duyệt>..HEAD`). Không nêu góp ý mới về mã không đổi, trừ lỗi Chặn có bằng chứng.
+1. **Vòng 1** duyệt đủ danh sách ở độ sâu theo hạng, báo mọi lỗi một lần, mỗi lỗi ghi mức. Câu hỏi về đặc tả hoặc miền ghi riêng ở mục **Câu hỏi cho chủ dự án**, để chủ dự án trả lời song song lúc người làm sửa, không chờ vòng 3.
+2. **Từ vòng 2**: kiểm các lỗi Chặn của vòng trước đã sửa chưa, và chỉ xem phần đã đổi (`git diff <commit đã duyệt>..HEAD`), ở độ sâu đã dùng ở vòng 1. Không nêu góp ý mới về mã không đổi, trừ lỗi Chặn có bằng chứng.
 3. **Người làm phản biện được**: không đồng ý thì trả lời kèm lý do; hai bên giữ ý thì chủ dự án chốt, quyết định ghi vào tài liệu sở hữu hành vi để không hỏi lại.
-4. **Vòng 3 vẫn còn lỗi Chặn có bằng chứng**: dừng vá. Chủ dự án chọn một hướng và ghi vào ghi chú phiếu:
+4. **Chạm giới hạn của hạng mà vẫn còn lỗi Chặn có bằng chứng** (hoặc dừng sớm): dừng vá. Hướng mặc định theo hạng ở bảng trên; chủ dự án chọn và ghi vào ghi chú phiếu, dùng bảng nguyên nhân dưới:
 
 | Nguyên nhân | Hướng |
 |---|---|
@@ -143,10 +175,17 @@ Loại suy từ phiếu, không cần ghi: phiếu mô-đun M1–M10 và phiếu
 
 Mục bỏ qua của `nen` (ảnh chụp đủ trạng thái, chuẩn focus đầy đủ) do phiếu bộ UI chung P-B02, P-B06, P-B07 nhận.
 
+### Công cụ của người duyệt là công cụ của người làm
+
+Cách kiểm nào người duyệt dùng để tìm lỗi (đồng hồ điều khiển được, điểm ngắt, Chromium thật, hệ tệp giả lập) phải có sẵn cho người làm trong hạ tầng thử chung hoặc [tools/quick_check.py](../../tools/quick_check.py), để người làm tự chạy trước khi bàn giao. Cách kiểm mới xuất hiện giữa đợt: TL mở phiếu đưa nó vào hạ tầng, áp cho phiếu mở sau; với PR đang duyệt chỉ ghi Nên sửa, trừ mất hoặc hỏng dữ liệu.
+
 ### Gộp sớm
 
 Hết lỗi Chặn thì gộp, không chờ mục Nên sửa. Mục Nên sửa dồn vào một phiếu `TL` dọn dẹp mỗi đợt. Ca đã ghi **Người kiểm:** trong phiếu (ví dụ chạy trên Windows) không chặn gộp, trừ khi phiếu ghi rõ đó là điều kiện gộp; người làm ghi ca còn lại vào Bàn giao để chủ dự án kiểm sau.
 
-### Đóng băng quy ước theo đợt
+### Đóng băng quy ước và quy trình theo đợt
+
+Quy trình (tệp trong `docs/quy-trinh/`, prompt trên trang quản lý phiếu, công cụ kiểm phiếu) chỉ đổi **giữa hai đợt** (08/12: bốn phiếu đầu đợt một mất 4 vòng vì luật Chặn, miền và quy ước mã được viết trong lúc đang duyệt). Trong đợt chỉ sửa chỗ đang chặn việc, ghi lý do trong PR TL.
+
 
 Thay đổi quy ước mã hoặc luật duyệt chỉ áp dụng cho phiếu mở sau thời điểm đổi (ghi ở dòng "Cập nhật" đầu tài liệu). PR đang duyệt giữ quy ước lúc phiếu mở. Ngoại lệ: lỗi an toàn dữ liệu.

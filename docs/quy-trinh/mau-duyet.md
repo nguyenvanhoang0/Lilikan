@@ -33,7 +33,7 @@ Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của 
 # Duyệt vòng <n> · PR #<số> · <mã phiếu>
 
 ## 1. Kết luận
-Đạt / Cần sửa. Commit đã duyệt (đủ 40 ký tự), kết quả CI, lệnh đã chạy lại và kết quả.
+Đạt / Cần sửa. Hạng, độ sâu đã duyệt (L1–L4), vòng số mấy trên giới hạn. Nếu có lỗi Chặn ở lớp sâu hơn độ sâu tự kiểm: một dòng "Hạng nên là …". Commit đã duyệt (đủ 40 ký tự), kết quả CI, lệnh đã chạy lại và kết quả.
 
 ## 2. Lỗi Chặn của vòng trước (từ vòng 2)
 | Lỗi | Trạng thái | Bằng chứng kiểm lại |
@@ -49,7 +49,7 @@ Danh sách ngắn, không cần trả lời.
 ## 4. Câu hỏi cho chủ dự án
 Mỗi câu một dòng: đặc tả hoặc miền chưa nói điều gì, người làm đã chọn gì, hai cách có thể chọn, và dòng **Đã tra:** (nguồn đã xem, đoạn trả lời một phần nếu có). Việc tài liệu đã giao cho phiếu khác không đưa vào đây.
 
-## 5. Dừng vá (chỉ khi vòng 3 còn lỗi Chặn có bằng chứng)
+## 5. Dừng vá (chạm giới hạn của hạng còn lỗi Chặn có bằng chứng, hoặc Chặn không giảm qua hai vòng)
 Nguyên nhân theo bảng ở duyet-pr.md §7 và hướng đề xuất.
 ```
 

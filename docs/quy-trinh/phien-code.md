@@ -62,6 +62,8 @@ Tự duyệt diff theo [duyet-pr.md](duyet-pr.md) (đủ danh sách, như ngư�
 - Đã sửa ở gốc (bất biến), hay chỉ vá đúng ca người duyệt nêu?
 - Có hành vi đã chốt ở đặc tả mà mục lục đọc dẫn tới mà mã chưa làm?
 
+Tự kiểm tới **độ sâu theo hạng** của phiếu ([duyet-pr.md](duyet-pr.md) §7, Hạng phiếu): Thẳng, Thường tới L2; Cơ chế, Đầu nhóm tới L3 (mỗi ô Bảng ca có bộ thử, cộng ca kề bên).
+
 Rồi chạy bộ kiểm đầy đủ, một lần:
 
 ```sh
@@ -94,9 +96,10 @@ gh pr view <số PR> --json reviews,comments --jq '[.reviews[-1].body] + [.comme
 ```
 
 1. **Liệt kê bất biến trước khi sửa.** Với lỗi chạm một cơ chế, ghi các bất biến cơ chế đó phải giữ, ví dụ của P-A01 là năm trạng thái tệp: mới, hợp lệ, lạ, migration lỗi, đang phục hồi. Mỗi bất biến có đúng một bộ thử. Sửa theo nhóm bất biến, không sửa từng ca một.
-2. **Ca tái hiện thành bộ thử hồi quy.** Ca "đầu vào X → được Y, đáng lẽ Z" của người duyệt trở thành bộ thử và phải **đỏ** trên mã trước khi sửa (ghi lệnh chạy và kết quả vào Bàn giao), rồi xanh sau khi sửa.
-3. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
-4. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
+2. **Ca kề bên.** Bộ thử của mỗi lỗi Chặn phủ cả các ca kề bên trên từng trục của Bảng ca hay của bất biến (lùi một bước, tiến một bước), không chỉ đúng ca được báo. Ví dụ sửa vị trí theo đoạn thì thử cả đoạn rỗng, ký tự surrogate, cuối đoạn. Đợt đầu, A09, B12, B15 đều mất thêm một vòng vì bản sửa chỉ phủ đúng ca được báo.
+3. **Ca tái hiện thành bộ thử hồi quy.** Ca "đầu vào X → được Y, đáng lẽ Z" của người duyệt trở thành bộ thử và phải **đỏ** trên mã trước khi sửa (ghi lệnh chạy và kết quả vào Bàn giao), rồi xanh sau khi sửa.
+4. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
+5. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
 
 ## Khi hai phiếu cần cùng một thay đổi chung
 
