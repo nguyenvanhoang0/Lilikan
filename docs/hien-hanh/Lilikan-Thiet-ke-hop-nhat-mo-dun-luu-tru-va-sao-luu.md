@@ -435,6 +435,14 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 - Số từ theo ngày dùng ngày địa phương lúc thao tác (quy ước công bố cho chỉ số này).
 - Cặp viết tích cực ở quy tắc bản 1 gồm gõ và xóa; thêm loại khác bằng `rule_version` mới.
 - Mã nguồn, vùng, loại hoạt động và lý do chốt khai ở `danh_muc_ma.toml` mục N6.
+- **Dấu thao tác và quy tắc đếm bản 1 (quyết định 08/12, P-B14).** Kênh gửi ở Hợp đồng giao tiếp §2 (`cfg_activity_mark`). Bất biến:
+  1. Mỗi giao dịch đã chốt của editor (sau IME) cho đúng một dấu; giao dịch không đổi văn bản (chỉ đổi vùng chọn, định dạng) không cho dấu.
+  2. Ánh xạ loại bản 1: gõ trực tiếp và thay vùng chọn bằng gõ → `typing`; dán, thả kéo → `paste`; xóa, cắt → `delete`; nhập tệp → `import`; hoàn tác và làm lại → `undo`. Tách nguồn dán (nội bộ/ngoài) và "chuyển nội bộ" để cho bản quy tắc sau.
+  3. Đơn vị đếm bản 1 là **tiếng**: chuỗi dài nhất gồm chữ cái và dấu kết hợp (Unicode L, M), có thể kèm chữ số và dấu nháy đơn giữa hai chữ cái; tách ở khoảng trắng, dấu câu, gạch nối; bỏ chuỗi chỉ gồm số. Đếm trên dạng NFC. Ký tự (UAX #29) và từ ước tính để cho bản quy tắc sau.
+  4. Số thêm/bỏ của một giao dịch theo **đổi ròng của vùng chạm**: vùng đổi nới tới biên tiếng bao quanh ở văn bản trước và sau; `n0`, `n1` là số tiếng của vùng đó trước và sau; `added = max(n1 − n0, 0)`, `removed = max(n0 − n1, 0)`. Gõ thêm chữ trong một tiếng cho 0/0; thay một tiếng bằng một tiếng cho 0/0.
+  5. Dòng đếm chỉ sinh từ dấu thật; không ghi dòng giữ chỗ. Không có dòng nghĩa là chưa đo hoặc không thao tác; `0` chỉ xuất hiện khi đã quan sát được giao dịch không đổi số tiếng. Khoảng tắt ghi vẫn ở `act_unmeasured`.
+  6. Phạm vi dòng đếm bản 1: Doc trong Chương → `story` của Truyện; bản thảo độc lập → `standalone`. Lựa chọn "chỉ thống kê toàn Thư viện" (`all`) chưa có ở v0; thêm qua `journal.*` của danh mục khi cần.
+  7. Phiên viết, quãng viết tích cực và cụm gõ sinh từ các dấu này qua `record_edit` (N6 có sẵn), theo `[phien] cap_thao_tac_tich_cuc`, `cum_go`, `tach_phien_viet`.
 - Khoảng chưa đo lưu ở `act_unmeasured` (mốc đầu, mốc cuối rỗng khi đang tắt, độ lệch, lý do, phạm vi theo chuỗi cấu hình), đọc được cả khi kho chưa có phiên. Dòng đếm `act_counts` mang phạm vi lúc làm. Migration `journal/nen/0002` (C03-4, C03-6).
 - **Làm rõ sau duyệt vòng 3 P-C03:** khi tác giả thống kê theo đích, mọi dòng đếm mới ghi rõ `scope_kind`/`scope_id` (`story` hoặc `standalone`). `NULL` nghĩa là **toàn Thư viện, không gắn đích**. Quy ước này thay nghĩa "theo phạm vi của phiên" trong chú thích của tệp 0002; chưa có dữ liệu cũ nên không cần chuyển đổi. Mốc cuối của khoảng chưa đo bằng mốc đầu cộng thời gian trôi theo đồng hồ đơn điệu trong cùng tiến trình (MHT-04); đồng hồ đổi trong lúc tắt ghi không tách khoảng. Khoảng nối qua nhiều tiến trình có mốc cuối ước lượng.
 - **Khoảng chưa đo theo vòng đời kho (làm rõ sau duyệt vòng 4 P-C03).** Đóng kho là ranh giới vòng đời của bộ ghi, như với phiên. Bất biến:

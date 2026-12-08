@@ -290,3 +290,5 @@ area_code = "editor"
 activity_code = "writing"
 rule_version = 1
 end_reason = ["closed", "sleep", "clock_changed", "idle", "writing_limit", "recording_disabled", "interrupted_estimated"]
+# Loại giao dịch của dấu thao tác và dòng act_counts (khớp CHECK của journal 0001; 08/12, P-B14).
+txn_kind = ["typing", "paste", "delete", "import", "undo"]

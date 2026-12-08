@@ -45,6 +45,13 @@ Chữ ký lệnh phía TypeScript sinh từ `hop-dong/lenh_nen_v0.toml` bằng m
 
 **Gửi lại cùng `op_id` (quyết định 06/12, MHT-06).** Giao diện chỉ gửi lại khi lượt đầu chưa trả kết quả, và gửi lại trước mọi mutation khác lên cùng đích. Lõi chống lặp bằng bảng lịch sử thao tác sẵn có của từng phần (`archive_ops`, `structure_ops`, revision Doc…) hoặc dùng `op_id` làm ID của đối tượng mới; lệnh đặt giá trị áp lại cùng giá trị là đủ. Không có bảng biên nhận chung. Mutation tạo đối tượng ghi sự kiện tạo (`structure.created`, `doc.created`) như mọi mutation khác.
 
+**Dấu thao tác cho nhật ký (quyết định 08/12, P-B14).** Lệnh `cfg_activity_mark` (N6, mutation, theo mẫu `cfg_diag_mark`):
+- `CfgActivityMarkReq { op_id, doc_id, revision_id, marks: [{ kind, age_ms, added, removed }] }`; `CfgActivityMarkRes { accepted }` (đã nhận, chưa bảo đảm ghi đĩa). `kind` thuộc `[n6.journal] txn_kind`.
+- **Chỉ dấu của nội dung đã bền:** giao diện gom dấu của các giao dịch đã chốt (sau IME) vào lượt lưu đang chờ; chỉ gửi khi lượt lưu chứa chúng trả thành công, kèm `revision_id` của lượt đó. Lượt lưu thất bại thì dấu đi theo lượt lưu kế tiếp chứa cùng nội dung; tác giả bỏ phần chưa lưu (17 §5.2 bất biến 2) thì bỏ dấu tương ứng. Lưu không đổi revision không gửi dấu.
+- **Một đồng hồ:** dấu không mang giờ. `age_ms` là tuổi của dấu lúc gửi theo đồng hồ đơn điệu của trang (`performance.now`), không âm. Adapter quy mốc dấu = mốc nhận của adapter − `age_ms` (cả UTC lẫn đơn điệu, MHT-04), rồi kẹp không sớm hơn quan sát cuối bộ ghi đã nhận; các dấu trong một lượt giữ thứ tự gửi.
+- **Gửi lại:** cùng `op_id` thì adapter không chuyển lần hai (MHT-06, cùng cơ chế C5 của P-B12). Dấu là dữ liệu tiện ích: adapter nhận rồi trả `accepted`, lỗi ghi nhật ký không chặn luồng viết.
+- Adapter gọi `record_edit` cho từng dấu với cờ ghi hiệu lực của Doc như các tín hiệu khác; `ed_doc_save` vẫn chỉ báo hoạt động sử dụng.
+
 Danh sách 40 lệnh của luồng viết (S0–S3; 03/12 bổ sung `ed_resume_set` ghi điểm Viết tiếp và `cfg_diag_mark` nhận mốc đo từ giao diện, cho bước 4) ở `hop-dong/lenh_nen_v0.toml`, mỗi lệnh ghi loại và bước của tài liệu 15. Lệnh mô-đun thêm vào cùng tệp khi giao bước 7.
 
 ## 3. Ánh xạ kiểu
