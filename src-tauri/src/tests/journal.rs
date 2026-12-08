@@ -295,19 +295,30 @@ fn reopening_with_recording_off_starts_a_new_gap_before_any_doc_opens() {
 // được xử lý; ngưỡng ranh giới vẫn theo tham số sinh. Trả kèm mốc mở kho: đó là mốc neo đầu (17 §6.6 bất biến
 // 10), nên các mốc bộ thử dựng từ nó có giờ lịch đúng tới mili giây.
 pub(super) fn standalone_journal(root: &Path) -> (Journal, Observation, Value) {
+    let timing = Timing {
+        wait: Duration::from_secs(3600),
+        ..Timing::from_defaults().unwrap()
+    };
+    let (journal, _, opened, vault_id) = standalone_journal_with(root, timing, |opened| opened);
+    (journal, opened, vault_id)
+}
+
+// Như `standalone_journal`, với nhịp cho trước và mốc mở kho sửa từ mốc thật của đồng hồ (giữ mốc đơn điệu,
+// đặt UTC hoặc múi giờ của ca). Trả kèm đồng hồ của luồng để bộ thử lấy mốc cùng gốc.
+pub(super) fn standalone_journal_with(
+    root: &Path,
+    timing: Timing,
+    opened: impl FnOnce(Observation) -> Observation,
+) -> (Journal, Clock, Observation, Value) {
     let (app, vault_id) = start(root);
     let vault = app.state().session().unwrap().vault.clone();
     app.state().close_vault();
     drop(app);
     let clock = Clock::new();
-    let timing = Timing {
-        wait: Duration::from_secs(3600),
-        ..Timing::from_defaults().unwrap()
-    };
     let editor = Editor::new(vault.clone());
-    let opened = clock.observe(true).unwrap();
+    let opened = opened(clock.observe(true).unwrap());
     let journal = Journal::start_at(&editor, &vault, clock, timing, Some(opened)).unwrap();
-    (journal, opened, vault_id)
+    (journal, clock, opened, vault_id)
 }
 
 pub(super) fn shifted(base: Observation, utc_ms: i64, monotonic_ms: i64) -> Observation {

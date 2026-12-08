@@ -22,13 +22,14 @@ use serde_json::{Value, json};
 use super::{
     Harness, PANE_ID,
     journal::{
-        Story, count, journal, shifted, standalone_journal, start, story_id, usage_sessions,
+        Story, count, journal, shifted, standalone_journal, standalone_journal_with, start,
+        story_id, usage_sessions,
     },
     op, text_content,
 };
 use crate::{
     default_parameter,
-    journal::{Mark, Signal, place_mark},
+    journal::{Mark, Signal, Timing, place_mark},
     state::utc_now_ms,
 };
 
@@ -657,6 +658,9 @@ fn late_marks_keep_their_times_after_switching_to_a_disabled_doc() {
     );
 }
 
+// Gốc giờ lịch của bảng ca chung và ca R4-01: 2026-12-15 00:00:04 UTC.
+const ORIGIN_UTC: i64 = 1_797_292_804_000;
+
 /// Một kiểu đổi đồng hồ của bảng ca chung (17 §6.6 bất biến 10).
 #[derive(Clone, Copy, Debug)]
 enum ClockChange {
@@ -694,7 +698,6 @@ fn local_day(utc_ms: i64, tz_offset_min: i32) -> String {
 // lô hai phía: một dấu ở +1.000 ms (trước) và một dấu 500 ms sau nhịp phát hiện. Kiểm số đếm theo ngày địa phương
 // lúc thao tác, quãng và mốc đầu quãng.
 fn clock_case(change: ClockChange, two_sided: bool) {
-    const ORIGIN_UTC: i64 = 1_797_292_804_000;
     let case = format!("{change:?}, two_sided = {two_sided}");
     let root = tempfile::tempdir().unwrap();
     let (recorder, base, vault_id) = standalone_journal(root.path());
@@ -806,4 +809,142 @@ fn clock_domains_sleep_with_utc_back() {
 fn clock_domains_time_zone_only() {
     clock_case(ClockChange::TimeZoneOnly, false);
     clock_case(ClockChange::TimeZoneOnly, true);
+}
+
+// Mọi dòng của một truy vấn, mỗi dòng nối các cột, để so nguyên kết quả SQLite giữa hai lượt chạy.
+fn rows(conn: &rusqlite::Connection, sql: &str) -> Vec<String> {
+    let mut statement = conn.prepare(sql).unwrap();
+    let columns = statement.column_count();
+    statement
+        .query_map([], |row| {
+            (0..columns)
+                .map(|column| {
+                    row.get::<_, rusqlite::types::Value>(column)
+                        .map(|value| format!("{value:?}"))
+                })
+                .collect::<Result<Vec<_>, _>>()
+                .map(|values| values.join("|"))
+        })
+        .unwrap()
+        .map(Result::unwrap)
+        .collect()
+}
+
+/// Kết quả ghi bền của ca R4-01: số đếm theo ngày, lý do kết các phiên viết và ảnh chụp các bảng nhật ký (bỏ
+/// khóa sinh ngẫu nhiên).
+struct LateBatchOutcome {
+    days: Vec<(String, i64)>,
+    writing_reasons: Vec<Option<String>>,
+    snapshot: Vec<String>,
+}
+
+// Ca R4-01 của duyệt vòng 4 #93, đúng mốc của người duyệt: Chương mở lúc 2026-12-15 00:00:04 UTC, độ lệch
+// +00:00. Lô A gõ ở +100 và +300 ms, lưu ở +1.800 ms; adapter lấy mốc nhận +6.700 ms (+00:00) nhưng IPC chậm.
+// Nhịp của worker ở +6.800 ms thấy độ lệch −01:00. Lô B gõ ở +7.000 và +7.250 ms, lưu ở +8.750 ms, nhận ở
+// +8.800 ms; rồi đóng kho. UTC luôn tăng theo đơn điệu. `tick_first`: worker xử lý nhịp trước lô A.
+fn late_batch_after_a_time_zone_change(doc: DocId, tick_first: bool) -> LateBatchOutcome {
+    let root = tempfile::tempdir().unwrap();
+    let timing = Timing {
+        wait: Duration::from_secs(3600),
+        ..Timing::from_defaults().unwrap()
+    };
+    let (recorder, _, base, vault_id) =
+        standalone_journal_with(root.path(), timing, |opened| Observation {
+            utc_ms: ORIGIN_UTC,
+            tz_offset_min: 0,
+            ..opened
+        });
+    let at = |ms: i64| Observation {
+        utc_ms: ORIGIN_UTC + ms,
+        tz_offset_min: if ms < 6_800 { 0 } else { -60 },
+        monotonic_ms: base.monotonic_ms + ms,
+        recording_enabled: true,
+    };
+    let batch = |received: i64, marks: [i64; 2]| Signal::Marks {
+        received: at(received),
+        marks: marks
+            .iter()
+            .map(|&ms| typing_mark(doc, u32::try_from(received - ms).unwrap()))
+            .collect(),
+    };
+    recorder.send(Signal::Activity { now: at(1_800) });
+    let tick = Signal::Tick { now: at(6_800) };
+    let late = batch(6_700, [100, 300]);
+    if tick_first {
+        recorder.send(tick);
+        recorder.send(late);
+    } else {
+        recorder.send(late);
+        recorder.send(tick);
+    }
+    recorder.send(Signal::Activity { now: at(8_750) });
+    recorder.send(batch(8_800, [7_000, 7_250]));
+    recorder.send(Signal::Closed { now: at(9_000) });
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let days = conn
+        .prepare("SELECT day, SUM(added) FROM act_counts GROUP BY day ORDER BY day")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    let writing_reasons = conn
+        .prepare(
+            "SELECT end_reason FROM act_sessions WHERE session_kind = 'writing'
+             ORDER BY started_utc_ms",
+        )
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    let snapshot = [
+        "SELECT session_kind, source_code, started_utc_ms, ended_utc_ms, local_day, tz_offset_min,
+                rule_version, end_reason, doc_id
+         FROM act_sessions ORDER BY started_utc_ms, session_kind",
+        "SELECT span_no, start_utc_ms, end_utc_ms, measured_ms, tz_offset_min, area_code,
+                activity_code, doc_id
+         FROM act_spans ORDER BY start_utc_ms, span_no",
+        "SELECT batch_seq, item_no, day, txn_kind, added, removed, rule_version, doc_id, version_id
+         FROM act_counts ORDER BY batch_seq, item_no",
+        "SELECT * FROM act_daily_totals ORDER BY day, scope_kind, scope_id",
+        "SELECT start_utc_ms, end_utc_ms FROM act_unmeasured ORDER BY start_utc_ms",
+    ]
+    .iter()
+    .flat_map(|sql| rows(&conn, sql))
+    .collect();
+    LateBatchOutcome {
+        days,
+        writing_reasons,
+        snapshot,
+    }
+}
+
+#[test]
+// Nghiệm thu P-B15, ca R4-01 (duyệt vòng 4 #93; 17 §6.6 bất biến 10): lô IPC cũ đến worker sau nhịp đổi múi
+// giờ. Chỉ nhịp mở mốc neo, nên dấu của A thuộc ngày 15/12, dấu của B thuộc ngày 14/12, mỗi ngày 2 tiếng; chỉ
+// một lần đổi múi giờ, tại nhịp +6.800 ms.
+fn a_late_batch_after_a_time_zone_tick_keeps_its_own_day() {
+    let outcome = late_batch_after_a_time_zone_change(DocId::new(), true);
+    assert_eq!(
+        outcome.days,
+        [("2026-12-14".to_owned(), 2), ("2026-12-15".to_owned(), 2)]
+    );
+    assert_eq!(
+        outcome.writing_reasons,
+        [Some("clock_changed".to_owned()), Some("closed".to_owned())]
+    );
+}
+
+#[test]
+// Nghiệm thu P-B15 (bất biến 3 của phiếu): cùng mọi mốc, đảo thứ tự nhận giữa nhịp và lô A cho kết quả SQLite
+// giống hệt.
+fn receive_order_of_a_tick_and_a_batch_does_not_change_the_journal() {
+    let doc = DocId::new();
+    let tick_first = late_batch_after_a_time_zone_change(doc, true);
+    let batch_first = late_batch_after_a_time_zone_change(doc, false);
+    assert!(!batch_first.snapshot.is_empty());
+    assert_eq!(tick_first.snapshot, batch_first.snapshot);
 }
