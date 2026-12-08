@@ -1,7 +1,8 @@
 // Bộ lệnh của luồng viết mà giao diện dùng (phiếu P-B10). Trong Tauri gọi lõi qua wrapper sinh từ hợp đồng;
 // trên trình duyệt dùng bản mẫu `sample-commands.ts` cùng kiểu, nên Thư viện, Studio và khởi động đi chung
-// một đường mã. Chỉ gồm lệnh đã có ở adapter `src-tauri/` (Bàn giao P-B05); phiếu không thêm lệnh.
+// một đường mã. Chỉ gồm lệnh đã có ở adapter `src-tauri/` (Bàn giao P-B05); `cfgActivityMark` thêm ở P-B14.
 import {
+  cfgActivityMark,
   cfgDiagMark,
   edDocOpen,
   edDocSave,
@@ -33,6 +34,7 @@ export interface WritingCommands {
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
+  readonly cfgActivityMark: typeof cfgActivityMark;
 }
 
 export const TAURI_COMMANDS: WritingCommands = {
@@ -47,4 +49,5 @@ export const TAURI_COMMANDS: WritingCommands = {
   edResumeGet,
   edResumeSet,
   cfgDiagMark,
+  cfgActivityMark,
 };

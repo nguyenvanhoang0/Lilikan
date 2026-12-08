@@ -69,9 +69,16 @@ pub(crate) fn ed_doc_open(
     }
     let (target, is_main_pane) = (req.target, req.is_main_pane);
     let res = session.editor.ed_doc_open(req)?;
-    // Mở hay đổi Doc ở khung chính là tín hiệu đổi Doc của nhật ký (17 §6.6, P-B12).
+    // Mở hay đổi Doc ở khung chính là tín hiệu đổi Doc của nhật ký (17 §6.6, P-B12); revision mở được ghi
+    // nhận để quy dấu thao tác về Doc, nhánh và phiên bản (P-B14, B14-Q2).
     if is_main_pane && let Some(journal) = &session.journal {
-        journal.doc_opened(&session.editor, &session.vault, target);
+        journal.doc_opened(
+            &session.editor,
+            &session.vault,
+            target,
+            res.version_id,
+            res.revision_id,
+        );
     }
     Ok(res)
 }
@@ -138,10 +145,11 @@ pub(crate) fn ed_doc_save(
     })?;
     // Chỉ lần lưu tạo revision mới là hoạt động có ích; lưu trả lại `expected_rev` (nội dung tương
     // đương) hay gửi lại cùng `op_id` (MHT-06, nhật ký tự lọc) không phải thao tác mới. Quãng và
-    // dòng đếm chờ tín hiệu thao tác (P-B14).
+    // dòng đếm đến từ dấu thao tác (`cfg_activity_mark`, P-B14), không suy từ lần lưu.
     if res.revision_id != req.expected_rev
         && let Some(journal) = &session.journal
     {
+        journal.saved(req.expected_rev, res.revision_id);
         journal.activity(&session.editor, &session.vault, req.target, op_id);
     }
     Ok(EdDocSaveRes {

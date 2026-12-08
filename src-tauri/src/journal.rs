@@ -2,13 +2,14 @@
 //! mỗi lần mở kho, vì nó mượn `Vault` suốt vòng đời; lệnh chỉ gửi tín hiệu và không chờ ghi.
 //! Nhật ký không chặn luồng viết: lỗi đọc cờ, mở hay ghi nhật ký đều bị bỏ qua, lô lỗi được bộ ghi
 //! giữ để lần ghi sau thử lại. Hành trình viết (M8) không được đọc ở đây, nên tắt M8 vẫn ghi.
-//! Quyết định 07/12 (duyệt #86 C1): chưa có tín hiệu thao tác của editor, nên chỉ ghi phiên sử dụng
-//! và khoảng chưa đo; quãng, cụm gõ và dòng đếm là việc của P-B14.
+//! Quyết định 07/12 (duyệt #86 C1): lần lưu chỉ là hoạt động của phiên sử dụng; phiên viết, quãng, cụm
+//! gõ và dòng đếm sinh từ dấu thao tác đã chốt của editor (`cfg_activity_mark`, phiếu P-B14).
 
 use std::{
+    collections::{HashMap, HashSet},
     sync::{
         Mutex,
-        mpsc::{self, Receiver, RecvTimeoutError, Sender},
+        mpsc::{self, Sender},
     },
     thread::{self, JoinHandle},
     time::{Duration, Instant},
@@ -26,13 +27,21 @@ use lilikan_core::{
                 CfgLocalGetReq, Effective, LocalSettingSource, ScopeSource, ScopeTarget,
                 cfg_local_get,
             },
-            session_recorder::{Observation, RecordingScope, SessionBoundary, SessionRecorder},
+            session_recorder::{CfgActivityMarkReq, Edit, Observation, RecordingScope, Scope},
         },
     },
 };
 use serde_json::Value;
+use uuid::Uuid;
 
 use crate::{default_parameter, state::utc_now_ms};
+
+mod worker;
+
+pub(crate) use worker::Mark;
+#[cfg(test)]
+pub(crate) use worker::place_mark;
+use worker::run;
 
 // Khóa thiết lập ghi nhật ký theo `danh_muc_ma.toml` (`journal.enabled`, chủ n6).
 const RECORDING_SETTING: &str = "journal.enabled";
@@ -51,6 +60,11 @@ pub(crate) enum Signal {
     },
     /// Hoạt động có ích: một lần lưu đã tạo revision mới.
     Activity { now: Observation },
+    /// Dấu thao tác của một lượt lưu thành công, theo thứ tự gửi; `received` là mốc nhận của adapter.
+    Marks {
+        received: Observation,
+        marks: Vec<Mark>,
+    },
     /// Nhịp quan sát `[phien] nhip_quan_sat`, để nhận rảnh, tắt ghi, đổi đồng hồ và ngủ máy.
     Tick { now: Observation },
     /// Đóng kho: khép phiên và khoảng chưa đo tại mốc này rồi dừng luồng.
@@ -65,6 +79,7 @@ impl Signal {
             | Self::Activity { now }
             | Self::Tick { now }
             | Self::Closed { now } => *now,
+            Self::Marks { received, .. } => *received,
         }
     }
 }
@@ -76,10 +91,13 @@ pub(crate) struct Timing {
     pub(crate) boundary_ms: i64,
     /// Thời gian luồng chờ tín hiệu trước khi tự tạo tick; bằng `tick`, trừ bộ thử cần chặn tick thật.
     pub(crate) wait: Duration,
+    /// Cửa sổ sắp xếp `[phien] cua_so_sap_xep` (ms): dấu, hoạt động và nhịp được giữ chừng này trước khi
+    /// phát cho bộ ghi theo mốc (17 §6.6 bất biến 8; xem `Worker::held`).
+    pub(crate) window_ms: i64,
 }
 
 impl Timing {
-    /// Đọc `nhip_quan_sat` và `lech_ranh_gioi` (giây). Sai khóa trả `internal.bug`.
+    /// Đọc `nhip_quan_sat`, `lech_ranh_gioi` và `cua_so_sap_xep` (giây). Sai khóa trả `internal.bug`.
     pub(crate) fn from_defaults() -> Result<Self, AppError> {
         let seconds = |key| {
             default_parameter("phien", key).and_then(|value| {
@@ -90,10 +108,13 @@ impl Timing {
         };
         let tick = seconds("nhip_quan_sat")?;
         let boundary = seconds("lech_ranh_gioi")?;
+        let window = seconds("cua_so_sap_xep")?;
+        let millis = |seconds: u64| i64::try_from(seconds.saturating_mul(1000)).unwrap_or(i64::MAX);
         Ok(Self {
             tick: Duration::from_secs(tick),
             wait: Duration::from_secs(tick),
-            boundary_ms: i64::try_from(boundary.saturating_mul(1000)).unwrap_or(i64::MAX),
+            boundary_ms: millis(boundary),
+            window_ms: millis(window),
         })
     }
 
@@ -115,6 +136,13 @@ pub(crate) struct Journal {
     /// `op_id` của lần lưu cuối đã báo hoạt động, theo từng Doc (duyệt vòng 2 #86 C5). Gửi lại cùng
     /// `op_id` chỉ đến trước mọi mutation khác lên cùng đích (MHT-06), nên giữ một mã mỗi đích là đủ.
     reported: Mutex<Vec<(DocTarget, OpId)>>,
+    /// Mọi `op_id` của `cfg_activity_mark` đã nhận trong lần mở kho (MHT-06; Hợp đồng giao tiếp §2, duyệt
+    /// #93 C3): lượt gửi lại có thể đến sau lượt dấu mới hơn của cùng Doc.
+    marked: Mutex<HashSet<OpId>>,
+    /// Đích (Doc, nhánh) và phiên bản của mọi revision khung chính đã mở hoặc đã lưu trong lần mở kho này.
+    /// Đích của lô dấu lấy từ `revision_id` (Hợp đồng giao tiếp §2, B14-Q2); adapter không đọc SQL nên
+    /// revision chỉ được biết qua `ed_doc_open` và `ed_doc_save` đã đi qua nó.
+    revisions: Mutex<HashMap<Uuid, (DocTarget, Uuid)>>,
 }
 
 impl Journal {
@@ -125,6 +153,18 @@ impl Journal {
         vault: &Vault,
         clock: Clock,
         timing: Timing,
+    ) -> Option<Self> {
+        Self::start_at(editor, vault, clock, timing, clock.observe(true).ok())
+    }
+
+    /// Như `start`, với mốc mở kho cho trước (`None`: không báo mốc mở). Mốc mở là mốc neo đầu của miền đồng hồ
+    /// (17 §6.6 bất biến 10); bộ thử dùng chính mốc này làm gốc để giờ lịch suy ra không lệch phần lẻ mili giây.
+    pub(crate) fn start_at(
+        editor: &Editor,
+        vault: &Vault,
+        clock: Clock,
+        timing: Timing,
+        opened: Option<Observation>,
     ) -> Option<Self> {
         if vault.is_read_only() {
             return None;
@@ -140,17 +180,29 @@ impl Journal {
             sender: Mutex::new(Some(sender)),
             worker: Mutex::new(Some(worker)),
             reported: Mutex::new(Vec::new()),
+            marked: Mutex::new(HashSet::new()),
+            revisions: Mutex::new(HashMap::new()),
         };
-        if let Ok(now) = clock.observe(true) {
+        if let Some(now) = opened {
             let disabled = disabled_scopes(editor, vault).unwrap_or_default();
             journal.send(Signal::Opened { now, disabled });
         }
         Some(journal)
     }
 
-    /// Báo khung chính đã mở Doc: đổi Doc (C03-2), và trạng thái cờ của phạm vi cấp cờ để phạm vi
-    /// đang tắt có khoảng chưa đo.
-    pub(crate) fn doc_opened(&self, editor: &Editor, vault: &Vault, target: DocTarget) {
+    /// Báo khung chính đã mở Doc ở `revision_id` của phiên bản `version_id`: đổi Doc (C03-2), và trạng thái
+    /// cờ của phạm vi cấp cờ để phạm vi đang tắt có khoảng chưa đo.
+    pub(crate) fn doc_opened(
+        &self,
+        editor: &Editor,
+        vault: &Vault,
+        target: DocTarget,
+        version_id: Uuid,
+        revision_id: Uuid,
+    ) {
+        if let Ok(mut revisions) = self.revisions.lock() {
+            revisions.insert(revision_id, (target, version_id));
+        }
         if let Ok((recording_enabled, setting_scope)) = recording_setting(editor, vault, target)
             && let Ok(now) = self.clock.observe(recording_enabled)
         {
@@ -158,10 +210,19 @@ impl Journal {
         }
     }
 
+    /// Ghi nhận revision mới của một lần lưu: cùng Doc, nhánh và phiên bản với revision gốc `expected_rev`.
+    pub(crate) fn saved(&self, expected_rev: Uuid, revision_id: Uuid) {
+        if let Ok(mut revisions) = self.revisions.lock()
+            && let Some(&origin) = revisions.get(&expected_rev)
+        {
+            revisions.insert(revision_id, origin);
+        }
+    }
+
     /// Báo một lần lưu đã tạo revision mới: hoạt động có ích của phiên sử dụng. Lượt gửi lại cùng
     /// `op_id` (MHT-06) không phải hoạt động mới: mốc hoạt động vẫn là của lượt đã báo.
     pub(crate) fn activity(&self, editor: &Editor, vault: &Vault, target: DocTarget, op_id: OpId) {
-        if !self.first_report(target, op_id) {
+        if !first_report(&self.reported, target, op_id) {
             return;
         }
         if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
@@ -171,23 +232,56 @@ impl Journal {
         }
     }
 
-    /// Ghi nhận `op_id` cho đích; trả `false` khi `op_id` này đã được báo. Kiểm và ghi trong cùng một
-    /// lần giữ khóa, để hai lượt đồng thời của cùng `op_id` chỉ báo một lần.
-    fn first_report(&self, target: DocTarget, op_id: OpId) -> bool {
-        let Ok(mut reported) = self.reported.lock() else {
+    /// Nhận dấu thao tác của một lượt lưu (`cfg_activity_mark`). Đích là Doc và nhánh của `revision_id`;
+    /// trả `false` (bỏ lô) khi revision không được biết trong lần mở kho này hoặc thuộc Doc khác `doc_id`
+    /// (B14-Q2). Lượt gửi lại cùng `op_id` được nhận mà không chuyển lần hai; lỗi đọc phạm vi, cờ hay đồng
+    /// hồ chỉ bỏ dấu, không chặn luồng viết (dấu là dữ liệu tiện ích).
+    pub(crate) fn marks(&self, editor: &Editor, vault: &Vault, req: CfgActivityMarkReq) -> bool {
+        let Some((target, version_id)) = self
+            .revisions
+            .lock()
+            .ok()
+            .and_then(|revisions| revisions.get(&req.revision_id).copied())
+            .filter(|(target, _)| target.doc_id == req.doc_id)
+        else {
+            return false;
+        };
+        // Kiểm và ghi trong cùng một lần giữ khóa: hai lượt đồng thời của cùng `op_id` chỉ chuyển một lần.
+        let first = self
+            .marked
+            .lock()
+            .map_or(true, |mut marked| marked.insert(req.op_id));
+        if req.marks.is_empty() || !first {
+            return true;
+        }
+        let Ok(scope) = editor.doc_scope(target) else {
             return true;
         };
-        match reported.iter_mut().find(|(doc, _)| *doc == target) {
-            Some((_, last)) if *last == op_id => false,
-            Some((_, last)) => {
-                *last = op_id;
-                true
-            }
-            None => {
-                reported.push((target, op_id));
-                true
-            }
+        // Phạm vi dòng đếm bản 1 (17 §6.6, bất biến 6): Doc trong Chương → Truyện; còn lại → bản độc lập.
+        let scope = scope
+            .story_id
+            .map_or(Scope::Standalone(target.doc_id), Scope::Story);
+        if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
+            && let Ok(received) = self.clock.observe(recording_enabled)
+        {
+            let marks = req
+                .marks
+                .iter()
+                .map(|mark| Mark {
+                    age_ms: mark.age_ms,
+                    edit: Edit {
+                        doc: target.doc_id,
+                        scope,
+                        version_id: Some(version_id),
+                        kind: mark.kind,
+                        added: mark.added,
+                        removed: mark.removed,
+                    },
+                })
+                .collect();
+            self.send(Signal::Marks { received, marks });
         }
+        true
     }
 
     /// Gửi một tín hiệu; luồng đã dừng thì bỏ qua.
@@ -228,103 +322,23 @@ impl Drop for Journal {
     }
 }
 
-struct Worker<'a> {
-    recorder: SessionRecorder<'a>,
-    timing: Timing,
-    /// Mốc quan sát trước, để so ΔUTC với Δ đơn điệu.
-    last: Option<Observation>,
-    /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
-    recording_enabled: bool,
-}
-
-impl Worker<'_> {
-    /// Xử lý một tín hiệu; trả `true` khi đã đóng kho.
-    fn handle(&mut self, signal: Signal) -> bool {
-        let now = signal.now();
-        self.check_boundary(now);
-        match signal {
-            Signal::Opened { now, disabled } => {
-                for scope in disabled {
-                    let off = Observation {
-                        recording_enabled: false,
-                        ..now
-                    };
-                    self.recorder.observe_recording_setting(off, scope);
-                }
-            }
-            Signal::DocOpened { now, setting_scope } => {
-                self.recording_enabled = now.recording_enabled;
-                if let Some(scope) = setting_scope {
-                    self.recorder.observe_recording_setting(now, scope);
-                }
-                self.recorder.observe_doc_change(now);
-            }
-            Signal::Activity { now } => {
-                self.recording_enabled = now.recording_enabled;
-                self.recorder.observe_activity(now);
-            }
-            Signal::Tick { now } => self.recorder.tick(now),
-            Signal::Closed { now } => {
-                // Thứ tự đóng kho theo Bàn giao P-C03: `tick` tại mốc đóng, `close`, rồi `flush`.
-                self.recorder.tick(Observation {
-                    recording_enabled: self.recording_enabled,
-                    ..now
-                });
-                self.recorder.close(SessionBoundary::Closed);
-                let _ = self.recorder.flush();
-                return true;
-            }
-        }
-        false
-    }
-
-    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3).
-    /// Luồng nhật ký tạo một mốc quan sát ít nhất mỗi `[phien] nhip_quan_sat` (tick khi không có tín
-    /// hiệu), nên giữa hai mốc liên tiếp, nhịp hay tín hiệu, có:
-    /// (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi`: đồng hồ hệ thống đổi, lý do `clock_changed`;
-    /// (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến
-    /// trình bị treo; QPC của Windows chạy cả lúc ngủ nên (a) không thấy), lý do `sleep`.
-    /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
-    /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
-    /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
-    /// N6 vẫn đo nó theo đồng hồ đơn điệu.
-    fn check_boundary(&mut self, now: Observation) {
-        if let Some(previous) = self.last.replace(now) {
-            let utc = now.utc_ms.saturating_sub(previous.utc_ms);
-            let monotonic = now.monotonic_ms.saturating_sub(previous.monotonic_ms);
-            if monotonic > self.timing.tick_gap_ms() {
-                self.recorder.close(SessionBoundary::Sleep);
-            } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms {
-                self.recorder.close(SessionBoundary::ClockChanged);
-            }
-        }
-    }
-}
-
-fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing) {
-    let Ok(recorder) = SessionRecorder::open(vault) else {
-        return;
+/// Ghi nhận `op_id` cho đích; trả `false` khi `op_id` này đã được báo. Kiểm và ghi trong cùng một lần giữ
+/// khóa, để hai lượt đồng thời của cùng `op_id` chỉ báo một lần. Gửi lại chỉ đến trước mọi mutation khác lên
+/// cùng đích (MHT-06), nên giữ một mã mỗi đích là đủ.
+fn first_report<K: PartialEq>(reported: &Mutex<Vec<(K, OpId)>>, key: K, op_id: OpId) -> bool {
+    let Ok(mut reported) = reported.lock() else {
+        return true;
     };
-    let mut worker = Worker {
-        recorder,
-        timing,
-        last: None,
-        recording_enabled: true,
-    };
-    loop {
-        let signal = match receiver.recv_timeout(timing.wait) {
-            Ok(signal) => signal,
-            Err(RecvTimeoutError::Timeout) => match clock.observe(worker.recording_enabled) {
-                Ok(now) => Signal::Tick { now },
-                Err(_) => continue,
-            },
-            Err(RecvTimeoutError::Disconnected) => return,
-        };
-        if worker.handle(signal) {
-            return;
+    match reported.iter_mut().find(|(known, _)| *known == key) {
+        Some((_, last)) if *last == op_id => false,
+        Some((_, last)) => {
+            *last = op_id;
+            true
         }
-        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
-        let _ = worker.recorder.flush();
+        None => {
+            reported.push((key, op_id));
+            true
+        }
     }
 }
 

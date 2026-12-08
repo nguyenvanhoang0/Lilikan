@@ -3,13 +3,18 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use crate::common::error::AppError;
 use crate::common::id::{DocId, LibraryId, StoryId, VolumeId};
 use crate::foundation::n1_vault::storage::Vault;
 
+mod activity_mark;
 mod storage;
+
+pub use activity_mark::{ActivityMark, CfgActivityMarkReq, CfgActivityMarkRes};
 
 #[cfg(test)]
 mod tests;
@@ -92,8 +97,10 @@ pub struct UnmeasuredGap {
     pub tz_offset_min: i32,
 }
 
-/// Loại giao dịch đã chốt theo DDL của act_counts.
-#[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
+/// Loại giao dịch đã chốt theo DDL của act_counts; mã qua IPC là `[n6.journal] txn_kind` của danh mục.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Deserialize, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum TransactionKind {
     /// Gõ chữ đã chốt.
     Typing,

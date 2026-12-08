@@ -2,6 +2,9 @@
 // sau `[luu] tu_luu_toi_da`; đổi đích, lưu tay và đóng thì chốt ngay (`ghi_khi_doi_dich`).
 // Mỗi đích một hàng đợi: lượt chưa có kết quả được gửi lại nguyên văn, cùng `op_id`, trước mọi lượt mới (MHT-06).
 // Mỗi lượt chờ tối đa `[luu] cho_ket_qua_toi_da`; quá hạn coi như chưa có kết quả (Hợp đồng §2).
+// Dấu thao tác (P-B14) đi theo nội dung chứa chúng: gom vào lượt lưu kế, chỉ báo khi lượt đó thành công với
+// revision mới; lượt lỗi không gửi lại được trả dấu về phần chưa lưu; bỏ phần chưa lưu thì bỏ dấu.
+import type { EditMark } from "../editor/activity-marks";
 import { isAppError } from "../bridge/gen/commands";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
@@ -27,6 +30,8 @@ export interface AutosaveOptions {
   readonly save: SaveDoc;
   // Kết quả thành công đã được vòng lưu chấp nhận (phản hồi trùng cùng `op_id` đã bị loại), kèm yêu cầu của nó.
   readonly onSaved?: (revision: string, req: EdDocSaveReq) => void;
+  // Dấu của nội dung vừa ghi bền, theo thứ tự: chỉ khi lượt lưu chứa chúng tạo revision mới (Hợp đồng §2).
+  readonly onMarks?: (revision: string, marks: readonly EditMark[]) => void;
   readonly onError?: (error: AppError) => void;
 }
 
@@ -79,24 +84,31 @@ function timeoutError(): AppError {
 // thành công đầu tiên của bất kỳ lượt nào cùng `op_id` kết thúc yêu cầu (Hợp đồng §2).
 interface PendingSave {
   readonly req: EdDocSaveReq;
+  // Dấu của các giao dịch có trong nội dung của lượt này.
+  readonly marks: readonly EditMark[];
   // Xong khi yêu cầu kết thúc: kết quả thành công, hoặc `null` khi vòng lưu bỏ yêu cầu. Mọi nhánh chờ
   // của các lượt gửi đều treo vào Promise này, nên được giải phóng cùng lúc yêu cầu kết thúc.
   readonly settled: Promise<EdDocSaveRes | null>;
   readonly settle: (res: EdDocSaveRes | null) => void;
 }
 
-function pendingSave(req: EdDocSaveReq): PendingSave {
+function pendingSave(
+  req: EdDocSaveReq,
+  marks: readonly EditMark[],
+): PendingSave {
   let settle: (res: EdDocSaveRes | null) => void = () => undefined;
   const settled = new Promise<EdDocSaveRes | null>((resolve) => {
     settle = resolve;
   });
-  return { req, settled, settle };
+  return { req, marks, settled, settle };
 }
 
 export class Autosave {
   readonly #options: AutosaveOptions;
   #revision: string;
   #dirty: JsonValue | null = null;
+  // Dấu của phần chưa gửi lưu (`#dirty`), theo thứ tự.
+  #dirtyMarks: EditMark[] = [];
   // Lượt đã gửi mà chưa nhận kết quả; giữ nguyên `op_id` và nội dung để gửi lại.
   #pending: PendingSave | null = null;
   // Số lần đã gửi lại lượt đang chờ.
@@ -121,9 +133,10 @@ export class Autosave {
     return this.#dirty !== null || this.#pending !== null;
   }
 
-  // Editor báo nội dung đã chốt IME.
-  change(content: JsonValue): void {
+  // Editor báo nội dung đã chốt IME, kèm dấu của các giao dịch dẫn tới nội dung đó.
+  change(content: JsonValue, marks: readonly EditMark[] = []): void {
     this.#dirty = content;
+    this.#dirtyMarks.push(...marks);
     if (this.#failed !== null) return;
     if (this.#idleTimer !== null) clearTimeout(this.#idleTimer);
     this.#idleTimer = setTimeout(() => this.#autoFlush(), tu_luu_lang);
@@ -141,8 +154,10 @@ export class Autosave {
     return run.then(() => this.#revision);
   }
 
+  // Bỏ vòng lưu. Phần chưa gửi lưu không còn được ghi, nên dấu của nó cũng bỏ (17 §5.2 bất biến 2).
   dispose(): void {
     this.#clearTimers();
+    this.#dirtyMarks = [];
   }
 
   #autoFlush(): void {
@@ -165,16 +180,20 @@ export class Autosave {
       await this.#send(this.#pending);
     }
     if (this.#dirty === null) return;
-    const pending = pendingSave({
-      op_id: crypto.randomUUID() as OpId,
-      context_id: this.#options.target.context_id,
-      doc_id: this.#options.target.doc_id,
-      pane_id: this.#options.paneId,
-      expected_rev: this.#revision,
-      save_kind: kind,
-      content: this.#dirty,
-    });
+    const pending = pendingSave(
+      {
+        op_id: crypto.randomUUID() as OpId,
+        context_id: this.#options.target.context_id,
+        doc_id: this.#options.target.doc_id,
+        pane_id: this.#options.paneId,
+        expected_rev: this.#revision,
+        save_kind: kind,
+        content: this.#dirty,
+      },
+      this.#dirtyMarks,
+    );
     this.#dirty = null;
+    this.#dirtyMarks = [];
     this.#pending = pending;
     this.#resends = 0;
     await this.#send(pending);
@@ -219,6 +238,8 @@ export class Autosave {
           this.#pending = null;
           pending.settle(null);
           this.#dirty ??= pending.req.content;
+          // Nội dung của lượt này quay về phần chưa lưu (hoặc nằm trong bản mới hơn): dấu đi theo, giữ thứ tự.
+          this.#dirtyMarks = [...pending.marks, ...this.#dirtyMarks];
           this.#failed = error;
           this.#options.onError?.(error);
         }
@@ -235,5 +256,12 @@ export class Autosave {
     pending.settle(res);
     this.#revision = res.revision_id;
     this.#options.onSaved?.(res.revision_id, pending.req);
+    // Lưu không đổi revision (nội dung tương đương) không gửi dấu.
+    if (
+      pending.marks.length > 0 &&
+      res.revision_id !== pending.req.expected_rev
+    ) {
+      this.#options.onMarks?.(res.revision_id, pending.marks);
+    }
   }
 }

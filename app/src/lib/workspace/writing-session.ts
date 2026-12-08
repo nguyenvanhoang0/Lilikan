@@ -12,8 +12,13 @@
 //      không nhận điều hướng, không mở phiên viết mới, vùng viết khóa; mọi việc chờ của bất biến 5 nằm trong đó.
 // Yêu cầu đóng có mã thế hệ (phiếu P-B13): hủy thao tác đóng làm mọi yêu cầu đang chờ mất hiệu lực, cửa sổ chỉ bị
 // hủy khi yêu cầu còn hiệu lực; hộp xác nhận đóng đang mở thì yêu cầu mới chỉ đưa focus về hộp.
+// Dấu thao tác của editor (phiếu P-B14) gửi qua `cfg_activity_mark` sau khi lượt lưu chứa chúng thành công, theo
+// một chuỗi của cửa sổ; cổng đóng chờ chuỗi đó tối đa `[luu] cho_ket_qua_toi_da` (17 §5.2 bất biến 5, B14-Q5).
+import type { EditMark } from "../editor/activity-marks";
 import { newOpId, type WritingCommands } from "../bridge/commands";
+import type { ActivityMark } from "../types/gen/ActivityMark";
 import type { AppError } from "../types/gen/AppError";
+import type { CfgActivityMarkReq } from "../types/gen/CfgActivityMarkReq";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
 import type { EdResumeSetReq } from "../types/gen/EdResumeSetReq";
@@ -38,7 +43,10 @@ export const WORKSPACE_KEY = "main";
 // Khung chính của cửa sổ `main`; cùng nhãn với khung chính trong bộ thử adapter P-B05.
 export const MAIN_PANE_ID = "main";
 
-type SessionCommands = Pick<WritingCommands, "edDocSave" | "edResumeSet">;
+type SessionCommands = Pick<
+  WritingCommands,
+  "edDocSave" | "edResumeSet" | "cfgActivityMark"
+>;
 
 export interface WritingSessionOptions {
   readonly commands: SessionCommands;
@@ -68,6 +76,15 @@ let windowClosing = false;
 let closeGeneration = 0;
 // Phiên đang hiện hộp hỏi bỏ phần chưa lưu; khác `null` là hộp xác nhận đóng đang mở.
 let discardAskedBy: WritingSession | null = null;
+// Gửi dấu lần lượt cho cả cửa sổ, qua các lần đổi Doc: chuỗi gửi lại của một lô xong trước khi lô kế đi
+// (MHT-06; duyệt #93 C3). Không bao giờ bị từ chối.
+let markChain: Promise<void> = Promise.resolve();
+
+// Trước khi hủy cửa sổ: chờ dấu đang chờ tối đa `[luu] cho_ket_qua_toi_da`, hết hạn thì bỏ (B14-Q5). Lỗi nhật
+// ký không chặn việc đóng.
+async function sendPendingMarks(): Promise<void> {
+  await withDeadline(markChain);
+}
 
 export function isWindowClosing(): boolean {
   return windowClosing;
@@ -127,7 +144,7 @@ async function closeWindow(): Promise<boolean> {
     cancelClose();
     return false;
   }
-  await sendPendingMeasures();
+  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }
@@ -137,7 +154,7 @@ async function closeWindow(): Promise<boolean> {
 export async function discardAndClose(): Promise<boolean> {
   const generation = closeGeneration;
   activeSession?.dispose();
-  await sendPendingMeasures();
+  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
   return generation === closeGeneration;
 }
 
@@ -173,6 +190,9 @@ export class WritingSession {
         this.#saved(revision, req.op_id);
         options.onSaved?.();
       },
+      onMarks: (revision, marks) => {
+        this.#sendMarks(revision, marks);
+      },
       onError: options.onError,
     });
   }
@@ -181,8 +201,8 @@ export class WritingSession {
     return this.#autosave.hasUnsaved;
   }
 
-  change(content: JsonValue): void {
-    this.#autosave.change(content);
+  change(content: JsonValue, marks: readonly EditMark[] = []): void {
+    this.#autosave.change(content, marks);
   }
 
   // Cổng kết phiên; gọi lại khi đang chốt trả cùng một Promise. `false`: lưu lỗi, phiên vẫn mở.
@@ -252,6 +272,35 @@ export class WritingSession {
     }
   }
 
+  // Dấu của một lượt lưu thành công, kèm `revision_id` của lượt đó. Tuổi tính tại từng lượt gọi IPC; lượt gửi
+  // lại cùng `op_id` chỉ khác `age_ms` (Hợp đồng giao tiếp §2; duyệt #93 C2). Dấu là dữ liệu tiện ích: hết lượt
+  // gửi lại thì bỏ.
+  #sendMarks(revision: string, marks: readonly EditMark[]): void {
+    const { commands, target } = this.#options;
+    const opId = newOpId();
+    const request = (): CfgActivityMarkReq => {
+      const sentAt = performance.now();
+      return {
+        op_id: opId,
+        doc_id: target.doc_id,
+        revision_id: revision,
+        marks: marks.map((mark): ActivityMark => ({
+          kind: mark.kind,
+          age_ms: Math.max(0, Math.round(sentAt - mark.at)),
+          added: mark.added,
+          removed: mark.removed,
+        })),
+      };
+    };
+    // Cửa sổ đang đóng: dấu chỉ đi một lượt, không gửi lại (B14-Q5).
+    markChain = markChain.then(() =>
+      sendWithResends(
+        () => commands.cfgActivityMark(request()),
+        () => !windowClosing,
+      ),
+    );
+  }
+
   #recordResume(
     revision: string,
     caret: Caret | null,
@@ -283,20 +332,29 @@ export class WritingSession {
   }
 }
 
-// Ghi một điểm và chờ kết quả. Lượt chưa có kết quả (quá hạn, lỗi IPC, lỗi có thể thử) gửi lại nguyên văn, cùng
-// `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06). Hết lượt hoặc lỗi khác thì bỏ: điểm là dữ liệu tiện ích.
-async function setResumePoint(
+// Ghi một điểm và chờ kết quả (dữ liệu tiện ích, xem `sendWithResends`).
+function setResumePoint(
   commands: SessionCommands,
   req: EdResumeSetReq,
 ): Promise<void> {
+  return sendWithResends(() => commands.edResumeSet(req));
+}
+
+// Gửi một mutation tiện ích và chờ kết quả. Lượt chưa có kết quả (quá hạn, lỗi IPC, lỗi có thể thử) gửi lại
+// cùng `op_id`, tối đa `[luu] gui_lai_toi_da` (MHT-06); `send` dựng yêu cầu ở mỗi lượt gọi. Hết lượt, lỗi khác
+// hoặc `mayResend` trả `false` thì bỏ.
+async function sendWithResends(
+  send: () => Promise<unknown>,
+  mayResend: () => boolean = () => true,
+): Promise<void> {
   for (let resends = 0; ; resends += 1) {
     try {
-      const result = await withDeadline(commands.edResumeSet(req));
+      const result = await withDeadline(send());
       if (result !== TIMED_OUT) return;
     } catch (error) {
       if (!canResend(toAppError(error))) return;
     }
-    if (resends >= PARAMS.luu.gui_lai_toi_da) return;
+    if (resends >= PARAMS.luu.gui_lai_toi_da || !mayResend()) return;
   }
 }
 

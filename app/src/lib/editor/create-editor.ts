@@ -4,6 +4,14 @@ import { Editor, type JSONContent } from "@tiptap/core";
 import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
 import {
+  inputIntent,
+  keyIntent,
+  MarkTracker,
+  STRUCTURAL_META,
+  type EditMark,
+  type InputIntent,
+} from "./activity-marks";
+import {
   assignBlockIds,
   createExtensions,
   DEFAULT_SCENE_BREAK_BACKSPACE,
@@ -25,8 +33,9 @@ export interface EditorOptions {
   readonly lang: string;
   // Thiết lập `ed.scene_break_backspace`; P-B05 đọc qua cfg_local_get và truyền vào.
   readonly sceneBreakBackspace?: SceneBreakBackspace;
-  // Chỉ gọi khi IME đã chốt chữ, không gửi chuỗi đang tổ hợp (17 §5.2).
-  readonly onChange?: (content: DocContent) => void;
+  // Chỉ gọi khi IME đã chốt chữ, không gửi chuỗi đang tổ hợp (17 §5.2). `marks` là dấu thao tác của các giao
+  // dịch đã chốt từ lần báo trước, theo thứ tự (P-B14); thay đổi chỉ định dạng có `marks` rỗng.
+  readonly onChange?: (content: DocContent, marks: EditMark[]) => void;
 }
 
 export interface DocEditor {
@@ -81,12 +90,19 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     spellcheck: "true",
   };
 
-  // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần.
+  // Báo nội dung khi không còn IME đang soạn; mỗi Doc khác nhau chỉ báo một lần, kèm dấu đã chốt.
   let reported: unknown = null;
+  let tracker: MarkTracker | null = null;
+  // Đang nạp lại nội dung: giao dịch đó không phải thao tác của tác giả, không cho dấu.
+  let reloading = false;
+  // Ý định của sự kiện nhập gần nhất, để phân loại dấu (B14 bất biến 2; duyệt #93 C1).
+  let intent: InputIntent = "typing";
   const report = () => {
-    if (editor.view.composing || editor.state.doc === reported) return;
+    if (editor.view.composing) return;
+    tracker?.settleComposition(editor.state.doc);
+    if (editor.state.doc === reported) return;
     reported = editor.state.doc;
-    options.onChange?.(editor.getJSON());
+    options.onChange?.(editor.getJSON(), tracker?.take() ?? []);
   };
 
   const editor: Editor = new Editor({
@@ -102,7 +118,16 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editorProps: {
       attributes,
       clipboardTextParser: parsePlainText,
+      // Chạy trước keymap của các phần mở rộng; chỉ ghi ý định, không chặn phím.
+      handleKeyDown: (_view, event) => {
+        intent = keyIntent(event);
+        return false;
+      },
       handleDOMEvents: {
+        beforeinput: (_view, event) => {
+          intent = inputIntent(event);
+          return false;
+        },
         // Giao dịch cuối của IME có thể đến khi cờ composing chưa tắt: báo lại sau sự kiện kết thúc.
         compositionend: () => {
           setTimeout(report, 0);
@@ -110,8 +135,18 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         },
       },
     },
+    onTransaction: ({ editor: current, transaction }) => {
+      if (!transaction.docChanged || reloading) return;
+      tracker?.observe(
+        transaction,
+        current.state.doc,
+        current.view.composing,
+        intent,
+      );
+    },
     onUpdate: report,
   });
+  tracker = new MarkTracker(editor.state.doc);
 
   // Nội dung nạp lúc dựng không qua giao dịch: cấp ID cho khối thiếu ngay, không báo cập nhật.
   const initialIds = assignBlockIds([], null, editor.state);
@@ -124,23 +159,31 @@ export function createDocEditor(options: EditorOptions): DocEditor {
     editor.view.dom.setAttribute(name, value);
   };
   const chain = () => editor.chain().focus();
+  // Lệnh cấu trúc: không cho dấu thao tác (B14-Q4).
+  const structural = () => chain().setMeta(STRUCTURAL_META, true);
 
   return {
     editor,
     getContent: () => editor.getJSON(),
     setContent: (content) => {
-      editor
-        .chain()
-        .setMeta("addToHistory", false)
-        .setContent(content, { emitUpdate: false })
-        .run();
+      reloading = true;
+      try {
+        editor
+          .chain()
+          .setMeta("addToHistory", false)
+          .setContent(content, { emitUpdate: false })
+          .run();
+      } finally {
+        reloading = false;
+      }
+      tracker?.reset(editor.state.doc);
       reported = editor.state.doc;
     },
     toggleBold: () => void chain().toggleBold().run(),
     toggleItalic: () => void chain().toggleItalic().run(),
-    setHeading: (level) => void chain().setHeading({ level }).run(),
-    setParagraph: () => void chain().setParagraph().run(),
-    insertSceneBreak: () => void chain().setHorizontalRule().run(),
+    setHeading: (level) => void structural().setHeading({ level }).run(),
+    setParagraph: () => void structural().setParagraph().run(),
+    insertSceneBreak: () => void structural().setHorizontalRule().run(),
     undo: () => void chain().undo().run(),
     redo: () => void chain().redo().run(),
     focus: () => void editor.commands.focus(),

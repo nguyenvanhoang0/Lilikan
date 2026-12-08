@@ -41,7 +41,8 @@ function recordingCommands() {
   const saves = [];
   const points = [];
   const marks = [];
-  const fail = { save: [], point: [] };
+  const activity = [];
+  const fail = { save: [], point: [], activity: [] };
   const held = [];
   let holdNextSave = false;
   let revision = 0;
@@ -50,6 +51,7 @@ function recordingCommands() {
     saves,
     points,
     marks,
+    activity,
     fail,
     held,
     holdSave() {
@@ -78,6 +80,13 @@ function recordingCommands() {
       cfgDiagMark(req) {
         log.push("mark");
         marks.push(req.observation);
+        return Promise.resolve({ accepted: true });
+      },
+      cfgActivityMark(req) {
+        log.push("activity");
+        activity.push(req);
+        const error = fail.activity.shift();
+        if (error) return Promise.reject(error);
         return Promise.resolve({ accepted: true });
       },
     },
@@ -608,5 +617,196 @@ test("a point taken from the main pane is a fallback resume", async () => {
   assert.deepEqual(
     marks.map((mark) => mark.result),
     ["fallback_doc"],
+  );
+});
+
+// Nghiệm thu P-B14: dấu của lượt lưu thành công đi qua `cfg_activity_mark` kèm Doc và revision của lượt đó,
+// theo thứ tự, tuổi không âm; lượt chưa có kết quả gửi lại nguyên văn, cùng `op_id` (MHT-06).
+test("marks of a successful save are sent with its revision and resent unchanged", async () => {
+  session.cancelWindowClose();
+  const { log, activity, fail, commands } = recordingCommands();
+  const { writing } = open(commands);
+  fail.activity.push(busy);
+  const now = performance.now();
+  writing.change(content("Xin chào"), [
+    { kind: "typing", at: now - 1_000, added: 1, removed: 0 },
+    { kind: "typing", at: now, added: 1, removed: 0 },
+  ]);
+  assert.equal(await writing.end(), true);
+  for (let turn = 0; turn < 5; turn += 1) await tick();
+
+  assert.equal(log.filter((entry) => entry === "activity").length, 2);
+  // Lượt gửi lại cùng `op_id` chỉ khác `age_ms` (Hợp đồng giao tiếp §2; duyệt #93 C2).
+  const withoutAges = (req) => ({
+    ...req,
+    marks: req.marks.map(({ age_ms: _age, ...mark }) => mark),
+  });
+  assert.deepEqual(withoutAges(activity[1]), withoutAges(activity[0]));
+  const [req] = activity;
+  assert.equal(req.doc_id, target.doc_id);
+  assert.equal(req.revision_id, "r1");
+  assert.deepEqual(
+    req.marks.map((mark) => [mark.kind, mark.added, mark.removed]),
+    [
+      ["typing", 1, 0],
+      ["typing", 1, 0],
+    ],
+  );
+  assert.ok(req.marks.every((mark) => mark.age_ms >= 0));
+  assert.ok(req.marks[0].age_ms >= req.marks[1].age_ms + 1_000);
+});
+
+// Bộ lệnh dấu có phản hồi điều khiển được: mỗi lượt gọi ghi mốc `performance.now` lúc gọi và chờ `release`.
+function heldActivity(commands, clock) {
+  const calls = [];
+  commands.cfgActivityMark = (req) =>
+    new Promise((resolve) => {
+      calls.push({
+        req,
+        sentAt: clock(),
+        release: () => resolve({ accepted: true }),
+      });
+    });
+  return calls;
+}
+
+// Duyệt vòng 1 #93 C2 và Nên sửa (ca kết hợp): hai lượt lưu, phản hồi dấu của lượt 1 chậm, rồi chuyển Doc.
+// `age_ms` tính tại từng lượt gọi IPC; lô của Doc sau chỉ đi khi lô trước đã có kết quả (MHT-06).
+test("mark ages are taken at each IPC call, in order across saves and a doc switch", async (t) => {
+  // Ca trước có thể để cửa sổ ở trạng thái đang đóng (cửa sổ thật đã bị hủy).
+  session.cancelWindowClose();
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  const advance = async (ms) => {
+    now += ms;
+    mock.timers.tick(ms);
+    await settle();
+  };
+  const { commands } = recordingCommands();
+  const calls = heldActivity(commands, () => now);
+  const first = open(commands).writing;
+  first.change(content("Gió"), [
+    { kind: "typing", at: 500, added: 1, removed: 0 },
+  ]);
+  await advance(1_500);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].req.marks[0].age_ms, 1_000);
+  // Thao tác lúc 10.000 ms, lượt lưu 2 xong lúc 11.500 ms; phản hồi lô 1 về lúc 15.000 ms.
+  await advance(8_500);
+  first.change(content("Gió lại"), [
+    { kind: "typing", at: 10_000, added: 1, removed: 0 },
+  ]);
+  await advance(1_500);
+  assert.equal(calls.length, 1);
+  await advance(3_500);
+  calls[0].release();
+  await settle();
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].sentAt, 15_000);
+  assert.equal(calls[1].req.marks[0].age_ms, 5_000);
+  // Chuyển Doc khi lô 2 chưa có kết quả: lô của Doc mới đi sau lô 2.
+  assert.equal(await session.endActiveSession(), true);
+  const second = session.startWriting({
+    commands,
+    target: { context_id: "c", doc_id: "e" },
+    opened,
+    readCaret: () => null,
+    setEditable: () => undefined,
+  });
+  second.change(content("Mưa"), [
+    { kind: "typing", at: now, added: 1, removed: 0 },
+  ]);
+  await advance(1_500);
+  assert.equal(calls.length, 2);
+  calls[1].release();
+  await settle();
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].req.doc_id, "e");
+  assert.equal(calls[2].req.marks[0].age_ms, 1_500);
+  calls[2].release();
+  await settle();
+  second.dispose();
+});
+
+// Duyệt vòng 1 #93 B14-Q5 (17 §5.2 bất biến 5): cổng đóng gửi dấu đang chờ một lượt và chờ tối đa
+// `[luu] cho_ket_qua_toi_da`; hết hạn thì bỏ và vẫn đóng.
+test("closing sends pending marks once and waits for them at most cho_ket_qua_toi_da", async (t) => {
+  // Ca trước có thể để cửa sổ ở trạng thái đang đóng (cửa sổ thật đã bị hủy).
+  session.cancelWindowClose();
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  const { commands } = recordingCommands();
+  const calls = heldActivity(commands, () => 0);
+  const { writing } = open(commands);
+  writing.change(content("Gió"), [
+    { kind: "typing", at: performance.now(), added: 1, removed: 0 },
+  ]);
+  let closed = null;
+  void session.requestWindowClose().then((value) => {
+    closed = value;
+  });
+  await settle();
+  assert.equal(calls.length, 1);
+  assert.equal(closed, null);
+  mock.timers.tick(14_999);
+  await settle();
+  assert.equal(closed, null);
+  mock.timers.tick(1);
+  await settle();
+  assert.equal(closed, true);
+  assert.equal(calls.length, 1);
+  // Dọn chuỗi dấu cho các ca sau.
+  calls[0].release();
+  await settle();
+  session.cancelWindowClose();
+});
+
+// Duyệt vòng 2 #93, Nên sửa (Hợp đồng giao tiếp §2): lượt gửi lại cùng `op_id` khi đồng hồ đã tiến giữ nguyên
+// mã, Doc, revision, thứ tự và số đếm; chỉ `age_ms` của từng dấu tăng đúng bằng thời gian đã trôi.
+test("a resend after the clock moved changes only the ages, by the elapsed time", async (t) => {
+  session.cancelWindowClose();
+  let now = 2_000;
+  t.mock.method(performance, "now", () => now);
+  const { commands } = recordingCommands();
+  const calls = [];
+  commands.cfgActivityMark = (req) => {
+    calls.push(req);
+    // Lượt đầu trả lỗi có thể thử sau 700 ms; lượt gửi lại thành công.
+    if (calls.length === 1) {
+      return new Promise((_resolve, reject) => {
+        setTimeout(() => {
+          now += 700;
+          reject(busy);
+        }, 0);
+      });
+    }
+    return Promise.resolve({ accepted: true });
+  };
+  const { writing } = open(commands);
+  writing.change(content("Gió lại"), [
+    { kind: "typing", at: 500, added: 1, removed: 0 },
+    { kind: "delete", at: 1_500, added: 0, removed: 1 },
+  ]);
+  assert.equal(await writing.end(), true);
+  for (let turn = 0; turn < 10; turn += 1) await tick();
+
+  assert.equal(calls.length, 2);
+  const [first, resend] = calls;
+  assert.equal(resend.op_id, first.op_id);
+  assert.equal(resend.doc_id, first.doc_id);
+  assert.equal(resend.revision_id, first.revision_id);
+  assert.deepEqual(
+    resend.marks.map(({ kind, added, removed }) => [kind, added, removed]),
+    first.marks.map(({ kind, added, removed }) => [kind, added, removed]),
+  );
+  assert.deepEqual(
+    first.marks.map((mark) => mark.age_ms),
+    [1_500, 500],
+  );
+  assert.deepEqual(
+    resend.marks.map((mark) => mark.age_ms),
+    [2_200, 1_200],
   );
 });

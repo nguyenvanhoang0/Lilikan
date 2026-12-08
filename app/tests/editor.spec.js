@@ -23,7 +23,7 @@ function expectValidContent(content) {
 }
 
 // Dựng editor trên trang gốc bằng mô-đun thật, không cần route riêng.
-// window.changes ghi mọi nội dung editor báo qua onChange.
+// window.changes ghi mọi nội dung editor báo qua onChange; window.marks ghi các dấu thao tác đi kèm (P-B14).
 async function mountEditor(page, content, options = {}) {
   await page.goto("/");
   await page.evaluate(
@@ -33,12 +33,16 @@ async function mountEditor(page, content, options = {}) {
       const host = document.createElement("div");
       document.body.append(host);
       window.changes = [];
+      window.marks = [];
       window.docEditor = createDocEditor({
         element: host,
         content: initial ?? undefined,
         label: "editor",
         lang: "vi",
-        onChange: (next) => window.changes.push(next),
+        onChange: (next, marks) => {
+          window.changes.push(next);
+          window.marks.push(...marks);
+        },
         ...extra,
       });
     },
@@ -1062,4 +1066,140 @@ test("falls back to select when the component prop is cleared", async ({
     "sceneBreak",
     "paragraph",
   ]);
+});
+
+// Dấu thao tác cho nhật ký (phiếu P-B14; 17 §6.6, bất biến 1–4): loại, số tiếng thêm/bỏ.
+const takeMarks = (page) =>
+  page.evaluate(() => {
+    const marks = window.marks.map(({ kind, added, removed }) => [
+      kind,
+      added,
+      removed,
+    ]);
+    window.marks = [];
+    return marks;
+  });
+
+// Nghiệm thu P-B14: gõ trong lúc IME đang soạn không sinh dấu; chốt IME sinh một dấu `typing`.
+test("an IME composition gives no mark until it commits, then one typing mark", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  const client = await page.context().newCDPSession(page);
+  for (const text of ["t", "ti", "tie", "tiê", "tiế", "tiến", "tiếng"]) {
+    await client.send("Input.imeSetComposition", {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+  }
+  expect(await takeMarks(page)).toEqual([]);
+  await client.send("Input.insertText", { text: "tiếng" });
+  await expect.poll(() => page.evaluate(() => window.marks.length)).toBe(1);
+  expect(await takeMarks(page)).toEqual([["typing", 1, 0]]);
+  expect(await getText(page)).toBe("tiếng");
+});
+
+// P-B14, bất biến 1–2 và 4: mỗi giao dịch đã chốt một dấu; gõ thêm chữ trong một tiếng và thay một tiếng bằng
+// một tiếng cho 0/0; xóa, dán, hoàn tác đúng loại; đổi định dạng không cho dấu.
+test("each committed transaction gives one mark of the right kind", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.type("Xin");
+  expect(await takeMarks(page)).toEqual([
+    ["typing", 1, 0],
+    ["typing", 0, 0],
+    ["typing", 0, 0],
+  ]);
+  await page.keyboard.type(" mèo");
+  expect(await takeMarks(page)).toEqual([
+    ["typing", 0, 0],
+    ["typing", 1, 0],
+    ["typing", 0, 0],
+    ["typing", 0, 0],
+  ]);
+  // Chọn "mèo" rồi gõ "c": thay vùng chọn bằng gõ là `typing`, một tiếng thay một tiếng.
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.type("c");
+  expect(await takeMarks(page)).toEqual([["typing", 0, 0]]);
+  await page.keyboard.press("Backspace");
+  expect(await takeMarks(page)).toEqual([["delete", 0, 1]]);
+  await paste(page, { "text/plain": "Hà Nội, 2026" });
+  expect(await takeMarks(page)).toEqual([["paste", 2, 0]]);
+  // Hoàn tác và làm lại: một giao dịch, một dấu `undo` (lịch sử có thể gộp nhiều bước gõ liền nhau).
+  const kinds = async () => (await takeMarks(page)).map(([kind]) => kind);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await kinds()).toEqual(["undo"]);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await kinds()).toEqual(["undo"]);
+  // Đổi định dạng không đổi văn bản: không có dấu, kể cả khi hoàn tác bước định dạng đó.
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await takeMarks(page)).toEqual([]);
+});
+
+// Duyệt vòng 1 #93 C1 (17 §6.6 bất biến 2): gõ đè vùng chọn là `typing` dù chữ gõ trùng chữ đầu vùng chọn;
+// phân loại theo sự kiện nhập, không so chuỗi đầu/cuối.
+test("typing over a selection that keeps its first letter is typing", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.type("mèo");
+  await takeMarks(page);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.type("m");
+  expect(await getText(page)).toBe("m");
+  expect(await takeMarks(page)).toEqual([["typing", 0, 0]]);
+  // Xóa vùng chọn bằng phím vẫn là `delete`.
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Delete");
+  expect(await takeMarks(page)).toEqual([["delete", 0, 1]]);
+});
+
+// Duyệt vòng 1 #93 B14-Q4: Enter tách khối là `typing` theo vùng chạm; chèn dấu phân cảnh và đổi kiểu khối
+// bằng lệnh là thao tác cấu trúc, không cho dấu.
+test("enter is typing, scene breaks and block types give no mark", async ({
+  page,
+}) => {
+  await mountEditor(page);
+  await page.keyboard.type("Gióbấc");
+  await takeMarks(page);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  // "Gióbấc" thành "Gió" và "bấc": vùng chạm từ một tiếng thành hai (17 §6.6 bất biến 3–4).
+  expect(await takeMarks(page)).toEqual([["typing", 1, 0]]);
+  const changes = await page.evaluate(() => window.changes.length);
+  await page.evaluate(() => window.docEditor.insertSceneBreak());
+  await page.evaluate(() => window.docEditor.setHeading(2));
+  await page.evaluate(() => window.docEditor.setParagraph());
+  await expect
+    .poll(() => page.evaluate(() => window.changes.length))
+    .toBe(changes + 3);
+  expect(await takeMarks(page)).toEqual([]);
+});
+
+// Duyệt vòng 2 #93, 17 §6.6 bất biến 9: hoàn tác, làm lại chỉ gỡ hay chèn dấu phân cảnh, đổi kiểu khối thì không
+// cho dấu; hoàn tác tách khối (Enter) vẫn cho `undo`.
+test("undoing a structure-only change gives no mark", async ({ page }) => {
+  await mountEditor(page);
+  await page.keyboard.type("mèo chó");
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+  await takeMarks(page);
+  await page.evaluate(() => window.docEditor.insertSceneBreak());
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getText(page)).toBe("mèo chó");
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.evaluate(() => window.docEditor.setHeading(2));
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("Enter");
+  expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["typing"]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["undo"]);
 });

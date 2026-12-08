@@ -1,0 +1,300 @@
+//! Luồng nhật ký của một lần mở kho (phiếu P-B12, P-B14): nhận tín hiệu theo thứ tự đến, phát hiện ranh giới
+//! đồng hồ và ngủ máy, quy mốc dấu thao tác và chuyển mọi mốc cho bộ ghi phiên N6 theo thứ tự thời gian
+//! (17 §6.6 bất biến 8), với giờ lịch lấy từ miền đồng hồ của từng mốc (bất biến 10).
+
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
+
+use lilikan_core::foundation::{
+    n1_vault::storage::Vault,
+    n6_framework::session_recorder::{
+        Edit, Observation, RecordingScope, SessionBoundary, SessionRecorder,
+    },
+};
+
+use super::{Clock, Signal, Timing};
+
+/// Một dấu thao tác đã phân loại: tuổi lúc adapter nhận và giao dịch cho `record_edit`.
+pub(crate) struct Mark {
+    pub(crate) age_ms: u32,
+    pub(crate) edit: Edit,
+}
+
+/// Mốc neo của một miền đồng hồ (17 §6.6 bất biến 10): từ mốc đơn điệu `monotonic_ms`, giờ lịch của mọi mốc là
+/// `utc_ms` + (đơn điệu của mốc − `monotonic_ms`), độ lệch múi giờ là `tz_offset_min`.
+#[derive(Clone, Copy)]
+struct Anchor {
+    monotonic_ms: i64,
+    utc_ms: i64,
+    tz_offset_min: i32,
+}
+
+impl Anchor {
+    fn at(observation: Observation) -> Self {
+        Self {
+            monotonic_ms: observation.monotonic_ms,
+            utc_ms: observation.utc_ms,
+            tz_offset_min: observation.tz_offset_min,
+        }
+    }
+}
+
+/// Mốc của một dấu theo đồng hồ của adapter: mốc nhận − `age_ms` theo đồng hồ đơn điệu (MHT-04; Hợp đồng giao
+/// tiếp §2 "Một đồng hồ"); mốc sớm hơn mốc đơn điệu đã phát cuối (`floor`) thì kẹp vào mốc đó (17 §6.6 bất biến
+/// 8). UTC trả về suy theo miền của mốc nhận; luồng nhật ký thay giờ lịch theo mốc neo của dấu (bất biến 10).
+pub(crate) fn place_mark(received: Observation, age_ms: u32, floor: Option<i64>) -> Observation {
+    let age = i64::from(age_ms);
+    let mut monotonic_ms = received.monotonic_ms.saturating_sub(age);
+    if let Some(floor) = floor {
+        monotonic_ms = monotonic_ms.max(floor);
+    }
+    Observation {
+        utc_ms: received
+            .utc_ms
+            .saturating_sub(received.monotonic_ms.saturating_sub(monotonic_ms)),
+        monotonic_ms,
+        ..received
+    }
+}
+
+/// Mốc giữ trong cửa sổ `[phien] cua_so_sap_xep`.
+enum Held {
+    Edit(Edit),
+    Activity,
+    Tick,
+    /// Đổi Doc ở khung chính, kèm phạm vi đang cấp cờ ghi cho Doc mới. Đổi Doc cắt quãng và thiết lập ghi đổi
+    /// theo Doc, nên cả hai xếp cùng dấu (làm rõ (c), B14-Q6).
+    DocChange(Option<RecordingScope>),
+    /// Ranh giới ngủ máy hoặc đổi đồng hồ tại mốc của quan sát phát hiện, cũng là điểm bắt đầu một mốc neo
+    /// (bất biến 8 làm rõ (a), bất biến 10).
+    Boundary(SessionBoundary),
+}
+
+struct Worker<'a> {
+    recorder: SessionRecorder<'a>,
+    timing: Timing,
+    /// Mốc quan sát trực tiếp trước (mọi tín hiệu và nhịp, dấu tính theo mốc nhận), để so ΔUTC với Δ đơn điệu.
+    last: Option<Observation>,
+    /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
+    recording_enabled: bool,
+    /// Dấu, hoạt động, nhịp, đổi Doc và ranh giới chưa phát, xếp theo mốc đơn điệu (cùng mốc thì theo thứ tự đến). Dấu
+    /// của một lượt lưu đến sau chính lượt lưu đó và sau vài nhịp, mà bộ ghi phải nhận mốc theo thứ tự thời
+    /// gian (mốc lùi là đổi đồng hồ). Mỗi mục được giữ tới khi cũ hơn cửa sổ so với quan sát mới nhất, hoặc
+    /// tới mở kho hay đóng kho có mốc muộn hơn nó.
+    held: Vec<(Observation, Held)>,
+    /// Sàn của dấu tới muộn: mốc đơn điệu đã phát cuối.
+    floor: Option<i64>,
+    /// Mốc neo của các miền đồng hồ còn dùng được, theo mốc đơn điệu bắt đầu (bất biến 10).
+    anchors: Vec<Anchor>,
+}
+
+impl Worker<'_> {
+    /// Xử lý một tín hiệu; trả `true` khi đã đóng kho.
+    fn handle(&mut self, signal: Signal) -> bool {
+        let observed = signal.now();
+        self.check_boundary(observed);
+        // Mọi tín hiệu lấy giờ lịch từ mốc neo của nó, không từ đồng hồ lúc quan sát (bất biến 10).
+        let now = self.calendar(observed);
+        match signal {
+            Signal::Marks { received, marks } => {
+                for mark in marks {
+                    self.hold_mark(received, mark);
+                }
+            }
+            Signal::Activity { .. } => {
+                self.recording_enabled = now.recording_enabled;
+                self.hold(now, Held::Activity);
+            }
+            Signal::Tick { .. } => self.hold(now, Held::Tick),
+            Signal::DocOpened { setting_scope, .. } => {
+                self.recording_enabled = now.recording_enabled;
+                self.hold(now, Held::DocChange(setting_scope));
+            }
+            // Mở kho và đóng kho (kèm thiết lập ghi lúc mở) đi thẳng: khoảng chưa đo bền ngay (C5, làm rõ (c)).
+            Signal::Opened { disabled, .. } => {
+                self.release_until(now.monotonic_ms);
+                for scope in disabled {
+                    let off = Observation {
+                        recording_enabled: false,
+                        ..now
+                    };
+                    self.emit_setting(off, scope);
+                }
+            }
+            Signal::Closed { .. } => {
+                self.release_until(i64::MAX);
+                // Thứ tự đóng kho theo Bàn giao P-C03: `tick` tại mốc đóng, `close`, rồi `flush`.
+                self.recorder.tick(Observation {
+                    recording_enabled: self.recording_enabled,
+                    ..now
+                });
+                self.recorder.close(SessionBoundary::Closed);
+                let _ = self.recorder.flush();
+                return true;
+            }
+        }
+        self.release_until(now.monotonic_ms.saturating_sub(self.timing.window_ms));
+        self.prune_anchors();
+        false
+    }
+
+    /// Giờ lịch của một mốc theo mốc neo cuối cùng bắt đầu không muộn hơn nó theo đơn điệu (bất biến 10). Mốc sớm
+    /// hơn mọi mốc neo còn giữ dùng mốc neo đầu.
+    fn calendar(&self, observation: Observation) -> Observation {
+        let index = self
+            .anchors
+            .partition_point(|anchor| anchor.monotonic_ms <= observation.monotonic_ms);
+        let Some(anchor) = self
+            .anchors
+            .get(index.saturating_sub(1))
+            .or(self.anchors.first())
+        else {
+            return observation;
+        };
+        Observation {
+            utc_ms: anchor
+                .utc_ms
+                .saturating_add(observation.monotonic_ms.saturating_sub(anchor.monotonic_ms)),
+            tz_offset_min: anchor.tz_offset_min,
+            ..observation
+        }
+    }
+
+    /// Bỏ mốc neo mà mốc neo kế bắt đầu không muộn hơn mốc đã phát cuối trừ cửa sổ: không mốc nào còn rơi vào
+    /// miền của nó, vì dấu tới muộn được kẹp không sớm hơn mốc đã phát cuối (bất biến 10).
+    fn prune_anchors(&mut self) {
+        let Some(floor) = self.floor else {
+            return;
+        };
+        let stale = floor.saturating_sub(self.timing.window_ms);
+        let next_starts = self
+            .anchors
+            .iter()
+            .skip(1)
+            .take_while(|anchor| anchor.monotonic_ms <= stale)
+            .count();
+        self.anchors.drain(..next_starts);
+    }
+
+    /// Quy mốc một dấu theo tuổi, lấy giờ lịch từ mốc neo của chính dấu, rồi đưa vào cửa sổ. Dấu rơi trước một
+    /// ranh giới thuộc miền đồng hồ trước ranh giới đó (C4b, R2-01, R3-01).
+    fn hold_mark(&mut self, received: Observation, mark: Mark) {
+        let at = self.calendar(place_mark(received, mark.age_ms, self.floor));
+        self.hold(at, Held::Edit(mark.edit));
+    }
+
+    /// Thêm một mục vào cửa sổ, sau mọi mục có mốc đơn điệu không muộn hơn nó.
+    fn hold(&mut self, at: Observation, item: Held) {
+        let index = self
+            .held
+            .partition_point(|(held, _)| held.monotonic_ms <= at.monotonic_ms);
+        self.held.insert(index, (at, item));
+    }
+
+    /// Phát cho bộ ghi, theo mốc, các mục giữ có mốc đơn điệu không muộn hơn `monotonic_ms`.
+    fn release_until(&mut self, monotonic_ms: i64) {
+        let due = self
+            .held
+            .partition_point(|(held, _)| held.monotonic_ms <= monotonic_ms);
+        for (at, item) in self.held.drain(..due).collect::<Vec<_>>() {
+            self.emit(at, item);
+        }
+    }
+
+    fn emit(&mut self, at: Observation, item: Held) {
+        self.raise_floor(at);
+        match item {
+            Held::Edit(edit) => {
+                self.recorder.record_edit(at, edit);
+            }
+            Held::Activity => self.recorder.observe_activity(at),
+            Held::Tick => self.recorder.tick(at),
+            Held::DocChange(scope) => {
+                if let Some(scope) = scope {
+                    self.recorder.observe_recording_setting(at, scope);
+                }
+                self.recorder.observe_doc_change(at);
+            }
+            // Lý do chốt (`sleep` ưu tiên) tách khỏi đổi miền: mốc sau ranh giới đã lấy giờ lịch từ mốc neo mới
+            // (bất biến 8 làm rõ (b), bất biến 10).
+            Held::Boundary(reason) => self.recorder.close(reason),
+        }
+    }
+
+    fn emit_setting(&mut self, now: Observation, scope: RecordingScope) {
+        self.raise_floor(now);
+        self.recorder.observe_recording_setting(now, scope);
+    }
+
+    fn raise_floor(&mut self, at: Observation) {
+        self.floor = Some(
+            self.floor
+                .map_or(at.monotonic_ms, |floor| floor.max(at.monotonic_ms)),
+        );
+    }
+
+    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3).
+    /// Luồng nhật ký tạo một mốc quan sát ít nhất mỗi `[phien] nhip_quan_sat` (tick khi không có tín
+    /// hiệu), nên giữa hai mốc liên tiếp, nhịp hay tín hiệu, có:
+    /// (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi`: đồng hồ hệ thống đổi, lý do `clock_changed`;
+    /// (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến
+    /// trình bị treo; QPC của Windows chạy cả lúc ngủ nên (a) không thấy), lý do `sleep`;
+    /// (c) độ lệch múi giờ đổi: lý do `clock_changed` (bất biến 10, R3-01).
+    /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
+    /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
+    /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
+    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của quan sát phát hiện
+    /// (bất biến 8, làm rõ (a)): mục đang giữ và dấu tới muộn có mốc sớm hơn được phát trước nó, mục muộn hơn
+    /// phát sau, nên không cặp viết tích cực nào nối qua ranh giới. Mỗi ranh giới mở một mốc neo mới tại chính
+    /// quan sát phát hiện (bất biến 10); quan sát đầu tiên mở mốc neo đầu.
+    fn check_boundary(&mut self, now: Observation) {
+        let Some(previous) = self.last.replace(now) else {
+            self.anchors.push(Anchor::at(now));
+            return;
+        };
+        let utc = now.utc_ms.saturating_sub(previous.utc_ms);
+        let monotonic = now.monotonic_ms.saturating_sub(previous.monotonic_ms);
+        let boundary = if monotonic > self.timing.tick_gap_ms() {
+            Some(SessionBoundary::Sleep)
+        } else if utc.saturating_sub(monotonic).saturating_abs() > self.timing.boundary_ms
+            || now.tz_offset_min != previous.tz_offset_min
+        {
+            Some(SessionBoundary::ClockChanged)
+        } else {
+            None
+        };
+        if let Some(reason) = boundary {
+            self.anchors.push(Anchor::at(now));
+            self.hold(now, Held::Boundary(reason));
+        }
+    }
+}
+
+pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing) {
+    let Ok(recorder) = SessionRecorder::open(vault) else {
+        return;
+    };
+    let mut worker = Worker {
+        recorder,
+        timing,
+        last: None,
+        recording_enabled: true,
+        held: Vec::new(),
+        floor: None,
+        anchors: Vec::new(),
+    };
+    loop {
+        let signal = match receiver.recv_timeout(timing.wait) {
+            Ok(signal) => signal,
+            Err(RecvTimeoutError::Timeout) => match clock.observe(worker.recording_enabled) {
+                Ok(now) => Signal::Tick { now },
+                Err(_) => continue,
+            },
+            Err(RecvTimeoutError::Disconnected) => return,
+        };
+        if worker.handle(signal) {
+            return;
+        }
+        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
+        let _ = worker.recorder.flush();
+    }
+}

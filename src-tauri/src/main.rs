@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod activity;
 mod diagnostics;
 mod editor;
 mod journal;
@@ -68,6 +69,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_resume_get,
         editor::ed_resume_set,
         diagnostics::cfg_diag_mark,
+        activity::cfg_activity_mark,
     ])
 }
 

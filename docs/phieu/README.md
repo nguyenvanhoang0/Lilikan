@@ -56,8 +56,8 @@
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | xong | nguyenvanhoang0 |
 | [P-B12](P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md) | Nối bộ ghi phiên và trạng thái khung qua adapter | B | 4 | M | P-B10 | xong | claude (nguyenvanhoang0) |
 | [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | P-B10 | xong | claude (nguyenvanhoang0) |
-| [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | P-B12 | san_sang | — |
-| [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | P-B14 | cho | — |
+| [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | P-B12 | xong | claude (nguyenvanhoang0) |
+| [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | P-B14 | san_sang | — |
 
 ## Có thể bắt đầu ngay
 
@@ -93,7 +93,7 @@ Phiếu thêm 06/12 ([Xử lý duyệt đợt 3](../phat-trien/Lilikan-Xu-ly-duy
 
 Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần giao diện sang P-B10. Thêm P-A13 (`doc_id` ở danh sách Chương), P-C09 (sinh tham số sang TS), cả hai bắt đầu ngay.
 
-Tách 08/12 (sau duyệt vòng 4 PR #93): R4-01 (mốc neo mở theo thứ tự nhận) sang P-B15; miền tạm thời ở MHT-04 và 17 §6.6 bất biến 10.
+Tách 08/12 (sau duyệt vòng 4 PR #93): R4-01 (mốc neo mở theo thứ tự nhận) sang P-B15; miền tạm thời ở MHT-04 và 17 §6.6 bất biến 10. Gộp P-B14 (#93); P-B15 sẵn sàng.
 
 Trạng thái 08/12 sáng: 37/38 phiếu `xong`, không còn PR mở; CI main 5/5 (`ae1bc52`). Đóng thêm từ 07/12 chiều: P-B11 (#80), P-B10 (#81), P-B13 (#87), P-B12 (#86). Luồng viết bước 4 (Thư viện → viết → tự lưu → đóng → Viết tiếp) chạy đủ trên main.
 Còn lại:
