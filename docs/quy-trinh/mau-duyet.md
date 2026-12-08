@@ -21,11 +21,19 @@ Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của 
 
 ## Báo cáo duyệt
 
+**Giới hạn độ dài** (08/12: 113 báo cáo đợt đầu dài 104.521 chữ, khoảng 925 chữ mỗi báo cáo, và người sửa đọc lại mọi vòng cũ):
+
+- Vòng 1: tối đa khoảng 700 chữ, không kể ca tái hiện của lỗi Chặn. Từ vòng 2: tối đa khoảng 400 chữ.
+- Lỗi Chặn: đủ ca tái hiện năm dòng. Nên sửa: mỗi lỗi một dòng bảng. Gợi ý: tối đa 5 dòng.
+- Không nhắc lại mục đã đạt, không tóm tắt lại PR, không chép lại đặc tả: dẫn tệp và mục.
+- Từ vòng 2 chỉ có mục 1, 2 và lỗi mới do bản sửa gây ra.
+- Kế hoạch của phiếu Cơ chế ([phien-code.md](phien-code.md) §2) trả lời bằng một bình luận ngắn: "Xác nhận kế hoạch", hoặc các dòng cần sửa (bất biến hiểu sai, ô bảng ca thiếu ca đỏ).
+
 ```markdown
 # Duyệt vòng <n> · PR #<số> · <mã phiếu>
 
 ## 1. Kết luận
-Đạt / Cần sửa. Commit đã duyệt (đủ 40 ký tự), kết quả CI, lệnh đã chạy lại và kết quả.
+Đạt / Cần sửa. Hạng, độ sâu đã duyệt (L1–L4), vòng số mấy trên giới hạn. Nếu có lỗi Chặn ở lớp sâu hơn độ sâu tự kiểm: một dòng "Hạng nên là …". Commit đã duyệt (đủ 40 ký tự), kết quả CI, lệnh đã chạy lại và kết quả.
 
 ## 2. Lỗi Chặn của vòng trước (từ vòng 2)
 | Lỗi | Trạng thái | Bằng chứng kiểm lại |
@@ -41,7 +49,7 @@ Danh sách ngắn, không cần trả lời.
 ## 4. Câu hỏi cho chủ dự án
 Mỗi câu một dòng: đặc tả hoặc miền chưa nói điều gì, người làm đã chọn gì, hai cách có thể chọn, và dòng **Đã tra:** (nguồn đã xem, đoạn trả lời một phần nếu có). Việc tài liệu đã giao cho phiếu khác không đưa vào đây.
 
-## 5. Dừng vá (chỉ khi vòng 3 còn lỗi Chặn có bằng chứng)
+## 5. Dừng vá (chạm giới hạn của hạng còn lỗi Chặn có bằng chứng, hoặc Chặn không giảm qua hai vòng)
 Nguyên nhân theo bảng ở duyet-pr.md §7 và hướng đề xuất.
 ```
 

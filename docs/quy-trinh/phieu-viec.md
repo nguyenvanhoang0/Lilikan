@@ -1,7 +1,7 @@
 # Lilikan · Quy trình phiếu việc
 
 - **Tạo lúc** 2026-12-03 16:45 (UTC+07:00)
-- **Ảnh hưởng đến** [docs/phieu](../phieu/README.md) (mọi phiếu theo mẫu này); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §7 Phiếu việc tối thiểu (bản này là dạng dùng được của bảng đó). Cập nhật 05/12: mục **Miền hỗ trợ** và câu hỏi cho chủ dự án. Cập nhật 08/12: **Mục lục đọc** thay mục Đọc, kiểm bằng [tools/check_phieu_doc.py](../../tools/check_phieu_doc.py).
+- **Ảnh hưởng đến** [docs/phieu](../phieu/README.md) (mọi phiếu theo mẫu này); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §7 Phiếu việc tối thiểu (bản này là dạng dùng được của bảng đó). Cập nhật 05/12: mục **Miền hỗ trợ** và câu hỏi cho chủ dự án. Cập nhật 08/12: **Mục lục đọc** thay mục Đọc, kiểm bằng [tools/check_phieu_doc.py](../../tools/check_phieu_doc.py); tối 08/12: dấu **Cơ chế**, **UI/UX**, **Hạng** phiếu, Bàn giao gọn, quyết định của TL có ví dụ số, bảng phiếu sinh tự động.
 - **Bản sửa của** Không có.
 
 Một phiếu là một kết quả quan sát được, làm xong trong một đến vài phiên, ra một PR. Phiếu ghi đủ để người nhận không phải đọc thêm ngoài các mục phiếu chỉ tới.
@@ -9,18 +9,18 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 ## Mã và vị trí
 
 - Tệp `docs/phieu/P-<làn><số>-<mô-tả>.md`, ví dụ `P-A03-vong-ghi-ban-van.md`. Làn theo [SO_HUU.toml](../../SO_HUU.toml): A, B, C, D.
-- Danh sách và trạng thái ở [docs/phieu/README.md](../phieu/README.md). Người nhận đổi trạng thái trong cùng PR làm phiếu.
+- Trạng thái và người nhận chỉ ghi ở dòng đầu tệp phiếu; người nhận đổi trong cùng PR làm phiếu. Bảng ở [docs/phieu/README.md](../phieu/README.md) sinh tự động (`check_phieu_doc.py --fix`), PR của phiếu không sửa README. Xem trạng thái: `python3 tools/check_phieu_doc.py --status`.
 
 ## Trạng thái
 
-`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp). Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
+`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**; phiếu **Cơ chế** có thêm Bất biến và Bảng ca) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp). Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
 
 ## Mẫu
 
 ```markdown
 # P-XNN · <Kết quả quan sát được>
 
-- **Làn** A · **Bước** S1 (15 §4 / Chia nhóm §11) · **Cỡ** S/M · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S1 (15 §4 / Chia nhóm §11) · **Cỡ** S/M · **Hạng** Thẳng/Thường/Cơ chế/Đầu nhóm/TL · **Dấu** Cơ chế (N…), UI/UX (bỏ nếu không có) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** P-…; **Mở khóa** P-…
 
 ## Mục lục đọc
@@ -33,6 +33,12 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 ## Mục tiêu
 Một câu: sau phiếu này, ai làm được gì, kiểm bằng cách nào.
+
+## Bất biến
+(Chỉ phiếu Cơ chế) Mỗi bất biến một dòng, kèm một ví dụ số: "đầu vào → kết quả".
+
+## Bảng ca
+(Chỉ phiếu Cơ chế) Sự kiện × điểm ngắt × thứ tự, mỗi ô một kết quả mong đợi. Mỗi ô thành một bộ thử.
 
 ## Phạm vi sửa
 Thư mục được sửa. Thư mục không được chạm.
@@ -56,9 +62,68 @@ Ca cụ thể, có đầu vào và kết quả mong đợi. Ca chỉ người ki
 Những việc dễ lan sang mà thuộc phiếu khác.
 
 ## Bàn giao
-(Người làm điền khi xong) commit, kiểm đã chạy, phần còn mở có mã, phiếu kế.
+(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
+- Đã đọc: N/N (phần đọc thêm và lý do)
+- Đã xong: kết quả quan sát được, commit cuối
+- Kiểm: lệnh và kết quả rút gọn; ca Người kiểm còn chờ
+- Còn mở: mã việc, phiếu kế
+- Tiêu hao: % hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất
 **Câu hỏi cho chủ dự án:** đặc tả chưa nói, hoặc ca ngoài miền đáng lo (nêu đầu vào và điều đã chọn).
 ```
+
+## Hạng phiếu
+
+Mỗi phiếu ghi **Hạng** ở dòng đầu. Hạng quyết định người làm tự kiểm tới đâu, vòng 1 duyệt sâu tới đâu và giới hạn số vòng ([duyet-pr.md](duyet-pr.md) §7, Hạng phiếu). Chọn hạng theo **thang rủi ro**, rút từ số vòng của 39 phiếu đợt đầu:
+
+| Đặc điểm | Thường 1–2 vòng | Thường 4 vòng trở lên |
+|---|---|---|
+| Cỡ, độ khó | S, Dễ | M, Khó |
+| Số phần hệ thống phải chạm | 1 | từ 3, hoặc vượt làn |
+| Thuộc nhóm ca biên N0–N13 | Không | Có |
+| Bất biến và Bảng ca có sẵn khi giao | Có | Không |
+| Miền hỗ trợ viết sẵn | Có | Viết dần theo lỗi |
+| Lúc giao | Luật đã ổn | Đầu đợt, luật đang đổi |
+
+| Hạng | Khi nào |
+|---|---|
+| **TL** | Chỉ sửa `docs/`, `tools/` |
+| **Thẳng** | Cỡ S, chạm một phần, không thuộc nhóm ca biên; tối đa một đặc điểm ở cột phải |
+| **Thường** | Cỡ M hoặc chạm hai phần, không thuộc nhóm ca biên |
+| **Cơ chế** | Có dấu Cơ chế (thuộc nhóm ca biên) |
+| **Đầu nhóm** | Phiếu Cơ chế đầu tiên của một nhóm ca biên: bảng bất biến của nhóm hình thành cùng phiếu này |
+
+**Bốn đặc điểm trở lên ở cột phải, hoặc chạm từ ba phần: tách phiếu trước khi giao.** Không tách được thì ghi lý do trong phiếu. Ví dụ đợt 2: một phiếu "sao lưu" gom chụp bộ tệp, khôi phục và dựng lại chỉ mục (M, Khó, ba phần, N1) phải tách theo nhóm bất biến, không để thành một P-B05 thứ hai.
+
+`--gate bat-dau` dừng khi phiếu thiếu Hạng, hoặc có dấu Cơ chế mà Hạng không phải Cơ chế hay Đầu nhóm.
+
+## Phiếu Cơ chế
+
+Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 14 lần tách phiếu gần như đều rơi vào bài toán thời gian, thứ tự và ngắt giữa chừng; phiếu đi một đường thẳng (CRUD, sinh mã, tìm kiếm) thường đạt trong 1–2 vòng. Mỗi vòng duyệt lộ thêm một ca của cùng một bất biến chưa viết ra; khi bất biến và bảng ca có sẵn, phiếu đạt ngay vòng kế (P-B14 đạt bảng 10 ô trong một vòng).
+
+- **Dấu Cơ chế** cho phiếu thuộc một **nhóm ca biên lớn** ([danh sách N0–N13](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)): đầu vào hay cách xen kẽ sự kiện có không gian rất lớn. Gồm N0 thời gian, thứ tự, ngắt, gửi lại; và các nhóm khác như nhiều bản sao dữ liệu, cây và đánh số, Unicode, hệ tệp Windows, lịch trong truyện, nhiều khung, việc nền, nâng phiên bản, nhập xuất, tham chiếu chéo, bật tắt mô-đun, giới hạn tiết lộ, môi trường chạy. Ghi mã nhóm: `**Dấu** Cơ chế (N0, N3)`.
+- **Trước phiếu đầu tiên của một nhóm**: bảng bất biến và bảng ca của nhóm ở tài liệu sở hữu hành vi, dòng MHT của nhóm, hạ tầng thử của nhóm. Phiếu dẫn tới bảng của nhóm trong Mục lục đọc rồi chỉ ghi phần riêng của mình.
+- **Trước `san_sang`**, người viết phiếu điền:
+  - **Bất biến**: mỗi dòng một bất biến, kèm ví dụ số. Thuật ngữ mới (ví dụ "điểm hợp lệ") được định nghĩa ngay trong dòng.
+  - **Bảng ca**: sự kiện × điểm ngắt × thứ tự, mỗi ô một kết quả.
+  - **Miền hỗ trợ**: ghi cả dòng **Ngoài miền**, để người duyệt biết trước ranh giới.
+
+  `--gate bat-dau` dừng khi thiếu một trong ba mục, hoặc mục còn chữ "(TL điền".
+- **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã.
+- **Tách theo nhóm bất biến** (sổ kho, kết phiên, quy mốc…), mỗi nhóm một phiếu; không gom nhiều nhóm thành một phiếu có hàng chục phiếu phụ thuộc như P-B05.
+- **Bộ thử dùng hạ tầng chung**: đồng hồ và điểm ngắt điều khiển được ([P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) cho lõi Rust, [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) cho giao diện); không tự dựng lại trong từng phiếu.
+
+## Phiếu UI/UX
+
+Phiếu UI/UX chỉ tài khoản Claude mở được canvas gốc nhận ([phien-code.md](phien-code.md) §1). Để Claude không thành chỗ nghẽn: phần logic, adapter, trạng thái và bộ thử không cần nhìn canvas tách thành phiếu riêng không có dấu UI/UX (tài khoản nào cũng nhận); phiếu UI/UX chỉ giữ phần hiển thị và tương tác. Duyệt phần hình bằng ảnh chụp đặt cạnh bảng canvas, không đọc lại toàn bộ diff logic.
+
+## Quyết định của TL
+
+Ít nhất sáu lỗi Chặn của đợt đầu sinh từ câu chữ của TL (thuật ngữ chưa định nghĩa, câu vô tình đưa một ca vào miền, phạm vi sửa sót tệp), mỗi lần tốn trọn một vòng duyệt. Vì vậy mỗi quyết định ghi vào phiếu, đặc tả hay bình luận PR:
+
+- có **ví dụ số**: "đầu vào → kết quả" (ví dụ: "đoạn dài 120, con trỏ 127 chưa lưu → điểm ghi 120");
+- **định nghĩa** mọi thuật ngữ mới ngay tại chỗ;
+- nói rõ ca đó **trong** hay **ngoài** miền;
+- PR TL chạm bất biến, miền hay phạm vi sửa được duyệt như mã: người duyệt đọc từng câu như một đặc tả và chỉ ra chỗ hiểu được hai cách.
 
 ## Mục lục đọc
 

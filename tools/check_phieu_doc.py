@@ -12,11 +12,12 @@
 # Cách dùng:
 #   python3 tools/check_phieu_doc.py               kiểm mọi phiếu chưa xong (CI chạy lệnh này); mục không
 #                                                  tìm thấy là lỗi, cột Dòng, Chữ lệch chỉ cảnh báo
-#   python3 tools/check_phieu_doc.py --fix         cập nhật cột Dòng, Chữ và dòng tổng theo tệp hiện tại
+#   python3 tools/check_phieu_doc.py --fix         cập nhật cột Dòng, Chữ, dòng tổng và bảng phiếu trong README
 #   python3 tools/check_phieu_doc.py --print P-B18 in đúng các phần cần đọc của một phiếu
 #   python3 tools/check_phieu_doc.py --print-step duyet-1
 #                                                  in đúng các phần quy trình của một bước
 #                                                  (docs/quy-trinh/muc-luc-doc-theo-buoc.md)
+#   python3 tools/check_phieu_doc.py --status      trạng thái các phiếu chưa xong và phiếu nhận được ngay
 #   python3 tools/check_phieu_doc.py --gate bat-dau P-B18 [số PR]
 #                                                  kiểm điều kiện vào bước trước khi đọc gì khác;
 #                                                  mã thoát 2 là DỪNG
@@ -241,6 +242,11 @@ def process(file: Path, fix: bool) -> list[str]:
 GATE_STATUS = {
     "bat-dau": ["san_sang"],
     "tiep-tuc": ["dang_lam", "cho_duyet"],
+    "duyet-ke-hoach": ["dang_lam"],
+    "duyet-ke-hoach": [
+        "PR nháp có bình luận kế hoạch, chưa có \"Xác nhận kế hoạch\": gh pr view {pr} --comments (đã xác nhận thì DỪNG)",
+        "PR chưa có mã ngoài tệp phiếu: gh pr diff {pr} --name-only (có mã thì vẫn duyệt kế hoạch, ghi lại)",
+    ],
     "duyet-1": ["cho_duyet"],
     "duyet-2": ["cho_duyet"],
     "sua-gop-y": ["cho_duyet"],
@@ -249,6 +255,10 @@ GATE_STATUS = {
 }
 GATE_REMOTE = {
     "tiep-tuc": ["Có PR nháp hoặc nhánh lam/{id}-… của phiên trước: gh pr list --head lam/{id} --state open --json number,isDraft"],
+    "duyet-ke-hoach": [
+        "PR nháp có bình luận kế hoạch, chưa có \"Xác nhận kế hoạch\": gh pr view {pr} --comments (đã xác nhận thì DỪNG)",
+        "PR chưa có mã ngoài tệp phiếu: gh pr diff {pr} --name-only (có mã thì vẫn duyệt kế hoạch, ghi lại)",
+    ],
     "duyet-1": [
         "PR không còn nháp: gh pr view {pr} --json isDraft (nháp thì DỪNG, duyet-pr.md §7)",
         "CI đã chạy xong: gh pr checks {pr} (đang chạy thì chờ; đỏ vẫn duyệt, ghi Chặn)",
@@ -266,6 +276,58 @@ GATE_REMOTE = {
     "dong-phieu": ["PR đã gộp: gh pr view {pr} --json state (khác MERGED thì DỪNG)"],
 }
 UI_PATHS = ("app/src/app/", "app/src/lib/ui/", "app/src/lib/features/", "app/src/lib/editor/")
+
+
+MARKS = re.compile(r"\*\*Dấu\*\*\s+([^·\n]+)")
+PLACEHOLDER = "(TL điền"
+TIER = re.compile(r"\*\*Hạng\*\*\s+([^·\n]+)")
+# Hạng → (tự kiểm tới, vòng 1 duyệt ở, vòng dự kiến, giới hạn). Nguồn: duyet-pr.md §7, Hạng phiếu.
+TIERS = {
+    "TL": ("L1", "L2", 1, 2),
+    "Thẳng": ("L2", "L3", 1, 2),
+    "Thường": ("L2", "L3", 2, 3),
+    "Cơ chế": ("L3", "L4", 2, 3),
+    "Đầu nhóm": ("L3", "L4", 3, 4),
+}
+
+
+def tier_of(text: str) -> str:
+    m = TIER.search(text)
+    return m.group(1).strip() if m else ""
+
+
+def marks_of(text: str) -> list[str]:
+    # "Cơ chế (N1, N4), UI/UX" → ["Cơ chế", "UI/UX"]; mã nhóm trong ngoặc đọc bằng groups_of.
+    m = MARKS.search(text)
+    if not m:
+        return []
+    plain = re.sub(r"\([^)]*\)", "", m.group(1))
+    return [x.strip() for x in plain.split(",") if x.strip()]
+
+
+def groups_of(text: str) -> list[str]:
+    m = MARKS.search(text)
+    return re.findall(r"N\d+", m.group(1)) if m else []
+
+
+def section_text(text: str, heading: str) -> str:
+    if heading not in text:
+        return ""
+    return text.split(heading, 1)[1].split("\n## ", 1)[0]
+
+
+def mechanism_gaps(text: str) -> list[str]:
+    # Phiếu Cơ chế (thời gian, thứ tự, ngắt, gửi lại, IPC) phải đủ ba mục trước khi giao.
+    gaps = []
+    for heading in ("## Bất biến", "## Bảng ca"):
+        body = section_text(text, heading)
+        if not body.strip():
+            gaps.append(f"thiếu mục `{heading.removeprefix('## ')}`")
+        elif PLACEHOLDER in body:
+            gaps.append(f"mục `{heading.removeprefix('## ')}` còn chỗ TL chưa điền")
+    if "Ngoài miền" not in section_text(text, "## Miền hỗ trợ"):
+        gaps.append("thiếu dòng Ngoài miền trong `Miền hỗ trợ`")
+    return gaps
 
 
 def phieu_file(code: str) -> Path | None:
@@ -315,10 +377,35 @@ def gate(step: str, code: str, pr: str) -> int:
             stops.append("phiếu chưa có mục Mục lục đọc (báo người viết phiếu)")
         else:
             passed.append("có Mục lục đọc")
-        first = text.splitlines()[0] if text else ""
-        scope = text.split("## Phạm vi sửa", 1)[-1].split("\n## ", 1)[0] if "## Phạm vi sửa" in text else ""
-        if "UI/UX" in first or any(path in scope for path in UI_PATHS):
+        marks = marks_of(text)
+        tier = tier_of(text)
+        if tier not in TIERS:
+            stops.append(f"phiếu thiếu Hạng hợp lệ ({', '.join(TIERS)}), phieu-viec.md Hạng phiếu")
+        elif "Cơ chế" in marks and tier not in ("Cơ chế", "Đầu nhóm"):
+            stops.append(f"phiếu có dấu Cơ chế nhưng Hạng là `{tier}` (cần Cơ chế hoặc Đầu nhóm)")
+        else:
+            passed.append(f"Hạng `{tier}`")
+        scope = section_text(text, "## Phạm vi sửa")
+        if "UI/UX" in marks or any(path in scope for path in UI_PATHS):
             notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
+        if "Cơ chế" in marks:
+            missing = mechanism_gaps(text)
+            for gap in missing:
+                stops.append(f"phiếu Cơ chế {gap} (phieu-viec.md, Phiếu Cơ chế)")
+            if not groups_of(text):
+                stops.append("phiếu Cơ chế chưa ghi mã nhóm ca biên, ví dụ `Cơ chế (N0, N3)` (docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)")
+            if not missing:
+                passed.append("phiếu Cơ chế có Bất biến, Bảng ca, Miền hỗ trợ ghi cả ngoài miền")
+                notes.append("phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch (bất biến → ca đỏ) theo phien-code.md §2, chờ xác nhận rồi mới viết mã")
+    tier = tier_of(text)
+    if step in ("duyet-1", "duyet-2", "sua-gop-y") and tier in TIERS:
+        own, review, expected, limit = TIERS[tier]
+        notes.append(
+            f"Hạng `{tier}`: người làm tự kiểm tới {own}; vòng 1 duyệt ở {review}, từ vòng 2 giữ độ sâu đó; "
+            f"dự kiến {expected} vòng, giới hạn {limit} (duyet-pr.md §7). Vòng hiện tại vượt giới hạn mà còn Chặn: DỪNG, dừng vá"
+        )
+    elif step in ("duyet-1", "duyet-2", "sua-gop-y"):
+        notes.append("phiếu chưa có Hạng: dùng hạng Thường (vòng 1 ở L3, giới hạn 3) và ghi \"Hạng nên là …\" trong báo cáo")
     print(f"# Điều kiện bước {step} · {code}\n")
     for item in passed:
         print(f"ĐẠT · {item}")
@@ -335,6 +422,101 @@ def gate(step: str, code: str, pr: str) -> int:
         print("\nKết luận: trong repo đạt. Kiểm nốt các dòng KIỂM TRÊN GITHUB, TỰ XÁC NHẬN; đạt hết mới đọc mục lục.")
     else:
         print("\nKết luận: ĐI TIẾP. Đọc mục lục của bước và của phiếu.")
+    return 0
+
+
+# Bảng phiếu trong docs/phieu/README.md sinh từ dòng đầu các tệp phiếu (quyết định 08/12): PR của phiếu
+# chỉ đổi trạng thái trong tệp phiếu, không sửa README, nên các PR song song không xung đột ở đây.
+README = PHIEU_DIR / "README.md"
+TABLE_START = "<!-- bang-phieu: sinh bằng `python3 tools/check_phieu_doc.py --fix`, không sửa tay -->"
+TABLE_END = "<!-- het-bang-phieu -->"
+TITLE = re.compile(r"^# (P-[A-Z]\d{2}) · (.+?)\s*$")
+FIELD = r"\*\*{}\*\*\s+([^·\n]+)"
+HANDOFF_LIMIT = 400
+
+
+def header(file: Path) -> dict:
+    text = file.read_text(encoding="utf-8")
+    first = text.splitlines()[0] if text else ""
+    m = TITLE.match(first)
+
+    def field(name: str) -> str:
+        found = re.search(FIELD.format(name), text)
+        return found.group(1).strip() if found else ""
+
+    return {
+        "code": m.group(1) if m else file.stem[:5],
+        "title": m.group(2) if m else "",
+        "file": file.name,
+        "lane": field("Làn"),
+        "step": field("Bước"),
+        "size": field("Cỡ"),
+        "marks": marks_of(text),
+        "status": status_of(text),
+        "taker": field("Nhận"),
+        "deps": prerequisites(text),
+        "open_decision": "Cần chốt trước `san_sang`" in text,
+        "text": text,
+    }
+
+
+def all_headers() -> list[dict]:
+    heads = [header(f) for f in PHIEU_DIR.glob("P-*.md")]
+    return sorted(heads, key=lambda h: (h["code"][2], int(h["code"][3:])))
+
+
+def readme_table(heads: list[dict]) -> str:
+    rows = ["| Phiếu | Kết quả | Làn | Bước | Cỡ | Hạng | Dấu | Cần có trước |", "|---|---|---|---|---|---|---|---|"]
+    for h in heads:
+        deps = ", ".join(h["deps"]) or "—"
+        found = MARKS.search(h["text"])
+        marks = found.group(1).strip() if found else "—"
+        rows.append(f"| [{h['code']}]({h['file']}) | {h['title']} | {h['lane']} | {h['step']} | {h['size']} | {tier_of(h['text']) or '—'} | {marks} | {deps} |")
+    return "\n".join(rows)
+
+
+def process_readme(fix: bool) -> list[str]:
+    text = README.read_text(encoding="utf-8")
+    if TABLE_START not in text or TABLE_END not in text:
+        return ["README.md: missing generated table markers"]
+    before, rest = text.split(TABLE_START, 1)
+    _, after = rest.split(TABLE_END, 1)
+    new = f"{before}{TABLE_START}\n\n{readme_table(all_headers())}\n\n{TABLE_END}{after}"
+    if new == text:
+        return []
+    if fix:
+        README.write_text(new, encoding="utf-8")
+        return []
+    return ["README.md: phiếu table is stale, run with --fix"]
+
+
+def handoff_warnings() -> None:
+    for h in all_headers():
+        if h["status"] == "xong":
+            continue
+        words = len(section_text(h["text"], "## Bàn giao").split())
+        if words > HANDOFF_LIMIT:
+            print(f"warning: {h['file']}: Bàn giao {words} chữ, quá {HANDOFF_LIMIT} (phieu-viec.md, Bàn giao gọn)")
+
+
+def print_status() -> int:
+    heads = all_headers()
+    by_code = {h["code"]: h for h in heads}
+    done = sum(1 for h in heads if h["status"] == "xong")
+    print(f"# Trạng thái phiếu: {done}/{len(heads)} xong\n")
+    print("| Phiếu | Trạng thái | Nhận | Còn chờ |")
+    print("|---|---|---|---|")
+    ready = []
+    for h in heads:
+        if h["status"] == "xong":
+            continue
+        waiting = [d for d in h["deps"] if by_code.get(d, {}).get("status") != "xong"]
+        if h["open_decision"]:
+            waiting.append("Cần chốt")
+        if h["status"] == "san_sang" and not waiting:
+            ready.append(h["code"])
+        print(f"| {h['code']} · {h['title']} | {h['status']} | {h['taker'] or '—'} | {', '.join(waiting) or '—'} |")
+    print(f"\nNhận được ngay: {', '.join(ready) or 'không có'}")
     return 0
 
 
@@ -384,6 +566,8 @@ def main() -> int:
         return print_reading(args[1])
     if args[:1] == ["--print-step"] and len(args) == 2:
         return print_step(args[1])
+    if args == ["--status"]:
+        return print_status()
     if args[:1] == ["--gate"] and len(args) in (3, 4):
         return gate(args[1], args[2], args[3] if len(args) == 4 else "")
     fix = args == ["--fix"]
@@ -393,6 +577,8 @@ def main() -> int:
         found = process(file, fix)
         errors += found
         passed += 0 if found else 1
+    errors += process_readme(fix)
+    handoff_warnings()
     for error in errors:
         print(error)
     print(f"Đạt {passed} · Lỗi {len(errors)}")

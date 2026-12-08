@@ -42,31 +42,45 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # PR chỉ sửa tài liệu thì bỏ qua các bước dưới; job vẫn báo đạt (tools/ci_scope.sh).
+      - name: Phạm vi thay đổi
+        id: pv
+        shell: bash
+        run: bash tools/ci_scope.sh
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.pv.outputs.ma == 'true'
         with:
           components: rustfmt, clippy
       - uses: actions/setup-python@v5
+        if: steps.pv.outputs.ma == 'true'
         with:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
+        if: steps.pv.outputs.ma == 'true'
       # Soạn sẵn cho P-B01: khi có src-tauri, Linux cần thư viện hệ thống của Tauri 2,
       # và tauri::generate_context! cần thư mục giao diện (frontendDist = ../app/dist) tồn tại lúc biên dịch.
       - name: Thư viện hệ thống cho Tauri (Linux)
-        if: runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: steps.pv.outputs.ma == 'true' && runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        if: hashFiles('src-tauri/Cargo.toml') != ''
+        if: steps.pv.outputs.ma == 'true' && hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
       - shell: bash
+        if: steps.pv.outputs.ma == 'true'
         run: |
           cargo fmt --check
           rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
+        if: steps.pv.outputs.ma == 'true'
       - run: cargo test
+        if: steps.pv.outputs.ma == 'true'
       - name: Kiểu TypeScript sinh ra đã được commit
+        if: steps.pv.outputs.ma == 'true'
         shell: bash
         run: |
           python tools/check_generated_ts.py
@@ -76,6 +90,7 @@ jobs:
             exit 1
           fi
       - name: Phiên bản SQLite nhúng
+        if: steps.pv.outputs.ma == 'true'
         run: python tools/test_bundled_sqlite.py
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
@@ -88,10 +103,18 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Phạm vi thay đổi
+        id: pv
+        shell: bash
+        run: bash tools/ci_scope.sh
       - name: Có app/package.json chưa
         id: co
         shell: bash
-        run: if [ -f app/package.json ]; then echo "co=true" >> "$GITHUB_OUTPUT"; else echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chưa có app/package.json, bỏ qua."; fi
+        run: |
+          if [ "${{ steps.pv.outputs.ma }}" != "true" ]; then echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chỉ đổi tài liệu, bỏ qua."; exit 0; fi
+          if [ -f app/package.json ]; then echo "co=true" >> "$GITHUB_OUTPUT"; else echo "co=false" >> "$GITHUB_OUTPUT"; echo "Chưa có app/package.json, bỏ qua."; fi
       - uses: pnpm/action-setup@v4
         if: steps.co.outputs.co == 'true'
         with:

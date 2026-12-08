@@ -11,9 +11,10 @@
 ```sh
 git fetch origin && git switch main && git pull --ff-only
 git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
+bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ thử; phiếu chỉ sửa docs/ thì bỏ qua
 ```
 
-- Đọc phiếu, đổi trạng thái thành `dang_lam` và ghi tên tài khoản (commit đầu của nhánh).
+- Đọc phiếu, đổi trạng thái thành `dang_lam` và ghi tên tài khoản ở dòng đầu tệp phiếu (commit đầu của nhánh).
 - Kiểm phiếu cần có trước đã `xong`. Chưa xong thì dừng, báo `bi_chan`.
 - **Kiểm điều kiện trước khi đọc** (08/12): `python3 tools/check_phieu_doc.py --gate bat-dau <mã-phiếu>` (bước khác xem [mục lục theo bước](muc-luc-doc-theo-buoc.md), Bước 0). Có dòng DỪNG thì không đọc tài liệu, không dựng môi trường, chỉ báo lý do.
 - **Đọc theo Mục lục đọc của phiếu** (08/12): đọc mục lục của bước (`--print-step bat-dau`) và của phiếu (`python3 tools/check_phieu_doc.py --print <mã-phiếu>`). Lệnh in đúng N mục, mỗi mục là một phần của tệp (mục, khối, dòng bảng), không phải cả tệp. Đọc đủ N/N mục trước khi sửa; không mở cả tệp tài liệu chỉ để tìm. Cần thêm một phần ngoài mục lục thì ghi phần đó và lý do vào Bàn giao. Ghi "Đã đọc N/N" vào Bàn giao.
@@ -27,6 +28,12 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 - Tìm thứ có sẵn để dùng lại: kiểu trong `crates/lilikan-core/src/common`, thành phần trong `app/src/lib/ui`, lệnh trong `hop-dong/lenh_nen_v0.toml`.
 - Liệt kê thư mục sẽ chạm; đối chiếu [SO_HUU.toml](../../SO_HUU.toml). Ngoài làn của phiếu thì dừng lại, hỏi người duyệt hoặc tách phiếu.
 - Đọc mục **Miền hỗ trợ** của phiếu. Mã phủ đúng miền đó; ca ngoài miền ghi thành câu hỏi ở Bàn giao.
+- **Phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch** (08/12, [phieu-viec.md](phieu-viec.md) Phiếu Cơ chế). Mở PR nháp chỉ có một bình luận kế hoạch, không có mã:
+  - bất biến của phiếu nói lại bằng lời của mình, mỗi dòng kèm ví dụ số;
+  - danh sách ca đỏ, mỗi ca ứng với một ô của Bảng ca, cách làm cho ca đó đỏ trên mã hiện tại;
+  - chỗ nghi ngờ hoặc hai cách hiểu.
+
+  Chủ dự án hoặc người duyệt trả lời "Xác nhận kế hoạch" (hoặc sửa) trên PR rồi mới viết mã. Kế hoạch ngắn, khoảng 300–500 chữ.
 
 ## 3. Trong phiên
 
@@ -35,10 +42,29 @@ git switch -c lam/<mã-phiếu>-<mô-tả-ngắn>
 - Theo [quy-uoc-ma.md](quy-uoc-ma.md): định danh tiếng Anh theo bảng từ, chú thích tiếng Việt, chữ giao diện qua `t()`.
 - Mỗi hành vi mới có bộ thử gần nó. Mô-đun có ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp.
 - Gặp chỗ đặc tả chưa nói: chọn cách hẹp nhất, ghi câu hỏi vào mục Bàn giao của phiếu.
+- **Ca đỏ trước, sửa sau.** Mỗi ca của Bảng ca (hay ca tái hiện của người duyệt) chạy đỏ trên mã cũ trước khi sửa, và phải thật sự chạm điểm ngắt hay thứ tự nó nói tới (kiểm bằng đồng hồ, điểm ngắt điều khiển được của [P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md), [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md)). Ca xanh ngay từ đầu không chứng minh gì.
+- **Kiểm nhanh khi đang sửa:** `python3 tools/quick_check.py` chỉ chạy bộ kiểm của vùng đã đổi so với `origin/main`, đầu ra rút gọn. Bộ đầy đủ chạy một lần ở mục 4.
+
+### Mốc dừng cứng
+
+Quyết định 08/12, sau phân tích phiên làn B: phiên làm bốn phiếu liền tốn 133,8M token, bằng 52% số đo; ngữ cảnh cuối phiên lên 330–369k, gấp 2,2–2,5 lần ngưỡng.
+
+- **Một phiên chỉ một phiếu, hoặc một lượt sửa của một PR.** Xong thì kết thúc phiên; việc kế mở phiên mới.
+- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng 150k token; cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao.
+- Họ lỗi lần thứ 3 không sửa tiếp trong phiên mới: ghi bất biến nghi bị thiếu vào Câu hỏi cho chủ dự án. Đây là dấu hiệu phiếu thiếu bất biến, không phải thiếu thời gian.
 
 ## 4. Trước khi kết thúc
 
-Tự duyệt diff theo [duyet-pr.md](duyet-pr.md) (đủ danh sách, như người duyệt vòng 1) và rà: mã chết, biến thể thành phần trùng, CSS toàn cục, đường gọi cũ, adapter mẫu còn trong luồng thật, cấu hình tạm. Rồi chạy:
+Tự duyệt diff theo [duyet-pr.md](duyet-pr.md) (đủ danh sách, như người duyệt vòng 1) và rà: mã chết, biến thể thành phần trùng, CSS toàn cục, đường gọi cũ, adapter mẫu còn trong luồng thật, cấu hình tạm. Thêm bốn câu tự kiểm, rút từ nguyên nhân các vòng sửa đợt đầu:
+
+- Đã đọc **mọi** quyết định của chủ dự án trên PR và phiếu (theo commit hay bình luận, không lọc theo giờ)?
+- Mỗi ca đỏ có thật sự đỏ trên mã cũ, và chạm đúng điểm ngắt hay thứ tự nó nói tới?
+- Đã sửa ở gốc (bất biến), hay chỉ vá đúng ca người duyệt nêu?
+- Có hành vi đã chốt ở đặc tả mà mục lục đọc dẫn tới mà mã chưa làm?
+
+Tự kiểm tới **độ sâu theo hạng** của phiếu ([duyet-pr.md](duyet-pr.md) §7, Hạng phiếu): Thẳng, Thường tới L2; Cơ chế, Đầu nhóm tới L3 (mỗi ô Bảng ca có bộ thử, cộng ca kề bên).
+
+Rồi chạy bộ kiểm đầy đủ, một lần:
 
 ```sh
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
@@ -53,18 +79,27 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 
 ## 5. Bàn giao
 
-- Điền mục Bàn giao của phiếu: "Đã đọc N/N" (kèm phần đọc thêm ngoài mục lục nếu có), commit, lệnh kiểm và kết quả, phần còn mở (có mã), phiếu kế.
-- Đổi trạng thái `cho_duyet`, mở PR vào `main` theo mẫu. Một PR một phiếu.
+- Điền mục Bàn giao của phiếu theo khung trong [phieu-viec.md](phieu-viec.md): tối đa khoảng 400 chữ, chỉ trạng thái hiện tại, có dòng Tiêu hao (% hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất). Lịch sử các vòng sửa ghi ở bình luận PR, không chép vào phiếu.
+- **Một nguồn:** thân PR dẫn tới Bàn giao, không chép lại. Không sửa `docs/phieu/README.md` (bảng sinh tự động).
+- Đổi trạng thái `cho_duyet` ở dòng đầu tệp phiếu, mở PR vào `main` theo mẫu. Một PR một phiếu.
+- **Không commit chỉ để ghi kết quả CI.** Kết quả CI hiện ngay trên PR; cần ghi chú thì viết bình luận PR. Mỗi commit thêm làm CI chạy lại cả năm job.
 - Không gộp PR của chính mình. Không đẩy thẳng `main`.
 
 ## 6. Sửa sau khi duyệt
 
 Áp dụng cho bản sửa **lỗi Chặn**. Mục Nên sửa và Gợi ý sửa bình thường.
 
+Chỉ đọc **báo cáo duyệt mới nhất** cùng các bình luận quyết định của chủ dự án, không đọc lại các vòng cũ (báo cáo mới đã có bảng trạng thái lỗi vòng trước):
+
+```sh
+gh pr view <số PR> --json reviews,comments --jq '[.reviews[-1].body] + [.comments[] | select(.author.login=="nguyenvanhoang0") | .body] | .[]'
+```
+
 1. **Liệt kê bất biến trước khi sửa.** Với lỗi chạm một cơ chế, ghi các bất biến cơ chế đó phải giữ, ví dụ của P-A01 là năm trạng thái tệp: mới, hợp lệ, lạ, migration lỗi, đang phục hồi. Mỗi bất biến có đúng một bộ thử. Sửa theo nhóm bất biến, không sửa từng ca một.
-2. **Ca tái hiện thành bộ thử hồi quy.** Ca "đầu vào X → được Y, đáng lẽ Z" của người duyệt trở thành bộ thử và phải **đỏ** trên mã trước khi sửa (ghi lệnh chạy và kết quả vào Bàn giao), rồi xanh sau khi sửa.
-3. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
-4. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
+2. **Ca kề bên.** Bộ thử của mỗi lỗi Chặn phủ cả các ca kề bên trên từng trục của Bảng ca hay của bất biến (lùi một bước, tiến một bước), không chỉ đúng ca được báo. Ví dụ sửa vị trí theo đoạn thì thử cả đoạn rỗng, ký tự surrogate, cuối đoạn. Đợt đầu, A09, B12, B15 đều mất thêm một vòng vì bản sửa chỉ phủ đúng ca được báo.
+3. **Ca tái hiện thành bộ thử hồi quy.** Ca "đầu vào X → được Y, đáng lẽ Z" của người duyệt trở thành bộ thử và phải **đỏ** trên mã trước khi sửa (ghi lệnh chạy và kết quả vào Bàn giao), rồi xanh sau khi sửa.
+4. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
+5. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
 
 ## Khi hai phiếu cần cùng một thay đổi chung
 

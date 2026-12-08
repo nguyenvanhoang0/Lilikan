@@ -45,6 +45,9 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test   #
 python3 docs/phat-trien/sqlite/kiem_tra.py        # DDL, danh mục, tham số, bỏ dấu (cần: pip install jsonschema referencing)
 python3 docs/phat-trien/hop-dong/kiem_hop_dong.py # hợp đồng giao tiếp và hợp đồng đọc
 python3 tools/check_boundaries.py                 # ranh giới thư mục (CI chạy mọi tools/check_*.py)
+bash tools/setup_env.sh                           # dựng môi trường một lần (thư viện Tauri, pnpm, Chromium)
+python3 tools/quick_check.py                      # kiểm nhanh vùng đã đổi khi đang sửa; bộ đầy đủ ở trên chạy một lần trước bàn giao
+python3 tools/check_phieu_doc.py --status         # trạng thái phiếu; --gate, --print: xem docs/quy-trinh/muc-luc-doc-theo-buoc.md
 ```
 
 CI (`.github/workflows/kiem.yml`) chạy các lệnh trên ở Linux và Windows, và báo lỗi nếu kiểu TS sinh ra chưa được commit.
