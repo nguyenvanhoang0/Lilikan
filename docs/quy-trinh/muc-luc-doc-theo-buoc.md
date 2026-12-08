@@ -175,13 +175,13 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## viet-phieu · Viết phiếu mới (chủ dự án hoặc điều phối)
 
-**6 mục · khoảng 1.500 chữ.**
+**6 mục · khoảng 1.600 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 18–73 | 504 |
 | 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 74–87 | 250 |
-| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 116–123 | 213 |
-| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 88–102 | 302 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 103–106 | 74 |
-| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 107–115 | 133 |
+| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 117–124 | 213 |
+| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 88–103 | 401 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 104–107 | 74 |
+| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 108–116 | 133 |

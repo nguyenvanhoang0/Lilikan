@@ -32,6 +32,7 @@
 | 03/12/2026 16:05 | [Hợp đồng giao tiếp v0](Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md) | Chốt ts-rs sinh kiểu Rust → TypeScript; quy ước lệnh Tauri (40 lệnh luồng viết), ánh xạ kiểu, 22 mã lỗi, sự kiện; hợp đồng đọc Wiki, Timeline, Lịch v1 có JSON Schema và bản giả; bộ kiểm `hop-dong/kiem_hop_dong.py` (198 ca, có truy vấn tham chiếu trên dữ liệu mẫu). Cùng DDL v0 đóng hợp đồng v0. |
 | 05/12/2026 14:37 | [Xử lý duyệt vòng 1, đợt 2](Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md) | 16 lỗi Chặn và 35 câu hỏi của PR #22–#26: phân mức lại, hướng sửa theo tài liệu, đề xuất trả lời, vấn đề mới N1–N12. Chờ chủ dự án chốt các dòng Mới, MHT-04, MHT-05. |
 | 08/12/2026 21:30 | [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) | Đợt hiện tại, quyết định đang chờ chủ dự án, quy trình đã đổi, lời mở cho cuộc điều phối mới. Mỗi đợt một cuộc điều phối mới, chỉ đọc tệp này. |
+| 08/12/2026 22:00 | [Các nhóm ca biên lớn](Lilikan-Nhom-ca-bien-2026-12-08.md) | 14 nhóm N0–N13 có không gian đầu vào hay xen kẽ sự kiện rất lớn; nơi gặp theo đợt; bất biến, dòng MHT và hạ tầng thử phải có trước phiếu đầu tiên của nhóm. |
 
 ## Nguồn đang áp dụng
 

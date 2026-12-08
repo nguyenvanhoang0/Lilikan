@@ -42,7 +42,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A11](P-A11-don-dep-lan-a.md) | Dọn dẹp làn A: mở tệp theo MHT-02, đọc TOML bằng thư viện, mục Nên sửa đợt đầu | A | S1 | M | — | P-A02, P-A07 |
 | [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | — | P-A03, P-A04, P-C02 |
 | [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | P-A12 |
-| [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế | — |
+| [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế (N0) | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | P-B06, P-B07, P-D01 |
@@ -58,10 +58,10 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md) | Hủy đóng vô hiệu yêu cầu đóng đang chờ | B | 4 | S | — | P-B10 |
 | [P-B14](P-B14-tin-hieu-thao-tac-editor-cho-nhat-ky.md) | Tín hiệu thao tác editor cho nhật ký | B | 4 | M | — | P-B12 |
 | [P-B15](P-B15-phat-hien-ranh-gioi-theo-tick.md) | Phát hiện ranh giới chỉ theo tick | B | 4 | S | — | P-B14 |
-| [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) | Giao diện sập không làm kẹt cửa sổ và kho | B | 4 | M | Cơ chế | P-B10, P-B13 |
-| [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) | Mở Lilikan lần hai đưa cửa sổ đang mở lên trước | B | 4 | S | — | P-B16 |
-| [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md) | Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt | B | 4 | S | Cơ chế | P-B10 |
-| [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) | Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện | B | 4 | S | Cơ chế | — |
+| [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) | Giao diện sập không làm kẹt cửa sổ và kho | B | 4 | M | Cơ chế (N0, N13) | P-B10, P-B13 |
+| [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) | Mở Lilikan lần hai đưa cửa sổ đang mở lên trước | B | 4 | S | Cơ chế (N13) | P-B16 |
+| [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md) | Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt | B | 4 | S | Cơ chế (N0, N3) | P-B10 |
+| [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) | Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện | B | 4 | S | Cơ chế (N0) | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | P-A01 |
@@ -71,7 +71,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C07](P-C07-phuc-hoi-khoang-chua-do.md) | Khoảng chưa đo được khép đúng sau khi ứng dụng bị ngắt | C | S3 | S | — | P-C03 |
 | [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | — | P-A05, P-C04 |
 | [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | — |
-| [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Cơ chế | P-C05, P-A10 |
+| [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Cơ chế (N0, N8) | P-C05, P-A10 |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — |
 

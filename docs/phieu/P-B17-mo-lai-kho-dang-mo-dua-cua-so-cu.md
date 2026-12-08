@@ -1,6 +1,6 @@
 # P-B17 · Mở Lilikan lần hai đưa cửa sổ đang mở lên trước
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Dấu** Cơ chế (N13) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md); chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
 
 ## Mục lục đọc
@@ -18,6 +18,14 @@
 ## Mục tiêu
 
 Tác giả mở Lilikan khi một tiến trình Lilikan đang chạy thì thấy cửa sổ đang có được đưa lên trước, không có cửa sổ thứ hai chỉ để báo "Kho đang mở ở một cửa sổ Lilikan khác". Phát hiện khi người kiểm P-B10 trên Windows ngày 08/12 (lần chạy thứ hai chỉ có mốc `first_window`, màn Chưa mở kho với `vault.locked`).
+
+## Bất biến
+
+(TL điền trước `san_sang`, sau khi chốt dòng Cần chốt.)
+
+## Bảng ca
+
+(TL điền trước `san_sang`: lần mở thứ hai × trạng thái cửa sổ cũ (bình thường, thu nhỏ, đang lưu, đang kẹt).)
 
 ## Phạm vi sửa
 

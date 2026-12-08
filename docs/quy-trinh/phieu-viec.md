@@ -89,7 +89,8 @@ Những việc dễ lan sang mà thuộc phiếu khác.
 
 Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 14 lần tách phiếu gần như đều rơi vào bài toán thời gian, thứ tự và ngắt giữa chừng; phiếu đi một đường thẳng (CRUD, sinh mã, tìm kiếm) thường đạt trong 1–2 vòng. Mỗi vòng duyệt lộ thêm một ca của cùng một bất biến chưa viết ra; khi bất biến và bảng ca có sẵn, phiếu đạt ngay vòng kế (P-B14 đạt bảng 10 ô trong một vòng).
 
-- **Dấu Cơ chế** cho phiếu chạm: đồng hồ, nhịp, hạn chờ; thứ tự nhận hay xử lý; ngắt tiến trình giữa các bước; gửi lại, phản hồi muộn; IPC giữa giao diện và lõi; khóa, quyền sửa.
+- **Dấu Cơ chế** cho phiếu thuộc một **nhóm ca biên lớn** ([danh sách N0–N13](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)): đầu vào hay cách xen kẽ sự kiện có không gian rất lớn. Gồm N0 thời gian, thứ tự, ngắt, gửi lại; và các nhóm khác như nhiều bản sao dữ liệu, cây và đánh số, Unicode, hệ tệp Windows, lịch trong truyện, nhiều khung, việc nền, nâng phiên bản, nhập xuất, tham chiếu chéo, bật tắt mô-đun, giới hạn tiết lộ, môi trường chạy. Ghi mã nhóm: `**Dấu** Cơ chế (N0, N3)`.
+- **Trước phiếu đầu tiên của một nhóm**: bảng bất biến và bảng ca của nhóm ở tài liệu sở hữu hành vi, dòng MHT của nhóm, hạ tầng thử của nhóm. Phiếu dẫn tới bảng của nhóm trong Mục lục đọc rồi chỉ ghi phần riêng của mình.
 - **Trước `san_sang`**, người viết phiếu điền:
   - **Bất biến**: mỗi dòng một bất biến, kèm ví dụ số. Thuật ngữ mới (ví dụ "điểm hợp lệ") được định nghĩa ngay trong dòng.
   - **Bảng ca**: sự kiện × điểm ngắt × thứ tự, mỗi ô một kết quả.

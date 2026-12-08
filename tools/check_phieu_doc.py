@@ -283,8 +283,17 @@ PLACEHOLDER = "(TL điền"
 
 
 def marks_of(text: str) -> list[str]:
+    # "Cơ chế (N1, N4), UI/UX" → ["Cơ chế", "UI/UX"]; mã nhóm trong ngoặc đọc bằng groups_of.
     m = MARKS.search(text)
-    return [x.strip() for x in m.group(1).split(",")] if m else []
+    if not m:
+        return []
+    plain = re.sub(r"\([^)]*\)", "", m.group(1))
+    return [x.strip() for x in plain.split(",") if x.strip()]
+
+
+def groups_of(text: str) -> list[str]:
+    m = MARKS.search(text)
+    return re.findall(r"N\d+", m.group(1)) if m else []
 
 
 def section_text(text: str, heading: str) -> str:
@@ -362,6 +371,8 @@ def gate(step: str, code: str, pr: str) -> int:
             missing = mechanism_gaps(text)
             for gap in missing:
                 stops.append(f"phiếu Cơ chế {gap} (phieu-viec.md, Phiếu Cơ chế)")
+            if not groups_of(text):
+                stops.append("phiếu Cơ chế chưa ghi mã nhóm ca biên, ví dụ `Cơ chế (N0, N3)` (docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)")
             if not missing:
                 passed.append("phiếu Cơ chế có Bất biến, Bảng ca, Miền hỗ trợ ghi cả ngoài miền")
                 notes.append("phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch (bất biến → ca đỏ) theo phien-code.md §2, chờ xác nhận rồi mới viết mã")
@@ -428,7 +439,8 @@ def readme_table(heads: list[dict]) -> str:
     rows = ["| Phiếu | Kết quả | Làn | Bước | Cỡ | Dấu | Cần có trước |", "|---|---|---|---|---|---|---|"]
     for h in heads:
         deps = ", ".join(h["deps"]) or "—"
-        marks = ", ".join(h["marks"]) or "—"
+        found = MARKS.search(h["text"])
+        marks = found.group(1).strip() if found else "—"
         rows.append(f"| [{h['code']}]({h['file']}) | {h['title']} | {h['lane']} | {h['step']} | {h['size']} | {marks} | {deps} |")
     return "\n".join(rows)
 
