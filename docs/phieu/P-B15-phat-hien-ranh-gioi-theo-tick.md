@@ -58,7 +58,7 @@ Không đổi hợp đồng `cfg_activity_mark`, quy tắc đếm, cửa sổ s�
 
 ## Bàn giao
 
-**Commit** (nhánh `lam/P-B15-ranh-gioi-theo-tick`, đã rebase lên `main` có #99): `91c8f25` nhận phiếu; `7003aba` ca R4-01 và ca đảo thứ tự (đỏ); `fa326c8` sửa phát hiện ranh giới; `2b60ed3` ảnh chụp SQLite bỏ `item_no`. Vòng 2: `af7688c` lịch điều khiển được và ca C1–C4 (đỏ); `e7f4c01` worker theo bất biến 11; commit bàn giao này.
+**Commit** (nhánh `lam/P-B15-ranh-gioi-theo-tick`, đã rebase lên `main` có #100): `e225419` nhận phiếu; `df8ddb0` ca R4-01 và ca đảo thứ tự (đỏ); `6a7ea8d` sửa phát hiện ranh giới; `a739181` ảnh chụp SQLite bỏ `item_no`. Vòng 2: `0277f33` lịch điều khiển được và ca C1–C4 (đỏ); `a67ee95` worker theo bất biến 11 (a)–(c). Vòng 3: `2e3d479` ca C5 (đỏ); `db25a38` bất biến 11 (d); commit bàn giao này.
 
 **Đã làm vòng 1** (`src-tauri/src/journal/worker.rs`)
 - Chỉ `Signal::Tick` chạy `check_boundary` và thay `last`; hoạt động, đổi Doc, đóng kho và mốc nhận của lô dấu chỉ lấy giờ lịch từ mốc neo (bất biến 1). Nhịp do chính luồng tạo theo thứ tự đơn điệu, nên `anchors` tăng ngặt và `calendar` tìm trên danh sách có thứ tự (bất biến 2).
@@ -69,24 +69,30 @@ Không đổi hợp đồng `cfg_activity_mark`, quy tắc đếm, cửa sổ s�
 - (b) Nhịp đến hạn: rút hết tín hiệu có sẵn (`Pace::ready`) rồi mới quan sát đồng hồ; nhịp không phát mục nào, không nâng sàn trước mục sớm hơn đang chờ → `a_due_tick_reads_the_queued_batch_first` (C2).
 - (c) Nhịp dùng cờ ghi sau mọi tín hiệu đã rút → `a_due_tick_uses_the_flag_of_the_queued_doc_change` (C4); `Closed` trong lúc rút thì dừng, không có nhịp sau nó → `no_tick_after_a_queued_close` (C3).
 - Để dựng đúng ca "luồng bận quá hạn nhịp trong khi tín hiệu đã nằm sẵn trong kênh", vòng lặp nhận nguồn tín hiệu và thời gian qua trait `Pace` (`run_with`); khi chạy thật là kênh và đồng hồ (`Channel`), bộ thử dùng lịch điều khiển được (`Schedule`). Không thêm tệp, feature hay phụ thuộc.
-- Đỏ ở `af7688c` (`cargo test -q -p lilikan`, 4 lỗi, đúng "Được" của người duyệt): C1 `left: [(1797292804000, -60)]`; C2 `left: [("2026-12-15", 1)]`; C3 `left: [Some("clock_changed")]`; C4 `left: [Some("recording_disabled"), Some("closed")]`. Xanh từ `e7f4c01`.
+- Đỏ ở `0277f33` (`cargo test -q -p lilikan`, 4 lỗi, đúng "Được" của người duyệt): C1 `left: [(1797292804000, -60)]`; C2 `left: [("2026-12-15", 1)]`; C3 `left: [Some("clock_changed")]`; C4 `left: [Some("recording_disabled"), Some("closed")]`. Xanh từ `a67ee95`.
 - Nên sửa (ca tín hiệu dày phụ thuộc lịch thực thi): `dense_signals_do_not_delay_the_tick` chuyển sang lịch điều khiển được (hoạt động mỗi giây tới +15.000 ms, đóng ở +22.000 ms). Đỏ khi tạm cho hạn nhịp đặt lại sau mỗi tín hiệu (`left: [Some("sleep")]`), xanh với mã thật; không còn phụ thuộc giờ thật.
 - Hai mục Nên sửa còn lại (ảnh chụp so thứ tự nhận còn bỏ `scope_id` và các liên kết; mục Miền hỗ trợ và mã theo dõi việc đánh dấu hết hiệu lực) chưa làm, để phiếu dọn TL theo quyết định của chủ dự án. Mục Miền hỗ trợ đã có trong phiếu từ #99.
 
 **Bộ thử vòng 1** (`src-tauri/src/tests/`)
-- `a_late_batch_after_a_time_zone_tick_keeps_its_own_day` (R4-01) và `receive_order_of_a_tick_and_a_batch_does_not_change_the_journal` (so ảnh chụp `act_sessions`, `act_spans`, `act_counts`, `act_daily_totals`, `act_unmeasured`, bỏ khóa sinh ngẫu nhiên). Đỏ trên mã P-B14 (`7003aba`): `left: [("2026-12-15", 4)]`; xanh từ `fa326c8`.
+- `a_late_batch_after_a_time_zone_tick_keeps_its_own_day` (R4-01) và `receive_order_of_a_tick_and_a_batch_does_not_change_the_journal` (so ảnh chụp `act_sessions`, `act_spans`, `act_counts`, `act_daily_totals`, `act_unmeasured`, bỏ khóa sinh ngẫu nhiên). Đỏ trên mã P-B14 (`df8ddb0`): `left: [("2026-12-15", 4)]`; xanh từ `6a7ea8d`.
 - Ca B2 `a_forward_clock_change_between_two_signals_splits_the_session` (#86 C3) dựa vào hoạt động phát hiện ranh giới; đã thêm một nhịp giữa hai hoạt động, kết quả mong đợi giữ nguyên.
 
-**Kiểm đã chạy vòng 2** (Linux, cục bộ): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 62/62, `lilikan-core` 321/321); `kiem_tra.py` 1872/0; `kiem_hop_dong.py` 212/0; `check_boundaries.py` 159/0; `check_generated_ts.py` khớp; `app/`: `pnpm run check` 0 lỗi, `lint` đạt, `format:check` đạt. CI: xem mô tả PR.
+**Đã làm vòng 3** (duyệt vòng 2 #98, C5; 17 §6.6 bất biến 11 (d) ở #100). Bất biến cơ chế phải giữ: phép thử ngủ đo giữa hai nhịp liên tiếp; nhịp đầu so với lúc bắt đầu nhịp (lúc xử lý `Opened`), không với mốc mở kho; mốc mở kho vẫn là neo để so UTC và múi giờ.
+- `Worker::beat_ms` giữ mốc của nhịp trước, hoặc lúc bắt đầu nhịp; phép thử `sleep` dùng nó, phép thử UTC và múi giờ vẫn so với quan sát trước (mốc mở kho hoặc nhịp trước).
+- Hạn nhịp đo trên đồng hồ đơn điệu của `Clock` (`Clock::monotonic_ms`, `Channel::now_ms`) để lúc bắt đầu nhịp so được với mốc của nhịp.
+- Bộ thử `a_slow_open_does_not_make_the_first_tick_a_sleep` (đúng ca của người duyệt): đỏ ở `2e3d479` (`left: [(…209200, Some(…213000), Some("sleep")), (…214200, Some(…214200), Some("closed"))]`), xanh từ `db25a38`: một phiên (5.200, 10.200, `closed`).
+- C6 (`src-tauri/src/journal.rs` ngoài phạm vi): theo quyết định của chủ dự án không phải lỗi; #100 đã bổ sung tệp này vào Phạm vi sửa.
 
-**Ngoài phạm vi sửa**: `src-tauri/src/journal.rs` thêm `Pace`, `run_with` vào dòng `#[cfg(test)] pub(crate) use worker::…` có sẵn, để bộ thử trong `src-tauri/src/tests/` gọi được vòng lặp (mô-đun `worker` riêng của `journal`). Không đổi gì khác trong tệp đó.
+**Kiểm đã chạy vòng 3** (Linux, cục bộ): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 63/63, `lilikan-core` 321/321); `kiem_tra.py` 1872/0; `kiem_hop_dong.py` 212/0; `check_boundaries.py` 159/0; `check_generated_ts.py` khớp; `app/`: `pnpm run check` 0 lỗi, `lint` đạt, `format:check` đạt. CI: xem mô tả PR.
+
+**`src-tauri/src/journal.rs`** (trong Phạm vi sửa từ #100): vòng 2 thêm `Pace`, `run_with` vào dòng `#[cfg(test)] pub(crate) use worker::…` có sẵn cho bộ thử; vòng 3 thêm `Clock::monotonic_ms`.
 
 **Câu hỏi cho chủ dự án**
 1. Mục Miền hỗ trợ của phiếu ghi "PR đóng phiếu đánh dấu hết hiệu lực ở hai chỗ đó" (`mien-ho-tro.md` MHT-04 và cuối 17 §6.6 bất biến 10). Hai tệp ngoài phạm vi sửa và chưa rõ "PR đóng phiếu" là PR này hay commit đóng phiếu của chủ dự án, nên chọn cách hẹp nhất: PR này không sửa hai tệp đó.
 2. Ca B2 của #86 đổi đầu vào (thêm nhịp). Đổi đồng hồ giữa hai tín hiệu mà chưa có nhịp thì tín hiệu sau lấy giờ lịch theo mốc neo cũ tới nhịp kế (sai lệch tối đa một `nhip_quan_sat`, đã công bố).
 3. `act_counts.item_no` trong một lô đánh theo thứ tự `session_id` ngẫu nhiên (N6), nên ca "giống hệt" bỏ cột này như `session_id`. Muốn tất định thì là việc của N6.
 4. Không có nhịp trước `Opened` (bất biến 11 (a)): nếu không lấy được mốc mở (`Clock::observe` lỗi lúc mở kho, `Opened` không được gửi) thì luồng không tạo nhịp cho tới khi đóng. Đồng hồ lỗi thì nhịp cũng không quan sát được, nên không thêm xử lý.
-(Câu hỏi vòng 1 về vòng lặp nhịp và về `Opened` tới sau nhịp đầu đã được quyết định 08/12 trả lời: bất biến 11.)
+(Câu hỏi vòng 1 về vòng lặp nhịp và về `Opened` tới sau nhịp đầu đã được quyết định 08/12 trả lời: bất biến 11. Phạm vi của `journal.rs`: #100.)
 
 **Phiếu kế**: không có (phiếu không mở khóa phiếu nào).
 
