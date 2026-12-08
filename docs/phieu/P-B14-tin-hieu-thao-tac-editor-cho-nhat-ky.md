@@ -101,7 +101,7 @@ Không đổi vòng đời phiên sử dụng, khoảng chưa đo, ranh giới �
   - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (lõi 321, adapter 42, danh mục lỗi 1); kiểu TS sinh lại và `bridge/gen/commands.ts` (`python3 tools/gen_ts.py`) đã commit.
   - `kiem_tra.py` 1871/0, `kiem_hop_dong.py` 212/0, `check_boundaries.py` 159/0, `check_generated_ts.py` đạt, `test_generated_ts.py` đạt, `test_bundled_sqlite.py` đạt, `test_generated_commands.mjs` 5/5.
   - `pnpm run check`, `pnpm run lint`, `pnpm run format:check`; `node --test` 60/60; Playwright cả bộ 125/125 (Chromium cài sẵn của máy, qua tệp cấu hình tạm chỉ đường dẫn trình duyệt, không commit).
-- CI: PR [#93](https://github.com/nguyenvanhoang0/Lilikan/pull/93) đạt 5/5 trên Linux và Windows tại `458f4a4`: [run 47959707813](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47959707813). Commit sau đó chỉ sửa tệp phiếu.
+- CI: PR [#93](https://github.com/nguyenvanhoang0/Lilikan/pull/93) đạt 5/5 trên Linux và Windows tại `458f4a4`: [run 47959707813](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47959707813). Commit sau đó chỉ sửa tệp phiếu. Vòng 2: đạt 5/5 trên Linux và Windows tại `e8cd5ed`: [run 47967794335](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47967794335); commit sau đó chỉ sửa tệp phiếu.
 - Ngoài phạm vi sửa, có lý do:
   - `app/src/lib/bridge/commands.ts`, `sample-commands.ts`: thêm `cfgActivityMark` vào `WritingCommands` (bản mẫu nhận rồi bỏ) để phiên viết gọi lệnh qua bridge như các lệnh khác.
   - `app/src/app/StudioPage.svelte`: chuyển dấu từ `DocEditor` sang `session.change` (hai dòng).
