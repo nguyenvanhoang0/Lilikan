@@ -884,3 +884,38 @@ fn dense_signals_do_not_delay_the_tick() {
     let conn = drive(root.path(), clock, arrivals, vec![]);
     assert_eq!(usage_reasons(&conn), [Some("closed".to_owned())]);
 }
+
+#[test]
+// Nghiệm thu P-B15, bất biến 11 (d), ca C5 của duyệt vòng 2 #98: liệt kê phạm vi tắt ghi lâu nên `Opened` (mốc
+// +0 ms) tới kênh ở +5.100 ms; hoạt động ở +5.200, +9.000, +10.200 ms, đóng ở +11.100 ms; UTC và đơn điệu tăng
+// đều, +00:00. Phép thử ngủ của nhịp đầu đo từ lúc bắt đầu nhịp (xử lý `Opened`), không từ mốc mở kho: một phiên
+// sử dụng (5.200, 10.200, `closed`).
+fn a_slow_open_does_not_make_the_first_tick_a_sleep() {
+    let root = tempfile::tempdir().unwrap();
+    fn clock(ms: i64) -> (i64, i32) {
+        (ORIGIN_UTC + ms, 0)
+    }
+    let mut arrivals = vec![(
+        5_100,
+        Signal::Opened {
+            now: at(clock, 0),
+            disabled: vec![],
+        },
+    )];
+    arrivals.extend([5_200, 9_000, 10_200].map(|ms| (ms, Signal::Activity { now: at(clock, ms) })));
+    arrivals.push((
+        11_100,
+        Signal::Closed {
+            now: at(clock, 11_100),
+        },
+    ));
+    let conn = drive(root.path(), clock, arrivals, vec![]);
+    assert_eq!(
+        usage_sessions(&conn),
+        [(
+            ORIGIN_UTC + 5_200,
+            Some(ORIGIN_UTC + 10_200),
+            Some("closed".to_owned())
+        )]
+    );
+}
