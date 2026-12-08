@@ -24,6 +24,14 @@ Nhật ký (17 §6.6) xác định phiên viết, đo viết tích cực, cụm 
 - **B14-Q2:** đích lô từ `revision_id`. **Q3:** nhận U+2019; thêm ca `l’eau` (1/0). **Q4:** Enter là `typing`, dấu phân cảnh và đổi kiểu khối bằng lệnh không cho dấu. **Q5:** trong cổng đóng gửi dấu một lượt, chờ tối đa `cho_ket_qua_toi_da`, hết hạn bỏ (17 §5.2 bất biến 5).
 - Vòng 2 xét C1–C5 và ca cho từng câu trả lời; làm luôn hai mục Nên sửa (ca kết hợp hai lượt lưu, IPC chậm, chuyển Doc; câu "25 giây" ở Bàn giao).
 
+## Quyết định 08/12 sau duyệt vòng 2 (PR #93)
+
+- **C4b, R2-01:** ranh giới là mục của dòng sắp xếp tại mốc đơn điệu của tick phát hiện; dấu xếp theo mốc của chính nó; mọi ranh giới đặt lại sàn UTC, lý do chốt tách khỏi đổi miền UTC (17 §6.6 bất biến 8, làm rõ (a), (b)).
+- **B14-Q6:** chỉ mở/đóng kho đi thẳng; thiết lập ghi đổi khi chuyển Doc vào dòng sắp xếp (làm rõ (c)).
+- **B14-Q7:** giữ việc adapter ghi nhận revision mở và lưu cho v0; API đọc đích revision chỉ làm khi có đường tạo revision khác cần gửi dấu.
+- **Hoàn tác cấu trúc:** hoàn tác/làm lại chỉ gỡ hay chèn dấu phân cảnh, đổi kiểu khối thì không cho dấu (bất biến 9).
+- **Vòng 3 là vòng cuối trước Dừng vá**, chỉ xét C4b, R2-01 và ca cho Q6, bất biến 9. Làm luôn mục Nên sửa (gửi lại cùng mã khi đồng hồ đã tiến: chỉ `age_ms` tăng).
+
 ## Phạm vi sửa
 
 - `crates/lilikan-core/src/foundation/n6_framework/session_recorder/` (chỉ thêm kiểu `CfgActivityMarkReq`, `CfgActivityMarkRes`, dấu và ánh xạ `txn_kind`; không đổi quy tắc ghi)
