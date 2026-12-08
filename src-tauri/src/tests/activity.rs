@@ -525,7 +525,7 @@ fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
 }
 
 // Dấu gõ của một Doc độc lập, tuổi cho trước.
-fn typing_mark(doc: DocId, age_ms: u32) -> Mark {
+pub(super) fn typing_mark(doc: DocId, age_ms: u32) -> Mark {
     Mark {
         age_ms,
         edit: Edit {
@@ -659,7 +659,7 @@ fn late_marks_keep_their_times_after_switching_to_a_disabled_doc() {
 }
 
 // Gốc giờ lịch của bảng ca chung và ca R4-01: 2026-12-15 00:00:04 UTC.
-const ORIGIN_UTC: i64 = 1_797_292_804_000;
+pub(super) const ORIGIN_UTC: i64 = 1_797_292_804_000;
 
 /// Một kiểu đổi đồng hồ của bảng ca chung (17 §6.6 bất biến 10).
 #[derive(Clone, Copy, Debug)]
@@ -848,7 +848,7 @@ fn late_batch_after_a_time_zone_change(doc: DocId, tick_first: bool) -> LateBatc
         wait: Duration::from_secs(3600),
         ..Timing::from_defaults().unwrap()
     };
-    let (recorder, _, base, vault_id) =
+    let (recorder, base, vault_id) =
         standalone_journal_with(root.path(), timing, |opened| Observation {
             utc_ms: ORIGIN_UTC,
             tz_offset_min: 0,

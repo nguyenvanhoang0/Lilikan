@@ -39,9 +39,9 @@ use crate::{default_parameter, state::utc_now_ms};
 mod worker;
 
 pub(crate) use worker::Mark;
-#[cfg(test)]
-pub(crate) use worker::place_mark;
 use worker::run;
+#[cfg(test)]
+pub(crate) use worker::{Pace, place_mark, run_with};
 
 // Khóa thiết lập ghi nhật ký theo `danh_muc_ma.toml` (`journal.enabled`, chủ n6).
 const RECORDING_SETTING: &str = "journal.enabled";

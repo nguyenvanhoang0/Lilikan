@@ -3,14 +3,17 @@
 //! N6 theo thứ tự thời gian (17 §6.6 bất biến 8), với giờ lịch lấy từ miền đồng hồ của từng mốc (bất biến 10).
 
 use std::{
-    sync::mpsc::{Receiver, RecvTimeoutError},
-    time::Instant,
+    sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError},
+    time::{Duration, Instant},
 };
 
-use lilikan_core::foundation::{
-    n1_vault::storage::Vault,
-    n6_framework::session_recorder::{
-        Edit, Observation, RecordingScope, SessionBoundary, SessionRecorder,
+use lilikan_core::{
+    common::error::AppError,
+    foundation::{
+        n1_vault::storage::Vault,
+        n6_framework::session_recorder::{
+            Edit, Observation, RecordingScope, SessionBoundary, SessionRecorder,
+        },
     },
 };
 
@@ -280,7 +283,61 @@ impl Worker<'_> {
     }
 }
 
+/// Nguồn tín hiệu và thời gian của luồng nhật ký: kênh và đồng hồ thật khi chạy; bộ thử thay bằng lịch điều
+/// khiển được để dựng ca luồng bận quá hạn nhịp khi tín hiệu đã nằm sẵn trong kênh (17 §6.6 bất biến 11).
+pub(crate) trait Pace {
+    /// Mốc đơn điệu hiện tại (ms), để tính hạn nhịp.
+    fn now_ms(&mut self) -> i64;
+    /// Tín hiệu kế, chờ tối đa `timeout` (`None`: chờ tới khi có tín hiệu hoặc kênh đóng).
+    fn next(&mut self, timeout: Option<Duration>) -> Result<Signal, RecvTimeoutError>;
+    /// Tín hiệu đang có sẵn trong kênh, không chờ.
+    fn ready(&mut self) -> Result<Signal, TryRecvError>;
+    /// Quan sát đồng hồ cho một nhịp.
+    fn observe(&mut self, recording_enabled: bool) -> Result<Observation, AppError>;
+}
+
+/// Kênh và đồng hồ thật của một lần mở kho.
+struct Channel<'a> {
+    receiver: &'a Receiver<Signal>,
+    clock: Clock,
+    origin: Instant,
+}
+
+impl Pace for Channel<'_> {
+    fn now_ms(&mut self) -> i64 {
+        i64::try_from(self.origin.elapsed().as_millis()).unwrap_or(i64::MAX)
+    }
+
+    fn next(&mut self, timeout: Option<Duration>) -> Result<Signal, RecvTimeoutError> {
+        match timeout {
+            Some(timeout) => self.receiver.recv_timeout(timeout),
+            None => self
+                .receiver
+                .recv()
+                .map_err(|_| RecvTimeoutError::Disconnected),
+        }
+    }
+
+    fn ready(&mut self) -> Result<Signal, TryRecvError> {
+        self.receiver.try_recv()
+    }
+
+    fn observe(&mut self, recording_enabled: bool) -> Result<Observation, AppError> {
+        self.clock.observe(recording_enabled)
+    }
+}
+
 pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timing: Timing) {
+    let mut channel = Channel {
+        receiver,
+        clock,
+        origin: Instant::now(),
+    };
+    run_with(vault, &mut channel, timing);
+}
+
+/// Vòng của luồng nhật ký trên một nguồn tín hiệu và thời gian; dừng khi đóng kho hoặc kênh đóng.
+pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
     let Ok(recorder) = SessionRecorder::open(vault) else {
         return;
     };
@@ -293,23 +350,24 @@ pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timi
         floor: None,
         anchors: Vec::new(),
     };
+    let wait_ms = i64::try_from(timing.wait.as_millis()).unwrap_or(i64::MAX);
     // Hạn của nhịp kế tính từ nhịp trước, không từ tín hiệu cuối: tín hiệu đến dày hơn nhịp (lưu khi gõ liên
     // tục) không được hoãn nhịp, vì chỉ nhịp phát hiện ranh giới và khoảng trống giữa hai nhịp là dấu hiệu ngủ
     // máy. Nhịp đã tới hạn chạy trước tín hiệu đang chờ trong kênh.
-    let mut next_tick = Instant::now().checked_add(timing.wait);
+    let mut next_tick = pace.now_ms().checked_add(wait_ms);
     loop {
         let received = match next_tick {
-            Some(deadline) => match deadline.checked_duration_since(Instant::now()) {
-                Some(remaining) if !remaining.is_zero() => receiver.recv_timeout(remaining),
+            Some(deadline) => match u64::try_from(deadline.saturating_sub(pace.now_ms())) {
+                Ok(remaining) if remaining > 0 => pace.next(Some(Duration::from_millis(remaining))),
                 _ => Err(RecvTimeoutError::Timeout),
             },
-            None => receiver.recv().map_err(|_| RecvTimeoutError::Disconnected),
+            None => pace.next(None),
         };
         let signal = match received {
             Ok(signal) => signal,
             Err(RecvTimeoutError::Timeout) => {
-                next_tick = Instant::now().checked_add(timing.wait);
-                match clock.observe(worker.recording_enabled) {
+                next_tick = pace.now_ms().checked_add(wait_ms);
+                match pace.observe(worker.recording_enabled) {
                     Ok(now) => Signal::Tick { now },
                     Err(_) => continue,
                 }
