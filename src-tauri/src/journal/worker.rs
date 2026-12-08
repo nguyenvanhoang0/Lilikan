@@ -97,12 +97,22 @@ struct Worker<'a> {
 }
 
 impl Worker<'_> {
+    /// Xử lý một tín hiệu rồi ghi; trả `true` khi đã đóng kho.
+    fn step(&mut self, signal: Signal) -> bool {
+        if self.handle(signal) {
+            return true;
+        }
+        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
+        let _ = self.recorder.flush();
+        false
+    }
+
     /// Xử lý một tín hiệu; trả `true` khi đã đóng kho.
     fn handle(&mut self, signal: Signal) -> bool {
         let observed = signal.now();
         match signal {
             Signal::Tick { .. } => self.check_boundary(observed),
-            // Mốc mở kho là mốc neo đầu khi chưa có nhịp nào (bất biến 10).
+            // Mốc mở kho là mốc neo khởi tạo: luồng không tạo nhịp trước `Opened` (bất biến 10, 11 (a)).
             Signal::Opened { .. } if self.last.is_none() => self.check_boundary(observed),
             _ => {}
         }
@@ -353,8 +363,8 @@ pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
     let wait_ms = i64::try_from(timing.wait.as_millis()).unwrap_or(i64::MAX);
     // Hạn của nhịp kế tính từ nhịp trước, không từ tín hiệu cuối: tín hiệu đến dày hơn nhịp (lưu khi gõ liên
     // tục) không được hoãn nhịp, vì chỉ nhịp phát hiện ranh giới và khoảng trống giữa hai nhịp là dấu hiệu ngủ
-    // máy. Nhịp đã tới hạn chạy trước tín hiệu đang chờ trong kênh.
-    let mut next_tick = pace.now_ms().checked_add(wait_ms);
+    // máy. Chưa có hạn nào trước `Opened`: mốc mở kho là mốc neo khởi tạo (17 §6.6 bất biến 11 (a)).
+    let mut next_tick: Option<i64> = None;
     loop {
         let received = match next_tick {
             Some(deadline) => match u64::try_from(deadline.saturating_sub(pace.now_ms())) {
@@ -363,21 +373,39 @@ pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
             },
             None => pace.next(None),
         };
-        let signal = match received {
-            Ok(signal) => signal,
+        match received {
+            Ok(signal) => {
+                let opens = matches!(signal, Signal::Opened { .. });
+                if worker.step(signal) {
+                    return;
+                }
+                if opens && next_tick.is_none() {
+                    next_tick = pace.now_ms().checked_add(wait_ms);
+                }
+            }
             Err(RecvTimeoutError::Timeout) => {
+                // Nhịp đến hạn: rút hết tín hiệu đang có sẵn trước rồi mới quan sát đồng hồ, để nhịp không phát
+                // mục nào và không nâng sàn trước một mục sớm hơn đang chờ, cờ ghi của nhịp là cờ sau các tín hiệu
+                // đó, và không có nhịp sau `Closed` (bất biến 11 (b), (c)).
+                loop {
+                    match pace.ready() {
+                        Ok(signal) => {
+                            if worker.step(signal) {
+                                return;
+                            }
+                        }
+                        Err(TryRecvError::Empty) => break,
+                        Err(TryRecvError::Disconnected) => return,
+                    }
+                }
                 next_tick = pace.now_ms().checked_add(wait_ms);
-                match pace.observe(worker.recording_enabled) {
-                    Ok(now) => Signal::Tick { now },
-                    Err(_) => continue,
+                if let Ok(now) = pace.observe(worker.recording_enabled)
+                    && worker.step(Signal::Tick { now })
+                {
+                    return;
                 }
             }
             Err(RecvTimeoutError::Disconnected) => return,
-        };
-        if worker.handle(signal) {
-            return;
         }
-        // Ghi sau mỗi tín hiệu: dấu vết bền luôn mới cho lần phục hồi sau ngắt.
-        let _ = worker.recorder.flush();
     }
 }
