@@ -1,8 +1,9 @@
 // Dấu thao tác cho nhật ký (phiếu P-B14; 17 §6.6, bất biến 1–4; Hợp đồng giao tiếp §2 `cfg_activity_mark`).
 // Mỗi giao dịch đã chốt của editor (sau IME) cho đúng một dấu; giao dịch không đổi văn bản không cho dấu.
-import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { Fragment, Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { isHistoryTransaction } from "@tiptap/pm/history";
 import type { Transaction } from "@tiptap/pm/state";
+import { ReplaceAroundStep, ReplaceStep } from "@tiptap/pm/transform";
 import type { TransactionKind } from "../types/gen/TransactionKind";
 import { wordDelta } from "./word-count";
 
@@ -39,15 +40,65 @@ function docText(doc: ProseMirrorNode): string {
   return doc.textBetween(0, doc.content.size, "\n", "\n");
 }
 
+// Tên nút dấu phân cảnh (`SceneBreak` của extensions.ts).
+const SCENE_BREAK = "sceneBreak";
+
+// Có chữ trong đoạn nội dung: nút nội dòng (chữ, xuống dòng mềm).
+function hasInline(content: Fragment): boolean {
+  let found = false;
+  content.descendants((node) => {
+    if (node.isInline) found = true;
+    return !found;
+  });
+  return found;
+}
+
+function hasSceneBreak(content: Fragment): boolean {
+  let found = false;
+  content.descendants((node) => {
+    if (node.type.name === SCENE_BREAK) found = true;
+    return !found;
+  });
+  return found;
+}
+
+// Giao dịch chỉ gỡ hay chèn dấu phân cảnh, đổi kiểu khối (17 §6.6 bất biến 9), xét theo từng bước: không bước
+// nào bỏ hay chèn chữ; bước thay nội dung phải bỏ hoặc chèn dấu phân cảnh (tách, gộp khối quanh dấu là một phần
+// của việc chèn, gỡ dấu), bước bọc quanh nội dung giữ nguyên (`ReplaceAroundStep`) là đổi kiểu khối. Bước tách,
+// gộp khối không kèm dấu phân cảnh (Enter, hoàn tác Enter) không phải thao tác cấu trúc.
+function structureOnly(tr: Transaction): boolean {
+  return tr.steps.every((step, index) => {
+    const doc = tr.docs[index];
+    if (step instanceof ReplaceStep) {
+      const removed = doc.slice(step.from, step.to).content;
+      const inserted = step.slice.content;
+      return (
+        !hasInline(removed) &&
+        !hasInline(inserted) &&
+        (hasSceneBreak(removed) || hasSceneBreak(inserted))
+      );
+    }
+    if (step instanceof ReplaceAroundStep) {
+      return [
+        doc.slice(step.from, step.gapFrom).content,
+        doc.slice(step.gapTo, step.to).content,
+        step.slice.content,
+      ].every((content) => !hasInline(content));
+    }
+    // Bước đổi định dạng hay thuộc tính không đổi chữ.
+    return true;
+  });
+}
+
 // Ánh xạ loại bản 1 theo siêu dữ liệu của giao dịch và sự kiện nhập tạo ra nó, không so chuỗi (bất biến 2):
-// hoàn tác, làm lại → `undo`; dán, thả kéo → `paste`; cắt, phím xóa → `delete`; lệnh cấu trúc → không có
+// hoàn tác, làm lại → `undo`, trừ khi chỉ đổi cấu trúc (bất biến 9) thì không có dấu; dán, thả kéo → `paste`; cắt, phím xóa → `delete`; lệnh cấu trúc → không có
 // dấu; còn lại (gõ, thay vùng chọn bằng gõ, Enter) → `typing`. `import` không sinh từ editor.
 function classify(
   tr: Transaction,
   intent: InputIntent,
 ): TransactionKind | null {
   if (tr.getMeta(STRUCTURAL_META) === true) return null;
-  if (isHistoryTransaction(tr)) return "undo";
+  if (isHistoryTransaction(tr)) return structureOnly(tr) ? null : "undo";
   const event: unknown = tr.getMeta("uiEvent");
   if (event === "paste" || event === "drop") return "paste";
   if (event === "cut" || intent === "delete") return "delete";

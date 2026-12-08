@@ -1179,3 +1179,27 @@ test("enter is typing, scene breaks and block types give no mark", async ({
     .toBe(changes + 3);
   expect(await takeMarks(page)).toEqual([]);
 });
+
+// Duyệt vòng 2 #93, 17 §6.6 bất biến 9: hoàn tác, làm lại chỉ gỡ hay chèn dấu phân cảnh, đổi kiểu khối thì không
+// cho dấu; hoàn tác tách khối (Enter) vẫn cho `undo`.
+test("undoing a structure-only change gives no mark", async ({ page }) => {
+  await mountEditor(page);
+  await page.keyboard.type("mèo chó");
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowLeft");
+  await takeMarks(page);
+  await page.evaluate(() => window.docEditor.insertSceneBreak());
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getText(page)).toBe("mèo chó");
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.evaluate(() => window.docEditor.setHeading(2));
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await takeMarks(page)).toEqual([]);
+  await page.keyboard.press("Enter");
+  expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["typing"]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect((await takeMarks(page)).map(([kind]) => kind)).toEqual(["undo"]);
+});

@@ -762,3 +762,51 @@ test("closing sends pending marks once and waits for them at most cho_ket_qua_to
   await settle();
   session.cancelWindowClose();
 });
+
+// Duyệt vòng 2 #93, Nên sửa (Hợp đồng giao tiếp §2): lượt gửi lại cùng `op_id` khi đồng hồ đã tiến giữ nguyên
+// mã, Doc, revision, thứ tự và số đếm; chỉ `age_ms` của từng dấu tăng đúng bằng thời gian đã trôi.
+test("a resend after the clock moved changes only the ages, by the elapsed time", async (t) => {
+  session.cancelWindowClose();
+  let now = 2_000;
+  t.mock.method(performance, "now", () => now);
+  const { commands } = recordingCommands();
+  const calls = [];
+  commands.cfgActivityMark = (req) => {
+    calls.push(req);
+    // Lượt đầu trả lỗi có thể thử sau 700 ms; lượt gửi lại thành công.
+    if (calls.length === 1) {
+      return new Promise((_resolve, reject) => {
+        setTimeout(() => {
+          now += 700;
+          reject(busy);
+        }, 0);
+      });
+    }
+    return Promise.resolve({ accepted: true });
+  };
+  const { writing } = open(commands);
+  writing.change(content("Gió lại"), [
+    { kind: "typing", at: 500, added: 1, removed: 0 },
+    { kind: "delete", at: 1_500, added: 0, removed: 1 },
+  ]);
+  assert.equal(await writing.end(), true);
+  for (let turn = 0; turn < 10; turn += 1) await tick();
+
+  assert.equal(calls.length, 2);
+  const [first, resend] = calls;
+  assert.equal(resend.op_id, first.op_id);
+  assert.equal(resend.doc_id, first.doc_id);
+  assert.equal(resend.revision_id, first.revision_id);
+  assert.deepEqual(
+    resend.marks.map(({ kind, added, removed }) => [kind, added, removed]),
+    first.marks.map(({ kind, added, removed }) => [kind, added, removed]),
+  );
+  assert.deepEqual(
+    first.marks.map((mark) => mark.age_ms),
+    [1_500, 500],
+  );
+  assert.deepEqual(
+    resend.marks.map((mark) => mark.age_ms),
+    [2_200, 1_200],
+  );
+});
