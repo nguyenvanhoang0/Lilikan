@@ -385,12 +385,16 @@ fn observations_within_both_thresholds_keep_one_session() {
 }
 
 #[test]
-// B2, duyệt #86 C3: đồng hồ hệ thống chỉnh tới 1 giờ giữa hai tín hiệu cách 1 giây đơn điệu thì chốt
-// phiên ở mốc quan sát hợp lệ cuối và mở phiên mới từ thao tác sau.
+// B2, duyệt #86 C3: đồng hồ hệ thống chỉnh tới 1 giờ giữa hai tín hiệu cách 1 giây đơn điệu thì nhịp kế
+// chốt phiên ở mốc quan sát hợp lệ cuối và thao tác sau mở phiên mới. Chỉ nhịp phát hiện ranh giới (17 §6.6
+// bất biến 10, phiếu P-B15), nên nhịp nằm giữa hai tín hiệu.
 fn a_forward_clock_change_between_two_signals_splits_the_session() {
     let root = tempfile::tempdir().unwrap();
     let (recorder, base, vault_id) = standalone_journal(root.path());
     recorder.send(Signal::Activity { now: base });
+    recorder.send(Signal::Tick {
+        now: shifted(base, 3_600_500, 500),
+    });
     recorder.send(Signal::Activity {
         now: shifted(base, 3_601_000, 1_000),
     });
@@ -443,6 +447,38 @@ fn a_windows_sleep_without_intermediate_ticks_splits_the_session() {
             Some("closed".into())
         )
     );
+}
+
+#[test]
+// B3, phiếu P-B15: chỉ nhịp phát hiện ranh giới, nên tín hiệu đến dày hơn nhịp (lưu khi gõ liên tục) không được
+// hoãn nhịp; nếu không, khoảng giữa hai nhịp vượt ngưỡng và sinh ranh giới `sleep` giả. Nhịp ngắn thật, tín hiệu
+// cách nhau 100 ms trong 2,5 giây rồi nghỉ hai nhịp: vẫn một phiên sử dụng.
+fn dense_signals_do_not_delay_the_tick() {
+    let root = tempfile::tempdir().unwrap();
+    let timing = Timing {
+        tick: Duration::from_millis(250),
+        wait: Duration::from_millis(250),
+        boundary_ms: 750,
+        ..Timing::from_defaults().unwrap()
+    };
+    let (recorder, clock, _, vault_id) =
+        standalone_journal_with(root.path(), timing, |opened| opened);
+    for _ in 0..25 {
+        recorder.send(Signal::Activity {
+            now: clock.observe(true).unwrap(),
+        });
+        thread::sleep(Duration::from_millis(100));
+    }
+    // Hai nhịp sau tín hiệu cuối, trước khi đóng.
+    thread::sleep(Duration::from_millis(500));
+    recorder.close();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    let reasons: Vec<Option<String>> = usage_sessions(&conn)
+        .into_iter()
+        .map(|(_, _, reason)| reason)
+        .collect();
+    assert_eq!(reasons, [Some("closed".to_owned())]);
 }
 
 #[test]

@@ -1,8 +1,11 @@
-//! Luồng nhật ký của một lần mở kho (phiếu P-B12, P-B14): nhận tín hiệu theo thứ tự đến, phát hiện ranh giới
-//! đồng hồ và ngủ máy, quy mốc dấu thao tác và chuyển mọi mốc cho bộ ghi phiên N6 theo thứ tự thời gian
-//! (17 §6.6 bất biến 8), với giờ lịch lấy từ miền đồng hồ của từng mốc (bất biến 10).
+//! Luồng nhật ký của một lần mở kho (phiếu P-B12, P-B14, P-B15): nhận tín hiệu theo thứ tự đến, phát hiện ranh
+//! giới đồng hồ và ngủ máy chỉ theo nhịp của chính luồng, quy mốc dấu thao tác và chuyển mọi mốc cho bộ ghi phiên
+//! N6 theo thứ tự thời gian (17 §6.6 bất biến 8), với giờ lịch lấy từ miền đồng hồ của từng mốc (bất biến 10).
 
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::{
+    sync::mpsc::{Receiver, RecvTimeoutError},
+    time::Instant,
+};
 
 use lilikan_core::foundation::{
     n1_vault::storage::Vault,
@@ -72,7 +75,9 @@ enum Held {
 struct Worker<'a> {
     recorder: SessionRecorder<'a>,
     timing: Timing,
-    /// Mốc quan sát trực tiếp trước (mọi tín hiệu và nhịp, dấu tính theo mốc nhận), để so ΔUTC với Δ đơn điệu.
+    /// Mốc của nhịp trước (hoặc mốc mở kho khi chưa có nhịp), để so ΔUTC với Δ đơn điệu. Chỉ nhịp thay mốc này:
+    /// tín hiệu từ lệnh, kể cả mốc nhận của lô dấu, lấy mốc ở luồng khác và có thể vào kênh sau một nhịp có mốc
+    /// muộn hơn (17 §6.6 bất biến 10, R4-01 của #93, phiếu P-B15).
     last: Option<Observation>,
     /// Cờ ghi của tín hiệu gần nhất, dùng cho nhịp quan sát và mốc đóng.
     recording_enabled: bool,
@@ -83,7 +88,8 @@ struct Worker<'a> {
     held: Vec<(Observation, Held)>,
     /// Sàn của dấu tới muộn: mốc đơn điệu đã phát cuối.
     floor: Option<i64>,
-    /// Mốc neo của các miền đồng hồ còn dùng được, theo mốc đơn điệu bắt đầu (bất biến 10).
+    /// Mốc neo của các miền đồng hồ còn dùng được, tăng ngặt theo mốc đơn điệu bắt đầu (bất biến 10): chỉ nhịp
+    /// của luồng này mở mốc neo, và nhịp được tạo theo thứ tự đơn điệu.
     anchors: Vec<Anchor>,
 }
 
@@ -91,7 +97,12 @@ impl Worker<'_> {
     /// Xử lý một tín hiệu; trả `true` khi đã đóng kho.
     fn handle(&mut self, signal: Signal) -> bool {
         let observed = signal.now();
-        self.check_boundary(observed);
+        match signal {
+            Signal::Tick { .. } => self.check_boundary(observed),
+            // Mốc mở kho là mốc neo đầu khi chưa có nhịp nào (bất biến 10).
+            Signal::Opened { .. } if self.last.is_none() => self.check_boundary(observed),
+            _ => {}
+        }
         // Mọi tín hiệu lấy giờ lịch từ mốc neo của nó, không từ đồng hồ lúc quan sát (bất biến 10).
         let now = self.calendar(observed);
         match signal {
@@ -232,9 +243,9 @@ impl Worker<'_> {
         );
     }
 
-    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3).
-    /// Luồng nhật ký tạo một mốc quan sát ít nhất mỗi `[phien] nhip_quan_sat` (tick khi không có tín
-    /// hiệu), nên giữa hai mốc liên tiếp, nhịp hay tín hiệu, có:
+    /// Ranh giới đồng hồ và ngủ máy (C03-1; quyết định 07/12 sau duyệt vòng 2 #86, C3), chỉ xét ở nhịp của luồng
+    /// (17 §6.6 bất biến 10, phiếu P-B15). Luồng tạo một nhịp mỗi `[phien] nhip_quan_sat`, kể cả khi tín hiệu
+    /// đến dày (`run`), nên giữa hai nhịp liên tiếp có:
     /// (a) `|ΔUTC − Δđơn điệu|` > `lech_ranh_gioi`: đồng hồ hệ thống đổi, lý do `clock_changed`;
     /// (b) `Δđơn điệu` > `nhip_quan_sat + lech_ranh_gioi`: luồng tick không chạy (ngủ máy hoặc tiến
     /// trình bị treo; QPC của Windows chạy cả lúc ngủ nên (a) không thấy), lý do `sleep`;
@@ -242,10 +253,10 @@ impl Worker<'_> {
     /// Cả hai cùng đúng thì lấy `sleep`: khoảng trống của luồng tick là dấu hiệu trực tiếp, đồng hồ
     /// được đồng bộ lại khi thức là một phần của cùng ranh giới.
     /// Chốt phiên ở mốc quan sát hợp lệ cuối; hoạt động sau mở phiên mới. Khoảng chưa đo không đổi:
-    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của quan sát phát hiện
+    /// N6 vẫn đo nó theo đồng hồ đơn điệu. Ranh giới vào dòng sắp xếp tại mốc đơn điệu của nhịp phát hiện
     /// (bất biến 8, làm rõ (a)): mục đang giữ và dấu tới muộn có mốc sớm hơn được phát trước nó, mục muộn hơn
     /// phát sau, nên không cặp viết tích cực nào nối qua ranh giới. Mỗi ranh giới mở một mốc neo mới tại chính
-    /// quan sát phát hiện (bất biến 10); quan sát đầu tiên mở mốc neo đầu.
+    /// nhịp phát hiện (bất biến 10); mốc mở kho, hoặc nhịp đầu khi không có mốc mở, mở mốc neo đầu.
     fn check_boundary(&mut self, now: Observation) {
         let Some(previous) = self.last.replace(now) else {
             self.anchors.push(Anchor::at(now));
@@ -282,13 +293,27 @@ pub(super) fn run(vault: &Vault, receiver: &Receiver<Signal>, clock: Clock, timi
         floor: None,
         anchors: Vec::new(),
     };
+    // Hạn của nhịp kế tính từ nhịp trước, không từ tín hiệu cuối: tín hiệu đến dày hơn nhịp (lưu khi gõ liên
+    // tục) không được hoãn nhịp, vì chỉ nhịp phát hiện ranh giới và khoảng trống giữa hai nhịp là dấu hiệu ngủ
+    // máy. Nhịp đã tới hạn chạy trước tín hiệu đang chờ trong kênh.
+    let mut next_tick = Instant::now().checked_add(timing.wait);
     loop {
-        let signal = match receiver.recv_timeout(timing.wait) {
-            Ok(signal) => signal,
-            Err(RecvTimeoutError::Timeout) => match clock.observe(worker.recording_enabled) {
-                Ok(now) => Signal::Tick { now },
-                Err(_) => continue,
+        let received = match next_tick {
+            Some(deadline) => match deadline.checked_duration_since(Instant::now()) {
+                Some(remaining) if !remaining.is_zero() => receiver.recv_timeout(remaining),
+                _ => Err(RecvTimeoutError::Timeout),
             },
+            None => receiver.recv().map_err(|_| RecvTimeoutError::Disconnected),
+        };
+        let signal = match received {
+            Ok(signal) => signal,
+            Err(RecvTimeoutError::Timeout) => {
+                next_tick = Instant::now().checked_add(timing.wait);
+                match clock.observe(worker.recording_enabled) {
+                    Ok(now) => Signal::Tick { now },
+                    Err(_) => continue,
+                }
+            }
             Err(RecvTimeoutError::Disconnected) => return,
         };
         if worker.handle(signal) {

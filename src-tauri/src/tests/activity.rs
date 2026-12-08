@@ -907,8 +907,10 @@ fn late_batch_after_a_time_zone_change(doc: DocId, tick_first: bool) -> LateBatc
         "SELECT span_no, start_utc_ms, end_utc_ms, measured_ms, tz_offset_min, area_code,
                 activity_code, doc_id
          FROM act_spans ORDER BY start_utc_ms, span_no",
-        "SELECT batch_seq, item_no, day, txn_kind, added, removed, rule_version, doc_id, version_id
-         FROM act_counts ORDER BY batch_seq, item_no",
+        "SELECT s.started_utc_ms, c.batch_seq, c.item_no, c.day, c.txn_kind, c.added, c.removed,
+                c.rule_version, c.doc_id, c.version_id
+         FROM act_counts c JOIN act_sessions s USING (session_id)
+         ORDER BY s.started_utc_ms, c.batch_seq, c.item_no",
         "SELECT * FROM act_daily_totals ORDER BY day, scope_kind, scope_id",
         "SELECT start_utc_ms, end_utc_ms FROM act_unmeasured ORDER BY start_utc_ms",
     ]

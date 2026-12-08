@@ -43,7 +43,7 @@ Mốc neo của miền đồng hồ (17 §6.6 bất biến 10) chỉ do tick c�
 ## Tiến độ
 
 - [x] Viết ca R4-01 và ca đảo thứ tự nhận trước, đỏ với mã P-B14
-- [ ] Sửa phát hiện ranh giới theo bất biến 1–2
+- [x] Sửa phát hiện ranh giới theo bất biến 1–2
 
 ## Nghiệm thu
 
