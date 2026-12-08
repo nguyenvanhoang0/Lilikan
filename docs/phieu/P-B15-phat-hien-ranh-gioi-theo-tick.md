@@ -13,6 +13,17 @@ Mốc neo của miền đồng hồ (17 §6.6 bất biến 10) chỉ do tick c�
 - Duyệt vòng 4 PR #93 (ca R4-01) và bình luận quyết định của chủ dự án trên #93
 - `src-tauri/src/journal/worker.rs` (`check_boundary`, `calendar`), `src-tauri/src/journal.rs` (`marks`)
 
+## Quyết định 08/12 sau duyệt vòng 1 (PR #98)
+
+- C1–C4 cùng một gốc: tick được tạo khi đến hạn trong lúc kênh còn tín hiệu có mốc sớm hơn. Sửa theo 17 §6.6 **bất biến 11**: (a) không tick trước `Opened`, mốc mở kho là neo khởi tạo (C1); (b) rút kênh trước khi tick (C2); (c) trạng thái tại mốc tick, không tick sau `Closed` (C3, C4).
+- Bất biến 1 của phiếu ("chỉ tick mở mốc neo") đọc cùng bất biến 11 (a): neo đầu là mốc mở kho.
+- Vòng 2 chỉ xét bất biến 11 và bốn ca C1–C4 của người duyệt; các ca hồi quy P-B14 giữ nguyên. Nên làm luôn ca tín hiệu dày bằng đồng hồ điều khiển được.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-01 đến MHT-06; IPC chậm theo P-B14; worker bận quá hạn nhịp; đổi đồng hồ, múi giờ, ngủ theo MHT-04.
+- Khi P-B15 gộp, miền tạm thời của R4-01 (17 §6.6 bất biến 10, MHT-04) hết hiệu lực; PR đóng phiếu đánh dấu hết hiệu lực ở hai chỗ đó.
+
 ## Phạm vi sửa
 
 `src-tauri/src/journal/`, `src-tauri/src/tests/`
