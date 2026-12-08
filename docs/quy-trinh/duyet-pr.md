@@ -102,6 +102,11 @@ Câu hỏi thiếu dòng **Đã tra** thì chủ dự án trả về cho ngườ
 
 Lượt làm đầu (trước vòng duyệt 1) được thêm thư viện mới qua `[workspace.dependencies]` kèm `Cargo.lock`, như prompt Bắt đầu phiếu cho phép. Lượt làm đầu **đổi feature hoặc phiên bản của thư viện đã có** trong workspace thì người duyệt ghi Câu hỏi cho chủ dự án (feature đó ảnh hưởng mọi crate), không ghi Chặn (làm rõ 06/12 sau duyệt P-A04).
 
+### Phiếu Cơ chế và PR của TL
+
+- **Phiếu Cơ chế** có một lượt duyệt kế hoạch trước khi có mã ([phien-code.md](phien-code.md) §2). Lượt này không tính là vòng duyệt. Kiểm: bất biến hiểu đúng; mỗi ô của Bảng ca có ca đỏ; ca đỏ thật sự chạm điểm ngắt hay thứ tự. Từ vòng 1, ô nào của Bảng ca không có bộ thử là lỗi Chặn có căn cứ.
+- **PR của TL** chạm bất biến, miền hỗ trợ hay phạm vi sửa của phiếu được duyệt như mã ([phieu-viec.md](phieu-viec.md), Quyết định của TL): mỗi câu có ví dụ số chưa; thuật ngữ mới đã định nghĩa chưa; câu nào hiểu được hai cách; ca nào vô tình bị đưa vào miền hay ra khỏi miền.
+
 ### Các vòng
 
 Trước mỗi vòng, kể cả vòng 1: kiểm điều kiện bằng `python3 tools/check_phieu_doc.py --gate duyet-1|duyet-2 <mã-phiếu> <số PR>` trên nhánh của PR (08/12, [mục lục theo bước](muc-luc-doc-theo-buoc.md) Bước 0). Còn điều kiện DỪNG thì không đọc tài liệu, không viết báo cáo, không tính vòng.

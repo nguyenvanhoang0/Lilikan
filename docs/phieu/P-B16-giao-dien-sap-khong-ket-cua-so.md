@@ -1,6 +1,6 @@
 # P-B16 · Giao diện sập không làm kẹt cửa sổ và kho
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Dấu** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md); chốt hai dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md)
 
 ## Mục lục đọc
@@ -26,6 +26,14 @@ Khi tiến trình WebView2 của Lilikan sập hoặc bị tắt, tác giả v�
 - `app/src/lib/bridge/runtime.ts`: yêu cầu đóng chờ giao diện chốt phần đang sửa rồi mới hủy cửa sổ (17 §5.2, bất biến kết phiên). Giao diện đã chết thì không bao giờ trả lời, cửa sổ ở lại mãi.
 - `src-tauri/src/main.rs`: không nghe sự kiện tiến trình WebView2 lỗi, không có đường đóng dự phòng phía Rust.
 - Khóa kho (`fs2`, `n1_vault/storage/mod.rs`) đúng thiết kế: nhả khi tiến trình chính chết. Không sửa.
+
+## Bất biến
+
+(TL điền trước `san_sang`, sau khi chốt các dòng Cần chốt.)
+
+## Bảng ca
+
+(TL điền trước `san_sang`: sự kiện × điểm ngắt × thứ tự.)
 
 ## Phạm vi sửa
 

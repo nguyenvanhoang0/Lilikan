@@ -1,6 +1,6 @@
 # P-B18 · Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Dấu** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -24,6 +24,27 @@ Sau khi tiến trình bị ngắt giữa lúc gõ, mở lại thì con trỏ v�
 
 `offset` của điểm vượt độ dài đoạn trong revision đã lưu, tức điểm được ghi với vị trí lấy sau lần gõ chưa lưu. Trái bất biến 3 và 6a của 17 §5.2: vị trí lấy cùng lúc với bản nội dung của từng yêu cầu lưu; điểm chỉ ghi từ kết quả lưu thành công mà `Autosave` đã chấp nhận. Bước đầu là tìm đường ghi điểm không đi qua bất biến này (ví dụ ghi điểm cấp Doc lúc đổi vùng chọn, hay lượt gửi lại dùng vị trí mới).
 
+## Bất biến
+
+"Lưu bền": yêu cầu lưu có kết quả thành công từ lõi và revision đổi (17 §5.2 bất biến 6b). Độ dài và `offset` tính theo đơn vị UTF-16, như `caret.ts`.
+
+1. **Điểm khớp bản đã lưu.** Mọi điểm Viết tiếp đã ghi (cấp Doc và cấp không gian) có `paragraph_id` có trong revision bền mới nhất lúc ghi điểm, và `offset` không vượt độ dài đoạn đó trong revision ấy. Ví dụ: r5 có đoạn p3 dài 120; tác giả gõ thêm 7 ký tự (con trỏ 127), tiến trình bị ngắt trước nhịp lưu kế → điểm đã ghi là vị trí chụp cùng r5 (≤ 120), không phải (p3, 127).
+2. **Vị trí đi cùng bản nội dung.** Vị trí ghi vào điểm là vị trí chụp cùng lúc với bản nội dung của chính yêu cầu lưu đã thành công (17 §5.2 bất biến 3, 6a). Không đường nào khác (đổi vùng chọn, gửi lại, kết phiên, chốt mẫu SD-02) được ghi vị trí mới hơn bản đã lưu. Ví dụ: r6 chụp (p3, 118); con trỏ dời tới 125 rồi phản hồi gửi lại của r6 mới về → điểm vẫn (p3, 118).
+3. **Mở lại đúng chỗ.** Ngắt tiến trình chính ở bất kỳ ô nào của Bảng ca, mở lại thì con trỏ ở đúng điểm và SD-02 ghi `automatic.right_doc_right_position`. Ví dụ: lần chạy `D812B6CE` ngày 08/12 ghi `automatic.right_doc_wrong_position` vì vị trí bị kẹp; sau phiếu này phải là `right_doc_right_position`.
+
+## Bảng ca
+
+Mọi ca bắt đầu từ: lần lưu bền r5 chụp con trỏ tại X. Kết quả trong ô là điểm đọc được khi mở lại; mọi ô còn đòi hỏi SD-02 `automatic.right_doc_right_position`.
+
+| Sửa sau r5 | Ngắt trước nhịp lưu kế | Ngắt khi yêu cầu lưu r6 chưa có phản hồi | Ngắt khi lượt ghi điểm của r6 đang gửi lại |
+|---|---|---|---|
+| Gõ thêm ở cuối đoạn | X | X | X, hoặc vị trí chụp cùng r6 nếu lượt ghi đã thành công |
+| Sửa giữa một đoạn phía trên | X | X | như trên |
+| Enter tạo đoạn mới rồi gõ | X (không trỏ đoạn mới) | X | như trên; đoạn mới chỉ được trỏ khi r6 đã lưu bền |
+| Chỉ đổi vùng chọn, không gõ | X | (không có r6) | (không có r6) |
+
+Không thuộc phiếu này: ngắt sau khi r6 lưu bền nhưng trước khi lượt ghi điểm của r6 được gửi. Khi đó điểm còn là X của r5, đối chiếu với r6; đoạn bị rút ngắn thì lõi kẹp như hiện nay. Muốn khép ca này phải ghi điểm cùng giao dịch lưu (đổi hợp đồng), cần phiếu riêng.
+
 ## Phạm vi sửa
 
 `app/src/lib/workspace/`, `app/tests/`
@@ -43,6 +64,7 @@ Không đổi.
 
 ## Tiến độ
 
+- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ cho từng ô Bảng ca; chờ xác nhận
 - [ ] Viết ca đỏ: gõ giữa một đoạn sau lần lưu bền, ngắt trước nhịp lưu kế, mở lại
 - [ ] Sửa đường ghi điểm cho đúng bất biến 3, 6a
 - [ ] Ghi Bàn giao

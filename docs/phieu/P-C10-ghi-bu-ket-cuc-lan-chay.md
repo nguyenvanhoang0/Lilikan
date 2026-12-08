@@ -1,6 +1,6 @@
 # P-C10 · Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Dấu** Cơ chế · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C05](P-C05-bo-ghi-chan-doan.md), [P-A10](P-A10-tach-kho-theo-may.md); chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
 
 ## Mục lục đọc
@@ -24,6 +24,14 @@ Số đo HP-01 và HP-10 đọc được sau các lần app bị ngắt. Phát h
 
 1. Hai lần chạy bị tắt (`CB5E4BDF` 15:02, `C89A04AA` 15:05) có `diag_runs.outcome` trống mãi; lần mở sau không ghi bù. `danh_muc_ma.toml` đã có `run_outcome = ["clean", "crash", "forced_close", "unknown"]`.
 2. Mốc `library_ready` được ghi cả khi tác giả vào Viết tiếp rồi mới tự bấm sang Thư viện (64 giây ngày 07/12, 188 giây ngày 08/12), làm lệch số đo "Thư viện thao tác được" lúc khởi động.
+
+## Bất biến
+
+(TL điền trước `san_sang`, sau khi chốt các dòng Cần chốt.)
+
+## Bảng ca
+
+(TL điền trước `san_sang`: sự kiện × điểm ngắt × thứ tự.)
 
 ## Phạm vi sửa
 
