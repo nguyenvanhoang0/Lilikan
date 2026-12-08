@@ -50,7 +50,7 @@ Mốc neo của miền đồng hồ (17 §6.6 bất biến 10) chỉ do tick c�
 - [x] Ca R4-01 (đúng mốc của lượt duyệt vòng 4 #93): ngày 15/12 và 14/12 mỗi ngày 2 tiếng; chỉ một lần đổi múi giờ tại tick +6.800 ms
 - [x] Cùng dữ liệu, đảo thứ tự nhận giữa tick và lô A: kết quả SQLite giống hệt
 - [x] Bảng ca 10 ô của bất biến 10 và các ca hồi quy của P-B14 vẫn đạt
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -71,7 +71,7 @@ Không đổi hợp đồng `cfg_activity_mark`, quy tắc đếm, cửa sổ s�
 - Ca B2 `a_forward_clock_change_between_two_signals_splits_the_session` (#86 C3) dựa vào hoạt động phát hiện ranh giới; đã thêm một nhịp giữa hai hoạt động, kết quả mong đợi giữ nguyên.
 - Thêm helper `standalone_journal_with` (nhịp và mốc mở kho cho trước) trong `tests/journal.rs`.
 
-**Kiểm đã chạy** (Linux, cục bộ): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 58/58, `lilikan-core` 321/321); `kiem_tra.py` 1872/0; `kiem_hop_dong.py` 212/0; `check_boundaries.py` 159/0; `check_generated_ts.py` khớp; `app/`: `pnpm run check` 0 lỗi, `lint` đạt, `format:check` đạt. CI: xem dòng cuối.
+**Kiểm đã chạy** (Linux, cục bộ): `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `cargo test` đạt (adapter 58/58, `lilikan-core` 321/321); `kiem_tra.py` 1872/0; `kiem_hop_dong.py` 212/0; `check_boundaries.py` 159/0; `check_generated_ts.py` khớp; `app/`: `pnpm run check` 0 lỗi, `lint` đạt, `format:check` đạt. CI ([#98](https://github.com/nguyenvanhoang0/Lilikan/pull/98)): xanh 5/5 trên Linux và Windows ở `78428e5` ([lượt chạy](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/47985133246)).
 
 **Câu hỏi cho chủ dự án**
 1. Miền tạm thời của R4-01 ở `docs/quy-trinh/mien-ho-tro.md` (ghi chú 08/12 của MHT-04) và câu "Miền tạm thời…" cuối 17 §6.6 bất biến 10 ghi "cho tới khi P-B15 gộp". Hai tệp ngoài phạm vi sửa nên phiếu không xóa; cần một PR làn TL (hoặc chủ dự án) đánh dấu hết hiệu lực khi gộp.
