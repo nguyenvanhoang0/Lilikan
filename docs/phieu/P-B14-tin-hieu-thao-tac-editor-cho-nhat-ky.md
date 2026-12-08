@@ -47,7 +47,7 @@ Nhật ký (17 §6.6) xác định phiên viết, đo viết tích cực, cụm 
 ## Tiến độ
 
 - [x] Viết ca trước: bảng ca đếm tiếng (mục Nghiệm thu) và ca C1 của duyệt #86, đỏ với mã hiện có
-- [ ] Bộ đếm tiếng theo 17 §6.6 bất biến 3–4
+- [x] Bộ đếm tiếng theo 17 §6.6 bất biến 3–4
 - [ ] Editor sinh một dấu cho mỗi giao dịch đã chốt sau IME, phân loại theo bất biến 2
 - [ ] Vòng lưu gom dấu theo lượt lưu, gửi `cfg_activity_mark` sau khi lượt lưu thành công; bỏ dấu khi tác giả bỏ phần chưa lưu
 - [ ] Lệnh `cfg_activity_mark` ở adapter: quy mốc theo `age_ms`, kẹp thứ tự, chống trùng `op_id`, gọi `record_edit`
