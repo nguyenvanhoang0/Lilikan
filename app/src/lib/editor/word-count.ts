@@ -47,11 +47,8 @@ export function countWords(text: string): number {
   return words(normalized, 0, normalized.length).length;
 }
 
-// Số tiếng thêm/bỏ của một giao dịch theo đổi ròng của vùng chạm (bất biến 4): `n0`, `n1` là số tiếng của vùng
-// đổi (nới tới biên tiếng) trước và sau; `added = max(n1 − n0, 0)`, `removed = max(n0 − n1, 0)`.
-export function wordDelta(before: string, after: string): WordDelta {
-  const old = before.normalize("NFC");
-  const next = after.normalize("NFC");
+// Độ dài phần đầu và phần cuối chung của hai văn bản; phần giữa là vùng đổi.
+function commonEnds(old: string, next: string): [number, number] {
   const limit = Math.min(old.length, next.length);
   let prefix = 0;
   while (prefix < limit && old[prefix] === next[prefix]) prefix += 1;
@@ -62,7 +59,22 @@ export function wordDelta(before: string, after: string): WordDelta {
   ) {
     suffix += 1;
   }
+  return [prefix, suffix];
+}
+
+// Số tiếng thêm/bỏ của một giao dịch theo đổi ròng của vùng chạm (bất biến 4): `n0`, `n1` là số tiếng của vùng
+// đổi (nới tới biên tiếng) trước và sau; `added = max(n1 − n0, 0)`, `removed = max(n0 − n1, 0)`.
+export function wordDelta(before: string, after: string): WordDelta {
+  const old = before.normalize("NFC");
+  const next = after.normalize("NFC");
+  const [prefix, suffix] = commonEnds(old, next);
   const n0 = touched(old, prefix, old.length - suffix);
   const n1 = touched(next, prefix, next.length - suffix);
   return { added: Math.max(n1 - n0, 0), removed: Math.max(n0 - n1, 0) };
+}
+
+// Giao dịch chỉ bỏ chữ, không chèn gì (xóa bằng phím, cắt).
+export function isPureDeletion(before: string, after: string): boolean {
+  const [prefix, suffix] = commonEnds(before, after);
+  return after.length - prefix - suffix === 0 && before.length > after.length;
 }

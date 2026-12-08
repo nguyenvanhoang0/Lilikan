@@ -1,6 +1,7 @@
 <!-- Vùng viết một Doc (phiếu P-B04). Thanh công cụ do nơi dùng dựng, gọi lệnh qua docEditor(). -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { EditMark } from "./activity-marks";
   import {
     createDocEditor,
     type DocContent,
@@ -16,7 +17,7 @@
     label: string;
     lang: string;
     sceneBreakBackspace?: SceneBreakBackspace;
-    onChange?: (content: DocContent) => void;
+    onChange?: (content: DocContent, marks: EditMark[]) => void;
   }
 
   let { content, label, lang, sceneBreakBackspace, onChange }: Props = $props();
@@ -37,7 +38,7 @@
       label,
       lang,
       sceneBreakBackspace,
-      onChange: (next) => onChange?.(next),
+      onChange: (next, marks) => onChange?.(next, marks),
     });
     return () => {
       instance?.destroy();
