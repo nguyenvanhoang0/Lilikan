@@ -15,6 +15,15 @@ Nhật ký (17 §6.6) xác định phiên viết, đo viết tích cực, cụm 
 - P-B12 Bàn giao (bộ ghi ở adapter, lọc `op_id`), P-C03 Bàn giao (`record_edit`, C03-6)
 - Mã: `session_recorder` (N6), `src-tauri/src/journal.rs`, `src-tauri/src/editor.rs`, `app/src/lib/workspace/` (vòng lưu, phiên viết), editor Tiptap (P-B04)
 
+## Quyết định 08/12 sau duyệt vòng 1 (PR #93)
+
+- **C1:** phân loại theo siêu dữ liệu giao dịch (17 §6.6 bất biến 2), không so chuỗi.
+- **C2:** `age_ms` tính tại từng lượt gọi IPC; gửi lại cùng `op_id` chỉ khác `age_ms` (Hợp đồng §2).
+- **C3:** adapter nhớ mọi `op_id` của `cfg_activity_mark` trong lần mở kho.
+- **C4, C5, B14-Q1:** cửa sổ `[phien] cua_so_sap_xep` (30 giây) cho dấu, hoạt động, tick; tín hiệu vòng đời đi thẳng; kẹp theo đơn điệu, `clock_changed` đặt lại sàn UTC (bất biến 8).
+- **B14-Q2:** đích lô từ `revision_id`. **Q3:** nhận U+2019; thêm ca `l’eau` (1/0). **Q4:** Enter là `typing`, dấu phân cảnh và đổi kiểu khối bằng lệnh không cho dấu. **Q5:** trong cổng đóng gửi dấu một lượt, chờ tối đa `cho_ket_qua_toi_da`, hết hạn bỏ (17 §5.2 bất biến 5).
+- Vòng 2 xét C1–C5 và ca cho từng câu trả lời; làm luôn hai mục Nên sửa (ca kết hợp hai lượt lưu, IPC chậm, chuyển Doc; câu "25 giây" ở Bàn giao).
+
 ## Phạm vi sửa
 
 - `crates/lilikan-core/src/foundation/n6_framework/session_recorder/` (chỉ thêm kiểu `CfgActivityMarkReq`, `CfgActivityMarkRes`, dấu và ánh xạ `txn_kind`; không đổi quy tắc ghi)
