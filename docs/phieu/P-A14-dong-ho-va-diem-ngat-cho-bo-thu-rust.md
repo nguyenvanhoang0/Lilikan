@@ -1,6 +1,6 @@
 # P-A14 · Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
