@@ -60,6 +60,8 @@ class GeneratedTypeScriptTest(unittest.TestCase):
         rust_job = workflow.split("\n  rust:\n", 1)[1].split("\n  giao-dien:\n", 1)[0]
         step = re.search(
             r"^      - name: Kiểu TypeScript sinh ra đã được commit\n"
+            # Dòng `if:` tùy chọn (bước chỉ chạy khi PR có đổi mã, thêm ở #103).
+            r"(?:        if: [^\n]+\n)?"
             r"        shell: bash\n"
             r"        run: (?P<command>[^\n]+)\n"
             r"(?P<block>(?:^          [^\n]*\n)*)",
