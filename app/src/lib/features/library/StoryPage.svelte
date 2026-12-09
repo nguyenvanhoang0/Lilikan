@@ -1,7 +1,17 @@
 <!-- P02 · Chi tiết Truyện (phiếu P-B03, 16 §3): bìa, tên, thể loại, tổng Chương và chữ, Chương ngoài
      Quyển và các Quyển mở sẵn kèm Chương của từng Quyển. Đọc qua `LibraryAdapter`; nút Chương mới tạo Chương
-     ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Lõi chưa giải bìa thành ảnh nên bìa là bìa mặc định. -->
+     ở cuối Truyện rồi mở Doc của nó (phiếu P-B10). Lõi chưa giải bìa thành ảnh nên bìa là bìa mặc định.
+     Mục Quyển có hai kiểu xem Cột / Lưới theo canvas A0 09/12 (phiếu P-B20). -->
+<script lang="ts" module>
+  export type VolumeView = "column" | "grid";
+
+  // Kiểu xem Quyển chọn gần nhất, chung cho mọi Truyện; chỉ giữ trong lần chạy này, mở lại app về Cột
+  // (phiếu P-B20, Đã chốt "Nơi nhớ kiểu xem").
+  let rememberedView: VolumeView = "column";
+</script>
+
 <script lang="ts">
+  import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { newOpId } from "../../bridge/commands";
   import type { Chapter } from "../../types/gen/Chapter";
@@ -40,10 +50,18 @@
   let error = $state<unknown>(null);
   let attempt = $state(0);
   let backLink = $state<HTMLAnchorElement>();
-  // `op_id` của lượt tạo Chương chưa có kết quả, gửi lại khi bấm lại (MHT-06); xong thì bỏ.
-  let chapterOp: OpId | null = null;
-  let creating = $state(false);
-  let createError = $state<unknown>(null);
+  // `op_id` của lượt tạo Chương chưa có kết quả, kèm Quyển đích (`null` là cuối Truyện, ngoài Quyển).
+  // Bấm lại cùng đích gửi lại cùng `op_id` (MHT-06); xong thì bỏ.
+  let chapterOp: { volumeId: VolumeId | null; opId: OpId } | null = null;
+  // Đích của lượt tạo đang chạy; một lượt một lúc. `undefined` là không có lượt nào.
+  let creating = $state<VolumeId | null | undefined>(undefined);
+  let createError = $state<{
+    volumeId: VolumeId | null;
+    error: unknown;
+  } | null>(null);
+  let view = $state<VolumeView>(rememberedView);
+  // Quyển đang thu ở kiểu Cột; giữ khi đổi sang Lưới rồi về Cột. Quyển mặc định mở.
+  const collapsed = new SvelteSet<VolumeId>();
 
   async function load(id: StoryId): Promise<Loaded> {
     const [story, outside] = await Promise.all([
@@ -68,6 +86,7 @@
     let current = true;
     loaded = null;
     error = null;
+    collapsed.clear();
     load(id).then(
       (result) => {
         if (current) loaded = result;
@@ -87,26 +106,57 @@
       : docHref({ context_id: loaded.story.context_id, doc_id: docId });
   }
 
-  // Chương mới ở cuối Truyện, ngoài Quyển, rồi mở Doc chính của nó trong Studio.
-  async function createChapter(story: StoryDetails) {
-    if (creating) return;
-    creating = true;
+  // Chương mới ở cuối Truyện (ngoài Quyển) hoặc cuối một Quyển, rồi mở Doc chính của nó trong Studio.
+  async function createChapter(story: StoryDetails, volumeId: VolumeId | null) {
+    if (creating !== undefined) return;
+    creating = volumeId;
     createError = null;
-    chapterOp ??= newOpId();
+    if (chapterOp?.volumeId !== volumeId) {
+      chapterOp = { volumeId, opId: newOpId() };
+    }
     try {
       const created = await library.createChapter({
-        op_id: chapterOp,
+        op_id: chapterOp.opId,
         story_id: story.story.story_id,
         context_id: story.context_id,
-        volume_id: null,
+        volume_id: volumeId,
       });
       chapterOp = null;
       openDoc({ context_id: story.context_id, doc_id: created.doc_id });
     } catch (received) {
-      createError = received;
+      createError = { volumeId, error: received };
     } finally {
-      creating = false;
+      creating = undefined;
     }
+  }
+
+  function chooseView(next: VolumeView) {
+    view = next;
+    rememberedView = next;
+  }
+
+  // Nhãn theo vị trí trong mạch ("Quyển 2"), tên đầy đủ ("Quyển 2 · Tên") và tên đọc của bìa.
+  function volumeLabel(number: number): string {
+    return t("library.story.volume_label", { number });
+  }
+
+  function volumeFullTitle(number: number, title: string): string {
+    return title
+      ? t("library.story.volume_full", { number, title })
+      : t("library.story.volume_full_untitled", { number });
+  }
+
+  function volumeCoverLabel(number: number, title: string): string {
+    return t("library.story.volume_cover", {
+      volume: title
+        ? t("library.story.volume_full", { number, title })
+        : volumeLabel(number),
+    });
+  }
+
+  function toggleVolume(volumeId: VolumeId, open: boolean) {
+    if (open) collapsed.delete(volumeId);
+    else collapsed.add(volumeId);
   }
 </script>
 
@@ -149,12 +199,12 @@
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"
-            busy={creating}
-            onclick={() => void createChapter(story)}
+            busy={creating === null}
+            onclick={() => void createChapter(story, null)}
           />
         </div>
-        {#if createError !== null}
-          <ErrorState error={createError} />
+        {#if createError !== null && createError.volumeId === null}
+          <ErrorState error={createError.error} />
         {/if}
       </div>
     </header>
@@ -169,25 +219,96 @@
     </section>
 
     <section aria-labelledby="story-volumes">
-      <h2 id="story-volumes">{t("library.story.volumes")}</h2>
+      <div class="section-head">
+        <h2 id="story-volumes">{t("library.story.volumes")}</h2>
+        {#if loaded.volumes.length > 0}
+          <div
+            class="segmented"
+            role="radiogroup"
+            aria-label={t("library.story.volume_view")}
+          >
+            {#each [["column", "library.story.volume_view_column"], ["grid", "library.story.volume_view_grid"]] as const as [value, key] (value)}
+              <label>
+                <input
+                  type="radio"
+                  name="volume-view"
+                  {value}
+                  checked={view === value}
+                  onchange={() => chooseView(value)}
+                />
+                {t(key)}
+              </label>
+            {/each}
+          </div>
+        {/if}
+      </div>
       {#if loaded.volumes.length === 0}
         <p class="muted">{t("library.story.volumes_empty")}</p>
+      {:else if view === "grid"}
+        <ul class="volume-grid">
+          {#each loaded.volumes as { volume, chapters }, index (volume.volume_id)}
+            {@const number = index + 1}
+            <li class="volume-card">
+              <a
+                class="volume-cover placeholder"
+                href={volumeHref(volume.volume_id)}
+                aria-label={volumeCoverLabel(number, volume.title)}
+              >
+                <small>
+                  {story.story.title || t("library.story.untitled")}
+                </small>
+                <b>{volumeLabel(number)}</b>
+                <em>{volume.title || t("library.story.volume_untitled")}</em>
+              </a>
+              <span class="volume-info">
+                <b>{volumeFullTitle(number, volume.title)}</b>
+                <small>{chapterCountText(chapters.length)}</small>
+                <Button
+                  label={t("library.story.volume_new_chapter", { number })}
+                  busy={creating === volume.volume_id}
+                  onclick={() => void createChapter(story, volume.volume_id)}
+                />
+                {#if createError !== null && createError.volumeId === volume.volume_id}
+                  <ErrorState error={createError.error} />
+                {/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
       {:else}
-        {#each loaded.volumes as { volume, chapters } (volume.volume_id)}
-          <details class="volume" open>
-            <summary>
-              <span class="volume-title">{volume.title}</span>
-              <span class="muted">{chapterCountText(chapters.length)}</span>
-            </summary>
-            <ChapterList
-              {chapters}
-              empty={t("library.volume.chapters_empty")}
-              docHref={chapterHref}
-            />
-            <a href={volumeHref(volume.volume_id)}>
-              {t("library.story.open_volume", { title: volume.title })}
+        {#each loaded.volumes as { volume, chapters }, index (volume.volume_id)}
+          {@const number = index + 1}
+          <div class="volume">
+            <a
+              class="volume-thumb placeholder"
+              href={volumeHref(volume.volume_id)}
+              aria-label={volumeCoverLabel(number, volume.title)}
+            >
+              {volumeLabel(number)}
             </a>
-          </details>
+            <details
+              open={!collapsed.has(volume.volume_id)}
+              ontoggle={(event) =>
+                toggleVolume(volume.volume_id, event.currentTarget.open)}
+            >
+              <summary>
+                <span class="volume-title">
+                  {volumeFullTitle(number, volume.title)}
+                </span>
+                <span class="muted">{chapterCountText(chapters.length)}</span>
+              </summary>
+              <ChapterList
+                {chapters}
+                empty={t("library.volume.chapters_empty")}
+                docHref={chapterHref}
+              />
+              <a href={volumeHref(volume.volume_id)}>
+                {t("library.story.open_volume", {
+                  title: volume.title || t("library.story.volume_untitled"),
+                })}
+              </a>
+            </details>
+          </div>
         {/each}
       {/if}
     </section>
@@ -275,14 +396,78 @@
     color: var(--color-text-muted);
   }
 
-  .volume {
+  .section-head {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  .section-head h2 {
+    margin: 0;
+  }
+
+  /* Bộ chọn hai lựa chọn như `.seg` của canvas A0: radio gốc nên Tab vào lựa chọn đang chọn, mũi tên đổi. */
+  .segmented {
+    display: inline-flex;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    overflow: hidden;
+  }
+
+  .segmented label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: calc(var(--space-6) - var(--space-1) / 2);
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    cursor: pointer;
+  }
+
+  .segmented label + label {
+    border-inline-start: var(--border-width) solid var(--color-line);
+  }
+
+  .segmented label:has(input:checked) {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .segmented label:has(input:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  .segmented input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .volume {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
     padding: var(--space-3) var(--space-4);
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-panel);
     background: var(--color-paper);
+  }
+
+  details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
   }
 
   summary {
@@ -294,5 +479,98 @@
 
   .volume-title {
     font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  /* Bìa nhỏ ở kiểu Cột: rộng 46 px, tỉ lệ 2:3 (canvas `.sh-bthumb`). */
+  .volume-thumb {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    inline-size: calc(var(--space-7) - var(--space-1) / 2);
+    aspect-ratio: 2 / 3;
+    padding: var(--space-1);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    font-family: var(--font-writing);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  /* Lưới thẻ Quyển: cột tối thiểu 150 px, khoảng cách 18 px (canvas `.sh-bgrid`). */
+  .volume-grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc(var(--space-3) * 12.5), 1fr)
+    );
+    gap: calc(var(--space-3) * 1.5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .volume-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .volume-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    inline-size: 100%;
+    aspect-ratio: 2 / 3;
+    padding: var(--space-3);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    font-family: var(--font-writing);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .volume-cover small {
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    color: var(--color-text-muted);
+  }
+
+  .volume-cover b {
+    font-size: var(--font-size-writing);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+  }
+
+  .volume-cover em {
+    font-size: var(--font-size-secondary);
+    font-style: normal;
+    line-height: var(--line-height-secondary);
+  }
+
+  .volume-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--space-1) / 2);
+    min-inline-size: 0;
+  }
+
+  .volume-info b {
+    max-inline-size: 100%;
+    overflow: hidden;
+    font-weight: var(--font-weight-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .volume-info small {
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    color: var(--color-text-muted);
   }
 </style>

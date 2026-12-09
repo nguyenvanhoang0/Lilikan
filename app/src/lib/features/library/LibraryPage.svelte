@@ -243,13 +243,15 @@
     color: var(--color-text-muted);
   }
 
+  /* Lưới thẻ Kệ theo canvas A0 09/12 (`.sh-cards`): cột tối thiểu 156 px, khoảng cách 18 px; bộ token
+     không có hai cỡ này nên dựng từ thang khoảng cách (phiếu P-B20). */
   .cards {
     display: grid;
     grid-template-columns: repeat(
       auto-fill,
-      minmax(calc(var(--space-8) * 3), 1fr)
+      minmax(calc(var(--space-8) * 2 + var(--space-3)), 1fr)
     );
-    gap: var(--space-4);
+    gap: calc(var(--space-3) * 1.5);
     margin: 0;
     padding: 0;
     list-style: none;
