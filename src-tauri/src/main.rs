@@ -76,6 +76,11 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
 }
 
 fn desktop_builder<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
+    // Plugin phải nhận lần mở thứ hai trước khi dựng cửa sổ và khởi động bộ ghi.
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        window_recovery::activate_existing(app);
+    }));
     register_commands(builder.plugin(tauri_plugin_dialog::init()))
 }
 

@@ -20,12 +20,19 @@ use tauri::{
 
 use crate::{default_parameter, state::AppState};
 
+#[cfg(any(test, windows))]
+mod activation;
 #[cfg(test)]
 mod tests;
 #[cfg(any(test, windows))]
 pub(crate) mod webview;
 #[cfg(windows)]
 mod windows;
+
+#[cfg(all(test, windows))]
+pub(crate) use activation::ActivationControl;
+#[cfg(windows)]
+pub(crate) use activation::activate_existing;
 
 const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";
@@ -71,6 +78,8 @@ struct Lifecycle {
     reloaded: u32,
     #[cfg(any(test, windows))]
     webview: webview::WebviewRecovery,
+    #[cfg(windows)]
+    activation: activation::Activation,
 }
 
 impl Lifecycle {
@@ -167,6 +176,8 @@ pub(crate) struct WindowRecovery {
     clock: SystemClock,
     acknowledgement_timeout: Duration,
     outcome_timeout: Duration,
+    #[cfg(windows)]
+    activation_timeout: Duration,
     #[cfg(any(test, windows))]
     automatic_reloads: u32,
     #[cfg(test)]
@@ -190,6 +201,8 @@ impl WindowRecovery {
             clock: SystemClock::default(),
             acknowledgement_timeout: timeout("cua_so", "xac_nhan_dong_toi_da")?,
             outcome_timeout: timeout("chan_doan", "cho_ghi_ket_cuc_toi_da")?,
+            #[cfg(windows)]
+            activation_timeout: timeout("cua_so", "hoi_giao_dien_toi_da")?,
             #[cfg(any(test, windows))]
             automatic_reloads: u32::try_from(default_parameter(
                 "cua_so",
@@ -311,7 +324,10 @@ pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
     });
 
     #[cfg(windows)]
-    windows::listen(app);
+    {
+        windows::listen(app);
+        activation::listen(app);
+    }
 }
 
 fn request_close<R: Runtime>(window: WebviewWindow<R>) {
