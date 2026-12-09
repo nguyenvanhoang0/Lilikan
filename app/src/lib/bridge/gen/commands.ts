@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d6d8eaf69925afa6691df5ac2df5746d6009ee616cd89da3c14754545e0565e1
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 8f138d331d2a0ba8fa547fd48247da768b1482afcbec6f5826b676a828a9152b
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 686cf99390a63636a4616359fa134f6a13e9c52d2a9aeed82b748837591cedf9
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 da8c352fe3fd26942c28e03ee0f4772e7cb0e35a37e7f8fa7702be728ac65483
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -49,6 +49,8 @@ import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
 
+type CfgIncidentGetReq = unknown; // Chờ ts-rs sinh kiểu.
+type CfgIncidentGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -137,6 +139,10 @@ export function cfgActivityMark(req: CfgActivityMarkReq): Promise<CfgActivityMar
 
 export function cfgDiagMark(req: CfgDiagMarkReq): Promise<CfgDiagMarkRes> {
   return invoke<CfgDiagMarkRes>("cfg_diag_mark", { req }).catch(throwAppError);
+}
+
+export function cfgIncidentGet(req: CfgIncidentGetReq): Promise<CfgIncidentGetRes> {
+  return invoke<CfgIncidentGetRes>("cfg_incident_get", { req }).catch(throwAppError);
 }
 
 export function cfgKitApply(req: CfgKitApplyReq): Promise<CfgKitApplyRes> {

@@ -50,7 +50,7 @@
   "loi.op.cancelled": "Việc đang chạy đã dừng. Bạn có thể chạy lại.",
   "loi.op.timeout": "Việc đang chạy mất quá nhiều thời gian. Thử lại sau.",
   "loi.vault.format_newer": "Kho này do bản Lilikan mới hơn tạo. Cập nhật Lilikan để mở.",
-  "loi.vault.locked": "Kho đang mở ở một cửa sổ Lilikan khác.",
+  "loi.vault.locked": "Kho đang bị một chương trình khác giữ.",
   "loi.vault.not_found": "Không tìm thấy thư mục kho. Có thể thư mục đã bị dời hoặc đổi tên.",
   "loi.vault.read_only": "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.",
   "library.chapter.number": "Chương {number}",
@@ -233,5 +233,14 @@
   "ui.basic.text_field.sample_error": "Tên Truyện không được để trống.",
   "ui.basic.text_field.sample_hint": "Giải thích một dòng, đặt sát trường.",
   "ui.basic.text_field.sample_label": "Tên Truyện",
-  "ui.basic.text_field.sample_optional": "Tên gọi khác"
+  "ui.basic.text_field.sample_optional": "Tên gọi khác",
+  "incident.ui_crash_repeated.title": "Giao diện Lilikan gặp lỗi lặp lại",
+  "incident.ui_crash_repeated.body": "Lilikan đã mở lại giao diện {count} lần nhưng vẫn lỗi. Phần đã lưu vẫn an toàn trong kho.",
+  "incident.ui_crash_repeated.logs": "Mở thư mục nhật ký",
+  "incident.ui_crash_repeated.retry": "Mở lại một lần nữa",
+  "incident.ui_crash_repeated.quit": "Thoát Lilikan",
+  "incident.ui_not_responding.title": "Lilikan đang mở nhưng không phản hồi",
+  "incident.ui_not_responding.body": "Đợi thêm thường là đủ. Mở lại giao diện sẽ đưa bạn về lần lưu gần nhất; phần gõ sau đó không giữ được.",
+  "incident.ui_not_responding.reload": "Mở lại giao diện",
+  "incident.ui_not_responding.wait": "Đợi thêm"
 }
