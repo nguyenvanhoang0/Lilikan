@@ -104,6 +104,7 @@ Lượt làm đầu (trước vòng duyệt 1) được thêm thư viện mới 
 
 ### Phiếu Cơ chế và PR của TL
 
+- **Ngôn ngữ** (09/12, phiếu sau P-B16): thân báo cáo duyệt viết tiếng Anh; khối Ý chính, từ khóa kết luận và Câu hỏi cho chủ dự án giữ tiếng Việt ([mau-duyet.md](mau-duyet.md), Ngôn ngữ của báo cáo duyệt).
 - **Phiếu Cơ chế** có **đúng một** lượt duyệt kế hoạch trước khi có mã ([phien-code.md](phien-code.md) §2). Lượt này không tính là vòng duyệt, nhưng không có lượt hai: chỗ cần sửa ghi thành điều kiện của "Xác nhận kế hoạch kèm điều kiện", người làm sửa trong phiên viết mã, vòng 1 kiểm điều kiện như lỗi Chặn. Kiểm: bất biến hiểu đúng; mỗi ô của Bảng ca có ca đỏ, trừ ô ghi rõ là ca hồi quy ([phien-code.md](phien-code.md) §3); ca đỏ thật sự chạm điểm ngắt hay thứ tự. Từ vòng 1, ô nào của Bảng ca không có bộ thử là lỗi Chặn có căn cứ.
 - **PR của TL** chạm bất biến, miền hỗ trợ hay phạm vi sửa của phiếu được duyệt như mã ([phieu-viec.md](phieu-viec.md), Quyết định của TL): mỗi câu có ví dụ số chưa; thuật ngữ mới đã định nghĩa chưa; câu nào hiểu được hai cách; ca nào vô tình bị đưa vào miền hay ra khỏi miền.
 

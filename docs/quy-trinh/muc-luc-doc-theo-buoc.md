@@ -89,7 +89,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 105–109 | 175 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 105–110 | 213 |
 | 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 27–40 | 293 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
 
@@ -109,12 +109,12 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | 6 | `docs/quy-trinh/duyet-pr.md` | 4b. Quy ước mã | 33–38 | 55 |
 | 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 39–45 | 143 |
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 46–50 | 40 |
-| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–163 | 2.285 |
-| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 164–191 | 401 |
+| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–164 | 2.323 |
+| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 165–192 | 401 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 97–99 | 44 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
-| 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 22–55 | 410 |
-| 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 56–68 | 75 |
+| 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 53–86 | 410 |
+| 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 87–99 | 75 |
 
 ## duyet-2 · Duyệt vòng 2 trở đi
 
@@ -122,10 +122,10 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–163 | 2.285 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–164 | 2.323 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
-| 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 22–55 | 410 |
-| 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 56–68 | 75 |
+| 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 53–86 | 410 |
+| 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 87–99 | 75 |
 
 ## sua-gop-y · Sửa theo góp ý
 
