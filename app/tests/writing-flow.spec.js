@@ -190,6 +190,30 @@ test("B10-3 startup without a resume point opens the Library", async ({
     );
 });
 
+// Nghiệm thu P-C10: mốc HP-01 dành cho Thư viện lúc khởi động.
+test("P-C10 does not mark Library readiness when startup resumed writing", async ({
+  page,
+}) => {
+  await createChapter(page);
+  await page.keyboard.type("Viết tiếp");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect
+    .poll(async () => (await sampleState(page)).space_point)
+    .not.toBeNull();
+
+  await page.goto("/");
+  await expect(editor(page)).toHaveText("Viết tiếp");
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(
+    page.getByRole("link", { name: /^Truyện chưa đặt tên/ }),
+  ).toBeVisible();
+  expect(
+    (await calls(page, "cfgDiagMark")).filter(
+      ({ observation }) => observation.mark === "library_ready",
+    ),
+  ).toHaveLength(0);
+});
+
 test("B10-4 changing chapters waits for session_end and locks the editor meanwhile", async ({
   page,
 }) => {

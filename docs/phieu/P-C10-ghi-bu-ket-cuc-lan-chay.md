@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C10`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C10`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -14,9 +14,9 @@
 | 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 9. Ma trận nghiệm thu hợp nhất › dòng KT-25 · Mốc sẵn sàng và phiên app | 666–666 | 68 |
 | 4 | `docs/phieu/P-C05-bo-ghi-chan-doan.md` | Bàn giao | 51–69 | 640 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 269–285 | 269–285 | 69 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | toàn tệp | 1–331 | 1.002 |
-| 7 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | toàn tệp | 1–358 | 1.022 |
-| 8 | `app/src/lib/workspace/diagnostics.ts` | toàn tệp | 1–100 | 474 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | toàn tệp | 1–334 | 1.005 |
+| 7 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | toàn tệp | 1–367 | 1.068 |
+| 8 | `app/src/lib/workspace/diagnostics.ts` | toàn tệp | 1–107 | 525 |
 
 ## Mục tiêu
 
@@ -77,9 +77,9 @@ Cập nhật `diag_runs.outcome` của lần chạy trước còn trống khi b�
 
 ## Tiến độ
 
-- [ ] Viết ca đỏ: lần chạy không chốt kết cục, khởi động lần sau
-- [ ] Ghi bù kết cục theo quyết định đã chốt
-- [ ] Sửa mốc `library_ready` theo quyết định đã chốt
+- [x] Viết ca đỏ: lần chạy không chốt kết cục, khởi động lần sau
+- [x] Ghi bù kết cục theo quyết định đã chốt
+- [x] Sửa mốc `library_ready` theo quyết định đã chốt
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
