@@ -16,7 +16,7 @@ before(async () => {
   server = await createServer({
     root,
     logLevel: "silent",
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, ws: false, watch: null },
   });
   const [autosave, sample, params, codes] = await Promise.all([
     server.ssrLoadModule("/src/lib/workspace/autosave.ts"),
@@ -82,7 +82,7 @@ async function writingSession(t) {
   t.after(() => autosave.dispose());
   const content = { type: "doc", content: [{ type: "paragraph" }] };
   autosave.change(content);
-  return { ipc, clock, content, saved, commands, target };
+  return { ipc, clock, autosave, content, saved, commands, target };
 }
 
 test("P-B19 1–2: sends once at the idle boundary", async (t) => {
@@ -101,10 +101,14 @@ test("P-B19 1–2: sends once at the idle boundary", async (t) => {
 
 test("P-B19 3: resends the identical request once at the reply deadline", async (t) => {
   // Hồi quy, xanh trên mã cũ: hạn, số lượt và nội dung gửi lại.
-  const { ipc, clock } = await writingSession(t);
+  const { ipc, clock, autosave } = await writingSession(t);
   ipc.hold("edDocSave", 1);
   ipc.hold("edDocSave", 2);
-  await clock.advance(saveIdleMs);
+  const saving = autosave.flush("session_end");
+  await clock.advance(0);
+  // Lấy mốc từ lượt IPC đã treo. Biên nhịp tự lưu được kiểm riêng ở ca 1–2.
+  assert.deepEqual(ipc.held(), [{ command: "edDocSave", callNumber: 1 }]);
+
   await clock.advance(replyDeadlineMs - 1);
   assert.equal(ipc.calls().length, 1);
 
@@ -119,7 +123,7 @@ test("P-B19 3: resends the identical request once at the reply deadline", async 
   assert.deepEqual(calls[1].req, calls[0].req);
   await ipc.release("edDocSave", 1);
   await ipc.release("edDocSave", 2);
-  await clock.advance(0);
+  await saving;
 });
 
 test("P-B19 4: fails only the second call of the named command", async () => {
