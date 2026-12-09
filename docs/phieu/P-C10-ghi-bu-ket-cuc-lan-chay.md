@@ -48,10 +48,18 @@ Chốt 09/12 (TL).
 | Thư viện (không có điểm Viết tiếp) | — | Có, tại lúc Thư viện thao tác được |
 | Viết tiếp | Tác giả bấm sang Thư viện | Không |
 | Hộp chọn kho, chọn xong vào Thư viện | — | Có |
+| Thư viện, lần tải Kệ đầu báo lỗi | Tác giả bấm Thử lại, Kệ hiện | Không |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/diagnostics/`. Phần mốc `library_ready` ở giao diện (`app/src/lib/workspace/diagnostics.ts`) là làn B: ghi lý do trong PR hoặc tách phiếu B nếu người duyệt yêu cầu.
+`crates/lilikan-core/src/foundation/n6_framework/diagnostics/`; phần mốc `library_ready` ở giao diện: `app/src/lib/workspace/diagnostics.ts` và `app/src/app/App.svelte` (chỉ chỗ nối tín hiệu `libraryReady()`, không đổi gì trên màn hình), ghi lý do làn B trong PR, không tách phiếu (quyết định 09/12).
+
+## Quyết định của TL (09/12, duyệt kế hoạch #113)
+
+- **Ca hồi quy.** Ô "Đóng êm → `clean`", "Thư viện đầu → Có" và "Hộp chọn → Có" đã đúng trên mã cũ: ghi là ca hồi quy ([phien-code.md](../quy-trinh/phien-code.md) §3). Bảng kết cục đỏ ở bốn ô ngắt; bảng mốc đỏ ở ô Viết tiếp → Thư viện và ô màn lỗi.
+- **Màn lỗi trước Thư viện: không ghi mốc.** Số đo khi đó gồm cả thời gian tác giả đọc lỗi. Ví dụ: Kệ lỗi `db.busy` ở giây 2, bấm Thử lại ở giây 9, Kệ hiện → 0 mốc `library_ready` cho lần khởi động này. Trong miền; thêm thành hàng thứ tư của bảng mốc.
+- **Cách kiểm bảng mốc.** Quyết định "lần khởi động này có ghi `library_ready` không" tách thành hàm thuần trong `diagnostics.ts`, nhận dãy màn đã hiện từ lúc khởi động; kiểm đủ bốn hàng bằng `node:test`. Playwright chỉ giữ ô Viết tiếp → Thư viện trên đường thật. Không sửa `sample-commands.ts` (bản mẫu `vaultOpen` luôn trả `opened`, không dựng được hộp chọn).
+- **Ca 4** kiểm theo ID ngay trước lần ngắt thứ hai (phiên 1 đã `unknown`, phiên 2 còn NULL); **ca 5** đếm số lần cập nhật đã commit theo ID, không chỉ so giá trị.
 
 ## Hợp đồng
 

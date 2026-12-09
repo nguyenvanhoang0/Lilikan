@@ -42,7 +42,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
 - Theo [quy-uoc-ma.md](quy-uoc-ma.md): định danh tiếng Anh theo bảng từ, chú thích tiếng Việt, chữ giao diện qua `t()`.
 - Mỗi hành vi mới có bộ thử gần nó. Mô-đun có ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp.
 - Gặp chỗ đặc tả chưa nói: chọn cách hẹp nhất, ghi câu hỏi vào mục Bàn giao của phiếu.
-- **Ca đỏ trước, sửa sau.** Mỗi ca của Bảng ca (hay ca tái hiện của người duyệt) chạy đỏ trên mã cũ trước khi sửa, và phải thật sự chạm điểm ngắt hay thứ tự nó nói tới (kiểm bằng đồng hồ, điểm ngắt điều khiển được của [P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md), [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md)). Ca xanh ngay từ đầu không chứng minh gì.
+- **Ca đỏ trước, sửa sau.** Mỗi ca của Bảng ca (hay ca tái hiện của người duyệt) chạy đỏ trên mã cũ trước khi sửa, và phải thật sự chạm điểm ngắt hay thứ tự nó nói tới (kiểm bằng đồng hồ, điểm ngắt điều khiển được của [P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md), [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md)). Ca xanh ngay từ đầu không chứng minh gì. Ngoại lệ: ô mà mã cũ đã cho đúng kết quả bắt buộc (ví dụ "đóng êm → `clean` không đổi") là **ca hồi quy**: ghi rõ "hồi quy, xanh trên mã cũ" trong kế hoạch và bộ thử; mỗi bảng ca vẫn phải có ít nhất một ô đỏ thật (quyết định 09/12, duyệt kế hoạch #113).
 - **Kiểm nhanh khi đang sửa:** `python3 tools/quick_check.py` chỉ chạy bộ kiểm của vùng đã đổi so với `origin/main`, đầu ra rút gọn. Bộ đầy đủ chạy một lần ở mục 4.
 
 ### Mốc dừng cứng
