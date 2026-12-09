@@ -115,8 +115,8 @@ Không đổi khóa kho, vòng lưu. Màn 2a–2d và cửa sổ sự cố: [P-B
 
 - **Đã đọc:** 6/6 mục bước + 10/10 mục phiếu.
 - **Đọc thêm:** quyết định chốt C4 trong #125 để đối chiếu ca 2, 10–11. Tra `AGENTS.md` mục Lệnh để chạy đủ bộ kiểm.
-- **Đã xong:** ca 2 kiểm `Lifecycle` tại 2.999 và 3.000 ms. Ca tiến trình con quan sát lệnh ẩn trước khi chờ và đi qua `finish_incident` thật. Ca 10–11 giữ hàng đợi hoặc giao dịch SQLite ngay trong `Recorder`, kiểm tiến trình còn sống trong lúc chờ, thoát đúng hạn, nhả khóa kho và đọc lại kết cục. Lượt dựng tay sau hai lượt tự động trả `reloaded = 3`.
-- **Kiểm:** `cargo test --locked -p lilikan b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full` đỏ trên mã cũ vì adapter chưa lấy `Recorder` khỏi `AppState`. Ca này và các ca giữ xác nhận đều đạt sau sửa. Rust 426 ca đạt, Node 85/85. Định dạng, Clippy Linux và Windows GNU, kiểm kiểu, lint và các bộ kiểm Python đạt. Hai cảnh báo mục lục ở P-B17 và P-B23 nằm ngoài phạm vi phiếu.
+- **Đã xong:** ca 2 kiểm `Lifecycle` tại 2.999 và 3.000 ms. Ca 10–11 quan sát lệnh ẩn trước `finish_incident` và giữ hàng đợi hoặc giao dịch SQLite trong `Recorder` thật. Tiến trình con ghi mốc đơn điệu của lệnh ẩn, giao dịch đang chờ và lúc `finish_incident` trả về. Tiến trình cha kiểm thời điểm thoát, khóa kho và kết cục lần trước. Lượt dựng tay sau hai lượt tự động trả `reloaded = 3`.
+- **Kiểm:** `cargo test --locked -p lilikan b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full` đỏ trên mã cũ vì adapter chưa lấy `Recorder` khỏi `AppState`. Ca này và các ca giữ xác nhận đều đạt sau sửa. Rust 426 ca đạt, Node 85/85, Chromium 139/139. Định dạng, Clippy Linux và Windows GNU, kiểm kiểu, lint và các bộ kiểm Python đạt. Hai cảnh báo mục lục ở P-B17 và P-B23 nằm ngoài phạm vi phiếu.
 - **Còn mở:** ca Người kiểm trên Windows thật. Kết quả CI theo dõi trên PR #119.
 - **Tiêu hao:** 6 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 

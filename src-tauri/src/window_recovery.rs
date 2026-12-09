@@ -33,6 +33,15 @@ const CLOSE_ACKNOWLEDGED: &str = "lilikan://close-acknowledged";
 const CLOSE_CANCELLED: &str = "lilikan://close-cancelled";
 const CLOSE_FINISHED: &str = "lilikan://close-finished";
 
+#[cfg(test)]
+pub(crate) enum CloseCheckpoint {
+    HideCalled,
+    RecorderReturned,
+}
+
+#[cfg(test)]
+type CloseObserver = Box<dyn Fn(CloseCheckpoint, Instant) + Send + Sync>;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ClosePhase {
     Waiting,
@@ -161,7 +170,7 @@ pub(crate) struct WindowRecovery {
     #[cfg(any(test, windows))]
     automatic_reloads: u32,
     #[cfg(test)]
-    after_hide: Option<Box<dyn Fn(Instant) + Send + Sync>>,
+    observe_close: Option<CloseObserver>,
 }
 
 impl WindowRecovery {
@@ -188,7 +197,7 @@ impl WindowRecovery {
             )?)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?,
             #[cfg(test)]
-            after_hide: None,
+            observe_close: None,
         })
     }
 
@@ -197,11 +206,11 @@ impl WindowRecovery {
     }
 
     #[cfg(test)]
-    pub(crate) fn with_hide_observer(
+    pub(crate) fn with_close_observer(
         mut self,
-        observe: impl Fn(Instant) + Send + Sync + 'static,
+        observe: impl Fn(CloseCheckpoint, Instant) + Send + Sync + 'static,
     ) -> Self {
-        self.after_hide = Some(Box::new(observe));
+        self.observe_close = Some(Box::new(observe));
         self
     }
 }
@@ -359,12 +368,16 @@ fn exit_after_incident<R: Runtime>(
     let deadline = hidden_at + recovery.outcome_timeout;
     #[cfg(test)]
     if window.is_some()
-        && let Some(observe) = &recovery.after_hide
+        && let Some(observe) = &recovery.observe_close
     {
-        observe(hidden_at);
+        observe(CloseCheckpoint::HideCalled, hidden_at);
     }
     thread::spawn(move || {
         app.state::<AppState>().finish_incident(outcome, deadline);
+        #[cfg(test)]
+        if let Some(observe) = &app.state::<WindowRecovery>().observe_close {
+            observe(CloseCheckpoint::RecorderReturned, Instant::now());
+        }
         if let Some(window) = window {
             let _ = window.destroy();
         }
