@@ -115,6 +115,36 @@ fn b16_outcome_does_not_enter_a_queue_that_stays_full() {
 }
 
 #[test]
+fn b16_waiting_for_admission_leaves_only_the_original_receipt_budget() {
+    let (recorder, receiver) = full_recorder();
+    let (done, result) = bounded(1);
+    let deadline = Instant::now() + Duration::from_millis(500);
+    thread::scope(|scope| {
+        scope.spawn(move || {
+            done.send(recorder.finish_before(RunOutcome::ForcedClose, deadline))
+                .unwrap();
+        });
+
+        // Giữ hàng qua phần lớn hạn. Tới lúc nhận được kết cục, bộ ghi vẫn chưa commit.
+        let admission = deadline - Duration::from_millis(150);
+        thread::sleep(admission.saturating_duration_since(Instant::now()));
+        assert!(matches!(receiver.recv().unwrap(), Event::Ready(..)));
+        let Event::Finished(_, Some(receipt)) =
+            receiver.recv_timeout(Duration::from_millis(150)).unwrap()
+        else {
+            panic!("expected a pending outcome");
+        };
+        assert!(
+            !result
+                .recv_deadline(deadline + Duration::from_millis(200))
+                .unwrap()
+        );
+        assert!(Instant::now() >= deadline);
+        assert!(receipt.try_send(()).is_err());
+    });
+}
+
+#[test]
 fn b16_crash_outcome_is_committed_before_acknowledgement() {
     let directory = TempDir::new();
     let recorder = recorder(&directory.0);

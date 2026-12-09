@@ -82,7 +82,7 @@ async function createChapter(page) {
   await expect(editor(page)).toBeFocused();
 }
 
-// Nghiệm thu P-B16, ca 7: hồi quy, tải lại thủ công trên mã cũ cũng giữ bản bền.
+// Nghiệm thu P-B16, ca 7: ép Chromium sập khi lượt lưu đang bị giữ trước lõi.
 test("B16-7 a new page opens the durable revision without sending the held text", async ({
   page,
 }) => {
@@ -112,21 +112,43 @@ test("B16-7 a new page opens the durable revision without sending the held text"
     (await sampleState(page)).docs[durable.target.doc_id].revision_id,
   ).toBe(durable.revision_id);
 
-  await page.reload();
-  await expect(editor(page)).toHaveText(durableText);
-  await expect.poll(() => calls(page, "edDocOpen")).toHaveLength(1);
-  await page.clock.runFor(
+  const url = page.url();
+  const stored = await page.evaluate(
+    (key) => sessionStorage.getItem(key),
+    SAMPLE_KEY,
+  );
+  const renderer = await page.context().newCDPSession(page);
+  // Mở renderer thay thế từ tín hiệu sập. Chỉ mang theo kho mẫu đã ghi vào Storage.
+  const recovery = page.waitForEvent("crash").then(async () => {
+    const replacement = await page.context().newPage();
+    await replacement.addInitScript(
+      ({ key, stored }) => {
+        sessionStorage.setItem(key, stored);
+        window.lilikanSample = { faults: [], held: [], calls: [] };
+      },
+      { key: SAMPLE_KEY, stored },
+    );
+    await replacement.goto(url);
+    return replacement;
+  });
+  void renderer.send("Page.crash").catch(() => undefined);
+  const replacement = await recovery;
+  // Đồng hồ P-B19 dùng chung cho context. Bỏ trang đã sập trước khi tiến giờ.
+  await page.close();
+  await expect(editor(replacement)).toHaveText(durableText);
+  await expect.poll(() => calls(replacement, "edDocOpen")).toHaveLength(1);
+  await replacement.clock.runFor(
     PARAMS.luu.cho_ket_qua_toi_da * (1 + PARAMS.luu.gui_lai_toi_da),
   );
   expect(
-    (await calls(page, "edDocSave")).filter(
+    (await calls(replacement, "edDocSave")).filter(
       (request) =>
         request.op_id === heldSave.op_id ||
         JSON.stringify(request.content).includes(heldText),
     ),
   ).toEqual([]);
   expect(
-    (await sampleState(page)).docs[durable.target.doc_id].revision_id,
+    (await sampleState(replacement)).docs[durable.target.doc_id].revision_id,
   ).toBe(durable.revision_id);
 });
 

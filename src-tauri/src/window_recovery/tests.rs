@@ -34,6 +34,63 @@ fn b16_acknowledgement_keeps_the_window_through_a_slow_save() {
 }
 
 #[test]
+fn b16_a_new_close_after_acknowledgement_gets_its_own_deadline() {
+    // Ca 12: lượt đã nhận có thể vẫn đang lưu khi tác giả bấm Alt+F4 lần nữa.
+    for responds in [false, true] {
+        let mut state = Lifecycle::default();
+        let first = state.request_close(ms(0), ms(3000)).unwrap();
+        state.acknowledge(first.id, ms(40));
+        assert!(!state.expire(first.id, ms(3000)));
+
+        let second = state.request_close(ms(8000), ms(3000)).unwrap();
+        assert_ne!(second.id, first.id);
+        state.acknowledge(first.id, ms(8001));
+        state.cancel(first.id);
+        assert!(state.request_close(ms(9000), ms(3000)).is_none());
+        assert!(!state.expire(second.id, ms(10999)));
+        if responds {
+            state.acknowledge(second.id, ms(10999));
+        }
+        assert_eq!(state.expire(second.id, ms(11000)), !responds);
+    }
+}
+
+#[test]
+fn b16_only_the_adapter_can_exit_during_the_outcome_wait() {
+    // Ca 13: cả báo nhận thành công muộn lẫn xác nhận bỏ phần đệm đều mất quyền đóng.
+    let mut state = Lifecycle::default();
+    let close = state.request_close(ms(0), ms(3000)).unwrap();
+    assert!(state.expire(close.id, ms(3000)));
+    state.acknowledge(close.id, ms(3100));
+    for discard in [false, true] {
+        assert!(!state.finish(CloseResult {
+            id: close.id,
+            discard
+        }));
+    }
+    assert!(state.request_close(ms(3200), ms(3000)).is_none());
+    assert!(state.exiting);
+}
+
+#[test]
+fn b16_a_cancelled_close_allows_confirmed_discard_on_the_same_attempt() {
+    let mut state = Lifecycle::default();
+    let close = state.request_close(ms(0), ms(3000)).unwrap();
+    state.acknowledge(close.id, ms(40));
+    state.cancel(close.id);
+    state.acknowledge(close.id, ms(50));
+    assert!(!state.finish(CloseResult {
+        id: close.id,
+        discard: false
+    }));
+    assert!(state.finish(CloseResult {
+        id: close.id,
+        discard: true
+    }));
+    assert!(state.request_close(ms(80), ms(3000)).is_none());
+}
+
+#[test]
 fn b16_a_third_renderer_failure_shows_the_dialog_and_retry_reloads_once() {
     let mut state = Lifecycle::default();
     assert_eq!(state.webview_failed(false, 2), Some(Action::Reload(1)));
@@ -41,8 +98,20 @@ fn b16_a_third_renderer_failure_shows_the_dialog_and_retry_reloads_once() {
     assert_eq!(state.webview_failed(false, 2), Some(Action::Dialog));
     assert!(state.webview.keep_alive());
     assert_eq!(state.webview_failed(false, 2), None);
-    assert_eq!(state.webview.retry(), Action::Reload(4));
+    assert_eq!(state.webview.retry(), Action::Reload(3));
     assert_eq!(state.webview_failed(false, 2), Some(Action::Dialog));
+}
+
+#[test]
+fn b16_two_failed_replacements_use_the_two_automatic_attempts() {
+    let mut state = Lifecycle::default();
+    assert_eq!(state.webview_failed(true, 2), Some(Action::Recreate(1)));
+    state.webview.replacement_finished(false);
+    assert_eq!(state.webview_failed(true, 2), Some(Action::Recreate(2)));
+    state.webview.replacement_finished(false);
+    assert_eq!(state.webview_failed(true, 2), Some(Action::Dialog));
+    assert_eq!(state.webview_failed(true, 2), None);
+    assert_eq!(state.webview.retry(), Action::Recreate(3));
 }
 
 #[test]

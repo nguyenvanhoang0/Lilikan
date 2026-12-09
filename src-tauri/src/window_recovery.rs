@@ -23,7 +23,7 @@ use crate::{default_parameter, state::AppState};
 #[cfg(test)]
 mod tests;
 #[cfg(any(test, windows))]
-mod webview;
+pub(crate) mod webview;
 #[cfg(windows)]
 mod windows;
 
@@ -31,12 +31,30 @@ const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";
 const CLOSE_ACKNOWLEDGED: &str = "lilikan://close-acknowledged";
 const CLOSE_CANCELLED: &str = "lilikan://close-cancelled";
+const CLOSE_FINISHED: &str = "lilikan://close-finished";
+
+#[cfg(test)]
+type OutcomeGate = Box<dyn Fn(RunOutcome, Instant) -> bool + Send + Sync>;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ClosePhase {
+    Waiting,
+    Acknowledged,
+    Cancelled,
+    Finished,
+}
 
 #[derive(Clone, Copy)]
 struct CloseAttempt {
     id: u32,
     deadline: Duration,
-    acknowledged: bool,
+    phase: ClosePhase,
+}
+
+#[derive(serde::Deserialize)]
+struct CloseResult {
+    id: u32,
+    discard: bool,
 }
 
 #[derive(Default)]
@@ -51,14 +69,18 @@ struct Lifecycle {
 
 impl Lifecycle {
     fn request_close(&mut self, now: Duration, timeout: Duration) -> Option<CloseAttempt> {
-        if self.exiting || self.close.is_some() {
+        if self.exiting
+            || self.close.is_some_and(|attempt| {
+                matches!(attempt.phase, ClosePhase::Waiting | ClosePhase::Finished)
+            })
+        {
             return None;
         }
         self.next_close = self.next_close.wrapping_add(1);
         let attempt = CloseAttempt {
             id: self.next_close,
             deadline: now + timeout,
-            acknowledged: false,
+            phase: ClosePhase::Waiting,
         };
         self.close = Some(attempt);
         Some(attempt)
@@ -67,26 +89,48 @@ impl Lifecycle {
     fn acknowledge(&mut self, id: u32, now: Duration) {
         if let Some(attempt) = self.close.as_mut()
             && attempt.id == id
+            && attempt.phase == ClosePhase::Waiting
             && now < attempt.deadline
             && !self.exiting
         {
-            attempt.acknowledged = true;
+            attempt.phase = ClosePhase::Acknowledged;
         }
     }
 
     fn cancel(&mut self, id: u32) {
-        if self
-            .close
-            .is_some_and(|attempt| attempt.id == id && attempt.acknowledged)
+        if let Some(attempt) = self.close.as_mut()
+            && attempt.id == id
+            && attempt.phase == ClosePhase::Acknowledged
         {
-            self.close = None;
+            attempt.phase = ClosePhase::Cancelled;
         }
+    }
+
+    fn finish(&mut self, result: CloseResult) -> bool {
+        if self.exiting {
+            return false;
+        }
+        let Some(attempt) = self
+            .close
+            .as_mut()
+            .filter(|attempt| attempt.id == result.id)
+        else {
+            return false;
+        };
+        // Hộp đã mở có thể cho bỏ phần chưa lưu sau khi cổng kết phiên trả từ chối.
+        if attempt.phase == ClosePhase::Acknowledged
+            || (result.discard && attempt.phase == ClosePhase::Cancelled)
+        {
+            attempt.phase = ClosePhase::Finished;
+            return true;
+        }
+        false
     }
 
     fn expire(&mut self, id: u32, now: Duration) -> bool {
         if !self.exiting
             && self.close.is_some_and(|attempt| {
-                attempt.id == id && !attempt.acknowledged && now >= attempt.deadline
+                attempt.id == id && attempt.phase == ClosePhase::Waiting && now >= attempt.deadline
             })
         {
             self.exiting = true;
@@ -100,7 +144,12 @@ impl Lifecycle {
         if self.exiting {
             return None;
         }
-        if self.close.is_some_and(|close| close.acknowledged) {
+        if self.close.is_some_and(|close| {
+            matches!(
+                close.phase,
+                ClosePhase::Acknowledged | ClosePhase::Cancelled
+            )
+        }) {
             self.close = None;
         }
         self.webview.failed(browser_exited, limit)
@@ -112,8 +161,10 @@ pub(crate) struct WindowRecovery {
     clock: SystemClock,
     acknowledgement_timeout: Duration,
     outcome_timeout: Duration,
-    #[cfg(windows)]
+    #[cfg(any(test, windows))]
     automatic_reloads: u32,
+    #[cfg(test)]
+    outcome_gate: Option<OutcomeGate>,
 }
 
 impl WindowRecovery {
@@ -133,18 +184,64 @@ impl WindowRecovery {
             clock: SystemClock::default(),
             acknowledgement_timeout: timeout("cua_so", "xac_nhan_dong_toi_da")?,
             outcome_timeout: timeout("chan_doan", "cho_ghi_ket_cuc_toi_da")?,
-            #[cfg(windows)]
+            #[cfg(any(test, windows))]
             automatic_reloads: u32::try_from(default_parameter(
                 "cua_so",
                 "tai_lai_giao_dien_toi_da",
             )?)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?,
+            #[cfg(test)]
+            outcome_gate: None,
         })
     }
 
     pub(crate) fn reloaded(&self) -> u32 {
         self.lifecycle.lock().map_or(0, |state| state.reloaded)
     }
+
+    #[cfg(test)]
+    pub(crate) fn with_outcome_gate(mut self, gate: OutcomeGate) -> Self {
+        self.outcome_gate = Some(gate);
+        self
+    }
+}
+
+#[cfg(any(test, windows))]
+pub(crate) fn recover_webview<R: Runtime>(
+    app: &AppHandle<R>,
+    browser_exited: bool,
+    perform: impl FnOnce(&AppHandle<R>, webview::Action),
+) {
+    let recovery = app.state::<WindowRecovery>();
+    let action = recovery
+        .lifecycle
+        .lock()
+        .ok()
+        .and_then(|mut state| state.webview_failed(browser_exited, recovery.automatic_reloads));
+    if let Some(action) = action {
+        perform_webview_action(app, action, perform);
+    }
+}
+
+#[cfg(any(test, windows))]
+fn perform_webview_action<R: Runtime>(
+    app: &AppHandle<R>,
+    action: webview::Action,
+    perform: impl FnOnce(&AppHandle<R>, webview::Action),
+) {
+    let recovery = app.state::<WindowRecovery>();
+    if !recovery.lifecycle.lock().is_ok_and(|mut state| {
+        if state.exiting {
+            return false;
+        }
+        if let webview::Action::Reload(count) | webview::Action::Recreate(count) = action {
+            state.reloaded = count;
+        }
+        true
+    }) {
+        return;
+    }
+    perform(app, action);
 }
 
 pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
@@ -166,6 +263,25 @@ pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
         {
             lifecycle.cancel(id);
         }
+    });
+
+    let handle = app.clone();
+    app.listen(CLOSE_FINISHED, move |event| {
+        let Ok(result) = serde_json::from_str(event.payload()) else {
+            return;
+        };
+        let app = handle.clone();
+        let _ = handle.run_on_main_thread(move || {
+            let recovery = app.state::<WindowRecovery>();
+            if recovery
+                .lifecycle
+                .lock()
+                .is_ok_and(|mut state| state.finish(result))
+                && let Some(window) = app.get_webview_window(MAIN_WINDOW)
+            {
+                let _ = window.destroy();
+            }
+        });
     });
 
     #[cfg(windows)]
@@ -223,15 +339,41 @@ fn exit_after_incident<R: Runtime>(
     }
     let deadline = Instant::now() + app.state::<WindowRecovery>().outcome_timeout;
     thread::spawn(move || {
-        app.state::<AppState>().finish_incident(outcome, deadline);
-        let _ = app.run_on_main_thread(move || {
-            if let Some(window) = window {
-                let _ = window.destroy();
-            }
-            // Chốt kết cục xong hoặc hết hạn, kết thúc tiến trình để nhả khóa kho.
-            std::process::exit(0);
-        });
+        finish_outcome(&app, outcome, deadline);
+        if let Some(window) = window {
+            let _ = window.destroy();
+        }
+        // Cửa sổ đã ẩn. Không chờ vòng sự kiện xử lý thêm sau hạn để nhả khóa kho.
+        std::process::exit(0);
     });
+}
+
+fn finish_outcome<R: Runtime>(app: &AppHandle<R>, outcome: RunOutcome, deadline: Instant) {
+    #[cfg(test)]
+    if let Some(gate) = &app.state::<WindowRecovery>().outcome_gate
+        && !gate(outcome, deadline)
+    {
+        return;
+    }
+    app.state::<AppState>().finish_incident(outcome, deadline);
+}
+
+#[cfg(any(test, windows))]
+pub(crate) fn quit_after_crash<R: Runtime>(app: &AppHandle<R>) {
+    let recovery = app.state::<WindowRecovery>();
+    if recovery.lifecycle.lock().is_ok_and(|mut state| {
+        if state.exiting {
+            return false;
+        }
+        state.exiting = true;
+        true
+    }) {
+        exit_after_incident(
+            app.clone(),
+            app.get_webview_window(MAIN_WINDOW),
+            RunOutcome::Crash,
+        );
+    }
 }
 
 pub(crate) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
@@ -245,6 +387,15 @@ pub(crate) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
             if let Some(window) = app.get_webview_window(&label) {
                 request_close(window);
             }
+        }
+        RunEvent::ExitRequested { api, .. }
+            if app
+                .state::<WindowRecovery>()
+                .lifecycle
+                .lock()
+                .is_ok_and(|state| state.exiting) =>
+        {
+            api.prevent_exit();
         }
         RunEvent::Exit => {
             let recovery = app.state::<WindowRecovery>();

@@ -46,28 +46,12 @@ fn listen_to<R: Runtime>(window: &WebviewWindow<R>) {
 }
 
 fn failed<R: Runtime>(app: &AppHandle<R>, failure: Failure) {
-    let recovery = app.state::<WindowRecovery>();
-    let action = recovery.lifecycle.lock().ok().and_then(|mut state| {
-        state.webview_failed(
-            matches!(failure, Failure::Browser),
-            recovery.automatic_reloads,
-        )
-    });
-    if let Some(action) = action {
-        perform(app, action);
-    }
+    recover_webview(app, matches!(failure, Failure::Browser), perform);
 }
 
 fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
     match action {
-        Action::Reload(count) | Action::Recreate(count) => {
-            let recovery = app.state::<WindowRecovery>();
-            if let Ok(mut state) = recovery.lifecycle.lock() {
-                if state.exiting {
-                    return;
-                }
-                state.reloaded = count;
-            }
+        Action::Reload(_) | Action::Recreate(_) => {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
                 let result = if matches!(action, Action::Recreate(_)) {
                     window.destroy()
@@ -159,7 +143,7 @@ fn replacement_failed<R: Runtime>(app: &AppHandle<R>) {
 
 fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
     let Ok(text) = serde_json::from_str::<IncidentText>(VI) else {
-        quit(app);
+        quit_after_crash(app);
         return;
     };
     let count = app.state::<WindowRecovery>().reloaded();
@@ -198,28 +182,11 @@ fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
                     .filter(|state| !state.exiting)
                     .map(|mut state| state.webview.retry());
                 if let Some(action) = action {
-                    perform(&handle, action);
+                    perform_webview_action(&handle, action, perform);
                 }
             } else {
-                quit(&handle);
+                quit_after_crash(&handle);
             }
         });
     });
-}
-
-fn quit<R: Runtime>(app: &AppHandle<R>) {
-    let recovery = app.state::<WindowRecovery>();
-    if recovery.lifecycle.lock().is_ok_and(|mut state| {
-        if state.exiting {
-            return false;
-        }
-        state.exiting = true;
-        true
-    }) {
-        exit_after_incident(
-            app.clone(),
-            app.get_webview_window(MAIN_WINDOW),
-            RunOutcome::Crash,
-        );
-    }
 }

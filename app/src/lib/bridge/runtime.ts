@@ -1,8 +1,9 @@
-// Môi trường chạy của giao diện (phiếu P-B10): trong cửa sổ Tauri hay trên trình duyệt, và sự kiện đóng
-// cửa sổ để chốt phần đang sửa trước khi thoát (quyền `core:window:allow-destroy`, P-B05).
+// Môi trường chạy của giao diện và trao đổi yêu cầu đóng với adapter Tauri (P-B10, P-B16).
 import { isTauri } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+
+let closeRequestId: number | undefined;
 
 export { isTauri };
 
@@ -25,6 +26,7 @@ export function onWindowCloseRequested(
   handler: () => Promise<boolean>,
 ): Promise<() => void> {
   async function closeRequested(id: number): Promise<void> {
+    closeRequestId = id;
     const acknowledged = emit("lilikan://close-acknowledged", id).then(
       () => true,
       () => false,
@@ -32,7 +34,7 @@ export function onWindowCloseRequested(
     const close = await handler().catch(() => false);
     if (!(await acknowledged)) return;
     if (close) {
-      await destroyWindow();
+      await emit("lilikan://close-finished", { id, discard: false });
     } else {
       await emit("lilikan://close-cancelled", id);
     }
@@ -45,7 +47,12 @@ export function onWindowCloseRequested(
   );
 }
 
-// Hủy cửa sổ không qua sự kiện yêu cầu đóng (tác giả đã xác nhận đóng, quyền `core:window:allow-destroy`).
-export function destroyWindow(): Promise<void> {
-  return getCurrentWindow().destroy();
+// Tác giả đã xác nhận bỏ phần chưa lưu. Adapter kiểm lượt đang đóng trước khi hủy cửa sổ.
+export async function destroyWindow(): Promise<void> {
+  if (closeRequestId !== undefined) {
+    await emit("lilikan://close-finished", {
+      id: closeRequestId,
+      discard: true,
+    });
+  }
 }

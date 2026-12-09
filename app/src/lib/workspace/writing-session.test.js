@@ -545,7 +545,7 @@ test("the window close event goes through the gate: kept on error, confirm next,
   assert.deepEqual(ipc, closing);
   slow.held[0]();
   await tick();
-  assert.deepEqual(ipc, [...closing, "plugin:window|destroy"]);
+  assert.deepEqual(ipc, [...closing, "lilikan://close-finished"]);
   delete globalThis.__TAURI_INTERNALS__;
   delete globalThis.window;
 });
@@ -572,7 +572,12 @@ for (const [caseNumber, acknowledgementMs] of [
             setTimeout(resolve, acknowledgementMs),
           );
         }
-        if (command === "plugin:window|destroy") events.push(["destroy"]);
+        if (
+          command === "plugin:event|emit" &&
+          args.event === "lilikan://close-finished"
+        ) {
+          events.push(["finished", args.payload]);
+        }
         return Promise.resolve(0);
       },
     };
@@ -609,10 +614,49 @@ for (const [caseNumber, acknowledgementMs] of [
     assert.deepEqual(events, [
       ["acknowledge", requestId],
       ["session_end"],
-      ["destroy"],
+      ["finished", { id: requestId, discard: false }],
     ]);
   });
 }
+
+test("B16-13 a page that responds after the deadline never destroys the native window", async (t) => {
+  const clock = nodeClock(t);
+  const callbacks = [];
+  const destroyed = [];
+  const completed = [];
+  globalThis.window = globalThis;
+  globalThis.__TAURI_INTERNALS__ = {
+    metadata: { currentWindow: { label: "main" } },
+    transformCallback: (callback) => callbacks.push(callback) - 1,
+    invoke(command, args) {
+      if (command === "plugin:window|destroy") destroyed.push(command);
+      if (
+        command === "plugin:event|emit" &&
+        args.event === "lilikan://close-finished"
+      ) {
+        completed.push(args.payload);
+      }
+      return Promise.resolve(0);
+    },
+  };
+  t.after(() => {
+    delete globalThis.__TAURI_INTERNALS__;
+    delete globalThis.window;
+  });
+  let settled = false;
+  await runtime.onWindowCloseRequested(async () => {
+    settled = true;
+    return true;
+  });
+
+  // Adapter đã ẩn cửa sổ ở 3.000 ms và vẫn chờ bộ ghi khi trang xử lý tin đóng muộn.
+  await clock.advance(3100);
+  callbacks[0]({ id: 0, payload: 31 });
+  await clock.advance(0);
+  assert.equal(settled, true);
+  assert.deepEqual(destroyed, []);
+  assert.deepEqual(completed, [{ id: 31, discard: false }]);
+});
 
 test("startup without a space point reports missing_context once", async () => {
   const { marks, commands } = recordingCommands();

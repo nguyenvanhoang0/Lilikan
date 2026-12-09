@@ -14,8 +14,8 @@
 | 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 3 (07/12) | 137–161 | 372 |
 | 4 | `docs/phieu/P-B13-huy-dong-vo-hieu-yeu-cau-cho.md` | Bàn giao | 47–80 | 798 |
 | 5 | `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` | 2. Lệnh Tauri | 27–57 | 990 |
-| 6 | `app/src/lib/bridge/runtime.ts` | toàn tệp | 1–35 | 207 |
-| 7 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
+| 6 | `app/src/lib/bridge/runtime.ts` | toàn tệp | 1–58 | 252 |
+| 7 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 312 |
 | 8 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B16 · Giao diện sập không làm kẹt cửa sổ | 64–118 | 713 |
 | 9 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | Tham số, chữ và quyết định cần chốt | 173–188 | 305 |
 | 10 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | toàn tệp | 1–64 | 1.352 |
@@ -113,13 +113,13 @@ Không đổi khóa kho, vòng lưu. Màn 2a–2d và cửa sổ sự cố: [P-B
 
 ## Bàn giao
 
-- **Đã đọc:** 5/5 mục bước tiếp tục + 10/10 mục phiếu; phiên đầu đọc 12/12 mục bước bắt đầu và quy ước Rust 1/1, TypeScript 1/1.
-- **Đọc thêm:** mục Bảng ca và Quyết định của TL, PR #119–#121, `duyet-pr.md` §1–6 và phần Hạng phiếu trong §7 để tự kiểm. Tra lớp ghi chẩn đoán và API Tauri, WebView2, hộp thoại Windows để kiểm hạn và vòng đời controller.
-- **Đã xong:** Cổng đóng giữ hạn nhận 3.000 ms, chờ tối đa 500 ms chung cho việc đưa kết cục vào hàng và ghi bền. WebView2 tự tải lại hai lần, mở hộp sự cố ở lần ba và hỗ trợ mở lại thủ công. `cfg_incident_get` đọc số lượt tải lại và kết cục lần chạy trước.
-- **Kiểm:** Rust 414 đạt; Node 36/36, Playwright 139/139 gồm P-B10 và P-B13. Kiểm kiểu, lint, định dạng và các bộ kiểm Python đạt. Clippy cho đích Windows GNU đạt. Tiến trình con qua sự kiện đóng Tauri nhả khóa, lần mở lại đọc `forced_close`. Chi tiết ca đỏ và các lớp thử ở bình luận PR #119.
-- **Còn mở:** ca Người kiểm trên Windows thật. Ca 4, 5, 6, 9 và phần hết hạn của ca 10 đã kiểm trên bản sửa; chưa có lượt đỏ độc lập cho các ca này trên mã gốc. CI theo dõi trên PR.
-- **Tiêu hao:** 4 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc:** 6/6 mục bước + 10/10 mục phiếu.
+- **Đọc thêm:** Bất biến, Bảng ca và Quyết định của TL sau #124 để đối chiếu ca 12–14. Tra cổng đóng Tauri, bộ ghi N6 và móc thử P-B19 để kiểm thứ tự thoát và gửi IPC.
+- **Đã xong:** lượt đóng sau ACK có hạn riêng, lượt chồng khi đang chờ giữ hạn đầu. Adapter kiểm mã lượt trước khi hủy và giữ quyền thoát khi đóng dự phòng. Mỗi lượt dựng tự động thành hay hỏng dùng một suất. Node kiểm bridge, Tauri MockRuntime kiểm IPC và tiến trình con, Chromium kiểm sập renderer khi IPC lưu đang bị giữ.
+- **Kiểm:** `cargo test -p lilikan b16_a_new_close_after_acknowledgement` đỏ trên mã trước sửa vì lượt hai trả `None`. `node --test --test-name-pattern=B16-13 src/lib/workspace/writing-session.test.js` đỏ vì bridge gọi hủy trực tiếp. Ca 4 ở `01c897b` nhận cả hai yêu cầu nhưng tiến trình còn giữ kho khi đến hạn đầu. Đường thoát cũ xếp hàng sang luồng UI và làm ca 10 đỏ ở phép so thời điểm thoát. Các ca trên đạt sau sửa. Rust 426 đạt, Node 37/37, Playwright 139/139. Kiểm tĩnh Windows GNU, kiểu, lint, định dạng và các bộ kiểm Python đạt.
+- **Còn mở:** ca Người kiểm trên Windows thật. Ca 10–11 dùng điểm giữ ở ranh giới bộ ghi trong thử tích hợp. Bộ thử lõi kiểm hàng đợi và xác nhận thật cùng hạn. CI theo dõi trên PR.
+- **Tiêu hao:** 5 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 ### Câu hỏi cho chủ dự án
 
-Đã chốt ngoại lệ `unsafe` cho lớp bọc COM Windows trong phiên triển khai. Quy tắc `forbid` của adapter và lõi giữ nguyên.
+Áp dụng quy tắc mới của #124: sau hai lượt dựng tự động, lượt dựng tay tiếp theo báo `reloaded = 3`. Ví dụ còn ghi 4, cần đồng bộ câu chữ nếu giữ quy tắc đếm lượt thực.

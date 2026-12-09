@@ -1,6 +1,9 @@
 //! Ca P-B16 qua IPC adapter trên vùng dữ liệu tạm.
 
-use lilikan_core::foundation::n1_vault::storage::{DbFile, open_machine_file};
+use lilikan_core::foundation::{
+    n1_vault::storage::{DbFile, open_machine_file},
+    n6_framework::diagnostics::RunOutcome,
+};
 use std::{
     fs,
     io::{self, Write},
@@ -9,10 +12,18 @@ use std::{
     time::Duration,
 };
 
+use tauri::Emitter;
+
 use super::*;
+use crate::window_recovery::{self, WindowRecovery, webview::Action};
 
 const DATA_DIR: &str = "LILIKAN_TEST_B16_DATA";
 const READY: &str = "b16.ready";
+const MODE: &str = "LILIKAN_TEST_B16_MODE";
+const HIDDEN: &str = "b16.hidden";
+const OBSERVED: &str = "b16.observed";
+const ADMITTED: &str = "b16.admitted";
+const ELAPSED: &str = "b16.elapsed";
 
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
@@ -42,9 +53,86 @@ fn b16_reads_the_previous_outcome_without_writing() {
 }
 
 #[test]
+fn b16_webview_failure_reloads_and_updates_the_query_for_each_attempt() {
+    let data = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(data.path(), None);
+    let handle = app._app.handle();
+    app._app.manage(WindowRecovery::from_defaults().unwrap());
+    for attempt in [1, 2] {
+        let mut applied = false;
+        window_recovery::recover_webview(handle, false, |_, action| {
+            assert_eq!(action, Action::Reload(attempt));
+            app.webview.reload().unwrap();
+            applied = true;
+        });
+        assert!(applied);
+        assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], attempt);
+    }
+    window_recovery::recover_webview(handle, false, |_, action| {
+        assert_eq!(action, Action::Dialog);
+    });
+    assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 2);
+}
+
+fn sleep_until(wake_at: Instant) {
+    thread::sleep(wake_at.saturating_duration_since(Instant::now()));
+}
+
+// Giữ chỗ/xác nhận ở ranh giới bộ ghi. Bộ ghi thật vẫn chốt kết cục khi được thả.
+fn hold_outcome(
+    app: &tauri::AppHandle<MockRuntime>,
+    directory: &Path,
+    mode: &str,
+    deadline: Instant,
+) -> bool {
+    let start = deadline - Duration::from_millis(500);
+    fs::write(directory.join(HIDDEN), "hidden").unwrap();
+    let observer = directory.join(OBSERVED);
+    while !observer.is_file() && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(1));
+    }
+    let admitted = directory.join(ADMITTED);
+    let committed = match mode {
+        "await-receipt" => {
+            sleep_until(start + Duration::from_millis(20));
+            true
+        }
+        "saturated" => {
+            // Ca 13: trang trả cả báo nhận và kết quả khi adapter đã ẩn cửa sổ.
+            sleep_until(start + Duration::from_millis(100));
+            app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
+            app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
+                .unwrap();
+            sleep_until(deadline);
+            false
+        }
+        "release-slot" => {
+            sleep_until(start + Duration::from_millis(20));
+            fs::write(&admitted, "admitted").unwrap();
+            sleep_until(start + Duration::from_millis(40));
+            true
+        }
+        "late-receipt" => {
+            sleep_until(deadline - Duration::from_millis(1));
+            fs::write(&admitted, "admitted").unwrap();
+            sleep_until(deadline);
+            false
+        }
+        _ => panic!("unknown outcome gate: {mode}"),
+    };
+    fs::write(
+        directory.join(ELAPSED),
+        start.elapsed().as_millis().to_string(),
+    )
+    .unwrap();
+    committed
+}
+
+#[test]
 #[ignore = "entry point for the subprocess testing a native close request"]
 fn b16_window_child() {
     let directory = PathBuf::from(std::env::var_os(DATA_DIR).unwrap());
+    let mode = std::env::var(MODE).unwrap();
     let folder = directory.join("vault-files");
     let recorder = Recorder::start(
         &directory,
@@ -60,18 +148,62 @@ fn b16_window_child() {
         recorder,
     ));
     assert_eq!(harness.open_vault()["status"], "opened");
-    harness
-        ._app
-        .manage(crate::window_recovery::WindowRecovery::from_defaults().unwrap());
-    crate::window_recovery::listen(harness._app.handle());
+    wait_for(|| {
+        rusqlite::Connection::open_with_flags(
+            directory.join("diagnostics.sqlite3"),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .and_then(|connection| {
+            connection.query_row("SELECT count(*) FROM diag_runs", [], |row| {
+                row.get::<_, i64>(0)
+            })
+        })
+        .is_ok_and(|runs| runs == 1)
+    });
+    let mut recovery = WindowRecovery::from_defaults().unwrap();
+    if matches!(
+        mode.as_str(),
+        "await-receipt" | "saturated" | "release-slot" | "late-receipt"
+    ) {
+        let app = harness._app.handle().clone();
+        let work = directory.clone();
+        let mode = mode.clone();
+        recovery = recovery.with_outcome_gate(Box::new(move |outcome, deadline| {
+            assert!(matches!(outcome, RunOutcome::ForcedClose));
+            hold_outcome(&app, &work, &mode, deadline)
+        }));
+    }
+    harness._app.manage(recovery);
+    window_recovery::listen(harness._app.handle());
     fs::write(directory.join(READY), "ready").unwrap();
     io::stdin().read_line(&mut String::new()).unwrap();
     let window = harness.webview;
     harness._app.run_return(move |app, event| {
         if matches!(event, tauri::RunEvent::Ready) {
-            window.close().unwrap();
+            match mode.as_str() {
+                "quit-after-crash" => {
+                    for attempt in [1, 2] {
+                        window_recovery::recover_webview(app, false, |_, action| {
+                            assert_eq!(action, Action::Reload(attempt));
+                            window.reload().unwrap();
+                        });
+                    }
+                    window_recovery::recover_webview(app, false, |app, action| {
+                        assert_eq!(action, Action::Dialog);
+                        window_recovery::quit_after_crash(app);
+                    });
+                }
+                "close-during-reload" => {
+                    window_recovery::recover_webview(app, true, |_, action| {
+                        // Ca 9: giữ dựng WebView ở chỗ dispatch, nhưng phát đóng qua Tauri.
+                        assert_eq!(action, Action::Recreate(1));
+                        window.close().unwrap();
+                    });
+                }
+                _ => window.close().unwrap(),
+            }
         }
-        crate::window_recovery::run_event(app, event);
+        window_recovery::run_event(app, event);
     });
 }
 
@@ -95,6 +227,40 @@ fn wait_for(mut condition: impl FnMut() -> bool) {
 #[test]
 fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
     // Ca 2 và 8: tiến trình con không cài giao diện trả lời, dùng chính sự kiện đóng của Tauri.
+    exercise_exit("close", "forced_close", None);
+}
+
+#[test]
+fn b16_closing_during_webview_replacement_still_runs_the_native_watchdog() {
+    exercise_exit("close-during-reload", "forced_close", None);
+}
+
+#[test]
+fn b16_quitting_after_three_failures_records_crash_and_releases_the_vault() {
+    exercise_exit("quit-after-crash", "crash", None);
+}
+
+#[test]
+fn b16_native_close_waits_for_the_recorder_receipt() {
+    exercise_exit("await-receipt", "forced_close", Some(20));
+}
+
+#[test]
+fn b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full() {
+    exercise_exit("saturated", "unknown", Some(500));
+}
+
+#[test]
+fn b16_native_close_records_the_outcome_if_a_slot_opens_and_the_receipt_arrives() {
+    exercise_exit("release-slot", "forced_close", Some(40));
+}
+
+#[test]
+fn b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline() {
+    exercise_exit("late-receipt", "unknown", Some(500));
+}
+
+fn exercise_exit(mode: &str, outcome: &str, minimum_wait_ms: Option<u128>) {
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
     fs::create_dir(&folder).unwrap();
@@ -102,6 +268,7 @@ fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
         Command::new(std::env::current_exe().unwrap())
             .args(["--ignored", "--exact", "tests::incident::b16_window_child"])
             .env(DATA_DIR, directory.path())
+            .env(MODE, mode)
             .stdin(Stdio::piped())
             .spawn()
             .unwrap(),
@@ -118,13 +285,42 @@ fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
     assert_eq!(locked["code"], "vault.locked");
     drop(app);
     child.0.stdin.take().unwrap().write_all(b"\n").unwrap();
+    let observed_hidden = if minimum_wait_ms.is_some() {
+        wait_for(|| directory.path().join(HIDDEN).is_file());
+        assert!(child.0.try_wait().unwrap().is_none());
+        let observed = Instant::now();
+        fs::write(directory.path().join(OBSERVED), "observed").unwrap();
+        Some(observed)
+    } else {
+        None
+    };
     wait_for(|| child.0.try_wait().unwrap().is_some());
     assert!(child.0.wait().unwrap().success());
+
+    if let Some(minimum) = minimum_wait_ms {
+        let elapsed: u128 = fs::read_to_string(directory.path().join(ELAPSED))
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(elapsed >= minimum, "finished too soon at {elapsed} ms");
+        assert!(
+            elapsed < if outcome == "unknown" { 700 } else { 500 },
+            "finished too late at {elapsed} ms"
+        );
+        assert_eq!(
+            directory.path().join(ADMITTED).is_file(),
+            matches!(mode, "release-slot" | "late-receipt")
+        );
+        assert!(
+            observed_hidden.unwrap().elapsed() < Duration::from_millis(800),
+            "process hung after deciding the outcome"
+        );
+    }
 
     let reopened = Harness::with_picker(directory.path(), Some(folder));
     assert_eq!(reopened.open_vault()["status"], "opened");
     assert_eq!(
         reopened.call("cfg_incident_get", json!({})),
-        json!({ "reloaded": 0, "previous_outcome": "forced_close" })
+        json!({ "reloaded": 0, "previous_outcome": outcome })
     );
 }

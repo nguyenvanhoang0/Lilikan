@@ -1,7 +1,7 @@
 //! Chọn lượt tải lại hoặc hộp sự cố theo số lần lỗi trong tiến trình (P-B16).
 
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum Action {
+pub(crate) enum Action {
     Reload(u32),
     Recreate(u32),
     Dialog,
@@ -25,8 +25,7 @@ impl WebviewRecovery {
         if self.replacing || self.dialog_open {
             return None;
         }
-        self.attempts = self.attempts.saturating_add(1);
-        if self.attempts <= automatic_reloads {
+        if self.attempts < automatic_reloads {
             Some(self.reload())
         } else {
             self.dialog_open = true;
@@ -36,11 +35,11 @@ impl WebviewRecovery {
 
     pub(super) fn retry(&mut self) -> Action {
         self.dialog_open = false;
-        self.attempts = self.attempts.saturating_add(1);
         self.reload()
     }
 
     fn reload(&mut self) -> Action {
+        self.attempts = self.attempts.saturating_add(1);
         if self.browser_exited {
             self.replacing = true;
             Action::Recreate(self.attempts)
