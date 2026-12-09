@@ -12,7 +12,7 @@ use std::{
 
 use lilikan_core::foundation::n1_vault::storage::{DbFile, open_machine_file};
 use tauri::{
-    Assets, Listener, Manager, WebviewUrl, WebviewWindowBuilder, Wry,
+    Assets, Listener, WebviewUrl, WebviewWindowBuilder, Wry,
     utils::assets::{AssetKey, AssetsIter, CspHash},
 };
 use uuid::Uuid;
