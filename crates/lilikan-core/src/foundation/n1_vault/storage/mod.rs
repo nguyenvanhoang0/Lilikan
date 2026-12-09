@@ -18,7 +18,11 @@ use rusqlite::{
 use uuid::Uuid;
 
 use super::{assets::remove_interrupted_staging, opening::read_open_policy};
-use crate::common::error::AppError;
+use crate::common::{
+    UtcMs,
+    clock::{Clock, SystemClock},
+    error::AppError,
+};
 
 mod migration;
 mod writer;
@@ -82,6 +86,7 @@ pub struct Vault {
 
 struct VaultStorage {
     directory: PathBuf,
+    clock: Arc<dyn Clock + Send + Sync>,
     active_jobs: Mutex<HashSet<Uuid>>,
     writers: Option<VaultWriters>,
     folder_origin: OnceLock<PathBuf>,
@@ -119,6 +124,14 @@ impl Vault {
     /// checksum, `vault.format_newer` nếu định dạng mới hơn hoặc có migration lạ trong sổ,
     /// và `io.unreadable` nếu tệp không thuộc định dạng kho.
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, AppError> {
+        Self::open_with_clock(directory, Arc::new(SystemClock::default()))
+    }
+
+    /// Cấp đồng hồ khi mở kho lần đầu. Kho đang mở tiếp tục dùng đồng hồ đã cấp.
+    pub(super) fn open_with_clock(
+        directory: impl AsRef<Path>,
+        clock: Arc<dyn Clock + Send + Sync>,
+    ) -> Result<Self, AppError> {
         let directory = absolute(directory.as_ref())?;
         fs::create_dir_all(&directory).map_err(|error| {
             let detail = format!(
@@ -169,6 +182,7 @@ impl Vault {
             Some(writers)
         };
         let storage = Arc::new(VaultStorage {
+            clock,
             writers,
             folder_origin: OnceLock::new(),
             unknown_capabilities: policy.unknown_capabilities,
@@ -179,6 +193,11 @@ impl Vault {
         });
         *opened = Arc::downgrade(&storage);
         Ok(Self { storage })
+    }
+
+    /// Lấy mốc lịch từ đồng hồ của lần mở kho. Trả lỗi từ đồng hồ nếu mốc không biểu diễn được.
+    pub(super) fn utc_now_ms(&self) -> Result<UtcMs, AppError> {
+        self.storage.clock.utc_now_ms()
     }
 
     /// Đường dẫn kho đã chuẩn hóa tại lúc mở.

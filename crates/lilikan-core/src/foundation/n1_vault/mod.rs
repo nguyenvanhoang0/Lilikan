@@ -13,16 +13,3 @@ pub mod storage;
 mod catalog {
     include!(concat!(env!("OUT_DIR"), "/vault_catalog.rs"));
 }
-
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use crate::common::{UtcMs, error::AppError};
-
-fn utc_now_ms() -> Result<UtcMs, AppError> {
-    let millis = match SystemTime::now().duration_since(UNIX_EPOCH) {
-        Ok(elapsed) => elapsed.as_millis() as i128,
-        Err(error) => -(error.duration().as_nanos().div_ceil(1_000_000) as i128),
-    };
-    UtcMs::try_from(millis)
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
-}

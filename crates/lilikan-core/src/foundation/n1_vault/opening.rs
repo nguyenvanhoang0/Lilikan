@@ -3,6 +3,7 @@
 use std::{
     fs, io,
     path::{Path, PathBuf, absolute},
+    sync::Arc,
 };
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -10,12 +11,10 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::{
-    storage::{DbFile, Vault},
-    utc_now_ms,
-};
+use super::storage::{DbFile, Vault};
 use crate::common::{
     UtcMs,
+    clock::{Clock, SystemClock},
     error::{AppError, FieldError},
     id::OpId,
 };
@@ -133,10 +132,18 @@ pub(super) fn read_open_policy(conn: &Connection) -> Result<OpenPolicy, AppError
 /// Trả `vault.locked` nếu tiến trình khác giữ kho, `vault.format_newer` nếu thiếu khả năng đọc,
 /// `vault.not_found` nếu đích chọn lần đầu bị mất và `conflict.state` nếu yêu cầu đổi đích đã lưu.
 pub fn vault_open(req: VaultOpenReq) -> Result<(Vault, VaultOpenRes), AppError> {
+    vault_open_with_clock(req, Arc::new(SystemClock::default()))
+}
+
+/// Dùng đồng hồ đã cấp khi mở bản làm việc và ghi mốc thiết lập lần đầu.
+pub(super) fn vault_open_with_clock(
+    req: VaultOpenReq,
+    clock: Arc<dyn Clock + Send + Sync>,
+) -> Result<(Vault, VaultOpenRes), AppError> {
     if req.workspace_directory.is_empty() {
         return Err(missing_path("workspace_directory"));
     }
-    let vault = Vault::open(&req.workspace_directory)?;
+    let vault = Vault::open_with_clock(&req.workspace_directory, clock)?;
     if !vault.is_read_only() {
         initialize_info(&vault, req.vault_folder.as_deref())?;
     }
@@ -205,7 +212,7 @@ fn initialize_info(vault: &Vault, folder: Option<&str>) -> Result<(), AppError> 
                 (singleton, vault_id, format_version, vault_folder, created_utc_ms, created_app_version)
              VALUES (1, ?1, ?2, ?3, ?4, ?5)
              ON CONFLICT(singleton) DO UPDATE SET vault_folder = excluded.vault_folder",
-            params![Uuid::new_v4().as_bytes(), format_version, stored_path, utc_now_ms()?, env!("CARGO_PKG_VERSION")],
+            params![Uuid::new_v4().as_bytes(), format_version, stored_path, vault.utc_now_ms()?, env!("CARGO_PKG_VERSION")],
         )?;
         Ok(Some(canonical))
     })?;
