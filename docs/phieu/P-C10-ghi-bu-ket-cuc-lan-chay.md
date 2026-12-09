@@ -96,13 +96,12 @@ Không thêm `warm`, `after_sleep` (B05-Q3, để sau).
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục Bắt đầu, 5/5 mục Tiếp tục phiên, 8/8 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm quyết định #113/#115, mẫu PR, khung Bàn giao, mục tự duyệt, sổ sở hữu và các đoạn adapter, Kệ, DDL và danh mục để đối chiếu phạm vi, thời điểm đo và bộ thử.
-- **Đã xong** `a4bc625` ghi bù `unknown` cho dòng cũ còn NULL và tạo dòng hiện tại trong cùng giao dịch. HP-01 ghi `library_ready` khi Kệ là màn làm việc đầu tiên và dùng được. Làn B chỉ nối tín hiệu đo.
-- **Kiểm** [Ca đỏ và tự kiểm](https://github.com/nguyenvanhoang0/Lilikan/pull/113#issuecomment-7540339938). Cục bộ đạt fmt, Clippy lõi, 327 ca Rust lõi, kiểm SQLite/hợp đồng và mọi `tools/check_*.py`, check/lint/format, 77 ca Node và 20 ca Playwright luồng viết. Máy cục bộ thiếu GLib cho Tauri. [CI Linux/Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48228358852) đạt 5/5 job, gồm bộ kiểm toàn workspace.
-- **Còn mở** Chờ duyệt PR #113.
-- **Tiêu hao** 2 phiên thực hiện và 1 lượt dừng ở Bước 0. Phiên không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước + 8/8 mục phiếu. Đọc thêm Bảng ca, Miền hỗ trợ, Bàn giao P-C10, báo cáo duyệt vòng 2 và quyết định TL trên #113. Đối chiếu đường IPC, kiểu sinh và bộ thử SQLite để dựng đúng ca.
+- **Đã xong** `a866f80` thêm ca Chromium `cancelled → opened`, xác nhận Kệ dùng được và 0 mốc `library_ready`. Ca kề mở kho ngay có 1 mốc. Ca SQLite theo cùng `run_id` của A từ NULL qua `unknown` đến `clean` khi A đóng. Bản sửa chỉ đổi bộ thử.
+- **Kiểm** Trước sửa, `pnpm exec playwright test tests/vault.spec.js --list --grep P-C10` liệt kê 0 ca. Với bộ thử mới, tạm bỏ nhận diện màn Chưa mở kho làm ca Playwright nhận 1 mốc thay vì 0. Tạm giới hạn UPDATE khi đóng vào NULL làm ca Rust giữ `unknown` thay vì `clean`. Hoàn nguyên hai thay đổi thử, 6 ca Playwright chọn lọc và 7 ca Rust ghi bù đạt. Fmt, Clippy lõi, 338 ca Rust lõi, kiểm SQLite/hợp đồng, mọi `tools/check_*.py`, check/lint/format và 82 ca Node đều đạt. Kiểm Rust toàn workspace qua CI do máy cục bộ thiếu GLib.
+- **Còn mở** P-B17 ngăn tiến trình thứ hai khởi động bộ ghi. Ca adapter giữ hộp chọn chuyển sang phiếu dọn dẹp TL.
+- **Tiêu hao** 3 phiên thực hiện và 1 lượt dừng ở Bước 0. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 ### Câu hỏi cho chủ dự án
 
-- Hủy hộp chọn rồi mở lại từ màn đóng có tính vào HP-01 không? Hiện màn đóng kết thúc cơ hội ghi mốc.
-- Hai tiến trình chính mở hai kho khác nhau vẫn dùng chung tệp chẩn đoán theo máy. Hiện ghi bù theo giả định một tiến trình chính hoạt động. Có cần chốt riêng miền cho hai kho mở đồng thời không?
+Hai câu về hủy hộp chọn và tiến trình chồng lấn đã được chốt. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/113#issuecomment-7540966790)
