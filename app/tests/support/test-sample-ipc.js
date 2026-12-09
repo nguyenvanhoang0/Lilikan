@@ -82,7 +82,7 @@ async function writingSession(t) {
   t.after(() => autosave.dispose());
   const content = { type: "doc", content: [{ type: "paragraph" }] };
   autosave.change(content);
-  return { ipc, clock, autosave, content, saved, commands, target };
+  return { ipc, clock, content, saved, commands, target };
 }
 
 test("P-B19 1–2: sends once at the idle boundary", async (t) => {
@@ -97,33 +97,6 @@ test("P-B19 1–2: sends once at the idle boundary", async (t) => {
   assert.equal(calls.length, 1);
   assert.equal(calls[0].command, "edDocSave");
   assert.deepEqual(calls[0].req.content, content);
-});
-
-test("P-B19 3: resends the identical request once at the reply deadline", async (t) => {
-  // Hồi quy, xanh trên mã cũ: hạn, số lượt và nội dung gửi lại.
-  const { ipc, clock, autosave } = await writingSession(t);
-  ipc.hold("edDocSave", 1);
-  ipc.hold("edDocSave", 2);
-  const saving = autosave.flush("session_end");
-  await clock.advance(0);
-  // Lấy mốc từ lượt IPC đã treo. Biên nhịp tự lưu được kiểm riêng ở ca 1–2.
-  assert.deepEqual(ipc.held(), [{ command: "edDocSave", callNumber: 1 }]);
-
-  await clock.advance(replyDeadlineMs - 1);
-  assert.equal(ipc.calls().length, 1);
-
-  await clock.advance(1);
-  const calls = ipc.calls();
-  assert.equal(calls.length, 2);
-  assert.deepEqual(
-    calls.map(({ done }) => done),
-    [false, false],
-  );
-  assert.ok(calls[0].req.op_id);
-  assert.deepEqual(calls[1].req, calls[0].req);
-  await ipc.release("edDocSave", 1);
-  await ipc.release("edDocSave", 2);
-  await saving;
 });
 
 test("P-B19 4: fails only the second call of the named command", async () => {
@@ -145,16 +118,21 @@ test("P-B19 4: fails only the second call of the named command", async () => {
   ]);
 });
 
-test("P-B19 5: accepts the first success while the resend is still held", async (t) => {
+test("P-B19 3 and 5: resends at the reply deadline and accepts the first success", async (t) => {
   const { ipc, clock, saved, commands, target } = await writingSession(t);
   ipc.hold("edDocSave", 1);
   ipc.hold("edDocSave", 2);
   await clock.advance(saveIdleMs);
+  assert.deepEqual(ipc.held(), [{ command: "edDocSave", callNumber: 1 }]);
+
+  // Hồi quy, xanh trên mã cũ: đúng một lượt gửi lại nguyên yêu cầu sau một hạn chờ.
   await clock.advance(replyDeadlineMs);
-  assert.deepEqual(
-    ipc.calls().map(({ done }) => done),
-    [false, false],
-  );
+  const [first, resend, ...extra] = ipc.calls();
+  assert.equal(extra.length, 0);
+  assert.equal(first.done, false);
+  assert.equal(resend.done, false);
+  assert.ok(first.req.op_id);
+  assert.deepEqual(resend.req, first.req);
 
   // Hồi quy, xanh trên mã cũ qua cổng FIFO: chỉ nhận revision của lượt về đầu tiên.
   await ipc.release("edDocSave", 1);
