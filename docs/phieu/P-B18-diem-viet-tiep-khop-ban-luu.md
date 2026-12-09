@@ -1,11 +1,11 @@
 # P-B18 · Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N3) · **Trạng thái** xong · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B18`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B18`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 1 (07/12) | 83–112 | 727 |
 | 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 2 (07/12) | 113–136 | 410 |
 | 4 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Người kiểm trên Windows (08/12) | 162–178 | 207 |
-| 5 | `app/src/lib/workspace/writing-session.ts` | toàn tệp | 1–420 | 2.418 |
+| 5 | `app/src/lib/workspace/writing-session.ts` | toàn tệp | 1–445 | 2.715 |
 | 6 | `app/src/lib/workspace/caret.ts` | toàn tệp | 1–58 | 383 |
 
 ## Mục tiêu
@@ -51,7 +51,7 @@ Không thuộc phiếu này: ngắt sau khi r6 lưu bền nhưng trước khi l�
 
 ## Phạm vi sửa
 
-`app/src/lib/workspace/`, `app/tests/`
+`app/src/lib/workspace/`, `app/tests/`; thêm `app/src/app/StudioPage.svelte` chỉ để báo vị trí khi chỉ đổi vùng chọn (chủ dự án mở 09/12, PR #106)
 
 ## Hợp đồng
 
@@ -68,17 +68,17 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ cho từng ô Bảng ca; chờ xác nhận
-- [ ] Viết ca đỏ: gõ giữa một đoạn sau lần lưu bền, ngắt trước nhịp lưu kế, mở lại
-- [ ] Sửa đường ghi điểm cho đúng bất biến 3, 6a
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ cho từng ô Bảng ca; chờ xác nhận
+- [x] Viết ca đỏ: gõ giữa một đoạn sau lần lưu bền, ngắt trước nhịp lưu kế, mở lại
+- [x] Sửa đường ghi điểm cho đúng bất biến 3, 6a
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: điểm Doc và điểm không gian sau mọi chuỗi gõ, lưu, ngắt luôn có `offset` không vượt đoạn trong revision đã lưu
-- [ ] Các ca B10-1 đến B10-10 và B13 vẫn đạt
-- [ ] **Người kiểm:** trên Windows sửa giữa một đoạn ở trên, End task `lilikan.exe` trước nhịp lưu, mở lại: con trỏ ở đúng chỗ đã lưu; SD-02 ghi `automatic.right_doc_right_position`
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: điểm Doc và điểm không gian sau mọi chuỗi gõ, lưu, ngắt luôn có `offset` không vượt đoạn trong revision đã lưu
+- [x] Các ca B10-1 đến B10-10 và B13 vẫn đạt
+- [ ] **Người kiểm:** trên Windows sửa giữa một đoạn ở trên, End task `lilikan.exe` trước nhịp lưu, mở lại: con trỏ ở đúng chỗ đã lưu; SD-02 ghi `automatic.right_doc_right_position` (chờ người kiểm)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -86,4 +86,22 @@ Không khôi phục vị trí cuộn (`scroll_ratio`).
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước bat-dau + 6/6 mục bước sua-gop-y + 6/6 mục phiếu + 1/1 mục ma-ts. Thêm ngoài mục lục: `workspace/autosave.ts`, `editor/create-editor.ts` (`report`), 09 "Mở tài liệu và Viết tiếp", móc lỗi/giữ lệnh của `bridge/sample-commands.ts` và ca B10-4, vì vị trí, nội dung và điểm ngắt nằm ở đó.
+- **Đã xong:** phiên chụp vị trí ở `change()`; lượt gửi, gửi lại và kết phiên dùng vị trí đó. Studio:
+  - `readCaret` đọc thẳng trạng thái editor (C1);
+  - gọi `moveCaret()` khi chỉ đổi vùng chọn và không đang soạn (giữ B10-1). Từ lúc cổng kết phiên bắt đầu, phiên bỏ qua `moveCaret` (C2); chốt lỗi thì nhận lại.
+- **Bất biến → bộ thử:**
+  - I1, vị trí đọc thẳng editor lúc giao nội dung: B18-1, B18-2, B18-3 và ca Node không IME.
+  - I2, dời con trỏ chỉ được nhận trước lúc chốt: Node "a click after the end gate…", ca kề "after a failed end…", "moving only the selection…", B18-4, B10-1.
+  - I3, điểm đã ghi bền ở mọi mốc ngắt: Node ba hàng Bảng ca (kho điểm bền, giữ lượt gửi lại thật, hàng Enter gõ trước mốc cột 1) và B18-5…7 (ngắt khi lượt gửi lại bị giữ, mở lại, SD-02).
+- **Đỏ trước khi sửa:**
+  - Mã `46438cb` cộng bộ thử `9cd0319`: Node 1 hỏng (C2: 3 thay vì 12); Playwright B18-3 (ID đoạn đã xóa) và B18-4 (3 thay vì 12).
+  - Ba hàng Node và B18-5…7 đỏ trên `writing-session.ts` của `main`: lượt gửi lại mang vị trí đi trước 5 ký tự.
+  - Sau sửa: Node 46/46, Playwright 135/135.
+- **Kiểm:** bộ đầy đủ ở `AGENTS.md` đều đạt. Playwright chạy bằng Chromium cài sẵn của máy (`executablePath`), vì `cdn.playwright.dev` bị chặn.
+- **Còn mở:** ca Người kiểm trên Windows, bằng cả bàn phím Tiếng Việt của Windows và Unikey/EVKey.
+- **Tiêu hao:** % hạn mức 5 giờ không đo được từ phiên; 4 phiên; ngữ cảnh cao nhất khoảng 150k.
+
+### Câu hỏi cho chủ dự án
+
+1. Kết phiên khi IME báo muộn, sau khi lượt chốt đã dựng: phần đó không được lưu (như trước), nên điểm lấy vị trí của revision bền. Không thêm cơ chế lưu phần báo muộn.
