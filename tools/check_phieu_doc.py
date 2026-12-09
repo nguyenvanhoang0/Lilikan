@@ -400,7 +400,10 @@ def gate(step: str, code: str, pr: str) -> int:
         else:
             passed.append(f"Hạng `{tier}`")
         scope = section_text(text, "## Phạm vi sửa")
-        if "UI/UX" in marks or any(path in scope for path in UI_PATHS):
+        # Phiếu chạm đường dẫn giao diện nhưng TL ghi "Không phải phiếu UI/UX" (chỉ đọc khóa chữ có sẵn,
+        # chỉ nối hành vi) thì tài khoản nào cũng nhận (phien-code.md §1, quyết định 09/12).
+        not_ui = "**Không phải phiếu UI/UX**" in text and "UI/UX" not in marks
+        if not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
             notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
         if "Cơ chế" in marks:
             missing = mechanism_gaps(text)
