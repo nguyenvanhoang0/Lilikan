@@ -42,6 +42,8 @@ Thiết kế: canvas A19 mục 3 (chốt 09/12). Dùng plugin single-instance c�
 | 5 | Không có tiến trình cũ, kho bị chương trình khác giữ | `vault.locked`, câu mới |
 | 6 | Bình thường; hai lần mở thứ hai cách nhau 200 ms | Vẫn một cửa sổ; không hộp nào |
 
+Ca bắt buộc (09/12, sau duyệt vòng 1 #113): tiến trình thứ hai thoát trước khi khởi động bộ ghi chẩn đoán; `diagnostics.sqlite3` không có dòng `diag_runs` của nó và dòng của tiến trình đầu vẫn `outcome` trống. Khi P-B17 gộp, bỏ dòng ngoài miền "hai tiến trình Lilikan chạy chồng lấn" ở P-C10.
+
 ## Phạm vi sửa
 
 `src-tauri/`, `app/src/app/`, `app/src/lib/i18n/vi.json` (khóa `loi.vault.locked` và khóa của hộp kẹt), `app/tests/`

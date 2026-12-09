@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, TransactionBehavior, params};
 use uuid::Uuid;
 
-use super::{Event, ReadyMark, ResumeSample, RunStart, millis};
+use super::{Event, ReadyMark, ResumeSample, RunOutcome, RunStart, millis};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
 
@@ -81,7 +81,15 @@ pub(super) fn record(
         None,
     )?;
     let run = Uuid::new_v4();
-    conn.execute(
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    // Chốt các phiên cũ trước khi tạo dòng phiên mới, cùng một giao dịch để lần mở sau thử lại khi bị ngắt.
+    tx.execute(
+        "UPDATE diag_runs SET outcome = ?1 WHERE outcome IS NULL",
+        [RunOutcome::Unknown.code()],
+    )?;
+    #[cfg(test)]
+    super::recovery_tests::hold_backfill_before_commit(directory, &tx);
+    tx.execute(
         "INSERT INTO diag_runs (run_id, run_kind, app_version, platform, started_utc_ms)
          VALUES (?1, ?2, ?3, ?4, ?5)",
         params![
@@ -92,6 +100,7 @@ pub(super) fn record(
             started.utc_ms
         ],
     )?;
+    tx.commit()?;
 
     let mut saved_missing = false;
     while let Some(first) = first.take().or_else(|| receiver.recv().ok()) {

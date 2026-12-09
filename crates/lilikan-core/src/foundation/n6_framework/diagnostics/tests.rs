@@ -23,7 +23,7 @@ impl Drop for TempDir {
     }
 }
 
-fn recorder(directory: &Path) -> Recorder {
+pub(super) fn recorder(directory: &Path) -> Recorder {
     Recorder::open(
         directory,
         Instant::now(),
@@ -46,7 +46,7 @@ fn submit(recorder: &Recorder, id: OpId, observation: DiagObservation) {
     );
 }
 
-fn database(directory: &TempDir) -> Connection {
+pub(super) fn database(directory: &TempDir) -> Connection {
     Connection::open(directory.0.join("diagnostics.sqlite3")).unwrap()
 }
 

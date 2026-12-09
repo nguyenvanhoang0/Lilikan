@@ -1,0 +1,327 @@
+//! Nghiệm thu P-C10 bằng tiến trình con và tệp SQLite thật.
+
+use std::fs;
+use std::io;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::time::Duration;
+
+use rusqlite::{Connection, OpenFlags};
+
+use super::tests::{TempDir, database, recorder};
+use super::*;
+
+const CHILD_DIR: &str = "LILIKAN_TEST_DIAGNOSTICS_DIR";
+const CHILD_STAGE: &str = "LILIKAN_TEST_DIAGNOSTICS_STAGE";
+const SIGNAL_FILE: &str = "diagnostics-test-stage";
+
+// Tín hiệu đến từ điều kiện đã kiểm, nhịp thăm dò chỉ giới hạn thời gian chờ bộ thử.
+fn wait_for<T>(mut probe: impl FnMut() -> Option<T>) -> T {
+    let start = Instant::now();
+    loop {
+        if let Some(result) = probe() {
+            return result;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(10),
+            "child stage timed out"
+        );
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
+fn opened_runs(directory: &Path, writing: bool) -> rusqlite::Result<i64> {
+    let conn = Connection::open_with_flags(
+        directory.join("diagnostics.sqlite3"),
+        OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )?;
+    let sql = if writing {
+        "SELECT count(*) FROM diag_runs WHERE ready_ms IS NOT NULL"
+    } else {
+        "SELECT count(*) FROM diag_runs"
+    };
+    conn.query_row(sql, [], |row| row.get(0))
+}
+
+#[test]
+#[ignore = "entry point for the subprocess in the recovery tests"]
+fn recorder_child() {
+    let Some(directory) = std::env::var_os(CHILD_DIR).map(PathBuf::from) else {
+        return;
+    };
+    let stage = std::env::var(CHILD_STAGE).unwrap();
+    let writing = stage == "writing";
+    let before = opened_runs(&directory, writing).unwrap_or(0);
+    let recorder = Recorder::start(
+        &directory,
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::new(8).unwrap(),
+    )
+    .unwrap();
+    if writing {
+        assert!(
+            recorder
+                .cfg_diag_mark(CfgDiagMarkReq {
+                    op_id: OpId::new(),
+                    observation: DiagObservation::Ready {
+                        mark: ReadyMark::ResumeEditable,
+                    },
+                })
+                .unwrap()
+                .accepted
+        );
+    }
+    wait_for(|| (opened_runs(&directory, writing).ok()? > before).then_some(()));
+    // Nhánh mở kho giữ phản hồi qua stdin. Bộ ghi đã commit dòng phiên trước khi kho sẵn sàng.
+    let reached = if stage == "backfill" {
+        "opened"
+    } else {
+        &stage
+    };
+    fs::write(directory.join(SIGNAL_FILE), reached).unwrap();
+    io::stdin().read_line(&mut String::new()).unwrap();
+    recorder.shutdown();
+}
+
+pub(super) fn hold_backfill_before_commit(directory: &Path, conn: &Connection) {
+    if std::env::var(CHILD_STAGE).as_deref() != Ok("backfill") {
+        return;
+    }
+    let staged: i64 = conn
+        .query_row("SELECT count(*) FROM diag_outcome_updates", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(staged, 1);
+    fs::write(directory.join(SIGNAL_FILE), "after_update").unwrap();
+    // Luồng vẫn giữ giao dịch cho tới khi tiến trình cha ngắt tiến trình con.
+    loop {
+        thread::park();
+    }
+}
+
+struct RunningChild(Child);
+
+impl Drop for RunningChild {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn interrupt(directory: &TempDir, stage: &str, before_kill: impl FnOnce()) -> String {
+    let module = module_path!().split_once("::").unwrap().1;
+    let signal = directory.0.join(SIGNAL_FILE);
+    if signal.exists() {
+        fs::remove_file(&signal).unwrap();
+    }
+    let mut child = RunningChild(
+        Command::new(std::env::current_exe().unwrap())
+            .args(["--ignored", "--exact", &format!("{module}::recorder_child")])
+            .env(CHILD_DIR, &directory.0)
+            .env(CHILD_STAGE, stage)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    let reached = wait_for(|| {
+        assert!(
+            child.0.try_wait().unwrap().is_none(),
+            "child exited before its signal"
+        );
+        fs::read_to_string(&signal)
+            .ok()
+            .filter(|value| !value.is_empty())
+    });
+    before_kill();
+    child.0.kill().unwrap();
+    assert!(!child.0.wait().unwrap().success());
+    reached
+}
+
+fn runs(directory: &TempDir) -> Vec<(String, Option<String>)> {
+    let conn = database(directory);
+    conn.prepare("SELECT hex(run_id), outcome FROM diag_runs ORDER BY rowid")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+fn track_outcome_updates(directory: &TempDir) {
+    database(directory)
+        .execute_batch(
+            "CREATE TABLE diag_outcome_updates (run_id BLOB NOT NULL);
+             CREATE TRIGGER track_diag_outcome AFTER UPDATE OF outcome ON diag_runs
+             BEGIN
+                 INSERT INTO diag_outcome_updates (run_id) VALUES (NEW.run_id);
+             END;",
+        )
+        .unwrap();
+}
+
+fn updates(directory: &TempDir, id: &str) -> i64 {
+    database(directory)
+        .query_row(
+            "SELECT count(*) FROM diag_outcome_updates WHERE hex(run_id) = ?1",
+            [id],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+#[test]
+fn reopening_keeps_clean_outcome() {
+    // Nghiệm thu P-C10: hồi quy, xanh trên mã cũ.
+    let dir = TempDir::new();
+    let first = recorder(&dir.0);
+    first.finish(RunOutcome::Clean);
+    first.shutdown();
+    track_outcome_updates(&dir);
+    let clean = runs(&dir).pop().unwrap();
+    assert_eq!(clean.1.as_deref(), Some("clean"));
+
+    recorder(&dir.0).shutdown();
+    let reopened = runs(&dir);
+    assert_eq!(reopened[0], clean);
+    assert_eq!(reopened[1].1, None);
+    assert_eq!(updates(&dir, &clean.0), 0);
+}
+
+#[test]
+fn closing_run_replaces_its_own_backfilled_outcome() {
+    // Nghiệm thu P-C10: hồi quy cho kết cục của chính phiên A khi hai tiến trình chồng lấn.
+    let dir = TempDir::new();
+    let first = recorder(&dir.0);
+    wait_for(|| (opened_runs(&dir.0, false).ok()? == 1).then_some(()));
+    let original = runs(&dir).pop().unwrap();
+    assert_eq!(original.1, None);
+
+    let reached = interrupt(&dir, "opening", || {
+        let before_close = runs(&dir);
+        assert_eq!(before_close.len(), 2);
+        assert_eq!(
+            before_close[0],
+            (original.0.clone(), Some("unknown".into()))
+        );
+        assert_eq!(before_close[1].1, None);
+
+        first.finish(RunOutcome::Clean);
+        first.shutdown();
+        let after_close = runs(&dir);
+        assert_eq!(after_close.len(), 2);
+        assert_eq!(after_close[0], (original.0, Some("clean".into())));
+        assert_eq!(after_close[1], before_close[1]);
+    });
+    assert_eq!(reached, "opening");
+}
+
+#[test]
+fn reopening_records_unknown_after_interruption_while_writing() {
+    // Nghiệm thu P-C10: End task sau khi Doc đã sẵn sàng sửa.
+    let dir = TempDir::new();
+    assert_eq!(interrupt(&dir, "writing", || {}), "writing");
+    assert_interrupted_run_recovered(&dir);
+}
+
+#[test]
+fn reopening_records_unknown_after_interruption_while_opening_vault() {
+    // Nghiệm thu P-C10: tiến trình chết sau khi dòng phiên bền, trong khi lượt mở kho còn chờ.
+    let dir = TempDir::new();
+    assert_eq!(interrupt(&dir, "opening", || {}), "opening");
+    assert_interrupted_run_recovered(&dir);
+}
+
+fn assert_interrupted_run_recovered(dir: &TempDir) {
+    let interrupted = runs(dir).pop().unwrap();
+    assert_eq!(interrupted.1, None);
+    recorder(&dir.0).shutdown();
+    let reopened = runs(dir);
+    assert_eq!(reopened[0], (interrupted.0, Some("unknown".into())));
+    assert_eq!(reopened[1].1, None);
+}
+
+#[test]
+fn reopening_twice_recovers_each_interrupted_run_once() {
+    // Nghiệm thu P-C10: lần thứ hai chỉ bù phiên 1, lần thứ ba chỉ bù phiên 2.
+    let dir = TempDir::new();
+    assert_eq!(interrupt(&dir, "writing", || {}), "writing");
+    let first = runs(&dir).pop().unwrap();
+    assert_eq!(first.1, None);
+    track_outcome_updates(&dir);
+
+    let mut second = String::new();
+    assert_eq!(
+        interrupt(&dir, "opening", || {
+            let before_kill = runs(&dir);
+            assert_eq!(before_kill.len(), 2);
+            assert_eq!(before_kill[0], (first.0.clone(), Some("unknown".into())));
+            assert_eq!(before_kill[1].1, None);
+            second.clone_from(&before_kill[1].0);
+            assert_ne!(second, first.0);
+        }),
+        "opening"
+    );
+    recorder(&dir.0).shutdown();
+    let third = runs(&dir);
+    assert_eq!(third[0], (first.0.clone(), Some("unknown".into())));
+    assert_eq!(third[1], (second.clone(), Some("unknown".into())));
+    assert_eq!(third[2].1, None);
+    assert_eq!(updates(&dir, &first.0), 1);
+    assert_eq!(updates(&dir, &second), 1);
+}
+
+#[test]
+fn reopening_retries_rolled_back_outcomes_without_duplicate_updates() {
+    // Nghiệm thu P-C10: ngắt trong giao dịch ghi bù, trước khi commit.
+    let dir = TempDir::new();
+    recorder(&dir.0).shutdown();
+    let old = runs(&dir).pop().unwrap();
+    track_outcome_updates(&dir);
+    let reached = interrupt(&dir, "backfill", || {});
+    assert_eq!(runs(&dir)[0], old);
+    assert_eq!(old.1, None);
+    assert_eq!(updates(&dir, &old.0), 0);
+
+    recorder(&dir.0).shutdown();
+    recorder(&dir.0).shutdown();
+    let recovered = runs(&dir)[0].1.clone();
+    assert_eq!(
+        (
+            reached.as_str(),
+            recovered.as_deref(),
+            updates(&dir, &old.0)
+        ),
+        ("after_update", Some("unknown"), 1)
+    );
+}
+
+#[test]
+fn reopening_recovers_all_unfinished_rows_from_existing_database() {
+    // Ca kề P-C10: dữ liệu viết bằng bản cũ có thể còn nhiều dòng NULL cùng lúc.
+    let dir = TempDir::new();
+    recorder(&dir.0).shutdown();
+    database(&dir)
+        .execute(
+            "INSERT INTO diag_runs (run_id, run_kind, app_version, platform, started_utc_ms)
+             SELECT ?1, run_kind, app_version, platform, started_utc_ms FROM diag_runs",
+            [uuid::Uuid::new_v4().as_bytes()],
+        )
+        .unwrap();
+    let old = runs(&dir);
+    assert_eq!(old.len(), 2);
+    assert!(old.iter().all(|(_, outcome)| outcome.is_none()));
+
+    recorder(&dir.0).shutdown();
+    let reopened = runs(&dir);
+    for ((old_id, _), (id, outcome)) in old.iter().zip(&reopened) {
+        assert_eq!(id, old_id);
+        assert_eq!(outcome.as_deref(), Some("unknown"));
+    }
+    assert_eq!(reopened[2].1, None);
+}
