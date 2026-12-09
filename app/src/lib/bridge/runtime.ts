@@ -56,3 +56,22 @@ export async function destroyWindow(): Promise<void> {
     });
   }
 }
+
+// Điều khiển cửa sổ cho dải khung riêng (P-B23, A19 mục 1). Đóng gọi `close()` nên adapter nhận CloseRequested
+// như Alt+F4: cùng hạn "đã nhận" của P-B16 và cùng cổng kết phiên.
+export const nativeWindow = {
+  minimize: () => getCurrentWindow().minimize(),
+  toggleMaximize: () => getCurrentWindow().toggleMaximize(),
+  close: () => getCurrentWindow().close(),
+  setTitle: (title: string) => getCurrentWindow().setTitle(title),
+  // Báo trạng thái phóng to lúc đầu và sau mỗi lần đổi cỡ (Win+↑, kéo lên mép trên, nhấp đúp). Trả hàm gỡ.
+  async watchMaximized(
+    onChange: (maximized: boolean) => void,
+  ): Promise<() => void> {
+    const current = getCurrentWindow();
+    const report = () => current.isMaximized().then(onChange, () => undefined);
+    const unlisten = await current.onResized(() => void report());
+    await report();
+    return unlisten;
+  },
+};

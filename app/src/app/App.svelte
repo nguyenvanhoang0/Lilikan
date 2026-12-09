@@ -41,15 +41,19 @@
     type Route,
   } from "./router";
   import StudioPage from "./StudioPage.svelte";
+  import TitleBar from "./TitleBar.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
+  import type { WindowFrame } from "./window-frame";
 
   interface Props {
     commands: WritingCommands;
     // `location.hash` lúc mở app; sau đó tuyến đổi theo sự kiện hashchange.
     initialHash: string;
+    // Ba nút và tiêu đề của dải khung riêng (P-B23).
+    frame: WindowFrame;
   }
 
-  let { commands, initialHash }: Props = $props();
+  let { commands, initialHash, frame }: Props = $props();
 
   const shelfAdapter = libraryAdapter(untrack(() => commands));
   let shelfLoad = 0;
@@ -92,10 +96,19 @@
   let shelfReturn = $state<ShelfReturn | null>(null);
 
   const libraryHref = routeHref({ page: "library" });
+  // Vỏ có thanh điều hướng: kho đã mở và không ở trang thử lệnh.
+  const inShell = $derived(route.page !== "vault_status" && phase === "ready");
   const inLibrary = $derived(
     route.page === "library" ||
       route.page === "story" ||
       route.page === "volume",
+  );
+  // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2). Vỏ chưa đọc tên Truyện, Quyển, Chương nên chỉ
+  // ghi được Thư viện; trang khác ghi tên ứng dụng (câu hỏi ở Bàn giao P-B23).
+  const place = $derived(
+    inShell && inLibrary
+      ? [t("shell.nav.library")]
+      : [t("shell.frame.app_name")],
   );
 
   function storyHref(storyId: StoryId): string {
@@ -233,103 +246,137 @@
 
 <svelte:window onhashchange={followHash} />
 
-{#if route.page === "vault_status"}
-  <VaultStatusPage />
-{:else if phase === "opening"}
-  <main class="gate"><LoadingState /></main>
-{:else if phase === "resume_failed"}
-  <!-- Đọc lại không phụ thuộc cờ `retry` (cờ đó dành cho gửi lại mutation): đọc điểm không phải mutation. -->
-  <main class="gate">
-    <ErrorState error={startError} />
-    <div>
-      <Button
-        variant="primary"
-        label={t("shell.startup.read_again")}
-        onclick={() => void resumeAtStartup()}
-      />
-    </div>
-  </main>
-{:else if phase === "closed" || phase === "failed"}
-  <main class="gate">
-    <h1>{t("shell.startup.closed_title")}</h1>
-    {#if startError !== null}
-      <ErrorState error={startError} />
-    {:else}
-      <p>{t("shell.startup.closed_description")}</p>
-    {/if}
-    <div>
-      <Button
-        variant="primary"
-        label={t("shell.startup.open_vault")}
-        onclick={() => void start()}
-      />
-    </div>
-  </main>
+{#if !inShell}
+  <div class="window">
+    <TitleBar {frame} {place} railOnLeft={false} />
+    {@render gate()}
+  </div>
 {:else}
   <div class="shell">
+    <TitleBar {frame} {place} railOnLeft={true} />
     <div class="rail-slot">
       <Navbar {inLibrary} {libraryHref} />
     </div>
     <main class="content">
-      {#if route.page === "library"}
-        <LibraryPage
-          {library}
-          bind:page={shelfPage}
-          bind:pageSize={shelfPageSize}
-          bind:returnTo={shelfReturn}
-          {storyHref}
-          {openStory}
-          onready={libraryReady}
-        />
-      {:else if route.page === "story"}
-        {@const storyId = route.storyId}
-        <StoryPage
-          {library}
-          {storyId}
-          {libraryHref}
-          volumeHref={volumeHrefIn(storyId)}
-          {docHref}
-          {openDoc}
-        />
-      {:else if route.page === "volume"}
-        <VolumePage
-          {library}
-          storyId={route.storyId}
-          volumeId={route.volumeId}
-          storyHref={storyHref(route.storyId)}
-          {docHref}
-        />
-      {:else if route.page === "studio"}
-        {#key routeVersion}
-          <StudioPage
-            {commands}
-            target={route.target}
-            resume={startupResume}
-            {libraryHref}
-          />
-        {/key}
-      {:else}
-        <h1>{t("shell.not_found.title")}</h1>
-        <p>{t("shell.not_found.description")}</p>
-        <a href={libraryHref}>{t("shell.not_found.back")}</a>
-      {/if}
+      {@render page()}
     </main>
   </div>
 {/if}
 
+{#snippet gate()}
+  {#if route.page === "vault_status"}
+    <VaultStatusPage />
+  {:else if phase === "opening"}
+    <main class="gate"><LoadingState /></main>
+  {:else if phase === "resume_failed"}
+    <!-- Đọc lại không phụ thuộc cờ `retry` (cờ đó dành cho gửi lại mutation): đọc điểm không phải mutation. -->
+    <main class="gate">
+      <ErrorState error={startError} />
+      <div>
+        <Button
+          variant="primary"
+          label={t("shell.startup.read_again")}
+          onclick={() => void resumeAtStartup()}
+        />
+      </div>
+    </main>
+  {:else if phase === "closed" || phase === "failed"}
+    <main class="gate">
+      <h1>{t("shell.startup.closed_title")}</h1>
+      {#if startError !== null}
+        <ErrorState error={startError} />
+      {:else}
+        <p>{t("shell.startup.closed_description")}</p>
+      {/if}
+      <div>
+        <Button
+          variant="primary"
+          label={t("shell.startup.open_vault")}
+          onclick={() => void start()}
+        />
+      </div>
+    </main>
+  {/if}
+{/snippet}
+
+{#snippet page()}
+  {#if route.page === "library"}
+    <LibraryPage
+      {library}
+      bind:page={shelfPage}
+      bind:pageSize={shelfPageSize}
+      bind:returnTo={shelfReturn}
+      {storyHref}
+      {openStory}
+      onready={libraryReady}
+    />
+  {:else if route.page === "story"}
+    {@const storyId = route.storyId}
+    <StoryPage
+      {library}
+      {storyId}
+      {libraryHref}
+      volumeHref={volumeHrefIn(storyId)}
+      {docHref}
+      {openDoc}
+    />
+  {:else if route.page === "volume"}
+    <VolumePage
+      {library}
+      storyId={route.storyId}
+      volumeId={route.volumeId}
+      storyHref={storyHref(route.storyId)}
+      {docHref}
+    />
+  {:else if route.page === "studio"}
+    {#key routeVersion}
+      <StudioPage
+        {commands}
+        target={route.target}
+        resume={startupResume}
+        {libraryHref}
+      />
+    {/key}
+  {:else}
+    <h1>{t("shell.not_found.title")}</h1>
+    <p>{t("shell.not_found.description")}</p>
+    <a href={libraryHref}>{t("shell.not_found.back")}</a>
+  {/if}
+{/snippet}
+
 <style>
+  /* Cửa sổ không khung: dải và thanh điều hướng chạm mép cửa sổ, nút Đóng chạm góc trên phải (A19 mục 1,
+     Quy tắc · Mép màn hình). */
+  :global(body) {
+    margin: 0;
+  }
+
+  /* Dải khung 36 px (A19 mục 1) đứng trên cùng; trang cuộn dưới dải. 36 = 32 + 4. */
+  .window,
+  .shell {
+    --frame-height: calc(var(--space-6) + var(--space-1));
+  }
+
+  .window > :global(.frame),
+  .shell > :global(.frame) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+
   .shell {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     min-block-size: 100vh;
     background: var(--color-bg);
   }
 
-  /* Thanh điều hướng đứng yên khi cuộn trang, Cài đặt luôn ở đáy cửa sổ (A1.1 §2). */
+  /* Thanh điều hướng đứng yên khi cuộn trang, Cài đặt luôn ở đáy cửa sổ (A1.1 §2); nằm ngay dưới dải khung. */
   .rail-slot {
     position: sticky;
-    inset-block-start: 0;
-    block-size: 100vh;
+    inset-block-start: var(--frame-height);
+    block-size: calc(100vh - var(--frame-height));
   }
 
   .gate {
@@ -337,7 +384,7 @@
     flex-direction: column;
     gap: var(--space-4);
     box-sizing: border-box;
-    min-block-size: 100vh;
+    min-block-size: calc(100vh - var(--frame-height));
     padding: var(--space-6);
     font-family: var(--font-ui);
     color: var(--color-text);
@@ -367,7 +414,7 @@
       flex-direction: column;
       gap: var(--space-4);
       box-sizing: border-box;
-      min-block-size: 100vh;
+      min-block-size: calc(100vh - var(--frame-height));
       padding: var(--space-6);
       font-family: var(--font-ui);
       color: var(--color-text);

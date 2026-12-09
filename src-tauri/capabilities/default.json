@@ -1,7 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Cửa sổ chính: sự kiện đóng cửa sổ để chốt phần đang sửa trước khi thoát (P-B05).",
+  "description": "Cửa sổ chính: sự kiện đóng cửa sổ để chốt phần đang sửa trước khi thoát (P-B05); ba nút, vùng kéo và tiêu đề của dải khung riêng (P-B23).",
   "windows": ["main"],
-  "permissions": ["core:default", "core:window:allow-destroy"]
+  "permissions": [
+    "core:default",
+    "core:window:allow-destroy",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close",
+    "core:window:allow-set-title"
+  ]
 }

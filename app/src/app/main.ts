@@ -13,6 +13,8 @@ import {
 } from "../lib/bridge/sample-commands";
 import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
+import { trackClose } from "./window-close";
+import { windowFrame } from "./window-frame";
 
 const target = document.getElementById("app");
 if (!target) throw new Error("Missing application mount point.");
@@ -43,9 +45,12 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   const commands = desktop
     ? TAURI_COMMANDS
     : sampleCommands(sessionStorage, sampleOptionsFor(location.search));
+  // Mọi đường đóng (Alt+F4, nút Đóng của dải khung, thanh tác vụ) chờ cùng cổng kết phiên; dải khung báo khi
+  // cổng chạy lâu (P-B23).
+  const closeWindow = trackClose(requestWindowClose);
   if (desktop) {
     // Đóng cửa sổ đi qua cổng kết phiên; lưu lỗi thì cửa sổ ở lại (B05-R2, 17 §5.2).
-    void onWindowCloseRequested(requestWindowClose);
+    void onWindowCloseRequested(closeWindow);
   } else if (import.meta.env.DEV) {
     // Chỉ khi chạy dev trên trình duyệt: bộ thử gọi đường đóng cửa sổ như sự kiện `onCloseRequested` (trình duyệt
     // không có cửa sổ để hủy), qua móc `lilikanSample` của bộ lệnh mẫu.
@@ -54,12 +59,16 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
         lilikanSample?: { requestClose?: () => Promise<boolean> };
       }
     ).lilikanSample;
-    if (hook) hook.requestClose = requestWindowClose;
+    if (hook) hook.requestClose = closeWindow;
   }
 
   mount(App, {
     target,
-    props: { commands, initialHash: location.hash },
+    props: {
+      commands,
+      initialHash: location.hash,
+      frame: windowFrame(closeWindow),
+    },
   });
 }
 
