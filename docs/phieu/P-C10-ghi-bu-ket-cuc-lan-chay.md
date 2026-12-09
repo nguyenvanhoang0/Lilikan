@@ -1,6 +1,6 @@
 # P-C10 · Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N8) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N8) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-C05](P-C05-bo-ghi-chan-doan.md), [P-A10](P-A10-tach-kho-theo-may.md) · **Mở khóa** —
 
 ## Mục lục đọc
