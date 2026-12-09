@@ -1,6 +1,6 @@
 # P-B20 · Thư viện và trang Truyện theo canvas 09/12
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục lục đọc
