@@ -25,6 +25,42 @@ struct IncidentText {
     logs: String,
 }
 
+#[derive(Deserialize)]
+struct UnresponsiveText {
+    #[serde(rename = "incident.ui_not_responding.title")]
+    title: String,
+    #[serde(rename = "incident.ui_not_responding.body")]
+    body: String,
+    #[serde(rename = "incident.ui_not_responding.wait")]
+    wait: String,
+    #[serde(rename = "incident.ui_not_responding.reload")]
+    reload: String,
+}
+
+pub(super) fn show_unresponsive(on_choice: impl FnOnce(bool) + Send + 'static) {
+    thread::spawn(move || {
+        let Ok(text) = serde_json::from_str::<UnresponsiveText>(VI) else {
+            on_choice(false);
+            return;
+        };
+        // TaskDialog lấy nút đầu tiên làm mặc định. Đóng hộp cũng tương đương Đợi thêm.
+        let result = MessageDialog::new()
+            .set_title(&text.title)
+            .set_description(&text.body)
+            .set_level(MessageLevel::Warning)
+            .set_buttons(MessageButtons::OkCancelCustom(
+                text.wait,
+                text.reload.clone(),
+            ))
+            .show();
+        on_choice(matches!(result, MessageDialogResult::Custom(button) if button == text.reload));
+    });
+}
+
+pub(super) fn reload_page<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    window.reload()
+}
+
 pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
         listen_to(&window);
@@ -56,7 +92,7 @@ fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
                 let result = if matches!(action, Action::Recreate(_)) {
                     window.destroy()
                 } else {
-                    window.reload()
+                    reload_page(&window)
                 };
                 if result.is_err() {
                     replacement_failed(app);

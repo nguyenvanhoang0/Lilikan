@@ -9,6 +9,9 @@
   });
   const emit = (event, payload) => invoke("plugin:event|emit", { event, payload });
   const mark = (name) => emit("b17-test://checkpoint", name);
+  const call = (command, req) => invoke(command, { req });
+  const op = () => crypto.randomUUID();
+  let sessionEnd = null;
   window.addEventListener("unhandledrejection", ({ reason }) => {
     void emit("b17-test://error", String(reason?.message ?? reason));
   });
@@ -22,22 +25,41 @@
   });
   await listen("lilikan://close-requested", async ({ payload: id }) => {
     await emit("lilikan://close-acknowledged", id);
-    await new Promise((resolve) => {
+    const saved = sessionEnd && call("ed_doc_save", sessionEnd);
+    const release = new Promise((resolve) => {
       window.releaseSessionEnd = resolve;
       void mark("session-end-pending");
     });
+    await Promise.all([saved, release]);
     await emit("lilikan://close-finished", { id, discard: false });
   });
 
-  const opened = await invoke("vault_open", { req: { op_id: crypto.randomUUID(), vault_folder: null } })
+  const opened = await call("vault_open", { op_id: op(), vault_folder: null })
     .catch(({ code }) => code);
-  await invoke("cfg_diag_mark", {
-    req: { op_id: crypto.randomUUID(), observation: { kind: "ready", mark: "first_window" } },
+  await call("cfg_diag_mark", {
+    op_id: op(), observation: { kind: "ready", mark: "first_window" },
   });
   const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
   sessionStorage.setItem("b17-page", String(page));
-  const { reloaded } = await invoke("cfg_incident_get", { req: {} });
+  const { reloaded } = await call("cfg_incident_get", {});
   await mark(`page-${page}-reloaded-${reloaded}`);
-  if (opened?.status === "opened" || opened === "vault.locked") await mark("ready");
+  if (opened?.status === "opened" && window.testMode === "closing") {
+    const { story_id } = await call("lib_story_create", { op_id: op() });
+    const { context_id } = await call("lib_story_get", { story_id });
+    const { doc_id } = await call("lib_chapter_create", {
+      story_id, context_id, volume_id: null, op_id: op(),
+    });
+    const pane = { pane_id: "main", context_id, doc_id };
+    const { revision_id, content } = await call("ed_doc_open", {
+      ...pane, is_main_pane: true, workspace_key: null,
+    });
+    content.content[0].content = [{ type: "text", text: "B17 session_end" }];
+    sessionEnd = { ...pane, content, op_id: op(), expected_rev: revision_id, save_kind: "session_end" };
+  }
+  if (opened?.status === "opened") await mark("ready");
+  else if (opened === "vault.locked") {
+    await mark("vault-locked");
+    await mark("ready");
+  }
   else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
 </script>
