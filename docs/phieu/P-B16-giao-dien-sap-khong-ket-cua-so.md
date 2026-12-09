@@ -18,7 +18,7 @@
 | 7 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
 | 8 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B16 · Giao diện sập không làm kẹt cửa sổ | 64–118 | 713 |
 | 9 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | Tham số, chữ và quyết định cần chốt | 173–188 | 305 |
-| 10 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | toàn tệp | 1–63 | 1.297 |
+| 10 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | toàn tệp | 1–64 | 1.352 |
 
 ## Mục tiêu
 
@@ -56,10 +56,11 @@ Giả lập giao diện không trả lời bằng cách giữ tin "đã nhận" 
 | 7 | Sập khi có lượt lưu đang gửi (r8), r7 bền | Trang mới mở r7; nhật ký lệnh không có `ed_doc_save` của r8 từ trang mới |
 | 8 | Lần mở sau ca 2 | `cfg_incident_get` trả kết cục trước `forced_close` |
 | 9 | WebView2 đã sập, Alt+F4 trước khi tải lại xong | Như ca 2 |
+| 10 | Như ca 2, hàng đợi chẩn đoán đầy, bộ ghi không xác nhận | 3.000 ms ẩn cửa sổ; thoát ở 3.500 ms (sau `cho_ghi_ket_cuc_toi_da`); lần mở sau kết cục trước là `unknown` (ghi bù P-C10), kho mở được |
 
 ## Phạm vi sửa
 
-`src-tauri/src/`, `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/tests/`; hàm đọc kết cục lần chạy trước trong `crates/lilikan-core/src/foundation/n6_framework/diagnostics/` (chỉ đọc, sau P-C10). Chữ hộp sự cố gốc: khóa `incident.ui_crash_repeated.*` TL đã thêm vào `app/src/lib/i18n/vi.json` (09/12); adapter đọc chữ từ tệp này, không viết chuỗi trong Rust, không sửa tệp này. Tham số đã có trong `[cua_so]`.
+`src-tauri/src/`, `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/tests/`; trong `crates/lilikan-core/src/foundation/n6_framework/diagnostics/`: hàm đọc kết cục lần chạy trước và đường kết thúc có chờ xác nhận trong hạn (quyết định 09/12); tệp sinh trong `app/src/lib/types/gen/`, `app/src/lib/bridge/gen/`. Chữ hộp sự cố gốc: khóa `incident.ui_crash_repeated.*` TL đã thêm vào `app/src/lib/i18n/vi.json` (09/12); adapter đọc chữ từ tệp này, không viết chuỗi trong Rust, không sửa tệp này. Tham số đã có trong `[cua_so]`.
 
 ## Hợp đồng
 
@@ -79,6 +80,8 @@ Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorde
 - **Không phải phiếu UI/UX** (quyết định 09/12): chữ của hộp thoại TL đã thêm sẵn vào `vi.json` (khóa `incident.ui_crash_repeated.*`, chép đúng A19); phiếu chỉ đọc khóa, không đổi chữ, không vẽ màn. Tài khoản nào cũng nhận.
 
 - Hạn chờ: `[cua_so] xac_nhan_dong_toi_da` = 3.000 ms, là hạn "đã nhận" (bất biến 1, 2).
+- **Ghi kết cục khi thoát dự phòng hoặc sau sập (duyệt kế hoạch #119, 09/12): cố ghi trong hạn, quá hạn thì thôi.** Đường thoát `forced_close` và `crash` gửi kết cục rồi chờ bộ ghi chẩn đoán xác nhận đã ghi bền tối đa `[chan_doan] cho_ghi_ket_cuc_toi_da` (500 ms); quá hạn hoặc hàng đợi đầy thì thoát, không chờ thêm. Kết cục bị bỏ không mất dữ liệu của tác giả: lần mở sau P-C10 ghi bù `unknown`. Ví dụ: hàng trống, xác nhận sau 20 ms → `forced_close`, thoát ở khoảng 3.020 ms; hàng đầy → thoát ở 3.500 ms, lần sau `unknown` (ca 10). Đường đóng thường (`clean`) giữ nguyên như P-C10.
+- **Tệp sinh:** kiểu TS do `cargo test` sinh cho `cfg_incident_get` (`app/src/lib/types/gen/`, `app/src/lib/bridge/gen/`) commit cùng PR, không tính là ngoài phạm vi ([phien-code.md](../quy-trinh/phien-code.md) §4).
 - Tự tải lại ngay, không hỏi; tối đa `[cua_so] tai_lai_giao_dien_toi_da` = 2 lần mỗi tiến trình; lần thứ 3 mở thông báo sự cố.
 - Màn tác giả thấy (A19 hình 2a–2d, cửa sổ sự cố WebView riêng) tách sang [P-B21](P-B21-man-su-co-theo-a19.md). Phiếu này chỉ làm hộp thoại Windows dự phòng cho lần sập thứ 3, đủ để thoát.
 - Chữ "Đang lưu trước khi đóng…" nằm trên dải khung riêng: thuộc [P-B23](P-B23-khung-cua-so-rieng.md).
