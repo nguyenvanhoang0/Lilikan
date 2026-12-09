@@ -11,7 +11,17 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 ## Đợt hiện tại
 
 - **Đợt đầu (bước 0–4)**: xong 08/12, 39 phiếu. Nghiệm thu người kiểm P-B10 trên Windows đạt.
-- **Đợt 2 (bước 5–6, tới ứng viên beta)**: chưa viết phiếu. Viết theo [phieu-viec.md](../quy-trinh/phieu-viec.md), gồm dấu Cơ chế và UI/UX. Hai phiếu hạ tầng P-A14 và P-B19 đi đầu.
+- **Đợt 2 (bước 5–6, tới ứng viên beta)**: kế hoạch chốt 09/12, chia bốn chặng; phiếu chưa viết ghi "dự kiến" (mã có thể đổi khi viết). Hạ tầng thử P-A14, P-B19 đã xong. Tài khoản Claude (mở được canvas) có hạn mức, nên mỗi chặng chỉ 1–2 phiếu UI/UX; phiếu UI/UX chỉ làm phần hình, nối dây và duyệt mã do tài khoản khác ([phieu-viec.md](../quy-trinh/phieu-viec.md), Phiếu UI/UX).
+
+| Chặng | Tài khoản khác (Cơ chế, lõi, adapter, mẫu) | Tài khoản Claude (UI/UX, phần hình) |
+|---|---|---|
+| 2a | P-B16 giao diện sập · A15 chụp bộ tệp (hợp đồng bộ tệp) · C11 cập nhật FTS5 sau ghi · D03 mẫu vòng SQLite ↔ bộ tệp | P-B20 Thư viện, trang Truyện (sau chốt) |
+| 2b | P-B17 mở lần hai · A16 sao lưu cuối phiên, tạo bù đầu phiên · A17 dựng lại SQLite trống và thư mục kho · C12 tìm có dấu / không dấu | P-B23 khung cửa sổ riêng |
+| 2c | A18 nhập có xem trước, nhập lặp không nhân đôi · A19 xuất Chương Markdown · C13 khôi phục, dựng lại chỉ mục · B24 lệnh Tauri nhập / xuất / sao lưu, hộp chọn tệp · A20 giờ lưu trong `EdDocOpenRes` (P-B21) · C14 thiết lập kho lần trước (P-B22) | P-B22 màn Chưa mở kho · P-B21 màn sự cố |
+| 2d | B25 hoàn thiện editor Việt–Anh (13) · C15 mở đúng bản / đoạn từ kết quả tìm · D04 bộ truy vấn có đáp án · B28 nối màn sao lưu, nhập / xuất · B29 nối màn tìm | B26 màn sao lưu, nhập / xuất · B27 màn tìm (M06) |
+| Cuối | Nghiệm thu ứng viên beta (13–14), người kiểm trên Windows | |
+
+P-B16, P-B17 là phiếu Cơ chế, không phải UI/UX: chữ hộp thoại TL đã thêm sẵn vào `vi.json`.
 - **Việc làm trước đợt 2** ([Nhóm ca biên](Lilikan-Nhom-ca-bien-2026-12-08.md)): bất biến, bảng ca, dòng MHT và hạ tầng thử cho N1 (sao lưu, chỉ mục), N3, N4, N7, N8, N9, N13. Chốt trước: OneDrive và đĩa đầy trong hay ngoài miền (đặc tả 15 §4 bước 3 đòi giữ trạng thái khi đầy ổ, MHT chưa có dòng); TCVN3, VNI-Windows có nhập ở v0 không; WebView2 thiếu thì báo hay tự cài.
 - Kế hoạch các đợt sau: đợt 3 gồm 7A–7F, đợt 4 gồm 8A–8C và 9, đợt 5 gồm bước 10 và phát hành ([15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §4).
 
@@ -48,5 +58,5 @@ Bạn điều phối Lilikan (repo nguyenvanhoang0/Lilikan). Chỉ đọc theo t
 1. docs/phat-trien/Lilikan-Trang-thai-dieu-phoi.md
 2. python3 tools/check_phieu_doc.py --status
 3. python3 tools/check_phieu_doc.py --print-step viet-phieu
-Không đọc lại các cuộc trò chuyện trước. Việc của đợt này: <ghi việc>.
+Không đọc lại các cuộc trò chuyện trước. Việc của đợt này: đợt 2 theo bảng chặng 2a–2d ở mục Đợt hiện tại; viết phiếu chặng kế tiếp trước khi chặng đang chạy hết việc, mỗi phiếu UI/UX kèm phiếu nối dây.
 ```

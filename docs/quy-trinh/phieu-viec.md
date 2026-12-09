@@ -116,6 +116,12 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
 
 Phiếu UI/UX chỉ tài khoản Claude mở được canvas gốc nhận ([phien-code.md](phien-code.md) §1). Để Claude không thành chỗ nghẽn: phần logic, adapter, trạng thái và bộ thử không cần nhìn canvas tách thành phiếu riêng không có dấu UI/UX (tài khoản nào cũng nhận); phiếu UI/UX chỉ giữ phần hiển thị và tương tác. Duyệt phần hình bằng ảnh chụp đặt cạnh bảng canvas, không đọc lại toàn bộ diff logic.
 
+Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
+
+- **Phiếu UI/UX chỉ làm phần hình.** Dựng màn, trạng thái và tương tác bằng dữ liệu mẫu (`sample-commands.ts`), kèm ảnh chụp. Nối vào lệnh thật, xử lý lỗi thật và bộ thử hành vi là **phiếu nối dây** riêng, không dấu UI/UX, chạy sau. Ví dụ: B26 vẽ màn sao lưu với ba trạng thái mẫu; B28 nối màn đó vào `prj_backup_*` và thêm ca Playwright.
+- **Duyệt chia hai phần.** Tài khoản khác duyệt mã, bộ thử, CI theo [duyet-pr.md](duyet-pr.md). Tài khoản Claude chỉ chạy prompt **Duyệt phần hình**: đối chiếu ảnh chụp với canvas, trả danh sách chỗ lệch (tối đa khoảng 200 chữ). PR đạt khi cả hai phần đạt.
+- Chữ giao diện mà phiếu không UI/UX cần dùng: TL chép từ canvas vào `vi.json` trong PR chốt phiếu, để phiếu đó không chạm chữ.
+
 ## Quyết định của TL
 
 Ít nhất sáu lỗi Chặn của đợt đầu sinh từ câu chữ của TL (thuật ngữ chưa định nghĩa, câu vô tình đưa một ca vào miền, phạm vi sửa sót tệp), mỗi lần tốn trọn một vòng duyệt. Vì vậy mỗi quyết định ghi vào phiếu, đặc tả hay bình luận PR:

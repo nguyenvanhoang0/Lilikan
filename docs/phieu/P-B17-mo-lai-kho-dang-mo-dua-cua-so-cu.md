@@ -29,7 +29,7 @@ Thiết kế: canvas A19 mục 3 (chốt 09/12). Dùng plugin single-instance c�
 2. **Cửa sổ cũ lên trước, giữ đúng trạng thái.** Tiến trình cũ khôi phục cửa sổ nếu đang ẩn (về đúng kích thước, vị trí; đang phóng to thì vẫn phóng to), giữ chế độ (Tập trung, toàn màn hình) và đưa lên trước. Windows không cho lên trước thì nút thanh tác vụ nháy, đó là kết quả đúng. Ví dụ: cửa sổ phóng to rồi ẩn → mở lần hai → cửa sổ hiện lại phóng to.
 3. **Không cắt ngang việc đóng.** Cửa sổ cũ đang qua cổng kết phiên thì vẫn đóng như cũ; lần mở thứ hai chỉ đưa nó lên trước. Đang có hộp xác nhận đóng (P-B10) thì focus về hộp. Ví dụ: đang lưu trước khi đóng 5 giây, mở lần hai ở giây 2 → cửa sổ lên trước, tới giây 5 đóng, không còn tiến trình nào.
 4. **Cửa sổ cũ kẹt thì báo, có hạn.** Tiến trình cũ hỏi giao diện còn sống; không có trả lời sau `[cua_so] hoi_giao_dien_toi_da` (3.000 ms) thì mở thông báo "Lilikan đang mở nhưng không phản hồi" với hai lựa chọn Đợi thêm (mặc định) và Mở lại giao diện (A19 hình 3a; ở phiếu này là hộp thoại Windows, [P-B21](P-B21-man-su-co-theo-a19.md) thay bằng cửa sổ sự cố). Mở lại giao diện tải lại trang theo đường của P-B16 nhưng không tính vào bộ đếm sập. Ví dụ: giao diện treo, mở lần hai ở 0 → ở 2.999 ms chưa có hộp; ở 3.000 ms hộp hiện; chọn Đợi thêm → không đổi gì.
-5. **`vault.locked` chỉ còn cho chương trình khác.** Không có tiến trình Lilikan cũ mà kho vẫn bị giữ (Lilikan của người dùng Windows khác, công cụ đồng bộ) thì `vault_open` trả `vault.locked`; câu hiện là "Kho đang bị một chương trình khác giữ." (sửa `loi.vault.locked` trong `vi.json`).
+5. **`vault.locked` chỉ còn cho chương trình khác.** Không có tiến trình Lilikan cũ mà kho vẫn bị giữ (Lilikan của người dùng Windows khác, công cụ đồng bộ) thì `vault_open` trả `vault.locked`; câu hiện là "Kho đang bị một chương trình khác giữ." (`loi.vault.locked`, TL đã sửa 09/12).
 
 ## Bảng ca
 
@@ -46,7 +46,7 @@ Ca bắt buộc (09/12, sau duyệt vòng 1 #113): tiến trình thứ hai thoá
 
 ## Phạm vi sửa
 
-`src-tauri/`, `app/src/app/`, `app/src/lib/i18n/vi.json` (khóa `loi.vault.locked` và khóa của hộp kẹt), `app/tests/`
+`src-tauri/`, `app/src/app/` (chỉ nối focus về hộp xác nhận đóng đã có, không đổi hiển thị), `app/tests/`. Chữ: khóa `loi.vault.locked` (câu mới) và `incident.ui_not_responding.*` TL đã thêm vào `vi.json` (09/12); không sửa tệp này.
 
 ## Hợp đồng
 
@@ -62,6 +62,8 @@ Không ghi bảng.
 - Ngoài miền: nhiều người dùng Windows cùng mở một thư mục kho; kho trên ổ mạng; tiến trình chính cũ treo hẳn (lần mở thứ hai không nhận được trả lời, A19 mục 3, để sau); mở lần hai kèm đường dẫn kho khác (luồng F7, để sau).
 
 ## Quyết định của TL (09/12, theo canvas A19)
+
+- **Không phải phiếu UI/UX** (quyết định 09/12): chữ của hộp thoại TL đã thêm sẵn vào `vi.json` (khóa `loi.vault.locked`, `incident.ui_not_responding.*`, chép đúng A19); phiếu chỉ đọc khóa, không đổi chữ, không vẽ màn. Tài khoản nào cũng nhận.
 
 - Plugin single-instance của Tauri (đưa cửa sổ lên trước và chuyển tham số có sẵn; khóa tệp kho chỉ biết "bị giữ", không biết ai giữ).
 - Cửa sổ cũ kẹt: bất biến 4, hạn `[cua_so] hoi_giao_dien_toi_da` = 3.000 ms, nút mặc định Đợi thêm vì Mở lại giao diện làm mất phần chưa lưu.

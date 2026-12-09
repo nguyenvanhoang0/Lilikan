@@ -59,7 +59,7 @@ Giả lập giao diện không trả lời bằng cách giữ tin "đã nhận" 
 
 ## Phạm vi sửa
 
-`src-tauri/src/`, `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/tests/`; hàm đọc kết cục lần chạy trước trong `crates/lilikan-core/src/foundation/n6_framework/diagnostics/` (chỉ đọc, sau P-C10). Khóa dịch cho hộp sự cố gốc trong `app/src/lib/i18n/vi.json`; adapter đọc chữ từ tệp này, không viết chuỗi trong Rust. Tham số đã có trong `[cua_so]`.
+`src-tauri/src/`, `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/tests/`; hàm đọc kết cục lần chạy trước trong `crates/lilikan-core/src/foundation/n6_framework/diagnostics/` (chỉ đọc, sau P-C10). Chữ hộp sự cố gốc: khóa `incident.ui_crash_repeated.*` TL đã thêm vào `app/src/lib/i18n/vi.json` (09/12); adapter đọc chữ từ tệp này, không viết chuỗi trong Rust, không sửa tệp này. Tham số đã có trong `[cua_so]`.
 
 ## Hợp đồng
 
@@ -75,6 +75,8 @@ Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorde
 - Ngoài miền: tiến trình chính bị tắt (đã có ở P-B10 ca Người kiểm 2); tiến trình chính treo hẳn (A19 mục 3, để sau); máy chưa cài hoặc hỏng hẳn WebView2 lúc khởi động (câu hỏi đợt 2).
 
 ## Quyết định của TL (09/12, theo canvas A19)
+
+- **Không phải phiếu UI/UX** (quyết định 09/12): chữ của hộp thoại TL đã thêm sẵn vào `vi.json` (khóa `incident.ui_crash_repeated.*`, chép đúng A19); phiếu chỉ đọc khóa, không đổi chữ, không vẽ màn. Tài khoản nào cũng nhận.
 
 - Hạn chờ: `[cua_so] xac_nhan_dong_toi_da` = 3.000 ms, là hạn "đã nhận" (bất biến 1, 2).
 - Tự tải lại ngay, không hỏi; tối đa `[cua_so] tai_lai_giao_dien_toi_da` = 2 lần mỗi tiến trình; lần thứ 3 mở thông báo sự cố.
