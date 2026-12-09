@@ -8,8 +8,10 @@ use uuid::Uuid;
 use super::*;
 
 mod assets;
+mod breakpoint_build;
 mod concurrency;
 mod core_events;
+mod injected_clock;
 mod interruption;
 mod jobs;
 mod machine;

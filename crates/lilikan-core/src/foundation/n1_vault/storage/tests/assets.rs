@@ -9,6 +9,8 @@ use sha2::{Digest, Sha256};
 
 use crate::foundation::n1_vault::assets::{AssetInput, AssetObject, StagedAsset};
 
+mod breakpoint;
+
 const GIF: &[u8] = b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff\x21\xf9\x04\x01\x00\x00\x00\x00\x2c\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02\x44\x01\x00\x3b";
 
 fn gif_input() -> AssetInput<'static> {

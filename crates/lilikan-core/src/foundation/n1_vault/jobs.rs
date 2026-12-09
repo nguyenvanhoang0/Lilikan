@@ -8,7 +8,6 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::storage::{DbFile, Vault};
-use super::utc_now_ms;
 use crate::common::{UtcMs, error::AppError};
 
 /// Yêu cầu đã được ca dùng xác định. Bên gọi giữ cùng ID khi gửi lại cùng yêu cầu.
@@ -93,7 +92,7 @@ impl Vault {
                     job_kind,
                     scope,
                     format_code,
-                    utc_now_ms()?
+                    self.utc_now_ms()?
                 ],
             )?;
             let same_request: bool = tx.query_row(
@@ -126,7 +125,7 @@ impl Vault {
         mut run_batch: impl FnMut(&Transaction<'_>, i64) -> Result<JobBatch, AppError>,
     ) -> Result<JobStatus, AppError> {
         let _claim = self.claim_job(job_id)?;
-        let queued = utc_now_ms()?;
+        let queued = self.utc_now_ms()?;
         let (mut status, attempt_id) = self.write(DbFile::Workspace, |tx| {
             let status = read_status(tx, job_id)?;
             if status.phase == JobPhase::Done {
@@ -141,7 +140,7 @@ impl Vault {
                     attempt_id.as_bytes(),
                     job_id.as_bytes(),
                     queued,
-                    utc_now_ms()?
+                    self.utc_now_ms()?
                 ],
             )?;
             tx.execute(
@@ -181,7 +180,7 @@ impl Vault {
                     ],
                 )?;
                 if phase == JobPhase::Done {
-                    finish_attempt(tx, job_id, attempt_id, phase, None, utc_now_ms()?)?;
+                    finish_attempt(tx, job_id, attempt_id, phase, None, self.utc_now_ms()?)?;
                 }
                 Ok(JobStatus {
                     phase,
@@ -205,7 +204,7 @@ impl Vault {
                             attempt_id,
                             phase,
                             Some(&error.code),
-                            utc_now_ms()?,
+                            self.utc_now_ms()?,
                         )
                     })?;
                     return Err(error);

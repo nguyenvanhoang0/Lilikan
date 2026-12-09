@@ -9,8 +9,7 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::storage::{DbFile, Vault};
-use super::utc_now_ms;
-use crate::common::error::AppError;
+use crate::common::{breakpoint::breakpoint, error::AppError};
 
 /// Metadata đầu vào của ca nhập; hash có sẵn thì đối chiếu với byte đã đọc.
 pub struct AssetInput<'a> {
@@ -35,12 +34,20 @@ pub struct StagedAsset {
     _vault: Vault,
 }
 
-struct TemporaryAsset(PathBuf);
+struct TemporaryAsset {
+    path: PathBuf,
+    #[cfg(test)]
+    preserve_after_interruption: bool,
+}
 
 impl Drop for TemporaryAsset {
     fn drop(&mut self) {
+        #[cfg(test)]
+        if self.preserve_after_interruption {
+            return;
+        }
         // Sau đổi tên đường dẫn này không còn; chỉ dọn tệp tạm do lượt nhập tạo.
-        let _ = fs::remove_file(&self.0);
+        let _ = fs::remove_file(&self.path);
     }
 }
 
@@ -70,7 +77,11 @@ impl Vault {
             .write(true)
             .create_new(true)
             .open(&path)?;
-        let temporary = TemporaryAsset(path);
+        let temporary = TemporaryAsset {
+            path,
+            #[cfg(test)]
+            preserve_after_interruption: false,
+        };
         let result = (|| {
             // Đọc thêm tối đa một byte để phát hiện nguồn dài hơn metadata.
             let mut reader = BufReader::new(source.take(input.byte_size + 1));
@@ -125,8 +136,10 @@ impl Vault {
         let StagedAsset {
             temporary, object, ..
         } = staged;
+        #[cfg(test)]
+        let mut temporary = temporary;
         let directory = self.directory().join("assets");
-        if temporary.0.parent() != Some(directory.as_path()) {
+        if temporary.path.parent() != Some(directory.as_path()) {
             return Err(
                 AppError::new("conflict.state").with_detail("Asset belongs to another vault")
             );
@@ -147,8 +160,12 @@ impl Vault {
             // Có thể tiến trình trước dừng sau khi đổi tên và trước khi commit.
             verify_file(&path, &object)?;
         } else {
+            breakpoint!("vault.after_tmp_write", {
+                // Giữ trạng thái đĩa sau đồng bộ tệp tạm như khi tiến trình bị ngắt.
+                temporary.preserve_after_interruption = true;
+            });
             fs::create_dir_all(&shard)?;
-            fs::rename(&temporary.0, &path)?;
+            fs::rename(&temporary.path, &path)?;
         }
         // Trên Unix, flush cả tên vừa công bố và các thư mục có thể vừa tạo.
         #[cfg(unix)]
@@ -164,7 +181,7 @@ impl Vault {
                 object.sha256,
                 object.byte_size,
                 object.mime_type,
-                utc_now_ms()?
+                self.utc_now_ms()?
             ],
         )?;
         Ok(object)
