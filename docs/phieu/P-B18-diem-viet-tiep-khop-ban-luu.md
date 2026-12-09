@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B18`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B18`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 1 (07/12) | 83–112 | 727 |
 | 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 2 (07/12) | 113–136 | 410 |
 | 4 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Người kiểm trên Windows (08/12) | 162–178 | 207 |
-| 5 | `app/src/lib/workspace/writing-session.ts` | toàn tệp | 1–420 | 2.418 |
+| 5 | `app/src/lib/workspace/writing-session.ts` | toàn tệp | 1–445 | 2.715 |
 | 6 | `app/src/lib/workspace/caret.ts` | toàn tệp | 1–58 | 383 |
 
 ## Mục tiêu
@@ -78,7 +78,7 @@ Không đổi.
 - [x] Ca: điểm Doc và điểm không gian sau mọi chuỗi gõ, lưu, ngắt luôn có `offset` không vượt đoạn trong revision đã lưu
 - [x] Các ca B10-1 đến B10-10 và B13 vẫn đạt
 - [ ] **Người kiểm:** trên Windows sửa giữa một đoạn ở trên, End task `lilikan.exe` trước nhịp lưu, mở lại: con trỏ ở đúng chỗ đã lưu; SD-02 ghi `automatic.right_doc_right_position` (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -86,18 +86,22 @@ Không khôi phục vị trí cuộn (`scroll_ratio`).
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu + 1/1 mục ma-ts. Thêm ngoài mục lục: `workspace/autosave.ts`, `app/StudioPage.svelte` (dòng 100–200), `editor/create-editor.ts` (`report`), 09 "Mở tài liệu và Viết tiếp", vì vị trí và nội dung được chụp ở đó.
-- **Đã xong:**
-  - **Nguyên nhân:** `#save` và `#end` đọc vị trí của editor lúc gửi hay lúc kết phiên. Khi từ đang soạn qua IME chưa được báo, vị trí đó đi trước nội dung đã giao.
-  - **Sửa:** phiên chụp vị trí ở `change()`; lượt gửi, gửi lại và kết phiên dùng vị trí đó. Studio gọi `moveCaret()` khi chỉ đổi vùng chọn và không đang soạn, nên điểm vẫn lưu "vị trí viết" như B10-1 (quyết định 09/12).
-- **Ca đỏ:** đỏ trên mã cũ (`6e044c0`).
-  - Node: ca không IME; ba hàng Bảng ca, mỗi hàng qua ba cột, kiểm bất biến 1 cho mọi điểm; phiên không sửa.
-  - Playwright B18-1 (giữa đoạn): điểm ghi 9 thay vì 6, mở lại vẫn ra "exact" mà lệch. B18-2 (cuối đoạn): điểm ghi 24, đoạn đã lưu dài 19.
-  - Ca "chỉ đổi vùng chọn" và ca "dời con trỏ lúc đang soạn rồi kết phiên" là ca chặn lùi cho `moveCaret()` mới. Trên mã cũ hai ca này đỏ chỉ vì chưa có hàm `moveCaret`.
-- **Kiểm:** Node 44/44; Playwright 130/130 (B10-1…10, B13, B18); `pnpm run check`, `lint`, `format:check`; `cargo fmt`, `clippy`, `test`; `kiem_tra.py` 1872/0; `kiem_hop_dong.py` 212/0; mọi `tools/check_*.py` đều đạt. Playwright chạy bằng Chromium cài sẵn của máy (`executablePath`), vì `cdn.playwright.dev` bị chặn.
-- **Còn mở:** ca Người kiểm trên Windows, chạy bằng cả bàn phím Tiếng Việt của Windows và Unikey/EVKey, ghi bộ gõ đã dùng. Ngoài phiếu như đã ghi: ngắt sau khi r6 lưu bền mà trước khi lượt ghi điểm được gửi.
-- **Tiêu hao:** % hạn mức 5 giờ không đo được từ phiên; 3 phiên; ngữ cảnh cao nhất khoảng 130k.
+- **Đã đọc** 12/12 mục bước bat-dau + 6/6 mục bước sua-gop-y + 6/6 mục phiếu + 1/1 mục ma-ts. Thêm ngoài mục lục: `workspace/autosave.ts`, `editor/create-editor.ts` (`report`), 09 "Mở tài liệu và Viết tiếp", móc lỗi/giữ lệnh của `bridge/sample-commands.ts` và ca B10-4, vì vị trí, nội dung và điểm ngắt nằm ở đó.
+- **Đã xong:** phiên chụp vị trí ở `change()`; lượt gửi, gửi lại và kết phiên dùng vị trí đó. Studio:
+  - `readCaret` đọc thẳng trạng thái editor (C1);
+  - gọi `moveCaret()` khi chỉ đổi vùng chọn và không đang soạn (giữ B10-1). Từ lúc cổng kết phiên bắt đầu, phiên bỏ qua `moveCaret` (C2); chốt lỗi thì nhận lại.
+- **Bất biến → bộ thử:**
+  - I1, vị trí đọc thẳng editor lúc giao nội dung: B18-1, B18-2, B18-3 và ca Node không IME.
+  - I2, dời con trỏ chỉ được nhận trước lúc chốt: Node "a click after the end gate…", ca kề "after a failed end…", "moving only the selection…", B18-4, B10-1.
+  - I3, điểm đã ghi bền ở mọi mốc ngắt: Node ba hàng Bảng ca (kho điểm bền, giữ lượt gửi lại thật, hàng Enter gõ trước mốc cột 1) và B18-5…7 (ngắt khi lượt gửi lại bị giữ, mở lại, SD-02).
+- **Đỏ trước khi sửa:**
+  - Mã `46438cb` cộng bộ thử `9cd0319`: Node 1 hỏng (C2: 3 thay vì 12); Playwright B18-3 (ID đoạn đã xóa) và B18-4 (3 thay vì 12).
+  - Ba hàng Node và B18-5…7 đỏ trên `writing-session.ts` của `main`: lượt gửi lại mang vị trí đi trước 5 ký tự.
+  - Sau sửa: Node 46/46, Playwright 135/135.
+- **Kiểm:** bộ đầy đủ ở `AGENTS.md` đều đạt. Playwright chạy bằng Chromium cài sẵn của máy (`executablePath`), vì `cdn.playwright.dev` bị chặn.
+- **Còn mở:** ca Người kiểm trên Windows, bằng cả bàn phím Tiếng Việt của Windows và Unikey/EVKey.
+- **Tiêu hao:** % hạn mức 5 giờ không đo được từ phiên; 4 phiên; ngữ cảnh cao nhất khoảng 150k.
 
 ### Câu hỏi cho chủ dự án
 
-1. Kết phiên khi IME báo muộn, sau khi lượt chốt đã dựng: phần nội dung đó không được lưu (như trước). Tôi chọn cách hẹp: điểm lấy vị trí của revision bền, không thêm cơ chế lưu phần báo muộn.
+1. Kết phiên khi IME báo muộn, sau khi lượt chốt đã dựng: phần đó không được lưu (như trước), nên điểm lấy vị trí của revision bền. Không thêm cơ chế lưu phần báo muộn.

@@ -32,7 +32,6 @@
     asCaret,
     caretOf,
     placeCaret,
-    type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
   import { markReady } from "../lib/workspace/diagnostics";
@@ -70,8 +69,6 @@
   let closeDescription = $state<HTMLParagraphElement>();
   let session: WritingSession | null = null;
   let prepared = false;
-  // Con trỏ sau cùng; giữ ngoài editor để vẫn ghi được điểm khi editor đã tháo.
-  let lastCaret: Caret | null = null;
   // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
   const lang = pageLanguage();
 
@@ -124,13 +121,11 @@
     const caret = resume ? resume.caret : asCaret(res.resume?.caret ?? null);
     const placement: CaretPlacement | null =
       caret === null ? null : placeCaret(tiptap, caret);
-    lastCaret = caretOf(tiptap);
     tiptap.on("selectionUpdate", ({ transaction }) => {
-      lastCaret = caretOf(tiptap);
       // Chỉ đổi vùng chọn, không đang soạn: báo phiên vị trí mới. Đang soạn thì không, vì từ đang soạn chưa giao
       // cho phiên (phiếu P-B18).
       if (!transaction.docChanged && !tiptap.view.composing) {
-        session?.moveCaret(lastCaret);
+        session?.moveCaret(caretOf(tiptap));
       }
     });
     if (writable) {
@@ -138,7 +133,9 @@
         commands,
         target,
         opened: res,
-        readCaret: () => lastCaret,
+        // Đọc thẳng trạng thái editor lúc gọi: `selectionUpdate` vắng khi vị trí tuyệt đối giữ nguyên mà đoạn
+        // đã đổi (xóa đoạn trống), nên không dùng bản sao cập nhật theo sự kiện (duyệt vòng 1 #106, C1).
+        readCaret: () => caretOf(tiptap),
         setEditable: (editable) => {
           tiptap.setEditable(editable);
           if (editable) tiptap.commands.focus();

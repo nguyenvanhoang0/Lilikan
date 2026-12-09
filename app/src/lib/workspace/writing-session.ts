@@ -54,9 +54,9 @@ export interface WritingSessionOptions {
   readonly commands: SessionCommands;
   readonly target: DocTarget;
   readonly opened: EdDocOpenRes;
-  // Con trỏ hiện tại của vùng viết; nơi dùng giữ bản sao để vẫn đọc được khi editor đã tháo. Phiên đọc lúc mở
-  // và ở mỗi `change()`, để vị trí đi cùng đúng bản nội dung vừa nhận (P-B18). Chỉ đổi vùng chọn thì nơi dùng
-  // báo qua `moveCaret()`.
+  // Con trỏ hiện tại, đọc thẳng từ trạng thái editor lúc gọi. Phiên chỉ đọc lúc mở và ở mỗi `change()` (editor
+  // còn sống), để vị trí đi cùng đúng bản nội dung vừa nhận (P-B18). Chỉ đổi vùng chọn thì nơi dùng báo qua
+  // `moveCaret()`.
   readonly readCaret: () => Caret | null;
   // Khóa (false) và mở lại (true) vùng viết quanh lượt chốt.
   readonly setEditable: (editable: boolean) => void;
@@ -218,8 +218,11 @@ export class WritingSession {
   }
 
   // Tác giả chỉ đổi vùng chọn và editor không đang soạn (nơi dùng bảo đảm): nội dung không đổi nên vị trí mới vẫn
-  // khớp bản sẽ lưu. Không tạo yêu cầu lưu; lượt đã gửi giữ vị trí của nó (quyết định về B10-1, PR #106).
+  // khớp bản sẽ lưu. Không tạo yêu cầu lưu; lượt đã gửi giữ vị trí của nó (quyết định về B10-1, PR #106). Từ lúc
+  // cổng kết phiên bắt đầu, vị trí của lượt chốt cố định: bỏ qua mọi lần dời cho tới khi cổng mở lại (P-B18 bất
+  // biến 2; duyệt vòng 1 #106, C2).
   moveCaret(caret: Caret | null): void {
+    if (this.#ending !== null) return;
     this.#editCaret = caret;
   }
 
