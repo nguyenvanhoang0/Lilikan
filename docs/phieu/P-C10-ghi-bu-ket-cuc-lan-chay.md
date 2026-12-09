@@ -1,7 +1,7 @@
 # P-C10 · Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N8) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C05](P-C05-bo-ghi-chan-doan.md), [P-A10](P-A10-tach-kho-theo-may.md); chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N8) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-C05](P-C05-bo-ghi-chan-doan.md), [P-A10](P-A10-tach-kho-theo-may.md) · **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -27,11 +27,27 @@ Số đo HP-01 và HP-10 đọc được sau các lần app bị ngắt. Phát h
 
 ## Bất biến
 
-(TL điền trước `san_sang`, sau khi chốt các dòng Cần chốt.)
+Chốt 09/12 (TL).
+
+1. **Ghi bù kết cục.** Khi bộ ghi chẩn đoán khởi động, mọi dòng `diag_runs` của **lần chạy trước** còn `outcome` trống được ghi `unknown`; lần chạy hiện tại không bị chạm. Ví dụ: `CB5E4BDF` (End task 15:02) trống → lần mở 15:05 ghi `unknown`.
+2. **Một lần, không đổi.** Ghi bù chạy lại không đổi gì; dòng đã có `outcome` (kể cả `clean`) không bao giờ bị ghi đè. Ví dụ: lần đóng êm ghi `clean` trước khi thoát; lần mở sau vẫn `clean`.
+3. **Mốc Thư viện lúc khởi động.** `library_ready` chỉ ghi khi **màn đầu tiên** hiển thị sau khởi động là Thư viện; lần chạy mở thẳng vào Viết tiếp thì không có mốc này, kể cả khi sau đó tác giả tự sang Thư viện. Ví dụ: lần chạy 07/12 vào Viết tiếp, 64 giây sau sang Thư viện → không ghi `library_ready`.
 
 ## Bảng ca
 
-(TL điền trước `san_sang`: sự kiện × điểm ngắt × thứ tự.)
+| Lần chạy trước kết thúc | Lần khởi động sau | `outcome` của lần trước |
+|---|---|---|
+| Đóng êm | Mở kho | `clean` (không đổi) |
+| End task giữa lúc gõ | Mở kho | `unknown` |
+| Bị ngắt trước khi mở kho xong | Mở kho | `unknown` |
+| Hai lần liền bị ngắt | Mở kho lần ba | Cả hai `unknown` |
+| Bị ngắt | Mở kho, rồi ngắt ngay trong lúc ghi bù | Lần mở kế tiếp vẫn ghi được `unknown`; không dòng nào bị ghi hai lần |
+
+| Màn đầu sau khởi động | Sau đó | `library_ready` |
+|---|---|---|
+| Thư viện (không có điểm Viết tiếp) | — | Có, tại lúc Thư viện thao tác được |
+| Viết tiếp | Tác giả bấm sang Thư viện | Không |
+| Hộp chọn kho, chọn xong vào Thư viện | — | Có |
 
 ## Phạm vi sửa
 
@@ -48,7 +64,7 @@ Cập nhật `diag_runs.outcome` của lần chạy trước còn trống khi b�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-01 đến MHT-06; một tiến trình chính mỗi lần chạy.
-- **Cần chốt trước `san_sang`:** căn cứ phân biệt `crash`, `forced_close` và `unknown` trong v0 (mặc định hẹp: lần chạy không có tín hiệu kết thúc ghi `unknown`); `library_ready` chỉ ghi khi Thư viện là màn hình đầu của lần chạy, hay ghi riêng loại mốc.
+- **Đã chốt 09/12:** v0 **không phân biệt** `crash` và `forced_close` (chưa có tín hiệu từ hệ điều hành); lần chạy không có tín hiệu kết thúc ghi `unknown`. `library_ready` chỉ ghi khi Thư viện là màn đầu của lần chạy; không thêm loại mốc mới.
 
 ## Tiến độ
 

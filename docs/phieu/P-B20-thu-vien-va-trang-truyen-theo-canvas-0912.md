@@ -1,7 +1,7 @@
 # P-B20 · Thư viện và trang Truyện theo canvas 09/12
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md); chốt các dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -27,12 +27,12 @@
 
 Ví dụ: Truyện có 3 Quyển, chọn Lưới → 3 thẻ, thẻ thứ hai ghi "Quyển 2" và tên Quyển; bấm "+ Chương cuối Quyển 2" → Chương mới có `volume_id` của Quyển 2, mở trình viết. Truyện 0 Quyển → không có bộ chọn, mục Quyển hiện chữ trống như hiện nay.
 
-## Cần chốt trước `san_sang`
+## Đã chốt (09/12, TL)
 
-- **Thanh tiến độ Quyển.** Canvas có thanh và chữ tiến độ dưới mỗi thẻ Lưới. v0 không có mục tiêu chữ cho Quyển, và `Chapter` không có số chữ. Đề xuất TL: bỏ thanh ở v0, chỉ hiện số Chương; thêm khi có mục tiêu (cần lệnh hoặc trường mới).
-- **Nơi nhớ kiểu xem.** Canvas nhớ một giá trị chung trên máy. Đề xuất TL: một thiết lập phạm vi máy qua N6 (cần mã thiết lập mới trong `danh_muc_ma.toml`), không lưu theo từng Truyện. Nếu chưa muốn thêm mã, v0 chỉ giữ trong phiên (mở lại về Cột).
-- **"Một mạch".** Canvas hiện thẻ "Một mạch" (không bấm được) khi Truyện chưa chia Quyển; app hiện có mục riêng "Ngoài Quyển" cho Chương không thuộc Quyển. Đề xuất TL: giữ mục "Ngoài Quyển" như app, không thêm thẻ "Một mạch" ở v0.
-- **Hàng tab cuộn ngang thay dropdown.** Canvas bỏ dropdown khi hẹp cho ba hàng tab Thư viện. Trái quy tắc `AGENTS.md` "nhóm lựa chọn đơn trên 3 mục dùng dropdown". App hiện chưa có hàng tab nào trong Thư viện nên phiếu này không làm; cần chủ dự án chốt ngoại lệ "tab điều hướng không đổi thành dropdown, cuộn ngang khi hẹp" trước phiếu thêm tab.
+- **Thanh tiến độ Quyển.** **Chốt: bỏ thanh ở v0, chỉ hiện số Chương.** Canvas có thanh và chữ tiến độ dưới mỗi thẻ Lưới. v0 không có mục tiêu chữ cho Quyển, và `Chapter` không có số chữ. Đề xuất TL: bỏ thanh ở v0, chỉ hiện số Chương; thêm khi có mục tiêu (cần lệnh hoặc trường mới).
+- **Nơi nhớ kiểu xem.** **Chốt: v0 chỉ giữ trong phiên** (mở lại về Cột); thiết lập phạm vi máy qua N6 để phiếu sau khi cần. Canvas nhớ một giá trị chung trên máy. Đề xuất TL: một thiết lập phạm vi máy qua N6 (cần mã thiết lập mới trong `danh_muc_ma.toml`), không lưu theo từng Truyện. Nếu chưa muốn thêm mã, v0 chỉ giữ trong phiên (mở lại về Cột).
+- **"Một mạch".** **Chốt: giữ mục "Ngoài Quyển", không thêm thẻ "Một mạch" ở v0.** Canvas hiện thẻ "Một mạch" (không bấm được) khi Truyện chưa chia Quyển; app hiện có mục riêng "Ngoài Quyển" cho Chương không thuộc Quyển. Đề xuất TL: giữ mục "Ngoài Quyển" như app, không thêm thẻ "Một mạch" ở v0.
+- **Hàng tab cuộn ngang thay dropdown.** **Không thuộc phiếu này, không chặn `san_sang`;** chốt ở phiếu thêm tab. Canvas bỏ dropdown khi hẹp cho ba hàng tab Thư viện. Trái quy tắc `AGENTS.md` "nhóm lựa chọn đơn trên 3 mục dùng dropdown". App hiện chưa có hàng tab nào trong Thư viện nên phiếu này không làm; cần chủ dự án chốt ngoại lệ "tab điều hướng không đổi thành dropdown, cuộn ngang khi hẹp" trước phiếu thêm tab.
 
 ## Phạm vi sửa
 

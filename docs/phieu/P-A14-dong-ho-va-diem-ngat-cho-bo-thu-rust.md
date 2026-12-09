@@ -1,7 +1,7 @@
 # P-A14 · Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** — ; chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -22,7 +22,7 @@ Mọi bộ thử lõi Rust về thời gian, thứ tự và ngắt giữa chừn
 
 ## Bất biến
 
-(TL điền trước `san_sang`, sau khi chốt hai dòng Cần chốt dưới.) Bản nháp:
+Chốt 09/12 (TL).
 
 1. Mã nghiệp vụ không gọi thẳng `SystemTime::now()` hay `Instant::now()`; lấy giờ qua đồng hồ được truyền vào. Ví dụ: `utc_now_ms()` ở `n1_vault/mod.rs` đổi thành nhận đồng hồ.
 2. Đồng hồ thử có giờ UTC đặt được (kể cả lùi giờ) và giờ đơn điệu chỉ tăng. Ví dụ: đặt UTC 1.000 → 500 (lùi 500 ms) thì giờ đơn điệu vẫn tăng theo bước thử, không về 500.
@@ -31,7 +31,16 @@ Mọi bộ thử lõi Rust về thời gian, thứ tự và ngắt giữa chừn
 
 ## Bảng ca
 
-(TL điền trước `san_sang`.)
+| # | Thao tác trong bộ thử | Kết quả bắt buộc |
+|---|---|---|
+| 1 | Đồng hồ thử đặt UTC 1.000, đơn điệu 0; tiến 200 ms | UTC 1.200, đơn điệu 200 |
+| 2 | Từ ca 1, đặt UTC về 700 (lùi 500) | UTC 700; đơn điệu vẫn 200, lần tiến sau chỉ tăng |
+| 3 | Nhảy UTC +3.600.000 trong khi đơn điệu tiến 1.000 | Hai giá trị đọc ra đúng như đặt; không có giá trị "tự sửa" |
+| 4 | Đặt điểm ngắt `vault.after_tmp_write` ở lần 1, chạy đường đi qua điểm đó | Hàm trả lỗi ngắt tại đó; bộ thử xác nhận điểm đã chạm; tệp trên đĩa là trạng thái ngay sau bước trước điểm |
+| 5 | Đặt cùng điểm ở lần 2 khi đường chỉ đi qua 1 lần | Bộ thử báo hỏng "điểm chưa chạm" (không xanh giả) |
+| 6 | Không đặt điểm ngắt nào | Đường chạy như không có điểm; kết quả giống mã cũ |
+| 7 | Biên dịch không `cfg(test)` (`cargo build -p lilikan-core`) | Macro điểm ngắt rỗng, không có ký hiệu bộ đăng ký điểm ngắt trong bản dựng |
+| 8 | Mở kho N1 với đồng hồ thử UTC X | Mốc ghi bởi N1 bằng X (thay `utc_now_ms()` gọi thẳng giờ máy) |
 
 ## Phạm vi sửa
 
@@ -49,8 +58,8 @@ Không đổi.
 
 - Trong miền: MHT-04 (thời gian).
 - Ngoài miền: đồng hồ trước 1970 (MHT-04); đa tiến trình.
-- **Cần chốt trước `san_sang`:** đồng hồ truyền vào dạng trait đối tượng hay tham số kiểu; phần nào đã tự tiêm giờ (bộ ghi phiên ở `n6_framework/session_recorder` nhận `now_ms`) có chuyển sang chung trong phiếu này không (thuộc làn C, nên mặc định: không).
-- **Cần chốt trước `san_sang`:** điểm ngắt dùng macro tự viết hay thư viện (ví dụ `fail`); thêm phụ thuộc cấp workspace cần chủ dự án duyệt.
+- **Đã chốt 09/12:** đồng hồ truyền vào dạng **trait đối tượng** (`Arc<dyn Clock + Send + Sync>`), không dùng tham số kiểu để khỏi lan generic qua các phần nền. Bộ ghi phiên N6 (đã tự nhận `now_ms`) **không** chuyển trong phiếu này.
+- **Đã chốt 09/12:** điểm ngắt là **macro tự viết** trong `common/` (bộ đăng ký theo tên và lần chạm, chỉ khi `cfg(test)`), **không thêm thư viện**. Điểm ngắt trả một lỗi riêng để hàm dừng ngay tại đó (mô phỏng tiến trình chết sau bước trước điểm), không `panic`.
 
 ## Tiến độ
 
