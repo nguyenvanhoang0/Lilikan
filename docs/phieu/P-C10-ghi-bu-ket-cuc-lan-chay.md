@@ -1,6 +1,6 @@
 # P-C10 · Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N8) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N8) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-C05](P-C05-bo-ghi-chan-doan.md), [P-A10](P-A10-tach-kho-theo-may.md) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,13 +80,13 @@ Cập nhật `diag_runs.outcome` của lần chạy trước còn trống khi b�
 - [x] Viết ca đỏ: lần chạy không chốt kết cục, khởi động lần sau
 - [x] Ghi bù kết cục theo quyết định đã chốt
 - [x] Sửa mốc `library_ready` theo quyết định đã chốt
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: sau một lần chạy không có tín hiệu kết thúc, lần khởi động sau ghi kết cục của lần đó; lần chạy đóng êm vẫn là `clean`
-- [ ] Ca: lần chạy vào Viết tiếp rồi mới sang Thư viện ghi mốc đúng quyết định đã chốt
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: sau một lần chạy không có tín hiệu kết thúc, lần khởi động sau ghi kết cục của lần đó; lần chạy đóng êm vẫn là `clean`
+- [x] Ca: lần chạy vào Viết tiếp rồi mới sang Thư viện ghi mốc đúng quyết định đã chốt
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -94,4 +94,13 @@ Không thêm `warm`, `after_sleep` (B05-Q3, để sau).
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục Bắt đầu, 5/5 mục Tiếp tục phiên, 8/8 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm quyết định #113/#115, mẫu PR, khung Bàn giao, mục tự duyệt, sổ sở hữu và các đoạn adapter, Kệ, DDL và danh mục để đối chiếu phạm vi, thời điểm đo và bộ thử.
+- **Đã xong** `a4bc625` ghi bù `unknown` cho dòng cũ còn NULL và tạo dòng hiện tại trong cùng giao dịch. HP-01 ghi `library_ready` khi Kệ là màn làm việc đầu tiên và dùng được. Làn B chỉ nối tín hiệu đo.
+- **Kiểm** [Ca đỏ và tự kiểm](https://github.com/nguyenvanhoang0/Lilikan/pull/113#issuecomment-7540339938). Cục bộ đạt fmt, Clippy lõi, 327 ca Rust lõi, kiểm SQLite/hợp đồng và mọi `tools/check_*.py`, check/lint/format, 77 ca Node và 20 ca Playwright luồng viết. Máy cục bộ thiếu GLib cho Tauri. [CI Linux/Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48228358852) đạt 5/5 job, gồm bộ kiểm toàn workspace.
+- **Còn mở** Chờ duyệt PR #113.
+- **Tiêu hao** 2 phiên thực hiện và 1 lượt dừng ở Bước 0. Phiên không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+### Câu hỏi cho chủ dự án
+
+- Hủy hộp chọn rồi mở lại từ màn đóng có tính vào HP-01 không? Hiện màn đóng kết thúc cơ hội ghi mốc.
+- Hai tiến trình chính mở hai kho khác nhau vẫn dùng chung tệp chẩn đoán theo máy. Hiện ghi bù theo giả định một tiến trình chính hoạt động. Có cần chốt riêng miền cho hai kho mở đồng thời không?
