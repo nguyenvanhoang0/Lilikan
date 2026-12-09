@@ -182,21 +182,35 @@ export function sampleOptionsFor(search: string): SampleOptions {
 }
 
 // Chỉ khi chạy dev: bộ thử đặt `globalThis.lilikanSample` để giữ lệnh (IPC chậm) hoặc trả lỗi trước khi lệnh
-// chạy (lỗi có thể thử lại), và đọc thứ tự lệnh đã gọi; dựng bảng ca kết phiên của P-B10. Mỗi lỗi đặt trước
-// khớp một lần gọi rồi bị gỡ. Không có móc này thì lệnh chạy như thường.
+// chạy (lỗi có thể thử lại), và đọc thứ tự gửi. P-B19 đếm riêng theo tên lệnh, gồm cả lượt gửi lại.
+// Mỗi lỗi đặt trước khớp một lần gọi rồi bị gỡ. Không có móc này thì lệnh chạy như thường.
 interface SampleFault {
   readonly command: string;
+  readonly callNumber?: number;
   // Trường của yêu cầu phải khớp (so bằng JSON), ví dụ `{ save_kind: "session_end" }`.
   readonly match?: Record<string, unknown>;
   readonly code?: ErrorCode;
   readonly hold?: boolean;
 }
 
+interface SampleCallKey {
+  readonly command: string;
+  readonly callNumber: number;
+}
+
+interface SampleCall extends SampleCallKey {
+  readonly req: unknown;
+  done: boolean;
+}
+
+type SampleRelease = (() => void) & SampleCallKey;
+
 interface SampleHook {
   readonly faults: SampleFault[];
-  // Lệnh đang bị giữ; bộ thử gọi hàm đầu để thả.
-  readonly held: (() => void)[];
-  readonly calls: { command: string; req: unknown; done: boolean }[];
+  // Ca cũ thả theo hàng đợi. Ca mới chọn hàm thả bằng tên lệnh và lần gọi.
+  readonly held: SampleRelease[];
+  readonly calls: SampleCall[];
+  callCounts?: Map<string, number>;
 }
 
 function sampleHook(): SampleHook | null {
@@ -219,14 +233,22 @@ async function viaHook(
 ): Promise<unknown> {
   const hook = sampleHook();
   if (hook === null) return run(req);
-  const call = { command, req, done: false };
+  const counts = (hook.callCounts ??= new Map<string, number>());
+  const callNumber = (counts.get(command) ?? 0) + 1;
+  counts.set(command, callNumber);
+  const call = { command, callNumber, req, done: false };
   hook.calls.push(call);
   const index = hook.faults.findIndex(
-    (fault) => fault.command === command && matches(req, fault.match),
+    (fault) =>
+      fault.command === command &&
+      (fault.callNumber === undefined || fault.callNumber === callNumber) &&
+      matches(req, fault.match),
   );
   const fault = index < 0 ? null : (hook.faults.splice(index, 1)[0] ?? null);
   if (fault?.hold === true) {
-    await new Promise<void>((resolve) => hook.held.push(resolve));
+    await new Promise<void>((resolve) => {
+      hook.held.push(Object.assign(resolve, { command, callNumber }));
+    });
   }
   try {
     return await (fault?.code === undefined

@@ -1,17 +1,17 @@
 # P-B19 · Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** codex (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** codex (nguyenvanhoang0)
 - **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
 | 2 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Sửa sau duyệt vòng 1 (07/12) | 83–112 | 727 |
-| 3 | `app/src/lib/bridge/sample-commands.ts` | toàn tệp | 1–531 | 1.874 |
+| 3 | `app/src/lib/bridge/sample-commands.ts` | toàn tệp | 1–553 | 1.941 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 82–91 | 191 |
 
 ## Mục tiêu
@@ -66,13 +66,13 @@ Không đổi.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Mô-đun hỗ trợ dùng chung
-- [ ] Chuyển một bộ thử mẫu (B10-4) sang mô-đun mới để chứng minh
-- [ ] Ghi Bàn giao
+- [x] Mô-đun hỗ trợ dùng chung
+- [x] Chuyển một bộ thử mẫu (B10-4) sang mô-đun mới để chứng minh
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] B10-4 chạy với đồng hồ điều khiển được, không có `waitForTimeout`
+- [x] B10-4 chạy với đồng hồ điều khiển được, không có `waitForTimeout`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -81,4 +81,10 @@ Không chuyển toàn bộ bộ thử cũ; không đổi hành vi của `Autosav
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 5/5 mục Tiếp tục phiên + 4/4 mục phiếu + 1/1 mục TypeScript. Đọc thêm Phạm vi sửa, quyết định #115 và bình luận #110 để chốt phạm vi và cách đếm. Đối chiếu `[luu]`, `db.busy`, mã tự lưu, B10-4, cấu hình thử và danh sách duyệt để xác định điểm ngắt và kiểm bàn giao.
+- **Đã xong** Bộ thử Node và Playwright dùng chung điều khiển IPC mẫu. Bộ đếm theo tên lệnh tính cả lượt gửi lại, dùng cho chọn lượt làm lỗi, giữ/thả và nhật ký. B10-4 dùng `page.clock` và kiểm yêu cầu mở Doc đích chỉ gửi sau khi thả lượt lưu.
+- **Kiểm** Ca 4 và 6 đỏ trên mã cũ: lỗi đến lượt 1, nhật ký thiếu số lượt. Ca 8 đỏ tại định danh lượt giữ. Ca 1–3, 5, 7 là hồi quy xanh trên mã cũ. Node 79/79, Playwright 135/135, lõi Rust 321/321. Clippy lõi, `cargo fmt --check`, `pnpm check`, lint, kiểm định dạng, dựng bản phát hành và kiểm tài liệu đều đạt.
+- **Còn mở** Clippy và test toàn workspace tại máy chạy thiếu thư viện phát triển GLib/Tauri. Xem kết quả Linux và Windows trên PR #110.
+- **Tiêu hao** 2 phiên làm phiếu. Công cụ phiên này không báo phần trăm hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án:** Không có.
