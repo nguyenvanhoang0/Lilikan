@@ -243,10 +243,6 @@ GATE_STATUS = {
     "bat-dau": ["san_sang"],
     "tiep-tuc": ["dang_lam", "cho_duyet"],
     "duyet-ke-hoach": ["dang_lam"],
-    "duyet-ke-hoach": [
-        "PR nháp có bình luận kế hoạch, chưa có \"Xác nhận kế hoạch\": gh pr view {pr} --comments (đã xác nhận thì DỪNG)",
-        "PR chưa có mã ngoài tệp phiếu: gh pr diff {pr} --name-only (có mã thì vẫn duyệt kế hoạch, ghi lại)",
-    ],
     "duyet-1": ["cho_duyet"],
     "duyet-2": ["cho_duyet"],
     "sua-gop-y": ["cho_duyet"],
@@ -341,6 +337,24 @@ def prerequisites(text: str) -> list[str]:
             head = line.split("**Mở khóa**")[0]
             return list(dict.fromkeys(re.findall(r"P-[A-Z]\d{2}", head)))
     return []
+
+
+STATUSES = {"cho", "san_sang", "dang_lam", "cho_duyet", "xong", "bi_chan"}
+
+
+def gate_table_errors() -> list[str]:
+    # Bảng điều kiện phải khớp bảng bước ở muc-luc-doc-theo-buoc.md: mỗi bước một danh sách trạng thái hợp lệ.
+    # Chặn lỗi 09/12: khóa `duyet-ke-hoach` bị lặp làm trạng thái bị đè bằng câu lệnh gh, bước luôn DỪNG.
+    errors = []
+    for step, allowed in GATE_STATUS.items():
+        bad = [value for value in allowed if value not in STATUSES]
+        if bad:
+            errors.append(f"GATE_STATUS[{step}]: not a ticket status: {bad[0][:60]}")
+    table = STEPS.read_text(encoding="utf-8")
+    for step, status in re.findall(r"^\| `([a-z-]+)` \| Phiếu `([a-z_]+)`", table, re.MULTILINE):
+        if step in GATE_STATUS and status not in GATE_STATUS[step]:
+            errors.append(f"GATE_STATUS[{step}] lacks `{status}` from {STEPS.name}")
+    return errors
 
 
 def gate(step: str, code: str, pr: str) -> int:
@@ -571,7 +585,7 @@ def main() -> int:
     if args[:1] == ["--gate"] and len(args) in (3, 4):
         return gate(args[1], args[2], args[3] if len(args) == 4 else "")
     fix = args == ["--fix"]
-    errors = []
+    errors = gate_table_errors()
     passed = 0
     for file in [STEPS, *sorted(PHIEU_DIR.glob("P-*.md"))]:
         found = process(file, fix)
