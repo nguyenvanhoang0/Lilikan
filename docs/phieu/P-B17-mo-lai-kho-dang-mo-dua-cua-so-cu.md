@@ -27,6 +27,8 @@ Tác giả mở Lilikan khi một tiến trình Lilikan đang chạy thì thấy
 
 (TL điền trước `san_sang`: lần mở thứ hai × trạng thái cửa sổ cũ (bình thường, thu nhỏ, đang lưu, đang kẹt).)
 
+Ca bắt buộc (09/12, sau duyệt vòng 1 #113): tiến trình thứ hai thoát trước khi khởi động bộ ghi chẩn đoán; `diagnostics.sqlite3` không có dòng `diag_runs` của nó và dòng của tiến trình đầu vẫn `outcome` trống. Khi P-B17 gộp, bỏ dòng ngoài miền "hai tiến trình Lilikan chạy chồng lấn" ở P-C10.
+
 ## Phạm vi sửa
 
 `src-tauri/`, `app/src/app/`, `app/tests/`

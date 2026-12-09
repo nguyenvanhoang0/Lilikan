@@ -30,7 +30,7 @@ Số đo HP-01 và HP-10 đọc được sau các lần app bị ngắt. Phát h
 Chốt 09/12 (TL).
 
 1. **Ghi bù kết cục.** Khi bộ ghi chẩn đoán khởi động, mọi dòng `diag_runs` của **lần chạy trước** còn `outcome` trống được ghi `unknown`; lần chạy hiện tại không bị chạm. Ví dụ: `CB5E4BDF` (End task 15:02) trống → lần mở 15:05 ghi `unknown`.
-2. **Một lần, không đổi.** Ghi bù chạy lại không đổi gì; dòng đã có `outcome` (kể cả `clean`) không bao giờ bị ghi đè. Ví dụ: lần đóng êm ghi `clean` trước khi thoát; lần mở sau vẫn `clean`.
+2. **Một lần, không đổi.** Ghi bù chạy lại không đổi gì; dòng đã có `outcome` (kể cả `clean`) không bao giờ bị ghi đè. Ví dụ: lần đóng êm ghi `clean` trước khi thoát; lần mở sau vẫn `clean`. Lượt đóng của chính một lần chạy là nguồn chốt kết cục của nó và ghi theo `run_id`, kể cả khi dòng đã bị ghi bù `unknown` (làm rõ 09/12 sau duyệt vòng 1 #113).
 3. **Mốc Thư viện lúc khởi động.** `library_ready` chỉ ghi khi **màn đầu tiên** hiển thị sau khởi động là Thư viện; lần chạy mở thẳng vào Viết tiếp thì không có mốc này, kể cả khi sau đó tác giả tự sang Thư viện. Ví dụ: lần chạy 07/12 vào Viết tiếp, 64 giây sau sang Thư viện → không ghi `library_ready`.
 
 ## Bảng ca
@@ -42,6 +42,7 @@ Chốt 09/12 (TL).
 | Bị ngắt trước khi mở kho xong | Mở kho | `unknown` |
 | Hai lần liền bị ngắt | Mở kho lần ba | Cả hai `unknown` |
 | Bị ngắt | Mở kho, rồi ngắt ngay trong lúc ghi bù | Lần mở kế tiếp vẫn ghi được `unknown`; không dòng nào bị ghi hai lần |
+| Còn chạy khi tiến trình thứ hai khởi động (ngoài miền, xem dưới), rồi đóng êm | Tiến trình thứ hai ghi bù | Tạm `unknown`, thành `clean` khi lần chạy đó đóng |
 
 | Màn đầu sau khởi động | Sau đó | `library_ready` |
 |---|---|---|
@@ -49,6 +50,7 @@ Chốt 09/12 (TL).
 | Viết tiếp | Tác giả bấm sang Thư viện | Không |
 | Hộp chọn kho, chọn xong vào Thư viện | — | Có |
 | Thư viện, lần tải Kệ đầu báo lỗi | Tác giả bấm Thử lại, Kệ hiện | Không |
+| Hủy hộp chọn kho, màn Chưa mở kho | Tác giả bấm Mở kho, vào Thư viện | Không (màn đầu là Chưa mở kho; chốt 09/12 sau duyệt vòng 1 #113) |
 
 ## Phạm vi sửa
 
@@ -72,7 +74,7 @@ Cập nhật `diag_runs.outcome` của lần chạy trước còn trống khi b�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-01 đến MHT-06; một tiến trình chính mỗi lần chạy.
-- Ngoài miền: phân biệt `crash` với `forced_close` (cần tín hiệu từ hệ điều hành, để phiếu sau); hai tiến trình chính cùng mở một kho (MHT-05); đồng hồ trước 1970 (MHT-04); `diagnostics.sqlite3` bị sửa tay hoặc do bản khác Lilikan tạo (MHT-02); mốc `warm`, `after_sleep` (B05-Q3).
+- Ngoài miền: phân biệt `crash` với `forced_close` (cần tín hiệu từ hệ điều hành, để phiếu sau); hai tiến trình chính cùng mở một kho (MHT-05); đồng hồ trước 1970 (MHT-04); `diagnostics.sqlite3` bị sửa tay hoặc do bản khác Lilikan tạo (MHT-02); mốc `warm`, `after_sleep` (B05-Q3); hai tiến trình Lilikan chạy chồng lấn (lần mở thứ hai khi lần đầu còn chạy, cho tới khi [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) gộp): dòng của lần chạy còn sống có thể tạm hiện `unknown`, tự đúng lại khi lần đó đóng; không cần giữ `NULL` (làm rõ 09/12 sau duyệt vòng 1 #113).
 - **Đã chốt 09/12:** v0 **không phân biệt** `crash` và `forced_close` (chưa có tín hiệu từ hệ điều hành); lần chạy không có tín hiệu kết thúc ghi `unknown`. `library_ready` chỉ ghi khi Thư viện là màn đầu của lần chạy; không thêm loại mốc mới.
 
 ## Tiến độ
