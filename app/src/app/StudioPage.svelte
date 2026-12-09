@@ -95,11 +95,11 @@
       );
     const leave = () => void session?.end();
     const stopWatching = onPageHide(leave);
-    window.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
+    globalThis.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
     return () => {
       alive = false;
       stopWatching();
-      window.removeEventListener(WINDOW_ACTIVATION, focusCloseDialog);
+      globalThis.removeEventListener(WINDOW_ACTIVATION, focusCloseDialog);
       void current.resume?.measure.send();
       leave();
     };
