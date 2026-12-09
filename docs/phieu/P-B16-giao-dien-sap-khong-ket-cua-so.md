@@ -57,6 +57,7 @@ Giả lập giao diện không trả lời bằng cách giữ tin "đã nhận" 
 | 8 | Lần mở sau ca 2 | `cfg_incident_get` trả kết cục trước `forced_close` |
 | 9 | WebView2 đã sập, Alt+F4 trước khi tải lại xong | Như ca 2 |
 | 10 | Như ca 2, hàng đợi chẩn đoán đầy, bộ ghi không xác nhận | 3.000 ms ẩn cửa sổ; thoát ở 3.500 ms (sau `cho_ghi_ket_cuc_toi_da`); lần mở sau kết cục trước là `unknown` (ghi bù P-C10), kho mở được |
+| 11 | Như ca 2, hàng đầy lúc 3.000 ms, có chỗ lúc 3.020 ms, bộ ghi xác nhận lúc 3.040 ms | Thoát ở khoảng 3.040 ms; lần mở sau kết cục trước là `forced_close` |
 
 ## Phạm vi sửa
 
@@ -80,7 +81,7 @@ Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorde
 - **Không phải phiếu UI/UX** (quyết định 09/12): chữ của hộp thoại TL đã thêm sẵn vào `vi.json` (khóa `incident.ui_crash_repeated.*`, chép đúng A19); phiếu chỉ đọc khóa, không đổi chữ, không vẽ màn. Tài khoản nào cũng nhận.
 
 - Hạn chờ: `[cua_so] xac_nhan_dong_toi_da` = 3.000 ms, là hạn "đã nhận" (bất biến 1, 2).
-- **Ghi kết cục khi thoát dự phòng hoặc sau sập (duyệt kế hoạch #119, 09/12): cố ghi trong hạn, quá hạn thì thôi.** Đường thoát `forced_close` và `crash` gửi kết cục rồi chờ bộ ghi chẩn đoán xác nhận đã ghi bền tối đa `[chan_doan] cho_ghi_ket_cuc_toi_da` (500 ms); quá hạn hoặc hàng đợi đầy thì thoát, không chờ thêm. Kết cục bị bỏ không mất dữ liệu của tác giả: lần mở sau P-C10 ghi bù `unknown`. Ví dụ: hàng trống, xác nhận sau 20 ms → `forced_close`, thoát ở khoảng 3.020 ms; hàng đầy → thoát ở 3.500 ms, lần sau `unknown` (ca 10). Đường đóng thường (`clean`) giữ nguyên như P-C10.
+- **Ghi kết cục khi thoát dự phòng hoặc sau sập (duyệt kế hoạch #119, 09/12): cố ghi trong hạn, quá hạn thì thôi.** Đường thoát `forced_close` và `crash` có **một hạn chung** `[chan_doan] cho_ghi_ket_cuc_toi_da` (500 ms) tính từ lúc bắt đầu gửi kết cục; trong hạn đó, hàng đợi đầy thì tiếp tục chờ chỗ rồi gửi, gửi được thì chờ bộ ghi xác nhận đã ghi bền. Có xác nhận thì thoát ngay; hết hạn ở bất kỳ bước nào thì thoát, không chờ thêm (quyết định 09/12, duyệt kế hoạch vòng 2 #119). Kết cục bị bỏ không mất dữ liệu của tác giả: lần mở sau P-C10 ghi bù `unknown`. Ví dụ: hàng trống, xác nhận sau 20 ms → `forced_close`, thoát ở khoảng 3.020 ms; hàng đầy lúc 3.000 ms, có chỗ lúc 3.020 ms, xác nhận lúc 3.040 ms → `forced_close`, thoát ở khoảng 3.040 ms (ca 11); hàng đầy suốt hạn → thoát ở 3.500 ms, lần sau `unknown` (ca 10). Đường đóng thường (`clean`) giữ nguyên như P-C10.
 - **Tệp sinh:** kiểu TS do `cargo test` sinh cho `cfg_incident_get` (`app/src/lib/types/gen/`, `app/src/lib/bridge/gen/`) commit cùng PR, không tính là ngoài phạm vi ([phien-code.md](../quy-trinh/phien-code.md) §4).
 - Tự tải lại ngay, không hỏi; tối đa `[cua_so] tai_lai_giao_dien_toi_da` = 2 lần mỗi tiến trình; lần thứ 3 mở thông báo sự cố.
 - Màn tác giả thấy (A19 hình 2a–2d, cửa sổ sự cố WebView riêng) tách sang [P-B21](P-B21-man-su-co-theo-a19.md). Phiếu này chỉ làm hộp thoại Windows dự phòng cho lần sập thứ 3, đủ để thoát.
