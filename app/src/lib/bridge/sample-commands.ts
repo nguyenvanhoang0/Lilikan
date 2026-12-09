@@ -530,6 +530,8 @@ export function sampleCommands(
         else state.doc_points[targetKey(req.scope.target)] = req.point;
         return { point: req.point };
       }),
+    cfgIncidentGet: () =>
+      Promise.resolve({ reloaded: 0, previous_outcome: null }),
     cfgDiagMark: (req) =>
       once(req.op_id, () => {
         state.diagnostics.push(req);

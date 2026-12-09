@@ -2,6 +2,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use rusqlite::Connection;
 use uuid::Uuid;
@@ -31,6 +32,7 @@ pub(super) fn recorder(directory: &Path) -> Recorder {
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::new(8).unwrap(),
+        |_| {},
     )
 }
 
@@ -48,6 +50,112 @@ fn submit(recorder: &Recorder, id: OpId, observation: DiagObservation) {
 
 pub(super) fn database(directory: &TempDir) -> Connection {
     Connection::open(directory.0.join("diagnostics.sqlite3")).unwrap()
+}
+
+fn full_recorder() -> (Recorder, crossbeam_channel::Receiver<Event>) {
+    let (sender, receiver) = bounded(1);
+    let recorder = Recorder {
+        start: Instant::now(),
+        enabled: AtomicBool::new(true),
+        marks: Default::default(),
+        finished: AtomicBool::new(false),
+        missing: Arc::new(AtomicBool::new(false)),
+        sender: Some(sender),
+        worker: None,
+    };
+    submit(
+        &recorder,
+        OpId::new(),
+        DiagObservation::Ready {
+            mark: ReadyMark::FirstWindow,
+        },
+    );
+    (recorder, receiver)
+}
+
+// Nghiệm thu P-B16, ca 11: chờ có chỗ rồi chờ xác nhận của bộ ghi.
+#[test]
+fn b16_outcome_can_wait_for_space_and_acknowledgement() {
+    let (recorder, receiver) = full_recorder();
+    let (done, result) = bounded(1);
+    thread::scope(|scope| {
+        scope.spawn(move || {
+            let deadline = Instant::now() + Duration::from_millis(500);
+            done.send(recorder.finish_before(RunOutcome::ForcedClose, deadline))
+                .unwrap();
+        });
+        assert_eq!(
+            result.recv_timeout(Duration::from_millis(20)),
+            Err(crossbeam_channel::RecvTimeoutError::Timeout)
+        );
+
+        assert!(matches!(receiver.recv().unwrap(), Event::Ready(..)));
+        let Event::Finished(RunOutcome::ForcedClose, Some(receipt)) =
+            receiver.recv_timeout(Duration::from_millis(500)).unwrap()
+        else {
+            panic!("expected forced close notification");
+        };
+        assert_eq!(
+            result.try_recv(),
+            Err(crossbeam_channel::TryRecvError::Empty)
+        );
+        receipt.send(()).unwrap();
+        assert!(result.recv_timeout(Duration::from_millis(500)).unwrap());
+    });
+}
+
+// Nghiệm thu P-B16, ca 10: hàng đầy suốt hạn thì không ghi kết cục.
+#[test]
+fn b16_outcome_does_not_enter_a_queue_that_stays_full() {
+    let (recorder, receiver) = full_recorder();
+    let deadline = Instant::now() + Duration::from_millis(20);
+    assert!(!recorder.finish_before(RunOutcome::ForcedClose, deadline));
+    assert!(Instant::now() >= deadline);
+    assert!(matches!(receiver.recv().unwrap(), Event::Ready(..)));
+    assert!(receiver.try_recv().is_err());
+}
+
+#[test]
+fn b16_waiting_for_admission_leaves_only_the_original_receipt_budget() {
+    let (recorder, receiver) = full_recorder();
+    let (done, result) = bounded(1);
+    let deadline = Instant::now() + Duration::from_millis(500);
+    thread::scope(|scope| {
+        scope.spawn(move || {
+            done.send(recorder.finish_before(RunOutcome::ForcedClose, deadline))
+                .unwrap();
+        });
+
+        // Giữ hàng qua phần lớn hạn. Tới lúc nhận được kết cục, bộ ghi vẫn chưa commit.
+        let admission = deadline - Duration::from_millis(150);
+        thread::sleep(admission.saturating_duration_since(Instant::now()));
+        assert!(matches!(receiver.recv().unwrap(), Event::Ready(..)));
+        let Event::Finished(_, Some(receipt)) =
+            receiver.recv_timeout(Duration::from_millis(150)).unwrap()
+        else {
+            panic!("expected a pending outcome");
+        };
+        assert!(
+            !result
+                .recv_deadline(deadline + Duration::from_millis(200))
+                .unwrap()
+        );
+        assert!(Instant::now() >= deadline);
+        assert!(receipt.try_send(()).is_err());
+    });
+}
+
+#[test]
+fn b16_crash_outcome_is_committed_before_acknowledgement() {
+    let directory = TempDir::new();
+    let recorder = recorder(&directory.0);
+    let deadline = Instant::now() + Duration::from_secs(2);
+    assert!(recorder.finish_before(RunOutcome::Crash, deadline));
+    let stored: String = database(&directory)
+        .query_row("SELECT outcome FROM diag_runs", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(stored, "crash");
+    recorder.shutdown();
 }
 
 #[test]
@@ -314,6 +422,7 @@ fn removes_expired_sample_when_recording_is_enabled_late() {
             },
         },
         NonZeroUsize::MIN,
+        |_| {},
     );
     recorder.set_enabled(true);
     submit(
@@ -356,6 +465,7 @@ fn migration_uses_open_time_and_run_keeps_start_time() {
             },
         },
         NonZeroUsize::MIN,
+        |_| {},
     );
     recorder.set_enabled(true);
     submit(
@@ -381,7 +491,7 @@ fn migration_uses_open_time_and_run_keeps_start_time() {
 
 #[test]
 fn full_queue_drops_and_flags_observation_without_waiting() {
-    let (sender, receiver) = mpsc::sync_channel(1);
+    let (sender, receiver) = bounded(1);
     let dir = TempDir::new();
     let mut recorder = Recorder::open(
         &dir.0,
@@ -390,6 +500,7 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::MIN,
+        |_| {},
     );
     recorder.sender = Some(sender);
     recorder.set_enabled(true);
@@ -424,6 +535,7 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         receiver,
         &missing,
         NonZeroUsize::MIN,
+        |_| {},
     )
     .unwrap();
     let count: i64 = database(&dir)
@@ -601,6 +713,7 @@ fn opt_in_and_opt_out_apply_to_the_next_request() {
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::new(8).unwrap(),
+        |_| {},
     );
     let send = |mark| {
         recorder

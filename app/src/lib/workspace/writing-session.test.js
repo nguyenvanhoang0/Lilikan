@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { after, before, mock, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { nodeClock } from "../../../tests/support/sample-ipc.js";
 
 let server;
 let session;
@@ -494,14 +495,22 @@ test("the window close event goes through the gate: kept on error, confirm next,
       currentWebview: { windowLabel: "main", label: "main" },
     },
     transformCallback: (callback) => callbacks.push(callback) - 1,
-    invoke: (command) => {
-      ipc.push(command);
+    invoke: (command, args) => {
+      ipc.push(command === "plugin:event|emit" ? args.event : command);
       return Promise.resolve(0);
     },
   };
   await runtime.onWindowCloseRequested(session.requestWindowClose);
-  const closeRequested = () =>
-    callbacks[0]({ event: "tauri://close-requested", id: 0, payload: null });
+  let requestId = 0;
+  const closeRequested = async () => {
+    callbacks[0]({
+      event: "lilikan://close-requested",
+      id: 0,
+      payload: ++requestId,
+    });
+    await tick();
+  };
+  const refusal = ["lilikan://close-acknowledged", "lilikan://close-cancelled"];
 
   const recorder = recordingCommands();
   recorder.fail.save.push(busy);
@@ -513,11 +522,11 @@ test("the window close event goes through the gate: kept on error, confirm next,
   });
   writing.change(content("chưa lưu"));
   await closeRequested();
-  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  assert.deepEqual(ipc, ["plugin:event|listen", ...refusal]);
   assert.deepEqual(editable, [false, true]);
   await closeRequested();
   assert.equal(asked, 1);
-  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  assert.deepEqual(ipc, ["plugin:event|listen", ...refusal, ...refusal]);
   writing.dispose();
 
   // IPC chậm: cửa sổ chỉ bị hủy sau khi lượt chốt có kết quả.
@@ -525,15 +534,128 @@ test("the window close event goes through the gate: kept on error, confirm next,
   slow.holdSave();
   const second = open(slow.commands);
   second.writing.change(content("chậm"));
-  const pending = closeRequested();
-  await tick();
+  await closeRequested();
   assert.deepEqual(second.editable, [false]);
-  assert.deepEqual(ipc, ["plugin:event|listen"]);
+  const closing = [
+    "plugin:event|listen",
+    ...refusal,
+    ...refusal,
+    "lilikan://close-acknowledged",
+  ];
+  assert.deepEqual(ipc, closing);
   slow.held[0]();
-  await pending;
-  assert.deepEqual(ipc, ["plugin:event|listen", "plugin:window|destroy"]);
+  await tick();
+  assert.deepEqual(ipc, [...closing, "lilikan://close-finished"]);
   delete globalThis.__TAURI_INTERNALS__;
   delete globalThis.window;
+});
+
+for (const [caseNumber, acknowledgementMs] of [
+  [1, 40],
+  [3, 2999],
+]) {
+  test(`B16-${caseNumber} acknowledges native close before saving`, async (t) => {
+    const clock = nodeClock(t);
+    const events = [];
+    const callbacks = [];
+    globalThis.window = globalThis;
+    globalThis.__TAURI_INTERNALS__ = {
+      metadata: { currentWindow: { label: "main" } },
+      transformCallback: (callback) => callbacks.push(callback) - 1,
+      invoke(command, args) {
+        if (
+          command === "plugin:event|emit" &&
+          args.event === "lilikan://close-acknowledged"
+        ) {
+          events.push(["acknowledge", args.payload]);
+          return new Promise((resolve) =>
+            setTimeout(resolve, acknowledgementMs),
+          );
+        }
+        if (
+          command === "plugin:event|emit" &&
+          args.event === "lilikan://close-finished"
+        ) {
+          events.push(["finished", args.payload]);
+        }
+        return Promise.resolve(0);
+      },
+    };
+    const recorder = recordingCommands();
+    const save = recorder.commands.edDocSave;
+    recorder.commands.edDocSave = (request) => {
+      events.push([request.save_kind]);
+      return save(request);
+    };
+    recorder.holdSave();
+    const { writing } = open(recorder.commands);
+    t.after(() => {
+      writing.dispose();
+      delete globalThis.__TAURI_INTERNALS__;
+      delete globalThis.window;
+    });
+    await runtime.onWindowCloseRequested(session.requestWindowClose);
+
+    writing.change(content("Đợi xác nhận đóng"));
+    const requestId = 31;
+    callbacks[0]({ id: 0, payload: requestId });
+    await clock.advance(0);
+    const beforeAck = [...events];
+    await clock.advance(acknowledgementMs);
+    await clock.advance(3000 - acknowledgementMs);
+    const atDeadline = [...events];
+    await clock.advance(8000 - 3000);
+    recorder.held[0]();
+    await clock.advance(0);
+
+    const sent = [["acknowledge", requestId], ["session_end"]];
+    assert.deepEqual(beforeAck, sent);
+    assert.deepEqual(atDeadline, sent);
+    assert.deepEqual(events, [
+      ["acknowledge", requestId],
+      ["session_end"],
+      ["finished", { id: requestId, discard: false }],
+    ]);
+  });
+}
+
+test("B16-13 a page that responds after the deadline never destroys the native window", async (t) => {
+  const clock = nodeClock(t);
+  const callbacks = [];
+  const destroyed = [];
+  const completed = [];
+  globalThis.window = globalThis;
+  globalThis.__TAURI_INTERNALS__ = {
+    metadata: { currentWindow: { label: "main" } },
+    transformCallback: (callback) => callbacks.push(callback) - 1,
+    invoke(command, args) {
+      if (command === "plugin:window|destroy") destroyed.push(command);
+      if (
+        command === "plugin:event|emit" &&
+        args.event === "lilikan://close-finished"
+      ) {
+        completed.push(args.payload);
+      }
+      return Promise.resolve(0);
+    },
+  };
+  t.after(() => {
+    delete globalThis.__TAURI_INTERNALS__;
+    delete globalThis.window;
+  });
+  let settled = false;
+  await runtime.onWindowCloseRequested(async () => {
+    settled = true;
+    return true;
+  });
+
+  // Adapter đã ẩn cửa sổ ở 3.000 ms và vẫn chờ bộ ghi khi trang xử lý tin đóng muộn.
+  await clock.advance(3100);
+  callbacks[0]({ id: 0, payload: 31 });
+  await clock.advance(0);
+  assert.equal(settled, true);
+  assert.deepEqual(destroyed, []);
+  assert.deepEqual(completed, [{ id: 31, discard: false }]);
 });
 
 test("startup without a space point reports missing_context once", async () => {

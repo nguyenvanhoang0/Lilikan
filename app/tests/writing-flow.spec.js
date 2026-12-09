@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params";
 import { freezePageClock, sampleIpc } from "./support/sample-ipc.js";
 
 // Luồng viết của phiếu P-B10 trên bộ lệnh mẫu (dữ liệu giữ trong sessionStorage của tab, như kho trên máy).
@@ -80,6 +81,76 @@ async function createChapter(page) {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đang viết");
   await expect(editor(page)).toBeFocused();
 }
+
+// Nghiệm thu P-B16, ca 7: ép Chromium sập khi lượt lưu đang bị giữ trước lõi.
+test("B16-7 a new page opens the durable revision without sending the held text", async ({
+  page,
+}) => {
+  await createChapter(page);
+  await freezePageClock(page);
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  const durableText = "Bản đã ghi bền";
+  const heldText = " Bản đang gửi";
+  await page.keyboard.type(durableText);
+  await page.clock.runFor(PARAMS.luu.tu_luu_lang);
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect
+    .poll(async () => (await sampleState(page)).space_point)
+    .not.toBeNull();
+  const { space_point: durable } = await sampleState(page);
+
+  const nextSave = (await calls(page, "edDocSave")).length + 1;
+  await ipc.hold("edDocSave", nextSave);
+  await page.keyboard.type(heldText);
+  await page.clock.runFor(PARAMS.luu.tu_luu_lang);
+  await expect
+    .poll(() => ipc.held())
+    .toEqual([{ command: "edDocSave", callNumber: nextSave }]);
+  const [heldSave] = (await calls(page, "edDocSave")).slice(-1);
+  expect(JSON.stringify(heldSave.content)).toContain(heldText);
+  expect(
+    (await sampleState(page)).docs[durable.target.doc_id].revision_id,
+  ).toBe(durable.revision_id);
+
+  const url = page.url();
+  const stored = await page.evaluate(
+    (key) => sessionStorage.getItem(key),
+    SAMPLE_KEY,
+  );
+  const renderer = await page.context().newCDPSession(page);
+  // Mở renderer thay thế từ tín hiệu sập. Chỉ mang theo kho mẫu đã ghi vào Storage.
+  const recovery = page.waitForEvent("crash").then(async () => {
+    const replacement = await page.context().newPage();
+    await replacement.addInitScript(
+      ({ key, stored }) => {
+        sessionStorage.setItem(key, stored);
+        window.lilikanSample = { faults: [], held: [], calls: [] };
+      },
+      { key: SAMPLE_KEY, stored },
+    );
+    await replacement.goto(url);
+    return replacement;
+  });
+  void renderer.send("Page.crash").catch(() => undefined);
+  const replacement = await recovery;
+  // Đồng hồ P-B19 dùng chung cho context. Bỏ trang đã sập trước khi tiến giờ.
+  await page.close();
+  await expect(editor(replacement)).toHaveText(durableText);
+  await expect.poll(() => calls(replacement, "edDocOpen")).toHaveLength(1);
+  await replacement.clock.runFor(
+    PARAMS.luu.cho_ket_qua_toi_da * (1 + PARAMS.luu.gui_lai_toi_da),
+  );
+  expect(
+    (await calls(replacement, "edDocSave")).filter(
+      (request) =>
+        request.op_id === heldSave.op_id ||
+        JSON.stringify(request.content).includes(heldText),
+    ),
+  ).toEqual([]);
+  expect(
+    (await sampleState(replacement)).docs[durable.target.doc_id].revision_id,
+  ).toBe(durable.revision_id);
+});
 
 // Nghiệm thu P-B10: tạo Truyện, Chương, gõ, chờ nhịp lưu, tải lại trang, vào đúng Doc và vị trí.
 test("B10-1 writing survives a reload and a relaunch at the same doc and caret", async ({

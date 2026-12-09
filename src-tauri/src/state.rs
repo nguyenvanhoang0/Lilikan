@@ -4,7 +4,7 @@
 use std::{
     path::PathBuf,
     sync::{Arc, Mutex, MutexGuard},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
 use lilikan_core::{
@@ -12,7 +12,7 @@ use lilikan_core::{
     foundation::{
         n1_vault::storage::Vault,
         n3_editor::{DocTarget, Editor},
-        n6_framework::diagnostics::{Recorder, RunOutcome},
+        n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
     },
 };
 use uuid::Uuid;
@@ -53,6 +53,7 @@ pub(crate) struct AppState {
     pick_folder: FolderPicker,
     session: Mutex<Option<Arc<Session>>>,
     recorder: Mutex<Option<Recorder>>,
+    pub(crate) previous_outcome: Option<RunOutcome>,
     clock: Clock,
     /// Nhịp và ngưỡng của bộ ghi phiên; đọc lỗi thì không mở nhật ký (nhật ký không chặn luồng viết).
     journal_timing: Option<Timing>,
@@ -64,11 +65,13 @@ impl AppState {
         pick_folder: FolderPicker,
         recorder: Option<Recorder>,
     ) -> Self {
+        let previous_outcome = previous_run_outcome(&data_directory).ok().flatten();
         Self {
             data_directory,
             pick_folder,
             session: Mutex::new(None),
             recorder: Mutex::new(recorder),
+            previous_outcome,
             clock: Clock::new(),
             journal_timing: Timing::from_defaults().ok(),
         }
@@ -150,6 +153,14 @@ impl AppState {
         {
             recorder.finish(RunOutcome::Clean);
             recorder.shutdown();
+        }
+    }
+
+    /// Giới hạn chờ cả kết cục và bộ ghi. Khi hết hạn, hệ điều hành kết thúc luồng cùng tiến trình.
+    pub(crate) fn finish_incident(&self, outcome: RunOutcome, deadline: Instant) {
+        let recorder = self.lock_recorder().ok().and_then(|mut slot| slot.take());
+        if let Some(recorder) = recorder {
+            recorder.finish_before(outcome, deadline);
         }
     }
 }

@@ -3,13 +3,13 @@
 use std::num::NonZeroUsize;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, TransactionBehavior, params};
+use crossbeam_channel::Receiver;
+use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
 
-use super::{Event, ReadyMark, ResumeSample, RunOutcome, RunStart, millis};
+use super::{Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
 
@@ -25,6 +25,30 @@ const MISSING: &str = "observation_missing";
 struct Limits {
     retention_ms: i64,
     bytes: i64,
+}
+
+pub(super) fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppError> {
+    let file = directory.join("diagnostics.sqlite3");
+    if !file.try_exists()? {
+        return Ok(None);
+    }
+    let connection = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let previous: Option<Option<String>> = connection
+        .query_row(
+            "SELECT outcome FROM diag_runs ORDER BY rowid DESC LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let Some(previous) = previous else {
+        return Ok(None);
+    };
+    let Some(code) = previous else {
+        return Ok(Some(RunOutcome::Unknown));
+    };
+    serde_json::from_value(serde_json::Value::String(code))
+        .map(Some)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
 }
 
 fn limits() -> Result<Limits, AppError> {
@@ -62,6 +86,7 @@ pub(super) fn record(
     receiver: Receiver<Event>,
     missing: &AtomicBool,
     capacity: NonZeroUsize,
+    mut observe: impl FnMut(RecorderCheckpoint),
 ) -> Result<(), AppError> {
     let mut first = None;
     if !initially_enabled {
@@ -103,9 +128,13 @@ pub(super) fn record(
     tx.commit()?;
 
     let mut saved_missing = false;
-    while let Some(first) = first.take().or_else(|| receiver.recv().ok()) {
+    loop {
+        observe(RecorderCheckpoint::BeforeReceive);
+        let Some(first) = first.take().or_else(|| receiver.recv().ok()) else {
+            break;
+        };
         let events = std::iter::once(first).chain(receiver.try_iter().take(capacity.get() - 1));
-        if let Err(error) = write_batch(&mut conn, run, events) {
+        if let Err(error) = write_batch(&mut conn, run, events, &mut observe) {
             missing.store(true, Ordering::Relaxed);
             if error.code == "db.disk_full" {
                 // Ngừng nhận khi đã chạm trần. Dọn bằng đồng hồ lịch tại lúc bảo trì.
@@ -191,9 +220,11 @@ fn write_batch(
     conn: &mut Connection,
     run: Uuid,
     events: impl Iterator<Item = Event>,
+    observe: &mut impl FnMut(RecorderCheckpoint),
 ) -> Result<(), AppError> {
     checkpoint(conn)?;
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let mut outcome_receipt = None;
     for event in events {
         match event {
             Event::Ready(mark, stamp) => {
@@ -242,15 +273,22 @@ fn write_batch(
                     ],
                 )?;
             }
-            Event::Finished(outcome) => {
+            Event::Finished(outcome, receipt) => {
                 tx.execute(
                     "UPDATE diag_runs SET outcome = ?1 WHERE run_id = ?2",
                     params![outcome.code(), run.as_bytes()],
                 )?;
+                outcome_receipt = receipt;
             }
         }
     }
+    if outcome_receipt.is_some() {
+        observe(RecorderCheckpoint::BeforeOutcomeCommit);
+    }
     tx.commit()?;
+    if let Some(receipt) = outcome_receipt {
+        let _ = receipt.try_send(());
+    }
     Ok(())
 }
 
