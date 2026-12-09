@@ -1,6 +1,6 @@
 # P-B23 · Khung cửa sổ riêng theo canvas A19
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) (khi bỏ khung Windows, nút Đóng chết theo WebView; đường đóng có hạn của P-B16 là lối thoát) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | Khung cửa sổ riêng | 9–63 | 861 |
 | 2 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
-| 3 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
+| 3 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 312 |
 | 4 | `app/src/app/Navbar.svelte` | toàn tệp | 1–176 | 491 |
 
 ## Mục tiêu
