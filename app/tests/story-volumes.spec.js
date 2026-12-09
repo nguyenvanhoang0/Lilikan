@@ -96,27 +96,42 @@ test("B20-1 view choice shows only with volumes and keeps each volume open or cl
   await expect(page.getByRole("radio", { name: "Cột" })).toBeChecked();
 });
 
-test("B20-2 new chapter at the end of volume N belongs to volume N and opens the writer", async ({
-  page,
-}) => {
-  const ids = await storyWithVolumes(page, ["Mùa nước", "Bến cũ", "Đò ngang"]);
-  await page.getByRole("radio", { name: "Lưới" }).check();
-  await page.getByRole("button", { name: "+ Chương cuối Quyển 2" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đang viết");
-  await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
+for (const [view, number] of [
+  ["Lưới", 2],
+  ["Cột", 3],
+]) {
+  test(`B20-2 new chapter at the end of volume ${number} in ${view} belongs to that volume and opens the writer`, async ({
+    page,
+  }) => {
+    const ids = await storyWithVolumes(page, [
+      "Mùa nước",
+      "Bến cũ",
+      "Đò ngang",
+    ]);
+    await page.getByRole("radio", { name: view }).check();
+    await page
+      .getByRole("button", { name: `+ Chương cuối Quyển ${number}` })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Đang viết",
+    );
+    await expect(
+      page.getByRole("textbox", { name: "Vùng viết" }),
+    ).toBeFocused();
 
-  const created = await page.evaluate(() =>
-    window.lilikanSample.calls
-      .filter((call) => call.command === "libChapterCreate")
-      .map((call) => call.req.volume_id),
-  );
-  expect(created).toEqual([ids[1]]);
-  const chapters = await page.evaluate(
-    (key) => JSON.parse(sessionStorage.getItem(key)).chapters,
-    SAMPLE_KEY,
-  );
-  expect(chapters.at(-1).volume_id).toBe(ids[1]);
-});
+    const created = await page.evaluate(() =>
+      window.lilikanSample.calls
+        .filter((call) => call.command === "libChapterCreate")
+        .map((call) => call.req.volume_id),
+    );
+    expect(created).toEqual([ids[number - 1]]);
+    const chapters = await page.evaluate(
+      (key) => JSON.parse(sessionStorage.getItem(key)).chapters,
+      SAMPLE_KEY,
+    );
+    expect(chapters.at(-1).volume_id).toBe(ids[number - 1]);
+  });
+}
 
 test("B20-3 keyboard reaches the view choice and covers have readable names", async ({
   page,

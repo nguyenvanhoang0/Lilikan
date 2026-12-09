@@ -263,11 +263,14 @@
               <span class="volume-info">
                 <b>{volumeFullTitle(number, volume.title)}</b>
                 <small>{chapterCountText(chapters.length)}</small>
-                <Button
-                  label={t("library.story.volume_new_chapter", { number })}
-                  busy={creating === volume.volume_id}
+                <button
+                  type="button"
+                  class="add-chapter"
+                  aria-busy={creating === volume.volume_id}
                   onclick={() => void createChapter(story, volume.volume_id)}
-                />
+                >
+                  {t("library.story.volume_new_chapter", { number })}
+                </button>
                 {#if createError !== null && createError.volumeId === volume.volume_id}
                   <ErrorState error={createError.error} />
                 {/if}
@@ -302,11 +305,24 @@
                 empty={t("library.volume.chapters_empty")}
                 docHref={chapterHref}
               />
-              <a href={volumeHref(volume.volume_id)}>
-                {t("library.story.open_volume", {
-                  title: volume.title || t("library.story.volume_untitled"),
-                })}
-              </a>
+              <div class="volume-actions">
+                <a href={volumeHref(volume.volume_id)}>
+                  {t("library.story.open_volume", {
+                    title: volume.title || t("library.story.volume_untitled"),
+                  })}
+                </a>
+                <button
+                  type="button"
+                  class="add-chapter"
+                  aria-busy={creating === volume.volume_id}
+                  onclick={() => void createChapter(story, volume.volume_id)}
+                >
+                  {t("library.story.volume_new_chapter", { number })}
+                </button>
+              </div>
+              {#if createError !== null && createError.volumeId === volume.volume_id}
+                <ErrorState error={createError.error} />
+              {/if}
             </details>
           </div>
         {/each}
@@ -482,11 +498,42 @@
     overflow-wrap: anywhere;
   }
 
+  /* Thêm Chương cuối Quyển: nút dạng liên kết chữ như `.lnk3` của canvas A0; nhãn dài xuống dòng, không cắt. */
+  .add-chapter {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-label);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .add-chapter[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .add-chapter:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .volume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
   /* Bìa nhỏ ở kiểu Cột: rộng 46 px, tỉ lệ 2:3 (canvas `.sh-bthumb`). */
   .volume-thumb {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    box-sizing: border-box;
     inline-size: calc(var(--space-7) - var(--space-1) / 2);
     aspect-ratio: 2 / 3;
     padding: var(--space-1);
@@ -524,6 +571,7 @@
     flex-direction: column;
     justify-content: flex-end;
     gap: var(--space-1);
+    box-sizing: border-box;
     inline-size: 100%;
     aspect-ratio: 2 / 3;
     padding: var(--space-3);

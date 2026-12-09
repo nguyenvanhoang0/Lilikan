@@ -1,6 +1,6 @@
 # P-B20 · Thư viện và trang Truyện theo canvas 09/12
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -53,19 +53,19 @@ Không đổi (trừ khi chốt thêm mã thiết lập kiểu xem; khi đó ghi
 
 ## Tiến độ
 
-- [ ] Lưới thẻ Kệ theo canvas
-- [ ] Bộ chọn Cột / Lưới, bìa nhỏ ở Cột
-- [ ] Thẻ Quyển ở Lưới, nút thêm Chương cuối Quyển
-- [ ] Ảnh chụp đặt cạnh bảng A0 (Kệ rộng, Kệ hẹp, trang Truyện Cột, trang Truyện Lưới)
-- [ ] Ghi Bàn giao
+- [x] Lưới thẻ Kệ theo canvas
+- [x] Bộ chọn Cột / Lưới, bìa nhỏ ở Cột
+- [x] Thẻ Quyển ở Lưới, nút thêm Chương cuối Quyển
+- [x] Ảnh chụp đặt cạnh bảng A0 (Kệ rộng, Kệ hẹp, trang Truyện Cột, trang Truyện Lưới)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: bộ chọn chỉ hiện khi có Quyển; đổi Lưới rồi Cột giữ trạng thái mở / thu của từng Quyển
-- [ ] Ca: "+ Chương cuối Quyển N" tạo Chương có `volume_id` đúng và mở trình viết
-- [ ] Ca: bàn phím: Tab tới bộ chọn, mũi tên đổi lựa chọn; bìa nhỏ và bìa thẻ có tên đọc được (`aria-label` theo `t()`)
-- [ ] Ảnh chụp khớp canvas ở bốn khổ trên
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: bộ chọn chỉ hiện khi có Quyển; đổi Lưới rồi Cột giữ trạng thái mở / thu của từng Quyển
+- [x] Ca: "+ Chương cuối Quyển N" tạo Chương có `volume_id` đúng và mở trình viết
+- [x] Ca: bàn phím: Tab tới bộ chọn, mũi tên đổi lựa chọn; bìa nhỏ và bìa thẻ có tên đọc được (`aria-label` theo `t()`)
+- [x] Ảnh chụp khớp canvas ở bốn khổ trên
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (máy: đạt; CI xem trên PR)
 
 ## Không làm
 
@@ -73,4 +73,15 @@ Hàng tab trong Thư viện; ảnh bìa thật; thanh tiến độ (trừ khi ch
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 `ma-ts`. Đọc thêm: bảng A0 trên canvas (bản `1796798517-d115`, A0 trùng sha `ee463c3a…` của bản sao); `sample-commands.ts` để dựng Truyện nhiều Quyển trong bộ thử; `tokens.css`.
+- **Đã xong:** lưới Kệ 156 px / 18 px; bộ chọn radio Cột / Lưới (chỉ khi có Quyển, mặc định Cột, giữ trong lần chạy); Cột có bìa nhỏ 46 px mở trang Quyển, trạng thái mở / thu giữ qua đổi kiểu; Lưới có thẻ 150 px / 18 px, bìa ba dòng, tên đầy đủ "Quyển N · tên", số Chương, "+ Chương cuối Quyển N". (cả ở Cột, như canvas). Ca B20-1…B20-3 (`app/tests/story-volumes.spec.js`, 4 ca) đỏ trên mã cũ, xanh trên mã mới.
+- **Kiểm:** cargo fmt/clippy/test, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py`, pnpm check/lint/format:check, Playwright 139/139.
+- **Ảnh:** `app/screenshots/P-B20/canh-*.png` (canvas trái, app phải), thêm `truyen-chua-co-quyen.png`. (ngoài Phạm vi sửa, theo lệ P-B03, P-B10).
+- **Chỗ lệch canvas còn lại, có lý do:** (1) thẻ Kệ: tên dưới bìa, không dòng phụ, thanh, chữ cuối: B10-Q3, phiếu chỉ đổi lưới; (2) bìa dùng bìa mặc định, không màu chuyển: `Story` chưa có trường màu (mục 5); (3) không thanh, chữ tiến độ Quyển; dòng phụ chỉ số Chương: Đã chốt, `Chapter` không có số chữ; (4) bộ chọn nằm ở hàng tiêu đề "Quyển" vì app chưa có hàng tab (Không làm); (5) không có token cho 156, 150, 18, 46 px: dựng từ thang khoảng cách; bo góc bìa dùng `--radius-control` (8 px, canvas 5 và 10 px); chữ bìa nhỏ `--font-size-label` 12 px (canvas 10 px); (6) canvas không chụp được ở khổ hẹp (khung xem cố định 1200 px): khổ hẹp của app đối chiếu với lưới `auto-fill` của canvas.
+- **Còn mở:** không.
+- **Tiêu hao:** 1 phiên; % hạn mức 5 giờ không đo được trong phiên; ngữ cảnh cao nhất khoảng 120k.
+- **Câu hỏi cho chủ dự án:**
+  - Q1. Nhãn "Quyển N" theo vị trí trong mạch, như canvas. Bộ mẫu có Quyển tên "Quyển 2" ở vị trí 1 nên hiện "Quyển 1 · Quyển 2". Giữ, hay sửa bộ mẫu ở phiếu D?
+  - Q2. Thêm token cho cỡ cột thẻ (156, 150 px), khoảng cách 18 px, bìa nhỏ 46 px, chữ 10 px ở phiếu bộ UI chung?
+  - Q3. Thẻ Kệ kiểu canvas (tên trên bìa, dòng phụ) cần lệnh hoặc trường mới (B10-Q3): mở phiếu riêng?
+  - Q4. `tools/setup_env.sh` không tải được Chromium (máy chặn `cdn.playwright.dev`) mà vẫn kết thúc mã 0; phiên dùng Chromium cài sẵn qua cấu hình tạm, không commit.
