@@ -1,11 +1,11 @@
 # P-B16 · Giao diện sập không làm kẹt cửa sổ và kho
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md); chốt hai dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md), [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) (cùng chạm `diagnostics/`) · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md), [P-B23](P-B23-khung-cua-so-rieng.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B16`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**10 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B16`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -16,6 +16,9 @@
 | 5 | `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` | 2. Lệnh Tauri | 27–57 | 990 |
 | 6 | `app/src/lib/bridge/runtime.ts` | toàn tệp | 1–35 | 207 |
 | 7 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
+| 8 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B16 · Giao diện sập không làm kẹt cửa sổ | 64–118 | 713 |
+| 9 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | Tham số, chữ và quyết định cần chốt | 173–188 | 305 |
+| 10 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | toàn tệp | 1–63 | 1.297 |
 
 ## Mục tiêu
 
@@ -29,36 +32,61 @@ Khi tiến trình WebView2 của Lilikan sập hoặc bị tắt, tác giả v�
 
 ## Bất biến
 
-(TL điền trước `san_sang`, sau khi chốt các dòng Cần chốt.)
+Thiết kế: canvas A19 mục 2 (chốt 09/12). Tham số `[cua_so]` ở `tham_so_mac_dinh.toml`; dưới đây ghi giá trị mặc định để làm ví dụ, mã đọc từ tham số. "Đã nhận" là tin giao diện gửi adapter ngay khi nhận yêu cầu đóng, trước khi lưu.
+
+1. **Hạn chờ là hạn "đã nhận", không phải hạn lưu xong.** Giao diện còn sống thì gửi "đã nhận" trước mọi việc lưu; sau đó adapter chờ cổng kết phiên tới khi xong, không giới hạn. Ví dụ: yêu cầu đóng ở 0 ms, "đã nhận" ở 40 ms, lưu xong ở 8.000 ms → cửa sổ hủy ở khoảng 8.000 ms, kết cục `clean`; không có đóng dự phòng.
+2. **Không có "đã nhận" thì đóng dự phòng đúng hạn.** Không nhận được "đã nhận" sau `xac_nhan_dong_toi_da` (3.000 ms) kể từ yêu cầu đóng → adapter ẩn cửa sổ, ghi kết cục lần chạy `forced_close` (`Recorder::finish`, mã có sẵn trong `run_outcome`), hủy cửa sổ, thoát tiến trình; khóa kho nhả theo tiến trình. Ví dụ: giao diện treo, yêu cầu đóng ở 0 → ở 2.999 ms cửa sổ còn; ở 3.000 ms cửa sổ ẩn; mở lại ngay thì `vault_open` thành công, không gặp `vault.locked`.
+3. **Tự tải lại có giới hạn theo tiến trình.** WebView2 sập lần thứ k trong một tiến trình: k ≤ `tai_lai_giao_dien_toi_da` (2) thì tải lại trang ngay, không hỏi; k = 3 thì không tải lại, mở thông báo sự cố "Giao diện Lilikan gặp lỗi lặp lại" (ở phiếu này là hộp thoại Windows, A19 hình 2c bên phải; [P-B21](P-B21-man-su-co-theo-a19.md) thay bằng cửa sổ sự cố). Bộ đếm sống trong tiến trình, mở app mới về 0. Ví dụ: sập lúc 10:00 và 10:05 → hai lần tải lại; sập lúc 10:07 → hộp sự cố; Thoát Lilikan → kết cục `crash`; Mở lại một lần nữa → tải lại (đếm thành 4, lần sập sau lại hiện hộp).
+4. **Mọi đường đóng khi giao diện chết đều có hạn.** Alt+F4, chuột phải nút thanh tác vụ › Đóng cửa sổ, nút X của khung Windows đều là yêu cầu đóng và đi qua bất biến 2. Ví dụ: WebView2 đã sập, chưa kịp tải lại, tác giả bấm Alt+F4 → 3.000 ms sau tiến trình thoát.
+5. **Sự cố đọc được, không đổi dữ liệu.** `cfg_incident_get` (lệnh mới, `lenh_nen_v0.toml`) trả cho lần tải trang hiện tại: trang có phải được tải lại sau sập không và đây là lần thứ mấy; kết cục lần chạy trước của máy. Chỉ đọc. Ví dụ: sau ca bất biến 2, lần mở sau trả kết cục trước `forced_close`; sau lần tải lại thứ nhất trả `reloaded = 1`; lần chạy bình thường trả `reloaded = 0`, kết cục trước `clean`.
+6. **Không mất phần đã lưu bền, không gửi lại từ trang chết.** Sau sập và tải lại, nội dung Doc là revision bền mới nhất; lượt lưu đang chờ trong trang chết không được gửi lại bởi trang mới. Ví dụ: r7 bền, r8 đang gửi khi sập (lõi chưa nhận) → trang mới mở r7, phần gõ của r8 mất (chấp nhận, như A19 hình 2b).
 
 ## Bảng ca
 
-(TL điền trước `san_sang`: sự kiện × điểm ngắt × thứ tự.)
+Giả lập giao diện không trả lời bằng cách giữ tin "đã nhận" (đồng hồ thử của [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) phía Rust, [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) phía giao diện); giả lập WebView2 sập bằng sự kiện lỗi tiến trình gửi vào bộ xử lý của adapter.
+
+| # | Sự kiện × điểm ngắt × thứ tự | Kết quả bắt buộc |
+|---|---|---|
+| 1 | Yêu cầu đóng; "đã nhận" ở 40 ms; lưu giữ tới 8.000 ms | Không đóng dự phòng; hủy sau lưu xong; kết cục `clean` |
+| 2 | Yêu cầu đóng; giữ "đã nhận" mãi | 2.999 ms còn cửa sổ; 3.000 ms ẩn, `forced_close`, thoát; khóa kho nhả |
+| 3 | Yêu cầu đóng; "đã nhận" về ở 2.999 ms | Đi đường thường như ca 1, không đóng dự phòng |
+| 4 | Yêu cầu đóng thứ hai trong lúc đang chờ "đã nhận" | Một bộ hẹn giờ duy nhất, tính từ yêu cầu đầu |
+| 5 | WebView2 sập lần 1, rồi lần 2 | Hai lần tải lại; `cfg_incident_get` trả `reloaded` 1 rồi 2 |
+| 6 | Sập lần 3 | Không tải lại; hộp sự cố; Thoát → kết cục `crash`, tiến trình thoát |
+| 7 | Sập khi có lượt lưu đang gửi (r8), r7 bền | Trang mới mở r7; nhật ký lệnh không có `ed_doc_save` của r8 từ trang mới |
+| 8 | Lần mở sau ca 2 | `cfg_incident_get` trả kết cục trước `forced_close` |
+| 9 | WebView2 đã sập, Alt+F4 trước khi tải lại xong | Như ca 2 |
 
 ## Phạm vi sửa
 
-`src-tauri/src/`, `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/tests/`. Tham số mới (nếu chốt) đi qua PR TL vào `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` trước.
+`src-tauri/src/`, `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/tests/`; hàm đọc kết cục lần chạy trước trong `crates/lilikan-core/src/foundation/n6_framework/diagnostics/` (chỉ đọc, sau P-C10). Khóa dịch cho hộp sự cố gốc trong `app/src/lib/i18n/vi.json`; adapter đọc chữ từ tệp này, không viết chuỗi trong Rust. Tham số đã có trong `[cua_so]`.
 
 ## Hợp đồng
 
-Không thêm lệnh. Đóng dự phòng và tải lại giao diện nằm hoàn toàn trong adapter Tauri.
+Một lệnh mới: `cfg_incident_get` (query, đã thêm vào `lenh_nen_v0.toml` 09/12). Đóng dự phòng và tải lại giao diện nằm trong adapter Tauri; tin "đã nhận" là sự kiện nội bộ adapter–giao diện, không phải lệnh.
 
 ## Dữ liệu
 
-Không ghi bảng mới. Phần đã lưu bền giữ nguyên; điểm Viết tiếp là điểm đã ghi gần nhất.
+Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorder::finish` có sẵn. Phần đã lưu bền giữ nguyên; điểm Viết tiếp là điểm đã ghi gần nhất.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-01 đến MHT-06; tiến trình WebView2 sập, bị tắt hoặc không trả lời yêu cầu đóng; tiến trình chính còn sống.
-- Ngoài miền: tiến trình chính bị tắt (đã có ở P-B10 ca Người kiểm 2).
-- **Cần chốt trước `san_sang`:** hạn chờ giao diện trả lời yêu cầu đóng là bao lâu (tham số mới, không đặt hằng trong mã).
-- **Cần chốt trước `san_sang`:** WebView2 sập thì tự tải lại giao diện ngay (vào lại Viết tiếp), hay hiện hộp báo trước; giới hạn số lần tự tải lại trong một tiến trình.
+- Ngoài miền: tiến trình chính bị tắt (đã có ở P-B10 ca Người kiểm 2); tiến trình chính treo hẳn (A19 mục 3, để sau); máy chưa cài hoặc hỏng hẳn WebView2 lúc khởi động (câu hỏi đợt 2).
+
+## Quyết định của TL (09/12, theo canvas A19)
+
+- Hạn chờ: `[cua_so] xac_nhan_dong_toi_da` = 3.000 ms, là hạn "đã nhận" (bất biến 1, 2).
+- Tự tải lại ngay, không hỏi; tối đa `[cua_so] tai_lai_giao_dien_toi_da` = 2 lần mỗi tiến trình; lần thứ 3 mở thông báo sự cố.
+- Màn tác giả thấy (A19 hình 2a–2d, cửa sổ sự cố WebView riêng) tách sang [P-B21](P-B21-man-su-co-theo-a19.md). Phiếu này chỉ làm hộp thoại Windows dự phòng cho lần sập thứ 3, đủ để thoát.
+- Chữ "Đang lưu trước khi đóng…" nằm trên dải khung riêng: thuộc [P-B23](P-B23-khung-cua-so-rieng.md).
 
 ## Tiến độ
 
 - [ ] Viết ca đỏ: giả lập giao diện không trả lời yêu cầu đóng (bridge Tauri mô phỏng như ca Node của P-B10 vòng 2)
 - [ ] Đóng dự phòng phía Rust: quá hạn chờ thì hủy cửa sổ và thoát, nhả khóa kho
-- [ ] Nghe sự kiện tiến trình WebView2 lỗi, tải lại giao diện theo quyết định đã chốt
+- [ ] Nghe sự kiện tiến trình WebView2 lỗi, tải lại giao diện tối đa 2 lần, lần 3 hộp sự cố gốc
+- [ ] `cfg_incident_get`
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
@@ -70,7 +98,7 @@ Không ghi bảng mới. Phần đã lưu bền giữ nguyên; điểm Viết ti
 
 ## Không làm
 
-Không đổi khóa kho, vòng lưu, lệnh. Mở lần hai khi kho đang mở: [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md).
+Không đổi khóa kho, vòng lưu. Màn 2a–2d và cửa sổ sự cố: [P-B21](P-B21-man-su-co-theo-a19.md). Khung riêng: [P-B23](P-B23-khung-cua-so-rieng.md). Mở lần hai khi kho đang mở: [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md).
 
 ## Bàn giao
 

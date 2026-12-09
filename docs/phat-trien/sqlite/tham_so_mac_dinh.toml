@@ -29,6 +29,14 @@ lo_byte = { gia_tri = 16, don_vi = "MiB", trang_thai = "thu", nguon = "17 §7.2"
 lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn bản ghi mỗi lô; cắt tại biên bản ghi" }
 the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
 
+[cua_so]
+# Cửa sổ và sự cố giao diện (A19, P-B16, P-B17; chốt 09/12)
+xac_nhan_dong_toi_da = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Hạn giao diện báo đã nhận yêu cầu đóng (không phải hạn lưu xong); quá hạn thì adapter đóng dự phòng" }
+tai_lai_giao_dien_toi_da = { gia_tri = 2, don_vi = "lần", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Số lần tự tải lại trang sau khi WebView2 sập trong một tiến trình; lần sau đó mở thông báo sự cố" }
+hoi_giao_dien_toi_da = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Hạn hỏi giao diện cũ còn sống khi có lần mở thứ hai; quá hạn thì báo cửa sổ không phản hồi" }
+hien_dang_luu_khi_dong = { gia_tri = 600, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Cổng kết phiên quá khoảng này mới hiện chữ Đang lưu trước khi đóng" }
+an_dai_khung_tap_trung = { gia_tri = 1200, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 1 (Tập trung), 09/12", mo_ta = "Ở chế độ Tập trung, chuột rời dải khung bao lâu thì dải ẩn lại" }
+
 [phien]
 # Bộ ghi phiên (17 §6.6)
 phien_su_dung_ranh = { gia_tri = 15, don_vi = "phút", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Rảnh quá thì khép phiên sử dụng" }

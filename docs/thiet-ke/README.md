@@ -9,7 +9,7 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 - `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
 - `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/design_to_text.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
 
-**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại từ phiên bản `1796282809-0ee1` ngày 03/12, riêng A0 chép lại từ `1796777652-0773` ngày 09/12, canvas đã có bản mới hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
+**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại từ phiên bản `1796282809-0ee1` ngày 03/12, riêng A0 chép lại từ `1796777652-0773` và A19 (mới) từ `1796799738-66d6` ngày 09/12, canvas đã có bản mới hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
 
 **Nguồn quyết định:** khi bảng và tài liệu khác nhau, theo [A1.2 · Quyết định và lộ trình](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md); các bảng ở trang **Đã ghép vào A0** là bản cũ để tra, A0 là bản hiện hành.
 
@@ -46,6 +46,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | A16 | A16 · Lịch hư cấu · bắt đầu từ “1”; nhiều bộ lịch theo khu vực; mốc thế giới và truyện bắt đầu; Cơ bản / Nâng cao; sự kiện lặp | [html](bang/A16-Lich-hu-cau.dc.html) | [md](van-ban/A16-Lich-hu-cau.md) (299 dòng) |
 | A17 | A17 · Ba trường hợp thời gian · ×100 (nơi chốn), 1 = 100 ngày (lịch), trùng sinh (mạch kể) | [html](bang/A17-Thoi-gian-dac-biet.dc.html) | [md](van-ban/A17-Thoi-gian-dac-biet.md) (69 dòng) |
 | A18 | A18 · Quan hệ Wiki × Wiki v3 · hai mức Cơ bản / Nâng cao · 16 họ, mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốn | [html](bang/A18-Quan-he-Wiki.dc.html) | [md](van-ban/A18-Quan-he-Wiki.md) (147 dòng) |
+| A19 | A19 · Khung cửa sổ riêng và sự cố (09/12) · thanh khung 36 px; P-B16 ba đường đóng, năm màn; P-B17 mở lần hai; màn Chưa mở kho; tham số `[cua_so]` | [html](bang/A19-Khung-cua-so-va-su-co.dc.html) | [md](van-ban/A19-Khung-cua-so-va-su-co.md) (188 dòng) |
 
 ## Tổng quan
 

@@ -63,4 +63,5 @@ cfg_kit_apply = { loai = "mutation", buoc = 2, mo_ta = "Áp bộ công cụ, ho�
 cfg_local_get = { loai = "query", buoc = 2, mo_ta = "Thiết lập máy" }
 cfg_local_set = { loai = "mutation", buoc = 2, mo_ta = "Đổi thiết lập máy" }
 cfg_diag_mark = { loai = "mutation", buoc = 4, mo_ta = "Giao diện báo mốc đo của phiên chạy (cửa sổ đầu, Thư viện thao tác được, Doc tiếp tục sửa được) và kết quả Viết tiếp; lõi ghi diagnostics.sqlite3 khi ghi nhận bật" }
+cfg_incident_get = { loai = "query", buoc = 4, mo_ta = "Sự cố cần báo cho lần tải trang này: trang được tải lại sau khi WebView2 sập (số lần trong tiến trình), kết cục lần chạy trước của máy (run_outcome, ví dụ forced_close); chỉ đọc, không đổi gì (A19, P-B16)" }
 cfg_activity_mark = { loai = "mutation", buoc = 4, mo_ta = "Giao diện gửi dấu thao tác soạn thảo đã chốt (loại, tuổi, số tiếng thêm/bỏ) của một Doc sau khi lượt lưu chứa chúng thành công; adapter quy về đồng hồ của mình và chuyển cho bộ ghi phiên N6 (08/12, P-B14)" }

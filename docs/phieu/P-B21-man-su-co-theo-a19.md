@@ -1,0 +1,72 @@
+# P-B21 · Màn sự cố theo canvas A19
+
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md); chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B21`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao. Phiếu UI/UX: mở thêm bảng A19 trên canvas gốc.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B16 · Giao diện sập không làm kẹt cửa sổ | 64–118 | 713 |
+| 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B17 · Mở Lilikan lần hai | 119–146 | 482 |
+| 3 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 535 |
+| 4 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | Bất biến | 24–33 | 400 |
+| 5 | `app/src/app/App.svelte` | toàn tệp | 1–336 | 1.086 |
+
+## Mục tiêu
+
+Vẽ các màn tác giả thấy khi có sự cố, theo canvas A19 (09/12). P-B16 và P-B17 đã làm cơ chế và hộp thoại Windows dự phòng; phiếu này thay phần hiện bằng màn đúng thiết kế:
+
+1. **2a · Màn mở lại:** trang vừa tải lại sau sập hiện nền giấy, dấu L và "Đang mở lại chỗ bạn đang viết…" trong lúc đọc điểm Viết tiếp. Không khung đen, không vòng xoay lớn. Nền cửa sổ (adapter) đặt màu `--bg` của chủ đề.
+2. **2b · Dải sau tự tải lại:** khi `cfg_incident_get` báo trang được tải lại sau sập. Nằm trên vùng viết, không chặn gõ, không tự tắt; Đã hiểu để tắt, Xem chi tiết mở nhật ký.
+3. **2c · Cửa sổ sự cố "Giao diện Lilikan gặp lỗi lặp lại":** WebView riêng do adapter mở ở lần sập thứ 3 (khung Lilikan, chỉ nút Đóng; Enter = Thoát Lilikan, Esc = Đóng). Không mở được WebView mới thì giữ hộp thoại Windows của P-B16. Cùng chữ, cùng nút mặc định.
+4. **2d · Dải sau một lần đóng dự phòng:** khi kết cục lần chạy trước là `forced_close`. Mở đúng Chương thì nằm trên vùng viết; về Thư viện thì nằm đầu Thư viện.
+5. **3a · "Lilikan đang mở nhưng không phản hồi":** cùng kiểu cửa sổ sự cố, thay hộp Windows của P-B17; nút mặc định Đợi thêm.
+
+Ví dụ: sập lần 1 lúc 14:35, bản bền lúc 14:32 → 2a rồi vào lại Chương, dải 2b ghi "theo lần lưu lúc 14:32".
+
+## Cần chốt trước `san_sang`
+
+- **Giờ "lần lưu gần nhất" trong 2b, 2c, 2d, 3a.** `ed_doc_open` hiện không trả thời điểm của revision bền. Đề xuất TL: thêm `saved_utc_ms` vào `EdDocOpenRes` (đổi hợp đồng, một phiếu làn A nhỏ chạy trước); nếu chưa muốn đổi hợp đồng thì v0 viết "theo lần lưu gần nhất", không ghi giờ.
+
+## Phạm vi sửa
+
+`app/src/app/`, `app/src/lib/workspace/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/` chỉ phần mở cửa sổ sự cố và màu nền cửa sổ.
+
+## Hợp đồng
+
+Dùng `cfg_incident_get` (P-B16). Không thêm lệnh (trừ khi chốt `saved_utc_ms`).
+
+## Dữ liệu
+
+Không đổi.
+
+## Miền hỗ trợ
+
+- Trong miền: như P-B16, P-B17; hai chủ đề Sáng, Tối; tương phản cao của Windows.
+- Ngoài miền: WebView2 hỏng hẳn (dùng hộp Windows của P-B16).
+
+## Tiến độ
+
+- [ ] 2a, 2b, 2d trong trang
+- [ ] Cửa sổ sự cố 2c và 3a
+- [ ] Ảnh chụp đặt cạnh A19 (Sáng, Tối)
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca: `cfg_incident_get` báo tải lại → dải 2b; báo `forced_close` → dải 2d; bình thường → không dải
+- [ ] Ca: dải không chặn gõ, không tự tắt, Đã hiểu tắt và focus về vùng viết
+- [ ] Ca: cửa sổ sự cố Enter chọn nút chính, Esc như Đóng; trình đọc màn hình đọc tiêu đề và nội dung
+- [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" ba lần liền: hai lần thấy 2a rồi 2b, lần ba thấy cửa sổ 2c
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Không làm
+
+Khung cửa sổ riêng ([P-B23](P-B23-khung-cua-so-rieng.md)); hộp đóng khi lưu lỗi 2e (đã có ở P-B10, chỉ đối chiếu chữ với A19).
+
+## Bàn giao
+
+(Người làm điền khi xong)

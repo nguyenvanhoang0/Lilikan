@@ -19,12 +19,9 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 
 | Phiếu | Cần chốt |
 |---|---|
-| P-B16 | Hạn chờ giao diện trả lời yêu cầu đóng (tham số mới); WebView2 sập thì tự tải lại hay hỏi trước, giới hạn số lần |
-| P-B17 | Plugin single-instance hay tự làm qua khóa tệp; cửa sổ cũ đang kẹt thì làm gì |
-| P-C10 | Căn cứ phân biệt `crash`, `forced_close`, `unknown` trong v0; cách đo `library_ready` |
-| P-A14 | Đồng hồ dạng trait đối tượng hay tham số kiểu; điểm ngắt tự viết hay thư viện |
-| P-B19 | Đồng hồ giả của Playwright và `node:test`, hay lớp đồng hồ tiêm vào `Autosave` |
 | P-B20 | Canvas A0 đổi 09/12 ([ghi chép](../thiet-ke/README.md#0912--thư-viện-và-trang-truyện-a0)): thanh tiến độ Quyển ở v0; nơi nhớ kiểu xem Cột / Lưới; thẻ "Một mạch" hay giữ mục Ngoài Quyển; ngoại lệ cho quy tắc dropdown với hàng tab điều hướng |
+| P-B21 | Màn sự cố theo A19: giờ "lần lưu gần nhất" (thêm `saved_utc_ms` vào `EdDocOpenRes` hay v0 không ghi giờ) |
+| P-B22 | Màn Chưa mở kho theo A19: nơi lưu "kho lần trước"; nút "Chỉ chỗ mới…" chờ bước 5 |
 
 Sau khi chốt: TL điền Bất biến, Bảng ca (phiếu Cơ chế), bỏ dòng Cần chốt, chuyển `san_sang`. Mỗi quyết định ghi kèm ví dụ số.
 
