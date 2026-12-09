@@ -517,3 +517,86 @@ test("B13-2 a close request while the close question is open only focuses the qu
   expect(await heldCount(page)).toBe(1);
   await expect(editor(page)).toHaveAttribute("contenteditable", "false");
 });
+
+// Phiếu P-B18: một từ đang soạn qua IME (chưa báo cho phiên) mà nhịp tự lưu rơi vào. Bản lưu chưa có từ đó, nên
+// điểm Viết tiếp phải mang vị trí chụp cùng bản lưu, không phải vị trí sau từ đang soạn. Mở lại app thay cho ngắt
+// tiến trình: bộ lệnh mẫu giữ dữ liệu trong sessionStorage như kho trên máy (chủ dự án, xác nhận kế hoạch).
+async function composeAcrossAutosave(page, { place, typed, composing }) {
+  await createChapter(page);
+  await page.keyboard.type("Mưa đầu mùa.");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Gió chướng về.");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect
+    .poll(async () => (await sampleState(page)).space_point?.caret ?? null)
+    .not.toBeNull();
+  const before = (await sampleState(page)).space_point.revision_id;
+
+  await place(page);
+  // Chữ gõ thường hẹn nhịp tự lưu; từ đang soạn giữ qua nhịp đó.
+  await page.keyboard.type(typed);
+  const expected = await caretInPage(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.imeSetComposition", {
+    text: composing,
+    selectionStart: composing.length,
+    selectionEnd: composing.length,
+  });
+  await expect
+    .poll(async () => (await sampleState(page)).space_point.revision_id)
+    .not.toBe(before);
+
+  const state = await sampleState(page);
+  const point = state.space_point;
+  const doc = state.docs[point.target.doc_id];
+  expect(doc.revision_id).toBe(point.revision_id);
+  const block = doc.content.content.find(
+    (node) => node.attrs?.id === point.caret.paragraph_id,
+  );
+  const text = (block.content ?? []).map((node) => node.text).join("");
+  expect(text).toBe(expected.text);
+  expect(point.caret.offset).toBe(expected.offset);
+
+  // Ngắt giữa lúc soạn rồi mở lại app: từ đang soạn mất, con trỏ ở đúng chỗ đã lưu.
+  await page.goto("/");
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  await expect(editor(page)).toBeFocused();
+  expect(await caretInPage(page)).toEqual(expected);
+  await page.keyboard.type("!");
+  await expect
+    .poll(async () =>
+      (await sampleState(page)).diagnostics
+        .map((req) => req.observation)
+        .filter(
+          (item) => item.kind === "resume" && item.result !== "missing_context",
+        )
+        .map((item) => `${item.entry}.${item.result}`),
+    )
+    .toEqual(["automatic.right_doc_right_position"]);
+}
+
+test("B18-1 a word composed in the middle of a paragraph above across the autosave tick is not in the resume caret", async ({
+  page,
+}) => {
+  await composeAcrossAutosave(page, {
+    place: async (target) => {
+      await target.keyboard.press("ArrowUp");
+      await target.keyboard.press("Home");
+      for (let step = 0; step < 4; step += 1) {
+        await target.keyboard.press("ArrowRight");
+      }
+    },
+    typed: "x ",
+    composing: "rào",
+  });
+});
+
+test("B18-2 a word composed at the end of a paragraph across the autosave tick is not in the resume caret", async ({
+  page,
+}) => {
+  await composeAcrossAutosave(page, {
+    place: async () => undefined,
+    typed: " Trời",
+    composing: "người",
+  });
+});
