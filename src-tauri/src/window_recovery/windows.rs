@@ -174,16 +174,7 @@ fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             if retry {
-                let recovery = handle.state::<WindowRecovery>();
-                let action = recovery
-                    .lifecycle
-                    .lock()
-                    .ok()
-                    .filter(|state| !state.exiting)
-                    .map(|mut state| state.webview.retry());
-                if let Some(action) = action {
-                    perform_webview_action(&handle, action, perform);
-                }
+                retry_webview(&handle, perform);
             } else {
                 quit_after_crash(&handle);
             }

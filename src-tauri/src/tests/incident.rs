@@ -72,6 +72,14 @@ fn b16_webview_failure_reloads_and_updates_the_query_for_each_attempt() {
         assert_eq!(action, Action::Dialog);
     });
     assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 2);
+    let mut applied = false;
+    window_recovery::retry_webview(handle, |_, action| {
+        assert_eq!(action, Action::Reload(3));
+        app.webview.reload().unwrap();
+        applied = true;
+    });
+    assert!(applied);
+    assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 3);
 }
 
 fn sleep_until(wake_at: Instant) {

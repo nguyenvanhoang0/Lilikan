@@ -224,6 +224,23 @@ pub(crate) fn recover_webview<R: Runtime>(
 }
 
 #[cfg(any(test, windows))]
+pub(crate) fn retry_webview<R: Runtime>(
+    app: &AppHandle<R>,
+    perform: impl FnOnce(&AppHandle<R>, webview::Action),
+) {
+    let recovery = app.state::<WindowRecovery>();
+    let action = recovery
+        .lifecycle
+        .lock()
+        .ok()
+        .filter(|state| !state.exiting)
+        .map(|mut state| state.webview.retry());
+    if let Some(action) = action {
+        perform_webview_action(app, action, perform);
+    }
+}
+
+#[cfg(any(test, windows))]
 fn perform_webview_action<R: Runtime>(
     app: &AppHandle<R>,
     action: webview::Action,
