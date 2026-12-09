@@ -76,6 +76,8 @@ python3 tools/check_boundaries.py   # và mọi tools/check_*.py khác
 git status   # kiểu TS trong app/src/lib/types/gen thay đổi thì commit cùng
 ```
 
+Tệp sinh (`app/src/lib/types/gen/`, `app/src/lib/bridge/gen/`) đổi theo lệnh, kiểu hay tham số mà phiếu thêm: commit cùng PR, không tính là sửa ngoài phạm vi, không cần ghi lý do (quyết định 09/12, duyệt kế hoạch #119). Không sửa tay các tệp này.
+
 Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi và cửa sổ hẹp, đính vào PR.
 
 ## 5. Bàn giao

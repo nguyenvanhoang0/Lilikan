@@ -1,8 +1,9 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 57beefc98cfa2e609cfe9a2814ce36532ab3bb891e9b7db6a2a2b83a6f2e5909
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 98954bef23a2712163b3e76420a2c9d640832661b8cf8155bb07a0fef54527bd
 
 export const PARAMS = {
   "chan_doan": {
+    "cho_ghi_ket_cuc_toi_da": 500, // Đơn vị: ms
     "giu_chan_doan": 14, // Đơn vị: ngày
     "hang_doi_chan_doan": 8, // Đơn vị: mẫu
     "tran_chan_doan": 32, // Đơn vị: MiB
