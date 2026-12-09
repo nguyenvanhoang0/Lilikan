@@ -56,7 +56,6 @@ fn b17_desktop_child() {
     );
     context.config_mut().build.dev_url = None;
     context.config_mut().app.windows.clear();
-    context.config_mut().app.with_global_tauri = true;
     context.set_assets(Box::new(FixtureAssets));
     let app = desktop_builder(tauri::Builder::default().any_thread())
         .setup(move |app| {
@@ -65,6 +64,14 @@ fn b17_desktop_child() {
             let flags = directory.clone();
             let a = role == "a";
             let mode_for_page = serde_json::to_string(&mode).unwrap();
+            let webview_data = flags.join(format!("{role}-webview"));
+            fs::create_dir(&webview_data).unwrap();
+            let stage = flags.join(format!("{role}-stage"));
+            fs::write(&stage, "building the WebView").unwrap();
+            let error = flags.join(format!("{role}-error"));
+            app.listen("b17-test://error", move |event| {
+                fs::write(&error, event.payload()).unwrap();
+            });
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
                 let name: String = serde_json::from_str(event.payload()).unwrap();
@@ -72,15 +79,18 @@ fn b17_desktop_child() {
             });
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Lilikan B17")
+                .data_directory(webview_data)
                 .initialization_script(format!("globalThis.testMode = {mode_for_page};"))
                 .maximized(a && mode == "maximized")
                 .build()?;
+            fs::write(&stage, "WebView built").unwrap();
             setup_desktop(
                 app,
                 directory,
                 Box::new(move || Some(vault.clone())),
                 started,
             )?;
+            fs::write(&stage, "adapter ready").unwrap();
             if a {
                 let cover = matches!(mode.as_str(), "foreground" | "closing")
                     .then(|| {
@@ -191,6 +201,9 @@ fn started(mode: &str) -> (MutexGuard<'static, ()>, tempfile::TempDir, Process) 
     fs::create_dir(dir.path().join("vault")).unwrap();
     let primary = launch(dir.path(), mode, "a");
     wait_for("A completed setup", || {
+        if let Ok(error) = fs::read_to_string(dir.path().join("a-error")) {
+            panic!("test WebView error: {error}");
+        }
         dir.path().join("prepared").is_file()
     });
     (desktop, dir, primary)
