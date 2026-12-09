@@ -1,6 +1,6 @@
 # P-B19 · Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** codex (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** xong · **Nhận** codex (nguyenvanhoang0)
 - **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
