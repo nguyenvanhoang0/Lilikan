@@ -1,16 +1,17 @@
 <!doctype html>
 <meta charset="utf-8">
 <script type="module">
-  const { core, event } = window.__TAURI__;
+  const { core, event, window: windows } = window.__TAURI__;
+  const main = windows.getCurrentWindow();
   const mark = (name) => event.emit("b17-test://checkpoint", name);
 
-  await event.listen("lilikan://window-activation", async ({ payload }) => {
+  await main.listen("lilikan://window-activation", async ({ payload }) => {
     await mark("activation");
     if (window.testMode !== "unresponsive") {
       await event.emit("lilikan://window-activation-acknowledged", payload);
     }
   });
-  await event.listen("lilikan://close-requested", async ({ payload: id }) => {
+  await main.listen("lilikan://close-requested", async ({ payload: id }) => {
     await event.emit("lilikan://close-acknowledged", id);
     await new Promise((resolve) => {
       window.releaseSessionEnd = resolve;
