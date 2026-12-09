@@ -1,7 +1,7 @@
 # P-B19 · Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** — ; chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -20,7 +20,7 @@ Bộ thử Node và Playwright về nhịp lưu, gửi lại, phản hồi muộ
 
 ## Bất biến
 
-(TL điền trước `san_sang`.) Bản nháp:
+Chốt 09/12 (TL).
 
 1. Bộ thử điều khiển giờ của nhịp lưu, hạn chờ, gửi lại; không chờ thời gian thật. Ví dụ: nhịp lưu theo tham số, bộ thử tiến đồng hồ đúng một nhịp thì có đúng một yêu cầu lưu.
 2. Lệnh bị giữ chỉ được thả khi bộ thử ra lệnh; thứ tự lệnh ghi lại đọc được sau ca.
@@ -28,7 +28,16 @@ Bộ thử Node và Playwright về nhịp lưu, gửi lại, phản hồi muộ
 
 ## Bảng ca
 
-(TL điền trước `san_sang`.)
+| # | Thao tác trong bộ thử | Kết quả bắt buộc |
+|---|---|---|
+| 1 | Tiến đồng hồ đúng một `[luu]` nhịp lưu sau một lần gõ | Đúng 1 yêu cầu `ed_doc_save` |
+| 2 | Tiến thiếu 1 ms so với nhịp lưu | 0 yêu cầu |
+| 3 | Giữ `ed_doc_save` lần 1, tiến `cho_ket_qua_toi_da` | Lượt gửi lại cùng `op_id`, đúng 1 lần |
+| 4 | Làm hỏng lần gọi thứ n của một lệnh với mã `db.busy` | Lớp trên nhận `AppError` mã đó; các lần khác bình thường |
+| 5 | Thả lượt đầu đang giữ sau khi đã gửi lại | Kết quả thành công đầu tiên được nhận, dừng gửi lại (Hợp đồng §2) |
+| 6 | Đọc nhật ký lệnh sau ca | Dãy (tên lệnh, `op_id`, lần gọi) đúng thứ tự gửi |
+| 7 | Dựng bản phát hành | Không có móc dev (`globalThis.lilikanSample`), như P-B10 |
+| 8 | B10-4 chạy qua mô-đun mới | Đạt, không còn `waitForTimeout` |
 
 ## Phạm vi sửa
 
@@ -46,7 +55,7 @@ Không đổi.
 
 - Trong miền: MHT-04, MHT-06.
 - Ngoài miền: tải lại WebView (MHT-06).
-- **Cần chốt trước `san_sang`:** dùng đồng hồ giả của Playwright (`page.clock`) và `node:test` (`mock.timers`), hay một lớp đồng hồ riêng được tiêm vào `Autosave` và `WritingSession`.
+- **Đã chốt 09/12:** dùng **đồng hồ giả có sẵn**: `page.clock` của Playwright và `mock.timers` của `node:test`; không thêm lớp đồng hồ vào `Autosave`, `WritingSession` (giữ "Không đổi hành vi"). Nếu mã đọc nguồn giờ mà `mock.timers` không phủ (ví dụ `performance.now`), ghi chỗ đó trong kế hoạch phiên đầu; không tự thêm lớp đồng hồ trong mã sản phẩm.
 
 ## Tiến độ
 
