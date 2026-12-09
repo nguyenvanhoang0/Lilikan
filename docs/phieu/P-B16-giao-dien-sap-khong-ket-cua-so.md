@@ -1,6 +1,6 @@
 # P-B16 · Giao diện sập không làm kẹt cửa sổ và kho
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md), [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) (cùng chạm `diagnostics/`) · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md), [P-B23](P-B23-khung-cua-so-rieng.md)
 
 ## Mục lục đọc
@@ -104,7 +104,7 @@ Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorde
 
 - [ ] Ca: giao diện không trả lời yêu cầu đóng, sau hạn chờ cửa sổ bị hủy và tiến trình thoát
 - [ ] Ca: giao diện trả lời trong hạn, các ca kết phiên của P-B10 (B10-1 đến B10-10) và P-B13 vẫn đạt
-- [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" giữa lúc gõ: app không còn cửa sổ đen kẹt; mở lại (hoặc tự tải lại) vào đúng Chương, chỉ mất phần chưa qua nhịp lưu
+- [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" giữa lúc gõ: app không còn cửa sổ đen kẹt; mở lại (hoặc tự tải lại) vào đúng Chương, chỉ mất phần chưa qua nhịp lưu (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -113,4 +113,14 @@ Không đổi khóa kho, vòng lưu. Màn 2a–2d và cửa sổ sự cố: [P-B
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc:** 12/12 mục bước + 10/10 mục phiếu, thêm Rust 1/1 và TypeScript 1/1.
+- **Đọc thêm:** mục Mục tiêu đến Không làm của phiếu để đối chiếu quyết định TL, phạm vi và đủ 9 ô Bảng ca. Đọc mục Bàn giao và Phiếu Cơ chế trong `phieu-viec.md` để chốt nội dung phiên kế hoạch. Tra `SO_HUU.toml`, mẫu PR và các mục danh mục liên quan đến kết cục, chữ hộp thoại và lệnh đọc để xác định phạm vi.
+- **Đã xong:** nhận phiếu ở trạng thái `dang_lam` và lập kế hoạch cho 9 ô Bảng ca. Kế hoạch ở bình luận PR nháp.
+- **Kiểm:** bước `bat-dau` đạt trên `main` `2fcff3b`; `git diff --check` đạt. Ca đỏ, bộ kiểm đầy đủ và ca Windows chờ phiên triển khai.
+- **Còn mở:** chờ “Xác nhận kế hoạch” trước khi viết ca đỏ và sửa mã.
+- **Tiêu hao:** 1 phiên lập kế hoạch. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+
+### Câu hỏi cho chủ dự án
+
+- Khi hàng đợi chẩn đoán đầy, `Recorder::finish` có thể bỏ kết cục. Cần bảo đảm ghi bền `forced_close` trước khi thoát đến mức nào?
+- Nếu `ts-rs` sinh kiểu cho `cfg_incident_get` ra ngoài phạm vi phiếu, có duyệt commit kèm tệp sinh không?
