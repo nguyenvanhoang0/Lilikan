@@ -252,7 +252,7 @@ GATE_STATUS = {
 GATE_REMOTE = {
     "tiep-tuc": ["Có PR nháp hoặc nhánh lam/{id}-… của phiên trước: gh pr list --head lam/{id} --state open --json number,isDraft"],
     "duyet-ke-hoach": [
-        "PR nháp có bình luận kế hoạch, chưa có \"Xác nhận kế hoạch\": gh pr view {pr} --comments (đã xác nhận thì DỪNG)",
+        "PR nháp có bình luận kế hoạch, chưa có lượt duyệt kế hoạch nào: gh pr view {pr} --comments (đã có \"Xác nhận kế hoạch\" hoặc một lượt duyệt kế hoạch thì DỪNG: kế hoạch chỉ duyệt một lượt, phien-code.md §2)",
         "PR chưa có mã ngoài tệp phiếu: gh pr diff {pr} --name-only (có mã thì vẫn duyệt kế hoạch, ghi lại)",
     ],
     "duyet-1": [

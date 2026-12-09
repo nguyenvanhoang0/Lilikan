@@ -27,7 +27,7 @@ Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của 
 - Lỗi Chặn: đủ ca tái hiện năm dòng. Nên sửa: mỗi lỗi một dòng bảng. Gợi ý: tối đa 5 dòng.
 - Không nhắc lại mục đã đạt, không tóm tắt lại PR, không chép lại đặc tả: dẫn tệp và mục.
 - Từ vòng 2 chỉ có mục 1, 2 và lỗi mới do bản sửa gây ra.
-- Kế hoạch của phiếu Cơ chế ([phien-code.md](phien-code.md) §2) trả lời bằng một bình luận ngắn: "Xác nhận kế hoạch", hoặc các dòng cần sửa (bất biến hiểu sai, ô bảng ca thiếu ca đỏ).
+- Kế hoạch của phiếu Cơ chế ([phien-code.md](phien-code.md) §2) trả lời bằng một bình luận ngắn, chỉ một trong hai: "Xác nhận kế hoạch", hoặc "Xác nhận kế hoạch kèm điều kiện" rồi các điều kiện đánh số (bất biến hiểu sai, ô bảng ca thiếu ca đỏ, ca không chạm điểm ngắt). Không yêu cầu nộp lại kế hoạch; chỉ nêu điều làm đổi kết quả, không nêu câu chữ.
 
 ```markdown
 # Duyệt vòng <n> · PR #<số> · <mã phiếu>
