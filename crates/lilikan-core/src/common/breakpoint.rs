@@ -7,11 +7,14 @@ pub(crate) use registry::{hit, is_breakpoint, with_breakpoints};
 
 #[cfg(test)]
 macro_rules! breakpoint {
-    ($name:expr $(, $preserve:block)? $(,)?) => {
+    ($name:expr, $preserve:block $(,)?) => {
         if let Err(error) = $crate::common::breakpoint::hit($name) {
-            $($preserve)?
+            $preserve
             return Err(error);
         }
+    };
+    ($name:expr $(,)?) => {
+        $crate::common::breakpoint::hit($name)?;
     };
 }
 

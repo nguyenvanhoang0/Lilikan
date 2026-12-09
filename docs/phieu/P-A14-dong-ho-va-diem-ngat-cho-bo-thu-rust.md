@@ -1,19 +1,19 @@
 # P-A14 · Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A14`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A14`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.6. Phiên và bộ đếm của tác giả | 405–464 | 3.216 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/mod.rs` | toàn tệp | 1–28 | 79 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/mod.rs` | toàn tệp | 1–15 | 46 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/tests/interruption.rs` | toàn tệp | 1–149 | 415 |
-| 5 | `crates/lilikan-core/src/common/mod.rs` | toàn tệp | 1–8 | 49 |
+| 5 | `crates/lilikan-core/src/common/mod.rs` | toàn tệp | 1–10 | 55 |
 | 6 | `docs/quy-trinh/quy-uoc-ma.md` | 3. Rust | 63–74 | 302 |
 
 ## Mục tiêu
@@ -70,15 +70,15 @@ Không đổi.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Đồng hồ chung và đồng hồ thử
-- [ ] Điểm ngắt có tên, chỉ khi `cfg(test)`
-- [ ] Đổi `utc_now_ms()` của N1 sang đồng hồ chung
-- [ ] Ghi Bàn giao
+- [x] Đồng hồ chung và đồng hồ thử
+- [x] Điểm ngắt có tên, chỉ khi `cfg(test)`
+- [x] Đổi `utc_now_ms()` của N1 sang đồng hồ chung
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi bất biến có một bộ thử; bộ thử của bất biến 3 hỏng khi điểm ngắt không được chạm
-- [ ] Bản phát hành không chứa điểm ngắt (kiểm bằng biên dịch không `cfg(test)`)
+- [x] Mỗi bất biến có một bộ thử; bộ thử của bất biến 3 hỏng khi điểm ngắt không được chạm
+- [x] Bản phát hành không chứa điểm ngắt (kiểm bằng biên dịch không `cfg(test)`)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -87,12 +87,12 @@ Không chuyển bộ thử cũ; không đổi hành vi nghiệp vụ.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu + 1/1 mục Rust. Đọc thêm các mục thao tác của phiếu để lập kế hoạch, `phieu-viec.md` mục Phiếu Cơ chế và khung Bàn giao để chốt mốc dừng, hướng dẫn có liên quan trong `AGENTS.md` và `docs/AGENTS.md` để cập nhật phiếu, mẫu PR để mở PR nháp, các dòng liên quan của `SO_HUU.toml` và `loi.toml` để đối chiếu phạm vi và mã lỗi. Đối chiếu quyết định ở PR #109 và đường ghi giờ, công bố tài nguyên của N1 để chọn ca đỏ.
-- **Đã xong** Kế hoạch cho tám ô Bảng ca ở bình luận PR nháp.
-- **Kiểm** Bước 0 và `git diff --check` đạt. Ca đỏ và bộ kiểm mã thuộc phiên triển khai.
-- **Còn mở** Chờ “Xác nhận kế hoạch” trên PR trước khi triển khai P-A14.
-- **Tiêu hao** 1 phiên. Số đo hạn mức 5 giờ trước/sau và ngữ cảnh cao nhất không hiện trong phiên.
+- **Đã đọc** 12/12 mục Bắt đầu, 5/5 mục Tiếp tục, 6/6 mục phiếu và 1/1 mục Rust. Đọc thêm quyết định #109, #115 và bình luận #112 để chốt hành vi, danh sách `duyet-pr.md` §1–7 để tự duyệt L3, khung Bàn giao và mẫu PR để nộp, các dòng liên quan trong `AGENTS.md`, `docs/AGENTS.md`, `SO_HUU.toml` và `loi.toml` để đối chiếu phạm vi và mã lỗi.
+- **Đã xong** N1 dùng đồng hồ được cấp khi mở kho. Điểm ngắt đếm theo tên và lượt, giữ tệp tạm đã đồng bộ và trả lỗi trước khi đổi tên hoặc ghi SQLite. Bản dựng thường bỏ macro và bộ đăng ký.
+- **Kiểm** Đủ tám ô Bảng ca. Ca 6 hồi quy kết quả xanh trên mã cũ, phần lượt chạm đỏ. Kiểm bản dựng thường và ký hiệu đạt. `cargo fmt --check`, Clippy, 395 ca `cargo test`, hai bộ kiểm đặc tả, mọi `tools/check_*.py` và ba lệnh pnpm đạt trên Linux. Xem CI trên [PR #112](https://github.com/nguyenvanhoang0/Lilikan/pull/112).
+- **Còn mở** Duyệt PR theo hạng Cơ chế. Chuyển các bộ thử cũ thuộc phiếu sau.
+- **Tiêu hao** 2 phiên. Phiên không có số đo hạn mức 5 giờ trước/sau hoặc ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Ca 4 cần lỗi ngắt phân biệt được trong bộ thử, trong khi hợp đồng lỗi giữ nguyên. Có cần kiểu lỗi Rust riêng trước khi chuyển sang `AppError` hiện có?
+Lịch điểm ngắt hiện đi theo luồng chạy thao tác đồng bộ của ca. Khi phiếu sau chuyển bộ thử có thao tác đổi luồng, có cần truyền lịch sang luồng chạy thao tác?
