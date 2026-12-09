@@ -1,0 +1,24 @@
+[package]
+name = "lilikan-webview2"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+path = "lib.rs"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com.workspace = true
+
+# Ngoại lệ P-B16 chỉ cho lớp bọc COM, phần còn lại vẫn kế thừa `forbid` của workspace.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"

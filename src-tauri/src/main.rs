@@ -9,6 +9,7 @@ mod state;
 #[cfg(test)]
 mod tests;
 mod vault;
+mod window_recovery;
 
 use std::{num::NonZeroUsize, time::Instant};
 
@@ -16,7 +17,7 @@ use lilikan_core::{
     common::error::AppError,
     foundation::n6_framework::diagnostics::{Recorder, RunKind},
 };
-use tauri::{Manager, RunEvent};
+use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
 use crate::state::AppState;
@@ -69,6 +70,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_resume_get,
         editor::ed_resume_set,
         diagnostics::cfg_diag_mark,
+        diagnostics::cfg_incident_get,
         activity::cfg_activity_mark,
     ])
 }
@@ -80,18 +82,6 @@ fn main() -> Result<(), AppError> {
         .setup(move |app| {
             // Bản làm việc và tệp theo máy cùng nằm trong vùng dữ liệu cục bộ của ứng dụng (B05-Q1).
             let directory = app.path().app_local_data_dir()?;
-            // Còn lại: B05-Q3, chưa có khóa thiết lập bật tắt chẩn đoán; bản v0 luôn ghi trên máy.
-            // Không đọc được tham số thì chạy không có bộ ghi: chẩn đoán không chặn luồng viết.
-            let recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
-                Recorder::start(
-                    &directory,
-                    started,
-                    true,
-                    RunKind::Cold,
-                    env!("CARGO_PKG_VERSION"),
-                    capacity,
-                )
-            });
             let handle = app.handle().clone();
             let pick_folder = Box::new(move || {
                 handle
@@ -100,18 +90,28 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_folder()
                     .and_then(|folder| folder.into_path().ok())
             });
-            app.manage(AppState::new(directory, pick_folder, recorder));
+            // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
+            let state = AppState::new(directory, pick_folder, None);
+            if let Ok(mut recorder) = state.lock_recorder() {
+                // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
+                *recorder = diagnostics_queue_capacity().ok().and_then(|capacity| {
+                    Recorder::start(
+                        state.data_directory(),
+                        started,
+                        true,
+                        RunKind::Cold,
+                        env!("CARGO_PKG_VERSION"),
+                        capacity,
+                    )
+                });
+            }
+            app.manage(state);
+            app.manage(window_recovery::WindowRecovery::from_defaults()?);
+            window_recovery::listen(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    app.run(|handle, event| {
-        if let RunEvent::Exit = event
-            && let Some(state) = handle.try_state::<AppState>()
-        {
-            state.close_vault();
-            state.finish_recorder();
-        }
-    });
+    app.run(window_recovery::run_event);
     Ok(())
 }

@@ -10,6 +10,8 @@ import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
 import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
+import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
+import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
 import type { EdDocOpenRes } from "../../types/gen/EdDocOpenRes";
 import type { EdDocSaveReq } from "../../types/gen/EdDocSaveReq";
@@ -49,8 +51,6 @@ import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
 
-type CfgIncidentGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgIncidentGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgLocalGetReq = unknown; // Chờ ts-rs sinh kiểu.

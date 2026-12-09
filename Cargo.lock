@@ -1980,6 +1980,8 @@ dependencies = [
  "fs2",
  "jsonschema",
  "lilikan-core",
+ "lilikan-webview2",
+ "rfd",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1996,6 +1998,7 @@ dependencies = [
 name = "lilikan-core"
 version = "0.1.0"
 dependencies = [
+ "crossbeam-channel",
  "fs2",
  "include_dir",
  "jsonschema",
@@ -2010,6 +2013,13 @@ dependencies = [
  "unicode-normalization",
  "uuid",
  "zstd",
+]
+
+[[package]]
+name = "lilikan-webview2"
+version = "0.1.0"
+dependencies = [
+ "webview2-com",
 ]
 
 [[package]]

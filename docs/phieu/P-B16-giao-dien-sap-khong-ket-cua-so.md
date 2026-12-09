@@ -1,6 +1,6 @@
 # P-B16 · Giao diện sập không làm kẹt cửa sổ và kho
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md), [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) (cùng chạm `diagnostics/`) · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md), [P-B23](P-B23-khung-cua-so-rieng.md)
 
 ## Mục lục đọc
@@ -94,16 +94,16 @@ Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorde
 
 ## Tiến độ
 
-- [ ] Viết ca đỏ: giả lập giao diện không trả lời yêu cầu đóng (bridge Tauri mô phỏng như ca Node của P-B10 vòng 2)
-- [ ] Đóng dự phòng phía Rust: quá hạn chờ thì hủy cửa sổ và thoát, nhả khóa kho
-- [ ] Nghe sự kiện tiến trình WebView2 lỗi, tải lại giao diện tối đa 2 lần, lần 3 hộp sự cố gốc
-- [ ] `cfg_incident_get`
-- [ ] Ghi Bàn giao
+- [x] Viết ca đỏ: giả lập giao diện không trả lời yêu cầu đóng (bridge Tauri mô phỏng như ca Node của P-B10 vòng 2)
+- [x] Đóng dự phòng phía Rust: quá hạn chờ thì hủy cửa sổ và thoát, nhả khóa kho
+- [x] Nghe sự kiện tiến trình WebView2 lỗi, tải lại giao diện tối đa 2 lần, lần 3 hộp sự cố gốc
+- [x] `cfg_incident_get`
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: giao diện không trả lời yêu cầu đóng, sau hạn chờ cửa sổ bị hủy và tiến trình thoát
-- [ ] Ca: giao diện trả lời trong hạn, các ca kết phiên của P-B10 (B10-1 đến B10-10) và P-B13 vẫn đạt
+- [x] Ca: giao diện không trả lời yêu cầu đóng, sau hạn chờ cửa sổ bị hủy và tiến trình thoát
+- [x] Ca: giao diện trả lời trong hạn, các ca kết phiên của P-B10 (B10-1 đến B10-10) và P-B13 vẫn đạt
 - [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" giữa lúc gõ: app không còn cửa sổ đen kẹt; mở lại (hoặc tự tải lại) vào đúng Chương, chỉ mất phần chưa qua nhịp lưu (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
@@ -113,14 +113,13 @@ Không đổi khóa kho, vòng lưu. Màn 2a–2d và cửa sổ sự cố: [P-B
 
 ## Bàn giao
 
-- **Đã đọc:** 12/12 mục bước + 10/10 mục phiếu, thêm Rust 1/1 và TypeScript 1/1.
-- **Đọc thêm:** mục Mục tiêu đến Không làm của phiếu để đối chiếu quyết định TL, phạm vi và đủ 9 ô Bảng ca. Đọc mục Bàn giao và Phiếu Cơ chế trong `phieu-viec.md` để chốt nội dung phiên kế hoạch. Tra `SO_HUU.toml`, mẫu PR và các mục danh mục liên quan đến kết cục, chữ hộp thoại và lệnh đọc để xác định phạm vi.
-- **Đã xong:** nhận phiếu ở trạng thái `dang_lam` và lập kế hoạch cho 9 ô Bảng ca. Kế hoạch ở bình luận PR nháp.
-- **Kiểm:** bước `bat-dau` đạt trên `main` `2fcff3b`; `git diff --check` đạt. Ca đỏ, bộ kiểm đầy đủ và ca Windows chờ phiên triển khai.
-- **Còn mở:** chờ “Xác nhận kế hoạch” trước khi viết ca đỏ và sửa mã.
-- **Tiêu hao:** 1 phiên lập kế hoạch. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc:** 5/5 mục bước tiếp tục + 10/10 mục phiếu; phiên đầu đọc 12/12 mục bước bắt đầu và quy ước Rust 1/1, TypeScript 1/1.
+- **Đọc thêm:** mục Bảng ca và Quyết định của TL, PR #119–#121, `duyet-pr.md` §1–6 và phần Hạng phiếu trong §7 để tự kiểm. Tra lớp ghi chẩn đoán và API Tauri, WebView2, hộp thoại Windows để kiểm hạn và vòng đời controller.
+- **Đã xong:** Cổng đóng giữ hạn nhận 3.000 ms, chờ tối đa 500 ms chung cho việc đưa kết cục vào hàng và ghi bền. WebView2 tự tải lại hai lần, mở hộp sự cố ở lần ba và hỗ trợ mở lại thủ công. `cfg_incident_get` đọc số lượt tải lại và kết cục lần chạy trước.
+- **Kiểm:** Rust 414 đạt; Node 36/36, Playwright 139/139 gồm P-B10 và P-B13. Kiểm kiểu, lint, định dạng và các bộ kiểm Python đạt. Clippy cho đích Windows GNU đạt. Tiến trình con qua sự kiện đóng Tauri nhả khóa, lần mở lại đọc `forced_close`. Chi tiết ca đỏ và các lớp thử ở bình luận PR #119.
+- **Còn mở:** ca Người kiểm trên Windows thật. Ca 4, 5, 6, 9 và phần hết hạn của ca 10 đã kiểm trên bản sửa; chưa có lượt đỏ độc lập cho các ca này trên mã gốc. CI theo dõi trên PR.
+- **Tiêu hao:** 4 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 ### Câu hỏi cho chủ dự án
 
-- Khi hàng đợi chẩn đoán đầy, `Recorder::finish` có thể bỏ kết cục. Cần bảo đảm ghi bền `forced_close` trước khi thoát đến mức nào?
-- Nếu `ts-rs` sinh kiểu cho `cfg_incident_get` ra ngoài phạm vi phiếu, có duyệt commit kèm tệp sinh không?
+Đã chốt ngoại lệ `unsafe` cho lớp bọc COM Windows trong phiên triển khai. Quy tắc `forbid` của adapter và lõi giữ nguyên.

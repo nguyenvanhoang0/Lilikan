@@ -4,6 +4,7 @@
 import {
   cfgActivityMark,
   cfgDiagMark,
+  cfgIncidentGet,
   edDocOpen,
   edDocSave,
   edResumeGet,
@@ -34,6 +35,7 @@ export interface WritingCommands {
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
+  readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
 }
 
@@ -49,5 +51,6 @@ export const TAURI_COMMANDS: WritingCommands = {
   edResumeGet,
   edResumeSet,
   cfgDiagMark,
+  cfgIncidentGet,
   cfgActivityMark,
 };

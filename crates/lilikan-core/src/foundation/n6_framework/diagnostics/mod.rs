@@ -4,10 +4,10 @@ use std::num::NonZeroUsize;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, SyncSender};
 use std::thread::{self, JoinHandle};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
+use crossbeam_channel::{Sender, bounded};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -53,13 +53,20 @@ codes! {
 
 codes! {
     /// Kết cục chỉ ghi khi có tín hiệu đáng tin cậy.
-    #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+    #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
+    #[ts(export)]
     RunOutcome {
         Clean => "clean",
         Crash => "crash",
         ForcedClose => "forced_close",
         Unknown => "unknown",
     }
+}
+
+/// Đọc kết cục lần chạy mới nhất trước khi bộ ghi bắt đầu lượt hiện tại (P-B16).
+/// `None` khi chưa có lượt. Dòng chưa có kết cục tương ứng với `unknown` của P-C10.
+pub fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppError> {
+    storage::previous_run_outcome(directory)
 }
 
 codes! {
@@ -171,7 +178,7 @@ struct RunStart {
 enum Event {
     Ready(ReadyMark, Stamp),
     Resume(OpId, ResumeSample),
-    Finished(RunOutcome),
+    Finished(RunOutcome, Option<Sender<()>>),
 }
 
 /// Bộ ghi dùng chung cho tiến trình. Lệnh báo mốc chỉ đẩy vào hàng đợi bộ nhớ.
@@ -181,7 +188,7 @@ pub struct Recorder {
     marks: [AtomicBool; 3],
     finished: AtomicBool,
     missing: Arc<AtomicBool>,
-    sender: Option<SyncSender<Event>>,
+    sender: Option<Sender<Event>>,
     worker: Option<JoinHandle<()>>,
 }
 
@@ -248,7 +255,7 @@ impl Recorder {
             worker: None,
         };
         let directory = directory.to_path_buf();
-        let (sender, receiver) = mpsc::sync_channel(queue_capacity.get());
+        let (sender, receiver) = bounded(queue_capacity.get());
         if let Ok(worker) = thread::Builder::new().spawn(move || {
             if storage::record(&directory, run, enabled, receiver, &missing, queue_capacity)
                 .is_err()
@@ -307,11 +314,32 @@ impl Recorder {
             && self.enabled.load(Ordering::Relaxed)
             && !self.finished.swap(true, Ordering::Relaxed)
         {
-            self.enqueue(sender, Event::Finished(outcome));
+            self.enqueue(sender, Event::Finished(outcome, None));
         }
     }
 
-    fn enqueue(&self, sender: &SyncSender<Event>, event: Event) -> bool {
+    /// Ghi kết cục trong một hạn chung cho cả hàng đợi và xác nhận sau commit (P-B16).
+    /// Chỉ gọi khi thoát dự phòng hoặc sau sập. Trả `false` khi hết hạn hoặc không có bộ ghi.
+    pub fn finish_before(&self, outcome: RunOutcome, deadline: Instant) -> bool {
+        let Some(sender) = self.sender.as_ref() else {
+            return false;
+        };
+        if !self.enabled.load(Ordering::Relaxed) || self.finished.swap(true, Ordering::Relaxed) {
+            return false;
+        }
+        let (receipt, completion) = bounded(1);
+        let confirmed = Instant::now() < deadline
+            && sender
+                .send_deadline(Event::Finished(outcome, Some(receipt)), deadline)
+                .is_ok()
+            && completion.recv_deadline(deadline).is_ok();
+        if !confirmed {
+            self.missing.store(true, Ordering::Relaxed);
+        }
+        confirmed
+    }
+
+    fn enqueue(&self, sender: &Sender<Event>, event: Event) -> bool {
         if sender.try_send(event).is_ok() {
             return true;
         }

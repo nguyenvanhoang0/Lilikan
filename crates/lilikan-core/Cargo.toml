@@ -9,6 +9,7 @@ description = "Lõi Lilikan: miền, ca dùng, lưu trữ. Không phụ thuộc 
 build = "src/foundation/n1_vault/storage/build.rs"
 
 [dependencies]
+crossbeam-channel.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 uuid.workspace = true
