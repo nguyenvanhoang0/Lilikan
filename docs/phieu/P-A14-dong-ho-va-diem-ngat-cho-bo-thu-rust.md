@@ -1,6 +1,6 @@
 # P-A14 · Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,7 +63,7 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Đồng hồ chung và đồng hồ thử
 - [ ] Điểm ngắt có tên, chỉ khi `cfg(test)`
 - [ ] Đổi `utc_now_ms()` của N1 sang đồng hồ chung
@@ -81,4 +81,12 @@ Không chuyển bộ thử cũ; không đổi hành vi nghiệp vụ.
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu + 1/1 mục Rust. Đọc thêm các mục thao tác của phiếu để lập kế hoạch, `phieu-viec.md` mục Phiếu Cơ chế và khung Bàn giao để chốt mốc dừng, hướng dẫn có liên quan trong `AGENTS.md` và `docs/AGENTS.md` để cập nhật phiếu, mẫu PR để mở PR nháp, các dòng liên quan của `SO_HUU.toml` và `loi.toml` để đối chiếu phạm vi và mã lỗi. Đối chiếu quyết định ở PR #109 và đường ghi giờ, công bố tài nguyên của N1 để chọn ca đỏ.
+- **Đã xong** Kế hoạch cho tám ô Bảng ca ở bình luận PR nháp.
+- **Kiểm** Bước 0 và `git diff --check` đạt. Ca đỏ và bộ kiểm mã thuộc phiên triển khai.
+- **Còn mở** Chờ “Xác nhận kế hoạch” trên PR trước khi triển khai P-A14.
+- **Tiêu hao** 1 phiên. Số đo hạn mức 5 giờ trước/sau và ngữ cảnh cao nhất không hiện trong phiên.
+
+**Câu hỏi cho chủ dự án**
+
+Ca 4 cần lỗi ngắt phân biệt được trong bộ thử, trong khi hợp đồng lỗi giữ nguyên. Có cần kiểu lỗi Rust riêng trước khi chuyển sang `AppError` hiện có?
