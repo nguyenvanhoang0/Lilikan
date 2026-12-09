@@ -194,6 +194,34 @@ fn reopening_keeps_clean_outcome() {
 }
 
 #[test]
+fn closing_run_replaces_its_own_backfilled_outcome() {
+    // Nghiệm thu P-C10: hồi quy cho kết cục của chính phiên A khi hai tiến trình chồng lấn.
+    let dir = TempDir::new();
+    let first = recorder(&dir.0);
+    wait_for(|| (opened_runs(&dir.0, false).ok()? == 1).then_some(()));
+    let original = runs(&dir).pop().unwrap();
+    assert_eq!(original.1, None);
+
+    let reached = interrupt(&dir, "opening", || {
+        let before_close = runs(&dir);
+        assert_eq!(before_close.len(), 2);
+        assert_eq!(
+            before_close[0],
+            (original.0.clone(), Some("unknown".into()))
+        );
+        assert_eq!(before_close[1].1, None);
+
+        first.finish(RunOutcome::Clean);
+        first.shutdown();
+        let after_close = runs(&dir);
+        assert_eq!(after_close.len(), 2);
+        assert_eq!(after_close[0], (original.0, Some("clean".into())));
+        assert_eq!(after_close[1], before_close[1]);
+    });
+    assert_eq!(reached, "opening");
+}
+
+#[test]
 fn reopening_records_unknown_after_interruption_while_writing() {
     // Nghiệm thu P-C10: End task sau khi Doc đã sẵn sàng sửa.
     let dir = TempDir::new();
