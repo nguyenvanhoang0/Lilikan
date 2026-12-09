@@ -9,11 +9,25 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 - `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
 - `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/design_to_text.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
 
-**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại từ phiên bản `1796282809-0ee1` ngày 03/12, canvas đã có bản mới hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
+**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại từ phiên bản `1796282809-0ee1` ngày 03/12, riêng A0 chép lại từ `1796777652-0773` ngày 09/12, canvas đã có bản mới hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
 
 **Nguồn quyết định:** khi bảng và tài liệu khác nhau, theo [A1.2 · Quyết định và lộ trình](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md); các bảng ở trang **Đã ghép vào A0** là bản cũ để tra, A0 là bản hiện hành.
 
 **Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/design_to_text.py`.
+
+## Thay đổi canvas đã đồng bộ
+
+### 09/12 · Thư viện và trang Truyện (A0)
+
+Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` chép lại từ canvas (sha256 `ee463c3a…`). Phần đổi sinh khi chạy nên `van-ban/A0-Trang-tong.md` gần như không đổi; chi tiết ghi ở đây. Phiếu nhận: [P-B20](../phieu/P-B20-thu-vien-va-trang-truyen-theo-canvas-0912.md).
+
+- **Bìa tỉ lệ 2:3.** Thẻ Truyện trên Kệ: bìa theo tỉ lệ 2:3 thay cho cao cố định 118 px; lưới thẻ cột tối thiểu 156 px (trước 188 px), khoảng cách 18 px. Bìa lớn trang Truyện: 2:3 thay cho cao cố định 256 px.
+- **Kiểu xem Quyển ở trang Truyện: Cột / Lưới.** Bộ chọn hai lựa chọn (nhóm radio "Kiểu xem Quyển") ở đầu mục Quyển, chỉ hiện khi Truyện có Quyển; mặc định Cột; nhớ lựa chọn.
+  - **Cột:** mỗi Quyển có bìa nhỏ rộng 46 px, tỉ lệ 2:3, bên trái dòng tiêu đề. Bấm bìa mở trang Quyển; bấm tiêu đề mở hoặc thu danh sách Chương như trước.
+  - **Lưới:** mỗi Quyển một thẻ (cột tối thiểu 150 px, khoảng cách 18 px). Bìa 2:3 có ba dòng: tên Truyện (nhỏ), "Quyển N" (lớn), tên Quyển hoặc "Chưa đặt tên". Dưới bìa: tên, dòng phụ, thanh tiến độ, chữ tiến độ, nút "+ Chương cuối Quyển N". Bấm bìa mở trang Quyển.
+  - **Truyện chưa chia Quyển:** không có bộ chọn; bìa ghi "Một mạch", không bấm được (`aria-disabled`).
+  - Bìa chưa có ảnh dùng màu chuyển của Truyện.
+- **Hàng tab trong Thư viện không còn chuyển thành dropdown khi hẹp.** Ba hàng tab (nhóm Thư viện, mục khác trên Kệ, tab trang Truyện) luôn là hàng tab; hàng nhóm Thư viện cuộn ngang khi không đủ chỗ.
 
 ## Trang tổng
 

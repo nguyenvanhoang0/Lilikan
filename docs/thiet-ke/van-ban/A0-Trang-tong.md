@@ -17,7 +17,6 @@ Không có lựa chọn khớp
 ### Truyện
 +Tạo Truyện
 Danh sách có lọc ›
-Không có lựa chọn khớp
 Thêm vào bộ công cụ
 Để sau
 Xong
@@ -37,7 +36,6 @@ Nhãn trạng thái Chương
 Tác giả xác nhận
 Về mặc định
 Xong
-Không có lựa chọn khớp
 Mở trang Quyển ›
 Danh sách đầy đủ · tìm, lọc, sắp xếp, phân trang
 ←Tất cả truyện
