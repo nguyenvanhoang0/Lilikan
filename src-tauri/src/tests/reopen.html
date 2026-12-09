@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<script type="module">
+  const { core, event } = window.__TAURI__;
+  const mark = (name) => event.emit("b17-test://checkpoint", name);
+
+  await event.listen("lilikan://window-activation", async ({ payload }) => {
+    await mark("activation");
+    if (window.testMode !== "unresponsive") {
+      await event.emit("lilikan://window-activation-acknowledged", payload);
+    }
+  });
+  await event.listen("lilikan://close-requested", async ({ payload: id }) => {
+    await event.emit("lilikan://close-acknowledged", id);
+    await new Promise((resolve) => {
+      window.releaseSessionEnd = resolve;
+      void mark("session-end-pending");
+    });
+    await event.emit("lilikan://close-finished", { id, discard: false });
+  });
+
+  const opened = await core
+    .invoke("vault_open", { req: { op_id: crypto.randomUUID(), vault_folder: null } })
+    .catch(({ code }) => code);
+  await core.invoke("cfg_diag_mark", {
+    req: { op_id: crypto.randomUUID(), observation: { kind: "ready", mark: "first_window" } },
+  });
+  if (opened?.status === "opened" || opened === "vault.locked") await mark("ready");
+</script>
