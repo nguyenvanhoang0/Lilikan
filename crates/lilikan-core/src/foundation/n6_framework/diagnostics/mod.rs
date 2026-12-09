@@ -18,6 +18,9 @@ mod storage;
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+mod recovery_tests;
+
 static STARTED: AtomicBool = AtomicBool::new(false);
 
 macro_rules! codes {

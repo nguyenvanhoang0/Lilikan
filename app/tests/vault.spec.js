@@ -1,5 +1,97 @@
 import { expect, test } from "@playwright/test";
 
+// Nghiệm thu P-C10: màn Chưa mở kho do Hủy làm mất mốc của lần khởi động.
+for (const cancelFirst of [true, false]) {
+  test(`P-C10 Library readiness after ${cancelFirst ? "cancelling and reopening a vault" : "opening a vault directly"}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((cancelFirst) => {
+      const observed = { openResults: [], shelfReads: 0, readyMarks: [] };
+      window.startupVaultIpc = observed;
+      window.isTauri = true;
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" } },
+        transformCallback: () => 1,
+        async invoke(command, args) {
+          switch (command) {
+            case "plugin:event|listen":
+              return 1;
+            case "vault_open":
+              if (cancelFirst && observed.openResults.length === 0) {
+                observed.openResults.push("cancelled");
+                return { status: "cancelled" };
+              }
+              observed.openResults.push("opened");
+              return {
+                status: "opened",
+                vault_id: "a08ce3ec-3b6a-44ca-991d-7fe89e3affd2",
+                format_version: 1,
+                unknown_capabilities: [],
+                vault_status: {
+                  folder_exists: true,
+                  vault_folder: "/vault",
+                  folder_state: "ok",
+                  folder_error: null,
+                  read_only: false,
+                  last_backup_utc_ms: null,
+                },
+              };
+            case "ed_resume_get":
+              return {
+                point: null,
+                reason: null,
+                recent: [],
+                resume_relocated: false,
+                point_source: null,
+              };
+            case "lib_shelf_list":
+              observed.shelfReads += 1;
+              return { stories: [], total_stories: 0 };
+            case "cfg_diag_mark":
+              if (args.req.observation.kind === "ready") {
+                observed.readyMarks.push(args.req.observation.mark);
+              }
+              return { accepted: true };
+            default:
+              throw new Error(`Unexpected startup IPC command: ${command}`);
+          }
+        },
+      };
+    }, cancelFirst);
+
+    await page.goto("/");
+    if (cancelFirst) {
+      await expect(
+        page.getByRole("heading", { name: "Chưa mở kho" }),
+      ).toBeVisible();
+      expect(await page.evaluate(() => window.startupVaultIpc)).toEqual({
+        openResults: ["cancelled"],
+        shelfReads: 0,
+        readyMarks: ["first_window"],
+      });
+      await page.getByRole("button", { name: "Mở kho", exact: true }).click();
+    }
+
+    const library = page.getByRole("region", { name: "Thư viện" });
+    await expect(
+      library.getByRole("button", { name: "Truyện mới" }),
+    ).toBeEnabled();
+    const observed = await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(window.startupVaultIpc)),
+        ),
+    );
+    expect(observed).toEqual({
+      openResults: cancelFirst ? ["cancelled", "opened"] : ["opened"],
+      shelfReads: 1,
+      readyMarks: cancelFirst
+        ? ["first_window"]
+        : ["first_window", "library_ready"],
+    });
+  });
+}
+
 for (const code of ["ipc.unknown", "vault.not_found"]) {
   test(`normalizes ${code} with retry: true`, async ({ page }) => {
     await page.addInitScript((code) => {

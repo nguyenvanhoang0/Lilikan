@@ -3,10 +3,13 @@
      rồi đọc điểm Viết tiếp của không gian; có điểm thì vào Studio, không thì vào Thư viện. Địa chỉ đã chỉ định
      trang (tải lại một tuyến) thì giữ trang đó. -->
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import { t } from "../lib/i18n/translate";
-  import { libraryAdapter } from "../lib/features/library/library-adapter";
+  import {
+    libraryAdapter,
+    type LibraryAdapter,
+  } from "../lib/features/library/library-adapter";
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
   import type { ShelfReturn } from "../lib/features/library/page-size";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
@@ -18,7 +21,11 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
-  import { markReady } from "../lib/workspace/diagnostics";
+  import {
+    isStartupLibrary,
+    markReady,
+    type StartupScreen,
+  } from "../lib/workspace/diagnostics";
   import {
     endActiveSession,
     findStartupResume,
@@ -44,7 +51,27 @@
 
   let { commands, initialHash }: Props = $props();
 
-  const library = libraryAdapter(untrack(() => commands));
+  const shelfAdapter = libraryAdapter(untrack(() => commands));
+  let shelfLoad = 0;
+  const library: LibraryAdapter = {
+    ...shelfAdapter,
+    async listShelf(query) {
+      const load = ++shelfLoad;
+      try {
+        return await shelfAdapter.listShelf(query);
+      } catch (error) {
+        // Đo lỗi của lượt tải Kệ đang hiện. Trang vẫn nhận cùng lỗi để xử lý như cũ.
+        if (
+          load === shelfLoad &&
+          phase === "ready" &&
+          route.page === "library"
+        ) {
+          observeStartupScreen("error");
+        }
+        throw error;
+      }
+    },
+  };
   let route = $state<Route>(parseRoute(untrack(() => initialHash)));
   // Mở kho: đang mở, tác giả bấm Hủy hộp chọn, lỗi, đọc điểm Viết tiếp lỗi, hoặc đã mở.
   let phase = $state<
@@ -91,8 +118,36 @@
     navigate({ page: "studio", target });
   }
 
+  const startupScreens: StartupScreen[] = [];
+
+  function observeStartupScreen(screen: StartupScreen) {
+    if (!startupScreens.includes(screen)) startupScreens.push(screen);
+  }
+
+  $effect(() => {
+    // Hộp chọn do lệnh mở kho giữ. Chờ lệnh và chờ tải Kệ không tính là một màn làm việc.
+    if (route.page === "vault_status" || phase === "closed") {
+      observeStartupScreen("other");
+    } else if (phase === "failed" || phase === "resume_failed") {
+      observeStartupScreen("error");
+    } else if (phase === "ready" && route.page !== "library") {
+      observeStartupScreen("other");
+    }
+  });
+
   function libraryReady() {
-    markReady(commands, "library_ready");
+    void tick().then(() => {
+      if (
+        phase !== "ready" ||
+        route.page !== "library" ||
+        startupScreens.includes("library")
+      ) {
+        return;
+      }
+      observeStartupScreen("library");
+      if (isStartupLibrary(startupScreens))
+        markReady(commands, "library_ready");
+    });
   }
 
   function show(next: Route) {

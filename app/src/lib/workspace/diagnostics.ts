@@ -9,6 +9,13 @@ type DiagCommands = Pick<WritingCommands, "cfgDiagMark">;
 
 const sentMarks = new Set<ReadyMark>();
 
+export type StartupScreen = "vault_picker" | "library" | "error" | "other";
+
+// Hộp chọn kho thuộc bước mở kho. Chỉ tính màn làm việc đầu tiên, và Kệ được tính khi đã thao tác được.
+export function isStartupLibrary(screens: readonly StartupScreen[]): boolean {
+  return screens.find((screen) => screen !== "vault_picker") === "library";
+}
+
 export function markReady(commands: DiagCommands, mark: ReadyMark): void {
   if (sentMarks.has(mark)) return;
   sentMarks.add(mark);
