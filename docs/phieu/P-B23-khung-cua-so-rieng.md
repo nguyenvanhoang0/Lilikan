@@ -5,12 +5,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B23`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao. Phiếu UI/UX: mở thêm bảng A19 trên canvas gốc.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B23`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao. Phiếu UI/UX: mở thêm bảng A19 trên canvas gốc.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | Khung cửa sổ riêng | 9–63 | 861 |
-| 2 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 535 |
+| 2 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 | 3 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 316 |
 | 4 | `app/src/app/Navbar.svelte` | toàn tệp | 1–176 | 491 |
 
