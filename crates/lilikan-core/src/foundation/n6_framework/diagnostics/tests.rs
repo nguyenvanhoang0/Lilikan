@@ -32,6 +32,7 @@ pub(super) fn recorder(directory: &Path) -> Recorder {
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::new(8).unwrap(),
+        |_| {},
     )
 }
 
@@ -421,6 +422,7 @@ fn removes_expired_sample_when_recording_is_enabled_late() {
             },
         },
         NonZeroUsize::MIN,
+        |_| {},
     );
     recorder.set_enabled(true);
     submit(
@@ -463,6 +465,7 @@ fn migration_uses_open_time_and_run_keeps_start_time() {
             },
         },
         NonZeroUsize::MIN,
+        |_| {},
     );
     recorder.set_enabled(true);
     submit(
@@ -497,6 +500,7 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::MIN,
+        |_| {},
     );
     recorder.sender = Some(sender);
     recorder.set_enabled(true);
@@ -531,6 +535,7 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         receiver,
         &missing,
         NonZeroUsize::MIN,
+        |_| {},
     )
     .unwrap();
     let count: i64 = database(&dir)
@@ -708,6 +713,7 @@ fn opt_in_and_opt_out_apply_to_the_next_request() {
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::new(8).unwrap(),
+        |_| {},
     );
     let send = |mark| {
         recorder

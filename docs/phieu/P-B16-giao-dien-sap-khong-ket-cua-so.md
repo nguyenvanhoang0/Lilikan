@@ -114,12 +114,12 @@ Không đổi khóa kho, vòng lưu. Màn 2a–2d và cửa sổ sự cố: [P-B
 ## Bàn giao
 
 - **Đã đọc:** 6/6 mục bước + 10/10 mục phiếu.
-- **Đọc thêm:** Bất biến, Bảng ca và Quyết định của TL sau #124 để đối chiếu ca 12–14. Tra cổng đóng Tauri, bộ ghi N6 và móc thử P-B19 để kiểm thứ tự thoát và gửi IPC.
-- **Đã xong:** lượt đóng sau ACK có hạn riêng, lượt chồng khi đang chờ giữ hạn đầu. Adapter kiểm mã lượt trước khi hủy và giữ quyền thoát khi đóng dự phòng. Mỗi lượt dựng tự động thành hay hỏng dùng một suất. Node kiểm bridge, Tauri MockRuntime kiểm IPC và tiến trình con, Chromium kiểm sập renderer khi IPC lưu đang bị giữ.
-- **Kiểm:** `cargo test -p lilikan b16_a_new_close_after_acknowledgement` đỏ trên mã trước sửa vì lượt hai trả `None`. `node --test --test-name-pattern=B16-13 src/lib/workspace/writing-session.test.js` đỏ vì bridge gọi hủy trực tiếp. Ca 4 ở `01c897b` nhận cả hai yêu cầu nhưng tiến trình còn giữ kho khi đến hạn đầu. Đường thoát cũ xếp hàng sang luồng UI và làm ca 10 đỏ ở phép so thời điểm thoát. Các ca trên đạt sau sửa. Rust 426 đạt, Node 37/37, Playwright 139/139. Kiểm tĩnh Windows GNU, kiểu, lint, định dạng và các bộ kiểm Python đạt.
-- **Còn mở:** ca Người kiểm trên Windows thật. Ca 10–11 dùng điểm giữ ở ranh giới bộ ghi trong thử tích hợp. Bộ thử lõi kiểm hàng đợi và xác nhận thật cùng hạn. CI theo dõi trên PR.
-- **Tiêu hao:** 5 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đọc thêm:** quyết định chốt C4 trong #125 để đối chiếu ca 2, 10–11. Tra `AGENTS.md` mục Lệnh để chạy đủ bộ kiểm.
+- **Đã xong:** ca 2 kiểm `Lifecycle` tại 2.999 và 3.000 ms. Ca tiến trình con quan sát lệnh ẩn trước khi chờ và đi qua `finish_incident` thật. Ca 10–11 giữ hàng đợi hoặc giao dịch SQLite ngay trong `Recorder`, kiểm tiến trình còn sống trong lúc chờ, thoát đúng hạn, nhả khóa kho và đọc lại kết cục. Lượt dựng tay sau hai lượt tự động trả `reloaded = 3`.
+- **Kiểm:** `cargo test --locked -p lilikan b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full` đỏ trên mã cũ vì adapter chưa lấy `Recorder` khỏi `AppState`. Ca này và các ca giữ xác nhận đều đạt sau sửa. Rust 426 ca đạt, Node 85/85. Định dạng, Clippy Linux và Windows GNU, kiểm kiểu, lint và các bộ kiểm Python đạt. Hai cảnh báo mục lục ở P-B17 và P-B23 nằm ngoài phạm vi phiếu.
+- **Còn mở:** ca Người kiểm trên Windows thật. Kết quả CI theo dõi trên PR #119.
+- **Tiêu hao:** 6 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 ### Câu hỏi cho chủ dự án
 
-Chủ dự án xác nhận lượt dựng tay sau hai lượt tự động báo `reloaded = 3`. Đã đồng bộ ví dụ ở Bất biến 3 và kiểm qua IPC.
+Không có câu hỏi đang mở.

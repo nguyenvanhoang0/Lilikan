@@ -33,9 +33,6 @@ const CLOSE_ACKNOWLEDGED: &str = "lilikan://close-acknowledged";
 const CLOSE_CANCELLED: &str = "lilikan://close-cancelled";
 const CLOSE_FINISHED: &str = "lilikan://close-finished";
 
-#[cfg(test)]
-type OutcomeGate = Box<dyn Fn(RunOutcome, Instant) -> bool + Send + Sync>;
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ClosePhase {
     Waiting,
@@ -164,7 +161,7 @@ pub(crate) struct WindowRecovery {
     #[cfg(any(test, windows))]
     automatic_reloads: u32,
     #[cfg(test)]
-    outcome_gate: Option<OutcomeGate>,
+    after_hide: Option<Box<dyn Fn(Instant) + Send + Sync>>,
 }
 
 impl WindowRecovery {
@@ -191,7 +188,7 @@ impl WindowRecovery {
             )?)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?,
             #[cfg(test)]
-            outcome_gate: None,
+            after_hide: None,
         })
     }
 
@@ -200,8 +197,11 @@ impl WindowRecovery {
     }
 
     #[cfg(test)]
-    pub(crate) fn with_outcome_gate(mut self, gate: OutcomeGate) -> Self {
-        self.outcome_gate = Some(gate);
+    pub(crate) fn with_hide_observer(
+        mut self,
+        observe: impl Fn(Instant) + Send + Sync + 'static,
+    ) -> Self {
+        self.after_hide = Some(Box::new(observe));
         self
     }
 }
@@ -354,25 +354,23 @@ fn exit_after_incident<R: Runtime>(
     if let Some(window) = &window {
         let _ = window.hide();
     }
-    let deadline = Instant::now() + app.state::<WindowRecovery>().outcome_timeout;
+    let hidden_at = Instant::now();
+    let recovery = app.state::<WindowRecovery>();
+    let deadline = hidden_at + recovery.outcome_timeout;
+    #[cfg(test)]
+    if window.is_some()
+        && let Some(observe) = &recovery.after_hide
+    {
+        observe(hidden_at);
+    }
     thread::spawn(move || {
-        finish_outcome(&app, outcome, deadline);
+        app.state::<AppState>().finish_incident(outcome, deadline);
         if let Some(window) = window {
             let _ = window.destroy();
         }
         // Cửa sổ đã ẩn. Không chờ vòng sự kiện xử lý thêm sau hạn để nhả khóa kho.
         std::process::exit(0);
     });
-}
-
-fn finish_outcome<R: Runtime>(app: &AppHandle<R>, outcome: RunOutcome, deadline: Instant) {
-    #[cfg(test)]
-    if let Some(gate) = &app.state::<WindowRecovery>().outcome_gate
-        && !gate(outcome, deadline)
-    {
-        return;
-    }
-    app.state::<AppState>().finish_incident(outcome, deadline);
 }
 
 #[cfg(any(test, windows))]

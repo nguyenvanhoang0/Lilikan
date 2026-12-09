@@ -11,8 +11,10 @@ fn b16_expires_the_first_close_request_only_at_the_deadline() {
     let request = state.request_close(ms(0), ms(3000)).unwrap();
     assert!(state.request_close(ms(1000), ms(3000)).is_none());
     assert!(!state.expire(request.id, ms(2999)));
+    assert!(!state.exiting);
     state.acknowledge(request.id, ms(3000));
     assert!(state.expire(request.id, ms(3000)));
+    assert!(state.exiting);
     assert!(!state.expire(request.id, ms(3001)));
 }
 

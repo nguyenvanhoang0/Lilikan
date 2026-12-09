@@ -9,7 +9,7 @@ use crossbeam_channel::Receiver;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
 
-use super::{Event, ReadyMark, ResumeSample, RunOutcome, RunStart, millis};
+use super::{Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
 
@@ -86,6 +86,7 @@ pub(super) fn record(
     receiver: Receiver<Event>,
     missing: &AtomicBool,
     capacity: NonZeroUsize,
+    mut observe: impl FnMut(RecorderCheckpoint),
 ) -> Result<(), AppError> {
     let mut first = None;
     if !initially_enabled {
@@ -127,9 +128,13 @@ pub(super) fn record(
     tx.commit()?;
 
     let mut saved_missing = false;
-    while let Some(first) = first.take().or_else(|| receiver.recv().ok()) {
+    loop {
+        observe(RecorderCheckpoint::BeforeReceive);
+        let Some(first) = first.take().or_else(|| receiver.recv().ok()) else {
+            break;
+        };
         let events = std::iter::once(first).chain(receiver.try_iter().take(capacity.get() - 1));
-        if let Err(error) = write_batch(&mut conn, run, events) {
+        if let Err(error) = write_batch(&mut conn, run, events, &mut observe) {
             missing.store(true, Ordering::Relaxed);
             if error.code == "db.disk_full" {
                 // Ngừng nhận khi đã chạm trần. Dọn bằng đồng hồ lịch tại lúc bảo trì.
@@ -215,6 +220,7 @@ fn write_batch(
     conn: &mut Connection,
     run: Uuid,
     events: impl Iterator<Item = Event>,
+    observe: &mut impl FnMut(RecorderCheckpoint),
 ) -> Result<(), AppError> {
     checkpoint(conn)?;
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -275,6 +281,9 @@ fn write_batch(
                 outcome_receipt = receipt;
             }
         }
+    }
+    if outcome_receipt.is_some() {
+        observe(RecorderCheckpoint::BeforeOutcomeCommit);
     }
     tx.commit()?;
     if let Some(receipt) = outcome_receipt {

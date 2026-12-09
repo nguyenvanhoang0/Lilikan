@@ -181,6 +181,13 @@ enum Event {
     Finished(RunOutcome, Option<Sender<()>>),
 }
 
+/// Điểm đồng bộ của luồng ghi để ca tích hợp giữ hàng đợi hoặc giao dịch thật.
+#[doc(hidden)]
+pub enum RecorderCheckpoint {
+    BeforeReceive,
+    BeforeOutcomeCommit,
+}
+
 /// Bộ ghi dùng chung cho tiến trình. Lệnh báo mốc chỉ đẩy vào hàng đợi bộ nhớ.
 pub struct Recorder {
     start: Instant,
@@ -203,6 +210,28 @@ impl Recorder {
         app_version: &'static str,
         queue_capacity: NonZeroUsize,
     ) -> Option<Self> {
+        Self::start_with_checkpoints(
+            directory,
+            start,
+            enabled,
+            kind,
+            app_version,
+            queue_capacity,
+            |_| {},
+        )
+    }
+
+    /// Dùng cùng luồng ghi như `start`, với các điểm đồng bộ cho ca tích hợp adapter.
+    #[doc(hidden)]
+    pub fn start_with_checkpoints(
+        directory: &Path,
+        start: Instant,
+        enabled: bool,
+        kind: RunKind,
+        app_version: &'static str,
+        queue_capacity: NonZeroUsize,
+        observe: impl FnMut(RecorderCheckpoint) + Send + 'static,
+    ) -> Option<Self> {
         if STARTED.swap(true, Ordering::Relaxed) {
             return None;
         }
@@ -213,6 +242,7 @@ impl Recorder {
             kind,
             app_version,
             queue_capacity,
+            observe,
         ))
     }
 
@@ -223,6 +253,7 @@ impl Recorder {
         kind: RunKind,
         app_version: &'static str,
         queue_capacity: NonZeroUsize,
+        observe: impl FnMut(RecorderCheckpoint) + Send + 'static,
     ) -> Self {
         Self::open_with_start(
             directory,
@@ -234,6 +265,7 @@ impl Recorder {
                 started: Stamp::now(start),
             },
             queue_capacity,
+            observe,
         )
     }
 
@@ -243,6 +275,7 @@ impl Recorder {
         enabled: bool,
         run: RunStart,
         queue_capacity: NonZeroUsize,
+        observe: impl FnMut(RecorderCheckpoint) + Send + 'static,
     ) -> Self {
         let missing = Arc::new(AtomicBool::new(false));
         let mut recorder = Self {
@@ -257,8 +290,16 @@ impl Recorder {
         let directory = directory.to_path_buf();
         let (sender, receiver) = bounded(queue_capacity.get());
         if let Ok(worker) = thread::Builder::new().spawn(move || {
-            if storage::record(&directory, run, enabled, receiver, &missing, queue_capacity)
-                .is_err()
+            if storage::record(
+                &directory,
+                run,
+                enabled,
+                receiver,
+                &missing,
+                queue_capacity,
+                observe,
+            )
+            .is_err()
             {
                 missing.store(true, Ordering::Relaxed);
             }
