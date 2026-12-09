@@ -127,6 +127,7 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     );
     expect_secondary_exit(&mut b, data.path(), "b");
     assert!(!advance(data.path(), 2_999));
+    assert!(!choose_incident_button(a.0.id(), "Đợi thêm"));
     assert!(advance(data.path(), 3_000));
     wait_for("the native incident dialog offers Wait", || {
         choose_incident_button(a.0.id(), "Đợi thêm")
