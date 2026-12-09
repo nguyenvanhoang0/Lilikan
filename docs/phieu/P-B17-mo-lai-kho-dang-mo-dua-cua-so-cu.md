@@ -13,7 +13,7 @@
 | 2 | `docs/phieu/P-A09-mo-kho-va-viet-tiep.md` | Hợp đồng | 22–25 | 66 |
 | 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Bàn giao › khối B05-R3. | 68–68 | 77 |
 | 4 | `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` | 2. Lệnh Tauri | 27–57 | 990 |
-| 5 | `src-tauri/src/main.rs` | toàn tệp | 1–117 | 312 |
+| 5 | `src-tauri/src/main.rs` | toàn tệp | 1–136 | 373 |
 | 6 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B17 · Mở Lilikan lần hai | 119–146 | 482 |
 | 7 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 
@@ -71,13 +71,13 @@ Không ghi bảng.
 
 ## Tiến độ
 
-- [ ] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
-- [ ] Đưa cửa sổ cũ lên trước, lần mở thứ hai thoát không mở cửa sổ
-- [ ] Ghi Bàn giao
+- [x] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
+- [x] Đưa cửa sổ cũ lên trước, lần mở thứ hai thoát không mở cửa sổ
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] **Người kiểm:** trên Windows mở Lilikan, rồi mở lần nữa từ lối tắt: cửa sổ cũ lên trước, không có cửa sổ thứ hai, `diagnostics.sqlite3` không có lần chạy mới chỉ có `first_window`
+- [ ] **Người kiểm:** trên Windows mở Lilikan, rồi mở lần nữa từ lối tắt: cửa sổ cũ lên trước, không có cửa sổ thứ hai, `diagnostics.sqlite3` không có lần chạy mới chỉ có `first_window` (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -86,4 +86,9 @@ Không mở nhiều cửa sổ cho cùng một kho (bước 10, khung phụ).
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục Bắt đầu, 5/5 mục Tiếp tục, 7/7 mục phiếu và hai mục Rust/TypeScript. Đọc thêm danh sách tự duyệt L3, khung Bàn giao, sổ sở hữu, mẫu PR, đoạn mã bộ ghi và quyết định #113 để chốt phạm vi và ca thử.
+- **Đã xong** Mã `8ea696c`. Plugin nhận lần mở thứ hai trước setup. Windows CI xác nhận A đã mở kho và giữ dòng `diag_runs.outcome = NULL`, B thoát, kích hoạt đúng cửa sổ và giữ trạng thái phóng to. Ca đóng dùng báo nhận thật và giữ phản hồi `session_end` qua lượt mở B ở giây 2, rồi nhả ở giây 5. Ca 4 dùng B thật, giữ phản hồi WebView và kiểm biên 2.999/3.000 ms từ tín hiệu nhận B. Khi nhiều lượt mở cùng chờ phản hồi, chúng dùng chung hạn đầu tiên và một hộp thoại.
+- **Kiểm** Rust Linux 428 ca, Playwright 141 ca, Svelte, lint, định dạng, SQLite, hợp đồng và các `check_*.py` đạt. Windows đạt ca 1, 2, 3, 5, 6. Ca 4 qua hai mốc thời gian. Bộ kiểm Windows hết hạn tại bước tìm nút **Đợi thêm**. Job giao diện Windows còn đỏ ở bộ thử P-B19 đã lỗi trên bản trước khi thêm mã P-B17. [CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48309345490)
+- **Còn mở** Dừng ở lượt thứ ba của cùng nhóm lỗi tự động hóa hộp thoại. Cần xác nhận hai lựa chọn và tải lại giữ số đếm sập qua luồng native. Ca Người kiểm còn chờ. Ghi chú ngoài miền của P-C10 cần cập nhật khi P-B17 gộp.
+- **Tiêu hao** 2 phiên. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Chuẩn nghiệm thu ca 4 trên CI có cần thao tác trực tiếp với nút TaskDialog qua UI Automation, hay có thể kiểm quyết định của adapter bằng điểm ngắt và giao thao tác hộp thoại thật cho Người kiểm?
