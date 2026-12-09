@@ -44,7 +44,12 @@ function recordingCommands() {
   const activity = [];
   const fail = { save: [], point: [], activity: [] };
   const held = [];
+  // Điểm đã ghi bền theo cấp (lượt `edResumeSet` thành công); là điểm đọc được nếu tiến trình bị ngắt lúc này.
+  const persisted = new Map();
+  const heldPoints = [];
   let holdNextSave = false;
+  // Chỉ số của lượt ghi điểm sẽ bị giữ (theo thứ tự gọi), `null` là không giữ.
+  let holdPointAt = null;
   let revision = 0;
   return {
     log,
@@ -54,8 +59,14 @@ function recordingCommands() {
     activity,
     fail,
     held,
+    persisted,
+    heldPoints,
     holdSave() {
       holdNextSave = true;
+    },
+    // Giữ lượt ghi điểm thứ `skip + 1` kể từ bây giờ (bỏ qua `skip` lượt, ví dụ lượt đầu bị lỗi).
+    holdPoint(skip = 0) {
+      holdPointAt = points.length + skip;
     },
     commands: {
       async edDocSave(req) {
@@ -70,12 +81,17 @@ function recordingCommands() {
         revision += 1;
         return { revision_id: `r${revision}` };
       },
-      edResumeSet(req) {
+      async edResumeSet(req) {
         log.push(`point:${req.scope.kind}`);
         points.push(req);
+        if (points.length - 1 === holdPointAt) {
+          holdPointAt = null;
+          await new Promise((resolve) => heldPoints.push(resolve));
+        }
         const error = fail.point.shift();
-        if (error) return Promise.reject(error);
-        return Promise.resolve({ point: req.point });
+        if (error) throw error;
+        persisted.set(req.scope.kind, req.point);
+        return { point: req.point };
       },
       cfgDiagMark(req) {
         log.push("mark");
@@ -865,7 +881,7 @@ function assertPointsWithinSaved(points, saved) {
 
 const caretsOf = (points) =>
   points.map((req) => [req.scope.kind, req.point.revision_id, req.point.caret]);
-const at = (paragraph_id, offset) => ({ paragraph_id, offset });
+const at = (paragraphId, offset) => ({ paragraph_id: paragraphId, offset });
 
 test("P-B18 the caret saved is the one taken with the content, even when the editor moved ahead without IME", async () => {
   const recorder = recordingCommands();
@@ -883,9 +899,10 @@ test("P-B18 the caret saved is the one taken with the content, even when the edi
   assertPointsWithinSaved(recorder.points, saved);
 });
 
-// Mỗi hàng của Bảng ca đi qua ba cột theo thứ tự: r5 (ở đây r1) lưu bền rồi "ngắt trước nhịp kế"; lượt lưu r6 (ở
-// đây r2) đang giữ chưa có phản hồi; lượt ghi điểm của r6 bị `db.busy` và được gửi lại. Sau mỗi cột, `points` là
-// đúng những gì đã ghi bền nếu tiến trình bị ngắt tại đó.
+// Mỗi hàng của Bảng ca đi qua ba cột theo thứ tự. Mọi hàng bắt đầu từ r5 (ở đây r1) lưu bền với vị trí X; với
+// hai hàng đầu, nhịp lưu của r5 rơi vào lúc đang soạn. Sau sửa của hàng: cột 1 ngắt trước nhịp lưu kế; cột 2 ngắt
+// khi lượt lưu r6 (ở đây r2) chưa có phản hồi; cột 3 ngắt khi lượt ghi điểm Doc của r6 bị `db.busy` và lượt gửi
+// lại đang bị giữ. Ở mỗi mốc, `persisted` là đúng điểm đọc được khi mở lại (17 §5.2 bất biến 6; MHT-06).
 const rows = [
   {
     name: "typing at the end of a paragraph",
@@ -920,14 +937,19 @@ const rows = [
       caret: at("p1", 3),
       ahead: at("p1", 3),
     },
-    // Enter đã báo (đoạn mới rỗng); chữ gõ trong đoạn mới chưa tới phiên khi nhịp lưu rơi vào.
+    // Enter rồi gõ "Gió" trong đoạn mới, cả hai đã báo cho phiên trước mốc cột 1; chữ đang soạn tiếp đi trước.
     second: {
-      content: paragraphs(["p1", "abc"], ["p2", ""]),
-      caret: at("p2", 0),
-      ahead: at("p2", 4),
+      content: paragraphs(["p1", "abc"], ["p2", "Gió"]),
+      caret: at("p2", 3),
+      ahead: at("p2", 7),
     },
   },
 ];
+
+const persistedOf = (recorder) => ({
+  doc: recorder.persisted.get("doc")?.caret ?? null,
+  space: recorder.persisted.get("space")?.caret ?? null,
+});
 
 for (const row of rows) {
   test(`P-B18 ${row.name}: every interruption point leaves the caret of the saved content`, async (t) => {
@@ -937,40 +959,96 @@ for (const row of rows) {
     const saved = withSavedContent(recorder);
     let caret = row.first.caret;
     const { writing } = open(recorder.commands, { readCaret: () => caret });
+    const x = row.first.caret;
 
     writing.change(row.first.content);
     caret = row.first.ahead;
     mock.timers.tick(1500);
     await settle();
-    // Cột 1: ngắt trước nhịp lưu kế.
-    assert.deepEqual(caretsOf(recorder.points), [
-      ["doc", "r1", row.first.caret],
-      ["space", "r1", row.first.caret],
-    ]);
+    assert.deepEqual(persistedOf(recorder), { doc: x, space: x });
 
     caret = row.second.caret;
     writing.change(row.second.content);
     caret = row.second.ahead;
+    // Cột 1: sửa đã báo cho phiên nhưng chưa tới nhịp lưu kế; điểm không trỏ phần chưa lưu.
+    assert.deepEqual(persistedOf(recorder), { doc: x, space: x });
+
     recorder.holdSave();
-    recorder.fail.point.push(busy);
     mock.timers.tick(1500);
     await settle();
-    // Cột 2: r6 chưa có phản hồi, không có điểm mới.
-    assert.equal(recorder.points.length, 2);
+    // Cột 2: r6 đã gửi, chưa có phản hồi.
+    assert.equal(recorder.held.length, 1);
+    assert.deepEqual(persistedOf(recorder), { doc: x, space: x });
 
+    recorder.fail.point.push(busy);
+    recorder.holdPoint(1);
     recorder.held[0]();
     await settle();
-    // Cột 3: lượt ghi điểm của r6 bị lỗi có thể thử và được gửi lại, vẫn với vị trí chụp cùng r6.
-    assert.deepEqual(caretsOf(recorder.points.slice(2)), [
+    // Cột 3: lượt ghi điểm Doc của r6 bị `db.busy`; lượt gửi lại cùng `op_id`, cùng vị trí, đang bị giữ.
+    assert.equal(recorder.heldPoints.length, 1);
+    const sent = recorder.points.slice(2);
+    assert.deepEqual(caretsOf(sent), [
       ["doc", "r2", row.second.caret],
       ["doc", "r2", row.second.caret],
-      ["space", "r2", row.second.caret],
     ]);
-    assert.equal(recorder.points[3].op_id, recorder.points[2].op_id);
+    assert.equal(sent[1].op_id, sent[0].op_id);
+    assert.deepEqual(persistedOf(recorder), { doc: x, space: x });
+
+    // Lượt gửi lại thành công: điểm thành vị trí chụp cùng r6.
+    recorder.heldPoints[0]();
+    await settle();
+    assert.deepEqual(persistedOf(recorder), {
+      doc: row.second.caret,
+      space: row.second.caret,
+    });
+    assertPointsWithinSaved(
+      [...recorder.persisted.values()].map((point) => ({ point })),
+      saved,
+    );
     assertPointsWithinSaved(recorder.points, saved);
     writing.dispose();
   });
 }
+
+test("P-B18 a click after the end gate started does not move the caret of the closing save", async () => {
+  const recorder = recordingCommands();
+  let caret = at("p1", 12);
+  const { writing } = open(recorder.commands, { readCaret: () => caret });
+  writing.change(paragraphs(["p1", "Mua dau mua."]));
+  recorder.holdSave();
+  const ending = writing.end();
+  await tick();
+  assert.equal(recorder.held.length, 1);
+  // Duyệt vòng 1 #106, C2: bấm vào vùng viết đã khóa trong lúc chờ lượt chốt.
+  caret = at("p1", 3);
+  writing.moveCaret(caret);
+  recorder.held[0]();
+  assert.equal(await ending, true);
+  assert.deepEqual(persistedOf(recorder), {
+    doc: at("p1", 12),
+    space: at("p1", 12),
+  });
+});
+
+test("P-B18 after a failed end reopens the editor, a moved caret is taken again", async () => {
+  const recorder = recordingCommands();
+  let caret = at("p1", 12);
+  const { writing, editable } = open(recorder.commands, {
+    readCaret: () => caret,
+  });
+  writing.change(paragraphs(["p1", "Mua dau mua."]));
+  recorder.fail.save.push(busy);
+  assert.equal(await writing.end(), false);
+  assert.deepEqual(editable, [false, true]);
+  // Cổng đã mở lại: dời con trỏ trước lần chốt kế được nhận (B10-1).
+  caret = at("p1", 3);
+  writing.moveCaret(caret);
+  assert.equal(await writing.end(), true);
+  assert.deepEqual(persistedOf(recorder), {
+    doc: at("p1", 3),
+    space: at("p1", 3),
+  });
+});
 
 test("P-B18 moving only the selection writes nothing, and the end records the moved caret", async (t) => {
   mock.timers.enable({ apis: ["setTimeout", "Date"] });
