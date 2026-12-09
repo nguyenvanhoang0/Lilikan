@@ -68,8 +68,8 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ cho từng ô Bảng ca; chờ xác nhận
-- [ ] Viết ca đỏ: gõ giữa một đoạn sau lần lưu bền, ngắt trước nhịp lưu kế, mở lại
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ cho từng ô Bảng ca; chờ xác nhận
+- [x] Viết ca đỏ: gõ giữa một đoạn sau lần lưu bền, ngắt trước nhịp lưu kế, mở lại
 - [ ] Sửa đường ghi điểm cho đúng bất biến 3, 6a
 - [ ] Ghi Bàn giao
 
@@ -77,7 +77,7 @@ Không đổi.
 
 - [ ] Ca: điểm Doc và điểm không gian sau mọi chuỗi gõ, lưu, ngắt luôn có `offset` không vượt đoạn trong revision đã lưu
 - [ ] Các ca B10-1 đến B10-10 và B13 vẫn đạt
-- [ ] **Người kiểm:** trên Windows sửa giữa một đoạn ở trên, End task `lilikan.exe` trước nhịp lưu, mở lại: con trỏ ở đúng chỗ đã lưu; SD-02 ghi `automatic.right_doc_right_position`
+- [ ] **Người kiểm:** trên Windows sửa giữa một đoạn ở trên, End task `lilikan.exe` trước nhịp lưu, mở lại: con trỏ ở đúng chỗ đã lưu; SD-02 ghi `automatic.right_doc_right_position` (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -86,4 +86,17 @@ Không khôi phục vị trí cuộn (`scroll_ratio`).
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu + 1/1 mục ma-ts. Thêm ngoài mục lục: `workspace/autosave.ts`, `app/StudioPage.svelte` (dòng 100–200), `editor/create-editor.ts` (`report`), 09 "Mở tài liệu và Viết tiếp", vì vị trí và nội dung được chụp ở đó.
+- **Đã xong:** kế hoạch đã được xác nhận trên PR #106. Ca đỏ đã commit (`fa6b4e7`):
+  - Node: 6 ca, gồm ca bắt buộc không IME, ba hàng Bảng ca qua ba cột, chỉ đổi vùng chọn, phiên không sửa.
+  - Playwright B18-1, B18-2: soạn IME qua nhịp tự lưu. Điểm ghi offset 9 thay vì 6 (giữa đoạn) và 24 thay vì 19 (cuối đoạn, vượt đoạn đã lưu, đúng ca người kiểm 08/12).
+- **Nguyên nhân đã xác nhận:** `#save` và `#end` đọc vị trí lúc gửi hay lúc kết phiên. Vị trí của editor đi trước nội dung đã giao khi từ đang soạn chưa được báo.
+- **Đang vướng (dừng theo quyết định của chủ dự án):** bản sửa chụp vị trí ở `change()` và kết phiên dùng vị trí của lượt lưu được chấp nhận sau cùng. Với bản sửa này: Node 43/43 đạt, Playwright `writing-flow` 13/14. B10-1 hỏng vì ca dời con trỏ ← 3 lần sau khi gõ, rồi kỳ vọng điểm ở chỗ đã dời (11); bản sửa ghi chỗ sửa cuối (14). Bản vá chưa commit nằm trong bình luận PR #106.
+- **Kiểm:** chưa chạy bộ đầy đủ (chưa bàn giao). Playwright chạy bằng Chromium cài sẵn của máy (`executablePath`), vì `cdn.playwright.dev` bị chặn.
+- **Còn mở:** sửa đường ghi điểm và Bàn giao cuối.
+- **Tiêu hao:** % hạn mức 5 giờ không đo được từ phiên; 2 phiên; ngữ cảnh cao nhất khoảng 110k.
+
+### Câu hỏi cho chủ dự án
+
+1. B10-1 hay quyết định trên PR #106 ("về chỗ sửa bền gần nhất, không về chỗ vừa bấm")? Nếu theo quyết định, sửa kỳ vọng của B10-1 thành cuối chữ đã gõ, trong phạm vi hiện tại. Nếu giữ B10-1 thì phải biết editor có đang soạn IME không: sửa thêm `app/src/app/StudioPage.svelte` (không đổi `lastCaret` khi đang soạn), ngoài Phạm vi sửa. Đặc tả 09 chỉ nói "vị trí viết", không quyết được.
+2. Bộ gõ của người kiểm 08/12 vẫn chưa rõ; ca Người kiểm chạy cả bàn phím Tiếng Việt của Windows và Unikey/EVKey.
