@@ -36,7 +36,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 
 ## bat-dau · Bắt đầu phiếu
 
-**12 mục · khoảng 4.000 chữ.**
+**12 mục · khoảng 4.100 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -44,10 +44,10 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–26 | 438 |
-| 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 27–38 | 172 |
-| 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 39–56 | 416 |
-| 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 57–82 | 296 |
-| 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 83–90 | 141 |
+| 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 27–40 | 293 |
+| 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 41–58 | 416 |
+| 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 59–84 | 296 |
+| 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 85–92 | 141 |
 | 9 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–52 | 582 |
 | 10 | `docs/quy-trinh/quy-uoc-ma.md` | 4. Chú thích | 75–81 | 101 |
 | 11 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
@@ -79,25 +79,25 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 272 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
-| 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 39–56 | 416 |
-| 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 57–82 | 296 |
-| 5 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 83–90 | 141 |
+| 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 41–58 | 416 |
+| 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 59–84 | 296 |
+| 5 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 85–92 | 141 |
 
 ## duyet-ke-hoach · Duyệt kế hoạch của phiếu Cơ chế
 
-**3 mục · khoảng 1.600 chữ.**
+**3 mục · khoảng 1.800 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 105–109 | 139 |
-| 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 27–38 | 172 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 105–109 | 175 |
+| 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 27–40 | 293 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
 
 Đọc thêm mục Bất biến, Bảng ca của phiếu (nằm ngay trong tệp phiếu, `--print` không in).
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 5.200 chữ.**
+**14 mục · khoảng 5.300 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -109,22 +109,22 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | 6 | `docs/quy-trinh/duyet-pr.md` | 4b. Quy ước mã | 33–38 | 55 |
 | 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 39–45 | 143 |
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 46–50 | 40 |
-| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–163 | 2.249 |
+| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–163 | 2.285 |
 | 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 164–191 | 401 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 97–99 | 44 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
-| 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 22–55 | 374 |
+| 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 22–55 | 410 |
 | 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 56–68 | 75 |
 
 ## duyet-2 · Duyệt vòng 2 trở đi
 
-**4 mục · khoảng 4.000 chữ.**
+**4 mục · khoảng 4.100 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–163 | 2.249 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–163 | 2.285 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
-| 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 22–55 | 374 |
+| 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 22–55 | 410 |
 | 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 56–68 | 75 |
 
 ## sua-gop-y · Sửa theo góp ý
@@ -135,8 +135,8 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 272 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
-| 3 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 57–82 | 296 |
-| 4 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 91–106 | 299 |
+| 3 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 59–84 | 296 |
+| 4 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 93–108 | 299 |
 | 5 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–52 | 582 |
 | 6 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
 
@@ -149,9 +149,9 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 272 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 131 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
-| 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 39–56 | 416 |
-| 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 57–82 | 296 |
-| 6 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 91–106 | 299 |
+| 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 41–58 | 416 |
+| 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 59–84 | 296 |
+| 6 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 93–108 | 299 |
 
 ## ghi-tra-loi · Ghi câu trả lời của chủ dự án vào tài liệu
 
