@@ -46,6 +46,12 @@ Chốt 09/12 (TL).
 
 `crates/lilikan-core/src/common/` (đồng hồ, điểm ngắt chỉ khi `cfg(test)`), các chỗ gọi giờ trong `foundation/n1_vault/`. Chuyển bộ thử cũ sang hạ tầng mới là phiếu sau, không làm ở đây.
 
+## Quyết định của TL (09/12, duyệt kế hoạch #112)
+
+- **Lỗi ngắt không có kiểu Rust riêng.** Điểm ngắt trả `AppError` mã `internal.bug` với chuỗi chẩn đoán `breakpoint <tên điểm>` (ví dụ `breakpoint vault.after_tmp_write`); bộ thử nhận diện bằng một hàm trợ giúp trong `common/` (chỉ `cfg(test)`). Hợp đồng lỗi không đổi.
+- **Điểm ngắt mô phỏng tiến trình bị giết: không chạy bước dọn.** Khi điểm kích hoạt, đường đi bỏ mọi bước dọn của nó (ví dụ `Drop` của tệp tạm xóa byte), chỉ trong `cfg(test)`, để ca 4 thấy đúng trạng thái đĩa ngay sau bước trước điểm. Ví dụ: `vault.after_tmp_write` lần 1 → lỗi `breakpoint vault.after_tmp_write`, tệp tạm còn đủ byte, tệp đích và hàng SQLite chưa có. Bản dựng thường không có nhánh này (ca 7).
+- **Ca 6** (không đặt điểm, kết quả giống mã cũ) là ca hồi quy phần kết quả; phần xác nhận "đã qua điểm" vẫn phải đỏ trên mã cũ.
+
 ## Hợp đồng
 
 Không đổi lệnh, DDL, lỗi.

@@ -41,7 +41,13 @@ Chốt 09/12 (TL).
 
 ## Phạm vi sửa
 
-`app/tests/support/` (mới), `app/src/lib/bridge/sample-commands.ts` (chỉ phần móc dev).
+`app/tests/support/` (mới), `app/src/lib/bridge/sample-commands.ts` (chỉ phần móc dev), `app/tests/writing-flow.spec.js` (chỉ ca B10-4, cho ca 8 của Bảng ca; thêm 09/12).
+
+## Quyết định của TL (09/12, duyệt kế hoạch #110)
+
+- **Sửa B10-4.** Được sửa riêng ca B10-4 trong `app/tests/writing-flow.spec.js` để chạy qua mô-đun mới (ca 8). Phạm vi sửa trước đó sót tệp này. Các ca khác trong tệp không chạm.
+- **"Lần gọi" ở ca 4 và ca 6** đếm riêng theo từng tên lệnh, tính cả lượt gửi lại, bắt đầu từ 1; một bộ đếm dùng chung cho ca 4 (làm hỏng lần thứ n) và nhật ký ca 6. Ví dụ: gửi `ed_doc_save` (op a), rồi `ed_doc_open` (op b), rồi gửi lại `ed_doc_save` (op a) → nhật ký `(ed_doc_save, a, 1)`, `(ed_doc_open, b, 1)`, `(ed_doc_save, a, 2)`.
+- **Ca 7** (không có móc dev trong bản phát hành) là ca hồi quy, xanh trên mã cũ ([phien-code.md](../quy-trinh/phien-code.md) §3).
 
 ## Hợp đồng
 
