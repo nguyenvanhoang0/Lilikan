@@ -22,6 +22,8 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 | Cuối | Nghiệm thu ứng viên beta (13–14), người kiểm trên Windows | |
 
 P-B16, P-B17 là phiếu Cơ chế, không phải UI/UX: chữ hộp thoại TL đã thêm sẵn vào `vi.json`.
+
+- **09/12:** P-B16 xong (PR #119, 3/4 vòng duyệt). Ca **Người kiểm** trên Windows (tắt nhóm WebView2 Manager giữa lúc gõ, Alt+F4 khi giao diện treo, hộp sự cố thật) còn chờ người kiểm, chạy cùng đợt kiểm của P-B17. Mở P-B17 (tài khoản nào cũng nhận) và P-B23 (tài khoản Claude).
 - **Việc làm trước đợt 2** ([Nhóm ca biên](Lilikan-Nhom-ca-bien-2026-12-08.md)): bất biến, bảng ca, dòng MHT và hạ tầng thử cho N1 (sao lưu, chỉ mục), N3, N4, N7, N8, N9, N13. Chốt trước: OneDrive và đĩa đầy trong hay ngoài miền (đặc tả 15 §4 bước 3 đòi giữ trạng thái khi đầy ổ, MHT chưa có dòng); TCVN3, VNI-Windows có nhập ở v0 không; WebView2 thiếu thì báo hay tự cài.
 - Kế hoạch các đợt sau: đợt 3 gồm 7A–7F, đợt 4 gồm 8A–8C và 9, đợt 5 gồm bước 10 và phát hành ([15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §4).
 

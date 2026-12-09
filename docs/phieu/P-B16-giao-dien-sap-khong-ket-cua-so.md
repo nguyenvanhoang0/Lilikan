@@ -1,6 +1,6 @@
 # P-B16 · Giao diện sập không làm kẹt cửa sổ và kho
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N0, N13) · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md), [P-B13](P-B13-huy-dong-vo-hieu-yeu-cau-cho.md), [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) (cùng chạm `diagnostics/`) · **Mở khóa** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md), [P-B23](P-B23-khung-cua-so-rieng.md)
 
 ## Mục lục đọc
