@@ -1,6 +1,6 @@
 # P-B18 · Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N3) · **Trạng thái** cho_duyet · **Nhận** claude (nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N3) · **Trạng thái** xong · **Nhận** claude (nguyenvanhoang0)
 - **Cần có trước** [P-B10](P-B10-noi-giao-dien-luong-viet.md) · **Mở khóa** —
 
 ## Mục lục đọc
