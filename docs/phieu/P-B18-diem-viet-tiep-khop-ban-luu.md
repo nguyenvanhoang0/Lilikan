@@ -29,7 +29,7 @@ Sau khi tiến trình bị ngắt giữa lúc gõ, mở lại thì con trỏ v�
 "Lưu bền": yêu cầu lưu có kết quả thành công từ lõi và revision đổi (17 §5.2 bất biến 6b). Độ dài và `offset` tính theo đơn vị UTF-16, như `caret.ts`.
 
 1. **Điểm khớp bản đã lưu.** Mọi điểm Viết tiếp đã ghi (cấp Doc và cấp không gian) có `paragraph_id` có trong revision bền mới nhất lúc ghi điểm, và `offset` không vượt độ dài đoạn đó trong revision ấy. Ví dụ: r5 có đoạn p3 dài 120; tác giả gõ thêm 7 ký tự (con trỏ 127), tiến trình bị ngắt trước nhịp lưu kế → điểm đã ghi là vị trí chụp cùng r5 (≤ 120), không phải (p3, 127).
-2. **Vị trí đi cùng bản nội dung.** Vị trí ghi vào điểm là vị trí chụp cùng lúc với bản nội dung của chính yêu cầu lưu đã thành công (17 §5.2 bất biến 3, 6a). Không đường nào khác (đổi vùng chọn, gửi lại, kết phiên, chốt mẫu SD-02) được ghi vị trí mới hơn bản đã lưu. Ví dụ: r6 chụp (p3, 118); con trỏ dời tới 125 rồi phản hồi gửi lại của r6 mới về → điểm vẫn (p3, 118).
+2. **Vị trí đi cùng bản nội dung.** Vị trí ghi vào điểm là vị trí chụp cùng lúc với bản nội dung của chính yêu cầu lưu đã thành công (17 §5.2 bất biến 3, 6a). Không đường nào khác (đổi vùng chọn, gửi lại, kết phiên, chốt mẫu SD-02) được ghi vị trí mới hơn bản đã lưu. Dời con trỏ khi không soạn trước lúc chốt được nhận (giữ B10-1, quyết định 09/12); **từ lúc cổng kết phiên bắt đầu** (khóa vùng viết), vị trí của lượt chốt cố định, mọi lần dời sau đó bị bỏ qua (09/12, duyệt vòng 1 #106, C2). Ví dụ: r6 chụp (p3, 118); con trỏ dời tới 125 rồi phản hồi gửi lại của r6 mới về → điểm vẫn (p3, 118).
 3. **Mở lại đúng chỗ.** Ngắt tiến trình chính ở bất kỳ ô nào của Bảng ca, mở lại thì con trỏ ở đúng điểm và SD-02 ghi `automatic.right_doc_right_position`. Ví dụ: lần chạy `D812B6CE` ngày 08/12 ghi `automatic.right_doc_wrong_position` vì vị trí bị kẹp; sau phiếu này phải là `right_doc_right_position`.
 
 ## Bảng ca
@@ -42,6 +42,10 @@ Mọi ca bắt đầu từ: lần lưu bền r5 chụp con trỏ tại X. Kết 
 | Sửa giữa một đoạn phía trên | X | X | như trên |
 | Enter tạo đoạn mới rồi gõ | X (không trỏ đoạn mới) | X | như trên; đoạn mới chỉ được trỏ khi r6 đã lưu bền |
 | Chỉ đổi vùng chọn, không gõ | X | (không có r6) | (không có r6) |
+
+Phạm vi ở `app/src/app/StudioPage.svelte` (09/12, duyệt vòng 1 #106): ngoài việc báo `moveCaret` khi chỉ đổi vùng chọn lúc không soạn, `readCaret` đọc vị trí **trực tiếp từ trạng thái editor** lúc được gọi, không dùng bản lưu cập nhật theo `selectionUpdate` (C1). Không sửa gì khác ở tệp này.
+
+Ngoại lệ của cột cuối (09/12, duyệt vòng 1 #106): nếu đoạn của X không còn trong r6 (ví dụ nối hai đoạn rồi lượt ghi điểm r6 lỗi và đang gửi lại), mở lại dò neo theo 09 (thiếu đoạn thì về đầu Doc), SD-02 `automatic.right_doc_default_position` được chấp nhận.
 
 Không thuộc phiếu này: ngắt sau khi r6 lưu bền nhưng trước khi lượt ghi điểm của r6 được gửi. Khi đó điểm còn là X của r5, đối chiếu với r6; đoạn bị rút ngắn thì lõi kẹp như hiện nay. Muốn khép ca này phải ghi điểm cùng giao dịch lưu (đổi hợp đồng), cần phiếu riêng.
 
