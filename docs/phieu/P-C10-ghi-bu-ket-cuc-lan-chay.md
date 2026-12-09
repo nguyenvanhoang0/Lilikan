@@ -64,6 +64,7 @@ Cập nhật `diag_runs.outcome` của lần chạy trước còn trống khi b�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-01 đến MHT-06; một tiến trình chính mỗi lần chạy.
+- Ngoài miền: phân biệt `crash` với `forced_close` (cần tín hiệu từ hệ điều hành, để phiếu sau); hai tiến trình chính cùng mở một kho (MHT-05); đồng hồ trước 1970 (MHT-04); `diagnostics.sqlite3` bị sửa tay hoặc do bản khác Lilikan tạo (MHT-02); mốc `warm`, `after_sleep` (B05-Q3).
 - **Đã chốt 09/12:** v0 **không phân biệt** `crash` và `forced_close` (chưa có tín hiệu từ hệ điều hành); lần chạy không có tín hiệu kết thúc ghi `unknown`. `library_ready` chỉ ghi khi Thư viện là màn đầu của lần chạy; không thêm loại mốc mới.
 
 ## Tiến độ
