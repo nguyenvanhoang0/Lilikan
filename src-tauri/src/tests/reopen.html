@@ -1,30 +1,43 @@
 <!doctype html>
 <meta charset="utf-8">
 <script type="module">
-  const { core, event, window: windows } = window.__TAURI__;
-  const main = windows.getCurrentWindow();
-  const mark = (name) => event.emit("b17-test://checkpoint", name);
+  const { invoke, transformCallback } = window.__TAURI_INTERNALS__;
+  const listen = (event, handler) => invoke("plugin:event|listen", {
+    event,
+    target: { kind: "Window", label: "main" },
+    handler: transformCallback(handler),
+  });
+  const emit = (event, payload) => invoke("plugin:event|emit", { event, payload });
+  const mark = (name) => emit("b17-test://checkpoint", name);
+  window.addEventListener("unhandledrejection", ({ reason }) => {
+    void emit("b17-test://error", String(reason?.message ?? reason));
+  });
 
-  await main.listen("lilikan://window-activation", async ({ payload }) => {
+  await listen("lilikan://window-activation", async ({ payload }) => {
     await mark("activation");
     if (window.testMode !== "unresponsive") {
-      await event.emit("lilikan://window-activation-acknowledged", payload);
+      await emit("lilikan://window-activation-acknowledged", payload);
+      await mark("ack");
     }
   });
-  await main.listen("lilikan://close-requested", async ({ payload: id }) => {
-    await event.emit("lilikan://close-acknowledged", id);
+  await listen("lilikan://close-requested", async ({ payload: id }) => {
+    await emit("lilikan://close-acknowledged", id);
     await new Promise((resolve) => {
       window.releaseSessionEnd = resolve;
       void mark("session-end-pending");
     });
-    await event.emit("lilikan://close-finished", { id, discard: false });
+    await emit("lilikan://close-finished", { id, discard: false });
   });
 
-  const opened = await core
-    .invoke("vault_open", { req: { op_id: crypto.randomUUID(), vault_folder: null } })
+  const opened = await invoke("vault_open", { req: { op_id: crypto.randomUUID(), vault_folder: null } })
     .catch(({ code }) => code);
-  await core.invoke("cfg_diag_mark", {
+  await invoke("cfg_diag_mark", {
     req: { op_id: crypto.randomUUID(), observation: { kind: "ready", mark: "first_window" } },
   });
+  const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
+  sessionStorage.setItem("b17-page", String(page));
+  const { reloaded } = await invoke("cfg_incident_get", { req: {} });
+  await mark(`page-${page}-reloaded-${reloaded}`);
   if (opened?.status === "opened" || opened === "vault.locked") await mark("ready");
+  else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
 </script>
