@@ -2,7 +2,9 @@
 // ghi điểm Viết tiếp. Đổi Chương, rời trang và đóng cửa sổ đi qua một cổng kết phiên (17 §5.2, bất biến kết phiên):
 //   1. khóa vùng viết, lấy vị trí con trỏ, chốt `session_end` và chờ kết quả; chỉ khi thành công mới rời Doc;
 //   2. lưu lỗi (kể cả lỗi có thể thử): hủy việc rời Doc, mở lại vùng viết, giữ phần đang sửa, báo lỗi;
-//   3. vị trí ghi vào điểm lấy cùng lúc với bản nội dung gửi lưu;
+//   3. vị trí ghi vào điểm lấy cùng lúc với bản nội dung gửi lưu: chụp khi editor giao nội dung cho phiên
+//      (`change()`) hoặc khi chỉ đổi vùng chọn lúc không đang soạn (`moveCaret()`); không đọc lại lúc gửi hay lúc
+//      kết phiên, vì vị trí của editor có thể đi trước bản đã giao (từ đang soạn qua IME chưa báo; phiếu P-B18);
 //   4. điểm cấp Doc ghi khi kết phiên; điểm cấp không gian chỉ khi phiên có lần sửa đã ghi bền;
 //   5. lượt ghi điểm chưa có kết quả gửi lại cùng `op_id`; đóng cửa sổ chờ cả mẫu SD-02 đang chờ (kể cả mẫu đã
 //      gửi mà chưa có phản hồi);
@@ -52,7 +54,9 @@ export interface WritingSessionOptions {
   readonly commands: SessionCommands;
   readonly target: DocTarget;
   readonly opened: EdDocOpenRes;
-  // Con trỏ hiện tại của vùng viết; nơi dùng giữ bản sao để vẫn đọc được khi editor đã tháo.
+  // Con trỏ hiện tại của vùng viết; nơi dùng giữ bản sao để vẫn đọc được khi editor đã tháo. Phiên đọc lúc mở
+  // và ở mỗi `change()`, để vị trí đi cùng đúng bản nội dung vừa nhận (P-B18). Chỉ đổi vùng chọn thì nơi dùng
+  // báo qua `moveCaret()`.
   readonly readCaret: () => Caret | null;
   // Khóa (false) và mở lại (true) vùng viết quanh lượt chốt.
   readonly setEditable: (editable: boolean) => void;
@@ -168,8 +172,13 @@ export function startWriting(options: WritingSessionOptions): WritingSession {
 export class WritingSession {
   readonly #options: WritingSessionOptions;
   readonly #autosave: Autosave;
-  // Vị trí lấy cùng bản nội dung của từng yêu cầu lưu; lượt gửi lại giữ vị trí của lượt đầu.
+  // Vị trí đi cùng bản nội dung sau cùng mà editor giao cho phiên: chụp ở `change()`, dời theo `moveCaret()`;
+  // trước lần sửa đầu là vị trí lúc mở.
+  #editCaret: Caret | null;
+  // Vị trí của từng yêu cầu lưu, lấy từ `#editCaret` lúc dựng yêu cầu; lượt gửi lại giữ vị trí của lượt đầu.
   readonly #sentCarets = new Map<OpId, Caret | null>();
+  // Vị trí đi cùng revision bền sau cùng (`#revision`); kết phiên dùng khi còn nội dung chưa lưu.
+  #savedCaret: Caret | null;
   // Revision bền sau cùng mà vòng lưu đã chấp nhận.
   #revision: string;
   // Ghi điểm theo thứ tự lưu, để điểm sau cùng không bị lượt cũ đè.
@@ -181,6 +190,8 @@ export class WritingSession {
   constructor(options: WritingSessionOptions) {
     this.#options = options;
     this.#revision = options.opened.revision_id;
+    this.#editCaret = options.readCaret();
+    this.#savedCaret = this.#editCaret;
     this.#autosave = new Autosave({
       target: options.target,
       paneId: MAIN_PANE_ID,
@@ -202,7 +213,14 @@ export class WritingSession {
   }
 
   change(content: JsonValue, marks: readonly EditMark[] = []): void {
+    this.#editCaret = this.#options.readCaret();
     this.#autosave.change(content, marks);
+  }
+
+  // Tác giả chỉ đổi vùng chọn và editor không đang soạn (nơi dùng bảo đảm): nội dung không đổi nên vị trí mới vẫn
+  // khớp bản sẽ lưu. Không tạo yêu cầu lưu; lượt đã gửi giữ vị trí của nó (quyết định về B10-1, PR #106).
+  moveCaret(caret: Caret | null): void {
+    this.#editCaret = caret;
   }
 
   // Cổng kết phiên; gọi lại khi đang chốt trả cùng một Promise. `false`: lưu lỗi, phiên vẫn mở.
@@ -232,11 +250,8 @@ export class WritingSession {
   }
 
   async #end(): Promise<boolean> {
-    const { setEditable, readCaret, onError } = this.#options;
+    const { setEditable, onError } = this.#options;
     setEditable(false);
-    // Vùng viết đã khóa: vị trí này đi cùng bản nội dung của lượt chốt, hoặc của revision bền sau cùng
-    // khi không còn gì để lưu.
-    const caret = readCaret();
     let revision: string;
     try {
       revision = await this.#autosave.flush("session_end");
@@ -246,15 +261,21 @@ export class WritingSession {
       onError?.(toAppError(error));
       return false;
     }
+    // Đã chốt hết nội dung đã giao: `#editCaret` (kể cả vị trí đã dời) khớp revision vừa chốt. Nội dung tới sau
+    // khi lượt chốt đã dựng (IME báo muộn) không được lưu, nên dùng vị trí của revision bền.
+    const caret = this.#autosave.hasUnsaved
+      ? this.#savedCaret
+      : this.#editCaret;
     await this.#recordResume(revision, caret, true);
     this.dispose();
     return true;
   }
 
-  // Chụp neo lúc gửi lần đầu của mỗi yêu cầu, cùng bản nội dung của nó.
+  // Gắn neo vào yêu cầu ở lần gửi đầu. Vòng lưu dựng yêu cầu từ bản nội dung sau cùng đã nhận (lượt lỗi trả nội
+  // dung về chỉ khi chưa có bản mới hơn), nên `#editCaret` là vị trí chụp cùng bản đó.
   #save(req: Parameters<SessionCommands["edDocSave"]>[0]) {
     if (!this.#sentCarets.has(req.op_id)) {
-      this.#sentCarets.set(req.op_id, this.#options.readCaret());
+      this.#sentCarets.set(req.op_id, this.#editCaret);
     }
     return this.#options.commands.edDocSave(req);
   }
@@ -266,6 +287,7 @@ export class WritingSession {
     this.#sentCarets.delete(opId);
     if (revision !== this.#revision) this.#durableEdit = true;
     this.#revision = revision;
+    this.#savedCaret = caret;
     // Lượt chốt tự ghi điểm sau khi có kết quả; lượt tự lưu có sửa bền ghi ngay để điểm luôn theo revision bền.
     if (this.#ending === null && this.#durableEdit) {
       void this.#recordResume(revision, caret, false);

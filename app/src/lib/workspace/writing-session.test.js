@@ -972,7 +972,7 @@ for (const row of rows) {
   });
 }
 
-test("P-B18 moving only the selection writes nothing, and the end keeps the caret of the last durable edit", async (t) => {
+test("P-B18 moving only the selection writes nothing, and the end records the moved caret", async (t) => {
   mock.timers.enable({ apis: ["setTimeout", "Date"] });
   t.after(() => mock.timers.reset());
   const recorder = recordingCommands();
@@ -982,16 +982,37 @@ test("P-B18 moving only the selection writes nothing, and the end keeps the care
   writing.change(paragraphs(["p1", "abc"]));
   mock.timers.tick(1500);
   await settle();
+  // Chỉ đổi vùng chọn, không đang soạn: Studio báo phiên vị trí mới.
   caret = at("p1", 1);
+  writing.moveCaret(caret);
   mock.timers.tick(15000);
   await settle();
-  // Ngắt ở đây: chỉ có điểm của r1.
+  // Ngắt ở đây: không có lượt lưu nên không có điểm mới, điểm còn là X của r1.
   assert.equal(recorder.points.length, 2);
   mock.timers.reset();
   assert.equal(await writing.end(), true);
-  // Viết tiếp về chỗ sửa bền gần nhất, không về chỗ vừa bấm (chủ dự án, xác nhận kế hoạch P-B18).
+  // Điểm lưu "vị trí viết", tức chỗ con trỏ (09; quyết định về B10-1, PR #106); vẫn trong đoạn đã lưu.
   assert.deepEqual(caretsOf(recorder.points.slice(2)), [
-    ["doc", "r1", at("p1", 3)],
+    ["doc", "r1", at("p1", 1)],
+    ["space", "r1", at("p1", 1)],
+  ]);
+  assertPointsWithinSaved(recorder.points, saved);
+});
+
+test("P-B18 a caret moved while a word is being composed is not recorded at the end", async () => {
+  const recorder = recordingCommands();
+  const saved = withSavedContent(recorder);
+  let caret = at("p1", 3);
+  const { writing } = open(recorder.commands, { readCaret: () => caret });
+  writing.change(paragraphs(["p1", "abc"]));
+  caret = at("p1", 1);
+  writing.moveCaret(caret);
+  // Đang soạn: con trỏ của editor đi tiếp mà Studio không báo phiên.
+  caret = at("p1", 6);
+  assert.equal(await writing.end(), true);
+  assert.deepEqual(caretsOf(recorder.points), [
+    ["doc", "r1", at("p1", 1)],
+    ["space", "r1", at("p1", 1)],
   ]);
   assertPointsWithinSaved(recorder.points, saved);
 });

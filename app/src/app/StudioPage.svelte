@@ -125,8 +125,13 @@
     const placement: CaretPlacement | null =
       caret === null ? null : placeCaret(tiptap, caret);
     lastCaret = caretOf(tiptap);
-    tiptap.on("selectionUpdate", () => {
+    tiptap.on("selectionUpdate", ({ transaction }) => {
       lastCaret = caretOf(tiptap);
+      // Chỉ đổi vùng chọn, không đang soạn: báo phiên vị trí mới. Đang soạn thì không, vì từ đang soạn chưa giao
+      // cho phiên (phiếu P-B18).
+      if (!transaction.docChanged && !tiptap.view.composing) {
+        session?.moveCaret(lastCaret);
+      }
     });
     if (writable) {
       session = startWriting({
