@@ -63,6 +63,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B18](P-B18-diem-viet-tiep-khop-ban-luu.md) | Điểm Viết tiếp khớp bản đã lưu khi tiến trình bị ngắt | B | 4 | S | Cơ chế | Cơ chế (N0, N3) | P-B10 |
 | [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) | Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện | B | 4 | S | Cơ chế | Cơ chế (N0) | — |
 | [P-B20](P-B20-thu-vien-va-trang-truyen-theo-canvas-0912.md) | Thư viện và trang Truyện theo canvas 09/12 | B | 4 | S | Thường | UI/UX | P-B10 |
+| [P-B21](P-B21-khung-cua-so-rieng.md) | Khung cửa sổ riêng thay khung Windows | B | 4 | M | Thường | UI/UX | P-B10, P-B13 |
+| [P-B22](P-B22-man-su-co-va-chua-mo-kho.md) | Màn sự cố, dải thông báo và màn Chưa mở kho | B | 4 | M | Thường | UI/UX | P-B16, P-B17, P-B21 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |

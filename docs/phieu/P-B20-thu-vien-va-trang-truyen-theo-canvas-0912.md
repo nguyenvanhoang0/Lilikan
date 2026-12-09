@@ -9,7 +9,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/thiet-ke/README.md` | 09/12 · Thư viện và trang Truyện (A0) | 20–31 | 279 |
+| 1 | `docs/thiet-ke/README.md` | 09/12 · Thư viện và trang Truyện (A0) | 31–42 | 279 |
 | 2 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Câu hỏi cho chủ dự án › khối B10-Q3 · Kệ hẹp. | 185–185 | 47 |
 | 3 | `app/src/lib/features/library/StoryPage.svelte` | toàn tệp | 1–298 | 763 |
 | 4 | `app/src/lib/features/library/LibraryPage.svelte` | toàn tệp | 1–309 | 900 |

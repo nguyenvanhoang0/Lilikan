@@ -9,13 +9,24 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 - `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
 - `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/design_to_text.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
 
-**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại từ phiên bản `1796282809-0ee1` ngày 03/12, riêng A0 chép lại từ `1796777652-0773` ngày 09/12, canvas đã có bản mới hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
+**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại từ phiên bản `1796282809-0ee1` ngày 03/12, riêng A0 và A19 chép từ `1796799738-66d6` ngày 09/12, canvas đã có bản mới hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
 
 **Nguồn quyết định:** khi bảng và tài liệu khác nhau, theo [A1.2 · Quyết định và lộ trình](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md); các bảng ở trang **Đã ghép vào A0** là bản cũ để tra, A0 là bản hiện hành.
 
 **Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/design_to_text.py`.
 
 ## Thay đổi canvas đã đồng bộ
+
+### 09/12 (2) · Khung cửa sổ riêng và các trạng thái sự cố (A19, A0)
+
+Canvas phiên bản `1796799738-66d6`. Bảng mới `bang/A19-Khung-cua-so-va-su-co.dc.html` (sha256 `a8e13b3b…`); `bang/A0-Trang-tong.dc.html` chép lại (sha256 `72d4bb09…`). Phiếu nhận: [P-B16](../phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](../phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) (cơ chế), [P-B21](../phieu/P-B21-khung-cua-so-rieng.md), [P-B22](../phieu/P-B22-man-su-co-va-chua-mo-kho.md) (UI/UX).
+
+- **Khung cửa sổ riêng (A19 §1, đã gắn vào A0).** Bỏ khung Windows (decorations tắt). Dải 36 px màu thanh điều hướng của chủ đề (`--rail`), chữ `--railInk`. Trái: dấu L 22 px (bỏ khi thanh điều hướng ở bên trái, tiêu đề lùi vào `--navW` + 16 px); tiêu đề là đường dẫn trang nối bằng " · " và hậu tố " — Lilikan". Phải: ba nút Ẩn, Phóng to / Thu gọn (một nút đổi biểu tượng và nhãn theo trạng thái), Đóng; vùng bấm 44 × 36 px, ô hiện bo 8 px, nét 12 px dày 1,5 px. Trỏ Đóng: nền `#B13A2B`, nét trắng; nhấn `#962F22`. Không có focus: chữ và nét 55 %. Ba nút không nằm trong vòng Tab; Alt+Space mở menu cửa sổ. Phóng to thì vùng bấm chạm mép trên và góc phải. Tập trung 1, 2: dải ẩn, hiện khi chuột chạm mép trên 4 px hoặc nhấn Alt, ẩn lại sau 0,6 giây rời chuột.
+- **Đóng (A19 §2, hình 2e).** Cổng kết phiên quá 600 ms thì dải khung hiện chip "Đang lưu trước khi đóng…". Lưu lỗi: hộp xác nhận "Chưa lưu được phần đang viết" với "Đóng và bỏ phần chưa lưu" / "Tiếp tục viết" (mặc định, Esc).
+- **Giao diện sập (A19 §2).** Màn mở lại (nền giấy, dấu L, "Đang mở lại chỗ bạn đang viết…"); dải thông báo sau tự tải lại trên vùng viết (không chặn gõ, tắt bằng Đã hiểu); cửa sổ sự cố "Giao diện Lilikan gặp lỗi lặp lại" ở lần sập thứ ba (WebView mới, khung Lilikan chỉ có nút Đóng; dự phòng bằng hộp Windows cùng chữ); dải "Lần trước Lilikan đóng khi giao diện không phản hồi" ở lần mở sau một lần đóng dự phòng.
+- **Mở lần hai (A19 §3).** Bảng ca năm trạng thái cửa sổ cũ; cửa sổ sự cố "Lilikan đang mở nhưng không phản hồi" (Mở lại giao diện / Đợi thêm, mặc định Đợi thêm).
+- **Màn Chưa mở kho (A19 §4).** Ba trạng thái: chưa chọn kho, kho bị chương trình khác giữ (`vault.locked`, chữ mới), không thấy thư mục kho (`vault.not_found`).
+- **Tham số và chữ đề xuất (A19 §5).** Bốn tham số `[cua_so]` và chữ mới cho `loi.vault.locked`; chờ chốt ở các phiếu trên.
 
 ### 09/12 · Thư viện và trang Truyện (A0)
 
@@ -46,6 +57,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | A16 | A16 · Lịch hư cấu · bắt đầu từ “1”; nhiều bộ lịch theo khu vực; mốc thế giới và truyện bắt đầu; Cơ bản / Nâng cao; sự kiện lặp | [html](bang/A16-Lich-hu-cau.dc.html) | [md](van-ban/A16-Lich-hu-cau.md) (299 dòng) |
 | A17 | A17 · Ba trường hợp thời gian · ×100 (nơi chốn), 1 = 100 ngày (lịch), trùng sinh (mạch kể) | [html](bang/A17-Thoi-gian-dac-biet.dc.html) | [md](van-ban/A17-Thoi-gian-dac-biet.md) (69 dòng) |
 | A18 | A18 · Quan hệ Wiki × Wiki v3 · hai mức Cơ bản / Nâng cao · 16 họ, mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốn | [html](bang/A18-Quan-he-Wiki.dc.html) | [md](van-ban/A18-Quan-he-Wiki.md) (147 dòng) |
+| A19 ⚙ | A19 · Khung cửa sổ riêng (Ẩn, Phóng to / Thu gọn, Đóng) và các trạng thái sự cố · P-B16 giao diện sập, P-B17 mở lần hai, màn Chưa mở kho | [html](bang/A19-Khung-cua-so-va-su-co.dc.html) | [md](van-ban/A19-Khung-cua-so-va-su-co.md) (188 dòng) |
 
 ## Tổng quan
 

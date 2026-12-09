@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · A19 Khung cửa sổ và sự cố</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}
+.a19{--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3);--x:#B13A2B;--xp:#962F22;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);padding:56px 64px 80px;min-height:100vh;box-sizing:border-box}
+.a19 *{box-sizing:border-box}
+.a19 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hd h1{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15;margin:6px 0 10px}
+.kick{margin:0;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{max-width:980px;margin:0 0 14px;color:var(--ink2);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink2);background:var(--surface)}
+.sec{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.sec>header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec h2{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:28px;margin:0}
+.no{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--rail);color:#fff;font-weight:600}
+.tag{margin-left:auto;padding:3px 10px;border-radius:999px;background:var(--accentBg);color:var(--accent);font-size:12.5px;font-weight:600}
+h3{font-size:15px;margin:26px 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin-top:22px}
+.two.tight{gap:22px;margin-top:0;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
+.fig{margin:0}.sec>.fig{margin-top:26px}.fig figcaption,.cap2{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.5}
+code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--bg2)}
+.note{font-size:12.5px;color:var(--muted)}
+.lnk{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* nút chung */
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,transparent);background:transparent}
+.seg{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.seg button{height:28px;padding:0 12px;border:0;border-radius:7px;background:transparent;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer}
+.seg button[aria-checked=true]{background:var(--accentBg);color:var(--accent);font-weight:600}
+/* thanh khung */
+.tbar{position:relative;display:flex;align-items:center;height:36px;background:var(--rail);color:var(--railInk);user-select:none}
+.tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:10px}
+.tb-sp{flex:1}
+.tb-b{display:flex;align-self:stretch}
+.tbb{display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;position:relative}
+.tbb::before{content:"";position:absolute;inset:5px 6px;border-radius:8px;transition:background .12s}
+.tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbb:hover::before,.tbb.hov::before{background:var(--railHover)}
+.tbb:active::before,.tbb.prs::before{background:var(--railOn)}
+.tbb.x:hover::before,.tbb.x.hov::before{background:var(--x)}.tbb.x:hover,.tbb.x.hov{color:#fff}
+.tbb.x:active::before{background:var(--xp)}
+.tbar.blur .tb-t,.tbar.blur .tbb,.dwin[data-blur=true] .tbar .tb-t,.dwin[data-blur=true] .tbar .tbb{opacity:.55}
+.tb-pill{display:inline-flex;align-items:center;gap:7px;height:22px;padding:0 10px;border-radius:999px;background:var(--railOn);color:var(--railOnInk);font-size:12px}
+.spin{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.dwin[data-nav=left] .tbar .tb-l{display:none}.dwin[data-nav=left] .tbar .tb-t{padding-left:68px}
+.tbar.sm{height:32px}.tbar.sm .tbb{width:40px}
+/* demo */
+.demo-ctl{display:flex;align-items:center;gap:12px;margin:22px 0 14px;flex-wrap:wrap}.lbl{font-size:12.5px;font-weight:600;color:var(--muted)}
+.dwin{position:relative;height:300px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--pborder),0 18px 48px var(--shadow);background:var(--bg);color:var(--ink)}
+.dwin[data-max=true]{border-radius:0;box-shadow:0 0 0 1px var(--pborder)}
+.dbody,.sbody,.vbody{display:flex;height:calc(100% - 36px)}
+.mr{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:14px;background:var(--rail)}
+.mr i{width:22px;height:22px;border-radius:7px;background:var(--railHover)}
+.dpage,.spage{flex:1;padding:22px 48px;display:flex;flex-direction:column;gap:9px;position:relative}
+.dk{margin:0;font-size:12px;color:var(--muted)}.dh{margin:0 0 4px;font-family:'Source Serif 4',Georgia,serif;font-size:24px}
+.tl,.ml{display:block;height:9px;border-radius:5px;background:var(--line2)}
+.caret{position:absolute;left:48px;top:229px;width:2px;height:18px;background:var(--accent)}
+.dnote{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:var(--btn);color:var(--onbtn);font-size:13px}
+/* giải phẫu */
+.anat{position:relative;padding:22px 0 30px}.anat .tbar{border-radius:8px 8px 0 0}
+.pin{position:absolute;top:0;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11.5px;font-weight:700}
+.edge{position:absolute;left:-6px;right:-6px;top:16px;bottom:24px;border:1px dashed var(--ctl);border-radius:12px;pointer-events:none}
+.spec{display:grid;grid-template-columns:170px 1fr;gap:9px 16px;margin:0;font-size:13px}
+.spec dt{font-weight:600}.spec dd{margin:0;color:var(--ink2)}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.stc{display:flex;flex-direction:column;gap:4px}.stc b{font-size:13px;margin-top:6px}.stc small{font-size:12px;color:var(--muted)}
+.tbar.mini{border-radius:8px}
+.fwin{position:relative;height:210px;border-radius:0;overflow:hidden;background:var(--paper,#fff);box-shadow:0 0 0 1px var(--pborder)}
+.fhot{position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px);opacity:.6;z-index:2}
+.tbar.peek{transform:translateY(0);box-shadow:0 6px 18px var(--shadow);z-index:1}
+.fpage{padding:22px 160px;display:flex;flex-direction:column;gap:9px}
+.callout{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.callout.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.callout ul{margin:6px 0 0;padding-left:18px}
+/* dòng thời gian */
+.seq{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.lane{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.lane.bad{border-color:color-mix(in srgb,var(--err) 28%,transparent)}
+.lane>b{display:block;margin-bottom:8px}
+.lane ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink2)}
+.who{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:700}
+.who.a{background:var(--bg2);color:var(--ink)}.who.u{background:var(--accentBg);color:var(--accent)}
+/* cửa sổ minh họa */
+.win{position:relative;height:340px;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px var(--pborder),0 12px 32px var(--shadow);background:var(--bg)}
+.bootb{height:calc(100% - 36px);display:grid;place-content:center;justify-items:center;gap:16px;color:var(--muted);font-size:13px}
+.logo-big{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--rail)}
+.logo-big b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:36px;color:#F3EFE3;margin-top:-3px}
+.logo-big i{position:absolute;left:34px;bottom:12px;width:7px;height:7px;border-radius:50%;background:#E0AE8A}
+.bnr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:-6px -24px 10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px}
+.bnr p{margin:0;flex:1 1 380px;color:var(--ink2)}.bnr-a{display:flex;gap:8px}
+.bnr-i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accentBg);color:var(--accent);font-weight:700;font-size:12px;font-style:italic;font-family:Georgia,serif}
+.bnr.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}.bnr.warn .bnr-i{background:var(--warn);color:#fff}
+.sbody.dim .spage,.sbody.dim .mr{opacity:.45}
+.dlg{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:440px;padding:20px 22px;border-radius:14px;background:var(--surface);box-shadow:0 20px 60px rgba(0,0,0,.25),0 0 0 1px var(--pborder)}
+.dlg h4,.cw h4,.vpage h4{margin:0 0 6px;font-size:16px}
+.dlg p{margin:0 0 16px;font-size:13px;color:var(--ink2)}
+.acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+/* cửa sổ sự cố */
+.cw{border-radius:8px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--pborder),0 16px 40px var(--shadow)}
+.cw-b{display:flex;gap:14px;padding:18px 20px 6px}.cw-b p{margin:0 0 8px;font-size:13px;color:var(--ink2)}.cw-b .sub{color:var(--muted);font-size:12.5px}
+.cw-i,.vi{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--errBg);color:var(--err);font-weight:800}
+.cw-f{display:flex;align-items:center;gap:8px;padding:12px 16px 16px;font-size:12.5px}
+/* hộp Windows dự phòng */
+.nat{width:440px;border-radius:8px;overflow:hidden;background:#fff;color:#1b1b1b;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 16px 40px rgba(0,0,0,.18);font-family:'Segoe UI',system-ui,sans-serif}
+.nat-t{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 0 0 12px;font-size:12px;background:#f3f3f3}
+.nat-x{display:grid;place-items:center;width:46px;height:32px;font-size:11px}
+.nat-b{display:flex;gap:12px;padding:16px 18px}.nat-b h5{margin:0 0 6px;font-size:15px;font-weight:600;color:#1a3d8f}.nat-b p{margin:0;font-size:12.5px;color:#333}
+.nat-i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f7d25c;color:#3a2a00;font-weight:800}
+.nat-l{margin-top:8px!important;color:#0a58ca!important}
+.nat-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:#f3f3f3;border-top:1px solid #e5e5e5}
+.nbtn{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:4px;border:1px solid #c8c8c8;background:#fdfdfd;font-size:12.5px}
+.nbtn.d{background:#0067c0;border-color:#0067c0;color:#fff}
+/* bảng */
+.tb{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.tb th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tb td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.tb td:first-child{color:var(--ink);font-weight:600;width:24%}
+/* chưa mở kho */
+.win.v{height:420px}
+.vpage{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 32px;gap:2px}
+.vpage p{margin:0 0 10px;font-size:13px;color:var(--ink2)}.vpage .sub{color:var(--muted);font-size:12.5px}
+.vpage .vi{margin-bottom:12px;width:40px;height:40px;border-radius:12px;background:var(--rail);color:#F3EFE3;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500}
+.vpage.err .vi{background:var(--errBg);color:var(--err);font-family:inherit;font-size:18px;font-weight:800;border-radius:50%}
+.vpage .acts{justify-content:flex-start;margin-top:6px}
+.vh{margin-top:16px!important;font-size:12.5px!important;color:var(--muted)!important}
+</style>
+</helmet>
+<div class="a19" data-theme="light">
+<header class="hd"><p class="kick">A19 · Cơ chế ứng dụng (N13) · thêm 09/12/2026</p><h1>Khung cửa sổ riêng và các trạng thái sự cố</h1>
+<p class="lead">Thiết kế cho P-B16 (giao diện sập không làm kẹt cửa sổ) và P-B17 (mở lần hai đưa cửa sổ cũ lên trước), cùng khung cửa sổ riêng thay khung Windows. Mọi thông báo sự cố giữ một giọng: nói việc gì xảy ra, phần nào an toàn (giờ lưu gần nhất), phần nào mất, và một việc nên làm.</p>
+<div class="chips"><span>P-B16</span><span>P-B17</span><span>17 §5.2 bất biến kết phiên</span><span>B05-R3 màn Chưa mở kho</span><span>A0 · dải khung đã gắn</span></div></header>
+<section class="sec"><header><span class="no">1</span><h2>Khung cửa sổ riêng</h2><span class="tag">Khung · thay khung Windows</span></header><p class="lead">Bỏ khung và ba nút mặc định của Windows (decorations tắt). Lilikan tự vẽ dải khung: dấu L, tiêu đề chỗ đang ở, vùng kéo và ba nút Ẩn, Phóng to / Thu gọn, Đóng. Giữ mọi thói quen của Windows: kéo, nhấp đúp, bố cục ghép, Alt+F4, Win+mũi tên.</p>
+<div class="demo-ctl">
+  <span class="lbl">Trạng thái</span>
+  <div class="seg" role="radiogroup" aria-label="Trạng thái cửa sổ"><sc-for list="{{wstates}}" as="w" hint-placeholder-count="3"><button role="radio" aria-checked="{{w.on}}" onClick="{{w.go}}">{{w.t}}</button></sc-for></div>
+  <span class="lbl">Chủ đề</span>
+  <div class="seg" role="radiogroup" aria-label="Chủ đề"><sc-for list="{{themes}}" as="th" hint-placeholder-count="2"><button role="radio" aria-checked="{{th.on}}" onClick="{{th.go}}">{{th.t}}</button></sc-for></div>
+  <span class="tb-sp"></span><span class="note">Trỏ, nhấn thử ba nút. Bấm Đóng để xem trạng thái đang lưu trước khi đóng.</span>
+</div>
+<div class="dwin" data-nav="left" data-max="{{maxed}}" data-blur="{{blur}}" style="{{themeVars}}">
+  <div class="tbar live">
+    <span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió</span>
+    <sc-if value="{{closing}}" hint-placeholder-val="{{ false }}"><span class="tb-pill" role="status"><i class="spin" aria-hidden="true"></i>Đang lưu trước khi đóng…</span></sc-if>
+    <span class="tb-sp"></span>
+    <div class="tb-b" role="group" aria-label="Điều khiển cửa sổ">
+      <button class="tbb" aria-label="Ẩn" title="Ẩn · Win+↓" onClick="{{doMin}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button>
+      <button class="tbb" aria-label="{{maxLabel}}" title="{{maxTip}}" onClick="{{doMax}}"><sc-if value="{{maxOn}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></sc-if><sc-if value="{{maxOff}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></sc-if></button>
+      <button class="tbb x" aria-label="Đóng" title="Đóng · Alt+F4" onClick="{{doClose}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button>
+    </div>
+  </div>
+  <div class="dbody"><div class="mr"><i></i><i></i><i></i><i></i><i></i></div><div class="dpage"><p class="dk">Quyển 2 · Chương 12</p><p class="dh">Cầu Bến Gió</p><i class="tl" style="width:92%"></i><i class="tl" style="width:96%"></i><i class="tl" style="width:88%"></i><i class="tl" style="width:94%"></i><i class="tl" style="width:60%"></i></div></div>
+  <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="dnote" role="status">{{note}}</div></sc-if>
+</div><div class="two"><figure class="fig ">
+<div class="anat"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div>
+<span class="pin" style="left:14px">1</span><span class="pin" style="left:46px">2</span><span class="pin" style="left:420px">3</span>
+<span class="pin" style="right:88px">4</span><span class="pin" style="right:48px">5</span><span class="pin" style="right:8px">6</span>
+<span class="edge" aria-hidden="true"></span><span class="pin" style="left:-10px;top:58px">7</span></div><figcaption>Giải phẫu thanh khung, cao 36 px, khi thanh điều hướng ở phải, trên hoặc dưới. Số khớp với bảng bên phải.</figcaption></figure><dl class="spec"><dt>1 · Dấu L</dt><dd>Dấu Lilikan thu nhỏ, cùng nét với logo trên thanh điều hướng. Thanh điều hướng ở bên trái (mặc định) thì bỏ dấu này, vì logo đã nằm ngay dưới; tiêu đề lùi vào thẳng mép vùng trang (rộng thanh + 16 px). Nhấp: mở menu cửa sổ (Khôi phục, Di chuyển, Đổi cỡ, Ẩn, Phóng to, Đóng). Nhấp đúp: Đóng, như Windows.</dd><dt>2 · Tiêu đề</dt><dd>Chỗ đang ở, theo đường dẫn của trang: Truyện · Quyển · Chương. Dài thì cắt ở giữa, giữ tên Chương. Cùng chữ với tiêu đề cửa sổ trên thanh tác vụ và Alt+Tab.</dd><dt>3 · Vùng kéo</dt><dd>Cả dải trừ các nút. Kéo để dời cửa sổ, kéo lên mép trên để phóng to. Nhấp đúp: Phóng to / Thu gọn. Chuột phải: menu cửa sổ.</dd><dt>4 · Ẩn</dt><dd>Thu cửa sổ xuống thanh tác vụ. Phím Win+↓ khi đang thu gọn.</dd><dt>5 · Phóng to / Thu gọn</dt><dd>Một nút hai trạng thái: cửa sổ thường hiện ô vuông, nhãn “Phóng to”; đang phóng to hiện hai ô chồng, nhãn “Thu gọn”. Giữ chuột hoặc trỏ 0,6 giây hiện bố cục ghép của Windows 11.</dd><dt>6 · Đóng</dt><dd>Đi qua cổng kết phiên như Alt+F4: chốt phần đang viết rồi mới đóng (17 §5.2). Màu đỏ đất chỉ hiện khi trỏ hoặc nhấn.</dd><dt>7 · Viền đổi cỡ</dt><dd>6 px trong suốt quanh cửa sổ (ngoài phần vẽ), góc 12 px. Bóng và bo góc 8 px theo Windows 11; phóng to thì bỏ bo góc.</dd></dl></div><h3>Trạng thái nút</h3><div class="stg"><div class="stc"><div class="tbar mini "><span class="tb-sp"></span><span class="tb-b"><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><b>Thường</b><small>Nét chữ thanh điều hướng, 82 % độ đậm</small></div><div class="stc"><div class="tbar mini "><span class="tb-sp"></span><span class="tb-b"><span class="tbb hov"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><b>Trỏ</b><small>Ô bo 8 px nền sáng 10 %; Đóng: nền đỏ đất #B13A2B, nét trắng</small></div><div class="stc"><div class="tbar mini "><span class="tb-sp"></span><span class="tb-b"><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x hov"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><b>Trỏ Đóng</b><small>Nét trắng trên #B13A2B, tương phản khoảng 6 : 1</small></div><div class="stc"><div class="tbar mini "><span class="tb-sp"></span><span class="tb-b"><span class="tbb prs"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><b>Nhấn</b><small>Nền 22 %; Đóng: #962F22</small></div><div class="stc"><div class="tbar mini blur"><span class="tb-sp"></span><span class="tb-b"><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb "><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x "><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><b>Không có focus</b><small>Tiêu đề và nét còn 55 %; vẫn bấm được</small></div></div><div class="two"><div><h3>Quy tắc</h3><dl class="spec"><dt>Kích thước</dt><dd>Dải 36 px. Vùng bấm mỗi nút 44 × 36 px, ô hiện 32 × 26 px bo 8 px, nét 12 px dày 1,5 px đầu tròn. Tính theo DIP, theo tỉ lệ màn hình.</dd><dt>Mép màn hình</dt><dd>Phóng to thì vùng bấm của Đóng chạm góc trên phải, ba nút chạm mép trên: đẩy chuột vào góc là trúng (luật Fitts). Không chừa lề phải.</dd><dt>Bố cục ghép</dt><dd>Adapter trả HTMAXBUTTON cho vùng nút Phóng to khi Windows hỏi (WM_NCHITTEST), để giữ bố cục ghép và trỏ giữ của Windows 11. Không làm được thì vẫn có Win+Z.</dd><dt>Bàn phím</dt><dd>Ba nút không nằm trong vòng Tab của trang. Alt+Space mở menu cửa sổ; Alt+F4 đóng; Win+↑ / Win+↓ phóng to, thu gọn, ẩn. Nhấn Alt hiện gợi ý phím trên thanh.</dd><dt>Trình đọc màn hình</dt><dd>Nhóm “Điều khiển cửa sổ”, mỗi nút có tên đúng trạng thái (Ẩn, Phóng to hoặc Thu gọn, Đóng). Tiêu đề cửa sổ đổi theo trang để Narrator đọc đúng chỗ.</dd><dt>Tương phản cao</dt><dd>Chế độ tương phản cao của Windows: dùng màu hệ thống (ButtonText, Highlight), bỏ màu đỏ đất, viền 1 px quanh ô khi trỏ.</dd><dt>Chủ đề</dt><dd>Nền dải lấy màu thanh điều hướng của chủ đề (--rail), nên năm chủ đề đều liền mạch với thanh bên trái. Chủ đề Ngà có thanh sáng: nét chuyển sang màu chữ.</dd><dt>Thanh điều hướng ở trên hoặc dưới</dt><dd>Dải khung vẫn ở trên cùng, thanh điều hướng nằm ngay dưới. Thanh trạng thái không đổi chỗ.</dd></dl></div><div><h3>Tập trung</h3><figure class="fig ">
+<div class="fwin"><div class="fhot"></div><div class="tbar peek"><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="fpage"><p class="dh">Cầu Bến Gió</p><i class="tl" style="width:70%"></i><i class="tl" style="width:74%"></i><i class="tl" style="width:66%"></i><i class="tl" style="width:72%"></i><i class="tl" style="width:40%"></i></div></div><figcaption>Tập trung: dải khung ẩn. Đưa chuột lên mép trên 4 px, hoặc nhấn Alt, dải trượt xuống; rời chuột 1,2 giây thì ẩn lại. Esc vẫn là thoát Tập trung.</figcaption></figure><div class="callout warn"><b>Khi giao diện đã chết.</b> Ba nút nằm trong WebView, nên khi WebView2 sập chúng không bấm được. Lối thoát còn lại là Alt+F4 và chuột phải nút trên thanh tác vụ › Đóng cửa sổ; adapter coi cả hai là yêu cầu đóng có hạn chờ (P-B16). Vì vậy mọi thông báo sự cố đều do adapter mở ở một cửa sổ riêng, không vẽ trong trang đang chết. Nền cửa sổ đặt màu --bg của chủ đề, để khi trang trắng hoặc chưa tải không thành khung đen.</div></div></div></section><section class="sec"><header><span class="no">2</span><h2>P-B16 · Giao diện sập không làm kẹt cửa sổ</h2><span class="tag">Cơ chế N13 · làn B</span></header><p class="lead">Ba đường đi và năm màn tác giả thấy. Đề xuất cho hai dòng Cần chốt: tự tải lại ngay, tối đa 2 lần mỗi tiến trình; hạn chờ là hạn chờ giao diện xác nhận đã nhận yêu cầu đóng, không phải hạn chờ lưu xong.</p><div class="seq">
+<div class="lane"><b>Đóng khi giao diện còn sống</b>
+<ol><li><span class="who a">Adapter</span>Nhận yêu cầu đóng (nút Đóng, Alt+F4, thanh tác vụ)</li>
+<li><span class="who u">Giao diện</span>Trả “đã nhận” ngay, trước khi lưu</li>
+<li><span class="who u">Giao diện</span>Cổng kết phiên: khóa vùng viết, chốt, ghi điểm Viết tiếp. Trên 0,6 giây hiện “Đang lưu trước khi đóng…”</li>
+<li><span class="who u">Giao diện</span>Lưu lỗi: hộp xác nhận đóng (hình 2e). Thành công: báo adapter hủy cửa sổ</li></ol></div>
+<div class="lane bad"><b>Đóng khi giao diện không trả lời</b>
+<ol><li><span class="who a">Adapter</span>Nhận yêu cầu đóng, gửi cho giao diện</li>
+<li><span class="who a">Adapter</span>Không có “đã nhận” sau <code>[cua_so] xac_nhan_dong_toi_da</code> (đề xuất 3 giây)</li>
+<li><span class="who a">Adapter</span>Ẩn cửa sổ ngay, hủy cửa sổ, thoát tiến trình; khóa kho nhả theo tiến trình</li>
+<li><span class="who a">Adapter</span>Ghi dấu “đóng dự phòng” để lần mở sau báo (hình 2d)</li></ol></div>
+<div class="lane bad"><b>WebView2 sập giữa lúc viết</b>
+<ol><li><span class="who a">Adapter</span>Nghe sự kiện tiến trình WebView2 lỗi</li>
+<li><span class="who a">Adapter</span>Lần 1, lần 2 trong tiến trình: tải lại trang ngay, không hỏi (hình 2a, 2b)</li>
+<li><span class="who a">Adapter</span>Lần 3: không tải lại; mở cửa sổ sự cố “Giao diện lỗi lặp lại” (hình 2c)</li>
+<li><span class="who u">Giao diện</span>Vào lại Viết tiếp, hiện dải “Lilikan vừa mở lại giao diện”</li></ol></div>
+</div><div class="two"><figure class="fig ">
+<div class="win"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Lilikan</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="bootb"><span class="logo-big"><b>L</b><i></i></span><p>Đang mở lại chỗ bạn đang viết…</p></div></div><figcaption>2a · Màn mở lại. Trang vừa tải lại hiện nền giấy và dấu L trong lúc đọc điểm Viết tiếp; không có khung đen, không có vòng xoay lớn.</figcaption></figure><figure class="fig ">
+<div class="win"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="sbody"><div class="mr"><i></i><i></i><i></i><i></i><i></i></div><div class="spage"><div class="bnr info" role="status"><span class="bnr-i" aria-hidden="true">i</span><p><b>Lilikan vừa mở lại giao diện</b> vì phần hiển thị gặp lỗi. Bạn đang ở đúng chỗ, theo lần lưu lúc 14:32. Phần gõ sau giờ đó không giữ được.</p><span class="bnr-a"><span class="btn pri">Đã hiểu</span><span class="btn ghost">Xem chi tiết</span></span></div><p class="dh">Cầu Bến Gió</p><i class="tl" style="width:94%"></i><i class="tl" style="width:90%"></i><i class="tl" style="width:96%"></i><i class="tl" style="width:70%"></i><i class="caret"></i></div></div></div><figcaption>2b · Sau khi tự tải lại. Dải nằm trên vùng viết, không chặn gõ, không tự tắt; tắt bằng Đã hiểu. Giờ là lần lưu bền gần nhất.</figcaption></figure></div><figure class="fig "><div class="two tight"><div class="cw" style="width:520px"><div class="tbar sm"><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Lilikan · Sự cố</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="cw-b"><span class="cw-i" aria-hidden="true">!</span><div><h4>Giao diện Lilikan gặp lỗi lặp lại</h4><p>Lilikan đã mở lại giao diện hai lần nhưng vẫn lỗi. Phần đã lưu đến 14:32 vẫn an toàn trong kho.</p><p class="sub">Thường do WebView2 hỏng hoặc thiếu bộ nhớ. Thoát rồi mở lại; nếu vẫn lỗi, hãy cài lại WebView2 và gửi gói chẩn đoán.</p></div></div><div class="cw-f"><span class="lnk">Mở thư mục nhật ký</span><span class="tb-sp"></span><span class="btn ghost">Mở lại một lần nữa</span><span class="btn pri">Thoát Lilikan</span></div></div><div class="nat"><div class="nat-t"><span>Lilikan</span><span class="nat-x">✕</span></div><div class="nat-b"><span class="nat-i">!</span><div><h5>Giao diện Lilikan gặp lỗi lặp lại</h5><p>Lilikan đã mở lại giao diện hai lần nhưng vẫn lỗi. Phần đã lưu đến 14:32 vẫn an toàn trong kho.</p><p class="nat-l">Mở thư mục nhật ký</p></div></div><div class="nat-f"><span class="nbtn">Mở lại một lần nữa</span><span class="nbtn d">Thoát Lilikan</span></div></div></div><p class="cap2">Trái: cửa sổ sự cố. Phải: bản dự phòng bằng hộp thoại Windows khi không mở được WebView mới (WebView2 hỏng hẳn); cùng chữ, cùng nút mặc định.</p><figcaption>2c · Lần sập thứ ba trong một tiến trình. Adapter mở cửa sổ sự cố riêng (WebView mới, khung Lilikan, chỉ có nút Đóng). Nút chính Thoát Lilikan; Enter chọn nút chính, Esc như Đóng.</figcaption></figure><div class="two"><figure class="fig ">
+<div class="win"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="sbody"><div class="mr"><i></i><i></i><i></i><i></i><i></i></div><div class="spage"><div class="bnr warn" role="status"><span class="bnr-i" aria-hidden="true">i</span><p><b>Lần trước Lilikan đóng khi giao diện không phản hồi.</b> Đã mở theo lần lưu lúc 21:05 hôm qua; phần gõ sau giờ đó không giữ được.</p><span class="bnr-a"><span class="btn pri">Đã hiểu</span></span></div><p class="dh">Cầu Bến Gió</p><i class="tl" style="width:88%"></i><i class="tl" style="width:94%"></i><i class="tl" style="width:80%"></i></div></div></div><figcaption>2d · Lần mở sau một lần đóng dự phòng. Chỉ hiện một lần; mở được đúng Chương thì nằm trên vùng viết, về Thư viện thì nằm đầu Thư viện.</figcaption></figure><figure class="fig ">
+<div class="win"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Mùa gió chướng · Quyển 2 · Chương 12 · Cầu Bến Gió<span class="tb-pill"><i class="spin"></i>Đang lưu trước khi đóng…</span></span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="sbody dim"><div class="mr"><i></i><i></i><i></i><i></i><i></i></div><div class="spage"><p class="dh">Cầu Bến Gió</p><i class="tl" style="width:94%"></i><i class="tl" style="width:90%"></i><i class="tl" style="width:96%"></i><i class="tl" style="width:70%"></i></div></div>
+<div class="dlg" role="dialog"><h4>Chưa lưu được phần đang viết</h4><p>Lilikan đã thử lưu nhưng chưa được: ổ đĩa đã đầy. Nếu đóng bây giờ, phần gõ từ 14:32 đến giờ sẽ mất.</p><div class="acts"><span class="btn danger">Đóng và bỏ phần chưa lưu</span><span class="btn pri">Tiếp tục viết</span></div></div></div><figcaption>2e · Đóng khi lưu lỗi (17 §5.2 bất biến 2, đã có ở P-B10, chưa có trên canvas). Nút mặc định Tiếp tục viết, Esc cũng là Tiếp tục viết. Trước đó, cổng kết phiên quá 0,6 giây thì dải khung hiện “Đang lưu trước khi đóng…”.</figcaption></figure></div></section><section class="sec"><header><span class="no">3</span><h2>P-B17 · Mở Lilikan lần hai</h2><span class="tag">Cơ chế N13 · làn B</span></header><p class="lead">Ca thường không có màn mới: cửa sổ cũ lên trước, lần mở thứ hai không tạo cửa sổ nào. Màn mới chỉ có ở ca cửa sổ cũ kẹt và ca kho bị chương trình khác giữ.</p><table class="tb"><thead><tr><th>Cửa sổ cũ đang</th><th>Lần mở thứ hai</th><th>Tác giả thấy</th></tr></thead><tbody>
+<tr><td>Bình thường</td><td>Báo tiến trình cũ, thoát ngay, không tạo cửa sổ</td><td>Cửa sổ cũ lên trước, giữ chế độ (Tập trung, toàn màn hình). Windows không cho lên trước thì nút trên thanh tác vụ nháy cam, đó là kết quả đúng</td></tr>
+<tr><td>Ẩn xuống thanh tác vụ</td><td>Như trên</td><td>Cửa sổ khôi phục đúng kích thước và vị trí trước khi ẩn (phóng to vẫn phóng to)</td></tr>
+<tr><td>Đang đóng (cổng kết phiên)</td><td>Như trên; tiến trình cũ không hủy việc đóng</td><td>Cửa sổ cũ lên trước với “Đang lưu trước khi đóng…”, đóng xong là hết; muốn viết tiếp thì mở lại. Nếu đang hiện hộp xác nhận đóng thì focus về hộp</td></tr>
+<tr><td>Kẹt (giao diện không trả lời trong <code>[cua_so] hoi_giao_dien_toi_da</code>)</td><td>Như trên</td><td>Tiến trình cũ mở cửa sổ sự cố “Lilikan đang mở nhưng không phản hồi” (hình 3a)</td></tr>
+<tr><td>Kho bị chương trình khác giữ</td><td>Không có tiến trình Lilikan cũ: mở bình thường, gặp <code>vault.locked</code></td><td>Màn Chưa mở kho, trạng thái “Kho đang bị giữ” (hình 4b)</td></tr>
+</tbody></table><figure class="fig "><div class="two tight"><div class="cw" style="width:520px"><div class="tbar sm"><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Lilikan · Sự cố</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="cw-b"><span class="cw-i" aria-hidden="true">!</span><div><h4>Lilikan đang mở nhưng không phản hồi</h4><p>Cửa sổ Lilikan đang chạy không trả lời. Có thể nó đang bận việc nặng; đợi thêm thường là đủ.</p><p class="sub">Mở lại giao diện sẽ đưa bạn về lần lưu lúc 14:32; phần gõ sau giờ đó không giữ được.</p></div></div><div class="cw-f"><span class="tb-sp"></span><span class="btn ghost">Mở lại giao diện</span><span class="btn pri">Đợi thêm</span></div></div><div class="nat"><div class="nat-t"><span>Lilikan</span><span class="nat-x">✕</span></div><div class="nat-b"><span class="nat-i">!</span><div><h5>Lilikan đang mở nhưng không phản hồi</h5><p>Đợi thêm thường là đủ. Mở lại giao diện sẽ đưa bạn về lần lưu lúc 14:32; phần gõ sau giờ đó không giữ được.</p></div></div><div class="nat-f"><span class="nbtn">Mở lại giao diện</span><span class="nbtn d">Đợi thêm</span></div></div></div><figcaption>3a · Cửa sổ cũ kẹt khi mở lần hai. Do tiến trình cũ mở (nó còn giữ cửa sổ và có thể tải lại trang). Nút chính Đợi thêm, vì Mở lại giao diện làm mất phần chưa lưu.</figcaption></figure><div class="callout"><b>Ngoài miền P-B17, ghi lại để làm sau.</b>
+<ul><li>Tiến trình chính treo hẳn: lần mở thứ hai không nhận được trả lời. Gợi ý sau này: chờ 3 giây rồi hiện hộp Windows “Lilikan đang chạy nhưng không trả lời. Mở Trình quản lý tác vụ để kết thúc Lilikan, rồi mở lại.”</li>
+<li>Mở lần hai kèm đường dẫn (bấm đúp gói .lilikan, lối tắt tới kho khác): chuyển đường dẫn cho cửa sổ cũ, đi vào luồng Mở kho khác › Xem trước ở F7.</li></ul></div></section><section class="sec"><header><span class="no">4</span><h2>Màn Chưa mở kho</h2><span class="tag">Nền N1 · làn B</span></header><p class="lead">Hiện khi khởi động mà chưa có kho mở được (B05-R3). Thay trang trạng thái tạm hiện nay. Thanh điều hướng chỉ còn Cài đặt và Trợ giúp; dải khung đủ ba nút.</p><div class="three"><figure class="fig "><div class="win v"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Lilikan</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="vbody"><div class="mr"><i></i><i></i></div><div class="vpage "><span class="vi" aria-hidden="true">L</span><h4>Chưa mở kho nào</h4><p>Kho là thư mục giữ các Truyện, Wiki và bản sao lưu của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.</p><div class="acts"><span class="btn ghost">Tạo kho mới…</span><span class="btn pri">Mở kho…</span></div><p class="vh">Kho lần trước: <b>D:\Viết\Kho Lilikan</b> · <span class="lnk">Mở lại</span></p></div></div></div><figcaption>4a · Chưa chọn kho (hủy hộp chọn, lần đầu dùng).</figcaption></figure><figure class="fig "><div class="win v"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Lilikan</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="vbody"><div class="mr"><i></i><i></i></div><div class="vpage err"><span class="vi" aria-hidden="true">!</span><h4>Kho đang bị một chương trình khác giữ</h4><p>Lilikan không mở được <b>D:\Viết\Kho Lilikan</b> vì một chương trình khác đang dùng nó: Lilikan của tài khoản Windows khác, công cụ đồng bộ, hoặc một Lilikan cũ còn chạy ngầm.</p><p class="sub">Đóng chương trình đó rồi Thử lại. Không thấy chương trình nào thì khởi động lại máy.</p><div class="acts"><span class="btn ghost">Mở kho khác…</span><span class="btn pri">Thử lại</span></div><p class="vh"><span class="lnk">Mở thư mục kho</span> để xem chương trình nào đang dùng nó</p></div></div></div><figcaption>4b · Kho đang bị chương trình khác giữ (vault.locked sau P-B17). Thử lại giữ op_id.</figcaption></figure><figure class="fig "><div class="win v"><div class="tbar "><span class="tb-l"><b>L</b><i></i></span><span class="tb-t">Lilikan</span><span class="tb-sp"></span><span class="tb-b"><span class="tbb" ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></span><span class="tbb"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></span><span class="tbb x"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></span></span></div><div class="vbody"><div class="mr"><i></i><i></i></div><div class="vpage err"><span class="vi" aria-hidden="true">!</span><h4>Không thấy thư mục kho</h4><p><b>D:\Viết\Kho Lilikan</b> không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.</p><p class="sub">Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.</p><div class="acts"><span class="btn ghost">Để sau, vẫn viết</span><span class="btn pri">Chỉ chỗ mới…</span></div></div></div></div><figcaption>4c · Không thấy thư mục kho (vault.not_found). Nối tiếp luồng “Chỉ chỗ mới” ở F7.</figcaption></figure></div></section><section class="sec"><header><span class="no">5</span><h2>Tham số, chữ và quyết định cần chốt</h2><span class="tag">Chờ chủ dự án chốt</span></header><p class="lead">Số và chữ dưới đây là đề xuất; đi qua PR TL vào tham_so_mac_dinh.toml và loi.toml trước khi làm mã. Không đặt hằng trong mã.</p>
+<table class="tb"><thead><tr><th>Mục</th><th>Đề xuất</th><th>Lý do</th></tr></thead><tbody>
+<tr><td><code>[cua_so] xac_nhan_dong_toi_da</code></td><td>3000 ms</td><td>Giao diện chỉ cần trả “đã nhận”, không chờ lưu; 3 giây đủ cho máy chậm mà vẫn không để khung đen lâu</td></tr>
+<tr><td><code>[cua_so] tai_lai_giao_dien_toi_da</code></td><td>2 lần mỗi tiến trình</td><td>Lỗi thoáng qua tự hết sau 1–2 lần; lần 3 là lỗi lặp, cần tác giả biết</td></tr>
+<tr><td><code>[cua_so] hoi_giao_dien_toi_da</code></td><td>3000 ms</td><td>Hạn hỏi giao diện còn sống khi có lần mở thứ hai (P-B17)</td></tr>
+<tr><td><code>[cua_so] hien_dang_luu_khi_dong</code></td><td>600 ms</td><td>Dưới ngưỡng này không nháy chữ “Đang lưu trước khi đóng…”</td></tr>
+<tr><td><code>loi.vault.locked</code></td><td>“Kho đang bị một chương trình khác giữ.”</td><td>Câu cũ “ở một cửa sổ Lilikan khác” sai sau P-B17</td></tr>
+<tr><td>Tự tải lại hay hỏi trước</td><td>Tự tải lại ngay</td><td>Đúng tinh thần “mở là viết ngay”; hỏi trước thêm một bước khi tác giả đang mất mạch</td></tr>
+<tr><td>Single-instance</td><td>Plugin single-instance của Tauri</td><td>Có sẵn đường đưa cửa sổ lên trước và chuyển tham số; khóa tệp kho chỉ biết “bị giữ”, không biết ai giữ</td></tr>
+<tr><td>Thông báo sự cố</td><td>Cửa sổ sự cố riêng, dự phòng hộp Windows</td><td>Giữ khung Lilikan khi WebView mới còn chạy được; hộp Windows chỉ khi WebView2 hỏng hẳn</td></tr>
+<tr><td>Khung cửa sổ</td><td>Khung riêng (decorations tắt) như mục 1</td><td>Theo yêu cầu 09/12; cần phiếu riêng ở làn khung, vì chạm adapter (vùng kéo, bố cục ghép) và vỏ giao diện</td></tr>
+</tbody></table></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5600}}'>
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"};
+    const ws = st.ws || 'max';
+    const maxed = ws === 'max';
+    const th = st.th || 'light';
+    const say = (t) => this.setState({ note: t });
+    return {
+      wstates: [['normal', 'Cửa sổ thường'], ['max', 'Phóng to'], ['blur', 'Không có focus']].map(([k, t]) => ({ t, on: ws === k ? 'true' : 'false', go: () => this.setState({ ws: k, closing: false, note: '' }) })),
+      themes: [['light', 'Sáng'], ['dark', 'Tối']].map(([k, t]) => ({ t, on: th === k ? 'true' : 'false', go: () => this.setState({ th: k }) })),
+      themeVars: TV[th],
+      maxed: maxed ? 'true' : 'false', blur: ws === 'blur' ? 'true' : 'false',
+      maxOn: maxed, maxOff: !maxed,
+      maxLabel: maxed ? 'Thu gọn' : 'Phóng to', maxTip: maxed ? 'Thu gọn · Win+↓' : 'Phóng to · Win+↑',
+      doMin: () => say('Ẩn xuống thanh tác vụ · bấm biểu tượng Lilikan để hiện lại'),
+      doMax: () => this.setState({ ws: maxed ? 'normal' : 'max', note: '' }),
+      doClose: () => st.closing ? this.setState({ closing: false, note: 'Đã lưu lúc 14:33 · cửa sổ đóng (bản mẫu không đóng thật)' }) : this.setState({ closing: true, note: 'Bấm Đóng lần nữa để xem kết quả' }),
+      closing: !!st.closing,
+      hasNote: !!st.note, note: st.note || '',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1131,8 +1131,39 @@ button.sh-fold:hover{background:var(--line2)}
 .wt5 .wt-panel{padding-bottom:calc(48px + 20vh)}
 
 .tmapw,.tgridw,.fullsp.wtv .wtv-main,.wt-gridwrap{cursor:grab}.tmapw[data-grab],.tgridw[data-grab],.fullsp.wtv .wtv-main[data-grab],.wt-gridwrap[data-grab]{cursor:grabbing;user-select:none}
+
+/* ---------- khung cửa sổ riêng (A19): thay khung Windows ---------- */
+.wf{position:relative;display:flex;flex-direction:column;height:100vh;min-height:620px;overflow:hidden;background:var(--rail)}
+.wf>.app{flex:1 1 0;height:auto;min-height:0}
+.wf .tbar{flex:0 0 36px;display:flex;align-items:center;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.wf .tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.wf .tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.wf .tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.wf .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wf .tb-sp{flex:1}
+.wf .tb-pill{flex:none;display:inline-flex;align-items:center;gap:7px;height:22px;margin-left:12px;padding:0 10px;border-radius:999px;background:var(--railOn);color:var(--railOnInk);font-size:12px}
+.wf .tb-spin{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;border-right-color:transparent;animation:tbsp 1s linear infinite}
+@keyframes tbsp{to{transform:rotate(360deg)}}
+.wf .tb-b{display:flex;align-self:stretch}
+.wf .tbb{position:relative;display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.wf .tbb::before{content:"";position:absolute;inset:5px 6px;border-radius:8px;transition:background .12s}
+.wf .tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wf .tbb:hover::before{background:var(--railHover)}.wf .tbb:active::before{background:var(--railOn)}
+.wf .tbb.x:hover{color:#fff}.wf .tbb.x:hover::before{background:#B13A2B}.wf .tbb.x:active::before{background:#962F22}
+.wf .tb-hot{display:none}
+/* thanh điều hướng bên trái đã có logo ngay dưới: bỏ dấu L, tiêu đề thẳng mép vùng trang */
+.wf[data-nav=left] .tb-l{display:none}.wf[data-nav=left] .tb-t{padding-left:calc(var(--navW) + 16px)}
+
+.wf[data-mode=focus1] .tbar,.wf[data-mode=focus2] .tbar{position:absolute;top:0;left:0;right:0;z-index:40;transform:translateY(-100%);transition:transform .18s ease .6s;box-shadow:0 6px 18px var(--shadow)}
+.wf[data-mode=focus1] .tb-hot,.wf[data-mode=focus2] .tb-hot{display:block;position:absolute;top:0;left:0;right:0;height:4px;z-index:41}
+.wf .tb-hot:hover+.tbar,.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
+@media (prefers-reduced-motion:reduce){.wf .tbar{transition:none!important}.wf .tb-spin{animation:none}}
+@media (forced-colors:active){.wf .tbb:hover::before{background:Highlight}.wf .tbb:hover{color:HighlightText}}
 </style>
 </helmet>
+<div class="wf" data-mode="{{appMode}}" data-nav="{{navPos}}" data-max="{{winMax}}" style="{{rootVars}}">
+<div class="tb-hot" aria-hidden="true"></div>
+<div class="tbar"><span class="tb-l" role="img" aria-label="Lilikan"><b>L</b><i></i></span><span class="tb-t">{{winTitle}}</span><sc-if value="{{winClosing}}" hint-placeholder-val="{{ false }}"><span class="tb-pill" role="status"><i class="tb-spin" aria-hidden="true"></i>Đang lưu trước khi đóng…</span></sc-if><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn" title="Ẩn · Win+↓" onClick="{{winMin}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="{{winMaxLabel}}" title="{{winMaxTip}}" onClick="{{winToggle}}"><sc-if value="{{winMaxOn}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></sc-if><sc-if value="{{winMaxOff}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></sc-if></button><button class="tbb x" tabindex="-1" aria-label="Đóng" title="Đóng · Alt+F4" onClick="{{winClose}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
 <div class="app" data-nav="{{navPos}}" data-size="{{navSize}}" data-st="{{stAttr}}" data-motion="{{motion}}" data-mode="{{appMode}}" data-facts="{{frameActs}}" style="{{rootVars}}" onPointerDown="{{panD}}" onPointerMove="{{panM}}" onPointerUp="{{panU}}" onPointerLeave="{{panU}}">
   <nav class="nav" aria-label="Điều hướng chính">
     <div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div>
@@ -1753,7 +1784,8 @@ button.sh-fold:hover{background:var(--line2)}
   <sc-if value="{{diagOpen}}" hint-placeholder-val="{{ false }}"><div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dg-h"><h2 id="dg-h">Tạo gói chẩn đoán</h2><p>Chọn những gì đưa vào gói. Gói lưu ra tệp; bạn tự quyết gửi cho ai.</p>
     <sc-for list="{{diagItems}}" as="di" hint-placeholder-count="5"><button class="ditem" role="checkbox" aria-checked="{{di.onStr}}" aria-disabled="{{di.dis}}" onClick="{{di.go}}"><span class="box" aria-hidden="true">{{di.mark}}</span><span><b>{{di.label}}</b><small>{{di.sub}}</small></span></button></sc-for>
     <p class="note">{{diagSize}}</p>
-    <div class="acts"><button class="btn" onClick="{{closeDiag}}">Hủy</button><button class="btn pri" onClick="{{saveDiag}}">Lưu gói…</button></div></div></div></sc-if>
+        <div class="acts"><button class="btn" onClick="{{closeDiag}}">Hủy</button><button class="btn pri" onClick="{{saveDiag}}">Lưu gói…</button></div></div></div></sc-if>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
@@ -4119,7 +4151,7 @@ class Component extends DCLogic {
       diagOpen: st.diagOpen, diagItems, diagSize: 'Ước tính ' + diagKb + ' KB · tệp .zip lưu ở nơi bạn chọn, không tự gửi', closeDiag: () => this.setState({ diagOpen: false }), saveDiag: () => this.setState({ diagOpen: false, toast: 'Đã lưu Lilikan-chan-doan-2026-11-21.zip' }),
       isSettings: st.page === 'settings', status,
       dock: st.dock, dockStr: st.dock ? 'true' : 'false', dockCaret: st.dock ? '▾' : '▴', toggleDock: () => this.setState({ dock: !st.dock }), demo, dockStyle,
-      pathBar: v.pathBar, crumbs, ...libVals, ...shelfVals, ...colVals, ...wkVals, ...moreVals, ...tlVals, ...edVals, ...studioVals,
+      pathBar: v.pathBar, crumbs, winTitle: crumbs.map((c) => c.t).join(' · ') + ' — Lilikan', winMax: st.winMax === false ? 'false' : 'true', winMaxOn: st.winMax !== false, winMaxOff: st.winMax === false, winMaxLabel: st.winMax === false ? 'Phóng to' : 'Thu gọn', winMaxTip: st.winMax === false ? 'Phóng to · Win+↑' : 'Thu gọn · Win+↓', winMin: () => this.setState({ toast: 'Ẩn xuống thanh tác vụ · bấm biểu tượng Lilikan để hiện lại' }), winToggle: () => this.setState({ winMax: st.winMax === false }), winClosing: !!st.winClosing, winClose: () => st.winClosing ? this.setState({ winClosing: false, toast: 'Đã lưu · cửa sổ đóng (bản ghép không đóng thật)' }) : this.setState({ winClosing: true, toast: 'Cổng kết phiên đang chốt phần đang viết · bấm Đóng lần nữa để xem kết quả' }), ...libVals, ...shelfVals, ...colVals, ...wkVals, ...moreVals, ...tlVals, ...edVals, ...studioVals,
       hasToast: !!st.toast, toast: st.toast, clearToast: () => this.setState({ toast: '' }),
     };
   }
