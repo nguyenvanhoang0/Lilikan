@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [duyet-pr.md](duyet-pr.md) §7–8 (luật mà mẫu này nhắc lại), [mien-ho-tro.md](mien-ho-tro.md), [phieu-viec.md](phieu-viec.md).
 - **Bản sửa của** Không có.
 
-Mẫu để chủ dự án giao việc cho tài khoản duyệt, và để báo cáo duyệt có cùng hình dạng giữa các tài khoản.
+Mẫu để chủ dự án giao việc cho tài khoản duyệt, và để báo cáo duyệt có cùng hình dạng giữa các tài khoản. Ngôn ngữ báo cáo: mục Ngôn ngữ của báo cáo duyệt.
 
 ## Lời nhắc giao cho người duyệt
 
@@ -17,6 +17,37 @@ Phân mức theo duyet-pr.md §7 (bốn điều kiện của lỗi Chặn). Đ�
 Trước khi hỏi hoặc nêu một chỗ "đặc tả chưa nói": tra phiếu và phiếu kề, đặc tả phiếu dẫn tới, mien-ho-tro.md,
 các quyết định đã ghi và danh mục, hợp đồng (duyet-pr.md §7). Tài liệu đã trả lời thì dẫn nguồn, không hỏi.
 Báo cáo theo mẫu mau-duyet.md. Cùng tài khoản duyệt mọi vòng của PR này.
+```
+
+## Ngôn ngữ của báo cáo duyệt
+
+Quyết định 09/12, áp dụng cho các phiếu sau P-B16 (P-B16 giữ tiếng Việt tới khi đóng): mọi lượt duyệt đăng lên repo (duyệt kế hoạch, duyệt vòng, Duyệt phần hình) viết **phần thân bằng tiếng Anh** để giảm chi phí: bảng lỗi, căn cứ, ca tái hiện, điều kiện, bằng chứng kiểm lại.
+
+Giữ **tiếng Việt**:
+
+- Khối **Ý chính** ở đầu báo cáo, 2–4 dòng cho chủ dự án: kết luận, số lỗi Chặn, điều cần chủ dự án làm.
+- Từ khóa kết luận mà công cụ và prompt tìm: "Đạt", "Cần sửa", "Xác nhận kế hoạch", "Xác nhận kế hoạch kèm điều kiện", "Phần hình: Đạt", "Dừng vá".
+- Mục **Câu hỏi cho chủ dự án**.
+- Câu trả lời trong phiên gửi chủ dự án.
+
+Không đổi: phiếu, kế hoạch và Bàn giao của người làm, mô tả PR, commit (vẫn tiếng Việt theo `AGENTS.md`). Tên tệp, định danh, lệnh giữ nguyên.
+
+```markdown
+**Ý chính:** Cần sửa · 1 Chặn (lưu trùng khi gửi lại), 2 Nên sửa · không cần chủ dự án quyết định.
+
+# Review round <n> · PR #<number> · <ticket>
+## 1. Verdict
+Changes required. Tier, depth reviewed (L1–L4), round n of limit. Commit reviewed (40 chars), CI result, commands re-run.
+## 2. Blocking issues from previous round (from round 2)
+| Issue | Status | Re-check evidence |
+## 3. New issues
+### Blocking
+| File:line | Basis | Support domain | Repro | Impact |
+### Should fix
+| File:line | Problem | Suggested fix |
+### Suggestions
+## 4. Câu hỏi cho chủ dự án
+## 5. Dừng vá
 ```
 
 ## Báo cáo duyệt
