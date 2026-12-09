@@ -1,6 +1,6 @@
 # P-B19 · Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** codex (nguyenvanhoang0)
 - **Cần có trước** —  · **Mở khóa** —
 
 ## Mục lục đọc
@@ -59,7 +59,7 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Mô-đun hỗ trợ dùng chung
 - [ ] Chuyển một bộ thử mẫu (B10-4) sang mô-đun mới để chứng minh
 - [ ] Ghi Bàn giao
