@@ -10,7 +10,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use lilikan_core::foundation::n1_vault::storage::{DbFile, open_machine_file};
+use rusqlite::{Connection, OpenFlags};
 use tauri::{
     Assets, Listener, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
     utils::assets::{AssetKey, AssetsIter, CspHash},
@@ -274,17 +274,20 @@ pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, tempfile::TempDir
     (desktop, dir, primary)
 }
 
-pub(super) fn diagnostics(data: &Path) -> (i64, i64) {
-    open_machine_file(data, DbFile::Diagnostics)
-        .and_then(|db| {
-            db.query_row(
-                "SELECT count(*), count(outcome) FROM diag_runs",
-                [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .map_err(Into::into)
-        })
-        .unwrap()
+pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
+    // Đọc kết cục của đúng dòng đầu. Bộ quan sát không tham gia ghi hay chạy migration.
+    let db = Connection::open_with_flags(
+        data.join("diagnostics.sqlite3"),
+        OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap();
+    db.busy_timeout(LIMIT).unwrap();
+    db.query_row(
+        "SELECT count(*), (SELECT outcome FROM diag_runs ORDER BY rowid LIMIT 1) FROM diag_runs",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+    .unwrap()
 }
 
 pub(super) fn expect_secondary_exit(process: &mut Process, data: &Path, role: &str) {

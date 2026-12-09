@@ -20,14 +20,14 @@ use fixture::{
 fn b17_second_launch_does_not_start_a_recorder() {
     let (_desktop, data, _a) = started("foreground");
     wait_for("A committed an open diagnostics run", || {
-        diagnostics(data.path()) == (1, 0)
+        diagnostics(data.path()) == (1, None)
     });
     let mut b = launch(data.path(), "foreground", "b");
     wait_for(
         "B exits or its old recorder changes the diagnostics rows",
-        || b.0.try_wait().unwrap().is_some() || diagnostics(data.path()) != (1, 0),
+        || b.0.try_wait().unwrap().is_some() || diagnostics(data.path()) != (1, None),
     );
-    assert_eq!(diagnostics(data.path()), (1, 0));
+    assert_eq!(diagnostics(data.path()), (1, None));
     expect_secondary_exit(&mut b, data.path(), "b");
     wait_for("A received the reopen request", || {
         data.path().join("a-activation").is_file()
@@ -158,7 +158,7 @@ fn b17_two_quick_launches_only_activate_the_primary() {
     let mut c = launch(data.path(), "quick", "c");
     expect_secondary_exit(&mut b, data.path(), "b");
     expect_secondary_exit(&mut c, data.path(), "c");
-    assert_eq!(diagnostics(data.path()), (1, 0));
+    assert_eq!(diagnostics(data.path()), (1, None));
     wait_for("the WebView acknowledged the activation", || {
         data.path().join("a-ack").is_file()
     });
