@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { freezePageClock, sampleIpc } from "./support/sample-ipc.js";
 
 // Luồng viết của phiếu P-B10 trên bộ lệnh mẫu (dữ liệu giữ trong sessionStorage của tab, như kho trên máy).
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
@@ -193,28 +194,40 @@ test("B10-4 changing chapters waits for session_end and locks the editor meanwhi
   page,
 }) => {
   await createChapter(page);
-  await page.keyboard.type("Chương A");
-  await addFault(page, {
-    command: "edDocSave",
-    match: { save_kind: "session_end" },
-    hold: true,
-  });
+  const destinationHash = new URL(page.url()).hash;
+  const [destinationOpen] = await calls(page, "edDocOpen");
   await page.getByRole("link", { name: "← Thư viện" }).click();
-  await expect.poll(() => heldCount(page)).toBe(1);
-  // Chưa có kết quả lưu: vẫn ở Doc A, vùng viết không nhận chữ gõ trong lúc chốt.
-  await expect(pageTitle(page)).toHaveText("Đang viết");
-  await expect(editor(page)).toHaveAttribute("contenteditable", "false");
-  await editor(page).click();
-  await page.keyboard.type(" gõ lúc chốt");
-  await expect(editor(page)).toHaveText("Chương A");
-
-  await releaseHeld(page);
-  await expect(pageTitle(page)).toHaveText("Thư viện");
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
-  await expect(pageTitle(page)).toHaveText("Đang viết");
-  // Doc B chỉ mở sau khi lượt lưu A đã có kết quả.
+  await expect(editor(page)).toBeFocused();
   expect(await calls(page, "edDocOpen")).toHaveLength(2);
+
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  await freezePageClock(page);
+  await page.keyboard.type("Chương A");
+  await ipc.hold("edDocSave", 1, { save_kind: "session_end" });
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, destinationHash);
+  await expect
+    .poll(() => ipc.held())
+    .toEqual([{ command: "edDocSave", callNumber: 1 }]);
+
+  // Đã yêu cầu mở Doc B nhưng cổng kết phiên vẫn đang chờ lượt lưu của A.
+  expect(await calls(page, "edDocOpen")).toHaveLength(2);
+  await expect(pageTitle(page)).toHaveText("Đang viết");
+  await expect(editor(page)).toHaveAttribute("contenteditable", "false");
+  await editor(page).focus();
+  await page.keyboard.type(" gõ lúc chốt");
+  await expect(editor(page)).toHaveText("Chương A");
+  expect(await calls(page, "edDocOpen")).toHaveLength(2);
+
+  await ipc.release("edDocSave", 1);
+  await expect
+    .poll(async () => (await calls(page, "edDocOpen")).length)
+    .toBe(3);
+  const opens = await calls(page, "edDocOpen");
+  expect(opens[2].doc_id).toBe(destinationOpen.doc_id);
 
   const state = await sampleState(page);
   const texts = Object.values(state.docs).map((doc) =>
