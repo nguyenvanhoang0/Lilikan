@@ -33,6 +33,7 @@
 | 05/12/2026 14:37 | [Xử lý duyệt vòng 1, đợt 2](Lilikan-Xu-ly-duyet-vong-1-dot-2-2026-12-05.md) | 16 lỗi Chặn và 35 câu hỏi của PR #22–#26: phân mức lại, hướng sửa theo tài liệu, đề xuất trả lời, vấn đề mới N1–N12. Chờ chủ dự án chốt các dòng Mới, MHT-04, MHT-05. |
 | 08/12/2026 21:30 | [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) | Đợt hiện tại, quyết định đang chờ chủ dự án, quy trình đã đổi, lời mở cho cuộc điều phối mới. Mỗi đợt một cuộc điều phối mới, chỉ đọc tệp này. |
 | 08/12/2026 22:00 | [Các nhóm ca biên lớn](Lilikan-Nhom-ca-bien-2026-12-08.md) | 14 nhóm N0–N13 có không gian đầu vào hay xen kẽ sự kiện rất lớn; nơi gặp theo đợt; bất biến, dòng MHT và hạ tầng thử phải có trước phiếu đầu tiên của nhóm. |
+| 10/12/2026 09:50 | [Phân tích Wiki linh hoạt và gói thư viện](Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md) | Đề xuất, chưa chốt: ba cách nối hồ sơ, từ điển trường, mục và trường tự tạo, tùy chọn và bảng tra, gói thư viện Wiki; mức ảnh hưởng và 5 điểm chờ chốt. |
 
 ## Nguồn đang áp dụng
 
