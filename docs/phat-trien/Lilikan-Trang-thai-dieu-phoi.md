@@ -11,6 +11,7 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 ## Đợt hiện tại
 
 - **Đợt đầu (bước 0–4)**: xong 08/12, 39 phiếu. Nghiệm thu người kiểm P-B10 trên Windows đạt.
+- **10–14/12:** chạy theo [Kế hoạch 10–14/12](Lilikan-Ke-hoach-10-14-12.md): GPT viết phiếu nháp và làm, Claude C2 làm canvas, Claude C1 chỉ chốt và gộp đến thứ Hai.
 - **Đợt 2 (bước 5–6, tới ứng viên beta)**: kế hoạch chốt 09/12, chia bốn chặng; phiếu chưa viết ghi "dự kiến" (mã có thể đổi khi viết). Hạ tầng thử P-A14, P-B19 đã xong. Tài khoản Claude (mở được canvas) có hạn mức, nên mỗi chặng chỉ 1–2 phiếu UI/UX; phiếu UI/UX chỉ làm phần hình, nối dây và duyệt mã do tài khoản khác ([phieu-viec.md](../quy-trinh/phieu-viec.md), Phiếu UI/UX).
 
 | Chặng | Tài khoản khác (Cơ chế, lõi, adapter, mẫu) | Tài khoản Claude (UI/UX, phần hình) |
