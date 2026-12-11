@@ -17,6 +17,7 @@ enum Phase {
     Idle,
     Waiting {
         probe: Probe,
+        armed: bool,
         sent: bool,
     },
     Dialog(u32),
@@ -39,24 +40,39 @@ impl Activation {
             id: self.next_id,
             deadline: received_at + timeout,
         };
-        self.phase = Phase::Waiting { probe, sent: false };
+        self.phase = Phase::Waiting {
+            probe,
+            armed: false,
+            sent: false,
+        };
         Some(probe)
     }
 
-    fn send_pending(&mut self) -> Option<Probe> {
-        let Phase::Waiting { probe, sent } = &mut self.phase else {
+    fn arm_pending(&mut self) -> Option<Probe> {
+        let Phase::Waiting { probe, armed, .. } = &mut self.phase else {
             return None;
         };
-        if *sent {
+        if *armed {
+            return None;
+        }
+        *armed = true;
+        Some(*probe)
+    }
+
+    fn send_pending(&mut self, now: Instant) -> Option<Probe> {
+        let Phase::Waiting {
+            probe,
+            armed: true,
+            sent,
+        } = &mut self.phase
+        else {
+            return None;
+        };
+        if *sent || now >= probe.deadline {
             return None;
         }
         *sent = true;
         Some(*probe)
-    }
-
-    #[cfg(windows)]
-    fn has_unsent(&self) -> bool {
-        matches!(self.phase, Phase::Waiting { sent: false, .. })
     }
 
     pub(super) fn clear(&mut self) {
@@ -64,14 +80,14 @@ impl Activation {
     }
 
     fn acknowledge(&mut self, id: u32, now: Instant) {
-        if matches!(self.phase, Phase::Waiting { probe, sent: true } if probe.id == id && now < probe.deadline)
+        if matches!(self.phase, Phase::Waiting { probe, sent: true, .. } if probe.id == id && now < probe.deadline)
         {
             self.clear();
         }
     }
 
     fn expire(&mut self, id: u32, now: Instant) -> bool {
-        if matches!(self.phase, Phase::Waiting { probe, sent: true } if probe.id == id && now >= probe.deadline)
+        if matches!(self.phase, Phase::Waiting { probe, .. } if probe.id == id && now >= probe.deadline)
         {
             self.phase = Phase::Dialog(id);
             return true;
@@ -137,7 +153,7 @@ mod desktop {
         let Some(recovery) = app.try_state::<WindowRecovery>() else {
             return;
         };
-        let received_at = Instant::now();
+        let received_at = now(app);
         #[cfg(test)]
         let control = app.try_state::<ActivationControl>();
         #[cfg(test)]
@@ -156,7 +172,7 @@ mod desktop {
         let post = move || {
             let app = handle.clone();
             let _ = handle.run_on_main_thread(move || {
-                activate(&app);
+                activate(&app, true);
                 #[cfg(test)]
                 if let Some(control) = app.try_state::<ActivationControl>()
                     && let Some(forwarded) = &control.forwarded
@@ -181,19 +197,18 @@ mod desktop {
             let app = handle.clone();
             let _ = handle.run_on_main_thread(move || {
                 let recovery = app.state::<WindowRecovery>();
-                let pending = recovery.lifecycle.lock().is_ok_and(|mut state| {
+                if let Ok(mut state) = recovery.lifecycle.lock() {
                     state.activation_ready = true;
-                    state.activation.has_unsent()
-                });
-                if pending {
-                    activate(&app);
+                }
+                if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                    emit_query(&window, false);
                 }
             });
         });
         let app = app.clone();
         let handle = app.clone();
         app.listen(ACKNOWLEDGEMENT, move |event| {
-            let now = Instant::now();
+            let now = now(&handle);
             let recovery = handle.state::<WindowRecovery>();
             if let Ok(id) = serde_json::from_str(event.payload())
                 && let Ok(mut state) = recovery.lifecycle.lock()
@@ -203,38 +218,57 @@ mod desktop {
         });
     }
 
-    fn activate<R: Runtime>(app: &AppHandle<R>) {
+    pub(crate) fn resume_activation<R: Runtime>(app: &AppHandle<R>) {
+        activate(app, false);
+    }
+
+    fn activate<R: Runtime>(app: &AppHandle<R>, from_launch: bool) {
         let (Some(recovery), Some(window)) = (
             app.try_state::<WindowRecovery>(),
             app.get_webview_window(MAIN_WINDOW),
         ) else {
             return;
         };
-        let probe = {
+        let timer = {
+            let Ok(mut state) = recovery.lifecycle.lock() else {
+                return;
+            };
+            if state.exiting {
+                return;
+            }
+            state.activation.arm_pending()
+        };
+        if !from_launch && timer.is_none() {
+            return;
+        }
+
+        bring_forward(&window);
+        if let Some(probe) = timer {
+            // Hạn bắt đầu từ lúc nhận lần mở đầu và không phụ thuộc READY.
+            schedule(app.clone(), probe);
+        }
+        emit_query(&window, from_launch);
+    }
+
+    fn emit_query<R: Runtime>(window: &WebviewWindow<R>, allow_focus_only: bool) {
+        let app = window.app_handle();
+        let recovery = app.state::<WindowRecovery>();
+        let query = {
             let Ok(mut state) = recovery.lifecycle.lock() else {
                 return;
             };
             if state.exiting || !state.activation_ready {
                 return;
             }
-            if state.can_probe_on_activation() {
-                state.activation.send_pending()
-            } else {
-                None
-            }
+            state
+                .activation
+                .send_pending(now(app))
+                .map(|probe| probe.id)
         };
-
-        bring_forward(&window);
-        if let Some(probe) = probe {
-            // Đăng hạn trước khi gửi câu hỏi để kể cả WebView không nhận được vẫn có hộp sự cố.
-            schedule(app.clone(), probe);
+        // Payload rỗng chỉ chuyển focus, kể cả về hộp xác nhận đóng đã có.
+        if query.is_some() || allow_focus_only {
+            let _ = window.emit_to(EventTarget::window(MAIN_WINDOW), QUERY, query);
         }
-        // Lượt đóng đã nhận chỉ chuyển focus. Payload rỗng không mở hạn hay gửi báo nhận.
-        let _ = window.emit_to(
-            EventTarget::window(MAIN_WINDOW),
-            QUERY,
-            probe.map(|probe| probe.id),
-        );
     }
 
     fn bring_forward<R: Runtime>(window: &WebviewWindow<R>) {
@@ -259,11 +293,16 @@ mod desktop {
     }
 
     fn schedule<R: Runtime>(app: AppHandle<R>, probe: Probe) {
+        let current = now(&app);
+        if current >= probe.deadline {
+            check_deadline(&app, probe, current);
+            return;
+        }
         #[cfg(test)]
         if let Some(control) = app.try_state::<ActivationControl>()
             && control.manual_timer
         {
-            *control.timer.lock().unwrap() = Some(probe);
+            control.timers.lock().unwrap().push(probe);
             return;
         }
         thread::spawn(move || {
@@ -273,6 +312,18 @@ mod desktop {
                 check_deadline(&handle, probe, Instant::now());
             });
         });
+    }
+
+    fn now<R: Runtime>(app: &AppHandle<R>) -> Instant {
+        #[cfg(test)]
+        if let Some(control) = app.try_state::<ActivationControl>()
+            && let Some(clock) = &control.clock
+        {
+            return *clock.current.lock().unwrap();
+        }
+        #[cfg(not(test))]
+        let _ = app;
+        Instant::now()
     }
 
     fn check_deadline<R: Runtime>(app: &AppHandle<R>, probe: Probe, now: Instant) -> bool {
@@ -366,10 +417,17 @@ mod desktop {
     }
 
     #[cfg(test)]
+    struct ActivationClock {
+        start: Instant,
+        current: Mutex<Instant>,
+    }
+
+    #[cfg(test)]
     #[derive(Default)]
     pub(crate) struct ActivationControl {
         manual_timer: bool,
-        timer: std::sync::Mutex<Option<Probe>>,
+        timers: Mutex<Vec<Probe>>,
+        clock: Option<ActivationClock>,
         focus: std::sync::Mutex<Option<FocusOutcome>>,
         show_dialog: Option<ShowDialog>,
         defer_dialog: Option<Box<dyn Fn(PostActivation) + Send + Sync>>,
@@ -386,6 +444,15 @@ mod desktop {
                 manual_timer,
                 ..Self::default()
             }
+        }
+
+        pub(crate) fn with_manual_clock(mut self) -> Self {
+            let start = Instant::now();
+            self.clock = Some(ActivationClock {
+                start,
+                current: Mutex::new(start),
+            });
+            self
         }
 
         pub(crate) fn with_dialog(
@@ -424,6 +491,10 @@ mod desktop {
             *self.focus.lock().unwrap()
         }
 
+        pub(crate) fn timer_count(&self) -> usize {
+            self.timers.lock().unwrap().len()
+        }
+
         pub(crate) fn with_forwarded(
             mut self,
             observe: impl Fn(usize) + Send + Sync + 'static,
@@ -437,7 +508,10 @@ mod desktop {
             post: impl Fn(usize, PostActivation) + Send + Sync + 'static,
         ) -> Self {
             self.reorder = Some(ReorderActivation {
-                first: Instant::now(),
+                first: self
+                    .clock
+                    .as_ref()
+                    .map_or_else(Instant::now, |clock| clock.start),
                 post: Box::new(post),
             });
             self
@@ -469,18 +543,26 @@ mod desktop {
         }
 
         pub(crate) fn advance<R: Runtime>(&self, app: &AppHandle<R>, elapsed: Duration) -> bool {
-            let Some(probe) = *self.timer.lock().unwrap() else {
-                return false;
-            };
+            let probe = self.timers.lock().unwrap().last().copied();
             let received_at = self
                 .reorder
                 .as_ref()
                 .filter(|_| self.received.load(std::sync::atomic::Ordering::Relaxed) <= 2)
-                .map_or_else(
-                    || probe.deadline - app.state::<WindowRecovery>().activation_timeout,
-                    |reorder| reorder.first,
-                );
-            check_deadline(app, probe, received_at + elapsed)
+                .map(|reorder| reorder.first)
+                .or_else(|| {
+                    probe.map(|probe| {
+                        probe.deadline - app.state::<WindowRecovery>().activation_timeout
+                    })
+                })
+                .or_else(|| self.clock.as_ref().map(|clock| clock.start));
+            let Some(received_at) = received_at else {
+                return false;
+            };
+            let now = received_at + elapsed;
+            if let Some(clock) = &self.clock {
+                *clock.current.lock().unwrap() = now;
+            }
+            probe.is_some_and(|probe| check_deadline(app, probe, now))
         }
     }
 }
@@ -488,7 +570,7 @@ mod desktop {
 #[cfg(all(test, windows))]
 pub(crate) use desktop::ActivationControl;
 #[cfg(windows)]
-pub(crate) use desktop::{activate_existing, listen};
+pub(crate) use desktop::{activate_existing, listen, resume_activation};
 
 #[cfg(test)]
 mod tests {
@@ -511,7 +593,8 @@ mod tests {
             let mut state = Lifecycle::default();
             let start = Instant::now();
             let probe = state.activation.start(start, timeout()).unwrap();
-            state.activation.send_pending().unwrap();
+            state.activation.arm_pending().unwrap();
+            state.activation.send_pending(start).unwrap();
             assert_eq!(
                 state.begin_activation_dialog(probe.id, probe.deadline),
                 Some(0)
@@ -539,10 +622,13 @@ mod tests {
                 .start(start + Duration::from_millis(200), timeout())
                 .is_none()
         );
-        let sent_by_c = activation.send_pending().unwrap();
+        let dispatched_at = start + Duration::from_millis(200);
+        assert_eq!(activation.arm_pending().unwrap().id, probe.id);
+        assert!(activation.arm_pending().is_none());
+        let sent_by_c = activation.send_pending(dispatched_at).unwrap();
         assert_eq!(sent_by_c.id, probe.id);
         assert_eq!(sent_by_c.deadline, start + timeout());
-        assert!(activation.send_pending().is_none());
+        assert!(activation.send_pending(dispatched_at).is_none());
         assert!(!activation.expire(probe.id, before));
         activation.acknowledge(probe.id, probe.deadline);
         assert!(activation.expire(probe.id, probe.deadline));
@@ -552,17 +638,52 @@ mod tests {
         assert!(activation.start(probe.deadline, timeout()).is_some());
     }
 
+    #[test]
+    fn b17_unready_webview_expires_at_the_first_receipt_deadline() {
+        use super::super::Lifecycle;
+
+        let mut state = Lifecycle::default();
+        let start = Instant::now();
+        let first = state.activation.start(start, timeout()).unwrap();
+        assert!(
+            state
+                .activation
+                .start(start + Duration::from_millis(200), timeout())
+                .is_none()
+        );
+        assert_eq!(
+            state.activation.arm_pending().unwrap().deadline,
+            first.deadline
+        );
+        assert!(state.activation.arm_pending().is_none());
+        let before = first.deadline - Duration::from_millis(1);
+        state.activation.acknowledge(first.id, before);
+        assert_eq!(state.begin_activation_dialog(first.id, before), None);
+        assert!(state.activation.send_pending(first.deadline).is_none());
+        assert_eq!(
+            state.begin_activation_dialog(first.id, first.deadline),
+            Some(0)
+        );
+        assert!(state.activation.send_pending(first.deadline).is_none());
+        assert_eq!(
+            state.begin_activation_dialog(first.id, first.deadline),
+            None
+        );
+    }
+
     // Nghiệm thu P-B17, ca 6: phản hồi cũ không trả lời câu hỏi của lượt mới.
     #[test]
     fn b17_acknowledges_two_healthy_launches_without_a_dialog() {
         let start = Instant::now();
         let mut activation = Activation::default();
         let first = activation.start(start, timeout()).unwrap();
-        activation.send_pending().unwrap();
+        activation.arm_pending().unwrap();
+        activation.send_pending(start).unwrap();
         activation.acknowledge(first.id, start);
         let later = start + Duration::from_millis(200);
         let second = activation.start(later, timeout()).unwrap();
-        activation.send_pending().unwrap();
+        activation.arm_pending().unwrap();
+        activation.send_pending(later).unwrap();
         activation.acknowledge(first.id, later);
         assert!(activation.start(later, timeout()).is_none());
         activation.acknowledge(second.id, later);
@@ -579,7 +700,7 @@ mod tests {
             let mut state = Lifecycle::default();
             let start = Instant::now();
             let probe = state.activation.start(start, timeout()).unwrap();
-            state.activation.send_pending().unwrap();
+            state.activation.arm_pending().unwrap();
             if dialog_already_requested {
                 assert_eq!(
                     state.begin_activation_dialog(probe.id, probe.deadline),

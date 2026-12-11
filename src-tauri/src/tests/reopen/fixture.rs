@@ -97,22 +97,34 @@ fn b17_desktop_child() {
                 let name: String = serde_json::from_str(event.payload()).unwrap();
                 fs::write(markers.join(format!("{role}-{name}")), []).unwrap();
             });
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
-                .title("Lilikan B17")
-                .data_directory(webview_data)
-                .initialization_script(format!("globalThis.testMode = {mode_for_page};"))
-                .maximized(a && mode == "maximized")
-                .fullscreen(a && mode == "foreground")
-                .build()?;
-            fs::write(&stage, "WebView built").unwrap();
+            let startup = mode.starts_with("startup-");
+            let window_delay = match mode.as_str() {
+                "startup-window-in-time" => Some(2_000),
+                "startup-window-after-deadline" => Some(3_100),
+                _ => None,
+            };
             let forwarded = flags.clone();
-            let mut activation = ActivationControl::new(matches!(
-                mode.as_str(),
-                "unresponsive" | "quick" | "closing" | "presenter-order" | "presenter-visible"
-            ))
+            let mut activation = ActivationControl::new(
+                startup
+                    || matches!(
+                        mode.as_str(),
+                        "unresponsive"
+                            | "quick"
+                            | "closing"
+                            | "presenter-order"
+                            | "presenter-visible"
+                    ),
+            )
             .with_forwarded(move |receipt| {
                 fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
             });
+            if startup || mode == "unresponsive" {
+                activation = activation.with_manual_clock();
+            }
+            if window_delay.is_some() {
+                // Chạy ngay tác vụ native của lần mở khi chưa có cửa sổ chính.
+                activation = activation.with_reordered_delivery(|_, post| post());
+            }
             if mode == "unresponsive" {
                 let gate = flags.clone();
                 activation = activation.with_reordered_delivery(move |receipt, post| {
@@ -147,10 +159,12 @@ fn b17_desktop_child() {
                     move || fs::write(processed.join("presentation-processed"), []).unwrap(),
                 );
             }
-            if matches!(
-                mode.as_str(),
-                "unresponsive" | "closing" | "presenter-order"
-            ) {
+            if startup
+                || matches!(
+                    mode.as_str(),
+                    "unresponsive" | "closing" | "presenter-order"
+                )
+            {
                 let dialog_flags = flags.clone();
                 activation = activation.with_dialog(move |reply| {
                     let flags = dialog_flags.clone();
@@ -169,6 +183,23 @@ fn b17_desktop_child() {
                 });
             }
             app.manage(activation);
+            if let Some(delay) = window_delay {
+                assert!(app.get_webview_window("main").is_none());
+                window_recovery::activate_existing(app.handle());
+                assert!(flags.join("forwarded-1").is_file());
+                assert!(
+                    !app.state::<ActivationControl>()
+                        .advance(app.handle(), Duration::from_millis(delay))
+                );
+            }
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+                .title("Lilikan B17")
+                .data_directory(webview_data)
+                .initialization_script(format!("globalThis.testMode = {mode_for_page};"))
+                .maximized(a && mode == "maximized")
+                .fullscreen(a && mode == "foreground")
+                .build()?;
+            fs::write(&stage, "WebView built").unwrap();
             setup_desktop(
                 app,
                 directory,
@@ -219,6 +250,9 @@ fn b17_desktop_child() {
                         if fs::remove_file(flags.join("release-activation-ready")).is_ok() {
                             window.eval("globalThis.releaseActivationReady()").unwrap();
                         }
+                        if fs::remove_file(flags.join("release-activation-ack")).is_ok() {
+                            window.eval("globalThis.releaseActivationAck()").unwrap();
+                        }
                         if fs::remove_file(flags.join("close-for-test")).is_ok() {
                             window.close().unwrap();
                         }
@@ -249,7 +283,13 @@ fn b17_desktop_child() {
                             let observed = handle.clone();
                             handle
                                 .run_on_main_thread(move || {
-                                    let focus = observed.state::<ActivationControl>().focus();
+                                    let control = observed.state::<ActivationControl>();
+                                    let focus = control.focus();
+                                    fs::write(
+                                        flags.join("activation-timers"),
+                                        control.timer_count().to_string(),
+                                    )
+                                    .unwrap();
                                     fs::write(
                                         flags.join("window-state"),
                                         format!(

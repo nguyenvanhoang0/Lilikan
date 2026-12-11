@@ -32,7 +32,9 @@ mod windows;
 #[cfg(all(test, windows))]
 pub(crate) use activation::ActivationControl;
 #[cfg(windows)]
-pub(crate) use activation::{activate_existing, listen as listen_for_activation};
+pub(crate) use activation::{
+    activate_existing, listen as listen_for_activation, resume_activation,
+};
 #[cfg(all(test, windows))]
 pub(crate) use windows::{simulate_renderer_failure, unresponsive_visible};
 

@@ -123,6 +123,7 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     wait_for("A received B before posting its native task", || {
         data.path().join("first-post-held").is_file()
     });
+    assert!(!advance(data.path(), 200));
     let mut c = launch(data.path(), "unresponsive", "c");
     wait_for("C's native task ran while B was held", || {
         data.path().join("forwarded-2").is_file()
@@ -401,24 +402,122 @@ public static class B17Receiver {
         .unwrap())
 }
 
-// Receiver thật đã có trước khi trang đăng ký listener. Giữ lượt mở để xử lý sau.
+fn expect_startup_activation(data: &Path, timers: usize) {
+    let state = data.join("window-state");
+    if state.is_file() {
+        fs::remove_file(state).unwrap();
+    }
+    expect_foreground_or_attention(data);
+    assert_eq!(
+        fs::read_to_string(data.join("activation-timers")).unwrap(),
+        timers.to_string()
+    );
+}
+
+fn release_activation_ready(data: &Path) {
+    let ready = data.join("a-activation-ready-released");
+    if ready.is_file() {
+        fs::remove_file(&ready).unwrap();
+    }
+    fs::write(data.join("release-activation-ready"), []).unwrap();
+    wait_for("the WebView sends READY", || ready.is_file());
+}
+
+fn launch_before_ready(data: &Path, role: &str, receipt: usize) {
+    let mut secondary = launch(data, "startup-unready", role);
+    expect_secondary_exit(&mut secondary, data, role);
+    assert!(!data.join(format!("{role}-setup-entered")).exists());
+    wait_for("the receiver handled the launch before READY", || {
+        data.join(format!("forwarded-{receipt}")).is_file()
+    });
+    assert!(!data.join("a-activation").exists());
+}
+
+// Ca 4b: READY trước hạn mở đường cho một ping và ACK hợp lệ hủy hạn.
 #[test]
 fn b17_keeps_the_first_launch_until_the_webview_can_listen() {
     let (_desktop, data, _a) = started("startup-unready");
     let data = data.path();
-    let mut b = launch(data, "startup-unready", "b");
-    expect_secondary_exit(&mut b, data, "b");
-    wait_for("the receiver handled B before the page was ready", || {
-        data.join("forwarded-1").is_file()
-    });
-    assert!(!data.join("a-activation").exists());
-    fs::write(data.join("release-activation-ready"), []).unwrap();
+    launch_before_ready(data, "b", 1);
+    expect_startup_activation(data, 1);
+    assert!(!advance(data, 2_000));
+    release_activation_ready(data);
+    let ack_held = data.join("a-activation-ack-held");
     wait_for(
-        "the page receives and acknowledges the saved launch",
-        || data.join("a-ack").is_file(),
+        "the WebView receives the saved launch and holds ACK",
+        || ack_held.is_file(),
     );
+    fs::remove_file(&ack_held).unwrap();
+    release_activation_ready(data);
+    assert!(!advance(data, 2_500));
+    fs::write(data.join("release-activation-ack"), []).unwrap();
+    wait_for("the WebView replies to the saved launch", || {
+        data.join("a-ack").is_file()
+    });
+    wait_until_idle(data);
+    assert!(
+        !ack_held.exists(),
+        "the repeated READY must not send another ping"
+    );
+    assert!(!advance(data, 3_000));
+    assert!(!data.join("incident-open").exists());
+    expect_startup_activation(data, 1);
     assert!(!data.join("forwarded-2").exists());
     assert_eq!(diagnostics(data), (1, None));
+}
+
+// Ca 4a và 4c: B và C dùng chung hạn; READY sau hạn không khởi động lại lượt.
+#[test]
+fn b17_focuses_and_times_out_before_the_webview_is_ready() {
+    let (_desktop, data, _a) = started("startup-unready");
+    let data = data.path();
+    launch_before_ready(data, "b", 1);
+    expect_startup_activation(data, 1);
+    assert!(!advance(data, 200));
+    launch_before_ready(data, "c", 2);
+    expect_startup_activation(data, 1);
+    let incident = data.join("incident-open");
+    assert!(!advance(data, 2_999));
+    assert!(!incident.exists());
+    assert!(advance(data, 3_000));
+    wait_for("A presents exactly one incident before READY", || {
+        incident.is_file()
+    });
+    assert!(!advance(data, 3_100));
+    release_activation_ready(data);
+    assert!(!advance(data, 3_100));
+    assert!(!data.join("a-activation").exists());
+    assert!(incident.is_file());
+    expect_startup_activation(data, 1);
+    assert_eq!(diagnostics(data), (1, None));
+    fs::write(data.join("choose-wait"), []).unwrap();
+    wait_until_idle(data);
+}
+
+// Ca 4d: hạn giữ từ điểm nhận khi chưa có cửa sổ, cả trước lẫn sau mốc 3.000 ms.
+#[test]
+fn b17_resumes_a_launch_when_the_native_window_is_built() {
+    for (mode, timers) in [
+        ("startup-window-in-time", 1),
+        ("startup-window-after-deadline", 0),
+    ] {
+        let (_desktop, data, _a) = started(mode);
+        let data = data.path();
+        expect_startup_activation(data, timers);
+        let incident = data.join("incident-open");
+        if timers == 1 {
+            assert!(!advance(data, 2_999));
+            assert!(!incident.exists());
+            assert!(advance(data, 3_000));
+        }
+        wait_for("setup resumes the deadline from the saved receipt", || {
+            incident.is_file()
+        });
+        assert!(!advance(data, 3_100));
+        assert!(!data.join("a-activation").exists());
+        fs::write(data.join("choose-wait"), []).unwrap();
+        wait_until_idle(data);
+    }
 }
 
 fn wait_until_idle(data: &Path) {

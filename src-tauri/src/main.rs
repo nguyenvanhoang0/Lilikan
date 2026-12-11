@@ -122,6 +122,8 @@ fn setup_desktop<R: tauri::Runtime>(
     }
     app.manage(state);
     window_recovery::listen(app.handle());
+    #[cfg(windows)]
+    window_recovery::resume_activation(app.handle());
     Ok(())
 }
 

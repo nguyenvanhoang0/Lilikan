@@ -27,6 +27,7 @@
   }
   const op = () => crypto.randomUUID();
   const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
+  const holdsReady = window.testMode.startsWith("startup-");
   const holdsActivation = ["unresponsive", "closing", "presenter-order", "presenter-visible"].includes(window.testMode);
   const preparesClose = ["closing", "presenter-order", "presenter-visible"].includes(window.testMode);
   sessionStorage.setItem("b17-page", String(page));
@@ -38,15 +39,24 @@
   await listen("lilikan://window-activation", async ({ payload }) => {
     await mark("activation");
     if (payload === null) return;
-    if (holdsActivation) {
+    if (holdsReady) {
+      globalThis.releaseActivationAck = async () => {
+        await emit("lilikan://window-activation-acknowledged", payload);
+        await mark("ack");
+      };
+      await mark("activation-ack-held");
+    } else if (holdsActivation) {
       await mark(`activation-page-${page}`);
     } else {
       await emit("lilikan://window-activation-acknowledged", payload);
       await mark("ack");
     }
   });
-  if (window.testMode === "startup-unready") {
-    globalThis.releaseActivationReady = () => emit("lilikan://window-activation-ready");
+  if (holdsReady) {
+    globalThis.releaseActivationReady = async () => {
+      await emit("lilikan://window-activation-ready");
+      await mark("activation-ready-released");
+    };
   } else {
     await emit("lilikan://window-activation-ready");
   }
