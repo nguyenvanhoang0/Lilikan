@@ -1,6 +1,6 @@
 # P-A21 · Hệ tệp giả lập lỗi cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** P-T02 (bảng ca N1, N4 cho biết ô nào cần lỗi hệ tệp); **Mở khóa** P-A16, P-A17, P-C13; P-A15 chỉ khi bảng ca N1 hoặc N4 có ô dùng nó (người viết phiếu A15 quyết)
 
 ## Mục lục đọc
