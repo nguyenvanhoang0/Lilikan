@@ -21,7 +21,9 @@ chrono.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 lilikan-webview2 = { path = "src/webview2" }
+native-windows-gui.workspace = true
 rfd.workspace = true
+tauri-plugin-single-instance.workspace = true
 
 [dev-dependencies]
 jsonschema.workspace = true
