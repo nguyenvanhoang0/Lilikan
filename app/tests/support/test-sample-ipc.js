@@ -124,6 +124,15 @@ test("waitFor reports an unmet condition after the last turn", async () => {
   assert.equal(checks, turns + 1);
 });
 
+test("waitFor includes the diagnostic state when the condition stays false", async () => {
+  const neverReady = () => false;
+  const describe = () => 'IPC state: {"started":1,"held":[1]}';
+
+  await assert.rejects(waitFor(neverReady, { turns: 1, describe }), {
+    message: `Condition not met after 1 turns: () => false\n${describe()}`,
+  });
+});
+
 test("P-B19 1–2: sends once at the idle boundary", async (t) => {
   // Hồi quy, xanh trên mã cũ: hai phía của biên nhịp lưu đã đúng.
   const { ipc, clock, content } = await writingSession(t);
@@ -157,54 +166,83 @@ test("P-B19 4: fails only the second call of the named command", async () => {
   ]);
 });
 
-for (const delayTurns of [0, 5]) {
-  test(`P-B19 3 and 5: resends at the reply deadline and accepts the first success (delayTurns=${delayTurns})`, async (t) => {
-    const { ipc, clock, saved, commands, target, saveAttempts } =
-      await writingSession(t, delayTurns);
-    const saveCalls = () =>
-      ipc.calls().filter(({ command }) => command === "edDocSave");
-    const completionFlags = () => saveCalls().map(({ done }) => done);
-    ipc.hold("edDocSave", 1);
-    ipc.hold("edDocSave", 2);
-    await clock.advance(saveIdleMs);
-    await waitFor(() => ipc.held().length > 0);
-    assert.deepEqual(ipc.held(), [{ command: "edDocSave", callNumber: 1 }]);
+async function checkResend(t, delayTurns) {
+  const { ipc, clock, saved, commands, target, saveAttempts } =
+    await writingSession(t, delayTurns);
+  const saveCalls = () =>
+    ipc.calls().filter(({ command }) => command === "edDocSave");
+  const completionFlags = () => saveCalls().map(({ done }) => done);
+  const waitOptions = {
+    describe: () =>
+      JSON.stringify({
+        now: Date.now(),
+        saveAttempts,
+        calls: ipc.calls().map(({ command, callNumber, done }) => ({
+          command,
+          callNumber,
+          done,
+        })),
+        held: ipc.held(),
+        savedCount: saved.length,
+      }),
+  };
+  ipc.hold("edDocSave", 1);
+  ipc.hold("edDocSave", 2);
+  await clock.advance(saveIdleMs);
+  await waitFor(() => ipc.held().length > 0, waitOptions);
+  assert.deepEqual(ipc.held(), [{ command: "edDocSave", callNumber: 1 }]);
 
-    // Hồi quy, xanh trên mã cũ khi không thêm lượt trễ.
-    await clock.advance(replyDeadlineMs);
-    await waitFor(() => saveCalls().length >= 2);
-    assert.deepEqual(completionFlags(), [false, false]);
+  // Hồi quy, xanh trên mã cũ khi không thêm lượt trễ.
+  await clock.advance(replyDeadlineMs);
+  await waitFor(() => saveCalls().length >= 2, waitOptions);
+  assert.deepEqual(completionFlags(), [false, false]);
 
-    await ipc.release("edDocSave", 1);
-    await waitFor(() => {
-      const [firstDone, resendDone] = completionFlags();
-      return firstDone === true && resendDone === false && saved.length > 0;
-    });
-    assert.deepEqual(completionFlags(), [true, false]);
-    const { revision_id } = await commands.edDocOpen({
-      ...target,
-      workspace_key: null,
-    });
-    assert.deepEqual(saved, [revision_id]);
-
-    await clock.advance(replyDeadlineMs);
-    await ipc.release("edDocSave", 2);
-    await waitFor(() => saveAttempts.succeeded >= 2);
-    // `done` đến trước phản hồi. Nhường lượt để Autosave xử lý cả phản hồi muộn.
-    await new Promise(setImmediate);
-    const calls = saveCalls();
-    assert.deepEqual(
-      calls.map(({ done }) => done),
-      [true, true],
-    );
-    // Lượt thừa có thể còn ở đoạn chờ trước khi vào nhật ký IPC.
-    assert.equal(saveAttempts.started, 2);
-    const [first, resend] = calls;
-    assert.ok(first.req.op_id);
-    assert.deepEqual(resend.req, first.req);
-    assert.deepEqual(saved, [revision_id]);
+  await ipc.release("edDocSave", 1);
+  await waitFor(() => {
+    const [firstDone, resendDone] = completionFlags();
+    return firstDone === true && resendDone === false && saved.length > 0;
+  }, waitOptions);
+  assert.deepEqual(completionFlags(), [true, false]);
+  const { revision_id } = await commands.edDocOpen({
+    ...target,
+    workspace_key: null,
   });
+  assert.deepEqual(saved, [revision_id]);
+
+  await clock.advance(replyDeadlineMs);
+  await ipc.release("edDocSave", 2);
+  await waitFor(() => saveAttempts.succeeded >= 2, waitOptions);
+  // `done` đến trước phản hồi. Nhường lượt để Autosave xử lý cả phản hồi muộn.
+  await new Promise(setImmediate);
+  const calls = saveCalls();
+  assert.deepEqual(
+    calls.map(({ done }) => done),
+    [true, true],
+  );
+  // Lượt thừa có thể còn ở đoạn chờ trước khi vào nhật ký IPC.
+  assert.equal(saveAttempts.started, 2);
+  const [first, resend] = calls;
+  assert.ok(first.req.op_id);
+  assert.deepEqual(resend.req, first.req);
+  assert.deepEqual(saved, [revision_id]);
 }
+
+const saveDelayTurns = [0, 5];
+for (const delayTurns of saveDelayTurns) {
+  test(`P-B19 3 and 5: resends at the reply deadline and accepts the first success (delayTurns=${delayTurns})`, (t) =>
+    checkResend(t, delayTurns));
+}
+
+test("P-B32 3 and 5 repeated", async (t) => {
+  for (const delayTurns of saveDelayTurns) {
+    for (let iteration = 1; iteration <= 30; iteration += 1) {
+      await t.test(
+        `delayTurns=${delayTurns}, iteration=${iteration}`,
+        (session) => checkResend(session, delayTurns),
+      );
+    }
+  }
+});
 
 test("P-B19 6: records send order and counts per command despite reversed replies", async () => {
   installSampleHook();

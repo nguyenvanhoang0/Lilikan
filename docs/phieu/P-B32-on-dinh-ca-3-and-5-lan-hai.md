@@ -56,7 +56,7 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] `waitFor` có `describe`; ca `3 and 5` truyền nhật ký đầy đủ; có ca thử cho `describe` (điều kiện không bao giờ đúng, thông báo chứa nhật ký)
+- [x] `waitFor` có `describe`; ca `3 and 5` truyền nhật ký đầy đủ; có ca thử cho `describe` (điều kiện không bao giờ đúng, thông báo chứa nhật ký)
 - [ ] Ca lặp 30 lần mỗi biến thể; PR nháp; chạy lại job Giao diện đủ lần; dán nhật ký lần đỏ vào Bàn giao
 - [ ] Sửa theo bằng chứng, hoặc dừng và hỏi (lỗi ở `Autosave`)
 - [ ] Ghi Bàn giao; cập nhật dòng "Nghiệm thu chưa đạt" ở P-B30 thành "đạt nhờ P-B32"
@@ -79,11 +79,12 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 
 ## Bàn giao
 
-(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: 7/7 (phần đọc thêm và lý do)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc 12/12 mục bước + 7/7 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm các mục của chính phiếu để làm theo quyết định của TL, `SO_HUU.toml` (làn B), `docs/AGENTS.md` (quy tắc tệp phiếu), `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự kiểm L2), mẫu PR và phần job Giao diện của `kiem.yml` (xác định lệnh CI). Tra các mục lưu và lệnh lưu trong danh mục hiện hành.
+- Đã xong: nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mới mỗi biến thể; bản chẩn đoán giữ nguyên cách tiến đồng hồ và điều kiện kiểm của P-B19.
+- Kiểm: ca nhật ký đỏ trên mã cũ vì thiếu chi tiết, xanh sau khi thêm `describe`. `node --test tests/support/test-sample-ipc.js` đạt 68/68; `quick_check.py` đạt 6/6. Người kiểm còn chờ.
+- Còn mở: tái hiện cùng bản chẩn đoán trên CI hai hệ điều hành và xác định nguyên nhân trước bước sửa. P-B30 còn ghi nghiệm thu chưa đạt.
+- Tiêu hao: % hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên; 1 phiên.
 
 **Câu hỏi cho chủ dự án:**
+
+Chưa có; đang thu bằng chứng trên CI.
