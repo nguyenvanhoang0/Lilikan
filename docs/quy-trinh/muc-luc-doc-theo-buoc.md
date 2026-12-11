@@ -175,15 +175,15 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## viet-phieu · Viết phiếu mới (chủ dự án hoặc điều phối)
 
-**8 mục · khoảng 2.800 chữ.**
+**8 mục · khoảng 3.000 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 18–73 | 508 |
-| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 134–147 | 250 |
-| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 148–155 | 213 |
-| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 99–114 | 401 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 115–124 | 227 |
-| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 125–133 | 133 |
+| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 139–152 | 250 |
+| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 153–160 | 213 |
+| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 99–119 | 659 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 120–129 | 227 |
+| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 130–138 | 133 |
 | 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 74–98 | 320 |
 | 8 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |

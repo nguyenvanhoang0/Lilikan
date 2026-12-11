@@ -108,6 +108,11 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
   - **Miền hỗ trợ**: ghi cả dòng **Ngoài miền**, để người duyệt biết trước ranh giới.
 
   `--gate bat-dau` dừng khi thiếu một trong ba mục, hoặc mục còn chữ "(TL điền".
+- **Phiếu ổn định ca thử chạm hạn, giao dịch hoặc liên tiến trình là phiếu Cơ chế (N0)** (quyết định 11/12, sau P-B33: ba vòng làm lại vì phép kiểm lấy kết cục cần kiểm làm đáp án). Không giao Hạng Thường hay Thẳng dù mục tiêu chỉ là "hết đỏ chập chờn". Trước `san_sang` TL điền ba thứ ngoài Bất biến và Bảng ca thông thường:
+  - **Đáp án độc lập với điều cần kiểm.** Mỗi nhánh kỳ vọng (đúng hạn, hết hạn, chưa kết luận) chọn bằng mốc từ chính cơ chế được kiểm (bộ ghi, đồng hồ điều khiển được), không bằng giá trị mà ca sắp khẳng định (kết cục lưu trong SQLite, mã trả về). Bảng ca có hàng cho bằng chứng mâu thuẫn hoặc thiếu, ví dụ lô trả 500 ms và adapter trả 502 ms nhưng đã lưu kết cục đúng hạn.
+  - **Mẫu chưa kết luận không tính đạt.** Ghi cách thay mẫu có giới hạn số lần và việc báo "thiếu bằng chứng" khi hết lượt; không để một mẫu khác bù độ phủ cho mẫu này.
+  - **Mục tiêu tách khỏi phép đo.** Chế độ thường chạy ít mẫu để CI không thêm nhiễu; chế độ đo nhiều mẫu chỉ thu phân bố và Người kiểm. Phân bố đo trước khi hiệu chỉnh phép đo (ví dụ trễ pipe) không dùng làm căn cứ chốt cận.
+  Khi một quyết định TL cho ca "đo" điều kiện, quyết định đó nêu bằng chứng độc lập dùng để đo.
 - **Phiên đầu chỉ nộp kế hoạch** ([phien-code.md](phien-code.md) §2): bất biến đã hiểu, danh sách ca đỏ ứng với bảng ca, chỗ nghi ngờ. Chủ dự án hoặc người duyệt xác nhận rồi mới viết mã.
 - **Tách theo nhóm bất biến** (sổ kho, kết phiên, quy mốc…), mỗi nhóm một phiếu; không gom nhiều nhóm thành một phiếu có hàng chục phiếu phụ thuộc như P-B05.
 - **Bộ thử dùng hạ tầng chung**: đồng hồ và điểm ngắt điều khiển được ([P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) cho lõi Rust, [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) cho giao diện); không tự dựng lại trong từng phiếu.
