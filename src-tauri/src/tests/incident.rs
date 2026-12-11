@@ -464,6 +464,21 @@ fn report_latency(mode: &str, metric: &str, observations: impl Iterator<Item = u
 #[test]
 #[cfg_attr(not(windows), ignore = "Windows runner latency measurement")]
 fn b33_native_close_latency() {
+    #[cfg(windows)]
+    if std::env::var_os(SAMPLE_COUNT).is_none() {
+        // Dùng cho ba lượt thu bằng chứng của P-B33 trên runner hiện có.
+        let status = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "tests::incident::b33_native_close_latency",
+                "--nocapture",
+            ])
+            .env(SAMPLE_COUNT, "30")
+            .status()
+            .unwrap();
+        assert!(status.success(), "Windows evidence test {status}");
+        return;
+    }
     let samples = match std::env::var(SAMPLE_COUNT) {
         Ok(value) if value == "30" => 30,
         Err(std::env::VarError::NotPresent) => 3,
