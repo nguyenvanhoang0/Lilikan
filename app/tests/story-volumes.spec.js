@@ -5,7 +5,9 @@ import { expect, test } from "@playwright/test";
 //   B20-1 bộ chọn Cột / Lưới chỉ hiện khi Truyện có Quyển, mặc định Cột; đổi Lưới rồi về Cột giữ trạng thái
 //         mở / thu của từng Quyển; kiểu xem giữ trong lần chạy, tải lại về Cột (Đã chốt "Nơi nhớ kiểu xem");
 //   B20-2 "+ Chương cuối Quyển N" tạo Chương có `volume_id` của đúng Quyển thứ N rồi mở trình viết;
-//   B20-3 bàn phím tới bộ chọn bằng Tab, đổi bằng mũi tên; bìa nhỏ và bìa thẻ có tên đọc được.
+//   B20-3 bàn phím tới bộ chọn bằng Tab, đổi bằng mũi tên; bìa nhỏ và bìa thẻ có tên đọc được;
+//   B20-4 bìa Quyển (thẻ Lưới và bìa nhỏ Cột) giữ đúng 2:3 với mọi độ dài tên Quyển và tên Truyện; chữ dài
+//         bị cắt trên bìa, tên đầy đủ vẫn đọc được qua tên truy cập của bìa (C2 duyệt vòng 1 #116).
 const SAMPLE_KEY = "lilikan.sample";
 
 test.beforeEach(async ({ page }) => {
@@ -21,16 +23,16 @@ const volumeCards = (page) =>
 
 // Tạo Truyện mới qua Kệ, chèn các Quyển vào dữ liệu mẫu của tab rồi tải lại trang Truyện.
 // Bộ lệnh mẫu chưa có lệnh tạo Quyển nên Quyển đặt thẳng vào trạng thái lưu trong sessionStorage.
-async function storyWithVolumes(page, titles) {
+async function storyWithVolumes(page, titles, storyTitle = "Sông dài") {
   await page.goto("/");
   await page.getByRole("button", { name: "Truyện mới" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
   const ids = await page.evaluate(
-    ({ key, titles }) => {
+    ({ key, titles, storyTitle }) => {
       const state = JSON.parse(sessionStorage.getItem(key));
-      state.stories[0].story.title = "Sông dài";
+      state.stories[0].story.title = storyTitle;
       state.stories[0].volumes = titles.map((title) => ({
         volume_id: crypto.randomUUID(),
         title,
@@ -39,10 +41,10 @@ async function storyWithVolumes(page, titles) {
       sessionStorage.setItem(key, JSON.stringify(state));
       return state.stories[0].volumes.map((volume) => volume.volume_id);
     },
-    { key: SAMPLE_KEY, titles },
+    { key: SAMPLE_KEY, titles, storyTitle },
   );
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sông dài");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(storyTitle);
   return ids;
 }
 
@@ -162,3 +164,77 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mùa nước");
   await expect(page).toHaveURL(new RegExp(`${ids[0]}$`));
 });
+
+// B20-4 (C2 duyệt vòng 1 #116): ca kề bên trên trục độ dài tên (rỗng, ngắn, rất dài có dấu cách, một từ rất
+// dài không ngắt được) và tên Truyện dài, ở hai khổ cửa sổ 760 px và 1280 px.
+const LONG_VOLUME =
+  "Những lá thư người đi để lại bên bờ sông khi mùa nước tràn qua con đường cũ và những người ở lại thắp đèn chờ thuyền về bến, qua hết mỗi mùa gió trên cánh đồng từ ngày cả làng còn nghe tiếng máy đò vọng về trong mưa";
+const LONG_STORY =
+  "Mùa gió chướng thổi qua những cánh đồng phía nam con sông lớn nơi làng chài cũ còn giữ nghề đan lưới";
+for (const width of [760, 1280]) {
+  test(`B20-4 volume covers keep 2:3 with long names at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const titles = ["", "Bến cũ", LONG_VOLUME, "Đ".repeat(120)];
+    await storyWithVolumes(page, titles, LONG_STORY);
+    const article = page.getByRole("article");
+
+    const ratios = (selector) =>
+      article.locator(selector).evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        }),
+      );
+    const expectTwoByThree = (boxes) => {
+      expect(boxes).toHaveLength(titles.length);
+      for (const box of boxes) {
+        expect(box.width).toBeGreaterThan(0);
+        expect(Math.abs(box.height - (box.width * 3) / 2)).toBeLessThan(1);
+      }
+    };
+
+    expectTwoByThree(await ratios(".volume-thumb"));
+    await page.getByRole("radio", { name: "Lưới" }).check();
+    await expect(volumeCards(page)).toHaveCount(titles.length);
+    expectTwoByThree(await ratios(".volume-cover"));
+
+    // Chữ không tràn ra ngoài bìa, và tên đầy đủ đọc được qua tên truy cập của bìa.
+    const spills = await article.locator(".volume-cover").evaluateAll(
+      (nodes) =>
+        nodes.filter((node) => {
+          const cover = node.getBoundingClientRect();
+          return [...node.children].some((child) => {
+            const rect = child.getBoundingClientRect();
+            return (
+              rect.top < cover.top - 0.5 || rect.bottom > cover.bottom + 0.5
+            );
+          });
+        }).length,
+    );
+    expect(spills).toBe(0);
+    await expect(
+      volumeCards(page)
+        .nth(2)
+        .getByRole("link", { name: `Mở trang Quyển 3 · ${LONG_VOLUME}` }),
+    ).toBeVisible();
+
+    // Thẻ cùng hàng không chồng nhau theo chiều dọc với hàng sau.
+    const cards = await volumeCards(page).evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom };
+      }),
+    );
+    const rows = [...new Set(cards.map((card) => Math.round(card.top)))];
+    for (let row = 1; row < rows.length; row += 1) {
+      const above = cards.filter(
+        (card) => Math.round(card.top) === rows[row - 1],
+      );
+      expect(Math.max(...above.map((card) => card.bottom))).toBeLessThanOrEqual(
+        rows[row],
+      );
+    }
+  });
+}

@@ -410,3 +410,62 @@ for (const width of [760, 839, 840, 1280]) {
     }
   });
 }
+
+// P-B20 (C3 duyệt vòng 1 #116): thẻ Kệ nằm gọn trong ô lưới và hai hàng cách nhau đúng 18 px như `.sh-cards`
+// của canvas A0. Ca kề bên: Kệ mẫu mặc định, và một Truyện tên rất dài làm thẻ của nó cao hơn, ở 760 px và
+// 1280 px.
+for (const width of [760, 1280]) {
+  for (const longTitle of [false, true]) {
+    test(`B20 shelf rows keep an 18 px gap at ${width} px${longTitle ? " with a long title" : ""}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      if (longTitle) {
+        await page.getByRole("button", { name: "Truyện mới" }).click();
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          "Truyện chưa đặt tên",
+        );
+        await page.evaluate(() => {
+          const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+          state.stories[0].story.title =
+            "Mùa gió chướng thổi qua những cánh đồng phía nam con sông lớn nơi làng chài cũ còn giữ nghề đan lưới";
+          sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+        });
+        await page.goto("/");
+        await page.reload();
+      }
+      await expect(storyCards(page).first()).toBeVisible();
+      const cells = await storyCards(page).evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const cell = node.getBoundingClientRect();
+          const card = node.querySelector(".card").getBoundingClientRect();
+          return {
+            top: cell.top,
+            bottom: cell.bottom,
+            cardTop: card.top,
+            cardBottom: card.bottom,
+          };
+        }),
+      );
+      for (const cell of cells) {
+        expect(cell.cardTop).toBeGreaterThanOrEqual(cell.top - 0.5);
+        expect(cell.cardBottom).toBeLessThanOrEqual(cell.bottom + 0.5);
+      }
+      const rows = [...new Set(cells.map((cell) => Math.round(cell.top)))];
+      expect(rows.length).toBeGreaterThan(1);
+      for (let row = 1; row < rows.length; row += 1) {
+        const above = cells.filter(
+          (cell) => Math.round(cell.top) === rows[row - 1],
+        );
+        const below = cells.filter(
+          (cell) => Math.round(cell.top) === rows[row],
+        );
+        const gap =
+          Math.min(...below.map((cell) => cell.cardTop)) -
+          Math.max(...above.map((cell) => cell.cardBottom));
+        expect(Math.abs(gap - 18)).toBeLessThan(0.5);
+      }
+    });
+  }
+}

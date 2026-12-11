@@ -566,6 +566,9 @@
     min-inline-size: 0;
   }
 
+  /* Bìa giữ đúng 2:3 với mọi độ dài tên: `overflow: hidden` để chiều cao tối thiểu không theo nội dung
+     (aspect-ratio chỉ là tỉ lệ ưu tiên khi nội dung tràn), chữ dài cắt theo dòng. Tên đầy đủ đọc qua
+     `aria-label` của bìa (C2 duyệt vòng 1 #116). Bìa nhỏ nhất 150 × 225 px chứa đủ 2 + 1 + 4 dòng. */
   .volume-cover {
     display: flex;
     flex-direction: column;
@@ -579,10 +582,20 @@
     color: var(--color-text);
     font-family: var(--font-writing);
     text-decoration: none;
+    overflow: hidden;
     overflow-wrap: anywhere;
   }
 
+  .volume-cover small,
+  .volume-cover em {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .volume-cover small {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
     color: var(--color-text-muted);
@@ -595,6 +608,8 @@
   }
 
   .volume-cover em {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     font-size: var(--font-size-secondary);
     font-style: normal;
     line-height: var(--line-height-secondary);

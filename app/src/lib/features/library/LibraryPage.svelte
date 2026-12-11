@@ -257,10 +257,13 @@
     list-style: none;
   }
 
+  /* `border-box`: thẻ cao đúng bằng ô lưới kể cả đệm và viền, để hai hàng cách nhau đúng 18 px
+     (C3 duyệt vòng 1 #116). */
   .card {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
+    box-sizing: border-box;
     block-size: 100%;
     padding: var(--space-3);
     border: var(--border-width) solid var(--color-line);
