@@ -1,6 +1,6 @@
 # P-B32 · Ca "P-B19 3 and 5" ổn định trên CI Linux và Windows: có bằng chứng trước, sửa sau
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) đã gộp) · **Mở khóa** — (gỡ nhiễu CI của job Giao diện; trả lại mục nghiệm thu của P-B30)
 
 ## Mục lục đọc
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | 1 | `app/tests/support/sample-ipc.js` | dòng 46–76 | 46–76 | 125 |
 | 2 | `app/tests/support/test-sample-ipc.js` | dòng 19–113 | 19–113 | 302 |
-| 3 | `app/tests/support/test-sample-ipc.js` | dòng 172–248 | 172–248 | 297 |
+| 3 | `app/tests/support/test-sample-ipc.js` | dòng 172–248 | 172–248 | 285 |
 | 4 | `app/src/lib/workspace/autosave.ts` | dòng 56–75 | 56–75 | 98 |
 | 5 | `app/src/lib/workspace/autosave.ts` | dòng 200–245 | 200–245 | 230 |
 | 6 | `docs/phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md` | Cách làm (đã chốt) | 26–31 | 183 |
@@ -59,7 +59,7 @@ Không đổi.
 - [x] `waitFor` có `describe`; ca `3 and 5` truyền nhật ký đầy đủ; có ca thử cho `describe` (điều kiện không bao giờ đúng, thông báo chứa nhật ký)
 - [x] Ca lặp 30 lần mỗi biến thể; PR nháp; chạy lại job Giao diện đủ lần; dán nhật ký lần đỏ vào Bàn giao
 - [x] Sửa theo bằng chứng, hoặc dừng và hỏi (lỗi ở `Autosave`)
-- [ ] Ghi Bàn giao; cập nhật dòng "Nghiệm thu chưa đạt" ở P-B30 thành "đạt nhờ P-B32"
+- [x] Ghi Bàn giao; cập nhật dòng "Nghiệm thu chưa đạt" ở P-B30 thành "đạt nhờ P-B32"
 
 ## Nghiệm thu
 
@@ -70,8 +70,8 @@ Không đổi.
 | 3 | Ca lặp sau khi sửa | Xanh |
 | 4 | Ca 1–2, 4, 6 của P-B19 và ca `waitFor` của P-B30 | Vẫn xanh |
 
-- [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (ubuntu-latest) và (windows-latest) mỗi bên 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm; có thể dùng vòng chạy lại bằng API)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (ubuntu-latest) và (windows-latest) mỗi bên 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm). Có thể chạy lại bằng API.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -80,14 +80,15 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 ## Bàn giao
 
 - Đã đọc 12/12 mục bước + 7/7 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm các mục quy trình ở chính phiếu, `SO_HUU.toml` (làn B), `docs/AGENTS.md` (quy tắc tệp phiếu), `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự kiểm L2), mẫu PR và job của `kiem.yml` (lệnh CI). Tra danh mục lưu và mã `MockTimers` của Node 26.13.1 để đối chiếu thứ tự hủy hẹn giờ; đọc ghi chú nghiệm thu P-B30 để bàn giao.
-- Đã xong: đóng máy chủ Vite sau khi tải mô-đun, trước khi đồng hồ giả chạy. Giữ nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mới mỗi biến thể. [Dấu nguồn CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48744961293/job/149848927041) cho thấy Vite `FSWatcher` hủy timer ngoài phiên tại hàng đợi vị trí 1. Node dùng vị trí cũ để xóa timer của phiên đang chạy, khiến callback hết hạn IPC bị mất.
-- Kiểm: ca nhật ký đỏ trên mã cũ vì thiếu chi tiết, xanh sau khi thêm `describe`. [CI Ubuntu trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48742763291/job/149844051815) đỏ ở ca lặp `delayTurns=0`, phiên 6. Nhật ký:
+- Đã xong: `97a1b15` đóng Vite sau khi tải mô-đun, trước khi dùng đồng hồ giả. Giữ nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mỗi biến thể. `FSWatcher` hủy timer ngoài phiên theo vị trí cũ trong hàng đợi giả, làm mất hạn chờ IPC. [Dấu nguồn CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48744961293/job/149848927041)
+- Kiểm: ca `describe` đỏ trên mã cũ và xanh sau khi thêm nhật ký. Ca lặp đỏ trước sửa ở `delayTurns=0`, phiên 6. [Job Ubuntu](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48742763291/job/149844051815)
   ```text
   Condition not met after 200 turns: () => saveCalls().length >= 2
   {"now":16500,"saveAttempts":{"started":1,"succeeded":0},"calls":[{"command":"edDocSave","callNumber":1,"done":false}],"held":[{"command":"edDocSave","callNumber":1}],"savedCount":0}
   ```
-- Kiểm sau sửa: bộ thử đích với Node 26.13.1 đạt 68/68, gồm 60 phiên trong ca lặp.
-- Còn mở: kiểm bản sửa trên CI, cập nhật nghiệm thu P-B30 và xác nhận 30 lượt mỗi hệ điều hành của Người kiểm.
+- Kiểm sau sửa: bộ thử đích 68/68; `quick_check.py` 6/6; kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và `pnpm` check/lint/format đạt. Rust fmt/Clippy/test chạy trên CI vì máy làm phiếu thiếu `sudo` và Cargo. Cả hai job Giao diện chạy đủ 60 phiên lặp và cả workflow đạt 5/5. [CI bản sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48746170989)
+- Tự kiểm: đã đọc quyết định của TL trên phiếu và PR. Ca đỏ chạm đúng hạn chờ khi lượt đầu bị giữ. Sửa vòng đời Vite ở bộ thử. Hành vi tự động đã chốt đạt.
+- Còn mở: 30 lượt CI liên tiếp mỗi hệ điều hành (chờ người kiểm).
 - Tiêu hao: % hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên; 1 phiên.
 
 **Câu hỏi cho chủ dự án:**

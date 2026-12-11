@@ -195,7 +195,6 @@ async function checkResend(t, delayTurns) {
   await waitFor(() => ipc.held().length > 0, waitOptions);
   assert.deepEqual(ipc.held(), [{ command: "edDocSave", callNumber: 1 }]);
 
-  // Hồi quy, xanh trên mã cũ khi không thêm lượt trễ.
   await clock.advance(replyDeadlineMs);
   await waitFor(() => saveCalls().length >= 2, waitOptions);
   assert.deepEqual(completionFlags(), [false, false]);
