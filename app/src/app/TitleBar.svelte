@@ -174,6 +174,12 @@
     min-inline-size: 0;
   }
 
+  /* Khung không lưới (chưa vào vỏ): thanh chiếm phần còn lại sau dấu L, để vùng kéo giãn và ba nút nằm ở mép
+     phải (A19 mục 4, hình 4a–4c). Trong lưới vỏ, cột thứ hai đã cho thanh đủ bề rộng. */
+  .frame:not(.aligned) .bar {
+    flex: 1;
+  }
+
   .aligned .bar {
     padding-inline-start: var(--space-4);
   }
