@@ -13,6 +13,8 @@ Mọi phần của kế hoạch 10–14/12 không nêu ở đây giữ nguyên: 
 - **CI `main` đỏ** ở job Giao diện (windows-latest), commit `3481e73`. Đã đọc log: ca `P-B19 3 and 5` đỏ vì `nodeClock.advance` chỉ nhường một lượt `setImmediate`, lượt gửi lại chưa tới lúc đọc nhật ký (`test-sample-ipc.js:133`). Là lỗi bộ thử; phiếu sửa là [P-B30](../phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md).
 - **Chưa có** nhánh `lam/TL-nhap-*` nào; phiếu lõi đợt 2 vẫn chưa viết.
 
+- **Chỉ còn một tài khoản Claude hoạt động** (chủ dự án báo 11/12 09:00). Việc sửa và duyệt UI ăn vào hạn mức của tài khoản đó nên chuyển sang chế độ khung tạm, mục dưới.
+
 ## Nguyên tắc chia lại
 
 1. **Người làm khác người duyệt** trên mọi PR; người viết nháp không tự làm phiếu mình viết.
@@ -24,12 +26,22 @@ Mọi phần của kế hoạch 10–14/12 không nêu ở đây giữ nguyên: 
 
 | Tài khoản | Phiên 1 | Phiên 2 |
 |---|---|---|
-| **G2** (x2) | Duyệt mã P-B20 (#116) và P-B23 (#128; phần hình để C2), rồi duyệt mã P-B17 (#127) khi G5 chuyển `cho_duyet` | **Làm P-B30** (nhận ở dòng đầu phiếu, PR riêng); sau đó duyệt PR nháp của G3, G5 |
+| **G2** (x2) | Duyệt mã P-B20 (#116) và P-B23 (#128) sau khi G4, G5 sửa xong (phần hình vào [nợ hình](Lilikan-No-hinh.md)), rồi duyệt mã P-B17 (#127) khi G5 chuyển `cho_duyet` | **Làm P-B30** (nhận ở dòng đầu phiếu, PR riêng); sau đó duyệt PR nháp của G3, G5 |
 | **G3** (x2) | **PR tệp dùng chung tuần 1** (mã, tham số, lệnh, khóa chữ, khoảng số migration cho từng mô-đun): làm trước, đẩy trong 11/12 | Bất biến, bảng ca, dòng MHT cho N1, N4; phiếu A15, D03 (đợt 1), rồi A16, A17 (đợt 2). Duyệt PR nháp của G4 |
-| **G4** (x2) | Bất biến N3; phiếu C11 (đợt 1), rồi C12, C13 | Phiếu D04, A19. Khi A15 `san_sang`: **nhận làm A15** |
-| **G5** (x2) | **Làm tiếp P-B17** (#127) theo mặc định ca 4 (thay G1) | Phiếu khung M01, M03, M04 (số migration ghi dòng **Cần chốt** chờ PR chung của G3); M05–M10 sau khi PR chung gộp |
-| **C2** (Claude 100%) | Chốt dữ liệu Wiki linh hoạt thành bảng trường (trước hết 12/12, cho G5); duyệt phần hình P-B20 (vòng 2) và P-B23 | Duyệt mã P-B30 (L3, nhỏ); thiết kế sao lưu, nhập, xuất, phục hồi (ghi rõ phần đổi dữ liệu cho G3); thiết kế tìm kiếm M06 |
+| **G4** (x2) | **Sửa #116 (P-B20) theo khung tạm** (một phiên, đầu phiên); bất biến N3; phiếu C11 (đợt 1), rồi C12, C13 | Phiếu D04, A19. Khi A15 `san_sang`: **nhận làm A15** |
+| **G5** (x2) | **Làm tiếp P-B17** (#127) theo mặc định ca 4 (thay G1) | **Sửa #128 (P-B23) theo khung tạm** (một phiên, đầu phiên); phiếu khung M01, M03, M04 (số migration ghi dòng **Cần chốt** chờ PR chung của G3); M05–M10 sau khi PR chung gộp |
+| **C2** (Claude 100%) | Chốt dữ liệu Wiki linh hoạt thành bảng trường (trước hết 12/12, cho G5); **không làm việc UI**, duyệt [nợ hình](Lilikan-No-hinh.md) theo lô khi còn hạn mức | Duyệt mã P-B30 (L3, nhỏ); thiết kế sao lưu, nhập, xuất, phục hồi (ghi rõ phần đổi dữ liệu cho G3); thiết kế tìm kiếm M06 |
 | **C1** (Claude 20%) | Gộp PR khi được bảo gộp, trả lời câu chặn; không viết phiếu | Thứ Hai 14/12: nhận lại điều phối, viết phiếu Wiki 7B, cập nhật trang phiếu |
+
+## Khung tạm cho việc UI (quyết định 11/12 09:17, chủ dự án)
+
+Quy tắc ở [phien-code.md](../quy-trinh/phien-code.md) §1 và [duyet-pr.md](../quy-trinh/duyet-pr.md) §5; sổ [nợ hình](Lilikan-No-hinh.md).
+
+- **#116 (P-B20)**: G4 sửa C3 (`box-sizing: border-box` ở `.card`) và C2 (cắt dòng tên bìa Quyển, giữ tỉ lệ 2:3), mỗi lỗi một ca Playwright đo chạy đỏ trước. Giữ ghim A0 `0773`.
+- **#128 (P-B23)**: G5 sửa vị trí nút ở màn chưa vào vỏ (`.frame:not(.aligned) .bar { flex: 1 }`) kèm ca đo vị trí nút Đóng; mã chờ G2 duyệt.
+- Hàng nút Chương kiểu Cột lệch canvas (Nên sửa) dồn vào phiếu dọn dẹp, không sửa ở đây.
+- Phần việc UI của C2 trong kế hoạch này (sửa B20, B23) bỏ; C2 chỉ giữ việc cần canvas và duyệt nợ hình.
+- Phiếu UI/UX mới (B21, B22, và sau đó): có dòng "Khung tạm" thì tài khoản GPT nhận; việc nào cần canvas hiện hành mới giữ cho Claude.
 
 Phiếu nháp gộp và `san_sang` thì tài khoản rảnh nhận ngay, không chờ cuối tuần: A15 do G4 làm, C11 do G3 làm (hai người viết nháp làm phiếu của nhau), duyệt mã chéo tương ứng (G2 duyệt A15, C2 hoặc G5 duyệt C11 theo hạn mức).
 
