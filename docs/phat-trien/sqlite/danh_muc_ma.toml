@@ -292,3 +292,16 @@ rule_version = 1
 end_reason = ["closed", "sleep", "clock_changed", "idle", "writing_limit", "recording_disabled", "interrupted_estimated"]
 # Loại giao dịch của dấu thao tác và dòng act_counts (khớp CHECK của journal 0001; 08/12, P-B14).
 txn_kind = ["typing", "paste", "delete", "import", "undo"]
+
+# P-T01 · Sao lưu, nhập, xuất (17 §7; quyết định A06-Q3: op_jobs.job_kind = tên lệnh khởi tạo việc trong lenh_nen_v0.toml).
+# Cột op_jobs.format_code, op_item_results.result không có CHECK dạng mã nên không vào [ma_mo]; app kiểm theo mục này.
+[n1.package]
+# op_jobs.format_code khi xuất (A06-Q3: "mã định dạng xuất thêm vào danh mục ở phiếu xuất"). 17 §7.1: Markdown UTF-8 ở nền;
+# DOCX, PDF, HTML, EPUB khi phát hành (ngoài miền đợt 2). Dùng: A15 (package), A19 (md).
+export_format = ["package", "md"]
+# Trạng thái sao lưu hiện cho tác giả (10 · Trạng thái hiển thị: Đã sao lưu đến mốc…, Chờ, Đang, Sao lưu lỗi; 17 §7.3).
+# Dùng: A16, vault_status, màn sao lưu B26.
+backup_state = ["up_to_date", "pending", "running", "failed"]
+# Quyết định khi cùng ID mà dữ liệu khác lúc nhập (17 §7.4 bước 3): dùng lại khi trùng hệt; giữ SQLite, nhận thay đổi, tạo bản sao.
+# Ghi ở op_item_results.result. Dùng: A18.
+import_decision = ["reuse", "keep_local", "take_incoming", "copy"]
