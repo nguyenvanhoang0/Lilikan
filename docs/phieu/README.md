@@ -80,7 +80,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | — | — | P-A05, P-C04 |
 | [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | — | — |
 | [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Đầu nhóm | Cơ chế (N0, N8) | P-C05, P-A10 |
-| [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Hai ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
+| [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 

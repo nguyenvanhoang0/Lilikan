@@ -1,4 +1,4 @@
-# P-C16 · Hai ca tiến trình con của P-C10 không đỏ chập chờn trên Windows
+# P-C16 · Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows
 
 - **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
@@ -16,11 +16,19 @@
 
 ## Mục tiêu
 
-Sau phiếu này, hai ca `reopening_records_unknown_after_interruption_while_writing` và `reopening_twice_recovers_each_interrupted_run_once` đạt trên mọi lần chạy job Lõi Rust (windows-latest): 30 lần liền xanh trên CI.
+Sau phiếu này, mọi ca của `recovery_tests.rs` dùng `interrupt` (tiến trình con thật) đạt trên mọi lần chạy job Lõi Rust (windows-latest): 30 lần liền xanh trên CI. Đã đỏ chập chờn: `reopening_records_unknown_after_interruption_while_writing`, `reopening_twice_recovers_each_interrupted_run_once`, `reopening_records_unknown_after_interruption_while_opening_vault`.
 
-**Căn cứ.** CI `main` `6b9f925` (11/12) đỏ ở `recovery_tests.rs:25` (`child stage timed out`); ca `reopening_twice…` đỏ ở lần khác (CI PR #134, chạy lại thì xanh). Cả hai ca sinh tiến trình con từ chính tệp thử, chờ tín hiệu qua tệp, rồi kết thúc tiến trình con. Ghi chú "nên sửa ƯU TIÊN" có từ 09/12 chưa được làm.
+**Căn cứ** (ba lần đỏ ngày 11/12, cả ba trên Windows):
 
-**Giả thuyết cần kiểm.** `wait_for` (dòng 15–28) có trần cố định 10 giây. Trên runner Windows, khởi động lại tệp thử (quét của phần mềm diệt vi-rút, nạp DLL, mở SQLite) cộng với các ca khác chạy song song có thể vượt trần. Giả thuyết phụ: tệp tín hiệu được ghi rồi đọc lúc đang bị khóa chia sẻ. Nếu đúng thì đây là lỗi của bộ thử, không phải của bộ ghi chẩn đoán.
+| Lần | Ca đỏ | Chỗ đỏ |
+|---|---|---|
+| CI `main` `6b9f925` | `reopening_records_unknown_after_interruption_while_writing` | `recovery_tests.rs:25`, `child stage timed out` (trần 10 giây) |
+| CI PR #134 | `reopening_twice_recovers_each_interrupted_run_once` | chạy lại thì xanh |
+| CI PR #139 `172a3fe` (PR chỉ có tài liệu) | `reopening_records_unknown_after_interruption_while_opening_vault` | `recovery_tests.rs:132`, `child exited before its signal`: tiến trình con **thoát sớm** (không phải chờ quá lâu); kiểu lỗi khác với hai lần trên |
+
+ Các ca này sinh tiến trình con từ chính tệp thử, chờ tín hiệu qua tệp, rồi kết thúc tiến trình con. Ghi chú "nên sửa ƯU TIÊN" có từ 09/12 chưa được làm.
+
+**Giả thuyết cần kiểm.** `wait_for` (dòng 15–28) có trần cố định 10 giây. Trên runner Windows, khởi động lại tệp thử (quét của phần mềm diệt vi-rút, nạp DLL, mở SQLite) cộng với các ca khác chạy song song có thể vượt trần. Giả thuyết phụ: tệp tín hiệu được ghi rồi đọc lúc đang bị khóa chia sẻ. Lần đỏ thứ ba cho thấy còn một hướng khác: tiến trình con thoát vì một `unwrap` của `recorder_child` thất bại (ví dụ mở `diagnostics.sqlite3` khi tiến trình cha còn giữ tệp trên Windows). Hiện stdout của con là `Stdio::null()` và stderr không thu lại, nên không biết lý do thoát. Nếu đúng thì đây là lỗi của bộ thử, không phải của bộ ghi chẩn đoán.
 
 ## Đã chốt (11/12, TL)
 
@@ -28,9 +36,9 @@ Sau phiếu này, hai ca `reopening_records_unknown_after_interruption_while_wri
 
 ## Cách làm (đã chốt)
 
-1. **Quan sát.** Khi `wait_for` hết trần, thông báo in: thời gian đã chờ, giai đoạn tiến trình con đã báo (nội dung tệp tín hiệu nếu có), trạng thái `try_wait` của tiến trình con, số dòng `diag_runs` đọc được. `interrupt` ghi thời gian từ lúc sinh tới lúc có tín hiệu (ms) vào thông báo lỗi.
+1. **Quan sát.** Khi `wait_for` hết trần, thông báo in: thời gian đã chờ, giai đoạn tiến trình con đã báo (nội dung tệp tín hiệu nếu có), trạng thái `try_wait` của tiến trình con, số dòng `diag_runs` đọc được. `interrupt` ghi thời gian từ lúc sinh tới lúc có tín hiệu (ms) vào thông báo lỗi. Khi con thoát sớm, thông báo in mã thoát và nội dung stderr của con (thu qua `Stdio::piped()` vào tệp trong thư mục thử, chỉ in khi lỗi).
 2. **Thu bằng chứng.** PR nháp chạy lại job Lõi Rust Windows tới khi đỏ hoặc 10 lần xanh; dán số đo vào Bàn giao. Ghi cả thời gian thành công điển hình để biết biên an toàn.
-3. **Sửa theo bằng chứng.** Nếu thời gian khởi động tiến trình con là nguyên nhân: tách hai giai đoạn, một trần cho khởi động tiến trình con (rộng, dựa trên số đo), một trần cho phần còn lại; trần vẫn có giá trị, chỉ để bộ thử không treo. Nếu là khóa tệp tín hiệu: đọc lại khi lỗi chia sẻ, bỏ qua tạm thời. Không dùng `sleep` cố định thay điều kiện.
+3. **Sửa theo bằng chứng.** Nếu con thoát sớm vì lỗi của chính nó: sửa theo thông báo thu được (hoặc dừng và hỏi nếu là lỗi mở kho của bộ ghi chẩn đoán). Nếu thời gian khởi động tiến trình con là nguyên nhân: tách hai giai đoạn, một trần cho khởi động tiến trình con (rộng, dựa trên số đo), một trần cho phần còn lại; trần vẫn có giá trị, chỉ để bộ thử không treo. Nếu là khóa tệp tín hiệu: đọc lại khi lỗi chia sẻ, bỏ qua tạm thời. Không dùng `sleep` cố định thay điều kiện.
 
 ## Phạm vi sửa
 
@@ -60,8 +68,8 @@ Không đổi.
 | # | Thao tác | Kết quả bắt buộc |
 |---|---|---|
 | 1 | `wait_for` hết trần với tiến trình con giả không ghi tín hiệu | Lỗi nêu thời gian chờ, giai đoạn, trạng thái tiến trình con |
-| 2 | Hai ca trên CI Windows trước khi sửa | Đỏ ít nhất một lần kèm số đo, hoặc 10 lần xanh và câu hỏi cho chủ dự án |
-| 3 | Hai ca sau khi sửa | Xanh; các ca khác của `recovery_tests.rs` vẫn xanh |
+| 2 | Các ca đỏ trên CI Windows trước khi sửa | Đỏ ít nhất một lần kèm số đo, hoặc 10 lần xanh và câu hỏi cho chủ dự án |
+| 3 | Các ca đó sau khi sửa | Xanh; các ca khác của `recovery_tests.rs` vẫn xanh |
 
 - [ ] **Người kiểm:** chạy lại job Lõi Rust (windows-latest) 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh

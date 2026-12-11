@@ -74,7 +74,7 @@ Không đổi.
 
 ## Không làm
 
-Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 900`. Không đổi workflow CI. Không sửa hai ca của [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md).
+Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 900`. Không đổi workflow CI. Không sửa các ca của [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md).
 
 ## Bàn giao
 

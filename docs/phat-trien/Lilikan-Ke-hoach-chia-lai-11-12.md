@@ -112,6 +112,6 @@ CI `main` đỏ 3 trên 4 lần chạy sau khi P-B30 gộp. Ba phiếu mới, đ
 |---|---|---|
 | [P-B32](../phieu/P-B32-on-dinh-ca-3-and-5-lan-hai.md) | `P-B19 3 and 5` đỏ trên Ubuntu | Ưu tiên: chặn mọi PR chạm job Giao diện |
 | [P-B33](../phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) | `b16_native_close_…saturated` đỏ trên Windows | Nghi chờ 100 ms cố định thay cho điều kiện |
-| [P-C16](../phieu/P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Hai ca tiến trình con của P-C10 đỏ trên Windows | Nghi trần 10 giây quá hẹp |
+| [P-C16](../phieu/P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 đỏ trên Windows (ba ca, hai kiểu lỗi) | Nghi trần 10 giây quá hẹp |
 
 Ba phiếu độc lập nhau, làm song song được; không chen vào PR đang mở của P-B17, P-B20, P-B23.
