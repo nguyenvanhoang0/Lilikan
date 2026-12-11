@@ -1,0 +1,81 @@
+# P-D05 · Bộ chuỗi Unicode mẫu dùng chung cho bộ thử
+
+- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** P-T03 (hàng dấu chồng và bảng ca N3 cho biết nhóm chuỗi cần có); **Mở khóa** P-C12, P-D04, và các phiếu N3, N9 về sau
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/sqlite/bo_dau_mau.json` | toàn tệp | 1–108 | 257 |
+| 2 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Việc làm trước cho mỗi nhóm | 39–55 | 232 |
+| 3 | `docs/phieu/P-B31-phong-chu-viet-dau-chong.md` | Mục tiêu | 18–23 | 169 |
+| 4 | `docs/phieu/P-A04-vong-ghi-ban-van.md` | Miền hỗ trợ | 29–33 | 103 |
+| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–29 | 387 |
+
+Ngoài bảng: sau khi P-T03 gộp, đọc mục 6.8 của đặc tả 17 (bất biến và bảng ca N3); đọc đầu `docs/phat-trien/sqlite/kiem_tra.py` để biết cách `kiem_bo_dau` nạp tệp mẫu.
+
+## Mục tiêu
+
+Một tệp chuỗi mẫu duy nhất, ghi sẵn đáp án, để bộ thử Rust, giao diện và bộ kiểm cùng dùng, thay cho việc mỗi phiếu tự gõ chuỗi Unicode riêng. Kiểm bằng cách: `kiem_tra.py` đối chiếu từng đáp án ghi sẵn với kết quả tính độc lập bằng thư viện chuẩn của Python (`unicodedata`, mã hóa UTF-16 và UTF-8) và đạt.
+
+## Nội dung
+
+Tệp `docs/phat-trien/sqlite/unicode_mau.json`, đặt cạnh `bo_dau_mau.json`, cùng dạng: `phien_ban`, `mo_ta`, `ca[]`. Mỗi ca có:
+
+- `ma` ổn định (ví dụ `chong_nfc_ez`), `nhom`, `mo_ta`;
+- `vao`: chuỗi, ghi bằng chuỗi thoát `\uXXXX` ở chỗ dạng NFC và NFD khác nhau để trình soạn thảo không âm thầm đổi dạng;
+- đáp án ghi sẵn: `utf8_byte`, `utf16_don_vi`, `cum_ky_tu` (UAX #29), `nfc`, `nfd`; với chuỗi tiếng Việt thêm `bo_dau` và `giu_dau` khớp `bo_dau.py` phiên bản 1.
+
+**Nhóm bắt buộc:**
+1. **Dấu chồng:** ấ ầ ắ ằ ế ề ố ồ, hoa và thường, mỗi chữ hai ca (NFC và NFD). Ví dụ `ếX`: NFC 4 byte UTF-8, 2 đơn vị UTF-16, 2 cụm; NFD (`e` + U+0302 + U+0301 + `X`) 6 byte, 4 đơn vị UTF-16, 2 cụm.
+2. **Chữ Việt thường dùng**, lấy lại các ca của `bo_dau_mau.json` ở dạng NFD.
+3. **Emoji ghép ZWJ:** một gia đình ba người (3 emoji nối bằng 2 ZWJ): 8 đơn vị UTF-16, 1 cụm; một cờ (hai ký tự chỉ vùng): 4 đơn vị UTF-16, 1 cụm.
+4. **Ký tự ngoài mặt phẳng cơ bản** (cặp thay thế UTF-16): một ký tự toán học 𝒜: 2 đơn vị UTF-16, 4 byte, 1 cụm.
+5. **Khoảng trắng không ngắt:** U+00A0, U+202F, U+2007, ở giữa hai tiếng Việt.
+6. **Chuỗi biên:** rỗng, một dấu tổ hợp đứng một mình (U+0301), tiếng Việt dán với chữ không phải Latin.
+
+Đáp án các nhóm trên người làm **tính bằng chương trình rồi so với ví dụ ở đây**; ví dụ nào lệch thì sửa ví dụ trong phiếu và ghi vào Bàn giao.
+
+## Phạm vi sửa
+
+`docs/phat-trien/sqlite/unicode_mau.json` (mới) và phần kiểm của `docs/phat-trien/sqlite/kiem_tra.py` (thêm một hàm kiểm tệp mẫu). Chạm `docs/` là ngoại lệ có lý do: tệp mẫu đặt cạnh `bo_dau_mau.json` theo kế hoạch đợt 2. Không chạm mã Rust, `app/`; bộ nạp tệp cho Rust và giao diện do phiếu dùng đầu tiên (C12) thêm.
+
+## Hợp đồng
+
+Không đổi.
+
+## Dữ liệu
+
+Không migration. Tệp mẫu là dữ liệu kiểm, không vào kho tác giả.
+
+## Miền hỗ trợ
+
+- Trong miền: chuỗi hợp lệ UTF-8 (và UTF-16 không có đơn vị lẻ), theo các nhóm 1–6.
+- Ngoài miền: **đơn vị thay thế lẻ** (surrogate đứng một mình) không biểu diễn được trong chuỗi UTF-8 hợp lệ; ca này nếu bảng ca N3 (P-T03) cần thì ghi riêng ở phiếu dùng nó, không đặt vào tệp này.
+- **Cần chốt:** cách ghi ca surrogate lẻ nếu P-T03 đưa vào miền (đề xuất: mảng đơn vị mã `vao_utf16`, tách khỏi `vao`).
+
+## Tiến độ
+
+- [ ] Khung tệp và sáu nhóm
+- [ ] Đáp án tính bằng chương trình
+- [ ] Hàm kiểm trong `kiem_tra.py`
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đủ sáu nhóm; nhóm 1 có đủ 32 ca (8 chữ × hoa thường × NFC NFD)
+- [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt, kiểm cả đáp án `nfc`, `nfd`, `utf16_don_vi`, `utf8_byte`, `cum_ky_tu`
+- [ ] Ca tiếng Việt khớp `bo_dau.py` phiên bản 1
+- [ ] Tệp không đổi dạng NFC/NFD khi mở và lưu bằng trình soạn thảo (chuỗi dùng `\uXXXX` ở chỗ phân biệt)
+- [ ] Mọi `tools/check_*.py` đạt
+
+## Không làm
+
+Không viết bộ nạp Rust hay TypeScript; không đổi `bo_dau.py` hay `bo_dau_mau.json`; không thêm ca của tệp ngoài (TCVN3, VNI-Windows, UTF-16 BOM thuộc bộ tệp ngoài mẫu của N9).
+
+## Bàn giao
+
+(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
