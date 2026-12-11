@@ -1,11 +1,11 @@
 # P-T03 · Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt)
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** xong · **Nhận** lethihaha
 - **Cần có trước** —; **Mở khóa** P-C11, P-C12, P-D04 và mọi phiếu Cơ chế N3 về sau
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T03`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T03`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 4 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | Quy tắc phân định khi triển khai | 41–50 | 357 |
 | 5 | `docs/phieu/P-B31-phong-chu-viet-dau-chong.md` | Mục tiêu | 18–23 | 169 |
 | 6 | `docs/phieu/P-A04-vong-ghi-ban-van.md` | Miền hỗ trợ | 29–33 | 103 |
-| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–40 | 2.010 |
+| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
 
 Ngoài bảng: đọc `docs/phat-trien/sqlite/bo_dau.py` (đầu tệp, phần giải thích phiên bản 1) và `docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md` dòng 169–175 (đếm ký tự theo UAX #29, Telex và VNI).
 
@@ -38,7 +38,7 @@ Trước phiếu Cơ chế đầu tiên của N3, đặc tả có một bảng b
 
 **Hàng hiển thị dấu chồng.** Một hàng riêng cho ấ ầ ắ ằ ế ề ố ồ (hoa và thường), NFC và NFD: chữ hiện đúng, dấu nằm trên chữ, không tách rời. Ô này **nối với ca 6 của P-B31** (đo bề rộng NFC và NFD trên WebView2, ca Người kiểm); ghi tên ca đó thay vì viết lại phép đo. Hạ tầng dữ liệu của hàng này là bộ chuỗi mẫu **P-D05**.
 
-**Dòng MHT.** Thêm vào `docs/quy-trinh/mien-ho-tro.md` dòng MHT tiếp theo (số kế tiếp, sau dòng mà P-T02 thêm nếu đã gộp; hai PR gộp trước sau thì người gộp sau đổi số) cho: dạng Unicode trong miền, bộ gõ trong miền (Telex, VNI trên Windows), surrogate lẻ, khoảng trắng không ngắt, ZWJ.
+**Dòng MHT.** Thêm vào `docs/quy-trinh/mien-ho-tro.md` dòng **MHT-12** (P-T02 giữ MHT-07 đến MHT-11 cho N4 và N1; quyết định TL 11/12 sau duyệt vòng 1 #150, để hai PR không trùng số; đổi số thì sửa cả mọi chỗ dẫn tới) cho: dạng Unicode trong miền, bộ gõ trong miền (Telex, VNI trên Windows), surrogate lẻ, khoảng trắng không ngắt, ZWJ.
 
 ## Phạm vi sửa
 
@@ -60,19 +60,19 @@ Không.
 
 ## Tiến độ
 
-- [ ] Bất biến
-- [ ] Bảng ca có cột IME và hàng dấu chồng
-- [ ] Dòng MHT
-- [ ] Câu hỏi NFC khi dán ở Bàn giao
-- [ ] Chạy bộ kiểm; ghi Bàn giao
+- [x] Bất biến
+- [x] Bảng ca có cột IME và hàng dấu chồng
+- [x] Dòng MHT
+- [x] Câu hỏi NFC khi dán ở Bàn giao
+- [x] Chạy bộ kiểm; ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi bất biến có ví dụ số, nêu rõ đơn vị vị trí (byte, UTF-16 hay cụm ký tự)
-- [ ] Bảng ca có cột "đang soạn IME" và hàng dấu chồng trỏ tới ca 6 của P-B31
-- [ ] Mỗi ô có đúng một kết quả; không ô nào ghi "tùy"
-- [ ] Dòng MHT đủ trong miền, ngoài miền và hành vi khi ngoài miền
-- [ ] Hai bộ kiểm đặc tả và mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
+- [x] Mỗi bất biến có ví dụ số, nêu rõ đơn vị vị trí (byte, UTF-16 hay cụm ký tự)
+- [x] Bảng ca có cột "đang soạn IME" và hàng dấu chồng trỏ tới ca 6 của P-B31
+- [x] Mỗi ô có đúng một kết quả; không ô nào ghi "tùy"
+- [x] Dòng MHT đủ trong miền, ngoài miền và hành vi khi ngoài miền
+- [x] Hai bộ kiểm đặc tả và mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
 
 ## Không làm
 
@@ -80,4 +80,14 @@ Không viết mã, bộ thử hay bộ chuỗi mẫu (P-D05); không đổi quy 
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án**.)
+- **Đã đọc 12/12 mục bước + 7/7 mục phiếu.** Đối chiếu khóa tìm, số đếm và IME qua `bo_dau.py`, tài liệu 05, 17 §6.2, ED-03/04 và P-B04. Tra ca 3/6 P-B31 để dẫn đúng ca. Tra khung Bàn giao, mẫu PR và danh sách tự duyệt TL.
+- **Đã xong** Đặc tả 17 §6.8 có tám bất biến và bảng ca. Miền N3 mang mã MHT-12 (đổi từ MHT-07 theo quyết định TL 11/12, vì P-T02 giữ MHT-07 đến MHT-11). Commit đặc tả `e1650f9`. [Mục 6.8](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#unicode-va-tieng-viet)
+- **Kiểm** Rust fmt/clippy/test đạt (431 ca đạt, 2 bỏ qua). `kiem_tra.py` 1878/0, `kiem_hop_dong.py` 213/0, mọi `tools/check_*.py` và ba lệnh pnpm đạt. `check_phieu_doc.py --fix` 61/0 trên bản sao. Ba mục lục ngoài phạm vi có cảnh báo cột Dòng/Chữ. Đối chiếu 8 ví dụ số và 13 ví dụ FTS5.
+- **Còn mở** P-D05 tiếp tục bộ chuỗi mẫu. P-B31 tách phép đo ở ca 3 và quan sát WebView2 ở ca 6, §6.8 dẫn cả hai; ca 6 chờ Người kiểm P-B31. Đã duyệt Đạt vòng 2, 0 Chặn.
+- **Tiêu hao** Một phiên thực hiện sau khi phiếu đủ điều kiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên.
+
+**Quyết định 11/12 (TL, chủ dự án đồng ý)**
+
+1. Dán `e\u0302\u0301X` giữ nguyên 6 byte, không đổi sang NFC; khóa tìm có dấu vẫn ở NFC (offset scalar của `X` là 3 trong đoạn gốc).
+2. Lưu lúc đang soạn IME lấy bản đã chốt; đóng hoặc đổi tab chờ tổ hợp xong rồi ghi bền, ghi thất bại thì giữ Doc và phần sửa. Dán bị từ chối cả lượt khi có surrogate lẻ hoặc `Cc` ngoài tab và xuống dòng hợp lệ.
+3. UTF-16 ở editor, Unicode scalar theo đoạn gốc khi lưu neo (§6.1); FTS trả byte của khóa tìm thì ánh xạ về đoạn gốc trước khi tô sáng hoặc thay.

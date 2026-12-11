@@ -15,7 +15,7 @@
 | 4 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 12.2. Tham số mặc định · tham_so_mac_dinh.toml | 249–260 | 176 |
 | 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–48 | 758 |
 | 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 125–133 | 133 |
-| 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 495–538 | 440 |
+| 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 542–585 | 440 |
 
 Ngoài bảng: mở thêm các tệp đích để biết dạng một mục (`docs/phat-trien/sqlite/danh_muc_ma.toml`, `tham_so_mac_dinh.toml`, `docs/phat-trien/hop-dong/loi.toml`, `lenh_nen_v0.toml`, `app/src/lib/i18n/vi.json`); chỉ đọc đoạn quanh nơi thêm mục.
 
