@@ -5,12 +5,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/incident.rs` | dòng 215–262 | 215–262 | 130 |
-| 2 | `src-tauri/src/tests/incident.rs` | dòng 328–415 | 328–415 | 211 |
+| 1 | `src-tauri/src/tests/incident.rs` | dòng 244–326 | 244–326 | 265 |
+| 2 | `src-tauri/src/tests/incident.rs` | dòng 392–547 | 392–547 | 492 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bảng ca | 44–64 | 480 |
 
@@ -57,9 +57,9 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Thêm số đo và vòng lặp 30 lần; PR nháp; chạy lại job Windows; dán số đo
-- [ ] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
-- [ ] Ghi Bàn giao
+- [x] Thêm số đo và vòng lặp 30 lần; PR nháp; chạy lại job Windows; dán số đo
+- [x] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
@@ -78,11 +78,12 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 
 ## Bàn giao
 
-(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: 4/4 (phần đọc thêm và lý do)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ P-B33 để chốt phạm vi và nghiệm thu, khung `phieu-viec.md` và danh sách tự duyệt L2 trong `duyet-pr.md`. Tra mẫu PR, quyền sở hữu, job Windows và tham số `cho_ghi_ket_cuc_toi_da` để xác định phạm vi và phép đo.
+- **Đã xong** — Bắt tay qua tệp trước khi đóng, đo mốc giao dịch trong tiến trình con và chạy tuần tự 30 mẫu cho mỗi ca dùng `exercise_exit`. Ca mở chỗ sát hạn dùng mẫu lặp đã ghi để chiếm hàng đợi. Ca 13 thăm dò mỗi 5 ms với biên 50 ms rồi gửi hai sự kiện khi luồng đóng đã lấy bộ ghi. `c9a1575` đo thêm đường thoát sau sập.
+- **Kiểm** — Bộ Rust, Python và `pnpm` đạt cục bộ. Trước sửa, `release-slot` trả về ở 512 ms sau ẩn khi chưa tới điểm giữ giao dịch. `saturated` từng đo `entered=false` ở 200 ms. Lượt Windows trên `c9a1575` đạt 204/210 mẫu. `await-receipt` đã lấy bộ ghi, vào giao dịch ở 11 ms, nhả ở 20 ms, trả về ở 502 ms. `release-slot` mở chỗ ở 20 ms, chưa vào giao dịch khi bộ ghi trả ở 502 ms. [Log Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48748302969/job/149857415628)
+- **Còn mở** — Rust Windows vẫn đỏ. Một mẫu `late-receipt` thấy tiến trình thoát ở 1.024 ms sau khi cha quan sát lúc ẩn. Lỗi `quit-after-crash` của lượt trước chưa tái hiện ở lượt có số đo. PR nháp, nghiệm thu 30 lượt của người kiểm còn chờ.
+- **Tiêu hao** — 1 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án:**
+**Câu hỏi cho chủ dự án**
+
+Với runner Windows đã nhả giao dịch ở 20 ms và bộ ghi chỉ trả về ở 502 ms, ca chờ xác nhận cần giữ yêu cầu kết cục `forced_close` hay kiểm `unknown` khi đo được hạn chung 500 ms đã hết trước lúc nhận xác nhận? Cận `elapsed < 900` cũng đã đỏ một mẫu, cần chốt miền tải của runner trước khi sửa tiếp.
