@@ -1,6 +1,6 @@
 # P-B34 · Lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính vẫn có hạn 3 giây
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) · **Mở khóa** —
 
 ## Mục lục đọc
