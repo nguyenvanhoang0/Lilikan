@@ -51,6 +51,8 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 7. Phân mức và các vòng duyệt
 
+**Kiểm đúng PR trước khi duyệt** (11/12, sau P-A21: prompt trên trang quản lý phiếu ghi #148, PR TL đã tạo phiếu, thay vì #155 của người làm). Số PR trong lời giao có thể sai. Việc đầu tiên của mọi lượt duyệt, gồm duyệt kế hoạch, duyệt vòng và duyệt phần hình, là `gh pr view <số> --json number,title,headRefName,state,author`: tiêu đề và nhánh phải chứa mã phiếu được giao, state OPEN, tác giả hoặc người nhận khớp dòng đầu phiếu. Không khớp thì **dừng**, ghi "Số PR không khớp phiếu <mã>: <số> là <tiêu đề>" cho chủ dự án, kèm số PR đúng nếu tìm được bằng `gh pr list --search "<mã>" --state open`. Không duyệt PR khác thay thế, không duyệt phiếu từ PR TL. Báo cáo duyệt ghi một dòng "PR đã kiểm: #<số> · <nhánh> · khớp phiếu <mã>" ở đầu mục Verdict.
+
 **Kết luận Đạt cần đã chạy bộ thử.** Người duyệt chỉ ghi Đạt khi đã tự chạy các lệnh kiểm của AGENTS.md (hoặc phần áp dụng cho phiếu) trên đúng commit. Không chạy được (thiếu checkout, công cụ, máy) thì ghi **Duyệt hạn chế**, nêu phần đã và chưa kiểm; kết luận đó là tạm, chủ dự án không gộp phiếu Khó dựa trên nó (thêm 07/12 sau PR #64: lượt Đạt hạn chế bỏ sót hai lỗi Chặn).
 
 **Không duyệt khi chưa có commit mới.** Từ vòng 2, người duyệt `git fetch` rồi so commit đã duyệt vòng trước với đầu nhánh. Diff rỗng (người làm chưa đẩy bản sửa) thì không viết báo cáo và không tính là một vòng; chỉ ghi một dòng "Chưa có bản sửa" nếu cần (thêm 06/12 sau PR #61).

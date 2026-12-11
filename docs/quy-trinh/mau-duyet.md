@@ -10,6 +10,8 @@ Mẫu để chủ dự án giao việc cho tài khoản duyệt, và để báo 
 
 ```text
 Duyệt PR #<số>, phiếu <mã> (Loại <nen|hop-dong|nghiep-vu>), vòng <n>.
+Trước hết: gh pr view <số> --json number,title,headRefName,state,author. Tiêu đề và nhánh phải chứa <mã>, state OPEN;
+lệch thì dừng, báo chủ dự án số PR đúng, không duyệt PR khác (duyet-pr.md §7, Kiểm đúng PR).
 Đọc: phiếu, docs/quy-trinh/duyet-pr.md (§7–8), docs/quy-trinh/mien-ho-tro.md.
 Vòng 1: đi hết danh sách của Loại, báo mọi lỗi một lần.
 Từ vòng 2: chỉ xem git diff <commit đã duyệt>..HEAD và kiểm lỗi Chặn vòng trước.
@@ -37,6 +39,7 @@ Không đổi: phiếu, kế hoạch và Bàn giao của người làm, mô tả
 
 # Review round <n> · PR #<number> · <ticket>
 ## 1. Verdict
+PR checked: #<number> · <branch> · matches ticket <code>.
 Changes required. Tier, depth reviewed (L1–L4), round n of limit. Commit reviewed (40 chars), CI result, commands re-run.
 ## 2. Blocking issues from previous round (from round 2)
 | Issue | Status | Re-check evidence |
