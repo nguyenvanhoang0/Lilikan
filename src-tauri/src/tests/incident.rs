@@ -6,7 +6,8 @@ use lilikan_core::foundation::{
 };
 use std::{
     fs,
-    process::{Child, Command},
+    io::{self, BufRead, BufReader, Write},
+    process::{Child, Command, Stdio},
     sync::{Arc, OnceLock},
     thread,
     time::Duration,
@@ -23,7 +24,7 @@ const CLOSE_ARMED: &str = "b16.close-armed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
-const CLOSE_TIMINGS: &str = "b16.close-timings";
+const CLOSE_TIMINGS: &str = "b16.close-timings ";
 const RECORDER_TAKEN: &str = "b16.recorder-taken";
 const LATE_SLOT_MS: u64 = 250;
 
@@ -88,6 +89,14 @@ fn sleep_until(wake_at: Instant) {
     thread::sleep(wake_at.saturating_duration_since(Instant::now()));
 }
 
+fn outcome_timeout() -> Duration {
+    let millis = crate::default_parameter("chan_doan", "cho_ghi_ket_cuc_toi_da")
+        .unwrap()
+        .try_into()
+        .unwrap();
+    Duration::from_millis(millis)
+}
+
 struct RecorderControl {
     directory: PathBuf,
     mode: String,
@@ -130,14 +139,14 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
-        if self.mode == "quit-after-crash" {
-            return;
-        }
         if self.mode == "late-receipt" {
             // Giao dịch đang mở, chưa thể gửi xác nhận ghi bền về adapter.
             loop {
                 thread::park();
             }
+        }
+        if !matches!(self.mode.as_str(), "await-receipt" | "release-slot") {
+            return;
         }
         // Cha đã báo sẵn sàng trước lúc đóng. Giữ giao dịch trong tiến trình con
         // để độ trễ ghi tệp hay lịch chạy của cha không chiếm hạn chờ xác nhận.
@@ -159,7 +168,7 @@ impl RecorderControl {
             "recorder_returned_ms": elapsed_ms(&returned_at),
             "recorder_taken": recorder_taken,
         });
-        fs::write(self.directory.join(CLOSE_TIMINGS), timings.to_string()).unwrap();
+        writeln!(io::stdout().lock(), "{CLOSE_TIMINGS}{timings}").unwrap();
     }
 }
 
@@ -168,32 +177,39 @@ impl RecorderControl {
 fn b16_window_child() {
     let directory = PathBuf::from(std::env::var_os(DATA_DIR).unwrap());
     let mode = std::env::var(MODE).unwrap();
+    if mode == "backfill" {
+        Recorder::start(
+            &directory,
+            Instant::now(),
+            true,
+            RunKind::Cold,
+            "0.1.0",
+            NonZeroUsize::MIN,
+        )
+        .unwrap()
+        .shutdown();
+        return;
+    }
     let folder = directory.join("vault-files");
-    let control = matches!(
-        mode.as_str(),
-        "await-receipt" | "saturated" | "release-slot" | "late-receipt" | "quit-after-crash"
-    )
-    .then(|| {
-        Arc::new(RecorderControl {
-            directory: directory.clone(),
-            mode: mode.clone(),
-            hide_called_at: OnceLock::new(),
-            queue_released_at: OnceLock::new(),
-            commit_pending_at: OnceLock::new(),
-            commit_released_at: OnceLock::new(),
-        })
+    let control = Arc::new(RecorderControl {
+        directory: directory.clone(),
+        mode: mode.clone(),
+        hide_called_at: OnceLock::new(),
+        queue_released_at: OnceLock::new(),
+        commit_pending_at: OnceLock::new(),
+        commit_released_at: OnceLock::new(),
     });
-    let recorder = if let Some(control) = &control {
-        let control = Arc::clone(control);
+    let recorder = {
+        let control = Arc::clone(&control);
         let mut receives_until_pause = match mode.as_str() {
-            "await-receipt" | "quit-after-crash" => 0,
             "late-receipt" => 2,
-            _ => 1,
+            "saturated" | "release-slot" => 1,
+            _ => 0,
         };
-        let capacity = if mode == "quit-after-crash" {
-            NonZeroUsize::new(8).unwrap()
-        } else {
+        let capacity = if control.queue_starts_full() || mode == "await-receipt" {
             NonZeroUsize::MIN
+        } else {
+            NonZeroUsize::new(8).unwrap()
         };
         Recorder::start_with_checkpoints(
             &directory,
@@ -212,15 +228,6 @@ fn b16_window_child() {
                 RecorderCheckpoint::BeforeOutcomeCommit => control.pause_before_commit(),
                 RecorderCheckpoint::BeforeReceive => {}
             },
-        )
-    } else {
-        Recorder::start(
-            &directory,
-            Instant::now(),
-            true,
-            RunKind::Cold,
-            "0.1.0",
-            NonZeroUsize::new(8).unwrap(),
         )
     };
     let harness = Harness::start(AppState::new(
@@ -241,50 +248,50 @@ fn b16_window_child() {
         })
         .is_ok_and(|runs| runs == 1)
     });
-    let mut recovery = WindowRecovery::from_defaults().unwrap();
-    if let Some(control) = control {
-        if mode == "late-receipt" {
-            // Mẫu lặp vẫn chiếm chỗ trong hàng đợi thật. Ghi lần đầu trước hạn
-            // đóng để khi mở chỗ chỉ giao dịch kết cục cần ghi dữ liệu mới.
-            let sample = json!({ "op_id": Uuid::new_v4(), "observation": {
-                "kind": "resume", "entry": "automatic", "requested_utc_ms": 1_765_000_000_000_i64,
-                "editable_ms": 420, "first_useful_ms": null, "result": "right_doc_right_position"
-            }});
-            assert_eq!(
-                harness.call("cfg_diag_mark", sample.clone())["accepted"],
-                true
-            );
-            wait_for(|| directory.join(QUEUE_PAUSED).is_file());
-            assert_eq!(harness.call("cfg_diag_mark", sample)["accepted"], true);
-        } else if control.queue_starts_full() {
-            wait_for(|| directory.join(QUEUE_PAUSED).is_file());
-            let mark =
-                |mark| {
-                    harness.call("cfg_diag_mark", json!({
+    if mode == "late-receipt" {
+        // Mẫu lặp vẫn chiếm chỗ trong hàng đợi thật. Ghi lần đầu trước hạn
+        // đóng để khi mở chỗ chỉ giao dịch kết cục cần ghi dữ liệu mới.
+        let sample = json!({ "op_id": Uuid::new_v4(), "observation": {
+            "kind": "resume", "entry": "automatic", "requested_utc_ms": 1_765_000_000_000_i64,
+            "editable_ms": 420, "first_useful_ms": null, "result": "right_doc_right_position"
+        }});
+        assert_eq!(
+            harness.call("cfg_diag_mark", sample.clone())["accepted"],
+            true
+        );
+        wait_for(|| directory.join(QUEUE_PAUSED).is_file());
+        assert_eq!(harness.call("cfg_diag_mark", sample)["accepted"], true);
+    } else if control.queue_starts_full() {
+        wait_for(|| directory.join(QUEUE_PAUSED).is_file());
+        let mark = |mark| {
+            harness.call(
+                "cfg_diag_mark",
+                json!({
                     "op_id": Uuid::new_v4(), "observation": { "kind": "ready", "mark": mark }
-                }))["accepted"].as_bool().unwrap()
-                };
-            assert!(mark("first_window"));
-            if control.mode == "saturated" {
-                assert!(!mark("library_ready"));
-            }
+                }),
+            )["accepted"]
+                .as_bool()
+                .unwrap()
+        };
+        assert!(mark("first_window"));
+        if control.mode == "saturated" {
+            assert!(!mark("library_ready"));
         }
-        let app = harness._app.handle().clone();
-        let outcome_timeout_ms = crate::default_parameter("chan_doan", "cho_ghi_ket_cuc_toi_da")
-            .unwrap()
-            .try_into()
-            .unwrap();
-        // Chừa thời gian phát hai sự kiện và ghi số đo trước khi con thoát.
-        let probe_budget =
-            Duration::from_millis(outcome_timeout_ms).saturating_sub(Duration::from_millis(50));
-        recovery = recovery.with_close_observer(move |checkpoint, now| {
+    }
+    let app = harness._app.handle().clone();
+    // Chừa thời gian phát hai sự kiện và ghi số đo trước khi con thoát.
+    let probe_budget = outcome_timeout().saturating_sub(Duration::from_millis(50));
+    let recovery = WindowRecovery::from_defaults()
+        .unwrap()
+        .with_close_observer(move |checkpoint, now| {
             if matches!(checkpoint, CloseCheckpoint::RecorderReturned) {
                 let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
                 control.write_close_timings(now, recorder_taken);
                 return;
             }
             control.hide_called_at.set(now).unwrap();
-            fs::write(control.directory.join(HIDE_CALLED), []).unwrap();
+            // Dấu ẩn đi qua pipe để phép ghi tệp của bộ thử không chiếm hạn SQLite.
+            writeln!(io::stdout().lock(), "{HIDE_CALLED}").unwrap();
             if control.mode == "saturated" {
                 let app = app.clone();
                 let directory = control.directory.clone();
@@ -319,7 +326,6 @@ fn b16_window_child() {
                 });
             }
         });
-    }
     harness._app.manage(recovery);
     window_recovery::listen(harness._app.handle());
     fs::write(directory.join(READY), "ready").unwrap();
@@ -369,6 +375,15 @@ fn wait_for(mut condition: impl FnMut() -> bool) {
         assert!(Instant::now() < deadline, "native close test timed out");
         thread::sleep(Duration::from_millis(10));
     }
+}
+
+fn window_child_command(directory: &Path, mode: &str) -> Command {
+    let mut command = Command::new(std::env::current_exe().unwrap());
+    command
+        .args(["--ignored", "--exact", "tests::incident::b16_window_child"])
+        .env(DATA_DIR, directory)
+        .env(MODE, mode);
+    command
 }
 
 #[test]
@@ -439,13 +454,25 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
     fs::create_dir(&folder).unwrap();
     let spawned_at = Instant::now();
     let mut child = TestChild(
-        Command::new(std::env::current_exe().unwrap())
-            .args(["--ignored", "--exact", "tests::incident::b16_window_child"])
-            .env(DATA_DIR, directory.path())
-            .env(MODE, mode)
+        window_child_command(directory.path(), mode)
+            .stdout(Stdio::piped())
             .spawn()
             .unwrap(),
     );
+    let stdout = child.0.stdout.take().unwrap();
+    let observer = thread::spawn(move || {
+        let mut hidden_at = None;
+        let mut trace = None;
+        for line in BufReader::new(stdout).lines() {
+            let line = line.unwrap();
+            if line == HIDE_CALLED {
+                hidden_at = Some(Instant::now());
+            } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
+                trace = Some(serde_json::from_str::<Value>(timing).unwrap());
+            }
+        }
+        (hidden_at, trace, Instant::now())
+    });
     wait_for(|| directory.path().join(READY).is_file());
 
     let app = Harness::with_picker(directory.path(), Some(folder.clone()));
@@ -459,91 +486,75 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
     drop(app);
     let start_close_ms = spawned_at.elapsed().as_millis();
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
-    let timed_out = matches!(mode, "saturated" | "late-receipt");
-    let observed_hide = if timed_out || commit_release_ms.is_some() {
-        wait_for(|| directory.path().join(HIDE_CALLED).is_file());
-        Some(Instant::now())
-    } else {
-        None
-    };
-    let exit_wait_ms = spawned_at.elapsed().as_millis();
     wait_for(|| child.0.try_wait().unwrap().is_some());
-    let exit_observed_ms = spawned_at.elapsed().as_millis();
-    let elapsed = observed_hide.map(|observed| observed.elapsed().as_millis());
+    let exit_observed_at = Instant::now();
     assert!(child.0.wait().unwrap().success());
-    let since_spawn = || {
+    let (hidden_at, trace, pipe_closed_at) = observer.join().unwrap();
+    let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
+    let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
+    let trace = trace.unwrap_or_else(|| {
+        panic!("{mode}: no recorder trace; start_close_ms={start_close_ms} exit_observed_ms={exit_observed_ms}")
+    });
+    let hidden_at = hidden_at.expect("child did not report hide");
+    let elapsed = (exit_observed_at - hidden_at).as_millis();
+    let deadline_ms = outcome_timeout().as_millis();
+    let detail = || {
         format!(
-            "since spawn: start_close_ms={start_close_ms} exit_wait_ms={exit_wait_ms} \
-             exit_observed_ms={exit_observed_ms}"
+            "{mode}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
+             exit_observed_ms={exit_observed_ms} pipe_closed_ms={pipe_closed_ms} \
+             exit_after_hide_ms={elapsed}; since child hide: {trace}"
         )
     };
-    let trace: serde_json::Value = if observed_hide.is_some() || mode == "quit-after-crash" {
-        let path = directory.path().join(CLOSE_TIMINGS);
-        let body = fs::read_to_string(&path)
-            .unwrap_or_else(|error| panic!("{mode}: reading {path:?}: {error}; {}", since_spawn()));
-        serde_json::from_str(&body).unwrap_or_else(|error| {
-            panic!("{mode}: invalid close timings: {error}; {}", since_spawn())
-        })
-    } else {
-        serde_json::Value::Null
-    };
     let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
-    let read_required_ms = |key: &str| {
-        read_ms(key).unwrap_or_else(|| {
-            panic!(
-                "{mode}: missing {key}; {}; since hide: {trace}",
-                since_spawn()
-            );
-        })
-    };
-    if let Some(elapsed) = elapsed {
-        assert!(
-            elapsed < 900,
-            "process exited at {elapsed} ms after observing hide"
-        );
-    }
+    assert!(elapsed < 900, "{}", detail());
+    assert_eq!(trace["recorder_taken"], true, "{}", detail());
+    let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
+    let timed_out = returned >= deadline_ms;
+    let pending = read_ms("commit_pending_ms");
+    let released = read_ms("commit_released_ms");
     if mode == "saturated" {
         let probe = fs::read_to_string(directory.path().join(RECORDER_TAKEN)).ok();
         assert!(
             probe
                 .as_deref()
                 .is_some_and(|probe| probe.starts_with("entered=true ")),
-            "forced close did not enter the real recorder wait at the sample: {probe:?}; {trace}"
+            "forced close did not enter the real recorder wait at the sample: {probe:?}; {}",
+            detail()
         );
-        assert!(read_ms("commit_pending_ms").is_none(), "{mode}: {trace}");
+        assert!(pending.is_none(), "{}", detail());
     }
-
-    if let Some(minimum) = commit_release_ms {
-        let pending = read_required_ms("commit_pending_ms");
-        let released = read_required_ms("commit_released_ms");
-        let returned = read_required_ms("recorder_returned_ms");
-        assert!(pending < released && released >= minimum, "{mode}: {trace}");
-        assert!(
-            (released..400).contains(&returned),
-            "{mode}: recorder returned at {returned} ms; {trace}"
-        );
+    if matches!(mode, "saturated" | "late-receipt") {
+        assert!(timed_out && released.is_none(), "{}", detail());
     }
     if timed_out {
-        // Dùng mốc đơn điệu trong tiến trình con cho hai ca hết hạn. Nếu cấp lại
-        // 500 ms sau khi mở chỗ, ca giữ giao dịch sẽ vượt cận trên.
-        let returned = read_required_ms("recorder_returned_ms");
-        assert!(
-            (500..675).contains(&returned),
-            "{mode}: recorder returned at {returned} ms; {trace}"
-        );
-        assert!(read_ms("commit_released_ms").is_none(), "{mode}: {trace}");
-        if mode == "late-receipt" {
-            let pending = read_required_ms("commit_pending_ms");
+        // Nếu cấp lại hạn sau khi mở chỗ, ca giữ giao dịch vượt cận này.
+        assert!(returned < 675, "{}", detail());
+    } else {
+        assert!(pending.is_some_and(|at| at <= returned), "{}", detail());
+    }
+    if mode == "late-receipt"
+        && let Some(pending) = pending
+    {
+        assert!(pending >= u128::from(LATE_SLOT_MS), "{}", detail());
+    }
+    if let Some(minimum) = commit_release_ms {
+        if let Some(released) = released {
             assert!(
-                (u128::from(LATE_SLOT_MS)..500).contains(&pending),
-                "{mode}: transaction was held at {pending} ms; {trace}"
+                pending.is_some_and(|at| at < released)
+                    && released >= minimum
+                    && released <= returned,
+                "{}",
+                detail()
             );
+        } else {
+            assert!(timed_out, "{}", detail());
         }
     }
     assert_eq!(
         read_ms("queue_released_ms").is_some(),
         matches!(mode, "release-slot" | "late-receipt"),
-        "{mode}: {trace}"
+        "{}",
+        detail()
     );
 
     let connection = rusqlite::Connection::open_with_flags(
@@ -551,21 +562,50 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .unwrap();
-    let stored: Option<String> = connection
-        .query_row("SELECT outcome FROM diag_runs", [], |row| row.get(0))
+    let (run_id, stored): (Vec<u8>, Option<String>) = connection
+        .query_row("SELECT run_id, outcome FROM diag_runs", [], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })
         .unwrap();
     assert_eq!(
         stored.as_deref(),
         (!timed_out).then_some(outcome),
-        "{mode}: {}; since hide: {trace}",
-        since_spawn()
+        "{}",
+        detail()
     );
     drop(connection);
 
     let reopened = Harness::with_picker(directory.path(), Some(folder));
     assert_eq!(reopened.open_vault()["status"], "opened");
+    let previous_outcome = if timed_out { "unknown" } else { outcome };
     assert_eq!(
         reopened.call("cfg_incident_get", json!({})),
-        json!({ "reloaded": 0, "previous_outcome": outcome })
+        json!({ "reloaded": 0, "previous_outcome": previous_outcome }),
+        "{}",
+        detail()
     );
+    if timed_out {
+        // Luồng ghi của lần mở mới ghi bù đúng dòng cũ theo P-C10.
+        let mut backfill = TestChild(
+            window_child_command(directory.path(), "backfill")
+                .stdout(Stdio::null())
+                .spawn()
+                .unwrap(),
+        );
+        wait_for(|| backfill.0.try_wait().unwrap().is_some());
+        assert!(backfill.0.wait().unwrap().success(), "{}", detail());
+        let connection = rusqlite::Connection::open_with_flags(
+            directory.path().join("diagnostics.sqlite3"),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let backfilled: Option<String> = connection
+            .query_row(
+                "SELECT outcome FROM diag_runs WHERE run_id = ?1",
+                [&run_id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(backfilled.as_deref(), Some("unknown"), "{}", detail());
+    }
 }

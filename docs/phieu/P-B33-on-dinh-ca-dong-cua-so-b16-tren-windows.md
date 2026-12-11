@@ -5,12 +5,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/incident.rs` | dòng 244–326 | 244–326 | 265 |
-| 2 | `src-tauri/src/tests/incident.rs` | dòng 392–547 | 392–547 | 492 |
+| 1 | `src-tauri/src/tests/incident.rs` | dòng 284–332 | 284–332 | 140 |
+| 2 | `src-tauri/src/tests/incident.rs` | dòng 407–558 | 407–558 | 501 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bảng ca | 44–64 | 480 |
 
@@ -31,6 +31,7 @@ Sau phiếu này, cả nhóm ca `b16_native_close_*` và `b16_a_last_minute_slot
 
 - **Bằng chứng trước, sửa sau.** Không sửa trước khi CI cho thấy giá trị `entered` và thời điểm đo trong lần đỏ.
 - Nếu bằng chứng cho thấy luồng đóng thật sự không bao giờ lấy bộ ghi (đóng cửa sổ thoát mà không chờ bộ ghi), đó là lỗi sản phẩm của P-B16: dừng, ghi **Câu hỏi cho chủ dự án**.
+- Bộ thử chọn kết cục theo hạn chung `cho_ghi_ket_cuc_toi_da`: trả về trước hạn thì kết cục đã bền. Hết hạn thì thoát, lần mở sau ghi bù `unknown` theo P-C10. Dùng mốc trả về của bộ ghi và mốc thoát để kiểm hai nhánh. [Quyết định tiếp tục P-B33](https://github.com/nguyenvanhoang0/Lilikan/pull/141#issuecomment-7615757447)
 
 ## Cách làm (đã chốt)
 
@@ -52,8 +53,8 @@ Không đổi.
 
 ## Miền hỗ trợ
 
-- Trong miền: MHT-04 trên Windows của CI, tiến trình con thật, runner chậm vài lần so với máy dev.
-- Ngoài miền: máy quá tải tới mức luồng đóng không chạy trong cả hạn đóng chung (ca đỏ nêu rõ, không tăng trần để che).
+- Trong miền: MHT-04, tiến trình con thật trên runner Windows chạy song song. Một phép ghi SQLite có thể mất vài trăm mili giây. Hạn chờ bộ ghi là 500 ms, cận quan sát thoát sau lúc ẩn là `elapsed < 900`.
+- Ngoài miền: quan sát thoát từ 900 ms trở lên sau lúc ẩn. Ca đỏ in mốc trả về của bộ ghi, mốc thoát và hạn để xác định chỗ trễ.
 
 ## Tiến độ
 
@@ -78,12 +79,12 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ P-B33 để chốt phạm vi và nghiệm thu, khung `phieu-viec.md` và danh sách tự duyệt L2 trong `duyet-pr.md`. Tra mẫu PR, quyền sở hữu, job Windows và tham số `cho_ghi_ket_cuc_toi_da` để xác định phạm vi và phép đo.
-- **Đã xong** — Bắt tay qua tệp trước khi đóng, đo mốc giao dịch trong tiến trình con và chạy tuần tự 30 mẫu cho mỗi ca dùng `exercise_exit`. Ca mở chỗ sát hạn dùng mẫu lặp đã ghi để chiếm hàng đợi. Ca 13 thăm dò mỗi 5 ms với biên 50 ms rồi gửi hai sự kiện khi luồng đóng đã lấy bộ ghi. `c9a1575` đo thêm đường thoát sau sập.
-- **Kiểm** — Bộ Rust, Python và `pnpm` đạt cục bộ. Trước sửa, `release-slot` trả về ở 512 ms sau ẩn khi chưa tới điểm giữ giao dịch. `saturated` từng đo `entered=false` ở 200 ms. Lượt Windows trên `c9a1575` đạt 204/210 mẫu. `await-receipt` đã lấy bộ ghi, vào giao dịch ở 11 ms, nhả ở 20 ms, trả về ở 502 ms. `release-slot` mở chỗ ở 20 ms, chưa vào giao dịch khi bộ ghi trả ở 502 ms. [Log Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48748302969/job/149857415628)
-- **Còn mở** — Rust Windows vẫn đỏ. Một mẫu `late-receipt` thấy tiến trình thoát ở 1.024 ms sau khi cha quan sát lúc ẩn. Lỗi `quit-after-crash` của lượt trước chưa tái hiện ở lượt có số đo. PR nháp, nghiệm thu 30 lượt của người kiểm còn chờ.
-- **Tiêu hao** — 1 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- Đã đọc 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL, các điểm ngắt của bộ ghi, thứ tự mở lại và ghi bù P-C10 để đặt phép đo và kiểm dữ liệu.
+- **Đã xong** — Giữ bắt tay trước khi đóng và thăm dò bộ ghi. Mốc trả về trong con chọn nhánh trước hạn hoặc hết hạn cho các đường đóng dùng cùng hạn 500 ms. Sau hết hạn, tiến trình mở lại ghi `unknown` vào đúng dòng SQLite theo P-C10. Dấu ẩn và số đo đi qua pipe, tiến trình cha ghi mốc quan sát thoát.
+- **Kiểm** — Trên mã cũ, Windows ghi nhận bộ ghi trả về ở 405, 446 và 479 ms nhưng ca đỏ do cận 400 ms. `late-receipt` cũng đỏ khi hạn 500 ms hết trước lúc tới điểm giữ giao dịch. Sau sửa, nhóm `b16_*` đạt cục bộ. [Log trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48751070324/job/149866670425)
+- **Còn mở** — Chờ chạy 30 mẫu mỗi ca trên Windows CI và nghiệm thu 30 lượt của Người kiểm.
+- **Tiêu hao** — 2 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Với runner Windows đã nhả giao dịch ở 20 ms và bộ ghi chỉ trả về ở 502 ms, ca chờ xác nhận cần giữ yêu cầu kết cục `forced_close` hay kiểm `unknown` khi đo được hạn chung 500 ms đã hết trước lúc nhận xác nhận? Cận `elapsed < 900` cũng đã đỏ một mẫu, cần chốt miền tải của runner trước khi sửa tiếp.
+Chủ dự án đã chốt cách kiểm theo hạn chung ở mục Đã chốt.
