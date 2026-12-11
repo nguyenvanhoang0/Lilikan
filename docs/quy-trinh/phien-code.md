@@ -23,6 +23,12 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
   - Chỉ nhận khi tài khoản là **Claude mở được canvas gốc** «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42). Không mở được thì dừng, không nhận phiếu, báo chủ dự án.
   - **Canvas là chuẩn** về bố cục, kích thước, chữ, màu, trạng thái và tương tác. Đọc bảng trên canvas (bản hiện hành), không chỉ bản sao `docs/thiet-ke/`; hai bên khác nhau thì theo canvas và ghi chỗ khác vào Bàn giao. Các bảng trong canvas khác nhau thì theo A0 và A1.2 như `docs/thiet-ke/README.md`. Canvas trái đặc tả hiện hành về dữ liệu hay hành vi thì ghi câu hỏi cho chủ dự án, không tự chọn.
   - Ca nghiệm thu bắt buộc: ảnh chụp từng màn và trạng thái đặt cạnh bảng canvas tương ứng, kèm danh sách chỗ lệch còn lại và lý do; lệch không có lý do là chưa xong.
+  - **Chế độ khung tạm** (quyết định 11/12 của chủ dự án; chỉ còn một tài khoản Claude, hạn mức dành cho gộp PR, phiếu nháp và việc cần canvas). Phiếu UI/UX hoặc lượt sửa UI có dòng "Khung tạm" ở mục Quyết định của TL thì tài khoản không mở được canvas cũng được nhận, dựng từ bản sao `docs/thiet-ke/bang/*.dc.html`. Hết hiệu lực khi chủ dự án báo bằng bình luận hoặc PR TL; PR đã mở giữ chế độ lúc phiếu mở.
+    - Ghi vào Bàn giao phiên bản canvas của bản sao đã dùng ([README thiết kế](../thiet-ke/README.md)). Chỗ bản sao thiếu hoặc khó hiểu: chọn cách hẹp nhất, ghi câu hỏi, không đoán thêm.
+    - Nghiệm thu cấu trúc, chức năng, token, trạng thái, bàn phím. Không đòi ảnh đặt cạnh canvas; nên đính ảnh chụp vào PR bằng tệp trong repo (tên tiếng Anh), không dùng trang riêng tư.
+    - Mỗi chỉ tiêu hình học đo được (kích thước, vị trí, không chồng, không tràn) có một ca Playwright đo. Lỗi hình học người duyệt đã tìm ra thì ca đo chạy đỏ trước khi sửa.
+    - Gộp được khi CI 5/5, duyệt mã Đạt và ca đo xanh. Phần hình ghi thành một dòng ở [nợ hình](../phat-trien/Lilikan-No-hinh.md): phiếu, PR, phiên bản canvas của bản sao, chỗ chưa đối chiếu.
+    - Tài khoản Claude duyệt nợ hình theo lô khi còn hạn mức. Lỗi tìm ra thành phiếu sửa hình, không tính là lỗi Chặn của PR đã gộp, trừ mất hoặc hỏng dữ liệu.
 
 ## 2. Trước khi sửa
 
