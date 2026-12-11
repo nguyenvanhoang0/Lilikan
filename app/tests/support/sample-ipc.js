@@ -55,14 +55,17 @@ export function nodeClock(t) {
   };
 }
 
-export async function waitFor(condition, { turns = 200 } = {}) {
+export async function waitFor(condition, { turns = 200, describe } = {}) {
   // Nhường lượt cho IPC mà không tiến đồng hồ giả.
   for (let turn = 0; turn < turns; turn += 1) {
     if (condition()) return;
     await new Promise(setImmediate);
   }
   if (!condition()) {
-    throw new Error(`Condition not met after ${turns} turns: ${condition}`);
+    const details = describe ? `\n${describe()}` : "";
+    throw new Error(
+      `Condition not met after ${turns} turns: ${condition}${details}`,
+    );
   }
 }
 
