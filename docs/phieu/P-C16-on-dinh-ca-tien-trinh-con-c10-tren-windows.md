@@ -1,17 +1,17 @@
 # P-C16 · Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C16`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C16`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 1–60 | 1–60 | 195 |
-| 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 100–170 | 100–170 | 179 |
-| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 225–277 | 225–277 | 167 |
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 1–130 | 1–130 | 408 |
+| 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 132–288 | 132–288 | 448 |
+| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 340–430 | 340–430 | 262 |
 | 4 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 
 ## Mục tiêu
@@ -60,9 +60,9 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Thêm thông tin chẩn đoán vào `wait_for` và `interrupt`; PR nháp; chạy lại job Windows; dán số đo
-- [ ] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
-- [ ] Ghi Bàn giao
+- [x] Thêm thông tin chẩn đoán vào `wait_for` và `interrupt`; PR nháp; chạy lại job Windows; dán số đo
+- [x] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
@@ -73,7 +73,7 @@ Không đổi.
 | 3 | Các ca đó sau khi sửa | Xanh; các ca khác của `recovery_tests.rs` vẫn xanh |
 
 - [ ] **Người kiểm:** chạy lại job Lõi Rust (windows-latest) 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -81,11 +81,10 @@ Không đổi mã sản phẩm của bộ ghi chẩn đoán. Không đổi cách
 
 ## Bàn giao
 
-(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: 4/4 (phần đọc thêm và lý do)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm phần yêu cầu và nghiệm thu của phiếu để xác định phạm vi, dòng sở hữu N6 và danh mục chẩn đoán để đối chiếu quy ước, các đoạn mở SQLite và mốc của bộ ghi để kiểm tra tranh khóa, danh sách duyệt cùng khung Bàn giao, mẫu PR và job CI để nghiệm thu.
+- Đã xong. `9fc09dc` ghi số đo và lỗi của tiến trình con. `f5d59e5` chờ mốc commit của bộ ghi trước khi cha và con đọc SQLite. Ca viết chờ cả commit mốc sẵn sàng sửa. Thử giữ giao dịch đọc lúc mở tệp rỗng cho kết quả `db.busy` và làm vòng thăm dò cũ hết 10,005 giây.
+- Kiểm. Trước sửa, 3 lượt Windows xanh. Lượt 4 đỏ ở bước chờ dòng đầu của cha sau 10,010 giây, trước khi sinh con. 23 tín hiệu thành công có trung vị 212 ms, khoảng 12–361 ms. Sau sửa, nhóm ca phục hồi xanh trên Windows, 6 tín hiệu trong 13–461 ms. Hai ca chẩn đoán đỏ trên mã cũ và xanh sau sửa. `quick_check.py` đạt 6/6. Rust fmt, clippy, test, hai bộ kiểm hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt tại máy làm. [Số đo Windows trước sửa](https://github.com/nguyenvanhoang0/Lilikan/pull/143#issuecomment-7616345557) · [Windows sau sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48756289844/job/149884470786).
+- Còn mở. Người kiểm chạy 30 lượt Lõi Rust Windows liên tiếp trên head PR.
+- Tiêu hao. 1 phiên. Phiên không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án:**
+**Câu hỏi cho chủ dự án:** Không có.
