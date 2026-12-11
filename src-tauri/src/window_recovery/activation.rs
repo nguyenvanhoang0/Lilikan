@@ -54,6 +54,11 @@ impl Activation {
         Some(*probe)
     }
 
+    #[cfg(windows)]
+    fn has_unsent(&self) -> bool {
+        matches!(self.phase, Phase::Waiting { sent: false, .. })
+    }
+
     pub(super) fn clear(&mut self) {
         self.phase = Phase::Idle;
     }
@@ -125,6 +130,7 @@ mod desktop {
 
     const QUERY: &str = "lilikan://window-activation";
     const ACKNOWLEDGEMENT: &str = "lilikan://window-activation-acknowledged";
+    const READY: &str = "lilikan://window-activation-ready";
 
     /// Nhận tín hiệu từ lần mở thứ hai. Trả callback trước khi thao tác với cửa sổ cũ.
     pub(crate) fn activate_existing<R: Runtime>(app: &AppHandle<R>) {
@@ -169,7 +175,21 @@ mod desktop {
         tauri::async_runtime::spawn(async move { post() });
     }
 
-    pub(in crate::window_recovery) fn listen<R: Runtime>(app: &AppHandle<R>) {
+    pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
+        let handle = app.clone();
+        app.listen(READY, move |_| {
+            let app = handle.clone();
+            let _ = handle.run_on_main_thread(move || {
+                let recovery = app.state::<WindowRecovery>();
+                let pending = recovery.lifecycle.lock().is_ok_and(|mut state| {
+                    state.activation_ready = true;
+                    state.activation.has_unsent()
+                });
+                if pending {
+                    activate(&app);
+                }
+            });
+        });
         let app = app.clone();
         let handle = app.clone();
         app.listen(ACKNOWLEDGEMENT, move |event| {
@@ -194,7 +214,7 @@ mod desktop {
             let Ok(mut state) = recovery.lifecycle.lock() else {
                 return;
             };
-            if state.exiting {
+            if state.exiting || !state.activation_ready {
                 return;
             }
             if state.can_probe_on_activation() {
@@ -468,9 +488,7 @@ mod desktop {
 #[cfg(all(test, windows))]
 pub(crate) use desktop::ActivationControl;
 #[cfg(windows)]
-pub(crate) use desktop::activate_existing;
-#[cfg(windows)]
-pub(super) use desktop::listen;
+pub(crate) use desktop::{activate_existing, listen};
 
 #[cfg(test)]
 mod tests {

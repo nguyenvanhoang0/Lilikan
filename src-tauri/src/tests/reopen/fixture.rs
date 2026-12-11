@@ -66,8 +66,19 @@ fn b17_desktop_child() {
     context.config_mut().build.dev_url = None;
     context.config_mut().app.windows.clear();
     context.set_assets(Box::new(FixtureAssets));
-    let app = desktop_builder(tauri::Builder::default().any_thread())
+    let before_plugin = directory.join(format!("{role}-before-single-instance"));
+    let builder = tauri::Builder::default().any_thread().plugin(
+        tauri::plugin::Builder::<Wry>::new("b17-before-single-instance")
+            .setup(move |_, _| {
+                fs::write(&before_plugin, [])?;
+                Ok(())
+            })
+            .build(),
+    );
+    let app = desktop_builder(builder)
+        .unwrap()
         .setup(move |app| {
+            fs::write(directory.join(format!("{role}-setup-entered")), []).unwrap();
             let started = Instant::now();
             let vault = directory.join("vault");
             let flags = directory.clone();
@@ -205,6 +216,9 @@ fn b17_desktop_child() {
                         })
                         .unwrap();
                     loop {
+                        if fs::remove_file(flags.join("release-activation-ready")).is_ok() {
+                            window.eval("globalThis.releaseActivationReady()").unwrap();
+                        }
                         if fs::remove_file(flags.join("close-for-test")).is_ok() {
                             window.close().unwrap();
                         }

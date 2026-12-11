@@ -45,6 +45,11 @@
       await mark("ack");
     }
   });
+  if (window.testMode === "startup-unready") {
+    globalThis.releaseActivationReady = () => emit("lilikan://window-activation-ready");
+  } else {
+    await emit("lilikan://window-activation-ready");
+  }
   await listen("lilikan://close-requested", async ({ payload: id }) => {
     await emit("lilikan://close-acknowledged", id);
     await saveAtSessionEnd(sessionEnd);

@@ -2,7 +2,6 @@
 
 use std::{
     fs,
-    io::{self, Write},
     path::Path,
     process::{Command, Stdio},
     thread,
@@ -266,53 +265,160 @@ fn b17_two_quick_launches_only_activate_the_primary() {
     assert!(!advance(data.path(), 3_000));
 }
 
-// Quan sát đúng khoảng giữa tạo mutex và đăng ký cửa sổ nhận của plugin 2.4.5.
+// Kiểm cả đã có cửa sổ nhận, đăng ký trễ và hết hạn với mutex Windows thật.
 #[test]
-fn b17_observes_the_overlap_before_receiver_registration() {
+fn b17_startup_overlap_forwards_once_or_exits_at_the_deadline() {
+    for mode in ["ready", "delayed", "missing"] {
+        expect_startup_forwarding(mode);
+    }
+}
+
+fn expect_startup_forwarding(mode: &str) {
     let (_desktop, data) = test_directory();
-    let held = data.path().join("receiver-registration-held");
-    let _holder = Process(
-        Command::new("powershell.exe")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                r#"
-            $created = $false
-            $mutex = [Threading.Mutex]::new($true, $env:LILIKAN_TEST_B17_MUTEX, [ref]$created)
-            if (!$created) { throw "Test mutex already exists" }
-            try {
-                [IO.File]::WriteAllText($env:LILIKAN_TEST_B17_HOLD, "held")
-                [Threading.Thread]::Sleep(-1)
-            } finally { $mutex.Dispose() }
-        "#,
-            ])
-            .env(
-                "LILIKAN_TEST_B17_MUTEX",
-                format!("{}-sim", app_identifier(data.path())),
-            )
-            .env("LILIKAN_TEST_B17_HOLD", &held)
-            .stdin(Stdio::null())
-            .spawn()
-            .unwrap(),
-    );
-    wait_for(
-        "the mutex exists before registering a receiver window",
-        || held.is_file(),
-    );
-    let mut b = launch(data.path(), "startup-overlap", "b");
-    let setup = data.path().join("b-stage");
-    wait_for(
-        "B reaches setup or exits with the registration gap held",
-        || setup.is_file() || b.0.try_wait().unwrap().is_some(),
-    );
-    let evidence = if setup.is_file() {
-        "B17 startup overlap: B reached setup while the mutex existed without its receiver window.\n"
+    let data = data.path();
+    let _holder = startup_receiver(data, mode);
+    let ready = if mode == "ready" {
+        "receiver-registered"
     } else {
-        assert!(b.0.try_wait().unwrap().unwrap().success());
-        "B17 startup overlap: B exited while the mutex existed without its receiver window.\n"
+        "receiver-mutex-held"
     };
-    io::stdout().write_all(evidence.as_bytes()).unwrap();
+    wait_for(
+        "A reached the requested receiver registration state",
+        || data.join(ready).is_file(),
+    );
+    let mut b = launch(data, "startup-overlap", "b");
+    wait_for(
+        "B is about to initialize the actual single-instance plugin",
+        || data.join("b-before-single-instance").is_file(),
+    );
+    let at_plugin = Instant::now();
+    expect_secondary_exit(&mut b, data, "b");
+    assert!(
+        !data.join("b-setup-entered").exists(),
+        "B must exit before setup ({mode})"
+    );
+    assert!(
+        !data.join("diagnostics.sqlite3").exists(),
+        "B must not create diagnostics ({mode})"
+    );
+    let signals = fs::read_to_string(data.join("receiver-signals")).unwrap_or_default();
+    if mode == "missing" {
+        assert!(signals.is_empty());
+        // Chừa một nhịp lấy mốc giữa hai tiến trình và thời gian dọn Tauri sau hạn.
+        assert!(
+            (Duration::from_millis(900)..Duration::from_secs(4)).contains(&at_plugin.elapsed())
+        );
+    } else {
+        assert_eq!(signals.lines().count(), 1, "{mode}");
+    }
+}
+
+fn startup_receiver(data: &Path, mode: &str) -> Process {
+    Process(Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command", r#"
+Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+public static class B17Receiver {
+    delegate IntPtr WindowProc(IntPtr window, uint message, UIntPtr wparam, IntPtr lparam);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct WindowClass {
+        public uint Style;
+        public WindowProc Proc;
+        public int ClassExtra, WindowExtra;
+        public IntPtr Instance, Icon, Cursor, Background;
+        public string Menu, Name;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct Message {
+        public IntPtr Window;
+        public uint Id;
+        public UIntPtr WParam;
+        public IntPtr LParam;
+        public uint Time;
+        public int X, Y;
+        public uint Private;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    static extern IntPtr GetModuleHandleW(string name);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    static extern ushort RegisterClassW(ref WindowClass value);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    static extern IntPtr CreateWindowExW(uint ex, string klass, string title, uint style,
+        int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr module, IntPtr param);
+    [DllImport("user32.dll", ExactSpelling = true)]
+    static extern IntPtr DefWindowProcW(IntPtr window, uint message, UIntPtr wparam, IntPtr lparam);
+    [DllImport("user32.dll", ExactSpelling = true)]
+    static extern int GetMessageW(out Message message, IntPtr window, uint min, uint max);
+    [DllImport("user32.dll", ExactSpelling = true)]
+    static extern IntPtr DispatchMessageW(ref Message message);
+
+    public static void Run(string id, string dir, string mode) {
+        bool created;
+        using (var mutex = new Mutex(true, id + "-sim", out created)) {
+            if (!created) throw new InvalidOperationException("Test mutex already exists");
+            File.WriteAllText(Path.Combine(dir, "receiver-mutex-held"), "");
+            if (mode == "missing") Thread.Sleep(Timeout.Infinite);
+            if (mode == "delayed") {
+                while (!File.Exists(Path.Combine(dir, "b-before-single-instance"))) Thread.Sleep(5);
+                Thread.Sleep(50);
+            }
+            string klass = id + "-sic";
+            WindowProc proc = (hwnd, msg, wparam, lparam) => {
+                if (msg == 0x004A) {
+                    File.AppendAllText(Path.Combine(dir, "receiver-signals"), "received\n");
+                    return new IntPtr(1);
+                }
+                return DefWindowProcW(hwnd, msg, wparam, lparam);
+            };
+            var descriptor = new WindowClass { Proc = proc, Instance = GetModuleHandleW(null), Name = klass };
+            if (RegisterClassW(ref descriptor) == 0) throw new Win32Exception();
+            if (CreateWindowExW(0, klass, id + "-siw", 0, 0, 0, 0, 0,
+                    IntPtr.Zero, IntPtr.Zero, descriptor.Instance, IntPtr.Zero) == IntPtr.Zero)
+                throw new Win32Exception();
+            File.WriteAllText(Path.Combine(dir, "receiver-registered"), "");
+            Message message;
+            while (GetMessageW(out message, IntPtr.Zero, 0, 0) > 0) DispatchMessageW(ref message);
+            GC.KeepAlive(proc);
+        }
+    }
+}
+'@
+[B17Receiver]::Run($env:LILIKAN_TEST_B17_ID, $env:LILIKAN_TEST_B17_DIRECTORY, $env:LILIKAN_TEST_B17_RECEIVER)
+"#])
+        .env("LILIKAN_TEST_B17_ID", app_identifier(data))
+        .env("LILIKAN_TEST_B17_DIRECTORY", data)
+        .env("LILIKAN_TEST_B17_RECEIVER", mode)
+        .stdin(Stdio::null())
+        .spawn()
+        .unwrap())
+}
+
+// Receiver thật đã có trước khi trang đăng ký listener. Giữ lượt mở để xử lý sau.
+#[test]
+fn b17_keeps_the_first_launch_until_the_webview_can_listen() {
+    let (_desktop, data, _a) = started("startup-unready");
+    let data = data.path();
+    let mut b = launch(data, "startup-unready", "b");
+    expect_secondary_exit(&mut b, data, "b");
+    wait_for("the receiver handled B before the page was ready", || {
+        data.join("forwarded-1").is_file()
+    });
+    assert!(!data.join("a-activation").exists());
+    fs::write(data.join("release-activation-ready"), []).unwrap();
+    wait_for(
+        "the page receives and acknowledges the saved launch",
+        || data.join("a-ack").is_file(),
+    );
+    assert!(!data.join("forwarded-2").exists());
+    assert_eq!(diagnostics(data), (1, None));
 }
 
 fn wait_until_idle(data: &Path) {

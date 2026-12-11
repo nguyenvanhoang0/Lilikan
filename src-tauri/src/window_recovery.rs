@@ -32,7 +32,7 @@ mod windows;
 #[cfg(all(test, windows))]
 pub(crate) use activation::ActivationControl;
 #[cfg(windows)]
-pub(crate) use activation::activate_existing;
+pub(crate) use activation::{activate_existing, listen as listen_for_activation};
 #[cfg(all(test, windows))]
 pub(crate) use windows::{simulate_renderer_failure, unresponsive_visible};
 
@@ -82,6 +82,8 @@ struct Lifecycle {
     webview: webview::WebviewRecovery,
     #[cfg(any(test, windows))]
     activation: activation::Activation,
+    #[cfg(windows)]
+    activation_ready: bool,
 }
 
 impl Lifecycle {
@@ -365,10 +367,7 @@ pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
     });
 
     #[cfg(windows)]
-    {
-        windows::listen(app);
-        activation::listen(app);
-    }
+    windows::listen(app);
 }
 
 fn request_close<R: Runtime>(window: WebviewWindow<R>) {
