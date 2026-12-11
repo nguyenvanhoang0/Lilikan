@@ -1,6 +1,6 @@
 # P-D05 · Bộ chuỗi Unicode mẫu dùng chung cho bộ thử
 
-- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** P-T03 (hàng dấu chồng và bảng ca N3 cho biết nhóm chuỗi cần có); **Mở khóa** P-C12, P-D04, và các phiếu N3, N9 về sau
 
 ## Mục lục đọc
@@ -54,8 +54,8 @@ Không migration. Tệp mẫu là dữ liệu kiểm, không vào kho tác giả
 ## Miền hỗ trợ
 
 - Trong miền: chuỗi hợp lệ UTF-8 (và UTF-16 không có đơn vị lẻ), theo các nhóm 1–6.
-- Ngoài miền: **đơn vị thay thế lẻ** (surrogate đứng một mình) không biểu diễn được trong chuỗi UTF-8 hợp lệ; ca này nếu bảng ca N3 (P-T03) cần thì ghi riêng ở phiếu dùng nó, không đặt vào tệp này.
-- **Cần chốt:** cách ghi ca surrogate lẻ nếu P-T03 đưa vào miền (đề xuất: mảng đơn vị mã `vao_utf16`, tách khỏi `vao`).
+- Ngoài miền: nhập có chuỗi UTF-8 không hợp lệ ở mức byte (ngoài đặc tả N3). Surrogate lẻ **trong miền** như đầu vào bị từ chối, ghi bằng `vao_utf16` (dòng dưới).
+- **Đã chốt 11/12 (TL, chủ dự án đồng ý):** P-T03 đã đưa surrogate lẻ vào bảng ca N3 (17 §6.8, cột Surrogate lẻ: từ chối cả lượt nhập). Tệp mẫu ghi ca này bằng mảng số đơn vị mã `vao_utf16` (ví dụ `Y\uD800` → `[89, 55296]`), tách khỏi trường `vao` (chuỗi UTF-8 hợp lệ). Hàm kiểm trong `kiem_tra.py` đọc `vao_utf16` riêng và không ghép thành chuỗi.
 
 ## Tiến độ
 
@@ -67,6 +67,7 @@ Không migration. Tệp mẫu là dữ liệu kiểm, không vào kho tác giả
 ## Nghiệm thu
 
 - [ ] Đủ sáu nhóm; nhóm 1 có đủ 32 ca (8 chữ × hoa thường × NFC NFD)
+- [ ] Ca surrogate lẻ ghi bằng `vao_utf16`; hàm kiểm không ghép thành chuỗi
 - [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt, kiểm cả đáp án `nfc`, `nfd`, `utf16_don_vi`, `utf8_byte`, `cum_ky_tu`
 - [ ] Ca tiếng Việt khớp `bo_dau.py` phiên bản 1
 - [ ] Tệp không đổi dạng NFC/NFD khi mở và lưu bằng trình soạn thảo (chuỗi dùng `\uXXXX` ở chỗ phân biệt)

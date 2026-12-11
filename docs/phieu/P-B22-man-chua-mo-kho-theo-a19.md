@@ -30,7 +30,7 @@ Ví dụ: kho `D:\Viết\Kho Lilikan` bị OneDrive giữ → 4b; đóng OneDriv
 
 ## Cần chốt trước `san_sang`
 
-- **"Kho lần trước" ở 4a.** Chưa có chỗ lưu đường dẫn kho mở thành công gần nhất. Đề xuất TL: một thiết lập máy qua N6 (mã thiết lập mới trong `danh_muc_ma.toml`, ghi khi `vault_open` thành công); nếu chưa thêm thì v0 bỏ dòng này. Mặc định 11/12: thiết lập qua N6, mã mới do phiếu C14 (chưa viết), nên phiếu này chờ C14; chủ dự án chọn bỏ dòng ở v0 thì chốt xong và mở ngay sau P-B17.
+- **"Kho lần trước" ở 4a. Chốt 11/12 chiều (TL, chủ dự án đồng ý), thay mặc định sáng cùng ngày:** không thêm thiết lập N6 và không thêm mã. Dòng này đọc **sổ đăng ký kho** trên máy (MHT-05): mục có `open_seq` lớn nhất. Sổ đã ghi đường dẫn chuẩn hóa và `folder_exists` ở mỗi lượt mở thành công, nên không có nơi lưu thứ hai để hai nguồn lệch nhau. Ví dụ: sổ có `open_seq` 7 (D:\Viết\Kho Lilikan) và 5 (E:\Cũ) → hiện "Kho lần trước: D:\Viết\Kho Lilikan · Mở lại". Mục lớn nhất có `folder_exists = false` → không hiện dòng ở 4a (kho đó đi qua màn 4c). Sổ trống → không hiện dòng. Phiếu C14 chỉ còn là lệnh đọc (tên lệnh ghi ở `lenh_nen_v0.toml` khi viết phiếu), nên phiếu này vẫn chờ C14.
 
 ## Phạm vi sửa
 
@@ -42,7 +42,7 @@ Không đổi.
 
 ## Dữ liệu
 
-Không đổi (trừ khi chốt thiết lập "kho lần trước").
+Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn, không thêm bảng, cột hay thiết lập.
 
 ## Miền hỗ trợ
 

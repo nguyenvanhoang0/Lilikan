@@ -1,6 +1,6 @@
 # P-A21 · Hệ tệp giả lập lỗi cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4) · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** P-T02 (bảng ca N1, N4 cho biết ô nào cần lỗi hệ tệp); **Mở khóa** P-A16, P-A17, P-C13; P-A15 chỉ khi bảng ca N1 hoặc N4 có ô dùng nó (người viết phiếu A15 quyết)
 
 ## Mục lục đọc
@@ -64,9 +64,7 @@ Không migration. Bộ thử tạo tệp trong thư mục tạm của ca.
 
 - Trong miền: lỗi tệp mà bảng ca N1, N4 (đặc tả 17 mục 7.5) gọi tên.
 - Ngoài miền: giả lập `OneDrive` đang đồng bộ, diệt virus quét theo thời gian, rút USB; các việc này kiểm tay trên Windows (ca **Người kiểm**) hoặc phiếu sau.
-- **Cần chốt** (G3 hoặc người viết phiếu chọn, ghi lý do ở Bàn giao, trước `san_sang`):
-  - **Phương án 1:** mở rộng điểm ngắt P-A14 thêm hành động "trả lỗi X". Ít mã mới; nhưng điểm ngắt hiện chỉ chen vào đường mã (macro), không thay thao tác tệp, nên phải thêm lệnh tệp quanh chỗ gọi.
-  - **Phương án 2:** một lớp bọc thao tác tệp chỉ có khi `cfg(test)` (mở, ghi, đổi tên, đồng bộ, đọc kích thước), bộ đăng ký lỗi dùng chung quy ước tên và lần chạm của P-A14. Đề xuất của TL: phương án 2, vì "đầy ghi dở K byte" và "đường dẫn dài" cần thay thao tác chứ không chỉ chen điểm.
+- **Đã chốt 11/12 (TL, chủ dự án đồng ý): phương án 2.** Một lớp bọc thao tác tệp chỉ có khi `cfg(test)` (mở, ghi, đổi tên, đồng bộ, đọc kích thước); bộ đăng ký lỗi dùng chung quy ước tên và lần chạm của P-A14. Lý do: "đầy ghi dở K byte" và "đường dẫn dài" cần thay thao tác chứ không chỉ chen điểm; điểm ngắt P-A14 chỉ chen vào đường mã (macro), không thay thao tác tệp. Phương án 1 (mở rộng điểm ngắt P-A14) không dùng. Người làm không cần chọn lại; nếu gặp ô của bảng ca mà lớp bọc không giả lập được thì dừng và báo TL.
 
 ## Tiến độ
 
