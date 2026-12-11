@@ -1,6 +1,6 @@
 # P-B31 · Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Codex (@Nam349256)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Codex (@Nam349256)
 - **Cần có trước** — · **Mở khóa** — (gỡ câu 4 treo của [P-B02](P-B02-bo-ui-chung.md); P-B25 và bảng ca N3 sau này dựa vào bộ phông này)
 
 ## Mục lục đọc
@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/He-thiet-ke.md` | dòng 14–23 | 14–23 | 190 |
 | 2 | `app/src/lib/ui/token/tokens.css` | dòng 10–20 | 10–20 | 68 |
-| 3 | `app/src/app/main.ts` | toàn tệp | 1–81 | 389 |
+| 3 | `app/src/app/main.ts` | toàn tệp | 1–82 | 391 |
 | 4 | `docs/phieu/P-B02-bo-ui-chung.md` | dòng 77–77 | 77–77 | 30 |
 | 5 | `docs/phieu/P-A04-vong-ghi-ban-van.md` | dòng 29–30 | 29–30 | 43 |
 
@@ -57,7 +57,7 @@ Không đổi.
 - [x] Ca đỏ trước: viết `vietnamese-glyphs.spec.js` và chạy trên `main` hiện tại; ghi kết quả đo của hai ca vào Bàn giao (ca nạp phông đỏ chắc chắn; ca bề rộng ghi đỏ hay xanh trên Chromium Linux)
 - [x] Chép phông, `OFL.txt`, `README.md` của thư mục `fonts/`
 - [x] Viết `fonts.css`, nhập trong `main.ts`
-- [ ] Ca đo xanh; ghi kích thước thư mục `fonts/`; ghi Bàn giao, sửa dòng "Còn mở" của P-B02
+- [x] Ca đo xanh; ghi kích thước thư mục `fonts/`; ghi Bàn giao, sửa dòng "Còn mở" của P-B02
 
 ## Nghiệm thu
 
@@ -68,7 +68,7 @@ Không đổi.
 | 3 | Ca đo bề rộng NFC và NFD, 16 chữ và câu mẫu | Chênh không quá 0,5 px ở mọi chữ |
 | 4 | `OFL.txt` có trong `fonts/` | Có; `README.md` ghi phiên bản gói và nguồn |
 | 5 | `package.json` và `pnpm-lock.yaml` | Không đổi |
-| 6 | **Người kiểm:** trên Windows không cài Source Serif 4, mở Chương có đoạn mẫu "Tiếng, hầu, nắng, bằng, thấy, nhiều, cố, rồi" gõ trực tiếp và dán dạng NFD | Dấu nằm trên chữ ở cả hai đoạn; chụp ảnh đính vào PR (tên tiếng Anh) |
+| 6 | **Người kiểm:** trên Windows không cài Source Serif 4, mở Chương có đoạn mẫu "Tiếng, hầu, nắng, bằng, thấy, nhiều, cố, rồi" gõ trực tiếp và dán dạng NFD | Dấu nằm trên chữ ở cả hai đoạn; chụp ảnh đính vào PR (tên tiếng Anh) (chờ người kiểm) |
 | 7 | Bốn lệnh kiểm ở `AGENTS.md` | Đạt, CI xanh |
 
 ## Không làm
@@ -77,4 +77,12 @@ Không đổi.
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước, 5/5 mục phiếu và 1/1 mục `ma-ts`. Đọc thêm mục Chữ của bảng HTML và dòng phiên bản trong README thiết kế để dựng Khung tạm, `SO_HUU.toml` để đối chiếu phạm vi, dòng Còn mở P-B02, khung Bàn giao, danh sách duyệt L2, nợ hình, mẫu PR và quyết định liên quan ở PR #135–#136 để tự kiểm và bàn giao.
+- **Đã xong** Commit `23f3f90` đóng gói sáu WOFF2 nguyên bản từ Fontsource 5.3.2, kèm OFL. Thư mục `fonts/` có 221.523 byte. Bản build nạp phông từ tài nguyên nội bộ khi chặn kết nối bên ngoài. Bản sao canvas của bảng Chữ là `1796282809-0ee1`.
+- **Kiểm** Trên `main` `52bfc2d`, ca nạp đỏ với 0 `FontFace` của họ phông ở trạng thái `loaded`. Ca bề rộng là hồi quy, xanh với chênh tối đa 0 px trên Chromium Linux. Sau sửa, hai kiểu đều nạp, 16 chữ và câu mẫu chênh tối đa 0 px ở cả hai kiểu. Playwright Linux 162/162, kiểm Rust, SQLite, hợp đồng, `tools/check_*.py` và pnpm đạt.
+- **Còn mở** Ca 6 và ảnh WebView2 chờ người kiểm. Khi gộp, ghi nợ hình P-B31 cho phần dấu chồng trong vùng viết chưa đối chiếu trên WebView2 và canvas. Ca hiển thị sẽ nối vào N3.
+- **Tiêu hao** 1 phiên làm phiếu. Phiên không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Tự kiểm §4** Đã rà quyết định trên phiếu và PR liên quan. Ca nạp đỏ đúng tại phép kiểm `loaded`; ca bề rộng xanh trên mã cũ như ghi trên. Sửa ở bước chọn phông cho cả cụm dấu. Phần nghiệm thu hành vi còn mở là ca Người kiểm trên WebView2.
+
+**Câu hỏi cho chủ dự án.** Có cập nhật yêu cầu chép nguyên `unicode-range` trong phiếu để cho phép bổ sung dấu tổ hợp tiếng Việt không? Dải gốc khiến cụm NFD rơi sang phông dự phòng và câu mẫu nghiêng lệch 5,8125 px trong vùng viết. CSS giữ dải gốc và chỉ bổ sung các mã dấu tổ hợp tiếng Việt còn thiếu.
