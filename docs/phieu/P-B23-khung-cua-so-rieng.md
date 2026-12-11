@@ -1,6 +1,6 @@
 # P-B23 · Khung cửa sổ riêng theo canvas A19
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Claude (@nguyenvanhoang0)
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) (khi bỏ khung Windows, nút Đóng chết theo WebView; đường đóng có hạn của P-B16 là lối thoát) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -46,18 +46,18 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Tắt khung Windows, vẽ dải và ba nút
-- [ ] Vùng kéo, nhấp đúp, menu cửa sổ, bố cục ghép
-- [ ] Chữ "Đang lưu trước khi đóng…", Tập trung
-- [ ] Ảnh chụp đặt cạnh A19 (thường, phóng to, không focus; Sáng, Tối)
-- [ ] Ghi Bàn giao
+- [x] Tắt khung Windows, vẽ dải và ba nút
+- [ ] Vùng kéo, nhấp đúp, menu cửa sổ, bố cục ghép (xong vùng kéo, nhấp đúp; menu cửa sổ khi nhấp dấu L, chuột phải và `HTMAXBUTTON` chưa làm, xem Bàn giao)
+- [ ] Chữ "Đang lưu trước khi đóng…", Tập trung (xong chữ; Tập trung chưa làm, xem Bàn giao)
+- [x] Ảnh chụp đặt cạnh A19 (thường, phóng to, không focus; Sáng, Tối)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: ba nút có tên đúng trạng thái; không nằm trong vòng Tab của trang
-- [ ] Ca: Đóng qua cổng kết phiên; các ca kết phiên P-B10 và P-B16 vẫn đạt
-- [ ] **Người kiểm:** trên Windows 11 thử kéo, nhấp đúp, Win+mũi tên, trỏ giữ nút Phóng to (bố cục ghép), tương phản cao
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: ba nút có tên đúng trạng thái; không nằm trong vòng Tab của trang
+- [x] Ca: Đóng qua cổng kết phiên; các ca kết phiên P-B10 và P-B16 vẫn đạt
+- [ ] **Người kiểm:** trên Windows 11 thử kéo, nhấp đúp, Win+mũi tên, trỏ giữ nút Phóng to (bố cục ghép), tương phản cao (chờ người kiểm)
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (cục bộ đạt, chờ CI)
 
 ## Không làm
 
@@ -65,4 +65,15 @@ Màn sự cố ([P-B21](P-B21-man-su-co-theo-a19.md)); đổi chỗ thanh điề
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu; bảng A19 trên canvas gốc (bản sao `docs/thiet-ke/bang/A19…dc.html` trùng sha256 với canvas hiện hành). Ngoài mục lục: `writing-session.ts` (cổng đóng), `bridge/runtime.ts`, `sample-commands.ts` (móc giữ lệnh) để nối nút Đóng.
+- **Đã xong:** `decorations: false`, `shadow: true`; dải 36 px (`TitleBar.svelte`) là hàng đầu lưới vỏ, tiêu đề thẳng mép vùng trang + 16 px, dấu L chỉ ở màn chưa có thanh điều hướng; ba nút 44 × 36 px, `tabindex=-1`, nhóm "Điều khiển cửa sổ", tên theo trạng thái; trỏ, nhấn, không focus, tương phản cao theo A19. Đóng gọi `close()` nên adapter nhận CloseRequested như Alt+F4 (hạn P-B16); quá `hien_dang_luu_khi_dong` hiện "Đang lưu trước khi đóng…" (`window-close.ts`). Bỏ lề 8 px của `body` để Đóng chạm góc. Chạm `app/src/lib/bridge/runtime.ts` (ngoài Phạm vi sửa, cùng làn B): mọi gọi `@tauri-apps` nằm ở bridge.
+- **Kiểm:** B23-1..3 đỏ trên mã cũ; B23-2 đỏ khi ngưỡng lệch 1 ms. Playwright 142/142, `node --test` 85/85, cargo fmt/clippy/test, kiem_tra, kiem_hop_dong, mọi `check_*.py`, check/lint/format:check đạt. Ảnh đặt cạnh canvas và danh sách chỗ lệch: https://claude.ai/artifact/LfVgQuCMNvfGeesDqM8rRK (riêng tư, chủ dự án chia sẻ).
+- **Sửa vòng 2** (quyết định TL #128, chế độ khung tạm): đã đọc 6/6 mục bước `sua-gop-y` + 4/4 mục phiếu. Chặn: ở màn chưa vào vỏ `.bar` không giãn nên ba nút nằm sau tiêu đề. Bất biến của bố cục dải, trên mọi màn (chưa mở kho, đang mở kho, trang trạng thái kho, Thư viện trong vỏ), ở 1280 px và 800 px (thanh Gọn), thường và phóng to: dải phủ hết bề rộng ở mép trên, cao 36 px; ba nút liền nhau 44 × 36 px chạm mép trên, Đóng chạm mép phải. Bộ thử B23-4 (8 ca) đo đúng các điều đó; trước khi sửa 6 ca chưa vào vỏ đỏ (Đóng ở x 189,5–233,5 khi rộng 1280, khớp báo cáo), 2 ca trong vỏ xanh; sau khi sửa `.frame:not(.aligned) .bar { flex: 1 }` cả 11 ca `window-frame.spec.js` xanh. Lệnh: `npx playwright test window-frame` (máy phiên chạy Chromium có sẵn qua cấu hình tạm ngoài repo vì bản Playwright của gói khác bản trình duyệt cài sẵn). Bộ đầy đủ sau rebase lên `main`: Playwright 150/150, cargo fmt/clippy/test, kiem_tra, kiem_hop_dong, mọi `check_*.py`, check/lint/format:check, `node --test` đạt. Năm câu hỏi dưới đã có trả lời của chủ dự án trên PR; không đổi mã theo đó.
+- **Còn mở:** Người kiểm trên Windows 11 (không chặn gộp). Phần hình ghi sổ nợ hình theo chế độ khung tạm. `check_phieu_doc.py` cảnh báo cột dòng của P-B21 (dẫn `App.svelte` toàn tệp) đã cũ; không sửa phiếu khác.
+- **Tiêu hao:** % hạn mức 5 giờ không đọc được từ phiên; 1 phiên; ngữ cảnh cao nhất khoảng 130k.
+- **Câu hỏi cho chủ dự án:**
+  1. Tiêu đề "Truyện · Quyển · Chương": vỏ không có tên (Studio chỉ có `doc_id`), đọc thêm là đổi hợp đồng. Đã chọn hẹp: "Thư viện" ở nhóm Thư viện, "Lilikan" ở trang khác. Cần phiếu nối tên?
+  2. Chế độ Tập trung chưa có trong app; không dựng dải trượt khi chưa có đường gọi. Để phiếu Tập trung làm?
+  3. Menu cửa sổ (nhấp dấu L, chuột phải vùng kéo) và `HTMAXBUTTON` cần Win32 `unsafe` (workspace cấm), và WebView2 phủ vùng khách nên `WM_NCHITTEST` không tới; còn Win+Z, Alt+Space (tao giữ `WS_SYSMENU`). Chấp nhận, hay mở ngoại lệ như `src-tauri/src/webview2`?
+  4. "Nhấn Alt hiện gợi ý phím" chưa có hình trên canvas: chưa làm.
+  5. Đỏ đất #B13A2B/#962F22 đặt trong thành phần vì chưa có token; nét thường dùng token 80 % thay 82 %.
