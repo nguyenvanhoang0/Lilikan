@@ -509,6 +509,15 @@ Mỗi cột thử trên một Doc riêng. Nạp mẫu qua lượt nhập đã ch
 | Hiển thị | `ếX` đọc đúng. | `e\u0302\u0301X` đọc như `ếX`. | Đọc đúng `ấếX`. | `👩‍💻` hiển thị liền thành một emoji. | Cả ba khoảng trắng giữ liên kết giữa hai ký tự kề. | Chỉ hiện `X`. | Thấy `e` trong vùng soạn của bộ gõ. |
 | Hiển thị dấu chồng trên WebView2 Windows | ấ ầ ắ ằ ế ề ố ồ và Ấ Ầ Ắ Ằ Ế Ề Ố Ồ dạng NFC, dấu nằm trên chữ theo ca 6 P-B31. | Cùng 16 chữ dạng NFD, dấu nằm trên chữ theo ca 6 P-B31. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. |
 
+**Ca kề bổ sung (duyệt vòng 1, 11/12).** Mỗi ca là một bộ thử riêng, so byte ở lần mở lại.
+
+| Ca | Đầu vào | Kết quả |
+| --- | --- | --- |
+| Hủy tổ hợp rồi đóng | Bản đã chốt `X `, đang soạn `e` bằng Telex rồi VNI. Đưa yêu cầu đóng, kiểm Doc vẫn mở, rồi bộ gõ hủy. | Ghi bền `X ` (2 byte) trước khi rời. Mở lại → 2 byte. |
+| Hủy tổ hợp rồi đổi tab | Cùng đầu vào, thay yêu cầu đóng bằng đổi tab. | Tab cũ ghi bền `X ` (2 byte) trước khi rời. Mở lại → 2 byte. |
+| Dán ký tự điều khiển | Bản đã lưu `X`, dán `Y\u0000`. | Từ chối cả lượt, bản vẫn `X` (1 byte), không thêm ký tự. |
+| Dán tab và CRLF | Bản rỗng, dán `A\u0009B\u000D\u000AC`. | 2 đoạn: `A\u0009B` và `C`. Tab được giữ, CRLF thành một ranh giới đoạn. |
+
 Hàng dấu chồng dùng bộ chuỗi mẫu [P-D05](../phieu/P-D05-bo-chuoi-unicode-mau.md). Hàng này dẫn tới **Gõ trực tiếp và dán dạng NFD trên WebView2 Windows** (ca 6 P-B31, chờ người kiểm) và **Đo bề rộng NFC và NFD, 16 chữ và câu mẫu** (ca 3 P-B31). [Nghiệm thu P-B31](../phieu/P-B31-phong-chu-viet-dau-chong.md#nghiệm-thu)
 
 ## 7. Bộ tệp sao lưu và nhập lại
