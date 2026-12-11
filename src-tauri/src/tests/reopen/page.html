@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <script type="module">
-  const { invoke, transformCallback } = window.__TAURI_INTERNALS__;
+  const { invoke, ipc, transformCallback, unregisterCallback } = window.__TAURI_INTERNALS__;
   const listen = (event, handler) => invoke("plugin:event|listen", {
     event,
     target: { kind: "Window", label: "main" },
@@ -10,6 +10,21 @@
   const emit = (event, payload) => invoke("plugin:event|emit", { event, payload });
   const mark = (name) => emit("b17-test://checkpoint", name);
   const call = (command, req) => invoke(command, { req });
+  function saveAtSessionEnd(req) {
+    return new Promise((resolve, reject) => {
+      // Giữ kết quả từ IPC ngay ở callback trả lời, trước khi lượt lưu có thể hoàn tất.
+      const callback = transformCallback((result) => {
+        unregisterCallback(error);
+        globalThis.releaseSessionEnd = () => resolve(result);
+        void mark("session-end-reply-held");
+      }, true);
+      const error = transformCallback((reason) => {
+        unregisterCallback(callback);
+        reject(reason);
+      }, true);
+      ipc({ cmd: "ed_doc_save", payload: { req }, callback, error });
+    });
+  }
   const op = () => crypto.randomUUID();
   const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
   sessionStorage.setItem("b17-page", String(page));
@@ -20,7 +35,8 @@
 
   await listen("lilikan://window-activation", async ({ payload }) => {
     await mark("activation");
-    if (window.testMode === "unresponsive") {
+    if (payload === null) return;
+    if (window.testMode === "unresponsive" || window.testMode === "closing") {
       await mark(`activation-page-${page}`);
     } else {
       await emit("lilikan://window-activation-acknowledged", payload);
@@ -29,12 +45,8 @@
   });
   await listen("lilikan://close-requested", async ({ payload: id }) => {
     await emit("lilikan://close-acknowledged", id);
-    const saved = sessionEnd && call("ed_doc_save", sessionEnd);
-    const release = new Promise((resolve) => {
-      window.releaseSessionEnd = resolve;
-      void mark("session-end-pending");
-    });
-    await Promise.all([saved, release]);
+    await saveAtSessionEnd(sessionEnd);
+    await mark("session-end-replied");
     await emit("lilikan://close-finished", { id, discard: false });
   });
 

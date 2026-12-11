@@ -37,22 +37,29 @@ struct UnresponsiveText {
     reload: String,
 }
 
-pub(super) fn show_unresponsive(on_choice: impl FnOnce(bool) + Send + 'static) {
+pub(super) fn show_unresponsive(
+    should_show: impl FnOnce() -> bool + Send + 'static,
+    on_choice: impl FnOnce(bool) + Send + 'static,
+) {
     thread::spawn(move || {
         let Ok(text) = serde_json::from_str::<UnresponsiveText>(VI) else {
             on_choice(false);
             return;
         };
         // TaskDialog lấy nút đầu tiên làm mặc định. Đóng hộp cũng tương đương Đợi thêm.
-        let result = MessageDialog::new()
+        let dialog = MessageDialog::new()
             .set_title(&text.title)
             .set_description(&text.body)
             .set_level(MessageLevel::Warning)
             .set_buttons(MessageButtons::OkCancelCustom(
                 text.wait,
                 text.reload.clone(),
-            ))
-            .show();
+            ));
+        if !should_show() {
+            on_choice(false);
+            return;
+        }
+        let result = dialog.show();
         on_choice(matches!(result, MessageDialogResult::Custom(button) if button == text.reload));
     });
 }

@@ -2,7 +2,9 @@
 
 use std::{
     fs,
+    io::{self, Write},
     path::Path,
+    process::{Command, Stdio},
     thread,
     time::{Duration, Instant},
 };
@@ -10,8 +12,8 @@ use std::{
 mod fixture;
 
 use fixture::{
-    diagnostics, expect_foreground_or_attention, expect_secondary_exit, launch, started,
-    test_directory, wait_for,
+    Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,
+    launch, started, test_directory, wait_for,
 };
 
 // Nghiệm thu P-B17, ca 1: A đã mở kho và dòng của A chưa có kết cục.
@@ -57,11 +59,18 @@ fn b17_reopens_the_minimized_maximized_window() {
 // Nghiệm thu P-B17, ca 3: đóng đang chờ kết quả, tiến trình thứ hai chỉ kích hoạt cửa sổ.
 #[test]
 fn b17_second_launch_does_not_cancel_the_acknowledged_close() {
+    for release_at in [5, 6] {
+        expect_close_with_pending_save(release_at);
+    }
+}
+
+fn expect_close_with_pending_save(release_at: u64) {
     let (_desktop, data, mut a) = started("closing");
     wait_for(
-        "the WebView acknowledged close and is waiting on session_end",
-        || data.path().join("a-session-end-pending").is_file(),
+        "the acknowledged close is holding the actual session_end IPC reply",
+        || data.path().join("a-session-end-reply-held").is_file(),
     );
+    let replied = data.path().join("a-session-end-replied");
     let closing = Instant::now();
     thread::sleep(Duration::from_secs(2));
     let mut b = launch(data.path(), "closing", "b");
@@ -69,14 +78,25 @@ fn b17_second_launch_does_not_cancel_the_acknowledged_close() {
     wait_for("A received the reopen request", || {
         data.path().join("a-activation").is_file()
     });
+    assert!(
+        !replied.exists(),
+        "the IPC reply is still held at activation"
+    );
     expect_foreground_or_attention(data.path());
     thread::sleep(Duration::from_secs(5).saturating_sub(closing.elapsed()));
     assert!(a.0.try_wait().unwrap().is_none());
-    assert!(data.path().join("a-activation").is_file());
+    assert!(!replied.exists());
+    assert!(!data.path().join("a-activation-page-1").exists());
+    assert!(!advance(data.path(), 3_000));
+    assert!(!data.path().join("incident-open").exists());
+    assert!(!data.path().join("a-page-2-reloaded-0").exists());
+    thread::sleep(Duration::from_secs(release_at).saturating_sub(closing.elapsed()));
     fs::write(data.path().join("release-session-end"), []).unwrap();
+    wait_for("the save reply reaches the page", || replied.is_file());
     wait_for("A exits after its acknowledged close finishes", || {
         a.0.try_wait().unwrap().is_some()
     });
+    assert!(a.0.try_wait().unwrap().unwrap().success());
 }
 
 fn advance(data: &Path, millis: u64) -> bool {
@@ -101,11 +121,20 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     let incident = data.path().join("incident-open");
     let same_page = data.path().join("a-activation-page-2");
     let mut b = launch(data.path(), "unresponsive", "b");
-    wait_for(
-        "A pinged the WebView while the native loop was alive",
-        || same_page.is_file(),
-    );
+    wait_for("A received B before posting its native task", || {
+        data.path().join("first-post-held").is_file()
+    });
+    let mut c = launch(data.path(), "unresponsive", "c");
+    wait_for("C's native task ran while B was held", || {
+        data.path().join("forwarded-2").is_file()
+    });
+    assert!(!data.path().join("forwarded-1").exists());
+    fs::write(data.path().join("release-first-post"), []).unwrap();
+    wait_for("B's task then ran and A pinged the WebView", || {
+        data.path().join("forwarded-1").is_file() && same_page.is_file()
+    });
     expect_secondary_exit(&mut b, data.path(), "b");
+    expect_secondary_exit(&mut c, data.path(), "c");
     assert!(!advance(data.path(), 2_999));
     assert!(!incident.exists());
     assert!(advance(data.path(), 3_000));
@@ -117,11 +146,11 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     assert!(!incident.exists());
 
     fs::remove_file(&same_page).unwrap();
-    let mut c = launch(data.path(), "unresponsive", "c");
+    let mut d = launch(data.path(), "unresponsive", "d");
     wait_for("after Wait, a fresh launch queried the same page", || {
         same_page.is_file()
     });
-    expect_secondary_exit(&mut c, data.path(), "c");
+    expect_secondary_exit(&mut d, data.path(), "d");
     assert!(advance(data.path(), 3_000));
     assert!(incident.is_file());
     fs::write(data.path().join("choose-reload"), []).unwrap();
@@ -140,11 +169,63 @@ fn b17_two_quick_launches_only_activate_the_primary() {
     expect_secondary_exit(&mut b, data.path(), "b");
     expect_secondary_exit(&mut c, data.path(), "c");
     assert_eq!(diagnostics(data.path()), (1, None));
+    wait_for("A runs the native tasks for both B and C", || {
+        data.path().join("forwarded-1").is_file() && data.path().join("forwarded-2").is_file()
+    });
     wait_for("the WebView acknowledged the activation", || {
         data.path().join("a-ack").is_file()
     });
     wait_until_idle(data.path());
     assert!(!advance(data.path(), 3_000));
+}
+
+// Quan sát đúng khoảng giữa tạo mutex và đăng ký cửa sổ nhận của plugin 2.4.5.
+#[test]
+fn b17_observes_the_overlap_before_receiver_registration() {
+    let (_desktop, data) = test_directory();
+    let held = data.path().join("receiver-registration-held");
+    let _holder = Process(
+        Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                r#"
+            $created = $false
+            $mutex = [Threading.Mutex]::new($true, $env:LILIKAN_TEST_B17_MUTEX, [ref]$created)
+            if (!$created) { throw "Test mutex already exists" }
+            try {
+                [IO.File]::WriteAllText($env:LILIKAN_TEST_B17_HOLD, "held")
+                [Threading.Thread]::Sleep(-1)
+            } finally { $mutex.Dispose() }
+        "#,
+            ])
+            .env(
+                "LILIKAN_TEST_B17_MUTEX",
+                format!("{}-sim", app_identifier(data.path())),
+            )
+            .env("LILIKAN_TEST_B17_HOLD", &held)
+            .stdin(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    wait_for(
+        "the mutex exists before registering a receiver window",
+        || held.is_file(),
+    );
+    let mut b = launch(data.path(), "startup-overlap", "b");
+    let setup = data.path().join("b-stage");
+    wait_for(
+        "B reaches setup or exits with the registration gap held",
+        || setup.is_file() || b.0.try_wait().unwrap().is_some(),
+    );
+    let evidence = if setup.is_file() {
+        "B17 startup overlap: B reached setup while the mutex existed without its receiver window.\n"
+    } else {
+        assert!(b.0.try_wait().unwrap().unwrap().success());
+        "B17 startup overlap: B exited while the mutex existed without its receiver window.\n"
+    };
+    io::stdout().write_all(evidence.as_bytes()).unwrap();
 }
 
 fn wait_until_idle(data: &Path) {
