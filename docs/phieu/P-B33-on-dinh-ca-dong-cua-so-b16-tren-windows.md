@@ -1,6 +1,6 @@
 # P-B33 · Các ca đóng cửa sổ native của P-B16 không đỏ chập chờn trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
@@ -36,7 +36,7 @@ Sau phiếu này, cả nhóm ca `b16_native_close_*` và `b16_a_last_minute_slot
 
 ## Cách làm (đã chốt)
 
-1. **Quan sát.** Mỗi chỗ đỏ in thêm số đo: luồng phụ ghi vào `b16.recorder-taken` thêm khoảng thời gian thực từ lúc ẩn tới lúc kiểm (ms) và số lần thăm dò; thông báo lỗi ở dòng 404 in cả hai. Ở dòng 380, in thời điểm con thoát và thời điểm cha bắt đầu chờ (tính từ lúc sinh con). Thêm một ca lặp chạy từng ca của nhóm 30 lần để mỗi lần CI thu 30 mẫu mỗi ca.
+1. **Quan sát.** Luồng phụ ghi vào `b16.recorder-taken` khoảng thời gian từ lúc ẩn tới lúc kiểm và số lần thăm dò. Ca đỏ in các mốc ẩn, bộ ghi trả về và quan sát thoát. Ca lặp in phân bố theo từng ca, mặc định ba mẫu mỗi ca và thu 30 mẫu khi đặt `LILIKAN_TEST_B33_SAMPLES=30`.
 2. **Thu bằng chứng.** PR nháp chạy lại job Lõi Rust Windows tới khi đỏ hoặc 10 lần xanh; dán số đo vào Bàn giao.
 3. **Sửa theo bằng chứng.** Nếu giả thuyết (1) đúng: thay "ngủ 100 ms rồi kiểm một lần" bằng thăm dò điều kiện `is_none()` (nhịp 5 ms) với trần là hạn đóng chung trừ một biên an toàn; `entered` là kết quả của thăm dò. Báo nhận và kết quả vẫn phát sau khi điều kiện đúng, nên ca 13 ("cả báo nhận và kết quả đến khi luồng đóng đang chờ chỗ") giữ nguyên ý nghĩa. Nếu (2) đúng: cha sinh con và dựng `Harness` xong rồi mới cho con vào bước giữ (tín hiệu bắt tay qua tệp), để hạn đóng của con tính từ lúc cha sẵn sàng; không kéo dài hạn của mã sản phẩm. Không nới `elapsed < 900`.
 
@@ -55,7 +55,7 @@ Không đổi.
 ## Miền hỗ trợ
 
 - Trong miền: MHT-04, tiến trình con thật trên runner Windows chạy song song. Một phép ghi SQLite có thể mất vài trăm mili giây. Hạn chờ bộ ghi là 500 ms, cận quan sát thoát sau lúc ẩn là `elapsed < 900`.
-- Ngoài miền: quan sát thoát từ 900 ms trở lên sau lúc ẩn. Ca đỏ in mốc trả về của bộ ghi, mốc thoát và hạn để xác định chỗ trễ.
+- Ngoài miền: quan sát thoát từ 900 ms trở lên sau lúc ẩn. Ca đỏ in mốc trả về của bộ ghi, mốc thoát và hạn để xác định chỗ trễ. Mẫu `close` 1.056 ms ở lượt cũ nằm ngoài miền này. Ba lượt đo mới có p95 gộp cao nhất 525 ms sau ẩn, tối đa 721 ms.
 
 ## Tiến độ
 
@@ -72,7 +72,7 @@ Không đổi.
 | 3 | Mọi ca còn lại của nhóm `b16_*` | Vẫn xanh |
 
 - [ ] **Người kiểm:** chạy job Lõi Rust (windows-latest) với `LILIKAN_TEST_B33_SAMPLES=30` 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -81,11 +81,22 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 ## Bàn giao
 
 - Đã đọc 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL, các điểm ngắt của bộ ghi, thứ tự mở lại và ghi bù P-C10 để đặt phép đo và kiểm dữ liệu.
-- **Đã xong** — Bộ thường chạy ba mẫu mỗi ca. Đặt `LILIKAN_TEST_B33_SAMPLES=30` để chạy chế độ đo. Mỗi mẫu dùng hạn 500 ms để kiểm kết cục và cận `elapsed < 900`. Mỗi ca in nhỏ nhất, trung vị, p95 và lớn nhất cho hai thời lượng, tính cả mẫu đỏ có số đo.
-- **Kiểm** — Trước lượt này, Windows có một mẫu `close` thoát ở 1.056 ms với bộ ghi trả ở 500 ms. Đang chạy ba lượt đo phân bố theo quyết định TL. [Mẫu trước lượt đo](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48757463021/job/149888476617)
-- **Còn mở** — Bảng phân bố Windows, CI chế độ thường và 30 lượt của Người kiểm.
+- **Đã xong** — Ca lặp mặc định chạy ba mẫu mỗi ca. Đặt `LILIKAN_TEST_B33_SAMPLES=30` để chạy chế độ đo. Mỗi mẫu kiểm kết cục theo hạn 500 ms và cận `elapsed < 900`. Số liệu khi đỏ được ghi cùng số liệu khi đạt.
+- **Kiểm** — Toàn bộ kiểm cục bộ đạt. Ba lượt Windows đạt 630/630 mẫu. Mỗi ô theo thứ tự nhỏ nhất / trung vị / p95 / lớn nhất, đơn vị ms. Sau bộ ghi là thời lượng cha quan sát từ dấu ẩn đến thoát, trừ mốc trả về đo từ lúc ẩn trong con. [Lượt 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48763994695/job/149910907136) · [Lượt 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48763994695/job/149919951242) · [Lượt 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48763994695/job/149929235110)
+
+| Ca | Mẫu | Sau bộ ghi | Sau ẩn |
+|---|---:|---:|---:|
+| `close` | 90 | 6/13/62/216 | 13/23/250/721 |
+| `close-during-reload` | 90 | 6/12/68/260 | 12/22/178/677 |
+| `quit-after-crash` | 90 | 5/12/28/165 | 15/27/123/224 |
+| `await-receipt` | 90 | 5/12/28/309 | 28/36/152/515 |
+| `saturated` | 90 | 4/9,5/14/15 | 505/514/525/527 |
+| `release-slot` | 90 | 5/11/32/255 | 47/58/266/590 |
+| `late-receipt` | 90 | 4/10/14/100 | 505/511/519/600 |
+
+- **Còn mở** — Nghiệm thu 30 lượt của Người kiểm. Lệnh Windows sau khi đặt biến môi trường là `cargo test -p lilikan --bin lilikan tests::incident::b33_native_close_latency -- --exact --nocapture`.
 - **Tiêu hao** — 3 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Chủ dự án đã chốt thu phân bố độ trễ ngay trong P-B33.
+Đã đối chiếu phân bố với quyết định TL. Mẫu 1.056 ms được ghi vào ngoài miền tải của runner.
