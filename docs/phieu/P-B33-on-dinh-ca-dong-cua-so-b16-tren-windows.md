@@ -1,6 +1,6 @@
 # P-B33 · Các ca đóng cửa sổ native của P-B16 không đỏ chập chờn trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
