@@ -43,6 +43,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | — | — | P-A03, P-A04, P-C02 |
 | [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | — | P-A12 |
 | [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N0) | — |
+| [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -84,6 +85,10 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
+| [P-D05](P-D05-bo-chuoi-unicode-mau.md) | Bộ chuỗi Unicode mẫu dùng chung cho bộ thử | D | Đợt 2 | S | Thường | — | P-T03 |
+| [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
+| [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
+| [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
 
 <!-- het-bang-phieu -->
 
