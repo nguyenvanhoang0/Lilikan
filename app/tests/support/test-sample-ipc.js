@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, test } from "node:test";
+import { afterEach, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import {
@@ -10,7 +10,6 @@ import {
 } from "./sample-ipc.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-let server;
 let Autosave;
 let sampleCommands;
 let saveIdleMs;
@@ -18,30 +17,34 @@ let replyDeadlineMs;
 let busyError;
 
 before(async () => {
-  server = await createServer({
+  const server = await createServer({
     root,
     logLevel: "silent",
     server: { middlewareMode: true, ws: false, watch: null },
   });
-  const [autosave, sample, params, codes] = await Promise.all([
-    server.ssrLoadModule("/src/lib/workspace/autosave.ts"),
-    server.ssrLoadModule("/src/lib/bridge/sample-commands.ts"),
-    server.ssrLoadModule("/src/lib/types/gen/params.ts"),
-    server.ssrLoadModule("/src/lib/types/gen/codes.ts"),
-  ]);
-  Autosave = autosave.Autosave;
-  sampleCommands = sample.sampleCommands;
-  saveIdleMs = params.PARAMS.luu.tu_luu_lang;
-  replyDeadlineMs = params.PARAMS.luu.cho_ket_qua_toi_da;
-  busyError = {
-    code: codes.ERROR_CODE["db.busy"],
-    retry: codes.ERROR_RETRY["db.busy"],
-    detail: null,
-    fields: null,
-  };
+  try {
+    const [autosave, sample, params, codes] = await Promise.all([
+      server.ssrLoadModule("/src/lib/workspace/autosave.ts"),
+      server.ssrLoadModule("/src/lib/bridge/sample-commands.ts"),
+      server.ssrLoadModule("/src/lib/types/gen/params.ts"),
+      server.ssrLoadModule("/src/lib/types/gen/codes.ts"),
+    ]);
+    Autosave = autosave.Autosave;
+    sampleCommands = sample.sampleCommands;
+    saveIdleMs = params.PARAMS.luu.tu_luu_lang;
+    replyDeadlineMs = params.PARAMS.luu.cho_ket_qua_toi_da;
+    busyError = {
+      code: codes.ERROR_CODE["db.busy"],
+      retry: codes.ERROR_RETRY["db.busy"],
+      detail: null,
+      fields: null,
+    };
+  } finally {
+    // Bộ theo dõi tệp của Vite có thể hủy timer từ phiên trước trong đồng hồ giả của ca sau.
+    await server.close();
+  }
 });
 
-after(() => server.close());
 afterEach(() => {
   delete globalThis.lilikanSample;
 });
@@ -57,7 +60,7 @@ function commandsWithEmptyStorage() {
   );
 }
 
-async function writingSession(t, { delayTurns = 0, timerEvents } = {}) {
+async function writingSession(t, delayTurns = 0) {
   const commands = commandsWithEmptyStorage();
   const { story_id } = await commands.libStoryCreate({ op_id: "story" });
   const { context_id } = await commands.libStoryGet({ story_id });
@@ -75,7 +78,7 @@ async function writingSession(t, { delayTurns = 0, timerEvents } = {}) {
 
   installSampleHook();
   const ipc = sampleIpc();
-  const clock = nodeClock(t, { timerEvents });
+  const clock = nodeClock(t);
   const saved = [];
   const saveAttempts = { started: 0, succeeded: 0 };
 
@@ -167,9 +170,8 @@ test("P-B19 4: fails only the second call of the named command", async () => {
 });
 
 async function checkResend(t, delayTurns) {
-  const timerEvents = [];
   const { ipc, clock, saved, commands, target, saveAttempts } =
-    await writingSession(t, { delayTurns, timerEvents });
+    await writingSession(t, delayTurns);
   const saveCalls = () =>
     ipc.calls().filter(({ command }) => command === "edDocSave");
   const completionFlags = () => saveCalls().map(({ done }) => done);
@@ -185,10 +187,6 @@ async function checkResend(t, delayTurns) {
         })),
         held: ipc.held(),
         savedCount: saved.length,
-        timerEvents: timerEvents.map(({ source, ...event }) => ({
-          ...event,
-          source: source?.stack?.split("\n")[3]?.trim(),
-        })),
       }),
   };
   ipc.hold("edDocSave", 1);

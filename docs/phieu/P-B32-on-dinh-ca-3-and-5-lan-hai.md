@@ -5,13 +5,13 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B32`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B32`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/tests/support/sample-ipc.js` | dòng 46–73 | 46–73 | 114 |
-| 2 | `app/tests/support/test-sample-ipc.js` | dòng 60–110 | 60–110 | 175 |
-| 3 | `app/tests/support/test-sample-ipc.js` | dòng 160–205 | 160–205 | 214 |
+| 1 | `app/tests/support/sample-ipc.js` | dòng 46–76 | 46–76 | 125 |
+| 2 | `app/tests/support/test-sample-ipc.js` | dòng 19–113 | 19–113 | 302 |
+| 3 | `app/tests/support/test-sample-ipc.js` | dòng 172–248 | 172–248 | 297 |
 | 4 | `app/src/lib/workspace/autosave.ts` | dòng 56–75 | 56–75 | 98 |
 | 5 | `app/src/lib/workspace/autosave.ts` | dòng 200–245 | 200–245 | 230 |
 | 6 | `docs/phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md` | Cách làm (đã chốt) | 26–31 | 183 |
@@ -58,7 +58,7 @@ Không đổi.
 
 - [x] `waitFor` có `describe`; ca `3 and 5` truyền nhật ký đầy đủ; có ca thử cho `describe` (điều kiện không bao giờ đúng, thông báo chứa nhật ký)
 - [x] Ca lặp 30 lần mỗi biến thể; PR nháp; chạy lại job Giao diện đủ lần; dán nhật ký lần đỏ vào Bàn giao
-- [ ] Sửa theo bằng chứng, hoặc dừng và hỏi (lỗi ở `Autosave`)
+- [x] Sửa theo bằng chứng, hoặc dừng và hỏi (lỗi ở `Autosave`)
 - [ ] Ghi Bàn giao; cập nhật dòng "Nghiệm thu chưa đạt" ở P-B30 thành "đạt nhờ P-B32"
 
 ## Nghiệm thu
@@ -79,16 +79,17 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 7/7 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm các mục của chính phiếu để làm theo quyết định của TL, `SO_HUU.toml` (làn B), `docs/AGENTS.md` (quy tắc tệp phiếu), `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự kiểm L2), mẫu PR và phần job Giao diện của `kiem.yml` (xác định lệnh CI). Tra các mục lưu và lệnh lưu trong danh mục hiện hành.
-- Đã xong: nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mới mỗi biến thể. Bổ sung mốc đăng ký, chạy và hủy hẹn giờ để truy điểm ngắt khi `save` chưa được gọi lại.
+- Đã đọc 12/12 mục bước + 7/7 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm các mục quy trình ở chính phiếu, `SO_HUU.toml` (làn B), `docs/AGENTS.md` (quy tắc tệp phiếu), `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự kiểm L2), mẫu PR và job của `kiem.yml` (lệnh CI). Tra danh mục lưu và mã `MockTimers` của Node 26.13.1 để đối chiếu thứ tự hủy hẹn giờ; đọc ghi chú nghiệm thu P-B30 để bàn giao.
+- Đã xong: đóng máy chủ Vite sau khi tải mô-đun, trước khi đồng hồ giả chạy. Giữ nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mới mỗi biến thể. [Dấu nguồn CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48744961293/job/149848927041) cho thấy Vite `FSWatcher` hủy timer ngoài phiên tại hàng đợi vị trí 1. Node dùng vị trí cũ để xóa timer của phiên đang chạy, khiến callback hết hạn IPC bị mất.
 - Kiểm: ca nhật ký đỏ trên mã cũ vì thiếu chi tiết, xanh sau khi thêm `describe`. [CI Ubuntu trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48742763291/job/149844051815) đỏ ở ca lặp `delayTurns=0`, phiên 6. Nhật ký:
   ```text
   Condition not met after 200 turns: () => saveCalls().length >= 2
   {"now":16500,"saveAttempts":{"started":1,"succeeded":0},"calls":[{"command":"edDocSave","callNumber":1,"done":false}],"held":[{"command":"edDocSave","callNumber":1}],"savedCount":0}
   ```
-- Còn mở: [dấu hẹn giờ ở CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48743277428/job/149844368162) cho thấy hẹn 15.000 ms đã đăng ký ở mốc 1.500 ms nhưng callback không chạy ở mốc 16.500 ms. Cần xác định nguồn tác động vào hàng timer giả trước khi sửa. Ca Người kiểm còn chờ. P-B30 còn ghi nghiệm thu chưa đạt.
+- Kiểm sau sửa: bộ thử đích với Node 26.13.1 đạt 68/68, gồm 60 phiên trong ca lặp.
+- Còn mở: kiểm bản sửa trên CI, cập nhật nghiệm thu P-B30 và xác nhận 30 lượt mỗi hệ điều hành của Người kiểm.
 - Tiêu hao: % hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên; 1 phiên.
 
 **Câu hỏi cho chủ dự án:**
 
-Chưa có; đang thu bằng chứng trên CI.
+Không có.
