@@ -11,6 +11,8 @@
   const mark = (name) => emit("b17-test://checkpoint", name);
   const call = (command, req) => invoke(command, { req });
   const op = () => crypto.randomUUID();
+  const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
+  sessionStorage.setItem("b17-page", String(page));
   let sessionEnd = null;
   window.addEventListener("unhandledrejection", ({ reason }) => {
     void emit("b17-test://error", String(reason?.message ?? reason));
@@ -18,7 +20,9 @@
 
   await listen("lilikan://window-activation", async ({ payload }) => {
     await mark("activation");
-    if (window.testMode !== "unresponsive") {
+    if (window.testMode === "unresponsive") {
+      await mark(`activation-page-${page}`);
+    } else {
       await emit("lilikan://window-activation-acknowledged", payload);
       await mark("ack");
     }
@@ -39,8 +43,6 @@
   await call("cfg_diag_mark", {
     op_id: op(), observation: { kind: "ready", mark: "first_window" },
   });
-  const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
-  sessionStorage.setItem("b17-page", String(page));
   const { reloaded } = await call("cfg_incident_get", {});
   await mark(`page-${page}-reloaded-${reloaded}`);
   if (opened?.status === "opened" && window.testMode === "closing") {

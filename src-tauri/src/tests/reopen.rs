@@ -3,7 +3,6 @@
 use std::{
     fs,
     path::Path,
-    process::Command,
     thread,
     time::{Duration, Instant},
 };
@@ -92,61 +91,42 @@ fn advance(data: &Path, millis: u64) -> bool {
     fs::read_to_string(result).unwrap() == "true"
 }
 
-fn choose_incident_button(owner: u32, button: &str) -> bool {
-    let output = Command::new("powershell.exe")
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            include_str!("reopen/dialog.ps1"),
-        ])
-        .env("LILIKAN_TEST_DIALOG_PID", owner.to_string())
-        .env(
-            "LILIKAN_TEST_DIALOG_TITLE",
-            "Lilikan đang mở nhưng không phản hồi",
-        )
-        .env("LILIKAN_TEST_DIALOG_BUTTON", button)
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success() || output.status.code() == Some(2),
-        "{}",
-        String::from_utf8_lossy(&output.stderr),
-    );
-    output.status.success()
-}
-
 // Nghiệm thu P-B17, ca 4: tiến trình B thật; đồng hồ bắt đầu từ callback nhận tín hiệu của B.
 #[test]
 fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
-    let (_desktop, data, a) = started("unresponsive");
+    let (_desktop, data, _a) = started("unresponsive");
+    wait_for("A has recovered from one renderer failure", || {
+        data.path().join("a-page-2-reloaded-1").is_file()
+    });
+    let incident = data.path().join("incident-open");
+    let same_page = data.path().join("a-activation-page-2");
     let mut b = launch(data.path(), "unresponsive", "b");
     wait_for(
         "A pinged the WebView while the native loop was alive",
-        || data.path().join("a-activation").is_file(),
+        || same_page.is_file(),
     );
     expect_secondary_exit(&mut b, data.path(), "b");
     assert!(!advance(data.path(), 2_999));
-    assert!(!choose_incident_button(a.0.id(), "Đợi thêm"));
+    assert!(!incident.exists());
     assert!(advance(data.path(), 3_000));
-    wait_for("the native incident dialog offers Wait", || {
-        choose_incident_button(a.0.id(), "Đợi thêm")
-    });
+    assert!(incident.is_file());
+    assert!(!advance(data.path(), 3_000));
+    assert!(incident.is_file());
+    fs::write(data.path().join("choose-wait"), []).unwrap();
     wait_until_idle(data.path());
-    assert!(!data.path().join("a-page-2-reloaded-0").is_file());
+    assert!(!incident.exists());
 
-    fs::remove_file(data.path().join("a-activation")).unwrap();
+    fs::remove_file(&same_page).unwrap();
     let mut c = launch(data.path(), "unresponsive", "c");
-    wait_for("a fresh launch queried the WebView again", || {
-        data.path().join("a-activation").is_file()
+    wait_for("after Wait, a fresh launch queried the same page", || {
+        same_page.is_file()
     });
     expect_secondary_exit(&mut c, data.path(), "c");
     assert!(advance(data.path(), 3_000));
-    wait_for("the native incident dialog offers Reload", || {
-        choose_incident_button(a.0.id(), "Mở lại giao diện")
-    });
+    assert!(incident.is_file());
+    fs::write(data.path().join("choose-reload"), []).unwrap();
     wait_for("the WebView reloaded without counting a crash", || {
-        data.path().join("a-page-2-reloaded-0").is_file()
+        data.path().join("a-page-3-reloaded-1").is_file()
     });
 }
 
