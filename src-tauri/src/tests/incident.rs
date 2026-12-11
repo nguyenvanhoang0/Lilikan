@@ -178,7 +178,11 @@ fn b16_window_child() {
     });
     let recorder = if let Some(control) = &control {
         let control = Arc::clone(control);
-        let mut pause_queue = control.queue_starts_full();
+        let mut receives_until_pause = match mode.as_str() {
+            "await-receipt" => 0,
+            "late-receipt" => 2,
+            _ => 1,
+        };
         Recorder::start_with_checkpoints(
             &directory,
             Instant::now(),
@@ -187,9 +191,11 @@ fn b16_window_child() {
             "0.1.0",
             NonZeroUsize::MIN,
             move |checkpoint| match checkpoint {
-                RecorderCheckpoint::BeforeReceive if pause_queue => {
-                    pause_queue = false;
-                    control.pause_before_receive();
+                RecorderCheckpoint::BeforeReceive if receives_until_pause > 0 => {
+                    receives_until_pause -= 1;
+                    if receives_until_pause == 0 {
+                        control.pause_before_receive();
+                    }
                 }
                 RecorderCheckpoint::BeforeOutcomeCommit => control.pause_before_commit(),
                 RecorderCheckpoint::BeforeReceive => {}
@@ -225,7 +231,20 @@ fn b16_window_child() {
     });
     let mut recovery = WindowRecovery::from_defaults().unwrap();
     if let Some(control) = control {
-        if control.queue_starts_full() {
+        if mode == "late-receipt" {
+            // Mẫu lặp vẫn chiếm chỗ trong hàng đợi thật. Ghi lần đầu trước hạn
+            // đóng để khi mở chỗ chỉ giao dịch kết cục cần ghi dữ liệu mới.
+            let sample = json!({ "op_id": Uuid::new_v4(), "observation": {
+                "kind": "resume", "entry": "automatic", "requested_utc_ms": 1_765_000_000_000_i64,
+                "editable_ms": 420, "first_useful_ms": null, "result": "right_doc_right_position"
+            }});
+            assert_eq!(
+                harness.call("cfg_diag_mark", sample.clone())["accepted"],
+                true
+            );
+            wait_for(|| directory.join(QUEUE_PAUSED).is_file());
+            assert_eq!(harness.call("cfg_diag_mark", sample)["accepted"], true);
+        } else if control.queue_starts_full() {
             wait_for(|| directory.join(QUEUE_PAUSED).is_file());
             let mark =
                 |mark| {
@@ -239,6 +258,13 @@ fn b16_window_child() {
             }
         }
         let app = harness._app.handle().clone();
+        let outcome_timeout_ms = crate::default_parameter("chan_doan", "cho_ghi_ket_cuc_toi_da")
+            .unwrap()
+            .try_into()
+            .unwrap();
+        // Chừa thời gian phát hai sự kiện và ghi số đo trước khi con thoát.
+        let probe_budget =
+            Duration::from_millis(outcome_timeout_ms).saturating_sub(Duration::from_millis(50));
         recovery = recovery.with_close_observer(move |checkpoint, now| {
             if matches!(checkpoint, CloseCheckpoint::RecorderReturned) {
                 control.write_close_timings(now);
@@ -251,15 +277,30 @@ fn b16_window_child() {
                 let directory = control.directory.clone();
                 thread::spawn(move || {
                     // Ca 13: cả báo nhận và kết quả đến khi luồng đóng đang chờ chỗ.
-                    sleep_until(now + Duration::from_millis(100));
-                    let entered = app.state::<AppState>().lock_recorder().unwrap().is_none();
+                    let cutoff = now + probe_budget;
+                    let mut polls = 0;
+                    let entered = loop {
+                        if Instant::now() >= cutoff {
+                            break false;
+                        }
+                        polls += 1;
+                        if app.state::<AppState>().lock_recorder().unwrap().is_none() {
+                            break true;
+                        }
+                        thread::sleep(
+                            Duration::from_millis(5)
+                                .min(cutoff.saturating_duration_since(Instant::now())),
+                        );
+                    };
                     let probe_ms = now.elapsed().as_millis();
-                    app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
-                    app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
-                        .unwrap();
+                    if entered {
+                        app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
+                        app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
+                            .unwrap();
+                    }
                     fs::write(
                         directory.join(RECORDER_TAKEN),
-                        format!("entered={entered} after_hide_ms={probe_ms} polls=1"),
+                        format!("entered={entered} after_hide_ms={probe_ms} polls={polls}"),
                     )
                     .unwrap();
                 });
@@ -366,19 +407,17 @@ fn b33_repeats_each_native_close_case_thirty_times() {
         b16_native_close_records_the_outcome_if_a_slot_opens_and_the_receipt_arrives,
         b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline,
     ];
-    thread::scope(|scope| {
-        for case in cases {
-            scope.spawn(move || {
-                let mut failed = Vec::new();
-                for sample in 1..=30 {
-                    if std::panic::catch_unwind(case).is_err() {
-                        failed.push(sample);
-                    }
-                }
-                assert!(failed.is_empty(), "failed native-close samples: {failed:?}");
-            });
+    // Dùng một luồng của bộ thử Rust như các ca riêng để runner không phải
+    // chạy thêm bảy tiến trình đóng cửa sổ cùng lúc với cả bộ thử.
+    let mut failed = Vec::new();
+    for sample in 1..=30 {
+        for (index, case) in cases.into_iter().enumerate() {
+            if std::panic::catch_unwind(case).is_err() {
+                failed.push((sample, index + 1));
+            }
         }
-    });
+    }
+    assert!(failed.is_empty(), "failed (sample, case) pairs: {failed:?}");
 }
 
 fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
@@ -454,7 +493,7 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
             probe
                 .as_deref()
                 .is_some_and(|probe| probe.starts_with("entered=true ")),
-            "forced close did not enter the real recorder wait at the sample: {probe:?}"
+            "forced close did not enter the real recorder wait at the sample: {probe:?}; {trace}"
         );
         assert!(read_ms("commit_pending_ms").is_none(), "{mode}: {trace}");
     }
