@@ -240,7 +240,10 @@ fn interrupt_with_timeout(
     })
 }
 
-fn assert_interrupt_error(run: impl FnOnce() -> String + std::panic::UnwindSafe, parts: &[&str]) {
+fn assert_interrupt_error(
+    run: impl FnOnce() -> String + std::panic::UnwindSafe,
+    parts: &[&str],
+) -> String {
     let error = std::panic::catch_unwind(run).expect_err("unexpected child signal");
     let message = error
         .downcast_ref::<String>()
@@ -250,6 +253,7 @@ fn assert_interrupt_error(run: impl FnOnce() -> String + std::panic::UnwindSafe,
     for part in parts {
         assert!(message.contains(part), "missing {part:?} in {message:?}");
     }
+    message.to_owned()
 }
 
 #[test]
@@ -257,17 +261,30 @@ fn child_signal_timeout_reports_wait_state() {
     // Nghiệm thu P-C16: con còn sống nhưng không báo tín hiệu, cha chạm trần thật.
     let dir = TempDir::new();
     recorder(&dir.0).shutdown();
-    assert_interrupt_error(
-        || interrupt_with_timeout(&dir, "no_signal", Duration::from_millis(25), || {}),
+    let timeout = Duration::from_millis(25);
+    let message = assert_interrupt_error(
+        || interrupt_with_timeout(&dir, "no_signal", timeout, || {}),
         &[
             "child stage timed out",
             "stage=no_signal",
-            "waited_ms=",
-            "elapsed_ms=",
             "signal=",
             "child_status=Ok(None)",
             "diag_runs=Ok(1)",
         ],
+    );
+    let duration_ms = |name| {
+        message
+            .split_ascii_whitespace()
+            .filter_map(|field| field.split_once('='))
+            .find(|(key, _)| *key == name)
+            .and_then(|(_, value)| value.parse::<u128>().ok())
+            .unwrap_or_else(|| panic!("missing or invalid {name} in {message:?}"))
+    };
+    let waited_ms = duration_ms("waited_ms");
+    let elapsed_ms = duration_ms("elapsed_ms");
+    assert!(
+        elapsed_ms >= waited_ms && waited_ms >= timeout.as_millis(),
+        "invalid timeout durations: {message}"
     );
 }
 
