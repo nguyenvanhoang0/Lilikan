@@ -1,6 +1,6 @@
 # P-B31 · Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Codex (@Nam349256)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Codex (@Nam349256)
 - **Cần có trước** — · **Mở khóa** — (gỡ câu 4 treo của [P-B02](P-B02-bo-ui-chung.md); P-B25 và bảng ca N3 sau này dựa vào bộ phông này)
 
 ## Mục lục đọc
