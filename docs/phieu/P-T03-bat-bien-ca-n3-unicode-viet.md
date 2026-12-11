@@ -1,6 +1,6 @@
 # P-T03 · Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt)
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** cho_duyet · **Nhận** lethihaha
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** xong · **Nhận** lethihaha
 - **Cần có trước** —; **Mở khóa** P-C11, P-C12, P-D04 và mọi phiếu Cơ chế N3 về sau
 
 ## Mục lục đọc
@@ -83,11 +83,11 @@ Không viết mã, bộ thử hay bộ chuỗi mẫu (P-D05); không đổi quy 
 - **Đã đọc 12/12 mục bước + 7/7 mục phiếu.** Đối chiếu khóa tìm, số đếm và IME qua `bo_dau.py`, tài liệu 05, 17 §6.2, ED-03/04 và P-B04. Tra ca 3/6 P-B31 để dẫn đúng ca. Tra khung Bàn giao, mẫu PR và danh sách tự duyệt TL.
 - **Đã xong** Đặc tả 17 §6.8 có tám bất biến và bảng ca. Miền N3 mang mã MHT-12 (đổi từ MHT-07 theo quyết định TL 11/12, vì P-T02 giữ MHT-07 đến MHT-11). Commit đặc tả `e1650f9`. [Mục 6.8](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#unicode-va-tieng-viet)
 - **Kiểm** Rust fmt/clippy/test đạt (431 ca đạt, 2 bỏ qua). `kiem_tra.py` 1878/0, `kiem_hop_dong.py` 213/0, mọi `tools/check_*.py` và ba lệnh pnpm đạt. `check_phieu_doc.py --fix` 61/0 trên bản sao. Ba mục lục ngoài phạm vi có cảnh báo cột Dòng/Chữ. Đối chiếu 8 ví dụ số và 13 ví dụ FTS5.
-- **Còn mở** Chủ dự án duyệt MHT và chốt cách dán. P-D05 tiếp tục bộ chuỗi mẫu. P-B31 tách phép đo ở ca 3 và quan sát WebView2 ở ca 6, §6.8 dẫn cả hai. Ca 6 chờ Người kiểm P-B31.
+- **Còn mở** P-D05 tiếp tục bộ chuỗi mẫu. P-B31 tách phép đo ở ca 3 và quan sát WebView2 ở ca 6, §6.8 dẫn cả hai; ca 6 chờ Người kiểm P-B31. Đã duyệt Đạt vòng 2, 0 Chặn.
 - **Tiêu hao** Một phiên thực hiện sau khi phiếu đủ điều kiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên.
 
-**Câu hỏi cho chủ dự án**
+**Quyết định 11/12 (TL, chủ dự án đồng ý)**
 
-1. Khi dán `e\u0302\u0301X`, giữ nguyên 6 byte hay đưa về NFC còn 4 byte? Mặc định là giữ nguyên byte, phù hợp P-A04. Cả hai phương án trả cùng kết quả tìm; offset scalar của `X` trong đoạn gốc là 3 nếu giữ byte và 1 nếu dán thành NFC. Nếu chọn NFC, chỉ chuẩn hóa lúc dán mới và vẫn thử hiển thị đầu vào NFD ở ca 6 P-B31 qua một Doc giữ NFD, vì lượt dán khi đó chỉ kiểm đường chuyển sang NFC.
-2. Có chốt chờ Telex/VNI kết thúc và ghi bền trước khi đóng hoặc đổi tab không? Có từ chối cả lượt dán gặp `Cc` ngoài tab và xuống dòng hợp lệ không?
-3. Phiếu gợi ý UTF-16 cho neo. §6.8 áp dụng đúng §6.1, dùng UTF-16 trong editor và Unicode scalar khi lưu neo. Xác nhận hai đơn vị này làm căn cứ cho các phiếu triển khai?
+1. Dán `e\u0302\u0301X` giữ nguyên 6 byte, không đổi sang NFC; khóa tìm có dấu vẫn ở NFC (offset scalar của `X` là 3 trong đoạn gốc).
+2. Lưu lúc đang soạn IME lấy bản đã chốt; đóng hoặc đổi tab chờ tổ hợp xong rồi ghi bền, ghi thất bại thì giữ Doc và phần sửa. Dán bị từ chối cả lượt khi có surrogate lẻ hoặc `Cc` ngoài tab và xuống dòng hợp lệ.
+3. UTF-16 ở editor, Unicode scalar theo đoạn gốc khi lưu neo (§6.1); FTS trả byte của khóa tìm thì ánh xạ về đoạn gốc trước khi tô sáng hoặc thay.
