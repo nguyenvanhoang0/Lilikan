@@ -99,7 +99,10 @@ struct RecorderControl {
 
 impl RecorderControl {
     fn queue_starts_full(&self) -> bool {
-        self.mode != "await-receipt"
+        matches!(
+            self.mode.as_str(),
+            "saturated" | "release-slot" | "late-receipt"
+        )
     }
 
     fn pause_before_receive(&self) {
@@ -127,6 +130,9 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
+        if self.mode == "quit-after-crash" {
+            return;
+        }
         if self.mode == "late-receipt" {
             // Giao dịch đang mở, chưa thể gửi xác nhận ghi bền về adapter.
             loop {
@@ -143,7 +149,7 @@ impl RecorderControl {
         self.commit_released_at.set(Instant::now()).unwrap();
     }
 
-    fn write_close_timings(&self, returned_at: Instant) {
+    fn write_close_timings(&self, returned_at: Instant, recorder_taken: bool) {
         let hidden_at = *self.hide_called_at.get().unwrap();
         let elapsed_ms = |at: &Instant| (*at - hidden_at).as_millis();
         let timings = json!({
@@ -151,6 +157,7 @@ impl RecorderControl {
             "commit_pending_ms": self.commit_pending_at.get().map(elapsed_ms),
             "commit_released_ms": self.commit_released_at.get().map(elapsed_ms),
             "recorder_returned_ms": elapsed_ms(&returned_at),
+            "recorder_taken": recorder_taken,
         });
         fs::write(self.directory.join(CLOSE_TIMINGS), timings.to_string()).unwrap();
     }
@@ -164,7 +171,7 @@ fn b16_window_child() {
     let folder = directory.join("vault-files");
     let control = matches!(
         mode.as_str(),
-        "await-receipt" | "saturated" | "release-slot" | "late-receipt"
+        "await-receipt" | "saturated" | "release-slot" | "late-receipt" | "quit-after-crash"
     )
     .then(|| {
         Arc::new(RecorderControl {
@@ -179,9 +186,14 @@ fn b16_window_child() {
     let recorder = if let Some(control) = &control {
         let control = Arc::clone(control);
         let mut receives_until_pause = match mode.as_str() {
-            "await-receipt" => 0,
+            "await-receipt" | "quit-after-crash" => 0,
             "late-receipt" => 2,
             _ => 1,
+        };
+        let capacity = if mode == "quit-after-crash" {
+            NonZeroUsize::new(8).unwrap()
+        } else {
+            NonZeroUsize::MIN
         };
         Recorder::start_with_checkpoints(
             &directory,
@@ -189,7 +201,7 @@ fn b16_window_child() {
             true,
             RunKind::Cold,
             "0.1.0",
-            NonZeroUsize::MIN,
+            capacity,
             move |checkpoint| match checkpoint {
                 RecorderCheckpoint::BeforeReceive if receives_until_pause > 0 => {
                     receives_until_pause -= 1;
@@ -267,7 +279,8 @@ fn b16_window_child() {
             Duration::from_millis(outcome_timeout_ms).saturating_sub(Duration::from_millis(50));
         recovery = recovery.with_close_observer(move |checkpoint, now| {
             if matches!(checkpoint, CloseCheckpoint::RecorderReturned) {
-                control.write_close_timings(now);
+                let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
+                control.write_close_timings(now, recorder_taken);
                 return;
             }
             control.hide_called_at.set(now).unwrap();
@@ -458,27 +471,29 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
     let exit_observed_ms = spawned_at.elapsed().as_millis();
     let elapsed = observed_hide.map(|observed| observed.elapsed().as_millis());
     assert!(child.0.wait().unwrap().success());
-    let timings = observed_hide.map(|_| {
-        let path = directory.path().join(CLOSE_TIMINGS);
-        let since_spawn = format!(
+    let since_spawn = || {
+        format!(
             "since spawn: start_close_ms={start_close_ms} exit_wait_ms={exit_wait_ms} \
              exit_observed_ms={exit_observed_ms}"
-        );
+        )
+    };
+    let trace: serde_json::Value = if observed_hide.is_some() || mode == "quit-after-crash" {
+        let path = directory.path().join(CLOSE_TIMINGS);
         let body = fs::read_to_string(&path)
-            .unwrap_or_else(|error| panic!("{mode}: reading {path:?}: {error}; {since_spawn}"));
-        let trace: serde_json::Value = serde_json::from_str(&body).unwrap_or_else(|error| {
-            panic!("{mode}: invalid close timings: {error}; {since_spawn}")
-        });
-        (trace, since_spawn)
-    });
-    let trace = timings
-        .as_ref()
-        .map_or(&serde_json::Value::Null, |(trace, _)| trace);
+            .unwrap_or_else(|error| panic!("{mode}: reading {path:?}: {error}; {}", since_spawn()));
+        serde_json::from_str(&body).unwrap_or_else(|error| {
+            panic!("{mode}: invalid close timings: {error}; {}", since_spawn())
+        })
+    } else {
+        serde_json::Value::Null
+    };
     let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
     let read_required_ms = |key: &str| {
         read_ms(key).unwrap_or_else(|| {
-            let (_, since_spawn) = timings.as_ref().unwrap();
-            panic!("{mode}: missing {key}; {since_spawn}; since hide: {trace}");
+            panic!(
+                "{mode}: missing {key}; {}; since hide: {trace}",
+                since_spawn()
+            );
         })
     };
     if let Some(elapsed) = elapsed {
@@ -539,7 +554,12 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
     let stored: Option<String> = connection
         .query_row("SELECT outcome FROM diag_runs", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(stored.as_deref(), (!timed_out).then_some(outcome));
+    assert_eq!(
+        stored.as_deref(),
+        (!timed_out).then_some(outcome),
+        "{mode}: {}; since hide: {trace}",
+        since_spawn()
+    );
     drop(connection);
 
     let reopened = Harness::with_picker(directory.path(), Some(folder));
