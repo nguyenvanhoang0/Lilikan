@@ -1,6 +1,6 @@
 # P-B33 · Các ca đóng cửa sổ native của P-B16 không đỏ chập chờn trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
@@ -71,7 +71,7 @@ Không đổi.
 | 3 | Mọi ca còn lại của nhóm `b16_*` | Vẫn xanh |
 
 - [ ] **Người kiểm:** chạy lại job Lõi Rust (windows-latest) 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -81,8 +81,8 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 
 - Đã đọc 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL, các điểm ngắt của bộ ghi, thứ tự mở lại và ghi bù P-C10 để đặt phép đo và kiểm dữ liệu.
 - **Đã xong** — Giữ bắt tay trước khi đóng và thăm dò bộ ghi. Mốc trả về trong con chọn nhánh trước hạn hoặc hết hạn cho các đường đóng dùng cùng hạn 500 ms. Sau hết hạn, tiến trình mở lại ghi `unknown` vào đúng dòng SQLite theo P-C10. Dấu ẩn và số đo đi qua pipe, tiến trình cha ghi mốc quan sát thoát.
-- **Kiểm** — Trên mã cũ, Windows ghi nhận bộ ghi trả về ở 405, 446 và 479 ms nhưng ca đỏ do cận 400 ms. `late-receipt` cũng đỏ khi hạn 500 ms hết trước lúc tới điểm giữ giao dịch. Sau sửa, nhóm `b16_*` đạt cục bộ. [Log trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48751070324/job/149866670425)
-- **Còn mở** — Chờ chạy 30 mẫu mỗi ca trên Windows CI và nghiệm thu 30 lượt của Người kiểm.
+- **Kiểm** — Trước sửa, Windows ghi nhận các mốc 405, 446 và 479 ms vượt cận thử cũ 400 ms. `late-receipt` đỏ khi hết hạn 500 ms trước điểm giữ giao dịch. Sau sửa, toàn bộ kiểm cục bộ đạt, CI 5/5. Windows chạy đủ 210/210 mẫu, các ca `b16_*` riêng cũng đạt. [Log trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48751070324/job/149866670425) · [Log sau sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48754414110/job/149878063447)
+- **Còn mở** — Nghiệm thu 30 lượt job Windows liên tiếp của Người kiểm.
 - **Tiêu hao** — 2 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
