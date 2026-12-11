@@ -248,10 +248,15 @@ fn b16_window_child() {
                     // Ca 13: cả báo nhận và kết quả đến khi luồng đóng đang chờ chỗ.
                     sleep_until(now + Duration::from_millis(100));
                     let entered = app.state::<AppState>().lock_recorder().unwrap().is_none();
+                    let probe_ms = now.elapsed().as_millis();
                     app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
                     app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
                         .unwrap();
-                    fs::write(directory.join(RECORDER_TAKEN), entered.to_string()).unwrap();
+                    fs::write(
+                        directory.join(RECORDER_TAKEN),
+                        format!("entered={entered} after_hide_ms={probe_ms} polls=1"),
+                    )
+                    .unwrap();
                 });
             }
         });
@@ -343,10 +348,39 @@ fn b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline() {
     exercise_exit("late-receipt", "unknown", None);
 }
 
+#[cfg(target_os = "windows")]
+#[test]
+fn b33_repeats_each_native_close_case_thirty_times() {
+    // Nghiệm thu P-B33: vẫn dùng tiến trình con thật và các điểm giữ của từng ca.
+    let cases: [fn(); 7] = [
+        b16_native_close_exits_releases_the_vault_and_reports_forced_close,
+        b16_closing_during_webview_replacement_still_runs_the_native_watchdog,
+        b16_quitting_after_three_failures_records_crash_and_releases_the_vault,
+        b16_native_close_waits_for_the_recorder_receipt,
+        b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full,
+        b16_native_close_records_the_outcome_if_a_slot_opens_and_the_receipt_arrives,
+        b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline,
+    ];
+    thread::scope(|scope| {
+        for case in cases {
+            scope.spawn(move || {
+                let mut failed = Vec::new();
+                for sample in 1..=30 {
+                    if std::panic::catch_unwind(case).is_err() {
+                        failed.push(sample);
+                    }
+                }
+                assert!(failed.is_empty(), "failed native-close samples: {failed:?}");
+            });
+        }
+    });
+}
+
 fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
     fs::create_dir(&folder).unwrap();
+    let spawned_at = Instant::now();
     let mut child = TestChild(
         Command::new(std::env::current_exe().unwrap())
             .args(["--ignored", "--exact", "tests::incident::b16_window_child"])
@@ -367,6 +401,7 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
         .unwrap_err();
     assert_eq!(locked["code"], "vault.locked");
     drop(app);
+    let start_close_ms = spawned_at.elapsed().as_millis();
     child.0.stdin.take().unwrap().write_all(b"\n").unwrap();
     let timed_out = matches!(mode, "saturated" | "late-receipt");
     let observed_hide = if timed_out || commit_release_ms.is_some() {
@@ -376,11 +411,19 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
         None
     };
     if commit_release_ms.is_some() {
+        let commit_wait_ms = spawned_at.elapsed().as_millis();
         wait_for(|| {
-            assert!(
-                child.0.try_wait().unwrap().is_none(),
-                "exited during the recorder hold"
-            );
+            if let Some(status) = child.0.try_wait().unwrap() {
+                let exit_observed_ms = spawned_at.elapsed().as_millis();
+                let pending_ms = fs::read_to_string(directory.path().join(COMMIT_PENDING)).ok();
+                let recorder_ms = fs::read_to_string(directory.path().join(WAIT_MS)).ok();
+                panic!(
+                    "{mode}: exited during the recorder hold ({status}); \
+                     since spawn: start_close_ms={start_close_ms} commit_wait_ms={commit_wait_ms} \
+                     exit_observed_ms={exit_observed_ms}; \
+                     since hide: commit_pending_ms={pending_ms:?} recorder_returned_ms={recorder_ms:?}"
+                );
+            }
             directory.path().join(COMMIT_PENDING).is_file()
         });
         fs::write(directory.path().join(COMMIT_OBSERVED), []).unwrap();
@@ -401,10 +444,12 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
         );
     }
     if mode == "saturated" {
-        assert_eq!(
-            fs::read_to_string(directory.path().join(RECORDER_TAKEN)).unwrap(),
-            "true",
-            "forced close did not enter the real recorder wait"
+        let probe = fs::read_to_string(directory.path().join(RECORDER_TAKEN)).ok();
+        assert!(
+            probe
+                .as_deref()
+                .is_some_and(|probe| probe.starts_with("entered=true ")),
+            "forced close did not enter the real recorder wait at the sample: {probe:?}"
         );
         assert!(!directory.path().join(COMMIT_PENDING).exists());
     }
