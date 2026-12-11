@@ -412,6 +412,7 @@ const RELEASE_SLOT: ExitCase = ("release-slot", "forced_close", Some(40));
 const LATE_RECEIPT: ExitCase = ("late-receipt", "unknown", None);
 const SAMPLE_COUNT: &str = "LILIKAN_TEST_B33_SAMPLES";
 const DEFAULT_CLOSE_SAMPLES: usize = 3;
+const MAX_SAMPLE_REPLACEMENTS: usize = 3;
 
 #[test]
 fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
@@ -462,37 +463,73 @@ struct ExitTiming {
     after_hide_ms: u128,
 }
 
-fn report_latency(mode: &str, metric: &str, observations: impl Iterator<Item = u128>) {
+fn report_latency(
+    output: &mut impl Write,
+    mode: &str,
+    metric: &str,
+    observations: impl Iterator<Item = u128>,
+) {
     let mut values: Vec<_> = observations.collect();
     values.sort_unstable();
     let count = values.len();
-    // Ghi trực tiếp vào stderr để cả lượt xanh của libtest cũng có số đo trong CI.
-    let mut stderr = io::stderr().lock();
-    if let Some(first) = values.first() {
-        let median_twice = values[(count - 1) / 2] + values[count / 2];
-        let p95 = values[(count * 95).div_ceil(100) - 1];
-        let last = values[count - 1];
-        writeln!(
-            stderr,
-            "B33_LATENCY mode={mode} metric={metric} n={count} min_ms={first} \
-             median_ms={}.{} p95_ms={p95} max_ms={last} values_ms={values:?}",
-            median_twice / 2,
-            5 * (median_twice % 2),
-        )
-        .unwrap();
-    } else {
-        writeln!(stderr, "B33_LATENCY mode={mode} metric={metric} n=0").unwrap();
+    let median_twice = values[(count - 1) / 2] + values[count / 2];
+    let p95 = values[(count * 95).div_ceil(100) - 1];
+    writeln!(
+        output,
+        "B33_LATENCY mode={mode} metric={metric} n={count} min_ms={} \
+         median_ms={}.{} p95_ms={p95} max_ms={} values_ms={values:?}",
+        values[0],
+        median_twice / 2,
+        5 * (median_twice % 2),
+        values[count - 1],
+    )
+    .unwrap();
+}
+
+fn report_case_latency(
+    output: &mut impl Write,
+    mode: &str,
+    observations: &[ExitTiming],
+    measurement: bool,
+) -> bool {
+    if observations.is_empty() {
+        if measurement {
+            writeln!(
+                output,
+                "B33_LATENCY_MISSING mode={mode}: missing measurements"
+            )
+            .unwrap();
+        }
+        return !measurement;
     }
+    report_latency(
+        output,
+        mode,
+        "after_recorder",
+        observations.iter().map(|timing| timing.after_recorder_ms),
+    );
+    report_latency(
+        output,
+        mode,
+        "after_hide",
+        observations.iter().map(|timing| timing.after_hide_ms),
+    );
+    true
 }
 
 #[test]
 #[cfg_attr(not(windows), ignore = "Windows runner latency measurement")]
 fn b33_native_close_latency() {
     // Nghiệm thu P-B33: đo thời gian thoát và kiểm độ phủ đường chờ SQLite.
-    let samples = match std::env::var(SAMPLE_COUNT) {
-        Ok(value) if value == "30" => 30,
-        Err(std::env::VarError::NotPresent) => DEFAULT_CLOSE_SAMPLES,
+    let measurement = match std::env::var(SAMPLE_COUNT) {
+        Ok(value) if value == "30" => true,
+        Err(std::env::VarError::NotPresent) => false,
         _ => panic!("{SAMPLE_COUNT} must be unset or 30"),
+    };
+    let samples = if measurement {
+        30
+    } else {
+        DEFAULT_CLOSE_SAMPLES
     };
     let cases = [
         CLOSE,
@@ -524,25 +561,21 @@ fn b33_native_close_latency() {
             }
         }
     }
+    let mut missing_measurements = Vec::new();
     for ((mode, _, _), observed) in cases.into_iter().zip(timings) {
+        // Ghi trực tiếp vào stderr để cả lượt xanh của libtest cũng có số đo trong CI.
+        let mut stderr = io::stderr().lock();
         if observed.len() < samples {
             writeln!(
-                io::stderr().lock(),
+                stderr,
                 "B33_LATENCY_EXCLUDED mode={mode} n={}",
                 samples - observed.len()
             )
             .unwrap();
         }
-        report_latency(
-            mode,
-            "after_recorder",
-            observed.iter().map(|timing| timing.after_recorder_ms),
-        );
-        report_latency(
-            mode,
-            "after_hide",
-            observed.iter().map(|timing| timing.after_hide_ms),
-        );
+        if !report_case_latency(&mut stderr, mode, &observed, measurement) {
+            missing_measurements.push(mode);
+        }
     }
     let missing_coverage: Vec<_> = cases
         .into_iter()
@@ -559,8 +592,9 @@ fn b33_native_close_latency() {
         })
         .collect();
     assert!(
-        failed.is_empty() && missing_coverage.is_empty(),
-        "failed (sample, mode) pairs: {failed:?}; missing SQLite receipt coverage: {missing_coverage:?}"
+        failed.is_empty() && missing_coverage.is_empty() && missing_measurements.is_empty(),
+        "failed (sample, mode) pairs: {failed:?}; missing SQLite receipt coverage: \
+         {missing_coverage:?}; missing measurements: {missing_measurements:?}"
     );
 }
 
@@ -577,26 +611,6 @@ struct CommitWait {
 impl CommitWait {
     fn receipt_before_deadline(self) -> bool {
         self.returned < self.deadline || self.batch_returned.is_some_and(|at| at < self.deadline)
-    }
-
-    fn timed_out(self, stored: Option<&str>, expected: &str, detail: &impl Fn() -> String) -> bool {
-        if let Some(stored) = stored {
-            assert_eq!(stored, expected, "{}", detail());
-            assert!(
-                self.pending.is_some_and(|at| at < self.deadline),
-                "{}",
-                detail()
-            );
-            false
-        } else {
-            // Nếu cấp lại hạn sau khi mở chỗ, ca giữ giao dịch vượt cận này.
-            assert!(
-                !self.receipt_before_deadline() && self.returned < 675,
-                "{}",
-                detail()
-            );
-            true
-        }
     }
 }
 
@@ -617,10 +631,7 @@ fn check_commit_hold(
     }
     if mode == "late-receipt" {
         assert!(timed_out && wait.released.is_none(), "{}", detail());
-        if let Some(pending) = wait.pending {
-            assert!(pending >= u128::from(LATE_SLOT_MS), "{}", detail());
-            return pending < wait.deadline;
-        }
+        return wait.pending.is_some_and(|at| at < wait.deadline);
     }
     if let Some(minimum) = minimum {
         if let Some(released) = wait.released {
@@ -635,7 +646,7 @@ fn check_commit_hold(
                     "{}",
                     detail()
                 );
-                return wait.receipt_before_deadline();
+                return mode == RELEASE_SLOT.0;
             }
         } else {
             assert!(timed_out, "{}", detail());
@@ -657,7 +668,10 @@ fn b33_receipt_coverage_requires_late_transaction_before_original_deadline() {
             batch_returned: None,
         };
         let detail = || format!("late-receipt commit pending at {pending:?}");
-        assert!(wait.timed_out(None, "forced_close", &detail));
+        assert_eq!(
+            check_receipt(wait, None, "forced_close", &detail),
+            ReceiptOutcome::TimedOut
+        );
         assert_eq!(
             check_commit_hold(LATE_RECEIPT, wait, true, &detail),
             covered
@@ -689,16 +703,265 @@ fn b33_receipt_coverage_requires_durable_release_slot_receipt() {
                 "release-slot commit at {pending:?} released at {released:?}, outcome {stored:?}"
             )
         };
-        let timed_out = wait.timed_out(stored, "forced_close", &detail);
-        assert_eq!(timed_out, stored.is_none());
-        assert_eq!(
-            check_commit_hold(RELEASE_SLOT, wait, timed_out, &detail),
-            covered
-        );
+        let receipt = check_receipt(wait, stored, "forced_close", &detail);
+        let hit = match receipt {
+            ReceiptOutcome::Confirmed => check_commit_hold(RELEASE_SLOT, wait, false, &detail),
+            ReceiptOutcome::TimedOut => check_commit_hold(RELEASE_SLOT, wait, true, &detail),
+            ReceiptOutcome::Inconclusive => false,
+        };
+        assert_eq!(hit, covered);
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum ReceiptOutcome {
+    Confirmed,
+    TimedOut,
+    Inconclusive,
+}
+
+fn check_receipt(
+    wait: CommitWait,
+    stored: Option<&str>,
+    expected: &str,
+    detail: &impl Fn() -> String,
+) -> ReceiptOutcome {
+    if wait.receipt_before_deadline() {
+        assert_eq!(
+            stored,
+            Some(expected),
+            "timely receipt requires the durable outcome; {}",
+            detail()
+        );
+        assert!(
+            wait.pending.is_some_and(|at| at < wait.deadline),
+            "{}",
+            detail()
+        );
+        ReceiptOutcome::Confirmed
+    } else if stored.is_some() {
+        ReceiptOutcome::Inconclusive
+    } else {
+        // Mốc adapter luôn có; lô chưa trả tại mốc đó cũng chưa trả trước hạn.
+        // Nếu cấp lại hạn sau khi mở chỗ, ca giữ giao dịch vượt cận này.
+        assert!(wait.returned < 675, "{}", detail());
+        ReceiptOutcome::TimedOut
+    }
+}
+
+fn release_slot_fixture(batch_returned: u128, returned: u128) -> CommitWait {
+    CommitWait {
+        returned,
+        deadline: 500,
+        queue_released: Some(20),
+        pending: Some(30),
+        released: Some(40),
+        batch_returned: Some(batch_returned),
+    }
+}
+
+fn require_sample_evidence(mut exercise: impl FnMut() -> Result<bool, String>) -> bool {
+    let mut replacements = 0;
+    loop {
+        match exercise() {
+            Ok(covered) => return covered,
+            Err(detail) => {
+                assert!(
+                    replacements < MAX_SAMPLE_REPLACEMENTS,
+                    "insufficient evidence after {replacements} replacements; {detail}"
+                );
+                replacements += 1;
+                writeln!(
+                    io::stderr().lock(),
+                    "B33_SAMPLE_INCONCLUSIVE replacement={replacements}/{MAX_SAMPLE_REPLACEMENTS}; {detail}"
+                )
+                .unwrap();
+            }
+        }
+    }
+}
+
+#[test]
+fn b33_receipt_case_01_batch_before_deadline_confirms_at_adapter_boundary() {
+    let wait = release_slot_fixture(499, 500);
+    let detail = || "release-slot: batch=499 adapter=500".into();
+    assert_eq!(
+        check_receipt(wait, Some("forced_close"), "forced_close", &detail),
+        ReceiptOutcome::Confirmed
+    );
+    assert!(check_commit_hold(RELEASE_SLOT, wait, false, &detail));
+}
+
+#[test]
+fn b33_receipt_case_02_timely_batch_covers_release_slot_with_late_adapter() {
+    let wait = release_slot_fixture(499, 505);
+    let detail = || "release-slot: batch=499 adapter=505".into();
+    assert_eq!(
+        check_receipt(wait, Some("forced_close"), "forced_close", &detail),
+        ReceiptOutcome::Confirmed
+    );
+    assert!(check_commit_hold(RELEASE_SLOT, wait, false, &detail));
+}
+
+#[test]
+fn b33_receipt_case_03_durable_outcome_at_deadline_is_inconclusive() {
+    let wait = release_slot_fixture(500, 502);
+    assert_eq!(
+        check_receipt(wait, Some("forced_close"), "forced_close", &|| {
+            "release-slot: batch=500 adapter=502".into()
+        }),
+        ReceiptOutcome::Inconclusive
+    );
+}
+
+#[test]
+fn b33_receipt_case_04_no_outcome_at_deadline_requires_backfill_without_coverage() {
+    let wait = release_slot_fixture(500, 502);
+    let detail = || "release-slot: batch=500 adapter=502".into();
+    assert_eq!(
+        check_receipt(wait, None, "forced_close", &detail),
+        ReceiptOutcome::TimedOut
+    );
+    assert!(!check_commit_hold(RELEASE_SLOT, wait, true, &detail));
+}
+
+#[test]
+fn b33_receipt_case_05_both_late_without_outcome_require_backfill() {
+    let wait = release_slot_fixture(520, 521);
+    let detail = || "release-slot: batch=520 adapter=521".into();
+    assert_eq!(
+        check_receipt(wait, None, "forced_close", &detail),
+        ReceiptOutcome::TimedOut
+    );
+    assert!(!check_commit_hold(RELEASE_SLOT, wait, true, &detail));
+}
+
+#[test]
+#[should_panic(expected = "timely receipt requires the durable outcome")]
+fn b33_receipt_case_06_timely_receipt_without_durable_outcome_fails() {
+    let wait = release_slot_fixture(480, 482);
+    check_receipt(wait, None, "forced_close", &|| {
+        "release-slot: batch=480 adapter=482".into()
+    });
+}
+
+#[test]
+fn b33_receipt_case_07_late_receipt_covers_a_held_transaction() {
+    let wait = CommitWait {
+        released: None,
+        ..release_slot_fixture(520, 521)
+    };
+    let detail = || "late-receipt: pending=30 batch=520 adapter=521".into();
+    assert_eq!(
+        check_receipt(wait, None, "unknown", &detail),
+        ReceiptOutcome::TimedOut
+    );
+    assert!(check_commit_hold(LATE_RECEIPT, wait, true, &detail));
+}
+
+#[test]
+fn b33_receipt_case_08_late_receipt_without_pending_does_not_cover_sqlite() {
+    let wait = CommitWait {
+        pending: None,
+        released: None,
+        ..release_slot_fixture(520, 521)
+    };
+    let detail = || "late-receipt: no pending, batch=520 adapter=521".into();
+    assert_eq!(
+        check_receipt(wait, None, "unknown", &detail),
+        ReceiptOutcome::TimedOut
+    );
+    assert!(!check_commit_hold(LATE_RECEIPT, wait, true, &detail));
+}
+
+#[test]
+fn b33_receipt_case_09_fails_after_three_inconclusive_replacements() {
+    let mut attempts = 0;
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        require_sample_evidence(|| {
+            attempts += 1;
+            let wait = release_slot_fixture(500, 502);
+            let detail = || "release-slot: batch=500 adapter=502".into();
+            if check_receipt(wait, Some("forced_close"), "forced_close", &detail)
+                == ReceiptOutcome::Inconclusive
+            {
+                Err(detail())
+            } else {
+                Ok(false)
+            }
+        })
+    }));
+    assert_eq!(attempts, 4);
+    let error = result.unwrap_err();
+    assert!(
+        error
+            .downcast_ref::<String>()
+            .unwrap()
+            .contains("insufficient evidence")
+    );
+}
+
+#[test]
+fn b33_receipt_case_10_empty_measurement_reports_missing_data() {
+    let mut output = Vec::new();
+    assert!(!report_case_latency(&mut output, CLOSE.0, &[], true));
+    assert_eq!(
+        String::from_utf8(output).unwrap(),
+        "B33_LATENCY_MISSING mode=close: missing measurements\n"
+    );
+}
+
+#[test]
+#[should_panic(
+    expected = "outside supported runner timing (expected exit before 900 ms); close: exit_after_hide_ms=905"
+)]
+fn b33_receipt_case_11_exit_after_runner_bound_reports_timing() {
+    assert_exit_in_domain(899, &|| "close: exit_after_hide_ms=899".into());
+    assert_exit_in_domain(905, &|| "close: exit_after_hide_ms=905".into());
+}
+
+#[test]
+fn b33_receipt_accepts_a_conclusive_third_replacement() {
+    let mut attempts = 0;
+    let covered = require_sample_evidence(|| {
+        attempts += 1;
+        if attempts == 4 {
+            Ok(true)
+        } else {
+            Err("release-slot: batch=500 adapter=502".into())
+        }
+    });
+    assert!(covered);
+    assert_eq!(attempts, 4);
+}
+
+#[test]
+fn b33_receipt_accepts_timely_adapter_when_batch_has_not_reported() {
+    let wait = CommitWait {
+        batch_returned: None,
+        ..release_slot_fixture(499, 499)
+    };
+    let detail = || "release-slot: batch unobserved, adapter=499".into();
+    assert_eq!(
+        check_receipt(wait, Some("forced_close"), "forced_close", &detail),
+        ReceiptOutcome::Confirmed
+    );
+    assert!(check_commit_hold(RELEASE_SLOT, wait, false, &detail));
+}
+
 fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
+    require_sample_evidence(|| try_exercise_exit(case, timing))
+}
+
+fn assert_exit_in_domain(elapsed: u128, detail: &impl Fn() -> String) {
+    assert!(
+        elapsed < 900,
+        "outside supported runner timing (expected exit before 900 ms); {}",
+        detail()
+    );
+}
+
+fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<bool, String> {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
@@ -770,6 +1033,7 @@ fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
     };
     let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
     let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
+    assert_exit_in_domain(elapsed, &detail);
     // Dùng cận trên để việc đọc pipe chậm không làm phân bố thấp đi.
     if pipe_delay_min == 0 && elapsed >= returned && hidden_at >= earliest_hide {
         *timing = Some(ExitTiming {
@@ -780,7 +1044,6 @@ fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
         writeln!(io::stderr().lock(), "B33_TIMING_INVALID {}", detail()).unwrap();
     }
     assert!(status.success(), "child {status}; {}", detail());
-    assert!(elapsed < 900, "{}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
     let wait = CommitWait {
         returned,
@@ -790,6 +1053,14 @@ fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
         released: read_ms("commit_released_ms"),
         batch_returned: read_ms("outcome_batch_returned_ms"),
     };
+    if mode == LATE_RECEIPT.0 {
+        assert!(
+            wait.queue_released
+                .is_some_and(|at| at >= u128::from(LATE_SLOT_MS)),
+            "{}",
+            detail()
+        );
+    }
     if mode == "saturated" {
         let probe = fs::read_to_string(directory.path().join(RECORDER_TAKEN)).ok();
         assert!(
@@ -811,7 +1082,15 @@ fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
             Ok((row.get(0)?, row.get(1)?))
         })
         .unwrap();
-    let timed_out = wait.timed_out(stored.as_deref(), outcome, &detail);
+    let (timed_out, previous_outcome) =
+        match check_receipt(wait, stored.as_deref(), outcome, &detail) {
+            ReceiptOutcome::Confirmed => (false, outcome),
+            ReceiptOutcome::TimedOut => (true, "unknown"),
+            ReceiptOutcome::Inconclusive => {
+                *timing = None;
+                return Err(format!("{}; stored outcome={stored:?}", detail()));
+            }
+        };
     if mode == "saturated" {
         assert!(timed_out && wait.released.is_none(), "{}", detail());
     }
@@ -820,7 +1099,6 @@ fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
 
     let reopened = Harness::with_picker(directory.path(), Some(folder));
     assert_eq!(reopened.open_vault()["status"], "opened");
-    let previous_outcome = if timed_out { "unknown" } else { outcome };
     assert_eq!(
         reopened.call("cfg_incident_get", json!({})),
         json!({ "reloaded": 0, "previous_outcome": previous_outcome }),
@@ -851,5 +1129,5 @@ fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
             .unwrap();
         assert_eq!(backfilled.as_deref(), Some("unknown"), "{}", detail());
     }
-    covered
+    Ok(covered)
 }

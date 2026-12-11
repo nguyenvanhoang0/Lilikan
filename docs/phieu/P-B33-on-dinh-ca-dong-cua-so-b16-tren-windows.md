@@ -5,12 +5,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/tests/incident.rs` | dòng 297–347 | 297–347 | 143 |
-| 2 | `src-tauri/src/tests/incident.rs` | dòng 490–819 | 490–819 | 1.075 |
+| 2 | `src-tauri/src/tests/incident.rs` | dòng 490–819 | 490–819 | 921 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bảng ca | 44–64 | 480 |
 
@@ -94,7 +94,7 @@ Không đổi.
 
 - [x] Thêm số đo và vòng lặp 30 lần; PR nháp; chạy lại job Windows; dán số đo
 - [x] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
-- [ ] Vòng 3: phân loại mẫu theo bằng chứng bộ ghi (Bất biến 2–8, Bảng ca 1–11)
+- [x] Vòng 3: phân loại mẫu theo bằng chứng bộ ghi (Bất biến 2–8, Bảng ca 1–11)
 - [x] Ghi Bàn giao
 
 ## Nghiệm thu
@@ -115,23 +115,12 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục bước + 4/4 mục phiếu. Tra thêm quy ước Rust §3 cho chú thích nghiệm thu, phần sở hữu phiếu và mã bộ ghi cho thứ tự commit, gửi xác nhận và ghi bù.
-- **Đã xong** — Mẫu hết hạn vẫn kiểm `unknown` và ghi bù SQLite. Ca `late-receipt` phải có mẫu đã tới giao dịch trước hạn. Ca `release-slot` phải có mẫu nhả giao dịch và ghi bền được xác nhận trước hạn. Mốc kết thúc lô trong luồng ghi giúp phân biệt được xác nhận với độ trễ của điểm quan sát. Phép đo sau sửa chặn thời gian đọc pipe bằng hai mốc bắt tay và đánh dấu mẫu không dùng được.
-- **Kiểm** — `cargo test --locked -p lilikan --bin lilikan b33_receipt_coverage` đỏ 2/2 trên đường kiểm cũ và xanh 2/2 sau sửa. Ca kề kiểm 499/500 ms và xác nhận khi điểm quan sát trả về muộn. Rust, tài liệu và `pnpm` đạt cục bộ. Ca lặp Linux đạt 21/21, độ phủ `late-receipt` và `release-slot` đều 3/3. Một số đo có trễ pipe được đánh dấu và loại khỏi phân bố.
-- **Số đo trước hiệu chỉnh pipe** — Ba lượt Windows đạt 630/630 mẫu. Các ô là nhỏ nhất / trung vị / p95 / lớn nhất, đơn vị ms. [Lượt 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48763994695/job/149910907136) · [Lượt 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48763994695/job/149919951242) · [Lượt 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48763994695/job/149929235110)
-
-| Ca | Mẫu | Sau bộ ghi | Sau ẩn |
-|---|---:|---:|---:|
-| `close` | 90 | 6/13/62/216 | 13/23/250/721 |
-| `close-during-reload` | 90 | 6/12/68/260 | 12/22/178/677 |
-| `quit-after-crash` | 90 | 5/12/28/165 | 15/27/123/224 |
-| `await-receipt` | 90 | 5/12/28/309 | 28/36/152/515 |
-| `saturated` | 90 | 4/9,5/14/15 | 505/514/525/527 |
-| `release-slot` | 90 | 5/11/32/255 | 47/58/266/590 |
-| `late-receipt` | 90 | 4/10/14/100 | 505/511/519/600 |
-
-- **Còn mở** — Nghiệm thu 30 lượt của Người kiểm với `LILIKAN_TEST_B33_SAMPLES=30`. Tách phần đo sang tệp riêng ở lượt dọn được đề xuất, ngoài phạm vi phiếu lần này.
-- **Tiêu hao** — 4 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- Đã đọc 6/6 mục bước + 4/4 mục phiếu. Đọc thêm Đã chốt, Cách làm, Bất biến, Bảng ca, Phạm vi, Miền hỗ trợ, Nghiệm thu và Bàn giao của P-B33 để đối chiếu quyết định TL. Tra `duyet-pr.md` §1–7 để tự duyệt L3, mục Nhánh, commit, PR của `AGENTS.md` và `docs/AGENTS.md` để bàn giao. Đối chiếu mã adapter và bộ ghi để kiểm ý nghĩa các mốc.
+- Hai mốc trả về xác định bằng chứng đúng hạn. Nếu hết hạn và SQLite rỗng, kiểm `unknown` khi mở lại và ghi bù đúng phiên. Mẫu thiếu bằng chứng được thay tối đa ba lần rồi báo `insufficient evidence`. Chỉ mẫu đã qua kiểm kết cục và đúng đường SQLite mới cộng độ phủ.
+- Chế độ đo báo `B33_LATENCY_MISSING` và đỏ nếu một ca thiếu hết số đo. Ca thoát từ 900 ms báo mốc ngoài miền tải (MHT-04).
+- `cargo test --locked -p lilikan --bin lilikan b33_receipt_case_` đỏ 3/3 trước sửa. Ca 3 xếp sai nhánh 500/502 ms. Ca 6 thiếu chẩn đoán riêng khi đúng hạn mà SQLite rỗng. Ca 9 dừng sau một mẫu. Sau sửa, bộ `b33_receipt` đạt 15/15, đủ 11 ca và ca kề.
+- Linux đạt `quick_check.py` 6/6, kiểm SQLite, hợp đồng và ba lệnh `pnpm`. Ca lặp Linux đạt 21/21, độ phủ `release-slot` và `late-receipt` đều 3/3.
+- Người kiểm còn nghiệm thu 30 lượt Windows bằng `LILIKAN_TEST_B33_SAMPLES=30` và đo lại phân bố. [Bàn giao vòng 2 và số đo Windows trước hiệu chỉnh pipe](https://github.com/nguyenvanhoang0/Lilikan/blob/d819c8d5c4fe55bc533c8de5dc529ba3e57198b7/docs/phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md#bàn-giao)
 
 **Câu hỏi cho chủ dự án**
 
