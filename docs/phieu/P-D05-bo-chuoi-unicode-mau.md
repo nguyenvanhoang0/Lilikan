@@ -1,6 +1,6 @@
 # P-D05 · Bộ chuỗi Unicode mẫu dùng chung cho bộ thử
 
-- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** P-T03 (hàng dấu chồng và bảng ca N3 cho biết nhóm chuỗi cần có); **Mở khóa** P-C12, P-D04, và các phiếu N3, N9 về sau
 
 ## Mục lục đọc
@@ -62,16 +62,16 @@ Không migration. Tệp mẫu là dữ liệu kiểm, không vào kho tác giả
 - [x] Khung tệp và sáu nhóm
 - [x] Đáp án tính bằng chương trình
 - [x] Hàm kiểm trong `kiem_tra.py`
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đủ sáu nhóm; nhóm 1 có đủ 32 ca (8 chữ × hoa thường × NFC NFD)
-- [ ] Ca surrogate lẻ ghi bằng `vao_utf16`; hàm kiểm không ghép thành chuỗi
-- [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt, kiểm cả đáp án `nfc`, `nfd`, `utf16_don_vi`, `utf8_byte`, `cum_ky_tu`
-- [ ] Ca tiếng Việt khớp `bo_dau.py` phiên bản 1
-- [ ] Tệp không đổi dạng NFC/NFD khi mở và lưu bằng trình soạn thảo (chuỗi dùng `\uXXXX` ở chỗ phân biệt)
-- [ ] Mọi `tools/check_*.py` đạt
+- [x] Đủ sáu nhóm; nhóm 1 có đủ 32 ca (8 chữ × hoa thường × NFC NFD)
+- [x] Ca surrogate lẻ ghi bằng `vao_utf16`; hàm kiểm không ghép thành chuỗi
+- [x] `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt, kiểm cả đáp án `nfc`, `nfd`, `utf16_don_vi`, `utf8_byte`, `cum_ky_tu`
+- [x] Ca tiếng Việt khớp `bo_dau.py` phiên bản 1
+- [x] Tệp không đổi dạng NFC/NFD khi mở và lưu bằng trình soạn thảo (chuỗi dùng `\uXXXX` ở chỗ phân biệt)
+- [x] Mọi `tools/check_*.py` đạt
 
 ## Không làm
 
@@ -79,4 +79,11 @@ Không viết bộ nạp Rust hay TypeScript; không đổi `bo_dau.py` hay `bo_
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu.** Đọc thêm các mục thực hiện và nghiệm thu của P-D05, đặc tả 17 §6.8 và các quyết định ở #148, #150, #153 để đối chiếu MHT-12. Đọc khung Bàn giao, mục tự duyệt L2, quy tắc tài liệu, sổ chủ sở hữu và mẫu PR để bàn giao.
+- **Đã xong.** Commit `709e9b7` thêm 59 ca trong sáu nhóm, gồm 32 ca dấu chồng, 17 ca từ bộ bỏ dấu v1 và một ca surrogate lẻ `[89, 55296]`. Đáp án tính bằng Python và `Intl.Segmenter`. Bộ kiểm Python đối chiếu độc lập các cụm theo các quy tắc UAX #29 cần cho tập mẫu. Các ví dụ số khớp. Chuẩn hóa NFC hoặc NFD toàn tệp cho kết quả giống từng byte.
+- **Kiểm.** `quick_check.py` 7/7. SQLite 2279/0, hợp đồng 221/0, mọi `tools/check_*.py` đạt. Cargo fmt, clippy, test và pnpm check, lint, format:check đều đạt.
+- **Tự kiểm §4.** Đã đọc các quyết định trên phiếu và PR liên quan. Mười lỗi cố ý sửa trên bản sao đi qua lệnh kiểm cũ mà bị bộ thử phát hiện thiếu chẩn đoán, rồi được lệnh kiểm mới báo đúng ca và trường. Chốt kiểm tại điểm đọc tệp mẫu, dùng chung phép tính theo trường. Đã đối chiếu đủ hành vi trong phạm vi P-D05.
+- **Còn mở.** P-C12 thêm bộ nạp cho Rust và TypeScript. P-D04 dùng bộ mẫu khi tới lượt.
+- **Tiêu hao.** Một phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau và mức ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án.** Phiếu dùng `tu_choi: true` làm đáp án cho ca `vao_utf16`. Các bộ mẫu đầu vào lỗi về sau có cần dùng tên trường chung khác không?
