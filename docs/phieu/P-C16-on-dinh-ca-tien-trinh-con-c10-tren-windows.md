@@ -1,6 +1,6 @@
 # P-C16 · Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
