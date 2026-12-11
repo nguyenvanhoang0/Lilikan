@@ -36,8 +36,10 @@ Thiết kế: canvas A19 mục 3 (chốt 09/12). Dùng plugin single-instance c�
 | # | Cửa sổ cũ đang | Kết quả bắt buộc |
 |---|---|---|
 | 1 | Bình thường | Không cửa sổ mới, lần mở thứ hai thoát; cửa sổ cũ lên trước (bất biến 1, 2) |
+| 1a | A đã giữ mutex lúc khởi động, đang đăng ký cửa sổ nhận | Nếu cửa sổ nhận sẵn sàng sau 50 ms trong hạn chờ, A nhận đúng một tín hiệu từ B và B thoát. Nếu hết hạn mà A vẫn giữ quyền, B thoát. Cả hai nhánh đều có 0 lượt `setup` và 0 dòng `diag_runs` của B |
 | 2 | Ẩn xuống thanh tác vụ, trước đó phóng to | Khôi phục phóng to, lên trước |
 | 3 | Đang qua cổng kết phiên | A đã báo nhận đóng ở giây 0, B đến ở giây 2 khi phản hồi IPC lưu `session_end` còn bị giữ. A lên trước. Nếu WebView im lặng đến qua giây 5, có 0 hộp sự cố mới và trang vẫn giữ lượt đóng. Nhả phản hồi ở giây 5 hoặc giây 6 thì A hoàn tất lượt đóng và cả hai tiến trình đều thoát |
+| 3a | B hết hạn phản hồi ở 3.000 ms, yêu cầu hiện hộp đang chờ | ACK đóng đến ở 3.001 ms vô hiệu hóa yêu cầu lúc presenter xử lý nó ở 3.002 ms. Có 0 hộp mới. Phản hồi lưu về thì lượt đóng hoàn tất. Ca đối chứng cùng thứ tự nhưng ACK chưa đến lúc presenter xử lý có đúng 1 hộp mới |
 | 4 | Kẹt (giữ trả lời của giao diện) | A nhận B ở 0 ms, C ở 200 ms. Kể cả khi tác vụ của C chạy trước tác vụ của B, ở B+2.999 ms có 0 yêu cầu hộp và ở B+3.000 ms có đúng 1. Đợi thêm giữ trang; Mở lại giao diện tải lại trang và giữ bộ đếm sập của P-B16. Sau khi đáp hộp, lượt mới có thể bắt đầu hạn riêng |
 | 5 | Không có tiến trình cũ, kho bị chương trình khác giữ | `vault.locked`, câu mới |
 | 6 | Bình thường; hai lần mở thêm cách nhau 200 ms | A xử lý đủ hai tín hiệu rồi về trạng thái rảnh, vẫn một cửa sổ và không hộp nào |
@@ -75,6 +77,8 @@ Ca 4 giữ lần mở thứ hai qua tiến trình thật và điểm ngắt ph�
 
 Sau duyệt vòng 1, ghi hạn tại điểm nhận tín hiệu. Khi adapter đã nhận `close-acknowledged` và chưa hoàn tất hoặc hủy lượt đóng đó, lần mở thêm chỉ chuyển focus. Kiểm lại lượt đóng ngay trước khi hiện hộp và trước khi tải lại trang. Lần mở mới sau khi hủy đóng có thể bắt đầu ca 4. Sập WebView thật vẫn theo P-B16. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7608231268)
 
+Sau duyệt vòng 2, ACK đóng và thời điểm bắt đầu hiện hộp native được xử lý trên cùng luồng điều phối. Bắt đầu hiện hộp phải trả quyền điều khiển cho vòng lặp và yêu cầu đang chờ có thể bị vô hiệu hóa. Ca chồng lấn lúc đăng ký cửa sổ nhận thuộc miền hỗ trợ và có hạn chờ hữu hạn. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7608938071)
+
 ## Tiến độ
 
 - [x] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
@@ -94,9 +98,9 @@ Không mở nhiều cửa sổ cho cùng một kho (bước 10, khung phụ).
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm bất biến, Bảng ca, phạm vi và Bàn giao của phiếu, khung Bàn giao, mục tự duyệt L3 và mã nguồn plugin 2.4.5 để đối chiếu góp ý vòng 1 và điểm đăng ký cửa sổ nhận.
-- **Đã xong** `0fa39b9`. C1 giữ hạn khi nhận B, dù tác vụ C chạy trước. C2 giữ callback trả lời IPC `session_end`, kiểm hai thời điểm nhả và lượt đóng đã nhận được ưu tiên cả khi hạn hay lựa chọn tải lại đã xếp hàng. Ca 6 đợi đủ hai tác vụ native. Có ca quan sát Windows với mutex đã tạo và cửa sổ nhận chưa đăng ký.
-- **Kiểm** Ca đỏ C1 chạy bằng `rustc --edition=2024 --test /workspace/scratch/pb17-c1-red.rs` rồi chạy tệp thử. Mã cũ lấy hạn B+3.200 ms. Ca đỏ C2 chạy `node /workspace/scratch/pb17-c2-replay.mjs`. Mã cũ đã nhận phản hồi IPC dù marker chờ đóng còn. Replay C2 và Rust P-B17 mới đạt trên Linux. Các lệnh kiểm đầy đủ Linux, SQLite, hợp đồng, `check_*.py` và app đạt. Kết quả Windows nằm trên PR.
-- **Còn mở** Người kiểm Windows từ lối tắt và với hộp thoại thật. Phân mức chồng lấn lúc plugin đăng ký cửa sổ nhận theo kết quả tái hiện trong CI. Cập nhật dòng ngoài miền của P-C10 khi P-B17 gộp.
-- **Tiêu hao** 4 phiên làm mã. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Xem bằng chứng chồng lấn lúc đăng ký cửa sổ nhận để phân mức và quyết định phạm vi xử lý.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm bất biến, Bảng ca, phạm vi, miền hỗ trợ và Bàn giao của phiếu để chốt ca 1a và 3a. Đọc quy tắc phạm vi bản sửa, RFD 0.16.1 và plugin single-instance 2.4.5 để xác định điểm gọi native và điểm chờ đăng ký.
+- **Đã xong** Rebase lên `9727331` và ghi hai ô Bảng ca theo quyết định vòng 2. C1 và C2 của vòng 1 đã đóng qua duyệt trên `5d46a2e`.
+- **Kiểm** Ca đỏ 3a dùng `rustc --edition=2024 -A dead_code --test /workspace/scratch/pb17-round2-presenter-red.rs -o /workspace/scratch/pb17-round2-presenter-red` rồi chạy tệp thử với `--test-threads=1`. Replay dùng mã gọi presenter và xử lý ACK hiện tại, giữ ngay sau kiểm tra quyền hiện hộp. Ca có ACK ghi 1 lần gọi thay vì 0. Ca đối chứng ghi đúng 1. Ca 1a dùng bằng chứng Windows trên `5d46a2e` về B vào `setup` trước khi cửa sổ nhận đăng ký. Kiểm Linux, SQLite, hợp đồng, các `check_*.py` và app đạt. Rust đạt 429 ca sau khi chạy lại vì ca P-C10 hết hạn. [Log Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48704221023/job/149711164618)
+- **Còn mở** Hai lỗi Chặn của vòng 2 và hai ca Người kiểm Windows. Với hướng sửa trong plugin single-instance, PR TL là phụ thuộc phải gộp trước của P-B17. Cập nhật dòng ngoài miền của P-C10 khi P-B17 gộp.
+- **Tiêu hao** 5 phiên làm mã. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Chốt presenter Windows cho phép bắt đầu hiện hộp ngay trên luồng điều phối ACK và trả quyền điều khiển cho vòng lặp. RFD Windows hiện chỉ có lời gọi modal hoặc giao lời gọi đó cho worker riêng. Đồng thời chốt PR TL bổ sung cơ chế đợi cửa sổ nhận có hạn vào single-instance 2.4.5; API hiện tại chỉ có callback sau khi tìm được cửa sổ. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7608938071)
