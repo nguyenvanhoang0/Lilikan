@@ -67,6 +67,8 @@ Không đổi.
 - [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1) (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
+**Ghi chú TL (11/12 14:40, sau khi gộp).** Mục tiêu "ổn định trên Linux và Windows" chưa đạt: trên `main`, ca mới đỏ hai lần trên Ubuntu (`9727331` ở `delayTurns=0`, `91893d9` ở `delayTurns=5`) với `Condition not met after 200 turns: () => saveCalls().length >= 2`. Việc sửa lần hai là [P-B32](P-B32-on-dinh-ca-3-and-5-lan-hai.md). Phiếu này giữ `xong` vì phần mã đã gộp; không mở lại.
+
 ## Không làm
 
 Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advance`. Không thêm `setTimeout` thật. Không sửa ca Playwright. Không đổi workflow CI. Không nâng `turns` để che lỗi.

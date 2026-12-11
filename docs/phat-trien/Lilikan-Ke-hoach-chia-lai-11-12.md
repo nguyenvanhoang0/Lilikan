@@ -41,6 +41,7 @@ Quy tắc ở [phien-code.md](../quy-trinh/phien-code.md) §1 và [duyet-pr.md](
 - **#128 (P-B23)**: G5 sửa vị trí nút ở màn chưa vào vỏ (`.frame:not(.aligned) .bar { flex: 1 }`) kèm ca đo vị trí nút Đóng; mã chờ G2 duyệt.
 - Hàng nút Chương kiểu Cột lệch canvas (Nên sửa) dồn vào phiếu dọn dẹp, không sửa ở đây.
 - Phần việc UI của C2 trong kế hoạch này (sửa B20, B23) bỏ; C2 chỉ giữ việc cần canvas và duyệt nợ hình.
+- **Bám cấu trúc thiết kế** (chủ dự án, 11/12 14:40): mọi AI nhận việc UI theo khung tạm, kể cả G4 sửa #116 và G5 sửa #128, dựng cấu trúc giống bản sao thiết kế nhất có thể; quy tắc ở [phien-code.md](../quy-trinh/phien-code.md) §1.
 - Phiếu UI/UX mới (B21, B22, và sau đó): có dòng "Khung tạm" thì tài khoản GPT nhận; việc nào cần canvas hiện hành mới giữ cho Claude.
 
 Phiếu nháp gộp và `san_sang` thì tài khoản rảnh nhận ngay, không chờ cuối tuần: A15 do G4 làm, C11 do G3 làm (hai người viết nháp làm phiếu của nhau), duyệt mã chéo tương ứng (G2 duyệt A15, C2 hoặc G5 duyệt C11 theo hạn mức).
@@ -102,3 +103,15 @@ Nếu phải cắt, bỏ theo thứ tự: B25 (hoàn thiện editor), D04, 7F, b
 3. Sửa quyền ứng dụng Claude trên repo cho tài khoản điều phối (403 khi tạo, gộp PR và bình luận); đóng PR lạc #117.
 4. Giữ hoặc đổi 7 quyết định mặc định (có hiệu lực từ 11/12 nếu không đổi).
 5. Người kiểm Windows P-B16 và P-B17 (tắt WebView2 Manager giữa lúc gõ, Alt+F4 khi treo, hộp sự cố thật).
+
+## Phiếu ổn định CI (11/12 14:40)
+
+CI `main` đỏ 3 trên 4 lần chạy sau khi P-B30 gộp. Ba phiếu mới, đều `san_sang`, hạng Thường, bằng chứng trước, sửa sau; chưa phân cho tài khoản nào (chủ dự án chọn).
+
+| Phiếu | Ca | Ghi chú |
+|---|---|---|
+| [P-B32](../phieu/P-B32-on-dinh-ca-3-and-5-lan-hai.md) | `P-B19 3 and 5` đỏ trên Ubuntu | Ưu tiên: chặn mọi PR chạm job Giao diện |
+| [P-B33](../phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) | `b16_native_close_…saturated` đỏ trên Windows | Nghi chờ 100 ms cố định thay cho điều kiện |
+| [P-C16](../phieu/P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Hai ca tiến trình con của P-C10 đỏ trên Windows | Nghi trần 10 giây quá hẹp |
+
+Ba phiếu độc lập nhau, làm song song được; không chen vào PR đang mở của P-B17, P-B20, P-B23.
