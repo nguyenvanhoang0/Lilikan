@@ -21,7 +21,7 @@ python3 tools/check_phieu_doc.py --print <mã-phiếu>    # phần đặc tả c
 python3 tools/check_phieu_doc.py --gate <bước> <mã-phiếu> [số PR]   # mã thoát 2 là DỪNG
 ```
 
-Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần có trước, dòng Cần chốt, có mục lục, dấu hiệu UI/UX) và in các lệnh `gh` cho phần nằm trên GitHub. Chạy ở đúng chỗ: bước `bat-dau` trên `main` mới nhất; các bước của PR (`tiep-tuc`, `duyet-1`, `duyet-2`, `sua-gop-y`) trên nhánh của PR, vì trạng thái `dang_lam`, `cho_duyet` được đổi trong PR; `dong-phieu` trên `main` sau khi gộp.
+Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần có trước, dòng Cần chốt, có mục lục, dấu hiệu UI/UX) và in các lệnh `gh` cho phần nằm trên GitHub. Chạy ở đúng chỗ: bước `bat-dau` trên `main` mới nhất; các bước của PR (`tiep-tuc`, `duyet-ke-hoach`, `duyet-1`, `duyet-2`, `sua-gop-y`) trên nhánh của PR (`gh pr checkout <số PR>` rồi chạy lệnh), vì trạng thái `dang_lam`, `cho_duyet` được đổi trong PR, còn `main` vẫn ghi `san_sang` (làm rõ 11/12 sau P-A21: lượt duyệt kế hoạch chạy cổng trên `main` bị DỪNG oan); `dong-phieu` trên `main` sau khi gộp.
 
 | Bước | Trong repo | Trên GitHub, tự xác nhận |
 |---|---|---|

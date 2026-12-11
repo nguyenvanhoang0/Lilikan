@@ -249,6 +249,8 @@ GATE_STATUS = {
     "sua-loi": ["xong"],
     "dong-phieu": ["cho_duyet"],
 }
+# Các bước của PR: trạng thái của phiếu nằm ở nhánh PR, nên cổng phải chạy trên nhánh đó.
+PR_BRANCH_STEPS = {"tiep-tuc", "duyet-ke-hoach", "duyet-1", "duyet-2", "sua-gop-y"}
 GATE_REMOTE = {
     "tiep-tuc": ["Có PR nháp hoặc nhánh lam/{id}-… của phiên trước: gh pr list --head lam/{id} --state open --json number,isDraft"],
     "duyet-ke-hoach": [
@@ -372,7 +374,11 @@ def gate(step: str, code: str, pr: str) -> int:
     status = status_of(text)
     allowed = GATE_STATUS.get(step)
     if allowed and status not in allowed:
-        stops.append(f"trạng thái {code} là `{status}`, bước {step} cần `{' hoặc '.join(allowed)}`")
+        message = f"trạng thái {code} là `{status}`, bước {step} cần `{' hoặc '.join(allowed)}`"
+        if step in PR_BRANCH_STEPS:
+            # Trạng thái dang_lam, cho_duyet được đổi trong PR; trên main phiếu vẫn là san_sang.
+            message += f" (bước này chạy trên nhánh của PR, không phải main: gh pr checkout <số PR>, rồi chạy lại)"
+        stops.append(message)
     elif allowed:
         passed.append(f"trạng thái `{status}`")
     if step == "bat-dau":
