@@ -55,6 +55,17 @@ export function nodeClock(t) {
   };
 }
 
+export async function waitFor(condition, { turns = 200 } = {}) {
+  // Nhường lượt cho IPC mà không tiến đồng hồ giả.
+  for (let turn = 0; turn < turns; turn += 1) {
+    if (condition()) return;
+    await new Promise(setImmediate);
+  }
+  if (!condition()) {
+    throw new Error(`Condition not met after ${turns} turns: ${condition}`);
+  }
+}
+
 export async function freezePageClock(page) {
   const start = new Date("2026-01-01T00:00:00Z");
   await page.clock.install({ time: start });

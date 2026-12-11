@@ -5,13 +5,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B30`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B30`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/tests/support/sample-ipc.js` | toàn tệp | 1–62 | 216 |
-| 2 | `app/tests/support/test-sample-ipc.js` | dòng 55–94 | 55–94 | 157 |
-| 3 | `app/tests/support/test-sample-ipc.js` | dòng 121–157 | 121–157 | 142 |
+| 1 | `app/tests/support/sample-ipc.js` | toàn tệp | 1–73 | 272 |
+| 2 | `app/tests/support/test-sample-ipc.js` | dòng 60–106 | 60–106 | 151 |
+| 3 | `app/tests/support/test-sample-ipc.js` | dòng 156–199 | 156–199 | 191 |
 | 4 | `docs/phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md` | Bảng ca | 29–41 | 183 |
 | 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 
@@ -48,9 +48,9 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Ca đỏ trước: thêm tham số `delayTurns`, chạy ca `3 and 5` với `delayTurns` = 5 trên helper cũ, thấy đúng lỗi `resend` không xác định (dòng 133)
-- [ ] Thêm `waitFor` và thay các chỗ chờ một lượt trong ca
-- [ ] Chạy ca 20 lần liền trên Linux, cả hai biến thể 0 và 5 lượt
+- [x] Ca đỏ trước: thêm tham số `delayTurns`, chạy ca `3 and 5` với `delayTurns` = 5 trên helper cũ, thấy đúng lỗi `resend` không xác định (dòng 133)
+- [x] Thêm `waitFor` và thay các chỗ chờ một lượt trong ca
+- [x] Chạy ca 20 lần liền trên Linux, cả hai biến thể 0 và 5 lượt
 - [ ] Ghi Bàn giao, mở PR; chờ chủ dự án chạy lại job Windows
 
 ## Nghiệm thu
@@ -62,8 +62,8 @@ Không đổi.
 | 3 | `waitFor` với điều kiện không bao giờ đúng | Ném lỗi nêu điều kiện sau `turns` lượt, không treo |
 | 4 | Ca 1–2, 4, 6 của P-B19 | Vẫn xanh, không đổi |
 
-- [ ] Ca 1 đỏ trên mã cũ, đã ghi lỗi vào Bàn giao
-- [ ] `node --test` (cwd `app/`) đạt 20 lần liền trên Linux
+- [x] Ca 1 đỏ trên mã cũ, đã ghi lỗi vào Bàn giao
+- [x] `node --test` (cwd `app/`) đạt 20 lần liền trên Linux
 - [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
@@ -76,7 +76,7 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 (Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
 - Đã đọc: N/N (phần đọc thêm và lý do)
 - Đã xong: kết quả quan sát được, commit cuối
-- Kiểm: lệnh và kết quả rút gọn; ca Người kiểm còn chờ
+- Kiểm: trên helper cũ với `delayTurns=5`, ca đỏ tại `assert.equal(resend.done, false)` với `TypeError: Cannot read properties of undefined (reading 'done')` (dòng 133 trên `main`, dòng 145 khi thêm mô phỏng trễ).
 - Còn mở: mã việc, phiếu kế
 - Tiêu hao: % hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất
 
