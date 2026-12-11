@@ -60,10 +60,10 @@ Không.
 
 ## Tiến độ
 
-- [ ] Bất biến
-- [ ] Bảng ca có cột IME và hàng dấu chồng
-- [ ] Dòng MHT
-- [ ] Câu hỏi NFC khi dán ở Bàn giao
+- [x] Bất biến
+- [x] Bảng ca có cột IME và hàng dấu chồng
+- [x] Dòng MHT
+- [x] Câu hỏi NFC khi dán ở Bàn giao
 - [ ] Chạy bộ kiểm; ghi Bàn giao
 
 ## Nghiệm thu
@@ -80,4 +80,7 @@ Không viết mã, bộ thử hay bộ chuỗi mẫu (P-D05); không đổi quy 
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án**.)
+**Câu hỏi cho chủ dự án**
+
+1. Khi dán `e\u0302\u0301X`, giữ nguyên 6 byte hay đưa về NFC còn 4 byte? Mặc định là giữ nguyên byte, phù hợp P-A04. Cả hai phương án trả cùng kết quả tìm; offset scalar của `X` trong đoạn gốc là 3 nếu giữ byte và 1 nếu dán thành NFC. Nếu chọn NFC, chỉ chuẩn hóa lúc dán mới và vẫn thử hiển thị đầu vào NFD ở ca 6 P-B31 qua một Doc giữ NFD, vì lượt dán khi đó chỉ kiểm đường chuyển sang NFC.
+2. Chủ dự án có chốt hai đề xuất cho đầu vào chưa có quy định chi tiết ở §6.8 không? Khi đóng hoặc đổi tab, chờ Telex/VNI chốt hay hủy, rồi ghi bền phần đã chốt. Khi dán gặp `Cc` ngoài tab và xuống dòng hợp lệ, từ chối cả lượt để giữ bản trước nhập.

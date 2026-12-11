@@ -473,6 +473,44 @@ TG-10 giữ `count_rule_version` cho từng kết quả. **Ký tự** là cụm 
 
 Gộp việc theo bộ tiêu thụ, đích và ngữ cảnh. Ưu tiên vùng đang dùng khi Studio đã sẵn sàng. Dừng ở biên lô. Công bố khi đầu nguồn và cấu hình liên quan còn khớp. Khi thay đổi nguồn hoặc quy tắc, đánh dấu phần bị ảnh hưởng. Tác vụ có thể lặp an toàn. Cần xử lý đọc việc của từng mô-đun. Lệnh sửa hoặc xác nhận đi qua bên sở hữu. Kết quả quan sát cũ còn mở trong lịch sử khi phù hợp.
 
+<a id="unicode-va-tieng-viet"></a>
+
+### 6.8. Văn bản Unicode và tiếng Việt: bất biến và bảng ca
+
+Áp dụng cho nhóm ca biên N3 trong miền v0. Các vị trí tính từ 0. Vùng `[đầu, cuối)` gồm biên đầu và loại biên cuối. Trong các ví dụ, `\uXXXX` chỉ điểm mã tương ứng, hoặc đơn vị UTF-16 ở ca surrogate lẻ.
+
+#### Bất biến
+
+| Quy tắc | Đầu vào → kết quả |
+| --- | --- |
+| **Bản văn gốc.** Lưu và mở lại giữ từng byte UTF-8 của các trường chữ đã được editor chốt. NFC là dạng tổ hợp chuẩn tắc có dựng sẵn khi có thể. NFD là dạng phân rã chuẩn tắc. Hai dạng tương đương vẫn là hai chuỗi gốc khác nhau (P-A04). | Lưu và mở `ếX` → 4 byte gốc. Lưu và mở `e\u0302\u0301X` → 6 byte gốc. |
+| **Khóa tìm.** Với FTS5, `body` giữ dấu bằng NFC. `body_folded` dùng `bo_dau.py` phiên bản 1 trên cả nguồn và truy vấn theo thứ tự tách NFD, bỏ dấu kết hợp loại `Mn`, đổi đ/Đ thành d/D, chuyển chữ thường rồi đưa về NFC. Truy vấn có dấu tra `body`, truy vấn không dấu tra `body_folded`. TT-12 kiểm cùng ID đích và neo gốc khi đổi NFC ↔ NFD của truy vấn. | Kho có một đoạn `e\u0302\u0301X` → 1 kết quả cho mỗi truy vấn `ếX`, `e\u0302\u0301X` và `ex`, 0 kết quả cho `ềX`. Cả ba kết quả trúng đều mở đúng đoạn 6 byte. |
+| **Vị trí và ánh xạ.** Offset trong editor/ProseMirror đếm đơn vị mã UTF-16 trong chữ, có thể là hai đơn vị cho một điểm mã. Khi ghi neo, quy đổi sang số giá trị Unicode scalar của đoạn gốc (§6.1). Một scalar là một điểm mã hợp lệ ngoài dải surrogate. Biên byte từ bộ tách token SQLite/FTS5 tính trên UTF-8 của chính chuỗi mà nó đọc. Tô sáng và thay phải ánh xạ về đoạn và revision gốc. Neo đã ghim luôn đọc revision đã ghi. | Trong `e\u0302\u0301X`, `X` có vùng scalar và UTF-16 `[3,4)`, vùng byte gốc `[5,6)`. Trong khóa NFC, `X` ở vị trí scalar 1 và byte 3. Thay `X` thành `Y` → `e\u0302\u0301Y`, vẫn 6 byte. |
+| **Cụm ký tự.** Đếm ký tự và xác định biên con trỏ/xóa theo cụm ký tự mở rộng của UAX #29, tức đơn vị ký tự người dùng thấy. Tính khoảng trắng trong dòng, gồm NBSP U+00A0, NNBSP U+202F và khoảng trắng dạng chữ số U+2007. Bỏ dấu xuống dòng khỏi số ký tự. ZWJ U+200D nối các phần của emoji ghép. | `e\u0302\u0301👩‍💻\u00A0X` → 19 byte UTF-8, 8 scalar, 10 đơn vị UTF-16 và 4 cụm. `X` bắt đầu tại byte 18, scalar 7, đơn vị UTF-16 thứ 9 và cụm thứ 3, tính từ 0. |
+| **Biên tìm cụm.** Một cụm tìm chính xác phải nằm trong một đoạn. Ghép các đoạn chữ liền nhau trong cùng đoạn theo thứ tự gốc ngay cả khi đổi nhãn định dạng (ví dụ chuyển từ thường sang đậm). Biên định dạng tự nó không chèn dấu cách. | Một đoạn `ế ` + **X** → 1 kết quả cho `ế X`. Hai đoạn riêng `ế` và `X` → 0 kết quả. Một đoạn `ế` + **X** → 1 kết quả cho `ếX`, 0 kết quả cho `ế X`. |
+| **Đầu vào lỗi.** Surrogate lẻ là đơn vị UTF-16 cao hoặc thấp thiếu nửa cặp. Từ chối toàn bộ lượt nhập có surrogate lẻ hoặc ký tự điều khiển loại `Cc`, trước khi thay đổi bản văn. Cho phép tab U+0009 trong chữ. LF, CRLF và CR của văn bản thuần khi dán tạo ranh giới đoạn. Giữ ZWJ và dấu định hướng hợp lệ theo ED-03. Dữ liệu Unicode sai tới lệnh ghi được xử lý theo quy tắc `input.invalid` của P-A04. | Trên bản `X` dài 1 byte, dán `Y\uD800` hoặc `Y\u0000` → bản vẫn là `X`, thêm 0 ký tự. Dán `A\u0009B\u000D\u000AC` vào bản rỗng → 2 đoạn, đoạn đầu còn tab. |
+| **Dán.** Sau khi tách cấu trúc và lọc định dạng Clipboard theo ED-03, giữ nguyên byte UTF-8 của phần chữ được nhận. Giữ dấu tổ hợp, khoảng trắng không ngắt và ZWJ. **Cần chốt** có đổi phần chữ được dán sang NFC hay không. Mặc định của bảng ca là giữ nguyên byte. | Dán `e\u0302\u0301X` vào đoạn rỗng → bản văn có 6 byte, khóa có dấu `ếX` có 4 byte. |
+| **Đang soạn IME.** IME là bộ gõ theo tổ hợp. Chữ tạm trong vùng soạn chưa là thay đổi đã chốt. Yêu cầu lưu chụp bản đã chốt tại lúc lưu. Yêu cầu đóng hoặc đổi tab chờ kết thúc tổ hợp, ghi bền mọi phần đã chốt rồi mới rời Doc. Khi bộ gõ chốt, nhận đúng một lần. Khi bộ gõ hủy, bỏ phần tạm. | Bản đã chốt là `X `, đang soạn chữ tạm `e`. Lưu lúc này → `X ` (2 byte). Yêu cầu đóng hoặc đổi tab rồi chốt `ế` → lưu `X ế` (5 byte) trước khi rời. Nếu bộ gõ hủy → lưu `X ` (2 byte) trước khi rời. |
+
+Tham chiếu [P-A04](../phieu/P-A04-vong-ghi-ban-van.md#miền-hỗ-trợ), [bộ bỏ dấu phiên bản 1](../phat-trien/sqlite/bo_dau.py), [TT-12](Lilikan-05-Chi-so-su-dung-va-hieu-nang.md), [ED-03 và ED-04](Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md), [UAX #29](https://www.unicode.org/reports/tr29/) và [P-B04](../phieu/P-B04-editor-toi-thieu.md#bàn-giao).
+
+#### Bảng ca
+
+Mỗi cột thử trên một Doc riêng. Nạp mẫu qua lượt nhập đã chốt trừ hai cột cuối. Cột surrogate thử dán `Y\uD800` vào bản đã lưu `X`. Cột IME bắt đầu từ bản đã lưu `X `, sau đó chạy riêng với Telex và VNI trên Windows để đưa `e` vào vùng soạn tạm. Riêng ca đóng và đổi tab, đưa yêu cầu vào khi còn chữ tạm, kiểm Doc vẫn mở rồi mới cho bộ gõ chốt `ế`. Ca lưu, đóng và đổi tab so byte ở lần mở lại. Ca tìm đọc bản đã lưu sau khi chỉ mục bắt kịp revision đó. Ca neo chọn `X` trên bản gốc rồi đọc lại vùng scalar đã lưu, riêng cột IME thử đặt neo vào chữ tạm.
+
+| Thao tác | NFC `ếX` | NFD `e\u0302\u0301X` | Hỗn hợp `ấe\u0302\u0301X` | ZWJ `👩‍💻X` | Khoảng trắng không ngắt `ế\u00A0X\u202FY\u2007Z` | Surrogate lẻ | Đang soạn IME |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lưu | Giữ 4 byte gốc. | Giữ 6 byte gốc. | Giữ 9 byte gốc. | Giữ 12 byte gốc. | Giữ 14 byte gốc. | Bản mở lại là `X`. | Bản mở lại là `X ` (2 byte). |
+| Đóng | Bản mở lại giữ 4 byte. | Bản mở lại giữ 6 byte. | Bản mở lại giữ 9 byte. | Bản mở lại giữ 12 byte. | Bản mở lại giữ 14 byte. | Bản mở lại là `X`. | Đóng sau khi ghi bền `X ế` (5 byte). |
+| Đổi tab | Tab cũ mở lại giữ 4 byte. | Tab cũ mở lại giữ 6 byte. | Tab cũ mở lại giữ 9 byte. | Tab cũ mở lại giữ 12 byte. | Tab cũ mở lại giữ 14 byte. | Tab cũ mở lại là `X`. | Đổi tab sau khi ghi bền `X ế` (5 byte) của tab cũ. |
+| Tìm | `e\u0302\u0301X` trả 1 kết quả. | `ếX` trả 1 kết quả. | `ấếX` trả 1 kết quả. | `X` trả 1 kết quả. | Cụm `ế X Y Z` trả 1 kết quả. | `Y` trả 0 kết quả. | `e` trả 0 kết quả. |
+| Đếm ký tự | 2 cụm. | 2 cụm. | 3 cụm. | 2 cụm. | 7 cụm. | 1 cụm. | 2 cụm đã chốt. |
+| Neo | Vùng `X` là `[1,2)`. | Vùng `X` là `[3,4)`. | Vùng `X` là `[4,5)`. | Vùng `X` là `[3,4)`. | Vùng `X` là `[2,3)`. | Vùng `X` vẫn là `[0,1)`. | Không tạo neo cho `e` tạm. |
+| Hiển thị | `ếX` đọc đúng. | `e\u0302\u0301X` đọc như `ếX`. | Đọc đúng `ấếX`. | `👩‍💻` hiển thị liền thành một emoji. | Cả ba khoảng trắng giữ liên kết giữa hai ký tự kề. | Chỉ hiện `X`. | Thấy `e` trong vùng soạn của bộ gõ. |
+| Hiển thị dấu chồng trên WebView2 Windows | ấ ầ ắ ằ ế ề ố ồ và Ấ Ầ Ắ Ằ Ế Ề Ố Ồ dạng NFC, dấu nằm trên chữ theo ca 6 P-B31. | Cùng 16 chữ dạng NFD, dấu nằm trên chữ theo ca 6 P-B31. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. | Ngoài đầu vào hàng này. |
+
+Hàng dấu chồng dùng bộ chuỗi mẫu [P-D05](../phieu/P-D05-bo-chuoi-unicode-mau.md). Hàng này dẫn tới **Gõ trực tiếp và dán dạng NFD trên WebView2 Windows** (ca 6 P-B31, chờ người kiểm) và **Đo bề rộng NFC và NFD, 16 chữ và câu mẫu** (ca 3 P-B31). [Nghiệm thu P-B31](../phieu/P-B31-phong-chu-viet-dau-chong.md#nghiệm-thu)
+
 ## 7. Bộ tệp sao lưu và nhập lại
 
 ### 7.1. Các phạm vi và gói trao đổi
