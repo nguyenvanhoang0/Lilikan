@@ -1,6 +1,6 @@
 # P-T01 · PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** Claude (claude-opus-5-5)
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** cho_duyet · **Nhận** Claude (claude-opus-5-5)
 - **Cần có trước** —; **Mở khóa** P-A15, P-A16, P-A17, P-A18, P-A19, P-C11, P-C12, P-C13, P-C14, P-D03, P-D04 và các phiếu khung mô-đun (G5)
 
 ## Mục lục đọc
@@ -57,20 +57,20 @@ Không migration. Khoảng số migration chỉ là bảng quy ước; phiếu s
 
 ## Tiến độ
 
-- [ ] Bảng nhu cầu trong mô tả PR
-- [ ] Mã, tham số (hai tệp `.toml` của `sqlite/`)
-- [ ] Lỗi, lệnh, khóa chữ
-- [ ] Khoảng số migration
-- [ ] Sinh lại kiểu TS và chạy bộ kiểm
-- [ ] Ghi Bàn giao
+- [x] Bảng nhu cầu trong mô tả PR
+- [x] Mã, tham số (hai tệp `.toml` của `sqlite/`)
+- [x] Lỗi, lệnh, khóa chữ
+- [x] Khoảng số migration
+- [x] Sinh lại kiểu TS và chạy bộ kiểm
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi mục mới có ít nhất một phiếu dùng ghi ở mô tả PR; không có mục thừa
-- [ ] Không mục cũ nào đổi giá trị (`git diff` chỉ có dòng thêm trong bốn tệp `.toml`)
-- [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py` và `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt
-- [ ] `cargo test` đạt và kiểu TS sinh ra đã commit
-- [ ] Mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
+- [x] Mỗi mục mới có ít nhất một phiếu dùng ghi ở mô tả PR; không có mục thừa
+- [x] Không mục cũ nào đổi giá trị (`git diff` chỉ có dòng thêm trong bốn tệp `.toml`)
+- [x] `python3 docs/phat-trien/sqlite/kiem_tra.py` và `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt
+- [x] `cargo test` đạt và kiểu TS sinh ra đã commit
+- [x] Mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
 
 ## Không làm
 
@@ -78,4 +78,17 @@ Không viết phiếu A15…D04 (phiếu của chúng viết riêng); không đ�
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu. Ngoài mục lục: tệp đích (đoạn quanh chỗ thêm); 17 §7.1, §7.3, §7.4 (căn cứ số và mã); dòng phiếu A15–D04 ở Trạng thái điều phối (phiếu dùng chưa có tệp); A06-Q3 (`job_kind`, `format_code`); 10 Trạng thái hiển thị; chữ ở bản sao thiết kế A0, A1, F7, P10; `migration.rs` (khóa sổ `(owner, seq)`); `error-messages.test.js`.
+- **Đã xong** Bảng nhu cầu ở mô tả PR. Danh mục `[n1.package]` (định dạng xuất, trạng thái sao lưu, quyết định nhập); hai tham số `goi.*`; ba mã lỗi; năm lệnh; sáu khóa chữ; bảng khoảng số migration ở README DDL.
+- **Kiểm** `cargo fmt/clippy/test`, `kiem_tra.py` (1880), `kiem_hop_dong.py` (221), mọi `tools/check_*.py`, `test_generated_*`, `pnpm check/lint/format:check`, `error-messages.test.js` đạt. Bốn tệp `.toml` chỉ có dòng thêm.
+- **Còn mở** Sửa ngoài phạm vi: `common/error.rs` thêm ba dòng vào `ERROR_CODES` (bộ thử `matches_loi_toml` buộc khớp `loi.toml`); `--fix` cập nhật dòng mục lục của P-D05.
+- **Tiêu hao** % hạn mức 5 giờ: không đo được trong phiên. 1 phiên, ngữ cảnh cao nhất khoảng 130k.
+
+**Câu hỏi cho chủ dự án**
+
+1. Cần chốt nơi ghi khoảng số: chọn bảng ở `sqlite/README.md`, vì `so_chu_so_huu.toml` sinh lại bằng `kiem_tra.py --tao-so` nên mục thêm tay sẽ mất.
+2. `conflict.identity` (17 §7.4 bước 3) đã bỏ: bộ thử buộc mỗi mã có câu, thiết kế chưa có câu. Chốt câu, hay A18 coi xung đột định danh là một dòng xem trước?
+3. C14 "kho lần trước": `local_settings` nằm trong `workspace.sqlite3` của từng kho nên không giữ được đường dẫn kho kế tiếp; sổ đăng ký kho (MHT-05, `open_seq`) đã có. Đề xuất C14 đọc sổ, không thêm mã.
+4. A17 dựng lại SQLite trống từ bộ tệp: tự chạy trong `vault_open` hay cần lệnh riêng? Chưa thêm lệnh.
+5. Chưa thêm số không có trong đặc tả: hạn chờ việc nền, giới hạn giải nén ZIP. Tên thư mục mô-đun trong gói (`records/modules/<tên>`): 17 §7.2 ví dụ `ideas`, `wiki`, `timeline`, khác mã mô-đun; chưa đặt. Chưa có lệnh hủy việc nền.
+6. Chữ cần đối chiếu canvas: ba câu lỗi viết từ đoạn ở F7, A1, quyết định 11/12; `backup.state.up_to_date` chưa thêm vì 10 ghi "Đã sao lưu đến mốc…" còn A1 ghi "Sao lưu hôm nay 11:44".
