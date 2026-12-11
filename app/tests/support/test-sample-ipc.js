@@ -185,7 +185,10 @@ async function checkResend(t, delayTurns) {
         })),
         held: ipc.held(),
         savedCount: saved.length,
-        timerEvents,
+        timerEvents: timerEvents.map(({ source, ...event }) => ({
+          ...event,
+          source: source?.stack?.split("\n")[3]?.trim(),
+        })),
       }),
   };
   ipc.hold("edDocSave", 1);

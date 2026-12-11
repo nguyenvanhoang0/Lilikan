@@ -60,12 +60,23 @@ function traceTimeouts(t, events) {
       ...args,
     );
     ids.set(timer, id);
-    events.push({ event: "schedule", id, at: Date.now(), delay });
+    events.push({
+      event: "schedule",
+      id,
+      at: Date.now(),
+      delay,
+      source: new Error(),
+    });
     return timer;
   });
   t.mock.method(globalThis, "clearTimeout", (timer) => {
-    const id = ids.get(timer);
-    if (id !== undefined) events.push({ event: "cancel", id, at: Date.now() });
+    events.push({
+      event: "cancel",
+      id: ids.get(timer) ?? null,
+      at: Date.now(),
+      queuePosition: timer?.priorityQueuePosition,
+      source: new Error(),
+    });
     return cancel(timer);
   });
 }
