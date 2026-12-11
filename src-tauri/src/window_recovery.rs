@@ -33,6 +33,8 @@ mod windows;
 pub(crate) use activation::ActivationControl;
 #[cfg(windows)]
 pub(crate) use activation::activate_existing;
+#[cfg(all(test, windows))]
+pub(crate) use windows::simulate_renderer_failure;
 
 const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";

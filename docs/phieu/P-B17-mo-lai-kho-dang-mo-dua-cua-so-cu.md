@@ -38,7 +38,7 @@ Thiết kế: canvas A19 mục 3 (chốt 09/12). Dùng plugin single-instance c�
 | 1 | Bình thường | Không cửa sổ mới, lần mở thứ hai thoát; cửa sổ cũ lên trước (bất biến 1, 2) |
 | 2 | Ẩn xuống thanh tác vụ, trước đó phóng to | Khôi phục phóng to, lên trước |
 | 3 | Đang qua cổng kết phiên | Lên trước; việc đóng không bị hủy, đóng xong không còn tiến trình |
-| 4 | Kẹt (giữ trả lời của giao diện) | 2.999 ms chưa có hộp; 3.000 ms hộp "đang mở nhưng không phản hồi"; Mở lại giao diện không tăng bộ đếm sập của P-B16 |
+| 4 | Kẹt (giữ trả lời của giao diện) | 2.999 ms chưa yêu cầu hộp; 3.000 ms yêu cầu một hộp. Đợi thêm giữ trang; Mở lại giao diện tải lại trang và giữ bộ đếm sập của P-B16. Lượt mở đến trong lúc chờ dùng chung hạn của lượt đầu |
 | 5 | Không có tiến trình cũ, kho bị chương trình khác giữ | `vault.locked`, câu mới |
 | 6 | Bình thường; hai lần mở thứ hai cách nhau 200 ms | Vẫn một cửa sổ; không hộp nào |
 
@@ -69,6 +69,10 @@ Không ghi bảng.
 - Cửa sổ cũ kẹt: bất biến 4, hạn `[cua_so] hoi_giao_dien_toi_da` = 3.000 ms, nút mặc định Đợi thêm vì Mở lại giao diện làm mất phần chưa lưu.
 - Màn 4b "Kho đang bị giữ" vẽ ở [P-B22](P-B22-man-chua-mo-kho-theo-a19.md); phiếu này chỉ sửa câu báo.
 
+### Quyết định áp dụng từ 11/12
+
+Ca 4 giữ lần mở thứ hai qua tiến trình thật và điểm ngắt phản hồi WebView. CI thay hàm hiện hộp thoại để chọn Đợi thêm và Mở lại giao diện qua callback của adapter. Người kiểm bấm hộp thoại thật trên Windows. Lượt mở thứ ba đến khi đang chờ dùng chung hạn của lượt đầu và một hộp. [Kế hoạch 10–14/12](../phat-trien/Lilikan-Ke-hoach-10-14-12.md#quyết-định-áp-dụng-mặc-định)
+
 ## Tiến độ
 
 - [x] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
@@ -78,6 +82,7 @@ Không ghi bảng.
 ## Nghiệm thu
 
 - [ ] **Người kiểm:** trên Windows mở Lilikan, rồi mở lần nữa từ lối tắt: cửa sổ cũ lên trước, không có cửa sổ thứ hai, `diagnostics.sqlite3` không có lần chạy mới chỉ có `first_window` (chờ người kiểm)
+- [ ] **Người kiểm, ca 4:** khi WebView kẹt, mở Lilikan lần nữa. Kiểm hộp thoại thật, Đợi thêm là nút mặc định, Đợi thêm giữ trang và Mở lại giao diện tải lại trang.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm

@@ -85,6 +85,11 @@ fn failed<R: Runtime>(app: &AppHandle<R>, failure: Failure) {
     recover_webview(app, matches!(failure, Failure::Browser), perform);
 }
 
+#[cfg(test)]
+pub(crate) fn simulate_renderer_failure<R: Runtime>(app: &AppHandle<R>) {
+    failed(app, Failure::Renderer);
+}
+
 fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
     match action {
         Action::Reload(_) | Action::Recreate(_) => {

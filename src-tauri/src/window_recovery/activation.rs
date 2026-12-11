@@ -170,11 +170,19 @@ mod desktop {
             (!state.exiting && state.activation.expire(probe.id, now)).then_some(state.reloaded)
         });
         if let Some(count) = count {
-            let app = app.clone();
-            windows::show_unresponsive(move |reload| {
-                let handle = app.clone();
-                let _ = app.run_on_main_thread(move || dismiss(&handle, probe.id, count, reload));
-            });
+            let handle = app.clone();
+            let on_choice = move |reload| {
+                let app = handle.clone();
+                let _ = handle.run_on_main_thread(move || dismiss(&app, probe.id, count, reload));
+            };
+            #[cfg(test)]
+            if let Some(control) = app.try_state::<ActivationControl>()
+                && let Some(show_dialog) = &control.show_dialog
+            {
+                show_dialog(Box::new(on_choice));
+                return true;
+            }
+            windows::show_unresponsive(on_choice);
             return true;
         }
         false
@@ -203,11 +211,18 @@ mod desktop {
     }
 
     #[cfg(test)]
+    type DialogReply = Box<dyn FnOnce(bool) + Send>;
+
+    #[cfg(test)]
+    type ShowDialog = Box<dyn Fn(DialogReply) + Send + Sync>;
+
+    #[cfg(test)]
     #[derive(Default)]
     pub(crate) struct ActivationControl {
         manual_timer: bool,
         timer: std::sync::Mutex<Option<Probe>>,
         focus: std::sync::Mutex<Option<FocusOutcome>>,
+        show_dialog: Option<ShowDialog>,
     }
 
     #[cfg(test)]
@@ -217,6 +232,14 @@ mod desktop {
                 manual_timer,
                 ..Self::default()
             }
+        }
+
+        pub(crate) fn with_dialog(
+            mut self,
+            show_dialog: impl Fn(DialogReply) + Send + Sync + 'static,
+        ) -> Self {
+            self.show_dialog = Some(Box::new(show_dialog));
+            self
         }
 
         pub(crate) fn focus(&self) -> Option<FocusOutcome> {

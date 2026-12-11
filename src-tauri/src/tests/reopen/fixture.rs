@@ -97,10 +97,27 @@ fn b17_desktop_child() {
                 .fullscreen(a && mode == "foreground")
                 .build()?;
             fs::write(&stage, "WebView built").unwrap();
-            app.manage(ActivationControl::new(matches!(
-                mode.as_str(),
-                "unresponsive" | "quick"
-            )));
+            let mut activation =
+                ActivationControl::new(matches!(mode.as_str(), "unresponsive" | "quick"));
+            if mode == "unresponsive" {
+                let dialog_flags = flags.clone();
+                activation = activation.with_dialog(move |reply| {
+                    let flags = dialog_flags.clone();
+                    let shown = flags.join("incident-open");
+                    assert!(!shown.exists(), "only one incident dialog can be open");
+                    fs::write(&shown, []).unwrap();
+                    thread::spawn(move || {
+                        let mut reload = false;
+                        wait_for("the test answers the incident dialog", || {
+                            reload = fs::remove_file(flags.join("choose-reload")).is_ok();
+                            reload || fs::remove_file(flags.join("choose-wait")).is_ok()
+                        });
+                        fs::remove_file(shown).unwrap();
+                        reply(reload);
+                    });
+                });
+            }
+            app.manage(activation);
             setup_desktop(
                 app,
                 directory,
@@ -133,6 +150,9 @@ fn b17_desktop_child() {
                                 fs::write(prepared.join("maximized-bounds"), bounds(&prepare))
                                     .unwrap();
                                 prepare.minimize().unwrap();
+                            }
+                            if mode == "unresponsive" {
+                                window_recovery::simulate_renderer_failure(prepare.app_handle());
                             }
                             if let Some(cover) = cover_for_setup {
                                 cover.show().unwrap();
