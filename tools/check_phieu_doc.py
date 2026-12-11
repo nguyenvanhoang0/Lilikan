@@ -406,7 +406,7 @@ def gate(step: str, code: str, pr: str) -> int:
         if not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
             if "**Khung tạm.**" in text:
                 # Chế độ khung tạm (phien-code.md §1, quyết định 11/12): tài khoản nào cũng nhận.
-                notes.append("phiếu UI/UX có dòng Khung tạm (phien-code.md §1): tài khoản nào cũng nhận; dựng từ bản sao docs/thiet-ke, nghiệm thu bằng ca đo hình học, ghi phần hình vào nợ hình")
+                notes.append("phiếu UI/UX có dòng Khung tạm (phien-code.md §1): tài khoản nào cũng nhận; dựng từ bản sao docs/thiet-ke, nghiệm thu bằng ca đo hình học, ghi phần hình vào nợ hình; dựng cấu trúc giống bản sao thiết kế nhất có thể, ghi chỗ lệch vào Bàn giao")
             else:
                 notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
         if "Cơ chế" in marks:
