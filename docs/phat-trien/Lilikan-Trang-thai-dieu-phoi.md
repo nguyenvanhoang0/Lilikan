@@ -15,6 +15,7 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 - **10–14/12:** chạy theo [Kế hoạch 10–14/12](Lilikan-Ke-hoach-10-14-12.md): GPT viết phiếu nháp và làm, Claude C2 làm canvas, Claude C1 chỉ chốt và gộp đến thứ Hai.
 - **11/12:** G1 hết hạn, việc chia lại ở [Kế hoạch chia lại 11–14/12](Lilikan-Ke-hoach-chia-lai-11-12.md) (thay mục Phân việc của kế hoạch 10–14/12). Thêm [P-B30](../phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) sửa ca `P-B19 3 and 5` chập chờn trên Windows; P-B17 chuyển G5.
 - **11/12 09:17:** chỉ còn một tài khoản Claude hoạt động; chủ dự án đồng ý chế độ **khung tạm** cho việc UI ([phien-code.md](../quy-trinh/phien-code.md) §1, [nợ hình](Lilikan-No-hinh.md)). #116 do G4 sửa, #128 do G5 sửa, duyệt hình dồn theo lô.
+- **11/12 10:55:** chủ dự án báo lỗi chữ Việt tách dấu (ấ ầ ắ ằ ế ề ố ồ) trên Windows; nguyên nhân là phông Source Serif 4 chưa đóng gói. Mở [P-B31](../phieu/P-B31-phong-chu-viet-dau-chong.md) (`san_sang`, khung tạm); thêm hàng hiển thị dấu chồng vào bảng ca N3 (xem kế hoạch chia lại).
 - **Đợt 2 (bước 5–6, tới ứng viên beta)**: kế hoạch chốt 09/12, chia bốn chặng; phiếu chưa viết ghi "dự kiến" (mã có thể đổi khi viết). Hạ tầng thử P-A14, P-B19 đã xong. Tài khoản Claude (mở được canvas) có hạn mức, nên mỗi chặng chỉ 1–2 phiếu UI/UX; phiếu UI/UX chỉ làm phần hình, nối dây và duyệt mã do tài khoản khác ([phieu-viec.md](../quy-trinh/phieu-viec.md), Phiếu UI/UX).
 
 | Chặng | Tài khoản khác (Cơ chế, lõi, adapter, mẫu) | Tài khoản Claude (UI/UX, phần hình) |
