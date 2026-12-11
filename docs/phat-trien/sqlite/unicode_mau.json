@@ -662,6 +662,17 @@
    "cum_ky_tu": 1
   },
   {
+   "ma": "zwj_laptop",
+   "nhom": "emoji",
+   "mo_ta": "N3 ZWJ",
+   "vao": "\ud83d\udc69\u200d\ud83d\udcbbX",
+   "nfc": "\ud83d\udc69\u200d\ud83d\udcbbX",
+   "nfd": "\ud83d\udc69\u200d\ud83d\udcbbX",
+   "utf16_don_vi": 6,
+   "utf8_byte": 12,
+   "cum_ky_tu": 2
+  },
+  {
    "ma": "ngoai_bmp_chu_a",
    "nhom": "ngoai_bmp",
    "mo_ta": "Ch\u1eef A vi\u1ebft tay to\u00e1n h\u1ecdc, U+1D49C.",

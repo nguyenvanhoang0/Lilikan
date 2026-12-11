@@ -346,7 +346,7 @@ def check_unicode_samples(results):
             extend = '\u0300' <= char <= '\u036f'
             joiner = char == '\u200d'
             regional = '\U0001f1e6' <= char <= '\U0001f1ff'
-            pictograph = char in '👨👩👧'
+            pictograph = char in '👨👩👧💻'
             ordinary = (' ' <= char <= '~' or '\u4e00' <= char <= '\u9fff'
                         or char in '\u00a0đĐ\u2007\u202fﬁ𝒜'
                         or ('\u0370' <= char <= '\u03ff' and unicodedata.category(char).startswith('L')))
@@ -391,6 +391,8 @@ def check_unicode_samples(results):
                  'Unicode fixture version')
 
     seen = set()
+    seen_groups = set()
+    stacked_inputs = {}
     text_fields = {'vao', 'nfc', 'nfd', 'utf8_byte', 'utf16_don_vi', 'cum_ky_tu', 'bo_dau', 'giu_dau'}
     for case in cases:
         code = case.get('ma') if isinstance(case, dict) else None
@@ -399,6 +401,11 @@ def check_unicode_samples(results):
             continue
         seen.add(code)
         label = f'Unicode {code}'
+        group = case.get('nhom')
+        if isinstance(group, str):
+            seen_groups.add(group)
+        if group == 'dau_chong':
+            stacked_inputs[code] = case.get('vao')
         if 'vao_utf16' in case:
             # Xét các đơn vị số trực tiếp để dữ liệu lỗi không đi qua đường xử lý chuỗi.
             units = case['vao_utf16']
@@ -428,13 +435,29 @@ def check_unicode_samples(results):
         except ValueError as error:
             results.kiem(False, f'{label}.cum_ky_tu', str(error))
             continue
-        if (case.get('nhom') in ('dau_chong', 'chu_thuong_dung', 'trang_khong_ngat')
+        if (group in ('dau_chong', 'chu_thuong_dung', 'trang_khong_ngat')
                 or 'bo_dau' in case or 'giu_dau' in case):
             actual.update(bo_dau=bo_dau.bo_dau(text), giu_dau=bo_dau.giu_dau(text))
         for field, value in actual.items():
             saved = case.get(field)
             results.kiem(type(saved) is type(value) and saved == value, f'{label}.{field}',
                          f'calculated {value!a}, stored {saved!a}')
+
+    required_groups = {'dau_chong', 'chu_thuong_dung', 'emoji', 'ngoai_bmp', 'trang_khong_ngat', 'bien'}
+    missing_groups = required_groups - seen_groups
+    results.kiem(not missing_groups, 'Unicode required groups', ', '.join(sorted(missing_groups)))
+
+    # So chuỗi gốc theo mã ca để giữ đủ từng cặp NFC/NFD của cùng một chữ.
+    expected_stacked = {
+        f'chong_{form.lower()}_{ord(letter):04x}': unicodedata.normalize(form, letter + 'X')
+        for letter in 'ấầắằếềốồẤẦẮẰẾỀỐỒ'
+        for form in ('NFC', 'NFD')
+    }
+    mismatched_codes = (expected_stacked.keys() ^ stacked_inputs.keys()) | {
+        code for code in expected_stacked.keys() & stacked_inputs.keys()
+        if stacked_inputs[code] != expected_stacked[code]
+    }
+    results.kiem(not mismatched_codes, 'Unicode stacked accent inputs', ', '.join(sorted(mismatched_codes)))
 
 
 def dem(con):
