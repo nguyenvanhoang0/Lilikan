@@ -21,7 +21,7 @@ python3 tools/check_phieu_doc.py --print <mã-phiếu>    # phần đặc tả c
 python3 tools/check_phieu_doc.py --gate <bước> <mã-phiếu> [số PR]   # mã thoát 2 là DỪNG
 ```
 
-Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần có trước, dòng Cần chốt, có mục lục, dấu hiệu UI/UX) và in các lệnh `gh` cho phần nằm trên GitHub. Chạy ở đúng chỗ: bước `bat-dau` trên `main` mới nhất; các bước của PR (`tiep-tuc`, `duyet-1`, `duyet-2`, `sua-gop-y`) trên nhánh của PR, vì trạng thái `dang_lam`, `cho_duyet` được đổi trong PR; `dong-phieu` trên `main` sau khi gộp.
+Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần có trước, dòng Cần chốt, có mục lục, dấu hiệu UI/UX) và in các lệnh `gh` cho phần nằm trên GitHub. Chạy ở đúng chỗ: bước `bat-dau` trên `main` mới nhất; các bước của PR (`tiep-tuc`, `duyet-ke-hoach`, `duyet-1`, `duyet-2`, `sua-gop-y`) trên nhánh của PR (`gh pr checkout <số PR>` rồi chạy lệnh), vì trạng thái `dang_lam`, `cho_duyet` được đổi trong PR, còn `main` vẫn ghi `san_sang` (làm rõ 11/12 sau P-A21: lượt duyệt kế hoạch chạy cổng trên `main` bị DỪNG oan). **Mọi bước của PR bắt đầu bằng kiểm đúng PR**: số PR trong prompt hay lời giao có thể sai (11/12: prompt P-A21 ghi #148, PR TL đã tạo phiếu, thay vì #155 của người làm); công cụ in sẵn lệnh `gh pr view <số PR> --json number,title,headRefName,state,author`, tên nhánh và tiêu đề phải có mã phiếu, lệch thì DỪNG; `dong-phieu` trên `main` sau khi gộp.
 
 | Bước | Trong repo | Trên GitHub, tự xác nhận |
 |---|---|---|
@@ -89,7 +89,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 106–111 | 213 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 108–113 | 213 |
 | 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 34–47 | 293 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
 
@@ -97,7 +97,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 6.600 chữ.**
+**14 mục · khoảng 6.700 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -109,23 +109,23 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | 6 | `docs/quy-trinh/duyet-pr.md` | 4b. Quy ước mã | 34–39 | 55 |
 | 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 40–46 | 230 |
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 47–51 | 40 |
-| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 52–165 | 2.323 |
-| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 166–202 | 622 |
+| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 52–167 | 2.470 |
+| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 168–204 | 622 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 97–99 | 44 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
-| 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 53–86 | 410 |
-| 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 87–99 | 75 |
+| 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
+| 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
 
 ## duyet-2 · Duyệt vòng 2 trở đi
 
-**4 mục · khoảng 5.000 chữ.**
+**4 mục · khoảng 5.100 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 52–165 | 2.323 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 52–167 | 2.470 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
-| 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 53–86 | 410 |
-| 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 87–99 | 75 |
+| 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
+| 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
 
 ## sua-gop-y · Sửa theo góp ý
 
@@ -179,11 +179,11 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 18–73 | 508 |
-| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 139–152 | 250 |
-| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 153–160 | 213 |
-| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 99–119 | 659 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 120–129 | 227 |
-| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 130–138 | 133 |
-| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 74–98 | 320 |
+| 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 22–77 | 508 |
+| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 143–156 | 250 |
+| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 157–164 | 213 |
+| 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 103–123 | 659 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 124–133 | 227 |
+| 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 134–142 | 133 |
+| 7 | `docs/quy-trinh/phieu-viec.md` | Hạng phiếu | 78–102 | 320 |
 | 8 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |
