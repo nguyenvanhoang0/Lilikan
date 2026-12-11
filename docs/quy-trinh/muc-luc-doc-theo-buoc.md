@@ -89,7 +89,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 105–110 | 213 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | Phiếu Cơ chế và PR của TL | 106–111 | 213 |
 | 2 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 34–47 | 293 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
 
@@ -97,20 +97,20 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## duyet-1 · Duyệt chéo vòng 1
 
-**14 mục · khoảng 6.500 chữ.**
+**14 mục · khoảng 6.600 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 272 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–13 | 61 |
-| 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 14–19 | 54 |
-| 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 20–26 | 80 |
-| 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 27–32 | 58 |
-| 6 | `docs/quy-trinh/duyet-pr.md` | 4b. Quy ước mã | 33–38 | 55 |
-| 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 39–45 | 230 |
-| 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 46–50 | 40 |
-| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–164 | 2.323 |
-| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 165–201 | 622 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–14 | 166 |
+| 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 15–20 | 54 |
+| 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 21–27 | 80 |
+| 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 28–33 | 58 |
+| 6 | `docs/quy-trinh/duyet-pr.md` | 4b. Quy ước mã | 34–39 | 55 |
+| 7 | `docs/quy-trinh/duyet-pr.md` | 5. Hành vi | 40–46 | 230 |
+| 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 47–51 | 40 |
+| 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 52–165 | 2.323 |
+| 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 166–202 | 622 |
 | 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 97–99 | 44 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 53–86 | 410 |
@@ -122,7 +122,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 51–164 | 2.323 |
+| 1 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 52–165 | 2.323 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
 | 3 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 53–86 | 410 |
 | 4 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 87–99 | 75 |
