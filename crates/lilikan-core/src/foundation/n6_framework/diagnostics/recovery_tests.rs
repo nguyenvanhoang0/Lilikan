@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
+use crossbeam_channel::{Receiver, unbounded};
 use rusqlite::{Connection, OpenFlags};
 
 use super::tests::{TempDir, database, recorder};
@@ -44,6 +45,28 @@ fn opened_runs(directory: &Path, writing: bool) -> rusqlite::Result<i64> {
     conn.query_row(sql, [], |row| row.get(0))
 }
 
+fn committed_batches() -> (impl FnMut(RecorderCheckpoint), Receiver<()>) {
+    let (sender, receiver) = unbounded();
+    let observe = move |checkpoint| {
+        // Chỉ đọc SQLite sau điểm này để đầu đọc của bộ thử không tranh khóa lúc mở kho.
+        if matches!(checkpoint, RecorderCheckpoint::BeforeReceive) {
+            let _ = sender.send(());
+        }
+    };
+    (observe, receiver)
+}
+
+fn wait_for_commit(committed: &Receiver<()>, recorder: &Recorder, stage: &str) {
+    let start = Instant::now();
+    committed.recv_timeout(STAGE_TIMEOUT).unwrap_or_else(|error| {
+        panic!(
+            "diagnostics recorder did not reach its checkpoint: stage={stage} waited_ms={} missing={} error={error}",
+            start.elapsed().as_millis(),
+            recorder.has_missing_observations(),
+        );
+    });
+}
+
 #[test]
 #[ignore = "entry point for the subprocess in the recovery tests"]
 fn recorder_child() {
@@ -64,15 +87,18 @@ fn recorder_child() {
     }
     let writing = stage == "writing";
     let before = opened_runs(&directory, writing).unwrap_or(0);
-    let recorder = Recorder::start(
+    let (observe, committed) = committed_batches();
+    let recorder = Recorder::start_with_checkpoints(
         &directory,
         Instant::now(),
         true,
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::new(8).unwrap(),
+        observe,
     )
     .unwrap();
+    wait_for_commit(&committed, &recorder, &stage);
     if writing {
         assert!(
             recorder
@@ -85,17 +111,13 @@ fn recorder_child() {
                 .unwrap()
                 .accepted
         );
+        wait_for_commit(&committed, &recorder, &stage);
     }
-    wait_for(STAGE_TIMEOUT, || {
-        (opened_runs(&directory, writing).ok()? > before).then_some(())
-    })
-    .unwrap_or_else(|waited| {
-        panic!(
-            "child database stage timed out: stage={stage} waited_ms={} before={before} diag_runs={:?}",
-            waited.as_millis(),
-            opened_runs(&directory, writing),
-        );
-    });
+    let after = opened_runs(&directory, writing).unwrap();
+    assert!(
+        after > before,
+        "diagnostics run did not become visible: stage={stage} before={before} after={after}"
+    );
     // Nhánh mở kho giữ phản hồi qua stdin. Bộ ghi đã commit dòng phiên trước khi kho sẵn sàng.
     let reached = if stage == "backfill" {
         "opened"
@@ -319,12 +341,18 @@ fn reopening_keeps_clean_outcome() {
 fn closing_run_replaces_its_own_backfilled_outcome() {
     // Nghiệm thu P-C10: hồi quy cho kết cục của chính phiên A khi hai tiến trình chồng lấn.
     let dir = TempDir::new();
-    let first = recorder(&dir.0);
-    wait_for(STAGE_TIMEOUT, || {
-        (opened_runs(&dir.0, false).ok()? == 1).then_some(())
-    })
-    .expect("initial diagnostics run did not become visible");
-    let original = runs(&dir).pop().unwrap();
+    let (observe, committed) = committed_batches();
+    let first = Recorder::open(
+        &dir.0,
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::new(8).unwrap(),
+        observe,
+    );
+    wait_for_commit(&committed, &first, "parent opening");
+    let [original] = runs(&dir).try_into().expect("expected one diagnostics run");
     assert_eq!(original.1, None);
 
     let reached = interrupt(&dir, "opening", || {
