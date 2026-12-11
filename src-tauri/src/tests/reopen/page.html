@@ -27,6 +27,8 @@
   }
   const op = () => crypto.randomUUID();
   const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
+  const holdsActivation = ["unresponsive", "closing", "presenter-order", "presenter-visible"].includes(window.testMode);
+  const preparesClose = ["closing", "presenter-order", "presenter-visible"].includes(window.testMode);
   sessionStorage.setItem("b17-page", String(page));
   let sessionEnd = null;
   window.addEventListener("unhandledrejection", ({ reason }) => {
@@ -36,7 +38,7 @@
   await listen("lilikan://window-activation", async ({ payload }) => {
     await mark("activation");
     if (payload === null) return;
-    if (window.testMode === "unresponsive" || window.testMode === "closing") {
+    if (holdsActivation) {
       await mark(`activation-page-${page}`);
     } else {
       await emit("lilikan://window-activation-acknowledged", payload);
@@ -57,7 +59,7 @@
   });
   const { reloaded } = await call("cfg_incident_get", {});
   await mark(`page-${page}-reloaded-${reloaded}`);
-  if (opened?.status === "opened" && window.testMode === "closing") {
+  if (opened?.status === "opened" && preparesClose) {
     const { story_id } = await call("lib_story_create", { op_id: op() });
     const { context_id } = await call("lib_story_get", { story_id });
     const { doc_id } = await call("lib_chapter_create", {

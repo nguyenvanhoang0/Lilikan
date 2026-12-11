@@ -97,7 +97,7 @@ fn b17_desktop_child() {
             let forwarded = flags.clone();
             let mut activation = ActivationControl::new(matches!(
                 mode.as_str(),
-                "unresponsive" | "quick" | "closing"
+                "unresponsive" | "quick" | "closing" | "presenter-order" | "presenter-visible"
             ))
             .with_forwarded(move |receipt| {
                 fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
@@ -119,7 +119,27 @@ fn b17_desktop_child() {
                     }
                 });
             }
-            if matches!(mode.as_str(), "unresponsive" | "closing") {
+            if mode == "presenter-order" {
+                let gate = flags.clone();
+                let processed = flags.clone();
+                activation = activation.with_deferred_dialog(
+                    move |post| {
+                        let gate = gate.clone();
+                        fs::write(gate.join("presentation-held"), []).unwrap();
+                        thread::spawn(move || {
+                            wait_for("release the queued presentation", || {
+                                gate.join("release-presentation").is_file()
+                            });
+                            post();
+                        });
+                    },
+                    move || fs::write(processed.join("presentation-processed"), []).unwrap(),
+                );
+            }
+            if matches!(
+                mode.as_str(),
+                "unresponsive" | "closing" | "presenter-order"
+            ) {
                 let dialog_flags = flags.clone();
                 activation = activation.with_dialog(move |reply| {
                     let flags = dialog_flags.clone();
@@ -185,6 +205,30 @@ fn b17_desktop_child() {
                         })
                         .unwrap();
                     loop {
+                        if fs::remove_file(flags.join("close-for-test")).is_ok() {
+                            window.close().unwrap();
+                        }
+                        if flags.join("verify-close-ack").is_file()
+                            && ActivationControl::close_acknowledged(&handle)
+                        {
+                            fs::rename(
+                                flags.join("verify-close-ack"),
+                                flags.join("close-acknowledged-native"),
+                            )
+                            .unwrap();
+                        }
+                        if fs::remove_file(flags.join("inspect-unresponsive")).is_ok() {
+                            let flags = flags.clone();
+                            handle
+                                .run_on_main_thread(move || {
+                                    fs::write(
+                                        flags.join("unresponsive-visible"),
+                                        window_recovery::unresponsive_visible().to_string(),
+                                    )
+                                    .unwrap();
+                                })
+                                .unwrap();
+                        }
                         if fs::remove_file(flags.join("check-window")).is_ok() {
                             let window = window.clone();
                             let flags = flags.clone();
