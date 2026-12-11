@@ -5,14 +5,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi viết kế hoạch, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B34`; không mở cả tệp. Đọc đủ 5/5 mục trước khi viết kế hoạch, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | Bất biến | 24–34 | 483 |
 | 2 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | Bảng ca | 35–53 | 639 |
-| 3 | `src-tauri/src/window_recovery/activation.rs` | dòng 140–215 | 140–215 | 258 |
-| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 270–320 | 270–320 | 138 |
+| 3 | `src-tauri/src/window_recovery/activation.rs` | dòng 172–275 | 172–275 | 332 |
+| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 304–378 | 304–378 | 216 |
 | 5 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 
 ## Mục tiêu
@@ -48,7 +48,7 @@ Mỗi ô từ 5a đến 5g có ca đỏ trên mã của P-B17 trước khi sửa
 
 ## Phạm vi sửa
 
-`src-tauri/src/window_recovery/` (`activation.rs`, `windows.rs`, và `window_recovery.rs` nếu cần), `src-tauri/src/tests/` cho ca fixture dựng lại cửa sổ. Không chạm `app/`, hợp đồng, SQL.
+`src-tauri/src/window_recovery/` (`activation.rs`, `windows.rs`, và `src-tauri/src/window_recovery.rs` nếu cần), `src-tauri/src/tests/` cho ca fixture dựng lại cửa sổ. Chủ dự án cho phép sửa `app/src/app/window-activation.ts` để gửi định danh vòng đời trong READY nội bộ. Không chạm hợp đồng lệnh, SQL.
 
 ## Hợp đồng
 
