@@ -66,7 +66,7 @@ Không đổi.
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch trên PR nháp): bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô của Bảng ca
-- [ ] Ca đỏ 5a–5g trên mã của P-B17
+- [x] Ca đỏ 5a–5g trên mã của P-B17
 - [ ] Mốc "cửa sổ chính có thể dùng" dùng chung cho khởi động và dựng lại; ca đạt
 - [ ] Bàn giao
 

@@ -87,6 +87,8 @@ struct Lifecycle {
     #[cfg(any(test, windows))]
     activation: activation::Activation,
     #[cfg(windows)]
+    activation_generation: u32,
+    #[cfg(windows)]
     activation_ready: bool,
 }
 
@@ -127,6 +129,7 @@ impl Lifecycle {
     #[cfg(any(test, windows))]
     fn can_probe_on_activation(&self) -> bool {
         !self.exiting
+            && (self.webview.replacing || !self.webview.keep_alive())
             && !self.close.is_some_and(|attempt| {
                 matches!(
                     attempt.phase,

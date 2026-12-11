@@ -261,7 +261,13 @@ fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
                 recreate(app);
             }
         }
-        Action::Dialog => show_dialog(app),
+        Action::Dialog => {
+            if let Ok(mut state) = app.state::<WindowRecovery>().lifecycle.lock() {
+                state.activation.clear();
+            }
+            cancel_unresponsive();
+            show_dialog(app);
+        }
     }
 }
 
@@ -296,6 +302,18 @@ pub(super) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
 }
 
 fn recreate<R: Runtime>(app: &AppHandle<R>) {
+    let generation = {
+        let recovery = app.state::<WindowRecovery>();
+        let Ok(mut state) = recovery.lifecycle.lock() else {
+            return;
+        };
+        // READY của trang cũ, kể cả đã xếp hàng ở Rust, không áp dụng cho cửa sổ mới.
+        state.activation_generation = state.activation_generation.wrapping_add(1);
+        state.activation_ready = false;
+        state.activation.detach_window();
+        state.activation_generation
+    };
+    cancel_unresponsive();
     // Tauri phải chờ WebView2 dựng controller. Khởi tạo từ luồng ngoài để luồng UI
     // còn xử lý sự kiện đóng và các thông điệp của WebView2 trong lúc chờ.
     let app = app.clone();
@@ -315,7 +333,15 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
             .iter()
             .find(|window| window.label == MAIN_WINDOW)
             .and_then(|config| WebviewWindowBuilder::from_config(&app, config).ok())
-            .and_then(|builder| builder.visible(false).build().ok());
+            .and_then(|builder| {
+                builder
+                    .visible(false)
+                    .initialization_script(format!(
+                        "globalThis.__LILIKAN_ACTIVATION_GENERATION__ = {generation};"
+                    ))
+                    .build()
+                    .ok()
+            });
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             let running = handle
@@ -332,6 +358,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                 }
                 listen_to(&window);
                 let _ = window.show();
+                resume_activation(&handle);
                 #[cfg(test)]
                 if let Some(control) = handle.try_state::<ReplacementControl>() {
                     (control.installed)();

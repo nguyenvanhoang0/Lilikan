@@ -9,7 +9,7 @@ use std::{
     time::Duration,
 };
 
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 use super::fixture::{expect_secondary_exit, launch, started, wait_for};
 use crate::window_recovery::{self, ActivationControl, ReplacementControl};
@@ -125,6 +125,13 @@ pub(super) fn serve(app: &AppHandle, data: PathBuf) {
                             window
                                 .unwrap()
                                 .eval("globalThis.releaseActivationReady()")
+                                .unwrap();
+                            String::new()
+                        }
+                        "late-old-ready" => {
+                            // Mô phỏng IPC của trang đầu chỉ đến adapter sau khi đã cài cửa sổ thay.
+                            handle
+                                .emit("lilikan://window-activation-ready", 0_u32)
                                 .unwrap();
                             String::new()
                         }
@@ -385,6 +392,10 @@ fn b34_5f_old_ready_cannot_unlock_a_ping_to_the_replacement() {
         "processing old READY must not ping the replacement"
     );
     assert!(!data.join("a-activation-ack-held").exists());
+    fs::remove_file(data.join("ready-processed")).unwrap();
+    request(data, "late-old-ready");
+    await_mark(data, "ready-processed");
+    assert_eq!(observe(data).pings, 0);
     request(data, "ready");
     await_mark(data, "a-activation-ack-held");
     assert_eq!(observe(data).pings, 1);

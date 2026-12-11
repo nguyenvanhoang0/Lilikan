@@ -28,6 +28,7 @@
   const op = () => crypto.randomUUID();
   const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
   const mode = window.testMode ?? "replacement-window";
+  const generation = globalThis.__LILIKAN_ACTIVATION_GENERATION__ ?? 0;
   const holdsReady = mode.startsWith("startup-") || mode.startsWith("replacement-");
   const holdsActivation = ["unresponsive", "closing", "presenter-order", "presenter-visible"].includes(mode);
   const preparesClose = ["closing", "presenter-order", "presenter-visible"].includes(mode);
@@ -55,11 +56,11 @@
   });
   if (holdsReady) {
     globalThis.releaseActivationReady = async () => {
-      await emit("lilikan://window-activation-ready");
+      await emit("lilikan://window-activation-ready", generation);
       await mark("activation-ready-released");
     };
   } else {
-    await emit("lilikan://window-activation-ready");
+    await emit("lilikan://window-activation-ready", generation);
   }
   await listen("lilikan://close-requested", async ({ payload: id }) => {
     await emit("lilikan://close-acknowledged", id);
