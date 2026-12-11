@@ -20,12 +20,21 @@ use tauri::{
 
 use crate::{default_parameter, state::AppState};
 
+#[cfg(any(test, windows))]
+mod activation;
 #[cfg(test)]
 mod tests;
 #[cfg(any(test, windows))]
 pub(crate) mod webview;
 #[cfg(windows)]
 mod windows;
+
+#[cfg(all(test, windows))]
+pub(crate) use activation::ActivationControl;
+#[cfg(windows)]
+pub(crate) use activation::{activate_existing, listen as listen_for_activation};
+#[cfg(all(test, windows))]
+pub(crate) use windows::{simulate_renderer_failure, unresponsive_visible};
 
 const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";
@@ -71,6 +80,10 @@ struct Lifecycle {
     reloaded: u32,
     #[cfg(any(test, windows))]
     webview: webview::WebviewRecovery,
+    #[cfg(any(test, windows))]
+    activation: activation::Activation,
+    #[cfg(windows)]
+    activation_ready: bool,
 }
 
 impl Lifecycle {
@@ -92,7 +105,7 @@ impl Lifecycle {
         Some(attempt)
     }
 
-    fn acknowledge(&mut self, id: u32, now: Duration) {
+    fn acknowledge(&mut self, id: u32, now: Duration) -> bool {
         if let Some(attempt) = self.close.as_mut()
             && attempt.id == id
             && attempt.phase == ClosePhase::Waiting
@@ -100,7 +113,22 @@ impl Lifecycle {
             && !self.exiting
         {
             attempt.phase = ClosePhase::Acknowledged;
+            #[cfg(any(test, windows))]
+            self.activation.clear();
+            return true;
         }
+        false
+    }
+
+    #[cfg(any(test, windows))]
+    fn can_probe_on_activation(&self) -> bool {
+        !self.exiting
+            && !self.close.is_some_and(|attempt| {
+                matches!(
+                    attempt.phase,
+                    ClosePhase::Acknowledged | ClosePhase::Finished
+                )
+            })
     }
 
     fn cancel(&mut self, id: u32) {
@@ -167,6 +195,8 @@ pub(crate) struct WindowRecovery {
     clock: SystemClock,
     acknowledgement_timeout: Duration,
     outcome_timeout: Duration,
+    #[cfg(windows)]
+    activation_timeout: Duration,
     #[cfg(any(test, windows))]
     automatic_reloads: u32,
     #[cfg(test)]
@@ -190,6 +220,8 @@ impl WindowRecovery {
             clock: SystemClock::default(),
             acknowledgement_timeout: timeout("cua_so", "xac_nhan_dong_toi_da")?,
             outcome_timeout: timeout("chan_doan", "cho_ghi_ket_cuc_toi_da")?,
+            #[cfg(windows)]
+            activation_timeout: timeout("cua_so", "hoi_giao_dien_toi_da")?,
             #[cfg(any(test, windows))]
             automatic_reloads: u32::try_from(default_parameter(
                 "cua_so",
@@ -273,22 +305,46 @@ fn perform_webview_action<R: Runtime>(
 pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
     let handle = app.clone();
     app.listen(CLOSE_ACKNOWLEDGED, move |event| {
-        let recovery = handle.state::<WindowRecovery>();
-        if let Ok(id) = serde_json::from_str(event.payload())
-            && let Ok(mut lifecycle) = recovery.lifecycle.lock()
-        {
-            lifecycle.acknowledge(id, recovery.clock.monotonic_elapsed());
-        }
+        let received_at = handle.state::<WindowRecovery>().clock.monotonic_elapsed();
+        let Ok(id) = serde_json::from_str(event.payload()) else {
+            return;
+        };
+        let app = handle.clone();
+        let acknowledge = move || {
+            let recovery = app.state::<WindowRecovery>();
+            let accepted = recovery
+                .lifecycle
+                .lock()
+                .is_ok_and(|mut lifecycle| lifecycle.acknowledge(id, received_at));
+            #[cfg(windows)]
+            if accepted {
+                windows::cancel_unresponsive();
+            }
+            #[cfg(not(windows))]
+            let _ = accepted;
+        };
+        #[cfg(windows)]
+        let _ = handle.run_on_main_thread(acknowledge);
+        #[cfg(not(windows))]
+        acknowledge();
     });
 
     let handle = app.clone();
     app.listen(CLOSE_CANCELLED, move |event| {
-        let recovery = handle.state::<WindowRecovery>();
-        if let Ok(id) = serde_json::from_str(event.payload())
-            && let Ok(mut lifecycle) = recovery.lifecycle.lock()
-        {
-            lifecycle.cancel(id);
-        }
+        let Ok(id) = serde_json::from_str(event.payload()) else {
+            return;
+        };
+        let app = handle.clone();
+        let cancel = move || {
+            let recovery = app.state::<WindowRecovery>();
+            if let Ok(mut lifecycle) = recovery.lifecycle.lock() {
+                lifecycle.cancel(id);
+            }
+        };
+        #[cfg(windows)]
+        let _ = handle.run_on_main_thread(cancel);
+        #[cfg(not(windows))]
+        cancel();
     });
 
     let handle = app.clone();

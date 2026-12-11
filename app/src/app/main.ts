@@ -13,6 +13,7 @@ import {
 } from "../lib/bridge/sample-commands";
 import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
+import { listenForWindowActivation } from "./window-activation";
 import { trackClose } from "./window-close";
 import { windowFrame } from "./window-frame";
 
@@ -51,6 +52,7 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   if (desktop) {
     // Đóng cửa sổ đi qua cổng kết phiên; lưu lỗi thì cửa sổ ở lại (B05-R2, 17 §5.2).
     void onWindowCloseRequested(closeWindow);
+    void listenForWindowActivation();
   } else if (import.meta.env.DEV) {
     // Chỉ khi chạy dev trên trình duyệt: bộ thử gọi đường đóng cửa sổ như sự kiện `onCloseRequested` (trình duyệt
     // không có cửa sổ để hủy), qua móc `lilikanSample` của bộ lệnh mẫu.

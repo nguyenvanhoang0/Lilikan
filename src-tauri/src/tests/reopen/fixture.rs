@@ -1,0 +1,417 @@
+//! P-B17: tiến trình Tauri thật, WebView2 thật và dữ liệu chẩn đoán trên thư mục thử riêng.
+
+use std::{
+    borrow::Cow,
+    fs,
+    path::{Path, PathBuf},
+    process::{Child, Command, Stdio},
+    sync::{Mutex, MutexGuard},
+    thread,
+    time::{Duration, Instant},
+};
+
+use rusqlite::{Connection, OpenFlags};
+use tauri::{
+    Assets, Listener, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
+    utils::assets::{AssetKey, AssetsIter, CspHash},
+};
+use uuid::Uuid;
+
+use crate::{
+    desktop_builder, setup_desktop,
+    window_recovery::{self, ActivationControl},
+};
+
+const ENV_DATA: &str = "LILIKAN_TEST_B17_DATA";
+const ENV_MODE: &str = "LILIKAN_TEST_B17_MODE";
+const ENV_ROLE: &str = "LILIKAN_TEST_B17_ROLE";
+const TICK: Duration = Duration::from_millis(10);
+const LIMIT: Duration = Duration::from_secs(15);
+static DESKTOP: Mutex<()> = Mutex::new(());
+
+struct FixtureAssets;
+
+impl Assets<Wry> for FixtureAssets {
+    fn get(&self, key: &AssetKey) -> Option<Cow<'_, [u8]>> {
+        (key.as_ref() == "/index.html")
+            .then_some(Cow::Borrowed(include_bytes!("page.html").as_slice()))
+    }
+
+    fn iter(&self) -> Box<AssetsIter<'_>> {
+        Box::new(std::iter::empty())
+    }
+
+    fn csp_hashes(&self, _: &AssetKey) -> Box<dyn Iterator<Item = CspHash<'_>> + '_> {
+        Box::new(std::iter::empty())
+    }
+}
+
+#[test]
+#[ignore = "entry point for subprocess testing a second Lilikan launch"]
+fn b17_desktop_child() {
+    let directory = PathBuf::from(std::env::var_os(ENV_DATA).unwrap());
+    let mode = std::env::var(ENV_MODE).unwrap();
+    let role = std::env::var(ENV_ROLE).unwrap();
+    if mode == "foreign-holder" {
+        let holder = crate::tests::Harness::with_picker(&directory, Some(directory.join("vault")));
+        assert_eq!(holder.open_vault()["status"], "opened");
+        fs::write(directory.join("foreign-locked"), []).unwrap();
+        // Tiến trình trợ giúp giữ kho nhưng không tạo ứng dụng Tauri thật.
+        loop {
+            thread::park();
+        }
+    }
+    let mut context = tauri::generate_context!();
+    context.config_mut().identifier = app_identifier(&directory);
+    context.config_mut().build.dev_url = None;
+    context.config_mut().app.windows.clear();
+    context.set_assets(Box::new(FixtureAssets));
+    let before_plugin = directory.join(format!("{role}-before-single-instance"));
+    let builder = tauri::Builder::default().any_thread().plugin(
+        tauri::plugin::Builder::<Wry>::new("b17-before-single-instance")
+            .setup(move |_, _| {
+                fs::write(&before_plugin, [])?;
+                Ok(())
+            })
+            .build(),
+    );
+    let app = desktop_builder(builder)
+        .unwrap()
+        .setup(move |app| {
+            fs::write(directory.join(format!("{role}-setup-entered")), []).unwrap();
+            let started = Instant::now();
+            let vault = directory.join("vault");
+            let flags = directory.clone();
+            let a = role == "a";
+            let mode_for_page = serde_json::to_string(&mode).unwrap();
+            let webview_data = flags.join(format!("{role}-webview"));
+            fs::create_dir(&webview_data).unwrap();
+            let stage = flags.join(format!("{role}-stage"));
+            fs::write(&stage, "building the WebView").unwrap();
+            let error = flags.join(format!("{role}-error"));
+            app.listen("b17-test://error", move |event| {
+                fs::write(&error, event.payload()).unwrap();
+            });
+            let markers = flags.clone();
+            app.listen("b17-test://checkpoint", move |event| {
+                let name: String = serde_json::from_str(event.payload()).unwrap();
+                fs::write(markers.join(format!("{role}-{name}")), []).unwrap();
+            });
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+                .title("Lilikan B17")
+                .data_directory(webview_data)
+                .initialization_script(format!("globalThis.testMode = {mode_for_page};"))
+                .maximized(a && mode == "maximized")
+                .fullscreen(a && mode == "foreground")
+                .build()?;
+            fs::write(&stage, "WebView built").unwrap();
+            let forwarded = flags.clone();
+            let mut activation = ActivationControl::new(matches!(
+                mode.as_str(),
+                "unresponsive" | "quick" | "closing" | "presenter-order" | "presenter-visible"
+            ))
+            .with_forwarded(move |receipt| {
+                fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
+            });
+            if mode == "unresponsive" {
+                let gate = flags.clone();
+                activation = activation.with_reordered_delivery(move |receipt, post| {
+                    if receipt == 1 {
+                        let gate = gate.clone();
+                        fs::write(gate.join("first-post-held"), []).unwrap();
+                        thread::spawn(move || {
+                            wait_for("release the first native task", || {
+                                gate.join("release-first-post").is_file()
+                            });
+                            post();
+                        });
+                    } else {
+                        post();
+                    }
+                });
+            }
+            if mode == "presenter-order" {
+                let gate = flags.clone();
+                let processed = flags.clone();
+                activation = activation.with_deferred_dialog(
+                    move |post| {
+                        let gate = gate.clone();
+                        fs::write(gate.join("presentation-held"), []).unwrap();
+                        thread::spawn(move || {
+                            wait_for("release the queued presentation", || {
+                                gate.join("release-presentation").is_file()
+                            });
+                            post();
+                        });
+                    },
+                    move || fs::write(processed.join("presentation-processed"), []).unwrap(),
+                );
+            }
+            if matches!(
+                mode.as_str(),
+                "unresponsive" | "closing" | "presenter-order"
+            ) {
+                let dialog_flags = flags.clone();
+                activation = activation.with_dialog(move |reply| {
+                    let flags = dialog_flags.clone();
+                    let shown = flags.join("incident-open");
+                    assert!(!shown.exists(), "only one incident dialog can be open");
+                    fs::write(&shown, []).unwrap();
+                    thread::spawn(move || {
+                        let mut reload = false;
+                        wait_for("the test answers the incident dialog", || {
+                            reload = fs::remove_file(flags.join("choose-reload")).is_ok();
+                            reload || fs::remove_file(flags.join("choose-wait")).is_ok()
+                        });
+                        fs::remove_file(shown).unwrap();
+                        reply(reload);
+                    });
+                });
+            }
+            app.manage(activation);
+            setup_desktop(
+                app,
+                directory,
+                Box::new(move || Some(vault.clone())),
+                started,
+            )?;
+            fs::write(&stage, "adapter ready").unwrap();
+            if a {
+                let cover = matches!(mode.as_str(), "foreground" | "closing")
+                    .then(|| {
+                        WebviewWindowBuilder::new(
+                            app,
+                            "test-cover",
+                            WebviewUrl::External("about:blank".parse().unwrap()),
+                        )
+                        .visible(false)
+                        .title("B17 test foreground")
+                        .build()
+                    })
+                    .transpose()?;
+                let handle = app.handle().clone();
+                thread::spawn(move || {
+                    wait_for("A opens the vault", || flags.join("a-ready").is_file());
+                    let prepare = window.clone();
+                    let prepared = flags.clone();
+                    let cover_for_setup = cover.clone();
+                    handle
+                        .run_on_main_thread(move || {
+                            if mode == "maximized" {
+                                fs::write(prepared.join("maximized-bounds"), bounds(&prepare))
+                                    .unwrap();
+                                prepare.minimize().unwrap();
+                            }
+                            if mode == "unresponsive" {
+                                window_recovery::simulate_renderer_failure(prepare.app_handle());
+                            }
+                            if let Some(cover) = cover_for_setup {
+                                cover.show().unwrap();
+                                cover.set_focus().unwrap();
+                                if mode == "closing" {
+                                    prepare.close().unwrap();
+                                }
+                            }
+                            fs::write(prepared.join("prepared"), []).unwrap();
+                        })
+                        .unwrap();
+                    loop {
+                        if fs::remove_file(flags.join("release-activation-ready")).is_ok() {
+                            window.eval("globalThis.releaseActivationReady()").unwrap();
+                        }
+                        if fs::remove_file(flags.join("close-for-test")).is_ok() {
+                            window.close().unwrap();
+                        }
+                        if flags.join("verify-close-ack").is_file()
+                            && ActivationControl::close_acknowledged(&handle)
+                        {
+                            fs::rename(
+                                flags.join("verify-close-ack"),
+                                flags.join("close-acknowledged-native"),
+                            )
+                            .unwrap();
+                        }
+                        if fs::remove_file(flags.join("inspect-unresponsive")).is_ok() {
+                            let flags = flags.clone();
+                            handle
+                                .run_on_main_thread(move || {
+                                    fs::write(
+                                        flags.join("unresponsive-visible"),
+                                        window_recovery::unresponsive_visible().to_string(),
+                                    )
+                                    .unwrap();
+                                })
+                                .unwrap();
+                        }
+                        if fs::remove_file(flags.join("check-window")).is_ok() {
+                            let window = window.clone();
+                            let flags = flags.clone();
+                            let observed = handle.clone();
+                            handle
+                                .run_on_main_thread(move || {
+                                    let focus = observed.state::<ActivationControl>().focus();
+                                    fs::write(
+                                        flags.join("window-state"),
+                                        format!(
+                                            "{} {} {} {}",
+                                            focus.is_some_and(|result| result.focused),
+                                            focus.is_some_and(|result| result.attention),
+                                            window.is_minimized().unwrap(),
+                                            window.is_maximized().unwrap()
+                                        ),
+                                    )
+                                    .unwrap();
+                                    fs::write(flags.join("bounds"), bounds(&window)).unwrap();
+                                    fs::write(
+                                        flags.join("fullscreen"),
+                                        window.is_fullscreen().unwrap().to_string(),
+                                    )
+                                    .unwrap();
+                                })
+                                .unwrap();
+                        }
+                        if let Ok(elapsed) = fs::read_to_string(flags.join("advance"))
+                            && let Ok(millis) = elapsed.parse()
+                        {
+                            fs::remove_file(flags.join("advance")).unwrap();
+                            let observed = handle.clone();
+                            let flags = flags.clone();
+                            handle
+                                .run_on_main_thread(move || {
+                                    let shown = observed
+                                        .state::<ActivationControl>()
+                                        .advance(&observed, Duration::from_millis(millis));
+                                    fs::write(flags.join("deadline-checked"), shown.to_string())
+                                        .unwrap();
+                                })
+                                .unwrap();
+                        }
+                        let check_idle = flags.join("check-idle");
+                        if check_idle.is_file() && ActivationControl::idle(&handle) {
+                            fs::remove_file(check_idle).unwrap();
+                        }
+                        if flags.join("release-session-end").is_file() {
+                            if let Some(cover) = &cover {
+                                cover.destroy().unwrap();
+                            }
+                            window.eval("globalThis.releaseSessionEnd?.()").unwrap();
+                            break;
+                        }
+                        thread::sleep(TICK);
+                    }
+                });
+            }
+            Ok(())
+        })
+        .build(context)
+        .unwrap();
+    app.run(window_recovery::run_event);
+}
+
+pub(super) fn app_identifier(data: &Path) -> String {
+    format!(
+        "io.github.nguyenvanhoang0.lilikan.b17.{}",
+        data.file_name().unwrap().to_string_lossy()
+    )
+}
+
+fn bounds(window: &WebviewWindow) -> String {
+    format!(
+        "{:?} {:?}",
+        window.outer_position().unwrap(),
+        window.outer_size().unwrap()
+    )
+}
+
+pub(super) struct Process(pub(super) Child);
+
+impl Drop for Process {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
+    Process(
+        Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--ignored",
+                "--exact",
+                "tests::reopen::fixture::b17_desktop_child",
+            ])
+            .env(ENV_DATA, data)
+            .env(ENV_MODE, mode)
+            .env(ENV_ROLE, role)
+            .stdin(Stdio::null())
+            .spawn()
+            .unwrap(),
+    )
+}
+
+pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {
+    let start = Instant::now();
+    while !ready() {
+        assert!(start.elapsed() < LIMIT, "{message}");
+        thread::sleep(TICK);
+    }
+}
+
+pub(super) fn test_directory() -> (MutexGuard<'static, ()>, tempfile::TempDir) {
+    let desktop = DESKTOP.lock().unwrap_or_else(|error| error.into_inner());
+    let dir = tempfile::Builder::new()
+        .prefix(&format!("b17-{}-", Uuid::new_v4()))
+        .tempdir()
+        .unwrap();
+    fs::create_dir(dir.path().join("vault")).unwrap();
+    (desktop, dir)
+}
+
+pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, tempfile::TempDir, Process) {
+    let (desktop, dir) = test_directory();
+    let primary = launch(dir.path(), mode, "a");
+    wait_for("A completed setup", || {
+        if let Ok(error) = fs::read_to_string(dir.path().join("a-error")) {
+            panic!("test WebView error: {error}");
+        }
+        dir.path().join("prepared").is_file()
+    });
+    (desktop, dir, primary)
+}
+
+pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
+    // Đọc kết cục của đúng dòng đầu. Bộ quan sát không tham gia ghi hay chạy migration.
+    let db = Connection::open_with_flags(
+        data.join("diagnostics.sqlite3"),
+        OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap();
+    db.busy_timeout(LIMIT).unwrap();
+    db.query_row(
+        "SELECT count(*), (SELECT outcome FROM diag_runs ORDER BY rowid LIMIT 1) FROM diag_runs",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )
+    .unwrap()
+}
+
+pub(super) fn expect_secondary_exit(process: &mut Process, data: &Path, role: &str) {
+    wait_for("secondary exits before starting its own WebView", || {
+        assert!(!data.join(format!("{role}-ready")).is_file());
+        process.0.try_wait().unwrap().is_some()
+    });
+    assert!(process.0.try_wait().unwrap().unwrap().success());
+}
+
+pub(super) fn expect_foreground_or_attention(data: &Path) -> String {
+    fs::write(data.join("check-window"), []).unwrap();
+    wait_for(
+        "activation focused A or requested taskbar attention",
+        || {
+            fs::read_to_string(data.join("window-state")).is_ok_and(|state| {
+                state.starts_with("true false ") || state.starts_with("false true ")
+            })
+        },
+    );
+    fs::read_to_string(data.join("window-state")).unwrap()
+}
