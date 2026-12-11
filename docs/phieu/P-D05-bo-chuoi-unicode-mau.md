@@ -79,11 +79,10 @@ Không viết bộ nạp Rust hay TypeScript; không đổi `bo_dau.py` hay `bo_
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 5/5 mục phiếu.** Đọc thêm các mục thực hiện và nghiệm thu của P-D05, đặc tả 17 §6.8 và các quyết định ở #148, #150, #153 để đối chiếu MHT-12. Đọc khung Bàn giao, mục tự duyệt L2, quy tắc tài liệu, sổ chủ sở hữu và mẫu PR để bàn giao.
-- **Đã xong.** Commit `709e9b7` thêm 59 ca trong sáu nhóm, gồm 32 ca dấu chồng, 17 ca từ bộ bỏ dấu v1 và một ca surrogate lẻ `[89, 55296]`. Đáp án tính bằng Python và `Intl.Segmenter`. Bộ kiểm Python đối chiếu độc lập các cụm theo các quy tắc UAX #29 cần cho tập mẫu. Các ví dụ số khớp. Chuẩn hóa NFC hoặc NFD toàn tệp cho kết quả giống từng byte.
-- **Kiểm.** `quick_check.py` 7/7. SQLite 2279/0, hợp đồng 221/0, mọi `tools/check_*.py` đạt. Cargo fmt, clippy, test và pnpm check, lint, format:check đều đạt.
-- **Tự kiểm §4.** Đã đọc các quyết định trên phiếu và PR liên quan. Mười lỗi cố ý sửa trên bản sao đi qua lệnh kiểm cũ mà bị bộ thử phát hiện thiếu chẩn đoán, rồi được lệnh kiểm mới báo đúng ca và trường. Chốt kiểm tại điểm đọc tệp mẫu, dùng chung phép tính theo trường. Đã đối chiếu đủ hành vi trong phạm vi P-D05.
-- **Còn mở.** P-C12 thêm bộ nạp cho Rust và TypeScript. P-D04 dùng bộ mẫu khi tới lượt.
-- **Tiêu hao.** Một phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau và mức ngữ cảnh cao nhất.
-
-**Câu hỏi cho chủ dự án.** Phiếu dùng `tu_choi: true` làm đáp án cho ca `vao_utf16`. Các bộ mẫu đầu vào lỗi về sau có cần dùng tên trường chung khác không?
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu.** Đọc thêm phạm vi và nghiệm thu của P-D05, hàng Cụm ký tự và cột ZWJ ở đặc tả 17 §6.8 để đối chiếu MHT-12, cùng phần đổi của danh sách tự duyệt sau rebase.
+- **Đã xong.** Bộ mẫu có 60 ca trong sáu nhóm. Commit `8d58aa5` thêm `👩‍💻X` (12 byte UTF-8, 6 đơn vị UTF-16, 2 cụm) và nhận diện U+1F4BB trong quy tắc GB11. Bộ kiểm xác nhận đủ sáu nhóm và đối chiếu chuỗi gốc theo mã của cả 32 ca dấu chồng NFC/NFD. Chuẩn hóa toàn tệp sang NFC hoặc NFD cho kết quả giống từng byte.
+- **Kiểm hồi quy.** `python3 docs/phat-trien/sqlite/kiem_tra.py` trên mã cũ với ca mới thoát 1 ở U+1F4BB. Mã mới đạt cả ca đó, `👩‍💻`, `👩💻X`, gia đình và cờ. Trên bản sao, xóa nhóm khoảng trắng, xóa hàng `chong_nfd_1ebf` hoặc đổi hàng đó sang NFC kèm đáp án tương ứng đều lọt qua mã cũ và bị mã mới báo đúng nhóm hoặc mã ca.
+- **Kiểm đầy đủ.** `quick_check.py` 7/7. SQLite 2286/0, hợp đồng 221/0, mọi `tools/check_*.py` đạt. Cargo fmt, clippy, test và pnpm check, lint, format:check đều đạt.
+- **Tự kiểm §4.** Đã đọc báo cáo mới nhất, quyết định của chủ dự án và phiếu. Ca đỏ chạm đúng quy tắc đếm cụm. Sửa tại quy tắc GB11 và tại điểm kiểm độ phủ của bộ mẫu. Đã đối chiếu các hành vi thuộc phạm vi P-D05.
+- **Còn mở.** P-C12 thêm bộ nạp cho Rust và TypeScript. P-D04 dùng bộ mẫu khi tới lượt. Chủ dự án chốt giữ `vao_utf16: [89, 55296]` và `tu_choi: true`. [Quyết định trên PR #156](https://github.com/nguyenvanhoang0/Lilikan/pull/156#issuecomment-7626067773)
+- **Tiêu hao.** Hai phiên. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và mức ngữ cảnh cao nhất.
