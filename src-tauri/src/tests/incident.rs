@@ -386,69 +386,129 @@ fn window_child_command(directory: &Path, mode: &str) -> Command {
     command
 }
 
+type ExitCase = (&'static str, &'static str, Option<u128>);
+
+const CLOSE: ExitCase = ("close", "forced_close", None);
+const CLOSE_DURING_RELOAD: ExitCase = ("close-during-reload", "forced_close", None);
+const QUIT_AFTER_CRASH: ExitCase = ("quit-after-crash", "crash", None);
+const AWAIT_RECEIPT: ExitCase = ("await-receipt", "forced_close", Some(20));
+const SATURATED: ExitCase = ("saturated", "unknown", None);
+const RELEASE_SLOT: ExitCase = ("release-slot", "forced_close", Some(40));
+const LATE_RECEIPT: ExitCase = ("late-receipt", "unknown", None);
+const SAMPLE_COUNT: &str = "LILIKAN_TEST_B33_SAMPLES";
+
 #[test]
 fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
     // Ca 2 và 8: tiến trình con không cài giao diện trả lời, dùng chính sự kiện đóng của Tauri.
-    exercise_exit("close", "forced_close", None);
+    exercise_exit(CLOSE, &mut None);
 }
 
 #[test]
 fn b16_closing_during_webview_replacement_still_runs_the_native_watchdog() {
-    exercise_exit("close-during-reload", "forced_close", None);
+    exercise_exit(CLOSE_DURING_RELOAD, &mut None);
 }
 
 #[test]
 fn b16_quitting_after_three_failures_records_crash_and_releases_the_vault() {
-    exercise_exit("quit-after-crash", "crash", None);
+    exercise_exit(QUIT_AFTER_CRASH, &mut None);
 }
 
 #[test]
 fn b16_native_close_waits_for_the_recorder_receipt() {
-    exercise_exit("await-receipt", "forced_close", Some(20));
+    exercise_exit(AWAIT_RECEIPT, &mut None);
 }
 
 #[test]
 fn b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full() {
-    exercise_exit("saturated", "unknown", None);
+    exercise_exit(SATURATED, &mut None);
 }
 
 #[test]
 fn b16_native_close_records_the_outcome_if_a_slot_opens_and_the_receipt_arrives() {
-    exercise_exit("release-slot", "forced_close", Some(40));
+    exercise_exit(RELEASE_SLOT, &mut None);
 }
 
 #[test]
 fn b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline() {
-    exercise_exit("late-receipt", "unknown", None);
+    exercise_exit(LATE_RECEIPT, &mut None);
 }
 
-#[cfg(target_os = "windows")]
+struct ExitTiming {
+    after_recorder_ms: u128,
+    after_hide_ms: u128,
+}
+
+fn report_latency(mode: &str, metric: &str, observations: impl Iterator<Item = u128>) {
+    let mut values: Vec<_> = observations.collect();
+    values.sort_unstable();
+    let count = values.len();
+    // Ghi trực tiếp vào stderr để cả lượt xanh của libtest cũng có số đo trong CI.
+    let mut stderr = io::stderr().lock();
+    if let Some(first) = values.first() {
+        let median_twice = values[(count - 1) / 2] + values[count / 2];
+        let p95 = values[(count * 95).div_ceil(100) - 1];
+        let last = values[count - 1];
+        writeln!(
+            stderr,
+            "B33_LATENCY mode={mode} metric={metric} n={count} min_ms={first} \
+             median_ms={}.{} p95_ms={p95} max_ms={last} values_ms={values:?}",
+            median_twice / 2,
+            5 * (median_twice % 2),
+        )
+        .unwrap();
+    } else {
+        writeln!(stderr, "B33_LATENCY mode={mode} metric={metric} n=0").unwrap();
+    }
+}
+
 #[test]
-fn b33_repeats_each_native_close_case_thirty_times() {
-    // Nghiệm thu P-B33: vẫn dùng tiến trình con thật và các điểm giữ của từng ca.
-    let cases: [fn(); 7] = [
-        b16_native_close_exits_releases_the_vault_and_reports_forced_close,
-        b16_closing_during_webview_replacement_still_runs_the_native_watchdog,
-        b16_quitting_after_three_failures_records_crash_and_releases_the_vault,
-        b16_native_close_waits_for_the_recorder_receipt,
-        b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full,
-        b16_native_close_records_the_outcome_if_a_slot_opens_and_the_receipt_arrives,
-        b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline,
+#[cfg_attr(not(windows), ignore = "Windows runner latency measurement")]
+fn b33_native_close_latency() {
+    let samples = match std::env::var(SAMPLE_COUNT) {
+        Ok(value) if value == "30" => 30,
+        Err(std::env::VarError::NotPresent) => 3,
+        _ => panic!("{SAMPLE_COUNT} must be unset or 30"),
+    };
+    let cases = [
+        CLOSE,
+        CLOSE_DURING_RELOAD,
+        QUIT_AFTER_CRASH,
+        AWAIT_RECEIPT,
+        SATURATED,
+        RELEASE_SLOT,
+        LATE_RECEIPT,
     ];
-    // Dùng một luồng của bộ thử Rust như các ca riêng để runner không phải
-    // chạy thêm bảy tiến trình đóng cửa sổ cùng lúc với cả bộ thử.
+    // Xen kẽ các ca trên một luồng để phân bố phản ánh cùng khoảng tải của runner.
+    let mut timings = cases.map(|_| Vec::with_capacity(samples));
     let mut failed = Vec::new();
-    for sample in 1..=30 {
-        for (index, case) in cases.into_iter().enumerate() {
-            if std::panic::catch_unwind(case).is_err() {
-                failed.push((sample, index + 1));
+    for sample in 1..=samples {
+        for (case, observed) in cases.into_iter().zip(&mut timings) {
+            let mut timing = None;
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                exercise_exit(case, &mut timing);
+            }));
+            observed.extend(timing);
+            if result.is_err() {
+                failed.push((sample, case.0));
             }
         }
     }
-    assert!(failed.is_empty(), "failed (sample, case) pairs: {failed:?}");
+    for ((mode, _, _), observed) in cases.into_iter().zip(timings) {
+        report_latency(
+            mode,
+            "after_recorder",
+            observed.iter().map(|timing| timing.after_recorder_ms),
+        );
+        report_latency(
+            mode,
+            "after_hide",
+            observed.iter().map(|timing| timing.after_hide_ms),
+        );
+    }
+    assert!(failed.is_empty(), "failed (sample, mode) pairs: {failed:?}");
 }
 
-fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
+fn exercise_exit((mode, outcome, commit_release_ms): ExitCase, timing: &mut Option<ExitTiming>) {
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
     fs::create_dir(&folder).unwrap();
@@ -488,7 +548,7 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
     wait_for(|| child.0.try_wait().unwrap().is_some());
     let exit_observed_at = Instant::now();
-    assert!(child.0.wait().unwrap().success());
+    let status = child.0.wait().unwrap();
     let (hidden_at, trace, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
@@ -506,9 +566,15 @@ fn exercise_exit(mode: &str, outcome: &str, commit_release_ms: Option<u128>) {
         )
     };
     let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
+    let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
+    // Hai thời lượng lấy dấu ẩn làm gốc. Lưu phép đo trước mọi kiểm tra kết cục.
+    *timing = Some(ExitTiming {
+        after_recorder_ms: elapsed.saturating_sub(returned),
+        after_hide_ms: elapsed,
+    });
+    assert!(status.success(), "child {status}; {}", detail());
     assert!(elapsed < 900, "{}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
-    let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
     let timed_out = returned >= deadline_ms;
     let pending = read_ms("commit_pending_ms");
     let released = read_ms("commit_released_ms");

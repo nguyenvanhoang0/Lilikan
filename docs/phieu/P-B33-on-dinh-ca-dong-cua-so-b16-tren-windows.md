@@ -5,12 +5,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B33`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/tests/incident.rs` | dòng 284–332 | 284–332 | 140 |
-| 2 | `src-tauri/src/tests/incident.rs` | dòng 407–558 | 407–558 | 501 |
+| 2 | `src-tauri/src/tests/incident.rs` | dòng 389–624 | 389–624 | 803 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bảng ca | 44–64 | 480 |
 
@@ -32,6 +32,7 @@ Sau phiếu này, cả nhóm ca `b16_native_close_*` và `b16_a_last_minute_slot
 - **Bằng chứng trước, sửa sau.** Không sửa trước khi CI cho thấy giá trị `entered` và thời điểm đo trong lần đỏ.
 - Nếu bằng chứng cho thấy luồng đóng thật sự không bao giờ lấy bộ ghi (đóng cửa sổ thoát mà không chờ bộ ghi), đó là lỗi sản phẩm của P-B16: dừng, ghi **Câu hỏi cho chủ dự án**.
 - Bộ thử chọn kết cục theo hạn chung `cho_ghi_ket_cuc_toi_da`: trả về trước hạn thì kết cục đã bền. Hết hạn thì thoát, lần mở sau ghi bù `unknown` theo P-C10. Dùng mốc trả về của bộ ghi và mốc thoát để kiểm hai nhánh. [Quyết định tiếp tục P-B33](https://github.com/nguyenvanhoang0/Lilikan/pull/141#issuecomment-7615757447)
+- CI thường chạy ba mẫu mỗi ca. Chế độ 30 mẫu dùng cho lượt đo và Người kiểm. Thu ít nhất ba lượt 30 mẫu trên Windows để đối chiếu độ trễ, với cận 900 ms đang áp dụng. [Quyết định về phân bố độ trễ](https://github.com/nguyenvanhoang0/Lilikan/pull/141#issuecomment-7617247241)
 
 ## Cách làm (đã chốt)
 
@@ -70,7 +71,7 @@ Không đổi.
 | 2 | Ca lặp sau khi sửa | Xanh |
 | 3 | Mọi ca còn lại của nhóm `b16_*` | Vẫn xanh |
 
-- [ ] **Người kiểm:** chạy lại job Lõi Rust (windows-latest) 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
+- [ ] **Người kiểm:** chạy job Lõi Rust (windows-latest) với `LILIKAN_TEST_B33_SAMPLES=30` 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
@@ -80,11 +81,11 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 ## Bàn giao
 
 - Đã đọc 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL, các điểm ngắt của bộ ghi, thứ tự mở lại và ghi bù P-C10 để đặt phép đo và kiểm dữ liệu.
-- **Đã xong** — Giữ bắt tay trước khi đóng và thăm dò bộ ghi. Mốc trả về trong con chọn nhánh trước hạn hoặc hết hạn cho các đường đóng dùng cùng hạn 500 ms. Sau hết hạn, tiến trình mở lại ghi `unknown` vào đúng dòng SQLite theo P-C10. Dấu ẩn và số đo đi qua pipe, tiến trình cha ghi mốc quan sát thoát.
-- **Kiểm** — Trước sửa, Windows ghi nhận các mốc 405, 446 và 479 ms vượt cận thử cũ 400 ms. Sau sửa, toàn bộ kiểm cục bộ và lượt CI trên `049253d` đạt. Windows đạt 210/210 mẫu ở lượt đó. Lượt kiểm lại trên `fb16cfa` đạt 209/210 mẫu, các ca `b16_*` riêng đều xanh. [Log lượt đạt](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48754414110/job/149878063447) · [Log kiểm lại](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48757463021/job/149888476617)
-- **Còn mở** — Mẫu `close` thứ 18 có `recorder_taken=true`, bộ ghi trả ở 500 ms, chưa tới điểm giữ giao dịch. Cha thấy tiến trình thoát ở 1.056 ms sau dấu ẩn, muộn hơn mốc pipe đóng 8 ms. Ca dừng ở cận 900 ms trước khi kiểm bản ghi. PR giữ nháp. Nghiệm thu 30 lượt job Windows của Người kiểm còn chờ.
-- **Tiêu hao** — 2 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Đã xong** — Bộ thường chạy ba mẫu mỗi ca. Đặt `LILIKAN_TEST_B33_SAMPLES=30` để chạy chế độ đo. Mỗi mẫu dùng hạn 500 ms để kiểm kết cục và cận `elapsed < 900`. Mỗi ca in nhỏ nhất, trung vị, p95 và lớn nhất cho hai thời lượng, tính cả mẫu đỏ có số đo.
+- **Kiểm** — Trước lượt này, Windows có một mẫu `close` thoát ở 1.056 ms với bộ ghi trả ở 500 ms. Đang chạy ba lượt đo phân bố theo quyết định TL. [Mẫu trước lượt đo](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48757463021/job/149888476617)
+- **Còn mở** — Bảng phân bố Windows, CI chế độ thường và 30 lượt của Người kiểm.
+- **Tiêu hao** — 3 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Mẫu `close` đã dùng đúng hạn chờ bộ ghi nhưng vượt cận quan sát thoát 900 ms. Chủ dự án có muốn tách việc đo khoảng trễ từ mốc bộ ghi trả về đến lúc tiến trình thoát thành phiếu P-B16 riêng trước khi nghiệm thu 30 lượt không?
+Chủ dự án đã chốt thu phân bố độ trễ ngay trong P-B33.
