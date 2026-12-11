@@ -1,6 +1,6 @@
 # P-B17 · Mở Lilikan lần hai đưa cửa sổ đang mở lên trước
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md); **Mở khóa** [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) (màn 4b dùng câu `vault.locked` mới)
 
 ## Mục lục đọc
@@ -66,7 +66,7 @@ Không ghi bảng.
 ## Miền hỗ trợ
 
 - Trong miền: MHT-01 đến MHT-06; một người dùng Windows, một bản cài.
-- Ngoài miền: nhiều người dùng Windows cùng mở một thư mục kho; kho trên ổ mạng; tiến trình chính cũ treo hẳn (lần mở thứ hai không nhận được trả lời, A19 mục 3, để sau); mở lần hai kèm đường dẫn kho khác (luồng F7, để sau).
+- Ngoài miền: nhiều người dùng Windows cùng mở một thư mục kho; kho trên ổ mạng; tiến trình chính cũ treo hẳn (lần mở thứ hai không nhận được trả lời, A19 mục 3, để sau); mở lần hai kèm đường dẫn kho khác (luồng F7, để sau); **lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính (cửa sổ vắng, chưa có cửa sổ thay thế)** (quyết định TL 11/12, vòng 4 #127; hết hiệu lực khi [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) gộp).
 
 ## Quyết định của TL (09/12, theo canvas A19)
 
