@@ -62,10 +62,7 @@ fn b17_desktop_child() {
         }
     }
     let mut context = tauri::generate_context!();
-    context.config_mut().identifier = format!(
-        "io.github.nguyenvanhoang0.lilikan.b17.{}",
-        directory.file_name().unwrap().to_string_lossy()
-    );
+    context.config_mut().identifier = app_identifier(&directory);
     context.config_mut().build.dev_url = None;
     context.config_mut().app.windows.clear();
     context.set_assets(Box::new(FixtureAssets));
@@ -97,9 +94,32 @@ fn b17_desktop_child() {
                 .fullscreen(a && mode == "foreground")
                 .build()?;
             fs::write(&stage, "WebView built").unwrap();
-            let mut activation =
-                ActivationControl::new(matches!(mode.as_str(), "unresponsive" | "quick"));
+            let forwarded = flags.clone();
+            let mut activation = ActivationControl::new(matches!(
+                mode.as_str(),
+                "unresponsive" | "quick" | "closing"
+            ))
+            .with_forwarded(move |receipt| {
+                fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
+            });
             if mode == "unresponsive" {
+                let gate = flags.clone();
+                activation = activation.with_reordered_delivery(move |receipt, post| {
+                    if receipt == 1 {
+                        let gate = gate.clone();
+                        fs::write(gate.join("first-post-held"), []).unwrap();
+                        thread::spawn(move || {
+                            wait_for("release the first native task", || {
+                                gate.join("release-first-post").is_file()
+                            });
+                            post();
+                        });
+                    } else {
+                        post();
+                    }
+                });
+            }
+            if matches!(mode.as_str(), "unresponsive" | "closing") {
                 let dialog_flags = flags.clone();
                 activation = activation.with_dialog(move |reply| {
                     let flags = dialog_flags.clone();
@@ -228,6 +248,13 @@ fn b17_desktop_child() {
         .build(context)
         .unwrap();
     app.run(window_recovery::run_event);
+}
+
+pub(super) fn app_identifier(data: &Path) -> String {
+    format!(
+        "io.github.nguyenvanhoang0.lilikan.b17.{}",
+        data.file_name().unwrap().to_string_lossy()
+    )
 }
 
 fn bounds(window: &WebviewWindow) -> String {

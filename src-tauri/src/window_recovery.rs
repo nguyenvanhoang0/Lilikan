@@ -80,7 +80,7 @@ struct Lifecycle {
     reloaded: u32,
     #[cfg(any(test, windows))]
     webview: webview::WebviewRecovery,
-    #[cfg(windows)]
+    #[cfg(any(test, windows))]
     activation: activation::Activation,
 }
 
@@ -111,7 +111,20 @@ impl Lifecycle {
             && !self.exiting
         {
             attempt.phase = ClosePhase::Acknowledged;
+            #[cfg(any(test, windows))]
+            self.activation.clear();
         }
+    }
+
+    #[cfg(any(test, windows))]
+    fn can_probe_on_activation(&self) -> bool {
+        !self.exiting
+            && !self.close.is_some_and(|attempt| {
+                matches!(
+                    attempt.phase,
+                    ClosePhase::Acknowledged | ClosePhase::Finished
+                )
+            })
     }
 
     fn cancel(&mut self, id: u32) {

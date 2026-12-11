@@ -12,7 +12,10 @@ struct Probe {
 enum Phase {
     #[default]
     Idle,
-    Waiting(Probe),
+    Waiting {
+        probe: Probe,
+        sent: bool,
+    },
     Dialog(u32),
 }
 
@@ -33,18 +36,35 @@ impl Activation {
             id: self.next_id,
             deadline: received_at + timeout,
         };
-        self.phase = Phase::Waiting(probe);
+        self.phase = Phase::Waiting { probe, sent: false };
         Some(probe)
     }
 
+    fn send_pending(&mut self) -> Option<Probe> {
+        let Phase::Waiting { probe, sent } = &mut self.phase else {
+            return None;
+        };
+        if *sent {
+            return None;
+        }
+        *sent = true;
+        Some(*probe)
+    }
+
+    pub(super) fn clear(&mut self) {
+        self.phase = Phase::Idle;
+    }
+
     fn acknowledge(&mut self, id: u32, now: Instant) {
-        if matches!(self.phase, Phase::Waiting(probe) if probe.id == id && now < probe.deadline) {
-            self.phase = Phase::Idle;
+        if matches!(self.phase, Phase::Waiting { probe, sent: true } if probe.id == id && now < probe.deadline)
+        {
+            self.clear();
         }
     }
 
     fn expire(&mut self, id: u32, now: Instant) -> bool {
-        if matches!(self.phase, Phase::Waiting(probe) if probe.id == id && now >= probe.deadline) {
+        if matches!(self.phase, Phase::Waiting { probe, sent: true } if probe.id == id && now >= probe.deadline)
+        {
             self.phase = Phase::Dialog(id);
             return true;
         }
@@ -52,11 +72,29 @@ impl Activation {
     }
 
     fn dismiss(&mut self, id: u32) -> bool {
-        if matches!(self.phase, Phase::Dialog(current) if current == id) {
-            self.phase = Phase::Idle;
+        if self.is_showing(id) {
+            self.clear();
             return true;
         }
         false
+    }
+
+    fn is_showing(&self, id: u32) -> bool {
+        matches!(self.phase, Phase::Dialog(current) if current == id)
+    }
+}
+
+impl super::Lifecycle {
+    fn begin_activation_dialog(&mut self, id: u32, now: Instant) -> Option<u32> {
+        (self.can_probe_on_activation() && self.activation.expire(id, now)).then_some(self.reloaded)
+    }
+
+    fn reload_after_activation(&mut self, id: u32, count: u32, reload: bool) -> bool {
+        self.activation.dismiss(id)
+            && reload
+            && self.can_probe_on_activation()
+            && !self.webview.keep_alive()
+            && self.reloaded == count
     }
 }
 
@@ -77,12 +115,45 @@ mod desktop {
 
     /// Nhận tín hiệu từ lần mở thứ hai. Trả callback trước khi thao tác với cửa sổ cũ.
     pub(crate) fn activate_existing<R: Runtime>(app: &AppHandle<R>) {
+        let Some(recovery) = app.try_state::<WindowRecovery>() else {
+            return;
+        };
         let received_at = Instant::now();
+        #[cfg(test)]
+        let control = app.try_state::<ActivationControl>();
+        #[cfg(test)]
+        let (receipt, received_at) = control
+            .as_ref()
+            .map_or((0, received_at), |control| control.receive(received_at));
+        // Giữ lượt đầu tại điểm nhận. Tác vụ gửi lên vòng native có thể chạy đảo thứ tự.
+        if let Ok(mut state) = recovery.lifecycle.lock()
+            && state.can_probe_on_activation()
+        {
+            state
+                .activation
+                .start(received_at, recovery.activation_timeout);
+        }
         let handle = app.clone();
-        tauri::async_runtime::spawn(async move {
+        let post = move || {
             let app = handle.clone();
-            let _ = handle.run_on_main_thread(move || activate(&app, received_at));
-        });
+            let _ = handle.run_on_main_thread(move || {
+                activate(&app);
+                #[cfg(test)]
+                if let Some(control) = app.try_state::<ActivationControl>()
+                    && let Some(forwarded) = &control.forwarded
+                {
+                    forwarded(receipt);
+                }
+            });
+        };
+        #[cfg(test)]
+        if let Some(control) = control.as_ref()
+            && let Some(reorder) = &control.reorder
+        {
+            (reorder.post)(receipt, Box::new(post));
+            return;
+        }
+        tauri::async_runtime::spawn(async move { post() });
     }
 
     pub(in crate::window_recovery) fn listen<R: Runtime>(app: &AppHandle<R>) {
@@ -99,7 +170,7 @@ mod desktop {
         });
     }
 
-    fn activate<R: Runtime>(app: &AppHandle<R>, received_at: Instant) {
+    fn activate<R: Runtime>(app: &AppHandle<R>) {
         let (Some(recovery), Some(window)) = (
             app.try_state::<WindowRecovery>(),
             app.get_webview_window(MAIN_WINDOW),
@@ -113,17 +184,24 @@ mod desktop {
             if state.exiting {
                 return;
             }
-            state
-                .activation
-                .start(received_at, recovery.activation_timeout)
+            if state.can_probe_on_activation() {
+                state.activation.send_pending()
+            } else {
+                None
+            }
         };
 
         bring_forward(&window);
         if let Some(probe) = probe {
             // Đăng hạn trước khi gửi câu hỏi để kể cả WebView không nhận được vẫn có hộp sự cố.
             schedule(app.clone(), probe);
-            let _ = window.emit_to(EventTarget::window(MAIN_WINDOW), QUERY, probe.id);
         }
+        // Lượt đóng đã nhận chỉ chuyển focus. Payload rỗng không mở hạn hay gửi báo nhận.
+        let _ = window.emit_to(
+            EventTarget::window(MAIN_WINDOW),
+            QUERY,
+            probe.map(|probe| probe.id),
+        );
     }
 
     fn bring_forward<R: Runtime>(window: &WebviewWindow<R>) {
@@ -166,9 +244,11 @@ mod desktop {
 
     fn check_deadline<R: Runtime>(app: &AppHandle<R>, probe: Probe, now: Instant) -> bool {
         let recovery = app.state::<WindowRecovery>();
-        let count = recovery.lifecycle.lock().ok().and_then(|mut state| {
-            (!state.exiting && state.activation.expire(probe.id, now)).then_some(state.reloaded)
-        });
+        let count = recovery
+            .lifecycle
+            .lock()
+            .ok()
+            .and_then(|mut state| state.begin_activation_dialog(probe.id, now));
         if let Some(count) = count {
             let handle = app.clone();
             let on_choice = move |reload| {
@@ -182,7 +262,19 @@ mod desktop {
                 show_dialog(Box::new(on_choice));
                 return true;
             }
-            windows::show_unresponsive(on_choice);
+            let handle = app.clone();
+            windows::show_unresponsive(
+                move || {
+                    handle
+                        .state::<WindowRecovery>()
+                        .lifecycle
+                        .lock()
+                        .is_ok_and(|state| {
+                            state.can_probe_on_activation() && state.activation.is_showing(probe.id)
+                        })
+                },
+                on_choice,
+            );
             return true;
         }
         false
@@ -190,13 +282,10 @@ mod desktop {
 
     fn dismiss<R: Runtime>(app: &AppHandle<R>, id: u32, count: u32, reload: bool) {
         let recovery = app.state::<WindowRecovery>();
-        let should_reload = recovery.lifecycle.lock().is_ok_and(|mut state| {
-            state.activation.dismiss(id)
-                && reload
-                && !state.exiting
-                && !state.webview.keep_alive()
-                && state.reloaded == count
-        });
+        let should_reload = recovery
+            .lifecycle
+            .lock()
+            .is_ok_and(|mut state| state.reload_after_activation(id, count, reload));
         if should_reload && let Some(window) = app.get_webview_window(MAIN_WINDOW) {
             // Đây là yêu cầu của tác giả, không tiêu lượt tự tải lại do sập.
             let _ = windows::reload_page(&window);
@@ -217,12 +306,24 @@ mod desktop {
     type ShowDialog = Box<dyn Fn(DialogReply) + Send + Sync>;
 
     #[cfg(test)]
+    type PostActivation = Box<dyn FnOnce() + Send>;
+
+    #[cfg(test)]
+    struct ReorderActivation {
+        first: Instant,
+        post: Box<dyn Fn(usize, PostActivation) + Send + Sync>,
+    }
+
+    #[cfg(test)]
     #[derive(Default)]
     pub(crate) struct ActivationControl {
         manual_timer: bool,
         timer: std::sync::Mutex<Option<Probe>>,
         focus: std::sync::Mutex<Option<FocusOutcome>>,
         show_dialog: Option<ShowDialog>,
+        received: std::sync::atomic::AtomicUsize,
+        forwarded: Option<Box<dyn Fn(usize) + Send + Sync>>,
+        reorder: Option<ReorderActivation>,
     }
 
     #[cfg(test)]
@@ -246,6 +347,38 @@ mod desktop {
             *self.focus.lock().unwrap()
         }
 
+        pub(crate) fn with_forwarded(
+            mut self,
+            observe: impl Fn(usize) + Send + Sync + 'static,
+        ) -> Self {
+            self.forwarded = Some(Box::new(observe));
+            self
+        }
+
+        pub(crate) fn with_reordered_delivery(
+            mut self,
+            post: impl Fn(usize, PostActivation) + Send + Sync + 'static,
+        ) -> Self {
+            self.reorder = Some(ReorderActivation {
+                first: Instant::now(),
+                post: Box::new(post),
+            });
+            self
+        }
+
+        fn receive(&self, observed: Instant) -> (usize, Instant) {
+            let receipt = self
+                .received
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+                + 1;
+            let received_at = match (&self.reorder, receipt) {
+                (Some(reorder), 1) => reorder.first,
+                (Some(reorder), 2) => reorder.first + Duration::from_millis(200),
+                _ => observed,
+            };
+            (receipt, received_at)
+        }
+
         pub(crate) fn idle<R: Runtime>(app: &AppHandle<R>) -> bool {
             matches!(
                 app.state::<WindowRecovery>()
@@ -259,12 +392,17 @@ mod desktop {
         }
 
         pub(crate) fn advance<R: Runtime>(&self, app: &AppHandle<R>, elapsed: Duration) -> bool {
-            let probe = self
-                .timer
-                .lock()
-                .unwrap()
-                .expect("expected the actual launch probe");
-            let received_at = probe.deadline - app.state::<WindowRecovery>().activation_timeout;
+            let Some(probe) = *self.timer.lock().unwrap() else {
+                return false;
+            };
+            let received_at = self
+                .reorder
+                .as_ref()
+                .filter(|_| self.received.load(std::sync::atomic::Ordering::Relaxed) <= 2)
+                .map_or_else(
+                    || probe.deadline - app.state::<WindowRecovery>().activation_timeout,
+                    |reorder| reorder.first,
+                );
             check_deadline(app, probe, received_at + elapsed)
         }
     }
@@ -290,7 +428,7 @@ mod tests {
         )
     }
 
-    // Nghiệm thu P-B17, ca 4: cùng một hạn, đúng hai phía của biên và bỏ phản hồi trễ.
+    // Nghiệm thu P-B17, ca 4: B đến trước nhưng C chạy trên vòng native trước.
     #[test]
     fn b17_coalesces_until_the_first_probe_expires() {
         let start = Instant::now();
@@ -302,6 +440,10 @@ mod tests {
                 .start(start + Duration::from_millis(200), timeout())
                 .is_none()
         );
+        let sent_by_c = activation.send_pending().unwrap();
+        assert_eq!(sent_by_c.id, probe.id);
+        assert_eq!(sent_by_c.deadline, start + timeout());
+        assert!(activation.send_pending().is_none());
         assert!(!activation.expire(probe.id, before));
         activation.acknowledge(probe.id, probe.deadline);
         assert!(activation.expire(probe.id, probe.deadline));
@@ -317,13 +459,49 @@ mod tests {
         let start = Instant::now();
         let mut activation = Activation::default();
         let first = activation.start(start, timeout()).unwrap();
+        activation.send_pending().unwrap();
         activation.acknowledge(first.id, start);
         let later = start + Duration::from_millis(200);
         let second = activation.start(later, timeout()).unwrap();
+        activation.send_pending().unwrap();
         activation.acknowledge(first.id, later);
         assert!(activation.start(later, timeout()).is_none());
         activation.acknowledge(second.id, later);
         assert!(!activation.expire(first.id, first.deadline));
         assert!(!activation.expire(second.id, second.deadline));
+    }
+
+    // Nghiệm thu P-B17, ca 3: đóng đã nhận vô hiệu hóa hạn và kết quả hộp cũ.
+    #[test]
+    fn b17_acknowledged_close_invalidates_queued_incidents_and_choices() {
+        use super::super::Lifecycle;
+
+        for dialog_already_requested in [false, true] {
+            let mut state = Lifecycle::default();
+            let start = Instant::now();
+            let probe = state.activation.start(start, timeout()).unwrap();
+            state.activation.send_pending().unwrap();
+            if dialog_already_requested {
+                assert_eq!(
+                    state.begin_activation_dialog(probe.id, probe.deadline),
+                    Some(0)
+                );
+                assert!(state.activation.is_showing(probe.id));
+            }
+            let close = state.request_close(Duration::ZERO, timeout()).unwrap();
+            state.acknowledge(close.id, Duration::ZERO);
+            assert!(!state.can_probe_on_activation());
+            assert_eq!(
+                state.begin_activation_dialog(probe.id, probe.deadline),
+                None
+            );
+            assert!(!state.activation.is_showing(probe.id));
+            assert!(!state.reload_after_activation(probe.id, 0, true));
+
+            state.cancel(close.id);
+            assert!(state.can_probe_on_activation());
+            assert!(!state.reload_after_activation(probe.id, 0, true));
+            assert!(state.activation.start(probe.deadline, timeout()).is_some());
+        }
     }
 }
