@@ -1,6 +1,6 @@
 # P-A21 · Hệ tệp giả lập lỗi cho bộ thử lõi Rust
 
-- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** S2 · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** P-T02 (bảng ca N1, N4 cho biết ô nào cần lỗi hệ tệp); **Mở khóa** P-A16, P-A17, P-C13; P-A15 chỉ khi bảng ca N1 hoặc N4 có ô dùng nó (người viết phiếu A15 quyết)
 
 ## Mục lục đọc
@@ -69,16 +69,16 @@ Không migration. Bộ thử tạo tệp trong thư mục tạm của ca.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Lớp thao tác tệp và bộ đăng ký lỗi (`cfg(test)`)
-- [ ] Năm loại lỗi: khóa, đầy, chậm, chỉ đọc, đường dẫn dài
-- [ ] Chuyển một đường ghi N1 làm chứng
-- [ ] Ghi Bàn giao
+- [x] Lớp thao tác tệp và bộ đăng ký lỗi (`cfg(test)`)
+- [x] Năm loại lỗi: khóa, đầy, chậm, chỉ đọc, đường dẫn dài
+- [x] Chuyển một đường ghi N1 làm chứng
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi bất biến có một bộ thử; bộ thử của bất biến 4 hỏng khi điểm lỗi không được chạm
-- [ ] Bản phát hành không chứa lớp giả (kiểm bằng biên dịch không `cfg(test)`)
-- [ ] Mã lỗi hệ điều hành khớp tài liệu Windows (ghi nguồn ở Bàn giao)
+- [x] Mỗi bất biến có một bộ thử; bộ thử của bất biến 4 hỏng khi điểm lỗi không được chạm
+- [x] Bản phát hành không chứa lớp giả (kiểm bằng biên dịch không `cfg(test)`)
+- [x] Mã lỗi hệ điều hành khớp tài liệu Windows (ghi nguồn ở Bàn giao)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 - **Người kiểm:** một lần chạy thật trên Windows xác nhận lỗi 32 và 112 khớp với lỗi mà lớp giả trả (ca không chặn gộp) (chờ người kiểm)
 
@@ -88,9 +88,9 @@ Không chuyển mọi đường ghi của N1; không đổi hành vi nghiệp v�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu + 1/1 mục Rust. Đọc thêm các mục cần lập kế hoạch trong phiếu và Đặc tả 17 §7.5 để đối chiếu Bảng ca và miền hỗ trợ. Tra mục Phiếu Cơ chế, khung Bàn giao, mẫu PR và làn A trong `SO_HUU.toml` để ghi nhận đúng quy trình và phạm vi. Đối chiếu các quyết định ở PR #148, #149, #151, #153, danh mục lỗi và đường công bố ảnh hiện hành.
-- **Đã xong** Kế hoạch bất biến và ca đỏ ở bình luận PR nháp. Commit nhận phiếu `f9eed33`.
-- **Kiểm** Cổng `bat-dau` đạt. Đối chiếu các mã 32, 112, 5, 206. Ca thật trên Windows chờ người kiểm. [Tài liệu mã lỗi Windows](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-)
-- **Còn mở** Chờ xác nhận kế hoạch để chạy ca đỏ trước khi viết mã. Phiên sau làm lớp bọc và nối một đường đổi tên ảnh của N1.
-- **Tiêu hao** 1 phiên. Phiên này thiếu số đo hạn mức 5 giờ trước và sau, cùng số đo ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** §7.5 giao P-A21 chốt ánh xạ khóa kéo dài, đường dẫn bị từ chối, mất ổ và ngân sách thử lại cho P-A16/P-A17. Đề xuất dùng ngân sách thử riêng cho ca 2–3 và chờ số của danh mục cho hành vi thật. Cần chốt điểm tiêm cho ô xóa ảnh và checkpoint SQLite, vì lớp bọc đã duyệt chưa có thao tác xóa hoặc biên hệ tệp bên trong SQLite. [Quyết định TL ở #149](https://github.com/nguyenvanhoang0/Lilikan/pull/149#issuecomment-7620554137)
+- **Đã đọc** 12/12 mục bước bắt đầu + 5/5 mục tiếp tục + 7/7 mục phiếu + 1/1 mục Rust. Đọc thêm Bảng ca 17 §7.5, P-T02 và danh mục để đối chiếu biên lỗi. Tra quy tắc duyệt §1–8, mẫu PR, khung Bàn giao và `SO_HUU.toml` để tự kiểm phạm vi. Đối chiếu quyết định trên #148, #149, #151, #153, #155 và #158.
+- **Đã xong** Lớp bọc và lịch lỗi chỉ trong bộ thử; nối điểm `vault.rename_tmp` của N1. Năm điều kiện đã có bằng chứng: ca 2/3/5 dùng chung bộ gọi có hạn (32, 32, thành công; hết lượt báo `io.*`; mã 5 dừng ngay); ca 4 giữ đúng tiền tố 400 byte; ca 6 chặn trước khi tùy chọn mở có thể cắt byte và cùng đường đó mở được khi bỏ lịch; ca 8 hẹn lần 2, đổi tên thật một lần; ca 9 đối chiếu byte, hàng SQLite và thứ tự điểm ngắt → đổi tên → chèn. Commit mã `b70d1a7`. [Điều kiện duyệt](https://github.com/nguyenvanhoang0/Lilikan/pull/155#issuecomment-7625992324)
+- **Kiểm** Ca 1–8 đỏ trên lớp chuyển tiếp cũ rồi xanh; ca 9–10 hồi quy. Biên dịch thường và rà ký hiệu đạt. Đủ bộ kiểm cục bộ trong AGENTS.md, gồm kiểm app. CI xem trên PR. Chạy thật Windows cho 32/112 chờ người kiểm. [Mã Win32 5, 32, 112, 206](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-)
+- **Còn mở** Duyệt PR. MHT-07, MHT-10 áp dụng cho lớp giả.
+- **Tiêu hao** 2 phiên; thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Ca 6 dùng bộ gọi mở tệp để giữ phạm vi một đường N1. TL cần chốt biên tiêm cho xóa ảnh và checkpoint SQLite, cùng ánh xạ khi khóa kéo dài, tên bị từ chối, mất ổ và ngân sách thật cho P-A16/P-A17. [Đặc tả và quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/149#issuecomment-7620554137)
