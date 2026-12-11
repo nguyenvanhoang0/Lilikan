@@ -35,7 +35,6 @@ internal = "Lỗi trong lõi"
 "conflict.stale" = { retry = false, hien = "dialog", mo_ta = "expected_rev cũ hơn bản đang có: người dùng chọn giữ bản nào" }
 "conflict.edit_rights" = { retry = false, hien = "toast", mo_ta = "Khung khác đang giữ quyền sửa Doc" }
 "conflict.state" = { retry = false, hien = "toast", mo_ta = "Trạng thái không cho thao tác (ví dụ xóa Quyển đang có Chương mà không chọn cách xử lý)" }
-"conflict.identity" = { retry = false, hien = "dialog", mo_ta = "Nhập: cùng ID revision mà nội dung khác (xung đột định danh); không nhập mục đó (17 §7.4 bước 3; P-T01, dùng: A18)" }
 "module.off" = { retry = false, hien = "inline", mo_ta = "Mô-đun hoặc tính năng đang tắt ở phạm vi này; detail ghi feature_key" }
 "contract.version" = { retry = false, hien = "banner", mo_ta = "Mô-đun cần hợp đồng đọc phiên bản bên cung cấp không còn phục vụ" }
 "contract.provider_off" = { retry = false, hien = "inline", mo_ta = "Mô-đun cung cấp hợp đồng đọc đang tắt; bên đọc hiện phần ẩn" }

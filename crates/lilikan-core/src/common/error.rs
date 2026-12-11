@@ -71,7 +71,6 @@ pub const ERROR_CODES: &[(&str, bool)] = &[
     ("conflict.stale", false),
     ("conflict.edit_rights", false),
     ("conflict.state", false),
-    ("conflict.identity", false),
     ("module.off", false),
     ("contract.version", false),
     ("contract.provider_off", false),
