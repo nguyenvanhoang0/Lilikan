@@ -37,10 +37,10 @@ Thiết kế: canvas A19 mục 3 (chốt 09/12). Dùng plugin single-instance c�
 |---|---|---|
 | 1 | Bình thường | Không cửa sổ mới, lần mở thứ hai thoát; cửa sổ cũ lên trước (bất biến 1, 2) |
 | 2 | Ẩn xuống thanh tác vụ, trước đó phóng to | Khôi phục phóng to, lên trước |
-| 3 | Đang qua cổng kết phiên | Lên trước; việc đóng không bị hủy, đóng xong không còn tiến trình |
-| 4 | Kẹt (giữ trả lời của giao diện) | 2.999 ms chưa yêu cầu hộp; 3.000 ms yêu cầu một hộp. Đợi thêm giữ trang; Mở lại giao diện tải lại trang và giữ bộ đếm sập của P-B16. Lượt mở đến trong lúc chờ dùng chung hạn của lượt đầu |
+| 3 | Đang qua cổng kết phiên | A đã báo nhận đóng ở giây 0, B đến ở giây 2 khi phản hồi IPC lưu `session_end` còn bị giữ. A lên trước. Nếu WebView im lặng đến qua giây 5, có 0 hộp sự cố mới và trang vẫn giữ lượt đóng. Nhả phản hồi ở giây 5 hoặc giây 6 thì A hoàn tất lượt đóng và cả hai tiến trình đều thoát |
+| 4 | Kẹt (giữ trả lời của giao diện) | A nhận B ở 0 ms, C ở 200 ms. Kể cả khi tác vụ của C chạy trước tác vụ của B, ở B+2.999 ms có 0 yêu cầu hộp và ở B+3.000 ms có đúng 1. Đợi thêm giữ trang; Mở lại giao diện tải lại trang và giữ bộ đếm sập của P-B16. Sau khi đáp hộp, lượt mới có thể bắt đầu hạn riêng |
 | 5 | Không có tiến trình cũ, kho bị chương trình khác giữ | `vault.locked`, câu mới |
-| 6 | Bình thường; hai lần mở thứ hai cách nhau 200 ms | Vẫn một cửa sổ; không hộp nào |
+| 6 | Bình thường; hai lần mở thêm cách nhau 200 ms | A xử lý đủ hai tín hiệu rồi về trạng thái rảnh, vẫn một cửa sổ và không hộp nào |
 
 Ca bắt buộc (09/12, sau duyệt vòng 1 #113): tiến trình thứ hai thoát trước khi khởi động bộ ghi chẩn đoán; `diagnostics.sqlite3` không có dòng `diag_runs` của nó và dòng của tiến trình đầu vẫn `outcome` trống. Khi P-B17 gộp, bỏ dòng ngoài miền "hai tiến trình Lilikan chạy chồng lấn" ở P-C10.
 
@@ -73,6 +73,8 @@ Không ghi bảng.
 
 Ca 4 giữ lần mở thứ hai qua tiến trình thật và điểm ngắt phản hồi WebView. CI thay hàm hiện hộp thoại để chọn Đợi thêm và Mở lại giao diện qua callback của adapter. Người kiểm bấm hộp thoại thật trên Windows. Lượt mở thứ ba đến khi đang chờ dùng chung hạn của lượt đầu và một hộp. [Kế hoạch 10–14/12](../phat-trien/Lilikan-Ke-hoach-10-14-12.md#quyết-định-áp-dụng-mặc-định)
 
+Sau duyệt vòng 1, ghi hạn tại điểm nhận tín hiệu. Khi adapter đã nhận `close-acknowledged` và chưa hoàn tất hoặc hủy lượt đóng đó, lần mở thêm chỉ chuyển focus. Kiểm lại lượt đóng ngay trước khi hiện hộp và trước khi tải lại trang. Lần mở mới sau khi hủy đóng có thể bắt đầu ca 4. Sập WebView thật vẫn theo P-B16. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7608231268)
+
 ## Tiến độ
 
 - [x] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
@@ -92,9 +94,9 @@ Không mở nhiều cửa sổ cho cùng một kho (bước 10, khung phụ).
 
 ## Bàn giao
 
-- **Đã đọc** 5/5 mục bước + 7/7 mục phiếu, Tiến độ và Bàn giao. Đọc thêm bất biến, Bảng ca, quyết định trên PR và hai phần kế hoạch 10–14/12, 11–14/12 để xác định chuẩn ca 4. Dùng khung Bàn giao, danh sách tự duyệt L3 và mẫu PR để nghiệm thu.
-- **Đã xong** `3fb3aa8`. Điều kiện 1, ca 1 giữ một dòng chẩn đoán của A với `outcome = NULL` sau khi B thoát. Điều kiện 2, ca 1–2 kiểm focus hoặc yêu cầu nháy thanh tác vụ, toàn màn hình và khôi phục đúng kích thước/vị trí khi phóng to. Điều kiện 3, ca 3 nhận đóng thật, mở B ở giây 2, nhả `session_end` ở giây 5 và kiểm A thoát. Điều kiện 4, ca 4 mở B thật, giữ trả lời WebView và kiểm yêu cầu hộp tại 2.999/3.000 ms. Đợi thêm giữ trang, Mở lại giao diện tải lại và giữ bộ đếm sập ở 1. Lượt đến trong lúc chờ dùng chung hạn và một hộp. Ca 5 là hồi quy.
-- **Kiểm** Kiểm nhanh 10/10. Rust Linux 428 ca, SQLite, hợp đồng, mọi `check_*.py` và ba lệnh kiểm app đạt. Windows đạt các ca P-B17. Chi tiết lượt chạy nằm trên PR.
-- **Còn mở** Người kiểm Windows từ lối tắt và với hộp thoại thật. Cập nhật dòng ngoài miền của P-C10 khi P-B17 gộp.
-- **Tiêu hao** 3 phiên. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Không có.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm bất biến, Bảng ca, phạm vi và Bàn giao của phiếu, khung Bàn giao, mục tự duyệt L3 và mã nguồn plugin 2.4.5 để đối chiếu góp ý vòng 1 và điểm đăng ký cửa sổ nhận.
+- **Đã xong** `0fa39b9`. C1 giữ hạn khi nhận B, dù tác vụ C chạy trước. C2 giữ callback trả lời IPC `session_end`, kiểm hai thời điểm nhả và lượt đóng đã nhận được ưu tiên cả khi hạn hay lựa chọn tải lại đã xếp hàng. Ca 6 đợi đủ hai tác vụ native. Có ca quan sát Windows với mutex đã tạo và cửa sổ nhận chưa đăng ký.
+- **Kiểm** Ca đỏ C1 chạy bằng `rustc --edition=2024 --test /workspace/scratch/pb17-c1-red.rs` rồi chạy tệp thử. Mã cũ lấy hạn B+3.200 ms. Ca đỏ C2 chạy `node /workspace/scratch/pb17-c2-replay.mjs`. Mã cũ đã nhận phản hồi IPC dù marker chờ đóng còn. Replay C2 và Rust P-B17 mới đạt trên Linux. Các lệnh kiểm đầy đủ Linux, SQLite, hợp đồng, `check_*.py` và app đạt. Kết quả Windows nằm trên PR.
+- **Còn mở** Người kiểm Windows từ lối tắt và với hộp thoại thật. Phân mức chồng lấn lúc plugin đăng ký cửa sổ nhận theo kết quả tái hiện trong CI. Cập nhật dòng ngoài miền của P-C10 khi P-B17 gộp.
+- **Tiêu hao** 4 phiên làm mã. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Xem bằng chứng chồng lấn lúc đăng ký cửa sổ nhận để phân mức và quyết định phạm vi xử lý.
