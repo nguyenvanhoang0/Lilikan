@@ -105,8 +105,9 @@ pub(super) fn control(activation: ActivationControl, data: &Path, mode: &str) ->
 
 pub(super) fn serve(app: &AppHandle, data: PathBuf) {
     let app = app.clone();
-    mark(&data, "prepared");
     thread::spawn(move || {
+        await_mark(&data, "a-ready");
+        mark(&data, "prepared");
         loop {
             let request = data.join("replacement-request");
             if let Ok(action) = fs::read_to_string(&request) {
