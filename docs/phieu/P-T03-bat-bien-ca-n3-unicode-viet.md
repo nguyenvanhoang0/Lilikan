@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T03`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T03`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 4 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | Quy tắc phân định khi triển khai | 41–50 | 357 |
 | 5 | `docs/phieu/P-B31-phong-chu-viet-dau-chong.md` | Mục tiêu | 18–23 | 169 |
 | 6 | `docs/phieu/P-A04-vong-ghi-ban-van.md` | Miền hỗ trợ | 29–33 | 103 |
-| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–36 | 1.463 |
+| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
 
 Ngoài bảng: đọc `docs/phat-trien/sqlite/bo_dau.py` (đầu tệp, phần giải thích phiên bản 1) và `docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md` dòng 169–175 (đếm ký tự theo UAX #29, Telex và VNI).
 

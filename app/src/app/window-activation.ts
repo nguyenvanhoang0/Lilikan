@@ -16,6 +16,13 @@ export async function listenForWindowActivation(): Promise<() => void> {
       window.dispatchEvent(new Event(WINDOW_ACTIVATION));
     },
   );
-  await emit("lilikan://window-activation-ready").catch(() => undefined);
+  // Adapter gắn định danh khi dựng cửa sổ thay thế. Cửa sổ đầu tiên dùng 0.
+  const { __LILIKAN_ACTIVATION_GENERATION__: generation = 0 } =
+    globalThis as typeof globalThis & {
+      __LILIKAN_ACTIVATION_GENERATION__?: number;
+    };
+  await emit("lilikan://window-activation-ready", generation).catch(
+    () => undefined,
+  );
   return unlisten;
 }

@@ -36,7 +36,9 @@ pub(crate) use activation::{
     activate_existing, listen as listen_for_activation, resume_activation,
 };
 #[cfg(all(test, windows))]
-pub(crate) use windows::{simulate_renderer_failure, unresponsive_visible};
+pub(crate) use windows::{
+    ReplacementControl, simulate_browser_failure, simulate_renderer_failure, unresponsive_visible,
+};
 
 const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";
@@ -85,6 +87,8 @@ struct Lifecycle {
     #[cfg(any(test, windows))]
     activation: activation::Activation,
     #[cfg(windows)]
+    activation_generation: u32,
+    #[cfg(windows)]
     activation_ready: bool,
 }
 
@@ -125,6 +129,7 @@ impl Lifecycle {
     #[cfg(any(test, windows))]
     fn can_probe_on_activation(&self) -> bool {
         !self.exiting
+            && (self.webview.replacing || !self.webview.keep_alive())
             && !self.close.is_some_and(|attempt| {
                 matches!(
                     attempt.phase,

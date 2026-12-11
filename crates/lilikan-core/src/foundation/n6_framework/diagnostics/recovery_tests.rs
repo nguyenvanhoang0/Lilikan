@@ -1,11 +1,12 @@
 //! Nghiệm thu P-C10 bằng tiến trình con và tệp SQLite thật.
 
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
+use crossbeam_channel::{Receiver, unbounded};
 use rusqlite::{Connection, OpenFlags};
 
 use super::tests::{TempDir, database, recorder};
@@ -14,18 +15,19 @@ use super::*;
 const CHILD_DIR: &str = "LILIKAN_TEST_DIAGNOSTICS_DIR";
 const CHILD_STAGE: &str = "LILIKAN_TEST_DIAGNOSTICS_STAGE";
 const SIGNAL_FILE: &str = "diagnostics-test-stage";
+const STAGE_TIMEOUT: Duration = Duration::from_secs(10);
 
 // Tín hiệu đến từ điều kiện đã kiểm, nhịp thăm dò chỉ giới hạn thời gian chờ bộ thử.
-fn wait_for<T>(mut probe: impl FnMut() -> Option<T>) -> T {
+fn wait_for<T>(timeout: Duration, mut probe: impl FnMut() -> Option<T>) -> Result<T, Duration> {
     let start = Instant::now();
     loop {
         if let Some(result) = probe() {
-            return result;
+            return Ok(result);
         }
-        assert!(
-            start.elapsed() < Duration::from_secs(10),
-            "child stage timed out"
-        );
+        let elapsed = start.elapsed();
+        if elapsed >= timeout {
+            return Err(elapsed);
+        }
         thread::sleep(Duration::from_millis(10));
     }
 }
@@ -43,6 +45,28 @@ fn opened_runs(directory: &Path, writing: bool) -> rusqlite::Result<i64> {
     conn.query_row(sql, [], |row| row.get(0))
 }
 
+fn committed_batches() -> (impl FnMut(RecorderCheckpoint), Receiver<()>) {
+    let (sender, receiver) = unbounded();
+    let observe = move |checkpoint| {
+        // Chỉ đọc SQLite sau điểm này để đầu đọc của bộ thử không tranh khóa lúc mở kho.
+        if matches!(checkpoint, RecorderCheckpoint::BeforeReceive) {
+            let _ = sender.send(());
+        }
+    };
+    (observe, receiver)
+}
+
+fn wait_for_commit(committed: &Receiver<()>, recorder: &Recorder, stage: &str) {
+    let start = Instant::now();
+    committed.recv_timeout(STAGE_TIMEOUT).unwrap_or_else(|error| {
+        panic!(
+            "diagnostics recorder did not reach its checkpoint: stage={stage} waited_ms={} missing={} error={error}",
+            start.elapsed().as_millis(),
+            recorder.has_missing_observations(),
+        );
+    });
+}
+
 #[test]
 #[ignore = "entry point for the subprocess in the recovery tests"]
 fn recorder_child() {
@@ -50,17 +74,31 @@ fn recorder_child() {
         return;
     };
     let stage = std::env::var(CHILD_STAGE).unwrap();
+    match stage.as_str() {
+        "no_signal" => {
+            io::stdin().read_line(&mut String::new()).unwrap();
+            return;
+        }
+        "exit_before_signal" => {
+            writeln!(io::stderr().lock(), "forced child failure").unwrap();
+            std::process::exit(42);
+        }
+        _ => {}
+    }
     let writing = stage == "writing";
     let before = opened_runs(&directory, writing).unwrap_or(0);
-    let recorder = Recorder::start(
+    let (observe, committed) = committed_batches();
+    let recorder = Recorder::start_with_checkpoints(
         &directory,
         Instant::now(),
         true,
         RunKind::Cold,
         "0.1.0",
         NonZeroUsize::new(8).unwrap(),
+        observe,
     )
     .unwrap();
+    wait_for_commit(&committed, &recorder, &stage);
     if writing {
         assert!(
             recorder
@@ -73,8 +111,13 @@ fn recorder_child() {
                 .unwrap()
                 .accepted
         );
+        wait_for_commit(&committed, &recorder, &stage);
     }
-    wait_for(|| (opened_runs(&directory, writing).ok()? > before).then_some(()));
+    let after = opened_runs(&directory, writing).unwrap();
+    assert!(
+        after > before,
+        "diagnostics run did not become visible: stage={stage} before={before} after={after}"
+    );
     // Nhánh mở kho giữ phản hồi qua stdin. Bộ ghi đã commit dòng phiên trước khi kho sẵn sàng.
     let reached = if stage == "backfill" {
         "opened"
@@ -113,34 +156,152 @@ impl Drop for RunningChild {
 }
 
 fn interrupt(directory: &TempDir, stage: &str, before_kill: impl FnOnce()) -> String {
+    interrupt_with_timeout(directory, stage, STAGE_TIMEOUT, before_kill)
+}
+
+fn interrupt_with_timeout(
+    directory: &TempDir,
+    stage: &str,
+    timeout: Duration,
+    before_kill: impl FnOnce(),
+) -> String {
     let module = module_path!().split_once("::").unwrap().1;
     let signal = directory.0.join(SIGNAL_FILE);
     if signal.exists() {
         fs::remove_file(&signal).unwrap();
     }
-    let mut child = RunningChild(
-        Command::new(std::env::current_exe().unwrap())
-            .args(["--ignored", "--exact", &format!("{module}::recorder_child")])
-            .env(CHILD_DIR, &directory.0)
-            .env(CHILD_STAGE, stage)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::null())
-            .spawn()
-            .unwrap(),
-    );
-    let reached = wait_for(|| {
-        assert!(
-            child.0.try_wait().unwrap().is_none(),
-            "child exited before its signal"
+    fs::create_dir_all(&directory.0).unwrap();
+    let stderr_path = directory.0.join("diagnostics-test-stderr");
+    let mut stderr_file = fs::File::create(&stderr_path).unwrap();
+    thread::scope(|scope| {
+        let spawned_at = Instant::now();
+        let mut child = RunningChild(
+            Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--ignored",
+                    "--nocapture",
+                    "--exact",
+                    &format!("{module}::recorder_child"),
+                ])
+                .env(CHILD_DIR, &directory.0)
+                .env(CHILD_STAGE, stage)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::piped())
+                .spawn()
+                .unwrap(),
         );
-        fs::read_to_string(&signal)
-            .ok()
-            .filter(|value| !value.is_empty())
-    });
-    before_kill();
-    child.0.kill().unwrap();
-    assert!(!child.0.wait().unwrap().success());
-    reached
+        let mut stderr = child.0.stderr.take().unwrap();
+        // Đọc song song để stderr đầy không chặn con. Drop của RunningChild ngắt con trước khi đợi luồng đọc.
+        let capture = scope.spawn(move || io::copy(&mut stderr, &mut stderr_file));
+        let reached = wait_for(timeout, || {
+            if let Some(status) = child.0.try_wait().unwrap() {
+                return Some(Err(status));
+            }
+            fs::read_to_string(&signal)
+                .ok()
+                .filter(|value| !value.is_empty())
+                .map(Ok)
+        });
+        let elapsed_ms = spawned_at.elapsed().as_millis();
+        let reached = match reached {
+            Ok(Ok(reached)) => reached,
+            Ok(Err(status)) => {
+                let stderr = capture
+                    .join()
+                    .unwrap()
+                    .and_then(|_| fs::read(&stderr_path))
+                    .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    .unwrap_or_else(|error| format!("failed to capture child stderr: {error}"));
+                panic!(
+                    "child exited before its signal: stage={stage} elapsed_ms={elapsed_ms} \
+                     exit_code={:?}\nchild stderr:\n{stderr}",
+                    status.code(),
+                );
+            }
+            Err(waited) => panic!(
+                "child stage timed out: stage={stage} waited_ms={} elapsed_ms={elapsed_ms} \
+                 signal={:?} child_status={:?} diag_runs={:?}",
+                waited.as_millis(),
+                fs::read_to_string(&signal),
+                child.0.try_wait(),
+                opened_runs(&directory.0, false),
+            ),
+        };
+        // Ghi số đo ra log CI kể cả khi ca xanh và libtest thu đầu ra mặc định.
+        let _ = writeln!(
+            io::stdout().lock(),
+            "diagnostics child signal: stage={stage} signal={reached} elapsed_ms={elapsed_ms}"
+        );
+        before_kill();
+        child.0.kill().unwrap();
+        assert!(!child.0.wait().unwrap().success());
+        reached
+    })
+}
+
+fn assert_interrupt_error(
+    run: impl FnOnce() -> String + std::panic::UnwindSafe,
+    parts: &[&str],
+) -> String {
+    let error = std::panic::catch_unwind(run).expect_err("unexpected child signal");
+    let message = error
+        .downcast_ref::<String>()
+        .map(String::as_str)
+        .or_else(|| error.downcast_ref::<&str>().copied())
+        .expect("expected a text panic");
+    for part in parts {
+        assert!(message.contains(part), "missing {part:?} in {message:?}");
+    }
+    message.to_owned()
+}
+
+#[test]
+fn child_signal_timeout_reports_wait_state() {
+    // Nghiệm thu P-C16: con còn sống nhưng không báo tín hiệu, cha chạm trần thật.
+    let dir = TempDir::new();
+    recorder(&dir.0).shutdown();
+    let timeout = Duration::from_millis(25);
+    let message = assert_interrupt_error(
+        || interrupt_with_timeout(&dir, "no_signal", timeout, || {}),
+        &[
+            "child stage timed out",
+            "stage=no_signal",
+            "signal=",
+            "child_status=Ok(None)",
+            "diag_runs=Ok(1)",
+        ],
+    );
+    let duration_ms = |name| {
+        message
+            .split_ascii_whitespace()
+            .filter_map(|field| field.split_once('='))
+            .find(|(key, _)| *key == name)
+            .and_then(|(_, value)| value.parse::<u128>().ok())
+            .unwrap_or_else(|| panic!("missing or invalid {name} in {message:?}"))
+    };
+    let waited_ms = duration_ms("waited_ms");
+    let elapsed_ms = duration_ms("elapsed_ms");
+    assert!(
+        elapsed_ms >= waited_ms && waited_ms >= timeout.as_millis(),
+        "invalid timeout durations: {message}"
+    );
+}
+
+#[test]
+fn child_exit_before_signal_reports_stderr() {
+    // Nghiệm thu P-C16: buộc con thoát trước điểm báo, giữ mã thoát và stderr.
+    let dir = TempDir::new();
+    assert_interrupt_error(
+        || interrupt(&dir, "exit_before_signal", || {}),
+        &[
+            "child exited before its signal",
+            "stage=exit_before_signal",
+            "elapsed_ms=",
+            "exit_code=Some(42)",
+            "forced child failure",
+        ],
+    );
 }
 
 fn runs(directory: &TempDir) -> Vec<(String, Option<String>)> {
@@ -197,9 +358,18 @@ fn reopening_keeps_clean_outcome() {
 fn closing_run_replaces_its_own_backfilled_outcome() {
     // Nghiệm thu P-C10: hồi quy cho kết cục của chính phiên A khi hai tiến trình chồng lấn.
     let dir = TempDir::new();
-    let first = recorder(&dir.0);
-    wait_for(|| (opened_runs(&dir.0, false).ok()? == 1).then_some(()));
-    let original = runs(&dir).pop().unwrap();
+    let (observe, committed) = committed_batches();
+    let first = Recorder::open(
+        &dir.0,
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::new(8).unwrap(),
+        observe,
+    );
+    wait_for_commit(&committed, &first, "parent opening");
+    let [original] = runs(&dir).try_into().expect("expected one diagnostics run");
     assert_eq!(original.1, None);
 
     let reached = interrupt(&dir, "opening", || {

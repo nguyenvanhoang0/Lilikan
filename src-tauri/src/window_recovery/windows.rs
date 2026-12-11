@@ -233,6 +233,18 @@ pub(crate) fn simulate_renderer_failure<R: Runtime>(app: &AppHandle<R>) {
     failed(app, Failure::Renderer);
 }
 
+#[cfg(test)]
+pub(crate) struct ReplacementControl {
+    pub(crate) build: Box<dyn Fn() -> bool + Send + Sync>,
+    pub(crate) installed: Box<dyn Fn() + Send + Sync>,
+    pub(crate) incident: Box<dyn Fn() + Send + Sync>,
+}
+
+#[cfg(test)]
+pub(crate) fn simulate_browser_failure<R: Runtime>(app: &AppHandle<R>) {
+    failed(app, Failure::Browser);
+}
+
 fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
     match action {
         Action::Reload(_) | Action::Recreate(_) => {
@@ -249,7 +261,13 @@ fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
                 recreate(app);
             }
         }
-        Action::Dialog => show_dialog(app),
+        Action::Dialog => {
+            if let Ok(mut state) = app.state::<WindowRecovery>().lifecycle.lock() {
+                state.activation.clear();
+            }
+            cancel_unresponsive();
+            show_dialog(app);
+        }
     }
 }
 
@@ -284,10 +302,30 @@ pub(super) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
 }
 
 fn recreate<R: Runtime>(app: &AppHandle<R>) {
+    let generation = {
+        let recovery = app.state::<WindowRecovery>();
+        let Ok(mut state) = recovery.lifecycle.lock() else {
+            return;
+        };
+        // READY của trang cũ, kể cả đã xếp hàng ở Rust, không áp dụng cho cửa sổ mới.
+        state.activation_generation = state.activation_generation.wrapping_add(1);
+        state.activation_ready = false;
+        state.activation.detach_window();
+        state.activation_generation
+    };
+    cancel_unresponsive();
     // Tauri phải chờ WebView2 dựng controller. Khởi tạo từ luồng ngoài để luồng UI
     // còn xử lý sự kiện đóng và các thông điệp của WebView2 trong lúc chờ.
     let app = app.clone();
     thread::spawn(move || {
+        #[cfg(test)]
+        if let Some(control) = app.try_state::<ReplacementControl>()
+            && !(control.build)()
+        {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || replacement_failed(&handle));
+            return;
+        }
         let window = app
             .config()
             .app
@@ -295,7 +333,15 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
             .iter()
             .find(|window| window.label == MAIN_WINDOW)
             .and_then(|config| WebviewWindowBuilder::from_config(&app, config).ok())
-            .and_then(|builder| builder.visible(false).build().ok());
+            .and_then(|builder| {
+                builder
+                    .visible(false)
+                    .initialization_script(format!(
+                        "globalThis.__LILIKAN_ACTIVATION_GENERATION__ = {generation};"
+                    ))
+                    .build()
+                    .ok()
+            });
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             let running = handle
@@ -312,6 +358,11 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                 }
                 listen_to(&window);
                 let _ = window.show();
+                resume_activation(&handle);
+                #[cfg(test)]
+                if let Some(control) = handle.try_state::<ReplacementControl>() {
+                    (control.installed)();
+                }
             } else {
                 replacement_failed(&handle);
             }
@@ -327,6 +378,11 @@ fn replacement_failed<R: Runtime>(app: &AppHandle<R>) {
 }
 
 fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(test)]
+    if let Some(control) = app.try_state::<ReplacementControl>() {
+        (control.incident)();
+        return;
+    }
     let Ok(text) = serde_json::from_str::<IncidentText>(VI) else {
         quit_after_crash(app);
         return;
