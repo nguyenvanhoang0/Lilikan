@@ -54,9 +54,9 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Ca đỏ trước: viết `vietnamese-glyphs.spec.js` và chạy trên `main` hiện tại; ghi kết quả đo của hai ca vào Bàn giao (ca nạp phông đỏ chắc chắn; ca bề rộng ghi đỏ hay xanh trên Chromium Linux)
-- [ ] Chép phông, `OFL.txt`, `README.md` của thư mục `fonts/`
-- [ ] Viết `fonts.css`, nhập trong `main.ts`
+- [x] Ca đỏ trước: viết `vietnamese-glyphs.spec.js` và chạy trên `main` hiện tại; ghi kết quả đo của hai ca vào Bàn giao (ca nạp phông đỏ chắc chắn; ca bề rộng ghi đỏ hay xanh trên Chromium Linux)
+- [x] Chép phông, `OFL.txt`, `README.md` của thư mục `fonts/`
+- [x] Viết `fonts.css`, nhập trong `main.ts`
 - [ ] Ca đo xanh; ghi kích thước thư mục `fonts/`; ghi Bàn giao, sửa dòng "Còn mở" của P-B02
 
 ## Nghiệm thu
