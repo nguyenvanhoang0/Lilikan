@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Việc làm trước cho mỗi nhóm | 39–55 | 232 |
 | 3 | `docs/phieu/P-B31-phong-chu-viet-dau-chong.md` | Mục tiêu | 18–23 | 169 |
 | 4 | `docs/phieu/P-A04-vong-ghi-ban-van.md` | Miền hỗ trợ | 29–33 | 103 |
-| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–29 | 387 |
+| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–48 | 654 |
 
 Ngoài bảng: sau khi P-T03 gộp, đọc mục 6.8 của đặc tả 17 (bất biến và bảng ca N3); đọc đầu `docs/phat-trien/sqlite/kiem_tra.py` để biết cách `kiem_bo_dau` nạp tệp mẫu.
 
