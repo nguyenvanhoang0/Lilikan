@@ -1,6 +1,6 @@
 # P-T01 · PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** Claude (claude-opus-5-5)
 - **Cần có trước** —; **Mở khóa** P-A15, P-A16, P-A17, P-A18, P-A19, P-C11, P-C12, P-C13, P-C14, P-D03, P-D04 và các phiếu khung mô-đun (G5)
 
 ## Mục lục đọc
