@@ -16,6 +16,7 @@ Ca kiểm (tài liệu Chia nhóm lưu trữ §10):
   DM     danh mục bổ sung 03/12 tự nhất quán (nhãn, mục, quy tắc, gói, thiết lập) và dữ liệu mẫu dùng đúng mã
   TS     tham_so_mac_dinh.toml đủ trường; khớp mặc định thiết lập liên quan
   BD     bộ bỏ dấu ra đúng bo_dau_mau.json; tìm không dấu và có dấu trên FTS5 thật
+  Unicode  dạng chuẩn, độ dài, cụm ký tự và đầu vào UTF-16 lỗi trong unicode_mau.json
   MÃ     mã ở danh_muc_ma.toml đạt CHECK của cột; mã sai dạng bị chặn; mã dự trữ ghi được; kind và mã mở trong dữ liệu mẫu có ở danh mục
 """
 import glob, hashlib, json, os, random, re, sqlite3, sys, tempfile, tomllib
@@ -335,6 +336,107 @@ def kiem_bo_dau(kq, ix):
     ix.execute("DELETE FROM search_postings")
 
 
+def check_unicode_samples(results):
+    def grapheme_count(text):
+        # UAX #29 cho tập ký tự của ca mẫu. Ranh giới cụm giữ nguyên khi đổi sang NFD.
+        count = 0
+        regional_run = 0
+        pictograph_with_marks = after_pictograph_joiner = False
+        for char in unicodedata.normalize('NFD', text):
+            extend = '\u0300' <= char <= '\u036f'
+            joiner = char == '\u200d'
+            regional = '\U0001f1e6' <= char <= '\U0001f1ff'
+            pictograph = char in '👨👩👧'
+            ordinary = (' ' <= char <= '~' or '\u4e00' <= char <= '\u9fff'
+                        or char in '\u00a0đĐ\u2007\u202fﬁ𝒜'
+                        or ('\u0370' <= char <= '\u03ff' and unicodedata.category(char).startswith('L')))
+            if not (extend or joiner or regional or pictograph or ordinary):
+                raise ValueError(f'no fixture grapheme rule for U+{ord(char):04X}')
+
+            # GB9 gắn dấu tổ hợp và ZWJ; GB11 nối emoji; GB12/13 ghép cặp ký tự chỉ vùng.
+            joins = (extend or joiner or (pictograph and after_pictograph_joiner)
+                     or (regional and regional_run % 2 == 1))
+            if count == 0 or not joins:
+                count += 1
+            regional_run = regional_run + 1 if regional else 0
+            after_pictograph_joiner = joiner and pictograph_with_marks
+            pictograph_with_marks = pictograph or (extend and pictograph_with_marks)
+        return count
+
+    def has_unpaired_surrogate(units):
+        index = 0
+        while index < len(units):
+            unit = units[index]
+            if 0xd800 <= unit <= 0xdbff:
+                index += 1
+                if index == len(units) or not 0xdc00 <= units[index] <= 0xdfff:
+                    return True
+            elif 0xdc00 <= unit <= 0xdfff:
+                return True
+            index += 1
+        return False
+
+    try:
+        with open(os.path.join(GOC, 'unicode_mau.json'), encoding='utf-8') as file:
+            fixture = json.load(file)
+    except (OSError, ValueError) as error:
+        results.kiem(False, 'Unicode fixture', str(error))
+        return
+    cases = fixture.get('ca') if isinstance(fixture, dict) else None
+    valid_fixture = isinstance(cases, list) and bool(cases)
+    results.kiem(valid_fixture, 'Unicode fixture has cases')
+    if not valid_fixture:
+        return
+    results.kiem(type(fixture.get('phien_ban')) is int and fixture['phien_ban'] == 1,
+                 'Unicode fixture version')
+
+    seen = set()
+    text_fields = {'vao', 'nfc', 'nfd', 'utf8_byte', 'utf16_don_vi', 'cum_ky_tu', 'bo_dau', 'giu_dau'}
+    for case in cases:
+        code = case.get('ma') if isinstance(case, dict) else None
+        if not isinstance(code, str) or not code or code in seen:
+            results.kiem(False, 'Unicode unique case code', ascii(code))
+            continue
+        seen.add(code)
+        label = f'Unicode {code}'
+        if 'vao_utf16' in case:
+            # Xét các đơn vị số trực tiếp để dữ liệu lỗi không đi qua đường xử lý chuỗi.
+            units = case['vao_utf16']
+            valid = (isinstance(units, list) and all(type(unit) is int and 0 <= unit <= 0xffff for unit in units)
+                     and has_unpaired_surrogate(units) and case.get('tu_choi') is True
+                     and text_fields.isdisjoint(case))
+            results.kiem(valid, f'{label}.vao_utf16', 'expected an unpaired surrogate and rejection')
+            continue
+
+        text = case.get('vao')
+        if not isinstance(text, str) or 'tu_choi' in case:
+            results.kiem(False, f'{label}.vao', 'expected accepted Unicode text')
+            continue
+        try:
+            utf8_bytes = len(text.encode('utf-8'))
+        except UnicodeEncodeError:
+            results.kiem(False, f'{label}.vao', f'invalid Unicode text: {text!a}')
+            continue
+        try:
+            actual = {
+                'nfc': unicodedata.normalize('NFC', text),
+                'nfd': unicodedata.normalize('NFD', text),
+                'utf8_byte': utf8_bytes,
+                'utf16_don_vi': len(text.encode('utf-16-le')) // 2,
+                'cum_ky_tu': grapheme_count(text),
+            }
+        except ValueError as error:
+            results.kiem(False, f'{label}.cum_ky_tu', str(error))
+            continue
+        if (case.get('nhom') in ('dau_chong', 'chu_thuong_dung', 'trang_khong_ngat')
+                or 'bo_dau' in case or 'giu_dau' in case):
+            actual.update(bo_dau=bo_dau.bo_dau(text), giu_dau=bo_dau.giu_dau(text))
+        for field, value in actual.items():
+            saved = case.get(field)
+            results.kiem(type(saved) is type(value) and saved == value, f'{label}.{field}',
+                         f'calculated {value!a}, stored {saved!a}')
+
+
 def dem(con):
     return {b: con.execute(f'SELECT count(*) FROM "{b}"').fetchone()[0] for b in bang_cua(con)}
 
@@ -399,6 +501,7 @@ def main():
     kiem_danh_muc(kq, ws)
     kiem_tham_so(kq)
     kiem_bo_dau(kq, cons['index'])
+    check_unicode_samples(kq)
     co_du_lieu = {b for b, n in dem(ws).items() if n}
     for chu in [c for c in TIEN_TO if c != 'm08_journey']:
         kq.kiem(any(b.startswith(TIEN_TO[chu]) for b in co_du_lieu), f'Dữ liệu mẫu có ở {chu}')

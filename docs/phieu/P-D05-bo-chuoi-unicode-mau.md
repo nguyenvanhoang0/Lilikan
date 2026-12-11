@@ -59,9 +59,9 @@ Không migration. Tệp mẫu là dữ liệu kiểm, không vào kho tác giả
 
 ## Tiến độ
 
-- [ ] Khung tệp và sáu nhóm
-- [ ] Đáp án tính bằng chương trình
-- [ ] Hàm kiểm trong `kiem_tra.py`
+- [x] Khung tệp và sáu nhóm
+- [x] Đáp án tính bằng chương trình
+- [x] Hàm kiểm trong `kiem_tra.py`
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
