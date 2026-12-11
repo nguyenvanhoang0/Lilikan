@@ -21,7 +21,7 @@
 | Thiếu WebView2 | Bộ cài kèm trình cài WebView2 chạy ngoại tuyến; lúc chạy vẫn thiếu thì hộp Windows kèm liên kết |
 | P-B17 ca 4 | CI kiểm quyết định của adapter qua hàm hộp thoại thay được (Đợi thêm, Mở lại); bấm hộp thật chuyển sang Người kiểm. Lượt mở thứ ba khi lượt hai đang chờ: chung hạn, một hộp |
 | P-B21 giờ lưu | v0 ghi "theo lần lưu gần nhất", chưa ghi giờ (không đổi hợp đồng) |
-| P-B22 | Kho lần trước: đọc từ sổ đăng ký kho (mục có `open_seq` lớn nhất, MHT-05), không thêm mã thiết lập N6 (đổi 11/12 chiều, PR TL). Nút "Chỉ chỗ mới…" chờ A17 |
+| P-B22 | Kho lần trước: đọc từ sổ đăng ký kho (mục có `open_seq` lớn nhất, MHT-05), không thêm mã thiết lập N6; lệnh đọc `vault_last_get` làm ngay trong P-B22, không còn phiếu C14 (đổi 11/12 chiều, PR TL). Nút "Chỉ chỗ mới…" chờ A17 |
 | Wiki linh hoạt | Chỉ đưa vào v0 bốn mục đã chốt trong báo cáo 20 ngày (từ điển trường, tham chiếu toàn vẹn, ID gói/tùy chọn, mục tự tạo). Phần còn lại để sau |
 
 ## Phân việc đến thứ Hai
