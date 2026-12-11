@@ -1,6 +1,6 @@
 # P-B23 · Khung cửa sổ riêng theo canvas A19
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Claude (@nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Claude (@nguyenvanhoang0)
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md) (khi bỏ khung Windows, nút Đóng chết theo WebView; đường đóng có hạn của P-B16 là lối thoát) · **Mở khóa** —
 
 ## Mục lục đọc
