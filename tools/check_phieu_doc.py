@@ -404,7 +404,11 @@ def gate(step: str, code: str, pr: str) -> int:
         # chỉ nối hành vi) thì tài khoản nào cũng nhận (phien-code.md §1, quyết định 09/12).
         not_ui = "**Không phải phiếu UI/UX**" in text and "UI/UX" not in marks
         if not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
-            notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
+            if "**Khung tạm.**" in text:
+                # Chế độ khung tạm (phien-code.md §1, quyết định 11/12): tài khoản nào cũng nhận.
+                notes.append("phiếu UI/UX có dòng Khung tạm (phien-code.md §1): tài khoản nào cũng nhận; dựng từ bản sao docs/thiet-ke, nghiệm thu bằng ca đo hình học, ghi phần hình vào nợ hình")
+            else:
+                notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
         if "Cơ chế" in marks:
             missing = mechanism_gaps(text)
             for gap in missing:

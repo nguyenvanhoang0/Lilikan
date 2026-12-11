@@ -23,10 +23,14 @@ Thay trang trạng thái tạm hiện nay bằng màn Chưa mở kho theo canvas
 
 Ví dụ: kho `D:\Viết\Kho Lilikan` bị OneDrive giữ → 4b; đóng OneDrive, bấm Thử lại → mở kho, vào Thư viện.
 
+## Đã chốt (11/12, TL)
+
+- **"Chỉ chỗ mới…" ở 4c.** **Chốt: v0 chỉ có "Để sau, vẫn viết" và liên kết mở thư mục cha;** nút Chỉ chỗ mới chờ phiếu A17 (`vault_rebuild_folder`), theo quyết định mặc định 11/12.
+- **Khung tạm.** Chế độ khung tạm ([phien-code.md](../quy-trinh/phien-code.md) §1, 11/12): tài khoản không mở được canvas nhận được phiếu này. Dựng theo bản sao A19 mục 4 trong `docs/thiet-ke/` (canvas `1796799738-66d6`), ghi phiên bản đã chép vào Bàn giao. Nghiệm thu bằng ca đo vị trí và kích thước; phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
+
 ## Cần chốt trước `san_sang`
 
-- **"Kho lần trước" ở 4a.** Chưa có chỗ lưu đường dẫn kho mở thành công gần nhất. Đề xuất TL: một thiết lập máy qua N6 (mã thiết lập mới trong `danh_muc_ma.toml`, ghi khi `vault_open` thành công); nếu chưa thêm thì v0 bỏ dòng này.
-- **"Chỉ chỗ mới…" ở 4c** dùng `vault_rebuild_folder` (bước 5, chưa làm). Đề xuất TL: v0 chỉ có "Để sau, vẫn viết" và liên kết mở thư mục cha; nút Chỉ chỗ mới chờ phiếu bước 5.
+- **"Kho lần trước" ở 4a.** Chưa có chỗ lưu đường dẫn kho mở thành công gần nhất. Đề xuất TL: một thiết lập máy qua N6 (mã thiết lập mới trong `danh_muc_ma.toml`, ghi khi `vault_open` thành công); nếu chưa thêm thì v0 bỏ dòng này. Mặc định 11/12: thiết lập qua N6, mã mới do phiếu C14 (chưa viết), nên phiếu này chờ C14; chủ dự án chọn bỏ dòng ở v0 thì chốt xong và mở ngay sau P-B17.
 
 ## Phạm vi sửa
 
@@ -48,7 +52,7 @@ Không đổi (trừ khi chốt thiết lập "kho lần trước").
 ## Tiến độ
 
 - [ ] 4a, 4b, 4c
-- [ ] Ảnh chụp đặt cạnh A19
+- [ ] Ca Playwright đo vị trí và kích thước 4a, 4b, 4c; ảnh chụp đính vào PR (khung tạm)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
