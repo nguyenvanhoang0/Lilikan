@@ -71,32 +71,32 @@
   });
 
   async function openVault() {
-  const opened = await call("vault_open", { op_id: op(), vault_folder: null })
-    .catch(({ code }) => code);
-  await call("cfg_diag_mark", {
-    op_id: op(), observation: { kind: "ready", mark: "first_window" },
-  });
-  const { reloaded } = await call("cfg_incident_get", {});
-  await mark(`page-${page}-reloaded-${reloaded}`);
-  if (opened?.status === "opened" && preparesClose) {
-    const { story_id } = await call("lib_story_create", { op_id: op() });
-    const { context_id } = await call("lib_story_get", { story_id });
-    const { doc_id } = await call("lib_chapter_create", {
-      story_id, context_id, volume_id: null, op_id: op(),
+    const opened = await call("vault_open", { op_id: op(), vault_folder: null })
+      .catch(({ code }) => code);
+    await call("cfg_diag_mark", {
+      op_id: op(), observation: { kind: "ready", mark: "first_window" },
     });
-    const pane = { pane_id: "main", context_id, doc_id };
-    const { revision_id, content } = await call("ed_doc_open", {
-      ...pane, is_main_pane: true, workspace_key: null,
-    });
-    content.content[0].content = [{ type: "text", text: "B17 session_end" }];
-    sessionEnd = { ...pane, content, op_id: op(), expected_rev: revision_id, save_kind: "session_end" };
-  }
-  if (opened?.status === "opened") await mark("ready");
-  else if (opened === "vault.locked") {
-    await mark("vault-locked");
-    await mark("ready");
-  }
-  else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
+    const { reloaded } = await call("cfg_incident_get", {});
+    await mark(`page-${page}-reloaded-${reloaded}`);
+    if (opened?.status === "opened" && preparesClose) {
+      const { story_id } = await call("lib_story_create", { op_id: op() });
+      const { context_id } = await call("lib_story_get", { story_id });
+      const { doc_id } = await call("lib_chapter_create", {
+        story_id, context_id, volume_id: null, op_id: op(),
+      });
+      const pane = { pane_id: "main", context_id, doc_id };
+      const { revision_id, content } = await call("ed_doc_open", {
+        ...pane, is_main_pane: true, workspace_key: null,
+      });
+      content.content[0].content = [{ type: "text", text: "B17 session_end" }];
+      sessionEnd = { ...pane, content, op_id: op(), expected_rev: revision_id, save_kind: "session_end" };
+    }
+    if (opened?.status === "opened") await mark("ready");
+    else if (opened === "vault.locked") {
+      await mark("vault-locked");
+      await mark("ready");
+    }
+    else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
   }
   if (mode === "replacement-window") await mark("replacement-page-ready");
   else await openVault();

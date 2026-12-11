@@ -1,6 +1,6 @@
 # P-B34 · Lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính vẫn có hạn 3 giây
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -67,8 +67,8 @@ Không đổi.
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch trên PR nháp): bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô của Bảng ca
 - [x] Ca đỏ 5a–5g trên mã của P-B17
-- [ ] Mốc "cửa sổ chính có thể dùng" dùng chung cho khởi động và dựng lại; ca đạt
-- [ ] Bàn giao
+- [x] Mốc "cửa sổ chính có thể dùng" dùng chung cho khởi động và dựng lại; ca đạt
+- [x] Bàn giao
 
 ## Nghiệm thu
 
@@ -78,7 +78,7 @@ Không đổi.
 | 2 | Bảng ca 5h | Vẫn xanh |
 
 - [ ] **Người kiểm:** trên Windows, mở Lilikan lần hai lúc WebView2 vừa thoát (tắt tiến trình `msedgewebview2.exe` của Lilikan rồi mở lại ngay); cửa sổ thay thế hiện lại, không có hộp sự cố giả (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -87,12 +87,15 @@ Không đổi cách P-B16 đếm sập hay hộp sự cố của nó. Không đ�
 ## Bàn giao
 
 (Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: 12/12 mục bước `bat-dau`, 5/5 mục phiếu, 1/1 mục `ma-rust`. Đọc mục Mục tiêu, Bất biến, Bảng ca, Phạm vi sửa, Hợp đồng, Dữ liệu, Miền hỗ trợ, Tiến độ, Nghiệm thu, Không làm và Bàn giao của P-B34 để lập kế hoạch. Đối chiếu quyết định TL và báo cáo vòng 4 PR #127 với đường khởi động, dựng lại và fixture Windows. Tra dòng làn B trong `SO_HUU.toml`, quy tắc tài liệu mới trong `docs/AGENTS.md` và mẫu PR để nhận phiếu đúng phạm vi.
-- Đã xong: Kế hoạch phiên đầu có bất biến, ví dụ số và cách kiểm từng ô 5a–5h.
-- Kiểm: Cổng `bat-dau`, `check_phieu_doc.py` và `git diff --check`. Các ca Windows chờ phiên viết mã.
-- Còn mở: Chờ “Xác nhận kế hoạch” trên PR nháp.
-- Tiêu hao: 1 phiên. Phiên Codex không có số đo % hạn mức 5 giờ và ngữ cảnh cao nhất.
+- Đã đọc: 12/12 mục `bat-dau`, 5/5 mục `tiep-tuc`, 5/5 mục phiếu, 1/1 mục `ma-rust`, 1/1 mục `ma-ts`. Đọc các mục làm việc của P-B34 và quyết định trên PR #127, #146 để chốt phạm vi và Bảng ca. Tra `SO_HUU.toml`, `docs/AGENTS.md` và mẫu PR để nhận phiếu. Tra danh mục, `[cua_so]` và hợp đồng liên quan để dùng lại tham số, sự kiện và lệnh. Đọc `duyet-pr.md` mục 1–7, phần L3, để tự duyệt.
+- Đã xong: Khởi động và dựng lại cùng dùng `resume_activation`, giữ hạn từ lần mở đầu. READY mang định danh vòng đời qua `app/src/app/window-activation.ts` theo phạm vi chủ dự án đã cho phép. P-B16 hủy lượt đang giữ khi chuyển sang hộp sự cố của nó.
+  - Điều kiện 1: Chạy hết tác vụ mở khi cửa sổ vắng. Ca 5e xác nhận C chạy trước B và đúng một hạn ở B+3.000 ms.
+  - Điều kiện 2: Giữ READY cũ qua mốc cài cửa sổ thay. Mã chỉ gửi một ping sau READY của cửa sổ thay, kể cả khi nhận thêm READY cũ sau mốc cài.
+  - Điều kiện 3: Kiểm ACK đóng ở B+1.500 ms và ACK khi presenter đang chờ sau hạn. Cả hai cho 0 hộp, 0 lần tải lại. Ca đối chứng thiếu ACK cho 1 hộp.
+- Kiểm: 5a–5g đỏ đúng điểm ngắt trên mã P-B17 rồi xanh trên fixture Windows. Hồi quy 5h xanh. Bộ Rust, DDL, hợp đồng, `tools/check_*.py` và `pnpm check`, `lint`, `format:check` đạt.
+- Còn mở: Ca thao tác tay trong Nghiệm thu (chờ người kiểm).
+- Tiêu hao: 2 phiên. Phiên Codex không có số đo % hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án:**
 
-- Nếu Rust nhận READY sau khi cửa sổ thay thế đã có và thiếu thông tin nguồn gửi, xin chốt cách xác định READY thuộc cửa sổ nào trong phạm vi phiếu.
+- Không có.

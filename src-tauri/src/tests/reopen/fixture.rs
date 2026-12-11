@@ -17,6 +17,7 @@ use tauri::{
 };
 use uuid::Uuid;
 
+use super::replacement_fixture;
 use crate::{
     desktop_builder, setup_desktop,
     window_recovery::{self, ActivationControl},
@@ -64,7 +65,7 @@ fn b17_desktop_child() {
     let mut context = tauri::generate_context!();
     context.config_mut().identifier = app_identifier(&directory);
     context.config_mut().build.dev_url = None;
-    if super::replacement::is_case(&mode) {
+    if replacement_fixture::is_case(&mode) {
         for window in &mut context.config_mut().app.windows {
             window.create = false;
             window.data_directory = Some(directory.join(format!("{role}-replacement-data")));
@@ -105,7 +106,7 @@ fn b17_desktop_child() {
                 fs::write(markers.join(format!("{role}-{name}")), []).unwrap();
             });
             let startup = mode.starts_with("startup-");
-            let replacement = super::replacement::is_case(&mode);
+            let replacement = replacement_fixture::is_case(&mode);
             let window_delay = match mode.as_str() {
                 "startup-window-in-time" => Some(2_000),
                 "startup-window-after-deadline" => Some(3_100),
@@ -192,8 +193,8 @@ fn b17_desktop_child() {
                 });
             }
             if replacement {
-                activation = super::replacement::control(activation, &flags, &mode);
-                app.manage(super::replacement::replacement_control(&flags, &mode));
+                activation = replacement_fixture::control(activation, &flags, &mode);
+                app.manage(replacement_fixture::replacement_control(&flags, &mode));
             }
             app.manage(activation);
             if let Some(delay) = window_delay {
@@ -221,7 +222,7 @@ fn b17_desktop_child() {
             )?;
             fs::write(&stage, "adapter ready").unwrap();
             if a && replacement {
-                super::replacement::serve(app.handle(), flags);
+                replacement_fixture::serve(app.handle(), flags);
             } else if a {
                 let cover = matches!(mode.as_str(), "foreground" | "closing")
                     .then(|| {
