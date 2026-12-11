@@ -1,6 +1,6 @@
 # P-B34 · Lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính vẫn có hạn 3 giây
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -65,7 +65,7 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch trên PR nháp): bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô của Bảng ca
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch trên PR nháp): bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô của Bảng ca
 - [ ] Ca đỏ 5a–5g trên mã của P-B17
 - [ ] Mốc "cửa sổ chính có thể dùng" dùng chung cho khởi động và dựng lại; ca đạt
 - [ ] Bàn giao
@@ -87,10 +87,12 @@ Không đổi cách P-B16 đếm sập hay hộp sự cố của nó. Không đ�
 ## Bàn giao
 
 (Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: 5/5 (phần đọc thêm và lý do)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc: 12/12 mục bước `bat-dau`, 5/5 mục phiếu, 1/1 mục `ma-rust`. Đọc mục Mục tiêu, Bất biến, Bảng ca, Phạm vi sửa, Hợp đồng, Dữ liệu, Miền hỗ trợ, Tiến độ, Nghiệm thu, Không làm và Bàn giao của P-B34 để lập kế hoạch. Đối chiếu quyết định TL và báo cáo vòng 4 PR #127 với đường khởi động, dựng lại và fixture Windows. Tra dòng làn B trong `SO_HUU.toml`, quy tắc tài liệu mới trong `docs/AGENTS.md` và mẫu PR để nhận phiếu đúng phạm vi.
+- Đã xong: Kế hoạch phiên đầu có bất biến, ví dụ số và cách kiểm từng ô 5a–5h.
+- Kiểm: Cổng `bat-dau`, `check_phieu_doc.py` và `git diff --check`. Các ca Windows chờ phiên viết mã.
+- Còn mở: Chờ “Xác nhận kế hoạch” trên PR nháp.
+- Tiêu hao: 1 phiên. Phiên Codex không có số đo % hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án:**
+
+- Nếu Rust nhận READY sau khi cửa sổ thay thế đã có và thiếu thông tin nguồn gửi, xin chốt cách xác định READY thuộc cửa sổ nào trong phạm vi phiếu.
