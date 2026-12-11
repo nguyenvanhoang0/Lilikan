@@ -16,15 +16,16 @@
 
 ## Mục tiêu
 
-Sau phiếu này, mọi ca của `recovery_tests.rs` dùng `interrupt` (tiến trình con thật) đạt trên mọi lần chạy job Lõi Rust (windows-latest): 30 lần liền xanh trên CI. Đã đỏ chập chờn: `reopening_records_unknown_after_interruption_while_writing`, `reopening_twice_recovers_each_interrupted_run_once`, `reopening_records_unknown_after_interruption_while_opening_vault`.
+Sau phiếu này, mọi ca của `recovery_tests.rs` dùng `interrupt` (tiến trình con thật) đạt trên mọi lần chạy job Lõi Rust (windows-latest): 30 lần liền xanh trên CI. Đã đỏ chập chờn: `reopening_records_unknown_after_interruption_while_writing`, `reopening_twice_recovers_each_interrupted_run_once`, `reopening_records_unknown_after_interruption_while_opening_vault`, `closing_run_replaces_its_own_backfilled_outcome`.
 
-**Căn cứ** (ba lần đỏ ngày 11/12, cả ba trên Windows):
+**Căn cứ** (bốn lần đỏ ngày 11/12, cả bốn trên Windows):
 
 | Lần | Ca đỏ | Chỗ đỏ |
 |---|---|---|
 | CI `main` `6b9f925` | `reopening_records_unknown_after_interruption_while_writing` | `recovery_tests.rs:25`, `child stage timed out` (trần 10 giây) |
 | CI PR #134 | `reopening_twice_recovers_each_interrupted_run_once` | chạy lại thì xanh |
 | CI PR #139 `172a3fe` (PR chỉ có tài liệu) | `reopening_records_unknown_after_interruption_while_opening_vault` | `recovery_tests.rs:132`, `child exited before its signal`: tiến trình con **thoát sớm** (không phải chờ quá lâu); kiểu lỗi khác với hai lần trên |
+| CI PR #127 `37a3fa9` (đóng phiếu P-B17, chạy lại thì xanh) | `closing_run_replaces_its_own_backfilled_outcome` | `recovery_tests.rs:25`, `child stage timed out`: cùng kiểu với lần đầu |
 
  Các ca này sinh tiến trình con từ chính tệp thử, chờ tín hiệu qua tệp, rồi kết thúc tiến trình con. Ghi chú "nên sửa ƯU TIÊN" có từ 09/12 chưa được làm.
 
