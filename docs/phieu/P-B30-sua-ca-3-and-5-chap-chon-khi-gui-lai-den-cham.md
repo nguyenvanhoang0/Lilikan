@@ -1,17 +1,17 @@
 # P-B30 · Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI cho mọi PR chạm job Giao diện trên Windows)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B30`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B30`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/tests/support/sample-ipc.js` | toàn tệp | 1–62 | 216 |
-| 2 | `app/tests/support/test-sample-ipc.js` | dòng 55–94 | 55–94 | 157 |
-| 3 | `app/tests/support/test-sample-ipc.js` | dòng 121–157 | 121–157 | 142 |
+| 1 | `app/tests/support/sample-ipc.js` | toàn tệp | 1–73 | 272 |
+| 2 | `app/tests/support/test-sample-ipc.js` | dòng 60–110 | 60–110 | 175 |
+| 3 | `app/tests/support/test-sample-ipc.js` | dòng 160–207 | 160–207 | 216 |
 | 4 | `docs/phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md` | Bảng ca | 29–41 | 183 |
 | 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 
@@ -48,10 +48,10 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Ca đỏ trước: thêm tham số `delayTurns`, chạy ca `3 and 5` với `delayTurns` = 5 trên helper cũ, thấy đúng lỗi `resend` không xác định (dòng 133)
-- [ ] Thêm `waitFor` và thay các chỗ chờ một lượt trong ca
-- [ ] Chạy ca 20 lần liền trên Linux, cả hai biến thể 0 và 5 lượt
-- [ ] Ghi Bàn giao, mở PR; chờ chủ dự án chạy lại job Windows
+- [x] Ca đỏ trước: thêm tham số `delayTurns`, chạy ca `3 and 5` với `delayTurns` = 5 trên helper cũ, thấy đúng lỗi `resend` không xác định (dòng 133)
+- [x] Thêm `waitFor` và thay các chỗ chờ một lượt trong ca
+- [x] Chạy ca 20 lần liền trên Linux, cả hai biến thể 0 và 5 lượt
+- [x] Ghi Bàn giao, mở PR; chờ chủ dự án chạy lại job Windows
 
 ## Nghiệm thu
 
@@ -62,9 +62,9 @@ Không đổi.
 | 3 | `waitFor` với điều kiện không bao giờ đúng | Ném lỗi nêu điều kiện sau `turns` lượt, không treo |
 | 4 | Ca 1–2, 4, 6 của P-B19 | Vẫn xanh, không đổi |
 
-- [ ] Ca 1 đỏ trên mã cũ, đã ghi lỗi vào Bàn giao
-- [ ] `node --test` (cwd `app/`) đạt 20 lần liền trên Linux
-- [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1)
+- [x] Ca 1 đỏ trên mã cũ, đã ghi lỗi vào Bàn giao
+- [x] `node --test` (cwd `app/`) đạt 20 lần liền trên Linux
+- [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1) (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
@@ -73,11 +73,12 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 
 ## Bàn giao
 
-(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: N/N (phần đọc thêm và lý do)
-- Đã xong: kết quả quan sát được, commit cuối
-- Kiểm: lệnh và kết quả rút gọn; ca Người kiểm còn chờ
-- Còn mở: mã việc, phiếu kế
-- Tiêu hao: % hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất
+- Đã đọc: 6/6 mục bước + 5/5 mục phiếu. Đọc thêm Tiến độ, Nghiệm thu, Không làm và Bàn giao của P-B30 để chốt phạm vi, Hợp đồng giao tiếp §2 để đối chiếu gửi lại cùng `op_id` và nhận thành công đầu tiên, diff `duyet-pr.md` §5 sau rebase để tự duyệt.
+- Đã xong: commit `149c6b8`. Fixture đếm thành công trên chính Promise trả cho Autosave. Sau khi thả lượt 2, ca chờ cả hai Promise thành công rồi nhường một lượt để callback chạy. Hai biến thể 0 và 5 lượt kiểm hai lượt gửi cùng yêu cầu, cả hai đã xong và chỉ một revision được nhận.
+- Kiểm: từ `app/`, `node --test --test-name-pattern='P-B19 3 and 5' tests/support/test-sample-ipc.js` đỏ 2/2 ở mốc cũ khi bộ đếm Promise còn 1 dù cả hai lượt IPC đã `done`. Trên bản sao cố tình gọi `onSaved` cho phản hồi muộn, ca cũ xanh 2/2 và ca đã sửa đỏ 2/2 ở `saved`. Với Autosave nguyên bản, bộ đích đạt 6/6. Ca đỏ gốc `delayTurns=5` đồng bộ lượt 1 đã bị giữ, sau đó chỉ chờ một lượt ở hạn gửi lại. Đỏ tại `resend.done` đúng như báo cáo.
+- Kiểm đầy đủ: `node --test` Linux đạt 20/20 lượt, mỗi lượt 87 ca. Kiểm nhanh 6/6. Rust fmt, Clippy và test (426 đạt, 2 bỏ qua), SQLite (1.878), hợp đồng (213), mọi `tools/check_*.py` và `pnpm` check/lint/format đều đạt.
+- Còn mở: CI trên PR và chủ dự án chạy lại job Giao diện Windows 5 lần liên tiếp trên head đã sửa.
+- Tiêu hao: 2 phiên làm phiếu, gồm lượt sửa này. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- Tự kiểm: đã đọc quyết định chủ dự án. Ca đỏ chạm thứ tự phản hồi được báo. Sửa ở biên `save` của fixture. Đã kiểm tự động các hành vi chốt, nghiệm thu Windows chờ người kiểm.
 
-**Câu hỏi cho chủ dự án:** (điền khi có)
+**Câu hỏi cho chủ dự án:** Không có.
