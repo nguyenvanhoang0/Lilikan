@@ -1,11 +1,11 @@
 # P-T01 · PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** xong · **Nhận** Claude (claude-opus-5-5)
 - **Cần có trước** —; **Mở khóa** P-A15, P-A16, P-A17, P-A18, P-A19, P-C11, P-C12, P-C13, P-C14, P-D03, P-D04 và các phiếu khung mô-đun (G5)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T01`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T01`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 11.3. Quy tắc từ v0 | 220–228 | 75 |
 | 3 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 12.1. Danh mục mã bổ sung · danh_muc_ma.toml | 233–248 | 292 |
 | 4 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 12.2. Tham số mặc định · tham_so_mac_dinh.toml | 249–260 | 176 |
-| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–29 | 387 |
+| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–48 | 758 |
 | 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 125–133 | 133 |
 | 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 495–538 | 440 |
 
@@ -39,7 +39,7 @@ Một PR duy nhất đặt sẵn mọi mã, số, tên mà các phiếu nháp c�
 
 `docs/phat-trien/sqlite/` (hai tệp `.toml`, `README.md`), `docs/phat-trien/hop-dong/` (`loi.toml`, `lenh_nen_v0.toml`), mô tả PR.
 
-Ngoại lệ có tên (Hạng TL vốn chỉ sửa `docs/`, `tools/`): `app/src/lib/i18n/vi.json` (chữ giao diện của phiếu không UI/UX do TL chép, `phieu-viec.md` mục Phiếu UI/UX) và `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`, không sửa tay). Không chạm migration `.sql`, `crates/` hay `src-tauri/`.
+Ngoại lệ có tên (Hạng TL vốn chỉ sửa `docs/`, `tools/`): `app/src/lib/i18n/vi.json` (chữ giao diện của phiếu không UI/UX do TL chép, `phieu-viec.md` mục Phiếu UI/UX) và `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`, không sửa tay). Ngoại lệ có tên thứ ba (quyết định TL 11/12 sau duyệt kỹ thuật): `crates/lilikan-core/src/common/error.rs`, chỉ phần bản sao `ERROR_CODES` của `loi.toml`, vì bộ thử `matches_loi_toml` buộc hai nơi khớp nhau; bản sao, danh mục và kiểu sinh ra đi cùng một PR. Không chạm migration `.sql`, phần còn lại của `crates/` hay `src-tauri/`.
 
 ## Hợp đồng
 
@@ -57,20 +57,20 @@ Không migration. Khoảng số migration chỉ là bảng quy ước; phiếu s
 
 ## Tiến độ
 
-- [ ] Bảng nhu cầu trong mô tả PR
-- [ ] Mã, tham số (hai tệp `.toml` của `sqlite/`)
-- [ ] Lỗi, lệnh, khóa chữ
-- [ ] Khoảng số migration
-- [ ] Sinh lại kiểu TS và chạy bộ kiểm
-- [ ] Ghi Bàn giao
+- [x] Bảng nhu cầu trong mô tả PR
+- [x] Mã, tham số (hai tệp `.toml` của `sqlite/`)
+- [x] Lỗi, lệnh, khóa chữ
+- [x] Khoảng số migration
+- [x] Sinh lại kiểu TS và chạy bộ kiểm
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi mục mới có ít nhất một phiếu dùng ghi ở mô tả PR; không có mục thừa
-- [ ] Không mục cũ nào đổi giá trị (`git diff` chỉ có dòng thêm trong bốn tệp `.toml`)
-- [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py` và `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt
-- [ ] `cargo test` đạt và kiểu TS sinh ra đã commit
-- [ ] Mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
+- [x] Mỗi mục mới có ít nhất một phiếu dùng ghi ở mô tả PR; không có mục thừa
+- [x] Không mục cũ nào đổi giá trị (`git diff` chỉ có dòng thêm trong bốn tệp `.toml`)
+- [x] `python3 docs/phat-trien/sqlite/kiem_tra.py` và `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt
+- [x] `cargo test` đạt và kiểu TS sinh ra đã commit
+- [x] Mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
 
 ## Không làm
 
@@ -78,4 +78,17 @@ Không viết phiếu A15…D04 (phiếu của chúng viết riêng); không đ�
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu; thêm tệp đích, 17 §7.1, §7.3, §7.4, A06-Q3, 10 Trạng thái hiển thị, bản sao thiết kế A0, A1, F7, P10, `migration.rs`, `error-messages.test.js`.
+- **Đã xong** Danh mục `[n1.package]`; hai tham số `goi.*`; ba mã lỗi; năm lệnh; sáu khóa chữ; bảng khoảng số migration và quy tắc thứ tự chạy ở README DDL.
+- **Kiểm** `cargo fmt/clippy/test`, `kiem_tra.py` 1880, `kiem_hop_dong.py` 221, mọi `tools/check_*.py`, bộ thử sinh mã, `pnpm check/lint/format:check`, `error-messages.test.js` đạt. Bốn tệp `.toml` chỉ có dòng thêm.
+- **Phạm vi** `common/error.rs` thêm ba dòng vào `ERROR_CODES` theo ngoại lệ thứ ba của phiếu (quyết định TL 11/12); `matches_loi_toml` đạt.
+- **Đã duyệt** Đạt vòng 1, 0 Chặn, người duyệt độc lập (Codex).
+
+**Quyết định 11/12 (TL, chủ dự án đồng ý)**
+
+1. Khoảng số migration ở `sqlite/README.md`, kèm quy tắc hai thứ tự chạy cho kết quả như nhau.
+2. A18 coi xung đột định danh (`conflict.identity`) là một dòng ở bước xem trước, giữ revision đã có khi cùng ID mà payload khác; không thêm mã lỗi riêng.
+3. C14 "kho lần trước" đọc sổ đăng ký kho (MHT-05, `open_seq`), không thêm mã; cập nhật quyết định mặc định đang giao N6 cho C14 (TL, PR riêng).
+4. A17 dựng SQLite ở vùng tạm, xác thực rồi mới đăng ký kho; điểm gọi lệnh chốt trước khi A17 đặt lệnh mới.
+5. Chưa thêm số không có trong đặc tả (hạn chờ việc nền, giới hạn giải nén ZIP); A18 chốt giới hạn giải nén, A15 và D03 chốt ánh xạ thư mục codec theo manifest kèm ví dụ round-trip; chưa có lệnh hủy việc nền.
+6. Ba câu lỗi và `backup.state.up_to_date` còn đối chiếu canvas gốc, không chặn phiếu này. Ánh xạ mã lỗi hệ tệp còn lại giao P-A21.

@@ -28,6 +28,8 @@ giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon =
 lo_byte = { gia_tri = 16, don_vi = "MiB", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn chưa nén mỗi lô" }
 lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn bản ghi mỗi lô; cắt tại biên bản ghi" }
 the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
+phien_ban_dinh_dang = { gia_tri = 2, don_vi = "phiên bản", trang_thai = "thu", nguon = "17 §7.2 (đề xuất định dạng gói phiên bản 2)", mo_ta = "format_version ghi vào manifest.json của gói theo lô (P-T01; dùng: A15, A17, A18, D03)" }
+sao_luu_tu_dong_dong_thoi = { gia_tri = 1, don_vi = "lượt", trang_thai = "thu", nguon = "17 §7.3 (mặc định một lượt sao lưu tự động mỗi kho)", mo_ta = "Số lượt sao lưu tự động chạy cùng lúc trong một kho; mỗi phạm vi luôn tối đa một lượt (P-T01; dùng: A16)" }
 
 [cua_so]
 # Cửa sổ và sự cố giao diện (A19, P-B16, P-B17; chốt 09/12)

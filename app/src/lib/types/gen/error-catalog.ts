@@ -44,6 +44,14 @@ export const ERROR_CATALOG = {
     "retry": false,
     "presentation": "dialog"
   },
+  "io.disk_full": {
+    "retry": true,
+    "presentation": "banner"
+  },
+  "io.legacy_encoding": {
+    "retry": false,
+    "presentation": "dialog"
+  },
   "io.permission": {
     "retry": false,
     "presentation": "dialog"
@@ -73,6 +81,10 @@ export const ERROR_CATALOG = {
     "presentation": "toast"
   },
   "vault.format_newer": {
+    "retry": false,
+    "presentation": "dialog"
+  },
+  "vault.id_mismatch": {
     "retry": false,
     "presentation": "dialog"
   },
