@@ -62,7 +62,7 @@ Không.
 
 ## Tiến độ
 
-- [ ] Bất biến N1 (PR nháp trước, 12/12)
+- [x] Bất biến N1 (PR nháp trước, 12/12)
 - [ ] Bảng ca N1
 - [ ] Bất biến và bảng ca N4
 - [ ] Dòng MHT
