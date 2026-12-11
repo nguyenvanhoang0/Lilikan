@@ -365,10 +365,10 @@
   },
   "F5-Nhom-viec.dc.html": {
    "expand": "fill",
-   "h": 4450,
+   "h": 5200,
    "is_interactive": true,
    "page": "luong",
-   "title": "F5 · Nhóm việc · việc còn lại gom theo chỗ làm, xếp theo lô (15 nhóm)",
+   "title": "F5 · Nhóm việc · đợt hai: 16 nhóm, 126 việc, đánh dấu 36 mục chưa có",
    "w": 1440,
    "x": 6080,
    "y": 0
@@ -412,6 +412,92 @@
    "w": 1440,
    "x": 12160,
    "y": 0
+  },
+  "M03-Y-tuong.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "M03 · Ý tưởng · danh sách, ghi ý nhanh, ý tưởng cạnh bản văn · nguồn cho M1 (chạy thử)",
+   "w": 1440,
+   "x": 10680,
+   "y": 0
+  },
+  "M03b-Duyet-nhanh.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "M03b · Duyệt nhanh Ý tưởng · đưa ý thành hồ sơ Wiki hoặc bổ sung hồ sơ · nguồn cho M1 + M2 (chạy thử)",
+   "w": 1440,
+   "x": 12200,
+   "y": 0
+  },
+  "M06-Tim-kiem.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "M06 · Tìm kiếm toàn kho · phạm vi, kết quả theo nguồn · nguồn cho N5 và trang Tìm kiếm của A0 (chạy thử)",
+   "w": 1440,
+   "x": 13720,
+   "y": 0
+  },
+  "M07-Ngon-ngu-doi-chieu.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "M07 · Ngôn ngữ và đối chiếu bản dịch · nguồn cho M10 (chạy thử)",
+   "w": 1440,
+   "x": 15240,
+   "y": 0
+  },
+  "M08-Hanh-trinh-viet.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "da-ghep",
+   "title": "M08 · Hành trình viết · phiên viết, mục tiêu, sản lượng · nguồn cho M8 (chạy thử)",
+   "w": 1440,
+   "x": 16760,
+   "y": 0
+  },
+  "B1-Thu-vien.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "page": "da-ghep",
+   "title": "B1 · Thư viện (kiểu Kệ) · tách từ A0, trang tĩnh, dữ liệu mẫu",
+   "w": 1440,
+   "x": 0,
+   "y": 5100
+  },
+  "B2-Chi-tiet-truyen.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "page": "da-ghep",
+   "title": "B2 · Chi tiết Truyện · tách từ A0, trang tĩnh, dữ liệu mẫu",
+   "w": 1440,
+   "x": 1520,
+   "y": 5100
+  },
+  "B3-Chi-tiet-quyen.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "page": "da-ghep",
+   "title": "B3 · Chi tiết Quyển · tách từ A0, trang tĩnh, dữ liệu mẫu",
+   "w": 1440,
+   "x": 3040,
+   "y": 5100
+  },
+  "A19-Khung-cua-so-va-su-co.dc.html": {
+   "x": 13680,
+   "y": 0,
+   "w": 1440,
+   "h": 5760,
+   "page": "tong",
+   "is_interactive": true,
+   "title": "A19 · Khung cửa sổ riêng (Ẩn, Phóng to/Thu gọn, Đóng) và các trạng thái sự cố · P-B16 giao diện sập, P-B17 mở lần hai, màn Chưa mở kho (chạy thử)"
   }
  },
  "createdOnFiles": {
@@ -434,7 +520,10 @@
   "t10",
   "t11",
   "t12",
-  "t20"
+  "t20",
+  "g6",
+  "g7",
+  "t21"
  ],
  "notes": {
   "t1": {
@@ -543,6 +632,31 @@
    "w": 240,
    "x": 0,
    "y": -300
+  },
+  "g7": {
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "da-ghep",
+   "text": "Thư viện, Truyện, Quyển · tách từ A0",
+   "x": 0,
+   "y": 4800
+  },
+  "g6": {
+   "kind": "title1",
+   "page": "da-ghep",
+   "text": "Bảng nguồn chưa ghép · bản 02/12, trước khi chia lại mô-đun, chỉ để tham khảo",
+   "x": 10680,
+   "y": -300,
+   "maxW": 7520
+  },
+  "t21": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "tong",
+   "text": "Cơ chế ứng dụng · khung cửa sổ và sự cố",
+   "w": 240,
+   "x": 13680,
+   "y": -300
   }
  },
  "order": [
@@ -581,6 +695,7 @@
   "A16-Lich-hu-cau.dc.html",
   "A17-Thoi-gian-dac-biet.dc.html",
   "A18-Quan-he-Wiki.dc.html",
+  "A19-Khung-cua-so-va-su-co.dc.html",
   "F1-So-do-dieu-huong.dc.html",
   "F2-Luong-thao-tac.dc.html",
   "F3-Ma-tran-CRUD.dc.html",
@@ -589,7 +704,15 @@
   "F6-Du-lieu-chua-thiet-ke.dc.html",
   "F7-Xoa-Quyen-gop-ho-so.dc.html",
   "F8-Ca-du-lieu-con-lai.dc.html",
-  "F9-Thu-vien-chuc-nang.dc.html"
+  "F9-Thu-vien-chuc-nang.dc.html",
+  "M03-Y-tuong.dc.html",
+  "M03b-Duyet-nhanh.dc.html",
+  "M06-Tim-kiem.dc.html",
+  "M07-Ngon-ngu-doi-chieu.dc.html",
+  "M08-Hanh-trinh-viet.dc.html",
+  "B1-Thu-vien.dc.html",
+  "B2-Chi-tiet-truyen.dc.html",
+  "B3-Chi-tiet-quyen.dc.html"
  ],
  "pages": [
   {
