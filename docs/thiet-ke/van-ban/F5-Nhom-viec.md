@@ -1,38 +1,40 @@
 <!-- Sinh từ bang/F5-Nhom-viec.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Nhóm việc
-Luồng điều hướng · nhóm việc
-## Việc còn lại, gom theo chỗ làm
-Gom 50 chức năng chưa xong ở F2, các ô thiếu ở F3, các màn chật ở F4 và các hàng còn chờ ở A1.2 thành 15 nhóm. Mỗi nhóm đụng cùng một thành phần, một chỗ trong A0 hoặc một bảng nguồn, nên làm trong một lượt thì ít phải đọc lại. Chấm màu là trạng thái ở F2; chấm xám là việc từ F3, F4, A1.2.
+Luồng điều hướng · nhóm việc · đợt hai
+## Các nhóm thiết kế đợt hai
+Gom 126 việc còn lại thành 16 nhóm theo chỗ làm: 49 chức năng chưa xong ở F2, các ô thiếu ở F3, màn chật ở F4, ca dữ liệu ở F6, F8 và các mục thêm từ kiểm kê 08/12. Mỗi việc có nhãn mức; 36 mục Chưa có là phần phải thiết kế mới, gồm các trang mất bảng nguồn (M03, M03b, M06, M07, M08 đã gỡ khỏi canvas). Chi tiết ở tài liệu Kiểm kê phần chưa thiết kế 08/12.
+Chưa có36Chưa vẽ ở bảng nào, hoặc bảng nguồn đã gỡ khỏi canvas: thiết kế mớiToast18A0 có nút, bấm chỉ ra dòng mô tả: vẽ hộp, trang đóBảng riêng37Đã vẽ ở bảng riêng: ghép vào A0Một phần12Có chỗ trong A0, còn thiếu một phần luồngSửa đường5Làm được nhưng đường dài hoặc lệch chỗSửa lại17Đã có, cần gọn hoặc áp quy tắcQuyết định1Không cần vẽ, cần chốt
+Chỉ hiện mục Chưa có
 Chủ đề
 Không có lựa chọn khớp
 ### Thứ tự làm
-Các nhóm trong cùng một lô làm song song được. Chữ S, M, L là cỡ việc: nhỏ (một lượt sửa), vừa (2–3 lượt), lớn (ghép cả một bảng).
+Các nhóm trong cùng một lô làm song song được. Số tròn là số mục Chưa có của nhóm. Chữ S, M, L là cỡ việc: nhỏ (một lượt sửa), vừa (2–3 lượt), lớn (ghép cả một bảng).
 #### Lô 0 · Chốt trước
 Quyết định, không cần vẽ. Các nhóm sau dựa vào đây.
 N0Các quyết định đang treoS
 #### Lô 1 · Sửa trên cái đã có
 Chỉ đụng giao diện A0 và các bảng hiện có; làm song song được.
-N12Quét quy tắc chung trên mọi bảngSN7Gọn màn Soạn thảoMN1Xóa, lưu trữ, khôi phụcM
+N12Quét quy tắc chung trên mọi bảngSN7Gọn màn Soạn thảo1MN1Xóa, lưu trữ, khôi phục3M
 #### Lô 2 · Hộp và trang cấu hình
 Dựng các hộp còn là toast; ghép A10.
-N2Hộp chọn đích, xem trước, xác nhậnMN3Ghép A10: Bộ công cụ, Công cụ và kiểm traLN9Cài đặt còn lạiSN14Hệ quả dây chuyền và định danhM
+N2Hộp chọn đích, xem trước, xác nhận3MN3Ghép A10: Bộ công cụ, Công cụ và kiểm tra2LN9Cài đặt còn lại1SN14Hệ quả dây chuyền và định danh5M
 #### Lô 3 · Ghép Wiki, Mệnh đề, Bảng lệnh
 Cần Lô 0 (chọn cột công cụ, phím) và Lô 2 (mức công cụ).
-N4Ghép Wiki: hồ sơ và gợi ýLN5Mệnh đềMN8Bảng lệnh và cửa sổM
+N4Ghép Wiki: hồ sơ và gợi ý1LN5Mệnh đềMN8Bảng lệnh và cửa sổM
 #### Lô 4 · Thời gian và các trang lớn
-Cần bộ công cụ đã ghép để bật Nâng cao.
-N6Timeline và thời gianLN10Các trang còn trốngLN11Phiên bản và nhánhM
-#### Để sau theo lộ trình
-Bước 8–10 và phần chưa tới lúc.
-N13Để sau theo lộ trìnhM
+Cần bộ công cụ đã ghép để bật Nâng cao; gồm các trang chưa có bảng.
+N6Timeline và thời gian4LN10Các trang còn trống6LN15Trang của mô-đun chưa có bảng5LN11Phiên bản và nhánh1M
+#### Để sau
+Chưa tới lúc; giữ lối vào hiện tại.
+N13Để sau4M
 ### Lô 0 · Chốt trước
 Quyết định, không cần vẽ. Các nhóm sau dựa vào đây.
 N0
 #### Các quyết định đang treo
 S
-Không vẽ gì; mỗi câu trả lời mở khóa một nhóm phía sau. Đã bỏ ba câu tài liệu trả lời sẵn: thùng rác là Lưu trữ với xóa mềm (17 §3), xuất Markdown trước rồi DOCX, PDF, EPUB khi phát hành (17 §7.1), V1 một máy cho một kho (17 §5.2). Đã chốt 02/12: xóa Quyển, gộp hồ sơ, đánh số Chương theo cấp Truyện và theo loại Chương, ba ca chuyển kho, xóa Chương, gỡ quan hệ, bỏ lịch (F7, F8); Q-02, Q-03, Q-04, Q-06, Q-08, Q-09, Q-10, Ctrl+K, lối vào Quan hệ, D-12 Ảnh (A1.2 #81–84); cột công cụ theo quyết định 26/11 (Mệnh đề thay Wiki).
-Mức mặc định của bản mẫu A0
+Không vẽ gì; mỗi câu trả lời mở khóa một nhóm phía sau. Đã bỏ ba câu tài liệu trả lời sẵn: thùng rác là Lưu trữ với xóa mềm (17 §3), xuất Markdown trước rồi DOCX, PDF, EPUB khi phát hành (17 §7.1), một máy cho một kho (17 §5.2). Đã chốt 02/12: xóa Quyển, gộp hồ sơ, đánh số Chương theo cấp Truyện và theo loại Chương, ba ca chuyển kho, xóa Chương, gỡ quan hệ, bỏ lịch (F7, F8); Q-02, Q-03, Q-04, Q-06, Q-08, Q-09, Q-10, Ctrl+K, lối vào Quan hệ, D-12 Ảnh (A1.2 #81–84); cột công cụ theo quyết định 26/11 (Mệnh đề thay Wiki); 6 phần nền và 10 mô-đun.
+Quyết địnhMức mặc định của bản mẫu A0
 1 việc · 0 từ F2Bảng: A1.2
 ### Lô 1 · Sửa trên cái đã có
 Chỉ đụng giao diện A0 và các bảng hiện có; làm song song được.
@@ -40,176 +42,207 @@ N12
 #### Quét quy tắc chung trên mọi bảng
 S
 Việc cơ học, chạy bằng script như lượt đổi dropdown 01/12.
-Quy tắc #71: mọi biểu đồ, sơ đồ, bảng cuộn và kéo được (mới áp ở F1–F5)
-Nhóm chọn có nút “+ thêm” (A8 bSubs) theo quy tắc dropdown
-Đích bấm tối thiểu 24px: A16 Bộ lịch (48 chỗ), A13 sơ đồ nhánh (33), A15 (23), lưới Wiki × Timeline (30)
-Gom cỡ chữ: hộp Công cụ nâng cao có 15 cỡ
-A15: thu gọn mục trống
+Sửa lạiQuy tắc #71: mọi biểu đồ, sơ đồ, bảng cuộn và kéo được (đã áp F1–F5, A8)
+Sửa lạiNhóm chọn có nút “+ thêm” (A8 bSubs) theo quy tắc dropdown
+Sửa lạiĐích bấm tối thiểu 24px: A16 Bộ lịch (48 chỗ), A13 sơ đồ nhánh (33), A15 (23), lưới Wiki × Timeline (30)
+Sửa lạiGom cỡ chữ: hộp Công cụ nâng cao có 15 cỡ
+Sửa lạiA15: thu gọn mục trống
 5 việc · 0 từ F2Bảng: Mọi bảng chưa ghép, A0Cần trước: N0 (không bắt buộc)
 N7
 #### Gọn màn Soạn thảo
-M
+1 chưa cóM
 Cùng một trang A0 (vùng viết); số đo F4 làm chuẩn so trước sau.
-Nền 46 điều khiển: gộp đầu trang với thanh tab, thanh định dạng thu theo độ rộng
-Nút ⧉ ở mục lục chỉ hiện khi rê chuột hoặc focus dòng (bớt 25 nút)
-Chế độ Đơn giản: ẩn khay công cụ, thanh trạng thái chỉ giữ trạng thái lưu
-Tìm và thay: tùy chọn vào ⋯, dòng Thay mở khi cần
-Menu Thêm 25 mục: chia nhóm
-Tab Wiki × Timeline: gom Góc nhìn và Cột vào menu Hiển thị
-Tab Mệnh đề: chọn theo hàng
-Tab có từ 2 khung: cột công cụ mặc định đóng
-8 việc · 0 từ F2Bảng: A0
+Sửa lạiNền 46 điều khiển: gộp đầu trang với thanh tab, thanh định dạng thu theo độ rộng
+Sửa lạiNút ⧉ ở mục lục chỉ hiện khi rê chuột hoặc focus dòng (bớt 25 nút)
+Sửa lạiChế độ Đơn giản: ẩn khay công cụ, thanh trạng thái chỉ giữ trạng thái lưu
+Sửa lạiTìm và thay: tùy chọn vào ⋯, dòng Thay mở khi cần
+Sửa lạiMenu Thêm 25 mục: chia nhóm
+Sửa lạiTab Wiki × Timeline: gom Góc nhìn và Cột vào menu Hiển thị
+Sửa lạiTab Mệnh đề: chọn theo hàng
+Sửa lạiTab có từ 2 khung: cột công cụ mặc định đóng
+Chưa cóBố cục Hai trang giấy: vẽ hoặc bỏ lựa chọn (đang là toast “chưa thiết kế”)
+9 việc · 0 từ F2Bảng: A0
 N1
 #### Xóa, lưu trữ, khôi phục
-M
+3 chưa cóM
 Một hộp xác nhận có hoàn tác và một trang Lưu trữ dùng cho mọi loại; trong A0 cùng đi qua hàm menu ⋯ của bảng chi tiết.
-Khôi phục mục đã lưu trữA0
-Thùng rác—
-F3 cột Xóa: Quyển, Ghi chú, bản ghi theo mốc, Arc chưa có; 7 loại chỉ có toast
-F3 cột Khôi phục: 11 loại chưa lấy lại được
-Ghi chú sửa được chữ
-Xóa Quyển, Lưu trữ cả Quyển, Xóa vĩnh viễn từ Lưu trữ (F7)
-Dùng lại mẫu “Xóa và hoàn tác”, “Xóa vĩnh viễn” ở A3
-7 việc · 2 từ F2Bảng: A0, A3Cần trước: N0 (Quyển, Thùng rác)
+ToastKhôi phục mục đã lưu trữA0
+Chưa cóLưu trữ (đã xóa)—
+Chưa cóXóa ghi chú, bản ghi theo mốc, Arc, vai trò văn bản (F3)
+ToastXóa có hoàn tác cho 7 loại đang là toast (F3)
+Chưa cóKhôi phục 11 loại chưa lấy lại được (F3)
+Một phầnGhi chú sửa được chữ
+Bảng riêngXóa Quyển, Lưu trữ cả Quyển, Xóa vĩnh viễn từ Lưu trữ (F7)
+Bảng riêngDùng lại mẫu “Xóa và hoàn tác”, “Xóa vĩnh viễn” ở A3
+8 việc · 2 từ F2Bảng: A0, A3, F7Cần trước: N0
 ### Lô 2 · Hộp và trang cấu hình
 Dựng các hộp còn là toast; ghép A10.
 N2
 #### Hộp chọn đích, xem trước, xác nhận
-M
+3 chưa cóM
 Các toast ở Truyện và Quyển đều là cùng một dạng hộp 2–3 bước; dựng một khung, thay nội dung.
-Gom Chương vào QuyểnA0
-Tạo Chương từ bản thảoA0
-Dời Chương hoặc bản thảoA0
-Đổi ảnh bìaA3 · F26
-Nhãn trạng thái ChươngA0
-Kho ảnhA0
-Phục hồi từ góiA0
-Xuất cả Truyện hoặc Quyển để đăng, in—
-Nhập dự án, bản thảo từ tệpA0
-F3: tải ảnh lên kho, ảnh bìa Truyện và Quyển, Chuyển Chương sang Quyển khác
-Ghép mẫu F26 (A3) cho ảnh bìa
-11 việc · 9 từ F2Bảng: A0, A3Cần trước: N0 (định dạng Xuất)
+Sửa đườngGom Chương vào QuyểnA0
+ToastTạo Chương từ bản thảoA0
+ToastDời Chương hoặc bản thảoA0
+ToastĐổi ảnh bìaA3 · F26
+Sửa đườngNhãn trạng thái ChươngA0
+Một phầnKho ảnhA0
+ToastPhục hồi từ góiA0
+Chưa cóXuất cả Truyện hoặc Quyển để đăng, in—
+Bảng riêngNhập dự án, bản thảo từ tệpA0
+Chưa cóTải ảnh lên kho (F3)
+ToastChuyển Chương sang Quyển khác (F3)
+Bảng riêngẢnh bìa Truyện, Quyển theo mẫu F26 (A3)
+Bảng riêngHộp Dời, Sao chép, Liên kết trích dẫn theo Trang-thai §5
+ToastXuất gói Truyện, Quyển; phục hồi Truyện từ gói
+Chưa cóĐổi thứ tự Chương, cảnh có xem trước (F6)
+Bảng riêngChuyển kho sang thư mục khác (F7 mục 4)
+Bảng riêngNhập .docx, .md, tách Chương (F8 mục 6)
+17 việc · 9 từ F2Bảng: A0, A3, F7, F8, Trang-thaiCần trước: N0
 N3
 #### Ghép A10: Bộ công cụ, Công cụ và kiểm tra
-L
+2 chưa cóL
 Mọi lối cụt “bật ở Công cụ và kiểm tra của Quyển” và mọi đường dài để đổi mức đều chờ đúng một trang.
-Bộ công cụ của QuyểnA0
-Tinh chỉnh bộ công cụA10
-Công cụ và kiểm tra của QuyểnA0 · A10
-Công cụ nâng caoA0
-Ẩn hiện nút cột theo bộ công cụA10
-Timeline Ngang, Làn (Nâng cao)A0
-Đổi mức Wiki × Timeline của TruyệnA0
-Gắn đầu, cuối cảnh vào đoạnA0
-A1.2 hàng 8, 19
-Hộp Bộ công cụ ở trang Truyện: chỉ hiện cách viết và gói đang bật (F4)
-Hộp Công cụ nâng cao: mỗi thẻ một dòng mô tả (F4)
-F3: Bộ công cụ của tôi
-12 việc · 8 từ F2Bảng: A0, A10
+Sửa đườngBộ công cụ của QuyểnA0
+Bảng riêngTinh chỉnh bộ công cụA10
+ToastCông cụ và kiểm tra của QuyểnA0 · A10
+Một phầnCông cụ nâng caoA0
+Bảng riêngẨn hiện nút cột theo bộ công cụA10
+Sửa đườngTimeline Ngang, Làn (Nâng cao)A0
+Sửa đườngĐổi mức Wiki × Timeline của TruyệnA0
+Một phầnGắn đầu, cuối cảnh vào đoạnA0
+Bảng riêngA1.2 hàng 8, 19
+Sửa lạiHộp Bộ công cụ ở trang Truyện: chỉ hiện cách viết và gói đang bật (F4)
+Sửa lạiHộp Công cụ nâng cao: mỗi thẻ một dòng mô tả (F4)
+Bảng riêngBộ công cụ của tôi (F3)
+Chưa cóA0 đọc bộ công cụ của Truyện, ẩn lối vào khi mô-đun tắt
+Chưa cóĐổi mức Cơ bản, Nâng cao an toàn (F6)
+14 việc · 8 từ F2Bảng: A0, A10
 N9
 #### Cài đặt còn lại
-S
+1 chưa cóS
 Cùng trang Cài đặt và cùng kiểu dòng thiết lập.
-Danh mục cài đặt đầy đủP10b
-Bộ định dạng vai tròA14
-Thành phần văn bảnA0
-A1.2 hàng 18: Bộ định dạng vai trò A14
-Sửa danh sách thẻ Wiki, loại cảnh mặc định (đang là toast)
-Rút mô tả Cài đặt › Thư viện, › Soạn thảo, › Thanh (F4)
-6 việc · 3 từ F2Bảng: A0, P10b, A14
+Một phầnDanh mục cài đặt đầy đủP10b
+Bảng riêngBộ định dạng vai tròA14
+Một phầnThành phần văn bảnA0
+Bảng riêngA1.2 hàng 18: Bộ định dạng vai trò A14
+ToastSửa danh sách thẻ Wiki, loại cảnh mặc định
+Sửa lạiRút mô tả Cài đặt › Thư viện, › Soạn thảo, › Thanh (F4)
+ToastXuất nhật ký cá nhân; lịch sử hoạt động ở chế độ đọc
+Chưa cóTrợ giúp ngoại tuyến, danh sách giấy phép
+8 việc · 3 từ F2Bảng: A0, P10b, A14
 N14
 #### Hệ quả dây chuyền và định danh
-M
-Cùng một câu hỏi: khi một thứ bị xóa, gộp, dời hay mất, những thứ trỏ vào nó đi đâu. Phần lớn quy tắc đã có ở tài liệu 17 §3, §5, §6.1, chỉ còn vẽ; gộp hồ sơ và lượt mệnh đề khi mất cảnh thì chưa có.
-Xóa hồ sơ Wiki đang được dùng: liên kết, mệnh đề, bản ghi theo mốc, quan hệ (F6)
-Xóa Chương, cảnh: lượt mệnh đề, bản ghi theo mốc, ghi chú gắn đoạn (F6)
-Gộp hai hồ sơ trùng: theo F7 (độ khớp, chọn trường, nơi đang dùng)
-Xóa Chương: lượt mệnh đề làm nổi ở trang Mệnh đề; gỡ quan hệ hai chiều; bỏ lịch ẩn liên kết (F8)
-Đổi tên hồ sơ: tên cũ thành bí danh, chữ trong bản văn (F6)
-Neo lệch và đoạn có neo bị xóa: danh sách, gắn lại (F6)
-Mở lại sau khi tắt đột ngột (F6)
-Hoàn tác thao tác cấu trúc: bao xa, qua phiên (F6)
-8 việc · 0 từ F2Bảng: A0, A3, A15, A5Cần trước: N0, N1
+5 chưa cóM
+Cùng một câu hỏi: khi một thứ bị xóa, gộp, dời hay mất, những thứ trỏ vào nó đi đâu. Quy tắc đã có ở tài liệu 17 §3, §5, §6.1; F7, F8 vẽ một phần.
+Chưa cóXóa hồ sơ Wiki đang được dùng: liên kết, mệnh đề, bản ghi theo mốc, quan hệ (F6)
+Bảng riêngXóa Chương, cảnh: lượt mệnh đề, bản ghi theo mốc, ghi chú gắn đoạn (F8 mục 2)
+Bảng riêngGộp hai hồ sơ trùng: độ khớp, chọn trường, nơi đang dùng (F7)
+Bảng riêngGỡ quan hệ hai chiều; bỏ lịch ẩn liên kết (F8)
+Chưa cóĐổi tên hồ sơ: tên cũ thành bí danh, chữ trong bản văn (F6)
+Chưa cóNeo lệch và đoạn có neo bị xóa: danh sách, gắn lại (F6)
+Chưa cóMở lại sau khi tắt đột ngột (F6)
+Chưa cóHoàn tác thao tác cấu trúc: bao xa, qua phiên (F6)
+8 việc · 0 từ F2Bảng: A0, A3, A15, F7, F8Cần trước: N0, N1
 ### Lô 3 · Ghép Wiki, Mệnh đề, Bảng lệnh
 Cần Lô 0 (chọn cột công cụ, phím) và Lô 2 (mức công cụ).
 N4
 #### Ghép Wiki: hồ sơ và gợi ý
-L
-Cùng một hồ sơ: tạo, sửa trường, biểu tượng, quan hệ; gợi ý và duyệt dùng chung form hồ sơ đó.
-Hồ sơ chi tiếtA0 · A9
-Tạo hồ sơA15
-Biểu tượng hồ sơA4 · F24
-Quan hệ, gia phả, nơi chốnA18
-Trang Wiki đầy đủ—
-Gợi ý từ bản vănA6
-Duyệt Wiki sau ChươngA7
-A1.2 hàng 9, 11, 12, 20
-F3: hồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán
-Làm hồ sơ (A15, A9, A4) trước, gợi ý (A6) và duyệt (A7) sau
+1 chưa cóL
+Cùng một hồ sơ: tạo, sửa trường, biểu tượng, quan hệ; gợi ý và duyệt dùng chung form hồ sơ đó. Làm hồ sơ (A15, A9, A4) trước, gợi ý (A6) và duyệt (A7) sau.
+Một phầnHồ sơ chi tiếtA0 · A9
+Bảng riêngTạo hồ sơA15
+Bảng riêngBiểu tượng hồ sơA4 · F24
+Bảng riêngQuan hệ, gia phả, nơi chốnA18
+Một phầnTrang Wiki đầy đủ—
+Bảng riêngGợi ý từ bản vănA6
+Bảng riêngDuyệt Wiki sau ChươngA7
+Bảng riêngA1.2 hàng 9, 11, 12, 20
+Bảng riêngHồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán (F3)
+Chưa cóDuyệt ý tưởng thành hồ sơ (WIKI-05): chờ trang Ý tưởng ở N10
 10 việc · 7 từ F2Bảng: A0, A15, A9, A4, A6, A7, A18Cần trước: N0 (lối vào Quan hệ), N3
 N5
 #### Mệnh đề
 M
 Một bảng nguồn A8 và một chỗ trên cột công cụ.
-Tab Mệnh đềA0 · A8
-Bảng mệnh đề đầy đủA8
-Wiki theo thẻA0
-A1.2 hàng 13
-F3: mệnh đề tạo, sửa lượt, xóa đáp án
-5 việc · 3 từ F2Bảng: A0, A8Cần trước: N0 (Wiki hay Mệnh đề trên cột)
+Một phầnTab Mệnh đềA0 · A8
+Bảng riêngBảng mệnh đề đầy đủA8
+Bảng riêngA1.2 hàng 13
+Bảng riêngMệnh đề tạo, sửa lượt, xóa đáp án (F3)
+4 việc · 2 từ F2Bảng: A0, A8
 N8
 #### Bảng lệnh và cửa sổ
 M
 Cùng bảng A11; Bảng lệnh nhận các lệnh bị bớt khỏi menu Thêm ở N7.
-Bảng lệnhA11
-Cửa sổ lớn, tách cửa sổA11
-A1.2 hàng 15
+Bảng riêngBảng lệnhA11
+Bảng riêngCửa sổ lớn, tách cửa sổA11
+Bảng riêngA1.2 hàng 15
 3 việc · 2 từ F2Bảng: A0, A11Cần trước: N0 (Ctrl+K), N7
 ### Lô 4 · Thời gian và các trang lớn
-Cần bộ công cụ đã ghép để bật Nâng cao.
+Cần bộ công cụ đã ghép để bật Nâng cao; gồm các trang chưa có bảng.
 N6
 #### Timeline và thời gian
-L
+4 chưa cóL
 Cùng trục Timeline: lịch, thời gian đặc biệt, sửa xóa cảnh, Arc đều gắn vào menu ⋯ của Timeline.
-Lịch hư cấuA16
-Thời gian đặc biệtA17
-Sự kiện lặp, sinh nhật, ngày giỗA16
-F3: tạo Timeline; sửa, xóa cảnh (A11, M05); tạo, sửa, xóa Arc; sửa, gỡ bản ghi theo mốc
-Tab Timeline: thu bản đồ Chương mặc định (F4)
-5 việc · 3 từ F2Bảng: A0, A16, A17, A11, M05Cần trước: N3
+Bảng riêngLịch hư cấuA16
+Bảng riêngThời gian đặc biệtA17
+Bảng riêngSự kiện lặp, sinh nhật, ngày giỗA16
+Chưa cóTạo Timeline ngoài Truyện (F3)
+Chưa cóTạo, sửa, xóa Arc (F3)
+Bảng riêngSửa, xóa cảnh (A11)
+Một phầnSửa, gỡ bản ghi theo mốc (F3)
+ToastThêm cảnh dự kiến, tạo cảnh từ vùng chọn
+Bảng riêngBỏ một lịch đang dùng (F8 mục 4)
+Chưa cóCảnh thiếu giờ vào Việc cần làm (F6)
+Chưa cóNhánh, vòng lặp, tầng thực tại, điểm đi, đến khi du hành (TL-09)
+Sửa lạiTab Timeline: thu bản đồ Chương mặc định (F4)
+12 việc · 3 từ F2Bảng: A0, A16, A17, A11Cần trước: N3
 N10
 #### Các trang còn trống
-L
-Bốn trang cùng một khuôn danh sách có lọc của Thư viện.
-Tìm toàn khoM06
-Cần xử lý—
-Ý tưởngM03
-Duyệt nhanh Ý tưởngM03b
-Tiến độ và lần đăngA0
-A1.2 hàng 20, 21, 22
-Cần xử lý nhận mục từ Kiểm tra và Wiki × Timeline
-7 việc · 5 từ F2Bảng: A0, M06, M03, M03bCần trước: N3 (mức kiểm tra)
+6 chưa cóL
+Bốn trang cùng một khuôn danh sách có lọc của Thư viện. Ý tưởng, Duyệt nhanh, Tìm kiếm mất bảng nguồn nên phải vẽ lại.
+Chưa cóTìm toàn khoBảng nguồn M06 đã gỡ; Trang-thai §3 còn mẫu kết quảM06
+ToastCần xử lýTrang Truyện đã có khối Cần xử lý; trang đầy đủ còn là toast—
+Chưa cóÝ tưởngBảng nguồn M03 đã gỡ khỏi canvas; Thư viện chỉ có danh sáchM03
+Chưa cóDuyệt nhanh Ý tưởngBảng nguồn M03b đã gỡ khỏi canvasM03b
+ToastTiến độ và lần đăngTrang Truyện, Quyển đã có khối Tiến độ; trang Tiến độ, Ghi lần đăng là toastA0
+Chưa cóTrang Ý tưởng: tag, vòng đời, đích dùng, ưu tiên, hàng đợi (IDEA-03…09)
+ToastGhi ý nhanh cạnh con trỏ
+Chưa cóCần xử lý nhận mục từ Kiểm tra và Wiki × Timeline
+ToastGhi lần đăng
+Chưa cóTiến độ: kho Chương sẵn sàng, nhiều đích, lịch đăng, gỡ và đăng lại (TD-02, TD-03)
+10 việc · 5 từ F2Bảng: A0, Trang-thaiCần trước: N3 (mức kiểm tra)
+N15
+#### Trang của mô-đun chưa có bảng
+5 chưa cóL
+Ba mô-đun có trong danh mục 09 nhưng bảng nguồn (M03, M07, M08) đã gỡ khỏi canvas; mỗi trang vẽ mới theo mô-đun 02/12.
+Chưa cóÝ tưởng cạnh bản vănBảng nguồn M03 đã gỡ khỏi canvasM03
+Chưa cóHành trình viếtBảng nguồn M08 đã gỡ khỏi canvasM08
+Chưa cóĐối chiếu bản dịchBảng nguồn M07 đã gỡ khỏi canvasM07
+Chưa cóHành trình viết: phiên, cột mốc, tổng hợp tiến độ, sản lượng (HTV-01, 03, 04, LIB-09)
+ToastMục tiêu viết của Chương
+Chưa cóĐối chiếu bản dịch: đánh dấu bản dịch, đối chiếu theo cảnh, gói ngữ cảnh (NDO-03, 05, 07)
+6 việc · 3 từ F2Bảng: A0, A13, F9Cần trước: N3
 N11
 #### Phiên bản và nhánh
-M
+1 chưa cóM
 Một bảng nguồn A13 và một cột công cụ.
-Phiên bản, so sánhA13
-A1.2 hàng 17
-F3: tạo, đổi tên, lưu trữ phiên bản
-Truyện có lựa chọn (quyết định 23/11) đi cùng nhánh
-4 việc · 1 từ F2Bảng: A0, A13
-### Để sau theo lộ trình
-Bước 8–10 và phần chưa tới lúc.
+Một phầnPhiên bản, so sánhA13
+Bảng riêngA1.2 hàng 17
+Bảng riêngTạo, đổi tên, lưu trữ phiên bản (F3)
+Bảng riêngTruyện có lựa chọn (quyết định 23/11) đi cùng nhánh
+Chưa cóĐổi bản chính của Chương (F6)
+5 việc · 1 từ F2Bảng: A0, A13
+### Để sau
+Chưa tới lúc; giữ lối vào hiện tại.
 N13
-#### Để sau theo lộ trình
-M
-Đều đang ghi “Bước 8–10” hoặc chưa có bảng; giữ lối vào hiện tại.
-Ý tưởng cạnh bản vănM03
-Hành trình viếtM08
-Ngôn ngữ và đối chiếuM07
-Tiện ích AI—
-Trạng thái khó (mất kết nối, đầy ổ, xung đột)Trạng thái
-Bản đồ—
-Hướng dẫn lần đầu—
-A1.2 hàng 23, 24
-8 việc · 7 từ F2Bảng: —
+#### Để sau
+4 chưa cóM
+Chưa tới lúc; giữ lối vào hiện tại.
+ToastTiện ích AI—
+Một phầnTrạng thái khó (mất kết nối, đầy ổ, xung đột)Trang-thai có kho trống, lỗi lưu, chỉ đọc; đầy ổ, hai máy chưa cóTrạng thái
+Chưa cóBản đồ—
+Chưa cóHướng dẫn lần đầu—
+Chưa cóLỗi lưu, chỉ đọc ngoài chế độ Tập trung (F6)
+Chưa cóKho mở trên hai máy, đầy ổ (F6)
+6 việc · 4 từ F2Bảng: —
