@@ -1,6 +1,6 @@
 # P-B32 · Ca "P-B19 3 and 5" ổn định trên CI Linux và Windows: có bằng chứng trước, sửa sau
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) đã gộp) · **Mở khóa** — (gỡ nhiễu CI của job Giao diện; trả lại mục nghiệm thu của P-B30)
 
 ## Mục lục đọc
