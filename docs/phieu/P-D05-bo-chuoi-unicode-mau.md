@@ -1,6 +1,6 @@
 # P-D05 · Bộ chuỗi Unicode mẫu dùng chung cho bộ thử
 
-- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** P-T03 (hàng dấu chồng và bảng ca N3 cho biết nhóm chuỗi cần có); **Mở khóa** P-C12, P-D04, và các phiếu N3, N9 về sau
 
 ## Mục lục đọc
@@ -59,19 +59,19 @@ Không migration. Tệp mẫu là dữ liệu kiểm, không vào kho tác giả
 
 ## Tiến độ
 
-- [ ] Khung tệp và sáu nhóm
-- [ ] Đáp án tính bằng chương trình
-- [ ] Hàm kiểm trong `kiem_tra.py`
-- [ ] Ghi Bàn giao
+- [x] Khung tệp và sáu nhóm
+- [x] Đáp án tính bằng chương trình
+- [x] Hàm kiểm trong `kiem_tra.py`
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đủ sáu nhóm; nhóm 1 có đủ 32 ca (8 chữ × hoa thường × NFC NFD)
-- [ ] Ca surrogate lẻ ghi bằng `vao_utf16`; hàm kiểm không ghép thành chuỗi
-- [ ] `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt, kiểm cả đáp án `nfc`, `nfd`, `utf16_don_vi`, `utf8_byte`, `cum_ky_tu`
-- [ ] Ca tiếng Việt khớp `bo_dau.py` phiên bản 1
-- [ ] Tệp không đổi dạng NFC/NFD khi mở và lưu bằng trình soạn thảo (chuỗi dùng `\uXXXX` ở chỗ phân biệt)
-- [ ] Mọi `tools/check_*.py` đạt
+- [x] Đủ sáu nhóm; nhóm 1 có đủ 32 ca (8 chữ × hoa thường × NFC NFD)
+- [x] Ca surrogate lẻ ghi bằng `vao_utf16`; hàm kiểm không ghép thành chuỗi
+- [x] `python3 docs/phat-trien/sqlite/kiem_tra.py` đạt, kiểm cả đáp án `nfc`, `nfd`, `utf16_don_vi`, `utf8_byte`, `cum_ky_tu`
+- [x] Ca tiếng Việt khớp `bo_dau.py` phiên bản 1
+- [x] Tệp không đổi dạng NFC/NFD khi mở và lưu bằng trình soạn thảo (chuỗi dùng `\uXXXX` ở chỗ phân biệt)
+- [x] Mọi `tools/check_*.py` đạt
 
 ## Không làm
 
@@ -79,4 +79,10 @@ Không viết bộ nạp Rust hay TypeScript; không đổi `bo_dau.py` hay `bo_
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu.** Đọc thêm phạm vi và nghiệm thu của P-D05, hàng Cụm ký tự và cột ZWJ ở đặc tả 17 §6.8 để đối chiếu MHT-12, cùng phần đổi của danh sách tự duyệt sau rebase.
+- **Đã xong.** Bộ mẫu có 60 ca trong sáu nhóm. Commit `8d58aa5` thêm `👩‍💻X` (12 byte UTF-8, 6 đơn vị UTF-16, 2 cụm) và nhận diện U+1F4BB trong quy tắc GB11. Bộ kiểm xác nhận đủ sáu nhóm và đối chiếu chuỗi gốc theo mã của cả 32 ca dấu chồng NFC/NFD. Chuẩn hóa toàn tệp sang NFC hoặc NFD cho kết quả giống từng byte.
+- **Kiểm hồi quy.** `python3 docs/phat-trien/sqlite/kiem_tra.py` trên mã cũ với ca mới thoát 1 ở U+1F4BB. Mã mới đạt cả ca đó, `👩‍💻`, `👩💻X`, gia đình và cờ. Trên bản sao, xóa nhóm khoảng trắng, xóa hàng `chong_nfd_1ebf` hoặc đổi hàng đó sang NFC kèm đáp án tương ứng đều lọt qua mã cũ và bị mã mới báo đúng nhóm hoặc mã ca.
+- **Kiểm đầy đủ.** `quick_check.py` 7/7. SQLite 2286/0, hợp đồng 221/0, mọi `tools/check_*.py` đạt. Cargo fmt, clippy, test và pnpm check, lint, format:check đều đạt.
+- **Tự kiểm §4.** Đã đọc báo cáo mới nhất, quyết định của chủ dự án và phiếu. Ca đỏ chạm đúng quy tắc đếm cụm. Sửa tại quy tắc GB11 và tại điểm kiểm độ phủ của bộ mẫu. Đã đối chiếu các hành vi thuộc phạm vi P-D05.
+- **Còn mở.** P-C12 thêm bộ nạp cho Rust và TypeScript. P-D04 dùng bộ mẫu khi tới lượt. Chủ dự án chốt giữ `vao_utf16: [89, 55296]` và `tu_choi: true`. [Quyết định trên PR #156](https://github.com/nguyenvanhoang0/Lilikan/pull/156#issuecomment-7626067773)
+- **Tiêu hao.** Hai phiên. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và mức ngữ cảnh cao nhất.
