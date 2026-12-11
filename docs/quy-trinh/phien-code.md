@@ -95,7 +95,7 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 - **Một nguồn:** thân PR dẫn tới Bàn giao, không chép lại. Không sửa `docs/phieu/README.md` (bảng sinh tự động).
 - Đổi trạng thái `cho_duyet` ở dòng đầu tệp phiếu, mở PR vào `main` theo mẫu. Một PR một phiếu.
 - **Không commit chỉ để ghi kết quả CI.** Kết quả CI hiện ngay trên PR; cần ghi chú thì viết bình luận PR. Mỗi commit thêm làm CI chạy lại cả năm job.
-- Không gộp PR của chính mình. Không đẩy thẳng `main`.
+- Không gộp PR của chính mình. Không đẩy thẳng `main`. PR TL và PR chỉ bổ sung tài liệu hoặc quy trình gộp không cần chờ CI xanh ([duyet-pr.md](duyet-pr.md) §8, "Gộp PR TL, tài liệu và quy trình").
 
 ## 6. Sửa sau khi duyệt
 
