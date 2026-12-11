@@ -1,17 +1,17 @@
 # P-C16 · Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows
 
-- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** S3 · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C16`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C16`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 1–60 | 1–60 | 195 |
-| 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 100–170 | 100–170 | 179 |
-| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 225–277 | 225–277 | 167 |
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 1–130 | 1–130 | 408 |
+| 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 132–305 | 132–305 | 504 |
+| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/recovery_tests.rs` | dòng 357–447 | 357–447 | 262 |
 | 4 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 
 ## Mục tiêu
@@ -60,9 +60,9 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Thêm thông tin chẩn đoán vào `wait_for` và `interrupt`; PR nháp; chạy lại job Windows; dán số đo
-- [ ] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
-- [ ] Ghi Bàn giao
+- [x] Thêm thông tin chẩn đoán vào `wait_for` và `interrupt`; PR nháp; chạy lại job Windows; dán số đo
+- [x] Sửa theo bằng chứng (hoặc dừng và hỏi nếu là lỗi sản phẩm)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
@@ -73,7 +73,7 @@ Không đổi.
 | 3 | Các ca đó sau khi sửa | Xanh; các ca khác của `recovery_tests.rs` vẫn xanh |
 
 - [ ] **Người kiểm:** chạy lại job Lõi Rust (windows-latest) 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -81,11 +81,12 @@ Không đổi mã sản phẩm của bộ ghi chẩn đoán. Không đổi cách
 
 ## Bàn giao
 
-(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: 4/4 (phần đọc thêm và lý do)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc 6/6 mục bước + 4/4 mục phiếu. Đọc thêm các mục Mục tiêu đến Bàn giao của phiếu để đối chiếu #145, phần nhánh của `AGENTS.md` và `docs/AGENTS.md` để cập nhật đúng quy trình, danh sách duyệt và quy ước Rust để tự kiểm, các đoạn mở SQLite và mốc bộ ghi để tái hiện tranh khóa, các dòng lệnh CI để kiểm bàn giao.
+- Đã xong. Đồng bộ phạm vi theo #145. Bất biến của bộ thử là cha và con chỉ đọc dòng phiên sau commit, ca viết chờ commit mốc sẵn sàng sửa, ca ghi bù báo khi giao dịch còn mở. Hai chẩn đoán hết giờ và thoát sớm giữ trạng thái riêng. Ca hết giờ kiểm `elapsed_ms >= waited_ms >= 25` bằng giá trị số. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/143#issuecomment-7617379380).
+- Nghiệm thu 2. Trên baseline `9fc09dc`, Windows xanh ba lượt. Lượt 4 đỏ ở `closing_run_replaces_its_own_backfilled_outcome` sau 10,010 giây khi cha chờ dòng SQLite đầu tiên, trước khi sinh con. 23 tín hiệu thành công có trung vị 212 ms, khoảng 12–361 ms. [Lượt 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48752740832/job/149872322527) · [Lượt 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48752740832/job/149875016704) · [Lượt 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48752740832/job/149877756766) · [Lượt 4](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48752740832/job/149880330730).
+- Kiểm hồi quy. `cargo test --offline --locked -p lilikan-core closing_run_replaces_its_own_backfilled_outcome` đỏ trên bản sao baseline Linux khi giữ giao dịch đọc lúc mở SQLite rỗng (`waited_ms=10001 missing=true`). Nhóm phục hồi sau bản sửa `f5d59e5` xanh trên Windows, sáu tín hiệu trong 13–461 ms. [Job Windows sau sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48756289844/job/149884470786).
+- Kiểm vòng sửa. Ca timeout bắt được `waited_ms=0` khi giả lập trên Linux. Bỏ giả lập, nhóm `recovery_tests` đạt 9 ca và bỏ qua entry point của tiến trình con. Rust fmt, clippy và test (433 đạt), các bộ kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đều đạt. `quick_check.py` đạt 6/6. [CI vòng 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48757659098) · [CI trên head của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/143/checks).
+- Còn mở. Người kiểm chạy 30 lượt Lõi Rust Windows liên tiếp trên head PR. Tách harness sang mô-đun thử là việc của phiếu TL dọn dẹp.
+- Tiêu hao. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất cho lượt sửa này.
 
-**Câu hỏi cho chủ dự án:**
+**Câu hỏi cho chủ dự án:** Không có.

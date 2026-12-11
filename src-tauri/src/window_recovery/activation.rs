@@ -35,17 +35,34 @@ impl Activation {
         if !matches!(self.phase, Phase::Idle) {
             return None;
         }
+        Some(self.hold_until(received_at + timeout))
+    }
+
+    fn hold_until(&mut self, deadline: Instant) -> Probe {
         self.next_id = self.next_id.wrapping_add(1);
         let probe = Probe {
             id: self.next_id,
-            deadline: received_at + timeout,
+            deadline,
         };
         self.phase = Phase::Waiting {
             probe,
             armed: false,
             sent: false,
         };
-        Some(probe)
+        probe
+    }
+
+    pub(super) fn detach_window(&mut self) {
+        match self.phase {
+            Phase::Waiting {
+                probe, armed: true, ..
+            } => {
+                // Bộ hẹn và ACK của cửa sổ cũ hết hiệu lực, nhưng hạn của lượt mở còn nguyên.
+                self.hold_until(probe.deadline);
+            }
+            Phase::Dialog(_) => self.clear(),
+            _ => {}
+        }
     }
 
     fn arm_pending(&mut self) -> Option<Probe> {
@@ -110,7 +127,10 @@ impl Activation {
 
 impl super::Lifecycle {
     fn begin_activation_dialog(&mut self, id: u32, now: Instant) -> Option<u32> {
-        (self.can_probe_on_activation() && self.activation.expire(id, now)).then_some(self.reloaded)
+        (self.can_probe_on_activation()
+            && !self.webview.replacing
+            && self.activation.expire(id, now))
+        .then_some(self.reloaded)
     }
 
     fn reload_after_activation(&mut self, id: u32, count: u32, reload: bool) -> bool {
@@ -124,10 +144,11 @@ impl super::Lifecycle {
 
 // ACK và điểm gọi hiện hộp dùng cùng vòng lặp UI. Có thể dựng cửa sổ ẩn trước bước này.
 fn present_if_current(lifecycle: &Mutex<super::Lifecycle>, id: u32, show: impl FnOnce()) {
-    if lifecycle
-        .lock()
-        .is_ok_and(|state| state.can_probe_on_activation() && state.activation.is_showing(id))
-    {
+    if lifecycle.lock().is_ok_and(|state| {
+        state.can_probe_on_activation()
+            && !state.webview.replacing
+            && state.activation.is_showing(id)
+    }) {
         show();
     }
 }
@@ -193,17 +214,19 @@ mod desktop {
 
     pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
         let handle = app.clone();
-        app.listen(READY, move |_| {
-            let app = handle.clone();
-            let _ = handle.run_on_main_thread(move || {
-                let recovery = app.state::<WindowRecovery>();
-                if let Ok(mut state) = recovery.lifecycle.lock() {
-                    state.activation_ready = true;
-                }
-                if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-                    emit_query(&window, false);
-                }
-            });
+        app.listen(READY, move |event| {
+            let Ok(generation) = serde_json::from_str(event.payload()) else {
+                return;
+            };
+            #[cfg(test)]
+            if let Some(control) = handle.try_state::<ActivationControl>()
+                && let Some(defer) = &control.defer_ready
+            {
+                let app = handle.clone();
+                defer(Box::new(move || post_ready(&app, generation)));
+                return;
+            }
+            post_ready(&handle, generation);
         });
         let app = app.clone();
         let handle = app.clone();
@@ -218,6 +241,35 @@ mod desktop {
         });
     }
 
+    fn post_ready<R: Runtime>(app: &AppHandle<R>, generation: u32) {
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            apply_ready(&handle, generation);
+            #[cfg(test)]
+            if let Some(control) = handle.try_state::<ActivationControl>()
+                && let Some(processed) = &control.ready_processed
+            {
+                processed();
+            }
+        });
+    }
+
+    fn apply_ready<R: Runtime>(app: &AppHandle<R>, generation: u32) {
+        let recovery = app.state::<WindowRecovery>();
+        let Ok(mut state) = recovery.lifecycle.lock() else {
+            return;
+        };
+        if state.activation_generation != generation || state.exiting {
+            return;
+        }
+        state.activation_ready = true;
+        drop(state);
+        if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            emit_query(&window, false);
+        }
+    }
+
+    /// Cửa sổ native đã cài xong, lúc khởi động hoặc sau khi dựng lại.
     pub(crate) fn resume_activation<R: Runtime>(app: &AppHandle<R>) {
         activate(app, false);
     }
@@ -233,7 +285,7 @@ mod desktop {
             let Ok(mut state) = recovery.lifecycle.lock() else {
                 return;
             };
-            if state.exiting {
+            if state.exiting || state.webview.replacing {
                 return;
             }
             state.activation.arm_pending()
@@ -257,7 +309,7 @@ mod desktop {
             let Ok(mut state) = recovery.lifecycle.lock() else {
                 return;
             };
-            if state.exiting || !state.activation_ready {
+            if state.exiting || state.webview.replacing || !state.activation_ready {
                 return;
             }
             state
@@ -265,6 +317,14 @@ mod desktop {
                 .send_pending(now(app))
                 .map(|probe| probe.id)
         };
+        #[cfg(test)]
+        if query.is_some()
+            && let Some(control) = app.try_state::<ActivationControl>()
+        {
+            control
+                .pings
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
         // Payload rỗng chỉ chuyển focus, kể cả về hộp xác nhận đóng đã có.
         if query.is_some() || allow_focus_only {
             let _ = window.emit_to(EventTarget::window(MAIN_WINDOW), QUERY, query);
@@ -389,6 +449,12 @@ mod desktop {
             .lock()
             .is_ok_and(|mut state| state.reload_after_activation(id, count, reload));
         if should_reload && let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            #[cfg(test)]
+            if let Some(control) = app.try_state::<ActivationControl>() {
+                control
+                    .reloads
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
             // Đây là yêu cầu của tác giả, không tiêu lượt tự tải lại do sập.
             let _ = windows::reload_page(&window);
         }
@@ -432,6 +498,10 @@ mod desktop {
         show_dialog: Option<ShowDialog>,
         defer_dialog: Option<Box<dyn Fn(PostActivation) + Send + Sync>>,
         dialog_processed: Option<Box<dyn Fn() + Send + Sync>>,
+        defer_ready: Option<Box<dyn Fn(PostActivation) + Send + Sync>>,
+        ready_processed: Option<Box<dyn Fn() + Send + Sync>>,
+        pings: std::sync::atomic::AtomicUsize,
+        reloads: std::sync::atomic::AtomicUsize,
         received: std::sync::atomic::AtomicUsize,
         forwarded: Option<Box<dyn Fn(usize) + Send + Sync>>,
         reorder: Option<ReorderActivation>,
@@ -471,6 +541,24 @@ mod desktop {
             self.defer_dialog = Some(Box::new(defer));
             self.dialog_processed = Some(Box::new(processed));
             self
+        }
+
+        pub(crate) fn with_deferred_ready(
+            mut self,
+            defer: impl Fn(PostActivation) + Send + Sync + 'static,
+            processed: impl Fn() + Send + Sync + 'static,
+        ) -> Self {
+            self.defer_ready = Some(Box::new(defer));
+            self.ready_processed = Some(Box::new(processed));
+            self
+        }
+
+        pub(crate) fn observed_pings(&self) -> usize {
+            self.pings.load(std::sync::atomic::Ordering::Relaxed)
+        }
+
+        pub(crate) fn observed_reloads(&self) -> usize {
+            self.reloads.load(std::sync::atomic::Ordering::Relaxed)
         }
 
         pub(crate) fn close_acknowledged<R: Runtime>(app: &AppHandle<R>) -> bool {
@@ -575,6 +663,26 @@ pub(crate) use desktop::{activate_existing, listen, resume_activation};
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Nghiệm thu P-B34: nếu cửa sổ cũ đã được ping, giữ hạn và cấp ID mới cho cửa sổ thay.
+    #[test]
+    fn replacement_preserves_the_deadline_and_rejects_the_old_ack() {
+        let received = Instant::now();
+        let mut activation = Activation::default();
+        let old = activation.start(received, timeout()).unwrap();
+        activation.arm_pending().unwrap();
+        assert_eq!(activation.send_pending(received).unwrap().id, old.id);
+
+        activation.detach_window();
+        let current = activation.arm_pending().unwrap();
+        assert_ne!(current.id, old.id);
+        assert_eq!(current.deadline, old.deadline);
+        assert_eq!(activation.send_pending(received).unwrap().id, current.id);
+
+        activation.acknowledge(old.id, received);
+        assert!(!activation.expire(old.id, old.deadline));
+        assert!(activation.expire(current.id, old.deadline));
+    }
 
     fn timeout() -> Duration {
         Duration::from_millis(

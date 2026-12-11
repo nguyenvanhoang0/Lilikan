@@ -9,6 +9,8 @@ use std::{
 };
 
 mod fixture;
+mod replacement;
+mod replacement_fixture;
 
 use fixture::{
     Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,
