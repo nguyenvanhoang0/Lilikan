@@ -1,7 +1,7 @@
 # P-B21 · Màn sự cố theo canvas A19
 
 - **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md); chốt dòng **Cần chốt trước `san_sang`** dưới · **Mở khóa** —
+- **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) · **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -25,11 +25,12 @@ Vẽ các màn tác giả thấy khi có sự cố, theo canvas A19 (09/12). P-B
 4. **2d · Dải sau một lần đóng dự phòng:** khi kết cục lần chạy trước là `forced_close`. Mở đúng Chương thì nằm trên vùng viết; về Thư viện thì nằm đầu Thư viện.
 5. **3a · "Lilikan đang mở nhưng không phản hồi":** cùng kiểu cửa sổ sự cố, thay hộp Windows của P-B17; nút mặc định Đợi thêm.
 
-Ví dụ: sập lần 1 lúc 14:35, bản bền lúc 14:32 → 2a rồi vào lại Chương, dải 2b ghi "theo lần lưu lúc 14:32".
+Ví dụ: sập lần 1 lúc 14:35, bản bền lúc 14:32 → 2a rồi vào lại Chương, dải 2b ghi "theo lần lưu gần nhất" (không ghi giờ).
 
-## Cần chốt trước `san_sang`
+## Đã chốt (11/12, TL)
 
-- **Giờ "lần lưu gần nhất" trong 2b, 2c, 2d, 3a.** `ed_doc_open` hiện không trả thời điểm của revision bền. Đề xuất TL: thêm `saved_utc_ms` vào `EdDocOpenRes` (đổi hợp đồng, một phiếu làn A nhỏ chạy trước); nếu chưa muốn đổi hợp đồng thì v0 viết "theo lần lưu gần nhất", không ghi giờ.
+- **Giờ "lần lưu gần nhất" trong 2b, 2c, 2d, 3a.** **Chốt: v0 viết "theo lần lưu gần nhất", không ghi giờ.** Theo quyết định mặc định 11/12 của [kế hoạch 10–14/12](../phat-trien/Lilikan-Ke-hoach-10-14-12.md): không thêm `saved_utc_ms` vào `EdDocOpenRes`, không đổi hợp đồng, không cần phiếu làn A nhỏ (P-A20 bỏ khỏi đợt này). Muốn ghi giờ thì mở phiếu riêng sau.
+- **Khung tạm.** Chế độ khung tạm ([phien-code.md](../quy-trinh/phien-code.md) §1, 11/12): tài khoản không mở được canvas nhận được phiếu này. Dựng theo bản sao `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` và `bang/A19-Khung-cua-so-va-su-co.dc.html` (canvas `1796799738-66d6`), ghi phiên bản đã chép vào Bàn giao. Nghiệm thu bằng ca đo vị trí và kích thước (dải 2b, 2d không chồng vùng viết, cửa sổ 2c đủ nút), không đòi ảnh đặt cạnh canvas; phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
 
 ## Phạm vi sửa
 
@@ -37,7 +38,7 @@ Ví dụ: sập lần 1 lúc 14:35, bản bền lúc 14:32 → 2a rồi vào l�
 
 ## Hợp đồng
 
-Dùng `cfg_incident_get` (P-B16). Không thêm lệnh (trừ khi chốt `saved_utc_ms`).
+Dùng `cfg_incident_get` (P-B16). Không thêm lệnh, không thêm `saved_utc_ms` (đã chốt).
 
 ## Dữ liệu
 
@@ -52,7 +53,7 @@ Không đổi.
 
 - [ ] 2a, 2b, 2d trong trang
 - [ ] Cửa sổ sự cố 2c và 3a
-- [ ] Ảnh chụp đặt cạnh A19 (Sáng, Tối)
+- [ ] Ca Playwright đo vị trí và kích thước dải 2b, 2d, cửa sổ 2c (Sáng, Tối); ảnh chụp đính vào PR (khung tạm)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
