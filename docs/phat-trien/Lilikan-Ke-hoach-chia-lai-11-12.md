@@ -1,7 +1,7 @@
 # Kế hoạch chia lại 11–14/12: G1 hết hạn
 
 - **Tạo lúc** 2026-12-11 08:20 (UTC+07:00)
-- **Ảnh hưởng đến** [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) (thêm dòng 11/12); [Kế hoạch 10–14/12](Lilikan-Ke-hoach-10-14-12.md) (mục Phân việc đến thứ Hai và Quy tắc TL nháp, mục 1 và 4); [P-B30](../phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) (phiếu mới).
+- **Ảnh hưởng đến** [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) (thêm dòng 11/12); [Kế hoạch 10–14/12](Lilikan-Ke-hoach-10-14-12.md) (mục Phân việc đến thứ Hai và Quy tắc TL nháp, mục 1 và 4); [P-B30](../phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) (phiếu mới). Cập nhật 11/12 10:30: [Nhóm ca biên](Lilikan-Nhom-ca-bien-2026-12-08.md) (bảng hạ tầng thử, ghi chú N7, N8, N9); hai phiếu hạ tầng mới P-A21, P-D05.
 - **Bản sửa của** [Kế hoạch 10–14/12, mục Phân việc đến thứ Hai](Lilikan-Ke-hoach-10-14-12.md#phân-việc-đến-thứ-hai)
 
 Mọi phần của kế hoạch 10–14/12 không nêu ở đây giữ nguyên: quyết định mặc định, lời mở cho phiên TL nháp, quy tắc TL nháp (trừ mục 1 và 4 bên dưới).
@@ -44,6 +44,32 @@ Quy tắc ở [phien-code.md](../quy-trinh/phien-code.md) §1 và [duyet-pr.md](
 - Phiếu UI/UX mới (B21, B22, và sau đó): có dòng "Khung tạm" thì tài khoản GPT nhận; việc nào cần canvas hiện hành mới giữ cho Claude.
 
 Phiếu nháp gộp và `san_sang` thì tài khoản rảnh nhận ngay, không chờ cuối tuần: A15 do G4 làm, C11 do G3 làm (hai người viết nháp làm phiếu của nhau), duyệt mã chéo tương ứng (G2 duyệt A15, C2 hoặc G5 duyệt C11 theo hạn mức).
+
+## Việc tiên quyết trước phiếu đợt 2 (quyết định 11/12 10:27, chủ dự án)
+
+Chưa có nhánh `lam/TL-nhap-*` hay PR tệp dùng chung nào lúc 10:22, trong khi mọi phiếu đợt 2 cần các việc dưới đây. Làm theo thứ tự bảng; phiếu nào chưa có đủ thì chỉ viết khung và ghi dòng **Cần chốt**, không tự đặt mã, số, tên.
+
+### Chặn trực tiếp
+
+| Việc | Người | Hạn | Điều kiện xong |
+|---|---|---|---|
+| **PR tệp dùng chung** | G3 | đẩy 11/12, gộp 12/12 | Mã loại, sự kiện, thiết lập của chuỗi sao lưu, tìm, xuất (`danh_muc_ma.toml`); tham số (`tham_so_mac_dinh.toml`); mã lỗi (`loi.toml`); lệnh (`lenh_nen_v0.toml`); khóa chữ (`vi.json`); khoảng số migration cho từng mô-đun. `kiem_tra.py`, `kiem_hop_dong.py` và `cargo test` (sinh lại kiểu TS) đạt. Từ đó phiếu nháp không thêm mã nào ngoài PR này |
+| **Bất biến, bảng ca, dòng MHT cho N1 và N4** | G3 | PR nháp 12/12, N1 trước | Đặt ở tài liệu sở hữu hành vi (17), mỗi dòng kèm ví dụ số ([Nhóm ca biên](Lilikan-Nhom-ca-bien-2026-12-08.md) mục Việc làm trước) |
+| **Bất biến, bảng ca, dòng MHT cho N3** | G4 | PR nháp 12/12 | Bảng ca có cột "đang soạn IME" |
+| **P-A21 · Hệ tệp giả lập lỗi** (phiếu hạ tầng mới, làn A, hạng Cơ chế N1, N4) | G3, đợt 1 cùng A15, D03 | PR nháp 12/12 | Khóa, đầy, chậm, chỉ đọc, đường dẫn dài, chỉ cho bộ thử. **Cần có trước** của A16, A17, C13; A15 chỉ cần khi bảng ca N1, N4 có ô dùng nó (G3 quyết khi viết). **Cần chốt:** dựng trên điểm ngắt có sẵn của [P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) hay một lớp bọc thao tác tệp chỉ có khi `cfg(test)` |
+| **P-D05 · Bộ chuỗi Unicode mẫu** (phiếu hạ tầng mới, làn D) | G4, đợt 2, trước C12 | PR nháp 14/12 | NFC/NFD, dấu chồng, ZWJ, khoảng trắng không ngắt, vị trí UTF-16; theo mẫu `bo_dau_mau.json`. **Cần có trước** của C12 và D04 |
+
+Mã phiếu mới là P-A21 và P-D05; không dùng lại P-A20. Hai phiếu thêm vào đợt, không thay phiếu nào.
+
+### N7, N8, N9: dòng MHT thay bảng bất biến đầy đủ
+
+Đợt 2 không viết bảng bất biến cho N7, N8, N9. Mỗi nhóm chỉ cần một dòng trong **Miền hỗ trợ** của phiếu chạm tới nó, ghi rõ trong và ngoài miền ở v0, và hành vi khi gặp ngoài miền (báo lỗi, không hỏng dữ liệu). Bảng bất biến đầy đủ của N7 (hiệu năng) làm ở đợt 5. Nội dung dưới đây là đề xuất; người viết phiếu đối chiếu với đặc tả 09, 15, 17 và ghi **Cần chốt** nếu khác.
+
+| Nhóm | Phiếu chạm | Người ghi | Đề xuất dòng MHT |
+|---|---|---|---|
+| N7 hiệu năng | C11, C13 | G4 | Trong miền: kho cỡ tiểu thuyết theo con số của đặc tả (không tự đặt số). Ngoài miền: kho lớn hơn mức đó và việc đo hiệu năng (đợt 5) |
+| N8 nâng phiên bản | A17 | G3 | Trong miền: dựng lại SQLite trống từ bộ tệp cùng phiên bản schema. Ngoài miền: bộ tệp phiên bản cũ hơn hoặc mới hơn; báo không đọc được, không ghi gì |
+| N9 nhập tệp ngoài | A18 | G3 | Trong miền: nhập bộ tệp Lilikan đã xuất, có xem trước, nhập lặp không nhân đôi. Ngoài miền: TCVN3, VNI-Windows (phát hiện và báo "tệp dùng bảng mã cũ", không chuyển, theo quyết định mặc định 11/12) và các định dạng nhập khác chưa chốt ở đặc tả |
 
 ## Lịch
 

@@ -47,8 +47,8 @@ Mỗi nhóm cần ba thứ **trước phiếu đầu tiên của nhóm**, như c
 | Hạ tầng | Nhóm dùng | Phiếu |
 |---|---|---|
 | Đồng hồ và điểm ngắt điều khiển được | N0, N1, N6, N7 | P-A14 (Rust), P-B19 (giao diện) |
-| Hệ tệp giả lập lỗi: khóa, đầy, chậm, chỉ đọc, đường dẫn dài | N1, N4, N7 | chưa có |
-| Bộ chuỗi Unicode mẫu, như `bo_dau_mau.json` | N3, N9 | chưa có |
+| Hệ tệp giả lập lỗi: khóa, đầy, chậm, chỉ đọc, đường dẫn dài | N1, N4, N7 | P-A21 (dự kiến, 11/12) |
+| Bộ chuỗi Unicode mẫu, như `bo_dau_mau.json` | N3, N9 | P-D05 (dự kiến, 11/12) |
 | Bộ tệp ngoài mẫu: `.docx`, `.md`, `.txt`, TCVN3, VNI-Windows, UTF-16 BOM | N9 | chưa có |
 | Bộ kho lớn mẫu và bộ đo hiệu năng | N7 | chưa có |
 | Kho cũ mẫu theo từng phiên bản schema | N8 | chưa có |
@@ -63,3 +63,5 @@ Mỗi nhóm cần ba thứ **trước phiếu đầu tiên của nhóm**, như c
 | 5 (bước 10, phát hành) | N6, N7 phần hiệu năng, N13 phần cài đặt | Khung phụ là N6 trọn vẹn |
 
 N1 và N5 cần thiết kế bất biến sớm nhất: vừa khó, vừa dẫn tới mất dữ liệu hoặc sai nội dung truyện.
+
+**Quyết định 11/12 cho đợt 2:** N7, N8, N9 không viết bảng bất biến đầy đủ; mỗi nhóm một dòng MHT (trong, ngoài miền ở v0) ở phiếu chạm tới nó. Chi tiết và người ghi ở [kế hoạch chia lại 11–14/12](Lilikan-Ke-hoach-chia-lai-11-12.md#việc-tiên-quyết-trước-phiếu-đợt-2-quyết-định-1112-1027-chủ-dự-án).
