@@ -1,0 +1,66 @@
+# Kế hoạch chia lại 11–14/12: G1 hết hạn
+
+- **Tạo lúc** 2026-12-11 08:20 (UTC+07:00)
+- **Ảnh hưởng đến** [Trạng thái điều phối](Lilikan-Trang-thai-dieu-phoi.md) (thêm dòng 11/12); [Kế hoạch 10–14/12](Lilikan-Ke-hoach-10-14-12.md) (mục Phân việc đến thứ Hai và Quy tắc TL nháp, mục 1 và 4); [P-B30](../phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) (phiếu mới).
+- **Bản sửa của** [Kế hoạch 10–14/12, mục Phân việc đến thứ Hai](Lilikan-Ke-hoach-10-14-12.md#phân-việc-đến-thứ-hai)
+
+Mọi phần của kế hoạch 10–14/12 không nêu ở đây giữ nguyên: quyết định mặc định, lời mở cho phiên TL nháp, quy tắc TL nháp (trừ mục 1 và 4 bên dưới).
+
+## Tình hình 11/12
+
+- **G1 (x1) hết hạn.** Còn GPT G2–G5 (x2, tối đa 8 phiên cùng lúc), Claude C1 (còn 20% đến thứ Hai, chỉ chốt và gộp), Claude C2 (100%).
+- **Việc mất theo G1:** P-B17 (#127, nháp, dừng ở ca 4) và phiếu sửa bộ thử P-B19.
+- **CI `main` đỏ** ở job Giao diện (windows-latest), commit `3481e73`. Đã đọc log: ca `P-B19 3 and 5` đỏ vì `nodeClock.advance` chỉ nhường một lượt `setImmediate`, lượt gửi lại chưa tới lúc đọc nhật ký (`test-sample-ipc.js:133`). Là lỗi bộ thử; phiếu sửa là [P-B30](../phieu/P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md).
+- **Chưa có** nhánh `lam/TL-nhap-*` nào; phiếu lõi đợt 2 vẫn chưa viết.
+
+## Nguyên tắc chia lại
+
+1. **Người làm khác người duyệt** trên mọi PR; người viết nháp không tự làm phiếu mình viết.
+2. **Việc chặn nhiều việc khác đi trước:** P-B30 (hết nhiễu CI) và PR tệp dùng chung của G3 (mọi nhóm cần mã, khoảng số migration).
+3. **Phiếu nháp ra theo đợt nhỏ** (thay mục 1 của Quy tắc TL nháp): đợt 1 chỉ gồm phiếu trên đường găng (A15, C11, D03) cùng bất biến, bảng ca, dòng MHT của chúng, để gộp và giao sớm; phần còn lại theo đợt 2. Mỗi PR nháp vẫn giữ nhánh `lam/TL-nhap-<chuỗi>`, trạng thái `cho`.
+4. **Hai người duyệt PR nháp** (thay mục 4): G2 duyệt chuỗi của G3 và G5; G3 duyệt chuỗi của G4. Không ai duyệt PR nháp của chính mình, và G2 không thành nút một người.
+
+## Phân việc
+
+| Tài khoản | Phiên 1 | Phiên 2 |
+|---|---|---|
+| **G2** (x2) | Duyệt mã P-B20 (#116) và P-B23 (#128; phần hình để C2), rồi duyệt mã P-B17 (#127) khi G5 chuyển `cho_duyet` | **Làm P-B30** (nhận ở dòng đầu phiếu, PR riêng); sau đó duyệt PR nháp của G3, G5 |
+| **G3** (x2) | **PR tệp dùng chung tuần 1** (mã, tham số, lệnh, khóa chữ, khoảng số migration cho từng mô-đun): làm trước, đẩy trong 11/12 | Bất biến, bảng ca, dòng MHT cho N1, N4; phiếu A15, D03 (đợt 1), rồi A16, A17 (đợt 2). Duyệt PR nháp của G4 |
+| **G4** (x2) | Bất biến N3; phiếu C11 (đợt 1), rồi C12, C13 | Phiếu D04, A19. Khi A15 `san_sang`: **nhận làm A15** |
+| **G5** (x2) | **Làm tiếp P-B17** (#127) theo mặc định ca 4 (thay G1) | Phiếu khung M01, M03, M04 (số migration ghi dòng **Cần chốt** chờ PR chung của G3); M05–M10 sau khi PR chung gộp |
+| **C2** (Claude 100%) | Chốt dữ liệu Wiki linh hoạt thành bảng trường (trước hết 12/12, cho G5); duyệt phần hình P-B20 (vòng 2) và P-B23 | Duyệt mã P-B30 (L3, nhỏ); thiết kế sao lưu, nhập, xuất, phục hồi (ghi rõ phần đổi dữ liệu cho G3); thiết kế tìm kiếm M06 |
+| **C1** (Claude 20%) | Gộp PR khi được bảo gộp, trả lời câu chặn; không viết phiếu | Thứ Hai 14/12: nhận lại điều phối, viết phiếu Wiki 7B, cập nhật trang phiếu |
+
+Phiếu nháp gộp và `san_sang` thì tài khoản rảnh nhận ngay, không chờ cuối tuần: A15 do G4 làm, C11 do G3 làm (hai người viết nháp làm phiếu của nhau), duyệt mã chéo tương ứng (G2 duyệt A15, C2 hoặc G5 duyệt C11 theo hạn mức).
+
+## Lịch
+
+| Ngày | Việc | Điều kiện để sang bước sau |
+|---|---|---|
+| Thứ Sáu 11/12 | Gộp PR TL này. G2 làm P-B30; G3 đẩy PR tệp dùng chung; G5 làm P-B17; G2 duyệt #116, #128; C2 chốt dữ liệu Wiki | CI `main` hết đỏ khi P-B30 gộp |
+| Thứ Bảy 12/12 | C2 duyệt P-B30 và gộp; gộp PR tệp dùng chung; G3, G4 đẩy PR nháp đợt 1 (A15, C11, D03); C2 giao bảng trường Wiki cho G5 | PR chung gộp |
+| Chủ nhật 13/12 | Gộp PR nháp đợt 1, chốt dòng **Cần chốt**; A15 (G4) và C11 (G3) bắt đầu | Phiếu `san_sang` |
+| Thứ Hai 14/12 | PR nháp đợt 2 (A16, A17, C12, C13, D04, A19, khung M01, M03, M04); C1 nhận lại điều phối | |
+| Thứ Ba 15/12 | **Điểm quyết định:** giữ hay lùi mốc 16/12 theo bảng bên dưới | |
+
+Cuối tuần giả định chủ dự án gộp được; không gộp được thì mỗi bước trượt đúng số ngày không gộp.
+
+## Mốc đợt 2 (đề xuất, chờ chủ dự án xác nhận)
+
+Giữ mốc 16/12 cho nấc 1 và chia phần còn lại của đợt 2 thành hai nấc. Mốc 23/12 và 28/12 giữ nguyên, đánh giá lại ở điểm quyết định 15/12; khung 7A, 7B và bảng trường Wiki chạy song song từ khi PR chung gộp, không chờ nấc 2.
+
+| Nấc | Gồm | Mốc |
+|---|---|---|
+| 1 | P-B17, P-B20, P-B23, P-B30 gộp; A15, C11 gộp; phiếu 2b, 2c đã `san_sang` | 16/12 |
+| 2 | A16, A17, C12, D03, A19, C13 xong (chặng 2b, một phần 2c) | 19/12 |
+| 3 | Phần còn lại của 2c, 2d (A18, B24, A20, C14, B25, C15, D04, màn sao lưu và tìm) và nghiệm thu ứng viên beta | 21–22/12 |
+
+Nếu phải cắt, bỏ theo thứ tự: B25 (hoàn thiện editor), D04, 7F, bước 9.
+
+## Đề nghị chủ dự án
+
+1. Gộp PR này trước; sau đó theo thứ tự: PR P-B30, PR tệp dùng chung của G3, PR nháp đợt 1.
+2. Cho phép **gộp theo lô** một lần: "gộp mọi PR đã Đạt và CI 5/5 trong danh sách TL gửi". Mỗi lô vẫn chỉ gồm các PR có trong danh sách và gộp bằng `sha` đã duyệt.
+3. Sửa quyền ứng dụng Claude trên repo cho tài khoản điều phối (403 khi tạo, gộp PR và bình luận); đóng PR lạc #117.
+4. Giữ hoặc đổi 7 quyết định mặc định (có hiệu lực từ 11/12 nếu không đổi).
+5. Người kiểm Windows P-B16 và P-B17 (tắt WebView2 Manager giữa lúc gõ, Alt+F4 khi treo, hộp sự cố thật).
