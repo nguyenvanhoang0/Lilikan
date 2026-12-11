@@ -70,6 +70,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B31](P-B31-phong-chu-viet-dau-chong.md) | Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4 | B | 4 | S | Thường | UI/UX | — |
 | [P-B32](P-B32-on-dinh-ca-3-and-5-lan-hai.md) | Ca "P-B19 3 and 5" ổn định trên CI Linux và Windows: có bằng chứng trước, sửa sau | B | 4 | S | Thường | — | P-B30 |
 | [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) | Các ca đóng cửa sổ native của P-B16 không đỏ chập chờn trên Windows | B | 4 | S | Thường | — | — |
+| [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) | Lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính vẫn có hạn 3 giây | B | 4 | S | Cơ chế | Cơ chế (N13) | P-B17 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |

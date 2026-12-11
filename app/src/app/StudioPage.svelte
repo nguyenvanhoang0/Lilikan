@@ -46,6 +46,7 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
+  import { WINDOW_ACTIVATION } from "./window-activation";
 
   interface Props {
     commands: WritingCommands;
@@ -94,9 +95,11 @@
       );
     const leave = () => void session?.end();
     const stopWatching = onPageHide(leave);
+    globalThis.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
     return () => {
       alive = false;
       stopWatching();
+      globalThis.removeEventListener(WINDOW_ACTIVATION, focusCloseDialog);
       void current.resume?.measure.send();
       leave();
     };
@@ -177,7 +180,8 @@
   // giữ nguyên; nếu không, về phần tử Tab tới được đầu tiên như lúc hộp mở.
   function focusCloseDialog() {
     const dialog = closeDescription?.closest("dialog");
-    if (!dialog || dialog.contains(dialog.ownerDocument.activeElement)) return;
+    if (!dialog?.open || dialog.contains(dialog.ownerDocument.activeElement))
+      return;
     const first = tabbables(dialog)[0];
     if (first) first.focus();
     else dialog.focus();

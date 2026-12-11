@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<script type="module">
+  const { invoke, ipc, transformCallback, unregisterCallback } = window.__TAURI_INTERNALS__;
+  const listen = (event, handler) => invoke("plugin:event|listen", {
+    event,
+    target: { kind: "Window", label: "main" },
+    handler: transformCallback(handler),
+  });
+  const emit = (event, payload) => invoke("plugin:event|emit", { event, payload });
+  const mark = (name) => emit("b17-test://checkpoint", name);
+  const call = (command, req) => invoke(command, { req });
+  function saveAtSessionEnd(req) {
+    return new Promise((resolve, reject) => {
+      // Giữ kết quả từ IPC ngay ở callback trả lời, trước khi lượt lưu có thể hoàn tất.
+      const callback = transformCallback((result) => {
+        unregisterCallback(error);
+        globalThis.releaseSessionEnd = () => resolve(result);
+        void mark("session-end-reply-held");
+      }, true);
+      const error = transformCallback((reason) => {
+        unregisterCallback(callback);
+        reject(reason);
+      }, true);
+      ipc({ cmd: "ed_doc_save", payload: { req }, callback, error });
+    });
+  }
+  const op = () => crypto.randomUUID();
+  const page = Number(sessionStorage.getItem("b17-page") ?? 0) + 1;
+  const holdsReady = window.testMode.startsWith("startup-");
+  const holdsActivation = ["unresponsive", "closing", "presenter-order", "presenter-visible"].includes(window.testMode);
+  const preparesClose = ["closing", "presenter-order", "presenter-visible"].includes(window.testMode);
+  sessionStorage.setItem("b17-page", String(page));
+  let sessionEnd = null;
+  window.addEventListener("unhandledrejection", ({ reason }) => {
+    void emit("b17-test://error", String(reason?.message ?? reason));
+  });
+
+  await listen("lilikan://window-activation", async ({ payload }) => {
+    await mark("activation");
+    if (payload === null) return;
+    if (holdsReady) {
+      globalThis.releaseActivationAck = async () => {
+        await emit("lilikan://window-activation-acknowledged", payload);
+        await mark("ack");
+      };
+      await mark("activation-ack-held");
+    } else if (holdsActivation) {
+      await mark(`activation-page-${page}`);
+    } else {
+      await emit("lilikan://window-activation-acknowledged", payload);
+      await mark("ack");
+    }
+  });
+  if (holdsReady) {
+    globalThis.releaseActivationReady = async () => {
+      await emit("lilikan://window-activation-ready");
+      await mark("activation-ready-released");
+    };
+  } else {
+    await emit("lilikan://window-activation-ready");
+  }
+  await listen("lilikan://close-requested", async ({ payload: id }) => {
+    await emit("lilikan://close-acknowledged", id);
+    await saveAtSessionEnd(sessionEnd);
+    await mark("session-end-replied");
+    await emit("lilikan://close-finished", { id, discard: false });
+  });
+
+  const opened = await call("vault_open", { op_id: op(), vault_folder: null })
+    .catch(({ code }) => code);
+  await call("cfg_diag_mark", {
+    op_id: op(), observation: { kind: "ready", mark: "first_window" },
+  });
+  const { reloaded } = await call("cfg_incident_get", {});
+  await mark(`page-${page}-reloaded-${reloaded}`);
+  if (opened?.status === "opened" && preparesClose) {
+    const { story_id } = await call("lib_story_create", { op_id: op() });
+    const { context_id } = await call("lib_story_get", { story_id });
+    const { doc_id } = await call("lib_chapter_create", {
+      story_id, context_id, volume_id: null, op_id: op(),
+    });
+    const pane = { pane_id: "main", context_id, doc_id };
+    const { revision_id, content } = await call("ed_doc_open", {
+      ...pane, is_main_pane: true, workspace_key: null,
+    });
+    content.content[0].content = [{ type: "text", text: "B17 session_end" }];
+    sessionEnd = { ...pane, content, op_id: op(), expected_rev: revision_id, save_kind: "session_end" };
+  }
+  if (opened?.status === "opened") await mark("ready");
+  else if (opened === "vault.locked") {
+    await mark("vault-locked");
+    await mark("ready");
+  }
+  else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
+</script>

@@ -626,6 +626,44 @@ test("B13-2 a close request while the close question is open only focuses the qu
   await expect(editor(page)).toHaveAttribute("contenteditable", "false");
 });
 
+// Nghiệm thu P-B17, ca 3: tín hiệu từ adapter chỉ đưa focus về hộp đóng đang mở.
+test("B17-3 reopening focuses the existing close question without restarting close", async ({
+  page,
+}) => {
+  await openCloseQuestion(page);
+  const saves = await calls(page, "edDocSave");
+  await page.evaluate(() => document.activeElement?.blur());
+  expect(await focusInDialog(page)).toBe(false);
+
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("lilikan://window-activation")),
+  );
+  await expect.poll(() => focusInDialog(page)).toBe(true);
+  await expect(closeDialog(page)).toBeVisible();
+  expect(await calls(page, "edDocSave")).toEqual(saves);
+  expect(await heldCount(page)).toBe(1);
+});
+
+// Nghiệm thu P-B17, ca 5: cùng mã lỗi từ adapter vẫn hiện câu đã chốt.
+// Hồi quy, xanh trên mã cũ.
+test("B17-5 a vault locked by another program keeps the catalog message", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(
+    (key) =>
+      sessionStorage.setItem(
+        key,
+        JSON.stringify([{ command: "vaultOpen", code: "vault.locked" }]),
+      ),
+    FAULTS_KEY,
+  );
+  await page.reload();
+  await expect(
+    page.getByText("Kho đang bị một chương trình khác giữ."),
+  ).toBeVisible();
+});
+
 // Phiếu P-B18: một từ đang soạn qua IME (chưa báo cho phiên) mà nhịp tự lưu rơi vào. Bản lưu chưa có từ đó, nên
 // điểm Viết tiếp phải mang vị trí chụp cùng bản lưu, không phải vị trí sau từ đang soạn. Mở lại app thay cho ngắt
 // tiến trình: bộ lệnh mẫu giữ dữ liệu trong sessionStorage như kho trên máy (chủ dự án, xác nhận kế hoạch).

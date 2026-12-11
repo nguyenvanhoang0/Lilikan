@@ -33,6 +33,9 @@ mod activity;
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 
+#[cfg(windows)]
+mod reopen;
+
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 
