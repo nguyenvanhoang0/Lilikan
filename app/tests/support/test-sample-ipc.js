@@ -77,32 +77,36 @@ async function writingSession(t, delayTurns = 0) {
   const ipc = sampleIpc();
   const clock = nodeClock(t);
   const saved = [];
-  let saveAttempts = 0;
+  const saveAttempts = { started: 0, succeeded: 0 };
+
+  async function saveWithDelay(req) {
+    for (let turn = 0; turn < delayTurns; turn += 1) {
+      await new Promise(setImmediate);
+    }
+    return commands.edDocSave(req);
+  }
+
   const autosave = new Autosave({
     target,
     paneId: "main",
     revision: revision_id,
-    save: async (req) => {
-      saveAttempts += 1;
-      for (let turn = 0; turn < delayTurns; turn += 1) {
-        await new Promise(setImmediate);
-      }
-      return commands.edDocSave(req);
+    save: (req) => {
+      saveAttempts.started += 1;
+      const response = saveWithDelay(req);
+      response.then(
+        () => {
+          saveAttempts.succeeded += 1;
+        },
+        () => undefined,
+      );
+      return response;
     },
     onSaved: (revision) => saved.push(revision),
   });
   t.after(() => autosave.dispose());
   const content = { type: "doc", content: [{ type: "paragraph" }] };
   autosave.change(content);
-  return {
-    ipc,
-    clock,
-    content,
-    saved,
-    commands,
-    target,
-    saveAttempts: () => saveAttempts,
-  };
+  return { ipc, clock, content, saved, commands, target, saveAttempts };
 }
 
 test("waitFor reports an unmet condition after the last turn", async () => {
@@ -169,12 +173,7 @@ for (const delayTurns of [0, 5]) {
     // Hồi quy, xanh trên mã cũ khi không thêm lượt trễ.
     await clock.advance(replyDeadlineMs);
     await waitFor(() => saveCalls().length >= 2);
-    const [first, resend, ...extra] = saveCalls();
-    assert.equal(extra.length, 0);
-    assert.equal(first.done, false);
-    assert.equal(resend.done, false);
-    assert.ok(first.req.op_id);
-    assert.deepEqual(resend.req, first.req);
+    assert.deepEqual(completionFlags(), [false, false]);
 
     await ipc.release("edDocSave", 1);
     await waitFor(() => {
@@ -190,11 +189,20 @@ for (const delayTurns of [0, 5]) {
 
     await clock.advance(replyDeadlineMs);
     await ipc.release("edDocSave", 2);
-    await waitFor(() => completionFlags().filter(Boolean).length >= 2);
-    assert.deepEqual(completionFlags(), [true, true]);
-    assert.deepEqual(saved, [revision_id]);
+    await waitFor(() => saveAttempts.succeeded >= 2);
+    // `done` đến trước phản hồi. Nhường lượt để Autosave xử lý cả phản hồi muộn.
+    await new Promise(setImmediate);
+    const calls = saveCalls();
+    assert.deepEqual(
+      calls.map(({ done }) => done),
+      [true, true],
+    );
     // Lượt thừa có thể còn ở đoạn chờ trước khi vào nhật ký IPC.
-    assert.equal(saveAttempts(), 2);
+    assert.equal(saveAttempts.started, 2);
+    const [first, resend] = calls;
+    assert.ok(first.req.op_id);
+    assert.deepEqual(resend.req, first.req);
+    assert.deepEqual(saved, [revision_id]);
   });
 }
 
