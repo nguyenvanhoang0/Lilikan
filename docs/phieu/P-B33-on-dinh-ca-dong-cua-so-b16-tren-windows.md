@@ -1,6 +1,6 @@
 # P-B33 · Các ca đóng cửa sổ native của P-B16 không đỏ chập chờn trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows)
 
 ## Mục lục đọc
@@ -71,7 +71,7 @@ Không đổi.
 | 3 | Mọi ca còn lại của nhóm `b16_*` | Vẫn xanh |
 
 - [ ] **Người kiểm:** chạy lại job Lõi Rust (windows-latest) 30 lần liền trên head của PR, đạt cả 30 (chờ người kiểm)
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
 
@@ -81,10 +81,10 @@ Không đổi mã sản phẩm đóng cửa sổ. Không nới hạn `elapsed < 
 
 - Đã đọc 12/12 mục bắt đầu + 5/5 mục tiếp tục + 4/4 mục phiếu + 1/1 mục Rust. Đối chiếu quyết định TL, các điểm ngắt của bộ ghi, thứ tự mở lại và ghi bù P-C10 để đặt phép đo và kiểm dữ liệu.
 - **Đã xong** — Giữ bắt tay trước khi đóng và thăm dò bộ ghi. Mốc trả về trong con chọn nhánh trước hạn hoặc hết hạn cho các đường đóng dùng cùng hạn 500 ms. Sau hết hạn, tiến trình mở lại ghi `unknown` vào đúng dòng SQLite theo P-C10. Dấu ẩn và số đo đi qua pipe, tiến trình cha ghi mốc quan sát thoát.
-- **Kiểm** — Trước sửa, Windows ghi nhận các mốc 405, 446 và 479 ms vượt cận thử cũ 400 ms. `late-receipt` đỏ khi hết hạn 500 ms trước điểm giữ giao dịch. Sau sửa, toàn bộ kiểm cục bộ đạt, CI 5/5. Windows chạy đủ 210/210 mẫu, các ca `b16_*` riêng cũng đạt. [Log trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48751070324/job/149866670425) · [Log sau sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48754414110/job/149878063447)
-- **Còn mở** — Nghiệm thu 30 lượt job Windows liên tiếp của Người kiểm.
+- **Kiểm** — Trước sửa, Windows ghi nhận các mốc 405, 446 và 479 ms vượt cận thử cũ 400 ms. Sau sửa, toàn bộ kiểm cục bộ và lượt CI trên `049253d` đạt. Windows đạt 210/210 mẫu ở lượt đó. Lượt kiểm lại trên `fb16cfa` đạt 209/210 mẫu, các ca `b16_*` riêng đều xanh. [Log lượt đạt](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48754414110/job/149878063447) · [Log kiểm lại](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48757463021/job/149888476617)
+- **Còn mở** — Mẫu `close` thứ 18 có `recorder_taken=true`, bộ ghi trả ở 500 ms, chưa tới điểm giữ giao dịch. Cha thấy tiến trình thoát ở 1.056 ms sau dấu ẩn, muộn hơn mốc pipe đóng 8 ms. Ca dừng ở cận 900 ms trước khi kiểm bản ghi. PR giữ nháp. Nghiệm thu 30 lượt job Windows của Người kiểm còn chờ.
 - **Tiêu hao** — 2 phiên. Chưa có số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Chủ dự án đã chốt cách kiểm theo hạn chung ở mục Đã chốt.
+Mẫu `close` đã dùng đúng hạn chờ bộ ghi nhưng vượt cận quan sát thoát 900 ms. Chủ dự án có muốn tách việc đo khoảng trễ từ mốc bộ ghi trả về đến lúc tiến trình thoát thành phiếu P-B16 riêng trước khi nghiệm thu 30 lượt không?
