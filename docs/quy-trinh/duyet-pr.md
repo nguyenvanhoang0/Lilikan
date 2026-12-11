@@ -8,7 +8,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 1. Máy kiểm
 
-- [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan".
+- [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI (mục 8, "Gộp PR TL, tài liệu và quy trình").
 - [ ] Kiểu TS sinh ra đã commit (CI bước cuối).
 
 ## 2. Phạm vi
@@ -183,6 +183,15 @@ Cách kiểm nào người duyệt dùng để tìm lỗi (đồng hồ điều 
 ### Gộp sớm
 
 Hết lỗi Chặn thì gộp, không chờ mục Nên sửa. Mục Nên sửa dồn vào một phiếu `TL` dọn dẹp mỗi đợt. Ca đã ghi **Người kiểm:** trong phiếu (ví dụ chạy trên Windows) không chặn gộp, trừ khi phiếu ghi rõ đó là điều kiện gộp; người làm ghi ca còn lại vào Bàn giao để chủ dự án kiểm sau.
+
+### Gộp PR TL, tài liệu và quy trình
+
+Quyết định 11/12 của chủ dự án: PR TL, và PR chỉ bổ sung tài liệu hoặc quy trình, **gộp không cần chờ CI xanh**.
+
+- **Phạm vi.** PR do TL mở, hoặc PR chỉ đổi `docs/`, mẫu PR, quy trình, kế hoạch, phiếu (kể cả phần nội dung của phiếu) và công cụ kiểm tài liệu (`tools/check_phieu_doc.py`). PR đổi thư mục mã (`crates/`, `src-tauri/`, `app/src/`, `app/tests/`), migration, `.github/workflows/` hoặc kiểu TS sinh ra **không** thuộc phạm vi, kể cả khi TL mở: vẫn theo mục 1 (CI 5/5 và duyệt Đạt).
+- **Điều kiện vẫn giữ.** Chủ dự án nói rõ cho gộp (quy tắc của TL). Trước khi gộp, chạy cục bộ `python3 tools/check_phieu_doc.py --fix`, mọi `tools/check_*.py`, `docs/phat-trien/sqlite/kiem_tra.py` và `docs/phat-trien/hop-dong/kiem_hop_dong.py`, đạt cả; liên kết nội bộ mới thêm mở được.
+- **CI đỏ hoặc chưa xong khi gộp.** Không chặn. Ghi một dòng trong bình luận quyết định hay lời báo kết quả: gộp lúc CI chưa xong hay đỏ ở job nào. Nếu job đỏ là job Hợp đồng dữ liệu và giao tiếp, báo ngay cho chủ dự án (có thể là lỗi tài liệu thật).
+- **Không áp cho PR phiếu mã.** PR của người làm (kể cả PR đóng phiếu có mã) giữ nguyên mục 1.
 
 ### Đóng băng quy ước và quy trình theo đợt
 
