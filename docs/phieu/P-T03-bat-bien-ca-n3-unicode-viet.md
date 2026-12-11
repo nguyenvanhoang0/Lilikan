@@ -1,6 +1,6 @@
 # P-T03 · Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt)
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** lethihaha
 - **Cần có trước** —; **Mở khóa** P-C11, P-C12, P-D04 và mọi phiếu Cơ chế N3 về sau
 
 ## Mục lục đọc
