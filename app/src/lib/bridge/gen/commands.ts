@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 686cf99390a63636a4616359fa134f6a13e9c52d2a9aeed82b748837591cedf9
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 da8c352fe3fd26942c28e03ee0f4772e7cb0e35a37e7f8fa7702be728ac65483
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 319a6e5bb74dc886676f699d60b874a8449047185b59d49ea1ac7c2bd29cc135
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 0dee91319f7564a501292602cc65a60fd217d1ff4116279e32ea97ad2dd34774
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -73,18 +73,28 @@ type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateReq = unknown; // Chờ ts-rs sinh kiểu.
 type LibStoryUpdateRes = unknown; // Chờ ts-rs sinh kiểu.
+type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
+type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchQueryReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchQueryRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchStatusRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupListReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultBackupNowReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultBackupNowRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultBackupRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultExportReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultExportRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultImportPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultImportPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -237,6 +247,10 @@ export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDelet
   return invoke<LibVolumeDeleteRes>("lib_volume_delete", { req }).catch(throwAppError);
 }
 
+export function searchIndexRebuild(req: SearchIndexRebuildReq): Promise<SearchIndexRebuildRes> {
+  return invoke<SearchIndexRebuildRes>("search_index_rebuild", { req }).catch(throwAppError);
+}
+
 export function searchQuery(req: SearchQueryReq): Promise<SearchQueryRes> {
   return invoke<SearchQueryRes>("search_query", { req }).catch(throwAppError);
 }
@@ -249,16 +263,32 @@ export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
 }
 
+export function vaultBackupList(req: VaultBackupListReq): Promise<VaultBackupListRes> {
+  return invoke<VaultBackupListRes>("vault_backup_list", { req }).catch(throwAppError);
+}
+
 export function vaultBackupNow(req: VaultBackupNowReq): Promise<VaultBackupNowRes> {
   return invoke<VaultBackupNowRes>("vault_backup_now", { req }).catch(throwAppError);
+}
+
+export function vaultBackupRestore(req: VaultBackupRestoreReq): Promise<VaultBackupRestoreRes> {
+  return invoke<VaultBackupRestoreRes>("vault_backup_restore", { req }).catch(throwAppError);
 }
 
 export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {
   return invoke<VaultExportRes>("vault_export", { req }).catch(throwAppError);
 }
 
+export function vaultFolderRelink(req: VaultFolderRelinkReq): Promise<VaultFolderRelinkRes> {
+  return invoke<VaultFolderRelinkRes>("vault_folder_relink", { req }).catch(throwAppError);
+}
+
 export function vaultImport(req: VaultImportReq): Promise<VaultImportRes> {
   return invoke<VaultImportRes>("vault_import", { req }).catch(throwAppError);
+}
+
+export function vaultImportPreview(req: VaultImportPreviewReq): Promise<VaultImportPreviewRes> {
+  return invoke<VaultImportPreviewRes>("vault_import_preview", { req }).catch(throwAppError);
 }
 
 export function vaultJobStatus(req: VaultJobStatusReq): Promise<VaultJobStatusRes> {

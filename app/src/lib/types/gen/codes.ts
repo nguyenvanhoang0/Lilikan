@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 dbaec3b43646c13a5765112b6f131d70bce88e5cbb6a226c546a16ed7baac83d
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 da8c352fe3fd26942c28e03ee0f4772e7cb0e35a37e7f8fa7702be728ac65483
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 57b74fb44774a6362c74b964e24518035234aee7db4ff03f4bfe1135b3248830
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 0dee91319f7564a501292602cc65a60fd217d1ff4116279e32ea97ad2dd34774
 
 export const KIND = {
   "asset": "asset",
@@ -137,6 +137,8 @@ export const ERROR_CODE = {
   "input.invalid": "input.invalid",
   "input.too_large": "input.too_large",
   "internal.bug": "internal.bug",
+  "io.disk_full": "io.disk_full",
+  "io.legacy_encoding": "io.legacy_encoding",
   "io.permission": "io.permission",
   "io.unreadable": "io.unreadable",
   "module.off": "module.off",
@@ -145,6 +147,7 @@ export const ERROR_CODE = {
   "op.cancelled": "op.cancelled",
   "op.timeout": "op.timeout",
   "vault.format_newer": "vault.format_newer",
+  "vault.id_mismatch": "vault.id_mismatch",
   "vault.locked": "vault.locked",
   "vault.not_found": "vault.not_found",
   "vault.read_only": "vault.read_only"
@@ -162,6 +165,8 @@ export const ERROR_RETRY = {
   "input.invalid": false,
   "input.too_large": false,
   "internal.bug": false,
+  "io.disk_full": true,
+  "io.legacy_encoding": false,
   "io.permission": false,
   "io.unreadable": false,
   "module.off": false,
@@ -170,6 +175,7 @@ export const ERROR_RETRY = {
   "op.cancelled": true,
   "op.timeout": true,
   "vault.format_newer": false,
+  "vault.id_mismatch": false,
   "vault.locked": true,
   "vault.not_found": false,
   "vault.read_only": false

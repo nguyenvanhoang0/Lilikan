@@ -20,11 +20,14 @@ internal = "Lỗi trong lõi"
 "vault.locked" = { retry = true, hien = "dialog", mo_ta = "Kho đang bị một chương trình khác giữ (sau P-B17, Lilikan thứ hai không còn tới được đây)" }
 "vault.format_newer" = { retry = false, hien = "dialog", mo_ta = "Kho do bản app mới hơn ghi: vault_capabilities có khóa need_to_open lạ, hoặc sổ migration có cặp (owner, seq) lạ" }
 "vault.read_only" = { retry = false, hien = "banner", mo_ta = "Kho chỉ mở đọc: khóa need_to_write lạ, hoặc kho người khác chia sẻ" }
+"vault.id_mismatch" = { retry = false, hien = "dialog", mo_ta = "Chỉ chỗ mới cho kho: thư mục chọn có mã kho trong kê khai khác kho đang mở; không nối lại, không ghi gì (17 §7.4 Chỗ kho; P-T01, dùng: A17)" }
 "db.busy" = { retry = true, hien = "toast", mo_ta = "SQLite bận quá thời gian chờ" }
 "db.integrity" = { retry = false, hien = "dialog", mo_ta = "Vi phạm ràng buộc không mong đợi; lõi ghi chẩn đoán" }
 "db.disk_full" = { retry = true, hien = "banner", mo_ta = "Hết chỗ ghi; bản làm việc giữ ở bộ đệm cứu" }
 "io.permission" = { retry = false, hien = "dialog", mo_ta = "Hệ điều hành từ chối đọc hoặc ghi tệp" }
 "io.unreadable" = { retry = false, hien = "dialog", mo_ta = "Tệp hỏng hoặc sai định dạng: tệp nhập, hoặc tệp SQLite trong thư mục bản làm việc không phải của Lilikan (application_id lạ, hoặc bằng 0 mà đã có schema)" }
+"io.disk_full" = { retry = true, hien = "banner", mo_ta = "Ổ đích của sao lưu hoặc xuất hết chỗ; ổ có SQLite đầy vẫn là db.disk_full (17 §7.3 thử thiếu dung lượng riêng hai ổ; P-T01, dùng: A16, A19)" }
+"io.legacy_encoding" = { retry = false, hien = "dialog", mo_ta = "Tệp nhập dùng bảng mã cũ (TCVN3, VNI-Windows): phát hiện và báo, không chuyển, không ghi gì (quyết định mặc định 11/12, N9; P-T01, dùng: A18)" }
 "input.invalid" = { retry = false, hien = "inline", mo_ta = "Trường sai; fields liệt kê từng trường và khóa lý do" }
 "input.too_large" = { retry = false, hien = "inline", mo_ta = "Vượt giới hạn kích thước" }
 "notfound.object" = { retry = false, hien = "toast", mo_ta = "ID không có hoặc đã xóa vĩnh viễn (purged_stub)" }
