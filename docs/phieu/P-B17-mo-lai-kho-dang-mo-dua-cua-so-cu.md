@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B17`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B17`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/phieu/P-A09-mo-kho-va-viet-tiep.md` | Hợp đồng | 22–25 | 66 |
 | 3 | `docs/phieu/P-B10-noi-giao-dien-luong-viet.md` | Bàn giao › khối B05-R3. | 68–68 | 77 |
 | 4 | `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` | 2. Lệnh Tauri | 27–57 | 990 |
-| 5 | `src-tauri/src/main.rs` | toàn tệp | 1–136 | 373 |
+| 5 | `src-tauri/src/main.rs` | toàn tệp | 1–150 | 408 |
 | 6 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B17 · Mở Lilikan lần hai | 119–146 | 482 |
 | 7 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 
@@ -36,10 +36,10 @@ Thiết kế: canvas A19 mục 3 (chốt 09/12). Dùng plugin single-instance c�
 | # | Cửa sổ cũ đang | Kết quả bắt buộc |
 |---|---|---|
 | 1 | Bình thường | Không cửa sổ mới, lần mở thứ hai thoát; cửa sổ cũ lên trước (bất biến 1, 2) |
-| 1a | A đã giữ mutex lúc khởi động, đang đăng ký cửa sổ nhận | Nếu cửa sổ nhận sẵn sàng sau 50 ms trong hạn chờ, A nhận đúng một tín hiệu từ B và B thoát. Nếu hết hạn mà A vẫn giữ quyền, B thoát. Cả hai nhánh đều có 0 lượt `setup` và 0 dòng `diag_runs` của B |
+| 1a | A đã giữ mutex lúc khởi động, đang đăng ký cửa sổ nhận | B dùng chung hạn 1.000 ms để tìm cửa sổ nhận và gửi tín hiệu. Nếu đã sẵn sàng hoặc đăng ký sau 50 ms, A nhận đúng một tín hiệu. A giữ lượt mở tới khi WebView đăng ký nhận tín hiệu. Nếu hết hạn mà A vẫn giữ quyền, B thoát. Mọi nhánh đều có 0 lượt `setup` và 0 dòng `diag_runs` của B |
 | 2 | Ẩn xuống thanh tác vụ, trước đó phóng to | Khôi phục phóng to, lên trước |
 | 3 | Đang qua cổng kết phiên | A đã báo nhận đóng ở giây 0, B đến ở giây 2 khi phản hồi IPC lưu `session_end` còn bị giữ. A lên trước. Nếu WebView im lặng đến qua giây 5, có 0 hộp sự cố mới và trang vẫn giữ lượt đóng. Nhả phản hồi ở giây 5 hoặc giây 6 thì A hoàn tất lượt đóng và cả hai tiến trình đều thoát |
-| 3a | B hết hạn phản hồi ở 3.000 ms, yêu cầu hiện hộp đang chờ | ACK đóng đến ở 3.001 ms vô hiệu hóa yêu cầu lúc presenter xử lý nó ở 3.002 ms. Có 0 hộp mới. Phản hồi lưu về thì lượt đóng hoàn tất. Ca đối chứng cùng thứ tự nhưng ACK chưa đến lúc presenter xử lý có đúng 1 hộp mới |
+| 3a | B hết hạn phản hồi ở 3.000 ms, yêu cầu hiện hộp đang chờ | ACK đóng đến ở 3.001 ms vô hiệu hóa yêu cầu lúc presenter xử lý nó ở 3.002 ms. Có 0 hộp mới và 0 lần tải lại. Phản hồi lưu về thì lượt đóng hoàn tất. Khi chưa có ACK, hiện đúng 1 hộp. Nếu ACK đến sau khi hộp đã hiện, hủy hộp và bỏ lựa chọn cũ |
 | 4 | Kẹt (giữ trả lời của giao diện) | A nhận B ở 0 ms, C ở 200 ms. Kể cả khi tác vụ của C chạy trước tác vụ của B, ở B+2.999 ms có 0 yêu cầu hộp và ở B+3.000 ms có đúng 1. Đợi thêm giữ trang; Mở lại giao diện tải lại trang và giữ bộ đếm sập của P-B16. Sau khi đáp hộp, lượt mới có thể bắt đầu hạn riêng |
 | 5 | Không có tiến trình cũ, kho bị chương trình khác giữ | `vault.locked`, câu mới |
 | 6 | Bình thường; hai lần mở thêm cách nhau 200 ms | A xử lý đủ hai tín hiệu rồi về trạng thái rảnh, vẫn một cửa sổ và không hộp nào |
@@ -79,6 +79,8 @@ Sau duyệt vòng 1, ghi hạn tại điểm nhận tín hiệu. Khi adapter đ�
 
 Sau duyệt vòng 2, ACK đóng và thời điểm bắt đầu hiện hộp native được xử lý trên cùng luồng điều phối. Bắt đầu hiện hộp phải trả quyền điều khiển cho vòng lặp và yêu cầu đang chờ có thể bị vô hiệu hóa. Ca chồng lấn lúc đăng ký cửa sổ nhận thuộc miền hỗ trợ và có hạn chờ hữu hạn. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7608938071)
 
+Chốt dùng cửa sổ modeless `native-windows-gui` cho 3a và backport Windows single-instance 2.4.5 cho 1a. PR TL #137 khóa hai phụ thuộc và phải gộp trước khi rebase và trả duyệt PR #127. [Bàn giao TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7609446918) · [PR TL #137](https://github.com/nguyenvanhoang0/Lilikan/pull/137)
+
 ## Tiến độ
 
 - [x] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
@@ -98,9 +100,13 @@ Không mở nhiều cửa sổ cho cùng một kho (bước 10, khung phụ).
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm bất biến, Bảng ca, phạm vi, miền hỗ trợ và Bàn giao của phiếu để chốt ca 1a và 3a. Đọc quy tắc phạm vi bản sửa, RFD 0.16.1 và plugin single-instance 2.4.5 để xác định điểm gọi native và điểm chờ đăng ký.
-- **Đã xong** Rebase lên `9727331` và ghi hai ô Bảng ca theo quyết định vòng 2. C1 và C2 của vòng 1 đã đóng qua duyệt trên `5d46a2e`.
-- **Kiểm** Ca đỏ 3a dùng `rustc --edition=2024 -A dead_code --test /workspace/scratch/pb17-round2-presenter-red.rs -o /workspace/scratch/pb17-round2-presenter-red` rồi chạy tệp thử với `--test-threads=1`. Replay dùng mã gọi presenter và xử lý ACK hiện tại, giữ ngay sau kiểm tra quyền hiện hộp. Ca có ACK ghi 1 lần gọi thay vì 0. Ca đối chứng ghi đúng 1. Ca 1a dùng bằng chứng Windows trên `5d46a2e` về B vào `setup` trước khi cửa sổ nhận đăng ký. Kiểm Linux, SQLite, hợp đồng, các `check_*.py` và app đạt. Rust đạt 429 ca sau khi chạy lại vì ca P-C10 hết hạn. [Log Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48704221023/job/149711164618)
-- **Còn mở** Hai lỗi Chặn của vòng 2 và hai ca Người kiểm Windows. Với hướng sửa trong plugin single-instance, PR TL là phụ thuộc phải gộp trước của P-B17. Cập nhật dòng ngoài miền của P-C10 khi P-B17 gộp.
-- **Tiêu hao** 5 phiên làm mã. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Chốt presenter Windows cho phép bắt đầu hiện hộp ngay trên luồng điều phối ACK và trả quyền điều khiển cho vòng lặp. RFD Windows hiện chỉ có lời gọi modal hoặc giao lời gọi đó cho worker riêng. Đồng thời chốt PR TL bổ sung cơ chế đợi cửa sổ nhận có hạn vào single-instance 2.4.5; API hiện tại chỉ có callback sau khi tìm được cửa sổ. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7608938071)
+- **Đã đọc** 5/5 mục bước + 7/7 mục phiếu. Đọc thêm khung Bàn giao, mẫu PR, phần quy trình đổi trên `main` và quyết định của chủ dự án để đối chiếu điều kiện và phạm vi.
+- **Đã xong** #137 đã gộp. #127 đã rebase lên `683d2e7`. Ca 3a kiểm ACK ngay trước khi hiện hộp modeless, hủy cả yêu cầu chờ lẫn hộp đã hiện. Ca 1a dùng một hạn 1.000 ms cho tìm và gửi, B thoát trước `setup`; A giữ tín hiệu tới khi WebView đăng ký nhận.
+  - **Điều kiện 1:** Ca 1 đợi A mở kho và ghi `diag_runs.outcome = NULL` rồi mở B, kiểm dòng của A giữ nguyên.
+  - **Điều kiện 2:** Ca 1–2 kiểm focus hoặc yêu cầu nháy thanh tác vụ, giữ toàn màn hình và khôi phục cửa sổ phóng to đúng vị trí, kích thước.
+  - **Điều kiện 3:** Ca 3 giữ phản hồi IPC `session_end`, mở B ở +2 s, nhả ở +5 s và kiểm cả hai tiến trình thoát.
+  - **Điều kiện 4:** Ca 4 dùng B và WebView thật, kiểm 2.999/3.000 ms, Đợi thêm giữ trang và Mở lại giữ bộ đếm sập.
+- **Kiểm** Kiểm local đạt 430 ca Rust, fmt, Clippy, SQLite, hợp đồng, `check_*.py` và app check/lint/format. Ca đỏ 1a ghi nhận B vào `setup`; ca đỏ 3a gọi presenter 1 lần sau ACK, yêu cầu là 0. Bản tích hợp đạt CI 5/5, gồm 14 ca Rust P-B17 trên Windows. Kết quả SHA cuối xem trên #127. [Bằng chứng](https://github.com/nguyenvanhoang0/Lilikan/pull/127#issuecomment-7609887417) · [CI bản tích hợp](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48713566101)
+- **Còn mở** Hai ca Người kiểm Windows. Cập nhật dòng ngoài miền của P-C10 sau khi P-B17 gộp.
+- **Tiêu hao** 7 phiên làm mã. Môi trường thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.
