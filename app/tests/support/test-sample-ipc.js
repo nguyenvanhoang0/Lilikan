@@ -57,7 +57,7 @@ function commandsWithEmptyStorage() {
   );
 }
 
-async function writingSession(t, delayTurns = 0) {
+async function writingSession(t, { delayTurns = 0, timerEvents } = {}) {
   const commands = commandsWithEmptyStorage();
   const { story_id } = await commands.libStoryCreate({ op_id: "story" });
   const { context_id } = await commands.libStoryGet({ story_id });
@@ -75,7 +75,7 @@ async function writingSession(t, delayTurns = 0) {
 
   installSampleHook();
   const ipc = sampleIpc();
-  const clock = nodeClock(t);
+  const clock = nodeClock(t, { timerEvents });
   const saved = [];
   const saveAttempts = { started: 0, succeeded: 0 };
 
@@ -167,8 +167,9 @@ test("P-B19 4: fails only the second call of the named command", async () => {
 });
 
 async function checkResend(t, delayTurns) {
+  const timerEvents = [];
   const { ipc, clock, saved, commands, target, saveAttempts } =
-    await writingSession(t, delayTurns);
+    await writingSession(t, { delayTurns, timerEvents });
   const saveCalls = () =>
     ipc.calls().filter(({ command }) => command === "edDocSave");
   const completionFlags = () => saveCalls().map(({ done }) => done);
@@ -184,6 +185,7 @@ async function checkResend(t, delayTurns) {
         })),
         held: ipc.held(),
         savedCount: saved.length,
+        timerEvents,
       }),
   };
   ipc.hold("edDocSave", 1);

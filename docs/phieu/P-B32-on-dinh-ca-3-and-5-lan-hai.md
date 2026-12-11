@@ -80,9 +80,13 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 ## Bàn giao
 
 - Đã đọc 12/12 mục bước + 7/7 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm các mục của chính phiếu để làm theo quyết định của TL, `SO_HUU.toml` (làn B), `docs/AGENTS.md` (quy tắc tệp phiếu), `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự kiểm L2), mẫu PR và phần job Giao diện của `kiem.yml` (xác định lệnh CI). Tra các mục lưu và lệnh lưu trong danh mục hiện hành.
-- Đã xong: nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mới mỗi biến thể; bản chẩn đoán giữ nguyên cách tiến đồng hồ và điều kiện kiểm của P-B19.
-- Kiểm: ca nhật ký đỏ trên mã cũ vì thiếu chi tiết, xanh sau khi thêm `describe`. `node --test tests/support/test-sample-ipc.js` đạt 68/68; `quick_check.py` đạt 6/6. Người kiểm còn chờ.
-- Còn mở: tái hiện cùng bản chẩn đoán trên CI hai hệ điều hành và xác định nguyên nhân trước bước sửa. P-B30 còn ghi nghiệm thu chưa đạt.
+- Đã xong: nhật ký khi `waitFor` hết lượt và ca lặp 30 phiên mới mỗi biến thể. Bổ sung mốc đăng ký, chạy và hủy hẹn giờ để truy điểm ngắt khi `save` chưa được gọi lại.
+- Kiểm: ca nhật ký đỏ trên mã cũ vì thiếu chi tiết, xanh sau khi thêm `describe`. Bộ thử đích với Node 26.14.0 đạt 68/68. [CI Ubuntu lần đầu](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48742763291/job/149838797934) đỏ ở P-B19 `delayTurns=0`, trong khi ca lặp chạy đủ 60 phiên xanh. Nhật ký:
+  ```text
+  Condition not met after 200 turns: () => saveCalls().length >= 2
+  {"now":16500,"saveAttempts":{"started":1,"succeeded":0},"calls":[{"command":"edDocSave","callNumber":1,"done":false}],"held":[{"command":"edDocSave","callNumber":1}],"savedCount":0}
+  ```
+- Còn mở: xác định hạn chờ đã được hẹn và chạy chưa trên CI. Ca Người kiểm còn chờ. P-B30 còn ghi nghiệm thu chưa đạt.
 - Tiêu hao: % hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên; 1 phiên.
 
 **Câu hỏi cho chủ dự án:**

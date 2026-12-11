@@ -44,8 +44,36 @@ export function sampleIpc(evaluate = (run, arg) => run(arg)) {
   };
 }
 
-export function nodeClock(t) {
+function traceTimeouts(t, events) {
+  const schedule = globalThis.setTimeout;
+  const cancel = globalThis.clearTimeout;
+  const ids = new Map();
+
+  t.mock.method(globalThis, "setTimeout", (callback, delay, ...args) => {
+    const id = ids.size + 1;
+    const timer = schedule(
+      (...callbackArgs) => {
+        events.push({ event: "fire", id, at: Date.now() });
+        callback(...callbackArgs);
+      },
+      delay,
+      ...args,
+    );
+    ids.set(timer, id);
+    events.push({ event: "schedule", id, at: Date.now(), delay });
+    return timer;
+  });
+  t.mock.method(globalThis, "clearTimeout", (timer) => {
+    const id = ids.get(timer);
+    if (id !== undefined) events.push({ event: "cancel", id, at: Date.now() });
+    return cancel(timer);
+  });
+}
+
+export function nodeClock(t, { timerEvents } = {}) {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"] });
+  // Chỉ ghi lại thao tác trên bộ hẹn giờ giả để đối chiếu với nhật ký IPC.
+  if (timerEvents) traceTimeouts(t, timerEvents);
   return {
     async advance(ms) {
       t.mock.timers.tick(ms);
