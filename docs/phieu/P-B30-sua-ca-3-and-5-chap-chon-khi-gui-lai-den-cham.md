@@ -1,6 +1,6 @@
 # P-B30 · Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI cho mọi PR chạm job Giao diện trên Windows)
 
 ## Mục lục đọc
@@ -51,7 +51,7 @@ Không đổi.
 - [x] Ca đỏ trước: thêm tham số `delayTurns`, chạy ca `3 and 5` với `delayTurns` = 5 trên helper cũ, thấy đúng lỗi `resend` không xác định (dòng 133)
 - [x] Thêm `waitFor` và thay các chỗ chờ một lượt trong ca
 - [x] Chạy ca 20 lần liền trên Linux, cả hai biến thể 0 và 5 lượt
-- [ ] Ghi Bàn giao, mở PR; chờ chủ dự án chạy lại job Windows
+- [x] Ghi Bàn giao, mở PR; chờ chủ dự án chạy lại job Windows
 
 ## Nghiệm thu
 
@@ -64,7 +64,7 @@ Không đổi.
 
 - [x] Ca 1 đỏ trên mã cũ, đã ghi lỗi vào Bàn giao
 - [x] `node --test` (cwd `app/`) đạt 20 lần liền trên Linux
-- [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1)
+- [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1) (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
 
 ## Không làm
@@ -73,11 +73,11 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 
 ## Bàn giao
 
-(Người làm điền, tối đa khoảng 400 chữ, chỉ trạng thái hiện tại; lịch sử từng vòng ở bình luận PR)
-- Đã đọc: N/N (phần đọc thêm và lý do)
-- Đã xong: kết quả quan sát được, commit cuối
-- Kiểm: trên helper cũ với `delayTurns=5`, ca đỏ tại `assert.equal(resend.done, false)` với `TypeError: Cannot read properties of undefined (reading 'done')` (dòng 133 trên `main`, dòng 145 khi thêm mô phỏng trễ).
-- Còn mở: mã việc, phiếu kế
-- Tiêu hao: % hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất
+- Đã đọc: 12/12 mục bước + 5/5 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm Mục tiêu đến Nghiệm thu và Không làm của P-B30 để chốt phạm vi, `SO_HUU.toml` mục `app` để so làn, các mục `[luu]`, `ed_doc_save`, `lib_story_create`, `db.busy` trong danh mục để đối chiếu bộ thử. Đọc quyết định P-B19 ở PR #109, #110, #115 và P-B30 ở #131, mục Bàn giao của `phieu-viec.md`, các mục kiểm và hạng Thẳng của `duyet-pr.md` và mẫu PR để tự duyệt.
+- Đã xong: ca lưu chờ trạng thái IPC qua `waitFor`, giới hạn 200 lượt vòng lặp mặc định. Thử trễ 0 và 5 lượt, xác nhận cùng yêu cầu, nhận đúng một revision và phát hiện lượt thừa ngay cả khi chưa vào nhật ký. Commit mã `6820eae`.
+- Kiểm: helper cũ đỏ với `delayTurns=5` tại `resend.done`, `TypeError: Cannot read properties of undefined (reading 'done')` (dòng 133 trên `main`, dòng 145 sau khi thêm mô phỏng). `node --test` Linux đạt 20/20 lượt, mỗi lượt 87 ca. Kiểm nhanh đạt 6/6. `cargo fmt`, Clippy, SQLite (1.878), hợp đồng (213), mọi `tools/check_*.py` và `pnpm` check/lint/format đạt. `cargo test` hết thời gian chờ ở ca phục hồi P-C10 `reopening_twice_recovers_each_interrupted_run_once`, chạy riêng đạt. `setup_env.sh` thiếu `sudo`, dùng môi trường Lilikan đã có.
+- Còn mở: theo dõi CI trên PR. Chủ dự án chạy lại job Giao diện Windows 5 lần liên tiếp trên head.
+- Tiêu hao: 1 phiên làm phiếu sau lượt dừng ở Bước 0. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- Tự kiểm: đã đọc quyết định liên quan. Ca đỏ tới đúng hạn gửi lại với lượt đầu còn giữ. Sửa gốc ở điều kiện chờ của bộ thử. Các hành vi đã chốt trong P-B30 đã được kiểm tự động, nghiệm thu Windows đang chờ.
 
-**Câu hỏi cho chủ dự án:** (điền khi có)
+**Câu hỏi cho chủ dự án:** Không có.
