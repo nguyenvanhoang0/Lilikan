@@ -138,7 +138,9 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     assert!(!advance(data.path(), 2_999));
     assert!(!incident.exists());
     assert!(advance(data.path(), 3_000));
-    assert!(incident.is_file());
+    wait_for("the native loop presents the queued incident", || {
+        incident.is_file()
+    });
     assert!(!advance(data.path(), 3_000));
     assert!(incident.is_file());
     fs::write(data.path().join("choose-wait"), []).unwrap();
@@ -152,11 +154,96 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     });
     expect_secondary_exit(&mut d, data.path(), "d");
     assert!(advance(data.path(), 3_000));
-    assert!(incident.is_file());
+    wait_for("the next incident is presented", || incident.is_file());
     fs::write(data.path().join("choose-reload"), []).unwrap();
     wait_for("the WebView reloaded without counting a crash", || {
         data.path().join("a-page-3-reloaded-1").is_file()
     });
+}
+
+fn launch_with_silent_webview(data: &Path, mode: &str) {
+    let mut b = launch(data, mode, "b");
+    expect_secondary_exit(&mut b, data, "b");
+    wait_for("A queried the page and the reply is still held", || {
+        data.join("a-activation-page-1").is_file()
+    });
+    assert!(advance(data, 3_000));
+}
+
+fn acknowledge_close_with_save_held(data: &Path) {
+    fs::write(data.join("verify-close-ack"), []).unwrap();
+    fs::write(data.join("close-for-test"), []).unwrap();
+    wait_for(
+        "native ACK is applied and the session_end reply is held",
+        || {
+            data.join("close-acknowledged-native").is_file()
+                && data.join("a-session-end-reply-held").is_file()
+        },
+    );
+}
+
+fn finish_close(data: &Path, a: &mut Process) {
+    assert!(a.0.try_wait().unwrap().is_none());
+    fs::write(data.join("release-session-end"), []).unwrap();
+    wait_for("A closes after the save reply is released", || {
+        a.0.try_wait().unwrap().is_some()
+    });
+    assert!(a.0.try_wait().unwrap().unwrap().success());
+}
+
+// Ca 3a: giữ ngay trước presenter thật của adapter và chèn ACK có phản hồi lưu đang chờ.
+#[test]
+fn b17_close_ack_suppresses_queued_presentation() {
+    for should_ack in [true, false] {
+        let (_desktop, data, mut a) = started("presenter-order");
+        let data = data.path();
+        launch_with_silent_webview(data, "presenter-order");
+        wait_for("the presentation is queued", || {
+            data.join("presentation-held").is_file()
+        });
+        assert!(!data.join("incident-open").exists());
+        if should_ack {
+            acknowledge_close_with_save_held(data);
+        }
+        fs::write(data.join("release-presentation"), []).unwrap();
+        wait_for("the native loop processed the presentation", || {
+            data.join("presentation-processed").is_file()
+        });
+        assert_eq!(data.join("incident-open").is_file(), !should_ack);
+        assert!(!data.join("a-page-2-reloaded-0").exists());
+        if should_ack {
+            finish_close(data, &mut a);
+        } else {
+            fs::write(data.join("choose-wait"), []).unwrap();
+            wait_until_idle(data);
+        }
+    }
+}
+
+fn expect_native_visibility(data: &Path, visible: bool) {
+    let expected = visible.to_string();
+    wait_for("the modeless incident has the expected visibility", || {
+        if fs::read_to_string(data.join("unresponsive-visible"))
+            .is_ok_and(|value| value == expected)
+        {
+            return true;
+        }
+        fs::write(data.join("inspect-unresponsive"), []).unwrap();
+        false
+    });
+}
+
+// Windows thật: presenter modeless đã hiện nhưng vòng native vẫn xử lý được ACK và hủy hộp.
+#[test]
+fn b17_close_ack_hides_a_visible_native_incident() {
+    let (_desktop, data, mut a) = started("presenter-visible");
+    let data = data.path();
+    launch_with_silent_webview(data, "presenter-visible");
+    expect_native_visibility(data, true);
+    acknowledge_close_with_save_held(data);
+    expect_native_visibility(data, false);
+    assert!(!data.join("a-page-2-reloaded-0").exists());
+    finish_close(data, &mut a);
 }
 
 // Nghiệm thu P-B17, ca 6: hai tiến trình gửi tín hiệu tới cùng cửa sổ.

@@ -1,6 +1,9 @@
 //! Đưa cửa sổ hiện có lên trước và hỏi WebView còn phản hồi (P-B17).
 
-use std::time::{Duration, Instant};
+use std::{
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 #[derive(Clone, Copy)]
 struct Probe {
@@ -95,6 +98,16 @@ impl super::Lifecycle {
             && self.can_probe_on_activation()
             && !self.webview.keep_alive()
             && self.reloaded == count
+    }
+}
+
+// ACK và điểm gọi hiện hộp dùng cùng vòng lặp UI. Có thể dựng cửa sổ ẩn trước bước này.
+fn present_if_current(lifecycle: &Mutex<super::Lifecycle>, id: u32, show: impl FnOnce()) {
+    if lifecycle
+        .lock()
+        .is_ok_and(|state| state.can_probe_on_activation() && state.activation.is_showing(id))
+    {
+        show();
     }
 }
 
@@ -244,40 +257,58 @@ mod desktop {
 
     fn check_deadline<R: Runtime>(app: &AppHandle<R>, probe: Probe, now: Instant) -> bool {
         let recovery = app.state::<WindowRecovery>();
-        let count = recovery
+        let Some(count) = recovery
             .lifecycle
             .lock()
             .ok()
-            .and_then(|mut state| state.begin_activation_dialog(probe.id, now));
-        if let Some(count) = count {
-            let handle = app.clone();
-            let on_choice = move |reload| {
-                let app = handle.clone();
-                let _ = handle.run_on_main_thread(move || dismiss(&app, probe.id, count, reload));
-            };
-            #[cfg(test)]
-            if let Some(control) = app.try_state::<ActivationControl>()
-                && let Some(show_dialog) = &control.show_dialog
-            {
-                show_dialog(Box::new(on_choice));
-                return true;
-            }
-            let handle = app.clone();
-            windows::show_unresponsive(
-                move || {
-                    handle
-                        .state::<WindowRecovery>()
-                        .lifecycle
-                        .lock()
-                        .is_ok_and(|state| {
-                            state.can_probe_on_activation() && state.activation.is_showing(probe.id)
-                        })
-                },
-                on_choice,
-            );
+            .and_then(|mut state| state.begin_activation_dialog(probe.id, now))
+        else {
+            return false;
+        };
+        let handle = app.clone();
+        let present = move || {
+            let app = handle.clone();
+            let _ = handle.run_on_main_thread(move || {
+                present_unresponsive(&app, probe.id, count);
+                #[cfg(test)]
+                if let Some(control) = app.try_state::<ActivationControl>()
+                    && let Some(processed) = &control.dialog_processed
+                {
+                    processed();
+                }
+            });
+        };
+        #[cfg(test)]
+        if let Some(control) = app.try_state::<ActivationControl>()
+            && let Some(defer) = &control.defer_dialog
+        {
+            defer(Box::new(present));
             return true;
         }
-        false
+        tauri::async_runtime::spawn(async move { present() });
+        true
+    }
+
+    fn present_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32, count: u32) {
+        let recovery = app.state::<WindowRecovery>();
+        let handle = app.clone();
+        let on_choice = move |reload| {
+            let app = handle.clone();
+            let _ = handle.run_on_main_thread(move || dismiss(&app, id, count, reload));
+        };
+        #[cfg(test)]
+        if let Some(control) = app.try_state::<ActivationControl>()
+            && let Some(show_dialog) = &control.show_dialog
+        {
+            present_if_current(&recovery.lifecycle, id, || show_dialog(Box::new(on_choice)));
+            return;
+        }
+        windows::show_unresponsive(
+            app,
+            id,
+            |show| present_if_current(&recovery.lifecycle, id, show),
+            on_choice,
+        );
     }
 
     fn dismiss<R: Runtime>(app: &AppHandle<R>, id: u32, count: u32, reload: bool) {
@@ -321,6 +352,8 @@ mod desktop {
         timer: std::sync::Mutex<Option<Probe>>,
         focus: std::sync::Mutex<Option<FocusOutcome>>,
         show_dialog: Option<ShowDialog>,
+        defer_dialog: Option<Box<dyn Fn(PostActivation) + Send + Sync>>,
+        dialog_processed: Option<Box<dyn Fn() + Send + Sync>>,
         received: std::sync::atomic::AtomicUsize,
         forwarded: Option<Box<dyn Fn(usize) + Send + Sync>>,
         reorder: Option<ReorderActivation>,
@@ -341,6 +374,30 @@ mod desktop {
         ) -> Self {
             self.show_dialog = Some(Box::new(show_dialog));
             self
+        }
+
+        pub(crate) fn with_deferred_dialog(
+            mut self,
+            defer: impl Fn(PostActivation) + Send + Sync + 'static,
+            processed: impl Fn() + Send + Sync + 'static,
+        ) -> Self {
+            self.defer_dialog = Some(Box::new(defer));
+            self.dialog_processed = Some(Box::new(processed));
+            self
+        }
+
+        pub(crate) fn close_acknowledged<R: Runtime>(app: &AppHandle<R>) -> bool {
+            app.state::<WindowRecovery>()
+                .lifecycle
+                .lock()
+                .unwrap()
+                .close
+                .is_some_and(|close| {
+                    matches!(
+                        close.phase,
+                        crate::window_recovery::ClosePhase::Acknowledged
+                    )
+                })
         }
 
         pub(crate) fn focus(&self) -> Option<FocusOutcome> {
@@ -426,6 +483,30 @@ mod tests {
                 .try_into()
                 .unwrap(),
         )
+    }
+
+    #[test]
+    fn b17_close_ack_precedes_queued_presentation() {
+        use super::super::Lifecycle;
+
+        for (acknowledged, expected) in [(true, 0), (false, 1)] {
+            let mut state = Lifecycle::default();
+            let start = Instant::now();
+            let probe = state.activation.start(start, timeout()).unwrap();
+            state.activation.send_pending().unwrap();
+            assert_eq!(
+                state.begin_activation_dialog(probe.id, probe.deadline),
+                Some(0)
+            );
+            let close = state.request_close(timeout(), timeout()).unwrap();
+            if acknowledged {
+                assert!(state.acknowledge(close.id, timeout() + Duration::from_millis(1)));
+            }
+            let lifecycle = Mutex::new(state);
+            let mut shown = 0;
+            present_if_current(&lifecycle, probe.id, || shown += 1);
+            assert_eq!(shown, expected);
+        }
     }
 
     // Nghiệm thu P-B17, ca 4: B đến trước nhưng C chạy trên vòng native trước.

@@ -34,7 +34,7 @@ pub(crate) use activation::ActivationControl;
 #[cfg(windows)]
 pub(crate) use activation::activate_existing;
 #[cfg(all(test, windows))]
-pub(crate) use windows::simulate_renderer_failure;
+pub(crate) use windows::{simulate_renderer_failure, unresponsive_visible};
 
 const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";
@@ -103,7 +103,7 @@ impl Lifecycle {
         Some(attempt)
     }
 
-    fn acknowledge(&mut self, id: u32, now: Duration) {
+    fn acknowledge(&mut self, id: u32, now: Duration) -> bool {
         if let Some(attempt) = self.close.as_mut()
             && attempt.id == id
             && attempt.phase == ClosePhase::Waiting
@@ -113,7 +113,9 @@ impl Lifecycle {
             attempt.phase = ClosePhase::Acknowledged;
             #[cfg(any(test, windows))]
             self.activation.clear();
+            return true;
         }
+        false
     }
 
     #[cfg(any(test, windows))]
@@ -301,22 +303,46 @@ fn perform_webview_action<R: Runtime>(
 pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
     let handle = app.clone();
     app.listen(CLOSE_ACKNOWLEDGED, move |event| {
-        let recovery = handle.state::<WindowRecovery>();
-        if let Ok(id) = serde_json::from_str(event.payload())
-            && let Ok(mut lifecycle) = recovery.lifecycle.lock()
-        {
-            lifecycle.acknowledge(id, recovery.clock.monotonic_elapsed());
-        }
+        let received_at = handle.state::<WindowRecovery>().clock.monotonic_elapsed();
+        let Ok(id) = serde_json::from_str(event.payload()) else {
+            return;
+        };
+        let app = handle.clone();
+        let acknowledge = move || {
+            let recovery = app.state::<WindowRecovery>();
+            let accepted = recovery
+                .lifecycle
+                .lock()
+                .is_ok_and(|mut lifecycle| lifecycle.acknowledge(id, received_at));
+            #[cfg(windows)]
+            if accepted {
+                windows::cancel_unresponsive();
+            }
+            #[cfg(not(windows))]
+            let _ = accepted;
+        };
+        #[cfg(windows)]
+        let _ = handle.run_on_main_thread(acknowledge);
+        #[cfg(not(windows))]
+        acknowledge();
     });
 
     let handle = app.clone();
     app.listen(CLOSE_CANCELLED, move |event| {
-        let recovery = handle.state::<WindowRecovery>();
-        if let Ok(id) = serde_json::from_str(event.payload())
-            && let Ok(mut lifecycle) = recovery.lifecycle.lock()
-        {
-            lifecycle.cancel(id);
-        }
+        let Ok(id) = serde_json::from_str(event.payload()) else {
+            return;
+        };
+        let app = handle.clone();
+        let cancel = move || {
+            let recovery = app.state::<WindowRecovery>();
+            if let Ok(mut lifecycle) = recovery.lifecycle.lock() {
+                lifecycle.cancel(id);
+            }
+        };
+        #[cfg(windows)]
+        let _ = handle.run_on_main_thread(cancel);
+        #[cfg(not(windows))]
+        cancel();
     });
 
     let handle = app.clone();
