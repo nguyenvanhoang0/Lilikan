@@ -1,6 +1,6 @@
 # P-B17 · Mở Lilikan lần hai đưa cửa sổ đang mở lên trước
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N13) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md); **Mở khóa** [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) (màn 4b dùng câu `vault.locked` mới)
 
 ## Mục lục đọc
@@ -77,13 +77,14 @@ Ca 4 giữ lần mở thứ hai qua tiến trình thật và điểm ngắt ph�
 
 - [x] Viết ca: lần mở thứ hai khi đã có tiến trình chạy
 - [x] Đưa cửa sổ cũ lên trước, lần mở thứ hai thoát không mở cửa sổ
+- [x] Kiểm hai lựa chọn ca 4 qua adapter theo quyết định 11/12
 - [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
 - [ ] **Người kiểm:** trên Windows mở Lilikan, rồi mở lần nữa từ lối tắt: cửa sổ cũ lên trước, không có cửa sổ thứ hai, `diagnostics.sqlite3` không có lần chạy mới chỉ có `first_window` (chờ người kiểm)
 - [ ] **Người kiểm, ca 4:** khi WebView kẹt, mở Lilikan lần nữa. Kiểm hộp thoại thật, Đợi thêm là nút mặc định, Đợi thêm giữ trang và Mở lại giao diện tải lại trang.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -91,9 +92,9 @@ Không mở nhiều cửa sổ cho cùng một kho (bước 10, khung phụ).
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục Bắt đầu, 5/5 mục Tiếp tục, 7/7 mục phiếu và hai mục Rust/TypeScript. Đọc thêm danh sách tự duyệt L3, khung Bàn giao, sổ sở hữu, mẫu PR, đoạn mã bộ ghi và quyết định #113 để chốt phạm vi và ca thử.
-- **Đã xong** Mã `8ea696c`. Plugin nhận lần mở thứ hai trước setup. Windows CI xác nhận A đã mở kho và giữ dòng `diag_runs.outcome = NULL`, B thoát, kích hoạt đúng cửa sổ và giữ trạng thái phóng to. Ca đóng dùng báo nhận thật và giữ phản hồi `session_end` qua lượt mở B ở giây 2, rồi nhả ở giây 5. Ca 4 dùng B thật, giữ phản hồi WebView và kiểm biên 2.999/3.000 ms từ tín hiệu nhận B. Khi nhiều lượt mở cùng chờ phản hồi, chúng dùng chung hạn đầu tiên và một hộp thoại.
-- **Kiểm** Rust Linux 428 ca, Playwright 141 ca, Svelte, lint, định dạng, SQLite, hợp đồng và các `check_*.py` đạt. Windows đạt ca 1, 2, 3, 5, 6. Ca 4 qua hai mốc thời gian. Bộ kiểm Windows hết hạn tại bước tìm nút **Đợi thêm**. Job giao diện Windows còn đỏ ở bộ thử P-B19 đã lỗi trên bản trước khi thêm mã P-B17. [CI](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48309345490)
-- **Còn mở** Dừng ở lượt thứ ba của cùng nhóm lỗi tự động hóa hộp thoại. Cần xác nhận hai lựa chọn và tải lại giữ số đếm sập qua luồng native. Ca Người kiểm còn chờ. Ghi chú ngoài miền của P-C10 cần cập nhật khi P-B17 gộp.
-- **Tiêu hao** 2 phiên. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Chuẩn nghiệm thu ca 4 trên CI có cần thao tác trực tiếp với nút TaskDialog qua UI Automation, hay có thể kiểm quyết định của adapter bằng điểm ngắt và giao thao tác hộp thoại thật cho Người kiểm?
+- **Đã đọc** 5/5 mục bước + 7/7 mục phiếu, Tiến độ và Bàn giao. Đọc thêm bất biến, Bảng ca, quyết định trên PR và hai phần kế hoạch 10–14/12, 11–14/12 để xác định chuẩn ca 4. Dùng khung Bàn giao, danh sách tự duyệt L3 và mẫu PR để nghiệm thu.
+- **Đã xong** `3fb3aa8`. Điều kiện 1, ca 1 giữ một dòng chẩn đoán của A với `outcome = NULL` sau khi B thoát. Điều kiện 2, ca 1–2 kiểm focus hoặc yêu cầu nháy thanh tác vụ, toàn màn hình và khôi phục đúng kích thước/vị trí khi phóng to. Điều kiện 3, ca 3 nhận đóng thật, mở B ở giây 2, nhả `session_end` ở giây 5 và kiểm A thoát. Điều kiện 4, ca 4 mở B thật, giữ trả lời WebView và kiểm yêu cầu hộp tại 2.999/3.000 ms. Đợi thêm giữ trang, Mở lại giao diện tải lại và giữ bộ đếm sập ở 1. Lượt đến trong lúc chờ dùng chung hạn và một hộp. Ca 5 là hồi quy.
+- **Kiểm** Kiểm nhanh 10/10. Rust Linux 428 ca, SQLite, hợp đồng, mọi `check_*.py` và ba lệnh kiểm app đạt. Windows đạt các ca P-B17. Chi tiết lượt chạy nằm trên PR.
+- **Còn mở** Người kiểm Windows từ lối tắt và với hộp thoại thật. Cập nhật dòng ngoài miền của P-C10 khi P-B17 gộp.
+- **Tiêu hao** 3 phiên. Môi trường thiếu số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.
