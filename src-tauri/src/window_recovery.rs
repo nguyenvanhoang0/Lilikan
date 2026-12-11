@@ -36,7 +36,9 @@ pub(crate) use activation::{
     activate_existing, listen as listen_for_activation, resume_activation,
 };
 #[cfg(all(test, windows))]
-pub(crate) use windows::{simulate_renderer_failure, unresponsive_visible};
+pub(crate) use windows::{
+    ReplacementControl, simulate_browser_failure, simulate_renderer_failure, unresponsive_visible,
+};
 
 const MAIN_WINDOW: &str = "main";
 const CLOSE_REQUESTED: &str = "lilikan://close-requested";

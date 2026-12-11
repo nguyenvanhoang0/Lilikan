@@ -195,15 +195,26 @@ mod desktop {
         let handle = app.clone();
         app.listen(READY, move |_| {
             let app = handle.clone();
-            let _ = handle.run_on_main_thread(move || {
-                let recovery = app.state::<WindowRecovery>();
-                if let Ok(mut state) = recovery.lifecycle.lock() {
-                    state.activation_ready = true;
-                }
-                if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-                    emit_query(&window, false);
-                }
-            });
+            let post = move || {
+                let handle = app.clone();
+                let _ = app.run_on_main_thread(move || {
+                    apply_ready(&handle);
+                    #[cfg(test)]
+                    if let Some(control) = handle.try_state::<ActivationControl>()
+                        && let Some(processed) = &control.ready_processed
+                    {
+                        processed();
+                    }
+                });
+            };
+            #[cfg(test)]
+            if let Some(control) = handle.try_state::<ActivationControl>()
+                && let Some(defer) = &control.defer_ready
+            {
+                defer(Box::new(post));
+                return;
+            }
+            post();
         });
         let app = app.clone();
         let handle = app.clone();
@@ -216,6 +227,16 @@ mod desktop {
                 state.activation.acknowledge(id, now);
             }
         });
+    }
+
+    fn apply_ready<R: Runtime>(app: &AppHandle<R>) {
+        let recovery = app.state::<WindowRecovery>();
+        if let Ok(mut state) = recovery.lifecycle.lock() {
+            state.activation_ready = true;
+        }
+        if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            emit_query(&window, false);
+        }
     }
 
     pub(crate) fn resume_activation<R: Runtime>(app: &AppHandle<R>) {
@@ -265,6 +286,14 @@ mod desktop {
                 .send_pending(now(app))
                 .map(|probe| probe.id)
         };
+        #[cfg(test)]
+        if query.is_some()
+            && let Some(control) = app.try_state::<ActivationControl>()
+        {
+            control
+                .pings
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
         // Payload rỗng chỉ chuyển focus, kể cả về hộp xác nhận đóng đã có.
         if query.is_some() || allow_focus_only {
             let _ = window.emit_to(EventTarget::window(MAIN_WINDOW), QUERY, query);
@@ -389,6 +418,12 @@ mod desktop {
             .lock()
             .is_ok_and(|mut state| state.reload_after_activation(id, count, reload));
         if should_reload && let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            #[cfg(test)]
+            if let Some(control) = app.try_state::<ActivationControl>() {
+                control
+                    .reloads
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
             // Đây là yêu cầu của tác giả, không tiêu lượt tự tải lại do sập.
             let _ = windows::reload_page(&window);
         }
@@ -432,6 +467,10 @@ mod desktop {
         show_dialog: Option<ShowDialog>,
         defer_dialog: Option<Box<dyn Fn(PostActivation) + Send + Sync>>,
         dialog_processed: Option<Box<dyn Fn() + Send + Sync>>,
+        defer_ready: Option<Box<dyn Fn(PostActivation) + Send + Sync>>,
+        ready_processed: Option<Box<dyn Fn() + Send + Sync>>,
+        pings: std::sync::atomic::AtomicUsize,
+        reloads: std::sync::atomic::AtomicUsize,
         received: std::sync::atomic::AtomicUsize,
         forwarded: Option<Box<dyn Fn(usize) + Send + Sync>>,
         reorder: Option<ReorderActivation>,
@@ -471,6 +510,24 @@ mod desktop {
             self.defer_dialog = Some(Box::new(defer));
             self.dialog_processed = Some(Box::new(processed));
             self
+        }
+
+        pub(crate) fn with_deferred_ready(
+            mut self,
+            defer: impl Fn(PostActivation) + Send + Sync + 'static,
+            processed: impl Fn() + Send + Sync + 'static,
+        ) -> Self {
+            self.defer_ready = Some(Box::new(defer));
+            self.ready_processed = Some(Box::new(processed));
+            self
+        }
+
+        pub(crate) fn observed_pings(&self) -> usize {
+            self.pings.load(std::sync::atomic::Ordering::Relaxed)
+        }
+
+        pub(crate) fn observed_reloads(&self) -> usize {
+            self.reloads.load(std::sync::atomic::Ordering::Relaxed)
         }
 
         pub(crate) fn close_acknowledged<R: Runtime>(app: &AppHandle<R>) -> bool {

@@ -233,6 +233,18 @@ pub(crate) fn simulate_renderer_failure<R: Runtime>(app: &AppHandle<R>) {
     failed(app, Failure::Renderer);
 }
 
+#[cfg(test)]
+pub(crate) struct ReplacementControl {
+    pub(crate) build: Box<dyn Fn() -> bool + Send + Sync>,
+    pub(crate) installed: Box<dyn Fn() + Send + Sync>,
+    pub(crate) incident: Box<dyn Fn() + Send + Sync>,
+}
+
+#[cfg(test)]
+pub(crate) fn simulate_browser_failure<R: Runtime>(app: &AppHandle<R>) {
+    failed(app, Failure::Browser);
+}
+
 fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
     match action {
         Action::Reload(_) | Action::Recreate(_) => {
@@ -288,6 +300,14 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
     // còn xử lý sự kiện đóng và các thông điệp của WebView2 trong lúc chờ.
     let app = app.clone();
     thread::spawn(move || {
+        #[cfg(test)]
+        if let Some(control) = app.try_state::<ReplacementControl>()
+            && !(control.build)()
+        {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || replacement_failed(&handle));
+            return;
+        }
         let window = app
             .config()
             .app
@@ -312,6 +332,10 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                 }
                 listen_to(&window);
                 let _ = window.show();
+                #[cfg(test)]
+                if let Some(control) = handle.try_state::<ReplacementControl>() {
+                    (control.installed)();
+                }
             } else {
                 replacement_failed(&handle);
             }
@@ -327,6 +351,11 @@ fn replacement_failed<R: Runtime>(app: &AppHandle<R>) {
 }
 
 fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(test)]
+    if let Some(control) = app.try_state::<ReplacementControl>() {
+        (control.incident)();
+        return;
+    }
     let Ok(text) = serde_json::from_str::<IncidentText>(VI) else {
         quit_after_crash(app);
         return;
