@@ -1,4 +1,5 @@
 import { mount } from "svelte";
+import "../lib/ui/token/fonts.css";
 import "../lib/ui/token/tokens.css";
 import {
   applyAppearance,

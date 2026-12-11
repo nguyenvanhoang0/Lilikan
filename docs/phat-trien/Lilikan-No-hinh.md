@@ -10,3 +10,4 @@ Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Clau
 |---|---|---|---|---|
 | P-B20 | #116 | A0 `1796777652-0773` (canvas hiện `1796916219-4412`) | Lưới thẻ Kệ; bìa Quyển tên dài; hàng nút Chương kiểu Cột (lệch canvas, không chặn); kiểu Lưới | chưa duyệt |
 | P-B23 | #128 | A19 `1796799738-66d6` | Khung cửa sổ ở màn chưa vào vỏ và trong vỏ; đỏ đất và nét 80% (token thêm ở phiếu dọn bộ UI) | chưa duyệt |
+| P-B31 | #140 | Không dùng canvas (phông theo He-thiet-ke mục Chữ) | Dấu chồng ấ ầ ắ ằ ế ề ố ồ NFC và NFD trong vùng viết trên WebView2 thật, chưa có ảnh (ca 6, chờ người kiểm); chưa đối chiếu với canvas | chưa duyệt |
