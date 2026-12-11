@@ -5,13 +5,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B30`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B30`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/tests/support/sample-ipc.js` | toàn tệp | 1–73 | 272 |
-| 2 | `app/tests/support/test-sample-ipc.js` | dòng 60–106 | 60–106 | 151 |
-| 3 | `app/tests/support/test-sample-ipc.js` | dòng 156–199 | 156–199 | 191 |
+| 2 | `app/tests/support/test-sample-ipc.js` | dòng 60–110 | 60–110 | 175 |
+| 3 | `app/tests/support/test-sample-ipc.js` | dòng 160–207 | 160–207 | 216 |
 | 4 | `docs/phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md` | Bảng ca | 29–41 | 183 |
 | 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 
@@ -73,11 +73,12 @@ Không đổi `Autosave`, `sample-commands.ts`, chữ ký của `nodeClock.advan
 
 ## Bàn giao
 
-- Đã đọc: 12/12 mục bước + 5/5 mục phiếu + 1/1 mục `ma-ts`. Đọc thêm Mục tiêu đến Nghiệm thu và Không làm của P-B30 để chốt phạm vi, `SO_HUU.toml` mục `app` để so làn, các mục `[luu]`, `ed_doc_save`, `lib_story_create`, `db.busy` trong danh mục để đối chiếu bộ thử. Đọc quyết định P-B19 ở PR #109, #110, #115 và P-B30 ở #131, mục Bàn giao của `phieu-viec.md`, các mục kiểm và hạng Thẳng của `duyet-pr.md` và mẫu PR để tự duyệt.
-- Đã xong: ca lưu chờ trạng thái IPC qua `waitFor`, giới hạn 200 lượt vòng lặp mặc định. Thử trễ 0 và 5 lượt, xác nhận cùng yêu cầu, nhận đúng một revision và phát hiện lượt thừa ngay cả khi chưa vào nhật ký. Commit mã `6820eae`.
-- Kiểm: helper cũ đỏ với `delayTurns=5` tại `resend.done`, `TypeError: Cannot read properties of undefined (reading 'done')` (dòng 133 trên `main`, dòng 145 sau khi thêm mô phỏng). `node --test` Linux đạt 20/20 lượt, mỗi lượt 87 ca. Kiểm nhanh đạt 6/6. `cargo fmt`, Clippy, SQLite (1.878), hợp đồng (213), mọi `tools/check_*.py` và `pnpm` check/lint/format đạt. `cargo test` hết thời gian chờ ở ca phục hồi P-C10 `reopening_twice_recovers_each_interrupted_run_once`, chạy riêng đạt. `setup_env.sh` thiếu `sudo`, dùng môi trường Lilikan đã có.
-- Còn mở: theo dõi CI trên PR. Chủ dự án chạy lại job Giao diện Windows 5 lần liên tiếp trên head.
-- Tiêu hao: 1 phiên làm phiếu sau lượt dừng ở Bước 0. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
-- Tự kiểm: đã đọc quyết định liên quan. Ca đỏ tới đúng hạn gửi lại với lượt đầu còn giữ. Sửa gốc ở điều kiện chờ của bộ thử. Các hành vi đã chốt trong P-B30 đã được kiểm tự động, nghiệm thu Windows đang chờ.
+- Đã đọc: 6/6 mục bước + 5/5 mục phiếu. Đọc thêm Tiến độ, Nghiệm thu, Không làm và Bàn giao của P-B30 để chốt phạm vi, Hợp đồng giao tiếp §2 để đối chiếu gửi lại cùng `op_id` và nhận thành công đầu tiên, diff `duyet-pr.md` §5 sau rebase để tự duyệt.
+- Đã xong: commit `149c6b8`. Fixture đếm thành công trên chính Promise trả cho Autosave. Sau khi thả lượt 2, ca chờ cả hai Promise thành công rồi nhường một lượt để callback chạy. Hai biến thể 0 và 5 lượt kiểm hai lượt gửi cùng yêu cầu, cả hai đã xong và chỉ một revision được nhận.
+- Kiểm: từ `app/`, `node --test --test-name-pattern='P-B19 3 and 5' tests/support/test-sample-ipc.js` đỏ 2/2 ở mốc cũ khi bộ đếm Promise còn 1 dù cả hai lượt IPC đã `done`. Trên bản sao cố tình gọi `onSaved` cho phản hồi muộn, ca cũ xanh 2/2 và ca đã sửa đỏ 2/2 ở `saved`. Với Autosave nguyên bản, bộ đích đạt 6/6. Ca đỏ gốc `delayTurns=5` đồng bộ lượt 1 đã bị giữ, sau đó chỉ chờ một lượt ở hạn gửi lại. Đỏ tại `resend.done` đúng như báo cáo.
+- Kiểm đầy đủ: `node --test` Linux đạt 20/20 lượt, mỗi lượt 87 ca. Kiểm nhanh 6/6. Rust fmt, Clippy và test (426 đạt, 2 bỏ qua), SQLite (1.878), hợp đồng (213), mọi `tools/check_*.py` và `pnpm` check/lint/format đều đạt.
+- Còn mở: CI trên PR và chủ dự án chạy lại job Giao diện Windows 5 lần liên tiếp trên head đã sửa.
+- Tiêu hao: 2 phiên làm phiếu, gồm lượt sửa này. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- Tự kiểm: đã đọc quyết định chủ dự án. Ca đỏ chạm thứ tự phản hồi được báo. Sửa ở biên `save` của fixture. Đã kiểm tự động các hành vi chốt, nghiệm thu Windows chờ người kiểm.
 
 **Câu hỏi cho chủ dự án:** Không có.
