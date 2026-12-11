@@ -1,11 +1,11 @@
 # P-T03 · Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt)
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** lethihaha
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** cho_duyet · **Nhận** lethihaha
 - **Cần có trước** —; **Mở khóa** P-C11, P-C12, P-D04 và mọi phiếu Cơ chế N3 về sau
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T03`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T03`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 4 | `docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md` | Quy tắc phân định khi triển khai | 41–50 | 357 |
 | 5 | `docs/phieu/P-B31-phong-chu-viet-dau-chong.md` | Mục tiêu | 18–23 | 169 |
 | 6 | `docs/phieu/P-A04-vong-ghi-ban-van.md` | Miền hỗ trợ | 29–33 | 103 |
-| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
+| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–36 | 1.462 |
 
 Ngoài bảng: đọc `docs/phat-trien/sqlite/bo_dau.py` (đầu tệp, phần giải thích phiên bản 1) và `docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md` dòng 169–175 (đếm ký tự theo UAX #29, Telex và VNI).
 
@@ -64,15 +64,15 @@ Không.
 - [x] Bảng ca có cột IME và hàng dấu chồng
 - [x] Dòng MHT
 - [x] Câu hỏi NFC khi dán ở Bàn giao
-- [ ] Chạy bộ kiểm; ghi Bàn giao
+- [x] Chạy bộ kiểm; ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi bất biến có ví dụ số, nêu rõ đơn vị vị trí (byte, UTF-16 hay cụm ký tự)
-- [ ] Bảng ca có cột "đang soạn IME" và hàng dấu chồng trỏ tới ca 6 của P-B31
-- [ ] Mỗi ô có đúng một kết quả; không ô nào ghi "tùy"
-- [ ] Dòng MHT đủ trong miền, ngoài miền và hành vi khi ngoài miền
-- [ ] Hai bộ kiểm đặc tả và mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
+- [x] Mỗi bất biến có ví dụ số, nêu rõ đơn vị vị trí (byte, UTF-16 hay cụm ký tự)
+- [x] Bảng ca có cột "đang soạn IME" và hàng dấu chồng trỏ tới ca 6 của P-B31
+- [x] Mỗi ô có đúng một kết quả; không ô nào ghi "tùy"
+- [x] Dòng MHT đủ trong miền, ngoài miền và hành vi khi ngoài miền
+- [x] Hai bộ kiểm đặc tả và mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
 
 ## Không làm
 
@@ -80,7 +80,14 @@ Không viết mã, bộ thử hay bộ chuỗi mẫu (P-D05); không đổi quy 
 
 ## Bàn giao
 
+- **Đã đọc 12/12 mục bước + 7/7 mục phiếu.** Đối chiếu khóa tìm, số đếm và IME qua `bo_dau.py`, tài liệu 05, 17 §6.2, ED-03/04 và P-B04. Tra ca 3/6 P-B31 để dẫn đúng ca. Tra khung Bàn giao, mẫu PR và danh sách tự duyệt TL.
+- **Đã xong** Đặc tả 17 §6.8 có tám bất biến và bảng ca. Miền N3 mang mã MHT-07, số kế tiếp trên `main` tại `7fdac5a`. Commit đặc tả `e1650f9`. [Mục 6.8](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#unicode-va-tieng-viet)
+- **Kiểm** Rust fmt/clippy/test đạt (431 ca đạt, 2 bỏ qua). `kiem_tra.py` 1878/0, `kiem_hop_dong.py` 213/0, mọi `tools/check_*.py` và ba lệnh pnpm đạt. `check_phieu_doc.py --fix` 61/0 trên bản sao. Ba mục lục ngoài phạm vi có cảnh báo cột Dòng/Chữ. Đối chiếu 8 ví dụ số và 13 ví dụ FTS5.
+- **Còn mở** Chủ dự án duyệt MHT và chốt cách dán. P-D05 tiếp tục bộ chuỗi mẫu. P-B31 tách phép đo ở ca 3 và quan sát WebView2 ở ca 6, §6.8 dẫn cả hai. Ca 6 chờ Người kiểm P-B31.
+- **Tiêu hao** Một phiên thực hiện sau khi phiếu đủ điều kiện. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên.
+
 **Câu hỏi cho chủ dự án**
 
 1. Khi dán `e\u0302\u0301X`, giữ nguyên 6 byte hay đưa về NFC còn 4 byte? Mặc định là giữ nguyên byte, phù hợp P-A04. Cả hai phương án trả cùng kết quả tìm; offset scalar của `X` trong đoạn gốc là 3 nếu giữ byte và 1 nếu dán thành NFC. Nếu chọn NFC, chỉ chuẩn hóa lúc dán mới và vẫn thử hiển thị đầu vào NFD ở ca 6 P-B31 qua một Doc giữ NFD, vì lượt dán khi đó chỉ kiểm đường chuyển sang NFC.
-2. Chủ dự án có chốt hai đề xuất cho đầu vào chưa có quy định chi tiết ở §6.8 không? Khi đóng hoặc đổi tab, chờ Telex/VNI chốt hay hủy, rồi ghi bền phần đã chốt. Khi dán gặp `Cc` ngoài tab và xuống dòng hợp lệ, từ chối cả lượt để giữ bản trước nhập.
+2. Có chốt chờ Telex/VNI kết thúc và ghi bền trước khi đóng hoặc đổi tab không? Có từ chối cả lượt dán gặp `Cc` ngoài tab và xuống dòng hợp lệ không?
+3. Phiếu gợi ý UTF-16 cho neo. §6.8 áp dụng đúng §6.1, dùng UTF-16 trong editor và Unicode scalar khi lưu neo. Xác nhận hai đơn vị này làm căn cứ cho các phiếu triển khai?
