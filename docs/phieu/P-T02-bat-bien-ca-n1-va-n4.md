@@ -1,11 +1,11 @@
 # P-T02 · Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows)
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** lethihaha
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** cho_duyet · **Nhận** lethihaha
 - **Cần có trước** —; **Mở khóa** P-A15, P-A16, P-A17 (N1, N4), P-C13 và mọi phiếu Cơ chế N1 hoặc N4 về sau. N1 làm trước N4 (hạn PR nháp 12/12, N1 trước)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T02`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T02`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,8 +15,8 @@
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 5.4. Giao dịch an toàn với tệp ảnh | 282–288 | 299 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 6 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 539–552 | 624 |
-| 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 553–568 | 723 |
-| 8 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–35 | 1.308 |
+| 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 553–570 | 725 |
+| 8 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–40 | 1.977 |
 | 9 | `docs/phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md` | Bảng ca | 32–44 | 239 |
 
 Mục 9 chỉ là mẫu cách viết bảng ca của phiếu Cơ chế. Ngoài bảng, đọc các đoạn đặc tả 15 §4 bước 3 và §6 mục "Schema, sao lưu và tính tương thích" (`docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md`) mà nhóm ca biên trích.
@@ -66,15 +66,15 @@ Không.
 - [x] Bảng ca N1
 - [x] Bất biến và bảng ca N4
 - [x] Dòng MHT
-- [ ] Chạy bộ kiểm; ghi Bàn giao
+- [x] Chạy bộ kiểm; ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi bất biến có ví dụ số và không dùng thuật ngữ chưa định nghĩa
-- [ ] Mỗi ô bảng ca có đúng một kết quả; không ô nào ghi "tùy"
-- [ ] Mỗi ô cần hệ tệp giả lập lỗi ghi rõ phụ thuộc P-A21
-- [ ] Dòng MHT mới đủ trong miền, ngoài miền và hành vi khi ngoài miền
-- [ ] Hai bộ kiểm đặc tả và mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
+- [x] Mỗi bất biến có ví dụ số và không dùng thuật ngữ chưa định nghĩa
+- [x] Mỗi ô bảng ca có đúng một kết quả; không ô nào ghi "tùy"
+- [x] Mỗi ô cần hệ tệp giả lập lỗi ghi rõ phụ thuộc P-A21
+- [x] Dòng MHT mới đủ trong miền, ngoài miền và hành vi khi ngoài miền
+- [x] Hai bộ kiểm đặc tả và mọi `tools/check_*.py` đạt; `check_phieu_doc.py --fix` không báo lỗi
 
 ## Không làm
 
@@ -82,4 +82,14 @@ Không viết mã hay bộ thử; không viết phiếu A15–A17 (phiếu riên
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- **Đã đọc** 12/12 mục bước + 9/9 mục phiếu. Đọc thêm 17 §1, §2.1, §5.1–5.3, §6.3–6.6 và Thiết kế SQLite §2–3, §7 để đối chiếu nguồn, giao dịch và bộ đếm. Đọc 15 §4 bước 3, các đoạn liên quan của P-A14, P-A21, P-T01 và danh mục để đối chiếu lỗi và hạ tầng thử. Đọc `SO_HUU.toml`, quy tắc tài liệu, mục Bàn giao và Quyết định của TL trong `phieu-viec.md`, danh sách duyệt và mẫu PR để rà phạm vi, bàn giao.
+- **Đã xong** Đặc tả 17 §7.5 có 17 bất biến, 25 ô N1, 50 ô N4 và 14 ca kề. Đã đề xuất MHT-07–11. Commit đặc tả `e846471`.
+- **Kiểm** DDL 1.878 ca, hợp đồng 213 ca, toàn bộ `tools/check_*.py` và kiểm nhanh đạt. `check_phieu_doc.py --fix` đạt trên bản sao riêng. Rust fmt, Clippy và test đạt (431 qua, 2 ca bỏ qua theo bộ thử). App check, lint và format:check đạt.
+- **Tự kiểm §4** Đã rà phiếu và quyết định trên PR. Ca đỏ thuộc phiếu triển khai, mỗi ca ngắt chỉ rõ biên cần chạm. Đặc tả dùng nguồn có thẩm quyền và biên commit/công bố để quy định kết quả. Các hành vi đã chốt được đưa vào bảng ca, các đề xuất còn chờ ghi bên dưới.
+- **Còn mở** P-T01 chốt mã và tham số. P-A21 cung cấp lỗi giả cho các phiếu triển khai, ca hệ tệp thật chạy trên Windows.
+- **Tiêu hao** 2 lượt, gồm lượt đầu dừng ở cổng. Phiên này không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Với OneDrive/Dropbox, đề xuất chỉ dùng bộ tệp đã đóng, đủ byte cục bộ và dừng đồng bộ suốt lượt. Khi chưa xác nhận được điều kiện, mặc định cảnh báo và từ chối đích. Phiếu triển khai lấy xác nhận từ tác giả hay từ hệ thống?
+- P-T01 chốt mã `io.*` và ngân sách thử lại cho lỗi hệ tệp còn thiếu. Với `SQLITE_FULL` và khóa giao dịch SQLite, bảng giữ `db.disk_full` và `db.busy` theo danh mục hiện hành.
