@@ -16,7 +16,7 @@
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 6 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 539–552 | 624 |
 | 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 553–570 | 725 |
-| 8 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–40 | 1.977 |
+| 8 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–40 | 2.010 |
 | 9 | `docs/phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md` | Bảng ca | 32–44 | 239 |
 
 Mục 9 chỉ là mẫu cách viết bảng ca của phiếu Cơ chế. Ngoài bảng, đọc các đoạn đặc tả 15 §4 bước 3 và §6 mục "Schema, sao lưu và tính tương thích" (`docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md`) mà nhóm ca biên trích.
@@ -58,7 +58,7 @@ Không.
 
 - Trong miền của phiếu: các dòng MHT mới ở trên là đầu ra, người viết đề xuất, chủ dự án chốt khi duyệt PR.
 - Ngoài miền: nhập từ tệp ngoài (N9), nâng phiên bản schema (N8), hiệu năng kho lớn (N7).
-- **Cần chốt** (người viết đề xuất mặc định, ghi rõ ở PR): kho trong OneDrive hoặc Dropbox có trong miền không (đề xuất: trong miền với kho đã đồng bộ xong và đóng; ngoài miền khi đang đồng bộ, báo cảnh báo lúc mở).
+- **Đã chốt 11/12 (mặc định của chủ dự án, kế hoạch 10–14/12):** OneDrive và Dropbox trong miền ở mức nhận diện và cảnh báo; đọc hoặc ghi trực tiếp trong thư mục đồng bộ ngoài miền ở v0, không cần tác giả xác nhận trạng thái đồng bộ. Mở rộng miền cần quyết định riêng của chủ dự án (xem MHT-09).
 
 ## Tiến độ
 
@@ -91,5 +91,5 @@ Không viết mã hay bộ thử; không viết phiếu A15–A17 (phiếu riên
 
 **Câu hỏi cho chủ dự án**
 
-- Với OneDrive/Dropbox, đề xuất chỉ dùng bộ tệp đã đóng, đủ byte cục bộ và dừng đồng bộ suốt lượt. Khi chưa xác nhận được điều kiện, mặc định cảnh báo và từ chối đích. Phiếu triển khai lấy xác nhận từ tác giả hay từ hệ thống?
+- **Đã trả lời 11/12 (TL):** OneDrive và Dropbox chỉ nhận diện và cảnh báo, đích trong thư mục đồng bộ bị từ chối cho lượt ghi hay phục hồi; phiếu triển khai không hỏi tác giả trạng thái đồng bộ. Đã sửa đặc tả 17 §7.5 và MHT-09 theo đó.
 - P-T01 chốt mã `io.*` và ngân sách thử lại cho lỗi hệ tệp còn thiếu. Với `SQLITE_FULL` và khóa giao dịch SQLite, bảng giữ `db.disk_full` và `db.busy` theo danh mục hiện hành.
