@@ -17,6 +17,7 @@ use tauri::{
 };
 use uuid::Uuid;
 
+use super::replacement_fixture;
 use crate::{
     desktop_builder, setup_desktop,
     window_recovery::{self, ActivationControl},
@@ -64,7 +65,14 @@ fn b17_desktop_child() {
     let mut context = tauri::generate_context!();
     context.config_mut().identifier = app_identifier(&directory);
     context.config_mut().build.dev_url = None;
-    context.config_mut().app.windows.clear();
+    if replacement_fixture::is_case(&mode) {
+        for window in &mut context.config_mut().app.windows {
+            window.create = false;
+            window.data_directory = Some(directory.join(format!("{role}-replacement-data")));
+        }
+    } else {
+        context.config_mut().app.windows.clear();
+    }
     context.set_assets(Box::new(FixtureAssets));
     let before_plugin = directory.join(format!("{role}-before-single-instance"));
     let builder = tauri::Builder::default().any_thread().plugin(
@@ -98,6 +106,7 @@ fn b17_desktop_child() {
                 fs::write(markers.join(format!("{role}-{name}")), []).unwrap();
             });
             let startup = mode.starts_with("startup-");
+            let replacement = replacement_fixture::is_case(&mode);
             let window_delay = match mode.as_str() {
                 "startup-window-in-time" => Some(2_000),
                 "startup-window-after-deadline" => Some(3_100),
@@ -106,6 +115,7 @@ fn b17_desktop_child() {
             let forwarded = flags.clone();
             let mut activation = ActivationControl::new(
                 startup
+                    || replacement
                     || matches!(
                         mode.as_str(),
                         "unresponsive"
@@ -118,7 +128,7 @@ fn b17_desktop_child() {
             .with_forwarded(move |receipt| {
                 fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
             });
-            if startup || mode == "unresponsive" {
+            if startup || replacement || mode == "unresponsive" {
                 activation = activation.with_manual_clock();
             }
             if window_delay.is_some() {
@@ -182,6 +192,10 @@ fn b17_desktop_child() {
                     });
                 });
             }
+            if replacement {
+                activation = replacement_fixture::control(activation, &flags, &mode);
+                app.manage(replacement_fixture::replacement_control(&flags, &mode));
+            }
             app.manage(activation);
             if let Some(delay) = window_delay {
                 assert!(app.get_webview_window("main").is_none());
@@ -207,7 +221,9 @@ fn b17_desktop_child() {
                 started,
             )?;
             fs::write(&stage, "adapter ready").unwrap();
-            if a {
+            if a && replacement {
+                replacement_fixture::serve(app.handle(), flags);
+            } else if a {
                 let cover = matches!(mode.as_str(), "foreground" | "closing")
                     .then(|| {
                         WebviewWindowBuilder::new(
