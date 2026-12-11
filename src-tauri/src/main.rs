@@ -75,13 +75,28 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
     ])
 }
 
-fn desktop_builder<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
+fn desktop_builder<R: tauri::Runtime>(
+    builder: tauri::Builder<R>,
+) -> Result<tauri::Builder<R>, AppError> {
+    // Trạng thái nhận lượt mở phải có trước khi plugin đăng ký cửa sổ nhận.
+    let builder = builder.manage(window_recovery::WindowRecovery::from_defaults()?);
     // Plugin phải nhận lần mở thứ hai trước khi dựng cửa sổ và khởi động bộ ghi.
     #[cfg(windows)]
-    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
-        window_recovery::activate_existing(app);
-    }));
-    register_commands(builder.plugin(tauri_plugin_dialog::init()))
+    let builder = builder
+        .plugin(
+            tauri::plugin::Builder::<R>::new("window-activation")
+                .setup(|app, _| {
+                    window_recovery::listen_for_activation(app);
+                    Ok(())
+                })
+                .build(),
+        )
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            window_recovery::activate_existing(app);
+        }));
+    Ok(register_commands(
+        builder.plugin(tauri_plugin_dialog::init()),
+    ))
 }
 
 fn setup_desktop<R: tauri::Runtime>(
@@ -106,7 +121,6 @@ fn setup_desktop<R: tauri::Runtime>(
         });
     }
     app.manage(state);
-    app.manage(window_recovery::WindowRecovery::from_defaults()?);
     window_recovery::listen(app.handle());
     Ok(())
 }
@@ -114,7 +128,7 @@ fn setup_desktop<R: tauri::Runtime>(
 fn main() -> Result<(), AppError> {
     // Mốc đơn điệu của HP-01 lấy sớm nhất có thể trong tiến trình.
     let started = Instant::now();
-    let app = desktop_builder(tauri::Builder::default())
+    let app = desktop_builder(tauri::Builder::default())?
         .setup(move |app| {
             // Bản làm việc và tệp theo máy cùng nằm trong vùng dữ liệu cục bộ của ứng dụng (B05-Q1).
             let directory = app.path().app_local_data_dir()?;
