@@ -4,6 +4,7 @@ use super::{
     AssetObject, DbFile, GIF, TempDir, Vault, asset_count, fs, gif_path, stage_gif, store_gif,
 };
 use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+use crate::common::file_ops::with_faults;
 
 const AFTER_TMP_WRITE: &str = "vault.after_tmp_write";
 
@@ -83,4 +84,51 @@ fn publishes_without_a_breakpoint_scope() {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
     assert_gif_published(&vault, &store_gif(&vault));
+}
+
+// Nghiệm thu P-A21, ca 9: hồi quy, xanh trên mã cũ; đối chiếu thứ tự ở đường N1 thật.
+#[test]
+fn preserves_publication_order_with_an_empty_file_fault_schedule() {
+    let publish = || {
+        let directory = TempDir::new();
+        let vault = Vault::open(&directory.0).unwrap();
+        let staged = stage_gif(&vault);
+        let temporary = fs::read_dir(vault.directory().join("assets"))
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let destination = gif_path(vault.directory());
+        let (result, visits) = with_breakpoints(&[(AFTER_TMP_WRITE, NonZeroUsize::MIN)], || {
+            vault.write(DbFile::Workspace, |tx| vault.publish_asset(tx, staged))
+        })
+        .unwrap();
+        assert!(is_breakpoint(&result.unwrap_err(), AFTER_TMP_WRITE));
+        assert_eq!(visits[AFTER_TMP_WRITE], 1);
+        assert_eq!(fs::read(temporary).unwrap(), GIF);
+        assert!(!destination.exists());
+        assert_eq!(asset_count(&vault), 0);
+
+        // Chặn đúng lúc SQLite chuẩn bị chèn để kiểm byte đã ở tên hash trước đó.
+        let staged = stage_gif(&vault);
+        let rejected = vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch(
+                    "CREATE TEMP TRIGGER reject_asset_insert BEFORE INSERT ON asset_objects
+                     BEGIN SELECT RAISE(ABORT, 'test asset insert'); END;",
+                )?;
+                vault.publish_asset(tx, staged)
+            })
+            .unwrap_err();
+        assert_eq!(rejected.detail.as_deref(), Some("test asset insert"));
+        assert_eq!(fs::read(&destination).unwrap(), GIF);
+        assert_eq!(asset_count(&vault), 0);
+
+        fs::remove_file(destination).unwrap();
+        assert_gif_published(&vault, &store_gif(&vault));
+    };
+
+    publish();
+    with_faults(&[], publish).unwrap();
 }

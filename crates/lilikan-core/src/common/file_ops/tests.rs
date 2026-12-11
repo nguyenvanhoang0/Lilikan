@@ -1,0 +1,307 @@
+use std::{
+    io::Write as _,
+    path::PathBuf,
+    process::{Command, Stdio},
+    time::{Duration, Instant},
+};
+
+use uuid::Uuid;
+
+use super::*;
+use crate::common::clock::Clock;
+
+const RENAME: &str = "vault.rename_tmp";
+const OPEN: &str = "test.open";
+const WRITE: &str = "test.write";
+const SYNC: &str = "test.sync";
+const FILE_LEN: &str = "test.file_len";
+const FIRST: NonZeroUsize = NonZeroUsize::MIN;
+const ATTEMPTS: usize = 3;
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new() -> Self {
+        let path = std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn rename_paths(&self) -> (PathBuf, PathBuf) {
+        let source = self.0.join("temporary");
+        let destination = self.0.join("published");
+        fs::write(&source, b"staged bytes").unwrap();
+        (source, destination)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn nth(attempt: usize) -> NonZeroUsize {
+    NonZeroUsize::new(attempt).unwrap()
+}
+
+fn retry_rename(from: &Path, to: &Path) -> (io::Result<()>, Vec<Option<i32>>) {
+    let mut attempts = Vec::new();
+    loop {
+        let result = rename(RENAME, from, to);
+        let code = result.as_ref().err().and_then(io::Error::raw_os_error);
+        attempts.push(code);
+        if code != Some(32) || attempts.len() == ATTEMPTS {
+            return (result, attempts);
+        }
+    }
+}
+
+// Nghiệm thu P-A21, ca 1: khóa trả mã 32 trước khi đụng tệp nguồn hay tệp đích.
+#[test]
+fn sharing_violation_preserves_both_names() {
+    let directory = TempDir::new();
+    let (source, destination) = directory.rename_paths();
+    fs::write(&destination, b"current bytes").unwrap();
+
+    let (result, visits) = with_faults(&[(RENAME, FIRST, Fault::SharingViolation)], || {
+        rename(RENAME, &source, &destination)
+    })
+    .unwrap();
+
+    assert_eq!(
+        result.err().and_then(|error| error.raw_os_error()),
+        Some(32)
+    );
+    assert_eq!(visits[RENAME], 1);
+    assert_eq!(fs::read(source).unwrap(), b"staged bytes");
+    assert_eq!(fs::read(destination).unwrap(), b"current bytes");
+}
+
+// Nghiệm thu P-A21, ca 2: cùng bộ gọi thử gặp hai lần khóa rồi đổi tên thật.
+#[test]
+fn retries_two_sharing_violations_before_renaming() {
+    let directory = TempDir::new();
+    let (source, destination) = directory.rename_paths();
+    let ((result, attempts), visits) = with_faults(
+        &[
+            (RENAME, FIRST, Fault::SharingViolation),
+            (RENAME, nth(2), Fault::SharingViolation),
+        ],
+        || retry_rename(&source, &destination),
+    )
+    .unwrap();
+
+    assert_eq!(attempts, [Some(32), Some(32), None]);
+    result.unwrap();
+    assert_eq!(visits[RENAME], 3);
+    assert!(!source.exists());
+    assert_eq!(fs::read(destination).unwrap(), b"staged bytes");
+}
+
+// Nghiệm thu P-A21, ca 3: khóa cả ngân sách thử mà tên đích vẫn chưa công bố.
+#[test]
+fn reports_io_error_when_sharing_violations_exhaust_attempts() {
+    let directory = TempDir::new();
+    let (source, destination) = directory.rename_paths();
+    let schedule = (1..=ATTEMPTS)
+        .map(|attempt| (RENAME, nth(attempt), Fault::SharingViolation))
+        .collect::<Vec<_>>();
+    let ((result, attempts), visits) =
+        with_faults(&schedule, || retry_rename(&source, &destination)).unwrap();
+
+    assert_eq!(attempts, [Some(32); ATTEMPTS]);
+    let error = AppError::from(result.unwrap_err());
+    assert!(error.code.starts_with("io."), "{error:?}");
+    assert_eq!(visits[RENAME], ATTEMPTS);
+    assert_eq!(fs::read(source).unwrap(), b"staged bytes");
+    assert!(!destination.exists());
+}
+
+// Nghiệm thu P-A21, ca 4: đọc lại đúng tiền tố trước khi dọn vùng tạm.
+#[test]
+fn writes_the_exact_prefix_before_reported_disk_full() {
+    let directory = TempDir::new();
+    let (source, destination) = directory.rename_paths();
+    fs::write(&destination, b"current bytes").unwrap();
+    let bytes: Vec<_> = (0..1_000).map(|index| (index % 251) as u8).collect();
+    let mut file = File::create(&source).unwrap();
+    let (result, visits) = with_faults(
+        &[(WRITE, FIRST, Fault::DiskFull { bytes_written: 400 })],
+        || write_all(WRITE, &mut file, &bytes),
+    )
+    .unwrap();
+    drop(file);
+
+    let prefix = fs::read(source).unwrap();
+    assert_eq!(
+        (
+            prefix.len(),
+            result.err().and_then(|error| error.raw_os_error())
+        ),
+        (400, Some(112))
+    );
+    assert_eq!(prefix, bytes[..400]);
+    assert_eq!(visits[WRITE], 1);
+    assert_eq!(fs::read(destination).unwrap(), b"current bytes");
+}
+
+// Nghiệm thu P-A21, ca 5: cùng bộ gọi thử dừng ngay khi đích từ chối ghi.
+#[test]
+fn does_not_retry_access_denied() {
+    let directory = TempDir::new();
+    let (source, destination) = directory.rename_paths();
+    let ((result, attempts), visits) = with_faults(&[(RENAME, FIRST, Fault::AccessDenied)], || {
+        retry_rename(&source, &destination)
+    })
+    .unwrap();
+
+    assert_eq!(attempts, [Some(5)]);
+    assert_eq!(result.unwrap_err().raw_os_error(), Some(5));
+    assert_eq!(visits[RENAME], 1);
+    assert_eq!(fs::read(source).unwrap(), b"staged bytes");
+    assert!(!destination.exists());
+}
+
+// Nghiệm thu P-A21, ca 6: chặn mở trước I/O; chính đường dài vẫn mở được khi bỏ lịch lỗi.
+#[test]
+fn returns_path_error_before_opening_a_supported_long_path() {
+    let directory = TempDir::new();
+    // Lấy đường tuyệt đối Windows có tiền tố hỗ trợ đường dài, với tên thành phần hợp lệ.
+    let parent = fs::canonicalize(&directory.0).unwrap();
+    let units = parent.to_str().unwrap().encode_utf16().count();
+    let path = parent.join("b".repeat(270 - units - 1));
+    assert_eq!(path.to_str().unwrap().encode_utf16().count(), 270);
+    fs::write(&path, b"complete").unwrap();
+
+    // Nếu open thật được gọi với các tùy chọn này thì byte cũ sẽ mất.
+    let mut options = OpenOptions::new();
+    options.read(true).write(true).truncate(true);
+    let (result, visits) = with_faults(&[(OPEN, FIRST, Fault::PathTooLong)], || {
+        open(OPEN, &options, &path)
+    })
+    .unwrap();
+
+    assert_eq!(
+        (
+            result.err().and_then(|error| error.raw_os_error()),
+            fs::read(&path).unwrap(),
+        ),
+        (Some(206), b"complete".to_vec())
+    );
+    assert_eq!(visits[OPEN], 1);
+
+    let file = open(OPEN, &options, &path).unwrap();
+    assert_eq!(file_len(FILE_LEN, &file).unwrap(), 0);
+}
+
+// Nghiệm thu P-A21, ca 7: một lượt ghi tiến đồng hồ P-A14 nhưng không ngủ thật.
+#[test]
+fn advances_test_clock_for_slow_write() {
+    let directory = TempDir::new();
+    let mut file = File::create(directory.0.join("temporary")).unwrap();
+    let clock = Arc::new(TestClock::new(1_000));
+    let start = Instant::now();
+    let (result, visits) = with_faults(
+        &[(
+            WRITE,
+            FIRST,
+            Fault::Slow {
+                clock: Arc::clone(&clock),
+                millis: 5_000,
+            },
+        )],
+        || write_all(WRITE, &mut file, b"staged bytes"),
+    )
+    .unwrap();
+    let elapsed = start.elapsed();
+
+    assert_eq!(clock.monotonic_elapsed(), Duration::from_millis(5_000));
+    assert_eq!(clock.utc_now_ms().unwrap(), 6_000);
+    assert!(elapsed < Duration::from_secs(1), "{elapsed:?}");
+    result.unwrap();
+    assert_eq!(visits[WRITE], 1);
+    assert_eq!(
+        fs::read(directory.0.join("temporary")).unwrap(),
+        b"staged bytes"
+    );
+}
+
+// Nghiệm thu P-A21, ca 8: một lần đổi tên thật không đủ cho lịch lần hai.
+#[test]
+fn reports_unreached_file_fault_after_a_real_rename() {
+    let directory = TempDir::new();
+    let (source, destination) = directory.rename_paths();
+    let result = with_faults(&[(RENAME, nth(2), Fault::SharingViolation)], || {
+        rename(RENAME, &source, &destination).unwrap();
+    });
+
+    assert_eq!(fs::read(destination).unwrap(), b"staged bytes");
+    assert!(!source.exists());
+    let error = result.expect_err("visit two should be reported missing");
+    assert_eq!(error.code, "internal.bug");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("File fault not reached: vault.rename_tmp expected 2, observed 1")
+    );
+}
+
+// Nghiệm thu P-A21, ca 9: hồi quy, xanh trên mã cũ; lịch rỗng chuyển tiếp đủ các thao tác.
+#[test]
+fn empty_schedule_passes_operations_through() {
+    let directory = TempDir::new();
+    let temporary = directory.0.join("temporary");
+    let published = directory.0.join("published");
+    let (_, visits) = with_faults(&[], || {
+        let mut file = open(
+            OPEN,
+            OpenOptions::new().write(true).create_new(true),
+            &temporary,
+        )
+        .unwrap();
+        write_all(WRITE, &mut file, b"complete").unwrap();
+        sync_all(SYNC, &file).unwrap();
+        assert_eq!(file_len(FILE_LEN, &file).unwrap(), 8);
+        drop(file);
+        rename(RENAME, &temporary, &published).unwrap();
+    })
+    .unwrap();
+
+    assert!(!temporary.exists());
+    assert_eq!(fs::read(published).unwrap(), b"complete");
+    assert_eq!(
+        visits,
+        BTreeMap::from([(OPEN, 1), (WRITE, 1), (SYNC, 1), (FILE_LEN, 1), (RENAME, 1)])
+    );
+}
+
+// Nghiệm thu P-A21, ca 10: hồi quy, xanh trên mã cũ; bản thường bỏ cả mô-đun giả lập.
+#[test]
+fn normal_build_omits_file_fault_registry() {
+    let directory = TempDir::new();
+    let module = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/common/file_ops.rs");
+    let source = format!("#[path = {module:?}] mod file_ops; fn main() {{}}");
+    let ir_path = directory.0.join("probe.ll");
+    let mut rustc = Command::new(std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()))
+        .args(["--edition=2024", "--emit=llvm-ir", "-o"])
+        .arg(&ir_path)
+        .arg("-")
+        .stdin(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    rustc
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
+    let result = rustc.wait_with_output().unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let ir = fs::read_to_string(ir_path).unwrap();
+    assert!(!ir.contains("FILE_FAULT_REGISTRY"));
+}

@@ -4,6 +4,7 @@
 pub(crate) mod breakpoint;
 pub mod clock;
 pub mod error;
+pub(crate) mod file_ops;
 pub mod id;
 
 /// Thời điểm UTC mili giây, như cột `*_utc_ms` trong SQLite. Xuất sang TypeScript là `number`.
