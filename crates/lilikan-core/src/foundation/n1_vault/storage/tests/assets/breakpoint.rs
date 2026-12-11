@@ -4,7 +4,7 @@ use super::{
     AssetObject, DbFile, GIF, TempDir, Vault, asset_count, fs, gif_path, stage_gif, store_gif,
 };
 use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
-use crate::common::file_ops::with_faults;
+use crate::common::file_ops::{Fault, with_faults};
 
 const AFTER_TMP_WRITE: &str = "vault.after_tmp_write";
 
@@ -131,4 +131,33 @@ fn preserves_publication_order_with_an_empty_file_fault_schedule() {
 
     publish();
     with_faults(&[], publish).unwrap();
+}
+
+// Nghiệm thu P-A21: tiêm lỗi vào đúng lượt đổi tên của luồng công bố ảnh N1.
+#[test]
+fn propagates_file_fault_at_asset_rename_before_inserting() {
+    const RENAME: &str = "vault.rename_tmp";
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let staged = stage_gif(&vault);
+    let ((result, breakpoints), faults) = with_faults(
+        &[(RENAME, NonZeroUsize::MIN, Fault::SharingViolation)],
+        || {
+            with_breakpoints(&[], || {
+                vault.write(DbFile::Workspace, |tx| vault.publish_asset(tx, staged))
+            })
+            .unwrap()
+        },
+    )
+    .unwrap();
+
+    let os_error = std::io::Error::from_raw_os_error(32);
+    assert_eq!(
+        result.unwrap_err(),
+        crate::common::error::AppError::from(os_error)
+    );
+    assert_eq!(breakpoints[AFTER_TMP_WRITE], 1);
+    assert_eq!(faults[RENAME], 1);
+    assert!(!gif_path(vault.directory()).exists());
+    assert_eq!(asset_count(&vault), 0);
 }

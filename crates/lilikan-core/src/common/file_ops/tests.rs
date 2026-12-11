@@ -1,14 +1,21 @@
 use std::{
-    io::Write as _,
-    path::PathBuf,
+    collections::BTreeMap,
+    fs::{self, File, OpenOptions},
+    io::{self, Write as _},
+    num::NonZeroUsize,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
+    sync::Arc,
     time::{Duration, Instant},
 };
 
 use uuid::Uuid;
 
-use super::*;
-use crate::common::clock::Clock;
+use super::{Fault, file_len, open, rename, sync_all, with_faults, write_all};
+use crate::common::{
+    clock::{Clock, TestClock},
+    error::AppError,
+};
 
 const RENAME: &str = "vault.rename_tmp";
 const OPEN: &str = "test.open";
@@ -244,6 +251,34 @@ fn reports_unreached_file_fault_after_a_real_rename() {
         error.detail.as_deref(),
         Some("File fault not reached: vault.rename_tmp expected 2, observed 1")
     );
+}
+
+// Nghiệm thu P-A21: cùng tên và lượt trong lịch lồng không tiêu lượt của lịch ngoài.
+#[test]
+fn restores_outer_schedule_when_inner_scope_panics() {
+    let directory = TempDir::new();
+    let file = File::create(directory.0.join("temporary")).unwrap();
+    let (_, visits) = with_faults(&[(FILE_LEN, nth(2), Fault::AccessDenied)], || {
+        assert_eq!(file_len(FILE_LEN, &file).unwrap(), 0);
+        let panic = std::panic::catch_unwind(|| {
+            with_faults(&[(FILE_LEN, FIRST, Fault::PathTooLong)], || {
+                let code = file_len(FILE_LEN, &file)
+                    .err()
+                    .and_then(|error| error.raw_os_error());
+                std::panic::panic_any(code);
+            })
+        });
+        assert_eq!(
+            panic.unwrap_err().downcast_ref::<Option<i32>>(),
+            Some(&Some(206))
+        );
+        assert_eq!(
+            file_len(FILE_LEN, &file).unwrap_err().raw_os_error(),
+            Some(5)
+        );
+    })
+    .unwrap();
+    assert_eq!(visits[FILE_LEN], 2);
 }
 
 // Nghiệm thu P-A21, ca 9: hồi quy, xanh trên mã cũ; lịch rỗng chuyển tiếp đủ các thao tác.
