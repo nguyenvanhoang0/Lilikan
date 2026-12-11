@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T01`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T01`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 11.3. Quy tắc từ v0 | 220–228 | 75 |
 | 3 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 12.1. Danh mục mã bổ sung · danh_muc_ma.toml | 233–248 | 292 |
 | 4 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | 12.2. Tham số mặc định · tham_so_mac_dinh.toml | 249–260 | 176 |
-| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–48 | 654 |
+| 5 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–48 | 758 |
 | 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 125–133 | 133 |
 | 7 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 495–538 | 440 |
 
@@ -39,7 +39,7 @@ Một PR duy nhất đặt sẵn mọi mã, số, tên mà các phiếu nháp c�
 
 `docs/phat-trien/sqlite/` (hai tệp `.toml`, `README.md`), `docs/phat-trien/hop-dong/` (`loi.toml`, `lenh_nen_v0.toml`), mô tả PR.
 
-Ngoại lệ có tên (Hạng TL vốn chỉ sửa `docs/`, `tools/`): `app/src/lib/i18n/vi.json` (chữ giao diện của phiếu không UI/UX do TL chép, `phieu-viec.md` mục Phiếu UI/UX) và `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`, không sửa tay). Không chạm migration `.sql`, `crates/` hay `src-tauri/`.
+Ngoại lệ có tên (Hạng TL vốn chỉ sửa `docs/`, `tools/`): `app/src/lib/i18n/vi.json` (chữ giao diện của phiếu không UI/UX do TL chép, `phieu-viec.md` mục Phiếu UI/UX) và `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`, không sửa tay). Ngoại lệ có tên thứ ba (quyết định TL 11/12 sau duyệt kỹ thuật): `crates/lilikan-core/src/common/error.rs`, chỉ phần bản sao `ERROR_CODES` của `loi.toml`, vì bộ thử `matches_loi_toml` buộc hai nơi khớp nhau; bản sao, danh mục và kiểu sinh ra đi cùng một PR. Không chạm migration `.sql`, phần còn lại của `crates/` hay `src-tauri/`.
 
 ## Hợp đồng
 
@@ -86,8 +86,8 @@ Không viết phiếu A15…D04 (phiếu của chúng viết riêng); không đ�
 
 **Câu hỏi cho chủ dự án**
 
-1. Cần chốt nơi ghi khoảng số: chọn bảng ở `sqlite/README.md`, vì `so_chu_so_huu.toml` sinh lại bằng `kiem_tra.py --tao-so` nên mục thêm tay sẽ mất.
-2. `conflict.identity` (17 §7.4 bước 3) đã bỏ: bộ thử buộc mỗi mã có câu, thiết kế chưa có câu. Chốt câu, hay A18 coi xung đột định danh là một dòng xem trước?
+1. **Đã trả lời 11/12 (TL):** giữ bảng khoảng số ở `sqlite/README.md` (kèm quy tắc thứ tự chạy). Cần chốt nơi ghi khoảng số: chọn bảng ở `sqlite/README.md`, vì `so_chu_so_huu.toml` sinh lại bằng `kiem_tra.py --tao-so` nên mục thêm tay sẽ mất.
+2. **Đề xuất chốt 11/12 (TL):** A18 coi xung đột định danh là một dòng ở bước xem trước, giữ revision đã có khi cùng ID mà payload khác; không thêm mã lỗi riêng. `conflict.identity` (17 §7.4 bước 3) đã bỏ: bộ thử buộc mỗi mã có câu, thiết kế chưa có câu. Chốt câu, hay A18 coi xung đột định danh là một dòng xem trước?
 3. C14 "kho lần trước": `local_settings` nằm trong `workspace.sqlite3` của từng kho nên không giữ được đường dẫn kho kế tiếp; sổ đăng ký kho (MHT-05, `open_seq`) đã có. Đề xuất C14 đọc sổ, không thêm mã.
 4. A17 dựng lại SQLite trống từ bộ tệp: tự chạy trong `vault_open` hay cần lệnh riêng? Chưa thêm lệnh.
 5. Chưa thêm số không có trong đặc tả: hạn chờ việc nền, giới hạn giải nén ZIP. Tên thư mục mô-đun trong gói (`records/modules/<tên>`): 17 §7.2 ví dụ `ideas`, `wiki`, `timeline`, khác mã mô-đun; chưa đặt. Chưa có lệnh hủy việc nền.
