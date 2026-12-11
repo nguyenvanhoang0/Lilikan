@@ -68,7 +68,7 @@ Không migration. Bộ thử tạo tệp trong thư mục tạm của ca.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Lớp thao tác tệp và bộ đăng ký lỗi (`cfg(test)`)
 - [ ] Năm loại lỗi: khóa, đầy, chậm, chỉ đọc, đường dẫn dài
 - [ ] Chuyển một đường ghi N1 làm chứng
@@ -80,7 +80,7 @@ Không migration. Bộ thử tạo tệp trong thư mục tạm của ca.
 - [ ] Bản phát hành không chứa lớp giả (kiểm bằng biên dịch không `cfg(test)`)
 - [ ] Mã lỗi hệ điều hành khớp tài liệu Windows (ghi nguồn ở Bàn giao)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-- **Người kiểm:** một lần chạy thật trên Windows xác nhận lỗi 32 và 112 khớp với lỗi mà lớp giả trả (ca không chặn gộp)
+- **Người kiểm:** một lần chạy thật trên Windows xác nhận lỗi 32 và 112 khớp với lỗi mà lớp giả trả (ca không chặn gộp) (chờ người kiểm)
 
 ## Không làm
 
@@ -88,4 +88,9 @@ Không chuyển mọi đường ghi của N1; không đổi hành vi nghiệp v�
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu + 1/1 mục Rust. Đọc thêm các mục cần lập kế hoạch trong phiếu và Đặc tả 17 §7.5 để đối chiếu Bảng ca và miền hỗ trợ. Tra mục Phiếu Cơ chế, khung Bàn giao, mẫu PR và làn A trong `SO_HUU.toml` để ghi nhận đúng quy trình và phạm vi. Đối chiếu các quyết định ở PR #148, #149, #151, #153, danh mục lỗi và đường công bố ảnh hiện hành.
+- **Đã xong** Kế hoạch bất biến và ca đỏ ở bình luận PR nháp. Commit nhận phiếu `f9eed33`.
+- **Kiểm** Cổng `bat-dau` đạt. Đối chiếu các mã 32, 112, 5, 206. Ca thật trên Windows chờ người kiểm. [Tài liệu mã lỗi Windows](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-)
+- **Còn mở** Chờ xác nhận kế hoạch để chạy ca đỏ trước khi viết mã. Phiên sau làm lớp bọc và nối một đường đổi tên ảnh của N1.
+- **Tiêu hao** 1 phiên. Phiên này thiếu số đo hạn mức 5 giờ trước và sau, cùng số đo ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** §7.5 giao P-A21 chốt ánh xạ khóa kéo dài, đường dẫn bị từ chối, mất ổ và ngân sách thử lại cho P-A16/P-A17. Đề xuất dùng ngân sách thử riêng cho ca 2–3 và chờ số của danh mục cho hành vi thật. Cần chốt điểm tiêm cho ô xóa ảnh và checkpoint SQLite, vì lớp bọc đã duyệt chưa có thao tác xóa hoặc biên hệ tệp bên trong SQLite. [Quyết định TL ở #149](https://github.com/nguyenvanhoang0/Lilikan/pull/149#issuecomment-7620554137)
