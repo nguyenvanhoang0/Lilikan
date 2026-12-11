@@ -1,6 +1,6 @@
 # P-T02 · Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows)
 
-- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** cho_duyet · **Nhận** lethihaha
+- **Làn** TL · **Bước** Đợt 2 · **Cỡ** M · **Hạng** TL · **Trạng thái** xong · **Nhận** lethihaha
 - **Cần có trước** —; **Mở khóa** P-A15, P-A16, P-A17 (N1, N4), P-C13 và mọi phiếu Cơ chế N1 hoặc N4 về sau. N1 làm trước N4 (hạn PR nháp 12/12, N1 trước)
 
 ## Mục lục đọc
