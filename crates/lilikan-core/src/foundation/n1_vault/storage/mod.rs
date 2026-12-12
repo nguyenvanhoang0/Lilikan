@@ -26,8 +26,10 @@ use crate::common::{
 };
 
 mod migration;
+mod workspace_marks;
 mod writer;
 
+use workspace_marks::WorkspaceChanges;
 use writer::Writer;
 
 #[cfg(test)]
@@ -278,8 +280,28 @@ impl Vault {
     ) -> Result<T, AppError> {
         self.with_connection(file, false, |conn| {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let changes = (file == DbFile::Workspace)
+                .then(|| WorkspaceChanges::start(&tx))
+                .transpose()?;
             let result = write(&tx)?;
+            if changes.is_some_and(WorkspaceChanges::changed) {
+                let next = workspace_commit_seq(&tx)?.checked_add(1).ok_or_else(|| {
+                    AppError::new("db.integrity").with_detail("Workspace commit sequence overflow")
+                })?;
+                tx.execute(
+                    "UPDATE workspace_marks SET commit_seq = ?1 WHERE singleton = 1",
+                    [next],
+                )?;
+            }
+            #[cfg(test)]
+            if file == DbFile::Workspace {
+                tests::before_workspace_commit(&tx)?;
+            }
             tx.commit()?;
+            #[cfg(test)]
+            if file == DbFile::Workspace {
+                tests::after_workspace_commit()?;
+            }
             Ok(result)
         })
     }
@@ -345,6 +367,16 @@ impl Vault {
             })
         })
     }
+}
+
+/// Đọc mốc bền cùng ảnh chụp Workspace qua giao dịch của bên gọi.
+/// Trả lỗi lưu trữ nếu không đọc được dấu của kho đã nâng cấp.
+pub(super) fn workspace_commit_seq(tx: &Transaction<'_>) -> Result<i64, AppError> {
+    Ok(tx.query_row(
+        "SELECT commit_seq FROM workspace_marks WHERE singleton = 1",
+        [],
+        |row| row.get(0),
+    )?)
 }
 
 fn lock_workspace(directory: &Path) -> Result<File, AppError> {

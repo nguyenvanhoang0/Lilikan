@@ -849,6 +849,11 @@ chu = "n2"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql"
 
+[workspace.workspace_marks]
+chu = "n1"
+dong_goi = "van_hanh"
+migration = "workspace/nen/0009_n1_moc_workspace.sql"
+
 [journal.act_counts]
 chu = "n6"
 dong_goi = "tep_nhat_ky"

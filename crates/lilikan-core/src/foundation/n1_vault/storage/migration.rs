@@ -176,7 +176,22 @@ fn has_ledger(conn: &Connection) -> Result<bool, AppError> {
 }
 
 pub(super) fn apply(conn: &mut Connection, file: DbFile) -> Result<(), AppError> {
+    apply_migrations(conn, file, embedded_migrations(file)?)
+}
+
+#[cfg(test)]
+pub(super) fn apply_workspace_0008(conn: &mut Connection) -> Result<(), AppError> {
+    let file = DbFile::Workspace;
     let mut migrations = embedded_migrations(file)?;
+    migrations.retain(|migration| migration.owner != "nen" || migration.seq <= 8);
+    apply_migrations(conn, file, migrations)
+}
+
+fn apply_migrations(
+    conn: &mut Connection,
+    file: DbFile,
+    mut migrations: Vec<Migration>,
+) -> Result<(), AppError> {
     // Kiểm cả sổ trước khi chạy migration mới, trong cùng giao dịch để hai lần mở không chạy trùng.
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     validate_file(&tx, file)?;
