@@ -90,7 +90,7 @@ Bảng mới `workspace_marks` (một hàng cố định, `commit_seq INTEGER NO
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 20 ô; liệt kê mọi đường ghi Workspace hiện có và chỉ ra chúng đều qua `Vault::write` hoặc bộ chạy migration; nếu `hooks` không dựng được trên Windows thì dừng và hỏi)
+- [x] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 20 ô; liệt kê mọi đường ghi Workspace hiện có và chỉ ra chúng đều qua `Vault::write` hoặc bộ chạy migration; nếu `hooks` không dựng được trên Windows thì dừng và hỏi)
 - [ ] Migration `0009` và ca 10, 11, 18, 19
 - [ ] Tăng trong `Vault::write`, bảng không tính: ca 1 đến 9, 12 đến 17, 20
 - [ ] Ghi Bàn giao (nêu hàm đọc `workspace_commit_seq`, bảng không tính, điều kiện P-A16 phải nối)
@@ -107,4 +107,26 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của P-A22 để lập ca, quyết định TL ở #171 để đối chiếu nguồn mốc, các đoạn liên quan ở mục Bàn giao và Phiếu Cơ chế của `phieu-viec.md` để ghi trạng thái, quyền sở hữu N1 ở `SO_HUU.toml`, mẫu PR và các mục danh mục liên quan đến lịch sử, sự kiện, lỗi và lệnh nhập.
+- **Đã xong** Nhận phiếu ở commit `917d3ed`. Kế hoạch cho 20 ô đã đăng tại [PR nháp #183](https://github.com/nguyenvanhoang0/Lilikan/pull/183#issuecomment-7653714094).
+- **Kiểm** `--gate bat-dau P-A22` đạt trên `2e6bf55`. Đã đối chiếu quyết định trên phiếu và PR #171. Ca đỏ, triển khai và kiểm hành vi thuộc phiên mã sau xác nhận.
+- **Còn mở** Chờ xác nhận kế hoạch. Phiên mã đặt bộ cấp mốc tại `Vault::write`, xác nhận `bundled` + `hooks` trên Windows. P-A16 chuyển `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. 1 phiên.
+
+**Đường ghi Workspace trên `2e6bf55`**
+
+Rà được 25 điểm gọi trực tiếp `Vault::write` dành cho Workspace. Con số trong mục Đã chốt là 34.
+
+- N1 `initialize_info`, `enqueue_job`, `run_job` (3), `register_event_consumer`, `prune_core_events`.
+- N2 `lib_story_create`, `lib_volume_create`, `lib_volume_delete`, `lib_chapter_create`, `lib_chapter_move`.
+- N3 `ed_doc_create`, `ed_doc_open`, `ed_doc_save`, `with_restore`, `ed_resume_set`.
+- N4 `ver_create`, `ver_set_main`, `prune_history`.
+- N5 `update_batch` ghi xác nhận ở Workspace.
+- N6 `cfg_kit_apply` (2), `cfg_local_set`, `cfg_module_set`.
+
+`open_file` gọi `migration::apply`. Bộ chạy mở giao dịch riêng cho DDL và sổ migration.
+
+**Câu hỏi cho chủ dự án**
+
+- Ca 17 đã có đường thật cho N2/N3. Xin chốt chuyển phần kiểm nhập gói sang P-A18, hiện ở `cho`.
+- Nếu một `INSERT` nhiều hàng ở bảng vận hành bị lỗi sau callback đầu và closure tiếp tục sửa 1 revision, cần kiểm liệu phần đếm thừa có che thay đổi nghiệp vụ. Xin chốt cách xử lý nếu tái hiện.
