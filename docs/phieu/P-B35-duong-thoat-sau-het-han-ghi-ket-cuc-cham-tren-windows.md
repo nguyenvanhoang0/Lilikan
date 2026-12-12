@@ -91,6 +91,7 @@ Không đổi.
 - [x] Mốc `cfg(test)` ở đường thoát
 - [x] Bảng 30 mẫu Windows trước khi sửa
 - [x] Khảo sát ba cách kết thúc tiến trình theo quyết định TL
+- [x] Khảo sát dừng riêng WebView2 con trên 30 mẫu ca 2 theo quyết định TL
 - [ ] Sửa bước chậm nhất; các ca tự động trong Bảng ca đạt
 - [ ] Bảng 30 mẫu Windows sau khi sửa
 - [x] Ghi Bàn giao
@@ -108,25 +109,25 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp phiên 5 theo quyết định TL ngày 12/12 tại #159.
-- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548) và [khảo sát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) tại `b3f81db`. Ca 3 hồi quy xanh, 29/30 giữ giao dịch, chưa có p95 hợp lệ. Đã gỡ mã khảo sát và `winsafe`. Chưa sửa sản phẩm.
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7653034612).
+- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548), [ba cách thoát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) và thử dừng WebView2 con. Đã gỡ khảo sát và `winsafe`. Chưa sửa sản phẩm. Ca 3 hồi quy xanh, 29/30 giữ giao dịch, chưa có p95 hợp lệ.
 
-| Ca 2 ban đầu|n|Gọi → ExitTime p95 (ms)|ExitTime → cha p95 (ms)|Ẩn → cha tối đa (ms)|Mở kho ngay|Mẫu còn WebView2 sau 5 s |
-|---|---:|---:|---:|---:|---:|---:|
-| `process::exit`|30|58,6|21,5|4.787|30/30|1 |
-| `ExitProcess`|30|15,7|21,7|1.455|30/30|0 |
-| `TerminateProcess`|30|50,7|21,7|3.031|30/30|1 |
+|Ca 2 ban đầu, n=30|Gọi → ExitTime p95 (ms)|ExitTime → cha p95 (ms)|Ẩn → cha tối đa (ms)|Mẫu còn WebView2 sau 5 s|
+|---|---:|---:|---:|---:|
+|`process::exit`|58,576|21,5|4.787|1|
+|`ExitProcess`|15,7|21,7|1.455|0|
+|`TerminateProcess`|50,7|21,7|3.031|1|
 
-- Kiểm `windows-latest`, `process::exit`. Tổng từ lúc giữ luồng (đối chứng) hoặc ẩn (ca 2) tới cha. p95 hạng 29.
+- Kiểm trên `windows-latest`. [Không Wry](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981605108) đạt 30/30. [park_timeout](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48982776341) chậm 678,8 ms sau ExitTime. Phiên 5 giữ luồng như gốc, dùng `process::exit`. Bảng tính trên mẫu đủ mốc, p95 hạng ⌈0,95n⌉.
 
-| Lượt|n|Gọi → ExitTime p95 / tối đa (ms)|Tổng p95 / tối đa (ms)|Mẫu ≥ 900 ms|Tiến trình WebView2 còn sau 5 s |
+|Lượt|n|Gọi → ExitTime p95 / tối đa (ms)|Ẩn → cha p95 / tối đa (ms)|Mẫu ≥ 900 ms|WebView2 còn sau 5 s|
 |---|---:|---:|---:|---:|---:|
-| [1 · lỗi nhập Stdio](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981218520)|0|—|—|—|— |
-| [2 · không Wry](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981605108/job/150655534222)|30|1,317 / 1,860|504,732 / 504,766|0|0 |
-| [3 · Wry, park_timeout](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48982776341/job/150659299636)|30|36,295 / 82,752|606 / 1.196|1|0 |
+|[1 · gốc](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48984292508/job/150664086059)|29/30|48,552 / 53,332|570 / 604|0|0|
+|[2 · gốc](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48985023880/job/150666384957)|29/30|40,009 / 177,316|693 / 728|0|0|
+|[3 · dừng con](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48985717052/job/150668605568)|30/30|26,420 / 71,472|597 / 613|0|0|
 
-- Lượt 3 giữ luồng và mở kho ngay 30/30. Mẫu 26 đỏ, gọi → ExitTime 6,069 ms, ExitTime → cha 678,800 ms. Ba mẫu đỏ cũ chậm trước ExitTime (4.268, 946, 2.517 ms). Linux đạt kiểm nhanh và bộ đầy đủ.
-- Còn mở nguyên nhân trước ExitTime, sửa, bảng sau sửa, 30 job và ca Người kiểm. Sau mốc bộ ghi có thể còn giao dịch chẩn đoán (P-C10), nhật ký hoạt động trong hàng đợi, IPC ghi kho và hồ sơ WebView2. Nội dung tác giả qua SQLite.
-- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. Số phiên 4.
+- Lượt 1–2 đỏ vì hết 15 s chờ, lần lượt mẫu 10 chưa rõ bước và mẫu 13 chờ READY. Chưa tái hiện đuôi trước ExitTime trên 58 mẫu đủ mốc. Lượt 3 mở kho ngay 30/30, nhận 180/180 yêu cầu dừng. Tính cả tìm và dừng, p95 tới ExitTime là 61,520 ms. So với 30 mẫu gốc tại `b3f81db`, p95 ẩn → cha tăng 565 → 597 ms dù tối đa giảm. Linux đạt kiểm nhanh và bộ đầy đủ.
+- Còn mở nguyên nhân, sửa, bảng sau sửa, 30 job và 30 lượt Người kiểm. Sau mốc bộ ghi, TL chấp nhận mất nhật ký chưa ghi. Cần bảo toàn SQLite, IPC ghi kho và `forced_close` đã ghi. Chẩn đoán quá hạn theo P-C10.
+- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo. Số phiên 5.
 
-**Câu hỏi cho chủ dự án.** Đã hết 3 lượt CI. Cho phép phiên sau đo 30 mẫu ca 2 giữ như cũ, tắt riêng WebView2 con ngay trước thoát? Nhật ký hoạt động còn trong hàng đợi cần mức bảo toàn nào?
+**Câu hỏi cho chủ dự án.** Dừng do p95 tăng. Có cho phép đo đối chứng ghép cặp trên cùng runner để tách chi phí tìm, dừng WebView2 khỏi biến động giữa các máy trước khi xét sửa?
