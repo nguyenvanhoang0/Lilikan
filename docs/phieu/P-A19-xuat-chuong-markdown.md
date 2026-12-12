@@ -1,6 +1,6 @@
 # P-A19 · Xuất Chương ra Markdown
 
-- **Làn** A · **Bước** Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** P-T01, P-T03 (đã xong); **Mở khóa** P-B24 (lệnh xuất), P-A18 (ca xuất rồi nhập lại)
 
 ## Mục lục đọc
