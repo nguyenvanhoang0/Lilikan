@@ -201,7 +201,7 @@ mod capture_cases;
 mod format_cases;
 
 mod review {
-    use rusqlite::params;
+    use rusqlite::{OptionalExtension, params};
 
     use super::*;
     use crate::{
@@ -209,6 +209,8 @@ mod review {
         foundation::{
             n1_vault::{
                 archive::{ArchiveOperation, restore},
+                assets::AssetInput,
+                object_registry::create_object,
                 opening::{VaultOpenReq, vault_open_with_clock},
                 package::capture_package,
             },
@@ -222,16 +224,19 @@ mod review {
         },
     };
 
+    fn open_request(fixture: &Fixture, name: &str, folder: Option<&Path>) -> VaultOpenReq {
+        VaultOpenReq {
+            op_id: OpId::new(),
+            workspace_directory: fixture.root.join(name).to_str().unwrap().to_owned(),
+            vault_folder: folder.map(|path| path.to_str().unwrap().to_owned()),
+        }
+    }
+
     fn open_vault(fixture: &Fixture, name: &str) -> (Vault, Uuid) {
-        let source = fixture.root.join(name);
         let folder = fixture.root.join(format!("{name}-files"));
         fs::create_dir(&folder).unwrap();
         let (vault, opened) = vault_open_with_clock(
-            VaultOpenReq {
-                op_id: OpId::new(),
-                workspace_directory: source.to_str().unwrap().to_owned(),
-                vault_folder: Some(folder.to_str().unwrap().to_owned()),
-            },
+            open_request(fixture, name, Some(&folder)),
             fixture.clock.clone(),
         )
         .unwrap();
@@ -448,7 +453,10 @@ mod review {
         records: &[Value],
         archive: LibVolumeDeleteReq,
     ) -> Vec<Uuid> {
-        let (target, _) = open_vault(fixture, "archive-target");
+        // A17 nạp dữ liệu vào SQLite trống trước lần mở kho thông thường.
+        let target =
+            Vault::open_with_clock(fixture.root.join("archive-target"), fixture.clock.clone())
+                .unwrap();
         target.write(DbFile::Workspace, |tx| {
             // Nạp phần lược đồ cần cho ca khôi phục nhóm, qua FK thật của SQLite.
             for row in records.iter().filter(|row| row["kind"] == "scope") {
@@ -516,14 +524,63 @@ mod review {
         restored
     }
 
-    // Nghiệm thu P-A15 B3: tiến trình dọn thật chạy sau lô metadata đầu.
+    fn attach_image_to_revision(vault: &Vault, story: Uuid, revision: Uuid) -> (String, Uuid) {
+        let bytes = b"review image";
+        let staged = vault
+            .stage_asset(
+                bytes.as_slice(),
+                AssetInput {
+                    byte_size: bytes.len() as u64,
+                    mime_type: "image/png",
+                    sha256: None,
+                },
+                |_, _| Ok(()),
+            )
+            .unwrap();
+        let id = Uuid::new_v4();
+        let key = vault.write(DbFile::Workspace, |tx| {
+            let image = vault.publish_asset(tx, staged)?;
+            create_object(tx, id, "asset", Some(story), 3)?;
+            tx.execute(
+                "INSERT INTO asset_items (asset_id,owner_scope_id,display_name,created_utc_ms)
+                 VALUES (?1,?2,'Ảnh',3)",
+                params![id.as_bytes(),story.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO asset_versions (asset_id,ver,sha256,created_utc_ms) VALUES (?1,1,?2,3)",
+                params![id.as_bytes(),image.sha256],
+            )?;
+            let key: String = tx.query_row(
+                "SELECT content_key FROM doc_revisions WHERE revision_id=?1",
+                [revision.as_bytes()], |row| row.get(0),
+            )?;
+            tx.execute("INSERT INTO content_assets VALUES (?1,?2)", params![key,id.as_bytes()])?;
+            Ok(key)
+        }).unwrap();
+        (key, id)
+    }
+
+    fn blob_state(vault: &Vault, key: &str) -> (bool, bool) {
+        vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM content_blobs WHERE content_key=?1),
+                    EXISTS(SELECT 1 FROM content_assets WHERE content_key=?1)",
+                    [key],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )?)
+            })
+            .unwrap()
+    }
+
+    // Nghiệm thu P-A15 B3: dọn revision thật ở biên lô, giữ blob và liên kết ảnh tới byte cuối.
     #[test]
-    #[ignore = "B3: chờ TL cho phép nối bộ điều phối với prune_history P-A08"]
     fn review_real_prune_must_preserve_captured_content() {
         let fixture = Fixture::new();
         let (vault, _) = open_vault(&fixture, "prune-source");
         let (_, archive, target) = story_with_chapter(&vault);
         let (first, _) = autosaves(&vault, target);
+        let (key, asset_id) = attach_image_to_revision(&vault, archive.story_id.0, first);
         let now = vault
             .read(DbFile::Workspace, |conn| {
                 Ok(
@@ -540,49 +597,169 @@ mod review {
         let output = capture_package(&vault, &request, &CodecRegistry::default(), || {
             if stage.join("records/core/000001.jsonl").exists() && pruned.is_none() {
                 assert!(!stage.join("content").exists());
-                pruned = Some(prune_history(&vault, now).unwrap());
+                let cleanup = prune_history(&vault, now).unwrap();
+                assert_eq!((cleanup.revisions_deleted, cleanup.blobs_deleted), (1, 0));
+                assert_eq!(blob_state(&vault, &key), (true, true));
+                pruned = Some(cleanup);
             }
             false
         });
         let cleanup = pruned.expect("Pruning must run between metadata and content writes");
-        assert!(output.is_ok(), "{:?}: {:?}", cleanup, output.err());
+        assert!(output.is_ok(), "{cleanup:?}: {:?}", output.err());
         let read = super::super::open_package(&stage, &CodecRegistry::default()).unwrap();
         assert!(
             read.records
                 .iter()
                 .any(|row| row["kind"] == "doc_revision" && row["id"] == first.to_string())
         );
+        assert!(read.content.contains_key(&key));
+        assert!(read.records.iter().any(|row| row["kind"] == "content_asset"
+            && row["content_key"] == key
+            && row["asset_id"] == asset_id.to_string()));
+        assert_eq!(active_holds(&vault), 0);
+        let after = prune_history(&vault, now).unwrap();
+        assert_eq!((after.revisions_deleted, after.blobs_deleted), (0, 1));
+        assert_eq!(blob_state(&vault, &key), (false, false));
     }
 
-    // Nghiệm thu P-A15 B5: mở một kho thực và chụp hết trước khi có Truyện.
+    fn library_root(vault: &Vault) -> Option<(Uuid, Uuid)> {
+        vault
+            .read(DbFile::Workspace, |conn| {
+                let pair = conn.query_row(
+                "SELECT s.scope_id,c.context_id FROM scopes s JOIN contexts c USING(scope_id)
+                 WHERE s.scope_kind='library' AND c.context_kind='library'",
+                [],
+                |row| Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?))),
+            ).optional()?;
+                let counts: (i64, i64) = conn.query_row(
+                    "SELECT (SELECT count(*) FROM scopes WHERE scope_kind='library'),
+                        (SELECT count(*) FROM contexts WHERE context_kind='library')",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )?;
+                assert_eq!(counts, if pair.is_some() { (1, 1) } else { (0, 0) });
+                Ok(pair)
+            })
+            .unwrap()
+    }
+
+    // Nghiệm thu P-A15 B5: gói kho mới có hai ID gốc bền qua lần mở lại.
     #[test]
-    #[ignore = "B5: chờ TL chốt nơi tạo phạm vi gốc bền của kho mới"]
     fn review_fresh_library_includes_its_root_and_context() {
         let fixture = Fixture::new();
-        let (vault, vault_id) = open_vault(&fixture, "empty-source");
+        let name = "empty-source";
+        let (vault, vault_id) = open_vault(&fixture, name);
+        let (library, context) = library_root(&vault).unwrap();
         let output = capture_package(
             &vault,
             &request(&fixture, Scope::Library),
             &CodecRegistry::default(),
             || false,
         )
-        .map_err(|error| error.detail)
         .unwrap();
         let read =
             super::super::open_package(&output.directory, &CodecRegistry::default()).unwrap();
-        let root = read
-            .records
-            .iter()
-            .find(|row| row["kind"] == "library")
-            .unwrap();
+        assert!(
+            read.records
+                .iter()
+                .any(|row| row["kind"] == "library" && row["id"] == library.to_string())
+        );
         assert!(read.records.iter().any(|row| row["kind"] == "context"
             && row["context_kind"] == "library"
-            && row["scope_id"] == root["id"]));
-        assert_eq!(
-            load_manifest(&output.directory)["vault_id"],
-            vault_id.to_string()
-        );
+            && row["id"] == context.to_string()
+            && row["scope_id"] == library.to_string()));
+        assert_eq!(read.manifest.vault_id, Some(vault_id));
         assert!(!read.records.iter().any(|row| row["kind"] == "story"));
+        drop(vault);
+        let (reopened, opened) =
+            vault_open_with_clock(open_request(&fixture, name, None), fixture.clock.clone())
+                .unwrap();
+        assert_eq!(opened.vault_id, Some(vault_id));
+        assert_eq!(library_root(&reopened), Some((library, context)));
+    }
+
+    // Nghiệm thu P-A15 B5: kho cũ được bổ sung gốc khi mở ghi hợp lệ.
+    #[test]
+    fn review_legacy_library_initializes_only_on_valid_writable_open() {
+        let fixture = Fixture::new();
+        for (name, read_only) in [("legacy-write", false), ("legacy-read", true)] {
+            let folder = fixture.root.join(format!("{name}-files"));
+            fs::create_dir(&folder).unwrap();
+            let vault =
+                Vault::open_with_clock(fixture.root.join(name), fixture.clock.clone()).unwrap();
+            let id = Uuid::new_v4();
+            vault.write(DbFile::Workspace, |tx| {
+                let version: i32 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
+                tx.execute(
+                    "INSERT INTO vault_info (singleton,vault_id,format_version,vault_folder,opened_read_only,
+                                            created_utc_ms,created_app_version) VALUES (1,?1,?2,?3,?4,1,'fixture')",
+                    params![id.as_bytes(),version,folder.to_str(),read_only],
+                )?;
+                Ok(())
+            }).unwrap();
+            assert_eq!(library_root(&vault), None);
+            if !read_only {
+                let invalid = open_request(&fixture, name, Some(&fixture.destination));
+                assert_eq!(
+                    vault_open_with_clock(invalid, fixture.clock.clone())
+                        .err()
+                        .unwrap()
+                        .code,
+                    "conflict.state"
+                );
+                assert_eq!(library_root(&vault), None);
+            }
+            drop(vault);
+
+            let (reopened, opened) =
+                vault_open_with_clock(open_request(&fixture, name, None), fixture.clock.clone())
+                    .unwrap();
+            assert_eq!(opened.vault_id, Some(id));
+            assert_eq!(opened.status.read_only, read_only);
+            assert_eq!(library_root(&reopened).is_none(), read_only);
+        }
+    }
+
+    // Nghiệm thu P-A15 B5: lỗi ghi ngữ cảnh hoàn tác cả định danh kho lẫn phạm vi N2.
+    #[test]
+    fn review_library_bootstrap_rolls_back_if_context_creation_fails() {
+        let fixture = Fixture::new();
+        let name = "bootstrap-failure";
+        let folder = fixture.root.join("bootstrap-files");
+        fs::create_dir(&folder).unwrap();
+        let vault = Vault::open_with_clock(fixture.root.join(name), fixture.clock.clone()).unwrap();
+        vault.write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER reject_library_context BEFORE INSERT ON contexts
+                 WHEN NEW.context_kind='library' BEGIN SELECT RAISE(ABORT, 'Injected context failure'); END;",
+            )?;
+            Ok(())
+        }).unwrap();
+        let request = || open_request(&fixture, name, Some(&folder));
+        let error = vault_open_with_clock(request(), fixture.clock.clone())
+            .err()
+            .unwrap();
+        assert_eq!(error.code, "db.integrity");
+        let counts: (i64, i64, i64, i64) = vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT (SELECT count(*) FROM vault_info), (SELECT count(*) FROM objects),
+                        (SELECT count(*) FROM scopes), (SELECT count(*) FROM contexts)",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )?)
+            })
+            .unwrap();
+        assert_eq!(counts, (0, 0, 0, 0));
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch("DROP TRIGGER reject_library_context")?;
+                Ok(())
+            })
+            .unwrap();
+        let (opened_vault, opened) =
+            vault_open_with_clock(request(), fixture.clock.clone()).unwrap();
+        assert!(opened.vault_id.is_some() && library_root(&opened_vault).is_some());
     }
 
     // Nghiệm thu P-A15 B6: tự động bỏ autosave không có căn cứ giữ.

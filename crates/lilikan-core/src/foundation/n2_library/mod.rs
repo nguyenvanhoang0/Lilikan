@@ -7,6 +7,7 @@ mod structure;
 mod volume;
 
 pub use chapter::*;
+pub(super) use storage::ensure_library_scope;
 pub use story::*;
 pub use volume::*;
 

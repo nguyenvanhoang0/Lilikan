@@ -6,14 +6,8 @@ use uuid::Uuid;
 
 use super::{DbFile, Vault};
 use crate::{
-    common::{clock::TestClock, id::OpId},
-    foundation::{
-        n1_vault::{
-            assets::AssetInput,
-            opening::{VaultOpenReq, vault_open_with_clock},
-        },
-        n4_versions::ContentBlob,
-    },
+    common::clock::TestClock,
+    foundation::{n1_vault::assets::AssetInput, n4_versions::ContentBlob},
 };
 
 pub(super) const LIBRARY: Uuid = Uuid::from_u128(1);
@@ -44,16 +38,16 @@ impl Fixture {
         let clock = Arc::new(TestClock::new(100));
         let destination = root.join("Bộ tệp");
         fs::create_dir_all(&destination).unwrap();
-        let (vault, _) = vault_open_with_clock(
-            VaultOpenReq {
-                op_id: OpId::new(),
-                workspace_directory: root.join("vault").to_str().unwrap().to_owned(),
-                vault_folder: Some(destination.to_str().unwrap().to_owned()),
-            },
-            clock.clone(),
-        )
-        .unwrap();
+        let vault = Vault::open_with_clock(root.join("vault"), clock.clone()).unwrap();
         vault.write(DbFile::Workspace, |tx| {
+            // Fixture SQL dùng ID gốc cố định. Các ca mở kho thật gọi vault_open riêng.
+            let version: i32 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
+            tx.execute(
+                "INSERT INTO vault_info
+                   (singleton, vault_id, format_version, vault_folder, created_utc_ms, created_app_version)
+                 VALUES (1, ?1, ?2, ?3, 100, ?4)",
+                params![Uuid::new_v4().as_bytes(), version, destination.to_str(), env!("CARGO_PKG_VERSION")],
+            )?;
             for (scope, context, kind, title) in [
                 (LIBRARY, Uuid::from_u128(2), "library", "Thư viện"),
                 (STORY, Uuid::from_u128(11), "story", "Gió ấ"),
