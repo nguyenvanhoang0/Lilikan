@@ -29,6 +29,8 @@ const CLOSE_TIMINGS: &str = "b16.close-timings ";
 const EXIT_CHECKPOINT: &str = "b35.exit-checkpoint ";
 const RECORDER_TAKEN: &str = "b16.recorder-taken";
 const LATE_SLOT_MS: u64 = 250;
+#[cfg(windows)]
+const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
@@ -143,7 +145,10 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
-        if self.mode == "late-receipt" {
+        if matches!(
+            self.mode.as_str(),
+            "late-receipt" | "close-timeout" | "close-busy"
+        ) {
             // Giao dịch đang mở, chưa thể gửi xác nhận ghi bền về adapter.
             loop {
                 thread::park();
@@ -254,11 +259,16 @@ fn b16_window_child() {
             },
         )
     };
-    let harness = Harness::start(AppState::new(
+    let state = AppState::new(
         directory.clone(),
         Box::new(move || Some(folder.clone())),
         recorder,
-    ));
+    );
+    #[cfg(windows)]
+    if mode == CLOSE_BUSY.0 {
+        return run_busy_native_close(state, &control);
+    }
+    let harness = Harness::start(state);
     assert_eq!(harness.open_vault()["status"], "opened");
     wait_for(|| {
         rusqlite::Connection::open_with_flags(
@@ -302,11 +312,44 @@ fn b16_window_child() {
             assert!(!mark("library_ready"));
         }
     }
-    let app = harness._app.handle().clone();
+    arm_close(&harness._app, &control);
+    let window = harness.webview;
+    harness._app.run_return(move |app, event| {
+        if matches!(event, tauri::RunEvent::Ready) {
+            match mode.as_str() {
+                "quit-after-crash" => {
+                    for attempt in [1, 2] {
+                        window_recovery::recover_webview(app, false, |_, action| {
+                            assert_eq!(action, Action::Reload(attempt));
+                            window.reload().unwrap();
+                        });
+                    }
+                    window_recovery::recover_webview(app, false, |app, action| {
+                        assert_eq!(action, Action::Dialog);
+                        window_recovery::quit_after_crash(app);
+                    });
+                }
+                "close-during-reload" => {
+                    window_recovery::recover_webview(app, true, |_, action| {
+                        // Ca 9: giữ dựng WebView ở chỗ dispatch, nhưng phát đóng qua Tauri.
+                        assert_eq!(action, Action::Recreate(1));
+                        window.close().unwrap();
+                    });
+                }
+                _ => window.close().unwrap(),
+            }
+        }
+        window_recovery::run_event(app, event);
+    });
+}
+
+fn observe_close<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
+    control: Arc<RecorderControl>,
+) -> WindowRecovery {
     // Chừa thời gian phát hai sự kiện và ghi số đo trước khi con thoát.
     let probe_budget = outcome_timeout().saturating_sub(Duration::from_millis(50));
-    let arm_control = Arc::clone(&control);
-    let recovery = WindowRecovery::from_defaults()
+    WindowRecovery::from_defaults()
         .unwrap()
         .with_close_observer(move |checkpoint, now| {
             match checkpoint {
@@ -328,6 +371,20 @@ fn b16_window_child() {
             control.hide_called_at.set(now).unwrap();
             // Dấu ẩn đi qua pipe để phép ghi tệp của bộ thử không chiếm hạn SQLite.
             writeln!(io::stdout().lock(), "{HIDE_CALLED}").unwrap();
+            #[cfg(windows)]
+            if control.mode == CLOSE_BUSY.0 {
+                let app = app.clone();
+                let control = Arc::clone(&control);
+                thread::spawn(move || {
+                    app.run_on_main_thread(move || {
+                        let started = Instant::now();
+                        control.write_exit_checkpoint("main_busy_started", started);
+                        sleep_until(started + MAIN_BUSY_DURATION);
+                        control.write_exit_checkpoint("main_busy_returned", Instant::now());
+                    })
+                    .unwrap();
+                });
+            }
             if control.mode == "saturated" {
                 let app = app.clone();
                 let directory = control.directory.clone();
@@ -361,38 +418,42 @@ fn b16_window_child() {
                     .unwrap();
                 });
             }
-        });
-    harness._app.manage(recovery);
-    window_recovery::listen(harness._app.handle());
-    fs::write(directory.join(READY), "ready").unwrap();
-    wait_for(|| directory.join(CLOSE_ARMED).is_file());
-    arm_control.armed_at.set(Instant::now()).unwrap();
+        })
+}
+
+fn arm_close<R: tauri::Runtime>(app: &tauri::App<R>, control: &Arc<RecorderControl>) {
+    app.manage(observe_close(app.handle().clone(), Arc::clone(control)));
+    window_recovery::listen(app.handle());
+    fs::write(control.directory.join(READY), "ready").unwrap();
+    wait_for(|| control.directory.join(CLOSE_ARMED).is_file());
+    control.armed_at.set(Instant::now()).unwrap();
     writeln!(io::stdout().lock(), "{ARM_OBSERVED}").unwrap();
-    let window = harness.webview;
-    harness._app.run_return(move |app, event| {
+}
+
+#[cfg(windows)]
+fn run_busy_native_close(state: AppState, control: &Arc<RecorderControl>) {
+    let mut context = tauri::generate_context!();
+    context.config_mut().app.windows.clear();
+    context.config_mut().build.dev_url = None;
+    let app = tauri::Builder::default()
+        .any_thread()
+        .build(context)
+        .unwrap();
+    let result = crate::vault::open_vault(&state, open_request(None)).unwrap();
+    assert!(matches!(result, crate::vault::VaultOpenRes::Opened { .. }));
+    assert!(app.manage(state));
+    let window = tauri::WebviewWindowBuilder::new(
+        &app,
+        "main",
+        tauri::WebviewUrl::External("about:blank".parse().unwrap()),
+    )
+    .data_directory(control.directory.join("webview"))
+    .build()
+    .unwrap();
+    arm_close(&app, control);
+    app.run_return(move |app, event| {
         if matches!(event, tauri::RunEvent::Ready) {
-            match mode.as_str() {
-                "quit-after-crash" => {
-                    for attempt in [1, 2] {
-                        window_recovery::recover_webview(app, false, |_, action| {
-                            assert_eq!(action, Action::Reload(attempt));
-                            window.reload().unwrap();
-                        });
-                    }
-                    window_recovery::recover_webview(app, false, |app, action| {
-                        assert_eq!(action, Action::Dialog);
-                        window_recovery::quit_after_crash(app);
-                    });
-                }
-                "close-during-reload" => {
-                    window_recovery::recover_webview(app, true, |_, action| {
-                        // Ca 9: giữ dựng WebView ở chỗ dispatch, nhưng phát đóng qua Tauri.
-                        assert_eq!(action, Action::Recreate(1));
-                        window.close().unwrap();
-                    });
-                }
-                _ => window.close().unwrap(),
-            }
+            window.close().unwrap();
         }
         window_recovery::run_event(app, event);
     });
@@ -427,6 +488,9 @@ fn window_child_command(directory: &Path, mode: &str) -> Command {
 type ExitCase = (&'static str, &'static str, Option<u128>);
 
 const CLOSE: ExitCase = ("close", "forced_close", None);
+const CLOSE_TIMEOUT: ExitCase = ("close-timeout", "unknown", None);
+#[cfg(windows)]
+const CLOSE_BUSY: ExitCase = ("close-busy", "unknown", None);
 const CLOSE_DURING_RELOAD: ExitCase = ("close-during-reload", "forced_close", None);
 const QUIT_AFTER_CRASH: ExitCase = ("quit-after-crash", "crash", None);
 const AWAIT_RECEIPT: ExitCase = ("await-receipt", "forced_close", Some(20));
@@ -574,7 +638,10 @@ fn b33_native_close_latency() {
     // Nghiệm thu P-B33: đo thời gian thoát và kiểm độ phủ đường chờ SQLite.
     let measurement = match std::env::var(SAMPLE_COUNT) {
         Ok(value) if value == "30" => true,
-        Err(std::env::VarError::NotPresent) => false,
+        // Lượt lấy đường cơ sở P-B35 trên PR nháp, trước khi sửa đường thoát.
+        Err(std::env::VarError::NotPresent) => {
+            cfg!(windows) && std::env::var_os("GITHUB_ACTIONS").is_some()
+        }
         _ => panic!("{SAMPLE_COUNT} must be unset or 30"),
     };
     let samples = if measurement {
@@ -584,6 +651,9 @@ fn b33_native_close_latency() {
     };
     let cases = [
         CLOSE,
+        CLOSE_TIMEOUT,
+        #[cfg(windows)]
+        CLOSE_BUSY,
         CLOSE_DURING_RELOAD,
         QUIT_AFTER_CRASH,
         AWAIT_RECEIPT,
@@ -1130,6 +1200,16 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
     } else {
         writeln!(io::stderr().lock(), "B33_TIMING_INVALID {}", detail()).unwrap();
     }
+    #[cfg(windows)]
+    if mode == CLOSE_BUSY.0 {
+        let started = checkpoint("main_busy_started").expect("native event loop did not block");
+        let released = checkpoint("main_busy_returned");
+        assert!(
+            started < 1_000 * deadline_ms && released.is_none_or(|at| recorder_returned_us < at),
+            "native event loop was not blocked through recorder return; {}",
+            detail()
+        );
+    }
     assert_exit_in_domain(elapsed, &detail);
     assert!(status.success(), "child {status}; {}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
@@ -1146,6 +1226,13 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
             wait.queue_released
                 .is_some_and(|at| at >= u128::from(LATE_SLOT_MS)),
             "{}",
+            detail()
+        );
+    }
+    if matches!(mode, "close-timeout" | "close-busy") {
+        assert!(
+            wait.pending.is_some_and(|at| at < wait.deadline) && wait.released.is_none(),
+            "close did not hold the SQLite commit through the deadline; {}",
             detail()
         );
     }
