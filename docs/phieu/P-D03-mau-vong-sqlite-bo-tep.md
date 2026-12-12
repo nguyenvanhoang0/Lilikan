@@ -1,6 +1,6 @@
 # P-D03 · Mẫu vòng SQLite ↔ bộ tệp
 
-- **Làn** D · **Bước** Đợt 2 (2a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 2 (2a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A17 (ca đối chiếu vòng), P-A18 (gói mẫu để nhập); cùng chốt ví dụ round-trip với P-A15
 
 ## Mục lục đọc
