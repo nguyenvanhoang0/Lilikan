@@ -42,7 +42,7 @@ Bộ thử lõi Rust bắt một thao tác tệp của kho trả đúng lỗi m�
 | 3 | Khóa mãi (mọi lần chạm) | Thử lại hết hạn rồi trả lỗi `io.*`; không tạo tệp dở ở đích |
 | 4 | Đầy ở byte 400 khi ghi 1.000 byte | Lỗi mã 112; tệp tạm dài 400 byte; bản hoàn chỉnh cũ của đích không đổi |
 | 5 | Chỉ đọc ở thư mục đích | Lỗi mã 5 từ lần chạm đầu; không thử lại (không phải lỗi tạm thời) |
-| 6 | Đường dẫn 270 ký tự khi mở | Lỗi mã 206 trước khi chạm đĩa; kho không mở |
+| 6 | Mở tệp ở đường dẫn 270 đơn vị UTF-16 | Hẹn lỗi 206 thì dừng trước I/O và giữ nguyên byte cũ. Bỏ lịch lỗi thì cùng đường dẫn mở được. |
 | 7 | Chậm 5.000 ms ở một lần ghi | Đồng hồ thử tiến 5.000 ms; tổng thời gian chạy thật dưới 1 giây |
 | 8 | Đặt điểm lỗi ở lần 2 khi đường chạy chỉ chạm 1 lần | Bộ thử báo hỏng "điểm chưa chạm" |
 | 9 | Không đặt điểm lỗi nào | Kết quả và thứ tự điểm ngắt giống mã cũ |
@@ -88,9 +88,9 @@ Không chuyển mọi đường ghi của N1; không đổi hành vi nghiệp v�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu + 5/5 mục tiếp tục + 7/7 mục phiếu + 1/1 mục Rust. Đọc thêm Bảng ca 17 §7.5, P-T02 và danh mục để đối chiếu biên lỗi. Tra quy tắc duyệt §1–8, mẫu PR, khung Bàn giao và `SO_HUU.toml` để tự kiểm phạm vi. Đối chiếu quyết định trên #148, #149, #151, #153, #155 và #158.
-- **Đã xong** Lớp bọc và lịch lỗi chỉ trong bộ thử; nối điểm `vault.rename_tmp` của N1. Năm điều kiện đã có bằng chứng: ca 2/3/5 dùng chung bộ gọi có hạn (32, 32, thành công; hết lượt báo `io.*`; mã 5 dừng ngay); ca 4 giữ đúng tiền tố 400 byte; ca 6 chặn trước khi tùy chọn mở có thể cắt byte và cùng đường đó mở được khi bỏ lịch; ca 8 hẹn lần 2, đổi tên thật một lần; ca 9 đối chiếu byte, hàng SQLite và thứ tự điểm ngắt → đổi tên → chèn. Commit mã `b70d1a7`. [Điều kiện duyệt](https://github.com/nguyenvanhoang0/Lilikan/pull/155#issuecomment-7625992324)
-- **Kiểm** Ca 1–8 đỏ trên lớp chuyển tiếp cũ rồi xanh; ca 9–10 hồi quy. Biên dịch thường và rà ký hiệu đạt. Đủ bộ kiểm cục bộ trong AGENTS.md, gồm kiểm app. CI xem trên PR. Chạy thật Windows cho 32/112 chờ người kiểm. [Mã Win32 5, 32, 112, 206](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-)
-- **Còn mở** Duyệt PR. MHT-07, MHT-10 áp dụng cho lớp giả.
-- **Tiêu hao** 2 phiên; thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Ca 6 dùng bộ gọi mở tệp để giữ phạm vi một đường N1. TL cần chốt biên tiêm cho xóa ảnh và checkpoint SQLite, cùng ánh xạ khi khóa kéo dài, tên bị từ chối, mất ổ và ngân sách thật cho P-A16/P-A17. [Đặc tả và quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/149#issuecomment-7620554137)
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm Bảng ca và Bàn giao cũ để áp quyết định TL. Đối chiếu Đặc tả 17 §7.5, mục mã lỗi và đường công bố ảnh N1 để kiểm biên và ánh xạ.
+- **Đã xong** N1 kiểm lỗi quyền theo ngữ nghĩa hệ chạy thử và nhận `io.permission` qua một lượt đổi tên, trước khi công bố tên hash hay ghi hàng SQLite. Ca lớp giả vẫn kiểm mã Win32 thô 5. Ca 6 tạo đường dẫn 270 đơn vị UTF-16 từ gốc bản dựng và ca 10 rà ký hiệu của bản biên dịch thường toàn crate. [Bản sửa `120ed97`](https://github.com/nguyenvanhoang0/Lilikan/commit/120ed97)
+- **Kiểm** `cargo test --locked -p lilikan-core reports_permission_denied_at_asset_rename` đỏ với lịch cũ trên Linux (`io.unreadable`), xanh với lỗi quyền theo ngữ nghĩa. Ca 6 đỏ do tràn số với `TMPDIR` dài và xanh cùng đầu vào sau sửa. Bộ kiểm AGENTS.md đạt cục bộ. CI xem trên PR. [Mã Win32 5, 32, 112 và 206](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-)
+- **Còn mở** Người kiểm đối chiếu mã 32 và 112 trên Windows thật. Phiếu dọn ảnh nối lỗi tại `remove_file` sau khi kiểm tham chiếu và lượt giữ. Ca checkpoint dùng SQLite/WAL thật trên Windows. Phiếu mở/khôi phục kiểm mở kho thật. Gộp hai bộ trợ giúp trùng trong lượt dọn dẹp. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/155#issuecomment-7627139061)
+- **Tiêu hao** 3 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** PR TL trước P-A16/P-A17 cần chốt mã cho khóa chia sẻ kéo dài, tên bị từ chối, mất ổ và trần thời gian/số lượt theo thao tác. Áp dụng MHT-07/10/11. Chỉ tự thử lại khóa chia sẻ thoáng qua. Khi hết hạn, giữ thế hệ và độ phủ trước đó. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/155#issuecomment-7627139061)
