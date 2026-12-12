@@ -1,6 +1,6 @@
 # P-A19 · Xuất Chương ra Markdown
 
-- **Làn** A · **Bước** Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** P-T01, P-T03 (đã xong); **Mở khóa** P-B24 (lệnh xuất), P-A18 (ca xuất rồi nhập lại)
 
 ## Mục lục đọc
@@ -94,15 +94,15 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở thư mục đích do
 - [x] Đặt tên và đánh số tệp (ca 8–11, 15)
 - [x] Việc xuất: mốc, tiến độ, thử lại, hủy (ca 12–14, 16)
 - [x] Đáp án tính sẵn bằng Python độc lập (không dùng mã Rust để tạo đáp án)
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 16 ca của Bảng ca đều có bộ thử; đáp án do tập lệnh Python độc lập tính
-- [ ] Xuất Truyện mẫu ba Chương khớp từng byte với đáp án
-- [ ] Bộ đọc CommonMark (trong bộ thử Python) đọc lại ra đúng văn bản gốc ở ca 6
-- [ ] **Người kiểm:** mở một tệp xuất trên Windows bằng Notepad và một trình đọc Markdown, chữ Việt không vỡ dấu
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] 16 ca của Bảng ca đều có bộ thử; đáp án do tập lệnh Python độc lập tính
+- [x] Xuất Truyện mẫu ba Chương khớp từng byte với đáp án
+- [x] Bộ đọc CommonMark (trong bộ thử Python) đọc lại ra đúng văn bản gốc ở ca 6
+- [ ] **Người kiểm:** mở một tệp xuất trên Windows bằng Notepad và một trình đọc Markdown, chữ Việt không vỡ dấu (chờ người kiểm)
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem CI trên PR)
 
 ## Không làm
 
@@ -110,4 +110,14 @@ Lệnh Tauri và hộp chọn thư mục (P-B24); nhập Markdown và ca "xuất
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, 1/1 mục Rust. Đọc thêm Phạm vi, nghiệm thu, §6.4 về biên nhận, mục liên quan trong DDL, sổ chủ, danh mục, khung Bàn giao và mục tự duyệt để chốt cách lưu và kiểm.
+- **Đã xong** `61c0666` xuất Chương, Quyển hoặc Truyện theo mốc. Mỗi tệp công bố qua tên tạm, đối chiếu SHA-256 khi tiếp tục. Việc giữ cây nguồn đến khi xong, rồi bỏ bản sao.
+- **Kiểm** fmt, clippy, test (470 đạt, 3 bỏ qua sẵn), SQLite 2.286, hợp đồng 222, mọi `check_*.py`, pnpm check/lint/format:check đạt. 21 ca Rust phủ 16 ô, ba tệp khớp đáp án Python, CommonMark đọc đúng chữ. Ca Notepad và trình đọc Markdown trên Windows chờ người kiểm.
+- **Tự kiểm §4** Đã đọc quyết định trong phiếu và PR TL #160. Bản nền đỏ vì chưa có đường xuất; điểm ngắt và thứ tự được xác minh trên đường xuất mới. Sửa ở mốc chụp và biên công bố. Hành vi đã chốt có ca kiểm.
+- **Còn mở** CI xem trên PR. P-B24 nối adapter và P-A18 kiểm vòng nhập lại.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất: phiên không có số đo. Số phiên: 1.
+
+**Câu hỏi cho chủ dự án**
+
+- Danh sách N2 hiện lọc Lưu trữ; xuất đọc vị trí qua giao dịch `Vault::read` để cùng mốc với Doc. N2 có cần cung cấp hàm đọc chung cho nhánh này không?
+- Chương cũ thiếu Doc chính trả `notfound.object` trước khi ghi. Với khoảng trắng đầu/cuối đoạn, giữ byte trong tệp; trình đọc CommonMark có thể diễn giải phần thụt đầu dòng. Với dấu đậm/nghiêng liền nhau, dùng chú thích rỗng khi cần tách dấu phân cách. Đề nghị xác nhận cách xuất các trường hợp này.
