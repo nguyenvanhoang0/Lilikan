@@ -10,7 +10,7 @@ mod query;
 mod runner;
 
 pub use analyzer::{fold_accents, has_accents, keep_accents};
-pub use index::update_search_index;
+pub use index::{SearchIndex, update_search_index};
 pub use projectors::{
     SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
 };

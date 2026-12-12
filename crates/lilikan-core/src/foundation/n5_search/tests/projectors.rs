@@ -11,25 +11,31 @@ use crate::common::{
     id::{ContextId, OpId},
 };
 use crate::foundation::n5_search::{
-    SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
-    run_search_index,
+    SearchIndex, SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
+    run_search_index, search_status, update_search_index,
 };
 use crate::foundation::{
-    n1_vault::{core_events::CoreEvent, storage::DbFile},
+    n1_vault::{
+        core_events::CoreEvent,
+        storage::{DbFile, Vault},
+    },
     n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
 };
 
-use super::support::event_head;
+use super::super::index::{consumer_state, read_index_meta};
+use super::support::{block_database_write, event_head};
 use super::{BATCH_LIMIT, NOW, Workspace};
 
 struct Notes {
-    fail: bool,
-    visits: Arc<AtomicUsize>,
+    fail: AtomicBool,
+    visits: AtomicUsize,
 }
 
-impl SearchProjector for Notes {
+struct NoteProjector(Arc<Notes>);
+
+impl SearchProjector for NoteProjector {
     fn name(&self) -> &'static str {
         "fixture notes"
     }
@@ -62,8 +68,8 @@ impl SearchProjector for Notes {
         source: &Connection,
         target: SearchTarget,
     ) -> Result<Option<SearchProjection>, AppError> {
-        self.visits.fetch_add(1, Ordering::Relaxed);
-        if self.fail {
+        self.0.visits.fetch_add(1, Ordering::Relaxed);
+        if self.0.fail.load(Ordering::Relaxed) {
             return Err(AppError::new("internal.bug").with_detail("Fixture failed"));
         }
         let (seq, text) = source.query_row(
@@ -87,15 +93,15 @@ impl SearchProjector for Notes {
 #[test]
 fn registered_enabled_module_projects_each_target_once() {
     let workspace = Workspace::new();
-    workspace.update();
+    let (index, notes) = notes_index(&workspace, false);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
     set_level(&workspace, ModuleLevel::Basic);
     let target = Uuid::new_v4();
     seed_note(&workspace, target, "hồ sơ cũ");
     seed_note(&workspace, target, "hồ sơ mới");
-    let (registry, visits) = notes_registry(false);
-    run(&workspace, &registry).unwrap();
+    run(&index).unwrap();
     assert_eq!(stored_notes(&workspace, target), 1);
-    assert_eq!(visits.load(Ordering::Relaxed), 1);
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
     assert_eq!(workspace.query("hồ sơ mới")[0].source_id, target);
     assert!(workspace.query("hồ sơ cũ").is_empty());
 }
@@ -104,12 +110,12 @@ fn registered_enabled_module_projects_each_target_once() {
 #[test]
 fn registered_disabled_module_is_indexed_but_hidden() {
     let workspace = Workspace::new();
-    workspace.update();
+    let (index, _) = notes_index(&workspace, false);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
     set_level(&workspace, ModuleLevel::Off);
     let target = Uuid::new_v4();
     seed_note(&workspace, target, "hồ sơ cất");
-    let (registry, _) = notes_registry(false);
-    run(&workspace, &registry).unwrap();
+    run(&index).unwrap();
     assert_eq!(stored_notes(&workspace, target), 1);
     assert!(workspace.query("hồ sơ cất").is_empty());
     set_level(&workspace, ModuleLevel::Basic);
@@ -120,7 +126,8 @@ fn registered_disabled_module_is_indexed_but_hidden() {
 #[test]
 fn unknown_event_is_consumed_without_a_projection() {
     let workspace = Workspace::new();
-    workspace.update();
+    let (index, notes) = notes_index(&workspace, false);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
     workspace
         .vault()
         .write(DbFile::Workspace, |tx| {
@@ -131,9 +138,8 @@ fn unknown_event_is_consumed_without_a_projection() {
             Ok(())
         })
         .unwrap();
-    let (registry, visits) = notes_registry(false);
-    run(&workspace, &registry).unwrap();
-    assert_eq!(visits.load(Ordering::Relaxed), 0);
+    run(&index).unwrap();
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 0);
     assert_eq!(workspace.cursor(), event_head(workspace.vault()));
 }
 
@@ -141,14 +147,14 @@ fn unknown_event_is_consumed_without_a_projection() {
 #[test]
 fn failing_projector_leaves_batch_pending_and_index_intact() {
     let workspace = Workspace::new();
-    workspace.update();
+    let (index, notes) = notes_index(&workspace, true);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
     let editor = workspace.editor();
     let doc = workspace.create_doc(&editor, "Đoạn trong cùng lô");
     let note = Uuid::new_v4();
     seed_note(&workspace, note, "hồ sơ không ghi");
     let seq = workspace.cursor();
-    let (registry, _) = notes_registry(true);
-    let result = run(&workspace, &registry);
+    let result = run(&index);
     assert_eq!(workspace.cursor(), seq);
     assert!(workspace.query("Đoạn trong cùng lô").is_empty());
     let pending = workspace
@@ -164,32 +170,193 @@ fn failing_projector_leaves_batch_pending_and_index_intact() {
     assert!(error.detail.unwrap().contains("fixture notes"));
     assert_eq!(stored_notes(&workspace, note), 0);
 
-    let (working, _) = notes_registry(false);
-    run(&workspace, &working).unwrap();
+    notes.fail.store(false, Ordering::Relaxed);
+    run(&index).unwrap();
     assert_eq!(workspace.cursor(), event_head(workspace.vault()));
     assert_eq!(stored_notes(&workspace, note), 1);
 }
 
-fn notes_registry(fail: bool) -> (SearchProjectors, Arc<AtomicUsize>) {
-    let visits = Arc::new(AtomicUsize::new(0));
-    let mut registry = SearchProjectors::default();
-    registry
-        .register(Notes {
-            fail,
-            visits: Arc::clone(&visits),
-        })
-        .unwrap();
-    (registry, visits)
+// Nghiệm thu P-C11 B2: Index mới chiếu sự kiện đã có trước lần dựng đầu.
+#[test]
+fn review_round_one_projects_pending_event_on_first_build() {
+    assert_rebuild_projects_pending_event(false);
 }
 
-fn run(workspace: &Workspace, registry: &SearchProjectors) -> Result<(), AppError> {
-    run_search_index(
-        workspace.vault(),
-        registry,
-        BATCH_LIMIT,
-        NOW,
-        &AtomicBool::new(false),
+// Nghiệm thu P-C11 B2: Index sai ID vẫn chiếu sự kiện còn chờ.
+#[test]
+fn review_round_one_projects_pending_event_on_foreign_index() {
+    assert_rebuild_projects_pending_event(true);
+}
+
+// Nghiệm thu P-C11 B2: Lỗi bộ chiếu giữ nguyên sự kiện khi dựng Index mới.
+#[test]
+fn review_round_one_keeps_failed_event_pending_on_first_build() {
+    assert_failed_rebuild_leaves_event_pending(false);
+}
+
+// Nghiệm thu P-C11 B2: Lỗi bộ chiếu giữ nguyên sự kiện khi Index sai ID.
+#[test]
+fn review_round_one_keeps_failed_event_pending_on_foreign_index() {
+    assert_failed_rebuild_leaves_event_pending(true);
+}
+
+// Nghiệm thu P-C11 B2: Sổ thiếu bộ chiếu đã chốt không có quyền dịch con trỏ chung.
+#[test]
+fn review_round_one_rejects_a_different_registry_for_the_same_vault() {
+    let workspace = Workspace::new();
+    let (index, notes) = notes_index(&workspace, false);
+    set_level(&workspace, ModuleLevel::Off);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
+    let before = workspace.cursor();
+    let target = Uuid::new_v4();
+    seed_note(&workspace, target, "hồ sơ của đúng sổ");
+    let reopened = Vault::open(workspace.directory.join(".")).unwrap();
+    let wrong = SearchIndex::bind(&reopened, SearchProjectors::default())
+        .and_then(|wrong| update_search_index(&wrong, BATCH_LIMIT, NOW));
+    assert_eq!(workspace.cursor(), before);
+    assert_eq!(wrong.unwrap_err().code, "conflict.state");
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
+    assert_eq!(stored_notes(&workspace, target), 1);
+    assert_eq!(workspace.cursor(), event_head(workspace.vault()));
+    assert!(workspace.query("hồ sơ của đúng sổ").is_empty());
+    set_level(&workspace, ModuleLevel::Basic);
+    assert_eq!(workspace.query("hồ sơ của đúng sổ")[0].source_id, target);
+}
+
+// Nghiệm thu P-C11 B2 kề bên: Dựng do cắt sự kiện chỉ xác nhận mốc snapshot.
+#[test]
+fn rebuild_after_pruning_leaves_events_after_the_snapshot_pending() {
+    let workspace = Workspace::new();
+    set_level(&workspace, ModuleLevel::Basic);
+    let (index, notes) = notes_index(&workspace, false);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
+    let vault = workspace.vault();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO core_events (event_kind, committed_utc_ms) VALUES ('xyz.changed', ?1)",
+                [NOW - 1],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let target = Uuid::new_v4();
+    seed_note(&workspace, target, "ghi chú trong mốc đọc");
+    let keep_ms: i64 = env!("LILIKAN_EVENT_RETENTION_MS").parse().unwrap();
+    assert_eq!(vault.prune_core_events(NOW + keep_ms).unwrap(), 1);
+    let before = event_head(vault);
+    let (result, after) = block_database_write(
+        &workspace,
+        DbFile::Index,
+        || update_search_index(&index, BATCH_LIMIT, NOW),
+        |_| {
+            seed_note(&workspace, target, "ghi chú đến sau mốc đọc");
+            event_head(vault)
+        },
+    );
+    result.unwrap();
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
+    assert_eq!(workspace.cursor(), before);
+    assert_eq!(after, before + 1);
+    assert!(search_status(vault).unwrap().updating);
+    assert_eq!(workspace.query("ghi chú trong mốc đọc").len(), 1);
+    assert!(workspace.query("ghi chú đến sau mốc đọc").is_empty());
+    run(&index).unwrap();
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 2);
+    assert_eq!(workspace.cursor(), after);
+    assert_eq!(workspace.query("ghi chú đến sau mốc đọc").len(), 1);
+}
+
+fn assert_rebuild_projects_pending_event(foreign: bool) {
+    let workspace = Workspace::new();
+    set_level(&workspace, ModuleLevel::Basic);
+    let (index, notes) = notes_index(&workspace, false);
+    let target = seed_pending_rebuild(&workspace, &index, foreign);
+    let head = event_head(workspace.vault());
+    run(&index).unwrap();
+    assert_eq!(stored_notes(&workspace, target), 1);
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
+    assert_eq!(workspace.query("hồ sơ cần chiếu")[0].source_id, target);
+    assert_eq!(workspace.cursor(), head);
+}
+
+fn assert_failed_rebuild_leaves_event_pending(foreign: bool) {
+    let workspace = Workspace::new();
+    set_level(&workspace, ModuleLevel::Basic);
+    let (index, notes) = notes_index(&workspace, true);
+    let target = seed_pending_rebuild(&workspace, &index, foreign);
+    let vault = workspace.vault();
+    let state_before = vault.read(DbFile::Workspace, consumer_state).unwrap();
+    let meta_before = vault.read(DbFile::Index, read_index_meta).unwrap();
+    let head = event_head(vault);
+    let result = run(&index);
+
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "internal.bug");
+    assert!(error.detail.unwrap().contains("fixture notes"));
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
+    assert_eq!(stored_notes(&workspace, target), 0);
+    assert_eq!(
+        vault.read(DbFile::Workspace, consumer_state).unwrap(),
+        state_before
+    );
+    assert!(vault.read(DbFile::Index, read_index_meta).unwrap() == meta_before);
+    assert!(search_status(vault).unwrap().updating);
+    vault
+        .read(DbFile::Workspace, |tx| {
+            let id: [u8; 16] = tx.query_row(
+                "SELECT object_id FROM core_events WHERE seq = ?1 AND event_kind = 'note.saved'",
+                [head],
+                |row| row.get(0),
+            )?;
+            assert_eq!(Uuid::from_bytes(id), target);
+            Ok(())
+        })
+        .unwrap();
+    notes.fail.store(false, Ordering::Relaxed);
+    run(&index).unwrap();
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 2);
+    assert_eq!(stored_notes(&workspace, target), 1);
+    assert_eq!(workspace.cursor(), head);
+}
+
+fn seed_pending_rebuild(workspace: &Workspace, index: &SearchIndex, foreign: bool) -> Uuid {
+    if foreign {
+        update_search_index(index, BATCH_LIMIT, NOW).unwrap();
+        workspace
+            .vault()
+            .write(DbFile::Index, |tx| {
+                tx.execute(
+                    "UPDATE search_meta SET vault_id = ?1",
+                    [Uuid::new_v4().into_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+    let target = Uuid::new_v4();
+    seed_note(workspace, target, "hồ sơ cần chiếu");
+    target
+}
+
+fn notes_index(workspace: &Workspace, fail: bool) -> (SearchIndex, Arc<Notes>) {
+    let notes = Arc::new(Notes {
+        fail: AtomicBool::new(fail),
+        visits: AtomicUsize::new(0),
+    });
+    let mut registry = SearchProjectors::default();
+    registry
+        .register(NoteProjector(Arc::clone(&notes)))
+        .unwrap();
+    (
+        SearchIndex::bind(workspace.vault(), registry).unwrap(),
+        notes,
     )
+}
+
+fn run(index: &SearchIndex) -> Result<(), AppError> {
+    run_search_index(index, BATCH_LIMIT, NOW, &AtomicBool::new(false))
 }
 
 fn seed_note(workspace: &Workspace, target: Uuid, text: &str) {

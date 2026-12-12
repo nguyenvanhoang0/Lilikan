@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, Transaction, params, types::Type};
 use uuid::Uuid;
 
 use crate::common::{error::AppError, id::ContextId};
@@ -68,9 +68,15 @@ pub trait SearchProjector: Send + Sync {
     ) -> Result<Option<SearchProjection>, AppError>;
 }
 
-/// Sổ bộ chiếu dành cho các lượt cập nhật tăng dần. Mặc định có bộ chiếu Doc của N5.
+/// Sổ dùng để chiếu các sự kiện còn chờ. Mặc định có bộ chiếu Doc của N5.
 pub struct SearchProjectors {
     registered: Vec<Box<dyn SearchProjector>>,
+}
+
+pub(super) struct ProjectionUpdate<'a> {
+    projector: &'a dyn SearchProjector,
+    target: SearchTarget,
+    projection: Option<SearchProjection>,
 }
 
 impl Default for SearchProjectors {
@@ -104,25 +110,7 @@ impl SearchProjectors {
         events: &[CoreEvent],
         meta: &IndexMeta,
     ) -> Result<(), AppError> {
-        let mut updates = Vec::new();
-        for projector in &self.registered {
-            let mut targets = BTreeSet::new();
-            for event in events
-                .iter()
-                .filter(|event| projector.event_kinds().contains(&event.event_kind.as_str()))
-            {
-                let affected = projector
-                    .targets(source, event)
-                    .map_err(|error| projector_error(projector.as_ref(), error))?;
-                targets.extend(affected);
-            }
-            for target in targets {
-                let result = projector
-                    .project(source, target)
-                    .map_err(|error| projector_error(projector.as_ref(), error))?;
-                updates.push((projector.as_ref(), target, result));
-            }
-        }
+        let updates = project_events(source, self.registered.iter().map(Box::as_ref), events)?;
         if updates.is_empty() {
             return Ok(());
         }
@@ -135,15 +123,112 @@ impl SearchProjectors {
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
-            for (projector, target, result) in updates {
-                remove_projection(index, projector, target)?;
-                if let Some(result) = result {
-                    insert_projection(index, projector, target, meta.generation, result)?;
-                }
-            }
-            Ok(())
+            write_updates(index, meta.generation, updates)
         })
     }
+
+    pub(super) fn project_pending_modules(
+        &self,
+        source: &Connection,
+        after: i64,
+        head: i64,
+    ) -> Result<Vec<ProjectionUpdate<'_>>, AppError> {
+        // Đường dựng quét toàn bộ Doc. Các bộ chiếu khác xử lý phần sự kiện còn chờ
+        // trong chính snapshot sẽ dùng để xác nhận, kể cả khi chưa có dòng bên nhận.
+        let modules: Vec<_> = self
+            .registered
+            .iter()
+            .map(Box::as_ref)
+            .filter(|projector| projector.source_part() != DOC_PART)
+            .collect();
+        if modules.is_empty() || after == head {
+            return Ok(Vec::new());
+        }
+        let mut query = source.prepare(
+            "SELECT seq, event_kind, scope_id, context_id, object_id, object_kind, payload,
+                    committed_utc_ms
+             FROM core_events WHERE seq > ?1 AND seq <= ?2 ORDER BY seq",
+        )?;
+        let mut rows = query.query(params![after, head])?;
+        let mut events = Vec::new();
+        while let Some(row) = rows.next()? {
+            let event_kind: String = row.get(1)?;
+            if !modules
+                .iter()
+                .any(|projector| projector.event_kinds().contains(&event_kind.as_str()))
+            {
+                continue;
+            }
+            let payload = row
+                .get::<_, Option<String>>(6)?
+                .map(|text| serde_json::from_str(&text))
+                .transpose()
+                .map_err(|error| {
+                    rusqlite::Error::FromSqlConversionFailure(6, Type::Text, Box::new(error))
+                })?;
+            events.push(CoreEvent {
+                seq: row.get(0)?,
+                event_kind,
+                scope_id: row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
+                context_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
+                object_id: row.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
+                object_kind: row.get(5)?,
+                payload,
+                committed_utc_ms: row.get(7)?,
+            });
+        }
+        project_events(source, modules.into_iter(), &events)
+    }
+}
+
+fn project_events<'a>(
+    source: &Connection,
+    projectors: impl Iterator<Item = &'a dyn SearchProjector>,
+    events: &[CoreEvent],
+) -> Result<Vec<ProjectionUpdate<'a>>, AppError> {
+    let mut updates = Vec::new();
+    for projector in projectors {
+        let mut targets = BTreeSet::new();
+        for event in events
+            .iter()
+            .filter(|event| projector.event_kinds().contains(&event.event_kind.as_str()))
+        {
+            let affected = projector
+                .targets(source, event)
+                .map_err(|error| projector_error(projector, error))?;
+            targets.extend(affected);
+        }
+        for target in targets {
+            let projection = projector
+                .project(source, target)
+                .map_err(|error| projector_error(projector, error))?;
+            updates.push(ProjectionUpdate {
+                projector,
+                target,
+                projection,
+            });
+        }
+    }
+    Ok(updates)
+}
+
+pub(super) fn write_updates(
+    index: &Transaction<'_>,
+    generation: i64,
+    updates: Vec<ProjectionUpdate<'_>>,
+) -> Result<(), AppError> {
+    for ProjectionUpdate {
+        projector,
+        target,
+        projection,
+    } in updates
+    {
+        remove_projection(index, projector, target)?;
+        if let Some(projection) = projection {
+            insert_projection(index, projector, target, generation, projection)?;
+        }
+    }
+    Ok(())
 }
 
 fn projector_error(projector: &dyn SearchProjector, error: AppError) -> AppError {

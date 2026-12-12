@@ -5,16 +5,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C11`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C11`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | N1 · Nhiều bản sao dữ liệu | 624–667 | 2.398 |
 | 3 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–240 | 836 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–289 | 1.013 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–249 | 1.016 |
-| 6 | `crates/lilikan-core/src/foundation/n5_search/mod.rs` | toàn tệp | 1–23 | 62 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/mod.rs` | toàn tệp | 1–23 | 63 |
 
 Ngoài bảng: `crates/lilikan-core/src/foundation/n5_search/tests.rs` (chỉ đọc **tên** các ca đã có để không viết trùng) và `docs/phat-trien/sqlite/danh_muc_ma.toml` mục sự kiện nền (tên sự kiện nguồn: `doc.created`, `doc.saved`, `doc.main_changed`, `object.restored`).
 
@@ -24,7 +24,7 @@ Sau một lần ghi bền, chỉ mục FTS5 tự bắt kịp mà **không giữ 
 
 ## Bất biến
 
-**Thuật ngữ.** *Thế hệ* = số nguyên tăng trong `search_meta` mỗi lần dựng lại chỉ mục (đã có). *Bộ chiếu* = hàm biến sự kiện nguồn thành các dòng chỉ mục của một loại đích. *Đầu sự kiện* = `seq` lớn nhất của `core_events`.
+**Thuật ngữ.** *Thế hệ* = số nguyên tăng trong `search_meta` mỗi lần dựng lại chỉ mục (đã có). *Bộ chiếu* = hàm biến sự kiện nguồn thành các dòng chỉ mục của một loại đích. *Đầu sự kiện* = `seq` cao nhất đã cấp cho `core_events`, lưu trong `sqlite_sequence` kể cả khi dòng sự kiện đã bị cắt.
 
 1. **Không giữ hàng ghi.** Tính chỉ mục ngoài giao dịch ghi Workspace; giao dịch Workspace chỉ dùng ngắn để xác nhận và tiến con trỏ (06/12, P-C04). Ví dụ: Index đang bị chặn ghi 5 giây → `ed_doc_save` vẫn commit trong hạn lưu (ca đã có `review_c04_b1`, giữ nguyên xanh).
 2. **Con trỏ chỉ tiến sau khi Index commit.** Ví dụ: ngắt giữa ghi Index và tiến con trỏ → mở lại xử lý lại đúng lô đó, mỗi đoạn có đúng một mục chỉ mục.
@@ -47,20 +47,24 @@ Sau một lần ghi bền, chỉ mục FTS5 tự bắt kịp mà **không giữ 
 | 6 | Đổi bản chính từ tip 12 sang tip 20 | Ngắt sau commit Workspace, trước Index | Mở tip 20; kết quả tìm của tip 12 không hiện như bản chính; Index bắt kịp 20 |
 | 7 | 250 sự kiện, lô 100 | không ngắt | 3 lô; `updating` true cho tới lô cuối rồi false |
 | 8 | Như 7 | Hủy sau lô 1 | `op.cancelled`; con trỏ 100; chạy lại tiếp từ 100 |
+| 8a | A và B cập nhật cùng kho, lô 1 sự kiện | Hủy B trong lúc B chờ A giữ khóa N5 | A xác nhận 2; B trả `op.cancelled`; con trỏ ở 2 và sự kiện 3 còn chờ nếu có |
 | 9 | Bộ chiếu giả đăng ký `note.saved` | không ngắt | 1 mục `search_sources` của loại giả; tìm thấy qua `search_query` khi mô-đun bật |
+| 9a | `note.saved` còn chờ, Wiki bật | Index mới hoặc sai ID | Bộ chiếu chạy đúng một lần, tìm thấy ghi chú và xác nhận sau commit Index |
+| 9b | Đã chốt sổ Doc và Wiki, `note.saved` còn chờ | Lượt khác thử chốt sổ chỉ có Doc | Lượt khác nhận `conflict.state`; sổ đã chốt chiếu một lần rồi xác nhận, kể cả khi Wiki tắt hiển thị |
 | 10 | Như 9, mô-đun tắt | không ngắt | Mục vẫn có ở `search_sources`; không hiện trong kết quả |
 | 11 | Sự kiện `xyz.changed` không bộ chiếu | không ngắt | Con trỏ tiến qua; không lỗi |
 | 12 | Bộ chiếu giả trả lỗi | không ngắt | `internal.bug` nêu tên bộ chiếu; con trỏ không tiến; sự kiện còn nguyên |
+| 12a | Sự kiện bộ chiếu lỗi, con trỏ chưa qua | Index mới hoặc sai ID | Trả `internal.bug` kèm tên, giữ Index và con trỏ để thử lại |
 | 13 | Index mang ID kho khác | mở lại | Dựng lại từ Workspace; `updating` true tới khi xong (ca đã có `waits_for_permanent_vault_id_and_rebuilds_foreign_index`, giữ xanh) |
 | 14 | Tiến trình B cố chạy cập nhật khi A giữ kho | lúc bắt đầu | B nhận `vault.locked`; A không bị ảnh hưởng |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` (mã mới ở tệp riêng cho bộ chạy nền và sổ bộ chiếu; sửa `index.rs` chỉ để gọi sổ bộ chiếu thay cho khối `match` theo `event_kind` hiện có) và bộ thử của nó; export trong `mod.rs`. Không chạm `src-tauri/` (lên lịch cho bộ chạy nền là việc của phiếu adapter; xem Không làm), `app/`, migration, `n1_vault/`.
+`crates/lilikan-core/src/foundation/n5_search/` và bộ thử của nó; export trong `mod.rs`. `index.rs` dùng sổ bộ chiếu thay khối `match` theo `event_kind`, chốt sổ theo kho, kiểm hủy sau khi lấy khóa và chiếu sự kiện mô-đun còn chờ khi dựng Index. Không chạm `src-tauri/` (lên lịch cho bộ chạy nền là việc của phiếu adapter; xem Không làm), `app/`, migration, `n1_vault/`.
 
 ## Hợp đồng
 
-Không đổi hợp đồng IPC, mã lỗi, tham số. API Rust công khai mới: bộ chạy nền (nhận số sự kiện mỗi lô từ bên gọi), sổ bộ chiếu; chữ ký ghi vào Bàn giao cho P-C12, P-C13 và phiếu adapter.
+Không đổi hợp đồng IPC, mã lỗi, tham số. API Rust chốt sổ trước lần cập nhật đầu, rồi dùng cùng đối tượng cho cả lô đơn và bộ chạy nền. Đối tượng được giữ suốt lượt mở N5 của kho. Chữ ký ghi vào Bàn giao cho P-C12, P-C13 và phiếu adapter.
 
 ## Dữ liệu
 
@@ -82,7 +86,7 @@ Không migration (bảng `event_consumers`, `search_meta`, `search_sources`, `se
 
 ## Nghiệm thu
 
-- [x] 14 ca đều có bộ thử, đỏ trước khi sửa (ca 13 và `review_c04_b1` giữ xanh)
+- [x] 14 ca ban đầu đều có bộ thử. Bảy ca 3, 6–10 và 12 đỏ trước khi sửa. Bảy ca 1, 2, 4, 5, 11, 13 và 14 là hồi quy xanh. `review_c04_b1` giữ xanh.
 - [x] Các ca N5 đang có không đổi kết quả
 - [x] `cargo test -p lilikan-core` chạy 20 lượt liền không đỏ ở ca mới (chạy song song)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
@@ -93,12 +97,9 @@ Lên lịch hoặc đánh thức bộ chạy nền trong app, lệnh `search_sta
 
 ## Bàn giao
 
-- **Đã đọc** 5/5 mục tiếp tục, 6/6 mục phiếu và 1/1 mục Rust. Đã đọc 12/12 mục bắt đầu ở phiên kế hoạch. Ngoài mục lục: xác nhận trên PR, `duyet-pr.md` §1–6 và hạng Cơ chế, DDL và các đoạn N1/N4 về con trỏ, khóa, khôi phục để dựng ca thử.
-- **Đã xong** N5 gộp đích từ snapshot Workspace, kiểm thế hệ trong giao dịch Index rồi mới xác nhận. Bộ chạy bắt kịp theo từng lô. Truy vấn Doc kiểm revision của tip bản chính. Mọi thay đổi triển khai nằm trong N5.
-- **API Rust** `run_search_index(&Vault, &SearchProjectors, NonZeroU32, UtcMs, &AtomicBool) -> Result<(), AppError>`. Sổ mặc định có Doc. Thêm nguồn bằng `SearchProjectors::register(&mut self, impl SearchProjector + 'static) -> Result<(), AppError>`. Trait ánh xạ sự kiện thành `SearchTarget`, rồi đọc `Option<SearchProjection>` từ cùng snapshot.
-- **Điều kiện duyệt** Đã xác nhận biên 2, 4–6, gồm truy vấn ca 6 trước và sau bắt kịp. Fixture ca 3 giữ nguyên meta, FTS và con trỏ. Bộ chạy qua 100/200/250, hủy và tiếp từ 100, kiểm `sqlite_sequence` sau cắt và trạng thái `paused`. Ca 9–12 dùng danh tính Wiki và chèn mã giả bằng SQL thử.
-- **Kiểm** 7 ca đỏ trên mã cũ, 7 hồi quy xanh. Bộ Rust, SQLite, hợp đồng, `tools/check_*.py`, frontend và 20 lượt lõi song song đạt tại máy làm việc. CI theo dõi trên PR.
-- **Còn mở** P-C12, P-C13 và phiếu adapter. Nguồn đăng ký hiện chiếu tăng dần sau lần dựng đầu.
-- **Tiêu hao** Hai phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
-
-**Câu hỏi cho chủ dự án:** P-C13 có cần chặn thế hệ cũ trong giao dịch dựng lại và dựng nguồn mô-đun đã đăng ký không? Ca 3 dùng đường tăng dần. 17 §6.2 mô tả FTS5 `contentless_delete=1`, còn DDL v0 có cột thân văn bản đọc được. Việc đổi dạng bảng thuộc phiếu nào?
+- **Đã đọc** 6/6 mục bước sửa góp ý + 6/6 mục phiếu. Đọc thêm các mục Bất biến, Bảng ca, Phạm vi và Hợp đồng của phiếu, quy tắc ca nhiễu trong `duyet-pr.md` §7, các đoạn về snapshot và khóa của N1, sổ bộ chiếu, bộ chạy và fixture để tái hiện đúng biên.
+- **Đã xong** B1 kiểm hủy sau khi lấy khóa của kho, trước lô mới. B2 chiếu sự kiện mô-đun còn chờ trong snapshot dựng Index và xác nhận sau commit. Lỗi bộ chiếu giữ nguyên Index và con trỏ. Sổ thứ hai nhận `conflict.state`. Đã sửa định nghĩa đầu sự kiện, Bảng ca, phạm vi và cách ghi ca đỏ/hồi quy.
+- **API Rust** `SearchIndex::bind(&Vault, SearchProjectors) -> Result<SearchIndex, AppError>`. Adapter giữ đối tượng đã chốt đến lúc đóng kho. `update_search_index(&SearchIndex, NonZeroU32, UtcMs)` và `run_search_index(&SearchIndex, NonZeroU32, UtcMs, &AtomicBool)` dùng chung sổ và trả `Result<(), AppError>`.
+- **Kiểm** `cargo test -p lilikan-core review_round_one -- --test-threads=6` đỏ 6/6 trước sửa, xanh 6/6 sau sửa. Ca kề bên kiểm hủy lúc lô A bắt kịp, sự kiện đến sau snapshot dựng và thử lại sau lỗi bộ chiếu. Bộ Rust toàn kho, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh frontend đạt. CI theo dõi trên PR.
+- **Còn mở** Theo TL, P-C13 phụ trách dựng toàn bộ nguồn kể cả sự kiện đã cắt và kiểm thế hệ trước công bố tệp tạm. Phiếu N5 riêng phụ trách `contentless_delete=1` và đọc đoạn trích từ nguồn.
+- **Tiêu hao** Ba phiên, gồm phiên kế hoạch, triển khai và sửa vòng 1. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.

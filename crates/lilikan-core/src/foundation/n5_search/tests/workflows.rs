@@ -18,7 +18,9 @@ use crate::foundation::n4_versions::{
 
 use super::support::{assert_segments, block_database_write, event_head, index_snapshot};
 use super::{BATCH_LIMIT, NOW, PANE, Workspace, save};
-use crate::foundation::n5_search::{search_status, update_search_index};
+use crate::foundation::n5_search::{
+    SearchIndex, SearchProjectors, search_status, update_search_index,
+};
 
 const CHILD_DIR: &str = "LILIKAN_C11_TEST_DIRECTORY";
 const SOURCE: &str = "LILIKAN_C11_TEST_SOURCE";
@@ -69,8 +71,9 @@ fn three_saves_project_the_doc_once() {
 fn replays_after_index_commit_before_acknowledgement() {
     if let Some(directory) = child_directory() {
         let vault = Vault::open(directory).unwrap();
+        let search = SearchIndex::bind(&vault, SearchProjectors::default()).unwrap();
         let (result, visits) = with_breakpoints(&[(AFTER_INDEX_COMMIT, NonZeroUsize::MIN)], || {
-            update_search_index(&vault, BATCH_LIMIT, NOW)
+            update_search_index(&search, BATCH_LIMIT, NOW)
         })
         .unwrap();
         assert_eq!(visits[AFTER_INDEX_COMMIT], 1);
@@ -126,7 +129,7 @@ fn stale_generation_cannot_write_or_acknowledge() {
     let (result, published) = block_database_write(
         &workspace,
         DbFile::Index,
-        || update_search_index(vault, BATCH_LIMIT, NOW),
+        || update_search_index(workspace.search(), BATCH_LIMIT, NOW),
         |tx| {
             tx.execute_batch(
                 "UPDATE search_meta SET generation = 42, built_utc_ms = built_utc_ms + 1;
@@ -169,7 +172,7 @@ fn acknowledgement_leaves_newer_work_pending() {
     let (result, next) = block_database_write(
         &workspace,
         DbFile::Workspace,
-        || update_search_index(vault, BATCH_LIMIT, NOW),
+        || update_search_index(workspace.search(), BATCH_LIMIT, NOW),
         |tx| {
             assert_eq!(workspace.cursor(), initial_seq);
             assert_segments(vault, target, revision);
@@ -312,8 +315,9 @@ fn hides_previous_main_tip_immediately_after_reopen() {
 #[test]
 fn second_process_cannot_update_the_owned_vault() {
     if let Some(directory) = child_directory() {
-        let opened =
-            Vault::open(directory).and_then(|vault| update_search_index(&vault, BATCH_LIMIT, NOW));
+        let opened = Vault::open(directory)
+            .and_then(|vault| SearchIndex::bind(&vault, SearchProjectors::default()))
+            .and_then(|search| update_search_index(&search, BATCH_LIMIT, NOW));
         assert_eq!(opened.unwrap_err().code, "vault.locked");
         return;
     }
@@ -368,7 +372,7 @@ fn child_command(name: &str, directory: &Path) -> Command {
 }
 
 fn interrupt_child(workspace: &mut Workspace, name: &str, source: Option<Uuid>) {
-    drop(workspace.vault.take());
+    workspace.close();
     let mut child = child_command(name, &workspace.directory);
     if let Some(source) = source {
         child.env(SOURCE, source.to_string());

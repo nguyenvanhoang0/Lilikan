@@ -1,17 +1,19 @@
 use std::cell::RefCell;
 use std::num::NonZeroU32;
 use std::sync::{
-    Arc, Mutex,
+    Arc, Mutex, TryLockError,
     atomic::{AtomicBool, Ordering},
+    mpsc,
 };
+use std::thread;
 
 use rusqlite::params;
 
 use crate::foundation::n1_vault::storage::{DbFile, Vault};
-use crate::foundation::n5_search::{SearchProjectors, run_search_index, search_status};
+use crate::foundation::n5_search::{run_search_index, search_status};
 
 use super::support::{block_database_write, event_head};
-use super::{NOW, Workspace, save};
+use super::{NOW, WAIT, Workspace, save};
 
 const LIMIT: NonZeroU32 = NonZeroU32::new(100).unwrap();
 const EVENT_COUNT: i64 = 250;
@@ -22,6 +24,7 @@ type Observer = Box<dyn FnMut()>;
 
 thread_local! {
     static BATCH_OBSERVER: RefCell<Option<Observer>> = RefCell::new(None);
+    static BATCH_WAIT: RefCell<Option<mpsc::Sender<()>>> = const { RefCell::new(None) };
 }
 
 pub(in crate::foundation::n5_search) fn observe_batch() {
@@ -30,6 +33,13 @@ pub(in crate::foundation::n5_search) fn observe_batch() {
             observer();
         }
     });
+}
+
+pub(in crate::foundation::n5_search) fn observe_batch_wait(lock: &Mutex<()>) {
+    if let Some(queued) = BATCH_WAIT.with(|wait| wait.borrow_mut().take()) {
+        assert!(matches!(lock.try_lock(), Err(TryLockError::WouldBlock)));
+        queued.send(()).unwrap();
+    }
 }
 
 // Ca 7 · Đỏ trên mã cũ: gọi một lượt chỉ xử lý tới con trỏ 100.
@@ -51,14 +61,7 @@ fn drains_three_batches_while_an_editor_saves() {
     // Ca kề bên · Đã nghỉ, bên gọi có thể chạy lượt mới khi có sự kiện.
     push_unknown_events(workspace.vault(), 1);
     assert!(search_status(workspace.vault()).unwrap().updating);
-    run_search_index(
-        workspace.vault(),
-        &SearchProjectors::default(),
-        LIMIT,
-        NOW,
-        &cancel,
-    )
-    .unwrap();
+    run_search_index(workspace.search(), LIMIT, NOW, &cancel).unwrap();
     assert_eq!(workspace.cursor(), EVENT_COUNT + 1);
     assert!(!search_status(workspace.vault()).unwrap().updating);
 }
@@ -77,16 +80,68 @@ fn cancels_at_first_batch_boundary_and_resumes_from_its_cursor() {
     cancel.store(false, Ordering::Relaxed);
     observations.lock().unwrap().clear();
     install_observer(&workspace, &observations, &cancel, false);
-    let result = run_search_index(
-        workspace.vault(),
-        &SearchProjectors::default(),
-        LIMIT,
-        NOW,
-        &cancel,
-    );
+    let result = run_search_index(workspace.search(), LIMIT, NOW, &cancel);
     BATCH_OBSERVER.with(|observer| observer.borrow_mut().take());
     result.unwrap();
     assert_eq!(*observations.lock().unwrap(), [(200, true), (250, false)]);
+}
+
+// Nghiệm thu P-C11 B1: Hủy sau khi B đã chạm khóa N5 do A giữ.
+#[test]
+fn review_round_one_cancelled_waiter_does_not_start_another_batch() {
+    assert_cancelled_waiter_keeps_cursor(&SAVED_WHILE_BLOCKED);
+}
+
+// Nghiệm thu P-C11 B1 kề bên: Cờ hủy vẫn có hiệu lực nếu A đã xử lý hết việc.
+#[test]
+fn cancelled_waiter_stops_when_the_other_batch_catches_up() {
+    assert_cancelled_waiter_keeps_cursor(&SAVED_WHILE_BLOCKED[..1]);
+}
+
+fn assert_cancelled_waiter_keeps_cursor(texts: &[&str]) {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo");
+    workspace.update();
+    let before = workspace.cursor();
+    for text in texts {
+        save(&editor, target, text);
+    }
+    let vault = workspace.vault();
+    let head = event_head(vault);
+    let cancel = AtomicBool::new(false);
+    let limit = NonZeroU32::MIN;
+    let search = workspace.search();
+    thread::scope(|scope| {
+        let (result, waiter) = block_database_write(
+            &workspace,
+            DbFile::Index,
+            || super::super::update_search_index(search, limit, NOW),
+            |_| {
+                let (signal, queued) = mpsc::channel();
+                let cancel = &cancel;
+                let waiter = scope.spawn(move || {
+                    BATCH_WAIT.with(|wait| wait.replace(Some(signal)));
+                    run_search_index(search, limit, NOW, cancel)
+                });
+                queued.recv_timeout(WAIT).unwrap();
+                cancel.store(true, Ordering::Relaxed);
+                waiter
+            },
+        );
+        result.unwrap();
+        assert_eq!(waiter.join().unwrap().unwrap_err().code, "op.cancelled");
+    });
+    assert_eq!(workspace.cursor(), before + 1);
+    let pending = vault.read_core_events("search", LIMIT).unwrap().events;
+    assert_eq!(
+        pending.iter().map(|event| event.seq).collect::<Vec<_>>(),
+        (before + 2..=head).collect::<Vec<_>>()
+    );
+    cancel.store(false, Ordering::Relaxed);
+    run_search_index(search, limit, NOW, &cancel).unwrap();
+    assert_eq!(workspace.cursor(), event_head(vault));
+    assert_eq!(workspace.query(texts.last().unwrap()).len(), 1);
 }
 
 #[test]
@@ -95,7 +150,6 @@ fn respects_pause_and_keeps_allocated_head_after_pruning() {
     workspace.update();
     let vault = workspace.vault();
     let cancel = AtomicBool::new(false);
-    let projectors = SearchProjectors::default();
     vault
         .write(DbFile::Workspace, |tx| {
             tx.execute(
@@ -106,7 +160,7 @@ fn respects_pause_and_keeps_allocated_head_after_pruning() {
         })
         .unwrap();
     push_unknown_events(vault, 3);
-    run_search_index(vault, &projectors, LIMIT, NOW, &cancel).unwrap();
+    run_search_index(workspace.search(), LIMIT, NOW, &cancel).unwrap();
     assert_eq!(workspace.cursor(), 0);
     assert!(!search_status(vault).unwrap().updating);
 
@@ -123,11 +177,11 @@ fn respects_pause_and_keeps_allocated_head_after_pruning() {
     assert_eq!(vault.prune_core_events(NOW + keep_ms + 1).unwrap(), 3);
     assert_eq!(event_head(vault), 3);
     assert!(search_status(vault).unwrap().updating);
-    run_search_index(vault, &projectors, LIMIT, NOW, &cancel).unwrap();
+    run_search_index(workspace.search(), LIMIT, NOW, &cancel).unwrap();
     assert_eq!(workspace.cursor(), 3);
     assert!(!search_status(vault).unwrap().updating);
     push_unknown_events(vault, 1);
-    run_search_index(vault, &projectors, LIMIT, NOW, &cancel).unwrap();
+    run_search_index(workspace.search(), LIMIT, NOW, &cancel).unwrap();
     assert_eq!(workspace.cursor(), 4);
 }
 
@@ -150,7 +204,7 @@ fn run_blocked(
         DbFile::Index,
         || {
             install_observer(workspace, observations, cancel, cancel_after_batch);
-            run_search_index(vault, &SearchProjectors::default(), LIMIT, NOW, cancel)
+            run_search_index(workspace.search(), LIMIT, NOW, cancel)
         },
         |_| {
             assert_eq!(workspace.cursor(), 0);

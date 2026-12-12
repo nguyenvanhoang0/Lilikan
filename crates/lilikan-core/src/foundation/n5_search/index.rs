@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU32;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
@@ -16,14 +17,58 @@ use crate::foundation::n1_vault::{
 use super::{
     analyzer::{ANALYZER_VERSION, fold_accents, keep_accents},
     doc::DocProjector,
-    projectors::{SearchProjector, SearchProjectors, SearchTarget, insert_projection},
+    projectors::{
+        ProjectionUpdate, SearchProjector, SearchProjectors, SearchTarget, insert_projection,
+        write_updates,
+    },
 };
 
 const CONSUMER: &str = "search";
 pub(super) const DOC_PART: &str = "n3";
 
 type UpdateLock = Mutex<()>;
-static UPDATE_LOCKS: Mutex<BTreeMap<[u8; 16], Weak<UpdateLock>>> = Mutex::new(BTreeMap::new());
+static UPDATE_LOCKS: Mutex<BTreeMap<Vec<u8>, Weak<UpdateLock>>> = Mutex::new(BTreeMap::new());
+
+/// Lượt mở N5 của kho, giữ sổ bộ chiếu cố định và khóa dùng chung cho mọi lô.
+pub struct SearchIndex {
+    vault: Vault,
+    projectors: SearchProjectors,
+    update: Arc<UpdateLock>,
+}
+
+impl SearchIndex {
+    /// Chốt sổ trước khi chạy. Bên mở kho giữ đối tượng này đến lúc đóng kho.
+    /// Trả `conflict.state` nếu kho đã có sổ đang dùng, hoặc lỗi đọc của Vault.
+    pub fn bind(vault: &Vault, projectors: SearchProjectors) -> Result<Self, AppError> {
+        // Dùng tên tệp bản làm việc của kết nối đã mở để các handle cùng kho chia sẻ khóa.
+        let path = vault.read(DbFile::Workspace, |workspace| {
+            Ok(workspace.query_row(
+                "SELECT CAST(file AS BLOB) FROM pragma_database_list WHERE name = 'main'",
+                [],
+                |row| row.get::<_, Vec<u8>>(0),
+            )?)
+        })?;
+        let mut locks = UPDATE_LOCKS.lock().map_err(|_| {
+            AppError::new("internal.bug").with_detail("Search update registry lock failed")
+        })?;
+        if locks.get(&path).and_then(Weak::upgrade).is_some() {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Search projectors already bound to this vault"));
+        }
+        locks.retain(|_, lock| lock.strong_count() != 0);
+        let update = Arc::new(Mutex::new(()));
+        locks.insert(path, Arc::downgrade(&update));
+        Ok(Self {
+            vault: vault.clone(),
+            projectors,
+            update,
+        })
+    }
+
+    pub(super) fn vault(&self) -> &Vault {
+        &self.vault
+    }
+}
 
 #[derive(PartialEq, Eq)]
 pub(super) struct IndexMeta {
@@ -82,40 +127,38 @@ pub(super) fn event_head(conn: &Connection) -> Result<i64, AppError> {
     )?)
 }
 
-fn update_lock(id: [u8; 16]) -> Result<Arc<UpdateLock>, AppError> {
-    let mut locks = UPDATE_LOCKS.lock().map_err(|_| {
-        AppError::new("internal.bug").with_detail("Search update registry lock failed")
-    })?;
-    if let Some(lock) = locks.get(&id).and_then(Weak::upgrade) {
-        return Ok(lock);
-    }
-    locks.retain(|_, lock| lock.strong_count() != 0);
-    let lock = Arc::new(Mutex::new(()));
-    locks.insert(id, Arc::downgrade(&lock));
-    Ok(lock)
-}
-
 /// Xử lý tối đa một lô sự kiện, hoặc dựng từ snapshot khi chỉ mục cần đối chiếu.
-/// Chờ lượt N5 cùng kho, rồi đọc Workspace và ghi Index ngoài hàng ghi Workspace.
+/// Dùng sổ đã chốt của kho và ghi Index ngoài hàng ghi Workspace.
 /// Trả `conflict.state` nếu mốc đã đổi. Chỉ tiến con trỏ sau khi Index commit.
-pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Result<(), AppError> {
-    update_batch(vault, &SearchProjectors::default(), limit, now)
-}
-
-pub(super) fn update_batch(
-    vault: &Vault,
-    projectors: &SearchProjectors,
+pub fn update_search_index(
+    index: &SearchIndex,
     limit: NonZeroU32,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    update_batch(index, limit, now, &AtomicBool::new(false))
+}
+
+pub(super) fn update_batch(
+    index: &SearchIndex,
+    limit: NonZeroU32,
+    now: UtcMs,
+    cancel: &AtomicBool,
+) -> Result<(), AppError> {
+    // Khóa chỉ điều phối N5. Workspace vẫn có thể commit dù Index đang chờ.
+    #[cfg(test)]
+    super::tests::observe_batch_wait(&index.update);
+    let _update = index
+        .update
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Cờ có thể đổi khi lượt đang chờ khóa của kho.
+    if cancel.load(Ordering::Relaxed) {
+        return Err(AppError::new("op.cancelled"));
+    }
+    let vault = index.vault();
     let Some(id) = vault.read(DbFile::Workspace, vault_id)? else {
         return Ok(());
     };
-    let lock = update_lock(id)?;
-    // Khóa chỉ điều phối N5. Workspace vẫn có thể commit dù Index đang chờ.
-    let _update = lock
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
 
     let consumer = vault.read(DbFile::Workspace, consumer_state)?;
     let state = consumer.as_ref().map(|(state, _)| state.as_str());
@@ -149,11 +192,15 @@ pub(super) fn update_batch(
     let ((seq, generation), snapshot) = vault.read_event_snapshot(|source| {
         confirm_workspace(source)?;
         if let Some((events, seq, meta)) = &incremental {
-            projectors.apply_events(vault, source, events, meta)?;
+            index.projectors.apply_events(vault, source, events, meta)?;
             Ok((*seq, meta.generation))
         } else {
             let seq = event_head(source)?;
-            let generation = rebuild(vault, source, id, meta.as_ref(), now)?;
+            let after = consumer.as_ref().map_or(0, |(_, last_seq)| *last_seq);
+            let updates = index
+                .projectors
+                .project_pending_modules(source, after, seq)?;
+            let generation = rebuild(vault, source, id, meta.as_ref(), now, updates)?;
             Ok((seq, generation))
         }
     })?;
@@ -180,6 +227,7 @@ fn rebuild(
     id: [u8; 16],
     meta: Option<&IndexMeta>,
     now: UtcMs,
+    updates: Vec<ProjectionUpdate<'_>>,
 ) -> Result<i64, AppError> {
     let generation = meta.map_or(1, |meta| meta.generation + 1);
     vault.write(DbFile::Index, |index| {
@@ -210,6 +258,7 @@ fn rebuild(
                 insert_projection(index, &DocProjector, target, generation, result)?;
             }
         }
+        write_updates(index, generation, updates)?;
         index.execute(
             "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms)
              VALUES (1, ?1, ?2, ?3, ?4)
