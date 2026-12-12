@@ -1,6 +1,6 @@
 # P-C11 · Cập nhật FTS5 sau khi ghi: bộ chạy nền và chỗ đăng ký bộ chiếu
 
-- **Làn** C · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong), P-C04, P-C08 (đã xong); **Mở khóa** P-C12, P-C13, P-D04, và dòng cập nhật chỉ mục của màn tìm (P-B29)
 
 ## Mục lục đọc
@@ -74,7 +74,7 @@ Không migration (bảng `event_consumers`, `search_meta`, `search_sources`, `se
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến nói lại, ca đỏ ứng 14 ô, chỗ nghi ngờ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến nói lại, ca đỏ ứng 14 ô, chỗ nghi ngờ
 - [ ] Sổ bộ chiếu, chuyển khối `match` của `index.rs` sang gọi sổ (ca 9–12)
 - [ ] Bộ chạy nền, hủy ở biên lô, `updating` (ca 7, 8)
 - [ ] Ca N1 còn thiếu (ca 1–6, 14)
@@ -93,4 +93,10 @@ Lên lịch hoặc đánh thức bộ chạy nền trong app, lệnh `search_sta
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước, 6/6 mục phiếu và 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của phiếu để lấy 14 ca và phạm vi, khung Bàn giao trong `phieu-viec.md` và mẫu PR để nộp kế hoạch, dòng N5 trong `SO_HUU.toml` để đối chiếu làn. Tra các mục liên quan của bốn danh mục và các đoạn mã thử N1, N5 để chọn điểm ngắt và phân biệt ca đỏ với ca hồi quy.
+- **Đã xong** Nhận phiếu và soạn kế hoạch cho 8 bất biến, đủ 14 ô Bảng ca. Kế hoạch ở bình luận PR nháp.
+- **Kiểm** Điều kiện `bat-dau` đạt trên `main`. `quick_check.py` đạt 2/2 kiểm của vùng phiếu. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
+- **Còn mở** Chờ Xác nhận kế hoạch. Sau đó chạy ca đỏ trên mã cũ, làm theo Tiến độ và ghi chữ ký API cho P-C12, P-C13 và phiếu adapter.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên. Số phiên 1.
+
+**Câu hỏi cho chủ dự án:** Nếu ca 3 cần chặn cả lượt dựng lại cũ trong giao dịch Index, có cho sửa đường `rebuild` trong `index.rs` ngoài chỗ gọi sổ bộ chiếu không? Kế hoạch dùng fixture công bố thế hệ 42 vì N5 đang tuần tự hóa các lượt theo kho.
