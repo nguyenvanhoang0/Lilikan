@@ -1,7 +1,8 @@
 use std::num::NonZeroUsize;
 
 use super::{
-    AssetObject, DbFile, GIF, TempDir, Vault, asset_count, fs, gif_path, stage_gif, store_gif,
+    AppError, AssetObject, DbFile, GIF, TempDir, Vault, asset_count, fs, gif_path, stage_gif,
+    store_gif,
 };
 use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
 use crate::common::file_ops::{Fault, with_faults};
@@ -136,28 +137,51 @@ fn preserves_publication_order_with_an_empty_file_fault_schedule() {
 // Nghiệm thu P-A21: tiêm lỗi vào đúng lượt đổi tên của luồng công bố ảnh N1.
 #[test]
 fn propagates_file_fault_at_asset_rename_before_inserting() {
+    let os_error = std::io::Error::from_raw_os_error(32);
+    assert_eq!(
+        asset_rename_failure(Fault::SharingViolation),
+        AppError::from(os_error)
+    );
+}
+
+// Nghiệm thu P-A21, B1: từ chối tại biên đổi tên phải ra đúng lỗi quyền.
+#[test]
+fn reports_permission_denied_at_asset_rename() {
+    let error = asset_rename_failure(Fault::PermissionDenied);
+    assert_eq!(error.code, "io.permission");
+    assert!(!error.retry);
+}
+
+// Nghiệm thu P-A21, B1: mã thô vẫn được diễn giải theo hệ điều hành.
+#[cfg(any(target_os = "linux", windows))]
+#[test]
+fn interprets_raw_access_denied_using_the_host_error_mapping() {
+    let error = asset_rename_failure(Fault::AccessDenied);
+    let expected = if cfg!(windows) {
+        "io.permission"
+    } else {
+        "io.unreadable"
+    };
+    assert_eq!(error.code, expected);
+}
+
+fn asset_rename_failure(fault: Fault) -> AppError {
     const RENAME: &str = "vault.rename_tmp";
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
     let staged = stage_gif(&vault);
-    let ((result, breakpoints), faults) = with_faults(
-        &[(RENAME, NonZeroUsize::MIN, Fault::SharingViolation)],
-        || {
+    let ((result, breakpoints), faults) =
+        with_faults(&[(RENAME, NonZeroUsize::MIN, fault)], || {
             with_breakpoints(&[], || {
                 vault.write(DbFile::Workspace, |tx| vault.publish_asset(tx, staged))
             })
             .unwrap()
-        },
-    )
-    .unwrap();
+        })
+        .unwrap();
 
-    let os_error = std::io::Error::from_raw_os_error(32);
-    assert_eq!(
-        result.unwrap_err(),
-        crate::common::error::AppError::from(os_error)
-    );
     assert_eq!(breakpoints[AFTER_TMP_WRITE], 1);
     assert_eq!(faults[RENAME], 1);
     assert!(!gif_path(vault.directory()).exists());
     assert_eq!(asset_count(&vault), 0);
+    result.unwrap_err()
 }

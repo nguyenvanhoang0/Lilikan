@@ -19,14 +19,22 @@ const ERROR_SHARING_VIOLATION: i32 = 32;
 const ERROR_DISK_FULL: i32 = 112;
 const ERROR_FILENAME_EXCED_RANGE: i32 = 206;
 
-/// Lỗi Win32 hoặc độ trễ điều khiển qua đồng hồ thử của P-A14.
+/// Lỗi hệ tệp hoặc độ trễ điều khiển qua đồng hồ thử của P-A14.
 #[derive(Clone)]
 pub(crate) enum Fault {
     SharingViolation,
-    DiskFull { bytes_written: usize },
+    DiskFull {
+        bytes_written: usize,
+    },
+    /// Giữ mã Win32 5 để bộ thử kiểm giá trị thô trên mọi hệ.
     AccessDenied,
+    /// Dùng ngữ nghĩa từ chối quyền của Rust khi kiểm ánh xạ lỗi của bên gọi.
+    PermissionDenied,
     PathTooLong,
-    Slow { clock: Arc<TestClock>, millis: u64 },
+    Slow {
+        clock: Arc<TestClock>,
+        millis: u64,
+    },
 }
 
 type ScheduleEntry = (&'static str, NonZeroUsize, Fault);
@@ -109,6 +117,7 @@ fn before_io(point: &'static str) -> io::Result<Option<usize>> {
         Some(Fault::DiskFull { bytes_written }) => Ok(Some(bytes_written)),
         Some(Fault::SharingViolation) => Err(io::Error::from_raw_os_error(ERROR_SHARING_VIOLATION)),
         Some(Fault::AccessDenied) => Err(io::Error::from_raw_os_error(ERROR_ACCESS_DENIED)),
+        Some(Fault::PermissionDenied) => Err(io::ErrorKind::PermissionDenied.into()),
         Some(Fault::PathTooLong) => Err(io::Error::from_raw_os_error(ERROR_FILENAME_EXCED_RANGE)),
     }
 }

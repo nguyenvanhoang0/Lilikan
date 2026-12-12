@@ -1,10 +1,11 @@
 use std::{
     collections::BTreeMap,
+    ffi::OsString,
     fs::{self, File, OpenOptions},
-    io::{self, Write as _},
+    io::{self, BufRead as _, BufReader},
     num::NonZeroUsize,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::Command,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -29,7 +30,11 @@ struct TempDir(PathBuf);
 
 impl TempDir {
     fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4()));
+        Self::new_in(&std::env::temp_dir())
+    }
+
+    fn new_in(base: &Path) -> Self {
+        let path = base.join(format!("lilikan-{}", Uuid::new_v4()));
         fs::create_dir(&path).unwrap();
         Self(path)
     }
@@ -173,12 +178,18 @@ fn does_not_retry_access_denied() {
 // Nghiệm thu P-A21, ca 6: chặn mở trước I/O; chính đường dài vẫn mở được khi bỏ lịch lỗi.
 #[test]
 fn returns_path_error_before_opening_a_supported_long_path() {
-    let directory = TempDir::new();
+    const PATH_UNITS: usize = 270;
+    // Chọn gốc của bản dựng để chiều dài dữ kiện không phụ thuộc TMPDIR.
+    let directory = TempDir::new_in(Path::new(env!("OUT_DIR")));
     // Lấy đường tuyệt đối Windows có tiền tố hỗ trợ đường dài, với tên thành phần hợp lệ.
     let parent = fs::canonicalize(&directory.0).unwrap();
     let units = parent.to_str().unwrap().encode_utf16().count();
-    let path = parent.join("b".repeat(270 - units - 1));
-    assert_eq!(path.to_str().unwrap().encode_utf16().count(), 270);
+    let file_units = PATH_UNITS
+        .checked_sub(units + 1)
+        .filter(|units| (1..=255).contains(units))
+        .expect("build directory cannot fit the 270-unit fixture");
+    let path = parent.join("b".repeat(file_units));
+    assert_eq!(path.to_str().unwrap().encode_utf16().count(), PATH_UNITS);
     fs::write(&path, b"complete").unwrap();
 
     // Nếu open thật được gọi với các tùy chọn này thì byte cũ sẽ mất.
@@ -314,29 +325,39 @@ fn empty_schedule_passes_operations_through() {
 #[test]
 fn normal_build_omits_file_fault_registry() {
     let directory = TempDir::new();
-    let module = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/common/file_ops.rs");
-    let source = format!("#[path = {module:?}] mod file_ops; fn main() {{}}");
-    let ir_path = directory.0.join("probe.ll");
-    let mut rustc = Command::new(std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()))
-        .args(["--edition=2024", "--emit=llvm-ir", "-o"])
-        .arg(&ir_path)
-        .arg("-")
-        .stdin(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+    let ir_path = directory.0.join("lilikan_core.ll");
+    let mut emit = OsString::from("--emit=llvm-ir=");
+    emit.push(&ir_path);
+    // Biên dịch toàn crate ngoài cfg(test) và dùng IR để kiểm ký hiệu trên cả hai hệ.
+    let result = Command::new(env!("CARGO"))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args([
+            "rustc",
+            "--offline",
+            "--locked",
+            "--lib",
+            "--",
+            "-Ccodegen-units=1",
+            "-Cdebuginfo=0",
+        ])
+        .arg(emit)
+        .output()
         .unwrap();
-    rustc
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(source.as_bytes())
-        .unwrap();
-    let result = rustc.wait_with_output().unwrap();
     assert!(
         result.status.success(),
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    let ir = fs::read_to_string(ir_path).unwrap();
-    assert!(!ir.contains("FILE_FAULT_REGISTRY"));
+    let ir = BufReader::new(File::open(ir_path).unwrap());
+    let mut saw_asset_symbol = false;
+    for line in ir.lines().map(|line| line.unwrap()) {
+        if line.starts_with("define ") || line.starts_with('@') {
+            saw_asset_symbol |= line.contains("publish_asset");
+            assert!(!line.contains("FILE_FAULT_REGISTRY") && !line.contains("file_ops"));
+        }
+    }
+    assert!(
+        saw_asset_symbol,
+        "missing publish_asset in the compiled library"
+    );
 }
