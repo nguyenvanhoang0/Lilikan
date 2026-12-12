@@ -5,6 +5,7 @@
 pub mod archive;
 pub mod assets;
 pub mod core_events;
+pub mod export;
 pub mod jobs;
 pub mod object_registry;
 pub mod opening;
