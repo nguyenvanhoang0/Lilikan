@@ -85,8 +85,8 @@ Không đổi.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Mốc `cfg(test)` ở đường thoát
-- [ ] Bảng 30 mẫu Windows trước khi sửa
+- [x] Mốc `cfg(test)` ở đường thoát
+- [x] Bảng 30 mẫu Windows trước khi sửa
 - [ ] Sửa bước chậm nhất; ca 1–8 xanh
 - [ ] Bảng 30 mẫu Windows sau khi sửa
 - [ ] Ghi Bàn giao
@@ -104,10 +104,25 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước, 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của P-B35 để lập kế hoạch, khung Bàn giao trong `phieu-viec.md` để ghi trạng thái, quyết định mở phiếu ở #157 và các đoạn bộ thử/đường đóng để xác định điểm ngắt.
-- Đã xong nhận phiếu (commit `5aa3467`) và đăng [kế hoạch trên PR nháp #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7640877436).
-- Kiểm điều kiện bắt đầu đã đạt trên `main` tại `46dc289`. `git diff --check` đạt, `python3 tools/quick_check.py` đạt 2/2. Ca đỏ, bảng đo Windows trước/sau, bộ kiểm đầy đủ và ca Người kiểm còn chờ.
-- Còn mở xác nhận kế hoạch trên PR trước khi viết mã. Bước tiếp theo là bổ sung mốc đo và thu mẫu trước khi sửa đường thoát.
-- Tiêu hao hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên này. Số phiên 1.
+- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu, 1/1 mục Rust. Phiên đầu đọc 12/12 mục Bắt đầu. Đọc thêm điều kiện duyệt #159, log #154 và mã nguồn Wry để đối chiếu điểm chặn.
+- Đã xong mốc đo `cfg(test)` và bảng trước sửa. [Ca 2 đỏ trên mã cũ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548/job/150436728818): thoát 1.271 ms, `destroy` 90 µs, mốc trước `exit` 506,453 ms. Ca 4–5 trả ở 499,113/480,115 ms, giữ `forced_close`. Ca 6 đỏ/xanh trong phép kiểm tách riêng và xanh trên Windows.
+- Kiểm `cargo fmt --check`, bộ kiểm tài liệu và [CI của lượt đo bổ sung](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48915487054) đạt. Ca Người kiểm còn chờ.
 
-**Câu hỏi cho chủ dự án.** Nếu bằng chứng cho thấy phải đổi thứ tự hủy cửa sổ và thoát, phiên viết mã sẽ xin quyết định trước khi áp dụng thay đổi có thể nhìn thấy.
+p95 (ms, làm tròn xuống) từ [lượt trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102/job/150432655825). 0 mẫu vượt cận.
+
+| Ca | n | Ghi → vào hủy | Hủy | Hủy → gọi thoát | Gọi thoát → cha | Ẩn → cha |
+|---|---:|---:|---:|---:|---:|---:|
+| `close` | 30 | 0 | 0 | 0 | 103 | 221 |
+| `close-timeout` | 30 | 0 | 0 | 0 | 23 | 533 |
+| `close-busy` | 30 | 0 | 0 | 0 | 129 | 630 |
+| `close-during-reload` | 30 | 0 | 0 | 0 | 31 | 108 |
+| `quit-after-crash` | 30 | 0 | 0 | 0 | 109 | 164 |
+| `await-receipt` | 30 | 0 | 0 | 0 | 294 | 803 |
+| `saturated` | 30 | 0 | 0 | 0 | 23 | 530 |
+| `release-slot` | 30 | 0 | 0 | 0 | 59 | 542 |
+| `late-receipt` | 30 | 0 | 0 | 0 | 21 | 522 |
+
+- Còn mở ca 3: 29/30 mẫu có giao dịch giữ qua hạn, 0 mẫu vượt cận. Chưa sửa đường thoát hoặc đo sau sửa. Chưa có 30 job Windows liên tiếp.
+- Tiêu hao hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo. Số phiên 2.
+
+**Câu hỏi cho chủ dự án.** Có cho phép khảo sát cách kết thúc tiến trình Windows có thể bỏ qua bước dọn DLL/WebView2? Lượt đo bổ sung tách được 141 ms từ gọi thoát tới Windows ghi nhận và 21 ms tới lúc cha quan sát, nhưng chưa tái hiện mẫu 1.271 ms với mốc Windows.

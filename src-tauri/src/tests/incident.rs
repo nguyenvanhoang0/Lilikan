@@ -32,21 +32,6 @@ const RECORDER_TAKEN: &str = "b16.recorder-taken";
 const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
 const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
-#[cfg(windows)]
-const EXIT_WITNESS_READY: &str = "b35.exit-witness-ready";
-
-#[cfg(windows)]
-fn trace_windows_exit(mode: &str) -> bool {
-    std::env::var_os("GITHUB_ACTIONS").is_some() && matches!(mode, "close-busy" | "late-receipt")
-}
-
-#[cfg(windows)]
-fn utc_ms_for_exit_trace() -> u128 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_millis()
-}
 
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
@@ -397,15 +382,6 @@ fn observe_close<R: tauri::Runtime>(
                     return control.write_exit_checkpoint("destroy_returned", now);
                 }
                 CloseCheckpoint::BeforeExit => {
-                    #[cfg(windows)]
-                    if trace_windows_exit(&control.mode) {
-                        writeln!(
-                            io::stdout().lock(),
-                            "{EXIT_CHECKPOINT}before_exit_utc_ms {}",
-                            utc_ms_for_exit_trace()
-                        )
-                        .unwrap();
-                    }
                     return control.write_exit_checkpoint("before_exit", now);
                 }
             }
@@ -507,62 +483,6 @@ impl Drop for TestChild {
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
-}
-
-#[cfg(windows)]
-fn start_windows_exit_witness(child: &Child, directory: &std::path::Path) -> TestChild {
-    // Giữ handle con và lấy ExitTime của Windows, kể cả khi tiến trình cha được đánh thức muộn.
-    let ready = directory.join(EXIT_WITNESS_READY);
-    let witness = TestChild(
-        Command::new("powershell.exe")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                "$ErrorActionPreference = 'Stop'; \
-                 $child = [Diagnostics.Process]::GetProcessById([int]$env:LILIKAN_TEST_B35_PID); \
-                 $null = $child.Handle; \
-                 [IO.File]::WriteAllText($env:LILIKAN_TEST_B35_READY, ''); \
-                 if (!$child.WaitForExit(15000)) { throw 'Child exit timed out' }; \
-                 [Console]::WriteLine(([DateTimeOffset]$child.ExitTime).ToUnixTimeMilliseconds())",
-            ])
-            .env("LILIKAN_TEST_B35_PID", child.id().to_string())
-            .env("LILIKAN_TEST_B35_READY", &ready)
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap(),
-    );
-    wait_for(|| ready.is_file());
-    witness
-}
-
-#[cfg(windows)]
-fn write_windows_exit_trace(
-    mut witness: TestChild,
-    mode: &str,
-    before_exit_utc_ms: i128,
-    parent_utc_ms: i128,
-    system_vs_monotonic_ms: i128,
-) {
-    use std::io::Read;
-    wait_for(|| witness.0.try_wait().unwrap().is_some());
-    assert!(witness.0.wait().unwrap().success());
-    let mut stdout = String::new();
-    witness
-        .0
-        .stdout
-        .take()
-        .unwrap()
-        .read_to_string(&mut stdout)
-        .unwrap();
-    let os_utc_ms: i128 = stdout.trim().parse().unwrap();
-    writeln!(
-        io::stderr().lock(),
-        "B35_OS_EXIT mode={mode} call_to_os_ms={} os_to_parent_ms={} system_vs_monotonic_ms={system_vs_monotonic_ms}",
-        os_utc_ms - before_exit_utc_ms,
-        parent_utc_ms - os_utc_ms,
-    )
-    .unwrap();
 }
 
 fn wait_for(mut condition: impl FnMut() -> bool) {
@@ -848,24 +768,6 @@ fn b35_release_slot_exits_on_the_confirmed_receipt() {
         pairs.push((earlier, later));
     }
     panic!("parent did not observe the 480 ms case exiting before the 499 ms case: {pairs:?}");
-}
-
-#[cfg(windows)]
-#[test]
-fn b35_samples_windows_exit_time() {
-    // Đợt đo bổ sung để tách Windows tháo tiến trình và cha quan sát con thoát.
-    if !trace_windows_exit(CLOSE_BUSY.0) {
-        return;
-    }
-    let mut failed = Vec::new();
-    for sample in 1..=12 {
-        for case in [CLOSE_BUSY, LATE_RECEIPT] {
-            if std::panic::catch_unwind(|| exercise_exit(case, &mut None)).is_err() {
-                failed.push((sample, case.0));
-            }
-        }
-    }
-    assert!(failed.is_empty(), "Windows exit trace: {failed:?}");
 }
 
 #[cfg(windows)]
@@ -1335,18 +1237,11 @@ fn try_exercise_exit_with_return(
         .unwrap_err();
     assert_eq!(locked["code"], "vault.locked");
     drop(app);
-    #[cfg(windows)]
-    let witness =
-        trace_windows_exit(mode).then(|| start_windows_exit_witness(&child.0, directory.path()));
-    #[cfg(windows)]
-    let arm_utc_ms = utc_ms_for_exit_trace() as i128;
     let armed_at = Instant::now();
     let start_close_ms = (armed_at - spawned_at).as_millis();
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
     wait_for(|| child.0.try_wait().unwrap().is_some());
     let exit_observed_at = Instant::now();
-    #[cfg(windows)]
-    let parent_utc_ms = utc_ms_for_exit_trace() as i128;
     let status = child.0.wait().unwrap();
     let (arm_observed_at, hidden_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
@@ -1365,16 +1260,6 @@ fn try_exercise_exit_with_return(
     let elapsed_upper = (exit_observed_at - earliest_hide).as_millis();
     let deadline_ms = outcome_timeout().as_millis();
     let checkpoint = |name: &str| checkpoints.get(name)?.as_u64().map(u128::from);
-    #[cfg(windows)]
-    if let Some(witness) = witness {
-        write_windows_exit_trace(
-            witness,
-            mode,
-            i128::try_from(checkpoint("before_exit_utc_ms").unwrap()).unwrap(),
-            parent_utc_ms,
-            parent_utc_ms - arm_utc_ms - (exit_observed_at - armed_at).as_millis() as i128,
-        );
-    }
     let destroy_entered = checkpoint("destroy_entered");
     let destroy_returned = checkpoint("destroy_returned");
     let before_exit = checkpoint("before_exit");
