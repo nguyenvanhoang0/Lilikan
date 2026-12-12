@@ -108,7 +108,7 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp #159.
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp phiên 5 theo quyết định TL ngày 12/12 tại #159.
 - Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548) và [khảo sát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) tại `b3f81db`. Ca 3 hồi quy xanh, 29/30 giữ giao dịch, chưa có p95 hợp lệ. Đã gỡ mã khảo sát và `winsafe`. Chưa sửa sản phẩm.
 
 | Ca 2 ban đầu|n|Gọi → ExitTime p95 (ms)|ExitTime → cha p95 (ms)|Ẩn → cha tối đa (ms)|Mở kho ngay|Mẫu còn WebView2 sau 5 s |
