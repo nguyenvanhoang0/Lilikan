@@ -1,6 +1,6 @@
 # P-M02 · Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (đã thảo luận, chủ dự án chốt 12/12); **Mở khóa** [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), phiếu hợp đồng đọc `wiki.v1`, phiếu chiếu tìm kiếm Wiki, phiếu M7 dùng đích `ref`, phiếu gói Wiki
 
 ## Mục lục đọc
@@ -89,7 +89,7 @@ Migration `m02_wiki/0002`: tạo `wiki_attribute_defs`, `wiki_attribute_options`
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Đầu nhóm: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô Bảng ca; phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Đầu nhóm: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô Bảng ca; phiên đầu chỉ nộp kế hoạch)
 - [ ] Migration `0002` và khai báo bảng; ca 15 đến 17
 - [ ] Định nghĩa, tùy chọn: ca 1 đến 6
 - [ ] Giá trị `ref` và đích: ca 7 đến 9
@@ -108,4 +108,14 @@ Gộp hồ sơ và xóa vĩnh viễn đích `ref` (P-M12); hợp đồng đọc 
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm các mục thực hiện của phiếu, phần Bàn giao và Phiếu Cơ chế trong `phieu-viec.md` và mẫu PR để theo quy trình. Đối chiếu các mục liên quan trong danh mục mã, tham số, lỗi, lệnh, sổ chủ sở hữu và DDL `objects` với quyết định P-T04 ở #162 và #170 để lập kế hoạch.
+- **Đã xong** · Nhận phiếu và soạn kế hoạch cho 9 bất biến và 18 ô. Đối chứng dựa trên kho `0001`, đường ghi/mở kho và điểm ngắt P-A14. M2 hiện chỉ có khung.
+- **Kiểm** · Gate bắt đầu đạt trên `main` (`e162876`). Ca đỏ và bộ kiểm đầy đủ thuộc phiên triển khai.
+- **Còn mở** · Chờ «Xác nhận kế hoạch» trên PR trước khi viết ca đỏ và mã.
+- **Tiêu hao** · 1 phiên. Không có số đo tỷ lệ hạn mức 5 giờ và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Phiếu mô tả FK một cột. Đề xuất FK ghép tới `objects(object_id, kind)` với loại `wiki_profile` để đáp ứng FK có kiểu trong đặc tả.
+- M2 hiện chưa có từ điển trường trong mã. Xin chốt nguồn mã mặc định và điểm gọi khi tạo phạm vi, vì điểm tạo phạm vi hiện thuộc N2. Phiên triển khai dự kiến thêm ca nạp chạy lại an toàn trong M2.
+- Bất biến 2 dẫn `validation.*`. Danh mục hiện có `input.invalid`, dự kiến dùng cho yêu cầu đổi kiểu khi trường đã có giá trị.
