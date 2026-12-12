@@ -14,7 +14,7 @@
 | 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 588–601 | 624 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | N1 · Nhiều bản sao dữ liệu | 624–667 | 2.398 |
 | 5 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/assets.rs` | toàn tệp | 1–268 | 938 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/assets.rs` | toàn tệp | 1–271 | 943 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | toàn tệp | 1–310 | 1.010 |
 
 Ngoài bảng: `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` mục `[goi]` (bốn số của gói) và `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` (bảng `backup_publications`, chỉ để biết trường manifest cần khớp); chỉ đọc đoạn nhắc tới.
