@@ -1,0 +1,250 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { t } from "../lib/i18n/translate";
+  import Button from "../lib/ui/basic/Button.svelte";
+  import ErrorState from "../lib/ui/basic/ErrorState.svelte";
+  import { showVaultFolder } from "./vault-desktop";
+
+  interface Props {
+    screen: "closed" | "locked" | "missing";
+    folder: string | null;
+    workspaceOpened: boolean;
+    choose: () => Promise<void>;
+    reopen: (folder: string) => void;
+    retry: () => void;
+    continueWriting: () => void;
+  }
+
+  let {
+    screen,
+    folder,
+    workspaceOpened,
+    choose,
+    reopen,
+    retry,
+    continueWriting,
+  }: Props = $props();
+  let heading: HTMLHeadingElement;
+  let primary: HTMLSpanElement;
+  let footer = $state<HTMLParagraphElement>();
+  let desktopBusy = $state(false);
+  let desktopError = $state<unknown>(null);
+
+  async function runDesktop(action: () => Promise<void>) {
+    if (desktopBusy) return;
+    desktopBusy = true;
+    desktopError = null;
+    try {
+      await action();
+    } catch (error) {
+      desktopError = error;
+    } finally {
+      desktopBusy = false;
+    }
+  }
+
+  onMount(() => {
+    const target =
+      primary.querySelector<HTMLButtonElement>("button:not(:disabled)") ??
+      footer?.querySelector<HTMLButtonElement>("button");
+    (target ?? heading).focus();
+  });
+</script>
+
+{#snippet pathText(key: string, path: string)}
+  {@const [before, after] = t(key, { path: "{path}" }).split("{path}")}
+  {before}<b>{path}</b>{after}
+{/snippet}
+
+<main class="vault-gate" aria-labelledby="vault-gate-title">
+  <span
+    data-vault-badge
+    class="badge"
+    class:error={screen !== "closed"}
+    aria-hidden="true"
+  >
+    {screen === "closed" ? "L" : "!"}
+  </span>
+  <h1 id="vault-gate-title" bind:this={heading} tabindex="-1">
+    {t(
+      screen === "closed"
+        ? "shell.vault.empty_title"
+        : screen === "locked"
+          ? "shell.vault.locked_title"
+          : "shell.vault.missing_title",
+    )}
+  </h1>
+  {#if screen === "closed"}
+    <p>{t("shell.vault.empty_description")}</p>
+  {:else}
+    {#if folder !== null}
+      <p>
+        {@render pathText(
+          screen === "locked"
+            ? "shell.vault.locked_description"
+            : "shell.vault.missing_description",
+          folder,
+        )}
+      </p>
+    {/if}
+    {#if screen === "locked" || workspaceOpened}
+      <p class="secondary">
+        {t(
+          screen === "locked"
+            ? "shell.vault.locked_hint"
+            : "shell.vault.missing_hint",
+        )}
+      </p>
+    {/if}
+  {/if}
+
+  <div class="actions" data-vault-actions>
+    {#if screen === "closed"}
+      <Button
+        label={t("shell.vault.create")}
+        busy={desktopBusy}
+        onclick={() => void runDesktop(choose)}
+      />
+    {:else if screen === "locked"}
+      <Button
+        label={t("shell.vault.choose_other")}
+        busy={desktopBusy}
+        onclick={() => void runDesktop(choose)}
+      />
+    {/if}
+    <span bind:this={primary}>
+      {#if screen === "closed"}
+        <Button
+          variant="primary"
+          label={t("shell.vault.open")}
+          busy={desktopBusy}
+          onclick={() => void runDesktop(choose)}
+        />
+      {:else if screen === "locked"}
+        <Button
+          variant="primary"
+          label={t("shell.vault.retry")}
+          onclick={retry}
+        />
+      {:else}
+        <Button
+          variant="primary"
+          label={t("shell.vault.close_missing")}
+          disabled={!workspaceOpened}
+          busy={desktopBusy}
+          onclick={continueWriting}
+        />
+      {/if}
+    </span>
+  </div>
+
+  {#if screen === "closed" && folder !== null}
+    {@const recent = folder}
+    <p class="footer secondary">
+      {@render pathText("shell.vault.recent", recent)}
+      <button
+        class="link"
+        type="button"
+        aria-disabled={desktopBusy}
+        onclick={() => {
+          if (!desktopBusy) reopen(recent);
+        }}
+      >
+        {t("shell.vault.reopen")}
+      </button>
+    </p>
+  {:else if screen !== "closed" && folder !== null}
+    {@const target = folder}
+    {@const parent = screen === "missing"}
+    <p class="footer secondary" bind:this={footer}>
+      <button
+        class="link"
+        type="button"
+        aria-disabled={desktopBusy}
+        onclick={() => void runDesktop(() => showVaultFolder(target, parent))}
+      >
+        {t(parent ? "shell.vault.open_parent" : "shell.vault.open_folder")}
+      </button>
+      {#if !parent}{t("shell.vault.locked_folder_hint")}{/if}
+    </p>
+  {/if}
+  {#if desktopError !== null}<ErrorState error={desktopError} />{/if}
+</main>
+
+<style>
+  .vault-gate {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: calc(var(--space-1) / 2);
+    padding: calc(var(--space-5) + var(--space-1)) var(--space-6);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
+    overflow-wrap: anywhere;
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--space-6) + var(--space-2));
+    block-size: calc(var(--space-6) + var(--space-2));
+    margin-block-end: var(--space-3);
+    border-radius: var(--space-3);
+    background: var(--color-rail);
+    color: var(--color-rail-text);
+    font: var(--space-5) / 1 var(--font-writing);
+  }
+
+  .badge.error {
+    border-radius: var(--radius-pill);
+    background: var(--color-error-bg);
+    color: var(--color-error);
+    font: var(--font-weight-strong) var(--font-size-writing) / 1 var(--font-ui);
+  }
+
+  h1 {
+    margin: 0 0 calc(var(--space-3) / 2);
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-heading);
+  }
+
+  p {
+    margin: 0 0 calc(var(--space-2) + var(--space-1) / 2);
+  }
+
+  .secondary {
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    color: var(--color-text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: calc(var(--space-3) / 2);
+    max-inline-size: 100%;
+  }
+
+  .footer {
+    margin-block-start: var(--space-4);
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+</style>

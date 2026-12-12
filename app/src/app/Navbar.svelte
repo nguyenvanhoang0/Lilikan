@@ -10,9 +10,10 @@
     // Đang ở Thư viện hoặc một trang con của Thư viện (Truyện, Quyển).
     inLibrary: boolean;
     libraryHref: string;
+    vaultClosed?: boolean;
   }
 
-  let { inLibrary, libraryHref }: Props = $props();
+  let { inLibrary, libraryHref, vaultClosed = false }: Props = $props();
 </script>
 
 {#snippet icon(path: string)}
@@ -28,41 +29,47 @@
   </svg>
 {/snippet}
 
-<nav class="rail" aria-label={t("shell.nav.label")}>
-  <span class="logo" role="img" aria-label={t("shell.nav.logo")}>L</span>
-  <a
-    class="item"
-    href={libraryHref}
-    aria-current={inLibrary ? "page" : undefined}
-    aria-label={t("shell.nav.library")}
-    title={t("shell.nav.library")}
-  >
-    {@render icon("M4 4h4v16H4ZM10 4h4v16h-4ZM16 5.5l3.4-.9 3.1 14.8-3.4.9Z")}
-    <span data-nav-label>{t("shell.nav.library")}</span>
-  </a>
-  <button
-    type="button"
-    class="item"
-    aria-disabled="true"
-    aria-label={t("shell.nav.search")}
-    title={t("shell.nav.search")}
-  >
-    {@render icon(
-      "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20",
-    )}
-    <span data-nav-label>{t("shell.nav.search")}</span>
-  </button>
-  <button
-    type="button"
-    class="item"
-    aria-disabled="true"
-    aria-label={t("shell.nav.write")}
-    title={t("shell.nav.write_unavailable")}
-  >
-    {@render icon("M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4")}
-    <span data-nav-label>{t("shell.nav.write")}</span>
-  </button>
-  <span class="spacer"></span>
+<nav
+  class="rail"
+  class:vault-closed={vaultClosed}
+  aria-label={t("shell.nav.label")}
+>
+  {#if !vaultClosed}
+    <span class="logo" role="img" aria-label={t("shell.nav.logo")}>L</span>
+    <a
+      class="item"
+      href={libraryHref}
+      aria-current={inLibrary ? "page" : undefined}
+      aria-label={t("shell.nav.library")}
+      title={t("shell.nav.library")}
+    >
+      {@render icon("M4 4h4v16H4ZM10 4h4v16h-4ZM16 5.5l3.4-.9 3.1 14.8-3.4.9Z")}
+      <span data-nav-label>{t("shell.nav.library")}</span>
+    </a>
+    <button
+      type="button"
+      class="item"
+      aria-disabled="true"
+      aria-label={t("shell.nav.search")}
+      title={t("shell.nav.search")}
+    >
+      {@render icon(
+        "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20",
+      )}
+      <span data-nav-label>{t("shell.nav.search")}</span>
+    </button>
+    <button
+      type="button"
+      class="item"
+      aria-disabled="true"
+      aria-label={t("shell.nav.write")}
+      title={t("shell.nav.write_unavailable")}
+    >
+      {@render icon("M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4")}
+      <span data-nav-label>{t("shell.nav.write")}</span>
+    </button>
+    <span class="spacer"></span>
+  {/if}
   <button
     type="button"
     class="item"
@@ -75,6 +82,19 @@
     )}
     <span data-nav-label>{t("shell.nav.settings")}</span>
   </button>
+  {#if vaultClosed}
+    <button
+      type="button"
+      class="item"
+      aria-disabled="true"
+      aria-label={t("shell.nav.help")}
+      title={t("shell.nav.help")}
+    >
+      {@render icon(
+        "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9 9a3 3 0 1 1 4.6 2.5c-1 .6-1.6 1.2-1.6 2.5M12 17h.01",
+      )}
+    </button>
+  {/if}
 </nav>
 
 <style>
@@ -172,5 +192,27 @@
     [data-nav-label] {
       display: none;
     }
+  }
+  .vault-closed {
+    inline-size: calc(var(--space-6) + var(--space-4) + var(--space-1));
+    align-items: center;
+    gap: var(--space-3);
+    padding: calc(var(--space-3) + var(--space-1) / 2) 0 0;
+  }
+
+  .vault-closed .item {
+    --vault-nav-icon: calc(var(--space-4) + var(--space-3) / 2);
+    justify-content: center;
+    min-inline-size: var(--vault-nav-icon);
+    min-block-size: var(--vault-nav-icon);
+    inline-size: var(--vault-nav-icon);
+    block-size: var(--vault-nav-icon);
+    border-radius: var(--radius-control);
+    padding: 0;
+    background: var(--color-rail-active);
+  }
+
+  .vault-closed [data-nav-label] {
+    display: none;
   }
 </style>

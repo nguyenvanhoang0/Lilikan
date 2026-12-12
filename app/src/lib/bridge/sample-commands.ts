@@ -329,22 +329,30 @@ export function sampleCommands(
     }
   }
 
+  let lastOpened: { vault_folder: string; folder_exists: boolean } | null =
+    null;
   const commands: WritingCommands = {
-    vaultOpen: () =>
-      Promise.resolve({
+    vaultLastGet: () =>
+      Promise.resolve({ last_opened: lastOpened, last_attempt: lastOpened }),
+    vaultOpen: ({ vault_folder }) => {
+      if (vault_folder !== null) {
+        lastOpened = { vault_folder, folder_exists: true };
+      }
+      return Promise.resolve({
         status: "opened",
         vault_id: null,
         format_version: 1,
         unknown_capabilities: [],
         vault_status: {
           folder_exists: true,
-          vault_folder: null,
+          vault_folder: lastOpened?.vault_folder ?? null,
           folder_state: "ok",
           folder_error: null,
           read_only: false,
           last_backup_utc_ms: null,
         },
-      }),
+      });
+    },
     libShelfList: (req) =>
       libraryRead(() => {
         const filter = (req.title_filter ?? "")
