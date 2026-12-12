@@ -75,14 +75,14 @@ Migration `m03_rel/0002` đổi cột `family_no` của `rel_types`. Phục hồ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 11 ô; nếu đổi cột không chạy trên SQLite thật của bản dựng thì dừng và hỏi)
-- [ ] Migration `0002` và ca 1 đến 4, 8 đến 10
-- [ ] Kiểm họ khi tạo loại: ca 5 đến 7
-- [ ] Ghi Bàn giao (nêu phiên bản SQLite đã kiểm và hai hệ quả của đổi cột)
+- [x] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 11 ô; nếu đổi cột không chạy trên SQLite thật của bản dựng thì dừng và hỏi)
+- [x] Migration `0002` và ca 1 đến 4, 8 đến 10
+- [x] Kiểm họ khi tạo loại: ca 5 đến 7 và 11
+- [x] Ghi Bàn giao (nêu phiên bản SQLite đã kiểm và hai hệ quả của đổi cột)
 
 ## Nghiệm thu
 
-- [ ] 11 ca có bộ thử, đỏ trước khi sửa
+- [x] 11 ca có bộ thử, đỏ trước khi sửa (ca 8 là hồi quy, xanh trên mã cũ)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
 
 ## Không làm
@@ -91,4 +91,12 @@ Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm Quyết định TL và điều kiện trên PR #175, Q3 của P-T04, Thiết kế SQLite §3, Quy trình phiếu việc và danh sách tự duyệt để đối chiếu phạm vi và quy trình.
+- **Đã xong** Theo quyết định TL, `0002` đổi cột trong giao dịch N1 và giữ khóa ngoại bật. `family_no` nằm cuối bảng, nên truy vấn ghi và đọc đều chỉ rõ tên cột. `DEFAULT 1` còn ở DDL, ca dùng vẫn bắt buộc truyền họ theo danh mục. Ba điều kiện duyệt đã được kiểm qua đường mở N1, dữ liệu ở ba bảng lá, điểm ngắt sau `UPDATE` và ca dùng M3.
+- **Kiểm** SQLite nhúng 3.51.3, 11/11 ca đạt. Trước khi thêm migration và kiểm họ, 10 ca đỏ; ca 8 hồi quy xanh. Bản dựng `0001` từ chối kho `0002` thật với `vault.format_newer`, byte tệp workspace giữ nguyên. `fmt`, `clippy`, kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
+- **Còn mở** Bộ Rust đầy đủ có bốn ca N1 trông đợi 17 migration workspace. `0002` nâng số đúng lên 18. PR giữ nháp trong lúc chờ chốt phạm vi hai tệp kiểm N1.
+- **Tiêu hao** 2 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+Có cho cập nhật số migration workspace ở `n1_vault/storage/tests.rs` và `n1_vault/storage/tests/interruption.rs`? Phiếu hiện cho đọc hai tệp này.
