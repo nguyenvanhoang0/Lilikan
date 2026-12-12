@@ -1,6 +1,6 @@
 # P-B22 · Màn Chưa mở kho theo canvas A19
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) (câu `vault.locked` mới) · **Mở khóa** [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) (phần 4c còn lại)
 
 ## Mục lục đọc
