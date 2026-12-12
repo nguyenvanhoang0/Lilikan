@@ -1,3 +1,4 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { mount } from "svelte";
 import "../lib/ui/token/fonts.css";
 import "../lib/ui/token/tokens.css";
@@ -14,6 +15,7 @@ import {
 } from "../lib/bridge/sample-commands";
 import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
+import IncidentWindow from "./IncidentWindow.svelte";
 import { listenForWindowActivation } from "./window-activation";
 import { trackClose } from "./window-close";
 import { windowFrame } from "./window-frame";
@@ -26,7 +28,19 @@ applyAppearance(DEFAULT_THEME, DEFAULT_LAYOUT_STYLE);
 // Catalog UI chỉ có khi chạy dev (`/#/catalog`); bản phát hành không đóng gói trang này.
 const CATALOG_ROUTE = "#/catalog";
 
-if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
+const desktop = isTauri();
+const params = new URLSearchParams(location.search);
+const incident = params.get("incident");
+const incidentWindow = desktop
+  ? getCurrentWindow().label.startsWith("incident-")
+  : import.meta.env.DEV;
+
+if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
+  mount(IncidentWindow, {
+    target,
+    props: { kind: incident, count: Number(params.get("count")) },
+  });
+} else if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   const { default: CatalogPage } =
     await import("../lib/ui/catalog/CatalogPage.svelte");
   mount(CatalogPage, { target });
@@ -43,7 +57,6 @@ if (import.meta.env.DEV && location.hash === CATALOG_ROUTE) {
   narrowLayout.addEventListener("change", applyShellAppearance);
 
   // Trong cửa sổ Tauri dùng lõi thật; trên trình duyệt dùng bộ lệnh mẫu cùng kiểu, dữ liệu giữ theo tab.
-  const desktop = isTauri();
   const commands = desktop
     ? TAURI_COMMANDS
     : sampleCommands(sessionStorage, sampleOptionsFor(location.search));

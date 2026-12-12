@@ -1,204 +1,15 @@
-//! Đường WebView2 sập và hộp thoại native Windows của A19, hình 2c (P-B16).
-
-use std::{
-    cell::{OnceCell, RefCell},
-    process::Command,
-    rc::Rc,
-};
+//! Phục hồi WebView2 trên Windows và màu nền trước khi trang A19 được vẽ.
 
 use lilikan_webview2::{Failure, on_failure};
-use native_windows_gui as nwg;
-use rfd::{MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
-use serde::Deserialize;
-use tauri::WebviewWindowBuilder;
+use tauri::{Theme, WebviewWindowBuilder, webview::Color};
 
 use super::{webview::Action, *};
 
-const VI: &str = include_str!("../../../app/src/lib/i18n/vi.json");
-
-#[derive(Deserialize)]
-struct IncidentText {
-    #[serde(rename = "incident.ui_crash_repeated.title")]
-    title: String,
-    #[serde(rename = "incident.ui_crash_repeated.body")]
-    body: String,
-    #[serde(rename = "incident.ui_crash_repeated.quit")]
-    quit: String,
-    #[serde(rename = "incident.ui_crash_repeated.retry")]
-    retry: String,
-    #[serde(rename = "incident.ui_crash_repeated.logs")]
-    logs: String,
-}
-
-#[derive(Deserialize)]
-struct UnresponsiveText {
-    #[serde(rename = "incident.ui_not_responding.title")]
-    title: String,
-    #[serde(rename = "incident.ui_not_responding.body")]
-    body: String,
-    #[serde(rename = "incident.ui_not_responding.wait")]
-    wait: String,
-    #[serde(rename = "incident.ui_not_responding.reload")]
-    reload: String,
-}
-
-type IncidentChoice = Box<dyn FnOnce(bool)>;
-
-struct UnresponsiveDialog {
-    id: u32,
-    events: nwg::EventHandler,
-    choice: RefCell<Option<IncidentChoice>>,
-    wait: nwg::Button,
-    reload: nwg::Button,
-    _body: nwg::Label,
-    window: nwg::Window,
-}
-
-impl Drop for UnresponsiveDialog {
-    fn drop(&mut self) {
-        nwg::unbind_event_handler(&self.events);
-    }
-}
-
-thread_local! {
-    static NATIVE_CONTROLS: OnceCell<bool> = const { OnceCell::new() };
-    static UNRESPONSIVE: RefCell<Option<Rc<UnresponsiveDialog>>> = const { RefCell::new(None) };
-}
-
-/// Dựng hộp ẩn trên luồng UI. Chỉ lời gọi hiện hộp được đặt sau kiểm tra trạng thái cuối.
-pub(super) fn show_unresponsive<R: Runtime>(
-    app: &AppHandle<R>,
-    id: u32,
-    before_show: impl FnOnce(&mut dyn FnMut()),
-    on_choice: impl FnOnce(bool) + 'static,
-) {
-    let Some(dialog) = prepare_unresponsive(app, id) else {
-        on_choice(false);
-        return;
-    };
-    *dialog.choice.borrow_mut() = Some(Box::new(on_choice));
-    let mut show = || {
-        let previous = UNRESPONSIVE.with(|active| active.replace(Some(dialog.clone())));
-        if let Some(previous) = previous {
-            previous.window.set_visible(false);
-        }
-        dialog.window.set_visible(true);
-        if dialog.window.visible() {
-            dialog.wait.set_focus();
-        }
-    };
-    before_show(&mut show);
-}
-
-fn prepare_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32) -> Option<Rc<UnresponsiveDialog>> {
-    if !NATIVE_CONTROLS.with(|ready| *ready.get_or_init(|| nwg::init().is_ok())) {
-        return None;
-    }
-    let text: UnresponsiveText = serde_json::from_str(VI).ok()?;
-    let mut window = nwg::Window::default();
-    nwg::Window::builder()
-        .title(&text.title)
-        .flags(nwg::WindowFlags::WINDOW)
-        .size((520, 170))
-        .center(true)
-        .build(&mut window)
-        .ok()?;
-    let mut body = nwg::Label::default();
-    nwg::Label::builder()
-        .text(&text.body)
-        .position((20, 20))
-        .size((464, 48))
-        .parent(&window)
-        .build(&mut body)
-        .ok()?;
-    let mut reload = nwg::Button::default();
-    nwg::Button::builder()
-        .text(&text.reload)
-        .position((228, 78))
-        .size((142, 32))
-        .parent(&window)
-        .build(&mut reload)
-        .ok()?;
-    let mut wait = nwg::Button::default();
-    nwg::Button::builder()
-        .text(&text.wait)
-        .position((382, 78))
-        .size((110, 32))
-        .parent(&window)
-        .build(&mut wait)
-        .ok()?;
-
-    let reload_handle = reload.handle;
-    let wait_handle = wait.handle;
-    let app = app.clone();
-    let events = nwg::full_bind_event_handler(&window.handle, move |event, data, handle| {
-        let reload = match (event, data) {
-            (nwg::Event::OnWindowClose, nwg::EventData::OnWindowClose(close)) => {
-                close.close(false);
-                false
-            }
-            (nwg::Event::OnKeyPress, key) => match key.on_key() {
-                0x1B => false,                   // Escape
-                0x0D => handle == reload_handle, // Enter mặc định về Đợi thêm.
-                0x09 => {
-                    // Hai nút nằm trong vòng Tab riêng của hộp modeless.
-                    let active = UNRESPONSIVE.with(|active| active.borrow().as_ref().cloned());
-                    if let Some(dialog) = active.filter(|dialog| dialog.id == id) {
-                        if handle == wait_handle {
-                            dialog.reload.set_focus();
-                        } else {
-                            dialog.wait.set_focus();
-                        }
-                    }
-                    return;
-                }
-                _ => return,
-            },
-            (nwg::Event::OnButtonClick, _) if handle == reload_handle || handle == wait_handle => {
-                handle == reload_handle
-            }
-            _ => return,
-        };
-        // Để callback của NWG trả về trước khi tháo handler và hủy cửa sổ.
-        let app = app.clone();
-        tauri::async_runtime::spawn(async move {
-            let _ = app.run_on_main_thread(move || finish_unresponsive(id, reload));
-        });
-    });
-    Some(Rc::new(UnresponsiveDialog {
-        id,
-        events,
-        choice: RefCell::new(None),
-        wait,
-        reload,
-        _body: body,
-        window,
-    }))
-}
-
-fn finish_unresponsive(id: u32, reload: bool) {
-    let active = UNRESPONSIVE.with(|active| active.borrow_mut().take_if(|dialog| dialog.id == id));
-    if let Some(dialog) = active {
-        dialog.window.set_visible(false);
-        let choice = dialog.choice.borrow_mut().take();
-        drop(dialog);
-        if let Some(choice) = choice {
-            choice(reload);
-        }
-    }
-}
-
-pub(super) fn cancel_unresponsive() {
-    if let Some(dialog) = UNRESPONSIVE.with(|active| active.borrow_mut().take()) {
-        dialog.window.set_visible(false);
-    }
-}
+mod incident;
 
 #[cfg(test)]
-pub(crate) fn unresponsive_visible() -> bool {
-    let active = UNRESPONSIVE.with(|active| active.borrow().as_ref().cloned());
-    active.is_some_and(|dialog| dialog.window.visible())
-}
+pub(crate) use incident::unresponsive_visible;
+pub(super) use incident::{cancel_unresponsive, show_unresponsive};
 
 pub(super) fn reload_page<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
     window.reload()
@@ -206,8 +17,46 @@ pub(super) fn reload_page<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Resul
 
 pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+        if let Ok(theme) = window.theme() {
+            apply_background(&window, theme);
+        }
         listen_to(&window);
     }
+    let handle = app.clone();
+    app.listen("lilikan://incident-open-logs", move |_| {
+        incident::open_logs(&handle)
+    });
+}
+
+// Giá trị `--color-bg` của chủ đề hệ thống ở token Sáng/Tối, dùng trước khi WebView vẽ CSS.
+fn theme_background(theme: Theme) -> Color {
+    if theme == Theme::Dark {
+        Color(25, 35, 31, 255)
+    } else {
+        Color(243, 245, 242, 255)
+    }
+}
+
+fn background<R: Runtime>(app: &AppHandle<R>) -> Color {
+    let theme = app
+        .state::<WindowRecovery>()
+        .lifecycle
+        .lock()
+        .ok()
+        .and_then(|state| state.system_theme);
+    theme_background(theme.unwrap_or(Theme::Light))
+}
+
+fn apply_background<R: Runtime>(window: &WebviewWindow<R>, theme: Theme) {
+    if let Ok(mut state) = window
+        .app_handle()
+        .state::<WindowRecovery>()
+        .lifecycle
+        .lock()
+    {
+        state.system_theme = Some(theme);
+    }
+    let _ = window.set_background_color(Some(theme_background(theme)));
 }
 
 fn listen_to<R: Runtime>(window: &WebviewWindow<R>) {
@@ -265,15 +114,23 @@ fn perform<R: Runtime>(app: &AppHandle<R>, action: Action) {
             if let Ok(mut state) = app.state::<WindowRecovery>().lifecycle.lock() {
                 state.activation.clear();
             }
-            cancel_unresponsive();
-            show_dialog(app);
+            cancel_unresponsive(app);
+            incident::show_dialog(app);
         }
     }
 }
 
 pub(super) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
     match event {
-        RunEvent::Exit => cancel_unresponsive(),
+        RunEvent::WindowEvent {
+            label,
+            event: WindowEvent::ThemeChanged(theme),
+            ..
+        } if label == MAIN_WINDOW => {
+            if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                apply_background(&window, theme);
+            }
+        }
         RunEvent::WindowEvent {
             label,
             event: WindowEvent::Destroyed,
@@ -313,7 +170,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
         state.activation.detach_window();
         state.activation_generation
     };
-    cancel_unresponsive();
+    cancel_unresponsive(app);
     // Tauri phải chờ WebView2 dựng controller. Khởi tạo từ luồng ngoài để luồng UI
     // còn xử lý sự kiện đóng và các thông điệp của WebView2 trong lúc chờ.
     let app = app.clone();
@@ -336,6 +193,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
             .and_then(|builder| {
                 builder
                     .visible(false)
+                    .background_color(background(&app))
                     .initialization_script(format!(
                         "globalThis.__LILIKAN_ACTIVATION_GENERATION__ = {generation};"
                     ))
@@ -356,6 +214,9 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                 if let Ok(mut state) = handle.state::<WindowRecovery>().lifecycle.lock() {
                     state.webview.replacement_finished(true);
                 }
+                if let Ok(theme) = window.theme() {
+                    apply_background(&window, theme);
+                }
                 listen_to(&window);
                 let _ = window.show();
                 resume_activation(&handle);
@@ -375,50 +236,4 @@ fn replacement_failed<R: Runtime>(app: &AppHandle<R>) {
         state.webview.replacement_finished(false);
     }
     failed(app, Failure::Browser);
-}
-
-fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
-    #[cfg(test)]
-    if let Some(control) = app.try_state::<ReplacementControl>() {
-        (control.incident)();
-        return;
-    }
-    let Ok(text) = serde_json::from_str::<IncidentText>(VI) else {
-        quit_after_crash(app);
-        return;
-    };
-    let count = app.state::<WindowRecovery>().reloaded();
-    let app = app.clone();
-    thread::spawn(move || {
-        let retry = loop {
-            let result = MessageDialog::new()
-                .set_title(&text.title)
-                .set_description(text.body.replace("{count}", &count.to_string()))
-                .set_level(MessageLevel::Error)
-                .set_buttons(MessageButtons::YesNoCancelCustom(
-                    text.quit.clone(),
-                    text.retry.clone(),
-                    text.logs.clone(),
-                ))
-                .show();
-            match result {
-                MessageDialogResult::Custom(button) if button == text.logs => {
-                    let directory = app.state::<AppState>();
-                    let _ = Command::new("explorer.exe")
-                        .arg(directory.data_directory())
-                        .spawn();
-                }
-                MessageDialogResult::Custom(button) if button == text.retry => break true,
-                _ => break false,
-            }
-        };
-        let handle = app.clone();
-        let _ = app.run_on_main_thread(move || {
-            if retry {
-                retry_webview(&handle, perform);
-            } else {
-                quit_after_crash(&handle);
-            }
-        });
-    });
 }

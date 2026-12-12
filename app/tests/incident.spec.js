@@ -1,0 +1,223 @@
+import { expect, test } from "@playwright/test";
+import { sampleIpc } from "./support/sample-ipc.js";
+
+const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
+const restored = "Lilikan vừa mở lại giao diện";
+const forced = "Lần trước Lilikan đóng khi giao diện không phản hồi.";
+const banner = (page, text) =>
+  page.locator(".incident-banner", { hasText: text });
+
+async function mockIncident(page) {
+  await page.addInitScript(() => {
+    window.isTauri = true;
+    window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+    window.lilikanSample = { faults: [], held: [], calls: [] };
+    if (sessionStorage.getItem("hold-resume")) {
+      window.lilikanSample.faults.push({
+        command: "edResumeGet",
+        callNumber: 1,
+        hold: true,
+      });
+    }
+    let sample;
+    window.__TAURI_INTERNALS__ = {
+      metadata: { currentWindow: { label: "main" } },
+      transformCallback: () => 0,
+      invoke: async (name, args) => {
+        if (
+          name === "plugin:event|emit" &&
+          args.event === "lilikan://incident-open-logs"
+        ) {
+          window.incidentLogsOpened = true;
+        }
+        if (name.startsWith("plugin:")) return null;
+        if (name === "cfg_incident_get") {
+          return JSON.parse(
+            sessionStorage.getItem("incident") ??
+              '{"reloaded":0,"previous_outcome":"clean"}',
+          );
+        }
+        sample ??= import("/src/lib/bridge/sample-commands.ts").then(
+          ({ sampleCommands }) =>
+            sampleCommands(sessionStorage, {
+              empty: true,
+              failLibraryWith: null,
+            }),
+        );
+        const command = name.replace(/_([a-z])/g, (_, letter) =>
+          letter.toUpperCase(),
+        );
+        return (await sample)[command](args.req);
+      },
+    };
+  });
+}
+
+async function createChapter(page) {
+  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.type("Bản thảo đã lưu");
+  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+}
+
+async function setIncident(page, reloaded, previous_outcome, hold = false) {
+  await page.evaluate(
+    ({ data, hold }) => {
+      sessionStorage.setItem("incident", JSON.stringify(data));
+      if (hold) sessionStorage.setItem("hold-resume", "1");
+    },
+    { data: { reloaded, previous_outcome }, hold },
+  );
+  await page.reload();
+}
+
+async function captureIncidentActions(page) {
+  const actions = [];
+  await page.route("**/__lilikan_incident_action__/*", (route) => {
+    actions.push(new URL(route.request().url()).pathname.split("/").at(-1));
+    return route.fulfill({ status: 204 });
+  });
+  return actions;
+}
+
+async function above(bannerLocator, next) {
+  const box = await bannerLocator.boundingBox();
+  const nextBox = await next.boundingBox();
+  expect(box).not.toBeNull();
+  expect(nextBox).not.toBeNull();
+  expect(box.y + box.height).toBeLessThanOrEqual(nextBox.y);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(520);
+}
+
+for (const colorScheme of ["light", "dark"]) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme, viewport: { width: 520, height: 570 } });
+
+    // Nghiệm thu P-B21 hình 2a: giữ đúng lệnh Viết tiếp trong lúc trang vừa tải lại.
+    test("shows the reopening screen while reading the resume point", async ({
+      page,
+    }) => {
+      await mockIncident(page);
+      await page.goto("/");
+      await createChapter(page);
+      await page.evaluate(() => history.replaceState(null, "", "/"));
+      await setIncident(page, 1, "clean", true);
+      const ipc = sampleIpc(page.evaluate.bind(page));
+      await expect
+        .poll(() => ipc.held())
+        .toEqual([{ command: "edResumeGet", callNumber: 1 }]);
+      await expect(
+        page.getByText("Đang mở lại chỗ bạn đang viết…"),
+      ).toBeVisible();
+      await expect(banner(page, restored)).toHaveCount(0);
+      await ipc.release("edResumeGet", 1);
+      await expect(editor(page)).toContainText("Bản thảo đã lưu");
+    });
+
+    // Nghiệm thu P-B21 hình 2b: dải trên vùng viết không chặn chữ và trả focus.
+    test("keeps a nonblocking recovery notice until dismissed", async ({
+      page,
+    }) => {
+      await mockIncident(page);
+      await page.goto("/");
+      await createChapter(page);
+      await page.evaluate(() => history.replaceState(null, "", "/"));
+      await setIncident(page, 1, "clean");
+      await expect(editor(page)).toContainText("Bản thảo đã lưu");
+      const notice = banner(page, restored);
+      await expect(notice).toBeVisible();
+      await above(notice, editor(page));
+      await notice.getByRole("button", { name: "Xem chi tiết" }).click();
+      await expect
+        .poll(() => page.evaluate(() => window.incidentLogsOpened))
+        .toBe(true);
+      await page.clock.install();
+      await page.clock.fastForward(60_000);
+      await expect(notice).toBeVisible();
+      await editor(page).press("End");
+      await page.keyboard.type(" tiếp");
+      await expect(editor(page)).toContainText("tiếp");
+      await notice.getByRole("button", { name: "Đã hiểu" }).click();
+      await expect(notice).toHaveCount(0);
+      await expect(editor(page)).toBeFocused();
+    });
+
+    test("puts the forced-close notice at the top of the library only once", async ({
+      page,
+    }) => {
+      await mockIncident(page);
+      await page.goto("/");
+      const heading = page.getByRole("heading", {
+        name: "Thư viện",
+        exact: true,
+      });
+      await expect(heading).toBeVisible();
+      await expect(page.locator(".incident-banner")).toHaveCount(0);
+      await setIncident(page, 0, "forced_close");
+      const notice = banner(page, forced);
+      await expect(notice).toBeVisible();
+      await above(notice, heading);
+      await notice.getByRole("button", { name: "Đã hiểu" }).click();
+      await expect(notice).toHaveCount(0);
+      await page.reload();
+      await expect(heading).toBeVisible();
+      await expect(notice).toHaveCount(0);
+    });
+
+    test("fits crash actions and applies accessible keyboard defaults", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 520, height: 240 });
+      const actions = await captureIncidentActions(page);
+      await page.goto("/?incident=crash&count=2");
+      const dialog = page.getByRole("dialog", {
+        name: "Giao diện Lilikan gặp lỗi lặp lại",
+      });
+      await expect(dialog).toHaveAccessibleDescription(
+        /Phần đã lưu vẫn an toàn/,
+      );
+      const buttons = [
+        "Mở thư mục nhật ký",
+        "Mở lại một lần nữa",
+        "Thoát Lilikan",
+      ];
+      for (const name of buttons) {
+        const button = dialog.getByRole("button", { name });
+        await expect(button).toBeVisible();
+        const box = await button.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(520);
+        expect(box.y + box.height).toBeLessThanOrEqual(240);
+      }
+      await expect(
+        dialog.getByRole("button", { name: "Thoát Lilikan" }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => actions).toEqual(["quit"]);
+      await page.keyboard.press("Escape");
+      await expect.poll(() => actions).toEqual(["quit", "close"]);
+    });
+
+    test("defaults to waiting for an unresponsive window", async ({ page }) => {
+      await page.setViewportSize({ width: 520, height: 240 });
+      const actions = await captureIncidentActions(page);
+      await page.goto("/?incident=unresponsive");
+      await expect(
+        page.getByRole("dialog", {
+          name: "Lilikan đang mở nhưng không phản hồi",
+        }),
+      ).toHaveAccessibleDescription(/lần lưu gần nhất/);
+      const wait = page.getByRole("button", { name: "Đợi thêm" });
+      await expect(wait).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => actions).toEqual(["wait"]);
+      await page.getByRole("button", { name: "Mở lại giao diện" }).click();
+      await expect.poll(() => actions).toEqual(["wait", "reload"]);
+    });
+  });
+}

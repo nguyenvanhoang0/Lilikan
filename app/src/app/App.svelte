@@ -32,6 +32,12 @@
     isWindowClosing,
     type StartupResume,
   } from "../lib/workspace/writing-session";
+  import IncidentBanner from "./IncidentBanner.svelte";
+  import IncidentOpening from "./IncidentOpening.svelte";
+  import {
+    incidentNotice,
+    type IncidentNotice,
+  } from "../lib/workspace/incident";
   import Navbar from "./Navbar.svelte";
   import {
     navigate,
@@ -82,6 +88,13 @@
     "opening" | "closed" | "failed" | "resume_failed" | "ready"
   >("opening");
   let startError = $state<unknown>(null);
+  let notice = $state<IncidentNotice | null>(null);
+  let reopening = $state(false);
+  let incidentRead: Promise<void> | undefined;
+
+  function dismissNotice() {
+    notice = null;
+  }
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
   let leavingTo: Route | null = null;
   // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
@@ -204,6 +217,9 @@
         startupResume = resume;
         route = { page: "studio", target: resume.target };
         replaceRoute(route);
+      } else if (reopening) {
+        route = { page: "library" };
+        replaceRoute(route);
       }
       phase = "ready";
     } catch (received) {
@@ -231,7 +247,8 @@
       phase = "failed";
       return;
     }
-    if (initialHash === "") {
+    await incidentRead;
+    if (initialHash === "" || reopening) {
       await resumeAtStartup();
       return;
     }
@@ -240,6 +257,13 @@
 
   onMount(() => {
     markReady(commands, "first_window");
+    incidentRead = commands.cfgIncidentGet({}).then(
+      (incident) => {
+        reopening = incident.reloaded > 0;
+        notice = incidentNotice(incident);
+      },
+      () => undefined,
+    );
     void start();
   });
 </script>
@@ -267,7 +291,11 @@
   {#if route.page === "vault_status"}
     <VaultStatusPage />
   {:else if phase === "opening"}
-    <main class="gate"><LoadingState /></main>
+    {#if reopening}
+      <main class="recovery-gate"><IncidentOpening /></main>
+    {:else}
+      <main class="gate"><LoadingState /></main>
+    {/if}
   {:else if phase === "resume_failed"}
     <!-- Đọc lại không phụ thuộc cờ `retry` (cờ đó dành cho gửi lại mutation): đọc điểm không phải mutation. -->
     <main class="gate">
@@ -301,6 +329,15 @@
 
 {#snippet page()}
   {#if route.page === "library"}
+    {#if notice}
+      <IncidentBanner
+        kind={notice}
+        onacknowledge={() => {
+          dismissNotice();
+          globalThis.document.getElementById("library-title")?.focus();
+        }}
+      />
+    {/if}
     <LibraryPage
       {library}
       bind:page={shelfPage}
@@ -335,6 +372,8 @@
         target={route.target}
         resume={startupResume}
         {libraryHref}
+        {notice}
+        onacknowledge={dismissNotice}
       />
     {/key}
   {:else}
@@ -377,6 +416,12 @@
     position: sticky;
     inset-block-start: var(--frame-height);
     block-size: calc(100vh - var(--frame-height));
+  }
+
+  .recovery-gate {
+    display: grid;
+    min-block-size: calc(100vh - var(--frame-height));
+    background: var(--color-bg);
   }
 
   .gate {
