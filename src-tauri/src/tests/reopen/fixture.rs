@@ -283,11 +283,12 @@ fn b17_desktop_child() {
                         }
                         if fs::remove_file(flags.join("inspect-unresponsive")).is_ok() {
                             let flags = flags.clone();
+                            let app = handle.clone();
                             handle
                                 .run_on_main_thread(move || {
                                     fs::write(
                                         flags.join("unresponsive-visible"),
-                                        window_recovery::unresponsive_visible().to_string(),
+                                        window_recovery::unresponsive_visible(&app).to_string(),
                                     )
                                     .unwrap();
                                 })

@@ -223,14 +223,23 @@ fn b17_close_ack_suppresses_queued_presentation() {
 }
 
 fn expect_native_visibility(data: &Path, visible: bool) {
-    let expected = visible.to_string();
+    let request = data.join("inspect-unresponsive");
+    let response = data.join("unresponsive-visible");
+    fs::write(&request, []).unwrap();
     wait_for("the modeless incident has the expected visibility", || {
-        if fs::read_to_string(data.join("unresponsive-visible"))
-            .is_ok_and(|value| value == expected)
-        {
+        let Ok(observed) = fs::read_to_string(&response)
+            .and_then(|value| value.parse::<bool>().map_err(std::io::Error::other))
+        else {
+            return false;
+        };
+        // Tiến trình con xóa yêu cầu trước khi ghi phản hồi. Chỉ gửi lại sau khi đã nhận và dọn phản hồi.
+        if fs::remove_file(&response).is_err() {
+            return false;
+        }
+        if observed == visible {
             return true;
         }
-        fs::write(data.join("inspect-unresponsive"), []).unwrap();
+        fs::write(&request, []).unwrap();
         false
     });
 }

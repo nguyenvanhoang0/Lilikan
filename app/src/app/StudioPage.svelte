@@ -46,6 +46,9 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
+  import type { IncidentNotice } from "../lib/workspace/incident";
+  import IncidentBanner from "./IncidentBanner.svelte";
+  import IncidentOpening from "./IncidentOpening.svelte";
   import { WINDOW_ACTIVATION } from "./window-activation";
 
   interface Props {
@@ -54,9 +57,12 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     libraryHref: string;
+    notice: IncidentNotice | null;
+    onacknowledge: () => void;
   }
 
-  let { commands, target, resume, libraryHref }: Props = $props();
+  let { commands, target, resume, libraryHref, notice, onacknowledge }: Props =
+    $props();
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let opened = $state<EdDocOpenRes | null>(null);
@@ -210,8 +216,24 @@
   {#if error !== null}
     <LoadError {error} focusFallback={backLink} />
   {:else if opened === null}
-    <LoadingState />
+    {#if notice === "reloaded"}
+      <IncidentOpening />
+    {:else}
+      <LoadingState />
+    {/if}
   {:else}
+    {#if notice}
+      <IncidentBanner
+        kind={notice}
+        resumedWriting={resume !== null}
+        onacknowledge={() => {
+          onacknowledge();
+          const instance = editor?.docEditor();
+          if (instance?.editor.isEditable) instance.editor.commands.focus();
+          else backLink?.focus();
+        }}
+      />
+    {/if}
     {#if !opened.can_edit}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}

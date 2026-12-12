@@ -1,11 +1,11 @@
 # P-B21 · Màn sự cố theo canvas A19
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) · **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B21`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao. Phiếu UI/UX: mở thêm bảng A19 trên canvas gốc.
+**5 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B21`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao. Phiếu UI/UX: mở thêm bảng A19 trên canvas gốc.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B17 · Mở Lilikan lần hai | 119–146 | 482 |
 | 3 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 | 4 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | Bất biến | 24–34 | 483 |
-| 5 | `app/src/app/App.svelte` | toàn tệp | 1–438 | 1.477 |
+| 5 | `app/src/app/App.svelte` | toàn tệp | 1–493 | 1.626 |
 
 ## Mục tiêu
 
@@ -51,17 +51,17 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] 2a, 2b, 2d trong trang
-- [ ] Cửa sổ sự cố 2c và 3a
-- [ ] Ca Playwright đo vị trí và kích thước dải 2b, 2d, cửa sổ 2c (Sáng, Tối); ảnh chụp đính vào PR (khung tạm)
-- [ ] Ghi Bàn giao
+- [x] 2a, 2b, 2d trong trang
+- [x] Cửa sổ sự cố 2c và 3a
+- [x] Ca Playwright đo vị trí và kích thước dải 2b, 2d, cửa sổ 2c (Sáng, Tối); ảnh chụp đính vào PR (khung tạm)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: `cfg_incident_get` báo tải lại → dải 2b; báo `forced_close` → dải 2d; bình thường → không dải
-- [ ] Ca: dải không chặn gõ, không tự tắt, Đã hiểu tắt và focus về vùng viết
-- [ ] Ca: cửa sổ sự cố Enter chọn nút chính, Esc như Đóng; trình đọc màn hình đọc tiêu đề và nội dung
-- [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" ba lần liền: hai lần thấy 2a rồi 2b, lần ba thấy cửa sổ 2c
+- [x] Ca: `cfg_incident_get` báo tải lại → dải 2b; báo `forced_close` → dải 2d; bình thường → không dải
+- [x] Ca: dải không chặn gõ, không tự tắt, Đã hiểu tắt và focus về vùng viết
+- [x] Ca: cửa sổ sự cố Enter chọn nút chính, Esc như Đóng; trình đọc màn hình đọc tiêu đề và nội dung
+- [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" ba lần liền: hai lần thấy 2a rồi 2b, lần ba thấy cửa sổ 2c (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -70,4 +70,19 @@ Khung cửa sổ riêng ([P-B23](P-B23-khung-cua-so-rieng.md)); hộp đóng khi
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu.** Đọc thêm 17 §5.2 khoản 5–7 để đối chiếu khi Viết tiếp trả `null` và khi cổng kết phiên hủy điều hướng. Đã đọc báo cáo duyệt và quyết định của chủ dự án trên #166.
+- **Đã xong** · 2a dùng cặp token chữ/nền thanh điều hướng. 2d nằm tại đích mở đầu, kết thúc khi rời đích thành công hoặc bấm Đã hiểu. 2b ở Thư viện dùng câu chủ dự án đã chốt. 2c và 3a dùng lại nút chính chung. [PR #166](https://github.com/nguyenvanhoang0/Lilikan/pull/166) có ảnh Sáng/Tối 520 px. A19 `1796799738-66d6`.
+- **Kiểm** · `pnpm exec playwright test incident.spec.js` trên mã trước sửa tái hiện C1 ở Tối (1,01:1), C2 và câu 2b ở Sáng/Tối. Sau sửa 14/14 ca đạt. Rust, SQLite, hợp đồng, `tools/check_*.py`, kiểm Svelte, lint, định dạng, build và Node đạt. CI xem trên PR.
+- **Còn mở** · Người kiểm Windows cho WebView2 và Narrator. Nợ hình #166 · năm màn A19 và màu/khoảng cách WebView2, ghi sổ khi gộp.
+- **Tiêu hao** · 1 phiên sửa. Codex không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Tự kiểm** · Đã đọc quyết định. C1 đo khi giữ IPC. C2 giữ dải trong lúc chờ, sau lỗi lưu, rồi kiểm đã rời và quay lại. Đổi tại điểm nhận tuyến, đã làm các hành vi được chốt.
+
+| Khối A19 | Cha | Kích thước hoặc token đã đối chiếu |
+|---|---|---|
+| 2a dấu L và chữ | Nền dưới khung | 56 px, gap 16, nền chủ đề |
+| 2b/2d biểu tượng, lời báo, nút | Dải trong luồng trang | 22 px, gap 12/8, giấy hoặc nền cảnh báo |
+| 2c/3a dải khung, biểu tượng và chữ, hàng nút | Cửa sổ riêng | Rộng 520 px, dải 32 px, dấu 30 px |
+
+**Chỗ lệch bản sao** · Dải 2b/2d bỏ lề âm, dùng token bo, chữ, đệm hiện có. Cửa sổ cao 240 px để xuống hàng. Giờ ghi theo chốt 11/12. Đã đối chiếu 2e, tiêu đề P-B10 hiện là “Đóng khi chưa lưu?”.
+
+**Câu hỏi cho chủ dự án** · Không có câu hỏi mở.
