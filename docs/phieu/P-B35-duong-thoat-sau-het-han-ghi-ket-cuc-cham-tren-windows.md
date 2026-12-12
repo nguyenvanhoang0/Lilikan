@@ -93,7 +93,7 @@ Không đổi.
 - [x] Khảo sát ba cách kết thúc tiến trình theo quyết định TL
 - [ ] Sửa bước chậm nhất; các ca tự động trong Bảng ca đạt
 - [ ] Bảng 30 mẫu Windows sau khi sửa
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
@@ -108,17 +108,25 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp phiên 4 theo Bàn giao TL #159.
-- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102/job/150432655825), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548/job/150436728818) và [khảo sát 90 mẫu Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044/job/150553439623) tại `b3f81db`. Ca 3 là hồi quy, 29/30 mẫu cơ sở giữ giao dịch. Lượt cơ sở gộp cả mẫu thiếu mốc, nên chưa có p95 hợp lệ cho ca 3. Bộ thử hiện ghi riêng mẫu đó.
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp #159.
+- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548) và [khảo sát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) tại `b3f81db`. Ca 3 hồi quy xanh, 29/30 giữ giao dịch, chưa có p95 hợp lệ. Đã gỡ mã khảo sát và `winsafe`. Chưa sửa sản phẩm.
 
-| Cách thoát | n | Gọi → Windows p95 (ms) | Windows → cha p95 (ms) | Ẩn → cha tối đa (ms) | Mở kho ngay | Mẫu còn WebView2 sau 5 s |
+| Ca 2 ban đầu|n|Gọi → ExitTime p95 (ms)|ExitTime → cha p95 (ms)|Ẩn → cha tối đa (ms)|Mở kho ngay|Mẫu còn WebView2 sau 5 s |
 |---|---:|---:|---:|---:|---:|---:|
-| `process::exit` | 30 | 58,6 | 21,5 | 4.787 | 30/30 | 1 |
-| `ExitProcess` | 30 | 15,7 | 21,7 | 1.455 | 30/30 | 0 |
-| `TerminateProcess` | 30 | 50,7 | 21,7 | 3.031 | 30/30 | 1 |
+| `process::exit`|30|58,6|21,5|4.787|30/30|1 |
+| `ExitProcess`|30|15,7|21,7|1.455|30/30|0 |
+| `TerminateProcess`|30|50,7|21,7|3.031|30/30|1 |
 
-- Kiểm: mỗi cách có 1 mẫu vượt cận khi luồng chính bị giữ. Ở các mẫu đỏ, Windows mất lần lượt 4.268, 946 và 2.517 ms sau gọi thoát. Chưa xác định chỗ chờ chung. Ca 4–5 và 6 đạt. Ca Người kiểm còn chờ.
-- Còn mở: sửa đường thoát, bảng sau sửa và 30 job Windows. Sau mốc bộ ghi trả, chẩn đoán có thể còn giao dịch chưa commit, xử lý theo P-C10. Hàng đợi nhật ký hoạt động và IPC ghi kho đang chạy chưa có xác nhận bền. WebView2 có vùng hồ sơ và dấu báo trong tab. Nội dung tác giả đi qua SQLite.
-- Tiêu hao: hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo. Số phiên 3.
+- Kiểm `windows-latest`, `process::exit`. Tổng từ lúc giữ luồng (đối chứng) hoặc ẩn (ca 2) tới cha. p95 hạng 29.
 
-**Câu hỏi cho chủ dự án.** Có tiếp tục truy vết bước chờ chung trên Windows? Nhật ký hoạt động còn trong hàng đợi khi buộc thoát cần mức bảo toàn nào?
+| Lượt|n|Gọi → ExitTime p95 / tối đa (ms)|Tổng p95 / tối đa (ms)|Mẫu ≥ 900 ms|Tiến trình WebView2 còn sau 5 s |
+|---|---:|---:|---:|---:|---:|
+| [1 · lỗi nhập Stdio](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981218520)|0|—|—|—|— |
+| [2 · không Wry](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981605108/job/150655534222)|30|1,317 / 1,860|504,732 / 504,766|0|0 |
+| [3 · Wry, park_timeout](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48982776341/job/150659299636)|30|36,295 / 82,752|606 / 1.196|1|0 |
+
+- Lượt 3 giữ luồng và mở kho ngay 30/30. Mẫu 26 đỏ, gọi → ExitTime 6,069 ms, ExitTime → cha 678,800 ms. Ba mẫu đỏ cũ chậm trước ExitTime (4.268, 946, 2.517 ms). Linux đạt kiểm nhanh và bộ đầy đủ.
+- Còn mở nguyên nhân trước ExitTime, sửa, bảng sau sửa, 30 job và ca Người kiểm. Sau mốc bộ ghi có thể còn giao dịch chẩn đoán (P-C10), nhật ký hoạt động trong hàng đợi, IPC ghi kho và hồ sơ WebView2. Nội dung tác giả qua SQLite.
+- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. Số phiên 4.
+
+**Câu hỏi cho chủ dự án.** Đã hết 3 lượt CI. Cho phép phiên sau đo 30 mẫu ca 2 giữ như cũ, tắt riêng WebView2 con ngay trước thoát? Nhật ký hoạt động còn trong hàng đợi cần mức bảo toàn nào?
