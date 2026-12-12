@@ -1,6 +1,6 @@
 # P-C11 · Cập nhật FTS5 sau khi ghi: bộ chạy nền và chỗ đăng ký bộ chiếu
 
-- **Làn** C · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong), P-C04, P-C08 (đã xong); **Mở khóa** P-C12, P-C13, P-D04, và dòng cập nhật chỉ mục của màn tìm (P-B29)
 
 ## Mục lục đọc
