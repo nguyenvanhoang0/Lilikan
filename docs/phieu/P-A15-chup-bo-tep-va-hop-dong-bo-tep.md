@@ -1,6 +1,6 @@
 # P-A15 · Chụp bộ tệp và hợp đồng bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A16, P-A17, P-A18, P-D03 (cùng chốt ví dụ round-trip), P-B24
 
 ## Mục lục đọc
@@ -80,16 +80,16 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở vùng tạm. Bảng 
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
-- [ ] Kê khai và bộ ghi lô (ca 4–7)
-- [ ] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
-- [ ] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
-- [ ] Ghi Bàn giao (chữ ký API công khai)
+- [x] Kê khai và bộ ghi lô (ca 4–7)
+- [x] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
+- [x] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
+- [x] Ghi Bàn giao (chữ ký API công khai)
 
 ## Nghiệm thu
 
-- [ ] 14 ca của Bảng ca đều có bộ thử, chạy đỏ trước khi sửa
-- [ ] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
-- [ ] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
+- [x] 14 ca của Bảng ca đều có bộ thử, chạy đỏ trước khi sửa
+- [x] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
+- [x] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -98,13 +98,14 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu, thêm 1/1 mục Rust. Đọc thêm Mục tiêu đến Bàn giao của P-A15 để đối chiếu phạm vi và 14 ca, mẫu PR và khung Bàn giao trong `phieu-viec.md` để ghi trạng thái phiên, các mục liên quan trong `SO_HUU.toml` và bốn danh mục để tra quyền sửa, tham số, mã và lệnh. Đối chiếu đường đọc ảnh, ca khóa liên tiến trình P-A09 và các quyết định liên quan ở PR #151, #160, #161 và #165.
-- **Đã xong** Nhận phiếu ở commit `437d7c5`. Kế hoạch 9 bất biến và 14 ca nằm trong bình luận PR nháp.
-- **Kiểm** Bước `bat-dau` đạt trên `main` tại `2d31642`. Bộ kiểm cấu trúc phiếu và `git diff --check` đạt. Ca Rust và bộ kiểm đầy đủ dành cho phiên triển khai.
-- **Còn mở** Chờ “Xác nhận kế hoạch”. P-D03 đang duyệt; dùng mẫu đã gộp khi triển khai.
-- **Tiêu hao** 1 phiên. Phiên này không có số đo hạn mức 5 giờ trước và sau, hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bắt đầu + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm 17 §§5.3, 7.4, DDL Workspace và các lô mẫu P-D03 để đối chiếu khóa blob, dữ liệu cần mở và hợp đồng v2. Dùng bảng tự duyệt `duyet-pr.md`, danh mục, `SO_HUU.toml`, mẫu PR và các quyết định tại #151, #160, #161, #165, #171.
+- **Đã xong** Chụp Workspace một mốc theo ba phạm vi, giữ hash qua byte cuối, ghi lô và kiểm gói thư mục v2 ở vùng tạm.
+- **API Rust** `capture_package(&Vault, &CaptureRequest, &CodecRegistry, impl FnMut() -> bool) -> Result<CapturedPackage, AppError>`; `open_package(&Path, &CodecRegistry) -> Result<VerifiedPackage, AppError>`; `CodecRegistry::register(&mut self, &dyn PackageCodec) -> Result<(), AppError>`; `with_unheld_asset(&Vault, &str, impl FnOnce() -> Result<T, AppError>) -> Result<Option<T>, AppError>`.
+- **Kiểm** 13 ca đỏ lúc chạy trên primitive cũ, ca 12 hồi quy. Xanh 14 ca và 4 ca kề. C1 giữ tên thế hệ, C2 giữ qua byte cuối và commit 42 lúc chép, C13 commit xen giữa phạm vi. C3–C4 chạm biên ghi/hủy, C9 trả hash; cả ba trả hết lượt giữ. C6 kiểm cận byte, C7 so mọi trường còn lại, C8 thử cả hai kiểu hỏng và C11 báo `xyz`. Đọc đạt ba mẫu P-D03 đang duyệt. Rust lõi, bộ kiểm tài liệu/hợp đồng/tools và pnpm đạt. Cloud thiếu GLib cho Tauri; bộ workspace theo CI.
+- **Còn mở** P-D03 chốt codec. P-A16 lo công bố, độ phủ và sao lưu theo chính sách. Bàn giao `history_level=full` cho lịch sử còn lưu.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-1. Manifest giữ cả `module_codecs` và `files[].codec` hay suy codec của lô từ ánh xạ thư mục? P-A15 sẽ bám mẫu P-D03 đã gộp.
-2. Với ca chưa có đường chạy trên `main`, đề nghị ghép các API hiện có trong bộ thử, đo đầu ra hoặc điểm I/O thực để ghi ca đỏ trước khi sửa. Biên khóa của ca 12 là hồi quy P-A09.
+1. Giữ hai trường codec như mẫu hiện tại, hay suy codec từ thư mục sau khi P-D03 gộp?
+2. Khi A16 ghi `scope_heads`, dùng mốc lớn nhất ở bảng đó cho Workspace được không? A15 dùng mốc sự kiện bền khi bảng chưa có đầu.
