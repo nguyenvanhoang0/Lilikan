@@ -62,6 +62,12 @@ Mỗi ô một bộ thử. «Ngắt» là lỗi hoặc dừng tại biên nêu t
 
 `crates/lilikan-core/src/foundation/n1_vault/package/` (mô-đun mới: kê khai, bộ ghi, bộ đọc, sổ codec, lượt giữ) và bộ thử của nó; một dòng khai báo mô-đun trong `n1_vault/mod.rs`. Không chạm `src-tauri/`, `app/`, migration, phần mô-đun (`modules/`); không viết bộ dọn ảnh.
 
+**Mở rộng 12/12 (TL, quyết định ở PR #171, sau duyệt vòng 1: B3, B5):**
+
+1. `foundation/n4_versions/retention.rs`: chỉ bọc `prune_history` bằng `package::with_content_cleanup`, từ trước `Vault::write` tới khi giao dịch dọn commit. Không đổi chính sách chọn revision và mốc của P-A08; bộ thử của `n4_versions` chỉ được thêm ca.
+2. `foundation/n1_vault/opening.rs`, `foundation/n2_library/mod.rs`, `foundation/n2_library/storage.rs`: khi `vault_open` mở kho ghi được, gọi N2 tạo phạm vi Thư viện và ngữ cảnh gốc trong giao dịch `initialize_info`, ở cả nhánh tạo mới và nhánh kho cũ chưa có gốc. N2 giữ quyền tạo (xuất nội bộ `ensure_library_scope`). Lượt mở chỉ đọc không khởi tạo; lỗi giữa chừng hoàn tác cả lần khởi tạo; kho cũ đã có gốc giữ nguyên ID. Bộ thử của phần khác (`n3_editor`, `n5_search`, `n6_framework`) chỉ được sửa nếu va chạm với chỉ mục duy nhất `ux_scopes_one_library`, không đổi gì khác.
+3. Ngoài hai điểm trên vẫn không chạm tệp nào ngoài `package/`. Bộ cấp `commit_seq` bền không thuộc phiếu này (P-A22).
+
 ## Hợp đồng
 
 Không đổi: không thêm lệnh (lệnh `vault_backup_now`, `vault_backup_list` đã có ở `lenh_nen_v0.toml`, A16 và B24 dùng), không thêm mã lỗi (`io.unreadable`, `vault.locked`, `op.cancelled`, `input.too_large` có sẵn), không thêm tham số (bốn số `[goi]` có sẵn). API Rust công khai mới: bộ chụp, bộ đọc gói, sổ codec, lượt giữ; ghi chữ ký vào Bàn giao để A16, A17, A18 dùng.
