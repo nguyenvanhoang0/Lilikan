@@ -14,6 +14,7 @@ import {
   libShelfList,
   libStoryCreate,
   libStoryGet,
+  vaultLastGet,
   vaultOpen,
 } from "./gen/commands";
 import type { OpId } from "../types/gen/OpId";
@@ -24,6 +25,7 @@ export function newOpId(): OpId {
 }
 
 export interface WritingCommands {
+  readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultOpen: typeof vaultOpen;
   readonly libShelfList: typeof libShelfList;
   readonly libStoryGet: typeof libStoryGet;
@@ -40,6 +42,7 @@ export interface WritingCommands {
 }
 
 export const TAURI_COMMANDS: WritingCommands = {
+  vaultLastGet,
   vaultOpen,
   libShelfList,
   libStoryGet,
