@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A17`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 6.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A17`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 4 | `docs/phieu/P-D03-mau-vong-sqlite-bo-tep.md` | Nội dung cần làm | 32–39 | 262 |
 | 5 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
 | 6 | `docs/phieu/P-B22-man-chua-mo-kho-theo-a19.md` | Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL) | 33–41 | 392 |
-| 7 | `src-tauri/src/vault.rs` | toàn tệp | 1–460 | 1.961 |
+| 7 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
 
 Ngoài bảng: sau khi P-A15, P-D03, P-A21 gộp, đọc Bàn giao của ba phiếu đó; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `vault_rebuild_folder`, `vault_folder_relink`, `vault_backup_restore`; mã lỗi `vault.id_mismatch`, `vault.format_newer`, `io.unreadable`.
 
