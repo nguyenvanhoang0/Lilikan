@@ -72,7 +72,7 @@ Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn (`vault
 - [x] Ca qua Tauri: gọi `vault_last_get` bằng `invoke` đã đăng ký (không gọi hàm trực tiếp); sổ rỗng trả `{ last_opened: null, last_attempt: null }`
 - [x] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt`
 - [x] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -80,15 +80,15 @@ Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_reli
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 3/3 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm A19 HTML §4 và CSS liên quan để đo, quyết định PR #117, #134, #154 để đối chiếu phạm vi, danh mục và sổ sở hữu để tra hợp đồng, khung Bàn giao và danh sách duyệt L2 để tự kiểm.
-- **Đã xong** 4a đọc mục có `open_seq` lớn nhất và chỉ hiện khi thư mục còn; 4b thử đúng đích, cùng `op_id`; 4c cho viết tiếp khi có bản làm việc. Chủ dự án đã duyệt hai cầu nối desktop riêng cho hộp chọn và Explorer. Explorer chỉ nhận đích lượt mở hiện hành hoặc thư mục cha. Màn chẩn đoán giữ tuyến riêng. Ảnh 4a, 4b, 4c ở `app/screenshots/P-B22/`.
-- **Kiểm** 7 ca Rust P-B22, 26 ca Playwright kho và 34 ca khung/luồng viết. Kiểm cục bộ theo AGENTS.md đạt. Môi trường dùng gói có sẵn ở workspace vì script thiết lập thiếu `sudo`. Tự kiểm L2 đã đối chiếu các quyết định, chạy đỏ trước cho hành vi mới, sửa ở nguồn đích và ở cổng khởi động.
-- **Còn mở** Đối chiếu hình theo lô với canvas A19 `1796799738-66d6`, ghi nợ hình khi gộp. Kiểm thao tác mở Explorer trên Windows thật.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo. Một lượt kiểm cổng dừng, một lượt thực hiện.
+- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Đọc mục Đã chốt và Phạm vi sửa để đối chiếu, `duyet-pr.md` §§1–7 để tự kiểm, `loi.toml` để tra lỗi IPC, và báo cáo vòng 1 của PR #167.
+- **Đã xong** Mỗi lượt giữ quyền mở kho từ hộp chọn tới khi cập nhật màn. Hủy hộp chọn giữ đích và `op_id` của lượt lỗi. 4a/4b/4c báo lỗi đọc đích riêng. Thanh điều hướng ở lại dưới dải khung khi focus làm màn 4b cuộn. Cầu nối desktop nằm trong bridge, bản mẫu dùng kiểu sinh. Lần đầu, lệnh đọc có thể tạo thư mục dữ liệu và `vaults.lock` rỗng để cùng khóa với đường ghi; lệnh chỉ đọc sổ và không phục hồi.
+- **Kiểm** `pnpm exec playwright test vault-gate.spec.js -g 'during the picker|cancelling the picker'` đỏ 2/2 trước sửa, xanh 2/2 sau sửa. Ca B1 làm A lỗi sau khi B đã vào Thư viện. Ca kề kiểm hủy rồi thử lại đúng A. Đã chạy bộ kiểm AGENTS.md.
+- **Còn mở** Kiểm Explorer trên Windows thật. Nợ hình A19 `1796799738-66d6` đối chiếu theo lô khi gộp. Ảnh ba trạng thái ở `app/screenshots/P-B22/`.
+- **Tiêu hao** Không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất. Hai phiên thực hiện kể cả lượt sửa này.
 
 ### Chỗ lệch bản sao
 
-- 4c thay “Chỉ chỗ mới…” bằng liên kết mở thư mục cha theo chốt TL; chuyển “Để sau, vẫn viết” thành nút chính khi có bản làm việc.
-- Cỡ chữ 16/13 px của bản sao dùng token 15/14 px gần nhất. Nút phụ dùng nền, đệm và bo góc của Button chung. Hộp 420 px trong bảng là khung minh họa; màn thật lấp đầy chiều cao sau dải khung.
+- 4c dùng liên kết mở thư mục cha theo chốt TL. “Để sau, vẫn viết” là nút chính khi bản làm việc đã mở.
+- Cỡ chữ 16/13 px của bản sao dùng token 15/14 px. Nút phụ dùng kích cỡ và nền của Button chung. Màn lấp đầy chiều cao sau dải khung.
 
-**Câu hỏi cho chủ dự án:** Khi nhận `vault.not_found` trước lúc giữ được bản làm việc, 4c khóa nút viết tiếp và vẫn cho mở thư mục cha. Nếu cần đường quay lại hộp chọn ngay tại 4c trong ca này, xin chốt nhãn và vị trí.
+**Câu hỏi cho chủ dự án:** Hiện hai nút 4a dùng chung hộp chọn và `vault_open` của P-B11. Chờ chốt nếu cần phân biệt kho có sẵn với tạo kho. Khi 4c chưa có bản làm việc, nút viết tiếp bị khóa và liên kết thư mục cha vẫn dùng được. Chờ chốt nhãn và vị trí nếu cần thêm lối về hộp chọn.

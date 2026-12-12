@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
+  import { pickVaultFolder } from "../lib/bridge/vault";
   import { t } from "../lib/i18n/translate";
   import {
     libraryAdapter,
@@ -44,7 +45,6 @@
   } from "./router";
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
-  import { pickVaultFolder } from "./vault-desktop";
   import VaultGate from "./VaultGate.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
@@ -97,7 +97,9 @@
   // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
   let routeVersion = $state(0);
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
-  let lastRequest: VaultOpenReq | null = null;
+  let lastRequest = $state.raw<VaultOpenReq | null>(null);
+  let activeVaultAction = $state<symbol | null>(null);
+  let vaultLookupError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   const vaultGate = $derived(
@@ -234,13 +236,25 @@
     }
   }
 
-  async function readVaultTargets() {
+  async function showVaultGate(
+    screen: "closed" | "locked" | "missing",
+    action: symbol,
+  ) {
+    let targets: VaultLastGetRes | null = null;
+    let lookupError: unknown = null;
     try {
-      return await commands.vaultLastGet({});
-    } catch {
-      // Lỗi đọc sổ không được thay lỗi mở kho hoặc chặn bản làm việc đã mở.
-      return null;
+      targets = await commands.vaultLastGet({});
+    } catch (received) {
+      lookupError = received;
     }
+    if (activeVaultAction !== action) return;
+    vaultTargets = targets;
+    vaultLookupError = lookupError;
+    // Nếu IPC trả sổ hợp lệ mà thiếu đích đang bị giữ, hiện lỗi mở kho chung như trước.
+    phase =
+      screen === "locked" && targets !== null && targets.last_attempt === null
+        ? "failed"
+        : screen;
   }
 
   async function continueStartup() {
@@ -251,19 +265,31 @@
     }
   }
 
-  async function start(
-    req: VaultOpenReq = { op_id: newOpId(), vault_folder: null },
-  ) {
+  // Giữ cùng một lượt từ lúc mở hộp chọn tới khi cập nhật màn và điểm Viết tiếp.
+  // Mọi ngả vào dùng cổng này, kể cả khi hộp chọn gốc vẫn để WebView nhận bàn phím.
+  async function runVaultAction(run: (action: symbol) => Promise<void>) {
+    if (activeVaultAction !== null) return;
+    const action = Symbol();
+    activeVaultAction = action;
+    try {
+      await run(action);
+    } finally {
+      if (activeVaultAction === action) activeVaultAction = null;
+    }
+  }
+
+  async function openVault(req: VaultOpenReq, action: symbol) {
     lastRequest = req;
     phase = "opening";
     startError = null;
     vaultTargets = null;
+    vaultLookupError = null;
     workspaceOpened = false;
     try {
       const opened = await commands.vaultOpen(req);
+      if (activeVaultAction !== action) return;
       if (opened.status === "cancelled") {
-        vaultTargets = await readVaultTargets();
-        phase = "closed";
+        await showVaultGate("closed", action);
         return;
       }
       workspaceOpened = true;
@@ -271,48 +297,51 @@
         !opened.vault_status.folder_exists ||
         opened.vault_status.folder_state === "missing"
       ) {
-        vaultTargets = await readVaultTargets();
-        phase = "missing";
+        await showVaultGate("missing", action);
         return;
       }
     } catch (received) {
+      if (activeVaultAction !== action) return;
       startError = received;
       const { code } = received as AppError;
       if (code === "vault.locked" || code === "vault.not_found") {
-        vaultTargets = await readVaultTargets();
-        if (code === "vault.not_found") {
-          phase = "missing";
-          return;
-        }
-        if (vaultTargets?.last_attempt) {
-          phase = "locked";
-          return;
-        }
+        await showVaultGate(
+          code === "vault.locked" ? "locked" : "missing",
+          action,
+        );
+      } else {
+        phase = "failed";
       }
-      phase = "failed";
       return;
     }
     await continueStartup();
   }
 
-  async function chooseVaultFolder() {
-    const folder = await pickVaultFolder();
-    if (folder !== null) {
-      await start({ op_id: newOpId(), vault_folder: folder });
-    }
+  function start(req: VaultOpenReq = { op_id: newOpId(), vault_folder: null }) {
+    return runVaultAction((action) => openVault(req, action));
+  }
+
+  function chooseVaultFolder() {
+    return runVaultAction(async (action) => {
+      const folder = await pickVaultFolder();
+      if (activeVaultAction !== action || folder === null) return;
+      await openVault({ op_id: newOpId(), vault_folder: folder }, action);
+    });
   }
 
   function reopen(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder });
   }
 
+  const retryFolder = $derived(
+    lastRequest?.vault_folder ??
+      vaultTargets?.last_attempt?.vault_folder ??
+      null,
+  );
+
   function retryLocked() {
-    const target = vaultTargets?.last_attempt;
-    if (target && lastRequest) {
-      void start({
-        op_id: lastRequest.op_id,
-        vault_folder: target.vault_folder,
-      });
+    if (lastRequest && retryFolder !== null) {
+      void start({ op_id: lastRequest.op_id, vault_folder: retryFolder });
     }
   }
 
@@ -329,7 +358,9 @@
     <TitleBar {frame} {place} railOnLeft={false} />
     {#if vaultGate !== null && route.page !== "vault_status"}
       <div class="vault-gate-layout">
-        <Navbar {inLibrary} {libraryHref} vaultClosed />
+        <div class="rail-slot">
+          <Navbar {inLibrary} {libraryHref} vaultClosed />
+        </div>
         <VaultGate
           screen={vaultGate}
           folder={vaultGate === "closed"
@@ -338,6 +369,9 @@
               : null
             : (vaultTargets?.last_attempt?.vault_folder ?? null)}
           {workspaceOpened}
+          openingVault={activeVaultAction !== null}
+          {vaultLookupError}
+          canRetry={retryFolder !== null}
           choose={chooseVaultFolder}
           {reopen}
           retry={retryLocked}

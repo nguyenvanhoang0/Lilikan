@@ -18,6 +18,7 @@ import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { Volume } from "../types/gen/Volume";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { WritingCommands } from "./commands";
 
 type ErrorCode = keyof typeof ERROR_CODE;
@@ -329,8 +330,7 @@ export function sampleCommands(
     }
   }
 
-  let lastOpened: { vault_folder: string; folder_exists: boolean } | null =
-    null;
+  let lastOpened: VaultLastTarget | null = null;
   const commands: WritingCommands = {
     vaultLastGet: () =>
       Promise.resolve({ last_opened: lastOpened, last_attempt: lastOpened }),

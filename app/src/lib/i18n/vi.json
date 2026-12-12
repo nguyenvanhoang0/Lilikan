@@ -33,6 +33,7 @@
   "shell.vault.locked_folder_hint": " để xem chương trình nào đang dùng nó",
   "shell.vault.locked_hint": "Đóng chương trình đó rồi Thử lại. Không thấy chương trình nào thì khởi động lại máy.",
   "shell.vault.locked_title": "Kho đang bị một chương trình khác giữ",
+  "shell.vault.lookup_error": "Chưa đọc được thông tin kho.",
   "shell.vault.missing_description": "{path} không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.",
   "shell.vault.missing_hint": "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.",
   "shell.vault.missing_title": "Không thấy thư mục kho",

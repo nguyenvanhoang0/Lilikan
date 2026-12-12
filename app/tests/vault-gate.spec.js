@@ -23,11 +23,21 @@ async function start(
   lastOpened = folder(recent),
   lastAttempt = folder(attempted),
   picked = null,
+  { holdPicker = false, revealRace = false, lookupError = null } = {},
 ) {
   await page.addInitScript(
-    ({ results, lastOpened, lastAttempt, picked }) => {
+    ({
+      results,
+      lastOpened,
+      lastAttempt,
+      picked,
+      holdPicker,
+      revealRace,
+      lookupError,
+    }) => {
       window.vaultRequests = [];
       window.folderRequests = [];
+      let mostRecentAttempt = lastAttempt;
       window.isTauri = true;
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
@@ -41,6 +51,21 @@ async function start(
               return 1;
             case "vault_open": {
               const index = window.vaultRequests.push(args.req) - 1;
+              if (
+                revealRace &&
+                args.req.vault_folder === lastAttempt.vault_folder
+              ) {
+                return new Promise((_, reject) => {
+                  window.rejectVaultRetry = () => reject(results[0]);
+                });
+              }
+              if (revealRace && args.req.vault_folder === picked) {
+                mostRecentAttempt = {
+                  vault_folder: picked,
+                  folder_exists: true,
+                };
+                return results[1];
+              }
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
               if (result.code) throw result;
@@ -48,12 +73,21 @@ async function start(
             }
             case "vault_folder_pick":
               window.folderRequests.push("pick");
+              if (holdPicker) {
+                return new Promise((resolve) => {
+                  window.finishVaultPicker = () => resolve(picked);
+                });
+              }
               return picked;
             case "vault_folder_show":
               window.folderRequests.push(args.req);
               return null;
             case "vault_last_get":
-              return { last_opened: lastOpened, last_attempt: lastAttempt };
+              if (lookupError !== null) throw lookupError;
+              return {
+                last_opened: lastOpened,
+                last_attempt: mostRecentAttempt,
+              };
             case "cfg_diag_mark":
               return { accepted: true };
             case "ed_resume_get":
@@ -66,7 +100,15 @@ async function start(
         },
       };
     },
-    { results, lastOpened, lastAttempt, picked },
+    {
+      results,
+      lastOpened,
+      lastAttempt,
+      picked,
+      holdPicker,
+      revealRace,
+      lookupError,
+    },
   );
   await page.goto("/");
 }
@@ -129,6 +171,103 @@ test("B22 4b retries the picker target with the original operation", async ({
   const [startup, retry] = await page.evaluate(() => window.vaultRequests);
   expect(retry).toEqual({ op_id: startup.op_id, vault_folder: attempted });
 });
+
+test("B22 4b keeps the successful vault after a retry attempt during the picker", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("vault.locked", true), opened(true)],
+    folder(recent),
+    folder(attempted),
+    recent,
+    {
+      holdPicker: true,
+      revealRace: true,
+    },
+  );
+  await button(page, "Mở kho khác…").click();
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests))
+    .toEqual(["pick"]);
+  await button(page, "Thử lại").press("Enter");
+  await page.evaluate(() => window.finishVaultPicker());
+  const library = page.getByRole("heading", { name: "Thư viện", exact: true });
+  await expect(library).toBeVisible();
+  await page.evaluate(async () => {
+    window.rejectVaultRetry?.();
+    await new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
+  });
+  await expect(library).toBeVisible();
+  const [startup, selected, ...unexpected] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(unexpected).toEqual([]);
+  expect(selected.vault_folder).toBe(recent);
+  expect(selected.op_id).not.toBe(startup.op_id);
+});
+
+test("B22 4b cancelling the picker restores retry for its original target", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("vault.locked", true), opened(true)],
+    folder(recent),
+    folder(attempted),
+    null,
+    { holdPicker: true },
+  );
+  const picker = button(page, "Mở kho khác…");
+  const retry = button(page, "Thử lại");
+  await picker.click();
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests))
+    .toEqual(["pick"]);
+  await expect(retry).toBeDisabled();
+  await page.evaluate(() => window.finishVaultPicker());
+  await expect(picker).toBeFocused();
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  const [startup, next, ...unexpected] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(unexpected).toEqual([]);
+  expect(next).toEqual({ op_id: startup.op_id, vault_folder: attempted });
+});
+
+for (const [result, title, action] of [
+  [cancelled, "Chưa mở kho nào", "Mở kho…"],
+  [
+    error("vault.locked", true),
+    "Kho đang bị một chương trình khác giữ",
+    "Mở kho khác…",
+  ],
+  [opened(false), "Không thấy thư mục kho", "Để sau, vẫn viết"],
+]) {
+  test(`B22 reports a lookup failure while keeping ${title}`, async ({
+    page,
+  }) => {
+    await start(page, [result], folder(recent), folder(attempted), null, {
+      lookupError: error("io.permission", false),
+    });
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText(
+      "Chưa đọc được thông tin kho.",
+    );
+    await expect(button(page, action)).toBeEnabled();
+    if (result.code === "vault.locked") {
+      await expect(button(page, "Thử lại")).toBeDisabled();
+    }
+  });
+}
 
 for (const result of [error("vault.not_found", false), opened(false)]) {
   test(`B22 4c identifies the attempted directory after ${result.code ?? result.status}`, async ({
@@ -204,7 +343,7 @@ test("B22 a long Vietnamese directory wraps in the narrow 4b screen", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 600 });
-  const longPath = "E:\\" + "Thư mục viết truyện dài".repeat(22) + "\\Kho";
+  const longPath = "E:\\" + "Thư mục viết truyện dài".repeat(56) + "\\Kho";
   await start(
     page,
     [error("vault.locked", true)],
@@ -213,6 +352,11 @@ test("B22 a long Vietnamese directory wraps in the narrow 4b screen", async ({
   );
   const path = page.getByText(longPath, { exact: true });
   await expect(path).toBeVisible();
+  await expect(button(page, "Thử lại")).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  for (const label of ["Cài đặt", "Trợ giúp"]) {
+    await expect(button(page, label)).toBeInViewport({ ratio: 1 });
+  }
   const rect = await path.boundingBox();
   expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
   expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
