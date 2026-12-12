@@ -1,6 +1,6 @@
 # P-A23 · Ánh xạ lỗi tệp và thử lại khóa chia sẻ của bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md). Chạy song song với [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) và [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không chung tệp.
 
 ## Mục lục đọc
@@ -84,7 +84,7 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 14 ô; chỉ nơi cần gọi hàm ở A16, A17, A18)
+- [x] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 14 ô; chỉ nơi cần gọi hàm ở A16, A17, A18)
 - [ ] Hàm ánh xạ và ca 4 đến 9, 12, 14
 - [ ] Bộ thử lại và ca 1 đến 3, 10, 11, 13
 - [ ] Ghi Bàn giao (chữ ký hàm, cách bọc một thao tác tệp, cách A16, A17, A18 gọi)
@@ -101,4 +101,14 @@ Thêm mã lỗi; đổi `From<io::Error>` của kho SQLite; thử lại cả lư
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm các mục công việc trong P-A23 để lập kế hoạch, các dòng liên quan trong danh mục, 17 §7.5, Hợp đồng giao tiếp §4 và quyết định TL ở #155, #180 để đối chiếu biên lỗi. Tra `SO_HUU.toml`, mẫu PR, khung Bàn giao và các ca lỗi của P-A16, P-A17, P-A18 để xác định phạm vi và điểm gọi.
+- **Đã xong** Kế hoạch cho 14 ô Bảng ca ở bình luận PR nháp.
+- **Kiểm** Cổng `bat-dau` đạt trên `2e6bf55`.
+- **Còn mở** Chờ xác nhận kế hoạch trước khi viết ca đỏ và triển khai.
+- **Tiêu hao** 1 phiên. Phiên này không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Mã 1224 có trong bảng thử lại, còn `loi.toml` và phần quy tắc của phiếu nêu 32/33. Kế hoạch đề xuất chỉ thử lại 32/33.
+- Danh mục yêu cầu dừng khi chạm 3.000 ms. Sau bốn lần chờ là 1.500 ms và lần chờ cuối bị cắt còn 1.500 ms. Kế hoạch đề xuất dừng tại trần, kiểm đủ năm lần thử lại bằng cấu hình thử có trần cao hơn.
+- Hợp đồng §4 quy định `detail` là chuỗi và `fields` chứa `FieldError`. Kế hoạch đề xuất ghi lý do trong chuỗi JSON của `detail` và dùng `FieldError` cho `destination`.
