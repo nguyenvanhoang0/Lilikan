@@ -23,7 +23,12 @@ async function start(
   lastOpened = folder(recent),
   lastAttempt = folder(attempted),
   picked = null,
-  { holdPicker = false, revealRace = false, lookupError = null } = {},
+  {
+    holdPicker = false,
+    revealRace = false,
+    holdIncident = false,
+    lookupError = null,
+  } = {},
 ) {
   await page.addInitScript(
     ({
@@ -33,10 +38,13 @@ async function start(
       picked,
       holdPicker,
       revealRace,
+      holdIncident,
       lookupError,
     }) => {
       window.vaultRequests = [];
       window.folderRequests = [];
+      window.resumeReads = 0;
+      const incident = { reloaded: 0, previous_outcome: "clean" };
       let mostRecentAttempt = lastAttempt;
       window.isTauri = true;
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
@@ -90,7 +98,15 @@ async function start(
               };
             case "cfg_diag_mark":
               return { accepted: true };
+            case "cfg_incident_get":
+              if (holdIncident) {
+                return new Promise((resolve) => {
+                  window.finishIncidentRead = () => resolve(incident);
+                });
+              }
+              return incident;
             case "ed_resume_get":
+              window.resumeReads += 1;
               return { point: null };
             case "lib_shelf_list":
               return { stories: [], total_stories: 0 };
@@ -107,6 +123,7 @@ async function start(
       picked,
       holdPicker,
       revealRace,
+      holdIncident,
       lookupError,
     },
   );
@@ -273,7 +290,16 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
   test(`B22 4c identifies the attempted directory after ${result.code ?? result.status}`, async ({
     page,
   }) => {
-    await start(page, [result], folder(recent), folder(attempted, false));
+    await start(
+      page,
+      [result],
+      folder(recent),
+      folder(attempted, false),
+      null,
+      {
+        holdIncident: result.status === "opened",
+      },
+    );
     await expect(
       page.getByRole("heading", { name: "Không thấy thư mục kho" }),
     ).toBeVisible();
@@ -282,9 +308,12 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
     if (result.status === "opened") {
       await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
       await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      await page.evaluate(() => window.finishIncidentRead());
       await expect(
         page.getByRole("heading", { name: "Thư viện", exact: true }),
       ).toBeVisible();
+      expect(await page.evaluate(() => window.resumeReads)).toBe(1);
     }
   });
 }

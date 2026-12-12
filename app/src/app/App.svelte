@@ -409,7 +409,7 @@
           choose={chooseVaultFolder}
           {reopen}
           retry={retryLocked}
-          continueWriting={() => void continueStartup()}
+          continueWriting={() => void runVaultAction(continueStartup)}
         />
       </div>
     {:else}

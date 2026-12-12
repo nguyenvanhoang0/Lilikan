@@ -88,15 +88,13 @@ Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_reli
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Đọc thêm mục Nghiệm thu để rà Bàn giao, `duyet-pr.md` §1 để đối chiếu điều kiện CI, báo cáo vòng 2 và phản hồi TL trên PR #167.
-- **Đã xong** Hai nút 4a dùng chung hộp chọn và `vault_open` của P-B11. Thư mục đã đăng ký mở kho tương ứng. Thư mục chưa đăng ký đi qua luồng dựng kho hiện hành. Mỗi lượt giữ quyền từ hộp chọn đến khi cập nhật màn. Hủy hộp chọn giữ đích và `op_id` của lượt lỗi. Lệnh đọc sổ có thể khởi tạo thư mục dữ liệu và tệp khóa rỗng `vaults.lock`.
-- **Kiểm** Bộ kiểm cục bộ theo AGENTS.md và 42 ca Playwright đạt. Ca Playwright MHT-07 dùng sáu tên thư mục tiếng Việt, mỗi tên 207 đơn vị UTF-16. Cả Cài đặt và Trợ giúp còn trong vùng nhìn ở 360×600 sau khi nút Thử lại nhận focus.
-- **Còn mở** Theo dõi P-B35 cho ca `b33_native_close_latency` trên Rust Windows. Điều kiện gộp theo CI của commit mới nhất trên PR. Đối chiếu hình A19 `1796799738-66d6` theo lô khi gộp. Kiểm Explorer trên Windows thật. Ảnh ở `app/screenshots/P-B22/`.
-- **Tiêu hao** Không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất. Ba phiên thực hiện kể cả lượt sửa này.
+- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Đọc thêm `duyet-pr.md` §§1, 7 để đối chiếu CI và Dừng vá, cùng mục Đã chốt và Nghiệm thu từ PR TL #178 để giữ phạm vi khi giải quyết xung đột. Đã đọc báo cáo vòng 3 và các quyết định trên PR #167.
+- **Đã xong** Đã rebase và giữ luồng đọc sự cố P-B21 cùng quyền giữ lượt P-B22. Hai nút 4a dùng chung hộp chọn và `vault_open` của P-B11: mở kho tương ứng nếu thư mục đã đăng ký, còn lại đi qua luồng dựng hiện hành. Hủy hộp chọn 4b giữ đích và `op_id` của lượt lỗi. Phạm vi 4c theo PR #178: liên kết mở thư mục cha theo đích của lượt mở, nút viết tiếp chỉ bật khi đã có bản làm việc.
+- **Kiểm** Bộ kiểm cục bộ theo AGENTS.md và 202 ca Playwright đạt. Ca `vault-gate.spec.js -g 'attempted directory after opened'` đỏ khi nhấn viết tiếp hai lần trước khi IPC sự cố trả về: hai lần đọc điểm viết tiếp. Sau khi dùng cùng cổng giữ lượt, ca chỉ đọc một lần. Ca B1 kiểm chọn B và hủy rồi thử lại đúng A.
+- **Còn mở** P-B36 phụ trách nút **Mở kho khác…** ở 4c khi chưa có bản làm việc. Theo dõi P-B35 cho ca Windows `b33_native_close_latency`. Kiểm Explorer trên Windows thật và đối chiếu hình A19 `1796799738-66d6` theo lô. Ảnh ở `app/screenshots/P-B22/`.
+- **Tiêu hao** Không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất. Bốn phiên thực hiện kể cả lượt này.
 
 ### Chỗ lệch bản sao
 
 - 4c dùng liên kết mở thư mục cha theo chốt TL. “Để sau, vẫn viết” là nút chính khi bản làm việc đã mở.
 - Cỡ chữ 16/13 px của bản sao dùng token 15/14 px. Nút phụ dùng kích cỡ và nền của Button chung. Màn lấp đầy chiều cao sau dải khung.
-
-**Câu hỏi cho chủ dự án:** Ở 4c khi chưa có bản làm việc, nút viết tiếp đang bị khóa và liên kết thư mục cha vẫn dùng được. Đề xuất vòng 2 là dùng **Mở kho khác…** làm nút chính, giữ liên kết và giữ đích cũ khi hủy hộp chọn. Chờ chốt trước khi đổi giao diện.
