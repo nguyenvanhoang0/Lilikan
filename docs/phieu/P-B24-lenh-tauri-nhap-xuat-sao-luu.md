@@ -1,0 +1,69 @@
+# P-B24 · Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp
+
+- **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A19](P-A19-xuat-chuong-markdown.md); **Mở khóa** P-B28
+
+## Mục lục đọc
+
+**4 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-B22-man-chua-mo-kho-theo-a19.md` | Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL) | 33–41 | 392 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–73 | 1.408 |
+| 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–460 | 1.961 |
+| 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.444 |
+
+Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A19 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.
+
+## Mục tiêu
+
+Nối hàm lõi vào lệnh Tauri: `vault_backup_now`, `vault_backup_list`, `vault_backup_restore`, `vault_import_preview`, `vault_import`, `vault_export`, `vault_job_status`, `vault_rebuild_folder`, `vault_folder_relink`, kèm hộp chọn tệp hoặc thư mục của hệ điều hành. Lệnh chỉ chuyển đổi: không SQL, không nghiệp vụ. Kiểm bằng: gọi mỗi lệnh qua Tauri với bản giả hàm lõi, `job_id` trả về và `vault_job_status` báo tiến độ.
+
+## Nội dung cần làm
+
+1. Mỗi lệnh đúng tên, một `Req` một `Res`, `Result<Res, AppError>`, mutation có `op_id`, theo `lenh_nen_v0.toml` (không đổi tên, không thêm lệnh).
+2. Hộp chọn tệp hoặc thư mục: lệnh `pick_*` đã có hoặc cần thêm theo `quy-uoc-ma.md`; **Cần chốt** nếu `lenh_nen_v0.toml` chưa có tên (dừng ở bước kế hoạch, TL thêm).
+3. Việc nền: lệnh mutation trả `job_id` ngay; tiến độ qua `vault_job_status`; hủy qua cơ chế hủy việc nền đã có (không thêm lệnh mới).
+4. Ánh xạ lỗi từ lõi sang `AppError` đúng mã ở `loi.toml` (`io.disk_full`, `io.unreadable`, `io.legacy_encoding`, `vault.id_mismatch`, `vault.format_newer`, `vault.locked`, `op.cancelled`, …).
+5. Đăng ký lệnh ở `main.rs`; nối cầu `app/src/lib/bridge/` nếu lệnh dùng giao diện (kiểu TS sinh bằng `python3 tools/gen_ts.py`, commit kèm).
+6. Nối đúng trạng thái adapter theo quy tắc "trạng thái ở adapter" của `phieu-viec.md`: mọi đường ghi và xóa trạng thái nhớ (ví dụ đích lượt mở gần nhất) được liệt kê trong kế hoạch.
+
+## Phạm vi sửa
+
+`src-tauri/src/` (tệp mới `backup.rs`, `import_export.rs`; `main.rs` để đăng ký; `state.rs` nếu cần trạng thái việc nền); `app/src/lib/bridge/gen/commands.ts` (sinh lại). Không chạm `crates/` (ngoài việc gọi), `app/src/` giao diện, migration.
+
+## Hợp đồng
+
+Không đổi tên lệnh hay mã lỗi. Nếu cần trường mới trong `Req`/`Res`: ghi **Cần chốt** và dừng ở kế hoạch.
+
+## Dữ liệu
+
+Không migration. Không SQL ở adapter.
+
+## Miền hỗ trợ
+
+- Trong miền: Windows cục bộ, thư mục NTFS, tên có dấu (MHT-07 đến MHT-11) theo hàm lõi.
+- **Ngoài miền:** thư mục OneDrive, Dropbox (lõi từ chối, adapter chỉ chuyển mã lỗi); hộp chọn trên ổ mạng; đo hiệu năng.
+
+## Tiến độ
+
+- [ ] Kế hoạch (danh sách lệnh, hộp chọn, trạng thái adapter, Cần chốt nếu có)
+- [ ] Lệnh sao lưu và phục hồi, xuất
+- [ ] Lệnh nhập có xem trước, dựng lại và chỉ chỗ mới
+- [ ] Hộp chọn, ánh xạ lỗi, đăng ký IPC, kiểu TS sinh
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mỗi lệnh có ca qua Tauri với hàm lõi giả: thành công, lỗi đúng mã, hủy
+- [ ] Mọi lệnh đã đăng ký ở `main.rs`
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Không làm
+
+Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đến P-A19); lệnh tìm (P-B29).
+
+## Bàn giao
+
+(Người làm điền khi xong)

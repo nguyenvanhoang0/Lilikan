@@ -1,0 +1,85 @@
+# P-C12 · Tìm có dấu và không dấu đúng Unicode
+
+- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), P-T03, P-D05 (đã xong); **Mở khóa** P-C15, P-D04, P-B27
+
+## Mục lục đọc
+
+**6 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C12`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.8. Văn bản Unicode và tiếng Việt: bất biến và bảng ca | 478–522 | 1.725 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
+| 3 | `docs/phieu/P-D05-bo-chuoi-unicode-mau.md` | Mục tiêu | 20–23 | 65 |
+| 4 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 476 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–241 | 982 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | toàn tệp | 1–84 | 253 |
+
+Ngoài bảng: `docs/phat-trien/sqlite/unicode_mau.json`, `docs/phat-trien/sqlite/bo_dau_mau.json` (đáp án độc lập; chỉ đọc cấu trúc), Bàn giao của P-C11 sau khi gộp.
+
+## Mục tiêu
+
+Truy vấn tìm theo đúng các ca Unicode của đặc tả N3: chữ Việt NFC và NFD tìm ra nhau, dấu chồng, cụm vắt qua ranh giới đoạn, ranh giới theo cụm ký tự (không cắt giữa cặp thay thế hay ZWJ), và phạm vi đúng sau khi Doc bị dời. Kiểm bằng bộ chuỗi `unicode_mau.json` (đáp án tính độc lập bằng Python) và bộ `bo_dau_mau.json`.
+
+## Bất biến
+
+1. **NFC và NFD tìm ra nhau.** Truy vấn và đoạn lập chỉ mục được chuẩn hóa NFC trên khóa có dấu; văn bản gốc giữ nguyên byte để hiện đoạn trích. Ví dụ: đoạn lưu `ấ` NFD, truy vấn `ấ` NFC → khớp; đoạn trích hiện NFD đúng như đã lưu.
+2. **Có dấu ưu tiên.** Tìm không dấu vẫn ưu tiên kết quả khớp dấu (đã có từ P-C04). Ví dụ: truy vấn `duong` xếp `đường` sau `duong` nếu cùng điểm khác.
+3. **Vị trí kết quả đổi về đoạn gốc đúng.** Offset trả cho giao diện theo đơn vị UTF-16 của đoạn gốc; đoạn trích không cắt giữa cặp thay thế, chuỗi ZWJ hay dấu chồng. Ví dụ: đoạn `👩‍💻X`, khớp `X` → offset UTF-16 4; trích không tách `👩‍💻`.
+4. **Cụm vắt qua ranh giới đoạn.** Cụm hai từ nằm ở cuối đoạn trước và đầu đoạn sau **không** khớp (đoạn là đơn vị tìm). Ví dụ: `Ren` cuối đoạn 1, `Nam` đầu đoạn 2, truy vấn `"Ren Nam"` → không kết quả; mỗi từ riêng vẫn tìm được.
+5. **Phạm vi theo vị trí hiện hành.** Sau khi dời Doc từ Truyện A sang B (hoặc ra ngoài), kết quả theo phạm vi B, không còn ở A (cập nhật cả phạm vi đi và đến, 17 §6.2). Ví dụ: tìm trong A sau dời → 0 kết quả; tìm trong B → có.
+6. **Đang soạn IME không vào chỉ mục.** Chỉ mục lấy bản đã chốt đã lưu; chuỗi đang tổ hợp chưa tới lượt lưu không có trong kết quả (17 §6.8, cột đang soạn IME). Ví dụ: đang gõ `t`+`o`+`a` chưa chốt, kho lưu `to` → tìm `toa` không ra, tìm `to` ra.
+
+## Bảng ca
+
+| # | Đầu vào | Kết quả bắt buộc |
+|---|---|---|
+| 1 | Mọi ca của `bo_dau_mau.json` làm truy vấn | Khớp đáp án độc lập |
+| 2 | Từng nhóm của `unicode_mau.json` (dấu chồng NFC/NFD, ZWJ, cặp thay thế, khoảng trắng không ngắt, biên) | Đúng đáp án trong mẫu; offset UTF-16 đúng |
+| 3 | Đoạn NFD, truy vấn NFC (và ngược lại) | Khớp; đoạn trích giữ byte gốc |
+| 4 | Truy vấn có khoảng trắng không ngắt hay nhiều khoảng trắng | Coi như một ranh giới từ |
+| 5 | Đoạn ngắn có emoji ZWJ ở sát chỗ khớp | Trích không cắt giữa cụm |
+| 6 | Cụm hai từ vắt hai đoạn | Không kết quả; từng từ vẫn tìm |
+| 7 | Dời Doc A → B | Kết quả đổi phạm vi đúng |
+| 8 | Doc có hai nhánh, chỉ mục bản chính | Chỉ bản chính; tra bản cũ theo yêu cầu |
+| 9 | Đang tổ hợp IME, chưa lưu | Không có trong kết quả (ca Node ở phiếu editor nếu cần; ca lõi: nội dung lưu quyết định) |
+| 10 | Tìm trong lúc chỉ mục đang cập nhật | Kết quả từ chỉ mục đã công bố; cờ đang cập nhật bật |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n5_search/` (`analyzer.rs`, `query.rs`, tệp mới nếu cần) và bộ thử; đọc `unicode_mau.json` làm đáp án. Không chạm `src-tauri/`, `app/`, migration, bộ chạy nền của P-C11.
+
+## Hợp đồng
+
+Không đổi: lệnh `search_query`, `search_status` đã có; `[tim] phien_ban_bo_phan_tich`: nếu đổi quy tắc chỉ mục (ví dụ thêm chuẩn hóa) thì tăng phiên bản này theo quy tắc đã ghi; việc tăng cần PR TL sửa `tham_so_mac_dinh.toml` trước, không tự sửa. **Cần chốt trước `san_sang`:** người làm xác định ở bước kế hoạch xem có phải tăng `analyzer_version` không; nếu có thì xin PR TL.
+
+## Dữ liệu
+
+Không migration. Chỉ mục dựng lại khi `analyzer_version` đổi (đã có).
+
+## Miền hỗ trợ
+
+- Trong miền: tiếng Việt NFC và NFD, dấu chồng, emoji ZWJ, cặp thay thế, khoảng trắng không ngắt (MHT của N3, P-T03).
+- **Ngoài miền:** TCVN3, VNI-Windows (chỉ báo `io.legacy_encoding` khi nhập, không tìm); chữ viết không phải Latin ngoài việc khớp đúng từng ký tự; tách từ tiếng Việt theo từ điển.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [ ] Ca bộ mẫu `bo_dau_mau.json` và `unicode_mau.json` làm đỏ rồi xanh (ca 1–5)
+- [ ] Phạm vi sau dời, bản chính, đang cập nhật (ca 7, 8, 10)
+- [ ] Cụm vắt ranh giới, IME (ca 6, 9)
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] 10 ca có bộ thử; đáp án từ tệp mẫu, không tự tính bằng chính mã Rust
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Không làm
+
+Bộ chạy nền (P-C11); dựng lại chỉ mục theo lệnh (P-C13); mở đúng bản hoặc đoạn (P-C15); màn tìm (P-B27, P-B29).
+
+## Bàn giao
+
+(Người làm điền khi xong)
