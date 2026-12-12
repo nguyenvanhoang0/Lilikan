@@ -109,7 +109,7 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7653034612).
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp phiên 6 theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7653809628).
 - Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548), [ba cách thoát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) và thử dừng WebView2 con. Đã gỡ khảo sát và `winsafe`. Chưa sửa sản phẩm. Ca 3 hồi quy xanh, 29/30 giữ giao dịch, chưa có p95 hợp lệ.
 
 |Ca 2 ban đầu, n=30|Gọi → ExitTime p95 (ms)|ExitTime → cha p95 (ms)|Ẩn → cha tối đa (ms)|Mẫu còn WebView2 sau 5 s|

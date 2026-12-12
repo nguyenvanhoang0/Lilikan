@@ -32,5 +32,8 @@ tempfile.workspace = true
 tauri = { workspace = true, features = ["test"] }
 ts-rs.workspace = true
 
+[target.'cfg(windows)'.dev-dependencies]
+winsafe.workspace = true
+
 [lints]
 workspace = true
