@@ -1,6 +1,6 @@
 # P-A23 · Ánh xạ lỗi tệp và thử lại khóa chia sẻ của bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md). Chạy song song với [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) và [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không chung tệp.
 
 ## Mục lục đọc
@@ -85,15 +85,15 @@ Không đổi.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 14 ô; chỉ nơi cần gọi hàm ở A16, A17, A18)
-- [ ] Hàm ánh xạ và ca 4 đến 9, 12, 14
-- [ ] Bộ thử lại và ca 1 đến 3, 10, 11, 13
-- [ ] Ghi Bàn giao (chữ ký hàm, cách bọc một thao tác tệp, cách A16, A17, A18 gọi)
+- [x] Hàm ánh xạ và ca 4 đến 9, 12, 14
+- [x] Bộ thử lại và ca 1 đến 3, 10, 11, 13
+- [x] Ghi Bàn giao (chữ ký hàm, cách bọc một thao tác tệp, cách A16, A17, A18 gọi)
 
 ## Nghiệm thu
 
-- [ ] 14 ca có bộ thử, đỏ trước khi sửa
+- [x] 14 ca có bộ thử, đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh (cả Windows)
-- [ ] Không còn `match` mã Win32 ngoài hàm này trong `n1_vault/` (ghi lệnh tìm vào Bàn giao)
+- [x] Không còn `match` mã Win32 ngoài hàm này trong `n1_vault/` (ghi lệnh tìm vào Bàn giao)
 
 ## Không làm
 
@@ -101,14 +101,14 @@ Thêm mã lỗi; đổi `From<io::Error>` của kho SQLite; thử lại cả lư
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm các mục công việc trong P-A23 để lập kế hoạch, các dòng liên quan trong danh mục, 17 §7.5, Hợp đồng giao tiếp §4 và quyết định TL ở #155, #180 để đối chiếu biên lỗi. Tra `SO_HUU.toml`, mẫu PR, khung Bàn giao và các ca lỗi của P-A16, P-A17, P-A18 để xác định phạm vi và điểm gọi.
-- **Đã xong** Kế hoạch cho 14 ô Bảng ca ở bình luận PR nháp.
-- **Kiểm** Cổng `bat-dau` đạt trên `2e6bf55`.
-- **Còn mở** Chờ xác nhận kế hoạch trước khi viết ca đỏ và triển khai.
-- **Tiêu hao** 1 phiên. Phiên này không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm phạm vi và ca lỗi P-A16–A18 để kiểm điểm gọi, 17 §7.5, Hợp đồng giao tiếp §4, các dòng danh mục, quyết định #155/#180 để đối chiếu ánh xạ và trần, `SO_HUU.toml`, mẫu PR, khung Bàn giao, danh sách tự duyệt và điều kiện ở #182.
+- **Đã xong** Mã ở `72f2bd7`. Dùng `n1_vault::file_errors::with_file_retry(clock: &dyn Clock, operation: impl FnMut() -> io::Result<T>) -> Result<T, AppError>` cho từng I/O có thể gọi lại an toàn. A16 bọc ghi, flush và đổi tên thế hệ. A17 bọc đọc gói, ghi đích tạm và công bố thư mục. A18 bọc đọc và ghi vùng tạm. Bên gọi chốt thế hệ, độ phủ hoặc kho đích sau thành công.
+- **Kiểm** Điều kiện 1 ở #182 có vết tên/lượt I/O tách khỏi lỗi lịch P-A21 tại `3ccf53c`. Điều kiện 2 có phép thử độc lập trần lượt và trần 3.000 ms, giữ thế hệ và độ phủ 40. Điều kiện 3 có kiểm trường đích, mất đích sau dựng tạm và lỗi quyền qua bộ ánh xạ. Đỏ 11 ô, hồi quy xanh 3 ô, mã mới xanh 16 ca kể cả ca kề. `rg -n 'raw_os_error' crates/lilikan-core/src/foundation/n1_vault` cho thấy bảng mã Win32 tập trung trong `file_errors.rs`. Fmt, Clippy lõi, 399 ca lõi, kiểm SQLite, hợp đồng, tools và ba lệnh app đạt cục bộ.
+- **Còn mở** Duyệt vòng 1 và kiểm workspace Linux/Windows trên PR. Máy cục bộ thiếu thư viện hệ thống Tauri.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- Mã 1224 có trong bảng thử lại, còn `loi.toml` và phần quy tắc của phiếu nêu 32/33. Kế hoạch đề xuất chỉ thử lại 32/33.
-- Danh mục yêu cầu dừng khi chạm 3.000 ms. Sau bốn lần chờ là 1.500 ms và lần chờ cuối bị cắt còn 1.500 ms. Kế hoạch đề xuất dừng tại trần, kiểm đủ năm lần thử lại bằng cấu hình thử có trần cao hơn.
-- Hợp đồng §4 quy định `detail` là chuỗi và `fields` chứa `FieldError`. Kế hoạch đề xuất ghi lý do trong chuỗi JSON của `detail` và dùng `FieldError` cho `destination`.
+- Kế hoạch dùng 32/33 theo `loi.toml`. Mã 1224 ra `unclassified`. Xác nhận nếu cần đưa 1224 vào nhóm thử lại.
+- Dừng đúng 3.000 ms theo danh mục. Ca 3 qua trần trong lần thử lại thứ ba, sau lượt đầu. Xin xác nhận nếu cần cho phép lượt I/O ngay tại trần.
+- Giữ kiểu `AppError` theo Hợp đồng §4. `detail` chứa chuỗi JSON `{"reason":"…"}` và trường `destination` dùng `FieldError`. Xin xác nhận nếu bên gọi cần định dạng chuỗi khác.
