@@ -1,0 +1,94 @@
+{
+  "format_version": 2,
+  "min_reader_format_version": 2,
+  "package_id": "66587c41-95b0-4240-8e35-000000000500",
+  "kind": "story",
+  "scope": {
+    "kind": "story",
+    "id": "00000000-0000-0000-0000-000000000010"
+  },
+  "created_utc_ms": 4,
+  "snapshot_commit_seq": 3,
+  "policy_version": 1,
+  "config_version": 1,
+  "history_level": "full",
+  "external_endpoints": [],
+  "module_codecs": {
+    "wiki": "records/modules/wiki"
+  },
+  "files": [
+    {
+      "path": "assets/6d/6d5bade090ea0673f2e7e911e0453234d7b300cbcf94c3829dcc6ca865adef93",
+      "kind": "asset",
+      "bytes": 250,
+      "sha256": "6d5bade090ea0673f2e7e911e0453234d7b300cbcf94c3829dcc6ca865adef93"
+    },
+    {
+      "path": "assets/d3/d3f71b3bc10f9c97954f448e565def1c1424392ad2a9254a74b744da18490feb",
+      "kind": "asset",
+      "bytes": 250,
+      "sha256": "d3f71b3bc10f9c97954f448e565def1c1424392ad2a9254a74b744da18490feb"
+    },
+    {
+      "path": "assets/f6/f6b793f87dadea3db49ecd6b7377796dc4d742ea72282a3a1895f12e61e3bc35",
+      "kind": "asset",
+      "bytes": 250,
+      "sha256": "f6b793f87dadea3db49ecd6b7377796dc4d742ea72282a3a1895f12e61e3bc35"
+    },
+    {
+      "path": "content/000001.jsonl",
+      "kind": "content",
+      "bytes": 1122,
+      "sha256": "d0a31f42c52287bf8e9a4426c972c510a8e575e6f5b9e112f03960198af0b0b3"
+    },
+    {
+      "path": "readable/00000000-0000-0000-0000-000000000014.md",
+      "kind": "readable",
+      "bytes": 60,
+      "sha256": "c7ad9671608da89cb856af4bc59c17450d13d0c878232f24e1e9f418f641c790"
+    },
+    {
+      "path": "readable/66587c41-95b0-4240-8e35-000000000114.md",
+      "kind": "readable",
+      "bytes": 74,
+      "sha256": "bf4ef61bae89451bf21a7d50d3fe757c763915dbaee0ae6ff72d80c602560b80"
+    },
+    {
+      "path": "readable/66587c41-95b0-4240-8e35-000000000214.md",
+      "kind": "readable",
+      "bytes": 70,
+      "sha256": "68c1014931a25bd127c8f8f91da615ad7a45c28f396346c0ef3c432eaf1a1e1e"
+    },
+    {
+      "path": "records/assets/000001.jsonl",
+      "kind": "records",
+      "bytes": 1618,
+      "sha256": "6a263396d571bceec21ad04c02d1ef77f52af7ad233d06e153fe79af4b19684e"
+    },
+    {
+      "path": "records/core/000001.jsonl",
+      "kind": "records",
+      "bytes": 2405,
+      "sha256": "d7b9a4f2051d948263407031f39c7fdb20ae91975bbbb2e57202d164d80d8df0"
+    },
+    {
+      "path": "records/documents/000001.jsonl",
+      "kind": "records",
+      "bytes": 5138,
+      "sha256": "c138e1d94f707a3ddcdc83b9c724fffe4de8eb95d1bbc0092a1005d2ae47b9a5"
+    },
+    {
+      "path": "records/modules/wiki/000001.jsonl",
+      "kind": "records",
+      "bytes": 224,
+      "sha256": "84649cdad12c1d09c3f2fd2be14e0e346724a6b7cf2688f6129a223a45c35713",
+      "codec": "wiki"
+    },
+    {
+      "path": "records/references/000001.jsonl",
+      "kind": "records",
+      "bytes": 192,
+      "sha256": "7a7b10baba9ffb3d6d1853f7ce2a93b85c386e947a48d7e21825956b91ec8432"
+    }
+  ]
+}

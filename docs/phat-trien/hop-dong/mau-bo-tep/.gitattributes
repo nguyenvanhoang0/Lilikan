@@ -1,0 +1,5 @@
+# Giữ byte đã băm khi checkout trên Windows.
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+**/assets/[0-9a-f][0-9a-f]/* binary

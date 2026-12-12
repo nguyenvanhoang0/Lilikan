@@ -45,17 +45,17 @@ Không đổi. Phiếu này **đọc** định dạng ở 17 §7.2 và bốn s�
 
 ## Tiến độ
 
-- [ ] Gói mẫu `goi-truyen/` và ví dụ round-trip
-- [ ] `goi-hai-lo/`, `goi-codec-la/`
-- [ ] Tám gói hỏng cố ý
-- [ ] `kiem_bo_tep.py` và dòng chạy trong CI
+- [x] Gói mẫu `goi-truyen/` và ví dụ round-trip
+- [x] `goi-hai-lo/`, `goi-codec-la/`
+- [x] Tám gói hỏng cố ý
+- [x] `kiem_bo_tep.py` và dòng chạy trong CI
 - [ ] Ghi Bàn giao (đường dẫn, danh sách ID, hash cho A15, A17, A18)
 
 ## Nghiệm thu
 
-- [ ] `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` đạt trên ba gói tốt
-- [ ] Mỗi gói hỏng làm bộ kiểm thoát khác 0 và nêu đúng tên tệp của lỗi
-- [ ] Hash trong gói mẫu do `kiem_bo_tep.py` tính lại khớp, không sao chép từ mã Rust
+- [x] `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` đạt trên ba gói tốt
+- [x] Mỗi gói hỏng làm bộ kiểm thoát khác 0 và nêu đúng tên tệp của lỗi
+- [x] Hash trong gói mẫu do `kiem_bo_tep.py` tính lại khớp, không sao chép từ mã Rust
 - [ ] Mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py` vẫn đạt; CI chạy bộ kiểm mới
 
 ## Không làm
