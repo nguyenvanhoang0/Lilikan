@@ -108,7 +108,7 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu, 1/1 mục Rust. Phiên đầu đọc 12/12 mục Bắt đầu. Đọc thêm quyết định TL #159, lệnh Win32/Rust và §6.6 đặc tả 17 để đối chiếu dọn tiến trình và dữ liệu đang ghi.
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp phiên 4 theo Bàn giao TL #159.
 - Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102/job/150432655825), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548/job/150436728818) và [khảo sát 90 mẫu Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044/job/150553439623) tại `b3f81db`. Ca 3 là hồi quy, 29/30 mẫu cơ sở giữ giao dịch. Lượt cơ sở gộp cả mẫu thiếu mốc, nên chưa có p95 hợp lệ cho ca 3. Bộ thử hiện ghi riêng mẫu đó.
 
 | Cách thoát | n | Gọi → Windows p95 (ms) | Windows → cha p95 (ms) | Ẩn → cha tối đa (ms) | Mở kho ngay | Mẫu còn WebView2 sau 5 s |

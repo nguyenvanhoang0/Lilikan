@@ -33,6 +33,156 @@ const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
 const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 
+#[cfg(windows)]
+mod exit_control {
+    use super::*;
+    use std::io::{BufRead, BufReader, Stdio};
+    use std::sync::Mutex;
+    use winsafe::{HPROCESS, HPROCESSLIST, co, guard::CloseHandleGuard};
+
+    type Process = CloseHandleGuard<HPROCESS>;
+    type Webviews = Arc<Mutex<Vec<(u32, Process)>>>;
+    const CHILD: &str = "LILIKAN_TEST_B35_NO_WRY";
+
+    fn ticks() -> u64 {
+        winsafe::GetSystemTimePreciseAsFileTime().into()
+    }
+
+    // Cùng luồng libtest, cùng cách giữ và cùng hạn với ca 2, không dựng ứng dụng.
+    fn run_child() {
+        let timeout = outcome_timeout();
+        let start = Instant::now();
+        writeln!(io::stdout().lock(), "B35_START {}", ticks()).unwrap();
+        thread::spawn(move || {
+            sleep_until(start + timeout);
+            writeln!(
+                io::stdout().lock(),
+                "B35_CALL {} {}",
+                start.elapsed().as_micros(),
+                ticks()
+            )
+            .unwrap();
+            std::process::exit(0);
+        });
+        sleep_until(start + MAIN_BUSY_DURATION);
+        writeln!(io::stdout().lock(), "B35_RELEASED").unwrap();
+        thread::park();
+    }
+    fn capture_webviews(pid: u32, webviews: &Webviews) {
+        let mut snapshot =
+            HPROCESSLIST::CreateToolhelp32Snapshot(co::TH32CS::SNAPPROCESS, None).unwrap();
+        let entries: Vec<_> = snapshot
+            .iter_processes()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                (
+                    entry.th32ProcessID,
+                    entry.th32ParentProcessID,
+                    entry.szExeFile(),
+                )
+            })
+            .collect();
+        let mut tree = std::collections::HashSet::from([pid]);
+        loop {
+            let count = tree.len();
+            for (member, parent, _) in &entries {
+                if tree.contains(parent) {
+                    tree.insert(*member);
+                }
+            }
+            if tree.len() == count {
+                break;
+            }
+        }
+        let handles = entries
+            .into_iter()
+            .filter_map(|(member, _, name)| {
+                if !tree.contains(&member) || !name.eq_ignore_ascii_case("msedgewebview2.exe") {
+                    return None;
+                }
+                // Giữ handle để nhận đúng tiến trình đã chụp dù Windows dùng lại PID.
+                match HPROCESS::OpenProcess(
+                    co::PROCESS::SYNCHRONIZE | co::PROCESS::QUERY_LIMITED_INFORMATION,
+                    false,
+                    member,
+                ) {
+                    Ok(handle) => Some((member, handle)),
+                    Err(co::ERROR::INVALID_PARAMETER) => None,
+                    Err(error) => panic!("could not observe WebView2 pid {member}: {error}"),
+                }
+            })
+            .collect();
+        *webviews.lock().unwrap() = handles;
+    }
+    #[test]
+    fn no_wry() {
+        if std::env::var_os(CHILD).is_some() {
+            run_child();
+            return;
+        }
+        if std::env::var_os("GITHUB_ACTIONS").is_none() {
+            return;
+        }
+        let mut failed = Vec::new();
+        for sample in 1..=30 {
+            let mut child = TestChild(
+                Command::new(std::env::current_exe().unwrap())
+                    .args([
+                        "--exact",
+                        "tests::incident::exit_control::no_wry",
+                        "--nocapture",
+                    ])
+                    .env(CHILD, "1")
+                    .stdout(Stdio::piped())
+                    .spawn()
+                    .unwrap(),
+            );
+            let pid = child.0.id();
+            let process =
+                HPROCESS::OpenProcess(co::PROCESS::QUERY_LIMITED_INFORMATION, false, pid).unwrap();
+            let mut lines = BufReader::new(child.0.stdout.take().unwrap())
+                .lines()
+                .map(Result::unwrap);
+            let start = lines
+                .find_map(|line| {
+                    line.split_once("B35_START ")
+                        .map(|(_, value)| value.parse::<u64>().unwrap())
+                })
+                .unwrap();
+            let observed = Instant::now();
+            let webviews = Webviews::default();
+            capture_webviews(pid, &webviews);
+            assert!(webviews.lock().unwrap().is_empty());
+            let call = lines
+                .find_map(|line| {
+                    line.split_once("B35_CALL ")
+                        .map(|(_, value)| value.to_owned())
+                })
+                .unwrap();
+            let (busy_us, call_ticks) = call.split_once(' ').unwrap();
+            let call_ticks = call_ticks.parse::<u64>().unwrap();
+            let status = child.0.wait().unwrap();
+            let parent = ticks();
+            let observed_us = observed.elapsed().as_micros();
+            assert!(status.success());
+            let (_, exited, _, _) = process.GetProcessTimes().unwrap();
+            let os = u64::from(exited);
+            let call_to_os_us = (os - call_ticks) / 10;
+            let os_to_parent_us = (parent - os) / 10;
+            let after_hide_us = (parent - start) / 10;
+            writeln!(io::stderr().lock(),
+                "B35_CONTROL sample={sample} busy_us={busy_us} call_to_os_us={call_to_os_us} os_to_parent_us={os_to_parent_us} after_hide_us={after_hide_us} observed_us={observed_us} webviews={} survivors=[]",
+                webviews.lock().unwrap().len()).unwrap();
+            if after_hide_us >= 900_000
+                || busy_us.parse::<u128>().unwrap() >= MAIN_BUSY_DURATION.as_micros()
+            {
+                failed.push(sample);
+            }
+        }
+        assert!(failed.is_empty(), "out of bounds or not busy: {failed:?}");
+    }
+}
+
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
     let directory = tempfile::tempdir().unwrap();
