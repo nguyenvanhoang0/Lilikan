@@ -104,12 +104,12 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục sửa góp ý + 7/7 mục phiếu, 5/5 mục tiếp tục ở phiên triển khai. Đọc thêm quyết định TL trên #171, phạm vi đã gộp ở #176, phần mở kho N1/N2 và dọn lịch sử A08 để kiểm giao dịch và quyền ghi.
-- **Đã xong** Chụp và kiểm gói v2. Toàn Thư viện mang `vault_id` cùng các bản ghi `object`, `archive_op`, `archive_op_item` cần cho phục hồi. Bộ đọc đối chiếu hai khai báo codec và tập blob với revision.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm quyết định TL trên #171, phần Phạm vi và Miền hỗ trợ của P-A15, 17 §3 và P-A18 bất biến 2–3 để đối chiếu vòng đời và yêu cầu xem trước. Dùng §1–6 và §7 của `duyet-pr.md` để tự duyệt, mục Bàn giao của `phieu-viec.md` để ghi kết quả.
+- **Đã xong** Chụp và kiểm gói v2. Gói Truyện và Toàn Thư viện mang các bản ghi `object`, `archive_op`, `archive_op_item` cho nhóm đang Lưu trữ trong phạm vi chụp. Toàn Thư viện mang `vault_id`. Bộ đọc đối chiếu hai khai báo codec và tập blob với revision.
 - **API** `capture_package(&Vault, &CaptureRequest, &CodecRegistry, impl FnMut() -> bool)`, `open_package(&Path, &CodecRegistry)`, `CodecRegistry::register`, `with_unheld_asset` và `with_content_cleanup` ở `n1_vault::package`. `CaptureRequest.history` chọn `HistoryPolicy::{Automatic, Full}`.
-- **Kiểm** Hai ca B3/B5 chạy đỏ trước sửa với `cargo test --locked -p lilikan-core --lib n1_vault::package::tests::review -- --ignored`. Sau khi bật lại cả hai, Rust lõi đạt 388 ca. Ca dọn thật giữ blob và liên kết ảnh tới khi chụp xong rồi dọn được ở lượt sau. Ca mở kho kiểm ID bền, kho cũ, chỉ đọc và hoàn tác. Hai thứ tự commit 41–42, fmt, Clippy lõi, DDL, hợp đồng, D03, bộ kiểm tools và pnpm đạt.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib story_package_preserves_its_archive_group_until_restored` đỏ trên mã cũ (0/5 bản ghi của nhóm), xanh sau sửa. Ca dùng N2 lưu trữ Quyển thật, kiểm ID và vai trò của Quyển, Chương, phạm vi với hai Truyện và gói sau khôi phục. Fmt, Clippy lõi, 412 ca Rust lõi, DDL, hợp đồng, D03, bộ kiểm tools và pnpm đạt. Máy cục bộ thiếu `gio-2.0` cho Clippy và test workspace, xem CI Linux/Windows trên PR.
 - **Còn mở** `read_workspace_mark(tx)` dùng dấu sự kiện tạm trong giao dịch chụp. Dọn lịch sử và các lượt ghi không phát sự kiện có thể đổi dữ liệu mà dấu này giữ nguyên. P-A22 thay nguồn bằng mốc Workspace bền trước khi P-A16 dùng mốc xác nhận độ phủ. Việc dùng chung quy tắc đường dẫn ảnh thuộc phiếu dọn TL.
-- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 

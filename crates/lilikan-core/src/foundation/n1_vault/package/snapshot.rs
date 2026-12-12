@@ -209,7 +209,7 @@ pub(super) fn collect(
 
     verify_module_objects(conn, &selection.objects, &module_ids)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
-    if scope == PackageScope::Library {
+    if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
         collect_archive(conn, &selection.objects, &mut snapshot)?;
     }
     let mut asset_targets = selection.objects;

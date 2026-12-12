@@ -438,6 +438,105 @@ mod review {
         assert!(restored.contains(&chapter.chapter_id.0));
     }
 
+    #[test]
+    fn story_package_preserves_its_archive_group_until_restored() {
+        let fixture = Fixture::new();
+        let (vault, _) = open_vault(&fixture, "story-archive-source");
+        let (chapter, archive, _) = story_with_chapter(&vault);
+        let (_, other_archive, _) = story_with_chapter(&vault);
+        assert!(
+            lib_volume_delete(&vault, other_archive, 4)
+                .unwrap()
+                .archived
+        );
+
+        let read = || {
+            let codecs = CodecRegistry::default();
+            let request = request(&fixture, Scope::Story(archive.story_id.0));
+            let output = capture_package(&vault, &request, &codecs, || false).unwrap();
+            super::super::open_package(&output.directory, &codecs)
+                .unwrap()
+                .records
+        };
+        let active_volumes = || {
+            lib_story_get(
+                &vault,
+                LibStoryGetReq {
+                    story_id: archive.story_id,
+                },
+            )
+            .unwrap()
+            .volumes
+            .len()
+        };
+        let archive_rows = |records: &[Value]| {
+            records
+                .iter()
+                .filter(|row| {
+                    matches!(
+                        row["kind"].as_str(),
+                        Some("object" | "archive_op" | "archive_op_item")
+                    )
+                })
+                .count()
+        };
+        let before = read();
+        let volume_id = archive.volume_id.0.to_string();
+        let chapter_id = chapter.chapter_id.0.to_string();
+        let op_id = archive.op_id.0.to_string();
+        assert_eq!(active_volumes(), 1);
+        assert_eq!(archive_rows(&before), 0);
+        assert!(
+            before
+                .iter()
+                .any(|row| row["kind"] == "volume" && row["id"] == volume_id)
+        );
+        assert!(
+            before
+                .iter()
+                .any(|row| row["kind"] == "chapter" && row["id"] == chapter_id)
+        );
+
+        assert!(lib_volume_delete(&vault, archive, 5).unwrap().archived);
+        assert_eq!(active_volumes(), 0);
+        let archived = read();
+        assert_eq!(
+            archive_rows(&archived),
+            5,
+            "Expected exactly the selected story's archive group"
+        );
+        assert!(archived.iter().any(|row| row["kind"] == "archive_op"
+            && row["op_id"] == op_id
+            && row["root_object_id"] == volume_id));
+        for (id, role) in [(&volume_id, "root"), (&chapter_id, "child")] {
+            assert!(archived.iter().any(|row| row["kind"] == "object"
+                && row["object_id"].as_str() == Some(id.as_str())
+                && row["lifecycle"] == "archived"
+                && row["archive_op_id"] == op_id));
+            assert!(archived.iter().any(|row| row["kind"] == "archive_op_item"
+                && row["object_id"].as_str() == Some(id.as_str())
+                && row["op_id"] == op_id
+                && row["item_role"] == role));
+        }
+
+        vault
+            .write(DbFile::Workspace, |tx| {
+                restore(
+                    tx,
+                    &ArchiveOperation {
+                        op_id: OpId::new(),
+                        root_object_id: archive.volume_id.0,
+                        reason: None,
+                        now: 6,
+                    },
+                    |_, _| Ok(()),
+                )
+            })
+            .unwrap();
+        assert_eq!(active_volumes(), 1);
+        assert_eq!(read(), before);
+    }
+
     fn parse_id(row: &Value, field: &str) -> [u8; 16] {
         *Uuid::parse_str(row[field].as_str().unwrap())
             .unwrap()
