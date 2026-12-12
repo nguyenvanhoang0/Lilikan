@@ -1,6 +1,6 @@
 # P-A15 · Chụp bộ tệp và hợp đồng bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A16, P-A17, P-A18, P-D03 (cùng chốt ví dụ round-trip), P-B24
 
 ## Mục lục đọc
