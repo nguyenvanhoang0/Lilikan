@@ -1,6 +1,6 @@
 # P-B35 · Đường thoát sau hạn ghi kết cục chậm trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (xong 11/12) · **Mở khóa** — (gỡ ca `b33_native_close_latency` đỏ thật trên CI Windows)
 
 ## Mục lục đọc
