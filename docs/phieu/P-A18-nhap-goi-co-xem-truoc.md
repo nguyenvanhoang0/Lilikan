@@ -1,7 +1,7 @@
 # P-A18 · Nhập gói có xem trước, nhập lặp không nhân đôi
 
 - **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-B24
+- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` đọc ở ca 20), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-B24
 
 ## Mục lục đọc
 
@@ -59,6 +59,7 @@ Nhập một gói định dạng phiên bản 2 vào **kho đã có**: bước 1
 | 17 | Đầy ổ hoặc khóa khi dựng vùng tạm (**P-A21**) | giữa dựng | Đầy: `io.disk_full`; khóa hết ngân sách: `op.timeout` (`share_violation`) theo P-A23; kho nguyên |
 | 18 | Mô-đun Wiki tắt, gói có hồ sơ Wiki | không ngắt | Hồ sơ vào kho; ẩn giao diện; chỉ mục báo |
 | 19 | Gói có Truyện dùng Wiki Dùng chung đã có ở kho | không ngắt | Xem trước nêu các truyện đang dùng; quyết định theo từng mục |
+| 20 | Nhập gói thành công vào kho đang có (mốc 41), rồi nhập lại đúng gói đó | không ngắt | Lượt đầu: `workspace_commit_seq` tăng đúng k lần, k là số giao dịch ghi dữ liệu của lượt (bộ thử đếm); lượt lặp không đổi dữ liệu: mốc giữ nguyên. Ca nghiệm thu chuyển từ P-A22 (chỉ luồng N9 thật chứng minh được) |
 
 ## Phạm vi sửa
 
@@ -83,15 +84,15 @@ Không migration. Ghi `import_receipts`, `op_jobs`, `op_item_results` qua `jobs.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ca, chỗ nghi ngờ
+- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 20 ca, chỗ nghi ngờ
 - [ ] Bước 1: kiểm gói và xem trước (ca 1, 7, 10, 11, 13–15)
 - [ ] Bước 2–3: vùng tạm và quyết định (ca 2–6, 12, 18, 19)
-- [ ] Bước 4–5: biên nhận, thử lại, hủy, lỗi hệ tệp (ca 8, 9, 16, 17)
+- [ ] Bước 4–5: biên nhận, thử lại, hủy, lỗi hệ tệp (ca 8, 9, 16, 17, 20)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 19 ca có bộ thử, đỏ trước khi sửa
+- [ ] 20 ca có bộ thử, đỏ trước khi sửa
 - [ ] Nhập hai lần cùng gói: số bản ghi và hash không đổi ở lần hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
