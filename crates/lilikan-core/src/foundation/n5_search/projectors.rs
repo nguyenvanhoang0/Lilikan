@@ -1,0 +1,305 @@
+//! Sổ bộ chiếu và giao dịch công bố kết quả N5.
+
+use std::collections::BTreeSet;
+
+use rusqlite::{Connection, Transaction, params, types::Type};
+use uuid::Uuid;
+
+use crate::common::{error::AppError, id::ContextId};
+use crate::foundation::n1_vault::{
+    core_events::CoreEvent,
+    storage::{DbFile, Vault},
+};
+
+use super::{
+    analyzer::{ANALYZER_VERSION, fold_accents, keep_accents},
+    doc::DocProjector,
+    index::{DOC_PART, IndexMeta, read_index_meta},
+};
+
+/// Đích lập chỉ mục trong một ngữ cảnh.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct SearchTarget {
+    /// Ngữ cảnh cần lập chỉ mục.
+    pub context_id: ContextId,
+    /// ID do phần sở hữu nguồn cấp.
+    pub source_id: Uuid,
+}
+
+/// Văn bản và khóa ổn định của một đoạn thuộc đích.
+pub struct SearchSegment {
+    /// Khóa duy nhất trong đích, dùng để mở đúng đoạn.
+    pub key: String,
+    /// Văn bản gốc của đoạn.
+    pub text: String,
+}
+
+/// Các đoạn và dấu nguồn lấy từ cùng snapshot Workspace.
+pub struct SearchProjection {
+    /// Revision của nguồn nếu có lịch sử revision.
+    pub revision_id: Option<Uuid>,
+    /// Dấu thay đổi từ phần sở hữu nguồn.
+    pub stamp: String,
+    /// Các đoạn hiện hành thay thế toàn bộ đoạn cũ của đích.
+    pub segments: Vec<SearchSegment>,
+}
+
+/// Bộ chiếu đọc nguồn từ snapshot Workspace. N5 sở hữu mọi lần ghi Index.
+pub trait SearchProjector: Send + Sync {
+    /// Tên bộ chiếu dùng trong chẩn đoán.
+    fn name(&self) -> &'static str;
+    /// Mã phần sở hữu nguồn, dùng để kiểm mức mô-đun khi tìm.
+    fn source_part(&self) -> &'static str;
+    /// Loại nguồn duy nhất của bộ chiếu trong Index.
+    fn source_kind(&self) -> &'static str;
+    /// Các mã sự kiện của nguồn mà bộ chiếu nhận.
+    fn event_kinds(&self) -> &'static [&'static str];
+    /// Đọc các đích bị ảnh hưởng từ sự kiện và snapshot. N5 gộp đích trùng trong lô.
+    fn targets(
+        &self,
+        source: &Connection,
+        event: &CoreEvent,
+    ) -> Result<Vec<SearchTarget>, AppError>;
+    /// Đọc trạng thái mới nhất của đích. Trả None nếu phải bỏ mọi mục của đích.
+    fn project(
+        &self,
+        source: &Connection,
+        target: SearchTarget,
+    ) -> Result<Option<SearchProjection>, AppError>;
+}
+
+/// Sổ dùng để chiếu các sự kiện còn chờ. Mặc định có bộ chiếu Doc của N5.
+pub struct SearchProjectors {
+    registered: Vec<Box<dyn SearchProjector>>,
+}
+
+pub(super) struct ProjectionUpdate<'a> {
+    projector: &'a dyn SearchProjector,
+    target: SearchTarget,
+    projection: Option<SearchProjection>,
+}
+
+impl Default for SearchProjectors {
+    fn default() -> Self {
+        Self {
+            registered: vec![Box::new(DocProjector)],
+        }
+    }
+}
+
+impl SearchProjectors {
+    /// Thêm một bộ chiếu. Trả internal.bug khi trùng tên, loại nguồn hoặc dùng mã phần của Doc.
+    pub fn register(&mut self, projector: impl SearchProjector + 'static) -> Result<(), AppError> {
+        if projector.source_part() == DOC_PART
+            || self.registered.iter().any(|current| {
+                current.name() == projector.name()
+                    || current.source_kind() == projector.source_kind()
+            })
+        {
+            return Err(AppError::new("internal.bug")
+                .with_detail(format!("Duplicate search projector: {}", projector.name())));
+        }
+        self.registered.push(Box::new(projector));
+        Ok(())
+    }
+
+    pub(super) fn apply_events(
+        &self,
+        vault: &Vault,
+        source: &Connection,
+        events: &[CoreEvent],
+        meta: &IndexMeta,
+    ) -> Result<(), AppError> {
+        let updates = project_events(source, self.registered.iter().map(Box::as_ref), events)?;
+        if updates.is_empty() {
+            return Ok(());
+        }
+
+        vault.write(DbFile::Index, |index| {
+            // Đọc lại trong giao dịch ghi, sau khi đã lấy khóa SQLite.
+            // Lượt cũ mất quyền công bố nếu căn cước hay thế hệ đã đổi lúc tính.
+            if read_index_meta(index)?.as_ref() != Some(meta) {
+                return Err(
+                    AppError::new("conflict.state").with_detail("Search generation changed")
+                );
+            }
+            write_updates(index, meta.generation, updates)
+        })
+    }
+
+    pub(super) fn project_pending_modules(
+        &self,
+        source: &Connection,
+        after: i64,
+        head: i64,
+    ) -> Result<Vec<ProjectionUpdate<'_>>, AppError> {
+        // Đường dựng quét toàn bộ Doc. Các bộ chiếu khác xử lý phần sự kiện còn chờ
+        // trong chính snapshot sẽ dùng để xác nhận, kể cả khi chưa có dòng bên nhận.
+        let modules: Vec<_> = self
+            .registered
+            .iter()
+            .map(Box::as_ref)
+            .filter(|projector| projector.source_part() != DOC_PART)
+            .collect();
+        if modules.is_empty() || after == head {
+            return Ok(Vec::new());
+        }
+        let mut query = source.prepare(
+            "SELECT seq, event_kind, scope_id, context_id, object_id, object_kind, payload,
+                    committed_utc_ms
+             FROM core_events WHERE seq > ?1 AND seq <= ?2 ORDER BY seq",
+        )?;
+        let mut rows = query.query(params![after, head])?;
+        let mut events = Vec::new();
+        while let Some(row) = rows.next()? {
+            let event_kind: String = row.get(1)?;
+            if !modules
+                .iter()
+                .any(|projector| projector.event_kinds().contains(&event_kind.as_str()))
+            {
+                continue;
+            }
+            let payload = row
+                .get::<_, Option<String>>(6)?
+                .map(|text| serde_json::from_str(&text))
+                .transpose()
+                .map_err(|error| {
+                    rusqlite::Error::FromSqlConversionFailure(6, Type::Text, Box::new(error))
+                })?;
+            events.push(CoreEvent {
+                seq: row.get(0)?,
+                event_kind,
+                scope_id: row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
+                context_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
+                object_id: row.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
+                object_kind: row.get(5)?,
+                payload,
+                committed_utc_ms: row.get(7)?,
+            });
+        }
+        project_events(source, modules.into_iter(), &events)
+    }
+}
+
+fn project_events<'a>(
+    source: &Connection,
+    projectors: impl Iterator<Item = &'a dyn SearchProjector>,
+    events: &[CoreEvent],
+) -> Result<Vec<ProjectionUpdate<'a>>, AppError> {
+    let mut updates = Vec::new();
+    for projector in projectors {
+        let mut targets = BTreeSet::new();
+        for event in events
+            .iter()
+            .filter(|event| projector.event_kinds().contains(&event.event_kind.as_str()))
+        {
+            let affected = projector
+                .targets(source, event)
+                .map_err(|error| projector_error(projector, error))?;
+            targets.extend(affected);
+        }
+        for target in targets {
+            let projection = projector
+                .project(source, target)
+                .map_err(|error| projector_error(projector, error))?;
+            updates.push(ProjectionUpdate {
+                projector,
+                target,
+                projection,
+            });
+        }
+    }
+    Ok(updates)
+}
+
+pub(super) fn write_updates(
+    index: &Transaction<'_>,
+    generation: i64,
+    updates: Vec<ProjectionUpdate<'_>>,
+) -> Result<(), AppError> {
+    for ProjectionUpdate {
+        projector,
+        target,
+        projection,
+    } in updates
+    {
+        remove_projection(index, projector, target)?;
+        if let Some(projection) = projection {
+            insert_projection(index, projector, target, generation, projection)?;
+        }
+    }
+    Ok(())
+}
+
+fn projector_error(projector: &dyn SearchProjector, error: AppError) -> AppError {
+    AppError::new("internal.bug").with_detail(format!(
+        "Search projector {} failed ({}): {}",
+        projector.name(),
+        error.code,
+        error.detail.as_deref().unwrap_or_default()
+    ))
+}
+
+fn remove_projection(
+    index: &Transaction<'_>,
+    projector: &dyn SearchProjector,
+    target: SearchTarget,
+) -> Result<(), AppError> {
+    let source_id = target.source_id.as_bytes();
+    let context_id = target.context_id.to_bytes();
+    let key = params![projector.source_kind(), source_id, context_id];
+    index.execute(
+        "DELETE FROM search_postings WHERE rowid IN (
+           SELECT fts_rowid FROM search_sources
+           WHERE source_kind = ?1 AND source_id = ?2 AND context_id = ?3
+         )",
+        key,
+    )?;
+    index.execute(
+        "DELETE FROM search_sources WHERE source_kind = ?1 AND source_id = ?2 AND context_id = ?3",
+        key,
+    )?;
+    Ok(())
+}
+
+pub(super) fn insert_projection(
+    index: &Transaction<'_>,
+    projector: &dyn SearchProjector,
+    target: SearchTarget,
+    generation: i64,
+    result: SearchProjection,
+) -> Result<(), AppError> {
+    for segment in result.segments {
+        if segment.text.trim().is_empty() {
+            continue;
+        }
+        let rowid = index.query_row(
+            "INSERT INTO search_sources
+               (source_part, source_kind, source_id, context_id, source_revision_id, segment_key,
+                source_stamp, generation, rule_version)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+             RETURNING fts_rowid",
+            params![
+                projector.source_part(),
+                projector.source_kind(),
+                target.source_id.as_bytes(),
+                target.context_id.to_bytes(),
+                result.revision_id.as_ref().map(Uuid::as_bytes),
+                segment.key,
+                result.stamp,
+                generation,
+                ANALYZER_VERSION
+            ],
+            |row| row.get::<_, i64>(0),
+        )?;
+        index.execute(
+            "INSERT INTO search_postings (rowid, body, body_folded) VALUES (?1, ?2, ?3)",
+            params![
+                rowid,
+                keep_accents(&segment.text),
+                fold_accents(&segment.text)
+            ],
+        )?;
+    }
+    Ok(())
+}

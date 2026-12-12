@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::fs;
 use std::num::NonZeroU32;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 use std::time::Duration;
@@ -25,7 +26,17 @@ use crate::foundation::{
 };
 
 use super::index::consumer_state;
-use super::{SearchQueryReq, SearchScope, search_query, search_status, update_search_index};
+use super::{
+    SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query, search_status,
+    update_search_index,
+};
+
+mod projectors;
+mod runner;
+mod support;
+mod workflows;
+
+pub(super) use runner::{observe_batch, observe_batch_wait};
 
 const NOW: i64 = 1_767_340_800_000;
 const BATCH_LIMIT: NonZeroU32 = NonZeroU32::new(10).unwrap();
@@ -34,6 +45,7 @@ const PANE: &str = "search-test";
 struct Workspace {
     directory: PathBuf,
     vault: Option<Vault>,
+    search: OnceLock<SearchIndex>,
     library: LibraryId,
     context: ContextId,
 }
@@ -65,6 +77,7 @@ impl Workspace {
         Self {
             directory,
             vault: Some(vault),
+            search: OnceLock::new(),
             library,
             context,
         }
@@ -72,6 +85,16 @@ impl Workspace {
 
     fn vault(&self) -> &Vault {
         self.vault.as_ref().unwrap()
+    }
+
+    fn search(&self) -> &SearchIndex {
+        self.search
+            .get_or_init(|| SearchIndex::bind(self.vault(), SearchProjectors::default()).unwrap())
+    }
+
+    fn close(&mut self) {
+        drop(self.search.take());
+        drop(self.vault.take());
     }
 
     fn editor(&self) -> Editor {
@@ -96,7 +119,7 @@ impl Workspace {
     }
 
     fn update(&self) {
-        update_search_index(self.vault(), BATCH_LIMIT, NOW).unwrap();
+        update_search_index(self.search(), BATCH_LIMIT, NOW).unwrap();
     }
 
     fn cursor(&self) -> i64 {
@@ -180,12 +203,13 @@ fn review_c04_b1_saves_while_index_write_is_blocked() {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .unwrap();
 
+        let search = workspace.search();
         let new_revision = thread::scope(|scope| {
             let (waiting, blocked) = mpsc::channel();
             let (resume, resumed) = mpsc::channel();
             let updating = scope.spawn(move || {
                 INDEX_WAIT.with(|wait| wait.replace(Some((waiting, resumed))));
-                update_search_index(vault, BATCH_LIMIT, NOW)
+                update_search_index(search, BATCH_LIMIT, NOW)
             });
             blocked.recv_timeout(WAIT).unwrap();
             let (finished, saved) = mpsc::channel();
@@ -315,7 +339,7 @@ fn review_c04_b4_prioritizes_exact_title_and_original_accents() {
 
 impl Drop for Workspace {
     fn drop(&mut self) {
-        drop(self.vault.take());
+        self.close();
         fs::remove_dir_all(&self.directory).unwrap();
     }
 }
@@ -377,7 +401,7 @@ fn updates_saved_doc_before_advancing_its_cursor() {
         })
         .unwrap();
     assert_eq!(
-        update_search_index(workspace.vault(), BATCH_LIMIT, NOW)
+        update_search_index(workspace.search(), BATCH_LIMIT, NOW)
             .unwrap_err()
             .code,
         "db.integrity"
@@ -550,7 +574,7 @@ fn rebuilds_a_stale_analyzer_from_saved_content() {
     assert!(search_status(workspace.vault()).unwrap().updating);
     assert!(workspace.query("duong").is_empty());
 
-    update_search_index(workspace.vault(), NonZeroU32::MIN, NOW).unwrap();
+    update_search_index(workspace.search(), NonZeroU32::MIN, NOW).unwrap();
     let status = search_status(workspace.vault()).unwrap();
     assert!(!status.updating);
     assert_eq!(status.analyzer_version, original.analyzer_version);
@@ -567,7 +591,8 @@ fn rebuilds_a_stale_analyzer_from_saved_content() {
 #[test]
 fn waits_for_permanent_vault_id_and_rebuilds_foreign_index() {
     // Nghiệm thu C04-2: ID Thư viện không thay thế vault_info của luồng mở kho.
-    let workspace = Workspace::new();
+    // Nghiệm thu P-C11 ca 13: hồi quy, xanh trên mã cũ.
+    let mut workspace = Workspace::new();
     let vault = workspace.vault();
     vault
         .write(DbFile::Workspace, |tx| {
@@ -602,6 +627,9 @@ fn waits_for_permanent_vault_id_and_rebuilds_foreign_index() {
             Ok(())
         })
         .unwrap();
+    workspace.close();
+    workspace.vault = Some(Vault::open(&workspace.directory).unwrap());
+    let vault = workspace.vault();
     assert!(search_status(vault).unwrap().updating);
     assert!(workspace.query("bình minh").is_empty());
     workspace.update();
@@ -689,7 +717,7 @@ fn follows_main_version_changes_and_retries_failed_index_write() {
         })
         .unwrap();
     assert_eq!(
-        update_search_index(vault, BATCH_LIMIT, NOW)
+        update_search_index(workspace.search(), BATCH_LIMIT, NOW)
             .unwrap_err()
             .code,
         "db.integrity"
