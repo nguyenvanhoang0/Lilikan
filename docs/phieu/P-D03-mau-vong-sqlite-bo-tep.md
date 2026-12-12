@@ -64,10 +64,10 @@ Viết mã Rust đọc hoặc ghi gói (P-A15, P-A17); nhập và xem trước (
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 5/5 mục phiếu. Đọc thêm quyết định P-A15 và PR TL #151, #160, #161 để đối chiếu codec; 17 §7.1, các dòng liên quan trong mẫu SQL, Unicode, DDL và danh mục để dựng gói; mẫu PR, khung phiếu, hướng dẫn tài liệu và danh sách duyệt để bàn giao.
-- Đã xong ba gói v2, tám gói hỏng độc lập, bộ kiểm Python chuẩn và bước CI. [Ví dụ round-trip và bảng ID, content_key, SHA-256 ảnh](../phat-trien/hop-dong/mau-bo-tep/README.md) cho P-A15, P-A17, P-A18. Commit triển khai `64e420d`.
-- Kiểm `kiem_bo_tep.py` đạt ba gói tốt và tám chẩn đoán đúng tệp. Khi chạy riêng, cả tám gói hỏng thoát 1. `kiem_tra.py`, `kiem_hop_dong.py` và mọi `tools/check_*.py` đều đạt cục bộ. Rust và app chạy trên GitHub Actions vì workspace thiếu cargo và chưa có phụ thuộc pnpm.
-- Còn mở phần ghi gói P-A15, dựng lại SQLite P-A17 và nhập P-A18. Xem trạng thái bộ kiểm đầy đủ trên PR.
-- Tiêu hao 1 phiên. Codex không cung cấp số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 17 §5.3, §7.1, đặc tả 02/12 §11, DDL và SQL mẫu để đối chiếu dữ liệu; đọc N3 lưu và N4 khôi phục để đối chiếu revision; tra `Cargo.lock` để kiểm cách mã hóa số.
+- Đã xong gói Truyện có hai loại Chương, phần đã biết của gói codec lạ nạp được vào SQLite và lượt khôi phục cùng phiên bản giữ blob, tip, đầu và giờ ghi nội dung. Bộ kiểm dùng quy tắc số của `serde_json` và kiểm yêu cầu bộ đọc đã kê khai. Commit sửa `c062730`. [Bảng ID, khóa và hash](../phat-trien/hop-dong/mau-bo-tep/README.md) cho A15, A17, A18.
+- Kiểm `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` trên bản trước sửa với các ca mới trả 1, gồm A–D và phiên bản bộ đọc. Sau sửa trả 0. Tám gói hỏng chạy riêng vẫn trả 1 đúng tệp. Mọi bộ kiểm Python theo AGENTS.md và `cargo fmt --check` đạt cục bộ. Clippy, Cargo test và pnpm xem trên CI. So byte số với `serde_json` được 203.700 giá trị hữu hạn khớp.
+- Còn mở P-A15, P-A17, P-A18. Phần nạp SQLite trong bộ thử chỉ đối chiếu dữ liệu cấu trúc của hai gói mẫu.
+- Tiêu hao 2 phiên cho phiếu. Codex không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án** Có dùng tên `module_codecs` và trường `files[].codec` của ví dụ làm tên trường chung khi P-A15 ghi và A17/A18 đọc không? 17 §7.2 mô tả dữ liệu kê khai; mẫu chọn hai trường này để thể hiện ánh xạ `wiki` → `records/modules/wiki` và giữ lô `xyz` dưới dạng dữ liệu chưa diễn giải.
+**Câu hỏi cho chủ dự án** Chọn `module_codecs` và `files[].codec` như mẫu hiện tại, hay chỉ ghi bảng ánh xạ rồi suy codec theo thư mục? Bản sửa giữ hai trường của mẫu trong khi chờ chốt tên chung cho A15, A17 và A18.
