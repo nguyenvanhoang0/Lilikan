@@ -65,7 +65,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B19](P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md) | Đồng hồ và giữ lệnh điều khiển được cho bộ thử giao diện | B | 4 | S | Cơ chế | Cơ chế (N0) | — |
 | [P-B20](P-B20-thu-vien-va-trang-truyen-theo-canvas-0912.md) | Thư viện và trang Truyện theo canvas 09/12 | B | 4 | S | Thường | UI/UX | P-B10 |
 | [P-B21](P-B21-man-su-co-theo-a19.md) | Màn sự cố theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16, P-B17 |
-| [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | S | Thường | UI/UX | P-B17 |
+| [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
 | [P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) | Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm | B | 4 | S | Thẳng | — | — |
 | [P-B31](P-B31-phong-chu-viet-dau-chong.md) | Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4 | B | 4 | S | Thường | UI/UX | — |

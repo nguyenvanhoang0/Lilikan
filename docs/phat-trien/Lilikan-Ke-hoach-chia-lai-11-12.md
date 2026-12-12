@@ -92,7 +92,7 @@ Giữ mốc 16/12 cho nấc 1 và chia phần còn lại của đợt 2 thành h
 |---|---|---|
 | 1 | P-B17, P-B20, P-B23, P-B30 gộp; A15, C11 gộp; phiếu 2b, 2c đã `san_sang` | 16/12 |
 | 2 | A16, A17, C12, D03, A19, C13 xong (chặng 2b, một phần 2c) | 19/12 |
-| 3 | Phần còn lại của 2c, 2d (A18, B24, A20, C14, B25, C15, D04, màn sao lưu và tìm) và nghiệm thu ứng viên beta | 21–22/12 |
+| 3 | Phần còn lại của 2c, 2d (A18, B24, A20, B25, C15, D04, màn sao lưu và tìm) và nghiệm thu ứng viên beta | 21–22/12 |
 
 Nếu phải cắt, bỏ theo thứ tự: B25 (hoàn thiện editor), D04, 7F, bước 9.
 
