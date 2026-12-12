@@ -19,6 +19,8 @@ jobs:
         run: python3 docs/phat-trien/sqlite/kiem_tra.py
       - name: Hợp đồng giao tiếp và hợp đồng đọc
         run: python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
+      - name: Gói mẫu SQLite ↔ bộ tệp
+        run: python3 docs/phat-trien/hop-dong/kiem_bo_tep.py
       # Kiểm kiểu TypeScript ở job Rust vì cargo test có thể sinh thêm tệp.
       - name: Các bộ kiểm trong tools/
         shell: bash

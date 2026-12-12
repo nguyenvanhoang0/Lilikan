@@ -1,6 +1,6 @@
 # P-D03 · Mẫu vòng SQLite ↔ bộ tệp
 
-- **Làn** D · **Bước** Đợt 2 (2a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A17 (ca đối chiếu vòng), P-A18 (gói mẫu để nhập); cùng chốt ví dụ round-trip với P-A15
 
 ## Mục lục đọc
@@ -45,18 +45,18 @@ Không đổi. Phiếu này **đọc** định dạng ở 17 §7.2 và bốn s�
 
 ## Tiến độ
 
-- [ ] Gói mẫu `goi-truyen/` và ví dụ round-trip
-- [ ] `goi-hai-lo/`, `goi-codec-la/`
-- [ ] Tám gói hỏng cố ý
-- [ ] `kiem_bo_tep.py` và dòng chạy trong CI
-- [ ] Ghi Bàn giao (đường dẫn, danh sách ID, hash cho A15, A17, A18)
+- [x] Gói mẫu `goi-truyen/` và ví dụ round-trip
+- [x] `goi-hai-lo/`, `goi-codec-la/`
+- [x] Tám gói hỏng cố ý
+- [x] `kiem_bo_tep.py` và dòng chạy trong CI
+- [x] Ghi Bàn giao (đường dẫn, danh sách ID, hash cho A15, A17, A18)
 
 ## Nghiệm thu
 
-- [ ] `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` đạt trên ba gói tốt
-- [ ] Mỗi gói hỏng làm bộ kiểm thoát khác 0 và nêu đúng tên tệp của lỗi
-- [ ] Hash trong gói mẫu do `kiem_bo_tep.py` tính lại khớp, không sao chép từ mã Rust
-- [ ] Mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py` vẫn đạt; CI chạy bộ kiểm mới
+- [x] `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` đạt trên ba gói tốt
+- [x] Mỗi gói hỏng làm bộ kiểm thoát khác 0 và nêu đúng tên tệp của lỗi
+- [x] Hash trong gói mẫu do `kiem_bo_tep.py` tính lại khớp, không sao chép từ mã Rust
+- [x] Mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py` vẫn đạt; CI chạy bộ kiểm mới
 
 ## Không làm
 
@@ -64,4 +64,10 @@ Viết mã Rust đọc hoặc ghi gói (P-A15, P-A17); nhập và xem trước (
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 17 §5.3, §7.1, đặc tả 02/12 §11, DDL và SQL mẫu để đối chiếu dữ liệu; đọc N3 lưu và N4 khôi phục để đối chiếu revision; tra `Cargo.lock` để kiểm cách mã hóa số.
+- Đã xong gói Truyện có hai loại Chương, phần đã biết của gói codec lạ nạp được vào SQLite và lượt khôi phục cùng phiên bản giữ blob, tip, đầu và giờ ghi nội dung. Bộ kiểm dùng quy tắc số của `serde_json` và kiểm yêu cầu bộ đọc đã kê khai. Commit sửa `c062730`. [Bảng ID, khóa và hash](../phat-trien/hop-dong/mau-bo-tep/README.md) cho A15, A17, A18.
+- Kiểm `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` trên bản trước sửa với các ca mới trả 1, gồm A–D và phiên bản bộ đọc. Sau sửa trả 0. Tám gói hỏng chạy riêng vẫn trả 1 đúng tệp. Mọi bộ kiểm Python theo AGENTS.md và `cargo fmt --check` đạt cục bộ. Clippy, Cargo test và pnpm xem trên CI. So byte số với `serde_json` được 203.700 giá trị hữu hạn khớp.
+- Còn mở P-A15, P-A17, P-A18. Phần nạp SQLite trong bộ thử chỉ đối chiếu dữ liệu cấu trúc của hai gói mẫu.
+- Tiêu hao 2 phiên cho phiếu. Codex không có số đo % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Chọn `module_codecs` và `files[].codec` như mẫu hiện tại, hay chỉ ghi bảng ánh xạ rồi suy codec theo thư mục? Bản sửa giữ hai trường của mẫu trong khi chờ chốt tên chung cho A15, A17 và A18.

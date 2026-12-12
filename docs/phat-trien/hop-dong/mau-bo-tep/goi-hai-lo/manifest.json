@@ -1,0 +1,31 @@
+{
+  "format_version": 2,
+  "min_reader_format_version": 2,
+  "package_id": "66587c41-95b0-4240-8e35-000000000501",
+  "kind": "story",
+  "scope": {
+    "kind": "story",
+    "id": "00000000-0000-0000-0000-000000000010"
+  },
+  "created_utc_ms": 2,
+  "snapshot_commit_seq": 2,
+  "policy_version": 1,
+  "config_version": 1,
+  "history_level": "full",
+  "external_endpoints": [],
+  "module_codecs": {},
+  "files": [
+    {
+      "path": "records/core/000001.jsonl",
+      "kind": "records",
+      "bytes": 740,
+      "sha256": "514d3844f368cfdf00703bc43402d000094ed0094318b3e4b623e1d7ba90ccf3"
+    },
+    {
+      "path": "records/core/000002.jsonl",
+      "kind": "records",
+      "bytes": 531,
+      "sha256": "46f0044630dd3ba7fb28608a081e6d5d4ba915e3b2eecefdc29e673b0a8b7cf1"
+    }
+  ]
+}
