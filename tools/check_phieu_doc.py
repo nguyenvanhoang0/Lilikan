@@ -249,6 +249,15 @@ GATE_STATUS = {
     "sua-loi": ["xong"],
     "dong-phieu": ["cho_duyet"],
 }
+# Các bước của PR: trạng thái của phiếu nằm ở nhánh PR, nên cổng phải chạy trên nhánh đó.
+PR_BRANCH_STEPS = {"tiep-tuc", "duyet-ke-hoach", "duyet-1", "duyet-2", "sua-gop-y"}
+# Số PR đến từ prompt hay lời giao, có thể sai (11/12: prompt P-A21 ghi #148, PR TL đã tạo phiếu, thay vì #155).
+# Mọi bước PR kiểm danh tính PR trước khi đọc gì khác.
+PR_IDENTITY_CHECK = (
+    "Đúng PR của phiếu {id}: gh pr view {pr} --json number,title,headRefName,state,author "
+    "(nhánh phải là lam/{id}-… hoặc nhánh tài khoản làm {id}, tiêu đề có mã {id}, state OPEN; "
+    "lệch thì DỪNG, báo chủ dự án số PR đúng, không duyệt PR khác)"
+)
 GATE_REMOTE = {
     "tiep-tuc": ["Có PR nháp hoặc nhánh lam/{id}-… của phiên trước: gh pr list --head lam/{id} --state open --json number,isDraft"],
     "duyet-ke-hoach": [
@@ -372,7 +381,11 @@ def gate(step: str, code: str, pr: str) -> int:
     status = status_of(text)
     allowed = GATE_STATUS.get(step)
     if allowed and status not in allowed:
-        stops.append(f"trạng thái {code} là `{status}`, bước {step} cần `{' hoặc '.join(allowed)}`")
+        message = f"trạng thái {code} là `{status}`, bước {step} cần `{' hoặc '.join(allowed)}`"
+        if step in PR_BRANCH_STEPS:
+            # Trạng thái dang_lam, cho_duyet được đổi trong PR; trên main phiếu vẫn là san_sang.
+            message += f" (bước này chạy trên nhánh của PR, không phải main: gh pr checkout <số PR>, rồi chạy lại)"
+        stops.append(message)
     elif allowed:
         passed.append(f"trạng thái `{status}`")
     if step == "bat-dau":
@@ -434,6 +447,8 @@ def gate(step: str, code: str, pr: str) -> int:
         print(f"DỪNG · {stop}")
     for note in notes:
         print(f"TỰ XÁC NHẬN · {note}")
+    if step in PR_BRANCH_STEPS:
+        print(f"KIỂM TRÊN GITHUB · {PR_IDENTITY_CHECK.format(id=code, pr=pr or '<số PR>')}")
     for check in GATE_REMOTE.get(step, []):
         print(f"KIỂM TRÊN GITHUB · {check.format(id=code, pr=pr or '<số PR>')}")
     if stops:

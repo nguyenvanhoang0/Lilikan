@@ -10,6 +10,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 - [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI (mục 8, "Gộp PR TL, tài liệu và quy trình").
 - [ ] Kiểu TS sinh ra đã commit (CI bước cuối).
+- [ ] **Ca nhiễu đã biết (tạm, từ 11/12, hết hiệu lực khi [P-B35](../phieu/P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md) gộp).** Ca `b33_native_close_latency` (job Lõi Rust, windows-latest) đỏ vì đường thoát chậm thật, không vì PR. PR không chạm `window_recovery.rs`, `state.rs`, `tests/incident.rs` mà chỉ đỏ ở ca này, và nhật ký có dòng `outside supported runner timing`: chạy lại job tối đa **2 lần**. Còn đỏ thì dừng, ghi dòng nhật ký vào bình luận PR và báo chủ dự án quyết định gộp. Mọi job khác đỏ, hoặc ca khác đỏ, vẫn theo quy tắc "không gộp khi đỏ". Ca vẫn chạy ở CI thường; không đánh dấu `#[ignore]`.
 
 ## 2. Phạm vi
 
@@ -49,6 +50,8 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 - [ ] Gộp bằng merge commit; phiếu kế được đổi `san_sang` nếu đủ phụ thuộc.
 
 ## 7. Phân mức và các vòng duyệt
+
+**Kiểm đúng PR trước khi duyệt** (11/12, sau P-A21: prompt trên trang quản lý phiếu ghi #148, PR TL đã tạo phiếu, thay vì #155 của người làm). Số PR trong lời giao có thể sai. Việc đầu tiên của mọi lượt duyệt, gồm duyệt kế hoạch, duyệt vòng và duyệt phần hình, là `gh pr view <số> --json number,title,headRefName,state,author`: tiêu đề và nhánh phải chứa mã phiếu được giao, state OPEN, tác giả hoặc người nhận khớp dòng đầu phiếu. Không khớp thì **dừng**, ghi "Số PR không khớp phiếu <mã>: <số> là <tiêu đề>" cho chủ dự án, kèm số PR đúng nếu tìm được bằng `gh pr list --search "<mã>" --state open`. Không duyệt PR khác thay thế, không duyệt phiếu từ PR TL. Báo cáo duyệt ghi một dòng "PR đã kiểm: #<số> · <nhánh> · khớp phiếu <mã>" ở đầu mục Verdict.
 
 **Kết luận Đạt cần đã chạy bộ thử.** Người duyệt chỉ ghi Đạt khi đã tự chạy các lệnh kiểm của AGENTS.md (hoặc phần áp dụng cho phiếu) trên đúng commit. Không chạy được (thiếu checkout, công cụ, máy) thì ghi **Duyệt hạn chế**, nêu phần đã và chưa kiểm; kết luận đó là tạm, chủ dự án không gộp phiếu Khó dựa trên nó (thêm 07/12 sau PR #64: lượt Đạt hạn chế bỏ sót hai lỗi Chặn).
 

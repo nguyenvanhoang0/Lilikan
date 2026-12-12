@@ -15,6 +15,10 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 `cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**; phiếu **Cơ chế** có thêm Bất biến và Bảng ca) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp). Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
 
+## Trang quản lý phiếu
+
+Trường **PR** của phiếu trên trang là số PR **của người làm** (PR nháp hoặc PR mã của phiếu), vì prompt các giai đoạn điền số này vào lời giao cho người duyệt. Không ghi số PR của TL đã tạo hay sửa phiếu (11/12: P-A21 và P-D05 bị ghi #148, PR TL tạo phiếu, nên prompt duyệt kế hoạch trỏ sai PR). Phiếu chưa có PR của người làm thì để trống; nhắc tới PR TL ở cột ghi chú. Khi người làm mở PR nháp, ghi số PR đó và tài khoản nhận cùng lượt cập nhật trang.
+
 ## Mẫu
 
 ```markdown
