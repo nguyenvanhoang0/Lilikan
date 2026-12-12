@@ -111,9 +111,9 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 ## Bàn giao
 
 - **Đã đọc** 12/12 mục bắt đầu, 3/3 mục phiếu, 1/1 mục Rust và 5/5 mục tiếp tục. Tra thêm quyết định #171, #183 và diff #184, `duyet-pr.md` §§1–8 để tự duyệt, lược đồ và bộ thử kề để kiểm hồi quy.
-- **Đã xong** `0009` gieo từ hai nguồn cũ. `workspace_commit_seq(tx)` đọc mốc trong giao dịch của bên gọi. `Vault::write` cấp một mốc trước commit. Bản nháp 21 bộ thử có đường dự phòng authorizer cho lỗi `ABORT`.
+- **Đã xong** `0009` gieo từ hai nguồn cũ. `workspace_commit_seq(tx)` đọc mốc trong giao dịch của bên gọi. `Vault::write` cấp một mốc trước commit. Bản nháp có đường dự phòng authorizer. Chủ dự án cho phép cập nhật đúng bộ thử snapshot N6 và bộ sinh sổ để nhận mốc là dữ liệu vận hành.
 - **Bảng không tính** `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `event_consumers`, `core_events`.
-- **Kiểm** Bước tiếp tục đạt, đối chứng 14 đỏ lúc chạy và 7 hồi quy. 21 ca P-A22 xanh, gồm N2/N3 của ca 17. Fmt, Clippy lõi, DDL, hợp đồng, tools và pnpm đạt. Test lõi 402 đạt, 2 ca snapshot N6 đỏ do `workspace_marks`, 1 bỏ qua. Kiểm toàn workspace tại Cloud thiếu `glib-2.0`.
+- **Kiểm** Bước tiếp tục đạt, đối chứng 14 đỏ lúc chạy và 7 hồi quy. 21 ca P-A22 xanh, gồm N2/N3 của ca 17. Fmt, Clippy lõi, DDL, hợp đồng, tools và pnpm đạt. Test lõi 404 đạt, 1 bỏ qua. `kiem_tra.py --tao-so` sinh đúng sổ đã commit. Kiểm toàn workspace tại Cloud thiếu `glib-2.0`.
 - **Còn mở** Nhập N9 thật nghiệm thu ở P-A18 ca 20 theo #184. Kế hoạch cập nhật 23 ca chờ xác nhận. Ca 23 trên SQLite nhúng 3.51.3 chạy `Clear`: hook vận hành 1, hook dữ liệu 0, delta 1. Quy tắc mới bỏ sót lượt xóa. Dừng chỉnh mã và chờ chốt. [Kế hoạch cập nhật](https://github.com/nguyenvanhoang0/Lilikan/pull/183#issuecomment-7654640396) P-A16 đổi `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm.
 - **Tiêu hao** Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất. 2 phiên.
 
@@ -130,4 +130,3 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 **Câu hỏi cho chủ dự án**
 
 - Ca 23 cần một dấu dự phòng cho `DELETE` bảng dữ liệu khi delta dương. Xin chốt giữ authorizer để nhận diện câu xóa có thể không bắn hook.
-- Xin mở phạm vi cho snapshot N6 nhận thay đổi mốc N1 và bộ sinh sổ xếp `workspace_marks` vào `van_hanh`. Hai tệp nằm ngoài phạm vi hiện tại.
