@@ -36,7 +36,8 @@ const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 #[cfg(windows)]
 mod exit_control {
     use super::*;
-    use std::io::{BufRead, BufReader, Stdio};
+    use std::io::{BufRead, BufReader};
+    use std::process::Stdio;
     use std::sync::Mutex;
     use winsafe::{HPROCESS, HPROCESSLIST, co, guard::CloseHandleGuard};
 
