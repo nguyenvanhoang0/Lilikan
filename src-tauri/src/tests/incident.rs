@@ -1335,13 +1335,6 @@ fn try_exercise_exit_with_return(
             detail()
         );
     }
-    if matches!(mode, "close-timeout" | "close-busy") {
-        assert!(
-            wait.pending.is_some_and(|at| at < wait.deadline) && wait.released.is_none(),
-            "close did not hold the SQLite commit through the deadline; {}",
-            detail()
-        );
-    }
     if mode == "saturated" {
         let probe = fs::read_to_string(directory.path().join(RECORDER_TAKEN)).ok();
         assert!(
@@ -1411,6 +1404,17 @@ fn try_exercise_exit_with_return(
             )
             .unwrap();
         assert_eq!(backfilled.as_deref(), Some("unknown"), "{}", detail());
+    }
+    if matches!(mode, "close-timeout" | "close-busy") {
+        assert!(timed_out && wait.released.is_none(), "{}", detail());
+        if wait.pending.is_none_or(|at| at >= wait.deadline) {
+            // Cận thoát và ghi bù đã được kiểm. Mẫu này chưa phủ đường giữ giao dịch.
+            *timing = None;
+            return Err(format!(
+                "close did not reach the SQLite commit before the deadline; {}",
+                detail()
+            ));
+        }
     }
     Ok(covered)
 }
