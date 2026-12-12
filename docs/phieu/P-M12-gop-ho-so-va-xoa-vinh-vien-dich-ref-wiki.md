@@ -5,14 +5,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M12`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M12`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | 4. Gộp hồ sơ trùng (F7) | 82–96 | 323 |
 | 2 | `docs/phat-trien/Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md` | 10. Ca kiểm bật tắt | 227–242 | 336 |
 | 3 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | Đã chốt 12/12 (P-T04) | 9–24 | 309 |
-| 4 | `docs/phieu/P-M02-tu-dien-truong-va-muc-con-wiki.md` | Đã chốt (12/12, thảo luận P-T04, chủ dự án đồng ý) | 24–35 | 322 |
+| 4 | `docs/phieu/P-M02-tu-dien-truong-va-muc-con-wiki.md` | Đã chốt (12/12, thảo luận P-T04, chủ dự án đồng ý) | 24–36 | 510 |
 | 5 | `docs/phieu/P-A02-so-doi-tuong-luu-tru-su-kien.md` | Mục tiêu | 6–9 | 29 |
 
 Ngoài bảng: `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` (`wiki_merges`, `wiki_redirects`); `docs/phat-trien/sqlite/danh_muc_ma.toml` `[review_item] wiki_ref_purged`; Bàn giao của P-M02 sau khi gộp.
@@ -51,10 +51,10 @@ Khi gộp hồ sơ X vào Y, mọi giá trị `ref` của M2 đang trỏ X trỏ
 | 6 | Như 5 | Hai việc `wiki_ref_purged`, `dedupe` khác nhau |
 | 7 | Chạy lại ca 5 sau ngắt | Không sinh thêm việc |
 | 8 | Đọc giá trị trỏ stub | Cờ đã dọn; không nội dung |
-| 9 | Xóa hàng `objects` của X còn đích trỏ | Từ chối |
+| 9 | Xóa hàng `objects` của X còn đích trỏ | Cơ sở dữ liệu từ chối (trigger của `objects` và khóa ngoại); ca dùng không có đường xóa dòng |
 | 10 | Hàm đếm chỗ dùng của X (hộp xác nhận) | Đúng số giá trị M2 đang trỏ |
 | 11 | Gộp khi mô-đun M7 tắt | Chỉ M2 chuyển đích; không lỗi |
-| 12 | Gộp hồ sơ vào chính nó hoặc vào hồ sơ đã gộp | Từ chối |
+| 12 | Gộp hồ sơ vào chính nó, hoặc vào hồ sơ đã gộp | `input.invalid` (chính nó), `conflict.state` (đã gộp); không ghi |
 | 13 | Gộp X vào Y rồi xóa vĩnh viễn Y | Giá trị từng trỏ X (nay trỏ Y) giữ ID Y và có việc; chuyển hướng của X vẫn đi tới Y đã dọn |
 
 ## Phạm vi sửa
