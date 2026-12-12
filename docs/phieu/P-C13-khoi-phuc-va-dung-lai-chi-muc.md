@@ -1,18 +1,18 @@
 # P-C13 · Khôi phục và dựng lại chỉ mục
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) (bộ chạy nền và sổ bộ chiếu), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); **Mở khóa** P-B24 (lệnh `search_index_rebuild`), P-B29
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 602–619 | 725 |
-| 3 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 476 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–396 | 1.323 |
+| 3 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–301 | 1.031 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–256 | 813 |
 
 Ngoài bảng: Bàn giao của P-C11 và P-A21 sau khi gộp; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `search_index_rebuild`.

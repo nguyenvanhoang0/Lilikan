@@ -12,7 +12,7 @@
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/phieu/P-C12-tim-co-dau-khong-dau-dung-unicode.md` | Bất biến | 25–33 | 306 |
 | 3 | `docs/phieu/P-D04-bo-truy-van-tim-mau.md` | Nội dung cần làm | 21–28 | 154 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–241 | 982 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–249 | 1.016 |
 
 ## Mục tiêu
 
