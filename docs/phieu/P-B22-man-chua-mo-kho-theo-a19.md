@@ -1,7 +1,7 @@
 # P-B22 · Màn Chưa mở kho theo canvas A19
 
 - **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) (câu `vault.locked` mới) · **Mở khóa** —
+- **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) (câu `vault.locked` mới) · **Mở khóa** [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) (phần 4c còn lại)
 
 ## Mục lục đọc
 
@@ -21,7 +21,7 @@ Thay trang trạng thái tạm hiện nay bằng màn Chưa mở kho theo canvas
 
 1. **4a · Chưa mở kho nào** (hủy hộp chọn, lần đầu dùng): giải thích kho là gì, nút Mở kho… (chính) và Tạo kho mới…; dòng "Kho lần trước: <đường dẫn> · Mở lại" nếu có.
 2. **4b · Kho đang bị một chương trình khác giữ** (`vault.locked`): Thử lại (chính, giữ `op_id`), Mở kho khác…, liên kết Mở thư mục kho.
-3. **4c · Không thấy thư mục kho** (`vault.not_found` hoặc thư mục `missing`): Chỉ chỗ mới… (chính), Để sau, vẫn viết.
+3. **4c · Không thấy thư mục kho** (`vault.not_found` hoặc thư mục `missing`): **phạm vi hẹp của phiếu này** (xem Đã chốt 12/12 dưới đây): bản làm việc đã mở được thì có **Để sau, vẫn viết**; chưa có bản làm việc thì nút viết tiếp khóa. Cả hai đều có liên kết Mở thư mục cha. Nút **Mở kho khác…** ở 4c không thuộc phiếu này mà thuộc P-B36; 4c chỉ hoàn tất khi P-B36 đạt.
 
 Ví dụ: kho `D:\Viết\Kho Lilikan` bị OneDrive giữ → 4b; đóng OneDrive, bấm Thử lại → mở kho, vào Thư viện.
 
@@ -38,6 +38,14 @@ Ví dụ: kho `D:\Viết\Kho Lilikan` bị OneDrive giữ → 4b; đóng OneDriv
 - **Một lệnh đọc mới, làm trong phiếu này (thay phiếu C14, đã bỏ).** `vault_last_get` (query, đã ghi ở `lenh_nen_v0.toml`): không tham số; trả `{ last_opened, last_attempt }`, mỗi phần là `Option` của `{ vault_folder, folder_exists }` (kiểu `VaultLastGetReq`, `VaultLastGetRes`). `last_opened` cho 4a, `last_attempt` cho 4b, 4c. "Mở lại" ở 4a và "Thử lại" ở 4b gọi `vault_open` với `vault_folder` của phần tương ứng; Thử lại giữ nguyên `op_id` của lượt lỗi (do giao diện giữ).
 - **`folder_exists` là kiểm trực tiếp, không đọc từ sổ.** `RegistryEntry` không có trường này. Lệnh kiểm thư mục thật lúc gọi (`Path::is_dir()` trên đường dẫn đã chuẩn hóa); ổ rời chưa cắm cho `false`.
 - **Lệnh chỉ đọc.** Thêm `Registry::peek` (lấy khóa sổ ngắn `vaults.lock`, đọc `vaults.json`, **không** gọi `recover()` của P-B11, không ghi). Không dùng `Registry::lock`, vì nó chạy phục hồi dựng kho dở. Không tăng `open_seq`, không mở kho nào, không đụng khóa của kho khác.
+
+## Đã chốt (12/12, thu hẹp 4c sau Dừng vá vòng 3, TL, chủ dự án chọn)
+
+- **Hướng.** Phiếu dùng hết ba vòng, còn 1 Chặn về 4c (ca tái hiện của người duyệt: từ 4a chọn kho A vừa mất thư mục, nhận `vault.not_found`, 4c có 0 nút **Mở kho khác…**). Theo `duyet-pr.md` §7 mục 4: **gộp phần đã qua kiểm, tách phần còn lỗi thành phiếu mới.** Nguyên nhân thực: chốt 4c (Mở kho khác… làm nút chính khi chưa có bản làm việc) được ghi ở bình luận TL 07:54, sau commit `2d681a4` đang duyệt, trong khi phiếu và Bàn giao của commit ấy vẫn theo chốt 11/12.
+- **Phần P-B22 làm và qua kiểm:** 4a, 4b, lệnh `vault_last_get`, `Registry::peek`, đích lượt mở gần nhất, quyền giữ lượt (ca B1), và 4c ở dạng hẹp: dựng đúng theo `2d681a4` (liên kết Mở thư mục cha dùng đích `last_attempt`; **Để sau, vẫn viết** chỉ khi bản làm việc đã mở; chưa có bản làm việc thì nút viết tiếp khóa). Ca nghiệm thu 4c của phiếu này chỉ gồm hai ca hiện có trên `2d681a4`.
+- **Phần chuyển sang P-B36:** nút **Mở kho khác…** ở 4c khi chưa có bản làm việc (nút chính, nhận focus đầu), hủy hộp chọn giữ 4c với đích cũ, chọn kho B thì mở B. Người duyệt P-B22 **không** ghi Chặn cho phần này nữa.
+- **Hệ quả đã biết, chấp nhận:** giữa lúc P-B22 vào `main` và P-B36 vào `main`, 4c khi chưa có bản làm việc chỉ còn liên kết Mở thư mục cha. Ứng dụng chưa phát hành, nên chấp nhận; P-B36 mở khóa ngay khi P-B22 gộp.
+- **Việc kỹ thuật cho người nhận tiếp P-B22:** PR #167 đang xung đột với `main` ở `app/src/app/App.svelte` (P-B21 đã gộp). Gộp `main` vào nhánh, giữ cả hai bên, chạy lại ca B1 và bộ Playwright trước khi chuyển sang sẵn sàng duyệt. Người duyệt xét lại đúng phần đổi, không tính thêm vòng cho phần 4c đã chuyển.
 
 ## Phạm vi sửa
 
@@ -70,13 +78,13 @@ Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn (`vault
 - [ ] Ca Rust: 4a bấm Mở lại B, thư mục B đã đổi tên → `vault_open` trả `opened` với `folder_exists = false`, `last_attempt` là B với `folder_exists = false`; 4c dùng nó cho liên kết mở thư mục cha
 - [ ] Ca Rust: thư mục của mục lớn nhất bị gỡ sau lần mở cuối → `folder_exists = false` (kiểm thật, không đọc từ sổ)
 - [ ] Ca qua Tauri: gọi `vault_last_get` bằng `invoke` đã đăng ký (không gọi hàm trực tiếp); sổ rỗng trả `{ last_opened: null, last_attempt: null }`
-- [ ] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt`
+- [ ] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt` (liên kết Mở thư mục cha; **Để sau, vẫn viết** chỉ dùng được khi bản làm việc đã mở; nút Mở kho khác… ở 4c thuộc P-B36, không kiểm ở đây)
 - [ ] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
-Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_relink` của A17); tạo kho mới đã có ở P-B11.
+Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_relink` của A17); tạo kho mới đã có ở P-B11; nút **Mở kho khác…** ở 4c khi chưa có bản làm việc (P-B36).
 
 ## Bàn giao
 
