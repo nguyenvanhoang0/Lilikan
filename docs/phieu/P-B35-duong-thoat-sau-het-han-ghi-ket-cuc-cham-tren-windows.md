@@ -59,7 +59,7 @@ Chốt 11/12 (TL). Mốc đo từ lúc cửa sổ bị ẩn (t = 0), đơn vị 
 |---|---|---|---|
 | 1 | `close`, hết hạn | bộ ghi trả về 506, luồng chính rảnh | thoát trước 900; `unknown` ghi bù lần mở sau |
 | 2 | `close`, hết hạn | bộ ghi trả về 506, luồng chính bận 1.000 | thoát trước 900 (bất biến 4); nếu không, ca đỏ in khoảng `destroy` |
-| 3 | `late-receipt` · hồi quy | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33; mẫu thiếu mốc giữ giao dịch ghi riêng và chỉ kiểm cận |
+| 3 | `late-receipt` · hồi quy | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33; mẫu thiếu mốc giữ giao dịch ghi riêng, kiểm cận và loại khỏi p95 |
 | 4 | `release-slot`, đúng hạn | bộ ghi trả về 499 | thoát trước 900; `forced_close` |
 | 5 | `release-slot`, đúng hạn | bộ ghi trả về 480 | thoát sớm hơn ca 4; không phải đợi tới hạn |
 | 6 | Mẫu ngoài cận | thoát ở 905 | ca đỏ in ba khoảng của bất biến 5; không loại mẫu |
@@ -90,6 +90,7 @@ Không đổi.
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [x] Mốc `cfg(test)` ở đường thoát
 - [x] Bảng 30 mẫu Windows trước khi sửa
+- [x] Khảo sát ba cách kết thúc tiến trình theo quyết định TL
 - [ ] Sửa bước chậm nhất; các ca tự động trong Bảng ca đạt
 - [ ] Bảng 30 mẫu Windows sau khi sửa
 - [ ] Ghi Bàn giao
@@ -107,25 +108,17 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu, 1/1 mục Rust. Phiên đầu đọc 12/12 mục Bắt đầu. Đọc thêm điều kiện duyệt #159, log #154 và mã nguồn Wry để đối chiếu điểm chặn.
-- Đã xong mốc đo `cfg(test)` và bảng trước sửa. [Ca 2 đỏ trên mã cũ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548/job/150436728818): thoát 1.271 ms, `destroy` 90 µs, mốc trước `exit` 506,453 ms. Ca 4–5 trả ở 499,113/480,115 ms, giữ `forced_close`. Ca 6 đỏ/xanh trong phép kiểm tách riêng và xanh trên Windows.
-- Kiểm `cargo fmt --check`, bộ kiểm tài liệu và [CI của lượt đo bổ sung](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48915487054) đạt. Ca Người kiểm còn chờ.
+- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu, 1/1 mục Rust. Phiên đầu đọc 12/12 mục Bắt đầu. Đọc thêm quyết định TL #159, lệnh Win32/Rust và §6.6 đặc tả 17 để đối chiếu dọn tiến trình và dữ liệu đang ghi.
+- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102/job/150432655825), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548/job/150436728818) và [khảo sát 90 mẫu Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044/job/150553439623) tại `b3f81db`. Ca 3 là hồi quy, 29/30 mẫu cơ sở giữ giao dịch. Lượt cơ sở gộp cả mẫu thiếu mốc, nên chưa có p95 hợp lệ cho ca 3. Bộ thử hiện ghi riêng mẫu đó.
 
-p95 (ms, làm tròn xuống) từ [lượt trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102/job/150432655825). 0 mẫu vượt cận.
-
-| Ca | n | Ghi → vào hủy | Hủy | Hủy → gọi thoát | Gọi thoát → cha | Ẩn → cha |
+| Cách thoát | n | Gọi → Windows p95 (ms) | Windows → cha p95 (ms) | Ẩn → cha tối đa (ms) | Mở kho ngay | Mẫu còn WebView2 sau 5 s |
 |---|---:|---:|---:|---:|---:|---:|
-| `close` | 30 | 0 | 0 | 0 | 103 | 221 |
-| `close-timeout` | 30 | 0 | 0 | 0 | 23 | 533 |
-| `close-busy` | 30 | 0 | 0 | 0 | 129 | 630 |
-| `close-during-reload` | 30 | 0 | 0 | 0 | 31 | 108 |
-| `quit-after-crash` | 30 | 0 | 0 | 0 | 109 | 164 |
-| `await-receipt` | 30 | 0 | 0 | 0 | 294 | 803 |
-| `saturated` | 30 | 0 | 0 | 0 | 23 | 530 |
-| `release-slot` | 30 | 0 | 0 | 0 | 59 | 542 |
-| `late-receipt` | 30 | 0 | 0 | 0 | 21 | 522 |
+| `process::exit` | 30 | 58,6 | 21,5 | 4.787 | 30/30 | 1 |
+| `ExitProcess` | 30 | 15,7 | 21,7 | 1.455 | 30/30 | 0 |
+| `TerminateProcess` | 30 | 50,7 | 21,7 | 3.031 | 30/30 | 1 |
 
-- Còn mở ca 3: 29/30 mẫu có giao dịch giữ qua hạn, 0 mẫu vượt cận. Chưa sửa đường thoát hoặc đo sau sửa. Chưa có 30 job Windows liên tiếp.
-- Tiêu hao hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo. Số phiên 2.
+- Kiểm: mỗi cách có 1 mẫu vượt cận khi luồng chính bị giữ. Ở các mẫu đỏ, Windows mất lần lượt 4.268, 946 và 2.517 ms sau gọi thoát. Chưa xác định chỗ chờ chung. Ca 4–5 và 6 đạt. Ca Người kiểm còn chờ.
+- Còn mở: sửa đường thoát, bảng sau sửa và 30 job Windows. Sau mốc bộ ghi trả, chẩn đoán có thể còn giao dịch chưa commit, xử lý theo P-C10. Hàng đợi nhật ký hoạt động và IPC ghi kho đang chạy chưa có xác nhận bền. WebView2 có vùng hồ sơ và dấu báo trong tab. Nội dung tác giả đi qua SQLite.
+- Tiêu hao: hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo. Số phiên 3.
 
-**Câu hỏi cho chủ dự án.** Có cho phép khảo sát cách kết thúc tiến trình Windows có thể bỏ qua bước dọn DLL/WebView2? Lượt đo bổ sung tách được 141 ms từ gọi thoát tới Windows ghi nhận và 21 ms tới lúc cha quan sát, nhưng chưa tái hiện mẫu 1.271 ms với mốc Windows.
+**Câu hỏi cho chủ dự án.** Có tiếp tục truy vết bước chờ chung trên Windows? Nhật ký hoạt động còn trong hàng đợi khi buộc thoát cần mức bảo toàn nào?
