@@ -637,3 +637,177 @@ fn startup_follows_open_order_when_the_clock_moves_back() {
     assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
     assert_eq!(opened_id(opened), registered[1].0);
 }
+
+#[test]
+// Nghiệm thu P-B22: lệnh đọc đi qua IPC ở lần đầu dùng.
+fn b22_last_vault_is_empty_on_first_run() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let app = Harness::with_picker(&data, None);
+    assert_eq!(
+        app.call("vault_last_get", json!({})),
+        json!({ "last_opened": null, "last_attempt": null })
+    );
+    assert!(!data.join("vaults.json").exists());
+}
+
+#[test]
+// Nghiệm thu P-B22: mục có thứ tự lớn nhất được đọc, không phục hồi mục đang dựng.
+fn b22_last_vault_reads_registry_without_recovery() {
+    use crate::vault::{CRASH_AFTER, CreateStep, open_vault};
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B có dấu"]);
+    let pending = root.path().join("Kho đang dựng");
+    std::fs::create_dir(&pending).unwrap();
+    let state = AppState::new(data.clone(), Box::new(|| None), None);
+    CRASH_AFTER.with(|step| step.set(Some(CreateStep::Built)));
+    assert!(open_vault(&state, open_request(pending.to_str())).is_err());
+    assert_eq!(CRASH_AFTER.with(std::cell::Cell::get), None);
+
+    let registry = data.join("vaults.json");
+    let before = std::fs::read(&registry).unwrap();
+    let contents: Value = serde_json::from_slice(&before).unwrap();
+    let staging = data
+        .join("vaults.staging")
+        .join(contents["pending"][0]["staging"].as_str().unwrap());
+    let mut staged: Vec<_> = staging
+        .read_dir()
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    staged.sort();
+    assert!(!staged.is_empty());
+    let app = Harness::with_picker(&data, None);
+    assert_eq!(
+        app.call("vault_last_get", json!({})),
+        json!({
+            "last_opened": { "vault_folder": registered[1].1, "folder_exists": true },
+            "last_attempt": null
+        })
+    );
+    assert_eq!(std::fs::read(registry).unwrap(), before);
+    let mut after: Vec<_> = staging
+        .read_dir()
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    after.sort();
+    assert_eq!(after, staged);
+    assert!(
+        !data
+            .join("vaults")
+            .join(
+                contents["pending"][0]["vault_id"]
+                    .as_str()
+                    .unwrap_or("unset")
+            )
+            .exists()
+    );
+}
+
+#[test]
+// Nghiệm thu P-B22: B mất thư mục, hộp chọn trả A đang bị khóa; mở được A vẫn giữ đích.
+fn b22_last_attempt_tracks_picker_instead_of_the_recent_vault() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    let registry = data.join("vaults.json");
+    let mut contents: Value = serde_json::from_slice(&std::fs::read(&registry).unwrap()).unwrap();
+    contents["open_seq"] = json!(7);
+    for entry in contents["vaults"].as_array_mut().unwrap() {
+        entry["open_seq"] = if entry["vault_id"] == json!(registered[0].0) {
+            json!(5)
+        } else {
+            json!(7)
+        };
+    }
+    std::fs::write(registry, serde_json::to_vec(&contents).unwrap()).unwrap();
+    std::fs::rename(&registered[1].1, root.path().join("Kho B đã dời")).unwrap();
+    let lock = hold_vault_lock(&data, &registered[0].0);
+    let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
+    let app = Harness::start(state);
+    let op_id = op();
+    let error = app
+        .invoke(
+            "vault_open",
+            json!({ "op_id": op_id, "vault_folder": null }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("vault.locked"));
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
+    let target = json!({ "vault_folder": registered[0].1, "folder_exists": true });
+    assert_eq!(
+        app.call("vault_last_get", json!({})),
+        json!({
+            "last_opened": { "vault_folder": registered[1].1, "folder_exists": false },
+            "last_attempt": target
+        })
+    );
+    drop(lock);
+    let opened = app.call(
+        "vault_open",
+        json!({ "op_id": op_id, "vault_folder": registered[0].1 }),
+    );
+    assert_eq!(opened["status"], json!("opened"));
+    assert_eq!(
+        app.call("vault_last_get", json!({})),
+        json!({ "last_opened": target, "last_attempt": target })
+    );
+}
+
+#[test]
+// Nghiệm thu P-B22: mất thư mục sau khi hiện 4a, Mở lại vẫn mở được bản làm việc.
+fn b22_reopen_retains_the_missing_folder_target() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho B"]);
+    let app = Harness::with_picker(&data, None);
+    let path = app.call("vault_last_get", json!({}))["last_opened"]["vault_folder"].clone();
+    assert_eq!(path, json!(registered[0].1));
+    std::fs::rename(&registered[0].1, root.path().join("Kho B đã dời")).unwrap();
+    assert_eq!(
+        app.call("vault_last_get", json!({}))["last_opened"]["folder_exists"],
+        json!(false)
+    );
+    let opened = app.call("vault_open", json!({ "op_id": op(), "vault_folder": path }));
+    assert_eq!(opened["status"], json!("opened"));
+    assert_eq!(opened["vault_status"]["folder_exists"], json!(false));
+    assert_eq!(
+        app.call("vault_last_get", json!({}))["last_attempt"],
+        json!({ "vault_folder": path, "folder_exists": false })
+    );
+}
+
+#[test]
+// Nghiệm thu P-B22: cầu nối hộp chọn không tự mở kho, đích chưa được ghi.
+fn b22_desktop_picker_does_not_open_vault() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let picked = root.path().join("Kho được chọn");
+    std::fs::create_dir(&picked).unwrap();
+    let app = Harness::with_picker(&data, Some(picked.clone()));
+    assert_eq!(app.call("vault_folder_pick", json!({})), json!(picked));
+    assert!(!data.join("vaults.json").exists());
+    assert_eq!(
+        app.call("vault_last_get", json!({})),
+        json!({ "last_opened": null, "last_attempt": null })
+    );
+}
+
+#[test]
+// Nghiệm thu P-B22: cầu nối Explorer từ chối yêu cầu từ màn cũ.
+fn b22_desktop_rejects_explorer_requests_for_other_vaults() {
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
+    let app = Harness::with_picker(&data, None);
+    app.open_vault();
+    let error = app
+        .invoke(
+            "vault_folder_show",
+            json!({ "vault_folder": registered[0].1, "parent": true }),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("conflict.state"));
+}

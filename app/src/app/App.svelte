@@ -14,9 +14,11 @@
   import type { ShelfReturn } from "../lib/features/library/page-size";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import type { AppError } from "../lib/types/gen/AppError";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
-  import type { OpId } from "../lib/types/gen/OpId";
   import type { StoryId } from "../lib/types/gen/StoryId";
+  import type { VaultLastGetRes } from "../lib/types/gen/VaultLastGetRes";
+  import type { VaultOpenReq } from "../lib/types/gen/VaultOpenReq";
   import type { VolumeId } from "../lib/types/gen/VolumeId";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
@@ -42,6 +44,8 @@
   } from "./router";
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
+  import { pickVaultFolder } from "./vault-desktop";
+  import VaultGate from "./VaultGate.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
 
@@ -79,15 +83,28 @@
   let route = $state<Route>(parseRoute(untrack(() => initialHash)));
   // Mở kho: đang mở, tác giả bấm Hủy hộp chọn, lỗi, đọc điểm Viết tiếp lỗi, hoặc đã mở.
   let phase = $state<
-    "opening" | "closed" | "failed" | "resume_failed" | "ready"
+    | "opening"
+    | "closed"
+    | "locked"
+    | "missing"
+    | "failed"
+    | "resume_failed"
+    | "ready"
   >("opening");
   let startError = $state<unknown>(null);
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
   let leavingTo: Route | null = null;
   // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
   let routeVersion = $state(0);
-  // `op_id` của lượt mở kho chưa có kết quả, gửi lại khi thử lại (MHT-06).
-  let vaultOp: OpId | null = null;
+  // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
+  let lastRequest: VaultOpenReq | null = null;
+  let vaultTargets = $state<VaultLastGetRes | null>(null);
+  let workspaceOpened = $state(false);
+  const vaultGate = $derived(
+    phase === "closed" || phase === "locked" || phase === "missing"
+      ? phase
+      : null,
+  );
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
   // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
@@ -141,7 +158,12 @@
     // Hộp chọn do lệnh mở kho giữ. Chờ lệnh và chờ tải Kệ không tính là một màn làm việc.
     if (route.page === "vault_status" || phase === "closed") {
       observeStartupScreen("other");
-    } else if (phase === "failed" || phase === "resume_failed") {
+    } else if (
+      phase === "failed" ||
+      phase === "locked" ||
+      phase === "missing" ||
+      phase === "resume_failed"
+    ) {
       observeStartupScreen("error");
     } else if (phase === "ready" && route.page !== "library") {
       observeStartupScreen("other");
@@ -212,30 +234,86 @@
     }
   }
 
-  async function start() {
+  async function readVaultTargets() {
+    try {
+      return await commands.vaultLastGet({});
+    } catch {
+      // Lỗi đọc sổ không được thay lỗi mở kho hoặc chặn bản làm việc đã mở.
+      return null;
+    }
+  }
+
+  async function continueStartup() {
+    if (initialHash === "") {
+      await resumeAtStartup();
+    } else {
+      phase = "ready";
+    }
+  }
+
+  async function start(
+    req: VaultOpenReq = { op_id: newOpId(), vault_folder: null },
+  ) {
+    lastRequest = req;
     phase = "opening";
     startError = null;
-    vaultOp ??= newOpId();
+    vaultTargets = null;
+    workspaceOpened = false;
     try {
-      const opened = await commands.vaultOpen({
-        op_id: vaultOp,
-        vault_folder: null,
-      });
-      vaultOp = null;
+      const opened = await commands.vaultOpen(req);
       if (opened.status === "cancelled") {
+        vaultTargets = await readVaultTargets();
         phase = "closed";
+        return;
+      }
+      workspaceOpened = true;
+      if (
+        !opened.vault_status.folder_exists ||
+        opened.vault_status.folder_state === "missing"
+      ) {
+        vaultTargets = await readVaultTargets();
+        phase = "missing";
         return;
       }
     } catch (received) {
       startError = received;
+      const { code } = received as AppError;
+      if (code === "vault.locked" || code === "vault.not_found") {
+        vaultTargets = await readVaultTargets();
+        if (code === "vault.not_found") {
+          phase = "missing";
+          return;
+        }
+        if (vaultTargets?.last_attempt) {
+          phase = "locked";
+          return;
+        }
+      }
       phase = "failed";
       return;
     }
-    if (initialHash === "") {
-      await resumeAtStartup();
-      return;
+    await continueStartup();
+  }
+
+  async function chooseVaultFolder() {
+    const folder = await pickVaultFolder();
+    if (folder !== null) {
+      await start({ op_id: newOpId(), vault_folder: folder });
     }
-    phase = "ready";
+  }
+
+  function reopen(folder: string) {
+    void start({ op_id: newOpId(), vault_folder: folder });
+  }
+
+  function retryLocked() {
+    const target = vaultTargets?.last_attempt;
+    if (target && lastRequest) {
+      void start({
+        op_id: lastRequest.op_id,
+        vault_folder: target.vault_folder,
+      });
+    }
   }
 
   onMount(() => {
@@ -249,7 +327,26 @@
 {#if !inShell}
   <div class="window">
     <TitleBar {frame} {place} railOnLeft={false} />
-    {@render gate()}
+    {#if vaultGate !== null && route.page !== "vault_status"}
+      <div class="vault-gate-layout">
+        <Navbar {inLibrary} {libraryHref} vaultClosed />
+        <VaultGate
+          screen={vaultGate}
+          folder={vaultGate === "closed"
+            ? vaultTargets?.last_opened?.folder_exists
+              ? vaultTargets.last_opened.vault_folder
+              : null
+            : (vaultTargets?.last_attempt?.vault_folder ?? null)}
+          {workspaceOpened}
+          choose={chooseVaultFolder}
+          {reopen}
+          retry={retryLocked}
+          continueWriting={() => void continueStartup()}
+        />
+      </div>
+    {:else}
+      {@render gate()}
+    {/if}
   </div>
 {:else}
   <div class="shell">
@@ -280,19 +377,15 @@
         />
       </div>
     </main>
-  {:else if phase === "closed" || phase === "failed"}
+  {:else if phase === "failed"}
     <main class="gate">
       <h1>{t("shell.startup.closed_title")}</h1>
-      {#if startError !== null}
-        <ErrorState error={startError} />
-      {:else}
-        <p>{t("shell.startup.closed_description")}</p>
-      {/if}
+      <ErrorState error={startError} />
       <div>
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
-          onclick={() => void start()}
+          onclick={() => void start(lastRequest ?? undefined)}
         />
       </div>
     </main>
@@ -377,6 +470,13 @@
     position: sticky;
     inset-block-start: var(--frame-height);
     block-size: calc(100vh - var(--frame-height));
+  }
+
+  .vault-gate-layout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-block-size: calc(100vh - var(--frame-height));
+    background: var(--color-bg);
   }
 
   .gate {
