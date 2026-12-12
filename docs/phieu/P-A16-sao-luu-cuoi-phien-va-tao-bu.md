@@ -1,0 +1,106 @@
+# P-A16 · Sao lưu cuối phiên, tạo bù đầu phiên
+
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập; ánh xạ mã khóa chia sẻ, đường dẫn dài, mất ổ và chính sách thử lại); **Mở khóa** P-C13, P-B24
+
+## Mục lục đọc
+
+**7 mục · khoảng 6.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A16`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 588–601 | 624 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | N1 · Nhiều bản sao dữ liệu | 624–667 | 2.398 |
+| 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | N4 · Hệ tệp Windows | 668–720 | 2.439 |
+| 4 | `docs/phieu/P-A15-chup-bo-tep-va-hop-dong-bo-tep.md` | Bất biến | 26–39 | 563 |
+| 5 | `docs/phieu/P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md` | Bất biến | 26–35 | 264 |
+| 6 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
+| 7 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–32 | 26–32 | 198 |
+
+Ngoài bảng: sau khi P-A15 và P-A21 gộp, đọc **Bàn giao** của hai phiếu đó (chữ ký API chụp, đọc gói, lớp thao tác tệp giả); bảng `backup_publications` ở `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql`; `docs/quy-trinh/mien-ho-tro.md` MHT-07 đến MHT-11.
+
+## Mục tiêu
+
+Khi kết phiên, kho tự công bố một **thế hệ sao lưu** mới cho phạm vi vừa viết; đầu phiên kế tiếp, nếu thiếu gói hợp lệ thì tạo bù trong nền. Công bố chỉ sau khi chụp ở một mốc nhất quán, lấy đủ byte và xác thực toàn gói; ngắt hay lỗi ở bất kỳ bước nào cũng giữ nguyên thế hệ hiện hành và độ phủ trước đó. Kiểm bằng: ngắt giữa lúc sao lưu mốc 41 thì mở lại vẫn chọn thế hệ 40; ngắt sau khi công bố 41 mà trước cập nhật độ phủ thì mở lại ghi độ phủ 41 đúng một lần.
+
+## Bất biến
+
+**Thuật ngữ** (định nghĩa đầy đủ ở 17 §7.5): *thế hệ* = một gói đã công bố; *chỉ dấu hiện hành* = con trỏ tới thế hệ hợp lệ mới nhất; *độ phủ* = thế hệ, phạm vi, mốc nguồn, dấu phụ thuộc và phiên bản chính sách đã sao lưu được, ghi ở `backup_publications`; *công bố* = đổi tên vùng tạm đã xác thực thành tên thế hệ cùng ổ.
+
+1. **Công bố sau xác thực.** Chỉ công bố khi gói qua bộ đọc của P-A15 (hash, đủ ảnh). Ví dụ: thiếu 1 ảnh → không công bố, thế hệ hiện hành vẫn 40.
+2. **Độ phủ ghi sau công bố, đúng một lần.** Mở lại thấy thế hệ đã công bố mà chưa có độ phủ thì xác thực kê khai rồi ghi độ phủ đúng ID thế hệ. Ví dụ: ngắt sau công bố 41, trước cập nhật chỉ dấu → mở lại ghi độ phủ 41 một lần, chỉ dấu trỏ 41, giữ 40.
+3. **Giữ thế hệ cũ.** Giữ thế hệ hiện hành và ít nhất một thế hệ hợp lệ liền trước; tổng số tối đa `goi.the_he_sao_luu` thế hệ mỗi phạm vi, thế hệ cũ nhất bị dọn sau khi chỉ dấu mới hợp lệ. Ví dụ: 5 thế hệ, thêm thế hệ thứ 6 → còn 5; chỉ dấu hỏng → xác thực thế hệ đã công bố trước khi chọn.
+4. **Một lượt mỗi phạm vi, một lượt tự động mỗi kho.** `goi.sao_luu_tu_dong_dong_thoi` = 1. Ví dụ: hai lượt kết phiên liên tiếp cho cùng Truyện → lượt hai chờ, không chạy chồng; hai Truyện khác nhau cũng chạy lần lượt.
+5. **Sửa sau mốc chụp chờ lần sau.** Thay đổi sau mốc chụp không vào gói và không làm gói "lệch"; độ phủ ghi mốc đã chụp. Ví dụ: chụp 41, commit 42 trong lúc chép → gói phủ 41; trạng thái `pending` cho 42.
+6. **Dấu phụ thuộc.** Wiki Dùng chung đổi sau lần sao lưu → so dấu phụ thuộc và chụp lại kể cả khi Truyện chưa ghi thêm. Ví dụ: dấu 7 → 8 mà `commit_seq` Truyện giữ 41 → trạng thái `pending`, tạo bù.
+7. **Kiểm dung lượng riêng hai ổ.** Trước khi chép, kiểm chỗ cho ổ có SQLite (gồm WAL) và ổ đích (vùng tạm, gói mới, các thế hệ còn giữ). Thiếu → không bắt đầu, `io.disk_full` (đích) hoặc `db.disk_full` (SQLite); thế hệ hiện hành và độ phủ giữ nguyên.
+8. **Đích đồng bộ bị từ chối.** Thư mục thuộc OneDrive hoặc Dropbox đã nhận diện: cảnh báo, từ chối làm đích công bố trong lượt này, giữ bản hoàn chỉnh (MHT-09; mức nhận diện và cảnh báo). Ví dụ: đích dưới `OneDrive\…` → từ chối trước khi ghi, thế hệ 40 và độ phủ 40 còn nguyên.
+9. **Trạng thái cho tác giả.** `backup_state` ∈ {`up_to_date`, `pending`, `running`, `failed`}; lần lưu SQLite thành công có thể đi cùng `pending` hoặc `failed`, không chặn lưu. Ví dụ: sao lưu lỗi đầy ổ → `failed`, tác giả vẫn lưu được mốc 43.
+10. **Nhật ký cá nhân tách riêng.** Khi `journal.in_backup` bật (mặc định), bản sao lưu kho kèm một ảnh chụp SQLite nhất quán của `journal.sqlite3` thành tệp riêng, ngoài gói Truyện và gói chia sẻ; ảnh chụp theo mốc đọc riêng không đổi độ phủ Workspace. Ví dụ: Workspace 41, nhật ký bền tới 90 → độ phủ 41 và một tệp nhật ký ghi tới 90.
+
+## Bảng ca
+
+Mỗi ca bắt đầu từ bản hoàn chỉnh: Workspace đã commit mốc 41, thế hệ hiện hành 40, độ phủ 40. Hàng 1–5 là hàng «Sao lưu» của bảng ca N1 và N4 (17 §7.5), tên cột giữ nguyên; ca có (**P-A21**) dùng lớp thao tác tệp giả lập.
+
+| # | Ngắt hoặc sự kiện | Kết quả bắt buộc |
+|---|---|---|
+| 1 | Ngắt trước ghi bất kỳ | 40 vẫn hiện hành, độ phủ 40 |
+| 2 | Ngắt sau khi lấy 2 trong 3 ảnh | Mở lại chỉ chọn được 40; vùng tạm được dọn |
+| 3 | Ngắt sau công bố đủ 41, trước cập nhật chỉ dấu và độ phủ | Mở lại xác thực 41, chọn 41, ghi độ phủ 41 đúng một lần, giữ 40 |
+| 4 | Tiến trình B cố sao lưu cùng kho khi A đang giữ | B nhận `vault.locked`; không có gói thứ hai |
+| 5 | Khóa đường đổi tên thế hệ 41 hết ngân sách thử lại (**P-A21**) | 40 hiện hành, độ phủ 40; báo lỗi khóa theo ánh xạ của P-A21 |
+| 6 | Tên đích quá dài, Windows từ chối (**P-A21**) | Từ chối trước công bố; 40 và độ phủ 40 còn nguyên |
+| 7 | Đích hết chỗ khi ghi dở vùng tạm (**P-A21**) | `io.disk_full`; vùng tạm dọn; 40 và độ phủ 40; `backup_state` = `failed` |
+| 8 | Đích từ chối ghi (**P-A21**) | `io.permission`; 40 và độ phủ 40 |
+| 9 | Ổ Workspace đầy trước commit 42 lúc chốt phần sửa | `db.disk_full`; mốc bền 41, phần chưa lưu ở bộ đệm cứu; 40 và độ phủ 40 |
+| 10 | Khóa đổi tên nhả trước lần thử lại thứ hai (**P-A21**) | Công bố đúng một thế hệ 41 đủ byte, giữ 40 |
+| 11 | Đích dưới OneDrive hoặc Dropbox (mọi trạng thái đồng bộ) | Cảnh báo, từ chối trước khi ghi; 40 và độ phủ 40 |
+| 12 | Chụp 41, trong lúc chép commit 42 và bỏ 1 ảnh khỏi đầu | Gói đủ 3 ảnh của 41; độ phủ 41; `pending` cho 42 |
+| 13 | Wiki Dùng chung đổi dấu 7 → 8, Truyện không ghi thêm | Trạng thái `pending`; tạo bù đầu phiên kế |
+| 14 | Thế hệ thứ 6 được công bố khi đã có 5 | Còn 5; thế hệ cũ nhất bị dọn sau khi chỉ dấu mới hợp lệ |
+| 15 | Chỉ dấu hỏng, thế hệ đã công bố còn | Xác thực các thế hệ rồi chọn thế hệ hợp lệ mới nhất |
+| 16 | Hai lượt kết phiên liên tiếp cùng Truyện | Lượt hai chờ lượt một; không chồng |
+| 17 | Bật `journal.in_backup`, nhật ký bền tới 90 | Tệp nhật ký riêng ghi tới 90; không nằm trong gói Truyện; độ phủ Workspace không đổi |
+| 18 | Đầu phiên, thiếu gói hợp lệ cho phạm vi | Mở Viết tiếp trước, rồi tạo bù trong nền; không chặn mở |
+| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/backup/` (mô-đun mới: lượt sao lưu, công bố, chỉ dấu, độ phủ, dọn thế hệ cũ, hòa giải sau ngắt) và bộ thử; một dòng khai báo mô-đun trong `n1_vault/mod.rs`. Gọi API của `n1_vault/package/` (P-A15) và lớp thao tác tệp (P-A21). Không chạm `src-tauri/`, `app/`, migration (bảng `backup_publications` đã có), `package/` ngoài việc gọi.
+
+## Hợp đồng
+
+Không đổi: lệnh `vault_backup_now`, `vault_backup_list` đã có (adapter ở P-B24); mã `backup_state`, `export_format`, lỗi `io.disk_full`, `io.permission`, `vault.locked` đã có; bốn tham số `[goi]` đã có. Hàm lõi nhận phạm vi và chính sách (`session_end`, `catch_up`, `manual`, `full_library`) theo CHECK của `backup_publications`.
+
+## Dữ liệu
+
+Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_results` qua `jobs.rs`; ghi thư mục bộ tệp ở ổ đích; đọc `journal.sqlite3` bằng ảnh chụp nhất quán. Phục hồi khi lỗi: bất biến 2 và 3, ca 1–3.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-07 (đường dẫn dài mà Windows chấp nhận), MHT-08 (tên có dấu, hai dạng hoa thường cùng đích), MHT-10 (khóa chia sẻ thoáng qua và kéo dài), MHT-11 (đầy ổ, từ chối quyền ghi); rút ổ rồi gắn lại **cùng ổ** (ca Người kiểm).
+- **Ngoài miền:** OneDrive, Dropbox đọc hoặc ghi trực tiếp (chỉ nhận diện và cảnh báo, MHT-09); ổ mạng; đích bị thay trong lúc mở (MHT-05); lịch sao lưu theo giờ (chỉ cuối phiên, đầu phiên bù và thủ công); DOCX, PDF, HTML, EPUB; ZIP (đóng gói gửi đi thuộc phiếu nhập xuất).
+- **Cần chốt trước `san_sang`:** ánh xạ mã khóa chia sẻ kéo dài, đường dẫn quá dài, mất ổ và chính sách thử lại có hạn: giao P-A21 chốt ở hợp đồng bàn giao; phiếu này chỉ dùng. Chuyển `san_sang` khi P-A15 và P-A21 đã gộp và Bàn giao của chúng có chữ ký API.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
+- [ ] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
+- [ ] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
+- [ ] Lỗi hệ tệp và đích đồng bộ (ca 5–9, 11)
+- [ ] Đầu phiên bù, hàng đợi một lượt, nhật ký riêng (ca 16–18)
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] 19 ca có bộ thử; ca 19 là Người kiểm (AI không tự tick)
+- [ ] Mọi ca lỗi giữ nguyên thế hệ và độ phủ trước đó
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Không làm
+
+Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ gói và khôi phục Toàn Thư viện (P-A17); chỉ mục (P-C13); tự định ánh xạ mã lỗi của P-A21; nhập; xuất.
+
+## Bàn giao
+
+(Người làm điền khi xong)

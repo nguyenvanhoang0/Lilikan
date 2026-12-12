@@ -1,10 +1,26 @@
 # Lilikan · Phân tích Wiki linh hoạt, trường dữ liệu và gói thư viện
 
 - **Tạo lúc** 2026-12-10 09:50 (UTC+07:00)
-- **Ảnh hưởng đến** Chỉ là đề xuất, chưa đổi gì. Khi được duyệt: [Đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) §1.2 (mục Wiki, trường) và §4 (họ quan hệ); [DDL](sqlite/README.md) (migration mới của M2, M3, M7); `sqlite/danh_muc_ma.toml` (mã trường, họ quan hệ); `hop-dong/` (hợp đồng đọc Wiki); canvas A9, A15, A18; [09](../hien-hanh/README.md) (phụ thuộc mô-đun).
+- **Ảnh hưởng đến** Đã chốt 12/12 theo thảo luận P-T04 (xem khối dưới); phần còn lại vẫn là đề xuất. Khi được duyệt: [Đặc tả 30/11](Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md) §1.2 (mục Wiki, trường) và §4 (họ quan hệ); [DDL](sqlite/README.md) (migration mới của M2, M3, M7); `sqlite/danh_muc_ma.toml` (mã trường, họ quan hệ); `hop-dong/` (hợp đồng đọc Wiki); canvas A9, A15, A18; [09](../hien-hanh/README.md) (phụ thuộc mô-đun).
 - **Bản sửa của** Không có.
 
 Ghi lại cuộc trao đổi ngày 10/12 giữa chủ dự án và Claude. Mục 2 là hướng chủ dự án nêu. Từ mục 3 trở đi là **đề xuất của Claude, chưa chốt**. Đối chiếu trên `main` tại `1bf97c5`.
+
+## Đã chốt 12/12 (P-T04)
+
+Thảo luận bốn tài khoản (G2 dữ liệu, G3 gói, G4 tìm kiếm, G5 phạm vi) ở issue #162, hai vòng, TL duyệt, chủ dự án đồng ý ngày 12/12. Quyết định đã vào đặc tả 30/11 §6 (dòng 12/12), §1.2, §4.2 và 17 §7.2.
+
+| Mục §7 | Kết quả |
+|---|---|
+| 1. Ba cách nối | Nhận; đặc điểm gắn nền ở M2, theo Chương ở M7 |
+| 2. Trường | Định nghĩa lưu riêng trong cơ sở dữ liệu (bảng mới của M2, phiếu P-M02); mã bất biến, đổi tên được, ẩn thay xóa |
+| 3. Họ «Khác» | Họ 17 chỉ hiển thị và tra cứu; DDL kiểm `family_no ≥ 1`, danh mục họ ở `danh_muc_ma.toml` (P-M03) |
+| 4. Trang giải thích, tùy chọn, bảng tra, hồ sơ con | ID tùy chọn chốt cùng Wiki đầu; trang giải thích đợt 3 sau M02; bảng tra, dự kiến, hồ sơ con theo mẫu để sau |
+| 5. Tám hay 18 mục | Lưu 18 mục theo nhãn; tám nhóm A9 chỉ để gom khi đọc; mục con riêng ở `wiki_sections`. Còn một việc: tài khoản Claude đối chiếu canvas A9, A15 (bản sao A15 ghi 8 ở dòng «Thứ tự mục») |
+| Đích `ref` | Khóa ngoại có kiểu tới `objects`; gộp chuyển đích; xóa vĩnh viễn để `purged_stub` theo KT-03 (P-M12) |
+| Gói | ID mục cố định, nguồn phát hành, phiên bản; lượt đầu chỉ nhận gói dự án phát hành |
+
+Sửa so với bản đề xuất: §4 dưới đây nói mục tự tạo «chưa có chỗ lưu»; thực tế `wiki_section_catalog` đã chứa mục tự tạo theo phạm vi, phần thiếu là mục con riêng của hồ sơ. `wiki_attributes` là bảng **giá trị**, từ điển trường hiện nằm trong mã.
 
 ## 1. Hiện trạng
 
@@ -67,7 +83,7 @@ Ghi lại cuộc trao đổi ngày 10/12 giữa chủ dự án và Claude. Mục
 - **Trường nhìn như Wiki, lưu riêng**: bảng định nghĩa trường (mã, tên, kiểu giá trị, tùy chọn, chức năng, đổi theo mốc), trang giải thích gắn tùy chọn. Gói mang theo được định nghĩa trường. Trường gắn chức năng đổi tên được, không đổi kiểu, không xóa. Danh sách Wiki chính không liệt kê trường.
 - Bảng định nghĩa này chính là từ điển cho `attribute_code`.
 
-Hai chỗ lệch: A9 ghi tám mục lớn, A15 và đặc tả dùng 18 mục theo nhãn; mục nhỏ tự tạo (A9) chưa có chỗ lưu trong DDL.
+Hai chỗ lệch: A9 ghi tám mục lớn, A15 và đặc tả dùng 18 mục theo nhãn (đã chốt 12/12: lưu 18, tám nhóm chỉ để gom khi đọc). Mục tự tạo theo phạm vi đã có ở `wiki_section_catalog` (`builtin = 0`); mục con riêng của hồ sơ (tên, mục cha, cờ ẩn) chưa có chỗ lưu, P-M02 thêm vào `wiki_sections`.
 
 ## 5. Gói thư viện Wiki
 

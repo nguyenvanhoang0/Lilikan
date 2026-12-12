@@ -421,6 +421,7 @@ mod desktop {
     }
 
     fn present_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32, count: u32) {
+        #[cfg(test)]
         let recovery = app.state::<WindowRecovery>();
         let handle = app.clone();
         let on_choice = move |reload| {
@@ -434,10 +435,11 @@ mod desktop {
             present_if_current(&recovery.lifecycle, id, || show_dialog(Box::new(on_choice)));
             return;
         }
+        let handle = app.clone();
         windows::show_unresponsive(
             app,
             id,
-            |show| present_if_current(&recovery.lifecycle, id, show),
+            move |show| present_if_current(&handle.state::<WindowRecovery>().lifecycle, id, show),
             on_choice,
         );
     }

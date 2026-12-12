@@ -22,6 +22,8 @@ use crate::{default_parameter, state::AppState};
 
 #[cfg(any(test, windows))]
 mod activation;
+#[cfg(windows)]
+mod incident_window;
 #[cfg(test)]
 mod tests;
 #[cfg(any(test, windows))]
@@ -94,6 +96,8 @@ struct Lifecycle {
     activation_generation: u32,
     #[cfg(windows)]
     activation_ready: bool,
+    #[cfg(windows)]
+    system_theme: Option<tauri::Theme>,
 }
 
 impl Lifecycle {
@@ -329,7 +333,7 @@ pub(crate) fn listen<R: Runtime>(app: &AppHandle<R>) {
                 .is_ok_and(|mut lifecycle| lifecycle.acknowledge(id, received_at));
             #[cfg(windows)]
             if accepted {
-                windows::cancel_unresponsive();
+                windows::cancel_unresponsive(&app);
             }
             #[cfg(not(windows))]
             let _ = accepted;

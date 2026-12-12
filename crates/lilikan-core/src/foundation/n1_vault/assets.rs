@@ -165,6 +165,9 @@ impl Vault {
                 temporary.preserve_after_interruption = true;
             });
             fs::create_dir_all(&shard)?;
+            #[cfg(test)]
+            crate::common::file_ops::rename("vault.rename_tmp", &temporary.path, &path)?;
+            #[cfg(not(test))]
             fs::rename(&temporary.path, &path)?;
         }
         // Trên Unix, flush cả tên vừa công bố và các thư mục có thể vừa tạo.

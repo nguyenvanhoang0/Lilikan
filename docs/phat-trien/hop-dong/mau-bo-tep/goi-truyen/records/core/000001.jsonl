@@ -1,0 +1,16 @@
+{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000001","kind":"library"}
+{"codec_version":1,"created_utc_ms":1,"kind":"scope","scope_id":"00000000-0000-0000-0000-000000000001","scope_kind":"library"}
+{"codec_version":1,"context_kind":"library","created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000002","kind":"context","name":null,"scope_id":"00000000-0000-0000-0000-000000000001"}
+{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000010","kind":"story","title":"Mùa gió chướng","updated_utc_ms":1}
+{"codec_version":1,"created_utc_ms":1,"kind":"scope","scope_id":"00000000-0000-0000-0000-000000000010","scope_kind":"story"}
+{"codec_version":1,"context_kind":"main","created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000011","kind":"context","name":"Nhánh chính","scope_id":"00000000-0000-0000-0000-000000000010"}
+{"codec_version":1,"created_utc_ms":1,"id":"66587c41-95b0-4240-8e35-000000000112","kind":"volume","sort_key":"a","story_id":"00000000-0000-0000-0000-000000000010","title":"Quyển 1 · ấX ầX"}
+{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000012","kind":"volume","sort_key":"b","story_id":"00000000-0000-0000-0000-000000000010","title":"Quyển 2 · ắX ằX"}
+{"builtin":1,"codec_version":1,"counts_in_order":1,"kind":"chapter_kind","kind_id":"main","name":"Chương","numbering":"main_seq","sort":0,"story_id":"00000000-0000-0000-0000-000000000010"}
+{"builtin":1,"codec_version":1,"counts_in_order":1,"kind":"chapter_kind","kind_id":"side","name":"Ngoại truyện","numbering":"main_seq","sort":0,"story_id":"00000000-0000-0000-0000-000000000010"}
+{"codec_version":1,"created_utc_ms":1,"id":"00000000-0000-0000-0000-000000000013","kind":"chapter","kind_id":"main","story_id":"00000000-0000-0000-0000-000000000010","title":"Cầu Bến Gió"}
+{"codec_version":1,"created_utc_ms":1,"id":"66587c41-95b0-4240-8e35-000000000113","kind":"chapter","kind_id":"main","story_id":"00000000-0000-0000-0000-000000000010","title":"Mái ếX ềX"}
+{"codec_version":1,"created_utc_ms":1,"id":"66587c41-95b0-4240-8e35-000000000213","kind":"chapter","kind_id":"side","story_id":"00000000-0000-0000-0000-000000000010","title":"Bờ ốX ồX"}
+{"chapter_id":"00000000-0000-0000-0000-000000000013","codec_version":1,"context_id":"00000000-0000-0000-0000-000000000011","kind":"chapter_placement","sort_key":"l","story_id":"00000000-0000-0000-0000-000000000010","volume_id":"00000000-0000-0000-0000-000000000012"}
+{"chapter_id":"66587c41-95b0-4240-8e35-000000000113","codec_version":1,"context_id":"00000000-0000-0000-0000-000000000011","kind":"chapter_placement","sort_key":"a","story_id":"00000000-0000-0000-0000-000000000010","volume_id":"66587c41-95b0-4240-8e35-000000000112"}
+{"chapter_id":"66587c41-95b0-4240-8e35-000000000213","codec_version":1,"context_id":"00000000-0000-0000-0000-000000000011","kind":"chapter_placement","sort_key":"m","story_id":"00000000-0000-0000-0000-000000000010","volume_id":"00000000-0000-0000-0000-000000000012"}

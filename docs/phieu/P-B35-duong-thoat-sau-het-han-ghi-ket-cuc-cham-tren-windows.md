@@ -9,7 +9,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/window_recovery.rs` | dòng 425–475 | 425–475 | 143 |
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 429–479 | 429–479 | 143 |
 | 2 | `src-tauri/src/state.rs` | dòng 159–172 | 159–172 | 56 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
@@ -30,7 +30,7 @@ Tìm và sửa bước làm tiến trình thoát chậm sau khi bộ ghi đã tr
 
 Bốn trong năm lượt Windows chạy mã mới đỏ; mỗi lần chỉ một mẫu trong 18 mẫu thường. Chạy lại job không giải quyết, vì đuôi trễ nằm ở đường thoát, không ở bộ thử.
 
-**Giả thuyết cần kiểm, theo thứ tự** (`exit_after_incident`, `window_recovery.rs:425–475`; sau khi `finish_incident` trả về, luồng nền làm hai việc cuối):
+**Giả thuyết cần kiểm, theo thứ tự** (`exit_after_incident`, `window_recovery.rs:429–479`; sau khi `finish_incident` trả về, luồng nền làm hai việc cuối):
 1. `window.destroy()` gọi từ luồng nền. Lệnh này có thể chờ vòng sự kiện của luồng chính xử lý xong, trong khi WebView2 đang tháo. Chú thích ở dòng 447 nói "không chờ vòng sự kiện", nhưng lệnh gọi lại chờ.
 2. `std::process::exit(0)` chạy bước dọn của hệ điều hành và WebView2 trước khi tiến trình biến mất.
 3. Phía bộ thử: mốc "hệ điều hành báo con thoát" của tiến trình cha chậm do runner chạy song song (đã có `hide_pipe_delay_ms`).

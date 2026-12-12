@@ -1,0 +1,111 @@
+# P-M02 · Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác
+
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (đã thảo luận, chủ dự án chốt 12/12); **Mở khóa** [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), phiếu hợp đồng đọc `wiki.v1`, phiếu chiếu tìm kiếm Wiki, phiếu M7 dùng đích `ref`, phiếu gói Wiki
+
+## Mục lục đọc
+
+**5 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M02`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 1.2. Mục Wiki | 40–70 | 591 |
+| 2 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 6. Quyết định của tác giả ghi nhận 26–30/11 | 373–394 | 773 |
+| 3 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | 3.1. Ba cách nối | 43–54 | 173 |
+| 4 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | 4. Mục và trường: cứng hay linh hoạt | 70–87 | 304 |
+| 5 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | toàn tệp | 1–216 | 1.226 |
+
+Ngoài bảng: `docs/phat-trien/sqlite/README.md` (quy tắc migration, khoảng số); `docs/phat-trien/sqlite/so_chu_so_huu.toml` và `cot_json.toml` (mẫu khai báo bảng mới); `docs/phat-trien/sqlite/danh_muc_ma.toml` mục `[m02.attribute]` và `[wiki_section]`; `docs/phat-trien/hop-dong/doc/wiki.v1.toml` (chỉ đọc, không sửa ở phiếu này); `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` (cách chạy migration).
+
+## Mục tiêu
+
+Wiki lưu **định nghĩa trường** trong cơ sở dữ liệu thay vì trong mã: tác giả đổi tên trường và tùy chọn mà mã, ID và mọi giá trị đã gắn không đổi, ẩn thay cho xóa; hồ sơ có **mục con riêng** (tên, mục cha, cờ ẩn); giá trị kiểu «trỏ hồ sơ khác» giữ đích bằng khóa ngoại. Kiểm bằng: đổi tên tùy chọn «Lam» thành «Chàm» khi 3 hồ sơ dùng, 1 hồ sơ đang ẩn mục chứa nó → cả 3 giá trị vẫn trỏ cùng ID tùy chọn và đọc ra «Chàm».
+
+## Đã chốt (12/12, thảo luận P-T04, chủ dự án đồng ý)
+
+- Ba cách nối: quan hệ, mang theo thời gian (M7), trường thông tin (M2). Đặc điểm gắn nền ở M2; Wiki cơ bản chạy khi M7 tắt.
+- **Bảng mới** (TL đặt tên): `wiki_attribute_defs` (định nghĩa trường), `wiki_attribute_options` (tùy chọn), `wiki_attribute_refs` (đích của giá trị kiểu `ref`). `wiki_attributes` giữ nguyên, vẫn là bảng **giá trị**; không dựng lại bảng này.
+- `wiki_attribute_defs`: khóa `(scope_id, attribute_code)`; cột `name`, `value_kind` (mã `[m02.attribute] value_kind`: `text`, `number`, `date`, `option`, `ref`), `unit`, `function_key` (tùy chọn, chưa dùng ở v0), `time_varying` (0 hoặc 1), `hidden`, `builtin`, `sort`, `created_utc_ms`. `attribute_code` bất biến; `value_kind` không đổi sau khi có giá trị; không xóa, chỉ ẩn.
+- `wiki_attribute_options`: `option_id` (16 byte, ID riêng, không phải đối tượng), `(scope_id, attribute_code)` khóa ngoại tới định nghĩa, `name`, `sort`, `hidden`, `builtin`. Giá trị kiểu `option` lưu `option_id`.
+- `wiki_attribute_refs`: `(attribute_id, position)` khóa chính, `attribute_id` khóa ngoại tới `wiki_attributes`, `target_id` khóa ngoại tới `objects (object_id)`. Với trường `ref`, cột `value` của `wiki_attributes` lưu `[]` và đích thật nằm ở bảng này (giữ `value NOT NULL`).
+- `wiki_attributes.attribute_code` **không** có khóa ngoại tới định nghĩa (bảng giá trị không có `scope_id`): ca dùng kiểm mã tồn tại trong phạm vi hiệu lực; vì định nghĩa không bao giờ bị xóa nên mã không mồ côi.
+- `wiki_sections` thêm cột `name TEXT`, `parent_section_code TEXT`, `hidden INTEGER NOT NULL DEFAULT 0` (thêm bằng `ALTER TABLE ... ADD COLUMN`, không dựng lại bảng). Mục con riêng có `section_code` dạng `u_` kèm 12 ký tự hex, không trùng mã ở `[wiki_section]`; **một mức** cha–con (cha là mục không có cha). Cùng `profile_id` cho cha và con; ca dùng kiểm. «Ẩn» khác `collapsed`: ẩn thì mục không hiện nhưng giữ giá trị.
+- Lưu **18 mục theo nhãn** ở `wiki_section_catalog`; tám nhóm A9 chỉ để gom khi đọc, không thuộc phiếu này.
+- Migration: `workspace/m02_wiki/0002_dinh_nghia_truong.sql` (không sửa `0001`).
+
+## Bất biến
+
+**Thuật ngữ:** *định nghĩa trường* = một hàng `wiki_attribute_defs`; *mục con riêng* = hàng `wiki_sections` có `parent_section_code`; *ẩn* = `hidden = 1`, dữ liệu còn nguyên.
+
+1. **Mã trường bất biến.** Không ca dùng nào đổi `attribute_code`. Ví dụ: đổi tên «Sắc» thành «Màu» → `name` đổi, `attribute_code` giữ nguyên, 12 giá trị đang dùng vẫn 12 hàng cùng mã.
+2. **Kiểu không đổi khi đã có giá trị.** Ví dụ: trường `option` có 3 giá trị → đổi sang `text` bị từ chối (`validation.*` theo `loi.toml`); chưa có giá trị thì đổi được.
+3. **Ẩn thay cho xóa, với trường, tùy chọn và mục con.** Ví dụ: ẩn tùy chọn «Lam» đã dùng ở 3 hồ sơ → 3 giá trị vẫn đọc ra «Lam» (chỉ ẩn khỏi danh sách chọn cho lần gắn mới); hiện lại → chọn lại được.
+4. **Đổi tên tùy chọn không đổi ID.** Ví dụ: «Lam» → «Chàm», 3 hồ sơ dùng → 3 giá trị giữ cùng `option_id`, đọc ra «Chàm».
+5. **Đích `ref` có khóa ngoại có kiểu.** Mỗi đích là một hàng `wiki_attribute_refs` trỏ `objects`; không có đích chỉ nằm trong JSON. Ví dụ: trường «Kẻ thù» có 2 đích → 2 hàng; xóa hàng `objects` của đích bị cơ sở dữ liệu chặn.
+6. **Hai thay đổi liên quan trong một giao dịch.** Đặt giá trị `ref` ghi `wiki_attributes` và `wiki_attribute_refs` cùng giao dịch. Ví dụ: ngắt giữa hai bước → hoặc cả hai, hoặc không bước nào.
+7. **Mục con một mức, cùng hồ sơ.** Ví dụ: tạo «Túi đồ» dưới «Chỉ số và năng lực» → được; tạo mục con của «Túi đồ» hoặc dưới mục của hồ sơ khác → bị từ chối.
+8. **Dời, ẩn mục con giữ giá trị và ranh giới hồ sơ.** Hai hồ sơ cùng có «Túi đồ», mỗi mục 2 giá trị; dời mục của hồ sơ A sang cha khác → A giữ 2 giá trị, B giữ 2 giá trị của B, không lẫn.
+9. **Migration chạy đúng trên kho cũ và kho mới.** Kho đã ở `0001` nâng cấp lên `0002` và kho mới dựng thẳng ra cùng lược đồ; mở lại bằng bản cũ thì `vault.format_newer`.
+
+## Bảng ca
+
+| # | Ca | Kết quả bắt buộc |
+|---|---|---|
+| 1 | Tạo định nghĩa trường kiểu `option` có 3 tùy chọn | 1 hàng định nghĩa, 3 hàng tùy chọn, mỗi tùy chọn một ID |
+| 2 | Đổi tên trường có 12 giá trị | 12 giá trị giữ nguyên, mã không đổi |
+| 3 | Đổi kiểu trường đã có giá trị | Từ chối; không ghi |
+| 4 | Đổi tên tùy chọn dùng ở 3 hồ sơ | 3 giá trị đọc ra tên mới, cùng `option_id` |
+| 5 | Ẩn tùy chọn đã dùng ở 3 hồ sơ, rồi hiện lại | 3 giá trị còn đọc được suốt; danh sách chọn bỏ rồi có lại mục đó |
+| 6 | Xóa định nghĩa trường | Không có ca dùng xóa; ẩn là cách duy nhất |
+| 7 | Đặt giá trị `ref` có 2 đích, rồi bỏ 1 đích | 2 hàng, rồi 1 hàng; `wiki_attributes` còn 1 hàng giá trị |
+| 8 | Đặt giá trị `ref` trỏ đích không tồn tại | Từ chối trước khi ghi |
+| 9 | Ngắt giữa giá trị và đích `ref` (điểm ngắt của P-A14) | Không để nửa chừng: không giá trị, hoặc giá trị đủ đích |
+| 10 | Tạo mục con dưới mục cha cùng hồ sơ | Thành công; mã dạng `u_` kèm 12 hex |
+| 11 | Tạo mục con của mục con | Từ chối |
+| 12 | Hai hồ sơ cùng có «Túi đồ», dời mục của một hồ sơ | Giá trị hai hồ sơ không lẫn |
+| 13 | Ẩn mục con có 2 giá trị, hiện lại | Giá trị còn nguyên; khác `collapsed` |
+| 14 | Chọn nhãn Nhân vật và Sinh vật | 9 mục gợi ý; «Tình trạng» chỉ một lần (so với `[wiki_section]`) |
+| 15 | Nâng kho `0001` có dữ liệu lên `0002` | Số hàng, ID, giá trị giữ nguyên; `foreign_key_check` rỗng |
+| 16 | Dựng kho mới | Lược đồ khớp ca 15 (so `sqlite_schema` bỏ thứ tự) |
+| 17 | Mở kho `0002` bằng bản chỉ biết `0001` | `vault.format_newer`; không ghi |
+| 18 | Mô-đun Wiki tắt rồi bật lại | Định nghĩa, tùy chọn, mục con, giá trị giữ nguyên (N11) |
+
+## Phạm vi sửa
+
+`docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` (mới); khai báo bảng mới ở `docs/phat-trien/sqlite/so_chu_so_huu.toml` và `cot_json.toml` (chỉ thêm); `docs/phat-trien/sqlite/du_lieu_mau/` nếu bộ kiểm cần; `crates/lilikan-core/src/modules/m02_wiki/` (ca dùng ghi và đọc cho các bảng trên, bộ thử). Không chạm `wiki.v1` (hợp đồng đọc), `m07_moc`, chiếu tìm kiếm, `app/`, `src-tauri/`, `n1_vault/`.
+
+## Hợp đồng
+
+Không đổi hợp đồng đọc `wiki.v1` (phiếu riêng thêm đọc chi tiết, tùy chọn). Mã mới đã có ở `danh_muc_ma.toml`: `[m02.attribute] value_kind`, `[review_item] wiki_ref_purged` (TL thêm 12/12). Không thêm mã lỗi: dùng mã có sẵn ở `loi.toml`; cần mã mới thì dừng ở kế hoạch và ghi **Cần chốt**.
+
+## Dữ liệu
+
+Migration `m02_wiki/0002`: tạo `wiki_attribute_defs`, `wiki_attribute_options`, `wiki_attribute_refs`; thêm 3 cột vào `wiki_sections`. Nạp sẵn định nghĩa mặc định của app (những trường đang nằm trong mã) bằng ca dùng khi tạo phạm vi, không bằng dữ liệu cố định trong migration (không sửa migration đã có). Phục hồi khi lỗi: bất biến 6, 9.
+
+## Miền hỗ trợ
+
+- Trong miền: Unicode hợp lệ ở tên trường, tên tùy chọn, tên mục con (N3: giữ byte, không chuẩn hóa tên); kho cục bộ ở NTFS (MHT-07 đến 11 áp dụng cho bản làm việc).
+- **Ngoài miền:** trang giải thích tùy chọn, bảng tra, dự kiến, hồ sơ con theo mẫu (để sau); gom 8 nhóm A9 khi đọc; đổi kiểu trường đã có giá trị; xóa định nghĩa; nhập gói Wiki (phiếu gói); chiếu tìm kiếm khi đổi tên (phiếu chiếu Wiki); phần theo mốc của M7.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiếu Đầu nhóm: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô Bảng ca; phiên đầu chỉ nộp kế hoạch)
+- [ ] Migration `0002` và khai báo bảng; ca 15 đến 17
+- [ ] Định nghĩa, tùy chọn: ca 1 đến 6
+- [ ] Giá trị `ref` và đích: ca 7 đến 9
+- [ ] Mục con: ca 10 đến 14, 18
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] 18 ca có bộ thử, đỏ trước khi sửa
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
+- [ ] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
+
+## Không làm
+
+Gộp hồ sơ và xóa vĩnh viễn đích `ref` (P-M12); hợp đồng đọc `wiki.v1` mới; chiếu tìm kiếm; giao diện; M7 và nhận diện phần tử theo nhánh; codec gói Wiki.
+
+## Bàn giao
+
+(Người làm điền khi xong)
