@@ -1,0 +1,208 @@
+use rusqlite::{Connection, params};
+use uuid::Uuid;
+
+use crate::modules::m02_wiki::{
+    catalog::initialize_scope,
+    definition::{
+        ValueKind, get_definition, list_definitions, rename_definition, set_definition_hidden,
+    },
+    value::{AttributeValue, get_attribute},
+};
+
+use super::{HANH, SAMPLE, STORY, TestDirectory};
+use crate::foundation::n1_vault::storage::{DbFile, Vault};
+
+fn wiki_sequence(conn: &Connection) -> i64 {
+    conn.query_row(
+        "SELECT max(seq) FROM schema_migrations WHERE owner = 'm02_wiki'",
+        [],
+        |row| row.get(0),
+    )
+    .unwrap()
+}
+
+fn schema(conn: &Connection) -> Vec<(String, String, Option<String>)> {
+    let mut query = conn
+        .prepare("SELECT type, name, sql FROM sqlite_schema ORDER BY type, name")
+        .unwrap();
+    query
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+type AttributeRow = (Vec<u8>, Vec<u8>, String, String, String, i64, i64);
+
+fn attributes(conn: &Connection) -> Vec<AttributeRow> {
+    let mut query = conn
+        .prepare(
+            "SELECT attribute_id, profile_id, section_code, attribute_code, value, position, updated_utc_ms
+             FROM wiki_attributes ORDER BY attribute_id",
+        )
+        .unwrap();
+    query
+        .query_map([], |row| {
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                row.get(2)?,
+                row.get(3)?,
+                row.get(4)?,
+                row.get(5)?,
+                row.get(6)?,
+            ))
+        })
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+fn prepare_0001(directory: &TestDirectory) -> Vec<AttributeRow> {
+    drop(directory.open());
+    let conn = directory.workspace();
+    if wiki_sequence(&conn) == 2 {
+        // Khôi phục lược đồ 0001 trong kho mẫu rỗng để chạy đường nâng cấp thật.
+        conn.execute_batch(
+            "BEGIN;
+             DROP TABLE wiki_attribute_refs;
+             DROP TABLE wiki_attribute_options;
+             DROP TABLE wiki_attribute_defs;
+             ALTER TABLE wiki_sections DROP COLUMN hidden;
+             ALTER TABLE wiki_sections DROP COLUMN parent_section_code;
+             ALTER TABLE wiki_sections DROP COLUMN name;
+             DELETE FROM schema_migrations WHERE owner = 'm02_wiki' AND seq = 2;
+             COMMIT;",
+        )
+        .unwrap();
+    }
+    assert_eq!(wiki_sequence(&conn), 1);
+    conn.execute_batch(SAMPLE).unwrap();
+    // Mẫu toàn kho có khả năng N4 mà bản v0 chưa ghi được. Ca này cần kho Wiki ghi được.
+    conn.execute(
+        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO wiki_sections VALUES (?1, 'overview', 0, 1)",
+        [HANH.as_bytes()],
+    )
+    .unwrap();
+    attributes(&conn)
+}
+
+#[test]
+fn upgrades_0001_without_rewriting_existing_wiki_data() {
+    // Nghiệm thu P-M02 ca 15: dữ liệu role và mục đã thu gọn có trước migration.
+    let directory = TestDirectory::new();
+    let before = prepare_0001(&directory);
+    let vault = directory.open();
+    vault
+        .read(DbFile::Workspace, |conn| {
+            assert_eq!(wiki_sequence(conn), 2);
+            assert_eq!(attributes(conn), before);
+            assert_eq!(before.len(), 1);
+            assert_eq!(before[0].0, 0xf4_u128.to_be_bytes());
+            assert_eq!(before[0].1, HANH.as_bytes());
+            assert_eq!(before[0].3, "role");
+            assert_eq!(before[0].4, "\"nhân vật chính\"");
+            let section = conn.query_row(
+                "SELECT position, collapsed, name, parent_section_code, hidden
+             FROM wiki_sections WHERE profile_id = ?1 AND section_code = 'overview'",
+                [HANH.as_bytes()],
+                |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, i64>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<String>>(3)?,
+                        row.get::<_, i64>(4)?,
+                    ))
+                },
+            )?;
+            assert_eq!(section, (0, 1, None, None, 0));
+            assert!(!conn.prepare("PRAGMA foreign_key_check")?.exists([])?);
+            Ok(())
+        })
+        .unwrap();
+
+    let value_id = Uuid::from_u128(0xf4);
+    initialize_scope(&vault, STORY, 2).unwrap();
+    let definition = get_definition(&vault, STORY, "role").unwrap();
+    assert_eq!(definition.name, "Vai trong dàn");
+    assert_eq!(definition.kind, ValueKind::Text);
+    assert_eq!(definition.suggested_section(), Some("overview"));
+    assert_eq!(
+        get_attribute(&vault, value_id).unwrap().value,
+        AttributeValue::Text("nhân vật chính".into())
+    );
+
+    rename_definition(&vault, STORY, "role", "Vai chính").unwrap();
+    set_definition_hidden(&vault, STORY, "role", true).unwrap();
+    initialize_scope(&vault, STORY, 3).unwrap();
+    let after = get_definition(&vault, STORY, "role").unwrap();
+    assert_eq!(after.name, "Vai chính");
+    assert!(after.hidden);
+    assert_eq!(after.created_utc_ms, 2);
+    assert!(list_definitions(&vault, STORY, false).unwrap().is_empty());
+    assert_eq!(list_definitions(&vault, STORY, true).unwrap(), [after]);
+    assert_eq!(attributes(&directory.workspace()), before);
+    assert_eq!(
+        get_attribute(&vault, value_id).unwrap().value,
+        AttributeValue::Text("nhân vật chính".into())
+    );
+}
+
+#[test]
+fn fresh_schema_matches_upgraded_schema() {
+    // Nghiệm thu P-M02 ca 16: so mọi đối tượng lược đồ theo tên.
+    let fresh = TestDirectory::new();
+    let upgraded = TestDirectory::new();
+    prepare_0001(&upgraded);
+    let open = |directory: &TestDirectory| {
+        directory
+            .open()
+            .read(DbFile::Workspace, |conn| {
+                assert_eq!(wiki_sequence(conn), 2);
+                Ok(schema(conn))
+            })
+            .unwrap()
+    };
+    assert_eq!(open(&fresh), open(&upgraded));
+}
+
+#[test]
+fn older_reader_rejects_next_wiki_migration_before_writing() {
+    // Nghiệm thu P-M02 ca 17: hồi quy, xanh trên mã cũ. Dòng kế tiếp ngoài sổ nhúng của bản đọc.
+    let directory = TestDirectory::new();
+    drop(directory.open());
+    let conn = directory.workspace();
+    let future = wiki_sequence(&conn) + 1;
+    conn.execute(
+        "INSERT INTO schema_migrations (owner, seq, name, checksum, app_version, applied_utc_ms)
+         SELECT owner, ?1, 'future.sql', checksum, app_version, applied_utc_ms
+         FROM schema_migrations WHERE owner = 'm02_wiki' AND seq = ?2",
+        params![future, future - 1],
+    )
+    .unwrap();
+    let template = schema(&conn);
+    let changes = conn
+        .query_row("PRAGMA data_version", [], |row| row.get::<_, i64>(0))
+        .unwrap();
+    let error = Vault::open(&directory.0).err().unwrap();
+    assert_eq!(error.code, "vault.format_newer");
+    assert!(
+        error
+            .detail
+            .unwrap()
+            .contains(&format!("m02_wiki/{future}"))
+    );
+    assert_eq!(
+        changes,
+        conn.query_row("PRAGMA data_version", [], |row| row.get::<_, i64>(0))
+            .unwrap()
+    );
+    assert_eq!(schema(&conn), template);
+    assert_eq!(wiki_sequence(&conn), future);
+}

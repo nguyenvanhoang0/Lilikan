@@ -99,17 +99,17 @@ Migration `m02_wiki/0002`: tạo `wiki_attribute_defs`, `wiki_attribute_options`
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Đầu nhóm: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô Bảng ca; phiên đầu chỉ nộp kế hoạch)
-- [ ] Migration `0002` và khai báo bảng; ca 15 đến 17
-- [ ] Định nghĩa, tùy chọn: ca 1 đến 6
-- [ ] Giá trị `ref` và đích: ca 7 đến 9
-- [ ] Mục con: ca 10 đến 14, 18
-- [ ] Ghi Bàn giao
+- [x] Migration `0002` và khai báo bảng; ca 15 đến 17
+- [x] Định nghĩa, tùy chọn: ca 1 đến 6
+- [x] Giá trị `ref` và đích: ca 7 đến 9, 19
+- [x] Mục con: ca 10 đến 14, 18
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 19 ca có bộ thử, đỏ trước khi sửa
+- [x] 19 ca có bộ thử, đỏ trước khi sửa (ca hồi quy ghi trong bộ thử)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
-- [ ] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
+- [x] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
 
 ## Không làm
 
@@ -117,14 +117,13 @@ Gộp hồ sơ và xóa vĩnh viễn đích `ref` (P-M12); hợp đồng đọc 
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 mục Rust. Đọc thêm các mục thực hiện của phiếu, phần Bàn giao và Phiếu Cơ chế trong `phieu-viec.md` và mẫu PR để theo quy trình. Đối chiếu các mục liên quan trong danh mục mã, tham số, lỗi, lệnh, sổ chủ sở hữu và DDL `objects` với quyết định P-T04 ở #162 và #170 để lập kế hoạch.
-- **Đã xong** · Nhận phiếu và soạn kế hoạch cho 9 bất biến và 18 ô. Đối chứng dựa trên kho `0001`, đường ghi/mở kho và điểm ngắt P-A14. M2 hiện chỉ có khung.
-- **Kiểm** · Gate bắt đầu đạt trên `main` (`e162876`). Ca đỏ và bộ kiểm đầy đủ thuộc phiên triển khai.
-- **Còn mở** · Chờ «Xác nhận kế hoạch» trên PR trước khi viết ca đỏ và mã.
-- **Tiêu hao** · 1 phiên. Không có số đo tỷ lệ hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 Rust và 5/5 mục Tiếp tục. Đọc thêm `duyet-pr.md` §1–6 và bảng độ sâu §7, `docs/AGENTS.md` phần đầu tài liệu, DDL `objects` và dữ liệu mẫu để tự duyệt. Đối chiếu mã, cấu hình N6, đường mở kho N1 và các quyết định P-T04, #174, #177.
+- **Đã xong** · Migration `0002` thêm `wiki_attribute_defs.ref_kind`, `wiki_attribute_options.option_id`, `wiki_attribute_refs.(target_id, target_kind)` và `wiki_sections.{name,parent_section_code,hidden}`. Ca dùng `initialize_scope`, `create_definition`, `set_attribute`, `get_attribute`, `create_subsection`, `suggest_sections` giữ các bất biến khi đổi tên, ẩn, dời mục hoặc ngắt lượt ghi. Nạp lại giữ `role` của Hạnh và mọi định nghĩa đã sửa. #177 chốt `conflict.state` khi đổi kiểu đã dùng, thay `input.invalid` trong bình luận xác nhận. Đích thiếu trả `notfound.object`, đích sai loại trả `input.invalid`.
+- **Kiểm** · 19 ca M2 bao gồm điểm P-A14 được chạm khi tạo và khi thay đích và đối chứng `0001`. Lõi cũ từ chối kho thật `0002` mà không ghi. DDL 2.311 đạt, hợp đồng 222 đạt, kiểm app đạt. Bộ thử toàn workspace vướng bốn ca đếm cứng ở N1.
+- **Còn mở** · Phiếu nối gọi `initialize_scope` lúc mở kho ghi được và tạo Truyện. `wiki.v1` dùng ID tùy chọn và nhãn hiện hành, chiếu Wiki tra ngược ID kể cả mục ẩn, M7 dùng quy tắc đích có kiểu. P-M12 xử lý vòng đời đích.
+- **Tiêu hao** · 2 phiên. Thiếu số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Phiếu mô tả FK một cột. Đề xuất FK ghép tới `objects(object_id, kind)` với loại `wiki_profile` để đáp ứng FK có kiểu trong đặc tả.
-- M2 hiện chưa có từ điển trường trong mã. Xin chốt nguồn mã mặc định và điểm gọi khi tạo phạm vi, vì điểm tạo phạm vi hiện thuộc N2. Phiên triển khai dự kiến thêm ca nạp chạy lại an toàn trong M2.
-- Bất biến 2 dẫn `validation.*`. Danh mục hiện có `input.invalid`, dự kiến dùng cho yêu cầu đổi kiểu khi trường đã có giá trị.
+- Cho phép cập nhật riêng các số đếm Workspace trong hai tệp thử N1 không? Migration tăng 169 lên 172 bảng và 17 lên 18 migration; phiếu hiện loại N1 khỏi phạm vi.
+- Nếu Truyện tham chiếu định nghĩa ở Thư viện, áp dụng qua cơ chế chia sẻ nào? Hiện giá trị tra từ điển theo phạm vi sở hữu của hồ sơ.

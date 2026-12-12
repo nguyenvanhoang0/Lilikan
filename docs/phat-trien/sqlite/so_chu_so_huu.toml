@@ -759,6 +759,21 @@ chu = "m02_wiki"
 dong_goi = "pham_vi"
 migration = "workspace/m02_wiki/0001_khoi_tao.sql"
 
+[workspace.wiki_attribute_defs]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0002_dinh_nghia_truong.sql"
+
+[workspace.wiki_attribute_options]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0002_dinh_nghia_truong.sql"
+
+[workspace.wiki_attribute_refs]
+chu = "m02_wiki"
+dong_goi = "pham_vi"
+migration = "workspace/m02_wiki/0002_dinh_nghia_truong.sql"
+
 [workspace.wiki_attributes]
 chu = "m02_wiki"
 dong_goi = "pham_vi"
