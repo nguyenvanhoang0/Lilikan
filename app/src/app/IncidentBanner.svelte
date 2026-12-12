@@ -10,10 +10,11 @@
 
   interface Props {
     kind: IncidentNotice;
+    resumedWriting?: boolean;
     onacknowledge: () => void;
   }
 
-  let { kind, onacknowledge }: Props = $props();
+  let { kind, resumedWriting = false, onacknowledge }: Props = $props();
   const prefix = $derived(
     kind === "reloaded" ? "incident.reloaded" : "incident.forced_close",
   );
@@ -25,6 +26,9 @@
   <p role="status">
     <strong>{t(`${prefix}.title`)}</strong>
     {t(`${prefix}.body`)}
+    {#if kind === "reloaded" && resumedWriting}
+      {t("incident.reloaded.resume")}
+    {/if}
   </p>
   <div class="actions">
     <Button

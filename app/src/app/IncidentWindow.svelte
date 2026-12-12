@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../lib/i18n/translate";
+  import Button from "../lib/ui/basic/Button.svelte";
 
   interface Props {
     kind: "crash" | "unresponsive";
@@ -8,7 +9,7 @@
   }
 
   let { kind, count }: Props = $props();
-  let primary: HTMLButtonElement;
+  let primary: HTMLSpanElement;
   const crash = $derived(kind === "crash");
   const prefix = $derived(
     crash ? "incident.ui_crash_repeated" : "incident.ui_not_responding",
@@ -30,11 +31,15 @@
       !(event.target instanceof HTMLButtonElement)
     ) {
       event.preventDefault();
-      primary.click();
+      choosePrimary();
     }
   }
 
-  onMount(() => primary.focus());
+  function choosePrimary() {
+    act(crash ? "quit" : "wait");
+  }
+
+  onMount(() => primary.querySelector("button")?.focus());
 </script>
 
 <svelte:head><title>{t("incident.window.title")}</title></svelte:head>
@@ -84,14 +89,13 @@
       >
         {t(crash ? `${prefix}.retry` : `${prefix}.reload`)}
       </button>
-      <button
-        type="button"
-        class="primary"
-        bind:this={primary}
-        onclick={() => act(crash ? "quit" : "wait")}
-      >
-        {t(crash ? `${prefix}.quit` : `${prefix}.wait`)}
-      </button>
+      <span bind:this={primary}>
+        <Button
+          variant="primary"
+          label={t(crash ? `${prefix}.quit` : `${prefix}.wait`)}
+          onclick={choosePrimary}
+        />
+      </span>
     </div>
   </footer>
 </div>
@@ -253,15 +257,7 @@
     border-color: var(--color-line);
   }
 
-  footer .primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-    font-weight: var(--font-weight-strong);
-  }
-
   @media (forced-colors: active) {
-    .primary,
     .secondary,
     .symbol {
       border: var(--border-width) solid ButtonText;

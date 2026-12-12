@@ -225,6 +225,7 @@
     {#if notice}
       <IncidentBanner
         kind={notice}
+        resumedWriting={resume !== null}
         onacknowledge={() => {
           onacknowledge();
           const instance = editor?.docEditor();

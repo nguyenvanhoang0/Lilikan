@@ -36,6 +36,7 @@
   import IncidentOpening from "./IncidentOpening.svelte";
   import {
     incidentNotice,
+    markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
   import Navbar from "./Navbar.svelte";
@@ -93,6 +94,7 @@
   let incidentRead: Promise<void> | undefined;
 
   function dismissNotice() {
+    if (notice === "forced_close") markIncidentShown(notice);
     notice = null;
   }
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
@@ -177,6 +179,14 @@
   }
 
   function show(next: Route) {
+    // Dải 2d thuộc đích mở đầu. Chỉ kết thúc khi tuyến mới thật sự được nhận.
+    if (
+      phase === "ready" &&
+      notice === "forced_close" &&
+      (route.page !== next.page || routeHref(route) !== routeHref(next))
+    ) {
+      dismissNotice();
+    }
     route = next;
     routeVersion += 1;
     startupResume = null;

@@ -94,6 +94,35 @@ async function above(bannerLocator, next) {
   expect(box.x + box.width).toBeLessThanOrEqual(520);
 }
 
+async function markContrast(mark) {
+  return mark.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const canvas = document.createElement("canvas");
+    const pixels = canvas.getContext("2d");
+    function luminance(color) {
+      pixels.fillStyle = color;
+      pixels.fillRect(0, 0, 1, 1);
+      const channels = Array.from(pixels.getImageData(0, 0, 1, 1).data).slice(
+        0,
+        3,
+      );
+      const [red, green, blue] = channels.map((value) => {
+        const channel = value / 255;
+        return channel <= 0.04045
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    }
+    const background = luminance(styles.backgroundColor);
+    const foreground = luminance(styles.color);
+    return (
+      (Math.max(background, foreground) + 0.05) /
+      (Math.min(background, foreground) + 0.05)
+    );
+  });
+}
+
 for (const colorScheme of ["light", "dark"]) {
   test.describe(colorScheme, () => {
     test.use({ colorScheme, viewport: { width: 520, height: 570 } });
@@ -115,6 +144,9 @@ for (const colorScheme of ["light", "dark"]) {
         page.getByText("Đang mở lại chỗ bạn đang viết…"),
       ).toBeVisible();
       await expect(banner(page, restored)).toHaveCount(0);
+      expect(
+        await markContrast(page.locator(".opening .mark")),
+      ).toBeGreaterThanOrEqual(4.5);
       await ipc.release("edResumeGet", 1);
       await expect(editor(page)).toContainText("Bản thảo đã lưu");
     });
@@ -132,6 +164,7 @@ for (const colorScheme of ["light", "dark"]) {
       const notice = banner(page, restored);
       await expect(notice).toBeVisible();
       await above(notice, editor(page));
+      await expect(notice).toContainText("theo lần lưu gần nhất");
       await notice.getByRole("button", { name: "Xem chi tiết" }).click();
       await expect
         .poll(() => page.evaluate(() => window.incidentLogsOpened))
@@ -167,6 +200,75 @@ for (const colorScheme of ["light", "dark"]) {
       await page.reload();
       await expect(heading).toBeVisible();
       await expect(notice).toHaveCount(0);
+    });
+
+    test("keeps 2d at the startup chapter until navigation succeeds", async ({
+      page,
+    }) => {
+      await mockIncident(page);
+      await page.goto("/");
+      await createChapter(page);
+      await page.evaluate(() => history.replaceState(null, "", "/"));
+      await setIncident(page, 0, "forced_close");
+      const notice = banner(page, forced);
+      await expect(editor(page)).toContainText("Bản thảo đã lưu");
+      await expect(notice).toBeVisible();
+      await above(notice, editor(page));
+
+      await editor(page).press("End");
+      await page.keyboard.type(" thêm chữ");
+      await page.evaluate(() => {
+        window.lilikanSample.faults.push({
+          command: "edDocSave",
+          match: { save_kind: "session_end" },
+          hold: true,
+          code: "db.busy",
+        });
+      });
+      const leave = page.getByRole("link", { name: "← Thư viện" });
+      await leave.click();
+      const ipc = sampleIpc(page.evaluate.bind(page));
+      await expect
+        .poll(() => ipc.held())
+        .toEqual([{ command: "edDocSave", callNumber: 1 }]);
+      await expect(notice).toBeVisible();
+      await ipc.release("edDocSave", 1);
+      await expect(page.getByText("Kho đang bận")).toBeVisible();
+      await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+      await expect(notice).toBeVisible();
+
+      await leave.click();
+      const library = page.getByRole("heading", {
+        name: "Thư viện",
+        exact: true,
+      });
+      await expect(library).toBeVisible();
+      const noticeAtLibrary = await notice.count();
+      await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+      await expect(
+        page.getByRole("link", { name: "Chương chưa đặt tên" }),
+      ).toBeVisible();
+      await page
+        .getByRole("navigation", { name: "Điều hướng chính" })
+        .getByRole("link", { name: "Thư viện" })
+        .click();
+      await expect(library).toBeVisible();
+      await expect(notice).toHaveCount(0);
+      expect(noticeAtLibrary).toBe(0);
+    });
+
+    test("uses recovery copy without save information when the resume point is absent", async ({
+      page,
+    }) => {
+      await mockIncident(page);
+      await page.goto("/");
+      await expect(
+        page.getByRole("heading", { name: "Thư viện", exact: true }),
+      ).toBeVisible();
+      await setIncident(page, 1, "clean");
+      await expect(banner(page, restored).getByRole("status")).toHaveText(
+        "Lilikan vừa mở lại giao diện vì phần hiển thị gặp lỗi.",
+      );
     });
 
     test("fits crash actions and applies accessible keyboard defaults", async ({

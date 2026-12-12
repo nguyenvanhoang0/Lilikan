@@ -13,7 +13,7 @@
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | P-B17 · Mở Lilikan lần hai | 119–146 | 482 |
 | 3 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 | 4 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | Bất biến | 24–34 | 483 |
-| 5 | `app/src/app/App.svelte` | toàn tệp | 1–483 | 1.582 |
+| 5 | `app/src/app/App.svelte` | toàn tệp | 1–493 | 1.626 |
 
 ## Mục tiêu
 
@@ -70,12 +70,12 @@ Khung cửa sổ riêng ([P-B23](P-B23-khung-cua-so-rieng.md)); hộp đóng khi
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm Rust 1/1 và TypeScript 1/1. Đọc thêm HTML A19 §2–3 và README thiết kế để dựng Khung tạm, Miền hỗ trợ P-B16/17 và danh mục để so hợp đồng, mẫu PR và quy trình để tự duyệt. Đã xem #134, #154.
-- **Đã xong** · 2a, 2b, 2d trên trang chính, 2c và 3a ở WebView riêng có hộp Windows dự phòng. Mã chính `fe89bdd`. [PR #166](https://github.com/nguyenvanhoang0/Lilikan/pull/166) có ảnh Sáng/Tối 520 px. A19 `1796799738-66d6`.
-- **Kiểm** · fmt, Clippy, 449 ca Rust đạt trên Linux, 3 ca bỏ qua theo cấu hình. SQLite 2.286, hợp đồng 222, `tools/check_*.py`, kiểm Svelte, lint, định dạng và build đạt. Playwright P-B21 10 ca đỏ đúng trên `586d797`, xanh trên nhánh. CI xem trên PR.
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu.** Đọc thêm 17 §5.2 khoản 5–7 để đối chiếu khi Viết tiếp trả `null` và khi cổng kết phiên hủy điều hướng. Đã đọc báo cáo duyệt và quyết định của chủ dự án trên #166.
+- **Đã xong** · 2a dùng cặp token chữ/nền thanh điều hướng. 2d nằm tại đích mở đầu, kết thúc khi rời đích thành công hoặc bấm Đã hiểu. 2b ở Thư viện dùng câu chủ dự án đã chốt. 2c và 3a dùng lại nút chính chung. [PR #166](https://github.com/nguyenvanhoang0/Lilikan/pull/166) có ảnh Sáng/Tối 520 px. A19 `1796799738-66d6`.
+- **Kiểm** · `pnpm exec playwright test incident.spec.js` trên mã trước sửa tái hiện C1 ở Tối (1,01:1), C2 và câu 2b ở Sáng/Tối. Sau sửa 14/14 ca đạt. Rust, SQLite, hợp đồng, `tools/check_*.py`, kiểm Svelte, lint, định dạng, build và Node đạt. CI xem trên PR.
 - **Còn mở** · Người kiểm Windows cho WebView2 và Narrator. Nợ hình #166 · năm màn A19 và màu/khoảng cách WebView2, ghi sổ khi gộp.
-- **Tiêu hao** · 2 lượt trao đổi, 1 phiên triển khai. Codex không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
-- **Tự kiểm** · Đã đọc quyết định. Ca 2a giữ đúng IPC Viết tiếp, các ca còn lại đều đỏ do thiếu màn/dải. Đổi tại điểm mở hộp. Đã làm hành vi trong phạm vi.
+- **Tiêu hao** · 1 phiên sửa. Codex không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Tự kiểm** · Đã đọc quyết định. C1 đo khi giữ IPC. C2 giữ dải trong lúc chờ, sau lỗi lưu, rồi kiểm đã rời và quay lại. Đổi tại điểm nhận tuyến, đã làm các hành vi được chốt.
 
 | Khối A19 | Cha | Kích thước hoặc token đã đối chiếu |
 |---|---|---|
@@ -85,4 +85,4 @@ Khung cửa sổ riêng ([P-B23](P-B23-khung-cua-so-rieng.md)); hộp đóng khi
 
 **Chỗ lệch bản sao** · Dải 2b/2d bỏ lề âm, dùng token bo, chữ, đệm hiện có. Cửa sổ cao 240 px để xuống hàng. Giờ ghi theo chốt 11/12. Đã đối chiếu 2e, tiêu đề P-B10 hiện là “Đóng khi chưa lưu?”.
 
-**Câu hỏi cho chủ dự án** · Khi không có điểm Viết tiếp sau tải lại, đã dùng dải 2b ở Thư viện với câu chung “theo lần lưu gần nhất”. Có cần câu riêng cho trường hợp này?
+**Câu hỏi cho chủ dự án** · Không có câu hỏi mở.

@@ -29,7 +29,7 @@
     aspect-ratio: 1;
     border-radius: var(--space-4);
     background: var(--color-rail);
-    color: var(--color-on-accent);
+    color: var(--color-rail-text);
     font: var(--font-weight-medium) calc(var(--space-6) + var(--space-1)) / 1
       var(--font-writing);
   }
