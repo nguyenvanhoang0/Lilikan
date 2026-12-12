@@ -84,7 +84,7 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Mốc `cfg(test)` ở đường thoát
 - [ ] Bảng 30 mẫu Windows trước khi sửa
 - [ ] Sửa bước chậm nhất; ca 1–8 xanh
@@ -96,7 +96,7 @@ Không đổi.
 - [ ] Mỗi ô Bảng ca có một bộ thử; ca 2 và 6 đỏ trên mã cũ
 - [ ] 30 lượt liền của job Lõi Rust (windows-latest) không có ca `b33_native_close_latency` đỏ
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần; cửa sổ biến mất trước 1 giây mỗi lần (không chặn gộp)
+- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần; cửa sổ biến mất trước 1 giây mỗi lần (không chặn gộp) (chờ người kiểm)
 
 ## Không làm
 
@@ -104,4 +104,10 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, bảng 30 mẫu trước và sau, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- Đã đọc 12/12 mục bước, 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của P-B35 để lập kế hoạch, khung Bàn giao trong `phieu-viec.md` để ghi trạng thái, quyết định mở phiếu ở #157 và các đoạn bộ thử/đường đóng để xác định điểm ngắt.
+- Đã xong nhận phiếu (commit `5aa3467`) và đăng [kế hoạch trên PR nháp #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7640877436).
+- Kiểm điều kiện bắt đầu đã đạt trên `main` tại `46dc289`. `git diff --check` đạt, `python3 tools/quick_check.py` đạt 2/2. Ca đỏ, bảng đo Windows trước/sau, bộ kiểm đầy đủ và ca Người kiểm còn chờ.
+- Còn mở xác nhận kế hoạch trên PR trước khi viết mã. Bước tiếp theo là bổ sung mốc đo và thu mẫu trước khi sửa đường thoát.
+- Tiêu hao hạn mức 5 giờ và đỉnh ngữ cảnh không có số đo trong phiên này. Số phiên 1.
+
+**Câu hỏi cho chủ dự án.** Nếu bằng chứng cho thấy phải đổi thứ tự hủy cửa sổ và thoát, phiên viết mã sẽ xin quyết định trước khi áp dụng thay đổi có thể nhìn thấy.
