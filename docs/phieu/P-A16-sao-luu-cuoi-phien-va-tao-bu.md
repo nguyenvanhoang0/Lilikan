@@ -1,7 +1,7 @@
 # P-A16 · Sao lưu cuối phiên, tạo bù đầu phiên
 
 - **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập; ánh xạ mã khóa chia sẻ, đường dẫn dài, mất ổ và chính sách thử lại); **Mở khóa** P-C13, P-B24
+- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập; ánh xạ mã khóa chia sẻ, đường dẫn dài, mất ổ và chính sách thử lại), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` bền của Workspace; TL chốt 12/12 ở PR #171: không dùng mốc tạm của P-A15 để xác nhận độ phủ); **Mở khóa** P-C13, P-B24
 
 ## Mục lục đọc
 
@@ -31,7 +31,7 @@ Khi kết phiên, kho tự công bố một **thế hệ sao lưu** mới cho ph
 2. **Độ phủ ghi sau công bố, đúng một lần.** Mở lại thấy thế hệ đã công bố mà chưa có độ phủ thì xác thực kê khai rồi ghi độ phủ đúng ID thế hệ. Ví dụ: ngắt sau công bố 41, trước cập nhật chỉ dấu → mở lại ghi độ phủ 41 một lần, chỉ dấu trỏ 41, giữ 40.
 3. **Giữ thế hệ cũ.** Giữ thế hệ hiện hành và ít nhất một thế hệ hợp lệ liền trước; tổng số tối đa `goi.the_he_sao_luu` thế hệ mỗi phạm vi, thế hệ cũ nhất bị dọn sau khi chỉ dấu mới hợp lệ. Ví dụ: 5 thế hệ, thêm thế hệ thứ 6 → còn 5; chỉ dấu hỏng → xác thực thế hệ đã công bố trước khi chọn.
 4. **Một lượt mỗi phạm vi, một lượt tự động mỗi kho.** `goi.sao_luu_tu_dong_dong_thoi` = 1. Ví dụ: hai lượt kết phiên liên tiếp cho cùng Truyện → lượt hai chờ, không chạy chồng; hai Truyện khác nhau cũng chạy lần lượt.
-5. **Sửa sau mốc chụp chờ lần sau.** Thay đổi sau mốc chụp không vào gói và không làm gói "lệch"; độ phủ ghi mốc đã chụp. Ví dụ: chụp 41, commit 42 trong lúc chép → gói phủ 41; trạng thái `pending` cho 42.
+5. **Sửa sau mốc chụp chờ lần sau.** Thay đổi sau mốc chụp không vào gói và không làm gói "lệch"; độ phủ ghi mốc đã chụp. Ví dụ: chụp 41, commit 42 trong lúc chép → gói phủ 41; trạng thái `pending` cho 42. Mốc là của **cả Workspace** (P-A22), nên sửa Truyện khác cũng làm mốc cao hơn mốc gói và có thể tạo bù dư một lượt; dư là chấp nhận ở v0, thiếu thì không.
 6. **Dấu phụ thuộc.** Wiki Dùng chung đổi sau lần sao lưu → so dấu phụ thuộc và chụp lại kể cả khi Truyện chưa ghi thêm. Ví dụ: dấu 7 → 8 mà `commit_seq` Truyện giữ 41 → trạng thái `pending`, tạo bù.
 7. **Kiểm dung lượng riêng hai ổ.** Trước khi chép, kiểm chỗ cho ổ có SQLite (gồm WAL) và ổ đích (vùng tạm, gói mới, các thế hệ còn giữ). Thiếu → không bắt đầu, `io.disk_full` (đích) hoặc `db.disk_full` (SQLite); thế hệ hiện hành và độ phủ giữ nguyên.
 8. **Đích đồng bộ bị từ chối.** Thư mục thuộc OneDrive hoặc Dropbox đã nhận diện: cảnh báo, từ chối làm đích công bố trong lượt này, giữ bản hoàn chỉnh (MHT-09; mức nhận diện và cảnh báo). Ví dụ: đích dưới `OneDrive\…` → từ chối trước khi ghi, thế hệ 40 và độ phủ 40 còn nguyên.
@@ -85,6 +85,7 @@ Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_r
 ## Tiến độ
 
 - [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
+- [ ] Nối mốc: đổi thân `read_workspace_mark(tx)` của P-A15 sang `workspace_commit_seq` của P-A22 và xóa nguồn tạm; ca kiểm không còn đường nào đọc `MAX(scope_heads.commit_seq)` hay `sqlite_sequence` làm mốc
 - [ ] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
 - [ ] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
 - [ ] Lỗi hệ tệp và đích đồng bộ (ca 5–9, 11)

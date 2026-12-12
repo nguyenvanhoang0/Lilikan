@@ -44,11 +44,12 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | — | P-A12 |
 | [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N0) | — |
 | [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) | Chụp bộ tệp và hợp đồng bộ tệp | A | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1) | P-T01, P-T02 |
-| [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) | Sao lưu cuối phiên, tạo bù đầu phiên | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N4, N7) | P-A15, P-A21 |
+| [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) | Sao lưu cuối phiên, tạo bù đầu phiên | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N4, N7) | P-A15, P-A21, P-A22 |
 | [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) | Dựng lại SQLite trống và thư mục kho | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N8) | P-A15, P-D03, P-A21 |
 | [P-A18](P-A18-nhap-goi-co-xem-truoc.md) | Nhập gói có xem trước, nhập lặp không nhân đôi | A | Đợt 2 (2c) | L | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A21 |
 | [P-A19](P-A19-xuat-chuong-markdown.md) | Xuất Chương ra Markdown | A | Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) | S | Thường | — | P-T01, P-T03 |
 | [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
+| [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) | Mốc `commit_seq` bền của Workspace | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1) | P-A21 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -79,6 +80,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) | Các ca đóng cửa sổ native của P-B16 không đỏ chập chờn trên Windows | B | 4 | S | Cơ chế | Cơ chế (N0) | — |
 | [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) | Lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính vẫn có hạn 3 giây | B | 4 | S | Cơ chế | Cơ chế (N13) | P-B17 |
 | [P-B35](P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md) | Đường thoát sau hạn ghi kết cục chậm trên Windows | B | 4 | S | Cơ chế | Cơ chế (N0) | P-B33 |
+| [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) | Màn 4c: Mở kho khác… khi chưa có bản làm việc | B | 4 | S | Thường | UI/UX | P-B22 |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
