@@ -23,6 +23,7 @@ const READY: &str = "b16.ready";
 const CLOSE_ARMED: &str = "b16.close-armed";
 const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
+const RELEASE_AT_US: &str = "LILIKAN_TEST_B35_RELEASE_AT_US";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
@@ -104,6 +105,7 @@ fn outcome_timeout() -> Duration {
 struct RecorderControl {
     directory: PathBuf,
     mode: String,
+    release_at: Option<Duration>,
     armed_at: OnceLock<Instant>,
     hide_called_at: OnceLock<Instant>,
     queue_released_at: OnceLock<Instant>,
@@ -159,11 +161,19 @@ impl RecorderControl {
         }
         // Cha đã báo sẵn sàng trước lúc đóng. Giữ giao dịch trong tiến trình con
         // để độ trễ ghi tệp hay lịch chạy của cha không chiếm hạn chờ xác nhận.
-        let release_ms = if self.queue_starts_full() { 40 } else { 20 };
-        sleep_until(
-            (hide_called_at + Duration::from_millis(release_ms))
-                .max(pending_at + Duration::from_millis(5)),
-        );
+        if let Some(release_at) = self.release_at {
+            let release_at = hide_called_at + release_at;
+            sleep_until(release_at - Duration::from_millis(16));
+            while Instant::now() < release_at {
+                std::hint::spin_loop();
+            }
+        } else {
+            let release_ms = if self.queue_starts_full() { 40 } else { 20 };
+            sleep_until(
+                (hide_called_at + Duration::from_millis(release_ms))
+                    .max(pending_at + Duration::from_millis(5)),
+            );
+        }
         self.commit_released_at.set(Instant::now()).unwrap();
     }
 
@@ -175,6 +185,7 @@ impl RecorderControl {
             "queue_released_ms": self.queue_released_at.get().map(elapsed_ms),
             "commit_pending_ms": self.commit_pending_at.get().map(elapsed_ms),
             "commit_released_ms": self.commit_released_at.get().map(elapsed_ms),
+            "commit_released_us": self.commit_released_at.get().map(|at| at.duration_since(hidden_at).as_micros()),
             "outcome_batch_returned_ms": self.outcome_batch_returned_at.get().map(elapsed_ms),
             "recorder_returned_ms": elapsed_ms(&returned_at),
             "recorder_returned_us": returned_at.duration_since(hidden_at).as_micros(),
@@ -216,6 +227,9 @@ fn b16_window_child() {
     let control = Arc::new(RecorderControl {
         directory: directory.clone(),
         mode: mode.clone(),
+        release_at: std::env::var(RELEASE_AT_US)
+            .ok()
+            .map(|micros| Duration::from_micros(micros.parse().unwrap())),
         armed_at: OnceLock::new(),
         hide_called_at: OnceLock::new(),
         queue_released_at: OnceLock::new(),
@@ -545,13 +559,22 @@ fn exercise_exit_requiring_commit_coverage(case: ExitCase) {
     );
 }
 
+#[derive(Debug)]
 struct ExitTiming {
     after_recorder_ms: u128,
     after_hide_ms: u128,
     stages: ExitStages,
+    #[cfg(windows)]
+    after_hide_lower_ms: u128,
+    #[cfg(windows)]
+    recorder_returned_us: u128,
+    #[cfg(windows)]
+    commit_released_us: Option<u128>,
+    #[cfg(windows)]
+    before_exit_us: Option<u128>,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 struct ExitStages {
     recorder_to_destroy_us: Option<u128>,
     destroy_us: Option<u128>,
@@ -640,10 +663,7 @@ fn b33_native_close_latency() {
     // Nghiệm thu P-B33: đo thời gian thoát và kiểm độ phủ đường chờ SQLite.
     let measurement = match std::env::var(SAMPLE_COUNT) {
         Ok(value) if value == "30" => true,
-        // Lượt lấy đường cơ sở P-B35 trên PR nháp, trước khi sửa đường thoát.
-        Err(std::env::VarError::NotPresent) => {
-            cfg!(windows) && std::env::var_os("GITHUB_ACTIONS").is_some()
-        }
+        Err(std::env::VarError::NotPresent) => false,
         _ => panic!("{SAMPLE_COUNT} must be unset or 30"),
     };
     let samples = if measurement {
@@ -718,6 +738,54 @@ fn b33_native_close_latency() {
         failed.is_empty() && missing_coverage.is_empty() && missing_measurements.is_empty(),
         "failed (sample, mode) pairs: {failed:?}; missing SQLite receipt coverage: \
          {missing_coverage:?}; missing measurements: {missing_measurements:?}"
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn b35_release_slot_exits_on_the_confirmed_receipt() {
+    // Nghiệm thu P-B35, ca 4–5: hồi quy, đo lượt adapter trả ở hai mốc trước hạn.
+    let later = sample_release_slot_at(499);
+    let earlier = sample_release_slot_at(480);
+    assert!(
+        earlier
+            .before_exit_us
+            .zip(later.before_exit_us)
+            .is_some_and(|(early, late)| early < late && early < outcome_timeout().as_micros())
+            && earlier.after_hide_ms < later.after_hide_lower_ms,
+        "receipt at 480 ms did not exit before the 499 ms case: early={earlier:?}; late={later:?}"
+    );
+}
+
+#[cfg(windows)]
+fn sample_release_slot_at(target_ms: u64) -> ExitTiming {
+    let target_us = target_ms * 1_000;
+    let mut release_us = target_us - 1_000;
+    let mut attempts = Vec::new();
+    for _ in 0..12 {
+        let mut timing = None;
+        let outcome = try_exercise_exit_with_release(
+            RELEASE_SLOT,
+            &mut timing,
+            Some(Duration::from_micros(release_us)),
+        );
+        if let Some(timing) = timing
+            && let Some(released_us) = timing.commit_released_us
+        {
+            if outcome == Ok(true) && timing.recorder_returned_us / 1_000 == u128::from(target_ms) {
+                return timing;
+            }
+            // Bù thời gian giao dịch và truyền xác nhận đã đo, rồi nhắm giữa mili giây đích.
+            let receipt_us = timing.recorder_returned_us.saturating_sub(released_us);
+            release_us = (target_us + 500).saturating_sub(u64::try_from(receipt_us).unwrap_or(0));
+            release_us = release_us.max(target_us - 20_000);
+            attempts.push((timing.commit_released_us, Some(timing.recorder_returned_us)));
+        } else {
+            attempts.push((None, None));
+        }
+    }
+    panic!(
+        "no confirmed release-slot receipt at {target_ms} ms; (release, return) us: {attempts:?}"
     );
 }
 
@@ -1036,11 +1104,20 @@ fn b33_receipt_case_10_empty_measurement_reports_missing_data() {
 
 #[test]
 #[should_panic(
-    expected = "outside supported runner timing (expected exit before 900 ms); close: exit_after_hide_ms=905"
+    expected = "outside supported runner timing (expected exit before 900 ms); close: exit_after_hide_ms=905; ExitStages { recorder_to_destroy_us: Some(4000), destroy_us: Some(385000), destroy_to_exit_us: Some(4000), exit_to_parent_ms: Some(6) }"
 )]
-fn b33_receipt_case_11_exit_after_runner_bound_reports_timing() {
+fn b35_exit_after_runner_bound_reports_all_stages() {
+    // Nghiệm thu P-B35, ca 6: một mẫu ngoài cận báo lỗi cùng các khoảng đo.
+    let stages = ExitStages {
+        recorder_to_destroy_us: Some(4_000),
+        destroy_us: Some(385_000),
+        destroy_to_exit_us: Some(4_000),
+        exit_to_parent_ms: Some(6),
+    };
     assert_exit_in_domain(899, &|| "close: exit_after_hide_ms=899".into());
-    assert_exit_in_domain(905, &|| "close: exit_after_hide_ms=905".into());
+    assert_exit_in_domain(905, &|| {
+        exit_detail("close: exit_after_hide_ms=905", stages)
+    });
 }
 
 #[test]
@@ -1084,18 +1161,29 @@ fn assert_exit_in_domain(elapsed: u128, detail: &impl Fn() -> String) {
     );
 }
 
+fn exit_detail(trace: &str, stages: ExitStages) -> String {
+    format!("{trace}; {stages:?}")
+}
+
 fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<bool, String> {
+    try_exercise_exit_with_release(case, timing, None)
+}
+
+fn try_exercise_exit_with_release(
+    case: ExitCase,
+    timing: &mut Option<ExitTiming>,
+    release_at: Option<Duration>,
+) -> Result<bool, String> {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
     fs::create_dir(&folder).unwrap();
     let spawned_at = Instant::now();
-    let mut child = TestChild(
-        window_child_command(directory.path(), mode)
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap(),
-    );
+    let mut command = window_child_command(directory.path(), mode);
+    if let Some(release_at) = release_at {
+        command.env(RELEASE_AT_US, release_at.as_micros().to_string());
+    }
+    let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
     let stdout = child.0.stdout.take().unwrap();
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
@@ -1179,17 +1267,15 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
         exit_to_parent_ms: before_exit.and_then(|at| elapsed_upper.checked_sub(at / 1_000)),
     };
     let detail = || {
-        format!(
-            "{mode}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
+        exit_detail(
+            &format!(
+                "{mode}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
              exit_observed_ms={exit_observed_ms} pipe_closed_ms={pipe_closed_ms} \
              exit_after_hide_ms={elapsed} exit_after_hide_upper_ms={elapsed_upper} \
              hide_pipe_delay_ms={pipe_delay_min}..{pipe_delay_max}; since child hide: {trace}; \
-             checkpoints_us={checkpoints:?}; recorder_to_destroy_us={:?} destroy_us={:?} \
-             destroy_to_exit_us={:?} exit_to_parent_ms={:?}",
-            stages.recorder_to_destroy_us,
-            stages.destroy_us,
-            stages.destroy_to_exit_us,
-            stages.exit_to_parent_ms,
+             checkpoints_us={checkpoints:?}"
+            ),
+            stages,
         )
     };
     // Dùng cận trên để việc đọc pipe chậm không làm phân bố thấp đi.
@@ -1198,6 +1284,14 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
             after_recorder_ms: elapsed_upper - returned,
             after_hide_ms: elapsed_upper,
             stages,
+            #[cfg(windows)]
+            after_hide_lower_ms: elapsed,
+            #[cfg(windows)]
+            recorder_returned_us,
+            #[cfg(windows)]
+            commit_released_us: read_ms("commit_released_us"),
+            #[cfg(windows)]
+            before_exit_us: before_exit,
         });
     } else {
         writeln!(io::stderr().lock(), "B33_TIMING_INVALID {}", detail()).unwrap();
@@ -1264,7 +1358,9 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
             ReceiptOutcome::Confirmed => (false, outcome),
             ReceiptOutcome::TimedOut => (true, "unknown"),
             ReceiptOutcome::Inconclusive => {
-                *timing = None;
+                if release_at.is_none() {
+                    *timing = None;
+                }
                 return Err(format!("{}; stored outcome={stored:?}", detail()));
             }
         };
