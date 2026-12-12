@@ -104,14 +104,13 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm 17 §§5.3, 7.4 và phần liên quan của A08, A16, A17, DDL Workspace và mẫu D03 để đối chiếu tập giữ, danh tính kho và dữ liệu khôi phục.
-- **Đã xong** B1/B2 ghi `vault_id` của gói Toàn Thư viện cùng ảnh chụp và các bản ghi `object`, `archive_op`, `archive_op_item`. Ca SQLite kiểm giữ ID và khôi phục Quyển cùng Chương. B4 so đúng tập khóa blob với revision. Kê khai codec khớp mẫu D03. B6 dùng `CaptureRequest.history` với `HistoryPolicy::{Automatic, Full}`.
-- **API lượt giữ** `with_content_cleanup(&Vault, impl FnOnce(&dyn Fn(&str) -> bool) -> Result<T, AppError>) -> Result<T, AppError>`. Phần gọi phải bọc cả `Vault::write` để giữ khóa đến commit. Các API chụp, đọc, sổ codec và giữ ảnh vẫn thuộc `n1_vault::package`.
-- **Kiểm** `cargo test --locked -p lilikan-core --lib review_` cho 6 lỗi trước sửa. Ca B3 chạy riêng với `--lib review_real_prune_must_preserve_captured_content` cũng đỏ. Ca xen commit 42 kiểm thứ tự còn lại. Rust lõi 384 đạt. Rust và bộ kiểm D03 cùng từ chối gói mẫu có blob thừa. Kiểm Python và pnpm đạt. Cloud thiếu GIO/GObject cho kiểm toàn workspace, kết quả theo CI.
-- **Còn mở** B3 chưa nối `prune_history`. B5 chưa có định danh gốc bền khi kho mới mở. Chạy `cargo test --locked -p lilikan-core --lib n1_vault::package::tests::review -- --ignored` để tái hiện hai lỗi còn mở. A15 bỏ ưu tiên `scope_heads`; dấu sự kiện hiện tại chưa đủ để A16 xác nhận độ phủ.
-- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục sửa góp ý + 7/7 mục phiếu, 5/5 mục tiếp tục ở phiên triển khai. Đọc thêm quyết định TL trên #171, phạm vi đã gộp ở #176, phần mở kho N1/N2 và dọn lịch sử A08 để kiểm giao dịch và quyền ghi.
+- **Đã xong** Chụp và kiểm gói v2. Toàn Thư viện mang `vault_id` cùng các bản ghi `object`, `archive_op`, `archive_op_item` cần cho phục hồi. Bộ đọc đối chiếu hai khai báo codec và tập blob với revision.
+- **API** `capture_package(&Vault, &CaptureRequest, &CodecRegistry, impl FnMut() -> bool)`, `open_package(&Path, &CodecRegistry)`, `CodecRegistry::register`, `with_unheld_asset` và `with_content_cleanup` ở `n1_vault::package`. `CaptureRequest.history` chọn `HistoryPolicy::{Automatic, Full}`.
+- **Kiểm** Hai ca B3/B5 chạy đỏ trước sửa với `cargo test --locked -p lilikan-core --lib n1_vault::package::tests::review -- --ignored`. Sau khi bật lại cả hai, Rust lõi đạt 388 ca. Ca dọn thật giữ blob và liên kết ảnh tới khi chụp xong rồi dọn được ở lượt sau. Ca mở kho kiểm ID bền, kho cũ, chỉ đọc và hoàn tác. Hai thứ tự commit 41–42, fmt, Clippy lõi, DDL, hợp đồng, D03, bộ kiểm tools và pnpm đạt.
+- **Còn mở** `read_workspace_mark(tx)` dùng dấu sự kiện tạm trong giao dịch chụp. Dọn lịch sử và các lượt ghi không phát sự kiện có thể đổi dữ liệu mà dấu này giữ nguyên. P-A22 thay nguồn bằng mốc Workspace bền trước khi P-A16 dùng mốc xác nhận độ phủ. Việc dùng chung quy tắc đường dẫn ảnh thuộc phiếu dọn TL.
+- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-1. Cho mở phạm vi đúng `n4_versions/retention.rs` để nối B3 qua commit dọn lịch sử được không?
-2. Chốt nơi gọi bộ tạo gốc N2 tại lúc mở kho cho B5, và nơi cấp mốc Workspace chung cho A16.
+Không có trong phạm vi P-A15.

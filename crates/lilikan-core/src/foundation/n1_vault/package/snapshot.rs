@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, Transaction};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -58,20 +58,26 @@ impl Snapshot {
     }
 }
 
-// Mốc sự kiện đọc cùng giao dịch. Chưa dùng để xác nhận độ phủ khi đường ghi
-// chưa tăng cùng một mốc Workspace; scope_heads chỉ có nghĩa theo từng phạm vi.
-const SNAPSHOT_SEQUENCE: &str =
-    "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)";
+// Dấu sự kiện tạm đọc cùng ảnh chụp. P-A22 thay nguồn ở đây trước khi A16
+// dùng mốc để tính độ phủ, vì có đường ghi Workspace chưa phát sự kiện.
+fn read_workspace_mark(tx: &Transaction<'_>) -> Result<i64, AppError> {
+    Ok(tx.query_row(
+        "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
+        [],
+        |row| row.get(0),
+    )?)
+}
 
 pub(super) fn collect(
-    conn: &Connection,
+    tx: &Transaction<'_>,
     scope: PackageScope,
     history: HistoryPolicy,
     codecs: &CodecRegistry<'_>,
     observe: &mut Observer<'_>,
 ) -> Result<Snapshot, AppError> {
+    let conn: &Connection = tx;
     let mut snapshot = Snapshot {
-        seq: conn.query_row(SNAPSHOT_SEQUENCE, [], |row| row.get(0))?,
+        seq: read_workspace_mark(tx)?,
         ..Snapshot::default()
     };
     if scope == PackageScope::Library {
