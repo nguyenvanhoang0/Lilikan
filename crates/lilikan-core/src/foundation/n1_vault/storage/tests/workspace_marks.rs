@@ -1,4 +1,4 @@
-use rusqlite::{Error, ErrorCode, params};
+use rusqlite::params;
 
 use super::{
     AppError, DbFile, TempDir, Transaction, Uuid, Vault, create_test_write_table, insert_test_row,
@@ -7,6 +7,7 @@ use super::{
 use crate::common::clock::{Clock, TestClock};
 use crate::foundation::n1_vault::storage::workspace_commit_seq;
 
+mod batch_cases;
 mod clients;
 pub(super) mod durability;
 mod migrations;
@@ -187,7 +188,7 @@ fn revision_and_receipt_advance_the_same_mark() {
     assert_eq!(mark(&vault), 43);
 }
 
-// Nghiệm thu P-A22, ca 5: callback cho hàng đầu vẫn chạy dù cả câu bị ABORT.
+// Nghiệm thu P-A22, ca 22: callback cho hàng đầu vẫn chạy dù cả câu bị ABORT.
 #[test]
 fn caught_operational_abort_cannot_hide_a_story_update() {
     const UPDATE_STORY: &str = "UPDATE stories SET title = 'Story survived ABORT'";
@@ -198,30 +199,14 @@ fn caught_operational_abort_cannot_hide_a_story_update() {
             Ok(())
         })
         .unwrap();
-    let abort = |tx: &Transaction<'_>| -> Result<(), AppError> {
-        let before = tx.total_changes();
-        let result = tx.execute(
-            "INSERT OR ABORT INTO event_consumers (consumer_key, updated_utc_ms)
-             VALUES ('backup', 1), ('search', 1)",
-            [],
-        );
-        assert!(matches!(result, Err(Error::SqliteFailure(err, _))
-            if err.code == ErrorCode::ConstraintViolation));
-        let backup: i64 = tx.query_row(
-            "SELECT count(*) FROM event_consumers WHERE consumer_key = 'backup'",
-            [],
-            |row| row.get(0),
-        )?;
-        assert_eq!(backup, 0);
-        assert_eq!(tx.total_changes(), before);
-        Ok(())
-    };
-    vault.write(DbFile::Workspace, abort).unwrap();
+    vault
+        .write(DbFile::Workspace, batch_cases::abort_operational_insert)
+        .unwrap();
     assert_eq!(mark(&vault), 42);
     vault
         .write(DbFile::Workspace, |tx| {
             let before = tx.total_changes();
-            abort(tx)?;
+            batch_cases::abort_operational_insert(tx)?;
             assert_eq!(tx.prepare_cached(UPDATE_STORY)?.execute([])?, 1);
             assert_eq!(tx.total_changes() - before, 1);
             Ok(())

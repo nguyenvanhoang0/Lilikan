@@ -26,6 +26,7 @@ Workspace có **một số bền, chỉ tăng**, đổi cùng giao dịch với 
 - **Chỗ tăng duy nhất là `Vault::write` cho `DbFile::Workspace`** (34 điểm gọi ngoài bộ thử đều đi qua đó, nên không phải sửa điểm gọi nào). Closure thành công và đã làm đổi dữ liệu thuộc hợp đồng thì `UPDATE` số ngay trước `commit`; closure lỗi hoặc panic thì hoàn tác cả số.
 - **Đổi hay không đổi dữ liệu** do SQLite đếm, không do người viết nghiệp vụ khai: `Connection::total_changes()` trước và sau closure. Đã chạy thử (SQLite 3.53.1): `INSERT` 5 hàng đếm 5; `DELETE FROM t` không `WHERE` (đường cắt bảng) vẫn đếm 5; `INSERT OR REPLACE` đếm 1; `UPDATE` không đổi giá trị vẫn đếm 1. Nên bản thân `total_changes` không bỏ sót; sai thì sai về phía tăng thừa. **Sửa 12/12 (người duyệt kế hoạch ở PR #183):** một câu SQL bị hoàn tác (ví dụ chèn hai hàng vào `event_consumers`, hàng thứ hai trùng khóa, closure bắt lỗi rồi sửa một Truyện) bắn hook cho hàng đầu nhưng `total_changes` không đếm câu đó; phép trừ thuần "tổng trừ số lần hook" cho 0 và che thay đổi dữ liệu thật. Nên không dùng phép trừ thuần (xem quy tắc tăng ở dưới).
 - **Bảng không tính** (chỉ biên nhận và vận hành, không phải dữ liệu trong gói): `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `event_consumers`, `core_events`. Giao dịch mà **mọi** hàng đổi đều thuộc tập này thì không tăng; chỉ cần **một** hàng ngoài tập là tăng. **Quy tắc tăng:** tăng mốc nếu (a) `update_hook` báo một hàng đổi ở bảng **ngoài** tập, hoặc (b) `total_changes` tăng nhiều hơn số lần hook bắn ở bảng **trong** tập. Vế (b) giữ cho `DELETE FROM` không `WHERE` vẫn tính, vì SQLite có thể dùng tối ưu cắt bảng mà không bắn hook (TL chưa kiểm; người làm xác nhận bằng ca 15 và ca 23). Hook dùng `update_hook` của `rusqlite` (feature `hooks`, thêm vào `Cargo.toml` gốc; người làm xác nhận bản dựng Windows và `bundled` vẫn dựng được, không thì **dừng và hỏi**). Hook bắn cho một câu về sau bị hoàn tác ở bảng ngoài tập chỉ làm tăng thừa, nên an toàn; ở bảng trong tập thì vế (b) xử lý. Còn đường nào làm thiếu thì dừng và hỏi. `prune_core_events` và `prune_history` thuộc hai phía khác nhau: dọn `core_events` không tăng, dọn revision tăng.
+- **Bổ sung cho ca 23 (chủ dự án xác nhận 12/12).** Tăng cả khi `total_changes` dương và SQLite authorizer đã nhận diện `DELETE` trên bảng ngoài tập không tính. Ví dụ: một callback vận hành từ câu `ABORT`, sau đó `Clear` xóa một hàng dữ liệu mà không bắn hook. Delta 1 vẫn cấp mốc 42 → 43. [Kế hoạch cập nhật](https://github.com/nguyenvanhoang0/Lilikan/pull/183#issuecomment-7654640396)
 - **Gieo số khi nâng cấp** (migration `workspace/nen/0009_n1_moc_workspace.sql`): bảng `workspace_marks` một hàng; số khởi đầu là lớn nhất của `scope_heads.commit_seq` và `backup_publications.snapshot_commit_seq` đang có (0 nếu rỗng), để số kế tiếp không trùng mốc nào đã dùng. Không dùng trigger.
 - **Phục hồi nguyên Workspace từ bản cũ** (số có thể lùi) nằm ngoài phiếu này. P-A16 đối chiếu thế hệ bằng bảng `backup_publications` của chính kho, không bằng số đọc từ thư mục gói.
 - **Nối với P-A15 ở P-A16.** P-A15 gộp trước với nguồn tạm qua đúng một hàm `read_workspace_mark(tx)`. Bước đầu của P-A16 đổi thân hàm đó sang `workspace_commit_seq` của phiếu này và xóa nguồn tạm, kèm ca kiểm nguồn tạm không còn. Phiếu này không chạm `package/`.
@@ -95,12 +96,12 @@ Bảng mới `workspace_marks` (một hàng cố định, `commit_seq INTEGER NO
 
 - [x] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 23 ô; liệt kê mọi đường ghi Workspace hiện có và chỉ ra chúng đều qua `Vault::write` hoặc bộ chạy migration; nếu `hooks` không dựng được trên Windows thì dừng và hỏi)
 - [x] Migration `0009` và ca 10, 11, 18, 19
-- [ ] Tăng trong `Vault::write`, bảng không tính: ca 1 đến 9, 12 đến 17, 20
+- [x] Tăng trong `Vault::write`, bảng không tính: ca 1 đến 9, 12 đến 17, 20
 - [x] Ghi Bàn giao (nêu hàm đọc `workspace_commit_seq`, bảng không tính, điều kiện P-A16 phải nối)
 
 ## Nghiệm thu
 
-- [ ] 23 ca có bộ thử, đỏ trước khi sửa
+- [x] 23 ca có bộ thử, đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh (cả Windows)
 - [x] Bàn giao nêu rõ P-A16 phải đổi thân `read_workspace_mark` và xóa nguồn tạm
 
@@ -110,11 +111,11 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 3/3 mục phiếu, 1/1 mục Rust và 5/5 mục tiếp tục. Tra thêm quyết định #171, #183 và diff #184, `duyet-pr.md` §§1–8 để tự duyệt, lược đồ và bộ thử kề để kiểm hồi quy.
-- **Đã xong** `0009` gieo từ hai nguồn cũ. `workspace_commit_seq(tx)` đọc mốc trong giao dịch của bên gọi. `Vault::write` cấp một mốc trước commit. Bản nháp có đường dự phòng authorizer. Chủ dự án cho phép cập nhật đúng bộ thử snapshot N6 và bộ sinh sổ để nhận mốc là dữ liệu vận hành.
+- **Đã đọc** 12/12 mục bắt đầu, 3/3 mục phiếu, 1/1 mục Rust và 5/5 mục tiếp tục. Tra thêm quyết định #171, #183, diff #184, `duyet-pr.md` §§1–8, dãy migration N1 và bộ thử kề để tự duyệt.
+- **Đã xong** `0009` gieo từ hai nguồn cũ. `workspace_commit_seq(tx)` đọc trong ảnh chụp của bên gọi. `Vault::write` cấp mốc trước commit theo hook, delta và vế dự phòng `DELETE` đã được chủ dự án xác nhận. Bộ thử snapshot N6 và bộ sinh sổ được sửa theo phạm vi mở thêm đã duyệt.
 - **Bảng không tính** `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `event_consumers`, `core_events`.
-- **Kiểm** Bước tiếp tục đạt, đối chứng 14 đỏ lúc chạy và 7 hồi quy. 21 ca P-A22 xanh, gồm N2/N3 của ca 17. Fmt, Clippy lõi, DDL, hợp đồng, tools và pnpm đạt. Test lõi 404 đạt, 1 bỏ qua. `kiem_tra.py --tao-so` sinh đúng sổ đã commit. Kiểm toàn workspace tại Cloud thiếu `glib-2.0`.
-- **Còn mở** Nhập N9 thật nghiệm thu ở P-A18 ca 20 theo #184. Kế hoạch cập nhật 23 ca chờ xác nhận. Ca 23 trên SQLite nhúng 3.51.3 chạy `Clear`: hook vận hành 1, hook dữ liệu 0, delta 1. Quy tắc mới bỏ sót lượt xóa. Dừng chỉnh mã và chờ chốt. [Kế hoạch cập nhật](https://github.com/nguyenvanhoang0/Lilikan/pull/183#issuecomment-7654640396) P-A16 đổi `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm.
+- **Kiểm** 17 ca đỏ lúc chạy trên đối chứng, 7 hồi quy, 24 bộ thử P-A22 đạt. Các điểm ngắt 7–9 và 19 chạm đúng biên. Ca 23 xóa hàng thật qua opcode `Clear`. Fmt, Clippy lõi, 407 bộ thử lõi (1 bỏ qua), SQLite nhúng, DDL, hợp đồng, tools và pnpm đạt. Cloud thiếu `glib-2.0` cho toàn workspace. CI Linux và Windows theo PR.
+- **Còn mở** P-A16 đổi thân `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm. P-A18 nghiệm thu luồng nhập N9 thật ở ca 20.
 - **Tiêu hao** Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất. 2 phiên.
 
 **Đường ghi Workspace trên `2e6bf55`**
@@ -129,4 +130,4 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 
 **Câu hỏi cho chủ dự án**
 
-- Ca 23 cần một dấu dự phòng cho `DELETE` bảng dữ liệu khi delta dương. Xin chốt giữ authorizer để nhận diện câu xóa có thể không bắn hook.
+Không có.
