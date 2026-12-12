@@ -343,7 +343,11 @@ test("B22 a long Vietnamese directory wraps in the narrow 4b screen", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 600 });
-  const longPath = "E:\\" + "Thư mục viết truyện dài".repeat(56) + "\\Kho";
+  // MHT-07: đường dẫn dài, nhưng từng tên thư mục vẫn nằm trong cận của NTFS.
+  const names = Array.from({ length: 6 }, (_, index) =>
+    `${index + 1} - ${"Thư mục viết truyện ".repeat(10)}`.padEnd(207, "ấ"),
+  );
+  const longPath = `E:\\${names.join("\\")}`;
   await start(
     page,
     [error("vault.locked", true)],
