@@ -1,16 +1,16 @@
 # P-B35 · Đường thoát sau hạn ghi kết cục chậm trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (xong 11/12) · **Mở khóa** — (gỡ ca `b33_native_close_latency` đỏ thật trên CI Windows)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B35`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B35`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/window_recovery.rs` | dòng 421–452 | 421–452 | 97 |
-| 2 | `src-tauri/src/state.rs` | dòng 158–167 | 158–167 | 47 |
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 429–479 | 429–479 | 143 |
+| 2 | `src-tauri/src/state.rs` | dòng 159–172 | 159–172 | 56 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
 | 5 | `docs/phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md` | Bất biến | 45–57 | 432 |
@@ -30,7 +30,7 @@ Tìm và sửa bước làm tiến trình thoát chậm sau khi bộ ghi đã tr
 
 Bốn trong năm lượt Windows chạy mã mới đỏ; mỗi lần chỉ một mẫu trong 18 mẫu thường. Chạy lại job không giải quyết, vì đuôi trễ nằm ở đường thoát, không ở bộ thử.
 
-**Giả thuyết cần kiểm, theo thứ tự** (`exit_after_incident`, `window_recovery.rs:421–452`; sau khi `finish_incident` trả về, luồng nền làm hai việc cuối):
+**Giả thuyết cần kiểm, theo thứ tự** (`exit_after_incident`, `window_recovery.rs:429–479`; sau khi `finish_incident` trả về, luồng nền làm hai việc cuối):
 1. `window.destroy()` gọi từ luồng nền. Lệnh này có thể chờ vòng sự kiện của luồng chính xử lý xong, trong khi WebView2 đang tháo. Chú thích ở dòng 447 nói "không chờ vòng sự kiện", nhưng lệnh gọi lại chờ.
 2. `std::process::exit(0)` chạy bước dọn của hệ điều hành và WebView2 trước khi tiến trình biến mất.
 3. Phía bộ thử: mốc "hệ điều hành báo con thoát" của tiến trình cha chậm do runner chạy song song (đã có `hide_pipe_delay_ms`).
@@ -41,6 +41,7 @@ Bốn trong năm lượt Windows chạy mã mới đỏ; mỗi lần chỉ một
 - **Bằng chứng trước, sửa sau.** Phiên đầu chỉ nộp kế hoạch (phien-code.md §2). Rồi thêm mốc `cfg(test)` trước và sau `window.destroy()` và ngay trước `process::exit` (cạnh `CloseCheckpoint::RecorderReturned`), chạy 30 mẫu mỗi ca trên Windows và dán bảng khoảng thời gian từng bước vào Bàn giao.
 - **Sửa theo bước chậm nhất tìm được**, chỉ ở đường thoát (`exit_after_incident` và nơi nó gọi). Cách sửa nào làm đổi hành vi nhìn thấy được (ví dụ thoát khi cửa sổ chưa hủy xong) thì **dừng và hỏi chủ dự án** trước khi làm.
 - Không đổi hợp đồng, không đổi tham số `[chan_doan]`, `[cua_so]`; không đổi hạn 500 ms.
+- [Quyết định TL 12/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7647548112) cho phép khảo sát trong bản thử 30 mẫu ca 2 cho mỗi cách `process::exit`, `ExitProcess`, `TerminateProcess`, có giờ thoát của Windows và trạng thái luồng chính. Chỉ áp dụng khi xác định được bước dọn gây chậm, cách mới đạt cận trong 30 mẫu, kho mở lại ngay và WebView2 của ứng dụng đều kết thúc sau tối đa 5 giây. Phạm vi áp dụng nằm sau `finish_incident` trên Windows.
 
 ## Bất biến
 
@@ -58,12 +59,14 @@ Chốt 11/12 (TL). Mốc đo từ lúc cửa sổ bị ẩn (t = 0), đơn vị 
 |---|---|---|---|
 | 1 | `close`, hết hạn | bộ ghi trả về 506, luồng chính rảnh | thoát trước 900; `unknown` ghi bù lần mở sau |
 | 2 | `close`, hết hạn | bộ ghi trả về 506, luồng chính bận 1.000 | thoát trước 900 (bất biến 4); nếu không, ca đỏ in khoảng `destroy` |
-| 3 | `late-receipt` | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33 |
+| 3 | `late-receipt` · hồi quy | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33; mẫu thiếu mốc giữ giao dịch ghi riêng, kiểm cận và loại khỏi p95 |
 | 4 | `release-slot`, đúng hạn | bộ ghi trả về 499 | thoát trước 900; `forced_close` |
 | 5 | `release-slot`, đúng hạn | bộ ghi trả về 480 | thoát sớm hơn ca 4; không phải đợi tới hạn |
 | 6 | Mẫu ngoài cận | thoát ở 905 | ca đỏ in ba khoảng của bất biến 5; không loại mẫu |
 | 7 | Bản dựng không `cfg(test)` | — | không chứa mốc đo (kiểm bằng biên dịch) |
 | 8 | 30 mẫu mỗi ca trên Windows | — | 0 mẫu ngoài cận; bảng p95 từng khoảng trong Bàn giao |
+| 9 | Mở lại kho trên Windows | Windows vừa báo tiến trình thoát | mở lại kho ngay, khóa cũ đã nhả |
+| 10 | Dọn WebView2 trên Windows | chụp danh sách tiến trình con trước thoát | không còn tiến trình `msedgewebview2` đã chụp sau 5 giây |
 
 ## Phạm vi sửa
 
@@ -84,19 +87,20 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Mốc `cfg(test)` ở đường thoát
-- [ ] Bảng 30 mẫu Windows trước khi sửa
-- [ ] Sửa bước chậm nhất; ca 1–8 xanh
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Mốc `cfg(test)` ở đường thoát
+- [x] Bảng 30 mẫu Windows trước khi sửa
+- [x] Khảo sát ba cách kết thúc tiến trình theo quyết định TL
+- [ ] Sửa bước chậm nhất; các ca tự động trong Bảng ca đạt
 - [ ] Bảng 30 mẫu Windows sau khi sửa
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mỗi ô Bảng ca có một bộ thử; ca 2 và 6 đỏ trên mã cũ
 - [ ] 30 lượt liền của job Lõi Rust (windows-latest) không có ca `b33_native_close_latency` đỏ
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần; cửa sổ biến mất trước 1 giây mỗi lần (không chặn gộp)
+- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần. Cửa sổ biến mất trước 1 giây mỗi lần. Kiểm Quản lý tác vụ sau 5 giây để xác nhận các tiến trình WebView2 thuộc lượt thử đã thoát. (không chặn gộp) (chờ người kiểm)
 
 ## Không làm
 
@@ -104,4 +108,25 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-(Người làm điền: đã đọc, đã xong, bảng 30 mẫu trước và sau, kiểm, còn mở, tiêu hao; **Câu hỏi cho chủ dự án** nếu có.)
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. Nam349256 nhận tiếp phiên 5 theo quyết định TL ngày 12/12 tại #159.
+- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548) và [khảo sát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) tại `b3f81db`. Ca 3 hồi quy xanh, 29/30 giữ giao dịch, chưa có p95 hợp lệ. Đã gỡ mã khảo sát và `winsafe`. Chưa sửa sản phẩm.
+
+| Ca 2 ban đầu|n|Gọi → ExitTime p95 (ms)|ExitTime → cha p95 (ms)|Ẩn → cha tối đa (ms)|Mở kho ngay|Mẫu còn WebView2 sau 5 s |
+|---|---:|---:|---:|---:|---:|---:|
+| `process::exit`|30|58,6|21,5|4.787|30/30|1 |
+| `ExitProcess`|30|15,7|21,7|1.455|30/30|0 |
+| `TerminateProcess`|30|50,7|21,7|3.031|30/30|1 |
+
+- Kiểm `windows-latest`, `process::exit`. Tổng từ lúc giữ luồng (đối chứng) hoặc ẩn (ca 2) tới cha. p95 hạng 29.
+
+| Lượt|n|Gọi → ExitTime p95 / tối đa (ms)|Tổng p95 / tối đa (ms)|Mẫu ≥ 900 ms|Tiến trình WebView2 còn sau 5 s |
+|---|---:|---:|---:|---:|---:|
+| [1 · lỗi nhập Stdio](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981218520)|0|—|—|—|— |
+| [2 · không Wry](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48981605108/job/150655534222)|30|1,317 / 1,860|504,732 / 504,766|0|0 |
+| [3 · Wry, park_timeout](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48982776341/job/150659299636)|30|36,295 / 82,752|606 / 1.196|1|0 |
+
+- Lượt 3 giữ luồng và mở kho ngay 30/30. Mẫu 26 đỏ, gọi → ExitTime 6,069 ms, ExitTime → cha 678,800 ms. Ba mẫu đỏ cũ chậm trước ExitTime (4.268, 946, 2.517 ms). Linux đạt kiểm nhanh và bộ đầy đủ.
+- Còn mở nguyên nhân trước ExitTime, sửa, bảng sau sửa, 30 job và ca Người kiểm. Sau mốc bộ ghi có thể còn giao dịch chẩn đoán (P-C10), nhật ký hoạt động trong hàng đợi, IPC ghi kho và hồ sơ WebView2. Nội dung tác giả qua SQLite.
+- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. Số phiên 4.
+
+**Câu hỏi cho chủ dự án.** Đã hết 3 lượt CI. Cho phép phiên sau đo 30 mẫu ca 2 giữ như cũ, tắt riêng WebView2 con ngay trước thoát? Nhật ký hoạt động còn trong hàng đợi cần mức bảo toàn nào?

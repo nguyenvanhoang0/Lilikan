@@ -157,11 +157,18 @@ impl AppState {
     }
 
     /// Giới hạn chờ cả kết cục và bộ ghi. Khi hết hạn, hệ điều hành kết thúc luồng cùng tiến trình.
-    pub(crate) fn finish_incident(&self, outcome: RunOutcome, deadline: Instant) {
+    pub(crate) fn finish_incident(
+        &self,
+        outcome: RunOutcome,
+        deadline: Instant,
+        #[cfg(test)] before_return: impl FnOnce(bool),
+    ) {
         let recorder = self.lock_recorder().ok().and_then(|mut slot| slot.take());
-        if let Some(recorder) = recorder {
-            recorder.finish_before(outcome, deadline);
-        }
+        let confirmed = recorder.is_some_and(|recorder| recorder.finish_before(outcome, deadline));
+        #[cfg(test)]
+        before_return(confirmed);
+        #[cfg(not(test))]
+        let _ = confirmed;
     }
 }
 
