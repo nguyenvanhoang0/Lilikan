@@ -9,7 +9,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/window_recovery.rs` | dòng 421–452 | 421–452 | 98 |
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 421–452 | 421–452 | 97 |
 | 2 | `src-tauri/src/state.rs` | dòng 158–167 | 158–167 | 47 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt › dòng MHT-04 | 32–32 | 210 |
 | 4 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | Bất biến | 33–43 | 741 |
