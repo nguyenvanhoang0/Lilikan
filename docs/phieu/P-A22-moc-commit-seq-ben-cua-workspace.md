@@ -1,7 +1,7 @@
 # P-A22 · Mốc `commit_seq` bền của Workspace
 
 - **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md). Chạy song song với [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không sửa mã của P-A15, việc nối hai bên ở P-A16 (xem **Đã chốt**).
+- **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (ca 20 nghiệm thu đường nhập). Chạy song song với [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không sửa mã của P-A15, việc nối hai bên ở P-A16 (xem **Đã chốt**).
 
 ## Mục lục đọc
 
@@ -24,8 +24,8 @@ Workspace có **một số bền, chỉ tăng**, đổi cùng giao dịch với 
 - **Vì sao cần.** Người duyệt P-A15 tái hiện gói chứa revision 42 mà manifest ghi mốc 41. Hai nguồn thay thế đều không đủ: `MAX(scope_heads.commit_seq)` không có ai ghi (không mã nào cập nhật `scope_heads`), và `sqlite_sequence(core_events)` không đổi khi `prune_history` đổi tập revision mà không phát sự kiện.
 - **Một số cho cả Workspace**, không theo phạm vi. Hệ quả chấp nhận ở v0: sửa Truyện B cũng làm mốc cao hơn mốc gói của Truyện A, nên A có thể bị coi là «chưa phủ mốc mới» và tạo bù dư một lượt. Dư an toàn, không bao giờ thiếu. Mốc theo phạm vi là phiếu sau nếu số lượt dư gây phiền; **không làm ở đây**. `scope_heads` giữ nguyên, phiếu này không đọc và không ghi nó (trừ phép gieo ở bất biến 5).
 - **Chỗ tăng duy nhất là `Vault::write` cho `DbFile::Workspace`** (34 điểm gọi ngoài bộ thử đều đi qua đó, nên không phải sửa điểm gọi nào). Closure thành công và đã làm đổi dữ liệu thuộc hợp đồng thì `UPDATE` số ngay trước `commit`; closure lỗi hoặc panic thì hoàn tác cả số.
-- **Đổi hay không đổi dữ liệu** do SQLite đếm, không do người viết nghiệp vụ khai: `Connection::total_changes()` trước và sau closure. Đã chạy thử (SQLite 3.53.1): `INSERT` 5 hàng đếm 5; `DELETE FROM t` không `WHERE` (đường cắt bảng) vẫn đếm 5; `INSERT OR REPLACE` đếm 1; `UPDATE` không đổi giá trị vẫn đếm 1. Nên **không bao giờ bỏ sót**; sai thì sai về phía tăng thừa.
-- **Bảng không tính** (chỉ biên nhận và vận hành, không phải dữ liệu trong gói): `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `event_consumers`, `core_events`. Giao dịch mà **mọi** hàng đổi đều thuộc tập này thì không tăng; chỉ cần **một** hàng ngoài tập là tăng. Phép trừ dùng `update_hook` của `rusqlite` (feature `hooks`, thêm vào `Cargo.toml` gốc; người làm xác nhận bản dựng Windows và `bundled` vẫn dựng được, không thì **dừng và hỏi**). Hook bỏ sót một sự kiện (ví dụ xóa hàng do `ON CONFLICT REPLACE`) chỉ làm giao dịch bị coi có hàng ngoài tập, tức tăng thừa, nên an toàn. `prune_core_events` và `prune_history` thuộc hai phía khác nhau: dọn `core_events` không tăng, dọn revision tăng.
+- **Đổi hay không đổi dữ liệu** do SQLite đếm, không do người viết nghiệp vụ khai: `Connection::total_changes()` trước và sau closure. Đã chạy thử (SQLite 3.53.1): `INSERT` 5 hàng đếm 5; `DELETE FROM t` không `WHERE` (đường cắt bảng) vẫn đếm 5; `INSERT OR REPLACE` đếm 1; `UPDATE` không đổi giá trị vẫn đếm 1. Nên bản thân `total_changes` không bỏ sót; sai thì sai về phía tăng thừa. **Sửa 12/12 (người duyệt kế hoạch ở PR #183):** một câu SQL bị hoàn tác (ví dụ chèn hai hàng vào `event_consumers`, hàng thứ hai trùng khóa, closure bắt lỗi rồi sửa một Truyện) bắn hook cho hàng đầu nhưng `total_changes` không đếm câu đó; phép trừ thuần "tổng trừ số lần hook" cho 0 và che thay đổi dữ liệu thật. Nên không dùng phép trừ thuần (xem quy tắc tăng ở dưới).
+- **Bảng không tính** (chỉ biên nhận và vận hành, không phải dữ liệu trong gói): `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `event_consumers`, `core_events`. Giao dịch mà **mọi** hàng đổi đều thuộc tập này thì không tăng; chỉ cần **một** hàng ngoài tập là tăng. **Quy tắc tăng:** tăng mốc nếu (a) `update_hook` báo một hàng đổi ở bảng **ngoài** tập, hoặc (b) `total_changes` tăng nhiều hơn số lần hook bắn ở bảng **trong** tập. Vế (b) giữ cho `DELETE FROM` không `WHERE` vẫn tính, vì SQLite có thể dùng tối ưu cắt bảng mà không bắn hook (TL chưa kiểm; người làm xác nhận bằng ca 15 và ca 23). Hook dùng `update_hook` của `rusqlite` (feature `hooks`, thêm vào `Cargo.toml` gốc; người làm xác nhận bản dựng Windows và `bundled` vẫn dựng được, không thì **dừng và hỏi**). Hook bắn cho một câu về sau bị hoàn tác ở bảng ngoài tập chỉ làm tăng thừa, nên an toàn; ở bảng trong tập thì vế (b) xử lý. Còn đường nào làm thiếu thì dừng và hỏi. `prune_core_events` và `prune_history` thuộc hai phía khác nhau: dọn `core_events` không tăng, dọn revision tăng.
 - **Gieo số khi nâng cấp** (migration `workspace/nen/0009_n1_moc_workspace.sql`): bảng `workspace_marks` một hàng; số khởi đầu là lớn nhất của `scope_heads.commit_seq` và `backup_publications.snapshot_commit_seq` đang có (0 nếu rỗng), để số kế tiếp không trùng mốc nào đã dùng. Không dùng trigger.
 - **Phục hồi nguyên Workspace từ bản cũ** (số có thể lùi) nằm ngoài phiếu này. P-A16 đối chiếu thế hệ bằng bảng `backup_publications` của chính kho, không bằng số đọc từ thư mục gói.
 - **Nối với P-A15 ở P-A16.** P-A15 gộp trước với nguồn tạm qua đúng một hàm `read_workspace_mark(tx)`. Bước đầu của P-A16 đổi thân hàm đó sang `workspace_commit_seq` của phiếu này và xóa nguồn tạm, kèm ca kiểm nguồn tạm không còn. Phiếu này không chạm `package/`.
@@ -39,9 +39,9 @@ Workspace có **một số bền, chỉ tăng**, đổi cùng giao dịch với 
 5. **Chỉ tăng, không dùng lại số.** Ví dụ: kho `0008` có `scope_heads` lớn nhất 41 và `snapshot_commit_seq` lớn nhất 43 → sau nâng cấp mốc 43, lượt ghi đầu → 44. Kho rỗng → 0, lượt ghi đầu → 1.
 6. **Đọc nhất quán với dữ liệu.** `workspace_commit_seq(tx)` đọc trong giao dịch đọc cho đúng số của dữ liệu cùng giao dịch. Ví dụ: giao dịch đọc mở ở 42, lượt ghi khác commit 43 xen giữa → giao dịch đọc vẫn thấy 42 và dữ liệu của 42.
 7. **Chỉ Workspace.** Ví dụ: ghi `journal.sqlite3` hoặc `index.sqlite3` không đổi mốc Workspace.
-8. **Mọi đường ghi Workspace đều đi qua chỗ tăng.** Ví dụ: ghi qua N2 (tạo phạm vi), N3 (lưu Doc), N4 (`prune_history` thật, không phát sự kiện) và nhập gói đều làm mốc tăng đúng 1. Bộ chạy migration chạy giao dịch riêng của nó và **không** tăng mốc (ngoài phép gieo ở `0009`).
+8. **Mọi đường ghi Workspace đều đi qua chỗ tăng.** Ví dụ: ghi qua N2 (tạo phạm vi), N3 (lưu Doc), N4 (`prune_history` thật, không phát sự kiện) đều làm mốc tăng đúng 1; đường nhập gói thật nghiệm thu ở [P-A18](P-A18-nhap-goi-co-xem-truoc.md) ca 20 (luồng N9 chưa có ở `main`), ở đây kiểm bằng ca 21. Bộ chạy migration chạy giao dịch riêng của nó và **không** tăng mốc (ngoài phép gieo ở `0009`).
 9. **Đường cắt bảng và thay thế vẫn tính.** Ví dụ: `DELETE FROM` bảng dữ liệu không có `WHERE`, và `INSERT OR REPLACE` đè một hàng → mỗi lượt tăng 1.
-10. **Tăng thừa chấp nhận, thiếu không.** Ví dụ: `UPDATE` đặt lại đúng giá trị cũ ở một hàng dữ liệu → tăng; không có ca nào đổi một hàng dữ liệu mà mốc đứng yên.
+10. **Tăng thừa chấp nhận, thiếu không.** Ví dụ: `UPDATE` đặt lại đúng giá trị cũ ở một hàng dữ liệu → tăng; không có ca nào đổi một hàng dữ liệu mà mốc đứng yên, kể cả khi trước đó trong cùng giao dịch có câu ghi bảng không tính bị hoàn tác. Ví dụ: closure chèn hai hàng vào `event_consumers` (hàng hai trùng khóa, bắt lỗi), rồi sửa một Truyện → 42 lên 43.
 11. **Bản cũ mở kho mới thì từ chối.** Kho ở `0009` mở bằng bản chỉ biết `0008` → `vault.format_newer`, không ghi. Kho nâng cấp và kho mới cùng lược đồ.
 
 ## Bảng ca
@@ -64,10 +64,13 @@ Workspace có **một số bền, chỉ tăng**, đổi cùng giao dịch với 
 | 14 | `prune_history` thật xóa 1 revision, không phát sự kiện | Mốc +1 |
 | 15 | `DELETE FROM` không `WHERE` một bảng dữ liệu; `INSERT OR REPLACE` đè một hàng | Mỗi lượt +1 |
 | 16 | `UPDATE` đặt lại đúng giá trị cũ ở một hàng dữ liệu | +1 (tăng thừa chấp nhận) |
-| 17 | Ghi qua N2, N3 và nhập gói | Mỗi lượt +1 |
+| 17 | Ghi qua N2 và N3 | Mỗi lượt +1 |
 | 18 | Mở kho `0009` bằng bản chỉ biết `0008` | `vault.format_newer`; không ghi |
 | 19 | Ngắt giữa migration `0009` (lỗi giả sau khi tạo bảng, trước khi gieo số) | Kho còn ở `0008`; mở lại nâng được |
 | 20 | Kho chỉ đọc | Không ghi mốc; `workspace_commit_seq` đọc được |
+| 21 | Một `Vault::write` ghi ba bảng dữ liệu qua nhiều lô (khuôn của lượt nhập); rồi một lượt chạy lại không đổi dữ liệu | Lượt đầu +1; lượt lặp giữ nguyên |
+| 22 | Closure chèn hai hàng `event_consumers` (hàng hai trùng khóa, `ABORT`, closure bắt lỗi), rồi sửa một Truyện | Mốc 42 → 43 (người duyệt kế hoạch #183) |
+| 23 | Giống ca 22 nhưng bước sau là `DELETE FROM` không `WHERE` một bảng dữ liệu | +1 (tối ưu cắt bảng không làm hụt mốc) |
 
 Ca 7 và 8 đến 9 dùng điểm ngắt và đồng hồ thử của P-A14; ca 19 dùng lỗi giả của bộ chạy hoặc điểm ngắt.
 
@@ -90,14 +93,14 @@ Bảng mới `workspace_marks` (một hàng cố định, `commit_seq INTEGER NO
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 20 ô; liệt kê mọi đường ghi Workspace hiện có và chỉ ra chúng đều qua `Vault::write` hoặc bộ chạy migration; nếu `hooks` không dựng được trên Windows thì dừng và hỏi)
+- [ ] Kế hoạch (phiếu Cơ chế N1: ca đỏ cho 23 ô; liệt kê mọi đường ghi Workspace hiện có và chỉ ra chúng đều qua `Vault::write` hoặc bộ chạy migration; nếu `hooks` không dựng được trên Windows thì dừng và hỏi)
 - [ ] Migration `0009` và ca 10, 11, 18, 19
 - [ ] Tăng trong `Vault::write`, bảng không tính: ca 1 đến 9, 12 đến 17, 20
 - [ ] Ghi Bàn giao (nêu hàm đọc `workspace_commit_seq`, bảng không tính, điều kiện P-A16 phải nối)
 
 ## Nghiệm thu
 
-- [ ] 20 ca có bộ thử, đỏ trước khi sửa
+- [ ] 23 ca có bộ thử, đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh (cả Windows)
 - [ ] Bàn giao nêu rõ P-A16 phải đổi thân `read_workspace_mark` và xóa nguồn tạm
 
