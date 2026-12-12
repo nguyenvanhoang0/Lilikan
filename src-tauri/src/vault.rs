@@ -20,6 +20,8 @@ use uuid::Uuid;
 
 use crate::state::{AppState, utc_now_ms};
 
+pub(crate) mod desktop;
+
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultStatusReq {
@@ -32,6 +34,73 @@ pub(crate) struct VaultStatusRes {
     folder_exists: bool,
     read_only: bool,
     last_backup_utc_ms: Option<i64>,
+}
+
+/// Lệnh đọc không có tham số.
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultLastGetReq {}
+
+/// Đường dẫn kho và tình trạng thư mục được kiểm lúc đọc.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+struct VaultLastTarget {
+    vault_folder: String,
+    folder_exists: bool,
+}
+
+impl VaultLastTarget {
+    fn inspect(vault_folder: String) -> Self {
+        let folder_exists = Path::new(&vault_folder).is_dir();
+        Self {
+            vault_folder,
+            folder_exists,
+        }
+    }
+}
+
+/// Hai nguồn đường dẫn cho màn Chưa mở kho (P-B22).
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultLastGetRes {
+    last_opened: Option<VaultLastTarget>,
+    last_attempt: Option<VaultLastTarget>,
+}
+
+/// Đọc sổ đăng ký và đích lượt mở mà không chạy phục hồi hoặc ghi sổ (MHT-05).
+/// Lần đầu trên máy có thể tạo thư mục dữ liệu và tệp khóa rỗng của sổ.
+#[tauri::command(async)]
+pub(crate) fn vault_last_get(
+    state: State<'_, AppState>,
+    req: VaultLastGetReq,
+) -> Result<VaultLastGetRes, AppError> {
+    let _ = req;
+    let last_opened = Registry::peek(state.data_directory())?.most_recent();
+    let last_attempt = last_attempt(&state)?;
+    Ok(VaultLastGetRes {
+        last_opened: last_opened.map(|entry| VaultLastTarget::inspect(entry.folder)),
+        last_attempt: last_attempt.map(VaultLastTarget::inspect),
+    })
+}
+
+fn last_attempt(state: &AppState) -> Result<Option<String>, AppError> {
+    Ok(state
+        .last_vault_attempt
+        .lock()
+        .map_err(|_| attempt_lock_error())?
+        .clone())
+}
+
+fn attempt_lock_error() -> AppError {
+    AppError::new("internal.bug").with_detail("Last vault attempt mutex poisoned")
+}
+
+fn record_attempt(state: &AppState, folder: &str) -> Result<(), AppError> {
+    *state
+        .last_vault_attempt
+        .lock()
+        .map_err(|_| attempt_lock_error())? = Some(folder.to_owned());
+    Ok(())
 }
 
 /// Yêu cầu mở kho qua IPC: như ca dùng lõi nhưng không có `workspace_directory`, adapter tự điền (B05-Q1).
@@ -106,6 +175,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         }
     };
     let key = registry_key(&folder)?;
+    record_attempt(state, &key)?;
     let mut registry = Registry::lock(data)?;
     if let Some(entry) = registry.find(&key) {
         // Nhả khóa sổ rồi mới lấy khóa của đúng kho đó.
@@ -167,6 +237,9 @@ fn open_entry(
     op_id: OpId,
     require_folder: bool,
 ) -> Result<VaultOpenRes, AppError> {
+    if require_folder {
+        record_attempt(state, &entry.folder)?;
+    }
     let workspace = data.join(VAULTS_DIRECTORY).join(&entry.workspace);
     let (vault, res) = open_workspace(&workspace, op_id)?;
     if require_folder && !res.status.folder_exists {
@@ -256,6 +329,14 @@ struct Registry {
 impl Registry {
     /// Lấy khóa sổ, đọc sổ rồi xử lý lượt dựng kho bị ngắt trước đó.
     fn lock(data: &Path) -> Result<Self, AppError> {
+        let mut registry = Self::peek(data)?;
+        registry.recover()?;
+        Ok(registry)
+    }
+
+    /// Đọc dưới khóa sổ mà không động tới các mục đang dựng hoặc thay tệp sổ.
+    /// Khởi tạo tệp khóa khi cần để đường đọc và đường ghi luôn khóa cùng một tệp.
+    fn peek(data: &Path) -> Result<Self, AppError> {
         fs::create_dir_all(data)?;
         let lock = OpenOptions::new()
             .read(true)
@@ -271,13 +352,11 @@ impl Registry {
             Err(error) if error.kind() == io::ErrorKind::NotFound => RegistryFile::default(),
             Err(error) => return Err(error.into()),
         };
-        let mut registry = Self {
+        Ok(Self {
             data: data.to_path_buf(),
             file,
             _lock: lock,
-        };
-        registry.recover()?;
-        Ok(registry)
+        })
     }
 
     fn find(&self, folder: &str) -> Option<RegistryEntry> {

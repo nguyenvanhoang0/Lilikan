@@ -9,11 +9,14 @@ for (const cancelFirst of [true, false]) {
       const observed = { openResults: [], shelfReads: 0, readyMarks: [] };
       window.startupVaultIpc = observed;
       window.isTauri = true;
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
         metadata: { currentWindow: { label: "main" } },
         transformCallback: () => 1,
         async invoke(command, args) {
           switch (command) {
+            case "plugin:event|unlisten":
+              return;
             case "plugin:event|listen":
               return 1;
             case "vault_open":
@@ -36,6 +39,10 @@ for (const cancelFirst of [true, false]) {
                   last_backup_utc_ms: null,
                 },
               };
+            case "vault_folder_pick":
+              return "/vault";
+            case "vault_last_get":
+              return { last_opened: null, last_attempt: null };
             case "ed_resume_get":
               return {
                 point: null,
@@ -62,14 +69,14 @@ for (const cancelFirst of [true, false]) {
     await page.goto("/");
     if (cancelFirst) {
       await expect(
-        page.getByRole("heading", { name: "Chưa mở kho" }),
+        page.getByRole("heading", { name: "Chưa mở kho nào" }),
       ).toBeVisible();
       expect(await page.evaluate(() => window.startupVaultIpc)).toEqual({
         openResults: ["cancelled"],
         shelfReads: 0,
         readyMarks: ["first_window"],
       });
-      await page.getByRole("button", { name: "Mở kho", exact: true }).click();
+      await page.getByRole("button", { name: "Mở kho…", exact: true }).click();
     }
 
     const library = page.getByRole("region", { name: "Thư viện" });

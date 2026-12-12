@@ -1,0 +1,417 @@
+import { expect, test } from "@playwright/test";
+
+const recent = "D:\\Viết\\Kho gần nhất";
+const attempted = "E:\\Đĩa viết\\Kho vừa chọn";
+const opened = (exists) => ({
+  status: "opened",
+  vault_status: {
+    folder_exists: exists,
+    folder_state: exists ? "ok" : "missing",
+  },
+});
+const cancelled = { status: "cancelled" };
+const folder = (vault_folder, folder_exists = true) => ({
+  vault_folder,
+  folder_exists,
+});
+const error = (code, retry) => ({ code, retry, detail: null, fields: null });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+
+async function start(
+  page,
+  results,
+  lastOpened = folder(recent),
+  lastAttempt = folder(attempted),
+  picked = null,
+  { holdPicker = false, revealRace = false, lookupError = null } = {},
+) {
+  await page.addInitScript(
+    ({
+      results,
+      lastOpened,
+      lastAttempt,
+      picked,
+      holdPicker,
+      revealRace,
+      lookupError,
+    }) => {
+      window.vaultRequests = [];
+      window.folderRequests = [];
+      let mostRecentAttempt = lastAttempt;
+      window.isTauri = true;
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" } },
+        transformCallback: () => 1,
+        async invoke(command, args) {
+          switch (command) {
+            case "plugin:event|unlisten":
+              return;
+            case "plugin:event|listen":
+              return 1;
+            case "vault_open": {
+              const index = window.vaultRequests.push(args.req) - 1;
+              if (
+                revealRace &&
+                args.req.vault_folder === lastAttempt.vault_folder
+              ) {
+                return new Promise((_, reject) => {
+                  window.rejectVaultRetry = () => reject(results[0]);
+                });
+              }
+              if (revealRace && args.req.vault_folder === picked) {
+                mostRecentAttempt = {
+                  vault_folder: picked,
+                  folder_exists: true,
+                };
+                return results[1];
+              }
+              const result = results[index];
+              if (!result) throw new Error("Unexpected vault open");
+              if (result.code) throw result;
+              return result;
+            }
+            case "vault_folder_pick":
+              window.folderRequests.push("pick");
+              if (holdPicker) {
+                return new Promise((resolve) => {
+                  window.finishVaultPicker = () => resolve(picked);
+                });
+              }
+              return picked;
+            case "vault_folder_show":
+              window.folderRequests.push(args.req);
+              return null;
+            case "vault_last_get":
+              if (lookupError !== null) throw lookupError;
+              return {
+                last_opened: lastOpened,
+                last_attempt: mostRecentAttempt,
+              };
+            case "cfg_diag_mark":
+              return { accepted: true };
+            case "ed_resume_get":
+              return { point: null };
+            case "lib_shelf_list":
+              return { stories: [], total_stories: 0 };
+            default:
+              throw new Error(`Unexpected IPC command: ${command}`);
+          }
+        },
+      };
+    },
+    {
+      results,
+      lastOpened,
+      lastAttempt,
+      picked,
+      holdPicker,
+      revealRace,
+      lookupError,
+    },
+  );
+  await page.goto("/");
+}
+
+test("B22 4a reopens the most recent directory with a new operation", async ({
+  page,
+}) => {
+  await start(page, [cancelled, opened(true)]);
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở kho nào" }),
+  ).toBeVisible();
+  await expect(page.getByText(recent, { exact: true })).toBeVisible();
+  await expect(button(page, "Mở kho…")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(button(page, "Tạo kho mới…")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Mở kho…")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Mở lại")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  const [startup, reopen] = await page.evaluate(() => window.vaultRequests);
+  expect(startup.vault_folder).toBeNull();
+  expect(reopen.vault_folder).toBe(recent);
+  expect(reopen.op_id).not.toBe(startup.op_id);
+});
+
+test("B22 4a hides the latest directory when it no longer exists", async ({
+  page,
+}) => {
+  await start(page, [cancelled], folder(recent, false));
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở kho nào" }),
+  ).toBeVisible();
+  await expect(button(page, "Mở lại")).toHaveCount(0);
+});
+
+test("B22 4b retries the picker target with the original operation", async ({
+  page,
+}) => {
+  await start(page, [error("vault.locked", true), opened(true)]);
+  await expect(
+    page.getByRole("heading", {
+      name: "Kho đang bị một chương trình khác giữ",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+  await expect(page.getByText(recent, { exact: true })).toHaveCount(0);
+  await expect(button(page, "Thử lại")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(button(page, "Mở kho khác…")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Thử lại")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  const [startup, retry] = await page.evaluate(() => window.vaultRequests);
+  expect(retry).toEqual({ op_id: startup.op_id, vault_folder: attempted });
+});
+
+test("B22 4b keeps the successful vault after a retry attempt during the picker", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("vault.locked", true), opened(true)],
+    folder(recent),
+    folder(attempted),
+    recent,
+    {
+      holdPicker: true,
+      revealRace: true,
+    },
+  );
+  await button(page, "Mở kho khác…").click();
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests))
+    .toEqual(["pick"]);
+  await button(page, "Thử lại").press("Enter");
+  await page.evaluate(() => window.finishVaultPicker());
+  const library = page.getByRole("heading", { name: "Thư viện", exact: true });
+  await expect(library).toBeVisible();
+  await page.evaluate(async () => {
+    window.rejectVaultRetry?.();
+    await new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
+  });
+  await expect(library).toBeVisible();
+  const [startup, selected, ...unexpected] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(unexpected).toEqual([]);
+  expect(selected.vault_folder).toBe(recent);
+  expect(selected.op_id).not.toBe(startup.op_id);
+});
+
+test("B22 4b cancelling the picker restores retry for its original target", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("vault.locked", true), opened(true)],
+    folder(recent),
+    folder(attempted),
+    null,
+    { holdPicker: true },
+  );
+  const picker = button(page, "Mở kho khác…");
+  const retry = button(page, "Thử lại");
+  await picker.click();
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests))
+    .toEqual(["pick"]);
+  await expect(retry).toBeDisabled();
+  await page.evaluate(() => window.finishVaultPicker());
+  await expect(picker).toBeFocused();
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  const [startup, next, ...unexpected] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(unexpected).toEqual([]);
+  expect(next).toEqual({ op_id: startup.op_id, vault_folder: attempted });
+});
+
+for (const [result, title, action] of [
+  [cancelled, "Chưa mở kho nào", "Mở kho…"],
+  [
+    error("vault.locked", true),
+    "Kho đang bị một chương trình khác giữ",
+    "Mở kho khác…",
+  ],
+  [opened(false), "Không thấy thư mục kho", "Để sau, vẫn viết"],
+]) {
+  test(`B22 reports a lookup failure while keeping ${title}`, async ({
+    page,
+  }) => {
+    await start(page, [result], folder(recent), folder(attempted), null, {
+      lookupError: error("io.permission", false),
+    });
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText(
+      "Chưa đọc được thông tin kho.",
+    );
+    await expect(button(page, action)).toBeEnabled();
+    if (result.code === "vault.locked") {
+      await expect(button(page, "Thử lại")).toBeDisabled();
+    }
+  });
+}
+
+for (const result of [error("vault.not_found", false), opened(false)]) {
+  test(`B22 4c identifies the attempted directory after ${result.code ?? result.status}`, async ({
+    page,
+  }) => {
+    await start(page, [result], folder(recent), folder(attempted, false));
+    await expect(
+      page.getByRole("heading", { name: "Không thấy thư mục kho" }),
+    ).toBeVisible();
+    await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+    await expect(page.getByText(recent, { exact: true })).toHaveCount(0);
+    if (result.status === "opened") {
+      await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("heading", { name: "Thư viện", exact: true }),
+      ).toBeVisible();
+    }
+  });
+}
+
+for (const [name, result] of [
+  ["empty", cancelled],
+  ["locked", error("vault.locked", true)],
+  ["missing", opened(false)],
+]) {
+  for (const width of [1000, 360]) {
+    test(`B22 A19 geometry for ${name} at ${width} px`, async ({
+      page,
+    }, info) => {
+      await page.setViewportSize({ width, height: 600 });
+      await start(
+        page,
+        [result],
+        folder(recent),
+        folder(attempted, name === "locked"),
+      );
+      const rail = page.getByRole("navigation");
+      const screen = page.getByRole("main");
+      const badge = screen.locator("[data-vault-badge]");
+      const actions = screen.locator("[data-vault-actions]");
+      await expect(badge).toBeVisible();
+      const [nav, content, mark, buttons] = await Promise.all(
+        [rail, screen, badge, actions].map((item) => item.boundingBox()),
+      );
+      expect(nav).toMatchObject({ x: 0, y: 36, width: 52 });
+      await expect(rail.getByRole("button")).toHaveCount(2);
+      const [settings, help] = await rail.getByRole("button").all();
+      await expect(settings).toHaveAccessibleName("Cài đặt");
+      await expect(help).toHaveAccessibleName("Trợ giúp");
+      const heading = await screen.getByRole("heading").boundingBox();
+      expect(heading.x).toBe(mark.x);
+      expect(heading.y).toBeGreaterThanOrEqual(mark.y + mark.height);
+      for (const item of await actions.getByRole("button").all()) {
+        expect((await item.boundingBox()).height).toBe(32);
+      }
+      expect(content.x).toBe(nav.x + nav.width);
+      expect(mark).toMatchObject({ x: content.x + 32, width: 40, height: 40 });
+      expect(buttons.x).toBe(mark.x);
+      expect(buttons.y).toBeGreaterThan(mark.y + mark.height);
+      expect(buttons.x + buttons.width).toBeLessThanOrEqual(width - 32);
+      expect(
+        await page.locator("body").evaluate((body) => body.scrollWidth),
+      ).toBe(width);
+      const path = info.outputPath(`vault-${name}-${width}.png`);
+      await page.screenshot({ path });
+      await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
+    });
+  }
+}
+
+test("B22 a long Vietnamese directory wraps in the narrow 4b screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 600 });
+  // MHT-07: đường dẫn dài, nhưng từng tên thư mục vẫn nằm trong cận của NTFS.
+  const names = Array.from({ length: 6 }, (_, index) =>
+    `${index + 1} - ${"Thư mục viết truyện ".repeat(10)}`.padEnd(207, "ấ"),
+  );
+  const longPath = `E:\\${names.join("\\")}`;
+  await start(
+    page,
+    [error("vault.locked", true)],
+    folder(recent),
+    folder(longPath),
+  );
+  const path = page.getByText(longPath, { exact: true });
+  await expect(path).toBeVisible();
+  await expect(button(page, "Thử lại")).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  for (const label of ["Cài đặt", "Trợ giúp"]) {
+    await expect(button(page, label)).toBeInViewport({ ratio: 1 });
+  }
+  const rect = await path.boundingBox();
+  expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
+  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
+    360,
+  );
+});
+
+for (const [label, first] of [
+  ["Tạo kho mới…", cancelled],
+  ["Mở kho…", cancelled],
+  ["Mở kho khác…", error("vault.locked", true)],
+]) {
+  test(`B22 ${label} picks a directory before the next vault open`, async ({
+    page,
+  }) => {
+    await start(
+      page,
+      [first, opened(true)],
+      folder(recent),
+      folder(attempted),
+      attempted,
+    );
+    await button(page, label).click();
+    await expect(
+      page.getByRole("heading", { name: "Thư viện", exact: true }),
+    ).toBeVisible();
+    const [startup, selected] = await page.evaluate(() => window.vaultRequests);
+    expect(selected.vault_folder).toBe(attempted);
+    expect(selected.op_id).not.toBe(startup.op_id);
+    expect(await page.evaluate(() => window.folderRequests)).toEqual(["pick"]);
+  });
+}
+
+for (const [result, parent, label] of [
+  [error("vault.locked", true), false, "Mở thư mục kho"],
+  [opened(false), true, "Mở thư mục cha"],
+  [error("vault.not_found", false), true, "Mở thư mục cha"],
+]) {
+  test(`B22 ${result.code ?? result.status} opens an Explorer directory for the attempted vault`, async ({
+    page,
+  }) => {
+    await start(page, [result], folder(recent), folder(attempted));
+    const primary = result.status === "opened" ? "Để sau, vẫn viết" : "Thử lại";
+    if (result.code !== "vault.not_found") {
+      await expect(button(page, primary)).toBeFocused();
+      await page.keyboard.press("Tab");
+    }
+    await expect(button(page, label)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() => page.evaluate(() => window.folderRequests))
+      .toEqual([{ vault_folder: attempted, parent }]);
+  });
+}
