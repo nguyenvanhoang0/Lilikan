@@ -79,7 +79,7 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở vùng tạm. Bảng 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
 - [ ] Kê khai và bộ ghi lô (ca 4–7)
 - [ ] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
 - [ ] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
@@ -98,4 +98,13 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu, thêm 1/1 mục Rust. Đọc thêm Mục tiêu đến Bàn giao của P-A15 để đối chiếu phạm vi và 14 ca, mẫu PR và khung Bàn giao trong `phieu-viec.md` để ghi trạng thái phiên, các mục liên quan trong `SO_HUU.toml` và bốn danh mục để tra quyền sửa, tham số, mã và lệnh. Đối chiếu đường đọc ảnh, ca khóa liên tiến trình P-A09 và các quyết định liên quan ở PR #151, #160, #161 và #165.
+- **Đã xong** Nhận phiếu ở commit `437d7c5`. Kế hoạch 9 bất biến và 14 ca nằm trong bình luận PR nháp.
+- **Kiểm** Bước `bat-dau` đạt trên `main` tại `2d31642`. Bộ kiểm cấu trúc phiếu và `git diff --check` đạt. Ca Rust và bộ kiểm đầy đủ dành cho phiên triển khai.
+- **Còn mở** Chờ “Xác nhận kế hoạch”. P-D03 đang duyệt; dùng mẫu đã gộp khi triển khai.
+- **Tiêu hao** 1 phiên. Phiên này không có số đo hạn mức 5 giờ trước và sau, hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+1. Manifest giữ cả `module_codecs` và `files[].codec` hay suy codec của lô từ ánh xạ thư mục? P-A15 sẽ bám mẫu P-D03 đã gộp.
+2. Với ca chưa có đường chạy trên `main`, đề nghị ghép các API hiện có trong bộ thử, đo đầu ra hoặc điểm I/O thực để ghi ca đỏ trước khi sửa. Biên khóa của ca 12 là hồi quy P-A09.
