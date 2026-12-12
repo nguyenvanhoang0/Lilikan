@@ -26,7 +26,7 @@ Truy vấn tìm theo đúng các ca Unicode của đặc tả N3: chữ Việt N
 
 1. **NFC và NFD tìm ra nhau.** Truy vấn và đoạn lập chỉ mục được chuẩn hóa NFC trên khóa có dấu; văn bản gốc giữ nguyên byte để hiện đoạn trích. Ví dụ: đoạn lưu `ấ` NFD, truy vấn `ấ` NFC → khớp; đoạn trích hiện NFD đúng như đã lưu.
 2. **Có dấu ưu tiên.** Tìm không dấu vẫn ưu tiên kết quả khớp dấu (đã có từ P-C04). Ví dụ: truy vấn `duong` xếp `đường` sau `duong` nếu cùng điểm khác.
-3. **Vị trí kết quả đổi về đoạn gốc đúng.** Offset trả cho giao diện theo đơn vị UTF-16 của đoạn gốc; đoạn trích không cắt giữa cặp thay thế, chuỗi ZWJ hay dấu chồng. Ví dụ: đoạn `👩‍💻X`, khớp `X` → offset UTF-16 4; trích không tách `👩‍💻`.
+3. **Vị trí kết quả đổi về đoạn gốc đúng.** Offset trả cho giao diện theo đơn vị UTF-16 của đoạn gốc; đoạn trích không cắt giữa cặp thay thế, chuỗi ZWJ hay dấu chồng. Ví dụ: đoạn `👩‍💻X`, khớp `X` → offset UTF-16 5 (hai đơn vị cho 👩, một cho ZWJ, hai cho 💻); trích không tách `👩‍💻`.
 4. **Cụm vắt qua ranh giới đoạn.** Cụm hai từ nằm ở cuối đoạn trước và đầu đoạn sau **không** khớp (đoạn là đơn vị tìm). Ví dụ: `Ren` cuối đoạn 1, `Nam` đầu đoạn 2, truy vấn `"Ren Nam"` → không kết quả; mỗi từ riêng vẫn tìm được.
 5. **Phạm vi theo vị trí hiện hành.** Sau khi dời Doc từ Truyện A sang B (hoặc ra ngoài), kết quả theo phạm vi B, không còn ở A (cập nhật cả phạm vi đi và đến, 17 §6.2). Ví dụ: tìm trong A sau dời → 0 kết quả; tìm trong B → có.
 6. **Đang soạn IME không vào chỉ mục.** Chỉ mục lấy bản đã chốt đã lưu; chuỗi đang tổ hợp chưa tới lượt lưu không có trong kết quả (17 §6.8, cột đang soạn IME). Ví dụ: đang gõ `t`+`o`+`a` chưa chốt, kho lưu `to` → tìm `toa` không ra, tìm `to` ra.
