@@ -1,5 +1,165 @@
 //! Ánh xạ lỗi và ngân sách thử lại của thao tác tệp bộ tệp.
 
+#![allow(dead_code, reason = "P-A16, P-A17 và P-A18 sẽ nối điểm gọi")]
+
+use std::{io, sync::LazyLock, thread, time::Duration};
+
+use serde::Deserialize;
+use serde_json::json;
+
+use crate::common::{
+    clock::Clock,
+    error::{AppError, FieldError},
+};
+
+#[derive(Clone, Copy)]
+enum FileError {
+    Permission,
+    DiskFull,
+    SharingViolation,
+    PathRejected,
+    TargetLost,
+    Unclassified,
+}
+
+impl FileError {
+    fn from_io(error: &io::Error, win32: bool) -> Self {
+        // Mã Win32 và errno có thể cùng số nhưng khác nghĩa, kể cả khi tiêm lỗi trên Linux.
+        if let (true, Some(code)) = (win32, error.raw_os_error()) {
+            return match code {
+                5 | 19 => Self::Permission,
+                39 | 112 => Self::DiskFull,
+                32 | 33 => Self::SharingViolation,
+                111 | 123 | 161 | 206 => Self::PathRejected,
+                2 | 3 | 21 | 53 | 64 | 67 | 1167 => Self::TargetLost,
+                _ => Self::Unclassified,
+            };
+        }
+
+        match error.kind() {
+            io::ErrorKind::PermissionDenied => Self::Permission,
+            io::ErrorKind::StorageFull => Self::DiskFull,
+            _ => Self::Unclassified,
+        }
+    }
+
+    fn into_app_error(self) -> AppError {
+        let (code, reason) = match self {
+            Self::Permission => return AppError::new("io.permission"),
+            Self::DiskFull => return AppError::new("io.disk_full"),
+            Self::SharingViolation => ("op.timeout", "share_violation"),
+            Self::PathRejected => ("input.invalid", "path_rejected"),
+            Self::TargetLost => ("io.unreadable", "target_lost"),
+            Self::Unclassified => ("io.unreadable", "unclassified"),
+        };
+        let mut error = AppError::new(code).with_detail(json!({ "reason": reason }).to_string());
+        if matches!(self, Self::PathRejected) {
+            error.fields = Some(vec![FieldError {
+                field: "destination".into(),
+                reason_key: reason.into(),
+            }]);
+        }
+        error
+    }
+}
+
+#[derive(Clone, Copy)]
+struct RetryPolicy {
+    retries: usize,
+    initial_delay: Duration,
+    time_limit: Duration,
+}
+
+impl RetryPolicy {
+    fn catalog() -> Result<Self, AppError> {
+        #[derive(Deserialize)]
+        struct Defaults {
+            goi: PackageDefaults,
+        }
+
+        #[derive(Deserialize)]
+        struct PackageDefaults {
+            #[serde(rename = "thu_lai_khoa_chia_se_so_lan")]
+            retries: Parameter<usize>,
+            #[serde(rename = "thu_lai_khoa_chia_se_cach")]
+            initial_delay_ms: Parameter<u64>,
+            #[serde(rename = "thu_lai_khoa_chia_se_tran")]
+            time_limit_ms: Parameter<u64>,
+        }
+
+        #[derive(Deserialize)]
+        struct Parameter<T> {
+            #[serde(rename = "gia_tri")]
+            value: T,
+        }
+
+        static POLICY: LazyLock<Result<RetryPolicy, AppError>> = LazyLock::new(|| {
+            let defaults: Defaults = toml::from_str(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
+            )))
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            Ok(RetryPolicy {
+                retries: defaults.goi.retries.value,
+                initial_delay: Duration::from_millis(defaults.goi.initial_delay_ms.value),
+                time_limit: Duration::from_millis(defaults.goi.time_limit_ms.value),
+            })
+        });
+        POLICY.clone()
+    }
+}
+
+/// Bọc một thao tác tệp bộ tệp có thể gọi lại an toàn khi gặp khóa chia sẻ.
+/// Trả lỗi theo danh mục. Khóa kéo dài đến trần lượt hoặc thời gian trả `op.timeout`.
+/// Bên gọi giữ bản đã công bố và chỉ xác nhận thay đổi trạng thái sau khi thao tác thành công.
+pub(super) fn with_file_retry<T>(
+    clock: &dyn Clock,
+    operation: impl FnMut() -> io::Result<T>,
+) -> Result<T, AppError> {
+    retry_file_operation(
+        clock,
+        thread::sleep,
+        RetryPolicy::catalog()?,
+        cfg!(windows),
+        operation,
+    )
+}
+
+fn retry_file_operation<T>(
+    clock: &dyn Clock,
+    mut wait: impl FnMut(Duration),
+    policy: RetryPolicy,
+    win32: bool,
+    mut operation: impl FnMut() -> io::Result<T>,
+) -> Result<T, AppError> {
+    let started = clock.monotonic_elapsed();
+    let elapsed = || clock.monotonic_elapsed().saturating_sub(started);
+    let mut retries_left = policy.retries;
+    let mut delay = policy.initial_delay;
+
+    loop {
+        let failure = match operation() {
+            Ok(value) => return Ok(value),
+            Err(error) => FileError::from_io(&error, win32),
+        };
+        let remaining = policy.time_limit.saturating_sub(elapsed());
+        if !matches!(failure, FileError::SharingViolation)
+            || retries_left == 0
+            || remaining.is_zero()
+        {
+            return Err(failure.into_app_error());
+        }
+
+        wait(delay.min(remaining));
+        // Cắt lần chờ cuối và không bắt đầu lượt I/O mới tại đúng trần.
+        if elapsed() >= policy.time_limit {
+            return Err(failure.into_app_error());
+        }
+        delay = delay.saturating_mul(2);
+        retries_left -= 1;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::{
@@ -14,6 +174,7 @@ mod tests {
     use serde_json::{Value, json};
     use uuid::Uuid;
 
+    use super::{RetryPolicy, retry_file_operation};
     use crate::common::{
         clock::{Clock, TestClock},
         error::AppError,
@@ -23,35 +184,6 @@ mod tests {
     const RENAME: &str = "package.rename_tmp";
     const OPEN: &str = "package.open_destination";
     const WRITE: &str = "package.write_tmp";
-
-    // Chuyển tiếp qua đường hiện hành để kiểm ca đỏ trước khi viết cơ chế.
-    #[derive(Clone, Copy)]
-    struct RetryPolicy {
-        retries: usize,
-        initial_delay: Duration,
-        time_limit: Duration,
-    }
-
-    impl RetryPolicy {
-        fn catalog() -> Result<Self, AppError> {
-            Ok(Self {
-                retries: 5,
-                initial_delay: Duration::from_millis(100),
-                time_limit: Duration::from_millis(3000),
-            })
-        }
-    }
-
-    fn retry_file_operation<T>(
-        _clock: &dyn Clock,
-        _wait: impl FnMut(Duration),
-        policy: RetryPolicy,
-        _win32: bool,
-        mut operation: impl FnMut() -> io::Result<T>,
-    ) -> Result<T, AppError> {
-        let _ = (policy.retries, policy.initial_delay, policy.time_limit);
-        operation().map_err(AppError::from)
-    }
 
     struct TempDir(PathBuf);
 
