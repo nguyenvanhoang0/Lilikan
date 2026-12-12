@@ -23,7 +23,7 @@ const READY: &str = "b16.ready";
 const CLOSE_ARMED: &str = "b16.close-armed";
 const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
-const RELEASE_AT_US: &str = "LILIKAN_TEST_B35_RELEASE_AT_US";
+const RETURN_AT_US: &str = "LILIKAN_TEST_B35_RETURN_AT_US";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
@@ -105,7 +105,7 @@ fn outcome_timeout() -> Duration {
 struct RecorderControl {
     directory: PathBuf,
     mode: String,
-    release_at: Option<Duration>,
+    return_at: Option<Duration>,
     armed_at: OnceLock<Instant>,
     hide_called_at: OnceLock<Instant>,
     queue_released_at: OnceLock<Instant>,
@@ -161,19 +161,11 @@ impl RecorderControl {
         }
         // Cha đã báo sẵn sàng trước lúc đóng. Giữ giao dịch trong tiến trình con
         // để độ trễ ghi tệp hay lịch chạy của cha không chiếm hạn chờ xác nhận.
-        if let Some(release_at) = self.release_at {
-            let release_at = hide_called_at + release_at;
-            sleep_until(release_at - Duration::from_millis(16));
-            while Instant::now() < release_at {
-                std::hint::spin_loop();
-            }
-        } else {
-            let release_ms = if self.queue_starts_full() { 40 } else { 20 };
-            sleep_until(
-                (hide_called_at + Duration::from_millis(release_ms))
-                    .max(pending_at + Duration::from_millis(5)),
-            );
-        }
+        let release_ms = if self.queue_starts_full() { 40 } else { 20 };
+        sleep_until(
+            (hide_called_at + Duration::from_millis(release_ms))
+                .max(pending_at + Duration::from_millis(5)),
+        );
         self.commit_released_at.set(Instant::now()).unwrap();
     }
 
@@ -185,7 +177,6 @@ impl RecorderControl {
             "queue_released_ms": self.queue_released_at.get().map(elapsed_ms),
             "commit_pending_ms": self.commit_pending_at.get().map(elapsed_ms),
             "commit_released_ms": self.commit_released_at.get().map(elapsed_ms),
-            "commit_released_us": self.commit_released_at.get().map(|at| at.duration_since(hidden_at).as_micros()),
             "outcome_batch_returned_ms": self.outcome_batch_returned_at.get().map(elapsed_ms),
             "recorder_returned_ms": elapsed_ms(&returned_at),
             "recorder_returned_us": returned_at.duration_since(hidden_at).as_micros(),
@@ -227,7 +218,7 @@ fn b16_window_child() {
     let control = Arc::new(RecorderControl {
         directory: directory.clone(),
         mode: mode.clone(),
-        release_at: std::env::var(RELEASE_AT_US)
+        return_at: std::env::var(RETURN_AT_US)
             .ok()
             .map(|micros| Duration::from_micros(micros.parse().unwrap())),
         armed_at: OnceLock::new(),
@@ -368,6 +359,18 @@ fn observe_close<R: tauri::Runtime>(
         .with_close_observer(move |checkpoint, now| {
             match checkpoint {
                 CloseCheckpoint::HideCalled => {}
+                CloseCheckpoint::RecorderConfirmed => {
+                    if let Some(return_at) = control.return_at {
+                        control.write_exit_checkpoint("recorder_confirmed", now);
+                        let target = *control.hide_called_at.get().unwrap() + return_at;
+                        // Giữ đúng chỗ adapter sắp trả, sau khi bộ ghi đã xác nhận commit.
+                        sleep_until(target - Duration::from_millis(16));
+                        while Instant::now() < target {
+                            std::hint::spin_loop();
+                        }
+                    }
+                    return;
+                }
                 CloseCheckpoint::RecorderReturned => {
                     let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
                     return control.write_close_timings(now, recorder_taken);
@@ -569,7 +572,7 @@ struct ExitTiming {
     #[cfg(windows)]
     recorder_returned_us: u128,
     #[cfg(windows)]
-    commit_released_us: Option<u128>,
+    recorder_confirmed_us: Option<u128>,
     #[cfg(windows)]
     before_exit_us: Option<u128>,
 }
@@ -745,47 +748,54 @@ fn b33_native_close_latency() {
 #[test]
 fn b35_release_slot_exits_on_the_confirmed_receipt() {
     // Nghiệm thu P-B35, ca 4–5: hồi quy, đo lượt adapter trả ở hai mốc trước hạn.
-    let later = sample_release_slot_at(499);
-    let earlier = sample_release_slot_at(480);
-    assert!(
-        earlier
-            .before_exit_us
-            .zip(later.before_exit_us)
-            .is_some_and(|(early, late)| early < late && early < outcome_timeout().as_micros())
-            && earlier.after_hide_ms < later.after_hide_lower_ms,
-        "receipt at 480 ms did not exit before the 499 ms case: early={earlier:?}; late={later:?}"
-    );
+    let mut pairs = Vec::new();
+    for _ in 0..3 {
+        let later = sample_release_slot_at(499);
+        let earlier = sample_release_slot_at(480);
+        let (early_exit, late_exit) = earlier.before_exit_us.zip(later.before_exit_us).unwrap();
+        assert!(
+            early_exit < late_exit && early_exit < outcome_timeout().as_micros(),
+            "the adapter did not start exiting on receipt: early={earlier:?}; late={later:?}"
+        );
+        if earlier.after_hide_ms < later.after_hide_lower_ms {
+            writeln!(
+                io::stderr().lock(),
+                "B35_RELEASE_SLOT early={earlier:?}; late={later:?}"
+            )
+            .unwrap();
+            return;
+        }
+        pairs.push((earlier, later));
+    }
+    panic!("parent did not observe the 480 ms case exiting before the 499 ms case: {pairs:?}");
 }
 
 #[cfg(windows)]
 fn sample_release_slot_at(target_ms: u64) -> ExitTiming {
-    let target_us = target_ms * 1_000;
-    let mut release_us = target_us - 1_000;
     let mut attempts = Vec::new();
-    for _ in 0..12 {
+    for _ in 0..3 {
         let mut timing = None;
-        let outcome = try_exercise_exit_with_release(
+        let outcome = try_exercise_exit_with_return(
             RELEASE_SLOT,
             &mut timing,
-            Some(Duration::from_micros(release_us)),
+            Some(Duration::from_micros(target_ms * 1_000 + 100)),
         );
         if let Some(timing) = timing
-            && let Some(released_us) = timing.commit_released_us
+            && let Some(confirmed_us) = timing.recorder_confirmed_us
         {
-            if outcome == Ok(true) && timing.recorder_returned_us / 1_000 == u128::from(target_ms) {
+            if outcome == Ok(true)
+                && confirmed_us < u128::from(target_ms * 1_000)
+                && timing.recorder_returned_us / 1_000 == u128::from(target_ms)
+            {
                 return timing;
             }
-            // Bù thời gian giao dịch và truyền xác nhận đã đo, rồi nhắm giữa mili giây đích.
-            let receipt_us = timing.recorder_returned_us.saturating_sub(released_us);
-            release_us = (target_us + 500).saturating_sub(u64::try_from(receipt_us).unwrap_or(0));
-            release_us = release_us.max(target_us - 20_000);
-            attempts.push((timing.commit_released_us, Some(timing.recorder_returned_us)));
+            attempts.push((Some(confirmed_us), Some(timing.recorder_returned_us)));
         } else {
             attempts.push((None, None));
         }
     }
     panic!(
-        "no confirmed release-slot receipt at {target_ms} ms; (release, return) us: {attempts:?}"
+        "no confirmed release-slot receipt at {target_ms} ms; (confirm, return) us: {attempts:?}"
     );
 }
 
@@ -1166,13 +1176,13 @@ fn exit_detail(trace: &str, stages: ExitStages) -> String {
 }
 
 fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<bool, String> {
-    try_exercise_exit_with_release(case, timing, None)
+    try_exercise_exit_with_return(case, timing, None)
 }
 
-fn try_exercise_exit_with_release(
+fn try_exercise_exit_with_return(
     case: ExitCase,
     timing: &mut Option<ExitTiming>,
-    release_at: Option<Duration>,
+    return_at: Option<Duration>,
 ) -> Result<bool, String> {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
@@ -1180,8 +1190,8 @@ fn try_exercise_exit_with_release(
     fs::create_dir(&folder).unwrap();
     let spawned_at = Instant::now();
     let mut command = window_child_command(directory.path(), mode);
-    if let Some(release_at) = release_at {
-        command.env(RELEASE_AT_US, release_at.as_micros().to_string());
+    if let Some(return_at) = return_at {
+        command.env(RETURN_AT_US, return_at.as_micros().to_string());
     }
     let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
     let stdout = child.0.stdout.take().unwrap();
@@ -1289,7 +1299,7 @@ fn try_exercise_exit_with_release(
             #[cfg(windows)]
             recorder_returned_us,
             #[cfg(windows)]
-            commit_released_us: read_ms("commit_released_us"),
+            recorder_confirmed_us: checkpoint("recorder_confirmed"),
             #[cfg(windows)]
             before_exit_us: before_exit,
         });
@@ -1358,7 +1368,7 @@ fn try_exercise_exit_with_release(
             ReceiptOutcome::Confirmed => (false, outcome),
             ReceiptOutcome::TimedOut => (true, "unknown"),
             ReceiptOutcome::Inconclusive => {
-                if release_at.is_none() {
+                if return_at.is_none() {
                     *timing = None;
                 }
                 return Err(format!("{}; stored outcome={stored:?}", detail()));

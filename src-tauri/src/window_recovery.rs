@@ -49,6 +49,7 @@ const CLOSE_FINISHED: &str = "lilikan://close-finished";
 #[cfg(test)]
 pub(crate) enum CloseCheckpoint {
     HideCalled,
+    RecorderConfirmed,
     RecorderReturned,
     DestroyEntered,
     DestroyReturned,
@@ -439,7 +440,16 @@ fn exit_after_incident<R: Runtime>(
         observe(CloseCheckpoint::HideCalled, hidden_at);
     }
     thread::spawn(move || {
-        app.state::<AppState>().finish_incident(outcome, deadline);
+        app.state::<AppState>().finish_incident(
+            outcome,
+            deadline,
+            #[cfg(test)]
+            |confirmed| {
+                if confirmed && let Some(observe) = &app.state::<WindowRecovery>().observe_close {
+                    observe(CloseCheckpoint::RecorderConfirmed, Instant::now());
+                }
+            },
+        );
         #[cfg(test)]
         if let Some(observe) = &app.state::<WindowRecovery>().observe_close {
             observe(CloseCheckpoint::RecorderReturned, Instant::now());
