@@ -18,8 +18,12 @@ pub(super) fn has_library_scope(conn: &Connection) -> Result<bool, AppError> {
     )?)
 }
 
-pub(super) fn ensure_library_scope(tx: &Transaction<'_>, now: UtcMs) -> Result<(), AppError> {
-    // Kho vừa dựng chưa có phạm vi để N6 đọc bộ mặc định Thư viện.
+/// Cấp phạm vi và ngữ cảnh gốc cho kho trong giao dịch của bên gọi.
+pub(in crate::foundation) fn ensure_library_scope(
+    tx: &Transaction<'_>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    // Kho cũ có thể chưa có phạm vi để N6 đọc bộ mặc định Thư viện.
     if !has_library_scope(tx)? {
         let library_id = LibraryId::new();
         create_object(tx, library_id.0, "library", None, now)?;

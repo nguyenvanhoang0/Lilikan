@@ -13,7 +13,10 @@ mod storage;
 
 use crate::{
     common::{UtcMs, error::AppError},
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::n1_vault::{
+        package::with_content_cleanup,
+        storage::{DbFile, Vault},
+    },
 };
 use storage::{read_revisions, read_sessions, release_restore_source_pins};
 
@@ -69,7 +72,11 @@ pub fn prune_history(vault: &Vault, now: UtcMs) -> Result<HistoryCleanup, AppErr
         })
         .as_ref()
         .map_err(Clone::clone)?;
-    vault.write(DbFile::Workspace, |tx| prune(tx, now, &defaults.history))
+    with_content_cleanup(vault, |can_delete_blob| {
+        vault.write(DbFile::Workspace, |tx| {
+            prune_transaction(tx, now, &defaults.history, can_delete_blob)
+        })
+    })
 }
 
 type HistoryKey = ([u8; 16], [u8; 16], [u8; 16]);
@@ -251,10 +258,11 @@ fn apply_budget(
     Ok(used)
 }
 
-fn prune(
+fn prune_transaction(
     tx: &Transaction<'_>,
     now: UtcMs,
     policy: &RetentionPolicy,
+    can_delete_blob: &dyn Fn(&str) -> bool,
 ) -> Result<HistoryCleanup, AppError> {
     release_restore_source_pins(tx)?;
     let revisions = read_revisions(tx)?;
@@ -290,22 +298,46 @@ fn prune(
     {
         revisions_deleted += delete_revision.execute([revision.id.as_bytes()])?;
     }
-    tx.execute(
-        "DELETE FROM content_assets WHERE NOT EXISTS
-             (SELECT 1 FROM doc_revisions r WHERE r.content_key = content_assets.content_key)",
-        [],
-    )?;
-    let blobs_deleted = tx.execute(
-        "DELETE FROM content_blobs WHERE NOT EXISTS
-             (SELECT 1 FROM doc_revisions r WHERE r.content_key = content_blobs.content_key)",
-        [],
-    )?;
+    let blobs_deleted = delete_unheld_blobs(tx, can_delete_blob)?;
     Ok(HistoryCleanup {
         revisions_deleted,
         checkpoints_deleted,
         blobs_deleted,
         automatic_bytes,
     })
+}
+
+fn delete_unheld_blobs(
+    tx: &Transaction<'_>,
+    can_delete_blob: &dyn Fn(&str) -> bool,
+) -> Result<usize, AppError> {
+    let mut orphaned = tx.prepare_cached(
+        "SELECT content_key FROM content_blobs AS b WHERE NOT EXISTS
+             (SELECT 1 FROM doc_revisions r WHERE r.content_key = b.content_key)",
+    )?;
+    let candidates = orphaned
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut delete_assets =
+        tx.prepare_cached("DELETE FROM content_assets WHERE content_key = ?1")?;
+    let mut delete_blob = tx.prepare_cached("DELETE FROM content_blobs WHERE content_key = ?1")?;
+    let mut deleted = 0;
+    // Liên kết ảnh sống cùng blob được giữ, kể cả khi revision cuối đã bị dọn.
+    for key in candidates.iter().filter(|key| can_delete_blob(key)) {
+        delete_assets.execute([key])?;
+        deleted += delete_blob.execute([key])?;
+    }
+    Ok(deleted)
+}
+
+// Ca kiểm chính sách chạy trực tiếp trong giao dịch thử với mọi blob mồ côi đủ điều kiện dọn.
+#[cfg(test)]
+fn prune(
+    tx: &Transaction<'_>,
+    now: UtcMs,
+    policy: &RetentionPolicy,
+) -> Result<HistoryCleanup, AppError> {
+    prune_transaction(tx, now, policy, &|_| true)
 }
 
 #[cfg(test)]

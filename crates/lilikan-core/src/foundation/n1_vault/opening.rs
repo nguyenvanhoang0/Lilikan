@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
+use super::super::n2_library::ensure_library_scope;
 use super::storage::{DbFile, Vault};
 use crate::common::{
     UtcMs,
@@ -197,6 +198,7 @@ fn initialize_info(vault: &Vault, folder: Option<&str>) -> Result<(), AppError> 
             {
                 return Err(AppError::new("conflict.state").with_detail("Vault folder is already assigned"));
             }
+            ensure_library_scope(tx, vault.utc_now_ms()?)?;
             return Ok(None);
         }
 
@@ -207,13 +209,15 @@ fn initialize_info(vault: &Vault, folder: Option<&str>) -> Result<(), AppError> 
             AppError::new("io.unreadable").with_detail("Vault folder is not valid UTF-8")
         })?;
         let format_version: i32 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        let now = vault.utc_now_ms()?;
         tx.execute(
             "INSERT INTO vault_info
                 (singleton, vault_id, format_version, vault_folder, created_utc_ms, created_app_version)
              VALUES (1, ?1, ?2, ?3, ?4, ?5)
              ON CONFLICT(singleton) DO UPDATE SET vault_folder = excluded.vault_folder",
-            params![Uuid::new_v4().as_bytes(), format_version, stored_path, vault.utc_now_ms()?, env!("CARGO_PKG_VERSION")],
+            params![Uuid::new_v4().as_bytes(), format_version, stored_path, now, env!("CARGO_PKG_VERSION")],
         )?;
+        ensure_library_scope(tx, now)?;
         Ok(Some(canonical))
     })?;
     if let Some(canonical) = initial_folder {

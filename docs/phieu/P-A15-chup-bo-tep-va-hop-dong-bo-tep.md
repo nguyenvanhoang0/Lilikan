@@ -1,6 +1,6 @@
 # P-A15 · Chụp bộ tệp và hợp đồng bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A16, P-A17, P-A18, P-D03 (cùng chốt ví dụ round-trip), P-B24
 
 ## Mục lục đọc
@@ -85,17 +85,17 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở vùng tạm. Bảng 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
-- [ ] Kê khai và bộ ghi lô (ca 4–7)
-- [ ] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
-- [ ] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
-- [ ] Ghi Bàn giao (chữ ký API công khai)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
+- [x] Kê khai và bộ ghi lô (ca 4–7)
+- [x] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
+- [x] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
+- [x] Ghi Bàn giao (chữ ký API công khai)
 
 ## Nghiệm thu
 
-- [ ] 14 ca của Bảng ca đều có bộ thử, chạy đỏ trước khi sửa
-- [ ] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
-- [ ] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
+- [x] 14 ca của Bảng ca đều có bộ thử, chạy đỏ trước khi sửa
+- [x] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
+- [x] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -104,4 +104,13 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục sửa góp ý + 7/7 mục phiếu, 5/5 mục tiếp tục ở phiên triển khai. Đọc thêm quyết định TL trên #171, phạm vi đã gộp ở #176, phần mở kho N1/N2 và dọn lịch sử A08 để kiểm giao dịch và quyền ghi.
+- **Đã xong** Chụp và kiểm gói v2. Toàn Thư viện mang `vault_id` cùng các bản ghi `object`, `archive_op`, `archive_op_item` cần cho phục hồi. Bộ đọc đối chiếu hai khai báo codec và tập blob với revision.
+- **API** `capture_package(&Vault, &CaptureRequest, &CodecRegistry, impl FnMut() -> bool)`, `open_package(&Path, &CodecRegistry)`, `CodecRegistry::register`, `with_unheld_asset` và `with_content_cleanup` ở `n1_vault::package`. `CaptureRequest.history` chọn `HistoryPolicy::{Automatic, Full}`.
+- **Kiểm** Hai ca B3/B5 chạy đỏ trước sửa với `cargo test --locked -p lilikan-core --lib n1_vault::package::tests::review -- --ignored`. Sau khi bật lại cả hai, Rust lõi đạt 388 ca. Ca dọn thật giữ blob và liên kết ảnh tới khi chụp xong rồi dọn được ở lượt sau. Ca mở kho kiểm ID bền, kho cũ, chỉ đọc và hoàn tác. Hai thứ tự commit 41–42, fmt, Clippy lõi, DDL, hợp đồng, D03, bộ kiểm tools và pnpm đạt.
+- **Còn mở** `read_workspace_mark(tx)` dùng dấu sự kiện tạm trong giao dịch chụp. Dọn lịch sử và các lượt ghi không phát sự kiện có thể đổi dữ liệu mà dấu này giữ nguyên. P-A22 thay nguồn bằng mốc Workspace bền trước khi P-A16 dùng mốc xác nhận độ phủ. Việc dùng chung quy tắc đường dẫn ảnh thuộc phiếu dọn TL.
+- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Không có trong phạm vi P-A15.
