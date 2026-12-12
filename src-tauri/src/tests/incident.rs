@@ -26,6 +26,7 @@ const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
+const EXIT_CHECKPOINT: &str = "b35.exit-checkpoint ";
 const RECORDER_TAKEN: &str = "b16.recorder-taken";
 const LATE_SLOT_MS: u64 = 250;
 
@@ -171,9 +172,20 @@ impl RecorderControl {
             "commit_released_ms": self.commit_released_at.get().map(elapsed_ms),
             "outcome_batch_returned_ms": self.outcome_batch_returned_at.get().map(elapsed_ms),
             "recorder_returned_ms": elapsed_ms(&returned_at),
+            "recorder_returned_us": returned_at.duration_since(hidden_at).as_micros(),
             "recorder_taken": recorder_taken,
         });
         writeln!(io::stdout().lock(), "{CLOSE_TIMINGS}{timings}").unwrap();
+    }
+
+    fn write_exit_checkpoint(&self, name: &str, at: Instant) {
+        let elapsed = at.duration_since(*self.hide_called_at.get().unwrap());
+        writeln!(
+            io::stdout().lock(),
+            "{EXIT_CHECKPOINT}{name} {}",
+            elapsed.as_micros()
+        )
+        .unwrap();
     }
 }
 
@@ -297,10 +309,21 @@ fn b16_window_child() {
     let recovery = WindowRecovery::from_defaults()
         .unwrap()
         .with_close_observer(move |checkpoint, now| {
-            if matches!(checkpoint, CloseCheckpoint::RecorderReturned) {
-                let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
-                control.write_close_timings(now, recorder_taken);
-                return;
+            match checkpoint {
+                CloseCheckpoint::HideCalled => {}
+                CloseCheckpoint::RecorderReturned => {
+                    let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
+                    return control.write_close_timings(now, recorder_taken);
+                }
+                CloseCheckpoint::DestroyEntered => {
+                    return control.write_exit_checkpoint("destroy_entered", now);
+                }
+                CloseCheckpoint::DestroyReturned => {
+                    return control.write_exit_checkpoint("destroy_returned", now);
+                }
+                CloseCheckpoint::BeforeExit => {
+                    return control.write_exit_checkpoint("before_exit", now);
+                }
             }
             control.hide_called_at.set(now).unwrap();
             // Dấu ẩn đi qua pipe để phép ghi tệp của bộ thử không chiếm hạn SQLite.
@@ -461,6 +484,15 @@ fn exercise_exit_requiring_commit_coverage(case: ExitCase) {
 struct ExitTiming {
     after_recorder_ms: u128,
     after_hide_ms: u128,
+    stages: ExitStages,
+}
+
+#[derive(Clone, Copy)]
+struct ExitStages {
+    recorder_to_destroy_us: Option<u128>,
+    destroy_us: Option<u128>,
+    destroy_to_exit_us: Option<u128>,
+    exit_to_parent_ms: Option<u128>,
 }
 
 fn report_latency(
@@ -514,6 +546,25 @@ fn report_case_latency(
         "after_hide",
         observations.iter().map(|timing| timing.after_hide_ms),
     );
+    let stage_metrics: [(&str, fn(ExitStages) -> Option<u128>); 4] = [
+        ("recorder_to_destroy", |stages| {
+            stages.recorder_to_destroy_us.map(|us| us / 1_000)
+        }),
+        ("destroy", |stages| stages.destroy_us.map(|us| us / 1_000)),
+        ("destroy_to_exit", |stages| {
+            stages.destroy_to_exit_us.map(|us| us / 1_000)
+        }),
+        ("exit_to_parent", |stages| stages.exit_to_parent_ms),
+    ];
+    for (metric, measure) in stage_metrics {
+        let values: Vec<_> = observations
+            .iter()
+            .filter_map(|timing| measure(timing.stages))
+            .collect();
+        if !values.is_empty() {
+            report_latency(output, mode, metric, values.into_iter());
+        }
+    }
     true
 }
 
@@ -978,6 +1029,7 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
         let mut arm_observed_at = None;
         let mut hidden_at = None;
         let mut trace = None;
+        let mut checkpoints = serde_json::Map::new();
         for line in BufReader::new(stdout).lines() {
             let line = line.unwrap();
             if line == ARM_OBSERVED {
@@ -986,9 +1038,23 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
                 hidden_at = Some(Instant::now());
             } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
+            } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
+                let (name, micros) = checkpoint.split_once(' ').unwrap();
+                let elapsed: u64 = micros.parse().unwrap();
+                assert!(
+                    checkpoints
+                        .insert(name.to_owned(), json!(elapsed))
+                        .is_none()
+                );
             }
         }
-        (arm_observed_at, hidden_at, trace, Instant::now())
+        (
+            arm_observed_at,
+            hidden_at,
+            trace,
+            checkpoints,
+            Instant::now(),
+        )
     });
     wait_for(|| directory.path().join(READY).is_file());
 
@@ -1007,7 +1073,7 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
     wait_for(|| child.0.try_wait().unwrap().is_some());
     let exit_observed_at = Instant::now();
     let status = child.0.wait().unwrap();
-    let (arm_observed_at, hidden_at, trace, pipe_closed_at) = observer.join().unwrap();
+    let (arm_observed_at, hidden_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
     let trace = trace.unwrap_or_else(|| {
@@ -1023,26 +1089,48 @@ fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<
     let elapsed = (exit_observed_at - hidden_at.min(latest_hide)).as_millis();
     let elapsed_upper = (exit_observed_at - earliest_hide).as_millis();
     let deadline_ms = outcome_timeout().as_millis();
+    let checkpoint = |name: &str| checkpoints.get(name)?.as_u64().map(u128::from);
+    let destroy_entered = checkpoint("destroy_entered");
+    let destroy_returned = checkpoint("destroy_returned");
+    let before_exit = checkpoint("before_exit");
+    let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
+    let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
+    let recorder_returned_us = read_ms("recorder_returned_us").unwrap();
+    let stages = ExitStages {
+        recorder_to_destroy_us: destroy_entered.and_then(|at| at.checked_sub(recorder_returned_us)),
+        destroy_us: destroy_returned
+            .zip(destroy_entered)
+            .and_then(|(end, start)| end.checked_sub(start)),
+        destroy_to_exit_us: before_exit
+            .zip(destroy_returned)
+            .and_then(|(end, start)| end.checked_sub(start)),
+        exit_to_parent_ms: before_exit.and_then(|at| elapsed_upper.checked_sub(at / 1_000)),
+    };
     let detail = || {
         format!(
             "{mode}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
              exit_observed_ms={exit_observed_ms} pipe_closed_ms={pipe_closed_ms} \
              exit_after_hide_ms={elapsed} exit_after_hide_upper_ms={elapsed_upper} \
-             hide_pipe_delay_ms={pipe_delay_min}..{pipe_delay_max}; since child hide: {trace}"
+             hide_pipe_delay_ms={pipe_delay_min}..{pipe_delay_max}; since child hide: {trace}; \
+             checkpoints_us={checkpoints:?}; recorder_to_destroy_us={:?} destroy_us={:?} \
+             destroy_to_exit_us={:?} exit_to_parent_ms={:?}",
+            stages.recorder_to_destroy_us,
+            stages.destroy_us,
+            stages.destroy_to_exit_us,
+            stages.exit_to_parent_ms,
         )
     };
-    let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
-    let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
-    assert_exit_in_domain(elapsed, &detail);
     // Dùng cận trên để việc đọc pipe chậm không làm phân bố thấp đi.
     if pipe_delay_min == 0 && elapsed >= returned && hidden_at >= earliest_hide {
         *timing = Some(ExitTiming {
             after_recorder_ms: elapsed_upper - returned,
             after_hide_ms: elapsed_upper,
+            stages,
         });
     } else {
         writeln!(io::stderr().lock(), "B33_TIMING_INVALID {}", detail()).unwrap();
     }
+    assert_exit_in_domain(elapsed, &detail);
     assert!(status.success(), "child {status}; {}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
     let wait = CommitWait {
