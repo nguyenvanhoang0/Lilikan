@@ -33,6 +33,194 @@ const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
 const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 
+#[cfg(windows)]
+mod exit_probe {
+    use super::*;
+    use winsafe::{HPROCESS, HPROCESSLIST, co, guard::CloseHandleGuard};
+
+    const MODES: [&str; 3] = [
+        "close-busy-rust",
+        "close-busy-exit-process",
+        "close-busy-terminate-process",
+    ];
+    type Process = CloseHandleGuard<HPROCESS>;
+    pub(super) type Webviews = Arc<OnceLock<Vec<(u32, Process)>>>;
+
+    pub(super) fn ticks() -> u64 {
+        winsafe::GetSystemTimePreciseAsFileTime().into()
+    }
+
+    pub(super) fn exit(mode: &str) -> ! {
+        writeln!(
+            io::stdout().lock(),
+            "{EXIT_CHECKPOINT}exit_call_ticks {}",
+            ticks()
+        )
+        .unwrap();
+        match mode {
+            "close-busy-rust" => std::process::exit(0),
+            "close-busy-exit-process" => winsafe::ExitProcess(0),
+            "close-busy-terminate-process" => {
+                HPROCESS::GetCurrentProcess().TerminateProcess(0).unwrap()
+            }
+            _ => panic!("unknown Windows exit probe: {mode}"),
+        }
+        panic!("Windows exit API returned: {mode}");
+    }
+
+    pub(super) struct Parent {
+        pub(super) webviews: Webviews,
+        process: Process,
+        start_ticks: u64,
+        start: Instant,
+    }
+
+    impl Parent {
+        pub(super) fn start(mode: &str, pid: u32) -> Option<Self> {
+            MODES.contains(&mode).then(|| Self {
+                webviews: Arc::default(),
+                process: HPROCESS::OpenProcess(co::PROCESS::QUERY_LIMITED_INFORMATION, false, pid)
+                    .unwrap(),
+                start_ticks: ticks(),
+                start: Instant::now(),
+            })
+        }
+
+        pub(super) fn report(
+            &self,
+            mode: &str,
+            checkpoints: &serde_json::Map<String, Value>,
+            trace: &Value,
+            observed: (Instant, u64),
+            after_hide: u128,
+            vault_reopened: bool,
+        ) {
+            let read = |name: &str| checkpoints.get(name).and_then(Value::as_u64);
+            let (_, exit_time, _, _) = self.process.GetProcessTimes().unwrap();
+            let os_ticks = u64::from(exit_time);
+            let (parent_at, parent_ticks) = observed;
+            let call_ticks = read("exit_call_ticks").unwrap();
+            let call_to_os_us = (i128::from(os_ticks) - i128::from(call_ticks)) / 10;
+            let os_to_parent_us = (i128::from(parent_ticks) - i128::from(os_ticks)) / 10;
+            let clock_skew_us = (i128::from(parent_ticks) - i128::from(self.start_ticks)) / 10
+                - i128::try_from((parent_at - self.start).as_micros()).unwrap();
+            let busy_from = read("main_busy_started");
+            let busy_until = read("main_busy_returned");
+            let recorded_at = trace["recorder_returned_us"].as_u64().unwrap();
+            let busy = busy_from.is_some_and(|at| at <= recorded_at)
+                && busy_until.is_none_or(|at| recorded_at < at);
+            let webviews = self.webviews.get().unwrap();
+            let cutoff = u64::from(exit_time.add_secs(5));
+            let survivors = loop {
+                let alive: Vec<_> = webviews
+                    .iter()
+                    .filter_map(|(pid, handle)| {
+                        match handle.WaitForSingleObject(Some(0)).unwrap() {
+                            co::WAIT::OBJECT_0 => {
+                                let (_, exited, _, _) = handle.GetProcessTimes().unwrap();
+                                (u64::from(exited) > cutoff).then_some(*pid)
+                            }
+                            co::WAIT::TIMEOUT => Some(*pid),
+                            other => panic!("unexpected WebView2 wait result: {other:?}"),
+                        }
+                    })
+                    .collect();
+                if alive.is_empty()
+                    || ticks() >= cutoff
+                    || parent_at.elapsed() >= Duration::from_secs(5)
+                {
+                    break alive;
+                }
+                thread::sleep(Duration::from_millis(10));
+            };
+            writeln!(
+                io::stderr().lock(),
+                "B35_EXIT mode={mode} busy={busy} busy_from_us={busy_from:?} busy_until_us={busy_until:?} pending={} call_to_os_us={call_to_os_us} os_to_parent_us={os_to_parent_us} clock_skew_us={clock_skew_us} after_hide_ms={after_hide} vault_reopened={vault_reopened} webviews={} survivors={survivors:?}",
+                trace["commit_pending_ms"], webviews.len(),
+            ).unwrap();
+            assert!(
+                !webviews.is_empty(),
+                "native probe did not observe any WebView2 child"
+            );
+            assert!(
+                vault_reopened,
+                "vault could not reopen after Windows reported exit"
+            );
+            assert!(
+                survivors.is_empty(),
+                "WebView2 processes still running at 5 s: {survivors:?}"
+            );
+        }
+    }
+
+    pub(super) fn capture_webviews(pid: u32, webviews: &Webviews) {
+        let mut snapshot =
+            HPROCESSLIST::CreateToolhelp32Snapshot(co::TH32CS::SNAPPROCESS, None).unwrap();
+        let entries: Vec<_> = snapshot
+            .iter_processes()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                (
+                    entry.th32ProcessID,
+                    entry.th32ParentProcessID,
+                    entry.szExeFile(),
+                )
+            })
+            .collect();
+        let mut tree = std::collections::HashSet::from([pid]);
+        loop {
+            let count = tree.len();
+            for (member, parent, _) in &entries {
+                if tree.contains(parent) {
+                    tree.insert(*member);
+                }
+            }
+            if tree.len() == count {
+                break;
+            }
+        }
+        let handles = entries
+            .into_iter()
+            .filter_map(|(member, _, name)| {
+                if !tree.contains(&member) || !name.eq_ignore_ascii_case("msedgewebview2.exe") {
+                    return None;
+                }
+                // Giữ handle để nhận đúng tiến trình đã chụp dù Windows dùng lại PID.
+                match HPROCESS::OpenProcess(
+                    co::PROCESS::SYNCHRONIZE | co::PROCESS::QUERY_LIMITED_INFORMATION,
+                    false,
+                    member,
+                ) {
+                    Ok(handle) => Some((member, handle)),
+                    Err(co::ERROR::INVALID_PARAMETER) => None,
+                    Err(error) => panic!("could not observe WebView2 pid {member}: {error}"),
+                }
+            })
+            .collect();
+        assert!(webviews.set(handles).is_ok());
+    }
+
+    #[test]
+    fn measures_three_windows_exit_methods() {
+        if std::env::var_os("GITHUB_ACTIONS").is_none()
+            && std::env::var_os("LILIKAN_TEST_B35_EXIT_SAMPLES").is_none()
+        {
+            return;
+        }
+        let mut failures = Vec::new();
+        for sample in 1..=30 {
+            for mode in MODES {
+                if std::panic::catch_unwind(|| exercise_exit((mode, "unknown", None), &mut None))
+                    .is_err()
+                {
+                    failures.push((sample, mode));
+                }
+            }
+        }
+        assert!(failures.is_empty(), "B35 exit probe failures: {failures:?}");
+    }
+}
+
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
     let directory = tempfile::tempdir().unwrap();
@@ -147,10 +335,9 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
-        if matches!(
-            self.mode.as_str(),
-            "late-receipt" | "close-timeout" | "close-busy"
-        ) {
+        if matches!(self.mode.as_str(), "late-receipt" | "close-timeout")
+            || self.mode.starts_with("close-busy")
+        {
             // Giao dịch đang mở, chưa thể gửi xác nhận ghi bền về adapter.
             loop {
                 thread::park();
@@ -270,7 +457,7 @@ fn b16_window_child() {
         recorder,
     );
     #[cfg(windows)]
-    if mode == CLOSE_BUSY.0 {
+    if mode.starts_with(CLOSE_BUSY.0) {
         return run_busy_native_close(state, &control);
     }
     let harness = Harness::start(state);
@@ -382,6 +569,11 @@ fn observe_close<R: tauri::Runtime>(
                     return control.write_exit_checkpoint("destroy_returned", now);
                 }
                 CloseCheckpoint::BeforeExit => {
+                    #[cfg(windows)]
+                    if control.mode.starts_with("close-busy-") {
+                        control.write_exit_checkpoint("before_exit", now);
+                        exit_probe::exit(&control.mode);
+                    }
                     return control.write_exit_checkpoint("before_exit", now);
                 }
             }
@@ -389,7 +581,7 @@ fn observe_close<R: tauri::Runtime>(
             // Dấu ẩn đi qua pipe để phép ghi tệp của bộ thử không chiếm hạn SQLite.
             writeln!(io::stdout().lock(), "{HIDE_CALLED}").unwrap();
             #[cfg(windows)]
-            if control.mode == CLOSE_BUSY.0 {
+            if control.mode.starts_with(CLOSE_BUSY.0) {
                 let app = app.clone();
                 let control = Arc::clone(&control);
                 thread::spawn(move || {
@@ -1194,6 +1386,12 @@ fn try_exercise_exit_with_return(
         command.env(RETURN_AT_US, return_at.as_micros().to_string());
     }
     let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
+    #[cfg(windows)]
+    let child_pid = child.0.id();
+    #[cfg(windows)]
+    let exit_probe = exit_probe::Parent::start(mode, child_pid);
+    #[cfg(windows)]
+    let webviews = exit_probe.as_ref().map(|probe| Arc::clone(&probe.webviews));
     let stdout = child.0.stdout.take().unwrap();
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
@@ -1206,6 +1404,10 @@ fn try_exercise_exit_with_return(
                 arm_observed_at = Some(Instant::now());
             } else if line == HIDE_CALLED {
                 hidden_at = Some(Instant::now());
+                #[cfg(windows)]
+                if let Some(webviews) = &webviews {
+                    exit_probe::capture_webviews(child_pid, webviews);
+                }
             } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
             } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
@@ -1242,7 +1444,18 @@ fn try_exercise_exit_with_return(
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
     wait_for(|| child.0.try_wait().unwrap().is_some());
     let exit_observed_at = Instant::now();
+    #[cfg(windows)]
+    let exit_observed_ticks = exit_probe.as_ref().map(|_| exit_probe::ticks());
     let status = child.0.wait().unwrap();
+    #[cfg(windows)]
+    let vault_reopened = exit_probe.as_ref().is_some_and(|_| {
+        Harness::with_picker(directory.path(), Some(folder.clone()))
+            .invoke(
+                "vault_open",
+                json!({ "op_id": Uuid::new_v4(), "vault_folder": null }),
+            )
+            .is_ok_and(|response| response["status"] == "opened")
+    });
     let (arm_observed_at, hidden_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
@@ -1258,6 +1471,17 @@ fn try_exercise_exit_with_return(
     let pipe_delay_max = (hidden_at - earliest_hide).as_millis();
     let elapsed = (exit_observed_at - hidden_at.min(latest_hide)).as_millis();
     let elapsed_upper = (exit_observed_at - earliest_hide).as_millis();
+    #[cfg(windows)]
+    if let (Some(probe), Some(ticks)) = (&exit_probe, exit_observed_ticks) {
+        probe.report(
+            mode,
+            &checkpoints,
+            &trace,
+            (exit_observed_at, ticks),
+            elapsed,
+            vault_reopened,
+        );
+    }
     let deadline_ms = outcome_timeout().as_millis();
     let checkpoint = |name: &str| checkpoints.get(name)?.as_u64().map(u128::from);
     let destroy_entered = checkpoint("destroy_entered");
@@ -1288,8 +1512,18 @@ fn try_exercise_exit_with_return(
             stages,
         )
     };
+    let held_commit = mode != LATE_RECEIPT.0
+        || read_ms("commit_pending_ms").is_some_and(|at| at < deadline_ms)
+            && trace["commit_released_ms"].is_null();
     // Dùng cận trên để việc đọc pipe chậm không làm phân bố thấp đi.
-    if pipe_delay_min == 0 && elapsed >= returned && hidden_at >= earliest_hide {
+    if !held_commit {
+        writeln!(
+            io::stderr().lock(),
+            "B35_LATE_RECEIPT_NO_HELD_COMMIT {}",
+            detail()
+        )
+        .unwrap();
+    } else if pipe_delay_min == 0 && elapsed >= returned && hidden_at >= earliest_hide {
         *timing = Some(ExitTiming {
             after_recorder_ms: elapsed_upper - returned,
             after_hide_ms: elapsed_upper,
@@ -1307,7 +1541,7 @@ fn try_exercise_exit_with_return(
         writeln!(io::stderr().lock(), "B33_TIMING_INVALID {}", detail()).unwrap();
     }
     #[cfg(windows)]
-    if mode == CLOSE_BUSY.0 {
+    if mode.starts_with(CLOSE_BUSY.0) {
         let started = checkpoint("main_busy_started").expect("native event loop did not block");
         let released = checkpoint("main_busy_returned");
         assert!(
@@ -1405,7 +1639,7 @@ fn try_exercise_exit_with_return(
             .unwrap();
         assert_eq!(backfilled.as_deref(), Some("unknown"), "{}", detail());
     }
-    if matches!(mode, "close-timeout" | "close-busy") {
+    if mode == "close-timeout" || mode.starts_with("close-busy") {
         assert!(timed_out && wait.released.is_none(), "{}", detail());
         if wait.pending.is_none_or(|at| at >= wait.deadline) {
             // Cận thoát và ghi bù đã được kiểm. Mẫu này chưa phủ đường giữ giao dịch.
