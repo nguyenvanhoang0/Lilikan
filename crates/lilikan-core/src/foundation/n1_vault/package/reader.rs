@@ -18,6 +18,8 @@ use crate::common::error::AppError;
 
 mod references;
 
+type DecodedContent<'a> = BTreeMap<String, (Value, &'a str)>;
+
 /// Gói đã xác thực. Tệp của codec chưa hỗ trợ vẫn có trong kê khai gốc.
 #[derive(Debug)]
 pub struct VerifiedPackage {
@@ -40,6 +42,7 @@ pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedP
         || manifest.min_reader_format_version > version
         || manifest.kind != manifest.scope.kind()
         || manifest.snapshot_commit_seq < 0
+        || (manifest.scope == super::PackageScope::Library && manifest.vault_id.is_none())
     {
         return Err(invalid(
             manifest_name,
@@ -64,12 +67,16 @@ pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedP
     let mut assets = BTreeSet::new();
     let mut records = Vec::new();
     let mut content = BTreeMap::new();
+    let mut used_codecs = BTreeSet::new();
     for entry in &manifest.files {
         let relative = entry.path.as_str();
         if !paths.insert(relative) {
             return Err(invalid(relative, "Duplicate file"));
         }
         validate_path(entry, &manifest)?;
+        if let Some(name) = &entry.codec {
+            used_codecs.insert(name);
+        }
         let file = open_file(root, relative)?;
         let codec = entry.codec.as_deref().and_then(|name| codecs.get(name));
         let known_batch = matches!(
@@ -88,22 +95,33 @@ pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedP
             assets.insert(entry.sha256.as_str());
         }
     }
+    for codec in manifest.module_codecs.keys() {
+        if !used_codecs.contains(codec) {
+            return Err(invalid(
+                manifest_name,
+                format!("No batch declared for codec: {codec}"),
+            ));
+        }
+    }
     verify_file_set(root, Path::new(""), &paths)?;
     references::verify(&manifest, &records, &content, &assets)?;
     Ok(VerifiedPackage {
-        manifest,
         records,
-        content,
+        content: content
+            .into_iter()
+            .map(|(key, (tree, _))| (key, tree))
+            .collect(),
+        manifest,
         unsupported_codecs,
     })
 }
 
-fn verify_batch(
+fn verify_batch<'a>(
     file: File,
-    entry: &PackageFile,
+    entry: &'a PackageFile,
     codec: Option<&dyn PackageCodec>,
     records: &mut Vec<Value>,
-    content: &mut BTreeMap<String, Value>,
+    content: &mut DecodedContent<'a>,
 ) -> Result<(), AppError> {
     let limits = limits()?;
     let relative = entry.path.as_str();
@@ -127,7 +145,7 @@ fn verify_batch(
         }
         if entry.kind == PackageFileKind::Content {
             let (key, tree) = super::content::read_line(&line, relative)?;
-            if content.insert(key, tree).is_some() {
+            if content.insert(key, (tree, relative)).is_some() {
                 return Err(invalid(relative, "Duplicate content key"));
             }
         } else {

@@ -31,6 +31,24 @@ impl PackageScope {
     }
 }
 
+/// Chính sách chọn lịch sử của bên gọi cho cùng một phạm vi.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum HistoryPolicy {
+    /// Giữ đầu, tip, mốc có căn cứ bảo vệ và mốc phiên còn lưu.
+    Automatic,
+    /// Mang cả lịch sử kỹ thuật còn lưu ở mốc chụp.
+    Full,
+}
+
+impl HistoryPolicy {
+    pub(super) fn level(self) -> &'static str {
+        match self {
+            Self::Automatic => "automatic",
+            Self::Full => "full",
+        }
+    }
+}
+
 /// Loại tệp được kê khai. Markdown chỉ có ở gói cung cấp bản đọc nhanh.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -66,6 +84,8 @@ pub struct PackageManifest {
     pub format_version: u32,
     pub min_reader_format_version: u32,
     pub package_id: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vault_id: Option<Uuid>,
     pub kind: String,
     pub scope: PackageScope,
     pub created_utc_ms: i64,

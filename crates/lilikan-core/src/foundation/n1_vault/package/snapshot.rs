@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{
-    CodecRegistry, Observer, PackageScope, Phase,
+    CodecRegistry, HistoryPolicy, Observer, PackageScope, Phase,
     codecs::PackageSelection,
     manifest::{ExternalEndpoint, asset_path, codec_directory},
 };
@@ -27,6 +27,7 @@ pub(super) const ASSETS: &str = "records/assets";
 #[derive(Default)]
 pub(super) struct Snapshot {
     pub seq: i64,
+    pub vault_id: Option<Uuid>,
     pub groups: BTreeMap<String, Vec<Value>>,
     pub codecs: BTreeMap<String, String>,
     pub endpoints: BTreeSet<ExternalEndpoint>,
@@ -57,13 +58,15 @@ impl Snapshot {
     }
 }
 
-// Nếu chưa có đầu phạm vi, dùng đầu sự kiện bền của N1, kể cả sự kiện đã bị cắt.
-const SNAPSHOT_SEQUENCE: &str = "SELECT COALESCE((SELECT max(commit_seq) FROM scope_heads),
-                     (SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)";
+// Mốc sự kiện đọc cùng giao dịch. Chưa dùng để xác nhận độ phủ khi đường ghi
+// chưa tăng cùng một mốc Workspace; scope_heads chỉ có nghĩa theo từng phạm vi.
+const SNAPSHOT_SEQUENCE: &str =
+    "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)";
 
 pub(super) fn collect(
     conn: &Connection,
     scope: PackageScope,
+    history: HistoryPolicy,
     codecs: &CodecRegistry<'_>,
     observe: &mut Observer<'_>,
 ) -> Result<Snapshot, AppError> {
@@ -71,6 +74,19 @@ pub(super) fn collect(
         seq: conn.query_row(SNAPSHOT_SEQUENCE, [], |row| row.get(0))?,
         ..Snapshot::default()
     };
+    if scope == PackageScope::Library {
+        let id = conn
+            .query_row(
+                "SELECT vault_id FROM vault_info WHERE singleton=1",
+                [],
+                |row| row.get::<_, [u8; 16]>(0),
+            )
+            .optional()?
+            .ok_or_else(|| {
+                AppError::new("io.unreadable").with_detail("Workspace vault ID is missing")
+            })?;
+        snapshot.vault_id = Some(Uuid::from_bytes(id));
+    }
     let library = conn
         .query_row(
             "SELECT scope_id FROM scopes WHERE scope_kind='library'",
@@ -186,7 +202,10 @@ pub(super) fn collect(
     }
 
     verify_module_objects(conn, &selection.objects, &module_ids)?;
-    collect_documents(conn, &documents, &home_scopes, &mut snapshot)?;
+    collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
+    if scope == PackageScope::Library {
+        collect_archive(conn, &selection.objects, &mut snapshot)?;
+    }
     let mut asset_targets = selection.objects;
     asset_targets.extend(documents);
     assets.extend(ids(
@@ -222,6 +241,40 @@ pub(super) fn collect(
     collect_assets(conn, &assets, &mut snapshot)?;
     collect_external_endpoints(&mut snapshot, &asset_targets)?;
     Ok(snapshot)
+}
+
+fn collect_archive(
+    conn: &Connection,
+    selected: &BTreeSet<Uuid>,
+    snapshot: &mut Snapshot,
+) -> Result<(), AppError> {
+    // Một thao tác đang giữ đối tượng trong Lưu trữ cần đủ gốc và cả nhóm để khôi phục.
+    let operations = ids(
+        conn,
+        "SELECT DISTINCT archive_op_id FROM objects WHERE object_id IN ids AND lifecycle='archived'",
+        selected,
+    )?;
+    let members = ids(
+        conn,
+        "SELECT object_id FROM archive_op_items WHERE op_id IN ids",
+        &operations,
+    )?;
+    for (kind, query) in [
+        (
+            "archive_op",
+            "SELECT * FROM archive_ops WHERE op_id IN ids ORDER BY op_id",
+        ),
+        (
+            "archive_op_item",
+            "SELECT * FROM archive_op_items WHERE op_id IN ids ORDER BY op_id,object_id",
+        ),
+    ] {
+        snapshot.select(conn, REFERENCES, kind, &operations, query)?;
+    }
+    snapshot.select(conn, CORE, "object", &members,
+        "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
+                presence, created_utc_ms, updated_utc_ms FROM objects WHERE object_id IN ids ORDER BY object_id")?;
+    Ok(())
 }
 
 fn verify_module_objects(

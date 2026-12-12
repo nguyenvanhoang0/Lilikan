@@ -1,4 +1,4 @@
-//! Điều phối lượt giữ trong tiến trình theo đường dẫn kho đã chuẩn hóa.
+//! Điều phối lượt giữ blob và ảnh trong tiến trình theo đường dẫn kho đã chuẩn hóa.
 
 use std::{
     collections::{BTreeSet, HashMap},
@@ -11,7 +11,13 @@ use uuid::Uuid;
 use super::Vault;
 use crate::common::error::AppError;
 
-type Holds = Mutex<HashMap<Uuid, Option<BTreeSet<String>>>>;
+type Active = HashMap<Uuid, Option<Protected>>;
+type Holds = Mutex<Active>;
+
+struct Protected {
+    assets: BTreeSet<String>,
+    content: BTreeSet<String>,
+}
 
 fn registry(vault: &Vault) -> Arc<Holds> {
     static REGISTRIES: OnceLock<Mutex<HashMap<PathBuf, Weak<Holds>>>> = OnceLock::new();
@@ -29,18 +35,18 @@ fn registry(vault: &Vault) -> Arc<Holds> {
     holds
 }
 
-fn lock(holds: &Holds) -> std::sync::MutexGuard<'_, HashMap<Uuid, Option<BTreeSet<String>>>> {
+fn lock(holds: &Holds) -> std::sync::MutexGuard<'_, Active> {
     holds
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-pub(super) struct AssetHold {
+pub(super) struct CaptureHold {
     id: Uuid,
     holds: Arc<Holds>,
 }
 
-impl AssetHold {
+impl CaptureHold {
     pub(super) fn begin(vault: &Vault) -> Self {
         let holds = registry(vault);
         let id = Uuid::new_v4();
@@ -49,12 +55,20 @@ impl AssetHold {
         Self { id, holds }
     }
 
-    pub(super) fn protect(&self, hashes: impl IntoIterator<Item = String>) {
-        lock(&self.holds).insert(self.id, Some(hashes.into_iter().collect()));
+    pub(super) fn protect(
+        &self,
+        hashes: impl IntoIterator<Item = String>,
+        content_keys: impl IntoIterator<Item = String>,
+    ) {
+        let protected = Protected {
+            assets: hashes.into_iter().collect(),
+            content: content_keys.into_iter().collect(),
+        };
+        lock(&self.holds).insert(self.id, Some(protected));
     }
 }
 
-impl Drop for AssetHold {
+impl Drop for CaptureHold {
     fn drop(&mut self) {
         lock(&self.holds).remove(&self.id);
     }
@@ -71,11 +85,27 @@ pub fn with_unheld_asset<T>(
     let holds = lock(&registry);
     if holds
         .values()
-        .any(|set| set.as_ref().is_none_or(|set| set.contains(hash)))
+        .any(|set| set.as_ref().is_none_or(|set| set.assets.contains(hash)))
     {
         return Ok(None);
     }
     cleanup().map(Some)
+}
+
+/// Cấp quyền kiểm và dọn blob qua một closure. Giữ khóa qua commit của giao dịch
+/// dọn, nên bên gọi phải bọc cả `Vault::write` và chỉ xóa khóa được hàm kiểm cho phép.
+pub fn with_content_cleanup<T>(
+    vault: &Vault,
+    cleanup: impl FnOnce(&dyn Fn(&str) -> bool) -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    let registry = registry(vault);
+    let holds = lock(&registry);
+    cleanup(&|key| {
+        holds.values().all(|hold| {
+            hold.as_ref()
+                .is_some_and(|protected| !protected.content.contains(key))
+        })
+    })
 }
 
 #[cfg(test)]

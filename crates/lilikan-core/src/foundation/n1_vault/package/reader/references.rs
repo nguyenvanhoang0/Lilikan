@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
-use super::invalid;
+use super::{DecodedContent, invalid};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::package::{PackageManifest, PackageScope},
@@ -13,7 +13,7 @@ use crate::{
 pub(super) fn verify(
     manifest: &PackageManifest,
     records: &[Value],
-    content: &BTreeMap<String, Value>,
+    content: &DecodedContent<'_>,
     assets: &BTreeSet<&str>,
 ) -> Result<(), AppError> {
     let mut ids = BTreeSet::new();
@@ -21,6 +21,7 @@ pub(super) fn verify(
     let mut contexts = BTreeSet::new();
     let mut versions = BTreeMap::new();
     let mut revisions = BTreeMap::new();
+    let mut referenced_content = BTreeSet::new();
     let mut tips = BTreeSet::new();
     let mut heads = BTreeSet::new();
     let mut asset_ids = BTreeSet::new();
@@ -49,6 +50,7 @@ pub(super) fn verify(
                 let context = required(record, "context_id")?;
                 revisions.insert(id, (doc, version, context));
                 let key = required(record, "content_key")?;
+                referenced_content.insert(key);
                 if !content.contains_key(key) {
                     return Err(invalid(
                         "content/",
@@ -99,6 +101,13 @@ pub(super) fn verify(
             _ => {}
         }
     }
+    if let Some((key, (_, file))) = content
+        .iter()
+        .find(|(key, _)| !referenced_content.contains(key.as_str()))
+    {
+        return Err(invalid(file, format!("Unreferenced content row: {key}")));
+    }
+    verify_archive_groups(records)?;
     let scope_found = match manifest.scope {
         PackageScope::Story(id) => records
             .iter()
@@ -212,6 +221,80 @@ pub(super) fn verify(
             return Err(invalid(
                 "records/assets",
                 format!("Missing cover asset ID: {id}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn verify_archive_groups(records: &[Value]) -> Result<(), AppError> {
+    let mut objects = BTreeMap::new();
+    let mut operations = BTreeMap::new();
+    let mut items = BTreeMap::new();
+    for record in records {
+        match required(record, "kind")? {
+            "object" => {
+                let id = required(record, "object_id")?;
+                let op = record["archive_op_id"].as_str();
+                let lifecycle = required(record, "lifecycle")?;
+                if (lifecycle == "archived") != op.is_some() || objects.insert(id, op).is_some() {
+                    return Err(invalid(
+                        "records/core",
+                        format!("Invalid object lifecycle: {id}"),
+                    ));
+                }
+            }
+            "archive_op" => {
+                let id = required(record, "op_id")?;
+                let root = required(record, "root_object_id")?;
+                if record["op_kind"] != "archive" || operations.insert(id, root).is_some() {
+                    return Err(invalid(
+                        "records/references",
+                        format!("Invalid archive operation: {id}"),
+                    ));
+                }
+            }
+            "archive_op_item" => {
+                let id = required(record, "op_id")?;
+                let object = required(record, "object_id")?;
+                let role = required(record, "item_role")?;
+                if items.insert((id, object), role).is_some() {
+                    return Err(invalid(
+                        "records/references",
+                        format!("Duplicate archive item: {id}/{object}"),
+                    ));
+                }
+            }
+            _ => {}
+        }
+    }
+    for (&op, &root) in &operations {
+        if items.get(&(op, root)) != Some(&"root") {
+            return Err(invalid(
+                "records/references",
+                format!("Missing archive root: {op}/{root}"),
+            ));
+        }
+    }
+    for (&(op, member), &role) in &items {
+        if !objects.contains_key(member)
+            || operations
+                .get(op)
+                .is_none_or(|root| role != if *root == member { "root" } else { "child" })
+        {
+            return Err(invalid(
+                "records/references",
+                format!("Invalid archive item: {op}/{member}"),
+            ));
+        }
+    }
+    for (object, op) in objects {
+        if let Some(op) = op
+            && !items.contains_key(&(op, object))
+        {
+            return Err(invalid(
+                "records/references",
+                format!("Missing archive item: {op}/{object}"),
             ));
         }
     }

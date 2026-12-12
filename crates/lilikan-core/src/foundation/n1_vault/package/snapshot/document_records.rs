@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use uuid::Uuid;
 
 use super::{
-    DOCUMENTS, REFERENCES, Snapshot,
+    DOCUMENTS, HistoryPolicy, REFERENCES, Snapshot,
     sql::{records_in, uuid_list},
 };
 use crate::common::error::AppError;
@@ -15,6 +15,7 @@ pub(super) fn collect_documents(
     conn: &Connection,
     docs: &BTreeSet<Uuid>,
     scopes: &BTreeSet<Uuid>,
+    history: HistoryPolicy,
     snapshot: &mut Snapshot,
 ) -> Result<(), AppError> {
     let keys = uuid_list(docs);
@@ -55,7 +56,18 @@ pub(super) fn collect_documents(
     ] {
         snapshot.append(REFERENCES, records_in(conn, kind, select, &keys, &context_scopes)?);
     }
-    if let Some(records) = snapshot.groups.get(DOCUMENTS) {
+    if let Some(records) = snapshot.groups.get_mut(DOCUMENTS) {
+        if history == HistoryPolicy::Automatic {
+            let protected = retained_revision_ids(conn)?;
+            records.retain(|record| {
+                record["kind"] != "doc_revision"
+                    || record["save_kind"] != "auto"
+                    || record["id"]
+                        .as_str()
+                        .and_then(|id| Uuid::parse_str(id).ok())
+                        .is_some_and(|id| protected.contains(&id))
+            });
+        }
         snapshot.content_keys.extend(
             records
                 .iter()
@@ -64,4 +76,23 @@ pub(super) fn collect_documents(
         );
     }
     Ok(())
+}
+
+// Mốc phiên có checkpoint đi cùng. FK hiện hành bảo vệ tip, đầu, nguồn phiên bản,
+// ghim, điểm rẽ, neo và mốc nghiệp vụ, kể cả tham chiếu của mô-đun đang tắt.
+fn retained_revision_ids(conn: &Connection) -> Result<BTreeSet<Uuid>, AppError> {
+    let mut sources = conn.prepare(
+        r#"SELECT DISTINCT printf('SELECT "%w" FROM "%w" WHERE "%w" IS NOT NULL',
+                                fk."from", tab.name, fk."from")
+         FROM sqlite_schema tab JOIN pragma_foreign_key_list(tab.name) fk
+         WHERE tab.type='table' AND fk."table"='doc_revisions' AND fk."to"='revision_id'"#,
+    )?;
+    let mut protected = BTreeSet::new();
+    for sql in sources.query_map([], |row| row.get::<_, String>(0))? {
+        let mut rows = conn.prepare(&sql?)?;
+        for id in rows.query_map([], |row| row.get::<_, [u8; 16]>(0))? {
+            protected.insert(Uuid::from_bytes(id?));
+        }
+    }
+    Ok(protected)
 }

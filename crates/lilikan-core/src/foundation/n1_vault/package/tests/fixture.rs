@@ -6,8 +6,14 @@ use uuid::Uuid;
 
 use super::{DbFile, Vault};
 use crate::{
-    common::clock::TestClock,
-    foundation::{n1_vault::assets::AssetInput, n4_versions::ContentBlob},
+    common::{clock::TestClock, id::OpId},
+    foundation::{
+        n1_vault::{
+            assets::AssetInput,
+            opening::{VaultOpenReq, vault_open_with_clock},
+        },
+        n4_versions::ContentBlob,
+    },
 };
 
 pub(super) const LIBRARY: Uuid = Uuid::from_u128(1);
@@ -36,9 +42,17 @@ impl Fixture {
     pub fn new() -> Self {
         let root = std::env::temp_dir().join(format!("lilikan-p-a15-{}", Uuid::new_v4()));
         let clock = Arc::new(TestClock::new(100));
-        let vault = Vault::open_with_clock(root.join("vault"), clock.clone()).unwrap();
         let destination = root.join("Bộ tệp");
-        fs::create_dir(&destination).unwrap();
+        fs::create_dir_all(&destination).unwrap();
+        let (vault, _) = vault_open_with_clock(
+            VaultOpenReq {
+                op_id: OpId::new(),
+                workspace_directory: root.join("vault").to_str().unwrap().to_owned(),
+                vault_folder: Some(destination.to_str().unwrap().to_owned()),
+            },
+            clock.clone(),
+        )
+        .unwrap();
         vault.write(DbFile::Workspace, |tx| {
             for (scope, context, kind, title) in [
                 (LIBRARY, Uuid::from_u128(2), "library", "Thư viện"),
