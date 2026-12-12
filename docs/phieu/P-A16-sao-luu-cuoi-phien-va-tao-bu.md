@@ -1,7 +1,7 @@
 # P-A16 · Sao lưu cuối phiên, tạo bù đầu phiên
 
 - **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập; ánh xạ mã khóa chia sẻ, đường dẫn dài, mất ổ và chính sách thử lại), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` bền của Workspace; TL chốt 12/12 ở PR #171: không dùng mốc tạm của P-A15 để xác nhận độ phủ); **Mở khóa** P-C13, P-B24
+- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) (ánh xạ lỗi tệp và thử lại khóa chia sẻ, TL chốt 12/12), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` bền của Workspace; TL chốt 12/12 ở PR #171: không dùng mốc tạm của P-A15 để xác nhận độ phủ); **Mở khóa** P-C13, P-B24
 
 ## Mục lục đọc
 
@@ -48,8 +48,8 @@ Mỗi ca bắt đầu từ bản hoàn chỉnh: Workspace đã commit mốc 41, 
 | 2 | Ngắt sau khi lấy 2 trong 3 ảnh | Mở lại chỉ chọn được 40; vùng tạm được dọn |
 | 3 | Ngắt sau công bố đủ 41, trước cập nhật chỉ dấu và độ phủ | Mở lại xác thực 41, chọn 41, ghi độ phủ 41 đúng một lần, giữ 40 |
 | 4 | Tiến trình B cố sao lưu cùng kho khi A đang giữ | B nhận `vault.locked`; không có gói thứ hai |
-| 5 | Khóa đường đổi tên thế hệ 41 hết ngân sách thử lại (**P-A21**) | 40 hiện hành, độ phủ 40; báo lỗi khóa theo ánh xạ của P-A21 |
-| 6 | Tên đích quá dài, Windows từ chối (**P-A21**) | Từ chối trước công bố; 40 và độ phủ 40 còn nguyên |
+| 5 | Khóa đường đổi tên thế hệ 41 hết ngân sách thử lại (**P-A21**, ngân sách ở P-A23) | 40 hiện hành, độ phủ 40; `op.timeout`, `detail.reason = "share_violation"`, `retry = true` |
+| 6 | Tên đích quá dài, Windows từ chối (**P-A21**) | `input.invalid`, `fields = ["destination"]`, `path_rejected`; từ chối trước công bố; 40 và độ phủ 40 còn nguyên |
 | 7 | Đích hết chỗ khi ghi dở vùng tạm (**P-A21**) | `io.disk_full`; vùng tạm dọn; 40 và độ phủ 40; `backup_state` = `failed` |
 | 8 | Đích từ chối ghi (**P-A21**) | `io.permission`; 40 và độ phủ 40 |
 | 9 | Ổ Workspace đầy trước commit 42 lúc chốt phần sửa | `db.disk_full`; mốc bền 41, phần chưa lưu ở bộ đệm cứu; 40 và độ phủ 40 |
@@ -80,7 +80,7 @@ Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_r
 
 - Trong miền: MHT-07 (đường dẫn dài mà Windows chấp nhận), MHT-08 (tên có dấu, hai dạng hoa thường cùng đích), MHT-10 (khóa chia sẻ thoáng qua và kéo dài), MHT-11 (đầy ổ, từ chối quyền ghi); rút ổ rồi gắn lại **cùng ổ** (ca Người kiểm).
 - **Ngoài miền:** OneDrive, Dropbox đọc hoặc ghi trực tiếp (chỉ nhận diện và cảnh báo, MHT-09); ổ mạng; đích bị thay trong lúc mở (MHT-05); lịch sao lưu theo giờ (chỉ cuối phiên, đầu phiên bù và thủ công); DOCX, PDF, HTML, EPUB; ZIP (đóng gói gửi đi thuộc phiếu nhập xuất).
-- **Cần chốt trước `san_sang`:** ánh xạ mã khóa chia sẻ kéo dài, đường dẫn quá dài, mất ổ và chính sách thử lại có hạn: giao P-A21 chốt ở hợp đồng bàn giao; phiếu này chỉ dùng. Chuyển `san_sang` khi P-A15 và P-A21 đã gộp và Bàn giao của chúng có chữ ký API.
+- **Đã chốt (12/12, TL):** ánh xạ lỗi tệp, trần thời gian và số lần thử lại khóa chia sẻ nằm ở [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) (dùng mã sẵn có, không thêm mã; tham số `[goi] thu_lai_khoa_chia_se_*`). Phiếu này chỉ gọi hàm của P-A23. Chuyển `san_sang` khi P-A15, P-A21, P-A22 và P-A23 đã gộp và Bàn giao của chúng có chữ ký API.
 
 ## Tiến độ
 

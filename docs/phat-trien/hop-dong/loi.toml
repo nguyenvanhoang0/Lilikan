@@ -24,20 +24,20 @@ internal = "Lỗi trong lõi"
 "db.busy" = { retry = true, hien = "toast", mo_ta = "SQLite bận quá thời gian chờ" }
 "db.integrity" = { retry = false, hien = "dialog", mo_ta = "Vi phạm ràng buộc không mong đợi; lõi ghi chẩn đoán" }
 "db.disk_full" = { retry = true, hien = "banner", mo_ta = "Hết chỗ ghi; bản làm việc giữ ở bộ đệm cứu" }
-"io.permission" = { retry = false, hien = "dialog", mo_ta = "Hệ điều hành từ chối đọc hoặc ghi tệp" }
-"io.unreadable" = { retry = false, hien = "dialog", mo_ta = "Tệp hỏng hoặc sai định dạng: tệp nhập, hoặc tệp SQLite trong thư mục bản làm việc không phải của Lilikan (application_id lạ, hoặc bằng 0 mà đã có schema)" }
+"io.permission" = { retry = false, hien = "dialog", mo_ta = "Hệ điều hành từ chối đọc hoặc ghi tệp: quyền, hoặc đích chỉ đọc (Win32 5, 19; ánh xạ thao tác tệp của gói ở P-A23)" }
+"io.unreadable" = { retry = false, hien = "dialog", mo_ta = "Tệp hỏng hoặc sai định dạng: tệp nhập, hoặc tệp SQLite trong thư mục bản làm việc không phải của Lilikan (application_id lạ, hoặc bằng 0 mà đã có schema); cũng là mã khi không tới được đích của gói: ổ bị rút, đường dẫn mất, hoặc lỗi I/O chưa phân loại (detail.reason = target_lost; P-A23)" }
 "io.disk_full" = { retry = true, hien = "banner", mo_ta = "Ổ đích của sao lưu hoặc xuất hết chỗ; ổ có SQLite đầy vẫn là db.disk_full (17 §7.3 thử thiếu dung lượng riêng hai ổ; P-T01, dùng: A16, A19)" }
 "io.legacy_encoding" = { retry = false, hien = "dialog", mo_ta = "Tệp nhập dùng bảng mã cũ (TCVN3, VNI-Windows): phát hiện và báo, không chuyển, không ghi gì (quyết định mặc định 11/12, N9; P-T01, dùng: A18)" }
-"input.invalid" = { retry = false, hien = "inline", mo_ta = "Trường sai; fields liệt kê từng trường và khóa lý do" }
+"input.invalid" = { retry = false, hien = "inline", mo_ta = "Trường sai; fields liệt kê từng trường và khóa lý do; đích bộ tệp có đường dẫn hoặc tên Windows từ chối (Win32 206, 123, 111, 161): fields = destination, lý do path_rejected (P-A23)" }
 "input.too_large" = { retry = false, hien = "inline", mo_ta = "Vượt giới hạn kích thước" }
 "notfound.object" = { retry = false, hien = "toast", mo_ta = "ID không có hoặc đã xóa vĩnh viễn (purged_stub)" }
 "notfound.archived" = { retry = false, hien = "toast", mo_ta = "Đối tượng đang ở Lưu trữ; đề nghị khôi phục" }
 "conflict.stale" = { retry = false, hien = "dialog", mo_ta = "expected_rev cũ hơn bản đang có: người dùng chọn giữ bản nào" }
 "conflict.edit_rights" = { retry = false, hien = "toast", mo_ta = "Khung khác đang giữ quyền sửa Doc" }
-"conflict.state" = { retry = false, hien = "toast", mo_ta = "Trạng thái không cho thao tác (ví dụ xóa Quyển đang có Chương mà không chọn cách xử lý)" }
+"conflict.state" = { retry = false, hien = "toast", mo_ta = "Trạng thái không cho thao tác (ví dụ xóa Quyển đang có Chương mà không chọn cách xử lý); xung đột định danh khi nhập gói: detail.kind = identity, chỉ để chẩn đoán và bộ thử (P-A18)" }
 "module.off" = { retry = false, hien = "inline", mo_ta = "Mô-đun hoặc tính năng đang tắt ở phạm vi này; detail ghi feature_key" }
 "contract.version" = { retry = false, hien = "banner", mo_ta = "Mô-đun cần hợp đồng đọc phiên bản bên cung cấp không còn phục vụ" }
 "contract.provider_off" = { retry = false, hien = "inline", mo_ta = "Mô-đun cung cấp hợp đồng đọc đang tắt; bên đọc hiện phần ẩn" }
 "op.cancelled" = { retry = true, hien = "toast", mo_ta = "Việc nền bị hủy; dừng ở biên lô, chạy lại được" }
-"op.timeout" = { retry = true, hien = "toast", mo_ta = "Việc nền quá hạn, hoặc lượt lưu qua IPC hết số lần gửi lại mà không có kết quả" }
+"op.timeout" = { retry = true, hien = "toast", mo_ta = "Việc nền quá hạn, hoặc lượt lưu qua IPC hết số lần gửi lại mà không có kết quả; khóa chia sẻ tệp Windows 32, 33 kéo dài quá ngân sách thử lại của gói: detail.reason = share_violation (P-A23)" }
 "internal.bug" = { retry = false, hien = "dialog", mo_ta = "Lỗi không lường; lõi ghi chẩn đoán và mã lượt" }
