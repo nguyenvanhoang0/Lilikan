@@ -351,6 +351,7 @@ fn cancellation_callback_stops_before_second_batch() {
             destination: &fixture.destination,
             job_id: req.job,
             scope: req.scope,
+            history: HistoryPolicy::Full,
             policy_version: 1,
             config_version: 1,
         },

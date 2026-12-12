@@ -98,14 +98,14 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm 17 §§5.3, 7.4, DDL Workspace và các lô mẫu P-D03 để đối chiếu khóa blob, dữ liệu cần mở và hợp đồng v2. Dùng bảng tự duyệt `duyet-pr.md`, danh mục, `SO_HUU.toml`, mẫu PR và các quyết định tại #151, #160, #161, #165, #171.
-- **Đã xong** Chụp Workspace một mốc theo ba phạm vi, giữ hash qua byte cuối, ghi lô và kiểm gói thư mục v2 ở vùng tạm.
-- **API Rust** `capture_package(&Vault, &CaptureRequest, &CodecRegistry, impl FnMut() -> bool) -> Result<CapturedPackage, AppError>`; `open_package(&Path, &CodecRegistry) -> Result<VerifiedPackage, AppError>`; `CodecRegistry::register(&mut self, &dyn PackageCodec) -> Result<(), AppError>`; `with_unheld_asset(&Vault, &str, impl FnOnce() -> Result<T, AppError>) -> Result<Option<T>, AppError>`.
-- **Kiểm** 13 ca đỏ lúc chạy trên primitive cũ, ca 12 hồi quy. Xanh 14 ca và 4 ca kề. C1 giữ tên thế hệ, C2 giữ qua byte cuối và commit 42 lúc chép, C13 commit xen giữa phạm vi. C3–C4 chạm biên ghi/hủy, C9 trả hash; cả ba trả hết lượt giữ. C6 kiểm cận byte, C7 so mọi trường còn lại, C8 thử cả hai kiểu hỏng và C11 báo `xyz`. Đọc đạt ba mẫu P-D03 đang duyệt. Rust lõi, bộ kiểm tài liệu/hợp đồng/tools và pnpm đạt. Cloud thiếu GLib cho Tauri; bộ workspace theo CI.
-- **Còn mở** P-D03 chốt codec. P-A16 lo công bố, độ phủ và sao lưu theo chính sách. Bàn giao `history_level=full` cho lịch sử còn lưu.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm 17 §§5.3, 7.4 và phần liên quan của A08, A16, A17, DDL Workspace và mẫu D03 để đối chiếu tập giữ, danh tính kho và dữ liệu khôi phục.
+- **Đã xong** B1/B2 ghi `vault_id` của gói Toàn Thư viện cùng ảnh chụp và các bản ghi `object`, `archive_op`, `archive_op_item`. Ca SQLite kiểm giữ ID và khôi phục Quyển cùng Chương. B4 so đúng tập khóa blob với revision. Kê khai codec khớp mẫu D03. B6 dùng `CaptureRequest.history` với `HistoryPolicy::{Automatic, Full}`.
+- **API lượt giữ** `with_content_cleanup(&Vault, impl FnOnce(&dyn Fn(&str) -> bool) -> Result<T, AppError>) -> Result<T, AppError>`. Phần gọi phải bọc cả `Vault::write` để giữ khóa đến commit. Các API chụp, đọc, sổ codec và giữ ảnh vẫn thuộc `n1_vault::package`.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib review_` cho 6 lỗi trước sửa. Ca B3 chạy riêng với `--lib review_real_prune_must_preserve_captured_content` cũng đỏ. Ca xen commit 42 kiểm thứ tự còn lại. Rust lõi 384 đạt. Rust và bộ kiểm D03 cùng từ chối gói mẫu có blob thừa. Kiểm Python và pnpm đạt. Cloud thiếu GIO/GObject cho kiểm toàn workspace, kết quả theo CI.
+- **Còn mở** B3 chưa nối `prune_history`. B5 chưa có định danh gốc bền khi kho mới mở. Chạy `cargo test --locked -p lilikan-core --lib n1_vault::package::tests::review -- --ignored` để tái hiện hai lỗi còn mở. A15 bỏ ưu tiên `scope_heads`; dấu sự kiện hiện tại chưa đủ để A16 xác nhận độ phủ.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-1. Giữ hai trường codec như mẫu hiện tại, hay suy codec từ thư mục sau khi P-D03 gộp?
-2. Khi A16 ghi `scope_heads`, dùng mốc lớn nhất ở bảng đó cho Workspace được không? A15 dùng mốc sự kiện bền khi bảng chưa có đầu.
+1. Cho mở phạm vi đúng `n4_versions/retention.rs` để nối B3 qua commit dọn lịch sử được không?
+2. Chốt nơi gọi bộ tạo gốc N2 tại lúc mở kho cho B5, và nơi cấp mốc Workspace chung cho A16.

@@ -181,3 +181,75 @@ fn reader_rejects_a_rehashed_batch_with_a_missing_head() {
     assert_eq!(error.code, "io.unreadable");
     assert!(error.detail.unwrap().contains("Missing required head"));
 }
+
+// Nghiệm thu P-A15 B4: dữ liệu mồ côi có hash tệp đúng vẫn bị từ chối.
+#[test]
+fn review_merged_d03_rejects_unreferenced_content_at_its_batch() {
+    let fixture = Fixture::new();
+    let base =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/phat-trien/hop-dong/mau-bo-tep");
+    let src = base.join("goi-truyen");
+    let root = fixture.destination.join("d03");
+    for relative in files(&src) {
+        let target = root.join(&relative);
+        fs::create_dir_all(target.parent().unwrap()).unwrap();
+        fs::copy(src.join(relative), target).unwrap();
+    }
+    assert!(open_package(&root).is_ok());
+    let path = "content/000001.jsonl";
+    let mut manifest = load_manifest(&root);
+    let entry = manifest["files"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|entry| entry["path"] == path)
+        .unwrap();
+    let mut bytes = fs::read(root.join(path)).unwrap();
+    let orphan = fs::read(base.join("hong/dong-noi-dung-thua").join(path)).unwrap();
+    let added = orphan
+        .split_inclusive(|b| *b == b'\n')
+        .find(|row| {
+            let record: Value = serde_json::from_slice(row).unwrap();
+            record["content_key"]
+                == "1:859a7a4851f7472bee63c548ee4b08a3a37cdfa842591312900059423a668ad4"
+        })
+        .unwrap();
+    bytes.extend_from_slice(added);
+    fs::write(root.join(path), &bytes).unwrap();
+    entry["bytes"] = json!(bytes.len());
+    entry["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
+    fs::write(
+        root.join("manifest.json"),
+        serde_json::to_vec(&manifest).unwrap(),
+    )
+    .unwrap();
+    let error = open_package(&root).unwrap_err();
+    assert_eq!(error.code, "io.unreadable");
+    assert!(error.detail.unwrap().starts_with(path));
+
+    let good = fs::read(src.join(path)).unwrap();
+    let boundary = good.iter().position(|byte| *byte == b'\n').unwrap();
+    let (missing, tail) = good.split_at(boundary);
+    let rest = &tail[1..];
+    let missing: Value = serde_json::from_slice(missing).unwrap();
+    let mut manifest = load_manifest(&root);
+    let entry = manifest["files"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|entry| entry["path"] == path)
+        .unwrap();
+    fs::write(root.join(path), rest).unwrap();
+    entry["bytes"] = json!(rest.len());
+    entry["sha256"] = json!(format!("{:x}", Sha256::digest(rest)));
+    fs::write(
+        root.join("manifest.json"),
+        serde_json::to_vec(&manifest).unwrap(),
+    )
+    .unwrap();
+    let error = open_package(&root).unwrap_err();
+    assert_eq!(error.code, "io.unreadable");
+    let detail = error.detail.unwrap();
+    assert!(detail.contains("Missing required content"));
+    assert!(detail.contains(missing["content_key"].as_str().unwrap()));
+}

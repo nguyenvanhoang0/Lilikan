@@ -22,12 +22,14 @@ mod reader;
 mod snapshot;
 
 pub use codecs::{CodecRegistry, ModuleRecords, PackageCodec, PackageSelection};
-pub use holds::with_unheld_asset;
-pub use manifest::{ExternalEndpoint, PackageFile, PackageFileKind, PackageManifest, PackageScope};
+pub use holds::{with_content_cleanup, with_unheld_asset};
+pub use manifest::{
+    ExternalEndpoint, HistoryPolicy, PackageFile, PackageFileKind, PackageManifest, PackageScope,
+};
 pub use reader::{VerifiedPackage, open_package};
 
 use batches::{canonical_json, write_batches};
-use holds::AssetHold;
+use holds::CaptureHold;
 use manifest::{asset_path, limits};
 use snapshot::Snapshot;
 
@@ -36,6 +38,7 @@ pub struct CaptureRequest<'a> {
     pub destination: &'a Path,
     pub job_id: Uuid,
     pub scope: PackageScope,
+    pub history: HistoryPolicy,
     pub policy_version: u32,
     pub config_version: u32,
 }
@@ -62,7 +65,8 @@ type Observer<'a> = dyn FnMut(Phase<'_>) -> Result<(), AppError> + 'a;
 
 /// Chụp tất cả phạm vi đã chọn tại một mốc, chép blob và ảnh rồi kiểm lại gói.
 /// Hủy tại biên lô trả `op.cancelled`. Thiếu byte ảnh trả `io.unreadable` kèm hash.
-/// Lượt giữ được trả trước khi đọc kiểm vùng tạm, kể cả khi có lỗi hoặc bị hủy.
+/// Lượt giữ blob và ảnh được trả trước khi đọc kiểm vùng tạm, kể cả khi lỗi hoặc hủy.
+/// Mốc sự kiện hiện tại chỉ dùng đối chiếu ảnh chụp đến khi A16 có nguồn mốc chung.
 pub fn capture_package(
     vault: &Vault,
     request: &CaptureRequest<'_>,
@@ -93,11 +97,14 @@ fn capture(
     let limits = limits()?;
     let created_utc_ms = vault.utc_now_ms()?;
     let mut stage = Stage::open(request)?;
-    let hold = AssetHold::begin(vault);
+    let hold = CaptureHold::begin(vault);
     observe(Phase::BeforeSnapshot)?;
     let (snapshot, mut files) = vault.read_transaction(DbFile::Workspace, |tx| {
-        let mut snapshot = snapshot::collect(tx, request.scope, codecs, observe)?;
-        hold.protect(snapshot.assets.keys().cloned());
+        let mut snapshot = snapshot::collect(tx, request.scope, request.history, codecs, observe)?;
+        hold.protect(
+            snapshot.assets.keys().cloned(),
+            snapshot.content_keys.iter().cloned(),
+        );
         let mut files = Vec::new();
         for (directory, values) in std::mem::take(&mut snapshot.groups) {
             let codec = directory.strip_prefix("records/modules/");
@@ -115,6 +122,7 @@ fn capture(
     })?;
     let Snapshot {
         seq,
+        vault_id,
         codecs: module_codecs,
         endpoints,
         content_keys,
@@ -147,13 +155,14 @@ fn capture(
         format_version: limits.version,
         min_reader_format_version: limits.version,
         package_id: Uuid::new_v4(),
+        vault_id,
         kind: request.scope.kind().to_owned(),
         scope: request.scope,
         created_utc_ms,
         snapshot_commit_seq: seq,
         policy_version: request.policy_version,
         config_version: request.config_version,
-        history_level: "full".to_owned(),
+        history_level: request.history.level().to_owned(),
         external_endpoints: endpoints.into_iter().collect(),
         module_codecs,
         files,
