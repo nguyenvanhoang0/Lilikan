@@ -58,6 +58,12 @@ Sau một lần ghi bền, chỉ mục FTS5 tự bắt kịp mà **không giữ 
 
 `crates/lilikan-core/src/foundation/n5_search/` (mã mới ở tệp riêng cho bộ chạy nền và sổ bộ chiếu; sửa `index.rs` chỉ để gọi sổ bộ chiếu thay cho khối `match` theo `event_kind` hiện có) và bộ thử của nó; export trong `mod.rs`. Không chạm `src-tauri/` (lên lịch cho bộ chạy nền là việc của phiếu adapter; xem Không làm), `app/`, migration, `n1_vault/`.
 
+**Ngoại lệ hẹp (12/12, TL, theo duyệt vòng 2 của #164; chủ dự án giao TL xử lý câu hỏi phạm vi).** Được sửa `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs`, **chỉ** chỗ gắn trạng thái N5 (sổ bộ chiếu đã chốt và khóa cập nhật) vào `VaultStorage`, cấu trúc dùng chung giữa mọi handle `Vault` của cùng kho, cùng bộ thử vòng đời của nó. Giới hạn:
+- N1 chỉ giữ chỗ gắn (ví dụ một ô `OnceLock` hoặc `Mutex<Option<…>>` trong `VaultStorage`); **N5 sở hữu nội dung và cách dùng sổ**; phần chiếu và tiến con trỏ vẫn ở `n5_search/`.
+- Trạng thái gắn vào kho **không giữ ngược một bản sao `Vault`** (tránh vòng tham chiếu), để kho nhả được khi handle cuối cùng đóng.
+- Một lần thử chốt sổ khác khi kho vẫn mở trả `conflict.state`; đóng hết handle rồi mở lại cùng đường dẫn thì chốt lại được (ca 9b của vòng 2).
+- Không đổi `Vault::write`, `Vault::read`, `with_connection`, `configure_connection`, thứ tự mở tệp, chính sách khóa tiến trình, migration. Phiếu [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) cũng sửa `storage/mod.rs` (ở `Vault::write`): hai bên khác vùng; PR gộp sau phải gộp `main` vào nhánh trước.
+
 ## Hợp đồng
 
 Không đổi hợp đồng IPC, mã lỗi, tham số. API Rust công khai mới: bộ chạy nền (nhận số sự kiện mỗi lô từ bên gọi), sổ bộ chiếu; chữ ký ghi vào Bàn giao cho P-C12, P-C13 và phiếu adapter.

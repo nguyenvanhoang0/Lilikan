@@ -73,7 +73,7 @@ Ca 7 và 8 đến 9 dùng điểm ngắt và đồng hồ thử của P-A14; ca 
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/nen/0009_n1_moc_workspace.sql` (mới); `docs/phat-trien/sqlite/so_chu_so_huu.toml` (khai `workspace_marks`, chủ `n1`); `Cargo.toml` gốc (chỉ thêm feature `hooks` cho `rusqlite`); `crates/lilikan-core/src/foundation/n1_vault/storage/` (`Vault::write`, hook, hàm đọc `workspace_commit_seq`, bộ thử). Không chạm `package/` (P-A15), `modules/`, `app/`, `src-tauri/`, và không sửa `0001` đến `0008`.
+`docs/phat-trien/sqlite/workspace/nen/0009_n1_moc_workspace.sql` (mới); `docs/phat-trien/sqlite/so_chu_so_huu.toml` (khai `workspace_marks`, chủ `n1`); `Cargo.toml` gốc (chỉ thêm feature `hooks` cho `rusqlite`); `crates/lilikan-core/src/foundation/n1_vault/storage/` (`Vault::write`, hook, hàm đọc `workspace_commit_seq`, bộ thử). Không chạm `package/` (P-A15), `modules/`, `app/`, `src-tauri/`, và không sửa `0001` đến `0008`. [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) có ngoại lệ hẹp ở cùng tệp `storage/mod.rs` (struct `VaultStorage`, chỗ gắn trạng thái N5); hai bên khác vùng, PR gộp sau gộp `main` vào nhánh trước.
 
 ## Hợp đồng
 
