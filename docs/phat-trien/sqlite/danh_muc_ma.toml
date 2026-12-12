@@ -177,6 +177,7 @@ turn_orphaned = { chu = "m06_prop", ten = "Lượt mệnh đề mất cảnh", d
 wiki_candidate = { chu = "m02_wiki", ten = "Ứng viên Wiki từ bản văn", dedupe = "cand:<profile|name>:<chapter>" }
 wiki_chapter_review = { chu = "m02_wiki", ten = "Duyệt Wiki sau Chương", dedupe = "chapter:<id>" }
 wiki_duplicate = { chu = "m02_wiki", ten = "Hồ sơ có thể trùng, gợi ý gộp", dedupe = "dup:<id>:<id>" }
+wiki_ref_purged = { chu = "m02_wiki", ten = "Giá trị trỏ tới hồ sơ đã xóa vĩnh viễn", dedupe = "ref:<attribute_id>" }
 idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
 moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<id>" }
 moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }
@@ -305,3 +306,11 @@ backup_state = ["up_to_date", "pending", "running", "failed"]
 # Quyết định khi cùng ID mà dữ liệu khác lúc nhập (17 §7.4 bước 3): dùng lại khi trùng hệt; giữ SQLite, nhận thay đổi, tạo bản sao.
 # Ghi ở op_item_results.result. Dùng: A18.
 import_decision = ["reuse", "keep_local", "take_incoming", "copy"]
+
+[m02.attribute]
+# wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
+value_kind = ["text", "number", "date", "option", "ref"]
+
+[m03.relation]
+# rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.
+family_no = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
