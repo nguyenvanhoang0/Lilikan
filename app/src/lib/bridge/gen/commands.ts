@@ -36,6 +36,8 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
+import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
@@ -97,8 +99,6 @@ type VaultImportPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultLastGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultLastGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
