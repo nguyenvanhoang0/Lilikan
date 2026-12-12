@@ -1,6 +1,6 @@
 # P-M03 · Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N8) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (chủ dự án chốt 12/12); **Mở khóa** phiếu khung M03 và mọi phiếu có loại quan hệ tự đặt
 
 ## Mục lục đọc
@@ -70,7 +70,7 @@ Migration `m03_rel/0002` dựng lại `rel_types`. Phục hồi khi lỗi: bất
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 10 ô, cách dựng lại trong giao dịch)
+- [x] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 10 ô, cách dựng lại trong giao dịch)
 - [ ] Migration `0002` và ca 1 đến 4, 8 đến 10
 - [ ] Kiểm họ khi tạo loại: ca 5 đến 7
 - [ ] Ghi Bàn giao (nêu cách dựng lại bảng đã dùng)
@@ -86,4 +86,12 @@ Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước, 4/4 mục phiếu và 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của phiếu để lập kế hoạch, mẫu PR và khung Bàn giao/Phiếu Cơ chế trong `phieu-viec.md` để ghi trạng thái, Thiết kế SQLite §3 để đối chiếu giao dịch, mục Q3 ở #162 và PR #170 để đối chiếu quyết định, các dòng danh mục và hợp đồng liên quan để xác định đầu vào và mã lỗi.
+- **Đã xong** Kế hoạch cho 6 bất biến và 10 ô Bảng ca trên PR nháp. Phiếu đang ở `dang_lam`.
+- **Kiểm** `quick_check.py` đạt 2/2. Thăm dò trong bộ nhớ bằng SQLite nhúng 3.51.3 và DDL `0001` của M3. Hai lần `foreign_key_check` đều rỗng, trước và sau dựng lại. `COMMIT` báo `SQLITE_CONSTRAINT_FOREIGNKEY` (787). Rollback giữ lược đồ `0001` và đủ 5 loại, 2 cạnh, 1 mục tiêu.
+- **Còn mở** Chờ xác nhận kế hoạch và lựa chọn cách dựng lại bảng. Các ca nghiệm thu sẽ chạy trong phiên viết mã.
+- **Tiêu hao** 1 phiên. Chưa có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án · Cần chốt**
+
+Với 2 cạnh và 1 mục tiêu còn trỏ cùng `type_id`, chuỗi `defer_foreign_keys = ON` → tạo bảng → chép → bỏ bảng cũ → đổi tên → tạo chỉ mục vẫn lỗi ở `COMMIT`. Xin chốt cách dựng lại trong giao dịch hiện hành, giữ cả hai khóa ngoại và đủ dữ liệu theo bất biến 1–3, 5.
