@@ -573,6 +573,8 @@ readable/
 
 Thử giới hạn **16 MiB chưa nén hoặc 512 bản ghi mỗi lô**, cắt tại biên bản ghi. Một bản ghi hợp lệ lớn hơn ngưỡng lô được ghi riêng theo giới hạn đọc đã công bố của định dạng. Việc tách lô cũng áp dụng cho danh mục quan hệ và phụ thuộc lớn. Nếu đóng ZIP, thử gói lớn và ZIP64 trên Windows, kiểm đường dẫn, số mục, giới hạn mỗi tệp của ổ đích và ngân sách giải nén.
 
+**Gói thư viện của mô-đun (Wiki, 12/12).** Gói chuyên đề (thuật ngữ, tính cách, bộ phận cơ thể…) đi qua cùng định dạng gói phiên bản 2, codec mô-đun `wiki` ở `records/modules/wiki/`. Mỗi gói có **ID nguồn phát hành** (ai phát hành), **phiên bản phát hành** và mỗi mục có **ID mục cố định**; ba thứ này tách khỏi `format_version` và phiên bản codec. Đối chiếu theo (ID nguồn phát hành, ID gói, ID mục); cùng danh tính và phiên bản mà khác nội dung thì báo xung đột ở bước xem trước. Nạp vào Dùng chung, Truyện tham chiếu qua `scope_shared_refs`; sửa trong Truyện tạo bản riêng với ID mới. Cập nhật mặc định giữ mục đã sửa tại đích. Lượt đầu chỉ nhận gói do dự án phát hành. Gói rút một mục thì giữ mục đó khi còn được dùng ở đâu đó, ngược lại ẩn. Tính ảnh hưởng của lượt cập nhật theo tham chiếu hiện hành, không theo danh sách Truyện từng nạp gói.
+
 Ví dụ tối thiểu của một revision trong lô bản ghi Doc. Dòng trong lô nội dung dùng cùng `content_key` và cây văn bản định danh bên dưới. Manifest thực tế kiểm hash cả hai lô.
 
 ```json

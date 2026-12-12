@@ -64,6 +64,8 @@ Bảy nhãn: Nhân vật, Sinh vật, Vật phẩm, Địa điểm, Tổ chức,
 | Quy tắc và giới hạn | Hệ thống, quy tắc | Quy tắc, giới hạn và cái giá, ngoại lệ |
 | Thang bậc | Hệ thống, quy tắc | Hệ bậc, các bậc (mô hình ở [§4.5](#a18-cap-bac)) |
 
+**Lưu và gom (12/12).** 18 mục ở bảng trên là mục lưu. Tám nhóm của A9 chỉ là cách gom khi đọc hồ sơ dài, để sau Wiki đầu tiên. Mục con riêng của một hồ sơ (ví dụ «Túi đồ» của một nhân vật) có tên, mục cha và cờ ẩn của riêng hồ sơ đó, ẩn khác với thu gọn và không mất giá trị.
+
 Bộ công cụ quyết định mục nào có trong danh sách. Ví dụ: tắt **Hệ cấp bậc, cây kỹ năng, chỉ số** thì mục Thang bậc không có trong danh sách; tắt **Nơi chốn** thì mục Vị trí và địa lý không có Đường đi, Cai quản. Bật lại là thấy, dữ liệu không mất.
 
 ### 1.3. Soạn và trình bày
@@ -220,6 +222,8 @@ Ba tầng: **Cấu trúc** (khách quan, ít đổi), **Xã hội** (khách quan
 | 7 | Thái độ và tình cảm | Nội tâm | Nền móng | A cảm thấy thế nào về B? Mỗi phía một nửa cạnh | Cơ bản |
 | 14 | Tri thức và nhận định | Nội tâm | Nền móng | Ai biết, tin, nghi ngờ điều gì, từ lúc nào? | Nâng cao |
 | 16 | Mục tiêu và ý định | Nội tâm | Nền móng | A muốn điều gì thành sự thật? | Nâng cao |
+
+**Họ 17 · Khác (12/12).** Họ cho loại quan hệ tác giả tự đặt: chỉ hiển thị và tra cứu, không suy luận, không có tính chất bắc cầu, không vòng, không chênh tuổi. Số họ hợp lệ nằm ở danh mục mã (`[m03.relation] family_no`), không ở `CHECK` của DDL.
 
 Các họ “Nâng cao” đều cần suy luận hoặc lớp “ai biết”. Loại quan hệ chỉ có ở Nâng cao: đường đi, là một với, chỉ huy trực tiếp, cai quản, khống chế ngầm, trung thành, đang giữ, hứa / thề.
 
@@ -381,6 +385,12 @@ Bộ công cụ = một cách viết + các gói xếp lớp + phần tự chỉ
 | 29/11 | Ảnh và tài sản bản đồ | Mục Ảnh làm kho ảnh tài sản bản đồ, người dùng tự thêm; ảnh lưu trên máy; gói tài sản không chia sẻ giữa người dùng; trang web Lilikan về sau có thể có gói mới để tải |
 | 29–30/11 | Wiki × Wiki hai mức | Tách Cơ bản, Nâng cao. Cơ bản không có góc nhìn, không có P2, chỉ quan hệ trực tiếp với nhân vật đang chọn |
 | 30/11 | Tạo hồ sơ Wiki | Trang soạn thảo để trống; người dùng mở thanh công cụ và chọn mục cần dùng; mục phân loại theo nhãn: dùng chung cho mọi hồ sơ, hoặc riêng cho địa điểm, vật phẩm, nhân vật |
+| 12/12 | Wiki linh hoạt: ba cách nối | Quan hệ (hai hồ sơ, theo họ), mang theo thời gian (M7), trường thông tin (M2). Đặc điểm như tính cách gắn nền ở M2, diễn biến theo Chương ở M7; Wiki cơ bản chạy khi M7 tắt (P-T04, bốn tài khoản đồng thuận) |
+| 12/12 | Từ điển trường | Định nghĩa trường lưu trong cơ sở dữ liệu (bảng mới của M2), không còn ở mã. Mã trường bất biến, đổi tên được, không đổi kiểu, ẩn thay cho xóa; tùy chọn có ID riêng (P-M02) |
+| 12/12 | Họ 17 «Khác» | Thêm họ 17 cho loại quan hệ tự đặt, chỉ hiển thị và tra cứu, không suy luận. DDL chỉ kiểm `family_no ≥ 1`, danh mục họ ở `danh_muc_ma.toml` (P-M03) |
+| 12/12 | Mục Wiki lưu | 18 mục theo nhãn (§1.2) là mục lưu; 8 nhóm của A9 chỉ để gom khi đọc, để sau Wiki đầu tiên. Mục con riêng của hồ sơ lưu ở `wiki_sections` (tên, mục cha một mức, cờ ẩn) |
+| 12/12 | Đích `ref` của giá trị | Khóa ngoại có kiểu tới `objects`, do chủ giá trị (M2, M7) giữ cùng giao dịch. Gộp hồ sơ chuyển đích, hoàn tác đọc nhật ký gộp. Xóa vĩnh viễn để dấu `purged_stub` (KT-03), việc vào Cần xử lý, hộp xác nhận nêu số chỗ đang dùng (P-M12) |
+| 12/12 | Gói Wiki | ID mục cố định, ID nguồn phát hành và phiên bản phát hành tách khỏi phiên bản codec; lượt đầu chỉ nhận gói do dự án phát hành, gói rút mục thì giữ mục còn được dùng (17 §7.2) |
 
 ## 7. Còn mở
 

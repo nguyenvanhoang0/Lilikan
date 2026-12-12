@@ -1,20 +1,20 @@
 # P-T04 · Thảo luận: dữ liệu Wiki linh hoạt (trường, ba cách nối, gói thư viện)
 
-- **Làn** TL · **Bước** Đợt 3 (chuẩn bị) · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** G2, G3, G4, G5
+- **Làn** TL · **Bước** Đợt 3 (chuẩn bị) · **Cỡ** M · **Hạng** TL · **Trạng thái** xong · **Nhận** G2, G3, G4, G5
 - **Cần có trước** —; **Mở khóa** P-M02 (phiếu khung Wiki), migration của M2, M3, M7, định dạng gói Wiki và mọi phiếu Wiki đợt 3
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T04`; không mở cả tệp. Đọc đủ 6/6 mục trước khi viết bài, ghi "Đã đọc 6/6" ở đầu bài vòng 1.
+**6 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T04`; không mở cả tệp. Đọc đủ 6/6 mục trước khi viết bài, ghi "Đã đọc 6/6" ở đầu bài vòng 1.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | toàn tệp | 1–117 | 1.680 |
-| 2 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 1.2. Mục Wiki | 40–68 | 524 |
-| 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.2. Ba tầng và 16 họ | 201–225 | 612 |
-| 4 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.5. Hệ cấp bậc và cây kỹ năng | 268–275 | 181 |
-| 5 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.8. Lược đồ dữ liệu | 302–321 | 211 |
-| 6 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 542–585 | 440 |
+| 1 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | toàn tệp | 1–133 | 2.032 |
+| 2 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 1.2. Mục Wiki | 40–70 | 591 |
+| 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.2. Ba tầng và 16 họ | 203–229 | 662 |
+| 4 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.5. Hệ cấp bậc và cây kỹ năng | 272–279 | 181 |
+| 5 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.8. Lược đồ dữ liệu | 306–325 | 211 |
+| 6 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 542–587 | 609 |
 
 Ngoài bảng, đọc theo góc nhìn của mình (không bắt buộc cả bốn): `docs/phat-trien/sqlite/README.md` và các tệp DDL `wiki_*`, `rel_*`, `moc_*` ở thư mục mô-đun; `docs/phat-trien/hop-dong/` (hợp đồng đọc Wiki); `docs/thiet-ke/` (bản sao canvas A9, A15, A18; có thể cũ, canvas gốc mới là chuẩn và tài khoản GPT không mở được).
 
@@ -111,20 +111,20 @@ Phiếu thảo luận, không có mã nên không có miền mới. Quyết đ�
 
 ## Tiến độ
 
-- [ ] G2 vòng 1 (dữ liệu và migration)
-- [ ] G3 vòng 1 (gói, nhập, xuất)
-- [ ] G4 vòng 1 (tìm kiếm, Unicode, hợp đồng đọc)
-- [ ] G5 vòng 1 (trải nghiệm và phạm vi)
-- [ ] Vòng 2 của cả bốn
-- [ ] Duyệt TL
-- [ ] Chủ dự án chốt; TL ghi tài liệu
+- [x] G2 vòng 1 (dữ liệu và migration)
+- [x] G3 vòng 1 (gói, nhập, xuất)
+- [x] G4 vòng 1 (tìm kiếm, Unicode, hợp đồng đọc)
+- [x] G5 vòng 1 (trải nghiệm và phạm vi)
+- [x] Vòng 2 của cả bốn
+- [x] Duyệt TL
+- [x] Chủ dự án chốt; TL ghi tài liệu
 
 ## Nghiệm thu
 
-- [ ] Bốn bài vòng 1 đúng mẫu, mỗi bài trả lời đủ Q1 đến Q8 và có ít nhất ba ca số ở góc nhìn của mình
-- [ ] Bốn bài vòng 2
-- [ ] Bình luận duyệt TL có bảng Q1 đến Q8, phiếu bị ảnh hưởng và câu hỏi cho chủ dự án
-- [ ] Mỗi câu có một phương án đồng thuận hoặc đúng hai phương án đối lập kèm hệ quả
+- [x] Bốn bài vòng 1 đúng mẫu, mỗi bài trả lời đủ Q1 đến Q8 và có ít nhất ba ca số ở góc nhìn của mình
+- [x] Bốn bài vòng 2
+- [x] Bình luận duyệt TL có bảng Q1 đến Q8, phiếu bị ảnh hưởng và câu hỏi cho chủ dự án
+- [x] Mỗi câu có một phương án đồng thuận hoặc đúng hai phương án đối lập kèm hệ quả
 
 ## Không làm
 
@@ -132,4 +132,8 @@ Viết mã, migration, tài liệu đặc tả hay canvas; viết phiếu khung 
 
 ## Bàn giao
 
-(TL điền sau khi chủ dự án chốt: liên kết bình luận duyệt, quyết định, phiếu và tài liệu đã sửa)
+- Thảo luận: issue #162, hai vòng, bốn tài khoản (G2 đến G5), 8 bài. Bình luận duyệt TL: `## Duyệt TL · P-T04` (issue #162, 12/12). Quyết định TL: bình luận `## Quyết định TL · P-T04` cùng issue (chủ dự án đồng ý 12/12).
+- Quyết định: họ 17 «Khác» chỉ hiển thị và tra cứu; lưu 18 mục theo nhãn, tám nhóm A9 chỉ để gom khi đọc; gói lượt đầu chỉ nhận gói dự án phát hành, gói rút mục thì giữ mục còn được dùng; xóa vĩnh viễn hồ sơ đang được trỏ tới theo KT-03 (để `purged_stub`, việc vào Cần xử lý, hộp xác nhận nêu số chỗ dùng).
+- Tài liệu đã sửa: đặc tả 30/11 (§1.2, §4.2, §6), phân tích 10/12 (khối «Đã chốt 12/12», §4), 17 §7.2 (gói thư viện), `danh_muc_ma.toml` (`[m02.attribute]`, `[m03.relation]`, `wiki_ref_purged`).
+- Phiếu mới: [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md).
+- Còn lại: tài khoản Claude đối chiếu canvas A9 và A15 về 8 hay 18 mục (không chặn P-M02); phiếu sau Wiki đầu tiên: bảng tra, dự kiến, hồ sơ con theo mẫu, trang giải thích, codec gói Wiki, hợp đồng đọc chi tiết, chiếu tìm kiếm Wiki, M7 dùng đích `ref`.
