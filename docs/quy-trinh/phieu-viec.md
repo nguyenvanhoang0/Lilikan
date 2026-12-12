@@ -138,6 +138,7 @@ Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 - có **ví dụ số**: "đầu vào → kết quả" (ví dụ: "đoạn dài 120, con trỏ 127 chưa lưu → điểm ghi 120");
 - **định nghĩa** mọi thuật ngữ mới ngay tại chỗ;
 - nói rõ ca đó **trong** hay **ngoài** miền;
+- quyết định có **trạng thái ở adapter** (trường nhớ, cờ, bộ đệm): lần theo mọi đường ghi và xóa nó trong mã (kể cả đường trả lỗi và đường `opened` với dữ liệu thiếu) và ghi từng đường vào ví dụ số; rồi đối chiếu **từng dòng Nghiệm thu** với Phạm vi sửa, mỗi tệp và hàm dòng đó buộc phải sửa có trong Phạm vi (#154: hai lỗi Chặn vòng 2 sinh từ chỗ này);
 - PR TL chạm bất biến, miền hay phạm vi sửa được duyệt như mã: người duyệt đọc từng câu như một đặc tả và chỉ ra chỗ hiểu được hai cách.
 
 ## Mục lục đọc

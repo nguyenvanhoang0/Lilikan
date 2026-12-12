@@ -34,14 +34,14 @@ Ví dụ: kho `D:\Viết\Kho Lilikan` bị OneDrive giữ → 4b; đóng OneDriv
 
 - **Không thêm thiết lập N6, không thêm mã.** Hai đường dẫn khác nhau, hai nguồn khác nhau, đều không lưu thêm gì trên đĩa:
   - **"Kho lần trước" ở 4a** = mục **sổ đăng ký kho** (MHT-05) có `open_seq` lớn nhất, như `most_recent()` của adapter. Sổ trống hoặc mục lớn nhất có `folder_exists = false` thì không hiện dòng.
-  - **Đích của 4b và 4c** = **kho của lượt mở vừa lỗi**, không phải kho mở thành công gần nhất. Adapter nhớ trong bộ nhớ (một trường trong `AppState`, mất khi tắt ứng dụng) thư mục đích của lượt `vault_open` gần nhất đã xác định được đích, kể cả đích do hộp chọn gốc trả về; lượt mở thành công thì xóa trường này. Ví dụ: sổ có A (`open_seq` 5) và B (`open_seq` 7); tự mở B mất thư mục thì rơi về hộp chọn, tác giả chọn A, A bị chương trình khác giữ → `vault.locked`: 4b trỏ **A**, dù 4a vẫn nói kho lần trước là B.
+  - **Đích của 4b và 4c** = **kho của lượt mở vừa lỗi**, không phải kho mở thành công gần nhất. Adapter nhớ trong bộ nhớ (một trường trong `AppState`, mất khi tắt ứng dụng) thư mục đích của lượt `vault_open` gần nhất đã xác định được đích, kể cả đích do hộp chọn gốc trả về. Mỗi lượt ghi đè giá trị cũ; **không xóa khi mở thành công** (giao diện chỉ đọc trường này ở các màn lỗi 4b, 4c, nên giá trị cũ không gây hại). Ghi ngay khi đích đã biết, trước khi mở bản làm việc, nên lượt mở trả lỗi hay trả `opened` với `folder_exists = false` đều để lại đích. Ví dụ: sổ có A (`open_seq` 5) và B (`open_seq` 7); tự mở B mất thư mục thì rơi về hộp chọn, tác giả chọn A, A bị chương trình khác giữ → `vault.locked`: 4b trỏ **A**, dù 4a vẫn nói kho lần trước là B.
 - **Một lệnh đọc mới, làm trong phiếu này (thay phiếu C14, đã bỏ).** `vault_last_get` (query, đã ghi ở `lenh_nen_v0.toml`): không tham số; trả `{ last_opened, last_attempt }`, mỗi phần là `Option` của `{ vault_folder, folder_exists }` (kiểu `VaultLastGetReq`, `VaultLastGetRes`). `last_opened` cho 4a, `last_attempt` cho 4b, 4c. "Mở lại" ở 4a và "Thử lại" ở 4b gọi `vault_open` với `vault_folder` của phần tương ứng; Thử lại giữ nguyên `op_id` của lượt lỗi (do giao diện giữ).
 - **`folder_exists` là kiểm trực tiếp, không đọc từ sổ.** `RegistryEntry` không có trường này. Lệnh kiểm thư mục thật lúc gọi (`Path::is_dir()` trên đường dẫn đã chuẩn hóa); ổ rời chưa cắm cho `false`.
 - **Lệnh chỉ đọc.** Thêm `Registry::peek` (lấy khóa sổ ngắn `vaults.lock`, đọc `vaults.json`, **không** gọi `recover()` của P-B11, không ghi). Không dùng `Registry::lock`, vì nó chạy phục hồi dựng kho dở. Không tăng `open_seq`, không mở kho nào, không đụng khóa của kho khác.
 
 ## Phạm vi sửa
 
-`app/src/app/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/vault.rs` chỉ phần lệnh `vault_last_get`, `Registry::peek` và bộ thử của chúng; `src-tauri/src/main.rs` chỉ dòng đăng ký lệnh trong `register_commands`; `src-tauri/src/state.rs` chỉ trường nhớ đích lượt mở gần nhất; phần nối cầu `WritingCommands` (mẫu giả và bản Tauri thật) cho lệnh này; kiểu TS sinh ra (`VaultLastGetReq`, `VaultLastGetRes`) commit cùng PR.
+`app/src/app/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/vault.rs` chỉ phần lệnh `vault_last_get`, `Registry::peek`, dòng ghi đích trong `open_vault` và `open_entry` (chữ ký IPC của `vault_open` giữ nguyên) và bộ thử của chúng; `src-tauri/src/main.rs` chỉ dòng đăng ký lệnh trong `register_commands`; `src-tauri/src/state.rs` chỉ trường nhớ đích lượt mở gần nhất; phần nối cầu `WritingCommands` (mẫu giả và bản Tauri thật) cho lệnh này; kiểu TS sinh ra (`VaultLastGetReq`, `VaultLastGetRes`) commit cùng PR.
 
 ## Hợp đồng
 
@@ -66,10 +66,11 @@ Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn (`vault
 ## Nghiệm thu
 
 - [ ] Ca Rust: `last_opened` là mục `open_seq` lớn nhất; sổ trống trả hai phần none; không đổi `open_seq`; không chạy phục hồi và không ghi sổ (so sánh `vaults.json` và thư mục `vaults.staging` trước và sau, kể cả khi sổ có mục `pending`)
-- [ ] Ca Rust: sổ có A (5) và B (7); B mất thư mục, hộp chọn trả A, A bị khóa → `last_attempt` là A với `folder_exists = true`, `last_opened` là B với `folder_exists = false`; mở thành công thì `last_attempt` thành none
+- [ ] Ca Rust: sổ có A (5) và B (7); B mất thư mục, hộp chọn trả A, A bị khóa → `last_attempt` là A với `folder_exists = true`, `last_opened` là B với `folder_exists = false`; sau đó một lượt mở thành công vẫn để `last_attempt` là đích của lượt đó (không xóa)
+- [ ] Ca Rust: 4a bấm Mở lại B, thư mục B đã đổi tên → `vault_open` trả `opened` với `folder_exists = false`, `last_attempt` là B với `folder_exists = false`; 4c dùng nó cho liên kết mở thư mục cha
 - [ ] Ca Rust: thư mục của mục lớn nhất bị gỡ sau lần mở cuối → `folder_exists = false` (kiểm thật, không đọc từ sổ)
 - [ ] Ca qua Tauri: gọi `vault_last_get` bằng `invoke` đã đăng ký (không gọi hàm trực tiếp); sổ rỗng trả `{ last_opened: null, last_attempt: null }`
-- [ ] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` hoặc `vault.not_found` → 4c trỏ đích `last_attempt`
+- [ ] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt`
 - [ ] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
