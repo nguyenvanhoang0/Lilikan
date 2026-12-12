@@ -43,6 +43,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A12](P-A12-chuong-co-doc-trong.md) | Chương mới có Doc trống trong cùng giao dịch | A | S2 | S | — | — | P-A03, P-A04, P-C02 |
 | [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | — | P-A12 |
 | [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N0) | — |
+| [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) | Chụp bộ tệp và hợp đồng bộ tệp | A | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1) | P-T01, P-T02 |
+| [P-A19](P-A19-xuat-chuong-markdown.md) | Xuất Chương ra Markdown | A | Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) | S | Thường | — | P-T01, P-T03 |
 | [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
@@ -83,9 +85,11 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C08](P-C08-tim-theo-ban-chinh.md) | Tìm kiếm theo bản chính sau khi đổi bản chính | C | S3 | S | — | — | P-A05, P-C04 |
 | [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | — | — |
 | [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Đầu nhóm | Cơ chế (N0, N8) | P-C05, P-A10 |
+| [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) | Cập nhật FTS5 sau khi ghi: bộ chạy nền và chỗ đăng ký bộ chiếu | C | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1, N7) | P-T01, P-T02, P-C04, P-C08 |
 | [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
+| [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
 | [P-D05](P-D05-bo-chuoi-unicode-mau.md) | Bộ chuỗi Unicode mẫu dùng chung cho bộ thử | D | Đợt 2 | S | Thường | — | P-T03 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
