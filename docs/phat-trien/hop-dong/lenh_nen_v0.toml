@@ -25,7 +25,7 @@ tr = "m10_tr"
 [lenh]
 vault_open = { loai = "mutation", buoc = 3, mo_ta = "Mở kho theo đường dẫn; trả thông tin kho, khóa vault_capabilities lạ nếu có" }
 vault_status = { loai = "query", buoc = 3, mo_ta = "Trạng thái thư mục kho, chế độ chỉ đọc, sao lưu gần nhất" }
-vault_last_get = { loai = "query", buoc = 4, mo_ta = "Kho lần trước: mục sổ đăng ký kho có open_seq lớn nhất (MHT-05), trả đường dẫn đã chuẩn hóa và folder_exists; không có mục nào mở thành công thì trả none. Chỉ đọc, giữ khóa sổ ngắn (dùng: P-B22; quyết định TL 11/12 chiều, thay C14)" }
+vault_last_get = { loai = "query", buoc = 4, mo_ta = "Hai đích kho cho màn Chưa mở kho: last_opened (mục sổ đăng ký kho có open_seq lớn nhất, MHT-05; dùng cho 4a) và last_attempt (thư mục của lượt vault_open gần nhất đã xác định đích, kể cả đích từ hộp chọn; xóa khi mở thành công; dùng cho 4b, 4c). Mỗi phần trả đường dẫn đã chuẩn hóa và folder_exists kiểm trực tiếp, hoặc none. Chỉ đọc: khóa sổ ngắn, không chạy phục hồi, không ghi (dùng: P-B22; quyết định TL 11/12 chiều, sửa 12/12 theo duyệt #154)" }
 vault_rebuild_folder = { loai = "mutation", buoc = 5, mo_ta = "Dựng thư mục kho mới từ SQLite khi thư mục bị dời" }
 vault_folder_relink = { loai = "mutation", buoc = 5, mo_ta = "Chỉ chỗ mới khi không thấy thư mục kho: kiểm mã kho trong kê khai (khác thì vault.id_mismatch), nối lại, lập lại chỉ mục (17 §7.4 Chỗ kho; P-T01, dùng: A17, P-B22)" }
 vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Đưa đối tượng vào Lưu trữ kèm mục đi cùng" }

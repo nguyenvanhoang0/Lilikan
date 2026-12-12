@@ -25,7 +25,7 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 |---|---|---|
 | 2a | P-B16 giao diện sập · A15 chụp bộ tệp (hợp đồng bộ tệp) · C11 cập nhật FTS5 sau ghi · D03 mẫu vòng SQLite ↔ bộ tệp | P-B20 Thư viện, trang Truyện (sau chốt) |
 | 2b | P-B17 mở lần hai · A16 sao lưu cuối phiên, tạo bù đầu phiên · A17 dựng lại SQLite trống và thư mục kho · C12 tìm có dấu / không dấu | P-B23 khung cửa sổ riêng |
-| 2c | A18 nhập có xem trước, nhập lặp không nhân đôi · A19 xuất Chương Markdown · C13 khôi phục, dựng lại chỉ mục · B24 lệnh Tauri nhập / xuất / sao lưu, hộp chọn tệp · A20 giờ lưu trong `EdDocOpenRes` (P-B21) · ~~C14~~ bỏ: lệnh đọc kho lần trước `vault_last_get` làm trong P-B22 | P-B22 màn Chưa mở kho · P-B21 màn sự cố |
+| 2c | A18 nhập có xem trước, nhập lặp không nhân đôi · A19 xuất Chương Markdown · C13 khôi phục, dựng lại chỉ mục · B24 lệnh Tauri nhập / xuất / sao lưu, hộp chọn tệp · ~~A20~~ bỏ: v0 không ghi giờ lưu ở màn sự cố (P-B21, PR TL #134) · ~~C14~~ bỏ: lệnh đọc kho lần trước `vault_last_get` làm trong P-B22 | P-B22 màn Chưa mở kho · P-B21 màn sự cố |
 | 2d | B25 hoàn thiện editor Việt–Anh (13) · C15 mở đúng bản / đoạn từ kết quả tìm · D04 bộ truy vấn có đáp án · B28 nối màn sao lưu, nhập / xuất · B29 nối màn tìm | B26 màn sao lưu, nhập / xuất · B27 màn tìm (M06) |
 | Cuối | Nghiệm thu ứng viên beta (13–14), người kiểm trên Windows | |
 
@@ -40,8 +40,7 @@ P-B16, P-B17 là phiếu Cơ chế, không phải UI/UX: chữ hộp thoại TL 
 | Phiếu | Cần chốt |
 |---|---|
 | P-B20 | Canvas A0 đổi 09/12 ([ghi chép](../thiet-ke/README.md#0912--thư-viện-và-trang-truyện-a0)): thanh tiến độ Quyển ở v0; nơi nhớ kiểu xem Cột / Lưới; thẻ "Một mạch" hay giữ mục Ngoài Quyển; ngoại lệ cho quy tắc dropdown với hàng tab điều hướng |
-| P-B21 | Màn sự cố theo A19: giờ "lần lưu gần nhất" (thêm `saved_utc_ms` vào `EdDocOpenRes` hay v0 không ghi giờ) |
-| P-B22 | Màn Chưa mở kho theo A19: đã chốt 11/12 chiều, "kho lần trước" đọc từ sổ đăng ký kho (không thêm mã N6); nút "Chỉ chỗ mới…" chờ bước 5. Lệnh đọc `vault_last_get` làm ngay trong phiếu (thay C14); chỉ còn chờ nhận phiếu |
+| P-B22 | Màn Chưa mở kho theo A19: đã chốt 11/12 chiều, "kho lần trước" đọc từ sổ đăng ký kho (không thêm mã N6); đích của 4b, 4c là kho của lượt mở vừa lỗi (sửa 12/12 theo duyệt #154). Nút "Chỉ chỗ mới…" chờ bước 5. Lệnh đọc `vault_last_get` làm ngay trong phiếu (thay C14); chỉ còn chờ nhận phiếu |
 
 Sau khi chốt: TL điền Bất biến, Bảng ca (phiếu Cơ chế), bỏ dòng Cần chốt, chuyển `san_sang`. Mỗi quyết định ghi kèm ví dụ số.
 
