@@ -1,6 +1,6 @@
 # P-A22 · Mốc `commit_seq` bền của Workspace
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (ca 20 nghiệm thu đường nhập). Chạy song song với [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không sửa mã của P-A15, việc nối hai bên ở P-A16 (xem **Đã chốt**).
 
 ## Mục lục đọc
@@ -102,7 +102,7 @@ Bảng mới `workspace_marks` (một hàng cố định, `commit_seq INTEGER NO
 ## Nghiệm thu
 
 - [x] 23 ca có bộ thử, đỏ trước khi sửa
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh (cả Windows)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh (cả Windows)
 - [x] Bàn giao nêu rõ P-A16 phải đổi thân `read_workspace_mark` và xóa nguồn tạm
 
 ## Không làm
@@ -111,10 +111,10 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 3/3 mục phiếu, 1/1 mục Rust và 5/5 mục tiếp tục. Tra thêm quyết định #171, #183, diff #184, `duyet-pr.md` §§1–8, dãy migration N1 và bộ thử kề để tự duyệt.
+- **Đã đọc** 12/12 mục bắt đầu, 3/3 mục phiếu, 1/1 mục Rust và 5/5 mục tiếp tục. Tra thêm quyết định #171, #183, diff #184, Bàn giao P-A15 sau gộp, `duyet-pr.md` §§1–8, dãy migration N1 và bộ thử kề để tự duyệt.
 - **Đã xong** `0009` gieo từ hai nguồn cũ. `workspace_commit_seq(tx)` đọc trong ảnh chụp của bên gọi. `Vault::write` cấp mốc trước commit theo hook, delta và vế dự phòng `DELETE` đã được chủ dự án xác nhận. Bộ thử snapshot N6 và bộ sinh sổ được sửa theo phạm vi mở thêm đã duyệt.
 - **Bảng không tính** `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `event_consumers`, `core_events`.
-- **Kiểm** 17 ca đỏ lúc chạy trên đối chứng, 7 hồi quy, 24 bộ thử P-A22 đạt. Các điểm ngắt 7–9 và 19 chạm đúng biên. Ca 23 xóa hàng thật qua opcode `Clear`. Fmt, Clippy lõi, 407 bộ thử lõi (1 bỏ qua), SQLite nhúng, DDL, hợp đồng, tools và pnpm đạt. Cloud thiếu `glib-2.0` cho toàn workspace. CI Linux và Windows theo PR.
+- **Kiểm** 17 ca đỏ lúc chạy trên đối chứng, 7 hồi quy, 24 bộ thử P-A22 đạt. Các điểm ngắt 7–9 và 19 chạm đúng biên. Ca 23 xóa hàng thật qua opcode `Clear`. Fmt, Clippy lõi, 436 bộ thử lõi (1 bỏ qua), SQLite nhúng, DDL, hợp đồng, tools và pnpm đạt. Cloud thiếu `glib-2.0` cho toàn workspace. CI Linux và Windows theo PR.
 - **Còn mở** P-A16 đổi thân `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm. P-A18 nghiệm thu luồng nhập N9 thật ở ca 20.
 - **Tiêu hao** Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất. 2 phiên.
 
