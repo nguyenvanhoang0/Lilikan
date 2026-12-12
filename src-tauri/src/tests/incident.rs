@@ -559,6 +559,8 @@ struct ExitStages {
     exit_to_parent_ms: Option<u128>,
 }
 
+type StageMetric = (&'static str, fn(ExitStages) -> Option<u128>);
+
 fn report_latency(
     output: &mut impl Write,
     mode: &str,
@@ -610,7 +612,7 @@ fn report_case_latency(
         "after_hide",
         observations.iter().map(|timing| timing.after_hide_ms),
     );
-    let stage_metrics: [(&str, fn(ExitStages) -> Option<u128>); 4] = [
+    let stage_metrics: [StageMetric; 4] = [
         ("recorder_to_destroy", |stages| {
             stages.recorder_to_destroy_us.map(|us| us / 1_000)
         }),
