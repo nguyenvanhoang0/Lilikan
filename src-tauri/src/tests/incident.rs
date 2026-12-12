@@ -39,7 +39,7 @@ mod exit_probe {
     use std::sync::Mutex;
     use winsafe::{HPROCESS, HPROCESSLIST, co, guard::CloseHandleGuard};
 
-    pub(super) const PROBE_MODE: &str = "close-busy-watch";
+    pub(super) const PROBE_MODE: &str = "close-busy-stop-webviews";
     type Process = CloseHandleGuard<HPROCESS>;
     pub(super) type Webviews = Arc<Mutex<Vec<(u32, Process)>>>;
 
@@ -47,7 +47,67 @@ mod exit_probe {
         winsafe::GetSystemTimePreciseAsFileTime().into()
     }
 
+    // Chỉ trong tiến trình con ca 2, ngay sau BeforeExit của exit_after_incident.
+    // Chỉ đi qua các cạnh WebView2 từ đúng PID hiện tại, cha trước con.
+    fn own_webviews() -> Vec<u32> {
+        let mut snapshot =
+            HPROCESSLIST::CreateToolhelp32Snapshot(co::TH32CS::SNAPPROCESS, None).unwrap();
+        let entries = snapshot
+            .iter_processes()
+            .filter_map(|entry| {
+                let entry = entry.unwrap();
+                entry
+                    .szExeFile()
+                    .eq_ignore_ascii_case("msedgewebview2.exe")
+                    .then_some((entry.th32ProcessID, entry.th32ParentProcessID))
+            })
+            .collect::<Vec<_>>();
+        let mut tree = vec![std::process::id()];
+        let mut index = 0;
+        while index < tree.len() {
+            for &(pid, parent) in &entries {
+                if parent == tree[index] && !tree.contains(&pid) {
+                    tree.push(pid);
+                }
+            }
+            index += 1;
+        }
+        tree.into_iter().skip(1).collect()
+    }
+
+    fn stop_own_webviews() -> (usize, usize) {
+        let targets = own_webviews();
+        let handles = targets
+            .iter()
+            .filter_map(|&pid| {
+                HPROCESS::OpenProcess(
+                    co::PROCESS::TERMINATE | co::PROCESS::SYNCHRONIZE,
+                    false,
+                    pid,
+                )
+                .ok()
+                .map(|handle| (pid, handle))
+            })
+            .collect::<Vec<_>>();
+        // Xác minh cây lần nữa khi đã giữ handle để tránh dùng nhầm PID được cấp lại.
+        let current = own_webviews();
+        let mut stopped = 0;
+        for (pid, handle) in handles {
+            if current.contains(&pid)
+                && handle.WaitForSingleObject(Some(0)).unwrap() == co::WAIT::TIMEOUT
+                && handle.TerminateProcess(0).is_ok()
+            {
+                stopped += 1;
+            }
+        }
+        (targets.len(), stopped)
+    }
+
     pub(super) fn exit() -> ! {
+        let started = Instant::now();
+        let (targets, killed) = stop_own_webviews();
+        let elapsed = started.elapsed().as_micros();
+        writeln!(io::stdout().lock(), "{EXIT_CHECKPOINT}targets {targets}\n{EXIT_CHECKPOINT}killed {killed}\n{EXIT_CHECKPOINT}cleanup_us {elapsed}").unwrap();
         writeln!(
             io::stdout().lock(),
             "{EXIT_CHECKPOINT}exit_call_ticks {}",
@@ -165,12 +225,17 @@ mod exit_probe {
             let first_us = webview_exit_us.first().copied().unwrap_or(-1);
             let last_us = webview_exit_us.last().copied().unwrap_or(-1);
             let cleanup_us = read("cleanup_us").unwrap_or(0);
-            let killed = read("killed").unwrap_or(0);
+            let targets = read("targets").unwrap();
+            let killed = read("killed").unwrap();
             writeln!(
                 io::stderr().lock(),
-                "B35_EXIT mode={mode} first_us={first_us} last_us={last_us} signal_us={signal_us} gap_before_us={gap_before_us} gap_after_us={gap_after_us} cleanup_us={cleanup_us} killed={killed} busy={busy} busy_from_us={busy_from:?} busy_until_us={busy_until:?} pending={} call_to_os_us={call_to_os_us} os_to_parent_us={os_to_parent_us} clock_skew_us={clock_skew_us} after_hide_ms={after_hide} vault_reopened={vault_reopened} webviews={} survivors={survivors:?}",
+                "B35_EXIT mode={mode} first_us={first_us} last_us={last_us} signal_us={signal_us} gap_before_us={gap_before_us} gap_after_us={gap_after_us} cleanup_us={cleanup_us} targets={targets} killed={killed} busy={busy} busy_from_us={busy_from:?} busy_until_us={busy_until:?} pending={} call_to_os_us={call_to_os_us} os_to_parent_us={os_to_parent_us} clock_skew_us={clock_skew_us} after_hide_ms={after_hide} vault_reopened={vault_reopened} webviews={} survivors={survivors:?}",
                 trace["commit_pending_ms"], webviews.len(),
             ).unwrap();
+            assert!(
+                targets > 0 && killed == targets,
+                "stopped {killed}/{targets} WebView2 processes"
+            );
             assert!(busy, "main thread was not busy at recorder return");
             assert!(
                 !webviews.is_empty(),
