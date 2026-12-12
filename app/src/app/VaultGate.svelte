@@ -3,12 +3,15 @@
   import { t } from "../lib/i18n/translate";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
-  import { showVaultFolder } from "./vault-desktop";
+  import { showVaultFolder } from "../lib/bridge/vault";
 
   interface Props {
     screen: "closed" | "locked" | "missing";
     folder: string | null;
     workspaceOpened: boolean;
+    openingVault: boolean;
+    vaultLookupError: unknown;
+    canRetry: boolean;
     choose: () => Promise<void>;
     reopen: (folder: string) => void;
     retry: () => void;
@@ -19,6 +22,9 @@
     screen,
     folder,
     workspaceOpened,
+    openingVault,
+    vaultLookupError,
+    canRetry,
     choose,
     reopen,
     retry,
@@ -29,9 +35,10 @@
   let footer = $state<HTMLParagraphElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
+  const busy = $derived(openingVault || desktopBusy);
 
   async function runDesktop(action: () => Promise<void>) {
-    if (desktopBusy) return;
+    if (busy) return;
     desktopBusy = true;
     desktopError = null;
     try {
@@ -102,13 +109,13 @@
     {#if screen === "closed"}
       <Button
         label={t("shell.vault.create")}
-        busy={desktopBusy}
+        {busy}
         onclick={() => void runDesktop(choose)}
       />
     {:else if screen === "locked"}
       <Button
         label={t("shell.vault.choose_other")}
-        busy={desktopBusy}
+        {busy}
         onclick={() => void runDesktop(choose)}
       />
     {/if}
@@ -117,13 +124,15 @@
         <Button
           variant="primary"
           label={t("shell.vault.open")}
-          busy={desktopBusy}
+          {busy}
           onclick={() => void runDesktop(choose)}
         />
       {:else if screen === "locked"}
         <Button
           variant="primary"
           label={t("shell.vault.retry")}
+          disabled={!canRetry}
+          {busy}
           onclick={retry}
         />
       {:else}
@@ -131,7 +140,7 @@
           variant="primary"
           label={t("shell.vault.close_missing")}
           disabled={!workspaceOpened}
-          busy={desktopBusy}
+          {busy}
           onclick={continueWriting}
         />
       {/if}
@@ -145,9 +154,9 @@
       <button
         class="link"
         type="button"
-        aria-disabled={desktopBusy}
+        aria-disabled={busy}
         onclick={() => {
-          if (!desktopBusy) reopen(recent);
+          if (!busy) reopen(recent);
         }}
       >
         {t("shell.vault.reopen")}
@@ -160,13 +169,19 @@
       <button
         class="link"
         type="button"
-        aria-disabled={desktopBusy}
+        aria-disabled={busy}
         onclick={() => void runDesktop(() => showVaultFolder(target, parent))}
       >
         {t(parent ? "shell.vault.open_parent" : "shell.vault.open_folder")}
       </button>
       {#if !parent}{t("shell.vault.locked_folder_hint")}{/if}
     </p>
+  {/if}
+  {#if vaultLookupError !== null}
+    <ErrorState
+      error={vaultLookupError}
+      message={t("shell.vault.lookup_error")}
+    />
   {/if}
   {#if desktopError !== null}<ErrorState error={desktopError} />{/if}
 </main>

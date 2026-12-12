@@ -648,7 +648,12 @@ fn b22_last_vault_is_empty_on_first_run() {
         app.call("vault_last_get", json!({})),
         json!({ "last_opened": null, "last_attempt": null })
     );
-    assert!(!data.join("vaults.json").exists());
+    // Lần đọc đầu chỉ khởi tạo đầu mối khóa, chưa tạo sổ hay vùng dựng kho.
+    let mut entries = data.read_dir().unwrap();
+    let lock = entries.next().unwrap().unwrap();
+    assert_eq!(lock.file_name(), "vaults.lock");
+    assert_eq!(lock.metadata().unwrap().len(), 0);
+    assert!(entries.next().is_none());
 }
 
 #[test]

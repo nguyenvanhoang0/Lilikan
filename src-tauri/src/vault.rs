@@ -68,6 +68,7 @@ pub(crate) struct VaultLastGetRes {
 }
 
 /// Đọc sổ đăng ký và đích lượt mở mà không chạy phục hồi hoặc ghi sổ (MHT-05).
+/// Lần đầu trên máy có thể tạo thư mục dữ liệu và tệp khóa rỗng của sổ.
 #[tauri::command(async)]
 pub(crate) fn vault_last_get(
     state: State<'_, AppState>,
@@ -334,6 +335,7 @@ impl Registry {
     }
 
     /// Đọc dưới khóa sổ mà không động tới các mục đang dựng hoặc thay tệp sổ.
+    /// Khởi tạo tệp khóa khi cần để đường đọc và đường ghi luôn khóa cùng một tệp.
     fn peek(data: &Path) -> Result<Self, AppError> {
         fs::create_dir_all(data)?;
         let lock = OpenOptions::new()
