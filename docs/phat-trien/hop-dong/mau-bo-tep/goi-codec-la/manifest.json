@@ -20,8 +20,8 @@
     {
       "path": "records/core/000001.jsonl",
       "kind": "records",
-      "bytes": 147,
-      "sha256": "4ef277dee6593b6ec674f84e6259ff54ce7fdff97e1eafdad4c1f05468f642b7"
+      "bytes": 1271,
+      "sha256": "657e3bf973cf7d06d178854df706717282e319ecdf997ff70bca24dd389a2f2a"
     },
     {
       "path": "records/modules/xyz/000001.jsonl",

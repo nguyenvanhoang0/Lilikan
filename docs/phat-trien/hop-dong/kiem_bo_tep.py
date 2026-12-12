@@ -5,9 +5,15 @@ import argparse
 import hashlib
 import json
 import re
+import sqlite3
 import tomllib
+from collections import defaultdict
+from contextlib import closing
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+from uuid import UUID
 
 
 HERE = Path(__file__).resolve().parent
@@ -121,6 +127,10 @@ def read_manifest(root):
     version = manifest.get("format_version")
     if type(version) is not int or version != FORMAT_VERSION:
         raise PackageError(MANIFEST, f"unsupported format_version {version!r}")
+    if "min_reader_format_version" in manifest:
+        minimum = manifest["min_reader_format_version"]
+        if type(minimum) is not int or not 1 <= minimum <= FORMAT_VERSION:
+            raise PackageError(MANIFEST, f"unsupported min_reader_format_version {minimum!r}")
     module_dirs = manifest.get("module_codecs")
     if not isinstance(module_dirs, dict):
         raise PackageError(MANIFEST, "module_codecs must map codec names to directories")
@@ -174,6 +184,27 @@ def content_key_digest(key):
     return None
 
 
+def canonical_json(value):
+    # Theo 17 §5.3, serde_json và repr(float) cùng dùng chữ số ngắn nhất
+    # giữ nguyên binary64. Miền viết thập phân của serde_json bắt đầu ở 1e-5.
+    if isinstance(value, float):
+        significand, scientific, exponent = repr(value).partition("e")
+        if scientific:
+            power = int(exponent)
+            if power == -5:
+                return format(Decimal(repr(value)), "f")
+            return f"{significand}e{power:+d}"
+    if isinstance(value, dict):
+        fields = (
+            f"{json.dumps(key, ensure_ascii=False)}:{canonical_json(value[key])}"
+            for key in sorted(value)
+        )
+        return "{" + ",".join(fields) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(map(canonical_json, value)) + "]"
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
+
+
 def check_content(row, path):
     key, version, digest, tree = (row.get(name) for name in ("content_key", "schema_version", "sha256", "tree"))
     if (
@@ -186,9 +217,7 @@ def check_content(row, path):
     if not isinstance(tree, dict):
         raise PackageError(path, f"expected a JSON tree for {key}")
     try:
-        raw = json.dumps(
-            tree, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-        ).encode("utf-8")
+        raw = canonical_json(tree).encode("utf-8")
     except ValueError as error:
         raise PackageError(path, f"cannot encode JSON tree for {key}") from error
     if sha256(raw) != digest:
@@ -267,6 +296,150 @@ def report(package, errors, unknown_codecs):
         print(f"OK · {package.name}")
 
 
+
+def fixture_rows(package, path):
+    return batch_rows((package / path).read_bytes(), path, BATCH_RECORDS)
+
+
+def check_core_restore(package, expected_chapters):
+    # Thử các lô mẫu trên DDL thật. Bộ kiểm định dạng của gói tùy ý vẫn chỉ đọc tệp.
+    rows = defaultdict(list)
+    for row in fixture_rows(package, "records/core/000001.jsonl"):
+        rows[row["kind"]].append(row)
+    tables = (
+        ("scope", "scopes", "", "scope_id scope_kind created_utc_ms"),
+        ("story", "stories", "story_id", "title created_utc_ms updated_utc_ms"),
+        ("context", "contexts", "context_id", "scope_id context_kind name created_utc_ms"),
+        ("volume", "volumes", "volume_id", "story_id title sort_key created_utc_ms"),
+        ("chapter_kind", "chapter_kinds", "", "story_id kind_id name counts_in_order numbering builtin sort"),
+        ("chapter", "chapters", "chapter_id", "story_id title kind_id created_utc_ms"),
+        ("chapter_placement", "chapter_placements", "", "context_id chapter_id story_id volume_id sort_key"),
+    )
+
+    def sql_value(row, field):
+        value = row.get(field, "main" if field == "kind_id" and row["kind"] == "chapter" else None)
+        if value is not None and field.endswith("_id") and field != "kind_id":
+            return UUID(value).bytes
+        return value
+
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute("PRAGMA foreign_keys = ON")
+        for migration in sorted((HERE.parent / "sqlite/workspace/nen").glob("*.sql")):
+            conn.executescript(migration.read_text(encoding="utf-8"))
+        with conn:
+            for kind in ("library", "story", "context", "volume", "chapter"):
+                for row in rows[kind]:
+                    identifier = UUID(row["id"]).bytes
+                    scope = UUID(row.get("story_id", row.get("scope_id", row["id"]))).bytes
+                    created = row.get("created_utc_ms", 1)
+                    conn.execute(
+                        "INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, "
+                        "created_utc_ms, updated_utc_ms) VALUES (?, ?, 'n2', ?, ?, ?)",
+                        (identifier, kind, scope, created, row.get("updated_utc_ms", created)),
+                    )
+            for kind, table, primary, names in tables:
+                fields = names.split()
+                columns = [primary, *fields] if primary else fields
+                for row in rows[kind]:
+                    values = [sql_value(row, field) for field in fields]
+                    if primary:
+                        values.insert(0, UUID(row["id"]).bytes)
+                    conn.execute(
+                        f"INSERT INTO {table} ({', '.join(columns)}) "
+                        f"VALUES ({', '.join('?' for _ in columns)})",
+                        values,
+                    )
+        kinds = conn.execute(
+            "SELECT kind_id, name, counts_in_order, numbering, builtin, sort "
+            "FROM chapter_kinds ORDER BY kind_id"
+        ).fetchall()
+        assert kinds == [
+            ("main", "Chương", 1, "main_seq", 1, 0),
+            ("side", "Ngoại truyện", 1, "main_seq", 1, 0),
+        ], kinds
+        assert conn.execute("SELECT count(*) FROM stories").fetchone() == (1,)
+        assert conn.execute("SELECT count(*) FROM chapters").fetchone() == (expected_chapters,)
+        assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+def check_shared_revision():
+    package = FIXTURES / "goi-truyen"
+    rows = list(fixture_rows(package, "records/documents/000001.jsonl"))
+    revisions = {row["id"]: row for row in rows if row["kind"] == "doc_revision"}
+    assert len(revisions) == 4
+    assert len({row["content_key"] for row in revisions.values()}) == 3
+    restored, = [row for row in revisions.values() if row["parent_revision_id"] is not None]
+    source = revisions[restored["parent_revision_id"]]
+    assert restored["save_kind"] == "restore", restored["save_kind"]
+    assert restored["is_content_write"] == 0 and source["is_content_write"] == 1
+    for field in ("doc_id", "version_id", "context_id", "content_key"):
+        assert restored[field] == source[field], field
+    assert restored["saved_utc_ms"] > source["saved_utc_ms"]
+    head, = [row for row in rows if row["kind"] == "doc_head" and row["doc_id"] == source["doc_id"]]
+    assert head["working_revision_id"] == restored["id"]
+    assert head["last_content_write_utc_ms"] == source["saved_utc_ms"]
+    tip, = [row for row in rows if row["kind"] == "doc_version_tip" and row["doc_id"] == source["doc_id"]]
+    assert tip["revision_id"] == restored["id"]
+    assert any(
+        row["kind"] == "doc_pin" and row["reason_code"] == "version_source"
+        and row["revision_id"] == source["id"] and row["reason_ref"] == restored["id"]
+        for row in rows
+    )
+
+
+def check_number_encoding():
+    row = next(fixture_rows(FIXTURES / "goi-truyen", "content/000001.jsonl"))
+    # Đáp án của ca duyệt D lấy từ byte chưa nén mà lõi lưu.
+    row["tree"]["attrs"] = {"weight": 1e-7}
+    row["sha256"] = "65b3c2c75d353c2166c9776751aecbafba47ba62cbbf2d88c164ed63fc481604"
+    row["content_key"] = f"1:{row['sha256']}"
+    check_content(row, "content/000001.jsonl")
+
+    # Hai phía biên dạng thập phân, số mũ dương và số 0 có dấu của binary64.
+    literals = ("1e-7", "1e-6", "0.00001", "0.0001", "1000000000000000.0", "1e+16", "-0.0")
+    tree_json = '{"attrs":{"values":[' + ",".join(literals) + ']},"type":"doc"}'
+    digest = sha256(tree_json.encode("utf-8"))
+    check_content(
+        {"content_key": f"1:{digest}", "schema_version": CONTENT_SCHEMA,
+         "sha256": digest, "tree": json.loads(tree_json)},
+        "content/number-boundaries",
+    )
+
+
+def check_reader_requirement():
+    with TemporaryDirectory() as directory:
+        package = Path(directory)
+        manifest = {"format_version": FORMAT_VERSION, "module_codecs": {}, "files": []}
+        for minimum in (FORMAT_VERSION, FORMAT_VERSION + 1):
+            manifest["min_reader_format_version"] = minimum
+            (package / MANIFEST).write_text(json.dumps(manifest), encoding="utf-8")
+            errors, _ = check_package(package, BATCH_RECORDS)
+            if minimum == FORMAT_VERSION:
+                assert not errors, errors
+            else:
+                assert len(errors) == 1 and errors[0].path == MANIFEST, errors
+                assert "min_reader_format_version" in errors[0].detail
+
+
+def run_regressions():
+    failed = False
+    for name, check, args in (
+        ("A · goi-truyen SQLite", check_core_restore, (FIXTURES / "goi-truyen", 3)),
+        ("B · shared restore revision", check_shared_revision, ()),
+        ("C · goi-codec-la SQLite", check_core_restore, (FIXTURES / "goi-codec-la", 0)),
+        ("D · content number encoding", check_number_encoding, ()),
+        ("reader requirement", check_reader_requirement, ()),
+    ):
+        try:
+            check(*args)
+        except (AssertionError, sqlite3.Error, KeyError, ValueError) as error:
+            print(f"FAIL · {name}: {error}")
+            failed = True
+        else:
+            print(f"OK · {name}")
+    return failed
+
+
 def check_fixtures():
     failed = False
     for name, limit, expected_codecs in (
@@ -305,7 +478,8 @@ def check_fixtures():
             print(f"FAIL · hong/{name}/{path}: expected {cause}")
             report(package, errors, unknown_codecs)
             failed = True
-    return int(failed)
+    regression_failed = run_regressions()
+    return int(failed or regression_failed)
 
 
 def main():
@@ -314,7 +488,7 @@ def main():
     parser.add_argument("--lo-ban-ghi", type=int, help="ngưỡng số bản ghi dùng khi kiểm riêng")
     args = parser.parse_args()
     if args.lo_ban_ghi is not None and (args.package is None or args.lo_ban_ghi < 1):
-        parser.error("--lo-ban-ghi cần đường dẫn gói và giá trị dương")
+        parser.error("--lo-ban-ghi requires a package path and a positive value")
     if args.package is None:
         return check_fixtures()
     errors, codecs = check_package(args.package, args.lo_ban_ghi or BATCH_RECORDS)
