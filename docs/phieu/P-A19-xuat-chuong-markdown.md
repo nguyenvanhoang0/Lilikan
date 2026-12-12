@@ -90,10 +90,10 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở thư mục đích do
 
 ## Tiến độ
 
-- [ ] Bộ chuyển cây → Markdown (ca 1–7)
-- [ ] Đặt tên và đánh số tệp (ca 8–11, 15)
-- [ ] Việc xuất: mốc, tiến độ, thử lại, hủy (ca 12–14, 16)
-- [ ] Đáp án tính sẵn bằng Python độc lập (không dùng mã Rust để tạo đáp án)
+- [x] Bộ chuyển cây → Markdown (ca 1–7)
+- [x] Đặt tên và đánh số tệp (ca 8–11, 15)
+- [x] Việc xuất: mốc, tiến độ, thử lại, hủy (ca 12–14, 16)
+- [x] Đáp án tính sẵn bằng Python độc lập (không dùng mã Rust để tạo đáp án)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
