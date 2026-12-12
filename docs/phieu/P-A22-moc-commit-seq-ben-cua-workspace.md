@@ -1,6 +1,6 @@
 # P-A22 · Mốc `commit_seq` bền của Workspace
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md). Chạy song song với [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không sửa mã của P-A15, việc nối hai bên ở P-A16 (xem **Đã chốt**).
 
 ## Mục lục đọc
