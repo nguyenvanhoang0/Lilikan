@@ -1,9 +1,8 @@
 //! Bên nhận sự kiện search và các giao dịch dựng chỉ mục N5.
 
-use std::collections::BTreeMap;
 use std::num::NonZeroU32;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, Weak};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
@@ -26,42 +25,52 @@ use super::{
 const CONSUMER: &str = "search";
 pub(super) const DOC_PART: &str = "n3";
 
-type UpdateLock = Mutex<()>;
-static UPDATE_LOCKS: Mutex<BTreeMap<Vec<u8>, Weak<UpdateLock>>> = Mutex::new(BTreeMap::new());
+struct SearchState {
+    projectors: SearchProjectors,
+    update: Mutex<()>,
+}
 
-/// Lượt mở N5 của kho, giữ sổ bộ chiếu cố định và khóa dùng chung cho mọi lô.
+/// Handle lập chỉ mục dùng trạng thái N5 đã chốt của kho.
 pub struct SearchIndex {
     vault: Vault,
-    projectors: SearchProjectors,
-    update: Arc<UpdateLock>,
 }
 
 impl SearchIndex {
-    /// Chốt sổ trước khi chạy. Bên mở kho giữ đối tượng này đến lúc đóng kho.
-    /// Trả `conflict.state` nếu kho đã có sổ đang dùng, hoặc lỗi đọc của Vault.
+    /// Chốt sổ trước khi chạy. Sổ và khóa sống theo lượt mở Vault.
+    /// Bộ chiếu đọc snapshot được cấp. Trả `conflict.state` nếu kho đã chốt sổ.
     pub fn bind(vault: &Vault, projectors: SearchProjectors) -> Result<Self, AppError> {
-        // Dùng tên tệp bản làm việc của kết nối đã mở để các handle cùng kho chia sẻ khóa.
-        let path = vault.read(DbFile::Workspace, |workspace| {
-            Ok(workspace.query_row(
-                "SELECT CAST(file AS BLOB) FROM pragma_database_list WHERE name = 'main'",
-                [],
-                |row| row.get::<_, Vec<u8>>(0),
-            )?)
-        })?;
-        let mut locks = UPDATE_LOCKS.lock().map_err(|_| {
-            AppError::new("internal.bug").with_detail("Search update registry lock failed")
-        })?;
-        if locks.get(&path).and_then(Weak::upgrade).is_some() {
-            return Err(AppError::new("conflict.state")
-                .with_detail("Search projectors already bound to this vault"));
-        }
-        locks.retain(|_, lock| lock.strong_count() != 0);
-        let update = Arc::new(Mutex::new(()));
-        locks.insert(path, Arc::downgrade(&update));
+        // Trạng thái trong VaultStorage không giữ ngược Vault để tránh vòng tham chiếu.
+        vault
+            .search_state()
+            .set(Box::new(SearchState {
+                projectors,
+                update: Mutex::new(()),
+            }))
+            .map_err(|_| {
+                AppError::new("conflict.state")
+                    .with_detail("Search projectors already bound to this vault")
+            })?;
         Ok(Self {
             vault: vault.clone(),
-            projectors,
-            update,
+        })
+    }
+
+    /// Lấy handle cho sổ đã chốt, kể cả khi các handle N5 trước đó đã được thả.
+    /// Trả `conflict.state` nếu chưa chốt sổ, `internal.bug` nếu trạng thái gắn sai kiểu.
+    pub fn for_vault(vault: &Vault) -> Result<Self, AppError> {
+        let index = Self {
+            vault: vault.clone(),
+        };
+        index.state()?;
+        Ok(index)
+    }
+
+    fn state(&self) -> Result<&SearchState, AppError> {
+        let state = self.vault.search_state().get().ok_or_else(|| {
+            AppError::new("conflict.state").with_detail("Search projectors not bound to this vault")
+        })?;
+        state.downcast_ref().ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Invalid search state attached to vault")
         })
     }
 
@@ -144,10 +153,11 @@ pub(super) fn update_batch(
     now: UtcMs,
     cancel: &AtomicBool,
 ) -> Result<(), AppError> {
+    let search = index.state()?;
     // Khóa chỉ điều phối N5. Workspace vẫn có thể commit dù Index đang chờ.
     #[cfg(test)]
-    super::tests::observe_batch_wait(&index.update);
-    let _update = index
+    super::tests::observe_batch_wait(&search.update);
+    let _update = search
         .update
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -192,12 +202,14 @@ pub(super) fn update_batch(
     let ((seq, generation), snapshot) = vault.read_event_snapshot(|source| {
         confirm_workspace(source)?;
         if let Some((events, seq, meta)) = &incremental {
-            index.projectors.apply_events(vault, source, events, meta)?;
+            search
+                .projectors
+                .apply_events(vault, source, events, meta)?;
             Ok((*seq, meta.generation))
         } else {
             let seq = event_head(source)?;
             let after = consumer.as_ref().map_or(0, |(_, last_seq)| *last_seq);
-            let updates = index
+            let updates = search
                 .projectors
                 .project_pending_modules(source, after, seq)?;
             let generation = rebuild(vault, source, id, meta.as_ref(), now, updates)?;

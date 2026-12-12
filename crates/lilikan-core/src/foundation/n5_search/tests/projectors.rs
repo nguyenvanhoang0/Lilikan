@@ -224,6 +224,61 @@ fn review_round_one_rejects_a_different_registry_for_the_same_vault() {
     assert_eq!(workspace.query("hồ sơ của đúng sổ")[0].source_id, target);
 }
 
+// Nghiệm thu P-C11 ca 9b: Sổ tồn tại tới khi handle Vault cuối cùng đóng.
+#[test]
+fn review_round_two_keeps_registry_until_the_last_vault_handle_closes() {
+    let mut workspace = Workspace::new();
+    let (index, notes) = notes_index(&workspace, false);
+    set_level(&workspace, ModuleLevel::Off);
+    update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
+    assert_eq!(workspace.cursor(), 1);
+    let target = Uuid::new_v4();
+    seed_note(&workspace, target, "ghi chú còn chờ");
+    assert_eq!(event_head(workspace.vault()), 2);
+
+    let retained = Vault::open(workspace.directory.join(".")).unwrap();
+    drop(index);
+    workspace.close();
+    workspace.vault = Some(retained);
+    let wrong = SearchIndex::bind(workspace.vault(), SearchProjectors::default())
+        .and_then(|wrong| update_search_index(&wrong, BATCH_LIMIT, NOW));
+    assert_eq!(
+        (
+            workspace.cursor(),
+            notes.visits.load(Ordering::Relaxed),
+            stored_notes(&workspace, target)
+        ),
+        (1, 0, 0),
+    );
+    assert_eq!(wrong.unwrap_err().code, "conflict.state");
+
+    let recovered = SearchIndex::for_vault(workspace.vault()).unwrap();
+    run(&recovered).unwrap();
+    assert_eq!(workspace.cursor(), 2);
+    assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
+    assert_eq!(stored_notes(&workspace, target), 1);
+    assert!(workspace.query("ghi chú còn chờ").is_empty());
+    set_level(&workspace, ModuleLevel::Basic);
+    assert_eq!(workspace.query("ghi chú còn chờ")[0].source_id, target);
+
+    let old_notes = Arc::downgrade(&notes);
+    drop(notes);
+    drop(recovered);
+    assert!(old_notes.upgrade().is_some());
+    workspace.close();
+    assert!(old_notes.upgrade().is_none());
+
+    workspace.vault = Some(Vault::open(&workspace.directory).unwrap());
+    assert!(matches!(
+        SearchIndex::for_vault(workspace.vault()),
+        Err(error) if error.code == "conflict.state"
+    ));
+    let new_index = SearchIndex::bind(workspace.vault(), SearchProjectors::default()).unwrap();
+    update_search_index(&new_index, BATCH_LIMIT, NOW).unwrap();
+    assert_eq!(workspace.cursor(), event_head(workspace.vault()));
+    assert_eq!(stored_notes(&workspace, target), 1);
+}
+
 // Nghiệm thu P-C11 B2 kề bên: Dựng do cắt sự kiện chỉ xác nhận mốc snapshot.
 #[test]
 fn rebuild_after_pruning_leaves_events_after_the_snapshot_pending() {

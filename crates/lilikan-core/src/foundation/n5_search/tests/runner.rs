@@ -10,7 +10,7 @@ use std::thread;
 use rusqlite::params;
 
 use crate::foundation::n1_vault::storage::{DbFile, Vault};
-use crate::foundation::n5_search::{run_search_index, search_status};
+use crate::foundation::n5_search::{SearchIndex, run_search_index, search_status};
 
 use super::support::{block_database_write, event_head};
 use super::{NOW, WAIT, Workspace, save};
@@ -112,6 +112,7 @@ fn assert_cancelled_waiter_keeps_cursor(texts: &[&str]) {
     let cancel = AtomicBool::new(false);
     let limit = NonZeroU32::MIN;
     let search = workspace.search();
+    let waiter_index = SearchIndex::for_vault(vault).unwrap();
     thread::scope(|scope| {
         let (result, waiter) = block_database_write(
             &workspace,
@@ -122,7 +123,7 @@ fn assert_cancelled_waiter_keeps_cursor(texts: &[&str]) {
                 let cancel = &cancel;
                 let waiter = scope.spawn(move || {
                     BATCH_WAIT.with(|wait| wait.replace(Some(signal)));
-                    run_search_index(search, limit, NOW, cancel)
+                    run_search_index(&waiter_index, limit, NOW, cancel)
                 });
                 queued.recv_timeout(WAIT).unwrap();
                 cancel.store(true, Ordering::Relaxed);

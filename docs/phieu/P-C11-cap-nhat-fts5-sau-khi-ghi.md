@@ -12,7 +12,7 @@
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | N1 · Nhiều bản sao dữ liệu | 624–667 | 2.398 |
 | 3 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–289 | 1.013 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–301 | 1.031 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–249 | 1.016 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/mod.rs` | toàn tệp | 1–23 | 63 |
 
@@ -50,7 +50,7 @@ Sau một lần ghi bền, chỉ mục FTS5 tự bắt kịp mà **không giữ 
 | 8a | A và B cập nhật cùng kho, lô 1 sự kiện | Hủy B trong lúc B chờ A giữ khóa N5 | A xác nhận 2; B trả `op.cancelled`; con trỏ ở 2 và sự kiện 3 còn chờ nếu có |
 | 9 | Bộ chiếu giả đăng ký `note.saved` | không ngắt | 1 mục `search_sources` của loại giả; tìm thấy qua `search_query` khi mô-đun bật |
 | 9a | `note.saved` còn chờ, Wiki bật | Index mới hoặc sai ID | Bộ chiếu chạy đúng một lần, tìm thấy ghi chú và xác nhận sau commit Index |
-| 9b | Đã chốt sổ Doc và Wiki, `note.saved` còn chờ | Lượt khác thử chốt sổ chỉ có Doc | Lượt khác nhận `conflict.state`; sổ đã chốt chiếu một lần rồi xác nhận, kể cả khi Wiki tắt hiển thị |
+| 9b | Đã chốt sổ Doc + Wiki, con trỏ 1, `note.saved` ở 2 | Thả mọi handle N5 trong khi kho còn mở, rồi thử chốt sổ chỉ có Doc | `conflict.state`, con trỏ vẫn 1. Lấy lại sổ đã chốt, chiếu đúng một lần rồi xác nhận 2 dù Wiki tắt. Đóng handle Vault cuối và mở lại cùng đường dẫn thì chốt được sổ mới |
 | 10 | Như 9, mô-đun tắt | không ngắt | Mục vẫn có ở `search_sources`; không hiện trong kết quả |
 | 11 | Sự kiện `xyz.changed` không bộ chiếu | không ngắt | Con trỏ tiến qua; không lỗi |
 | 12 | Bộ chiếu giả trả lỗi | không ngắt | `internal.bug` nêu tên bộ chiếu; con trỏ không tiến; sự kiện còn nguyên |
@@ -70,7 +70,7 @@ Sau một lần ghi bền, chỉ mục FTS5 tự bắt kịp mà **không giữ 
 
 ## Hợp đồng
 
-Không đổi hợp đồng IPC, mã lỗi, tham số. API Rust chốt sổ trước lần cập nhật đầu, rồi dùng cùng đối tượng cho cả lô đơn và bộ chạy nền. Đối tượng được giữ suốt lượt mở N5 của kho. Chữ ký ghi vào Bàn giao cho P-C12, P-C13 và phiếu adapter.
+Không đổi hợp đồng IPC, mã lỗi, tham số. API Rust chốt sổ trước lần cập nhật đầu và giữ sổ cùng khóa theo lượt mở Vault. Lô đơn và bộ chạy nền dùng trạng thái đã chốt. Có thể lấy lại handle N5 khi kho vẫn mở. Chữ ký ghi vào Bàn giao cho P-C12, P-C13 và phiếu adapter.
 
 ## Dữ liệu
 
@@ -103,9 +103,9 @@ Lên lịch hoặc đánh thức bộ chạy nền trong app, lệnh `search_sta
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước sửa góp ý + 6/6 mục phiếu. Đọc thêm các mục Bất biến, Bảng ca, Phạm vi và Hợp đồng của phiếu, quy tắc ca nhiễu trong `duyet-pr.md` §7, các đoạn về snapshot và khóa của N1, sổ bộ chiếu, bộ chạy và fixture để tái hiện đúng biên.
-- **Đã xong** B1 kiểm hủy sau khi lấy khóa của kho, trước lô mới. B2 chiếu sự kiện mô-đun còn chờ trong snapshot dựng Index và xác nhận sau commit. Lỗi bộ chiếu giữ nguyên Index và con trỏ. Sổ thứ hai nhận `conflict.state`. Đã sửa định nghĩa đầu sự kiện, Bảng ca, phạm vi và cách ghi ca đỏ/hồi quy.
-- **API Rust** `SearchIndex::bind(&Vault, SearchProjectors) -> Result<SearchIndex, AppError>`. Adapter giữ đối tượng đã chốt đến lúc đóng kho. `update_search_index(&SearchIndex, NonZeroU32, UtcMs)` và `run_search_index(&SearchIndex, NonZeroU32, UtcMs, &AtomicBool)` dùng chung sổ và trả `Result<(), AppError>`.
-- **Kiểm** `cargo test -p lilikan-core review_round_one -- --test-threads=6` đỏ 6/6 trước sửa, xanh 6/6 sau sửa. Ca kề bên kiểm hủy lúc lô A bắt kịp, sự kiện đến sau snapshot dựng và thử lại sau lỗi bộ chiếu. Bộ Rust toàn kho, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh frontend đạt. CI theo dõi trên PR.
-- **Còn mở** Theo TL, P-C13 phụ trách dựng toàn bộ nguồn kể cả sự kiện đã cắt và kiểm thế hệ trước công bố tệp tạm. Phiếu N5 riêng phụ trách `contentless_delete=1` và đọc đoạn trích từ nguồn.
-- **Tiêu hao** Ba phiên, gồm phiên kế hoạch, triển khai và sửa vòng 1. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
+- **Đã đọc** 6/6 mục bước sửa góp ý + 6/6 mục phiếu. Đọc thêm rà soát vòng 2, `duyet-pr.md` §7 và ngoại lệ của PR TL #179 để xác định phạm vi. Đọc chỗ mở kho trong `storage/mod.rs` và fixture 9b để kiểm đúng vòng đời.
+- **Đã xong** Sổ và khóa N5 nằm trong ô theo vòng đời `VaultStorage`. N1 giữ ô gắn. N5 sở hữu trạng thái và dùng lại nó sau khi thả handle lập chỉ mục. Trạng thái giữ sổ và khóa, tránh vòng tham chiếu với Vault. Ca 9b kiểm giữ con trỏ 1 khi từ chối sổ khác, chiếu đúng một lần lên 2 dù Wiki tắt, rồi nhả sổ khi handle Vault cuối đóng.
+- **API Rust** `SearchIndex::bind(&Vault, SearchProjectors)` chốt sổ một lần mỗi lượt mở kho. `SearchIndex::for_vault(&Vault)` lấy lại handle đã chốt. Cả hai trả `Result<SearchIndex, AppError>`. Lô đơn và bộ chạy nền nhận `&SearchIndex` và dùng chung sổ, khóa.
+- **Kiểm** `cargo test -p lilikan-core review_round_two_keeps_registry_until_the_last_vault_handle_closes` đỏ trên `f09789e` với con trỏ 2 thay vì 1, xanh sau sửa. 34 ca N5 xanh, gồm B1 dùng khóa chung qua hai handle N5. Bộ Rust toàn kho, SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh frontend đạt. CI theo dõi trên PR.
+- **Còn mở** Theo TL, P-C13 phụ trách dựng toàn bộ nguồn, kể cả sự kiện đã cắt, và kiểm thế hệ trước công bố tệp tạm. Phiếu N5 riêng phụ trách `contentless_delete=1` và đọc đoạn trích từ nguồn.
+- **Tiêu hao** Năm phiên, gồm một phiên dừng chờ TL chốt phạm vi. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo.
