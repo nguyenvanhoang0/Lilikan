@@ -1,11 +1,11 @@
 # P-A18 · Nhập gói có xem trước, nhập lặp không nhân đôi
 
 - **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); **Mở khóa** P-B24
+- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-B24
 
 ## Mục lục đọc
 
-**7 mục · khoảng 7.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 7.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 4 | `docs/phieu/P-A15-chup-bo-tep-va-hop-dong-bo-tep.md` | Bất biến | 26–39 | 563 |
 | 5 | `docs/phieu/P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md` | Bất biến | 26–36 | 349 |
 | 6 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
-| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–41 | 2.165 |
+| 7 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.293 |
 
 Ngoài bảng: sau khi các phiếu phụ thuộc gộp, đọc Bàn giao của P-A15, P-A17, P-A21; `docs/phat-trien/sqlite/danh_muc_ma.toml` `[n1.package]` (`import_decision`, `import_source`); `docs/phat-trien/sqlite/workspace/nen/` bảng `import_receipts`.
 
@@ -33,7 +33,7 @@ Nhập một gói định dạng phiên bản 2 vào **kho đã có**: bước 1
 6. **Giữ nguồn đến khi kho đích kiểm xong.** Vùng tạm và gói nguồn chỉ dọn sau khi kho đích kiểm lại mốc và khóa ngoại. Ví dụ: ngắt sau commit, trước dọn → chạy lại đối soát rồi dọn.
 7. **Không ghi vượt quyền chủ ghi.** Dữ liệu mô-đun vào qua codec và ca dùng của chủ bảng (một chủ ghi); mô-đun đang tắt vẫn tiếp nhận dữ liệu. Ví dụ: gói có hồ sơ Wiki khi Wiki tắt → hồ sơ vào kho, ẩn khỏi giao diện.
 8. **Gói không đọc được thì không ghi gì.** `io.unreadable` (hash sai, thiếu ảnh), `vault.format_newer` (phiên bản chưa hiểu), `io.legacy_encoding` (nội dung gói mang bảng mã cũ TCVN3, VNI-Windows). Ví dụ: gói thiếu 1 ảnh bắt buộc → không dòng nào thay đổi.
-9. **Giới hạn giải nén.** Gói vượt giới hạn tổng byte, số tệp hay tỷ lệ nén thì dừng ở bước 1, báo `io.unreadable` kèm lý do; con số lấy từ `tham_so_mac_dinh.toml` sau khi TL chốt (xem Cần chốt).
+9. **Giới hạn giải nén.** Gói vượt giới hạn tổng byte, số tệp hay tỷ lệ nén thì dừng ở bước 1, báo `io.unreadable` với `detail.reason = "limit"`; con số lấy từ `[goi] giai_nen_*` (8 GiB, 100.000 tệp, 20:1; MHT-13).
 10. **Đường dẫn tương đối an toàn.** Tên tệp trong gói không thoát ra ngoài vùng tạm (`..`, tuyệt đối, tên thiết bị Windows). Ví dụ: `assets/../../x` → từ chối ở bước 1.
 
 ## Bảng ca
@@ -56,7 +56,7 @@ Nhập một gói định dạng phiên bản 2 vào **kho đã có**: bước 1
 | 14 | Gói vượt giới hạn giải nén | không ngắt | Dừng ở bước 1 |
 | 15 | Nội dung gói mang TCVN3 hoặc VNI-Windows | không ngắt | `io.legacy_encoding`; không ghi |
 | 16 | Hủy giữa lúc nhập | biên lô | `op.cancelled`; các mục đã có biên nhận giữ nguyên; chạy lại tiếp |
-| 17 | Đầy ổ hoặc khóa khi dựng vùng tạm (**P-A21**) | giữa dựng | Lỗi theo ánh xạ của P-A21; kho nguyên |
+| 17 | Đầy ổ hoặc khóa khi dựng vùng tạm (**P-A21**) | giữa dựng | Đầy: `io.disk_full`; khóa hết ngân sách: `op.timeout` (`share_violation`) theo P-A23; kho nguyên |
 | 18 | Mô-đun Wiki tắt, gói có hồ sơ Wiki | không ngắt | Hồ sơ vào kho; ẩn giao diện; chỉ mục báo |
 | 19 | Gói có Truyện dùng Wiki Dùng chung đã có ở kho | không ngắt | Xem trước nêu các truyện đang dùng; quyết định theo từng mục |
 
@@ -76,10 +76,10 @@ Không migration. Ghi `import_receipts`, `op_jobs`, `op_item_results` qua `jobs.
 
 - Trong miền: gói định dạng phiên bản 2 do P-A15 tạo; nhập vào kho cùng phiên bản schema; tiếng Việt Unicode hợp lệ.
 - **Ngoài miền:** gói phiên bản cũ hoặc mới (báo, không ghi); TCVN3, VNI-Windows (phát hiện và báo, N9); `.docx`, `.md`, `.txt` làm nguồn nhập (phiếu nhập tệp riêng); nhập từ thư mục OneDrive hoặc Dropbox (MHT-09); gói bị chỉnh tay ngoài hợp đồng; đích bị thay lúc nhập (MHT-05).
-- **Cần chốt trước `san_sang`** (TL đề xuất, chủ dự án xác nhận):
-  1. Dòng MHT cho N9 (TCVN3, VNI-Windows) chưa có trong `mien-ho-tro.md` (chỉ MHT-12 nhắc): TL thêm dòng riêng.
-  2. Giới hạn giải nén: tổng byte, số tệp, tỷ lệ nén: TL đặt tham số trong `[goi]` của `tham_so_mac_dinh.toml` (đề xuất tối đa 8 GiB, 100.000 tệp, tỷ lệ 20:1) rồi người làm chỉ dùng.
-  3. Xung đột định danh: không có mã `conflict.identity` ở `loi.toml`; đề xuất dùng `conflict.state` kèm `detail.kind = "identity"`, không thêm mã.
+- **Đã chốt (12/12, TL):**
+  1. Dòng MHT cho N9 (TCVN3, VNI-Windows) là **MHT-13** trong `mien-ho-tro.md`.
+  2. Giới hạn giải nén là ba tham số `[goi]`: `giai_nen_byte_toi_da` (8 GiB), `giai_nen_so_tep_toi_da` (100.000), `giai_nen_ti_le_toi_da` (20:1); người làm chỉ dùng.
+  3. Xung đột định danh dùng `conflict.state` kèm `detail.kind = "identity"`, không thêm mã (mô tả đã ghi ở `loi.toml`).
 
 ## Tiến độ
 

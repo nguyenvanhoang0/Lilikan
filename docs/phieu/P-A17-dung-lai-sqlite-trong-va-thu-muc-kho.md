@@ -1,7 +1,7 @@
 # P-A17 · Dựng lại SQLite trống và thư mục kho
 
 - **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
+- **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
 
 ## Mục lục đọc
 
@@ -49,7 +49,7 @@ Từ một bộ tệp đã chụp, lõi dựng lại `workspace.sqlite3` **trố
 | 9 | Chỉ chỗ mới sai kho | không ngắt | `vault.id_mismatch`; không ghi |
 | 10 | Dựng lại thư mục kho vào thư mục rỗng | không ngắt | Bộ tệp đủ; đối soát hash khớp |
 | 11 | Dựng lại thư mục vào thư mục có tệp lạ | không ngắt | `conflict.state`; không ghi |
-| 12 | Đích đầy hoặc khóa (**P-A21**) | giữa lúc ghi | Lỗi đúng ánh xạ của P-A21; không mục sổ; kho nguồn nguyên |
+| 12 | Đích đầy hoặc khóa (**P-A21**) | giữa lúc ghi | Đầy: `io.disk_full`; khóa hết ngân sách: `op.timeout` (`share_violation`) theo P-A23; không mục sổ; kho nguồn nguyên |
 | 13 | Tiến trình B cố dựng vào cùng thư mục khi A đang dựng | lúc bắt đầu | B nhận `vault.locked` |
 | 14 | Toàn Thư viện: gói 2 Truyện + 1 bản thảo | không ngắt | Kho có đủ ba; liên kết nội bộ hợp lệ hai đầu |
 
@@ -69,7 +69,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 
 - Trong miền: gói định dạng phiên bản 2 do P-A15 tạo; N8: dựng lại SQLite trống cùng phiên bản schema; thư mục kho bị dời trên ổ cục bộ.
 - **Ngoài miền:** gói phiên bản cũ hơn hoặc mới hơn (báo không đọc được, không ghi gì); đích dời trong lúc mở (MHT-05); ổ mạng; OneDrive, Dropbox (MHT-09); nhập vào kho đã có (P-A18).
-- **Cần chốt trước `san_sang`:** P-T01 ghi lệnh `vault_backup_restore` "dùng: P-C13", còn dựng kho mới từ thế hệ thuộc phiếu này. TL đề xuất: P-A17 sở hữu hàm lõi dựng kho (một hàm cho cả khôi phục Toàn Thư viện và dựng từ gói), P-B24 nối adapter, P-C13 chỉ gọi hàm lập lại chỉ mục sau khi kho được đăng ký. Chủ dự án xác nhận hoặc đổi.
+- **Đã chốt (12/12, TL, chủ dự án xác nhận):** P-A17 sở hữu hàm lõi dựng kho (một hàm cho cả khôi phục Toàn Thư viện và dựng từ gói); P-B24 nối adapter `vault_backup_restore`; P-C13 chỉ gọi hàm lập lại chỉ mục sau khi kho được đăng ký (đã sửa chú thích ở `lenh_nen_v0.toml`). Ánh xạ lỗi tệp và thử lại khóa dùng hàm của [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md).
 
 ## Tiến độ
 

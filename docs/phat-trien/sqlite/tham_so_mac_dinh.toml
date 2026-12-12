@@ -30,6 +30,14 @@ lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = 
 the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
 phien_ban_dinh_dang = { gia_tri = 2, don_vi = "phiên bản", trang_thai = "thu", nguon = "17 §7.2 (đề xuất định dạng gói phiên bản 2)", mo_ta = "format_version ghi vào manifest.json của gói theo lô (P-T01; dùng: A15, A17, A18, D03)" }
 sao_luu_tu_dong_dong_thoi = { gia_tri = 1, don_vi = "lượt", trang_thai = "thu", nguon = "17 §7.3 (mặc định một lượt sao lưu tự động mỗi kho)", mo_ta = "Số lượt sao lưu tự động chạy cùng lúc trong một kho; mỗi phạm vi luôn tối đa một lượt (P-T01; dùng: A16)" }
+# Thử lại khóa chia sẻ tệp Windows 32 và 33 của mọi thao tác tệp trong gói (TL 12/12, P-A21 câu hỏi 3; cài ở P-A23; dùng: A16, A17, A18). Chỉ khóa thoáng qua mới thử lại.
+thu_lai_khoa_chia_se_so_lan = { gia_tri = 5, don_vi = "lần", trang_thai = "thu", nguon = "TL 12/12 (P-A21, P-A23)", mo_ta = "Số lần thử lại tối đa sau lần đầu; hết số lần hoặc chạm trần thời gian, cái nào tới trước, thì dừng với op.timeout" }
+thu_lai_khoa_chia_se_cach = { gia_tri = 100, don_vi = "ms", trang_thai = "thu", nguon = "TL 12/12 (P-A21, P-A23)", mo_ta = "Chờ trước lần thử lại đầu; mỗi lần sau gấp đôi (100, 200, 400, 800, 1.600)" }
+thu_lai_khoa_chia_se_tran = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu", nguon = "TL 12/12 (P-A21, P-A23)", mo_ta = "Tổng thời gian chờ tối đa, đo bằng đồng hồ đơn điệu; lần chờ cuối bị cắt cho vừa trần" }
+# Giới hạn giải nén của nhập gói (TL 12/12, P-A18 Cần chốt 2; MHT-13)
+giai_nen_byte_toi_da = { gia_tri = 8, don_vi = "GiB", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tổng byte sau giải nén của một gói nhập; vượt thì dừng ở bước kiểm, io.unreadable" }
+giai_nen_so_tep_toi_da = { gia_tri = 100000, don_vi = "tệp", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Số tệp tối đa trong một gói nhập" }
+giai_nen_ti_le_toi_da = { gia_tri = 20, don_vi = "lần", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tỷ lệ byte giải nén trên byte nén tối đa (20:1); chặn gói nén bất thường" }
 
 [cua_so]
 # Cửa sổ và sự cố giao diện (A19, P-B16, P-B17; chốt 09/12)
