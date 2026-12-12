@@ -15,7 +15,6 @@ import {
 } from "../lib/bridge/sample-commands";
 import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
-import IncidentWindow from "./IncidentWindow.svelte";
 import { listenForWindowActivation } from "./window-activation";
 import { trackClose } from "./window-close";
 import { windowFrame } from "./window-frame";
@@ -36,6 +35,7 @@ const incidentWindow = desktop
   : import.meta.env.DEV;
 
 if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
+  const { default: IncidentWindow } = await import("./IncidentWindow.svelte");
   mount(IncidentWindow, {
     target,
     props: { kind: incident, count: Number(params.get("count")) },
