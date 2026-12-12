@@ -44,6 +44,9 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A13](P-A13-chuong-tra-doc-id.md) | Danh sách Chương trả `doc_id` | A | S2 | S | — | — | P-A12 |
 | [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) | Đồng hồ và điểm ngắt điều khiển được cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N0) | — |
 | [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) | Chụp bộ tệp và hợp đồng bộ tệp | A | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1) | P-T01, P-T02 |
+| [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) | Sao lưu cuối phiên, tạo bù đầu phiên | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N4, N7) | P-A15, P-A21 |
+| [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) | Dựng lại SQLite trống và thư mục kho | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N8) | P-A15, P-D03, P-A21 |
+| [P-A18](P-A18-nhap-goi-co-xem-truoc.md) | Nhập gói có xem trước, nhập lặp không nhân đôi | A | Đợt 2 (2c) | L | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A21 |
 | [P-A19](P-A19-xuat-chuong-markdown.md) | Xuất Chương ra Markdown | A | Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) | S | Thường | — | P-T01, P-T03 |
 | [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
@@ -69,6 +72,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B21](P-B21-man-su-co-theo-a19.md) | Màn sự cố theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16, P-B17 |
 | [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
+| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-A16, P-A17, P-A18, P-A19 |
 | [P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) | Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm | B | 4 | S | Thẳng | — | — |
 | [P-B31](P-B31-phong-chu-viet-dau-chong.md) | Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4 | B | 4 | S | Thường | UI/UX | — |
 | [P-B32](P-B32-on-dinh-ca-3-and-5-lan-hai.md) | Ca "P-B19 3 and 5" ổn định trên CI Linux và Windows: có bằng chứng trước, sửa sau | B | 4 | S | Thường | — | P-B30 |
@@ -86,10 +90,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C09](P-C09-sinh-tham-so-ts.md) | Sinh tham số mặc định sang TypeScript | C | 1 | S | — | — | — |
 | [P-C10](P-C10-ghi-bu-ket-cuc-lan-chay.md) | Ghi bù kết cục của lần chạy bị ngắt và mốc Thư viện của HP-01 | C | S3 | S | Đầu nhóm | Cơ chế (N0, N8) | P-C05, P-A10 |
 | [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) | Cập nhật FTS5 sau khi ghi: bộ chạy nền và chỗ đăng ký bộ chiếu | C | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1, N7) | P-T01, P-T02, P-C04, P-C08 |
+| [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md) | Tìm có dấu và không dấu đúng Unicode | C | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N3) | P-C11, P-T03, P-D05 |
+| [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) | Khôi phục và dựng lại chỉ mục | C | Đợt 2 (2c) | S | Cơ chế | Cơ chế (N1, N7) | P-C11, P-A21 |
+| [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) | Mở đúng bản và đoạn từ kết quả tìm | C | Đợt 2 (2c) | S | Thường | — | P-C12, P-D04 |
 | [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
+| [P-D04](P-D04-bo-truy-van-tim-mau.md) | Bộ truy vấn tìm mẫu có đáp án độc lập | D | Đợt 2 (2c) | S | Thường | — | P-C12 |
 | [P-D05](P-D05-bo-chuoi-unicode-mau.md) | Bộ chuỗi Unicode mẫu dùng chung cho bộ thử | D | Đợt 2 | S | Thường | — | P-T03 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
