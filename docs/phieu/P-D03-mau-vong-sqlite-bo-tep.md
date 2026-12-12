@@ -1,6 +1,6 @@
 # P-D03 · Mẫu vòng SQLite ↔ bộ tệp
 
-- **Làn** D · **Bước** Đợt 2 (2a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 2 (2a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A17 (ca đối chiếu vòng), P-A18 (gói mẫu để nhập); cùng chốt ví dụ round-trip với P-A15
 
 ## Mục lục đọc
@@ -49,14 +49,14 @@ Không đổi. Phiếu này **đọc** định dạng ở 17 §7.2 và bốn s�
 - [x] `goi-hai-lo/`, `goi-codec-la/`
 - [x] Tám gói hỏng cố ý
 - [x] `kiem_bo_tep.py` và dòng chạy trong CI
-- [ ] Ghi Bàn giao (đường dẫn, danh sách ID, hash cho A15, A17, A18)
+- [x] Ghi Bàn giao (đường dẫn, danh sách ID, hash cho A15, A17, A18)
 
 ## Nghiệm thu
 
 - [x] `python3 docs/phat-trien/hop-dong/kiem_bo_tep.py` đạt trên ba gói tốt
 - [x] Mỗi gói hỏng làm bộ kiểm thoát khác 0 và nêu đúng tên tệp của lỗi
 - [x] Hash trong gói mẫu do `kiem_bo_tep.py` tính lại khớp, không sao chép từ mã Rust
-- [ ] Mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py` vẫn đạt; CI chạy bộ kiểm mới
+- [x] Mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py` vẫn đạt; CI chạy bộ kiểm mới
 
 ## Không làm
 
@@ -64,4 +64,10 @@ Viết mã Rust đọc hoặc ghi gói (P-A15, P-A17); nhập và xem trước (
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 12/12 mục bước + 5/5 mục phiếu. Đọc thêm quyết định P-A15 và PR TL #151, #160, #161 để đối chiếu codec; 17 §7.1, các dòng liên quan trong mẫu SQL, Unicode, DDL và danh mục để dựng gói; mẫu PR, khung phiếu, hướng dẫn tài liệu và danh sách duyệt để bàn giao.
+- Đã xong ba gói v2, tám gói hỏng độc lập, bộ kiểm Python chuẩn và bước CI. [Ví dụ round-trip và bảng ID, content_key, SHA-256 ảnh](../phat-trien/hop-dong/mau-bo-tep/README.md) cho P-A15, P-A17, P-A18. Commit triển khai `64e420d`.
+- Kiểm `kiem_bo_tep.py` đạt ba gói tốt và tám chẩn đoán đúng tệp. Khi chạy riêng, cả tám gói hỏng thoát 1. `kiem_tra.py`, `kiem_hop_dong.py` và mọi `tools/check_*.py` đều đạt cục bộ. Rust và app chạy trên GitHub Actions vì workspace thiếu cargo và chưa có phụ thuộc pnpm.
+- Còn mở phần ghi gói P-A15, dựng lại SQLite P-A17 và nhập P-A18. Xem trạng thái bộ kiểm đầy đủ trên PR.
+- Tiêu hao 1 phiên. Codex không cung cấp số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Có dùng tên `module_codecs` và trường `files[].codec` của ví dụ làm tên trường chung khi P-A15 ghi và A17/A18 đọc không? 17 §7.2 mô tả dữ liệu kê khai; mẫu chọn hai trường này để thể hiện ánh xạ `wiki` → `records/modules/wiki` và giữ lô `xyz` dưới dạng dữ liệu chưa diễn giải.
