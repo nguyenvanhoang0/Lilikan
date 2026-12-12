@@ -36,6 +36,7 @@ const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 #[cfg(windows)]
 mod exit_probe {
     use super::*;
+    use std::sync::Mutex;
     use winsafe::{HPROCESS, HPROCESSLIST, co, guard::CloseHandleGuard};
 
     const MODES: [&str; 3] = [
@@ -44,7 +45,7 @@ mod exit_probe {
         "close-busy-terminate-process",
     ];
     type Process = CloseHandleGuard<HPROCESS>;
-    pub(super) type Webviews = Arc<OnceLock<Vec<(u32, Process)>>>;
+    pub(super) type Webviews = Arc<Mutex<Vec<(u32, Process)>>>;
 
     pub(super) fn ticks() -> u64 {
         winsafe::GetSystemTimePreciseAsFileTime().into()
@@ -109,7 +110,7 @@ mod exit_probe {
             let recorded_at = trace["recorder_returned_us"].as_u64().unwrap();
             let busy = busy_from.is_some_and(|at| at <= recorded_at)
                 && busy_until.is_none_or(|at| recorded_at < at);
-            let webviews = self.webviews.get().unwrap();
+            let webviews = self.webviews.lock().unwrap();
             let cutoff = u64::from(exit_time.add_secs(5));
             let survivors = loop {
                 let alive: Vec<_> = webviews
@@ -197,7 +198,7 @@ mod exit_probe {
                 }
             })
             .collect();
-        assert!(webviews.set(handles).is_ok());
+        *webviews.lock().unwrap() = handles;
     }
 
     #[test]

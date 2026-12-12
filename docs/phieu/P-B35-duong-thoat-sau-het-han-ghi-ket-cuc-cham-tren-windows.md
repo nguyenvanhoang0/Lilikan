@@ -41,6 +41,7 @@ Bốn trong năm lượt Windows chạy mã mới đỏ; mỗi lần chỉ một
 - **Bằng chứng trước, sửa sau.** Phiên đầu chỉ nộp kế hoạch (phien-code.md §2). Rồi thêm mốc `cfg(test)` trước và sau `window.destroy()` và ngay trước `process::exit` (cạnh `CloseCheckpoint::RecorderReturned`), chạy 30 mẫu mỗi ca trên Windows và dán bảng khoảng thời gian từng bước vào Bàn giao.
 - **Sửa theo bước chậm nhất tìm được**, chỉ ở đường thoát (`exit_after_incident` và nơi nó gọi). Cách sửa nào làm đổi hành vi nhìn thấy được (ví dụ thoát khi cửa sổ chưa hủy xong) thì **dừng và hỏi chủ dự án** trước khi làm.
 - Không đổi hợp đồng, không đổi tham số `[chan_doan]`, `[cua_so]`; không đổi hạn 500 ms.
+- [Quyết định TL 12/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7647548112) cho phép khảo sát trong bản thử 30 mẫu ca 2 cho mỗi cách `process::exit`, `ExitProcess`, `TerminateProcess`, có giờ thoát của Windows và trạng thái luồng chính. Chỉ áp dụng khi xác định được bước dọn gây chậm, cách mới đạt cận trong 30 mẫu, kho mở lại ngay và WebView2 của ứng dụng đều kết thúc sau tối đa 5 giây. Phạm vi áp dụng nằm sau `finish_incident` trên Windows.
 
 ## Bất biến
 
@@ -58,12 +59,14 @@ Chốt 11/12 (TL). Mốc đo từ lúc cửa sổ bị ẩn (t = 0), đơn vị 
 |---|---|---|---|
 | 1 | `close`, hết hạn | bộ ghi trả về 506, luồng chính rảnh | thoát trước 900; `unknown` ghi bù lần mở sau |
 | 2 | `close`, hết hạn | bộ ghi trả về 506, luồng chính bận 1.000 | thoát trước 900 (bất biến 4); nếu không, ca đỏ in khoảng `destroy` |
-| 3 | `late-receipt` | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33 |
+| 3 | `late-receipt` · hồi quy | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33; mẫu thiếu mốc giữ giao dịch ghi riêng và chỉ kiểm cận |
 | 4 | `release-slot`, đúng hạn | bộ ghi trả về 499 | thoát trước 900; `forced_close` |
 | 5 | `release-slot`, đúng hạn | bộ ghi trả về 480 | thoát sớm hơn ca 4; không phải đợi tới hạn |
 | 6 | Mẫu ngoài cận | thoát ở 905 | ca đỏ in ba khoảng của bất biến 5; không loại mẫu |
 | 7 | Bản dựng không `cfg(test)` | — | không chứa mốc đo (kiểm bằng biên dịch) |
 | 8 | 30 mẫu mỗi ca trên Windows | — | 0 mẫu ngoài cận; bảng p95 từng khoảng trong Bàn giao |
+| 9 | Mở lại kho trên Windows | Windows vừa báo tiến trình thoát | mở lại kho ngay, khóa cũ đã nhả |
+| 10 | Dọn WebView2 trên Windows | chụp danh sách tiến trình con trước thoát | không còn tiến trình `msedgewebview2` đã chụp sau 5 giây |
 
 ## Phạm vi sửa
 
@@ -87,7 +90,7 @@ Không đổi.
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [x] Mốc `cfg(test)` ở đường thoát
 - [x] Bảng 30 mẫu Windows trước khi sửa
-- [ ] Sửa bước chậm nhất; ca 1–8 xanh
+- [ ] Sửa bước chậm nhất; các ca tự động trong Bảng ca đạt
 - [ ] Bảng 30 mẫu Windows sau khi sửa
 - [ ] Ghi Bàn giao
 
@@ -96,7 +99,7 @@ Không đổi.
 - [ ] Mỗi ô Bảng ca có một bộ thử; ca 2 và 6 đỏ trên mã cũ
 - [ ] 30 lượt liền của job Lõi Rust (windows-latest) không có ca `b33_native_close_latency` đỏ
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần; cửa sổ biến mất trước 1 giây mỗi lần (không chặn gộp) (chờ người kiểm)
+- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần. Cửa sổ biến mất trước 1 giây mỗi lần. Kiểm Quản lý tác vụ sau 5 giây để xác nhận các tiến trình WebView2 thuộc lượt thử đã thoát. (không chặn gộp) (chờ người kiểm)
 
 ## Không làm
 
