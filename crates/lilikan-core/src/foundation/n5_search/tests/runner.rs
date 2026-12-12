@@ -1,0 +1,205 @@
+use std::cell::RefCell;
+use std::num::NonZeroU32;
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
+
+use rusqlite::params;
+
+use crate::foundation::n1_vault::storage::{DbFile, Vault};
+use crate::foundation::n5_search::{SearchProjectors, run_search_index, search_status};
+
+use super::support::{block_database_write, event_head};
+use super::{NOW, Workspace, save};
+
+const LIMIT: NonZeroU32 = NonZeroU32::new(100).unwrap();
+const EVENT_COUNT: i64 = 250;
+const SAVED_WHILE_BLOCKED: [&str; 3] = ["cánh đồng", "con đường", "bến đò"];
+
+type Observation = (i64, bool);
+type Observer = Box<dyn FnMut()>;
+
+thread_local! {
+    static BATCH_OBSERVER: RefCell<Option<Observer>> = RefCell::new(None);
+}
+
+pub(in crate::foundation::n5_search) fn observe_batch() {
+    BATCH_OBSERVER.with_borrow_mut(|observer| {
+        if let Some(observer) = observer {
+            observer();
+        }
+    });
+}
+
+// Ca 7 · Đỏ trên mã cũ: gọi một lượt chỉ xử lý tới con trỏ 100.
+#[test]
+fn drains_three_batches_while_an_editor_saves() {
+    let workspace = Workspace::new();
+    let observations = Arc::new(Mutex::new(Vec::new()));
+    let cancel = Arc::new(AtomicBool::new(false));
+    run_blocked(&workspace, &observations, &cancel, false).unwrap();
+
+    assert_eq!(
+        *observations.lock().unwrap(),
+        [(100, true), (200, true), (250, false)]
+    );
+    assert!(workspace.query(SAVED_WHILE_BLOCKED[0]).is_empty());
+    assert!(workspace.query(SAVED_WHILE_BLOCKED[1]).is_empty());
+    assert_eq!(workspace.query(SAVED_WHILE_BLOCKED[2]).len(), 1);
+
+    // Ca kề bên · Đã nghỉ, bên gọi có thể chạy lượt mới khi có sự kiện.
+    push_unknown_events(workspace.vault(), 1);
+    assert!(search_status(workspace.vault()).unwrap().updating);
+    run_search_index(
+        workspace.vault(),
+        &SearchProjectors::default(),
+        LIMIT,
+        NOW,
+        &cancel,
+    )
+    .unwrap();
+    assert_eq!(workspace.cursor(), EVENT_COUNT + 1);
+    assert!(!search_status(workspace.vault()).unwrap().updating);
+}
+
+// Ca 8 · Đỏ trên mã cũ: cờ hủy bật tại biên lô, nhưng lượt chạy không trả op.cancelled.
+#[test]
+fn cancels_at_first_batch_boundary_and_resumes_from_its_cursor() {
+    let workspace = Workspace::new();
+    let observations = Arc::new(Mutex::new(Vec::new()));
+    let cancel = Arc::new(AtomicBool::new(false));
+    let result = run_blocked(&workspace, &observations, &cancel, true);
+    assert_eq!(*observations.lock().unwrap(), [(100, true)]);
+    assert_eq!(workspace.cursor(), 100);
+    assert_eq!(result.unwrap_err().code, "op.cancelled");
+
+    cancel.store(false, Ordering::Relaxed);
+    observations.lock().unwrap().clear();
+    install_observer(&workspace, &observations, &cancel, false);
+    let result = run_search_index(
+        workspace.vault(),
+        &SearchProjectors::default(),
+        LIMIT,
+        NOW,
+        &cancel,
+    );
+    BATCH_OBSERVER.with(|observer| observer.borrow_mut().take());
+    result.unwrap();
+    assert_eq!(*observations.lock().unwrap(), [(200, true), (250, false)]);
+}
+
+#[test]
+fn respects_pause_and_keeps_allocated_head_after_pruning() {
+    let workspace = Workspace::new();
+    workspace.update();
+    let vault = workspace.vault();
+    let cancel = AtomicBool::new(false);
+    let projectors = SearchProjectors::default();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE event_consumers SET state = 'paused' WHERE consumer_key = 'search'",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    push_unknown_events(vault, 3);
+    run_search_index(vault, &projectors, LIMIT, NOW, &cancel).unwrap();
+    assert_eq!(workspace.cursor(), 0);
+    assert!(!search_status(vault).unwrap().updating);
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE event_consumers SET state = 'running' WHERE consumer_key = 'search'",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let keep_ms: i64 = env!("LILIKAN_EVENT_RETENTION_MS").parse().unwrap();
+    assert_eq!(vault.prune_core_events(NOW + keep_ms + 1).unwrap(), 3);
+    assert_eq!(event_head(vault), 3);
+    assert!(search_status(vault).unwrap().updating);
+    run_search_index(vault, &projectors, LIMIT, NOW, &cancel).unwrap();
+    assert_eq!(workspace.cursor(), 3);
+    assert!(!search_status(vault).unwrap().updating);
+    push_unknown_events(vault, 1);
+    run_search_index(vault, &projectors, LIMIT, NOW, &cancel).unwrap();
+    assert_eq!(workspace.cursor(), 4);
+}
+
+fn run_blocked(
+    workspace: &Workspace,
+    observations: &Arc<Mutex<Vec<Observation>>>,
+    cancel: &Arc<AtomicBool>,
+    cancel_after_batch: bool,
+) -> Result<(), crate::common::error::AppError> {
+    workspace.update();
+    assert_eq!(workspace.cursor(), 0);
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo");
+    let vault = workspace.vault();
+    let before_saves = EVENT_COUNT - SAVED_WHILE_BLOCKED.len() as i64;
+    push_unknown_events(vault, before_saves - 1);
+    assert_eq!(event_head(vault), before_saves);
+    let (result, _) = block_database_write(
+        workspace,
+        DbFile::Index,
+        || {
+            install_observer(workspace, observations, cancel, cancel_after_batch);
+            run_search_index(vault, &SearchProjectors::default(), LIMIT, NOW, cancel)
+        },
+        |_| {
+            assert_eq!(workspace.cursor(), 0);
+            assert!(search_status(vault).unwrap().updating);
+            for text in SAVED_WHILE_BLOCKED {
+                save(&editor, target, text);
+            }
+            assert_eq!(event_head(vault), EVENT_COUNT);
+        },
+    );
+    result
+}
+
+fn install_observer(
+    workspace: &Workspace,
+    observations: &Arc<Mutex<Vec<Observation>>>,
+    cancel: &Arc<AtomicBool>,
+    cancel_after_batch: bool,
+) {
+    let vault = Vault::open(&workspace.directory).unwrap();
+    let observations = Arc::clone(observations);
+    let cancel = Arc::clone(cancel);
+    BATCH_OBSERVER.with(|observer| {
+        observer.replace(Some(Box::new(move || {
+            let (_, cursor) = vault
+                .read(DbFile::Workspace, super::super::index::consumer_state)
+                .unwrap()
+                .unwrap();
+            observations
+                .lock()
+                .unwrap()
+                .push((cursor, search_status(&vault).unwrap().updating));
+            if cancel_after_batch {
+                cancel.store(true, Ordering::Relaxed);
+            }
+        })));
+    });
+}
+
+fn push_unknown_events(vault: &Vault, count: i64) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let mut insert = tx.prepare(
+                "INSERT INTO core_events (event_kind, committed_utc_ms) VALUES ('xyz.changed', ?1)",
+            )?;
+            for _ in 0..count {
+                insert.execute(params![NOW])?;
+            }
+            Ok(())
+        })
+        .unwrap();
+}

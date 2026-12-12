@@ -1,20 +1,20 @@
 # P-C11 · Cập nhật FTS5 sau khi ghi: bộ chạy nền và chỗ đăng ký bộ chiếu
 
-- **Làn** C · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong), P-C04, P-C08 (đã xong); **Mở khóa** P-C12, P-C13, P-D04, và dòng cập nhật chỉ mục của màn tìm (P-B29)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C11`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C11`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | N1 · Nhiều bản sao dữ liệu | 624–667 | 2.398 |
 | 3 | `docs/phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md` | Các nhóm | 11–31 | 715 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–396 | 1.323 |
-| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–241 | 982 |
-| 6 | `crates/lilikan-core/src/foundation/n5_search/mod.rs` | toàn tệp | 1–16 | 44 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–240 | 836 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–249 | 1.016 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/mod.rs` | toàn tệp | 1–23 | 62 |
 
 Ngoài bảng: `crates/lilikan-core/src/foundation/n5_search/tests.rs` (chỉ đọc **tên** các ca đã có để không viết trùng) và `docs/phat-trien/sqlite/danh_muc_ma.toml` mục sự kiện nền (tên sự kiện nguồn: `doc.created`, `doc.saved`, `doc.main_changed`, `object.restored`).
 
@@ -75,16 +75,16 @@ Không migration (bảng `event_consumers`, `search_meta`, `search_sources`, `se
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến nói lại, ca đỏ ứng 14 ô, chỗ nghi ngờ
-- [ ] Sổ bộ chiếu, chuyển khối `match` của `index.rs` sang gọi sổ (ca 9–12)
-- [ ] Bộ chạy nền, hủy ở biên lô, `updating` (ca 7, 8)
-- [ ] Ca N1 còn thiếu (ca 1–6, 14)
-- [ ] Ghi Bàn giao (chữ ký API)
+- [x] Sổ bộ chiếu, chuyển khối `match` của `index.rs` sang gọi sổ (ca 9–12)
+- [x] Bộ chạy nền, hủy ở biên lô, `updating` (ca 7, 8)
+- [x] Ca N1 còn thiếu (ca 1–6, 14)
+- [x] Ghi Bàn giao (chữ ký API)
 
 ## Nghiệm thu
 
-- [ ] 14 ca đều có bộ thử, đỏ trước khi sửa (ca 13 và `review_c04_b1` giữ xanh)
-- [ ] Các ca N5 đang có không đổi kết quả
-- [ ] `cargo test -p lilikan-core` chạy 20 lượt liền không đỏ ở ca mới (chạy song song)
+- [x] 14 ca đều có bộ thử, đỏ trước khi sửa (ca 13 và `review_c04_b1` giữ xanh)
+- [x] Các ca N5 đang có không đổi kết quả
+- [x] `cargo test -p lilikan-core` chạy 20 lượt liền không đỏ ở ca mới (chạy song song)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -93,10 +93,12 @@ Lên lịch hoặc đánh thức bộ chạy nền trong app, lệnh `search_sta
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 6/6 mục phiếu và 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của phiếu để lấy 14 ca và phạm vi, khung Bàn giao trong `phieu-viec.md` và mẫu PR để nộp kế hoạch, dòng N5 trong `SO_HUU.toml` để đối chiếu làn. Tra các mục liên quan của bốn danh mục và các đoạn mã thử N1, N5 để chọn điểm ngắt và phân biệt ca đỏ với ca hồi quy.
-- **Đã xong** Nhận phiếu và soạn kế hoạch cho 8 bất biến, đủ 14 ô Bảng ca. Kế hoạch ở bình luận PR nháp.
-- **Kiểm** Điều kiện `bat-dau` đạt trên `main`. `quick_check.py` đạt 2/2 kiểm của vùng phiếu. Ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
-- **Còn mở** Chờ Xác nhận kế hoạch. Sau đó chạy ca đỏ trên mã cũ, làm theo Tiến độ và ghi chữ ký API cho P-C12, P-C13 và phiếu adapter.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên. Số phiên 1.
+- **Đã đọc** 5/5 mục tiếp tục, 6/6 mục phiếu và 1/1 mục Rust. Đã đọc 12/12 mục bắt đầu ở phiên kế hoạch. Ngoài mục lục: xác nhận trên PR, `duyet-pr.md` §1–6 và hạng Cơ chế, DDL và các đoạn N1/N4 về con trỏ, khóa, khôi phục để dựng ca thử.
+- **Đã xong** N5 gộp đích từ snapshot Workspace, kiểm thế hệ trong giao dịch Index rồi mới xác nhận. Bộ chạy bắt kịp theo từng lô. Truy vấn Doc kiểm revision của tip bản chính. Mọi thay đổi triển khai nằm trong N5.
+- **API Rust** `run_search_index(&Vault, &SearchProjectors, NonZeroU32, UtcMs, &AtomicBool) -> Result<(), AppError>`. Sổ mặc định có Doc. Thêm nguồn bằng `SearchProjectors::register(&mut self, impl SearchProjector + 'static) -> Result<(), AppError>`. Trait ánh xạ sự kiện thành `SearchTarget`, rồi đọc `Option<SearchProjection>` từ cùng snapshot.
+- **Điều kiện duyệt** Đã xác nhận biên 2, 4–6, gồm truy vấn ca 6 trước và sau bắt kịp. Fixture ca 3 giữ nguyên meta, FTS và con trỏ. Bộ chạy qua 100/200/250, hủy và tiếp từ 100, kiểm `sqlite_sequence` sau cắt và trạng thái `paused`. Ca 9–12 dùng danh tính Wiki và chèn mã giả bằng SQL thử.
+- **Kiểm** 7 ca đỏ trên mã cũ, 7 hồi quy xanh. Bộ Rust, SQLite, hợp đồng, `tools/check_*.py`, frontend và 20 lượt lõi song song đạt tại máy làm việc. CI theo dõi trên PR.
+- **Còn mở** P-C12, P-C13 và phiếu adapter. Nguồn đăng ký hiện chiếu tăng dần sau lần dựng đầu.
+- **Tiêu hao** Hai phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
 
-**Câu hỏi cho chủ dự án:** Nếu ca 3 cần chặn cả lượt dựng lại cũ trong giao dịch Index, có cho sửa đường `rebuild` trong `index.rs` ngoài chỗ gọi sổ bộ chiếu không? Kế hoạch dùng fixture công bố thế hệ 42 vì N5 đang tuần tự hóa các lượt theo kho.
+**Câu hỏi cho chủ dự án:** P-C13 có cần chặn thế hệ cũ trong giao dịch dựng lại và dựng nguồn mô-đun đã đăng ký không? Ca 3 dùng đường tăng dần. 17 §6.2 mô tả FTS5 `contentless_delete=1`, còn DDL v0 có cột thân văn bản đọc được. Việc đổi dạng bảng thuộc phiếu nào?

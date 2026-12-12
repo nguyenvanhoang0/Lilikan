@@ -1,23 +1,23 @@
 //! Bên nhận sự kiện search và các giao dịch dựng chỉ mục N5.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::num::NonZeroU32;
 use std::sync::{Arc, Mutex, Weak};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
-use serde_json::Value;
 use uuid::Uuid;
 
-use crate::common::{UtcMs, error::AppError};
-use crate::foundation::{
-    n1_vault::{
-        core_events::{CoreEvent, advance_event_consumer, complete_event_consumer_rebuild},
-        storage::{DbFile, Vault},
-    },
-    n4_versions::read_content,
+use crate::common::{UtcMs, error::AppError, id::ContextId};
+use crate::foundation::n1_vault::{
+    core_events::{advance_event_consumer, complete_event_consumer_rebuild},
+    storage::{DbFile, Vault},
 };
 
-use super::analyzer::{ANALYZER_VERSION, fold_accents, keep_accents};
+use super::{
+    analyzer::{ANALYZER_VERSION, fold_accents, keep_accents},
+    doc::DocProjector,
+    projectors::{SearchProjector, SearchProjectors, SearchTarget, insert_projection},
+};
 
 const CONSUMER: &str = "search";
 pub(super) const DOC_PART: &str = "n3";
@@ -25,6 +25,7 @@ pub(super) const DOC_PART: &str = "n3";
 type UpdateLock = Mutex<()>;
 static UPDATE_LOCKS: Mutex<BTreeMap<[u8; 16], Weak<UpdateLock>>> = Mutex::new(BTreeMap::new());
 
+#[derive(PartialEq, Eq)]
 pub(super) struct IndexMeta {
     vault_id: [u8; 16],
     pub(super) generation: i64,
@@ -98,6 +99,15 @@ fn update_lock(id: [u8; 16]) -> Result<Arc<UpdateLock>, AppError> {
 /// Chờ lượt N5 cùng kho, rồi đọc Workspace và ghi Index ngoài hàng ghi Workspace.
 /// Trả `conflict.state` nếu mốc đã đổi. Chỉ tiến con trỏ sau khi Index commit.
 pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Result<(), AppError> {
+    update_batch(vault, &SearchProjectors::default(), limit, now)
+}
+
+pub(super) fn update_batch(
+    vault: &Vault,
+    projectors: &SearchProjectors,
+    limit: NonZeroU32,
+    now: UtcMs,
+) -> Result<(), AppError> {
     let Some(id) = vault.read(DbFile::Workspace, vault_id)? else {
         return Ok(());
     };
@@ -125,7 +135,7 @@ pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Resu
         let Some(seq) = batch.events.last().map(|event| event.seq) else {
             return Ok(());
         };
-        Some((batch.events, seq, meta.generation))
+        Some((batch.events, seq, meta))
     } else {
         None
     };
@@ -138,9 +148,9 @@ pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Resu
     };
     let ((seq, generation), snapshot) = vault.read_event_snapshot(|source| {
         confirm_workspace(source)?;
-        if let Some((events, seq, generation)) = &incremental {
-            apply_events(vault, source, events, *generation)?;
-            Ok((*seq, *generation))
+        if let Some((events, seq, meta)) = &incremental {
+            projectors.apply_events(vault, source, events, meta)?;
+            Ok((*seq, meta.generation))
         } else {
             let seq = event_head(source)?;
             let generation = rebuild(vault, source, id, meta.as_ref(), now)?;
@@ -148,6 +158,7 @@ pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Resu
         }
     })?;
 
+    crate::common::breakpoint::breakpoint!("search.after_index_commit");
     vault.write(DbFile::Workspace, |workspace| {
         confirm_workspace(workspace)?;
         let current = vault.read(DbFile::Index, read_index_meta)?;
@@ -160,63 +171,6 @@ pub fn update_search_index(vault: &Vault, limit: NonZeroU32, now: UtcMs) -> Resu
             }
             _ => complete_event_consumer_rebuild(workspace, CONSUMER, snapshot, now),
         }
-    })
-}
-
-fn apply_events(
-    vault: &Vault,
-    source: &Connection,
-    events: &[CoreEvent],
-    generation: i64,
-) -> Result<(), AppError> {
-    let mut targets = BTreeSet::new();
-    for event in events {
-        match event.event_kind.as_str() {
-            "doc.created" | "doc.saved" | "doc.main_changed" => {
-                targets.insert(event.context_id.zip(event.object_id).ok_or_else(|| {
-                    AppError::new("internal.bug")
-                        .with_detail(format!("{} has no search target", event.event_kind))
-                })?);
-            }
-            "object.restored" => {
-                let items = event
-                    .payload
-                    .as_ref()
-                    .and_then(|payload| payload.get("items"))
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| {
-                        AppError::new("internal.bug").with_detail("object.restored has no items")
-                    })?;
-                // Đích gốc của lượt khôi phục có thể khác Doc. Một Doc có đầu ở nhiều nhánh.
-                let mut heads =
-                    source.prepare("SELECT context_id FROM doc_heads WHERE doc_id = ?1")?;
-                for item in items {
-                    let doc = item
-                        .as_str()
-                        .and_then(|id| Uuid::parse_str(id).ok())
-                        .ok_or_else(|| {
-                            AppError::new("internal.bug")
-                                .with_detail("object.restored has an invalid item ID")
-                        })?;
-                    let contexts = heads
-                        .query_map([doc.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?;
-                    for context in contexts {
-                        targets.insert((context?, doc));
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-    if targets.is_empty() {
-        return Ok(());
-    }
-    vault.write(DbFile::Index, |index| {
-        for (context, doc) in targets {
-            remove_doc(index, context, doc)?;
-            index_doc(source, index, context, doc, generation)?;
-        }
-        Ok(())
     })
 }
 
@@ -248,13 +202,13 @@ fn rebuild(
         let mut heads = source.prepare("SELECT context_id, doc_id FROM doc_heads")?;
         let mut rows = heads.query([])?;
         while let Some(row) = rows.next()? {
-            index_doc(
-                source,
-                index,
-                Uuid::from_bytes(row.get(0)?),
-                Uuid::from_bytes(row.get(1)?),
-                generation,
-            )?;
+            let target = SearchTarget {
+                context_id: ContextId::from_bytes(row.get(0)?),
+                source_id: Uuid::from_bytes(row.get(1)?),
+            };
+            if let Some(result) = DocProjector.project(source, target)? {
+                insert_projection(index, &DocProjector, target, generation, result)?;
+            }
         }
         index.execute(
             "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms)
@@ -283,114 +237,4 @@ fn refold_other_sources(index: &Transaction<'_>) -> Result<(), AppError> {
         )?;
     }
     Ok(())
-}
-
-fn remove_doc(index: &Transaction<'_>, context: Uuid, doc: Uuid) -> Result<(), AppError> {
-    let key = params![DOC_PART, doc.as_bytes(), context.as_bytes()];
-    index.execute(
-        "DELETE FROM search_postings WHERE rowid IN (
-           SELECT fts_rowid FROM search_sources
-           WHERE source_part = ?1 AND source_id = ?2 AND context_id = ?3
-         )",
-        key,
-    )?;
-    index.execute(
-        "DELETE FROM search_sources WHERE source_part = ?1 AND source_id = ?2 AND context_id = ?3",
-        key,
-    )?;
-    Ok(())
-}
-
-fn index_doc(
-    source: &Connection,
-    index: &Transaction<'_>,
-    context: Uuid,
-    doc: Uuid,
-    generation: i64,
-) -> Result<(), AppError> {
-    let head = source
-        .query_row(
-            "SELECT d.title, r.revision_id, r.content_key, h.last_content_write_utc_ms IS NOT NULL
-             FROM doc_heads h JOIN docs d USING (doc_id)
-             JOIN objects o ON o.object_id = d.doc_id
-             JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
-                                       (h.context_id, h.doc_id, h.main_version_id)
-             JOIN doc_revisions r ON (r.doc_id, r.revision_id) = (t.doc_id, t.revision_id)
-             WHERE h.context_id = ?1 AND h.doc_id = ?2
-               AND o.presence = 'present' AND o.lifecycle = 'active'",
-            params![context.as_bytes(), doc.as_bytes()],
-            |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    row.get::<_, [u8; 16]>(1)?,
-                    row.get::<_, String>(2)?,
-                    row.get::<_, bool>(3)?,
-                ))
-            },
-        )
-        .optional()?;
-    let Some((title, revision, content_key, written)) = head else {
-        return Ok(());
-    };
-    let stamp = Uuid::from_bytes(revision).to_string();
-    let write_segment = |segment: &str, text: &str| -> Result<(), AppError> {
-        if text.trim().is_empty() {
-            return Ok(());
-        }
-        let rowid = index.query_row(
-            "INSERT INTO search_sources
-               (source_part, source_kind, source_id, context_id, source_revision_id, segment_key,
-                source_stamp, generation, rule_version)
-             VALUES (?1, 'doc', ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-             RETURNING fts_rowid",
-            params![
-                DOC_PART,
-                doc.as_bytes(),
-                context.as_bytes(),
-                revision,
-                segment,
-                stamp,
-                generation,
-                ANALYZER_VERSION
-            ],
-            |row| row.get::<_, i64>(0),
-        )?;
-        index.execute(
-            "INSERT INTO search_postings (rowid, body, body_folded) VALUES (?1, ?2, ?3)",
-            params![rowid, keep_accents(text), fold_accents(text)],
-        )?;
-        Ok(())
-    };
-    // Con trỏ JSON rỗng mở cả Doc khi khớp tiêu đề, còn đoạn dùng đường dẫn trong revision.
-    write_segment("", &title)?;
-    if !written {
-        return Ok(());
-    }
-    let content = read_content(source, &content_key)?;
-    visit_segments(&content, "", &write_segment)
-}
-
-fn visit_segments(
-    node: &Value,
-    path: &str,
-    write: &impl Fn(&str, &str) -> Result<(), AppError>,
-) -> Result<(), AppError> {
-    if let Some(text) = node.get("text").and_then(Value::as_str) {
-        return write(path, text);
-    }
-    let Some(children) = node.get("content").and_then(Value::as_array) else {
-        return Ok(());
-    };
-    let mut text = String::new();
-    for (i, child) in children.iter().enumerate() {
-        if let Some(inline) = child.get("text").and_then(Value::as_str) {
-            text.push_str(inline);
-        } else {
-            if !text.is_empty() {
-                text.push('\n');
-            }
-            visit_segments(child, &format!("{path}/content/{i}"), write)?;
-        }
-    }
-    write(path, &text)
 }

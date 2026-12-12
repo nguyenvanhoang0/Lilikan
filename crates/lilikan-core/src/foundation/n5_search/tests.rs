@@ -27,6 +27,13 @@ use crate::foundation::{
 use super::index::consumer_state;
 use super::{SearchQueryReq, SearchScope, search_query, search_status, update_search_index};
 
+mod projectors;
+mod runner;
+mod support;
+mod workflows;
+
+pub(super) use runner::observe_batch;
+
 const NOW: i64 = 1_767_340_800_000;
 const BATCH_LIMIT: NonZeroU32 = NonZeroU32::new(10).unwrap();
 const PANE: &str = "search-test";
@@ -567,7 +574,8 @@ fn rebuilds_a_stale_analyzer_from_saved_content() {
 #[test]
 fn waits_for_permanent_vault_id_and_rebuilds_foreign_index() {
     // Nghiệm thu C04-2: ID Thư viện không thay thế vault_info của luồng mở kho.
-    let workspace = Workspace::new();
+    // Nghiệm thu P-C11 ca 13: hồi quy, xanh trên mã cũ.
+    let mut workspace = Workspace::new();
     let vault = workspace.vault();
     vault
         .write(DbFile::Workspace, |tx| {
@@ -602,6 +610,9 @@ fn waits_for_permanent_vault_id_and_rebuilds_foreign_index() {
             Ok(())
         })
         .unwrap();
+    drop(workspace.vault.take());
+    workspace.vault = Some(Vault::open(&workspace.directory).unwrap());
+    let vault = workspace.vault();
     assert!(search_status(vault).unwrap().updating);
     assert!(workspace.query("bình minh").is_empty());
     workspace.update();
