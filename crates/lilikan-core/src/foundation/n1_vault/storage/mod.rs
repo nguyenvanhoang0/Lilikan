@@ -45,9 +45,16 @@ static OPEN_VAULTS: Mutex<BTreeMap<PathBuf, Weak<VaultSlot>>> = Mutex::new(BTree
 // DDL v0 đặt user_version = 1 ở migration đầu của cả năm tệp.
 const SUPPORTED_FORMAT_VERSION: i32 = 1;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SqliteAccess {
+    Other,
+    QueryOnly,
+    IndexWrite,
+}
+
 thread_local! {
     // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
-    static QUERY_ONLY: Cell<bool> = const { Cell::new(false) };
+    static SQLITE_ACCESS: Cell<SqliteAccess> = const { Cell::new(SqliteAccess::Other) };
 }
 
 /// Tệp SQLite được chọn cho một thao tác.
@@ -348,7 +355,7 @@ impl Vault {
         if !access.available {
             return Ok(None);
         }
-        with_query_only(true, || {
+        with_sqlite_access(SqliteAccess::QueryOnly, || {
             let mut conn = self.open_index_reader()?;
             let tx = conn.transaction()?;
             let result = read(&tx)?;
@@ -365,7 +372,9 @@ impl Vault {
         if self.is_read_only() {
             return Err(AppError::new("vault.read_only"));
         }
-        writer::stage_index(self.directory(), self.storage.clock.as_ref(), build)
+        with_sqlite_access(SqliteAccess::IndexWrite, || {
+            writer::stage_index(self.directory(), self.storage.clock.as_ref(), build)
+        })
     }
 
     /// Kiểm thế hệ dưới quyền Index độc quyền rồi thay tệp nguyên tử.
@@ -374,16 +383,21 @@ impl Vault {
         staged: StagedIndex,
         confirm: impl FnOnce(Option<&Connection>) -> Result<(), AppError>,
     ) -> Result<(), AppError> {
-        self.storage
-            .index
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .publish(
-                self.directory(),
-                self.storage.clock.as_ref(),
-                staged,
-                confirm,
-            )
+        if self.is_read_only() {
+            return Err(AppError::new("vault.read_only"));
+        }
+        with_sqlite_access(SqliteAccess::IndexWrite, || {
+            self.storage
+                .index
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .publish(
+                    self.directory(),
+                    self.storage.clock.as_ref(),
+                    staged,
+                    confirm,
+                )
+        })
     }
 
     fn open_index_reader(&self) -> Result<Connection, AppError> {
@@ -428,7 +442,12 @@ impl Vault {
             return Err(AppError::new("internal.bug")
                 .with_detail(format!("{}: not a workspace database", file.name())));
         }
-        with_query_only(query_only, || {
+        let access = match (query_only, file) {
+            (true, _) => SqliteAccess::QueryOnly,
+            (false, DbFile::Index) => SqliteAccess::IndexWrite,
+            (false, _) => SqliteAccess::Other,
+        };
+        with_sqlite_access(access, || {
             if file == DbFile::Index {
                 return self.with_index_connection(query_only, operation);
             }
@@ -513,10 +532,10 @@ fn vault_slot(directory: &Path) -> Result<Arc<VaultSlot>, AppError> {
     Ok(slot)
 }
 
-fn with_query_only<T>(query_only: bool, operation: impl FnOnce() -> T) -> T {
-    let previous = QUERY_ONLY.replace(query_only);
+fn with_sqlite_access<T>(access: SqliteAccess, operation: impl FnOnce() -> T) -> T {
+    let previous = SQLITE_ACCESS.replace(access);
     let result = catch_unwind(AssertUnwindSafe(operation));
-    QUERY_ONLY.set(previous);
+    SQLITE_ACCESS.set(previous);
     match result {
         Ok(result) => result,
         Err(panic) => resume_unwind(panic),
@@ -553,7 +572,9 @@ fn open_vault_index(directory: &Path, read_only: bool) -> Result<bool, AppError>
             migration::check(&mut conn, DbFile::Index)?;
             conn
         } else {
-            open_file(directory, DbFile::Index)?
+            with_sqlite_access(SqliteAccess::IndexWrite, || {
+                open_file(directory, DbFile::Index)
+            })?
         };
         index_is_corrupt(&conn)
     };
@@ -725,12 +746,15 @@ impl From<rusqlite::Error> for AppError {
             Some(ErrorCode::DiskFull) => "db.disk_full",
             Some(ErrorCode::PermissionDenied) => "io.permission",
             Some(ErrorCode::ReadOnly)
-                if QUERY_ONLY.get()
+                if SQLITE_ACCESS.get() == SqliteAccess::QueryOnly
                     && error
                         .sqlite_error()
                         .is_some_and(|error| error.extended_code == ffi::SQLITE_READONLY) =>
             {
                 "internal.bug"
+            }
+            Some(ErrorCode::ReadOnly) if SQLITE_ACCESS.get() == SqliteAccess::IndexWrite => {
+                "io.permission"
             }
             Some(ErrorCode::ReadOnly) => "vault.read_only",
             Some(ErrorCode::CannotOpen | ErrorCode::NotADatabase | ErrorCode::DatabaseCorrupt) => {

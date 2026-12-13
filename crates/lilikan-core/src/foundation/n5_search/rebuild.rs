@@ -119,10 +119,14 @@ pub fn start_search_rebuild(
         let worker = SearchIndex::for_vault(vault)?;
         let active = Arc::clone(&task);
         let spawn = thread::Builder::new().name(JOB_KIND.into()).spawn(move || {
-            if let Ok(search) = worker.state() {
+            let search = worker.state()?;
+            let cancel = AtomicBool::new(false);
+            {
                 let _lock = search.update.lock().unwrap_or_else(PoisonError::into_inner);
-                let _ = drive(&worker, &active, limit, now, &AtomicBool::new(false));
+                drive(&worker, &active, limit, now, &cancel)?;
             }
+            // Lượt dựng đã nhả quyền giữ việc và khóa. Bộ chạy lấy khóa theo từng lô.
+            super::run_search_index(&worker, limit, now, &cancel)
         });
         if let Err(error) = spawn {
             state.rebuild.release(&task);

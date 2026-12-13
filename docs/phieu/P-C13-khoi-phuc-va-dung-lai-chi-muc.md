@@ -39,7 +39,7 @@ Chỉ mục `index.sqlite3` hỏng, thiếu hoặc sai ID kho thì dựng lại 
 | 3 | `analyzer_version` cũ | Dựng lại bằng quy tắc mới |
 | 4 | Ngắt giữa lúc dựng | Chỉ mục cũ còn dùng được (hoặc báo đang cập nhật nếu cũ hỏng); không nửa vời |
 | 5 | Hủy sau 100 trong 250 Doc | `op.cancelled`; chạy lại ra đủ 250 |
-| 6 | Commit mốc 42 trong lúc dựng ở mốc 41 | Sau dựng, 42 được xử lý; tìm thấy chữ của 42 |
+| 6 | Commit mốc 42 trong lúc dựng ở mốc 41, kể cả qua điểm gọi sau đăng ký | Xác nhận snapshot 41, bộ chạy C11 xử lý 42; tìm đúng revision ở 42 và hết cập nhật |
 | 7 | Wiki tắt, có hồ sơ | Dòng có trong chỉ mục; ẩn khỏi kết quả |
 | 8 | Đầy ổ khi ghi tệp tạm (**P-A21**) | P-A21 tiêm Win32 112 ở byte 400, trả `io.disk_full`; `SQLITE_FULL` thật trả `db.disk_full`. Chỉ mục cũ nguyên; tệp tạm dọn |
 | 9 | Khóa chia sẻ ở bước đổi tên công bố, hết thử lại (**P-A21**, ngân sách **P-A23**) | `op.timeout`; thế hệ, con trỏ, kết quả cũ giữ nguyên |
@@ -81,7 +81,7 @@ Không migration. Ghi `index.sqlite3` qua tệp tạm; ghi `op_jobs`.
 
 ## Nghiệm thu
 
-- [x] 12 ca có bộ thử. Ca 6 giữ làm hồi quy nếu xanh trên mã cũ; các ca còn lại đi qua đúng biên và đỏ trước khi sửa
+- [x] 12 ca có bộ thử. Ca 6 đồng bộ giữ làm hồi quy. Ca 6 sau đăng ký và các ca còn lại đi qua đúng biên và đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -90,12 +90,12 @@ Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm Bàn giao P-C11/P-A21/P-A23, các quyết định trên #189 và phạm vi #190, cùng mã N1/N5 và dòng danh mục liên quan để nối nguồn, vòng đời Index, tiến độ và thử lại tệp.
-- **Đã xong** Dựng đủ nguồn từ snapshot, kể cả Wiki tắt hoặc sự kiện đã cắt. N1 checkpoint, đóng kết nối và thay tệp dưới quyền độc quyền. N5 kiểm thế hệ rồi mới tiến con trỏ. Một việc dùng chung ID, hủy ở biên lô và chạy lại từ đầu. Tìm đọc thế hệ đã công bố hoặc trả rỗng trong lúc dựng, tùy tình trạng Index cũ.
-- **Kiểm** Có bằng chứng đỏ trên mã gốc cho ca 1–5, 7–12. Ca 6 là hồi quy xanh. 15 ca P-C13 và toàn bộ Rust đạt, 588 đạt và 3 bỏ qua có sẵn. Fmt, Clippy, SQLite, hợp đồng, gói mẫu, bộ kiểm tools và ba lệnh app đạt. CI xem trên PR.
-- **Còn mở** P-B24 gọi `start_search_after_restore(&index, limit, now)` sau đăng ký kho và kiểm luồng phục hồi thật. `start_search_rebuild` trả `job_id`; theo dõi bằng `Vault::job_status`, yêu cầu hủy bằng `cancel_search_rebuild`. `search_status.updating` báo lượt dựng cho bên nối tìm kiếm.
-- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
+- **Đã đọc** 6/6 mục sửa góp ý + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm lưu ý tự duyệt và giới hạn bản sửa trong `duyet-pr.md`, nhận xét vòng 1 và quyết định TL #189; tra danh mục lỗi và đường gọi N1/N5 để đối chiếu hai điểm chặn.
+- **Đã xong** B1 xác nhận mốc snapshot trước, nhả quyền giữ việc và khóa cập nhật, rồi giao bộ chạy C11 xử lý phần còn chờ theo lô. B2 giữ `io.permission` cho quyền tệp Index kể cả khi kết nối ghi cũ còn mở, và `vault.read_only` cho chính sách kho. Ca kề kiểm thế hệ, con trỏ, byte, kết quả cũ, và chạy lại sau khi có quyền.
+- **Kiểm** `cargo test --locked -p lilikan-core p_c13_round_one_` đỏ B1 và B2 trên nền `95d29bd` kèm commit bộ thử `b78c469`. B1 dừng ở con trỏ 2, đầu 3. B2 trả `vault.read_only` cho tệp. Ca kề kết nối đang mở cho thấy có thể thay tệp trước khi bổ sung kiểm quyền. Sau sửa 53 ca N5 đạt, gồm ca 6 đồng bộ và chiều mất `application_id`. Bộ kiểm Rust, SQLite, hợp đồng, gói mẫu, tools và ba lệnh app đạt cục bộ. CI xem trên PR.
+- **Còn mở** P-B24 gọi `start_search_after_restore(&index, limit, now)` sau đăng ký và kiểm luồng phục hồi thật. Bên nối dựng dùng `start_search_rebuild`, `Vault::job_status` và `cancel_search_rebuild`. Bên nối tìm đọc `search_status.updating`.
+- **Tiêu hao** 4 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-Index có header mất dấu nhận diện của Lilikan trả `io.unreadable` theo cách hiểu hẹp MHT-02. Cần chỉ dấu sở hữu nào để tự dựng lại trong ca này nếu mở rộng miền?
+TL đã chốt MHT-02. Tệp có schema mà mất `application_id` trả `io.unreadable` và giữ byte. Mở rộng miền cần bằng chứng sở hữu gắn với tệp. [Rà soát TL vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/189#issuecomment-7668762185)

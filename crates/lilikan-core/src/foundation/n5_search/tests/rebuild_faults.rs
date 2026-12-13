@@ -17,7 +17,21 @@ use crate::foundation::{
 // Nghiệm thu P-C13 B2: lỗi quyền của riêng Index giữ tệp, con trỏ và kết quả đã công bố.
 #[test]
 fn p_c13_round_one_read_only_index_preserves_published_results() {
+    assert_read_only_index_preserves_results(false);
+}
+
+// Nghiệm thu P-C13 B2 kề: quyền tệp đổi khi kết nối ghi vẫn còn mở.
+#[test]
+fn p_c13_round_one_read_only_index_with_open_writer_preserves_results() {
+    assert_read_only_index_preserves_results(true);
+}
+
+fn assert_read_only_index_preserves_results(open_writer: bool) {
     let (workspace, _) = ready_workspace();
+    let vault = workspace.vault();
+    if open_writer {
+        vault.write(DbFile::Index, |_| Ok(())).unwrap();
+    }
     let before = snapshot(&workspace);
     let path = workspace.directory.join("index.sqlite3");
     let before_bytes = fs::read(&path).unwrap();
@@ -27,15 +41,19 @@ fn p_c13_round_one_read_only_index_preserves_published_results() {
     fs::set_permissions(&path, read_only).unwrap();
 
     force_rebuild(&workspace);
+    let incremental = open_writer.then(|| vault.write(DbFile::Index, |_| Ok(())));
     let result = update_search_index(workspace.search(), BATCH_LIMIT, NOW);
     let after = snapshot(&workspace);
     let after_bytes = fs::read(&path).unwrap();
     fs::set_permissions(&path, original).unwrap();
 
-    assert!(!workspace.vault().is_read_only());
+    assert!(!vault.is_read_only());
     let error = result.unwrap_err();
     assert_eq!(error.code, "io.permission");
     assert!(!error.retry);
+    if let Some(result) = incremental {
+        assert_eq!(result.unwrap_err().code, "io.permission");
+    }
     assert_eq!(after, before);
     assert_eq!(after_bytes, before_bytes);
     // Cùng yêu cầu tiến khi đích ghi được trở lại.
