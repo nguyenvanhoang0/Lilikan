@@ -24,16 +24,20 @@ Tác giả tự đặt được loại quan hệ thuộc họ 17 «Khác» (ch�
 
 - Thêm họ 17 «Khác». DDL `rel_types.family_no` đổi từ `CHECK (BETWEEN 1 AND 16)` sang `CHECK (family_no >= 1)`; tập họ hợp lệ nằm ở `danh_muc_ma.toml` `[m03.relation] family_no` (1 đến 17), app kiểm theo đó. **Không** thêm bảng danh mục họ.
 - Họ 17: chỉ hiển thị và tra cứu. Loại quan hệ họ 17 phải có `transitive = 0`, `acyclic = 0`, `must_coexist = 0`, `min_age_gap` rỗng, `half_edge = 0`; ca dùng từ chối khác đi.
-- Migration `workspace/m03_rel/0002_ho_17_khac.sql` (không sửa `0001`) dựng lại `rel_types`. Hai bảng khác trỏ vào nó: `rel_relations.type_id` (dòng 35 của `0001`) và `wanted_type_id` (dòng 206). Bộ chạy migration chạy trong **một giao dịch**, nên `PRAGMA foreign_keys = OFF` không dùng được; người làm dùng cách dựng lại bảng của SQLite trong giao dịch (`PRAGMA defer_foreign_keys = ON`, tạo bảng mới, chép, bỏ bảng cũ, đổi tên, tạo lại chỉ mục) và **chứng minh bằng ca đỏ trước**. Nếu cách này không chạy được dưới bộ chạy hiện tại thì dừng ở kế hoạch và ghi **Cần chốt**, không sửa bộ chạy.
+- Migration `workspace/m03_rel/0002_ho_17_khac.sql` (không sửa `0001`) **đổi cột `family_no`, không dựng lại bảng `rel_types`**: `ALTER TABLE rel_types ADD COLUMN family_no_new INTEGER NOT NULL DEFAULT 1 CHECK (family_no_new >= 1)`, `UPDATE rel_types SET family_no_new = family_no`, `ALTER TABLE rel_types DROP COLUMN family_no` (cột này mang `CHECK` của chính nó nên bỏ được), `ALTER TABLE rel_types RENAME COLUMN family_no_new TO family_no`. Hai bảng trỏ vào `rel_types` (`rel_relations.type_id`, `rel_goals.wanted_type_id`) không bị chạm.
+- **TL đã chạy thử cả hai cách** (12/12, SQLite 3.53.1, dữ liệu mẫu cộng thêm 1 cạnh và 1 mục tiêu cùng trỏ một `type_id`, trong giao dịch `BEGIN IMMEDIATE`, `foreign_keys = ON`):
+  - **Dựng lại bảng bằng `DROP TABLE` và `RENAME` với `PRAGMA defer_foreign_keys = ON` không chạy được.** `PRAGMA foreign_key_check` rỗng trong giao dịch nhưng `COMMIT` báo `FOREIGN KEY constraint failed`, vì bộ đếm vi phạm hoãn của SQLite không giảm khi bảng cha được tạo lại bằng đổi tên. Cách chuẩn của SQLite cần `PRAGMA foreign_keys = OFF` ngoài giao dịch, mà bộ chạy hiện tại không cho; phiếu này không sửa bộ chạy.
+  - **Đổi cột chạy được**: `COMMIT` thành công, số hàng, ID và `foreign_key_check` giữ nguyên, họ 17 chèn được, họ 0 và -1 bị chặn, `ix_rel_types_scope` còn; bản sao `kiem_tra.py` đạt 2.287 ca. SQLite đóng gói theo `rusqlite` 0.39 (`libsqlite3-sys` 0.37) hỗ trợ `DROP COLUMN` (từ 3.35); người làm xác nhận phiên bản thật bằng một ca.
+  - **Hai hệ quả phải nêu ở Bàn giao**: (1) `family_no` dời xuống cuối bảng, nên mọi `INSERT` và `SELECT` phải nêu tên cột, không theo vị trí; (2) `DEFAULT 1` còn trong lược đồ (cột `NOT NULL` thêm bằng `ALTER` bắt buộc có mặc định), nên ca dùng luôn truyền `family_no` và có ca kiểm (ca 11).
 - Gói dùng mã họ và ID loại; bộ đọc cũ gặp mã họ 17 báo thiếu hỗ trợ (phiếu gói, ngoài phiếu này).
 
 ## Bất biến
 
 1. **Nâng cấp không mất dữ liệu.** Ví dụ: kho `0001` có 5 loại, 2 cạnh, 1 mục tiêu → sau `0002` vẫn 5 loại, 2 cạnh, 1 mục tiêu, cùng ID.
-2. **Khóa ngoại nguyên vẹn sau dựng lại.** Ví dụ: `PRAGMA foreign_key_check` rỗng trước và sau; `rel_relations.type_id` và `wanted_type_id` vẫn trỏ đúng hàng.
+2. **Khóa ngoại nguyên vẹn sau đổi cột.** Ví dụ: `PRAGMA foreign_key_check` rỗng trước và sau; `rel_relations.type_id` và `wanted_type_id` vẫn trỏ đúng hàng.
 3. **Kho nâng cấp và kho mới cùng lược đồ.** Ví dụ: so `sqlite_schema` của hai đường (bỏ thứ tự) → giống nhau, kể cả chỉ mục.
-4. **Họ 17 không suy luận.** Ví dụ: tạo loại họ 17 có `transitive = 1` → từ chối; họ 18 → từ chối (ngoài `[m03.relation]`).
-5. **Lỗi giữa migration không để nửa chừng.** Migration chạy một giao dịch: lỗi ở bước nào thì kho còn ở `0001`, mở lại không lỗi. Ví dụ: ngắt sau khi chép, trước đổi tên → mở lại ở `0001`, dữ liệu đủ.
+4. **Họ 17 không suy luận.** Ví dụ: tạo loại họ 17 có `transitive = 1` → `input.invalid`; họ 18 → `input.invalid` (ngoài `[m03.relation]`).
+5. **Lỗi giữa migration không để nửa chừng.** Migration chạy một giao dịch: lỗi ở bước nào thì kho còn ở `0001`, mở lại không lỗi. Ví dụ: ngắt sau khi `UPDATE`, trước khi bỏ cột cũ → mở lại ở `0001`, dữ liệu đủ.
 6. **Bản cũ mở kho mới thì từ chối.** Kho ở `0002` mở bằng bản chỉ biết `0001` → `vault.format_newer`, không ghi.
 
 ## Bảng ca
@@ -45,11 +49,12 @@ Tác giả tự đặt được loại quan hệ thuộc họ 17 «Khác» (ch�
 | 3 | Nâng kho `0001` rỗng | Thành công; lược đồ khớp ca 2 |
 | 4 | Ngắt giữa migration (điểm ngắt P-A14 hoặc lỗi giả) | Kho còn ở `0001`; mở lại nâng được |
 | 5 | Tạo loại họ 17 hợp lệ | Thành công |
-| 6 | Tạo loại họ 17 có `transitive = 1`, `acyclic = 1`, `must_coexist = 1`, `min_age_gap`, hoặc `half_edge = 1` | Từ chối từng trường hợp |
-| 7 | Tạo loại họ 0 hoặc 18 | Từ chối (ngoài `[m03.relation]`) |
+| 6 | Tạo loại họ 17 có `transitive = 1`, `acyclic = 1`, `must_coexist = 1`, `min_age_gap`, hoặc `half_edge = 1` | `input.invalid` từng trường hợp |
+| 7 | Tạo loại họ 0 hoặc 18 | `input.invalid` (ngoài `[m03.relation]`) |
 | 8 | Mở kho `0002` bằng bản chỉ biết `0001` | `vault.format_newer`; không ghi |
-| 9 | Chỉ mục của `rel_types` sau dựng lại | Đủ như `0001` (so `sqlite_schema`) |
+| 9 | Chỉ mục của `rel_types` sau đổi cột | Đủ như `0001` (so `sqlite_schema`) |
 | 10 | Nâng kho có hàng `rel_types` họ 1 đến 16 | Mọi `family_no` giữ nguyên |
+| 11 | Tạo loại quan hệ bằng ca dùng mà thiếu `family_no` | `input.invalid`; không dựa vào `DEFAULT 1` của cột |
 
 ## Phạm vi sửa
 
@@ -61,7 +66,7 @@ Không đổi. Mã họ theo `[m03.relation] family_no` (TL thêm 12/12).
 
 ## Dữ liệu
 
-Migration `m03_rel/0002` dựng lại `rel_types`. Phục hồi khi lỗi: bất biến 5.
+Migration `m03_rel/0002` đổi cột `family_no` của `rel_types`. Phục hồi khi lỗi: bất biến 5.
 
 ## Miền hỗ trợ
 
@@ -70,19 +75,19 @@ Migration `m03_rel/0002` dựng lại `rel_types`. Phục hồi khi lỗi: bất
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 10 ô, cách dựng lại trong giao dịch)
+- [ ] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 11 ô; nếu đổi cột không chạy trên SQLite thật của bản dựng thì dừng và hỏi)
 - [ ] Migration `0002` và ca 1 đến 4, 8 đến 10
 - [ ] Kiểm họ khi tạo loại: ca 5 đến 7
-- [ ] Ghi Bàn giao (nêu cách dựng lại bảng đã dùng)
+- [ ] Ghi Bàn giao (nêu phiên bản SQLite đã kiểm và hai hệ quả của đổi cột)
 
 ## Nghiệm thu
 
-- [ ] 10 ca có bộ thử, đỏ trước khi sửa
+- [ ] 11 ca có bộ thử, đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
 
 ## Không làm
 
-Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói Wiki; sửa bộ chạy migration.
+Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói Wiki; sửa bộ chạy migration; dựng lại bảng `rel_types`.
 
 ## Bàn giao
 

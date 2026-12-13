@@ -216,9 +216,12 @@ fn resolve_doc(
     {
         return Ok(false);
     }
+    // Workspace có thể đã đổi bản chính khi Index còn giữ đoạn của revision cũ.
     let result = conn.query_row(
         "SELECT d.title, v.title, ch.title
          FROM docs d JOIN doc_heads h USING (doc_id)
+         JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
+                                   (h.context_id, h.doc_id, h.main_version_id)
          JOIN objects o ON o.object_id = d.doc_id
          LEFT JOIN doc_placements p ON (p.context_id, p.doc_id) = (h.context_id, h.doc_id)
          LEFT JOIN chapter_docs cd ON (cd.context_id, cd.doc_id) = (h.context_id, h.doc_id)
@@ -227,8 +230,13 @@ fn resolve_doc(
          LEFT JOIN volumes v ON v.volume_id = coalesce(p.volume_id, cp.volume_id)
          WHERE d.doc_id = ?1 AND h.context_id = ?2
            AND o.lifecycle = 'active' AND o.presence = 'present'
-           AND (?3 IS NULL OR v.volume_id = ?3)",
-        params![hit.source_id.as_bytes(), hit.context_id.to_bytes(), volume],
+           AND (?3 IS NULL OR v.volume_id = ?3) AND t.revision_id = ?4",
+        params![
+            hit.source_id.as_bytes(),
+            hit.context_id.to_bytes(),
+            volume,
+            hit.revision_id.as_ref().map(Uuid::as_bytes)
+        ],
         |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
     ).optional()?;
     if let Some((title, volume, chapter)) = result {

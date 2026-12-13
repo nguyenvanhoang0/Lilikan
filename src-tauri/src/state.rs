@@ -52,6 +52,8 @@ pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
     session: Mutex<Option<Arc<Session>>>,
+    /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
+    pub(crate) last_vault_attempt: Mutex<Option<String>>,
     recorder: Mutex<Option<Recorder>>,
     pub(crate) previous_outcome: Option<RunOutcome>,
     clock: Clock,
@@ -70,6 +72,7 @@ impl AppState {
             data_directory,
             pick_folder,
             session: Mutex::new(None),
+            last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
             previous_outcome,
             clock: Clock::new(),

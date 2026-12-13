@@ -5,13 +5,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B22-man-chua-mo-kho-theo-a19.md` | Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL) | 33–41 | 392 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–73 | 1.408 |
-| 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–460 | 1.961 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–73 | 1.430 |
+| 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.444 |
 
 Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A19 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.

@@ -32,7 +32,7 @@ vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Đưa đối tượng v�
 vault_restore = { loai = "mutation", buoc = 4, mo_ta = "Khôi phục từ Lưu trữ" }
 vault_backup_now = { loai = "mutation", buoc = 5, mo_ta = "Sao lưu ngay phạm vi chọn" }
 vault_backup_list = { loai = "query", buoc = 5, mo_ta = "Thế hệ sao lưu đã công bố và độ phủ theo phạm vi, kèm trạng thái [n1.package] backup_state (17 §7.3 bước 4–5; P-T01, dùng: A16, C13)" }
-vault_backup_restore = { loai = "mutation", buoc = 5, mo_ta = "Phục hồi Toàn Thư viện từ một thế hệ: dựng kho mới ở vùng tạm, kiểm rồi mới đưa vào danh sách chọn kho; trả job_id (17 §7.4 Phục hồi Toàn Thư viện; P-T01, dùng: C13)" }
+vault_backup_restore = { loai = "mutation", buoc = 5, mo_ta = "Phục hồi Toàn Thư viện từ một thế hệ: dựng kho mới ở vùng tạm, kiểm rồi mới đưa vào danh sách chọn kho; trả job_id (17 §7.4 Phục hồi Toàn Thư viện; P-T01; TL 12/12: A17 sở hữu hàm lõi dựng kho, B24 nối adapter, C13 chỉ lập lại chỉ mục sau khi kho được đăng ký)" }
 vault_import = { loai = "mutation", buoc = 5, mo_ta = "Nhập gói, .docx, .md, .txt; trả job_id" }
 vault_import_preview = { loai = "mutation", buoc = 5, mo_ta = "Kiểm gói hoặc tệp và dựng vùng tạm, chưa ghi vào kho: trả job_id và bản xem trước (phạm vi, mốc, đích thiếu, mục trùng cần quyết định [n1.package] import_decision) (17 §7.4 bước 1–3; P-T01, dùng: A18)" }
 vault_export = { loai = "mutation", buoc = 5, mo_ta = "Xuất phạm vi; trả job_id" }

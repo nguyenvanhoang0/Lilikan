@@ -1,5 +1,6 @@
 //! Mở tệp SQLite của bản làm việc và tệp dữ liệu theo máy.
 
+use std::any::Any;
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
@@ -90,6 +91,7 @@ struct VaultStorage {
     active_jobs: Mutex<HashSet<Uuid>>,
     writers: Option<VaultWriters>,
     folder_origin: OnceLock<PathBuf>,
+    search_state: OnceLock<Box<dyn Any + Send + Sync>>,
     unknown_capabilities: Vec<String>,
     // Giữ khóa đến sau khi đóng kết nối ghi. Hệ điều hành nhả khóa nếu tiến trình bị ngắt.
     _process_lock: File,
@@ -185,6 +187,7 @@ impl Vault {
             clock,
             writers,
             folder_origin: OnceLock::new(),
+            search_state: OnceLock::new(),
             unknown_capabilities: policy.unknown_capabilities,
             _process_lock: process_lock,
             directory,
@@ -193,6 +196,11 @@ impl Vault {
         });
         *opened = Arc::downgrade(&storage);
         Ok(Self { storage })
+    }
+
+    /// Chỗ gắn trạng thái của N5, dùng chung tới khi handle Vault cuối cùng đóng.
+    pub(in crate::foundation) fn search_state(&self) -> &OnceLock<Box<dyn Any + Send + Sync>> {
+        &self.storage.search_state
     }
 
     /// Lấy mốc lịch từ đồng hồ của lần mở kho. Trả lỗi từ đồng hồ nếu mốc không biểu diễn được.

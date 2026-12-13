@@ -1,6 +1,6 @@
 # P-A15 · Chụp bộ tệp và hợp đồng bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2a) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** P-T01, P-T02 (đã xong); **Mở khóa** P-A16, P-A17, P-A18, P-D03 (cùng chốt ví dụ round-trip), P-B24
 
 ## Mục lục đọc
@@ -62,6 +62,12 @@ Mỗi ô một bộ thử. «Ngắt» là lỗi hoặc dừng tại biên nêu t
 
 `crates/lilikan-core/src/foundation/n1_vault/package/` (mô-đun mới: kê khai, bộ ghi, bộ đọc, sổ codec, lượt giữ) và bộ thử của nó; một dòng khai báo mô-đun trong `n1_vault/mod.rs`. Không chạm `src-tauri/`, `app/`, migration, phần mô-đun (`modules/`); không viết bộ dọn ảnh.
 
+**Mở rộng 12/12 (TL, quyết định ở PR #171, sau duyệt vòng 1: B3, B5):**
+
+1. `foundation/n4_versions/retention.rs`: chỉ bọc `prune_history` bằng `package::with_content_cleanup`, từ trước `Vault::write` tới khi giao dịch dọn commit. Không đổi chính sách chọn revision và mốc của P-A08; bộ thử của `n4_versions` chỉ được thêm ca.
+2. `foundation/n1_vault/opening.rs`, `foundation/n2_library/mod.rs`, `foundation/n2_library/storage.rs`: khi `vault_open` mở kho ghi được, gọi N2 tạo phạm vi Thư viện và ngữ cảnh gốc trong giao dịch `initialize_info`, ở cả nhánh tạo mới và nhánh kho cũ chưa có gốc. N2 giữ quyền tạo (xuất nội bộ `ensure_library_scope`). Lượt mở chỉ đọc không khởi tạo; lỗi giữa chừng hoàn tác cả lần khởi tạo; kho cũ đã có gốc giữ nguyên ID. Bộ thử của phần khác (`n3_editor`, `n5_search`, `n6_framework`) chỉ được sửa nếu va chạm với chỉ mục duy nhất `ux_scopes_one_library`, không đổi gì khác.
+3. Ngoài hai điểm trên vẫn không chạm tệp nào ngoài `package/`. Bộ cấp `commit_seq` bền không thuộc phiếu này (P-A22).
+
 ## Hợp đồng
 
 Không đổi: không thêm lệnh (lệnh `vault_backup_now`, `vault_backup_list` đã có ở `lenh_nen_v0.toml`, A16 và B24 dùng), không thêm mã lỗi (`io.unreadable`, `vault.locked`, `op.cancelled`, `input.too_large` có sẵn), không thêm tham số (bốn số `[goi]` có sẵn). API Rust công khai mới: bộ chụp, bộ đọc gói, sổ codec, lượt giữ; ghi chữ ký vào Bàn giao để A16, A17, A18 dùng.
@@ -79,17 +85,17 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở vùng tạm. Bảng 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
-- [ ] Kê khai và bộ ghi lô (ca 4–7)
-- [ ] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
-- [ ] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
-- [ ] Ghi Bàn giao (chữ ký API công khai)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): nhắc lại 9 bất biến, danh sách ca đỏ ứng 14 ô, chỗ nghi ngờ
+- [x] Kê khai và bộ ghi lô (ca 4–7)
+- [x] Chụp một mốc, lượt giữ, vùng tạm (ca 1–3, 9, 12)
+- [x] Bộ đọc, sổ codec, Toàn Thư viện (ca 8, 10, 11, 13, 14)
+- [x] Ghi Bàn giao (chữ ký API công khai)
 
 ## Nghiệm thu
 
-- [ ] 14 ca của Bảng ca đều có bộ thử, chạy đỏ trước khi sửa
-- [ ] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
-- [ ] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
+- [x] 14 ca của Bảng ca đều có bộ thử, chạy đỏ trước khi sửa
+- [x] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
+- [x] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -98,4 +104,13 @@ Công bố thế hệ, chỉ dấu, độ phủ, lịch sao lưu (P-A16); dựng
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc thêm quyết định TL trên #171, phần Phạm vi và Miền hỗ trợ của P-A15, 17 §3 và P-A18 bất biến 2–3 để đối chiếu vòng đời và yêu cầu xem trước. Dùng §1–6 và §7 của `duyet-pr.md` để tự duyệt, mục Bàn giao của `phieu-viec.md` để ghi kết quả.
+- **Đã xong** Chụp và kiểm gói v2. Gói Truyện và Toàn Thư viện mang các bản ghi `object`, `archive_op`, `archive_op_item` cho nhóm đang Lưu trữ trong phạm vi chụp. Toàn Thư viện mang `vault_id`. Bộ đọc đối chiếu hai khai báo codec và tập blob với revision.
+- **API** `capture_package(&Vault, &CaptureRequest, &CodecRegistry, impl FnMut() -> bool)`, `open_package(&Path, &CodecRegistry)`, `CodecRegistry::register`, `with_unheld_asset` và `with_content_cleanup` ở `n1_vault::package`. `CaptureRequest.history` chọn `HistoryPolicy::{Automatic, Full}`.
+- **Kiểm** `cargo test --locked -p lilikan-core --lib story_package_preserves_its_archive_group_until_restored` đỏ trên mã cũ (0/5 bản ghi của nhóm), xanh sau sửa. Ca dùng N2 lưu trữ Quyển thật, kiểm ID và vai trò của Quyển, Chương, phạm vi với hai Truyện và gói sau khôi phục. Fmt, Clippy lõi, 412 ca Rust lõi, DDL, hợp đồng, D03, bộ kiểm tools và pnpm đạt. Máy cục bộ thiếu `gio-2.0` cho Clippy và test workspace, xem CI Linux/Windows trên PR.
+- **Còn mở** `read_workspace_mark(tx)` dùng dấu sự kiện tạm trong giao dịch chụp. Dọn lịch sử và các lượt ghi không phát sự kiện có thể đổi dữ liệu mà dấu này giữ nguyên. P-A22 thay nguồn bằng mốc Workspace bền trước khi P-A16 dùng mốc xác nhận độ phủ. Việc dùng chung quy tắc đường dẫn ảnh thuộc phiếu dọn TL.
+- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Không có trong phạm vi P-A15.
