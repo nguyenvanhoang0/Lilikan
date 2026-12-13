@@ -1,7 +1,6 @@
 use std::{fs, path::Path, sync::Arc};
 
 use rusqlite::params;
-use serde_json::json;
 use uuid::Uuid;
 
 use super::{
@@ -21,15 +20,7 @@ use crate::{
 
 const PNG_PATH: &str =
     "goi-truyen/assets/d3/d3f71b3bc10f9c97954f448e565def1c1424392ad2a9254a74b744da18490feb";
-const JPEG: &[u8] = b"\xff\xd8\xff\xe0\x00\x10\x4a\x46\x49\x46\x00\x01\x01\x00\x00\x01\x00\x01\
-    \x00\x00\xff\xdb\x00\x43\x00\x08\x06\x06\x07\x06\x05\x08\x07\x07\x07\x09\
-    \x09\x08\x0a\x0c\x14\x0d\x0c\x0b\x0b\x0c\x19\x12\x13\x0f\x14\x1d\x1a\x1f\
-    \x1e\x1d\x1a\x1c\x1c\x20\x24\x2e\x27\x20\x22\x2c\x23\x1c\x1c\x28\x37\x29\
-    \x2c\x30\x31\x34\x34\x34\x1f\x27\x39\x3d\x38\x32\x3c\x2e\x33\x34\x32\xff\
-    \xc0\x00\x0b\x08\x00\x01\x00\x01\x01\x01\x11\x00\xff\xc4\x00\x14\x00\x01\
-    \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xc4\
-    \x00\x14\x10\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\
-    \x00\x00\xff\xda\x00\x08\x01\x01\x00\x00\x3f\x00\x3f\xff\xd9";
+const JPEG: &[u8] = include_bytes!("../../../package/tests/asset-version.jpg");
 
 struct PackageData {
     fixture: RestoreFixture,
@@ -102,37 +93,28 @@ fn image<'a>(bytes: &[u8], mime_type: &'a str) -> AssetInput<'a> {
     }
 }
 
-fn supply_package_metadata(
+fn omit_package_metadata(
     input: &PackageData,
-    version_time: bool,
-    old_mime: bool,
-    first_seen: bool,
+    keep_version_time: bool,
+    keep_old_mime: bool,
+    keep_first_seen: bool,
 ) {
     rewrite_records(&input.fixture.source, |row| {
-        if row["kind"] == "asset" {
-            replace_field(
-                row,
-                "version_created_utc_ms",
-                version_time.then(|| json!(30)),
-            );
-            replace_field(row, "first_seen_utc_ms", first_seen.then(|| json!(29)));
-        } else if row["kind"] == "asset_version" {
-            replace_field(row, "mime", old_mime.then(|| json!("image/png")));
-            replace_field(row, "first_seen_utc_ms", first_seen.then(|| json!(8)));
+        let kind = row["kind"].as_str().unwrap();
+        let omit_time = kind == "asset" && !keep_version_time;
+        let omit_mime = kind == "asset_version" && !keep_old_mime;
+        let omit_first_seen = matches!(kind, "asset" | "asset_version") && !keep_first_seen;
+        let fields = row.as_object_mut().unwrap();
+        if omit_time {
+            fields.remove("version_created_utc_ms");
+        }
+        if omit_mime {
+            fields.remove("mime");
+        }
+        if omit_first_seen {
+            fields.remove("first_seen_utc_ms");
         }
     });
-}
-
-fn replace_field(row: &mut serde_json::Value, field: &str, value: Option<serde_json::Value>) {
-    let fields = row.as_object_mut().unwrap();
-    match value {
-        Some(value) => {
-            fields.insert(field.to_owned(), value);
-        }
-        None => {
-            fields.remove(field);
-        }
-    }
 }
 
 fn assert_restored_images(vault: &Vault, input: &PackageData, first_seen: [i64; 2]) {
@@ -191,13 +173,15 @@ fn assert_restored_images(vault: &Vault, input: &PackageData, first_seen: [i64; 
     }
 }
 
-// Hợp đồng đọc P-A24 được ghép vào gói thử do đường chụp hiện có tạo.
-// Ca không sửa gói sẽ chạy lại khi bộ chụp P-A24 đã có trên main.
+// Nghiệm thu P-A17 và P-A24. Nhánh đầu dựng trực tiếp gói từ bộ chụp
+// thật. Nhánh lùi của gói cũ chỉ bỏ giờ thấy đầu rồi tạo lại checksum.
 #[test]
 fn restores_image_version_times_and_mime_from_their_own_hashes() {
     for first_seen in [true, false] {
         let input = captured_images(false);
-        supply_package_metadata(&input, true, true, first_seen);
+        if !first_seen {
+            omit_package_metadata(&input, true, true, false);
+        }
         let result = vault_backup_restore(
             &input.fixture.request(),
             &fixture_codecs(),
@@ -216,7 +200,7 @@ fn restores_image_version_times_and_mime_from_their_own_hashes() {
 fn rejects_incomplete_image_version_metadata_without_publishing() {
     for (version_time, old_mime) in [(false, true), (true, false)] {
         let input = captured_images(false);
-        supply_package_metadata(&input, version_time, old_mime, false);
+        omit_package_metadata(&input, version_time, old_mime, false);
         let before = fs::read(input.fixture.source.join("manifest.json")).unwrap();
         let error = vault_backup_restore(
             &input.fixture.request(),
@@ -249,7 +233,7 @@ fn rejects_incomplete_image_version_metadata_without_publishing() {
 fn uses_the_earliest_version_time_and_one_asset_object_for_a_shared_hash() {
     let input = captured_images(true);
     assert_eq!(input.hashes[0], input.hashes[1]);
-    supply_package_metadata(&input, true, false, false);
+    omit_package_metadata(&input, true, false, false);
     let result = vault_backup_restore(
         &input.fixture.request(),
         &fixture_codecs(),

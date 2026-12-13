@@ -1,6 +1,6 @@
 # P-A17 · Dựng lại SQLite trống và thư mục kho
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
 
 ## Mục lục đọc
@@ -90,17 +90,17 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, [đã xác nhận kèm điều kiện](https://github.com/nguyenvanhoang0/Lilikan/pull/195#issuecomment-7664829282))
-- [ ] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
+- [x] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
 - [x] Chỉ chỗ mới và id_mismatch (ca 8, 9)
 - [x] Dựng lại thư mục kho (ca 10, 11)
 - [x] Lỗi hệ tệp, khóa, gửi lại (ca 12, 13, 4)
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
-- [ ] Ca 14 so đủ bộ khóa và dữ liệu của 42 dòng mặc định nguồn, kiểm bản ghi N6 có tham chiếu sai không để lại kho. Ca kề ảnh thay phiên bản dùng gói do bộ chụp sau P-A24 tạo, mở lại từ đĩa và đối chiếu hai hash, MIME và giờ tạo. Kiểm lại gói D03 v2 cũ và các ca lỗi thiếu giờ hoặc MIME
-- [ ] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
+- [x] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
+- [x] Ca 14 so đủ bộ khóa và dữ liệu của 42 dòng mặc định nguồn, kiểm bản ghi N6 có tham chiếu sai không để lại kho. Ca kề ảnh thay phiên bản dùng gói do bộ chụp sau P-A24 tạo, mở lại từ đĩa và đối chiếu hai hash, MIME và giờ tạo. Kiểm lại gói D03 v2 cũ và các ca lỗi thiếu giờ hoặc MIME
+- [x] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -109,11 +109,11 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm quyết định #196 và #197, hợp đồng P-M13/P-A24 và schema để giữ đúng quyền ghi và đối chiếu thời điểm nguồn.
-- Đã xong · Ca 14 dựng đúng hai Truyện và một bản thảo, đọc lại đủ 42 dòng mặc định theo khóa, JSON, phiên bản và thời điểm. N6 nạp bảy loại bản ghi cùng giao dịch. Đường dựng đọc siêu dữ liệu ảnh theo hash, giữ giờ tạo mục riêng với giờ tạo phiên bản. `vault_backup_restore(request, codecs, registry)` dùng `RestoreRegistry::lookup/reserve/publish` với `job_id`, SHA-256 kê khai, đích chuẩn hóa và bản dựng đã kiểm.
-- Kiểm · Ca 2–4 điểm ngắt với sổ thử trên đĩa, giả điểm nối Wiki khi dùng D03. Ca 5–14 đạt. Ca kề N6 sai kiểu hoặc tham chiếu để lại 0 mục. Ca ảnh đọc PNG/JPEG đúng MIME và thời điểm bằng gói thử bổ sung trường #197. Gói thiếu giờ hoặc MIME bị từ chối. Rust fmt, clippy lõi và 482 ca lõi đạt, 1 bỏ qua sẵn. SQLite, hợp đồng, `check_*.py` và pnpm đạt. Rust toàn workspace tại máy thiếu GLib.
-- Còn mở · Ca 1 chờ hàm Wiki thật của P-M13. Ca kề ảnh thay phiên bản qua bộ chụp thật chờ P-A24. B24 lặp ca 3–4 qua sổ thật.
-- Tiêu hao · 5 phiên làm phiếu. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 12/12 mục bước + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm quyết định #196, #197, hợp đồng P-M13/P-A24 và quyết định đọc của P-A16 để ghép đúng codec, metadata và chính sách I/O.
+- Đã xong · 14 ca của A17. Ca 1 gọi M2 thật và đọc lại Hạnh đúng ID, loại, phạm vi và mốc dù Wiki tắt. Ca 14 giữ đủ 42 dòng mặc định. Ca ảnh khôi phục từ gói P-A24 thật, giữ hai hash, MIME, giờ tạo mục và từng phiên bản. Gộp `main` tại `beb576a`, giữ chính sách đọc P-A16 cùng mã lỗi, dấu SHA-256 và nhóm codec của A17.
+- Kiểm · Ca 1 đỏ khi thiếu điểm nối M2 và xanh với hàm thật. Ca 2–4 chạm các biên quy định với sổ thử trên đĩa. Ca hai phiên bản ảnh, gói thiếu metadata, lỗi ghi và khóa đích xanh. Rust fmt, clippy, 604 ca lõi và D03 đạt. SQLite, hợp đồng, gói mẫu, `check_*.py` và pnpm đạt. Máy hiện tại thiếu GLib cho bộ Rust toàn workspace. Xem CI trên PR #195.
+- Còn mở · B24 nối `vault_backup_restore(request, codecs, registry)` và `RestoreRegistry::lookup/reserve/publish` vào sổ P-B11. Registry giữ `job_id`, SHA-256 kê khai và đích chuẩn hóa, công bố bản đã kiểm và trả lại đúng ID khi gửi lại. B24 lặp ca 3–4 với sổ thật. Nạp lại dòng sổ Wiki đã có thuộc P-M14.
+- Tiêu hao · 6 phiên làm phiếu. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
