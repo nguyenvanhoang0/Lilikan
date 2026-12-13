@@ -1,7 +1,7 @@
 # P-B35 · Đường thoát sau hạn ghi kết cục chậm trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
-- **Cần có trước** [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (xong 11/12) · **Mở khóa** — (gỡ ca `b33_native_close_latency` đỏ thật trên CI Windows)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Cần có trước** [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (xong 11/12) · **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -17,7 +17,9 @@
 
 ## Mục tiêu
 
-Tìm và sửa bước làm tiến trình thoát chậm sau khi bộ ghi đã trả về, để ca `b33_native_close_latency` hết đỏ trên Windows mà **không** nới hạn 500 ms hay cận 900 ms.
+**Kết luận khép ngày 13/12.** Theo [quyết định TL và chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7663344425), xếp `b33_native_close_latency` vào nhóm ca nhiễu miền tải runner. Trong 270 mẫu thô, chỉ một mẫu vượt cận. Đoạn chậm nằm giữa mốc gọi thoát và lúc Windows ghi `ExitTime`. Giữ nguyên đường thoát sản phẩm, hạn 500 ms và cận quan sát < 900 ms. PR giữ các mốc và ca kiểm thử để phân biệt từng chặng khi gặp lại mẫu chậm.
+
+**Mục tiêu ban đầu.** Xác định bước chậm sau khi bộ ghi trả về và chỉ sửa nếu có bằng chứng bước đó nằm trong mã Lilikan.
 
 **Căn cứ** (CI Windows, sau khi P-B33 gộp 11/12; mọi mẫu đỏ đều có bộ ghi trả về ở khoảng hạn 500 ms, tức nhánh hết hạn):
 
@@ -28,20 +30,15 @@ Tìm và sửa bước làm tiến trình thoát chậm sau khi bộ ghi đã tr
 | PR #154, lượt 2 | `late-receipt`, mẫu 1 | 501 ms | 1.385 ms | khoảng 880 ms |
 | trước đó, PR #141 | `close`, mẫu 18 | 500 ms | 1.056 ms | khoảng 556 ms |
 
-Bốn trong năm lượt Windows chạy mã mới đỏ; mỗi lần chỉ một mẫu trong 18 mẫu thường. Chạy lại job không giải quyết, vì đuôi trễ nằm ở đường thoát, không ở bộ thử.
+Bốn trong năm lượt Windows ban đầu đỏ, mỗi lần chỉ một mẫu trong 18 mẫu thường.
 
-**Giả thuyết cần kiểm, theo thứ tự** (`exit_after_incident`, `window_recovery.rs:429–479`; sau khi `finish_incident` trả về, luồng nền làm hai việc cuối):
-1. `window.destroy()` gọi từ luồng nền. Lệnh này có thể chờ vòng sự kiện của luồng chính xử lý xong, trong khi WebView2 đang tháo. Chú thích ở dòng 447 nói "không chờ vòng sự kiện", nhưng lệnh gọi lại chờ.
-2. `std::process::exit(0)` chạy bước dọn của hệ điều hành và WebView2 trước khi tiến trình biến mất.
-3. Phía bộ thử: mốc "hệ điều hành báo con thoát" của tiến trình cha chậm do runner chạy song song (đã có `hide_pipe_delay_ms`).
+**Các giả thuyết đã kiểm.** Đo riêng thời gian hủy cửa sổ, thời gian từ lúc gọi `std::process::exit(0)` tới `ExitTime` và thời gian từ `ExitTime` tới khi tiến trình cha quan sát được. Xem [Bàn giao](#bàn-giao) để đối chiếu mẫu vượt cận.
 
-## Đã chốt (11/12, TL, chủ dự án giao chọn hướng)
+## Đã chốt
 
-- **Giữ ca `b33_native_close_latency` ở CI thường, không đánh dấu `#[ignore]`.** Ca đang phát hiện một lỗi thật; tắt nó che lỗi, trái quyết định 11/12 "không nới để che". Nhiễu tạm thời xử lý bằng quy tắc "ca nhiễu đã biết" ở [duyet-pr.md](../quy-trinh/duyet-pr.md) mục 1, hết hiệu lực khi phiếu này gộp.
-- **Bằng chứng trước, sửa sau.** Phiên đầu chỉ nộp kế hoạch (phien-code.md §2). Rồi thêm mốc `cfg(test)` trước và sau `window.destroy()` và ngay trước `process::exit` (cạnh `CloseCheckpoint::RecorderReturned`), chạy 30 mẫu mỗi ca trên Windows và dán bảng khoảng thời gian từng bước vào Bàn giao.
-- **Sửa theo bước chậm nhất tìm được**, chỉ ở đường thoát (`exit_after_incident` và nơi nó gọi). Cách sửa nào làm đổi hành vi nhìn thấy được (ví dụ thoát khi cửa sổ chưa hủy xong) thì **dừng và hỏi chủ dự án** trước khi làm.
-- Không đổi hợp đồng, không đổi tham số `[chan_doan]`, `[cua_so]`; không đổi hạn 500 ms.
-- [Quyết định TL 12/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7647548112) cho phép khảo sát trong bản thử 30 mẫu ca 2 cho mỗi cách `process::exit`, `ExitProcess`, `TerminateProcess`, có giờ thoát của Windows và trạng thái luồng chính. Chỉ áp dụng khi xác định được bước dọn gây chậm, cách mới đạt cận trong 30 mẫu, kho mở lại ngay và WebView2 của ứng dụng đều kết thúc sau tối đa 5 giây. Phạm vi áp dụng nằm sau `finish_incident` trên Windows.
+- Giữ `b33_native_close_latency` trong CI thường. Theo [quy tắc thường trực](../quy-trinh/duyet-pr.md) mục 1 ([PR #186](https://github.com/nguyenvanhoang0/Lilikan/pull/186)), chỉ chạy lại job Rust Windows tối đa 2 lần nếu PR không chạm `window_recovery.rs`, `state.rs`, `tests/incident.rs`, chỉ ca này đỏ và có dòng `outside supported runner timing`. PR #159 chạm cả ba tệp nên không áp dụng ngoại lệ này.
+- Giữ `CloseCheckpoint` và các mốc từng chặng trong `cfg(test)`. Chỉ bản thử truyền thêm hàm quan sát vào `finish_incident`. Giữ nguyên hợp đồng, tham số và cách xử lý kết cục.
+- [Khảo sát ngày 12/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7647548112) đã thử ba cách thoát và dừng riêng WebView2. Sản phẩm tiếp tục dùng `std::process::exit(0)` như trước. Đã gỡ `winsafe` và mã khảo sát.
 
 ## Bất biến
 
@@ -54,6 +51,8 @@ Chốt 11/12 (TL). Mốc đo từ lúc cửa sổ bị ẩn (t = 0), đơn vị 
 5. **Mỗi bước sau bộ ghi có mốc đo** trong bản dựng thử, để mẫu đỏ nói được bước nào chậm. Ví dụ: mẫu đỏ in ba khoảng: bộ ghi → `destroy` trả về → `exit`.
 
 ## Bảng ca
+
+Bảng giữ các kỳ vọng ban đầu để đối chiếu. Cùng một mẫu không đạt tiêu chí của ca 8 và ca 10. Quyết định khép giữ nguyên cận và miễn các bước nghiệm thu sau sửa.
 
 | # | Ca | Mốc trước thoát | Kết quả bắt buộc |
 |---|---|---|---|
@@ -93,16 +92,17 @@ Không đổi.
 - [x] Khảo sát ba cách kết thúc tiến trình theo quyết định TL
 - [x] Khảo sát dừng riêng WebView2 con trên 30 mẫu ca 2 theo quyết định TL
 - [x] Đo trực tiếp 30 mẫu mỗi ca B33 trên Windows và xác định đoạn vượt cận
-- [ ] Sửa bước chậm nhất; các ca tự động trong Bảng ca đạt
-- [ ] Bảng 30 mẫu Windows sau khi sửa
-- [x] Ghi Bàn giao
+- [x] Giữ các mốc và ca kiểm thử, gỡ mã khảo sát và đối chiếu đường thoát với `main`
+- [x] Ghi Bàn giao theo kết luận khép ngày 13/12
 
 ## Nghiệm thu
 
-- [ ] Mỗi ô Bảng ca có một bộ thử; ca 2 và 6 đỏ trên mã cũ
-- [ ] 30 lượt liền của job Lõi Rust (windows-latest) không có ca `b33_native_close_latency` đỏ
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-- **Người kiểm:** trên Windows thật, tắt `msedgewebview2` rồi bấm Đóng 10 lần. Cửa sổ biến mất trước 1 giây mỗi lần. Kiểm Quản lý tác vụ sau 5 giây để xác nhận các tiến trình WebView2 thuộc lượt thử đã thoát. (không chặn gộp) (chờ người kiểm)
+- [x] Ca 2 có mẫu vượt cận. Ca 3 là hồi quy. Ca 6 kiểm thông báo đủ các chặng khi vượt cận.
+- [x] Đối chiếu 270 mẫu thô và ghi rõ giới hạn của mẫu vượt cận trong Bàn giao.
+- [x] Chạy bộ kiểm đầy đủ theo `AGENTS.md`. Xem kết quả CI trên [PR #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159/checks).
+- [ ] Người duyệt kiểm ở mức L3 rằng hành vi sản phẩm không đổi.
+
+Theo quyết định TL, không yêu cầu bảng sau sửa, 30 job Windows liên tiếp hay 30 lượt Người kiểm trên Windows vì không có bản sửa sản phẩm.
 
 ## Không làm
 
@@ -110,9 +110,9 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu. Nam349256 nhận tiếp phiên 6 theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7653809628).
-- Đã xong [đường cơ sở](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48912933102), [ca 2 đỏ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48914136548), [ba cách thoát](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48949612044) và [thử dừng WebView2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48985717052). Không đổi sản phẩm. Đã gỡ khảo sát và `winsafe`.
-- Kiểm trực tiếp [B33 trên windows-latest, lượt 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) tại `bf792b3`, `LILIKAN_TEST_B33_SAMPLES=30`. Bảng dùng 270 lần đo thô, p95 hạng 29 trên cận trên ẩn → cha. Xác định vi phạm bằng cận dưới.
+- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. [TL và chủ dự án đã chốt khép P-B35 ngày 13/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7663344425) như ca nhiễu miền tải runner.
+- Đã xong việc đo, gỡ khảo sát và gộp `main` vào nhánh. Giữ điểm quan sát `CloseCheckpoint`, mốc từng chặng và bộ thử `incident.rs`, gồm ca hồi quy 3 và ca 6 kiểm tra thông báo lỗi. Đường thoát sản phẩm không đổi.
+- Kiểm trực tiếp [B33 trên windows-latest](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) tại `bf792b3`, `LILIKAN_TEST_B33_SAMPLES=30`. Bảng dùng 270 mẫu thô, p95 hạng 29 trên cận trên từ lúc ẩn tới khi cha quan sát thoát. Cận dưới xác định vi phạm.
 
 |Ca|n|p95 (ms)|Tối đa (ms)|Mẫu ≥ 900 ms|WebView2 còn sau 5 s|
 |---|---:|---:|---:|---:|---:|
@@ -126,8 +126,9 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 |release-slot|30|108|268|0|0|
 |late-receipt|30|522|525|0|0|
 
-- `close-busy` mẫu 8 đỏ, 1.528–1.535 ms. Từ mốc ẩn, bộ ghi trả ở 501,441 ms, hủy cửa sổ từ 501,616 tới 501,725 ms, đánh dấu gọi thoát ở 501,878 ms. Gọi → ExitTime mất **1.015,777 ms**, ExitTime → cha 11,067 ms. Luồng quan sát độc lập gián đoạn tối đa 25,824 ms trong đoạn chậm. Sau 5 s còn 5/6 tiến trình con. Mẫu thiếu `commit_pending`, chưa chứng minh giữ giao dịch. Kiểm tra WebView2 báo lỗi trước khi cộng mẫu nên B33 chỉ tổng hợp 29 mẫu, p95 580 ms, tối đa 613 ms.
-- Còn mở nguyên nhân cụ thể giữa Windows và WebView2. Không thấy bước chậm trong mã Lilikan trước lệnh thoát. Dừng khảo sát theo TL. Chưa có bản sửa, bảng sau sửa, 30 job hay 30 lượt Người kiểm. Giữ hạn 500 ms, cận < 900 ms và ca B33 trên CI.
-- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo. Số phiên 6.
+- **Chỉ mẫu 8 của `close-busy` vượt cận**, mất 1.528–1.535 ms. Tính từ lúc ẩn, bộ ghi trả ở 501,441 ms, hủy cửa sổ mất 0,109 ms, đánh dấu gọi thoát ở 501,878 ms. Đến khi Windows ghi `ExitTime` mất **1.015,777 ms**, sau đó cha quan sát được trong 11,067 ms. Luồng quan sát độc lập gián đoạn tối đa 25,824 ms. Sau 5 giây còn 5/6 tiến trình WebView2.
+- **Giới hạn bằng chứng.** Mẫu thiếu `commit_pending`, chưa loại trừ việc giữ giao dịch SQLite. Kiểm tra WebView2 báo lỗi trước khi cộng mẫu nên B33 chỉ tổng hợp 29 mẫu `close-busy`, p95 580 ms, tối đa 613 ms. Không thấy bước chậm trong mã Lilikan trước khi gọi thoát. Chưa phân biệt được nguyên nhân cụ thể giữa Windows và WebView2.
+- Còn mở việc duyệt L3 trên PR #159. Không có yêu cầu nghiệm thu sau sửa.
+- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo. Số phiên 7.
 
-**Câu hỏi cho chủ dự án.** Có đồng ý khép P-B35 như ca nhiễu miền tải runner, giữ nguyên quy tắc chạy lại tối đa 2 lần theo `duyet-pr.md` mục 1?
+**Câu hỏi cho chủ dự án.** Không còn.
