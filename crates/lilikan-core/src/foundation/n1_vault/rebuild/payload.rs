@@ -9,9 +9,10 @@ use uuid::Uuid;
 use super::{
     super::{
         object_registry::create_object,
-        package::{PackageFileKind, RestoreCodecRegistry, RestorePackage},
+        package::{RestoreCodecRegistry, RestorePackage},
         storage::{DbFile, Vault},
     },
+    asset_records::apply_assets,
     rows::{RestoreRows, unreadable},
 };
 use crate::{
@@ -19,6 +20,7 @@ use crate::{
     foundation::{
         n2_library::rebuild_rows as library, n3_editor::rebuild_rows as editor,
         n4_versions::rebuild_rows as versions,
+        n6_framework::configuration::rebuild_rows as configuration,
     },
 };
 
@@ -218,7 +220,8 @@ fn apply_records(rows: &mut RestoreRows<'_>, records: &[Value]) -> Result<(), Ap
             "chapter_note" => rows.apply("chapter_notes", record, &[("id", "note_id")], &[])?,
             _ if library::restore_record(rows, kind, record)?
                 || editor::restore_record(rows, kind, record)?
-                || versions::restore_record(rows, kind, record)? => {}
+                || versions::restore_record(rows, kind, record)?
+                || configuration::restore_record(rows, kind, record)? => {}
             _ => {
                 return Err(unreadable(format!(
                     "Unsupported required workspace record: {kind}"
@@ -231,46 +234,6 @@ fn apply_records(rows: &mut RestoreRows<'_>, records: &[Value]) -> Result<(), Ap
 
 fn use_library_descriptor(rows: &mut RestoreRows<'_>, scope: &Value) -> Result<(), AppError> {
     library::verify_library(rows, scope)
-}
-
-fn apply_assets(rows: &mut RestoreRows<'_>, source: &RestorePackage) -> Result<(), AppError> {
-    let mut metadata = BTreeMap::new();
-    for record in &source.package.records {
-        if record["kind"] == "asset" {
-            let hash = text(record, "sha256")?;
-            let mime = text(record, "mime")?;
-            let time = integer(record, "created_utc_ms")?;
-            match metadata.entry(hash) {
-                std::collections::btree_map::Entry::Occupied(mut known) => {
-                    let (known_mime, first): &mut (&str, i64) = known.get_mut();
-                    if *known_mime != mime {
-                        return Err(unreadable(format!(
-                            "Conflicting media type for asset: {hash}"
-                        )));
-                    }
-                    *first = (*first).min(time);
-                }
-                std::collections::btree_map::Entry::Vacant(entry) => {
-                    entry.insert((mime, time));
-                }
-            }
-        }
-    }
-    for entry in &source.package.manifest.files {
-        if entry.kind != PackageFileKind::Asset {
-            continue;
-        }
-        let (mime, first_seen) = metadata
-            .get(entry.sha256.as_str())
-            .copied()
-            .ok_or_else(|| unreadable(format!("Missing asset metadata: {}", entry.sha256)))?;
-        let row = json!({
-            "sha256": entry.sha256, "byte_size": entry.bytes,
-            "mime_type": mime, "first_seen_utc_ms": first_seen
-        });
-        rows.apply("asset_objects", &row, &[], &[])?;
-    }
-    Ok(())
 }
 
 fn kind(record: &Value) -> Result<&str, AppError> {

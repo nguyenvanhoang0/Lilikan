@@ -2,7 +2,10 @@
 
 use serde_json::{Value, json};
 
-use crate::{common::error::AppError, foundation::n1_vault::rebuild::rows::RestoreRows};
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::rebuild::{asset_records::version_created, rows::RestoreRows},
+};
 
 /// Nạp hoặc đọc kiểm một bản ghi thuộc N2. Loại ngoài N2 để phần điều phối chuyển tiếp.
 pub(in crate::foundation) fn restore_record(
@@ -27,27 +30,27 @@ pub(in crate::foundation) fn restore_record(
             &[],
         ),
         "work_progress" => ("work_progress", &[], &[]),
-        "asset_version" => ("asset_versions", &[], &[]),
+        "asset_version" => ("asset_versions", &[], &["mime", "first_seen_utc_ms"]),
         "asset_use" => ("asset_uses", &[("id", "use_id")], &[]),
         "asset" => {
-            // Bản ghi hiện hành chỉ có giờ tạo mục ảnh. Lần tạo đầu mang
-            // cùng giờ cho mục và phiên bản. Không suy giờ các lần thay ảnh.
-            if record["ver"] != 1 {
-                return Err(AppError::new("io.unreadable").with_detail(format!(
-                    "Current asset version has no source timestamp: {}",
-                    record["sha256"]
-                )));
-            }
             rows.apply(
                 "asset_items",
                 record,
                 &[("id", "asset_id"), ("ver", "current_ver")],
-                &["sha256", "mime", "width", "height", "exif_stripped"],
+                &[
+                    "sha256",
+                    "mime",
+                    "width",
+                    "height",
+                    "exif_stripped",
+                    "version_created_utc_ms",
+                    "first_seen_utc_ms",
+                ],
             )?;
             let mut version = json!({
                 "asset_id": record["id"], "ver": record["ver"], "sha256": record["sha256"],
                 "width": record["width"], "height": record["height"],
-                "created_utc_ms": record["created_utc_ms"],
+                "created_utc_ms": version_created(record)?,
             });
             if let Some(stripped) = record.get("exif_stripped") {
                 version["exif_stripped"] = stripped.clone();

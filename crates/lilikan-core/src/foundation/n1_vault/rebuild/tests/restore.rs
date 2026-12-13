@@ -366,5 +366,7 @@ fn restores_sample_core_records_and_snapshot_mark() {
 }
 
 mod file_ops;
+mod images;
 mod interruptions;
 mod library;
+mod package_fixture;

@@ -140,7 +140,7 @@ fn sql_value(
         column,
         "value" | "kit" | "style" | "allowed_values" | "condition" | "effects" | "last_check"
     ) && sql_type == "TEXT"
-        && !value.is_null()
+        && (!value.is_null() || matches!(column, "value" | "kit"))
     {
         return Ok(SqlValue::Text(value.to_string()));
     }

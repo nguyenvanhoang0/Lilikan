@@ -1,5 +1,6 @@
 //! N1 · Nối lại và dựng lại bộ tệp khi thư mục của kho bị dời.
 
+pub(in crate::foundation) mod asset_records;
 mod files;
 mod folder;
 mod payload;

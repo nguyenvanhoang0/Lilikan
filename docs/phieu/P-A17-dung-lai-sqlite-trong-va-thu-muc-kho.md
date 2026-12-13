@@ -109,13 +109,12 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm quyết định #196, hợp đồng P-M13 và schema của các bảng chụp để giữ đúng quyền ghi và đối chiếu D03.
-- Đã xong · Ca 8–11 và luồng dựng Workspace cho N1–N4. Kiểm gói trước ghi, nạp một giao dịch, đọc kiểm từ đĩa rồi công bố. D03 giữ mốc 3, lần ghi tiếp lên 4. `vault_backup_restore(request, codecs, registry)` gọi `RestoreRegistry::lookup/reserve/publish` với dấu SHA-256, đích chuẩn hóa, `job_id` và bản dựng đã kiểm. B24 giữ ID và thay sổ bền dưới khóa P-B11.
-- Kiểm · Điều kiện 1–2 đạt với sổ thử đọc lại từ đĩa, giả điểm nối Wiki. Điều kiện 3–4 đạt ở thao tác ghi đích và hai tiến trình thật. Ca 5–7 đạt. Rust fmt, clippy lõi và 477 ca lõi đạt, 1 bỏ qua sẵn. SQLite, hợp đồng, `check_*.py` và pnpm đạt. Rust toàn workspace tại máy thiếu `glib-2.0`.
-- Còn mở · Ca 1 chờ hàm Wiki thật của P-M13. Ca 14 đỏ ở `story_received_default`. B24 sẽ lặp ca 3–4 với sổ thật.
-- Tiêu hao · 4 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 12/12 mục bước + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm quyết định #196 và #197, hợp đồng P-M13/P-A24 và schema để giữ đúng quyền ghi và đối chiếu thời điểm nguồn.
+- Đã xong · Ca 14 dựng đúng hai Truyện và một bản thảo, đọc lại đủ 42 dòng mặc định theo khóa, JSON, phiên bản và thời điểm. N6 nạp bảy loại bản ghi cùng giao dịch. Đường dựng đọc siêu dữ liệu ảnh theo hash, giữ giờ tạo mục riêng với giờ tạo phiên bản. `vault_backup_restore(request, codecs, registry)` dùng `RestoreRegistry::lookup/reserve/publish` với `job_id`, SHA-256 kê khai, đích chuẩn hóa và bản dựng đã kiểm.
+- Kiểm · Ca 2–4 điểm ngắt với sổ thử trên đĩa, giả điểm nối Wiki khi dùng D03. Ca 5–14 đạt. Ca kề N6 sai kiểu hoặc tham chiếu để lại 0 mục. Ca ảnh đọc PNG/JPEG đúng MIME và thời điểm bằng gói thử bổ sung trường #197. Gói thiếu giờ hoặc MIME bị từ chối. Rust fmt, clippy lõi và 482 ca lõi đạt, 1 bỏ qua sẵn. SQLite, hợp đồng, `check_*.py` và pnpm đạt. Rust toàn workspace tại máy thiếu GLib.
+- Còn mở · Ca 1 chờ hàm Wiki thật của P-M13. Ca kề ảnh thay phiên bản qua bộ chụp thật chờ P-A24. B24 lặp ca 3–4 qua sổ thật.
+- Tiêu hao · 5 phiên làm phiếu. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Ca 14 chụp 42 dòng `story_received_defaults` của N6. Cần chốt phạm vi nạp cấu hình N6 cùng giao dịch.
-- Bản ghi `asset` của P-A15 chỉ có giờ tạo mục ảnh. Gói có ảnh hiện hành từ phiên bản 2 thiếu giờ tạo phiên bản đó. Lõi trả `io.unreadable` và giữ nguồn. Cần chốt dữ liệu cho lần thay ảnh.
+- Không có. TL đã chốt hai mục trên PR #197.
