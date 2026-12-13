@@ -1,6 +1,6 @@
 # P-M03 · Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (chủ dự án chốt 12/12); **Mở khóa** phiếu khung M03 và mọi phiếu có loại quan hệ tự đặt
 
 ## Mục lục đọc
@@ -91,12 +91,12 @@ Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm Quyết định TL và điều kiện trên PR #175, Q3 của P-T04, Thiết kế SQLite §3, Quy trình phiếu việc và danh sách tự duyệt để đối chiếu phạm vi và quy trình.
-- **Đã xong** Theo quyết định TL, `0002` đổi cột trong giao dịch N1 và giữ khóa ngoại bật. `family_no` nằm cuối bảng, nên truy vấn ghi và đọc đều chỉ rõ tên cột. `DEFAULT 1` còn ở DDL, ca dùng vẫn bắt buộc truyền họ theo danh mục. Ba điều kiện duyệt đã được kiểm qua đường mở N1, dữ liệu ở ba bảng lá, điểm ngắt sau `UPDATE` và ca dùng M3.
-- **Kiểm** SQLite nhúng 3.51.3, 11/11 ca đạt. Trước khi thêm migration và kiểm họ, 10 ca đỏ; ca 8 hồi quy xanh. Bản dựng `0001` từ chối kho `0002` thật với `vault.format_newer`, byte tệp workspace giữ nguyên. `fmt`, `clippy`, kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
-- **Còn mở** Bộ Rust đầy đủ có bốn ca N1 trông đợi 17 migration workspace. `0002` nâng số đúng lên 18. PR giữ nháp trong lúc chờ chốt phạm vi hai tệp kiểm N1.
-- **Tiêu hao** 2 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm quyết định TL và điều kiện trên PR #175, Q3 của P-T04, Thiết kế SQLite §3, Quy trình phiếu việc và danh sách tự duyệt để đối chiếu phạm vi, giao dịch và điều kiện bàn giao.
+- **Đã xong** `0002` đổi cột trong giao dịch N1 với khóa ngoại bật. `family_no` nằm cuối bảng, nên truy vấn ghi và đọc đều chỉ rõ tên cột. DDL giữ `DEFAULT 1` và ca dùng bắt buộc truyền họ theo danh mục. Đã thực hiện ba điều kiện duyệt qua đường mở N1, dữ liệu ở ba bảng lá, điểm ngắt sau `UPDATE` và ca dùng M3. Nhánh đã nhận bộ thử N1 theo danh sách tệp SQL từ #187 qua `main`.
+- **Kiểm** SQLite nhúng 3.51.3, 11/11 ca đạt. Trước khi thêm migration và kiểm họ, 10 ca đỏ và ca 8 hồi quy xanh. Bản dựng `0001` từ chối kho `0002` thật với `vault.format_newer`, giữ nguyên byte tệp workspace. Bộ Rust đầy đủ đạt 584 ca, 3 ca bỏ qua có sẵn. `fmt`, `clippy`, kiểm SQLite và hợp đồng, mọi `tools/check_*.py` và ba lệnh `pnpm` đều đạt.
+- **Còn mở** Duyệt mã vòng 1. Kết quả CI hiển thị trên [PR #175](https://github.com/nguyenvanhoang0/Lilikan/pull/175/checks).
+- **Tiêu hao** 4 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Có cho cập nhật số migration workspace ở `n1_vault/storage/tests.rs` và `n1_vault/storage/tests/interruption.rs`? Phiếu hiện cho đọc hai tệp này.
+Không có.
