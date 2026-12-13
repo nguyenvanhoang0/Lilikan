@@ -38,11 +38,11 @@ pub(super) fn block_database_write<T>(
         DbFile::Workspace => "workspace.sqlite3",
         _ => unreachable!("Test locks only index or workspace"),
     };
-    let mut locker = Connection::open(workspace.directory.join(name)).unwrap();
-    let lock = locker
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .unwrap();
     thread::scope(|scope| {
+        let mut locker = Connection::open(workspace.directory.join(name)).unwrap();
+        let lock = locker
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
         let (waiting, blocked) = mpsc::channel();
         let (resume, resumed) = mpsc::channel();
         let writing = scope.spawn(move || {
@@ -52,12 +52,14 @@ pub(super) fn block_database_write<T>(
         blocked.recv_timeout(WAIT).unwrap();
         let observed = while_blocked(&lock);
         lock.commit().unwrap();
+        // Trên Windows, tệp chỉ thay được sau khi kết nối giữ khóa đã đóng.
+        drop(locker);
         resume.send(()).unwrap();
         (writing.join().unwrap(), observed)
     })
 }
 
-type IndexSnapshot = (Vec<Value>, Vec<Vec<Value>>);
+pub(super) type IndexSnapshot = (Vec<Value>, Vec<Vec<Value>>);
 
 pub(super) fn index_snapshot(conn: &Connection) -> IndexSnapshot {
     fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Vec<Value>> {

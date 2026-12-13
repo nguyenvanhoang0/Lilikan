@@ -204,6 +204,24 @@ impl Vault {
         }
     }
 
+    /// Tìm việc theo kho đã có nhưng chưa xong để thử lại từ nguồn.
+    pub(in crate::foundation) fn unfinished_vault_job(
+        &self,
+        job_kind: &str,
+    ) -> Result<Option<Uuid>, AppError> {
+        self.read(DbFile::Workspace, |conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT job_id FROM op_jobs
+                 WHERE job_kind = ?1 AND scope_id IS NULL AND phase <> 'done'
+                 ORDER BY requested_utc_ms DESC, job_id DESC LIMIT 1",
+                    [job_kind],
+                    |row| row.get(0).map(Uuid::from_bytes),
+                )
+                .optional()?)
+        })
+    }
+
     /// Chạy việc từ đầu ngoài giao dịch của hàng ghi, như dựng chỉ mục hoặc sao lưu.
     /// Mỗi dấu tiến độ và biên nhận cùng kết cục dùng giao dịch ngắn riêng.
     /// Trả mã của ca dùng khi lỗi, và giữ biên nhận của việc đã xong.

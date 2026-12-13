@@ -27,6 +27,8 @@ const SOURCE: &str = "LILIKAN_C11_TEST_SOURCE";
 const INTERRUPTED: i32 = 73;
 const AFTER_INDEX_COMMIT: &str = "search.after_index_commit";
 
+mod rebuild;
+
 // Ca 1 · Hồi quy, xanh trên mã cũ. Đếm tác dụng ghi đoạn, không chỉ đếm số dòng cuối.
 #[test]
 fn three_saves_project_the_doc_once() {

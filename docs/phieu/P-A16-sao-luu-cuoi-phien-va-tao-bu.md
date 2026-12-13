@@ -62,7 +62,9 @@ Mỗi ca bắt đầu từ bản hoàn chỉnh: Workspace đã commit mốc 41, 
 | 16 | Hai lượt kết phiên liên tiếp cùng Truyện | Lượt hai chờ lượt một; không chồng |
 | 17 | Bật `journal.in_backup`, nhật ký bền tới 90 | Tệp nhật ký riêng ghi tới 90; không nằm trong gói Truyện; độ phủ Workspace không đổi |
 | 18 | Đầu phiên, thiếu gói hợp lệ cho phạm vi | Mở Viết tiếp trước, rồi tạo bù trong nền; không chặn mở |
-| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ. (chờ người kiểm) |
+| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ (chờ người kiểm) |
+| 20 | Mở manifest mất 3.001 ms và thành công. Mở lô kế gặp Win32 32 đúng một lần | Lô kế dùng ngân sách riêng theo P-A23, mở lại và xác thực đúng hash. Nếu khóa lô giữ hết 3.000 ms thì trả `op.timeout` với `share_violation`. Mọi thế hệ, chỉ dấu và độ phủ bền giữ nguyên |
+| 21 | Vừa mở lại kho có năm thế hệ. Lượt đọc danh sách tạm dừng khi xác thực bản cũ nhất, trong lúc thế hệ thứ sáu chuẩn bị chốt và dọn | Lượt liệt kê trả danh sách và độ phủ cùng một lần công bố. Nếu đọc lấy quyền trước, trả năm bản cũ và độ phủ cũ. Nếu công bố lấy quyền trước, đọc năm bản sau dọn và độ phủ mới. Không lỗi vì thư mục do chính app dọn. Kiểm thêm ngắt sau đổi tên và trước ghi độ phủ |
 
 ## Phạm vi sửa
 
@@ -83,6 +85,15 @@ Giữ kiểu và mã của `vault_backup_now`, `vault_backup_list`, `backup_stat
 
 Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_results` qua `jobs.rs`; ghi thư mục bộ tệp ở ổ đích; đọc `journal.sqlite3` bằng ảnh chụp nhất quán. Phục hồi khi lỗi: bất biến 2 và 3, ca 1–3.
 
+## Dừng vá sau vòng 3 (13/12, đề xuất của TL)
+
+Hai lỗi vòng 2 đã sửa. Hai lỗi mới của [lượt duyệt #194](https://github.com/nguyenvanhoang0/Lilikan/pull/194#pullrequestreview-6319163515) nằm ở biên đọc. Giữ đầu `527d899` để đối chứng. Đề xuất sửa lại phần đọc theo hai bất biến dưới đây, rồi giao lại sau khi chủ dự án chốt hướng.
+
+- **Mỗi thao tác có ngân sách riêng (MHT-04/10).** Thử lại tại thao tác hệ tệp thực sự thất bại bằng đường P-A23. Ví dụ: mở manifest hết 3.001 ms rồi thành công, sau đó mở lô gặp mã 32 một lần → lô được thử lại theo ngân sách của nó, không mở lại manifest. Áp dụng tại biên mở, đọc và tra metadata. Đọc theo khối sao cho thử lại không nhân đôi hoặc mất byte trong bộ đếm và hash. Sai JSON, hash hay cấu trúc sau khi đã đọc xong là kết quả xác thực. Lỗi quyền, khóa hết hạn và mất đích giữ nguyên kết quả đã công bố, hoãn dọn.
+- **Liệt kê và dọn cùng một biên công bố (MHT-05/10).** Dùng quyền đọc/công bố chung cho đúng đích chuẩn hóa và phạm vi trong hàng đợi theo kho. Lượt liệt kê chỉ đọc danh sách, chỉ dấu và độ phủ đã khớp trong lúc giữ quyền đọc. Khi bộ nhớ đệm trống, giữ quyền tới hết lần đối chiếu từ đĩa. Lượt ghi lấy quyền độc quyền khi chốt chỉ dấu, độ phủ và dọn thế hệ. Ví dụ: lượt liệt kê thấy 1–5 trước chốt → trả đủ 1–5 cùng độ phủ của 5, rồi lượt ghi mới được dọn 1. Sau chốt và dọn → trả 2–6 cùng độ phủ của 6. Nếu chỉ dấu đã lên 6 mà chưa có hàng độ phủ 6 sau ngắt, giữ kết quả hợp lệ có độ phủ cũ. Giữ phần sao chép dữ liệu ở ngoài quyền công bố và không giữ giao dịch ghi Workspace trong lúc đợi quyền. Lỗi I/O thật vẫn dùng mã P-A23.
+
+Phần giao lại giới hạn ở đường xác thực đọc của sao lưu trong `n1_vault/package/reader.rs`, cách điều phối đọc và dọn trong `n1_vault/backup/` và bộ thử. Giữ hợp đồng `open_package` của P-A15 và phối hợp thay đổi cùng tệp với P-A17. Hai ca 20–21 đỏ trên bản giữ, phải chạm đúng thao tác hoặc điểm đợi. Khi kiểm bản giao lại, chạy lại hai ca vòng 2, ca giữ thế hệ 14–15 và bộ thử P-A15. Ca 19 vẫn dành cho Người kiểm Windows.
+
 ## Miền hỗ trợ
 
 - Trong miền: MHT-07 (đường dẫn dài mà Windows chấp nhận), MHT-08 (tên có dấu, hai dạng hoa thường cùng đích), MHT-10 (khóa chia sẻ thoáng qua và kéo dài), MHT-11 (đầy ổ, từ chối quyền ghi); rút ổ rồi gắn lại **cùng ổ** (ca Người kiểm).
@@ -101,7 +112,7 @@ Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_r
 
 ## Nghiệm thu
 
-- [ ] 19 ca có bộ thử; ca 19 là Người kiểm (AI không tự tick)
+- [ ] 21 ca có bằng chứng; ca 19 là Người kiểm (AI không tự tick)
 - [ ] Mọi ca lỗi giữ nguyên thế hệ và độ phủ trước đó
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 

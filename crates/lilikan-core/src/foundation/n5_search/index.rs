@@ -4,30 +4,23 @@ use std::num::NonZeroU32;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
-use uuid::Uuid;
+use rusqlite::{Connection, OptionalExtension};
 
-use crate::common::{UtcMs, error::AppError, id::ContextId};
+use crate::common::{UtcMs, error::AppError};
 use crate::foundation::n1_vault::{
-    core_events::{advance_event_consumer, complete_event_consumer_rebuild},
+    core_events::advance_event_consumer,
     storage::{DbFile, Vault},
 };
 
-use super::{
-    analyzer::{ANALYZER_VERSION, fold_accents, keep_accents},
-    doc::DocProjector,
-    projectors::{
-        ProjectionUpdate, SearchProjector, SearchProjectors, SearchTarget, insert_projection,
-        write_updates,
-    },
-};
+use super::{analyzer::ANALYZER_VERSION, projectors::SearchProjectors, rebuild::ActiveRebuild};
 
-const CONSUMER: &str = "search";
+pub(super) const CONSUMER: &str = "search";
 pub(super) const DOC_PART: &str = "n3";
 
-struct SearchState {
-    projectors: SearchProjectors,
-    update: Mutex<()>,
+pub(super) struct SearchState {
+    pub(super) projectors: SearchProjectors,
+    pub(super) update: Mutex<()>,
+    pub(super) rebuild: ActiveRebuild,
 }
 
 /// Handle lập chỉ mục dùng trạng thái N5 đã chốt của kho.
@@ -45,6 +38,7 @@ impl SearchIndex {
             .set(Box::new(SearchState {
                 projectors,
                 update: Mutex::new(()),
+                rebuild: ActiveRebuild::default(),
             }))
             .map_err(|_| {
                 AppError::new("conflict.state")
@@ -65,7 +59,7 @@ impl SearchIndex {
         Ok(index)
     }
 
-    fn state(&self) -> Result<&SearchState, AppError> {
+    pub(super) fn state(&self) -> Result<&SearchState, AppError> {
         let state = self.vault.search_state().get().ok_or_else(|| {
             AppError::new("conflict.state").with_detail("Search projectors not bound to this vault")
         })?;
@@ -81,7 +75,7 @@ impl SearchIndex {
 
 #[derive(PartialEq, Eq)]
 pub(super) struct IndexMeta {
-    vault_id: [u8; 16],
+    pub(super) vault_id: [u8; 16],
     pub(super) generation: i64,
     pub(super) analyzer_version: i64,
 }
@@ -93,6 +87,15 @@ impl IndexMeta {
 }
 
 pub(super) fn read_index_meta(conn: &Connection) -> Result<Option<IndexMeta>, AppError> {
+    let has_schema: bool = conn.query_row(
+        "SELECT count(*) = 3 FROM sqlite_schema
+         WHERE type = 'table' AND name IN ('search_meta', 'search_sources', 'search_postings')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !has_schema {
+        return Ok(None);
+    }
     Ok(conn
         .query_row(
             "SELECT vault_id, generation, analyzer_version FROM search_meta WHERE singleton = 1",
@@ -165,6 +168,9 @@ pub(super) fn update_batch(
     if cancel.load(Ordering::Relaxed) {
         return Err(AppError::new("op.cancelled"));
     }
+    if let Some(task) = search.rebuild.current() {
+        return super::rebuild::drive(index, &task, limit, now, cancel);
+    }
     let vault = index.vault();
     let Some(id) = vault.read(DbFile::Workspace, vault_id)? else {
         return Ok(());
@@ -175,22 +181,21 @@ pub(super) fn update_batch(
     if state == Some("paused") {
         return Ok(());
     }
-    let meta = vault.read(DbFile::Index, read_index_meta)?;
-    let incremental = if let Some(meta) = meta
+    let meta = vault.read_index(read_index_meta)?.flatten();
+    let Some(meta) = meta
         .as_ref()
         .filter(|meta| meta.matches(id) && state == Some("running"))
-    {
-        // Lấy lô trước snapshot đọc Doc để không xác nhận sự kiện mới hơn dữ liệu đã đọc.
-        let batch = vault.read_core_events(CONSUMER, limit)?;
-        if consumer.as_ref() != Some(&(batch.state, batch.last_seq)) {
-            return Err(AppError::new("conflict.state").with_detail("Search cursor changed"));
-        }
-        let Some(seq) = batch.events.last().map(|event| event.seq) else {
-            return Ok(());
-        };
-        Some((batch.events, seq, meta))
-    } else {
-        None
+    else {
+        let (task, _) = search.rebuild.queue(vault)?;
+        return super::rebuild::drive(index, &task, limit, now, cancel);
+    };
+    // Lấy lô trước snapshot đọc Doc để không xác nhận sự kiện mới hơn dữ liệu đã đọc.
+    let batch = vault.read_core_events(CONSUMER, limit)?;
+    if consumer.as_ref() != Some(&(batch.state, batch.last_seq)) {
+        return Err(AppError::new("conflict.state").with_detail("Search cursor changed"));
+    }
+    let Some(seq) = batch.events.last().map(|event| event.seq) else {
+        return Ok(());
     };
 
     let confirm_workspace = |workspace: &Connection| {
@@ -199,103 +204,20 @@ pub(super) fn update_batch(
         }
         Ok(())
     };
-    let ((seq, generation), snapshot) = vault.read_event_snapshot(|source| {
+    vault.read_event_snapshot(|source| {
         confirm_workspace(source)?;
-        if let Some((events, seq, meta)) = &incremental {
-            search
-                .projectors
-                .apply_events(vault, source, events, meta)?;
-            Ok((*seq, meta.generation))
-        } else {
-            let seq = event_head(source)?;
-            let after = consumer.as_ref().map_or(0, |(_, last_seq)| *last_seq);
-            let updates = search
-                .projectors
-                .project_pending_modules(source, after, seq)?;
-            let generation = rebuild(vault, source, id, meta.as_ref(), now, updates)?;
-            Ok((seq, generation))
-        }
+        search
+            .projectors
+            .apply_events(vault, source, &batch.events, meta)
     })?;
 
     crate::common::breakpoint::breakpoint!("search.after_index_commit");
     vault.write(DbFile::Workspace, |workspace| {
         confirm_workspace(workspace)?;
-        let current = vault.read(DbFile::Index, read_index_meta)?;
-        if !current.is_some_and(|meta| meta.matches(id) && meta.generation == generation) {
+        let current = vault.read_index(read_index_meta)?.flatten();
+        if current.as_ref() != Some(meta) {
             return Err(AppError::new("conflict.state").with_detail("Search generation changed"));
         }
-        match &consumer {
-            Some((state, last_seq)) if state == "running" => {
-                advance_event_consumer(workspace, CONSUMER, *last_seq, seq, now)
-            }
-            _ => complete_event_consumer_rebuild(workspace, CONSUMER, snapshot, now),
-        }
+        advance_event_consumer(workspace, CONSUMER, batch.last_seq, seq, now)
     })
-}
-
-fn rebuild(
-    vault: &Vault,
-    source: &Connection,
-    id: [u8; 16],
-    meta: Option<&IndexMeta>,
-    now: UtcMs,
-    updates: Vec<ProjectionUpdate<'_>>,
-) -> Result<i64, AppError> {
-    let generation = meta.map_or(1, |meta| meta.generation + 1);
-    vault.write(DbFile::Index, |index| {
-        if meta.is_some_and(|meta| meta.vault_id == id) {
-            index.execute(
-                "DELETE FROM search_postings WHERE rowid IN (
-                   SELECT fts_rowid FROM search_sources WHERE source_part = ?1
-                 )",
-                [DOC_PART],
-            )?;
-            index.execute("DELETE FROM search_sources WHERE source_part = ?1", [DOC_PART])?;
-            if meta.is_some_and(|meta| meta.analyzer_version != ANALYZER_VERSION) {
-                refold_other_sources(index)?;
-            }
-            index.execute("UPDATE search_sources SET generation = ?1", [generation])?;
-        } else {
-            index.execute("DELETE FROM search_postings", [])?;
-            index.execute("DELETE FROM search_sources", [])?;
-        }
-        let mut heads = source.prepare("SELECT context_id, doc_id FROM doc_heads")?;
-        let mut rows = heads.query([])?;
-        while let Some(row) = rows.next()? {
-            let target = SearchTarget {
-                context_id: ContextId::from_bytes(row.get(0)?),
-                source_id: Uuid::from_bytes(row.get(1)?),
-            };
-            if let Some(result) = DocProjector.project(source, target)? {
-                insert_projection(index, &DocProjector, target, generation, result)?;
-            }
-        }
-        write_updates(index, generation, updates)?;
-        index.execute(
-            "INSERT INTO search_meta (singleton, vault_id, generation, analyzer_version, built_utc_ms)
-             VALUES (1, ?1, ?2, ?3, ?4)
-             ON CONFLICT (singleton) DO UPDATE SET vault_id = excluded.vault_id,
-               generation = excluded.generation, analyzer_version = excluded.analyzer_version,
-               built_utc_ms = excluded.built_utc_ms",
-            params![id, generation, ANALYZER_VERSION, now],
-        )?;
-        Ok(generation)
-    })
-}
-
-fn refold_other_sources(index: &Transaction<'_>) -> Result<(), AppError> {
-    // Các nguồn mô-đun giữ phần văn bản đã lập chỉ mục khi N5 dựng lại nguồn Doc.
-    let mut query = index.prepare("SELECT rowid, body FROM search_postings")?;
-    let postings = query
-        .query_map([], |row| {
-            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
-        })?
-        .collect::<Result<Vec<_>, _>>()?;
-    for (rowid, body) in postings {
-        index.execute(
-            "UPDATE search_postings SET body = ?1, body_folded = ?2 WHERE rowid = ?3",
-            params![keep_accents(&body), fold_accents(&body), rowid],
-        )?;
-    }
-    Ok(())
 }

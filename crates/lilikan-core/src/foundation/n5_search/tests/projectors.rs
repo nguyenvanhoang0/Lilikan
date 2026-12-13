@@ -63,6 +63,20 @@ impl SearchProjector for NoteProjector {
         }])
     }
 
+    fn snapshot_targets(&self, source: &Connection) -> Result<Vec<SearchTarget>, AppError> {
+        let mut query = source.prepare(
+            "SELECT context_id, profile_id FROM fixture_wiki_profiles
+             ORDER BY context_id, profile_id",
+        )?;
+        let targets = query.query_map([], |row| {
+            Ok(SearchTarget {
+                context_id: ContextId::from_bytes(row.get(0)?),
+                source_id: Uuid::from_bytes(row.get(1)?),
+            })
+        })?;
+        Ok(targets.collect::<rusqlite::Result<_>>()?)
+    }
+
     fn project(
         &self,
         source: &Connection,
@@ -73,8 +87,8 @@ impl SearchProjector for NoteProjector {
             return Err(AppError::new("internal.bug").with_detail("Fixture failed"));
         }
         let (seq, text) = source.query_row(
-            "SELECT seq, json_extract(payload, '$.text') FROM core_events
-             WHERE event_kind = 'note.saved' AND context_id = ?1 AND object_id = ?2 ORDER BY seq DESC LIMIT 1",
+            "SELECT stamp, body FROM fixture_wiki_profiles
+             WHERE context_id = ?1 AND profile_id = ?2",
             params![target.context_id.to_bytes(), target.source_id.as_bytes()],
             |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)),
         )?;
@@ -88,6 +102,8 @@ impl SearchProjector for NoteProjector {
         }))
     }
 }
+
+mod rebuild;
 
 // Ca 9 · Đỏ trên mã cũ: sự kiện riêng bị bỏ qua dù mô-đun được bật.
 #[test]
@@ -396,6 +412,21 @@ fn seed_pending_rebuild(workspace: &Workspace, index: &SearchIndex, foreign: boo
 }
 
 fn notes_index(workspace: &Workspace, fail: bool) -> (SearchIndex, Arc<Notes>) {
+    workspace
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TABLE fixture_wiki_profiles (
+                    context_id BLOB NOT NULL,
+                    profile_id BLOB NOT NULL,
+                    stamp INTEGER NOT NULL,
+                    body TEXT NOT NULL,
+                    PRIMARY KEY (context_id, profile_id)
+                )",
+            )?;
+            Ok(())
+        })
+        .unwrap();
     let notes = Arc::new(Notes {
         fail: AtomicBool::new(fail),
         visits: AtomicUsize::new(0),
@@ -419,10 +450,22 @@ fn seed_note(workspace: &Workspace, target: Uuid, text: &str) {
         .vault()
         .write(DbFile::Workspace, |tx| {
             tx.execute(
-            "INSERT INTO core_events (event_kind, context_id, object_id, payload, committed_utc_ms)
-             VALUES ('note.saved', ?1, ?2, json_object('text', ?3), ?4)",
-            params![workspace.context.to_bytes(), target.as_bytes(), text, NOW],
-        )?;
+                "INSERT INTO core_events (event_kind, context_id, object_id, committed_utc_ms)
+                 VALUES ('note.saved', ?1, ?2, ?3)",
+                params![workspace.context.to_bytes(), target.as_bytes(), NOW],
+            )?;
+            tx.execute(
+                "INSERT INTO fixture_wiki_profiles (context_id, profile_id, stamp, body)
+                 VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT (context_id, profile_id) DO UPDATE
+                     SET stamp = excluded.stamp, body = excluded.body",
+                params![
+                    workspace.context.to_bytes(),
+                    target.as_bytes(),
+                    tx.last_insert_rowid(),
+                    text,
+                ],
+            )?;
             Ok(())
         })
         .unwrap();
