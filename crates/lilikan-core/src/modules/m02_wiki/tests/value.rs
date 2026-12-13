@@ -175,3 +175,147 @@ fn breakpoint_rolls_back_create_and_preserves_previous_targets_during_replace() 
     set_attribute(&vault, &req(&new), 4).unwrap();
     assert_eq!(get_attribute(&vault, VALUE_ID).unwrap().value, new);
 }
+
+#[test]
+fn uses_the_owning_dictionary_when_a_story_shares_a_library_profile() {
+    // Chốt TL #199: một mã ở hai phạm vi có thể mang kiểu khác nhau.
+    use crate::{
+        common::id::{OpId, StoryId},
+        foundation::n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set,
+        },
+        modules::m02_wiki::definition::rename_definition,
+    };
+
+    let (directory, vault) = sample_vault();
+    let library = Uuid::from_u128(1);
+    let shared = Uuid::new_v4();
+    let conn = directory.workspace();
+    conn.execute(
+        "INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms)
+         VALUES (?1, 'wiki_profile', 'm02_wiki', ?2, 1, 1)",
+        params![shared.as_bytes(), library.as_bytes()],
+    ).unwrap();
+    conn.execute(
+        "INSERT INTO wiki_profiles (profile_id, title, created_utc_ms, updated_utc_ms)
+         VALUES (?1, 'Hồ sơ dùng chung', 1, 1)",
+        [shared.as_bytes()],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO wiki_sections (profile_id, section_code) VALUES (?1, 'overview')",
+        [shared.as_bytes()],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO scope_shared_refs VALUES (?1, ?2, 'wiki_profile', 1)",
+        params![STORY.as_bytes(), shared.as_bytes()],
+    )
+    .unwrap();
+
+    let role = NewDefinition {
+        code: "role",
+        name: "Vai trong dàn",
+        kind: ValueKind::Option,
+        unit: None,
+        time_varying: false,
+        sort: 0,
+    };
+    let option = create_definition(&vault, library, &role, &["Nhân vật chính"], 2).unwrap()[0];
+    let choice = AttributeValue::Option(option);
+    let shared_value = SetAttribute {
+        id: Uuid::new_v4(),
+        profile_id: shared,
+        section_code: "overview",
+        attribute_code: "role",
+        position: 0,
+        value: &choice,
+    };
+    set_attribute(&vault, &shared_value, 3).unwrap();
+
+    let text = AttributeValue::Text("Vai trong truyện".into());
+    let story_value = SetAttribute {
+        id: Uuid::new_v4(),
+        profile_id: HANH,
+        value: &text,
+        ..shared_value
+    };
+    assert_eq!(
+        set_attribute(&vault, &story_value, 3).unwrap_err().code,
+        "notfound.object"
+    );
+    create_definition(
+        &vault,
+        STORY,
+        &NewDefinition {
+            kind: ValueKind::Text,
+            ..role
+        },
+        &[],
+        3,
+    )
+    .unwrap();
+    set_attribute(&vault, &story_value, 4).unwrap();
+
+    cfg_module_set(
+        &vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(StoryId(STORY)),
+            change: ModuleChange::Feature {
+                feature_key: "wiki.prof".into(),
+                enabled: false.into(),
+            },
+        },
+        5,
+    )
+    .unwrap();
+    assert_eq!(
+        set_attribute(&vault, &story_value, 6).unwrap_err().code,
+        "module.off"
+    );
+    rename_definition(&vault, library, "role", "Vai trong Thư viện").unwrap();
+    assert_eq!(get_attribute(&vault, story_value.id).unwrap().value, text);
+    let read = get_attribute(&vault, shared_value.id).unwrap();
+    assert_eq!(read.value, choice);
+    assert_eq!(read.option_name.as_deref(), Some("Nhân vật chính"));
+}
+
+#[test]
+fn retains_fictional_date_text_in_json() {
+    // Chốt TL #199: dữ liệu ngày ở Wiki v0 giữ chuỗi tác giả.
+    let (directory, vault) = sample_vault();
+    let code = "meeting_date";
+    create_definition(
+        &vault,
+        STORY,
+        &NewDefinition {
+            code,
+            name: "Ngày gặp",
+            kind: ValueKind::Date,
+            unit: None,
+            time_varying: false,
+            sort: 0,
+        },
+        &[],
+        2,
+    )
+    .unwrap();
+    let text = "mồng 3 Trăng Lá, năm 12";
+    let date = AttributeValue::Date(text.into());
+    let req = SetAttribute {
+        attribute_code: code,
+        ..req(&date)
+    };
+    set_attribute(&vault, &req, 3).unwrap();
+    assert_eq!(get_attribute(&vault, req.id).unwrap().value, date);
+    let json: String = directory
+        .workspace()
+        .query_row(
+            "SELECT value FROM wiki_attributes WHERE attribute_id = ?1",
+            [req.id.as_bytes()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(serde_json::from_str::<String>(&json).unwrap(), text);
+}

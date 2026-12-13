@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::{
     PROFILE_KIND,
     definition::{ValueKind, find_option, read_definition},
-    invalid, profile_scope,
+    invalid, profile_scope, require_wiki_enabled,
 };
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
@@ -77,9 +77,11 @@ pub struct StoredAttribute {
 /// Đặt giá trị theo ID, kiểm định nghĩa trong phạm vi và ghi đích cùng giao dịch.
 /// Trả `notfound.object` khi thiếu hồ sơ, định nghĩa hoặc đích; `input.invalid` khi
 /// sai kiểu hay gắn tùy chọn ẩn; `conflict.state` khi ID thuộc một hàng khác.
+/// Khi Wiki tắt trả `module.off`.
 pub fn set_attribute(vault: &Vault, req: &SetAttribute<'_>, now: UtcMs) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let scope_id = profile_scope(tx, req.profile_id)?;
+        require_wiki_enabled(tx, scope_id)?;
         let definition = read_definition(tx, scope_id, req.attribute_code)?;
         let previous = read_row(tx, req.id)?;
         if previous.as_ref().is_some_and(|row| {

@@ -3,19 +3,14 @@
 use rusqlite::{Connection, params};
 use uuid::Uuid;
 
-use super::{definition::require_changed, invalid, profile_scope};
-use crate::{
-    common::{
-        error::AppError,
-        id::{LibraryId, StoryId},
-    },
-    foundation::{
-        n1_vault::storage::{DbFile, Vault},
-        n6_framework::configuration::{CfgScopeGetReq, ScopeTarget, cfg_scope_get},
-    },
+use super::{
+    available_wiki_features, definition::require_changed, invalid, profile_scope,
+    require_wiki_enabled,
 };
-
-const WIKI_FEATURE: &str = "wiki.prof";
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
 
 /// Mục lưu trong danh mục, phù hợp với nhãn của hồ sơ và tính năng bật.
 #[derive(Debug, Eq, PartialEq)]
@@ -41,31 +36,10 @@ pub fn suggest_sections(
     vault: &Vault,
     profile_id: Uuid,
 ) -> Result<Vec<SectionSuggestion>, AppError> {
-    let (scope_id, target) = vault.read(DbFile::Workspace, |conn| {
-        let scope_id = profile_scope(conn, profile_id)?;
-        let kind: String = conn.query_row(
-            "SELECT scope_kind FROM scopes WHERE scope_id = ?1",
-            [scope_id.as_bytes()],
-            |row| row.get(0),
-        )?;
-        let target = if kind == "library" {
-            ScopeTarget::Library(LibraryId(scope_id))
-        } else {
-            ScopeTarget::Story(StoryId(scope_id))
-        };
-        Ok((scope_id, target))
-    })?;
-    let config = cfg_scope_get(vault, CfgScopeGetReq { target })?;
-    let enabled = |feature: &str| {
-        config
-            .features
-            .get(feature)
-            .is_some_and(|status| status.value)
-    };
-    if !enabled(WIKI_FEATURE) {
-        return Err(AppError::new("module.off").with_detail(WIKI_FEATURE));
-    }
     vault.read(DbFile::Workspace, |conn| {
+        let scope_id = profile_scope(conn, profile_id)?;
+        let features = available_wiki_features(conn, scope_id)?;
+        let enabled = |feature: &str| features.get(feature).is_some_and(|status| status.value);
         let mut stmt = conn.prepare(
             "SELECT section_code, name, feature_key FROM wiki_section_catalog AS s
              WHERE scope_id = ?1 AND EXISTS (
@@ -90,6 +64,7 @@ pub fn suggest_sections(
 
 /// Thêm mục gốc có trong danh mục của phạm vi. Mã không có trả `input.invalid`;
 /// hồ sơ thiếu trả `notfound.object`. Lặp lại giữ mục hiện có.
+/// Khi Wiki tắt trả `module.off`.
 pub fn add_catalog_section(
     vault: &Vault,
     profile_id: Uuid,
@@ -98,6 +73,7 @@ pub fn add_catalog_section(
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let scope_id = profile_scope(tx, profile_id)?;
+        require_wiki_enabled(tx, scope_id)?;
         if !tx
             .prepare(
                 "SELECT 1 FROM wiki_section_catalog WHERE scope_id = ?1 AND section_code = ?2",
@@ -117,6 +93,7 @@ pub fn add_catalog_section(
 
 /// Tạo mục con riêng dưới mục gốc của cùng hồ sơ. Cha sai trả `input.invalid`;
 /// trùng mã trả `conflict.state` và giữ mục có trước.
+/// Khi Wiki tắt trả `module.off`.
 pub fn create_subsection(
     vault: &Vault,
     profile_id: Uuid,
@@ -126,6 +103,7 @@ pub fn create_subsection(
 ) -> Result<String, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let scope_id = profile_scope(tx, profile_id)?;
+        require_wiki_enabled(tx, scope_id)?;
         require_parent(tx, profile_id, parent_code)?;
         let hex = Uuid::new_v4().simple().to_string();
         let code = format!("u_{}", &hex[..12]);
@@ -157,6 +135,7 @@ fn require_parent(conn: &Connection, profile_id: Uuid, code: &str) -> Result<(),
 
 /// Dời mục con, giữ nguyên mã, giá trị và trạng thái thu gọn/ẩn.
 /// Trả `input.invalid` nếu cha sai, `notfound.object` nếu mục con không có.
+/// Khi Wiki tắt trả `module.off`.
 pub fn move_subsection(
     vault: &Vault,
     profile_id: Uuid,
@@ -164,6 +143,7 @@ pub fn move_subsection(
     parent_code: &str,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, profile_scope(tx, profile_id)?)?;
         require_parent(tx, profile_id, parent_code)?;
         require_changed(tx.execute(
             "UPDATE wiki_sections SET parent_section_code = ?3
@@ -174,6 +154,7 @@ pub fn move_subsection(
 }
 
 /// Đổi tên mục con trong đúng hồ sơ. Giữ nguyên mã; mục con thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn rename_subsection(
     vault: &Vault,
     profile_id: Uuid,
@@ -181,6 +162,7 @@ pub fn rename_subsection(
     name: &str,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, profile_scope(tx, profile_id)?)?;
         require_changed(tx.execute(
             "UPDATE wiki_sections SET name = ?3
          WHERE profile_id = ?1 AND section_code = ?2 AND parent_section_code IS NOT NULL",
@@ -191,6 +173,7 @@ pub fn rename_subsection(
 
 /// Ẩn hoặc hiện mục con, giữ nguyên giá trị và cờ thu gọn.
 /// Mục con thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn set_subsection_hidden(
     vault: &Vault,
     profile_id: Uuid,
@@ -198,6 +181,7 @@ pub fn set_subsection_hidden(
     hidden: bool,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, profile_scope(tx, profile_id)?)?;
         require_changed(tx.execute(
             "UPDATE wiki_sections SET hidden = ?3
          WHERE profile_id = ?1 AND section_code = ?2 AND parent_section_code IS NOT NULL",

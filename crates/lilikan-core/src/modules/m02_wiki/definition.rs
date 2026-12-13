@@ -6,7 +6,7 @@ use rusqlite::{
 };
 use uuid::Uuid;
 
-use super::{PROFILE_KIND, invalid, require_scope};
+use super::{PROFILE_KIND, invalid, require_scope, require_wiki_enabled};
 use crate::{
     common::{UtcMs, error::AppError},
     foundation::n1_vault::storage::{DbFile, Vault},
@@ -23,6 +23,14 @@ pub enum ValueKind {
 }
 
 impl ValueKind {
+    pub(super) const ALL: [Self; 5] = [
+        Self::Text,
+        Self::Number,
+        Self::Date,
+        Self::Option,
+        Self::Ref,
+    ];
+
     pub(super) fn code(self) -> &'static str {
         match self {
             Self::Text => "text",
@@ -34,16 +42,12 @@ impl ValueKind {
     }
 
     pub(super) fn parse(code: &str) -> Result<Self, AppError> {
-        match code {
-            "text" => Ok(Self::Text),
-            "number" => Ok(Self::Number),
-            "date" => Ok(Self::Date),
-            "option" => Ok(Self::Option),
-            "ref" => Ok(Self::Ref),
-            _ => {
-                Err(AppError::new("db.integrity").with_detail(format!("Unknown value kind {code}")))
-            }
-        }
+        Self::ALL
+            .into_iter()
+            .find(|kind| kind.code() == code)
+            .ok_or_else(|| {
+                AppError::new("db.integrity").with_detail(format!("Unknown value kind {code}"))
+            })
     }
 
     fn ref_kind(self) -> Option<&'static str> {
@@ -106,6 +110,7 @@ pub struct FieldOption {
 
 /// Tạo trường và các tùy chọn ban đầu trong một giao dịch. Mã trùng trả `conflict.state`.
 /// Mã rỗng hoặc tùy chọn cho kiểu khác `option` trả `input.invalid`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn create_definition(
     vault: &Vault,
     scope_id: Uuid,
@@ -120,7 +125,7 @@ pub fn create_definition(
         return Err(invalid("options"));
     }
     vault.write(DbFile::Workspace, |tx| {
-        require_scope(tx, scope_id)?;
+        require_wiki_enabled(tx, scope_id)?;
         if !insert_definition(tx, scope_id, definition, false, now)? {
             return Err(AppError::new("conflict.state").with_detail("Field code is already in use"));
         }
@@ -207,6 +212,7 @@ pub fn list_definitions(
 }
 
 /// Đổi tên hiển thị, giữ nguyên mã và giá trị. Mã thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn rename_definition(
     vault: &Vault,
     scope_id: Uuid,
@@ -214,6 +220,7 @@ pub fn rename_definition(
     name: &str,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
         require_changed(tx.execute(
             "UPDATE wiki_attribute_defs SET name = ?3 WHERE scope_id = ?1 AND attribute_code = ?2",
             params![scope_id.as_bytes(), code, name],
@@ -222,6 +229,7 @@ pub fn rename_definition(
 }
 
 /// Ẩn hoặc hiện định nghĩa, giữ nguyên giá trị và tùy chọn. Mã thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn set_definition_hidden(
     vault: &Vault,
     scope_id: Uuid,
@@ -229,6 +237,7 @@ pub fn set_definition_hidden(
     hidden: bool,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
         require_changed(tx.execute(
             "UPDATE wiki_attribute_defs SET hidden = ?3 WHERE scope_id = ?1 AND attribute_code = ?2",
             params![scope_id.as_bytes(), code, hidden],
@@ -238,6 +247,7 @@ pub fn set_definition_hidden(
 
 /// Đổi kiểu khi trường chưa có giá trị trong phạm vi. Nếu đã dùng, trả `conflict.state`;
 /// thiếu định nghĩa trả `notfound.object`. Giữ nguyên tùy chọn lưu sẵn.
+/// Khi Wiki tắt trả `module.off`.
 pub fn change_definition_kind(
     vault: &Vault,
     scope_id: Uuid,
@@ -245,6 +255,7 @@ pub fn change_definition_kind(
     kind: ValueKind,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
         if read_definition(tx, scope_id, code)?.kind == kind {
             return Ok(());
         }
@@ -267,6 +278,7 @@ pub fn change_definition_kind(
 }
 
 /// Thêm tùy chọn. Định nghĩa thiếu trả `notfound.object`, kiểu khác `option` hoặc ẩn trả `input.invalid`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn add_option(
     vault: &Vault,
     scope_id: Uuid,
@@ -275,6 +287,7 @@ pub fn add_option(
     sort: i64,
 ) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
         let definition = read_definition(tx, scope_id, code)?;
         if definition.kind != ValueKind::Option || definition.hidden {
             return Err(invalid("attribute_code"));
@@ -300,8 +313,10 @@ fn insert_option(
 }
 
 /// Đổi tên tùy chọn theo ID, giữ nguyên mọi giá trị dùng ID. ID thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn rename_option(vault: &Vault, id: Uuid, name: &str) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, option_scope(tx, id)?)?;
         require_changed(tx.execute(
             "UPDATE wiki_attribute_options SET name = ?2 WHERE option_id = ?1",
             params![id.as_bytes(), name],
@@ -310,13 +325,25 @@ pub fn rename_option(vault: &Vault, id: Uuid, name: &str) -> Result<(), AppError
 }
 
 /// Ẩn hoặc hiện tùy chọn, giữ nguyên liên kết. ID thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
 pub fn set_option_hidden(vault: &Vault, id: Uuid, hidden: bool) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, option_scope(tx, id)?)?;
         require_changed(tx.execute(
             "UPDATE wiki_attribute_options SET hidden = ?2 WHERE option_id = ?1",
             params![id.as_bytes(), hidden],
         )?)
     })
+}
+
+fn option_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+    conn.query_row(
+        "SELECT scope_id FROM wiki_attribute_options WHERE option_id = ?1",
+        [id.as_bytes()],
+        |row| row.get(0).map(Uuid::from_bytes),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
 }
 
 /// Danh sách chọn mới của một trường. Bỏ tùy chọn ẩn và trả rỗng khi trường ẩn hoặc khác kiểu.

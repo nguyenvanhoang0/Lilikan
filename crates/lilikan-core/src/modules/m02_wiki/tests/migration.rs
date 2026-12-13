@@ -9,8 +9,14 @@ use crate::modules::m02_wiki::{
     value::{AttributeValue, get_attribute},
 };
 
-use super::{HANH, SAMPLE, STORY, TestDirectory};
-use crate::foundation::n1_vault::storage::{DbFile, Vault};
+use super::{HANH, SAMPLE, STORY, TestDirectory, set_wiki_level};
+use crate::{
+    common::id::StoryId,
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n6_framework::configuration::{ModuleLevel, ScopeTarget},
+    },
+};
 
 fn wiki_sequence(conn: &Connection) -> i64 {
     conn.query_row(
@@ -138,6 +144,11 @@ fn upgrades_0001_without_rewriting_existing_wiki_data() {
         AttributeValue::Text("nhân vật chính".into())
     );
 
+    set_wiki_level(
+        &vault,
+        ScopeTarget::Story(StoryId(STORY)),
+        ModuleLevel::Basic,
+    );
     rename_definition(&vault, STORY, "role", "Vai chính").unwrap();
     set_definition_hidden(&vault, STORY, "role", true).unwrap();
     initialize_scope(&vault, STORY, 3).unwrap();
@@ -173,8 +184,8 @@ fn fresh_schema_matches_upgraded_schema() {
 }
 
 #[test]
-fn older_reader_rejects_next_wiki_migration_before_writing() {
-    // Nghiệm thu P-M02 ca 17: hồi quy, xanh trên mã cũ. Dòng kế tiếp ngoài sổ nhúng của bản đọc.
+fn rejects_unknown_wiki_migration_before_writing() {
+    // Hồi quy bộ kiểm sổ khi có dòng lạ. Ca 17 cần kho 0002 thật và danh mục của bản 0001.
     let directory = TestDirectory::new();
     drop(directory.open());
     let conn = directory.workspace();

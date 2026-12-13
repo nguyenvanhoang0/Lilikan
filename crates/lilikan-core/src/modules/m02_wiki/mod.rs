@@ -1,9 +1,17 @@
 //! M2 · Wiki. Định nghĩa theo phạm vi, giá trị nền và mục riêng của hồ sơ.
 
+use std::collections::BTreeMap;
+
 use rusqlite::{Connection, OptionalExtension};
 use uuid::Uuid;
 
-use crate::common::error::{AppError, FieldError};
+use crate::{
+    common::{
+        error::{AppError, FieldError},
+        id::{LibraryId, StoryId},
+    },
+    foundation::n6_framework::configuration::{Effective, ScopeTarget, read_scope_features},
+};
 
 pub mod catalog;
 pub mod definition;
@@ -14,6 +22,7 @@ pub mod value;
 mod tests;
 
 const PROFILE_KIND: &str = "wiki_profile";
+const WIKI_FEATURE: &str = "wiki.prof";
 
 fn invalid(field: &str) -> AppError {
     let mut error = AppError::new("input.invalid");
@@ -44,4 +53,36 @@ fn profile_scope(conn: &Connection, profile_id: Uuid) -> Result<Uuid, AppError> 
     scope
         .map(Uuid::from_bytes)
         .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile scope not found"))
+}
+
+fn available_wiki_features(
+    conn: &Connection,
+    scope_id: Uuid,
+) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
+    let kind: String = conn
+        .query_row(
+            "SELECT scope_kind FROM scopes WHERE scope_id = ?1",
+            [scope_id.as_bytes()],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki scope not found"))?;
+    let target = if kind == "library" {
+        ScopeTarget::Library(LibraryId(scope_id))
+    } else {
+        ScopeTarget::Story(StoryId(scope_id))
+    };
+    let features = read_scope_features(conn, target)?;
+    if !features
+        .get(WIKI_FEATURE)
+        .is_some_and(|status| status.value)
+    {
+        return Err(AppError::new("module.off").with_detail(WIKI_FEATURE));
+    }
+    Ok(features)
+}
+
+// Ca dùng ghi của tác giả phải kiểm trong giao dịch để dùng cùng trạng thái N6 với lượt ghi.
+fn require_wiki_enabled(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
+    available_wiki_features(conn, scope_id).map(drop)
 }

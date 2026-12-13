@@ -237,3 +237,31 @@ fn hides_and_restores_definition_without_deletion() {
     }
     assert_eq!(stored_values(&directory), before);
 }
+
+#[test]
+fn value_kind_codes_round_trip_the_owning_catalog() {
+    // Nên sửa vòng 1: mã ghi và mã đọc cùng khớp danh mục, kể cả khi danh mục đổi.
+    let catalog: toml::Table = toml::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
+    )))
+    .unwrap();
+    let codes: HashSet<_> = catalog["m02"]["attribute"]["value_kind"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry.as_str().unwrap())
+        .collect();
+    assert_eq!(codes.len(), ValueKind::ALL.len());
+    assert_eq!(
+        codes,
+        ValueKind::ALL.map(ValueKind::code).into_iter().collect()
+    );
+    for kind in ValueKind::ALL {
+        assert_eq!(ValueKind::parse(kind.code()).unwrap(), kind);
+    }
+    assert_eq!(
+        ValueKind::parse("unknown").unwrap_err().code,
+        "db.integrity"
+    );
+}
