@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [Đặc tả 17 §7.2](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#72-định-dạng-gói-theo-lô), [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (đường chụp), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) (nghiệm thu ảnh thay phiên bản) và các bên dùng bộ chụp P-A16/P-A18.
 - **Bản sửa của** Không có.
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); **Mở khóa** nghiệm thu ảnh đã thay phiên bản của P-A17
 
 ## Mục lục đọc
