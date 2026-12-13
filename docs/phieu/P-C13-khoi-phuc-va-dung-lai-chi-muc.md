@@ -73,7 +73,7 @@ Không migration. Ghi `index.sqlite3` qua tệp tạm; ghi `op_jobs`.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Dựng lại ở tệp tạm, công bố theo thế hệ (ca 1–4)
 - [ ] Việc nền: hủy, chạy lại, một lượt (ca 5, 11)
 - [ ] Bắt kịp, ẩn nguồn, lỗi hệ tệp (ca 6–9, 12)
@@ -90,4 +90,13 @@ Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới 
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các phần làm việc của P-C13 để lập kế hoạch, Bàn giao P-C11/P-A21 và các quyết định liên quan trên PR để xác định phần đã chốt. Đối chiếu danh mục, tham số, dòng lệnh và mã lỗi để kiểm giới hạn. Đọc `SO_HUU.toml`, các đoạn liên quan đến vòng đời Index, bộ chiếu, runner, truy vấn và điểm tiêm lỗi để xác định đường tái hiện. Đọc metadata P-A17, khung Bàn giao và mẫu PR để ghi điểm nối và nộp đúng mẫu.
+- **Đã xong** Nhận phiếu ở `f81aeb1` và lập kế hoạch cho 12 ca. Kế hoạch ở bình luận PR nháp.
+- **Kiểm** Gate `bat-dau` đạt trên `a79f999`. Ca đỏ và bộ kiểm triển khai chờ phiên viết mã.
+- **Còn mở** Chờ **Xác nhận kế hoạch** trước khi viết ca đỏ. P-A17 còn `cho`. P-B24 nối lệnh sau khi lõi có API.
+- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
+
+**Câu hỏi cho chủ dự án**
+
+- `Vault::open` mở Index trước N5 và giữ kết nối ghi cả lượt mở. TL chốt điểm nối N1 để nhận diện tệp hỏng trong miền, thay tệp cùng WAL an toàn và mở lại kết nối trên Windows. `run_job` đang chạy callback trong giao dịch ghi Workspace, cần chốt cách ghi tiến độ ngắn giữa các lô dựng ở ngoài hàng ghi.
+- P-A17 còn `cho`. Cần chốt bên gọi N5 sau phục hồi cho ca 10. Cần xác nhận ngân sách khóa của P-A23 có áp dụng khi công bố Index hay không. `SQLITE_FULL` giữ mã `db.disk_full` theo danh mục.
