@@ -1,6 +1,6 @@
 # P-C12 · Tìm có dấu và không dấu đúng Unicode
 
-- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), P-T03, P-D05 (đã xong); **Mở khóa** P-C15, P-D04, P-B27
 
 ## Mục lục đọc
@@ -52,7 +52,9 @@ Truy vấn tìm theo đúng các ca Unicode của đặc tả N3: chữ Việt N
 
 ## Hợp đồng
 
-Không đổi: lệnh `search_query`, `search_status` đã có; `[tim] phien_ban_bo_phan_tich`: nếu đổi quy tắc chỉ mục (ví dụ thêm chuẩn hóa) thì tăng phiên bản này theo quy tắc đã ghi; việc tăng cần PR TL sửa `tham_so_mac_dinh.toml` trước, không tự sửa. **Cần chốt trước `san_sang`:** người làm xác định ở bước kế hoạch xem có phải tăng `analyzer_version` không; nếu có thì xin PR TL.
+Không đổi: lệnh `search_query`, `search_status` đã có; `[tim] phien_ban_bo_phan_tich`: nếu đổi quy tắc chỉ mục (ví dụ thêm chuẩn hóa) thì tăng phiên bản này theo quy tắc đã ghi; việc tăng cần PR TL sửa `tham_so_mac_dinh.toml` trước, không tự sửa. **Quyết định TL (13/12):** mở kế hoạch với `analyzer_version = 1`. Bộ phân tích v1 đã ghi NFC cho cột có dấu, bỏ dấu theo bộ mẫu v1 cho cột không dấu và dùng tokenizer hiện hành. Giữ v1 khi chỉ đổi truy vấn, chọn kết quả hoặc lấy đoạn trích và offset từ văn bản gốc mà các dòng đã lập chỉ mục vẫn dùng được. Ví dụ trong miền: đoạn lưu `ấ` dạng NFD (ba đơn vị UTF-16) đang có khóa NFC `ấ`. Lấy lại đoạn trích NFD và offset trên ba đơn vị của nguồn vẫn dùng thế hệ chỉ mục v1.
+
+Trong kế hoạch, đối chiếu ca 1–10 với đầu ra lập chỉ mục của v1. Nếu một ca cần đổi văn bản ghi vào hai cột FTS, quy tắc tokenizer hoặc cách chia đoạn được ghi vào chỉ mục, nêu ca đó và xin PR TL trước khi sửa phần ghi. Ví dụ: tách một dòng FTS v1 thành hai dòng theo ranh giới đoạn sẽ đổi kết quả truy vấn cụm trên chỉ mục cũ. PR TL chốt phạm vi và giá trị mới trước, người làm kiểm đường dựng lại từ chỉ mục v1 bằng cơ chế P-C13. Dữ liệu dẫn xuất từ bản phát triển cũ áp dụng MHT-02.
 
 ## Dữ liệu
 
