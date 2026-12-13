@@ -19,6 +19,8 @@ Cách dùng: TL cập nhật tệp này trong cùng PR với mọi thay đổi t
 - **11/12 14:40:** CI `main` đỏ lại sau khi P-B30 gộp: ca `3 and 5` mới đỏ hai lần trên Ubuntu (`Condition not met after 200 turns`), ba ca Rust chập chờn trên Windows. Chủ dự án đồng ý mở [P-B32](../phieu/P-B32-on-dinh-ca-3-and-5-lan-hai.md) (bằng chứng trước, sửa sau; ca lặp 30 lần), [P-B33](../phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (ca `b16_native_close_…saturated`), [P-C16](../phieu/P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) (các ca tiến trình con của C10); ghi chú vào P-B30 (giữ `xong`). Bổ sung khung tạm: dựng cấu trúc giống bản sao thiết kế nhất có thể ([phien-code.md](../quy-trinh/phien-code.md) §1).
 - **11/12 16:40:** chủ dự án quyết định PR TL, tài liệu và quy trình gộp không cần chờ CI xanh; ghi ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §8 ("Gộp PR TL, tài liệu và quy trình"). PR có mã vẫn cần CI 5/5 và duyệt Đạt. Gộp #142 (P-B32, f64c0e4).
 - **11/12 17:00:** duyệt vòng 4 của #127 (P-B17): lỗi Chặn mới (lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính) hạ xuống Nên sửa, ngoài miền tạm thời; tách [P-B34](../phieu/P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (Hạng Cơ chế, mốc cửa sổ chính có thể dùng). P-B17 đóng, mở khóa P-B21 và P-B22 (P-B22 còn một dòng Cần chốt). Gộp #140 (P-B31, 27a3d61) và PR TL #144 (30ca19a).
+- **12/12:** chốt dữ liệu Wiki linh hoạt (#170: thêm [P-M02](../phieu/P-M02-tu-dien-truong-va-muc-con-wiki.md), P-M03, P-M12; đóng P-T04). Gộp PR nháp đợt 2 (#160, #161). Gộp mã P-A15 (#171), P-A21 (#155), P-C11 (#164), P-D03 (#165), P-B21 (#166), P-B22 (#167). Thêm P-A22, P-A23, P-B36.
+- **13/12:** gộp P-A22 (#183), P-A23 (#182), P-B36 (#191). Ca `b33_native_close_latency` thành ca nhiễu đã biết (#186, kết luận P-B35). Chế độ khung tạm áp dụng cho mọi phiếu UI/UX (#188). Chốt phạm vi P-C13 (#190) và P-A17 (#196).
 - **Đợt 2 (bước 5–6, tới ứng viên beta)**: kế hoạch chốt 09/12, chia bốn chặng; phiếu chưa viết ghi "dự kiến" (mã có thể đổi khi viết). Hạ tầng thử P-A14, P-B19 đã xong. Tài khoản Claude (mở được canvas) có hạn mức, nên mỗi chặng chỉ 1–2 phiếu UI/UX; phiếu UI/UX chỉ làm phần hình, nối dây và duyệt mã do tài khoản khác ([phieu-viec.md](../quy-trinh/phieu-viec.md), Phiếu UI/UX).
 
 | Chặng | Tài khoản khác (Cơ chế, lõi, adapter, mẫu) | Tài khoản Claude (UI/UX, phần hình) |
@@ -35,14 +37,36 @@ P-B16, P-B17 là phiếu Cơ chế, không phải UI/UX: chữ hộp thoại TL 
 - **Việc làm trước đợt 2** ([Nhóm ca biên](Lilikan-Nhom-ca-bien-2026-12-08.md)): bất biến, bảng ca, dòng MHT và hạ tầng thử cho N1 (sao lưu, chỉ mục), N3, N4, N7, N8, N9, N13. Chốt trước: OneDrive và đĩa đầy trong hay ngoài miền (đặc tả 15 §4 bước 3 đòi giữ trạng thái khi đầy ổ, MHT chưa có dòng); TCVN3, VNI-Windows có nhập ở v0 không; WebView2 thiếu thì báo hay tự cài.
 - Kế hoạch các đợt sau: đợt 3 gồm 7A–7F, đợt 4 gồm 8A–8C và 9, đợt 5 gồm bước 10 và phát hành ([15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §4).
 
+## Tiến độ lúc 13/12 16:30
+
+`main` ở `3590dc3`, CI xanh, 67/81 phiếu xong. Số liệu dưới là ảnh chụp; xem lại PR trước khi làm.
+
+| PR | Phiếu | Đang ở | Bước kế |
+|---|---|---|---|
+| #169 | P-A19 | Đạt vòng 3/3 | Chủ dự án cho gộp |
+| #199 | TL cho P-M02, P-M03 | CI 5/5 | Chủ dự án cho gộp; #175 đang chặn vì PR này chưa gộp |
+| #198 | TL cho P-A16 | CI 5/5 | Chủ dự án cho gộp |
+| #197 | TL cho P-A17, thêm P-A24 | CI 5/5 | Chủ dự án cho gộp; #195 làm theo phạm vi này |
+| #194 | P-A16 | Vòng 2/3: Cần sửa, 2 Chặn | Người làm sửa |
+| #189 | P-C13 | Vòng 2/3: Cần sửa, 1 Chặn | Người làm sửa |
+| #175 | P-M03 | Vòng 2/3: Cần sửa, 1 Chặn (phạm vi) | Gộp #199 rồi duyệt lại |
+| #174 | P-M02 | Đã sửa 2 Chặn của vòng 1/4 | Duyệt vòng 2; xem lại job Lõi Rust (windows) đỏ |
+| #195 (nháp) | P-A17 | Đang làm | Lõi Rust (windows) đỏ ở bộ thử dựng lại kho `rebuild::tests::restore`; người làm sửa |
+| #159 | P-B35 | `cho_duyet`, CI 5/5 | Duyệt |
+
+- **Ca mới cần theo dõi:** trên #174 (`133d1d1`), hai ca `b17_second_launch_does_not_cancel_the_acknowledged_close` và `b17_startup_overlap_forwards_once_or_exits_at_the_deadline` đỏ trên Windows, cùng `b33_native_close_latency`. PR không sửa `src-tauri`, nên nghi chập chờn (chưa chạy lại để xác nhận, chưa có phiếu).
+- **Mốc đợt 2** ([đề xuất](Lilikan-Ke-hoach-chia-lai-11-12.md#mốc-đợt-2-đề-xuất-chờ-chủ-dự-án-xác-nhận)): nấc 1 (16/12) đã gộp đủ P-B17, P-B20, P-B23, P-B30, P-A15, P-C11; phiếu 2b, 2c còn P-C12 (`cho`, Cần chốt), P-A18 và P-B24 (`cho`, chờ phụ thuộc). Nấc 2 (19/12): P-D03 xong; P-A19 chờ gộp; P-A16, P-C13, P-A17 đang duyệt hoặc đang làm; **P-C12 chưa bắt đầu**.
+- **Phiếu nhận được ngay, chưa có PR:** P-M13.
+- **Trang quản lý phiếu:** chưa đối chiếu trong lượt cập nhật này.
+
 ## Quyết định đang chờ chủ dự án
 
-| Phiếu | Cần chốt |
+| Việc | Cần chốt hoặc làm |
 |---|---|
-| P-B20 | Canvas A0 đổi 09/12 ([ghi chép](../thiet-ke/README.md#0912--thư-viện-và-trang-truyện-a0)): thanh tiến độ Quyển ở v0; nơi nhớ kiểu xem Cột / Lưới; thẻ "Một mạch" hay giữ mục Ngoài Quyển; ngoại lệ cho quy tắc dropdown với hàng tab điều hướng |
-| P-B22 | Màn Chưa mở kho theo A19: đã chốt 11/12 chiều, "kho lần trước" đọc từ sổ đăng ký kho (không thêm mã N6); đích của 4b, 4c là kho của lượt mở vừa lỗi (sửa 12/12 theo duyệt #154). Nút "Chỉ chỗ mới…" chờ bước 5. Lệnh đọc `vault_last_get` làm ngay trong phiếu (thay C14); chỉ còn chờ nhận phiếu |
-
-Sau khi chốt: TL điền Bất biến, Bảng ca (phiếu Cơ chế), bỏ dòng Cần chốt, chuyển `san_sang`. Mỗi quyết định ghi kèm ví dụ số.
+| Gộp #197, #198, #199, #169 | Cho gộp; ba PR TL gộp thử từng đôi không xung đột |
+| P-B36 (đã gộp) | Khi kho A đã có điểm Viết tiếp, mở kho khác B thì vào Studio như P-B22 hay luôn về Thư viện? Mã đang giữ cách của P-B22 |
+| Người kiểm Windows | P-B16, P-B17, dấu chồng của P-B31, WebView2 và Narrator của P-B21, Explorer của P-B22 |
+| Nợ hình | Sáu PR khung tạm chưa duyệt ([sổ nợ hình](Lilikan-No-hinh.md)) |
 
 ## Quy trình đã đổi trong đợt đầu, cần nhớ khi điều phối
 
