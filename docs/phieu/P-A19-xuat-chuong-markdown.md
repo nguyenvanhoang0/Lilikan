@@ -38,7 +38,7 @@ Cây nội dung của editor hiện chỉ có `paragraph`, `heading` (cấp 2, 3
 | Chữ Unicode | giữ nguyên byte đã lưu (không đổi NFC, NFD; theo quyết định P-T03 dán giữ nguyên byte) | `ấ` NFD vẫn NFD |
 | Tệp | UTF-8 không BOM, xuống dòng `\n`, kết thúc bằng đúng một `\n` | |
 
-Ảnh, bảng, liên kết, gạch chân: **ngoài miền** vì editor v0 chưa có nút đó; khi editor thêm, phiếu của nút đó thêm hàng vào bảng này. Tab và dấu cách ở biên dòng dùng `&#9;` và `&#32;` để bộ đọc CommonMark giữ đúng ký tự. Dấu `*` hay `_` trong chữ được thoát bằng `\`. Dấu nhấn sát biên dùng chú thích rỗng khi cần để CommonMark giữ đúng chữ và định dạng. Các ngắt biểu diễn bằng `<br>` cần trình đọc cho phép HTML nội tuyến. [Quyết định sau duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/169#issuecomment-7644395670)
+Ảnh, bảng, liên kết, gạch chân: **ngoài miền** vì editor v0 chưa có nút đó; khi editor thêm, phiếu của nút đó thêm hàng vào bảng này. Tab và dấu cách ở biên dòng dùng `&#9;` và `&#32;` để bộ đọc CommonMark giữ đúng ký tự. Dấu `*` hay `_` trong chữ được thoát bằng `\`. Dấu nhấn sát biên dùng chú thích rỗng khi một trong hai quy tắc phân loại ký tự yêu cầu. CommonMark 0.31.2 tính cả nhóm dấu câu và ký hiệu Unicode. Bộ đọc Python ghim dùng quy tắc phân loại cũ. [Quyết định sau duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/169#issuecomment-7663854739) Các ngắt biểu diễn bằng `<br>` cần trình đọc cho phép HTML nội tuyến. [Quyết định sau duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/169#issuecomment-7644395670)
 
 ## Bất biến
 
@@ -100,7 +100,7 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở thư mục đích do
 
 - [x] 16 ca của Bảng ca đều có bộ thử; đáp án do tập lệnh Python độc lập tính
 - [x] Xuất Truyện mẫu ba Chương khớp từng byte với đáp án
-- [x] Bộ đọc CommonMark trong bộ thử Python xác nhận chữ gốc ở ca 6, cấu trúc ngắt dòng, dấu nhấn sát NFD và khoảng trắng ở biên
+- [x] Bộ đọc CommonMark trong bộ thử Python xác nhận chữ gốc ở ca 6, cấu trúc ngắt dòng, dấu nhấn sát NFD và khoảng trắng ở biên. Ca dấu nhấn sát emoji ZWJ được đọc bằng cả Python CommonMark và Pandoc
 - [ ] **Người kiểm:** mở một tệp xuất trên Windows bằng Notepad và một trình đọc Markdown, chữ Việt không vỡ dấu (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem CI trên PR)
 
@@ -110,12 +110,12 @@ Lệnh Tauri và hộp chọn thư mục (P-B24); nhập Markdown và ca "xuất
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 6/6 mục phiếu. Đọc thêm các mục Cách biểu diễn, Phạm vi và Bàn giao của P-A19, mục Miền hỗ trợ của P-A18/P-B24, ED-02 và 17 §7.2/§7.5 để đối chiếu các quyết định của chủ dự án.
-- **Đã xong** `753c615` giữ ngắt dòng trong đúng khối, dấu nhấn sát NFD và khoảng trắng khi đọc lại. Tên bị cắt chỉ còn dấu chấm dùng phần đọc được hoặc tên dự phòng trong ngân sách UTF-16. Các nhóm thử Rust đặt theo phần chịu trách nhiệm.
-- **Kiểm** `cargo test -p lilikan-core review_ --lib` đỏ ở cả 4 ca xuất trước khi sửa. Sau sửa, 25 ca xuất và bộ đọc CommonMark qua `tests/expected.py --test` đạt. Bộ kiểm AGENTS.md đạt tại máy. Ca mở Notepad và trình đọc Markdown trên Windows chờ người kiểm.
-- **Tự kiểm §4** Đã rà báo cáo mới nhất và quyết định của chủ dự án. Ca đỏ đi qua lưu, chốt việc và xuất thật. Sửa tại quy tắc biểu diễn và giới hạn tên. Các hành vi đã chốt có ca kiểm, gồm trường hợp kề biên.
-- **Còn mở** Lõi cần từ chối đích OneDrive/Dropbox đã nhận diện trước khi P-B24 nối adapter (MHT-09, 17 §7.5). Đưa việc dùng chung truy vấn N2 và nối bước CommonMark vào CI vào đợt dọn TL. Ca xuất rồi nhập lại thuộc phiếu nhập tệp riêng.
-- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- **Đã đọc** 6/6 mục bước + 6/6 mục phiếu. Đọc thêm Cách biểu diễn và Bàn giao của P-A19, CommonMark 0.31.2 §2.1 để đối chiếu quyết định về phân loại ký hiệu.
+- **Đã xong** `ba82d05` giữ đúng chữ và nút nghiêng ở cả bốn biên emoji ZWJ qua hai bộ đọc. Dấu phân cách theo hợp hai quy tắc mở/đóng. Các ca NFD hai chiều, ngắt dòng, khoảng trắng và tên tệp tiếp tục được kiểm.
+- **Kiểm** `cargo test -p lilikan-core review_preserves_emoji_next_to_emphasis --lib` đỏ trước khi sửa. Pandoc đọc tệp xuất thật và hiện dấu sao ở hai biên emoji. Sau sửa, `tests/expected.py --test` đạt 26 ca xuất, đọc đúng bằng Python `commonmark==0.9.1` và Pandoc 3.1.11.1. Các lệnh AGENTS.md đạt tại máy.
+- **Tự kiểm §4** Đã rà báo cáo mới nhất và quyết định của chủ dự án. Ca đỏ qua lưu, chốt việc, xuất và đọc lại. Sửa ở quy tắc tách biên cho hai bộ đọc. Ca mới phủ biên mở, biên đóng và khoảng trắng kề.
+- **Còn mở** Ca mở Notepad và trình đọc Markdown trên Windows chờ người kiểm. Lõi cần từ chối đích OneDrive/Dropbox đã nhận diện trước P-B24 (MHT-09, 17 §7.5). Đợt dọn TL theo dõi truy vấn N2 và việc nối bước CommonMark vào CI. Ca xuất rồi nhập lại thuộc phiếu nhập tệp riêng.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
 
 **Câu hỏi cho chủ dự án**
 
