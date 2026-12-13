@@ -89,7 +89,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2, chờ xác nhận trên PR nháp)
 - [ ] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
 - [ ] Chỉ chỗ mới và id_mismatch (ca 8, 9)
 - [ ] Dựng lại thư mục kho (ca 10, 11)
@@ -109,4 +109,14 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 12/12 mục bước + 7/7 mục phiếu, thêm 1/1 mục Rust. Tra đáp án vòng lặp D03 và manifest mẫu để chọn dữ kiện kiểm. Đọc khung Bàn giao và Phiếu Cơ chế trong `phieu-viec.md`, mẫu PR, các dòng sở hữu N1 và adapter, các mục lệnh, lỗi và tham số gói liên quan. Đối chiếu các hàm mở kho, đọc và chụp gói, việc nền, con trỏ N5 và tiêm lỗi để xác định ca đỏ trên mã hiện tại.
+- Đã xong · Nhận phiếu ở `eb54625` và soạn kế hoạch cho 8 bất biến, 14 ca.
+- Kiểm · Cổng `bat-dau` đạt trên `main`. Kiểm diff và trạng thái phiếu đạt. Bộ thử và bộ kiểm đầy đủ thuộc phiên viết mã.
+- Còn mở · Chờ xác nhận kế hoạch, rồi làm ca đỏ và triển khai theo Tiến độ. P-B24 nối đăng ký ở adapter. P-C13 gọi lập lại chỉ mục sau đăng ký.
+- Tiêu hao · 1 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Ca 6 yêu cầu `vault.format_newer` cho gói mới hơn. Mục Miền hỗ trợ và bộ đọc P-A15 dẫn tới `io.unreadable`. Đề xuất giữ mã của ca 6 cho gói mới hơn, dùng `io.unreadable` cho gói cũ.
+- Gói Truyện D03 không có `vault_id`. Đề xuất chọn ID một lần và tra bền kết quả theo `job_id` qua hợp đồng đăng ký mà P-B24 nối. Ai sở hữu biên nhận ở đường tạo khi chưa có kho đích?
+- Phạm vi ghi thư mục `rebuild/`. Xin xác nhận thêm đúng khai báo mô-đun ở `n1_vault/mod.rs` để công khai hàm lõi.
