@@ -1,6 +1,6 @@
 # P-B22 · Màn Chưa mở kho theo canvas A19
 
-- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) (câu `vault.locked` mới) · **Mở khóa** [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) (phần 4c còn lại)
 
 ## Mục lục đọc
@@ -66,20 +66,20 @@ Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn (`vault
 
 ## Tiến độ
 
-- [ ] Lệnh `vault_last_get`, `Registry::peek`, đăng ký IPC, nối cầu và bộ thử Rust (sổ trống, hai mục, mục lớn nhất mất thư mục, đích lượt lỗi khác kho lần trước)
-- [ ] 4a, 4b, 4c
-- [ ] Ca Playwright đo vị trí và kích thước 4a, 4b, 4c; ảnh chụp đính vào PR (khung tạm)
-- [ ] Ghi Bàn giao
+- [x] Lệnh `vault_last_get`, `Registry::peek`, đăng ký IPC, nối cầu và bộ thử Rust (sổ trống, hai mục, mục lớn nhất mất thư mục, đích lượt lỗi khác kho lần trước)
+- [x] 4a, 4b, 4c
+- [x] Ca Playwright đo vị trí và kích thước 4a, 4b, 4c; ảnh chụp đính vào PR (khung tạm)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca Rust: `last_opened` là mục `open_seq` lớn nhất; sổ trống trả hai phần none; không đổi `open_seq`; không chạy phục hồi và không ghi sổ (so sánh `vaults.json` và thư mục `vaults.staging` trước và sau, kể cả khi sổ có mục `pending`)
-- [ ] Ca Rust: sổ có A (5) và B (7); B mất thư mục, hộp chọn trả A, A bị khóa → `last_attempt` là A với `folder_exists = true`, `last_opened` là B với `folder_exists = false`; sau đó một lượt mở thành công vẫn để `last_attempt` là đích của lượt đó (không xóa)
-- [ ] Ca Rust: 4a bấm Mở lại B, thư mục B đã đổi tên → `vault_open` trả `opened` với `folder_exists = false`, `last_attempt` là B với `folder_exists = false`; 4c dùng nó cho liên kết mở thư mục cha
-- [ ] Ca Rust: thư mục của mục lớn nhất bị gỡ sau lần mở cuối → `folder_exists = false` (kiểm thật, không đọc từ sổ)
-- [ ] Ca qua Tauri: gọi `vault_last_get` bằng `invoke` đã đăng ký (không gọi hàm trực tiếp); sổ rỗng trả `{ last_opened: null, last_attempt: null }`
-- [ ] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt` (liên kết Mở thư mục cha; **Để sau, vẫn viết** chỉ dùng được khi bản làm việc đã mở; nút Mở kho khác… ở 4c thuộc P-B36, không kiểm ở đây)
-- [ ] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu
+- [x] Ca Rust: `last_opened` là mục `open_seq` lớn nhất; sổ trống trả hai phần none; không đổi `open_seq`; không chạy phục hồi và không ghi sổ (so sánh `vaults.json` và thư mục `vaults.staging` trước và sau, kể cả khi sổ có mục `pending`)
+- [x] Ca Rust: sổ có A (5) và B (7); B mất thư mục, hộp chọn trả A, A bị khóa → `last_attempt` là A với `folder_exists = true`, `last_opened` là B với `folder_exists = false`; sau đó một lượt mở thành công vẫn để `last_attempt` là đích của lượt đó (không xóa)
+- [x] Ca Rust: 4a bấm Mở lại B, thư mục B đã đổi tên → `vault_open` trả `opened` với `folder_exists = false`, `last_attempt` là B với `folder_exists = false`; 4c dùng nó cho liên kết mở thư mục cha
+- [x] Ca Rust: thư mục của mục lớn nhất bị gỡ sau lần mở cuối → `folder_exists = false` (kiểm thật, không đọc từ sổ)
+- [x] Ca qua Tauri: gọi `vault_last_get` bằng `invoke` đã đăng ký (không gọi hàm trực tiếp); sổ rỗng trả `{ last_opened: null, last_attempt: null }`
+- [x] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt` (liên kết Mở thư mục cha; **Để sau, vẫn viết** chỉ dùng được khi bản làm việc đã mở; nút Mở kho khác… ở 4c thuộc P-B36, không kiểm ở đây)
+- [x] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -88,4 +88,13 @@ Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_reli
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Đọc thêm `duyet-pr.md` §§1, 7 để đối chiếu CI và Dừng vá, cùng mục Đã chốt và Nghiệm thu từ PR TL #178 để giữ phạm vi khi giải quyết xung đột. Đã đọc báo cáo vòng 3 và các quyết định trên PR #167.
+- **Đã xong** Đã rebase và giữ luồng đọc sự cố P-B21 cùng quyền giữ lượt P-B22. Hai nút 4a dùng chung hộp chọn và `vault_open` của P-B11: mở kho tương ứng nếu thư mục đã đăng ký, còn lại đi qua luồng dựng hiện hành. Hủy hộp chọn 4b giữ đích và `op_id` của lượt lỗi. Phạm vi 4c theo PR #178: liên kết mở thư mục cha theo đích của lượt mở, nút viết tiếp chỉ bật khi đã có bản làm việc.
+- **Kiểm** Bộ kiểm cục bộ theo AGENTS.md và 202 ca Playwright đạt. Ca `vault-gate.spec.js -g 'attempted directory after opened'` đỏ khi nhấn viết tiếp hai lần trước khi IPC sự cố trả về: hai lần đọc điểm viết tiếp. Sau khi dùng cùng cổng giữ lượt, ca chỉ đọc một lần. Ca B1 kiểm chọn B và hủy rồi thử lại đúng A.
+- **Còn mở** P-B36 phụ trách nút **Mở kho khác…** ở 4c khi chưa có bản làm việc. Theo dõi P-B35 cho ca Windows `b33_native_close_latency`. Kiểm Explorer trên Windows thật và đối chiếu hình A19 `1796799738-66d6` theo lô. Ảnh ở `app/screenshots/P-B22/`.
+- **Tiêu hao** Không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất. Bốn phiên thực hiện kể cả lượt này.
+
+### Chỗ lệch bản sao
+
+- 4c dùng liên kết mở thư mục cha theo chốt TL. “Để sau, vẫn viết” là nút chính khi bản làm việc đã mở.
+- Cỡ chữ 16/13 px của bản sao dùng token 15/14 px. Nút phụ dùng kích cỡ và nền của Button chung. Màn lấp đầy chiều cao sau dải khung.

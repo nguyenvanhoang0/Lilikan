@@ -46,7 +46,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) | Chụp bộ tệp và hợp đồng bộ tệp | A | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1) | P-T01, P-T02 |
 | [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) | Sao lưu cuối phiên, tạo bù đầu phiên | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N4, N7) | P-A15, P-A21, P-A23, P-A22 |
 | [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) | Dựng lại SQLite trống và thư mục kho | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N8) | P-A15, P-D03, P-A21, P-A23 |
-| [P-A18](P-A18-nhap-goi-co-xem-truoc.md) | Nhập gói có xem trước, nhập lặp không nhân đôi | A | Đợt 2 (2c) | L | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A21, P-A23 |
+| [P-A18](P-A18-nhap-goi-co-xem-truoc.md) | Nhập gói có xem trước, nhập lặp không nhân đôi | A | Đợt 2 (2c) | L | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A21, P-A22, P-A23 |
 | [P-A19](P-A19-xuat-chuong-markdown.md) | Xuất Chương ra Markdown | A | Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) | S | Thường | — | P-T01, P-T03 |
 | [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
 | [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) | Mốc `commit_seq` bền của Workspace | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1) | P-A21 |
@@ -148,7 +148,7 @@ Tách 07/12: P-B05 thu về adapter Tauri và vòng tự lưu (PR #69); phần g
 
 Tách 08/12 (sau duyệt vòng 4 PR #93): R4-01 (mốc neo mở theo thứ tự nhận) sang P-B15; miền tạm thời ở MHT-04 và 17 §6.6 bất biến 10. Gộp P-B14 (#93); P-B15 gộp (#98), miền tạm thời của R4-01 hết hiệu lực.
 
-**Phiếu UI/UX (quyết định 08/12):** mọi phiếu có phần giao diện (màn hình, thành phần, token, chữ giao diện, tương tác) ghi dấu **UI/UX** ở dòng đầu, chỉ do tài khoản Claude mở được canvas gốc «Lilikan · Thiết kế UI/UX» nhận làm và duyệt, và lấy canvas làm chuẩn ([phien-code](../quy-trinh/phien-code.md) §1). Các phiếu UI đã xong (P-B02, P-B03, P-B06, P-B07, P-B10) chưa đối chiếu canvas; chủ dự án đang thiết kế lại một số phần trước khi mở phiếu khớp thiết kế.
+**Phiếu UI/UX (quyết định 08/12):** mọi phiếu có phần giao diện (màn hình, thành phần, token, chữ giao diện, tương tác) ghi dấu **UI/UX** ở dòng đầu, do tài khoản Claude mở được canvas gốc «Lilikan · Thiết kế UI/UX» nhận làm và duyệt, và lấy canvas làm chuẩn; trong chế độ khung tạm (11/12, đang hiệu lực) tài khoản nào cũng nhận ([phien-code](../quy-trinh/phien-code.md) §1). Các phiếu UI đã xong (P-B02, P-B03, P-B06, P-B07, P-B10) chưa đối chiếu canvas; chủ dự án đang thiết kế lại một số phần trước khi mở phiếu khớp thiết kế.
 
 Trạng thái 08/12 sáng: 37/38 phiếu `xong`, không còn PR mở; CI main 5/5 (`ae1bc52`). Đóng thêm từ 07/12 chiều: P-B11 (#80), P-B10 (#81), P-B13 (#87), P-B12 (#86). Luồng viết bước 4 (Thư viện → viết → tự lưu → đóng → Viết tiếp) chạy đủ trên main.
 Còn lại:
