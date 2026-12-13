@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::Value;
+use unicode_general_category::{GeneralCategory, get_general_category};
 
 use crate::common::error::AppError;
 
@@ -65,7 +66,7 @@ pub(super) fn to_markdown(title: &str, mut content: Value) -> Result<String, App
     for block in blocks {
         output.push_str("\n\n");
         match block {
-            Block::Paragraph { content } => append_inline(content, &mut output, false),
+            Block::Paragraph { content } => append_inline(&content, &mut output, false),
             Block::Heading { attrs, content } => {
                 match attrs.level {
                     2 => output.push_str("## "),
@@ -75,7 +76,7 @@ pub(super) fn to_markdown(title: &str, mut content: Value) -> Result<String, App
                             .with_detail("Unsupported Markdown heading level"));
                     }
                 }
-                append_inline(content, &mut output, true);
+                append_inline(&content, &mut output, true);
             }
             Block::SceneBreak => output.push_str("* * *"),
         }
@@ -85,41 +86,80 @@ pub(super) fn to_markdown(title: &str, mut content: Value) -> Result<String, App
     Ok(output)
 }
 
-fn append_inline(content: Vec<Inline>, output: &mut String, heading: bool) {
-    let mut line_start = true;
-    let mut previous_edge = None;
-    let mut content = content.into_iter().peekable();
-    while let Some(node) = content.next() {
-        match node {
-            Inline::HardBreak => {
+fn append_inline(content: &[Inline], output: &mut String, heading: bool) {
+    let mut lines = content
+        .split(|node| matches!(node, Inline::HardBreak))
+        .peekable();
+    while let Some(line) = lines.next() {
+        append_line(line, output, heading);
+        if let Some(next) = lines.peek() {
+            // Dấu xuống dòng Markdown chỉ có nghĩa giữa hai dòng có nội dung trong đoạn.
+            if heading || line.is_empty() || next.is_empty() {
+                output.push_str("<br>");
+            } else {
                 output.push_str("\\\n");
-                line_start = true;
-                previous_edge = None;
-            }
-            Inline::Text { mut text, marks } => {
-                let delimiter = mark_delimiter(&marks);
-                // Cùng dấu trên các nút kề tạo một cặp phân cách duy nhất.
-                while content.peek().is_some_and(|next| match next {
-                    Inline::Text { marks, .. } => mark_delimiter(marks) == delimiter,
-                    Inline::HardBreak => false,
-                }) {
-                    if let Some(Inline::Text { text: next, .. }) = content.next() {
-                        text.push_str(&next);
-                    }
-                }
-                let text = text.replace("\r\n", "\n").replace('\r', "\n");
-                let marked = !delimiter.is_empty();
-                if let (Some(previous), Some(first)) = (previous_edge, text.chars().next())
-                    && needs_mark_separator(previous, (first, marked))
-                {
-                    // CommonMark gộp sao kề nhau và dùng dấu câu để xét cạnh mở/đóng.
-                    // Chú thích rỗng tách cặp dấu mà không chèn chữ hay khoảng trắng.
-                    output.push_str("<!---->");
-                }
-                append_text(&text, delimiter, output, &mut line_start, heading);
-                previous_edge = text.chars().next_back().map(|last| (last, marked));
             }
         }
+    }
+    if !heading && matches!(content, [Inline::HardBreak]) {
+        // Một thẻ đứng riêng sẽ thành khối HTML thay vì một đoạn chứa ngắt dòng.
+        output.push_str("<!---->");
+    }
+}
+
+fn append_line(line: &[Inline], output: &mut String, heading: bool) {
+    let mut runs: Vec<(&str, String)> = Vec::new();
+    for node in line {
+        let Inline::Text { text, marks } = node else {
+            continue;
+        };
+        let delimiter = mark_delimiter(marks);
+        // Cùng dấu trên các nút kề tạo một cặp phân cách duy nhất.
+        if let Some((previous, joined)) = runs.last_mut()
+            && *previous == delimiter
+        {
+            joined.push_str(text);
+        } else {
+            runs.push((delimiter, text.clone()));
+        }
+    }
+
+    let last_text = runs
+        .iter()
+        .rposition(|(_, text)| !text.trim_matches([' ', '\t']).is_empty());
+    let mut line_start = true;
+    let mut previous_edge = None;
+    for (index, (delimiter, text)) in runs.into_iter().enumerate() {
+        let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        let marked = !delimiter.is_empty();
+        if let (Some(previous), Some(first)) = (previous_edge, text.chars().next())
+            && needs_mark_separator(previous, (first, marked))
+        {
+            // Chú thích rỗng tách dấu nhấn mà không chèn ký tự văn bản.
+            output.push_str("<!---->");
+        }
+        previous_edge = text.chars().next_back().map(|last| (last, marked));
+
+        // CommonMark coi thụt đầu dòng là cú pháp và có thể bỏ khoảng trắng ở biên.
+        let core = if line_start {
+            text.trim_start_matches([' ', '\t'])
+        } else {
+            &text
+        };
+        append_whitespace(&text[..text.len() - core.len()], output);
+        let body = if last_text.is_some_and(|last| index >= last) {
+            core.trim_end_matches([' ', '\t'])
+        } else {
+            core
+        };
+        append_text(body, delimiter, output, &mut line_start, heading);
+        append_whitespace(&core[body.len()..], output);
+    }
+}
+
+fn append_whitespace(text: &str, output: &mut String) {
+    for character in text.chars() {
+        output.push_str(if character == '\t' { "&#9;" } else { "&#32;" });
     }
 }
 
@@ -129,12 +169,27 @@ fn needs_mark_separator(previous: (char, bool), next: (char, bool)) -> bool {
     if last.is_whitespace() || first.is_whitespace() {
         return false;
     }
+    // Quy tắc cạnh mở/đóng của CommonMark dùng loại dấu câu. Dấu tổ hợp là chữ kề.
     match (was_marked, is_marked) {
         (true, true) => true,
-        (true, false) => !last.is_alphanumeric() && first.is_alphanumeric(),
-        (false, true) => last.is_alphanumeric() && !first.is_alphanumeric(),
+        (true, false) => commonmark_punctuation(last) && !commonmark_punctuation(first),
+        (false, true) => !commonmark_punctuation(last) && commonmark_punctuation(first),
         (false, false) => false,
     }
+}
+
+fn commonmark_punctuation(character: char) -> bool {
+    character.is_ascii_punctuation()
+        || matches!(
+            get_general_category(character),
+            GeneralCategory::ConnectorPunctuation
+                | GeneralCategory::DashPunctuation
+                | GeneralCategory::OpenPunctuation
+                | GeneralCategory::ClosePunctuation
+                | GeneralCategory::InitialPunctuation
+                | GeneralCategory::FinalPunctuation
+                | GeneralCategory::OtherPunctuation
+        )
 }
 
 fn mark_delimiter(marks: &[Mark]) -> &'static str {
@@ -214,4 +269,133 @@ fn starts_entity(rest: &str) -> bool {
     let body = rest[1..].strip_prefix('#').unwrap_or(&rest[1..]);
     let name_len = body.bytes().take_while(u8::is_ascii_alphanumeric).count();
     name_len > 0 && body.as_bytes().get(name_len) == Some(&b';')
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{fs, path::Path};
+
+    use serde_json::json;
+
+    use super::super::test_support::{doc, expected, paragraph, plain, scene, text, unicode};
+    use super::*;
+
+    fn escaped() -> Value {
+        doc(vec![
+            paragraph("one", vec![text("2*3 = 6_ #1 - a")]),
+            paragraph(
+                "two",
+                vec![
+                    text("# đầu"),
+                    json!({"type": "hardBreak"}),
+                    text("1. mục \\ [] <> ` 👩‍💻"),
+                ],
+            ),
+        ])
+    }
+
+    fn assert_markdown(case: &str, content: Value) {
+        let actual = to_markdown("Ra khơi", content).unwrap();
+        assert_eq!(actual.as_bytes(), expected(case).as_bytes());
+        if let Some(output) = std::env::var_os("LILIKAN_EXPORT_TEST_FIXTURES") {
+            fs::write(Path::new(&output).join(case), actual).unwrap();
+        }
+    }
+
+    // Nghiệm thu P-A19, ca 1: tiêu đề và đoạn, đúng một LF cuối.
+    #[test]
+    fn exports_plain_paragraph_as_utf8() {
+        assert_markdown("plain", plain());
+    }
+
+    // Nghiệm thu P-A19, ca 2: đậm, nghiêng và cả hai.
+    #[test]
+    fn exports_all_supported_marks() {
+        assert_markdown(
+            "marks",
+            doc(vec![paragraph(
+                "one",
+                vec![
+                    json!({"type": "text", "text": "Ren", "marks": [{"type": "bold"}]}),
+                    text(" trả "),
+                    json!({"type": "text", "text": "kiếm", "marks": [{"type": "italic"}]}),
+                    text(" "),
+                    json!({"type": "text", "text": "thành", "marks": [{"type": "italic"}, {"type": "bold"}]}),
+                ],
+            )]),
+        );
+    }
+
+    // Nghiệm thu P-A19, ca 2: các dấu sát nhau và sát dấu câu vẫn giữ đúng chữ.
+    #[test]
+    fn keeps_text_and_marks_at_inline_boundaries() {
+        assert_markdown(
+            "marks_adjacent",
+            doc(vec![
+                paragraph(
+                    "one",
+                    vec![
+                        text("A"),
+                        json!({"type": "text", "text": "B", "marks": [{"type": "italic"}]}),
+                        json!({"type": "text", "text": "C", "marks": [{"type": "bold"}, {"type": "italic"}]}),
+                        json!({"type": "text", "text": "D", "marks": [{"type": "bold"}]}),
+                    ],
+                ),
+                paragraph(
+                    "two",
+                    vec![
+                        text("x"),
+                        json!({"type": "text", "text": "(b)", "marks": [{"type": "bold"}]}),
+                        text("z"),
+                    ],
+                ),
+            ]),
+        );
+    }
+
+    // Nghiệm thu P-A19, ca 3: xuống dòng chủ ý ở trong đoạn.
+    #[test]
+    fn exports_hard_break_inside_paragraph() {
+        assert_markdown(
+            "break",
+            doc(vec![paragraph(
+                "one",
+                vec![
+                    text("dòng một"),
+                    json!({"type": "hardBreak"}),
+                    text("dòng hai"),
+                ],
+            )]),
+        );
+    }
+
+    // Nghiệm thu P-A19, ca 4: dấu phân cảnh cách đoạn bằng dòng trống.
+    #[test]
+    fn exports_scene_break() {
+        assert_markdown("scene", scene());
+    }
+
+    // Nghiệm thu P-A19, ca 5: đề mục hai cấp.
+    #[test]
+    fn exports_both_heading_levels() {
+        assert_markdown(
+            "heading",
+            doc(vec![
+                json!({"type": "heading", "attrs": {"id": "a", "level": 2}, "content": [text("Cảnh đầu")]}),
+                json!({"type": "heading", "attrs": {"id": "b", "level": 3}, "content": [text("Cảnh sau")]}),
+            ]),
+        );
+    }
+
+    // Nghiệm thu P-A19, ca 6: ký tự Markdown, đầu dòng và ký tự ngoài BMP.
+    #[test]
+    fn escapes_source_punctuation_for_commonmark() {
+        assert_markdown("escape", escaped());
+    }
+
+    // Nghiệm thu P-A19, ca 7: giữ nguyên byte Unicode.
+    #[test]
+    fn preserves_both_unicode_forms_in_one_file() {
+        assert_markdown("unicode", unicode());
+    }
 }

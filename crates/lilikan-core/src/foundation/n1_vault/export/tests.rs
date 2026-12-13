@@ -1,14 +1,13 @@
 use std::{
     fs,
     num::NonZeroUsize,
-    path::{Path, PathBuf},
+    path::Path,
     sync::atomic::{AtomicBool, Ordering},
 };
 
-use rusqlite::params;
 use serde_json::{Value, json};
 
-use super::*;
+use super::{test_support::*, *};
 use crate::{
     common::{breakpoint::with_breakpoints, id::OpId},
     foundation::{
@@ -17,317 +16,93 @@ use crate::{
             jobs::JobPhase,
             storage::DbFile,
         },
-        n2_library::{
-            LibChapterCreateReq, LibChapterCreateRes, LibChapterMoveReq, LibStoryCreateReq,
-            LibStoryGetReq, LibVolumeCreateReq, lib_chapter_create, lib_chapter_move,
-            lib_story_create, lib_story_get, lib_volume_create,
-        },
-        n3_editor::{DocTarget, EdDocSaveReq, Editor, SaveKind},
+        n2_library::{LibChapterMoveReq, LibVolumeCreateReq, lib_chapter_move, lib_volume_create},
         n4_versions::{VerCreateReq, VerSetMainReq, read_main_tip, ver_create, ver_set_main},
     },
 };
 
 const PUBLISHED: &str = "markdown_export.after_publish";
-const STAGED: &str = "markdown_export.after_stage";
-const FIXTURES: &str = include_str!("tests/expected.json");
 
-fn expected(case: &str) -> String {
-    serde_json::from_str::<Value>(FIXTURES).unwrap()[case]
-        .as_str()
-        .unwrap()
-        .to_owned()
-}
-
-fn doc(blocks: Vec<Value>) -> Value {
-    json!({"type": "doc", "content": blocks})
-}
-
-fn paragraph(id: &str, children: Vec<Value>) -> Value {
-    json!({"type": "paragraph", "attrs": {"id": id}, "content": children})
-}
-
-fn text(value: &str) -> Value {
-    json!({"type": "text", "text": value})
-}
-
-fn plain() -> Value {
-    doc(vec![paragraph("one", vec![text("Ren trả kiếm.")])])
-}
-
-fn scene() -> Value {
-    doc(vec![
-        paragraph("one", vec![text("trước")]),
-        json!({"type": "sceneBreak"}),
-        paragraph("two", vec![text("sau")]),
-    ])
-}
-
-fn unicode() -> Value {
-    doc(vec![paragraph(
-        "one",
-        vec![text("a\u{302}\u{301} | ấ 👩‍💻\u{a0}X\u{202f}Y\u{2007}Z")],
-    )])
-}
-
-fn escaped() -> Value {
-    doc(vec![
-        paragraph("one", vec![text("2*3 = 6_ #1 - a")]),
-        paragraph(
-            "two",
-            vec![
-                text("# đầu"),
-                json!({"type": "hardBreak"}),
-                text("1. mục \\ [] <> ` 👩‍💻"),
-            ],
-        ),
-    ])
-}
-
-fn assert_markdown(case: &str, content: Value) {
-    let actual = to_markdown("Ra khơi", content).unwrap();
-    assert_eq!(actual.as_bytes(), expected(case).as_bytes());
+fn assert_published_markdown(case: &str, content: Value) {
+    let fixture = StoryFixture::new();
+    let chapter = fixture.second;
+    save(&fixture.vault, fixture.context_id, chapter.doc_id, content);
+    let mut request = fixture.request();
+    request.scope = ExportScope::Chapter(chapter.chapter_id);
+    assert_eq!(fixture.run(request).item_count, 1);
+    let bytes = fs::read(fixture.output.join("001-Chương 2 Ra khơi.md")).unwrap();
     if let Some(output) = std::env::var_os("LILIKAN_EXPORT_TEST_FIXTURES") {
-        fs::write(Path::new(&output).join(case), actual).unwrap();
+        fs::write(Path::new(&output).join(case), &bytes).unwrap();
     }
+    assert_eq!(String::from_utf8(bytes).unwrap(), expected(case));
 }
 
-// Nghiệm thu P-A19, ca 1: tiêu đề và đoạn, đúng một LF cuối.
+// Duyệt P-A19 vòng 1, B1: giữ tiêu đề và mọi vị trí xuống dòng trong cùng khối.
 #[test]
-fn exports_plain_paragraph_as_utf8() {
-    assert_markdown("plain", plain());
-}
-
-// Nghiệm thu P-A19, ca 2: đậm, nghiêng và cả hai.
-#[test]
-fn exports_all_supported_marks() {
-    assert_markdown(
-        "marks",
-        doc(vec![paragraph(
-            "one",
-            vec![
-                json!({"type": "text", "text": "Ren", "marks": [{"type": "bold"}]}),
-                text(" trả "),
-                json!({"type": "text", "text": "kiếm", "marks": [{"type": "italic"}]}),
-                text(" "),
-                json!({"type": "text", "text": "thành", "marks": [{"type": "italic"}, {"type": "bold"}]}),
-            ],
-        )]),
-    );
-}
-
-// Nghiệm thu P-A19, ca 2: các dấu sát nhau và sát dấu câu vẫn giữ đúng chữ.
-#[test]
-fn keeps_text_and_marks_at_inline_boundaries() {
-    assert_markdown(
-        "marks_adjacent",
+fn review_preserves_breaks_at_block_boundaries() {
+    let line_break = || json!({"type": "hardBreak"});
+    assert_published_markdown(
+        "review_breaks",
         doc(vec![
+            json!({"type": "heading", "attrs": {"id": "h2", "level": 2},
+            "content": [text("Đầu"), line_break(), text("Sau")]}),
+            json!({"type": "heading", "attrs": {"id": "h3", "level": 3},
+            "content": [line_break(), text("Giữa"), line_break()]}),
             paragraph(
-                "one",
+                "start",
                 vec![
-                    text("A"),
-                    json!({"type": "text", "text": "B", "marks": [{"type": "italic"}]}),
-                    json!({"type": "text", "text": "C", "marks": [{"type": "bold"}, {"type": "italic"}]}),
-                    json!({"type": "text", "text": "D", "marks": [{"type": "bold"}]}),
+                    line_break(),
+                    text("Trước"),
+                    line_break(),
+                    line_break(),
+                    text("Sau"),
                 ],
             ),
-            paragraph(
-                "two",
-                vec![
-                    text("x"),
-                    json!({"type": "text", "text": "(b)", "marks": [{"type": "bold"}]}),
-                    text("z"),
-                ],
-            ),
+            paragraph("only", vec![line_break()]),
+            paragraph("source", vec![text("<br>")]),
+            paragraph("end", vec![text("Dòng cuối"), line_break()]),
         ]),
     );
 }
 
-// Nghiệm thu P-A19, ca 3: xuống dòng chủ ý ở trong đoạn.
+// Duyệt P-A19 vòng 1, B2: chữ NFD, dấu nghiêng và dấu câu sát cả hai biên.
 #[test]
-fn exports_hard_break_inside_paragraph() {
-    assert_markdown(
-        "break",
-        doc(vec![paragraph(
-            "one",
-            vec![
-                text("dòng một"),
-                json!({"type": "hardBreak"}),
-                text("dòng hai"),
-            ],
-        )]),
-    );
-}
-
-// Nghiệm thu P-A19, ca 4: dấu phân cảnh cách đoạn bằng dòng trống.
-#[test]
-fn exports_scene_break() {
-    assert_markdown("scene", scene());
-}
-
-// Nghiệm thu P-A19, ca 5: đề mục hai cấp.
-#[test]
-fn exports_both_heading_levels() {
-    assert_markdown(
-        "heading",
+fn review_preserves_nfd_next_to_emphasis() {
+    let nfd = "a\u{302}\u{301}";
+    let italic = || json!({"type": "text", "text": "!", "marks": [{"type": "italic"}]});
+    assert_published_markdown(
+        "review_nfd",
         doc(vec![
-            json!({"type": "heading", "attrs": {"id": "a", "level": 2}, "content": [text("Cảnh đầu")]}),
-            json!({"type": "heading", "attrs": {"id": "b", "level": 3}, "content": [text("Cảnh sau")]}),
+            paragraph("right", vec![text(nfd), italic()]),
+            paragraph("left", vec![italic(), text(nfd)]),
+            paragraph("both", vec![text("ấ"), italic(), text(nfd)]),
+            paragraph("punctuation", vec![text("。"), italic(), text("。")]),
         ]),
     );
 }
 
-// Nghiệm thu P-A19, ca 6: ký tự Markdown, đầu dòng và ký tự ngoài BMP.
+// Quyết định chủ dự án: bảo toàn tab và dấu cách có nghĩa ở đầu và cuối dòng.
 #[test]
-fn escapes_source_punctuation_for_commonmark() {
-    assert_markdown("escape", escaped());
-}
-
-// Nghiệm thu P-A19, ca 7: giữ nguyên byte Unicode.
-#[test]
-fn preserves_both_unicode_forms_in_one_file() {
-    assert_markdown("unicode", unicode());
-}
-
-struct TestDirectory(PathBuf);
-
-impl TestDirectory {
-    fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("lilikan-export-{}", Uuid::new_v4()));
-        fs::create_dir(&path).unwrap();
-        Self(path)
-    }
-}
-
-impl Drop for TestDirectory {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
-
-struct StoryFixture {
-    _root: TestDirectory,
-    vault: Vault,
-    output: PathBuf,
-    story_id: StoryId,
-    context_id: ContextId,
-    first: LibChapterCreateRes,
-    second: LibChapterCreateRes,
-    third: LibChapterCreateRes,
-}
-
-impl StoryFixture {
-    fn new() -> Self {
-        let root = TestDirectory::new();
-        let output = root.0.join("export");
-        fs::create_dir(&output).unwrap();
-        let vault = Vault::open(root.0.join("vault")).unwrap();
-        let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
-            .unwrap()
-            .story_id;
-        let context_id = lib_story_get(&vault, LibStoryGetReq { story_id })
-            .unwrap()
-            .context_id;
-        let create = |title: &str, content| {
-            let chapter = lib_chapter_create(
-                &vault,
-                LibChapterCreateReq {
-                    op_id: OpId::new(),
-                    story_id,
-                    context_id: None,
-                    volume_id: None,
-                },
-                2,
-            )
-            .unwrap();
-            vault
-                .write(DbFile::Workspace, |tx| {
-                    tx.execute(
-                        "UPDATE chapters SET title = ?1 WHERE chapter_id = ?2",
-                        params![title, chapter.chapter_id.to_bytes()],
-                    )?;
-                    Ok(())
-                })
-                .unwrap();
-            save(&vault, context_id, chapter.doc_id, content);
-            chapter
-        };
-        let second = create("Chương 2: Ra khơi?", plain());
-        let first = create("Gặp lại", unicode());
-        let third = create("Gặp lại", scene());
-        lib_chapter_move(
-            &vault,
-            LibChapterMoveReq {
-                op_id: OpId::new(),
-                story_id,
-                context_id: None,
-                chapter_id: first.chapter_id,
-                volume_id: None,
-                before_chapter_id: Some(second.chapter_id),
-            },
-            3,
-        )
-        .unwrap();
-        Self {
-            _root: root,
-            vault,
-            output,
-            story_id,
-            context_id,
-            first,
-            second,
-            third,
-        }
-    }
-
-    fn request(&self) -> MarkdownExportRequest {
-        MarkdownExportRequest {
-            job_id: Uuid::new_v4(),
-            story_id: self.story_id,
-            context_id: None,
-            scope: ExportScope::Story,
-            include_archived: false,
-            directory: self.output.clone(),
-        }
-    }
-
-    fn run(&self, request: MarkdownExportRequest) -> JobStatus {
-        let job = self.vault.enqueue_markdown_export(request).unwrap();
-        self.vault
-            .run_markdown_export(job, &AtomicBool::new(false))
-            .unwrap()
-    }
-
-    fn names(&self) -> Vec<String> {
-        let mut names = fs::read_dir(&self.output)
-            .unwrap()
-            .map(|file| file.unwrap().file_name().into_string().unwrap())
-            .collect::<Vec<_>>();
-        names.sort();
-        names
-    }
-}
-
-fn save(vault: &Vault, context_id: ContextId, doc_id: crate::common::id::DocId, content: Value) {
-    let editor = Editor::new(vault.clone());
-    let expected_rev = vault
-        .read(DbFile::Workspace, |conn| {
-            Ok(read_main_tip(conn, context_id, doc_id)?.revision_id)
-        })
-        .unwrap();
-    let target = DocTarget { context_id, doc_id };
-    let pane_id = "export-test";
-    let edit_token = editor.acquire_edit_rights(target, pane_id).unwrap();
-    editor
-        .ed_doc_save(EdDocSaveReq {
-            op_id: OpId::new(),
-            target,
-            pane_id: pane_id.to_owned(),
-            edit_token,
-            expected_rev,
-            save_kind: SaveKind::Auto,
-            content,
-        })
-        .unwrap();
+fn review_preserves_edge_whitespace_when_read_back() {
+    let line_break = || json!({"type": "hardBreak"});
+    let marked_space = json!({"type": "text", "text": " ", "marks": [{"type": "bold"}]});
+    assert_published_markdown(
+        "review_whitespace",
+        doc(vec![
+            paragraph("editor", vec![text("\tRen trả kiếm.  ")]),
+            paragraph(
+                "edges",
+                vec![
+                    text("    a\u{302}\u{301} "),
+                    marked_space,
+                    line_break(),
+                    text("  B\t"),
+                ],
+            ),
+            paragraph("spaces", vec![text(" \t ")]),
+            paragraph("entity", vec![text("&#32; x  y")]),
+        ]),
+    );
 }
 
 // Nghiệm thu P-A19, ca 8: thứ tự kể khác thứ tự tạo, và cả ba đáp án độc lập.
@@ -563,60 +338,6 @@ fn cancels_at_file_boundary_and_resumes() {
     );
 }
 
-// Nghiệm thu P-A19, ca 15: cắt theo đơn vị UTF-16, giữ chữ tiếng Việt và emoji.
-#[test]
-fn cuts_long_destination_name_at_character_boundary() {
-    let fixture = StoryFixture::new();
-    let title = "ế🙂".repeat(120);
-    fixture
-        .vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "UPDATE chapters SET title = ?1 WHERE chapter_id = ?2",
-                params![title, fixture.third.chapter_id.to_bytes()],
-            )?;
-            Ok(())
-        })
-        .unwrap();
-    let mut request = fixture.request();
-    request.scope = ExportScope::Chapter(fixture.third.chapter_id);
-    assert_eq!(fixture.run(request).item_count, 1);
-    let name = fixture.names().pop().unwrap();
-    assert!(name.starts_with("001-ế🙂"));
-    assert!(name.ends_with(".md"));
-    assert!(
-        fixture
-            .output
-            .join(name)
-            .to_str()
-            .unwrap()
-            .encode_utf16()
-            .count()
-            <= 240
-    );
-}
-
-// Nghiệm thu P-A19, ca 16: lỗi ghi trả mã danh mục, không công bố kết quả.
-#[test]
-fn unwritable_destination_never_publishes_a_file() {
-    let fixture = StoryFixture::new();
-    let request = fixture.request();
-    let job = fixture.vault.enqueue_markdown_export(request).unwrap();
-    let (result, visits) = with_breakpoints(
-        &[("markdown_export.before_create_temp", NonZeroUsize::MIN)],
-        || {
-            fixture
-                .vault
-                .run_markdown_export(job, &AtomicBool::new(false))
-        },
-    )
-    .unwrap();
-    assert_eq!(visits.get("markdown_export.before_create_temp"), Some(&1));
-    assert_eq!(result.unwrap_err().code, "io.permission");
-    assert!(fixture.names().is_empty());
-    assert_eq!(fixture.vault.job_status(job).unwrap().item_count, 0);
-}
-
 // Nghiệm thu P-A19, bất biến 4: mục đã commit nhưng thiếu tệp ở lượt thử lại.
 #[test]
 fn restores_a_missing_published_file_during_retry() {
@@ -648,53 +369,4 @@ fn restores_a_missing_published_file_during_retry() {
         fs::read(&path).unwrap(),
         expected("001-Gặp lại.md").as_bytes()
     );
-}
-
-// Nghiệm thu P-A19, bất biến 4: băm khác thì giữ nguyên tệp của tác giả.
-#[test]
-fn refuses_to_replace_an_existing_different_file() {
-    let fixture = StoryFixture::new();
-    let path = fixture.output.join("001-Gặp lại.md");
-    fs::write(&path, "Tệp của tác giả").unwrap();
-    let job = fixture
-        .vault
-        .enqueue_markdown_export(fixture.request())
-        .unwrap();
-    let error = fixture
-        .vault
-        .run_markdown_export(job, &AtomicBool::new(false))
-        .unwrap_err();
-    assert_eq!(error.code, "conflict.state");
-    assert_eq!(fixture.vault.job_status(job).unwrap().item_count, 0);
-    assert_eq!(fixture.names(), ["001-Gặp lại.md"]);
-    assert_eq!(fs::read_to_string(path).unwrap(), "Tệp của tác giả");
-}
-
-// Nghiệm thu P-A19, bất biến 5: tệp tạm chưa đổi tên thì chưa tính tiến độ.
-#[test]
-fn interruption_during_staging_preserves_only_a_temporary_file() {
-    let fixture = StoryFixture::new();
-    let job = fixture
-        .vault
-        .enqueue_markdown_export(fixture.request())
-        .unwrap();
-    let cancel = AtomicBool::new(false);
-    let (result, visits) = with_breakpoints(&[(STAGED, NonZeroUsize::MIN)], || {
-        fixture.vault.run_markdown_export(job, &cancel)
-    })
-    .unwrap();
-    assert!(result.is_err());
-    assert_eq!(visits.get(STAGED), Some(&1));
-    assert_eq!(fixture.names().len(), 1);
-    assert!(fixture.names()[0].ends_with(".tmp"));
-    assert_eq!(fixture.vault.job_status(job).unwrap().item_count, 0);
-    assert_eq!(
-        fixture
-            .vault
-            .run_markdown_export(job, &cancel)
-            .unwrap()
-            .item_count,
-        3
-    );
-    assert_eq!(fixture.names().len(), 3);
 }
