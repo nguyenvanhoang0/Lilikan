@@ -5,7 +5,7 @@ use std::{env, fs};
 use rusqlite::{Connection, TransactionBehavior};
 use sha2::{Digest, Sha256};
 
-use super::{DbFile, TempDir, Vault};
+use super::{DbFile, TempDir, Vault, assert_workspace_migrations};
 
 // Nghiệm thu P-A01: mở lại sau khi tiến trình dừng giữa migration đầu trong WAL.
 #[test]
@@ -55,13 +55,8 @@ fn reopens_after_interrupted_first_migration() {
         .read(DbFile::Workspace, |conn| {
             let application_id: i32 =
                 conn.pragma_query_value(None, "application_id", |row| row.get(0))?;
-            let migration_count: i64 =
-                conn.query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
-                    row.get(0)
-                })?;
             assert_eq!(application_id, DbFile::Workspace.application_id());
-            assert_eq!(migration_count, 18);
-            Ok(())
+            assert_workspace_migrations(conn)
         })
         .unwrap();
 }
