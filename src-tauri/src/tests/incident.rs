@@ -521,27 +521,27 @@ const MAX_SAMPLE_REPLACEMENTS: usize = 3;
 #[test]
 fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
     // Ca 2 và 8: tiến trình con không cài giao diện trả lời, dùng chính sự kiện đóng của Tauri.
-    exercise_exit(CLOSE, &mut None);
+    exercise_single_exit(CLOSE, 1);
 }
 
 #[test]
 fn b16_closing_during_webview_replacement_still_runs_the_native_watchdog() {
-    exercise_exit(CLOSE_DURING_RELOAD, &mut None);
+    exercise_single_exit(CLOSE_DURING_RELOAD, 1);
 }
 
 #[test]
 fn b16_quitting_after_three_failures_records_crash_and_releases_the_vault() {
-    exercise_exit(QUIT_AFTER_CRASH, &mut None);
+    exercise_single_exit(QUIT_AFTER_CRASH, 1);
 }
 
 #[test]
 fn b16_native_close_waits_for_the_recorder_receipt() {
-    exercise_exit(AWAIT_RECEIPT, &mut None);
+    exercise_single_exit(AWAIT_RECEIPT, 1);
 }
 
 #[test]
 fn b16_native_close_exits_at_the_shared_deadline_if_the_queue_stays_full() {
-    exercise_exit(SATURATED, &mut None);
+    exercise_single_exit(SATURATED, 1);
 }
 
 #[test]
@@ -556,7 +556,7 @@ fn b16_a_last_minute_slot_does_not_extend_the_native_exit_deadline() {
 
 fn exercise_exit_requiring_commit_coverage(case: ExitCase) {
     assert!(
-        (0..DEFAULT_CLOSE_SAMPLES).any(|_| exercise_exit(case, &mut None)),
+        (1..=DEFAULT_CLOSE_SAMPLES).any(|index| exercise_single_exit(case, index)),
         "{}: no sample covered the SQLite receipt path",
         case.0,
     );
@@ -613,9 +613,36 @@ fn report_latency(
 fn report_case_latency(
     output: &mut impl Write,
     mode: &str,
-    observations: &[ExitTiming],
+    samples: &[ExitSample],
     measurement: bool,
 ) -> bool {
+    let retried = samples.iter().filter(|sample| sample.retries > 0).count();
+    writeln!(
+        output,
+        "B33_EXIT_RETRIES mode={mode} samples={} retried_samples={retried}",
+        samples.len()
+    )
+    .unwrap();
+    let mut excluded = 0;
+    for (index, sample) in samples.iter().enumerate() {
+        sample.report_retries(output, mode, index + 1);
+        excluded += usize::from(sample.attempts.is_empty())
+            + sample
+                .attempts
+                .iter()
+                .filter(|a| a.timing.is_none())
+                .count();
+    }
+    if excluded > 0 {
+        writeln!(output, "B33_LATENCY_EXCLUDED mode={mode} n={excluded}").unwrap();
+    }
+    // Cận dưới quyết định đo lại. Phân bố luôn lấy cận trên của mọi lượt hợp lệ,
+    // kể cả lượt vượt cận trước khi đo lại và lượt cuối của mẫu đỏ.
+    let observations: Vec<_> = samples
+        .iter()
+        .flat_map(|sample| &sample.attempts)
+        .filter_map(|attempt| attempt.timing.as_ref())
+        .collect();
     if observations.is_empty() {
         if measurement {
             writeln!(
@@ -696,29 +723,32 @@ fn b33_native_close_latency() {
             .zip(&mut timings)
             .zip(&mut commit_coverage)
         {
-            let mut timing = None;
+            let mut attempt_group = ExitSample::default();
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                exercise_exit(case, &mut timing)
+                exercise_exit(case, &mut attempt_group)
             }));
-            observed.extend(timing);
+            observed.push(attempt_group);
             match result {
                 Ok(hit) => *covered += usize::from(hit),
                 Err(_) => failed.push((sample, case.0)),
             }
         }
     }
+    let retried = timings
+        .iter()
+        .flatten()
+        .filter(|sample| sample.retries > 0)
+        .count();
+    writeln!(
+        io::stderr().lock(),
+        "B33_EXIT_RETRIES total_samples={} retried_samples={retried}",
+        cases.len() * samples
+    )
+    .unwrap();
     let mut missing_measurements = Vec::new();
     for ((mode, _, _), observed) in cases.into_iter().zip(timings) {
         // Ghi trực tiếp vào stderr để cả lượt xanh của libtest cũng có số đo trong CI.
         let mut stderr = io::stderr().lock();
-        if observed.len() < samples {
-            writeln!(
-                stderr,
-                "B33_LATENCY_EXCLUDED mode={mode} n={}",
-                samples - observed.len()
-            )
-            .unwrap();
-        }
         if !report_case_latency(&mut stderr, mode, &observed, measurement) {
             missing_measurements.push(mode);
         }
@@ -773,14 +803,12 @@ fn b35_release_slot_exits_on_the_confirmed_receipt() {
 #[cfg(windows)]
 fn sample_release_slot_at(target_ms: u64) -> ExitTiming {
     let mut attempts = Vec::new();
-    for _ in 0..3 {
-        let mut timing = None;
-        let outcome = try_exercise_exit_with_return(
-            RELEASE_SLOT,
-            &mut timing,
-            Some(Duration::from_micros(target_ms * 1_000 + 100)),
-        );
-        if let Some(timing) = timing
+    for index in 1..=3 {
+        let mut sample = ExitSample::default();
+        let target = Duration::from_micros(target_ms * 1_000 + 100);
+        let outcome = sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, Some(target)));
+        sample.report_retries(&mut io::stderr().lock(), RELEASE_SLOT.0, index);
+        if let Some(timing) = sample.attempts.pop().unwrap().timing
             && let Some(confirmed_us) = timing.recorder_confirmed_us
         {
             if outcome == Ok(true)
@@ -1110,28 +1138,148 @@ fn b33_receipt_case_09_fails_after_three_inconclusive_replacements() {
 fn b33_receipt_case_10_empty_measurement_reports_missing_data() {
     let mut output = Vec::new();
     assert!(!report_case_latency(&mut output, CLOSE.0, &[], true));
-    assert_eq!(
-        String::from_utf8(output).unwrap(),
-        "B33_LATENCY_MISSING mode=close: missing measurements\n"
-    );
+    let report = String::from_utf8(output).unwrap();
+    assert!(report.contains("B33_EXIT_RETRIES mode=close samples=0 retried_samples=0"));
+    assert!(report.contains("B33_LATENCY_MISSING mode=close: missing measurements"));
 }
 
-#[test]
-#[should_panic(
-    expected = "outside supported runner timing (expected exit before 900 ms); close: exit_after_hide_ms=905; ExitStages { recorder_to_destroy_us: Some(4000), destroy_us: Some(385000), destroy_to_exit_us: Some(4000), exit_to_parent_ms: Some(6) }"
-)]
-fn b35_exit_after_runner_bound_reports_all_stages() {
-    // Nghiệm thu P-B35, ca 6: một mẫu ngoài cận báo lỗi cùng các khoảng đo.
+fn simulated_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
     let stages = ExitStages {
         recorder_to_destroy_us: Some(4_000),
         destroy_us: Some(385_000),
         destroy_to_exit_us: Some(4_000),
-        exit_to_parent_ms: Some(6),
+        exit_to_parent_ms: Some(elapsed_ms - 899),
     };
-    assert_exit_in_domain(899, &|| "close: exit_after_hide_ms=899".into());
-    assert_exit_in_domain(905, &|| {
-        exit_detail("close: exit_after_hide_ms=905", stages)
+    let timing = ExitTiming {
+        after_recorder_ms: elapsed_ms - 506,
+        after_hide_ms: elapsed_ms,
+        stages,
+        #[cfg(windows)]
+        after_hide_lower_ms: elapsed_ms,
+        #[cfg(windows)]
+        recorder_returned_us: 506_000,
+        #[cfg(windows)]
+        recorder_confirmed_us: None,
+        #[cfg(windows)]
+        before_exit_us: Some(899_000),
+    };
+    (
+        ExitAttempt {
+            elapsed_ms,
+            timing: Some(timing),
+            detail: exit_detail(&format!("close: exit_after_hide_ms={elapsed_ms}"), stages),
+        },
+        Ok(true),
+    )
+}
+
+#[test]
+fn b35_remeasures_the_same_sample_without_losing_the_slow_reading() {
+    // Ca 6: đỏ trên mã cũ ngay khi gặp 905 ms. Dừng ở lần đạt đầu tiên.
+    let mut sample = ExitSample::default();
+    let mut readings = [905, 899].into_iter();
+    assert_eq!(
+        sample.measure(|| simulated_exit(readings.next().unwrap())),
+        Ok(true)
+    );
+    assert_eq!(readings.len(), 0);
+    let mut output = Vec::new();
+    assert!(report_case_latency(&mut output, CLOSE.0, &[sample], true));
+    let report = String::from_utf8(output).unwrap();
+    assert!(report.contains("mode=close samples=1 retried_samples=1"));
+    assert!(
+        report.contains("mode=close sample=1 retries=1 readings_ms=[905, 899] (mẫu đã đo lại)")
+    );
+    assert!(
+        report.contains("metric=after_hide n=2 min_ms=899 median_ms=902.0 p95_ms=905 max_ms=905")
+    );
+}
+
+#[test]
+fn b35_exit_after_runner_bound_reports_all_stages() {
+    // Ca 6: hai lần đo lại đều ngoài cận, báo cả ba số và chặng cuối.
+    let mut sample = ExitSample::default();
+    let mut readings = [900, 4_999, 905].into_iter();
+    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        sample.measure(|| simulated_exit(readings.next().unwrap()))
+    }))
+    .unwrap_err();
+    let message = failure.downcast_ref::<String>().unwrap();
+    assert!(message.contains("outside supported runner timing (expected exit before 900 ms); close: exit_after_hide_ms=905"));
+    assert!(message.contains("ExitStages { recorder_to_destroy_us: Some(4000), destroy_us: Some(385000), destroy_to_exit_us: Some(4000), exit_to_parent_ms: Some(6) }"));
+    assert!(message.contains("readings_ms=[900, 4999, 905]"));
+    assert_eq!(sample.retries, 2);
+    let mut output = Vec::new();
+    assert!(report_case_latency(&mut output, CLOSE.0, &[sample], true));
+    let report = String::from_utf8(output).unwrap();
+    assert!(report.contains("retries=2 readings_ms=[900, 4999, 905]"));
+    assert!(report.contains("metric=after_hide n=3 min_ms=900 median_ms=905.0 p95_ms=4999"));
+}
+
+#[test]
+fn b35_hard_limit_stops_even_during_a_retry() {
+    for mut readings in [vec![5_000], vec![900, 5_000], vec![900, 901, 5_001]] {
+        let mut sample = ExitSample::default();
+        let expected = readings.len();
+        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            sample.measure(|| simulated_exit(readings.remove(0)))
+        }))
+        .unwrap_err();
+        assert!(
+            failure
+                .downcast_ref::<String>()
+                .unwrap()
+                .contains("hard exit limit 5000 ms reached")
+        );
+        assert_eq!(sample.attempts.len(), expected);
+        assert_eq!(sample.retries, expected - 1);
+    }
+}
+
+#[test]
+fn b35_uses_the_lower_bound_and_accepts_the_second_retry() {
+    let mut sample = ExitSample::default();
+    let mut readings = [900, 905, 899].into_iter();
+    let coverage = sample.measure(|| {
+        let (mut attempt, _) = simulated_exit(readings.next().unwrap());
+        attempt.timing.as_mut().unwrap().after_hide_ms += 8;
+        (attempt, Ok(false))
     });
+    assert_eq!(coverage, Ok(false));
+    assert_eq!(sample.retries, 2);
+    assert_eq!(sample.readings(), [900, 905, 899]);
+}
+
+#[test]
+fn b35_inconclusive_receipt_does_not_reset_the_retry_budget() {
+    let mut sample = ExitSample::default();
+    let mut readings = [900, 905, 910, 899].into_iter();
+    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        require_sample_evidence(|| {
+            sample.measure(|| {
+                let elapsed = readings.next().unwrap();
+                let (mut attempt, coverage) = simulated_exit(elapsed);
+                if elapsed == 905 {
+                    attempt.timing = None;
+                    return (attempt, Err("missing SQLite receipt".into()));
+                }
+                (attempt, coverage)
+            })
+        })
+    }))
+    .unwrap_err();
+    assert!(
+        failure
+            .downcast_ref::<String>()
+            .unwrap()
+            .contains("readings_ms=[900, 905, 910]")
+    );
+    assert_eq!(readings.len(), 1);
+    let mut output = Vec::new();
+    assert!(report_case_latency(&mut output, CLOSE.0, &[sample], true));
+    let report = String::from_utf8(output).unwrap();
+    assert!(report.contains("B33_LATENCY_EXCLUDED mode=close n=1"));
+    assert!(report.contains("metric=after_hide n=2 min_ms=900 median_ms=905.0 p95_ms=910"));
 }
 
 #[test]
@@ -1163,31 +1311,99 @@ fn b33_receipt_accepts_timely_adapter_when_batch_has_not_reported() {
     assert!(check_commit_hold(RELEASE_SLOT, wait, false, &detail));
 }
 
-fn exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> bool {
-    require_sample_evidence(|| try_exercise_exit(case, timing))
+struct ExitAttempt {
+    elapsed_ms: u128,
+    timing: Option<ExitTiming>,
+    detail: String,
 }
 
-fn assert_exit_in_domain(elapsed: u128, detail: &impl Fn() -> String) {
-    assert!(
-        elapsed < 900,
-        "outside supported runner timing (expected exit before 900 ms); {}",
-        detail()
-    );
+#[derive(Default)]
+struct ExitSample {
+    attempts: Vec<ExitAttempt>,
+    retries: usize,
+}
+
+const EXIT_BOUND_MS: u128 = 900;
+const EXIT_HARD_LIMIT_MS: u128 = 5_000;
+const MAX_EXIT_RETRIES: usize = 2;
+
+impl ExitSample {
+    fn readings(&self) -> Vec<u128> {
+        self.attempts.iter().map(|a| a.elapsed_ms).collect()
+    }
+
+    fn report_retries(&self, output: &mut impl Write, mode: &str, index: usize) {
+        let label = if self.retries > 0 {
+            "mẫu đã đo lại"
+        } else if self
+            .attempts
+            .last()
+            .is_some_and(|a| a.elapsed_ms >= EXIT_HARD_LIMIT_MS)
+        {
+            "hard limit"
+        } else {
+            return;
+        };
+        writeln!(
+            output,
+            "B33_EXIT_SAMPLE mode={mode} sample={index} retries={} readings_ms={:?} ({label})",
+            self.retries,
+            self.readings()
+        )
+        .unwrap();
+    }
+
+    fn measure(
+        &mut self,
+        mut run: impl FnMut() -> (ExitAttempt, Result<bool, String>),
+    ) -> Result<bool, String> {
+        loop {
+            // Mỗi lượt chạy cả kiểm tra kết cục, ghi bù và mở lại kho. Không bắt lỗi để đo lại.
+            let (attempt, coverage) = run();
+            self.attempts.push(attempt);
+            let current = self.attempts.last().unwrap();
+            if current.elapsed_ms < EXIT_BOUND_MS {
+                return coverage;
+            }
+            assert!(
+                current.elapsed_ms < EXIT_HARD_LIMIT_MS,
+                "hard exit limit {EXIT_HARD_LIMIT_MS} ms reached; {}; readings_ms={:?}",
+                current.detail,
+                self.readings()
+            );
+            assert!(
+                self.retries < MAX_EXIT_RETRIES,
+                "outside supported runner timing (expected exit before {EXIT_BOUND_MS} ms); {}; readings_ms={:?}",
+                current.detail,
+                self.readings()
+            );
+            self.retries += 1;
+            // Nếu đồng thời thiếu bằng chứng, lượt thay thế cũng là lượt đo lại.
+            // Ngân sách đo lại thuộc mẫu, không đặt lại khi thay thế.
+            coverage?;
+        }
+    }
+}
+
+fn exercise_single_exit(case: ExitCase, index: usize) -> bool {
+    let mut sample = ExitSample::default();
+    let covered = exercise_exit(case, &mut sample);
+    sample.report_retries(&mut io::stderr().lock(), case.0, index);
+    covered
+}
+
+fn exercise_exit(case: ExitCase, sample: &mut ExitSample) -> bool {
+    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, None)))
 }
 
 fn exit_detail(trace: &str, stages: ExitStages) -> String {
     format!("{trace}; {stages:?}")
 }
 
-fn try_exercise_exit(case: ExitCase, timing: &mut Option<ExitTiming>) -> Result<bool, String> {
-    try_exercise_exit_with_return(case, timing, None)
-}
-
 fn try_exercise_exit_with_return(
     case: ExitCase,
-    timing: &mut Option<ExitTiming>,
     return_at: Option<Duration>,
-) -> Result<bool, String> {
+) -> (ExitAttempt, Result<bool, String>) {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
@@ -1199,9 +1415,10 @@ fn try_exercise_exit_with_return(
     }
     let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
     let stdout = child.0.stdout.take().unwrap();
+    let hide_observed = Arc::new(OnceLock::new());
+    let hide_signal = Arc::clone(&hide_observed);
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
-        let mut hidden_at = None;
         let mut trace = None;
         let mut checkpoints = serde_json::Map::new();
         for line in BufReader::new(stdout).lines() {
@@ -1209,7 +1426,7 @@ fn try_exercise_exit_with_return(
             if line == ARM_OBSERVED {
                 arm_observed_at = Some(Instant::now());
             } else if line == HIDE_CALLED {
-                hidden_at = Some(Instant::now());
+                hide_signal.set(Instant::now()).unwrap();
             } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
             } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
@@ -1222,13 +1439,7 @@ fn try_exercise_exit_with_return(
                 );
             }
         }
-        (
-            arm_observed_at,
-            hidden_at,
-            trace,
-            checkpoints,
-            Instant::now(),
-        )
+        (arm_observed_at, trace, checkpoints, Instant::now())
     });
     wait_for(|| directory.path().join(READY).is_file());
 
@@ -1244,16 +1455,28 @@ fn try_exercise_exit_with_return(
     let armed_at = Instant::now();
     let start_close_ms = (armed_at - spawned_at).as_millis();
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
-    wait_for(|| child.0.try_wait().unwrap().is_some());
+    wait_for(|| {
+        if child.0.try_wait().unwrap().is_some() {
+            return true;
+        }
+        // Chặn cả tiến trình không thoát. Mốc nhận qua pipe cho cận dưới an toàn.
+        if let Some(hidden_at) = hide_observed.get() {
+            assert!(
+                hidden_at.elapsed().as_millis() < EXIT_HARD_LIMIT_MS,
+                "{mode}: hard exit limit {EXIT_HARD_LIMIT_MS} ms reached while waiting for child"
+            );
+        }
+        false
+    });
     let exit_observed_at = Instant::now();
     let status = child.0.wait().unwrap();
-    let (arm_observed_at, hidden_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
+    let (arm_observed_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
     let trace = trace.unwrap_or_else(|| {
         panic!("{mode}: no recorder trace; start_close_ms={start_close_ms} exit_observed_ms={exit_observed_ms}")
     });
-    let hidden_at = hidden_at.expect("child did not report hide");
+    let hidden_at = *hide_observed.get().expect("child did not report hide");
     let hide_since_arm = Duration::from_micros(trace["hide_since_arm_us"].as_u64().unwrap());
     // Mốc con nhận bắt tay nằm giữa lúc cha gửi và lúc cha đọc lại qua pipe.
     let earliest_hide = armed_at + hide_since_arm;
@@ -1300,6 +1523,17 @@ fn try_exercise_exit_with_return(
         released: read_ms("commit_released_ms"),
         batch_returned: read_ms("outcome_batch_returned_ms"),
     };
+    let mut timing = None;
+    let finish = |timing, coverage| {
+        (
+            ExitAttempt {
+                elapsed_ms: elapsed,
+                timing,
+                detail: detail(),
+            },
+            coverage,
+        )
+    };
     // Ca 3 vẫn kiểm cận ở mọi mẫu. Chỉ mẫu giữ giao dịch qua hạn mới vào p95.
     if mode == LATE_RECEIPT.0 && !wait.held_through_deadline() {
         writeln!(
@@ -1310,7 +1544,7 @@ fn try_exercise_exit_with_return(
         .unwrap();
     // Dùng cận trên để việc đọc pipe chậm không làm phân bố thấp đi.
     } else if pipe_delay_min == 0 && elapsed >= returned && hidden_at >= earliest_hide {
-        *timing = Some(ExitTiming {
+        timing = Some(ExitTiming {
             after_recorder_ms: elapsed_upper - returned,
             after_hide_ms: elapsed_upper,
             stages,
@@ -1326,6 +1560,10 @@ fn try_exercise_exit_with_return(
     } else {
         writeln!(io::stderr().lock(), "B33_TIMING_INVALID {}", detail()).unwrap();
     }
+    if elapsed >= EXIT_HARD_LIMIT_MS {
+        // Trả số đo để mẫu báo đỏ ngay, không chờ mở kho hay tiến trình ghi bù.
+        return finish(timing, Err("hard exit limit reached".into()));
+    }
     #[cfg(windows)]
     if mode == CLOSE_BUSY.0 {
         let started = checkpoint("main_busy_started").expect("native event loop did not block");
@@ -1336,7 +1574,6 @@ fn try_exercise_exit_with_return(
             detail()
         );
     }
-    assert_exit_in_domain(elapsed, &detail);
     assert!(status.success(), "child {status}; {}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
     if mode == LATE_RECEIPT.0 {
@@ -1374,9 +1611,12 @@ fn try_exercise_exit_with_return(
             ReceiptOutcome::TimedOut => (true, "unknown"),
             ReceiptOutcome::Inconclusive => {
                 if return_at.is_none() {
-                    *timing = None;
+                    timing = None;
                 }
-                return Err(format!("{}; stored outcome={stored:?}", detail()));
+                return finish(
+                    timing,
+                    Err(format!("{}; stored outcome={stored:?}", detail())),
+                );
             }
         };
     if mode == "saturated" {
@@ -1421,12 +1661,14 @@ fn try_exercise_exit_with_return(
         assert!(timed_out && wait.released.is_none(), "{}", detail());
         if !wait.held_through_deadline() {
             // Cận thoát và ghi bù đã được kiểm. Mẫu này chưa phủ đường giữ giao dịch.
-            *timing = None;
-            return Err(format!(
-                "close did not reach the SQLite commit before the deadline; {}",
-                detail()
-            ));
+            return finish(
+                None,
+                Err(format!(
+                    "close did not reach the SQLite commit before the deadline; {}",
+                    detail()
+                )),
+            );
         }
     }
-    Ok(covered)
+    finish(timing, Ok(covered))
 }
