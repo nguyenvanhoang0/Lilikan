@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/mau-bo-tep/README.md` | Đối chiếu gói Truyện với SQLite | 7–38 | 395 |
-| 2 | `docs/phieu/P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md` | Đã chốt (13/12, TL sau duyệt kế hoạch #195) | 62–68 | 462 |
+| 2 | `docs/phieu/P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md` | Đã chốt (13/12, TL sau duyệt kế hoạch #195) | 64–70 | 462 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 7–44 | 7–44 | 228 |
 
 Ngoài bảng: đọc bản ghi duy nhất trong `mau-bo-tep/goi-truyen/records/modules/wiki/000001.jsonl` và chữ ký `object_registry::create_object` của N1.
