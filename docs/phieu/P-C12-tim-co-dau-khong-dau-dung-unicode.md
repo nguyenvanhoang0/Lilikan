@@ -28,8 +28,14 @@ Truy vấn tìm theo đúng các ca Unicode của đặc tả N3: chữ Việt N
 2. **Có dấu ưu tiên.** Tìm không dấu vẫn ưu tiên kết quả khớp dấu (đã có từ P-C04). Ví dụ: truy vấn `duong` xếp `đường` sau `duong` nếu cùng điểm khác.
 3. **Vị trí kết quả đổi về đoạn gốc đúng.** Offset trả cho giao diện theo đơn vị UTF-16 của đoạn gốc; đoạn trích không cắt giữa cặp thay thế, chuỗi ZWJ hay dấu chồng. Ví dụ: đoạn `👩‍💻X`, khớp `X` → offset UTF-16 5 (hai đơn vị cho 👩, một cho ZWJ, hai cho 💻); trích không tách `👩‍💻`.
 4. **Cụm vắt qua ranh giới đoạn.** Cụm hai từ nằm ở cuối đoạn trước và đầu đoạn sau **không** khớp (đoạn là đơn vị tìm). Ví dụ: `Ren` cuối đoạn 1, `Nam` đầu đoạn 2, truy vấn `"Ren Nam"` → không kết quả; mỗi từ riêng vẫn tìm được.
-5. **Phạm vi theo vị trí hiện hành.** Sau khi dời Doc từ Truyện A sang B (hoặc ra ngoài), kết quả theo phạm vi B, không còn ở A (cập nhật cả phạm vi đi và đến, 17 §6.2). Ví dụ: tìm trong A sau dời → 0 kết quả; tìm trong B → có.
+5. **Phạm vi theo vị trí hiện hành.** Sau khi dời Doc từ Truyện A sang B (hoặc ra ngoài), kết quả theo phạm vi B, không còn ở A (cập nhật cả phạm vi đi và đến, 17 §6.2). Truy vấn kiểm đầu và phạm vi hiện hành của Doc trước khi cắt giới hạn kết quả. Ví dụ: đầu Doc đã ở B mà chỉ mục chưa bắt kịp → tìm trong A: 0; tìm trong B: 0 tới khi bắt kịp, rồi 1.
 6. **Đang soạn IME không vào chỉ mục.** Chỉ mục lấy bản đã chốt đã lưu; chuỗi đang tổ hợp chưa tới lượt lưu không có trong kết quả (17 §6.8, cột đang soạn IME). Ví dụ: đang gõ `t`+`o`+`a` chưa chốt, kho lưu `to` → tìm `toa` không ra, tìm `to` ra.
+
+## Đã chốt (13/12, TL sau duyệt kế hoạch #209)
+
+- **Ca 2.** Vùng UTF-16 `[đầu, cuối)` tính trong Rust của N5 từ đoạn và revision gốc, không qua IPC. Nối giao diện thuộc P-B27, P-B29.
+- **Ca 8.** Tìm mặc định trên tip bản chính; revision cũ đọc theo ID qua N4 sau khi đối chiếu Doc và ngữ cảnh. Tìm từ khóa trong lịch sử ngoài ca này.
+- **Ca 7.** Tách làm hai, không thêm sự kiện: 7a kiểm lúc truy vấn (đầu và phạm vi hiện hành của Doc, trước giới hạn kết quả), 7b kiểm bắt kịp bằng dựng lại của P-C13 (`snapshot_targets` đọc lại đầu Doc của mọi ngữ cảnh). Fixture chuyển đầu bằng SQL vì sản phẩm chưa có thao tác dời. Cập nhật tăng dần theo sự kiện dời hai ngữ cảnh ra ngoài phiếu (xem Miền hỗ trợ), không đổi dữ liệu đã lập chỉ mục, nên không tăng phiên bản bộ phân tích.
 
 ## Bảng ca
 
@@ -41,7 +47,8 @@ Truy vấn tìm theo đúng các ca Unicode của đặc tả N3: chữ Việt N
 | 4 | Truy vấn có khoảng trắng không ngắt hay nhiều khoảng trắng | Coi như một ranh giới từ |
 | 5 | Đoạn ngắn có emoji ZWJ ở sát chỗ khớp | Trích không cắt giữa cụm |
 | 6 | Cụm hai từ vắt hai đoạn | Không kết quả; từng từ vẫn tìm |
-| 7 | Dời Doc A → B | Kết quả đổi phạm vi đúng |
+| 7a | Chuyển đầu Doc từ A sang B bằng SQL trong fixture (v0 chưa có thao tác dời), chỉ mục chưa bắt kịp | Tìm trong A: 0; tìm trong B: 0. Doc ở A vẫn có kết quả trước khi chuyển |
+| 7b | Như 7a, rồi dựng lại chỉ mục bằng đường của P-C13 | Tìm trong A: 0; tìm trong B: 1, cùng ID Doc và revision |
 | 8 | Doc có hai nhánh, chỉ mục bản chính | Chỉ bản chính; tra bản cũ theo yêu cầu |
 | 9 | Đang tổ hợp IME, chưa lưu | Không có trong kết quả (ca Node ở phiếu editor nếu cần; ca lõi: nội dung lưu quyết định) |
 | 10 | Tìm trong lúc chỉ mục đang cập nhật | Kết quả từ chỉ mục đã công bố; cờ đang cập nhật bật |
@@ -63,24 +70,24 @@ Không migration. Chỉ mục dựng lại khi `analyzer_version` đổi (đã c
 ## Miền hỗ trợ
 
 - Trong miền: tiếng Việt NFC và NFD, dấu chồng, emoji ZWJ, cặp thay thế, khoảng trắng không ngắt (MHT của N3, P-T03).
-- **Ngoài miền:** TCVN3, VNI-Windows (chỉ báo `io.legacy_encoding` khi nhập, không tìm); chữ viết không phải Latin ngoài việc khớp đúng từng ký tự; tách từ tiếng Việt theo từ điển.
+- **Ngoài miền:** cập nhật tăng dần theo sự kiện dời Doc giữa hai Truyện: v0 chưa có thao tác sản phẩm tạo lần dời đó (`lib_chapter_move` chỉ đổi vị trí trong một Truyện, `structure.moved` mang một ngữ cảnh, bộ chiếu Doc của N5 không đăng ký sự kiện dời). Làm ở phiếu sau khi có thao tác dời. TCVN3, VNI-Windows (chỉ báo `io.legacy_encoding` khi nhập, không tìm); chữ viết không phải Latin ngoài việc khớp đúng từng ký tự; tách từ tiếng Việt theo từ điển.
 
 ## Tiến độ
 
 - [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Ca bộ mẫu `bo_dau_mau.json` và `unicode_mau.json` làm đỏ rồi xanh (ca 1–5)
-- [ ] Phạm vi sau dời, bản chính, đang cập nhật (ca 7, 8, 10)
+- [ ] Phạm vi sau dời, bản chính, đang cập nhật (ca 7a, 7b, 8, 10)
 - [ ] Cụm vắt ranh giới, IME (ca 6, 9)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 10 ca có bộ thử; đáp án từ tệp mẫu, không tự tính bằng chính mã Rust
+- [ ] 11 ca (ca 7 gồm 7a và 7b) có bộ thử; đáp án từ tệp mẫu, không tự tính bằng chính mã Rust
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
-Bộ chạy nền (P-C11); dựng lại chỉ mục theo lệnh (P-C13); mở đúng bản hoặc đoạn (P-C15); màn tìm (P-B27, P-B29).
+Sự kiện dời Doc giữa hai Truyện và thao tác ghi tương ứng ở N2 (phiếu sau); bộ chạy nền (P-C11); dựng lại chỉ mục theo lệnh (P-C13); mở đúng bản hoặc đoạn (P-C15); màn tìm (P-B27, P-B29).
 
 ## Bàn giao
 
