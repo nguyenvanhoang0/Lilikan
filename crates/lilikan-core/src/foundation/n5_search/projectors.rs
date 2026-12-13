@@ -1,6 +1,6 @@
 //! Sổ bộ chiếu và giao dịch công bố kết quả N5.
 
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet, num::NonZeroU32};
 
 use rusqlite::{Connection, Transaction, params};
 use uuid::Uuid;
@@ -133,20 +133,34 @@ impl SearchProjectors {
     pub(super) fn write_snapshot(
         &self,
         source: &Connection,
-        index: &Transaction<'_>,
+        index: &mut Connection,
         generation: i64,
+        limit: NonZeroU32,
+        mut report: impl FnMut(i64) -> Result<(), AppError>,
+        check_cancel: impl Fn() -> Result<(), AppError>,
     ) -> Result<(), AppError> {
+        let mut completed = 0;
         for projector in self.registered.iter().map(Box::as_ref) {
+            check_cancel()?;
             let targets = projector
                 .snapshot_targets(source)
                 .map_err(|error| projector_error(projector, error))?;
-            for target in targets {
-                let projection = projector
-                    .project(source, target)
-                    .map_err(|error| projector_error(projector, error))?;
-                if let Some(projection) = projection {
-                    insert_projection(index, projector, target, generation, projection)?;
+            for batch in targets.chunks(limit.get() as usize) {
+                check_cancel()?;
+                let tx = index.transaction()?;
+                for &target in batch {
+                    let projection = projector
+                        .project(source, target)
+                        .map_err(|error| projector_error(projector, error))?;
+                    if let Some(projection) = projection {
+                        insert_projection(&tx, projector, target, generation, projection)?;
+                    }
                 }
+                tx.commit()?;
+                completed += batch.len() as i64;
+                report(completed)?;
+                #[cfg(test)]
+                super::tests::observe_rebuild_progress(completed);
             }
         }
         Ok(())

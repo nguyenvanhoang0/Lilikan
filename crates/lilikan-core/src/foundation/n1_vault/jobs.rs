@@ -125,30 +125,7 @@ impl Vault {
         mut run_batch: impl FnMut(&Transaction<'_>, i64) -> Result<JobBatch, AppError>,
     ) -> Result<JobStatus, AppError> {
         let _claim = self.claim_job(job_id)?;
-        let queued = self.utc_now_ms()?;
-        let (mut status, attempt_id) = self.write(DbFile::Workspace, |tx| {
-            let status = read_status(tx, job_id)?;
-            if status.phase == JobPhase::Done {
-                return Ok((status, None));
-            }
-
-            let attempt_id = Uuid::new_v4();
-            tx.execute(
-                "INSERT INTO op_attempts (attempt_id, job_id, queued_utc_ms, started_utc_ms)
-                 VALUES (?1, ?2, ?3, ?4)",
-                params![
-                    attempt_id.as_bytes(),
-                    job_id.as_bytes(),
-                    queued,
-                    self.utc_now_ms()?
-                ],
-            )?;
-            tx.execute(
-                "UPDATE op_jobs SET phase = 'running', final_result = NULL WHERE job_id = ?1",
-                [job_id.as_bytes()],
-            )?;
-            Ok((status, Some(attempt_id)))
-        })?;
+        let (mut status, attempt_id) = self.begin_job_attempt(job_id, false)?;
         let Some(attempt_id) = attempt_id else {
             return Ok(status);
         };
@@ -211,6 +188,98 @@ impl Vault {
                 }
             }
         }
+    }
+    /// Tìm việc theo kho đã có nhưng chưa xong để thử lại từ nguồn.
+    pub(in crate::foundation) fn unfinished_vault_job(
+        &self,
+        job_kind: &str,
+    ) -> Result<Option<Uuid>, AppError> {
+        self.read(DbFile::Workspace, |conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT job_id FROM op_jobs
+                 WHERE job_kind = ?1 AND scope_id IS NULL AND phase <> 'done'
+                 ORDER BY requested_utc_ms DESC, job_id DESC LIMIT 1",
+                    [job_kind],
+                    |row| row.get(0).map(Uuid::from_bytes),
+                )
+                .optional()?)
+        })
+    }
+
+    /// Chạy lại từ 0 cho việc dựng dữ liệu dẫn xuất. Phần tính ở ngoài hàng ghi.
+    /// Hàm báo tiến độ nhận số mục đã commit vào tệp dựng, ghi bằng giao dịch ngắn.
+    /// Lỗi giữ mã của ca dùng, `op.cancelled` kết thúc lần thử ở trạng thái hủy.
+    pub(in crate::foundation) fn run_job_with_progress(
+        &self,
+        job_id: Uuid,
+        work: impl FnOnce(&mut dyn FnMut(i64) -> Result<(), AppError>) -> Result<(), AppError>,
+    ) -> Result<JobStatus, AppError> {
+        let _claim = self.claim_job(job_id)?;
+        let (status, attempt_id) = self.begin_job_attempt(job_id, true)?;
+        let Some(attempt_id) = attempt_id else {
+            return Ok(status);
+        };
+        let result = work(&mut |items| {
+            self.write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE op_jobs SET item_count = ?2 WHERE job_id = ?1",
+                    params![job_id.as_bytes(), items],
+                )?;
+                Ok(())
+            })
+        });
+        let phase = match &result {
+            Ok(()) => JobPhase::Done,
+            Err(error) if error.code == "op.cancelled" => JobPhase::Cancelled,
+            Err(_) => JobPhase::Failed,
+        };
+        let status = self.write(DbFile::Workspace, |tx| {
+            finish_attempt(
+                tx,
+                job_id,
+                attempt_id,
+                phase,
+                result.as_ref().err().map(|error| error.code.as_str()),
+                self.utc_now_ms()?,
+            )?;
+            read_status(tx, job_id)
+        })?;
+        result.map(|()| status)
+    }
+
+    fn begin_job_attempt(
+        &self,
+        job_id: Uuid,
+        restart: bool,
+    ) -> Result<(JobStatus, Option<Uuid>), AppError> {
+        let queued = self.utc_now_ms()?;
+        self.write(DbFile::Workspace, |tx| {
+            let status = read_status(tx, job_id)?;
+            if status.phase == JobPhase::Done {
+                return Ok((status, None));
+            }
+
+            let attempt_id = Uuid::new_v4();
+            tx.execute(
+                "INSERT INTO op_attempts (attempt_id, job_id, queued_utc_ms, started_utc_ms)
+                 VALUES (?1, ?2, ?3, ?4)",
+                params![
+                    attempt_id.as_bytes(),
+                    job_id.as_bytes(),
+                    queued,
+                    self.utc_now_ms()?
+                ],
+            )?;
+            tx.execute(
+                "UPDATE op_jobs SET phase = 'running', final_result = NULL,
+                    item_count = CASE WHEN ?2 THEN 0 ELSE item_count END,
+                    receipt = CASE WHEN ?2 THEN NULL ELSE receipt END
+                 WHERE job_id = ?1",
+                params![job_id.as_bytes(), restart],
+            )?;
+            Ok((read_status(tx, job_id)?, Some(attempt_id)))
+        })
     }
 }
 

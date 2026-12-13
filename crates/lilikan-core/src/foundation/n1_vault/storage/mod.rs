@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf, absolute};
-use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::sync::{Arc, Mutex, OnceLock, RwLock, Weak};
 use std::time::Duration;
 use std::{
     fs::{self, File, OpenOptions},
@@ -30,7 +30,8 @@ mod workspace_marks;
 mod writer;
 
 use workspace_marks::WorkspaceChanges;
-use writer::Writer;
+pub(in crate::foundation) use writer::StagedIndex;
+use writer::{IndexAccess, Writer};
 
 #[cfg(test)]
 mod defaults;
@@ -92,6 +93,7 @@ struct VaultStorage {
     clock: Arc<dyn Clock + Send + Sync>,
     active_jobs: Mutex<HashSet<Uuid>>,
     writers: Option<VaultWriters>,
+    index: RwLock<IndexAccess>,
     folder_origin: OnceLock<PathBuf>,
     search_state: OnceLock<Box<dyn Any + Send + Sync>>,
     unknown_capabilities: Vec<String>,
@@ -104,7 +106,6 @@ struct VaultStorage {
 struct VaultWriters {
     workspace: Writer,
     journal: Writer,
-    index: Writer,
 }
 
 pub(super) struct JobClaim<'a> {
@@ -132,7 +133,7 @@ impl Vault {
     }
 
     /// Cấp đồng hồ khi mở kho lần đầu. Kho đang mở tiếp tục dùng đồng hồ đã cấp.
-    pub(super) fn open_with_clock(
+    pub(in crate::foundation) fn open_with_clock(
         directory: impl AsRef<Path>,
         clock: Arc<dyn Clock + Send + Sync>,
     ) -> Result<Self, AppError> {
@@ -166,7 +167,7 @@ impl Vault {
             Default::default()
         };
         let writers = if policy.read_only {
-            for file in [DbFile::Workspace, DbFile::Journal, DbFile::Index] {
+            for file in [DbFile::Workspace, DbFile::Journal] {
                 let path = directory.join(file.name());
                 if path.try_exists()? {
                     let mut conn =
@@ -180,14 +181,18 @@ impl Vault {
             let writers = VaultWriters {
                 workspace: open(DbFile::Workspace)?,
                 journal: open(DbFile::Journal)?,
-                index: open(DbFile::Index)?,
             };
             remove_interrupted_staging(&directory)?;
             Some(writers)
         };
+        let index_available = open_vault_index(&directory, policy.read_only)?;
+        if !policy.read_only {
+            writer::discard_index_staging(&directory)?;
+        }
         let storage = Arc::new(VaultStorage {
             clock,
             writers,
+            index: RwLock::new(IndexAccess::new(index_available)),
             folder_origin: OnceLock::new(),
             search_state: OnceLock::new(),
             unknown_capabilities: policy.unknown_capabilities,
@@ -330,6 +335,89 @@ impl Vault {
         })
     }
 
+    /// Đọc thế hệ đã công bố. Index thiếu hoặc hỏng lúc mở kho trả None.
+    pub(in crate::foundation) fn read_index<T>(
+        &self,
+        read: impl FnOnce(&Connection) -> Result<T, AppError>,
+    ) -> Result<Option<T>, AppError> {
+        let access = self
+            .storage
+            .index
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !access.available {
+            return Ok(None);
+        }
+        with_query_only(true, || {
+            let mut conn = self.open_index_reader()?;
+            let tx = conn.transaction()?;
+            let result = read(&tx)?;
+            tx.commit()?;
+            Ok(Some(result))
+        })
+    }
+
+    /// Dựng và flush ứng viên cùng thư mục. Lỗi SQLite và tệp giữ mã theo tầng phát sinh.
+    pub(in crate::foundation) fn stage_index<T>(
+        &self,
+        build: impl FnOnce(&mut Connection) -> Result<T, AppError>,
+    ) -> Result<(StagedIndex, T), AppError> {
+        if self.is_read_only() {
+            return Err(AppError::new("vault.read_only"));
+        }
+        writer::stage_index(self.directory(), self.storage.clock.as_ref(), build)
+    }
+
+    /// Kiểm thế hệ dưới quyền Index độc quyền rồi thay tệp nguyên tử.
+    pub(in crate::foundation) fn publish_index(
+        &self,
+        staged: StagedIndex,
+        confirm: impl FnOnce(Option<&Connection>) -> Result<(), AppError>,
+    ) -> Result<(), AppError> {
+        self.storage
+            .index
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .publish(
+                self.directory(),
+                self.storage.clock.as_ref(),
+                staged,
+                confirm,
+            )
+    }
+
+    fn open_index_reader(&self) -> Result<Connection, AppError> {
+        let conn = Connection::open_with_flags(
+            self.directory().join(DbFile::Index.name()),
+            OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )?;
+        configure_connection(&conn, DbFile::Index)?;
+        conn.pragma_update(None, "query_only", true)?;
+        Ok(conn)
+    }
+
+    fn with_index_connection<T>(
+        &self,
+        query_only: bool,
+        operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
+        let access = self
+            .storage
+            .index
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !access.available {
+            return Err(AppError::new("io.unreadable").with_detail("Index not available"));
+        }
+        if query_only {
+            return operation(&mut self.open_index_reader()?);
+        }
+        if self.is_read_only() {
+            return Err(AppError::new("vault.read_only"));
+        }
+        access.write(self.directory(), operation)
+    }
+
     fn with_connection<T>(
         &self,
         file: DbFile,
@@ -341,6 +429,9 @@ impl Vault {
                 .with_detail(format!("{}: not a workspace database", file.name())));
         }
         with_query_only(query_only, || {
+            if file == DbFile::Index {
+                return self.with_index_connection(query_only, operation);
+            }
             if query_only {
                 let mut conn = Connection::open_with_flags(
                     self.storage.directory.join(file.name()),
@@ -358,8 +449,9 @@ impl Vault {
             let writer = match file {
                 DbFile::Workspace => &writers.workspace,
                 DbFile::Journal => &writers.journal,
-                DbFile::Index => &writers.index,
-                DbFile::Usage | DbFile::Diagnostics => return Err(AppError::new("internal.bug")),
+                DbFile::Index | DbFile::Usage | DbFile::Diagnostics => {
+                    return Err(AppError::new("internal.bug"));
+                }
             };
             writer.run(|conn| {
                 conn.pragma_update(None, "query_only", false)?;
@@ -449,13 +541,76 @@ pub fn open_machine_file(
     open_file(directory, file)
 }
 
+fn open_vault_index(directory: &Path, read_only: bool) -> Result<bool, AppError> {
+    let path = directory.join(DbFile::Index.name());
+    if read_only && !path.try_exists()? {
+        return Ok(false);
+    }
+    let open = || {
+        let conn = if read_only {
+            let mut conn =
+                open_checked_connection(&path, DbFile::Index, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            migration::check(&mut conn, DbFile::Index)?;
+            conn
+        } else {
+            open_file(directory, DbFile::Index)?
+        };
+        index_is_corrupt(&conn)
+    };
+    match open() {
+        Ok(corrupt) => Ok(!corrupt),
+        Err(error) if error.code == "io.unreadable" && has_managed_index_header(&path)? => {
+            // CANTOPEN và lỗi quyền/khóa không chứng minh tệp hỏng.
+            let conn = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            if index_is_corrupt(&conn)? {
+                Ok(false)
+            } else {
+                Err(error)
+            }
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn index_is_corrupt(conn: &Connection) -> Result<bool, AppError> {
+    let check = conn.pragma_query_value(None, "quick_check", |row| row.get::<_, String>(0));
+    match check {
+        Ok(result) => Ok(result != "ok"),
+        Err(error)
+            if matches!(
+                error.sqlite_error_code(),
+                Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)
+            ) =>
+        {
+            Ok(true)
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+fn has_managed_index_header(path: &Path) -> Result<bool, AppError> {
+    use std::io::Read;
+
+    let mut header = [0; 72];
+    match File::open(path)?.read_exact(&mut header) {
+        Ok(()) => Ok(&header[..16] == b"SQLite format 3\0"
+            && header[18..20] == [2, 2]
+            && header[68..72] == DbFile::Index.application_id().to_be_bytes()),
+        Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => Ok(false),
+        Err(error) => Err(error.into()),
+    }
+}
+
 fn open_file(directory: &Path, file: DbFile) -> Result<Connection, AppError> {
-    let path = directory.join(file.name());
+    open_database(&directory.join(file.name()), file)
+}
+
+fn open_database(path: &Path, file: DbFile) -> Result<Connection, AppError> {
     // Kiểm tệp có sẵn ở chế độ chỉ đọc trước khi SQLite có thể ghi hoặc phục hồi journal.
     if path.try_exists()? {
-        open_checked_connection(&path, file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        open_checked_connection(path, file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     }
-    let mut conn = open_checked_connection(&path, file, OpenFlags::default())?;
+    let mut conn = open_checked_connection(path, file, OpenFlags::default())?;
     configure_connection(&conn, file)?;
     // journal_mode trả về chế độ thực tế, có thể khác chế độ yêu cầu.
     let mode: String =

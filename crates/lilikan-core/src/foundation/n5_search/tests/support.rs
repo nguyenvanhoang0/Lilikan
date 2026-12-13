@@ -57,7 +57,7 @@ pub(super) fn block_database_write<T>(
     })
 }
 
-type IndexSnapshot = (Vec<Value>, Vec<Vec<Value>>);
+pub(super) type IndexSnapshot = (Vec<Value>, Vec<Vec<Value>>);
 
 pub(super) fn index_snapshot(conn: &Connection) -> IndexSnapshot {
     fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Vec<Value>> {

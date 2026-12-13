@@ -1,10 +1,10 @@
 use std::{num::NonZeroUsize, path::Path, process};
 
 use super::{
-    AFTER_INDEX_COMMIT, BATCH_LIMIT, DbFile, INTERRUPTED, NOW, PANE, SearchIndex, SearchProjectors,
-    Vault, Workspace, assert_segments, block_database_write, child_directory, event_head,
-    index_snapshot, interrupt_child, is_breakpoint, save, search_status, update_search_index,
-    with_breakpoints,
+    BATCH_LIMIT, DbFile, INTERRUPTED, NOW, OpId, PANE, SearchIndex, SearchProjectors, Vault,
+    VerCreateReq, Workspace, assert_segments, block_database_write, child_directory, event_head,
+    index_snapshot, interrupt_child, is_breakpoint, main_tip, save, search_status, set_main,
+    update_search_index, ver_create, with_breakpoints,
 };
 
 // Nghiệm thu P-C13 ca 1: sau khi mất Index, chỉ công bố khi đủ mọi Doc.
@@ -55,6 +55,51 @@ fn p_c13_recreates_a_missing_index_before_publishing_all_docs() {
         workspace.query("nắng ngoài hiên")[0].source_id,
         second.doc_id.0
     );
+}
+
+// Nghiệm thu P-C13 bất biến 5: dựng đúng bản chính khi chọn bản khác trong cùng ngữ cảnh.
+#[test]
+fn p_c13_rebuild_uses_the_selected_main_version_in_context() {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo");
+    let initial = save(&editor, target, "sông quê");
+    let original = main_tip(workspace.vault()).1;
+    let selected = ver_create(
+        workspace.vault(),
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: target.context_id,
+            doc_id: target.doc_id,
+            expected_rev: initial,
+            source_revision_id: None,
+            label: None,
+        },
+        NOW,
+    )
+    .unwrap()
+    .version_id;
+    let newer = save(&editor, target, "bến vắng");
+    set_main(workspace.vault(), target, original, newer);
+    workspace.update();
+    assert_eq!(workspace.query("sông quê")[0].revision_id, Some(initial));
+    assert!(workspace.query("bến vắng").is_empty());
+
+    set_main(workspace.vault(), target, selected, initial);
+    workspace
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE event_consumers SET state = 'rebuild_needed' WHERE consumer_key = 'search'",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    workspace.update();
+
+    assert!(workspace.query("sông quê").is_empty());
+    assert_eq!(workspace.query("bến vắng")[0].revision_id, Some(newer));
 }
 
 // Nghiệm thu P-C13 ca 1 kề: giữ kho nghiệp vụ mở được khi Index của nó bị hỏng.
@@ -137,15 +182,34 @@ fn p_c13_interrupted_rebuild_leaves_published_generation_unchanged() {
     assert_eq!(workspace.cursor(), event_head(workspace.vault()));
 }
 
+const BEFORE_INDEX_PUBLISH: &str = "search.before_index_publish";
+
 fn interrupt_rebuild_at_durable_boundary(directory: &Path) -> ! {
     let vault = Vault::open(directory).unwrap();
     let search = SearchIndex::bind(&vault, SearchProjectors::default()).unwrap();
-    let (result, visits) = with_breakpoints(&[(AFTER_INDEX_COMMIT, NonZeroUsize::MIN)], || {
+    let (result, visits) = with_breakpoints(&[(BEFORE_INDEX_PUBLISH, NonZeroUsize::MIN)], || {
         update_search_index(&search, BATCH_LIMIT, NOW)
     })
     .unwrap();
-    assert_eq!(visits[AFTER_INDEX_COMMIT], 1);
-    assert!(is_breakpoint(&result.unwrap_err(), AFTER_INDEX_COMMIT));
+    assert_eq!(visits[BEFORE_INDEX_PUBLISH], 1);
+    assert!(is_breakpoint(&result.unwrap_err(), BEFORE_INDEX_PUBLISH));
+    let staged = std::fs::read_dir(directory)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with(".index-rebuild-")
+        })
+        .expect("committed candidate exists before publication");
+    let conn =
+        rusqlite::Connection::open_with_flags(staged, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let count: i64 = conn
+        .query_row("SELECT count(*) FROM search_meta", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(count, 1);
     process::exit(INTERRUPTED);
 }
 

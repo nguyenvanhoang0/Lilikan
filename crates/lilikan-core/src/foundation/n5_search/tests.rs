@@ -32,10 +32,13 @@ use super::{
 };
 
 mod projectors;
+mod rebuild_faults;
+mod rebuild_jobs;
 mod runner;
 mod support;
 mod workflows;
 
+pub(super) use rebuild_jobs::observe_rebuild_progress;
 pub(super) use runner::{observe_batch, observe_batch_wait};
 
 const NOW: i64 = 1_767_340_800_000;

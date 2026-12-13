@@ -1,19 +1,19 @@
 # P-C13 · Khôi phục và dựng lại chỉ mục
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) (bộ chạy nền và sổ bộ chiếu), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) cho nghiệm thu ca 9; **Mở khóa** P-B24 (gọi sau đăng ký kho phục hồi), P-B29 (lệnh tìm)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 602–619 | 725 |
 | 3 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–250 | 839 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–256 | 813 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–223 | 743 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–325 | 1.075 |
 
 Ngoài bảng: Bàn giao của P-C11, P-A21 và P-A23 sau khi gộp; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `search_index_rebuild`.
 
@@ -74,14 +74,14 @@ Không migration. Ghi `index.sqlite3` qua tệp tạm; ghi `op_jobs`.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Dựng lại ở tệp tạm, công bố theo thế hệ (ca 1–4)
-- [ ] Việc nền: hủy, chạy lại, một lượt (ca 5, 11)
-- [ ] Bắt kịp, ẩn nguồn, lỗi hệ tệp (ca 6–9, 12)
-- [ ] Lập chỉ mục sau dựng kho (ca 10); ghi Bàn giao
+- [x] Dựng lại ở tệp tạm, công bố theo thế hệ (ca 1–4)
+- [x] Việc nền: hủy, chạy lại, một lượt (ca 5, 11)
+- [x] Bắt kịp, ẩn nguồn, lỗi hệ tệp (ca 6–9, 12)
+- [x] Lập chỉ mục sau dựng kho (ca 10); ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 12 ca có bộ thử. Ca 6 giữ làm hồi quy nếu xanh trên mã cũ; các ca còn lại đi qua đúng biên và đỏ trước khi sửa
+- [x] 12 ca có bộ thử. Ca 6 giữ làm hồi quy nếu xanh trên mã cũ; các ca còn lại đi qua đúng biên và đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -90,12 +90,12 @@ Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm Bàn giao P-C11/P-A21, xác nhận và trả lời TL trên PR #189, diff PR #190 để đối chiếu phạm vi và bốn điều kiện. Tra danh mục, tham số, tên lệnh, mã lỗi và mã N1/N5 liên quan để định vị nguồn nghiệp vụ, kết nối Index và điểm ngắt.
-- **Đã xong** N5 lấy đích từ snapshot Workspace, gồm hồ sơ Wiki đã cắt sự kiện và mô-đun đang tắt. Dựng lại thân văn và dấu nguồn từ snapshot. Kiểm lại metadata trong giao dịch Index để lượt 42 giữ nguyên 43 và con trỏ nếu 43 đã công bố.
-- **Kiểm** Gate `tiep-tuc` đạt. Bảy tái hiện đỏ tại `f8b09ed`. Ca 2, 3, 7 và ca 4 kề xanh sau sửa. Ca 6 xanh trên mã gốc và sau sửa. `cargo test`: 416 đạt, 1 bỏ qua, 3 đỏ ở mất Index, Index hỏng và ngắt trước công bố. Fmt, Clippy, bộ kiểm SQLite, hợp đồng, ba `tools/check_*.py` và ba lệnh kiểm app đạt.
-- **Còn mở** PR #190 phải gộp trước khi sửa vòng đời kết nối Index và API tiến độ ở N1. Ca 9 cần hàm ánh xạ và thử lại P-A23 từ PR #182. Còn dựng và công bố tệp tạm, tiến độ/hủy/dùng lại việc, ca lỗi tệp, `updating` và điểm gọi lõi ca 10. P-B24 kiểm luồng phục hồi thật.
-- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm Bàn giao P-C11/P-A21/P-A23, các quyết định trên #189 và phạm vi #190, cùng mã N1/N5 và dòng danh mục liên quan để nối nguồn, vòng đời Index, tiến độ và thử lại tệp.
+- **Đã xong** Dựng đủ nguồn từ snapshot, kể cả Wiki tắt hoặc sự kiện đã cắt. N1 checkpoint, đóng kết nối và thay tệp dưới quyền độc quyền. N5 kiểm thế hệ rồi mới tiến con trỏ. Một việc dùng chung ID, hủy ở biên lô và chạy lại từ đầu. Tìm đọc thế hệ đã công bố hoặc trả rỗng trong lúc dựng, tùy tình trạng Index cũ.
+- **Kiểm** Có bằng chứng đỏ trên mã gốc cho ca 1–5, 7–12. Ca 6 là hồi quy xanh. 15 ca P-C13 và toàn bộ Rust đạt, 588 đạt và 3 bỏ qua có sẵn. Fmt, Clippy, SQLite, hợp đồng, gói mẫu, bộ kiểm tools và ba lệnh app đạt. CI xem trên PR.
+- **Còn mở** P-B24 gọi `start_search_after_restore(&index, limit, now)` sau đăng ký kho và kiểm luồng phục hồi thật. `start_search_rebuild` trả `job_id`; theo dõi bằng `Vault::job_status`, yêu cầu hủy bằng `cancel_search_rebuild`. `search_status.updating` báo lượt dựng cho bên nối tìm kiếm.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-- Các câu hỏi của kế hoạch đã được TL trả lời trên PR #189. PR #190 đang chờ duyệt và gộp để áp dụng phạm vi N1.
+Index có header mất dấu nhận diện của Lilikan trả `io.unreadable` theo cách hiểu hẹp MHT-02. Cần chỉ dấu sở hữu nào để tự dựng lại trong ca này nếu mở rộng miền?

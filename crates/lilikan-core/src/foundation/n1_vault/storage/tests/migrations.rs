@@ -3,6 +3,37 @@ use sha2::{Digest, Sha256};
 
 use super::{DbFile, TempDir, Vault};
 
+// Nghiệm thu P-C13 ca 8 kề: SQLite tự trả FULL khi đã chạm giới hạn trang.
+#[test]
+fn p_c13_sqlite_full_in_candidate_keeps_published_file() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let path = directory.0.join(DbFile::Index.name());
+    let original = std::fs::read(&path).unwrap();
+    let result = vault.stage_index(|candidate| {
+        candidate.execute("CREATE TABLE fixture_full (data BLOB)", [])?;
+        let pages: i64 = candidate.pragma_query_value(None, "page_count", |row| row.get(0))?;
+        candidate.pragma_update(None, "max_page_count", pages)?;
+        let failure = candidate
+            .execute("INSERT INTO fixture_full VALUES (zeroblob(65536))", [])
+            .unwrap_err();
+        assert_eq!(
+            failure.sqlite_error_code(),
+            Some(rusqlite::ErrorCode::DiskFull)
+        );
+        Err::<(), _>(failure.into())
+    });
+    assert_eq!(result.err().unwrap().code, "db.disk_full");
+    assert_eq!(std::fs::read(path).unwrap(), original);
+    assert!(directory.0.read_dir().unwrap().all(|entry| {
+        !entry
+            .unwrap()
+            .file_name()
+            .to_string_lossy()
+            .starts_with(".index-rebuild-")
+    }));
+}
+
 // Nghiệm thu P-A07, MHT-05: mở lỗi giữa chừng không để lại kho dùng chung dở dang.
 #[test]
 fn retries_open_after_a_later_file_fails_migration_check() {
