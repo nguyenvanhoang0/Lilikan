@@ -1,6 +1,6 @@
 # P-M02 · Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (đã thảo luận, chủ dự án chốt 12/12); **Mở khóa** [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), phiếu hợp đồng đọc `wiki.v1`, phiếu chiếu tìm kiếm Wiki, phiếu M7 dùng đích `ref`, phiếu gói Wiki
 
 ## Mục lục đọc
