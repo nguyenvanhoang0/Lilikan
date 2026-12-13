@@ -58,7 +58,7 @@ Tác giả tự đặt được loại quan hệ thuộc họ 17 «Khác» (ch�
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m03_rel/0002_ho_17_khac.sql` (mới); `docs/phat-trien/sqlite/so_chu_so_huu.toml`, `cot_json.toml` nếu cần (chỉ thêm); `crates/lilikan-core/src/modules/m03_rel/` (kiểm họ theo `[m03.relation]` khi tạo loại, bộ thử nâng cấp). Không chạm `migration.rs` và `n1_vault/` (chỉ đọc), `app/`, `src-tauri/`.
+`docs/phat-trien/sqlite/workspace/m03_rel/0002_ho_17_khac.sql` (mới); `docs/phat-trien/sqlite/so_chu_so_huu.toml`, `cot_json.toml` nếu cần (chỉ thêm); `crates/lilikan-core/src/modules/m03_rel/` (kiểm họ theo `[m03.relation]` khi tạo loại, bộ thử nâng cấp). **Ngoại lệ hẹp ở N1 (13/12, TL, theo #199):** `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` và `storage/mod.rs`, chỉ trong `#[cfg(test)]`: một điểm cấp danh mục migration Workspace của một chủ tới mốc đã chọn, hàm mở kho dùng đúng đường `Vault::open`, và dòng xuất hàm này cho bộ thử. Không đổi danh mục nhúng, thứ tự, tổng kiểm, hành vi mở của bản dựng thường. Ngoài ra không chạm `n1_vault/` (chỉ đọc), `app/`, `src-tauri/`. M02 dùng lại hàm này cho ca 17, không thêm tệp N1 nào khác.
 
 ## Hợp đồng
 
