@@ -1,5 +1,6 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use rusqlite::Transaction;
 use sha2::{Digest, Sha256};
@@ -23,6 +24,49 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
+
+// Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
+static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {
+    let root = Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/workspace"
+    ));
+    let mut migrations = Vec::new();
+    for directory in fs::read_dir(root).unwrap() {
+        let directory = directory.unwrap();
+        if !directory.file_type().unwrap().is_dir() {
+            continue;
+        }
+        let owner = directory.file_name().into_string().unwrap();
+        for file in fs::read_dir(directory.path()).unwrap() {
+            let file = file.unwrap();
+            if file
+                .path()
+                .extension()
+                .is_some_and(|extension| extension == "sql")
+            {
+                let name = file.file_name().into_string().unwrap();
+                let seq = name.split_once('_').unwrap().0.parse().unwrap();
+                migrations.push((owner.clone(), seq, name));
+            }
+        }
+    }
+    migrations.sort_unstable();
+    migrations
+});
+
+fn assert_workspace_migrations(conn: &Connection) -> Result<(), AppError> {
+    let mut statement =
+        conn.prepare("SELECT owner, seq, name FROM schema_migrations ORDER BY owner, seq, name")?;
+    let applied: Vec<(String, i64, String)> = statement
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+        .collect::<Result<Vec<_>, _>>()?;
+    assert_eq!(
+        applied, *WORKSPACE_MIGRATIONS,
+        "Workspace schema_migrations"
+    );
+    Ok(())
+}
 
 fn load_workspace_sample(vault: &Vault) -> Result<(), AppError> {
     // Dữ liệu mẫu có giao dịch riêng.
@@ -140,20 +184,14 @@ fn accepts_existing_empty_database() {
     drop(conn);
 
     let vault = Vault::open(&directory.0).unwrap();
-    let (application_id, migration_count): (i32, i64) = vault
+    vault
         .read(DbFile::Workspace, |conn| {
-            let application_id =
+            let application_id: i32 =
                 conn.pragma_query_value(None, "application_id", |row| row.get(0))?;
-            let migration_count =
-                conn.query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
-                    row.get(0)
-                })?;
-            Ok((application_id, migration_count))
+            assert_eq!(application_id, DbFile::Workspace.application_id());
+            assert_workspace_migrations(conn)
         })
         .unwrap();
-
-    assert_eq!(application_id, DbFile::Workspace.application_id());
-    assert_eq!(migration_count, 17);
 }
 
 // Nghiệm thu P-A01: tệp ID 0 có schema lạ bị từ chối và giữ nguyên byte.
@@ -201,20 +239,52 @@ fn rejects_wrong_application_id() {
     assert_eq!(mode, "delete");
 }
 
+fn database_tables(conn: &Connection) -> Result<Vec<String>, AppError> {
+    let mut statement = conn.prepare(
+        "SELECT name FROM sqlite_schema
+         WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+         AND sql NOT LIKE 'CREATE VIRTUAL%' AND name NOT LIKE 'search_postings_%'
+         ORDER BY name",
+    )?;
+    let tables = statement
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(tables)
+}
+
 fn assert_database_schema(
     conn: &Connection,
     file: DbFile,
     table_count: i64,
     migration_count: i64,
 ) -> Result<(), AppError> {
-    let tables: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM sqlite_schema
-         WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
-         AND sql NOT LIKE 'CREATE VIRTUAL%' AND name NOT LIKE 'search_postings_%'",
-        [],
-        |row| row.get(0),
-    )?;
-    assert_eq!(tables, table_count, "{file:?}");
+    assert_eq!(database_tables(conn)?.len() as i64, table_count, "{file:?}");
+    assert_migration_metadata(conn, file, migration_count)
+}
+
+fn assert_workspace_schema(conn: &Connection) -> Result<(), AppError> {
+    let catalog: toml::Table = toml::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/so_chu_so_huu.toml"
+    )))
+    .unwrap();
+    let mut expected_tables: Vec<_> = catalog["workspace"]
+        .as_table()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    expected_tables.sort_unstable();
+    assert_eq!(database_tables(conn)?, expected_tables, "Workspace tables");
+    assert_workspace_migrations(conn)?;
+    assert_migration_metadata(conn, DbFile::Workspace, WORKSPACE_MIGRATIONS.len() as i64)
+}
+
+fn assert_migration_metadata(
+    conn: &Connection,
+    file: DbFile,
+    migration_count: i64,
+) -> Result<(), AppError> {
     let migrations: (i64, i64) = conn.query_row(
         "SELECT COUNT(*), COUNT(*) FILTER (
              WHERE length(checksum) = 64 AND checksum NOT GLOB '*[^0-9a-f]*'
@@ -234,10 +304,10 @@ fn creates_workspace_files_and_loads_sample_data() {
     let directory = temp_dir.0.join("missing").join("workspace");
     let vault = Vault::open(&directory).unwrap();
 
-    for (file, application_id, synchronous, table_count, migration_count) in [
-        (DbFile::Workspace, b"LLKW", 2, 169, 17),
-        (DbFile::Journal, b"LLKJ", 1, 15, 4),
-        (DbFile::Index, b"LLKI", 1, 3, 1),
+    for (file, application_id, synchronous) in [
+        (DbFile::Workspace, b"LLKW", 2),
+        (DbFile::Journal, b"LLKJ", 1),
+        (DbFile::Index, b"LLKI", 1),
     ] {
         assert!(directory.join(file.name()).is_file());
         vault
@@ -261,7 +331,12 @@ fn creates_workspace_files_and_loads_sample_data() {
                 let wal: String =
                     conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
                 assert_eq!(wal, "wal");
-                assert_database_schema(conn, file, table_count, migration_count)
+                match file {
+                    DbFile::Workspace => assert_workspace_schema(conn),
+                    DbFile::Journal => assert_database_schema(conn, file, 15, 4),
+                    DbFile::Index => assert_database_schema(conn, file, 3, 1),
+                    _ => unreachable!("Only the vault databases are checked here"),
+                }
             })
             .unwrap();
     }
@@ -377,14 +452,18 @@ fn resumes_after_third_file_migration_fails() {
     assert_eq!(error.code, "db.integrity");
     assert!(error.detail.unwrap().contains("0001_n5_tim_kiem.sql"));
 
-    for (file, expected_count) in [(DbFile::Workspace, 17), (DbFile::Journal, 4)] {
+    for file in [DbFile::Workspace, DbFile::Journal] {
         let conn = Connection::open(directory.0.join(file.name())).unwrap();
-        let count: i64 = conn
-            .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
-                row.get(0)
-            })
-            .unwrap();
-        assert_eq!(count, expected_count, "{file:?}");
+        if file == DbFile::Workspace {
+            assert_workspace_migrations(&conn).unwrap();
+        } else {
+            let count: i64 = conn
+                .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
+                    row.get(0)
+                })
+                .unwrap();
+            assert_eq!(count, 4, "{file:?}");
+        }
         // Đánh dấu các mục đã ghi để kiểm lần mở sau giữ nguyên sổ.
         conn.execute("UPDATE schema_migrations SET applied_utc_ms = 0", [])
             .unwrap();
@@ -409,13 +488,17 @@ fn resumes_after_third_file_migration_fails() {
     drop(index);
 
     let vault = Vault::open(&directory.0).unwrap();
+    let workspace_count = WORKSPACE_MIGRATIONS.len() as i64;
     for (file, expected_count, previous_count) in [
-        (DbFile::Workspace, 17, 17),
+        (DbFile::Workspace, workspace_count, workspace_count),
         (DbFile::Journal, 4, 4),
         (DbFile::Index, 1, 0),
     ] {
         let counts: (i64, i64) = vault
             .read(file, |conn| {
+                if file == DbFile::Workspace {
+                    assert_workspace_migrations(conn)?;
+                }
                 Ok(conn.query_row(
                     "SELECT COUNT(*), SUM(applied_utc_ms = 0) FROM schema_migrations",
                     [],
