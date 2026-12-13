@@ -5,6 +5,7 @@ mod content;
 mod create;
 mod list;
 mod main_version;
+pub(super) mod rebuild_rows;
 mod restore;
 mod retention;
 mod storage;

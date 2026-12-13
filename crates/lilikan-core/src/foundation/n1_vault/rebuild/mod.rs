@@ -2,8 +2,15 @@
 
 mod files;
 mod folder;
+mod payload;
+mod restore;
+pub(in crate::foundation) mod rows;
 
 pub use folder::{RebuildFolderRequest, vault_folder_relink, vault_rebuild_folder};
+pub use restore::{
+    RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest, RestoredVault,
+    VerifiedWorkspace, vault_backup_restore,
+};
 
 #[cfg(test)]
 mod tests;

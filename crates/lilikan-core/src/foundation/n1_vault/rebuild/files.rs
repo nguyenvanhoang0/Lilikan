@@ -61,3 +61,48 @@ fn write_chunk(file: &mut File, bytes: &[u8]) -> io::Result<()> {
     #[cfg(not(test))]
     io::Write::write_all(file, bytes)
 }
+
+pub(super) fn restore_assets(
+    source: &Path,
+    stage: &Path,
+    manifest: &super::super::package::PackageManifest,
+    clock: &dyn Clock,
+) -> Result<(), AppError> {
+    for entry in &manifest.files {
+        if entry.kind != super::super::package::PackageFileKind::Asset {
+            continue;
+        }
+        let destination = stage.join(&entry.path);
+        if let Some(parent) = destination.parent() {
+            with_file_retry(clock, || fs::create_dir_all(parent))?;
+        }
+        copy_file(&source.join(&entry.path), &destination, clock)?;
+    }
+    Ok(())
+}
+
+pub(super) fn verify_restored_assets(
+    stage: &Path,
+    manifest: &super::super::package::PackageManifest,
+) -> Result<(), AppError> {
+    use sha2::{Digest, Sha256};
+
+    for entry in &manifest.files {
+        if entry.kind != super::super::package::PackageFileKind::Asset {
+            continue;
+        }
+        let unreadable = || {
+            AppError::new("io.unreadable").with_detail(format!(
+                "Missing or unreadable restored asset: {}",
+                entry.sha256
+            ))
+        };
+        let mut source = File::open(stage.join(&entry.path)).map_err(|_| unreadable())?;
+        let mut digest = Sha256::new();
+        let bytes = io::copy(&mut source, &mut digest).map_err(|_| unreadable())?;
+        if bytes != entry.bytes || format!("{:x}", digest.finalize()) != entry.sha256 {
+            return Err(unreadable());
+        }
+    }
+    Ok(())
+}

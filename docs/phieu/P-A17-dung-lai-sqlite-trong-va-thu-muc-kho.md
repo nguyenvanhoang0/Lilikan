@@ -93,7 +93,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 - [ ] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
 - [x] Chỉ chỗ mới và id_mismatch (ca 8, 9)
 - [x] Dựng lại thư mục kho (ca 10, 11)
-- [ ] Lỗi hệ tệp, khóa, gửi lại (ca 12, 13, 4)
+- [x] Lỗi hệ tệp, khóa, gửi lại (ca 12, 13, 4)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
@@ -109,12 +109,13 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 7/7 mục phiếu và 1/1 mục Rust. Đọc thêm đáp án D03, sổ chủ sở hữu, mã N1–N6 và phần thay đổi A17/B24 ở #196 để kiểm dữ liệu, điểm ghi và phần việc còn phụ thuộc.
-- Đã xong · Nối đúng ID, cập nhật đường dẫn và con trỏ N5 cùng giao dịch. Dựng lại bộ tệp Toàn Thư viện từ bản làm việc, đọc kiểm ở vùng tạm trên ổ đích rồi công bố vào thư mục rỗng. Điểm gọi lõi là `vault_folder_relink` và `vault_rebuild_folder`.
-- Kiểm · Ca 8–11 đạt. Luồng dựng thư mục cũng đạt tiêm đầy và khóa P-A23 tại lần ghi đích, kiểm lỗi công bố, và hai tiến trình với B nhận `vault.locked` trước dựng. Rust fmt, clippy lõi và 465 ca lõi đạt, 1 bỏ qua sẵn. SQLite, hợp đồng, `check_*.py` và pnpm đạt. Kiểm Rust toàn workspace tại máy thiếu `glib-2.0`.
-- Còn mở · Nhánh dựng Workspace và giao diện đăng ký, ca 1–7, 14, cùng hai ca lỗi và khóa trên chính nhánh dựng Workspace. Điều kiện 1–2 cần ca 2–4 ở biên nạp/đăng ký; điều kiện 3–4 cần lặp trên đích Workspace. TL yêu cầu lấy `main` sau khi #196 gộp mới chạm phần mở rộng. Ca 1 cần hàm nạp Wiki thật của P-M13.
-- Tiêu hao · 3 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 12/12 mục bước + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm quyết định #196, hợp đồng P-M13 và schema của các bảng chụp để giữ đúng quyền ghi và đối chiếu D03.
+- Đã xong · Ca 8–11 và luồng dựng Workspace cho N1–N4. Kiểm gói trước ghi, nạp một giao dịch, đọc kiểm từ đĩa rồi công bố. D03 giữ mốc 3, lần ghi tiếp lên 4. `vault_backup_restore(request, codecs, registry)` gọi `RestoreRegistry::lookup/reserve/publish` với dấu SHA-256, đích chuẩn hóa, `job_id` và bản dựng đã kiểm. B24 giữ ID và thay sổ bền dưới khóa P-B11.
+- Kiểm · Điều kiện 1–2 đạt với sổ thử đọc lại từ đĩa, giả điểm nối Wiki. Điều kiện 3–4 đạt ở thao tác ghi đích và hai tiến trình thật. Ca 5–7 đạt. Rust fmt, clippy lõi và 477 ca lõi đạt, 1 bỏ qua sẵn. SQLite, hợp đồng, `check_*.py` và pnpm đạt. Rust toàn workspace tại máy thiếu `glib-2.0`.
+- Còn mở · Ca 1 chờ hàm Wiki thật của P-M13. Ca 14 đỏ ở `story_received_default`. B24 sẽ lặp ca 3–4 với sổ thật.
+- Tiêu hao · 4 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Đường tạo hai Truyện bình thường của ca 14 chụp ra 42 bản ghi `story_received_default` từ bảng `story_received_defaults` do N6 sở hữu. Gói Toàn Thư viện còn có thể mang `scope_setting`, `module_preference`, `feature_override`, `policy_rule`, `policy_exception` và `kit_apply` của N6. Cần chốt hàm nạp ở N6 để giữ cấu hình như yêu cầu.
+- Ca 14 chụp 42 dòng `story_received_defaults` của N6. Cần chốt phạm vi nạp cấu hình N6 cùng giao dịch.
+- Bản ghi `asset` của P-A15 chỉ có giờ tạo mục ảnh. Gói có ảnh hiện hành từ phiên bản 2 thiếu giờ tạo phiên bản đó. Lõi trả `io.unreadable` và giữ nguồn. Cần chốt dữ liệu cho lần thay ảnh.

@@ -160,7 +160,7 @@ pub(super) fn rebuild_folder(
     Ok(verified.manifest)
 }
 
-fn resolved_destination(path: &Path, clock: &dyn Clock) -> Result<PathBuf, AppError> {
+pub(super) fn resolved_destination(path: &Path, clock: &dyn Clock) -> Result<PathBuf, AppError> {
     let path = absolute(path)?;
     let parent = path.parent().ok_or_else(invalid_destination)?;
     let name = path.file_name().ok_or_else(invalid_destination)?;

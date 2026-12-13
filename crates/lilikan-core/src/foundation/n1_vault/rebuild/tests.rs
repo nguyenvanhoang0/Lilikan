@@ -24,6 +24,7 @@ use crate::{
 };
 
 mod file_ops;
+mod restore;
 
 struct Fixture(PathBuf);
 
