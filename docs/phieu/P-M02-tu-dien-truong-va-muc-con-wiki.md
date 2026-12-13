@@ -1,6 +1,6 @@
 # P-M02 · Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (đã thảo luận, chủ dự án chốt 12/12); **Mở khóa** [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), phiếu hợp đồng đọc `wiki.v1`, phiếu chiếu tìm kiếm Wiki, phiếu M7 dùng đích `ref`, phiếu gói Wiki
 
 ## Mục lục đọc
@@ -98,18 +98,19 @@ Migration `m02_wiki/0002`: tạo `wiki_attribute_defs`, `wiki_attribute_options`
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Đầu nhóm: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô Bảng ca; phiên đầu chỉ nộp kế hoạch)
-- [ ] Migration `0002` và khai báo bảng; ca 15 đến 17
-- [ ] Định nghĩa, tùy chọn: ca 1 đến 6
-- [ ] Giá trị `ref` và đích: ca 7 đến 9
-- [ ] Mục con: ca 10 đến 14, 18
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (phiếu Đầu nhóm: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô Bảng ca; phiên đầu chỉ nộp kế hoạch)
+- [x] Migration `0002` và khai báo bảng; ca 15 đến 17
+- [x] Định nghĩa, tùy chọn: ca 1 đến 6
+- [x] Giá trị `ref` và đích: ca 7 đến 9, 19
+- [x] Mục con: ca 10 đến 14, 18
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 19 ca có bộ thử, đỏ trước khi sửa
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
-- [ ] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
+- [x] 19 ca có bộ thử, đỏ trước khi sửa (ca hồi quy ghi trong bộ thử)
+- [x] Các lệnh kiểm ở `AGENTS.md` và `kiem_tra.py` đạt
+- Điều kiện chuyển PR sang duyệt là CI 5/5, xem [kết quả CI trên PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
+- [x] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
 
 ## Không làm
 
@@ -117,4 +118,12 @@ Gộp hồ sơ và xóa vĩnh viễn đích `ref` (P-M12); hợp đồng đọc 
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu**. Đọc thêm quyết định #199, Phạm vi sửa và phần đã chốt 13/12 sau rebase, cùng các đoạn N6, N1 và DDL `scope_shared_refs` để đối chiếu giao dịch ghi, phép thử bản cũ và phạm vi sở hữu.
+- **Đã xong** · Migration `0002` thêm `wiki_attribute_defs.ref_kind`, `wiki_attribute_options.option_id`, `wiki_attribute_refs.(target_id, target_kind)` và `wiki_sections.{name,parent_section_code,hidden}`. `create_definition`, `set_attribute`, `create_subsection` và các ca ghi của tác giả kiểm `wiki.prof` hiệu lực trong giao dịch. `initialize_scope` giữ đường nạp riêng. Đọc theo phạm vi sở hữu hồ sơ, giữ nguyên chuỗi `date`, và kiểm mã kiểu hai chiều với danh mục. Ca 17 dùng hàm mở thử N1 của P-M03 (#175).
+- **Kiểm** · `cargo test -q -p lilikan-core wiki_off_rejects_subsection_creation_and_reference_replacement` đỏ trước sửa vì cả hai lượt ghi thành công khi Wiki tắt. Ca 17 đỏ ở đối chứng dùng bản mở hiện hành và xanh khi mở N1 với danh mục `0001`. Kho đã chạy `0002` trả `vault.format_newer` ở đúng `m02_wiki/2`, giữ byte Workspace, lược đồ, sổ và dữ liệu. Nhóm M2 đạt 25/25 trên nhánh đã rebase. Rust 691 đạt, 3 bỏ qua theo cấu hình. DDL, hợp đồng, bộ tệp, các bộ kiểm `tools/` và ba lệnh pnpm đạt. Xem [CI của PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
+- **Còn mở** · Duyệt mã vòng 2. Phiếu nối gọi `initialize_scope` khi mở kho và khi tạo Truyện. `wiki.v1` dùng ID tùy chọn và nhãn hiện hành. Chiếu Wiki tra ID kể cả mục ẩn. M7 dùng đích có kiểu. P-M12 xử lý vòng đời đích.
+- **Tiêu hao** · 6 phiên. Thiếu số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- —

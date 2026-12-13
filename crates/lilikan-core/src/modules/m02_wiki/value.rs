@@ -1,0 +1,253 @@
+//! Giá trị nền của Wiki. Đích tham chiếu được ghi cùng giao dịch với hàng giá trị.
+
+use rusqlite::{Connection, OptionalExtension, Row, params};
+use serde_json::Number;
+use uuid::Uuid;
+
+use super::{
+    PROFILE_KIND,
+    definition::{ValueKind, find_option, read_definition},
+    invalid, profile_scope, require_wiki_enabled,
+};
+use crate::{
+    common::{UtcMs, breakpoint::breakpoint, error::AppError},
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
+
+#[cfg(test)]
+pub(super) const AFTER_VALUE_WRITE: &str = "m02_wiki.after_ref_value_write";
+
+/// Giá trị trường thuộc một kiểu đã khai báo. UUID của tùy chọn lưu dưới dạng chuỗi JSON;
+/// danh sách đích trỏ hồ sơ lưu theo thứ tự ở bảng khóa ngoại.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum AttributeValue {
+    Text(String),
+    Number(Number),
+    Date(String),
+    Option(Uuid),
+    Ref(Vec<Uuid>),
+}
+
+impl AttributeValue {
+    fn kind(&self) -> ValueKind {
+        match self {
+            Self::Text(_) => ValueKind::Text,
+            Self::Number(_) => ValueKind::Number,
+            Self::Date(_) => ValueKind::Date,
+            Self::Option(_) => ValueKind::Option,
+            Self::Ref(_) => ValueKind::Ref,
+        }
+    }
+
+    fn encode(&self) -> Result<String, AppError> {
+        match self {
+            Self::Text(text) | Self::Date(text) => serde_json::to_string(text),
+            Self::Number(number) => serde_json::to_string(number),
+            Self::Option(id) => serde_json::to_string(id),
+            Self::Ref(_) => Ok("[]".into()),
+        }
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+    }
+}
+
+/// ID do bên gọi giữ để đặt lại cùng hàng. Phạm vi được suy từ hồ sơ.
+#[derive(Debug)]
+pub struct SetAttribute<'a> {
+    pub id: Uuid,
+    pub profile_id: Uuid,
+    pub section_code: &'a str,
+    pub attribute_code: &'a str,
+    pub position: i64,
+    pub value: &'a AttributeValue,
+}
+
+/// Giá trị đọc lại và tên hiện hành của tùy chọn, kể cả khi trường hay mục đã ẩn.
+#[derive(Debug, Eq, PartialEq)]
+pub struct StoredAttribute {
+    pub id: Uuid,
+    pub profile_id: Uuid,
+    pub section_code: String,
+    pub attribute_code: String,
+    pub position: i64,
+    pub updated_utc_ms: UtcMs,
+    pub value: AttributeValue,
+    pub option_name: Option<String>,
+}
+
+/// Đặt giá trị theo ID, kiểm định nghĩa trong phạm vi và ghi đích cùng giao dịch.
+/// Trả `notfound.object` khi thiếu hồ sơ, định nghĩa hoặc đích; `input.invalid` khi
+/// sai kiểu hay gắn tùy chọn ẩn; `conflict.state` khi ID thuộc một hàng khác.
+/// Khi Wiki tắt trả `module.off`.
+pub fn set_attribute(vault: &Vault, req: &SetAttribute<'_>, now: UtcMs) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let scope_id = profile_scope(tx, req.profile_id)?;
+        require_wiki_enabled(tx, scope_id)?;
+        let definition = read_definition(tx, scope_id, req.attribute_code)?;
+        let previous = read_row(tx, req.id)?;
+        if previous.as_ref().is_some_and(|row| {
+            row.profile_id != req.profile_id || row.section_code != req.section_code
+                || row.attribute_code != req.attribute_code
+        }) {
+            return Err(AppError::new("conflict.state").with_detail("Attribute ID belongs to another field"));
+        }
+        if definition.kind != req.value.kind() || (definition.hidden && previous.is_none()) {
+            return Err(invalid("value"));
+        }
+        if previous.is_none() && !tx.prepare(
+            "SELECT 1 FROM wiki_sections WHERE profile_id = ?1 AND section_code = ?2",
+        )?.exists(params![req.profile_id.as_bytes(), req.section_code])? {
+            return Err(invalid("section_code"));
+        }
+
+        let json = req.value.encode()?;
+        if let AttributeValue::Option(id) = req.value {
+            let option = find_option(tx, scope_id, req.attribute_code, *id)?
+                .ok_or_else(|| invalid("value"))?;
+            let same_option = previous.as_ref().is_some_and(|row| row.json == json);
+            if option.hidden && !same_option {
+                return Err(invalid("value"));
+            }
+        }
+        if let AttributeValue::Ref(targets) = req.value {
+            let Some(kind @ PROFILE_KIND) = definition.ref_kind.as_deref() else {
+                return Err(AppError::new("db.integrity").with_detail("Unsupported reference kind"));
+            };
+            for target_id in targets {
+                validate_target(tx, *target_id, kind)?;
+            }
+        }
+
+        tx.execute(
+            "INSERT INTO wiki_attributes (attribute_id, profile_id, section_code, attribute_code, value, position, updated_utc_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT (attribute_id) DO UPDATE SET value = excluded.value, position = excluded.position,
+               updated_utc_ms = excluded.updated_utc_ms",
+            params![req.id.as_bytes(), req.profile_id.as_bytes(), req.section_code,
+                req.attribute_code, json, req.position, now],
+        )?;
+        if let AttributeValue::Ref(targets) = req.value {
+            breakpoint!(AFTER_VALUE_WRITE);
+            tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id = ?1", [req.id.as_bytes()])?;
+            let mut stmt = tx.prepare(
+                "INSERT INTO wiki_attribute_refs (attribute_id, position, target_id, target_kind) VALUES (?1, ?2, ?3, ?4)",
+            )?;
+            for (position, target) in (0_i64..).zip(targets) {
+                stmt.execute(params![req.id.as_bytes(), position, target.as_bytes(), definition.ref_kind])?;
+            }
+        }
+        Ok(())
+    })
+}
+
+fn validate_target(conn: &Connection, target: Uuid, ref_kind: &str) -> Result<(), AppError> {
+    let (kind, is_available) = conn
+        .query_row(
+            "SELECT o.kind, (o.presence = 'present' AND o.lifecycle <> 'purged_stub'
+           AND EXISTS (SELECT 1 FROM wiki_profiles WHERE profile_id = o.object_id))
+         FROM objects AS o WHERE o.object_id = ?1",
+            [target.as_bytes()],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?)),
+        )
+        .optional()?
+        .ok_or_else(|| {
+            AppError::new("notfound.object").with_detail("Reference target not found")
+        })?;
+    if kind != ref_kind {
+        return Err(invalid("value"));
+    }
+    if !is_available {
+        return Err(
+            AppError::new("notfound.object").with_detail("Reference profile is not available")
+        );
+    }
+    Ok(())
+}
+
+/// Đọc giá trị theo ID và nhãn tùy chọn hiện hành. ID hoặc định nghĩa thiếu trả
+/// `notfound.object`; dữ liệu lưu sai kiểu hoặc mất tùy chọn trả `db.integrity`.
+pub fn get_attribute(vault: &Vault, id: Uuid) -> Result<StoredAttribute, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let row = read_row(conn, id)?.ok_or_else(|| {
+            AppError::new("notfound.object").with_detail("Wiki attribute not found")
+        })?;
+        let scope_id = profile_scope(conn, row.profile_id)?;
+        let definition = read_definition(conn, scope_id, &row.attribute_code)?;
+        let value = decode(conn, id, definition.kind, &row.json)?;
+        let option_name = if let AttributeValue::Option(option_id) = &value {
+            let option =
+                find_option(conn, scope_id, &row.attribute_code, *option_id)?.ok_or_else(|| {
+                    AppError::new("db.integrity").with_detail("Missing option for wiki attribute")
+                })?;
+            Some(option.name)
+        } else {
+            None
+        };
+        Ok(StoredAttribute {
+            id,
+            profile_id: row.profile_id,
+            section_code: row.section_code,
+            attribute_code: row.attribute_code,
+            position: row.position,
+            updated_utc_ms: row.updated_utc_ms,
+            value,
+            option_name,
+        })
+    })
+}
+
+fn decode(
+    conn: &Connection,
+    id: Uuid,
+    kind: ValueKind,
+    json: &str,
+) -> Result<AttributeValue, AppError> {
+    let error =
+        |error: serde_json::Error| AppError::new("db.integrity").with_detail(error.to_string());
+    Ok(match kind {
+        ValueKind::Text => AttributeValue::Text(serde_json::from_str(json).map_err(error)?),
+        ValueKind::Number => AttributeValue::Number(serde_json::from_str(json).map_err(error)?),
+        ValueKind::Date => AttributeValue::Date(serde_json::from_str(json).map_err(error)?),
+        ValueKind::Option => AttributeValue::Option(serde_json::from_str(json).map_err(error)?),
+        ValueKind::Ref => {
+            if json != "[]" {
+                return Err(AppError::new("db.integrity")
+                    .with_detail("Reference value must have an empty JSON array"));
+            }
+            let mut stmt = conn.prepare(
+                "SELECT target_id FROM wiki_attribute_refs WHERE attribute_id = ?1 ORDER BY position",
+            )?;
+            let targets = stmt
+                .query_map([id.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?
+                .collect::<Result<Vec<_>, _>>()?;
+            AttributeValue::Ref(targets)
+        }
+    })
+}
+
+struct ValueRow {
+    profile_id: Uuid,
+    section_code: String,
+    attribute_code: String,
+    json: String,
+    position: i64,
+    updated_utc_ms: UtcMs,
+}
+
+fn read_row(conn: &Connection, id: Uuid) -> Result<Option<ValueRow>, AppError> {
+    let map = |row: &Row<'_>| -> rusqlite::Result<ValueRow> {
+        Ok(ValueRow {
+            profile_id: Uuid::from_bytes(row.get(0)?),
+            section_code: row.get(1)?,
+            attribute_code: row.get(2)?,
+            json: row.get(3)?,
+            position: row.get(4)?,
+            updated_utc_ms: row.get(5)?,
+        })
+    };
+    Ok(conn.query_row(
+        "SELECT profile_id, section_code, attribute_code, value, position, updated_utc_ms FROM wiki_attributes
+         WHERE attribute_id = ?1",
+        [id.as_bytes()],
+        map,
+    ).optional()?)
+}

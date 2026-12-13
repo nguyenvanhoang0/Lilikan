@@ -1,4 +1,88 @@
-//! M2 · Wiki.
-//!
-//! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+//! M2 · Wiki. Định nghĩa theo phạm vi, giá trị nền và mục riêng của hồ sơ.
+
+use std::collections::BTreeMap;
+
+use rusqlite::{Connection, OptionalExtension};
+use uuid::Uuid;
+
+use crate::{
+    common::{
+        error::{AppError, FieldError},
+        id::{LibraryId, StoryId},
+    },
+    foundation::n6_framework::configuration::{Effective, ScopeTarget, read_scope_features},
+};
+
+pub mod catalog;
+pub mod definition;
+pub mod section;
+pub mod value;
+
+#[cfg(test)]
+mod tests;
+
+const PROFILE_KIND: &str = "wiki_profile";
+const WIKI_FEATURE: &str = "wiki.prof";
+
+fn invalid(field: &str) -> AppError {
+    let mut error = AppError::new("input.invalid");
+    error.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: "invalid".into(),
+    }]);
+    error
+}
+
+fn require_scope(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
+    let exists = conn
+        .prepare("SELECT 1 FROM scopes WHERE scope_id = ?1")?
+        .exists([scope_id.as_bytes()])?;
+    if !exists {
+        return Err(AppError::new("notfound.object").with_detail("Wiki scope not found"));
+    }
+    Ok(())
+}
+
+fn profile_scope(conn: &Connection, profile_id: Uuid) -> Result<Uuid, AppError> {
+    let scope: Option<[u8; 16]> = conn.query_row(
+        "SELECT o.owner_scope_id FROM wiki_profiles AS p JOIN objects AS o ON o.object_id = p.profile_id
+         WHERE p.profile_id = ?1 AND o.kind = ?2",
+        rusqlite::params![profile_id.as_bytes(), PROFILE_KIND],
+        |row| row.get(0),
+    ).optional()?.flatten();
+    scope
+        .map(Uuid::from_bytes)
+        .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile scope not found"))
+}
+
+fn available_wiki_features(
+    conn: &Connection,
+    scope_id: Uuid,
+) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
+    let kind: String = conn
+        .query_row(
+            "SELECT scope_kind FROM scopes WHERE scope_id = ?1",
+            [scope_id.as_bytes()],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki scope not found"))?;
+    let target = if kind == "library" {
+        ScopeTarget::Library(LibraryId(scope_id))
+    } else {
+        ScopeTarget::Story(StoryId(scope_id))
+    };
+    let features = read_scope_features(conn, target)?;
+    if !features
+        .get(WIKI_FEATURE)
+        .is_some_and(|status| status.value)
+    {
+        return Err(AppError::new("module.off").with_detail(WIKI_FEATURE));
+    }
+    Ok(features)
+}
+
+// Ca dùng ghi của tác giả phải kiểm trong giao dịch để dùng cùng trạng thái N6 với lượt ghi.
+fn require_wiki_enabled(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
+    available_wiki_features(conn, scope_id).map(drop)
+}
