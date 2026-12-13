@@ -1,7 +1,7 @@
 # P-B24 · Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp
 
 - **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A19](P-A19-xuat-chuong-markdown.md); **Mở khóa** P-B28
+- **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A19](P-A19-xuat-chuong-markdown.md), [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) (dựng chỉ mục sau phục hồi); **Mở khóa** P-B28
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.444 |
 
-Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A19 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.
+Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A19 và P-C13 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.
 
 ## Mục tiêu
 
@@ -28,6 +28,7 @@ Nối hàm lõi vào lệnh Tauri: `vault_backup_now`, `vault_backup_list`, `vau
 4. Ánh xạ lỗi từ lõi sang `AppError` đúng mã ở `loi.toml` (`io.disk_full`, `io.unreadable`, `io.legacy_encoding`, `vault.id_mismatch`, `vault.format_newer`, `vault.locked`, `op.cancelled`, …).
 5. Đăng ký lệnh ở `main.rs`; nối cầu `app/src/lib/bridge/` nếu lệnh dùng giao diện (kiểu TS sinh bằng `python3 tools/gen_ts.py`, commit kèm).
 6. Nối đúng trạng thái adapter theo quy tắc "trạng thái ở adapter" của `phieu-viec.md`: mọi đường ghi và xóa trạng thái nhớ (ví dụ đích lượt mở gần nhất) được liệt kê trong kế hoạch.
+7. Sau khi P-A17 dựng và kho mới đã đăng ký thành công, gọi điểm lõi dựng chỉ mục của P-C13 cho kho đã đăng ký. Trong miền MHT-02/05, kho phục hồi có ID bền, thiếu Index → nhận việc dựng và `search_status.updating = true` trong khi việc đang chạy. Nếu đăng ký lỗi → 0 lượt dựng. Lỗi khi bắt đầu dựng chỉ mục sau đăng ký giữ kho đã đăng ký để thử lại.
 
 ## Phạm vi sửa
 
@@ -57,6 +58,7 @@ Không migration. Không SQL ở adapter.
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh có ca qua Tauri với hàm lõi giả: thành công, lỗi đúng mã, hủy
+- [ ] Ca thật của `vault_backup_restore` qua P-A17: đăng ký thành công mới khởi động đúng một việc dựng chỉ mục C13, quan sát `updating`; đăng ký lỗi thì không khởi động
 - [ ] Mọi lệnh đã đăng ký ở `main.rs`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
