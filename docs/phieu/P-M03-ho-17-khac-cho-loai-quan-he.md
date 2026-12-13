@@ -64,6 +64,11 @@ Tác giả tự đặt được loại quan hệ thuộc họ 17 «Khác» (ch�
 
 Không đổi. Mã họ theo `[m03.relation] family_no` (TL thêm 12/12).
 
+## Đã chốt (13/12, TL sau duyệt vòng 1 #175)
+
+- **Ca 8, dùng chung với P-M02 ca 17.** Mở và nâng một Workspace Lilikan thật bằng migration `0002`. Đóng các handle rồi mở lại qua `Vault::open` của bản chỉ biết `0001` của đúng chủ. Ví dụ: `m03_rel/0002` đã chạy → reader M3 `0001` trả `vault.format_newer` ghi rõ `m03_rel/2`. Byte tệp chính, sổ và dữ liệu giữ nguyên. Dòng sổ giả `future.sql` vẫn dùng cho ca hồi quy riêng.
+- **Phạm vi thử.** Chấp nhận hai bản dựng, hoặc dùng danh mục migration thật của bản cũ trong một ca chỉ biên dịch khi thử, rồi gọi lại đường mở N1 dùng trong sản phẩm. Trường hợp dùng cùng crate, giới hạn thay đổi N1 ở điểm cấp danh mục thử cho đúng chủ, không đổi danh mục nhúng và hành vi mở của bản thường. M03 đặt hạ tầng dùng chung nếu cần, M02 dùng lại khi cập nhật nhánh. Bộ thử áp dụng lần lượt cho `m03_rel/2` và `m02_wiki/2`.
+
 ## Dữ liệu
 
 Migration `m03_rel/0002` đổi cột `family_no` của `rel_types`. Phục hồi khi lỗi: bất biến 5.
