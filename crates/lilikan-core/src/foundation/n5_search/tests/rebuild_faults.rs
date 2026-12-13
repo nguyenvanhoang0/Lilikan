@@ -14,6 +14,77 @@ use crate::foundation::{
     n5_search::{search_status, update_search_index},
 };
 
+// Nghiệm thu P-C13 B2: lỗi quyền của riêng Index giữ tệp, con trỏ và kết quả đã công bố.
+#[test]
+fn p_c13_round_one_read_only_index_preserves_published_results() {
+    let (workspace, _) = ready_workspace();
+    let before = snapshot(&workspace);
+    let path = workspace.directory.join("index.sqlite3");
+    let before_bytes = fs::read(&path).unwrap();
+    let original = fs::metadata(&path).unwrap().permissions();
+    let mut read_only = original.clone();
+    read_only.set_readonly(true);
+    fs::set_permissions(&path, read_only).unwrap();
+
+    force_rebuild(&workspace);
+    let result = update_search_index(workspace.search(), BATCH_LIMIT, NOW);
+    let after = snapshot(&workspace);
+    let after_bytes = fs::read(&path).unwrap();
+    fs::set_permissions(&path, original).unwrap();
+
+    assert!(!workspace.vault().is_read_only());
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "io.permission");
+    assert!(!error.retry);
+    assert_eq!(after, before);
+    assert_eq!(after_bytes, before_bytes);
+    // Cùng yêu cầu tiến khi đích ghi được trở lại.
+    workspace.update();
+    assert!(!search_status(workspace.vault()).unwrap().updating);
+}
+
+// Nghiệm thu P-C13 B2 kề: chính sách của cả kho giữ lỗi vault.read_only.
+#[test]
+fn p_c13_round_one_read_only_vault_keeps_its_policy_error() {
+    let (mut workspace, _) = ready_workspace();
+    force_rebuild(&workspace);
+    let before = snapshot(&workspace);
+    workspace
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO vault_capabilities
+                 VALUES ('future.testing', 'future', 1, 0, 1, 'future', 1)",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    workspace.close();
+    workspace.vault = Some(Vault::open(&workspace.directory).unwrap());
+    assert!(workspace.vault().is_read_only());
+    let error = update_search_index(workspace.search(), BATCH_LIMIT, NOW).unwrap_err();
+    assert_eq!(error.code, "vault.read_only");
+    assert!(!error.retry);
+    assert_eq!(snapshot(&workspace), before);
+}
+
+// Nghiệm thu P-C13 MHT-02: tên tệp đúng chưa đủ chứng minh quyền quản lý.
+#[test]
+fn p_c13_round_one_index_without_application_id_is_preserved() {
+    let (mut workspace, _) = ready_workspace();
+    workspace.close();
+    let path = workspace.directory.join("index.sqlite3");
+    let conn = rusqlite::Connection::open(&path).unwrap();
+    conn.pragma_update(None, "application_id", 0).unwrap();
+    conn.close().unwrap();
+    let bytes = fs::read(&path).unwrap();
+
+    let error = Vault::open(&workspace.directory).err().unwrap();
+    assert_eq!(error.code, "io.unreadable");
+    assert_eq!(fs::read(path).unwrap(), bytes);
+}
+
 // Nghiệm thu P-C13 ca 8: ghi 400 byte rồi đầy ổ tại tệp dựng, đích cũ còn nguyên.
 #[test]
 fn p_c13_partial_stage_write_full_disk_preserves_index() {

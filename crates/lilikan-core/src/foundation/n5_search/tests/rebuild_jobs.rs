@@ -164,6 +164,46 @@ fn p_c13_registered_workspace_starts_one_shared_rebuild() {
     );
 }
 
+// Nghiệm thu P-C13 ca 6 (B1): bắt kịp lần lưu xen giữa qua điểm gọi sau đăng ký.
+#[test]
+fn p_c13_round_one_restore_catches_up_after_releasing_rebuild() {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo phục hồi");
+    save(&editor, target, "trang vừa phục hồi");
+    let (index, gate) = paused_registry(&workspace);
+    let vault = workspace.vault();
+    let job = start_search_after_restore(&index, BATCH_LIMIT, NOW)
+        .unwrap()
+        .unwrap();
+    gate.entered.recv_timeout(WAIT).unwrap();
+    let snapshot_head = event_head(vault);
+    assert_eq!(vault.job_status(job).unwrap().phase, JobPhase::Running);
+
+    let revision = save(&editor, target, "mực tím vừa lưu");
+    let head = event_head(vault);
+    assert_eq!(head, snapshot_head + 1);
+    drop(gate.release);
+    assert_eq!(
+        gate.catch_up.recv_timeout(WAIT),
+        Ok((snapshot_head, head)),
+        "Expected the next event after publishing the snapshot. Cursor: {}, head: {head}",
+        workspace.cursor(),
+    );
+
+    let deadline = Instant::now() + WAIT;
+    while search_status(vault).unwrap().updating {
+        assert!(Instant::now() < deadline, "Catch-up did not finish");
+        thread::yield_now();
+    }
+    assert_eq!(vault.job_status(job).unwrap().phase, JobPhase::Done);
+    assert_eq!(workspace.cursor(), head);
+    let hits = workspace.query("mực tím vừa lưu");
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].source_id, target.doc_id.0);
+    assert_eq!(hits[0].revision_id, Some(revision));
+}
+
 // Nghiệm thu P-C13 ca 12: đang dựng thủ công vẫn đọc thế hệ đã công bố.
 #[test]
 fn p_c13_reports_manual_rebuild_while_old_generation_serves_queries() {
@@ -203,6 +243,7 @@ fn p_c13_reports_manual_rebuild_while_old_generation_serves_queries() {
 struct RebuildGate {
     entered: mpsc::Receiver<()>,
     release: mpsc::Sender<()>,
+    catch_up: mpsc::Receiver<(i64, i64)>,
 }
 
 impl RebuildGate {
@@ -215,6 +256,7 @@ impl RebuildGate {
 struct PauseProjector {
     entered: mpsc::Sender<()>,
     release: Mutex<mpsc::Receiver<()>>,
+    catch_up: mpsc::Sender<(i64, i64)>,
 }
 
 impl SearchProjector for PauseProjector {
@@ -228,10 +270,16 @@ impl SearchProjector for PauseProjector {
         "wiki_profile"
     }
     fn event_kinds(&self) -> &'static [&'static str] {
-        &[]
+        &["doc.saved"]
     }
 
-    fn targets(&self, _: &Connection, _: &CoreEvent) -> Result<Vec<SearchTarget>, AppError> {
+    fn targets(
+        &self,
+        source: &Connection,
+        event: &CoreEvent,
+    ) -> Result<Vec<SearchTarget>, AppError> {
+        let (_, cursor) = super::super::index::consumer_state(source)?.unwrap();
+        let _ = self.catch_up.send((cursor, event.seq));
         Ok(Vec::new())
     }
 
@@ -256,11 +304,13 @@ impl SearchProjector for PauseProjector {
 fn paused_registry(workspace: &Workspace) -> (SearchIndex, RebuildGate) {
     let (entered, reached) = mpsc::channel();
     let (release, wait) = mpsc::channel();
+    let (catch_up, next_event) = mpsc::channel();
     let mut projectors = SearchProjectors::default();
     projectors
         .register(PauseProjector {
             entered,
             release: Mutex::new(wait),
+            catch_up,
         })
         .unwrap();
     let index = SearchIndex::bind(workspace.vault(), projectors).unwrap();
@@ -269,6 +319,7 @@ fn paused_registry(workspace: &Workspace) -> (SearchIndex, RebuildGate) {
         RebuildGate {
             entered: reached,
             release,
+            catch_up: next_event,
         },
     )
 }
