@@ -62,7 +62,7 @@ Mỗi ca bắt đầu từ bản hoàn chỉnh: Workspace đã commit mốc 41, 
 | 16 | Hai lượt kết phiên liên tiếp cùng Truyện | Lượt hai chờ lượt một; không chồng |
 | 17 | Bật `journal.in_backup`, nhật ký bền tới 90 | Tệp nhật ký riêng ghi tới 90; không nằm trong gói Truyện; độ phủ Workspace không đổi |
 | 18 | Đầu phiên, thiếu gói hợp lệ cho phạm vi | Mở Viết tiếp trước, rồi tạo bù trong nền; không chặn mở |
-| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ |
+| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ. (chờ người kiểm) |
 
 ## Phạm vi sửa
 
@@ -91,7 +91,7 @@ Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_r
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
 - [ ] Nối mốc: đổi thân `read_workspace_mark(tx)` của P-A15 sang `workspace_commit_seq` của P-A22 và xóa nguồn tạm; ca kiểm không còn đường nào đọc `MAX(scope_heads.commit_seq)` hay `sqlite_sequence` làm mốc
 - [ ] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
 - [ ] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
@@ -111,4 +111,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu và 1/1 mục Rust. Đọc thêm Bàn giao các phiếu P-A15, P-A21, P-A22, P-A23 và quyết định liên quan ở PR #171, #182, #193 để đối chiếu điểm nối chụp, mốc bền và lỗi tệp. Đọc khung Bàn giao, mẫu PR, quy tắc tài liệu và mục sở hữu N1 để chuẩn bị PR nháp.
+- **Đã xong** Nhận phiếu ở commit `1d780f0`. Kế hoạch 19 ô Bảng ca nằm trong bình luận PR nháp.
+- **Kiểm** Cổng bắt đầu đạt trên `968e2c7`. `python3 tools/quick_check.py` đạt 2/2 kiểm tra. Phiên kế hoạch chưa chạy ca đỏ hoặc bộ kiểm đầy đủ. Ca 19 chờ người kiểm Windows.
+- **Còn mở** Chờ Xác nhận kế hoạch theo §2. Sau xác nhận, chạy đối chứng ca đỏ rồi thực hiện từng mục Tiến độ.
+- **Tiêu hao** 1 phiên. Số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có.
+
+**Câu hỏi cho chủ dự án**
+
+Xác nhận ngoại lệ hẹp cho `package/` để nối mốc P-A22 và cho phép tiêm lỗi vào I/O vùng tạm đang dùng trực tiếp `std::fs`. Đề xuất bên gọi chốt lưu và hẹn tạo bù, P-B24 nối luồng thật.
