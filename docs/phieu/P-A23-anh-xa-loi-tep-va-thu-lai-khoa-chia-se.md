@@ -17,31 +17,32 @@ Ngoài bảng: `docs/phat-trien/hop-dong/loi.toml` (mô tả `io.permission`, `i
 
 ## Mục tiêu
 
-Mọi thao tác tệp của bộ tệp (sao lưu A16, dựng kho A17, nhập A18) đi qua **một** hàm ánh xạ lỗi Windows sang mã lỗi sản phẩm và **một** bộ thử lại khóa chia sẻ có ngân sách, để ba phiếu không mỗi nơi một cách. Kiểm bằng cách: lỗi giả mã 32 ở lần chạm 1 và 2 rồi thành công trong hạn cho kết quả thành công và đúng một lần công bố; mã 32 mọi lần chạm cho `op.timeout` sau đúng 5 lần thử lại; ánh xạ không đổi hành vi hiện có của `From<io::Error>`.
+Mọi thao tác tệp của bộ tệp (sao lưu A16, dựng kho A17, nhập A18) đi qua **một** hàm ánh xạ lỗi Windows sang mã lỗi sản phẩm và **một** bộ thử lại khóa chia sẻ có ngân sách, để ba phiếu không mỗi nơi một cách. Lỗi giả mã 32 ở hai lượt đầu cho đúng một lần công bố tại 300 ms ảo. Khóa kéo dài với mặc định trả `op.timeout` tại 3.000 ms sau 5 lượt I/O, gồm lượt đầu và 4 lượt thử lại. Ca riêng đặt trần cao hơn 3.100 ms để chạm đủ 5 lượt thử lại. Đường `From<io::Error>` của kho SQLite giữ hành vi hiện hành.
 
 ## Đã chốt (12/12, quyết định TL, chủ dự án đồng ý)
 
 - **Không thêm mã lỗi mới.** Dùng mã sẵn có trong `loi.toml` (mô tả đã ghi chỗ dùng).
-- **Bảng ánh xạ** (mã Win32 → mã sản phẩm, `detail.reason`, tự thử lại):
+- **Bảng ánh xạ** (mã Win32 → mã sản phẩm, lý do chẩn đoán trong `detail`, tự thử lại):
 
 | Lỗi | Mã sản phẩm | `detail.reason` | Thử lại |
 |---|---|---|---|
 | 5 (từ chối), 19 (chỉ đọc), `PermissionDenied` | `io.permission` | — | không |
 | 112 (đĩa đầy), 39, `StorageFull` ở đích của gói | `io.disk_full` | — | không (người dùng dọn ổ rồi bấm lại) |
-| 32, 33 (khóa chia sẻ), 1224 | `op.timeout` khi hết ngân sách | `share_violation` | có, theo ngân sách |
-| 206, 123, 111, 161 (đường dẫn hoặc tên bị từ chối) | `input.invalid`, `fields = ["destination"]` | `path_rejected` | không |
+| 32, 33 (khóa chia sẻ) | `op.timeout` khi hết ngân sách | `share_violation` | có, theo ngân sách |
+| 206, 123, 111, 161 (đường dẫn hoặc tên bị từ chối) | `input.invalid`, trường `destination` có `reason_key = "path_rejected"` | `path_rejected` | không |
 | 2, 3, 21, 53, 64, 67, 1167 (đích biến mất, ổ rút) | `io.unreadable` | `target_lost` | không; dừng lượt theo MHT-11 |
-| còn lại | `io.unreadable` | `unclassified` | không |
+| còn lại (gồm 1224) | `io.unreadable` | `unclassified` | không |
 
 - **Ngân sách thử lại** là ba tham số `[goi] thu_lai_khoa_chia_se_so_lan` (5), `_cach` (100 ms, gấp đôi mỗi lần), `_tran` (3.000 ms, đồng hồ đơn điệu), đều `thu`. Ba lượt trong ca của P-A21 chỉ là dữ kiện kiểm thử, không phải ngân sách.
 - **Dùng chung cả đường đọc và ghi** của gói; chỉ khóa 32 và 33 được thử lại. Thử lại nằm *trong* một thao tác tệp, không thử lại cả lượt sao lưu hay nhập.
 - Hết ngân sách giữ nguyên trạng thái trước lượt (thế hệ hiện hành, độ phủ, kho đích), theo quyết định TL ở PR #155.
+- Theo quyết định TL ở PR #182, A16–A18 chọn hành vi bằng `code` và `fields[].reason_key`. `AppError.detail` là chuỗi chẩn đoán, có thể chứa JSON `{"reason":"…"}` cho log và bộ thử.
 
 ## Bất biến
 
 1. **Một chỗ ánh xạ.** Mọi lỗi `io::Error` của thao tác tệp bộ tệp đi qua hàm ánh xạ này; không `match` mã Win32 ở nơi khác trong `package/`, `backup/`, `rebuild/`, `import/`. Ví dụ: P-A16 gặp mã 206 → `input.invalid` do hàm này trả, không tự dựng.
-2. **Chỉ thử lại khóa thoáng qua.** Ví dụ: 32, 32, thành công trong 300 ms → thành công, 2 lần thử lại; 32 mọi lần → sau 5 lần thử lại (hoặc chạm 3.000 ms) trả `op.timeout`, `detail.reason = "share_violation"`, `retry = true`.
-3. **Đồng hồ đơn điệu.** Khoảng chờ đo bằng đồng hồ của P-A14, không `sleep` thật trong bộ thử. Ví dụ: chờ 100, 200, 400, 800, 1.600 = 3.100 ms vượt trần nên lần chờ cuối cắt còn 1.500 ms (tổng 3.000).
+2. **Chỉ thử lại khóa thoáng qua.** Ví dụ: 32, 32, thành công trong 300 ms → thành công, 2 lần thử lại; 32 mọi lần → khi chạm trần thời gian hoặc hết số lượt, tùy giới hạn nào đến trước, trả `op.timeout`, lý do chẩn đoán `share_violation`, `retry = true`.
+3. **Đồng hồ đơn điệu.** Khoảng chờ đo bằng đồng hồ của P-A14, không `sleep` thật trong bộ thử. Ví dụ: chờ 100, 200, 400, 800, 1.600 = 3.100 ms vượt trần nên lần chờ cuối cắt còn 1.500 ms (tổng 3.000). Tại trần, dừng trước lượt I/O kế tiếp. Bộ thử gọi cùng API với `TestClock` và lịch lỗi P-A21.
 4. **Lỗi không thử lại dừng ngay.** Ví dụ: 5 ở lần chạm 1 → `io.permission`, không lần thử lại nào.
 5. **Giữ hành vi hiện có.** `From<io::Error>` hiện tại (`PermissionDenied` → `io.permission`, `StorageFull` → `db.disk_full`, còn lại `io.unreadable`) không đổi cho đường kho SQLite; hàm mới chỉ dùng cho thao tác tệp của gói. Ví dụ: ca hiện có của `storage` vẫn xanh nguyên.
 6. **Số lần thử không vượt cấu hình.** Đổi `thu_lai_khoa_chia_se_so_lan` thành 2 trong bộ thử → đúng 2 lần thử lại.
@@ -51,13 +52,13 @@ Mọi thao tác tệp của bộ tệp (sao lưu A16, dựng kho A17, nhập A18
 | # | Ca | Kết quả bắt buộc |
 |---|---|---|
 | 1 | Khóa 32 ở lần chạm 1 và 2, lần 3 thành công | Thành công; 2 lần thử lại; chờ 100 + 200 ms |
-| 2 | Khóa 32 mọi lần chạm | `op.timeout`, `share_violation`, `retry = true`; đúng 5 lần thử lại |
-| 3 | Khóa 32 mọi lần, đồng hồ thử tiến nhanh qua 3.000 ms ở lần thử 3 | `op.timeout`; dừng ở trần thời gian |
+| 2 | Khóa 32 mọi lần chạm | `op.timeout`, lý do chẩn đoán `share_violation`, `retry = true`. Mặc định dừng ở 3.000 ms sau 5 lượt I/O. Trần thử trên 3.100 ms cho 6 lượt I/O (5 lượt thử lại). Giữ thế hệ và độ phủ cũ. |
+| 3 | Khóa 32 mọi lần, đồng hồ thử vượt 3.000 ms trong lần thử lại thứ ba (lượt I/O thứ tư) | `op.timeout` sau lượt I/O thứ tư |
 | 4 | Từ chối 5 ở lần chạm 1 | `io.permission`; không thử lại |
 | 5 | Chỉ đọc 19 | `io.permission` |
 | 6 | Đĩa đầy 112 ở byte 400 | `io.disk_full`; không thử lại; tệp tạm còn 400 byte để người gọi dọn |
-| 7 | Đường dẫn quá dài 206 | `input.invalid`, `fields = ["destination"]`, `path_rejected`; không thử lại |
-| 8 | Đích biến mất 3 hoặc ổ rút 21 giữa lượt | `io.unreadable`, `target_lost`; không thử lại |
+| 7 | Đường dẫn quá dài 206 | `input.invalid`, trường `destination` có `reason_key = "path_rejected"`. Một lượt I/O. |
+| 8 | Đích biến mất 3 hoặc ổ rút 21 giữa lượt | `io.unreadable` sau một lượt I/O tại điểm lỗi. Chi tiết chẩn đoán ghi `target_lost`. |
 | 9 | Mã lạ (ví dụ 1) | `io.unreadable`, `unclassified` |
 | 10 | Đặt số lần thử 2 trong bộ thử, khóa mọi lần | Đúng 2 lần thử lại |
 | 11 | Khóa 32 một lần rồi từ chối 5 | `io.permission` ở lần chạm 2; 1 lần thử lại |
@@ -67,7 +68,7 @@ Mọi thao tác tệp của bộ tệp (sao lưu A16, dựng kho A17, nhập A18
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/file_errors.rs` (mô-đun mới: hàm ánh xạ, bộ thử lại, bộ thử); một dòng khai báo trong `n1_vault/mod.rs`. Không chạm `package/` (P-A15), `storage/`, `modules/`, `app/`, `src-tauri/`, và không đổi `loi.toml`, `tham_so_mac_dinh.toml` (đã chốt ở PR TL). Nếu tệp TS sinh ra đổi, commit lại.
+`crates/lilikan-core/src/foundation/n1_vault/file_errors.rs` (ánh xạ và thử lại), `file_errors/tests.rs` và một dòng khai báo trong `n1_vault/mod.rs`. Theo góp ý #182, `common/clock*` cung cấp cách chờ theo đồng hồ P-A14 và `common/file_ops*` đánh dấu nguồn tại lỗi tiêm, dùng chung thư mục tạm cho bộ thử P-A21/P-A23. Không chạm `package/` (P-A15), `storage/`, `modules/`, `app/`, `src-tauri/`, và không đổi `loi.toml`, `tham_so_mac_dinh.toml` (đã chốt ở PR TL). Nếu tệp TS sinh ra đổi, commit lại.
 
 ## Hợp đồng
 
@@ -101,14 +102,12 @@ Thêm mã lỗi; đổi `From<io::Error>` của kho SQLite; thử lại cả lư
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm phạm vi và ca lỗi P-A16–A18 để kiểm điểm gọi, 17 §7.5, Hợp đồng giao tiếp §4, các dòng danh mục, quyết định #155/#180 để đối chiếu ánh xạ và trần, `SO_HUU.toml`, mẫu PR, khung Bàn giao, danh sách tự duyệt và điều kiện ở #182.
-- **Đã xong** Mã ở `72f2bd7`. Dùng `n1_vault::file_errors::with_file_retry(clock: &dyn Clock, operation: impl FnMut() -> io::Result<T>) -> Result<T, AppError>` cho từng I/O có thể gọi lại an toàn. A16 bọc ghi, flush và đổi tên thế hệ. A17 bọc đọc gói, ghi đích tạm và công bố thư mục. A18 bọc đọc và ghi vùng tạm. Bên gọi chốt thế hệ, độ phủ hoặc kho đích sau thành công.
-- **Kiểm** Điều kiện 1 ở #182 có vết tên/lượt I/O tách khỏi lỗi lịch P-A21 tại `3ccf53c`. Điều kiện 2 có phép thử độc lập trần lượt và trần 3.000 ms, giữ thế hệ và độ phủ 40. Điều kiện 3 có kiểm trường đích, mất đích sau dựng tạm và lỗi quyền qua bộ ánh xạ. Đỏ 11 ô, hồi quy xanh 3 ô, mã mới xanh 16 ca kể cả ca kề. `rg -n 'raw_os_error' crates/lilikan-core/src/foundation/n1_vault` cho thấy bảng mã Win32 tập trung trong `file_errors.rs`. Fmt, Clippy lõi, 399 ca lõi, kiểm SQLite, hợp đồng, tools và ba lệnh app đạt cục bộ.
-- **Còn mở** Duyệt vòng 1 và kiểm workspace Linux/Windows trên PR. Máy cục bộ thiếu thư viện hệ thống Tauri.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 3/3 mục phiếu và 1/1 mục Rust. Đọc thêm quyết định #182 và mục giới hạn bản sửa để chốt điểm nối đồng hồ, nguồn lỗi và phạm vi.
+- **Đã xong** Mã ở `92f2528`. A16 bọc ghi, flush và đổi tên thế hệ. A17 bọc đọc gói, ghi đích tạm và công bố thư mục. A18 bọc đọc và ghi vùng tạm. Mỗi lần gọi `n1_vault::file_errors::with_file_retry(clock: &dyn Clock, operation: impl FnMut() -> io::Result<T>) -> Result<T, AppError>` bọc một thao tác có thể thử lại an toàn. Bộ thử đặt `TestClock` và lịch `file_ops::with_faults` quanh cùng điểm gọi. Chỉ xác nhận thế hệ, độ phủ hoặc kho đích sau thành công.
+- **Kiểm** `cargo test --locked -p lilikan-core round_one_` đỏ ở 3 phép tái hiện tại `ed011ca`: hai ca API dừng ở lượt đầu, phép mô phỏng Win32 gọi 6 lượt và giữ đồng hồ ở 0 ms. Ca API hiện đạt 300 ms với một lần công bố, hoặc dừng ở 3.000 ms sau 5 lượt và giữ thế hệ, độ phủ 40. Ca kề kiểm errno Linux và giới hạn lượt độc lập. `rg -n 'raw_os_error' crates/lilikan-core/src/foundation/n1_vault` xác nhận bảng mã tập trung ở bộ ánh xạ tệp. Fmt, Clippy lõi, bộ thử lõi, kiểm SQLite, hợp đồng, tools và ba lệnh app chạy cục bộ.
+- **Còn mở** Duyệt vòng 2. CI kiểm toàn workspace trên Linux và Windows, máy cục bộ thiếu thư viện hệ thống Tauri.
+- **Tiêu hao** 3 phiên. Số đo hạn mức 5 giờ và đỉnh ngữ cảnh không khả dụng.
 
 **Câu hỏi cho chủ dự án**
 
-- Kế hoạch dùng 32/33 theo `loi.toml`. Mã 1224 ra `unclassified`. Xác nhận nếu cần đưa 1224 vào nhóm thử lại.
-- Dừng đúng 3.000 ms theo danh mục. Ca 3 qua trần trong lần thử lại thứ ba, sau lượt đầu. Xin xác nhận nếu cần cho phép lượt I/O ngay tại trần.
-- Giữ kiểu `AppError` theo Hợp đồng §4. `detail` chứa chuỗi JSON `{"reason":"…"}` và trường `destination` dùng `FieldError`. Xin xác nhận nếu bên gọi cần định dạng chuỗi khác.
+Các câu hỏi vòng 1 đã chốt ở #182. A16–A18 xử lý theo `code` và `fields[].reason_key`. Chuỗi JSON trong `AppError.detail` dùng cho chẩn đoán.
