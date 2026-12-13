@@ -17,6 +17,12 @@ static USAGE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../../docs/phat-trien/
 static DIAGNOSTICS: Dir<'_> =
     include_dir!("$CARGO_MANIFEST_DIR/../../docs/phat-trien/sqlite/diagnostics");
 
+#[cfg(test)]
+thread_local! {
+    static WORKSPACE_MIGRATION_LIMIT: std::cell::Cell<Option<(&'static str, i64)>> =
+        const { std::cell::Cell::new(None) };
+}
+
 fn directories(file: DbFile) -> Result<Vec<&'static Dir<'static>>, AppError> {
     let directory = |root: &'static Dir<'static>, name: &str| {
         root.get_dir(name).ok_or_else(|| {
@@ -111,7 +117,34 @@ fn embedded_migrations(file: DbFile) -> Result<Vec<Migration>, AppError> {
             });
         }
     }
+    #[cfg(test)]
+    if file == DbFile::Workspace
+        && let Some((owner, last_seq)) = WORKSPACE_MIGRATION_LIMIT.get()
+    {
+        migrations.retain(|migration| migration.owner != owner || migration.seq <= last_seq);
+    }
     Ok(migrations)
+}
+
+/// Mở kho bằng đường N1 với các tệp SQL nhúng của một chủ Workspace tới mốc đã chọn.
+/// Chỉ ảnh hưởng lượt mở trên luồng thử. Bên gọi đóng mọi handle kho trước khi đổi mốc.
+/// Trả cùng mã lỗi như `Vault::open`, gồm `vault.format_newer` khi sổ có mốc lạ.
+#[cfg(test)]
+pub(crate) fn open_with_workspace_migrations_through(
+    directory: &Path,
+    owner: &'static str,
+    last_seq: i64,
+) -> Result<super::Vault, AppError> {
+    struct RestoreLimit(Option<(&'static str, i64)>);
+
+    impl Drop for RestoreLimit {
+        fn drop(&mut self) {
+            WORKSPACE_MIGRATION_LIMIT.set(self.0);
+        }
+    }
+
+    let _restore = RestoreLimit(WORKSPACE_MIGRATION_LIMIT.replace(Some((owner, last_seq))));
+    super::Vault::open(directory)
 }
 
 fn checksum(sql: &str) -> String {

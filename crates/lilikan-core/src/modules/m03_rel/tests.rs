@@ -1,12 +1,12 @@
 //! Dữ liệu thử chung cho ca dùng M3 và nâng lược đồ quan hệ.
 
-use std::{fs, path::PathBuf};
+use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, Transaction, params, types::Value};
 use uuid::Uuid;
 
 use super::{CreateRelationType, create_relation_type};
-use crate::common::error::AppError;
+use crate::common::{error::AppError, file_ops::TempDir};
 use crate::foundation::n1_vault::{
     object_registry::create_object,
     storage::{DbFile, Vault},
@@ -14,58 +14,33 @@ use crate::foundation::n1_vault::{
 
 mod migration;
 
-const OLD_DDL: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql"
-));
+struct TestWorkspace {
+    directory: TempDir,
+}
 
-struct TestDir(PathBuf);
-
-impl TestDir {
+impl TestWorkspace {
     fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("lilikan-pm03-{}", Uuid::new_v4()));
-        fs::create_dir(&path).unwrap();
-        Self(path)
+        Self {
+            directory: TempDir::new(),
+        }
+    }
+
+    fn path(&self) -> &Path {
+        &self.directory.0
+    }
+
+    fn database(&self) -> PathBuf {
+        self.path().join("workspace.sqlite3")
     }
 
     fn open(&self) -> Vault {
-        Vault::open(&self.0).unwrap()
+        Vault::open(self.path()).unwrap()
     }
 
     fn snapshot(&self) -> Connection {
-        Connection::open_with_flags(
-            self.0.join("workspace.sqlite3"),
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-        )
-        .unwrap()
+        Connection::open_with_flags(self.database(), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap()
     }
-}
-
-impl Drop for TestDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
-
-fn table_ddl() -> &'static str {
-    let start = OLD_DDL.find("CREATE TABLE rel_types (").unwrap();
-    let end = OLD_DDL[start..].find(") STRICT;").unwrap() + ") STRICT;".len();
-    &OLD_DDL[start..start + end]
-}
-
-fn index_ddl() -> &'static str {
-    OLD_DDL
-        .lines()
-        .find(|line| line.starts_with("CREATE INDEX ix_rel_types_scope "))
-        .unwrap()
-}
-
-// Chỉ thay schema trước khi đặt dữ liệu; giữ sổ và checksum gốc của mọi migration khác.
-fn install_type_schema(tx: &Transaction<'_>, ddl: &str) -> Result<(), AppError> {
-    tx.execute_batch("DROP TABLE rel_types;")?;
-    tx.execute_batch(ddl)?;
-    tx.execute_batch(index_ddl())?;
-    Ok(())
 }
 
 fn library_scope(tx: &Transaction<'_>) -> Result<Uuid, AppError> {
@@ -153,7 +128,7 @@ fn rejection_issue(
 // Nghiệm thu P-M03: ca 5 tạo loại họ 17 trên kho do N1 mở.
 #[test]
 fn creates_family_seventeen_through_m3() {
-    let directory = TestDir::new();
+    let directory = TestWorkspace::new();
     let vault = directory.open();
     let scope_id = scope(&vault);
     let type_id = create_relation_type(&vault, request(scope_id, Some(17)), 5).unwrap();
@@ -199,7 +174,7 @@ fn creates_family_seventeen_through_m3() {
 #[test]
 fn rejects_each_family_seventeen_inference_field() {
     type SetField = fn(&mut CreateRelationType);
-    let directory = TestDir::new();
+    let directory = TestWorkspace::new();
     let vault = directory.open();
     let scope_id = scope(&vault);
     let fields: [(&str, SetField); 5] = [
@@ -223,7 +198,7 @@ fn rejects_each_family_seventeen_inference_field() {
 // Nghiệm thu P-M03: ca 7 kiểm theo danh mục, kể cả 18 mà lược đồ chấp nhận.
 #[test]
 fn rejects_family_numbers_outside_the_catalog() {
-    let directory = TestDir::new();
+    let directory = TestWorkspace::new();
     let vault = directory.open();
     let scope_id = scope(&vault);
     let issues: Vec<_> = [0, 18]
@@ -243,7 +218,7 @@ fn rejects_family_numbers_outside_the_catalog() {
 // Nghiệm thu P-M03: ca 11 thiếu họ trả lỗi, dù DDL có mặc định 1.
 #[test]
 fn rejects_missing_family_even_with_a_database_default() {
-    let directory = TestDir::new();
+    let directory = TestWorkspace::new();
     let vault = directory.open();
     let scope_id = scope(&vault);
     vault

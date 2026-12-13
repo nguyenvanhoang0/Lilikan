@@ -36,6 +36,8 @@ use writer::Writer;
 mod defaults;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(crate) use migration::open_with_workspace_migrations_through;
 
 type VaultSlot = Mutex<Weak<VaultStorage>>;
 
