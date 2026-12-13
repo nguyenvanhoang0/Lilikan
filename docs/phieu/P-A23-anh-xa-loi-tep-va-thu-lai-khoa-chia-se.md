@@ -1,6 +1,6 @@
 # P-A23 · Ánh xạ lỗi tệp và thử lại khóa chia sẻ của bộ tệp
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md). Chạy song song với [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) và [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không chung tệp.
 
 ## Mục lục đọc
