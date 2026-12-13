@@ -10,9 +10,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use uuid::Uuid;
-
-use super::{Fault, file_len, open, rename, sync_all, with_faults, write_all};
+use super::{Fault, TempDir, file_len, open, rename, sync_all, with_faults, write_all};
 use crate::common::{
     clock::{Clock, TestClock},
     error::AppError,
@@ -26,30 +24,12 @@ const FILE_LEN: &str = "test.file_len";
 const FIRST: NonZeroUsize = NonZeroUsize::MIN;
 const ATTEMPTS: usize = 3;
 
-struct TempDir(PathBuf);
-
 impl TempDir {
-    fn new() -> Self {
-        Self::new_in(&std::env::temp_dir())
-    }
-
-    fn new_in(base: &Path) -> Self {
-        let path = base.join(format!("lilikan-{}", Uuid::new_v4()));
-        fs::create_dir(&path).unwrap();
-        Self(path)
-    }
-
     fn rename_paths(&self) -> (PathBuf, PathBuf) {
         let source = self.0.join("temporary");
         let destination = self.0.join("published");
         fs::write(&source, b"staged bytes").unwrap();
         (source, destination)
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
     }
 }
 
