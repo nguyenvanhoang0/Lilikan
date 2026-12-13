@@ -35,10 +35,18 @@ Trình kiểm nhận bản ghi `wiki_profile` v1 và kiểm trường bắt bu�
 
 Trong miền: bản ghi Wiki cơ bản v1 trên Workspace mới của A17, có phạm vi sở hữu hợp lệ. Ngoài miền: hồ sơ ở kho đã có cần xem trước hoặc hợp nhất (P-A18), codec/tệp lạ (A17 xử lý), trường linh hoạt, lô dữ kiện theo mốc và gộp/xóa hồ sơ.
 
+## Đã chốt (13/12, TL sau duyệt vòng 1 #210)
+
+- **Mốc của sổ `objects`.** Dòng sổ do M13 tạo giữ `created_utc_ms = updated_utc_ms = giờ tạo` của bản ghi nguồn; giờ cập nhật nội dung hồ sơ chỉ nằm ở `wiki_profiles`. DDL chưa gán `updated_utc_ms` của sổ cho nội dung chi tiết, D03 dùng cùng giá trị ở hai mốc, nên không suy diễn thêm. Ví dụ: `wiki_profile` giờ tạo 1, giờ cập nhật 7 → `wiki_profiles = (1, 7)`, `objects = (1, 1)`.
+- **Dòng sổ đã có do A17 nạp.** Nếu `objects` đã có dòng cùng ID và khớp `kind` (`wiki_profile`) cùng `owner_scope_id` của bản ghi, hàm M2 dùng lại dòng đó: không chèn, không đổi `lifecycle`, `archive_op_id`, `created_utc_ms`, `updated_utc_ms`, rồi ghi `wiki_profiles` và `wiki_profile_types`. Hồ sơ đang Lưu trữ vì thế nạp đúng trạng thái. Dòng cùng ID mà khác loại hoặc khác phạm vi → `db.integrity`, rollback, 0 thay đổi (giữ hành vi hiện có). Ví dụ: gói có `object` Hạnh `archived` và `wiki_profile` cùng ID → sau nạp vẫn `archived`, có `wiki_profiles`; dòng sổ cùng ID kind `story` → `db.integrity`.
+- **Nên sửa của vòng 1 làm luôn ở vòng 2.** `Deserialize` công khai đi qua bộ kiểm `from_package_record` (kiểu dữ liệu dây riêng); ca thử có giờ tạo khác giờ cập nhật và tiêu đề NFD, kiểm cả hai cột và byte tiêu đề.
+- **Vòng 2 (Hạng Thẳng, giới hạn 2).** Chỉ xét phần đổi theo mục này, hai Nên sửa trên và phần gộp `main` (xung đột `m02_wiki/mod.rs` với #174: giữ phần mới của main, thêm `mod restore;` và `pub use restore::…`).
+
 ## Nghiệm thu
 
 - [ ] Nạp hồ sơ Hạnh theo mẫu D03. Đọc `objects`, `wiki_profiles` và `wiki_profile_types` đối chiếu đúng ID, phạm vi, tên, loại và thời điểm. Wiki tắt vẫn nạp được.
 - [ ] Thử với phạm vi sở hữu không hợp lệ. Thử thêm ca bên gọi ngắt trước commit. Mở lại không có hồ sơ hay đối tượng nạp dở trong cả hai ca.
+- [ ] Dòng sổ có sẵn khớp loại và phạm vi (kể cả `archived`) → dùng lại, không đổi dòng sổ; khác loại hoặc phạm vi → `db.integrity`, 0 thay đổi. Giờ tạo 1, cập nhật 7 → `objects = (1, 1)`, `wiki_profiles = (1, 7)`.
 - [ ] Bàn giao chữ ký và bản ghi tối thiểu cho P-A17. P-A17 chạy ca 1 với hàm thật qua điểm gọi do bên hợp thành cung cấp.
 
 ## Bàn giao
