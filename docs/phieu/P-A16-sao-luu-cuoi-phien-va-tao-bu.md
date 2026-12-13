@@ -70,7 +70,14 @@ Mỗi ca bắt đầu từ bản hoàn chỉnh: Workspace đã commit mốc 41, 
 
 ## Hợp đồng
 
-Không đổi: lệnh `vault_backup_now`, `vault_backup_list` đã có (adapter ở P-B24); mã `backup_state`, `export_format`, lỗi `io.disk_full`, `io.permission`, `vault.locked` đã có; bốn tham số `[goi]` đã có. Hàm lõi nhận phạm vi và chính sách (`session_end`, `catch_up`, `manual`, `full_library`) theo CHECK của `backup_publications`.
+Giữ kiểu và mã của `vault_backup_now`, `vault_backup_list`, `backup_state`, `export_format` và các mã lỗi hiện có. Thêm khóa lý do có cấu trúc cho từ chối đích đồng bộ theo ca 11. Hàm lõi nhận phạm vi và chính sách (`session_end`, `catch_up`, `manual`, `full_library`) theo CHECK của `backup_publications`.
+
+## Đã chốt (13/12, TL sau duyệt vòng 1 #194)
+
+- **Đích đồng bộ.** Đích OneDrive/Dropbox đã nhận diện trong MHT-09 trả `io.unreadable` và một phần tử `fields` có `field = "destination"`, `reason_key = "synced_destination"`. P-B24 dùng cặp đó để hướng dẫn chọn thư mục NTFS cục bộ. Ví dụ: chọn thư mục dưới OneDrive, kể cả qua liên kết đã phân giải → từ chối trước khi ghi đích, thế hệ 40 và độ phủ 40 còn nguyên. Khi ổ bị rút, giữ mã và chẩn đoán theo P-A23.
+- **Chỗ sửa kiểm dung lượng.** Cho phép chỉnh ở biên chuẩn bị chụp trong `n1_vault/package/` để A16 tính đủ byte lô, manifest và metadata công bố, cộng phần dành cho nhật ký nếu bật. Giữ giao dịch chụp nhất quán và hành vi của bên gọi P-A15. Ví dụ: sau khoản dành cho Workspace chỉ còn 1.549 byte mà thế hệ mới cần 1.550 → `io.disk_full` trước khi ghi vùng tạm. Byte các thế hệ đang nằm trên đĩa đã được trừ trong dung lượng trống đo được.
+- **Trạng thái việc nền.** Cho chỉnh hẹp `n1_vault/jobs.rs` ở bước nhận, báo và chốt lượt việc chạy ngoài giao dịch dài, dùng cùng hạ tầng với C13. Ví dụ: J1 vào chụp → sổ báo `running`, tác giả vẫn lưu được Doc. J1 công bố và chốt xong → `done`; đích lỗi → `failed`. Giữ một attempt cho lượt chạy, giữ kết quả bền khi gửi lại. Khi hai PR cùng chạm `jobs.rs`, bên gộp sau lấy `main` và dùng chung đường ghi trạng thái.
+- **Dấu Wiki Dùng chung.** A16 đọc dấu do bên sở hữu dữ liệu cung cấp qua hàm B24 nối, trong đúng giao dịch chụp. Hàm lấy dấu từ tập dữ liệu Dùng chung có trong phạm vi gói, giữ thứ tự ổn định. Ví dụ: Truyện tham chiếu hai hồ sơ, một hồ sơ đổi nội dung → dấu đổi và lượt sau thấy `pending` dù Truyện không ghi thêm. Không có dữ liệu Dùng chung trong tập chụp → không có dấu. B24 nối ca dùng lõi và kiểm đường thật.
 
 ## Dữ liệu
 
