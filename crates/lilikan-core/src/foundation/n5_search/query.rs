@@ -78,15 +78,16 @@ pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
             });
         };
         let consumer = consumer_state(workspace)?;
-        let meta = vault.read(DbFile::Index, read_index_meta)?;
+        let meta = vault.read_index(read_index_meta)?.flatten();
         let event_head = event_head(workspace)?;
-        let updating = !consumer
-            .as_ref()
-            .is_some_and(|(state, _)| state == "paused")
-            && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
-                || !consumer
-                    .as_ref()
-                    .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
+        let updating = super::rebuild::rebuild_is_active(vault)?
+            || !consumer
+                .as_ref()
+                .is_some_and(|(state, _)| state == "paused")
+                && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
+                    || !consumer
+                        .as_ref()
+                        .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
         Ok(SearchStatus {
             updating,
             generation: meta.as_ref().map(|meta| meta.generation),
@@ -118,7 +119,7 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
         };
         let target = config_target(workspace, req.scope)?;
         let config = cfg_scope_get(vault, CfgScopeGetReq { target })?;
-        vault.read(DbFile::Index, |index| {
+        let hits = vault.read_index(|index| {
             let Some(meta) = read_index_meta(index)?.filter(|meta| meta.matches(id)) else {
                 return Ok(Vec::new());
             };
@@ -177,7 +178,8 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                 }
             }
             Ok(hits)
-        })
+        })?;
+        Ok(hits.unwrap_or_default())
     })
 }
 

@@ -1,19 +1,19 @@
 # P-C13 · Khôi phục và dựng lại chỉ mục
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) (bộ chạy nền và sổ bộ chiếu), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) cho nghiệm thu ca 9; **Mở khóa** P-B24 (gọi sau đăng ký kho phục hồi), P-B29 (lệnh tìm)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 602–619 | 725 |
 | 3 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–301 | 1.031 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–256 | 813 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–223 | 743 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–325 | 1.075 |
 
 Ngoài bảng: Bàn giao của P-C11, P-A21 và P-A23 sau khi gộp; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `search_index_rebuild`.
 
@@ -39,7 +39,7 @@ Chỉ mục `index.sqlite3` hỏng, thiếu hoặc sai ID kho thì dựng lại 
 | 3 | `analyzer_version` cũ | Dựng lại bằng quy tắc mới |
 | 4 | Ngắt giữa lúc dựng | Chỉ mục cũ còn dùng được (hoặc báo đang cập nhật nếu cũ hỏng); không nửa vời |
 | 5 | Hủy sau 100 trong 250 Doc | `op.cancelled`; chạy lại ra đủ 250 |
-| 6 | Commit mốc 42 trong lúc dựng ở mốc 41 | Sau dựng, 42 được xử lý; tìm thấy chữ của 42 |
+| 6 | Commit mốc 42 trong lúc dựng ở mốc 41, kể cả qua điểm gọi sau đăng ký | Xác nhận snapshot 41, bộ chạy C11 xử lý 42; tìm đúng revision ở 42 và hết cập nhật |
 | 7 | Wiki tắt, có hồ sơ | Dòng có trong chỉ mục; ẩn khỏi kết quả |
 | 8 | Đầy ổ khi ghi tệp tạm (**P-A21**) | P-A21 tiêm Win32 112 ở byte 400, trả `io.disk_full`; `SQLITE_FULL` thật trả `db.disk_full`. Chỉ mục cũ nguyên; tệp tạm dọn |
 | 9 | Khóa chia sẻ ở bước đổi tên công bố, hết thử lại (**P-A21**, ngân sách **P-A23**) | `op.timeout`; thế hệ, con trỏ, kết quả cũ giữ nguyên |
@@ -73,15 +73,15 @@ Không migration. Ghi `index.sqlite3` qua tệp tạm; ghi `op_jobs`.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Dựng lại ở tệp tạm, công bố theo thế hệ (ca 1–4)
-- [ ] Việc nền: hủy, chạy lại, một lượt (ca 5, 11)
-- [ ] Bắt kịp, ẩn nguồn, lỗi hệ tệp (ca 6–9, 12)
-- [ ] Lập chỉ mục sau dựng kho (ca 10); ghi Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Dựng lại ở tệp tạm, công bố theo thế hệ (ca 1–4)
+- [x] Việc nền: hủy, chạy lại, một lượt (ca 5, 11)
+- [x] Bắt kịp, ẩn nguồn, lỗi hệ tệp (ca 6–9, 12)
+- [x] Lập chỉ mục sau dựng kho (ca 10); ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 12 ca có bộ thử. Ca 6 giữ làm hồi quy nếu xanh trên mã cũ; các ca còn lại đi qua đúng biên và đỏ trước khi sửa
+- [x] 12 ca có bộ thử. Ca 6 đồng bộ giữ làm hồi quy. Ca 6 sau đăng ký và các ca còn lại đi qua đúng biên và đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -90,4 +90,12 @@ Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới 
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước sửa góp ý + 5/5 mục phiếu. Đọc thêm báo cáo vòng 2 và quyết định TL #189, đường ghi và công bố ở N1, bộ thử lỗi N5, mã lỗi và ánh xạ P-A23 để đối chiếu quyền ghi hiệu lực.
+- **Đã xong** B2 kiểm quyền ghi bằng cách mở chính tệp đích dưới khóa Index, đóng handle kiểm trước checkpoint và đổi tên. Từ chối quyền trả `io.permission`, giữ thế hệ, con trỏ, byte và kết quả cũ. Ca kề phủ `0444`, kho chỉ đọc và cấp lại quyền để dựng đến mốc mới. TL đã xác nhận B1 bắt kịp qua C11 sau khi nhả khóa dựng.
+- **Kiểm** `cargo test --locked -p lilikan-core p_c13_round_two_denies_effective_index_write_with_open_writer` đỏ trên nền đã rebase `b5eff34` với bộ thử `fe84579`: mở ghi mới bị từ chối nhưng lượt dựng đổi tên một lần và đổi snapshot Index. Sau sửa 54 ca N5 đạt. Bộ kiểm Rust, SQLite, hợp đồng, gói mẫu, tools và ba lệnh app đạt cục bộ. CI xem trên PR.
+- **Còn mở** P-B24 gọi `start_search_after_restore(&index, limit, now)` sau đăng ký và kiểm luồng phục hồi thật. Bên nối dựng dùng `start_search_rebuild`, `Vault::job_status` và `cancel_search_rebuild`. Bên nối tìm đọc `search_status.updating`.
+- **Tiêu hao** 5 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
+
+**Câu hỏi cho chủ dự án**
+
+TL đã chốt MHT-02. Tệp có schema mà mất `application_id` trả `io.unreadable` và giữ byte. Mở rộng miền cần bằng chứng sở hữu gắn với tệp. [Rà soát TL vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/189#issuecomment-7668762185)
