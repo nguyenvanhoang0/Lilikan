@@ -1,6 +1,6 @@
 # P-B35 · Đường thoát sau hạn ghi kết cục chậm trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (xong 11/12) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -110,7 +110,7 @@ Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca n
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục và 5/5 mục phiếu. [TL và chủ dự án đã chốt khép P-B35 ngày 13/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7663344425) như ca nhiễu miền tải runner.
+- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu và vòng đời P-B16 → P-B33 → P-B35. Đang kiểm lại theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7664224250).
 - Đã xong việc đo, gỡ khảo sát và gộp `main` vào nhánh. Giữ điểm quan sát `CloseCheckpoint`, mốc từng chặng và bộ thử `incident.rs`, gồm ca hồi quy 3 và ca 6 kiểm tra thông báo lỗi. Đường thoát sản phẩm không đổi.
 - Kiểm trực tiếp [B33 trên windows-latest](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) tại `bf792b3`, `LILIKAN_TEST_B33_SAMPLES=30`. Bảng dùng 270 mẫu thô, p95 hạng 29 trên cận trên từ lúc ẩn tới khi cha quan sát thoát. Cận dưới xác định vi phạm.
 
