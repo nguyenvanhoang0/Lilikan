@@ -1,3 +1,5 @@
+use std::sync::atomic::AtomicBool;
+
 use rusqlite::params;
 use serde_json::json;
 
@@ -7,6 +9,7 @@ use crate::common::{
     id::{ContextId, OpId},
 };
 use crate::foundation::{
+    n1_vault::jobs::{JobBatch, JobPhase, JobRequest},
     n2_library::{LibStoryCreateReq, lib_story_create},
     n3_editor::{DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
     n4_versions::prune_history,
@@ -106,4 +109,89 @@ fn story_creation_and_editor_save_advance_the_mark() {
         .unwrap();
     assert_ne!(open.revision_id, saved.revision_id);
     assert_eq!((story_mark, mark(&vault) - before_save), (42, 1));
+}
+
+// P-A22, B1: một lô giữ bản đang có chỉ ghi biên nhận vận hành.
+#[test]
+fn import_job_receipt_keeps_workspace_mark() {
+    check_import_receipt_mark(false);
+}
+
+// P-A22, B1: thay đổi dữ liệu thật ở cùng lô vẫn cấp đúng một mốc.
+#[test]
+fn import_job_receipt_with_story_change_advances_workspace_mark_once() {
+    check_import_receipt_mark(true);
+}
+
+fn check_import_receipt_mark(change_story: bool) {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let create_story = || {
+        lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+            .unwrap()
+            .story_id
+    };
+    let kept = create_story();
+    let changed = change_story.then(create_story);
+    let before = mark(&vault);
+    assert_eq!(before, 1 + i64::from(change_story));
+    let job_id = Uuid::new_v4();
+    vault
+        .enqueue_job(JobRequest {
+            job_id,
+            job_kind: "vault_import",
+            scope_id: Some(kept.0),
+            format_code: None,
+        })
+        .unwrap();
+    let status = vault
+        .run_job(job_id, &AtomicBool::new(false), |tx, offset| {
+            assert_eq!(offset, 0);
+            assert_eq!(
+                tx.execute(
+                    "INSERT INTO import_receipts
+                     (receipt_id, job_id, source_kind, source_name, target_scope_id, result,
+                      imported_utc_ms)
+                     VALUES (randomblob(16), ?1, 'package', 'example.lilikan', ?2, 'keep_local', 1)",
+                    params![job_id.as_bytes(), kept.to_bytes()],
+                )?,
+                1
+            );
+            if let Some(story) = changed {
+                assert_eq!(
+                    tx.execute(
+                        "UPDATE stories SET title = 'Updated story' WHERE story_id = ?1",
+                        [story.to_bytes()],
+                    )?,
+                    1
+                );
+            }
+            Ok(JobBatch::Done {
+                item_count: 1,
+                receipt: None,
+            })
+        })
+        .unwrap();
+    assert_eq!((status.phase, status.item_count), (JobPhase::Done, 1));
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let receipts: i64 = conn.query_row(
+                "SELECT count(*) FROM import_receipts
+                 WHERE job_id = ?1 AND target_scope_id = ?2 AND result = 'keep_local'",
+                params![job_id.as_bytes(), kept.to_bytes()],
+                |row| row.get(0),
+            )?;
+            assert_eq!(receipts, 1);
+            if let Some(story) = changed {
+                let title: String = conn.query_row(
+                    "SELECT title FROM stories WHERE story_id = ?1",
+                    [story.to_bytes()],
+                    |row| row.get(0),
+                )?;
+                assert_eq!(title, "Updated story");
+            }
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(mark(&vault), before + i64::from(change_story));
 }

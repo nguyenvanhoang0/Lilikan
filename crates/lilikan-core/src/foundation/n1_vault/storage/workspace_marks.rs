@@ -91,6 +91,7 @@ fn is_operational(table: &str) -> bool {
             | "op_jobs"
             | "op_attempts"
             | "op_item_results"
+            | "import_receipts"
             | "event_consumers"
             | "core_events"
     )

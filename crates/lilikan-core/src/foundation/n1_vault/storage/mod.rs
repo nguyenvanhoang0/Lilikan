@@ -369,14 +369,25 @@ impl Vault {
     }
 }
 
-/// Đọc mốc bền cùng ảnh chụp Workspace qua giao dịch của bên gọi.
-/// Trả lỗi lưu trữ nếu không đọc được dấu của kho đã nâng cấp.
+/// Đọc mốc cùng ảnh chụp Workspace qua giao dịch của bên gọi.
+/// Kho chưa áp dụng 0009 dùng giá trị gieo. Thiếu dấu sau 0009 trả `db.integrity`.
 pub(super) fn workspace_commit_seq(tx: &Transaction<'_>) -> Result<i64, AppError> {
-    Ok(tx.query_row(
-        "SELECT commit_seq FROM workspace_marks WHERE singleton = 1",
+    let has_mark_migration: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE owner = 'nen' AND seq = 9)",
         [],
         |row| row.get(0),
-    )?)
+    )?;
+    let sql = if has_mark_migration {
+        "SELECT commit_seq FROM workspace_marks WHERE singleton = 1"
+    } else {
+        // Kho cũ chỉ đọc bỏ qua migration. Dùng cùng công thức gieo của 0009.
+        "SELECT MAX(
+            0,
+            COALESCE((SELECT MAX(commit_seq) FROM scope_heads), 0),
+            COALESCE((SELECT MAX(snapshot_commit_seq) FROM backup_publications), 0)
+        )"
+    };
+    Ok(tx.query_row(sql, [], |row| row.get(0))?)
 }
 
 fn lock_workspace(directory: &Path) -> Result<File, AppError> {

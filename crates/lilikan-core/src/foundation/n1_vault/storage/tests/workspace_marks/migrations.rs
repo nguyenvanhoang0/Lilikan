@@ -7,13 +7,35 @@ use rusqlite::{
 };
 
 use super::{DbFile, TempDir, Vault, insert_test_row, mark, publication};
-use crate::foundation::n1_vault::storage::{configure_connection, migration};
+use crate::foundation::n1_vault::storage::{configure_connection, migration, workspace_commit_seq};
 
 fn legacy(directory: &TempDir) -> Connection {
     let mut conn = Connection::open(directory.0.join(DbFile::Workspace.name())).unwrap();
     conn.pragma_update(None, "journal_mode", "WAL").unwrap();
     configure_connection(&conn, DbFile::Workspace).unwrap();
     migration::apply_workspace_0008(&mut conn).unwrap();
+    conn
+}
+
+fn legacy_with_sample(
+    directory: &TempDir,
+    scope_mark: Option<i64>,
+    published_mark: Option<i64>,
+) -> Connection {
+    let mut conn = legacy(directory);
+    conn.execute_batch(super::super::WORKSPACE_SAMPLE).unwrap();
+    let tx = conn.transaction().unwrap();
+    if let Some(mark) = scope_mark {
+        tx.execute(
+            "INSERT INTO scope_heads SELECT story_id, ?1 FROM stories",
+            [mark],
+        )
+        .unwrap();
+    }
+    if let Some(mark) = published_mark {
+        publication(&tx, mark).unwrap();
+    }
+    tx.commit().unwrap();
     conn
 }
 
@@ -63,21 +85,12 @@ fn recorded_mark(vault: &Vault) -> Option<i64> {
 #[test]
 fn migrates_from_the_largest_legacy_mark() {
     let directory = TempDir::new();
-    let mut conn = legacy(&directory);
-    conn.execute_batch(super::super::WORKSPACE_SAMPLE).unwrap();
-    let tx = conn.transaction().unwrap();
-    tx.execute(
+    let conn = legacy_with_sample(&directory, Some(41), Some(43));
+    conn.execute(
         "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
         [],
     )
     .unwrap();
-    tx.execute(
-        "INSERT INTO scope_heads SELECT story_id, 41 FROM stories",
-        [],
-    )
-    .unwrap();
-    publication(&tx, 43).unwrap();
-    tx.commit().unwrap();
     create_test_table(&conn);
     drop(conn);
 
@@ -85,6 +98,65 @@ fn migrates_from_the_largest_legacy_mark() {
     let seeded = recorded_mark(&reopened);
     reopened.write(DbFile::Workspace, insert_test_row).unwrap();
     assert_eq!((seeded, recorded_mark(&reopened)), (Some(43), Some(44)));
+}
+
+// P-A22, B2: kho 0008 chỉ đọc dùng đúng hai nguồn gieo trong giao dịch đọc.
+#[test]
+fn read_only_legacy_workspace_uses_seed_without_writing() {
+    for (scope_mark, published_mark, expected) in [
+        (Some(41), Some(43), 43),
+        (Some(45), Some(43), 45),
+        (Some(41), None, 41),
+        (None, Some(43), 43),
+        (None, None, 0),
+    ] {
+        let directory = TempDir::new();
+        let conn = legacy_with_sample(&directory, scope_mark, published_mark);
+        let old_ledger = ledger(&conn);
+        let old_schema = schema(&conn);
+        drop(conn);
+        let path = directory.0.join(DbFile::Workspace.name());
+        let old_bytes = std::fs::read(&path).unwrap();
+
+        let reopened = Vault::open(&directory.0).unwrap();
+        let read_mark = reopened
+            .read_transaction(DbFile::Workspace, |tx| {
+                let stories: i64 =
+                    tx.query_row("SELECT count(*) FROM stories", [], |row| row.get(0))?;
+                assert_eq!(stories, 1);
+                assert_eq!(ledger(tx), old_ledger);
+                assert_eq!(schema(tx), old_schema);
+                Ok(workspace_commit_seq(tx))
+            })
+            .unwrap();
+        let error = reopened
+            .write::<()>(DbFile::Workspace, |_| {
+                panic!("Read-only vault ran the writer")
+            })
+            .unwrap_err();
+        assert_eq!(error.code, "vault.read_only");
+        drop(reopened);
+        assert_eq!(std::fs::read(path).unwrap(), old_bytes);
+        assert_eq!(read_mark, Ok(expected));
+    }
+}
+
+// P-A22, B2: kho đã ghi sổ 0009 phải có bảng và đúng hàng mốc.
+#[test]
+fn migrated_workspace_with_missing_mark_reports_integrity_error() {
+    for damage in ["DELETE FROM workspace_marks", "DROP TABLE workspace_marks"] {
+        let directory = TempDir::new();
+        let mut conn = legacy_with_sample(&directory, Some(41), Some(43));
+        migration::apply(&mut conn, DbFile::Workspace).unwrap();
+        conn.execute(damage, []).unwrap();
+        drop(conn);
+
+        let reopened = Vault::open(&directory.0).unwrap();
+        let error = reopened
+            .read_transaction(DbFile::Workspace, workspace_commit_seq)
+            .unwrap_err();
+        assert_eq!(error.code, "db.integrity", "{damage}");
+    }
 }
 
 // Nghiệm thu P-A22, ca 11: nâng kho rỗng và tạo mới có cùng lược đồ và mốc đầu.
