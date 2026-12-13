@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A17, ca 1](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md#bảng-ca), cung cấp hàm nạp hồ sơ mẫu trong giao dịch dựng kho.
 - **Bản sửa của** Không có.
 
-- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-D03](P-D03-mau-vong-sqlite-bo-tep.md), [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md); **Mở khóa** nghiệm thu ca 1 P-A17
 
 ## Mục lục đọc
