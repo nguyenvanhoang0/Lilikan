@@ -26,8 +26,10 @@ use crate::common::{
 };
 
 mod migration;
+mod workspace_marks;
 mod writer;
 
+use workspace_marks::WorkspaceChanges;
 use writer::Writer;
 
 #[cfg(test)]
@@ -278,8 +280,28 @@ impl Vault {
     ) -> Result<T, AppError> {
         self.with_connection(file, false, |conn| {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let changes = (file == DbFile::Workspace)
+                .then(|| WorkspaceChanges::start(&tx))
+                .transpose()?;
             let result = write(&tx)?;
+            if changes.is_some_and(WorkspaceChanges::changed) {
+                let next = workspace_commit_seq(&tx)?.checked_add(1).ok_or_else(|| {
+                    AppError::new("db.integrity").with_detail("Workspace commit sequence overflow")
+                })?;
+                tx.execute(
+                    "UPDATE workspace_marks SET commit_seq = ?1 WHERE singleton = 1",
+                    [next],
+                )?;
+            }
+            #[cfg(test)]
+            if file == DbFile::Workspace {
+                tests::before_workspace_commit(&tx)?;
+            }
             tx.commit()?;
+            #[cfg(test)]
+            if file == DbFile::Workspace {
+                tests::after_workspace_commit()?;
+            }
             Ok(result)
         })
     }
@@ -345,6 +367,27 @@ impl Vault {
             })
         })
     }
+}
+
+/// Đọc mốc cùng ảnh chụp Workspace qua giao dịch của bên gọi.
+/// Kho chưa áp dụng 0009 dùng giá trị gieo. Thiếu dấu sau 0009 trả `db.integrity`.
+pub(super) fn workspace_commit_seq(tx: &Transaction<'_>) -> Result<i64, AppError> {
+    let has_mark_migration: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE owner = 'nen' AND seq = 9)",
+        [],
+        |row| row.get(0),
+    )?;
+    let sql = if has_mark_migration {
+        "SELECT commit_seq FROM workspace_marks WHERE singleton = 1"
+    } else {
+        // Kho cũ chỉ đọc bỏ qua migration. Dùng cùng công thức gieo của 0009.
+        "SELECT MAX(
+            0,
+            COALESCE((SELECT MAX(commit_seq) FROM scope_heads), 0),
+            COALESCE((SELECT MAX(snapshot_commit_seq) FROM backup_publications), 0)
+        )"
+    };
+    Ok(tx.query_row(sql, [], |row| row.get(0))?)
 }
 
 fn lock_workspace(directory: &Path) -> Result<File, AppError> {

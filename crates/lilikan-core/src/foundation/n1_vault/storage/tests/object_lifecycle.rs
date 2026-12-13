@@ -88,9 +88,11 @@ fn operation(root_object_id: Uuid, now: UtcMs) -> ArchiveOperation<'static> {
 fn other_tables(vault: &Vault) -> BTreeMap<String, Vec<Vec<Value>>> {
     vault
         .read(DbFile::Workspace, |conn| {
+            // Mốc Workspace đi cùng giao dịch của sổ và sự kiện.
             let mut tables = conn.prepare(
                 "SELECT name FROM sqlite_schema WHERE type = 'table'
-                 AND name NOT IN ('objects', 'archive_ops', 'archive_op_items', 'core_events', 'sqlite_sequence')",
+                 AND name NOT IN ('objects', 'archive_ops', 'archive_op_items', 'core_events',
+                                  'sqlite_sequence', 'workspace_marks')",
             )?;
             let mut contents = BTreeMap::new();
             for table in tables.query_map([], |row| row.get::<_, String>(0))? {
@@ -98,7 +100,8 @@ fn other_tables(vault: &Vault) -> BTreeMap<String, Vec<Vec<Value>>> {
                 let name = table.replace('"', "\"\"");
                 let mut stmt = conn.prepare(&format!("SELECT * FROM \"{name}\""))?;
                 let columns = stmt.column_count();
-                let rows = stmt.query_map([], |row| (0..columns).map(|col| row.get(col)).collect())?;
+                let rows =
+                    stmt.query_map([], |row| (0..columns).map(|col| row.get(col)).collect())?;
                 contents.insert(table, rows.collect::<Result<_, _>>()?);
             }
             Ok(contents)

@@ -41,7 +41,7 @@ TEP = {
 TIEN_TO = {'m01_idea': 'idea', 'm02_wiki': 'wiki_', 'm03_rel': 'rel_', 'm04_tl': 'tl_', 'm05_cal': 'cal_',
            'm06_prop': 'prop_', 'm07_moc': 'moc_', 'm08_journey': 'journey_', 'm09_pub': 'pub_', 'm10_tr': 'tr_'}
 VAN_HANH = {'vault_info', 'schema_migrations', 'core_events', 'event_consumers', 'op_jobs', 'op_attempts', 'op_item_results',
-            'backup_publications', 'scope_heads', 'import_receipts', 'journal_info', 'search_meta'}
+            'backup_publications', 'scope_heads', 'import_receipts', 'journal_info', 'search_meta', 'workspace_marks'}
 
 
 def duong(p):
