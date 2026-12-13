@@ -126,7 +126,12 @@ Chỉ đo lại đúng mẫu vượt cận, không nới cận. Giữ hạn 500 
 | [2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49057364429/job/150900598068) · bỏ mốc chi tiết | 210 | 526 | 749 | 0 | Không vượt | 0 |
 | [3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49059013278/job/150905914681) · mốc vòng 1, đủ 9 ca | 270 | 531 | 640 | 0 | Không vượt | 0 |
 
-- **Còn mở.** Chờ duyệt L3. [Mẫu `close-busy` tại `bf792b3`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) chậm 1.015,777 ms trước `ExitTime` vẫn chưa giải thích được và chưa tái hiện trong 690 mẫu.
-- **Tiêu hao.** 10 phiên. Không có số đo % hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
+- **Sửa sau vòng 1** ([báo cáo](https://github.com/nguyenvanhoang0/Lilikan/pull/159#pullrequestreview-6320153031), 2 Chặn ở ca 6). Đã đọc 6/6 mục bước `sua-gop-y`. Chỉ sửa `src-tauri/src/tests/incident.rs`; sản phẩm, hạn 500 ms, cận 900 ms không đổi.
+  - *Bất biến giữ:* (a) ngân sách đo lại hai lần thuộc mẫu, mọi lượt chưa kết luận sau lượt vượt cận đầu đều trừ vào; (b) mẫu chưa vượt cận vẫn thay thế theo P-B33 (3 lần), không trừ ngân sách đo lại; (c) mọi lượt, kể cả lượt chạm trần khi con còn sống, có trong dòng `B33_EXIT_SAMPLE`; (d) lượt không có số đo đủ không vào phân bố.
+  - *Chặn 1:* `ExitSample::measure` giữ vòng đo lại khi mẫu đang đo lại; lượt đúng cận nhưng thiếu bằng chứng trừ ngân sách, hết ngân sách thì đỏ `insufficient evidence`. Ca `b35_inconclusive_replacements_count_against_an_open_retry`: 905, 899?, 899?, 899 (? là thiếu bằng chứng) và ca kề bên 905, 899?, 899 → xanh; 905, 899?, 905 → đỏ ngoài cận; 899?, 905, 899 → xanh, 1 lần đo lại.
+  - *Chặn 2:* tách `wait_for_child_exit`; con còn sống ở 5.000 ms thì trả lượt `hard_limit_attempt` (in `≥<ms>`, không vào phân bố), `measure` đỏ ngay. Nhãn `hard limit` ưu tiên hơn `mẫu đã đo lại`. Ca `b35_hard_limit_while_waiting_for_the_child_is_reported_in_the_sample` chạm trần ở lượt 1, 2 và 3.
+  - *Đỏ trên mã cũ* (`cargo test -p lilikan -- b35_ b33_receipt`, nhánh chờ tách ra nhưng giữ hành vi cũ): Chặn 1 `unwrap_err() on an Ok value: true`; Chặn 2 `left: (0, 0) right: (1, 0)` (lượt chạm trần không vào mẫu). Sau sửa 21/21 ca B33/B35 xanh; bộ đủ theo `AGENTS.md` đạt trên Linux.
+- **Còn mở.** Chờ duyệt vòng 2. [Mẫu `close-busy` tại `bf792b3`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) chậm 1.015,777 ms trước `ExitTime` vẫn chưa giải thích được và chưa tái hiện trong 690 mẫu.
+- **Tiêu hao.** 11 phiên (thêm một phiên sửa vòng 1). Không có số đo % hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án.** Không còn.

@@ -1168,6 +1168,7 @@ fn simulated_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
             elapsed_ms,
             timing: Some(timing),
             detail: exit_detail(&format!("close: exit_after_hide_ms={elapsed_ms}"), stages),
+            child_running: false,
         },
         Ok(true),
     )
@@ -1282,6 +1283,130 @@ fn b35_inconclusive_receipt_does_not_reset_the_retry_budget() {
     assert!(report.contains("metric=after_hide n=2 min_ms=900 median_ms=905.0 p95_ms=910"));
 }
 
+/// Lượt đúng cận nhưng thiếu bằng chứng SQLite, như ca `b35_inconclusive_receipt_…`.
+fn simulated_inconclusive_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
+    let (mut attempt, _) = simulated_exit(elapsed_ms);
+    attempt.timing = None;
+    (attempt, Err("missing SQLite receipt".into()))
+}
+
+/// Chạy một mẫu qua đúng đường của `exercise_exit`: thay mẫu thiếu bằng chứng rồi đo lại.
+/// Số âm là lượt thiếu bằng chứng.
+fn run_sample(readings: &[i64]) -> (ExitSample, usize, Result<bool, String>) {
+    let mut sample = ExitSample::default();
+    let mut remaining = readings.iter().copied();
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        require_sample_evidence(|| {
+            sample.measure(|| {
+                let reading = remaining.next().unwrap();
+                let elapsed = u128::from(reading.unsigned_abs());
+                if reading < 0 {
+                    simulated_inconclusive_exit(elapsed)
+                } else {
+                    simulated_exit(elapsed)
+                }
+            })
+        })
+    }))
+    .map_err(|failure| failure.downcast_ref::<String>().unwrap().clone());
+    (sample, remaining.len(), result)
+}
+
+#[test]
+fn b35_inconclusive_replacements_count_against_an_open_retry() {
+    // Vòng 1 #159, Chặn 1: khi mẫu đang đo lại, lượt thay thế vì thiếu bằng chứng
+    // cũng là lượt đo lại. Ngân sách hai lần thuộc mẫu, không đặt lại.
+    let (sample, left, result) = run_sample(&[905, -899, -899, 899]);
+    let failure = result.unwrap_err();
+    assert!(failure.contains("insufficient evidence"), "{failure}");
+    assert!(failure.contains("readings_ms=[905, 899, 899]"), "{failure}");
+    assert_eq!((sample.retries, left), (2, 1));
+
+    // Lùi một bước: lượt thứ ba kết luận được và đúng cận thì xanh.
+    let (sample, left, result) = run_sample(&[905, -899, 899]);
+    assert_eq!(result, Ok(true));
+    assert_eq!(
+        (sample.retries, sample.readings(), left),
+        (2, vec![905, 899, 899], 0)
+    );
+
+    // Lượt thứ ba vượt cận: đỏ vì ngoài cận, không thay thế thêm.
+    let (sample, left, result) = run_sample(&[905, -899, 905, 899]);
+    let failure = result.unwrap_err();
+    assert!(
+        failure.contains("outside supported runner timing"),
+        "{failure}"
+    );
+    assert_eq!((sample.retries, left), (2, 1));
+
+    // Thay thế trước khi có lượt vượt cận vẫn theo P-B33, không trừ ngân sách đo lại.
+    let (sample, left, result) = run_sample(&[-899, 905, 899]);
+    assert_eq!(result, Ok(true));
+    assert_eq!(
+        (sample.retries, sample.readings(), left),
+        (1, vec![899, 905, 899], 0)
+    );
+}
+
+#[test]
+fn b35_hard_limit_while_waiting_for_the_child_is_reported_in_the_sample() {
+    // Vòng 1 #159, Chặn 2: con còn sống ở 5.000 ms sau lúc ẩn. Lượt đó vào mẫu
+    // (≥ 5.000 ms, không vào phân bố) rồi ca đỏ ngay, kể cả khi đang đo lại.
+    let hidden_at = Instant::now()
+        .checked_sub(Duration::from_millis(5_000))
+        .unwrap();
+    for (before, retries) in [(vec![], 0), (vec![905], 1), (vec![900, 901], 2)] {
+        let mut sample = ExitSample::default();
+        let mut before_limit = before.clone().into_iter();
+        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            sample.measure(|| match before_limit.next() {
+                Some(elapsed) => simulated_exit(elapsed),
+                None => {
+                    let waited = wait_for_child_exit(|| false, || Some(hidden_at)).unwrap();
+                    hard_limit_attempt("close: child still running".into(), waited)
+                }
+            })
+        }))
+        .unwrap_err();
+        let message = failure.downcast_ref::<String>().unwrap();
+        assert!(
+            message.contains("hard exit limit 5000 ms reached"),
+            "{message}"
+        );
+        assert_eq!(
+            (sample.attempts.len(), sample.retries),
+            (before.len() + 1, retries)
+        );
+        let mut output = Vec::new();
+        assert_eq!(
+            report_case_latency(&mut output, CLOSE.0, &[sample], true),
+            !before.is_empty()
+        );
+        let report = String::from_utf8(output).unwrap();
+        let prefix = before
+            .iter()
+            .map(|reading| format!("{reading}, "))
+            .collect::<String>();
+        assert!(
+            report.contains(&format!(
+                "B33_EXIT_SAMPLE mode=close sample=1 retries={retries} readings_ms=[{prefix}≥"
+            )),
+            "{report}"
+        );
+        assert!(report.contains("(hard limit)"), "{report}");
+        assert!(
+            report.contains("B33_LATENCY_EXCLUDED mode=close n=1"),
+            "{report}"
+        );
+        if !before.is_empty() {
+            assert!(
+                report.contains(&format!("metric=after_hide n={} ", before.len())),
+                "{report}"
+            );
+        }
+    }
+}
+
 #[test]
 fn b33_receipt_accepts_a_conclusive_third_replacement() {
     let mut attempts = 0;
@@ -1315,6 +1440,8 @@ struct ExitAttempt {
     elapsed_ms: u128,
     timing: Option<ExitTiming>,
     detail: String,
+    /// Con còn sống ở trần cứng: `elapsed_ms` chỉ là cận dưới, báo dạng `≥`.
+    child_running: bool,
 }
 
 #[derive(Default)]
@@ -1332,23 +1459,40 @@ impl ExitSample {
         self.attempts.iter().map(|a| a.elapsed_ms).collect()
     }
 
+    /// Mọi số đo theo thứ tự, lượt con còn sống ở trần cứng in `≥`.
+    fn readings_text(&self) -> String {
+        let readings: Vec<_> = self
+            .attempts
+            .iter()
+            .map(|a| {
+                if a.child_running {
+                    format!("≥{}", a.elapsed_ms)
+                } else {
+                    a.elapsed_ms.to_string()
+                }
+            })
+            .collect();
+        format!("[{}]", readings.join(", "))
+    }
+
     fn report_retries(&self, output: &mut impl Write, mode: &str, index: usize) {
-        let label = if self.retries > 0 {
-            "mẫu đã đo lại"
-        } else if self
+        // Trần cứng là lý do đỏ nên ưu tiên nhãn này, kể cả khi đã đo lại.
+        let label = if self
             .attempts
             .last()
             .is_some_and(|a| a.elapsed_ms >= EXIT_HARD_LIMIT_MS)
         {
             "hard limit"
+        } else if self.retries > 0 {
+            "mẫu đã đo lại"
         } else {
             return;
         };
         writeln!(
             output,
-            "B33_EXIT_SAMPLE mode={mode} sample={index} retries={} readings_ms={:?} ({label})",
+            "B33_EXIT_SAMPLE mode={mode} sample={index} retries={} readings_ms={} ({label})",
             self.retries,
-            self.readings()
+            self.readings_text()
         )
         .unwrap();
     }
@@ -1362,25 +1506,43 @@ impl ExitSample {
             let (attempt, coverage) = run();
             self.attempts.push(attempt);
             let current = self.attempts.last().unwrap();
-            if current.elapsed_ms < EXIT_BOUND_MS {
-                return coverage;
-            }
             assert!(
                 current.elapsed_ms < EXIT_HARD_LIMIT_MS,
-                "hard exit limit {EXIT_HARD_LIMIT_MS} ms reached; {}; readings_ms={:?}",
+                "hard exit limit {EXIT_HARD_LIMIT_MS} ms reached; {}; readings_ms={}",
                 current.detail,
-                self.readings()
+                self.readings_text()
             );
-            assert!(
-                self.retries < MAX_EXIT_RETRIES,
-                "outside supported runner timing (expected exit before {EXIT_BOUND_MS} ms); {}; readings_ms={:?}",
-                current.detail,
-                self.readings()
-            );
+            let within_bound = current.elapsed_ms < EXIT_BOUND_MS;
+            // Mẫu chưa từng vượt cận: lượt thiếu bằng chứng trả về để
+            // `require_sample_evidence` thay mẫu theo P-B33.
+            if within_bound && (self.retries == 0 || coverage.is_ok()) {
+                return coverage;
+            }
+            // Mẫu đang đo lại: mọi lượt chưa kết luận, kể cả lượt thay thế vì thiếu
+            // bằng chứng SQLite, trừ vào ngân sách hai lần của mẫu (Chặn 1, vòng 1 #159).
+            if self.retries >= MAX_EXIT_RETRIES {
+                let current = self.attempts.last().unwrap();
+                match coverage {
+                    Err(reason) if within_bound => panic!(
+                        "insufficient evidence after {MAX_EXIT_RETRIES} exit retries; {reason}; readings_ms={}",
+                        self.readings_text()
+                    ),
+                    _ => panic!(
+                        "outside supported runner timing (expected exit before {EXIT_BOUND_MS} ms); {}; readings_ms={}",
+                        current.detail,
+                        self.readings_text()
+                    ),
+                }
+            }
             self.retries += 1;
-            // Nếu đồng thời thiếu bằng chứng, lượt thay thế cũng là lượt đo lại.
-            // Ngân sách đo lại thuộc mẫu, không đặt lại khi thay thế.
-            coverage?;
+            if let Err(reason) = coverage {
+                writeln!(
+                    io::stderr().lock(),
+                    "B35_RETRY_INCONCLUSIVE retry={}/{MAX_EXIT_RETRIES}; {reason}",
+                    self.retries
+                )
+                .unwrap();
+            }
         }
     }
 }
@@ -1394,6 +1556,39 @@ fn exercise_single_exit(case: ExitCase, index: usize) -> bool {
 
 fn exercise_exit(case: ExitCase, sample: &mut ExitSample) -> bool {
     require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, None)))
+}
+
+/// Chờ tiến trình con thoát. Trả số ms đã chờ kể từ mốc ẩn nếu con còn sống ở trần cứng.
+fn wait_for_child_exit(
+    mut exited: impl FnMut() -> bool,
+    hidden_at: impl Fn() -> Option<Instant>,
+) -> Option<u128> {
+    let mut waited_ms = None;
+    wait_for(|| {
+        if exited() {
+            return true;
+        }
+        // Mốc nhận qua pipe muộn hơn lúc ẩn thật nên số ms đã chờ là cận dưới an toàn.
+        waited_ms = hidden_at()
+            .map(|at| at.elapsed().as_millis())
+            .filter(|waited| *waited >= EXIT_HARD_LIMIT_MS);
+        waited_ms.is_some()
+    });
+    waited_ms
+}
+
+/// Lượt con còn sống ở trần cứng (Chặn 2, vòng 1 #159): ghi vào mẫu, không vào phân bố,
+/// để `ExitSample::measure` báo đỏ ngay với đủ số đo của mẫu.
+fn hard_limit_attempt(trace: String, waited_ms: u128) -> (ExitAttempt, Result<bool, String>) {
+    (
+        ExitAttempt {
+            elapsed_ms: waited_ms,
+            timing: None,
+            detail: format!("{trace} exit_after_hide_ms>={waited_ms}"),
+            child_running: true,
+        },
+        Err("hard exit limit reached while waiting for child".into()),
+    )
 }
 
 fn exit_detail(trace: &str, stages: ExitStages) -> String {
@@ -1455,19 +1650,17 @@ fn try_exercise_exit_with_return(
     let armed_at = Instant::now();
     let start_close_ms = (armed_at - spawned_at).as_millis();
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
-    wait_for(|| {
-        if child.0.try_wait().unwrap().is_some() {
-            return true;
-        }
-        // Chặn cả tiến trình không thoát. Mốc nhận qua pipe cho cận dưới an toàn.
-        if let Some(hidden_at) = hide_observed.get() {
-            assert!(
-                hidden_at.elapsed().as_millis() < EXIT_HARD_LIMIT_MS,
-                "{mode}: hard exit limit {EXIT_HARD_LIMIT_MS} ms reached while waiting for child"
-            );
-        }
-        false
-    });
+    if let Some(waited_ms) = wait_for_child_exit(
+        || child.0.try_wait().unwrap().is_some(),
+        || hide_observed.get().copied(),
+    ) {
+        // Không chờ luồng đọc pipe: tiến trình cháu có thể còn giữ pipe. Con bị dừng khi
+        // `child` ra khỏi phạm vi.
+        return hard_limit_attempt(
+            format!("{mode}: child still running; start_close_ms={start_close_ms}"),
+            waited_ms,
+        );
+    }
     let exit_observed_at = Instant::now();
     let status = child.0.wait().unwrap();
     let (arm_observed_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
@@ -1530,6 +1723,7 @@ fn try_exercise_exit_with_return(
                 elapsed_ms: elapsed,
                 timing,
                 detail: detail(),
+                child_running: false,
             },
             coverage,
         )
