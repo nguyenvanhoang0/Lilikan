@@ -74,7 +74,7 @@ Wiki lưu **định nghĩa trường** trong cơ sở dữ liệu thay vì trong
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` (mới); khai báo bảng mới ở `docs/phat-trien/sqlite/so_chu_so_huu.toml` (ba mục mới bắt buộc, `kiem_tra.py` đòi) và `cot_json.toml` (không cần, ba bảng mới không có cột `json_valid`); `docs/phat-trien/sqlite/du_lieu_mau/` nếu bộ kiểm cần; `crates/lilikan-core/src/modules/m02_wiki/` (ca dùng ghi và đọc cho các bảng trên, bộ thử). Không chạm `wiki.v1` (hợp đồng đọc), `m07_moc`, chiếu tìm kiếm, `app/`, `src-tauri/`, `n1_vault/`.
+`docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` (mới); khai báo bảng mới ở `docs/phat-trien/sqlite/so_chu_so_huu.toml` (ba mục mới bắt buộc, `kiem_tra.py` đòi) và `cot_json.toml` (không cần, ba bảng mới không có cột `json_valid`); `docs/phat-trien/sqlite/du_lieu_mau/` nếu bộ kiểm cần; `crates/lilikan-core/src/modules/m02_wiki/` (ca dùng ghi và đọc cho các bảng trên, bộ thử). Không chạm `wiki.v1` (hợp đồng đọc), `m07_moc`, chiếu tìm kiếm, `app/`, `src-tauri/`, `n1_vault/`. Ngoại lệ: ca 17 dùng lại hàm mở kho theo mốc migration của chủ (`open_with_workspace_migrations_through`, `cfg(test)`) do P-M03 đặt ở `n1_vault/storage/` (13/12, TL, theo #199); chưa có trên `main` thì chờ #175 gộp, không tự thêm bản thứ hai vào N1.
 
 ## Hợp đồng
 
