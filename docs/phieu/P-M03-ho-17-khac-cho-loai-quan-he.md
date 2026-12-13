@@ -96,11 +96,11 @@ Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước sửa góp ý và 4/4 mục phiếu. Đọc thêm Bất biến và Bảng ca của phiếu, báo cáo vòng 1, quyết định của chủ dự án trên #175 và phần P-M03 của #199 để xác định phạm vi và yêu cầu ca 8.
-- **Đã xong** `0002` đổi cột trong giao dịch N1 với khóa ngoại bật. `family_no` nằm cuối bảng và các truy vấn nêu tên cột. DDL giữ `DEFAULT 1` và ca dùng yêu cầu truyền họ theo danh mục. Ca 8 tạo và mở kho `0001`, nâng qua `0002` thật rồi mở lại với danh mục SQL giới hạn theo chủ `m03_rel`. Điểm cấp danh mục N1 chỉ biên dịch khi thử và dùng lại được cho P-M02. Bộ thử M3 dùng `TempDir` chung.
-- **Kiểm** SQLite nhúng 3.51.3. Lệnh `cargo test --locked -p lilikan-core upgraded_workspace_refuses_m3_0001_opener_without_writing` đỏ trước khi cấp danh mục cũ vì bộ mở hiện hành nhận `0002`. Sau sửa, ca 8 kiểm đúng `vault.format_newer` và `m03_rel/2`, giữ nguyên byte tệp đã checkpoint, lược đồ, sổ và dữ liệu. Nhóm M03 đạt 12/12, gồm hồi quy `future.sql` riêng. `quick_check.py` đạt 7/7, gồm bộ Rust, kiểm SQLite và mọi `tools/check_*.py`. Kiểm hợp đồng và ba lệnh `pnpm` đạt.
-- **Còn mở** Duyệt mã vòng 2. Kết quả CI hiển thị trên [PR #175](https://github.com/nguyenvanhoang0/Lilikan/pull/175/checks).
-- **Tiêu hao** 5 phiên. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước sửa góp ý và 4/4 mục phiếu. Đọc thêm báo cáo vòng 2, quyết định mới nhất trên #175 và mục Đã chốt 13/12 trong phiếu trên `main` để đối chiếu ngoại lệ phạm vi.
+- **Đã xong** `0002` đổi cột trong giao dịch N1 với khóa ngoại bật. `family_no` nằm cuối bảng và các truy vấn nêu tên cột. DDL giữ `DEFAULT 1` và ca dùng yêu cầu truyền họ theo danh mục. Ca 8 tạo và mở kho `0001`, nâng qua `0002` thật rồi mở lại với danh mục SQL giới hạn theo chủ `m03_rel`. Sau khi rebase lên `main` `6c0f500`, phần sửa trong hai tệp N1 chỉ gồm điểm cấp danh mục biên dịch khi thử và dòng xuất hàm cho M02 dùng lại. [Ngoại lệ đã gộp ở #199](https://github.com/nguyenvanhoang0/Lilikan/pull/199)
+- **Kiểm** Ca `upgraded_workspace_refuses_m3_0001_opener_without_writing` chạy lại sau rebase với SQLite nhúng 3.51.3. Ca kiểm `vault.format_newer` cho đúng `m03_rel/2` và giữ byte tệp đã checkpoint, lược đồ, sổ, dữ liệu. Nhóm M03 đạt 12/12, gồm hồi quy `future.sql` riêng. `quick_check.py` đạt 7/7, gồm bộ Rust, kiểm SQLite và mọi `tools/check_*.py`. Kiểm hợp đồng và ba lệnh `pnpm` đạt.
+- **Còn mở** Xác nhận lại mục phạm vi trong báo cáo duyệt vòng 2. Kết quả CI hiển thị trên [PR #175](https://github.com/nguyenvanhoang0/Lilikan/pull/175/checks).
+- **Tiêu hao** 7 phiên, gồm một lượt dừng ở Bước 0. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
