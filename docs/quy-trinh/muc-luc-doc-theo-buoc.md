@@ -102,7 +102,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 272 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–14 | 166 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–14 | 195 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 15–20 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 21–27 | 80 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 28–33 | 58 |
