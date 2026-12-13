@@ -111,12 +111,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 mục Rust. Đọc Bàn giao các phiếu phụ thuộc, quyết định PR #171/#182/#193/#196 và bốn điều kiện #194. Tra thêm kiểm duyệt §1–7, DDL và API N1/N3/N6 cho điểm ngắt, quyền ghi bảng và nhật ký.
-- **Đã xong** `backup::{Backup, BackupRequest, BackupPolicy}`. `run` chụp mốc P-A22, xác thực, đổi tên và chốt độ phủ. `status` hòa giải và đọc thế hệ đã kiểm. `BackupGeneration::package_directory()` đưa gói cho bộ đọc P-A15. `after_save` và `after_resume` giữ thứ tự trước khi hẹn việc nền. Nhật ký là tệp riêng ở thế hệ toàn kho. Sửa hẹp `package/` tại nguồn mốc và I/O vùng tạm để dùng P-A23.
-- **Kiểm** 480 ca Rust lõi qua, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, SQLite, hợp đồng, tools và ba lệnh pnpm đạt. Điều kiện 1: ngắt trước ghi, sau hai ảnh flush và sau đổi tên, mở lại hai lần. Điều kiện 2: kiểm biên I/O thật, 400/1.000 byte khi đích đầy và lần chốt Doc thật gặp SQLite đầy. Điều kiện 3: mốc chụp 41, ba ảnh, commit 42 còn chờ. Điều kiện 4: dọn sau chỉ dấu đã kiểm, bỏ qua gói hỏng, nối hàng đợi và mở Doc trước khi hẹn bù. Ca 19 chờ người kiểm Windows.
-- **Còn mở** P-B24 nối lệnh thật và cung cấp bộ đọc dấu Wiki Dùng chung trong giao dịch chụp. CI toàn workspace kiểm trên PR vì máy cục bộ thiếu `glib-2.0` của Tauri.
-- **Tiêu hao** 3 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc duyệt vòng 1 #194, quyết định TL #198, phần hợp đồng việc nền và thay đổi `jobs.rs` trên #189 để dùng chung điểm nhận/chốt với C13.
+- **Đã xong** Đo lô, ảnh, manifest, metadata và chỉ dấu bằng dữ liệu sẽ ghi. Ảnh SQLite nhật ký được chốt cục bộ trước khi đo và chép nguyên byte. Dọn cả thế hệ hỏng trong hạn mức sau khi đọc kiểm chỉ dấu, giữ bản hiện hành và bản hợp lệ liền trước. Khi `running`, `Backup::status` trả thế hệ gần nhất đã xác thực cùng `BackupCoverage`. `run_job_with_progress` ghi attempt trước I/O và chốt biên nhận cùng kết cục. Kiểm đích đi qua P-A23. Đích đồng bộ trả `io.unreadable`, trường `destination/synced_destination`. Hàng đợi v0 tuần tự cả lượt thủ công, kiểm giới hạn tự động theo `goi.sao_luu_tu_dong_dong_thoi`. Đường chụp P-A15 giữ bộ đệm ghi.
+- **Kiểm** `cargo test --offline --locked -p lilikan-core review_r1_` đỏ ở B1–B5 trên mã vòng 1, gồm hai nhánh B5. B1 đã thấy lô ghi khi thiếu 1 byte, B2 còn 6 thư mục, B3 mất thế hệ 40, B4 còn `queued`, B5 sai mã hoặc thiếu `target_lost`. Ca 11 đỏ vì thiếu trường cảnh báo. Các ca này xanh sau sửa, gồm vừa đủ byte và gửi lại sau công bố. Lõi Rust đạt 486 ca, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, kiểm SQLite, hợp đồng và ba lệnh pnpm đạt. Ca 19 chờ người kiểm Windows.
+- **Còn mở** Kiểm toàn workspace trên CI do máy cục bộ thiếu `gio-2.0` của Tauri. P-B24 chuyển trường cảnh báo và nối chốt lưu, tạo bù, dấu Wiki từ bên sở hữu dữ liệu trong giao dịch chụp.
+- **Tiêu hao** 4 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-A16 nhận dấu Wiki qua `BackupRequest::shared_dependencies`. P-B24 cần chốt nguồn bên cung cấp dấu thật và cách hiện cảnh báo đích đồng bộ. Nhận diện v0 dùng gốc OneDrive đã biết và tên thư mục OneDrive/Dropbox quy ước.
+Không có câu hỏi mới. Các quyết định dùng theo #198 và bình luận TL trên #194.

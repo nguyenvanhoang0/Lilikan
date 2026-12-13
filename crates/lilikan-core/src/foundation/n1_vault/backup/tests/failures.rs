@@ -237,6 +237,10 @@ fn c11_known_sync_targets_are_rejected_before_writes() {
             )
             .unwrap_err();
         assert_eq!(error.code, "io.unreadable");
+        let fields = error.fields.unwrap();
+        assert_eq!(fields.len(), 1);
+        assert_eq!(fields[0].field, "destination");
+        assert_eq!(fields[0].reason_key, "synced_destination");
         assert_eq!(fs::read_dir(path).unwrap().count(), 0);
         assert_eq!(coverage(&fixture.vault), [40]);
     }
@@ -316,4 +320,56 @@ fn missing_asset_preserves_the_verified_generation() {
     );
     assert_eq!(coverage(&fixture.vault), [40]);
     no_temporary_file(&backup_root(&fixture.vault, &req));
+}
+
+fn failed_destination_probe(error: impl Fn() -> std::io::Error) -> crate::common::error::AppError {
+    let fixture = Fixture::new();
+    let previous = seed_publication_40(&fixture);
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let root = backup_root(&fixture.vault, &req);
+    let before = fs::read(root.join("current.json")).unwrap();
+    let chosen = fixture.destination.canonicalize().unwrap();
+    let mut batches = 0;
+    let result = backup.run_observed(
+        Uuid::new_v4(),
+        &req,
+        &CodecRegistry::default(),
+        &AtomicBool::new(false),
+        &mut |boundary| {
+            if matches!(boundary, Boundary::Capture(Phase::AfterBatch(_))) {
+                batches += 1;
+            }
+            Ok(())
+        },
+        |path| {
+            if path == chosen {
+                Err(error())
+            } else {
+                Ok(u64::MAX)
+            }
+        },
+    );
+    assert_eq!(batches, 0);
+    assert_eq!(coverage(&fixture.vault), [40]);
+    assert_eq!(fs::read(root.join("current.json")).unwrap(), before);
+    assert!(previous.directory.is_dir());
+    no_temporary_file(&root);
+    result.unwrap_err()
+}
+
+// Nghiệm thu P-A16 vòng 1 B5: từ chối tra dung lượng giữ nguyên lỗi quyền theo P-A23.
+#[test]
+fn review_r1_b5_preflight_maps_permission_denial() {
+    let error = failed_destination_probe(|| std::io::ErrorKind::PermissionDenied.into());
+    assert_eq!(error.code, "io.permission");
+}
+
+// Nghiệm thu P-A16 vòng 1 B5: đích mất trong lúc tra dung lượng có chẩn đoán target_lost.
+#[test]
+fn review_r1_b5_preflight_distinguishes_target_loss() {
+    let error = failed_destination_probe(|| crate::common::file_ops::win32_test_error(21));
+    assert_eq!(error.code, "io.unreadable");
+    let diagnostic: serde_json::Value = serde_json::from_str(&error.detail.unwrap()).unwrap();
+    assert_eq!(diagnostic["reason"], "target_lost");
 }

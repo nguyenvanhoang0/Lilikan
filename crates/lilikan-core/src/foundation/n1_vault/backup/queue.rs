@@ -1,13 +1,14 @@
 //! Hàng đợi theo kho và trạng thái của lượt đang chạy.
 
 use std::{
-    collections::VecDeque,
+    collections::{BTreeMap, VecDeque},
+    path::PathBuf,
     sync::{Condvar, Mutex, MutexGuard, PoisonError},
 };
 
 use uuid::Uuid;
 
-use super::{AppError, BackupGeneration, PackageScope};
+use super::{AppError, BackupGeneration, BackupStatus, PackageScope};
 
 #[derive(Default)]
 pub(super) struct Queue {
@@ -20,6 +21,7 @@ pub(super) struct QueueState {
     pub(super) waiting: VecDeque<Uuid>,
     pub(super) active: Option<(PackageScope, bool)>,
     pub(super) failed: Vec<PackageScope>,
+    pub(super) published: BTreeMap<PathBuf, BackupStatus>,
 }
 
 pub(super) struct Turn<'a> {

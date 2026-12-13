@@ -112,6 +112,9 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
             &mut |boundary| {
                 if matches!(boundary, Boundary::BeforePrune) {
                     assert_eq!(pointer(&root).id, job);
+                    let status = backup.status(&req, &CodecRegistry::default())?;
+                    assert_eq!(status.state, BackupState::Running);
+                    assert_eq!(status.generations.last().unwrap().id, job);
                     assert!(initial.directory.is_dir());
                     assert_eq!(
                         fs::read_dir(&root)
@@ -246,7 +249,29 @@ fn c17_library_journal_is_separate_and_does_not_advance_coverage() {
             Ok(())
         })
         .unwrap();
-    let generation = publish(&fixture, &req);
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let mut journal_advanced = false;
+    let generation = backup
+        .run_observed(
+            Uuid::new_v4(),
+            &req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+            &mut |boundary| {
+                if matches!(boundary, Boundary::Capture(Phase::AfterBatch(_))) && !journal_advanced
+                {
+                    fixture.vault.write(DbFile::Journal, |tx| {
+                        tx.execute("UPDATE journal_info SET created_utc_ms = 91", [])?;
+                        Ok(())
+                    })?;
+                    journal_advanced = true;
+                }
+                Ok(())
+            },
+            |path| fs2::available_space(path),
+        )
+        .unwrap();
+    assert!(journal_advanced);
     let journal = rusqlite::Connection::open_with_flags(
         generation.directory.join(publications::JOURNAL),
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
@@ -258,6 +283,17 @@ fn c17_library_journal_is_separate_and_does_not_advance_coverage() {
         })
         .unwrap();
     assert_eq!(stamp, 90);
+    let current: i64 = fixture
+        .vault
+        .read(DbFile::Journal, |conn| {
+            Ok(
+                conn.query_row("SELECT created_utc_ms FROM journal_info", [], |row| {
+                    row.get(0)
+                })?,
+            )
+        })
+        .unwrap();
+    assert_eq!(current, 91);
     assert_eq!(coverage(&fixture.vault), [41]);
     let stories = add_story(&fixture, "Chỉ Truyện");
     let story = publish(&fixture, &manual(&fixture.destination, stories));
@@ -373,4 +409,244 @@ fn long_unicode_windows_paths_keep_one_generation() {
         .status(&req, &CodecRegistry::default())
         .unwrap();
     assert_eq!(status.generations, [generation]);
+}
+
+fn generation_bytes(dir: &Path) -> u64 {
+    fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| {
+            let entry = entry.unwrap();
+            if entry.file_type().unwrap().is_dir() {
+                generation_bytes(&entry.path())
+            } else {
+                entry.metadata().unwrap().len()
+            }
+        })
+        .sum()
+}
+
+// Nghiệm thu P-A16 vòng 1 B1: thiếu đúng một byte thì chưa được ghi lô.
+#[test]
+fn review_r1_b1_destination_one_byte_short_never_writes_batch() {
+    let fixture = Fixture::new();
+    let scope = add_story(&fixture, "Kích thước tuần tự");
+    let req = manual(&fixture.destination, scope);
+    let previous = publish(&fixture, &req);
+    let root = backup_root(&fixture.vault, &req);
+    let manifest = generation_bytes(&previous.directory);
+    let marker = fs::metadata(root.join("current.json")).unwrap().len();
+    let required = manifest + marker;
+    let workspace = fixture.workspace.canonicalize().unwrap();
+    let destination = fixture.destination.canonicalize().unwrap();
+    let workspace_reserve = || {
+        ["workspace.sqlite3", "workspace.sqlite3-wal"]
+            .into_iter()
+            .filter_map(|name| fs::metadata(workspace.join(name)).ok().map(|m| m.len()))
+            .max()
+            .unwrap()
+    };
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let mut batches = 0;
+    let stopped = backup.run_observed(
+        Uuid::new_v4(),
+        &req,
+        &CodecRegistry::default(),
+        &AtomicBool::new(false),
+        &mut |boundary| {
+            if matches!(boundary, Boundary::Capture(Phase::AfterBatch(_))) {
+                batches += 1;
+            }
+            Ok(())
+        },
+        |path| {
+            Ok(if path == destination {
+                workspace_reserve() + required - 1
+            } else {
+                u64::MAX
+            })
+        },
+    );
+    assert_eq!(batches, 0);
+    assert_eq!(stopped.unwrap_err().code, "io.disk_full");
+    assert_eq!(pointer(&root).id, previous.id);
+    assert_eq!(coverage(&fixture.vault), [previous.commit_seq]);
+    assert_eq!(
+        backup
+            .run_observed(
+                Uuid::new_v4(),
+                &req,
+                &CodecRegistry::default(),
+                &AtomicBool::new(false),
+                &mut |_| Ok(()),
+                |path| Ok(if path == destination {
+                    workspace_reserve() + required
+                } else {
+                    u64::MAX
+                }),
+            )
+            .unwrap()
+            .commit_seq,
+        previous.commit_seq,
+    );
+}
+
+// Nghiệm thu P-A16 vòng 1 B2: thư mục thế hệ hỏng cũng tính vào giới hạn trên đĩa.
+#[test]
+fn review_r1_b2_managed_corruption_counts_towards_retention() {
+    let fixture = Fixture::new();
+    let scope = add_story(&fixture, "Giới hạn trên đĩa");
+    let req = manual(&fixture.destination, scope);
+    let root = backup_root(&fixture.vault, &req);
+    let mut prior: Vec<_> = (0..5).map(|_| publish(&fixture, &req)).collect();
+    let damaged = prior.pop().unwrap();
+    fs::write(
+        damaged.package_directory().join("manifest.json"),
+        b"invalid",
+    )
+    .unwrap();
+    let guard = prior.last().unwrap();
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let job = Uuid::new_v4();
+    let mut saw_prior_at_prune = false;
+    let newest = backup
+        .run_observed(
+            job,
+            &req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+            &mut |boundary| {
+                if matches!(boundary, Boundary::BeforePrune) {
+                    assert_eq!(pointer(&root).id, job);
+                    saw_prior_at_prune = damaged.directory.is_dir() && guard.directory.is_dir();
+                }
+                Ok(())
+            },
+            |path| fs2::available_space(path),
+        )
+        .unwrap();
+    let on_disk = fs::read_dir(&root)
+        .unwrap()
+        .filter(|entry| entry.as_ref().unwrap().path().is_dir())
+        .count();
+    assert_eq!(on_disk, 5);
+    assert!(saw_prior_at_prune);
+    assert!(!damaged.directory.exists());
+    let verified = backup
+        .status(&req, &CodecRegistry::default())
+        .unwrap()
+        .generations;
+    assert_eq!(&verified[verified.len() - 2..], &[guard.clone(), newest]);
+}
+
+// Nghiệm thu P-A16 vòng 1 B3: đọc danh sách đang chạy giữ thế hệ cũ, rồi thấy thế hệ vừa chốt.
+#[test]
+fn review_r1_b3_running_status_keeps_verified_generation_and_coverage() {
+    let fixture = Fixture::new();
+    let prior = seed_publication_40(&fixture);
+    fixture.add_assets();
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let mut seen = 0;
+    let root = backup_root(&fixture.vault, &req);
+    let before = fs::read(root.join("current.json")).unwrap();
+    let published = backup
+        .run_observed(
+            Uuid::new_v4(),
+            &req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+            &mut |boundary| {
+                if matches!(
+                    boundary,
+                    Boundary::Capture(Phase::BeforeSnapshot | Phase::AfterAsset)
+                        | Boundary::AfterRename
+                ) {
+                    let status = backup.status(&req, &CodecRegistry::default())?;
+                    assert_eq!(status.state, BackupState::Running);
+                    assert_eq!(status.generations.as_slice(), std::slice::from_ref(&prior));
+                    let verified = status.coverage.unwrap();
+                    assert_eq!(verified.generation_id, prior.id);
+                    assert_eq!(verified.commit_seq, 40);
+                    assert_eq!(verified.scope, req.scope);
+                    assert_eq!(
+                        verified.source_vault_id,
+                        support::source(&fixture.vault, req.scope)?.vault_id
+                    );
+                    assert_eq!(verified.policy_version, req.policy_version);
+                    assert_eq!(fs::read(root.join("current.json"))?, before);
+                    assert_eq!(coverage(&fixture.vault), [40]);
+                    seen += 1;
+                }
+                Ok(())
+            },
+            |path| fs2::available_space(path),
+        )
+        .unwrap();
+    assert_eq!(seen, 5);
+    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+    assert_eq!(status.coverage.as_ref().unwrap().commit_seq, 41);
+    assert_eq!(status.generations, [prior, published]);
+    assert_eq!(coverage(&fixture.vault), [40, 41]);
+}
+
+// Nghiệm thu P-A16 vòng 1 B4: attempt đã chạy bền trước snapshot và không giữ giao dịch trong lúc chép.
+#[test]
+fn review_r1_b4_job_attempt_runs_during_io_and_finalizes_once() {
+    use crate::foundation::n1_vault::jobs::JobPhase;
+    let fixture = Fixture::new();
+    fixture.add_assets();
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let job = Uuid::new_v4();
+    let mut allowed_commit = false;
+    let published = backup.run_observed(
+        job, &req, &CodecRegistry::default(), &AtomicBool::new(false),
+        &mut |boundary| {
+            if matches!(boundary, Boundary::Capture(Phase::BeforeSnapshot | Phase::AfterAsset)) {
+                assert_eq!(fixture.vault.job_status(job)?.phase, JobPhase::Running);
+                let active = fixture.vault.read(DbFile::Workspace, |conn| {
+                    Ok(conn.query_row(
+                        "SELECT count(*) FROM op_attempts WHERE job_id = ?1 AND started_utc_ms IS NOT NULL AND ended_utc_ms IS NULL",
+                        [job.as_bytes()], |row| row.get::<_, i64>(0),
+                    )?)
+                })?;
+                assert_eq!(active, 1);
+            }
+            if matches!(boundary, Boundary::Capture(Phase::AfterAsset)) && !allowed_commit {
+                fixture.vault.write(DbFile::Workspace, |tx| {
+                    tx.execute("UPDATE scopes SET created_utc_ms = 42 WHERE scope_kind = 'library'", [])?;
+                    Ok(())
+                })?;
+                allowed_commit = true;
+            }
+            Ok(())
+        },
+        |path| fs2::available_space(path),
+    ).unwrap();
+    assert!(allowed_commit);
+    assert_eq!(fixture.vault.job_status(job).unwrap().phase, JobPhase::Done);
+    assert_eq!(
+        backup
+            .run(
+                job,
+                &req,
+                &CodecRegistry::default(),
+                &AtomicBool::new(false)
+            )
+            .unwrap(),
+        published
+    );
+    let attempts = fixture
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT count(*), count(ended_utc_ms) FROM op_attempts WHERE job_id = ?1",
+                [job.as_bytes()],
+                |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(attempts, (1, 1));
+    assert_eq!(fixture.mark(), 42);
+    assert_eq!(coverage(&fixture.vault), [41]);
 }

@@ -213,7 +213,12 @@ fn publish(fixture: &Fixture, req: &BackupRequest<'_>) -> BackupGeneration {
 
 fn backup_root(vault: &Vault, req: &BackupRequest<'_>) -> PathBuf {
     let base = req.destination.canonicalize().unwrap();
-    support::root(&base, support::source(vault, req.scope).unwrap()).unwrap()
+    support::root(
+        crate::foundation::n1_vault::package::StagingIo(None),
+        &base,
+        support::source(vault, req.scope).unwrap(),
+    )
+    .unwrap()
 }
 
 // Nghiệm thu P-A16 ca 1: biên ngắt đầu tiên phải nằm trước mọi lần ghi.

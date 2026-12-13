@@ -16,7 +16,7 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
-use publications::{Source, Verified};
+use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 
 mod publications;
@@ -102,11 +102,23 @@ impl BackupGeneration {
     }
 }
 
+/// Độ phủ lấy cùng thế hệ hợp lệ hiện hành và dùng để hiển thị khi lượt mới đang chạy.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BackupCoverage {
+    pub generation_id: Uuid,
+    pub source_vault_id: Uuid,
+    pub scope: PackageScope,
+    pub commit_seq: i64,
+    pub shared_deps_stamp: Option<String>,
+    pub policy_version: u32,
+}
+
 /// Các thế hệ hợp lệ theo thứ tự công bố. Phần tử cuối là thế hệ hiện hành.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct BackupStatus {
     pub state: BackupState,
     pub generations: Vec<BackupGeneration>,
+    pub coverage: Option<BackupCoverage>,
 }
 
 /// Bộ điều phối của kho. Giữ đối tượng này cùng `Vault` trong suốt lần mở.
@@ -143,29 +155,30 @@ impl<'a> Backup<'a> {
         req: &BackupRequest<'_>,
         codecs: &CodecRegistry<'_>,
     ) -> Result<BackupStatus, AppError> {
-        if lock(&self.queue.state).active == Some((req.scope, true)) {
-            return Ok(BackupStatus {
-                state: BackupState::Running,
-                generations: Vec::new(),
-            });
-        }
-        let _turn = self.queue.wait(req.scope, false);
         let source = support::source(self.vault, req.scope)?;
         let io = StagingIo(Some(self.clock));
-        let root = support::root(&support::destination(io, req.destination)?, source)?;
-        let (generations, _) = self.recover(&root, source, codecs, io, |_| Ok(()))?;
+        let root = support::root(io, &support::destination(io, req.destination)?, source)?;
+        {
+            let state = lock(&self.queue.state);
+            if state.active == Some((req.scope, true)) {
+                return Ok(state.published.get(&root).cloned().unwrap_or(BackupStatus {
+                    state: BackupState::Running,
+                    generations: Vec::new(),
+                    coverage: None,
+                }));
+            }
+        }
+        let _turn = self.queue.wait(req.scope, false);
+        let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
         let failed = lock(&self.queue.state).failed.contains(&req.scope);
         let state = if failed {
             BackupState::Failed
-        } else if self.is_covered(req, generations.last())? {
+        } else if self.is_covered(req, inventory.verified.last())? {
             BackupState::UpToDate
         } else {
             BackupState::Pending
         };
-        Ok(BackupStatus {
-            state,
-            generations: generations.iter().map(Verified::label).collect(),
-        })
+        Ok(inventory.status(source, state))
     }
 
     /// Chạy một lượt. Chính sách tự động dùng lại gói còn phủ đúng mốc.
@@ -214,35 +227,47 @@ impl<'a> Backup<'a> {
         codecs: &CodecRegistry<'_>,
         io: StagingIo<'_>,
         mut observe: impl FnMut(Boundary<'_>) -> Result<(), AppError>,
-    ) -> Result<(Vec<Verified>, u64), AppError> {
+    ) -> Result<Inventory, AppError> {
         let writable = !self.vault.is_read_only();
-        let (mut generations, max_order) =
-            publications::read_generations(root, source, codecs, io, writable)?;
         if writable {
-            self.finalize(root, source, &mut generations, io, &mut observe)?;
+            support::discard_journal_snapshot(self.vault.directory())?;
         }
-        Ok((generations, max_order))
+        let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
+        if writable {
+            self.finalize(root, source, &mut inventory, io, &mut observe)?;
+        } else {
+            self.cache(root, source, &inventory);
+        }
+        Ok(inventory)
     }
 
     fn finalize(
         &self,
         root: &Path,
         source: Source,
-        generations: &mut Vec<Verified>,
+        inventory: &mut Inventory,
         io: StagingIo<'_>,
         observe: &mut Observe<'_>,
     ) -> Result<(), AppError> {
-        if let Some(newest) = generations.last() {
+        if let Some(newest) = inventory.verified.last() {
             publications::update_pointer(root, io, newest.info.generation)?;
-            publications::reconcile(self.vault, source, generations)?;
-            let retain = support::retention()?;
-            if generations.len() > retain {
+            publications::reconcile(self.vault, source, &inventory.verified)?;
+            let retain = support::limits()?.retain;
+            if inventory.managed.len() > retain {
+                self.cache(root, source, inventory);
                 observe(Boundary::BeforePrune)?;
-                publications::prune(io, root, generations, retain)?;
-                generations.drain(..generations.len() - retain);
+                publications::prune(io, root, inventory, retain)?;
             }
         }
+        self.cache(root, source, inventory);
         Ok(())
+    }
+
+    fn cache(&self, root: &Path, source: Source, inventory: &Inventory) {
+        lock(&self.queue.state).published.insert(
+            root.to_path_buf(),
+            inventory.status(source, BackupState::Running),
+        );
     }
 
     fn is_covered(

@@ -34,9 +34,9 @@ pub use reader::{VerifiedPackage, open_package};
 pub(super) use staging_io::StagingIo;
 pub(super) const BACKUP_PACKAGE: &str = "package";
 
-use batches::{canonical_json, write_batches};
+use batches::{canonical_json, measure_batches, write_batches};
 use holds::CaptureHold;
-use manifest::{asset_path, limits};
+use manifest::{Limits, asset_path, limits};
 use snapshot::Snapshot;
 
 /// Yêu cầu chụp thuộc một lần chạy. Thư mục đích cục bộ đã được bên gọi chọn.
@@ -69,7 +69,12 @@ pub(crate) enum Phase<'a> {
 }
 
 pub(super) type Observer<'a> = dyn FnMut(Phase<'_>) -> Result<(), AppError> + 'a;
-type Prepare<'a> = dyn FnMut(&rusqlite::Transaction<'_>, u64) -> Result<(), AppError> + 'a;
+pub(super) enum BackupPreparation<'a, 'connection> {
+    Snapshot(&'a rusqlite::Transaction<'connection>),
+    Encoded { bytes: u64, manifest_hash: &'a str },
+}
+
+type Prepare<'a> = dyn FnMut(BackupPreparation<'_, '_>) -> Result<(), AppError> + 'a;
 
 /// Chụp tất cả phạm vi đã chọn tại một mốc, chép blob và ảnh rồi kiểm lại gói.
 /// Hủy tại biên lô trả `op.cancelled`. Thiếu byte ảnh trả `io.unreadable` kèm hash.
@@ -130,10 +135,11 @@ fn capture_inner(
     codecs: &CodecRegistry<'_>,
     observe: &mut Observer<'_>,
     io: StagingIo<'_>,
-    prepare: Option<&mut Prepare<'_>>,
+    mut prepare: Option<&mut Prepare<'_>>,
 ) -> Result<CapturedPackage, AppError> {
     let limits = limits()?;
     let created_utc_ms = vault.utc_now_ms()?;
+    let package_id = Uuid::new_v4();
     let initial_stage = if prepare.is_none() {
         Some(Stage::open(request, io)?)
     } else {
@@ -141,9 +147,13 @@ fn capture_inner(
     };
     let hold = CaptureHold::begin(vault);
     observe(Phase::BeforeSnapshot)?;
-    let (mut stage, snapshot, mut files) = vault.read_transaction(DbFile::Workspace, |tx| {
+    let (mut snapshot, mut files) = vault.read_transaction(DbFile::Workspace, |tx| {
         let mut snapshot = snapshot::collect(tx, request.scope, request.history, codecs, observe)?;
-        if let Some(prepare) = prepare {
+        hold.protect(
+            snapshot.assets.keys().cloned(),
+            snapshot.content_keys.iter().cloned(),
+        );
+        if let Some(prepare) = prepare.as_deref_mut() {
             if snapshot.vault_id.is_none() {
                 let source: [u8; 16] = tx.query_row(
                     "SELECT vault_id FROM vault_info WHERE singleton=1",
@@ -152,82 +162,96 @@ fn capture_inner(
                 )?;
                 snapshot.vault_id = Some(Uuid::from_bytes(source));
             }
-            prepare(tx, required_payload_bytes(tx, &snapshot)?)?;
+            prepare(BackupPreparation::Snapshot(tx))?;
         }
-        let stage = match initial_stage {
-            Some(stage) => stage,
-            None => Stage::open(request, io)?,
+        let files = if let Some(stage) = &initial_stage {
+            write_record_groups(&mut snapshot, stage, limits, io, observe)?
+        } else {
+            Vec::new()
         };
-        hold.protect(
-            snapshot.assets.keys().cloned(),
-            snapshot.content_keys.iter().cloned(),
-        );
-        let mut files = Vec::new();
-        for (directory, values) in std::mem::take(&mut snapshot.groups) {
-            let codec = directory.strip_prefix("records/modules/");
-            files.extend(write_batches(
-                &stage.path,
-                &directory,
-                codec,
-                PackageFileKind::Records,
-                values.into_iter().map(Ok),
-                limits,
-                (io, observe),
-            )?);
-        }
-        Ok((stage, snapshot, files))
+        Ok((snapshot, files))
     })?;
-    let Snapshot {
-        seq,
-        vault_id,
-        codecs: module_codecs,
-        endpoints,
-        content_keys,
-        assets,
-        ..
-    } = snapshot;
 
-    // Đọc theo đúng khóa đã chụp; không giữ giao dịch nguồn khi ghi blob và ảnh.
+    let mut manifest = PackageManifest {
+        format_version: limits.version,
+        min_reader_format_version: limits.version,
+        package_id,
+        vault_id: snapshot.vault_id,
+        kind: request.scope.kind().to_owned(),
+        scope: request.scope,
+        created_utc_ms,
+        snapshot_commit_seq: snapshot.seq,
+        policy_version: request.policy_version,
+        config_version: request.config_version,
+        history_level: request.history.level().to_owned(),
+        external_endpoints: std::mem::take(&mut snapshot.endpoints)
+            .into_iter()
+            .collect(),
+        module_codecs: std::mem::take(&mut snapshot.codecs),
+        files: Vec::new(),
+    };
+
+    // Đo bằng cùng bộ cắt lô và mã hóa. Các khóa bất biến vẫn có lượt giữ
+    // trong cả lượt đo lẫn lượt chép, nên có thể đọc theo khóa mà không giữ WAL.
+    let encoded = if let Some(prepare) = prepare {
+        manifest.files = measure_files(vault, &snapshot, limits)?;
+        let bytes = encode_manifest(&manifest)?;
+        let size = manifest
+            .files
+            .iter()
+            .map(|file| file.bytes)
+            .fold(bytes.len() as u64, u64::saturating_add);
+        let manifest_hash = format!("{:x}", Sha256::digest(&bytes));
+        prepare(BackupPreparation::Encoded {
+            bytes: size,
+            manifest_hash: &manifest_hash,
+        })?;
+        Some(bytes)
+    } else {
+        None
+    };
+    let mut stage = match initial_stage {
+        Some(stage) => stage,
+        None => Stage::open(request, io)?,
+    };
+    files.extend(write_record_groups(
+        &mut snapshot,
+        &stage,
+        limits,
+        io,
+        observe,
+    )?);
+
     files.extend(write_batches(
         &stage.path,
         "content",
         None,
         PackageFileKind::Content,
-        content_keys.into_iter().map(|key| {
-            vault.read(DbFile::Workspace, |conn| {
-                let tree = read_content(conn, &key)?;
-                content::record(&key, tree)
-            })
-        }),
+        snapshot
+            .content_keys
+            .iter()
+            .map(|key| content_record(vault, key)),
         limits,
         (io, observe),
     )?);
-    for (hash, size) in assets {
+    for (hash, size) in snapshot.assets {
         files.push(copy_asset(vault, &stage.path, &hash, size, io, observe)?);
     }
     drop(hold);
 
     files.sort_unstable_by(|left, right| left.path.cmp(&right.path));
-    let manifest = PackageManifest {
-        format_version: limits.version,
-        min_reader_format_version: limits.version,
-        package_id: Uuid::new_v4(),
-        vault_id,
-        kind: request.scope.kind().to_owned(),
-        scope: request.scope,
-        created_utc_ms,
-        snapshot_commit_seq: seq,
-        policy_version: request.policy_version,
-        config_version: request.config_version,
-        history_level: request.history.level().to_owned(),
-        external_endpoints: endpoints.into_iter().collect(),
-        module_codecs,
-        files,
+    let bytes = if let Some(encoded) = encoded {
+        if manifest.files != files {
+            return Err(AppError::new("db.integrity")
+                .with_detail("Encoded backup differs from its measured layout"));
+        }
+        encoded
+    } else {
+        manifest.files = files;
+        encode_manifest(&manifest)?
     };
     let mut file = io.create("package.open_manifest", &stage.path.join("manifest.json"))?;
-    let value = serde_json::to_value(&manifest)
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    io.write("package.write_manifest", &mut file, &canonical_json(value)?)?;
+    io.write("package.write_manifest", &mut file, &bytes)?;
     io.sync("package.sync_manifest", &file)?;
     drop(file);
     open_package(&stage.path, codecs)?;
@@ -238,6 +262,73 @@ fn capture_inner(
     })
 }
 
+fn write_record_groups(
+    snapshot: &mut Snapshot,
+    stage: &Stage,
+    limits: Limits,
+    io: StagingIo<'_>,
+    observe: &mut Observer<'_>,
+) -> Result<Vec<PackageFile>, AppError> {
+    let mut files = Vec::new();
+    for (directory, values) in std::mem::take(&mut snapshot.groups) {
+        let codec = directory.strip_prefix("records/modules/");
+        files.extend(write_batches(
+            &stage.path,
+            &directory,
+            codec,
+            PackageFileKind::Records,
+            values.into_iter().map(Ok),
+            limits,
+            (io, observe),
+        )?);
+    }
+    Ok(files)
+}
+
+fn content_record(vault: &Vault, key: &str) -> Result<serde_json::Value, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        content::record(key, read_content(conn, key)?)
+    })
+}
+
+fn encode_manifest(manifest: &PackageManifest) -> Result<Vec<u8>, AppError> {
+    let value = serde_json::to_value(manifest)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+    canonical_json(value)
+}
+
+fn measure_files(
+    vault: &Vault,
+    snapshot: &Snapshot,
+    limits: Limits,
+) -> Result<Vec<PackageFile>, AppError> {
+    let mut files = Vec::new();
+    for (directory, values) in &snapshot.groups {
+        files.extend(measure_batches(
+            directory,
+            directory.strip_prefix("records/modules/"),
+            PackageFileKind::Records,
+            values.iter().cloned().map(Ok),
+            limits,
+        )?);
+    }
+    files.extend(measure_batches(
+        "content",
+        None,
+        PackageFileKind::Content,
+        snapshot
+            .content_keys
+            .iter()
+            .map(|key| content_record(vault, key)),
+        limits,
+    )?);
+    for (hash, size) in &snapshot.assets {
+        files.push(asset_description(hash, *size)?);
+    }
+    files.sort_unstable_by(|left, right| left.path.cmp(&right.path));
+    Ok(files)
+}
+
 fn copy_asset(
     vault: &Vault,
     stage: &Path,
@@ -246,10 +337,10 @@ fn copy_asset(
     io: StagingIo<'_>,
     observe: &mut Observer<'_>,
 ) -> Result<PackageFile, AppError> {
-    let relative = asset_path(hash).ok_or_else(|| unreadable_asset(hash, "Invalid hash"))?;
-    let source = File::open(vault.directory().join(&relative))
+    let asset = asset_description(hash, expected_bytes)?;
+    let source = File::open(vault.directory().join(&asset.path))
         .map_err(|error| unreadable_asset(hash, error))?;
-    let target = stage.join(&relative);
+    let target = stage.join(&asset.path);
     if let Some(parent) = target.parent() {
         io.run(|| fs::create_dir_all(parent))?;
     }
@@ -280,46 +371,18 @@ fn copy_asset(
     io.sync("package.sync_asset", &output)?;
     drop(output);
     observe(Phase::AfterAsset)?;
+    Ok(asset)
+}
+
+fn asset_description(hash: &str, size: u64) -> Result<PackageFile, AppError> {
+    let path = asset_path(hash).ok_or_else(|| unreadable_asset(hash, "Invalid hash"))?;
     Ok(PackageFile {
-        path: relative,
+        path,
         kind: PackageFileKind::Asset,
-        bytes,
+        bytes: size,
         sha256: hash.to_owned(),
         codec: None,
     })
-}
-
-fn required_payload_bytes(
-    tx: &rusqlite::Transaction<'_>,
-    snapshot: &Snapshot,
-) -> Result<u64, AppError> {
-    let mut bytes = snapshot
-        .assets
-        .values()
-        .copied()
-        .fold(0_u64, u64::saturating_add);
-    let mut stmt =
-        tx.prepare_cached("SELECT raw_bytes FROM content_blobs WHERE content_key = ?1")?;
-    for key in &snapshot.content_keys {
-        let raw: i64 = stmt.query_row([key], |row| row.get(0))?;
-        let raw = u64::try_from(raw)
-            .map_err(|err| AppError::new("db.integrity").with_detail(err.to_string()))?;
-        bytes = bytes.saturating_add(raw);
-    }
-    for records in snapshot.groups.values() {
-        for record in records {
-            bytes = bytes
-                .saturating_add(
-                    serde_json::to_vec(record)
-                        .map_err(|error| {
-                            AppError::new("internal.bug").with_detail(error.to_string())
-                        })?
-                        .len() as u64,
-                )
-                .saturating_add(1);
-        }
-    }
-    Ok(bytes)
 }
 
 fn unreadable_asset(hash: &str, error: impl std::fmt::Display) -> AppError {

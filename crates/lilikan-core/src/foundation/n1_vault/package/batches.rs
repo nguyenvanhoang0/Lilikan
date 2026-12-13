@@ -2,6 +2,7 @@
 
 use std::{
     fs::{self, File},
+    io::{BufWriter, Write},
     path::{Path, PathBuf},
 };
 
@@ -16,6 +17,44 @@ use crate::common::error::AppError;
 
 pub(super) fn write_batches(
     root: &Path,
+    directory: &str,
+    codec: Option<&str>,
+    kind: PackageFileKind,
+    records: impl IntoIterator<Item = Result<Value, AppError>>,
+    limits: Limits,
+    (io, observe): (StagingIo<'_>, &mut Observer<'_>),
+) -> Result<Vec<PackageFile>, AppError> {
+    encode_batches(
+        Some(root),
+        directory,
+        codec,
+        kind,
+        records,
+        limits,
+        (io, observe),
+    )
+}
+
+pub(super) fn measure_batches(
+    directory: &str,
+    codec: Option<&str>,
+    kind: PackageFileKind,
+    records: impl IntoIterator<Item = Result<Value, AppError>>,
+    limits: Limits,
+) -> Result<Vec<PackageFile>, AppError> {
+    encode_batches(
+        None,
+        directory,
+        codec,
+        kind,
+        records,
+        limits,
+        (StagingIo(None), &mut |_| Ok(())),
+    )
+}
+
+fn encode_batches(
+    root: Option<&Path>,
     directory: &str,
     codec: Option<&str>,
     kind: PackageFileKind,
@@ -66,31 +105,48 @@ fn finish(
     if let Some(batch) = batch {
         let path = batch.path.clone();
         files.push(batch.finish(kind, codec, io)?);
-        observe(Phase::AfterBatch(&path))?;
+        if let Some(path) = path {
+            observe(Phase::AfterBatch(&path))?;
+        }
     }
     Ok(())
 }
 
 struct Batch {
-    path: PathBuf,
+    path: Option<PathBuf>,
     relative: String,
-    output: File,
+    output: Output,
     digest: Sha256,
     bytes: usize,
     lines: usize,
 }
 
+enum Output {
+    Measure,
+    Buffered(BufWriter<File>),
+    Direct(File),
+}
+
 impl Batch {
     fn open(
-        root: &Path,
+        root: Option<&Path>,
         directory: &str,
         sequence: usize,
         io: StagingIo<'_>,
     ) -> Result<Self, AppError> {
         let relative = format!("{directory}/{sequence:06}.jsonl");
-        let path = root.join(&relative);
-        io.run(|| fs::create_dir_all(root.join(directory)))?;
-        let output = io.create("package.open_batch", &path)?;
+        let path = root.map(|root| root.join(&relative));
+        let output = if let (Some(root), Some(path)) = (root, path.as_ref()) {
+            io.run(|| fs::create_dir_all(root.join(directory)))?;
+            let file = io.create("package.open_batch", path)?;
+            if io.0.is_some() {
+                Output::Direct(file)
+            } else {
+                Output::Buffered(BufWriter::new(file))
+            }
+        } else {
+            Output::Measure
+        };
         Ok(Self {
             path,
             relative,
@@ -102,7 +158,11 @@ impl Batch {
     }
 
     fn write(&mut self, line: &[u8], io: StagingIo<'_>) -> Result<(), AppError> {
-        io.write("package.write_batch", &mut self.output, line)?;
+        match &mut self.output {
+            Output::Measure => {}
+            Output::Buffered(file) => file.write_all(line)?,
+            Output::Direct(file) => io.write("package.write_batch", file, line)?,
+        }
         self.digest.update(line);
         self.bytes += line.len();
         self.lines += 1;
@@ -115,7 +175,14 @@ impl Batch {
         codec: Option<&str>,
         io: StagingIo<'_>,
     ) -> Result<PackageFile, AppError> {
-        io.sync("package.sync_batch", &self.output)?;
+        match self.output {
+            Output::Measure => {}
+            Output::Buffered(mut file) => {
+                file.flush()?;
+                file.get_ref().sync_all()?;
+            }
+            Output::Direct(file) => io.sync("package.sync_batch", &file)?,
+        }
         Ok(PackageFile {
             path: self.relative,
             kind,

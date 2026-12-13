@@ -82,6 +82,8 @@ fn c02_reopen_removes_stage_after_two_flushed_assets() {
         job,
     );
     assert_eq!(complete_staged_assets(&stage.join(BACKUP_PACKAGE)), 2);
+    let journal_scratch = workspace.join(".tmp-backup-journal.sqlite3");
+    assert!(journal_scratch.is_file());
 
     let reopened = Vault::open(&workspace).unwrap();
     let backup = Backup::new(&reopened, clock.as_ref());
@@ -94,6 +96,7 @@ fn c02_reopen_removes_stage_after_two_flushed_assets() {
     assert_eq!(coverage(&reopened), [40]);
     assert_eq!(status.generations, [previous]);
     assert!(!stage.exists());
+    assert!(!journal_scratch.exists());
 }
 
 // Nghiệm thu P-A16 ca 3: ngắt sau đổi tên, trước chỉ dấu và trước hàng độ phủ.
@@ -151,4 +154,27 @@ fn c03_reopen_reconciles_published_generation_once() {
             serde_json::from_slice(&fs::read(root.join("current.json")).unwrap()).unwrap();
         assert_eq!(pointer, generation);
     }
+
+    let reopened = Vault::open(&workspace).unwrap();
+    let backup = Backup::new(&reopened, clock.as_ref());
+    let req = manual(&destination, PackageScope::Library);
+    let replayed = backup
+        .run(
+            job,
+            &req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+    assert_eq!(replayed.id, job);
+    assert_eq!(replayed.directory, published);
+    assert_eq!(coverage(&reopened), [40, 41]);
+    assert_eq!(
+        backup
+            .status(&req, &CodecRegistry::default())
+            .unwrap()
+            .generations
+            .len(),
+        2
+    );
 }
