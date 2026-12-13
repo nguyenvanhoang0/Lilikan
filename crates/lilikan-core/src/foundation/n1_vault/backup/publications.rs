@@ -3,7 +3,7 @@
 use std::{
     collections::BTreeSet,
     fs::{self, File},
-    io::{self, BufReader},
+    io::{self, BufReader, Read},
     path::{Path, PathBuf},
 };
 
@@ -92,14 +92,32 @@ pub(super) fn write_metadata(
     write_json(io, &stage.join(PUBLICATION), info)
 }
 
-pub(super) fn manifest_hash(io: StagingIo<'_>, root: &Path) -> Result<String, AppError> {
-    io.run(|| hash_file(&root.join(BACKUP_PACKAGE).join(MANIFEST)))
-}
-
 pub(super) fn hash_file(path: &Path) -> io::Result<String> {
     let mut digest = Sha256::new();
     io::copy(&mut BufReader::new(File::open(path)?), &mut digest)?;
     Ok(format!("{:x}", digest.finalize()))
+}
+
+fn read_hash(io: StagingIo<'_>, path: &Path) -> Result<String, AppError> {
+    let mut digest = Sha256::new();
+    read_blocks(io, path, |block| digest.update(block))?;
+    Ok(format!("{:x}", digest.finalize()))
+}
+
+fn read_blocks(
+    io: StagingIo<'_>,
+    path: &Path,
+    mut consume: impl FnMut(&[u8]),
+) -> Result<(), AppError> {
+    let mut file = io.run(|| File::open(path))?;
+    let mut buffer = [0; 8192];
+    loop {
+        let count = io.run(|| file.read(&mut buffer))?;
+        if count == 0 {
+            return Ok(());
+        }
+        consume(&buffer[..count]);
+    }
 }
 
 pub(super) fn metadata_bytes(info: &Publication) -> Result<u64, AppError> {
@@ -205,8 +223,8 @@ fn scan(
     io: StagingIo<'_>,
     mode: Scan,
 ) -> Result<Inventory, AppError> {
-    let entries = io.run(|| match root.read_dir() {
-        Ok(entries) => entries.collect::<io::Result<Vec<_>>>().map(Some),
+    let mut opened = io.run(|| match root.read_dir() {
+        Ok(entries) => Ok(Some(entries)),
         Err(error)
             if error.kind() == io::ErrorKind::NotFound && matches!(mode, Scan::Recover { .. }) =>
         {
@@ -214,10 +232,17 @@ fn scan(
         }
         Err(error) => Err(error),
     })?;
+    if opened.is_none() {
+        return Ok(Inventory::default());
+    }
+    let entries = io.run(|| {
+        let entries = match opened.take() {
+            Some(entries) => entries,
+            None => root.read_dir()?,
+        };
+        entries.collect::<io::Result<Vec<_>>>()
+    })?;
     let mut inventory = Inventory::default();
-    let Some(entries) = entries else {
-        return Ok(inventory);
-    };
     let mut temporary = Vec::new();
     for entry in entries {
         let name = entry.file_name();
@@ -284,14 +309,14 @@ fn verify(
     };
     if opened.manifest.vault_id != Some(source.vault_id)
         || opened.manifest.scope != source.scope
-        || manifest_hash(io, &path)? != info.manifest_hash
+        || read_hash(io, &package.join(MANIFEST))? != info.manifest_hash
     {
         return Ok(None);
     }
     if let Some(hash) = &info.journal_hash {
         let journal = path.join(JOURNAL);
         if !managed_metadata(io, &journal)?.is_some_and(|meta| meta.is_file())
-            || io.run(|| hash_file(&journal))? != *hash
+            || read_hash(io, &journal)? != *hash
         {
             return Ok(None);
         }
@@ -329,7 +354,8 @@ fn read_json<T: serde::de::DeserializeOwned>(
     if !managed_metadata(io, path)?.is_some_and(|metadata| metadata.is_file()) {
         return Ok(None);
     }
-    let bytes = io.run(|| fs::read(path))?;
+    let mut bytes = Vec::new();
+    read_blocks(io, path, |block| bytes.extend_from_slice(block))?;
     Ok(serde_json::from_slice(&bytes).ok())
 }
 

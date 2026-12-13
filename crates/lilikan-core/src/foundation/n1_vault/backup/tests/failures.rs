@@ -17,6 +17,70 @@ fn at(point: &'static str, attempt: usize, fault: Fault) -> (&'static str, NonZe
     (point, NonZeroUsize::new(attempt).unwrap(), fault)
 }
 
+// Nghiệm thu P-A16 ca 20: mở lô có ngân sách riêng sau một lượt mở manifest chậm.
+#[test]
+fn c20_package_open_retries_with_its_own_budget() {
+    let fixture = Fixture::new();
+    let previous = seed_publication_40(&fixture);
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let root = backup_root(&fixture.vault, &req);
+    let pointer = fs::read(root.join("current.json")).unwrap();
+    let package = open_package(&previous.package_directory(), &CodecRegistry::default()).unwrap();
+    assert!(package.manifest.files[0].path.ends_with(".jsonl"));
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let codecs = CodecRegistry::default();
+    let slow_open = at(
+        READ_PACKAGE,
+        1,
+        Fault::Slow {
+            clock: fixture.clock.clone(),
+            millis: 3001,
+        },
+    );
+    let started = fixture.clock.monotonic_elapsed();
+    let (result, visits) = with_faults(
+        &[
+            slow_open.clone(),
+            at(READ_PACKAGE, 2, Fault::SharingViolation),
+        ],
+        || backup.status(&req, &codecs),
+    )
+    .unwrap();
+    assert!(
+        result.is_ok(),
+        "Second open had no retry: {result:?}, opens={visits:?}"
+    );
+    assert_eq!(visits[READ_PACKAGE], package.manifest.files.len() + 2);
+    assert_eq!(
+        (fixture.clock.monotonic_elapsed() - started).as_millis(),
+        3101
+    );
+    assert_eq!(
+        result.unwrap().generations.as_slice(),
+        std::slice::from_ref(&previous)
+    );
+
+    let stage = root.join(format!(".tmp-{}", Uuid::new_v4()));
+    fs::create_dir(&stage).unwrap();
+    let mut locked = vec![slow_open];
+    locked.extend((2..=6).map(|attempt| at(READ_PACKAGE, attempt, Fault::SharingViolation)));
+    let started = fixture.clock.monotonic_elapsed();
+    let (result, visits) = with_faults(&locked, || backup.status(&req, &codecs)).unwrap();
+    assert_eq!(visits[READ_PACKAGE], 6);
+    assert_eq!(
+        (fixture.clock.monotonic_elapsed() - started).as_millis(),
+        6001
+    );
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "op.timeout");
+    let detail: serde_json::Value = serde_json::from_str(&error.detail.unwrap()).unwrap();
+    assert_eq!(detail["reason"], "share_violation");
+    assert_eq!(fs::read(root.join("current.json")).unwrap(), pointer);
+    assert_eq!(coverage(&fixture.vault), [40]);
+    assert!(previous.directory.is_dir());
+    assert!(stage.is_dir());
+}
+
 // Vòng 2: khóa đọc tạm thời được thử lại. Hết thời gian thì hoãn toàn bộ việc dọn.
 #[test]
 fn review_r2_recovery_retries_locked_package_before_cleanup() {

@@ -3,7 +3,7 @@
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
-    sync::{Arc, LazyLock, Mutex, Weak, atomic::AtomicBool},
+    sync::{Arc, LazyLock, Mutex, PoisonError, Weak, atomic::AtomicBool},
 };
 
 use rusqlite::Transaction;
@@ -149,7 +149,7 @@ impl<'a> Backup<'a> {
     }
 
     /// Xác thực và hòa giải thế hệ đã công bố của phạm vi.
-    /// Nếu lượt của phạm vi đang chạy, trả `running` ngay.
+    /// Nếu lượt của phạm vi đang chạy, đọc kết quả đã chốt cùng biên với bước dọn.
     pub fn status(
         &self,
         req: &BackupRequest<'_>,
@@ -158,15 +158,16 @@ impl<'a> Backup<'a> {
         let source = support::source(self.vault, req.scope)?;
         let io = StagingIo(Some(self.clock));
         let root = support::root(io, &support::destination(io, req.destination)?, source)?;
-        let running = {
-            let state = lock(&self.queue.state);
-            (state.active == Some((req.scope, true))).then(|| state.published.get(&root).cloned())
-        };
-        if let Some(cached) = running {
-            return match cached {
-                Some(status) => Ok(status),
-                None => publications::read_committed(self.vault, &root, source, codecs, io),
-            };
+        {
+            let publication = self.queue.publication(&root);
+            let cached = publication.read().unwrap_or_else(PoisonError::into_inner);
+            let running = lock(&self.queue.state).active == Some((req.scope, true));
+            if running {
+                return match cached.as_ref() {
+                    Some(status) => Ok(status.clone()),
+                    None => publications::read_committed(self.vault, &root, source, codecs, io),
+                };
+            }
         }
         let _turn = self.queue.wait(req.scope, false);
         let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
@@ -228,13 +229,15 @@ impl<'a> Backup<'a> {
         io: StagingIo<'_>,
         mut observe: impl FnMut(Boundary<'_>) -> Result<(), AppError>,
     ) -> Result<Inventory, AppError> {
+        let publication = self.queue.publication(root);
+        let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
         let writable = !self.vault.is_read_only();
         let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
         if writable {
             support::discard_journal_snapshot(self.vault.directory())?;
-            self.finalize(root, source, &mut inventory, io, &mut observe)?;
+            self.finalize(root, source, &mut inventory, io, &mut observe, &mut cached)?;
         } else {
-            self.cache(root, source, &inventory);
+            *cached = Some(inventory.status(source, BackupState::Running));
         }
         Ok(inventory)
     }
@@ -246,26 +249,21 @@ impl<'a> Backup<'a> {
         inventory: &mut Inventory,
         io: StagingIo<'_>,
         observe: &mut Observe<'_>,
+        cached: &mut Option<BackupStatus>,
     ) -> Result<(), AppError> {
+        // Từ lúc đổi chỉ dấu, cache cũ có thể chứa tên sắp bị dọn.
+        *cached = None;
         if let Some(newest) = inventory.verified.last() {
             publications::update_pointer(root, io, newest.info.generation)?;
             publications::reconcile(self.vault, source, &inventory.verified)?;
             let retain = support::limits()?.retain;
             if inventory.managed.len() > retain {
-                self.cache(root, source, inventory);
                 observe(Boundary::BeforePrune)?;
                 publications::prune(io, root, inventory, retain)?;
             }
         }
-        self.cache(root, source, inventory);
+        *cached = Some(inventory.status(source, BackupState::Running));
         Ok(())
-    }
-
-    fn cache(&self, root: &Path, source: Source, inventory: &Inventory) {
-        lock(&self.queue.state).published.insert(
-            root.to_path_buf(),
-            inventory.status(source, BackupState::Running),
-        );
     }
 
     fn is_covered(

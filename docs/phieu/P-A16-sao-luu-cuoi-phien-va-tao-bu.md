@@ -122,12 +122,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc báo cáo duyệt vòng 2 và quyết định TL #194, mục Đã chốt từ #198 khi rebase, và các lệnh kiểm trong AGENTS.md.
-- **Đã xong** Khi `running` mà bộ nhớ đệm trống, danh sách đối chiếu chỉ dấu hợp lệ và `backup_publications` qua đường chỉ đọc. Thế hệ 40 vẫn có độ phủ khi thế hệ 41 chưa chốt. Biên xác thực gói phân biệt dữ liệu hỏng và lỗi đọc, dùng P-A23 cho quyền, khóa và mất đích. Hòa giải hoãn dọn khi chưa đọc được một ứng viên. Khi đọc lại được, xác thực và ghi độ phủ của #6 trước khi áp trần 5. Bộ đọc gói giữ hợp đồng lỗi của P-A15.
-- **Kiểm** Hai ca đỏ trên `2a383b6` cho thấy danh sách trống khi worker dừng trước hòa giải và thư mục #6 bị xóa sau lỗi quyền đọc manifest. Ba ca `review_r2_` xanh, gồm khoảng giữa khi ghi chỉ dấu và ghi độ phủ, khóa tạm thời và quá hạn. Ca bộ đệm ấm và ca gói hỏng vẫn đạt. Lõi Rust đạt 515 ca, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
-- **Còn mở** Ca 19 chờ người kiểm Windows. CI kiểm toàn workspace vì máy cục bộ thiếu `gio-2.0`. P-B24 chuyển trường cảnh báo và nối chốt lưu, tạo bù, dấu Wiki từ bên sở hữu dữ liệu trong giao dịch chụp.
-- **Tiêu hao** 5 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu + 1/1 mục Rust. Đọc duyệt vòng 3 và quyết định TL #194, bất biến P-A23, API trong Bàn giao P-A15/P-A21, bảng độ phủ và hợp đồng `vault_backup_list`.
+- **Đã xong** Xác thực khi liệt kê và hòa giải dùng ngân sách P-A23 riêng cho từng lần mở, đọc khối hoặc tra metadata. Chỉ tính byte và hash sau khi đọc thành công. Quyền đọc và quyền chốt, dọn dùng chung theo kho, phạm vi và đích đã phân giải. Chép gói ở ngoài quyền chốt. `open_package` giữ hợp đồng P-A15.
+- **Kiểm** Chạy `cargo test --offline --locked -p lilikan-core c20_package_open` và `cargo test --offline --locked -p lilikan-core c21_running_list` trên `527d899`. Ca 20 hết giờ sau hai lần mở. Ca 21 trả `io.unreadable` khi chỉ dấu lên 6 và thế hệ 1 bị dọn. Cả hai xanh sau sửa. Ca 14–15, hồi quy vòng 2 và bộ P-A15 đạt. Lõi Rust đạt 539 ca, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Ca 19 chờ người kiểm Windows. CI kiểm toàn workspace vì máy cục bộ thiếu `gio-2.0`. P-B24 nối chốt lưu, tạo bù và dấu Wiki.
+- **Tiêu hao** 6 phiên làm phiếu. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Không có câu hỏi mới. Áp dụng quyết định #198 đã lên `main` và bình luận TL vòng 2 trên #194.
+Không có câu hỏi mới. Phạm vi vòng 4 theo quyết định TL trên #194 và #203.

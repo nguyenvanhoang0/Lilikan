@@ -2,8 +2,8 @@
 
 use std::{
     collections::{BTreeMap, VecDeque},
-    path::PathBuf,
-    sync::{Condvar, Mutex, MutexGuard, PoisonError},
+    path::{Path, PathBuf},
+    sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, RwLock},
 };
 
 use uuid::Uuid;
@@ -21,7 +21,7 @@ pub(super) struct QueueState {
     pub(super) waiting: VecDeque<Uuid>,
     pub(super) active: Option<(PackageScope, bool)>,
     pub(super) failed: Vec<PackageScope>,
-    pub(super) published: BTreeMap<PathBuf, BackupStatus>,
+    publications: BTreeMap<PathBuf, Arc<RwLock<Option<BackupStatus>>>>,
 }
 
 pub(super) struct Turn<'a> {
@@ -30,6 +30,15 @@ pub(super) struct Turn<'a> {
 }
 
 impl Queue {
+    pub(super) fn publication(&self, root: &Path) -> Arc<RwLock<Option<BackupStatus>>> {
+        // Đường dẫn đã phân giải chứa ID kho và phạm vi. Mỗi đích có quyền riêng.
+        lock(&self.state)
+            .publications
+            .entry(root.to_path_buf())
+            .or_default()
+            .clone()
+    }
+
     pub(super) fn wait(&self, scope: PackageScope, publish: bool) -> Turn<'_> {
         let token = Uuid::new_v4();
         let mut state = lock(&self.state);

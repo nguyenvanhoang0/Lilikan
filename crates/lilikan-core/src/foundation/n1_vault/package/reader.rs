@@ -32,9 +32,8 @@ pub struct VerifiedPackage {
 /// Mở gói v2 và kiểm toàn vẹn. Trả `io.unreadable` kèm tên tệp hoặc đích thiếu.
 /// Gói có codec lạ vẫn đọc được phần đã biết khi mọi tệp kê khai có byte hợp lệ.
 pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPackage, AppError> {
-    read_package(root, codecs).map_err(|error| match error {
-        ReadError::Invalid(error) | ReadError::Setup(error) => error,
-        ReadError::Io { relative, error } => invalid(&relative, error),
+    read_package(root, codecs, StagingIo(None)).map_err(|error| match error {
+        ReadError::Invalid(error) | ReadError::Unverified(error) => error,
     })
 }
 
@@ -44,19 +43,17 @@ pub(in crate::foundation::n1_vault) fn verify_backup_package(
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
 ) -> Result<Option<VerifiedPackage>, AppError> {
-    // Có thể đọc lại trọn lượt xác thực vì lượt này chỉ đọc và dùng dữ liệu cục bộ.
-    io.run(|| match read_package(root, codecs) {
-        Ok(verified) => Ok(Ok(Some(verified))),
-        Err(ReadError::Invalid(_)) => Ok(Ok(None)),
-        Err(ReadError::Setup(error)) => Ok(Err(error)),
-        Err(ReadError::Io { error, .. }) => Err(error),
-    })?
+    match read_package(root, codecs, io) {
+        Ok(verified) => Ok(Some(verified)),
+        Err(ReadError::Invalid(_)) => Ok(None),
+        Err(ReadError::Unverified(error)) => Err(error),
+    }
 }
 
+#[derive(Debug)]
 enum ReadError {
     Invalid(AppError),
-    Io { relative: String, error: io::Error },
-    Setup(AppError),
+    Unverified(AppError),
 }
 
 impl ReadError {
@@ -65,18 +62,53 @@ impl ReadError {
     }
 
     fn io(relative: &str, error: io::Error) -> Self {
-        Self::Io {
-            relative: relative.into(),
-            error,
-        }
+        let mapped = error
+            .get_ref()
+            .and_then(|source| source.downcast_ref::<AppError>())
+            .cloned();
+        Self::Unverified(mapped.unwrap_or_else(|| invalid(relative, error)))
     }
 }
 
-fn read_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPackage, ReadError> {
-    let version = limits().map_err(ReadError::Setup)?.version;
+fn filesystem<T>(
+    io: StagingIo<'_>,
+    relative: &str,
+    mut operation: impl FnMut() -> io::Result<T>,
+) -> Result<T, ReadError> {
+    if io.0.is_some() {
+        io.run(operation).map_err(ReadError::Unverified)
+    } else {
+        operation().map_err(|error| ReadError::io(relative, error))
+    }
+}
+
+struct RetryingReader<'a, R> {
+    inner: R,
+    io: StagingIo<'a>,
+}
+
+impl<R: Read> Read for RetryingReader<'_, R> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        if self.io.0.is_none() {
+            return self.inner.read(buffer);
+        }
+        // Theo hợp đồng Read, lỗi chưa tiêu thụ byte. Chỉ chuyển khối đã đọc
+        // thành công cho BufReader và bộ tính hash.
+        self.io
+            .run(|| self.inner.read(buffer))
+            .map_err(io::Error::other)
+    }
+}
+
+fn read_package(
+    root: &Path,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+) -> Result<VerifiedPackage, ReadError> {
+    let version = limits().map_err(ReadError::Unverified)?.version;
     let manifest_name = "manifest.json";
     let mut bytes = Vec::new();
-    open_file(root, manifest_name)?
+    open_file(root, manifest_name, io)?
         .read_to_end(&mut bytes)
         .map_err(|error| ReadError::io(manifest_name, error))?;
     let manifest: PackageManifest =
@@ -116,7 +148,7 @@ fn read_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPacka
         }
         validate_path(entry, &manifest).map_err(ReadError::Invalid)?;
     }
-    verify_file_set(root, Path::new(""), &mut paths)?;
+    verify_file_set(root, Path::new(""), &mut paths, io)?;
     if let Some(missing) = paths.first() {
         return Err(ReadError::invalid(missing, "Required file missing"));
     }
@@ -130,7 +162,7 @@ fn read_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPacka
         if let Some(name) = &entry.codec {
             used_codecs.insert(name);
         }
-        let file = open_file(root, relative)?;
+        let file = open_file(root, relative, io)?;
         let codec = entry.codec.as_deref().and_then(|name| codecs.get(name));
         let known_batch = matches!(
             entry.kind,
@@ -169,13 +201,13 @@ fn read_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPacka
 }
 
 fn verify_batch<'a>(
-    file: File,
+    file: impl Read,
     entry: &'a PackageFile,
     codec: Option<&dyn PackageCodec>,
     records: &mut Vec<Value>,
     content: &mut DecodedContent<'a>,
 ) -> Result<(), ReadError> {
-    let limits = limits().map_err(ReadError::Setup)?;
+    let limits = limits().map_err(ReadError::Unverified)?;
     let relative = entry.path.as_str();
     let mut reader = BufReader::new(file);
     let mut digest = Sha256::new();
@@ -241,13 +273,16 @@ fn verify_digest(entry: &PackageFile, bytes: u64, digest: Sha256) -> Result<(), 
     Ok(())
 }
 
-fn open_file(root: &Path, relative: &str) -> Result<File, ReadError> {
+fn open_file<'a>(
+    root: &Path,
+    relative: &str,
+    io: StagingIo<'a>,
+) -> Result<RetryingReader<'a, File>, ReadError> {
     let mut path = root.to_path_buf();
     let mut regular_file = false;
     for piece in relative.split('/') {
         path.push(piece);
-        let metadata =
-            fs::symlink_metadata(&path).map_err(|error| ReadError::io(relative, error))?;
+        let metadata = filesystem(io, relative, || fs::symlink_metadata(&path))?;
         if metadata.is_symlink() {
             return Err(ReadError::invalid(relative, "Unexpected symbolic link"));
         }
@@ -256,15 +291,17 @@ fn open_file(root: &Path, relative: &str) -> Result<File, ReadError> {
     if !regular_file {
         return Err(ReadError::invalid(relative, "Expected a regular file"));
     }
-    #[cfg(test)]
-    let file = crate::common::file_ops::open(
-        "package.read_file",
-        fs::OpenOptions::new().read(true),
-        &path,
-    );
-    #[cfg(not(test))]
-    let file = File::open(path);
-    file.map_err(|error| ReadError::io(relative, error))
+    let inner = filesystem(io, relative, || {
+        #[cfg(test)]
+        return crate::common::file_ops::open(
+            "package.read_file",
+            fs::OpenOptions::new().read(true),
+            &path,
+        );
+        #[cfg(not(test))]
+        File::open(&path)
+    })?;
+    Ok(RetryingReader { inner, io })
 }
 
 fn validate_path(file: &PackageFile, manifest: &PackageManifest) -> Result<(), AppError> {
@@ -318,19 +355,25 @@ fn verify_file_set(
     root: &Path,
     subdirectory: &Path,
     declared: &mut BTreeSet<&str>,
+    io: StagingIo<'_>,
 ) -> Result<(), ReadError> {
     let path = root.join(subdirectory);
-    let entries = fs::read_dir(path)
-        .map_err(|error| ReadError::io(&subdirectory.display().to_string(), error))?;
+    let directory = subdirectory.display().to_string();
+    let mut opened = Some(filesystem(io, &directory, || fs::read_dir(&path))?);
+    // Nếu lỗi giữa danh sách, đọc lại từ đầu thư mục trước khi dùng tên đã thấy.
+    let entries = filesystem(io, &directory, || {
+        let entries = match opened.take() {
+            Some(entries) => entries,
+            None => fs::read_dir(&path)?,
+        };
+        entries.collect::<io::Result<Vec<_>>>()
+    })?;
     for entry in entries {
-        let entry = entry.map_err(|error| ReadError::io("manifest.json", error))?;
         let relative = subdirectory.join(entry.file_name());
         let name = relative.to_string_lossy().replace('\\', "/");
-        let kind = entry
-            .file_type()
-            .map_err(|error| ReadError::io(&name, error))?;
+        let kind = filesystem(io, &name, || entry.file_type())?;
         if kind.is_dir() {
-            verify_file_set(root, &relative, declared)?;
+            verify_file_set(root, &relative, declared, io)?;
         } else if !kind.is_file() || !declared.remove(name.as_str()) {
             return Err(ReadError::invalid(
                 &name,
@@ -343,4 +386,57 @@ fn verify_file_set(
 
 pub(super) fn invalid(relative: &str, detail: impl std::fmt::Display) -> AppError {
     AppError::new("io.unreadable").with_detail(format!("{relative}: {detail}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+    use crate::common::{
+        clock::{Clock, TestClock},
+        file_ops::win32_test_error,
+    };
+
+    // Nghiệm thu P-A16 ca 20: lỗi giữa hai khối không làm lệch số byte hay hash.
+    #[test]
+    fn retry_between_blocks_keeps_batch_bytes_and_hash() {
+        struct LockedSecondBlock {
+            bytes: &'static [u8],
+            attempts: usize,
+        }
+
+        impl Read for LockedSecondBlock {
+            fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+                self.attempts += 1;
+                match self.attempts {
+                    1 => (&mut &self.bytes[..12]).read(buffer),
+                    2 => Err(win32_test_error(32)),
+                    3 => (&mut &self.bytes[12..]).read(buffer),
+                    _ => Ok(0),
+                }
+            }
+        }
+
+        let bytes = b"{\"kind\":\"story\",\"codec_version\":1}\n";
+        let entry = PackageFile {
+            path: "records/library/000001.jsonl".into(),
+            kind: PackageFileKind::Records,
+            bytes: bytes.len() as u64,
+            sha256: format!("{:x}", Sha256::digest(bytes)),
+            codec: None,
+        };
+        let clock = TestClock::new(100);
+        let file = RetryingReader {
+            inner: LockedSecondBlock { bytes, attempts: 0 },
+            io: StagingIo(Some(&clock)),
+        };
+        let mut records = Vec::new();
+        verify_batch(file, &entry, None, &mut records, &mut BTreeMap::new()).unwrap();
+        assert_eq!(
+            records,
+            [serde_json::json!({"kind": "story", "codec_version": 1})]
+        );
+        assert_eq!(clock.monotonic_elapsed(), Duration::from_millis(100));
+    }
 }

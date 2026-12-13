@@ -1,15 +1,16 @@
 use std::{
     cell::Cell,
     sync::{
+        Mutex,
         atomic::{AtomicU32, Ordering},
-        mpsc::channel,
+        mpsc::{Receiver, Sender, channel},
     },
     thread,
     time::{Duration, Instant},
 };
 
 use super::*;
-use crate::common::error::AppError;
+use crate::common::{UtcMs, clock::Clock, error::AppError};
 
 fn add_story(fixture: &Fixture, title: &str) -> PackageScope {
     let id = Uuid::new_v4();
@@ -101,41 +102,60 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
     for _ in 1..5 {
         publish(&fixture, &req);
     }
+    set_mark(&fixture.vault, 42);
     let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let publication = backup.queue.publication(&root);
     let job = Uuid::new_v4();
     let mut saw_six = false;
-    let new = backup
-        .run_observed(
-            job,
-            &req,
-            &CodecRegistry::default(),
-            &AtomicBool::new(false),
-            &mut |boundary| {
-                if matches!(boundary, Boundary::BeforePrune) {
-                    assert_eq!(pointer(&root).id, job);
-                    let status = backup.status(&req, &CodecRegistry::default())?;
-                    assert_eq!(status.state, BackupState::Running);
-                    assert_eq!(status.generations.last().unwrap().id, job);
-                    assert!(initial.directory.is_dir());
-                    assert_eq!(
-                        fs::read_dir(&root)
-                            .unwrap()
-                            .filter(|entry| entry.as_ref().unwrap().path().is_dir())
-                            .count(),
-                        6
-                    );
-                    saw_six = true;
-                }
-                Ok(())
-            },
-            |path| fs2::available_space(path),
-        )
-        .unwrap();
+    let (new, status) = thread::scope(|threads| {
+        let (start_read, start) = channel();
+        let (reader_started, ready) = channel();
+        let backup = &backup;
+        let req = &req;
+        let vault = &fixture.vault;
+        let clock = fixture.clock.as_ref();
+        let reader = threads.spawn(move || {
+            start.recv_timeout(Duration::from_secs(10)).unwrap();
+            assert!(publication.try_read().is_err());
+            reader_started.send(()).unwrap();
+            Backup::new(vault, clock)
+                .status(req, &CodecRegistry::default())
+                .unwrap()
+        });
+        let new = backup
+            .run_observed(
+                job,
+                req,
+                &CodecRegistry::default(),
+                &AtomicBool::new(false),
+                &mut |boundary| {
+                    if matches!(boundary, Boundary::BeforePrune) {
+                        assert_eq!(pointer(&root).id, job);
+                        assert_eq!(coverage(&fixture.vault).last(), Some(&42));
+                        assert!(initial.directory.is_dir());
+                        assert_eq!(
+                            fs::read_dir(&root)
+                                .unwrap()
+                                .filter(|entry| entry.as_ref().unwrap().path().is_dir())
+                                .count(),
+                            6
+                        );
+                        start_read.send(()).unwrap();
+                        ready.recv_timeout(Duration::from_secs(10)).unwrap();
+                        saw_six = true;
+                    }
+                    Ok(())
+                },
+                |path| fs2::available_space(path),
+            )
+            .unwrap();
+        (new, reader.join().unwrap())
+    });
     assert!(saw_six);
     assert!(!initial.directory.exists());
-    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
     assert_eq!(status.generations.len(), 5);
     assert_eq!(status.generations.last(), Some(&new));
+    assert_eq!(status.coverage.unwrap().generation_id, new.id);
 }
 
 // Nghiệm thu P-A16 ca 15: hỏng chỉ dấu và gói mới nhất, chọn gói hợp lệ liền trước.
@@ -655,42 +675,6 @@ fn review_r1_b4_job_attempt_runs_during_io_and_finalizes_once() {
 // Nghiệm thu P-A16 vòng 2 B3: đọc trước lần đầu worker nạp danh sách đã xác thực.
 #[test]
 fn review_r2_b3_cold_running_list_reads_committed_coverage_without_recovery() {
-    use crate::common::{UtcMs, clock::Clock};
-    use std::sync::{
-        Mutex,
-        atomic::AtomicBool,
-        mpsc::{Receiver, Sender},
-    };
-
-    struct PauseBeforeInventory {
-        stopped: Sender<()>,
-        resume: Mutex<Receiver<()>>,
-        first: AtomicBool,
-        clock: TestClock,
-    }
-
-    impl Clock for PauseBeforeInventory {
-        fn utc_now_ms(&self) -> Result<UtcMs, crate::common::error::AppError> {
-            self.clock.utc_now_ms()
-        }
-
-        fn monotonic_elapsed(&self) -> Duration {
-            if self.first.swap(false, Ordering::Relaxed) {
-                self.stopped.send(()).unwrap();
-                self.resume
-                    .lock()
-                    .unwrap()
-                    .recv_timeout(Duration::from_secs(10))
-                    .unwrap();
-            }
-            self.clock.monotonic_elapsed()
-        }
-
-        fn wait(&self, elapsed: Duration) {
-            self.clock.wait(elapsed);
-        }
-    }
-
     let fixture = Fixture::new();
     let previous = seed_publication_40(&fixture);
     let req = manual(&fixture.destination, PackageScope::Library);
@@ -730,7 +714,8 @@ fn review_r2_b3_cold_running_list_reads_committed_coverage_without_recovery() {
     let job = Uuid::new_v4();
     let (stopped, wait_for_stop) = channel();
     let (release, resume) = channel();
-    let worker_clock = PauseBeforeInventory {
+    let worker_clock = PauseClock {
+        at_retry: false,
         stopped,
         resume: Mutex::new(resume),
         first: AtomicBool::new(true),
@@ -788,4 +773,184 @@ fn review_r2_b3_cold_running_list_reads_committed_coverage_without_recovery() {
     assert_eq!(ptr_during_copy, saved_pointer);
     assert_eq!(marks_during_copy, saved_coverage);
     assert!(pending_stage);
+}
+
+struct PauseClock {
+    at_retry: bool,
+    stopped: Sender<()>,
+    resume: Mutex<Receiver<()>>,
+    first: AtomicBool,
+    clock: TestClock,
+}
+
+impl PauseClock {
+    fn pause(&self) {
+        if self.first.swap(false, Ordering::Relaxed) {
+            self.stopped.send(()).unwrap();
+            self.resume
+                .lock()
+                .unwrap()
+                .recv_timeout(Duration::from_secs(15))
+                .unwrap();
+        }
+    }
+}
+
+impl Clock for PauseClock {
+    fn utc_now_ms(&self) -> Result<UtcMs, AppError> {
+        self.clock.utc_now_ms()
+    }
+
+    fn monotonic_elapsed(&self) -> Duration {
+        if !self.at_retry {
+            self.pause();
+        }
+        self.clock.monotonic_elapsed()
+    }
+
+    fn wait(&self, elapsed: Duration) {
+        if self.at_retry {
+            self.pause();
+        }
+        self.clock.wait(elapsed);
+    }
+}
+
+// Nghiệm thu P-A16 ca 21: đọc lạnh chờ thử lại manifest cũ nhất trước khi dọn.
+#[test]
+fn c21_running_list_keeps_its_generations_until_read_finishes() {
+    use crate::common::file_ops::{Fault, with_faults};
+    use std::{collections::BTreeMap, num::NonZeroUsize};
+
+    let fixture = Fixture::new();
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let root = backup_root(&fixture.vault, &req);
+    let prior: Vec<_> = (37..=41)
+        .map(|mark| {
+            set_mark(&fixture.vault, mark);
+            publish(&fixture, &req)
+        })
+        .collect();
+    set_mark(&fixture.vault, 42);
+    let oldest = &prior[0].directory;
+    let original_pointer = pointer(&root);
+    let open_counts: BTreeMap<_, _> = prior
+        .iter()
+        .map(|generation| {
+            let package =
+                open_package(&generation.package_directory(), &CodecRegistry::default()).unwrap();
+            (
+                generation.directory.clone(),
+                package.manifest.files.len() + 1,
+            )
+        })
+        .collect();
+    // Cùng thứ tự duyệt thư mục với lượt xác thực. Tiêm vào đúng manifest của bản đầu.
+    let before_oldest: usize = root
+        .read_dir()
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .take_while(|path| path != oldest)
+        .filter_map(|path| open_counts.get(&path))
+        .sum();
+
+    let Fixture {
+        vault,
+        workspace,
+        destination,
+        _directory,
+        clock,
+    } = fixture;
+    drop(vault);
+    let reopened = Vault::open(&workspace).unwrap();
+    let req = manual(&destination, PackageScope::Library);
+    let job = Uuid::new_v4();
+    let (worker_waiting, worker_stopped) = channel();
+    let (resume_worker, worker_resume) = channel();
+    let (read_waiting, read_stopped) = channel();
+    let (resume_read, read_resume) = channel();
+    let worker_clock = PauseClock {
+        at_retry: false,
+        stopped: worker_waiting,
+        resume: Mutex::new(worker_resume),
+        first: AtomicBool::new(true),
+        clock: TestClock::new(100),
+    };
+    let read_clock = PauseClock {
+        at_retry: true,
+        stopped: read_waiting,
+        resume: Mutex::new(read_resume),
+        first: AtomicBool::new(true),
+        clock: TestClock::new(100),
+    };
+
+    let (listed, before_unblock, oldest_before_unblock, published) = thread::scope(|threads| {
+        let (done, publication) = channel();
+        let vault = &reopened;
+        let req = &req;
+        let worker = threads.spawn(move || {
+            let result = Backup::new(vault, &worker_clock).run(
+                job,
+                req,
+                &CodecRegistry::default(),
+                &AtomicBool::new(false),
+            );
+            done.send(()).unwrap();
+            result.unwrap()
+        });
+        worker_stopped
+            .recv_timeout(Duration::from_secs(10))
+            .unwrap();
+        assert_eq!(
+            reopened.job_status(job).unwrap().phase,
+            crate::foundation::n1_vault::jobs::JobPhase::Running
+        );
+        let reader = threads.spawn(move || {
+            let (result, visits) = with_faults(
+                &[(
+                    "package.read_file",
+                    NonZeroUsize::new(before_oldest + 1).unwrap(),
+                    Fault::SharingViolation,
+                )],
+                || Backup::new(vault, &read_clock).status(req, &CodecRegistry::default()),
+            )
+            .unwrap();
+            assert!(visits["package.read_file"] > before_oldest);
+            result
+        });
+        read_stopped.recv_timeout(Duration::from_secs(10)).unwrap();
+        resume_worker.send(()).unwrap();
+        let _ = publication.recv_timeout(Duration::from_secs(2));
+        let before_unblock = pointer(&root);
+        let oldest_before_unblock = oldest.is_dir();
+        resume_read.send(()).unwrap();
+        (
+            reader.join().unwrap(),
+            before_unblock,
+            oldest_before_unblock,
+            worker.join().unwrap(),
+        )
+    });
+
+    assert!(
+        listed.is_ok(),
+        "Cold listing failed across prune: {listed:?}, pointer={before_unblock:?}, oldest_exists={oldest_before_unblock}"
+    );
+    assert_eq!(before_unblock, original_pointer);
+    assert!(oldest_before_unblock);
+    let listed = listed.unwrap();
+    assert_eq!(listed.generations, prior);
+    let covered = listed.coverage.unwrap();
+    assert_eq!(covered.commit_seq, 41);
+    assert_eq!(covered.generation_id, prior[4].id);
+
+    let after = Backup::new(&reopened, clock.as_ref())
+        .status(&req, &CodecRegistry::default())
+        .unwrap();
+    assert_eq!(
+        after.generations,
+        [&prior[1..], std::slice::from_ref(&published)].concat()
+    );
+    assert_eq!(after.coverage.unwrap().commit_seq, 42);
+    assert!(!oldest.is_dir());
 }

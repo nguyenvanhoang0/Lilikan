@@ -3,7 +3,10 @@
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{
+        PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use rusqlite::params;
@@ -202,7 +205,9 @@ impl Backup<'_> {
         let label = verified.label();
         inventory.managed.push(generation);
         inventory.verified.push(verified);
-        self.finalize(&root, source, &mut inventory, io, observe)?;
+        let publication = self.queue.publication(&root);
+        let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
+        self.finalize(&root, source, &mut inventory, io, observe, &mut cached)?;
         Ok(label)
     }
 }
