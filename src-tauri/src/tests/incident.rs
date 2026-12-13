@@ -148,9 +148,9 @@ mod exit_probe {
             let sample = SAMPLE.load(std::sync::atomic::Ordering::Relaxed);
             let stage = |name| read(name).map_or(-1, i128::from);
             let pending = trace["commit_pending_ms"].as_u64().map_or(-1, i128::from);
-            let returned = trace["recorder_returned_us"]
+            let returned = trace["recorder_returned_ms"]
                 .as_u64()
-                .map_or(-1, i128::from);
+                .map_or(-1, |ms| i128::from(ms) * 1000);
             // Mốc âm biểu thị thiếu số, cận dưới quyết định đỏ. B33 tính p95 trên cận trên.
             writeln!(io::stderr().lock(),
                 "B35_STAGES n={sample} mode={mode} lo={} hi={} ret={returned} conf={} enter={} done={} pre={} offset={} os={call_to_os_us} parent={os_to_parent_us} signal={signal_us} gap={gap_before_us} gap2={gap_after_us} skew={clock_skew_us} pending={pending} wv={} left={} exit={os_ticks}",
@@ -351,20 +351,9 @@ impl RecorderControl {
             "commit_released_ms": self.commit_released_at.get().map(elapsed_ms),
             "outcome_batch_returned_ms": self.outcome_batch_returned_at.get().map(elapsed_ms),
             "recorder_returned_ms": elapsed_ms(&returned_at),
-            "recorder_returned_us": returned_at.duration_since(hidden_at).as_micros(),
             "recorder_taken": recorder_taken,
         });
         writeln!(io::stdout().lock(), "{CLOSE_TIMINGS}{timings}").unwrap();
-    }
-
-    fn write_exit_checkpoint(&self, name: &str, at: Instant) {
-        let elapsed = at.duration_since(*self.hide_called_at.get().unwrap());
-        writeln!(
-            io::stdout().lock(),
-            "{EXIT_CHECKPOINT}{name} {}",
-            elapsed.as_micros()
-        )
-        .unwrap();
     }
 }
 
@@ -488,27 +477,17 @@ fn b16_window_child() {
     let recovery = WindowRecovery::from_defaults()
         .unwrap()
         .with_close_observer(move |checkpoint, now| {
-            match checkpoint {
-                CloseCheckpoint::HideCalled => {}
-                CloseCheckpoint::RecorderConfirmed => return,
-                CloseCheckpoint::RecorderReturned => {
-                    let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
-                    return control.write_close_timings(now, recorder_taken);
+            if matches!(checkpoint, CloseCheckpoint::BeforeExit) {
+                #[cfg(windows)]
+                if std::env::var_os(SAMPLE_COUNT).is_some() {
+                    exit_probe::mark_call(now);
                 }
-                CloseCheckpoint::DestroyEntered => {
-                    return control.write_exit_checkpoint("destroy_entered", now);
-                }
-                CloseCheckpoint::DestroyReturned => {
-                    return control.write_exit_checkpoint("destroy_returned", now);
-                }
-                CloseCheckpoint::BeforeExit => {
-                    control.write_exit_checkpoint("before_exit", now);
-                    #[cfg(windows)]
-                    if std::env::var_os(SAMPLE_COUNT).is_some() {
-                        exit_probe::mark_call(now);
-                    }
-                    return;
-                }
+                return;
+            }
+            if matches!(checkpoint, CloseCheckpoint::RecorderReturned) {
+                let recorder_taken = app.state::<AppState>().lock_recorder().unwrap().is_none();
+                control.write_close_timings(now, recorder_taken);
+                return;
             }
             control.hide_called_at.set(now).unwrap();
             // Dấu ẩn đi qua pipe để phép ghi tệp của bộ thử không chiếm hạn SQLite.
