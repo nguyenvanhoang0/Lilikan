@@ -11,3 +11,6 @@ Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Clau
 | P-B20 | #116 | A0 `1796777652-0773` (canvas hiện `1796916219-4412`) | Lưới thẻ Kệ; bìa Quyển tên dài; hàng nút Chương kiểu Cột (lệch canvas, không chặn); kiểu Lưới | chưa duyệt |
 | P-B23 | #128 | A19 `1796799738-66d6` | Khung cửa sổ ở màn chưa vào vỏ và trong vỏ; đỏ đất và nét 80% (token thêm ở phiếu dọn bộ UI) | chưa duyệt |
 | P-B31 | #140 | Không dùng canvas (phông theo He-thiet-ke mục Chữ) | Dấu chồng ấ ầ ắ ằ ế ề ố ồ NFC và NFD trong vùng viết trên WebView2 thật, chưa có ảnh (ca 6, chờ người kiểm); chưa đối chiếu với canvas | chưa duyệt |
+| P-B21 | #166 | A19 `1796799738-66d6` | Năm màn A19 (2a–2d, 3a) Sáng/Tối; màu và khoảng cách trên WebView2; dải 2b, 2d bỏ lề âm; cửa sổ cao 240 px | chưa duyệt |
+| P-B22 | #167 | A19 `1796799738-66d6` | Màn Chưa mở kho 4a, 4b, 4c; liên kết mở thư mục cha, nút chính đổi theo bản làm việc; cỡ chữ 15/14 px (bản sao 16/13 px) | chưa duyệt |
+| P-B36 | #191 | A19 `1796984890-b3ff` | 4c hai nhánh: nút Mở kho khác…, vùng lỗi lấp đầy cửa sổ, token giữ theo P-B22 | chưa duyệt |

@@ -1,7 +1,7 @@
 # P-A19 · Xuất Chương ra Markdown
 
-- **Làn** A · **Bước** Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** P-T01, P-T03 (đã xong); **Mở khóa** P-B24 (lệnh xuất), P-A18 (ca xuất rồi nhập lại)
+- **Làn** A · **Bước** Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
+- **Cần có trước** P-T01, P-T03 (đã xong); **Mở khóa** P-B24 (lệnh xuất)
 
 ## Mục lục đọc
 
@@ -32,19 +32,19 @@ Cây nội dung của editor hiện chỉ có `paragraph`, `heading` (cấp 2, 3
 | `paragraph` | văn bản của đoạn, kết thúc bằng một dòng trống | `Ren trả kiếm.` |
 | `heading` cấp 2, 3 | `##`, `###` rồi dấu cách | `## Cảnh đầu` |
 | `sceneBreak` | một dòng `* * *` giữa hai dòng trống | `* * *` |
-| `hardBreak` | dấu `\` ở cuối dòng rồi xuống dòng | `Dòng một\` + xuống dòng + `dòng hai` |
+| `hardBreak` | dấu `\` rồi xuống dòng khi hai dòng cùng đoạn đều có nội dung. Dùng `<br>` tĩnh ở đề mục, đầu/cuối khối hoặc cạnh dòng trống | `## Đầu<br>Sau` |
 | `bold`, `italic`, cả hai | `**x**`, `*x*`, `***x***` | `**Ren**` |
 | Ký tự đặc biệt của Markdown | thêm `\` trước `\ * _ [ ] < > `` và trước `#`, `-`, `+`, `1.` đầu dòng | `\*` |
 | Chữ Unicode | giữ nguyên byte đã lưu (không đổi NFC, NFD; theo quyết định P-T03 dán giữ nguyên byte) | `ấ` NFD vẫn NFD |
 | Tệp | UTF-8 không BOM, xuống dòng `\n`, kết thúc bằng đúng một `\n` | |
 
-Ảnh, bảng, liên kết, gạch chân: **ngoài miền** vì editor v0 chưa có nút đó; khi editor thêm, phiếu của nút đó thêm hàng vào bảng này. Dấu cách đầu và cuối đoạn giữ nguyên; dấu `*` hay `_` ở trong chữ không thuộc dấu in đậm bị thoát bằng `\`.
+Ảnh, bảng, liên kết, gạch chân: **ngoài miền** vì editor v0 chưa có nút đó; khi editor thêm, phiếu của nút đó thêm hàng vào bảng này. Tab và dấu cách ở biên dòng dùng `&#9;` và `&#32;` để bộ đọc CommonMark giữ đúng ký tự. Dấu `*` hay `_` trong chữ được thoát bằng `\`. Dấu nhấn sát biên dùng chú thích rỗng khi một trong hai quy tắc phân loại ký tự yêu cầu. CommonMark 0.31.2 tính cả nhóm dấu câu và ký hiệu Unicode. Bộ đọc Python ghim dùng quy tắc phân loại cũ. [Quyết định sau duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/169#issuecomment-7663854739) Các ngắt biểu diễn bằng `<br>` cần trình đọc cho phép HTML nội tuyến. [Quyết định sau duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/169#issuecomment-7644395670)
 
 ## Bất biến
 
 1. **Một mốc, một bản.** Chốt trước khi chuyển đổi: thứ tự `chapter_placements`, vai trò Doc, ngôn ngữ và `revision_id` cụ thể; đổi bản chính trong lúc xuất không đổi kết quả (17 §7.1). Ví dụ: xuất Chương ở revision 12 trong lúc đổi bản chính sang revision 20 → tệp ra nội dung 12.
 2. **Đúng thứ tự.** Tệp được đánh số theo vị trí hiển thị của Chương trong phạm vi; Chương Lưu trữ không xuất trừ khi chọn. Ví dụ: 3 Chương vị trí 1, 2, 3 → `001-…md`, `002-…md`, `003-…md`.
-3. **Tên tệp an toàn trên Windows.** Tên lấy từ tên Chương, bỏ `\ / : * ? " < > |`, cắt khoảng trắng đầu cuối, bỏ dấu chấm cuối, thay tên dành riêng (`CON`, `NUL`, `COM1`…) bằng tên có hậu tố `_`, cắt để đường dẫn đầy đủ không quá 240 ký tự, giữ tiếng Việt có dấu; tên rỗng thì dùng `Chương`. Ví dụ: `Chương 2: Ra khơi?` → `002-Chương 2 Ra khơi.md`.
+3. **Tên tệp an toàn trên Windows.** Tên lấy từ tên Chương, bỏ `\ / : * ? " < > |`, cắt khoảng trắng đầu cuối, bỏ dấu chấm cuối, thay tên dành riêng (`CON`, `NUL`, `COM1`…) bằng tên có hậu tố `_`, cắt để đường dẫn đầy đủ không quá 240 đơn vị UTF-16, giữ tiếng Việt có dấu; tên rỗng thì dùng `Chương`. Ví dụ: `Chương 2: Ra khơi?` → `002-Chương 2 Ra khơi.md`.
 4. **Thử lại không nhân đôi.** Cùng `job_id` và phạm vi: kiểm tệp đã công bố của lượt trước (tên và băm), dùng lại tệp đúng, ghi tiếp tệp thiếu; không tạo `…(1).md`. Ví dụ: ngắt sau tệp 2 trong 3 → chạy lại ghi tệp 3, tệp 1, 2 giữ nguyên.
 5. **Ghi bằng tệp tạm rồi đổi tên.** Mỗi tệp ghi vào `.tmp` cùng thư mục rồi đổi tên; ngắt giữa chừng không để tệp dở mang tên đích. Ví dụ: ngắt giữa lúc ghi tệp 3 → không có `003-….md`, có thể có một `.tmp` được dọn ở lượt sau.
 6. **Tiến độ đi cùng lô đã commit** (theo `jobs.rs`): số mục = số tệp đã công bố. Ví dụ: 3 tệp xong → `item_count` 3, pha `done`.
@@ -90,24 +90,33 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở thư mục đích do
 
 ## Tiến độ
 
-- [ ] Bộ chuyển cây → Markdown (ca 1–7)
-- [ ] Đặt tên và đánh số tệp (ca 8–11, 15)
-- [ ] Việc xuất: mốc, tiến độ, thử lại, hủy (ca 12–14, 16)
-- [ ] Đáp án tính sẵn bằng Python độc lập (không dùng mã Rust để tạo đáp án)
-- [ ] Ghi Bàn giao
+- [x] Bộ chuyển cây → Markdown (ca 1–7)
+- [x] Đặt tên và đánh số tệp (ca 8–11, 15)
+- [x] Việc xuất: mốc, tiến độ, thử lại, hủy (ca 12–14, 16)
+- [x] Đáp án tính sẵn bằng Python độc lập (không dùng mã Rust để tạo đáp án)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 16 ca của Bảng ca đều có bộ thử; đáp án do tập lệnh Python độc lập tính
-- [ ] Xuất Truyện mẫu ba Chương khớp từng byte với đáp án
-- [ ] Bộ đọc CommonMark (trong bộ thử Python) đọc lại ra đúng văn bản gốc ở ca 6
-- [ ] **Người kiểm:** mở một tệp xuất trên Windows bằng Notepad và một trình đọc Markdown, chữ Việt không vỡ dấu
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] 16 ca của Bảng ca đều có bộ thử; đáp án do tập lệnh Python độc lập tính
+- [x] Xuất Truyện mẫu ba Chương khớp từng byte với đáp án
+- [x] Bộ đọc CommonMark trong bộ thử Python xác nhận chữ gốc ở ca 6, cấu trúc ngắt dòng, dấu nhấn sát NFD và khoảng trắng ở biên. Ca dấu nhấn sát emoji ZWJ được đọc bằng cả Python CommonMark và Pandoc
+- [ ] **Người kiểm:** mở một tệp xuất trên Windows bằng Notepad và một trình đọc Markdown, chữ Việt không vỡ dấu (chờ người kiểm)
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem CI trên PR)
 
 ## Không làm
 
-Lệnh Tauri và hộp chọn thư mục (P-B24); nhập Markdown và ca "xuất rồi nhập" (P-A18); gói thư mục `readable/` trong gói sao lưu (P-A15 quyết có ghi hay không); định dạng khác Markdown; ảnh và bảng.
+Lệnh Tauri và hộp chọn thư mục (P-B24); nhập Markdown và ca "xuất rồi nhập" (phiếu nhập tệp riêng, xem [miền hỗ trợ P-A18](P-A18-nhap-goi-co-xem-truoc.md#miền-hỗ-trợ)); gói thư mục `readable/` trong gói sao lưu (P-A15 quyết có ghi hay không); định dạng khác Markdown; ảnh và bảng.
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước + 6/6 mục phiếu. Đọc thêm Cách biểu diễn và Bàn giao của P-A19, CommonMark 0.31.2 §2.1 để đối chiếu quyết định về phân loại ký hiệu.
+- **Đã xong** `ba82d05` giữ đúng chữ và nút nghiêng ở cả bốn biên emoji ZWJ qua hai bộ đọc. Dấu phân cách theo hợp hai quy tắc mở/đóng. Các ca NFD hai chiều, ngắt dòng, khoảng trắng và tên tệp tiếp tục được kiểm.
+- **Kiểm** `cargo test -p lilikan-core review_preserves_emoji_next_to_emphasis --lib` đỏ trước khi sửa. Pandoc đọc tệp xuất thật và hiện dấu sao ở hai biên emoji. Sau sửa, `tests/expected.py --test` đạt 26 ca xuất, đọc đúng bằng Python `commonmark==0.9.1` và Pandoc 3.1.11.1. Các lệnh AGENTS.md đạt tại máy.
+- **Tự kiểm §4** Đã rà báo cáo mới nhất và quyết định của chủ dự án. Ca đỏ qua lưu, chốt việc, xuất và đọc lại. Sửa ở quy tắc tách biên cho hai bộ đọc. Ca mới phủ biên mở, biên đóng và khoảng trắng kề.
+- **Còn mở** Ca mở Notepad và trình đọc Markdown trên Windows chờ người kiểm. Lõi cần từ chối đích OneDrive/Dropbox đã nhận diện trước P-B24 (MHT-09, 17 §7.5). Đợt dọn TL theo dõi truy vấn N2 và việc nối bước CommonMark vào CI. Ca xuất rồi nhập lại thuộc phiếu nhập tệp riêng.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+
+**Câu hỏi cho chủ dự án**
+
+- Chương cũ thiếu Doc chính hiện trả `notfound.object` trước khi ghi. Có giữ cách báo này cho adapter P-B24 không?
