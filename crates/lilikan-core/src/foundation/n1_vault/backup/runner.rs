@@ -1,0 +1,268 @@
+//! Lượt chụp, công bố và ghi kết quả việc nền.
+
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::{
+        PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
+};
+
+use rusqlite::params;
+use uuid::Uuid;
+
+use crate::common::error::AppError;
+use crate::foundation::n1_vault::{
+    jobs::{JobCompletion, JobPhase, JobRequest},
+    package::{
+        BackupPreparation, CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, StagingIo,
+        capture_for_backup,
+    },
+};
+
+use super::{
+    Backup, BackupGeneration, BackupPolicy, BackupRequest, Boundary, Observe, dependency_stamp,
+    publications::{self, Generation, Publication, Source, Verified},
+    support::{self, JournalSnapshot},
+};
+
+impl Backup<'_> {
+    pub(super) fn run_observed(
+        &self,
+        job_id: Uuid,
+        req: &BackupRequest<'_>,
+        codecs: &CodecRegistry<'_>,
+        cancel: &AtomicBool,
+        observe: &mut Observe<'_>,
+        available: impl Fn(&Path) -> std::io::Result<u64>,
+    ) -> Result<BackupGeneration, AppError> {
+        check_cancelled(cancel)?;
+        if matches!(req.policy, BackupPolicy::FullLibrary) && req.scope != PackageScope::Library {
+            return Err(AppError::new("input.invalid")
+                .with_detail("Full library backup requires the library scope"));
+        }
+        // Hàng đợi v0 dùng một lượt cho cả kho. Danh mục chốt một lượt tự động.
+        if req.policy.automatic() && support::limits()?.automatic_concurrency != 1 {
+            return Err(AppError::new("internal.bug")
+                .with_detail("Invalid automatic backup concurrency for serial queue"));
+        }
+        let turn = self.queue.wait(req.scope, true);
+        check_cancelled(cancel)?;
+        let source = support::source(self.vault, req.scope)?;
+        if self.vault.is_read_only() {
+            return Err(AppError::new("vault.read_only"));
+        }
+        let job = self.vault.enqueue_job(JobRequest {
+            job_id,
+            job_kind: "vault_backup_now",
+            scope_id: Some(source.scope_id),
+            format_code: Some("package"),
+        })?;
+        if job.phase == JobPhase::Done {
+            let saved = read_receipt(job.receipt)?;
+            let io = StagingIo(Some(self.clock));
+            let base = support::destination(io, req.destination)?;
+            let root = support::root(io, &base, source)?;
+            if saved.directory.parent() != Some(root.as_path()) {
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Backup job belongs to another destination or scope"));
+            }
+            return Ok(saved);
+        }
+        let hooks = Hooks {
+            observe,
+            available: &available,
+        };
+        let result = self
+            .vault
+            .run_job_with_progress(job_id, |_| {
+                let generation = self.publish(job_id, req, source, codecs, cancel, hooks)?;
+                Ok(JobCompletion::Write(Box::new(move |tx| {
+                    write_receipt(tx, job_id, generation)
+                })))
+            })
+            .and_then(|status| read_receipt(status.receipt));
+        turn.record(&result);
+        result
+    }
+
+    fn publish(
+        &self,
+        job_id: Uuid,
+        req: &BackupRequest<'_>,
+        source: Source,
+        codecs: &CodecRegistry<'_>,
+        cancel: &AtomicBool,
+        Hooks { observe, available }: Hooks<'_, '_>,
+    ) -> Result<BackupGeneration, AppError> {
+        let io = StagingIo(Some(self.clock));
+        let base = support::destination(io, req.destination)?;
+        let root = support::root(io, &base, source)?;
+        let mut inventory = self.recover(&root, source, codecs, io, &mut *observe)?;
+        if let Some(existing) = inventory
+            .verified
+            .iter()
+            .find(|item| item.info.generation.id == job_id)
+        {
+            return Ok(existing.label());
+        }
+        if let Some(current) = inventory.verified.last()
+            && req.policy.automatic()
+            && self.is_covered(req, Some(current))?
+        {
+            return Ok(current.label());
+        }
+        let generation = Generation {
+            number: inventory.max_number.checked_add(1).ok_or_else(|| {
+                AppError::new("db.integrity").with_detail("Backup generation overflow")
+            })?,
+            id: job_id,
+        };
+        let with_journal = support::include_journal(self.vault, req.scope)?;
+        let mut stamp = None;
+        let mut plan = None;
+        let captured = capture_for_backup(
+            self.vault,
+            &CaptureRequest {
+                destination: &root,
+                job_id,
+                scope: req.scope,
+                history: if req.policy.automatic() {
+                    HistoryPolicy::Automatic
+                } else {
+                    HistoryPolicy::Full
+                },
+                policy_version: req.policy_version,
+                config_version: req.config_version,
+            },
+            codecs,
+            self.clock,
+            &mut |prepare| match prepare {
+                BackupPreparation::Snapshot(tx) => {
+                    stamp = dependency_stamp(req, tx)?;
+                    Ok(())
+                }
+                BackupPreparation::Encoded {
+                    bytes,
+                    manifest_hash,
+                } => {
+                    check_cancelled(cancel)?;
+                    let journal = if with_journal {
+                        // Kiểm trước khi dùng chỗ trên ổ Workspace để đóng băng nhật ký.
+                        support::check_space(io, self.vault.directory(), &base, bytes, available)?;
+                        Some(JournalSnapshot::prepare(self.vault)?)
+                    } else {
+                        None
+                    };
+                    let info = Publication {
+                        generation,
+                        policy: req.policy,
+                        published_utc_ms: self.vault.utc_now_ms()?,
+                        manifest_hash: manifest_hash.to_owned(),
+                        shared_deps_stamp: stamp.take(),
+                        journal_hash: journal.as_ref().map(|snapshot| snapshot.hash.clone()),
+                    };
+                    let bytes = bytes
+                        .saturating_add(publications::metadata_bytes(&info)?)
+                        .saturating_add(journal.as_ref().map_or(0, |snapshot| snapshot.bytes));
+                    support::check_space(io, self.vault.directory(), &base, bytes, available)?;
+                    check_cancelled(cancel)?;
+                    io.run(|| fs::create_dir_all(&root))?;
+                    plan = Some((info, journal));
+                    Ok(())
+                }
+            },
+            &mut |phase| {
+                observe(Boundary::Capture(phase))?;
+                check_cancelled(cancel)
+            },
+        )?;
+        let mut stage = Unpublished {
+            path: root.join(format!(".tmp-{job_id}")),
+            published: false,
+        };
+        let stage_dir = &stage.path;
+        let (info, journal) = plan.ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Missing measured backup plan")
+        })?;
+        if let Some(journal) = journal {
+            journal.save(io, stage_dir)?;
+        }
+        publications::write_metadata(io, stage_dir, &info)?;
+        publications::sync_tree(io, stage_dir)?;
+        check_cancelled(cancel)?;
+        let path = root.join(generation.name());
+        io.rename("backup.rename_generation", stage_dir, &path)?;
+        stage.published = true;
+        publications::sync_directory(io, &root)?;
+        observe(Boundary::AfterRename)?;
+        let verified = Verified {
+            path,
+            info,
+            manifest: captured.manifest,
+        };
+        let label = verified.label();
+        inventory.managed.push(generation);
+        inventory.verified.push(verified);
+        let publication = self.queue.publication(&root);
+        let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
+        self.finalize(&root, source, &mut inventory, io, observe, &mut cached)?;
+        Ok(label)
+    }
+}
+
+fn read_receipt(receipt: Option<serde_json::Value>) -> Result<BackupGeneration, AppError> {
+    serde_json::from_value(receipt.unwrap_or_default())
+        .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
+}
+
+fn write_receipt(
+    tx: &rusqlite::Transaction<'_>,
+    job_id: Uuid,
+    generation: BackupGeneration,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO op_item_results (job_id,item_key,result,target_id)
+         VALUES (?1,?2,'done',?3)
+         ON CONFLICT(job_id,item_key) DO NOTHING",
+        params![
+            job_id.as_bytes(),
+            generation.id.to_string(),
+            generation.id.as_bytes()
+        ],
+    )?;
+    let receipt = serde_json::to_string(&generation)
+        .map_err(|err| AppError::new("internal.bug").with_detail(err.to_string()))?;
+    tx.execute(
+        "UPDATE op_jobs SET item_count = 1, receipt = ?2 WHERE job_id = ?1",
+        params![job_id.as_bytes(), receipt],
+    )?;
+    Ok(())
+}
+
+struct Hooks<'a, 'b> {
+    observe: &'a mut Observe<'b>,
+    available: &'a dyn Fn(&Path) -> std::io::Result<u64>,
+}
+
+fn check_cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
+    if cancel.load(Ordering::Relaxed) {
+        Err(AppError::new("op.cancelled"))
+    } else {
+        Ok(())
+    }
+}
+
+struct Unpublished {
+    path: PathBuf,
+    published: bool,
+}
+
+impl Drop for Unpublished {
+    fn drop(&mut self) {
+        if !self.published {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+}

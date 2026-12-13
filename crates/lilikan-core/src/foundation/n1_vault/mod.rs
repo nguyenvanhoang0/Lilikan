@@ -4,6 +4,7 @@
 
 pub mod archive;
 pub mod assets;
+pub mod backup;
 pub mod core_events;
 pub mod export;
 mod file_errors;

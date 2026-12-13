@@ -1,0 +1,304 @@
+//! N1 · Điều phối sao lưu cuối phiên, tạo bù và công bố thế hệ (17 §7.3).
+
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+    sync::{Arc, LazyLock, Mutex, PoisonError, Weak, atomic::AtomicBool},
+};
+
+use rusqlite::Transaction;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::common::{clock::Clock, error::AppError};
+use crate::foundation::n1_vault::{
+    package::{BACKUP_PACKAGE, CodecRegistry, PackageScope, Phase, StagingIo},
+    storage::{DbFile, Vault, workspace_commit_seq},
+};
+
+use publications::{Inventory, Source, Verified};
+use queue::{Queue, lock};
+
+mod publications;
+mod queue;
+mod runner;
+mod support;
+
+#[cfg(test)]
+mod tests;
+
+/// Chính sách đã chốt của một lượt sao lưu.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BackupPolicy {
+    SessionEnd,
+    CatchUp,
+    Manual,
+    FullLibrary,
+}
+
+impl BackupPolicy {
+    fn code(self) -> &'static str {
+        match self {
+            Self::SessionEnd => "session_end",
+            Self::CatchUp => "catch_up",
+            Self::Manual => "manual",
+            Self::FullLibrary => "full_library",
+        }
+    }
+
+    fn automatic(self) -> bool {
+        matches!(self, Self::SessionEnd | Self::CatchUp)
+    }
+}
+
+/// Đọc dấu phụ thuộc tại giao dịch chứa dữ liệu cần chụp (17 §7.3).
+pub type DependencyStamp<'a> =
+    dyn Fn(&Transaction<'_>) -> Result<Option<String>, AppError> + Sync + 'a;
+
+/// Nguồn, đích và phiên bản chính sách dùng cho cả kiểm độ phủ lẫn công bố.
+pub struct BackupRequest<'a> {
+    /// Thư mục bộ tệp cục bộ do tác giả chọn.
+    pub destination: &'a Path,
+    /// Truyện, mục cấp Thư viện hoặc toàn kho.
+    pub scope: PackageScope,
+    /// Dùng lại thế hệ đã phủ đủ khi chạy tự động.
+    pub policy: BackupPolicy,
+    /// Phiên bản quy tắc chọn nội dung gói.
+    pub policy_version: u32,
+    /// Phiên bản cấu hình mà bên gọi đã áp.
+    pub config_version: u32,
+    /// Đích có phụ thuộc dùng chung truyền bộ đọc; đích độc lập có thể để trống.
+    pub shared_dependencies: Option<&'a DependencyStamp<'a>>,
+}
+
+/// Bốn trạng thái theo danh mục `backup_state`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BackupState {
+    UpToDate,
+    Pending,
+    Running,
+    Failed,
+}
+
+/// Một thế hệ đã kiểm, dùng đúng mốc trong manifest để báo độ phủ.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BackupGeneration {
+    /// ID thế hệ, giữ nguyên khi hòa giải hoặc gửi lại việc.
+    pub id: Uuid,
+    /// Thư mục đã công bố chứa gói và nhật ký riêng nếu bật.
+    pub directory: PathBuf,
+    /// Mốc duy nhất của giao dịch chụp Workspace.
+    pub commit_seq: i64,
+    /// Thế hệ có kèm ảnh chụp SQLite của nhật ký.
+    pub journal_included: bool,
+}
+
+impl BackupGeneration {
+    /// Thư mục con có manifest, dùng với bộ đọc P-A15.
+    pub fn package_directory(&self) -> PathBuf {
+        self.directory.join(BACKUP_PACKAGE)
+    }
+}
+
+/// Độ phủ lấy cùng thế hệ hợp lệ hiện hành và dùng để hiển thị khi lượt mới đang chạy.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BackupCoverage {
+    pub generation_id: Uuid,
+    pub source_vault_id: Uuid,
+    pub scope: PackageScope,
+    pub commit_seq: i64,
+    pub shared_deps_stamp: Option<String>,
+    pub policy_version: u32,
+}
+
+/// Các thế hệ hợp lệ theo thứ tự công bố. Phần tử cuối là thế hệ hiện hành.
+#[derive(Clone, Debug)]
+pub struct BackupStatus {
+    pub state: BackupState,
+    pub generations: Vec<BackupGeneration>,
+    pub coverage: Option<BackupCoverage>,
+}
+
+/// Bộ điều phối của kho. Giữ đối tượng này cùng `Vault` trong suốt lần mở.
+pub struct Backup<'a> {
+    vault: &'a Vault,
+    clock: &'a dyn Clock,
+    queue: Arc<Queue>,
+}
+
+impl<'a> Backup<'a> {
+    /// Dùng chung hàng đợi với các handle trỏ đến cùng kho đã chuẩn hóa.
+    pub fn new(vault: &'a Vault, clock: &'a dyn Clock) -> Self {
+        static QUEUES: LazyLock<Mutex<BTreeMap<PathBuf, Weak<Queue>>>> =
+            LazyLock::new(Mutex::default);
+        let mut queues = lock(&QUEUES);
+        queues.retain(|_, entry| entry.strong_count() != 0);
+        let entry = queues.entry(vault.directory().to_path_buf()).or_default();
+        let queue = entry.upgrade().unwrap_or_else(|| {
+            let queue = Arc::new(Queue::default());
+            *entry = Arc::downgrade(&queue);
+            queue
+        });
+        Self {
+            vault,
+            clock,
+            queue,
+        }
+    }
+
+    /// Xác thực và hòa giải thế hệ đã công bố của phạm vi.
+    /// Nếu lượt của phạm vi đang chạy, đọc kết quả đã chốt cùng biên với bước dọn.
+    pub fn status(
+        &self,
+        req: &BackupRequest<'_>,
+        codecs: &CodecRegistry<'_>,
+    ) -> Result<BackupStatus, AppError> {
+        let source = support::source(self.vault, req.scope)?;
+        let io = StagingIo(Some(self.clock));
+        let root = support::root(io, &support::destination(io, req.destination)?, source)?;
+        {
+            let publication = self.queue.publication(&root);
+            let cached = publication.read().unwrap_or_else(PoisonError::into_inner);
+            let running = lock(&self.queue.state).active == Some((req.scope, true));
+            if running {
+                return match cached.as_ref() {
+                    Some(status) => Ok(status.clone()),
+                    None => publications::read_committed(self.vault, &root, source, codecs, io),
+                };
+            }
+        }
+        let _turn = self.queue.wait(req.scope, false);
+        let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
+        let failed = lock(&self.queue.state).failed.contains(&req.scope);
+        let state = if failed {
+            BackupState::Failed
+        } else if self.is_covered(req, inventory.verified.last())? {
+            BackupState::UpToDate
+        } else {
+            BackupState::Pending
+        };
+        Ok(inventory.status(source, state))
+    }
+
+    /// Chạy một lượt. Chính sách tự động dùng lại gói còn phủ đúng mốc.
+    /// Trả lỗi P-A23 cho I/O đích và `db.*` cho Workspace.
+    /// Ngắt sau đổi tên thì lượt kiểm kế xác nhận đúng ID thế hệ đã công bố.
+    pub fn run(
+        &self,
+        job_id: Uuid,
+        req: &BackupRequest<'_>,
+        codecs: &CodecRegistry<'_>,
+        cancel: &AtomicBool,
+    ) -> Result<BackupGeneration, AppError> {
+        self.run_observed(job_id, req, codecs, cancel, &mut |_| Ok(()), |path| {
+            fs2::available_space(path)
+        })
+    }
+
+    /// Sau khi ca dùng lưu đã trả thành công mới chuyển việc cuối phiên qua hàng đợi của bên gọi.
+    /// Lỗi lưu, gồm `db.disk_full`, giữ nguyên và không gọi lịch sao lưu.
+    pub fn after_save<T>(
+        &self,
+        saved: Result<T, AppError>,
+        schedule: impl FnOnce(),
+    ) -> Result<T, AppError> {
+        let saved = saved?;
+        schedule();
+        Ok(saved)
+    }
+
+    /// Mở Viết tiếp, rồi chỉ đưa việc `CatchUp` vào hàng đợi nền do bên gọi cung cấp.
+    /// Worker gọi `run` để kiểm gói và bỏ qua lượt khi đã phủ đủ.
+    pub fn after_resume<T>(
+        &self,
+        resume: impl FnOnce() -> Result<T, AppError>,
+        schedule: impl FnOnce(),
+    ) -> Result<T, AppError> {
+        let opened = resume()?;
+        schedule();
+        Ok(opened)
+    }
+
+    fn recover(
+        &self,
+        root: &Path,
+        source: Source,
+        codecs: &CodecRegistry<'_>,
+        io: StagingIo<'_>,
+        mut observe: impl FnMut(Boundary<'_>) -> Result<(), AppError>,
+    ) -> Result<Inventory, AppError> {
+        let publication = self.queue.publication(root);
+        let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
+        let writable = !self.vault.is_read_only();
+        let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
+        if writable {
+            support::discard_journal_snapshot(self.vault.directory())?;
+            self.finalize(root, source, &mut inventory, io, &mut observe, &mut cached)?;
+        } else {
+            *cached = Some(inventory.status(source, BackupState::Running));
+        }
+        Ok(inventory)
+    }
+
+    fn finalize(
+        &self,
+        root: &Path,
+        source: Source,
+        inventory: &mut Inventory,
+        io: StagingIo<'_>,
+        observe: &mut Observe<'_>,
+        cached: &mut Option<BackupStatus>,
+    ) -> Result<(), AppError> {
+        // Từ lúc đổi chỉ dấu, cache cũ có thể chứa tên sắp bị dọn.
+        *cached = None;
+        if let Some(newest) = inventory.verified.last() {
+            publications::update_pointer(root, io, newest.info.generation)?;
+            publications::reconcile(self.vault, source, &inventory.verified)?;
+            let retain = support::limits()?.retain;
+            if inventory.managed.len() > retain {
+                observe(Boundary::BeforePrune)?;
+                publications::prune(io, root, inventory, retain)?;
+            }
+        }
+        *cached = Some(inventory.status(source, BackupState::Running));
+        Ok(())
+    }
+
+    fn is_covered(
+        &self,
+        req: &BackupRequest<'_>,
+        current: Option<&Verified>,
+    ) -> Result<bool, AppError> {
+        let Some(current) = current else {
+            return Ok(false);
+        };
+        let journal = support::include_journal(self.vault, req.scope)?;
+        self.vault.read_transaction(DbFile::Workspace, |tx| {
+            Ok(
+                current.manifest.snapshot_commit_seq == workspace_commit_seq(tx)?
+                    && current.manifest.policy_version == req.policy_version
+                    && current.manifest.config_version == req.config_version
+                    && current.info.journal_hash.is_some() == journal
+                    && current.info.shared_deps_stamp == dependency_stamp(req, tx)?,
+            )
+        })
+    }
+}
+
+fn dependency_stamp(
+    req: &BackupRequest<'_>,
+    tx: &Transaction<'_>,
+) -> Result<Option<String>, AppError> {
+    req.shared_dependencies.map_or(Ok(None), |read| read(tx))
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+enum Boundary<'a> {
+    Capture(Phase<'a>),
+    AfterRename,
+    BeforePrune,
+}
+
+type Observe<'a> = dyn FnMut(Boundary<'_>) -> Result<(), AppError> + 'a;

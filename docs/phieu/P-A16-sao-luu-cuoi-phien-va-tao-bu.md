@@ -1,6 +1,6 @@
 # P-A16 · Sao lưu cuối phiên, tạo bù đầu phiên
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) (ánh xạ lỗi tệp và thử lại khóa chia sẻ, TL chốt 12/12), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` bền của Workspace; TL chốt 12/12 ở PR #171: không dùng mốc tạm của P-A15 để xác nhận độ phủ); **Mở khóa** P-C13, P-B24
 
 ## Mục lục đọc
@@ -62,7 +62,7 @@ Mỗi ca bắt đầu từ bản hoàn chỉnh: Workspace đã commit mốc 41, 
 | 16 | Hai lượt kết phiên liên tiếp cùng Truyện | Lượt hai chờ lượt một; không chồng |
 | 17 | Bật `journal.in_backup`, nhật ký bền tới 90 | Tệp nhật ký riêng ghi tới 90; không nằm trong gói Truyện; độ phủ Workspace không đổi |
 | 18 | Đầu phiên, thiếu gói hợp lệ cho phạm vi | Mở Viết tiếp trước, rồi tạo bù trong nền; không chặn mở |
-| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ |
+| 19 | **Người kiểm (Windows):** rút ổ đích khi ghi thế hệ 41, gắn lại cùng ổ | Còn byte đã flush; 40 hiện hành; thử lại ra 41 đủ (chờ người kiểm) |
 | 20 | Mở manifest mất 3.001 ms và thành công. Mở lô kế gặp Win32 32 đúng một lần | Lô kế dùng ngân sách riêng theo P-A23, mở lại và xác thực đúng hash. Nếu khóa lô giữ hết 3.000 ms thì trả `op.timeout` với `share_violation`. Mọi thế hệ, chỉ dấu và độ phủ bền giữ nguyên |
 | 21 | Vừa mở lại kho có năm thế hệ. Lượt đọc danh sách tạm dừng khi xác thực bản cũ nhất, trong lúc thế hệ thứ sáu chuẩn bị chốt và dọn | Lượt liệt kê trả danh sách và độ phủ cùng một lần công bố. Nếu đọc lấy quyền trước, trả năm bản cũ và độ phủ cũ. Nếu công bố lấy quyền trước, đọc năm bản sau dọn và độ phủ mới. Không lỗi vì thư mục do chính app dọn. Kiểm thêm ngắt sau đổi tên và trước ghi độ phủ |
 
@@ -102,13 +102,13 @@ Phần giao lại giới hạn ở đường xác thực đọc của sao lưu t
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
-- [ ] Nối mốc: đổi thân `read_workspace_mark(tx)` của P-A15 sang `workspace_commit_seq` của P-A22 và xóa nguồn tạm; ca kiểm không còn đường nào đọc `MAX(scope_heads.commit_seq)` hay `sqlite_sequence` làm mốc
-- [ ] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
-- [ ] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
-- [ ] Lỗi hệ tệp và đích đồng bộ (ca 5–9, 11)
-- [ ] Đầu phiên bù, hàng đợi một lượt, nhật ký riêng (ca 16–18)
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
+- [x] Nối mốc: đổi thân `read_workspace_mark(tx)` của P-A15 sang `workspace_commit_seq` của P-A22 và xóa nguồn tạm; ca kiểm không còn đường nào đọc `MAX(scope_heads.commit_seq)` hay `sqlite_sequence` làm mốc
+- [x] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
+- [x] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
+- [x] Lỗi hệ tệp và đích đồng bộ (ca 5–9, 11)
+- [x] Đầu phiên bù, hàng đợi một lượt, nhật ký riêng (ca 16–18)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
@@ -122,4 +122,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu + 1/1 mục Rust. Đọc duyệt vòng 3 và quyết định TL #194, bất biến P-A23, API trong Bàn giao P-A15/P-A21, bảng độ phủ và hợp đồng `vault_backup_list`.
+- **Đã xong** Xác thực khi liệt kê và hòa giải dùng ngân sách P-A23 riêng cho từng lần mở, đọc khối hoặc tra metadata. Chỉ tính byte và hash sau khi đọc thành công. Quyền đọc và quyền chốt, dọn dùng chung theo kho, phạm vi và đích đã phân giải. Chép gói ở ngoài quyền chốt. `open_package` giữ hợp đồng P-A15.
+- **Kiểm** Chạy `cargo test --offline --locked -p lilikan-core c20_package_open` và `cargo test --offline --locked -p lilikan-core c21_running_list` trên `527d899`. Ca 20 hết giờ sau hai lần mở. Ca 21 trả `io.unreadable` khi chỉ dấu lên 6 và thế hệ 1 bị dọn. Cả hai xanh sau sửa. Ca 14–15, hồi quy vòng 2 và bộ P-A15 đạt. Lõi Rust đạt 539 ca, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Ca 19 chờ người kiểm Windows. CI kiểm toàn workspace vì máy cục bộ thiếu `gio-2.0`. P-B24 nối chốt lưu, tạo bù và dấu Wiki.
+- **Tiêu hao** 6 phiên làm phiếu. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+Không có câu hỏi mới. Phạm vi vòng 4 theo quyết định TL trên #194 và #203.

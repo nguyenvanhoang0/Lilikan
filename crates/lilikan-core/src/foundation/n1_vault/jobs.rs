@@ -70,6 +70,20 @@ pub enum JobBatch {
     },
 }
 
+/// Ghi biên nhận của công việc ngoài giao dịch trong cùng lần chốt kết cục.
+pub(in crate::foundation) enum JobCompletion<'a> {
+    ProgressOnly,
+    Write(Box<CompletionWriter<'a>>),
+}
+
+type CompletionWriter<'a> = dyn FnOnce(&Transaction<'_>) -> Result<(), AppError> + 'a;
+
+impl From<()> for JobCompletion<'_> {
+    fn from((): ()) -> Self {
+        Self::ProgressOnly
+    }
+}
+
 impl Vault {
     /// Đưa yêu cầu vào hàng đợi. Cùng ID và metadata trả tiến độ cũ.
     /// Cùng ID với metadata khác trả `conflict.state`; lỗi SQLite trả `db.*`.
@@ -189,6 +203,7 @@ impl Vault {
             }
         }
     }
+
     /// Tìm việc theo kho đã có nhưng chưa xong để thử lại từ nguồn.
     pub(in crate::foundation) fn unfinished_vault_job(
         &self,
@@ -207,13 +222,13 @@ impl Vault {
         })
     }
 
-    /// Chạy lại từ 0 cho việc dựng dữ liệu dẫn xuất. Phần tính ở ngoài hàng ghi.
-    /// Hàm báo tiến độ nhận số mục đã commit vào tệp dựng, ghi bằng giao dịch ngắn.
-    /// Lỗi giữ mã của ca dùng, `op.cancelled` kết thúc lần thử ở trạng thái hủy.
-    pub(in crate::foundation) fn run_job_with_progress(
+    /// Chạy việc từ đầu ngoài giao dịch của hàng ghi, như dựng chỉ mục hoặc sao lưu.
+    /// Mỗi dấu tiến độ và biên nhận cùng kết cục dùng giao dịch ngắn riêng.
+    /// Trả mã của ca dùng khi lỗi, và giữ biên nhận của việc đã xong.
+    pub(in crate::foundation) fn run_job_with_progress<'a, T: Into<JobCompletion<'a>>>(
         &self,
         job_id: Uuid,
-        work: impl FnOnce(&mut dyn FnMut(i64) -> Result<(), AppError>) -> Result<(), AppError>,
+        work: impl FnOnce(&mut dyn FnMut(i64) -> Result<(), AppError>) -> Result<T, AppError>,
     ) -> Result<JobStatus, AppError> {
         let _claim = self.claim_job(job_id)?;
         let (status, attempt_id) = self.begin_job_attempt(job_id, true)?;
@@ -228,24 +243,42 @@ impl Vault {
                 )?;
                 Ok(())
             })
+        })
+        .and_then(|completion| {
+            self.write(DbFile::Workspace, |tx| {
+                if let JobCompletion::Write(commit) = completion.into() {
+                    commit(tx)?;
+                }
+                finish_attempt(
+                    tx,
+                    job_id,
+                    attempt_id,
+                    JobPhase::Done,
+                    None,
+                    self.utc_now_ms()?,
+                )?;
+                read_status(tx, job_id)
+            })
         });
-        let phase = match &result {
-            Ok(()) => JobPhase::Done,
-            Err(error) if error.code == "op.cancelled" => JobPhase::Cancelled,
-            Err(_) => JobPhase::Failed,
-        };
-        let status = self.write(DbFile::Workspace, |tx| {
-            finish_attempt(
-                tx,
-                job_id,
-                attempt_id,
-                phase,
-                result.as_ref().err().map(|error| error.code.as_str()),
-                self.utc_now_ms()?,
-            )?;
-            read_status(tx, job_id)
-        })?;
-        result.map(|()| status)
+        if let Err(error) = &result {
+            let phase = if error.code == "op.cancelled" {
+                JobPhase::Cancelled
+            } else {
+                JobPhase::Failed
+            };
+            // Lỗi kết cục thứ hai không che lỗi ghi dữ liệu hoặc I/O ban đầu.
+            let _ = self.write(DbFile::Workspace, |tx| {
+                finish_attempt(
+                    tx,
+                    job_id,
+                    attempt_id,
+                    phase,
+                    Some(&error.code),
+                    self.utc_now_ms()?,
+                )
+            });
+        }
+        result
     }
 
     fn begin_job_attempt(
