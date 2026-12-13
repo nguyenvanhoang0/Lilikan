@@ -1,4 +1,6 @@
-use rusqlite::{Connection, params};
+use std::fs;
+
+use rusqlite::{Connection, params, types::Value};
 use uuid::Uuid;
 
 use crate::modules::m02_wiki::{
@@ -13,7 +15,7 @@ use super::{HANH, SAMPLE, STORY, TestDirectory, set_wiki_level};
 use crate::{
     common::id::StoryId,
     foundation::{
-        n1_vault::storage::{DbFile, Vault},
+        n1_vault::storage::{DbFile, Vault, open_with_workspace_migrations_through},
         n6_framework::configuration::{ModuleLevel, ScopeTarget},
     },
 };
@@ -64,24 +66,13 @@ fn attributes(conn: &Connection) -> Vec<AttributeRow> {
         .unwrap()
 }
 
+fn open_wiki_0001(directory: &TestDirectory) -> Result<Vault, crate::common::error::AppError> {
+    open_with_workspace_migrations_through(&directory.0, "m02_wiki", 1)
+}
+
 fn prepare_0001(directory: &TestDirectory) -> Vec<AttributeRow> {
-    drop(directory.open());
+    drop(open_wiki_0001(directory).unwrap());
     let conn = directory.workspace();
-    if wiki_sequence(&conn) == 2 {
-        // Khôi phục lược đồ 0001 trong kho mẫu rỗng để chạy đường nâng cấp thật.
-        conn.execute_batch(
-            "BEGIN;
-             DROP TABLE wiki_attribute_refs;
-             DROP TABLE wiki_attribute_options;
-             DROP TABLE wiki_attribute_defs;
-             ALTER TABLE wiki_sections DROP COLUMN hidden;
-             ALTER TABLE wiki_sections DROP COLUMN parent_section_code;
-             ALTER TABLE wiki_sections DROP COLUMN name;
-             DELETE FROM schema_migrations WHERE owner = 'm02_wiki' AND seq = 2;
-             COMMIT;",
-        )
-        .unwrap();
-    }
     assert_eq!(wiki_sequence(&conn), 1);
     conn.execute_batch(SAMPLE).unwrap();
     // Mẫu toàn kho có khả năng N4 mà bản v0 chưa ghi được. Ca này cần kho Wiki ghi được.
@@ -181,6 +172,59 @@ fn fresh_schema_matches_upgraded_schema() {
             .unwrap()
     };
     assert_eq!(open(&fresh), open(&upgraded));
+}
+
+fn migration_ledger(conn: &Connection) -> Vec<Vec<Value>> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT owner, seq, name, checksum, app_version, applied_utc_ms
+         FROM schema_migrations ORDER BY owner, seq",
+        )
+        .unwrap();
+    stmt.query_map([], |row| {
+        (0..row.as_ref().column_count())
+            .map(|index| row.get(index))
+            .collect()
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+#[test]
+fn upgraded_workspace_refuses_m2_0001_opener_without_writing() {
+    // Nghiệm thu P-M02 ca 17: mở N1 với catalog 0001 sau khi 0002 đã chạy thật.
+    let directory = TestDirectory::new();
+    let legacy_attributes = prepare_0001(&directory);
+    drop(directory.open());
+
+    let snapshot = |conn: &Connection| (schema(conn), migration_ledger(conn), attributes(conn));
+    let before = {
+        let conn = directory.workspace();
+        let busy: i64 = conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(busy, 0);
+        assert_eq!(wiki_sequence(&conn), 2);
+        assert_eq!(attributes(&conn), legacy_attributes);
+        snapshot(&conn)
+    };
+    let path = directory.0.join("workspace.sqlite3");
+    let bytes = fs::read(&path).unwrap();
+
+    let error = open_wiki_0001(&directory)
+        .err()
+        .expect("M2 0001 opener accepted a 0002 workspace");
+    assert_eq!(error.code, "vault.format_newer");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("workspace.sqlite3: unknown migration m02_wiki/2")
+    );
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+    assert_eq!(snapshot(&directory.workspace()), before);
+
+    drop(directory.open());
+    assert_eq!(snapshot(&directory.workspace()), before);
 }
 
 #[test]

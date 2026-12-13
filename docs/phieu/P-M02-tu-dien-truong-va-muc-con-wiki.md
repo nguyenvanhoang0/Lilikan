@@ -107,7 +107,7 @@ Migration `m02_wiki/0002`: tạo `wiki_attribute_defs`, `wiki_attribute_options`
 
 ## Nghiệm thu
 
-- [ ] 19 ca có bộ thử, đỏ trước khi sửa (ca 17 chờ phép thử tự động cặp `0001` và kho `0002` thật)
+- [x] 19 ca có bộ thử, đỏ trước khi sửa (ca hồi quy ghi trong bộ thử)
 - [x] Các lệnh kiểm ở `AGENTS.md` và `kiem_tra.py` đạt
 - Điều kiện chuyển PR sang duyệt là CI 5/5, xem [kết quả CI trên PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
 - [x] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
@@ -118,12 +118,12 @@ Gộp hồ sơ và xóa vĩnh viễn đích `ref` (P-M12); hợp đồng đọc 
 
 ## Bàn giao
 
-- **Đã đọc 6/6 mục bước + 5/5 mục phiếu**. Đọc thêm quyết định và diff #199, các đoạn giải cấu hình N6, giao dịch N1 và DDL `scope_shared_refs` để đối chiếu phạm vi ghi, phép thử bản cũ và phạm vi sở hữu.
-- **Đã xong** · Migration `0002` thêm `wiki_attribute_defs.ref_kind`, `wiki_attribute_options.option_id`, `wiki_attribute_refs.(target_id, target_kind)` và `wiki_sections.{name,parent_section_code,hidden}`. `create_definition`, `set_attribute`, `create_subsection` và các ca ghi của tác giả kiểm `wiki.prof` hiệu lực trong giao dịch. Ngoại lệ #199 ở N6 chỉ xuất hàm đọc qua kết nối bên gọi. `initialize_scope` giữ đường nạp riêng. Đọc theo phạm vi sở hữu hồ sơ, giữ nguyên chuỗi `date`, và kiểm mã kiểu hai chiều với danh mục.
-- **Kiểm** · `cargo test -q -p lilikan-core wiki_off_rejects_subsection_creation_and_reference_replacement` đỏ trước sửa vì cả hai lượt ghi thành công khi Wiki tắt. Sau sửa, 24 ca M2 đạt, Rust 597 đạt và 3 bỏ qua theo cấu hình. DDL, hợp đồng, mọi bộ kiểm `tools/check_*.py` và ba lệnh pnpm đạt. Bản ghép cục bộ với #175 có 25 ca M2 đạt. Ca 17 đỏ khi dùng bản mở hiện hành và xanh khi mở N1 với danh mục `0001`. Xem [CI của PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
-- **Còn mở** · B2 ca 17 và duyệt mã. Phiếu nối gọi `initialize_scope` khi mở kho và khi tạo Truyện. `wiki.v1` dùng ID tùy chọn và nhãn hiện hành. Chiếu Wiki tra ID kể cả mục ẩn. M7 dùng đích có kiểu. P-M12 xử lý vòng đời đích.
-- **Tiêu hao** · 5 phiên. Thiếu số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu**. Đọc thêm quyết định #199, Phạm vi sửa và phần đã chốt 13/12 sau rebase, cùng các đoạn N6, N1 và DDL `scope_shared_refs` để đối chiếu giao dịch ghi, phép thử bản cũ và phạm vi sở hữu.
+- **Đã xong** · Migration `0002` thêm `wiki_attribute_defs.ref_kind`, `wiki_attribute_options.option_id`, `wiki_attribute_refs.(target_id, target_kind)` và `wiki_sections.{name,parent_section_code,hidden}`. `create_definition`, `set_attribute`, `create_subsection` và các ca ghi của tác giả kiểm `wiki.prof` hiệu lực trong giao dịch. `initialize_scope` giữ đường nạp riêng. Đọc theo phạm vi sở hữu hồ sơ, giữ nguyên chuỗi `date`, và kiểm mã kiểu hai chiều với danh mục. Ca 17 dùng hàm mở thử N1 của P-M03 (#175).
+- **Kiểm** · `cargo test -q -p lilikan-core wiki_off_rejects_subsection_creation_and_reference_replacement` đỏ trước sửa vì cả hai lượt ghi thành công khi Wiki tắt. Ca 17 đỏ ở đối chứng dùng bản mở hiện hành và xanh khi mở N1 với danh mục `0001`. Kho đã chạy `0002` trả `vault.format_newer` ở đúng `m02_wiki/2`, giữ byte Workspace, lược đồ, sổ và dữ liệu. Nhóm M2 đạt 25/25 trên nhánh đã rebase. Rust 691 đạt, 3 bỏ qua theo cấu hình. DDL, hợp đồng, bộ tệp, các bộ kiểm `tools/` và ba lệnh pnpm đạt. Xem [CI của PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
+- **Còn mở** · Duyệt mã vòng 2. Phiếu nối gọi `initialize_scope` khi mở kho và khi tạo Truyện. `wiki.v1` dùng ID tùy chọn và nhãn hiện hành. Chiếu Wiki tra ID kể cả mục ẩn. M7 dùng đích có kiểu. P-M12 xử lý vòng đời đích.
+- **Tiêu hao** · 6 phiên. Thiếu số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Bản sửa tự động cho ca 17 chờ #175 đưa hàm mở N1 theo danh mục `0001` vào `main`. Ca đã kiểm đúng lỗi `vault.format_newer` ở `m02_wiki/2` và so byte Workspace, sổ, dữ liệu trên bản ghép cục bộ.
+- —
