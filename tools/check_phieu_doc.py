@@ -280,6 +280,9 @@ GATE_REMOTE = {
     "sua-loi": ["Lỗi tái hiện được bằng các bước đã mô tả (không tái hiện được thì DỪNG, ghi lại đã thử gì)"],
     "dong-phieu": ["PR đã gộp: gh pr view {pr} --json state (khác MERGED thì DỪNG)"],
 }
+# Chế độ khung tạm (phien-code.md §1, quyết định 11/12, mở rộng cho mọi phiếu UI/UX ngày 13/12).
+# Đặt False khi chủ dự án báo hết hiệu lực: khi đó phiếu UI/UX chỉ tài khoản Claude mở được canvas nhận.
+KHUNG_TAM = True
 UI_PATHS = ("app/src/app/", "app/src/lib/ui/", "app/src/lib/features/", "app/src/lib/editor/")
 
 
@@ -420,6 +423,9 @@ def gate(step: str, code: str, pr: str) -> int:
             if "**Khung tạm.**" in text:
                 # Chế độ khung tạm (phien-code.md §1, quyết định 11/12): tài khoản nào cũng nhận.
                 notes.append("phiếu UI/UX có dòng Khung tạm (phien-code.md §1): tài khoản nào cũng nhận; dựng từ bản sao docs/thiet-ke, nghiệm thu bằng ca đo hình học, ghi phần hình vào nợ hình; dựng cấu trúc giống bản sao thiết kế nhất có thể, ghi chỗ lệch vào Bàn giao")
+            elif KHUNG_TAM:
+                # Không dòng Khung tạm vẫn nhận được khi chế độ khung tạm đang hiệu lực (sửa 13/12).
+                notes.append("phiếu UI/UX, chế độ khung tạm đang hiệu lực (phien-code.md §1): tài khoản nào cũng nhận, KHÔNG dừng vì không mở được canvas; dựng từ bản sao docs/thiet-ke/bang/*.dc.html theo các bảng phiếu nêu, ghi phần hình vào nợ hình, ghi chỗ lệch vào Bàn giao; không xác định được bảng nào thì dừng phần hình và hỏi TL")
             else:
                 notes.append("phiếu UI/UX: chỉ nhận nếu bạn là tài khoản Claude mở được canvas gốc (phien-code.md §1); không mở được thì DỪNG")
         if "Cơ chế" in marks:

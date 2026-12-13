@@ -56,6 +56,8 @@
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
 
+  type VaultLanding = "startup" | "library";
+
   interface Props {
     commands: WritingCommands;
     // `location.hash` lúc mở app; sau đó tuyến đổi theo sự kiện hashchange.
@@ -112,7 +114,10 @@
   // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
   let routeVersion = $state(0);
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
-  let lastRequest = $state.raw<VaultOpenReq | null>(null);
+  let lastOpen = $state.raw<{
+    request: VaultOpenReq;
+    landing: VaultLanding;
+  } | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
@@ -305,8 +310,12 @@
     }
   }
 
-  async function openVault(req: VaultOpenReq, action: symbol) {
-    lastRequest = req;
+  async function openVault(
+    req: VaultOpenReq,
+    action: symbol,
+    landing: VaultLanding,
+  ) {
+    lastOpen = { request: req, landing };
     phase = "opening";
     startError = null;
     vaultTargets = null;
@@ -341,18 +350,34 @@
       }
       return;
     }
-    await continueStartup();
+    if (landing === "library") {
+      await incidentRead;
+      show({ page: "library" });
+      replaceRoute(route);
+      phase = "ready";
+    } else {
+      await continueStartup();
+    }
   }
 
-  function start(req: VaultOpenReq = { op_id: newOpId(), vault_folder: null }) {
-    return runVaultAction((action) => openVault(req, action));
+  function start(
+    req: VaultOpenReq = { op_id: newOpId(), vault_folder: null },
+    landing: VaultLanding = "startup",
+  ) {
+    return runVaultAction((action) => openVault(req, action, landing));
   }
 
   function chooseVaultFolder() {
     return runVaultAction(async (action) => {
+      // P-B36: chọn kho khác từ 4c vào Thư viện của kho được chọn.
+      const landing = phase === "missing" ? "library" : "startup";
       const folder = await pickVaultFolder();
       if (activeVaultAction !== action || folder === null) return;
-      await openVault({ op_id: newOpId(), vault_folder: folder }, action);
+      await openVault(
+        { op_id: newOpId(), vault_folder: folder },
+        action,
+        landing,
+      );
     });
   }
 
@@ -361,14 +386,17 @@
   }
 
   const retryFolder = $derived(
-    lastRequest?.vault_folder ??
+    lastOpen?.request.vault_folder ??
       vaultTargets?.last_attempt?.vault_folder ??
       null,
   );
 
   function retryLocked() {
-    if (lastRequest && retryFolder !== null) {
-      void start({ op_id: lastRequest.op_id, vault_folder: retryFolder });
+    if (lastOpen && retryFolder !== null) {
+      void start(
+        { op_id: lastOpen.request.op_id, vault_folder: retryFolder },
+        lastOpen.landing,
+      );
     }
   }
 
@@ -457,7 +485,7 @@
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
-          onclick={() => void start(lastRequest ?? undefined)}
+          onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
         />
       </div>
     </main>

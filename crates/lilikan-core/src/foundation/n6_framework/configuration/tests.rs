@@ -80,12 +80,14 @@ fn snapshot(vault: &Vault) -> (Rows, BTreeMap<String, Rows>) {
                     _ => None,
                 })
                 .filter(|table| {
+                    // N1 ghi mốc cùng giao dịch với dữ liệu cấu hình.
                     !matches!(
                         table.as_str(),
                         "module_preferences"
                             | "feature_overrides"
                             | "core_events"
                             | "sqlite_sequence"
+                            | "workspace_marks"
                     )
                 })
                 .map(|table| {

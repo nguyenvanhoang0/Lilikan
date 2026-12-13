@@ -123,7 +123,7 @@ Quyết định 08/12, sau tổng kết đợt đầu: 12 lần Dừng vá và 1
 
 ## Phiếu UI/UX
 
-Phiếu UI/UX chỉ tài khoản Claude mở được canvas gốc nhận ([phien-code.md](phien-code.md) §1). Để Claude không thành chỗ nghẽn: phần logic, adapter, trạng thái và bộ thử không cần nhìn canvas tách thành phiếu riêng không có dấu UI/UX (tài khoản nào cũng nhận); phiếu UI/UX chỉ giữ phần hiển thị và tương tác. Duyệt phần hình bằng ảnh chụp đặt cạnh bảng canvas, không đọc lại toàn bộ diff logic.
+Phiếu UI/UX do tài khoản Claude mở được canvas gốc nhận; khi đang ở chế độ khung tạm thì tài khoản nào cũng nhận ([phien-code.md](phien-code.md) §1). Để Claude không thành chỗ nghẽn: phần logic, adapter, trạng thái và bộ thử không cần nhìn canvas tách thành phiếu riêng không có dấu UI/UX (tài khoản nào cũng nhận); phiếu UI/UX chỉ giữ phần hiển thị và tương tác. Duyệt phần hình bằng ảnh chụp đặt cạnh bảng canvas, không đọc lại toàn bộ diff logic.
 
 Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 

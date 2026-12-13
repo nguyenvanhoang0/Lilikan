@@ -50,6 +50,18 @@
     }
   }
 
+  function chooseFromMissing() {
+    const trigger = primary.querySelector("button");
+    return runDesktop(async () => {
+      try {
+        await choose();
+      } finally {
+        // Hủy hộp chọn giữ màn cũ. Màn mới tự nhận focus khi dựng.
+        if (trigger?.isConnected) trigger.focus();
+      }
+    });
+  }
+
   onMount(() => {
     const target =
       primary.querySelector<HTMLButtonElement>("button:not(:disabled)") ??
@@ -118,6 +130,8 @@
         {busy}
         onclick={() => void runDesktop(choose)}
       />
+    {:else if !workspaceOpened}
+      <Button label={t("shell.vault.close_missing")} disabled />
     {/if}
     <span bind:this={primary}>
       {#if screen === "closed"}
@@ -135,13 +149,19 @@
           {busy}
           onclick={retry}
         />
-      {:else}
+      {:else if workspaceOpened}
         <Button
           variant="primary"
           label={t("shell.vault.close_missing")}
-          disabled={!workspaceOpened}
           {busy}
           onclick={continueWriting}
+        />
+      {:else}
+        <Button
+          variant="primary"
+          label={t("shell.vault.choose_other")}
+          {busy}
+          onclick={() => void chooseFromMissing()}
         />
       {/if}
     </span>
