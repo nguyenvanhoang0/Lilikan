@@ -10,7 +10,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 1.2. Mục Wiki | 40–70 | 591 |
-| 2 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 6. Quyết định của tác giả ghi nhận 26–30/11 | 373–394 | 773 |
+| 2 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 6. Quyết định của tác giả ghi nhận 26–30/11 | 373–394 | 832 |
 | 3 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | 3.1. Ba cách nối | 43–54 | 173 |
 | 4 | `docs/phat-trien/Lilikan-Phan-tich-Wiki-linh-hoat-va-goi-2026-12-10.md` | 4. Mục và trường: cứng hay linh hoạt | 70–87 | 304 |
 | 5 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | toàn tệp | 1–216 | 1.226 |
@@ -79,6 +79,13 @@ Wiki lưu **định nghĩa trường** trong cơ sở dữ liệu thay vì trong
 ## Hợp đồng
 
 Không đổi hợp đồng đọc `wiki.v1` (phiếu riêng thêm đọc chi tiết, tùy chọn). Mã mới đã có ở `danh_muc_ma.toml`: `[m02.attribute] value_kind`, `[review_item] wiki_ref_purged` (TL thêm 12/12). Không thêm mã lỗi: dùng mã có sẵn ở `loi.toml`; cần mã mới thì dừng ở kế hoạch và ghi **Cần chốt**.
+
+## Đã chốt (13/12, TL sau duyệt vòng 1 #174)
+
+- **Từ điển.** Tra theo khóa của phạm vi sở hữu hồ sơ. Ví dụ: Thư viện có `role` kiểu tùy chọn, Truyện A có `role` kiểu chữ. Hồ sơ Dùng chung của Thư viện đọc tùy chọn qua cả A và B. Hồ sơ riêng của A dùng chữ, hồ sơ riêng của B thiếu định nghĩa thì từ chối đặt giá trị. Kế thừa hoặc sao chép định nghĩa giữa phạm vi là việc riêng.
+- **Ngày.** `date` là chuỗi JSON giữ nguyên chữ tác giả trong Wiki v0, ví dụ «mồng 3 Trăng Lá, năm 12». Hai lần đọc/ghi giữ cùng chuỗi. M2 v0 dùng để lưu và hiển thị. Giải ngày, so ngày giữa các lịch, tính tuổi và sinh sự kiện lặp thuộc phần Lịch. Giữ cùng quy tắc đổi kiểu ở §6 của đặc tả 30/11: chỉ khi trường có 0 giá trị.
+- **Tắt Wiki.** Tại ca dùng ghi của tác giả, kiểm khả dụng hiệu lực N6 theo phạm vi chỉnh sửa trong cùng giao dịch ghi. Khi Off, tạo mục con hoặc đổi đích tham chiếu trả `module.off`. Ví dụ: trước tắt có 2 mục và 1 đích → thử tạo và thêm đích khi tắt → bật lại vẫn 2 và 1. Đường khởi tạo và nạp phục hồi P-M13 giữ vai trò dữ liệu riêng. Cho phép xuất hẹp hàm đọc khả dụng hiện có qua `n6_framework/configuration/` nhận kết nối của bên gọi. Quyết định mức hiệu lực vẫn do N6.
+- **Ca 17.** Dùng Workspace đã chạy migration M2 `0002` thật. Chạy biên mở N1 với danh mục của bản chỉ biết M2 `0001`, kiểm lỗi `vault.format_newer` chỉ đúng `m02_wiki/2` và đối chiếu byte Workspace, sổ và dữ liệu. Dùng cùng hạ tầng thử ghi ở P-M03.
 
 ## Dữ liệu
 
