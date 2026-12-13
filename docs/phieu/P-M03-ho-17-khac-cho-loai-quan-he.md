@@ -1,6 +1,6 @@
 # P-M03 · Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N8) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (chủ dự án chốt 12/12); **Mở khóa** phiếu khung M03 và mọi phiếu có loại quan hệ tự đặt
 
 ## Mục lục đọc
@@ -80,14 +80,14 @@ Migration `m03_rel/0002` đổi cột `family_no` của `rel_types`. Phục hồ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 11 ô; nếu đổi cột không chạy trên SQLite thật của bản dựng thì dừng và hỏi)
-- [ ] Migration `0002` và ca 1 đến 4, 8 đến 10
-- [ ] Kiểm họ khi tạo loại: ca 5 đến 7
-- [ ] Ghi Bàn giao (nêu phiên bản SQLite đã kiểm và hai hệ quả của đổi cột)
+- [x] Kế hoạch (phiếu Cơ chế N8: ca đỏ cho 11 ô; nếu đổi cột không chạy trên SQLite thật của bản dựng thì dừng và hỏi)
+- [x] Migration `0002` và ca 1 đến 4, 8 đến 10
+- [x] Kiểm họ khi tạo loại: ca 5 đến 7 và 11
+- [x] Ghi Bàn giao (nêu phiên bản SQLite đã kiểm và hai hệ quả của đổi cột)
 
 ## Nghiệm thu
 
-- [ ] 11 ca có bộ thử, đỏ trước khi sửa
+- [x] 11 ca có bộ thử, đỏ trước khi sửa (ca 8 là hồi quy, xanh trên mã cũ)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
 
 ## Không làm
@@ -96,4 +96,12 @@ Bảng danh mục họ; suy luận trên họ 17; giao diện tạo loại; gói
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước sửa góp ý và 4/4 mục phiếu. Đọc thêm báo cáo vòng 2, quyết định mới nhất trên #175 và mục Đã chốt 13/12 trong phiếu trên `main` để đối chiếu ngoại lệ phạm vi.
+- **Đã xong** `0002` đổi cột trong giao dịch N1 với khóa ngoại bật. `family_no` nằm cuối bảng và các truy vấn nêu tên cột. DDL giữ `DEFAULT 1` và ca dùng yêu cầu truyền họ theo danh mục. Ca 8 tạo và mở kho `0001`, nâng qua `0002` thật rồi mở lại với danh mục SQL giới hạn theo chủ `m03_rel`. Sau khi rebase lên `main` `6c0f500`, phần sửa trong hai tệp N1 chỉ gồm điểm cấp danh mục biên dịch khi thử và dòng xuất hàm cho M02 dùng lại. [Ngoại lệ đã gộp ở #199](https://github.com/nguyenvanhoang0/Lilikan/pull/199)
+- **Kiểm** Ca `upgraded_workspace_refuses_m3_0001_opener_without_writing` chạy lại sau rebase với SQLite nhúng 3.51.3. Ca kiểm `vault.format_newer` cho đúng `m03_rel/2` và giữ byte tệp đã checkpoint, lược đồ, sổ, dữ liệu. Nhóm M03 đạt 12/12, gồm hồi quy `future.sql` riêng. `quick_check.py` đạt 7/7, gồm bộ Rust, kiểm SQLite và mọi `tools/check_*.py`. Kiểm hợp đồng và ba lệnh `pnpm` đạt.
+- **Còn mở** Xác nhận lại mục phạm vi trong báo cáo duyệt vòng 2. Kết quả CI hiển thị trên [PR #175](https://github.com/nguyenvanhoang0/Lilikan/pull/175/checks).
+- **Tiêu hao** 7 phiên, gồm một lượt dừng ở Bước 0. Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+Không có.
