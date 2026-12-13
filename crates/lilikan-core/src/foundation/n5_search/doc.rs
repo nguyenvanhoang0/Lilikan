@@ -139,31 +139,46 @@ impl SearchProjector for DocProjector {
 }
 
 fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {
-    if let Some(text) = node.get("text").and_then(Value::as_str) {
-        segments.push(SearchSegment {
-            key: path.into(),
-            text: text.into(),
-        });
-        return;
-    }
-    let Some(children) = node.get("content").and_then(Value::as_array) else {
-        return;
-    };
-    let mut text = String::new();
-    for (i, child) in children.iter().enumerate() {
-        if let Some(inline) = child.get("text").and_then(Value::as_str) {
-            text.push_str(inline);
-        } else {
-            if !text.is_empty() {
-                text.push('\n');
+    if node.get("text").and_then(Value::as_str).is_none()
+        && let Some(children) = node.get("content").and_then(Value::as_array)
+    {
+        for (index, child) in children.iter().enumerate() {
+            if child.get("text").and_then(Value::as_str).is_none() {
+                visit_segments(child, &format!("{path}/content/{index}"), segments);
             }
-            visit_segments(child, &format!("{path}/content/{i}"), segments);
         }
     }
-    if !text.is_empty() {
+    if let Some(text) = segment_text(node) {
         segments.push(SearchSegment {
             key: path.into(),
             text,
         });
     }
+}
+
+/// Đọc đoạn bằng con trỏ JSON từ blob nguồn. Blob hỏng dùng lỗi của N4.
+pub(super) fn read_segment(
+    source: &Connection,
+    content_key: &str,
+    segment_key: &str,
+) -> Result<Option<String>, AppError> {
+    let content = read_content(source, content_key)?;
+    Ok(content.pointer(segment_key).and_then(segment_text))
+}
+
+// Cả hai đường dùng cùng cách ghép nút để khóa v1 và đoạn gốc cùng biên đoạn.
+fn segment_text(node: &Value) -> Option<String> {
+    if let Some(text) = node.get("text").and_then(Value::as_str) {
+        return Some(text.into());
+    }
+    let children = node.get("content").and_then(Value::as_array)?;
+    let mut text = String::new();
+    for child in children {
+        if let Some(inline) = child.get("text").and_then(Value::as_str) {
+            text.push_str(inline);
+        } else if !text.is_empty() {
+            text.push('\n');
+        }
+    }
+    (!text.is_empty()).then_some(text)
 }

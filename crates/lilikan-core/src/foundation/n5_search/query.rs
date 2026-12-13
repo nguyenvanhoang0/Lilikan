@@ -1,6 +1,6 @@
 //! Ca dùng đọc chỉ mục và đối chiếu phạm vi hiện tại của kết quả.
 
-use std::num::NonZeroU32;
+use std::{num::NonZeroU32, ops::Range};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
@@ -14,8 +14,12 @@ use crate::foundation::{
     n6_framework::configuration::{CfgScopeGetReq, ModuleLevel, ScopeTarget, cfg_scope_get},
 };
 
-use super::analyzer::{fold_accents, has_accents, keep_accents};
-use super::index::{DOC_PART, consumer_state, event_head, read_index_meta, vault_id};
+use super::{
+    analyzer::{fold_accents, has_accents, keep_accents},
+    doc::read_segment,
+    index::{DOC_PART, consumer_state, event_head, read_index_meta, vault_id},
+    positions::match_range,
+};
 
 /// Phạm vi của lần tìm cơ bản trong một ngữ cảnh.
 #[derive(Clone, Copy)]
@@ -54,6 +58,8 @@ pub struct SearchHit {
     /// Với Doc, con trỏ JSON tới đoạn trong revision, rỗng khi khớp tiêu đề.
     pub segment_key: String,
     pub excerpt: String,
+    /// Với Doc, vùng khớp đầu tiên [đầu, cuối) theo UTF-16 trong đoạn hoặc tiêu đề gốc.
+    pub match_utf16: Option<Range<usize>>,
     pub title: Option<String>,
     pub volume_title: Option<String>,
     pub chapter_title: Option<String>,
@@ -107,10 +113,11 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
     let phrase = |column, term: &str| format!("{column}: \"{}\"", term.replace('"', "\"\""));
     let folded = fold_accents(query);
     let original = phrase("body", &keep_accents(query));
-    let pattern = if has_accents(query) {
-        original.clone()
-    } else {
+    let match_folded = !has_accents(query);
+    let pattern = if match_folded {
         phrase("body_folded", &folded)
+    } else {
+        original.clone()
     };
     let context = req.scope.context();
     vault.read(DbFile::Workspace, |workspace| {
@@ -127,7 +134,8 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
             // Khi tìm không dấu, MATCH trên cột gốc dùng để ưu tiên trước điểm FTS.
             let mut postings = index.prepare(
                 "SELECT s.source_part, s.source_kind, s.source_id, s.source_revision_id,
-                        s.segment_key, p.body
+                        s.segment_key, p.rowid,
+                        CASE WHEN s.source_part = ?4 AND ?7 THEN p.body_folded ELSE p.body END
                  FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
                  WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.generation = ?3
                  ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5) DESC,
@@ -142,8 +150,13 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                 meta.generation,
                 DOC_PART,
                 folded,
-                original
+                original,
+                match_folded
             ])?;
+            let mut highlight = index.prepare(
+                "SELECT highlight(search_postings, ?3, ?4, ?4) FROM search_postings
+                 WHERE search_postings MATCH ?1 AND rowid = ?2",
+            )?;
             let mut hits = Vec::new();
             while let Some(row) = rows.next()? {
                 let part: String = row.get(0)?;
@@ -164,13 +177,32 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                     context_id: context,
                     revision_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
                     segment_key: row.get(4)?,
-                    excerpt: row.get(5)?,
+                    excerpt: String::new(),
+                    match_utf16: None,
                     title: None,
                     volume_title: None,
                     chapter_title: None,
                 };
-                if hit.source_part == DOC_PART && !resolve_doc(workspace, req.scope, &mut hit)? {
-                    continue;
+                let key: String = row.get(6)?;
+                if hit.source_part == DOC_PART {
+                    let Some(excerpt) = resolve_doc(workspace, req.scope, &mut hit)? else {
+                        continue;
+                    };
+                    let Some(range) = match_range(
+                        &mut highlight,
+                        &pattern,
+                        row.get(5)?,
+                        &key,
+                        &excerpt,
+                        match_folded,
+                    )?
+                    else {
+                        continue;
+                    };
+                    hit.excerpt = excerpt;
+                    hit.match_utf16 = Some(range);
+                } else {
+                    hit.excerpt = key;
                 }
                 hits.push(hit);
                 if hits.len() == req.limit.get() as usize {
@@ -208,7 +240,7 @@ fn resolve_doc(
     conn: &Connection,
     scope: SearchScope,
     hit: &mut SearchHit,
-) -> Result<bool, AppError> {
+) -> Result<Option<String>, AppError> {
     let volume = match scope {
         SearchScope::Volume(_, id) => Some(id.to_bytes()),
         _ => None,
@@ -216,14 +248,15 @@ fn resolve_doc(
     if let SearchScope::Doc(_, doc) = scope
         && doc != DocId(hit.source_id)
     {
-        return Ok(false);
+        return Ok(None);
     }
     // Workspace có thể đã đổi bản chính khi Index còn giữ đoạn của revision cũ.
     let result = conn.query_row(
-        "SELECT d.title, v.title, ch.title
+        "SELECT d.title, v.title, ch.title, r.content_key
          FROM docs d JOIN doc_heads h USING (doc_id)
          JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
                                    (h.context_id, h.doc_id, h.main_version_id)
+         JOIN doc_revisions r ON (r.doc_id, r.revision_id) = (t.doc_id, t.revision_id)
          JOIN objects o ON o.object_id = d.doc_id
          LEFT JOIN doc_placements p ON (p.context_id, p.doc_id) = (h.context_id, h.doc_id)
          LEFT JOIN chapter_docs cd ON (cd.context_id, cd.doc_id) = (h.context_id, h.doc_id)
@@ -239,13 +272,18 @@ fn resolve_doc(
             volume,
             hit.revision_id.as_ref().map(Uuid::as_bytes)
         ],
-        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        |row| Ok((row.get::<_, String>(0)?, row.get(1)?, row.get(2)?, row.get::<_, String>(3)?)),
     ).optional()?;
-    if let Some((title, volume, chapter)) = result {
-        hit.title = Some(title);
-        hit.volume_title = volume;
-        hit.chapter_title = chapter;
-        return Ok(true);
-    }
-    Ok(false)
+    let Some((title, volume, chapter, content_key)) = result else {
+        return Ok(None);
+    };
+    let excerpt = if hit.segment_key.is_empty() {
+        Some(title.clone())
+    } else {
+        read_segment(conn, &content_key, &hit.segment_key)?
+    };
+    hit.title = Some(title);
+    hit.volume_title = volume;
+    hit.chapter_title = chapter;
+    Ok(excerpt)
 }
