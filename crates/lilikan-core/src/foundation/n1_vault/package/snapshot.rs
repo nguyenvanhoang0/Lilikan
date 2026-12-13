@@ -59,6 +59,11 @@ impl Snapshot {
     }
 }
 
+// Đọc mốc bền của Workspace trong cùng giao dịch chụp theo P-A22.
+// Có lượt lưu sửa nội dung mà không phát core_events.
+// Bộ chụp ghi mốc quan sát được vào manifest của chính gói này.
+// Khi mở lại, lượt tạo bù so mốc đó với Workspace để xác định
+// có thay đổi nào chưa được sao lưu kể từ lần chụp hay không.
 fn read_workspace_mark(tx: &Transaction<'_>) -> Result<i64, AppError> {
     workspace_commit_seq(tx)
 }

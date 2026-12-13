@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -15,7 +15,8 @@ use uuid::Uuid;
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::{
     package::{
-        BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo, open_package,
+        BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo,
+        verify_backup_package,
     },
     storage::{DbFile, Vault},
 };
@@ -148,44 +149,108 @@ pub(super) fn read_generations(
     io: StagingIo<'_>,
     cleanup: bool,
 ) -> Result<Inventory, AppError> {
+    scan(root, source, codecs, io, Scan::Recover { cleanup })
+}
+
+// Đọc cùng chỉ dấu đã quan sát và chỉ nhận hàng độ phủ khớp gói đã xác thực.
+pub(super) fn read_committed(
+    vault: &Vault,
+    root: &Path,
+    source: Source,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+) -> Result<BackupStatus, AppError> {
+    let empty = || Inventory::default().status(source, BackupState::Running);
+    let root_exists = io.run(|| match root.symlink_metadata() {
+        Ok(metadata) => Ok(metadata.is_dir()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    })?;
+    if !root_exists {
+        return Ok(empty());
+    }
+    let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
+        return Ok(empty());
+    };
+    let mut inventory = scan(root, source, codecs, io, Scan::CommittedThrough(current))?;
+    if !inventory
+        .verified
+        .iter()
+        .any(|item| item.info.generation == current)
+    {
+        return Ok(empty());
+    }
+    inventory.verified = vault.read(DbFile::Workspace, |conn| {
+        let mut confirmed = Vec::new();
+        for item in inventory.verified.drain(..) {
+            if recorded(conn, source, &item)? {
+                confirmed.push(item);
+            }
+        }
+        Ok(confirmed)
+    })?;
+    Ok(inventory.status(source, BackupState::Running))
+}
+
+#[derive(Clone, Copy)]
+enum Scan {
+    Recover { cleanup: bool },
+    CommittedThrough(Generation),
+}
+
+fn scan(
+    root: &Path,
+    source: Source,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+    mode: Scan,
+) -> Result<Inventory, AppError> {
     let entries = io.run(|| match root.read_dir() {
-        Ok(entries) => Ok(Some(entries)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Ok(entries) => entries.collect::<io::Result<Vec<_>>>().map(Some),
+        Err(error)
+            if error.kind() == io::ErrorKind::NotFound && matches!(mode, Scan::Recover { .. }) =>
+        {
+            Ok(None)
+        }
         Err(error) => Err(error),
     })?;
     let mut inventory = Inventory::default();
     let Some(entries) = entries else {
         return Ok(inventory);
     };
+    let mut temporary = Vec::new();
     for entry in entries {
-        let entry = entry?;
         let name = entry.file_name();
         let Some(name) = name.to_str() else {
             continue;
         };
-        let kind = io.run(|| entry.file_type())?;
-        if cleanup && name == TEMP_CURRENT && kind.is_file() {
-            io.run(|| fs::remove_file(entry.path()))?;
-            continue;
-        }
-        if !kind.is_dir() {
-            continue;
-        }
-        if cleanup
-            && let Some(id) = name.strip_prefix(".tmp-")
-            && Uuid::parse_str(id).is_ok_and(|id| id.to_string() == name[5..])
+        if let Some(generation) = Generation::from_name(name) {
+            if matches!(mode, Scan::CommittedThrough(current) if generation > current)
+                || !io.run(|| entry.file_type())?.is_dir()
+            {
+                continue;
+            }
+            inventory.max_number = inventory.max_number.max(generation.number);
+            inventory.managed.push(generation);
+            if let Some(verified) = verify(entry.path(), generation, source, codecs, io)? {
+                inventory.verified.push(verified);
+            }
+        } else if matches!(mode, Scan::Recover { cleanup: true })
+            && (name == TEMP_CURRENT
+                || name.strip_prefix(".tmp-").is_some_and(|id| {
+                    Uuid::parse_str(id).is_ok_and(|id| id.to_string() == name[5..])
+                }))
         {
-            // Thư mục thuộc riêng đích đã khóa. Tiến trình trước không còn giữ lượt nào.
-            io.run(|| fs::remove_dir_all(entry.path()))?;
-            continue;
+            temporary.push((entry.path(), io.run(|| entry.file_type())?));
         }
-        let Some(generation) = Generation::from_name(name) else {
-            continue;
-        };
-        inventory.max_number = inventory.max_number.max(generation.number);
-        inventory.managed.push(generation);
-        if let Some(verified) = verify(entry.path(), generation, source, codecs, io)? {
-            inventory.verified.push(verified);
+    }
+    // Đợi xác thực tất cả ứng viên trước khi dọn. Một lượt chưa đọc được
+    // không làm mất dữ liệu, chỉ dấu hay độ phủ đã chốt trước đó.
+    for (path, kind) in temporary {
+        if kind.is_dir() && path.file_name().is_some_and(|name| name != TEMP_CURRENT) {
+            io.run(|| fs::remove_dir_all(&path))?;
+        } else if kind.is_file() && path.file_name().is_some_and(|name| name == TEMP_CURRENT) {
+            io.run(|| fs::remove_file(&path))?;
         }
     }
     inventory
@@ -208,10 +273,14 @@ fn verify(
     if info.generation != generation {
         return Ok(None);
     }
-    let opened = match open_package(&path.join(BACKUP_PACKAGE), codecs) {
-        Ok(opened) => opened,
-        Err(error) if error.code == "io.unreadable" => return Ok(None),
-        Err(error) => return Err(error),
+    let package = path.join(BACKUP_PACKAGE);
+    if !managed_metadata(io, &package)?.is_some_and(|meta| meta.is_dir())
+        || !managed_metadata(io, &package.join(MANIFEST))?.is_some_and(|meta| meta.is_file())
+    {
+        return Ok(None);
+    }
+    let Some(opened) = verify_backup_package(&package, codecs, io)? else {
+        return Ok(None);
     };
     if opened.manifest.vault_id != Some(source.vault_id)
         || opened.manifest.scope != source.scope
@@ -221,7 +290,7 @@ fn verify(
     }
     if let Some(hash) = &info.journal_hash {
         let journal = path.join(JOURNAL);
-        if !matches!(fs::symlink_metadata(&journal), Ok(meta) if meta.file_type().is_file())
+        if !managed_metadata(io, &journal)?.is_some_and(|meta| meta.is_file())
             || io.run(|| hash_file(&journal))? != *hash
         {
             return Ok(None);
@@ -234,15 +303,31 @@ fn verify(
     }))
 }
 
+fn managed_metadata(io: StagingIo<'_>, path: &Path) -> Result<Option<fs::Metadata>, AppError> {
+    io.run(|| match path.symlink_metadata() {
+        Ok(metadata) => Ok(Some(metadata)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            // Xác nhận tên thực sự thiếu trong thư mục còn đọc được.
+            let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
+                return Err(error);
+            };
+            for entry in fs::read_dir(parent)? {
+                if entry?.file_name() == name {
+                    return Err(error);
+                }
+            }
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    })
+}
+
 fn read_json<T: serde::de::DeserializeOwned>(
     io: StagingIo<'_>,
     path: &Path,
 ) -> Result<Option<T>, AppError> {
-    match fs::symlink_metadata(path) {
-        Ok(meta) if !meta.file_type().is_file() => return Ok(None),
-        Ok(_) => {}
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(error.into()),
+    if !managed_metadata(io, path)?.is_some_and(|metadata| metadata.is_file()) {
+        return Ok(None);
     }
     let bytes = io.run(|| fs::read(path))?;
     Ok(serde_json::from_slice(&bytes).ok())
@@ -305,18 +390,33 @@ fn confirm(tx: &Transaction<'_>, source: Source, verified: &Verified) -> Result<
          VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9) ON CONFLICT(generation_id) DO NOTHING",
         parameters,
     )? == 0
-        && !tx.query_row(
-            "SELECT EXISTS (SELECT 1 FROM backup_publications
-             WHERE generation_id=?1 AND scope_id=?2 AND source_vault_id=?3
-               AND snapshot_commit_seq=?4 AND shared_deps_stamp IS ?5 AND manifest_hash=?6
-               AND policy_code=?7 AND journal_included=?8 AND published_utc_ms=?9)",
-            parameters,
-            |row| row.get::<_, bool>(0),
-        )?
+        && !recorded(tx, source, verified)?
     {
         return Err(AppError::new("db.integrity").with_detail("Conflicting backup generation"));
     }
     Ok(())
+}
+
+fn recorded(conn: &Connection, source: Source, verified: &Verified) -> Result<bool, AppError> {
+    let info = &verified.info;
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM backup_publications
+         WHERE generation_id=?1 AND scope_id=?2 AND source_vault_id=?3
+           AND snapshot_commit_seq=?4 AND shared_deps_stamp IS ?5 AND manifest_hash=?6
+           AND policy_code=?7 AND journal_included=?8 AND published_utc_ms=?9)",
+        params![
+            info.generation.id.as_bytes(),
+            source.scope_id.as_bytes(),
+            source.vault_id.as_bytes(),
+            verified.manifest.snapshot_commit_seq,
+            info.shared_deps_stamp,
+            info.manifest_hash,
+            info.policy.code(),
+            info.journal_hash.is_some(),
+            info.published_utc_ms,
+        ],
+        |row| row.get(0),
+    )?)
 }
 
 pub(super) fn prune(

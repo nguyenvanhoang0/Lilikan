@@ -9,6 +9,7 @@ use std::{
 };
 
 use super::*;
+use crate::common::error::AppError;
 
 fn add_story(fixture: &Fixture, title: &str) -> PackageScope {
     let id = Uuid::new_v4();
@@ -649,4 +650,142 @@ fn review_r1_b4_job_attempt_runs_during_io_and_finalizes_once() {
     assert_eq!(attempts, (1, 1));
     assert_eq!(fixture.mark(), 42);
     assert_eq!(coverage(&fixture.vault), [41]);
+}
+
+// Nghiệm thu P-A16 vòng 2 B3: đọc trước lần đầu worker nạp danh sách đã xác thực.
+#[test]
+fn review_r2_b3_cold_running_list_reads_committed_coverage_without_recovery() {
+    use crate::common::{UtcMs, clock::Clock};
+    use std::sync::{
+        Mutex,
+        atomic::AtomicBool,
+        mpsc::{Receiver, Sender},
+    };
+
+    struct PauseBeforeInventory {
+        stopped: Sender<()>,
+        resume: Mutex<Receiver<()>>,
+        first: AtomicBool,
+        clock: TestClock,
+    }
+
+    impl Clock for PauseBeforeInventory {
+        fn utc_now_ms(&self) -> Result<UtcMs, crate::common::error::AppError> {
+            self.clock.utc_now_ms()
+        }
+
+        fn monotonic_elapsed(&self) -> Duration {
+            if self.first.swap(false, Ordering::Relaxed) {
+                self.stopped.send(()).unwrap();
+                self.resume
+                    .lock()
+                    .unwrap()
+                    .recv_timeout(Duration::from_secs(10))
+                    .unwrap();
+            }
+            self.clock.monotonic_elapsed()
+        }
+
+        fn wait(&self, elapsed: Duration) {
+            self.clock.wait(elapsed);
+        }
+    }
+
+    let fixture = Fixture::new();
+    let previous = seed_publication_40(&fixture);
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let root = backup_root(&fixture.vault, &req);
+    let saved_pointer = fs::read(root.join("current.json")).unwrap();
+    let pending = publications::Generation {
+        number: 2,
+        id: Uuid::new_v4(),
+    };
+    let interrupted = Backup::new(&fixture.vault, fixture.clock.as_ref()).run_observed(
+        pending.id,
+        &req,
+        &CodecRegistry::default(),
+        &AtomicBool::new(false),
+        &mut |boundary| match boundary {
+            Boundary::AfterRename => Err(AppError::new("op.cancelled")),
+            _ => Ok(()),
+        },
+        |path| fs2::available_space(path),
+    );
+    assert_eq!(interrupted.unwrap_err().code, "op.cancelled");
+    assert!(root.join(pending.name()).is_dir());
+    assert_eq!(fs::read(root.join("current.json")).unwrap(), saved_pointer);
+    let stage = root.join(format!(".tmp-{}", Uuid::new_v4()));
+    fs::create_dir(&stage).unwrap();
+    let Fixture {
+        vault,
+        workspace,
+        destination,
+        _directory,
+        clock,
+    } = fixture;
+    drop(vault);
+
+    let reopened = Vault::open(&workspace).unwrap();
+    let req = manual(&destination, PackageScope::Library);
+    let job = Uuid::new_v4();
+    let (stopped, wait_for_stop) = channel();
+    let (release, resume) = channel();
+    let worker_clock = PauseBeforeInventory {
+        stopped,
+        resume: Mutex::new(resume),
+        first: AtomicBool::new(true),
+        clock: TestClock::new(100),
+    };
+    let backup = Backup::new(&reopened, clock.as_ref());
+    let saved_coverage = coverage(&reopened);
+    let (statuses, pending_stage, ptr_during_copy, marks_during_copy, phase) =
+        thread::scope(|threads| {
+            let vault = &reopened;
+            let req = &req;
+            let worker = threads.spawn(move || {
+                Backup::new(vault, &worker_clock).run(
+                    job,
+                    req,
+                    &CodecRegistry::default(),
+                    &AtomicBool::new(false),
+                )
+            });
+            wait_for_stop.recv_timeout(Duration::from_secs(10)).unwrap();
+            let phase = reopened.job_status(job).unwrap().phase;
+            let listing = backup.status(req, &CodecRegistry::default());
+            let ptr_during_copy = fs::read(root.join("current.json")).unwrap();
+            // Cùng khoảng trống công bố, sau khi ghi chỉ dấu nhưng trước khi ghi độ phủ.
+            fs::write(
+                root.join("current.json"),
+                serde_json::to_vec(&pending).unwrap(),
+            )
+            .unwrap();
+            let listing_after_pointer = backup.status(req, &CodecRegistry::default());
+            fs::write(root.join("current.json"), &saved_pointer).unwrap();
+            let observed = (
+                [listing, listing_after_pointer],
+                stage.is_dir(),
+                ptr_during_copy,
+                coverage(&reopened),
+                phase,
+            );
+            release.send(()).unwrap();
+            worker.join().unwrap().unwrap();
+            observed
+        });
+    assert_eq!(phase, crate::foundation::n1_vault::jobs::JobPhase::Running);
+    for status in statuses {
+        let status = status.unwrap();
+        assert_eq!(status.state, BackupState::Running);
+        assert_eq!(
+            status.generations.as_slice(),
+            std::slice::from_ref(&previous)
+        );
+        let verified = status.coverage.unwrap();
+        assert_eq!(verified.generation_id, previous.id);
+        assert_eq!(verified.commit_seq, 40);
+    }
+    assert_eq!(ptr_during_copy, saved_pointer);
+    assert_eq!(marks_during_copy, saved_coverage);
+    assert!(pending_stage);
 }

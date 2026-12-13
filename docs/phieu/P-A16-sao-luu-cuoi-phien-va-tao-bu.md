@@ -111,12 +111,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc duyệt vòng 1 #194, quyết định TL #198, phần hợp đồng việc nền và thay đổi `jobs.rs` trên #189 để dùng chung điểm nhận/chốt với C13.
-- **Đã xong** Đo lô, ảnh, manifest, metadata và chỉ dấu bằng dữ liệu sẽ ghi. Ảnh SQLite nhật ký được chốt cục bộ trước khi đo và chép nguyên byte. Dọn cả thế hệ hỏng trong hạn mức sau khi đọc kiểm chỉ dấu, giữ bản hiện hành và bản hợp lệ liền trước. Khi `running`, `Backup::status` trả thế hệ gần nhất đã xác thực cùng `BackupCoverage`. `run_job_with_progress` ghi attempt trước I/O và chốt biên nhận cùng kết cục. Kiểm đích đi qua P-A23. Đích đồng bộ trả `io.unreadable`, trường `destination/synced_destination`. Hàng đợi v0 tuần tự cả lượt thủ công, kiểm giới hạn tự động theo `goi.sao_luu_tu_dong_dong_thoi`. Đường chụp P-A15 giữ bộ đệm ghi.
-- **Kiểm** `cargo test --offline --locked -p lilikan-core review_r1_` đỏ ở B1–B5 trên mã vòng 1, gồm hai nhánh B5. B1 đã thấy lô ghi khi thiếu 1 byte, B2 còn 6 thư mục, B3 mất thế hệ 40, B4 còn `queued`, B5 sai mã hoặc thiếu `target_lost`. Ca 11 đỏ vì thiếu trường cảnh báo. Các ca này xanh sau sửa, gồm vừa đủ byte và gửi lại sau công bố. Lõi Rust đạt 486 ca, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, kiểm SQLite, hợp đồng và ba lệnh pnpm đạt. Ca 19 chờ người kiểm Windows.
-- **Còn mở** Kiểm toàn workspace trên CI do máy cục bộ thiếu `gio-2.0` của Tauri. P-B24 chuyển trường cảnh báo và nối chốt lưu, tạo bù, dấu Wiki từ bên sở hữu dữ liệu trong giao dịch chụp.
-- **Tiêu hao** 4 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 6/6 mục bước + 7/7 mục phiếu. Đọc báo cáo duyệt vòng 2 và quyết định TL #194, mục Đã chốt từ #198 khi rebase, và các lệnh kiểm trong AGENTS.md.
+- **Đã xong** Khi `running` mà bộ nhớ đệm trống, danh sách đối chiếu chỉ dấu hợp lệ và `backup_publications` qua đường chỉ đọc. Thế hệ 40 vẫn có độ phủ khi thế hệ 41 chưa chốt. Biên xác thực gói phân biệt dữ liệu hỏng và lỗi đọc, dùng P-A23 cho quyền, khóa và mất đích. Hòa giải hoãn dọn khi chưa đọc được một ứng viên. Khi đọc lại được, xác thực và ghi độ phủ của #6 trước khi áp trần 5. Bộ đọc gói giữ hợp đồng lỗi của P-A15.
+- **Kiểm** Hai ca đỏ trên `2a383b6` cho thấy danh sách trống khi worker dừng trước hòa giải và thư mục #6 bị xóa sau lỗi quyền đọc manifest. Ba ca `review_r2_` xanh, gồm khoảng giữa khi ghi chỉ dấu và ghi độ phủ, khóa tạm thời và quá hạn. Ca bộ đệm ấm và ca gói hỏng vẫn đạt. Lõi Rust đạt 515 ca, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Ca 19 chờ người kiểm Windows. CI kiểm toàn workspace vì máy cục bộ thiếu `gio-2.0`. P-B24 chuyển trường cảnh báo và nối chốt lưu, tạo bù, dấu Wiki từ bên sở hữu dữ liệu trong giao dịch chụp.
+- **Tiêu hao** 5 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Không có câu hỏi mới. Các quyết định dùng theo #198 và bình luận TL trên #194.
+Không có câu hỏi mới. Áp dụng quyết định #198 đã lên `main` và bình luận TL vòng 2 trên #194.

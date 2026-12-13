@@ -158,15 +158,15 @@ impl<'a> Backup<'a> {
         let source = support::source(self.vault, req.scope)?;
         let io = StagingIo(Some(self.clock));
         let root = support::root(io, &support::destination(io, req.destination)?, source)?;
-        {
+        let running = {
             let state = lock(&self.queue.state);
-            if state.active == Some((req.scope, true)) {
-                return Ok(state.published.get(&root).cloned().unwrap_or(BackupStatus {
-                    state: BackupState::Running,
-                    generations: Vec::new(),
-                    coverage: None,
-                }));
-            }
+            (state.active == Some((req.scope, true))).then(|| state.published.get(&root).cloned())
+        };
+        if let Some(cached) = running {
+            return match cached {
+                Some(status) => Ok(status),
+                None => publications::read_committed(self.vault, &root, source, codecs, io),
+            };
         }
         let _turn = self.queue.wait(req.scope, false);
         let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
@@ -229,11 +229,9 @@ impl<'a> Backup<'a> {
         mut observe: impl FnMut(Boundary<'_>) -> Result<(), AppError>,
     ) -> Result<Inventory, AppError> {
         let writable = !self.vault.is_read_only();
-        if writable {
-            support::discard_journal_snapshot(self.vault.directory())?;
-        }
         let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
         if writable {
+            support::discard_journal_snapshot(self.vault.directory())?;
             self.finalize(root, source, &mut inventory, io, &mut observe)?;
         } else {
             self.cache(root, source, &inventory);

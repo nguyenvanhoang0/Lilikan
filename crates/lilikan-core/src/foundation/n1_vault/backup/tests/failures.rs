@@ -11,9 +11,44 @@ use super::*;
 const RENAME: &str = "backup.rename_generation";
 const OPEN_ASSET: &str = "package.open_asset";
 const WRITE_ASSET: &str = "package.write_asset";
+const READ_PACKAGE: &str = "package.read_file";
 
 fn at(point: &'static str, attempt: usize, fault: Fault) -> (&'static str, NonZeroUsize, Fault) {
     (point, NonZeroUsize::new(attempt).unwrap(), fault)
+}
+
+// Vòng 2: khóa đọc tạm thời được thử lại. Hết thời gian thì hoãn toàn bộ việc dọn.
+#[test]
+fn review_r2_recovery_retries_locked_package_before_cleanup() {
+    let fixture = Fixture::new();
+    let previous = seed_publication_40(&fixture);
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let root = backup_root(&fixture.vault, &req);
+    let pointer = fs::read(root.join("current.json")).unwrap();
+    let stage = root.join(format!(".tmp-{}", Uuid::new_v4()));
+    fs::create_dir(&stage).unwrap();
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let codecs = CodecRegistry::default();
+
+    let schedule: Vec<_> = (1..=5)
+        .map(|attempt| at(READ_PACKAGE, attempt, Fault::SharingViolation))
+        .collect();
+    let (result, visits) = with_faults(&schedule, || backup.status(&req, &codecs)).unwrap();
+    assert_eq!(visits.get(READ_PACKAGE), Some(&5));
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "op.timeout");
+    let detail: serde_json::Value = serde_json::from_str(&error.detail.unwrap()).unwrap();
+    assert_eq!(detail["reason"], "share_violation");
+    assert!(stage.is_dir());
+    assert!(previous.directory.is_dir());
+    assert_eq!(coverage(&fixture.vault), [40]);
+    assert_eq!(fs::read(root.join("current.json")).unwrap(), pointer);
+
+    let (result, visits) = with_faults(&schedule[..1], || backup.status(&req, &codecs)).unwrap();
+    assert!(visits[READ_PACKAGE] > 1);
+    assert_eq!(result.unwrap().generations, [previous]);
+    assert!(!stage.exists());
+    assert_eq!(coverage(&fixture.vault), [40]);
 }
 
 fn no_temporary_file(root: &Path) {
