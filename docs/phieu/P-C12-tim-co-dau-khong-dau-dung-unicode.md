@@ -74,7 +74,7 @@ Không migration. Chỉ mục dựng lại khi `analyzer_version` đổi (đã c
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
 - [ ] Ca bộ mẫu `bo_dau_mau.json` và `unicode_mau.json` làm đỏ rồi xanh (ca 1–5)
 - [ ] Phạm vi sau dời, bản chính, đang cập nhật (ca 7a, 7b, 8, 10)
 - [ ] Cụm vắt ranh giới, IME (ca 6, 9)
@@ -91,4 +91,10 @@ Sự kiện dời Doc giữa hai Truyện và thao tác ghi tương ứng ở N2
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu + 1/1 mục Rust.
+- **Đọc thêm** Các mục nghiệp vụ của phiếu, hướng dẫn Tiến độ/Bàn giao và Phiếu Cơ chế trong `phieu-viec.md`, quy tắc cập nhật tài liệu, mẫu PR và ví dụ #113 để chuẩn bị PR nháp. Đọc quyết định TL ở #204, TT-12, hai bộ mẫu, DDL FTS5, các dòng danh mục và hợp đồng tìm kiếm, `SO_HUU.toml`, các đoạn chiếu và bộ thử N5, dời Chương ở N2 và đọc revision ở N3/N4 để đối chiếu phạm vi và cách dựng ca.
+- **Đã xong** Nhận phiếu ở commit `e020301`. Kế hoạch ở bình luận PR nháp.
+- **Kiểm** Cổng `bat-dau` đạt trên main `3dc8db8`. Để bộ kiểm và ca đỏ sang phiên triển khai.
+- **Còn mở** Chờ xác nhận kế hoạch trước khi sửa mã.
+- **Tiêu hao** Một phiên. Không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Chốt thao tác và sự kiện của ca dời A → B, cách đọc bản cũ theo ID ở ca 8 và vùng UTF-16 trong kết quả nội bộ N5.
