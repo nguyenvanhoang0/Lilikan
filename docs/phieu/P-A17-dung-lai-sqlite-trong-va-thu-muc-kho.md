@@ -91,8 +91,8 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 
 - [x] Kế hoạch (phiếu Cơ chế, [đã xác nhận kèm điều kiện](https://github.com/nguyenvanhoang0/Lilikan/pull/195#issuecomment-7664829282))
 - [ ] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
-- [ ] Chỉ chỗ mới và id_mismatch (ca 8, 9)
-- [ ] Dựng lại thư mục kho (ca 10, 11)
+- [x] Chỉ chỗ mới và id_mismatch (ca 8, 9)
+- [x] Dựng lại thư mục kho (ca 10, 11)
 - [ ] Lỗi hệ tệp, khóa, gửi lại (ca 12, 13, 4)
 - [ ] Ghi Bàn giao
 
@@ -109,14 +109,12 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 7/7 mục phiếu và 1/1 mục Rust. Đọc thêm phần duyệt, đáp án và manifest D03 để kiểm ca. Tra sổ chủ sở hữu, danh mục và mã N1–N6 liên quan để xác định điểm ghi và giới hạn API.
-- Đã xong · Kế hoạch đã xác nhận kèm bốn điều kiện. Mã cũ đỏ ở ca đối chứng 1, 6–11, 13, 14. Ca 5 xanh hồi quy. Hai biến thể ca 12 chạm đổi tên ảnh tạm một lần, đều trả `io.unreadable`. Ca 13 chạy hai tiến trình, B vẫn dựng.
-- Kiểm · Cổng `tiep-tuc`, SQLite, hợp đồng, các bộ `check_*.py`, `quick_check.py` và ba lệnh pnpm đạt. Rust fmt và clippy lõi đạt. Lõi 459 đạt, 1 bỏ qua sẵn. Clippy toàn workspace vướng HTTP 403 tải crate.
-- Còn mở · Điều kiện 1–2 cần ca 2–4 chạy trên luồng nạp và đăng ký thật. Điều kiện 3 cần tiêm tại đích dựng. Điều kiện 4 cần chứng minh B bị khóa trước ghi trên mã mới. Chờ chốt phạm vi triển khai.
-- Tiêu hao · 2 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 7/7 mục phiếu và 1/1 mục Rust. Đọc thêm đáp án D03, sổ chủ sở hữu, mã N1–N6 và phần thay đổi A17/B24 ở #196 để kiểm dữ liệu, điểm ghi và phần việc còn phụ thuộc.
+- Đã xong · Nối đúng ID, cập nhật đường dẫn và con trỏ N5 cùng giao dịch. Dựng lại bộ tệp Toàn Thư viện từ bản làm việc, đọc kiểm ở vùng tạm trên ổ đích rồi công bố vào thư mục rỗng. Điểm gọi lõi là `vault_folder_relink` và `vault_rebuild_folder`.
+- Kiểm · Ca 8–11 đạt. Luồng dựng thư mục cũng đạt tiêm đầy và khóa P-A23 tại lần ghi đích, kiểm lỗi công bố, và hai tiến trình với B nhận `vault.locked` trước dựng. Rust fmt, clippy lõi và 465 ca lõi đạt, 1 bỏ qua sẵn. SQLite, hợp đồng, `check_*.py` và pnpm đạt. Kiểm Rust toàn workspace tại máy thiếu `glib-2.0`.
+- Còn mở · Nhánh dựng Workspace và giao diện đăng ký, ca 1–7, 14, cùng hai ca lỗi và khóa trên chính nhánh dựng Workspace. Điều kiện 1–2 cần ca 2–4 ở biên nạp/đăng ký; điều kiện 3–4 cần lặp trên đích Workspace. TL yêu cầu lấy `main` sau khi #196 gộp mới chạm phần mở rộng. Ca 1 cần hàm nạp Wiki thật của P-M13.
+- Tiêu hao · 3 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Ca 6 yêu cầu `vault.format_newer` cho gói mới hơn. Mục Miền hỗ trợ và bộ đọc P-A15 dẫn tới `io.unreadable`. Đề xuất giữ mã của ca 6 cho gói mới hơn, dùng `io.unreadable` cho gói cũ.
-- Gói Truyện D03 thiếu `vault_id`. Đề xuất cấp ID một lần. Thành phần nào ghi bền kết quả theo `job_id` cùng lúc công bố mục sổ?
-- Phạm vi hiện chỉ có `rebuild/` và bộ thử. Cần chốt dòng khai báo ở `n1_vault/mod.rs` và các hàm nạp cùng giao dịch ở phần sở hữu bảng. Thí dụ `lib_story_create` tự cấp ID ngữ cảnh mới, `create_doc` tự khởi tạo revision, còn `PackageCodec` chỉ có chụp và kiểm.
+- Đường tạo hai Truyện bình thường của ca 14 chụp ra 42 bản ghi `story_received_default` từ bảng `story_received_defaults` do N6 sở hữu. Gói Toàn Thư viện còn có thể mang `scope_setting`, `module_preference`, `feature_override`, `policy_rule`, `policy_exception` và `kit_apply` của N6. Cần chốt hàm nạp ở N6 để giữ cấu hình như yêu cầu.
