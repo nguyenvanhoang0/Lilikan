@@ -1,11 +1,11 @@
 # P-C12 · Tìm có dấu và không dấu đúng Unicode
 
-- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), P-T03, P-D05 (đã xong); **Mở khóa** P-C15, P-D04, P-B27
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C12`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C12`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 3 | `docs/phieu/P-D05-bo-chuoi-unicode-mau.md` | Mục tiêu | 20–23 | 65 |
 | 4 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–251 | 1.020 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–289 | 1.150 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | toàn tệp | 1–84 | 253 |
 
 Ngoài bảng: `docs/phat-trien/sqlite/unicode_mau.json`, `docs/phat-trien/sqlite/bo_dau_mau.json` (đáp án độc lập; chỉ đọc cấu trúc), Bàn giao của P-C11 sau khi gộp.
@@ -75,14 +75,14 @@ Không migration. Chỉ mục dựng lại khi `analyzer_version` đổi (đã c
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Ca bộ mẫu `bo_dau_mau.json` và `unicode_mau.json` làm đỏ rồi xanh (ca 1–5)
-- [ ] Phạm vi sau dời, bản chính, đang cập nhật (ca 7a, 7b, 8, 10)
-- [ ] Cụm vắt ranh giới, IME (ca 6, 9)
-- [ ] Ghi Bàn giao
+- [x] Ca bộ mẫu `bo_dau_mau.json` và `unicode_mau.json` làm đỏ rồi xanh (ca 1–5)
+- [x] Phạm vi sau dời, bản chính, đang cập nhật (ca 7a, 7b, 8, 10)
+- [x] Cụm vắt ranh giới, IME (ca 6, 9)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 11 ca (ca 7 gồm 7a và 7b) có bộ thử; đáp án từ tệp mẫu, không tự tính bằng chính mã Rust
+- [x] 11 ca (ca 7 gồm 7a và 7b) có bộ thử; đáp án từ tệp mẫu, không tự tính bằng chính mã Rust
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -91,10 +91,10 @@ Sự kiện dời Doc giữa hai Truyện và thao tác ghi tương ứng ở N2
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu + 1/1 mục Rust.
-- **Đọc thêm** Các mục nghiệp vụ của phiếu, hướng dẫn Tiến độ/Bàn giao và Phiếu Cơ chế trong `phieu-viec.md`, quy tắc cập nhật tài liệu, mẫu PR và ví dụ #113 để chuẩn bị PR nháp. Đọc quyết định TL ở #204, TT-12, hai bộ mẫu, DDL FTS5, các dòng danh mục và hợp đồng tìm kiếm, `SO_HUU.toml`, các đoạn chiếu và bộ thử N5, dời Chương ở N2 và đọc revision ở N3/N4 để đối chiếu phạm vi và cách dựng ca.
-- **Đã xong** Nhận phiếu ở commit `e020301`. Kế hoạch ở bình luận PR nháp.
-- **Kiểm** Cổng `bat-dau` đạt trên main `3dc8db8`. Để bộ kiểm và ca đỏ sang phiên triển khai.
-- **Còn mở** Chờ xác nhận kế hoạch trước khi sửa mã.
-- **Tiêu hao** Một phiên. Không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Chốt thao tác và sự kiện của ca dời A → B, cách đọc bản cũ theo ID ở ca 8 và vùng UTF-16 trong kết quả nội bộ N5.
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 6/6 mục phiếu + 1/1 mục Rust.
+- **Đọc thêm** Bàn giao P-C11, quyết định #204/#213 và thảo luận #209 để chốt ranh giới. Tra hai bộ mẫu, DDL FTS5, danh mục, hợp đồng, luồng N1/N2/N4/N5 và bộ thử P-C13 để kiểm revision, điểm chặn ghi và dựng lại. Đối chiếu danh sách duyệt và độ sâu L3 trong `duyet-pr.md`.
+- **Đã xong** Commit `df78cbb` lấy đoạn Doc từ revision gốc và ánh xạ vùng khớp FTS5 về biên cụm UTF-16 trong Rust. Chỉ mục v1 dùng lại được. Đủ 11 ô Bảng ca. Ca 7a kiểm A=0/B=0 khi Index còn trễ và lọc trước giới hạn. Ca 7b dựng qua P-C13 rồi kiểm B có đúng ID Doc và revision. Ca 8 đọc bản cũ theo ID qua N4.
+- **Kiểm** Ca 2–3 đỏ trên mã cũ vì đoạn NFD 6 byte bị trả thành 4 byte NFC. Ca 7a/7b xanh trên mã cũ sau quyết định #213, giữ làm hồi quy. N5 đạt 68 ca. Rust toàn workspace, SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh app đạt. CI xem trên PR.
+- **Còn mở** Duyệt vòng 1 trên #209. P-C15 dùng vùng UTF-16, P-B27/P-B29 nối giao diện. Thao tác dời liên Truyện và cập nhật tăng dần theo sự kiện theo quyết định #213 thuộc phiếu sau.
+- **Tiêu hao** Hai phiên. Không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Khi các lượt khớp cụm chồng nhau, P-C12 dùng vùng tô sáng đầu tiên do FTS5 gộp. Ví dụ, tìm `a a` trong `a a a` trả `[0,5)`. P-C15 có cần biên riêng của từng lượt khớp không?
