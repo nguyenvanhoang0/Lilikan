@@ -81,6 +81,23 @@ fn review_preserves_nfd_next_to_emphasis() {
     );
 }
 
+// Duyệt P-A19 vòng 2: ký hiệu Unicode sát hai biên dấu nghiêng trên cả hai bộ đọc.
+#[test]
+fn review_preserves_emoji_next_to_emphasis() {
+    let emoji = "👩‍💻";
+    let italic = |value| json!({"type": "text", "text": value, "marks": [{"type": "italic"}]});
+    assert_published_markdown(
+        "review_emoji",
+        doc(vec![
+            paragraph("emoji-right", vec![text("a"), italic(emoji)]),
+            paragraph("emoji-left", vec![italic(emoji), text("a")]),
+            paragraph("punctuation-right", vec![text(emoji), italic("!")]),
+            paragraph("punctuation-left", vec![italic("!"), text(emoji)]),
+            paragraph("spaced", vec![text("a "), italic(emoji), text(" a")]),
+        ]),
+    );
+}
+
 // Quyết định chủ dự án: bảo toàn tab và dấu cách có nghĩa ở đầu và cuối dòng.
 #[test]
 fn review_preserves_edge_whitespace_when_read_back() {

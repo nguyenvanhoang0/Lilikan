@@ -4,7 +4,7 @@ python3 expected.py > expected.json
 python3 expected.py --verify THU_MUC
 python3 expected.py --test
 
-Hai chế độ kiểm dùng gói Python commonmark==0.9.1.
+Hai chế độ kiểm dùng gói Python commonmark==0.9.1 và lệnh pandoc.
 --test chạy Cargo, đọc tệp sinh ra và dọn thư mục tạm.
 """
 
@@ -45,6 +45,11 @@ def expected():
             "Chương 2: Ra khơi?", "a\u0302\u0301<!---->*!*", "*!*<!---->a\u0302\u0301",
             "ấ<!---->*!*<!---->a\u0302\u0301", "。*!*。",
         ),
+        "review_emoji": file_bytes(
+            "Chương 2: Ra khơi?",
+            "a<!---->*👩‍💻*", "*👩‍💻*<!---->a", "👩‍💻<!---->*!*", "*!*<!---->👩‍💻",
+            "a *👩‍💻* a",
+        ),
         "review_whitespace": file_bytes(
             "Chương 2: Ra khơi?", "&#9;Ren trả kiếm.&#32;&#32;",
             "&#32;&#32;&#32;&#32;a\u0302\u0301&#32;&#32;" + "\\\n" + "&#32;&#32;B&#9;",
@@ -81,6 +86,7 @@ def verify(directory):
     )
 
     verify_review(directory, commonmark)
+    verify_emoji(directory, commonmark)
 
 
 def verify_review(directory, commonmark):
@@ -116,6 +122,28 @@ def verify_review(directory, commonmark):
     )
 
 
+def verify_emoji(directory, commonmark):
+    source = (directory / "review_emoji").read_bytes().decode("utf-8")
+    pandoc = subprocess.run(
+        ["pandoc", "-f", "commonmark", "-t", "html"],
+        input=source,
+        encoding="utf-8",
+        capture_output=True,
+        check=True,
+    )
+    expected_html = (
+        "<h1>Chương 2: Ra khơi?</h1>\n"
+        "<p>a<em>👩‍💻</em></p>\n"
+        "<p><em>👩‍💻</em>a</p>\n"
+        "<p>👩‍💻<em>!</em></p>\n"
+        "<p><em>!</em>👩‍💻</p>\n"
+        "<p>a <em>👩‍💻</em> a</p>\n"
+    )
+    readings = (("Python CommonMark", commonmark.commonmark(source)), ("Pandoc", pandoc.stdout))
+    for reader, html in readings:
+        assert html.replace("<!---->", "") == expected_html, (reader, html)
+
+
 def run():
     crate = Path(__file__).resolve().parents[5]
     with tempfile.TemporaryDirectory(prefix="lilikan-export-") as directory:
@@ -126,7 +154,7 @@ def run():
             check=True,
         )
         verify(Path(directory))
-        print("Các tệp xuất khớp đáp án byte và được CommonMark đọc đúng.")
+        print("Các tệp xuất khớp đáp án byte. Ca emoji đọc đúng bằng cả hai bộ đọc CommonMark.")
 
 
 

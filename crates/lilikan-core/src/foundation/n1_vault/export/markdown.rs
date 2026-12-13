@@ -169,13 +169,33 @@ fn needs_mark_separator(previous: (char, bool), next: (char, bool)) -> bool {
     if last.is_whitespace() || first.is_whitespace() {
         return false;
     }
-    // Quy tắc cạnh mở/đóng của CommonMark dùng loại dấu câu. Dấu tổ hợp là chữ kề.
     match (was_marked, is_marked) {
         (true, true) => true,
-        (true, false) => commonmark_punctuation(last) && !commonmark_punctuation(first),
-        (false, true) => !commonmark_punctuation(last) && commonmark_punctuation(first),
+        (true, false) => needs_punctuation_separator(last, first),
+        (false, true) => needs_punctuation_separator(first, last),
         (false, false) => false,
     }
+}
+
+fn needs_punctuation_separator(inside: char, outside: char) -> bool {
+    // Bộ đọc Python cũ dùng dấu câu. CommonMark 0.31.2 tính cả ký hiệu Unicode.
+    // Giữ dấu tách nếu một trong hai bộ đọc cần nó ở cạnh mở hoặc đóng.
+    let inside_punctuation = commonmark_punctuation(inside);
+    let outside_punctuation = commonmark_punctuation(outside);
+    let legacy = inside_punctuation && !outside_punctuation;
+    let current = (inside_punctuation || unicode_symbol(inside))
+        && !(outside_punctuation || unicode_symbol(outside));
+    legacy || current
+}
+
+fn unicode_symbol(character: char) -> bool {
+    matches!(
+        get_general_category(character),
+        GeneralCategory::CurrencySymbol
+            | GeneralCategory::ModifierSymbol
+            | GeneralCategory::MathSymbol
+            | GeneralCategory::OtherSymbol
+    )
 }
 
 fn commonmark_punctuation(character: char) -> bool {
