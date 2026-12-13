@@ -1,6 +1,6 @@
 # P-B36 · Màn 4c: Mở kho khác… khi chưa có bản làm việc
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256 (Codex)
 - **Cần có trước** [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) (màn Chưa mở kho, quyền giữ lượt mở, lệnh `vault_last_get`); **Mở khóa** —
 
 ## Mục lục đọc
@@ -48,20 +48,20 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Nút Mở kho khác… ở 4c khi chưa có bản làm việc, focus đầu
-- [ ] Hủy hộp chọn và chọn kho B: ca 2
-- [ ] Ca Playwright đo vị trí và kích thước 4c hai nhánh; ảnh chụp đính vào PR (khung tạm)
-- [ ] Ghi Bàn giao
+- [x] Nút Mở kho khác… ở 4c khi chưa có bản làm việc, focus đầu
+- [x] Hủy hộp chọn và chọn kho B: ca 2
+- [x] Ca Playwright đo vị trí và kích thước 4c hai nhánh; ảnh chụp đính vào PR (khung tạm)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca 1: kho A mất thư mục trước khi bản làm việc mở → 4c có **Mở kho khác…** nhận focus đầu; liên kết Mở thư mục cha trỏ thư mục cha của A và dùng được; nút viết tiếp khóa
-- [ ] Ca 2a: hủy hộp chọn → vẫn 4c, đích vẫn là A, focus về Mở kho khác…, 0 lệnh `vault_open`
-- [ ] Ca 2b: chọn B → đúng 1 lệnh mở B với `op_id` mới, khác `op_id` của lượt lỗi A; mở thành công thì vào Thư viện của B
-- [ ] Ca 2c: lượt mở B lỗi `vault.locked` → 4b trỏ B, Thử lại giữ `op_id` của lượt B
-- [ ] Ca 3: bản làm việc A đã mở, thư mục bộ tệp báo `missing` → **Để sau, vẫn viết** đưa vào Thư viện A; không có nút Mở kho khác… ở nhánh này
-- [ ] Ca: trong lúc hộp chọn mở, Thử lại hoặc liên kết khác không gửi IPC (quyền giữ lượt của P-B22)
-- [ ] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu; cửa sổ 360×600 với đường dẫn dài vẫn thấy Cài đặt và Trợ giúp
+- [x] Ca 1: kho A mất thư mục trước khi bản làm việc mở → 4c có **Mở kho khác…** nhận focus đầu; liên kết Mở thư mục cha trỏ thư mục cha của A và dùng được; nút viết tiếp khóa
+- [x] Ca 2a: hủy hộp chọn → vẫn 4c, đích vẫn là A, focus về Mở kho khác…, 0 lệnh `vault_open`
+- [x] Ca 2b: chọn B → đúng 1 lệnh mở B với `op_id` mới, khác `op_id` của lượt lỗi A; mở thành công thì vào Thư viện của B
+- [x] Ca 2c: lượt mở B lỗi `vault.locked` → 4b trỏ B, Thử lại giữ `op_id` của lượt B
+- [x] Ca 3: bản làm việc A đã mở, thư mục bộ tệp báo `missing` → **Để sau, vẫn viết** đưa vào Thư viện A; không có nút Mở kho khác… ở nhánh này
+- [x] Ca: trong lúc hộp chọn mở, Thử lại hoặc liên kết khác không gửi IPC (quyền giữ lượt của P-B22)
+- [x] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu; cửa sổ 360×600 với đường dẫn dài vẫn thấy Cài đặt và Trợ giúp
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -70,4 +70,27 @@ Luồng **Chỉ chỗ mới…** (F7, `vault_folder_relink` của P-A17); lệnh
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 2/2 mục phiếu + 1/1 mục TypeScript/Svelte. Đọc thêm A19 §4c/CSS và README (bảng khối), mẫu Bàn giao, mục duyệt L2, danh mục lỗi/lệnh và quyết định #167/#178/#185.
+- **Đã xong** 4c có nút mở kho khác khi thiếu bản làm việc. Hủy giữ đích và trả focus. Mở B vào Thư viện B, thử lại giữ `op_id`. Mã và ảnh ở `ca121ae`.
+- **Kiểm** Fmt/Clippy/Rust (526 ca), SQLite/IPC, `tools/check_*.py`, pnpm và Playwright (213 + 1 ca chạy riêng) đạt. Mã cũ có 9 ca đỏ, 5 hồi quy xanh. Giữ picker để kiểm lỗi focus và đích Studio.
+- **Còn mở** Nợ hình A19 4c `1796984890-b3ff`, đối chiếu hai nhánh theo lô sau gộp. Ảnh Chromium ở `app/tests/fixtures/p-b36/`. CI hiện trên PR.
+- **Tiêu hao** 2 phiên (1 phiên kiểm điều kiện). Hạn mức 5 giờ và ngữ cảnh cao nhất thiếu số đo.
+- **Câu hỏi cho chủ dự án** Khi A có điểm Viết tiếp, vào Studio như P-B22 hay luôn về Thư viện? Mã giữ hành vi P-B22.
+
+### Bảng khối A19 4c
+
+| Khối | Cha | Kích thước, token |
+| --- | --- | --- |
+| Dải khung, ba nút | Cửa sổ | 36 px, `--frame-height`, `--color-rail` |
+| Cài đặt, Trợ giúp | Thân | Thanh 52 px, token rail |
+| Vùng lỗi | Thân | Căn giữa dọc, lề 28×32 px, `--color-bg` |
+| Dấu ! | Vùng lỗi | 40×40 px, `--color-error-bg`, `--color-error` |
+| Tiêu đề, đường dẫn đậm | Vùng lỗi | `--font-size-heading`, `--font-size-body` |
+| Gợi ý sao lưu | Vùng lỗi | `--font-size-secondary`; khi có bản làm việc |
+| Hàng nút | Vùng lỗi | 32 px, cách 8 px, `--control-height`, `--space-2` |
+| Mở thư mục cha | Sau hàng nút | `--space-4`, `--color-accent` |
+
+### Chỗ lệch bản sao
+
+- Theo P-B22/P-B36, thêm liên kết thư mục cha, đổi nút chính theo tình trạng bản làm việc và dành **Chỉ chỗ mới…** cho P-A17.
+- Giữ token P-B22: chữ 15/14 px so với 16/13 px, nút dùng màu và kích thước của Button chung, vùng lỗi lấp đầy cửa sổ.

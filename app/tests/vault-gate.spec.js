@@ -28,6 +28,7 @@ async function start(
     revealRace = false,
     holdIncident = false,
     lookupError = null,
+    resumePoint = null,
   } = {},
 ) {
   await page.addInitScript(
@@ -40,12 +41,15 @@ async function start(
       revealRace,
       holdIncident,
       lookupError,
+      resumePoint,
     }) => {
       window.vaultRequests = [];
       window.folderRequests = [];
+      window.libraryFolders = [];
       window.resumeReads = 0;
       const incident = { reloaded: 0, previous_outcome: "clean" };
       let mostRecentAttempt = lastAttempt;
+      let workspaceFolder = null;
       window.isTauri = true;
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
@@ -76,7 +80,19 @@ async function start(
               }
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
+              if (args.req.vault_folder !== null) {
+                mostRecentAttempt = {
+                  vault_folder: args.req.vault_folder,
+                  folder_exists:
+                    result.status === "opened"
+                      ? result.vault_status.folder_exists
+                      : result.code !== "vault.not_found",
+                };
+              }
               if (result.code) throw result;
+              if (result.status === "opened") {
+                workspaceFolder = mostRecentAttempt?.vault_folder ?? null;
+              }
               return result;
             }
             case "vault_folder_pick":
@@ -107,8 +123,9 @@ async function start(
               return incident;
             case "ed_resume_get":
               window.resumeReads += 1;
-              return { point: null };
+              return { point: resumePoint };
             case "lib_shelf_list":
+              window.libraryFolders.push(workspaceFolder);
               return { stories: [], total_stories: 0 };
             default:
               throw new Error(`Unexpected IPC command: ${command}`);
@@ -125,6 +142,7 @@ async function start(
       revealRace,
       holdIncident,
       lookupError,
+      resumePoint,
     },
   );
   await page.goto("/");
@@ -432,11 +450,14 @@ for (const [result, parent, label] of [
     page,
   }) => {
     await start(page, [result], folder(recent), folder(attempted));
-    const primary = result.status === "opened" ? "Để sau, vẫn viết" : "Thử lại";
-    if (result.code !== "vault.not_found") {
-      await expect(button(page, primary)).toBeFocused();
-      await page.keyboard.press("Tab");
-    }
+    const primary =
+      result.status === "opened"
+        ? "Để sau, vẫn viết"
+        : result.code === "vault.not_found"
+          ? "Mở kho khác…"
+          : "Thử lại";
+    await expect(button(page, primary)).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(button(page, label)).toBeFocused();
     await page.keyboard.press("Enter");
     await expect
@@ -444,3 +465,253 @@ for (const [result, parent, label] of [
       .toEqual([{ vault_folder: attempted, parent }]);
   });
 }
+
+const missing = error("vault.not_found", false);
+const other = "F:\\Viết\\Kho khác";
+const savedResume = {
+  target: { context_id: "context-b", doc_id: "doc-b" },
+  version_id: "version-b",
+  revision_id: "revision-b",
+  caret: null,
+  scroll_ratio: null,
+};
+const missingHeading = (page) =>
+  page.getByRole("heading", { name: "Không thấy thư mục kho" });
+const libraryHeading = (page) =>
+  page.getByRole("heading", { name: "Thư viện", exact: true });
+
+test("B36 4c after selecting a missing vault focuses Open another vault", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, missing],
+    folder(recent),
+    folder(attempted, false),
+    attempted,
+  );
+  await button(page, "Mở kho…").click();
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+  await expect(button(page, "Để sau, vẫn viết")).toBeDisabled();
+  const pick = button(page, "Mở kho khác…");
+  await expect(pick).toBeFocused();
+  await expect(pick).toHaveClass(/\bprimary\b/);
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Mở thư mục cha")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests))
+    .toEqual(["pick", { vault_folder: attempted, parent: true }]);
+});
+
+test("B36 4c cancellation preserves the attempted vault and restores focus", async ({
+  page,
+}) => {
+  await start(page, [missing], folder(recent), folder(attempted, false), null, {
+    holdPicker: true,
+  });
+  const pick = button(page, "Mở kho khác…");
+  await pick.press("Enter");
+  await expect(pick).toHaveAttribute("aria-busy", "true");
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Mở thư mục cha")).toBeFocused();
+  await page.evaluate(() => window.finishVaultPicker());
+  await expect(pick).toBeFocused();
+  await expect(pick).toBeEnabled();
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+  await button(page, "Mở thư mục cha").click();
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests))
+    .toEqual(["pick", { vault_folder: attempted, parent: true }]);
+});
+
+test("B36 4c owns the open attempt while the picker is pending", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [missing, opened(true)],
+    folder(recent),
+    folder(attempted, false),
+    other,
+    { holdPicker: true, resumePoint: savedResume },
+  );
+  const pick = button(page, "Mở kho khác…");
+  const showParent = button(page, "Mở thư mục cha");
+  await pick.press("Enter");
+  await expect(pick).toHaveAttribute("aria-busy", "true");
+  await expect(showParent).toBeDisabled();
+  await showParent.press("Enter");
+  await pick.press("Enter");
+  expect(await page.evaluate(() => window.folderRequests)).toEqual(["pick"]);
+  expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+  await page.evaluate(() => window.finishVaultPicker());
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([other]);
+  const requests = await page.evaluate(() => window.vaultRequests);
+  expect(requests).toHaveLength(2);
+  expect(requests[1].vault_folder).toBe(other);
+  expect(requests[1].op_id).not.toBe(requests[0].op_id);
+  expect(await page.evaluate(() => window.resumeReads)).toBe(0);
+});
+
+for (const [result, heading] of [
+  [error("vault.locked", true), "Kho đang bị một chương trình khác giữ"],
+  [missing, "Không thấy thư mục kho"],
+]) {
+  test(`B36 4c points to the selected vault after ${result.code}`, async ({
+    page,
+  }) => {
+    await start(
+      page,
+      [missing, result, opened(true)],
+      folder(recent),
+      folder(attempted, false),
+      other,
+      { resumePoint: savedResume },
+    );
+    await button(page, "Mở kho khác…").click();
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByText(other, { exact: true })).toBeVisible();
+    await expect(page.getByText(attempted, { exact: true })).toHaveCount(0);
+    const requests = await page.evaluate(() => window.vaultRequests);
+    expect(requests).toHaveLength(2);
+    expect(requests[1].vault_folder).toBe(other);
+    expect(requests[1].op_id).not.toBe(requests[0].op_id);
+    if (result.code === "vault.locked") {
+      await button(page, "Thử lại").click();
+      await expect(libraryHeading(page)).toBeVisible();
+      expect(await page.evaluate(() => window.vaultRequests)).toEqual([
+        ...requests,
+        requests[1],
+      ]);
+    } else {
+      await button(page, "Mở thư mục cha").click();
+      await expect
+        .poll(() => page.evaluate(() => window.folderRequests))
+        .toEqual(["pick", { vault_folder: other, parent: true }]);
+    }
+  });
+}
+
+test("B36 retries a generic open failure for the selected vault", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [missing, error("io.unreadable", false), opened(true)],
+    folder(recent),
+    folder(attempted, false),
+    other,
+    { resumePoint: savedResume },
+  );
+  await button(page, "Mở kho khác…").click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await button(page, "Mở kho").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  const [startup, selected, retry] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(selected.vault_folder).toBe(other);
+  expect(selected.op_id).not.toBe(startup.op_id);
+  expect(retry).toEqual(selected);
+});
+
+test("B36 4c keeps writing in the open workspace (regression)", async ({
+  page,
+}) => {
+  await start(page, [opened(false)], folder(recent), folder(attempted, false));
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(button(page, "Mở kho khác…")).toHaveCount(0);
+  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([attempted]);
+  expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+});
+
+for (const [name, result, primary] of [
+  ["closed-workspace", missing, "Mở kho khác…"],
+  ["open-workspace", opened(false), "Để sau, vẫn viết"],
+]) {
+  for (const width of [1000, 360]) {
+    test(`B36 4c geometry for ${name} at ${width} px`, async ({
+      page,
+    }, info) => {
+      await page.setViewportSize({ width, height: 600 });
+      await start(page, [result], folder(recent), folder(attempted, false));
+      const main = page.getByRole("main");
+      const rail = page.getByRole("navigation");
+      const mark = main.locator("[data-vault-badge]");
+      const actions = main.locator("[data-vault-actions]");
+      const action = button(page, primary);
+      const link = button(page, "Mở thư mục cha");
+      await expect(action).toBeFocused();
+      const [nav, content, badge, heading, row, control, footer] =
+        await Promise.all(
+          [rail, main, mark, missingHeading(page), actions, action, link].map(
+            (locator) => locator.boundingBox(),
+          ),
+        );
+      expect(nav).toMatchObject({ x: 0, y: 36, width: 52 });
+      expect(content.x).toBe(nav.x + nav.width);
+      expect(badge).toMatchObject({ x: content.x + 32, width: 40, height: 40 });
+      expect(heading.x).toBe(badge.x);
+      expect(heading.y).toBeGreaterThanOrEqual(badge.y + badge.height);
+      expect(row.x).toBe(badge.x);
+      expect(row.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+      expect(control.height).toBe(32);
+      expect(control.x + control.width).toBeLessThanOrEqual(width - 32);
+      if (result.status !== "opened") {
+        const disabled = await button(page, "Để sau, vẫn viết").boundingBox();
+        expect(disabled).toMatchObject({ x: row.x, height: 32 });
+        if (control.y === disabled.y) {
+          expect(control.x - disabled.x - disabled.width).toBe(8);
+        } else {
+          expect(width).toBe(360);
+          expect(control).toMatchObject({
+            x: row.x,
+            y: disabled.y + disabled.height + 8,
+          });
+        }
+      }
+      expect(footer.x).toBe(row.x);
+      expect(footer.y - row.y - row.height).toBe(18);
+      expect(
+        await page.locator("body").evaluate((body) => body.scrollWidth),
+      ).toBe(width);
+      const path = info.outputPath(`vault-missing-${name}-${width}.png`);
+      await page.screenshot({ path });
+      await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
+    });
+  }
+}
+
+test("B36 4c keeps both navigation controls visible with a long path at 360×600", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 600 });
+  // Tên từng thư mục nằm trong cận NTFS dù cả đường dẫn vượt 260 đơn vị UTF-16.
+  const names = Array.from({ length: 6 }, (_, index) =>
+    `${index + 1} - ${"Thư mục viết truyện ".repeat(10)}`.padEnd(207, "ấ"),
+  );
+  const longPath = `E:\\${names.join("\\")}`;
+  await start(page, [missing], folder(recent), folder(longPath, false));
+  const path = page.getByText(longPath, { exact: true });
+  await expect(path).toBeVisible();
+  await expect(button(page, "Mở kho khác…")).toBeFocused();
+  await expect(button(page, "Cài đặt")).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "Trợ giúp")).toBeInViewport({ ratio: 1 });
+  const rect = await path.boundingBox();
+  expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
+  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
+    360,
+  );
+});
