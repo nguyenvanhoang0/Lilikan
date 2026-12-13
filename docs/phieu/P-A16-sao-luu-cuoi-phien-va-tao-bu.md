@@ -1,6 +1,6 @@
 # P-A16 · Sao lưu cuối phiên, tạo bù đầu phiên
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) (ánh xạ lỗi tệp và thử lại khóa chia sẻ, TL chốt 12/12), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` bền của Workspace; TL chốt 12/12 ở PR #171: không dùng mốc tạm của P-A15 để xác nhận độ phủ); **Mở khóa** P-C13, P-B24
 
 ## Mục lục đọc
