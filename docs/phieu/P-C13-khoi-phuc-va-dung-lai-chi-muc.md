@@ -1,7 +1,7 @@
 # P-C13 · Khôi phục và dựng lại chỉ mục
 
 - **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) (bộ chạy nền và sổ bộ chiếu), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); **Mở khóa** P-B24 (lệnh `search_index_rebuild`), P-B29
+- **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) (bộ chạy nền và sổ bộ chiếu), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) cho nghiệm thu ca 9; **Mở khóa** P-B24 (gọi sau đăng ký kho phục hồi), P-B29 (lệnh tìm)
 
 ## Mục lục đọc
 
@@ -15,11 +15,11 @@
 | 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–301 | 1.031 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–256 | 813 |
 
-Ngoài bảng: Bàn giao của P-C11 và P-A21 sau khi gộp; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `search_index_rebuild`.
+Ngoài bảng: Bàn giao của P-C11, P-A21 và P-A23 sau khi gộp; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `search_index_rebuild`.
 
 ## Mục tiêu
 
-Chỉ mục `index.sqlite3` hỏng, thiếu hoặc sai ID kho thì dựng lại hoàn toàn từ `workspace.sqlite3` trong nền, có tiến độ, hủy được và chạy lại được; sau khi kho được dựng lại hoặc khôi phục từ gói (P-A17), chỉ mục được lập lại. Tìm kiếm báo "đang cập nhật" suốt lúc dựng và chỉ nhận kết quả sau khi dựng xong. Kiểm bằng: xóa tệp `index.sqlite3`, mở kho, chạy dựng lại → tìm lại thấy mọi Doc.
+Chỉ mục `index.sqlite3` hỏng, thiếu hoặc sai ID kho thì dựng lại hoàn toàn từ `workspace.sqlite3` trong nền, có tiến độ, hủy được và chạy lại được; sau khi kho được dựng lại hoặc khôi phục từ gói (P-A17), chỉ mục được lập lại. Tìm kiếm báo "đang cập nhật" suốt lúc dựng. Khi thế hệ cũ còn dùng được, truy vấn tiếp tục trả kết quả của thế hệ đã công bố; kết quả từ tệp đang dựng chỉ có sau công bố. Kiểm bằng: xóa tệp `index.sqlite3`, mở kho, chạy dựng lại → tìm lại thấy mọi Doc.
 
 ## Bất biến
 
@@ -28,7 +28,7 @@ Chỉ mục `index.sqlite3` hỏng, thiếu hoặc sai ID kho thì dựng lại 
 3. **Việc nền chạy lại.** Có `job_id`; ngắt hay hủy ở biên lô, chạy lại tiếp được hoặc từ đầu mà kết quả như nhau (`op.cancelled` khi hủy). Ví dụ: hủy sau 100 Doc trong 250 → chạy lại ra đủ 250.
 4. **Sau dựng, bên nhận bắt kịp.** Con trỏ `search` đặt ở đầu sự kiện tại mốc đọc lúc dựng; sự kiện đến trong lúc dựng được xử lý sau. Ví dụ: mốc đọc 41, trong lúc dựng commit 42 → sau dựng bộ chạy nền xử lý 42, tìm thấy chữ của 42.
 5. **Quyền và phạm vi không đổi.** Dựng lại giữ cách ẩn nguồn của mô-đun tắt (đã có), kết quả chỉ ở bản chính hoặc đích được chỉ định. Ví dụ: Wiki tắt → dòng vẫn có trong chỉ mục, không hiện ở kết quả.
-6. **Lỗi hệ tệp giữ nguyên chỉ mục cũ.** Đầy ổ hoặc khóa khi dựng (P-A21) → báo lỗi theo ánh xạ của P-A21, `index.sqlite3` cũ không đổi. Ví dụ: ổ đầy ở byte 400 của tệp tạm → tệp tạm bị dọn, chỉ mục cũ nguyên.
+6. **Lỗi hệ tệp giữ nguyên dữ liệu và thế hệ chỉ mục cũ.** Đầy ổ hoặc khóa khi dựng → báo lỗi theo P-A23, dùng lịch lỗi P-A21 để kiểm. Ví dụ: ổ đầy ở byte 400 của tệp tạm → tệp tạm bị dọn, dữ liệu chỉ mục cũ nguyên. Với chỉ mục đã checkpoint trước khi lấy mốc so sánh, byte tệp đích giữ nguyên. Nếu chỉ mục cũ có WAL chứa commit, checkpoint có thể chuyển trang đã commit vào tệp chính. Ca này đối chiếu dữ liệu, thế hệ và con trỏ trước/sau lỗi.
 
 ## Bảng ca
 
@@ -41,15 +41,22 @@ Chỉ mục `index.sqlite3` hỏng, thiếu hoặc sai ID kho thì dựng lại 
 | 5 | Hủy sau 100 trong 250 Doc | `op.cancelled`; chạy lại ra đủ 250 |
 | 6 | Commit mốc 42 trong lúc dựng ở mốc 41 | Sau dựng, 42 được xử lý; tìm thấy chữ của 42 |
 | 7 | Wiki tắt, có hồ sơ | Dòng có trong chỉ mục; ẩn khỏi kết quả |
-| 8 | Đầy ổ khi ghi tệp tạm (**P-A21**) | Lỗi theo P-A21; chỉ mục cũ nguyên; tệp tạm dọn |
-| 9 | Khóa chia sẻ ở bước đổi tên công bố, hết thử lại (**P-A21**) | Lỗi; chỉ mục cũ nguyên |
-| 10 | Kho vừa dựng lại từ gói (P-A17) | Lập chỉ mục tự chạy; `updating` đúng |
+| 8 | Đầy ổ khi ghi tệp tạm (**P-A21**) | P-A21 tiêm Win32 112 ở byte 400, trả `io.disk_full`; `SQLITE_FULL` thật trả `db.disk_full`. Chỉ mục cũ nguyên; tệp tạm dọn |
+| 9 | Khóa chia sẻ ở bước đổi tên công bố, hết thử lại (**P-A21**, ngân sách **P-A23**) | `op.timeout`; thế hệ, con trỏ, kết quả cũ giữ nguyên |
+| 10 | Bản làm việc hợp lệ có ID kho và chưa có thế hệ Index hợp lệ sau đăng ký | Nhận `job_id`, bắt đầu dựng và `search_status.updating = true`; ca phục hồi từ gói thật do P-B24 nối và kiểm |
 | 11 | Hai lệnh dựng lại gửi liên tiếp | Một lượt chạy; lượt hai nhận lại `job_id` đang chạy |
-| 12 | `search_query` trong lúc dựng | Báo đang cập nhật; kết quả chỉ từ chỉ mục đã công bố |
+| 12 | `search_query` trong lúc dựng | `search_status.updating = true`; `search_query` chỉ trả kết quả của thế hệ đã công bố, hoặc rỗng nếu thế hệ cũ hỏng, thiếu hay sai ID kho |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` (tệp mới cho dựng lại theo lệnh; dùng lại hàm dựng có sẵn ở `index.rs`) và bộ thử. Không chạm `n1_vault/` (dùng `jobs.rs` có sẵn), `src-tauri/`, `app/`, migration.
+`crates/lilikan-core/src/foundation/n5_search/` (dựng lại, trạng thái, khóa công bố và bộ thử; dùng lại đường chiếu ở `index.rs`). Phần mở rộng N1 giới hạn ở `n1_vault/storage/mod.rs`, `n1_vault/storage/writer.rs`, `n1_vault/storage/tests.rs` hoặc `n1_vault/storage/tests/` cho vòng đời Index, và `n1_vault/jobs.rs` cùng `n1_vault/storage/tests/jobs.rs` cho tiến độ việc tính ngoài giao dịch. N1 giữ quyền mở/đóng kết nối và thay tệp, N5 giữ sổ bộ chiếu, thế hệ và nội dung chỉ mục. `src-tauri/`, `app/` và migration thuộc các phiếu tương ứng.
+
+## Đã chốt (13/12, sau duyệt kế hoạch #189)
+
+- **Vòng đời Index (MHT-02/05).** Index thiếu, sai ID kho hoặc hỏng trong kho do Lilikan quản lý đi qua đường dựng lại. Workspace và Journal vẫn mở khi chỉ Index hỏng. Lỗi quyền, khóa hoặc hết chỗ giữ mã tương ứng. Dựng và kiểm tệp tạm cùng thư mục, commit, checkpoint và đóng hết kết nối tệp tạm. Khi công bố, dùng khóa N5 chung của C11 và quyền truy cập Index độc quyền của N1. Đợi các lượt đang dùng Index xong, kiểm lại ID và thế hệ, checkpoint nếu Index cũ còn dùng được, đóng writer và xử lý WAL/SHM trước thao tác thay tệp nguyên tử. Sau khi thay thành công, mở kết nối tới thế hệ mới. Nếu thay thất bại, mở lại thế hệ cũ còn dùng được. Ví dụ: 42 dựng trên snapshot đã chọn, 43 đã công bố → bỏ 42, giữ 43 và con trỏ. Sau công bố mới xác nhận con trỏ; nếu bị ngắt giữa hai bước, lần mở lại hòa giải hoặc chiếu lại từ mốc còn chờ.
+- **Việc nền.** Tính và ghi các lô dựng ở ngoài giao dịch ghi Workspace. Dùng các giao dịch Workspace ngắn để nhận việc, ghi số mục đã dựng, kết cục và xác nhận sau công bố. Giữ cách chạy giao dịch của các ca dùng `run_job` hiện có. Hai yêu cầu cùng kho trong lúc dựng nhận cùng `job_id`. Ví dụ: kết thúc lô 100/250, Doc khác vẫn lưu được; hủy ở biên lô trả `op.cancelled`, dọn tệp tạm, con trỏ cũ còn nguyên. Lần thử dựng lại từ đầu ghi tiến độ 0 trước lô đầu, chạy đủ 250.
+- **Trạng thái và điểm gọi.** Ca 12 đọc `search_status.updating`; `search_query` giữ hợp đồng kết quả. Ví dụ: con trỏ và đầu sự kiện cùng 41, đang dựng thủ công thế hệ 42 → `updating = true`, truy vấn chỉ thấy thế hệ 41 còn dùng được. C13 cung cấp điểm gọi lõi sau khi có ID kho bền. Ca 10 thử Workspace hợp lệ với Index thiếu hoặc lược đồ Index trống chưa có `search_meta`. P-B24 gọi điểm đó sau đăng ký kho phục hồi thành công từ P-A17 và kiểm ca thật. Lệnh tìm qua Tauri thuộc P-B29.
+- **Khóa chia sẻ (MHT-10).** Ca 9 dùng hàm thử lại P-A23 cho đúng thao tác thay tệp: 32/33 thử tới giới hạn số lượt hoặc 3.000 ms, chạm giới hạn trước thì dừng. Ví dụ: hai lỗi 32 rồi thành công tại 300 ms → công bố đúng một lần; khóa hết ngân sách → `op.timeout`, giữ thế hệ cũ và con trỏ.
 
 ## Hợp đồng
 
@@ -74,12 +81,12 @@ Không migration. Ghi `index.sqlite3` qua tệp tạm; ghi `op_jobs`.
 
 ## Nghiệm thu
 
-- [ ] 12 ca có bộ thử, đỏ trước khi sửa
+- [ ] 12 ca có bộ thử. Ca 6 giữ làm hồi quy nếu xanh trên mã cũ; các ca còn lại đi qua đúng biên và đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
-Lệnh Tauri (P-B24); tìm mới (P-C12); dựng kho (P-A17); bộ chạy nền sau ghi (P-C11).
+Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới (P-C12); dựng kho (P-A17); bộ chạy nền sau ghi (P-C11).
 
 ## Bàn giao
 
