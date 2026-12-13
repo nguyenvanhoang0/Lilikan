@@ -174,7 +174,7 @@ mod tests {
     use serde_json::{Value, json};
     use uuid::Uuid;
 
-    use super::{RetryPolicy, retry_file_operation};
+    use super::{RetryPolicy, retry_file_operation, with_file_retry};
     use crate::common::{
         clock::{Clock, TestClock},
         error::AppError,
@@ -334,6 +334,82 @@ mod tests {
                 assert!(!root.join("41").exists());
             }
         }
+    }
+
+    #[test]
+    fn round_one_package_api_replays_sharing_faults() {
+        // Nghiệm thu P-A23, B1: A16–A18 gọi đúng hàm công bố dùng trong sản phẩm.
+        let clock = TestClock::new(0);
+        let publication = Publication::staged();
+        let root = &publication.directory.0;
+        let mut result = None;
+        let mut times = Vec::new();
+        let schedule = [
+            at(RENAME, 1, Fault::SharingViolation),
+            at(RENAME, 2, Fault::SharingViolation),
+        ];
+        let registry = file_ops::with_faults(&schedule, || {
+            result = Some(with_file_retry(&clock, || {
+                times.push(clock.monotonic_elapsed());
+                file_ops::rename(RENAME, &root.join("41.tmp"), &root.join("41"))
+            }));
+        });
+        assert_eq!(result, Some(Ok(())), "{registry:?}; {times:?}");
+        assert_eq!(registry.unwrap().1[RENAME], 3);
+        assert_eq!(times, [0, 100, 300].map(Duration::from_millis));
+        assert_eq!(fs::read(root.join("41")).unwrap(), b"new");
+        assert!(!root.join("41.tmp").exists());
+    }
+
+    #[test]
+    fn round_one_package_api_exhausts_at_virtual_deadline() {
+        // Nghiệm thu P-A23, B1: chỉ năm lượt I/O trong ngân sách mặc định.
+        let clock = TestClock::new(0);
+        let publication = Publication::staged();
+        let root = &publication.directory.0;
+        let mut result = None;
+        let mut times = Vec::new();
+        let schedule: Vec<_> = (1..=5)
+            .map(|visit| at(RENAME, visit, Fault::SharingViolation))
+            .collect();
+        let registry = file_ops::with_faults(&schedule, || {
+            result = Some(with_file_retry(&clock, || {
+                times.push(clock.monotonic_elapsed());
+                file_ops::rename(RENAME, &root.join("41.tmp"), &root.join("41"))
+            }));
+        });
+        let error = result.unwrap().unwrap_err();
+        assert_eq!(
+            error.code, "op.timeout",
+            "{error:?}; {registry:?}; {times:?}"
+        );
+        assert_timeout(&error);
+        assert_eq!(registry.unwrap().1[RENAME], 5);
+        assert_eq!(times, [0, 100, 300, 700, 1500].map(Duration::from_millis));
+        assert_eq!(clock.monotonic_elapsed(), Duration::from_millis(3000));
+        publication.assert_state(false);
+    }
+
+    #[test]
+    fn round_one_probe_windows_wait_uses_clock() {
+        // Tái hiện riêng đường chờ trước khi nối đồng hồ, kể cả trên Linux.
+        let clock = TestClock::new(0);
+        let mut calls = 0;
+        let result = retry_file_operation(
+            &clock,
+            std::thread::sleep,
+            RetryPolicy::catalog().unwrap(),
+            true,
+            || {
+                calls += 1;
+                Err::<(), _>(io::Error::from_raw_os_error(32))
+            },
+        );
+        assert_timeout(&result.unwrap_err());
+        assert_eq!(
+            (calls, clock.monotonic_elapsed()),
+            (5, Duration::from_millis(3000))
+        );
     }
 
     #[test]
