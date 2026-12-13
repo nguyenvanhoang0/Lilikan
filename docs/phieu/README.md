@@ -51,6 +51,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
 | [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) | Mốc `commit_seq` bền của Workspace | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1) | P-A21 |
 | [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) | Ánh xạ lỗi tệp và thử lại khóa chia sẻ của bộ tệp | A | Đợt 2 (2b) | S | Cơ chế | Cơ chế (N1) | P-A21 |
+| [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) | Giữ siêu dữ liệu phiên bản ảnh trong bộ tệp v2 | A | Đợt 2 (2b) | S | Thẳng | — | P-A15 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |

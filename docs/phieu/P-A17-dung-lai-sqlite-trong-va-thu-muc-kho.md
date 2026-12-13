@@ -51,7 +51,7 @@ Từ một bộ tệp đã chụp, lõi dựng lại `workspace.sqlite3` **trố
 | 11 | Dựng lại thư mục vào thư mục có tệp lạ | không ngắt | `conflict.state`; không ghi |
 | 12 | Đích đầy hoặc khóa (**P-A21**) | giữa lúc ghi | Đầy: `io.disk_full`; khóa hết ngân sách: `op.timeout` (`share_violation`) theo P-A23; không mục sổ; kho nguồn nguyên |
 | 13 | Tiến trình B cố dựng vào cùng thư mục khi A đang dựng | lúc bắt đầu | B nhận `vault.locked` |
-| 14 | Toàn Thư viện: gói 2 Truyện + 1 bản thảo | không ngắt | Kho có đủ ba; liên kết nội bộ hợp lệ hai đầu |
+| 14 | Toàn Thư viện: gói 2 Truyện + 1 bản thảo, hai Truyện tạo qua đường thật | không ngắt | Kho có đủ ba; liên kết nội bộ hợp lệ hai đầu; đọc lại đủ 42 bản ghi mặc định của hai Truyện với đúng giá trị, phiên bản và thời điểm nguồn |
 
 ## Phạm vi sửa
 
@@ -59,12 +59,19 @@ Từ một bộ tệp đã chụp, lõi dựng lại `workspace.sqlite3` **trố
 
 Nối hàm nạp hồ sơ Wiki của [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md) qua điểm gọi codec do bên hợp thành cung cấp. Bộ thử tích hợp ca 1 được đặt ngoài `foundation/` để gọi hai phần thật. `src-tauri/`, `app/`, migration và ghi trực tiếp bảng mô-đun thuộc các phiếu tương ứng.
 
+Ngoại lệ ở N6 chỉ gồm hàm nạp và đọc kiểm trong `n6_framework/configuration/`, dòng khai báo và bộ thử. N6 chọn bảng và nhận cùng giao dịch dựng đang dùng ở A17. Phần này dùng chung đường đối chiếu của các chủ bảng để xác nhận cấu hình trước đăng ký. Phần đọc ảnh giới hạn ở đường dựng của A17 thuộc N1/N2. Phần chụp bổ sung trường do [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) thực hiện.
+
 ## Đã chốt (13/12, TL sau duyệt kế hoạch #195)
 
 - **Phiên bản gói.** Tại biên dựng kho, tiêu đề kê khai đọc được có định dạng vượt phiên bản hỗ trợ hoặc yêu cầu bộ đọc mới hơn hợp lệ → `vault.format_newer`. Gói v1, tiêu đề sai hoặc gói v2 thiếu hash bắt buộc → `io.unreadable`. Lấy phiên bản hỗ trợ từ danh mục P-A15, phân loại có cấu trúc từ cùng lần đọc kê khai, rồi giữ bước xác thực hiện có. `open_package` của P-A15 giữ hợp đồng cũ. Ví dụ: v3 cần bộ đọc v2 vẫn trả `vault.format_newer` trước mọi ghi. Hai phiên bản không hỗ trợ đều ngoài miền phục hồi thành công.
 - **Danh tính và công bố (MHT-02/05).** A17 điều phối dựng, đọc lại và đăng ký qua giao diện lõi. B24 dùng sổ `vaults.json` duy nhất dưới khóa P-B11. Với một `job_id`, sổ lưu dấu kê khai (SHA-256 byte của manifest đã kiểm) và đích chuẩn hóa. Giữ `vault_id` đã cấp trong ý định trước đổi tên. Chỉ ý định đã đọc kiểm đủ mới được hoàn tất khi phục hồi; bản dở bị dọn. Chốt mục và kết quả theo `job_id` trong cùng lần thay sổ. Ví dụ: J1 từ gói Truyện không có ID → cấp V1. Ngắt sau chốt rồi gửi lại J1 cùng gói và đích → vẫn V1, đúng một mục, không dựng lần hai. J1 với gói hoặc đích khác, hoặc đích thuộc kho khác → `conflict.state` trước ghi. Gói Toàn Thư viện giữ ID đã kê khai; ID đã thuộc một bản làm việc khác cũng trả `conflict.state`. Chốt mục phục hồi chưa tính là mở kho.
 - **Giao dịch nạp.** Chủ bảng ghi qua hàm nhận giao dịch của A17, theo thứ tự cấu trúc và nội dung rồi quan hệ; kiểm khóa ngoại và đọc lại trước đăng ký. Dùng đường khởi tạo hẹp cho Workspace tạm mới, giữ nguyên API ghi kho đang mở. Ví dụ: mốc nguồn 3 → mở lại vẫn đọc 3, lần ghi dữ liệu thật đầu tiên sau đăng ký mới lên 4. Gói mẫu D03 phải đọc lại được hồ sơ Hạnh đúng ID và loại `character` qua hàm nạp của M2; `xyz` ở ca 7 vẫn được báo chưa hỗ trợ và giữ nguyên byte nguồn.
 - **Ca ngắt.** A17 kiểm ca 2–4 qua đường dựng thật, với bộ đăng ký thử có trạng thái trên đĩa và được mở lại ở lượt sau. Ca 2 ngắt sau blob đầu, trước commit. Ca 3 ngắt sau đọc kiểm, trước công bố. Ca 4 ngắt sau công bố, trước trả kết quả. B24 lặp ca 3–4 với sổ thật và xác nhận đăng ký lỗi không khởi động C13.
+
+## Đã chốt (13/12, TL bổ sung N6 và ảnh)
+
+- **Cấu hình N6.** Chỉ nạp bảy loại bộ chụp v2 đã phát: `story_received_default → story_received_defaults`, `scope_setting → scope_settings`, `module_preference → module_preferences`, `feature_override → feature_overrides`, `policy_rule → policy_rules`, `policy_exception → policy_exceptions`, `kit_apply → kit_applies`. Giữ giá trị JSON, ID, phiên bản, thời điểm và tham chiếu từ gói. Ví dụ: ca 14 có 21 mặc định mỗi Truyện → đọc lại đúng 42 dòng, kể cả giá trị đã khác mặc định hiện tại. Hàm nạp dùng giao dịch A17 và không phát sự kiện đổi cấu hình. Bản ghi cấu hình sai kiểu hoặc hỏng tham chiếu → `io.unreadable`, không công bố mục kho.
+- **Ảnh đã thay phiên bản.** Đọc các trường P-A24 bổ sung cho hai dạng bản ghi ảnh v2. Ví dụ: mục tạo ở 10, ảnh PNG phiên bản 1 được thay bằng JPEG ở 30 → vẫn một ID ảnh, `current_ver=2`, đúng hai SHA-256 và MIME. Giờ tạo mục là 10, giờ tạo phiên bản 2 là 30. Gói v2 cũ với phiên bản hiện hành 1 và thiếu giờ riêng vẫn dùng giờ tạo mục như D03. Khi phiên bản hiện hành lớn hơn 1 mà thiếu giờ riêng, hoặc một SHA-256 thiếu MIME ở mọi bản ghi, trả `io.unreadable` kèm ID/phiên bản hoặc hash và giữ nguyên nguồn. Với gói v2 cũ chỉ thiếu `first_seen_utc_ms`, sổ byte N1 dùng giờ tạo thấp nhất của các phiên bản tham chiếu cùng hash, kể cả giờ tạo mục nếu đó là phiên bản 1 thiếu giờ riêng. Các giờ tạo mục và phiên bản giữ theo nguồn.
 
 ## Hợp đồng
 
@@ -92,6 +99,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 ## Nghiệm thu
 
 - [ ] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
+- [ ] Ca 14 so đủ bộ khóa và dữ liệu của 42 dòng mặc định nguồn, kiểm bản ghi N6 có tham chiếu sai không để lại kho. Ca kề ảnh thay phiên bản dùng gói do bộ chụp sau P-A24 tạo, mở lại từ đĩa và đối chiếu hai hash, MIME và giờ tạo. Kiểm lại gói D03 v2 cũ và các ca lỗi thiếu giờ hoặc MIME
 - [ ] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
