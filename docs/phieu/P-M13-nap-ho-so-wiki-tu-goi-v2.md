@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A17, ca 1](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md#bảng-ca), cung cấp hàm nạp hồ sơ mẫu trong giao dịch dựng kho.
 - **Bản sửa của** Không có.
 
-- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-D03](P-D03-mau-vong-sqlite-bo-tep.md), [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md); **Mở khóa** nghiệm thu ca 1 P-A17
 
 ## Mục lục đọc
@@ -38,13 +38,13 @@ Trong miền: bản ghi Wiki cơ bản v1 trên Workspace mới của A17, có p
 ## Đã chốt (13/12, TL sau duyệt vòng 1 #210)
 
 - **Mốc của sổ `objects`.** Dòng sổ do M13 tạo giữ `created_utc_ms = updated_utc_ms = giờ tạo` của bản ghi nguồn; giờ cập nhật nội dung hồ sơ chỉ nằm ở `wiki_profiles`. DDL chưa gán `updated_utc_ms` của sổ cho nội dung chi tiết, D03 dùng cùng giá trị ở hai mốc, nên không suy diễn thêm. Ví dụ: `wiki_profile` giờ tạo 1, giờ cập nhật 7 → `wiki_profiles = (1, 7)`, `objects = (1, 1)`.
-- **Dòng sổ đã có do A17 nạp** (dùng lại dòng khớp `kind` và `owner_scope_id`, giữ nguyên kể cả `archived`; khác loại hoặc phạm vi → `db.integrity`, rollback) và **hai Nên sửa của vòng 1** (`Deserialize` công khai đi qua `from_package_record`; ca có giờ tạo khác giờ cập nhật và tiêu đề NFD): chủ dự án quyết định 13/12 gộp phần nạp cơ bản đã Đạt trước, phần này **chuyển sang P-M14** (Hạng Thẳng, S). Không còn là nghiệm thu của phiếu này.
+- **Dòng sổ đã có do A17 nạp** (dùng lại dòng khớp `kind` và `owner_scope_id`, giữ nguyên kể cả `archived`; khác loại hoặc phạm vi → `db.integrity`, rollback) và **hai Nên sửa của vòng 1** (`Deserialize` công khai đi qua `from_package_record`; ca có giờ tạo khác giờ cập nhật và tiêu đề NFD): chủ dự án quyết định 13/12 gộp phần nạp cơ bản đã Đạt trước, phần này **chuyển sang [P-M14](P-M14-nap-ho-so-wiki-dong-so-co-san-va-bo-doc-chat.md)** (Hạng Thẳng, S). Không còn là nghiệm thu của phiếu này.
 
 ## Nghiệm thu
 
 - [x] Nạp hồ sơ Hạnh theo mẫu D03. Đọc `objects`, `wiki_profiles` và `wiki_profile_types` đối chiếu đúng ID, phạm vi, tên, loại và thời điểm. Wiki tắt vẫn nạp được.
 - [x] Thử với phạm vi sở hữu không hợp lệ. Thử thêm ca bên gọi ngắt trước commit. Mở lại không có hồ sơ hay đối tượng nạp dở trong cả hai ca.
-- [ ] Bàn giao chữ ký và bản ghi tối thiểu cho P-A17. P-A17 chạy ca 1 với hàm thật qua điểm gọi do bên hợp thành cung cấp. (Đã bàn giao chữ ký và mẫu, chờ P-A17 chạy ca 1.)
+- [x] Bàn giao chữ ký và bản ghi tối thiểu cho P-A17. P-A17 chạy ca 1 với hàm thật qua điểm gọi do bên hợp thành cung cấp. (Đã bàn giao chữ ký và mẫu; ca 1 chạy ở P-A17.)
 
 ## Bàn giao
 
