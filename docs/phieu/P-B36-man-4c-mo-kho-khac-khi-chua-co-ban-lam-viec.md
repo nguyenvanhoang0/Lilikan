@@ -1,6 +1,6 @@
 # P-B36 · Màn 4c: Mở kho khác… khi chưa có bản làm việc
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256 (Codex)
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Nam349256 (Codex)
 - **Cần có trước** [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) (màn Chưa mở kho, quyền giữ lượt mở, lệnh `vault_last_get`); **Mở khóa** —
 
 ## Mục lục đọc
