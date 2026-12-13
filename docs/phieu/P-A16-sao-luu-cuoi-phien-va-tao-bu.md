@@ -111,12 +111,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 7/7 mục phiếu và 1/1 mục Rust. Đọc thêm Bàn giao các phiếu P-A15, P-A21, P-A22, P-A23 và quyết định liên quan ở PR #171, #182, #193 để đối chiếu điểm nối chụp, mốc bền và lỗi tệp. Đọc khung Bàn giao, mẫu PR, quy tắc tài liệu và mục sở hữu N1 để chuẩn bị PR nháp.
-- **Đã xong** Nhận phiếu ở commit `1d780f0`. Kế hoạch 19 ô Bảng ca nằm trong bình luận PR nháp.
-- **Kiểm** Cổng bắt đầu đạt trên `968e2c7`. `python3 tools/quick_check.py` đạt 2/2 kiểm tra. Phiên kế hoạch chưa chạy ca đỏ hoặc bộ kiểm đầy đủ. Ca 19 chờ người kiểm Windows.
-- **Còn mở** Chờ Xác nhận kế hoạch theo §2. Sau xác nhận, chạy đối chứng ca đỏ rồi thực hiện từng mục Tiến độ.
-- **Tiêu hao** 1 phiên. Số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu và 1/1 mục Rust. Đối chiếu Bàn giao P-A15/P-A21/P-A22/P-A23, quyết định PR #171/#182/#193 và bốn điều kiện ở #194. Tra thêm thao tác tệp, bảng phạm vi, ca khóa kho và mốc bền để dựng đối chứng đúng biên.
+- **Đã xong** Đã xác nhận kế hoạch. Có 7 ca đối chứng trên mã nền `968e2c7`, gồm ngắt tiến trình sau khi hai ảnh flush và ngay sau công bố. Phần triển khai đang ở bước nối mốc.
+- **Kiểm** Bộ thử `n1_vault::backup::tests` có 5 đỏ đúng kỳ vọng và 2 xanh hồi quy. Xanh: ca 4 và biên SQLite của ca 9. Đỏ: ca 1–3, phần mốc ca 12 và ca mốc P-A22 độc lập. Fmt, Clippy lõi, kiểm SQLite, hợp đồng và ba lệnh pnpm đạt. Kiểm nhanh 4/6. Clippy và test toàn workspace dừng ở `glib-2.0`, máy thiếu `sudo` để dựng thư viện Tauri.
+- **Còn mở** Chốt phạm vi trước khi thay nguồn mốc. Còn kiểm độ phủ ở ca 12, bộ đệm cứu ở ca 9, các ô chưa có đối chứng, triển khai và kiểm đầy đủ. Ca 19 chờ người kiểm Windows.
+- **Tiêu hao** 2 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Xác nhận ngoại lệ hẹp cho `package/` để nối mốc P-A22 và cho phép tiêm lỗi vào I/O vùng tạm đang dùng trực tiếp `std::fs`. Đề xuất bên gọi chốt lưu và hẹn tạo bù, P-B24 nối luồng thật.
+Xác nhận ngoại lệ hẹp cho `package/` để nối mốc P-A22 và bọc I/O vùng tạm theo P-A23. Đề xuất bên gọi chốt lưu và hẹn tạo bù, P-B24 nối luồng thật. Xem câu hỏi dưới điều kiện duyệt ở PR #194.

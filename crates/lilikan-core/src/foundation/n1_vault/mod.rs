@@ -4,6 +4,8 @@
 
 pub mod archive;
 pub mod assets;
+#[cfg(test)]
+mod backup;
 pub mod core_events;
 pub mod export;
 mod file_errors;
