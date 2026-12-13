@@ -1,6 +1,6 @@
 # P-M02 · Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Đầu nhóm · **Dấu** Cơ chế (N10, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) (đã thảo luận, chủ dự án chốt 12/12); **Mở khóa** [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), phiếu hợp đồng đọc `wiki.v1`, phiếu chiếu tìm kiếm Wiki, phiếu M7 dùng đích `ref`, phiếu gói Wiki
 
 ## Mục lục đọc
@@ -108,7 +108,8 @@ Migration `m02_wiki/0002`: tạo `wiki_attribute_defs`, `wiki_attribute_options`
 ## Nghiệm thu
 
 - [x] 19 ca có bộ thử, đỏ trước khi sửa (ca hồi quy ghi trong bộ thử)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
+- [x] Các lệnh kiểm ở `AGENTS.md` và `kiem_tra.py` đạt
+- Điều kiện chuyển PR sang duyệt là CI 5/5, xem [kết quả CI trên PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
 - [x] Bàn giao nêu tên các bảng, cột, ca dùng và ghi chú cho phiếu hợp đồng đọc, chiếu tìm kiếm, M7
 
 ## Không làm
@@ -117,13 +118,12 @@ Gộp hồ sơ và xóa vĩnh viễn đích `ref` (P-M12); hợp đồng đọc 
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 Rust và 5/5 mục Tiếp tục. Đọc thêm `duyet-pr.md` §1–6 và bảng độ sâu §7, `docs/AGENTS.md` phần đầu tài liệu, DDL `objects` và dữ liệu mẫu để tự duyệt. Đối chiếu mã, cấu hình N6, đường mở kho N1 và các quyết định P-T04, #174, #177.
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 Rust và 5/5 mục Tiếp tục. Đọc thêm `duyet-pr.md` §1–6, bảng độ sâu §7, `docs/AGENTS.md` phần đầu tài liệu, DDL `objects` và dữ liệu mẫu để tự duyệt. Đối chiếu quyết định P-T04, #174, #177 và #187. Đọc các dòng đổi về CI ngày 13/12 để áp dụng khi theo dõi PR.
 - **Đã xong** · Migration `0002` thêm `wiki_attribute_defs.ref_kind`, `wiki_attribute_options.option_id`, `wiki_attribute_refs.(target_id, target_kind)` và `wiki_sections.{name,parent_section_code,hidden}`. Ca dùng `initialize_scope`, `create_definition`, `set_attribute`, `get_attribute`, `create_subsection`, `suggest_sections` giữ các bất biến khi đổi tên, ẩn, dời mục hoặc ngắt lượt ghi. Nạp lại giữ `role` của Hạnh và mọi định nghĩa đã sửa. #177 chốt `conflict.state` khi đổi kiểu đã dùng, thay `input.invalid` trong bình luận xác nhận. Đích thiếu trả `notfound.object`, đích sai loại trả `input.invalid`.
-- **Kiểm** · 19 ca M2 bao gồm điểm P-A14 được chạm khi tạo và khi thay đích và đối chứng `0001`. Lõi cũ từ chối kho thật `0002` mà không ghi. DDL 2.311 đạt, hợp đồng 222 đạt, kiểm app đạt. Bộ thử toàn workspace vướng bốn ca đếm cứng ở N1.
-- **Còn mở** · Phiếu nối gọi `initialize_scope` lúc mở kho ghi được và tạo Truyện. `wiki.v1` dùng ID tùy chọn và nhãn hiện hành, chiếu Wiki tra ngược ID kể cả mục ẩn, M7 dùng quy tắc đích có kiểu. P-M12 xử lý vòng đời đích.
-- **Tiêu hao** · 2 phiên. Thiếu số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Kiểm** · 19 ca M2 gồm đối chứng `0001` và điểm P-A14 khi tạo hoặc thay đích. Lõi cũ từ chối kho thật `0002` mà không ghi. Bốn ca N1 dùng bộ kiểm sổ migration và sổ chủ sở hữu đã gộp qua #187. Rust 592 đạt, 3 bỏ qua theo cấu hình. DDL 2.312 đạt, hợp đồng 222 đạt, mọi bộ kiểm trong `tools/` và ba lệnh kiểm app đều đạt. Xem [CI của PR #174](https://github.com/nguyenvanhoang0/Lilikan/pull/174/checks).
+- **Còn mở** · Duyệt mã vòng 1. Phiếu nối gọi `initialize_scope` lúc mở kho ghi được và tạo Truyện. `wiki.v1` dùng ID tùy chọn và nhãn hiện hành, chiếu Wiki tra ngược ID kể cả mục ẩn, M7 dùng quy tắc đích có kiểu. P-M12 xử lý vòng đời đích.
+- **Tiêu hao** · 4 phiên. Thiếu số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Cho phép cập nhật riêng các số đếm Workspace trong hai tệp thử N1 không? Migration tăng 169 lên 172 bảng và 17 lên 18 migration; phiếu hiện loại N1 khỏi phạm vi.
 - Nếu Truyện tham chiếu định nghĩa ở Thư viện, áp dụng qua cơ chế chia sẻ nào? Hiện giá trị tra từ điển theo phạm vi sở hữu của hồ sơ.
