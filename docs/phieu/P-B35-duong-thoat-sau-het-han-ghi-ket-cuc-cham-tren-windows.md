@@ -1,6 +1,6 @@
 # P-B35 · Đường thoát sau hạn ghi kết cục chậm trên Windows
 
-- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** 4 · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-B33](P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md) (xong 11/12) · **Mở khóa** —
 
 ## Mục lục đọc
@@ -17,7 +17,7 @@
 
 ## Mục tiêu
 
-**Chờ TL chốt sau ba vòng kiểm lại.** [Quyết định ngày 13/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7664224250) thay hướng khép ngay. Một trong 690 mẫu vượt cận, lần này ở đoạn Windows ghi `ExitTime` đến khi cha quan sát thoát. Chưa tái hiện được đoạn chậm trước `ExitTime` của [lượt trước](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481). Giữ PR nháp, chưa đổi cách xử lý mẫu vượt cận.
+**Kết luận ngày 13/12.** [TL chấp thuận đo lại từng mẫu](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7668173780) sau khi kiểm lại vòng đời P-B16 → P-B33 → P-B35. Trong 690 mẫu chỉ có một mẫu vượt cận. Windows đã ghi `ExitTime` trước đoạn chậm của mẫu đó. Chưa thấy bước chậm trong mã Lilikan. Giữ nguyên đường thoát sản phẩm và xử lý nhiễu ở bộ thử.
 
 **Mục tiêu ban đầu.** Xác định bước chậm sau khi bộ ghi trả về và chỉ sửa nếu có bằng chứng bước đó nằm trong mã Lilikan.
 
@@ -39,6 +39,8 @@ Bốn trong năm lượt Windows ban đầu đỏ, mỗi lần chỉ một mẫu
 - Giữ `b33_native_close_latency` trong CI thường. Theo [quy tắc thường trực](../quy-trinh/duyet-pr.md) mục 1 ([PR #186](https://github.com/nguyenvanhoang0/Lilikan/pull/186)), chỉ chạy lại job Rust Windows tối đa 2 lần nếu PR không chạm `window_recovery.rs`, `state.rs`, `tests/incident.rs`, chỉ ca này đỏ và có dòng `outside supported runner timing`. PR #159 chạm cả ba tệp nên không áp dụng ngoại lệ này.
 - Giữ `CloseCheckpoint` và các mốc từng chặng trong `cfg(test)`. Chỉ bản thử truyền thêm hàm quan sát vào `finish_incident`. Giữ nguyên hợp đồng, tham số và cách xử lý kết cục.
 - [Khảo sát ngày 12/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7647548112) đã thử ba cách thoát và dừng riêng WebView2. Sản phẩm tiếp tục dùng `std::process::exit(0)` như trước. Đã gỡ `winsafe` và mã khảo sát.
+- [Quyết định về ca 6](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7668173780) áp dụng cho từng mẫu. Từ 900 đến dưới 5.000 ms, chạy lại cùng ca và chế độ tối đa hai lần, dừng ở lần đạt đầu tiên. Ba lần cùng vượt hoặc bất kỳ lần nào từ 5.000 ms đều làm ca đỏ. Các lỗi kết cục, khóa kho và ghi bù vẫn làm ca đỏ ngay.
+- Cận dưới quyết định đo lại. Mỗi lần đo hợp lệ đóng góp một cận trên vào p95, kể cả lần vượt. Báo tổng số mẫu đo lại, số theo chế độ, số thứ tự mẫu và dãy số đo. Vẫn ghi rõ lượt thiếu bằng chứng theo P-B33. Việc lấy mẫu thay thế không đặt lại số lần đo lại.
 
 ## Bất biến
 
@@ -61,7 +63,9 @@ Bảng giữ các kỳ vọng ban đầu để đối chiếu. Quyết định k
 | 3 | `late-receipt` · hồi quy | bộ ghi trả về 501 | thoát trước 900; kết cục theo bảng ca P-B33; mẫu thiếu mốc giữ giao dịch ghi riêng, kiểm cận và loại khỏi p95 |
 | 4 | `release-slot`, đúng hạn | bộ ghi trả về 499 | thoát trước 900; `forced_close` |
 | 5 | `release-slot`, đúng hạn | bộ ghi trả về 480 | thoát sớm hơn ca 4; không phải đợi tới hạn |
-| 6 | Mẫu ngoài cận | thoát ở 905 | ca đỏ in ba khoảng của bất biến 5; không loại mẫu |
+| 6 | Mẫu ngoài cận | 905 → 899 hoặc 900 → 905 → 899 | xanh, in dòng “mẫu đã đo lại” và giữ mọi lần đo hợp lệ trong p95 |
+| 6a | Ba lần cùng vượt | 900 → 4.999 → 905 | đỏ, in cả ba số đo và các khoảng của bất biến 5 |
+| 6b | Chạm trần cứng | 5.000 ở lần đầu hoặc khi đo lại | đỏ ngay, không đo thêm |
 | 7 | Bản dựng không `cfg(test)` | — | không chứa mốc đo (kiểm bằng biên dịch) |
 | 8 | 30 mẫu mỗi ca trên Windows (đã bỏ theo quyết định khép 13/12) | — | 0 mẫu ngoài cận; bảng p95 từng khoảng trong Bàn giao |
 | 9 | Mở lại kho trên Windows | Windows vừa báo tiến trình thoát | mở lại kho ngay, khóa cũ đã nhả |
@@ -95,26 +99,26 @@ Không đổi.
 - [x] Giữ các mốc và ca kiểm thử, gỡ mã khảo sát và đối chiếu đường thoát với `main`
 - [x] Đối chiếu P-B16 → P-B33 → P-B35 và lịch sử CI trên `main`
 - [x] Gộp `main` tại `bb30ac6`, kiểm ba vòng Windows, gỡ mã khảo sát và cập nhật Bàn giao
-- [ ] TL chốt hướng sau ba vòng kiểm lại
+- [x] TL chốt hướng sau ba vòng kiểm lại
+- [x] Đo lại từng mẫu, cập nhật báo cáo và kiểm ca 6 cùng các ca kề biên
+- [x] Gộp `main` tại `3590dc3` gồm #187 và bộ thử N1 mới
 
 ## Nghiệm thu
 
-- [x] Ca 2 có mẫu vượt cận. Ca 3 là hồi quy. Ca 6 kiểm thông báo đủ các chặng khi vượt cận.
-- [x] Đối chiếu 270 mẫu thô và ghi rõ giới hạn của mẫu vượt cận trong Bàn giao.
+- [x] Ca 2 từng có mẫu vượt cận. Ca 3 là hồi quy. Ca 6 kiểm số lần đo, trần cứng, p95, các chặng và trường hợp đồng thời thiếu bằng chứng SQLite.
+- [x] Đối chiếu [ba vòng kiểm lại](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7668154727) với số liệu thô.
 - [x] Chạy bộ kiểm đầy đủ theo `AGENTS.md`. Xem kết quả CI trên [PR #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159/checks).
-- [ ] Người duyệt kiểm ở mức L3 rằng hành vi sản phẩm không đổi.
-
-Giữ PR nháp trong lúc chờ TL. Chưa có bản sửa sản phẩm.
+- [ ] Người duyệt L3 kiểm hành vi sản phẩm không đổi và đối chiếu các nhánh của ca 6.
 
 ## Không làm
 
-Giữ hạn 500 ms và cận < 900 ms. Đề xuất đo lại đúng mẫu vượt cận vẫn dùng cận này và đang chờ TL chốt. Không đánh dấu `#[ignore]` ca nào, không sửa bộ ghi, `finish_before` hay thiết kế P-B16.
+Chỉ đo lại đúng mẫu vượt cận, không nới cận. Giữ hạn 500 ms của bộ ghi và cận thoát < 900 ms cho từng lần đo. Không đánh dấu `#[ignore]` ca nào, không sửa bộ ghi, `finish_before`, đường thoát sản phẩm hay quy tắc chạy lại job trong `duyet-pr.md`. Ca 8 và ca 10 đã bỏ theo quyết định khép 13/12.
 
 ## Bàn giao
 
-- **Đã đọc 5/5** mục Tiếp tục, 5/5 mục phiếu và vòng đời P-B16 → P-B33 → P-B35.
-- **Đã xong** ba vòng theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7664224250). Đã gỡ `winsafe` và mã khảo sát. Giữ nguyên đường thoát, bộ ghi, hạn 500 ms và ca 6.
-- **Kiểm** nhanh 6/6, đủ 11/11 lệnh trên Linux và `cargo check` ngoài bản thử. Trên `windows-latest`, 30 mẫu mỗi ca. Tính p95 và tối đa trên cận trên ẩn → cha của mọi mẫu thô. Cận dưới xác định vi phạm.
+- **Đã đọc 5/5** mục Tiếp tục và 5/5 mục phiếu. Áp dụng [quyết định TL sau ba vòng kiểm lại](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7668173780).
+- **Đã xong** ca 6. Từ 900 ms đo lại cùng mẫu tối đa hai lần. Đỏ khi cả ba lần vượt hoặc ngay khi chạm 5.000 ms. Báo tổng, chế độ, số thứ tự mẫu và mọi số đo. Giữ mọi lượt hợp lệ trong p95. Hạn 500 ms, đường thoát, bộ ghi và hợp đồng không đổi. Đã gỡ `winsafe`, gộp `main` tại `3590dc3`.
+- **Kiểm.** Mã cũ đỏ ở 905 ms. Năm ca mô phỏng kiểm hai nhánh đạt, ba lần vượt, trần cứng và thiếu bằng chứng SQLite. Kiểm nhanh, bộ đầy đủ theo `AGENTS.md` và bản dựng ngoài bộ thử đạt trên Linux. Xem [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/159/checks). Ba vòng Windows trước sửa dùng 30 mẫu mỗi ca, p95 theo cận trên, vi phạm theo cận dưới.
 
 | Vòng | n | p95 (ms) | Tối đa (ms) | ≥ 900 ms | Chặng chậm | WebView2 còn sau 5 s |
 |---|---:|---:|---:|---:|---|---:|
@@ -122,7 +126,7 @@ Giữ hạn 500 ms và cận < 900 ms. Đề xuất đo lại đúng mẫu vư�
 | [2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49057364429/job/150900598068) · bỏ mốc chi tiết | 210 | 526 | 749 | 0 | Không vượt | 0 |
 | [3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49059013278/job/150905914681) · mốc vòng 1, đủ 9 ca | 270 | 531 | 640 | 0 | Không vượt | 0 |
 
-- **Còn mở.** Vòng 1, `saturated` mẫu 4, 929–937 ms. Bộ ghi trả ở 511,586 ms, gọi thoát ở 511,714 ms, tới `ExitTime` mất 1,197 ms. Luồng độc lập thấy tín hiệu sau `ExitTime` 409,851 ms. Hai vòng đầu dùng cửa sổ giả. Vòng 3 có 30 mẫu WebView2 thật. Chưa tái hiện vi phạm trước `ExitTime` từng mất 1.016 ms ở `close-busy`. Chưa thấy mã Lilikan chậm hay mốc đo gây trễ đáng kể. Một mẫu vượt chưa đủ so tỷ lệ. [PR #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159) vẫn nháp.
-- **Tiêu hao.** 9 phiên kể cả phiên bàn giao. Không có số đo % hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
+- **Còn mở.** Chờ duyệt L3. [Mẫu `close-busy` tại `bf792b3`](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) chậm 1.015,777 ms trước `ExitTime` vẫn chưa giải thích được và chưa tái hiện trong 690 mẫu.
+- **Tiêu hao.** 10 phiên. Không có số đo % hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Với một mẫu chậm ở chặng khác, TL có chấp thuận đo lại đúng mẫu ≥ 900 ms tối đa hai lần, báo số mẫu đo lại và đỏ ngay từ 5 giây, hay cần phép đo khác trước khi đổi ca 6?
+**Câu hỏi cho chủ dự án.** Không còn.
