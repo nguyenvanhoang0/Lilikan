@@ -2,14 +2,16 @@
 #![cfg(test)]
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::BTreeMap,
     fs::{self, File, OpenOptions},
     io::{self, Write},
     num::NonZeroUsize,
-    path::Path,
+    path::{Path, PathBuf},
     sync::Arc,
 };
+
+use uuid::Uuid;
 
 use super::{clock::TestClock, error::AppError};
 
@@ -48,6 +50,7 @@ struct Registry {
 thread_local! {
     // Giống điểm ngắt P-A14, lịch theo luồng gọi thao tác đồng bộ.
     static FILE_FAULT_REGISTRY: RefCell<Option<Registry>> = const { RefCell::new(None) };
+    static TAG_WIN32_FAULTS: Cell<bool> = const { Cell::new(false) };
 }
 
 struct RestoreRegistry<'a> {
@@ -58,6 +61,51 @@ struct RestoreRegistry<'a> {
 impl Drop for RestoreRegistry<'_> {
     fn drop(&mut self) {
         self.active.replace(self.previous.take());
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("Injected Win32 file error {0}")]
+struct InjectedWin32(i32);
+
+/// Gắn nguồn Win32 cho lỗi do lịch tiêm trong đúng thao tác I/O này.
+/// Lỗi từ hệ tệp thật đi qua nguyên trạng, kể cả khi số lỗi trùng mã Win32.
+pub(crate) fn with_win32_fault_source<T>(operation: impl FnOnce() -> T) -> T {
+    struct RestoreSource<'a>(&'a Cell<bool>, bool);
+
+    impl Drop for RestoreSource<'_> {
+        fn drop(&mut self) {
+            self.0.set(self.1);
+        }
+    }
+
+    TAG_WIN32_FAULTS.with(|tag| {
+        let _restore = RestoreSource(tag, tag.replace(true));
+        operation()
+    })
+}
+
+/// Tạo lỗi Win32 có đánh dấu nguồn cho mã mà lịch P-A21 chưa có.
+pub(crate) fn win32_test_error(code: i32) -> io::Error {
+    io::Error::new(
+        io::Error::from_raw_os_error(code).kind(),
+        InjectedWin32(code),
+    )
+}
+
+/// Đọc mã của lỗi Win32 đã đánh dấu tại điểm tiêm.
+pub(crate) fn injected_win32_code(error: &io::Error) -> Option<i32> {
+    error
+        .get_ref()?
+        .downcast_ref::<InjectedWin32>()
+        .map(|error| error.0)
+}
+
+fn fault_error(code: i32) -> io::Error {
+    if TAG_WIN32_FAULTS.get() {
+        win32_test_error(code)
+    } else {
+        io::Error::from_raw_os_error(code)
     }
 }
 
@@ -115,16 +163,16 @@ fn before_io(point: &'static str) -> io::Result<Option<usize>> {
             Ok(None)
         }
         Some(Fault::DiskFull { bytes_written }) => Ok(Some(bytes_written)),
-        Some(Fault::SharingViolation) => Err(io::Error::from_raw_os_error(ERROR_SHARING_VIOLATION)),
-        Some(Fault::AccessDenied) => Err(io::Error::from_raw_os_error(ERROR_ACCESS_DENIED)),
+        Some(Fault::SharingViolation) => Err(fault_error(ERROR_SHARING_VIOLATION)),
+        Some(Fault::AccessDenied) => Err(fault_error(ERROR_ACCESS_DENIED)),
         Some(Fault::PermissionDenied) => Err(io::ErrorKind::PermissionDenied.into()),
-        Some(Fault::PathTooLong) => Err(io::Error::from_raw_os_error(ERROR_FILENAME_EXCED_RANGE)),
+        Some(Fault::PathTooLong) => Err(fault_error(ERROR_FILENAME_EXCED_RANGE)),
     }
 }
 
 fn run<T>(point: &'static str, operation: impl FnOnce() -> io::Result<T>) -> io::Result<T> {
     if before_io(point)?.is_some() {
-        return Err(io::Error::from_raw_os_error(ERROR_DISK_FULL));
+        return Err(fault_error(ERROR_DISK_FULL));
     }
     operation()
 }
@@ -144,7 +192,7 @@ pub(crate) fn write_all(point: &'static str, file: &mut File, bytes: &[u8]) -> i
             ));
         }
         file.write_all(&bytes[..count])?;
-        return Err(io::Error::from_raw_os_error(ERROR_DISK_FULL));
+        return Err(fault_error(ERROR_DISK_FULL));
     }
     file.write_all(bytes)
 }
@@ -162,6 +210,28 @@ pub(crate) fn sync_all(point: &'static str, file: &File) -> io::Result<()> {
 /// Đọc kích thước tệp thật sau khi kiểm lỗi đã hẹn.
 pub(crate) fn file_len(point: &'static str, file: &File) -> io::Result<u64> {
     run(point, || Ok(file.metadata()?.len()))
+}
+
+/// Thư mục riêng cho một lượt thử lỗi tệp, tự dọn khi lượt thử kết thúc.
+pub(crate) struct TempDir(pub(crate) PathBuf);
+
+impl TempDir {
+    /// Tạo thư mục tên riêng dưới thư mục tạm của hệ điều hành.
+    pub(crate) fn new() -> Self {
+        Self::new_in(&std::env::temp_dir())
+    }
+
+    fn new_in(base: &Path) -> Self {
+        let path = base.join(format!("lilikan-{}", Uuid::new_v4()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }
 
 mod tests;

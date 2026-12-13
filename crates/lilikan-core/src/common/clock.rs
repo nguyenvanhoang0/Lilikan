@@ -11,6 +11,11 @@ pub trait Clock {
 
     /// Đọc thời lượng từ gốc đơn điệu của đồng hồ. Mốc này không lùi khi chỉnh giờ lịch.
     fn monotonic_elapsed(&self) -> Duration;
+
+    /// Chờ theo cùng nguồn thời lượng dùng để đo thời gian của thao tác.
+    fn wait(&self, duration: Duration) {
+        std::thread::sleep(duration);
+    }
 }
 
 /// Đồng hồ thật lấy mốc lịch từ hệ thống và đo thời lượng từ lúc tạo.

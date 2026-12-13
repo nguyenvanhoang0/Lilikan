@@ -21,11 +21,7 @@ impl TestClock {
 
     /// Tiến cả hai mốc một lượng mili giây không âm.
     pub(crate) fn advance_ms(&self, milliseconds: u64) {
-        let mut reading = self.0.lock().unwrap();
-        let utc_ms = UtcMs::try_from(i128::from(reading.utc_ms) + i128::from(milliseconds))
-            .expect("test clock UTC overflow");
-        let elapsed = reading.elapsed + Duration::from_millis(milliseconds);
-        *reading = Reading { utc_ms, elapsed };
+        self.wait(Duration::from_millis(milliseconds));
     }
 
     /// Đặt mốc lịch, kể cả lùi giờ, mà không chạm mốc đơn điệu.
@@ -41,5 +37,14 @@ impl Clock for TestClock {
 
     fn monotonic_elapsed(&self) -> Duration {
         self.0.lock().unwrap().elapsed
+    }
+
+    fn wait(&self, duration: Duration) {
+        let mut reading = self.0.lock().unwrap();
+        let millis = i128::try_from(duration.as_millis()).expect("test duration overflow");
+        let utc_ms =
+            UtcMs::try_from(i128::from(reading.utc_ms) + millis).expect("test clock UTC overflow");
+        let elapsed = reading.elapsed + duration;
+        *reading = Reading { utc_ms, elapsed };
     }
 }
