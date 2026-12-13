@@ -90,11 +90,11 @@ Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới 
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục sửa góp ý + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm lưu ý tự duyệt và giới hạn bản sửa trong `duyet-pr.md`, nhận xét vòng 1 và quyết định TL #189; tra danh mục lỗi và đường gọi N1/N5 để đối chiếu hai điểm chặn.
-- **Đã xong** B1 xác nhận mốc snapshot trước, nhả quyền giữ việc và khóa cập nhật, rồi giao bộ chạy C11 xử lý phần còn chờ theo lô. B2 giữ `io.permission` cho quyền tệp Index kể cả khi kết nối ghi cũ còn mở, và `vault.read_only` cho chính sách kho. Ca kề kiểm thế hệ, con trỏ, byte, kết quả cũ, và chạy lại sau khi có quyền.
-- **Kiểm** `cargo test --locked -p lilikan-core p_c13_round_one_` đỏ B1 và B2 trên nền `95d29bd` kèm commit bộ thử `b78c469`. B1 dừng ở con trỏ 2, đầu 3. B2 trả `vault.read_only` cho tệp. Ca kề kết nối đang mở cho thấy có thể thay tệp trước khi bổ sung kiểm quyền. Sau sửa 53 ca N5 đạt, gồm ca 6 đồng bộ và chiều mất `application_id`. Bộ kiểm Rust, SQLite, hợp đồng, gói mẫu, tools và ba lệnh app đạt cục bộ. CI xem trên PR.
+- **Đã đọc** 6/6 mục bước sửa góp ý + 5/5 mục phiếu. Đọc thêm báo cáo vòng 2 và quyết định TL #189, đường ghi và công bố ở N1, bộ thử lỗi N5, mã lỗi và ánh xạ P-A23 để đối chiếu quyền ghi hiệu lực.
+- **Đã xong** B2 kiểm quyền ghi bằng cách mở chính tệp đích dưới khóa Index, đóng handle kiểm trước checkpoint và đổi tên. Từ chối quyền trả `io.permission`, giữ thế hệ, con trỏ, byte và kết quả cũ. Ca kề phủ `0444`, kho chỉ đọc và cấp lại quyền để dựng đến mốc mới. TL đã xác nhận B1 bắt kịp qua C11 sau khi nhả khóa dựng.
+- **Kiểm** `cargo test --locked -p lilikan-core p_c13_round_two_denies_effective_index_write_with_open_writer` đỏ trên nền đã rebase `b5eff34` với bộ thử `fe84579`: mở ghi mới bị từ chối nhưng lượt dựng đổi tên một lần và đổi snapshot Index. Sau sửa 54 ca N5 đạt. Bộ kiểm Rust, SQLite, hợp đồng, gói mẫu, tools và ba lệnh app đạt cục bộ. CI xem trên PR.
 - **Còn mở** P-B24 gọi `start_search_after_restore(&index, limit, now)` sau đăng ký và kiểm luồng phục hồi thật. Bên nối dựng dùng `start_search_rebuild`, `Vault::job_status` và `cancel_search_rebuild`. Bên nối tìm đọc `search_status.updating`.
-- **Tiêu hao** 4 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
+- **Tiêu hao** 5 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 

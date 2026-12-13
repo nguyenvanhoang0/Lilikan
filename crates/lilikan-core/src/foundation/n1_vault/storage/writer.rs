@@ -116,10 +116,11 @@ impl IndexAccess {
     pub(super) fn write<T>(
         &self,
         directory: &Path,
+        clock: &dyn Clock,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
         let mut slot = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
-        writable_index_writer(&mut slot, directory)?.run(|conn| {
+        writable_index_writer(&mut slot, directory, clock)?.run(|conn| {
             conn.pragma_update(None, "query_only", false)?;
             operation(conn)
         })
@@ -139,7 +140,7 @@ impl IndexAccess {
             .get_mut()
             .unwrap_or_else(PoisonError::into_inner);
         if available {
-            writable_index_writer(writer, directory)?.run(|conn| {
+            writable_index_writer(writer, directory, clock)?.run(|conn| {
                 // Đợi lượt ghi SQLite đã bắt đầu trước khi đối chiếu metadata.
                 conn.pragma_update(None, "query_only", false)?;
                 let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -149,7 +150,7 @@ impl IndexAccess {
             })?;
         } else {
             confirm(None)?;
-            require_writable_index_file(&path)?;
+            require_writable_index_file(&path, clock)?;
         }
         // Nhả cả writer đang nhàn trước khi đổi tên trên Windows.
         drop(writer.take());
@@ -174,7 +175,9 @@ impl IndexAccess {
 fn writable_index_writer<'a>(
     slot: &'a mut Option<Writer>,
     directory: &Path,
+    clock: &dyn Clock,
 ) -> Result<&'a Writer, AppError> {
+    require_writable_index_file(&directory.join(DbFile::Index.name()), clock)?;
     if slot.is_none() {
         let conn = open_file(directory, DbFile::Index)?;
         // SQLite có thể hạ quyền khi mở. Giữ ô writer trống để lần thử sau mở lại.
@@ -182,22 +185,20 @@ fn writable_index_writer<'a>(
             return Err(AppError::new("io.permission").with_detail("Index connection is read-only"));
         }
         *slot = Some(Writer::start(DbFile::Index, conn)?);
-    } else {
-        // Kết nối có thể còn quyền ghi cũ dù tệp đã chuyển sang chỉ đọc.
-        require_writable_index_file(&directory.join(DbFile::Index.name()))?;
     }
     slot.as_ref().ok_or_else(|| AppError::new("internal.bug"))
 }
 
-fn require_writable_index_file(path: &Path) -> Result<(), AppError> {
-    match fs::metadata(path) {
-        Ok(metadata) if metadata.permissions().readonly() => {
-            Err(AppError::new("io.permission").with_detail("Index file is read-only"))
+fn require_writable_index_file(path: &Path, clock: &dyn Clock) -> Result<(), AppError> {
+    // Kết nối SQLite đang mở có thể còn quyền cũ. Kiểm bằng handle mới và đóng trước khi thay tệp.
+    with_file_retry(clock, || match OpenOptions::new().write(true).open(path) {
+        Ok(file) => {
+            drop(file);
+            Ok(())
         }
-        Ok(_) => Ok(()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error.into()),
-    }
+        Err(error) => Err(error),
+    })
 }
 
 pub(super) fn stage_index<T>(

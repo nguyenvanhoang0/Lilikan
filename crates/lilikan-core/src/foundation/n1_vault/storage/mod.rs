@@ -429,7 +429,7 @@ impl Vault {
         if self.is_read_only() {
             return Err(AppError::new("vault.read_only"));
         }
-        access.write(self.directory(), operation)
+        access.write(self.directory(), self.storage.clock.as_ref(), operation)
     }
 
     fn with_connection<T>(
