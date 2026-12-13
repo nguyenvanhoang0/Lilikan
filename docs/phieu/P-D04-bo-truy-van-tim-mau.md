@@ -10,7 +10,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.8. Văn bản Unicode và tiếng Việt: bất biến và bảng ca | 478–522 | 1.725 |
-| 2 | `docs/phieu/P-C12-tim-co-dau-khong-dau-dung-unicode.md` | Bảng ca | 34–48 | 233 |
+| 2 | `docs/phieu/P-C12-tim-co-dau-khong-dau-dung-unicode.md` | Bảng ca | 40–55 | 291 |
 | 3 | `docs/phieu/P-D05-bo-chuoi-unicode-mau.md` | Mục tiêu | 20–23 | 65 |
 | 4 | `docs/phat-trien/sqlite/README.md` | toàn tệp | 1–48 | 758 |
 
