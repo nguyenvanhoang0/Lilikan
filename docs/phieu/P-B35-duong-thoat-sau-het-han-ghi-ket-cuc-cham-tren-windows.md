@@ -17,7 +17,7 @@
 
 ## Mục tiêu
 
-**Kết luận khép ngày 13/12.** Theo [quyết định TL và chủ dự án](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7663344425), xếp `b33_native_close_latency` vào nhóm ca nhiễu miền tải runner. Trong 270 mẫu thô, chỉ một mẫu vượt cận. Đoạn chậm nằm giữa mốc gọi thoát và lúc Windows ghi `ExitTime`. Giữ nguyên đường thoát sản phẩm, hạn 500 ms và cận quan sát < 900 ms. PR giữ các mốc và ca kiểm thử để phân biệt từng chặng khi gặp lại mẫu chậm.
+**Chờ TL chốt sau ba vòng kiểm lại.** [Quyết định ngày 13/12](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7664224250) thay hướng khép ngay. Một trong 690 mẫu vượt cận, lần này ở đoạn Windows ghi `ExitTime` đến khi cha quan sát thoát. Chưa tái hiện được đoạn chậm trước `ExitTime` của [lượt trước](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481). Giữ PR nháp, chưa đổi cách xử lý mẫu vượt cận.
 
 **Mục tiêu ban đầu.** Xác định bước chậm sau khi bộ ghi trả về và chỉ sửa nếu có bằng chứng bước đó nằm trong mã Lilikan.
 
@@ -52,7 +52,7 @@ Chốt 11/12 (TL). Mốc đo từ lúc cửa sổ bị ẩn (t = 0), đơn vị 
 
 ## Bảng ca
 
-Bảng giữ các kỳ vọng ban đầu để đối chiếu. Cùng một mẫu không đạt tiêu chí của ca 8 và ca 10. Quyết định khép giữ nguyên cận và miễn các bước nghiệm thu sau sửa.
+Bảng giữ các kỳ vọng ban đầu để đối chiếu. Quyết định khép ngày 13/12 bỏ ca 8 và ca 10 khỏi nghiệm thu sau sửa. Khi kiểm lại vẫn báo số mẫu vượt cận và số tiến trình WebView2 còn sau 5 giây.
 
 | # | Ca | Mốc trước thoát | Kết quả bắt buộc |
 |---|---|---|---|
@@ -63,9 +63,9 @@ Bảng giữ các kỳ vọng ban đầu để đối chiếu. Cùng một mẫu
 | 5 | `release-slot`, đúng hạn | bộ ghi trả về 480 | thoát sớm hơn ca 4; không phải đợi tới hạn |
 | 6 | Mẫu ngoài cận | thoát ở 905 | ca đỏ in ba khoảng của bất biến 5; không loại mẫu |
 | 7 | Bản dựng không `cfg(test)` | — | không chứa mốc đo (kiểm bằng biên dịch) |
-| 8 | 30 mẫu mỗi ca trên Windows | — | 0 mẫu ngoài cận; bảng p95 từng khoảng trong Bàn giao |
+| 8 | 30 mẫu mỗi ca trên Windows (đã bỏ theo quyết định khép 13/12) | — | 0 mẫu ngoài cận; bảng p95 từng khoảng trong Bàn giao |
 | 9 | Mở lại kho trên Windows | Windows vừa báo tiến trình thoát | mở lại kho ngay, khóa cũ đã nhả |
-| 10 | Dọn WebView2 trên Windows | chụp danh sách tiến trình con trước thoát | không còn tiến trình `msedgewebview2` đã chụp sau 5 giây |
+| 10 | Dọn WebView2 trên Windows (đã bỏ theo quyết định khép 13/12) | chụp danh sách tiến trình con trước thoát | không còn tiến trình `msedgewebview2` đã chụp sau 5 giây |
 
 ## Phạm vi sửa
 
@@ -93,7 +93,9 @@ Không đổi.
 - [x] Khảo sát dừng riêng WebView2 con trên 30 mẫu ca 2 theo quyết định TL
 - [x] Đo trực tiếp 30 mẫu mỗi ca B33 trên Windows và xác định đoạn vượt cận
 - [x] Giữ các mốc và ca kiểm thử, gỡ mã khảo sát và đối chiếu đường thoát với `main`
-- [x] Ghi Bàn giao theo kết luận khép ngày 13/12
+- [x] Đối chiếu P-B16 → P-B33 → P-B35 và lịch sử CI trên `main`
+- [x] Gộp `main` tại `bb30ac6`, kiểm ba vòng Windows, gỡ mã khảo sát và cập nhật Bàn giao
+- [ ] TL chốt hướng sau ba vòng kiểm lại
 
 ## Nghiệm thu
 
@@ -102,33 +104,25 @@ Không đổi.
 - [x] Chạy bộ kiểm đầy đủ theo `AGENTS.md`. Xem kết quả CI trên [PR #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159/checks).
 - [ ] Người duyệt kiểm ở mức L3 rằng hành vi sản phẩm không đổi.
 
-Theo quyết định TL, không yêu cầu bảng sau sửa, 30 job Windows liên tiếp hay 30 lượt Người kiểm trên Windows vì không có bản sửa sản phẩm.
+Giữ PR nháp trong lúc chờ TL. Chưa có bản sửa sản phẩm.
 
 ## Không làm
 
-Không nới hạn 500 ms hay cận 900 ms; không đánh dấu `#[ignore]` ca nào; không sửa bộ ghi hay `finish_before` của lõi (nếu bước chậm nằm ở đó thì dừng và hỏi); không đổi thiết kế P-B16.
+Giữ hạn 500 ms và cận < 900 ms. Đề xuất đo lại đúng mẫu vượt cận vẫn dùng cận này và đang chờ TL chốt. Không đánh dấu `#[ignore]` ca nào, không sửa bộ ghi, `finish_before` hay thiết kế P-B16.
 
 ## Bàn giao
 
-- Đã đọc 5/5 mục Tiếp tục, 5/5 mục phiếu và vòng đời P-B16 → P-B33 → P-B35. Đang kiểm lại theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7664224250).
-- Đã xong việc đo, gỡ khảo sát và gộp `main` vào nhánh. Giữ điểm quan sát `CloseCheckpoint`, mốc từng chặng và bộ thử `incident.rs`, gồm ca hồi quy 3 và ca 6 kiểm tra thông báo lỗi. Đường thoát sản phẩm không đổi.
-- Kiểm trực tiếp [B33 trên windows-latest](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/48989501273/job/150680535481) tại `bf792b3`, `LILIKAN_TEST_B33_SAMPLES=30`. Bảng dùng 270 mẫu thô, p95 hạng 29 trên cận trên từ lúc ẩn tới khi cha quan sát thoát. Cận dưới xác định vi phạm.
+- **Đã đọc 5/5** mục Tiếp tục, 5/5 mục phiếu và vòng đời P-B16 → P-B33 → P-B35.
+- **Đã xong** ba vòng theo [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7664224250). Đã gỡ `winsafe` và mã khảo sát. Giữ nguyên đường thoát, bộ ghi, hạn 500 ms và ca 6.
+- **Kiểm** nhanh 6/6, đủ 11/11 lệnh trên Linux và `cargo check` ngoài bản thử. Trên `windows-latest`, 30 mẫu mỗi ca. Tính p95 và tối đa trên cận trên ẩn → cha của mọi mẫu thô. Cận dưới xác định vi phạm.
 
-|Ca|n|p95 (ms)|Tối đa (ms)|Mẫu ≥ 900 ms|WebView2 còn sau 5 s|
-|---|---:|---:|---:|---:|---:|
-|close|30|143|186|0|0|
-|close-timeout|30|522|527|0|0|
-|close-busy|30|613|1.535|1|5|
-|close-during-reload|30|110|187|0|0|
-|quit-after-crash|30|143|286|0|0|
-|await-receipt|30|401|437|0|0|
-|saturated|30|534|544|0|0|
-|release-slot|30|108|268|0|0|
-|late-receipt|30|522|525|0|0|
+| Vòng | n | p95 (ms) | Tối đa (ms) | ≥ 900 ms | Chặng chậm | WebView2 còn sau 5 s |
+|---|---:|---:|---:|---:|---|---:|
+| [1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49055869962/job/150895675804) · 7 ca main thêm mốc | 210 | 524 | 937 | 1 | `ExitTime` → cha 417 ms | 0 |
+| [2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49057364429/job/150900598068) · bỏ mốc chi tiết | 210 | 526 | 749 | 0 | Không vượt | 0 |
+| [3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49059013278/job/150905914681) · mốc vòng 1, đủ 9 ca | 270 | 531 | 640 | 0 | Không vượt | 0 |
 
-- **Chỉ mẫu 8 của `close-busy` vượt cận**, mất 1.528–1.535 ms. Tính từ lúc ẩn, bộ ghi trả ở 501,441 ms, hủy cửa sổ mất 0,109 ms, đánh dấu gọi thoát ở 501,878 ms. Đến khi Windows ghi `ExitTime` mất **1.015,777 ms**, sau đó cha quan sát được trong 11,067 ms. Luồng quan sát độc lập gián đoạn tối đa 25,824 ms. Sau 5 giây còn 5/6 tiến trình WebView2.
-- **Giới hạn bằng chứng.** Mẫu thiếu `commit_pending`, chưa loại trừ việc giữ giao dịch SQLite. Kiểm tra WebView2 báo lỗi trước khi cộng mẫu nên B33 chỉ tổng hợp 29 mẫu `close-busy`, p95 580 ms, tối đa 613 ms. Không thấy bước chậm trong mã Lilikan trước khi gọi thoát. Chưa phân biệt được nguyên nhân cụ thể giữa Windows và WebView2.
-- Còn mở việc duyệt L3 trên PR #159. Không có yêu cầu nghiệm thu sau sửa.
-- Tiêu hao 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo. Số phiên 7.
+- **Còn mở.** Vòng 1, `saturated` mẫu 4, 929–937 ms. Bộ ghi trả ở 511,586 ms, gọi thoát ở 511,714 ms, tới `ExitTime` mất 1,197 ms. Luồng độc lập thấy tín hiệu sau `ExitTime` 409,851 ms. Hai vòng đầu dùng cửa sổ giả. Vòng 3 có 30 mẫu WebView2 thật. Chưa tái hiện vi phạm trước `ExitTime` từng mất 1.016 ms ở `close-busy`. Chưa thấy mã Lilikan chậm hay mốc đo gây trễ đáng kể. Một mẫu vượt chưa đủ so tỷ lệ. [PR #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159) vẫn nháp.
+- **Tiêu hao.** 9 phiên kể cả phiên bàn giao. Không có số đo % hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Không còn.
+**Câu hỏi cho chủ dự án.** Với một mẫu chậm ở chặng khác, TL có chấp thuận đo lại đúng mẫu ≥ 900 ms tối đa hai lần, báo số mẫu đo lại và đỏ ngay từ 5 giây, hay cần phép đo khác trước khi đổi ca 6?

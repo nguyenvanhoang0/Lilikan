@@ -33,185 +33,6 @@ const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
 const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
 
-#[cfg(windows)]
-mod exit_probe {
-    use super::*;
-    use std::sync::Mutex;
-    use winsafe::{HPROCESS, HPROCESSLIST, co, guard::CloseHandleGuard};
-
-    pub(super) static SAMPLE: std::sync::atomic::AtomicUsize =
-        std::sync::atomic::AtomicUsize::new(0);
-
-    type Process = CloseHandleGuard<HPROCESS>;
-    pub(super) type Webviews = Arc<Mutex<Vec<(u32, Process)>>>;
-
-    pub(super) fn ticks() -> u64 {
-        winsafe::GetSystemTimePreciseAsFileTime().into()
-    }
-
-    pub(super) fn mark_call(at: Instant) {
-        let mut pipe = io::stdout().lock();
-        let offset = at.elapsed().as_micros();
-        let call = ticks();
-        writeln!(
-            pipe,
-            "{EXIT_CHECKPOINT}offset_us {offset}\n{EXIT_CHECKPOINT}exit_call_ticks {call}"
-        )
-        .unwrap();
-    }
-
-    pub(super) struct Parent {
-        pub(super) webviews: Webviews,
-        process: Process,
-        // Theo dõi tín hiệu tiến trình từ luồng độc lập với luồng đọc pipe.
-        observer: thread::JoinHandle<Vec<u64>>,
-        start_ticks: u64,
-        start: Instant,
-    }
-
-    impl Parent {
-        pub(super) fn start(pid: u32) -> Option<Self> {
-            (SAMPLE.load(std::sync::atomic::Ordering::Relaxed) != 0).then(|| Self {
-                webviews: Arc::default(),
-                process: HPROCESS::OpenProcess(co::PROCESS::QUERY_LIMITED_INFORMATION, false, pid)
-                    .unwrap(),
-                observer: thread::spawn(move || {
-                    let process =
-                        HPROCESS::OpenProcess(co::PROCESS::SYNCHRONIZE, false, pid).unwrap();
-                    let mut times = vec![ticks()];
-                    loop {
-                        let status = process.WaitForSingleObject(Some(10)).unwrap();
-                        times.push(ticks());
-                        if status == co::WAIT::OBJECT_0 {
-                            return times;
-                        }
-                        assert_eq!(status, co::WAIT::TIMEOUT);
-                    }
-                }),
-                start_ticks: ticks(),
-                start: Instant::now(),
-            })
-        }
-
-        pub(super) fn report(
-            self,
-            mode: &str,
-            checkpoints: &serde_json::Map<String, Value>,
-            trace: &Value,
-            observed: (Instant, u64),
-            bounds: (u128, u128),
-        ) {
-            let read = |name: &str| checkpoints.get(name).and_then(Value::as_u64);
-            let (_, exit_time, _, _) = self.process.GetProcessTimes().unwrap();
-            let os_ticks = u64::from(exit_time);
-            let (parent_at, parent_ticks) = observed;
-            let call_ticks = read("exit_call_ticks");
-            let call_to_os_us =
-                call_ticks.map_or(-1, |call| (i128::from(os_ticks) - i128::from(call)) / 10);
-            let os_to_parent_us = (i128::from(parent_ticks) - i128::from(os_ticks)) / 10;
-            let clock_skew_us = (i128::from(parent_ticks) - i128::from(self.start_ticks)) / 10
-                - i128::try_from((parent_at - self.start).as_micros()).unwrap();
-            let samples = self.observer.join().unwrap();
-            let signal_us = (i128::from(*samples.last().unwrap()) - i128::from(os_ticks)) / 10;
-            // Nếu runner không lên lịch được cả luồng quan sát, khoảng trống sẽ lộ ra.
-            let gap_us = |start, end| {
-                samples
-                    .windows(2)
-                    .filter(|pair| pair[1] >= start && pair[0] <= end)
-                    .map(|pair| pair[1].saturating_sub(pair[0]) / 10)
-                    .max()
-                    .unwrap_or(0)
-            };
-            let gap_before_us = gap_us(call_ticks.unwrap_or(os_ticks), os_ticks);
-            let gap_after_us = gap_us(os_ticks, parent_ticks);
-            let webviews = self.webviews.lock().unwrap();
-            let cutoff = u64::from(exit_time.add_secs(5));
-            let survivors = loop {
-                let alive: Vec<_> = webviews
-                    .iter()
-                    .filter_map(|(pid, handle)| {
-                        match handle.WaitForSingleObject(Some(0)).unwrap() {
-                            co::WAIT::OBJECT_0 => {
-                                let (_, exited, _, _) = handle.GetProcessTimes().unwrap();
-                                (u64::from(exited) > cutoff).then_some(*pid)
-                            }
-                            co::WAIT::TIMEOUT => Some(*pid),
-                            other => panic!("unexpected WebView2 wait result: {other:?}"),
-                        }
-                    })
-                    .collect();
-                if alive.is_empty()
-                    || ticks() >= cutoff
-                    || parent_at.elapsed() >= Duration::from_secs(5)
-                {
-                    break alive;
-                }
-                thread::sleep(Duration::from_millis(10));
-            };
-            let sample = SAMPLE.load(std::sync::atomic::Ordering::Relaxed);
-            let stage = |name| read(name).map_or(-1, i128::from);
-            let pending = trace["commit_pending_ms"].as_u64().map_or(-1, i128::from);
-            let returned = trace["recorder_returned_us"]
-                .as_u64()
-                .map_or(-1, i128::from);
-            // Mốc âm biểu thị thiếu số, cận dưới quyết định đỏ. B33 tính p95 trên cận trên.
-            writeln!(io::stderr().lock(),
-                "B35_STAGES n={sample} mode={mode} lo={} hi={} ret={returned} conf={} enter={} done={} pre={} offset={} os={call_to_os_us} parent={os_to_parent_us} signal={signal_us} gap={gap_before_us} gap2={gap_after_us} skew={clock_skew_us} pending={pending} wv={} left={} exit={os_ticks}",
-                bounds.0, bounds.1, stage("recorder_confirmed"), stage("destroy_entered"),
-                stage("destroy_returned"), stage("before_exit"), stage("offset_us"),
-                webviews.len(), survivors.len(),
-            ).unwrap();
-        }
-    }
-
-    pub(super) fn capture_webviews(pid: u32, webviews: &Webviews) {
-        let mut snapshot =
-            HPROCESSLIST::CreateToolhelp32Snapshot(co::TH32CS::SNAPPROCESS, None).unwrap();
-        let entries: Vec<_> = snapshot
-            .iter_processes()
-            .map(|entry| {
-                let entry = entry.unwrap();
-                (
-                    entry.th32ProcessID,
-                    entry.th32ParentProcessID,
-                    entry.szExeFile(),
-                )
-            })
-            .collect();
-        let mut tree = std::collections::HashSet::from([pid]);
-        loop {
-            let count = tree.len();
-            for (member, parent, _) in &entries {
-                if tree.contains(parent) {
-                    tree.insert(*member);
-                }
-            }
-            if tree.len() == count {
-                break;
-            }
-        }
-        let handles = entries
-            .into_iter()
-            .filter_map(|(member, _, name)| {
-                if !tree.contains(&member) || !name.eq_ignore_ascii_case("msedgewebview2.exe") {
-                    return None;
-                }
-                // Giữ handle để nhận đúng tiến trình đã chụp dù Windows dùng lại PID.
-                match HPROCESS::OpenProcess(
-                    co::PROCESS::SYNCHRONIZE | co::PROCESS::QUERY_LIMITED_INFORMATION,
-                    false,
-                    member,
-                ) {
-                    Ok(handle) => Some((member, handle)),
-                    Err(co::ERROR::INVALID_PARAMETER) => None,
-                    Err(error) => panic!("could not observe WebView2 pid {member}: {error}"),
-                }
-            })
-            .collect();
-        *webviews.lock().unwrap() = handles;
-    }
-}
-
 #[test]
 fn b16_reads_the_previous_outcome_without_writing() {
     let directory = tempfile::tempdir().unwrap();
@@ -561,12 +382,7 @@ fn observe_close<R: tauri::Runtime>(
                     return control.write_exit_checkpoint("destroy_returned", now);
                 }
                 CloseCheckpoint::BeforeExit => {
-                    control.write_exit_checkpoint("before_exit", now);
-                    #[cfg(windows)]
-                    if std::env::var_os(SAMPLE_COUNT).is_some() {
-                        exit_probe::mark_call(now);
-                    }
-                    return;
+                    return control.write_exit_checkpoint("before_exit", now);
                 }
             }
             control.hide_called_at.set(now).unwrap();
@@ -669,7 +485,6 @@ impl Drop for TestChild {
     }
 }
 
-#[track_caller]
 fn wait_for(mut condition: impl FnMut() -> bool) {
     let deadline = Instant::now() + Duration::from_secs(15);
     while !condition() {
@@ -848,21 +663,6 @@ fn report_case_latency(
 #[test]
 #[cfg_attr(not(windows), ignore = "Windows runner latency measurement")]
 fn b33_native_close_latency() {
-    // Chỉ chạy lại đúng ca này với biến đo trong tiến trình riêng, không sửa môi trường dùng chung.
-    #[cfg(windows)]
-    if std::env::var_os("GITHUB_ACTIONS").is_some() && std::env::var_os(SAMPLE_COUNT).is_none() {
-        let status = Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "tests::incident::b33_native_close_latency",
-                "--nocapture",
-            ])
-            .env(SAMPLE_COUNT, "30")
-            .status()
-            .unwrap();
-        assert!(status.success(), "B33 measurement failed: {status}");
-        return;
-    }
     // Nghiệm thu P-B33: đo thời gian thoát và kiểm độ phủ đường chờ SQLite.
     let measurement = match std::env::var(SAMPLE_COUNT) {
         Ok(value) if value == "30" => true,
@@ -891,10 +691,6 @@ fn b33_native_close_latency() {
     let mut commit_coverage = cases.map(|_| 0);
     let mut failed = Vec::new();
     for sample in 1..=samples {
-        #[cfg(windows)]
-        if measurement {
-            exit_probe::SAMPLE.store(sample, std::sync::atomic::Ordering::Relaxed);
-        }
         for ((case, observed), covered) in cases
             .into_iter()
             .zip(&mut timings)
@@ -1402,12 +1198,6 @@ fn try_exercise_exit_with_return(
         command.env(RETURN_AT_US, return_at.as_micros().to_string());
     }
     let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
-    #[cfg(windows)]
-    let child_pid = child.0.id();
-    #[cfg(windows)]
-    let exit_probe = exit_probe::Parent::start(child_pid);
-    #[cfg(windows)]
-    let webviews = exit_probe.as_ref().map(|probe| Arc::clone(&probe.webviews));
     let stdout = child.0.stdout.take().unwrap();
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
@@ -1420,10 +1210,6 @@ fn try_exercise_exit_with_return(
                 arm_observed_at = Some(Instant::now());
             } else if line == HIDE_CALLED {
                 hidden_at = Some(Instant::now());
-                #[cfg(windows)]
-                if let Some(webviews) = &webviews {
-                    exit_probe::capture_webviews(child_pid, webviews);
-                }
             } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
             } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
@@ -1460,8 +1246,6 @@ fn try_exercise_exit_with_return(
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
     wait_for(|| child.0.try_wait().unwrap().is_some());
     let exit_observed_at = Instant::now();
-    #[cfg(windows)]
-    let exit_observed_ticks = exit_probe.as_ref().map(|_| exit_probe::ticks());
     let status = child.0.wait().unwrap();
     let (arm_observed_at, hidden_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
@@ -1478,16 +1262,6 @@ fn try_exercise_exit_with_return(
     let pipe_delay_max = (hidden_at - earliest_hide).as_millis();
     let elapsed = (exit_observed_at - hidden_at.min(latest_hide)).as_millis();
     let elapsed_upper = (exit_observed_at - earliest_hide).as_millis();
-    #[cfg(windows)]
-    if let (Some(probe), Some(ticks)) = (exit_probe, exit_observed_ticks) {
-        probe.report(
-            mode,
-            &checkpoints,
-            &trace,
-            (exit_observed_at, ticks),
-            (elapsed, elapsed_upper),
-        );
-    }
     let deadline_ms = outcome_timeout().as_millis();
     let checkpoint = |name: &str| checkpoints.get(name)?.as_u64().map(u128::from);
     let destroy_entered = checkpoint("destroy_entered");
