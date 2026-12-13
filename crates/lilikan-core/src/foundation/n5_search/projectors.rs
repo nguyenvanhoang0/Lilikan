@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use rusqlite::{Connection, Transaction, params, types::Type};
+use rusqlite::{Connection, Transaction, params};
 use uuid::Uuid;
 
 use crate::common::{error::AppError, id::ContextId};
@@ -60,6 +60,9 @@ pub trait SearchProjector: Send + Sync {
         source: &Connection,
         event: &CoreEvent,
     ) -> Result<Vec<SearchTarget>, AppError>;
+    /// Liệt kê các đích duy nhất từ dữ liệu nghiệp vụ trong snapshot.
+    /// Dùng cả nguồn của mô-đun đang tắt và truyền lỗi đọc nguồn cho N5.
+    fn snapshot_targets(&self, source: &Connection) -> Result<Vec<SearchTarget>, AppError>;
     /// Đọc trạng thái mới nhất của đích. Trả None nếu phải bỏ mọi mục của đích.
     fn project(
         &self,
@@ -68,7 +71,7 @@ pub trait SearchProjector: Send + Sync {
     ) -> Result<Option<SearchProjection>, AppError>;
 }
 
-/// Sổ dùng để chiếu các sự kiện còn chờ. Mặc định có bộ chiếu Doc của N5.
+/// Sổ dùng để chiếu sự kiện và dựng lại từ nguồn. Mặc định có bộ chiếu Doc của N5.
 pub struct SearchProjectors {
     registered: Vec<Box<dyn SearchProjector>>,
 }
@@ -127,57 +130,26 @@ impl SearchProjectors {
         })
     }
 
-    pub(super) fn project_pending_modules(
+    pub(super) fn write_snapshot(
         &self,
         source: &Connection,
-        after: i64,
-        head: i64,
-    ) -> Result<Vec<ProjectionUpdate<'_>>, AppError> {
-        // Đường dựng quét toàn bộ Doc. Các bộ chiếu khác xử lý phần sự kiện còn chờ
-        // trong chính snapshot sẽ dùng để xác nhận, kể cả khi chưa có dòng bên nhận.
-        let modules: Vec<_> = self
-            .registered
-            .iter()
-            .map(Box::as_ref)
-            .filter(|projector| projector.source_part() != DOC_PART)
-            .collect();
-        if modules.is_empty() || after == head {
-            return Ok(Vec::new());
-        }
-        let mut query = source.prepare(
-            "SELECT seq, event_kind, scope_id, context_id, object_id, object_kind, payload,
-                    committed_utc_ms
-             FROM core_events WHERE seq > ?1 AND seq <= ?2 ORDER BY seq",
-        )?;
-        let mut rows = query.query(params![after, head])?;
-        let mut events = Vec::new();
-        while let Some(row) = rows.next()? {
-            let event_kind: String = row.get(1)?;
-            if !modules
-                .iter()
-                .any(|projector| projector.event_kinds().contains(&event_kind.as_str()))
-            {
-                continue;
+        index: &Transaction<'_>,
+        generation: i64,
+    ) -> Result<(), AppError> {
+        for projector in self.registered.iter().map(Box::as_ref) {
+            let targets = projector
+                .snapshot_targets(source)
+                .map_err(|error| projector_error(projector, error))?;
+            for target in targets {
+                let projection = projector
+                    .project(source, target)
+                    .map_err(|error| projector_error(projector, error))?;
+                if let Some(projection) = projection {
+                    insert_projection(index, projector, target, generation, projection)?;
+                }
             }
-            let payload = row
-                .get::<_, Option<String>>(6)?
-                .map(|text| serde_json::from_str(&text))
-                .transpose()
-                .map_err(|error| {
-                    rusqlite::Error::FromSqlConversionFailure(6, Type::Text, Box::new(error))
-                })?;
-            events.push(CoreEvent {
-                seq: row.get(0)?,
-                event_kind,
-                scope_id: row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                context_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
-                object_id: row.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
-                object_kind: row.get(5)?,
-                payload,
-                committed_utc_ms: row.get(7)?,
-            });
         }
-        project_events(source, modules.into_iter(), &events)
+        Ok(())
     }
 }
 

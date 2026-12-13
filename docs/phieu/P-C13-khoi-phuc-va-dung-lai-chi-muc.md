@@ -5,14 +5,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C13`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 602–619 | 725 |
 | 3 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–301 | 1.031 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | toàn tệp | 1–250 | 839 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | toàn tệp | 1–256 | 813 |
 
 Ngoài bảng: Bàn giao của P-C11, P-A21 và P-A23 sau khi gộp; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng `search_index_rebuild`.
@@ -90,13 +90,12 @@ Nối phục hồi qua Tauri (P-B24); lệnh tìm qua Tauri (P-B29); tìm mới 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm các phần làm việc của P-C13 để lập kế hoạch, Bàn giao P-C11/P-A21 và các quyết định liên quan trên PR để xác định phần đã chốt. Đối chiếu danh mục, tham số, dòng lệnh và mã lỗi để kiểm giới hạn. Đọc `SO_HUU.toml`, các đoạn liên quan đến vòng đời Index, bộ chiếu, runner, truy vấn và điểm tiêm lỗi để xác định đường tái hiện. Đọc metadata P-A17, khung Bàn giao và mẫu PR để ghi điểm nối và nộp đúng mẫu.
-- **Đã xong** Nhận phiếu ở `f81aeb1` và lập kế hoạch cho 12 ca. Kế hoạch ở bình luận PR nháp.
-- **Kiểm** Gate `bat-dau` đạt trên `a79f999`. Ca đỏ và bộ kiểm triển khai chờ phiên viết mã.
-- **Còn mở** Chờ **Xác nhận kế hoạch** trước khi viết ca đỏ. P-A17 còn `cho`. P-B24 nối lệnh sau khi lõi có API.
-- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm Bàn giao P-C11/P-A21, xác nhận và trả lời TL trên PR #189, diff PR #190 để đối chiếu phạm vi và bốn điều kiện. Tra danh mục, tham số, tên lệnh, mã lỗi và mã N1/N5 liên quan để định vị nguồn nghiệp vụ, kết nối Index và điểm ngắt.
+- **Đã xong** N5 lấy đích từ snapshot Workspace, gồm hồ sơ Wiki đã cắt sự kiện và mô-đun đang tắt. Dựng lại thân văn và dấu nguồn từ snapshot. Kiểm lại metadata trong giao dịch Index để lượt 42 giữ nguyên 43 và con trỏ nếu 43 đã công bố.
+- **Kiểm** Gate `tiep-tuc` đạt. Bảy tái hiện đỏ tại `f8b09ed`. Ca 2, 3, 7 và ca 4 kề xanh sau sửa. Ca 6 xanh trên mã gốc và sau sửa. `cargo test`: 416 đạt, 1 bỏ qua, 3 đỏ ở mất Index, Index hỏng và ngắt trước công bố. Fmt, Clippy, bộ kiểm SQLite, hợp đồng, ba `tools/check_*.py` và ba lệnh kiểm app đạt.
+- **Còn mở** PR #190 phải gộp trước khi sửa vòng đời kết nối Index và API tiến độ ở N1. Ca 9 cần hàm ánh xạ và thử lại P-A23 từ PR #182. Còn dựng và công bố tệp tạm, tiến độ/hủy/dùng lại việc, ca lỗi tệp, `updating` và điểm gọi lõi ca 10. P-B24 kiểm luồng phục hồi thật.
+- **Tiêu hao** 2 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-- `Vault::open` mở Index trước N5 và giữ kết nối ghi cả lượt mở. TL chốt điểm nối N1 để nhận diện tệp hỏng trong miền, thay tệp cùng WAL an toàn và mở lại kết nối trên Windows. `run_job` đang chạy callback trong giao dịch ghi Workspace, cần chốt cách ghi tiến độ ngắn giữa các lô dựng ở ngoài hàng ghi.
-- P-A17 còn `cho`. Cần chốt bên gọi N5 sau phục hồi cho ca 10. Cần xác nhận ngân sách khóa của P-A23 có áp dụng khi công bố Index hay không. `SQLITE_FULL` giữ mã `db.disk_full` theo danh mục.
+- Các câu hỏi của kế hoạch đã được TL trả lời trên PR #189. PR #190 đang chờ duyệt và gộp để áp dụng phạm vi N1.

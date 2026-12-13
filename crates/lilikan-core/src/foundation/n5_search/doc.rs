@@ -84,6 +84,18 @@ impl SearchProjector for DocProjector {
         Ok(targets)
     }
 
+    fn snapshot_targets(&self, source: &Connection) -> Result<Vec<SearchTarget>, AppError> {
+        let mut query = source
+            .prepare("SELECT context_id, doc_id FROM doc_heads ORDER BY context_id, doc_id")?;
+        let targets = query.query_map([], |row| {
+            Ok(SearchTarget {
+                context_id: ContextId::from_bytes(row.get(0)?),
+                source_id: Uuid::from_bytes(row.get(1)?),
+            })
+        })?;
+        Ok(targets.collect::<rusqlite::Result<_>>()?)
+    }
+
     fn project(
         &self,
         source: &Connection,
