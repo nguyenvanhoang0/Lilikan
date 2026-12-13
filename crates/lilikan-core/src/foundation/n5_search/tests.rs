@@ -201,13 +201,12 @@ fn review_c04_b1_saves_while_index_write_is_blocked() {
                 Ok(())
             })
             .unwrap();
-        let mut locker = Connection::open(workspace.directory.join("index.sqlite3")).unwrap();
-        let lock = locker
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .unwrap();
-
         let search = workspace.search();
         let new_revision = thread::scope(|scope| {
+            let mut locker = Connection::open(workspace.directory.join("index.sqlite3")).unwrap();
+            let lock = locker
+                .transaction_with_behavior(TransactionBehavior::Immediate)
+                .unwrap();
             let (waiting, blocked) = mpsc::channel();
             let (resume, resumed) = mpsc::channel();
             let updating = scope.spawn(move || {
@@ -222,6 +221,8 @@ fn review_c04_b1_saves_while_index_write_is_blocked() {
             });
             let saved_while_blocked = saved.recv_timeout(Duration::from_secs(2));
             lock.rollback().unwrap();
+            // Tái hiện kết nối nhường cả giao dịch lẫn handle trước công bố.
+            drop(locker);
             resume.send(()).unwrap();
             updating.join().unwrap().unwrap();
             writing.join().unwrap();
