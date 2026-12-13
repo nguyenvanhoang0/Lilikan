@@ -7,7 +7,7 @@ use crate::common::{
 
 use super::{
     BATCH_LIMIT, NOW, Workspace, save,
-    support::{IndexSnapshot, index_snapshot},
+    support::{IndexSnapshot, event_head, index_snapshot},
 };
 use crate::foundation::{
     n1_vault::storage::{DbFile, Vault},
@@ -17,16 +17,28 @@ use crate::foundation::{
 // Nghiệm thu P-C13 B2: lỗi quyền của riêng Index giữ tệp, con trỏ và kết quả đã công bố.
 #[test]
 fn p_c13_round_one_read_only_index_preserves_published_results() {
-    assert_read_only_index_preserves_results(false);
+    assert_read_only_index_preserves_results(false, |rights| rights.set_readonly(true));
 }
 
 // Nghiệm thu P-C13 B2 kề: quyền tệp đổi khi kết nối ghi vẫn còn mở.
 #[test]
 fn p_c13_round_one_read_only_index_with_open_writer_preserves_results() {
-    assert_read_only_index_preserves_results(true);
+    assert_read_only_index_preserves_results(true, |rights| rights.set_readonly(true));
 }
 
-fn assert_read_only_index_preserves_results(open_writer: bool) {
+// Nghiệm thu P-C13 B2 vòng 2: bit ghi của nhóm không cấp quyền ghi cho chủ tệp.
+#[cfg(target_os = "linux")]
+#[test]
+fn p_c13_round_two_denies_effective_index_write_with_open_writer() {
+    use std::os::unix::fs::PermissionsExt;
+
+    assert_read_only_index_preserves_results(true, |rights| rights.set_mode(0o460));
+}
+
+fn assert_read_only_index_preserves_results(
+    open_writer: bool,
+    restrict: impl FnOnce(&mut fs::Permissions),
+) {
     let (workspace, _) = ready_workspace();
     let vault = workspace.vault();
     if open_writer {
@@ -37,20 +49,41 @@ fn assert_read_only_index_preserves_results(open_writer: bool) {
     let before_bytes = fs::read(&path).unwrap();
     let original = fs::metadata(&path).unwrap().permissions();
     let mut read_only = original.clone();
-    read_only.set_readonly(true);
+    restrict(&mut read_only);
     fs::set_permissions(&path, read_only).unwrap();
 
+    let fresh_open_error = fs::OpenOptions::new()
+        .write(true)
+        .open(&path)
+        .err()
+        .map(|error| error.kind());
+    let editor = workspace.editor();
+    let target = workspace.create_doc(&editor, "Bản thảo mới");
+    let revision = save(&editor, target, "mực tím chờ lập chỉ mục");
+    let head = event_head(vault);
+    assert!(head > before.1);
     force_rebuild(&workspace);
     let incremental = open_writer.then(|| vault.write(DbFile::Index, |_| Ok(())));
-    let result = update_search_index(workspace.search(), BATCH_LIMIT, NOW);
+    let (result, visits) = with_faults(&[], || {
+        update_search_index(workspace.search(), BATCH_LIMIT, NOW)
+    })
+    .unwrap();
     let after = snapshot(&workspace);
     let after_bytes = fs::read(&path).unwrap();
     fs::set_permissions(&path, original).unwrap();
 
+    assert_eq!(fresh_open_error, Some(std::io::ErrorKind::PermissionDenied));
     assert!(!vault.is_read_only());
+    assert_eq!(
+        result.as_ref().err().map(|error| error.code.as_str()),
+        Some("io.permission"),
+        "Rename visits: {}, Index snapshot changed: {}",
+        visits.get("index.publish").copied().unwrap_or_default(),
+        after != before,
+    );
     let error = result.unwrap_err();
-    assert_eq!(error.code, "io.permission");
     assert!(!error.retry);
+    assert!(!visits.contains_key("index.publish"));
     if let Some(result) = incremental {
         assert_eq!(result.unwrap_err().code, "io.permission");
     }
@@ -58,6 +91,11 @@ fn assert_read_only_index_preserves_results(open_writer: bool) {
     assert_eq!(after_bytes, before_bytes);
     // Cùng yêu cầu tiến khi đích ghi được trở lại.
     workspace.update();
+    assert_eq!(workspace.cursor(), head);
+    let hits = workspace.query("mực tím chờ lập chỉ mục");
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].source_id, target.doc_id.0);
+    assert_eq!(hits[0].revision_id, Some(revision));
     assert!(!search_status(workspace.vault()).unwrap().updating);
 }
 
