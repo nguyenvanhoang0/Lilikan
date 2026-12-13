@@ -447,7 +447,8 @@ fn collect_assets(
     let keys = uuid_list(assets);
     snapshot.append(ASSETS, records(conn, "asset",
         "SELECT i.asset_id AS id, i.owner_scope_id, i.folder, i.display_name, i.alt_text, i.pack_id, i.pack_item_key,
-                i.created_utc_ms, v.ver, v.sha256, a.mime_type AS mime, v.width, v.height, v.exif_stripped
+                i.created_utc_ms, v.ver, v.sha256, a.mime_type AS mime, v.width, v.height, v.exif_stripped,
+                v.created_utc_ms AS version_created_utc_ms, a.first_seen_utc_ms
          FROM asset_items i JOIN asset_versions v ON v.asset_id=i.asset_id AND v.ver=i.current_ver
          JOIN asset_objects a USING(sha256) WHERE i.asset_id IN ids ORDER BY i.asset_id", &keys)?);
     snapshot.append(
@@ -455,7 +456,9 @@ fn collect_assets(
         records(
             conn,
             "asset_version",
-            "SELECT v.* FROM asset_versions v JOIN asset_items i USING(asset_id)
+            "SELECT v.*, a.mime_type AS mime, a.first_seen_utc_ms
+         FROM asset_versions v JOIN asset_items i USING(asset_id)
+         JOIN asset_objects a USING(sha256)
          WHERE v.asset_id IN ids AND v.ver<>i.current_ver ORDER BY v.asset_id,v.ver",
             &keys,
         )?,

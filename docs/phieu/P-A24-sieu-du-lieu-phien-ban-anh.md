@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [Đặc tả 17 §7.2](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#72-định-dạng-gói-theo-lô), [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (đường chụp), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) (nghiệm thu ảnh thay phiên bản) và các bên dùng bộ chụp P-A16/P-A18.
 - **Bản sửa của** Không có.
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); **Mở khóa** nghiệm thu ảnh đã thay phiên bản của P-A17
 
 ## Mục lục đọc
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 542–587 | 667 |
 | 2 | `docs/phieu/P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md` | Đã chốt (13/12, TL bổ sung N6 và ảnh) › khối Ảnh đã thay phiên bản. | 74–74 | 158 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 442–482 | 442–482 | 159 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 442–485 | 442–485 | 171 |
 
 Ngoài bảng: đọc khai báo `asset_items`, `asset_versions`, `asset_objects` trong DDL và bộ thử chụp ảnh có sẵn của P-A15.
 
@@ -43,4 +43,7 @@ Trong miền: gói v2 do Lilikan chụp từ Workspace có ảnh hiện hành v�
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 12/12 mục bước + 3/3 mục phiếu. Đọc thêm DDL bảng ảnh, đường công bố byte và bộ thử P-A15 để so mốc tạo mục, mốc tạo phiên bản và mốc thấy hash lần đầu.
+- `collect_assets` thêm `version_created_utc_ms` và `first_seen_utc_ms` cho `asset`, thêm `mime` và `first_seen_utc_ms` cho `asset_version`. MIME và mốc thấy đầu lấy từ sổ byte theo hash. Giữ định dạng v2 và codec v1.
+- Ca chụp thật đỏ trên mã cũ vì thiếu giờ phiên bản hiện hành. Sau sửa, lô đọc lại đủ giờ và MIME cho PNG/JPEG, hai phiên bản dùng chung hash chỉ có một tệp, và chụp lặp cho cùng byte lô. Nhóm P-A15/P-A24 đạt 30/30, gồm đọc gói D03 v2 cũ.
+- P-A17 dùng gói do bộ chụp thật tạo ở ca nghiệm thu ảnh thay phiên bản. Tiêu hao · 1 phiên làm phiếu. Phiên không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
