@@ -18,7 +18,7 @@ internal = "Lỗi trong lõi"
 [ma]
 "vault.not_found" = { retry = false, hien = "dialog", mo_ta = "Không thấy thư mục kho (bị dời ngoài app): đề nghị dựng lại chỉ mục hoặc dựng thư mục mới từ SQLite" }
 "vault.locked" = { retry = true, hien = "dialog", mo_ta = "Kho đang bị một chương trình khác giữ (sau P-B17, Lilikan thứ hai không còn tới được đây)" }
-"vault.format_newer" = { retry = false, hien = "dialog", mo_ta = "Kho do bản app mới hơn ghi: vault_capabilities có khóa need_to_open lạ, hoặc sổ migration có cặp (owner, seq) lạ" }
+"vault.format_newer" = { retry = false, hien = "dialog", mo_ta = "Kho do bản app mới hơn ghi: vault_capabilities có khóa need_to_open lạ, hoặc sổ migration có cặp (owner, seq) lạ. Khi dựng kho (P-A17): kê khai gói có định dạng mới hơn hoặc yêu cầu bộ đọc mới hơn, từ chối trước khi ghi" }
 "vault.read_only" = { retry = false, hien = "banner", mo_ta = "Kho chỉ mở đọc: khóa need_to_write lạ, hoặc kho người khác chia sẻ" }
 "vault.id_mismatch" = { retry = false, hien = "dialog", mo_ta = "Chỉ chỗ mới cho kho: thư mục chọn có mã kho trong kê khai khác kho đang mở; không nối lại, không ghi gì (17 §7.4 Chỗ kho; P-T01, dùng: A17)" }
 "db.busy" = { retry = true, hien = "toast", mo_ta = "SQLite bận quá thời gian chờ" }

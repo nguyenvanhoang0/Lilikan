@@ -27,7 +27,7 @@ Từ một bộ tệp đã chụp, lõi dựng lại `workspace.sqlite3` **trố
 
 1. **Dựng ở vùng tạm, xác thực, rồi đăng ký.** Kho chỉ vào sổ đăng ký kho (MHT-05) sau khi bản dựng qua kiểm ID, đối soát hash, cấu hình, đầu và mốc, quyền đọc. Ví dụ: lỗi ở bước kiểm → không có mục mới trong sổ, vùng tạm được dọn.
 2. **Đủ hoặc không.** Thiếu căn cứ hay byte bắt buộc trong phạm vi thì cả lượt thất bại (`io.unreadable`, `detail` ghi hash thiếu), không dựng nửa kho. Ví dụ: gói thiếu 1 ảnh → không kho mới.
-3. **Giữ ID và mốc theo manifest.** Dùng đúng ID và mốc của gói; mỗi ID và mỗi byte theo hash vào một lần. Ví dụ: gói có 4 revision, 3 khóa nội dung → SQLite có đúng 4 revision, 3 blob.
+3. **Giữ ID và mốc theo manifest.** Dùng đúng ID và mốc của gói; mỗi ID và mỗi byte theo hash vào một lần. Gói Truyện v2 không có `vault_id` được cấp ID kho cho đúng lượt phục hồi. Ví dụ: gói có 4 revision, 3 khóa nội dung, mốc 3 → SQLite có đúng 4 revision, 3 blob, đọc mốc 3.
 4. **Phiên bản chưa hiểu thì dừng, không ghi.** Gói hoặc kho có dữ liệu bắt buộc ở phiên bản chưa hiểu → `vault.format_newer`, không ghi gì. Ví dụ: `format_version` 3 → từ chối.
 5. **Chỗ kho: kiểm mã kho trước khi nối.** Thư mục được chọn có mã kho trong kê khai khác kho đang mở → `vault.id_mismatch`, không nối, không ghi. Ví dụ: chọn thư mục của kho B cho kho A → từ chối.
 6. **Nối lại rồi lập lại chỉ mục.** Chỉ chỗ mới đúng kho: nối, ghi đích mới, lập lại chỉ mục qua con trỏ N5; thư mục cũ không bị xóa. Ví dụ: kho dời từ `D:\Viết` sang `E:\Viết` → sau khi chỉ chỗ mới, mở kho đọc mốc cũ và Index bắt kịp.
@@ -43,7 +43,7 @@ Từ một bộ tệp đã chụp, lõi dựng lại `workspace.sqlite3` **trố
 | 3 | Như 1 | Ngắt sau xác thực, trước đăng ký | Chạy lại đăng ký đúng một lần |
 | 4 | Như 1 | Ngắt sau đăng ký, trước báo kết quả | Chạy lại cùng `job_id` nhận kho đã có, không kho thứ hai |
 | 5 | Gói thiếu 1 ảnh (`hong/thieu-1-anh`) | không ngắt | `io.unreadable`; không kho |
-| 6 | Gói `format_version` 3 (`hong/format-version-3`) | không ngắt | `vault.format_newer`; không ghi |
+| 6 | Gói `format_version` 3 (`hong/format-version-3`); ca kề phiên bản 1 | không ngắt | V3: `vault.format_newer`; v1: `io.unreadable`. Cả hai không ghi đích, vùng tạm hay sổ |
 | 7 | Gói có codec lạ `xyz` | không ngắt | Dựng phần hiểu được; giữ nguồn codec lạ nguyên vẹn; báo `xyz` chưa hỗ trợ |
 | 8 | Chỉ chỗ mới đúng kho | không ngắt | Nối, ghi đích mới, Index bắt kịp; thư mục cũ nguyên |
 | 9 | Chỉ chỗ mới sai kho | không ngắt | `vault.id_mismatch`; không ghi |
@@ -55,11 +55,20 @@ Từ một bộ tệp đã chụp, lõi dựng lại `workspace.sqlite3` **trố
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (mô-đun mới: dựng SQLite từ gói, nối lại, dựng lại thư mục) và bộ thử; `src-tauri/src/vault.rs` **không** sửa ở phiếu này (đăng ký kho đi qua hàm lõi do P-A17 cung cấp, adapter nối ở P-B24 theo MHT-05). Không chạm `package/` ngoài việc gọi, migration, `app/`.
+`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (dựng SQLite từ gói, nối lại, dựng lại thư mục, giao diện đăng ký) và bộ thử. Mở thêm một khai báo trong `n1_vault/mod.rs`. Trong `n1_vault/package/reader.rs`, `package/codecs.rs` và các dòng xuất hàm tương ứng trong `package/mod.rs`, chỉ thêm đường phân loại lỗi phiên bản và điểm cấp trình kiểm codec cho đường dựng. Trình kiểm dành cho dựng kho không buộc M2 thêm chức năng chụp. Trong N1 (`opening.rs`, `storage/`, chủ dữ liệu N1) và các thư mục `n2_library/`, `n3_editor/`, `n4_versions/`, chỉ thêm hàm nạp giữ ID và thời điểm nguồn cho bản ghi gói do phần đó sở hữu, các khai báo và bộ thử tương ứng. Các hàm nạp nhận cùng giao dịch của bên gọi. Nếu còn bản ghi bắt buộc thuộc chủ khác, dẫn đúng loại bản ghi và bảng trước khi mở thêm phạm vi.
+
+Nối hàm nạp hồ sơ Wiki của [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md) qua điểm gọi codec do bên hợp thành cung cấp. Bộ thử tích hợp ca 1 được đặt ngoài `foundation/` để gọi hai phần thật. `src-tauri/`, `app/`, migration và ghi trực tiếp bảng mô-đun thuộc các phiếu tương ứng.
+
+## Đã chốt (13/12, TL sau duyệt kế hoạch #195)
+
+- **Phiên bản gói.** Tại biên dựng kho, tiêu đề kê khai đọc được có định dạng vượt phiên bản hỗ trợ hoặc yêu cầu bộ đọc mới hơn hợp lệ → `vault.format_newer`. Gói v1, tiêu đề sai hoặc gói v2 thiếu hash bắt buộc → `io.unreadable`. Lấy phiên bản hỗ trợ từ danh mục P-A15, phân loại có cấu trúc từ cùng lần đọc kê khai, rồi giữ bước xác thực hiện có. `open_package` của P-A15 giữ hợp đồng cũ. Ví dụ: v3 cần bộ đọc v2 vẫn trả `vault.format_newer` trước mọi ghi. Hai phiên bản không hỗ trợ đều ngoài miền phục hồi thành công.
+- **Danh tính và công bố (MHT-02/05).** A17 điều phối dựng, đọc lại và đăng ký qua giao diện lõi. B24 dùng sổ `vaults.json` duy nhất dưới khóa P-B11. Với một `job_id`, sổ lưu dấu kê khai (SHA-256 byte của manifest đã kiểm) và đích chuẩn hóa. Giữ `vault_id` đã cấp trong ý định trước đổi tên. Chỉ ý định đã đọc kiểm đủ mới được hoàn tất khi phục hồi; bản dở bị dọn. Chốt mục và kết quả theo `job_id` trong cùng lần thay sổ. Ví dụ: J1 từ gói Truyện không có ID → cấp V1. Ngắt sau chốt rồi gửi lại J1 cùng gói và đích → vẫn V1, đúng một mục, không dựng lần hai. J1 với gói hoặc đích khác, hoặc đích thuộc kho khác → `conflict.state` trước ghi. Gói Toàn Thư viện giữ ID đã kê khai; ID đã thuộc một bản làm việc khác cũng trả `conflict.state`. Chốt mục phục hồi chưa tính là mở kho.
+- **Giao dịch nạp.** Chủ bảng ghi qua hàm nhận giao dịch của A17, theo thứ tự cấu trúc và nội dung rồi quan hệ; kiểm khóa ngoại và đọc lại trước đăng ký. Dùng đường khởi tạo hẹp cho Workspace tạm mới, giữ nguyên API ghi kho đang mở. Ví dụ: mốc nguồn 3 → mở lại vẫn đọc 3, lần ghi dữ liệu thật đầu tiên sau đăng ký mới lên 4. Gói mẫu D03 phải đọc lại được hồ sơ Hạnh đúng ID và loại `character` qua hàm nạp của M2; `xyz` ở ca 7 vẫn được báo chưa hỗ trợ và giữ nguyên byte nguồn.
+- **Ca ngắt.** A17 kiểm ca 2–4 qua đường dựng thật, với bộ đăng ký thử có trạng thái trên đĩa và được mở lại ở lượt sau. Ca 2 ngắt sau blob đầu, trước commit. Ca 3 ngắt sau đọc kiểm, trước công bố. Ca 4 ngắt sau công bố, trước trả kết quả. B24 lặp ca 3–4 với sổ thật và xác nhận đăng ký lỗi không khởi động C13.
 
 ## Hợp đồng
 
-Không đổi: lệnh `vault_rebuild_folder`, `vault_folder_relink`, `vault_backup_restore` đã có; mã `vault.id_mismatch`, `vault.format_newer`, `io.unreadable`, `conflict.state` đã có.
+Lệnh `vault_rebuild_folder`, `vault_folder_relink`, `vault_backup_restore` giữ kiểu công khai. Đường dựng dùng mã hiện có `vault.format_newer` cho gói mới hơn. Giao diện đăng ký mới giữa A17 và B24 nhận danh tính yêu cầu và bản dựng đã kiểm; mô tả chữ ký và cách gửi lại trong Bàn giao.
 
 ## Dữ liệu
 
@@ -82,7 +91,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 
 ## Nghiệm thu
 
-- [ ] 14 ca có bộ thử; ca 1 so với đáp án của P-D03, không dùng mã Rust tự tạo đáp án
+- [ ] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
 - [ ] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
