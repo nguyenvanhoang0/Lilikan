@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A17, ca 1](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md#bảng-ca), cung cấp hàm nạp hồ sơ mẫu trong giao dịch dựng kho.
 - **Bản sửa của** Không có.
 
-- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-D03](P-D03-mau-vong-sqlite-bo-tep.md), [P-A02](P-A02-so-doi-tuong-luu-tru-su-kien.md); **Mở khóa** nghiệm thu ca 1 P-A17
 
 ## Mục lục đọc
@@ -38,17 +38,27 @@ Trong miền: bản ghi Wiki cơ bản v1 trên Workspace mới của A17, có p
 ## Đã chốt (13/12, TL sau duyệt vòng 1 #210)
 
 - **Mốc của sổ `objects`.** Dòng sổ do M13 tạo giữ `created_utc_ms = updated_utc_ms = giờ tạo` của bản ghi nguồn; giờ cập nhật nội dung hồ sơ chỉ nằm ở `wiki_profiles`. DDL chưa gán `updated_utc_ms` của sổ cho nội dung chi tiết, D03 dùng cùng giá trị ở hai mốc, nên không suy diễn thêm. Ví dụ: `wiki_profile` giờ tạo 1, giờ cập nhật 7 → `wiki_profiles = (1, 7)`, `objects = (1, 1)`.
-- **Dòng sổ đã có do A17 nạp.** Nếu `objects` đã có dòng cùng ID và khớp `kind` (`wiki_profile`) cùng `owner_scope_id` của bản ghi, hàm M2 dùng lại dòng đó: không chèn, không đổi `lifecycle`, `archive_op_id`, `created_utc_ms`, `updated_utc_ms`, rồi ghi `wiki_profiles` và `wiki_profile_types`. Hồ sơ đang Lưu trữ vì thế nạp đúng trạng thái. Dòng cùng ID mà khác loại hoặc khác phạm vi → `db.integrity`, rollback, 0 thay đổi (giữ hành vi hiện có). Ví dụ: gói có `object` Hạnh `archived` và `wiki_profile` cùng ID → sau nạp vẫn `archived`, có `wiki_profiles`; dòng sổ cùng ID kind `story` → `db.integrity`.
-- **Nên sửa của vòng 1 làm luôn ở vòng 2.** `Deserialize` công khai đi qua bộ kiểm `from_package_record` (kiểu dữ liệu dây riêng); ca thử có giờ tạo khác giờ cập nhật và tiêu đề NFD, kiểm cả hai cột và byte tiêu đề.
-- **Vòng 2 (Hạng Thẳng, giới hạn 2).** Chỉ xét phần đổi theo mục này, hai Nên sửa trên và phần gộp `main` (xung đột `m02_wiki/mod.rs` với #174: giữ phần mới của main, thêm `mod restore;` và `pub use restore::…`).
+- **Dòng sổ đã có do A17 nạp** (dùng lại dòng khớp `kind` và `owner_scope_id`, giữ nguyên kể cả `archived`; khác loại hoặc phạm vi → `db.integrity`, rollback) và **hai Nên sửa của vòng 1** (`Deserialize` công khai đi qua `from_package_record`; ca có giờ tạo khác giờ cập nhật và tiêu đề NFD): chủ dự án quyết định 13/12 gộp phần nạp cơ bản đã Đạt trước, phần này **chuyển sang P-M14** (Hạng Thẳng, S). Không còn là nghiệm thu của phiếu này.
 
 ## Nghiệm thu
 
-- [ ] Nạp hồ sơ Hạnh theo mẫu D03. Đọc `objects`, `wiki_profiles` và `wiki_profile_types` đối chiếu đúng ID, phạm vi, tên, loại và thời điểm. Wiki tắt vẫn nạp được.
-- [ ] Thử với phạm vi sở hữu không hợp lệ. Thử thêm ca bên gọi ngắt trước commit. Mở lại không có hồ sơ hay đối tượng nạp dở trong cả hai ca.
-- [ ] Dòng sổ có sẵn khớp loại và phạm vi (kể cả `archived`) → dùng lại, không đổi dòng sổ; khác loại hoặc phạm vi → `db.integrity`, 0 thay đổi. Giờ tạo 1, cập nhật 7 → `objects = (1, 1)`, `wiki_profiles = (1, 7)`.
-- [ ] Bàn giao chữ ký và bản ghi tối thiểu cho P-A17. P-A17 chạy ca 1 với hàm thật qua điểm gọi do bên hợp thành cung cấp.
+- [x] Nạp hồ sơ Hạnh theo mẫu D03. Đọc `objects`, `wiki_profiles` và `wiki_profile_types` đối chiếu đúng ID, phạm vi, tên, loại và thời điểm. Wiki tắt vẫn nạp được.
+- [x] Thử với phạm vi sở hữu không hợp lệ. Thử thêm ca bên gọi ngắt trước commit. Mở lại không có hồ sơ hay đối tượng nạp dở trong cả hai ca.
+- [ ] Bàn giao chữ ký và bản ghi tối thiểu cho P-A17. P-A17 chạy ca 1 với hàm thật qua điểm gọi do bên hợp thành cung cấp. (Đã bàn giao chữ ký và mẫu, chờ P-A17 chạy ca 1.)
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm phạm vi, hợp đồng và nghiệm thu của phiếu để xác định đầu ra, khung Bàn giao và danh sách duyệt L2 để tự kiểm, danh mục và sổ chủ bảng để tra mã và quyền ghi, mục liên quan trên [PR P-A17 #195](https://github.com/nguyenvanhoang0/Lilikan/pull/195) để đối chiếu điểm gọi.
+- **Đã xong** `4c060ab` nạp hồ sơ Hạnh từ gói D03 trong giao dịch bên gọi, kể cả khi Wiki ở mức `off`. M2 dùng `create_object` của N1 để đăng ký ID nguồn và ghi hai bảng Wiki của mình.
+- **Kiểm** Bốn ca Rust đỏ trên nền chưa có hàm nạp, xanh với mã thật. Ca ngắt chạm `vault.before_workspace_commit` sau khi thấy đủ ba dòng trong giao dịch, rồi mở lại thấy 0 dòng. Đạt `cargo fmt --check`, `cargo clippy`, `cargo test`, `quick_check.py` (6/6), `tools/check_*.py`, kiểm SQLite, hợp đồng, gói mẫu và `pnpm run check`, `lint`, `format:check` trên Linux.
+- **Tự kiểm L2** Đã rà mọi quyết định của phiếu và phần Wiki của P-A17. Các ca đỏ kiểm đúng nguyên nhân và biên giao dịch. Xử lý ở đường nạp dùng chung. Hành vi của M2 đã phủ, ca dựng kho toàn tuyến còn ở P-A17.
+- **Còn mở** P-A17 nối `RestoreCodec::validate` qua `m02_wiki::WikiProfileRecord::from_package_record(&Value) -> Result<WikiProfileRecord, AppError>` và gọi `m02_wiki::load_wiki_profile(&Transaction<'_>, &WikiProfileRecord) -> Result<(), AppError>` cho mỗi bản ghi sau khi nạp phạm vi, rồi chạy ca 1.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau chưa có số đo, 1 phiên, đỉnh ngữ cảnh chưa có số đo.
+
+Bản ghi tối thiểu cho P-A17
+
+```json
+{"kind":"wiki_profile","codec_version":1,"id":"00000000-0000-0000-0000-000000000021","owner_scope_id":"00000000-0000-0000-0000-000000000010","title":"Hạnh","profile_type":"character","created_utc_ms":1,"updated_utc_ms":1}
+```
+
+**Câu hỏi cho chủ dự án** Khi hai mốc nguồn khác nhau, sổ `objects` có cần mang mốc cập nhật nguồn không? `wiki_profiles` giữ đủ hai mốc, sổ khởi tạo từ mốc tạo theo API N1 hiện có.

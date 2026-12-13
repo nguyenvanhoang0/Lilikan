@@ -15,11 +15,14 @@ use crate::{
 
 pub mod catalog;
 pub mod definition;
+mod restore;
 pub mod section;
 pub mod value;
 
 #[cfg(test)]
 mod tests;
+
+pub use restore::{WikiProfileRecord, load_wiki_profile};
 
 const PROFILE_KIND: &str = "wiki_profile";
 const WIKI_FEATURE: &str = "wiki.prof";
