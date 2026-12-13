@@ -89,7 +89,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 
 ## Tiến độ
 
-- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2, chờ xác nhận trên PR nháp)
+- [x] Kế hoạch (phiếu Cơ chế, [đã xác nhận kèm điều kiện](https://github.com/nguyenvanhoang0/Lilikan/pull/195#issuecomment-7664829282))
 - [ ] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
 - [ ] Chỉ chỗ mới và id_mismatch (ca 8, 9)
 - [ ] Dựng lại thư mục kho (ca 10, 11)
@@ -109,14 +109,14 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 7/7 mục phiếu, thêm 1/1 mục Rust. Tra đáp án vòng lặp D03 và manifest mẫu để chọn dữ kiện kiểm. Đọc khung Bàn giao và Phiếu Cơ chế trong `phieu-viec.md`, mẫu PR, các dòng sở hữu N1 và adapter, các mục lệnh, lỗi và tham số gói liên quan. Đối chiếu các hàm mở kho, đọc và chụp gói, việc nền, con trỏ N5 và tiêm lỗi để xác định ca đỏ trên mã hiện tại.
-- Đã xong · Nhận phiếu ở `eb54625` và soạn kế hoạch cho 8 bất biến, 14 ca.
-- Kiểm · Cổng `bat-dau` đạt trên `main`. Kiểm diff và trạng thái phiếu đạt. Bộ thử và bộ kiểm đầy đủ thuộc phiên viết mã.
-- Còn mở · Chờ xác nhận kế hoạch, rồi làm ca đỏ và triển khai theo Tiến độ. P-B24 nối đăng ký ở adapter. P-C13 gọi lập lại chỉ mục sau đăng ký.
-- Tiêu hao · 1 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 7/7 mục phiếu và 1/1 mục Rust. Đọc thêm phần duyệt, đáp án và manifest D03 để kiểm ca. Tra sổ chủ sở hữu, danh mục và mã N1–N6 liên quan để xác định điểm ghi và giới hạn API.
+- Đã xong · Kế hoạch đã xác nhận kèm bốn điều kiện. Mã cũ đỏ ở ca đối chứng 1, 6–11, 13, 14. Ca 5 xanh hồi quy. Hai biến thể ca 12 chạm đổi tên ảnh tạm một lần, đều trả `io.unreadable`. Ca 13 chạy hai tiến trình, B vẫn dựng.
+- Kiểm · Cổng `tiep-tuc`, SQLite, hợp đồng, các bộ `check_*.py`, `quick_check.py` và ba lệnh pnpm đạt. Rust fmt và clippy lõi đạt. Lõi 459 đạt, 1 bỏ qua sẵn. Clippy toàn workspace vướng HTTP 403 tải crate.
+- Còn mở · Điều kiện 1–2 cần ca 2–4 chạy trên luồng nạp và đăng ký thật. Điều kiện 3 cần tiêm tại đích dựng. Điều kiện 4 cần chứng minh B bị khóa trước ghi trên mã mới. Chờ chốt phạm vi triển khai.
+- Tiêu hao · 2 phiên. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
 - Ca 6 yêu cầu `vault.format_newer` cho gói mới hơn. Mục Miền hỗ trợ và bộ đọc P-A15 dẫn tới `io.unreadable`. Đề xuất giữ mã của ca 6 cho gói mới hơn, dùng `io.unreadable` cho gói cũ.
-- Gói Truyện D03 không có `vault_id`. Đề xuất chọn ID một lần và tra bền kết quả theo `job_id` qua hợp đồng đăng ký mà P-B24 nối. Ai sở hữu biên nhận ở đường tạo khi chưa có kho đích?
-- Phạm vi ghi thư mục `rebuild/`. Xin xác nhận thêm đúng khai báo mô-đun ở `n1_vault/mod.rs` để công khai hàm lõi.
+- Gói Truyện D03 thiếu `vault_id`. Đề xuất cấp ID một lần. Thành phần nào ghi bền kết quả theo `job_id` cùng lúc công bố mục sổ?
+- Phạm vi hiện chỉ có `rebuild/` và bộ thử. Cần chốt dòng khai báo ở `n1_vault/mod.rs` và các hàm nạp cùng giao dịch ở phần sở hữu bảng. Thí dụ `lib_story_create` tự cấp ID ngữ cảnh mới, `create_doc` tự khởi tạo revision, còn `PackageCodec` chỉ có chụp và kiểm.
