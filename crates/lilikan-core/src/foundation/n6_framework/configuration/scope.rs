@@ -232,6 +232,19 @@ pub fn cfg_scope_get(vault: &Vault, req: CfgScopeGetReq) -> Result<CfgScopeGetRe
     })
 }
 
+/// Đọc khả dụng tính năng từ cùng kết nối với thao tác của bên gọi.
+/// Đích sai loại trả `input.invalid`, thiếu hoặc lưu trữ trả `notfound.*`.
+pub(crate) fn read_scope_features(
+    conn: &Connection,
+    target: ScopeTarget,
+) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
+    let catalog = catalog()?;
+    let path = scope_path(conn, target)?;
+    Ok(selections_at(conn, catalog, &path, target, None)?
+        .effective(catalog)
+        .features)
+}
+
 /// Đọc một thiết lập nghiệp vụ theo các lớp hiệu lực trong giao dịch của bên gọi.
 /// Kho cũ chưa có phạm vi Thư viện dùng mặc định danh mục. Khóa sai trả `internal.bug`.
 pub(in crate::foundation) fn read_scope_setting(

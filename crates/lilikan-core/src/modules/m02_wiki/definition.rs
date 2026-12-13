@@ -1,0 +1,402 @@
+//! Từ điển trường của một phạm vi. Định nghĩa và tùy chọn giữ nguyên định danh khi đổi nhãn.
+
+use rusqlite::{
+    Connection, OptionalExtension, Row, Transaction, params,
+    types::{FromSql, FromSqlError, FromSqlResult, ValueRef},
+};
+use uuid::Uuid;
+
+use super::{PROFILE_KIND, invalid, require_scope, require_wiki_enabled};
+use crate::{
+    common::{UtcMs, error::AppError},
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
+
+/// Kiểu giá trị trường theo `[m02.attribute]` trong danh mục.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ValueKind {
+    Text,
+    Number,
+    Date,
+    Option,
+    Ref,
+}
+
+impl ValueKind {
+    pub(super) const ALL: [Self; 5] = [
+        Self::Text,
+        Self::Number,
+        Self::Date,
+        Self::Option,
+        Self::Ref,
+    ];
+
+    pub(super) fn code(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Number => "number",
+            Self::Date => "date",
+            Self::Option => "option",
+            Self::Ref => "ref",
+        }
+    }
+
+    pub(super) fn parse(code: &str) -> Result<Self, AppError> {
+        Self::ALL
+            .into_iter()
+            .find(|kind| kind.code() == code)
+            .ok_or_else(|| {
+                AppError::new("db.integrity").with_detail(format!("Unknown value kind {code}"))
+            })
+    }
+
+    fn ref_kind(self) -> Option<&'static str> {
+        (self == Self::Ref).then_some(PROFILE_KIND)
+    }
+}
+
+impl FromSql for ValueKind {
+    fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
+        Self::parse(value.as_str()?).map_err(|error| FromSqlError::Other(Box::new(error)))
+    }
+}
+
+/// Dữ liệu của một định nghĩa trường mới. Mã có hiệu lực trong đúng phạm vi được cấp.
+#[derive(Clone, Debug)]
+pub struct NewDefinition<'a> {
+    pub code: &'a str,
+    pub name: &'a str,
+    pub kind: ValueKind,
+    pub unit: Option<&'a str>,
+    pub time_varying: bool,
+    pub sort: i64,
+}
+
+/// Định nghĩa đọc từ kho, gồm cả trường đã ẩn.
+#[derive(Debug, Eq, PartialEq)]
+pub struct Definition {
+    pub code: String,
+    pub name: String,
+    pub kind: ValueKind,
+    pub ref_kind: Option<String>,
+    pub unit: Option<String>,
+    pub function_key: Option<String>,
+    pub time_varying: bool,
+    pub hidden: bool,
+    pub builtin: bool,
+    pub sort: i64,
+    pub created_utc_ms: UtcMs,
+}
+
+impl Definition {
+    /// Mục được gợi ý cho định nghĩa có sẵn khi hiển thị hồ sơ.
+    pub fn suggested_section(&self) -> Option<&'static str> {
+        if !self.builtin {
+            return None;
+        }
+        super::catalog::default_section(&self.code)
+    }
+}
+
+/// Tùy chọn của một trường. Giá trị giữ ID dù tên hoặc cờ ẩn thay đổi.
+#[derive(Debug, Eq, PartialEq)]
+pub struct FieldOption {
+    pub id: Uuid,
+    pub name: String,
+    pub sort: i64,
+    pub hidden: bool,
+    pub builtin: bool,
+}
+
+/// Tạo trường và các tùy chọn ban đầu trong một giao dịch. Mã trùng trả `conflict.state`.
+/// Mã rỗng hoặc tùy chọn cho kiểu khác `option` trả `input.invalid`.
+/// Khi Wiki tắt trả `module.off`.
+pub fn create_definition(
+    vault: &Vault,
+    scope_id: Uuid,
+    definition: &NewDefinition<'_>,
+    option_names: &[&str],
+    now: UtcMs,
+) -> Result<Vec<Uuid>, AppError> {
+    if definition.code.is_empty() {
+        return Err(invalid("attribute_code"));
+    }
+    if !option_names.is_empty() && definition.kind != ValueKind::Option {
+        return Err(invalid("options"));
+    }
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        if !insert_definition(tx, scope_id, definition, false, now)? {
+            return Err(AppError::new("conflict.state").with_detail("Field code is already in use"));
+        }
+        (0_i64..)
+            .zip(option_names)
+            .map(|(sort, name)| insert_option(tx, scope_id, definition.code, name, sort))
+            .collect()
+    })
+}
+
+pub(super) fn insert_definition(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    definition: &NewDefinition<'_>,
+    builtin: bool,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    Ok(tx.execute(
+        "INSERT INTO wiki_attribute_defs
+           (scope_id, attribute_code, name, value_kind, ref_kind, unit, time_varying, builtin, sort, created_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+         ON CONFLICT (scope_id, attribute_code) DO NOTHING",
+        params![scope_id.as_bytes(), definition.code, definition.name, definition.kind.code(),
+            definition.kind.ref_kind(), definition.unit, definition.time_varying, builtin, definition.sort, now],
+    )? != 0)
+}
+
+/// Đọc định nghĩa theo mã, kể cả khi ẩn. Trả `notfound.object` nếu mã chưa có trong phạm vi.
+pub fn get_definition(vault: &Vault, scope_id: Uuid, code: &str) -> Result<Definition, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        read_definition(conn, scope_id, code)
+    })
+}
+
+pub(super) fn read_definition(
+    conn: &Connection,
+    scope_id: Uuid,
+    code: &str,
+) -> Result<Definition, AppError> {
+    let sql = format!("{DEFINITION_COLUMNS} WHERE scope_id = ?1 AND attribute_code = ?2");
+    conn.query_row(&sql, params![scope_id.as_bytes(), code], definition_row)
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object").with_detail("Field definition not found"))
+}
+
+const DEFINITION_COLUMNS: &str =
+    "SELECT attribute_code, name, value_kind, ref_kind, unit, function_key, time_varying, hidden, builtin, sort, created_utc_ms
+     FROM wiki_attribute_defs";
+
+fn definition_row(row: &Row<'_>) -> rusqlite::Result<Definition> {
+    Ok(Definition {
+        code: row.get(0)?,
+        name: row.get(1)?,
+        kind: row.get(2)?,
+        ref_kind: row.get(3)?,
+        unit: row.get(4)?,
+        function_key: row.get(5)?,
+        time_varying: row.get(6)?,
+        hidden: row.get(7)?,
+        builtin: row.get(8)?,
+        sort: row.get(9)?,
+        created_utc_ms: row.get(10)?,
+    })
+}
+
+/// Liệt kê định nghĩa theo thứ tự lưu, có thể bao gồm trường ẩn.
+/// Phạm vi chưa tồn tại trả `notfound.object`.
+pub fn list_definitions(
+    vault: &Vault,
+    scope_id: Uuid,
+    include_hidden: bool,
+) -> Result<Vec<Definition>, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        require_scope(conn, scope_id)?;
+        let sql = format!(
+            "{DEFINITION_COLUMNS}
+            WHERE scope_id = ?1 AND (?2 OR hidden = 0) ORDER BY sort, attribute_code"
+        );
+        let mut stmt = conn.prepare(&sql)?;
+        Ok(stmt
+            .query_map(params![scope_id.as_bytes(), include_hidden], definition_row)?
+            .collect::<Result<_, _>>()?)
+    })
+}
+
+/// Đổi tên hiển thị, giữ nguyên mã và giá trị. Mã thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
+pub fn rename_definition(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+    name: &str,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        require_changed(tx.execute(
+            "UPDATE wiki_attribute_defs SET name = ?3 WHERE scope_id = ?1 AND attribute_code = ?2",
+            params![scope_id.as_bytes(), code, name],
+        )?)
+    })
+}
+
+/// Ẩn hoặc hiện định nghĩa, giữ nguyên giá trị và tùy chọn. Mã thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
+pub fn set_definition_hidden(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+    hidden: bool,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        require_changed(tx.execute(
+            "UPDATE wiki_attribute_defs SET hidden = ?3 WHERE scope_id = ?1 AND attribute_code = ?2",
+            params![scope_id.as_bytes(), code, hidden],
+        )?)
+    })
+}
+
+/// Đổi kiểu khi trường chưa có giá trị trong phạm vi. Nếu đã dùng, trả `conflict.state`;
+/// thiếu định nghĩa trả `notfound.object`. Giữ nguyên tùy chọn lưu sẵn.
+/// Khi Wiki tắt trả `module.off`.
+pub fn change_definition_kind(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+    kind: ValueKind,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        if read_definition(tx, scope_id, code)?.kind == kind {
+            return Ok(());
+        }
+        let has_values = tx
+            .prepare(
+                "SELECT 1 FROM wiki_attributes AS a JOIN objects AS o ON o.object_id = a.profile_id
+             WHERE o.owner_scope_id = ?1 AND a.attribute_code = ?2",
+            )?
+            .exists(params![scope_id.as_bytes(), code])?;
+        if has_values {
+            return Err(AppError::new("conflict.state").with_detail("Field kind is already in use"));
+        }
+        tx.execute(
+            "UPDATE wiki_attribute_defs SET value_kind = ?3, ref_kind = ?4
+             WHERE scope_id = ?1 AND attribute_code = ?2",
+            params![scope_id.as_bytes(), code, kind.code(), kind.ref_kind()],
+        )?;
+        Ok(())
+    })
+}
+
+/// Thêm tùy chọn. Định nghĩa thiếu trả `notfound.object`, kiểu khác `option` hoặc ẩn trả `input.invalid`.
+/// Khi Wiki tắt trả `module.off`.
+pub fn add_option(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+    name: &str,
+    sort: i64,
+) -> Result<Uuid, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope_id)?;
+        let definition = read_definition(tx, scope_id, code)?;
+        if definition.kind != ValueKind::Option || definition.hidden {
+            return Err(invalid("attribute_code"));
+        }
+        insert_option(tx, scope_id, code, name, sort)
+    })
+}
+
+fn insert_option(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    code: &str,
+    name: &str,
+    sort: i64,
+) -> Result<Uuid, AppError> {
+    let id = Uuid::new_v4();
+    tx.execute(
+        "INSERT INTO wiki_attribute_options (option_id, scope_id, attribute_code, name, sort)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![id.as_bytes(), scope_id.as_bytes(), code, name, sort],
+    )?;
+    Ok(id)
+}
+
+/// Đổi tên tùy chọn theo ID, giữ nguyên mọi giá trị dùng ID. ID thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
+pub fn rename_option(vault: &Vault, id: Uuid, name: &str) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, option_scope(tx, id)?)?;
+        require_changed(tx.execute(
+            "UPDATE wiki_attribute_options SET name = ?2 WHERE option_id = ?1",
+            params![id.as_bytes(), name],
+        )?)
+    })
+}
+
+/// Ẩn hoặc hiện tùy chọn, giữ nguyên liên kết. ID thiếu trả `notfound.object`.
+/// Khi Wiki tắt trả `module.off`.
+pub fn set_option_hidden(vault: &Vault, id: Uuid, hidden: bool) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, option_scope(tx, id)?)?;
+        require_changed(tx.execute(
+            "UPDATE wiki_attribute_options SET hidden = ?2 WHERE option_id = ?1",
+            params![id.as_bytes(), hidden],
+        )?)
+    })
+}
+
+fn option_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+    conn.query_row(
+        "SELECT scope_id FROM wiki_attribute_options WHERE option_id = ?1",
+        [id.as_bytes()],
+        |row| row.get(0).map(Uuid::from_bytes),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("notfound.object"))
+}
+
+/// Danh sách chọn mới của một trường. Bỏ tùy chọn ẩn và trả rỗng khi trường ẩn hoặc khác kiểu.
+/// Thiếu định nghĩa trả `notfound.object`.
+pub fn list_selectable_options(
+    vault: &Vault,
+    scope_id: Uuid,
+    code: &str,
+) -> Result<Vec<FieldOption>, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let definition = read_definition(conn, scope_id, code)?;
+        if definition.hidden || definition.kind != ValueKind::Option {
+            return Ok(Vec::new());
+        }
+        let mut stmt = conn.prepare(
+            "SELECT option_id, name, sort, hidden, builtin FROM wiki_attribute_options
+             WHERE scope_id = ?1 AND attribute_code = ?2 AND hidden = 0 ORDER BY sort, option_id",
+        )?;
+        Ok(stmt
+            .query_map(params![scope_id.as_bytes(), code], option_row)?
+            .collect::<Result<_, _>>()?)
+    })
+}
+
+pub(super) fn find_option(
+    conn: &Connection,
+    scope_id: Uuid,
+    code: &str,
+    id: Uuid,
+) -> Result<Option<FieldOption>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT option_id, name, sort, hidden, builtin FROM wiki_attribute_options
+         WHERE scope_id = ?1 AND attribute_code = ?2 AND option_id = ?3",
+            params![scope_id.as_bytes(), code, id.as_bytes()],
+            option_row,
+        )
+        .optional()?)
+}
+
+fn option_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<FieldOption> {
+    Ok(FieldOption {
+        id: Uuid::from_bytes(row.get(0)?),
+        name: row.get(1)?,
+        sort: row.get(2)?,
+        hidden: row.get(3)?,
+        builtin: row.get(4)?,
+    })
+}
+
+pub(super) fn require_changed(rows: usize) -> Result<(), AppError> {
+    if rows == 0 {
+        return Err(AppError::new("notfound.object"));
+    }
+    Ok(())
+}
