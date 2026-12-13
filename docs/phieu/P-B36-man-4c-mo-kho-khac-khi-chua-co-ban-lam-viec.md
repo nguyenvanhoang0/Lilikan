@@ -48,20 +48,20 @@ Không đổi.
 
 ## Tiến độ
 
-- [ ] Nút Mở kho khác… ở 4c khi chưa có bản làm việc, focus đầu
-- [ ] Hủy hộp chọn và chọn kho B: ca 2
+- [x] Nút Mở kho khác… ở 4c khi chưa có bản làm việc, focus đầu
+- [x] Hủy hộp chọn và chọn kho B: ca 2
 - [ ] Ca Playwright đo vị trí và kích thước 4c hai nhánh; ảnh chụp đính vào PR (khung tạm)
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca 1: kho A mất thư mục trước khi bản làm việc mở → 4c có **Mở kho khác…** nhận focus đầu; liên kết Mở thư mục cha trỏ thư mục cha của A và dùng được; nút viết tiếp khóa
-- [ ] Ca 2a: hủy hộp chọn → vẫn 4c, đích vẫn là A, focus về Mở kho khác…, 0 lệnh `vault_open`
-- [ ] Ca 2b: chọn B → đúng 1 lệnh mở B với `op_id` mới, khác `op_id` của lượt lỗi A; mở thành công thì vào Thư viện của B
-- [ ] Ca 2c: lượt mở B lỗi `vault.locked` → 4b trỏ B, Thử lại giữ `op_id` của lượt B
-- [ ] Ca 3: bản làm việc A đã mở, thư mục bộ tệp báo `missing` → **Để sau, vẫn viết** đưa vào Thư viện A; không có nút Mở kho khác… ở nhánh này
-- [ ] Ca: trong lúc hộp chọn mở, Thử lại hoặc liên kết khác không gửi IPC (quyền giữ lượt của P-B22)
-- [ ] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu; cửa sổ 360×600 với đường dẫn dài vẫn thấy Cài đặt và Trợ giúp
+- [x] Ca 1: kho A mất thư mục trước khi bản làm việc mở → 4c có **Mở kho khác…** nhận focus đầu; liên kết Mở thư mục cha trỏ thư mục cha của A và dùng được; nút viết tiếp khóa
+- [x] Ca 2a: hủy hộp chọn → vẫn 4c, đích vẫn là A, focus về Mở kho khác…, 0 lệnh `vault_open`
+- [x] Ca 2b: chọn B → đúng 1 lệnh mở B với `op_id` mới, khác `op_id` của lượt lỗi A; mở thành công thì vào Thư viện của B
+- [x] Ca 2c: lượt mở B lỗi `vault.locked` → 4b trỏ B, Thử lại giữ `op_id` của lượt B
+- [x] Ca 3: bản làm việc A đã mở, thư mục bộ tệp báo `missing` → **Để sau, vẫn viết** đưa vào Thư viện A; không có nút Mở kho khác… ở nhánh này
+- [x] Ca: trong lúc hộp chọn mở, Thử lại hoặc liên kết khác không gửi IPC (quyền giữ lượt của P-B22)
+- [x] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu; cửa sổ 360×600 với đường dẫn dài vẫn thấy Cài đặt và Trợ giúp
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
