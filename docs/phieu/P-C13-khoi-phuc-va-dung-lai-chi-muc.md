@@ -1,6 +1,6 @@
 # P-C13 · Khôi phục và dựng lại chỉ mục
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md) (bộ chạy nền và sổ bộ chiếu), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md); [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) cho nghiệm thu ca 9; **Mở khóa** P-B24 (gọi sau đăng ký kho phục hồi), P-B29 (lệnh tìm)
 
 ## Mục lục đọc
