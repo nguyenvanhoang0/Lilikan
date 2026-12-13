@@ -1,6 +1,6 @@
 # P-A16 · Sao lưu cuối phiên, tạo bù đầu phiên
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4, N7) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ chụp và bộ đọc gói), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (lỗi hệ tệp giả lập), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) (ánh xạ lỗi tệp và thử lại khóa chia sẻ, TL chốt 12/12), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` bền của Workspace; TL chốt 12/12 ở PR #171: không dùng mốc tạm của P-A15 để xác nhận độ phủ); **Mở khóa** P-C13, P-B24
 
 ## Mục lục đọc
@@ -92,12 +92,12 @@ Không migration. Ghi `backup_publications` (độ phủ), `op_jobs`, `op_item_r
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ô, chỗ nghi ngờ
-- [ ] Nối mốc: đổi thân `read_workspace_mark(tx)` của P-A15 sang `workspace_commit_seq` của P-A22 và xóa nguồn tạm; ca kiểm không còn đường nào đọc `MAX(scope_heads.commit_seq)` hay `sqlite_sequence` làm mốc
-- [ ] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
-- [ ] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
-- [ ] Lỗi hệ tệp và đích đồng bộ (ca 5–9, 11)
-- [ ] Đầu phiên bù, hàng đợi một lượt, nhật ký riêng (ca 16–18)
-- [ ] Ghi Bàn giao
+- [x] Nối mốc: đổi thân `read_workspace_mark(tx)` của P-A15 sang `workspace_commit_seq` của P-A22 và xóa nguồn tạm; ca kiểm không còn đường nào đọc `MAX(scope_heads.commit_seq)` hay `sqlite_sequence` làm mốc
+- [x] Lượt sao lưu: chụp → xác thực → công bố → chỉ dấu (ca 1–3, 10)
+- [x] Độ phủ, hòa giải sau ngắt, giữ và dọn thế hệ (ca 3, 12–15)
+- [x] Lỗi hệ tệp và đích đồng bộ (ca 5–9, 11)
+- [x] Đầu phiên bù, hàng đợi một lượt, nhật ký riêng (ca 16–18)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
@@ -111,12 +111,12 @@ Lệnh Tauri và màn sao lưu (P-B24, P-B26, P-B28); dựng lại SQLite từ g
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu và 1/1 mục Rust. Đối chiếu Bàn giao P-A15/P-A21/P-A22/P-A23, quyết định PR #171/#182/#193 và bốn điều kiện ở #194. Tra thêm thao tác tệp, bảng phạm vi, ca khóa kho và mốc bền để dựng đối chứng đúng biên.
-- **Đã xong** Đã xác nhận kế hoạch. Có 7 ca đối chứng trên mã nền `968e2c7`, gồm ngắt tiến trình sau khi hai ảnh flush và ngay sau công bố. Phần triển khai đang ở bước nối mốc.
-- **Kiểm** Bộ thử `n1_vault::backup::tests` có 5 đỏ đúng kỳ vọng và 2 xanh hồi quy. Xanh: ca 4 và biên SQLite của ca 9. Đỏ: ca 1–3, phần mốc ca 12 và ca mốc P-A22 độc lập. Fmt, Clippy lõi, kiểm SQLite, hợp đồng và ba lệnh pnpm đạt. Kiểm nhanh 4/6. Clippy và test toàn workspace dừng ở `glib-2.0`, máy thiếu `sudo` để dựng thư viện Tauri.
-- **Còn mở** Chốt phạm vi trước khi thay nguồn mốc. Còn kiểm độ phủ ở ca 12, bộ đệm cứu ở ca 9, các ô chưa có đối chứng, triển khai và kiểm đầy đủ. Ca 19 chờ người kiểm Windows.
-- **Tiêu hao** 2 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 7/7 mục phiếu, 1/1 mục Rust. Đọc Bàn giao các phiếu phụ thuộc, quyết định PR #171/#182/#193/#196 và bốn điều kiện #194. Tra thêm kiểm duyệt §1–7, DDL và API N1/N3/N6 cho điểm ngắt, quyền ghi bảng và nhật ký.
+- **Đã xong** `backup::{Backup, BackupRequest, BackupPolicy}`. `run` chụp mốc P-A22, xác thực, đổi tên và chốt độ phủ. `status` hòa giải và đọc thế hệ đã kiểm. `BackupGeneration::package_directory()` đưa gói cho bộ đọc P-A15. `after_save` và `after_resume` giữ thứ tự trước khi hẹn việc nền. Nhật ký là tệp riêng ở thế hệ toàn kho. Sửa hẹp `package/` tại nguồn mốc và I/O vùng tạm để dùng P-A23.
+- **Kiểm** 480 ca Rust lõi qua, 1 ca có sẵn bỏ qua. Fmt, Clippy lõi, SQLite, hợp đồng, tools và ba lệnh pnpm đạt. Điều kiện 1: ngắt trước ghi, sau hai ảnh flush và sau đổi tên, mở lại hai lần. Điều kiện 2: kiểm biên I/O thật, 400/1.000 byte khi đích đầy và lần chốt Doc thật gặp SQLite đầy. Điều kiện 3: mốc chụp 41, ba ảnh, commit 42 còn chờ. Điều kiện 4: dọn sau chỉ dấu đã kiểm, bỏ qua gói hỏng, nối hàng đợi và mở Doc trước khi hẹn bù. Ca 19 chờ người kiểm Windows.
+- **Còn mở** P-B24 nối lệnh thật và cung cấp bộ đọc dấu Wiki Dùng chung trong giao dịch chụp. CI toàn workspace kiểm trên PR vì máy cục bộ thiếu `glib-2.0` của Tauri.
+- **Tiêu hao** 3 phiên. Thiếu số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-Xác nhận ngoại lệ hẹp cho `package/` để nối mốc P-A22 và bọc I/O vùng tạm theo P-A23. Đề xuất bên gọi chốt lưu và hẹn tạo bù, P-B24 nối luồng thật. Xem câu hỏi dưới điều kiện duyệt ở PR #194.
+A16 nhận dấu Wiki qua `BackupRequest::shared_dependencies`. P-B24 cần chốt nguồn bên cung cấp dấu thật và cách hiện cảnh báo đích đồng bộ. Nhận diện v0 dùng gốc OneDrive đã biết và tên thư mục OneDrive/Dropbox quy ước.

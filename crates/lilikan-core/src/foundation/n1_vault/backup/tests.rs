@@ -2,14 +2,18 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
     process::Command,
-    sync::Arc,
+    sync::{Arc, atomic::AtomicBool},
 };
 
 use rusqlite::params;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::common::{clock::TestClock, error::AppError, file_ops::TempDir, id::OpId};
+use crate::common::{
+    clock::TestClock,
+    file_ops::TempDir,
+    id::{ContextId, OpId},
+};
 use crate::foundation::n1_vault::{
     assets::AssetInput,
     opening::{VaultOpenReq, vault_open_with_clock},
@@ -19,12 +23,24 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
+use super::{
+    Backup, BackupGeneration, BackupPolicy, BackupRequest, BackupState, Boundary, publications,
+    support,
+};
+use crate::foundation::n1_vault::package::{BACKUP_PACKAGE, Phase};
+use crate::foundation::n3_editor::{
+    DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
+};
+
+mod failures;
 mod interruption;
+mod workflow;
 
 struct Fixture {
     vault: Vault,
     workspace: PathBuf,
     destination: PathBuf,
+    clock: Arc<TestClock>,
     _directory: TempDir,
 }
 
@@ -34,13 +50,14 @@ impl Fixture {
         let workspace = directory.0.join("workspace");
         let destination = directory.0.join("Bộ tệp");
         fs::create_dir(&destination).unwrap();
+        let clock = Arc::new(TestClock::new(100));
         let (vault, _) = vault_open_with_clock(
             VaultOpenReq {
                 op_id: OpId::new(),
                 workspace_directory: workspace.to_str().unwrap().into(),
                 vault_folder: Some(destination.to_str().unwrap().into()),
             },
-            Arc::new(TestClock::new(100)),
+            clock.clone(),
         )
         .unwrap();
         vault
@@ -53,6 +70,7 @@ impl Fixture {
             vault,
             workspace,
             destination,
+            clock,
             _directory: directory,
         }
     }
@@ -151,41 +169,51 @@ fn coverage(vault: &Vault) -> Vec<i64> {
         .unwrap()
 }
 
-fn seed_publication_40(fixture: &Fixture) -> PathBuf {
-    fixture.vault.write(DbFile::Workspace, |tx| {
-        tx.execute("INSERT INTO core_events (seq, event_kind, committed_utc_ms) VALUES (40, 'doc.created', 1)", [])?;
-        tx.execute("UPDATE workspace_marks SET commit_seq = 40", [])?;
-        Ok(())
-    }).unwrap();
-    let capture = capture_package(
-        &fixture.vault,
-        &fixture.request(Uuid::new_v4()),
-        &CodecRegistry::default(),
-        || false,
-    )
-    .unwrap();
-    assert_eq!(capture.manifest.snapshot_commit_seq, 40);
-    let published = fixture.destination.join("40");
-    fs::rename(capture.directory, &published).unwrap();
-    let manifest = fs::read(published.join("manifest.json")).unwrap();
-    let hash = format!("{:x}", Sha256::digest(manifest));
-    fixture
-        .vault
+fn set_mark(vault: &Vault, mark: i64) {
+    vault
         .write(DbFile::Workspace, |tx| {
-            assert_eq!(
-                tx.execute(
-                    "INSERT INTO backup_publications (generation_id, scope_id, source_vault_id,
-               snapshot_commit_seq, manifest_hash, policy_code, published_utc_ms)
-             SELECT ?1, scope_id, vault_id, 40, ?2, 'full_library', 1
-             FROM scopes CROSS JOIN vault_info WHERE scopes.scope_kind = 'library'",
-                    params![capture.manifest.package_id.as_bytes(), hash],
-                )?,
-                1
-            );
+            tx.execute("UPDATE workspace_marks SET commit_seq = ?1", [mark])?;
             Ok(())
         })
         .unwrap();
+}
+
+fn manual(destination: &Path, scope: PackageScope) -> BackupRequest<'_> {
+    BackupRequest {
+        destination,
+        scope,
+        policy: BackupPolicy::Manual,
+        policy_version: 1,
+        config_version: 1,
+        shared_dependencies: None,
+    }
+}
+
+fn seed_publication_40(fixture: &Fixture) -> BackupGeneration {
+    set_mark(&fixture.vault, 40);
+    let published = publish(
+        fixture,
+        &manual(&fixture.destination, PackageScope::Library),
+    );
+    assert_eq!(published.commit_seq, 40);
+    set_mark(&fixture.vault, 41);
     published
+}
+
+fn publish(fixture: &Fixture, req: &BackupRequest<'_>) -> BackupGeneration {
+    Backup::new(&fixture.vault, fixture.clock.as_ref())
+        .run(
+            Uuid::new_v4(),
+            req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+        )
+        .unwrap()
+}
+
+fn backup_root(vault: &Vault, req: &BackupRequest<'_>) -> PathBuf {
+    let base = req.destination.canonicalize().unwrap();
+    support::root(&base, support::source(vault, req.scope).unwrap()).unwrap()
 }
 
 // Nghiệm thu P-A16 ca 1: biên ngắt đầu tiên phải nằm trước mọi lần ghi.
@@ -193,30 +221,29 @@ fn seed_publication_40(fixture: &Fixture) -> PathBuf {
 fn c01_first_stop_precedes_any_destination_write() {
     let fixture = Fixture::new();
     let previous = seed_publication_40(&fixture);
-    fixture
-        .vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute("UPDATE workspace_marks SET commit_seq = 41", [])?;
-            Ok(())
-        })
-        .unwrap();
-    let mut visits = 0;
-    let mut entries_at_stop = None;
-    let result = capture_package(
-        &fixture.vault,
-        &fixture.request(Uuid::new_v4()),
-        &CodecRegistry::default(),
-        || {
-            visits += 1;
-            entries_at_stop = Some(fs::read_dir(&fixture.destination).unwrap().count());
-            true
-        },
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let root = backup_root(&fixture.vault, &req);
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let cancel = AtomicBool::new(true);
+    let job = Uuid::new_v4();
+    let before = fs::read_dir(&root).unwrap().count();
+    let error = backup
+        .run(job, &req, &CodecRegistry::default(), &cancel)
+        .unwrap_err();
+    assert_eq!(error.code, "op.cancelled");
+    assert_eq!(
+        fixture.vault.job_status(job).unwrap_err().code,
+        "notfound.object"
     );
-    assert_eq!(visits, 1);
-    assert!(matches!(result, Err(error) if error.code == "op.cancelled"));
+    assert_eq!(fs::read_dir(&root).unwrap().count(), before);
     assert_eq!(coverage(&fixture.vault), [40]);
-    assert!(open_package(&previous, &CodecRegistry::default()).is_ok());
-    assert_eq!(entries_at_stop, Some(1));
+    assert_eq!(
+        backup
+            .status(&req, &CodecRegistry::default())
+            .unwrap()
+            .generations,
+        [previous]
+    );
 }
 
 // Nghiệm thu P-A16 bước nối mốc: giao dịch chụp đọc dấu Workspace, kể cả khi sự kiện còn chậm.
@@ -263,18 +290,18 @@ fn c04_second_process_cannot_open_workspace() {
 fn c12_uses_mark_41_after_commit_42_during_asset_copy() {
     let fixture = Fixture::new();
     let assets = fixture.add_assets();
-    let job = Uuid::new_v4();
-    let stage = fixture.destination.join(format!(".tmp-{job}"));
+    let req = manual(&fixture.destination, PackageScope::Library);
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
     let mut committed = false;
-    let capture = capture_package(
-        &fixture.vault,
-        &fixture.request(job),
-        &CodecRegistry::default(),
-        || {
-            if !committed && complete_staged_assets(&stage) == 1 {
-                fixture
-                    .vault
-                    .write(DbFile::Workspace, |tx| {
+    let generation = backup
+        .run_observed(
+            Uuid::new_v4(),
+            &req,
+            &CodecRegistry::default(),
+            &AtomicBool::new(false),
+            &mut |boundary| {
+                if matches!(boundary, Boundary::Capture(Phase::AfterAsset)) && !committed {
+                    fixture.vault.write(DbFile::Workspace, |tx| {
                         tx.execute(
                             "DELETE FROM asset_versions WHERE asset_id = ?1",
                             [assets[1].as_bytes()],
@@ -284,47 +311,140 @@ fn c12_uses_mark_41_after_commit_42_during_asset_copy() {
                             [assets[1].as_bytes()],
                         )?;
                         Ok(())
-                    })
-                    .unwrap();
-                committed = true;
-            }
-            false
-        },
-    )
-    .unwrap();
+                    })?;
+                    committed = true;
+                }
+                Ok(())
+            },
+            |path| fs2::available_space(path),
+        )
+        .unwrap();
     assert!(committed);
     assert_eq!(fixture.mark(), 42);
-    assert_eq!(complete_staged_assets(&capture.directory), 3);
-    assert_eq!(capture.manifest.snapshot_commit_seq, 41);
+    assert_eq!(
+        complete_staged_assets(&generation.directory.join(BACKUP_PACKAGE)),
+        3
+    );
+    assert_eq!(generation.commit_seq, 41);
+    assert_eq!(coverage(&fixture.vault), [41]);
+    assert_eq!(
+        backup
+            .status(&req, &CodecRegistry::default())
+            .unwrap()
+            .state,
+        BackupState::Pending
+    );
 }
 
-// Nghiệm thu P-A16 ca 9: SQLite báo đầy tại lần ghi thật trước commit.
+fn independent_doc(vault: &Vault) -> (Editor, DocTarget) {
+    let editor = Editor::new(vault.clone());
+    let context_id = vault
+        .read(DbFile::Workspace, |conn| {
+            let id: [u8; 16] = conn.query_row(
+                "SELECT context_id FROM contexts WHERE context_kind='library'",
+                [],
+                |row| row.get(0),
+            )?;
+            Ok(ContextId(Uuid::from_bytes(id)))
+        })
+        .unwrap();
+    let created = editor
+        .ed_doc_create(EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id,
+            title: "Bản thảo".into(),
+            doc_kind: DocKind::Prose,
+            language_tag: "vi".into(),
+        })
+        .unwrap();
+    (
+        editor,
+        DocTarget {
+            doc_id: created.doc_id,
+            context_id,
+        },
+    )
+}
+
+fn open_doc(target: DocTarget) -> EdDocOpenReq {
+    EdDocOpenReq {
+        target,
+        pane_id: "primary".into(),
+        is_main_pane: true,
+        workspace_key: Some("writing".into()),
+    }
+}
+
+// Nghiệm thu P-A16 ca 9: lần chốt Doc thật gặp đầy đĩa trước commit 42.
 #[test]
 fn c09_workspace_full_preserves_mark_and_pending_text() {
     let fixture = Fixture::new();
-    let mut pending_text = Some("văn mới".repeat(65_536));
-    let result = fixture.vault.write(DbFile::Workspace, |tx| {
-        let pages: i64 = tx.pragma_query_value(None, "page_count", |row| row.get(0))?;
-        let maximum: i64 =
-            tx.pragma_update_and_check(None, "max_page_count", pages, |row| row.get(0))?;
-        assert_eq!(maximum, pages);
-        let error = tx
-            .execute(
-                "UPDATE vault_info SET vault_folder = ?1",
-                [pending_text.as_deref()],
-            )
-            .unwrap_err();
-        assert_eq!(
-            error.sqlite_error_code(),
-            Some(rusqlite::ErrorCode::DiskFull)
-        );
-        Err::<(), AppError>(error.into())
+    let (editor, target) = independent_doc(&fixture.vault);
+    let previous = seed_publication_40(&fixture);
+    let request = open_doc(target);
+    let initial = editor.ed_doc_open(open_doc(target)).unwrap();
+    let token = editor
+        .acquire_edit_rights(target, &request.pane_id)
+        .unwrap();
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let pages: i64 = tx.pragma_query_value(None, "page_count", |row| row.get(0))?;
+            let maximum: i64 =
+                tx.pragma_update_and_check(None, "max_page_count", pages, |row| row.get(0))?;
+            assert_eq!(maximum, pages);
+            Ok(())
+        })
+        .unwrap();
+    // Mở Doc chính đã có thể ghi hoạt động; gieo mốc ngay trước lượt lưu cần thử.
+    set_mark(&fixture.vault, 41);
+    let new_text = (0_u32..16_384)
+        .map(|index| format!("{:x}", Sha256::digest(index.to_le_bytes())))
+        .collect::<String>();
+    let mut pending_text = Some(serde_json::json!({
+        "type": "doc",
+        "content": [{
+            "type": "paragraph",
+            "attrs": {"id": "paragraph-1"},
+            "content": [{"type": "text", "text": new_text}]
+        }]
+    }));
+    let result = editor.ed_doc_save(EdDocSaveReq {
+        op_id: OpId::new(),
+        target,
+        pane_id: request.pane_id,
+        edit_token: token,
+        expected_rev: initial.revision_id,
+        save_kind: SaveKind::SessionEnd,
+        content: pending_text.as_ref().unwrap().clone(),
     });
-    if result.is_ok() {
-        pending_text.take();
-    }
-    assert_eq!(result.unwrap_err().code, "db.disk_full");
+    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
+    let error = backup
+        .after_save(result, || {
+            pending_text.take();
+            panic!("Backup scheduled before durable save");
+        })
+        .unwrap_err();
+    assert_eq!(error.code, "db.disk_full");
     assert_eq!(fixture.mark(), 41);
+    assert_eq!(
+        editor
+            .ed_doc_open(EdDocOpenReq {
+                is_main_pane: false,
+                ..open_doc(target)
+            })
+            .unwrap()
+            .revision_id,
+        initial.revision_id
+    );
     assert!(pending_text.is_some());
-    assert_eq!(fs::read_dir(&fixture.destination).unwrap().count(), 0);
+    let req = manual(&fixture.destination, PackageScope::Library);
+    assert_eq!(
+        backup
+            .status(&req, &CodecRegistry::default())
+            .unwrap()
+            .generations,
+        [previous]
+    );
+    assert_eq!(coverage(&fixture.vault), [40]);
 }

@@ -12,6 +12,7 @@ use super::{
     manifest::{ExternalEndpoint, asset_path, codec_directory},
 };
 use crate::common::error::AppError;
+use crate::foundation::n1_vault::storage::workspace_commit_seq;
 
 mod document_records;
 mod sql;
@@ -58,14 +59,8 @@ impl Snapshot {
     }
 }
 
-// Dấu sự kiện tạm đọc cùng ảnh chụp. P-A22 thay nguồn ở đây trước khi A16
-// dùng mốc để tính độ phủ, vì có đường ghi Workspace chưa phát sự kiện.
 fn read_workspace_mark(tx: &Transaction<'_>) -> Result<i64, AppError> {
-    Ok(tx.query_row(
-        "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'core_events'), 0)",
-        [],
-        |row| row.get(0),
-    )?)
+    workspace_commit_seq(tx)
 }
 
 pub(super) fn collect(

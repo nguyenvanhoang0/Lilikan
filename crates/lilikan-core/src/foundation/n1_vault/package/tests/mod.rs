@@ -90,7 +90,7 @@ fn write_batch_fixture(directory: &Path, rows: Vec<Value>) -> Vec<usize> {
         PackageFileKind::Records,
         rows.into_iter().map(Ok),
         limits().unwrap(),
-        &mut |_| Ok(()),
+        (super::StagingIo(None), &mut |_| Ok(())),
     )
     .unwrap();
     files

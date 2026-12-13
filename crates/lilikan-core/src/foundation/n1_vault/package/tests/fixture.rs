@@ -145,6 +145,12 @@ impl Fixture {
                 Ok(asset.sha256)
             }).unwrap()
         }).collect();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute("UPDATE workspace_marks SET commit_seq = 41", [])?;
+                Ok(())
+            })
+            .unwrap();
         fs::create_dir(destination.join("40")).unwrap();
         let cleanup = Cleanup(root.clone());
         Self {
@@ -169,6 +175,8 @@ impl Fixture {
                  WHERE h.doc_id=?2",
                     params![STORY.as_bytes(), Uuid::from_u128(41).as_bytes()],
                 )?;
+                // Gieo mốc ngay sau lần chuẩn bị dữ liệu cuối của ca.
+                tx.execute("UPDATE workspace_marks SET commit_seq = 40", [])?;
                 Ok(())
             })
             .unwrap();
