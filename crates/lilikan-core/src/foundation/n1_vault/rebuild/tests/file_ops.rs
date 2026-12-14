@@ -122,18 +122,21 @@ impl PackageCodec for StopCapture {
 #[test]
 fn retry_cleans_the_abandoned_folder_staging() {
     const CHILD_ROOT: &str = "LILIKAN_TEST_ABANDONED_FOLDER_STAGE";
+    const CHILD_DESTINATION: &str = "LILIKAN_TEST_ABANDONED_FOLDER_DESTINATION";
     if let Some(root) = std::env::var_os(CHILD_ROOT) {
         let root = PathBuf::from(root);
+        let destination = PathBuf::from(std::env::var_os(CHILD_DESTINATION).unwrap());
         let (vault, _) = vault_open(workspace_request(&root, "workspace", None)).unwrap();
         let mut codecs = CodecRegistry::default();
         codecs.register(&StopCapture).unwrap();
-        vault_rebuild_folder(&vault, &request(&root.join("new")), &codecs).unwrap();
+        vault_rebuild_folder(&vault, &request(&destination), &codecs).unwrap();
         panic!("Capture did not stop the child process");
     }
 
     let fixture = Fixture::new();
     let original = fixture.folder("old");
     let destination = fixture.folder("new");
+    let other = fixture.folder("other");
     let (vault, _) =
         vault_open(workspace_request(&fixture.0, "workspace", Some(&original))).unwrap();
     let workspace = vault.directory().to_owned();
@@ -142,29 +145,56 @@ fn retry_cleans_the_abandoned_folder_staging() {
         "{}::retry_cleans_the_abandoned_folder_staging",
         module_path!().split_once("::").unwrap().1
     );
-    let child = Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", &test])
-        .env(CHILD_ROOT, &fixture.0)
-        .output()
-        .unwrap();
-    assert_eq!(child.status.code(), Some(71), "{:?}", child);
-    for directory in [&fixture.0, &workspace] {
-        assert!(fs::read_dir(directory).unwrap().any(|entry| {
-            entry
-                .unwrap()
-                .file_name()
-                .to_string_lossy()
-                .starts_with(".tmp-")
-        }));
-    }
+    let interrupt = |destination: &std::path::Path| {
+        let child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", &test])
+            .env(CHILD_ROOT, &fixture.0)
+            .env(CHILD_DESTINATION, destination)
+            .output()
+            .unwrap();
+        assert_eq!(child.status.code(), Some(71), "{:?}", child);
+    };
+    let staged = |root: &std::path::Path| {
+        fs::read_dir(root)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| {
+                path.file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with(".tmp-")
+            })
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    interrupt(&destination);
+    let own = [staged(&fixture.0), staged(&workspace)];
+    assert!(own.iter().all(|paths| paths.len() == 1));
+    interrupt(&other);
+    let all = [staged(&fixture.0), staged(&workspace)];
+    assert!(all.iter().all(|paths| paths.len() == 2));
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
-    // Một vùng dựng ở khóa đích khác không thuộc lần chạy này.
-    let unrelated = fixture.folder(".tmp-unrelated");
+    // Tên và dấu đánh dấu giống vùng dựng, nhưng không có hồ sơ của đích.
+    let unrelated_id = uuid::Uuid::new_v4();
+    let unrelated = fixture.folder(&format!(".tmp-{unrelated_id}-folder"));
+    fs::write(unrelated.join("owner"), unrelated_id.as_bytes()).unwrap();
     fs::write(unrelated.join("keep"), b"untouched").unwrap();
     let (vault, _) = vault_open(workspace_request(&fixture.0, "workspace", None)).unwrap();
     vault_rebuild_folder(&vault, &request(&destination), &CodecRegistry::default()).unwrap();
     assert_eq!(fs::read(unrelated.join("keep")).unwrap(), b"untouched");
     fs::remove_dir_all(unrelated).unwrap();
+    for ((all, own), left) in all
+        .iter()
+        .zip(own.iter())
+        .zip([staged(&fixture.0), staged(&workspace)])
+    {
+        assert_eq!(
+            all.difference(own)
+                .cloned()
+                .collect::<std::collections::BTreeSet<_>>(),
+            left
+        );
+    }
+    vault_rebuild_folder(&vault, &request(&other), &CodecRegistry::default()).unwrap();
     assert_no_staging(&fixture.0);
     assert_no_staging(&workspace);
 }

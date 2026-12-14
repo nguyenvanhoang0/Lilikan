@@ -1,7 +1,7 @@
 use std::{
     ffi::OsString,
     fs::{self, File, OpenOptions},
-    io,
+    io::{self, Write},
     path::{Path, PathBuf, absolute},
 };
 
@@ -126,25 +126,13 @@ pub(super) fn rebuild_folder(
     // Ánh xạ mọi lỗi ghi và thử lại ở ổ đích theo P-A23, tách khỏi
     // lỗi I/O của ảnh chụp nằm trên ổ bản làm việc.
     let parent = destination.parent().ok_or_else(invalid_destination)?;
-    // Cùng đích dùng lại vùng dựng dưới cùng khóa, kể cả khi lượt mới có job_id khác.
-    // Tên cạnh đích theo đúng cách hệ tệp so tên đích, kể cả khi đổi hoa thường sau ngắt.
-    // Dấu ~ phân biệt với .tmp-<job_id> của sao lưu.
-    let mut staging_name = OsString::from(".tmp-");
-    staging_name.push(destination.file_name().ok_or_else(invalid_destination)?);
-    staging_name.push("~");
-    let staging = Staging::create(parent.join(staging_name), clock)?;
-    // Workspace có thể dựng nhiều đích khác nhau, kể cả hai đích trùng tên.
-    let key = Sha256::digest(destination.as_os_str().as_encoded_bytes());
-    let snapshot = Staging::create(
-        vault
-            .directory()
-            .join(format!(".tmp-rebuild-snapshot-{key:x}")),
-        clock,
-    )?;
+    let mut staging = Staging::create(vault, parent, &destination, clock)?;
+    let output = staging.destination.path.join("output");
+    with_file_retry(clock, || fs::create_dir(&output))?;
     let captured = capture_package(
         vault,
         &CaptureRequest {
-            destination: &snapshot.0,
+            destination: &staging.snapshot.path,
             job_id: request.job_id,
             scope: PackageScope::Library,
             history: HistoryPolicy::Full,
@@ -154,12 +142,12 @@ pub(super) fn rebuild_folder(
         codecs,
         || false,
     )?;
-    copy_package(&captured, &staging.0, clock)?;
-    let verified = open_package(&staging.0, codecs)?;
+    copy_package(&captured, &output, clock)?;
+    let verified = open_package(&output, codecs)?;
     if verified.manifest != captured.manifest {
         return Err(AppError::new("io.unreadable").with_detail("Staged package manifest changed"));
     }
-    with_file_retry(clock, || fs::remove_dir_all(&snapshot.0))?;
+    with_file_retry(clock, || staging.snapshot.remove())?;
 
     // Windows không thay thế thư mục đích có sẵn. remove_dir chỉ xóa
     // thư mục rỗng, kể cả nếu có ghi xen vào sau lần kiểm trên.
@@ -167,7 +155,7 @@ pub(super) fn rebuild_folder(
     if removed {
         with_file_retry(clock, || fs::remove_dir(&destination))?;
     }
-    if let Err(error) = with_file_retry(clock, || publish_directory(&staging.0, &destination)) {
+    if let Err(error) = with_file_retry(clock, || publish_directory(&output, &destination)) {
         // Trả lại đích rỗng nếu hệ tệp còn cho phép. Nếu một bên khác vừa
         // tạo đích thì create_dir thất bại mà không động tới dữ liệu đó.
         if removed {
@@ -175,6 +163,8 @@ pub(super) fn rebuild_folder(
         }
         return Err(error);
     }
+    // Thư mục đã công bố nằm ngoài vùng sở hữu của hai handle dọn.
+    staging.finish();
     Ok(verified.manifest)
 }
 
@@ -241,21 +231,144 @@ fn publish_directory(from: &Path, to: &Path) -> io::Result<()> {
     fs::rename(from, to)
 }
 
-struct Staging(PathBuf);
+struct Staging {
+    destination: OwnedStage,
+    snapshot: OwnedStage,
+    record: PathBuf,
+}
 
 impl Staging {
-    fn create(path: PathBuf, clock: &dyn Clock) -> Result<Self, AppError> {
-        with_file_retry(clock, || match fs::remove_dir_all(&path) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-            result => result,
+    /// Hồ sơ nằm trong Workspace và gắn với đường dẫn đích dưới khóa đang giữ.
+    fn create(
+        vault: &Vault,
+        parent: &Path,
+        destination: &Path,
+        clock: &dyn Clock,
+    ) -> Result<Self, AppError> {
+        let vault_id: [u8; 16] = vault.read(DbFile::Workspace, |db| {
+            db.query_row(
+                "SELECT vault_id FROM vault_info WHERE singleton = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?
+            .ok_or_else(|| AppError::new("vault.not_found"))
         })?;
-        with_file_retry(clock, || fs::create_dir(&path))?;
-        Ok(Self(path))
+        let mut key = Sha256::new();
+        key.update(vault_id);
+        key.update(destination.as_os_str().as_encoded_bytes());
+        let key = key.finalize();
+        let workspace = vault.directory();
+        let record = workspace.join(format!("rebuild-staging-{key:x}"));
+        if let Some(metadata) = with_file_retry(clock, || optional(record.symlink_metadata()))? {
+            if !metadata.is_file() {
+                return Err(
+                    AppError::new("conflict.state").with_detail("Invalid rebuild staging record")
+                );
+            }
+            let bytes = with_file_retry(clock, || fs::read(&record))?;
+            if let Ok(owner) = <[u8; 16]>::try_from(bytes) {
+                let id = Uuid::from_bytes(owner);
+                with_file_retry(clock, || {
+                    remove_owned(&destination_stage(parent, id), id)?;
+                    remove_owned(&snapshot_stage(workspace, id), id)
+                })?;
+            }
+            with_file_retry(clock, || fs::remove_file(&record))?;
+        }
+        let id = Uuid::new_v4();
+        let destination = OwnedStage::create(destination_stage(parent, id), id, clock)?;
+        let snapshot = OwnedStage::create(snapshot_stage(workspace, id), id, clock)?;
+        let file = with_file_retry(clock, || File::create_new(&record))?;
+        let staging = Self {
+            destination,
+            snapshot,
+            record,
+        };
+        write_owner(file, id, clock)?;
+        Ok(staging)
+    }
+
+    fn finish(&mut self) {
+        let destination = self.destination.remove();
+        let snapshot = self.snapshot.remove();
+        if destination.is_ok() && snapshot.is_ok() {
+            let _ = fs::remove_file(&self.record);
+        }
     }
 }
 
 impl Drop for Staging {
     fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
+        self.finish();
+    }
+}
+
+fn destination_stage(parent: &Path, id: Uuid) -> PathBuf {
+    parent.join(format!(".tmp-{id}-folder"))
+}
+
+fn snapshot_stage(workspace: &Path, id: Uuid) -> PathBuf {
+    workspace.join(format!(".tmp-{id}-snapshot"))
+}
+
+struct OwnedStage {
+    path: PathBuf,
+    owner: Option<Uuid>,
+}
+
+impl OwnedStage {
+    fn create(path: PathBuf, id: Uuid, clock: &dyn Clock) -> Result<Self, AppError> {
+        with_file_retry(clock, || fs::create_dir(&path))?;
+        let stage = Self {
+            path,
+            owner: Some(id),
+        };
+        let marker = with_file_retry(clock, || File::create_new(stage.path.join("owner")))?;
+        write_owner(marker, id, clock)?;
+        Ok(stage)
+    }
+
+    fn remove(&mut self) -> io::Result<()> {
+        if let Some(id) = self.owner {
+            remove_owned(&self.path, id)?;
+            self.owner = None;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for OwnedStage {
+    fn drop(&mut self) {
+        let _ = self.remove();
+    }
+}
+
+fn write_owner(mut file: File, id: Uuid, clock: &dyn Clock) -> Result<(), AppError> {
+    with_file_retry(clock, || {
+        io::Seek::rewind(&mut file)?;
+        file.write_all(id.as_bytes())?;
+        file.sync_all()
+    })
+}
+
+fn remove_owned(path: &Path, id: Uuid) -> io::Result<()> {
+    if !optional(path.symlink_metadata())?.is_some_and(|meta| meta.is_dir()) {
+        return Ok(());
+    }
+    let marker = path.join("owner");
+    if optional(marker.symlink_metadata())?.is_some_and(|meta| meta.is_file())
+        && optional(fs::read(marker))?.is_some_and(|bytes| bytes == id.as_bytes())
+    {
+        optional(fs::remove_dir_all(path))?;
+    }
+    Ok(())
+}
+
+fn optional<T>(result: io::Result<T>) -> io::Result<Option<T>> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
     }
 }

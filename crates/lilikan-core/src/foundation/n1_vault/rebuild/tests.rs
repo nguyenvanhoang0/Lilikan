@@ -360,6 +360,24 @@ fn rebuilds_a_complete_folder_from_workspace() {
     assert_no_staging(&fixture.0);
 }
 
+#[test]
+fn rebuild_keeps_an_unrelated_sibling_named_like_old_staging() {
+    let fixture = Fixture::new();
+    let original = fixture.folder("old");
+    let destination = fixture.folder("Drafts");
+    let unrelated = fixture.folder(".tmp-Drafts~");
+    fs::write(unrelated.join("keep.txt"), b"draft by the author").unwrap();
+    let (vault, _) =
+        vault_open(workspace_request(&fixture.0, "workspace", Some(&original))).unwrap();
+
+    vault_rebuild_folder(&vault, &request(&destination), &CodecRegistry::default()).unwrap();
+    assert_eq!(fs::read_dir(&unrelated).unwrap().count(), 1);
+    assert_eq!(
+        fs::read(unrelated.join("keep.txt")).unwrap(),
+        b"draft by the author"
+    );
+}
+
 // Nghiệm thu P-A17, ca 11: đích có nội dung bị từ chối trước khi dựng vùng tạm.
 #[test]
 fn rejects_a_nonempty_destination_before_staging() {

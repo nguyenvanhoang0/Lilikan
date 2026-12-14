@@ -1,6 +1,6 @@
 # P-A17 · Dựng lại SQLite trống và thư mục kho
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
 
 ## Mục lục đọc
@@ -109,12 +109,12 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục bước + 7/7 mục phiếu. Đọc thêm bảng đáp án P-D03 để đối chiếu SQLite và đường công bố P-A16 để chọn đúng thế hệ. Đã đối chiếu quyết định vòng 1 trên PR #195 cùng các quyết định #196 và #197.
-- Đã xong · Rebase lên `70f37cd`. Nối lại dùng hàm chỉ đọc do TL cho phép trong P-A16, ưu tiên thế hệ Toàn Thư viện đã công bố của đúng kho. Đổi đường dẫn và đánh dấu N5 cùng giao dịch. Khôi phục thử lại từng lần mở, đọc theo P-A23. D03 đọc lại ID cấu trúc, ba đầu Doc, revision, khóa nội dung và hash ảnh sau khi nạp bằng M2 thật. Lượt dựng mới dọn đúng vùng tạm của đích dưới khóa.
-- Kiểm · `cargo test --locked -p lilikan-core foundation::n1_vault::rebuild::tests --lib` đỏ trên mã cũ ở ca nối kho đã dời, kho khác, quyền đọc, khóa chia sẻ và tiến trình dừng để lại vùng tạm. `cargo test --locked -p lilikan-core --test rebuild_d03` cũ lọt đầu Doc 1 bị đổi, bộ so mới bắt được và đạt với gói gốc. Rust fmt, clippy, bộ lõi và tích hợp D03, SQLite, hợp đồng, gói mẫu, `check_*.py` và ba kiểm pnpm đạt. Kiểm Rust toàn workspace trên máy thiếu `gio-2.0`; xem CI trên PR #195.
-- Còn mở · B24 nối sổ P-B11 qua `RestoreRegistry` và lặp ca 3–4 với sổ thật. Nạp lại đối tượng Wiki đã có thuộc P-M14. Các thư mục tạm sinh từ mã cũ thiếu dấu nhận diện đích nên không đưa vào lần dọn theo khóa này.
-- Tiêu hao · 7 phiên làm phiếu. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 6/6 mục bước + 7/7 mục phiếu và quyết định gỡ Dừng vá vòng 2. Đọc thêm đường công bố P-A16 để xác định điểm gọi cho B6.
+- Đã xong · Rebase theo `main` tại `1d13261`. B5 tạo vùng dựng riêng trên mỗi ổ. Dọn dưới khóa chỉ khi có hồ sơ của đúng kho và đích trong Workspace cùng dấu sở hữu trong thư mục. Vùng dỡ bỏ tách khỏi cây đã công bố.
+- Kiểm · `cargo test --locked -p lilikan-core foundation::n1_vault::rebuild::tests --lib` trên mã cũ tái hiện mất `keep.txt` và B6 trả `io.unreadable` sau khi dời kết quả A17. Ca B5 đạt sau sửa, gồm ngắt tiến trình với hai đích và giữ vùng tạm không có hồ sơ. Fmt, Clippy lõi, bộ thử lõi, D03, SQLite, hợp đồng và `check_*.py` đạt với bản B5. Ca tái hiện B6 lưu để chạy khi có quyết định.
+- Còn mở · B6 cần công bố kết quả A17 theo bố cục Toàn Thư viện của P-A16. B24 nối sổ P-B11 qua `RestoreRegistry` và lặp ca 3–4 với sổ thật.
+- Tiêu hao · 8 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Không có. B1 được theo dõi trên PR theo quyết định TL.
+- P-A16 hiện gộp công bố với chụp lại và ghi độ phủ vào Workspace nguồn trong `Backup::run`. Xin chốt phạm vi tách đoạn ghi metadata, flush và đổi tên thành hàm nội bộ cho cả A16 và A17.
