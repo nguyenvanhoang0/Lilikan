@@ -1,7 +1,7 @@
 # P-B24 · Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp
 
 - **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A19](P-A19-xuat-chuong-markdown.md), [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) (dựng chỉ mục sau phục hồi); **Mở khóa** P-B28
+- **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-A19](P-A19-xuat-chuong-markdown.md), [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) (dựng chỉ mục sau phục hồi); **Mở khóa** P-B28
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.444 |
 
-Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A19 và P-C13 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.
+Ngoài bảng: Bàn giao của P-A16, P-A17, P-A18, P-A25, P-A26, P-A19 và P-C13 sau khi gộp (chữ ký hàm lõi); `src-tauri/src/state.rs`; `docs/phat-trien/hop-dong/loi.toml` cho `hien` của từng mã.
 
 ## Mục tiêu
 
