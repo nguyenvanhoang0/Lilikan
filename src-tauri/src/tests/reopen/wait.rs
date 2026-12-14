@@ -141,7 +141,7 @@ pub(super) fn wait<S: Into<Signal>>(
     mut pause: impl FnMut(Duration),
     mut probe: impl FnMut() -> S,
     mut inspect: impl FnMut() -> Vec<Reading>,
-) -> Result<(), Failure> {
+) -> Result<(), Box<Failure>> {
     loop {
         // Chốt trạng thái sau khi kiểm tín hiệu, kể cả khi điều kiện đã đúng.
         let signal = probe().into();
@@ -150,10 +150,14 @@ pub(super) fn wait<S: Into<Signal>>(
         let early_exit = readings
             .iter()
             .any(|reading| reading.exit.is_some_and(|(_, _, expected)| !expected));
-        let (category, decided, page_error) = if early_exit {
-            ("thoat_som", observed, None)
-        } else if let Signal::PageError(ref error) = signal {
+        let (category, decided, page_error) = if let Signal::PageError(ref error) = signal
+            && readings
+                .iter()
+                .any(|reading| reading.role == "A" && reading.exit.is_none())
+        {
             ("a-error", observed, Some(error.clone()))
+        } else if early_exit {
+            ("thoat_som", observed, None)
         } else if matches!(signal, Signal::Written(at) if at < LIMIT)
             || matches!(signal, Signal::Seen if observed < LIMIT)
         {
@@ -182,14 +186,14 @@ pub(super) fn wait<S: Into<Signal>>(
             Signal::Written(at) if at >= LIMIT => Some((at, observed)),
             _ => None,
         };
-        return Err(Failure {
+        return Err(Box::new(Failure {
             category,
             elapsed: decided,
             readings,
             observed,
             page_error,
             late_signal,
-        });
+        }));
     }
 }
 

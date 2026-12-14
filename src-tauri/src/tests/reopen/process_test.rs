@@ -225,7 +225,7 @@ fn b37_job_owner_exit_has_the_shared_diagnostics() {
 #[test]
 fn b37_page_error_stops_startup_with_the_live_process_snapshot() {
     let failure = std::panic::catch_unwind(|| {
-        started("page-error");
+        let (_desktop, _data, _a) = started("page-error");
     })
     .unwrap_err();
     let message = failure.downcast_ref::<String>().unwrap();

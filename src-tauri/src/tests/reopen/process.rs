@@ -51,11 +51,9 @@ impl TestDirectory {
 
 impl Drop for TestDirectory {
     fn drop(&mut self) {
-        if std::thread::panicking() {
-            if !self.case.reported_failure.get() {
-                for child in &*self.case.children.borrow() {
-                    eprintln!("reopen cleanup: {}", child.borrow().reading);
-                }
+        if std::thread::panicking() && !self.case.reported_failure.get() {
+            for child in &*self.case.children.borrow() {
+                eprintln!("reopen cleanup: {}", child.borrow().reading);
             }
         }
     }

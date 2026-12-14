@@ -10,7 +10,7 @@ use std::{
 
 use super::{
     clock,
-    process::TrackedChild,
+    process::{TrackedChild, page_error},
     wait::{Failure, LIMIT, Reading, Signal, TICK, wait},
 };
 
@@ -54,7 +54,7 @@ impl Job {
         &mut self,
         pid: u32,
         inspect_children: impl FnMut() -> Vec<Reading>,
-    ) -> Result<(), Failure> {
+    ) -> Result<(), Box<Failure>> {
         let start = clock::now();
         // Nếu pipe đã đóng, vòng chờ thu mã thoát và stderr của chủ Job.
         let stdin = self.owner.child.stdin.as_mut().unwrap();
@@ -71,16 +71,17 @@ impl Job {
         start: Duration,
         name: &str,
         mut inspect_children: impl FnMut() -> Vec<Reading>,
-    ) -> Result<(), Failure> {
+    ) -> Result<(), Box<Failure>> {
         let marker = self.data.join(name);
         wait(
             start,
             clock::now,
             thread::sleep,
             || {
-                clock::read(&marker).map_or(Signal::Pending, |at| {
+                let signal = clock::read(&marker).map_or(Signal::Pending, |at| {
                     Signal::Written(at.saturating_sub(start))
-                })
+                });
+                page_error().map_or(signal, Signal::PageError)
             },
             || {
                 let mut readings = inspect_children();

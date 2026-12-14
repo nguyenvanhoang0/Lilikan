@@ -29,7 +29,7 @@ fn simulate(
     signal: u64,
     poll_times: impl Fn(u64, Duration) -> u64,
     inspect: impl Fn(u64) -> Vec<Reading>,
-) -> (Result<(), Failure>, u64) {
+) -> (Result<(), Box<Failure>>, u64) {
     let clock = Cell::new(0);
     let result = wait(
         Duration::ZERO,
