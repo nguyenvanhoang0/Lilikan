@@ -307,6 +307,10 @@ backup_state = ["up_to_date", "pending", "running", "failed"]
 # Ghi ở op_item_results.result. Dùng: A18.
 import_decision = ["reuse", "keep_local", "take_incoming", "copy"]
 
+[n5.search]
+# Trạng thái đích mở kết quả tìm trong lõi (P-C15). Dùng: P-C15, P-B27, P-B29.
+target_status = ["khop", "da_doi", "bi_xoa", "ban_cu_da_don"]
+
 [m02.attribute]
 # wiki_attribute_defs.value_kind (P-M02, chốt 12/12). DDL không có CHECK IN cho tập sẽ còn tăng; app kiểm theo mục này.
 value_kind = ["text", "number", "date", "option", "ref"]
