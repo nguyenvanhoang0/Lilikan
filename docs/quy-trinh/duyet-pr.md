@@ -59,6 +59,8 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 **Không duyệt PR nháp.** PR ở trạng thái nháp (`draft`) chưa vào vòng duyệt: người duyệt không viết báo cáo, không ghi lỗi Chặn cho phần chưa làm. Vòng 1 bắt đầu khi PR chuyển sang sẵn sàng duyệt. Ngoại lệ: người làm ghi rõ trong PR cần xem trước một phần cụ thể; khi đó chỉ góp ý phần đó và không tính là vòng duyệt (thêm 06/12 sau PR #58).
 
+**PR nháp mà phiếu đã `cho_duyet`** (thêm 14/12 sau PR #221): đây là sót của người làm, không phải lý do để duyệt. Người duyệt dừng ở cổng, không viết báo cáo, không tự chuyển PR sang sẵn sàng; báo chủ dự án hoặc TL một dòng nêu số PR. TL kiểm CI rồi chuyển PR sang sẵn sàng, người duyệt bắt đầu vòng 1 sau đó.
+
 ### Mức góp ý
 
 | Mức | Nghĩa | Xử lý |

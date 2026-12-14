@@ -265,7 +265,7 @@ GATE_REMOTE = {
         "PR chưa có mã ngoài tệp phiếu: gh pr diff {pr} --name-only (có mã thì vẫn duyệt kế hoạch, ghi lại)",
     ],
     "duyet-1": [
-        "PR không còn nháp: gh pr view {pr} --json isDraft (nháp thì DỪNG, duyet-pr.md §7)",
+        "PR không còn nháp: gh pr view {pr} --json isDraft (nháp thì DỪNG, duyet-pr.md §7; phiếu đã cho_duyet mà PR còn nháp thì báo chủ dự án hoặc TL số PR để chuyển sang sẵn sàng, không tự chuyển)",
         "CI đã chạy xong: gh pr checks {pr} (đang chạy thì chờ; đỏ vẫn duyệt, ghi Chặn)",
         "Chưa có báo cáo duyệt vòng 1 của bạn: gh pr view {pr} --comments (đã có thì dùng bước duyet-2)",
     ],

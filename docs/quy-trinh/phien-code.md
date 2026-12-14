@@ -60,7 +60,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
 Quyết định 08/12, sau phân tích phiên làn B: phiên làm bốn phiếu liền tốn 133,8M token, bằng 52% số đo; ngữ cảnh cuối phiên lên 330–369k, gấp 2,2–2,5 lần ngưỡng.
 
 - **Một phiên chỉ một phiếu, hoặc một lượt sửa của một PR.** Xong thì kết thúc phiên; việc kế mở phiên mới.
-- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng 150k token; cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao.
+- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng 150k token; cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao. Dừng giữa chừng thì phiếu giữ `dang_lam` và PR giữ nháp; không ghi `cho_duyet` hay «chờ duyệt» vào phiếu hoặc Bàn giao.
 - Họ lỗi lần thứ 3 không sửa tiếp trong phiên mới: ghi bất biến nghi bị thiếu vào Câu hỏi cho chủ dự án. Đây là dấu hiệu phiếu thiếu bất biến, không phải thiếu thời gian.
 
 ## 4. Trước khi kết thúc
@@ -94,6 +94,7 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 - Điền mục Bàn giao của phiếu theo khung trong [phieu-viec.md](phieu-viec.md): tối đa khoảng 400 chữ, chỉ trạng thái hiện tại, có dòng Tiêu hao (% hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất). Lịch sử các vòng sửa ghi ở bình luận PR, không chép vào phiếu.
 - **Một nguồn:** thân PR dẫn tới Bàn giao, không chép lại. Không sửa `docs/phieu/README.md` (bảng sinh tự động).
 - Đổi trạng thái `cho_duyet` ở dòng đầu tệp phiếu, mở PR vào `main` theo mẫu. Một PR một phiếu.
+- **Phiếu `cho_duyet` thì PR phải sẵn sàng duyệt, không nháp** (quyết định 14/12, sau PR #221: phiếu ghi chờ duyệt nhưng PR còn nháp nên người duyệt dừng ở cổng `duyet-1`). Phiên Claude Code mở PR nháp theo mặc định: trước khi kết thúc, đổi PR sang sẵn sàng duyệt (`gh api -X POST repos/<owner>/<repo>/pulls/<số>/ccr/ready_for_review`; `gh pr ready` không chạy được ở phiên Claude Code). Phiên đã kết thúc mà PR còn nháp trong khi phiếu `cho_duyet`: TL hoặc chủ dự án chuyển, người duyệt không tự chuyển.
 - **Không commit chỉ để ghi kết quả CI.** Kết quả CI hiện ngay trên PR; cần ghi chú thì viết bình luận PR. Mỗi commit thêm làm CI chạy lại cả năm job.
 - Không gộp PR của chính mình. Không đẩy thẳng `main`. PR TL và PR chỉ bổ sung tài liệu hoặc quy trình gộp không cần chờ CI xanh ([duyet-pr.md](duyet-pr.md) §8, "Gộp PR TL, tài liệu và quy trình").
 
