@@ -112,6 +112,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
 | [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) | Thảo luận: dữ liệu Wiki linh hoạt (trường, ba cách nối, gói thư viện) | TL | Đợt 3 (chuẩn bị) | M | TL | — | — |
+| [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat-va-tim-kiem.md) | Thiết kế trên canvas: sao lưu, phục hồi, nhập gói, xuất và Tìm toàn kho | TL | Đợt 2 (2b) | M | TL | UI/UX (thiết kế trên canvas) | — |
 
 <!-- het-bang-phieu -->
 
