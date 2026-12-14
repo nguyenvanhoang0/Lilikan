@@ -21,6 +21,8 @@ jobs:
         run: python3 docs/phat-trien/hop-dong/kiem_hop_dong.py
       - name: Gói mẫu SQLite ↔ bộ tệp
         run: python3 docs/phat-trien/hop-dong/kiem_bo_tep.py
+      - name: Bộ truy vấn tìm mẫu
+        run: python3 docs/phat-trien/hop-dong/kiem_tim_mau.py
       # Kiểm kiểu TypeScript ở job Rust vì cargo test có thể sinh thêm tệp.
       - name: Các bộ kiểm trong tools/
         shell: bash

@@ -1,0 +1,747 @@
+{
+ "phien_ban": 1,
+ "mo_ta": "Truy vấn tìm mẫu P-D04 trên kho_mau.json. Đáp án tính độc lập bằng kiem_tim_mau.py (bo_dau.py phiên bản 1). ca_c12 ghi nhóm ca của bảng ca P-C12. pham_vi.trang_thai mặc định 'hien_hanh'; 'truoc_doi' đặt Doc đã dời về Truyện cũ.",
+ "cac_truy_van": [
+  {
+   "id": "TM-01",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "Đường về Hà Nội",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 0,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 1 nguyên dạng; tra cột có dấu."
+  },
+  {
+   "id": "TM-02",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "duong ve ha noi",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000121",
+     "doan": 0,
+     "offset_utf16": 0
+    },
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 0,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 1 dạng bỏ dấu. Đoạn không dấu khớp cả khóa có dấu nên xếp trước (P-C12 bất biến 2)."
+  },
+  {
+   "id": "TM-03",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "nguyen thi ngoc anh",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 3 dạng bỏ dấu."
+  },
+  {
+   "id": "TM-04",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "đại nghĩa",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 3,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 2; cột có dấu gập hoa thường như unicode61."
+  },
+  {
+   "id": "TM-05",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "dai nghia",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 3,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 2 dạng bỏ dấu."
+  },
+  {
+   "id": "TM-06",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "phở bò",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 2,
+     "offset_utf16": 13
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 8."
+  },
+  {
+   "id": "TM-07",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "Hope",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000121",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 5: không dấu, cùng khóa ở hai cột."
+  },
+  {
+   "id": "TM-08",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "đ/Đ-123",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000322",
+     "doan": 0,
+     "offset_utf16": 10
+    }
+   ],
+   "ghi_chu": "bo_dau_mau ca 14: dấu câu là ranh giới từ; đ giữ ở cột có dấu."
+  },
+  {
+   "id": "TM-09",
+   "ca_c12": [
+    "1"
+   ],
+   "truy_van": "nguye",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Ca âm cố ý: không dấu quá ngắn. Khớp theo cả từ, không theo tiền tố."
+  },
+  {
+   "id": "TM-10",
+   "ca_c12": [
+    "2",
+    "3"
+   ],
+   "truy_van": "tầng ấy",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000211",
+     "doan": 0,
+     "offset_utf16": 14
+    },
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000211",
+     "doan": 1,
+     "offset_utf16": 20
+    }
+   ],
+   "ghi_chu": "Truy vấn NFC; đoạn 1 lưu NFD nên offset tính trên 20 đơn vị UTF-16 của byte gốc."
+  },
+  {
+   "id": "TM-11",
+   "ca_c12": [
+    "2",
+    "3"
+   ],
+   "truy_van": "ta\u0302\u0300ng a\u0302\u0301y",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000211",
+     "doan": 0,
+     "offset_utf16": 14
+    },
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000211",
+     "doan": 1,
+     "offset_utf16": 20
+    }
+   ],
+   "ghi_chu": "Truy vấn NFD, cùng kết quả với truy vấn NFC."
+  },
+  {
+   "id": "TM-12",
+   "ca_c12": [
+    "2"
+   ],
+   "truy_van": "ấếX",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000211",
+     "doan": 2,
+     "offset_utf16": 9
+    }
+   ],
+   "ghi_chu": "Nhóm dấu chồng, đoạn hỗn hợp ấ NFC và ế NFD liền X (17 §6.8 cột Hỗn hợp)."
+  },
+  {
+   "id": "TM-13",
+   "ca_c12": [
+    "2"
+   ],
+   "truy_van": "aex",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000211",
+     "doan": 2,
+     "offset_utf16": 9
+    }
+   ],
+   "ghi_chu": "Cùng đoạn hỗn hợp, tìm không dấu."
+  },
+  {
+   "id": "TM-14",
+   "ca_c12": [
+    "2",
+    "5"
+   ],
+   "truy_van": "X",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 0,
+     "offset_utf16": 5
+    }
+   ],
+   "ghi_chu": "Nhóm ZWJ: 👩\u200d💻 chiếm 5 đơn vị UTF-16 (P-C12 bất biến 3)."
+  },
+  {
+   "id": "TM-15",
+   "ca_c12": [
+    "2"
+   ],
+   "truy_van": "Lạc Hồng",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 2,
+     "offset_utf16": 23
+    }
+   ],
+   "ghi_chu": "Nhóm cặp thay thế: 𝒜 ngoài BMP và emoji gia đình hai ZWJ đứng trước chỗ khớp."
+  },
+  {
+   "id": "TM-16",
+   "ca_c12": [
+    "2"
+   ],
+   "truy_van": "lac hong",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 2,
+     "offset_utf16": 23
+    }
+   ],
+   "ghi_chu": "Như trên, tìm không dấu."
+  },
+  {
+   "id": "TM-17",
+   "ca_c12": [
+    "3"
+   ],
+   "truy_van": "gió chướng",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000112",
+     "doan": 0,
+     "offset_utf16": 5
+    }
+   ],
+   "ghi_chu": "Đoạn lưu NFD, truy vấn NFC."
+  },
+  {
+   "id": "TM-18",
+   "ca_c12": [
+    "3"
+   ],
+   "truy_van": "Quy\u0300nh Nhu\u031b",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000112",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "Đoạn và truy vấn cùng NFD; khóa có dấu so ở NFC."
+  },
+  {
+   "id": "TM-19",
+   "ca_c12": [
+    "4"
+   ],
+   "truy_van": "Bến\u00a0Gió",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 2,
+     "offset_utf16": 2
+    },
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "Truy vấn có NBSP khớp cả đoạn cách thường và đoạn NBSP."
+  },
+  {
+   "id": "TM-20",
+   "ca_c12": [
+    "4"
+   ],
+   "truy_van": "gió\u202fthổi   mạnh",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 1,
+     "offset_utf16": 4
+    }
+   ],
+   "ghi_chu": "NNBSP và nhiều khoảng trắng trong truy vấn là một ranh giới; đoạn dùng U+202F và U+2007."
+  },
+  {
+   "id": "TM-21",
+   "ca_c12": [
+    "4"
+   ],
+   "truy_van": "ben   gio",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000111",
+     "doan": 2,
+     "offset_utf16": 2
+    },
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "Nhiều khoảng trắng, tìm không dấu; cùng hạng nên theo vị trí."
+  },
+  {
+   "id": "TM-22",
+   "ca_c12": [
+    "5"
+   ],
+   "truy_van": "là mã",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 0,
+     "offset_utf16": 7
+    }
+   ],
+   "ghi_chu": "Chỗ khớp ngay sau 👩\u200d💻X; đoạn trích giữ nguyên cụm ZWJ."
+  },
+  {
+   "id": "TM-23",
+   "ca_c12": [
+    "5"
+   ],
+   "truy_van": "mã",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000212",
+     "doan": 0,
+     "offset_utf16": 10
+    },
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000322",
+     "doan": 0,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "Đoạn emoji trước, rồi Doc ở Truyện sau; cột có dấu gập hoa thường."
+  },
+  {
+   "id": "TM-24",
+   "ca_c12": [
+    "6"
+   ],
+   "truy_van": "Ren Nam",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Ca âm cố ý: cụm vắt ranh giới hai đoạn."
+  },
+  {
+   "id": "TM-25",
+   "ca_c12": [
+    "6"
+   ],
+   "truy_van": "Ren",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000221",
+     "doan": 0,
+     "offset_utf16": 23
+    }
+   ],
+   "ghi_chu": "Từ cuối đoạn 0 vẫn tìm được riêng."
+  },
+  {
+   "id": "TM-26",
+   "ca_c12": [
+    "6"
+   ],
+   "truy_van": "Nam",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000221",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "Từ đầu đoạn 1 vẫn tìm được riêng."
+  },
+  {
+   "id": "TM-27",
+   "ca_c12": [
+    "7a"
+   ],
+   "truy_van": "lục bình",
+   "pham_vi": {
+    "loai": "truyen",
+    "id": "0d040000-0000-4000-8000-000000000002"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Doc dời từ T2 sang T3, chỉ mục chưa bắt kịp: tìm trong Truyện đi ra 0."
+  },
+  {
+   "id": "TM-28",
+   "ca_c12": [
+    "7a"
+   ],
+   "truy_van": "lục bình",
+   "pham_vi": {
+    "loai": "truyen",
+    "id": "0d040000-0000-4000-8000-000000000003"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Như trên: tìm trong Truyện đến ra 0 tới khi bắt kịp."
+  },
+  {
+   "id": "TM-29",
+   "ca_c12": [
+    "7a"
+   ],
+   "truy_van": "lục bình",
+   "pham_vi": {
+    "loai": "truyen",
+    "id": "0d040000-0000-4000-8000-000000000002",
+    "trang_thai": "truoc_doi"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000321",
+     "doan": 0,
+     "offset_utf16": 4
+    }
+   ],
+   "ghi_chu": "Trạng thái trước lần dời: Doc ở T2 có kết quả."
+  },
+  {
+   "id": "TM-30",
+   "ca_c12": [
+    "7b"
+   ],
+   "truy_van": "đèn biển",
+   "pham_vi": {
+    "loai": "truyen",
+    "id": "0d040000-0000-4000-8000-000000000001"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Doc dời từ T1 sang T3, chỉ mục đã dựng lại: tìm trong T1 ra 0."
+  },
+  {
+   "id": "TM-31",
+   "ca_c12": [
+    "7b"
+   ],
+   "truy_van": "đèn biển",
+   "pham_vi": {
+    "loai": "truyen",
+    "id": "0d040000-0000-4000-8000-000000000003"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000312",
+     "doan": 0,
+     "offset_utf16": 5
+    }
+   ],
+   "ghi_chu": "Tìm trong T3 ra 1, cùng ID Doc."
+  },
+  {
+   "id": "TM-32",
+   "ca_c12": [
+    "7b"
+   ],
+   "truy_van": "den bien",
+   "pham_vi": {
+    "loai": "truyen",
+    "id": "0d040000-0000-4000-8000-000000000001",
+    "trang_thai": "truoc_doi"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000312",
+     "doan": 0,
+     "offset_utf16": 5
+    }
+   ],
+   "ghi_chu": "Trạng thái trước lần dời, tìm không dấu."
+  },
+  {
+   "id": "TM-33",
+   "ca_c12": [
+    "7b"
+   ],
+   "truy_van": "đèn biển",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000312",
+     "doan": 0,
+     "offset_utf16": 5
+    }
+   ],
+   "ghi_chu": "Phạm vi kho không đổi theo lần dời."
+  },
+  {
+   "id": "TM-34",
+   "ca_c12": [
+    "8"
+   ],
+   "truy_van": "hải đăng",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000222",
+     "doan": 0,
+     "offset_utf16": 20
+    }
+   ],
+   "ghi_chu": "Chỉ tip bản chính có kết quả."
+  },
+  {
+   "id": "TM-35",
+   "ca_c12": [
+    "8"
+   ],
+   "truy_van": "ngọn tháp",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Ca âm: chữ chỉ có ở nhánh cũ."
+  },
+  {
+   "id": "TM-36",
+   "ca_c12": [
+    "8"
+   ],
+   "truy_van": "kể chuyện",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000222",
+     "doan": 0,
+     "offset_utf16": 10
+    }
+   ],
+   "ghi_chu": "Chữ có ở cả hai nhánh: một kết quả, ở bản chính."
+  },
+  {
+   "id": "TM-37",
+   "ca_c12": [
+    "9"
+   ],
+   "truy_van": "toa",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Ca âm: 'a' còn trong vùng soạn IME, bản lưu là 'Gõ chữ to'."
+  },
+  {
+   "id": "TM-38",
+   "ca_c12": [
+    "9"
+   ],
+   "truy_van": "to",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000223",
+     "doan": 0,
+     "offset_utf16": 7
+    }
+   ],
+   "ghi_chu": "Phần đã chốt và lưu tìm được."
+  },
+  {
+   "id": "TM-39",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "cánh diều",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000311",
+     "doan": 0,
+     "offset_utf16": 18
+    }
+   ],
+   "ghi_chu": "Kết quả từ bản đã công bố trong chỉ mục; cờ đang cập nhật ngoài phạm vi dữ liệu tĩnh."
+  },
+  {
+   "id": "TM-40",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "thuyền giấy",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Ca âm: chữ chỉ có ở revision mới chưa lập chỉ mục."
+  },
+  {
+   "id": "TM-41",
+   "ca_c12": [],
+   "truy_van": "Hope",
+   "pham_vi": {
+    "loai": "doc",
+    "id": "0d040000-0000-4000-8000-000000000111"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Phạm vi Doc: từ có ở Doc khác không vào kết quả."
+  },
+  {
+   "id": "TM-42",
+   "ca_c12": [],
+   "truy_van": "Nam",
+   "pham_vi": {
+    "loai": "doc",
+    "id": "0d040000-0000-4000-8000-000000000221"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000221",
+     "doan": 1,
+     "offset_utf16": 0
+    }
+   ],
+   "ghi_chu": "Phạm vi Doc chứa từ."
+  }
+ ]
+}
