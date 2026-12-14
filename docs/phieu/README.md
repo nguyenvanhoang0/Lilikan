@@ -83,6 +83,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) | Lượt mở thứ hai đến lúc P-B16 dựng lại cửa sổ chính vẫn có hạn 3 giây | B | 4 | S | Cơ chế | Cơ chế (N13) | P-B17 |
 | [P-B35](P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md) | Đường thoát sau hạn ghi kết cục chậm trên Windows | B | 4 | S | Cơ chế | Cơ chế (N0) | P-B33 |
 | [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) | Màn 4c: Mở kho khác… khi chưa có bản làm việc | B | 4 | S | Thường | UI/UX | P-B22 |
+| [P-B37](P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md) | Các ca hai tiến trình `reopen` (P-B17, P-B34) không đỏ chập chờn trên Windows | B | Đợt 2 (2b) | S | Cơ chế | Cơ chế (N0) | — |
 | [P-C01](P-C01-sinh-ts-lenh-va-ma.md) | Sinh chữ ký lệnh và hằng mã TypeScript từ các tệp TOML | C | 0 | S | — | — | — |
 | [P-C02](P-C02-cau-hinh-theo-pham-vi.md) | Giá trị hiệu lực theo Thư viện → Truyện → Quyển và bật tắt mô-đun | C | S3 | M | — | — | P-A02 |
 | [P-C03](P-C03-bo-ghi-phien.md) | Bộ ghi phiên ở journal.sqlite3 chạy cả khi tắt Hành trình viết | C | S3 | M | — | — | P-A01 |
