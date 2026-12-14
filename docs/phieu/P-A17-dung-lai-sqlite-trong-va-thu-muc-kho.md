@@ -1,6 +1,6 @@
 # P-A17 · Dựng lại SQLite trống và thư mục kho
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
 
 ## Mục lục đọc
@@ -101,7 +101,7 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 - [x] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
 - [x] Ca 14 so đủ bộ khóa và dữ liệu của 42 dòng mặc định nguồn, kiểm bản ghi N6 có tham chiếu sai không để lại kho. Ca kề ảnh thay phiên bản dùng gói do bộ chụp sau P-A24 tạo, mở lại từ đĩa và đối chiếu hai hash, MIME và giờ tạo. Kiểm lại gói D03 v2 cũ và các ca lỗi thiếu giờ hoặc MIME
 - [x] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
