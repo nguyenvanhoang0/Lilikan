@@ -1,6 +1,6 @@
 # P-D04 · Bộ truy vấn tìm mẫu có đáp án độc lập
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Claude
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md); **Mở khóa** P-C15
 
 ## Mục lục đọc
