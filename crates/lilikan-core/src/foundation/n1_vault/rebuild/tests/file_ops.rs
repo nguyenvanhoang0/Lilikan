@@ -102,6 +102,73 @@ impl PackageCodec for PauseCapture {
     }
 }
 
+struct StopCapture;
+
+impl PackageCodec for StopCapture {
+    fn name(&self) -> &str {
+        "wiki"
+    }
+
+    fn capture(
+        &self,
+        _workspace: &rusqlite::Connection,
+        _selection: &PackageSelection,
+    ) -> Result<ModuleRecords, AppError> {
+        // Tiến trình dừng sau khi hai vùng dựng đã được tạo, không chạy Drop.
+        std::process::exit(71)
+    }
+}
+
+#[test]
+fn retry_cleans_the_abandoned_folder_staging() {
+    const CHILD_ROOT: &str = "LILIKAN_TEST_ABANDONED_FOLDER_STAGE";
+    if let Some(root) = std::env::var_os(CHILD_ROOT) {
+        let root = PathBuf::from(root);
+        let (vault, _) = vault_open(workspace_request(&root, "workspace", None)).unwrap();
+        let mut codecs = CodecRegistry::default();
+        codecs.register(&StopCapture).unwrap();
+        vault_rebuild_folder(&vault, &request(&root.join("new")), &codecs).unwrap();
+        panic!("Capture did not stop the child process");
+    }
+
+    let fixture = Fixture::new();
+    let original = fixture.folder("old");
+    let destination = fixture.folder("new");
+    let (vault, _) =
+        vault_open(workspace_request(&fixture.0, "workspace", Some(&original))).unwrap();
+    let workspace = vault.directory().to_owned();
+    drop(vault);
+    let test = format!(
+        "{}::retry_cleans_the_abandoned_folder_staging",
+        module_path!().split_once("::").unwrap().1
+    );
+    let child = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &test])
+        .env(CHILD_ROOT, &fixture.0)
+        .output()
+        .unwrap();
+    assert_eq!(child.status.code(), Some(71), "{:?}", child);
+    for directory in [&fixture.0, &workspace] {
+        assert!(fs::read_dir(directory).unwrap().any(|entry| {
+            entry
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".tmp-")
+        }));
+    }
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
+    // Một vùng dựng ở khóa đích khác không thuộc lần chạy này.
+    let unrelated = fixture.folder(".tmp-unrelated");
+    fs::write(unrelated.join("keep"), b"untouched").unwrap();
+    let (vault, _) = vault_open(workspace_request(&fixture.0, "workspace", None)).unwrap();
+    vault_rebuild_folder(&vault, &request(&destination), &CodecRegistry::default()).unwrap();
+    assert_eq!(fs::read(unrelated.join("keep")).unwrap(), b"untouched");
+    fs::remove_dir_all(unrelated).unwrap();
+    assert_no_staging(&fixture.0);
+    assert_no_staging(&workspace);
+}
+
 // Nghiệm thu P-A17, ca 13: A giữ khóa thật sau khi vùng tạm đã có, B chạy tiến trình riêng.
 #[test]
 fn excludes_another_process_before_it_stages_the_same_destination() {

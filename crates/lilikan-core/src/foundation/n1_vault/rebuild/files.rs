@@ -4,7 +4,10 @@ use std::{
     path::Path,
 };
 
-use super::super::{file_errors::with_file_retry, package::CapturedPackage};
+use super::super::{
+    file_errors::with_file_retry,
+    package::{CapturedPackage, StagingIo},
+};
 use crate::common::{clock::Clock, error::AppError};
 
 // Gói chụp đã kiểm tên và đường dẫn. Chỉ chép các tệp trong kê khai rồi
@@ -25,13 +28,32 @@ pub(super) fn copy_package(
         if let Some(parent) = path.parent() {
             with_file_retry(clock, || fs::create_dir_all(parent))?;
         }
-        copy_file(&source.directory.join(relative), &path, clock)?;
+        copy_file(
+            &source.directory.join(relative),
+            &path,
+            StagingIo(None),
+            clock,
+        )?;
     }
     Ok(())
 }
 
-fn copy_file(source: &Path, destination: &Path, clock: &dyn Clock) -> Result<(), AppError> {
-    let mut source = File::open(source)?;
+fn copy_file(
+    source: &Path,
+    destination: &Path,
+    source_io: StagingIo<'_>,
+    clock: &dyn Clock,
+) -> Result<(), AppError> {
+    let mut source = source_io.run(|| {
+        #[cfg(test)]
+        return crate::common::file_ops::open(
+            "rebuild.open_source",
+            OpenOptions::new().read(true),
+            source,
+        );
+        #[cfg(not(test))]
+        File::open(source)
+    })?;
     let mut destination = with_file_retry(clock, || {
         OpenOptions::new()
             .write(true)
@@ -41,7 +63,7 @@ fn copy_file(source: &Path, destination: &Path, clock: &dyn Clock) -> Result<(),
     let mut buffer = [0; 64 * 1024];
     let mut offset = 0;
     loop {
-        let len = source.read(&mut buffer)?;
+        let len = source_io.run(|| source.read(&mut buffer))?;
         if len == 0 {
             break;
         }
@@ -76,7 +98,12 @@ pub(super) fn restore_assets(
         if let Some(parent) = destination.parent() {
             with_file_retry(clock, || fs::create_dir_all(parent))?;
         }
-        copy_file(&source.join(&entry.path), &destination, clock)?;
+        copy_file(
+            &source.join(&entry.path),
+            &destination,
+            StagingIo(Some(clock)),
+            clock,
+        )?;
     }
     Ok(())
 }
@@ -84,6 +111,7 @@ pub(super) fn restore_assets(
 pub(super) fn verify_restored_assets(
     stage: &Path,
     manifest: &super::super::package::PackageManifest,
+    clock: &dyn Clock,
 ) -> Result<(), AppError> {
     use sha2::{Digest, Sha256};
 
@@ -97,9 +125,18 @@ pub(super) fn verify_restored_assets(
                 entry.sha256
             ))
         };
-        let mut source = File::open(stage.join(&entry.path)).map_err(|_| unreadable())?;
+        let mut source = with_file_retry(clock, || File::open(stage.join(&entry.path)))?;
         let mut digest = Sha256::new();
-        let bytes = io::copy(&mut source, &mut digest).map_err(|_| unreadable())?;
+        let mut buffer = [0; 64 * 1024];
+        let mut bytes = 0;
+        loop {
+            let len = with_file_retry(clock, || source.read(&mut buffer))?;
+            if len == 0 {
+                break;
+            }
+            digest.update(&buffer[..len]);
+            bytes += len as u64;
+        }
         if bytes != entry.bytes || format!("{:x}", digest.finalize()) != entry.sha256 {
             return Err(unreadable());
         }

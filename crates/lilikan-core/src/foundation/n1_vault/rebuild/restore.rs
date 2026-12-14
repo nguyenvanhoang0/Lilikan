@@ -119,8 +119,8 @@ pub(super) fn restore_vault(
     registry: &dyn RestoreRegistry,
     clock: &dyn Clock,
 ) -> Result<RestoredVault, AppError> {
-    let source_directory = request.package_directory.canonicalize()?;
-    let source = open_package_for_restore(&source_directory, codecs)?;
+    let source_directory = with_file_retry(clock, || request.package_directory.canonicalize())?;
+    let source = open_package_for_restore(&source_directory, codecs, clock)?;
     for record in &source.package.records {
         if record["codec_version"]
             .as_u64()
@@ -195,7 +195,7 @@ pub(super) fn restore_vault(
 
     let vault = Vault::open(&stage.directory)?;
     payload::verify(&vault, &source, codecs, vault_id, &identity.vault_folder)?;
-    verify_restored_assets(&stage.directory, &source.package.manifest)?;
+    verify_restored_assets(&stage.directory, &source.package.manifest, clock)?;
     drop(vault);
     breakpoint!("rebuild.after_validate", {
         stage.keep = true;

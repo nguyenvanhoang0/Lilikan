@@ -13,9 +13,10 @@ use crate::{
     foundation::{
         n1_vault::{
             assets::AssetInput,
+            backup::{Backup, BackupGeneration, BackupPolicy, BackupRequest},
             object_registry::create_object,
             opening::{VaultOpenReq, VaultStatusReq, vault_open, vault_status},
-            package::{CodecRegistry, open_package},
+            package::{CodecRegistry, PackageScope, open_package},
             storage::{DbFile, Vault},
         },
         n3_editor::{DocKind, EdDocCreateReq, create_doc},
@@ -63,6 +64,24 @@ fn request(destination: &Path) -> RebuildFolderRequest<'_> {
         policy_version: 1,
         config_version: 1,
     }
+}
+
+fn publish_library(vault: &Vault, destination: &Path) -> BackupGeneration {
+    Backup::new(vault, &crate::common::clock::TestClock::new(1))
+        .run(
+            Uuid::new_v4(),
+            &BackupRequest {
+                destination,
+                scope: PackageScope::Library,
+                policy: BackupPolicy::FullLibrary,
+                policy_version: 1,
+                config_version: 1,
+                shared_dependencies: None,
+            },
+            &CodecRegistry::default(),
+            &std::sync::atomic::AtomicBool::new(false),
+        )
+        .unwrap()
 }
 
 fn library_scope(vault: &Vault) -> Uuid {
@@ -195,20 +214,37 @@ fn relinks_a_moved_folder_and_schedules_the_index() {
     assert!(last_seq > 0);
     let generation = index_generation(&vault);
     let codecs = CodecRegistry::default();
-    vault_rebuild_folder(&vault, &request(&old), &codecs).unwrap();
-    let original_bytes = fs::read(old.join("manifest.json")).unwrap();
+    let earlier = publish_library(&vault, &old);
+    let pointer = earlier.directory.parent().unwrap().join("current.json");
+    let earlier_pointer = fs::read(&pointer).unwrap();
+    add_images(&vault);
+    let published = publish_library(&vault, &old);
+    assert!(published.commit_seq > earlier.commit_seq);
+    // Ngắt giữa công bố tên thế hệ và cập nhật chỉ dấu: tên mới đã công bố.
+    fs::write(&pointer, &earlier_pointer).unwrap();
+    let manifest = published.package_directory().join("manifest.json");
+    let canonical_old = old.canonicalize().unwrap();
+    let relative = manifest.strip_prefix(&canonical_old).unwrap();
+    let pointer = pointer.strip_prefix(&canonical_old).unwrap();
+    let original_bytes = fs::read(&manifest).unwrap();
     drop((index, vault));
     fs::rename(&old, &new).unwrap();
 
     let (vault, opened_again) =
         vault_open(workspace_request(&fixture.0, "workspace", None)).unwrap();
     assert!(!opened_again.status.folder_exists);
+    let read = Backup::new(&vault, &crate::common::clock::TestClock::new(1))
+        .published_library_manifest(&new, &codecs)
+        .unwrap()
+        .unwrap();
+    assert_eq!(read.snapshot_commit_seq, published.commit_seq);
     assert_eq!(
         vault_folder_relink(&vault, &new, &codecs).unwrap(),
         opened.vault_id.unwrap()
     );
     assert!(!old.exists());
-    assert_eq!(fs::read(new.join("manifest.json")).unwrap(), original_bytes);
+    assert_eq!(fs::read(new.join(relative)).unwrap(), original_bytes);
+    assert_eq!(fs::read(new.join(pointer)).unwrap(), earlier_pointer);
     let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
     assert_eq!(status.vault_folder.as_deref(), new.to_str());
     assert!(status.folder_exists);
@@ -243,8 +279,9 @@ fn rejects_a_different_vault_id_without_changes() {
     vault.register_event_consumer("search", 1).unwrap();
     let before = cursor(&vault);
     let codecs = CodecRegistry::default();
-    vault_rebuild_folder(&foreign, &request(&other), &codecs).unwrap();
-    let bytes = fs::read(other.join("manifest.json")).unwrap();
+    let package = publish_library(&foreign, &other).package_directory();
+    let manifest = package.join("manifest.json");
+    let bytes = fs::read(&manifest).unwrap();
 
     assert_eq!(
         vault_folder_relink(&vault, &other, &codecs)
@@ -255,7 +292,33 @@ fn rejects_a_different_vault_id_without_changes() {
     assert_eq!(cursor(&vault), before);
     let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
     assert_eq!(status.vault_folder.as_deref(), original.to_str());
-    assert_eq!(fs::read(other.join("manifest.json")).unwrap(), bytes);
+    assert_eq!(fs::read(manifest).unwrap(), bytes);
+}
+
+#[test]
+fn rejects_a_folder_with_only_an_unpublished_generation() {
+    let fixture = Fixture::new();
+    let original = fixture.folder("old");
+    let destination = fixture.folder("new");
+    let (vault, _) =
+        vault_open(workspace_request(&fixture.0, "workspace", Some(&original))).unwrap();
+    vault.register_event_consumer("search", 1).unwrap();
+    let before = cursor(&vault);
+    let published = publish_library(&vault, &destination);
+    let unpublished = published
+        .directory
+        .with_file_name(format!(".tmp-{}", published.id));
+    fs::rename(published.directory, &unpublished).unwrap();
+    assert_eq!(
+        vault_folder_relink(&vault, &destination, &CodecRegistry::default())
+            .unwrap_err()
+            .code,
+        "io.unreadable"
+    );
+    assert_eq!(cursor(&vault), before);
+    let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
+    assert_eq!(status.vault_folder.as_deref(), original.to_str());
+    assert!(unpublished.join("package").join("manifest.json").is_file());
 }
 
 // Nghiệm thu P-A17, ca 10: mở lại bằng bộ đọc và đối chiếu các byte ảnh gốc.

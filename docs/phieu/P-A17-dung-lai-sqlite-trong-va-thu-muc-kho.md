@@ -109,12 +109,12 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 7/7 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đọc thêm quyết định #196, #197, hợp đồng P-M13/P-A24 và quyết định đọc của P-A16 để ghép đúng codec, metadata và chính sách I/O.
-- Đã xong · 14 ca của A17. Ca 1 gọi M2 thật và đọc lại Hạnh đúng ID, loại, phạm vi và mốc dù Wiki tắt. Ca 14 giữ đủ 42 dòng mặc định. Ca ảnh khôi phục từ gói P-A24 thật, giữ hai hash, MIME, giờ tạo mục và từng phiên bản. Gộp `main` tại `beb576a`, giữ chính sách đọc P-A16 cùng mã lỗi, dấu SHA-256 và nhóm codec của A17.
-- Kiểm · Ca 1 đỏ khi thiếu điểm nối M2 và xanh với hàm thật. Ca 2–4 chạm các biên quy định với sổ thử trên đĩa. Ca hai phiên bản ảnh, gói thiếu metadata, lỗi ghi và khóa đích xanh. Rust fmt, clippy, 604 ca lõi và D03 đạt. SQLite, hợp đồng, gói mẫu, `check_*.py` và pnpm đạt. Máy hiện tại thiếu GLib cho bộ Rust toàn workspace. Xem CI trên PR #195.
-- Còn mở · B24 nối `vault_backup_restore(request, codecs, registry)` và `RestoreRegistry::lookup/reserve/publish` vào sổ P-B11. Registry giữ `job_id`, SHA-256 kê khai và đích chuẩn hóa, công bố bản đã kiểm và trả lại đúng ID khi gửi lại. B24 lặp ca 3–4 với sổ thật. Nạp lại dòng sổ Wiki đã có thuộc P-M14.
-- Tiêu hao · 6 phiên làm phiếu. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 6/6 mục bước + 7/7 mục phiếu. Đọc thêm bảng đáp án P-D03 để đối chiếu SQLite và đường công bố P-A16 để chọn đúng thế hệ. Đã đối chiếu quyết định vòng 1 trên PR #195 cùng các quyết định #196 và #197.
+- Đã xong · Rebase lên `70f37cd`. Nối lại dùng hàm chỉ đọc do TL cho phép trong P-A16, ưu tiên thế hệ Toàn Thư viện đã công bố của đúng kho. Đổi đường dẫn và đánh dấu N5 cùng giao dịch. Khôi phục thử lại từng lần mở, đọc theo P-A23. D03 đọc lại ID cấu trúc, ba đầu Doc, revision, khóa nội dung và hash ảnh sau khi nạp bằng M2 thật. Lượt dựng mới dọn đúng vùng tạm của đích dưới khóa.
+- Kiểm · `cargo test --locked -p lilikan-core foundation::n1_vault::rebuild::tests --lib` đỏ trên mã cũ ở ca nối kho đã dời, kho khác, quyền đọc, khóa chia sẻ và tiến trình dừng để lại vùng tạm. `cargo test --locked -p lilikan-core --test rebuild_d03` cũ lọt đầu Doc 1 bị đổi, bộ so mới bắt được và đạt với gói gốc. Rust fmt, clippy, bộ lõi và tích hợp D03, SQLite, hợp đồng, gói mẫu, `check_*.py` và ba kiểm pnpm đạt. Kiểm Rust toàn workspace trên máy thiếu `gio-2.0`; xem CI trên PR #195.
+- Còn mở · B24 nối sổ P-B11 qua `RestoreRegistry` và lặp ca 3–4 với sổ thật. Nạp lại đối tượng Wiki đã có thuộc P-M14. Các thư mục tạm sinh từ mã cũ thiếu dấu nhận diện đích nên không đưa vào lần dọn theo khóa này.
+- Tiêu hao · 7 phiên làm phiếu. Chưa có số đo phần trăm hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Không có. TL đã chốt hai mục trên PR #197.
+- Không có. B1 được theo dõi trên PR theo quyết định TL.

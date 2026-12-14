@@ -15,7 +15,7 @@ use super::{
     CodecRegistry, PackageFile, PackageFileKind, PackageManifest, RestoreCodecRegistry, StagingIo,
     manifest::{asset_path, codec_directory, limits, valid_codec_name},
 };
-use crate::common::error::AppError;
+use crate::common::{clock::Clock, error::AppError};
 
 mod references;
 
@@ -47,8 +47,10 @@ pub(in crate::foundation::n1_vault) struct RestorePackage {
 pub(in crate::foundation::n1_vault) fn open_package_for_restore(
     root: &Path,
     codecs: &RestoreCodecRegistry<'_>,
+    clock: &dyn Clock,
 ) -> Result<RestorePackage, AppError> {
-    read_package(root, Readers::Restore(codecs), StagingIo(None)).map_err(ReadError::into_app_error)
+    read_package(root, Readers::Restore(codecs), StagingIo(Some(clock)))
+        .map_err(ReadError::into_app_error)
 }
 
 enum Readers<'a, 'b> {

@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::{
-    package::{BACKUP_PACKAGE, CodecRegistry, PackageScope, Phase, StagingIo},
+    package::{BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, Phase, StagingIo},
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
@@ -180,6 +180,24 @@ impl<'a> Backup<'a> {
             BackupState::Pending
         };
         Ok(inventory.status(source, state))
+    }
+
+    /// Đọc kê khai thế hệ Toàn Thư viện mới nhất của kho ở đích đã chọn.
+    /// Nếu đích chỉ có sao lưu của kho khác, trả kê khai đó để bên gọi báo lệch ID.
+    /// Dùng biên công bố trên đĩa, không ghi chỉ dấu, độ phủ hoặc dọn vùng tạm.
+    pub fn published_library_manifest(
+        &self,
+        destination: &Path,
+        codecs: &CodecRegistry<'_>,
+    ) -> Result<Option<PackageManifest>, AppError> {
+        let io = StagingIo(Some(self.clock));
+        let base = support::destination(io, destination)?;
+        let source = support::source(self.vault, PackageScope::Library)?;
+        let root = support::root(io, &base, source)?;
+        if let Some(generation) = publications::latest_full_library(&root, source, codecs, io)? {
+            return Ok(Some(generation.manifest));
+        }
+        publications::foreign_library_manifest(&base, source.vault_id, codecs, io)
     }
 
     /// Chạy một lượt. Chính sách tự động dùng lại gói còn phủ đúng mốc.

@@ -1,4 +1,5 @@
 use std::{
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -20,7 +21,7 @@ use lilikan_core::{
 };
 use rusqlite::{Connection, Transaction};
 use serde_json::Value;
-use uuid::Uuid;
+use uuid::{Uuid, uuid};
 
 const D03: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -147,6 +148,139 @@ fn read_wiki(db: &Connection, id: Uuid) -> Result<WikiSnapshot, AppError> {
     )?)
 }
 
+// Đáp án độc lập trong bảng «Đối chiếu gói Truyện với SQLite» của P-D03.
+fn assert_d03_oracle(db: &Connection) -> rusqlite::Result<()> {
+    let library = uuid!("00000000-0000-0000-0000-000000000001");
+    let story = uuid!("00000000-0000-0000-0000-000000000010");
+    let main_context = uuid!("00000000-0000-0000-0000-000000000011");
+    let docs = [
+        uuid!("00000000-0000-0000-0000-000000000014"),
+        uuid!("66587c41-95b0-4240-8e35-000000000114"),
+        uuid!("66587c41-95b0-4240-8e35-000000000214"),
+    ];
+    let original_revision = uuid!("00000000-0000-0000-0000-000000000016");
+    let heads = [
+        uuid!("66587c41-95b0-4240-8e35-000000000116"),
+        uuid!("66587c41-95b0-4240-8e35-000000000216"),
+        uuid!("66587c41-95b0-4240-8e35-000000000316"),
+    ];
+    let keys = [
+        "1:65b3c2c75d353c2166c9776751aecbafba47ba62cbbf2d88c164ed63fc481604",
+        "1:97894dbf60d50ca194f53a08f368858a69553d1dcea8424c7a948e2f7c5c83ea",
+        "1:e2945f4b58d296df1c0a1106521b81f94ef063f29168a778a8aa07a270724333",
+    ];
+    let shared = uuid!("66587c41-95b0-4240-8e35-000000000218");
+    let structure: [(&str, &[Uuid]); 7] = [
+        (
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            &[library],
+        ),
+        ("SELECT story_id FROM stories", &[story]),
+        (
+            "SELECT context_id FROM contexts",
+            &[uuid!("00000000-0000-0000-0000-000000000002"), main_context],
+        ),
+        (
+            "SELECT volume_id FROM volumes",
+            &[
+                uuid!("66587c41-95b0-4240-8e35-000000000112"),
+                uuid!("00000000-0000-0000-0000-000000000012"),
+            ],
+        ),
+        (
+            "SELECT chapter_id FROM chapters",
+            &[
+                uuid!("00000000-0000-0000-0000-000000000013"),
+                uuid!("66587c41-95b0-4240-8e35-000000000113"),
+                uuid!("66587c41-95b0-4240-8e35-000000000213"),
+            ],
+        ),
+        ("SELECT doc_id FROM docs", &docs),
+        (
+            "SELECT version_id FROM doc_versions",
+            &[
+                uuid!("00000000-0000-0000-0000-000000000015"),
+                uuid!("66587c41-95b0-4240-8e35-000000000115"),
+                uuid!("66587c41-95b0-4240-8e35-000000000215"),
+            ],
+        ),
+    ];
+    for (query, expected) in structure {
+        let actual = db
+            .prepare(query)?
+            .query_map([], |row| row.get(0).map(Uuid::from_bytes))?
+            .collect::<Result<BTreeSet<_>, _>>()?;
+        assert_eq!(actual, expected.iter().copied().collect(), "{query}");
+    }
+
+    let working_heads = db
+        .prepare("SELECT doc_id, context_id, working_revision_id FROM doc_heads")?
+        .query_map([], |row| {
+            Ok((
+                (Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)),
+                Uuid::from_bytes(row.get(2)?),
+            ))
+        })?
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    assert_eq!(
+        working_heads,
+        docs.into_iter()
+            .zip(heads)
+            .map(|(doc, head)| ((doc, main_context), head))
+            .collect()
+    );
+
+    let revisions = db
+        .prepare("SELECT revision_id, content_key FROM doc_revisions")?
+        .query_map([], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, String>(1)?))
+        })?
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let expected = [original_revision]
+        .into_iter()
+        .chain(heads)
+        .zip([keys[0]].into_iter().chain(keys))
+        .map(|(revision, key)| (revision, key.to_owned()))
+        .collect();
+    assert_eq!(revisions, expected);
+    let content = db
+        .prepare("SELECT content_key FROM content_blobs")?
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<BTreeSet<_>, _>>()?;
+    assert_eq!(content, keys.into_iter().map(str::to_owned).collect());
+
+    let assets = db
+        .prepare("SELECT asset_id, sha256 FROM asset_versions")?
+        .query_map([], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, String>(1)?))
+        })?
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let expected: BTreeMap<_, _> = [
+        (
+            uuid!("00000000-0000-0000-0000-000000000018"),
+            "d3f71b3bc10f9c97954f448e565def1c1424392ad2a9254a74b744da18490feb",
+        ),
+        (
+            uuid!("66587c41-95b0-4240-8e35-000000000118"),
+            "f6b793f87dadea3db49ecd6b7377796dc4d742ea72282a3a1895f12e61e3bc35",
+        ),
+        (
+            shared,
+            "6d5bade090ea0673f2e7e911e0453234d7b300cbcf94c3829dcc6ca865adef93",
+        ),
+    ]
+    .map(|(asset, hash)| (asset, hash.to_owned()))
+    .into();
+    assert_eq!(assets, expected);
+    let shared_ref = db.query_row(
+        "SELECT object_id FROM scope_shared_refs WHERE using_scope_id = ?1 AND object_kind = 'asset'",
+        [story.as_bytes()],
+        |row| row.get(0).map(Uuid::from_bytes),
+    )?;
+    assert_eq!(shared_ref, shared);
+    Ok(())
+}
+
 // Nghiệm thu P-A17 ca 1. Bộ tệp và đáp án do P-D03 cung cấp.
 #[test]
 fn restores_d03_with_a_real_wiki_profile() {
@@ -204,6 +338,7 @@ fn restores_d03_with_a_real_wiki_profile() {
                 |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
             )?;
             assert_eq!(report, (3, 4, 3, 3));
+            assert_d03_oracle(db)?;
             Ok(())
         })
         .unwrap();

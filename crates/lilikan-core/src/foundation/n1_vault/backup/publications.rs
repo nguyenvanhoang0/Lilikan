@@ -170,6 +170,63 @@ pub(super) fn read_generations(
     scan(root, source, codecs, io, Scan::Recover { cleanup })
 }
 
+pub(super) fn latest_full_library(
+    root: &Path,
+    source: Source,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+) -> Result<Option<Verified>, AppError> {
+    let inventory = read_generations(root, source, codecs, io, false)?;
+    Ok(inventory
+        .verified
+        .into_iter()
+        .rfind(|item| item.manifest.history_level == "full"))
+}
+
+pub(super) fn foreign_library_manifest(
+    base: &Path,
+    expected_id: Uuid,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+) -> Result<Option<PackageManifest>, AppError> {
+    for (vault_id, vault_folder) in uuid_directories(&base.join("backup"), io)? {
+        if vault_id == expected_id {
+            continue;
+        }
+        for (scope_id, root) in uuid_directories(&vault_folder.join("library"), io)? {
+            let source = Source {
+                vault_id,
+                scope_id,
+                scope: PackageScope::Library,
+            };
+            if let Some(generation) = latest_full_library(&root, source, codecs, io)? {
+                return Ok(Some(generation.manifest));
+            }
+        }
+    }
+    Ok(None)
+}
+
+fn uuid_directories(path: &Path, io: StagingIo<'_>) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
+    if !managed_metadata(io, path)?.is_some_and(|metadata| metadata.is_dir()) {
+        return Ok(Vec::new());
+    }
+    io.run(|| {
+        let mut directories = Vec::new();
+        for entry in fs::read_dir(path)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(id) = name.to_str().and_then(|name| Uuid::parse_str(name).ok()) else {
+                continue;
+            };
+            if name == id.to_string().as_str() && entry.file_type()?.is_dir() {
+                directories.push((id, entry.path()));
+            }
+        }
+        Ok(directories)
+    })
+}
+
 // Đọc cùng chỉ dấu đã quan sát và chỉ nhận hàng độ phủ khớp gói đã xác thực.
 pub(super) fn read_committed(
     vault: &Vault,

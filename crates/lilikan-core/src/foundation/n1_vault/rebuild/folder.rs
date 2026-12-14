@@ -6,9 +6,11 @@ use std::{
 };
 
 use rusqlite::{OptionalExtension, params};
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::super::{
+    backup::Backup,
     file_errors::with_file_retry,
     package::{
         CaptureRequest, CodecRegistry, HistoryPolicy, PackageManifest, PackageScope,
@@ -39,11 +41,13 @@ pub fn vault_folder_relink(
     codecs: &CodecRegistry<'_>,
 ) -> Result<Uuid, AppError> {
     let destination = absolute(destination)?;
-    let directory = destination.canonicalize()?;
-    let verified = open_package(&directory, codecs)?;
-    let Some(package_id) = verified.manifest.vault_id else {
-        return Err(AppError::new("io.unreadable").with_detail("Package has no vault ID"));
-    };
+    let clock = SystemClock::default();
+    let package_id = Backup::new(vault, &clock)
+        .published_library_manifest(&destination, codecs)?
+        .and_then(|manifest| manifest.vault_id)
+        .ok_or_else(|| {
+            AppError::new("io.unreadable").with_detail("No published full library backup")
+        })?;
     let destination_text = destination.to_str().ok_or_else(|| {
         AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8")
     })?;
@@ -122,8 +126,21 @@ pub(super) fn rebuild_folder(
     // Ánh xạ mọi lỗi ghi và thử lại ở ổ đích theo P-A23, tách khỏi
     // lỗi I/O của ảnh chụp nằm trên ổ bản làm việc.
     let parent = destination.parent().ok_or_else(invalid_destination)?;
-    let staging = Staging::create(parent, clock)?;
-    let snapshot = Staging::create(vault.directory(), clock)?;
+    // Cùng đích dùng lại vùng dựng dưới cùng khóa, kể cả khi lượt mới có job_id khác.
+    // Tên cạnh đích theo đúng cách hệ tệp so tên đích, kể cả khi đổi hoa thường sau ngắt.
+    // Dấu ~ phân biệt với .tmp-<job_id> của sao lưu.
+    let mut staging_name = OsString::from(".tmp-");
+    staging_name.push(destination.file_name().ok_or_else(invalid_destination)?);
+    staging_name.push("~");
+    let staging = Staging::create(parent.join(staging_name), clock)?;
+    // Workspace có thể dựng nhiều đích khác nhau, kể cả hai đích trùng tên.
+    let key = Sha256::digest(destination.as_os_str().as_encoded_bytes());
+    let snapshot = Staging::create(
+        vault
+            .directory()
+            .join(format!(".tmp-rebuild-snapshot-{key:x}")),
+        clock,
+    )?;
     let captured = capture_package(
         vault,
         &CaptureRequest {
@@ -142,6 +159,7 @@ pub(super) fn rebuild_folder(
     if verified.manifest != captured.manifest {
         return Err(AppError::new("io.unreadable").with_detail("Staged package manifest changed"));
     }
+    with_file_retry(clock, || fs::remove_dir_all(&snapshot.0))?;
 
     // Windows không thay thế thư mục đích có sẵn. remove_dir chỉ xóa
     // thư mục rỗng, kể cả nếu có ghi xen vào sau lần kiểm trên.
@@ -226,8 +244,11 @@ fn publish_directory(from: &Path, to: &Path) -> io::Result<()> {
 struct Staging(PathBuf);
 
 impl Staging {
-    fn create(parent: &Path, clock: &dyn Clock) -> Result<Self, AppError> {
-        let path = parent.join(format!(".tmp-{}", Uuid::new_v4()));
+    fn create(path: PathBuf, clock: &dyn Clock) -> Result<Self, AppError> {
+        with_file_retry(clock, || match fs::remove_dir_all(&path) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            result => result,
+        })?;
         with_file_retry(clock, || fs::create_dir(&path))?;
         Ok(Self(path))
     }
