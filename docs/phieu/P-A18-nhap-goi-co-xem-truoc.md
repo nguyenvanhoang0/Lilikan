@@ -7,7 +7,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 563–608 | 667 |
 | 3 | `docs/phieu/P-A15-chup-bo-tep-va-hop-dong-bo-tep.md` | Bất biến | 26–39 | 563 |
 | 4 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
-| 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.293 |
+| 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.373 |
 
 Ngoài bảng: Bàn giao của P-A15 và P-A17 sau khi gộp (chữ ký hàm lõi, không mở lại mã, theo [phien-code.md](../quy-trinh/phien-code.md) §3); `docs/phat-trien/sqlite/danh_muc_ma.toml` `[n1.package]` (`import_decision`, `import_source`).
 
@@ -28,7 +28,7 @@ Bước 1 của nhập một gói định dạng phiên bản 2 vào **kho đã 
 1. **Xem trước không ghi.** Bước 1 chỉ đọc gói và kho; không chạm bảng nghiệp vụ. Ví dụ: xem trước gói 3 Chương → `vault_import_preview` trả phạm vi, mốc, đích thiếu, mục trùng; `workspace.sqlite3` giữ nguyên byte.
 2. **Cùng ID revision, khác payload là xung đột định danh.** Không tự nhập, không cho `reuse`; báo ở bước xem trước. Ví dụ: `rev_77` có `content_key` khác → đánh dấu xung đột định danh (`conflict.state`, `detail.kind = "identity"`); chọn `copy` hoặc bỏ mục ở P-A25. (Bất biến gốc 4.)
 3. **Gói không đọc được thì không ghi gì.** `io.unreadable` (hash sai, thiếu ảnh), `vault.format_newer` (phiên bản chưa hiểu), `io.legacy_encoding` (nội dung gói mang bảng mã cũ TCVN3, VNI-Windows). Ví dụ: gói thiếu 1 ảnh bắt buộc → không dòng nào thay đổi. (Bất biến gốc 8.)
-4. **Giới hạn giải nén.** Gói vượt giới hạn tổng byte, số tệp hay tỷ lệ nén thì dừng ở bước 1, báo `io.unreadable` với `detail.reason = "limit"`; con số lấy từ `[goi] giai_nen_*` (8 GiB, 100.000 tệp, 20:1; MHT-13). (Bất biến gốc 9.)
+4. **Giới hạn giải nén.** Gói vượt giới hạn tổng byte hoặc số tệp (và tỷ lệ nén với gói ZIP, ở [P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md)) thì dừng ở bước 1, báo `io.unreadable` với `detail.reason = "limit"`; con số lấy từ `[goi] giai_nen_*` (8 GiB, 100.000 tệp, 20:1; MHT-13). (Bất biến gốc 9.)
 5. **Đường dẫn tương đối an toàn.** Tên tệp trong gói không thoát ra ngoài vùng tạm (`..`, tuyệt đối, tên thiết bị Windows). Ví dụ: `assets/../../x` → từ chối ở bước 1. (Bất biến gốc 10.)
 
 ## Bảng ca
@@ -40,8 +40,8 @@ Bước 1 của nhập một gói định dạng phiên bản 2 vào **kho đã 
 | 3 | 10 | Gói thiếu 1 ảnh | không ngắt | `io.unreadable`; kho nguyên |
 | 4 | 11 | Gói `format_version` 3 | không ngắt | `vault.format_newer`; kho nguyên |
 | 5 | 13 | Gói có đường dẫn thoát vùng tạm | không ngắt | Từ chối ở bước 1 |
-| 6 | 14 | Gói vượt giới hạn giải nén | không ngắt | Dừng ở bước 1 |
-| 7 | 15 | Nội dung gói mang TCVN3 hoặc VNI-Windows | không ngắt | `io.legacy_encoding`; không ghi |
+| 6 | 14 | Gói thư mục vượt trần byte hoặc trần số tệp (từng trần riêng) | không ngắt | Dừng ở bước 1, chưa tạo vùng tạm; tỷ lệ nén thuộc ca ZIP của P-A28 |
+| 7 | 15 | Nội dung gói mang TCVN3 hoặc VNI-Windows | không ngắt | `io.legacy_encoding`; không ghi. Đối chứng: UTF-8 hỏng thường → `io.unreadable` |
 
 ## Phạm vi sửa
 
@@ -58,11 +58,16 @@ Không migration. Không ghi bảng nào.
 ## Miền hỗ trợ
 
 - Trong miền: gói định dạng phiên bản 2 do P-A15 tạo; nhập vào kho cùng phiên bản schema; tiếng Việt Unicode hợp lệ.
-- **Ngoài miền:** gói phiên bản cũ hoặc mới (báo, không ghi); TCVN3, VNI-Windows (phát hiện và báo, N9); `.docx`, `.md`, `.txt` làm nguồn nhập (phiếu nhập tệp riêng); nhập từ thư mục OneDrive hoặc Dropbox (MHT-09); gói bị chỉnh tay ngoài hợp đồng; đích bị thay lúc nhập (MHT-05).
+- **Ngoài miền:** gói phiên bản cũ hoặc mới (báo, không ghi); TCVN3, VNI-Windows (phát hiện và báo, N9); gói ZIP ([P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md)); `.docx`, `.md`, `.txt` làm nguồn nhập (phiếu nhập tệp riêng); nhập từ thư mục OneDrive hoặc Dropbox (MHT-09); gói bị chỉnh tay ngoài hợp đồng; đích bị thay lúc nhập (MHT-05).
 - **Đã chốt (12/12, TL):**
   1. Dòng MHT cho N9 (TCVN3, VNI-Windows) là **MHT-13** trong `mien-ho-tro.md`.
   2. Giới hạn giải nén là ba tham số `[goi]`: `giai_nen_byte_toi_da` (8 GiB), `giai_nen_so_tep_toi_da` (100.000), `giai_nen_ti_le_toi_da` (20:1); người làm chỉ dùng.
   3. Xung đột định danh dùng `conflict.state` kèm `detail.kind = "identity"`, không thêm mã (mô tả đã ghi ở `loi.toml`).
+- **Đã chốt (14/12 tối, TL, trả lời câu hỏi ở Bàn giao và duyệt kế hoạch #233):**
+  4. **Chỉ gói thư mục.** A18 nhận gói thư mục định dạng 2 đúng như P-A15 tạo. Chưa phiếu nào tạo ZIP và 17 §7.2 chỉ nói «có thể đóng ZIP», nên đọc ZIP tách thành [P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md) (`cho`, cần có trước P-A18). A18 không mở «điểm đọc chung» ở `package/` và giữ chữ ký `vault_import_preview(&Vault, &Path, &CodecRegistry)`; P-A28 mở rộng cho đường dẫn `.zip` mà không đổi chữ ký. Ví dụ: đưa cho A18 một tệp `.zip` thì A18 không kiểm tệp đó; đọc nó là việc của P-A28.
+  5. **Ranh giới với P-A25.** A18 chỉ đọc và kiểm: không tạo thư mục tạm, không giải nén ra đĩa. Dựng vùng tạm là bước 2 của `vault_import` ở P-A25. Mô tả lệnh `vault_import_preview` trong `lenh_nen_v0.toml` đã sửa cho khớp.
+  6. **Trần tỷ lệ nén.** `giai_nen_ti_le_toi_da` (20:1) giữ nguyên và chỉ áp cho gói ZIP, vì gói thư mục không có byte nén. A18 kiểm hai trần byte và số tệp, mỗi trần một ca riêng. Cách đo tỷ lệ là việc của P-A28.
+  7. **Mẫu bảng mã cũ.** Không có mẫu chuẩn độc lập cho hai bảng mã này (chúng là bảng mã phông, không có tệp mẫu chính thức). Bộ thử dùng mẫu tự dựng và ghi nguồn byte ở đầu bộ thử: TCVN3 qua `iconv -f UTF-8 -t TCVN` (ví dụ «Tiếng Việt có dấu» → `54 69 d5 6e 67 20 56 69 d6 74 20 63 e3 20 64 ca 75`), VNI-Windows ghép nguyên âm ASCII với byte dấu theo bảng VNI, nói rõ ở Bàn giao rằng VNI chưa có công cụ đối chiếu độc lập. Quy tắc phân loại: báo `io.legacy_encoding` chỉ khi đủ ba điều kiện (không phải UTF-8 hợp lệ; hash và độ dài khớp kê khai; dấu hiệu ở ít nhất hai từ), thiếu một điều kiện thì `io.unreadable`. Nhãn có thể nhầm giữa TCVN3 và VNI hoặc bỏ sót văn bản chỉ một từ, nhưng kết quả luôn là không ghi gì. Mở rộng nhận diện (chữ hoa, văn bản ngắn) ngoài v0.
 
 ## Tiến độ
 
@@ -79,7 +84,7 @@ Không migration. Không ghi bảng nào.
 
 ## Không làm
 
-Ghi dữ liệu, quyết định trùng, biên nhận (P-A25); thử lại, hủy, dọn vùng tạm, lỗi hệ tệp, mốc Workspace (P-A26); lệnh Tauri và hộp chọn tệp (P-B24); màn nhập (P-B26, P-B28); dựng kho mới từ gói (P-A17); nhập `.docx`, `.md`, `.txt`; phục hồi Toàn Thư viện.
+Đọc gói ZIP (P-A28); ghi dữ liệu, quyết định trùng, biên nhận (P-A25); thử lại, hủy, dọn vùng tạm, lỗi hệ tệp, mốc Workspace (P-A26); lệnh Tauri và hộp chọn tệp (P-B24); màn nhập (P-B26, P-B28); dựng kho mới từ gói (P-A17); nhập `.docx`, `.md`, `.txt`; phục hồi Toàn Thư viện.
 
 ## Bàn giao
 

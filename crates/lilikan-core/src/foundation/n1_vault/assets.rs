@@ -156,14 +156,14 @@ impl Vault {
             return Ok(existing);
         }
 
+        breakpoint!("vault.after_tmp_write", {
+            // Giữ trạng thái đĩa sau đồng bộ tệp tạm như khi tiến trình bị ngắt.
+            temporary.preserve_after_interruption = true;
+        });
         if path.try_exists()? {
             // Có thể tiến trình trước dừng sau khi đổi tên và trước khi commit.
             verify_file(&path, &object)?;
         } else {
-            breakpoint!("vault.after_tmp_write", {
-                // Giữ trạng thái đĩa sau đồng bộ tệp tạm như khi tiến trình bị ngắt.
-                temporary.preserve_after_interruption = true;
-            });
             fs::create_dir_all(&shard)?;
             #[cfg(test)]
             crate::common::file_ops::rename("vault.rename_tmp", &temporary.path, &path)?;

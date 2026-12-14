@@ -51,6 +51,51 @@ fn stops_after_the_staged_bytes_are_written() {
     assert_gif_published(&reopened, &store_gif(&reopened));
 }
 
+// Nghiệm thu P-A27, việc 1: ngắt trước khi dùng lại tệp đích còn sau rollback.
+#[test]
+fn stops_before_reusing_a_published_file_without_a_row() {
+    let directory = TempDir::new();
+    let vault = Vault::open(&directory.0).unwrap();
+    let destination = gif_path(vault.directory());
+    let rollback = vault.write::<()>(DbFile::Workspace, |tx| {
+        vault.publish_asset(tx, stage_gif(&vault))?;
+        Err(AppError::new("internal.bug").with_detail("Force rollback"))
+    });
+    assert_eq!(
+        rollback.unwrap_err().detail.as_deref(),
+        Some("Force rollback")
+    );
+    let original_bytes = fs::read(&destination).unwrap();
+    assert_eq!(original_bytes, GIF);
+    assert_eq!(asset_count(&vault), 0);
+
+    let staged = stage_gif(&vault);
+    let temporary = fs::read_dir(vault.directory().join("assets"))
+        .unwrap()
+        .map(|entry| entry.unwrap())
+        .find(|entry| entry.file_type().unwrap().is_file())
+        .unwrap()
+        .path();
+    assert_eq!(fs::read(&temporary).unwrap(), GIF);
+
+    let (result, visits) = with_breakpoints(&[(AFTER_TMP_WRITE, NonZeroUsize::MIN)], || {
+        vault.write(DbFile::Workspace, |tx| vault.publish_asset(tx, staged))
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), AFTER_TMP_WRITE));
+    assert_eq!(visits.get(AFTER_TMP_WRITE), Some(&1));
+    assert_eq!(fs::read(&destination).unwrap(), original_bytes);
+    assert_eq!(fs::read(&temporary).unwrap(), GIF);
+    assert_eq!(asset_count(&vault), 0);
+
+    drop(vault);
+    let reopened = Vault::open(&directory.0).unwrap();
+    assert!(!temporary.try_exists().unwrap());
+    assert_eq!(fs::read(&destination).unwrap(), original_bytes);
+    assert_eq!(asset_count(&reopened), 0);
+    assert_gif_published(&reopened, &store_gif(&reopened));
+}
+
 // Nghiệm thu P-A14, ca 5: đi qua điểm một lần không đáp ứng lịch ngắt lần hai.
 #[test]
 fn reports_the_requested_occurrence_was_not_reached() {

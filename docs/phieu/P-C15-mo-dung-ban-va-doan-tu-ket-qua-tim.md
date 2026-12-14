@@ -1,6 +1,6 @@
 # P-C15 · Mở đúng bản và đoạn từ kết quả tìm
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-D04](P-D04-bo-truy-van-tim-mau.md); **Mở khóa** P-B27, P-B29
 
 ## Mục lục đọc
@@ -40,6 +40,7 @@ Trạng thái đích mở dùng `[n5.search].target_status` trong [danh mục m�
 - **Vị trí theo MHT-12.** Dùng cả hai biên `[đầu, cuối)` của vùng khớp từ P-C12 trên đoạn trong revision gốc. Lấy biên đầu làm offset mở. Ví dụ chữ `X` trong `👩‍💻X` ở `[5,6)`. MHT-12 áp dụng cả NFD, dấu chồng, ZWJ, cặp thay thế và ngắt dòng hợp lệ. Kết quả khớp tiêu đề có khóa đoạn rỗng và mở đầu Doc. Vùng khớp được truyền cho đoạn phải có `đầu < cuối` và cả hai biên cụm hợp lệ, sai biên trả `input.invalid`.
 - **Dời vị trí khi mở tip đã đổi.** Lấy đúng chữ từ vùng khớp của mốc nguồn còn đọc được. Tìm trong chính đoạn có cùng ID ổn định ở tip, so tương đương NFC và giữ chữ hoa, dấu khi đối chiếu. Chỉ nhận lượt khớp có cả hai biên trên cụm ký tự. Văn bản lưu và offset trả về dùng dạng gốc của tip. Nếu cùng chữ chuyển từ offset 5 sang 8 thì trả 8. Nếu có nhiều chỗ trúng, lấy offset gần offset cũ nhất, hòa thì chọn biên đầu nhỏ hơn. Thiếu đoạn, thiếu mốc nguồn hoặc mất chữ thì `da_doi` và mở đầu Doc.
 - **Đích không còn.** Doc đã xóa mềm trong ngữ cảnh hợp lệ trả `bi_xoa`. Khi yêu cầu đúng revision trong hit của Doc đang hoạt động nhưng mốc đã bị dọn, trả `ban_cu_da_don`. Cả hai trả trạng thái kèm ID Doc và không có revision hay vị trí mở. Đầu Doc là vị trí mặc định của một revision còn đọc được, kể cả khi không có vùng khớp.
+- **Mốc ngữ cảnh cũ sau khi dời Doc (chốt 14/12, theo duyệt vòng 1 #226).** Giữ cách từ chối: khi Doc đã dời sang B và đường nối từ tip ở B tới mốc cũ bị đứt vì mốc trung gian đã dọn (ví dụ hit ở mốc 41 của A, mốc tự lưu 42 đã dọn, tip ở B là 43), lõi trả `notfound.object`, không mở 41 từ B. Lý do: `doc_revisions.context_id` cố định theo ngữ cảnh đã ghi, `parent_revision_id` là ID yếu cho phép dọn, `doc_pins` không mang ngữ cảnh đích, và chưa có bảng dấu nguồn của lần dời (17 §2.3 nhắc ghi dấu nguồn hai bên nhưng DDL v0 chưa có). v0 cũng chưa có thao tác dời Doc giữa hai Truyện (P-C12). Mở lại câu này khi viết phiếu thao tác dời Doc: phiếu đó ghi dấu nguồn bền, rồi mới quyết định cho mở mốc cũ qua dấu nguồn, và khi ấy cân nhắc trả `ban_cu_da_don` thay vì `notfound.object` cho trường hợp mốc còn nhưng mất đường nối.
 
 ## Dữ liệu
 
@@ -52,15 +53,15 @@ Không migration; chỉ đọc.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (ca, mã `trang_thai`)
-- [ ] `resolve_search_target`, ca khớp và đã đổi
-- [ ] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (ca, mã `trang_thai`)
+- [x] `resolve_search_target`, ca khớp và đã đổi
+- [x] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([CI của PR #226](https://github.com/nguyenvanhoang0/Lilikan/pull/226/checks))
 
 ## Không làm
 
@@ -68,4 +69,12 @@ Lệnh Tauri và điều hướng (P-B27, P-B29); tìm mới (P-C12); sửa hợ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, 5/5 mục tiếp tục và 1/1 mục `ma-rust`. Đọc thêm danh sách tự duyệt L2, mẫu PR và quyết định TL #229, #226. Tra N4, phần đọc Workspace và DDL đầu Doc để xác minh ngữ cảnh, vòng đời và lịch sử mốc. Tra N5 `doc.rs`, bộ thử P-C12 và bộ mẫu P-D04 để dựng ca cùng đường tìm thật.
+- **Đã xong** `resolve_search_target` mở mốc trong hit hoặc tip bản chính theo lựa chọn. Khi tip đổi, dò cùng chữ theo NFC trong đoạn cùng ID, trả vị trí UTF-16 của bản gốc. Phân biệt Doc xóa mềm, mốc đã dọn và đích sai ngữ cảnh. Các commit mã kết thúc ở `b95fd92`.
+- **Kiểm** Bảy ca đỏ trên đường đọc tip cũ và hai ca tái hiện bổ sung đã xanh. 10 ca Rust của P-C15 đạt, gồm 52 truy vấn P-D04. `quick_check.py` 6/6. Bộ đầy đủ `AGENTS.md`, bộ tìm mẫu và các kiểm tra pnpm đều đạt. Một ca ghi hoạt động Tauri đỏ lần đầu, đạt khi chạy riêng và khi chạy lại toàn bộ `cargo test`.
+- **Còn mở** Duyệt PR #226. P-B27 và P-B29 nối IPC và điều hướng.
+- **Tiêu hao** Hai phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Không còn. Câu hỏi về mốc 41, 42 sau khi dời Doc đã chốt ngày 14/12 (xem mục Đã chốt): giữ từ chối ở v0, quyết định lại ở phiếu thao tác dời Doc.
