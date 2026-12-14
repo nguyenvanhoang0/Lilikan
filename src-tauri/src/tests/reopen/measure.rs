@@ -3,7 +3,6 @@
 use std::{io::Write, process::Command, time::Instant};
 
 const RUNS: usize = 30;
-const CI_CASES: &[usize] = &[3, 6, 9, 12, 13, 16, 18];
 const CASES: &[&str] = &[
     "tests::reopen::b17_second_launch_does_not_start_a_recorder",
     "tests::reopen::b17_reopens_the_minimized_maximized_window",
@@ -54,7 +53,7 @@ fn b37_all_excluded_runs_report_no_measurement() {
 
 #[test]
 fn b37_measure_reopen_windows() {
-    if std::env::var_os("LILIKAN_MEASURE_REOPEN").is_none() && CI_CASES.is_empty() {
+    if std::env::var_os("LILIKAN_MEASURE_REOPEN").is_none() {
         return;
     }
     let _desktop = super::fixture::DESKTOP
@@ -63,10 +62,7 @@ fn b37_measure_reopen_windows() {
     let executable = std::env::current_exe().unwrap();
     let mut log = std::io::stderr();
     let mut unmeasured = Vec::new();
-    for (index, case) in CASES.iter().enumerate() {
-        if !CI_CASES.is_empty() && !CI_CASES.contains(&index) {
-            continue;
-        }
+    for case in CASES {
         let mut samples = Vec::new();
         for number in 1..=RUNS {
             let start = Instant::now();
