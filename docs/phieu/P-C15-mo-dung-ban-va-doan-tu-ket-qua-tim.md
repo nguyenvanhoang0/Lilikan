@@ -1,6 +1,6 @@
 # P-C15 · Mở đúng bản và đoạn từ kết quả tìm
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-D04](P-D04-bo-truy-van-tim-mau.md); **Mở khóa** P-B27, P-B29
 
 ## Mục lục đọc
@@ -52,15 +52,15 @@ Không migration; chỉ đọc.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (ca, mã `trang_thai`)
-- [ ] `resolve_search_target`, ca khớp và đã đổi
-- [ ] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (ca, mã `trang_thai`)
+- [x] `resolve_search_target`, ca khớp và đã đổi
+- [x] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([CI của PR #226](https://github.com/nguyenvanhoang0/Lilikan/pull/226/checks))
 
 ## Không làm
 
@@ -68,4 +68,12 @@ Lệnh Tauri và điều hướng (P-B27, P-B29); tìm mới (P-C12); sửa hợ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, 5/5 mục tiếp tục và 1/1 mục `ma-rust`. Đọc thêm danh sách tự duyệt L2, mẫu PR và quyết định TL #229, #226. Tra N4, phần đọc Workspace và DDL đầu Doc để xác minh ngữ cảnh, vòng đời và lịch sử mốc. Tra N5 `doc.rs`, bộ thử P-C12 và bộ mẫu P-D04 để dựng ca cùng đường tìm thật.
+- **Đã xong** `resolve_search_target` mở mốc trong hit hoặc tip bản chính theo lựa chọn. Khi tip đổi, dò cùng chữ theo NFC trong đoạn cùng ID, trả vị trí UTF-16 của bản gốc. Phân biệt Doc xóa mềm, mốc đã dọn và đích sai ngữ cảnh. Các commit mã kết thúc ở `b95fd92`.
+- **Kiểm** Bảy ca đỏ trên đường đọc tip cũ và hai ca tái hiện bổ sung đã xanh. 10 ca Rust của P-C15 đạt, gồm 52 truy vấn P-D04. `quick_check.py` 6/6. Bộ đầy đủ `AGENTS.md`, bộ tìm mẫu và các kiểm tra pnpm đều đạt. Một ca ghi hoạt động Tauri đỏ lần đầu, đạt khi chạy riêng và khi chạy lại toàn bộ `cargo test`.
+- **Còn mở** Duyệt PR #226. P-B27 và P-B29 nối IPC và điều hướng.
+- **Tiêu hao** Hai phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Sau khi dời Doc, nếu mốc 41 thuộc ngữ cảnh cũ còn giữ nhưng mốc trung gian 42 đã dọn, có cần mở 41 từ ngữ cảnh mới không? Hiện lõi trả `notfound.object` khi xác minh ngữ cảnh mới thiếu đường nối tới mốc 41.

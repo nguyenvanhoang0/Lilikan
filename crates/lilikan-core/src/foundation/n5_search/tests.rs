@@ -37,6 +37,7 @@ mod rebuild_jobs;
 mod runner;
 mod scopes;
 mod support;
+mod target;
 mod unicode;
 mod workflows;
 
@@ -360,6 +361,15 @@ fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
 }
 
 fn save_content(editor: &Editor, target: DocTarget, paragraphs: serde_json::Value) -> Uuid {
+    save_content_as(editor, target, paragraphs, SaveKind::Manual)
+}
+
+fn save_content_as(
+    editor: &Editor,
+    target: DocTarget,
+    paragraphs: serde_json::Value,
+    save_kind: SaveKind,
+) -> Uuid {
     let edit_token = editor.acquire_edit_rights(target, PANE).unwrap();
     let expected_rev = editor
         .ed_doc_open(EdDocOpenReq {
@@ -378,7 +388,7 @@ fn save_content(editor: &Editor, target: DocTarget, paragraphs: serde_json::Valu
             edit_token,
             expected_rev,
             content: json!({"type": "doc", "content": paragraphs}),
-            save_kind: SaveKind::Manual,
+            save_kind,
         })
         .unwrap()
         .revision_id
