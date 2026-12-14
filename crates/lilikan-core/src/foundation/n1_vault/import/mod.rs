@@ -36,7 +36,7 @@ pub struct ImportMatch {
     pub using_stories: Vec<Uuid>,
 }
 
-/// Kiểm gói v2 và xem trước; giữ nguyên byte của nguồn và Workspace.
+/// Kiểm và xem trước gói thư mục v2; giữ nguyên byte của nguồn và Workspace.
 /// Gói hỏng hoặc vượt trần trả `io.unreadable`; gói yêu cầu bản mới hơn trả
 /// `vault.format_newer`; bảng mã cũ có căn cứ trả `io.legacy_encoding`.
 pub fn vault_import_preview(

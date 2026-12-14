@@ -1,6 +1,6 @@
 # P-A18 · Nhập gói: kiểm và xem trước, chưa ghi
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md); **Mở khóa** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) (rồi [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), và P-B24)
 
 > Tách từ P-A18 (cỡ L, 20 ca, 10 bất biến) ngày 14/12, vì [phieu-viec.md](../quy-trinh/phieu-viec.md) yêu cầu tách phiếu cỡ L trước khi giao. Ba phiếu nối nhau trong cùng mô-đun `n1_vault/import/`: P-A18 kiểm và xem trước (chưa ghi), P-A25 vùng tạm, hòa giải và ghi dữ liệu có biên nhận, P-A26 thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace. Số bất biến và ca trong từng phiếu đánh lại từ 1; chỗ nào ghi «ca gốc» là số của phiếu P-A18 trước khi tách. Phiếu này giữ mã P-A18 cho bước 1.
@@ -72,15 +72,15 @@ Không migration. Không ghi bảng nào.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 7 ca, chỗ nghi ngờ
-- [ ] Kiểm gói: định dạng, hash, giới hạn giải nén, đường dẫn, bảng mã (ca 3–7)
+- [x] Kiểm gói: định dạng, hash, giới hạn giải nén, đường dẫn, bảng mã (ca 3–7)
 - [x] Xem trước và xung đột định danh (ca 1, 2)
-- [ ] Ghi Bàn giao (chữ ký hàm xem trước cho P-A25)
+- [x] Ghi Bàn giao (chữ ký hàm xem trước cho P-A25)
 
 ## Nghiệm thu
 
-- [ ] 7 ca có bộ thử, đỏ trước khi sửa
-- [ ] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] 7 ca có bộ thử, đỏ trước khi sửa (ca 3 và 5 là hồi quy xanh trên mã cũ)
+- [x] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -88,13 +88,12 @@ Không migration. Không ghi bảng nào.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm `duyet-pr.md` §§1–7 để tự kiểm L3, DDL `doc_revisions` và `scope_shared_refs` để đối chiếu đích, Bàn giao A15/A17 và chữ ký, phép kiểm phiên bản, đường dẫn, digest của `package/reader.rs` để xác định mã nền. Tra bốn danh mục theo phiếu và 17 §6.8 để chọn đối chứng Unicode. Đã đọc các quyết định trên phiếu và PR, gồm xác nhận kèm điều kiện tại #233.
-- **Đã xong** Gói thư mục v2 qua kiểm đường dẫn, phiên bản, hai trần dành cho dữ liệu không nén và toàn vẹn P-A15. Xem trước đối chiếu trong một giao dịch đọc. Ca 1 kiểm phạm vi, mốc 41, đích thiếu. Ca 2 kiểm dòng `conflict.state` có `kind = identity`, bỏ `reuse` và giữ revision đích. Hàm cho P-A25 là `n1_vault::import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>`.
-- **Kiểm** 5 ca đỏ trên đường đọc cũ và 2 ca hồi quy xanh. 7 ca thư mục xanh sau sửa. Ca vượt trần kiểm dừng trước khi mở payload. Ca bảng mã kiểm hash, UTF-8 lỗi và NFC/NFD. Rust fmt, Clippy, test, mọi `tools/check_*.py`, SQLite 2.312 ca, hợp đồng 222 ca và pnpm check, lint, format đều đạt.
-- **Còn mở** Chốt ZIP v2 và trần tỷ lệ nén, theo điều kiện duyệt kế hoạch. PR #233 giữ nháp.
-- **Tiêu hao** 2 phiên. Chưa có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu và 1/1 mục Rust. Đối chiếu quyết định mới trong #233 và #239. Đọc thêm danh sách tự kiểm và độ sâu L3 của `duyet-pr.md`, DDL `doc_revisions` và `scope_shared_refs` để đối chiếu đích, Bàn giao A15/A17 và phần kiểm phiên bản, đường dẫn, digest trong `package/reader.rs` để xác định kết quả nền. Tra bốn danh mục theo phiếu và 17 §6.8 để chọn đối chứng Unicode.
+- **Đã xong** Kiểm gói thư mục v2 theo hai trần byte và số tệp, tái sử dụng bộ đọc P-A15. Xem trước phạm vi, mốc, đích thiếu và trùng ID trong một giao dịch đọc, giữ nguyên byte Workspace. Revision khác payload hiện `conflict.state` với `kind = identity`, giữ bản đích. Điểm nối P-A25 là `n1_vault::import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>`.
+- **Kiểm** Năm ca đỏ trên đường đọc cũ, gồm hai phép thử độc lập trong ca 6. Ca 3 và 5 xanh hồi quy. Tất cả bộ thử A18 xanh sau sửa. Mẫu TCVN3 đã đối chiếu với `iconv`, mẫu VNI-Windows tự dựng theo bảng VNI và chưa có công cụ đối chiếu độc lập. Rust fmt, Clippy, test, mọi `tools/check_*.py`, SQLite 2.312 ca, hợp đồng 222 ca và pnpm check, lint, format đạt.
+- **Còn mở** PR #233 sẵn sàng duyệt vòng 1. P-A25 dựng vùng tạm, P-A28 đọc ZIP và kiểm tỷ lệ nén.
+- **Tiêu hao** 3 phiên làm phiếu và 1 lượt kiểm phản hồi TL. Chưa có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- Có mẫu chuẩn để phân biệt TCVN3 và VNI-Windows với UTF-8 hỏng không? Hiện chỉ báo bảng mã cũ khi có dấu hiệu trong nhiều từ và hash khớp kê khai.
-- A18 có nhận ZIP v2 hợp lệ không? Đọc ZIP mà vẫn dùng bộ kiểm P-A15 và giao staging cho P-A25 cần mở điểm đọc chung ngoài Phạm vi sửa hiện ghi.
+Đã chốt trong quyết định TL #239.

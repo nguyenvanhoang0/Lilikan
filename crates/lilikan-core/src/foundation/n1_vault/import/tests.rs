@@ -315,45 +315,87 @@ fn c05_rejects_unsafe_manifest_path_before_opening_payload() {
     }
 }
 
-// Nghiệm thu P-A18 ca 6: ngay đúng trần và vượt trần riêng theo byte và mục.
+// Hồi quy quyết định TL 14/12: tệp ZIP ngoài miền của P-A18.
 #[test]
-fn c06_checks_exact_byte_and_entry_caps_before_staging() {
+fn rejects_zip_path_before_opening_package_payload() {
     let fixture = Fixture::new();
-    let package = fixture.package();
-    let metered = |bytes, files| {
-        fixture.preview(|vault| {
-            preview_with_limits(
-                vault,
-                &package,
-                &CodecRegistry::default(),
-                Limits {
-                    bytes,
-                    files,
-                    version: 2,
-                },
-            )
-        })
-    };
-    let bytes = fs::metadata(package.join("manifest.json")).unwrap().len()
-        + fs::metadata(package.join(CORE)).unwrap().len();
+    let archive = fixture.root.join("package.zip");
+    // Bản ghi cuối của một ZIP rỗng. Kiểm nguồn dừng trước khi đọc mục ZIP.
+    let mut bytes = [0; 22];
+    bytes[..4].copy_from_slice(b"PK\x05\x06");
+    fs::write(&archive, bytes).unwrap();
     let before = fs::read_dir(&fixture.root).unwrap().count();
-    assert!(metered(bytes, 2).is_ok());
-    for (byte_limit, file_limit, path) in [(bytes - 1, 2, CORE), (bytes, 1, "manifest.json")] {
-        let (result, visits) = with_faults(&[], || metered(byte_limit, file_limit)).unwrap();
-        let error = result.unwrap_err();
-        assert_eq!(error.code, "io.unreadable");
-        let detail: Value = serde_json::from_str(error.detail.as_deref().unwrap()).unwrap();
-        assert_eq!(detail["reason"], "limit");
-        assert_eq!(detail["path"], path);
-        assert_eq!(
-            visits.get("package.read_file").copied().unwrap_or_default(),
-            0
-        );
-    }
+    let (result, visits) = with_faults(&[], || basic_preview(&fixture, &archive)).unwrap();
+    assert_eq!(result.unwrap_err().code, "io.unreadable");
+    assert!(!visits.contains_key("package.read_file"));
+    assert_eq!(fs::read(&archive).unwrap(), bytes);
     assert_eq!(fs::read_dir(&fixture.root).unwrap().count(), before);
 }
 
-// Nghiệm thu P-A18 ca 7: kê khai bám đúng byte của từng mẫu.
+fn metered_preview(
+    fixture: &Fixture,
+    package: &Path,
+    bytes: u64,
+    files: u64,
+) -> Result<ImportPreview, AppError> {
+    fixture.preview(|vault| {
+        preview_with_limits(
+            vault,
+            package,
+            &CodecRegistry::default(),
+            Limits {
+                bytes,
+                files,
+                version: 2,
+            },
+        )
+    })
+}
+
+fn assert_limit_before_payload(
+    fixture: &Fixture,
+    package: &Path,
+    bytes: u64,
+    files: u64,
+    path: &str,
+) {
+    let before = fs::read_dir(&fixture.root).unwrap().count();
+    let (result, visits) =
+        with_faults(&[], || metered_preview(fixture, package, bytes, files)).unwrap();
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "io.unreadable");
+    let detail: Value = serde_json::from_str(error.detail.as_deref().unwrap()).unwrap();
+    assert_eq!(detail["reason"], "limit");
+    assert_eq!(detail["path"], path);
+    assert!(!visits.contains_key("package.read_file"));
+    assert_eq!(fs::read_dir(&fixture.root).unwrap().count(), before);
+}
+
+// Nghiệm thu P-A18 ca 6a: đúng trần byte thì đọc, vượt một byte thì dừng.
+#[test]
+fn c06a_checks_byte_cap_before_opening_payload() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    let bytes = fs::metadata(package.join("manifest.json")).unwrap().len()
+        + fs::metadata(package.join(CORE)).unwrap().len();
+    let files = Limits::from_catalog().unwrap().files;
+    assert!(metered_preview(&fixture, &package, bytes, files).is_ok());
+    assert_limit_before_payload(&fixture, &package, bytes - 1, files, CORE);
+}
+
+// Nghiệm thu P-A18 ca 6b: đúng trần số tệp thì đọc, vượt một tệp thì dừng.
+#[test]
+fn c06b_checks_file_cap_before_opening_payload() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    let bytes = Limits::from_catalog().unwrap().bytes;
+    assert!(metered_preview(&fixture, &package, bytes, 2).is_ok());
+    assert_limit_before_payload(&fixture, &package, bytes, 1, "manifest.json");
+}
+
+// Nghiệm thu P-A18 ca 7: lô mẫu có SHA-256 và độ dài khớp kê khai.
+// TCVN3: `printf 'Tiếng Việt' | iconv -f UTF-8 -t TCVN` cho hai byte dấu D5, D6.
+// VNI-Windows: dựng «Tieáng Vieät» theo hai cặp e + E1 (ế) và e + E4 (ệ) của bảng VNI.
 #[test]
 fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
     let fixture = Fixture::new();
@@ -367,6 +409,7 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
     for (bytes, expected) in [
         (&b"bad \xff input"[..], "io.unreadable"),
         (&b"ba\x80d tex\x81t"[..], "io.unreadable"),
+        (&b"Ti\xd5ng"[..], "io.unreadable"),
         (&b"Ti\xd5ng Vi\xd6t"[..], "io.legacy_encoding"),
         (&b"Tie\xe1ng Vie\xe4t"[..], "io.legacy_encoding"),
     ] {
@@ -376,11 +419,18 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
             expected
         );
     }
-    let mut header = manifest(&package);
-    header["files"][0]["sha256"] = json!("0".repeat(64));
-    write_manifest(&package, &header);
-    assert_eq!(
-        basic_preview(&fixture, &package).unwrap_err().code,
-        "io.unreadable"
-    );
+    let header = manifest(&package);
+    let bytes = header["files"][0]["bytes"].as_u64().unwrap();
+    for (field, invalid) in [
+        ("bytes", json!(bytes + 1)),
+        ("sha256", json!("0".repeat(64))),
+    ] {
+        let mut malformed = header.clone();
+        malformed["files"][0][field] = invalid;
+        write_manifest(&package, &malformed);
+        assert_eq!(
+            basic_preview(&fixture, &package).unwrap_err().code,
+            "io.unreadable"
+        );
+    }
 }
