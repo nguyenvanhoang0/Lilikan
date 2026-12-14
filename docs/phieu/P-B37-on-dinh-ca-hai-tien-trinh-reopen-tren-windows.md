@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) và [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (chỉ bộ thử của hai phiếu), [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (ca nhiễu đã biết; nới ngoại lệ chỉ khi chủ dự án quyết định sau phiếu này).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows; PR #195, #209 và nhiều PR trước đã đỏ vì nhóm ca này)
 
 ## Mục lục đọc
