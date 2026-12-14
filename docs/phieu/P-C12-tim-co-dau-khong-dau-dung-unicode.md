@@ -5,7 +5,7 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C12`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C12`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.2. Kho chỉ mục tách khỏi kho nghiệp vụ | 329–349 | 810 |
 | 3 | `docs/phieu/P-D05-bo-chuoi-unicode-mau.md` | Mục tiêu | 20–23 | 65 |
 | 4 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–289 | 1.150 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | toàn tệp | 1–313 | 1.235 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | toàn tệp | 1–84 | 253 |
 
 Ngoài bảng: `docs/phat-trien/sqlite/unicode_mau.json`, `docs/phat-trien/sqlite/bo_dau_mau.json` (đáp án độc lập; chỉ đọc cấu trúc), Bàn giao của P-C11 sau khi gộp.
@@ -91,10 +91,10 @@ Sự kiện dời Doc giữa hai Truyện và thao tác ghi tương ứng ở N2
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục tiếp tục + 6/6 mục phiếu + 1/1 mục Rust.
-- **Đọc thêm** Bàn giao P-C11, quyết định #204/#213 và thảo luận #209 để chốt ranh giới. Tra hai bộ mẫu, DDL FTS5, danh mục, hợp đồng, luồng N1/N2/N4/N5 và bộ thử P-C13 để kiểm revision, điểm chặn ghi và dựng lại. Đối chiếu danh sách duyệt và độ sâu L3 trong `duyet-pr.md`.
-- **Đã xong** Commit `df78cbb` lấy đoạn Doc từ revision gốc và ánh xạ vùng khớp FTS5 về biên cụm UTF-16 trong Rust. Chỉ mục v1 dùng lại được. Đủ 11 ô Bảng ca. Ca 7a kiểm A=0/B=0 khi Index còn trễ và lọc trước giới hạn. Ca 7b dựng qua P-C13 rồi kiểm B có đúng ID Doc và revision. Ca 8 đọc bản cũ theo ID qua N4.
-- **Kiểm** Ca 2–3 đỏ trên mã cũ vì đoạn NFD 6 byte bị trả thành 4 byte NFC. Ca 7a/7b xanh trên mã cũ sau quyết định #213, giữ làm hồi quy. N5 đạt 68 ca. Rust toàn workspace, SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh app đạt. CI xem trên PR.
-- **Còn mở** Duyệt vòng 1 trên #209. P-C15 dùng vùng UTF-16, P-B27/P-B29 nối giao diện. Thao tác dời liên Truyện và cập nhật tăng dần theo sự kiện theo quyết định #213 thuộc phiếu sau.
-- **Tiêu hao** Hai phiên. Không có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Khi các lượt khớp cụm chồng nhau, P-C12 dùng vùng tô sáng đầu tiên do FTS5 gộp. Ví dụ, tìm `a a` trong `a a a` trả `[0,5)`. P-C15 có cần biên riêng của từng lượt khớp không?
+- **Đã đọc** 6/6 mục bước + 6/6 mục phiếu.
+- **Đọc thêm** Báo cáo vòng 1 và quyết định TL trên #209, ED-02, Hợp đồng và Nội dung P-C15, schema nút editor, đoạn quy đổi con trỏ của N3 và đường đọc blob N4 để kiểm tọa độ, phạm vi và điểm tái dùng.
+- **Đã xong** `fb03a22` giữ `hardBreak` đầu đoạn trong đoạn trích và tính đủ cả hai biên UTF-16. Khóa FTS và chỉ mục v1 dùng lại được. `match_utf16` trả vùng tô sáng đầu tiên của FTS5, gộp các lượt chồng nhau theo quyết định TL. Blob đã giải mã dùng chung theo khóa trong cùng snapshot truy vấn. Bộ thử surrogate lẻ gửi vào bước giải mã yêu cầu lưu và xác nhận revision, nội dung cùng kết quả tìm còn nguyên.
+- **Kiểm** Trên `49ca3ea`, `cargo test --locked -p lilikan-core p_c12_leading_hard_breaks_preserve_source_and_v1_key` đỏ: một và hai ngắt dòng đều trả `[5,6)`. Sau sửa trả `[6,7)` và `[7,8)`, đúng byte đoạn gốc. Đã đối chiếu nút thật bằng Chromium với 0/1/2 lần Shift+Enter. Hai hit cùng revision giảm 2 lượt đọc blob xuống 1. N5 đạt 72 ca. Bộ Rust toàn workspace, SQLite, hợp đồng, các `tools/check_*.py` và ba lệnh app đạt. CI xem trên PR.
+- **Còn mở** Duyệt vòng 2 trên #209. P-C15 lấy biên đầu của vùng UTF-16 làm offset mở.
+- **Tiêu hao** Ba phiên. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
+- **Câu hỏi cho chủ dự án** Các câu hỏi hiện tại đã được TL chốt trên #209.
