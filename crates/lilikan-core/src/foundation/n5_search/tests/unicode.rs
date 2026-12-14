@@ -1,13 +1,20 @@
-use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{fmt::Write as _, num::NonZeroU32, sync::atomic::AtomicBool};
 
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::foundation::{n1_vault::storage::DbFile, n3_editor::DocTarget};
+use crate::{
+    common::id::OpId,
+    foundation::{
+        n1_vault::storage::DbFile,
+        n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, SaveKind},
+    },
+};
 
 use super::super::{SearchHit, run_search_index};
 use super::{
-    BATCH_LIMIT, NOW, SearchQueryReq, SearchScope, Workspace, save, save_content, search_query,
+    BATCH_LIMIT, NOW, PANE, SearchQueryReq, SearchScope, Workspace, save, save_content,
+    search_query,
 };
 
 #[derive(Deserialize)]
@@ -174,18 +181,7 @@ fn p_c12_searches_all_unicode_fixture_groups() {
     for case in unicode_fixtures() {
         let doc = workspace.create_doc(&editor, "Bản thảo");
         let (input, query) = match case.id.as_str() {
-            "bien_surrogate_cao_le" => {
-                let units = case.input_utf16.as_ref().unwrap();
-                let mut wire = '"'.to_string();
-                for unit in units {
-                    use std::fmt::Write as _;
-                    write!(wire, "\\u{unit:04x}").unwrap();
-                }
-                wire.push('"');
-                assert!(serde_json::from_str::<String>(&wire).is_err());
-                ("X".into(), "Y".into())
-            }
-            "bien_rong" => continue,
+            "bien_surrogate_cao_le" | "bien_rong" => continue,
             "emoji_gia_dinh" | "emoji_co_viet_nam" => {
                 (format!("{}X", case.input.as_deref().unwrap()), "X".into())
             }
@@ -206,10 +202,7 @@ fn p_c12_searches_all_unicode_fixture_groups() {
     assert!(workspace.query("").is_empty());
     for (doc, revision, case, input, query) in saved {
         let hits = query_doc(&workspace, doc, &query);
-        if matches!(
-            case.id.as_str(),
-            "bien_surrogate_cao_le" | "bien_dau_sac_roi"
-        ) {
+        if case.id == "bien_dau_sac_roi" {
             assert!(hits.is_empty(), "{}", case.id);
             continue;
         }
@@ -230,6 +223,67 @@ fn p_c12_searches_all_unicode_fixture_groups() {
         };
         assert_eq!(hit.match_utf16, Some(expected), "{}", case.id);
     }
+}
+
+// P-C12 vòng 1: yêu cầu lưu chứa surrogate lẻ bị chặn ở bước đọc JSON.
+#[test]
+fn p_c12_rejected_surrogate_save_keeps_revision_searchable() {
+    let case = unicode_fixtures()
+        .into_iter()
+        .find(|case| case.id == "bien_surrogate_cao_le")
+        .unwrap();
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let doc = workspace.create_doc(&editor, "Bản thảo");
+    let saved = save(&editor, doc, "X");
+    workspace.update();
+
+    let request = EdDocSaveReq {
+        op_id: OpId::new(),
+        target: doc,
+        pane_id: PANE.into(),
+        edit_token: editor.acquire_edit_rights(doc, PANE).unwrap(),
+        expected_rev: saved,
+        save_kind: SaveKind::Manual,
+        content: json!({"type": "doc", "content": [
+            {"type": "paragraph", "attrs": {"id": "p1"}, "content": [
+                {"type": "text", "text": "pending-text"}
+            ]}
+        ]}),
+    };
+    let valid_wire = serde_json::to_string(&request).unwrap();
+    assert!(serde_json::from_str::<EdDocSaveReq>(&valid_wire).is_ok());
+
+    let mut invalid_text = '"'.to_string();
+    for unit in case.input_utf16.unwrap() {
+        write!(invalid_text, "\\u{unit:04x}").unwrap();
+    }
+    invalid_text.push('"');
+    let wire = valid_wire.replace(r#""pending-text""#, &invalid_text);
+    let attempted_save =
+        serde_json::from_str::<EdDocSaveReq>(&wire).map(|request| editor.ed_doc_save(request));
+    assert!(attempted_save.is_err());
+
+    let reopened = editor
+        .ed_doc_open(EdDocOpenReq {
+            target: doc,
+            pane_id: PANE.into(),
+            is_main_pane: false,
+            workspace_key: None,
+        })
+        .unwrap();
+    assert_eq!(reopened.revision_id, saved);
+    assert_eq!(
+        reopened
+            .content
+            .pointer("/content/0/content/0/text")
+            .unwrap(),
+        "X"
+    );
+    workspace.update();
+    let hits = query_doc(&workspace, doc, "X");
+    assert_eq!(check_hit(&hits, doc, saved).excerpt, "X");
+    assert!(query_doc(&workspace, doc, "Y").is_empty());
 }
 
 // Nghiệm thu P-C12 ca 3: cùng neo và revision khi đổi dạng truy vấn NFC ↔ NFD.
@@ -314,6 +368,115 @@ fn p_c12_preserves_whole_zwj_emoji_next_to_match() {
     assert_eq!(hit.excerpt.len(), case.utf8_bytes.unwrap());
     assert_eq!(hit.excerpt, input);
     assert_eq!(hit.match_utf16, Some(5..6));
+}
+
+// P-C12 vòng 1 B1: dùng đúng nút nội tuyến do Shift+Enter tạo ra trong editor.
+#[test]
+fn p_c12_leading_hard_breaks_preserve_source_and_v1_key() {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let doc = workspace.create_doc(&editor, "Bản thảo");
+    let mut observed = Vec::new();
+    for breaks in 0..=2 {
+        let mut inline = vec![json!({"type": "hardBreak"}); breaks];
+        inline.push(json!({"type": "text", "text": "👩‍💻X"}));
+        let revision = save_content(
+            &editor,
+            doc,
+            json!([
+                {"type": "paragraph", "attrs": {"id": "p1"}, "content": inline}
+            ]),
+        );
+        workspace.update();
+
+        let keys = workspace
+            .vault()
+            .read(DbFile::Index, |index| {
+                Ok(index.query_row(
+                    "SELECT body, body_folded FROM search_sources
+                 JOIN search_postings ON search_postings.rowid = fts_rowid
+                 WHERE source_id = ?1 AND segment_key = '/content/0'",
+                    [doc.doc_id.to_bytes()],
+                    |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+                )?)
+            })
+            .unwrap();
+        assert_eq!(keys, ("👩‍💻X".into(), "👩‍💻x".into()));
+        let hits = query_doc(&workspace, doc, "X");
+        let hit = check_hit(&hits, doc, revision);
+        observed.push((hit.match_utf16.clone(), hit.excerpt.clone()));
+    }
+
+    assert_eq!(
+        observed,
+        [
+            (Some(5..6), "👩‍💻X".into()),
+            (Some(6..7), "\n👩‍💻X".into()),
+            (Some(7..8), "\n\n👩‍💻X".into()),
+        ]
+    );
+
+    let revision = save_content(
+        &editor,
+        doc,
+        json!([
+            {"type": "paragraph", "attrs": {"id": "p1"}, "content": [
+                {"type": "hardBreak"}, {"type": "text", "text": "a\u{302}\u{301}"},
+                {"type": "hardBreak"}, {"type": "text", "text": "X"}, {"type": "hardBreak"}
+            ]}
+        ]),
+    );
+    workspace.update();
+    let hits = query_doc(&workspace, doc, "ấ X");
+    let hit = check_hit(&hits, doc, revision);
+    assert_eq!(hit.excerpt, "\na\u{302}\u{301}\nX\n");
+    assert_eq!(hit.match_utf16, Some(1..6));
+}
+
+// P-C12 vòng 1: vùng đầu tiên gồm cả các lượt khớp chồng nhau do FTS5 gộp.
+#[test]
+fn p_c12_returns_first_highlight_with_overlapping_matches_merged() {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let doc = workspace.create_doc(&editor, "Bản thảo");
+    for (source, expected) in [("a a a", 0..5), ("a a b a a", 0..3)] {
+        let revision = save(&editor, doc, source);
+        workspace.update();
+        let hits = query_doc(&workspace, doc, "a a");
+        let hit = check_hit(&hits, doc, revision);
+        assert_eq!(hit.excerpt, source);
+        assert_eq!(hit.match_utf16, Some(expected));
+    }
+}
+
+// P-C12 vòng 1: hai kết quả từ cùng blob vẫn đọc đúng từng đoạn.
+#[test]
+fn p_c12_reads_matching_paragraphs_from_the_same_revision() {
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let doc = workspace.create_doc(&editor, "Bản thảo");
+    let revision = save_content(
+        &editor,
+        doc,
+        json!([
+            {"type": "paragraph", "attrs": {"id": "p1"}, "content": [{"type": "text", "text": "X trước"}]},
+            {"type": "paragraph", "attrs": {"id": "p2"}, "content": [{"type": "text", "text": "sau X"}]}
+        ]),
+    );
+    workspace.update();
+
+    let mut hits = query_doc(&workspace, doc, "X");
+    hits.sort_by(|a, b| a.segment_key.cmp(&b.segment_key));
+    assert_eq!(hits.len(), 2);
+    assert!(hits.iter().all(|hit| hit.revision_id == Some(revision)));
+    assert_eq!(
+        (&*hits[0].excerpt, hits[0].match_utf16.clone()),
+        ("X trước", Some(0..1))
+    );
+    assert_eq!(
+        (&*hits[1].excerpt, hits[1].match_utf16.clone()),
+        ("sau X", Some(4..5))
+    );
 }
 
 // Nghiệm thu P-C12 ca 6: hồi quy, xanh trên mã cũ.

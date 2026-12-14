@@ -1,8 +1,13 @@
 //! Ca dùng đọc chỉ mục và đối chiếu phạm vi hiện tại của kết quả.
 
-use std::{num::NonZeroU32, ops::Range};
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    num::NonZeroU32,
+    ops::Range,
+};
 
 use rusqlite::{Connection, OptionalExtension, params};
+use serde_json::Value;
 use uuid::Uuid;
 
 use crate::common::{
@@ -11,6 +16,7 @@ use crate::common::{
 };
 use crate::foundation::{
     n1_vault::storage::{DbFile, Vault},
+    n4_versions::read_content,
     n6_framework::configuration::{CfgScopeGetReq, ModuleLevel, ScopeTarget, cfg_scope_get},
 };
 
@@ -58,7 +64,8 @@ pub struct SearchHit {
     /// Với Doc, con trỏ JSON tới đoạn trong revision, rỗng khi khớp tiêu đề.
     pub segment_key: String,
     pub excerpt: String,
-    /// Với Doc, vùng khớp đầu tiên [đầu, cuối) theo UTF-16 trong đoạn hoặc tiêu đề gốc.
+    /// Với Doc, vùng tô sáng đầu tiên do FTS5 trả, theo UTF-16 [đầu, cuối) trên
+    /// đoạn hoặc tiêu đề gốc. Giữ cả vùng FTS5 gộp từ các lượt khớp chồng nhau.
     pub match_utf16: Option<Range<usize>>,
     pub title: Option<String>,
     pub volume_title: Option<String>,
@@ -158,6 +165,7 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                  WHERE search_postings MATCH ?1 AND rowid = ?2",
             )?;
             let mut hits = Vec::new();
+            let mut revision_contents = HashMap::new();
             while let Some(row) = rows.next()? {
                 let part: String = row.get(0)?;
                 if part != DOC_PART
@@ -185,7 +193,9 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                 };
                 let key: String = row.get(6)?;
                 if hit.source_part == DOC_PART {
-                    let Some(excerpt) = resolve_doc(workspace, req.scope, &mut hit)? else {
+                    let Some((indexed_text, leading_breaks)) =
+                        resolve_doc(workspace, req.scope, &mut hit, &mut revision_contents)?
+                    else {
                         continue;
                     };
                     let Some(range) = match_range(
@@ -193,14 +203,19 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<Vec<Search
                         &pattern,
                         row.get(5)?,
                         &key,
-                        &excerpt,
+                        &indexed_text,
                         match_folded,
                     )?
                     else {
                         continue;
                     };
-                    hit.excerpt = excerpt;
-                    hit.match_utf16 = Some(range);
+                    hit.excerpt = if leading_breaks == 0 {
+                        indexed_text
+                    } else {
+                        "\n".repeat(leading_breaks) + &indexed_text
+                    };
+                    hit.match_utf16 =
+                        Some((range.start + leading_breaks)..(range.end + leading_breaks));
                 } else {
                     hit.excerpt = key;
                 }
@@ -240,7 +255,8 @@ fn resolve_doc(
     conn: &Connection,
     scope: SearchScope,
     hit: &mut SearchHit,
-) -> Result<Option<String>, AppError> {
+    revision_contents: &mut HashMap<String, Value>,
+) -> Result<Option<(String, usize)>, AppError> {
     let volume = match scope {
         SearchScope::Volume(_, id) => Some(id.to_bytes()),
         _ => None,
@@ -277,13 +293,21 @@ fn resolve_doc(
     let Some((title, volume, chapter, content_key)) = result else {
         return Ok(None);
     };
-    let excerpt = if hit.segment_key.is_empty() {
-        Some(title.clone())
+    let segment = if hit.segment_key.is_empty() {
+        Some((title.clone(), 0))
     } else {
-        read_segment(conn, &content_key, &hit.segment_key)?
+        // Chỉ dùng lại blob đã kiểm trong snapshot của lượt tìm này.
+        let content = match revision_contents.entry(content_key) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                let content = read_content(conn, entry.key())?;
+                entry.insert(content)
+            }
+        };
+        read_segment(content, &hit.segment_key)
     };
     hit.title = Some(title);
     hit.volume_title = volume;
     hit.chapter_title = chapter;
-    Ok(excerpt)
+    Ok(segment)
 }

@@ -148,7 +148,7 @@ fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {
             }
         }
     }
-    if let Some(text) = segment_text(node) {
+    if let Some((text, _)) = segment_text(node) {
         segments.push(SearchSegment {
             key: path.into(),
             text,
@@ -156,29 +156,27 @@ fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {
     }
 }
 
-/// Đọc đoạn bằng con trỏ JSON từ blob nguồn. Blob hỏng dùng lỗi của N4.
-pub(super) fn read_segment(
-    source: &Connection,
-    content_key: &str,
-    segment_key: &str,
-) -> Result<Option<String>, AppError> {
-    let content = read_content(source, content_key)?;
-    Ok(content.pointer(segment_key).and_then(segment_text))
+/// Lấy đoạn dùng cho khóa v1 và số nút xuống dòng đầu đoạn từ blob đã đọc.
+pub(super) fn read_segment(content: &Value, segment_key: &str) -> Option<(String, usize)> {
+    content.pointer(segment_key).and_then(segment_text)
 }
 
-// Cả hai đường dùng cùng cách ghép nút để khóa v1 và đoạn gốc cùng biên đoạn.
-fn segment_text(node: &Value) -> Option<String> {
+// V1 bỏ ngắt dòng đầu. Giữ số nút đó để chiếu vị trí v1 về đoạn gốc lúc đọc.
+fn segment_text(node: &Value) -> Option<(String, usize)> {
     if let Some(text) = node.get("text").and_then(Value::as_str) {
-        return Some(text.into());
+        return Some((text.into(), 0));
     }
     let children = node.get("content").and_then(Value::as_array)?;
     let mut text = String::new();
+    let mut leading_breaks = 0;
     for child in children {
         if let Some(inline) = child.get("text").and_then(Value::as_str) {
             text.push_str(inline);
         } else if !text.is_empty() {
             text.push('\n');
+        } else if child["type"] == "hardBreak" {
+            leading_breaks += 1;
         }
     }
-    (!text.is_empty()).then_some(text)
+    (!text.is_empty()).then_some((text, leading_breaks))
 }
