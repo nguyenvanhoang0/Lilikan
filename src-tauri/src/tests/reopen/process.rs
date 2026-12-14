@@ -1,42 +1,45 @@
 //! Quan sát tiến trình con từ luồng chạy ca, và dọn chúng trước khi dọn thư mục.
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     fs,
     path::{Path, PathBuf},
     process::{Child, Command, ExitStatus, Stdio},
     rc::{Rc, Weak},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use super::{
+    clock,
     job::{JOB_DATA, Job},
     wait::Reading,
 };
 
 thread_local! {
-    static CASE: RefCell<Weak<RefCell<Case>>> = const { RefCell::new(Weak::new()) };
+    static CASE: RefCell<Weak<Case>> = const { RefCell::new(Weak::new()) };
 }
 
 struct Case {
-    job: Job,
-    children: Vec<Rc<RefCell<TrackedChild>>>,
-    reported_failure: bool,
+    job: RefCell<Job>,
+    children: RefCell<Vec<Rc<RefCell<TrackedChild>>>>,
+    reported_failure: Cell<bool>,
+    page_error: PathBuf,
 }
 
 pub(super) struct TestDirectory {
     // Job phải dừng WebView2 trước khi TempDir xóa hồ sơ trình hiển thị.
-    case: Rc<RefCell<Case>>,
+    case: Rc<Case>,
     directory: tempfile::TempDir,
 }
 
 impl TestDirectory {
     pub(super) fn new(directory: tempfile::TempDir) -> Self {
-        let case = Rc::new(RefCell::new(Case {
-            job: Job::new(directory.path()),
-            children: Vec::new(),
-            reported_failure: false,
-        }));
+        let case = Rc::new(Case {
+            job: RefCell::new(Job::new(directory.path())),
+            children: RefCell::new(Vec::new()),
+            reported_failure: Cell::new(false),
+            page_error: directory.path().join("a-error"),
+        });
         CASE.with(|active| *active.borrow_mut() = Rc::downgrade(&case));
         Self { case, directory }
     }
@@ -49,9 +52,8 @@ impl TestDirectory {
 impl Drop for TestDirectory {
     fn drop(&mut self) {
         if std::thread::panicking() {
-            let case = self.case.borrow();
-            if !case.reported_failure {
-                for child in &case.children {
+            if !self.case.reported_failure.get() {
+                for child in &*self.case.children.borrow() {
                     eprintln!("reopen cleanup: {}", child.borrow().reading);
                 }
             }
@@ -62,34 +64,61 @@ impl Drop for TestDirectory {
 pub(super) fn mark_failure_reported() {
     CASE.with(|case| {
         if let Some(case) = case.borrow().upgrade() {
-            case.borrow_mut().reported_failure = true;
+            case.reported_failure.set(true);
         }
     });
 }
 
 pub(super) struct Process(Rc<RefCell<TrackedChild>>);
 
-struct TrackedChild {
-    child: Child,
-    started: Instant,
+pub(super) struct TrackedChild {
+    pub(super) child: Child,
+    pub(super) started: Duration,
     prepared_mark: PathBuf,
     ready_mark: PathBuf,
     allows_successful_exit: bool,
-    reading: Reading,
+    pub(super) reading: Reading,
 }
 
 impl Process {
     pub(super) fn spawn(command: &mut Command, data: &Path, mode: &str, role: &str) -> Self {
         let case = CASE.with(|active| active.borrow().upgrade()).unwrap();
+        command.env(JOB_DATA, data);
+        let tracked = TrackedChild::spawn(command, data, mode, role);
+        let pid = tracked.child.id();
+        let process = Self(Rc::new(RefCell::new(tracked)));
+        case.children.borrow_mut().push(Rc::clone(&process.0));
+        if let Err(error) = case.job.borrow_mut().enroll(pid, || case.child_readings()) {
+            case.reported_failure.set(true);
+            panic!("job-enrolled-{pid}: {error}");
+        }
+        process
+    }
+
+    pub(super) fn started(&self) -> Duration {
+        self.0.borrow().started
+    }
+
+    pub(super) fn allow_successful_exit(&self) {
+        self.0.borrow_mut().allows_successful_exit = true;
+    }
+
+    pub(super) fn try_wait(&self) -> Option<ExitStatus> {
+        self.0.borrow_mut().observe()
+    }
+}
+
+impl TrackedChild {
+    pub(super) fn spawn(command: &mut Command, data: &Path, mode: &str, role: &str) -> Self {
         let stderr = data.join(format!("{role}-stderr"));
         command
             .env(JOB_DATA, data)
             .stdout(Stdio::null())
             .stderr(fs::File::create(&stderr).unwrap());
-        let started = Instant::now();
+        let started = clock::now();
         let child = command.spawn().unwrap();
-        let pid = child.id();
         let (prepared_mark, ready_mark) = match role {
+            "job" => (data.join("job-ready"), data.join("job-ready")),
             "receiver" => (
                 data.join("receiver-mutex-held"),
                 data.join("receiver-registered"),
@@ -108,7 +137,7 @@ impl Process {
                 data.join(format!("{role}-ready")),
             ),
         };
-        let process = Self(Rc::new(RefCell::new(TrackedChild {
+        Self {
             child,
             started,
             prepared_mark,
@@ -117,41 +146,39 @@ impl Process {
             reading: Reading {
                 role: role.to_ascii_uppercase(),
                 elapsed: Duration::ZERO,
+                started_at: started,
                 prepared: None,
+                prepared_seen: None,
                 ready: None,
                 ready_signal: None,
-                prepares: matches!(role, "a" | "receiver" | "foreign"),
+                ready_signal_seen: None,
+                prepares: matches!(role, "a" | "receiver" | "foreign" | "job"),
                 exit: None,
                 stderr: Some(stderr),
             },
-        })));
-        let mut case = case.borrow_mut();
-        case.children.push(Rc::clone(&process.0));
-        case.job.enroll(pid);
-        process
-    }
-
-    pub(super) fn started(&self) -> Instant {
-        self.0.borrow().started
-    }
-
-    pub(super) fn allow_successful_exit(&self) {
-        self.0.borrow_mut().allows_successful_exit = true;
-    }
-
-    pub(super) fn try_wait(&self) -> Option<ExitStatus> {
-        self.0.borrow_mut().observe()
-    }
-}
-
-impl TrackedChild {
-    fn observe(&mut self) -> Option<ExitStatus> {
-        let age = self.started.elapsed();
-        if self.reading.prepared.is_none() && self.prepared_mark.is_file() {
-            self.reading.prepared = Some(age);
         }
-        if self.reading.ready_signal.is_none() && self.ready_mark.is_file() {
-            self.reading.ready_signal = Some(age);
+    }
+
+    pub(super) fn snapshot(&mut self) -> Reading {
+        self.observe();
+        self.reading.clone()
+    }
+
+    fn observe(&mut self) -> Option<ExitStatus> {
+        let prepared = clock::read(&self.prepared_mark);
+        let ready_signal = clock::read(&self.ready_mark);
+        let age = clock::now().saturating_sub(self.started);
+        if self.reading.prepared.is_none()
+            && let Some(at) = prepared
+        {
+            self.reading.prepared = Some(at.saturating_sub(self.started));
+            self.reading.prepared_seen = Some(age);
+        }
+        if self.reading.ready_signal.is_none()
+            && let Some(at) = ready_signal
+        {
+            self.reading.ready_signal = Some(at.saturating_sub(self.started));
+            self.reading.ready_signal_seen = Some(age);
         }
         // Trang có thể báo trước prepared. Mốc ready của fixture cần đủ cả hai.
         self.reading.ready = self
@@ -178,10 +205,28 @@ impl Drop for Process {
         if tracked.observe().is_none() {
             let _ = tracked.child.kill();
             if let Ok(status) = tracked.child.wait() {
-                tracked.reading.exit = Some((tracked.started.elapsed(), status.code(), true));
+                tracked.reading.exit = Some((
+                    clock::now().saturating_sub(tracked.started),
+                    status.code(),
+                    true,
+                ));
             }
         }
     }
+}
+
+impl Case {
+    fn child_readings(&self) -> Vec<Reading> {
+        self.children
+            .borrow()
+            .iter()
+            .map(|child| child.borrow_mut().snapshot())
+            .collect()
+    }
+}
+
+pub(super) fn page_error() -> Option<String> {
+    CASE.with(|case| fs::read_to_string(&case.borrow().upgrade()?.page_error).ok())
 }
 
 pub(super) fn readings() -> Vec<Reading> {
@@ -189,14 +234,8 @@ pub(super) fn readings() -> Vec<Reading> {
         let Some(case) = case.borrow().upgrade() else {
             return Vec::new();
         };
-        let case = case.borrow();
-        case.children
-            .iter()
-            .map(|child| {
-                let mut child = child.borrow_mut();
-                child.observe();
-                child.reading.clone()
-            })
-            .collect()
+        let mut readings = case.child_readings();
+        readings.push(case.job.borrow_mut().snapshot());
+        readings
     })
 }

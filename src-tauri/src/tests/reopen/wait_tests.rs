@@ -2,7 +2,7 @@
 
 use std::{cell::Cell, time::Duration};
 
-use super::{Failure, Reading, TICK, wait};
+use super::{Failure, Reading, Signal, TICK, wait};
 
 fn ms(value: u64) -> Duration {
     Duration::from_millis(value)
@@ -13,9 +13,12 @@ fn reading(role: &str, now: u64, prepared_at: u64) -> Reading {
     Reading {
         role: role.into(),
         elapsed: ms(now),
+        started_at: Duration::ZERO,
         prepared,
+        prepared_seen: prepared.map(|_| ms(now)),
         ready: prepared.map(|at| at + ms(1)).filter(|at| *at <= ms(now)),
         ready_signal: prepared.map(|at| at + ms(1)).filter(|at| *at <= ms(now)),
+        ready_signal_seen: prepared.map(|_| ms(now)),
         prepares: role == "A",
         exit: None,
         stderr: None,
@@ -29,9 +32,16 @@ fn simulate(
 ) -> (Result<(), Failure>, u64) {
     let clock = Cell::new(0);
     let result = wait(
+        Duration::ZERO,
         || ms(clock.get()),
         |delay| clock.set(poll_times(clock.get(), delay)),
-        || clock.get() >= signal,
+        || {
+            if clock.get() >= signal {
+                Signal::Written(ms(signal))
+            } else {
+                Signal::Pending
+            }
+        },
         || inspect(clock.get()),
     );
     (result, clock.get())
@@ -94,8 +104,13 @@ fn prepared_on_a_late_poll_cannot_pass_the_deadline() {
     );
     let failure = result.unwrap_err();
     assert_eq!(failure.category, "cham_khoi_dong");
-    assert_eq!(failure.elapsed, ms(15_100));
-    assert_eq!(failure.readings[0].prepared, Some(ms(15_100)));
+    assert_eq!(failure.elapsed, ms(15_000));
+    assert_eq!(failure.readings[0].prepared, None);
+    assert!(
+        failure
+            .to_string()
+            .contains("late signal written at 15100 ms, observed at 15100 ms")
+    );
     assert_eq!(now, 15_100);
 }
 
@@ -170,4 +185,152 @@ fn waiting_for_ready_after_prepared_is_a_missing_signal() {
     let failure = result.unwrap_err();
     assert_eq!(failure.category, "khong_tin_hieu");
     assert!(failure.to_string().contains("last stage prepared"));
+}
+
+// P-B37 B1: lượt thăm dò kế tiếp lỡ hạn, tín hiệu đã ghi trước hạn.
+#[test]
+fn on_time_write_survives_a_poll_after_the_deadline() {
+    let (result, now) = simulate(
+        14_900,
+        |now, delay| {
+            if now == 14_890 {
+                15_010
+            } else {
+                tick(now, delay)
+            }
+        },
+        |now| vec![reading("A", now, 14_900)],
+    );
+    assert_eq!(now, 15_010);
+    result.unwrap();
+}
+
+// P-B37 B1: snapshot đúng hạn tách khỏi mốc ghi muộn.
+#[test]
+fn normal_poll_keeps_cutoff_snapshot_and_late_marker() {
+    let clock = Cell::new(0);
+    let elapsed = || ms(clock.get());
+    let pause = |delay| clock.set(tick(clock.get(), delay));
+    let written = || (clock.get() >= 15_100).then(|| ms(15_100));
+    let mut failure = wait(
+        Duration::ZERO,
+        elapsed,
+        pause,
+        || written().map_or(Signal::Pending, Signal::Written),
+        || vec![reading("A", clock.get(), 15_100)],
+    )
+    .unwrap_err();
+    assert_eq!(clock.get(), 15_000);
+    failure.observe_late(elapsed, pause, written);
+    let now = clock.get();
+    assert_eq!(failure.elapsed, ms(15_000));
+    assert_eq!(now, 15_100);
+    assert!(
+        failure
+            .to_string()
+            .contains("late signal written at 15100 ms")
+    );
+    assert_eq!(failure.readings[0].prepared, None);
+}
+
+// P-B37 B2: B thoát trong lúc kiểm điều kiện, sau ảnh chụp đầu.
+#[test]
+fn unexpected_exit_during_the_signal_check_wins_over_success() {
+    let clock = Cell::new(0);
+    let observed_exit = Cell::new(false);
+    let result = wait(
+        Duration::ZERO,
+        || ms(clock.get()),
+        |delay| clock.set(tick(clock.get(), delay)),
+        || {
+            if clock.get() == 500 {
+                observed_exit.set(true);
+            }
+            observed_exit.get()
+        },
+        || {
+            let mut b = reading("B", clock.get(), u64::MAX);
+            b.exit = observed_exit.get().then_some((ms(500), Some(3), false));
+            vec![reading("A", clock.get(), 300), b]
+        },
+    );
+    let failure = result.unwrap_err();
+    assert_eq!(failure.category, "thoat_som");
+    assert_eq!(failure.elapsed, ms(500));
+    assert_eq!(failure.readings[0].exit, None);
+    assert_eq!(failure.readings[1].exit, Some((ms(500), Some(3), false)));
+}
+
+// P-B37 B1: hạn là cận trên loại trừ, kể cả khi đã bỏ lỡ một lượt.
+#[test]
+fn writes_on_either_side_of_the_exact_cutoff() {
+    for at in [14_999, 15_000, 15_001] {
+        let (result, _) = simulate(
+            at,
+            |now, delay| {
+                if now == 14_990 {
+                    15_010
+                } else {
+                    tick(now, delay)
+                }
+            },
+            |now| vec![reading("A", now, at)],
+        );
+        if at < 15_000 {
+            result.unwrap();
+        } else {
+            let error = result.unwrap_err();
+            assert_eq!(error.category, "cham_khoi_dong");
+            assert_eq!(error.elapsed, ms(15_000));
+            assert_eq!(error.readings[0].prepared, None);
+        }
+    }
+}
+
+// P-B37 B2: cùng lịch thăm dò, thoát mã 0 đã dự kiến vẫn đạt.
+#[test]
+fn expected_exit_during_the_signal_check_stays_successful() {
+    let clock = Cell::new(0);
+    let observed_exit = Cell::new(false);
+    let result = wait(
+        Duration::ZERO,
+        || ms(clock.get()),
+        |delay| clock.set(tick(clock.get(), delay)),
+        || {
+            observed_exit.set(clock.get() == 500);
+            observed_exit.get()
+        },
+        || {
+            let mut b = reading("B", clock.get(), u64::MAX);
+            b.exit = observed_exit.get().then_some((ms(500), Some(0), true));
+            vec![reading("A", clock.get(), 300), b]
+        },
+    );
+    result.unwrap();
+    assert_eq!(clock.get(), 500);
+}
+
+// Quyết định TL: lỗi trang dừng trước hạn và giữ ảnh chụp khi A còn sống.
+#[test]
+fn page_error_is_a_separate_immediate_failure() {
+    let clock = Cell::new(0);
+    let failure = wait(
+        Duration::ZERO,
+        || ms(clock.get()),
+        |delay| clock.set(tick(clock.get(), delay)),
+        || {
+            if clock.get() >= 800 {
+                Signal::PageError("original page error".into())
+            } else {
+                Signal::Pending
+            }
+        },
+        || vec![reading("A", clock.get(), u64::MAX)],
+    )
+    .unwrap_err();
+    assert_eq!(failure.elapsed, ms(800));
+    assert_eq!(failure.category, "a-error");
+    assert_eq!(failure.readings[0].exit, None);
+    assert!(failure.to_string().contains("original page error"));
+    assert!(failure.to_string().contains("A alive, last stage spawned"));
 }

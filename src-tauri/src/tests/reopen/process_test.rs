@@ -8,7 +8,11 @@ use std::{
     time::Duration,
 };
 
-use super::fixture::{self, launch, test_directory, wait_for};
+use super::{
+    clock,
+    fixture::{self, expect_secondary_exit, launch, started, test_directory, wait_for},
+    job::Job,
+};
 
 pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
     match mode {
@@ -37,6 +41,20 @@ pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
             loop {
                 thread::park();
             }
+        }
+        "page-error" => {
+            fs::write(data.join("a-error"), "original page error").unwrap();
+            loop {
+                thread::park();
+            }
+        }
+        "job-exit-enroll" => {
+            clock::publish(&data.join("job-ready"));
+            let mut request = String::new();
+            std::io::stdin().read_line(&mut request).unwrap();
+            assert_eq!(request.trim(), "42");
+            eprintln!("supervisor stderr sample");
+            std::process::exit(3);
         }
         "exit-101" | "exit-3" => {
             for line in 1..=25 {
@@ -139,10 +157,8 @@ fn b37_early_secondary_exit_identifies_b_and_drops_a() {
                 .and_then(|text| text.parse().ok());
             primary.is_some()
         });
-        let _b = launch(directory, "exit-3", "b");
-        wait_for("B's missing marker", || {
-            directory.join("b-signal").is_file()
-        });
+        let b = launch(directory, "exit-3", "b");
+        expect_secondary_exit(&b, directory, "b");
     }));
     let failure = result.unwrap_err();
     let message = failure.downcast_ref::<String>().unwrap();
@@ -150,4 +166,74 @@ fn b37_early_secondary_exit_identifies_b_and_drops_a() {
         assert!(message.contains(evidence), "{evidence}: {message}");
     }
     assert!(!process_exists(primary.unwrap()));
+}
+
+// P-B37 B3: cùng đường chờ khi chủ Job thoát trước tín hiệu dựng hoặc nhận thành viên.
+#[test]
+fn b37_job_owner_exit_has_the_shared_diagnostics() {
+    let before_ready = tempfile::tempdir().unwrap();
+    let failure = std::panic::catch_unwind(|| {
+        Job::with_command(
+            before_ready.path(),
+            fixture::desktop_command(before_ready.path(), "exit-3", "job"),
+        );
+    })
+    .unwrap_err();
+    let message = failure.downcast_ref::<String>().unwrap();
+    for item in [
+        "job-ready",
+        "thoat_som",
+        "JOB exited(3)",
+        "last stage spawned",
+        "elapsed=",
+        "stderr line 06",
+        "stderr line 25",
+    ] {
+        assert!(message.contains(item), "{item}: {message}");
+    }
+    assert_eq!(
+        message
+            .lines()
+            .filter(|line| line.starts_with("stderr line "))
+            .count(),
+        20
+    );
+
+    let before_enroll = tempfile::tempdir().unwrap();
+    let failure = std::panic::catch_unwind(|| {
+        let mut job = Job::with_command(
+            before_enroll.path(),
+            fixture::desktop_command(before_enroll.path(), "job-exit-enroll", "job"),
+        );
+        if let Err(error) = job.enroll(42, Vec::new) {
+            panic!("job-enrolled-42: {error}");
+        }
+    })
+    .unwrap_err();
+    let message = failure.downcast_ref::<String>().unwrap();
+    for item in [
+        "thoat_som",
+        "JOB exited(3)",
+        "last stage ready",
+        "supervisor stderr sample",
+    ] {
+        assert!(message.contains(item), "{item}: {message}");
+    }
+}
+
+// Quyết định TL: giữ lỗi WebView gốc và trạng thái A còn sống, chưa prepared.
+#[test]
+fn b37_page_error_stops_startup_with_the_live_process_snapshot() {
+    let failure = std::panic::catch_unwind(|| {
+        started("page-error");
+    })
+    .unwrap_err();
+    let message = failure.downcast_ref::<String>().unwrap();
+    for item in [
+        "a-error after",
+        "original page error",
+        "A alive, last stage spawned",
+    ] {
+        assert!(message.contains(item), "{item}: {message}");
+    }
 }

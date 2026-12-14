@@ -18,10 +18,11 @@ use tauri::{
 use uuid::Uuid;
 
 use super::{
+    clock,
     job::await_enrollment,
-    process::{TestDirectory, mark_failure_reported, readings},
+    process::{TestDirectory, mark_failure_reported, page_error, readings},
     replacement_fixture,
-    wait::{LIMIT, TICK, wait},
+    wait::{LIMIT, Signal, TICK, wait},
 };
 
 pub(super) use super::process::Process;
@@ -65,7 +66,7 @@ fn b17_desktop_child() {
     if mode == "foreign-holder" {
         let holder = crate::tests::Harness::with_picker(&directory, Some(directory.join("vault")));
         assert_eq!(holder.open_vault()["status"], "opened");
-        fs::write(directory.join("foreign-locked"), []).unwrap();
+        clock::publish(&directory.join("foreign-locked"));
         // Tiến trình trợ giúp giữ kho nhưng không tạo ứng dụng Tauri thật.
         loop {
             thread::park();
@@ -112,7 +113,7 @@ fn b17_desktop_child() {
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
                 let name: String = serde_json::from_str(event.payload()).unwrap();
-                fs::write(markers.join(format!("{role}-{name}")), []).unwrap();
+                clock::publish(&markers.join(format!("{role}-{name}")));
             });
             let startup = mode.starts_with("startup-");
             let replacement = replacement_fixture::is_case(&mode);
@@ -273,7 +274,7 @@ fn b17_desktop_child() {
                                     prepare.close().unwrap();
                                 }
                             }
-                            fs::write(prepared.join("prepared"), []).unwrap();
+                            clock::publish(&prepared.join("prepared"));
                         })
                         .unwrap();
                     loop {
@@ -414,12 +415,18 @@ pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
     Process::spawn(&mut desktop_command(data, mode, role), data, mode, role)
 }
 
-pub(super) fn wait_for(message: &str, ready: impl FnMut() -> bool) {
-    wait_since(Instant::now(), message, ready);
-}
-
-fn wait_since(start: Instant, message: &str, ready: impl FnMut() -> bool) {
-    if let Err(error) = wait(|| start.elapsed(), thread::sleep, ready, readings) {
+pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {
+    let start = clock::now();
+    if let Err(error) = wait(
+        start,
+        clock::now,
+        thread::sleep,
+        || {
+            let signal = ready().into();
+            page_error().map_or(signal, Signal::PageError)
+        },
+        readings,
+    ) {
         mark_failure_reported();
         panic!("{message}: {error}");
     }
@@ -438,18 +445,27 @@ pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
 pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Process) {
     let (desktop, dir) = test_directory();
     let primary = launch(dir.path(), mode, "a");
-    wait_since(primary.started(), "A completed setup", || {
-        if let Ok(error) = fs::read_to_string(dir.path().join("a-error")) {
-            let processes = readings()
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join("\n");
-            mark_failure_reported();
-            panic!("test WebView error: {error}\n{processes}");
-        }
-        dir.path().join("prepared").is_file()
-    });
+    let marker = dir.path().join("prepared");
+    let start = primary.started();
+    let written = || clock::read(&marker).map(|mark| mark.saturating_sub(start));
+    if let Err(mut error) = wait(
+        start,
+        clock::now,
+        thread::sleep,
+        || {
+            let signal = written().map_or(Signal::Pending, Signal::Written);
+            page_error().map_or(signal, Signal::PageError)
+        },
+        readings,
+    ) {
+        error.observe_late(
+            || clock::now().saturating_sub(start),
+            thread::sleep,
+            written,
+        );
+        mark_failure_reported();
+        panic!("A completed setup: {error}");
+    }
     (desktop, dir, primary)
 }
 
@@ -471,9 +487,9 @@ pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
 
 pub(super) fn expect_secondary_exit(process: &Process, data: &Path, role: &str) {
     wait_for("secondary exits before starting its own WebView", || {
-        assert!(!data.join(format!("{role}-ready")).is_file());
         process.try_wait().is_some()
     });
+    assert!(!data.join(format!("{role}-ready")).is_file());
     assert!(process.try_wait().unwrap().success());
 }
 

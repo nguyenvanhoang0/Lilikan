@@ -11,7 +11,7 @@ use std::{
 
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::fixture::wait_for;
+use super::{clock, fixture::wait_for};
 use crate::window_recovery::{self, ActivationControl, ReplacementControl};
 
 pub(super) fn is_case(mode: &str) -> bool {
@@ -107,7 +107,7 @@ pub(super) fn serve(app: &AppHandle, data: PathBuf) {
     let app = app.clone();
     thread::spawn(move || {
         await_mark(&data, "a-ready");
-        mark(&data, "prepared");
+        clock::publish(&data.join("prepared"));
         loop {
             let request = data.join("replacement-request");
             if let Ok(action) = fs::read_to_string(&request) {

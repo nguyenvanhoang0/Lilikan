@@ -3,24 +3,29 @@
 use std::{
     io::Write,
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Command, Stdio},
     thread,
-    time::Instant,
+    time::Duration,
 };
 
-use super::wait::{LIMIT, TICK};
+use super::{
+    clock,
+    process::TrackedChild,
+    wait::{Failure, LIMIT, Reading, Signal, TICK, wait},
+};
 
 pub(super) const JOB_DATA: &str = "LILIKAN_REOPEN_JOB_DATA";
 
 pub(super) struct Job {
     data: PathBuf,
-    owner: Child,
+    owner: TrackedChild,
 }
 
 impl Job {
     pub(super) fn new(data: &Path) -> Self {
         // Bộ thử Rust cấm unsafe. Tiến trình giữ Job chỉ nhận PID của chính fixture qua stdin.
-        let owner = Command::new("powershell.exe")
+        let mut command = Command::new("powershell.exe");
+        command
             .args([
                 "-NoProfile",
                 "-NonInteractive",
@@ -29,53 +34,82 @@ impl Job {
             ])
             .env(JOB_DATA, data)
             .env("LILIKAN_REOPEN_JOB_LIMIT", LIMIT.as_millis().to_string())
-            .env("LILIKAN_REOPEN_JOB_POLL", TICK.as_millis().to_string())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::null())
-            .spawn()
-            .unwrap();
+            .env("LILIKAN_REOPEN_JOB_POLL", TICK.as_millis().to_string());
+        Self::with_command(data, command)
+    }
+
+    pub(super) fn with_command(data: &Path, mut command: Command) -> Self {
+        let owner = TrackedChild::spawn(command.stdin(Stdio::piped()), data, "", "job");
         let mut job = Self {
             data: data.to_owned(),
             owner,
         };
-        job.await_marker("job-ready");
+        if let Err(error) = job.await_marker(job.owner.started, "job-ready", Vec::new) {
+            panic!("job-ready: {error}");
+        }
         job
     }
 
-    pub(super) fn enroll(&mut self, pid: u32) {
-        writeln!(self.owner.stdin.as_mut().unwrap(), "{pid}").unwrap();
-        self.await_marker(&format!("job-enrolled-{pid}"));
+    pub(super) fn enroll(
+        &mut self,
+        pid: u32,
+        inspect_children: impl FnMut() -> Vec<Reading>,
+    ) -> Result<(), Failure> {
+        let start = clock::now();
+        // Nếu pipe đã đóng, vòng chờ thu mã thoát và stderr của chủ Job.
+        let stdin = self.owner.child.stdin.as_mut().unwrap();
+        let _ = writeln!(stdin, "{pid}");
+        self.await_marker(start, &format!("job-enrolled-{pid}"), inspect_children)
     }
 
-    fn await_marker(&mut self, name: &str) {
+    pub(super) fn snapshot(&mut self) -> Reading {
+        self.owner.snapshot()
+    }
+
+    fn await_marker(
+        &mut self,
+        start: Duration,
+        name: &str,
+        mut inspect_children: impl FnMut() -> Vec<Reading>,
+    ) -> Result<(), Failure> {
         let marker = self.data.join(name);
-        let start = Instant::now();
-        while !marker.is_file() {
-            if let Some(status) = self.owner.try_wait().unwrap() {
-                panic!("job owner exited {status} before {name}");
-            }
-            assert!(start.elapsed() < LIMIT, "job owner did not write {name}");
-            thread::sleep(TICK);
-        }
+        wait(
+            start,
+            clock::now,
+            thread::sleep,
+            || {
+                clock::read(&marker).map_or(Signal::Pending, |at| {
+                    Signal::Written(at.saturating_sub(start))
+                })
+            },
+            || {
+                let mut readings = inspect_children();
+                for reading in &mut readings {
+                    reading.prepares = false;
+                }
+                readings.push(self.snapshot());
+                readings
+            },
+        )
     }
 }
 
 impl Drop for Job {
     fn drop(&mut self) {
         // EOF kích hoạt dọn Job. Nếu chủ Job treo, hệ điều hành dọn khi handle đóng.
-        drop(self.owner.stdin.take());
-        let start = Instant::now();
+        drop(self.owner.child.stdin.take());
+        let start = clock::now();
         loop {
-            if let Ok(Some(status)) = self.owner.try_wait() {
+            if let Ok(Some(status)) = self.owner.child.try_wait() {
                 assert!(
                     status.success() || thread::panicking(),
                     "job cleanup failed: {status}"
                 );
                 return;
             }
-            if start.elapsed() >= LIMIT {
-                let _ = self.owner.kill();
-                let _ = self.owner.wait();
+            if clock::now().saturating_sub(start) >= LIMIT {
+                let _ = self.owner.child.kill();
+                let _ = self.owner.child.wait();
                 assert!(thread::panicking(), "job cleanup exceeded its deadline");
                 return;
             }
@@ -87,10 +121,10 @@ impl Drop for Job {
 pub(super) fn await_enrollment() {
     if let Some(data) = std::env::var_os(JOB_DATA) {
         let marker = PathBuf::from(data).join(format!("job-enrolled-{}", std::process::id()));
-        let start = Instant::now();
+        let start = clock::now();
         while !marker.is_file() {
             assert!(
-                start.elapsed() < LIMIT,
+                clock::now().saturating_sub(start) < LIMIT,
                 "the job owner did not enroll this process"
             );
             thread::sleep(TICK);
