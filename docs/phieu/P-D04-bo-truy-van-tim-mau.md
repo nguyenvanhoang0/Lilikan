@@ -1,6 +1,6 @@
 # P-D04 · Bộ truy vấn tìm mẫu có đáp án độc lập
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Claude
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Claude
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md); **Mở khóa** P-C15
 
 ## Mục lục đọc
@@ -53,7 +53,7 @@ Không migration.
 
 - [x] Bộ kiểm Python chạy trong CI, tính đáp án không đọc `ket_qua_mong_doi` trước khi so
 - [x] Mọi nhóm ca của P-C12 có truy vấn; có ca âm
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
