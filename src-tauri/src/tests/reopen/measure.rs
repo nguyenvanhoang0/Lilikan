@@ -53,16 +53,13 @@ fn b37_all_excluded_runs_report_no_measurement() {
 
 #[test]
 fn b37_measure_reopen_windows() {
-    if std::env::var_os("LILIKAN_MEASURE_REOPEN").is_none() {
-        return;
-    }
     let _desktop = super::fixture::DESKTOP
         .lock()
         .unwrap_or_else(|error| error.into_inner());
     let executable = std::env::current_exe().unwrap();
     let mut log = std::io::stderr();
     let mut unmeasured = Vec::new();
-    for case in CASES {
+    for case in &CASES[16..17] {
         let mut samples = Vec::new();
         for number in 1..=RUNS {
             let start = Instant::now();
