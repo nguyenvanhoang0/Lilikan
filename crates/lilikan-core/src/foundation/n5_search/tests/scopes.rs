@@ -22,13 +22,13 @@ use super::{
 const MOVED_TEXT: &str = "vệt chuyển";
 const SHARED_TITLE: &str = "dấu chung";
 
-struct StoryContext {
+pub(super) struct StoryContext {
     story: StoryId,
-    context: ContextId,
+    pub(super) context: ContextId,
 }
 
 impl StoryContext {
-    fn new(workspace: &Workspace) -> Self {
+    pub(super) fn new(workspace: &Workspace) -> Self {
         let vault = workspace.vault();
         let story = lib_story_create(vault, LibStoryCreateReq { op_id: OpId::new() }, NOW)
             .unwrap()
@@ -45,7 +45,7 @@ impl StoryContext {
         Self { story, context }
     }
 
-    fn doc(&self, editor: &Editor, title: &str) -> DocTarget {
+    pub(super) fn doc(&self, editor: &Editor, title: &str) -> DocTarget {
         let doc_id = editor
             .ed_doc_create(EdDocCreateReq {
                 op_id: OpId::new(),
@@ -60,6 +60,41 @@ impl StoryContext {
             context_id: self.context,
             doc_id,
         }
+    }
+
+    pub(super) fn move_doc_to(&self, workspace: &Workspace, doc: DocTarget, to: &Self) {
+        // TL #213: dùng SQL cho bước dời vì v0 chưa phát sự kiện dời giữa hai Truyện.
+        workspace
+            .vault()
+            .write(DbFile::Workspace, |tx| {
+                let keys = params![
+                    doc.doc_id.to_bytes(),
+                    self.context.to_bytes(),
+                    to.context.to_bytes()
+                ];
+                assert_eq!(
+                    tx.execute(
+                        "INSERT INTO doc_version_tips
+                 SELECT ?3, doc_id, version_id, revision_id FROM doc_version_tips
+                 WHERE doc_id = ?1 AND context_id = ?2",
+                        keys,
+                    )?,
+                    1
+                );
+                assert_eq!(tx.execute(
+                "UPDATE doc_heads SET context_id = ?3 WHERE doc_id = ?1 AND context_id = ?2", keys,
+            )?, 1);
+                tx.execute(
+                    "DELETE FROM doc_version_tips WHERE doc_id = ?1 AND context_id = ?2",
+                    params![doc.doc_id.to_bytes(), self.context.to_bytes()],
+                )?;
+                tx.execute(
+                    "UPDATE objects SET owner_scope_id = ?2 WHERE object_id = ?1",
+                    params![doc.doc_id.to_bytes(), to.story.to_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
     }
 
     fn query(&self, workspace: &Workspace, query: &str, limit: NonZeroU32) -> Vec<SearchHit> {
@@ -124,38 +159,7 @@ impl MovedDoc {
     }
 
     fn move_head(&self) {
-        // TL #213: dùng SQL cho bước dời vì v0 chưa phát sự kiện dời giữa hai Truyện.
-        self.workspace
-            .vault()
-            .write(DbFile::Workspace, |tx| {
-                let keys = params![
-                    self.doc.doc_id.to_bytes(),
-                    self.from.context.to_bytes(),
-                    self.to.context.to_bytes()
-                ];
-                assert_eq!(
-                    tx.execute(
-                        "INSERT INTO doc_version_tips
-                 SELECT ?3, doc_id, version_id, revision_id FROM doc_version_tips
-                 WHERE doc_id = ?1 AND context_id = ?2",
-                        keys,
-                    )?,
-                    1
-                );
-                assert_eq!(tx.execute(
-                "UPDATE doc_heads SET context_id = ?3 WHERE doc_id = ?1 AND context_id = ?2", keys,
-            )?, 1);
-                tx.execute(
-                    "DELETE FROM doc_version_tips WHERE doc_id = ?1 AND context_id = ?2",
-                    params![self.doc.doc_id.to_bytes(), self.from.context.to_bytes()],
-                )?;
-                tx.execute(
-                    "UPDATE objects SET owner_scope_id = ?2 WHERE object_id = ?1",
-                    params![self.doc.doc_id.to_bytes(), self.to.story.to_bytes()],
-                )?;
-                Ok(())
-            })
-            .unwrap();
+        self.from.move_doc_to(&self.workspace, self.doc, &self.to);
     }
 
     fn check_lagging_index(&self) {

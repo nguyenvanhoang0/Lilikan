@@ -52,14 +52,14 @@ Không migration; chỉ đọc.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (ca, mã `trang_thai`) — đã lập ca, chờ TL chốt mã.
-- [ ] `resolve_search_target`, ca khớp và đã đổi
-- [ ] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
+- [x] Kế hoạch (ca, mã `trang_thai`)
+- [x] `resolve_search_target`, ca khớp và đã đổi
+- [x] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
+- [x] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
