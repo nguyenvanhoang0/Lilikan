@@ -46,12 +46,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) | Chụp bộ tệp và hợp đồng bộ tệp | A | Đợt 2 (2a) | M | Cơ chế | Cơ chế (N1) | P-T01, P-T02 |
 | [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) | Sao lưu cuối phiên, tạo bù đầu phiên | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N4, N7) | P-A15, P-A21, P-A23, P-A22 |
 | [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) | Dựng lại SQLite trống và thư mục kho | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1, N8) | P-A15, P-D03, P-A21, P-A23 |
-| [P-A18](P-A18-nhap-goi-co-xem-truoc.md) | Nhập gói có xem trước, nhập lặp không nhân đôi | A | Đợt 2 (2c) | L | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A21, P-A22, P-A23 |
+| [P-A18](P-A18-nhap-goi-co-xem-truoc.md) | Nhập gói: kiểm và xem trước, chưa ghi | A | Đợt 2 (2c) | M | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17 |
 | [P-A19](P-A19-xuat-chuong-markdown.md) | Xuất Chương ra Markdown | A | Đợt 2 (2c, làm sớm vì không phụ thuộc phiếu nào) | S | Thường | — | P-T01, P-T03 |
 | [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) | Hệ tệp giả lập lỗi cho bộ thử lõi Rust | A | S2 | M | Cơ chế | Cơ chế (N1, N4) | P-T02 |
 | [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) | Mốc `commit_seq` bền của Workspace | A | Đợt 2 (2b) | M | Cơ chế | Cơ chế (N1) | P-A21 |
 | [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md) | Ánh xạ lỗi tệp và thử lại khóa chia sẻ của bộ tệp | A | Đợt 2 (2b) | S | Cơ chế | Cơ chế (N1) | P-A21 |
 | [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) | Giữ siêu dữ liệu phiên bản ảnh trong bộ tệp v2 | A | Đợt 2 (2b) | S | Thẳng | — | P-A15 |
+| [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) | Nhập gói: vùng tạm, hòa giải trùng và ghi dữ liệu có biên nhận | A | Đợt 2 (2c) | M | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A18 |
+| [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md) | Nhập gói: thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace | A | Đợt 2 (2c) | S | Cơ chế | Cơ chế (N1, N9) | P-A25, P-A21, P-A22, P-A23 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -75,7 +77,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B21](P-B21-man-su-co-theo-a19.md) | Màn sự cố theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16, P-B17 |
 | [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
-| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-A16, P-A17, P-A18, P-A19, P-C13 |
+| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
 | [P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) | Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm | B | 4 | S | Thẳng | — | — |
 | [P-B31](P-B31-phong-chu-viet-dau-chong.md) | Chữ Việt có dấu chồng hiện đúng trong vùng viết: đóng gói phông Source Serif 4 | B | 4 | S | Thường | UI/UX | — |
 | [P-B32](P-B32-on-dinh-ca-3-and-5-lan-hai.md) | Ca "P-B19 3 and 5" ổn định trên CI Linux và Windows: có bằng chứng trước, sửa sau | B | 4 | S | Thường | — | P-B30 |
