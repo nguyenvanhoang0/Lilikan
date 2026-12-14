@@ -54,6 +54,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) | Giữ siêu dữ liệu phiên bản ảnh trong bộ tệp v2 | A | Đợt 2 (2b) | S | Thẳng | — | P-A15 |
 | [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) | Nhập gói: vùng tạm, hòa giải trùng và ghi dữ liệu có biên nhận | A | Đợt 2 (2c) | M | Cơ chế | Cơ chế (N1, N9) | P-A15, P-A17, P-A18 |
 | [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md) | Nhập gói: thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace | A | Đợt 2 (2c) | S | Cơ chế | Cơ chế (N1, N9) | P-A25, P-A21, P-A22, P-A23 |
+| [P-A27](P-A27-don-dep-lan-a-dot-2.md) | Dọn dẹp làn A đợt 2: điểm ngắt tệp tạm, nền ca đường dài, tách tệp thử quá dài | A | Đợt 2 (dọn dẹp) | S | Thẳng | — | P-A14, P-A21, P-A24 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
