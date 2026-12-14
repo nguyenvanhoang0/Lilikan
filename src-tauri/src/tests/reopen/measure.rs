@@ -3,7 +3,7 @@
 use std::{io::Write, process::Command, time::Instant};
 
 const RUNS: usize = 30;
-const CI_CASES: &[usize] = &[0, 2, 4, 7, 11, 15];
+const CI_CASES: &[usize] = &[1, 5, 8, 10, 14, 17, 19];
 const CASES: &[&str] = &[
     "tests::reopen::b17_second_launch_does_not_start_a_recorder",
     "tests::reopen::b17_reopens_the_minimized_maximized_window",
