@@ -1,6 +1,6 @@
 # P-D04 · Bộ truy vấn tìm mẫu có đáp án độc lập
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Claude
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md); **Mở khóa** P-C15
 
 ## Mục lục đọc
@@ -32,7 +32,7 @@ Bộ dữ liệu mẫu cho tìm kiếm: một kho giả nhỏ (văn bản, ID Do
 
 ## Hợp đồng
 
-Không đổi hợp đồng. Tệp mẫu là dữ liệu kiểm; thứ tự kết quả của mẫu theo quy tắc xếp hạng đã ghi ở P-C12 (khớp có dấu trước, rồi vị trí).
+Tệp mẫu và bộ kiểm Python xếp hạng khớp dấu trước và giữ thứ tự theo vị trí kho trong mỗi hạng. Bộ thử đối chiếu với N5 kiểm thứ tự các hạng trước, rồi so tập kèm số lần xuất hiện của `(Doc, đoạn, offset UTF-16)` trong từng hạng. N5 xếp kết quả theo P-C12.
 
 ## Dữ liệu
 
@@ -45,14 +45,14 @@ Không migration.
 
 ## Tiến độ
 
-- [ ] Kho mẫu và truy vấn mẫu
-- [ ] Bộ kiểm tính độc lập; đưa vào CI
-- [ ] Ghi Bàn giao (tên truy vấn mà P-C12 và P-C15 dùng)
+- [x] Kho mẫu và truy vấn mẫu
+- [x] Bộ kiểm tính độc lập; đưa vào CI
+- [x] Ghi Bàn giao (tên truy vấn mà P-C12 và P-C15 dùng)
 
 ## Nghiệm thu
 
-- [ ] Bộ kiểm Python chạy trong CI, tính đáp án không đọc `ket_qua_mong_doi` trước khi so
-- [ ] Mọi nhóm ca của P-C12 có truy vấn; có ca âm
+- [x] Bộ kiểm Python chạy trong CI, tính đáp án không đọc `ket_qua_mong_doi` trước khi so
+- [x] Mọi nhóm ca của P-C12 có truy vấn; có ca âm
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -61,4 +61,12 @@ Mã Rust của tìm; mở đúng bản hoặc đoạn (P-C15); đo hiệu năng.
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 6/6 mục bước + 4/4 mục phiếu.
+- **Đọc thêm** Phạm vi sửa, Hợp đồng, Nghiệm thu, Không làm, Bàn giao (P-D04) để giữ phạm vi. Đặc tả 17 §6.2, bất biến phạm vi và Đã chốt (P-C12), `resolve_doc` và bộ thử ca 10 để đối chiếu revision. Hai mục biên `unicode_mau.json` cho đầu vào. Quy tắc tài liệu, commit và duyệt trong `docs/AGENTS.md`, `AGENTS.md` và `duyet-pr.md` §§1–7 để tự duyệt.
+- **B1** Revision công bố phải khớp tip bản chính đã lưu. Trước lưu chỉ khớp bản cũ (`TM-46`–`TM-47`). Trong lúc trễ loại cả hai bản (`TM-39`–`TM-40`), vẫn giữ Doc có tip khớp (`TM-45`). Khi bắt kịp chỉ khớp bản mới (`TM-48`–`TM-49`).
+- **B2** Thiếu token trả rỗng trước khi dò đoạn (`TM-43`–`TM-44`). Dấu đi cùng chữ vẫn giữ offset gốc (`TM-10`–`TM-11`).
+- **Hồi quy** `python3 docs/phat-trien/hop-dong/kiem_tim_mau.py` thoát 1 trên mã cũ: `TM-39` trả offset 18, `TM-48` trả rỗng, `TM-43`–`TM-44` báo `query has no words`. Sau sửa đạt 52 truy vấn, 43 kết quả, 15 truy vấn rỗng.
+- **Góp ý khác** Loại Doc có ngữ cảnh chỉ mục cũ ở mọi phạm vi (`TM-50`–`TM-52`). Bỏ `TM-38` và nhân đôi nhãn ca 9 của `TM-37` làm bộ kiểm thoát 1 vì thiếu ID riêng. Chẩn đoán dùng tiếng Anh.
+- **Dùng chung** P-C12 tra nhóm `ca_c12`. P-C15 dùng `TM-10`, `TM-11`, `TM-14`, `TM-15`, `TM-17` cho Unicode, `TM-31`, `TM-33` cho Doc đã dời, `TM-34`, `TM-36` cho bản chính. Mẫu giữ thứ tự vị trí kho trong từng hạng. Đối chiếu N5 theo thứ tự hạng và số lần xuất hiện của từng `(Doc, đoạn, offset UTF-16)`.
+- **Kiểm tại máy** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (724 đạt, 3 bỏ qua), các bộ kiểm Python và `pnpm run check`, `lint`, `format:check` đều đạt. Kiểu TypeScript sinh khớp nguồn.
+- **Còn mở** Duyệt vòng 2.

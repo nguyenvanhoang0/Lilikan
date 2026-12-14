@@ -1,0 +1,11 @@
+# Lilikan · Hợp đồng giao tiếp và bộ mẫu
+
+- **Tạo lúc** 2026-12-14 09:41 (UTC+07:00)
+- **Ảnh hưởng đến** [P-C12](../../phieu/P-C12-tim-co-dau-khong-dau-dung-unicode.md#bảng-ca) và [P-C15](../../phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) dùng chung bộ truy vấn tìm mẫu thay cho đáp án tự đặt; [CI](../../../.github/workflows/kiem.yml) chạy thêm `kiem_tim_mau.py`.
+- **Bản sửa của** Không có.
+
+Thư mục này giữ hợp đồng giao tiếp v0 (`lenh_nen_v0.toml`, `loi.toml`, kiểm bằng `kiem_hop_dong.py`), hợp đồng đọc (`doc/`, `json/`, `gia/`) và các bộ mẫu dùng chung (`mau-bo-tep/` với `kiem_bo_tep.py`, `mau-tim/` với `kiem_tim_mau.py`).
+
+## Bộ truy vấn tìm mẫu (P-D04)
+
+`mau-tim/kho_mau.json` là kho giả 3 Truyện, 12 Doc, phủ các ca Unicode, ranh giới đoạn, dời Doc, bản chính, IME và chỉ mục trễ. `doan` là nội dung của revision đã công bố ban đầu. `ban_cho_chi_muc` là nội dung của tip mới đã lưu và đang chờ chỉ mục. Chỉ dò các đoạn có revision và ngữ cảnh đã lập chỉ mục khớp với bản chính đã lưu. `mau-tim/truy_van_mau.json` có 52 truy vấn `TM-01`…`TM-52`, mỗi truy vấn ghi nhóm `ca_c12`, phạm vi `kho`, `truyen` hoặc `doc`, và đáp án dạng danh sách `{doc_id, doan, offset_utf16}`. Phạm vi `kho` gom các Truyện của bộ mẫu. Trạng thái mặc định là `hien_hanh`. `truoc_doi` đưa Doc đã dời về Truyện cũ, `truoc_luu` giữ tip cũ và `sau_lap_chi_muc` công bố revision mới đã lưu. `kiem_tim_mau.py` tính kết quả bằng thư viện chuẩn và [bo_dau.py](../sqlite/bo_dau.py) phiên bản 1 trên bản truy vấn đã bỏ đáp án, rồi mới so. Truy vấn có dấu so khóa NFC gập hoa thường, truy vấn không dấu so khóa bỏ dấu. Từ được tách như `unicode61`, cụm phải nằm trong một đoạn và truy vấn thiếu token trả danh sách rỗng. Mỗi đoạn cho một kết quả với offset UTF-16 của lượt khớp đầu trên đoạn gốc. Mẫu và bộ kiểm Python xếp hạng khớp dấu trước rồi giữ thứ tự theo vị trí kho trong mỗi hạng. Khi đối chiếu với N5, kiểm thứ tự các hạng rồi so tập kèm số lần xuất hiện của `(Doc, đoạn, offset UTF-16)` trong từng hạng. N5 xếp kết quả theo P-C12. Bộ kiểm chặn truy vấn trúng tiêu đề để bộ thử nạp cả tiêu đề vẫn dùng được đáp án. Khi thêm truy vấn, tính tay đáp án rồi dùng `python3 kiem_tim_mau.py` để đối chiếu.
