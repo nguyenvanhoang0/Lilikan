@@ -110,7 +110,6 @@ impl TrackedChild {
     pub(super) fn spawn(command: &mut Command, data: &Path, mode: &str, role: &str) -> Self {
         let stderr = data.join(format!("{role}-stderr"));
         command
-            .env(JOB_DATA, data)
             .stdout(Stdio::null())
             .stderr(fs::File::create(&stderr).unwrap());
         let started = clock::now();

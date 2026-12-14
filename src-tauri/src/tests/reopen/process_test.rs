@@ -56,7 +56,12 @@ pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
             eprintln!("supervisor stderr sample");
             std::process::exit(3);
         }
-        "exit-101" | "exit-3" => {
+        "exit-101" | "exit-3" | "secondary-exit-3" => {
+            if mode != "exit-3" {
+                wait_for("the parent releases the exit probe", || {
+                    data.join("release-exit").is_file()
+                });
+            }
             for line in 1..=25 {
                 eprintln!("stderr line {line:02}");
             }
@@ -117,6 +122,7 @@ fn b37_early_exit_preserves_the_last_twenty_stderr_lines() {
     let (_desktop, data) = test_directory();
     let directory = data.path();
     let _a = launch(directory, "exit-101", "a");
+    fs::write(directory.join("release-exit"), []).unwrap();
     let failure = std::panic::catch_unwind(|| {
         wait_for("A's prepared marker", || {
             directory.join("prepared").is_file()
@@ -157,7 +163,8 @@ fn b37_early_secondary_exit_identifies_b_and_drops_a() {
                 .and_then(|text| text.parse().ok());
             primary.is_some()
         });
-        let b = launch(directory, "exit-3", "b");
+        let b = launch(directory, "secondary-exit-3", "b");
+        fs::write(directory.join("release-exit"), []).unwrap();
         expect_secondary_exit(&b, directory, "b");
     }));
     let failure = result.unwrap_err();
