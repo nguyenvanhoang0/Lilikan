@@ -1,6 +1,6 @@
 # P-A17 · Dựng lại SQLite trống và thư mục kho
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
 
 ## Mục lục đọc
@@ -89,18 +89,18 @@ Không migration; dùng migration có sẵn để dựng SQLite trống rồi n�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2)
-- [ ] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
-- [ ] Chỉ chỗ mới và id_mismatch (ca 8, 9)
-- [ ] Dựng lại thư mục kho (ca 10, 11)
-- [ ] Lỗi hệ tệp, khóa, gửi lại (ca 12, 13, 4)
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế, [đã xác nhận kèm điều kiện](https://github.com/nguyenvanhoang0/Lilikan/pull/195#issuecomment-7664829282))
+- [x] Dựng SQLite từ gói ở vùng tạm, xác thực, đăng ký (ca 1–7, 14)
+- [x] Chỉ chỗ mới và id_mismatch (ca 8, 9)
+- [x] Dựng lại thư mục kho (ca 10, 11)
+- [x] Lỗi hệ tệp, khóa, gửi lại (ca 12, 13, 4)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
-- [ ] Ca 14 so đủ bộ khóa và dữ liệu của 42 dòng mặc định nguồn, kiểm bản ghi N6 có tham chiếu sai không để lại kho. Ca kề ảnh thay phiên bản dùng gói do bộ chụp sau P-A24 tạo, mở lại từ đĩa và đối chiếu hai hash, MIME và giờ tạo. Kiểm lại gói D03 v2 cũ và các ca lỗi thiếu giờ hoặc MIME
-- [ ] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
+- [x] 14 ca có bộ thử; ca 1 dùng hàm nạp M2 của P-M13 và so với đáp án của P-D03, gồm hồ sơ Hạnh, không dùng mã Rust tự tạo đáp án
+- [x] Ca 14 so đủ bộ khóa và dữ liệu của 42 dòng mặc định nguồn, kiểm bản ghi N6 có tham chiếu sai không để lại kho. Ca kề ảnh thay phiên bản dùng gói do bộ chụp sau P-A24 tạo, mở lại từ đĩa và đối chiếu hai hash, MIME và giờ tạo. Kiểm lại gói D03 v2 cũ và các ca lỗi thiếu giờ hoặc MIME
+- [x] Vòng SQLite → bộ tệp (P-A15) → SQLite trống (phiếu này) giữ nội dung, ID, revision, mốc, quan hệ, ảnh
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -109,4 +109,12 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 5/5 mục bước tiếp tục và 7/7 mục phiếu. Đã đối chiếu quyết định TL trên PR #195, #196 và #197. Đọc thêm đường công bố P-A16 để giữ thứ tự thao tác tệp.
+- Đã xong · Dựng và nối dùng cùng bố cục Toàn Thư viện. A17 đọc kiểm gói ở vùng tạm, công bố thế hệ và chỉ dấu, rồi đổi tên cả cây ra đích. Workspace nguồn giữ nguyên. Vùng tạm bỏ dở chỉ được dọn khi hồ sơ khớp kho, đích và dấu sở hữu. Nối lại kiểm đúng ID, giữ đầu Doc và đánh dấu N5 cùng giao dịch. Đã rebase theo `main` tại `bedb438`.
+- Kiểm · Ca dựng → đóng → dời → nối đỏ trên bản cũ ở `No published full library backup`, xanh sau sửa. Kho sai ID và vùng chưa công bố trả đúng mã, giữ đích và con trỏ, với cả hai nguồn A16/A17. Bộ thử P-A16 32/32 trước và sau, P-A15 31/31. Rust fmt, Clippy lõi, bộ lõi và D03, bộ kiểm SQLite, hợp đồng, gói mẫu và pnpm đạt. Máy cục bộ thiếu GLib cho Rust toàn workspace. Xem CI trên PR #195.
+- Còn mở · P-B24 nối sổ P-B11 qua `RestoreRegistry` và lặp ca 3–4 với sổ thật.
+- Tiêu hao · 9 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Không có. TL đã chốt ngoại lệ tách phần công bố P-A16.

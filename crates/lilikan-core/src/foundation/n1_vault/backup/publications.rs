@@ -12,16 +12,16 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::common::error::AppError;
+use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::{
     package::{
-        BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo,
+        BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo, VerifiedPackage,
         verify_backup_package,
     },
     storage::{DbFile, Vault},
 };
 
-use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus};
+use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus, support};
 
 const PUBLICATION: &str = "publication.json";
 const MANIFEST: &str = "manifest.json";
@@ -84,12 +84,58 @@ impl Verified {
     }
 }
 
-pub(super) fn write_metadata(
+/// Công bố một thế hệ sau khi bên gọi đã kiểm gói và chép các tệp đi kèm.
+/// Điểm kiểm hủy của P-A16 vẫn nằm giữa flush và đổi tên.
+pub(super) fn publish_generation(
     io: StagingIo<'_>,
     stage: &Path,
+    root: &Path,
     info: &Publication,
+    before_rename: impl FnOnce() -> Result<(), AppError>,
+) -> Result<PathBuf, AppError> {
+    write_json(io, &stage.join(PUBLICATION), info)?;
+    sync_tree(io, stage)?;
+    before_rename()?;
+    let path = root.join(info.generation.name());
+    io.rename("backup.rename_generation", stage, &path)?;
+    Ok(path)
+}
+
+/// Đặt gói đã đọc kiểm vào cây thư mục mới của A17, trước khi đổi tên cả cây ra đích.
+/// Cây riêng của lượt dựng chưa có thế hệ. Chỉ dấu nằm trong cây, độ phủ do P-A16 quản lý.
+pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
+    vault: &Vault,
+    destination: &Path,
+    stage: &Path,
+    job_id: Uuid,
+    package: &VerifiedPackage,
+    clock: &dyn Clock,
 ) -> Result<(), AppError> {
-    write_json(io, &stage.join(PUBLICATION), info)
+    let io = StagingIo(Some(clock));
+    let base = support::destination(io, destination)?;
+    let source = support::source(vault, PackageScope::Library)?;
+    if package.manifest.vault_id != Some(source.vault_id) || package.manifest.scope != source.scope
+    {
+        return Err(AppError::new("io.unreadable").with_detail("Invalid rebuilt library identity"));
+    }
+    let root = support::root(io, &base, source)?;
+    let generation = Generation {
+        number: 1,
+        id: job_id,
+    };
+    let info = Publication {
+        generation,
+        policy: BackupPolicy::FullLibrary,
+        published_utc_ms: vault.utc_now_ms()?,
+        manifest_hash: read_hash(io, &stage.join(BACKUP_PACKAGE).join(MANIFEST))?,
+        shared_deps_stamp: None,
+        journal_hash: None,
+    };
+    io.run(|| fs::create_dir_all(&root))?;
+    publish_generation(io, stage, &root, &info, || Ok(()))?;
+    sync_directory(io, &root)?;
+    update_pointer(&root, io, generation)?;
+    sync_tree(io, &base)
 }
 
 pub(super) fn hash_file(path: &Path) -> io::Result<String> {
@@ -168,6 +214,63 @@ pub(super) fn read_generations(
     cleanup: bool,
 ) -> Result<Inventory, AppError> {
     scan(root, source, codecs, io, Scan::Recover { cleanup })
+}
+
+pub(super) fn latest_full_library(
+    root: &Path,
+    source: Source,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+) -> Result<Option<Verified>, AppError> {
+    let inventory = read_generations(root, source, codecs, io, false)?;
+    Ok(inventory
+        .verified
+        .into_iter()
+        .rfind(|item| item.manifest.history_level == "full"))
+}
+
+pub(super) fn foreign_library_manifest(
+    base: &Path,
+    expected_id: Uuid,
+    codecs: &CodecRegistry<'_>,
+    io: StagingIo<'_>,
+) -> Result<Option<PackageManifest>, AppError> {
+    for (vault_id, vault_folder) in uuid_directories(&base.join("backup"), io)? {
+        if vault_id == expected_id {
+            continue;
+        }
+        for (scope_id, root) in uuid_directories(&vault_folder.join("library"), io)? {
+            let source = Source {
+                vault_id,
+                scope_id,
+                scope: PackageScope::Library,
+            };
+            if let Some(generation) = latest_full_library(&root, source, codecs, io)? {
+                return Ok(Some(generation.manifest));
+            }
+        }
+    }
+    Ok(None)
+}
+
+fn uuid_directories(path: &Path, io: StagingIo<'_>) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
+    if !managed_metadata(io, path)?.is_some_and(|metadata| metadata.is_dir()) {
+        return Ok(Vec::new());
+    }
+    io.run(|| {
+        let mut directories = Vec::new();
+        for entry in fs::read_dir(path)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(id) = name.to_str().and_then(|name| Uuid::parse_str(name).ok()) else {
+                continue;
+            };
+            if name == id.to_string().as_str() && entry.file_type()?.is_dir() {
+                directories.push((id, entry.path()));
+            }
+        }
+        Ok(directories)
+    })
 }
 
 // Đọc cùng chỉ dấu đã quan sát và chỉ nhận hàng độ phủ khớp gói đã xác thực.
