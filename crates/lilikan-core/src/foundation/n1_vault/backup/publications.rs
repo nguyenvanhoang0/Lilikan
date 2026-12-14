@@ -12,16 +12,16 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::common::error::AppError;
+use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::{
     package::{
-        BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo,
+        BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo, VerifiedPackage,
         verify_backup_package,
     },
     storage::{DbFile, Vault},
 };
 
-use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus};
+use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus, support};
 
 const PUBLICATION: &str = "publication.json";
 const MANIFEST: &str = "manifest.json";
@@ -84,12 +84,58 @@ impl Verified {
     }
 }
 
-pub(super) fn write_metadata(
+/// Công bố một thế hệ sau khi bên gọi đã kiểm gói và chép các tệp đi kèm.
+/// Điểm kiểm hủy của P-A16 vẫn nằm giữa flush và đổi tên.
+pub(super) fn publish_generation(
     io: StagingIo<'_>,
     stage: &Path,
+    root: &Path,
     info: &Publication,
+    before_rename: impl FnOnce() -> Result<(), AppError>,
+) -> Result<PathBuf, AppError> {
+    write_json(io, &stage.join(PUBLICATION), info)?;
+    sync_tree(io, stage)?;
+    before_rename()?;
+    let path = root.join(info.generation.name());
+    io.rename("backup.rename_generation", stage, &path)?;
+    Ok(path)
+}
+
+/// Đặt gói đã đọc kiểm vào cây thư mục mới của A17, trước khi đổi tên cả cây ra đích.
+/// Cây riêng của lượt dựng chưa có thế hệ. Chỉ dấu nằm trong cây, độ phủ do P-A16 quản lý.
+pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
+    vault: &Vault,
+    destination: &Path,
+    stage: &Path,
+    job_id: Uuid,
+    package: &VerifiedPackage,
+    clock: &dyn Clock,
 ) -> Result<(), AppError> {
-    write_json(io, &stage.join(PUBLICATION), info)
+    let io = StagingIo(Some(clock));
+    let base = support::destination(io, destination)?;
+    let source = support::source(vault, PackageScope::Library)?;
+    if package.manifest.vault_id != Some(source.vault_id) || package.manifest.scope != source.scope
+    {
+        return Err(AppError::new("io.unreadable").with_detail("Invalid rebuilt library identity"));
+    }
+    let root = support::root(io, &base, source)?;
+    let generation = Generation {
+        number: 1,
+        id: job_id,
+    };
+    let info = Publication {
+        generation,
+        policy: BackupPolicy::FullLibrary,
+        published_utc_ms: vault.utc_now_ms()?,
+        manifest_hash: read_hash(io, &stage.join(BACKUP_PACKAGE).join(MANIFEST))?,
+        shared_deps_stamp: None,
+        journal_hash: None,
+    };
+    io.run(|| fs::create_dir_all(&root))?;
+    publish_generation(io, stage, &root, &info, || Ok(()))?;
+    sync_directory(io, &root)?;
+    update_pointer(&root, io, generation)?;
+    sync_tree(io, &base)
 }
 
 pub(super) fn hash_file(path: &Path) -> io::Result<String> {

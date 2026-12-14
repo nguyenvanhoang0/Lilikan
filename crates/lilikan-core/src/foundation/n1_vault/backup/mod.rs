@@ -16,6 +16,7 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
+pub(super) use publications::publish_rebuilt_library;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 

@@ -1,6 +1,6 @@
 # P-A17 · Dựng lại SQLite trống và thư mục kho
 
-- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** dang_lam · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md) (bộ đọc gói), [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) (gói mẫu và đáp án độc lập), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-A18, P-C13, P-B22 (nút Chỉ chỗ mới), P-B24
 
 ## Mục lục đọc
@@ -109,12 +109,12 @@ Lệnh Tauri (P-B24); nhập vào kho đang có và xem trước (P-A18); sao l�
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục bước + 7/7 mục phiếu và quyết định gỡ Dừng vá vòng 2. Đọc thêm đường công bố P-A16 để xác định điểm gọi cho B6.
-- Đã xong · Rebase theo `main` tại `1d13261`. B5 tạo vùng dựng riêng trên mỗi ổ. Dọn dưới khóa chỉ khi có hồ sơ của đúng kho và đích trong Workspace cùng dấu sở hữu trong thư mục. Vùng dỡ bỏ tách khỏi cây đã công bố.
-- Kiểm · `cargo test --locked -p lilikan-core foundation::n1_vault::rebuild::tests --lib` trên mã cũ tái hiện mất `keep.txt` và B6 trả `io.unreadable` sau khi dời kết quả A17. Ca B5 đạt sau sửa, gồm ngắt tiến trình với hai đích và giữ vùng tạm không có hồ sơ. Fmt, Clippy lõi, bộ thử lõi, D03, SQLite, hợp đồng và `check_*.py` đạt với bản B5. Ca tái hiện B6 lưu để chạy khi có quyết định.
-- Còn mở · B6 cần công bố kết quả A17 theo bố cục Toàn Thư viện của P-A16. B24 nối sổ P-B11 qua `RestoreRegistry` và lặp ca 3–4 với sổ thật.
-- Tiêu hao · 8 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
+- Đã đọc 5/5 mục bước tiếp tục và 7/7 mục phiếu. Đã đối chiếu quyết định TL trên PR #195, #196 và #197. Đọc thêm đường công bố P-A16 để giữ thứ tự thao tác tệp.
+- Đã xong · Dựng và nối dùng cùng bố cục Toàn Thư viện. A17 đọc kiểm gói ở vùng tạm, công bố thế hệ và chỉ dấu, rồi đổi tên cả cây ra đích. Workspace nguồn giữ nguyên. Vùng tạm bỏ dở chỉ được dọn khi hồ sơ khớp kho, đích và dấu sở hữu. Nối lại kiểm đúng ID, giữ đầu Doc và đánh dấu N5 cùng giao dịch. Đã rebase theo `main` tại `bedb438`.
+- Kiểm · Ca dựng → đóng → dời → nối đỏ trên bản cũ ở `No published full library backup`, xanh sau sửa. Kho sai ID và vùng chưa công bố trả đúng mã, giữ đích và con trỏ, với cả hai nguồn A16/A17. Bộ thử P-A16 32/32 trước và sau, P-A15 31/31. Rust fmt, Clippy lõi, bộ lõi và D03, bộ kiểm SQLite, hợp đồng, gói mẫu và pnpm đạt. Máy cục bộ thiếu GLib cho Rust toàn workspace. Xem CI trên PR #195.
+- Còn mở · P-B24 nối sổ P-B11 qua `RestoreRegistry` và lặp ca 3–4 với sổ thật.
+- Tiêu hao · 9 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- P-A16 hiện gộp công bố với chụp lại và ghi độ phủ vào Workspace nguồn trong `Backup::run`. Xin chốt phạm vi tách đoạn ghi metadata, flush và đổi tên thành hàm nội bộ cho cả A16 và A17.
+- Không có. TL đã chốt ngoại lệ tách phần công bố P-A16.

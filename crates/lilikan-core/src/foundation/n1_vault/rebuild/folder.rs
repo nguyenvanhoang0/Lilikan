@@ -10,11 +10,11 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::super::{
-    backup::Backup,
+    backup::{Backup, publish_rebuilt_library},
     file_errors::with_file_retry,
     package::{
-        CaptureRequest, CodecRegistry, HistoryPolicy, PackageManifest, PackageScope,
-        capture_package, open_package,
+        BACKUP_PACKAGE, CaptureRequest, CodecRegistry, HistoryPolicy, PackageManifest,
+        PackageScope, capture_package, open_package,
     },
     storage::{DbFile, Vault},
 };
@@ -128,7 +128,10 @@ pub(super) fn rebuild_folder(
     let parent = destination.parent().ok_or_else(invalid_destination)?;
     let mut staging = Staging::create(vault, parent, &destination, clock)?;
     let output = staging.destination.path.join("output");
+    let generation = staging.destination.path.join("generation");
+    let package = generation.join(BACKUP_PACKAGE);
     with_file_retry(clock, || fs::create_dir(&output))?;
+    with_file_retry(clock, || fs::create_dir_all(&package))?;
     let captured = capture_package(
         vault,
         &CaptureRequest {
@@ -142,12 +145,20 @@ pub(super) fn rebuild_folder(
         codecs,
         || false,
     )?;
-    copy_package(&captured, &output, clock)?;
-    let verified = open_package(&output, codecs)?;
+    copy_package(&captured, &package, clock)?;
+    let verified = open_package(&package, codecs)?;
     if verified.manifest != captured.manifest {
         return Err(AppError::new("io.unreadable").with_detail("Staged package manifest changed"));
     }
     with_file_retry(clock, || staging.snapshot.remove())?;
+    publish_rebuilt_library(
+        vault,
+        &output,
+        &generation,
+        request.job_id,
+        &verified,
+        clock,
+    )?;
 
     // Windows không thay thế thư mục đích có sẵn. remove_dir chỉ xóa
     // thư mục rỗng, kể cả nếu có ghi xen vào sau lần kiểm trên.

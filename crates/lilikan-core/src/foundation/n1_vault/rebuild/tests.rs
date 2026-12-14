@@ -84,6 +84,24 @@ fn publish_library(vault: &Vault, destination: &Path) -> BackupGeneration {
         .unwrap()
 }
 
+fn rebuilt_generation(vault: &Vault, req: &RebuildFolderRequest<'_>, vault_id: Uuid) -> PathBuf {
+    req.destination
+        .join("backup")
+        .join(vault_id.to_string())
+        .join("library")
+        .join(library_scope(vault).to_string())
+        .join(format!("1-{}", req.job_id))
+}
+
+fn publish_for_relink(vault: &Vault, destination: &Path, rebuild: bool) -> PathBuf {
+    if !rebuild {
+        return publish_library(vault, destination).directory;
+    }
+    let req = request(destination);
+    let manifest = vault_rebuild_folder(vault, &req, &CodecRegistry::default()).unwrap();
+    rebuilt_generation(vault, &req, manifest.vault_id.unwrap())
+}
+
 fn library_scope(vault: &Vault) -> Uuid {
     vault
         .read(DbFile::Workspace, |conn| {
@@ -272,6 +290,7 @@ fn relinks_a_moved_folder_and_schedules_the_index() {
 fn rejects_a_different_vault_id_without_changes() {
     let fixture = Fixture::new();
     let original = fixture.folder("old");
+    let archived = fixture.folder("archived");
     let other = fixture.folder("other");
     let (vault, _) =
         vault_open(workspace_request(&fixture.0, "workspace", Some(&original))).unwrap();
@@ -279,20 +298,22 @@ fn rejects_a_different_vault_id_without_changes() {
     vault.register_event_consumer("search", 1).unwrap();
     let before = cursor(&vault);
     let codecs = CodecRegistry::default();
-    let package = publish_library(&foreign, &other).package_directory();
-    let manifest = package.join("manifest.json");
-    let bytes = fs::read(&manifest).unwrap();
+    for (destination, rebuild) in [(&archived, false), (&other, true)] {
+        let generation = publish_for_relink(&foreign, destination, rebuild);
+        let manifest = generation.join("package").join("manifest.json");
+        let bytes = fs::read(&manifest).unwrap();
 
-    assert_eq!(
-        vault_folder_relink(&vault, &other, &codecs)
-            .unwrap_err()
-            .code,
-        "vault.id_mismatch"
-    );
-    assert_eq!(cursor(&vault), before);
-    let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
-    assert_eq!(status.vault_folder.as_deref(), original.to_str());
-    assert_eq!(fs::read(manifest).unwrap(), bytes);
+        assert_eq!(
+            vault_folder_relink(&vault, destination, &codecs)
+                .unwrap_err()
+                .code,
+            "vault.id_mismatch"
+        );
+        assert_eq!(cursor(&vault), before);
+        let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
+        assert_eq!(status.vault_folder.as_deref(), original.to_str());
+        assert_eq!(fs::read(manifest).unwrap(), bytes);
+    }
 }
 
 #[test]
@@ -300,25 +321,26 @@ fn rejects_a_folder_with_only_an_unpublished_generation() {
     let fixture = Fixture::new();
     let original = fixture.folder("old");
     let destination = fixture.folder("new");
+    let rebuilt = fixture.folder("rebuilt");
     let (vault, _) =
         vault_open(workspace_request(&fixture.0, "workspace", Some(&original))).unwrap();
     vault.register_event_consumer("search", 1).unwrap();
     let before = cursor(&vault);
-    let published = publish_library(&vault, &destination);
-    let unpublished = published
-        .directory
-        .with_file_name(format!(".tmp-{}", published.id));
-    fs::rename(published.directory, &unpublished).unwrap();
-    assert_eq!(
-        vault_folder_relink(&vault, &destination, &CodecRegistry::default())
-            .unwrap_err()
-            .code,
-        "io.unreadable"
-    );
-    assert_eq!(cursor(&vault), before);
-    let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
-    assert_eq!(status.vault_folder.as_deref(), original.to_str());
-    assert!(unpublished.join("package").join("manifest.json").is_file());
+    for (directory, rebuild) in [(&destination, false), (&rebuilt, true)] {
+        let published = publish_for_relink(&vault, directory, rebuild);
+        let unpublished = published.with_file_name(format!(".tmp-{}", Uuid::new_v4()));
+        fs::rename(published, &unpublished).unwrap();
+        assert_eq!(
+            vault_folder_relink(&vault, directory, &CodecRegistry::default())
+                .unwrap_err()
+                .code,
+            "io.unreadable"
+        );
+        assert_eq!(cursor(&vault), before);
+        let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
+        assert_eq!(status.vault_folder.as_deref(), original.to_str());
+        assert!(unpublished.join("package").join("manifest.json").is_file());
+    }
 }
 
 // Nghiệm thu P-A17, ca 10: mở lại bằng bộ đọc và đối chiếu các byte ảnh gốc.
@@ -332,11 +354,31 @@ fn rebuilds_a_complete_folder_from_workspace() {
     let (id, head) = add_draft(&vault);
     let expected = add_images(&vault);
     let codecs = CodecRegistry::default();
+    let workspace_marks = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                db.query_row(
+            "SELECT commit_seq, (SELECT count(*) FROM backup_publications) FROM workspace_marks",
+            [],
+            |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)),
+        ).map_err(Into::into)
+            })
+            .unwrap()
+    };
+    let marks = workspace_marks();
 
-    let manifest = vault_rebuild_folder(&vault, &request(&destination), &codecs).unwrap();
-    let verified = open_package(&destination, &codecs).unwrap();
+    let req = request(&destination);
+    let manifest = vault_rebuild_folder(&vault, &req, &codecs).unwrap();
+    let generation = rebuilt_generation(&vault, &req, opened.vault_id.unwrap());
+    let package = generation.join("package");
+    let verified = open_package(&package, &codecs).unwrap();
     assert_eq!(manifest, verified.manifest);
     assert_eq!(manifest.vault_id, opened.vault_id);
+    let current: serde_json::Value =
+        serde_json::from_slice(&fs::read(generation.with_file_name("current.json")).unwrap())
+            .unwrap();
+    assert_eq!(current, serde_json::json!({"number": 1, "id": req.job_id}));
+    assert_eq!(workspace_marks(), marks);
     for uuid in [id, head] {
         assert!(
             verified
@@ -351,7 +393,7 @@ fn rebuilds_a_complete_folder_from_workspace() {
             .iter()
             .find(|entry| entry.sha256 == hash)
             .unwrap();
-        assert_eq!(fs::read(destination.join(&entry.path)).unwrap(), bytes);
+        assert_eq!(fs::read(package.join(&entry.path)).unwrap(), bytes);
         assert_eq!(
             fs::read(vault.directory().join(&entry.path)).unwrap(),
             bytes
@@ -376,6 +418,46 @@ fn rebuild_keeps_an_unrelated_sibling_named_like_old_staging() {
         fs::read(unrelated.join("keep.txt")).unwrap(),
         b"draft by the author"
     );
+}
+
+#[test]
+fn relinks_a_folder_rebuilt_from_the_same_workspace_after_moving_it() {
+    let fixture = Fixture::new();
+    let old = fixture.folder("old");
+    let rebuilt = fixture.folder("rebuilt");
+    let moved = fixture.0.join("moved");
+    let (vault, opened) =
+        vault_open(workspace_request(&fixture.0, "workspace", Some(&old))).unwrap();
+    let (doc, head) = add_draft(&vault);
+    let index = SearchIndex::bind(&vault, SearchProjectors::default()).unwrap();
+    update_search_index(&index, NonZeroU32::MIN, 1).unwrap();
+    let (_, last_seq) = cursor(&vault);
+    let codecs = CodecRegistry::default();
+    let manifest = vault_rebuild_folder(&vault, &request(&rebuilt), &codecs).unwrap();
+    assert_eq!(manifest.vault_id, opened.vault_id);
+    drop((index, vault));
+    fs::rename(old, fixture.0.join("old-retained")).unwrap();
+    fs::rename(rebuilt, &moved).unwrap();
+
+    let (vault, _) = vault_open(workspace_request(&fixture.0, "workspace", None)).unwrap();
+    assert_eq!(
+        vault_folder_relink(&vault, &moved, &codecs).unwrap(),
+        opened.vault_id.unwrap()
+    );
+    assert_eq!(cursor(&vault), ("rebuild_needed".to_owned(), last_seq));
+    let status = vault_status(&vault, VaultStatusReq { path: None }).unwrap();
+    assert_eq!(status.vault_folder.as_deref(), moved.to_str());
+    let actual_head = vault
+        .read(DbFile::Workspace, |db| {
+            Ok(Uuid::from_bytes(db.query_row(
+                "SELECT working_revision_id FROM doc_heads WHERE doc_id = ?1",
+                [doc.as_bytes()],
+                |row| row.get(0),
+            )?))
+        })
+        .unwrap();
+    assert_eq!(actual_head, head);
+    assert!(fixture.0.join("old-retained").is_dir());
 }
 
 // Nghiệm thu P-A17, ca 11: đích có nội dung bị từ chối trước khi dựng vùng tạm.

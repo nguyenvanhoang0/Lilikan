@@ -40,6 +40,13 @@ fn preserves_the_empty_destination_and_source_on_file_faults() {
         ),
         (COPY_CHUNK, 2, 5, Fault::SharingViolation, "op.timeout"),
         (
+            "backup.rename_generation",
+            1,
+            1,
+            Fault::DiskFull { bytes_written: 0 },
+            "io.disk_full",
+        ),
+        (
             RENAME,
             1,
             1,
