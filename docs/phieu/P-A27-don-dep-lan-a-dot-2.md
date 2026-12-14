@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) (vị trí điểm ngắt `vault.after_tmp_write`), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (ca 6), [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) (tệp thử chụp gói), `docs/phieu/README.md`
 - **Bản sửa của** Gom các mục Nên sửa của P-A14, P-A21, P-A24 (đã gộp) mà PR của phiếu đó chưa làm; TL đã đối chiếu lại với mã trên `main` 2ce8152 ngày 14/12.
 
-- **Làn** A · **Bước** Đợt 2 (dọn dẹp) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
+- **Làn** A · **Bước** Đợt 2 (dọn dẹp) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** P-A14, P-A21, P-A24 (đều đã xong); **Mở khóa** —
 
 ## Mục lục đọc
