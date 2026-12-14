@@ -10,7 +10,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B22-man-chua-mo-kho-theo-a19.md` | Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL) | 33–41 | 392 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–73 | 1.430 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–73 | 1.437 |
 | 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.444 |
 

@@ -1,0 +1,86 @@
+# P-A28 · Nhập gói ZIP: đọc an toàn và trần tỷ lệ nén
+
+- **Tạo lúc** 2026-12-14 22:05 (UTC+07:00)
+- **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (chỉ nhận gói thư mục), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (hộp chọn tệp có thể nhận `.zip` sau phiếu này), `docs/quy-trinh/mien-ho-tro.md` MHT-13, `docs/phieu/README.md`
+- **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (quyết định TL 14/12 tối, trả lời câu hỏi ở #233).
+
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A18](P-A18-nhap-goi-co-xem-truoc.md); **Mở khóa** — (không phiếu nào chờ; P-B24 chỉ mở hộp chọn `.zip` khi phiếu này gộp)
+
+> 17 §7.2 chỉ nói gói thư mục «có thể đóng ZIP khi cần gửi hoặc chuyển máy». P-A15 tạo thư mục, chưa phiếu nào tạo ZIP, nên P-A18 chỉ nhận thư mục. Phiếu này cho kiểm và xem trước đọc được cả gói đã đóng ZIP, giữ chữ ký `vault_import_preview(&Vault, &Path, &CodecRegistry)`. Ghi ZIP khi xuất không thuộc phiếu này.
+
+## Mục lục đọc
+
+**4 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A28`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 563–608 | 667 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 623–640 | 725 |
+| 3 | `docs/phieu/P-A18-nhap-goi-co-xem-truoc.md` | Bất biến | 26–33 | 225 |
+| 4 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.373 |
+
+Ngoài bảng: Bàn giao của P-A18 sau khi gộp (chữ ký hàm xem trước, cách bộ kiểm đường dẫn và trần đọc gói thư mục, không mở lại mã); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` `[goi]`.
+
+## Mục tiêu
+
+Cho bước kiểm và xem trước của P-A18 đọc gói ZIP theo luồng, không giải nén ra đĩa, qua cùng bộ kiểm manifest, hash, đường dẫn và trần như gói thư mục, cộng trần tỷ lệ nén. Kiểm bằng: một gói ZIP và gói thư mục cùng nội dung cho hai bản xem trước giống hệt, `workspace.sqlite3` giữ nguyên byte.
+
+## Bất biến
+
+1. **Kiểm danh sách mục trước khi đọc byte nào.** Mọi tên mục qua cùng quy tắc đường dẫn của P-A18 (thoát gốc, tuyệt đối, ký tự `\` và ổ đĩa, tên thiết bị Windows), đọc từ thư mục trung tâm của ZIP. Ví dụ: mục `assets/../../x` → từ chối, chẩn đoán nêu đúng tên mục, chưa mở byte của mục nào.
+2. **Trần tính trên byte thực đọc, không tin kích thước khai báo.** Tổng byte giải nén, số mục và tỷ lệ (byte giải nén thực đọc ÷ kích thước tệp ZIP) dùng ba tham số `[goi] giai_nen_*` (8 GiB, 100.000, 20:1). Vượt trần nào thì dừng ngay ở trần đó, `io.unreadable` với `detail.reason = "limit"`, chưa dựng vùng tạm. Ví dụ: mục khai 1 KiB nhưng giải nén ra vượt trần byte → dừng khi byte thực đọc chạm trần, không đợi hết mục.
+3. **ZIP và thư mục cùng nội dung cho cùng kết quả.** Cùng bản xem trước, cùng mã lỗi cho cùng lỗi gói (hash sai, thiếu ảnh, `format_version` mới hơn, bảng mã cũ). Ví dụ: bỏ một ảnh khỏi ZIP → `io.unreadable` giống bỏ ảnh khỏi thư mục.
+4. **Chỉ nhận ZIP đọc được theo luồng.** Tên mục UTF-8 (cờ UTF-8 hoặc thuần ASCII); mục mã hóa, nhiều đĩa hoặc phương pháp nén lạ thì `io.unreadable`. ZIP64 hợp lệ vẫn qua. Ví dụ: tên mục có byte cao không đặt cờ UTF-8 → `io.unreadable`, không đoán bảng mã.
+
+## Bảng ca
+
+| # | Thao tác | Biên / sự kiện | Kết quả bắt buộc |
+|---|---|---|---|
+| 1 | Xem trước ZIP sạch, đối chứng thư mục cùng nội dung | không ngắt | Hai bản xem trước giống hệt; kho không đổi byte |
+| 2 | Mục có tên thoát gốc hoặc tên thiết bị Windows, kèm ZIP hợp lệ cùng nội dung làm đối chứng | duyệt danh sách mục | Từ chối, nêu đúng mục, chưa mở byte nào; đối chứng qua |
+| 3 | Mục khai nhỏ nhưng giải nén vượt trần byte (trần thử nhỏ) | đúng trần và vượt trần | Bằng trần qua; vượt dừng khi byte thực đọc chạm trần; chưa tạo vùng tạm |
+| 4 | Gói có tỷ lệ nén vượt 20:1 (mẫu nhỏ, tham số thử) | đúng 20:1 và vượt | Bằng trần qua; vượt dừng, `reason = "limit"` |
+| 5 | Số mục vượt trần (trần thử nhỏ) | trần và trần cộng một | Vượt dừng trước khi đọc mục nào |
+| 6 | ZIP ghi bản ghi ZIP64 (ép cờ, mẫu nhỏ) | không ngắt | Qua; bản xem trước như ca 1 |
+| 7 | Tên mục byte cao không có cờ UTF-8, kèm tên UTF-8 NFC và NFD hợp lệ làm đối chứng | duyệt danh sách mục | Tên không cờ → `io.unreadable`; NFC và NFD giữ nguyên byte tên |
+| 8 | ZIP mã hóa hoặc phương pháp nén lạ | duyệt danh sách mục | `io.unreadable` |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/import/` (thêm tệp đọc ZIP; chỗ chọn nguồn thư mục hay ZIP theo đường dẫn là điểm nối chung với P-A18, ghi lý do trong PR) và bộ thử; `package/` chỉ khi phải mở điểm đọc chung cho cả hai nguồn, ghi lý do. Thư viện đọc ZIP: lượt làm đầu được thêm vào `[workspace.dependencies]` kèm `Cargo.lock`, chọn crate đọc theo luồng và kiểm CRC, ghi lý do trong PR. Không chạm `src-tauri/`, `app/`, migration.
+
+## Hợp đồng
+
+Không đổi: lệnh `vault_import_preview` đã có; lỗi `io.unreadable`, `io.legacy_encoding`, `vault.format_newer` đã có.
+
+## Dữ liệu
+
+Không migration. Không ghi bảng nào.
+
+## Miền hỗ trợ
+
+- Trong miền: gói định dạng phiên bản 2 đóng ZIP, tên mục UTF-8 hoặc ASCII; ZIP64; tiếng Việt Unicode hợp lệ.
+- **Ngoài miền:** ZIP mã hóa, nhiều đĩa, nén lạ; tạo ZIP khi xuất (phiếu nhập xuất); các định dạng nén khác (`.7z`, `.rar`, `.tar`); gói phiên bản cũ hoặc mới (báo, không ghi); TCVN3, VNI-Windows (phát hiện và báo, MHT-13).
+- **Còn mở cho kế hoạch:** gói nhỏ nén tốt có thể vượt 20:1 mà vô hại (một lô JSON lặp nhiều). Người làm đề xuất ở kế hoạch cách đo (ví dụ chỉ xét tỷ lệ khi byte giải nén vượt một sàn), TL chốt khi duyệt kế hoạch và thêm tham số vào `tham_so_mac_dinh.toml` nếu cần. Không tự đặt số.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ, đề xuất cách đo tỷ lệ
+- [ ] Kiểm danh sách mục và đọc theo luồng (ca 1, 2, 6, 7, 8)
+- [ ] Trần byte, số mục, tỷ lệ (ca 3–5)
+- [ ] Ghi Bàn giao
+
+## Nghiệm thu
+
+- [ ] 8 ca có bộ thử, đỏ trước khi sửa
+- [ ] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước; không tạo thư mục tạm
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Không làm
+
+Ghi ZIP khi xuất; dựng vùng tạm, hòa giải, ghi dữ liệu (P-A25); thử lại, hủy, dọn (P-A26); hộp chọn tệp `.zip` và lệnh Tauri (P-B24); đổi chữ ký hàm xem trước; định dạng nén khác.
+
+## Bàn giao
+
+(Người làm điền khi xong)
