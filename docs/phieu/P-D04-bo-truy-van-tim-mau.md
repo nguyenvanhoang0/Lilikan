@@ -32,7 +32,7 @@ Bộ dữ liệu mẫu cho tìm kiếm: một kho giả nhỏ (văn bản, ID Do
 
 ## Hợp đồng
 
-Không đổi hợp đồng. Tệp mẫu là dữ liệu kiểm; thứ tự kết quả của mẫu theo quy tắc xếp hạng đã ghi ở P-C12 (khớp có dấu trước, rồi vị trí).
+Tệp mẫu và bộ kiểm Python xếp hạng khớp dấu trước và giữ thứ tự theo vị trí kho trong mỗi hạng. Bộ thử đối chiếu với N5 kiểm thứ tự các hạng trước, rồi so tập kèm số lần xuất hiện của `(Doc, đoạn, offset UTF-16)` trong từng hạng. N5 xếp kết quả theo P-C12.
 
 ## Dữ liệu
 
@@ -61,12 +61,12 @@ Mã Rust của tìm; mở đúng bản hoặc đoạn (P-C15); đo hiệu năng.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu.
-- **Đọc thêm** `bo_dau.py`, P-C12 (Bất biến, Đã chốt, Bàn giao), `search_query` ở `n5_search/query.rs` và `analyzer.rs` để mẫu khớp đúng cách tìm cụm FTS5, mỗi đoạn một kết quả; cấu trúc `bo_dau_mau.json`, `unicode_mau.json`.
-- **Đã xong** `mau-tim/kho_mau.json` (3 Truyện, 7 Chương, 12 Doc), `mau-tim/truy_van_mau.json` (42 truy vấn, 9 ca âm), `kiem_tim_mau.py` tính lại toàn bộ đáp án trên bản đã bỏ `ket_qua_mong_doi` rồi mới so, chặn thiếu nhóm ca, thiếu loại chữ, tiêu đề trúng truy vấn. CI thêm một bước ở job tài liệu. `hop-dong/README.md` chưa có nên tạo mới với đoạn mô tả.
-- **Truy vấn cho P-C12** ca 1 `TM-01`…`TM-09`; ca 2 `TM-10`…`TM-16`; ca 3 `TM-10`, `TM-11`, `TM-17`, `TM-18`; ca 4 `TM-19`…`TM-21`; ca 5 `TM-14`, `TM-22`, `TM-23`; ca 6 `TM-24`…`TM-26`; ca 7a `TM-27`…`TM-29`; ca 7b `TM-30`…`TM-33`; ca 8 `TM-34`…`TM-36`; ca 9 `TM-37`, `TM-38`; ca 10 `TM-39`, `TM-40`; phạm vi Doc `TM-41`, `TM-42`.
-- **Truy vấn cho P-C15** mở đúng đoạn và offset sau NFD, ZWJ, ngoài BMP: `TM-10`, `TM-11`, `TM-14`, `TM-15`, `TM-17`; Doc đã dời `TM-31`, `TM-33`; bản chính `TM-34`, `TM-36`.
-- **Kiểm** Đáp án gõ tay, bộ kiểm tính lại: lệch 1 (`TM-25`, tay 24, máy 23; đếm lại tay đúng 23). Đối chiếu thêm bằng FTS5 thật `unicode61 remove_diacritics 0` (nháp, ngoài repo): cùng tập, thứ tự, vị trí từ. Tám kiểu làm hỏng mẫu đều cho mã thoát 1. `kiem_tra.py`, `kiem_hop_dong.py`, `kiem_bo_tep.py`, mọi `tools/check_*.py` đạt. Không chạm Rust; `cargo clippy`, `cargo test` không chạy được ở máy phiên vì thiếu `gdk-3.0`, CI xem trên PR.
-- **Còn mở** Duyệt vòng 1.
-- **Tiêu hao** Một phiên, khoảng 9 phút. Hạn mức 5 giờ không đo được; ngữ cảnh cao nhất ước khoảng 90k.
-- **Câu hỏi cho chủ dự án** (1) Trong cùng hạng có dấu, mẫu xếp theo vị trí kho như phiếu ghi, còn `search_query` xếp theo điểm FTS: bộ thử Rust so theo tập trong từng hạng, hay đổi lõi sang xếp theo vị trí? (2) Ca 7a ở phạm vi kho và Doc chưa chốt; mẫu không có truy vấn chạm Doc này, bộ kiểm chặn.
+- Đã đọc 6/6 mục bước + 4/4 mục phiếu.
+- **Đọc thêm** Phạm vi sửa, Hợp đồng, Nghiệm thu, Không làm, Bàn giao (P-D04) để giữ phạm vi. Đặc tả 17 §6.2, bất biến phạm vi và Đã chốt (P-C12), `resolve_doc` và bộ thử ca 10 để đối chiếu revision. Hai mục biên `unicode_mau.json` cho đầu vào. Quy tắc tài liệu, commit và duyệt trong `docs/AGENTS.md`, `AGENTS.md` và `duyet-pr.md` §§1–7 để tự duyệt.
+- **B1** Revision công bố phải khớp tip bản chính đã lưu. Trước lưu chỉ khớp bản cũ (`TM-46`–`TM-47`). Trong lúc trễ loại cả hai bản (`TM-39`–`TM-40`), vẫn giữ Doc có tip khớp (`TM-45`). Khi bắt kịp chỉ khớp bản mới (`TM-48`–`TM-49`).
+- **B2** Thiếu token trả rỗng trước khi dò đoạn (`TM-43`–`TM-44`). Dấu đi cùng chữ vẫn giữ offset gốc (`TM-10`–`TM-11`).
+- **Hồi quy** `python3 docs/phat-trien/hop-dong/kiem_tim_mau.py` thoát 1 trên mã cũ: `TM-39` trả offset 18, `TM-48` trả rỗng, `TM-43`–`TM-44` báo `query has no words`. Sau sửa đạt 52 truy vấn, 43 kết quả, 15 truy vấn rỗng.
+- **Góp ý khác** Loại Doc có ngữ cảnh chỉ mục cũ ở mọi phạm vi (`TM-50`–`TM-52`). Bỏ `TM-38` và nhân đôi nhãn ca 9 của `TM-37` làm bộ kiểm thoát 1 vì thiếu ID riêng. Chẩn đoán dùng tiếng Anh.
+- **Dùng chung** P-C12 tra nhóm `ca_c12`. P-C15 dùng `TM-10`, `TM-11`, `TM-14`, `TM-15`, `TM-17` cho Unicode, `TM-31`, `TM-33` cho Doc đã dời, `TM-34`, `TM-36` cho bản chính. Mẫu giữ thứ tự vị trí kho trong từng hạng. Đối chiếu N5 theo thứ tự hạng và số lần xuất hiện của từng `(Doc, đoạn, offset UTF-16)`.
+- **Kiểm tại máy** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (724 đạt, 3 bỏ qua), các bộ kiểm Python và `pnpm run check`, `lint`, `format:check` đều đạt. Kiểu TypeScript sinh khớp nguồn.
+- **Còn mở** Duyệt vòng 2.

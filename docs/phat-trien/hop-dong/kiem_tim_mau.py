@@ -10,7 +10,8 @@ Quy tắc khớp (17 §6.8, P-C12, query.rs dạng cụm FTS5):
     dấu kết hợp Mn đi theo ký tự đứng trước, mọi ký tự khác là ranh giới.
   - Cụm từ phải nằm liền trong một đoạn. Mỗi đoạn trúng cho một kết quả, offset là vị trí
     UTF-16 của lượt khớp đầu tiên trên đoạn gốc (byte gốc, có thể NFD).
-  - Chỉ tìm tip bản chính đã lập chỉ mục: bỏ nhánh cũ, chữ đang soạn IME, bản chờ lập chỉ mục.
+  - Chỉ tìm Doc có ngữ cảnh và revision đã lập chỉ mục khớp với bản chính đã lưu.
+    Truy vấn không có token trả danh sách rỗng.
   - Thứ tự: khi tìm không dấu, đoạn khớp cả khóa có dấu đứng trước; rồi theo vị trí trong kho
     (Truyện, Chương, Doc, đoạn theo thứ tự tệp).
 """
@@ -37,14 +38,10 @@ with (SQLITE_DIR / "tham_so_mac_dinh.toml").open("rb") as stream:
 C12_CASES = ("1", "2", "3", "4", "5", "6", "7a", "7b", "8", "9", "10")
 MIN_PER_CASE = 2
 SCOPE_KINDS = {"kho", "truyen", "doc"}
-STATES = {"hien_hanh", "truoc_doi"}
+STATES = {"hien_hanh", "truoc_doi", "truoc_luu", "sau_lap_chi_muc"}
 # Chữ có dấu chồng (mũ hoặc trăng cộng thanh) theo bộ P-D05.
 STACKED = set("ấầẩẫậắằẳẵặếềểễệốồổỗộẤẦẨẪẬẮẰẲẴẶẾỀỂỄỆỐỒỔỖỘ")
 ZWJ = "‍"
-
-
-class FixtureError(Exception):
-    pass
 
 
 def utf16_len(text):
@@ -117,17 +114,26 @@ def story_of(story_id, doc, state):
         return story_id
     if state == "truoc_doi":
         return moved["tu"]
-    # Chỉ mục chưa bắt kịp lần dời: Doc không thuộc phạm vi Truyện nào (P-C12 ca 7a).
+    # Thiếu ngữ cảnh khớp trong chỉ mục: loại Doc khỏi mọi phạm vi (P-C12 ca 7a).
     return story_id if moved["chi_muc_bat_kip"] else None
 
 
-def in_scope(scope, story_id, doc, state):
+def in_scope(scope, story_id, doc_id):
     kind = scope["loai"]
     if kind == "kho":
         return True
     if kind == "doc":
-        return doc["id"] == scope["id"]
-    return story_of(story_id, doc, state) == scope["id"]
+        return doc_id == scope["id"]
+    return story_id == scope["id"]
+
+
+def indexed_paragraphs(doc, state):
+    # Hai khóa chỉ hai revision, kể cả khi các đoạn của chúng có cùng nội dung.
+    saved_revision = "doan"
+    if "ban_cho_chi_muc" in doc and state != "truoc_luu":
+        saved_revision = "ban_cho_chi_muc"
+    indexed_revision = saved_revision if state == "sau_lap_chi_muc" else "doan"
+    return doc[indexed_revision] if indexed_revision == saved_revision else ()
 
 
 def compute(query, docs):
@@ -137,21 +143,18 @@ def compute(query, docs):
     accented = bo_dau.co_dau(text)
     key = key_accented if accented else key_folded
     query_words = [w for _, w in tokens(text, key)]
-    accented_words = [w for _, w in tokens(text, key_accented)]
     if not query_words:
-        raise FixtureError(f"{query['id']}: query has no words")
+        return []
+    accented_words = [w for _, w in tokens(text, key_accented)]
     hits = []
     for position, story_id, doc in docs:
-        if not in_scope(scope, story_id, doc, state):
+        current_story = story_of(story_id, doc, state)
+        if current_story is None or not in_scope(scope, current_story, doc["id"]):
             continue
-        for pi, paragraph in enumerate(doc["doan"]):
+        for pi, paragraph in enumerate(indexed_paragraphs(doc, state)):
             offset = first_match(paragraph, query_words, key)
             if offset is None:
                 continue
-            moved = doc.get("da_doi")
-            if moved and not moved["chi_muc_bat_kip"] and state == "hien_hanh":
-                # Phạm vi kho hoặc Doc chạm Doc ca 7a: đặc tả chưa chốt, mẫu không dùng.
-                raise FixtureError(f"{query['id']}: touches doc {doc['id']} whose move is not indexed")
             tier = 0 if accented or first_match(paragraph, accented_words, key_accented) is not None else 1
             hits.append(((tier, *position, pi), {"doc_id": doc["id"], "doan": pi, "offset_utf16": offset}))
     hits.sort(key=lambda item: item[0])
@@ -209,7 +212,7 @@ def validate_corpus(corpus, errors):
 
 
 def validate_queries(queries, corpus, errors):
-    ids, per_case = set(), {case: 0 for case in C12_CASES}
+    ids, per_case = set(), {case: set() for case in C12_CASES}
     doc_ids = {d["id"] for _, _, d in index_docs(corpus)}
     story_ids = {s["id"] for s in corpus["truyen"]}
     titles = [s["ten"] for s in corpus["truyen"]]
@@ -229,8 +232,10 @@ def validate_queries(queries, corpus, errors):
         if scope.get("loai") == "doc":
             require(scope.get("id") in doc_ids, f"{qid}: unknown doc", errors)
         for case in q.get("ca_c12", []):
-            require(case in per_case, f"{qid}: unknown C12 case {case}", errors)
-            per_case[case] = per_case.get(case, 0) + 1
+            if case in per_case:
+                per_case[case].add(qid)
+            else:
+                errors.append(f"{qid}: unknown C12 case {case}")
         # Tiêu đề không được trúng truy vấn nào, để bộ thử nạp cả tiêu đề vẫn dùng đúng đáp án.
         text = q.get("truy_van", "")
         key = key_accented if bo_dau.co_dau(text) else key_folded
@@ -238,8 +243,9 @@ def validate_queries(queries, corpus, errors):
         for title in titles:
             if words and first_match(title, words, key) is not None:
                 errors.append(f"{qid}: query also matches title {title!r}")
-    for case, count in per_case.items():
-        require(count >= MIN_PER_CASE, f"C12 case {case} has {count} queries, needs {MIN_PER_CASE}", errors)
+    for case, query_ids in per_case.items():
+        count = len(query_ids)
+        require(count >= MIN_PER_CASE, f"C12 case {case} has {count} distinct queries, needs {MIN_PER_CASE}", errors)
     negatives = [q["id"] for q in queries if q.get("ket_qua_mong_doi") == []]
     require(negatives, "no intentional zero-result query", errors)
 
@@ -254,29 +260,24 @@ def main():
     blind = copy.deepcopy(queries)
     for q in blind:
         q.pop("ket_qua_mong_doi", None)
-    computed = {}
-    for q in blind:
-        try:
-            computed[q["id"]] = compute(q, docs)
-        except FixtureError as exc:
-            errors.append(str(exc))
+    computed = {q["id"]: compute(q, docs) for q in blind}
     validate_queries(queries, corpus, errors)
     for q in queries:
-        got = computed.get(q["id"])
-        if got is not None and got != q.get("ket_qua_mong_doi"):
+        got = computed[q["id"]]
+        if got != q.get("ket_qua_mong_doi"):
             errors.append(
                 f"{q['id']}: expected {json.dumps(q.get('ket_qua_mong_doi'), ensure_ascii=False)}"
                 f" computed {json.dumps(got, ensure_ascii=False)}"
             )
     if errors:
-        print("Bộ tìm mẫu LỖI:")
+        print("Search fixtures failed:")
         for message in errors:
             print("  -", message)
         return 1
     hits = sum(len(v) for v in computed.values())
     empty = sum(1 for v in computed.values() if not v)
-    print(f"Bộ tìm mẫu đạt: {len(queries)} truy vấn, {hits} kết quả, {empty} truy vấn rỗng, "
-          f"{len(docs)} Doc, bộ phân tích phiên bản {ANALYZER_VERSION}.")
+    print(f"Search fixtures passed: {len(queries)} queries, {hits} hits, {empty} zero-result queries, "
+          f"{len(docs)} docs, analyzer version {ANALYZER_VERSION}.")
     return 0
 
 

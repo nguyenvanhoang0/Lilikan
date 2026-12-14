@@ -1,7 +1,7 @@
 {
  "phien_ban": 1,
  "phien_ban_bo_phan_tich": 1,
- "mo_ta": "Kho giả cho bộ truy vấn tìm mẫu P-D04. 'doan' là tip bản chính đã lập chỉ mục; nhánh cũ, chữ đang soạn và bản chờ lập chỉ mục không vào kết quả. Doc nằm ở Truyện hiện hành; 'da_doi.tu' là Truyện trước lần dời.",
+ "mo_ta": "Kho giả cho bộ truy vấn tìm mẫu P-D04. 'doan' là revision đã công bố ở chỉ mục ban đầu. Nếu có 'ban_cho_chi_muc', trường đó là revision mới đã lưu. Chỉ tìm đoạn khi revision công bố còn là tip bản chính. Doc nằm ở Truyện hiện hành, 'da_doi.tu' là Truyện trước lần dời.",
  "truyen": [
   {
    "id": "0d040000-0000-4000-8000-000000000001",

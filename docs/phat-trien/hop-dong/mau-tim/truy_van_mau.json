@@ -1,6 +1,6 @@
 {
  "phien_ban": 1,
- "mo_ta": "Truy vấn tìm mẫu P-D04 trên kho_mau.json. Đáp án tính độc lập bằng kiem_tim_mau.py (bo_dau.py phiên bản 1). ca_c12 ghi nhóm ca của bảng ca P-C12. pham_vi.trang_thai mặc định 'hien_hanh'; 'truoc_doi' đặt Doc đã dời về Truyện cũ.",
+ "mo_ta": "Truy vấn tìm mẫu P-D04 trên kho_mau.json. Đáp án tính độc lập bằng kiem_tim_mau.py (bo_dau.py phiên bản 1). ca_c12 ghi nhóm ca của bảng ca P-C12. pham_vi.trang_thai mặc định 'hien_hanh'. 'truoc_doi' đặt Doc đã dời về Truyện cũ, 'truoc_luu' giữ tip cũ và 'sau_lap_chi_muc' công bố revision mới đã lưu.",
  "cac_truy_van": [
   {
    "id": "TM-01",
@@ -694,14 +694,8 @@
    "pham_vi": {
     "loai": "kho"
    },
-   "ket_qua_mong_doi": [
-    {
-     "doc_id": "0d040000-0000-4000-8000-000000000311",
-     "doan": 0,
-     "offset_utf16": 18
-    }
-   ],
-   "ghi_chu": "Kết quả từ bản đã công bố trong chỉ mục; cờ đang cập nhật ngoài phạm vi dữ liệu tĩnh."
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Doc …311 đã lưu bản mới, còn chỉ mục công bố bản cũ: loại kết quả bản cũ."
   },
   {
    "id": "TM-40",
@@ -742,6 +736,163 @@
     }
    ],
    "ghi_chu": "Phạm vi Doc chứa từ."
+  },
+  {
+   "id": "TM-43",
+   "ca_c12": [
+    "2"
+   ],
+   "truy_van": "",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "P-D05 bien_rong: chuỗi rỗng không sinh token."
+  },
+  {
+   "id": "TM-44",
+   "ca_c12": [
+    "2"
+   ],
+   "truy_van": "\u0301",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "P-D05 bien_dau_sac_roi: U+0301 đứng riêng không sinh token."
+  },
+  {
+   "id": "TM-45",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "to",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000223",
+     "doan": 0,
+     "offset_utf16": 7
+    }
+   ],
+   "ghi_chu": "Doc …223 giữ nguyên revision đã lập chỉ mục khi Doc …311 đang chờ."
+  },
+  {
+   "id": "TM-46",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "cánh diều",
+   "pham_vi": {
+    "loai": "kho",
+    "trang_thai": "truoc_luu"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000311",
+     "doan": 0,
+     "offset_utf16": 18
+    }
+   ],
+   "ghi_chu": "Trước khi lưu, tip và chỉ mục cùng ở bản cũ."
+  },
+  {
+   "id": "TM-47",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "thuyền giấy",
+   "pham_vi": {
+    "loai": "kho",
+    "trang_thai": "truoc_luu"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Trước khi lưu, nội dung mới chưa xuất hiện."
+  },
+  {
+   "id": "TM-48",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "thuyền giấy",
+   "pham_vi": {
+    "loai": "kho",
+    "trang_thai": "sau_lap_chi_muc"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000311",
+     "doan": 0,
+     "offset_utf16": 15
+    }
+   ],
+   "ghi_chu": "Chỉ mục đã công bố revision mới của Doc …311."
+  },
+  {
+   "id": "TM-49",
+   "ca_c12": [
+    "10"
+   ],
+   "truy_van": "cánh diều",
+   "pham_vi": {
+    "loai": "kho",
+    "trang_thai": "sau_lap_chi_muc"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Khi chỉ mục bắt kịp, nội dung bản cũ không còn kết quả."
+  },
+  {
+   "id": "TM-50",
+   "ca_c12": [
+    "7a"
+   ],
+   "truy_van": "lục bình",
+   "pham_vi": {
+    "loai": "doc",
+    "id": "0d040000-0000-4000-8000-000000000321"
+   },
+   "ket_qua_mong_doi": [],
+   "ghi_chu": "Phạm vi Doc: loại Doc đã dời khi chỉ mục còn ở Truyện cũ."
+  },
+  {
+   "id": "TM-51",
+   "ca_c12": [
+    "7a"
+   ],
+   "truy_van": "cây",
+   "pham_vi": {
+    "loai": "kho"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000112",
+     "doan": 0,
+     "offset_utf16": 31
+    }
+   ],
+   "ghi_chu": "Phạm vi kho mẫu: Doc …112 vẫn khớp, còn Doc …321 bị loại vì chỉ mục chưa bắt kịp lần dời."
+  },
+  {
+   "id": "TM-52",
+   "ca_c12": [
+    "7a"
+   ],
+   "truy_van": "lục bình",
+   "pham_vi": {
+    "loai": "doc",
+    "id": "0d040000-0000-4000-8000-000000000321",
+    "trang_thai": "truoc_doi"
+   },
+   "ket_qua_mong_doi": [
+    {
+     "doc_id": "0d040000-0000-4000-8000-000000000321",
+     "doan": 0,
+     "offset_utf16": 4
+    }
+   ],
+   "ghi_chu": "Phạm vi Doc trước khi dời vẫn trả kết quả."
   }
  ]
 }
