@@ -28,7 +28,7 @@ const ENV_MODE: &str = "LILIKAN_TEST_B17_MODE";
 const ENV_ROLE: &str = "LILIKAN_TEST_B17_ROLE";
 const TICK: Duration = Duration::from_millis(10);
 const LIMIT: Duration = Duration::from_secs(15);
-static DESKTOP: Mutex<()> = Mutex::new(());
+pub(super) static DESKTOP: Mutex<()> = Mutex::new(());
 
 struct FixtureAssets;
 
@@ -380,17 +380,27 @@ fn bounds(window: &WebviewWindow) -> String {
     )
 }
 
-pub(super) struct Process(pub(super) Child);
+pub(super) struct Process(pub(super) Child, Option<super::baseline::Observation>);
+
+impl Process {
+    pub(super) fn spawn(command: &mut Command, data: &Path, role: &str) -> Self {
+        let observation = super::baseline::Observation::start(command, data, role);
+        Self(command.spawn().unwrap(), observation)
+    }
+}
 
 impl Drop for Process {
     fn drop(&mut self) {
+        if let Some(observation) = self.1.take() {
+            observation.report(self.0.try_wait().unwrap());
+        }
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
 }
 
 pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
-    Process(
+    Process::spawn(
         Command::new(std::env::current_exe().unwrap())
             .args([
                 "--ignored",
@@ -400,9 +410,9 @@ pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
             .env(ENV_DATA, data)
             .env(ENV_MODE, mode)
             .env(ENV_ROLE, role)
-            .stdin(Stdio::null())
-            .spawn()
-            .unwrap(),
+            .stdin(Stdio::null()),
+        data,
+        role,
     )
 }
 

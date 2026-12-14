@@ -8,6 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod baseline;
 mod fixture;
 mod replacement;
 mod replacement_fixture;
@@ -326,7 +327,7 @@ fn expect_startup_forwarding(mode: &str) {
 }
 
 fn startup_receiver(data: &Path, mode: &str) -> Process {
-    Process(Command::new("powershell.exe")
+    Process::spawn(Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-Command", r#"
 Add-Type -TypeDefinition @'
 using System;
@@ -408,9 +409,7 @@ public static class B17Receiver {
         .env("LILIKAN_TEST_B17_ID", app_identifier(data))
         .env("LILIKAN_TEST_B17_DIRECTORY", data)
         .env("LILIKAN_TEST_B17_RECEIVER", mode)
-        .stdin(Stdio::null())
-        .spawn()
-        .unwrap())
+        .stdin(Stdio::null()), data, "receiver")
 }
 
 fn expect_startup_activation(data: &Path, timers: usize) {
