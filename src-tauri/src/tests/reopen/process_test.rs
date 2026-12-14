@@ -13,14 +13,13 @@ use super::fixture::{self, launch, test_directory, wait_for};
 pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
     match mode {
         "cleanup-parent" => {
-            let _leaf = fixture::desktop_command(data, "cleanup-leaf", "leaf")
+            let mut leaf = fixture::desktop_command(data, "cleanup-leaf", "leaf")
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
                 .unwrap();
-            loop {
-                thread::park();
-            }
+            assert!(leaf.wait().unwrap().success());
+            true
         }
         "cleanup-leaf" => {
             fs::write(data.join("leaf-pid"), std::process::id().to_string()).unwrap();
