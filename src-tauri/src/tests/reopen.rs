@@ -434,7 +434,7 @@ public static class B17Receiver {
         .env("LILIKAN_TEST_B17_RECEIVER", mode)
         .env("LILIKAN_REOPEN_JOB_LIMIT", wait::LIMIT.as_millis().to_string())
         .env("LILIKAN_REOPEN_JOB_POLL", wait::TICK.as_millis().to_string())
-        .stdin(Stdio::null()), data, "receiver")
+        .stdin(Stdio::null()), data, mode, "receiver")
 }
 
 fn expect_startup_activation(data: &Path, timers: usize) {

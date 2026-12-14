@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 380–440 | 380–440 | 173 |
+| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 397–455 | 397–455 | 169 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 170–185 | 170–185 | 64 |
-| 3 | `src-tauri/src/tests/reopen.rs` | dòng 110–135 | 110–135 | 117 |
+| 3 | `src-tauri/src/tests/reopen.rs` | dòng 121–146 | 121–146 | 115 |
 | 4 | `docs/phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md` | Bất biến | 45–57 | 432 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–14 | 195 |
 

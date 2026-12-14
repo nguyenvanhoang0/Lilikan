@@ -21,11 +21,12 @@ thread_local! {
 struct Case {
     job: Job,
     children: Vec<Rc<RefCell<TrackedChild>>>,
+    reported_failure: bool,
 }
 
 pub(super) struct TestDirectory {
     // Job phải dừng WebView2 trước khi TempDir xóa hồ sơ trình hiển thị.
-    _case: Rc<RefCell<Case>>,
+    case: Rc<RefCell<Case>>,
     directory: tempfile::TempDir,
 }
 
@@ -34,17 +35,36 @@ impl TestDirectory {
         let case = Rc::new(RefCell::new(Case {
             job: Job::new(directory.path()),
             children: Vec::new(),
+            reported_failure: false,
         }));
         CASE.with(|active| *active.borrow_mut() = Rc::downgrade(&case));
-        Self {
-            _case: case,
-            directory,
-        }
+        Self { case, directory }
     }
 
     pub(super) fn path(&self) -> &Path {
         self.directory.path()
     }
+}
+
+impl Drop for TestDirectory {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            let case = self.case.borrow();
+            if !case.reported_failure {
+                for child in &case.children {
+                    eprintln!("reopen cleanup: {}", child.borrow().reading);
+                }
+            }
+        }
+    }
+}
+
+pub(super) fn mark_failure_reported() {
+    CASE.with(|case| {
+        if let Some(case) = case.borrow().upgrade() {
+            case.borrow_mut().reported_failure = true;
+        }
+    });
 }
 
 pub(super) struct Process(Rc<RefCell<TrackedChild>>);
@@ -59,7 +79,7 @@ struct TrackedChild {
 }
 
 impl Process {
-    pub(super) fn spawn(command: &mut Command, data: &Path, role: &str) -> Self {
+    pub(super) fn spawn(command: &mut Command, data: &Path, mode: &str, role: &str) -> Self {
         let case = CASE.with(|active| active.borrow().upgrade()).unwrap();
         let stderr = data.join(format!("{role}-stderr"));
         command
@@ -75,7 +95,14 @@ impl Process {
                 data.join("receiver-registered"),
             ),
             "foreign" => (data.join("foreign-locked"), data.join("foreign-ready")),
-            "a" => (data.join("prepared"), data.join("a-ready")),
+            "a" => (
+                data.join("prepared"),
+                data.join(if mode == "startup-unready" {
+                    "a-activation-ready-released"
+                } else {
+                    "a-ready"
+                }),
+            ),
             _ => (
                 data.join(format!("{role}-prepared")),
                 data.join(format!("{role}-ready")),
@@ -92,6 +119,7 @@ impl Process {
                 elapsed: Duration::ZERO,
                 prepared: None,
                 ready: None,
+                ready_signal: None,
                 prepares: matches!(role, "a" | "receiver" | "foreign"),
                 exit: None,
                 stderr: Some(stderr),
@@ -122,9 +150,15 @@ impl TrackedChild {
         if self.reading.prepared.is_none() && self.prepared_mark.is_file() {
             self.reading.prepared = Some(age);
         }
-        if self.reading.ready.is_none() && self.ready_mark.is_file() {
-            self.reading.ready = Some(age);
+        if self.reading.ready_signal.is_none() && self.ready_mark.is_file() {
+            self.reading.ready_signal = Some(age);
         }
+        // Trang có thể báo trước prepared. Mốc ready của fixture cần đủ cả hai.
+        self.reading.ready = self
+            .reading
+            .prepared
+            .zip(self.reading.ready_signal)
+            .map(|(prepared, signal)| prepared.max(signal));
         self.reading.elapsed = age;
         let status = self.child.try_wait().unwrap();
         if let Some(status) = status {

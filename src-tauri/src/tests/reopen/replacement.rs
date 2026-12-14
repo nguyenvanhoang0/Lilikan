@@ -274,10 +274,18 @@ fn b37_reports_missing_b_task_after_c_runs_first() {
     for evidence in [
         "forwarded-1",
         "khong_tin_hieu",
-        "A ",
+        "A alive, last stage ready",
         "B exited(0)",
         "C exited(0)",
     ] {
         assert!(message.contains(evidence), "{evidence}: {message}");
+    }
+    for role in ["B", "C"] {
+        assert!(
+            message
+                .lines()
+                .any(|line| line.starts_with(role) && line.contains("last stage spawned")),
+            "{message}"
+        );
     }
 }

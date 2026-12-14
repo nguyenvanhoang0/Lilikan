@@ -15,6 +15,7 @@ fn reading(role: &str, now: u64, prepared_at: u64) -> Reading {
         elapsed: ms(now),
         prepared,
         ready: prepared.map(|at| at + ms(1)).filter(|at| *at <= ms(now)),
+        ready_signal: prepared.map(|at| at + ms(1)).filter(|at| *at <= ms(now)),
         prepares: role == "A",
         exit: None,
         stderr: None,
@@ -141,12 +142,32 @@ fn signal_at_40_continues_at_the_first_eligible_poll() {
 fn observation_preserves_a_ready_marker_seen_before_prepared() {
     let (result, _) = simulate(u64::MAX, tick, |now| {
         let mut a = reading("A", now, 300);
-        a.ready = (now >= 270).then_some(ms(270));
+        a.ready_signal = (now >= 270).then_some(ms(270));
+        a.ready = a
+            .ready_signal
+            .zip(a.prepared)
+            .map(|(signal, prepared)| signal.max(prepared));
         vec![a]
     });
     let failure = result.unwrap_err();
     assert_eq!(failure.category, "khong_tin_hieu");
     let message = failure.to_string();
-    assert!(message.contains("last stage prepared"));
-    assert!(message.contains("prepared=Some(300) ms, ready=Some(270) ms"));
+    assert!(message.contains("last stage ready"));
+    assert!(
+        message.contains("prepared=Some(300) ms, ready=Some(300) ms, ready_signal=Some(270) ms")
+    );
+}
+
+// Hồi quy kề ca 6: đã prepared, hết hạn chờ ready thì thiếu tín hiệu.
+#[test]
+fn waiting_for_ready_after_prepared_is_a_missing_signal() {
+    let (result, _) = simulate(u64::MAX, tick, |now| {
+        let mut a = reading("A", now, 300);
+        a.ready_signal = None;
+        a.ready = None;
+        vec![a]
+    });
+    let failure = result.unwrap_err();
+    assert_eq!(failure.category, "khong_tin_hieu");
+    assert!(failure.to_string().contains("last stage prepared"));
 }

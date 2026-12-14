@@ -12,6 +12,7 @@ pub(super) struct Reading {
     pub(super) elapsed: Duration,
     pub(super) prepared: Option<Duration>,
     pub(super) ready: Option<Duration>,
+    pub(super) ready_signal: Option<Duration>,
     pub(super) prepares: bool,
     pub(super) exit: Option<(Duration, Option<i32>, bool)>,
     pub(super) stderr: Option<PathBuf>,
@@ -20,11 +21,12 @@ pub(super) struct Reading {
 impl fmt::Display for Reading {
     fn fmt(&self, log: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mark = |point: Option<Duration>| point.map(|point| point.as_millis());
-        let stage = match (self.prepared, self.ready) {
-            (Some(prepared), Some(ready)) if ready > prepared => "ready",
-            (Some(_), _) => "prepared",
-            (None, Some(_)) => "ready",
-            (None, None) => "spawned",
+        let stage = if self.ready.is_some() {
+            "ready"
+        } else if self.prepared.is_some() {
+            "prepared"
+        } else {
+            "spawned"
         };
         if let Some((at, code, expected)) = self.exit {
             let code = code.map_or_else(|| "unavailable".into(), |code| code.to_string());
@@ -39,10 +41,11 @@ impl fmt::Display for Reading {
         }
         write!(
             log,
-            ", elapsed={} ms, spawned=0 ms, prepared={:?} ms, ready={:?} ms",
+            ", elapsed={} ms, spawned=0 ms, prepared={:?} ms, ready={:?} ms, ready_signal={:?} ms",
             self.elapsed.as_millis(),
             mark(self.prepared),
-            mark(self.ready)
+            mark(self.ready),
+            mark(self.ready_signal)
         )?;
         if let Some(path) = &self.stderr {
             let stderr = fs::read(path).unwrap_or_default();

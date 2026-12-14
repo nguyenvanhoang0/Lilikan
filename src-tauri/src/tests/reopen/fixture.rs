@@ -19,7 +19,7 @@ use uuid::Uuid;
 
 use super::{
     job::await_enrollment,
-    process::{TestDirectory, readings},
+    process::{TestDirectory, mark_failure_reported, readings},
     replacement_fixture,
     wait::{LIMIT, TICK, wait},
 };
@@ -411,7 +411,7 @@ pub(super) fn desktop_command(data: &Path, mode: &str, role: &str) -> Command {
 }
 
 pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
-    Process::spawn(&mut desktop_command(data, mode, role), data, role)
+    Process::spawn(&mut desktop_command(data, mode, role), data, mode, role)
 }
 
 pub(super) fn wait_for(message: &str, ready: impl FnMut() -> bool) {
@@ -420,6 +420,7 @@ pub(super) fn wait_for(message: &str, ready: impl FnMut() -> bool) {
 
 fn wait_since(start: Instant, message: &str, ready: impl FnMut() -> bool) {
     if let Err(error) = wait(|| start.elapsed(), thread::sleep, ready, readings) {
+        mark_failure_reported();
         panic!("{message}: {error}");
     }
 }
@@ -444,6 +445,7 @@ pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Pr
                 .map(ToString::to_string)
                 .collect::<Vec<_>>()
                 .join("\n");
+            mark_failure_reported();
             panic!("test WebView error: {error}\n{processes}");
         }
         dir.path().join("prepared").is_file()
