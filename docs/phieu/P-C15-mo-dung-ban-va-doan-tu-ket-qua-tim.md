@@ -1,6 +1,6 @@
 # P-C15 · Mở đúng bản và đoạn từ kết quả tìm
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-D04](P-D04-bo-truy-van-tim-mau.md); **Mở khóa** P-B27, P-B29
 
 ## Mục lục đọc
@@ -60,7 +60,7 @@ Không migration; chỉ đọc.
 ## Nghiệm thu
 
 - [x] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([CI của PR #226](https://github.com/nguyenvanhoang0/Lilikan/pull/226/checks))
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([CI của PR #226](https://github.com/nguyenvanhoang0/Lilikan/pull/226/checks))
 
 ## Không làm
 
