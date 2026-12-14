@@ -1,0 +1,176 @@
+{
+ "phien_ban": 1,
+ "phien_ban_bo_phan_tich": 1,
+ "mo_ta": "Kho giả cho bộ truy vấn tìm mẫu P-D04. 'doan' là revision đã công bố ở chỉ mục ban đầu. Nếu có 'ban_cho_chi_muc', trường đó là revision mới đã lưu. Chỉ tìm đoạn khi revision công bố còn là tip bản chính. Doc nằm ở Truyện hiện hành, 'da_doi.tu' là Truyện trước lần dời.",
+ "truyen": [
+  {
+   "id": "0d040000-0000-4000-8000-000000000001",
+   "ten": "T1",
+   "chuong": [
+    {
+     "id": "0d040000-0000-4000-8000-000000000011",
+     "ten": "T1 C1",
+     "doc": [
+      {
+       "id": "0d040000-0000-4000-8000-000000000111",
+       "ten": "T1 C1 D1",
+       "doan": [
+        "Đường về Hà Nội còn xa.",
+        "Nguyễn Thị Ngọc Ánh ngồi bên Thuyền trưởng.",
+        "Ở Bến Gió có phở bò.",
+        "ĐẠI NGHĨA là tên đội."
+       ]
+      },
+      {
+       "id": "0d040000-0000-4000-8000-000000000112",
+       "ten": "T1 C1 D2",
+       "doan": [
+        "Mu\u0300a gio\u0301 chu\u031bo\u031b\u0301ng tho\u0302\u0309i qua Ca\u0302y Tho\u0302ng Thie\u0302n.",
+        "Quy\u0300nh Nhu\u031b ho\u0309i: gi\u0300 the\u0302\u0301?"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "0d040000-0000-4000-8000-000000000012",
+     "ten": "T1 C2",
+     "doc": [
+      {
+       "id": "0d040000-0000-4000-8000-000000000121",
+       "ten": "T1 C2 D1",
+       "doan": [
+        "Duong ve ha noi bang xe dap.",
+        "Hope van con."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "0d040000-0000-4000-8000-000000000002",
+   "ten": "T2",
+   "chuong": [
+    {
+     "id": "0d040000-0000-4000-8000-000000000021",
+     "ten": "T2 C1",
+     "doc": [
+      {
+       "id": "0d040000-0000-4000-8000-000000000211",
+       "ten": "T2 C1 D1",
+       "doan": [
+        "Mấy người lên tầng ấy rồi.",
+        "Ma\u0302\u0301y ngu\u031bo\u031b\u0300i le\u0302n ta\u0302\u0300ng a\u0302\u0301y ro\u0302\u0300i.",
+        "Hỗn hợp: ấe\u0302\u0301X kết."
+       ]
+      },
+      {
+       "id": "0d040000-0000-4000-8000-000000000212",
+       "ten": "T2 C1 D2",
+       "doan": [
+        "👩\u200d💻X là mã.",
+        "Bến\u00a0Gió\u202fthổi\u2007mạnh.",
+        "𝒜 rồi 👨\u200d👩\u200d👧 cả nhà Lạc Hồng."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "0d040000-0000-4000-8000-000000000022",
+     "ten": "T2 C2",
+     "doc": [
+      {
+       "id": "0d040000-0000-4000-8000-000000000221",
+       "ten": "T2 C2 D1",
+       "doan": [
+        "Người dẫn đường tên là Ren",
+        "Nam đứng chờ ở cửa."
+       ]
+      },
+      {
+       "id": "0d040000-0000-4000-8000-000000000222",
+       "ten": "T2 C2 D2",
+       "doan": [
+        "Bản chính kể chuyện hải đăng."
+       ],
+       "nhanh_cu": {
+        "ten": "Nhánh thử",
+        "doan": [
+         "Bản cũ kể chuyện ngọn tháp."
+        ]
+       }
+      },
+      {
+       "id": "0d040000-0000-4000-8000-000000000223",
+       "ten": "T2 C2 D3",
+       "doan": [
+        "Gõ chữ to"
+       ],
+       "dang_soan": {
+        "doan": 0,
+        "chu": "a"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "0d040000-0000-4000-8000-000000000003",
+   "ten": "T3",
+   "chuong": [
+    {
+     "id": "0d040000-0000-4000-8000-000000000031",
+     "ten": "T3 C1",
+     "doc": [
+      {
+       "id": "0d040000-0000-4000-8000-000000000311",
+       "ten": "T3 C1 D1",
+       "doan": [
+        "Bản đã công bố có cánh diều."
+       ],
+       "ban_cho_chi_muc": [
+        "Bản mới có con thuyền giấy."
+       ]
+      },
+      {
+       "id": "0d040000-0000-4000-8000-000000000312",
+       "ten": "T3 C1 D2",
+       "doan": [
+        "Ngọn đèn biển soi lối."
+       ],
+       "da_doi": {
+        "tu": "0d040000-0000-4000-8000-000000000001",
+        "chi_muc_bat_kip": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "0d040000-0000-4000-8000-000000000032",
+     "ten": "T3 C2",
+     "doc": [
+      {
+       "id": "0d040000-0000-4000-8000-000000000321",
+       "ten": "T3 C2 D1",
+       "doan": [
+        "Cây lục bình trôi."
+       ],
+       "da_doi": {
+        "tu": "0d040000-0000-4000-8000-000000000002",
+        "chi_muc_bat_kip": false
+       }
+      },
+      {
+       "id": "0d040000-0000-4000-8000-000000000322",
+       "ten": "T3 C2 D2",
+       "doan": [
+        "Mã A.I. & đ/Đ-123 ghi trên vé."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

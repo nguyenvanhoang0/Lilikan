@@ -116,7 +116,7 @@ fn stale_generation_cannot_write_or_acknowledge() {
     save(&editor, target, "bản đã chiếu");
     workspace.update();
     let initial_seq = workspace.cursor();
-    let revision = save(&editor, target, "lượt cũ");
+    save(&editor, target, "lượt cũ");
     let vault = workspace.vault();
     vault
         .write(DbFile::Index, |tx| {
@@ -133,6 +133,8 @@ fn stale_generation_cannot_write_or_acknowledge() {
         DbFile::Index,
         || update_search_index(workspace.search(), BATCH_LIMIT, NOW),
         |tx| {
+            // Thế hệ thắng phải trỏ tới đúng revision chứa đoạn nó công bố.
+            let revision = save(&editor, target, "mốc mới");
             tx.execute_batch(
                 "UPDATE search_meta SET generation = 42, built_utc_ms = built_utc_ms + 1;
                  UPDATE search_sources SET generation = 42, source_stamp = 'fixture42';

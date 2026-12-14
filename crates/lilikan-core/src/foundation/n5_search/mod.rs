@@ -5,10 +5,12 @@
 mod analyzer;
 mod doc;
 mod index;
+mod positions;
 mod projectors;
 mod query;
 mod rebuild;
 mod runner;
+mod target;
 
 pub use analyzer::{fold_accents, has_accents, keep_accents};
 pub use index::{SearchIndex, update_search_index};
@@ -20,6 +22,10 @@ pub use query::{
 };
 pub use rebuild::{cancel_search_rebuild, start_search_after_restore, start_search_rebuild};
 pub use runner::run_search_index;
+pub use target::{
+    ResolvedSearchTarget, SearchTargetPosition, SearchTargetStatus, SearchTargetVersion,
+    resolve_search_target,
+};
 
 #[cfg(test)]
 mod tests;

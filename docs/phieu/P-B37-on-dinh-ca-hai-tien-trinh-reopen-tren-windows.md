@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) và [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (chỉ bộ thử của hai phiếu), [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (ca nhiễu đã biết; nới ngoại lệ chỉ khi chủ dự án quyết định sau phiếu này).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows; PR #195, #209 và nhiều PR trước đã đỏ vì nhóm ca này)
 
 ## Mục lục đọc
@@ -30,6 +30,7 @@ Bằng chứng ngày 14/12: trong 8 lượt CI Windows đỏ gần nhất có 4 
 ## Đã chốt (14/12, TL)
 
 - Việc đầu là **bằng chứng**, không phải sửa: thu giai đoạn đã đạt, thời gian tới từng giai đoạn, mã thoát và stderr của tiến trình con ở mọi lần ca đỏ, rồi chạy lặp để biết nguyên nhân thuộc kiểu nào (thoát sớm, khởi động chậm, không có tín hiệu).
+- **Phụ thuộc đo mốc giữa các tiến trình (chốt 14/12 tối, theo duyệt vòng 2 #219 mục N1).** Cho phép đúng một thư viện: `zeitstempel = "0.2.2"` ở `[workspace.dependencies]` và ở `[target.'cfg(windows)'.dev-dependencies]` của `src-tauri`, kèm dòng khóa trong `Cargo.lock`. Chỉ dùng trong bộ thử, không vào mã sản phẩm, không bật feature `win10plus`. Lý do: bộ thử cần một mốc đơn điệu mà tiến trình Rust và các tiến trình PowerShell cùng đọc được. `std::time::Instant` không đưa ra giá trị thô, và `unsafe_code = "forbid"` chặn gọi `QueryPerformanceCounter` trực tiếp. Trên Windows `zeitstempel::now()` đọc `QueryPerformanceCounter` đổi ra nano giây, cùng đồng hồ với `Stopwatch.GetTimestamp()` của fixture. Bốn thư viện đi kèm (`cfg-if`, `libc`, `once_cell`, `winapi 0.3.9`) đã có trong `Cargo.lock`; giấy phép MPL-2.0, ở dev-dependency nên không vào bản phát hành. Thêm thư viện khác, đổi feature hay phiên bản vẫn cần phiếu TL riêng. Bản sửa dẫn PR TL này thì mục N1 coi là đã giải quyết.
 - Hạn sản phẩm của P-B17 và P-B34 (hạn «đã nhận» 3.000 ms, hạn thứ nhất dùng chung) và mã sản phẩm **không đổi**. Chỉ sửa bộ thử.
 - Không nâng hằng chờ `LIMIT` 15 giây, không `#[ignore]` ca, không thêm lần chạy lại tự động để che lỗi. Số đo cho thấy đuôi khởi động hợp lệ vượt 15 giây thì dừng và hỏi chủ dự án.
 - Thiếu điểm quan sát trong mã sản phẩm thì dừng và hỏi, không tự thêm móc thử ngoài `cfg(test)`.
@@ -66,7 +67,7 @@ Mỗi ô là một bộ thử viết trên **mốc và tiến trình giả dựn
 
 ## Phạm vi sửa
 
-`src-tauri/src/tests/reopen.rs`, `src-tauri/src/tests/reopen/` (bộ thử và fixture), và nếu cần một tệp mới trong `src-tauri/src/tests/` cho phần chung chờ tín hiệu và phân loại. Không chạm mã sản phẩm của `src-tauri/src/`, `crates/`, `app/`. Không sửa ca của P-B33 (`tests/incident.rs`).
+`src-tauri/src/tests/reopen.rs`, `src-tauri/src/tests/reopen/` (bộ thử và fixture), và nếu cần một tệp mới trong `src-tauri/src/tests/` cho phần chung chờ tín hiệu và phân loại. Ngoại lệ về manifest: `Cargo.toml` gốc, `src-tauri/Cargo.toml` và `Cargo.lock` chỉ cho dòng khai và dòng khóa của `zeitstempel` (mục Đã chốt). Không chạm mã sản phẩm của `src-tauri/src/`, `crates/`, `app/`. Không sửa ca của P-B33 (`tests/incident.rs`).
 
 ## Hợp đồng
 
@@ -100,11 +101,11 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đối chiếu vòng 2, quyết định TL và §7 quy trình duyệt để xác định phạm vi N1.
-- **Đã xong** — `f3f6aba` chốt mốc thấy tín hiệu riêng với ảnh tiến trình, kiểm lại marker khi ảnh vượt hạn, dùng chung bộ ghi C#.
+- Đã đọc 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Phiên tiếp tục đối chiếu 5/5 mục bước và quyết định TL #239.
+- **Đã xong** — `f3f6aba` chốt mốc thấy tín hiệu riêng với ảnh tiến trình, kiểm lại marker khi ảnh vượt hạn, dùng chung bộ ghi C#. N1 đã được [TL #239](https://github.com/nguyenvanhoang0/Lilikan/pull/239) duyệt đúng phạm vi phụ thuộc thử Windows.
 - **Kiểm** — Harness `rustc --test` vòng 2 đỏ 2 ca trên `52093fe`, xanh 19/19 sau sửa. B2/B3 đạt vòng 2.
-- **Còn mở** — N1 chờ quyết định TL về `zeitstempel`. Đuôi Windows ở #232. Người kiểm sau gộp.
-- **Tiêu hao** — 5 phiên. Thiếu số hạn mức và đỉnh ngữ cảnh.
+- **Còn mở** — Hà duyệt vòng 3. Đuôi Windows ở #232. Người kiểm sau gộp.
+- **Tiêu hao** — 6 phiên. Thiếu số hạn mức và đỉnh ngữ cảnh.
 
 Kiểm lại `b34_5e` đạt 28/30, 2 `cham_khoi_dong`. `b34_5d` hết hạn 15.000 ms, ghi `prepared` 15.149 ms, thấy 15.157 ms. [Đo 5e](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49245096158/job/151500906857) · [Log 5d](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49246105962/job/151504332228)
 
@@ -135,4 +136,4 @@ Số đo vòng viết mã. 30 lượt/ca/phía, p50/p95/tối đa (ms) trên lư
 
 [Đo trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49197942249/job/151348349760) · [Sau sửa 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201040666/job/151358439554) · [Sau sửa 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201067815/job/151358528096) · [Sau sửa 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201089351/job/151358598694)
 
-**Câu hỏi cho chủ dự án** — N1 cần hướng xử lý `zeitstempel` hoặc phiếu TL đã gộp. [Duyệt vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/219#pullrequestreview-6330948563)
+**Câu hỏi cho chủ dự án** — N1 đã chốt ở [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/219#issuecomment-7703354158).

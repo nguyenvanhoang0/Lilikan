@@ -35,7 +35,10 @@ mod projectors;
 mod rebuild_faults;
 mod rebuild_jobs;
 mod runner;
+mod scopes;
 mod support;
+mod target;
+mod unicode;
 mod workflows;
 
 pub(super) use rebuild_jobs::observe_rebuild_progress;
@@ -349,6 +352,24 @@ impl Drop for Workspace {
 }
 
 fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
+    save_content(
+        editor,
+        target,
+        json!([{"type": "paragraph", "attrs": {"id": "p1"},
+        "content": [{"type": "text", "text": text}]}]),
+    )
+}
+
+fn save_content(editor: &Editor, target: DocTarget, paragraphs: serde_json::Value) -> Uuid {
+    save_content_as(editor, target, paragraphs, SaveKind::Manual)
+}
+
+fn save_content_as(
+    editor: &Editor,
+    target: DocTarget,
+    paragraphs: serde_json::Value,
+    save_kind: SaveKind,
+) -> Uuid {
     let edit_token = editor.acquire_edit_rights(target, PANE).unwrap();
     let expected_rev = editor
         .ed_doc_open(EdDocOpenReq {
@@ -366,12 +387,8 @@ fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
             pane_id: PANE.into(),
             edit_token,
             expected_rev,
-            content: json!({
-                "type": "doc",
-                "content": [{"type": "paragraph", "attrs": {"id": "p1"},
-                    "content": [{"type": "text", "text": text}]}],
-            }),
-            save_kind: SaveKind::Manual,
+            content: json!({"type": "doc", "content": paragraphs}),
+            save_kind,
         })
         .unwrap()
         .revision_id
@@ -472,7 +489,7 @@ fn finds_saved_passages_with_and_without_accents() {
     assert_eq!(hits[0].source_id, target.doc_id.0);
     assert_eq!(hits[0].revision_id, Some(revision));
     assert_eq!(hits[0].segment_key, "/content/0");
-    assert_eq!(hits[0].excerpt, "Đường về Hà Nội");
+    assert_eq!(hits[0].excerpt, "Đu\u{31b}o\u{31b}\u{300}ng về Hà Nội");
     assert!(workspace.query("dương").is_empty());
     assert!(workspace.query("duong\" OR \"duong").is_empty());
     assert!(workspace.query("\"").is_empty());

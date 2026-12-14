@@ -13,8 +13,8 @@ use std::{
 };
 
 use rusqlite::{
-    Connection, ErrorCode, MAIN_DB, OpenFlags, Transaction, TransactionBehavior, TransactionState,
-    ffi,
+    Connection, ErrorCode, MAIN_DB, OpenFlags, OptionalExtension, Transaction, TransactionBehavior,
+    TransactionState, ffi,
 };
 use uuid::Uuid;
 
@@ -339,6 +339,46 @@ impl Vault {
         self.with_connection(file, true, |conn| {
             let tx = conn.transaction()?;
             let result = read(&tx)?;
+            tx.commit()?;
+            Ok(result)
+        })
+    }
+
+    /// Nạp duy nhất một lần vào Workspace tạm trống. Gắn mốc nguồn trong
+    /// cùng giao dịch, trước khi công bố, nên lần ghi nghiệp vụ sau mới tăng mốc.
+    pub(super) fn initialize_restored_workspace<T>(
+        &self,
+        source_seq: i64,
+        load: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
+        self.with_connection(DbFile::Workspace, false, |conn| {
+            let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let nonempty: bool = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM vault_info) OR EXISTS (SELECT 1 FROM objects)",
+                [],
+                |row| row.get(0),
+            )?;
+            if nonempty || workspace_commit_seq(&tx)? != 0 {
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Restore requires an empty workspace"));
+            }
+            tx.pragma_update(None, "defer_foreign_keys", true)?;
+            let result = load(&tx)?;
+            let bad_key: Option<String> = tx
+                .query_row(
+                    r#"SELECT "table" FROM pragma_foreign_key_check LIMIT 1"#,
+                    [],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(table) = bad_key {
+                return Err(AppError::new("io.unreadable")
+                    .with_detail(format!("Invalid foreign key after restore in {table}")));
+            }
+            tx.execute(
+                "UPDATE workspace_marks SET commit_seq = ?1 WHERE singleton = 1",
+                [source_seq],
+            )?;
             tx.commit()?;
             Ok(result)
         })

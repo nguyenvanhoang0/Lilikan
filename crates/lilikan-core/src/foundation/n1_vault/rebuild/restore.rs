@@ -1,0 +1,266 @@
+//! Điều phối dựng Workspace mới. Sổ trên máy do adapter thực hiện giao diện đăng ký.
+
+use std::{
+    fs::{self, File, OpenOptions},
+    io,
+    path::{Path, PathBuf},
+};
+
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+
+use super::{
+    super::{
+        file_errors::with_file_retry,
+        package::{RestoreCodecRegistry, open_package_for_restore},
+        storage::Vault,
+    },
+    files::{restore_assets, verify_restored_assets},
+    folder::resolved_destination,
+    payload,
+};
+use crate::common::{
+    breakpoint::breakpoint,
+    clock::{Clock, SystemClock},
+    error::AppError,
+};
+
+/// Yêu cầu dựng kho từ bộ tệp cục bộ. Adapter dùng cùng gốc vùng tạm riêng
+/// cho các lượt dựng, trên cùng ổ với Workspace chính thức và ngoài bộ tệp.
+pub struct RestoreVaultRequest<'a> {
+    pub job_id: Uuid,
+    pub package_directory: &'a Path,
+    pub vault_folder: &'a Path,
+    pub staging_root: &'a Path,
+}
+
+/// Dấu dùng để xác định gửi lại. Đích là đường dẫn đã chuẩn hóa mà kho sẽ dùng.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RestoreIdentity {
+    pub job_id: Uuid,
+    pub manifest_sha256: [u8; 32],
+    pub vault_folder: PathBuf,
+    pub source_vault_id: Option<Uuid>,
+}
+
+/// Danh tính giữ bền trong sổ và tình trạng công bố của lượt dựng.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RestoreRegistration {
+    Reserved(Uuid),
+    Registered(Uuid),
+}
+
+/// Bản dựng đã đóng kết nối và đọc kiểm. Đăng ký chỉ nhận được giá trị này
+/// sau khi giao dịch và kiểm dữ liệu hoàn tất.
+pub struct VerifiedWorkspace<'a> {
+    identity: &'a RestoreIdentity,
+    vault_id: Uuid,
+    directory: &'a Path,
+}
+
+impl VerifiedWorkspace<'_> {
+    /// Dấu yêu cầu đã gắn khi dành chỗ.
+    pub fn identity(&self) -> &RestoreIdentity {
+        self.identity
+    }
+
+    /// ID theo gói Toàn Thư viện hoặc ID đã dành cho gói Truyện.
+    pub fn vault_id(&self) -> Uuid {
+        self.vault_id
+    }
+
+    /// Vùng tạm đã xác thực, cùng ổ với bản làm việc chính thức.
+    pub fn directory(&self) -> &Path {
+        self.directory
+    }
+}
+
+/// Giao diện giữa A17 và sổ duy nhất của B24. Mọi kiểm tra đồng thời và
+/// thay sổ thực hiện theo khóa P-B11. Dành ID không đưa kho vào danh sách.
+pub trait RestoreRegistry {
+    /// Đọc kết quả hoặc ý định có sẵn với cùng dấu và đích. Gói hoặc đích
+    /// khác của cùng việc, đích đã thuộc kho khác hoặc ID nguồn đã thuộc
+    /// bản làm việc khác trả `conflict.state`.
+    fn lookup(&self, identity: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError>;
+
+    /// Dành ID bền vững cho việc. Kiểm lại điều kiện lookup dưới khóa ghi;
+    /// giữ ID gói Toàn Thư viện, hoặc dùng ID đã dành/cấp mới cho gói Truyện.
+    /// Sau khi phục hồi một lần công bố đã ghi ý định, trả trạng thái Registered.
+    fn reserve(&self, identity: &RestoreIdentity) -> Result<RestoreRegistration, AppError>;
+
+    /// Nhận vùng tạm đã kiểm, lưu bền ý định trước đổi tên và chốt mục
+    /// cùng kết quả việc trong một lần thay sổ. Từ đây sổ sở hữu vùng tạm
+    /// nếu có ý định công bố đang chờ phục hồi. Nếu lỗi trước khi ghi ý định,
+    /// sổ dọn vùng tạm hoặc để lượt gửi lại dọn sau khi lấy khóa.
+    fn publish(&self, workspace: VerifiedWorkspace<'_>) -> Result<(), AppError>;
+}
+
+/// Kết quả dựng hoặc kết quả đọc lại từ sổ của cùng việc.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RestoredVault {
+    pub vault_id: Uuid,
+    pub unsupported_codecs: Vec<String>,
+}
+
+/// Kiểm gói, dựng trong một giao dịch vào Workspace mới, đọc lại rồi đăng ký.
+/// Gói hỏng trả `io.unreadable`, gói mới hơn trả `vault.format_newer`,
+/// đích đang dựng trả `vault.locked`, và xung đột danh tính trả `conflict.state`.
+pub fn vault_backup_restore(
+    request: &RestoreVaultRequest<'_>,
+    codecs: &RestoreCodecRegistry<'_>,
+    registry: &dyn RestoreRegistry,
+) -> Result<RestoredVault, AppError> {
+    restore_vault(request, codecs, registry, &SystemClock::default())
+}
+
+pub(super) fn restore_vault(
+    request: &RestoreVaultRequest<'_>,
+    codecs: &RestoreCodecRegistry<'_>,
+    registry: &dyn RestoreRegistry,
+    clock: &dyn Clock,
+) -> Result<RestoredVault, AppError> {
+    let source_directory = with_file_retry(clock, || request.package_directory.canonicalize())?;
+    let source = open_package_for_restore(&source_directory, codecs, clock)?;
+    for record in &source.package.records {
+        if record["codec_version"]
+            .as_u64()
+            .is_some_and(|version| version > 1)
+        {
+            return Err(
+                AppError::new("vault.format_newer").with_detail("Workspace record codec version")
+            );
+        }
+    }
+
+    let vault_folder = with_file_retry(clock, || request.vault_folder.canonicalize())?;
+    if !with_file_retry(clock, || fs::metadata(&vault_folder))?.is_dir() {
+        return Err(AppError::new("input.invalid").with_detail("Vault folder is not a directory"));
+    }
+    let identity = RestoreIdentity {
+        job_id: request.job_id,
+        manifest_sha256: source.manifest_sha256,
+        vault_folder,
+        source_vault_id: source.package.manifest.vault_id,
+    };
+    if let Some(RestoreRegistration::Registered(vault_id)) = registry.lookup(&identity)? {
+        return Ok(RestoredVault {
+            vault_id,
+            unsupported_codecs: source.package.unsupported_codecs,
+        });
+    }
+    let root = resolved_destination(request.staging_root, clock)?;
+    if [&source_directory, &identity.vault_folder]
+        .into_iter()
+        .any(|path| path.starts_with(&root) || root.starts_with(path))
+    {
+        return Err(AppError::new("input.invalid")
+            .with_detail("Restore source or vault folder overlaps staging"));
+    }
+    let _lock = lock_destination(&root, &identity.vault_folder, clock)?;
+    let directory = root.join(identity.job_id.to_string());
+    let vault_id = match registry.reserve(&identity)? {
+        RestoreRegistration::Reserved(id) => id,
+        RestoreRegistration::Registered(vault_id) => {
+            return Ok(RestoredVault {
+                vault_id,
+                unsupported_codecs: source.package.unsupported_codecs,
+            });
+        }
+    };
+    if identity
+        .source_vault_id
+        .is_some_and(|source_id| source_id != vault_id)
+    {
+        return Err(
+            AppError::new("conflict.state").with_detail("Reserved vault ID differs from package")
+        );
+    }
+    let mut stage = Stage::create(directory, clock)?;
+    let vault = Vault::open(&stage.directory)?;
+    restore_assets(
+        &source_directory,
+        &stage.directory,
+        &source.package.manifest,
+        clock,
+    )?;
+    let loaded = payload::populate(&vault, &source, codecs, vault_id, &identity.vault_folder);
+    #[cfg(test)]
+    let loaded = loaded.inspect_err(|error| {
+        if crate::common::breakpoint::is_breakpoint(error, "rebuild.after_first_blob") {
+            stage.keep = true;
+        }
+    });
+    loaded?;
+    drop(vault);
+
+    let vault = Vault::open(&stage.directory)?;
+    payload::verify(&vault, &source, codecs, vault_id, &identity.vault_folder)?;
+    verify_restored_assets(&stage.directory, &source.package.manifest, clock)?;
+    drop(vault);
+    breakpoint!("rebuild.after_validate", {
+        stage.keep = true;
+    });
+    stage.keep = true;
+    registry.publish(VerifiedWorkspace {
+        identity: &identity,
+        vault_id,
+        directory: &stage.directory,
+    })?;
+    breakpoint!("rebuild.after_register");
+
+    Ok(RestoredVault {
+        vault_id,
+        unsupported_codecs: source.package.unsupported_codecs,
+    })
+}
+
+fn lock_destination(root: &Path, destination: &Path, clock: &dyn Clock) -> Result<File, AppError> {
+    let key = Sha256::digest(destination.as_os_str().as_encoded_bytes());
+    with_file_retry(clock, || fs::create_dir_all(root))?;
+    let path = root.join(format!("{key:x}.lock"));
+    let file = with_file_retry(clock, || {
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+    })?;
+    fs2::FileExt::try_lock_exclusive(&file).map_err(|error| {
+        if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() {
+            AppError::new("vault.locked")
+        } else {
+            AppError::from(error)
+        }
+    })?;
+    Ok(file)
+}
+
+struct Stage {
+    directory: PathBuf,
+    keep: bool,
+}
+
+impl Stage {
+    fn create(directory: PathBuf, clock: &dyn Clock) -> Result<Self, AppError> {
+        // reserve đã hòa giải ý định có thể công bố. Thư mục mang ID việc
+        // còn ở đây thuộc lần dựng dở trước và chỉ lượt giữ khóa mới được dọn.
+        with_file_retry(clock, || match fs::remove_dir_all(&directory) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            result => result,
+        })?;
+        with_file_retry(clock, || fs::create_dir(&directory))?;
+        Ok(Self {
+            directory,
+            keep: false,
+        })
+    }
+}
+
+impl Drop for Stage {
+    fn drop(&mut self) {
+        if !self.keep {
+            let _ = fs::remove_dir_all(&self.directory);
+        }
+    }
+}

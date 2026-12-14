@@ -189,11 +189,9 @@ impl Backup<'_> {
         if let Some(journal) = journal {
             journal.save(io, stage_dir)?;
         }
-        publications::write_metadata(io, stage_dir, &info)?;
-        publications::sync_tree(io, stage_dir)?;
-        check_cancelled(cancel)?;
-        let path = root.join(generation.name());
-        io.rename("backup.rename_generation", stage_dir, &path)?;
+        let path = publications::publish_generation(io, stage_dir, &root, &info, || {
+            check_cancelled(cancel)
+        })?;
         stage.published = true;
         publications::sync_directory(io, &root)?;
         observe(Boundary::AfterRename)?;

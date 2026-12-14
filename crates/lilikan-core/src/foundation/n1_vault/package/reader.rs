@@ -7,14 +7,15 @@ use std::{
     path::Path,
 };
 
+use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use super::{
-    CodecRegistry, PackageCodec, PackageFile, PackageFileKind, PackageManifest, StagingIo,
+    CodecRegistry, PackageFile, PackageFileKind, PackageManifest, RestoreCodecRegistry, StagingIo,
     manifest::{asset_path, codec_directory, limits, valid_codec_name},
 };
-use crate::common::error::AppError;
+use crate::common::{clock::Clock, error::AppError};
 
 mod references;
 
@@ -32,9 +33,52 @@ pub struct VerifiedPackage {
 /// Mở gói v2 và kiểm toàn vẹn. Trả `io.unreadable` kèm tên tệp hoặc đích thiếu.
 /// Gói có codec lạ vẫn đọc được phần đã biết khi mọi tệp kê khai có byte hợp lệ.
 pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPackage, AppError> {
-    read_package(root, codecs, StagingIo(None)).map_err(|error| match error {
-        ReadError::Invalid(error) | ReadError::Unverified(error) => error,
-    })
+    read_package(root, Readers::Capture(codecs), StagingIo(None))
+        .map(|verified| verified.package)
+        .map_err(ReadError::into_app_error)
+}
+
+pub(in crate::foundation::n1_vault) struct RestorePackage {
+    pub package: VerifiedPackage,
+    pub manifest_sha256: [u8; 32],
+    pub module_records: BTreeMap<String, Vec<Value>>,
+}
+
+pub(in crate::foundation::n1_vault) fn open_package_for_restore(
+    root: &Path,
+    codecs: &RestoreCodecRegistry<'_>,
+    clock: &dyn Clock,
+) -> Result<RestorePackage, AppError> {
+    read_package(root, Readers::Restore(codecs), StagingIo(Some(clock)))
+        .map_err(ReadError::into_app_error)
+}
+
+enum Readers<'a, 'b> {
+    Capture(&'a CodecRegistry<'b>),
+    Restore(&'a RestoreCodecRegistry<'b>),
+}
+
+impl Readers<'_, '_> {
+    fn has(&self, name: &str) -> bool {
+        match self {
+            Self::Capture(codecs) => codecs.get(name).is_some(),
+            Self::Restore(codecs) => codecs.get(name).is_some(),
+        }
+    }
+
+    fn validate(&self, name: &str, record: &Value) -> Result<(), AppError> {
+        match self {
+            Self::Capture(codecs) => codecs.get(name).map(|codec| codec.validate(record)),
+            Self::Restore(codecs) => codecs.get(name).map(|codec| codec.validate(record)),
+        }
+        .unwrap_or(Ok(()))
+    }
+}
+
+#[derive(Deserialize)]
+struct ManifestVersion {
+    format_version: u32,
+    min_reader_format_version: u32,
 }
 
 // Chỉ xác nhận hỏng khi có bằng chứng từ dữ liệu hoặc danh sách tệp đã đọc.
@@ -43,8 +87,8 @@ pub(in crate::foundation::n1_vault) fn verify_backup_package(
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
 ) -> Result<Option<VerifiedPackage>, AppError> {
-    match read_package(root, codecs, io) {
-        Ok(verified) => Ok(Some(verified)),
+    match read_package(root, Readers::Capture(codecs), io) {
+        Ok(verified) => Ok(Some(verified.package)),
         Err(ReadError::Invalid(_)) => Ok(None),
         Err(ReadError::Unverified(error)) => Err(error),
     }
@@ -57,6 +101,12 @@ enum ReadError {
 }
 
 impl ReadError {
+    fn into_app_error(self) -> AppError {
+        match self {
+            Self::Invalid(error) | Self::Unverified(error) => error,
+        }
+    }
+
     fn invalid(relative: &str, detail: impl std::fmt::Display) -> Self {
         Self::Invalid(invalid(relative, detail))
     }
@@ -102,15 +152,30 @@ impl<R: Read> Read for RetryingReader<'_, R> {
 
 fn read_package(
     root: &Path,
-    codecs: &CodecRegistry<'_>,
+    readers: Readers<'_, '_>,
     io: StagingIo<'_>,
-) -> Result<VerifiedPackage, ReadError> {
+) -> Result<RestorePackage, ReadError> {
     let version = limits().map_err(ReadError::Unverified)?.version;
     let manifest_name = "manifest.json";
     let mut bytes = Vec::new();
     open_file(root, manifest_name, io)?
         .read_to_end(&mut bytes)
         .map_err(|error| ReadError::io(manifest_name, error))?;
+    let manifest_sha256 = if matches!(readers, Readers::Restore(_)) {
+        let header: ManifestVersion = serde_json::from_slice(&bytes)
+            .map_err(|error| ReadError::invalid(manifest_name, error))?;
+        if header.format_version >= version
+            && header.min_reader_format_version > 0
+            && (header.format_version > version || header.min_reader_format_version > version)
+        {
+            return Err(ReadError::Invalid(
+                AppError::new("vault.format_newer").with_detail(manifest_name),
+            ));
+        }
+        Sha256::digest(&bytes).into()
+    } else {
+        [0; 32]
+    };
     let manifest: PackageManifest =
         serde_json::from_slice(&bytes).map_err(|error| ReadError::invalid(manifest_name, error))?;
     drop(bytes);
@@ -135,7 +200,7 @@ fn read_package(
                 format!("Invalid codec directory: {name}"),
             ));
         }
-        if codecs.get(name).is_none() {
+        if !readers.has(name) {
             unsupported_codecs.push(name.clone());
         }
     }
@@ -157,19 +222,23 @@ fn read_package(
     let mut records = Vec::new();
     let mut content = BTreeMap::new();
     let mut used_codecs = BTreeSet::new();
+    let mut record_codecs = Vec::new();
     for entry in &manifest.files {
         let relative = entry.path.as_str();
         if let Some(name) = &entry.codec {
             used_codecs.insert(name);
         }
         let file = open_file(root, relative, io)?;
-        let codec = entry.codec.as_deref().and_then(|name| codecs.get(name));
+        let codec = entry.codec.as_deref();
         let known_batch = matches!(
             entry.kind,
             PackageFileKind::Content | PackageFileKind::Records
-        ) && (entry.codec.is_none() || codec.is_some());
+        ) && codec.is_none_or(|name| readers.has(name));
         if known_batch {
-            verify_batch(file, entry, codec, &mut records, &mut content)?;
+            verify_batch(file, entry, &readers, &mut records, &mut content)?;
+            if matches!(readers, Readers::Restore(_)) {
+                record_codecs.resize(records.len(), codec);
+            }
         } else {
             let mut digest = Sha256::new();
             let size = io::copy(&mut BufReader::new(file), &mut digest)
@@ -189,21 +258,38 @@ fn read_package(
         }
     }
     references::verify(&manifest, &records, &content, &assets).map_err(ReadError::Invalid)?;
-    Ok(VerifiedPackage {
-        records,
-        content: content
-            .into_iter()
-            .map(|(key, (tree, _))| (key, tree))
-            .collect(),
-        manifest,
-        unsupported_codecs,
+    let mut module_records = BTreeMap::<String, Vec<Value>>::new();
+    if !record_codecs.is_empty() {
+        for (record, codec) in std::mem::take(&mut records).into_iter().zip(record_codecs) {
+            if let Some(name) = codec {
+                module_records
+                    .entry(name.to_owned())
+                    .or_default()
+                    .push(record);
+            } else {
+                records.push(record);
+            }
+        }
+    }
+    Ok(RestorePackage {
+        package: VerifiedPackage {
+            records,
+            content: content
+                .into_iter()
+                .map(|(key, (tree, _))| (key, tree))
+                .collect(),
+            manifest,
+            unsupported_codecs,
+        },
+        manifest_sha256,
+        module_records,
     })
 }
 
 fn verify_batch<'a>(
     file: impl Read,
     entry: &'a PackageFile,
-    codec: Option<&dyn PackageCodec>,
+    readers: &Readers<'_, '_>,
     records: &mut Vec<Value>,
     content: &mut DecodedContent<'a>,
 ) -> Result<(), ReadError> {
@@ -252,8 +338,8 @@ fn verify_batch<'a>(
                     "Invalid record kind or codec version",
                 ));
             }
-            if let Some(codec) = codec {
-                codec.validate(&record).map_err(|error| {
+            if let Some(codec) = entry.codec.as_deref() {
+                readers.validate(codec, &record).map_err(|error| {
                     ReadError::invalid(relative, error.detail.as_deref().unwrap_or(&error.code))
                 })?;
             }
@@ -432,7 +518,14 @@ mod tests {
             io: StagingIo(Some(&clock)),
         };
         let mut records = Vec::new();
-        verify_batch(file, &entry, None, &mut records, &mut BTreeMap::new()).unwrap();
+        verify_batch(
+            file,
+            &entry,
+            &Readers::Capture(&CodecRegistry::default()),
+            &mut records,
+            &mut BTreeMap::new(),
+        )
+        .unwrap();
         assert_eq!(
             records,
             [serde_json::json!({"kind": "story", "codec_version": 1})]

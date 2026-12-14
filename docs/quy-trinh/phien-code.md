@@ -52,6 +52,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
 - Theo [quy-uoc-ma.md](quy-uoc-ma.md): định danh tiếng Anh theo bảng từ, chú thích tiếng Việt, chữ giao diện qua `t()`.
 - Mỗi hành vi mới có bộ thử gần nó. Mô-đun có ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp.
 - Gặp chỗ đặc tả chưa nói: chọn cách hẹp nhất, ghi câu hỏi vào mục Bàn giao của phiếu.
+- **Không mở lại mã của phiếu đã gộp** (quyết định 14/12, để giảm ngữ cảnh đọc lặp). Dùng mục **Điểm nối** của phiếu, chữ ký công khai, bộ thử của phần đó và Bàn giao của phiếu trước. Tìm bằng `rg` theo tên hàm và đọc đúng đoạn cần, không mở cả tệp. Chỉ mở thân hàm khi một trong ba điều đúng: tài liệu và Điểm nối không đủ để giải quyết vấn đề; ca đỏ trỏ vào đó; phiếu chính là sửa mã đó. Khi mở thì ghi một dòng vào Bàn giao: tệp và lý do, cùng chỗ với phần đọc ngoài mục lục.
 - **Ca đỏ trước, sửa sau.** Mỗi ca của Bảng ca (hay ca tái hiện của người duyệt) chạy đỏ trên mã cũ trước khi sửa, và phải thật sự chạm điểm ngắt hay thứ tự nó nói tới (kiểm bằng đồng hồ, điểm ngắt điều khiển được của [P-A14](../phieu/P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md), [P-B19](../phieu/P-B19-dong-ho-va-giu-lenh-cho-bo-thu-giao-dien.md)). Ca xanh ngay từ đầu không chứng minh gì. Ngoại lệ: ô mà mã cũ đã cho đúng kết quả bắt buộc (ví dụ "đóng êm → `clean` không đổi") là **ca hồi quy**: ghi rõ "hồi quy, xanh trên mã cũ" trong kế hoạch và bộ thử; mỗi bảng ca vẫn phải có ít nhất một ô đỏ thật (quyết định 09/12, duyệt kế hoạch #113).
 - **Kiểm nhanh khi đang sửa:** `python3 tools/quick_check.py` chỉ chạy bộ kiểm của vùng đã đổi so với `origin/main`, đầu ra rút gọn. Bộ đầy đủ chạy một lần ở mục 4.
 
@@ -60,7 +61,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
 Quyết định 08/12, sau phân tích phiên làn B: phiên làm bốn phiếu liền tốn 133,8M token, bằng 52% số đo; ngữ cảnh cuối phiên lên 330–369k, gấp 2,2–2,5 lần ngưỡng.
 
 - **Một phiên chỉ một phiếu, hoặc một lượt sửa của một PR.** Xong thì kết thúc phiên; việc kế mở phiên mới.
-- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng 150k token; cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao.
+- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng 150k token; cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao. Dừng giữa chừng thì phiếu giữ `dang_lam` và PR giữ nháp; không ghi `cho_duyet` hay «chờ duyệt» vào phiếu hoặc Bàn giao.
 - Họ lỗi lần thứ 3 không sửa tiếp trong phiên mới: ghi bất biến nghi bị thiếu vào Câu hỏi cho chủ dự án. Đây là dấu hiệu phiếu thiếu bất biến, không phải thiếu thời gian.
 
 ## 4. Trước khi kết thúc
@@ -94,6 +95,7 @@ Giao diện có đổi: chụp màn hình trạng thái thường, rỗng, lỗi
 - Điền mục Bàn giao của phiếu theo khung trong [phieu-viec.md](phieu-viec.md): tối đa khoảng 400 chữ, chỉ trạng thái hiện tại, có dòng Tiêu hao (% hạn mức 5 giờ trước → sau, số phiên, ngữ cảnh cao nhất). Lịch sử các vòng sửa ghi ở bình luận PR, không chép vào phiếu.
 - **Một nguồn:** thân PR dẫn tới Bàn giao, không chép lại. Không sửa `docs/phieu/README.md` (bảng sinh tự động).
 - Đổi trạng thái `cho_duyet` ở dòng đầu tệp phiếu, mở PR vào `main` theo mẫu. Một PR một phiếu.
+- **Phiếu `cho_duyet` thì PR phải sẵn sàng duyệt, không nháp** (quyết định 14/12, sau PR #221: phiếu ghi chờ duyệt nhưng PR còn nháp nên người duyệt dừng ở cổng `duyet-1`). Phiên Claude Code mở PR nháp theo mặc định: trước khi kết thúc, đổi PR sang sẵn sàng duyệt (`gh api -X POST repos/<owner>/<repo>/pulls/<số>/ccr/ready_for_review`; `gh pr ready` không chạy được ở phiên Claude Code). Phiên đã kết thúc mà PR còn nháp trong khi phiếu `cho_duyet`: TL hoặc chủ dự án chuyển, người duyệt không tự chuyển.
 - **Không commit chỉ để ghi kết quả CI.** Kết quả CI hiện ngay trên PR; cần ghi chú thì viết bình luận PR. Mỗi commit thêm làm CI chạy lại cả năm job.
 - Không gộp PR của chính mình. Không đẩy thẳng `main`. PR TL và PR chỉ bổ sung tài liệu hoặc quy trình gộp không cần chờ CI xanh ([duyet-pr.md](duyet-pr.md) §8, "Gộp PR TL, tài liệu và quy trình").
 

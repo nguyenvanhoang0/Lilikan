@@ -139,31 +139,44 @@ impl SearchProjector for DocProjector {
 }
 
 fn visit_segments(node: &Value, path: &str, segments: &mut Vec<SearchSegment>) {
-    if let Some(text) = node.get("text").and_then(Value::as_str) {
-        segments.push(SearchSegment {
-            key: path.into(),
-            text: text.into(),
-        });
-        return;
-    }
-    let Some(children) = node.get("content").and_then(Value::as_array) else {
-        return;
-    };
-    let mut text = String::new();
-    for (i, child) in children.iter().enumerate() {
-        if let Some(inline) = child.get("text").and_then(Value::as_str) {
-            text.push_str(inline);
-        } else {
-            if !text.is_empty() {
-                text.push('\n');
+    if node.get("text").and_then(Value::as_str).is_none()
+        && let Some(children) = node.get("content").and_then(Value::as_array)
+    {
+        for (index, child) in children.iter().enumerate() {
+            if child.get("text").and_then(Value::as_str).is_none() {
+                visit_segments(child, &format!("{path}/content/{index}"), segments);
             }
-            visit_segments(child, &format!("{path}/content/{i}"), segments);
         }
     }
-    if !text.is_empty() {
+    if let Some((text, _)) = segment_text(node) {
         segments.push(SearchSegment {
             key: path.into(),
             text,
         });
     }
+}
+
+/// Lấy đoạn dùng cho khóa v1 và số nút xuống dòng đầu đoạn từ blob đã đọc.
+pub(super) fn read_segment(content: &Value, segment_key: &str) -> Option<(String, usize)> {
+    content.pointer(segment_key).and_then(segment_text)
+}
+
+// V1 bỏ ngắt dòng đầu. Giữ số nút đó để chiếu vị trí v1 về đoạn gốc lúc đọc.
+fn segment_text(node: &Value) -> Option<(String, usize)> {
+    if let Some(text) = node.get("text").and_then(Value::as_str) {
+        return Some((text.into(), 0));
+    }
+    let children = node.get("content").and_then(Value::as_array)?;
+    let mut text = String::new();
+    let mut leading_breaks = 0;
+    for child in children {
+        if let Some(inline) = child.get("text").and_then(Value::as_str) {
+            text.push_str(inline);
+        } else if !text.is_empty() {
+            text.push('\n');
+        } else if child["type"] == "hardBreak" {
+            leading_breaks += 1;
+        }
+    }
+    (!text.is_empty()).then_some((text, leading_breaks))
 }

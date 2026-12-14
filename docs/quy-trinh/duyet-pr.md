@@ -59,6 +59,8 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 **Không duyệt PR nháp.** PR ở trạng thái nháp (`draft`) chưa vào vòng duyệt: người duyệt không viết báo cáo, không ghi lỗi Chặn cho phần chưa làm. Vòng 1 bắt đầu khi PR chuyển sang sẵn sàng duyệt. Ngoại lệ: người làm ghi rõ trong PR cần xem trước một phần cụ thể; khi đó chỉ góp ý phần đó và không tính là vòng duyệt (thêm 06/12 sau PR #58).
 
+**PR nháp mà phiếu đã `cho_duyet`** (thêm 14/12 sau PR #221): đây là sót của người làm, không phải lý do để duyệt. Người duyệt dừng ở cổng, không viết báo cáo, không tự chuyển PR sang sẵn sàng; báo chủ dự án hoặc TL một dòng nêu số PR. TL kiểm CI rồi chuyển PR sang sẵn sàng, người duyệt bắt đầu vòng 1 sau đó.
+
 ### Mức góp ý
 
 | Mức | Nghĩa | Xử lý |
@@ -79,6 +81,8 @@ Lỗi ngoài miền vẫn được ghi, nhưng chỉ ở mức Nên sửa hoặc
 Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải lỗi, nếu người làm đã chọn cách hẹp và ghi câu hỏi ở Bàn giao. Người duyệt không hạ câu hỏi thành lỗi Chặn. Lỗi thật mà cách sửa đúng còn phụ thuộc một câu hỏi chưa trả lời thì ghi ở mục Câu hỏi, kèm hướng sửa dự kiến cho từng câu trả lời; lỗi mà đặc tả hoặc DDL đã quyết hướng sửa thì vẫn là Chặn.
 
 **Lỗi ở mã của phiếu đã gộp** (không do PR này đưa vào) không chặn PR đang duyệt. Người duyệt đề xuất phiếu mới ở mục Câu hỏi.
+
+**Đọc mã ngoài PR** (14/12). Người duyệt đọc bản đổi của PR và bộ thử của nó, không mở lại mã của phiếu đã gộp. Cần biết chỗ nối thì dùng mục Điểm nối của phiếu, chữ ký công khai và bộ thử của phần đó. Chỉ mở thân hàm của phiếu khác khi lỗi đang nêu phụ thuộc vào đó; ghi tệp và lý do ở báo cáo duyệt.
 
 **Tra tài liệu trước khi hỏi hoặc nêu vấn đề** (05/12). Trước khi ghi một câu hỏi, hoặc một lỗi dựa trên chỗ "đặc tả chưa nói", người duyệt tra theo thứ tự:
 

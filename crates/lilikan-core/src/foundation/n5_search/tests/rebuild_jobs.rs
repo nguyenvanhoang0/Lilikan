@@ -324,7 +324,7 @@ fn paused_registry(workspace: &Workspace) -> (SearchIndex, RebuildGate) {
     )
 }
 
-fn wait_until_idle(index: &SearchIndex) {
+pub(super) fn wait_until_idle(index: &SearchIndex) {
     let deadline = Instant::now() + WAIT;
     while super::super::rebuild::rebuild_is_active(index.vault()).unwrap() {
         assert!(Instant::now() < deadline, "Rebuild did not finish");

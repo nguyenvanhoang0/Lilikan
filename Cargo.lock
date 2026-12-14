@@ -2239,6 +2239,7 @@ dependencies = [
  "ts-rs",
  "unicode-general-category",
  "unicode-normalization",
+ "unicode-segmentation",
  "uuid",
  "zstd",
 ]
