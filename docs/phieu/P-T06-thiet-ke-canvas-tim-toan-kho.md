@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [docs/thiet-ke](../thiet-ke/README.md) (bảng M06 mới, A0, F5), P-B27 và P-B29 (phiếu dựng và nối màn tìm, còn là dự kiến), `app/src/lib/i18n/vi.json`.
 - **Bản sửa của** Không có. Tách từ nhóm 5 của bản đầu [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) ngày 14/12.
 
-- **Làn** TL · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Làn** TL · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md) (hợp đồng kết quả và vùng khớp phải chốt); **Mở khóa** viết và giao P-B27, P-B29
 
 ## Mục lục đọc

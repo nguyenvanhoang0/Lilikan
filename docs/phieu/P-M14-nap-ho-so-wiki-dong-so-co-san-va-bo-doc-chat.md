@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md), hàm `load_wiki_profile` và `WikiProfileRecord` trong `m02_wiki/restore.rs`; [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md) dùng cùng hai tên này.
 - **Bản sửa của** [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md): phần chủ dự án chốt ngày 13/12 sau duyệt vòng 1 mà #210 chưa kịp cài.
 
-- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Codex (Nam349256)
+- **Làn** D · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** xong · **Nhận** Codex (Nam349256)
 - **Cần có trước** [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md); **Mở khóa** không chặn ca 1 của P-A17, chỉ cần xong trước khi A17 nạp vào Workspace đã có dòng sổ
 
 ## Mục lục đọc
