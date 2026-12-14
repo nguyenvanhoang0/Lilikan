@@ -44,7 +44,7 @@ Không migration; chỉ đọc.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (ca, mã `trang_thai`)
+- [ ] Kế hoạch (ca, mã `trang_thai`) — đã lập ca, chờ TL chốt mã.
 - [ ] `resolve_search_target`, ca khớp và đã đổi
 - [ ] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
 - [ ] Ghi Bàn giao
@@ -60,4 +60,18 @@ Lệnh Tauri và điều hướng (P-B27, P-B29); tìm mới (P-C12); sửa hợ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục `ma-rust`. Tra quy tắc tài liệu, khung Bàn giao và mẫu PR để nộp kế hoạch. Đối chiếu bốn tệp TOML, API đọc N3/N4, `crate::contracts`, mẫu P-D04 và quyết định TL #161, #225 để xác định ca và điểm cần chốt.
+- **Đã xong** Kế hoạch ca. Đích mở lấy từ một ảnh chụp kho nghiệp vụ. Mở mốc cũ 41 còn giữ thì trỏ đúng chữ ở mốc 41. Mở bản chính 42 thì chỉ dời vị trí nếu còn cùng chữ. Mất chữ thì về đầu Doc.
+- **Ca dự kiến**
+  1. Nạp hai JSON P-D04. Mỗi kết quả dương phải mở đúng Doc, mốc, đoạn và chữ; ca rỗng giữ 0 đích. Giữ hit TM-46 qua lần lưu TM-48; N5 hiện chỉ nhận tip bản chính nên không mở được mốc 41 qua đường tìm hiện tại.
+  2. Sau khi chụp hit, dời Doc rồi thay bản chính. Kiểm `da_doi` khi chữ dời từ offset 5 sang 8 và khi mất chữ thì về đầu Doc. N5 hiện loại hit cũ, không trả vị trí.
+  3. Chụp hit rồi xóa mềm Doc. Ca riêng giữ Doc hoạt động và dọn đúng mốc đã chụp. Kết quả phải phân biệt `bi_xoa` và `ban_cu_da_don`; N5 hiện không trả hai lý do.
+  4. Kiểm biên UTF-16 trên chữ gốc với TM-10/11 (NFD) và TM-14 (`👩‍💻X`, `X` ở 5). Offset UTF-16 của chính phép tìm đã đúng trên mã cũ và là ca hồi quy.
+- **Kiểm** Cổng `bat-dau` đạt trên `main`. `quick_check.py` đạt hai mục kiểm tài liệu. Ca trên là kế hoạch, chưa chạy ca đỏ hay bộ đầy đủ.
+- **Còn mở** P-C15 giữ `dang_lam`, dừng ở kế hoạch theo mục Hợp đồng. P-B27 và P-B29 còn chờ.
+- **Tiêu hao** Một phiên. Phiên này không có số đo hạn mức 5 giờ hay đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- **Cần chốt** TL bổ sung mã `khop`, `da_doi`, `bi_xoa`, `ban_cu_da_don` vào danh mục bằng PR riêng.
+- TL chỉ hợp đồng đọc mốc Doc được phép dùng. `crate::contracts` hiện chỉ có Wiki, Timeline và Lịch. Khi cả mốc cũ lẫn bản chính còn đọc được, đầu vào nào xác định bản cần mở và vùng chữ cần dò lại (ngữ cảnh, chế độ mở, chữ khớp hoặc cuối vùng)?
