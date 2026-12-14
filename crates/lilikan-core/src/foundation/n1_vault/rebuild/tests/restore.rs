@@ -1,5 +1,6 @@
 use std::{
     fs,
+    io::Write,
     path::{Path, PathBuf},
 };
 
@@ -106,8 +107,11 @@ impl Registry<'_> {
 
     fn save(&self, entries: &[Entry]) -> Result<(), AppError> {
         let temporary = self.0.join("vaults.json.tmp");
-        fs::write(&temporary, serde_json::to_vec(entries).unwrap())?;
-        fs::File::open(&temporary)?.sync_all()?;
+        let mut file = fs::File::create(&temporary)?;
+        file.write_all(&serde_json::to_vec(entries).unwrap())?;
+        // Windows cần quyền ghi trên chính handle dùng để flush.
+        file.sync_all()?;
+        drop(file);
         fs::rename(temporary, self.0.join("vaults.json"))?;
         Ok(())
     }
