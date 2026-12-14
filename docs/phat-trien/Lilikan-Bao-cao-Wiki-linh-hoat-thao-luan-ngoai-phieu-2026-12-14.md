@@ -158,7 +158,7 @@ TL đối chiếu báo cáo với repo. Số liệu ví dụ kiểm đúng: 12 n
 
 **Mới và đáng xem xét**
 
-- Neo văn bản và tổng hợp lên cấp cha. Tách «cấp quét», «cấp ngữ nghĩa», «cấp hiển thị và phạm vi tìm» là đúng hướng. Cần chốt chủ ghi khi viết hợp đồng: neo đã xác nhận do M3 giữ; phần tổng hợp lên Chương, Quyển, Truyện là chiếu dẫn xuất ở N5, không lưu thêm một bản.
+- Neo văn bản và tổng hợp lên cấp cha. Tách «cấp quét», «cấp ngữ nghĩa», «cấp hiển thị và phạm vi tìm» là đúng hướng. Chủ ghi (sửa 14/12 sau khi đối chiếu DDL v0): neo đã xác nhận do M4 giữ ở `tl_mentions` (Có mặt, Được nhắc, Góc nhìn) và do M2 giữ ở `wiki_text_links` (liên kết tên trong văn bản); phần tổng hợp lên Chương, Quyển, Truyện là chiếu dẫn xuất ở N5, không lưu thêm một bản.
 - Quan hệ «Không xác định» theo đề xuất của Nam, tốt hơn «mặc định người lạ»: lưu thưa, không sinh mọi cặp. Cần phân biệt «chưa duyệt» với «đã duyệt chưa xác định» ở mô hình dữ liệu M3.
 - Cặp đồng hiện chỉ là ứng viên, không phải bằng chứng quan hệ.
 - Mục Wiki động lấy ngược từ quan hệ: giữ nguyên tắc một chủ ghi, không lưu danh sách thứ hai.
@@ -176,5 +176,5 @@ TL đối chiếu báo cáo với repo. Số liệu ví dụ kiểm đúng: 12 n
 3. Chuyển định nghĩa giữa truyện: chỉ cấu hình, định nghĩa trường, loại quan hệ và mẫu truy vấn; làm sau, cùng đợt với gói A10.
 4. Giới hạn công thức: v0 dừng ở chỉ số số và bảng tra hai chiều như đã quyết; công thức tính toán chỉ làm sau khi kiểm chứng nhu cầu bằng thử Doc/Excel so với Lilikan trên mẫu.
 
-TL chưa đổi đặc tả và chưa tạo phiếu nào cho tới khi chủ dự án chốt bốn câu trên.
+**Đã đưa vào hợp đồng (14/12, theo yêu cầu chủ dự án).** Các mục «Mới và đáng xem xét» và phần biên của mục 1 đã vào [đặc tả 17 §6.9](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#69-neo-tự-động-cấp-tổng-hợp-và-quan-hệ-chưa-xác-định): ba cấp quét, ngữ nghĩa, hiển thị; tổng hợp lên cấp cha là chiếu dẫn xuất; ứng viên tách khỏi neo đã xác nhận (câu 1 theo đề nghị của TL: không tự xác nhận, không xác nhận hàng loạt ở v0); neo mơ hồ không tính; lịch quét theo đoạn; đổi tên Wiki có tùy chọn thay văn bản; quan hệ «Không xác định»; đồng hiện chỉ là ứng viên rà soát; mục Wiki động một chủ ghi. Câu 2, 3, 4 vẫn để sau và nằm ở mục Ngoài hợp đồng v0 của §6.9. Không đổi DDL, hợp đồng đọc hay mã; chỗ cần cột hoặc mã mới (giá trị đánh dấu của `rel_inference_marks.decision`, tham số khoảng chờ quét) là việc của phiếu M3, M4 khi viết. Chưa tạo phiếu nào.
 
