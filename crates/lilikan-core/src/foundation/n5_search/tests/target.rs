@@ -3,11 +3,12 @@ use serde_json::{Value, json};
 use crate::foundation::n4_versions::prune_history;
 
 use super::super::{
-    SearchHit, SearchTargetPosition, SearchTargetStatus, SearchTargetVersion, resolve_search_target,
+    SearchHit, SearchQueryReq, SearchScope, SearchTargetPosition, SearchTargetStatus,
+    SearchTargetVersion, resolve_search_target, search_query, start_search_rebuild,
 };
 use super::{
-    ArchiveOperation, DbFile, NOW, OpId, SaveKind, Workspace, archive, save, save_content,
-    save_content_as,
+    ArchiveOperation, BATCH_LIMIT, DbFile, NOW, OpId, SaveKind, Workspace, archive,
+    rebuild_jobs::wait_until_idle, save, save_content, save_content_as, scopes::StoryContext,
 };
 
 mod samples;
@@ -47,6 +48,45 @@ fn opens_captured_revision_after_a_new_save() {
     assert_eq!(opened.revision_id, Some(old));
     assert_eq!(opened.status, SearchTargetStatus::Matched);
     assert_eq!(opened.position, position("/content/0", 5));
+}
+
+// Nghiệm thu P-C15: hit của đích nhận còn đúng mốc sau các lần lưu ở ngữ cảnh mới.
+#[test]
+fn opens_a_moved_tip_after_it_becomes_history_in_the_destination() {
+    let workspace = Workspace::new();
+    let from = StoryContext::new(&workspace);
+    let to = StoryContext::new(&workspace);
+    let mut doc = from.doc(&workspace.editor(), "Bản thảo");
+    let old = save(&workspace.editor(), doc, "vệt chuyển");
+    workspace.update();
+    from.move_doc_to(&workspace, doc, &to);
+    doc.context_id = to.context;
+    start_search_rebuild(workspace.search(), BATCH_LIMIT, NOW).unwrap();
+    wait_until_idle(workspace.search());
+    let hit = search_query(
+        workspace.vault(),
+        SearchQueryReq {
+            query: "vệt chuyển",
+            scope: SearchScope::Doc(doc.context_id, doc.doc_id),
+            limit: BATCH_LIMIT,
+        },
+    )
+    .unwrap()
+    .remove(0);
+    assert_eq!(hit.revision_id, Some(old));
+    let editor = workspace.editor();
+    save(&editor, doc, "Vệt chuyển đã dời");
+    let tip = save(&editor, doc, "Giữ lại vệt chuyển");
+
+    let opened = exact(&workspace, &hit);
+    assert_eq!(opened.status, SearchTargetStatus::Matched);
+    assert_eq!(opened.revision_id, Some(old));
+    assert_eq!(opened.position, position("/content/0", 0));
+    let opened =
+        resolve_search_target(workspace.vault(), &hit, SearchTargetVersion::MainTip).unwrap();
+    assert_eq!(opened.status, SearchTargetStatus::Changed);
+    assert_eq!(opened.revision_id, Some(tip));
+    assert_eq!(opened.position, position("/content/0", 8));
 }
 
 // Nghiệm thu P-C15: đoạn cùng ID đã đổi chỗ, chữ NFD hòa khoảng cách hai phía.
@@ -173,6 +213,15 @@ fn pruned_hit_has_no_destination_but_the_new_tip_can_open() {
     assert_eq!(opened.status, SearchTargetStatus::Changed);
     assert_eq!(opened.revision_id, Some(tip));
     assert_eq!(opened.position, Some(SearchTargetPosition::Start));
+
+    let mut invalid = hit;
+    invalid.match_utf16 = Some(0..0);
+    assert_eq!(
+        resolve_search_target(workspace.vault(), &invalid, SearchTargetVersion::MainTip)
+            .unwrap_err()
+            .code,
+        "input.invalid"
+    );
 }
 
 // Nghiệm thu P-C15: biên giữa surrogate, ZWJ hoặc dấu chồng đều không hợp lệ.

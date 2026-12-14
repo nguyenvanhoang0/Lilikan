@@ -78,6 +78,9 @@ pub fn resolve_search_target(
         .ok_or_else(|| {
             AppError::new("input.invalid").with_detail("Expected a Doc search hit with a revision")
         })?;
+    if !hit.segment_key.is_empty() && hit.match_utf16.as_ref().is_some_and(Range::is_empty) {
+        return Err(invalid_span());
+    }
     let doc_id = DocId(hit.source_id);
     vault.read(DbFile::Workspace, |conn| {
         let archived = doc_archived(conn, hit, doc_id)?;
@@ -148,12 +151,20 @@ fn check_revision_context(
     if source.doc_id != doc_id {
         return Err(AppError::new("notfound.object"));
     }
-    // Sau khi dời Doc, tip ở ngữ cảnh nhận có thể giữ mốc viết ở ngữ cảnh cũ.
-    // Chỉ chấp nhận mốc khác ngữ cảnh khi có đúng tham chiếu tip tại đích.
+    // Sau khi dời Doc, ngữ cảnh nhận có thể giữ mốc cũ trong lịch sử của tip.
+    // Chỉ đi theo cha của cùng phiên bản để chứng minh mốc thuộc đích đang mở.
     if source.context_id != hit.context_id
         && !conn.query_row(
-            "SELECT EXISTS (SELECT 1 FROM doc_version_tips
-             WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3 AND revision_id = ?4)",
+            "WITH RECURSIVE lineage(revision_id) AS (
+                SELECT revision_id FROM doc_version_tips
+                WHERE context_id = ?1 AND doc_id = ?2 AND version_id = ?3
+                UNION
+                SELECT r.parent_revision_id FROM lineage l
+                JOIN doc_revisions r USING (revision_id)
+                WHERE r.doc_id = ?2 AND r.version_id = ?3
+                  AND r.parent_revision_id IS NOT NULL AND l.revision_id <> ?4
+             )
+             SELECT EXISTS (SELECT 1 FROM lineage WHERE revision_id = ?4)",
             params![
                 hit.context_id.to_bytes(),
                 doc_id.to_bytes(),
@@ -252,9 +263,6 @@ fn invalid_span() -> AppError {
 }
 
 fn matched_text<'a>(text: &'a str, span: &Range<usize>) -> Result<&'a str, AppError> {
-    if span.is_empty() {
-        return Err(invalid_span());
-    }
     let mut utf16 = 0;
     let mut boundaries =
         std::iter::once((0, 0)).chain(text.grapheme_indices(true).map(|(byte, grapheme)| {
