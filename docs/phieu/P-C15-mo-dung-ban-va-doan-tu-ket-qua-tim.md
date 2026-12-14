@@ -40,6 +40,7 @@ Trạng thái đích mở dùng `[n5.search].target_status` trong [danh mục m�
 - **Vị trí theo MHT-12.** Dùng cả hai biên `[đầu, cuối)` của vùng khớp từ P-C12 trên đoạn trong revision gốc. Lấy biên đầu làm offset mở. Ví dụ chữ `X` trong `👩‍💻X` ở `[5,6)`. MHT-12 áp dụng cả NFD, dấu chồng, ZWJ, cặp thay thế và ngắt dòng hợp lệ. Kết quả khớp tiêu đề có khóa đoạn rỗng và mở đầu Doc. Vùng khớp được truyền cho đoạn phải có `đầu < cuối` và cả hai biên cụm hợp lệ, sai biên trả `input.invalid`.
 - **Dời vị trí khi mở tip đã đổi.** Lấy đúng chữ từ vùng khớp của mốc nguồn còn đọc được. Tìm trong chính đoạn có cùng ID ổn định ở tip, so tương đương NFC và giữ chữ hoa, dấu khi đối chiếu. Chỉ nhận lượt khớp có cả hai biên trên cụm ký tự. Văn bản lưu và offset trả về dùng dạng gốc của tip. Nếu cùng chữ chuyển từ offset 5 sang 8 thì trả 8. Nếu có nhiều chỗ trúng, lấy offset gần offset cũ nhất, hòa thì chọn biên đầu nhỏ hơn. Thiếu đoạn, thiếu mốc nguồn hoặc mất chữ thì `da_doi` và mở đầu Doc.
 - **Đích không còn.** Doc đã xóa mềm trong ngữ cảnh hợp lệ trả `bi_xoa`. Khi yêu cầu đúng revision trong hit của Doc đang hoạt động nhưng mốc đã bị dọn, trả `ban_cu_da_don`. Cả hai trả trạng thái kèm ID Doc và không có revision hay vị trí mở. Đầu Doc là vị trí mặc định của một revision còn đọc được, kể cả khi không có vùng khớp.
+- **Mốc ngữ cảnh cũ sau khi dời Doc (chốt 14/12, theo duyệt vòng 1 #226).** Giữ cách từ chối: khi Doc đã dời sang B và đường nối từ tip ở B tới mốc cũ bị đứt vì mốc trung gian đã dọn (ví dụ hit ở mốc 41 của A, mốc tự lưu 42 đã dọn, tip ở B là 43), lõi trả `notfound.object`, không mở 41 từ B. Lý do: `doc_revisions.context_id` cố định theo ngữ cảnh đã ghi, `parent_revision_id` là ID yếu cho phép dọn, `doc_pins` không mang ngữ cảnh đích, và chưa có bảng dấu nguồn của lần dời (17 §2.3 nhắc ghi dấu nguồn hai bên nhưng DDL v0 chưa có). v0 cũng chưa có thao tác dời Doc giữa hai Truyện (P-C12). Mở lại câu này khi viết phiếu thao tác dời Doc: phiếu đó ghi dấu nguồn bền, rồi mới quyết định cho mở mốc cũ qua dấu nguồn, và khi ấy cân nhắc trả `ban_cu_da_don` thay vì `notfound.object` cho trường hợp mốc còn nhưng mất đường nối.
 
 ## Dữ liệu
 
@@ -76,4 +77,4 @@ Lệnh Tauri và điều hướng (P-B27, P-B29); tìm mới (P-C12); sửa hợ
 
 **Câu hỏi cho chủ dự án**
 
-- Sau khi dời Doc, nếu mốc 41 thuộc ngữ cảnh cũ còn giữ nhưng mốc trung gian 42 đã dọn, có cần mở 41 từ ngữ cảnh mới không? Hiện lõi trả `notfound.object` khi xác minh ngữ cảnh mới thiếu đường nối tới mốc 41.
+Không còn. Câu hỏi về mốc 41, 42 sau khi dời Doc đã chốt ngày 14/12 (xem mục Đã chốt): giữ từ chối ở v0, quyết định lại ở phiếu thao tác dời Doc.
