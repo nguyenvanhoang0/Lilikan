@@ -1,6 +1,6 @@
 # P-C12 · Tìm có dấu và không dấu đúng Unicode
 
-- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), P-T03, P-D05 (đã xong); **Mở khóa** P-C15, P-D04, P-B27
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ Không migration. Chỉ mục dựng lại khi `analyzer_version` đổi (đã c
 ## Nghiệm thu
 
 - [x] 11 ca (ca 7 gồm 7a và 7b) có bộ thử; đáp án từ tệp mẫu, không tự tính bằng chính mã Rust
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
