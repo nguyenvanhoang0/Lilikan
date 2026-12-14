@@ -4,6 +4,7 @@ mod catalog;
 mod kit;
 mod local;
 mod module;
+pub(in crate::foundation) mod rebuild_rows;
 mod received;
 mod scope;
 

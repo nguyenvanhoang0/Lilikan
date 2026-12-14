@@ -1,6 +1,7 @@
 //! N2 · Tạo tức thì và sắp xếp Truyện, Quyển, Chương trong kho.
 
 mod chapter;
+pub(super) mod rebuild_rows;
 mod storage;
 mod story;
 mod structure;

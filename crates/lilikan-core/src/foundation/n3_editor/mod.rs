@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
+pub(super) mod rebuild_rows;
 mod resume;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,

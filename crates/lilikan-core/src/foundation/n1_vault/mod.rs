@@ -12,6 +12,7 @@ pub mod jobs;
 pub mod object_registry;
 pub mod opening;
 pub mod package;
+pub mod rebuild;
 pub mod storage;
 
 mod catalog {

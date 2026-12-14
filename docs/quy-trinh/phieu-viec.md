@@ -50,6 +50,9 @@ Thư mục được sửa. Thư mục không được chạm.
 ## Hợp đồng
 Lệnh, kiểu, lỗi, sự kiện, bảng được ghi. Có đổi hợp đồng không (mặc định: không).
 
+## Điểm nối
+(Phiếu viết từ 14/12, khi có phiếu cần có trước đã gộp.) Mỗi phiếu cần có trước một dòng: tên hàm hoặc kiểu phiếu này gọi, tệp chứa nó, bộ thử đã có để đối chiếu cách dùng. Ví dụ: `P-A23` → `with_file_retry` ở `n1_vault/…`, ca dùng ở `…/tests.rs`. Người làm dùng đúng các điểm này, không mở lại mã phiếu trước ([phien-code.md](phien-code.md) §3).
+
 ## Dữ liệu
 Migration nào chạy; dữ liệu mẫu dùng; cách phục hồi khi lỗi.
 
@@ -161,5 +164,6 @@ Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 - **Tách mà vẫn song song:** phiếu đầu đặt API hoặc quy ước (chữ ký hàm, thư mục, cách gom) trong mục Hợp đồng; phiếu sau giữ nguyên để các phiếu khác không phải chờ.
 - **Một làn:** phiếu chạm hai làn tách thành hai phiếu nối nhau, hoặc ghi rõ phần của làn kia là gọi API có sẵn.
 - **Không đổi hợp đồng ngầm:** cần đổi DDL, danh mục, lệnh, lỗi, hợp đồng đọc thì mở phiếu `TL` riêng hoặc ghi mục **Hợp đồng** là "đổi", liệt kê bên dùng bị ảnh hưởng; người duyệt quyết.
+- **Điểm nối trước khi giao:** phiếu có phiếu cần có trước đã gộp thì TL điền mục **Điểm nối** trước khi chuyển `san_sang` (quyết định 14/12). Phiếu đã giao không phải sửa hàng loạt.
 - **Thiếu đặc tả:** ghi vào **Câu hỏi cho chủ dự án** ở Bàn giao, chọn cách hẹp và an toàn nhất trong phạm vi, không tự mở rộng tính năng.
 - **Ranh giới mới trước:** phiếu chạm ranh giới chưa có dòng MHT thì thêm dòng bằng phiếu `TL` trước khi chuyển `san_sang`.

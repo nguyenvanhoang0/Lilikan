@@ -83,3 +83,44 @@ impl<'a> CodecRegistry<'a> {
         self.codecs.get(name).copied()
     }
 }
+
+/// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
+pub trait RestoreCodec: Send + Sync {
+    fn name(&self) -> &str;
+
+    /// Kiểm bản ghi trước khi tạo vùng tạm. Dữ liệu thiếu hoặc sai trả `io.unreadable`.
+    fn validate(&self, record: &Value) -> Result<(), AppError>;
+
+    /// Nạp dữ liệu đã kiểm, giữ nguyên ID và thời điểm trong gói.
+    fn load(
+        &self,
+        workspace: &rusqlite::Transaction<'_>,
+        records: &[Value],
+    ) -> Result<(), AppError>;
+
+    /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.
+    fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>;
+}
+
+/// Các trình đọc và nạp đã được bên hợp thành ghép vào ca dựng kho.
+#[derive(Default)]
+pub struct RestoreCodecRegistry<'a> {
+    codecs: BTreeMap<String, &'a dyn RestoreCodec>,
+}
+
+impl<'a> RestoreCodecRegistry<'a> {
+    /// Đăng ký một codec. Tên sai hoặc trùng trả `input.invalid`.
+    pub fn register(&mut self, codec: &'a dyn RestoreCodec) -> Result<(), AppError> {
+        let name = codec.name();
+        if !valid_codec_name(name) || self.codecs.contains_key(name) {
+            return Err(AppError::new("input.invalid")
+                .with_detail(format!("Invalid or duplicate codec: {name}")));
+        }
+        self.codecs.insert(name.to_owned(), codec);
+        Ok(())
+    }
+
+    pub(in crate::foundation::n1_vault) fn get(&self, name: &str) -> Option<&dyn RestoreCodec> {
+        self.codecs.get(name).copied()
+    }
+}
