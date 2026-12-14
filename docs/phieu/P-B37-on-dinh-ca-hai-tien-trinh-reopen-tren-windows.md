@@ -30,6 +30,7 @@ Bằng chứng ngày 14/12: trong 8 lượt CI Windows đỏ gần nhất có 4 
 ## Đã chốt (14/12, TL)
 
 - Việc đầu là **bằng chứng**, không phải sửa: thu giai đoạn đã đạt, thời gian tới từng giai đoạn, mã thoát và stderr của tiến trình con ở mọi lần ca đỏ, rồi chạy lặp để biết nguyên nhân thuộc kiểu nào (thoát sớm, khởi động chậm, không có tín hiệu).
+- **Phụ thuộc đo mốc giữa các tiến trình (chốt 14/12 tối, theo duyệt vòng 2 #219 mục N1).** Cho phép đúng một thư viện: `zeitstempel = "0.2.2"` ở `[workspace.dependencies]` và ở `[target.'cfg(windows)'.dev-dependencies]` của `src-tauri`, kèm dòng khóa trong `Cargo.lock`. Chỉ dùng trong bộ thử, không vào mã sản phẩm, không bật feature `win10plus`. Lý do: bộ thử cần một mốc đơn điệu mà tiến trình Rust và các tiến trình PowerShell cùng đọc được. `std::time::Instant` không đưa ra giá trị thô, và `unsafe_code = "forbid"` chặn gọi `QueryPerformanceCounter` trực tiếp. Trên Windows `zeitstempel::now()` đọc `QueryPerformanceCounter` đổi ra nano giây, cùng đồng hồ với `Stopwatch.GetTimestamp()` của fixture. Bốn thư viện đi kèm (`cfg-if`, `libc`, `once_cell`, `winapi 0.3.9`) đã có trong `Cargo.lock`; giấy phép MPL-2.0, ở dev-dependency nên không vào bản phát hành. Thêm thư viện khác, đổi feature hay phiên bản vẫn cần phiếu TL riêng. Bản sửa dẫn PR TL này thì mục N1 coi là đã giải quyết.
 - Hạn sản phẩm của P-B17 và P-B34 (hạn «đã nhận» 3.000 ms, hạn thứ nhất dùng chung) và mã sản phẩm **không đổi**. Chỉ sửa bộ thử.
 - Không nâng hằng chờ `LIMIT` 15 giây, không `#[ignore]` ca, không thêm lần chạy lại tự động để che lỗi. Số đo cho thấy đuôi khởi động hợp lệ vượt 15 giây thì dừng và hỏi chủ dự án.
 - Thiếu điểm quan sát trong mã sản phẩm thì dừng và hỏi, không tự thêm móc thử ngoài `cfg(test)`.
@@ -65,7 +66,7 @@ Mỗi ô là một bộ thử viết trên **mốc và tiến trình giả dựn
 
 ## Phạm vi sửa
 
-`src-tauri/src/tests/reopen.rs`, `src-tauri/src/tests/reopen/` (bộ thử và fixture), và nếu cần một tệp mới trong `src-tauri/src/tests/` cho phần chung chờ tín hiệu và phân loại. Không chạm mã sản phẩm của `src-tauri/src/`, `crates/`, `app/`. Không sửa ca của P-B33 (`tests/incident.rs`).
+`src-tauri/src/tests/reopen.rs`, `src-tauri/src/tests/reopen/` (bộ thử và fixture), và nếu cần một tệp mới trong `src-tauri/src/tests/` cho phần chung chờ tín hiệu và phân loại. Ngoại lệ về manifest: `Cargo.toml` gốc, `src-tauri/Cargo.toml` và `Cargo.lock` chỉ cho dòng khai và dòng khóa của `zeitstempel` (mục Đã chốt). Không chạm mã sản phẩm của `src-tauri/src/`, `crates/`, `app/`. Không sửa ca của P-B33 (`tests/incident.rs`).
 
 ## Hợp đồng
 
