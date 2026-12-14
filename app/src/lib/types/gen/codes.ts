@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 723f5b9d31c72db95170b6df1444580c070b841a3b7bd04d2b0cd8eb1b504f10
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 c0b8ffcfcd98b1866d75baa982f15df111a0c294ca42f340d8cf3e9f4957ca8f
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 e87a4b07eedfc20f56591e8815f92433faf39b4161cb6f3049b5e73d84d25e28
 
 export const KIND = {

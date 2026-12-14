@@ -20,18 +20,26 @@ Từ một kết quả tìm (Doc, bản, đoạn, offset), lõi trả đúng **�
 
 ## Nội dung cần làm
 
-1. Hàm lõi `resolve_search_target` trong `n5_search/` nhận `{doc_id, rev, doan, offset_utf16}` từ kết quả, đọc bản đó từ kho nghiệp vụ (qua hợp đồng đọc của mô-đun chủ), trả `{doc_id, rev, vi_tri, trang_thai}` với `trang_thai` ∈ {`khop`, `da_doi`, `bi_xoa`, `ban_cu_da_don`} (mã từ danh mục nếu đã có; chưa có thì ghi Cần chốt).
-2. Khi bản đã bị thay (đoạn trong bản chính không còn chữ khớp): trả `da_doi` kèm vị trí gần nhất theo `doan` nếu còn cùng chữ, nếu không trả đầu Doc.
+1. Hàm lõi `resolve_search_target` trong `n5_search/` nhận ngữ cảnh, Doc, ID revision, khóa đoạn và vùng khớp UTF-16 từ kết quả tìm, cùng lựa chọn bản cần mở. Đọc từ một ảnh chụp chỉ đọc của Workspace và trả `{doc_id, rev, vi_tri, trang_thai}` theo Hợp đồng.
+2. Khi yêu cầu mở bản chính đã đổi, trả `da_doi` kèm vị trí của cùng chữ trong đoạn gốc được nhận diện ở bản chính, hoặc đầu Doc nếu thiếu căn cứ.
 3. Ca với offset UTF-16 đúng khi đoạn chứa cặp thay thế và ZWJ.
 4. Bộ thử dùng `kho_mau.json` và `truy_van_mau.json` của P-D04.
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` (tệp mới) và bộ thử. Không chạm `src-tauri/`, `app/`, migration, hợp đồng đọc của mô-đun khác (chỉ dùng `crate::contracts` đã có).
+`crates/lilikan-core/src/foundation/n5_search/` (tệp mới) và bộ thử. Dùng API đọc N4 đã có trong phần nền. Không chạm `src-tauri/`, `app/`, migration hoặc hợp đồng đọc giữa các mô-đun.
 
 ## Hợp đồng
 
-Không đổi lệnh. Nếu cần mã `trang_thai` mới ở danh mục: ghi **Cần chốt** trong Bàn giao và dừng ở bước kế hoạch, TL sửa `danh_muc_ma.toml` bằng PR riêng.
+Trạng thái đích mở dùng `[n5.search].target_status` trong [danh mục mã](../phat-trien/sqlite/danh_muc_ma.toml). API này thuộc lõi Rust. P-B27/P-B29 nối giao diện theo phiếu tương ứng.
+
+### Đã chốt (14/12, TL)
+
+- **Chọn bản cần mở.** Điểm nối P-C12 là `SearchHit` của Doc: `context_id`, `source_id` là ID Doc, `revision_id`, `segment_key` và `match_utf16`. Mặc định mở đúng mốc trong hit. Chỉ theo tip bản chính khi bên gọi chọn chế độ đó. Ví dụ hit ở mốc 41, tip đã ở 42, cả hai còn đọc được → mở mặc định trả `khop` ở 41. Yêu cầu mở tip trả `da_doi` ở 42.
+- **Đọc đúng ngữ cảnh.** Dùng `n4_versions::find_revision` và `read_content` để đọc mốc theo ID, `read_main_tip` để lấy tip khi được yêu cầu. Kiểm Doc thuộc ngữ cảnh hiện hành và mốc trỏ đúng Doc/ngữ cảnh trước khi đọc nội dung. Doc dời từ A sang B → hit ở B được xử lý theo B. Gửi hit cũ còn trỏ A khi Doc đã rời A, hoặc gửi mốc của Doc khác → `notfound.object`. Phép đọc thuộc phần nền và dùng cùng kết nối Workspace.
+- **Vị trí theo MHT-12.** Dùng cả hai biên `[đầu, cuối)` của vùng khớp từ P-C12 trên đoạn trong revision gốc. Lấy biên đầu làm offset mở. Ví dụ chữ `X` trong `👩‍💻X` ở `[5,6)`. MHT-12 áp dụng cả NFD, dấu chồng, ZWJ, cặp thay thế và ngắt dòng hợp lệ. Kết quả khớp tiêu đề có khóa đoạn rỗng và mở đầu Doc. Vùng khớp được truyền cho đoạn phải có `đầu < cuối` và cả hai biên cụm hợp lệ, sai biên trả `input.invalid`.
+- **Dời vị trí khi mở tip đã đổi.** Lấy đúng chữ từ vùng khớp của mốc nguồn còn đọc được. Tìm trong chính đoạn có cùng ID ổn định ở tip, so tương đương NFC và giữ chữ hoa, dấu khi đối chiếu. Chỉ nhận lượt khớp có cả hai biên trên cụm ký tự. Văn bản lưu và offset trả về dùng dạng gốc của tip. Nếu cùng chữ chuyển từ offset 5 sang 8 thì trả 8. Nếu có nhiều chỗ trúng, lấy offset gần offset cũ nhất, hòa thì chọn biên đầu nhỏ hơn. Thiếu đoạn, thiếu mốc nguồn hoặc mất chữ thì `da_doi` và mở đầu Doc.
+- **Đích không còn.** Doc đã xóa mềm trong ngữ cảnh hợp lệ trả `bi_xoa`. Khi yêu cầu đúng revision trong hit của Doc đang hoạt động nhưng mốc đã bị dọn, trả `ban_cu_da_don`. Cả hai trả trạng thái kèm ID Doc và không có revision hay vị trí mở. Đầu Doc là vị trí mặc định của một revision còn đọc được, kể cả khi không có vùng khớp.
 
 ## Dữ liệu
 
@@ -39,7 +47,7 @@ Không migration; chỉ đọc.
 
 ## Miền hỗ trợ
 
-- Trong miền: Doc có bản chính và bản cũ; đoạn tiếng Việt NFC, NFD; Doc đã dời hoặc xóa mềm.
+- Trong miền: Doc có bản chính và bản cũ; đoạn tiếng Việt NFC, NFD và dạng trộn theo [MHT-12](../quy-trinh/mien-ho-tro.md#mht-12); Doc đã dời hoặc xóa mềm.
 - **Ngoài miền:** mở bản cũ đã bị dọn theo giữ lịch sử (chỉ báo `ban_cu_da_don`); giao diện cuộn và đánh dấu (P-B27).
 
 ## Tiến độ
