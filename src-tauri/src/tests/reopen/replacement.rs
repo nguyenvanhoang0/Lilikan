@@ -33,8 +33,8 @@ fn observe(data: &Path) -> Observation {
 
 fn launch_in_gap(data: &Path, mode: &str, role: &str) {
     assert!(!observe(data).present, "main must be absent at launch");
-    let mut child = launch(data, mode, role);
-    expect_secondary_exit(&mut child, data, role);
+    let child = launch(data, mode, role);
+    expect_secondary_exit(&child, data, role);
 }
 
 fn begin_replacement(data: &Path, mode: &str) {
