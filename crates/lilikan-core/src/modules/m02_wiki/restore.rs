@@ -1,6 +1,6 @@
 //! M2 đọc hồ sơ cơ bản v1 của gói D03 và nạp trong giao dịch dựng kho của A17.
 
-use rusqlite::{Transaction, params};
+use rusqlite::{OptionalExtension, Transaction, params};
 use serde::Deserialize;
 use serde_json::Value;
 use uuid::Uuid;
@@ -13,8 +13,18 @@ use crate::{
 const PROFILE_KIND: &str = "wiki_profile";
 
 /// Các trường bắt buộc của hồ sơ Wiki cơ bản v1 trong gói D03.
+///
+/// Ca nghiệm thu P-M14: bộ giải mã JSON không thể bỏ qua `from_package_record`.
+///
+/// ```compile_fail,E0277
+/// use lilikan_core::modules::m02_wiki::WikiProfileRecord;
+///
+/// let _ = serde_json::from_value::<WikiProfileRecord>(serde_json::json!({}));
+/// ```
+pub struct WikiProfileRecord(WikiProfileFields);
+
 #[derive(Deserialize)]
-pub struct WikiProfileRecord {
+struct WikiProfileFields {
     id: Uuid,
     owner_scope_id: Uuid,
     title: String,
@@ -32,18 +42,22 @@ impl WikiProfileRecord {
             return Err(AppError::new("io.unreadable")
                 .with_detail("Expected a wiki_profile record with codec version 1"));
         }
-        Self::deserialize(record).map_err(|error| {
-            AppError::new("io.unreadable").with_detail(format!("Invalid Wiki profile: {error}"))
-        })
+        WikiProfileFields::deserialize(record)
+            .map(Self)
+            .map_err(|error| {
+                AppError::new("io.unreadable").with_detail(format!("Invalid Wiki profile: {error}"))
+            })
     }
 }
 
 /// Nạp hồ sơ vào Workspace mới trong giao dịch do bên gọi quản lý.
-/// Giữ ID, dữ liệu nguồn và cấu hình tính năng. Thiếu phạm vi hoặc trùng ID trả `db.integrity`.
+/// Giữ dữ liệu nguồn, cấu hình tính năng và dòng sổ khớp loại, phạm vi nếu đã có.
+/// Thiếu phạm vi, dòng sổ không khớp hoặc trùng hồ sơ chi tiết trả `db.integrity`.
 pub fn load_wiki_profile(
     tx: &Transaction<'_>,
     profile: &WikiProfileRecord,
 ) -> Result<(), AppError> {
+    let WikiProfileRecord(profile) = profile;
     // Khóa ngoại của sổ đối tượng hoãn đến commit; từ chối phạm vi thiếu trước mọi ghi của M2.
     let scope_exists: bool = tx.query_row(
         "SELECT EXISTS(SELECT 1 FROM scopes WHERE scope_id = ?1)",
@@ -55,13 +69,32 @@ pub fn load_wiki_profile(
             AppError::new("db.integrity").with_detail("Wiki profile owner scope is missing")
         );
     }
-    create_object(
-        tx,
-        profile.id,
-        PROFILE_KIND,
-        Some(profile.owner_scope_id),
-        profile.created_utc_ms,
-    )?;
+    // A17 có thể đã nạp dòng sổ và trạng thái Lưu trữ trong chính giao dịch dựng kho.
+    let registered_matches: Option<bool> = tx
+        .query_row(
+            "SELECT kind = ?2 AND owner_scope_id IS ?3 FROM objects WHERE object_id = ?1",
+            params![
+                profile.id.as_bytes(),
+                PROFILE_KIND,
+                profile.owner_scope_id.as_bytes()
+            ],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match registered_matches {
+        Some(true) => {}
+        Some(false) => {
+            return Err(AppError::new("db.integrity")
+                .with_detail("Registered object has a different kind or owner scope"));
+        }
+        None => create_object(
+            tx,
+            profile.id,
+            PROFILE_KIND,
+            Some(profile.owner_scope_id),
+            profile.created_utc_ms,
+        )?,
+    }
     tx.execute(
         "INSERT INTO wiki_profiles (profile_id, title, created_utc_ms, updated_utc_ms)
          VALUES (?1, ?2, ?3, ?4)",

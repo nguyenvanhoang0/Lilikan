@@ -10,8 +10,10 @@ use crate::{
         breakpoint::{is_breakpoint, with_breakpoints},
         error::AppError,
         file_ops::TempDir,
+        id::OpId,
     },
     foundation::n1_vault::{
+        archive::{ArchiveOperation, archive},
         object_registry::create_object,
         package::{CodecRegistry, ModuleRecords, PackageCodec, PackageSelection, open_package},
         storage::{DbFile, Vault},
@@ -83,6 +85,16 @@ fn profile_counts(conn: &Connection) -> rusqlite::Result<(i64, i64, i64)> {
     )
 }
 
+fn saved_profile(conn: &Connection) -> rusqlite::Result<(String, String, i64, i64)> {
+    conn.query_row(
+        "SELECT p.title, t.type_code, p.created_utc_ms, p.updated_utc_ms
+         FROM wiki_profiles p JOIN wiki_profile_types t USING (profile_id)
+         WHERE p.profile_id = ?1",
+        [PROFILE.as_bytes()],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+    )
+}
+
 fn assert_profile_absent_after_reopen(directory: &TempDir, vault: Vault) {
     drop(vault);
     let reopened = Vault::open(&directory.0).unwrap();
@@ -113,13 +125,7 @@ fn restores_d03_profile_with_wiki_off() {
     vault
         .read(DbFile::Workspace, |conn| {
             assert_eq!(profile_counts(conn)?, (1, 1, 1));
-            let saved: (String, String, i64, i64) = conn.query_row(
-                "SELECT p.title, t.type_code, p.created_utc_ms, p.updated_utc_ms
-                 FROM wiki_profiles p JOIN wiki_profile_types t USING (profile_id)
-                 WHERE p.profile_id = ?1",
-                [PROFILE.as_bytes()],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
-            )?;
+            let saved = saved_profile(conn)?;
             assert_eq!(saved, ("Hạnh".into(), "character".into(), 1, 1));
             let level: String = conn.query_row(
                 "SELECT level FROM module_preferences WHERE target_id = ?1 AND module_code = ?2",
@@ -127,6 +133,152 @@ fn restores_d03_profile_with_wiki_off() {
                 |row| row.get(0),
             )?;
             assert_eq!(level, "off");
+            Ok(())
+        })
+        .unwrap();
+}
+
+fn assert_reuses_registered_profile(archived: bool) {
+    let (_directory, vault) = workspace();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            create_object(tx, PROFILE, "wiki_profile", Some(STORY), 1)?;
+            if archived {
+                archive(
+                    tx,
+                    &ArchiveOperation {
+                        op_id: OpId::new(),
+                        root_object_id: PROFILE,
+                        reason: None,
+                        now: 9,
+                    },
+                    &[],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let before = vault.read_object(PROFILE).unwrap().unwrap();
+    assert_eq!(
+        before.lifecycle,
+        if archived { "archived" } else { "active" }
+    );
+    assert_eq!(before.archive_op_id.is_some(), archived);
+    assert_eq!(
+        (before.created_utc_ms, before.updated_utc_ms),
+        (1, if archived { 9 } else { 1 })
+    );
+
+    let mut record = package_profile();
+    record["updated_utc_ms"] = json!(7);
+    let profile = WikiProfileRecord::from_package_record(&record).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| load_wiki_profile(tx, &profile))
+        .unwrap_or_else(|error| panic!("archived={archived}: {error:?}"));
+    assert_eq!(vault.read_object(PROFILE).unwrap().as_ref(), Some(&before));
+    vault
+        .read(DbFile::Workspace, |conn| {
+            assert_eq!(profile_counts(conn)?, (1, 1, 1));
+            assert_eq!(
+                saved_profile(conn)?,
+                ("Hạnh".into(), "character".into(), 1, 7)
+            );
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M14: giữ nguyên dòng sổ đang hoạt động và tách mốc cập nhật nội dung.
+#[test]
+fn reuses_active_profile_without_changing_object() {
+    assert_reuses_registered_profile(false);
+}
+
+// Nghiệm thu P-M14: giữ nguyên dòng sổ đã lưu trữ, kể cả thao tác và mốc lưu trữ.
+#[test]
+fn reuses_archived_profile_without_changing_object() {
+    assert_reuses_registered_profile(true);
+}
+
+// Nghiệm thu P-M14: sai loại hoặc phạm vi làm rollback cả lượt dựng kho.
+// Hồi quy, xanh trên mã cũ.
+#[test]
+fn rolls_back_when_registered_profile_has_different_kind_or_scope() {
+    for wrong_kind in [true, false] {
+        let (directory, vault) = workspace();
+        vault
+            .write(DbFile::Workspace, |tx| {
+                if wrong_kind {
+                    return create_object(tx, PROFILE, "story", Some(STORY), 1);
+                }
+                let other_story = Uuid::new_v4();
+                create_object(tx, other_story, "story", Some(other_story), 1)?;
+                tx.execute(
+                    "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms) VALUES (?1, 'story', 1)",
+                    [other_story.as_bytes()],
+                )?;
+                create_object(tx, PROFILE, "wiki_profile", Some(other_story), 1)
+            })
+            .unwrap();
+        let before = vault.read_object(PROFILE).unwrap().unwrap();
+        let mut record = package_profile();
+        let profile = WikiProfileRecord::from_package_record(&record).unwrap();
+        let staged_id = Uuid::new_v4();
+        record["id"] = json!(staged_id);
+        let staged = WikiProfileRecord::from_package_record(&record).unwrap();
+        let error = vault
+            .write(DbFile::Workspace, |tx| {
+                load_wiki_profile(tx, &staged)?;
+                let result = load_wiki_profile(tx, &profile);
+                assert_eq!(profile_counts(tx)?, (1, 0, 0));
+                result
+            })
+            .unwrap_err();
+        assert_eq!(error.code, "db.integrity");
+        drop(vault);
+
+        let reopened = Vault::open(&directory.0).unwrap();
+        assert_eq!(
+            reopened.read_object(PROFILE).unwrap().as_ref(),
+            Some(&before)
+        );
+        assert!(reopened.read_object(staged_id).unwrap().is_none());
+        reopened
+            .read(DbFile::Workspace, |conn| {
+                for table in ["wiki_profiles", "wiki_profile_types"] {
+                    let count: i64 =
+                        conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                            row.get(0)
+                        })?;
+                    assert_eq!(count, 0, "{table}");
+                }
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+// Nghiệm thu P-M14: giữ byte NFD và tách hai mốc của hồ sơ khi đăng ký dòng sổ mới.
+// Hồi quy, xanh trên mã cũ.
+#[test]
+fn preserves_nfd_title_and_distinct_profile_timestamps() {
+    let (_directory, vault) = workspace();
+    let title = "Ha\u{0323}nh";
+    let mut record = package_profile();
+    record["title"] = json!(title);
+    record["updated_utc_ms"] = json!(7);
+    let profile = WikiProfileRecord::from_package_record(&record).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| load_wiki_profile(tx, &profile))
+        .unwrap();
+    let object = vault.read_object(PROFILE).unwrap().unwrap();
+    assert_eq!((object.created_utc_ms, object.updated_utc_ms), (1, 1));
+    vault
+        .read(DbFile::Workspace, |conn| {
+            assert_eq!(
+                saved_profile(conn)?,
+                (title.into(), "character".into(), 1, 7)
+            );
             Ok(())
         })
         .unwrap();
