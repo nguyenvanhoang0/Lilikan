@@ -101,7 +101,7 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 - Đã đọc 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đối chiếu báo cáo duyệt và TL trên #219.
 - **Đã xong** — B1 tách mốc ghi, thăm dò và ảnh tại hạn. B2 chụp trước dọn. B3 dùng chung chẩn đoán chủ Job. `a-error` giữ lỗi trang.
-- **Kiểm** — `rustc --test` harness `wait.rs` trên `e6879d3` đỏ 3 ca, xanh 15/15 trên `1e7fe05`. Hồi quy 3 và 9 xanh trên vòng cũ `584c751`. B3 đỏ đầu vòng, xanh sau sửa.
+- **Kiểm** — `rustc --test` harness `wait.rs` trên `e6879d3` đỏ 3 ca, xanh 15/15 trên `3fc572a`. Hồi quy 3 và 9 xanh trên vòng cũ `584c751`. B3 đỏ đầu vòng, xanh sau sửa.
 - **Còn mở** — Người kiểm sau gộp.
 - **Tiêu hao** — 3 phiên. Thiếu số hạn mức và đỉnh ngữ cảnh.
 
