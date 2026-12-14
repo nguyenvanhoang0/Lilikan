@@ -5,6 +5,7 @@
 mod analyzer;
 mod doc;
 mod index;
+mod positions;
 mod projectors;
 mod query;
 mod rebuild;
