@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 397–455 | 397–455 | 169 |
+| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 398–471 | 398–471 | 189 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 170–185 | 170–185 | 64 |
-| 3 | `src-tauri/src/tests/reopen.rs` | dòng 121–146 | 121–146 | 115 |
+| 3 | `src-tauri/src/tests/reopen.rs` | dòng 122–147 | 122–147 | 115 |
 | 4 | `docs/phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md` | Bất biến | 45–57 | 432 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–14 | 195 |
 
@@ -41,7 +41,7 @@ Mốc tính từ lúc sinh tiến trình con (t = 0), đơn vị ms. **Giai đo�
 1. Mã sản phẩm và hạn sản phẩm giữ nguyên. Ví dụ: lượt hai đến ở 2.900 ms vẫn nằm trong hạn «đã nhận» 3.000 ms; ca kiểm đúng như trước.
 2. **Ca đỏ phải nêu giai đoạn.** Mọi thất bại chờ tín hiệu in giai đoạn cuối đã đạt của từng tiến trình, thời gian từ lúc sinh, và nếu tiến trình đã thoát thì mã thoát cùng 20 dòng cuối stderr. Ví dụ: A thoát mã 101 ở 1.200 ms → thông báo nêu `A exited(101) at 1200 ms, last stage spawned` và stderr, không phải `A completed setup`.
 3. **Tiến trình con thoát sớm làm ca đỏ ngay.** Mỗi lần thăm dò kiểm `try_wait`. Ví dụ: A thoát ở 800 ms → ca đỏ ở khoảng 800 ms, không chờ hết 15.000 ms.
-4. **Phân loại có tên.** Mẫu đỏ thuộc đúng một loại: `thoat_som` (con thoát trước tín hiệu), `cham_khoi_dong` (con còn sống, giai đoạn cuối khác `prepared`, hết `LIMIT`), `khong_tin_hieu` (con còn sống, đã `prepared` mà bên kia không thấy). Ví dụ: A sống đến 15.000 ms, giai đoạn cuối `spawned` → `cham_khoi_dong`.
+4. **Phân loại có tên.** Thoát ngoài dự kiến trước tín hiệu là `thoat_som` ngay lúc phát hiện, kể cả chủ Job. Hết hạn với tiến trình liên quan còn sống là `cham_khoi_dong` nếu chưa `prepared`, hoặc `khong_tin_hieu` nếu đã `prepared`. Tín hiệu ghi trước 15.000 ms được tính đúng hạn dù thăm dò sau đó. Tín hiệu ghi từ 15.000 ms là muộn, lưu riêng mốc quan sát và ảnh chụp tại hạn. Nếu A còn sống và có `a-error`, làm ca đỏ ngay với nguyên nhân riêng `a-error`, giữ lỗi WebView gốc và ảnh chụp trước khi dọn. Ví dụ phát hiện `a-error` ở 800 ms trước `prepared` → A còn sống, giai đoạn `spawned`.
 5. **Dọn sạch sau ca.** Mọi tiến trình con và tiến trình `msedgewebview2` do ca sinh ra bị dừng sau ca, kể cả khi ca đỏ hay hoảng loạn; số tiến trình mồ côi sau ca bằng 0. Ví dụ: ca đỏ ở 15.000 ms → sau ca, 0 tiến trình còn.
 6. **Chế độ đo không báo đạt khi thiếu số.** Mọi lượt bị loại thì in «thiếu số đo» cho ca đó. Ví dụ: 30 lượt `b34_5e`, cả 30 đỏ → «thiếu số đo», không in phân bố rỗng như kết quả.
 7. **Chờ theo điều kiện, không ngủ cố định.** Ví dụ: bên kia nhận tín hiệu ở 40 ms thì ca đi tiếp ngay, không đợi tròn 100 ms.
@@ -99,13 +99,13 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước đầu + 5/5 mục phiếu + 1/1 mục Rust + 5/5 mục tiếp tục. Đọc thêm khung Bàn giao, mẫu PR, làn B, checklist và điểm giữ B để đối chiếu.
-- **Đã xong** — Chờ theo điều kiện, chẩn đoán thoát sớm, dọn cây tiến trình. Ca 8 loại 30 mẫu, bỏ phân bố. Ca 9 đi tiếp ở 40 ms. Ca 10 thấy C, nhả B, giữ `forwarded-1`. Ca thật giữ 2.999/3.000 ms, xanh 30/30.
-- **Kiểm** — Rust, SQLite, hợp đồng, `tools/check_*.py`, giao diện đạt. Hồi quy 3/9 xanh.
-- **Còn mở** — Người kiểm chạy sau gộp. Chưa rõ nguyên nhân ba lượt thiếu `prepared` và một lượt chưa thoát.
-- **Tiêu hao** — 2 phiên. Thiếu số hạn mức 5 giờ và đỉnh ngữ cảnh.
+- Đã đọc 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đối chiếu báo cáo duyệt và TL trên #219.
+- **Đã xong** — B1 tách mốc ghi, thăm dò và ảnh tại hạn. B2 chụp trước dọn. B3 dùng chung chẩn đoán chủ Job. `a-error` giữ lỗi trang.
+- **Kiểm** — `rustc --test` harness `wait.rs` trên `e6879d3` đỏ 3 ca, xanh 15/15 trên `98ed633`. Hồi quy 3 và 9 xanh trên vòng cũ `584c751`. B3 đỏ đầu vòng, xanh sau sửa.
+- **Còn mở** — Người kiểm sau gộp.
+- **Tiêu hao** — 3 phiên. Thiếu số hạn mức và đỉnh ngữ cảnh.
 
-30 lượt/ca/mỗi phía. p50/p95/tối đa (ms) tính trên lượt xanh.
+Số đo vòng viết mã. 30 lượt/ca/phía, p50/p95/tối đa (ms) trên lượt xanh.
 
 | Ca | Trước | Sau | Đỏ trước → sau |
 |---|---:|---:|---|
@@ -132,4 +132,4 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 [Đo trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49197942249/job/151348349760) · [Sau sửa 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201040666/job/151358439554) · [Sau sửa 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201067815/job/151358528096) · [Sau sửa 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201089351/job/151358598694)
 
-**Câu hỏi cho chủ dự án** — Đã chọn `ready` khi đủ `prepared` và tín hiệu trang. Sau `prepared`, thiếu READY là `khong_tin_hieu`. Ca 4 ghi mốc muộn qua bộ quan sát.
+**Câu hỏi cho chủ dự án** — TL đã chốt mốc `ready`, cách phân loại và ngoại lệ `a-error` trên #219.
