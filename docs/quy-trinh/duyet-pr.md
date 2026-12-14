@@ -82,6 +82,8 @@ Chỗ đặc tả mơ hồ là **câu hỏi cho chủ dự án**, không phải 
 
 **Lỗi ở mã của phiếu đã gộp** (không do PR này đưa vào) không chặn PR đang duyệt. Người duyệt đề xuất phiếu mới ở mục Câu hỏi.
 
+**Đọc mã ngoài PR** (14/12). Người duyệt đọc bản đổi của PR và bộ thử của nó, không mở lại mã của phiếu đã gộp. Cần biết chỗ nối thì dùng mục Điểm nối của phiếu, chữ ký công khai và bộ thử của phần đó. Chỉ mở thân hàm của phiếu khác khi lỗi đang nêu phụ thuộc vào đó; ghi tệp và lý do ở báo cáo duyệt.
+
 **Tra tài liệu trước khi hỏi hoặc nêu vấn đề** (05/12). Trước khi ghi một câu hỏi, hoặc một lỗi dựa trên chỗ "đặc tả chưa nói", người duyệt tra theo thứ tự:
 
 1. Phiếu này và các phiếu kề: Miền hỗ trợ, Nghiệm thu, Không làm, Bàn giao của phiếu đang duyệt, phiếu phụ thuộc và phiếu nó mở khóa (một việc có thể đã giao cho phiếu khác).
