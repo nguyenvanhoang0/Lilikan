@@ -1,6 +1,6 @@
 # P-C15 · Mở đúng bản và đoạn từ kết quả tìm
 
-- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** C · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-D04](P-D04-bo-truy-van-tim-mau.md); **Mở khóa** P-B27, P-B29
 
 ## Mục lục đọc
@@ -55,12 +55,12 @@ Không migration; chỉ đọc.
 - [x] Kế hoạch (ca, mã `trang_thai`)
 - [x] `resolve_search_target`, ca khớp và đã đổi
 - [x] Ca xóa mềm, bản cũ đã dọn, offset UTF-16
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mọi truy vấn mẫu của P-D04 có đích mở đúng chữ
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([CI của PR #226](https://github.com/nguyenvanhoang0/Lilikan/pull/226/checks))
 
 ## Không làm
 
@@ -68,18 +68,12 @@ Lệnh Tauri và điều hướng (P-B27, P-B29); tìm mới (P-C12); sửa hợ
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục `ma-rust`. Tra quy tắc tài liệu, khung Bàn giao và mẫu PR để nộp kế hoạch. Đối chiếu bốn tệp TOML, API đọc N3/N4, `crate::contracts`, mẫu P-D04 và quyết định TL #161, #225 để xác định ca và điểm cần chốt.
-- **Đã xong** Kế hoạch ca. Đích mở lấy từ một ảnh chụp kho nghiệp vụ. Mở mốc cũ 41 còn giữ thì trỏ đúng chữ ở mốc 41. Mở bản chính 42 thì chỉ dời vị trí nếu còn cùng chữ. Mất chữ thì về đầu Doc.
-- **Ca dự kiến**
-  1. Nạp hai JSON P-D04. Mỗi kết quả dương phải mở đúng Doc, mốc, đoạn và chữ; ca rỗng giữ 0 đích. Giữ hit TM-46 qua lần lưu TM-48; N5 hiện chỉ nhận tip bản chính nên không mở được mốc 41 qua đường tìm hiện tại.
-  2. Sau khi chụp hit, dời Doc rồi thay bản chính. Kiểm `da_doi` khi chữ dời từ offset 5 sang 8 và khi mất chữ thì về đầu Doc. N5 hiện loại hit cũ, không trả vị trí.
-  3. Chụp hit rồi xóa mềm Doc. Ca riêng giữ Doc hoạt động và dọn đúng mốc đã chụp. Kết quả phải phân biệt `bi_xoa` và `ban_cu_da_don`; N5 hiện không trả hai lý do.
-  4. Kiểm biên UTF-16 trên chữ gốc với TM-10/11 (NFD) và TM-14 (`👩‍💻X`, `X` ở 5). Offset UTF-16 của chính phép tìm đã đúng trên mã cũ và là ca hồi quy.
-- **Kiểm** Cổng `bat-dau` đạt trên `main`. `quick_check.py` đạt hai mục kiểm tài liệu. Ca trên là kế hoạch, chưa chạy ca đỏ hay bộ đầy đủ.
-- **Còn mở** P-C15 giữ `dang_lam`, dừng ở kế hoạch theo mục Hợp đồng. P-B27 và P-B29 còn chờ.
-- **Tiêu hao** Một phiên. Phiên này không có số đo hạn mức 5 giờ hay đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu, 5/5 mục tiếp tục và 1/1 mục `ma-rust`. Đọc thêm danh sách tự duyệt L2, mẫu PR và quyết định TL #229, #226. Tra N4, phần đọc Workspace và DDL đầu Doc để xác minh ngữ cảnh, vòng đời và lịch sử mốc. Tra N5 `doc.rs`, bộ thử P-C12 và bộ mẫu P-D04 để dựng ca cùng đường tìm thật.
+- **Đã xong** `resolve_search_target` mở mốc trong hit hoặc tip bản chính theo lựa chọn. Khi tip đổi, dò cùng chữ theo NFC trong đoạn cùng ID, trả vị trí UTF-16 của bản gốc. Phân biệt Doc xóa mềm, mốc đã dọn và đích sai ngữ cảnh. Các commit mã kết thúc ở `b95fd92`.
+- **Kiểm** Bảy ca đỏ trên đường đọc tip cũ và hai ca tái hiện bổ sung đã xanh. 10 ca Rust của P-C15 đạt, gồm 52 truy vấn P-D04. `quick_check.py` 6/6. Bộ đầy đủ `AGENTS.md`, bộ tìm mẫu và các kiểm tra pnpm đều đạt. Một ca ghi hoạt động Tauri đỏ lần đầu, đạt khi chạy riêng và khi chạy lại toàn bộ `cargo test`.
+- **Còn mở** Duyệt PR #226. P-B27 và P-B29 nối IPC và điều hướng.
+- **Tiêu hao** Hai phiên. Không có số đo % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- **Cần chốt** TL bổ sung mã `khop`, `da_doi`, `bi_xoa`, `ban_cu_da_don` vào danh mục bằng PR riêng.
-- TL chỉ hợp đồng đọc mốc Doc được phép dùng. `crate::contracts` hiện chỉ có Wiki, Timeline và Lịch. Khi cả mốc cũ lẫn bản chính còn đọc được, đầu vào nào xác định bản cần mở và vùng chữ cần dò lại (ngữ cảnh, chế độ mở, chữ khớp hoặc cuối vùng)?
+- Sau khi dời Doc, nếu mốc 41 thuộc ngữ cảnh cũ còn giữ nhưng mốc trung gian 42 đã dọn, có cần mở 41 từ ngữ cảnh mới không? Hiện lõi trả `notfound.object` khi xác minh ngữ cảnh mới thiếu đường nối tới mốc 41.
