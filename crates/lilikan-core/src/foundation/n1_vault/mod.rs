@@ -8,6 +8,7 @@ pub mod backup;
 pub mod core_events;
 pub mod export;
 mod file_errors;
+pub mod import;
 pub mod jobs;
 pub mod object_registry;
 pub mod opening;
