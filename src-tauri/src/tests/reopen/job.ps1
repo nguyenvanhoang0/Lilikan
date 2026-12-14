@@ -7,6 +7,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
+// FIXTURE_MARKER_CLOCK
 public static class ReopenJob {
     [StructLayout(LayoutKind.Sequential)]
     struct Limits {
@@ -50,13 +51,6 @@ public static class ReopenJob {
         if (!success) throw new Win32Exception();
     }
 
-    static void Mark(string folder, string name) {
-        long ticks = Stopwatch.GetTimestamp(), frequency = Stopwatch.Frequency;
-        long ns = ticks / frequency * 1000000000L + ticks % frequency * 1000000000L / frequency;
-        string path = Path.Combine(folder, name);
-        File.WriteAllText(path + ".mark-tmp", ns.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        File.Move(path + ".mark-tmp", path);
-    }
 
     public static void Run(string folder, int limitMs, int pollMs) {
         const int ExtendedLimitInformation = 9, BasicAccountingInformation = 1;
@@ -68,7 +62,7 @@ public static class ReopenJob {
             limits.Basic.Flags = KillOnClose;
             Check(SetInformationJobObject(job, ExtendedLimitInformation, ref limits,
                 (uint)Marshal.SizeOf(typeof(ExtendedLimits))));
-            Mark(folder, "job-ready");
+            MarkerClock.Mark(folder, "job-ready");
             string line;
             while ((line = Console.ReadLine()) != null) {
                 uint pid = UInt32.Parse(line);
@@ -79,7 +73,7 @@ public static class ReopenJob {
                 } finally {
                     CloseHandle(process);
                 }
-                Mark(folder, "job-enrolled-" + pid);
+                MarkerClock.Mark(folder, "job-enrolled-" + pid);
             }
             Check(TerminateJobObject(job, 1));
             Stopwatch deadline = Stopwatch.StartNew();

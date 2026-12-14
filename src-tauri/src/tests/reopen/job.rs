@@ -30,7 +30,7 @@ impl Job {
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                include_str!("job.ps1"),
+                &clock::with_marker_writer(include_str!("job.ps1")),
             ])
             .env(JOB_DATA, data)
             .env("LILIKAN_REOPEN_JOB_LIMIT", LIMIT.as_millis().to_string())

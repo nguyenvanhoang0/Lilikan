@@ -343,7 +343,7 @@ fn expect_startup_forwarding(mode: &str) {
 
 fn startup_receiver(data: &Path, mode: &str) -> Process {
     Process::spawn(Command::new("powershell.exe")
-        .args(["-NoProfile", "-NonInteractive", "-Command", r#"
+        .args(["-NoProfile", "-NonInteractive", "-Command", &clock::with_marker_writer(r#"
 
 $enrolled = Join-Path $env:LILIKAN_REOPEN_JOB_DATA ("job-enrolled-" + $PID)
 $deadline = [System.Diagnostics.Stopwatch]::StartNew()
@@ -361,6 +361,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
+// FIXTURE_MARKER_CLOCK
 public static class B17Receiver {
     delegate IntPtr WindowProc(IntPtr window, uint message, UIntPtr wparam, IntPtr lparam);
 
@@ -398,19 +399,12 @@ public static class B17Receiver {
     [DllImport("user32.dll", ExactSpelling = true)]
     static extern IntPtr DispatchMessageW(ref Message message);
 
-    static void Mark(string folder, string name) {
-        long ticks = Stopwatch.GetTimestamp(), frequency = Stopwatch.Frequency;
-        long ns = ticks / frequency * 1000000000L + ticks % frequency * 1000000000L / frequency;
-        string path = Path.Combine(folder, name);
-        File.WriteAllText(path + ".mark-tmp", ns.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        File.Move(path + ".mark-tmp", path);
-    }
 
     public static void Run(string id, string dir, string mode) {
         bool created;
         using (var mutex = new Mutex(true, id + "-sim", out created)) {
             if (!created) throw new InvalidOperationException("Test mutex already exists");
-            Mark(dir, "receiver-mutex-held");
+            MarkerClock.Mark(dir, "receiver-mutex-held");
             if (mode == "missing") Thread.Sleep(Timeout.Infinite);
             if (mode == "delayed") {
                 while (!File.Exists(Path.Combine(dir, "b-before-single-instance"))) Thread.Sleep(5);
@@ -429,7 +423,7 @@ public static class B17Receiver {
             if (CreateWindowExW(0, klass, id + "-siw", 0, 0, 0, 0, 0,
                     IntPtr.Zero, IntPtr.Zero, descriptor.Instance, IntPtr.Zero) == IntPtr.Zero)
                 throw new Win32Exception();
-            Mark(dir, "receiver-registered");
+            MarkerClock.Mark(dir, "receiver-registered");
             Message message;
             while (GetMessageW(out message, IntPtr.Zero, 0, 0) > 0) DispatchMessageW(ref message);
             GC.KeepAlive(proc);
@@ -438,7 +432,7 @@ public static class B17Receiver {
 }
 '@
 [B17Receiver]::Run($env:LILIKAN_TEST_B17_ID, $env:LILIKAN_TEST_B17_DIRECTORY, $env:LILIKAN_TEST_B17_RECEIVER)
-"#])
+"#)])
         .env("LILIKAN_TEST_B17_ID", app_identifier(data))
         .env("LILIKAN_TEST_B17_DIRECTORY", data)
         .env("LILIKAN_TEST_B17_RECEIVER", mode)

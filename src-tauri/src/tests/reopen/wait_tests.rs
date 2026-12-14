@@ -334,3 +334,111 @@ fn page_error_is_a_separate_immediate_failure() {
     assert!(failure.to_string().contains("original page error"));
     assert!(failure.to_string().contains("A alive, last stage spawned"));
 }
+
+// P-B37 B1 vòng 2: marker ghi trong lúc lấy ảnh chụp vượt hạn.
+#[test]
+fn timely_marker_published_during_snapshot_is_accepted() {
+    let time = Cell::new(14_890);
+    let result = wait(
+        Duration::ZERO,
+        || ms(time.get()),
+        |_| panic!("the cutoff poll must decide"),
+        || {
+            if time.get() >= 14_900 {
+                Signal::Written(ms(14_900))
+            } else {
+                Signal::Pending
+            }
+        },
+        || {
+            time.set(15_010);
+            vec![reading("A", time.get(), 14_900)]
+        },
+    );
+    assert_eq!(time.get(), 15_010);
+    result.unwrap();
+}
+
+// P-B37 B1 vòng 2: mốc điều kiện đúng lấy trước ảnh chụp tiến trình.
+#[test]
+fn successful_boolean_before_cutoff_survives_a_slow_snapshot() {
+    let time = Cell::new(14_990);
+    let result = wait(
+        Duration::ZERO,
+        || ms(time.get()),
+        |_| panic!("the cutoff poll must decide"),
+        || true,
+        || {
+            time.set(15_010);
+            vec![reading("A", time.get(), 300)]
+        },
+    );
+    assert_eq!(time.get(), 15_010);
+    result.unwrap();
+}
+
+// P-B37 B1 vòng 2: lần đọc ở biên chỉ công nhận đúng marker và mốc ghi trước hạn.
+#[test]
+fn second_probe_requires_proof_of_a_matching_timely_write() {
+    for (signal, category) in [
+        (Signal::Written(ms(15_000)), "cham_khoi_dong"),
+        (Signal::Seen, "khong_tin_hieu"),
+        (Signal::Pending, "khong_tin_hieu"),
+    ] {
+        let time = Cell::new(14_890);
+        let mut second = Some(signal);
+        let result = wait(
+            Duration::ZERO,
+            || ms(time.get()),
+            |_| panic!("the cutoff poll must decide"),
+            || {
+                if time.get() < 15_000 {
+                    Signal::Pending
+                } else {
+                    second.take().unwrap()
+                }
+            },
+            || {
+                time.set(15_010);
+                let prepared_at = if category == "cham_khoi_dong" {
+                    15_000
+                } else {
+                    300
+                };
+                vec![reading("A", time.get(), prepared_at)]
+            },
+        );
+        let error = result.unwrap_err();
+        assert_eq!(error.category, category);
+        assert_eq!(error.elapsed, ms(15_000));
+    }
+}
+
+// P-B37 B1/B2: ảnh chụp sau lần đọc lại vẫn phát hiện tiến trình thoát.
+#[test]
+fn second_probe_does_not_hide_an_unexpected_exit() {
+    let time = Cell::new(14_890);
+    let result = wait(
+        Duration::ZERO,
+        || ms(time.get()),
+        |_| panic!("the cutoff poll must decide"),
+        || {
+            if time.get() >= 14_900 {
+                Signal::Written(ms(14_900))
+            } else {
+                Signal::Pending
+            }
+        },
+        || {
+            let mut b = reading("B", time.get(), u64::MAX);
+            if time.get() >= 15_010 {
+                b.exit = Some((ms(15_010), Some(3), false));
+            }
+            time.set(15_010);
+            vec![reading("A", time.get(), 14_900), b]
+        },
+    );
+    let error = result.unwrap_err();
+    assert_eq!(error.category, "thoat_som");
+    assert_eq!(error.readings[1].exit, Some((ms(15_010), Some(3), false)));
+}

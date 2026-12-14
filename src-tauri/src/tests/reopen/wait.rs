@@ -142,14 +142,22 @@ pub(super) fn wait<S: Into<Signal>>(
     mut probe: impl FnMut() -> S,
     mut inspect: impl FnMut() -> Vec<Reading>,
 ) -> Result<(), Box<Failure>> {
-    loop {
-        // Chốt trạng thái sau khi kiểm tín hiệu, kể cả khi điều kiện đã đúng.
+    let elapsed = || now().saturating_sub(start);
+    let mut sample = || {
         let signal = probe().into();
-        let mut readings = inspect();
-        let observed = now().saturating_sub(start);
-        let early_exit = readings
-            .iter()
-            .any(|reading| reading.exit.is_some_and(|(_, _, expected)| !expected));
+        let seen = elapsed();
+        let readings = inspect();
+        (signal, seen, readings, elapsed())
+    };
+    loop {
+        // Mốc điều kiện đúng thuộc phép kiểm tín hiệu. Ảnh chụp sau đó chốt trạng thái thoát.
+        let (mut signal, mut seen, mut readings, mut observed) = sample();
+        let mut early_exit = unexpected_exit(&readings);
+        if !early_exit && matches!(signal, Signal::Pending) && seen < LIMIT && observed >= LIMIT {
+            // Marker có thể được ghi đúng hạn khi đang lấy ảnh. Đọc lại đúng tín hiệu đang chờ.
+            (signal, seen, readings, observed) = sample();
+            early_exit = unexpected_exit(&readings);
+        }
         let (category, decided, page_error) = if let Signal::PageError(ref error) = signal
             && readings
                 .iter()
@@ -159,7 +167,7 @@ pub(super) fn wait<S: Into<Signal>>(
         } else if early_exit {
             ("thoat_som", observed, None)
         } else if matches!(signal, Signal::Written(at) if at < LIMIT)
-            || matches!(signal, Signal::Seen if observed < LIMIT)
+            || matches!(signal, Signal::Seen if seen < LIMIT)
         {
             return Ok(());
         } else if observed >= LIMIT {
@@ -183,7 +191,7 @@ pub(super) fn wait<S: Into<Signal>>(
             continue;
         };
         let late_signal = match signal {
-            Signal::Written(at) if at >= LIMIT => Some((at, observed)),
+            Signal::Written(at) if at >= LIMIT => Some((at, seen)),
             _ => None,
         };
         return Err(Box::new(Failure {
@@ -195,6 +203,12 @@ pub(super) fn wait<S: Into<Signal>>(
             late_signal,
         }));
     }
+}
+
+fn unexpected_exit(readings: &[Reading]) -> bool {
+    readings
+        .iter()
+        .any(|reading| reading.exit.is_some_and(|(_, _, expected)| !expected))
 }
 
 impl Failure {
