@@ -115,6 +115,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) | Thảo luận: dữ liệu Wiki linh hoạt (trường, ba cách nối, gói thư viện) | TL | Đợt 3 (chuẩn bị) | M | TL | — | — |
 | [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) | Thiết kế trên canvas: sao lưu, phục hồi, nhập gói và xuất | TL | Đợt 2 (2b) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) | Thiết kế trên canvas: Tìm toàn kho | TL | Đợt 2 (2c) | S | TL | UI/UX (thiết kế trên canvas) | P-C12 |
+| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 3 (7B) | M | TL | UI/UX (thiết kế trên canvas) | P-T06 |
 
 <!-- het-bang-phieu -->
 

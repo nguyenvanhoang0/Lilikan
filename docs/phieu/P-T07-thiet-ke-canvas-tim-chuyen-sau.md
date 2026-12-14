@@ -1,0 +1,58 @@
+# P-T07 · Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu
+
+- **Tạo lúc** 2026-12-14 10:55 (UTC+07:00)
+- **Ảnh hưởng đến** [phân tích tìm kiếm 14/12](../phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md) (§5, §7), bảng B5 trên canvas gốc (thêm mức Chuyên sâu), [docs/thiet-ke](../thiet-ke/README.md), `app/src/lib/i18n/vi.json`, phiếu dựng tìm kiếm P-B27 và P-B29 (dự kiến).
+- **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án.
+
+- **Làn** TL · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (hai mức Cơ bản, Nâng cao); hợp đồng đọc của M3, M5, M7 (chưa có phiếu, TL viết khi tới đợt 3); **Mở khóa** phiếu dựng mức Chuyên sâu
+
+## Mục lục đọc
+
+**3 mục · khoảng 600 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T07`.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 5. Thứ tự đề xuất | 125–132 | 141 |
+| 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 473–480 | 473–480 | 242 |
+| 3 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 2.4. Mệnh đề (M6) và Dữ kiện theo mốc (M7) | 58–64 | 186 |
+
+## Mục tiêu
+
+Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-06, TK-07) và phần tìm có cấu trúc mà hai mức đầu chưa có, sau khi hợp đồng đọc của M3, M5, M7 đã chốt. Chủ dự án chốt 14/12 không vẽ trước hợp đồng, vì phiếu dựng sẽ nối vào màn không có dữ liệu thật. Phiếu ở `cho` tới khi TL viết xong hợp đồng và đổi sang `san_sang`.
+
+## Việc cần vẽ
+
+- **Tìm cảnh (TK-06):** tiêu đề, tóm tắt, nội dung đã neo, Arc, góc nhìn, nhân vật, vật phẩm, địa điểm, sự kiện liên quan; kết quả gom theo cảnh, một đoạn thuộc hai cảnh vẫn là một kết quả; nhóm «Có liên kết ở cấp chương» khi chỉ khớp ở cấp Chương; Có mặt khác Được nhắc.
+- **Trạng thái theo mốc (TK-07):** bốn cách hỏi (Tại một mốc, Có lúc trong khoảng, Suốt khoảng, Thay đổi trong khoảng); mỗi kết quả ghi hồ sơ, thuộc tính và giá trị, phần khoảng khớp, dòng thời gian, căn cứ. Nói rõ trục (thứ tự kể hay thời gian thế giới) và dòng thời gian đã chọn.
+- **Giới hạn tiết lộ:** áp trước khi đếm; màn ghi rõ khi số kết quả bị giới hạn. Mệnh đề (câu hỏi, đáp án, ngụ ý) tối thiểu tìm được và mở đúng trang Mệnh đề.
+- **Một bảng đối chiếu dữ liệu** với các hợp đồng đọc mới. Chỗ thiếu ghi dòng **Cần chốt**, không dừng chờ.
+
+## Phạm vi sửa
+
+Canvas gốc (bảng B5, `canvas.json`). Chép về `docs/thiet-ke/`, F5 và `vi.json` là việc của TL.
+
+## Hợp đồng
+
+Không đổi hợp đồng trong phiếu này; hợp đồng đọc mới là việc của TL trước khi phiếu sẵn sàng.
+
+## Tiến độ
+
+- [ ] Tìm cảnh và trạng thái theo mốc
+- [ ] Giới hạn tiết lộ, bảng đối chiếu, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mức Chuyên sâu có trên B5, mỗi bộ lọc ghi cơ chế (tìm chữ qua chỉ mục hay truy vấn có cấu trúc) và mô-đun chủ.
+- [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa. AI không tự tick ô này.
+
+## Không làm
+
+Mã giao diện và nối lệnh; viết hợp đồng đọc (việc của TL); hai mức Cơ bản và Nâng cao ([P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md)); tìm chéo ngôn ngữ của M10; tìm trong Đăng kỳ.
+
+## Bàn giao
+
+- Phiên bản canvas trước và sau:
+- Đã vẽ:
+- Dòng Cần chốt:
+- Chữ cần chép vào `vi.json`:
