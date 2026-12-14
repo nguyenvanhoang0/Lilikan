@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) và [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (chỉ bộ thử của hai phiếu), [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (ca nhiễu đã biết; nới ngoại lệ chỉ khi chủ dự án quyết định sau phiếu này).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows; PR #195, #209 và nhiều PR trước đã đỏ vì nhóm ca này)
 
 ## Mục lục đọc
@@ -90,7 +90,7 @@ Trong miền: job Lõi Rust trên `windows-latest`, ca hai tiến trình của P
 
 - [x] Bảng ca 1–9 có bộ thử; ca đỏ trước khi sửa và xanh sau.
 - [x] Phân bố trước và sau sửa của các ca `b17_*`, `b34_*` nằm ở Bàn giao.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI 5/5.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI 5/5.
 - [ ] **Người kiểm:** chạy lại job Lõi Rust trên Windows 30 lượt liền sau khi gộp, không lượt nào đỏ ở ca nhóm `reopen`. (chờ người kiểm)
 
 ## Không làm
@@ -102,7 +102,7 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 - Đã đọc 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đối chiếu báo cáo duyệt và TL trên #219.
 - **Đã xong** — B1 tách mốc ghi, thăm dò và ảnh tại hạn. B2 chụp trước dọn. B3 dùng chung chẩn đoán chủ Job. `a-error` giữ lỗi trang.
 - **Kiểm** — `rustc --test` harness `wait.rs` trên `e6879d3` đỏ 3 ca, xanh 15/15 trên `3fc572a`. Hồi quy 3 và 9 xanh trên vòng cũ `584c751`. B3 đỏ đầu vòng, xanh sau sửa.
-- **Còn mở** — Người kiểm sau gộp.
+- **Còn mở** — Dừng theo TL. Windows `18a40b9` ghi `b34_5d` có `prepared` ở 15.149 ms, thấy ở 15.157 ms. `b34_5e` cũng đỏ tại hạn. Người kiểm sau gộp.
 - **Tiêu hao** — 3 phiên. Thiếu số hạn mức và đỉnh ngữ cảnh.
 
 Số đo vòng viết mã. 30 lượt/ca/phía, p50/p95/tối đa (ms) trên lượt xanh.
@@ -132,4 +132,4 @@ Số đo vòng viết mã. 30 lượt/ca/phía, p50/p95/tối đa (ms) trên lư
 
 [Đo trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49197942249/job/151348349760) · [Sau sửa 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201040666/job/151358439554) · [Sau sửa 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201067815/job/151358528096) · [Sau sửa 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201089351/job/151358598694)
 
-**Câu hỏi cho chủ dự án** — TL đã chốt mốc `ready`, cách phân loại và ngoại lệ `a-error` trên #219.
+**Câu hỏi cho chủ dự án** — Xử lý đuôi khởi động vượt 15 giây thế nào? [Bằng chứng Windows](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49246105962/job/151504332228)
