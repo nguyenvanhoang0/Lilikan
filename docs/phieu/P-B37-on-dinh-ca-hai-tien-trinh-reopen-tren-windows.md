@@ -81,7 +81,7 @@ Trong miền: job Lõi Rust trên `windows-latest`, ca hai tiến trình của P
 
 ## Tiến độ
 
-- [ ] Kế hoạch (bảng ca đỏ trước; phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (bảng ca đỏ trước; phiên đầu chỉ nộp kế hoạch)
 - [ ] Bằng chứng: thu giai đoạn, mã thoát và stderr; chạy lặp 30 lượt mỗi ca nhóm `reopen` trên Windows, ghi phân bố và loại
 - [ ] Sửa theo bằng chứng (ca 1–9), ca đỏ trước
 - [ ] Chạy lặp lại ca 10 sau sửa, ghi Bàn giao
@@ -91,7 +91,7 @@ Trong miền: job Lõi Rust trên `windows-latest`, ca hai tiến trình của P
 - [ ] Bảng ca 1–9 có bộ thử; ca đỏ trước khi sửa và xanh sau.
 - [ ] Phân bố trước và sau sửa của các ca `b17_*`, `b34_*` nằm ở Bàn giao.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI 5/5.
-- [ ] **Người kiểm:** chạy lại job Lõi Rust trên Windows 30 lượt liền sau khi gộp, không lượt nào đỏ ở ca nhóm `reopen`. AI không tự tick ô này.
+- [ ] **Người kiểm:** chạy lại job Lõi Rust trên Windows 30 lượt liền sau khi gộp, không lượt nào đỏ ở ca nhóm `reopen`. (chờ người kiểm)
 
 ## Không làm
 
@@ -99,11 +99,13 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 ## Bàn giao
 
-(Người làm điền khi xong, tối đa khoảng 400 chữ)
-- Đã đọc: N/N
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm các mục yêu cầu của P-B37, khung Bàn giao trong `phieu-viec.md`, làn B trong `SO_HUU.toml` và mẫu PR để nhận phiếu đúng phạm vi. Đối chiếu các đoạn fixture gọi `wait_for`, ghi `prepared` và đợi tiến trình phụ, cùng quyết định TL trên #217 và #209 để lập ca đỏ.
+- **Đã xong** — Nhận phiếu ở commit `7a47d79`. Kế hoạch 10 ca ở bình luận PR nháp.
+- **Kiểm** — Bước 0 đạt, `git diff --check` đạt. Ca đỏ, phép đo Windows và bộ kiểm đầy đủ thuộc phiên viết mã. Ca người kiểm còn chờ.
+- **Còn mở** — Chờ «Xác nhận kế hoạch», sau đó thu bằng chứng trên Windows trước khi sửa.
+- **Tiêu hao** — 1 phiên. Chưa có số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án:** (đặc tả chưa nói hoặc ca ngoài miền đáng lo)
+**Câu hỏi cho chủ dự án**
+
+- `a-ready` xuất hiện trước `prepared` trong fixture hiện tại. Đề xuất phân loại theo việc đã đạt `prepared`, giữ thứ tự mốc thực khi ghi báo cáo.
+- Ca 4 cần ghi nhận marker đến ở 15.100 ms dù quyết định đỏ ở 15.000 ms. Đề xuất lấy mốc muộn từ bộ quan sát của ca, giữ nguyên hạn chờ.
