@@ -66,7 +66,7 @@ Không migration. Không ghi bảng nào.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 7 ca, chỗ nghi ngờ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 7 ca, chỗ nghi ngờ
 - [ ] Kiểm gói: định dạng, hash, giới hạn giải nén, đường dẫn, bảng mã (ca 3–7)
 - [ ] Xem trước và xung đột định danh (ca 1, 2)
 - [ ] Ghi Bàn giao (chữ ký hàm xem trước cho P-A25)
@@ -83,4 +83,13 @@ Ghi dữ liệu, quyết định trùng, biên nhận (P-A25); thử lại, hủ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm khung Bàn giao và mục Phiếu Cơ chế của `phieu-viec.md`, mẫu PR và dòng N1 của `SO_HUU.toml` để đối chiếu quy trình và làn. Tra các mục nhập gói trong `danh_muc_ma.toml`, `tham_so_mac_dinh.toml`, `loi.toml`, `lenh_nen_v0.toml` để kiểm mã, trần và ranh giới staging. Đọc bất biến Unicode ở 17 §6.8 để chọn đối chứng bảng mã. Đối chiếu Bàn giao P-A15/P-A17, chữ ký và đoạn kiểm phiên bản/đường dẫn trong `package/reader.rs`, cùng ca thiếu ảnh của P-A15 để xác định kết quả nền. Đã đọc các quyết định trên phiếu và PR #161, #184, #231.
+- **Đã xong** Nhận phiếu ở `dang_lam` trong `e37c87a`. Đã đăng kế hoạch năm bất biến và bảy ca vào [bình luận PR #233](https://github.com/nguyenvanhoang0/Lilikan/pull/233#issuecomment-7699142141).
+- **Kiểm** `check_phieu_doc.py --gate bat-dau P-A18` đạt trên `main` tại `2ce8152`. Các ca đỏ, kiểm sửa ở gốc và đối chiếu hành vi của mã thuộc phiên triển khai.
+- **Còn mở** Chờ “Xác nhận kế hoạch” trên PR #233. Sau đó chạy ca trên mã cũ, triển khai phần kiểm và xem trước, ghi chữ ký hàm cho P-A25.
+- **Tiêu hao** 1 phiên. Chưa có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Có mẫu chuẩn TCVN3 và VNI-Windows để phân biệt với UTF-8 hỏng không? Kế hoạch dùng mẫu có căn cứ và kiểm đối chứng NFC/NFD hợp lệ.
+- Mô tả lệnh v0 gồm dựng vùng tạm. Theo phiếu đã tách, kế hoạch A18 kiểm gói và trả bản xem trước, P-A25 dựng vùng tạm. Xin xác nhận ranh giới này cho gói ZIP.
