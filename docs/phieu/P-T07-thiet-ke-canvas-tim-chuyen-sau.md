@@ -27,6 +27,7 @@ Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-06, TK-07) và p
 - **Trạng thái theo mốc (TK-07):** bốn cách hỏi (Tại một mốc, Có lúc trong khoảng, Suốt khoảng, Thay đổi trong khoảng); mỗi kết quả ghi hồ sơ, thuộc tính và giá trị, phần khoảng khớp, dòng thời gian, căn cứ. Nói rõ trục (thứ tự kể hay thời gian thế giới) và dòng thời gian đã chọn.
 - **Giới hạn tiết lộ:** áp trước khi đếm; màn ghi rõ khi số kết quả bị giới hạn. Mệnh đề (câu hỏi, đáp án, ngụ ý) tối thiểu tìm được và mở đúng trang Mệnh đề.
 - **Một bảng đối chiếu dữ liệu** với các hợp đồng đọc mới. Chỗ thiếu ghi dòng **Cần chốt**, không dừng chờ.
+- **Đầu vào từ [báo cáo tìm kiếm 14/12 tối](../phat-trien/Lilikan-Bao-cao-Tim-kiem-va-khai-thac-du-lieu-thao-luan-ngoai-phieu-2026-12-14.md) (chủ dự án chốt 14/12).** Kết quả nêu cấp khớp và cấp kết quả theo [17 §6.9](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md#69-neo-tự-động-cấp-tổng-hợp-và-quan-hệ-chưa-xác-định) (bốn cấp của truy vấn). Chỉ hiện bộ lọc thuộc truy vấn đang dùng; thông tin chung của cả danh sách (phạm vi, mốc) đưa lên tiêu đề thay vì lặp ở từng dòng, nhưng thông tin nhận diện, mốc và căn cứ vẫn giữ để không hiểu sai. Số đếm theo quy tắc «Số đếm và tổng hợp» của 17 §6.9. Không vẽ thống kê, biểu đồ, lưu truy vấn, gói lọc hay Mục theo dõi (hoãn, ghi ở báo cáo).
 
 ## Phạm vi sửa
 
