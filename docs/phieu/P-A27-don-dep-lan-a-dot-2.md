@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A14](P-A14-dong-ho-va-diem-ngat-cho-bo-thu-rust.md) (vị trí điểm ngắt `vault.after_tmp_write`), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (ca 6), [P-A24](P-A24-sieu-du-lieu-phien-ban-anh.md) (tệp thử chụp gói), `docs/phieu/README.md`
 - **Bản sửa của** Gom các mục Nên sửa của P-A14, P-A21, P-A24 (đã gộp) mà PR của phiếu đó chưa làm; TL đã đối chiếu lại với mã trên `main` 2ce8152 ngày 14/12.
 
-- **Làn** A · **Bước** Đợt 2 (dọn dẹp) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (dọn dẹp) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** P-A14, P-A21, P-A24 (đều đã xong); **Mở khóa** —
 
 ## Mục lục đọc
@@ -54,17 +54,17 @@ Chỉ các mã MHT: không thêm đầu vào hỗ trợ mới. Việc 1 giữ MH
 
 ## Tiến độ
 
-- [ ] Việc 1: ca ngắt ở đường dùng lại đỏ trước, rồi dời điểm ngắt (ca đang có ở nhánh «chưa có» vẫn đạt)
-- [ ] Việc 2: nền thay thế cho ca 6 (kiểm bằng cách chạy ca với `OUT_DIR` giả lập dài hơn 269 đơn vị)
-- [ ] Việc 3: tách tệp thử, so số ca trước và sau
-- [ ] Ghi Bàn giao
+- [x] Việc 1: ca ngắt ở đường dùng lại đỏ trước, rồi dời điểm ngắt (ca đang có ở nhánh «chưa có» vẫn đạt)
+- [x] Việc 2: nền thay thế cho ca 6 (kiểm bằng cách chạy ca với `OUT_DIR` giả lập dài hơn 269 đơn vị)
+- [x] Việc 3: tách tệp thử, so số ca trước và sau
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Việc 1: ngắt ở `vault.after_tmp_write` khi tệp đích đã có → tệp đích giữ nguyên byte, tệp tạm còn như khi bị ngắt, `asset_objects` không đổi; mở lại kho cho cùng kết quả với ca ngắt hiện có
-- [ ] Việc 2: ca 6 đạt khi `OUT_DIR` dài 300 đơn vị và khi ngắn
-- [ ] Việc 3: `capture_cases.rs` và các tệp mới đều dưới 400 dòng; `cargo test` ở nhóm `package` cho cùng số ca
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Việc 1: ngắt ở `vault.after_tmp_write` khi tệp đích đã có → tệp đích giữ nguyên byte, tệp tạm còn như khi bị ngắt, `asset_objects` không đổi; mở lại kho cho cùng kết quả với ca ngắt hiện có
+- [x] Việc 2: ca 6 đạt khi `OUT_DIR` dài 300 đơn vị và khi ngắn
+- [x] Việc 3: `capture_cases.rs` và các tệp mới đều dưới 400 dòng; `cargo test` ở nhóm `package` cho cùng số ca
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -72,4 +72,13 @@ Chỉ các mã MHT: không thêm đầu vào hỗ trợ mới. Việc 1 giữ MH
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của P-A27, Bàn giao P-A14/P-A21/P-A24 và quyết định hoặc góp ý trên #234, #112, #115, #155, #205 để đối chiếu ba việc. Tra dòng liên quan trong `SO_HUU.toml` và danh mục, danh sách `duyet-pr.md` để tự kiểm L2, khung Bàn giao và mẫu PR để nộp. Đọc thân `assets.rs::publish_asset` vì phiếu sửa đúng điểm rẽ và đọc các ca thử trong phạm vi để tái hiện hoặc di chuyển.
+- **Đã xong** `vault.after_tmp_write` ngắt trước khi dùng lại tệp đích còn sau rollback. Tệp tạm còn đủ byte khi ngắt, lần mở lại dọn tệp tạm và giữ đích lẫn số hàng `asset_objects`. Ca đường dài thử `OUT_DIR` rồi đến thư mục tạm hệ điều hành. Ba ca chụp được chuyển nguyên nội dung, ba tệp lần lượt dài 373, 108 và 53 dòng. [Commit sửa `52e4d1f`](https://github.com/nguyenvanhoang0/Lilikan/commit/52e4d1f058d5d321084c06a5339f8069c0f37e19)
+- **Kiểm** Mã cũ báo điểm ngắt chạm 0 lần và ca 6 lỗi dựng dữ kiện với `OUT_DIR` dài 300 đơn vị UTF-16. Bản sửa đạt 15/15 ca ảnh, giữ lỗi 206 trước I/O trên đường 270 đơn vị và mở được đường đó khi bỏ lịch. Nhóm `package` đạt 31/31 trước và sau. Kiểm nhanh, Rust fmt/Clippy/test toàn workspace (757 đạt, 3 bỏ qua sẵn), SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. `setup_env.sh` gặp lỗi thiếu `sudo`, bộ kiểm chạy với môi trường có sẵn. [CI trên PR #236](https://github.com/nguyenvanhoang0/Lilikan/pull/236/checks)
+- **Tự kiểm §4** Đã rà quyết định của chủ dự án trong phiếu và PR. Hai ca đỏ đi qua nhánh dùng lại và bước dựng đường dài trên mã cũ. Bản sửa đặt điểm ngắt tại điểm rẽ chung và chọn nền ở bước dựng dữ kiện. Cả ba việc đã chốt đều có kết quả đối chứng.
+- **Còn mở** Duyệt vòng 1.
+- **Tiêu hao** 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+
+**Câu hỏi cho chủ dự án**
+
+Không có.
