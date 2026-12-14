@@ -54,16 +54,16 @@ Chỉ các mã MHT: không thêm đầu vào hỗ trợ mới. Việc 1 giữ MH
 
 ## Tiến độ
 
-- [ ] Việc 1: ca ngắt ở đường dùng lại đỏ trước, rồi dời điểm ngắt (ca đang có ở nhánh «chưa có» vẫn đạt)
-- [ ] Việc 2: nền thay thế cho ca 6 (kiểm bằng cách chạy ca với `OUT_DIR` giả lập dài hơn 269 đơn vị)
-- [ ] Việc 3: tách tệp thử, so số ca trước và sau
+- [x] Việc 1: ca ngắt ở đường dùng lại đỏ trước, rồi dời điểm ngắt (ca đang có ở nhánh «chưa có» vẫn đạt)
+- [x] Việc 2: nền thay thế cho ca 6 (kiểm bằng cách chạy ca với `OUT_DIR` giả lập dài hơn 269 đơn vị)
+- [x] Việc 3: tách tệp thử, so số ca trước và sau
 - [ ] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Việc 1: ngắt ở `vault.after_tmp_write` khi tệp đích đã có → tệp đích giữ nguyên byte, tệp tạm còn như khi bị ngắt, `asset_objects` không đổi; mở lại kho cho cùng kết quả với ca ngắt hiện có
-- [ ] Việc 2: ca 6 đạt khi `OUT_DIR` dài 300 đơn vị và khi ngắn
-- [ ] Việc 3: `capture_cases.rs` và các tệp mới đều dưới 400 dòng; `cargo test` ở nhóm `package` cho cùng số ca
+- [x] Việc 1: ngắt ở `vault.after_tmp_write` khi tệp đích đã có → tệp đích giữ nguyên byte, tệp tạm còn như khi bị ngắt, `asset_objects` không đổi; mở lại kho cho cùng kết quả với ca ngắt hiện có
+- [x] Việc 2: ca 6 đạt khi `OUT_DIR` dài 300 đơn vị và khi ngắn
+- [x] Việc 3: `capture_cases.rs` và các tệp mới đều dưới 400 dòng; `cargo test` ở nhóm `package` cho cùng số ca
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm

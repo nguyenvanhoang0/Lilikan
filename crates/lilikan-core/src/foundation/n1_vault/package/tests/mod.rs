@@ -197,8 +197,10 @@ fn success(path: &Path, fixture: &Fixture) {
     assert_eq!(generations(fixture), ["40"]);
 }
 
+mod asset_metadata_cases;
 mod capture_cases;
 mod format_cases;
+mod scope_cases;
 
 mod review {
     use rusqlite::{OptionalExtension, params};

@@ -23,6 +23,7 @@ const SYNC: &str = "test.sync";
 const FILE_LEN: &str = "test.file_len";
 const FIRST: NonZeroUsize = NonZeroUsize::MIN;
 const ATTEMPTS: usize = 3;
+const LONG_PATH_UNITS: usize = 270;
 
 impl TempDir {
     fn rename_paths(&self) -> (PathBuf, PathBuf) {
@@ -155,21 +156,45 @@ fn does_not_retry_access_denied() {
     assert!(!destination.exists());
 }
 
-// Nghiệm thu P-A21, ca 6: chặn mở trước I/O; chính đường dài vẫn mở được khi bỏ lịch lỗi.
-#[test]
-fn returns_path_error_before_opening_a_supported_long_path() {
-    const PATH_UNITS: usize = 270;
-    // Chọn gốc của bản dựng để chiều dài dữ kiện không phụ thuộc TMPDIR.
-    let directory = TempDir::new_in(Path::new(env!("OUT_DIR")));
-    // Lấy đường tuyệt đối Windows có tiền tố hỗ trợ đường dài, với tên thành phần hợp lệ.
-    let parent = fs::canonicalize(&directory.0).unwrap();
-    let units = parent.to_str().unwrap().encode_utf16().count();
-    let file_units = PATH_UNITS
+fn long_path_fixture(base: &Path) -> io::Result<(TempDir, PathBuf)> {
+    // Trên Windows, đường chính tắc có tiền tố hỗ trợ đường dài.
+    let directory = fs::canonicalize(base)?.join(format!("lilikan-{}", uuid::Uuid::new_v4()));
+    let units = directory
+        .to_str()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "fixture path is not Unicode"))?
+        .encode_utf16()
+        .count();
+    let file_units = LONG_PATH_UNITS
         .checked_sub(units + 1)
         .filter(|units| (1..=255).contains(units))
-        .expect("build directory cannot fit the 270-unit fixture");
-    let path = parent.join("b".repeat(file_units));
-    assert_eq!(path.to_str().unwrap().encode_utf16().count(), PATH_UNITS);
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("{units}-unit directory cannot fit a {LONG_PATH_UNITS}-unit fixture"),
+            )
+        })?;
+    fs::create_dir(&directory)?;
+    let path = directory.join("b".repeat(file_units));
+    Ok((TempDir(directory), path))
+}
+
+// Nghiệm thu P-A21 ca 6 và P-A27 việc 2: cùng đường dẫn dài qua hai lượt mở.
+#[test]
+fn returns_path_error_before_opening_a_supported_long_path() -> Result<(), String> {
+    let build_base = Path::new(env!("OUT_DIR"));
+    let temp_base = std::env::temp_dir();
+    let (_directory, path) = long_path_fixture(build_base).or_else(|build_error| {
+        long_path_fixture(&temp_base).map_err(|temp_error| {
+            format!(
+                "Cannot create the UTF-16 fixture in OUT_DIR {build_base:?} ({build_error}) \
+                 or the system temp directory {temp_base:?} ({temp_error})"
+            )
+        })
+    })?;
+    assert_eq!(
+        path.to_str().unwrap().encode_utf16().count(),
+        LONG_PATH_UNITS
+    );
     fs::write(&path, b"complete").unwrap();
 
     // Nếu open thật được gọi với các tùy chọn này thì byte cũ sẽ mất.
@@ -191,6 +216,7 @@ fn returns_path_error_before_opening_a_supported_long_path() {
 
     let file = open(OPEN, &options, &path).unwrap();
     assert_eq!(file_len(FILE_LEN, &file).unwrap(), 0);
+    Ok(())
 }
 
 // Nghiệm thu P-A21, ca 7: một lượt ghi tiến đồng hồ P-A14 nhưng không ngủ thật.
