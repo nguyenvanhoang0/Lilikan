@@ -1,6 +1,6 @@
 # P-M12 · Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) (bảng `wiki_attribute_refs`); **Mở khóa** phiếu M7 dùng đích `ref`, phiếu chiếu tìm kiếm Wiki
 
 ## Mục lục đọc
