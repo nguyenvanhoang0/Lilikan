@@ -10,6 +10,7 @@ use std::{
 
 mod baseline;
 mod fixture;
+mod process_test;
 mod replacement;
 mod replacement_fixture;
 

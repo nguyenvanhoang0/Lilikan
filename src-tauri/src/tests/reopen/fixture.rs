@@ -53,6 +53,9 @@ fn b17_desktop_child() {
     let directory = PathBuf::from(std::env::var_os(ENV_DATA).unwrap());
     let mode = std::env::var(ENV_MODE).unwrap();
     let role = std::env::var(ENV_ROLE).unwrap();
+    if super::process_test::run_cleanup_child(&directory, &mode) {
+        return;
+    }
     if mode == "foreign-holder" {
         let holder = crate::tests::Harness::with_picker(&directory, Some(directory.join("vault")));
         assert_eq!(holder.open_vault()["status"], "opened");
@@ -126,7 +129,12 @@ fn b17_desktop_child() {
                     ),
             )
             .with_forwarded(move |receipt| {
-                fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
+                let marker = if receipt == 1 && forwarded.join("withhold-forwarded-1").is_file() {
+                    "forwarded-1-withheld".to_owned()
+                } else {
+                    format!("forwarded-{receipt}")
+                };
+                fs::write(forwarded.join(marker), []).unwrap();
             });
             if startup || replacement || mode == "unresponsive" {
                 activation = activation.with_manual_clock();
@@ -399,21 +407,23 @@ impl Drop for Process {
     }
 }
 
+pub(super) fn desktop_command(data: &Path, mode: &str, role: &str) -> Command {
+    let mut command = Command::new(std::env::current_exe().unwrap());
+    command
+        .args([
+            "--ignored",
+            "--exact",
+            "tests::reopen::fixture::b17_desktop_child",
+        ])
+        .env(ENV_DATA, data)
+        .env(ENV_MODE, mode)
+        .env(ENV_ROLE, role)
+        .stdin(Stdio::null());
+    command
+}
+
 pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
-    Process::spawn(
-        Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--ignored",
-                "--exact",
-                "tests::reopen::fixture::b17_desktop_child",
-            ])
-            .env(ENV_DATA, data)
-            .env(ENV_MODE, mode)
-            .env(ENV_ROLE, role)
-            .stdin(Stdio::null()),
-        data,
-        role,
-    )
+    Process::spawn(&mut desktop_command(data, mode, role), data, role)
 }
 
 pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {

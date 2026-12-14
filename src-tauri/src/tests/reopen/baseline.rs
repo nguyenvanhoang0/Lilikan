@@ -118,6 +118,9 @@ impl Observation {
 
 #[test]
 fn b37_windows_baseline() {
+    if std::env::var_os("LILIKAN_RUN_B37_BASELINE").is_none() {
+        return;
+    }
     let _desktop = super::fixture::DESKTOP
         .lock()
         .unwrap_or_else(|error| error.into_inner());

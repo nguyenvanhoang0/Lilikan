@@ -257,3 +257,27 @@ fn b34_5g_close_ack_invalidates_the_actual_queued_presenter() {
         assert_eq!(observe(data).reloads, 0);
     }
 }
+
+// Nghiệm thu P-B37, ca 10: phép đo thật giữ nguyên ca 5e, còn ca này giữ tín hiệu của B.
+#[test]
+fn b37_reports_missing_b_task_after_c_runs_first() {
+    let mode = "replacement-reordered";
+    let (_desktop, data, _a) = started(mode);
+    let data = data.path();
+    mark(data, "withhold-forwarded-1");
+    let failure = std::panic::catch_unwind(|| begin_replacement(data, mode)).unwrap_err();
+    assert!(data.join("forwarded-2").is_file());
+    assert!(data.join("release-first-task").is_file());
+    assert!(data.join("forwarded-1-withheld").is_file());
+    assert!(!data.join("forwarded-1").exists());
+    let message = failure.downcast_ref::<String>().unwrap();
+    for evidence in [
+        "forwarded-1",
+        "khong_tin_hieu",
+        "A ",
+        "B exited(0)",
+        "C exited(0)",
+    ] {
+        assert!(message.contains(evidence), "{evidence}: {message}");
+    }
+}
