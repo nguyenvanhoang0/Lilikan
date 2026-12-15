@@ -31,7 +31,7 @@ Bước 2–3 của nhập: dựng vùng tạm từ gói đã qua bước xem tr
 
 1. **Cùng ID, cùng dữ liệu thì dùng lại (`reuse`).** Ví dụ: Chương `c1` có hash nội dung bằng bản đang có → không tạo revision mới. (Bất biến gốc 2.)
 2. **Cùng ID, khác dữ liệu cần quyết định.** Chọn một trong `keep_local`, `take_incoming`, `copy`; chưa có quyết định thì không nhập mục đó. `take_incoming` tạo revision mới trên chuỗi hiện có (không ghi đè); `copy` đổi ID ở đúng phạm vi và ánh xạ đích nội bộ. Ví dụ: `c1` khác nội dung, `copy` → `c1'` mới, liên kết nội bộ tới `c1` trong gói trỏ `c1'`. (Bất biến gốc 3.)
-3. **Biên nhận cùng giao dịch.** Mỗi mục nhập ghi `import_receipts` trong cùng giao dịch ghi dữ liệu của mục đó, kể cả mục `keep_local` (biên nhận bỏ qua). Ví dụ: nhập 5 mục → 5 biên nhận, mỗi cái cùng giao dịch với dữ liệu của nó. Thử lại theo biên nhận là việc của [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md). (Một nửa bất biến gốc 5.)
+3. **Biên nhận cùng giao dịch (sửa 15/12, TL).** Biên nhận từng mục là một dòng `op_item_results` ghi trong cùng giao dịch ghi dữ liệu của mục đó, kể cả mục `keep_local` (kết quả bỏ qua). `import_receipts` là biên nhận của cả lượt: một dòng, ghi trong giao dịch của lô cuối (lô trả `JobBatch::Done`); lượt dừng giữa chừng chưa có dòng này. Ví dụ: nhập 5 mục → 5 dòng `op_item_results`, mỗi dòng cùng giao dịch với dữ liệu của nó, và 1 dòng `import_receipts`. Thử lại theo biên nhận là việc của [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md). (Một nửa bất biến gốc 5.)
 4. **Không ghi vượt quyền chủ ghi.** Dữ liệu mô-đun vào qua codec và ca dùng của chủ bảng (một chủ ghi); mô-đun đang tắt vẫn tiếp nhận dữ liệu. Ví dụ: gói có hồ sơ Wiki khi Wiki tắt → hồ sơ vào kho, ẩn khỏi giao diện. (Bất biến gốc 7.)
 
 ## Bảng ca
@@ -43,13 +43,13 @@ Bước 2–3 của nhập: dựng vùng tạm từ gói đã qua bước xem tr
 | 3 | 4 | Cùng ID khác nội dung, `keep_local` | không ngắt | Giữ bản đang có; ghi biên nhận bỏ qua |
 | 4 | 5 | Như 3, `take_incoming` | không ngắt | Revision mới trên chuỗi hiện có |
 | 5 | 6 | Như 3, `copy` | không ngắt | ID mới, đích nội bộ ánh xạ đúng |
-| 6 | 12 | Gói có codec lạ cho một mô-đun | không ngắt | Nhập phần hiểu được theo lựa chọn; giữ nguồn codec lạ; báo phạm vi nhập |
+| 6 | 12 | Gói có codec lạ cho một mô-đun | không ngắt | Nhập phần hiểu được theo lựa chọn; mỗi bản ghi của codec lạ vào `pkg_foreign_records` nguyên payload; báo phạm vi nhập |
 | 7 | 18 | Mô-đun Wiki tắt, gói có hồ sơ Wiki | không ngắt | Hồ sơ vào kho; ẩn giao diện; chỉ mục báo |
 | 8 | 19 | Gói có Truyện dùng Wiki Dùng chung đã có ở kho | không ngắt | Xem trước (P-A18) nêu các truyện đang dùng; quyết định theo từng mục |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` (thêm tệp: vùng tạm, hòa giải, ghi theo mục; không sửa tệp kiểm gói và xem trước của P-A18) và bộ thử. Gọi `package/` (P-A15) và `rebuild/` (P-A17) của cùng phần nền; gọi ca dùng của chủ bảng cho dữ liệu mô-đun (không ghi bảng của phần khác trực tiếp). Không chạm `src-tauri/`, `app/`, migration (bảng `import_receipts` đã có).
+`crates/lilikan-core/src/foundation/n1_vault/import/` (thêm tệp: vùng tạm, hòa giải, ghi theo mục; không sửa tệp kiểm gói và xem trước của P-A18) và bộ thử. Gọi `package/` (P-A15) và `rebuild/` (P-A17) của cùng phần nền; gọi ca dùng của chủ bảng cho dữ liệu mô-đun (không ghi bảng của phần khác trực tiếp). Không chạm `src-tauri/`, `app/`, migration (bảng `import_receipts` đã có). Được đổi tầm nhìn `RestoreRows::loading` ở `n1_vault/rebuild/rows.rs` từ `pub(super)` sang `pub(in crate::foundation::n1_vault)` để `import/` dùng bộ nạp của chủ bảng (15/12, TL); không đổi hành vi của P-A17, không sửa tệp khác trong `rebuild/`.
 
 ## Hợp đồng
 
@@ -61,7 +61,7 @@ Không đổi: lệnh `vault_import` đã có; mã `import_decision`, `import_so
 
 ## Dữ liệu
 
-Không migration. Ghi `import_receipts`, `op_jobs`, `op_item_results` qua `jobs.rs`.
+Không migration. Ghi `op_jobs`, `op_item_results` qua `jobs.rs`; ghi `import_receipts` (một dòng mỗi lượt) và `pkg_foreign_records` (bản ghi codec lạ, LT-11) trong giao dịch lô của N1.
 
 ## Miền hỗ trợ
 
@@ -71,6 +71,9 @@ Không migration. Ghi `import_receipts`, `op_jobs`, `op_item_results` qua `jobs.
   1. Dòng MHT cho N9 (TCVN3, VNI-Windows) là **MHT-13** trong `mien-ho-tro.md`.
   2. Giới hạn giải nén là ba tham số `[goi]`: `giai_nen_byte_toi_da` (8 GiB), `giai_nen_so_tep_toi_da` (100.000), `giai_nen_ti_le_toi_da` (20:1); người làm chỉ dùng.
   3. Xung đột định danh dùng `conflict.state` kèm `detail.kind = "identity"`, không thêm mã (mô tả đã ghi ở `loi.toml`).
+- **Đã chốt (15/12, TL, chủ dự án đồng ý):**
+  1. Biên nhận từng mục là `op_item_results`; `import_receipts` một dòng mỗi lượt (bất biến 3).
+  2. Codec lạ: lưu bản ghi vào `pkg_foreign_records` (khóa gói, mã mô-đun, khóa bản ghi; giữ nguyên payload và phiên bản codec) để nhập lại khi app biết codec đó (ca 6).
 
 ## Tiến độ
 
