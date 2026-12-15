@@ -40,7 +40,7 @@ Bước 4–5 của nhập: thử lại an toàn bằng biên nhận sau ngắt,
 | 1 | 8 | Ngắt sau 2 trong 5 mục | giữa nhập | Chạy lại nhập 3 mục còn lại; không trùng |
 | 2 | 9 | Ngắt sau commit, trước dọn vùng tạm | cuối | Chạy lại đối soát, dọn; kho đúng |
 | 3 | 16 | Hủy giữa lúc nhập | biên lô | `op.cancelled`; các mục đã có biên nhận giữ nguyên; chạy lại tiếp |
-| 4 | 17 | Đầy ổ hoặc khóa khi dựng vùng tạm (**P-A21**) | giữa dựng | Đầy: `io.disk_full`; khóa hết ngân sách: `op.timeout` (`share_violation`) theo P-A23; kho nguyên |
+| 4 | 17 | Đầy ổ hoặc khóa khi dựng vùng tạm (**P-A21**) | giữa dựng | Đầy: `db.disk_full` (vùng tạm nằm trong thư mục kho, cùng ổ với SQLite; `io.disk_full` chỉ dành cho ổ đích của sao lưu và xuất, theo `loi.toml`); khóa hết ngân sách: `op.timeout` (`share_violation`) theo P-A23; kho nguyên |
 | 5 | 20 | Nhập gói thành công vào kho đang có (mốc 41), rồi nhập lại đúng gói đó | không ngắt | Lượt đầu: `workspace_commit_seq` tăng đúng k lần, k là số giao dịch ghi dữ liệu của lượt (bộ thử đếm); lượt lặp không đổi dữ liệu: mốc giữ nguyên. Ca nghiệm thu chuyển từ P-A22 (chỉ luồng N9 thật chứng minh được) |
 
 ## Phạm vi sửa
@@ -49,7 +49,7 @@ Bước 4–5 của nhập: thử lại an toàn bằng biên nhận sau ngắt,
 
 ## Hợp đồng
 
-Không đổi: lệnh `vault_import`, `vault_job_status` đã có; lỗi `op.cancelled`, `io.disk_full`, `op.timeout` đã có.
+Không đổi: lệnh `vault_import`, `vault_job_status` đã có; lỗi `op.cancelled`, `db.disk_full`, `op.timeout` đã có. Hàm ánh xạ của P-A23 trả `io.disk_full` cho đĩa đầy; điểm gọi ở vùng tạm đổi riêng mã này thành `db.disk_full`, không sửa hàm ánh xạ hay `loi.toml`.
 
 ## Dữ liệu
 

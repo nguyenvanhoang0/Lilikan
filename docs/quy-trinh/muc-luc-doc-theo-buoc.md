@@ -142,7 +142,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## sua-loi · Sửa lỗi phát sinh sau khi gộp
 
-**6 mục · khoảng 1.600 chữ.**
+**7 mục · khoảng 1.800 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -152,6 +152,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 48–66 | 546 |
 | 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 67–92 | 296 |
 | 6 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 102–117 | 299 |
+| 7 | `docs/quy-trinh/phien-code.md` | 7. Sửa lỗi sau khi gộp | 118–125 | 202 |
 
 ## ghi-tra-loi · Ghi câu trả lời của chủ dự án vào tài liệu
 

@@ -115,6 +115,14 @@ gh pr view <số PR> --json reviews,comments --jq '[.reviews[-1].body] + [.comme
 4. **Không tự thêm cơ chế** ([duyet-pr.md](duyet-pr.md) §7, Bản sửa không tự mở rộng).
 5. **Phản hồi từng mục.** Mỗi lỗi Chặn có một dòng trả lời: đã sửa ở commit nào, bộ thử nào chứng minh, hoặc phản biện kèm lý do.
 
+## 7. Sửa lỗi sau khi gộp
+
+Áp dụng khi phiếu đã `xong` mà mã của nó có lỗi tái hiện được (bước `sua-loi`). Khác §6: không có báo cáo duyệt của PR đang mở. Quyết định 15/12, theo cách đã làm ở P-M14 và P-B37:
+
+1. **Thuộc phiếu nào.** Thuộc phiếu `xong` đã đưa mã đó vào. Nhánh `lam/<mã-phiếu>-sua-<mô-tả>`, một PR một lỗi, sửa trong phạm vi của phiếu gốc. Lỗi cần Bất biến hay Bảng ca mới, chạm phần ngoài phạm vi, hoặc ước quá cỡ S thì không sửa dưới phiếu gốc: TL mở phiếu mới, ghi phiếu gốc ở Cần có trước.
+2. **Trạng thái phiếu gốc.** Giữ `xong`, không đổi ô Nghiệm thu. Người làm thêm một dòng **Sửa sau gộp** vào Bàn giao phiếu gốc, trong cùng PR sửa: lỗi, số PR, ca đỏ đã thêm. Phiếu đóng không còn dòng sửa nào ngoài dòng này.
+3. **Duyệt.** PR sửa đi qua duyệt như mọi PR ([duyet-pr.md](duyet-pr.md)), theo Hạng của phiếu gốc; không có đường gộp thẳng. Ca tái hiện phải đỏ trên mã cũ trước khi sửa (§6 mục 3). Chỉ PR chỉ sửa tài liệu của TL mới theo quy tắc gộp tài liệu.
+
 ## Khi hai phiếu cần cùng một thay đổi chung
 
 Người làm trước mở phiếu `TL` nhỏ cho thay đổi chung (kiểu, lệnh, thành phần UI chung), gộp trước; phiếu sau rebase lên `main`. Không sửa cùng một tệp hợp đồng ở hai nhánh song song.

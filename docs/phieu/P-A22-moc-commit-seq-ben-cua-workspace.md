@@ -1,7 +1,7 @@
 # P-A22 · Mốc `commit_seq` bền của Workspace
 
 - **Làn** A · **Bước** Đợt 2 (2b) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
-- **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (ca 20 nghiệm thu đường nhập). Chạy song song với [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không sửa mã của P-A15, việc nối hai bên ở P-A16 (xem **Đã chốt**).
+- **Cần có trước** [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md) (đã xong); **Mở khóa** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md) (ca 5 nghiệm thu đường nhập). Chạy song song với [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md); không sửa mã của P-A15, việc nối hai bên ở P-A16 (xem **Đã chốt**).
 
 ## Mục lục đọc
 
@@ -41,7 +41,7 @@ Workspace có **một số bền, chỉ tăng**, đổi cùng giao dịch với 
 5. **Chỉ tăng, không dùng lại số.** Ví dụ: kho `0008` có `scope_heads` lớn nhất 41 và `snapshot_commit_seq` lớn nhất 43 → sau nâng cấp mốc 43, lượt ghi đầu → 44. Kho rỗng → 0, lượt ghi đầu → 1.
 6. **Đọc nhất quán với dữ liệu.** `workspace_commit_seq(tx)` đọc trong giao dịch đọc cho đúng số của dữ liệu cùng giao dịch. Ví dụ: giao dịch đọc mở ở 42, lượt ghi khác commit 43 xen giữa → giao dịch đọc vẫn thấy 42 và dữ liệu của 42.
 7. **Chỉ Workspace.** Ví dụ: ghi `journal.sqlite3` hoặc `index.sqlite3` không đổi mốc Workspace.
-8. **Mọi đường ghi Workspace đều đi qua chỗ tăng.** Ví dụ: ghi qua N2 (tạo phạm vi), N3 (lưu Doc), N4 (`prune_history` thật, không phát sự kiện) đều làm mốc tăng đúng 1; đường nhập gói thật nghiệm thu ở [P-A18](P-A18-nhap-goi-co-xem-truoc.md) ca 20 (luồng N9 chưa có ở `main`), ở đây kiểm bằng ca 21. Bộ chạy migration chạy giao dịch riêng của nó và **không** tăng mốc (ngoài phép gieo ở `0009`).
+8. **Mọi đường ghi Workspace đều đi qua chỗ tăng.** Ví dụ: ghi qua N2 (tạo phạm vi), N3 (lưu Doc), N4 (`prune_history` thật, không phát sự kiện) đều làm mốc tăng đúng 1; đường nhập gói thật nghiệm thu ở [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md) ca 5 (luồng N9 chưa có ở `main`), ở đây kiểm bằng ca 21. Bộ chạy migration chạy giao dịch riêng của nó và **không** tăng mốc (ngoài phép gieo ở `0009`).
 9. **Đường cắt bảng và thay thế vẫn tính.** Ví dụ: `DELETE FROM` bảng dữ liệu không có `WHERE`, và `INSERT OR REPLACE` đè một hàng → mỗi lượt tăng 1.
 10. **Tăng thừa chấp nhận, thiếu không.** Ví dụ: `UPDATE` đặt lại đúng giá trị cũ ở một hàng dữ liệu → tăng; không có ca nào đổi một hàng dữ liệu mà mốc đứng yên, kể cả khi trước đó trong cùng giao dịch có câu ghi bảng không tính bị hoàn tác. Ví dụ: closure chèn hai hàng vào `event_consumers` (hàng hai trùng khóa, bắt lỗi), rồi sửa một Truyện → 42 lên 43.
 11. **Bản cũ mở kho mới thì từ chối.** Kho ở `0009` mở bằng bản chỉ biết `0008` → `vault.format_newer`, không ghi. Kho nâng cấp và kho mới cùng lược đồ.
@@ -116,7 +116,7 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 - **Đã xong** `Vault::write` cấp mốc trước commit. Biên nhận nhập `keep_local` giữ mốc. `workspace_commit_seq(tx)` đọc mốc theo sổ `nen/0009` trong giao dịch của bên gọi. Kho cũ chỉ đọc dùng công thức gieo của 0009, còn kho đã ghi sổ 0009 thiếu dấu trả `db.integrity`.
 - **Bảng không tính** `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `import_receipts`, `event_consumers`, `core_events`.
 - **Kiểm** `cargo test --locked -p lilikan-core --lib workspace_marks` trên `12bfb1f` với bộ thử mới đỏ B1 (2 thay vì 1) và B2 (`db.integrity` thay vì 43). Sau sửa, 28 bộ thử đạt. Ca kề kiểm lô có dữ liệu, kho chỉ đọc rỗng hai nguồn và kho đã ghi sổ 0009 thiếu dấu. Fmt, Clippy lõi, DDL, hợp đồng và tools đạt. Bộ workspace trên CI Linux và Windows của PR.
-- **Còn mở** P-A16 đổi thân `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm. P-A18 nghiệm thu luồng nhập N9 thật ở ca 20.
+- **Còn mở** P-A16 đổi thân `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm. P-A26 nghiệm thu luồng nhập N9 thật ở ca 5 (chuyển từ P-A18 ca 20 khi P-A18 tách thành A18, A25, A26).
 - **Tiêu hao** Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất. 3 phiên.
 
 **Đường ghi Workspace trên `2e6bf55`**

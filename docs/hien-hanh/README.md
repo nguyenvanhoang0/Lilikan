@@ -1,6 +1,6 @@
 # Tài liệu Lilikan hiện hành
 
-Cập nhật đối chiếu với bộ tài liệu phát triển đến ngày 23/11/2026. Danh mục dùng bản mới nhất theo từng chủ đề và giữ trạng thái đề xuất, đã chốt hoặc chờ nghiệm thu của từng tài liệu.
+Cập nhật đối chiếu với bộ tài liệu phát triển đến ngày 02/12/2026. Danh mục dùng bản mới nhất theo từng chủ đề và giữ trạng thái đề xuất, đã chốt hoặc chờ nghiệm thu của từng tài liệu.
 
 Đối chiếu [19 · Tổng hợp quyết định đã chốt](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) khi có khác biệt về quyết định nghiệp vụ. Bốn bản hợp nhất 09, 16, 17 và 18 là các bản cập nhật sau bộ ZIP hiệu đính ban đầu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) theo dõi các chi tiết còn mở.
 
@@ -43,7 +43,7 @@ Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm v�
 | Chủ đề | Nơi giữ định nghĩa chính |
 |---|---|
 | Preset và tình huống sáng tác | [18 · Hồ sơ sáng tác](Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md) |
-| Cấu hình, quan hệ theo Quyển, neo, giao dịch và gói | [17 · Lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md), [ERD tham chiếu](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) khi rà khóa |
+| Cấu hình, quan hệ theo Quyển, neo, giao dịch và gói | [17 · Lưu trữ](Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md), [DDL v0 ở `sqlite/`](../phat-trien/sqlite/README.md) cho tên bảng, cột, khóa và chủ sở hữu |
 | Thao tác, bên ghi và điều hướng | [09 · Hành vi](Lilikan-09-Dac-ta-8-mo-dun.md), [10 · Danh mục DLK](Lilikan-10-Du-lieu-va-trang-thai-can-luu.md), [11 · Bên ghi và đọc](Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md), [16 · Đường vào](Lilikan-16-Ban-do-trang-va-dieu-huong.md) |
 | Phạm vi giao, phụ thuộc và phép đo | [13 · Phát hành](Lilikan-13-Ke-hoach-phat-trien.md), [14](Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md) và [15](Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) cho đầu việc, [05 · Chỉ số](Lilikan-05-Chi-so-su-dung-va-hieu-nang.md) cho công thức |
 
