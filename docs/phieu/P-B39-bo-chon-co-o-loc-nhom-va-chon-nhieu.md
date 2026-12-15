@@ -78,15 +78,15 @@ Gắn vào màn (A8 Gắn với, Người nói, Người nhận; A0 Wiki × Time
 
 ## Bàn giao
 
-- Đã đọc: 12/12 mục bước + 6/6 mục phiếu + 1/1 mục TypeScript. Đọc thêm yêu cầu P-B39 (phạm vi và ca), CSS `.dd-*`/`.md-pkr` A8 và README thiết kế §15/12 (hình và phiên bản), `SO_HUU.toml`, `ui.theme` và `[tim]` (phạm vi, chủ đề, bỏ dấu), điểm nối Floating/bàn phím/catalog/token (tích hợp), `duyet-pr` §§1–7, khung Bàn giao, mẫu PR và bảng nợ hình (tự duyệt, bàn giao).
+- Đã đọc: 6/6 mục bước + 6/6 mục phiếu. Đọc thêm Việc cần làm, Nghiệm thu, Bàn giao, phần xử lý tiêu điểm của Picker và các ca Playwright liên quan để tái hiện B39-1 và đối chiếu chỉ tiêu đo.
 - Phiên bản canvas đã dựng theo: A8 N12, bản sao `1797323672-45cb`.
-- Đã xong: `Picker` có lọc không dấu, nhóm và đếm, chọn một/nhiều, phím và ARIA. Catalog có bốn ví dụ. `Floating` định vị lại khi riêng Picker đổi chiều cao. Commit mã `e202dfb`. [Bảng khối, ảnh và ca đỏ](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
-- Kiểm: Rust fmt/clippy/test, kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và pnpm check/lint/format đạt. Playwright toàn bộ 232/232, lượt cuối Picker và lớp phủ 39/39, gồm ca ô tick bổ sung. Đo với ba chủ đề hiện có qua năm cấu hình, gồm hệ thống tối và tương phản cao.
-- Còn mở: chủ dự án đối chiếu catalog trên Windows/WebView2, theo nợ hình #268. Hai chủ đề `nga`, `dong_co` chờ token.
-- Tiêu hao: 1 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
+- Đã xong: `Picker` lọc, chia nhóm, chọn một/nhiều và có bốn ví dụ catalog. Menu đóng khi tiêu điểm rời cả nút mở lẫn nội dung, giữ lựa chọn và tiêu điểm đích. Đã đo đệm 6 px và khe giữa hàng 1 px. Commit `69159b1`. [Bảng khối và ảnh](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
+- Kiểm: `pnpm exec playwright test tests/picker.spec.js --grep 'dismisses the picker when Shift|keeps focus moves|340 px menu' --reporter=line` đỏ 1, xanh 2 trước sửa. B39-1 giữ `aria-expanded=true` sau hai lần Shift+Tab và Esc. Sau sửa, B39-1 và các ca kề đều đạt. Playwright toàn bộ 237/237. Rust fmt/clippy/test, SQLite, hợp đồng, mọi `tools/check_*.py` và pnpm check/lint/format đạt.
+- Còn mở: đối chiếu catalog trên Windows/WebView2 (chờ người kiểm), theo nợ hình #268. Hai chủ đề `nga`, `dong_co` chờ token. Năm cấu hình đo dùng ba chủ đề hiện có.
+- Tiêu hao: 2 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
 
 ### Chỗ lệch bản sao
 
-Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho `.dd-bk`. Hàng chỉ có chấm khi được cấp token. Chữ dùng các cỡ token hiện hành và menu co theo cửa sổ. Ô hẹp cắt tên bằng dấu ba chấm như CSS bản sao.
+Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho `.dd-bk`. Hàng chỉ có chấm khi được cấp token. Chữ dùng cỡ token hiện hành và menu co theo cửa sổ hẹp.
 
-**Câu hỏi cho chủ dự án:** Khi nào có token cho `nga` và `dong_co` để chạy nốt hai chủ đề? Nếu số đếm không mở đầu bằng một số nguyên, nơi dùng có cần cung cấp thêm trị số để xếp không? Hiện xếp theo số nguyên đầu chuỗi, giá trị thiếu tính là 0. Ca tóm tắt chọn một dùng 0–1 mục, còn 2/3/5 thuộc chọn nhiều.
+**Câu hỏi cho chủ dự án:** Có chốt `aria-haspopup="dialog"` để khớp vai trò menu, hay giữ `listbox` theo mục 2? Ca năm chủ đề dẫn tới phiếu token nào cho `nga` và `dong_co`? Nếu số đếm không bắt đầu bằng số nguyên, nơi dùng có cần cấp trị số riêng? Hiện lấy số nguyên đầu chuỗi để xếp, giá trị thiếu tính là 0.
