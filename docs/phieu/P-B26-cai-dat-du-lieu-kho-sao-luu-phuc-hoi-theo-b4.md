@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | toàn tệp | 1–324 | 3.205 |
-| 2 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Việc cần vẽ | 24–39 | 355 |
+| 2 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Việc cần vẽ | 24–39 | 366 |
 | 3 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–71 | 314 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
@@ -80,7 +80,7 @@ Không migration, không bảng mới. Bản mẫu chỉ ở `app/`.
 
 ## Không làm
 
-Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (phiếu riêng, TL mở sau); nối lệnh thật ([P-B28](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) sau P-B24); lệnh Tauri và hộp chọn hệ điều hành (P-B24); các nhóm và tab khác của Cài đặt; chuyển kho; phần trăm tiến độ; đổi hợp đồng.
+Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (phiếu riêng, TL mở sau); nối lệnh thật (P-B28, chưa có phiếu, sau P-B24); lệnh Tauri và hộp chọn hệ điều hành (P-B24); các nhóm và tab khác của Cài đặt; chuyển kho; phần trăm tiến độ; đổi hợp đồng.
 
 ## Bàn giao
 

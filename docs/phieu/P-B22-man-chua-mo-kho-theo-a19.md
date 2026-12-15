@@ -27,7 +27,7 @@ Ví dụ: kho `D:\Viết\Kho Lilikan` bị OneDrive giữ → 4b; đóng OneDriv
 
 ## Đã chốt (11/12, TL)
 
-- **"Chỉ chỗ mới…" ở 4c.** **Chốt: v0 chỉ có "Để sau, vẫn viết" và liên kết mở thư mục cha;** nút Chỉ chỗ mới chờ phiếu A17 (`vault_folder_relink`), theo quyết định mặc định 11/12.
+- **"Chỉ chỗ mới…" ở 4c.** **Chốt: v0 chỉ có "Để sau, vẫn viết" và liên kết mở thư mục cha;** nút Chỉ chỗ mới chờ phiếu A17 (`vault_folder_relink`), theo quyết định mặc định 11/12. (15/12: nút này nay thuộc [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) mục 7, sửa màn 4c đã gộp ở phiếu này.)
 - **Khung tạm.** Chế độ khung tạm ([phien-code.md](../quy-trinh/phien-code.md) §1, 11/12): tài khoản không mở được canvas nhận được phiếu này. Dựng theo bản sao A19 mục 4 trong `docs/thiet-ke/` (canvas `1796799738-66d6`), ghi phiên bản đã chép vào Bàn giao. Nghiệm thu bằng ca đo vị trí và kích thước; phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
 
 ## Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL)
@@ -84,7 +84,7 @@ Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn (`vault
 
 ## Không làm
 
-Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_relink` của A17); tạo kho mới đã có ở P-B11; nút **Mở kho khác…** ở 4c khi chưa có bản làm việc (P-B36).
+Luồng Chỉ chỗ mới đầy đủ (F7, bước 5, lệnh `vault_folder_relink` của A17; nay ở [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) mục 7); tạo kho mới đã có ở P-B11; nút **Mở kho khác…** ở 4c khi chưa có bản làm việc (P-B36).
 
 ## Bàn giao
 

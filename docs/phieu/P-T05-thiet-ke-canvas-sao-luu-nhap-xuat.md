@@ -5,7 +5,7 @@
 - **Bản sửa của** bản đầu cùng ngày 08:50 (rút gọn 14/12 09:00: bỏ Tìm toàn kho sang [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md), gom lỗi vào một bảng, bỏ bớt thủ tục).
 
 - **Làn** TL · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** —; **Mở khóa** việc giao [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (màn sao lưu, phục hồi, 4c, thẻ việc nền; đã viết 15/12, trạng thái cho; màn nhập và xuất chưa có phiếu), nút «Chỉ chỗ mới…» ở màn 4c của [P-B22](P-B22-man-chua-mo-kho-theo-a19.md), sau đó P-B28
+- **Cần có trước** —; **Mở khóa** việc giao [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (màn sao lưu, phục hồi, 4c, thẻ việc nền; đã viết 15/12, trạng thái cho; màn nhập và xuất chưa có phiếu), nút «Chỉ chỗ mới…» ở màn 4c (nay thuộc P-B26 mục 7; P-B22 đã gộp), sau đó P-B28
 
 ## Mục lục đọc
 
@@ -19,15 +19,15 @@
 
 ## Mục tiêu
 
-Vẽ trên canvas gốc các màn mà phiếu nối giao diện (P-B26) và nút «Chỉ chỗ mới…» của P-B22 đang chờ, để dựng đúng thiết kế thay vì đoán. Hiện canvas chưa có bảng sao lưu, nhập gói hay xuất; F5 ghi các việc này là «Chưa có», «Toast» hoặc «Bảng riêng». Kiểm bằng: bảng `A20` có đủ các màn dưới đây và một bảng lỗi.
+Vẽ trên canvas gốc các màn mà phiếu nối giao diện (P-B26) và nút «Chỉ chỗ mới…» ở màn 4c (P-B26 mục 7) đang chờ, để dựng đúng thiết kế thay vì đoán. Hiện canvas chưa có bảng sao lưu, nhập gói hay xuất; F5 ghi các việc này là «Chưa có», «Toast» hoặc «Bảng riêng». Kiểm bằng: bảng `B4-Cai-dat` (ban đầu tên `A20`, gộp 14/12) có đủ các màn dưới đây và một bảng lỗi.
 
 ## Việc cần vẽ
 
-Một bảng mới `A20` trên canvas, theo `He-thiet-ke` (token, Sáng và Tối tự có, nhóm chọn đơn trên 3 mục dùng dropdown). Bảy màn có bố cục riêng:
+Một bảng `B4-Cai-dat` trên canvas (ban đầu tên `A20`, gộp 14/12), theo `He-thiet-ke` (token, Sáng và Tối tự có, nhóm chọn đơn trên 3 mục dùng dropdown). Bảy màn có bố cục riêng:
 
 1. **Thẻ «Kho và sao lưu»** trong Cài đặt › Dữ liệu (mở rộng mục đã có ở P10b): gói hoàn chỉnh gần nhất, độ phủ theo phạm vi (Toàn Thư viện, từng Truyện), `backup_state` (`up_to_date`, `pending`, `running`, `failed`), Sao lưu ngay, Đổi nơi lưu, Thử lại.
 2. **Phục hồi Toàn Thư viện**: chọn thế hệ, tóm tắt, kết quả «kho mới đã thêm vào danh sách chọn kho», không ghi đè kho đang mở.
-3. **Màn 4c của P-B22, thêm hai đường**: «Chỉ chỗ mới…» (chọn thư mục; `vault.id_mismatch` «thư mục này thuộc kho khác») và «Dựng lại bộ tệp từ bản làm việc». Giữ chữ và nút đã có.
+3. **Màn 4c (P-B22 đã gộp; dựng ở P-B26 mục 7), thêm hai đường**: «Chỉ chỗ mới…» (chọn thư mục; `vault.id_mismatch` «thư mục này thuộc kho khác») và «Dựng lại bộ tệp từ bản làm việc». Giữ chữ và nút đã có.
 4. **Nhập gói, xem trước** (chưa ghi): phạm vi, mốc, đích thiếu, số mục mới và trùng.
 5. **Nhập gói, quyết định mục trùng** theo `import_decision` (`reuse`, `keep_local`, `take_incoming`, `copy`), có mặc định và «áp cho tất cả»; kèm trạng thái «không có gì mới». Nhập .docx, .md theo F8 mục 6, không vẽ lại.
 6. **Xuất Markdown, chọn phạm vi** (Chương, Quyển, Truyện), thư mục đích, bản chính tại một mốc nếu có.
@@ -39,7 +39,7 @@ Một bảng mới `A20` trên canvas, theo `He-thiet-ke` (token, Sáng và Tố
 
 ## Phạm vi sửa
 
-Canvas gốc (bảng `A20` và `canvas.json`). Chép về `docs/thiet-ke/`, `README` thiết kế, A0, F5 và `vi.json` là việc của TL sau khi chốt. Không chạm `app/src`, `src-tauri/`, `crates/`.
+Canvas gốc (bảng `B4-Cai-dat` và `canvas.json`). Chép về `docs/thiet-ke/`, `README` thiết kế, A0, F5 và `vi.json` là việc của TL sau khi chốt. Không chạm `app/src`, `src-tauri/`, `crates/`.
 
 ## Hợp đồng
 
