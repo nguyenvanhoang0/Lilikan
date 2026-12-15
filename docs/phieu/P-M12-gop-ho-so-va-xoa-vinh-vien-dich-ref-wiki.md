@@ -76,7 +76,7 @@ Không migration. Ghi `wiki_merges`, `wiki_redirects`, `wiki_attribute_refs` (ch
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô; phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô; phiên đầu chỉ nộp kế hoạch)
 - [ ] Gộp và hoàn tác (ca 1 đến 4, 11, 12)
 - [ ] Xóa vĩnh viễn, việc cần xử lý (ca 5 đến 10, 13)
 - [ ] Ghi Bàn giao
@@ -92,4 +92,13 @@ Giao diện gộp và hộp xác nhận; phần M7; chiếu tìm kiếm khi gộ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm khung Bàn giao của `phieu-viec.md` và mẫu PR để bàn giao. Tra các mục liên quan trong `SO_HUU.toml`, sổ chủ và DDL của `objects`, `review_queue`, `wiki_profiles`, `wiki_attribute_refs`, `wiki_merges`, `wiki_redirects`, danh mục mã/tham số/lệnh/lỗi và `wiki.v1` để kiểm chủ ghi, khóa ngoại và hợp đồng. Đối chiếu chữ ký, ca thử M2/N1, điểm ngắt P-A14 và các PR #170, #222 để xác định hiện trạng và ca hồi quy.
+- **Đã xong** Nhận phiếu ở `a669874`. Kế hoạch bất biến và 13 ca ở bình luận PR nháp.
+- **Kiểm** Cổng `bat-dau` đạt. `git diff --check` và `python3 tools/check_phieu_doc.py` đạt. Các ca đỏ và bộ kiểm đầy đủ dành cho phiên viết mã.
+- **Còn mở** Chờ «Xác nhận kế hoạch». Sau xác nhận mới chạy ca đỏ, viết mã và chạy bộ kiểm đầy đủ.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo trong phiên này. Số phiên 1.
+
+**Câu hỏi cho chủ dự án**
+
+- N2 sở hữu `review_queue`, nhưng chưa tìm thấy ca dùng ghi hàng đợi. Xin chỉ điểm nối N2 trong cùng giao dịch hoặc tách việc bổ sung điểm nối trước.
+- Nếu gộp X vào Y rồi dọn Y, khóa ngoại của chuyển hướng và nhật ký vẫn cần hàng `wiki_profiles` của Y. Đề nghị giữ hàng tối thiểu, dọn nội dung và chỉ trả ID/cờ stub khi đọc.
