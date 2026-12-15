@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (tách từ quyết định TL 15/12: Bản thảo trong Quyển làm ở phiếu riêng), [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Trống» của Quyển thiếu vế Bản thảo), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `ed_doc_create`), `docs/phieu/README.md`
 - **Bản sửa của** Không có; bổ sung cho [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md), Bất biến 5: «Bản thảo trong Quyển chưa có lệnh Thêm nên ngoài phiếu này».
 
-- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (phải gộp: phiếu này dùng phép kiểm «trống» và tham số `volume` của `empty_draft`); **Mở khóa** phiếu giao diện nút Thêm Bản thảo ở trang Quyển (chưa viết)
 
 > 09 N2 ghi Bản thảo có thể «đặt trực tiếp» ở Truyện hoặc Quyển, và DDL đã có `doc_placements.volume_id`, nhưng `ed_doc_create` chỉ nhận `context_id` và không ghi dòng vị trí nào. Phiếu này cho lệnh nhận `volume_id` tùy chọn, ghi vị trí qua N2 và áp quy tắc mở lại ở đúng chỗ chứa. Không đổi DDL.
@@ -63,6 +63,13 @@ Ngoài bảng: Bàn giao của P-A29 sau khi gộp (tên hàm, chữ ký, chỗ 
 ## Hợp đồng
 
 Đổi: `EdDocCreateReq` thêm `volume_id` tùy chọn (không có thì như cũ, tương thích). Tên lệnh, mã lỗi, `EdDocCreateRes` không đổi (`reused` do P-A29 thêm). TL sửa mô tả lệnh `ed_doc_create` ở `lenh_nen_v0.toml` khi duyệt kế hoạch; người làm không tự thêm mã hay lệnh.
+
+## Điểm nối
+
+- `P-A29` (PR #247, đã gộp 4838fc2) → `n3_editor/empty_drafts.rs`: `empty_draft(conn, context, kind)` chưa nhận Quyển, thêm tham số `volume: Option<VolumeId>` và lọc theo chỗ chứa. `n2_library/empty_items.rs`: `draft_sort_key(conn, context, doc)` chỉ đọc Bản thảo đặt trực tiếp ở Thư viện hoặc Truyện, thêm nhánh đọc vị trí trong Quyển. Phép kiểm Quyển trống `empty_volume` chỉ xét `chapter_placements`: thêm vế Bản thảo đặt trong Quyển (Bất biến 5).
+- `create_doc(tx, EdDocCreateReq)` ở `n3_editor/mod.rs`: `EdDocCreateReq` có `op_id`, `context_id`, `title`, `doc_kind`, `language_tag`; thêm `volume_id` tùy chọn. `EdDocCreateRes` đã có `reused` do P-A29.
+- Ghi vị trí: `doc_placements` (chủ N2, migration 0005) qua ca dùng của N2 trong cùng giao dịch với `docs`, `doc_heads`; N3 không ghi trực tiếp.
+- Bàn giao P-A29: `contracts::doc_references` đọc theo khóa ngoại và sổ chủ bảng trong giao dịch của bên gọi, kể cả mô-đun tắt; kiểm «trống» của Bản thảo dùng cùng đường đọc này.
 
 ## Dữ liệu
 

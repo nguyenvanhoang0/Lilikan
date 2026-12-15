@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (quy tắc mới), [09 · N2](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) (Thêm Quyển), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `lib_story_create`, `lib_volume_create`, `lib_chapter_create`, `ed_doc_create`; kiểu `Res` thêm `reused`), `docs/phieu/README.md`
 - **Bản sửa của** Không có (cơ chế mới theo yêu cầu chủ dự án 15/12: giữ mục trống khi thoát, bấm Thêm thì mở lại mục trống, tránh tạo nhiều mục rỗng).
 
-- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A12](P-A12-chuong-co-doc-trong.md) (đã gộp); **Mở khóa** phiếu giao diện báo «Đã mở lại … còn trống» (TL mở sau khi phiếu này gộp)
 
 > Hiện `lib_story_create`, `lib_volume_create`, `lib_chapter_create` và `ed_doc_create` luôn tạo dòng mới với tên `''`. Bấm Thêm nhiều lần sinh nhiều mục rỗng. Phiếu này làm cho bốn lệnh kiểm trong cùng giao dịch ghi: đã có mục trống cùng loại ở đúng chỗ chứa thì trả mục đó (`reused = true`), chưa có thì tạo như cũ. Không đổi DDL. Không tự xóa gì khi thoát: mục trống được giữ đến khi tác giả xóa.
@@ -112,7 +112,7 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 - [x] 25 ca có bộ thử, chạy trên mã cũ trước khi sửa
 - [x] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
-- [ ] Kiểu TS sinh ra đã commit; bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Kiểu TS sinh ra đã commit; bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
