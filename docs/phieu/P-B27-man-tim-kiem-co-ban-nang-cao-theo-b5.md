@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. Phần «mã giao diện» ghi ở P-T06, P-C12, P-C15; nối lệnh thật và vòng đời chỉ mục là P-B29.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (chủ dự án nói đạt bảng B5; ô Người kiểm), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
+- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
 
 ## Mục lục đọc
 
-**6 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B27`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao. Bản sao bảng B5 ở `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1. Trang Tìm kiếm trong A0 là bản ghép từ B5 sáng 15/12 (chưa có phạm vi Thư viện và các điều kiện ẩn): khi A0 và B5 khác nhau thì theo B5.
+**6 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B27`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao. Bản sao bảng B5 ở `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1. Trang Tìm kiếm trong A0 là bản ghép từ B5 sáng 15/12 (chưa có phạm vi Thư viện và các điều kiện ẩn): khi A0 và B5 khác nhau thì theo B5.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | toàn tệp | 1–182 | 3.096 |
 | 2 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Việc cần vẽ | 25–39 | 410 |
-| 3 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Bàn giao | 62–69 | 401 |
+| 3 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Bàn giao | 62–70 | 422 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.9. Neo tự động, cấp tổng hợp và quan hệ chưa xác định | 523–548 | 1.992 |
 | 5 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Nội dung cần làm | 21–27 | 107 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–82 | 30–82 | 244 |

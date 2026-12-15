@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Phần «mã giao diện» của P-B26 dự kiến ghi ở P-T05, P-A16, P-A18; tách làm hai: phiếu này dựng màn sao lưu, phục hồi, 4c và thẻ việc nền; màn nhập gói và xuất Markdown do phiếu riêng (TL mở sau phiếu này); nối lệnh thật là P-B28.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (chủ dự án nói đạt bảng B4; ô Người kiểm); **Mở khóa** P-B28 (nối lệnh thật, sau [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)) và phiếu dựng màn nhập, xuất
+- **Cần có trước** [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (đã đạt 15/12 16:17); **Mở khóa** P-B28 (nối lệnh thật, sau [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)) và phiếu dựng màn nhập, xuất
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | toàn tệp | 1–324 | 3.205 |
 | 2 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Việc cần vẽ | 24–39 | 366 |
-| 3 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–71 | 314 |
+| 3 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–72 | 335 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
 | 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 495 |
