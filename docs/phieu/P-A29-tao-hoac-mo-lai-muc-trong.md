@@ -11,11 +11,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A29`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A29`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.10. Tạo-hoặc-mở lại mục trống | 549–564 | 767 |
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.10. Tạo-hoặc-mở lại mục trống | 549–564 | 980 |
 | 2 | `docs/phieu/P-A12-chuong-co-doc-trong.md` | Mục tiêu | 6–11 | 92 |
 | 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.446 |
 
@@ -27,12 +27,12 @@ Bấm Thêm Truyện, Quyển, Chương hoặc Bản thảo khi chỗ chứa đ�
 
 ## Bất biến
 
-1. **«Trống» là trạng thái dẫn xuất, không thêm cột.** Điều kiện từng loại theo [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) dòng «Trống». Thiếu một vế thì coi là không trống. Ví dụ: Quyển tên `''` nhưng có một Chương → không trống; Bản thảo mọi revision chỉ có dấu cách → trống; Bản thảo từng gõ «a» rồi xóa hết → không trống vì một revision đã có chữ.
+1. **«Trống» là trạng thái dẫn xuất, không thêm cột.** Điều kiện từng loại theo [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) dòng «Trống» (Chương cũng phải chưa lưu trữ và không rời mạch, cùng Quyển chứa nó). Thiếu một vế thì coi là không trống. Ví dụ: Quyển tên `''` nhưng có một Chương → không trống; Bản thảo mọi revision chỉ có dấu cách → trống; Bản thảo từng gõ «a» rồi xóa hết → không trống vì một revision đã có chữ.
 2. **Kiểm và tạo trong cùng một giao dịch ghi.** Không đọc trạng thái ở giao dịch riêng rồi mới tạo. Ví dụ: hai cửa sổ cùng bấm Thêm Quyển trên Truyện chưa có Quyển → một Quyển; một bên nhận `reused = true`.
-3. **Mở lại không ghi gì.** Không dòng mới, không `structure.created`, không `doc.created`, không tiêu số Chương, không đổi `updated_utc_ms`. Ví dụ: `reused = true` → số dòng và số sự kiện không đổi.
-4. **Gửi lại cùng `op_id` trả đúng kết quả lần đầu**, cả `reused`, kể cả khi mục đã được viết hay đổi tên ở giữa, và kể cả sau khi đóng rồi mở lại kho. Không tạo thêm mục. Ví dụ: lần đầu tạo mới (`reused = false`), tác giả gõ chữ, gửi lại → cùng ID, `reused = false`, không Doc thứ hai.
+3. **Mở lại không ghi gì.** Không dòng đối tượng mới, không dòng sổ thao tác, không `structure.created`, không `doc.created`, không tiêu số Chương, không đổi `updated_utc_ms`. Ví dụ: `reused = true` → số dòng và số sự kiện không đổi.
+4. **Gửi lại cùng `op_id`.** Lệnh đã *tạo mới*: trả đúng kết quả lần đầu (`reused = false`), kể cả khi mục đã được viết hay đổi tên ở giữa và sau khi đóng rồi mở lại kho; không tạo thêm mục. Lệnh đã *mở lại*: không để dấu vết (bất biến 3, không đổi DDL), nên gửi lại chạy lại phép kiểm: mục còn trống thì cùng mục, `reused = true`; mục đã được viết thì tạo mục mới, `reused = false`. Với Bản thảo, lần gửi lại chỉ so loại và ngữ cảnh, không so tên và ngôn ngữ. Ví dụ: lần đầu tạo mới, tác giả gõ chữ, gửi lại → cùng ID, `reused = false`, không Doc thứ hai; lần đầu mở lại Quyển trống, tác giả viết vào đó, gửi lại → Quyển mới.
 5. **Mỗi loại một chỗ chứa riêng.** Truyện và Bản thảo độc lập: Thư viện. Quyển, Bản thảo trực tiếp trong Truyện, Chương ngoài Quyển: một Truyện. Bản thảo và Chương trong Quyển: một Quyển. Mục trống ở chỗ chứa khác không được nhận. Ví dụ: Truyện A có Quyển trống, Thêm Quyển ở Truyện B tạo Quyển mới.
-6. **Dữ liệu cũ nhiều mục trống: nhận mục tạo gần nhất**, hòa thì theo khóa thứ tự; không dọn, không gộp. Ví dụ: ba Quyển trống → nhận Quyển tạo sau cùng; hai Quyển kia còn nguyên.
+6. **Dữ liệu cũ nhiều mục trống: nhận mục tạo gần nhất**, hòa thì theo khóa thứ tự; không dọn, không gộp. Ví dụ: ba Quyển trống → nhận Quyển tạo sau cùng; hai Quyển kia còn nguyên. **Chương là ngoại lệ:** chỉ nhận Chương trống khi nó là Chương cuối của mạch và nằm đúng chỗ chứa được yêu cầu; không thì tạo Chương mới ở cuối. Ví dụ: Chương 3 trống, tác giả đang viết Chương 6 → Thêm tạo Chương 7, Chương 3 còn nguyên.
 7. **Chỉ lệnh Thêm áp quy tắc.** Nhân đôi, sao chép, dời, nhập gói, dựng lại và `lib_draft_to_chapter` không tự mở lại hay xóa mục trống. Ví dụ: nhập gói có Quyển trống → Quyển vào kho nguyên; Thêm Quyển sau đó nhận chính nó.
 8. **Không tự xóa mục trống.** Thoát, đóng kho, dọn lịch sử, phục hồi không lưu trữ hay xóa mục trống; không thêm bước dọn nào. Ví dụ: tạo Quyển, đóng ứng dụng, mở lại → Quyển còn.
 
@@ -48,7 +48,7 @@ Bấm Thêm Truyện, Quyển, Chương hoặc Bản thảo khi chỗ chứa đ�
 | 6 | N2 | Truyện đã có Wiki hoặc thiết lập riêng, rồi `lib_story_create` | Truyện đầu không còn trống | Tạo Truyện mới |
 | 7 | N2, N3 | `lib_chapter_create` hai lần liền cùng chỗ chứa | Chương đầu có Doc trống | Cùng `chapter_id` và `doc_id`, `reused = true`; số Chương không tăng, không `doc.created` |
 | 8 | N2, N3 | Gõ chữ vào Doc của Chương rồi `lib_chapter_create` | Doc có chữ | Tạo Chương mới đứng sau Chương cuối |
-| 9 | N2 | `lib_chapter_create` ở Quyển có Chương trống, chỗ chứa khác có Chương trống | hai chỗ chứa | Chỉ nhận Chương trống cùng chỗ chứa; chỗ kia nguyên vẹn |
+| 9 | N2 | `lib_chapter_create` ở Quyển B khi Chương cuối của mạch là Chương trống ở Quyển A | hai chỗ chứa | Tạo Chương mới ở Quyển B; Chương trống ở Quyển A còn nguyên |
 | 10 | N3 | `ed_doc_create` bản thảo độc lập hai lần | Doc đầu chỉ có đoạn trống | Cùng `doc_id`, `reused = true`, không revision mới |
 | 11 | N3 | Doc gõ «a» rồi xóa hết, rồi `ed_doc_create` | revision cũ có chữ | Tạo Bản thảo mới |
 | 12 | N3 | Doc chỉ có dấu cách rồi `ed_doc_create` | revision toàn khoảng trắng | Nhận lại, `reused = true` |
@@ -58,11 +58,16 @@ Bấm Thêm Truyện, Quyển, Chương hoặc Bản thảo khi chỗ chứa đ�
 | 16 | N2 | Gửi lại cùng `op_id` sau đóng, mở lại kho | mở lại kho | Cùng kết quả lần đầu |
 | 17 | N8 | Ba Quyển trống cũ trong một Truyện, rồi `lib_volume_create` | dữ liệu cũ | Nhận Quyển tạo sau cùng; hai Quyển còn lại nguyên |
 | 18 | N2 | Đóng kho khi có Truyện, Quyển, Bản thảo trống rồi mở lại | không viết gì | Cả ba còn nguyên |
-| 19 | N9 | Nhập gói có Quyển trống | gói nhập | Quyển vào kho nguyên; `lib_volume_create` sau đó nhận chính nó |
+| 19 | N8 | Kho dựng lại từ bộ tệp (P-A17) có Quyển trống | dựng lại kho | Quyển vào kho nguyên; `lib_volume_create` sau đó nhận chính nó |
+| 20 | N2 | Mở lại Quyển trống (`reused = true`), không viết gì, gửi lại cùng `op_id` | mục còn trống | Cùng `volume_id`, `reused = true`, không dòng mới |
+| 21 | N2 | Mở lại Quyển trống, viết vào Quyển (thêm Chương), gửi lại cùng `op_id` | mục đã được viết | Tạo Quyển mới, `reused = false`; Quyển cũ nguyên |
+| 22 | N3 | `ed_doc_create` tạo Bản thảo, đặt tên, gửi lại cùng `op_id` | tên đã đổi | Cùng `doc_id`, `reused = false`, không `conflict.state` |
+| 23 | N2 | Chương 3 trống nhưng Chương 6 là Chương cuối, rồi `lib_chapter_create` | Chương trống giữa mạch | Tạo Chương 7; Chương 3 nguyên; số Chương liền |
+| 24 | N2 | Chương trống đã lưu trữ, hoặc nằm trong Quyển lưu trữ hay rời mạch, rồi `lib_chapter_create` | ba biến thể | Tạo Chương mới; Chương kia không được nhận |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (`story.rs`, `volume.rs`, `chapter.rs`, hàm dùng chung kiểm «trống» thêm tệp riêng) và `crates/lilikan-core/src/foundation/n3_editor/` (chỉ ca dùng kiểm Doc trống và tạo-hoặc-mở lại Bản thảo; không đổi vòng ghi bản văn của P-A04). N2 đọc trạng thái trống của Doc qua ca dùng của N3, không đọc bảng `docs`, `doc_revisions` trực tiếp (một chủ ghi, một chủ đọc theo `so_chu_so_huu.toml`). Cần chạm chỗ khác: ghi lý do trong PR.
+`crates/lilikan-core/src/foundation/n2_library/` (`story.rs`, `volume.rs`, `chapter.rs`, hàm dùng chung kiểm «trống» thêm tệp riêng) và `crates/lilikan-core/src/foundation/n3_editor/` (chỉ ca dùng kiểm Doc trống, tạo-hoặc-mở lại Bản thảo và nhận lần gửi lại `create_doc` chỉ so loại và ngữ cảnh; không đổi vòng ghi bản văn của P-A04). N2 đọc trạng thái trống của Doc qua ca dùng của N3, không đọc bảng `docs`, `doc_revisions` trực tiếp (một chủ ghi, một chủ đọc theo `so_chu_so_huu.toml`). Cần chạm chỗ khác: ghi lý do trong PR.
 
 ## Hợp đồng
 
@@ -82,7 +87,7 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Miền hỗ trợ
 
-- Trong miền: kho đã qua migration hiện hành; mục tạo bằng bốn lệnh trên; nhập gói đã qua P-A25.
+- Trong miền: kho đã qua migration hiện hành; mục tạo bằng bốn lệnh trên; kho dựng lại từ bộ tệp bằng P-A17.
 - **Ngoài miền:** dữ liệu do công cụ ngoài ghi trực tiếp vào SQLite; tên mục `''` do cách khác ngoài lệnh tạo (không có ở v0).
 - **Đã chốt (15/12, chủ dự án):**
   1. Giữ mục trống khi thoát; bấm Thêm mở lại mục trống cùng loại ở đúng chỗ chứa; mỗi loại một mục trống mỗi chỗ chứa.
@@ -91,22 +96,22 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 19 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
-- [ ] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3 (ca 10–13)
-- [ ] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18)
-- [ ] `lib_chapter_create` (ca 7–9)
-- [ ] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19)
+- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 24 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
+- [ ] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22)
+- [ ] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
+- [ ] `lib_chapter_create` (ca 7–9, 23, 24)
+- [ ] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19–21)
 - [ ] Ghi Bàn giao (chữ ký hàm, điều kiện «trống» đã cài, chỗ lệch so với §6.10 nếu có)
 
 ## Nghiệm thu
 
-- [ ] 19 ca có bộ thử, đỏ trước khi sửa
+- [ ] 24 ca có bộ thử, đỏ trước khi sửa
 - [ ] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
 - [ ] Kiểu TS sinh ra đã commit; bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
-Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọn hay gộp mục trống cũ; tạo Wiki, Ý tưởng, Timeline (cách tạo riêng); đổi DDL; đổi `lib_draft_to_chapter`; hộp chọn khi có nhiều mục trống.
+Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọn hay gộp mục trống cũ; tạo Wiki, Ý tưởng, Timeline (cách tạo riêng); đổi DDL; đổi `lib_draft_to_chapter`; hộp chọn khi có nhiều mục trống; dòng sổ cho lần mở lại (cần migration đổi `structure_ops.op_kind`); ca nhập gói qua P-A25 (nối vào P-A25 hoặc phiếu sau khi P-A25 gộp).
 
 ## Bàn giao
 
