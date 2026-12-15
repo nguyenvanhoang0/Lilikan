@@ -32,10 +32,10 @@ Khi gộp hồ sơ X vào Y, mọi giá trị `ref` của M2 đang trỏ X trỏ
 ## Bất biến
 
 1. **Gộp chuyển đích trong một giao dịch.** Ví dụ: hai trường M2 trỏ X, một trường khác vốn trỏ Y; gộp X vào Y → cả ba trỏ Y; ngắt giữa chừng → cả ba còn như cũ.
-2. **Hoàn tác trả đúng đích đã chuyển.** Ví dụ: hoàn tác gộp trả hai trường về X, giữ trường vốn trỏ Y ở Y.
+2. **Hoàn tác trả đúng đích đã chuyển.** Ví dụ: hoàn tác gộp trả hai trường về X, giữ trường vốn trỏ Y ở Y. Nếu tác giả đã thay một giá trị trong nhật ký, hoàn tác trả `conflict.state` và giữ toàn bộ lượt gộp, kể cả khi liên kết mới trùng đích và vị trí cũ.
 3. **Hồ sơ bị gộp giữ ID.** Còn dòng `objects` và một chuyển hướng; đọc X qua chuyển hướng ra Y. Ví dụ: gói cũ có ID X vẫn phân giải ra Y.
 4. **Xóa vĩnh viễn không chặn bởi giá trị còn trỏ tới.** Ví dụ: hai giá trị M2 trỏ X, xóa vĩnh viễn X → thành công, X còn dấu `purged_stub`, hai giá trị giữ ID X.
-5. **Mỗi giá trị còn trỏ tới đích đã dọn có đúng một việc.** Ví dụ: hai giá trị → hai việc `wiki_ref_purged` khác `dedupe`; chạy lại xóa hay mở lại kho không sinh việc thứ ba.
+5. **Mỗi giá trị còn trỏ tới đích đã dọn có đúng một việc.** Ví dụ: hai giá trị → hai việc `wiki_ref_purged` khác `dedupe`. Nếu giá trị thôi trỏ stub X và stub Y vừa được dọn, mở lại việc cũ với đích Y và cùng ID. Xử lý lại cùng stub giữ trạng thái việc.
 6. **Đọc giá trị trỏ stub không lỗi.** Trả đích ở trạng thái đã dọn kèm cờ để giao diện hiện «không còn», không hiện nội dung cũ.
 7. **Xóa dòng `objects` vẫn bị chặn.** Ví dụ: thao tác xóa trực tiếp hàng `objects` của hồ sơ có `wiki_attribute_refs` trỏ tới → cơ sở dữ liệu từ chối.
 
@@ -56,6 +56,8 @@ Khi gộp hồ sơ X vào Y, mọi giá trị `ref` của M2 đang trỏ X trỏ
 | 11 | Gộp khi mô-đun M7 tắt | Chỉ M2 chuyển đích; không lỗi |
 | 12 | Gộp hồ sơ vào chính nó, hoặc vào hồ sơ đã gộp | `input.invalid` (chính nó), `conflict.state` (đã gộp); không ghi |
 | 13 | Gộp X vào Y rồi xóa vĩnh viễn Y | Giá trị từng trỏ X (nay trỏ Y) giữ ID Y và có việc; chuyển hướng của X vẫn đi tới Y đã dọn |
+| 14 | Gộp X vào Y; tác giả bỏ rồi đặt lại đích Y của giá trị A, kể cả ở cùng mili giây với lượt gộp; mở lại kho và hoàn tác | `conflict.state`; A và các giá trị khác giữ đích sau gộp, chuyển hướng và nhật ký vẫn có hiệu lực |
+| 15 | Dọn X và xử lý việc của A; tác giả đổi A từ X sang Y; dọn Y rồi gửi lại cùng lượt dọn | Một việc cho A với ID cũ, đích Y và trạng thái mở. Ghi lại cùng stub sau khi giải quyết giữ trạng thái việc |
 
 ## Phạm vi sửa
 
@@ -72,18 +74,18 @@ Không migration. Ghi `wiki_merges`, `wiki_redirects`, `wiki_attribute_refs` (ch
 ## Miền hỗ trợ
 
 - Trong miền: hồ sơ cùng một kho; gộp và xóa trong một Truyện hoặc Dùng chung.
-- **Ngoài miền:** gộp chéo hai kho; giá trị trỏ đối tượng không phải hồ sơ Wiki; hồ sơ dọn ở kho khác; phần M7; hộp xác nhận (giao diện).
+- **Ngoài miền:** gộp chéo hai kho; gộp giữa Truyện và Dùng chung (`conflict.state` trước khi ghi); giá trị trỏ đối tượng không phải hồ sơ Wiki; hồ sơ dọn ở kho khác; phần M7; hộp xác nhận (giao diện).
 
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô; phiên đầu chỉ nộp kế hoạch)
-- [x] Gộp và hoàn tác (ca 1 đến 4, 11, 12)
-- [x] Xóa vĩnh viễn, việc cần xử lý (ca 5 đến 10, 13)
+- [x] Gộp và hoàn tác (ca 1 đến 4, 11, 12, 14)
+- [x] Xóa vĩnh viễn, việc cần xử lý (ca 5 đến 10, 13, 15)
 - [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [x] 13 ca có bộ thử, đỏ trước khi sửa (ca 9 hồi quy, xanh trên mã cũ)
+- [x] 15 ca có bộ thử, đỏ trước khi sửa (ca 9 hồi quy, xanh trên mã cũ)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -92,13 +94,12 @@ Giao diện gộp và hộp xác nhận; phần M7; chiếu tìm kiếm khi gộ
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu + 5/5 mục phiếu + 1/1 mục Rust. Phiên tiếp tục đọc 5/5 mục bước và xác nhận kèm điều kiện trên PR #253. Đọc thêm mục tự duyệt L3, hướng dẫn A02-1, DDL và sổ chủ liên quan, chữ ký giao dịch/sự kiện N1, `wiki.v1` và phần đọc/kiểm `ref` ở `m02_wiki/value.rs` để đối chiếu chủ ghi, điểm ngắt và cách đọc stub.
-- **Đã xong** Commit `d67cb6c`. Gộp, phân giải ID cũ, hoàn tác theo đúng vị trí lưu ở `moved_links`, đếm giá trị và dọn hồ sơ. Bộ dọn N1 giữ ID đích, bỏ nội dung M2, phát cờ stub khi đọc và gọi ca dùng N2 ghi một việc cho mỗi giá trị. Chủ dự án đã cho phép bổ sung điểm nối N2 trong cùng giao dịch.
-- **Kiểm** Commit đỏ `351953e`. Ca 1/11 còn hai đích X; ca 2 không trả hai vị trí về X; ca 3/7 hụt điểm ngắt; ca 4 phân giải ra X; ca 5 còn nội dung; ca 6/13 thiếu việc; ca 8 thiếu cờ; ca 10 đếm 0; ca 12 thiếu hai mã lỗi. Ca 9 hồi quy, xanh trên mã cũ. 16 bộ thử cho 13 ca đạt, gồm nhật ký thật, mở lại sau ngắt, gửi lại cùng `op_id` trong một lần chạy và chặn sửa stub. Rust toàn workspace, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
-- **Còn mở** Ca dùng M7 và phần giao diện thuộc phiếu sau. Kết quả CI theo PR.
-- **Tiêu hao** Hai phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu, báo cáo duyệt vòng 1 và quyết định TL trên PR #253. Đọc thêm Bất biến, Bảng ca, Miền hỗ trợ, Bàn giao của phiếu và DDL `review_queue` để đối chiếu kết quả và trạng thái việc. Tra đường ghi `ref` trong M2 và đường ghi việc của N2 để sửa đúng chủ bảng.
+- **Đã xong** B1 (`cc302b6`) ghi lại lần thay `ref` trong nhật ký gộp, cùng giao dịch với sửa giá trị. Hoàn tác trả `conflict.state` trước mọi cập nhật nếu có giá trị đã thay. B2 (`7950216`) để N2 mở lại cùng hàng việc với stub mới khi stub cũ hết được trỏ tới. Xử lý lại cùng stub giữ ID và trạng thái. Ca sự kiện gộp kiểm thêm nguồn, đích và `op_id`.
+- **Kiểm** `cargo test --locked -p lilikan-core 'lifecycle::review_b' -- --nocapture` ở `38ea413` cho 3 đỏ, 2 xanh. Hai ca B1 đỏ vì hoàn tác đổi A và B về X, kể cả cùng thời điểm. Ca B2 đỏ vì việc của A vẫn đóng và mang đích X. Sau sửa, 21 bộ thử cho 15 ô xanh, gồm sửa giá trị ngoài nhật ký, ngắt giữa lượt ghi, stub cũ còn được trỏ và gửi lại cùng stub. Rust toàn workspace, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI theo PR.
+- **Còn mở** Gộp Truyện → Dùng chung thuộc phần thực hiện đầy đủ F7. M2 tháo liên kết thân bài khi dọn hồ sơ. Thời điểm dọn Doc thuộc phiếu vòng đời thân bài có N3 tham gia, theo quyết định TL. M7 và giao diện thuộc phiếu khác.
+- **Tiêu hao** Ba phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-- Hàng `wiki_profiles` tối thiểu còn giữ khóa ngoại cho chuyển hướng và nhật ký. M2 tháo liên kết thân bài; dữ liệu Doc do N3 sở hữu. Khi bổ sung vòng đời thân bài Wiki, N3 sẽ dọn Doc ở cùng lượt lưu trữ/xóa hay bằng ca dùng riêng?
-- Gộp giới hạn trong cùng phạm vi Truyện hoặc Dùng chung. Trường hợp gộp từ Truyện sang Dùng chung cần TL xác định quy tắc phạm vi truy cập nếu đưa vào miền.
+Các câu hỏi của vòng 1 đã được TL chốt trên PR #253.
