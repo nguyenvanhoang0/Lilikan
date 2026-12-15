@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) và [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (chỉ bộ thử của hai phiếu), [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (ca nhiễu đã biết; nới ngoại lệ chỉ khi chủ dự án quyết định sau phiếu này).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows; PR #195, #209 và nhiều PR trước đã đỏ vì nhóm ca này)
 
 ## Mục lục đọc
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 398–471 | 398–471 | 189 |
+| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 398–471 | 398–471 | 190 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 170–185 | 170–185 | 64 |
 | 3 | `src-tauri/src/tests/reopen.rs` | dòng 122–147 | 122–147 | 115 |
 | 4 | `docs/phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md` | Bất biến | 45–57 | 432 |
@@ -100,7 +100,7 @@ Trong miền: job Lõi Rust trên `windows-latest`, ca hai tiến trình của P
 
 - [x] Bảng ca 1–9 có bộ thử; ca đỏ trước khi sửa và xanh sau.
 - [x] Phân bố trước và sau sửa của các ca `b17_*`, `b34_*` nằm ở Bàn giao.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI 5/5.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI 5/5 ([CI của PR #219](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49437085651)).
 - [ ] **Người kiểm:** chạy lại job Lõi Rust trên Windows 30 lượt liền sau khi gộp, không lượt nào đỏ ở ca nhóm `reopen`. (chờ người kiểm)
 
 ## Không làm
