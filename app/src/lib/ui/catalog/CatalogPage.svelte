@@ -1,7 +1,8 @@
 <!-- Trang catalog UI: tự gom ví dụ, đổi chủ đề, kiểu trình bày và thanh cuộn ngay trên trang. -->
 <script lang="ts">
-  import { lookup, t } from "../../i18n/translate";
+  import { t } from "../../i18n/translate";
   import { SETTING_KEY } from "../../types/gen/codes";
+  import Dropdown from "../overlay/Dropdown.svelte";
   import {
     applyAppearance,
     applyScrollbar,
@@ -15,16 +16,21 @@
     type Theme,
   } from "../token/appearance";
   import { CATALOG_ENTRIES } from "./catalog-entries";
-  import labels from "./catalog-labels.json";
-
   const sampleCells = Array.from({ length: 64 }, (_, index) => index + 1);
+  const themeOptions = THEMES.map((value) => ({
+    value,
+    label: t(
+      value === "nga" || value === "dong_co"
+        ? `catalog.theme.${value}`
+        : `ui.theme.${value}`,
+    ),
+  }));
 
   let theme = $state<Theme>(DEFAULT_THEME);
   let layoutStyle = $state<LayoutStyle>(DEFAULT_LAYOUT_STYLE);
 
-  function themeLabel(value: Theme): string {
-    const key = `ui.theme.${value}`;
-    return Object.hasOwn(labels, key) ? lookup(labels, key) : t(key);
+  function selectTheme(value: string): void {
+    theme = THEMES.find((option) => option === value) ?? DEFAULT_THEME;
   }
 
   $effect(() => {
@@ -35,14 +41,12 @@
 <div class="catalog">
   <header class="toolbar">
     <h1>{t("catalog.page.title")}</h1>
-    <div class="theme-choice">
-      <label for="catalog-theme">{t("catalog.toolbar.theme")}</label>
-      <select id="catalog-theme" bind:value={theme}>
-        {#each THEMES as value (value)}
-          <option {value}>{themeLabel(value)}</option>
-        {/each}
-      </select>
-    </div>
+    <Dropdown
+      label={t("catalog.toolbar.theme")}
+      options={themeOptions}
+      value={theme}
+      onchange={selectTheme}
+    />
     <fieldset>
       <legend>{t("catalog.toolbar.layout_style")}</legend>
       <div class="options">
@@ -61,7 +65,7 @@
     </fieldset>
     <fieldset>
       <legend id="catalog-scrollbar-label">
-        {lookup(labels, "catalog.toolbar.scrollbar")}
+        {t("catalog.toolbar.scrollbar")}
       </legend>
       <div class="options">
         {#each SCROLLBARS as value (value)}
@@ -73,7 +77,7 @@
               checked={value === DEFAULT_SCROLLBAR}
               onchange={() => applyScrollbar(value)}
             />
-            <span>{lookup(labels, `catalog.scrollbar.${value}`)}</span>
+            <span>{t(`catalog.scrollbar.${value}`)}</span>
           </label>
         {/each}
       </div>
@@ -152,8 +156,7 @@
     font-weight: var(--font-weight-strong);
   }
 
-  fieldset,
-  .theme-choice {
+  fieldset {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -163,24 +166,12 @@
     border: 0;
   }
 
-  legend,
-  .theme-choice label {
+  legend {
     float: left;
     margin-right: var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
-  }
-
-  select {
-    min-block-size: var(--control-height);
-    padding-inline: var(--space-3);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--font-size-secondary);
   }
 
   .options {
@@ -222,8 +213,7 @@
     font-weight: var(--font-weight-strong);
   }
 
-  input:focus-visible + span,
-  select:focus-visible {
+  input:focus-visible + span {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
   }

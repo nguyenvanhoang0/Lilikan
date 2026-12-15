@@ -160,11 +160,10 @@ test("restores both eight-pixel gutters and a visible thumb in forced colors", a
 }) => {
   const region = probe(page);
   await page.mouse.move(5, 220);
-  await useMode(page, "hide");
   await page.emulateMedia({ forcedColors: "active" });
-  expect(await gutter(region)).toEqual([8, 8]);
-  for (const mode of ["hide", "hover"]) {
+  for (const mode of ["thin", "hide", "hover"]) {
     await useMode(page, mode);
+    expect(await gutter(region)).toEqual([8, 8]);
     const color = await pseudo(region, "thumb", "background-color");
     expect(color).toBe(
       await region.evaluate((element) => {
@@ -177,18 +176,27 @@ test("restores both eight-pixel gutters and a visible thumb in forced colors", a
       }),
     );
   }
+  await page.emulateMedia({ forcedColors: "none" });
+  await expect(root(page)).toHaveAttribute("data-sb", "hover");
+  expect(await gutter(region)).toEqual([8, 8]);
+  expect(await pseudo(region, "thumb", "background-color")).toBe(
+    "rgba(0, 0, 0, 0)",
+  );
 });
 
-test("applies the root mode to the viewport and to nested scrolling regions", async ({
+test("applies root modes to nested scrollers and reveals each hovered or focused thumb", async ({
   page,
 }) => {
   const outer = probe(page);
   await outer.evaluate((element) => {
     const nested = document.createElement("div");
     nested.dataset.testid = "nested-scrollbar-probe";
-    nested.style.cssText = "width:100px; height:80px; overflow:auto";
+    nested.style.cssText = "width:100px; height:90px; overflow:auto";
     const content = document.createElement("div");
-    content.style.cssText = "width:300px; height:300px";
+    content.style.cssText = "width:300px; height:200px";
+    const button = document.createElement("button");
+    button.textContent = "Inner focus target";
+    content.append(button);
     nested.append(content);
     element.firstElementChild.append(nested);
   });
@@ -205,6 +213,22 @@ test("applies the root mode to the viewport and to nested scrolling regions", as
     expect(await gutter(nested)).toEqual([size, size]);
     expect(await viewportGutter()).toBe(size);
   }
+
+  await page.mouse.move(5, 220);
+  await useMode(page, "thin");
+  const outerVisible = await thumbPixel(outer);
+  const innerVisible = await thumbPixel(nested);
+  await useMode(page, "hover");
+  const innerHidden = await thumbPixel(nested);
+  expect(innerHidden).not.toEqual(innerVisible);
+
+  await nested.hover();
+  await expect.poll(() => thumbPixel(nested)).toEqual(innerVisible);
+  await outer.hover({ position: { x: 150, y: 60 } });
+  await expect.poll(() => thumbPixel(outer)).toEqual(outerVisible);
+  await expect.poll(() => thumbPixel(nested)).toEqual(innerHidden);
+  await nested.getByRole("button").focus();
+  await expect.poll(() => thumbPixel(nested)).toEqual(innerVisible);
 });
 
 test("normalizes an unknown mode to thin and changes without reloading", async ({
@@ -238,11 +262,14 @@ test("shows a scrollable catalog sample in all five themes without widening a na
   await expect(
     modes.getByRole("radio", { name: "Gọn", exact: true }),
   ).toBeChecked();
-  await expect(themes.locator("option")).toHaveCount(5);
+  await expect(themes).toHaveAttribute("aria-expanded", "false");
+  const options = page.getByRole("listbox", { name: "Chủ đề" });
   const names = ["Theo hệ thống", "Ngà", "Đồng cỏ", "Giấy ấm", "Tối"];
   const colors = new Set();
   for (const name of names) {
-    await themes.selectOption({ label: name });
+    await themes.click();
+    await expect(options.getByRole("option")).toHaveCount(5);
+    await options.getByRole("option", { name, exact: true }).click();
     expect(await gutter(sample)).toEqual([8, 8]);
     colors.add(await pseudo(sample, "thumb", "background-color"));
   }
