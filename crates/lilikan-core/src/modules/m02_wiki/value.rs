@@ -7,7 +7,9 @@ use uuid::Uuid;
 use super::{
     PROFILE_KIND,
     definition::{ValueKind, find_option, read_definition},
-    invalid, profile_scope, require_wiki_enabled,
+    invalid,
+    lifecycle::record_ref_replacement,
+    profile_scope, require_wiki_enabled,
 };
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
@@ -128,6 +130,7 @@ pub fn set_attribute(vault: &Vault, req: &SetAttribute<'_>, now: UtcMs) -> Resul
                 req.attribute_code, json, req.position, now],
         )?;
         if let AttributeValue::Ref(targets) = req.value {
+            record_ref_replacement(tx, req.id)?;
             breakpoint!(AFTER_VALUE_WRITE);
             tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id = ?1", [req.id.as_bytes()])?;
             let mut stmt = tx.prepare(

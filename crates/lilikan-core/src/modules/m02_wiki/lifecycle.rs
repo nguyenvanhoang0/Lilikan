@@ -1,6 +1,6 @@
 //! Gộp đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
@@ -25,6 +25,8 @@ pub(super) const AFTER_MOVING_REFS: &str = "m02_wiki.after_moving_refs";
 #[derive(Serialize, Deserialize)]
 struct MovedLinks {
     wiki_attribute_refs: Vec<(Uuid, i64)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    replaced_attribute: Option<Uuid>,
 }
 
 struct MergeLog {
@@ -78,6 +80,7 @@ pub fn merge_profiles(
 
         let moved_links = serde_json::to_string(&MovedLinks {
             wiki_attribute_refs: positions,
+            replaced_attribute: None,
         })
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
         tx.execute(
@@ -117,6 +120,24 @@ pub fn merge_profiles(
     })
 }
 
+/// Ghi giá trị đầu tiên bị thay `ref` vào mỗi nhật ký gộp còn hiệu lực có liên quan.
+pub(super) fn record_ref_replacement(
+    tx: &Transaction<'_>,
+    attribute_id: Uuid,
+) -> Result<(), AppError> {
+    // Cùng giao dịch với lần sửa vì vị trí và UUID đích có thể được tác giả tạo lại y hệt.
+    tx.execute(
+        "UPDATE wiki_merges SET moved_links = json_set(moved_links, '$.replaced_attribute', ?1)
+         WHERE undone_utc_ms IS NULL AND json_extract(moved_links, '$.replaced_attribute') IS NULL
+           AND EXISTS (
+             SELECT 1 FROM json_each(wiki_merges.moved_links, '$.wiki_attribute_refs') AS moved
+             WHERE json_extract(moved.value, '$[0]') = ?1
+           )",
+        [attribute_id.to_string()],
+    )?;
+    Ok(())
+}
+
 /// Hoàn tác các vị trí đã ghi và bỏ chuyển hướng cùng giao dịch.
 /// Trả `conflict.state` nếu vị trí đã đổi hoặc hồ sơ không còn dùng được để hoàn tác.
 pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppError> {
@@ -131,6 +152,11 @@ pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppEr
         require_wiki_enabled(tx, scope_id)?;
         let moved: MovedLinks = serde_json::from_str(&log.moved_links)
             .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
+        if moved.replaced_attribute.is_some() {
+            return Err(state_conflict(
+                "Moved Wiki reference was replaced after merge",
+            ));
+        }
         let mut restore = tx.prepare(
             "UPDATE wiki_attribute_refs SET target_id = ?1
              WHERE attribute_id = ?2 AND position = ?3 AND target_id = ?4 AND target_kind = ?5",
