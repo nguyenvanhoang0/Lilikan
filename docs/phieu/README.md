@@ -57,6 +57,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A27](P-A27-don-dep-lan-a-dot-2.md) | Dọn dẹp làn A đợt 2: điểm ngắt tệp tạm, nền ca đường dài, tách tệp thử quá dài | A | Đợt 2 (dọn dẹp) | S | Thẳng | — | P-A14, P-A21, P-A24 |
 | [P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md) | Nhập gói ZIP: đọc theo luồng và kiểm giới hạn | A | Đợt 2 (2c) | M | Cơ chế | Cơ chế (N1, N9) | P-A18 |
 | [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) | Thêm Truyện, Quyển, Chương, Bản thảo: tạo-hoặc-mở lại mục trống | A | Đợt 2 (dọn nền) | M | Cơ chế | Cơ chế (N2, N6) | P-A03, P-A04, P-A12 |
+| [P-A30](P-A30-them-ban-thao-trong-quyen.md) | Thêm Bản thảo trong Quyển: chỗ chứa, vị trí và mở lại | A | Đợt 2 (dọn nền) | M | Cơ chế | Cơ chế (N2, N3) | P-A29 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
