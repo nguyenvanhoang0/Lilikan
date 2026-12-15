@@ -1,56 +1,250 @@
-//! Gộp, hoàn tác và dọn hồ sơ Wiki.
+//! Gộp đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
-use rusqlite::Transaction;
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
 use uuid::Uuid;
 
+use super::{PROFILE_KIND, invalid, require_wiki_enabled};
 use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
+    common::{UtcMs, breakpoint::breakpoint, error::AppError, id::OpId},
     foundation::n1_vault::{
-        archive::{ArchiveOperation, purge},
-        object_registry::Object,
+        core_events::{NewCoreEvent, append_core_event},
         storage::{DbFile, Vault},
     },
 };
 
+mod purge;
+#[cfg(test)]
+pub(super) use purge::AFTER_PURGE_REVIEWS;
+pub use purge::{clean_purged_profiles, purge_profile};
+
 #[cfg(test)]
 pub(super) const AFTER_MOVING_REFS: &str = "m02_wiki.after_moving_refs";
-#[cfg(test)]
-pub(super) const AFTER_PURGE_REVIEWS: &str = "m02_wiki.after_purge_reviews";
 
-/// Gộp đích tham chiếu và trả ID nhật ký của lượt gộp.
+#[derive(Serialize, Deserialize)]
+struct MovedLinks {
+    wiki_attribute_refs: Vec<(Uuid, i64)>,
+}
+
+struct MergeLog {
+    source: Uuid,
+    destination: Uuid,
+    moved_links: String,
+    undone_at: Option<UtcMs>,
+}
+
+/// Gộp đích `ref` trong một giao dịch và dùng `op_id` làm ID nhật ký chống lặp.
+/// Tự gộp trả `input.invalid`; hồ sơ đã gộp hoặc khác phạm vi trả `conflict.state`.
 pub fn merge_profiles(
-    _vault: &Vault,
+    vault: &Vault,
     op_id: OpId,
-    _source: Uuid,
-    _destination: Uuid,
-    _now: UtcMs,
+    source: Uuid,
+    destination: Uuid,
+    now: UtcMs,
 ) -> Result<Uuid, AppError> {
-    Ok(op_id.0)
-}
-
-/// Hoàn tác lượt gộp theo nhật ký đã ghi.
-pub fn undo_merge(_vault: &Vault, _merge_id: Uuid, _now: UtcMs) -> Result<(), AppError> {
-    Ok(())
-}
-
-/// Phân giải ID đã gộp, bao gồm đích đã dọn.
-pub fn resolve_profile(_vault: &Vault, id: Uuid) -> Result<Uuid, AppError> {
-    Ok(id)
-}
-
-/// Đếm số giá trị Wiki dùng một hồ sơ làm đích.
-pub fn count_ref_uses(_vault: &Vault, _target: Uuid) -> Result<usize, AppError> {
-    Ok(0)
-}
-
-/// Gọi N1 xóa vĩnh viễn hồ sơ đã lưu trữ với bộ dọn Wiki trong cùng giao dịch.
-pub fn purge_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
+    if source == destination {
+        return Err(invalid("destination"));
+    }
     vault.write(DbFile::Workspace, |tx| {
-        purge(tx, request, &[&clean_purged_profiles])
+        let merge_id = op_id.0;
+        if let Some(previous) = read_merge(tx, merge_id)? {
+            if previous.source == source
+                && previous.destination == destination
+                && previous.undone_at.is_none()
+            {
+                return Ok(merge_id);
+            }
+            return Err(state_conflict("Merge operation already used"));
+        }
+        let scope_id = require_mergeable(tx, source)?;
+        if require_mergeable(tx, destination)? != scope_id {
+            return Err(state_conflict("Wiki profiles belong to different scopes"));
+        }
+        require_wiki_enabled(tx, scope_id)?;
+
+        let mut moved = tx.prepare(
+            "UPDATE wiki_attribute_refs SET target_id = ?2
+             WHERE target_id = ?1 AND target_kind = ?3 RETURNING attribute_id, position",
+        )?;
+        let mut positions = moved
+            .query_map(
+                params![source.as_bytes(), destination.as_bytes(), PROFILE_KIND],
+                |row| Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?)),
+            )?
+            .collect::<Result<Vec<_>, _>>()?;
+        positions.sort_unstable();
+        breakpoint!(AFTER_MOVING_REFS);
+
+        let moved_links = serde_json::to_string(&MovedLinks {
+            wiki_attribute_refs: positions,
+        })
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        tx.execute(
+            "INSERT INTO wiki_merges (merge_id, kept_profile_id, merged_profile_id,
+                                      field_choices, moved_links, dropped, merged_utc_ms)
+             VALUES (?1, ?2, ?3, '{}', ?4, '[]', ?5)",
+            params![
+                merge_id.as_bytes(),
+                destination.as_bytes(),
+                source.as_bytes(),
+                moved_links,
+                now
+            ],
+        )?;
+        tx.execute(
+            "INSERT INTO wiki_redirects (from_profile_id, to_profile_id, merge_id)
+             VALUES (?1, ?2, ?3)",
+            params![
+                source.as_bytes(),
+                destination.as_bytes(),
+                merge_id.as_bytes()
+            ],
+        )?;
+        append_core_event(
+            tx,
+            &NewCoreEvent {
+                event_kind: "wiki.profile_merged",
+                scope_id: Some(scope_id),
+                context_id: None,
+                object_id: Some(source),
+                object_kind: Some(PROFILE_KIND),
+                payload: Some(&json!({"op_id": merge_id, "items": [source, destination]})),
+            },
+            now,
+        )?;
+        Ok(merge_id)
     })
 }
 
-/// Dọn dữ liệu thuộc M2 trong giao dịch xóa vĩnh viễn của N1.
-pub fn clean_purged_profiles(_tx: &Transaction<'_>, _items: &[Object]) -> Result<(), AppError> {
-    Ok(())
+/// Hoàn tác các vị trí đã ghi và bỏ chuyển hướng cùng giao dịch.
+/// Trả `conflict.state` nếu vị trí đã đổi hoặc hồ sơ không còn dùng được để hoàn tác.
+pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let log = read_merge(tx, merge_id)?
+            .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki merge not found"))?;
+        if log.undone_at.is_some() {
+            return Ok(());
+        }
+        let scope_id = active_scope(tx, log.source)?;
+        require_mergeable(tx, log.destination)?;
+        require_wiki_enabled(tx, scope_id)?;
+        let moved: MovedLinks = serde_json::from_str(&log.moved_links)
+            .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
+        let mut restore = tx.prepare(
+            "UPDATE wiki_attribute_refs SET target_id = ?1
+             WHERE attribute_id = ?2 AND position = ?3 AND target_id = ?4 AND target_kind = ?5",
+        )?;
+        for (attribute_id, position) in moved.wiki_attribute_refs {
+            if restore.execute(params![
+                log.source.as_bytes(),
+                attribute_id.as_bytes(),
+                position,
+                log.destination.as_bytes(),
+                PROFILE_KIND,
+            ])? != 1
+            {
+                return Err(state_conflict("Moved Wiki reference changed after merge"));
+            }
+        }
+        if tx.execute(
+            "DELETE FROM wiki_redirects
+             WHERE from_profile_id = ?1 AND to_profile_id = ?2 AND merge_id = ?3",
+            params![
+                log.source.as_bytes(),
+                log.destination.as_bytes(),
+                merge_id.as_bytes()
+            ],
+        )? != 1
+        {
+            return Err(state_conflict("Wiki merge redirect changed"));
+        }
+        tx.execute(
+            "UPDATE wiki_merges SET undone_utc_ms = ?2 WHERE merge_id = ?1",
+            params![merge_id.as_bytes(), now],
+        )?;
+        Ok(())
+    })
+}
+
+/// Phân giải ID Wiki hiện hành, kể cả khi đích là `purged_stub`.
+/// Vòng chuyển hướng trong dữ liệu trả `db.integrity`.
+pub fn resolve_profile(vault: &Vault, id: Uuid) -> Result<Uuid, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        // UNION chỉ giữ mỗi ID một lần để dừng được nếu dữ liệu có vòng chuyển hướng.
+        conn.query_row(
+            "WITH RECURSIVE path(id) AS (
+               SELECT ?1 UNION
+               SELECT r.to_profile_id FROM path JOIN wiki_redirects AS r ON r.from_profile_id = path.id
+             )
+             SELECT path.id FROM path
+             WHERE NOT EXISTS (SELECT 1 FROM wiki_redirects AS r WHERE r.from_profile_id = path.id)",
+            [id.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("db.integrity").with_detail("Wiki redirect cycle"))
+    })
+}
+
+/// Đếm giá trị M2 đang trỏ tới đích, tính mỗi giá trị một lần dù có nhiều vị trí.
+pub fn count_ref_uses(vault: &Vault, target: Uuid) -> Result<i64, AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        Ok(conn.query_row(
+            "SELECT count(DISTINCT attribute_id) FROM wiki_attribute_refs
+             WHERE target_id = ?1 AND target_kind = ?2",
+            params![target.as_bytes(), PROFILE_KIND],
+            |row| row.get(0),
+        )?)
+    })
+}
+
+fn active_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+    let (scope_id, active): ([u8; 16], bool) = conn
+        .query_row(
+            "SELECT o.owner_scope_id, o.presence = 'present' AND o.lifecycle = 'active'
+             FROM wiki_profiles AS p JOIN objects AS o ON o.object_id = p.profile_id
+             WHERE p.profile_id = ?1 AND o.kind = ?2",
+            params![id.as_bytes(), PROFILE_KIND],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile not found"))?;
+    if !active {
+        return Err(state_conflict("Wiki profile is not active"));
+    }
+    Ok(Uuid::from_bytes(scope_id))
+}
+
+fn require_mergeable(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+    let scope_id = active_scope(conn, id)?;
+    if conn
+        .prepare("SELECT 1 FROM wiki_redirects WHERE from_profile_id = ?1")?
+        .exists([id.as_bytes()])?
+    {
+        return Err(state_conflict("Wiki profile already redirects"));
+    }
+    Ok(scope_id)
+}
+
+fn read_merge(conn: &Connection, id: Uuid) -> Result<Option<MergeLog>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT merged_profile_id, kept_profile_id, moved_links, undone_utc_ms
+         FROM wiki_merges WHERE merge_id = ?1",
+            [id.as_bytes()],
+            |row| {
+                Ok(MergeLog {
+                    source: Uuid::from_bytes(row.get(0)?),
+                    destination: Uuid::from_bytes(row.get(1)?),
+                    moved_links: row.get(2)?,
+                    undone_at: row.get(3)?,
+                })
+            },
+        )
+        .optional()?)
+}
+
+fn state_conflict(detail: &str) -> AppError {
+    AppError::new("conflict.state").with_detail(detail)
 }

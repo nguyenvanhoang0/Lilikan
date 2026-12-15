@@ -2,6 +2,7 @@
 
 mod chapter;
 pub(super) mod rebuild_rows;
+pub(crate) mod review;
 mod storage;
 mod story;
 mod structure;

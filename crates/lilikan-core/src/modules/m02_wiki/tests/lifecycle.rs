@@ -20,11 +20,13 @@ use crate::{
         },
     },
     modules::m02_wiki::{
+        catalog::initialize_scope,
         definition::{NewDefinition, ValueKind, create_definition},
         lifecycle::{
             AFTER_MOVING_REFS, AFTER_PURGE_REVIEWS, count_ref_uses, merge_profiles, purge_profile,
             resolve_profile, undo_merge,
         },
+        section::add_catalog_section,
         value::{AttributeValue, SetAttribute, get_attribute, set_attribute},
     },
 };
@@ -260,6 +262,7 @@ fn purge_request(profile: Uuid) -> ArchiveOperation<'static> {
 fn purge_cleans_own_content_but_keeps_the_stub_and_incoming_refs() {
     // Nghiệm thu P-M12 ca 5: N1 phải chạy bộ dọn thật của M2.
     let (directory, vault) = reference_fixture();
+    initialize_scope(&vault, STORY, 4).unwrap();
     set_ref(&vault, OWN, X, 0, &[Y]);
     let conn = directory.workspace();
     conn.execute(
@@ -287,6 +290,11 @@ fn purge_cleans_own_content_but_keeps_the_stub_and_incoming_refs() {
     assert_eq!(
         content, 0,
         "M2 cleaner must remove the profile's own content"
+    );
+    let edit = add_catalog_section(&vault, X, "abilities", 11);
+    assert_eq!(
+        edit.err().map(|error| error.code).as_deref(),
+        Some("notfound.object")
     );
 }
 
@@ -452,24 +460,36 @@ fn rejects_an_already_redirected_destination_without_writes() {
 
 #[test]
 fn purging_merge_destination_preserves_the_redirect_to_its_stub() {
-    // Nghiệm thu P-M12 ca 13: đích Y đã dọn vẫn phân giải từ X.
+    // Nghiệm thu P-M12 ca 13: bộ dọn dùng được với nhật ký và chuyển hướng đã lưu.
     let (directory, vault) = reference_fixture();
     let conn = directory.workspace();
     seed_merged_snapshot(&conn, Uuid::new_v4());
-    archive_for_purge(&vault, Y);
-    purge_profile(&vault, &purge_request(Y)).unwrap();
-    assert_eq!(targets(&vault), [Y, Y, Y]);
+    assert_purged_merge_destination(&conn, &vault);
+}
+
+#[test]
+fn merge_then_purge_keeps_live_references_pointing_at_the_stub() {
+    // Nghiệm thu P-M12 ca 13: chạy gộp và dọn thật qua hai ca dùng.
+    let (directory, vault) = reference_fixture();
+    merge_profiles(&vault, OpId::new(), X, Y, 6).unwrap();
+    assert_purged_merge_destination(&directory.workspace(), &vault);
+}
+
+fn assert_purged_merge_destination(conn: &Connection, vault: &Vault) {
+    archive_for_purge(vault, Y);
+    purge_profile(vault, &purge_request(Y)).unwrap();
+    assert_eq!(targets(vault), [Y, Y, Y]);
     assert_eq!(
         vault.read_object(Y).unwrap().unwrap().lifecycle,
         "purged_stub"
     );
     assert_eq!(
-        review_items(&conn, Y),
+        review_items(conn, Y),
         [
             (format!("ref:{A}"), HANH),
             (format!("ref:{B}"), SECOND_OWNER),
             (format!("ref:{C}"), HANH),
         ]
     );
-    assert_eq!(resolve_profile(&vault, X).unwrap(), Y);
+    assert_eq!(resolve_profile(vault, X).unwrap(), Y);
 }
