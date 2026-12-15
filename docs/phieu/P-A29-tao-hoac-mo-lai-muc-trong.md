@@ -101,7 +101,7 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 24 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 24 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
 - [ ] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22)
 - [ ] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
 - [ ] `lib_chapter_create` (ca 7–9, 23, 24)
@@ -120,4 +120,11 @@ Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 12/12 mục bước + 3/3 mục phiếu, thêm 1/1 mục Rust và 1/1 mục TypeScript cho kiểu sinh.
+- Đọc thêm các mục nghiệp vụ của P-A29 để lập kế hoạch 19 ca, mục «Bàn giao» và «Phiếu Cơ chế» của `phieu-viec.md` để theo đúng phiên kế hoạch, và mẫu PR để mở bản nháp. Đối chiếu `SO_HUU.toml`, sổ chủ sở hữu SQLite và bốn lệnh trong `lenh_nen_v0.toml` để xác định phạm vi và điểm nối. Xem các đoạn khai báo bảng `structure_ops` và `op_jobs` để đặt câu hỏi về lưu kết quả gửi lại.
+- Đã xong phần kế hoạch. Phiếu được nhận ở commit `c606d34`. [Kế hoạch và 19 ca trên PR #247](https://github.com/nguyenvanhoang0/Lilikan/pull/247#issuecomment-7721275987).
+- Kiểm — Cổng `bat-dau` đạt. `python3 tools/quick_check.py` đạt 2/2 ở vùng tài liệu.
+- Còn mở — Xác nhận kế hoạch. Sau đó mới chạy ca trên mã cũ và triển khai.
+- Tiêu hao — 1 phiên. Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
+
+**Câu hỏi cho chủ dự án** — Cần chốt cách ghi kết quả `reused` qua lần mở lại kho, nguồn phân biệt thiết lập riêng và điều kiện kiểm lịch sử Doc. [Câu hỏi trong bình luận kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/247#issuecomment-7721275987).
