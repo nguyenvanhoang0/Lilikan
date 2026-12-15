@@ -7,7 +7,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 568–613 | 667 |
 | 3 | `docs/phieu/P-A15-chup-bo-tep-va-hop-dong-bo-tep.md` | Bất biến | 26–39 | 563 |
 | 4 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
-| 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.373 |
+| 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.446 |
 
 Ngoài bảng: Bàn giao của P-A15 và P-A17 sau khi gộp (chữ ký hàm lõi, không mở lại mã, theo [phien-code.md](../quy-trinh/phien-code.md) §3); `docs/phat-trien/sqlite/danh_muc_ma.toml` `[n1.package]` (`import_decision`, `import_source`).
 
@@ -42,6 +42,13 @@ Bước 1 của nhập một gói định dạng phiên bản 2 vào **kho đã 
 | 5 | 13 | Gói có đường dẫn thoát vùng tạm | không ngắt | Từ chối ở bước 1 |
 | 6 | 14 | Gói thư mục vượt trần byte hoặc trần số tệp (từng trần riêng) | không ngắt | Dừng ở bước 1, chưa tạo vùng tạm; tỷ lệ nén thuộc ca ZIP của P-A28 |
 | 7 | 15 | Nội dung gói mang TCVN3 hoặc VNI-Windows | không ngắt | `io.legacy_encoding`; không ghi. Đối chứng: UTF-8 hỏng thường → `io.unreadable` |
+| 8 | — | Hai từ có dấu hiệu nằm ở hai dòng của cùng một lô: TCVN3 (`Ti D5 ng` ở tên Chương 1, `Vi D6 t` ở tên Chương 2) và, ca riêng, VNI (`Tie E1 ng`, `Vie E4 t`) | không ngắt | `io.legacy_encoding` cho từng bảng mã; không ghi. Đỏ trên `58d5f6d` (B1 vòng 1 #233) |
+| 9 | — | Lô chỉ có một từ có dấu hiệu (`Ti D5 ng`, các dòng khác là ASCII) | không ngắt | `io.unreadable`; không ghi. Ca hồi quy |
+| 10 | — | Hai lô, mỗi lô một từ (`Ti D5 ng` ở `records/core/`, `Vi D6 t` ở `records/documents/`) | không ngắt | `io.unreadable`; không cộng giữa các lô. Ca hồi quy |
+| 11 | — | Một lô có một từ chỉ khớp TCVN3 (`Ti D5 ng`) và một từ chỉ khớp mẫu VNI (`ca E0 n`) | không ngắt | `io.unreadable` (văn bản trộn hai bảng mã ngoài miền, ca chốt hành vi). Ca hồi quy |
+| 12 | — | Lô đủ hai từ TCVN3 (`Ti D5 ng Vi D6 t`) nhưng SHA-256 kê khai sai | không ngắt | `io.unreadable`; kết luận sau khi so hash trên cùng các byte. Ca hồi quy |
+
+Ca 8–12 thêm 15/12 (TL, sau duyệt vòng 1 #233) để ghi các ca kề của quy tắc ở Miền hỗ trợ điểm 7. Byte viết theo hệ 16, chữ ASCII ghép liền (`Ti D5 ng` = `54 69 d5 6e 67`). Ca «hồi quy» xanh trên `58d5f6d` nhưng vẫn cần bộ thử ([phien-code.md](../quy-trinh/phien-code.md) §3). Dòng Nghiệm thu «7 ca có bộ thử» đọc là 12 ca; người làm ghi số mới ở Bàn giao của #233, không sửa dòng đó trong PR này để tránh xung đột.
 
 ## Phạm vi sửa
 
@@ -67,7 +74,7 @@ Không migration. Không ghi bảng nào.
   4. **Chỉ gói thư mục.** A18 nhận gói thư mục định dạng 2 đúng như P-A15 tạo. Chưa phiếu nào tạo ZIP và 17 §7.2 chỉ nói «có thể đóng ZIP», nên đọc ZIP tách thành [P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md) (`cho`, cần có trước P-A18). A18 không mở «điểm đọc chung» ở `package/` và giữ chữ ký `vault_import_preview(&Vault, &Path, &CodecRegistry)`; P-A28 mở rộng cho đường dẫn `.zip` mà không đổi chữ ký. Ví dụ: đưa cho A18 một tệp `.zip` thì A18 không kiểm tệp đó; đọc nó là việc của P-A28.
   5. **Ranh giới với P-A25.** A18 chỉ đọc và kiểm: không tạo thư mục tạm, không giải nén ra đĩa. Dựng vùng tạm là bước 2 của `vault_import` ở P-A25. Mô tả lệnh `vault_import_preview` trong `lenh_nen_v0.toml` đã sửa cho khớp.
   6. **Trần tỷ lệ nén.** `giai_nen_ti_le_toi_da` (20:1) giữ nguyên và chỉ áp cho gói ZIP, vì gói thư mục không có byte nén. A18 kiểm hai trần byte và số tệp, mỗi trần một ca riêng. Cách đo tỷ lệ là việc của P-A28.
-  7. **Mẫu bảng mã cũ.** Không có mẫu chuẩn độc lập cho hai bảng mã này (chúng là bảng mã phông, không có tệp mẫu chính thức). Bộ thử dùng mẫu tự dựng và ghi nguồn byte ở đầu bộ thử: TCVN3 qua `iconv -f UTF-8 -t TCVN` (ví dụ «Tiếng Việt có dấu» → `54 69 d5 6e 67 20 56 69 d6 74 20 63 e3 20 64 ca 75`), VNI-Windows ghép nguyên âm ASCII với byte dấu theo bảng VNI, nói rõ ở Bàn giao rằng VNI chưa có công cụ đối chiếu độc lập. Quy tắc phân loại: báo `io.legacy_encoding` chỉ khi đủ ba điều kiện (không phải UTF-8 hợp lệ; hash và độ dài khớp kê khai; dấu hiệu ở ít nhất hai từ), thiếu một điều kiện thì `io.unreadable`. Nhãn có thể nhầm giữa TCVN3 và VNI hoặc bỏ sót văn bản chỉ một từ, nhưng kết quả luôn là không ghi gì. Mở rộng nhận diện (chữ hoa, văn bản ngắn) ngoài v0.
+  7. **Mẫu bảng mã cũ.** Không có mẫu chuẩn độc lập cho hai bảng mã này (chúng là bảng mã phông, không có tệp mẫu chính thức). Bộ thử dùng mẫu tự dựng và ghi nguồn byte ở đầu bộ thử: TCVN3 qua `iconv -f UTF-8 -t TCVN` (ví dụ «Tiếng Việt có dấu» → `54 69 d5 6e 67 20 56 69 d6 74 20 63 e3 20 64 ca 75`), VNI-Windows ghép nguyên âm ASCII với byte dấu theo bảng VNI, nói rõ ở Bàn giao rằng VNI chưa có công cụ đối chiếu độc lập. Quy tắc phân loại (làm rõ 15/12 sau duyệt vòng 1 #233): báo `io.legacy_encoding` chỉ khi một **lô** (một tệp `records/` hoặc `content/` kê khai trong manifest) đủ ba điều kiện: không phải UTF-8 hợp lệ; hash và độ dài khớp kê khai; dấu hiệu của cùng một bảng mã ở ít nhất hai từ, đếm qua mọi dòng của lô (từ tách ở mọi byte ASCII không phải chữ, kể cả `\n`; một từ khớp cả hai mẫu tính cho cả hai). Thiếu một điều kiện thì `io.unreadable`. Chỉ kết luận sau khi đọc hết lô và so xong độ dài, SHA-256 trên chính các byte đã đếm, không dừng ở từ thứ hai. Lý do: tên truyện, tên Chương là các bản ghi riêng, mỗi bản ghi một dòng, nên đếm theo dòng bỏ sót đúng loại văn bản cần báo; hash kê khai theo lô nên căn cứ không cộng giữa các lô; lô sửa sau khi kê khai không còn là căn cứ. Ví dụ: tên Chương 1 `Ti D5 ng` và tên Chương 2 `Vi D6 t` ở hai dòng của cùng lô core → `io.legacy_encoding`; mỗi từ ở một lô khác nhau → `io.unreadable`; một từ chỉ khớp TCVN3 (`Ti D5 ng`) và một từ chỉ khớp mẫu VNI (`ca E0 n`) → `io.unreadable` (văn bản trộn hai bảng mã ngoài miền); lô có `Ti D5 ng Vi D6 t` mà SHA-256 kê khai sai → `io.unreadable`. Nhãn có thể nhầm giữa TCVN3 và VNI hoặc bỏ sót văn bản chỉ một từ, nhưng kết quả luôn là không ghi gì. Mở rộng nhận diện (chữ hoa, văn bản ngắn) ngoài v0.
 
 ## Tiến độ
 
