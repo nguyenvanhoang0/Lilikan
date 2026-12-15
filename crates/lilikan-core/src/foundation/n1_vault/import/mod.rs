@@ -1,9 +1,17 @@
 //! N1 · Kiểm và xem trước gói nhập vào kho hiện có.
 
+mod apply;
 mod directory;
+mod foreign;
 mod legacy;
 mod limits;
 mod preview;
+mod reconcile;
+mod records;
+mod staging;
+
+pub use apply::{ImportDecision, ImportRequest, ImportResult, vault_import};
+pub use staging::{StagedImport, stage_import_package};
 
 use std::path::Path;
 

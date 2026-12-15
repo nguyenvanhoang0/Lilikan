@@ -436,3 +436,5 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
 }
 
 mod legacy_cases;
+
+mod receipt_batches;

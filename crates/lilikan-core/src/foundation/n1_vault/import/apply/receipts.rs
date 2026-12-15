@@ -1,0 +1,146 @@
+//! Kết quả từng mục và kết cục của lượt nhập ghi cùng giao dịch lô.
+
+use rusqlite::{Transaction, params};
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use crate::{
+    common::{UtcMs, breakpoint::breakpoint, error::AppError},
+    foundation::n1_vault::core_events::{NewCoreEvent, append_core_event},
+};
+
+use super::{super::reconcile::AcceptedHeads, StagedImport};
+
+pub(super) const UNRESOLVED: &str = "conflict.state";
+pub(super) const IDENTITY_CONFLICT: &str =
+    r#"{"code":"conflict.state","detail":{"kind":"identity"}}"#;
+
+pub(super) fn complete(
+    tx: &Transaction<'_>,
+    staged: &StagedImport,
+    scope_id: Option<Uuid>,
+    changed: bool,
+    now: UtcMs,
+) -> Result<Value, AppError> {
+    if changed {
+        signal_index(tx, now)?;
+        append_core_event(
+            tx,
+            &NewCoreEvent {
+                event_kind: "import.completed",
+                scope_id,
+                context_id: None,
+                object_id: None,
+                object_kind: None,
+                payload: None,
+            },
+            now,
+        )?;
+    }
+    let manifest = staged.manifest();
+    let unresolved = unresolved_items(tx, staged.job_id)?;
+    let report = json!({
+        "scope": manifest.scope,
+        "unsupported_codecs": staged.unsupported_codecs(),
+        "unresolved_items": unresolved,
+    });
+    tx.execute(
+        "INSERT INTO import_receipts
+         (receipt_id, job_id, source_kind, source_name, source_hash, target_scope_id, result, imported_utc_ms)
+         VALUES (?1, ?2, 'package', ?3, ?4, ?5, ?6, ?7)",
+        params![
+            Uuid::new_v4().as_bytes(), staged.job_id.as_bytes(), manifest.package_id.to_string(),
+            hex(&staged.manifest_sha256()), scope_id.as_ref().map(Uuid::as_bytes), report.to_string(), now,
+        ],
+    )?;
+    Ok(report)
+}
+
+/// Ánh xạ đầu nguồn từ lượt đã hoàn tất trong chính Workspace đang ghi.
+pub(super) fn accepted_heads(
+    tx: &Transaction<'_>,
+    staged: &StagedImport,
+) -> Result<AcceptedHeads, AppError> {
+    let mut query = tx.prepare_cached(
+        "SELECT item.item_key, item.target_id
+         FROM import_receipts AS receipt
+         JOIN op_jobs AS job ON job.job_id = receipt.job_id
+         JOIN op_item_results AS item ON item.job_id = job.job_id
+         WHERE receipt.source_kind = 'package' AND receipt.source_name = ?1 AND receipt.source_hash = ?2
+           AND job.job_kind = 'vault_import' AND job.phase = 'done'
+           AND item.target_kind = 'doc_head' AND item.result = 'take_incoming'
+           AND item.target_id IS NOT NULL"
+    )?;
+    let mut rows = query.query(params![
+        staged.manifest().package_id.to_string(),
+        hex(&staged.manifest_sha256())
+    ])?;
+    let mut heads = AcceptedHeads::new();
+    while let Some(row) = rows.next()? {
+        heads
+            .entry(row.get::<_, String>(0)?)
+            .or_default()
+            .insert(Uuid::from_bytes(row.get(1)?));
+    }
+    Ok(heads)
+}
+
+fn unresolved_items(tx: &Transaction<'_>, job: Uuid) -> Result<Vec<Value>, AppError> {
+    let mut query = tx.prepare_cached(
+        "SELECT item_key, result FROM op_item_results
+         WHERE job_id = ?1 AND result IN (?2, ?3) ORDER BY item_key",
+    )?;
+    let mut rows = query.query(params![job.as_bytes(), UNRESOLVED, IDENTITY_CONFLICT])?;
+    let mut items = Vec::new();
+    while let Some(row) = rows.next()? {
+        let key: String = row.get(0)?;
+        let result: String = row.get(1)?;
+        let outcome = if result == UNRESOLVED {
+            json!({ "code": UNRESOLVED })
+        } else {
+            serde_json::from_str(&result).map_err(|error| {
+                AppError::new("internal.bug")
+                    .with_detail(format!("Invalid import item outcome: {error}"))
+            })?
+        };
+        items.push(json!({ "item_key": key, "outcome": outcome }));
+    }
+    Ok(items)
+}
+
+pub(super) fn signal_index(tx: &Transaction<'_>, now: UtcMs) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO event_consumers (consumer_key, state, updated_utc_ms)
+         VALUES ('search', 'rebuild_needed', ?1)
+         ON CONFLICT(consumer_key) DO UPDATE SET state = 'rebuild_needed', updated_utc_ms = excluded.updated_utc_ms",
+        [now],
+    )?;
+    Ok(())
+}
+
+pub(super) fn receipt_item(
+    tx: &Transaction<'_>,
+    job: Uuid,
+    key: &str,
+    result: &str,
+    target: Option<Uuid>,
+    kind: Option<&str>,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO op_item_results (job_id, item_key, result, target_id, target_kind)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            job.as_bytes(),
+            key,
+            result,
+            target.as_ref().map(Uuid::as_bytes),
+            kind
+        ],
+    )?;
+    breakpoint!("import.after_item_result");
+    Ok(())
+}
+
+fn hex(hash: &[u8]) -> String {
+    hash.iter().map(|byte| format!("{byte:02x}")).collect()
+}
