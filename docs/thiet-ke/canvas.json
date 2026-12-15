@@ -463,6 +463,16 @@
    "x": 16760,
    "y": 0
   },
+  "B4-Cai-dat.dc.html": {
+   "expand": "fill",
+   "h": 8700,
+   "page": "tong",
+   "title": "B4 · Cài đặt › Dữ liệu · kho, sao lưu, phục hồi, nhập gói, xuất Markdown · gộp A20 (P-T05), điều khiển theo A1.1, 5 chủ đề (chạy thử)",
+   "w": 1440,
+   "x": 15200,
+   "y": 0,
+   "is_interactive": true
+  },
   "B1-Thu-vien.dc.html": {
    "expand": "fill",
    "h": 900,
@@ -498,6 +508,16 @@
    "page": "tong",
    "is_interactive": true,
    "title": "A19 · Khung cửa sổ riêng (Ẩn, Phóng to/Thu gọn, Đóng) và các trạng thái sự cố · P-B16 giao diện sập, P-B17 mở lần hai, màn Chưa mở kho (chạy thử)"
+  },
+  "B5-Tim-toan-kho.dc.html": {
+   "expand": "fill",
+   "h": 6600,
+   "page": "tong",
+   "title": "B5 · Tìm toàn kho · Cơ bản và Nâng cao: đếm đoạn khớp có mẫu số, hồ sơ Wiki theo tên và bí danh, thêm điều kiện, mở theo P-C15 (P-T06, vẽ lại 15/12)",
+   "w": 1440,
+   "x": 16720,
+   "y": 0,
+   "is_interactive": true
   }
  },
  "createdOnFiles": {
@@ -523,7 +543,9 @@
   "t20",
   "g6",
   "g7",
-  "t21"
+  "t21",
+  "t22",
+  "t23"
  ],
  "notes": {
   "t1": {
@@ -657,6 +679,24 @@
    "w": 240,
    "x": 13680,
    "y": -300
+  },
+  "t22": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "tong",
+   "text": "Cài đặt › Dữ liệu · sao lưu, phục hồi, nhập và xuất",
+   "w": 240,
+   "x": 15200,
+   "y": -300
+  },
+  "t23": {
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "tong",
+   "text": "Tìm toàn kho",
+   "w": 240,
+   "x": 16720,
+   "y": -300
   }
  },
  "order": [
@@ -712,7 +752,9 @@
   "M08-Hanh-trinh-viet.dc.html",
   "B1-Thu-vien.dc.html",
   "B2-Chi-tiet-truyen.dc.html",
-  "B3-Chi-tiet-quyen.dc.html"
+  "B3-Chi-tiet-quyen.dc.html",
+  "B4-Cai-dat.dc.html",
+  "B5-Tim-toan-kho.dc.html"
  ],
  "pages": [
   {

@@ -1059,6 +1059,15 @@ button.sh-fold:hover{background:var(--line2)}
 .lu-steps>span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;background:var(--bg2);font-size:12.5px;color:var(--muted)}
 .lu-steps>span>i{font-style:normal;font-weight:700}
 .lu-steps>span[data-on=true]{background:var(--sel);color:var(--accent);font-weight:600}
+
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
 </style>
 </helmet>
 <div class="lux" style="{{rootVars}}"><div class="lu-pg">

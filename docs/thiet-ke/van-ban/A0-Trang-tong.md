@@ -75,6 +75,19 @@ Cùng các lệnh này có ở menu chuột phải trên mỗi hàng. Bấm lạ
 ›
 Mỗi trang
 Không có lựa chọn khớp
+## Tìm kiếm
+Ông Sáutên và 2 bí danh: chú Sáu, ông lái đò
+Trong
+Điều kiện
+✕
+Không có mục khớp
+＋ Thêm điều kiện
+Quan hệ, có mặt trong cảnh, khoảng mốc, Lịch và Mệnh đề thuộc mức Chuyên sâu (P-T07), chờ hợp đồng đọc của M3, M5, M7.
+Bỏ hết điều kiện
+Kết quả theo
+Sắp xếp
+…
+Mỗi trang
 ←Về danh sách
 ‹
 ›
@@ -106,6 +119,7 @@ Không có lựa chọn khớp
 Góc nhìn
 Không có lựa chọn khớp
 Chủ thể
+Không có tên nào khớp.
 Không có lựa chọn khớp
 Sự kiện
 Giá trị có hiệu lựcChưa xác địnhCần đối chiếuMốc đang thửChưa kể tới (chống lộ)Chương hồi tưởng▸ tiếp diễn
@@ -125,10 +139,6 @@ Viền liền: có mặt · viền đứt: được nhắc
 Mức tiết lộ
 Ai biết tại mốc
 Nơi tiết lộ
-×
-Lọc theo tên
-Không có tên nào khớp.
-Chọn một · 4 mục dùng gần đây và xuất hiện nhiều hiện sẵn trên thanh
 Đóng
 Không có lựa chọn khớp
 Góc nhìn

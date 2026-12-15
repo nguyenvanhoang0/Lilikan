@@ -1159,12 +1159,194 @@ button.sh-fold:hover{background:var(--line2)}
 .wf .tb-hot:hover+.tbar,.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
 @media (prefers-reduced-motion:reduce){.wf .tbar{transition:none!important}.wf .tb-spin{animation:none}}
 @media (forced-colors:active){.wf .tbb:hover::before{background:Highlight}.wf .tbb:hover{color:HighlightText}}
+/* ---------- Tìm kiếm (B5, P-T06) ---------- */
+.srp{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 28px 0;overflow:hidden}
+.srp .srh{display:flex;align-items:center;gap:14px}
+.srp .srh .h1{flex:1}
+.srp .sq{position:relative;display:flex;align-items:center;margin-top:12px}
+.srp .sq>.ico{position:absolute;left:14px;width:20px;height:20px;color:var(--muted)}
+.srp .sq .inp{height:46px;padding:0 48px 0 44px;font-size:16px;border-radius:12px}
+.srp .sq .ent{position:absolute;left:44px;right:52px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap}
+.srp .sq .ent b{display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:8px;background:var(--accentBg);color:var(--accent);font-size:14px;font-weight:600}
+.srp .sq .ent small{color:var(--ink2);font-size:12.5px}
+.srp .sq .clr{position:absolute;right:8px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.srp .sq .clr:hover{background:var(--line2)}
+.srp .sq .clr .ico{width:16px;height:16px}
+.srp .sf{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13px}
+.srp .l{color:var(--muted);font-size:12.5px}
+.srp .grp2{display:flex;align-items:center;gap:8px}
+.srp .mode{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:var(--accentBg);color:var(--accent);font-size:12.5px;font-weight:600}
+.srp .lnk{display:inline-flex;align-items:center;min-height:24px;border:0;background:transparent;padding:0;color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.srp .idx{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12.5px;color:var(--ink2)}
+.srp .idx i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.srp .idx.run i{background:transparent;border:1.5px solid var(--accent);border-right-color:transparent;animation:b4sp 1s linear infinite}
+.srp .idx.none i{background:transparent;border:1.5px solid var(--ctl)}
+.srp .cbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.srp .cbar .sp{flex:1}
+.srp .cw{position:relative;display:inline-flex;align-items:center}
+.srp .cchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;border:1px solid var(--accent);border-right:0;border-radius:999px 0 0 999px;background:var(--sel);font-size:12.5px;color:var(--ink)}
+.srp .cchip b{font-weight:600}
+.srp .cchip span{color:var(--ink2);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srp .cx{height:30px;width:28px;border:1px solid var(--accent);border-left:0;border-radius:0 999px 999px 0;background:var(--sel);color:var(--muted);font-size:12px}
+.srp .cx:hover,.srp .cchip:hover{background:var(--accentBg)}
+.srp .cmenu{min-width:270px;padding:10px}
+.srp .cmenu .chks{display:flex;flex-direction:column;align-items:stretch;gap:4px;max-height:260px;overflow:auto}
+.srp .cmenu .chk{justify-content:flex-start;flex:none;border-color:transparent;font-size:13px}
+.srp .cmenu .chk:hover{background:var(--line2)}
+.srp .cmenu .chk[aria-checked=true]{border-color:transparent}
+.srp .cmenu .cnote,.srp .amenu .cnote{margin:8px 2px 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.srp .amenu{min-width:340px;max-width:380px;max-height:560px;padding:6px}
+.srp .amenu .cnote{margin:8px 8px 4px;padding-top:8px;border-top:1px solid var(--line2)}
+.srp .amenu .agh{margin:8px 8px 4px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.srp .amenu .ai{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:7px 10px;border:0;border-radius:8px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.srp .amenu .ai:hover{background:var(--line2)}
+.srp .amenu .ai small{color:var(--muted);font-size:11.5px}
+.srp .amenu .ai[aria-disabled=true]{opacity:.5;cursor:default}
+.srp .amenu .ai[aria-disabled=true]:hover{background:transparent}
+.srp .dispbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:13px}
+.srp .ban{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px;color:var(--ink2)}
+.srp .ban b{color:var(--ink)}
+.srp .ban .sp{flex:1}
+.srp .srb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;margin-top:12px;padding-bottom:14px}
+.srp .rcol{min-height:0;display:flex;flex-direction:column}
+.srp .sum4{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 10px;border-radius:10px;background:var(--bg2);font-size:12.5px;color:var(--ink)}
+.srp .sum4 b{margin-right:5px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.srp .sum{padding:8px 2px;font-size:13px;color:var(--ink2)}
+.srp .sum b{color:var(--ink)}
+.srp .dens{margin:0 0 8px;padding:8px 10px 6px;border:1px solid var(--line2);border-radius:10px;background:var(--surface)}
+.srp .dens .dh{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin:2px 0 4px}
+.srp .dens .dh b{color:var(--ink2);font-weight:600}
+.srp .strip{display:flex;align-items:flex-end;gap:1px;height:30px}
+.srp .strip button{flex:1 1 0;min-width:1px;padding:0;border:0;border-radius:1px 1px 0 0;background:var(--accent);opacity:.55;cursor:pointer}
+.srp .strip button.zero{background:var(--line);opacity:1}
+.srp .strip button.vs{margin-left:4px}
+.srp .strip button[aria-current=true]{opacity:1;background:var(--hiCur)}
+.srp .strip button:hover{opacity:1}
+.srp .vl{display:flex;gap:4px;margin:3px 0 4px;font-size:10.5px;color:var(--muted)}
+.srp .vl span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.srp .rl2{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.srp .rg{margin:0 0 10px}
+.srp .rgh{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 4px;padding:4px 2px;border:0;background:transparent;text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.srp .rgh small{letter-spacing:0;text-transform:none;font-weight:400}
+.srp .cv{display:inline-block;width:12px;transition:transform .12s}
+.srp [aria-expanded=false]>.cv{transform:rotate(-90deg)}
+.srp .vh{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:5px 4px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left;font-size:13px;font-weight:600;color:var(--ink)}
+.srp .vh small{font-weight:400;color:var(--muted)}
+.srp .vh .cv{color:var(--muted)}
+.srp .rhit{display:block;width:100%;margin:0 0 3px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:transparent;text-align:left;color:var(--ink)}
+.srp .rhit:hover{background:var(--line2)}
+.srp .rhit[aria-selected=true]{border-color:var(--accent);background:var(--sel)}
+.srp .rhit .t1{display:flex;align-items:baseline;gap:8px}
+.srp .rhit b{flex:1;min-width:0;font-size:13.5px;font-weight:600}
+.srp .cnt{flex:none;padding:0 7px;border-radius:999px;background:var(--bg2);color:var(--ink2);font-size:11.5px;font-weight:700}
+.srp .rhit[aria-selected=true] .cnt{background:var(--accent);color:var(--onaccent)}
+.srp .rhit .pth{display:block;font-size:12px;color:var(--muted)}
+.srp .rhit .rex{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.srp .why{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--accentBg);color:var(--accent);font-size:11px;font-weight:600;vertical-align:1px}
+.srp .occ{margin:0 0 8px 14px;padding:4px 0 4px 10px;border-left:2px solid var(--accent)}
+.srp .oc{display:flex;gap:6px;width:100%;padding:4px 8px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.srp .oc:hover{background:var(--line2)}
+.srp .oc[aria-current=true]{background:var(--sel);color:var(--ink)}
+.srp .oc small{flex:none;color:var(--muted);font-weight:600}
+.srp .oc .ot{flex:1;min-width:0}
+.srp .occ .lnk{margin:4px 8px}
+.srp mark{background:var(--hi);color:inherit;border-radius:3px;padding:0 1px}
+.srp mark.z{display:none}
+.srp .tagv{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--bg2);color:var(--muted);font-size:11px;font-weight:600;vertical-align:1px}
+.srp .pgr{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 2px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--muted)}
+.srp .pgr .sp{flex:1}
+.srp .pgn{min-width:28px;height:28px;padding:0 6px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:12.5px;color:var(--ink2)}
+.srp .pgn[aria-current=true]{border-color:var(--accent);background:var(--sel);color:var(--ink);font-weight:700}
+.srp .pgap{padding:0 2px;color:var(--muted)}
+.srp .rnone{margin:6px 0;padding:16px 14px;border:1px dashed var(--ctl);border-radius:12px;font-size:13px;color:var(--ink2)}
+.srp .rnone b{display:block;margin-bottom:4px;color:var(--ink)}
+.srp .rnone .acts{display:flex;gap:8px;margin-top:10px}
+.srp .rpv{min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+.srp .pvh{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-bottom:1px solid var(--line2);background:var(--surface);font-size:12.5px;color:var(--muted)}
+.srp .pvh b{color:var(--ink);font-weight:600}
+.srp .pvh .sp{flex:1}
+.srp .pvb{flex:1;min-height:0;overflow:auto;padding:20px 28px;font-family:'Source Serif 4',Georgia,serif;font-size:16px;line-height:1.7;color:var(--ink)}
+.srp .pvb h4{margin:0 0 4px;font-size:22px;font-weight:500}
+.srp .pvb .pth{margin:0 0 14px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12px;color:var(--muted)}
+.srp .pvb p{margin:0 0 12px}
+.srp .pvb p.cur{background:var(--sel);border-radius:6px;padding:4px 10px;margin-left:-10px;margin-right:-10px;box-shadow:inset 3px 0 0 var(--accent)}
+.srp .pvb p.cur mark{background:var(--hiCur)}
+.srp .pvb .pnote{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12px;color:var(--muted)}
+.srp .pvb dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 14px;margin:6px 0 0;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13.5px}
+.srp .pvb dt{color:var(--muted)}.srp .pvb dd{margin:0}
+.srp .pvf{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid var(--line2);background:var(--surface)}
+.srp .pvf .sp{flex:1}
+.srp .pvf .note{margin:0;font-size:12px;color:var(--muted)}
+.srp .iconbtn{flex:none;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink)}
+.srp .iconbtn .ico{width:15px;height:15px}
+.srp .iconbtn[aria-disabled=true]{opacity:.45;cursor:default}
+.srp .lnum{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.srp .out{margin:10px 12px 0;padding:10px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--surface);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13px;color:var(--ink2)}
+.srp .out.warn{border-color:var(--ctl)}
+.srp .out.err{border-color:var(--err);background:var(--errBg)}
+.srp .out b{display:block;color:var(--ink);font-size:13.5px}
+.srp .out.err b{color:var(--errText)}
+.srp .out .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.srp .rempty{grid-column:1/-1;align-self:start;max-width:620px;margin:32px auto 0;padding:28px 32px;border:1px dashed var(--ctl);border-radius:14px;text-align:center;font-size:13.5px;color:var(--ink2)}
+.srp .rempty h4{margin:0 0 6px;font-size:18px;color:var(--ink)}
+.srp .rempty .acts{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.srp .rempty .jbar{height:6px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:14px auto 6px;max-width:320px}
+.srp .rempty .jbar i{display:block;width:45%;height:100%;border-radius:999px;background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.srp .idx.run i{animation:none}}
+.srp .inp{width:100%;border:1.5px solid var(--ctl);background:var(--surface);color:var(--ink);font:inherit}
+.srp .ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.srp .dd-sub{flex-basis:100%;font-size:11.5px;color:var(--muted)}.srp .dd-sub:empty{display:none}
+.srp .btn .ico{width:17px;height:17px}
+@keyframes b4sp{to{transform:rotate(360deg)}}
+
+/* N12 · đích bấm tối thiểu 24px (F5 lô 1, 15/12) */
+.sh-backl{min-height:24px}
+.sh-ed{min-height:24px}
+.lnk3{display:inline-flex;align-items:center;min-height:24px}
+.cc-gap{height:24px}
+.wt-band[data-k=p],.wt-band[data-k=m],.wt-band[data-k=mark]{overflow:visible}
+.wt-band[data-k=p]::after,.wt-band[data-k=m]::after,.wt-band[data-k=mark]::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,24px);height:max(100%,24px);transform:translate(-50%,-50%);border-radius:50%}
+
+/* N12 · Chủ thể thành dropdown; hộp Công cụ nâng cao gom cỡ chữ (12 · 13 · 14.5 · 30) */
+.wt-qd .dd-btn{max-width:260px}
+.wt-pkm{width:340px;max-height:400px;padding:6px}
+.wt-pkgt{margin:6px 6px 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wt-pkl{display:flex;flex-direction:column;gap:1px}
+.wt-pkm .r{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:5px 8px;border:0;border-radius:8px;background:transparent;text-align:left;color:var(--ink)}
+.wt-pkm .r:hover,.wt-pkm .r[aria-selected=true]{background:var(--sel)}
+.wt-pkm .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.wt-pkm .tx b{font-size:13px}
+.wt-pkm .tx small{font-size:12px;color:var(--muted)}
+.wt-pkm .n{font-size:12px;color:var(--accent);font-weight:600}
+.ax-hd .kick{font-size:12px}
+.ax-l,.ax-a{font-size:13px}
+.ax-s{font-size:12px}
+.ax-hd .meta,.ax-hd .seg button,.ax-hd .dd-btn{font-size:13px}
+.ax-c{min-height:128px}
+
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+
+/* Cài đặt › Giao diện › Thanh cuộn: Gọn · Hiện khi rê · Ẩn */
+.app[data-sb=hover] ::-webkit-scrollbar-thumb{background-color:transparent}
+.app[data-sb=hover] :hover::-webkit-scrollbar-thumb,.app[data-sb=hover] :focus-within::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--ink) 26%,transparent)}
+.app[data-sb=hide] *{scrollbar-width:none}
+.app[data-sb=hide] ::-webkit-scrollbar{display:none;width:0;height:0}
+@media (forced-colors:active){.app[data-sb=hide] *{scrollbar-width:auto}.app[data-sb=hide] ::-webkit-scrollbar{display:block;width:8px;height:8px}}
+/* Kéo lưới Wiki × Timeline: thông báo và chú giải đứng yên theo chiều ngang */
+.wt-gridwrap>.wt-banner,.wt-gridwrap>.wt-legend{position:sticky;left:26px;max-width:calc(100% - 4px)}
 </style>
 </helmet>
 <div class="wf" data-mode="{{appMode}}" data-nav="{{navPos}}" data-max="{{winMax}}" style="{{rootVars}}">
 <div class="tb-hot" aria-hidden="true"></div>
 <div class="tbar"><span class="tb-l" role="img" aria-label="Lilikan"><b>L</b><i></i></span><span class="tb-t">{{winTitle}}</span><sc-if value="{{winClosing}}" hint-placeholder-val="{{ false }}"><span class="tb-pill" role="status"><i class="tb-spin" aria-hidden="true"></i>Đang lưu trước khi đóng…</span></sc-if><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn" title="Ẩn · Win+↓" onClick="{{winMin}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="{{winMaxLabel}}" title="{{winMaxTip}}" onClick="{{winToggle}}"><sc-if value="{{winMaxOn}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></sc-if><sc-if value="{{winMaxOff}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.8"/></svg></sc-if></button><button class="tbb x" tabindex="-1" aria-label="Đóng" title="Đóng · Alt+F4" onClick="{{winClose}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
-<div class="app" data-nav="{{navPos}}" data-size="{{navSize}}" data-st="{{stAttr}}" data-motion="{{motion}}" data-mode="{{appMode}}" data-facts="{{frameActs}}" style="{{rootVars}}" onPointerDown="{{panD}}" onPointerMove="{{panM}}" onPointerUp="{{panU}}" onPointerLeave="{{panU}}">
+<div class="app" data-nav="{{navPos}}" data-size="{{navSize}}" data-st="{{stAttr}}" data-motion="{{motion}}" data-sb="{{sbMode}}" data-mode="{{appMode}}" data-facts="{{frameActs}}" style="{{rootVars}}" onPointerDown="{{panD}}" onPointerMove="{{panM}}" onPointerUp="{{panU}}" onPointerLeave="{{panU}}">
   <nav class="nav" aria-label="Điều hướng chính">
     <div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div>
     <sc-for list="{{nav}}" as="nv" hint-placeholder-count="5">
@@ -1353,18 +1535,64 @@ button.sh-fold:hover{background:var(--line2)}
         </footer></sc-if>
         </div></sc-if>
       </main></sc-if>
-      <!-- khung chờ: Tìm kiếm -->
-      <sc-if value="{{isSlot}}" hint-placeholder-val="{{ true }}"><main class="slot" aria-labelledby="slot-h">
-        <p class="kick">{{slotKick}}</p>
-        <h1 class="h1" id="slot-h">{{slotTitle}}</h1>
-        <p class="lead">{{slotLead}}</p>
-        <section class="slotbox" aria-label="Sẽ ghép vào đây">
-          <h2>{{slotBoxTitle}}</h2>
-          <p>{{slotSrc}}</p>
-          <ul><sc-for list="{{slotItems}}" as="si0" hint-placeholder-count="4"><li>{{si0.t}}</li></sc-for></ul>
-          <div class="acts"><sc-for list="{{slotActs}}" as="sa" hint-placeholder-count="2"><button class="{{sa.cls}}" onClick="{{sa.go}}">{{sa.label}}</button></sc-for></div>
-        </section>
-      </main></sc-if>
+      <!-- Tìm kiếm: ghép từ B5 (P-T06, 15/12) -->
+      <sc-if value="{{isSlot}}" hint-placeholder-val="{{ true }}"><main class="srp" aria-labelledby="sr-h">
+    <div class="srh"><h1 class="h1" id="sr-h">Tìm kiếm</h1><span class="seg" role="radiogroup" aria-label="Mức"><sc-for list="{{sr_lvl}}" as="sr_s_lvl" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{sr_s_lvl.on}}" onClick="{{sr_s_lvl.go}}">{{sr_s_lvl.t}}</button></sc-for></span><button type="button" class="btn ghost" title="Esc · truy vấn vẫn được giữ" onClick="{{sr_back}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{{sr_backText}}</button></div>
+    <div class="sq" role="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg><input class="inp" type="search" aria-label="Truy vấn" value="{{sr_qText}}" readonly><sc-if value="{{sr_isAlias}}" hint-placeholder-val="{{ false }}"><span class="ent"><b>Ông Sáu</b><small>tên và 2 bí danh: chú Sáu, ông lái đò</small></span></sc-if><button type="button" class="clr" aria-label="Xóa truy vấn" onClick="{{sr_qClear}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sf">
+      <span class="grp2"><span class="l">Trong</span><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{sr_scOpen}}" aria-label="Phạm vi tìm" onClick="{{sr_scTog}}"><span>{{sr_scCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{sr_scIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{sr_scClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Phạm vi tìm"><sc-for list="{{sr_scItems}}" as="sr_o_sc" hint-placeholder-count="4"><button type="button" role="option" aria-selected="{{sr_o_sc.sel}}" onClick="{{sr_o_sc.go}}"><span>{{sr_o_sc.t}}</span><small class="dd-sub">{{sr_o_sc.sub}}</small></button></sc-for></div></div></sc-if></div></span>
+      <span class="grp2"><span class="mode">{{sr_modeText}}</span><sc-if value="{{sr_hasModeLink}}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk" onClick="{{sr_modeSwap}}">{{sr_modeLink}}</button></sc-if></span>
+      <span class="idx {{sr_idxCls}}" role="status"><i aria-hidden="true"></i>{{sr_idxText}}</span>
+    </div>
+    <sc-if value="{{sr_isAdv}}" hint-placeholder-val="{{ false }}"><div class="cbar" role="group" aria-label="Điều kiện">
+      <span class="l">Điều kiện</span><sc-for list="{{sr_conds}}" as="sr_c" hint-placeholder-count="2"><div class="cw dd">
+        <button type="button" class="cchip" aria-haspopup="dialog" aria-expanded="{{sr_c.open}}" onClick="{{sr_c.tog}}"><b>{{sr_c.t}}</b><span>{{sr_c.v}}</span></button><button type="button" class="cx" aria-label="Bỏ điều kiện {{sr_c.t}}" onClick="{{sr_c.del}}">✕</button>
+        <sc-if value="{{sr_c.isOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{sr_c.close}}"></div><div class="dd-menu cmenu" role="dialog" aria-label="{{sr_c.t}}">
+          <sc-if value="{{sr_c.hasQ}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{sr_c.q}}" onInput="{{sr_c.qSet}}"></sc-if>
+          <sc-if value="{{sr_c.isChk}}" hint-placeholder-val="{{ true }}"><div class="chks" role="group" aria-label="{{sr_c.t}}"><sc-for list="{{sr_c.items}}" as="sr_ci" hint-placeholder-count="4"><button type="button" class="chk" role="checkbox" aria-checked="{{sr_ci.on}}" onClick="{{sr_ci.go}}"><span class="box" aria-hidden="true">{{sr_ci.mk}}</span>{{sr_ci.t}}</button></sc-for></div><sc-if value="{{sr_c.none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có mục khớp</p></sc-if></sc-if>
+          <sc-if value="{{sr_c.isSeg}}" hint-placeholder-val="{{ false }}"><span class="seg" role="radiogroup" aria-label="{{sr_c.t}}"><sc-for list="{{sr_c.segs}}" as="sr_cs" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{sr_cs.on}}" onClick="{{sr_cs.go}}">{{sr_cs.t}}</button></sc-for></span></sc-if>
+          <p class="cnote">{{sr_c.note}}</p>
+        </div></sc-if></div></sc-for><div class="dd"><button type="button" class="btn ghost" aria-haspopup="menu" aria-expanded="{{sr_addOpen}}" onClick="{{sr_addTog}}">＋ Thêm điều kiện</button>
+        <sc-if value="{{sr_addIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{sr_addClose}}"></div><div class="dd-menu amenu" role="menu" aria-label="Thêm điều kiện">
+          <sc-for list="{{sr_addGroups}}" as="sr_ag" hint-placeholder-count="2"><p class="agh">{{sr_ag.t}}</p><sc-for list="{{sr_ag.items}}" as="sr_ai" hint-placeholder-count="2"><button type="button" class="ai" role="menuitem" aria-disabled="{{sr_ai.dis}}" onClick="{{sr_ai.go}}"><span>{{sr_ai.t}}</span><small>{{sr_ai.sub}}</small></button></sc-for></sc-for>
+          <p class="cnote">Quan hệ, có mặt trong cảnh, khoảng mốc, Lịch và Mệnh đề thuộc mức Chuyên sâu (P-T07), chờ hợp đồng đọc của M3, M5, M7.</p>
+        </div></sc-if></div><span class="sp"></span><sc-if value="{{sr_hasConds}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost" onClick="{{sr_clearC}}">Bỏ hết điều kiện</button></sc-if>
+    </div>
+    <div class="dispbar"><span class="grp2"><span class="l">Kết quả theo</span><span class="seg" role="radiogroup" aria-label="Cấp kết quả của Bản thảo"><sc-for list="{{sr_unit}}" as="sr_s_unit" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{sr_s_unit.on}}" onClick="{{sr_s_unit.go}}">{{sr_s_unit.t}}</button></sc-for></span></span><span class="grp2"><span class="l">Sắp xếp</span><span class="seg" role="radiogroup" aria-label="Sắp xếp"><sc-for list="{{sr_so}}" as="sr_s_so" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{sr_s_so.on}}" onClick="{{sr_s_so.go}}">{{sr_s_so.t}}</button></sc-for></span></span></div></sc-if>
+    <sc-if value="{{sr_hasBan}}" hint-placeholder-val="{{ false }}"><div class="ban" role="status"><span><b>{{sr_banTitle}}</b> {{sr_banText}}</span><span class="sp"></span><sc-if value="{{sr_banHasAct}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost" onClick="{{sr_banGo}}">{{sr_banAct}}</button></sc-if></div></sc-if>
+    <div class="srb">
+      <sc-if value="{{sr_showRes}}" hint-placeholder-val="{{ true }}">
+      <div class="rcol">
+        <div class="sum4" aria-label="Bốn cấp của truy vấn"><span><b>Tìm</b>{{sr_s4q}}</span><span><b>Phạm vi</b>{{sr_s4s}}</span><span><b>Khớp</b>{{sr_s4m}}</span><span><b>Kết quả</b>{{sr_s4r}}</span></div>
+        <div class="sum">{{sr_sumLead}} <b>{{sr_sumMain}}</b> {{sr_sumTail}}</div>
+        <sc-if value="{{sr_showDens}}" hint-placeholder-val="{{ false }}"><div class="dens"><sc-for list="{{sr_strips}}" as="sr_sp" hint-placeholder-count="1"><div class="dh"><b>{{sr_sp.name}}</b>Đoạn khớp theo Chương · {{sr_sp.info}}</div><div class="strip" role="group" aria-label="Mật độ {{sr_sp.name}}"><sc-for list="{{sr_sp.bars}}" as="sr_br" hint-placeholder-count="40"><button type="button" class="{{sr_br.cls}}" style="height:{{sr_br.h}}px" title="{{sr_br.tip}}" aria-label="{{sr_br.tip}}" aria-current="{{sr_br.cur}}" onClick="{{sr_br.go}}"></button></sc-for></div><div class="vl"><sc-for list="{{sr_sp.vols}}" as="sr_vv" hint-placeholder-count="3"><span style="flex:{{sr_vv.f}} 1 0">{{sr_vv.t}}</span></sc-for></div></sc-for></div></sc-if>
+        <div class="rl2" role="listbox" aria-label="Kết quả tìm">
+          <sc-if value="{{sr_noRes}}" hint-placeholder-val="{{ false }}"><div class="rnone" role="status"><b>Không có kết quả</b>{{sr_noResText}}<div class="acts"><sc-for list="{{sr_noResActs}}" as="sr_na" hint-placeholder-count="2"><button type="button" class="btn" onClick="{{sr_na.go}}">{{sr_na.t}}</button></sc-for></div></div></sc-if>
+          <sc-for list="{{sr_groups}}" as="sr_gr" hint-placeholder-count="2"><section class="rg">
+            <button type="button" class="rgh" aria-expanded="{{sr_gr.open}}" onClick="{{sr_gr.tog}}"><span class="cv" aria-hidden="true">▾</span>{{sr_gr.name}}<small>{{sr_gr.note}}</small></button>
+            <sc-if value="{{sr_gr.isOpen}}" hint-placeholder-val="{{ true }}"><sc-for list="{{sr_gr.rows}}" as="sr_h" hint-placeholder-count="3">
+              <sc-if value="{{sr_h.isHead}}" hint-placeholder-val="{{ false }}"><button type="button" class="vh" aria-expanded="{{sr_h.open}}" onClick="{{sr_h.go}}"><span class="cv" aria-hidden="true">▾</span>{{sr_h.t}}<small>{{sr_h.sub}}</small></button></sc-if>
+              <sc-if value="{{sr_h.isHit}}" hint-placeholder-val="{{ true }}"><button type="button" class="rhit" role="option" aria-selected="{{sr_h.sel}}" onClick="{{sr_h.go}}"><span class="t1"><b>{{sr_h.pre}}<mark class="{{sr_h.tz}}">{{sr_h.tm}}</mark>{{sr_h.post}}<sc-if value="{{sr_h.hasWhy}}" hint-placeholder-val="{{ false }}"><span class="why">{{sr_h.why}}</span></sc-if><sc-if value="{{sr_h.hasTag}}" hint-placeholder-val="{{ false }}"><span class="tagv">{{sr_h.tag}}</span></sc-if></b><sc-if value="{{sr_h.hasCnt}}" hint-placeholder-val="{{ true }}"><span class="cnt">{{sr_h.cnt}}</span></sc-if></span><span class="pth">{{sr_h.path}}</span><span class="rex">{{sr_h.e1}}<mark class="{{sr_h.ez}}">{{sr_h.em}}</mark>{{sr_h.e2}}</span></button>
+                <sc-if value="{{sr_h.hasOcc}}" hint-placeholder-val="{{ false }}"><div class="occ" role="list" aria-label="{{sr_h.occLabel}}"><sc-for list="{{sr_h.occ}}" as="sr_oc" hint-placeholder-count="5"><button type="button" class="oc" role="listitem" aria-current="{{sr_oc.cur}}" onClick="{{sr_oc.go}}"><small>{{sr_oc.no}}</small><span class="ot">{{sr_oc.a}}<mark class="{{sr_oc.z}}">{{sr_oc.m}}</mark>{{sr_oc.b}}</span></button></sc-for><sc-if value="{{sr_h.hasMore}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{sr_h.moreGo}}">{{sr_h.moreT}}</button></sc-if></div></sc-if></sc-if>
+            </sc-for></sc-if>
+          </section></sc-for>
+        </div>
+        <sc-if value="{{sr_hasPager}}" hint-placeholder-val="{{ true }}"><nav class="pgr" aria-label="Phân trang kết quả Bản thảo"><span>{{sr_pgText}}</span><span class="sp"></span><button type="button" class="iconbtn" aria-label="Trang trước" aria-disabled="{{sr_pgPrevDis}}" onClick="{{sr_pgPrev}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><sc-for list="{{sr_pages}}" as="sr_pn" hint-placeholder-count="4"><sc-if value="{{sr_pn.gap}}" hint-placeholder-val="{{ false }}"><span class="pgap">…</span></sc-if><sc-if value="{{sr_pn.btn}}" hint-placeholder-val="{{ true }}"><button type="button" class="pgn" aria-label="Trang {{sr_pn.t}}" aria-current="{{sr_pn.cur}}" onClick="{{sr_pn.go}}">{{sr_pn.t}}</button></sc-if></sc-for><button type="button" class="iconbtn" aria-label="Trang sau" aria-disabled="{{sr_pgNextDis}}" onClick="{{sr_pgNext}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><sc-if value="{{sr_isAdv}}" hint-placeholder-val="{{ false }}"><span class="l" style="margin-left:8px">Mỗi trang</span><span class="seg" role="radiogroup" aria-label="Số mục mỗi trang"><sc-for list="{{sr_ps}}" as="sr_s_ps" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{sr_s_ps.on}}" onClick="{{sr_s_ps.go}}">{{sr_s_ps.t}}</button></sc-for></span></sc-if></nav></sc-if>
+      </div>
+      <section class="rpv" aria-label="Xem nhanh">
+        <div class="pvh"><b>Xem nhanh · chỉ đọc</b><span>{{sr_pvVer}}</span><span class="sp"></span><sc-if value="{{sr_pvHasNav}}" hint-placeholder-val="{{ false }}"><button type="button" class="iconbtn" aria-label="Đoạn khớp trước" title="Đoạn trước · ←" aria-disabled="{{sr_navPrevDis}}" onClick="{{sr_navPrev}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="lnum">{{sr_navText}}</span><button type="button" class="iconbtn" aria-label="Đoạn khớp sau" title="Đoạn sau · →" aria-disabled="{{sr_navNextDis}}" onClick="{{sr_navNext}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></sc-if></div>
+        <sc-if value="{{sr_hasOut}}" hint-placeholder-val="{{ false }}"><div class="out {{sr_outCls}}" role="status"><b>{{sr_outTitle}}</b>{{sr_outText}}<div class="acts"><sc-for list="{{sr_outActs}}" as="sr_a" hint-placeholder-count="2"><button type="button" class="btn {{sr_a.cls}}" onClick="{{sr_a.go}}">{{sr_a.t}}</button></sc-for></div></div></sc-if>
+        <div class="pvb"><h4>{{sr_pvTitle}}</h4><p class="pth">{{sr_pvPath}}</p>
+          <sc-for list="{{sr_pvParas}}" as="sr_p" hint-placeholder-count="3"><p class="{{sr_p.cls}}"><sc-for list="{{sr_p.parts}}" as="sr_pp" hint-placeholder-count="2">{{sr_pp.a}}<mark class="{{sr_pp.z}}">{{sr_pp.m}}</mark></sc-for></p></sc-for>
+          <sc-if value="{{sr_pvHasNote}}" hint-placeholder-val="{{ false }}"><p class="pnote">{{sr_pvNote}}</p></sc-if>
+          <sc-if value="{{sr_pvHasDl}}" hint-placeholder-val="{{ false }}"><dl><sc-for list="{{sr_pvDl}}" as="sr_dv" hint-placeholder-count="3"><dt>{{sr_dv.k}}</dt><dd>{{sr_dv.v}}</dd></sc-for></dl></sc-if>
+        </div>
+        <div class="pvf"><sc-if value="{{sr_hasOpen}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn pri" onClick="{{sr_openGo}}">{{sr_openText}}</button></sc-if><sc-if value="{{sr_hasAlt}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{sr_altGo}}">{{sr_altText}}</button></sc-if><span class="sp"></span><button type="button" class="iconbtn" aria-label="Kết quả trước" title="Kết quả trước · ↑" aria-disabled="{{sr_prevDis}}" onClick="{{sr_prevGo}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" class="iconbtn" aria-label="Kết quả sau" title="Kết quả sau · ↓" aria-disabled="{{sr_nextDis}}" onClick="{{sr_nextGo}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      </section>
+      </sc-if>
+      <sc-if value="{{sr_showEmpty}}" hint-placeholder-val="{{ false }}"><div class="rempty" role="status"><h4>{{sr_emTitle}}</h4><p>{{sr_emText}}</p><sc-if value="{{sr_emRun}}" hint-placeholder-val="{{ false }}"><div class="jbar" aria-hidden="true"><i></i></div></sc-if><div class="acts"><sc-for list="{{sr_emActs}}" as="sr_a" hint-placeholder-count="2"><button type="button" class="btn {{sr_a.cls}}" onClick="{{sr_a.go}}">{{sr_a.t}}</button></sc-for></div></div></sc-if>
+    </div>
+  </main></sc-if>
 
       <!-- vùng viết -->
       <sc-if value="{{isWrite}}" hint-placeholder-val="{{ false }}"><div class="wr" style="position:relative">
@@ -1415,7 +1643,7 @@ button.sh-fold:hover{background:var(--line2)}
           <sc-if value="{{isFullWt5}}" hint-placeholder-val="{{ false }}"><div class="fullsp wt wt5" role="region" aria-label="Wiki × Timeline · tab toàn không gian">
 <div class="wt-app" role="application" aria-label="Wiki × Timeline · bản chạy thử">
   <div class="wt-main">
-    <div class="wt-hd"><div class="tt"><div class="crumb">Thư viện › Mùa gió chướng › Wiki</div><h2>Wiki × Timeline</h2><p style="margin:2px 0 0;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span title="{{w5lvTip}}">{{w5lvNote}}</span><button type="button" style="border:0;background:transparent;padding:0;font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer" onClick="{{w5lvGo}}">Đổi trong Cài đặt</button></p></div>
+    <div class="wt-hd"><div class="tt"><div class="crumb">Thư viện › Mùa gió chướng › Wiki</div><h2>Wiki × Timeline</h2><p style="margin:2px 0 0;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span title="{{w5lvTip}}">{{w5lvNote}}</span><button type="button" style="min-height:24px;border:0;background:transparent;padding:0;font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer" onClick="{{w5lvGo}}">Đổi trong Cài đặt</button></p></div>
       <sc-if value="{{w5scopes_14__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Phạm vi xem" title="Phạm vi xem · cột ngoài phạm vi thu thành dải hẹp"><sc-for list="{{w5scopes}}" as="w5sco" hint-placeholder-count="3"><button role="radio" aria-checked="{{w5sco.on}}" aria-disabled="{{w5sco.dis}}" title="{{w5sco.tip}}" onClick="{{w5sco.go}}">{{w5sco.t}}</button></sc-for></div></sc-if><sc-if value="{{w5scopes_14__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w5scopes_14__open}}" aria-label="Phạm vi xem" onClick="{{w5scopes_14__tog}}"><span>{{w5scopes_14__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w5scopes_14__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w5scopes_14__close}}"></div><div class="dd-menu"><sc-if value="{{w5scopes_14__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{w5scopes_14__q}}" onInput="{{w5scopes_14__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Phạm vi xem" onClick="{{w5scopes_14__close}}"><sc-for list="{{w5scopes_14__items}}" as="w5sco_d14" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{w5sco_d14.__sel}}" onClick="{{w5sco_d14.go}}" title="{{w5sco_d14.tip}}" aria-disabled="{{w5sco_d14.dis}}">{{w5sco_d14.t}}</button></sc-for><sc-if value="{{w5scopes_14__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
       <sc-if value="{{w5lenses_15__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Lớp xem"><sc-for list="{{w5lenses}}" as="w5ln" hint-placeholder-count="3"><button role="radio" aria-checked="{{w5ln.on}}" aria-disabled="{{w5ln.dis}}" title="{{w5ln.tip}}" onClick="{{w5ln.go}}">{{w5ln.t}}</button></sc-for></div></sc-if><sc-if value="{{w5lenses_15__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w5lenses_15__open}}" aria-label="Lớp xem" onClick="{{w5lenses_15__tog}}"><span>{{w5lenses_15__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w5lenses_15__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w5lenses_15__close}}"></div><div class="dd-menu"><sc-if value="{{w5lenses_15__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{w5lenses_15__q}}" onInput="{{w5lenses_15__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Lớp xem" onClick="{{w5lenses_15__close}}"><sc-for list="{{w5lenses_15__items}}" as="w5ln_d15" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{w5ln_d15.__sel}}" onClick="{{w5ln_d15.go}}" title="{{w5ln_d15.tip}}" aria-disabled="{{w5ln_d15.dis}}">{{w5ln_d15.t}}</button></sc-for><sc-if value="{{w5lenses_15__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
     </div>
@@ -1428,7 +1656,7 @@ button.sh-fold:hover{background:var(--line2)}
       <sc-if value="{{w5vpShow}}" hint-placeholder-val="{{ true }}"><div class="wt-vp"><span class="meta" style="margin:0">Góc nhìn</span><sc-if value="{{w5vps_18__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Góc nhìn"><sc-for list="{{w5vps}}" as="w5vq" hint-placeholder-count="3"><button role="radio" aria-checked="{{w5vq.on}}" aria-disabled="{{w5vq.dis}}" title="{{w5vq.tip}}" onClick="{{w5vq.go}}">{{w5vq.t}}</button></sc-for></div></sc-if><sc-if value="{{w5vps_18__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w5vps_18__open}}" aria-label="Góc nhìn" onClick="{{w5vps_18__tog}}"><span>{{w5vps_18__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w5vps_18__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w5vps_18__close}}"></div><div class="dd-menu"><sc-if value="{{w5vps_18__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{w5vps_18__q}}" onInput="{{w5vps_18__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Góc nhìn" onClick="{{w5vps_18__close}}"><sc-for list="{{w5vps_18__items}}" as="w5vq_d18" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{w5vq_d18.__sel}}" onClick="{{w5vq_d18.go}}" title="{{w5vq_d18.tip}}" aria-disabled="{{w5vq_d18.dis}}">{{w5vq_d18.t}}</button></sc-for><sc-if value="{{w5vps_18__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if>
         <span style="position:relative"><button class="btn wt-dd" aria-haspopup="menu" aria-expanded="{{w5vpMenuStr}}" aria-pressed="{{w5vpCharOn}}" aria-disabled="{{w5vpCharDis}}" onClick="{{w5vpMenuGo}}">{{w5vpCharT}} <span aria-hidden="true">▾</span></button>
         <sc-if value="{{w5vpMenu}}" hint-placeholder-val="{{ false }}"><div class="pop wt-menu" role="menu" aria-label="Góc nhìn nhân vật"><span class="wt-mh">Qua mắt nhân vật · {{w5vpCharN}}</span><sc-for list="{{w5vpChars}}" as="w5vc" hint-placeholder-count="4"><button class="mi" role="menuitemradio" aria-checked="{{w5vc.on}}" onClick="{{w5vc.go}}"><span class="wt-chip" style="{{w5vc.chip}}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="{{w5vc.d}}"/></svg></span><span style="flex:1">{{w5vc.t}}</span><small class="meta" style="margin:0">{{w5vc.sub}}</small></button></sc-for></div></sc-if></span></div></sc-if>
-      <sc-if value="{{w5oneShow}}" hint-placeholder-val="{{ false }}"><div class="wt-one"><span class="meta" style="margin:0">Chủ thể</span><sc-for list="{{w5oneSubs}}" as="w5os" hint-placeholder-count="4"><button class="chipS" aria-pressed="{{w5os.on}}" onClick="{{w5os.go}}">{{w5os.t}}</button></sc-for><sc-if value="{{w5oneMoreHas}}" hint-placeholder-val="{{ true }}"><button class="chipS wt-more" onClick="{{w5oneMoreGo}}" title="Mở danh sách đầy đủ · gõ để lọc">{{w5oneMoreT}}</button></sc-if>
+      <sc-if value="{{w5oneShow}}" hint-placeholder-val="{{ false }}"><div class="wt-one"><span class="meta" style="margin:0">Chủ thể</span><div class="dd wt-qd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w5oneDdOpen}}" aria-label="Chủ thể" onClick="{{w5oneDdTog}}"><span>{{w5oneDdCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w5pkOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w5pkClose}}"></div><div class="dd-menu wt-pkm" role="dialog" aria-label="Chọn chủ thể"><input class="dd-q" type="search" placeholder="Gõ tên để lọc" aria-label="Lọc theo tên" value="{{w5pkQ}}" onInput="{{w5pkOnQ}}"><sc-for list="{{w5pkGroups}}" as="w5pkg" hint-placeholder-count="3"><p class="wt-pkgt">{{w5pkg.t}}</p><div role="listbox" aria-label="{{w5pkg.t}}" class="wt-pkl"><sc-for list="{{w5pkg.rows}}" as="w5pkr" hint-placeholder-count="3"><button type="button" class="r" role="option" aria-selected="{{w5pkr.on}}" onClick="{{w5pkr.go}}"><span class="wt-chip" style="{{w5pkr.chip}}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="{{w5pkr.d}}"/></svg></span><span class="tx"><b>{{w5pkr.t}}</b><small>{{w5pkr.sub}}</small></span><span class="n">{{w5pkr.n}}</span></button></sc-for></div></sc-for><sc-if value="{{w5pkEmpty}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có tên nào khớp.</p></sc-if></div></sc-if></div>
         <button class="btn ghost" style="height:30px;font-size:12.5px" onClick="{{w5foldAll}}">{{w5foldAllT}}</button></div></sc-if>
       <sc-if value="{{w5propShow}}" hint-placeholder-val="{{ false }}"><sc-if value="{{w5props_19__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Mệnh đề"><sc-for list="{{w5props}}" as="w5pp" hint-placeholder-count="2"><button role="radio" aria-checked="{{w5pp.on}}" onClick="{{w5pp.go}}">{{w5pp.t}}</button></sc-for></div></sc-if><sc-if value="{{w5props_19__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w5props_19__open}}" aria-label="Mệnh đề" onClick="{{w5props_19__tog}}"><span>{{w5props_19__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w5props_19__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w5props_19__close}}"></div><div class="dd-menu"><sc-if value="{{w5props_19__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{w5props_19__q}}" onInput="{{w5props_19__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Mệnh đề" onClick="{{w5props_19__close}}"><sc-for list="{{w5props_19__items}}" as="w5pp_d19" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{w5pp_d19.__sel}}" onClick="{{w5pp_d19.go}}">{{w5pp_d19.t}}</button></sc-for><sc-if value="{{w5props_19__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></sc-if>
     </div>
@@ -1484,13 +1712,6 @@ button.sh-fold:hover{background:var(--line2)}
       </aside>
     </div>
   </div>
-  <sc-if value="{{w5pkOpen}}" hint-placeholder-val="{{ false }}"><div class="wt-scrim"><div class="wt-pk" role="dialog" aria-modal="true" aria-label="Chọn chủ thể">
-    <div class="hd"><div><b>Chọn chủ thể</b><small>{{w5pkSub}}</small></div><button class="ibtn" aria-label="Đóng" onClick="{{w5pkClose}}">×</button></div>
-    <label class="sbox" style="margin:0 16px 8px"><span class="sr">Lọc theo tên</span><input class="inp" style="padding-left:12px" value="{{w5pkQ}}" onInput="{{w5pkOnQ}}" placeholder="Gõ tên để lọc"></label>
-    <div class="bd"><sc-for list="{{w5pkGroups}}" as="w5pkg" hint-placeholder-count="3"><div class="g"><span class="gt">{{w5pkg.t}}</span><sc-for list="{{w5pkg.rows}}" as="w5pkr" hint-placeholder-count="3"><button class="r" role="radio" aria-checked="{{w5pkr.on}}" onClick="{{w5pkr.go}}"><span class="wt-chip" style="{{w5pkr.chip}}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="{{w5pkr.d}}"/></svg></span><span class="tx"><b>{{w5pkr.t}}</b><small>{{w5pkr.sub}}</small></span><span class="n">{{w5pkr.n}}</span></button></sc-for></div></sc-for>
-      <sc-if value="{{w5pkEmpty}}" hint-placeholder-val="{{ false }}"><p class="meta" style="margin:12px 6px">Không có tên nào khớp.</p></sc-if></div>
-    <div class="ft"><span class="meta" style="margin:0;flex:1">Chọn một · 4 mục dùng gần đây và xuất hiện nhiều hiện sẵn trên thanh</span><button class="btn" onClick="{{w5pkClose}}">Đóng</button></div>
-  </div></div></sc-if>
   <sc-if value="{{w5hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{w5toast}}<button class="btn ghost" style="height:28px;color:inherit" onClick="{{w5closeToast}}">Đóng</button></div></sc-if>
 </div></div></sc-if><sc-if value="{{isFullWtMd}}" hint-placeholder-val="{{ false }}"><div class="fullsp wtv" role="region" aria-label="Wiki × Timeline · tab toàn không gian">
             <div class="tltool"><b style="font-size:14px">{{wtTitle}}</b><sc-if value="{{wtNotMd}}" hint-placeholder-val="{{ true }}"><span class="muted2">Lớp</span><sc-if value="{{wtLens_20__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Lớp"><sc-for list="{{wtLens}}" as="wtl" hint-placeholder-count="2"><button role="radio" aria-checked="{{wtl.on}}" onClick="{{wtl.go}}">{{wtl.t}}</button></sc-for></div></sc-if><sc-if value="{{wtLens_20__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{wtLens_20__open}}" aria-label="Lớp" onClick="{{wtLens_20__tog}}"><span>{{wtLens_20__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{wtLens_20__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{wtLens_20__close}}"></div><div class="dd-menu"><sc-if value="{{wtLens_20__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{wtLens_20__q}}" onInput="{{wtLens_20__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Lớp" onClick="{{wtLens_20__close}}"><sc-for list="{{wtLens_20__items}}" as="wtl_d20" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{wtl_d20.__sel}}" onClick="{{wtl_d20.go}}">{{wtl_d20.t}}</button></sc-for><sc-if value="{{wtLens_20__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if></sc-if>
@@ -1772,7 +1993,7 @@ button.sh-fold:hover{background:var(--line2)}
   <sc-if value="{{advOpen}}" hint-placeholder-val="{{ false }}"><div class="scrim"><div class="dlg ax-dlg" role="dialog" aria-modal="true" aria-labelledby="ax-h">
     <div class="ax-hd"><div style="flex:1;min-width:0"><p class="kick" style="margin:0">Soạn thảo · công cụ theo phạm vi</p><h2 id="ax-h">Công cụ nâng cao</h2><p class="meta" style="margin:0">{{axScope}}</p></div>
       <sc-if value="{{axLevels_36__seg}}" hint-placeholder-val="{{ true }}"><div class="seg" role="radiogroup" aria-label="Xem trước mức"><sc-for list="{{axLevels}}" as="axl" hint-placeholder-count="2"><button role="radio" aria-checked="{{axl.checked}}" onClick="{{axl.go}}">{{axl.label}}</button></sc-for></div></sc-if><sc-if value="{{axLevels_36__dd}}" hint-placeholder-val="{{ false }}"><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{axLevels_36__open}}" aria-label="Xem trước mức" onClick="{{axLevels_36__tog}}"><span>{{axLevels_36__cur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{axLevels_36__open}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{axLevels_36__close}}"></div><div class="dd-menu"><sc-if value="{{axLevels_36__find}}" hint-placeholder-val="{{ false }}"><input class="dd-q" type="search" placeholder="Lọc…" aria-label="Lọc lựa chọn" value="{{axLevels_36__q}}" onInput="{{axLevels_36__qset}}"></sc-if><div class="dd-list" role="listbox" aria-label="Xem trước mức" onClick="{{axLevels_36__close}}"><sc-for list="{{axLevels_36__items}}" as="axl_d36" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{axl_d36.__sel}}" onClick="{{axl_d36.go}}">{{axl_d36.label}}</button></sc-for><sc-if value="{{axLevels_36__none}}" hint-placeholder-val="{{ false }}"><p class="dd-none">Không có lựa chọn khớp</p></sc-if></div></div></sc-if></div></sc-if><button class="ibtn" aria-label="Đóng" onClick="{{closeAdv}}">×</button></div>
-    <div class="ax-grid"><sc-for list="{{axCards}}" as="axc" hint-placeholder-count="9"><button class="ax-c" aria-disabled="{{axc.dis}}" aria-label="{{axc.aria}}" onClick="{{axc.go}}"><span class="ax-t"><span class="ax-i" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="{{axc.path}}"/></svg></span><b>{{axc.title}}</b></span><span class="ax-l"><i>Cơ bản ·</i> {{axc.basic}}</span><span class="ax-l"><i>Nâng cao ·</i> {{axc.advd}}</span><span class="ax-f"><span class="ax-s" data-k="{{axc.chip}}">{{axc.status}}</span><sc-if value="{{axc.hasAct}}" hint-placeholder-val="{{ true }}"><span class="ax-a">{{axc.act}}</span></sc-if></span></button></sc-for></div>
+    <div class="ax-grid"><sc-for list="{{axCards}}" as="axc" hint-placeholder-count="9"><button class="ax-c" aria-disabled="{{axc.dis}}" aria-label="{{axc.aria}}" onClick="{{axc.go}}"><span class="ax-t"><span class="ax-i" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="{{axc.path}}"/></svg></span><b>{{axc.title}}</b></span><span class="ax-l" title="{{axc.otherT}}"><i>{{axc.lineK}} ·</i> {{axc.line}}</span><span class="ax-f"><span class="ax-s" data-k="{{axc.chip}}">{{axc.status}}</span><sc-if value="{{axc.hasAct}}" hint-placeholder-val="{{ true }}"><span class="ax-a">{{axc.act}}</span></sc-if></span></button></sc-for></div>
     <div class="ax-ft"><span class="meta" style="margin:0;flex:1">{{axNote}}</span><button class="btn ghost" onClick="{{closeAdv}}">Đóng</button><button class="btn pri" onClick="{{axConfig}}">Mở Công cụ và kiểm tra</button></div>
   </div></div></sc-if>
   <sc-if value="{{wdlgOpen}}" hint-placeholder-val="{{ false }}"><div class="scrim"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="wd-h" aria-describedby="wd-d"><h2 id="wd-h">{{wdlgTitle}}</h2><p id="wd-d" style="white-space:pre-line">{{wdlgBody}}</p><div class="acts"><button class="btn" onClick="{{wdlgCancel}}">Hủy</button><button class="btn pri" onClick="{{wdlgOk}}">{{wdlgOkLabel}}</button></div></div></div></sc-if>
@@ -1821,7 +2042,7 @@ class Component extends DCLogic {
 
   static D() {
     const DEF = {
-      lang: 'sys', region: 'vi', tz: 'sys', theme: 'sys', pstyle: 'sheet', motion: 'sys',
+      lang: 'sys', region: 'vi', tz: 'sys', theme: 'sys', pstyle: 'sheet', motion: 'sys', scroll: 'thin',
       navPos: 'left', navSize: 'mid', stPos: 'bottom', stSize: 'mid', stWords: true, stChars: false, stPara: true, stVer: true, stLang: true, stSession: false, stBackup: false, tcWidth: 'mid', toolOpen: 'open', tlOpenIn: 'full', stEdit: true, stMain: true, newLayout: 'col2', openTarget: 'quick', frameActs: 'always', restoreTabs: true,
       libView: 'auto', per: 10, railOrder: 'default', pathBar: false,
       libLayout: 'shelf', libSecs: 'tabs', itemIcon: 'icon', libResume: 'compact', libCover: 'band', libPick: 'cards', libDetail: 'off', libTabs: 'icon', tlView: 'tree', tlLens: 'type', tlBig: true, tlArcs: true, tlPlanned: true,
@@ -2193,7 +2414,7 @@ class Component extends DCLogic {
         const its = pk ? SUBJ.filter(x => !pk.q || fold(x[1]).indexOf(fold(pk.q)) >= 0) : [];
         const grp = []; its.forEach(x => { let g = grp.find(z => z.k === x[2]); if (!g) { g = { k: x[2], rows: [] }; grp.push(g); } g.rows.push(x); });
         const row = (x) => ({ t: x[1], sub: x[2] + ' · ' + cnt(x[0]) + ' Chương', n: st.sel === x[0] ? 'Đang xem' : '', on: st.sel === x[0] ? 'true' : 'false', chip: chipS(x[4]), d: IC[x[3]], go: () => pick(x[0]) });
-        return { oneSubs: top.map(x => ({ t: x[1], on: st.sel === x[0] ? 'true' : 'false', go: () => pick(x[0]) })), oneMoreHas: rest > 0, oneMoreT: '+ ' + rest + ' chủ thể khác', oneMoreGo: () => set({ pk: { q: '' } }),
+        return { oneSubs: top.map(x => ({ t: x[1], on: st.sel === x[0] ? 'true' : 'false', go: () => pick(x[0]) })), oneMoreHas: rest > 0, oneMoreT: '+ ' + rest + ' chủ thể khác', oneMoreGo: () => set({ pk: { q: '' } }), oneDdOpen: pk ? 'true' : 'false', oneDdTog: () => set({ pk: pk ? null : { q: '' } }), oneDdCur: (SUBJ.find(x => x[0] === st.sel) || [0, 'Chọn chủ thể…'])[1],
           pkOpen: !!pk, pkSub: SUBJ.length + ' hồ sơ · gần đây và xuất hiện nhiều lên trước', pkQ: pk ? pk.q : '', pkOnQ: (e) => setRaw({ pk: { q: e.target.value } }), pkClose: () => set({ pk: null }), pkEmpty: !!pk && !its.length,
           pkGroups: (rec.length && pk && !pk.q ? [{ t: 'Gần đây', rows: rec.map(k => SUBJ.find(x => x[0] === k)).filter(Boolean).map(row) }] : []).concat(grp.map(g => ({ t: g.k + ' · ' + g.rows.length, rows: g.rows.slice().sort((a, b) => cnt(b[0]) - cnt(a[0])).map(row) }))) }; })(),
       foldAll: () => { const keys = ['stat', 'state', 'own', 'rel', 'prop', 'bel', 'obel', 'pres']; const anyOpen = keys.some(k => !st.fold[k]); const f = {}; keys.forEach(k => { f[k] = anyOpen; }); set({ fold: f }); },
@@ -2204,7 +2425,7 @@ class Component extends DCLogic {
           vpChars: CHS.map(([k, t, ic]) => ({ t, sub: BEL.filter(b => b[0] === k).length + ' niềm tin', on: vpEff === k ? 'true' : 'false', chip: chipS('#2F6DB5'), d: IC[ic], go: () => set({ vp: k, form: null, vpMenu: false }) })) }; })(),
       vps: [['truth', 'Sự thật'], ['doc', 'Độc giả'], ['pov', 'POV Chương']].map(([k, t]) => { const dis = noKnow ? k !== 'truth' : (!told && (k === 'doc' || k === 'pov')); return { t, on: vpEff === k ? 'true' : 'false', dis: dis ? 'true' : 'false', tip: dis ? (noKnow ? 'Cần ' + needT : 'Độc giả và POV đi theo thứ tự kể · chuyển sang trục Được kể') : (k === 'truth' ? 'Điều tác giả đã xác lập' : k === 'pov' ? 'Mỗi Chương theo người giữ điểm nhìn của Chương đó' : ''), go: () => (dis ? set({ toast: k === 'truth' ? '' : 'Góc nhìn ' + t + ' cần ' + (noKnow ? needT : 'trục Được kể') }) : set({ vp: k, form: null })) }; }),
       propShow: lens === 'know' && st.lyProp !== false, props: DATA.PROP.map((x, i) => ({ t: 'Mệnh đề ' + (i + 1), on: st.prop === x[0] ? 'true' : 'false', go: () => set({ prop: x[0] }) })),
-      banners, gridVars: detVars('--n:' + NCOL + (scope !== 'all' ? ';--gtc:' + CH.map((x, i) => (inSc(i) ? 'minmax(0,1fr)' : '12px')).join(' ') : '')),
+      banners, gridVars: detVars('--n:' + NCOL + (scope !== 'all' ? ';--gtc:' + CH.map((x, i) => (inSc(i) ? 'minmax(0,1fr)' : '26px')).join(' ') : '')),
       scopes: [['all', 'Cả Truyện'], ['q1', 'Quyển 1'], ['q2', 'Quyển 2']].map(([k, t]) => ({ t, on: scope === k ? 'true' : 'false', dis: told ? 'false' : 'true', tip: told ? 'Cột ngoài phạm vi thu thành dải hẹp, vẫn bấm được' : 'Phạm vi theo Quyển chỉ có ở trục Được kể',
         go: () => (told ? set({ scope: k, p: k === 'q2' && p < 6 ? 11 : (k === 'q1' && p > 5 ? 5 : p) }) : null) })), detStr: st.det ? 'true' : 'false',
       dens: [['Gọn', false, 'Cột chia đều theo khung; chữ dài bị rút gọn bằng …'], ['Chi tiết', true, 'Mở rộng từng cột vừa đủ nội dung; cuộn ngang để xem, cột tên đứng yên']].map(([t, v, tip]) => ({ t, tip, on: !!st.det === v ? 'true' : 'false', go: () => set({ det: v }) })), groups, cols, evs, rows, phS, colHint: told ? 'Chương' : 'Mốc thế giới',
@@ -2468,6 +2689,353 @@ class Component extends DCLogic {
     const sl = { kick: 'Trang Tìm kiếm', title: 'Tìm kiếm', lead: 'Tìm trong truyện đang mở hoặc cả Thư viện, theo bản thảo, Wiki, Timeline, Ý tưởng, Ảnh.', box: 'Ghép ở bước sau · nguồn M06', src: 'Phạm vi và tùy chọn Không dấu đã thử ở bản ghép trước (đã gỡ).',
       items: ['Phạm vi: Truyện đang mở / Toàn Thư viện', 'Kết quả chia nhóm, mở đúng nơi sở hữu', 'Dùng chỉ mục ở Cài đặt › Dữ liệu › Chỉ mục tìm kiếm', 'Tìm trong tài liệu (Ctrl+F) thuộc vùng viết, không cần chỉ mục'] };
     const slotActs = [{ label: 'Mở Cài đặt › Chỉ mục', cls: 'btn', go: () => this.setState({ from: st.page, page: 'settings', g: 'data', sub: 'index', q: '' }) }];
+
+    // ---------- mô hình trang Tìm kiếm (B5, P-T06, vẽ lại 15/12): đơn vị đếm là đoạn khớp ----------
+    const srModel = (st, set, ext) => {
+      const D = {"stories": [{"id": "mgc", "name": "Mùa gió chướng", "vols": [["Quyển 1 · Mùa nước nổi", 1, 10], ["Quyển 2 · Gió chướng", 11, 35], ["Quyển 3 · Bến cũ", 36, 70], ["Quyển 4 · Gió ngược", 71, 120]], "titles": {"2": "Nhà ngoại", "7": "Đêm nước đổ", "11": "Lá thư gấp tư", "12": "Cầu Bến Gió", "13": "Nước rong", "20": "Chậu cây vỡ", "45": "Tết năm Tỵ", "64": "Mái chèo cuối", "71": "Gió ngược"}}, {"id": "dml", "name": "Đồ ma lệnh", "vols": [["Quyển 1 · Ma lệnh", 1, 60], ["Quyển 2 · Đồ thư", 61, 160]], "titles": {"3": "Bến Đình"}}, {"id": "cm", "name": "Chậu mai của ông Bảy", "vols": [["Quyển 1", 1, 7]], "titles": {}}], "wiki": [{"id": "w1", "lab": "char", "scope": "shared", "pre": "", "tm": "Ông Sáu", "post": "", "why": "khớp tên", "tags": ["tc", "bs"], "path": "Nhân vật · Wiki Dùng chung · dùng ở 2 Truyện", "ex": "bí danh: chú Sáu, ông lái đò", "alias": true, "dl": [["Nhãn", "Nhân vật"], ["Phạm vi", "Wiki Dùng chung, dùng ở Mùa gió chướng và Đồ ma lệnh (hiện một lần)"], ["Khớp", "Tên «Ông Sáu»"], ["Bí danh", "chú Sáu, ông lái đò"], ["Thẻ", "Tuyến chính, Người bến sông"]]}, {"id": "w2", "lab": "place", "scope": "mgc", "pre": "Bến đò ", "tm": "ông Sáu", "post": "", "why": "khớp tên", "tags": ["bs"], "path": "Địa điểm · Mùa gió chướng", "ex": "đầu cầu Bến Gió, phía chợ", "dl": [["Nhãn", "Địa điểm"], ["Phạm vi", "Mùa gió chướng"], ["Khớp", "Một phần tên"], ["Thẻ", "Người bến sông"]]}, {"id": "w3", "lab": "item", "scope": "mgc", "pre": "Ghe ", "tm": "ông Sáu", "post": "", "why": "khớp tên", "tags": [], "path": "Vật phẩm · Mùa gió chướng", "ex": "ghe chèo tay, mũi sơn đỏ", "dl": [["Nhãn", "Vật phẩm"], ["Phạm vi", "Mùa gió chướng"], ["Khớp", "Một phần tên"], ["Thẻ", "—"]]}, {"id": "w4", "lab": "char", "scope": "dml", "pre": "Lão Sáu", "tm": "", "post": "", "why": "khớp bí danh «ông Sáu»", "tags": ["tp"], "path": "Nhân vật · Đồ ma lệnh", "ex": "người giữ đình, khác hồ sơ Ông Sáu", "dl": [["Nhãn", "Nhân vật"], ["Phạm vi", "Đồ ma lệnh"], ["Khớp", "Bí danh «ông Sáu»"], ["Ghi chú", "Khác ID với Ông Sáu nên hiện riêng dù trùng tên gọi"], ["Thẻ", "Tuyến phụ"]]}], "occ": [["Hạnh nhìn theo ", " cho tới khi con đò khuất sau rặng bần."], ["", " gõ mái chèo vào mạn ghe ba cái."], ["Người trong xóm vẫn gọi ", " là người lái đò cuối cùng."], ["", " không nói gì, chỉ châm điếu thuốc rê."], ["Tiếng ", " gọi đò vọng qua sông."], ["Bà ngoại dặn đừng hỏi ", " chuyện năm đó."], ["", " kéo ghe lên bãi khi nước đã ròng."], ["Cả xóm chỉ có ", " biết người viết thư."], ["Mấy đứa nhỏ đứng coi ", " vá lưới."], ["Mùa nước nổi năm nào ", " cũng ở lại bến."]], "second": [" Ai hỏi thì ", " chỉ cười."], "intro": ["Con đò cuối ngày vẫn chưa cập bến.", "Gió chướng thổi từ sớm, mặt sông gợn trắng.", "Chợ nổi tan sớm vì nước rong.", "Hạnh ngồi đầu ghe, tay ôm gói đồ."], "outro": ["Bên kia sông có tiếng chó sủa.", "Trời sập tối lúc nào không hay.", "Nước bắt đầu lớn.", "Không ai nói thêm câu nào."]};
+      const O = {"truyen": [["mgc", "Mùa gió chướng"], ["dml", "Đồ ma lệnh"], ["cm", "Chậu mai của ông Bảy"], ["shared", "Wiki Dùng chung"], ["loose", "Bản thảo độc lập (Thư viện)"]], "nguon": [["doc", "Bản thảo"], ["wiki", "Hồ sơ Wiki"]], "loai": [["chap", "Chương"], ["draft", "Nháp (chưa thành Chương)"]], "tt": [["writing", "Đang viết"], ["done", "Đã xong"], ["pub", "Đã đăng"], ["arch", "Lưu trữ"]], "nhan": [["char", "Nhân vật"], ["creature", "Sinh vật"], ["item", "Vật phẩm"], ["place", "Địa điểm"], ["org", "Tổ chức"], ["term", "Thuật ngữ"], ["rule", "Hệ thống hoặc quy tắc"], ["cong", "Công pháp (tự tạo)"]], "the": [["tc", "Tuyến chính"], ["tp", "Tuyến phụ"], ["bs", "Người bến sông"], ["cr", "Cần rà"]], "ban": [["main", "Bản chính hiện tại"], ["all", "Mọi bản đã lưu"]]};
+      const SC = [["story", "Mùa gió chướng", "Truyện đang mở · mặc định"], ["vol", "Quyển 2 · Gió chướng", "Chương và nháp của Quyển"], ["ch", "Chương 12 · Cầu Bến Gió", "Chỉ Chương này"], ["all", "Toàn kho", "Cần chốt: gộp nhiều ngữ cảnh"]];
+      const lvl = st.srLvl || 'basic', adv = lvl === 'adv';
+      const sc = st.srSc || 'story', alias = !!st.srAlias, fold = !alias && !!st.srFold, cleared = !!st.srCleared;
+      const C = st.srC || {};
+      const has = (k) => Object.prototype.hasOwnProperty.call(C, k) && (k !== 'truyen' || sc === 'all');
+      const CDEF = { truyen: ['mgc', 'dml', 'cm', 'shared', 'loose'], nguon: ['doc', 'wiki'], loai: ['chap', 'draft'], tt: ['writing', 'done', 'pub'], nhan: O.nhan.map((x) => x[0]), the: O.the.map((x) => x[0]), ban: 'main' };
+      const cv = (k) => (adv && has(k)) ? C[k] : CDEF[k];
+      const on = (k, v) => cv(k).indexOf(v) >= 0;
+      const nCond = Object.keys(C).filter(has).length;
+      const unit = adv ? (st.srUnit || 'chap') : 'chap';
+      const so0 = adv ? (st.srSo || 'order') : 'order';
+      const SOS = unit === 'para' ? [['order', 'Thứ tự trong Truyện'], ['rel', 'Độ khớp']] : unit === 'vol' ? [['order', 'Thứ tự trong Truyện'], ['most', 'Nhiều đoạn nhất']] : [['order', 'Thứ tự trong Truyện'], ['rel', 'Độ khớp'], ['most', 'Nhiều đoạn nhất']];
+      const so = SOS.some((x) => x[0] === so0) ? so0 : 'order';
+      const ps = adv ? (st.srPs || 25) : 25;
+      const hsh = (a, b) => { let x = (a * 2654435761 + b * 40503) >>> 0; x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; return (x ^ (x >>> 16)) >>> 0; };
+      const allRev = cv('ban') === 'all';
+      // số đoạn khớp của một Chương (Bản chính) và số đoạn chỉ có ở bản đã lưu
+      const base = (si, ch) => {
+        if (si === 2) return 0;
+        if (si === 0) { const fx = { 12: 9, 2: 3, 11: 2, 7: 14, 64: 11, 20: 6 }; if (fx[ch] != null) return fx[ch] + (alias ? Math.round(fx[ch] * 0.4) : 0) + (fold && ch % 2 ? 1 : 0); }
+        const x = hsh(ch, si + 1);
+        if (si === 1 && x % 7 > 3) return 0;
+        if (si === 0 && x % 5 === 0) return 0;
+        let n = (x % 13 === 0) ? 9 + (x >>> 5) % 8 : 1 + (x >>> 7) % 4;
+        if (si === 1) n = 1 + (x >>> 9) % 2;
+        if (alias) n += (x >>> 11) % 3;
+        if (fold) n += (x >>> 15) % 2;
+        return n;
+      };
+      const oldN = (si, ch) => !allRev ? 0 : (si === 0 && ch === 12) ? 2 : (si !== 2 && hsh(ch, si + 13) % 6 === 0 ? 1 : 0);
+      const STT = { writing: 'Đang viết', done: 'Đã xong', pub: 'Đã đăng', arch: 'Lưu trữ' };
+      const status = (si, ch) => (si === 0 && ch === 9) ? 'arch' : ['pub', 'done', 'writing'][hsh(ch, si + 7) % 3];
+      const storyKey = (si) => D.stories[si].id;
+      const docOn = on('nguon', 'doc');
+      // các Chương và nháp trong phạm vi (mẫu số), kèm số đoạn khớp (0 khi không khớp hoặc bị điều kiện loại)
+      const units = [];
+      D.stories.forEach((s, si) => {
+        if (sc !== 'all' && si !== 0) return;
+        if (sc === 'all' && !on('truyen', s.id)) return;
+        s.vols.forEach((v, vi) => {
+          if (sc === 'vol' && !(si === 0 && vi === 1)) return;
+          for (let ch = v[1]; ch <= v[2]; ch++) {
+            if (sc === 'ch' && !(si === 0 && ch === 12)) continue;
+            const stt = status(si, ch);
+            const keep = docOn && on('loai', 'chap') && on('tt', stt);
+            const nb = keep ? base(si, ch) : 0, no = keep && nb + 1 > 0 ? oldN(si, ch) : 0;
+            units.push({ si, vi, ch, nb, no, n: nb + no, stt, title: 'Chương ' + ch + (s.titles[ch] ? ' · ' + s.titles[ch] : ''), story: s.name, vol: v[0] });
+          }
+          if (si === 0 && vi === 1 && sc !== 'ch') {
+            const keep = docOn && on('loai', 'draft');
+            units.push({ si, vi, ch: 35.5, nb: keep ? (alias ? 6 : 4) : 0, no: 0, n: keep ? (alias ? 6 : 4) : 0, draft: true, title: 'Hồi ức của ông Sáu', story: s.name, vol: v[0] });
+          }
+        });
+      });
+      if (sc === 'all' && on('truyen', 'loose')) { const keep = docOn && on('loai', 'draft'); units.push({ si: 3, vi: 0, ch: 1, nb: keep ? 2 : 0, no: 0, n: keep ? 2 : 0, draft: true, loose: true, title: 'Ghi chép bến sông', story: 'Bản thảo độc lập', vol: 'Thư viện' }); }
+      const denomCh = units.filter((u) => !u.draft && on('tt', u.stt)).length;
+      const hits = units.filter((u) => u.n > 0);
+      const totalP = hits.reduce((a, u) => a + u.n, 0);
+      const nCh = hits.filter((u) => !u.draft).length, nDr = hits.filter((u) => u.draft).length;
+      const nStories = new Set(hits.map((u) => u.si)).size;
+      const uid = (u) => u.si + ':' + u.ch;
+      const rel = (u) => (u.si === 0 && u.ch === 12 ? -1000 : 0) + hsh(Math.round(u.ch * 2), u.si + 2) % 100;
+      const ord = (a, b) => (a.si - b.si) || (a.ch - b.ch);
+      // Hồ sơ Wiki (TK-02 qua wiki.v1.find_by_name): chỉ ở phạm vi Truyện và Toàn kho, mỗi ID một dòng
+      const wikiScope = sc === 'story' || sc === 'all';
+      const wiki = (wikiScope && on('nguon', 'wiki')) ? D.wiki.filter((w) => {
+        if (sc === 'story' && !(w.scope === 'mgc' || w.scope === 'shared')) return false;
+        if (sc === 'all' && !on('truyen', w.scope === 'shared' ? 'shared' : w.scope)) return false;
+        if (adv && has('nhan') && !on('nhan', w.lab)) return false;
+        if (adv && has('the') && !w.tags.some((t) => on('the', t))) return false;
+        return true;
+      }) : [];
+      // đoạn khớp k của một Chương: chữ trước, chữ khớp, chữ sau; một số đoạn có hai chỗ khớp
+      const NAME = alias ? ['ông Sáu', 'chú Sáu', 'ông lái đò', 'ông Sáu'] : fold ? ['ông Sáu', 'ông Sáu', 'ông sau', 'ông Sáu'] : ['ông Sáu'];
+      const para = (u, k) => {
+        const T = (u.si === 0 && u.ch === 12 && k === 0) ? ['', ' đứng đợi ở đầu cầu từ lúc nào, không ai biết.']
+          : (u.si === 0 && u.ch === 2 && k === 0) ? ['Bà ngoại gọi ', ' ghé vô uống nước.'] : D.occ[hsh(Math.round(u.ch * 2) * 31 + k, u.si) % D.occ.length];
+        let m = NAME[(k + Math.round(u.ch)) % NAME.length];
+        if (!T[0]) m = m[0].toUpperCase() + m.slice(1);
+        const two = hsh(Math.round(u.ch * 2) + k * 7, u.si + 5) % 4 === 0;
+        const old = k >= u.nb;
+        const why = alias && m !== 'ông Sáu' && m !== 'Ông Sáu' ? 'bí danh' : (fold && m === 'ông sau' ? 'không dấu' : '');
+        return { a: T[0], m, b: T[1], two, old, why, no: 'Đoạn ' + (3 + ((k * 7 + Math.round(u.ch)) % 5) + k * 6) };
+      };
+      // mục của danh sách Bản thảo theo cấp kết quả
+      let items = [];
+      if (unit === 'para') {
+        hits.slice().sort(ord).forEach((u) => { for (let k = 0; k < u.n; k++) items.push({ u, k, id: 'p:' + uid(u) + ':' + k }); });
+        if (so === 'rel') items.sort((a, b) => (rel(a.u) - rel(b.u)) || (a.k - b.k));
+      } else if (unit === 'chap') {
+        items = hits.slice().sort((a, b) => so === 'most' ? (b.n - a.n) || ord(a, b) : so === 'rel' ? rel(a) - rel(b) : ord(a, b)).map((u) => ({ u, id: 'c:' + uid(u) }));
+      } else {
+        const vm = {};
+        hits.forEach((u) => { const k = u.si + ':' + u.vi; if (!vm[k]) vm[k] = { si: u.si, vi: u.vi, story: u.story, vol: u.vol, us: [], n: 0, of: units.filter((x) => x.si === u.si && x.vi === u.vi && !x.draft && on('tt', x.stt)).length }; vm[k].us.push(u); vm[k].n += u.n; });
+        items = Object.values(vm).sort((a, b) => so === 'most' ? b.n - a.n : (a.si - b.si) || (a.vi - b.vi)).map((v) => ({ v, id: 'v:' + v.si + ':' + v.vi }));
+      }
+      const gopen = (k) => !(st.srGc || {})[k];
+      const pages = Math.max(1, Math.ceil(items.length / ps));
+      // đổi mã chọn khi đổi cấp kết quả: đoạn, Chương, Quyển
+      const norm = (id) => { if (!id) return ''; const p = id.split(':');
+        if (unit === 'chap' && p[0] === 'p') return 'c:' + p[1] + ':' + p[2];
+        if (unit === 'para' && p[0] === 'c') return 'p:' + p[1] + ':' + p[2] + ':0';
+        if (unit === 'vol' && (p[0] === 'c' || p[0] === 'p')) { const u = units.find((x) => uid(x) === p[1] + ':' + p[2]); return u ? 'v:' + u.si + ':' + u.vi : id; }
+        return id; };
+      const want = norm(st.srSel || '');
+      let pg = Math.min(st.srPg || 0, pages - 1);
+      if (st.srFollow && want) { const i = items.findIndex((x) => x.id === want); if (i >= 0) pg = Math.floor(i / ps); }
+      const pageItems = items.slice(pg * ps, pg * ps + ps);
+      // thứ tự chọn bằng ↑ ↓: Hồ sơ Wiki rồi Bản thảo trên trang
+      const order = [];
+      if (gopen('wiki')) wiki.forEach((w) => order.push('w:' + w.id));
+      if (gopen('doc')) pageItems.forEach((x) => order.push(x.id));
+      const pref = ['c:0:12', 'p:0:12:0', 'v:0:1'].find((x) => order.includes(x));
+      let sel = want;
+      if (!order.includes(sel)) sel = pref || order.find((x) => !x.startsWith('w:')) || order[0] || '';
+      const si0 = order.indexOf(sel);
+      const pick = (id) => set({ srSel: id, srOcc: 0, srMore: 0, srOpened: '', srFollow: false });
+      const selItem = items.find((x) => x.id === sel) || null;
+      const selU = selItem && selItem.u ? selItem.u : null;
+      const selW = sel.startsWith('w:') ? wiki.find((w) => 'w:' + w.id === sel) : null;
+      const selV = selItem && selItem.v ? selItem.v : null;
+      const oi = selU ? (unit === 'para' ? selItem.k : Math.min(st.srOcc || 0, selU.n - 1)) : 0;
+      const shown = 5 + 10 * (st.srMore || 0);
+      const gtog = (k) => () => set({ srGc: Object.assign({}, st.srGc || {}, { [k]: gopen(k) }) });
+      const blank = { isHead: false, isHit: true, hasWhy: false, why: '', hasTag: false, tag: '', hasCnt: false, cnt: '', hasOcc: false, occ: [], occLabel: '', hasMore: false, moreT: '', moreGo: () => {}, t: '', sub: '', open: 'true', h: '' };
+      const groups = [];
+      if (wiki.length) groups.push({ name: 'Hồ sơ Wiki', note: wiki.length + ' hồ sơ · mỗi ID một dòng · theo tên và bí danh', open: gopen('wiki') ? 'true' : 'false', isOpen: gopen('wiki'), tog: gtog('wiki'),
+        rows: wiki.map((w) => Object.assign({}, blank, { pre: w.pre, tm: w.tm, post: w.post, tz: w.tm ? '' : 'z', hasWhy: true, why: w.why, path: w.path, e1: w.ex, em: '', e2: '', ez: 'z',
+          sel: sel === 'w:' + w.id ? 'true' : 'false', go: () => pick('w:' + w.id) })) });
+      if (hits.length) {
+        const drows = [];
+        const pathOf = (u) => (sc === 'all' ? u.story + ' › ' : '') + u.vol + (u.draft ? ' · nháp chưa thành Chương' : '');
+        if (unit === 'para') {
+          pageItems.forEach((x) => { const u = x.u, p = para(u, x.k), id = x.id;
+            drows.push(Object.assign({}, blank, { pre: u.title + ' · ' + p.no, tm: '', tz: 'z', post: '', path: pathOf(u), e1: p.a, em: p.m, e2: p.b, ez: '',
+              hasWhy: !!p.why, why: p.why, hasTag: p.old || !!u.draft, tag: p.old ? 'Bản đã lưu' : 'Nháp', sel: sel === id ? 'true' : 'false', go: () => pick(id) })); });
+        } else if (unit === 'chap') {
+          const col = st.srCol || {};
+          let lastV = '';
+          pageItems.forEach((x) => { const u = x.u, id = x.id, isSel = sel === id, vk = u.si + ':' + u.vi;
+            if (so === 'order' && vk !== lastV) { lastV = vk; const vs = hits.filter((h) => h.si === u.si && h.vi === u.vi);
+              drows.push(Object.assign({}, blank, { isHead: true, isHit: false, t: (sc === 'all' ? u.story + ' › ' : '') + u.vol, sub: ' · ' + vs.length + ' mục · ' + vs.reduce((a, h) => a + h.n, 0) + ' đoạn', open: col[vk] ? 'false' : 'true',
+                go: () => set({ srCol: Object.assign({}, col, { [vk]: !col[vk] }) }) })); }
+            if (so === 'order' && col[vk]) return;
+            const e = para(u, 0);
+            const occ = isSel ? Array.from({ length: Math.min(u.n, shown) }, (_, i) => { const o = para(u, i);
+              return { no: o.no, a: o.a, m: o.m, b: o.b, z: '', cur: i === oi ? 'true' : 'false', go: () => set({ srOcc: i, srOpened: '' }) }; }) : [];
+            drows.push(Object.assign({}, blank, { pre: u.title, tm: '', tz: 'z', post: '', path: (so === 'order' ? (u.draft ? 'Nháp chưa thành Chương' : STT[u.stt]) : pathOf(u) + (u.draft ? '' : ' · ' + STT[u.stt])) + (u.no ? ' · ' + u.no + ' đoạn chỉ có ở bản đã lưu' : ''), e1: e.a, em: e.m, e2: e.b, ez: '',
+              hasTag: !!u.draft, tag: 'Nháp', hasCnt: true, cnt: u.n + ' đoạn', sel: isSel ? 'true' : 'false', go: () => pick(id),
+              hasOcc: isSel && u.n > 1, occ, occLabel: 'Các đoạn khớp trong ' + u.title,
+              hasMore: isSel && u.n > shown, moreT: 'Hiện thêm ' + Math.min(10, u.n - shown) + ' đoạn · còn ' + (u.n - shown), moreGo: () => set({ srMore: (st.srMore || 0) + 1 }) })); });
+        } else {
+          pageItems.forEach((x) => { const v = x.v, id = x.id, isSel = sel === id;
+            const top = v.us.slice().sort((a, b) => b.n - a.n)[0];
+            const occ = isSel ? v.us.slice(0, shown).map((u) => ({ no: u.n + ' đoạn', a: u.title, m: '', b: '', z: 'z', cur: 'false',
+              go: () => set({ srUnit: 'chap', srSel: 'c:' + uid(u), srOcc: 0, srMore: 0, srFollow: true, srOpened: '', srCol: {} }) })) : [];
+            drows.push(Object.assign({}, blank, { pre: (sc === 'all' ? v.story + ' › ' : '') + v.vol, tm: '', tz: 'z', post: '', path: v.us.filter((u) => !u.draft).length + ' / ' + v.of + ' Chương có khớp' + (v.us.some((u) => u.draft) ? ' · ' + v.us.filter((u) => u.draft).length + ' nháp' : ''),
+              e1: 'Nhiều nhất: ' + top.title + ' · ' + top.n + ' đoạn', em: '', e2: '', ez: 'z', hasCnt: true, cnt: v.n + ' đoạn', sel: isSel ? 'true' : 'false', go: () => pick(id),
+              hasOcc: isSel, occ, occLabel: 'Các Chương có khớp trong ' + v.vol,
+              hasMore: isSel && v.us.length > shown, moreT: 'Hiện thêm ' + Math.min(10, v.us.length - shown) + ' Chương · còn ' + (v.us.length - shown), moreGo: () => set({ srMore: (st.srMore || 0) + 1 }) })); });
+        }
+        const uName = { para: 'từng đoạn', chap: 'gom theo Chương', vol: 'gom theo Quyển' }[unit];
+        groups.push({ name: 'Bản thảo', note: totalP + ' đoạn khớp · ' + uName, open: gopen('doc') ? 'true' : 'false', isOpen: gopen('doc'), tog: gtog('doc'), rows: drows });
+      }
+      // dải mật độ theo Chương (Nâng cao)
+      const strips = [];
+      if (adv && sc !== 'ch' && hits.length) {
+        D.stories.forEach((s, si) => {
+          const rs = units.filter((u) => u.si === si && !u.draft && on('tt', u.stt));
+          const withN = rs.filter((u) => u.n > 0).length;
+          if (!withN) return;
+          const mx = Math.max(1, ...rs.map((u) => u.n));
+          const vols = []; let lastV = -1;
+          const bars = rs.map((u) => {
+            const vs = lastV !== -1 && u.vi !== lastV;
+            if (u.vi !== lastV) { vols.push({ t: s.vols[u.vi][0].split(' · ')[0], f: 0 }); lastV = u.vi; }
+            vols[vols.length - 1].f++;
+            const id = 'c:' + uid(u);
+            return { cls: (u.n ? '' : 'zero') + (vs ? ' vs' : ''), h: u.n ? Math.max(4, Math.round(30 * u.n / mx)) : 2, tip: u.title + ' · ' + (u.n ? u.n + ' đoạn' : 'không có'), cur: (selU === u) ? 'true' : 'false',
+              go: () => { if (!u.n) return; set({ srSel: id, srOcc: 0, srMore: 0, srFollow: true, srOpened: '', srCol: {}, srGc: Object.assign({}, st.srGc || {}, { doc: false }) }); } };
+          });
+          strips.push({ name: s.name, info: withN + ' / ' + rs.length + ' Chương có khớp · nhiều nhất ' + mx + ' đoạn', bars, vols });
+        });
+      }
+      // xem nhanh
+      const ix = ext.ix || 'ok', tg = ext.tg || 'ok', tm = ext.time || '20:31';
+      const opened = st.srOpened || '';
+      let pvTitle = '', pvPath = '', pvParas = [], pvDl = [], pvVer = '', pvNote = '';
+      const cap = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+      if (selU) {
+        const o = para(selU, oi), nx = oi + 1 < selU.n ? para(selU, oi + 1) : null;
+        pvTitle = selU.title; pvPath = selU.story + ' › ' + selU.vol + ' · ' + o.no;
+        const cur = [{ a: cap(o.a), m: o.m, z: '' }];
+        if (o.two) { cur[0].a = cap(o.a); cur.push({ a: o.b + D.second[0], m: o.m === 'Ông Sáu' ? 'ông Sáu' : o.m, z: '' }); cur.push({ a: D.second[1], m: '', z: 'z' }); }
+        else cur.push({ a: o.b, m: '', z: 'z' });
+        pvParas = [{ cls: '', parts: [{ a: D.intro[(Math.round(selU.ch) + oi) % D.intro.length], m: '', z: 'z' }] }, { cls: 'cur', parts: cur }];
+        if (nx) pvParas.push({ cls: '', parts: [{ a: cap(nx.a), m: nx.m, z: '' }, { a: nx.b, m: '', z: 'z' }] });
+        else pvParas.push({ cls: '', parts: [{ a: D.outro[Math.round(selU.ch) % D.outro.length], m: '', z: 'z' }] });
+        pvVer = o.old ? '· bản đã lưu 12/12 09:14' : selU.draft ? '· Nháp · mốc 14/12 20:31' : '· mốc 14/12 20:31';
+        pvNote = (o.two ? '2 chỗ khớp trong đoạn này. ' : '') + (o.why === 'bí danh' ? 'Khớp chữ theo bí danh, chưa xác nhận là cùng một người. ' : o.why === 'không dấu' ? 'Khớp không dấu: «ông sau» cũng khớp «ong Sau». ' : '') + (o.old ? 'Đoạn chỉ có ở bản đã lưu, không còn trong bản chính.' : '');
+      } else if (selW) {
+        pvTitle = selW.pre + selW.tm + selW.post; pvPath = selW.path; pvDl = selW.dl.map(([k, v]) => ({ k, v })); pvVer = '· hồ sơ Wiki';
+      } else if (selV) {
+        const top = selV.us.slice().sort((a, b) => b.n - a.n)[0];
+        pvTitle = selV.vol; pvPath = selV.story; pvVer = '· gom theo Quyển';
+        pvDl = [['Chương có khớp', selV.us.filter((u) => !u.draft).length + ' / ' + selV.of], ['Đoạn khớp', '' + selV.n], ['Nhiều nhất', top.title + ' · ' + top.n + ' đoạn'], ['Nháp', selV.us.some((u) => u.draft) ? 'Có, đếm riêng' : 'Không']].map(([k, v]) => ({ k, v }));
+      }
+      const I = {
+        ok: { cls: '', t: 'Chỉ mục đã cập nhật · ' + tm, sb: 'Chỉ mục cập nhật ' + tm, res: true },
+        upd: { cls: 'run', t: 'Đang cập nhật chỉ mục…', sb: 'Đang cập nhật chỉ mục…', res: true, ban: ['Đang cập nhật chỉ mục.', 'Kết quả có thể chưa có thay đổi vừa lưu; danh sách tự làm mới khi xong.'] },
+        rebuild: { cls: 'run', t: 'Đang dựng lại chỉ mục', sb: 'Đang dựng lại chỉ mục…', res: false, em: ['Đang dựng lại chỉ mục sau khi phục hồi', 'Kho vừa phục hồi chưa tìm được. Việc chạy nền; bạn vẫn viết được, và Tìm trong tài liệu (Ctrl+F) vẫn dùng được.'], run: true, acts: [{ t: 'Trở lại vùng viết', cls: '', go: () => {} }] },
+        empty: { cls: 'none', t: 'Chưa có chỉ mục', sb: 'Chưa có chỉ mục', res: false, em: ['Chưa có chỉ mục tìm kiếm', 'Kho này chưa dựng chỉ mục lần nào. Dựng chạy nền; bạn vẫn viết được trong lúc chờ.'], acts: [{ t: 'Cài đặt › Chỉ mục tìm kiếm', cls: '', go: () => {} }, { t: 'Dựng chỉ mục', cls: 'pri', go: () => {} }] },
+      }[ix];
+      // mở đích theo P-C15: mặc định mở bản trong kết quả; "Mở bản chính hiện tại" là chế độ tip
+      const where = selU ? selU.title + ', ' + para(selU, oi).no.toLowerCase() : pvTitle;
+      const stay = { t: 'Ở lại kết quả', cls: 'ghost', go: () => set({ srOpened: '' }) };
+      const toTip = { t: 'Mở bản chính hiện tại', cls: '', go: () => set({ srOpened: 'tip' }) };
+      const toHit = { t: 'Mở mốc trong kết quả', cls: '', go: () => set({ srOpened: 'hit' }) };
+      const OUTS = {
+        khop: { cls: '', t: 'Đã mở ' + where, x: ' (mô phỏng: chuyển sang vùng viết, con trỏ ở đoạn khớp; Esc về lại đây).', a: [stay] },
+        khop_cu: { cls: 'warn', t: 'Đang mở mốc cũ của ' + where, x: 'Bản chính đã đổi sau mốc trong kết quả. Mốc cũ chỉ đọc; muốn sửa thì mở bản chính hiện tại.', a: [stay, toTip] },
+        khop_tip: { cls: '', t: 'Đã mở bản chính hiện tại ở ' + where, x: ' (mô phỏng: con trỏ ở chỗ còn chữ khớp).', a: [stay] },
+        da_doi: { cls: 'warn', t: 'Đoạn này đã đổi trong bản chính', x: 'Lilikan mở bản chính ở chỗ gần nhất còn chữ khớp; không còn thì mở đầu Chương.', a: tg === 'tip' ? [stay, toHit] : [stay] },
+        bi_xoa: { cls: 'err', t: 'Không mở được: Chương đã bị xóa', x: 'Chương này đã xóa sau lần lập chỉ mục. Kết quả sẽ mất khi chỉ mục cập nhật xong.', a: [stay] },
+        ban_cu_da_don: { cls: 'warn', t: 'Mốc trong kết quả đã được dọn', x: 'Bản chứa đoạn này đã dọn theo thiết lập giữ lịch sử. Mở bản chính hiện tại để tìm lại chữ.', a: [stay, toTip] },
+        notfound: { cls: 'err', t: 'Không mở được mốc của đoạn này', x: 'Chương đã dời chỗ và mốc cũ không còn đọc được. Mở bản chính hiện tại ở chỗ mới.', a: [stay, toTip] },
+      };
+      const tipMode = opened === 'tip';
+      const outKey = { ok: tipMode ? 'khop_tip' : 'khop', tip: tipMode ? 'da_doi' : 'khop_cu', del: 'bi_xoa', purged: tipMode ? 'da_doi' : 'ban_cu_da_don', moved: tipMode ? 'da_doi' : 'notfound' }[tg];
+      const OUT = selW ? { cls: '', t: 'Đã mở hồ sơ ' + pvTitle, x: ' (mô phỏng: chuyển sang trang Wiki).', a: [stay] } : OUTS[outKey];
+      // điều khiển dùng chung
+      const ddv = (key, list, cur, onPick, find) => {
+        const open = st.srOpen === key, q = (st.srQ || {})[key] || '', o = {};
+        const its = list.filter((x) => !find || !q || x[1].toLowerCase().includes(q.toLowerCase()));
+        o[key + 'Open'] = open ? 'true' : 'false'; o[key + 'IsOpen'] = open;
+        o[key + 'Tog'] = () => set({ srOpen: open ? '' : key }); o[key + 'Close'] = () => set({ srOpen: '' });
+        o[key + 'Cur'] = (list.find((x) => x[0] === cur) || list[0])[1];
+        o[key + 'Items'] = its.map((x) => ({ t: x[1], sub: typeof x[2] === 'string' ? x[2] : '', sel: x[0] === cur ? 'true' : 'false', go: () => onPick(x[0]) }));
+        o[key + 'None'] = !its.length; o[key + 'Q'] = q;
+        o[key + 'QSet'] = (e) => set({ srQ: Object.assign({}, st.srQ || {}, { [key]: e && e.target ? e.target.value : '' }) });
+        return o;
+      };
+      const segv = (list, cur, onPick) => list.map(([k, t]) => ({ t, on: k === cur ? 'true' : 'false', go: () => onPick(k) }));
+      // điều kiện Nâng cao ("＋ Thêm điều kiện")
+      const CI = {
+        truyen: { t: 'Truyện', list: O.truyen, note: 'Chỉ khi Trong = Toàn kho. Hồ sơ Wiki Dùng chung hiện một lần dù dùng ở nhiều Truyện.' },
+        nguon: { t: 'Nguồn', list: O.nguon, note: 'Bản thảo theo chỉ mục tìm kiếm (N5); Hồ sơ Wiki qua wiki.v1.find_by_name (M2).' },
+        loai: { t: 'Loại bản thảo', list: O.loai, note: 'Nháp chưa thành Chương đếm riêng, không vào mẫu số Chương.' },
+        tt: { t: 'Trạng thái Chương', list: O.tt, note: 'Mặc định không gồm Lưu trữ.' },
+        nhan: { t: 'Nhãn hồ sơ', list: O.nhan, note: 'Danh sách nhãn đọc từ danh mục loại Wiki của kho (có nhãn tự tạo). Chỉ lọc Hồ sơ Wiki.', q: true },
+        the: { t: 'Thẻ', list: O.the, note: 'Thẻ của hồ sơ Wiki. Hồ sơ có một trong các thẻ đã chọn thì giữ.' },
+        ban: { t: 'Bản', list: O.ban, note: 'Mọi bản đã lưu: tìm cả các bản trong lịch sử; đoạn chỉ có ở bản cũ ghi «Bản đã lưu».', seg: true },
+      };
+      const setC = (k, v) => set({ srC: Object.assign({}, C, { [k]: v }), srPg: 0, srFollow: false });
+      const conds = Object.keys(CI).filter(has).map((k) => {
+        const ci = CI[k], open = st.srOpen === 'c:' + k, q = (st.srQ || {})['c:' + k] || '';
+        const val = C[k];
+        const v = ci.seg ? (ci.list.find((x) => x[0] === val) || ci.list[0])[1]
+          : val.length === ci.list.length ? 'tất cả' : !val.length ? 'không chọn gì' : val.length <= 2 ? val.map((x) => (ci.list.find((y) => y[0] === x) || [0, x])[1]).join(', ') : val.length + ' / ' + ci.list.length + ' mục';
+        const its = ci.seg ? [] : ci.list.filter((x) => !q || x[1].toLowerCase().includes(q.toLowerCase()));
+        return { t: ci.t, v, open: open ? 'true' : 'false', isOpen: open, tog: () => set({ srOpen: open ? '' : 'c:' + k }), close: () => set({ srOpen: '' }),
+          del: () => { const c2 = Object.assign({}, C); delete c2[k]; set({ srC: c2, srOpen: '', srPg: 0 }); },
+          hasQ: !!ci.q, q, qSet: (e) => set({ srQ: Object.assign({}, st.srQ || {}, { ['c:' + k]: e && e.target ? e.target.value : '' }) }),
+          isChk: !ci.seg, isSeg: !!ci.seg, none: !ci.seg && !its.length, note: ci.note,
+          items: its.map(([id, t]) => { const isOn = val.indexOf(id) >= 0; return { t, on: isOn ? 'true' : 'false', mk: isOn ? '✓' : '', go: () => setC(k, isOn ? val.filter((x) => x !== id) : val.concat([id])) }; }),
+          segs: ci.seg ? segv(ci.list, val, (x) => setC(k, x)) : [] };
+      });
+      const addItem = (k, sub) => { const dis = has(k) || (k === 'truyen' && sc !== 'all');
+        return { t: CI[k].t, sub: has(k) ? 'Đã thêm' : (k === 'truyen' && sc !== 'all') ? 'Chỉ khi Trong = Toàn kho' : sub, dis: dis ? 'true' : 'false',
+          go: () => { if (dis) return; const init = CDEF[k]; set({ srC: Object.assign({}, C, { [k]: Array.isArray(init) ? init.slice() : init }), srOpen: 'c:' + k, srPg: 0 }); } }; };
+      const addGroups = [
+        { t: 'Bản thảo · chỉ mục tìm kiếm (N5)', items: [addItem('truyen', '3 Truyện, Wiki Dùng chung, bản thảo độc lập'), addItem('nguon', 'Bản thảo, Hồ sơ Wiki'), addItem('loai', 'Chương, Nháp'), addItem('tt', 'Đang viết, Đã xong, Đã đăng, Lưu trữ'), addItem('ban', 'Bản chính hiện tại hoặc mọi bản đã lưu')] },
+        { t: 'Hồ sơ Wiki · M2 qua wiki.v1', items: [addItem('nhan', 'Nhân vật, Địa điểm, Vật phẩm… và nhãn tự tạo'), addItem('the', 'Thẻ của hồ sơ')] },
+      ];
+      const scLabel = (SC.find((x) => x[0] === sc) || SC[0])[1];
+      const empty = I.res && cleared;
+      const noRes = I.res && !cleared && !wiki.length && !hits.length;
+      const qShown = alias ? '' : fold ? 'ong Sau' : 'ông Sáu';
+      const noActs = [];
+      if (sc !== 'all') noActs.push({ t: 'Tìm Toàn kho', go: () => set({ srSc: 'all', srPg: 0 }) });
+      if (adv && nCond) noActs.push({ t: 'Bỏ hết điều kiện', go: () => set({ srC: {}, srPg: 0 }) });
+      if (!fold && !alias) noActs.push({ t: 'Tìm không dấu', go: () => set({ srFold: true }) });
+      const s4r = { para: 'Đoạn khớp, từng đoạn', chap: 'Đoạn khớp, gom theo Chương', vol: 'Đoạn khớp, gom theo Quyển' }[unit] + (wiki.length ? ' · Hồ sơ Wiki theo ID' : '');
+      const docLine = hits.length ? totalP + ' đoạn trong ' + [nCh ? nCh + ' Chương' : '', nDr ? nDr + ' nháp' : ''].filter(Boolean).join(' và ') : 'không có đoạn nào';
+      const wikiTail = wikiScope ? (on('nguon', 'wiki') ? 'Hồ sơ Wiki: ' + wiki.length : 'Hồ sơ Wiki: không tìm (điều kiện Nguồn)') : 'Hồ sơ Wiki: không áp ở phạm vi ' + (sc === 'vol' ? 'Quyển' : 'Chương');
+      const pvHasNav = !!selU && selU.n > 1;
+      const out = {
+        lvl: segv([['basic', 'Cơ bản'], ['adv', 'Nâng cao']], lvl, (k) => set({ srLvl: k, srOpen: '', srPg: 0, srFollow: true })),
+        isBasic: !adv, isAdv: adv, isAlias: alias && !cleared,
+        qText: cleared ? '' : qShown, qClear: () => set({ srCleared: true, srOpened: '' }),
+        modeText: alias ? 'Khớp chữ tên và bí danh · chưa xác nhận' : fold ? 'Khớp không dấu · vì truy vấn không dấu' : 'Khớp có dấu · vì truy vấn có dấu',
+        hasModeLink: !cleared, modeLink: alias ? 'Về tìm chữ «ông Sáu»' : fold ? 'Tìm có dấu «ông Sáu»' : 'Tìm không dấu «ong Sau»',
+        modeSwap: () => set(alias ? { srAlias: false, srSel: '', srPg: 0 } : { srFold: !fold, srPg: 0 }),
+        idxCls: I.cls, idxText: I.t, sbText: I.sb, sbCls: I.cls, sbScope: scLabel,
+        hasBan: !!I.ban || (!adv && nCond > 0),
+        banTitle: I.ban ? I.ban[0] : 'Đang có ' + nCond + ' điều kiện Nâng cao.', banText: I.ban ? I.ban[1] : 'Điều kiện vẫn giữ nhưng chỉ áp khi ở mức Nâng cao.',
+        banHasAct: !I.ban && !adv && nCond > 0, banAct: 'Về Nâng cao', banGo: () => set({ srLvl: 'adv' }),
+        conds, hasConds: nCond > 0, clearC: () => set({ srC: {}, srOpen: '', srPg: 0 }),
+        addOpen: st.srOpen === 'add' ? 'true' : 'false', addIsOpen: st.srOpen === 'add', addTog: () => set({ srOpen: st.srOpen === 'add' ? '' : 'add' }), addClose: () => set({ srOpen: '' }), addGroups,
+        unit: segv([['para', 'Đoạn'], ['chap', 'Chương'], ['vol', 'Quyển']], unit, (k) => set({ srUnit: k, srPg: 0, srMore: 0, srFollow: true })),
+        so: segv(SOS, so, (k) => set({ srSo: k, srPg: 0, srFollow: true })),
+        showRes: I.res && !empty, showEmpty: !I.res || empty,
+        emTitle: empty ? 'Nhập chữ cần tìm' : I.em ? I.em[0] : '', emText: empty ? 'Gõ tên, câu hoặc một phần câu. Có dấu thì khớp có dấu, không dấu thì khớp cả chữ có dấu. Gõ tên một hồ sơ Wiki thì hồ sơ hiện ở đầu kết quả.' : I.em ? I.em[1] : '',
+        emRun: !empty && !!I.run, emActs: empty ? [{ t: 'Thử lại «ông Sáu»', cls: 'pri', go: () => set({ srCleared: false }) }] : (I.acts || []),
+        s4q: alias ? 'Ông Sáu: tên và 2 bí danh' : '«' + qShown + '» theo chữ', s4s: scLabel + (allRev ? ' · mọi bản đã lưu' : ' · bản chính hiện tại') + (adv && nCond ? ' · ' + nCond + ' điều kiện' : ''),
+        s4m: alias ? 'Khớp chữ, chưa xác nhận' : fold ? 'Không dấu, cả cụm' : 'Có dấu, cả cụm', s4r,
+        sumLead: 'Bản thảo:', sumMain: docLine, sumTail: '(trên ' + denomCh + ' Chương của phạm vi' + (sc === 'all' && nStories ? ', ' + nStories + ' Truyện có khớp' : '') + ') · ' + wikiTail,
+        noRes, noResText: 'Không có đoạn hay hồ sơ nào khớp «' + qShown + '» trong ' + scLabel + (adv && nCond ? ' với ' + nCond + ' điều kiện' : '') + '.', noResActs: noActs,
+        showDens: strips.length > 0, strips, groups,
+        hasPager: hits.length > 0 && gopen('doc') && pages > 1,
+        pgText: (pg * ps + 1) + '–' + Math.min(items.length, pg * ps + ps) + ' / ' + items.length + { para: ' đoạn', chap: ' mục', vol: ' Quyển' }[unit],
+        pages: (() => { const keep = (i) => i === 0 || i === pages - 1 || Math.abs(i - pg) <= 1, outp = []; let gap = false;
+          for (let i = 0; i < pages; i++) { if (keep(i)) { outp.push({ t: '' + (i + 1), btn: true, gap: false, cur: i === pg ? 'true' : 'false', go: () => set({ srPg: i, srSel: '', srFollow: false }) }); gap = false; }
+            else if (!gap) { outp.push({ t: '', btn: false, gap: true, cur: 'false', go: () => {} }); gap = true; } }
+          return outp; })(),
+        pgPrevDis: pg <= 0 ? 'true' : 'false', pgNextDis: pg >= pages - 1 ? 'true' : 'false',
+        pgPrev: () => { if (pg > 0) set({ srPg: pg - 1, srSel: '', srFollow: false }); }, pgNext: () => { if (pg < pages - 1) set({ srPg: pg + 1, srSel: '', srFollow: false }); },
+        ps: segv([[25, '25'], [50, '50'], [100, '100']], ps, (k) => set({ srPs: k, srPg: 0, srFollow: true })),
+        pvVer, pvTitle, pvPath, pvParas, pvHasDl: pvDl.length > 0, pvDl, pvHasNote: !!pvNote, pvNote,
+        pvHasNav, navText: pvHasNav ? 'Đoạn ' + (oi + 1) + ' / ' + selU.n : '',
+        navPrevDis: oi <= 0 ? 'true' : 'false', navNextDis: !selU || oi >= selU.n - 1 ? 'true' : 'false',
+        navPrev: () => { if (oi <= 0) return; if (unit === 'para') set({ srSel: 'p:' + uid(selU) + ':' + (oi - 1), srFollow: true, srOpened: '' }); else set({ srOcc: oi - 1, srOpened: '' }); },
+        navNext: () => { if (!selU || oi >= selU.n - 1) return; if (unit === 'para') set({ srSel: 'p:' + uid(selU) + ':' + (oi + 1), srFollow: true, srOpened: '' }); else set({ srOcc: oi + 1, srOpened: '', srMore: Math.max(st.srMore || 0, Math.ceil((oi + 2 - 5) / 10)) }); },
+        hasOpen: !!(selU || selW || selV), openText: selW ? 'Mở hồ sơ' : selV ? 'Xem các Chương' : 'Mở ở đoạn này',
+        openGo: () => { if (selV) { const u0 = selV.us[0]; set({ srUnit: 'chap', srSel: 'c:' + uid(u0), srOcc: 0, srFollow: true, srCol: {} }); } else set({ srOpened: 'hit' }); },
+        hasAlt: !!(selU || (selW && selW.alias)), altText: selW ? 'Tìm chỗ nhắc tên và bí danh' : 'Mở bản chính hiện tại',
+        altGo: () => { if (selW) set({ srAlias: true, srFold: false, srSel: '', srPg: 0, srOpened: '', srGc: Object.assign({}, st.srGc || {}, { wiki: true }) }); else set({ srOpened: 'tip' }); },
+        hasOut: !!opened && !!(selU || selW), outCls: OUT.cls, outTitle: OUT.t, outText: OUT.x, outActs: OUT.a,
+        prevDis: si0 <= 0 ? 'true' : 'false', nextDis: si0 >= order.length - 1 ? 'true' : 'false',
+        prevGo: () => { if (si0 > 0) pick(order[si0 - 1]); }, nextGo: () => { if (si0 < order.length - 1) pick(order[si0 + 1]); },
+      };
+      return Object.assign(out,
+        ddv('sc', SC, sc, (k) => set({ srSc: k, srOpen: '', srPg: 0, srSel: '', srCol: {}, srFollow: true })));
+    };
+
+    const srVals = (() => {
+      const o = srModel(st, (p) => this.setState(p), { ix: 'ok', tg: 'ok', time: '20:31' });
+      o.back = () => this.go(st.hasDoc ? 'write' : 'lib');
+      o.backText = st.hasDoc ? 'Trở lại vùng viết' : 'Trở lại Thư viện';
+      const r = {}; for (const k in o) r['sr_' + k] = o[k];
+      return r;
+    })();
 
     // ---------- vùng viết (theo Cài đặt › Soạn thảo) ----------
     const FONT = { serif: "'Source Serif 4',Georgia,serif", sans: "'Segoe UI Variable Text','Segoe UI',sans-serif", sys: 'system-ui,sans-serif' }[v.font];
@@ -2799,7 +3367,7 @@ class Component extends DCLogic {
       else if (kind === 'mod' && !mod) { status = 'Mô-đun đang tắt'; chip = 'muted'; act = 'Xem cách bật'; go = () => setEd({ advOpen: false }, { toast: 'Bật mô-đun ở Công cụ và kiểm tra của Quyển' }); }
       else if (axLv === 'adv' && kind !== 'core-basic') { status = ED.level === 'adv' ? 'Nâng cao · đang bật' : 'Nâng cao · xem trước'; chip = 'on'; act = 'Mở'; go = () => setEd(Object.assign({ advOpen: false, advLv: null }, panelK ? { panel: panelK, tcOpen: true } : {}, extra || {}), panelK || extra ? {} : { toast: title + ' · mở' }); }
       else { status = 'Cơ bản · đang dùng'; chip = 'base'; act = panelK || extra ? 'Mở' : 'Xem trước nâng cao'; go = () => (panelK || extra ? setEd(Object.assign({ advOpen: false, advLv: null }, panelK ? { panel: panelK, tcOpen: true } : {}, extra || {})) : setEd({ advOpen: false }, { toast: 'Xem trước ' + title + ' nâng cao ở Công cụ và kiểm tra' })); }
-      return { title, path, basic, advd, status, chip, act, hasAct: !!act, dis, go, aria: title + ' · ' + status + (act ? ' · ' + act : '') };
+      return { title, path, basic, advd, line: axLv === 'adv' ? advd : basic, lineK: axLv === 'adv' ? 'Nâng cao' : 'Cơ bản', otherT: axLv === 'adv' ? 'Cơ bản · ' + basic : 'Nâng cao · ' + advd, status, chip, act, hasAct: !!act, dis, go, aria: title + ' · ' + status + (act ? ' · ' + act : '') };
     };
     const axCards = [
       axCard('Dàn ý và cảnh', EP.tl, 'cột cảnh của chương, tạo cảnh dự kiến.', 'gắn đoạn vào cảnh, tách cảnh từ vùng chọn, mốc Timeline.', 'mod', 'tl'),
@@ -3175,6 +3743,7 @@ class Component extends DCLogic {
         { title: 'Chủ đề và trình bày', rows: [
           row({ key: 'theme', label: 'Chủ đề', desc: 'Theo hệ thống đi theo Sáng / Tối của Windows. Chế độ Tương phản của Windows luôn được ưu tiên.', type: 'seg', o: [['sys', 'Theo hệ thống'], ['light', 'Sáng'], ['giay', 'Giấy ấm'], ['nga', 'Ngà'], ['dongco', 'Đồng cỏ'], ['dark', 'Tối']] }),
           row({ key: 'motion', label: 'Chuyển động', desc: 'Hiệu ứng mở bảng và cuộn. Theo hệ thống tôn trọng “Giảm hiệu ứng” của Windows.', type: 'seg', o: [['sys', 'Theo hệ thống'], ['less', 'Giảm'], ['none', 'Tắt']] }),
+          row({ key: 'scroll', label: 'Thanh cuộn', desc: 'Gọn: thanh mảnh 8 px. Hiện khi rê: chỉ hiện khi con trỏ ở trong vùng cuộn. Ẩn: vẫn cuộn bằng bánh xe, bàn di, phím và kéo sơ đồ; chế độ Tương phản của Windows vẫn hiện thanh.', type: 'seg', o: [['thin', 'Gọn'], ['hover', 'Hiện khi rê'], ['hide', 'Ẩn']] }),
         ] },
         { title: 'Thanh điều hướng và thanh trạng thái', rows: [
           row({ key: 'navPos', label: 'Vị trí thanh điều hướng', desc: 'Thư viện, Tìm kiếm, Trở lại vùng viết, Cài đặt.', type: 'seg', o: [['left', 'Trái'], ['right', 'Phải'], ['top', 'Trên'], ['bottom', 'Dưới']] }),
@@ -3300,7 +3869,7 @@ class Component extends DCLogic {
     };
     const order = ['look', 'write', 'keys', 'data', 'help'];
     const groupKeys = {
-      look: ['lang', 'region', 'tz', 'theme', 'motion', 'navPos', 'navSize', 'pathBar', 'stPos', 'stSize', 'stWords', 'stChars', 'stPara', 'stVer', 'stLang', 'stSession', 'stBackup', 'tcWidth', 'toolOpen', 'stEdit', 'stMain', 'newLayout', 'openTarget', 'tlOpenIn', 'frameActs', 'restoreTabs', 'railOrder', 'libLayout', 'libSecs', 'itemIcon', 'libResume', 'libCover', 'libPick', 'libDetail', 'libTabs', 'libView', 'per', 'tlView', 'tlLens', 'tlBig', 'tlArcs', 'tlPlanned'],
+      look: ['lang', 'region', 'tz', 'theme', 'motion', 'scroll', 'navPos', 'navSize', 'pathBar', 'stPos', 'stSize', 'stWords', 'stChars', 'stPara', 'stVer', 'stLang', 'stSession', 'stBackup', 'tcWidth', 'toolOpen', 'stEdit', 'stMain', 'newLayout', 'openTarget', 'tlOpenIn', 'frameActs', 'restoreTabs', 'railOrder', 'libLayout', 'libSecs', 'itemIcon', 'libResume', 'libCover', 'libPick', 'libDetail', 'libTabs', 'libView', 'per', 'tlView', 'tlLens', 'tlBig', 'tlArcs', 'tlPlanned'],
       write: ['pstyle', 'font', 'size', 'lh', 'width', 'lined', 'margin', 'chpos', 'mode', 'paperFace', 'quotes', 'smart', 'ellipsis', 'spellVi', 'spellEn', 'wikiNames', 'unit', 'goal'],
       keys: [], data: ['preset', 'lvIdea', 'lvWiki', 'lvRel', 'lvTl', 'lvTime', 'lvProp', 'lvMoc', 'lvJourney', 'lvPub', 'lvLang', 'rule', 'docLang', 'bkWhen', 'bkKeep', 'idxAuto', 'actLog', 'actMgc', 'actBlt', 'actSolo'], help: ['updates', 'telemetry'],
     };
@@ -4121,7 +4690,8 @@ class Component extends DCLogic {
 
     const backLabel = 'Trở lại ' + this.pageName(st.from === 'settings' ? 'write' : st.from);
     return {
-      navPos: v.navPos, navSize: v.navSize, stPos: v.stPos, stAttr, motion: v.motion, rootVars, nav, panD, panM, panU,
+      navPos: v.navPos, navSize: v.navSize, stPos: v.stPos, stAttr, motion: v.motion, sbMode: v.scroll || 'thin', rootVars, nav, panD, panM, panU,
+      ...srVals,
       isSlot: st.page === 'search', slotKick: sl.kick, slotTitle: sl.title, slotLead: sl.lead, slotBoxTitle: sl.box, slotSrc: sl.src, slotItems: sl.items.map(t => ({ t })), slotActs,
       isWrite: st.page === 'write', hasDoc: st.hasDoc, noDoc: !st.hasDoc,
       hasBrowse, backToList,

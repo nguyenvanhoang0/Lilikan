@@ -10,7 +10,16 @@
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
-<style>body{margin:0} code{font-size:12.5px;background:#E6E2D0;padding:1px 5px;border-radius:4px}</style>
+<style>body{margin:0} code{font-size:12.5px;background:#E6E2D0;padding:1px 5px;border-radius:4px}
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+</style>
 </helmet>
 <div style="font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;background:#F4EFE3;color:#2C332A;min-height:3000px">
 <div style="max-width:1320px;margin:0 auto;padding:60px 60px 96px;display:flex;flex-direction:column;gap:48px">
