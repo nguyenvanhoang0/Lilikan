@@ -1,7 +1,6 @@
 //! Bộ dọn Wiki tham gia giao dịch xóa vĩnh viễn của N1.
 
 use rusqlite::{Transaction, params};
-use serde_json::json;
 use uuid::Uuid;
 
 use super::super::PROFILE_KIND;
@@ -13,7 +12,7 @@ use crate::{
             object_registry::Object,
             storage::{DbFile, Vault},
         },
-        n2_library::review::{ReviewItem, enqueue_review},
+        n2_library::review::{WikiRefReview, enqueue_wiki_ref_review},
     },
 };
 
@@ -111,18 +110,24 @@ fn enqueue_ref_reviews(tx: &Transaction<'_>, profile: Uuid, now: UtcMs) -> Resul
             Uuid::from_bytes(row.get(2)?),
         ))
     })?;
+    let mut targets = tx.prepare(
+        "SELECT target_id FROM wiki_attribute_refs WHERE attribute_id = ?1 AND target_kind = ?2",
+    )?;
     for row in rows {
         let (attribute_id, owner, scope_id) = row?;
-        enqueue_review(
+        let referenced_profiles = targets
+            .query_map(params![attribute_id.as_bytes(), PROFILE_KIND], |row| {
+                row.get(0).map(Uuid::from_bytes)
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        enqueue_wiki_ref_review(
             tx,
-            &ReviewItem {
+            &WikiRefReview {
                 scope_id,
-                source_part: "m02_wiki",
-                item_kind: "wiki_ref_purged",
-                dedupe_key: &format!("ref:{attribute_id}"),
-                target_id: owner,
-                target_kind: PROFILE_KIND,
-                payload: &json!({"attribute_id": attribute_id, "purged_profile_id": profile}),
+                owner_id: owner,
+                attribute_id,
+                purged_profile_id: profile,
+                referenced_profiles: &referenced_profiles,
             },
             now,
         )?;
