@@ -5,7 +5,7 @@
 - **Bản sửa của** bản đầu cùng ngày 08:50 (rút gọn 14/12 09:00: bỏ Tìm toàn kho sang [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md), gom lỗi vào một bảng, bỏ bớt thủ tục).
 
 - **Làn** TL · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** —; **Mở khóa** việc viết và giao P-B26 (màn sao lưu, nhập, xuất, còn là dự kiến), nút «Chỉ chỗ mới…» ở màn 4c của [P-B22](P-B22-man-chua-mo-kho-theo-a19.md), sau đó P-B28
+- **Cần có trước** —; **Mở khóa** việc giao [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) (màn sao lưu, phục hồi, 4c, thẻ việc nền; đã viết 15/12, trạng thái cho; màn nhập và xuất chưa có phiếu), nút «Chỉ chỗ mới…» ở màn 4c của [P-B22](P-B22-man-chua-mo-kho-theo-a19.md), sau đó P-B28
 
 ## Mục lục đọc
 
