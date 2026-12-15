@@ -1,19 +1,31 @@
-<!-- Trang catalog UI (phiếu P-B02): tự gom ví dụ, đổi chủ đề và kiểu trình bày ngay trên trang. -->
+<!-- Trang catalog UI: tự gom ví dụ, đổi chủ đề, kiểu trình bày và thanh cuộn ngay trên trang. -->
 <script lang="ts">
-  import { t } from "../../i18n/translate";
+  import { lookup, t } from "../../i18n/translate";
+  import { SETTING_KEY } from "../../types/gen/codes";
   import {
     applyAppearance,
+    applyScrollbar,
     DEFAULT_LAYOUT_STYLE,
+    DEFAULT_SCROLLBAR,
     DEFAULT_THEME,
     LAYOUT_STYLES,
+    SCROLLBARS,
     THEMES,
     type LayoutStyle,
     type Theme,
   } from "../token/appearance";
   import { CATALOG_ENTRIES } from "./catalog-entries";
+  import labels from "./catalog-labels.json";
+
+  const sampleCells = Array.from({ length: 64 }, (_, index) => index + 1);
 
   let theme = $state<Theme>(DEFAULT_THEME);
   let layoutStyle = $state<LayoutStyle>(DEFAULT_LAYOUT_STYLE);
+
+  function themeLabel(value: Theme): string {
+    const key = `ui.theme.${value}`;
+    return Object.hasOwn(labels, key) ? lookup(labels, key) : t(key);
+  }
 
   $effect(() => {
     applyAppearance(theme, layoutStyle);
@@ -23,17 +35,14 @@
 <div class="catalog">
   <header class="toolbar">
     <h1>{t("catalog.page.title")}</h1>
-    <fieldset>
-      <legend>{t("catalog.toolbar.theme")}</legend>
-      <div class="options">
+    <div class="theme-choice">
+      <label for="catalog-theme">{t("catalog.toolbar.theme")}</label>
+      <select id="catalog-theme" bind:value={theme}>
         {#each THEMES as value (value)}
-          <label>
-            <input type="radio" name="theme" {value} bind:group={theme} />
-            <span>{t(`ui.theme.${value}`)}</span>
-          </label>
+          <option {value}>{themeLabel(value)}</option>
         {/each}
-      </div>
-    </fieldset>
+      </select>
+    </div>
     <fieldset>
       <legend>{t("catalog.toolbar.layout_style")}</legend>
       <div class="options">
@@ -50,12 +59,44 @@
         {/each}
       </div>
     </fieldset>
+    <fieldset>
+      <legend id="catalog-scrollbar-label">
+        {lookup(labels, "catalog.toolbar.scrollbar")}
+      </legend>
+      <div class="options">
+        {#each SCROLLBARS as value (value)}
+          <label>
+            <input
+              type="radio"
+              name={SETTING_KEY.local["ui.scrollbar"]}
+              {value}
+              checked={value === DEFAULT_SCROLLBAR}
+              onchange={() => applyScrollbar(value)}
+            />
+            <span>{lookup(labels, `catalog.scrollbar.${value}`)}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
   </header>
 
   <main>
     <p class="count">
       {t("catalog.page.entry_count", { count: CATALOG_ENTRIES.length })}
     </p>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (Vùng cuộn cần nhận tiêu điểm để dùng phím.) -->
+    <div
+      class="scrollbar-sample"
+      role="region"
+      aria-labelledby="catalog-scrollbar-label"
+      tabindex="0"
+    >
+      <div class="scrollbar-sample-grid" aria-hidden="true">
+        {#each sampleCells as cell (cell)}
+          <span>{cell}</span>
+        {/each}
+      </div>
+    </div>
     {#each CATALOG_ENTRIES as entry (`${entry.area}/${entry.name}`)}
       <section
         class="entry"
@@ -111,16 +152,19 @@
     font-weight: var(--font-weight-strong);
   }
 
-  fieldset {
+  fieldset,
+  .theme-choice {
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    min-inline-size: 0;
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  legend {
+  legend,
+  .theme-choice label {
     float: left;
     margin-right: var(--space-2);
     color: var(--color-text-muted);
@@ -128,8 +172,20 @@
     line-height: var(--line-height-label);
   }
 
+  select {
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+  }
+
   .options {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
     padding: var(--space-1);
     border: var(--border-width) solid var(--color-line);
@@ -166,7 +222,8 @@
     font-weight: var(--font-weight-strong);
   }
 
-  input:focus-visible + span {
+  input:focus-visible + span,
+  select:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
   }
@@ -185,6 +242,36 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  .scrollbar-sample {
+    box-sizing: border-box;
+    max-inline-size: calc(8 * var(--space-8));
+    max-block-size: calc(3 * var(--space-8));
+    overflow: auto;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text-muted);
+  }
+
+  .scrollbar-sample:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .scrollbar-sample-grid {
+    display: grid;
+    grid-template-columns: repeat(8, calc(2 * var(--space-7)));
+    grid-auto-rows: var(--space-7);
+    inline-size: max-content;
+  }
+
+  .scrollbar-sample-grid span {
+    display: grid;
+    place-items: center;
+    border-inline-end: var(--border-width) solid var(--color-line);
+    border-block-end: var(--border-width) solid var(--color-line);
   }
 
   .entry {

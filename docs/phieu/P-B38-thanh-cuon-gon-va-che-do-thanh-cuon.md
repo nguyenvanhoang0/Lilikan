@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/token/` (kiểu thanh cuộn, chế độ trên gốc), `app/src/lib/ui/catalog/`, `app/tests/`, [README thiết kế](../thiet-ke/README.md) mục 15/12 (nguồn thiết kế), `docs/phat-trien/sqlite/danh_muc_ma.toml` (mã `ui.scrollbar`, TL đã thêm).
 - **Bản sửa của** Không có. Sửa phần mã giao diện đã gộp ở [P-B02](P-B02-bo-ui-chung.md) cho khớp canvas 15/12; điều khiển trong Cài đặt › Giao diện thuộc phiếu riêng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — (P-B02 đã gộp); **Mở khóa** phiếu trang Cài đặt › Giao diện (chưa viết), dùng lại hàm đặt chế độ
 
 ## Mục lục đọc
@@ -16,7 +16,7 @@
 | 1 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1327–1341 | 1327–1341 | 68 |
 | 2 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3746–3747 | 3746–3747 | 60 |
 | 3 | `docs/thiet-ke/README.md` | 15/12 · Đồng bộ toàn bộ canvas (B4, B5, N12, thanh cuộn) | 20–32 | 355 |
-| 4 | `app/src/lib/ui/token/appearance.ts` | toàn tệp | 1–23 | 138 |
+| 4 | `app/src/lib/ui/token/appearance.ts` | toàn tệp | 1–33 | 152 |
 
 Ngoài bảng: `app/src/lib/ui/token/tokens.css` (tên token màu chữ và màu nhấn của năm chủ đề, để ánh xạ `--ink`, `--accent` của canvas); `app/src/lib/ui/catalog/CatalogPage.svelte` (cách thanh công cụ đổi chủ đề); `docs/phat-trien/sqlite/danh_muc_ma.toml` dòng `ui.scrollbar`.
 
@@ -52,17 +52,17 @@ Không migration, không bảng mới. Chưa đọc hay ghi thiết lập: nối
 
 ## Tiến độ
 
-- [ ] Kiểu thanh cuộn gọn và dự phòng
-- [ ] Ba chế độ, hàm đặt chế độ, Tương phản Windows
-- [ ] Catalog, ca Playwright, Bàn giao
+- [x] Kiểu thanh cuộn gọn và dự phòng
+- [x] Ba chế độ, hàm đặt chế độ, Tương phản Windows
+- [x] Catalog, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: `thin` → vùng cuộn mẫu có thanh rộng đúng 8 px (đo `offsetWidth − clientWidth` trừ viền), không nút mũi tên; mặc định khi chưa đặt là `thin`.
-- [ ] Ca: `hover` → thanh vẫn chiếm 8 px, ngón cuộn trong suốt khi con trỏ ở ngoài, hiện khi rê hoặc khi tiêu điểm trong vùng.
-- [ ] Ca: `hide` → bề rộng thanh 0 và bánh xe vẫn cuộn; bật `forced-colors` thì lại 8 px.
-- [ ] Ca: giá trị lạ → `thin`; đổi chế độ không tải lại trang.
-- [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (màu ngón cuộn đọc được, rê và kéo đúng); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
+- [x] Ca: `thin` → vùng cuộn mẫu có thanh rộng đúng 8 px (đo `offsetWidth − clientWidth` trừ viền), không nút mũi tên; mặc định khi chưa đặt là `thin`.
+- [x] Ca: `hover` → thanh vẫn chiếm 8 px, ngón cuộn trong suốt khi con trỏ ở ngoài, hiện khi rê hoặc khi tiêu điểm trong vùng.
+- [x] Ca: `hide` → bề rộng thanh 0 và bánh xe vẫn cuộn; bật `forced-colors` thì lại 8 px.
+- [x] Ca: giá trị lạ → `thin`; đổi chế độ không tải lại trang.
+- [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (màu ngón cuộn đọc được, rê và kéo đúng); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -71,9 +71,21 @@ Không migration, không bảng mới. Chưa đọc hay ghi thiết lập: nối
 
 ## Bàn giao
 
-- Đã đọc: 4/4 (ghi phần đọc thêm và lý do)
-- Phiên bản canvas đã dựng theo: (ghi phiên bản trong README thiết kế)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc 12/12 mục bước + 4/4 mục phiếu, thêm 1/1 mục TypeScript. Đọc thêm A0 dòng 2063, 3744 lấy màu và tên Ngà/Đồng cỏ. Tra token, catalog, `main.ts`, `codes.ts`, `translate.ts` tìm điểm nối. Tra sổ sở hữu, mẫu Bàn giao/PR, danh sách tự duyệt, bảng nợ hình và lệnh CI để bàn giao.
+- Phiên bản canvas đã dựng theo: A0 `1797323672-45cb`.
+- Đã xong: `applyScrollbar` áp ba chế độ cho viewport và vùng cuộn lồng nhau. Catalog thử hai trục với năm chủ đề. Ảnh ba chế độ và Tương phản hẹp có trên PR [#267](https://github.com/nguyenvanhoang0/Lilikan/pull/267).
+- Kiểm: Playwright 8/8 đỏ (`9ede511`, khe 15 px) rồi 8/8 xanh. Kiểm nhanh, Python, pnpm check/lint/format/build, `cargo fmt` và clippy/test `lilikan-core` đạt. Clippy/test toàn workspace gặp thiếu `glib-2.0` trên Cloud. Xem CI trên PR.
+- Tự kiểm §4: đã đọc quyết định phiếu và PR TL #258. Ca đỏ chạm đúng hành vi. Sửa ở lớp thanh cuộn chung. Các hành vi trong phạm vi có mã và ca nghiệm thu.
+- Còn mở: đối chiếu hình với canvas và WebView2 Windows. Phiếu Cài đặt › Giao diện nối thiết lập.
+- Tiêu hao: 1 phiên. Cloud thiếu số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+
+| Khối | Cha | Kích thước, token hoặc trạng thái |
+|---|---|---|
+| Rãnh, góc | Vùng cuộn, hai trục | 8 px, trong suốt |
+| Ngón, nút | Rãnh | Bo 8 px, viền 2 px, `--color-text` 26/44%, `--color-accent` 70%, nút 0 px |
+| Bộ chọn | Thanh công cụ Catalog | Gọn → Hiện khi rê → Ẩn, theo token điều khiển |
+| Mẫu | Nội dung Catalog | Một vùng nhận tiêu điểm và tràn hai chiều, nền giấy |
+
+**Chỗ lệch bản sao.** `data-sb` đặt trên `:root` để bao cả viewport. Tương phản dùng `CanvasText` cho ngón ở cả ba chế độ. Bộ chọn Thanh cuộn ở Catalog theo phiếu. Chủ đề dùng dropdown vì có năm lựa chọn.
+
+**Câu hỏi cho chủ dự án.** Khi làm trang Giao diện, lựa chọn Sáng riêng trong A0 có cần mã danh mục? Catalog dùng `sys` để thử Sáng khi hệ thống ở chế độ Sáng.

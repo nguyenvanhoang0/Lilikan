@@ -104,7 +104,7 @@ test("applies theme and layout style changes without reloading", async ({
       .evaluate((element) => getComputedStyle(element).backgroundColor);
   const before = await background();
 
-  await page.getByRole("radio", { name: "Tối" }).check();
+  await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("dark");
   await page.getByRole("radio", { name: "Phẳng" }).check();
 
   await expect(root).toHaveAttribute("data-chu-de", "dark");

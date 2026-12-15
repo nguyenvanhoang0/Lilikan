@@ -72,6 +72,24 @@ async function idleThumbColor(region) {
   });
 }
 
+// CSSOM trả trạng thái rê của vùng cuộn cho pseudo-element. Đọc điểm ảnh để thấy màu ngón được vẽ.
+async function thumbPixel(region) {
+  const screenshot = await region.screenshot();
+  return region.evaluate(async (element, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (byte) => byte.charCodeAt(0));
+    const image = await createImageBitmap(
+      new Blob([bytes], { type: "image/png" }),
+    );
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    image.close();
+    const border = parseFloat(getComputedStyle(element).borderRightWidth);
+    const x = canvas.width - border - 4;
+    return Array.from(context.getImageData(x, 20, 1, 1).data);
+  }, screenshot.toString("base64"));
+}
+
 test("defaults to an eight-pixel gutter on both axes", async ({ page }) => {
   await expect(root(page)).not.toHaveAttribute("data-sb", /.+/);
   expect(await gutter(probe(page))).toEqual([8, 8]);
@@ -104,17 +122,19 @@ test("keeps both gutters and reveals the hover thumb by pointer or focus", async
   const region = probe(page);
   const color = () => pseudo(region, "thumb", "background-color");
   await page.mouse.move(5, 220);
+  const visible = await thumbPixel(region);
   await useMode(page, "hover");
-  const visible = await idleThumbColor(region);
   expect(await gutter(region)).toEqual([8, 8]);
   expect(await color()).toBe("rgba(0, 0, 0, 0)");
+  const hidden = await thumbPixel(region);
+  expect(hidden).not.toEqual(visible);
 
   await region.hover();
-  await expect.poll(color).toBe(visible);
+  await expect.poll(() => thumbPixel(region)).toEqual(visible);
   await page.mouse.move(5, 220);
-  await expect.poll(color).toBe("rgba(0, 0, 0, 0)");
+  await expect.poll(() => thumbPixel(region)).toEqual(hidden);
   await region.getByRole("button").focus();
-  await expect.poll(color).toBe(visible);
+  await expect.poll(() => thumbPixel(region)).toEqual(visible);
 });
 
 test("hides both gutters while wheel and keyboard scrolling still work", async ({
@@ -214,15 +234,15 @@ test("shows a scrollable catalog sample in all five themes without widening a na
   await page.emulateMedia({ colorScheme: "light" });
   const sample = page.getByRole("region", { name: "Thanh cuộn" });
   const modes = page.getByRole("group", { name: "Thanh cuộn" });
-  const themes = page.getByRole("group", { name: "Chủ đề" });
+  const themes = page.getByRole("combobox", { name: "Chủ đề" });
   await expect(
     modes.getByRole("radio", { name: "Gọn", exact: true }),
   ).toBeChecked();
-  await expect(themes.getByRole("radio")).toHaveCount(5);
+  await expect(themes.locator("option")).toHaveCount(5);
   const names = ["Theo hệ thống", "Ngà", "Đồng cỏ", "Giấy ấm", "Tối"];
   const colors = new Set();
   for (const name of names) {
-    await themes.getByRole("radio", { name, exact: true }).check();
+    await themes.selectOption({ label: name });
     expect(await gutter(sample)).toEqual([8, 8]);
     colors.add(await pseudo(sample, "thumb", "background-color"));
   }
