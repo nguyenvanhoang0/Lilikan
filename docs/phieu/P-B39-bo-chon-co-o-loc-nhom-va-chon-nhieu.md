@@ -57,8 +57,8 @@ Không migration, không bảng mới. Danh sách và số đếm do nơi dùng 
 
 ## Tiến độ
 
-- [ ] `Picker`: nút, menu, nhóm, lọc, xếp thứ tự
-- [ ] Chọn một và chọn nhiều, chân menu, bàn phím, ARIA
+- [x] `Picker`: nút, menu, nhóm, lọc, xếp thứ tự
+- [x] Chọn một và chọn nhiều, chân menu, bàn phím, ARIA
 - [ ] Quy tắc chọn mẫu, catalog, ca Playwright, Bàn giao
 
 ## Nghiệm thu
