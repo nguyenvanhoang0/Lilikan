@@ -135,8 +135,8 @@ impl TrackedChild {
                 data.join(format!("{role}-ready")),
             ),
         };
-        let job_marks = (role == "job")
-            .then(|| (data.join("job-started"), data.join("job-compiled")));
+        let job_marks =
+            (role == "job").then(|| (data.join("job-started"), data.join("job-compiled")));
         let job = job_marks.as_ref().map(|_| JobProgress::default());
         Self {
             child,
@@ -192,9 +192,8 @@ impl TrackedChild {
         if let Some((started_mark, compiled_mark)) = &self.job_marks
             && let Some(job) = &mut self.reading.job
         {
-            let relative = |path: &Path| {
-                clock::read(path).map(|at| at.saturating_sub(self.started))
-            };
+            let relative =
+                |path: &Path| clock::read(path).map(|at| at.saturating_sub(self.started));
             job.started = job.started.or_else(|| relative(started_mark));
             job.compiled = job.compiled.or_else(|| relative(compiled_mark));
         }
