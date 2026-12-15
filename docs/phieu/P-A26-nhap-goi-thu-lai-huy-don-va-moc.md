@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (cần có trước thêm P-A25, P-A26), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (ca nghiệm thu mốc nay ở phiếu này), `docs/phieu/README.md`
 - **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) trước khi tách (cỡ L, 20 ca).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` đọc ở ca 5), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-B24
 
 > Tách từ P-A18 (cỡ L, 20 ca, 10 bất biến) ngày 14/12, vì [phieu-viec.md](../quy-trinh/phieu-viec.md) yêu cầu tách phiếu cỡ L trước khi giao. Ba phiếu nối nhau trong cùng mô-đun `n1_vault/import/`: P-A18 kiểm và xem trước (chưa ghi), P-A25 vùng tạm, hòa giải và ghi dữ liệu có biên nhận, P-A26 thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace. Số bất biến và ca trong từng phiếu đánh lại từ 1; chỗ nào ghi «ca gốc» là số của phiếu P-A18 trước khi tách. Phiếu này làm bước 4–5.
@@ -67,16 +67,17 @@ Không migration. Đọc `import_receipts`, ghi `op_jobs`, `op_item_results` qua
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 5 ca, chỗ nghi ngờ
-- [ ] Thử lại theo biên nhận và dọn sau kiểm (ca 1, 2)
-- [ ] Hủy giữa lúc nhập (ca 3)
-- [ ] Lỗi hệ tệp (ca 4) và nghiệm thu mốc (ca 5)
-- [ ] Ghi Bàn giao
+- [x] Thử lại theo biên nhận và dọn sau kiểm (ca 1, 2)
+- [x] Hủy giữa lúc nhập (ca 3)
+- [x] Lỗi hệ tệp (ca 4) và nghiệm thu mốc (ca 5)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 5 ca có bộ thử, đỏ trước khi sửa (ca 5 đếm giao dịch thật)
-- [ ] Nhập hai lần cùng gói: mốc `workspace_commit_seq` không đổi ở lần hai
+- [x] 5 ca có bộ thử, đỏ trước khi sửa (ca 5 đếm giao dịch thật)
+- [x] Nhập hai lần cùng gói: mốc `workspace_commit_seq` không đổi ở lần hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Bộ kiểm cục bộ đã đạt. Kết quả CI theo PR #266.
 
 ## Không làm
 
@@ -84,12 +85,12 @@ Kiểm gói và xem trước (P-A18); vùng tạm, hòa giải trùng và ghi d�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của P-A26 vì lệnh `--print` in các đoạn dẫn chiếu, bước 4–5 của 17 §7.4 để chốt cách thử lại và báo chỉ mục, Điểm nối và Bàn giao P-A25 cùng quyết định TL vòng 2 để kiểm hợp đồng biên nhận. Tra danh mục mã, tham số, lỗi và lệnh, phạm vi trong `SO_HUU.toml`, khung Bàn giao và mẫu PR.
-- **Đã xong** Nhận phiếu ở commit `fdf2648`. Kế hoạch 5 ca ở bình luận PR nháp. Đọc các đoạn gọi trong `import/apply.rs`, `import/staging.rs`, `import/apply/receipts.rs` và `jobs.rs` để xác định đường từ chối thử lại, điểm ngắt lô, cờ hủy và thao tác tệp cho ca đỏ.
-- **Kiểm** Cổng `bat-dau` đạt trên `main` `05f26e3`. Bộ kiểm tài liệu phiếu và `git diff --check` đạt. Ca đỏ và bộ kiểm mã thuộc phiên triển khai.
-- **Còn mở** Chờ xác nhận kế hoạch để triển khai ca 1–5. P-B24 nối lệnh sau P-A26.
-- **Tiêu hao** 1 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bắt đầu + 6/6 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đã đọc ba điều kiện duyệt kế hoạch trên PR #266. Tra 17 §7.4 bước 4–5, Điểm nối và Bàn giao P-A25, DDL N1 và các đoạn gọi nhập, hàng việc, mốc Workspace, bộ ngắt thử và ánh xạ lỗi tệp để xác định biên commit và căn cứ thử lại. Đọc danh mục, khung Bàn giao, mẫu PR và danh sách tự duyệt L3.
+- **Đã xong** `eb8894c` gắn job với ID kho đích, SHA-256 kê khai và mọi quyết định trước lô đầu. Thiếu hoặc lệch căn cứ trả `conflict.state`. Thử lại bỏ qua khóa mục đã commit và giữ ID bản sao. Hủy ở biên lô qua cờ Core. Sau khi kiểm lại mốc, khóa ngoại và biên nhận, dọn vùng tạm của job, giữ gói nguồn và biên nhận bền. Giữ tín hiệu bắt kịp chỉ mục và sự kiện hoàn tất cho bộ chiếu.
+- **Kiểm** Sáu phép thử phủ ca 1–5 đỏ trên `05f26e3` và xanh sau sửa. Chứng minh 2 mục đã commit và 3 mục tiếp theo, đúng tham chiếu qua mở lại. Mốc 41 → 43 theo 2 giao dịch nghiệp vụ, cả hai kiểu gửi lại giữ 43. Fmt, Clippy, 832 ca Rust, bộ kiểm SQLite và hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI trên PR.
+- **Còn mở** P-B24 nối lệnh và cờ hủy Core.
+- **Tiêu hao** 2 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- Nếu job dở thiếu bằng chứng bền về dấu gói hoặc quyết định, đề xuất trả `conflict.state`. Sau khi kho đích qua đối soát, đề xuất chỉ xóa vùng tạm do Lilikan tạo và giữ gói nguồn tác giả chọn.
+Không có.
