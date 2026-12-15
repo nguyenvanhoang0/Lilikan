@@ -178,7 +178,7 @@ mod tests {
                         let before = time.get();
                         let after = before + delay;
                         time.set(after);
-                        let write = |name, at| {
+                        let write = |name: &str, at: Duration| {
                             fs::write(data.join(name), (start + at).as_nanos().to_string())
                                 .unwrap();
                         };
