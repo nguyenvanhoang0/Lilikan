@@ -7,7 +7,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A18`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 568–613 | 667 |
 | 3 | `docs/phieu/P-A15-chup-bo-tep-va-hop-dong-bo-tep.md` | Bất biến | 26–39 | 563 |
 | 4 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
-| 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.373 |
+| 5 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.446 |
 
 Ngoài bảng: Bàn giao của P-A15 và P-A17 sau khi gộp (chữ ký hàm lõi, không mở lại mã, theo [phien-code.md](../quy-trinh/phien-code.md) §3); `docs/phat-trien/sqlite/danh_muc_ma.toml` `[n1.package]` (`import_decision`, `import_source`).
 
@@ -42,6 +42,13 @@ Bước 1 của nhập một gói định dạng phiên bản 2 vào **kho đã 
 | 5 | 13 | Gói có đường dẫn thoát vùng tạm | không ngắt | Từ chối ở bước 1 |
 | 6 | 14 | Gói thư mục vượt trần byte hoặc trần số tệp (từng trần riêng) | không ngắt | Dừng ở bước 1, chưa tạo vùng tạm; tỷ lệ nén thuộc ca ZIP của P-A28 |
 | 7 | 15 | Nội dung gói mang TCVN3 hoặc VNI-Windows | không ngắt | `io.legacy_encoding`; không ghi. Đối chứng: UTF-8 hỏng thường → `io.unreadable` |
+| 8 | — | Hai từ có dấu hiệu nằm ở hai dòng của cùng một lô: TCVN3 (`Ti D5 ng` ở tên Chương 1, `Vi D6 t` ở tên Chương 2) và, ca riêng, VNI (`Tie E1 ng`, `Vie E4 t`) | không ngắt | `io.legacy_encoding` cho từng bảng mã; không ghi. Đỏ trên `58d5f6d` (B1 vòng 1 #233) |
+| 9 | — | Lô chỉ có một từ có dấu hiệu (`Ti D5 ng`, các dòng khác là ASCII) | không ngắt | `io.unreadable`; không ghi. Ca hồi quy |
+| 10 | — | Hai lô, mỗi lô một từ (`Ti D5 ng` ở `records/core/`, `Vi D6 t` ở `records/documents/`) | không ngắt | `io.unreadable`; không cộng giữa các lô. Ca hồi quy |
+| 11 | — | Một lô có một từ chỉ khớp TCVN3 (`Ti D5 ng`) và một từ chỉ khớp mẫu VNI (`ca E0 n`) | không ngắt | `io.unreadable` (văn bản trộn hai bảng mã ngoài miền, ca chốt hành vi). Ca hồi quy |
+| 12 | — | Lô đủ hai từ TCVN3 (`Ti D5 ng Vi D6 t`) nhưng SHA-256 kê khai sai | không ngắt | `io.unreadable`; kết luận sau khi so hash trên cùng các byte. Ca hồi quy |
+
+Ca 8–12 thêm 15/12 (TL, sau duyệt vòng 1 #233) để ghi các ca kề của quy tắc ở Miền hỗ trợ điểm 7. Byte viết theo hệ 16, chữ ASCII ghép liền (`Ti D5 ng` = `54 69 d5 6e 67`). Ca «hồi quy» xanh trên `58d5f6d` nhưng vẫn cần bộ thử ([phien-code.md](../quy-trinh/phien-code.md) §3). Dòng Nghiệm thu «7 ca có bộ thử» đọc là 12 ca; người làm ghi số mới ở Bàn giao của #233, không sửa dòng đó trong PR này để tránh xung đột.
 
 ## Phạm vi sửa
 

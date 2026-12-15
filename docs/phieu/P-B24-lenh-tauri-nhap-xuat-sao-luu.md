@@ -40,6 +40,10 @@ Nối hàm lõi vào lệnh Tauri: `vault_backup_now`, `vault_backup_list`, `vau
 
 Không đổi tên lệnh hay mã lỗi. Nếu cần trường mới trong `Req`/`Res`: ghi **Cần chốt** và dừng ở kế hoạch.
 
+## Điểm nối
+
+- `P-A18` (PR #233, chưa gộp; TL điền đủ mục này khi các phiếu cần có trước đã gộp) → `vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>` ở `n1_vault/import/mod.rs`. **Cảnh báo về `ImportMatch.can_reuse` (15/12, TL):** với đối tượng không phải revision, `can_reuse = false` kèm `conflict = None` nghĩa là «chưa so» (P-A25 so ở vùng tạm), không phải «không dùng lại được»; chỉ revision có `conflict.state` (`detail.kind = "identity"`) mới là «khác». Adapter chuyển nguyên hai trường, không suy ra cờ hay chữ «không dùng lại». Ví dụ: xem trước gói của chính kho, Chương `c1` không đổi → `Res` mang `can_reuse: false`, `conflict: null`, và màn nhập không được hiện mục này là «không dùng lại». Cần trường riêng cho «chưa so» trong `Res` thì ghi **Cần chốt** theo mục Hợp đồng.
+
 ## Dữ liệu
 
 Không migration. Không SQL ở adapter.
