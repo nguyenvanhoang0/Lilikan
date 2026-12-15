@@ -1,6 +1,6 @@
 # P-M12 · Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) (bảng `wiki_attribute_refs`); **Mở khóa** phiếu M7 dùng đích `ref`, phiếu chiếu tìm kiếm Wiki
 
 ## Mục lục đọc
@@ -77,13 +77,13 @@ Không migration. Ghi `wiki_merges`, `wiki_redirects`, `wiki_attribute_refs` (ch
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: bất biến nói lại kèm ví dụ số, ca đỏ cho từng ô; phiên đầu chỉ nộp kế hoạch)
-- [ ] Gộp và hoàn tác (ca 1 đến 4, 11, 12)
-- [ ] Xóa vĩnh viễn, việc cần xử lý (ca 5 đến 10, 13)
-- [ ] Ghi Bàn giao
+- [x] Gộp và hoàn tác (ca 1 đến 4, 11, 12)
+- [x] Xóa vĩnh viễn, việc cần xử lý (ca 5 đến 10, 13)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 13 ca có bộ thử, đỏ trước khi sửa
+- [x] 13 ca có bộ thử, đỏ trước khi sửa (ca 9 hồi quy, xanh trên mã cũ)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -92,13 +92,13 @@ Giao diện gộp và hộp xác nhận; phần M7; chiếu tìm kiếm khi gộ
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm khung Bàn giao của `phieu-viec.md` và mẫu PR để bàn giao. Tra các mục liên quan trong `SO_HUU.toml`, sổ chủ và DDL của `objects`, `review_queue`, `wiki_profiles`, `wiki_attribute_refs`, `wiki_merges`, `wiki_redirects`, danh mục mã/tham số/lệnh/lỗi và `wiki.v1` để kiểm chủ ghi, khóa ngoại và hợp đồng. Đối chiếu chữ ký, ca thử M2/N1, điểm ngắt P-A14 và các PR #170, #222 để xác định hiện trạng và ca hồi quy.
-- **Đã xong** Nhận phiếu ở `a669874`. Kế hoạch bất biến và 13 ca ở bình luận PR nháp.
-- **Kiểm** Cổng `bat-dau` đạt. `git diff --check` và `python3 tools/check_phieu_doc.py` đạt. Các ca đỏ và bộ kiểm đầy đủ dành cho phiên viết mã.
-- **Còn mở** Chờ «Xác nhận kế hoạch». Sau xác nhận mới chạy ca đỏ, viết mã và chạy bộ kiểm đầy đủ.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo trong phiên này. Số phiên 1.
+- **Đã đọc** 12/12 mục bước bắt đầu + 5/5 mục phiếu + 1/1 mục Rust. Phiên tiếp tục đọc 5/5 mục bước và xác nhận kèm điều kiện trên PR #253. Đọc thêm mục tự duyệt L3, hướng dẫn A02-1, DDL và sổ chủ liên quan, chữ ký giao dịch/sự kiện N1, `wiki.v1` và phần đọc/kiểm `ref` ở `m02_wiki/value.rs` để đối chiếu chủ ghi, điểm ngắt và cách đọc stub.
+- **Đã xong** Commit `d67cb6c`. Gộp, phân giải ID cũ, hoàn tác theo đúng vị trí lưu ở `moved_links`, đếm giá trị và dọn hồ sơ. Bộ dọn N1 giữ ID đích, bỏ nội dung M2, phát cờ stub khi đọc và gọi ca dùng N2 ghi một việc cho mỗi giá trị. Chủ dự án đã cho phép bổ sung điểm nối N2 trong cùng giao dịch.
+- **Kiểm** Commit đỏ `351953e`. Ca 1/11 còn hai đích X; ca 2 không trả hai vị trí về X; ca 3/7 hụt điểm ngắt; ca 4 phân giải ra X; ca 5 còn nội dung; ca 6/13 thiếu việc; ca 8 thiếu cờ; ca 10 đếm 0; ca 12 thiếu hai mã lỗi. Ca 9 hồi quy, xanh trên mã cũ. 16 bộ thử cho 13 ca đạt, gồm nhật ký thật, mở lại sau ngắt, gửi lại cùng `op_id` trong một lần chạy và chặn sửa stub. Rust toàn workspace, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt.
+- **Còn mở** Ca dùng M7 và phần giao diện thuộc phiếu sau. Kết quả CI theo PR.
+- **Tiêu hao** Hai phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-- N2 sở hữu `review_queue`, nhưng chưa tìm thấy ca dùng ghi hàng đợi. Xin chỉ điểm nối N2 trong cùng giao dịch hoặc tách việc bổ sung điểm nối trước.
-- Nếu gộp X vào Y rồi dọn Y, khóa ngoại của chuyển hướng và nhật ký vẫn cần hàng `wiki_profiles` của Y. Đề nghị giữ hàng tối thiểu, dọn nội dung và chỉ trả ID/cờ stub khi đọc.
+- Hàng `wiki_profiles` tối thiểu còn giữ khóa ngoại cho chuyển hướng và nhật ký. M2 tháo liên kết thân bài; dữ liệu Doc do N3 sở hữu. Khi bổ sung vòng đời thân bài Wiki, N3 sẽ dọn Doc ở cùng lượt lưu trữ/xóa hay bằng ca dùng riêng?
+- Gộp giới hạn trong cùng phạm vi Truyện hoặc Dùng chung. Trường hợp gộp từ Truyện sang Dùng chung cần TL xác định quy tắc phạm vi truy cập nếu đưa vào miền.
