@@ -4,7 +4,7 @@ use std::{
     borrow::Cow,
     fs,
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Command, Stdio},
     sync::{Mutex, MutexGuard},
     thread,
     time::{Duration, Instant},
@@ -17,7 +17,15 @@ use tauri::{
 };
 use uuid::Uuid;
 
-use super::replacement_fixture;
+use super::{
+    clock,
+    job::await_enrollment,
+    process::{TestDirectory, mark_failure_reported, page_error, readings},
+    replacement_fixture,
+    wait::{LATE_OBSERVATION, LIMIT, Signal, TICK, wait},
+};
+
+pub(super) use super::process::Process;
 use crate::{
     desktop_builder, setup_desktop,
     window_recovery::{self, ActivationControl},
@@ -26,9 +34,7 @@ use crate::{
 const ENV_DATA: &str = "LILIKAN_TEST_B17_DATA";
 const ENV_MODE: &str = "LILIKAN_TEST_B17_MODE";
 const ENV_ROLE: &str = "LILIKAN_TEST_B17_ROLE";
-const TICK: Duration = Duration::from_millis(10);
-const LIMIT: Duration = Duration::from_secs(15);
-static DESKTOP: Mutex<()> = Mutex::new(());
+pub(super) static DESKTOP: Mutex<()> = Mutex::new(());
 
 struct FixtureAssets;
 
@@ -50,13 +56,17 @@ impl Assets<Wry> for FixtureAssets {
 #[test]
 #[ignore = "entry point for subprocess testing a second Lilikan launch"]
 fn b17_desktop_child() {
+    await_enrollment();
     let directory = PathBuf::from(std::env::var_os(ENV_DATA).unwrap());
     let mode = std::env::var(ENV_MODE).unwrap();
     let role = std::env::var(ENV_ROLE).unwrap();
+    if super::process_test::run_cleanup_child(&directory, &mode) {
+        return;
+    }
     if mode == "foreign-holder" {
         let holder = crate::tests::Harness::with_picker(&directory, Some(directory.join("vault")));
         assert_eq!(holder.open_vault()["status"], "opened");
-        fs::write(directory.join("foreign-locked"), []).unwrap();
+        clock::publish(&directory.join("foreign-locked"));
         // Tiến trình trợ giúp giữ kho nhưng không tạo ứng dụng Tauri thật.
         loop {
             thread::park();
@@ -103,7 +113,7 @@ fn b17_desktop_child() {
             let markers = flags.clone();
             app.listen("b17-test://checkpoint", move |event| {
                 let name: String = serde_json::from_str(event.payload()).unwrap();
-                fs::write(markers.join(format!("{role}-{name}")), []).unwrap();
+                clock::publish(&markers.join(format!("{role}-{name}")));
             });
             let startup = mode.starts_with("startup-");
             let replacement = replacement_fixture::is_case(&mode);
@@ -126,7 +136,12 @@ fn b17_desktop_child() {
                     ),
             )
             .with_forwarded(move |receipt| {
-                fs::write(forwarded.join(format!("forwarded-{receipt}")), []).unwrap();
+                let marker = if receipt == 1 && forwarded.join("withhold-forwarded-1").is_file() {
+                    "forwarded-1-withheld".to_owned()
+                } else {
+                    format!("forwarded-{receipt}")
+                };
+                fs::write(forwarded.join(marker), []).unwrap();
             });
             if startup || replacement || mode == "unresponsive" {
                 activation = activation.with_manual_clock();
@@ -259,7 +274,7 @@ fn b17_desktop_child() {
                                     prepare.close().unwrap();
                                 }
                             }
-                            fs::write(prepared.join("prepared"), []).unwrap();
+                            clock::publish(&prepared.join("prepared"));
                         })
                         .unwrap();
                     loop {
@@ -380,59 +395,78 @@ fn bounds(window: &WebviewWindow) -> String {
     )
 }
 
-pub(super) struct Process(pub(super) Child);
-
-impl Drop for Process {
-    fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
-    }
+pub(super) fn desktop_command(data: &Path, mode: &str, role: &str) -> Command {
+    let mut command = Command::new(std::env::current_exe().unwrap());
+    command
+        .args([
+            "--ignored",
+            "--exact",
+            "--nocapture",
+            "tests::reopen::fixture::b17_desktop_child",
+        ])
+        .env(ENV_DATA, data)
+        .env(ENV_MODE, mode)
+        .env(ENV_ROLE, role)
+        .stdin(Stdio::null());
+    command
 }
 
 pub(super) fn launch(data: &Path, mode: &str, role: &str) -> Process {
-    Process(
-        Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--ignored",
-                "--exact",
-                "tests::reopen::fixture::b17_desktop_child",
-            ])
-            .env(ENV_DATA, data)
-            .env(ENV_MODE, mode)
-            .env(ENV_ROLE, role)
-            .stdin(Stdio::null())
-            .spawn()
-            .unwrap(),
-    )
+    Process::spawn(&mut desktop_command(data, mode, role), data, mode, role)
 }
 
 pub(super) fn wait_for(message: &str, mut ready: impl FnMut() -> bool) {
-    let start = Instant::now();
-    while !ready() {
-        assert!(start.elapsed() < LIMIT, "{message}");
-        thread::sleep(TICK);
+    let start = clock::now();
+    if let Err(error) = wait(
+        start,
+        clock::now,
+        thread::sleep,
+        || {
+            let signal = ready().into();
+            page_error().map_or(signal, Signal::PageError)
+        },
+        readings,
+    ) {
+        mark_failure_reported();
+        panic!("{message}: {error}");
     }
 }
 
-pub(super) fn test_directory() -> (MutexGuard<'static, ()>, tempfile::TempDir) {
+pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
     let desktop = DESKTOP.lock().unwrap_or_else(|error| error.into_inner());
     let dir = tempfile::Builder::new()
         .prefix(&format!("b17-{}-", Uuid::new_v4()))
         .tempdir()
         .unwrap();
     fs::create_dir(dir.path().join("vault")).unwrap();
-    (desktop, dir)
+    (desktop, TestDirectory::new(dir))
 }
 
-pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, tempfile::TempDir, Process) {
+pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Process) {
     let (desktop, dir) = test_directory();
     let primary = launch(dir.path(), mode, "a");
-    wait_for("A completed setup", || {
-        if let Ok(error) = fs::read_to_string(dir.path().join("a-error")) {
-            panic!("test WebView error: {error}");
-        }
-        dir.path().join("prepared").is_file()
-    });
+    let marker = dir.path().join("prepared");
+    let start = primary.started();
+    let written = || clock::read(&marker).map(|mark| mark.saturating_sub(start));
+    if let Err(mut error) = wait(
+        start,
+        clock::now,
+        thread::sleep,
+        || {
+            let signal = written().map_or(Signal::Unwritten, Signal::Written);
+            page_error().map_or(signal, Signal::PageError)
+        },
+        readings,
+    ) {
+        error.observe_late(
+            || clock::now().saturating_sub(start),
+            thread::sleep,
+            written,
+            LATE_OBSERVATION,
+        );
+        mark_failure_reported();
+        panic!("A completed setup: {error}");
+    }
     (desktop, dir, primary)
 }
 
@@ -452,12 +486,12 @@ pub(super) fn diagnostics(data: &Path) -> (i64, Option<String>) {
     .unwrap()
 }
 
-pub(super) fn expect_secondary_exit(process: &mut Process, data: &Path, role: &str) {
+pub(super) fn expect_secondary_exit(process: &Process, data: &Path, role: &str) {
     wait_for("secondary exits before starting its own WebView", || {
-        assert!(!data.join(format!("{role}-ready")).is_file());
-        process.0.try_wait().unwrap().is_some()
+        process.try_wait().is_some()
     });
-    assert!(process.0.try_wait().unwrap().unwrap().success());
+    assert!(!data.join(format!("{role}-ready")).is_file());
+    assert!(process.try_wait().unwrap().success());
 }
 
 pub(super) fn expect_foreground_or_attention(data: &Path) -> String {

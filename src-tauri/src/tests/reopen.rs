@@ -4,13 +4,18 @@ use std::{
     fs,
     path::Path,
     process::{Command, Stdio},
-    thread,
     time::{Duration, Instant},
 };
 
+mod clock;
 mod fixture;
+mod job;
+mod measure;
+mod process;
+mod process_test;
 mod replacement;
 mod replacement_fixture;
+mod wait;
 
 use fixture::{
     Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,
@@ -24,13 +29,13 @@ fn b17_second_launch_does_not_start_a_recorder() {
     wait_for("A committed an open diagnostics run", || {
         diagnostics(data.path()) == (1, None)
     });
-    let mut b = launch(data.path(), "foreground", "b");
+    let b = launch(data.path(), "foreground", "b");
     wait_for(
         "B exits or its old recorder changes the diagnostics rows",
-        || b.0.try_wait().unwrap().is_some() || diagnostics(data.path()) != (1, None),
+        || b.try_wait().is_some() || diagnostics(data.path()) != (1, None),
     );
     assert_eq!(diagnostics(data.path()), (1, None));
-    expect_secondary_exit(&mut b, data.path(), "b");
+    expect_secondary_exit(&b, data.path(), "b");
     wait_for("A received the reopen request", || {
         data.path().join("a-activation").is_file()
     });
@@ -44,8 +49,8 @@ fn b17_second_launch_does_not_start_a_recorder() {
 #[test]
 fn b17_reopens_the_minimized_maximized_window() {
     let (_desktop, data, _a) = started("maximized");
-    let mut b = launch(data.path(), "maximized", "b");
-    expect_secondary_exit(&mut b, data.path(), "b");
+    let b = launch(data.path(), "maximized", "b");
+    expect_secondary_exit(&b, data.path(), "b");
     wait_for("A received the reopen request", || {
         data.path().join("a-activation").is_file()
     });
@@ -66,16 +71,18 @@ fn b17_second_launch_does_not_cancel_the_acknowledged_close() {
 }
 
 fn expect_close_with_pending_save(release_at: u64) {
-    let (_desktop, data, mut a) = started("closing");
+    let (_desktop, data, a) = started("closing");
     wait_for(
         "the acknowledged close is holding the actual session_end IPC reply",
         || data.path().join("a-session-end-reply-held").is_file(),
     );
     let replied = data.path().join("a-session-end-replied");
     let closing = Instant::now();
-    thread::sleep(Duration::from_secs(2));
-    let mut b = launch(data.path(), "closing", "b");
-    expect_secondary_exit(&mut b, data.path(), "b");
+    wait_for("launch B two seconds after the acknowledged close", || {
+        closing.elapsed() >= Duration::from_secs(2)
+    });
+    let b = launch(data.path(), "closing", "b");
+    expect_secondary_exit(&b, data.path(), "b");
     wait_for("A received the reopen request", || {
         data.path().join("a-activation").is_file()
     });
@@ -84,20 +91,25 @@ fn expect_close_with_pending_save(release_at: u64) {
         "the IPC reply is still held at activation"
     );
     expect_foreground_or_attention(data.path());
-    thread::sleep(Duration::from_secs(5).saturating_sub(closing.elapsed()));
-    assert!(a.0.try_wait().unwrap().is_none());
+    wait_for("observe the acknowledged close after five seconds", || {
+        closing.elapsed() >= Duration::from_secs(5)
+    });
+    assert!(a.try_wait().is_none());
     assert!(!replied.exists());
     assert!(!data.path().join("a-activation-page-1").exists());
     assert!(!advance(data.path(), 3_000));
     assert!(!data.path().join("incident-open").exists());
     assert!(!data.path().join("a-page-2-reloaded-0").exists());
-    thread::sleep(Duration::from_secs(release_at).saturating_sub(closing.elapsed()));
+    wait_for("hold the save reply until the requested time", || {
+        closing.elapsed() >= Duration::from_secs(release_at)
+    });
+    a.allow_successful_exit();
     fs::write(data.path().join("release-session-end"), []).unwrap();
     wait_for("the save reply reaches the page", || replied.is_file());
     wait_for("A exits after its acknowledged close finishes", || {
-        a.0.try_wait().unwrap().is_some()
+        a.try_wait().is_some()
     });
-    assert!(a.0.try_wait().unwrap().unwrap().success());
+    assert!(a.try_wait().unwrap().success());
 }
 
 fn advance(data: &Path, millis: u64) -> bool {
@@ -121,12 +133,12 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     });
     let incident = data.path().join("incident-open");
     let same_page = data.path().join("a-activation-page-2");
-    let mut b = launch(data.path(), "unresponsive", "b");
+    let b = launch(data.path(), "unresponsive", "b");
     wait_for("A received B before posting its native task", || {
         data.path().join("first-post-held").is_file()
     });
     assert!(!advance(data.path(), 200));
-    let mut c = launch(data.path(), "unresponsive", "c");
+    let c = launch(data.path(), "unresponsive", "c");
     wait_for("C's native task ran while B was held", || {
         data.path().join("forwarded-2").is_file()
     });
@@ -135,8 +147,8 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     wait_for("B's task then ran and A pinged the WebView", || {
         data.path().join("forwarded-1").is_file() && same_page.is_file()
     });
-    expect_secondary_exit(&mut b, data.path(), "b");
-    expect_secondary_exit(&mut c, data.path(), "c");
+    expect_secondary_exit(&b, data.path(), "b");
+    expect_secondary_exit(&c, data.path(), "c");
     assert!(!advance(data.path(), 2_999));
     assert!(!incident.exists());
     assert!(advance(data.path(), 3_000));
@@ -150,11 +162,11 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     assert!(!incident.exists());
 
     fs::remove_file(&same_page).unwrap();
-    let mut d = launch(data.path(), "unresponsive", "d");
+    let d = launch(data.path(), "unresponsive", "d");
     wait_for("after Wait, a fresh launch queried the same page", || {
         same_page.is_file()
     });
-    expect_secondary_exit(&mut d, data.path(), "d");
+    expect_secondary_exit(&d, data.path(), "d");
     assert!(advance(data.path(), 3_000));
     wait_for("the next incident is presented", || incident.is_file());
     fs::write(data.path().join("choose-reload"), []).unwrap();
@@ -164,8 +176,8 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
 }
 
 fn launch_with_silent_webview(data: &Path, mode: &str) {
-    let mut b = launch(data, mode, "b");
-    expect_secondary_exit(&mut b, data, "b");
+    let b = launch(data, mode, "b");
+    expect_secondary_exit(&b, data, "b");
     wait_for("A queried the page and the reply is still held", || {
         data.join("a-activation-page-1").is_file()
     });
@@ -184,20 +196,21 @@ fn acknowledge_close_with_save_held(data: &Path) {
     );
 }
 
-fn finish_close(data: &Path, a: &mut Process) {
-    assert!(a.0.try_wait().unwrap().is_none());
+fn finish_close(data: &Path, a: &Process) {
+    assert!(a.try_wait().is_none());
+    a.allow_successful_exit();
     fs::write(data.join("release-session-end"), []).unwrap();
     wait_for("A closes after the save reply is released", || {
-        a.0.try_wait().unwrap().is_some()
+        a.try_wait().is_some()
     });
-    assert!(a.0.try_wait().unwrap().unwrap().success());
+    assert!(a.try_wait().unwrap().success());
 }
 
 // Ca 3a: giữ ngay trước presenter thật của adapter và chèn ACK có phản hồi lưu đang chờ.
 #[test]
 fn b17_close_ack_suppresses_queued_presentation() {
     for should_ack in [true, false] {
-        let (_desktop, data, mut a) = started("presenter-order");
+        let (_desktop, data, a) = started("presenter-order");
         let data = data.path();
         launch_with_silent_webview(data, "presenter-order");
         wait_for("the presentation is queued", || {
@@ -214,7 +227,7 @@ fn b17_close_ack_suppresses_queued_presentation() {
         assert_eq!(data.join("incident-open").is_file(), !should_ack);
         assert!(!data.join("a-page-2-reloaded-0").exists());
         if should_ack {
-            finish_close(data, &mut a);
+            finish_close(data, &a);
         } else {
             fs::write(data.join("choose-wait"), []).unwrap();
             wait_until_idle(data);
@@ -247,25 +260,28 @@ fn expect_native_visibility(data: &Path, visible: bool) {
 // Windows thật: presenter modeless đã hiện nhưng vòng native vẫn xử lý được ACK và hủy hộp.
 #[test]
 fn b17_close_ack_hides_a_visible_native_incident() {
-    let (_desktop, data, mut a) = started("presenter-visible");
+    let (_desktop, data, a) = started("presenter-visible");
     let data = data.path();
     launch_with_silent_webview(data, "presenter-visible");
     expect_native_visibility(data, true);
     acknowledge_close_with_save_held(data);
     expect_native_visibility(data, false);
     assert!(!data.join("a-page-2-reloaded-0").exists());
-    finish_close(data, &mut a);
+    finish_close(data, &a);
 }
 
 // Nghiệm thu P-B17, ca 6: hai tiến trình gửi tín hiệu tới cùng cửa sổ.
 #[test]
 fn b17_two_quick_launches_only_activate_the_primary() {
     let (_desktop, data, _a) = started("quick");
-    let mut b = launch(data.path(), "quick", "b");
-    thread::sleep(Duration::from_millis(200));
-    let mut c = launch(data.path(), "quick", "c");
-    expect_secondary_exit(&mut b, data.path(), "b");
-    expect_secondary_exit(&mut c, data.path(), "c");
+    let b = launch(data.path(), "quick", "b");
+    let first_launched = Instant::now();
+    wait_for("space the two quick launches by 200 ms", || {
+        first_launched.elapsed() >= Duration::from_millis(200)
+    });
+    let c = launch(data.path(), "quick", "c");
+    expect_secondary_exit(&b, data.path(), "b");
+    expect_secondary_exit(&c, data.path(), "c");
     assert_eq!(diagnostics(data.path()), (1, None));
     wait_for("A runs the native tasks for both B and C", || {
         data.path().join("forwarded-1").is_file() && data.path().join("forwarded-2").is_file()
@@ -298,13 +314,13 @@ fn expect_startup_forwarding(mode: &str) {
         "A reached the requested receiver registration state",
         || data.join(ready).is_file(),
     );
-    let mut b = launch(data, "startup-overlap", "b");
+    let b = launch(data, "startup-overlap", "b");
     wait_for(
         "B is about to initialize the actual single-instance plugin",
         || data.join("b-before-single-instance").is_file(),
     );
     let at_plugin = Instant::now();
-    expect_secondary_exit(&mut b, data, "b");
+    expect_secondary_exit(&b, data, "b");
     assert!(
         !data.join("b-setup-entered").exists(),
         "B must exit before setup ({mode})"
@@ -326,15 +342,26 @@ fn expect_startup_forwarding(mode: &str) {
 }
 
 fn startup_receiver(data: &Path, mode: &str) -> Process {
-    Process(Command::new("powershell.exe")
-        .args(["-NoProfile", "-NonInteractive", "-Command", r#"
+    Process::spawn(Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &clock::with_marker_writer(r#"
+
+$enrolled = Join-Path $env:LILIKAN_REOPEN_JOB_DATA ("job-enrolled-" + $PID)
+$deadline = [System.Diagnostics.Stopwatch]::StartNew()
+while (-not [System.IO.File]::Exists($enrolled)) {
+    if ($deadline.ElapsedMilliseconds -ge [int]$env:LILIKAN_REOPEN_JOB_LIMIT) {
+        throw "The job owner did not enroll the receiver"
+    }
+    Start-Sleep -Milliseconds ([int]$env:LILIKAN_REOPEN_JOB_POLL)
+}
 Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
+// FIXTURE_MARKER_CLOCK
 public static class B17Receiver {
     delegate IntPtr WindowProc(IntPtr window, uint message, UIntPtr wparam, IntPtr lparam);
 
@@ -372,11 +399,12 @@ public static class B17Receiver {
     [DllImport("user32.dll", ExactSpelling = true)]
     static extern IntPtr DispatchMessageW(ref Message message);
 
+
     public static void Run(string id, string dir, string mode) {
         bool created;
         using (var mutex = new Mutex(true, id + "-sim", out created)) {
             if (!created) throw new InvalidOperationException("Test mutex already exists");
-            File.WriteAllText(Path.Combine(dir, "receiver-mutex-held"), "");
+            MarkerClock.Mark(dir, "receiver-mutex-held");
             if (mode == "missing") Thread.Sleep(Timeout.Infinite);
             if (mode == "delayed") {
                 while (!File.Exists(Path.Combine(dir, "b-before-single-instance"))) Thread.Sleep(5);
@@ -395,7 +423,7 @@ public static class B17Receiver {
             if (CreateWindowExW(0, klass, id + "-siw", 0, 0, 0, 0, 0,
                     IntPtr.Zero, IntPtr.Zero, descriptor.Instance, IntPtr.Zero) == IntPtr.Zero)
                 throw new Win32Exception();
-            File.WriteAllText(Path.Combine(dir, "receiver-registered"), "");
+            MarkerClock.Mark(dir, "receiver-registered");
             Message message;
             while (GetMessageW(out message, IntPtr.Zero, 0, 0) > 0) DispatchMessageW(ref message);
             GC.KeepAlive(proc);
@@ -404,13 +432,13 @@ public static class B17Receiver {
 }
 '@
 [B17Receiver]::Run($env:LILIKAN_TEST_B17_ID, $env:LILIKAN_TEST_B17_DIRECTORY, $env:LILIKAN_TEST_B17_RECEIVER)
-"#])
+"#)])
         .env("LILIKAN_TEST_B17_ID", app_identifier(data))
         .env("LILIKAN_TEST_B17_DIRECTORY", data)
         .env("LILIKAN_TEST_B17_RECEIVER", mode)
-        .stdin(Stdio::null())
-        .spawn()
-        .unwrap())
+        .env("LILIKAN_REOPEN_JOB_LIMIT", wait::LIMIT.as_millis().to_string())
+        .env("LILIKAN_REOPEN_JOB_POLL", wait::TICK.as_millis().to_string())
+        .stdin(Stdio::null()), data, mode, "receiver")
 }
 
 fn expect_startup_activation(data: &Path, timers: usize) {
@@ -435,8 +463,8 @@ fn release_activation_ready(data: &Path) {
 }
 
 fn launch_before_ready(data: &Path, role: &str, receipt: usize) {
-    let mut secondary = launch(data, "startup-unready", role);
-    expect_secondary_exit(&mut secondary, data, role);
+    let secondary = launch(data, "startup-unready", role);
+    expect_secondary_exit(&secondary, data, role);
     assert!(!data.join(format!("{role}-setup-entered")).exists());
     wait_for("the receiver handled the launch before READY", || {
         data.join(format!("forwarded-{receipt}")).is_file()
@@ -545,9 +573,9 @@ fn b17_an_external_vault_holder_still_produces_vault_locked() {
     wait_for("the helper holds the vault before desktop startup", || {
         data.path().join("foreign-locked").is_file()
     });
-    let mut a = launch(data.path(), "locked-vault", "a");
+    let a = launch(data.path(), "locked-vault", "a");
     wait_for("the desktop reports vault.locked", || {
         data.path().join("a-vault-locked").is_file()
     });
-    assert!(a.0.try_wait().unwrap().is_none());
+    assert!(a.try_wait().is_none());
 }

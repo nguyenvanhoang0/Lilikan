@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) và [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (chỉ bộ thử của hai phiếu), [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (ca nhiễu đã biết; nới ngoại lệ chỉ khi chủ dự án quyết định sau phiếu này).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows; PR #195, #209 và nhiều PR trước đã đỏ vì nhóm ca này)
 
 ## Mục lục đọc
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 380–440 | 380–440 | 173 |
+| 1 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 398–471 | 398–471 | 189 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 170–185 | 170–185 | 64 |
-| 3 | `src-tauri/src/tests/reopen.rs` | dòng 110–135 | 110–135 | 117 |
+| 3 | `src-tauri/src/tests/reopen.rs` | dòng 122–147 | 122–147 | 115 |
 | 4 | `docs/phieu/P-B33-on-dinh-ca-dong-cua-so-b16-tren-windows.md` | Bất biến | 45–57 | 432 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–14 | 195 |
 
@@ -36,6 +36,7 @@ Bằng chứng ngày 14/12: trong 8 lượt CI Windows đỏ gần nhất có 4 
 - **`b33_native_close_latency` nằm ngoài phiếu.** Chỉ đỏ ca này mà log có dòng `outside supported runner timing` thì chạy lại job tối đa 2 lần (`duyet-pr.md` §1). Các trường hợp khác thì dừng, ghi log vào bình luận PR để chủ dự án quyết. Không ghi b33 là lỗi của P-B37 khi chưa có bằng chứng PR làm nó chậm.
 - Không nâng hằng chờ `LIMIT` 15 giây, không `#[ignore]` ca, không thêm lần chạy lại tự động để che lỗi. Số đo cho thấy đuôi khởi động hợp lệ vượt 15 giây thì dừng và hỏi chủ dự án.
 - Thiếu điểm quan sát trong mã sản phẩm thì dừng và hỏi, không tự thêm móc thử ngoài `cfg(test)`.
+- Phiên tiếp tục chốt đưa phần chờ, chẩn đoán và dọn tiến trình sang duyệt vòng 2. Đuôi khởi động Windows theo dõi ở [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232). Giữ hạn 15.000 ms và 3.000 ms. [Ý kiến TL](https://github.com/nguyenvanhoang0/Lilikan/pull/219#issuecomment-7694538858)
 
 ## Bất biến
 
@@ -44,7 +45,7 @@ Mốc tính từ lúc sinh tiến trình con (t = 0), đơn vị ms. **Giai đo�
 1. Mã sản phẩm và hạn sản phẩm giữ nguyên. Ví dụ: lượt hai đến ở 2.900 ms vẫn nằm trong hạn «đã nhận» 3.000 ms; ca kiểm đúng như trước.
 2. **Ca đỏ phải nêu giai đoạn.** Mọi thất bại chờ tín hiệu in giai đoạn cuối đã đạt của từng tiến trình, thời gian từ lúc sinh, và nếu tiến trình đã thoát thì mã thoát cùng 20 dòng cuối stderr. Ví dụ: A thoát mã 101 ở 1.200 ms → thông báo nêu `A exited(101) at 1200 ms, last stage spawned` và stderr, không phải `A completed setup`.
 3. **Tiến trình con thoát sớm làm ca đỏ ngay.** Mỗi lần thăm dò kiểm `try_wait`. Ví dụ: A thoát ở 800 ms → ca đỏ ở khoảng 800 ms, không chờ hết 15.000 ms.
-4. **Phân loại có tên.** Mẫu đỏ thuộc đúng một loại: `thoat_som` (con thoát trước tín hiệu), `cham_khoi_dong` (con còn sống, giai đoạn cuối khác `prepared`, hết `LIMIT`), `khong_tin_hieu` (con còn sống, đã `prepared` mà bên kia không thấy). Ví dụ: A sống đến 15.000 ms, giai đoạn cuối `spawned` → `cham_khoi_dong`.
+4. **Phân loại có tên.** Thoát ngoài dự kiến trước tín hiệu là `thoat_som` ngay lúc phát hiện, kể cả chủ Job. Hết hạn với tiến trình liên quan còn sống là `cham_khoi_dong` nếu chưa `prepared`, hoặc `khong_tin_hieu` nếu đã `prepared`. Tín hiệu ghi trước 15.000 ms được tính đúng hạn dù thăm dò sau đó. Tín hiệu ghi từ 15.000 ms là muộn, lưu riêng mốc quan sát và ảnh chụp tại hạn. Nếu A còn sống và có `a-error`, làm ca đỏ ngay với nguyên nhân riêng `a-error`, giữ lỗi WebView gốc và ảnh chụp trước khi dọn. Ví dụ phát hiện `a-error` ở 800 ms trước `prepared` → A còn sống, giai đoạn `spawned`.
 5. **Dọn sạch sau ca.** Mọi tiến trình con và tiến trình `msedgewebview2` do ca sinh ra bị dừng sau ca, kể cả khi ca đỏ hay hoảng loạn; số tiến trình mồ côi sau ca bằng 0. Ví dụ: ca đỏ ở 15.000 ms → sau ca, 0 tiến trình còn.
 6. **Chế độ đo không báo đạt khi thiếu số.** Mọi lượt bị loại thì in «thiếu số đo» cho ca đó. Ví dụ: 30 lượt `b34_5e`, cả 30 đỏ → «thiếu số đo», không in phân bố rỗng như kết quả.
 7. **Chờ theo điều kiện, không ngủ cố định.** Ví dụ: bên kia nhận tín hiệu ở 40 ms thì ca đi tiếp ngay, không đợi tròn 100 ms.
@@ -89,17 +90,18 @@ Trong miền: job Lõi Rust trên `windows-latest`, ca hai tiến trình của P
 
 ## Tiến độ
 
-- [ ] Kế hoạch (bảng ca đỏ trước; phiên đầu chỉ nộp kế hoạch)
-- [ ] Bằng chứng: thu giai đoạn, mã thoát và stderr; chạy lặp 30 lượt mỗi ca nhóm `reopen` trên Windows, ghi phân bố và loại
-- [ ] Sửa theo bằng chứng (ca 1–9), ca đỏ trước
-- [ ] Chạy lặp lại ca 10 sau sửa, ghi Bàn giao
+- [x] Kế hoạch (bảng ca đỏ trước; phiên đầu chỉ nộp kế hoạch)
+- [x] Bằng chứng: thu giai đoạn, mã thoát và stderr; chạy lặp 30 lượt mỗi ca nhóm `reopen` trên Windows, ghi phân bố và loại
+- [x] Sửa theo bằng chứng (ca 1–9), ca đỏ trước
+- [x] Chạy lặp lại ca 10 sau sửa, ghi Bàn giao
+- [x] Vòng 4: chạy ca 11–13 trên mã cũ, sửa hai bất biến và đo ba đoạn khởi động JOB.
 
 ## Nghiệm thu
 
-- [ ] Bảng ca 1–9 có bộ thử; ca đỏ trước khi sửa và xanh sau.
-- [ ] Phân bố trước và sau sửa của các ca `b17_*`, `b34_*` nằm ở Bàn giao.
+- [x] Bảng ca 1–9 có bộ thử; ca đỏ trước khi sửa và xanh sau.
+- [x] Phân bố trước và sau sửa của các ca `b17_*`, `b34_*` nằm ở Bàn giao.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI 5/5.
-- [ ] **Người kiểm:** chạy lại job Lõi Rust trên Windows 30 lượt liền sau khi gộp, không lượt nào đỏ ở ca nhóm `reopen`. AI không tự tick ô này.
+- [ ] **Người kiểm:** chạy lại job Lõi Rust trên Windows 30 lượt liền sau khi gộp, không lượt nào đỏ ở ca nhóm `reopen`. (chờ người kiểm)
 
 ## Không làm
 
@@ -107,11 +109,20 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 ## Bàn giao
 
-(Người làm điền khi xong, tối đa khoảng 400 chữ)
-- Đã đọc: N/N
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- **Đã đọc** — 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm [duyệt vòng 3](https://github.com/nguyenvanhoang0/Lilikan/pull/219#pullrequestreview-6333875297) và [quyết định TL #242](https://github.com/nguyenvanhoang0/Lilikan/pull/242) để đối chiếu hai bất biến bổ sung.
+- **Đã xong** — Ca 11 đọc lại marker bắt đầu từ 15.000 ms và giữ ưu tiên thoát sớm. Ca 12 giữ quyết định quá hạn và ghi mốc muộn riêng. JOB có `job-started`, `job-compiled` và cửa sổ thu bằng chứng 5.000 ms sau hạn.
+- **Kiểm** — Trên `8efdeea`, `cargo test` ở Windows cho ca 11 và 13 đỏ, ca 12 và đối chứng xanh. Cả ba ca xanh ở lượt đo `1f8d400`. Bộ kiểm chạy qua Actions vì Cloud không mở được executor. [Mã cũ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49433444031/job/152164158633) · [Lượt đo](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49435235823/job/152170323061) · ca 1–10 ở [Bàn giao vòng trước](https://github.com/nguyenvanhoang0/Lilikan/blob/ecf455d1d3c7302b2d8910e9e4e3a33bc1624701/docs/phieu/P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md#bàn-giao).
+- **Còn mở** — Hà kiểm vòng 4 theo TL. Ca Người kiểm sau gộp vẫn chờ.
+- **Tiêu hao** — 7 phiên theo số đã ghi ở vòng trước cộng phiên này. Chưa có số % hạn mức 5 giờ và đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án:** (đặc tả chưa nói hoặc ca ngoài miền đáng lo)
+JOB trên `windows-latest`, mỗi ô là p50/p95/tối đa (ms) ở 30 lần sau. Lần đầu dùng bộ ghi chung.
+
+| Đoạn | Lần đầu (ms) | 30 lần sau (ms) |
+|---|---:|---:|
+| `spawned` → `started` | 7.337,3 | 130,1 / 219,5 / 235,4 |
+| `started` → `compiled` | 1.443,1 | 159,7 / 314,6 / 909,8 |
+| `compiled` → `ready` | 40,3 | 9,6 / 9,9 / 9,9 |
+
+Đo xen kẽ trên cùng runner. Với 15 lần sau mỗi bản, đoạn biên dịch có p50/p95 **159,7/225,4 ms** (bộ ghi chung từ `f3f6aba`) và **164,2/909,8 ms** (bộ ghi cũ). Lượt đo này chưa cho thấy bộ ghi chung làm chậm biên dịch. Chênh lệch lần đầu tập trung ở đoạn trước khi script bắt đầu.
+
+**Câu hỏi cho chủ dự án** — Không có câu hỏi mới từ lượt đo.
