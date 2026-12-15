@@ -405,6 +405,7 @@ fn fractional_keys_leave_room_on_both_sides() {
 
 mod creation;
 mod doc_id;
+mod empty_items;
 mod volume;
 
 fn seed_shelf(vault: &Vault) -> Vec<(StoryId, String)> {
