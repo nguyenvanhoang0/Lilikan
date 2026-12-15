@@ -48,6 +48,10 @@ pub(super) fn run_cleanup_child(data: &Path, mode: &str) -> bool {
                 thread::park();
             }
         }
+        "job-wait-eof" => {
+            std::io::copy(&mut std::io::stdin().lock(), &mut std::io::sink()).unwrap();
+            true
+        }
         "job-exit-enroll" => {
             clock::publish(&data.join("job-ready"));
             let mut request = String::new();

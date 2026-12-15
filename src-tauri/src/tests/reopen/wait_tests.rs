@@ -442,3 +442,93 @@ fn second_probe_does_not_hide_an_unexpected_exit() {
     assert_eq!(error.category, "thoat_som");
     assert_eq!(error.readings[1].exit, Some((ms(15_010), Some(3), false)));
 }
+
+fn interrupted_marker_read(
+    time: &Cell<u64>,
+    written_at: u64,
+    exits: bool,
+) -> (Result<(), Box<Failure>>, Vec<u64>) {
+    let mut reads = Vec::new();
+    let result = wait(
+        Duration::ZERO,
+        || ms(time.get()),
+        |_| panic!("the cutoff poll must decide"),
+        || {
+            let began = time.get();
+            reads.push(began);
+            if began >= written_at {
+                Signal::Written(ms(written_at))
+            } else {
+                // Lệnh đọc đã trả về «chưa có» trước khi luồng bị tạm dừng.
+                time.set(15_010);
+                Signal::Pending
+            }
+        },
+        || {
+            let mut a = reading("A", time.get(), written_at);
+            if exits {
+                a.exit = Some((ms(15_010), Some(3), false));
+            }
+            vec![a]
+        },
+    );
+    (result, reads)
+}
+
+// Nghiệm thu P-B37, ca 11: tạm dừng sau khi đọc marker, trước khi lấy mốc đọc.
+#[test]
+fn a_marker_written_during_a_stalled_read_gets_a_cutoff_read() {
+    let (result, reads) = interrupted_marker_read(&Cell::new(14_890), 14_900, false);
+    result.unwrap();
+    assert_eq!(reads, [14_890, 15_010]);
+}
+
+#[test]
+fn the_cutoff_read_preserves_an_existing_write_and_unexpected_exit() {
+    let (result, reads) = interrupted_marker_read(&Cell::new(14_890), 14_850, false);
+    result.unwrap();
+    assert_eq!(reads, [14_890]);
+
+    let (result, reads) = interrupted_marker_read(&Cell::new(14_890), 14_900, true);
+    let failure = result.unwrap_err();
+    assert_eq!(failure.category, "thoat_som");
+    assert_eq!(failure.readings[0].exit, Some((ms(15_010), Some(3), false)));
+    assert_eq!(reads, [14_890]);
+}
+
+#[test]
+fn a_boolean_seen_after_a_stalled_read_is_late() {
+    let time = Cell::new(14_890);
+    let failure = wait(
+        Duration::ZERO,
+        || ms(time.get()),
+        |_| panic!("the cutoff poll must decide"),
+        || {
+            time.set(15_010);
+            true
+        },
+        || vec![reading("A", time.get(), 300)],
+    )
+    .unwrap_err();
+    assert_eq!(failure.category, "khong_tin_hieu");
+    assert_eq!(failure.elapsed, ms(15_000));
+}
+
+// Nghiệm thu P-B37, ca 12: hồi quy, xanh trên mã cũ.
+#[test]
+fn a_marker_written_after_a_stalled_read_remains_late() {
+    let time = Cell::new(14_890);
+    let (result, _) = interrupted_marker_read(&time, 15_100, false);
+    let mut failure = result.unwrap_err();
+    assert_eq!(failure.category, "cham_khoi_dong");
+    assert_eq!(failure.elapsed, ms(15_000));
+    assert_eq!(failure.readings[0].prepared, None);
+
+    failure.observe_late(
+        || ms(time.get()),
+        |delay| time.set(tick(time.get(), delay)),
+        || (time.get() >= 15_100).then(|| ms(15_100)),
+    );
+    assert_eq!(failure.elapsed, ms(15_000));
+    assert_eq!(failure.late_signal, Some((ms(15_100), ms(15_100))));
+}

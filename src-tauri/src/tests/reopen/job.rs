@@ -38,16 +38,28 @@ impl Job {
         Self::with_command(data, command)
     }
 
-    pub(super) fn with_command(data: &Path, mut command: Command) -> Self {
-        let owner = TrackedChild::spawn(command.stdin(Stdio::piped()), data, "", "job");
-        let mut job = Self {
-            data: data.to_owned(),
-            owner,
-        };
-        if let Err(error) = job.await_marker(job.owner.started, "job-ready", Vec::new) {
+    pub(super) fn with_command(data: &Path, command: Command) -> Self {
+        let mut job = Self::spawn(data, command);
+        if let Err(error) = job.await_ready(clock::now, thread::sleep) {
             panic!("job-ready: {error}");
         }
         job
+    }
+
+    fn spawn(data: &Path, mut command: Command) -> Self {
+        let owner = TrackedChild::spawn(command.stdin(Stdio::piped()), data, "", "job");
+        Self {
+            data: data.to_owned(),
+            owner,
+        }
+    }
+
+    fn await_ready(
+        &mut self,
+        now: impl Fn() -> Duration,
+        pause: impl FnMut(Duration),
+    ) -> Result<(), Box<Failure>> {
+        self.await_marker(self.owner.started, "job-ready", now, pause, Vec::new)
     }
 
     pub(super) fn enroll(
@@ -59,7 +71,13 @@ impl Job {
         // Nếu pipe đã đóng, vòng chờ thu mã thoát và stderr của chủ Job.
         let stdin = self.owner.child.stdin.as_mut().unwrap();
         let _ = writeln!(stdin, "{pid}");
-        self.await_marker(start, &format!("job-enrolled-{pid}"), inspect_children)
+        self.await_marker(
+            start,
+            &format!("job-enrolled-{pid}"),
+            clock::now,
+            thread::sleep,
+            inspect_children,
+        )
     }
 
     pub(super) fn snapshot(&mut self) -> Reading {
@@ -70,13 +88,15 @@ impl Job {
         &mut self,
         start: Duration,
         name: &str,
+        now: impl Fn() -> Duration,
+        pause: impl FnMut(Duration),
         mut inspect_children: impl FnMut() -> Vec<Reading>,
     ) -> Result<(), Box<Failure>> {
         let marker = self.data.join(name);
         wait(
             start,
-            clock::now,
-            thread::sleep,
+            now,
+            pause,
             || {
                 let signal = clock::read(&marker).map_or(Signal::Pending, |at| {
                     Signal::Written(at.saturating_sub(start))
@@ -129,6 +149,62 @@ pub(super) fn await_enrollment() {
                 "the job owner did not enroll this process"
             );
             thread::sleep(TICK);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{cell::Cell, fs, time::Duration};
+
+    use super::Job;
+    use crate::tests::reopen::fixture::desktop_command;
+
+    // Nghiệm thu P-B37, ca 13: JOB còn sống, mới tới giai đoạn started ở hạn.
+    #[test]
+    fn job_wait_reports_the_cutoff_stage_and_a_separate_late_marker() {
+        for late in [None, Some(Duration::from_millis(16_200))] {
+            let directory = tempfile::tempdir().unwrap();
+            let data = directory.path();
+            let command = desktop_command(data, "job-wait-eof", "job");
+            let mut job = Job::spawn(data, command);
+            let start = job.owner.started;
+            let time = Cell::new(Duration::ZERO);
+            let started = Duration::from_millis(1_800);
+            let failure = job
+                .await_ready(
+                    || start + time.get(),
+                    |delay| {
+                        let before = time.get();
+                        let after = before + delay;
+                        time.set(after);
+                        let write = |name, at| {
+                            fs::write(data.join(name), (start + at).as_nanos().to_string())
+                                .unwrap();
+                        };
+                        if before < started && started <= after {
+                            write("job-started", started);
+                        }
+                        if let Some(ready) = late
+                            && before < ready
+                            && ready <= after
+                        {
+                            write("job-ready", ready);
+                        }
+                    },
+                )
+                .unwrap_err();
+            assert_eq!(failure.category, "cham_khoi_dong");
+            assert_eq!(failure.elapsed, Duration::from_millis(15_000));
+            let log = failure.to_string();
+            assert!(log.contains("JOB alive, last stage started"), "{log}");
+            assert!(log.contains("job-started=Some(1800) ms"), "{log}");
+            assert!(log.contains("job-compiled=None ms"), "{log}");
+            if late.is_some() {
+                assert!(log.contains("late signal written at 16200 ms"), "{log}");
+            } else {
+                assert_eq!(time.get(), Duration::from_millis(20_000));
+            }
         }
     }
 }
