@@ -72,6 +72,8 @@ pub struct StoredAttribute {
     pub updated_utc_ms: UtcMs,
     pub value: AttributeValue,
     pub option_name: Option<String>,
+    /// ID đích đã dọn trong giá trị `ref`.
+    pub purged_ref_targets: Vec<Uuid>,
 }
 
 /// Đặt giá trị theo ID, kiểm định nghĩa trong phạm vi và ghi đích cùng giao dịch.
@@ -191,6 +193,7 @@ pub fn get_attribute(vault: &Vault, id: Uuid) -> Result<StoredAttribute, AppErro
             updated_utc_ms: row.updated_utc_ms,
             value,
             option_name,
+            purged_ref_targets: Vec::new(),
         })
     })
 }

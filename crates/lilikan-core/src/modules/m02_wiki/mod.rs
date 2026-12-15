@@ -15,6 +15,7 @@ use crate::{
 
 pub mod catalog;
 pub mod definition;
+pub mod lifecycle;
 mod restore;
 pub mod section;
 pub mod value;
