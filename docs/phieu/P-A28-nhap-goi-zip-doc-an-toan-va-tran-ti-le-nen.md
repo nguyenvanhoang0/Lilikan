@@ -86,11 +86,10 @@ Ghi ZIP khi xuất; dựng vùng tạm, hòa giải, ghi dữ liệu (P-A25); th
 ## Bàn giao
 
 - **Đã đọc** 6/6 mục bước `sua-gop-y` + 4/4 mục phiếu. Ngoài mục lục: `package/reader.rs`, `import/` (sửa trực tiếp; `staging.rs` của P-A25 gọi `check_directory`), mã crate `zip` 9.7.
-- **Đã xong** Bộ đọc ZIP ở `import/archive.rs`; `package/` thêm `EntrySource` cho bộ đọc chung. Ca đỏ Bảng ca ở `e3eedd8`. Vòng 1: ca đỏ ở `7dfd4cf`, chạy `cargo test -p lilikan-core --lib import::tests::zip_cases` cho 5 ca đỏ (crate đã lập chỉ mục 3 mục; chỉ một tên trùng; mất `/`; `notes/` lọt; lỗi UTF-8 thay `limit`). Bản sửa ở commit kế, 28/28 xanh.
-- **Bất biến vòng 1** (1) Duyệt danh sách trước khi mở. Số mục chặn khi liệt kê thư mục trung tâm, đọc từ bản ghi cuối (cả ZIP64), trước khi crate lập chỉ mục. Tên gập hoa thường trùng thì nêu cả hai tên. Thư mục tường minh phải là cha của tệp kê khai, kiểm sau manifest, trước nội dung khác. (2) Trần trên byte thực đọc: lượt dò bảng mã cũ giữ lỗi `limit`. Lỗi đọc khác giữ chẩn đoán cũ.
-- **Điều kiện TL ở kế hoạch** Ca 3 dùng ZIP thật, kích thước khai báo bằng 1. Crate chặn ở byte khai báo cộng một nên mã tự giải nén luồng thô và tự kiểm CRC-32. Mẫu ca 6 và 7 tự kiểm `PK\x06\x06` và bit 11. Bộ đếm lượt mở nằm ở `ZipSource::open`.
-- **Quyết định TL** ([sau kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/252#issuecomment-7729426856)): tỷ lệ 20:1 áp cả gói nhỏ, không sàn; tệp và thư mục ngoài kê khai bị từ chối; tên trùng bị từ chối, nêu cả hai tên. Ba câu hỏi trước đã đóng.
-- **Chỗ hẹp** Cờ UTF-8 và mã hóa đọc từ byte thô vì crate đổi tên theo trường Unicode Path. Từ chối: tên bị thay, symlink, dữ liệu trước ZIP, vị trí thư mục trung tâm lệch với crate.
-- **Kiểm** fmt, clippy, bốn bộ kiểm Python đạt. `cargo test` qua hết, kể cả `import_package` của P-A25, trừ 3 ca `n5_search` (P-C13) vì máy phiên chạy uid 0.
-- **Còn mở** Duyệt vòng 2.
-- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ; ngữ cảnh cao nhất khoảng 160k.
+- **Đã xong** Bộ đọc ZIP ở `import/archive.rs`; `package/` thêm `EntrySource` cho bộ đọc chung. Vòng 1: bốn lỗi Chặn sửa sau ca đỏ. Vòng 2: ca đỏ ở `77e8724` (`cargo test -p lilikan-core --lib import::tests::zip_cases`): tên trùng hệt ra «ZIP central directory location mismatch», ca chỉ khác hoa thường đã lập chỉ mục 3 mục. Bản sửa ở commit kế, 29/29 ca `import` xanh.
+- **Bất biến** (1) Lượt duyệt chạy trên danh sách thô có trần, trước khi crate lập chỉ mục. Lượt này kiểm số mục (đọc từ bản ghi cuối, cả ZIP64), tên, cờ UTF-8, mã hóa, phương pháp nén, tên trùng hệt hoặc chỉ khác hoa thường (nêu cả hai). Crate chỉ lập chỉ mục danh sách đã qua, rồi kiểm nhất quán (vị trí, số mục, tên bị thay, symlink). Thư mục tường minh phải là cha của tệp kê khai, kiểm sau manifest, trước nội dung khác. (2) Trần trên byte thực đọc, kể cả lượt dò bảng mã cũ (giữ `limit`).
+- **Điều kiện TL ở kế hoạch** Ca 3 dùng ZIP thật, kích thước khai báo bằng 1; mã tự giải nén luồng thô và tự kiểm CRC-32 vì crate chặn ở kích thước khai báo. Mẫu ca 6 và 7 tự kiểm `PK\x06\x06` và bit 11. Bộ đếm lượt mở nằm ở `ZipSource::open`.
+- **Quyết định TL** ([sau kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/252#issuecomment-7729426856)): tỷ lệ 20:1 áp cả gói nhỏ, không sàn; tệp và thư mục ngoài kê khai bị từ chối; tên trùng bị từ chối, nêu cả hai tên.
+- **Kiểm** fmt, clippy, bốn bộ kiểm Python đạt. `cargo test --no-fail-fast` qua hết, kể cả B16 và `import_package`, trừ 3 ca `n5_search` (P-C13) vì máy phiên chạy uid 0. CI Windows trên `6bb59f4` hỏng B16 ở lần đầu, chạy lại xanh; PR không chạm `diagnostics`.
+- **Còn mở** CI Windows trên head mới và duyệt vòng 3.
+- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ; ngữ cảnh cao nhất khoảng 175k.

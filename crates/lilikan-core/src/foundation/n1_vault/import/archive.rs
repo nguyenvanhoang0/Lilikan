@@ -89,6 +89,8 @@ pub(super) fn check_zip(
             "Central directory entry count mismatch",
         ));
     }
+    // Lượt duyệt chạy trên danh sách thô: crate gộp tên trùng hệt trong chỉ mục.
+    let entries = list_entries(&raw, probe)?;
     let archive =
         ZipArchive::new(BufReader::new(file)).map_err(|error| unreadable(&display, error))?;
     probe.indexed = archive.len();
@@ -101,7 +103,7 @@ pub(super) fn check_zip(
             "ZIP central directory location mismatch",
         ));
     }
-    let entries = list_entries(&archive, &raw, probe)?;
+    check_index(&archive, &raw)?;
     let mut source = ZipSource {
         archive,
         files: entries
@@ -236,9 +238,9 @@ fn read_central_directory(
     Ok(entries)
 }
 
-// Lượt duyệt: tên, mã hóa, nhiều đĩa, phương pháp nén, tên trùng. Chưa mở mục nào.
+// Lượt duyệt: tên, mã hóa, nhiều đĩa, phương pháp nén, tên trùng. Chưa lập chỉ mục,
+// chưa mở mục nào.
 fn list_entries(
-    archive: &Archive,
     raw: &[RawEntry],
     probe: &mut ZipProbe,
 ) -> Result<BTreeMap<String, Entry>, AppError> {
@@ -271,16 +273,6 @@ fn list_entries(
                 format!("Duplicate ZIP entry name; conflicts with {first}"),
             ));
         }
-        // Crate đổi tên theo trường Unicode Path; chỉ nhận khi tên crate thấy là tên gốc.
-        let view = archive
-            .by_index_data(index)
-            .map_err(|error| unreadable(name, error))?;
-        if view.name_raw() != entry.name.as_slice() {
-            return Err(unreadable(name, "ZIP entry name is overridden"));
-        }
-        if view.is_symlink() {
-            return Err(unreadable(name, "Unexpected symbolic link"));
-        }
         entries.insert(
             name.to_owned(),
             Entry {
@@ -291,6 +283,24 @@ fn list_entries(
         );
     }
     Ok(entries)
+}
+
+// Chỉ mục của crate cho danh sách đã qua lượt duyệt. Crate đổi tên theo trường Unicode
+// Path; chỉ nhận khi tên crate thấy là tên gốc, và không nhận symlink.
+fn check_index(archive: &Archive, raw: &[RawEntry]) -> Result<(), AppError> {
+    for (index, entry) in raw.iter().enumerate() {
+        let name = entry.name.escape_ascii().to_string();
+        let view = archive
+            .by_index_data(index)
+            .map_err(|error| unreadable(&name, error))?;
+        if view.name_raw() != entry.name.as_slice() {
+            return Err(unreadable(&name, "ZIP entry name is overridden"));
+        }
+        if view.is_symlink() {
+            return Err(unreadable(&name, "Unexpected symbolic link"));
+        }
+    }
+    Ok(())
 }
 
 // Tên thuần ASCII, hoặc có cờ UTF-8 và byte là UTF-8 hợp lệ. Không đoán bảng mã.
