@@ -202,8 +202,7 @@ impl Editor {
             }
             if req.title.is_empty()
                 && req.doc_kind != DocKind::Body
-                && let Some(doc_id) =
-                    empty_drafts::empty_draft(tx, req.context_id, req.doc_kind, None)?
+                && let Some(doc_id) = empty_drafts::empty_draft(tx, req.context_id, req.doc_kind)?
             {
                 return Ok(EdDocCreateRes {
                     doc_id,

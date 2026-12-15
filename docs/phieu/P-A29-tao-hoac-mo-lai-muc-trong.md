@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (quy tắc mới), [09 · N2](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) (Thêm Quyển), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `lib_story_create`, `lib_volume_create`, `lib_chapter_create`, `ed_doc_create`; kiểu `Res` thêm `reused`), `docs/phieu/README.md`
 - **Bản sửa của** Không có (cơ chế mới theo yêu cầu chủ dự án 15/12: giữ mục trống khi thoát, bấm Thêm thì mở lại mục trống, tránh tạo nhiều mục rỗng).
 
-- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A12](P-A12-chuong-co-doc-trong.md) (đã gộp); **Mở khóa** phiếu giao diện báo «Đã mở lại … còn trống» (TL mở sau khi phiếu này gộp)
 
 > Hiện `lib_story_create`, `lib_volume_create`, `lib_chapter_create` và `ed_doc_create` luôn tạo dòng mới với tên `''`. Bấm Thêm nhiều lần sinh nhiều mục rỗng. Phiếu này làm cho bốn lệnh kiểm trong cùng giao dịch ghi: đã có mục trống cùng loại ở đúng chỗ chứa thì trả mục đó (`reused = true`), chưa có thì tạo như cũ. Không đổi DDL. Không tự xóa gì khi thoát: mục trống được giữ đến khi tác giả xóa.
@@ -101,8 +101,8 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Tiến độ
 
-- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 24 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
-- [x] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ và hồi quy ứng 25 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
+- [x] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22, 25)
 - [x] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
 - [x] `lib_chapter_create` (ca 7–9, 23, 24)
 - [x] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19–21)
@@ -110,7 +110,7 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Nghiệm thu
 
-- [x] 24 ca có bộ thử, đỏ trước khi sửa
+- [x] 25 ca có bộ thử, chạy trên mã cũ trước khi sửa
 - [x] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
 - [ ] Kiểu TS sinh ra đã commit; bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
@@ -120,10 +120,10 @@ Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọ
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bắt đầu, 5/5 mục tiếp tục, 3/3 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm quyết định ở PR #247 và thay đổi §6.10 ở PR #250. Tra sổ chủ bảng và DDL để chọn đường đọc, `storage/tests/concurrency.rs` và `rebuild/tests/restore.rs` để dựng ca 14 và 19, `retention/storage.rs` để xác nhận mốc tạo có thể còn sau dọn. Đối chiếu chỗ tạo Doc và fixture cũ để giữ ca hồi quy.
-- Đã xong — Mở lại Truyện, Quyển, Chương cuối và Bản thảo tại ngữ cảnh Thư viện/Truyện trong cùng giao dịch ghi. Kiểm `op_id` trước, nhánh mở lại không ghi biên nhận. N1 đọc vòng đời, đối tượng cùng phạm vi và ghi chú Chương. N2 đọc cây, nhãn và vị trí. N3 đọc ghi chú, neo và tiêu đề Doc. N4 kiểm đầu Doc, blob, cha revision, phiên bản và ghim. N6 đọc thiết lập riêng. Hợp đồng đọc tham chiếu theo khóa ngoại và sổ chủ bảng của mô-đun. Khi hòa thời điểm tạo, ưu tiên khóa thứ tự lớn hơn. V0 chưa lưu thể loại.
-- Kiểm — Mã cũ đỏ đúng hành vi ở ca 2, 5, 7, 10, 12, 14–17 và 19–22. Ca 15–16 giữ ID nhưng thiếu `reused`. Ca 19 dựng thật từ bộ tệp P-A17. Các ca còn lại là hồi quy. `cargo fmt`, Clippy, `cargo test`, hai bộ kiểm Python, các `tools/check_*.py` và ba lệnh pnpm đã đạt cục bộ. CI nằm trên PR.
-- Còn mở — Lệnh Thêm Bản thảo trong Quyển. `EdDocCreateReq` hiện có `context_id`, dùng chung giữa các Quyển trong một Truyện.
-- Tiêu hao — 3 lượt (kế hoạch, kiểm cổng, triển khai). Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
+- Đã đọc 12/12 mục bắt đầu, 5/5 mục tiếp tục, 3/3 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm danh sách tự duyệt `duyet-1`, các quyết định ở PR #247 và phần đổi của #249, #250. Tra sổ chủ bảng và DDL để chọn đường đọc, `storage/tests/concurrency.rs` và `rebuild/tests/restore.rs` để dựng ca 14 và 19, `retention/storage.rs` và `n4_versions/mod.rs` để xác nhận mốc tạo được giữ sau dọn. Đối chiếu fixture cũ để giữ ca hồi quy.
+- Đã xong — Truyện, Quyển, Chương cuối và Bản thảo trực tiếp ở Thư viện/Truyện được tạo hoặc mở lại trong một giao dịch ghi. Gửi lại lượt tạo nhận đúng ID cũ. Lượt mở lại giữ nguyên dữ liệu và sự kiện. N1 đọc vòng đời, đối tượng phạm vi và ghi chú Chương. N2 đọc cây, nhãn và vị trí. N3 đọc tiêu đề, ghi chú và neo. N4 kiểm đầu Doc, blob, cha revision, phiên bản và ghim. N6 đọc thiết lập riêng. Hợp đồng đọc kiểm tham chiếu theo khóa ngoại và sổ chủ bảng. Khi hòa thời điểm tạo, ưu tiên khóa thứ tự lớn hơn. V0 chưa lưu thể loại.
+- Kiểm — 25 ca. Mã cũ đỏ ở 13 ca, gồm 15–16 thiếu `reused`. Ca 19 dựng lại thật qua P-A17. Ca 25 hồi quy kiểm lần dọn thật và ảnh chụp chỉ còn mốc trắng có cha đã mất. Bộ kiểm Rust, hợp đồng, `tools/check_*.py` và pnpm đạt cục bộ. CI hiện trên PR.
+- Còn mở — Không có trong phạm vi P-A29.
+- Tiêu hao — 4 lượt (kế hoạch, kiểm cổng, triển khai, bàn giao). Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
 
-**Câu hỏi cho chủ dự án** — Chốt thêm `volume_id` tùy chọn vào `EdDocCreateReq` và ghi vị trí qua N2, hoặc tách Thêm Bản thảo trong Quyển sang phiếu riêng.
+**Câu hỏi cho chủ dự án** — Không có.

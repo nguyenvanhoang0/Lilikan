@@ -124,13 +124,12 @@ pub(super) fn empty_last_chapter(
     Ok(None)
 }
 
-/// Xác định chỗ chứa Bản thảo qua hai bảng vị trí do N2 quản lý.
+/// Đọc khóa thứ tự nếu Doc là Bản thảo đặt trực tiếp ở Thư viện hoặc Truyện.
 /// Doc cũ chưa có dòng vị trí được xem là đặt trực tiếp ở ngữ cảnh của nó.
 pub(in crate::foundation) fn draft_sort_key(
     conn: &Connection,
     context: ContextId,
     doc: DocId,
-    container: Option<VolumeId>,
 ) -> Result<Option<String>, AppError> {
     let context = context.to_bytes();
     let doc = doc.to_bytes();
@@ -144,16 +143,12 @@ pub(in crate::foundation) fn draft_sort_key(
     }
     let placement = conn
         .query_row(
-            "SELECT volume_id, sort_key FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
+            "SELECT volume_id IS NOT NULL, sort_key FROM doc_placements
+             WHERE context_id = ?1 AND doc_id = ?2",
             id,
-            |row| {
-                Ok((
-                    row.get::<_, Option<[u8; 16]>>(0)?.map(VolumeId::from_bytes),
-                    row.get::<_, String>(1)?,
-                ))
-            },
+            |row| Ok((row.get::<_, bool>(0)?, row.get::<_, String>(1)?)),
         )
         .optional()?;
-    let (volume, key) = placement.unwrap_or_default();
-    Ok((volume == container).then_some(key))
+    let (in_volume, key) = placement.unwrap_or_default();
+    Ok((!in_volume).then_some(key))
 }
