@@ -11,7 +11,8 @@ pub(super) fn has_verified_signature(file: impl Read, entry: &PackageFile) -> io
     let mut digest = Sha256::new();
     let mut bytes = 0;
     let mut line = Vec::new();
-    let mut found = false;
+    let mut invalid_utf8 = false;
+    let (mut tcvn3_words, mut vni_words) = (0, 0);
     loop {
         line.clear();
         let count = reader.read_until(b'\n', &mut line)?;
@@ -20,19 +21,18 @@ pub(super) fn has_verified_signature(file: impl Read, entry: &PackageFile) -> io
         }
         bytes += count as u64;
         digest.update(&line);
-        found |= std::str::from_utf8(&line).is_err() && resembles_legacy(&line);
+        invalid_utf8 |= std::str::from_utf8(&line).is_err();
+        // Đếm riêng từng bảng mã trên cả lô. LF cũng là ranh giới từ.
+        for word in line.split(|byte| byte.is_ascii() && !byte.is_ascii_alphabetic()) {
+            tcvn3_words += usize::from(tcvn3_word(word));
+            vni_words += usize::from(vni_word(word));
+        }
     }
-    Ok(found && bytes == entry.bytes && format!("{:x}", digest.finalize()) == entry.sha256)
-}
-
-fn resembles_legacy(line: &[u8]) -> bool {
-    // TCVN3 dùng một byte cho nguyên âm có dấu. VNI-Windows đặt byte dấu
-    // sau nguyên âm ASCII. Đòi dấu hiệu trong hai từ, vì một byte riêng
-    // không đủ phân biệt bảng mã với UTF-8 bị hỏng.
-    let words = line.split(|byte| byte.is_ascii() && !byte.is_ascii_alphabetic());
-    let two_words =
-        |matches: fn(&[u8]) -> bool| words.clone().filter(|word| matches(word)).nth(1).is_some();
-    two_words(tcvn3_word) || two_words(vni_word)
+    // Chỉ kết luận sau khi đọc hết và so kê khai trên chính các byte đã đếm.
+    let matches_manifest =
+        bytes == entry.bytes && format!("{:x}", digest.finalize()) == entry.sha256;
+    let has_signature = tcvn3_words >= 2 || vni_words >= 2;
+    Ok(invalid_utf8 && has_signature && matches_manifest)
 }
 
 fn tcvn3_word(word: &[u8]) -> bool {

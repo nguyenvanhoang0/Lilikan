@@ -88,12 +88,12 @@ Không migration. Không ghi bảng nào.
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 5/5 mục phiếu và 1/1 mục Rust. Đối chiếu quyết định mới trong #233 và #239. Đọc thêm danh sách tự kiểm và độ sâu L3 của `duyet-pr.md`, DDL `doc_revisions` và `scope_shared_refs` để đối chiếu đích, Bàn giao A15/A17 và phần kiểm phiên bản, đường dẫn, digest trong `package/reader.rs` để xác định kết quả nền. Tra bốn danh mục theo phiếu và 17 §6.8 để chọn đối chứng Unicode.
-- **Đã xong** Kiểm gói thư mục v2 theo hai trần byte và số tệp, tái sử dụng bộ đọc P-A15. Xem trước phạm vi, mốc, đích thiếu và trùng ID trong một giao dịch đọc, giữ nguyên byte Workspace. Revision khác payload hiện `conflict.state` với `kind = identity`, giữ bản đích. Điểm nối P-A25 là `n1_vault::import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>`.
-- **Kiểm** Năm ca đỏ trên đường đọc cũ, gồm hai phép thử độc lập trong ca 6. Ca 3 và 5 xanh hồi quy. Tất cả bộ thử A18 xanh sau sửa. Mẫu TCVN3 đã đối chiếu với `iconv`, mẫu VNI-Windows tự dựng theo bảng VNI và chưa có công cụ đối chiếu độc lập. Rust fmt, Clippy, test, mọi `tools/check_*.py`, SQLite 2.312 ca, hợp đồng 222 ca và pnpm check, lint, format đạt.
-- **Còn mở** PR #233 sẵn sàng duyệt vòng 1. P-A25 dựng vùng tạm, P-A28 đọc ZIP và kiểm tỷ lệ nén.
-- **Tiêu hao** 3 phiên làm phiếu và 1 lượt kiểm phản hồi TL. Chưa có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục sửa góp ý và 5/5 mục phiếu. Đọc thêm phần Bảng ca trong PR TL #243 để đối chiếu các ca 8–12 và công đoạn duyệt vòng 2. Đã đối chiếu báo cáo vòng 1, quyết định TL #239 và các đính chính trên #233.
+- **Đã xong** Xem trước gói thư mục v2 theo hai trần byte và số tệp, tái sử dụng bộ đọc P-A15. Đối chiếu phạm vi, mốc, đích thiếu và trùng ID trong một giao dịch đọc, giữ nguyên byte Workspace. Revision khác payload hiện `conflict.state` với `kind = identity`. Dấu hiệu TCVN3 và VNI-Windows đếm riêng trong từng lô. Chỉ báo bảng mã cũ sau khi so độ dài và SHA-256 trên các byte đã đọc. Điểm nối P-A25 là `n1_vault::import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>`.
+- **Kiểm** 12 ca trong Bảng ca có bộ thử. Với mã cũ và bộ thử mới, `cargo test` trên CI tái hiện cả hai mẫu ca 8 trả `io.unreadable` thay vì `io.legacy_encoding`; ca 9–12 xanh hồi quy. Bộ kiểm đầy đủ của bản sửa chạy trong CI của [PR #233](https://github.com/nguyenvanhoang0/Lilikan/pull/233). Mẫu TCVN3 đã đối chiếu với `iconv`, mẫu VNI-Windows dựng từ bảng VNI và chưa có công cụ đối chiếu độc lập.
+- **Còn mở** Duyệt vòng 2. P-A25 dựng vùng tạm và so payload ngoài revision. P-A28 đọc ZIP và kiểm tỷ lệ nén.
+- **Tiêu hao** 4 phiên làm phiếu và 1 lượt kiểm phản hồi TL. Chưa có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Đã chốt trong quyết định TL #239.
+Đã chốt trong #239 và bình luận TL ngày 15/12 trên #233.
