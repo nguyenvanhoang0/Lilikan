@@ -22,7 +22,7 @@ use super::{
     job::await_enrollment,
     process::{TestDirectory, mark_failure_reported, page_error, readings},
     replacement_fixture,
-    wait::{LIMIT, Signal, TICK, wait},
+    wait::{LATE_OBSERVATION, LIMIT, Signal, TICK, wait},
 };
 
 pub(super) use super::process::Process;
@@ -453,7 +453,7 @@ pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Pr
         clock::now,
         thread::sleep,
         || {
-            let signal = written().map_or(Signal::Pending, Signal::Written);
+            let signal = written().map_or(Signal::Unwritten, Signal::Written);
             page_error().map_or(signal, Signal::PageError)
         },
         readings,
@@ -462,6 +462,7 @@ pub(super) fn started(mode: &str) -> (MutexGuard<'static, ()>, TestDirectory, Pr
             || clock::now().saturating_sub(start),
             thread::sleep,
             written,
+            LATE_OBSERVATION,
         );
         mark_failure_reported();
         panic!("A completed setup: {error}");

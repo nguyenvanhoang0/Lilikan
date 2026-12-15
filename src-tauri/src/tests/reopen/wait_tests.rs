@@ -2,7 +2,7 @@
 
 use std::{cell::Cell, time::Duration};
 
-use super::{Failure, Reading, Signal, TICK, wait};
+use super::{Failure, LATE_OBSERVATION, Reading, Signal, TICK, wait};
 
 fn ms(value: u64) -> Duration {
     Duration::from_millis(value)
@@ -20,6 +20,7 @@ fn reading(role: &str, now: u64, prepared_at: u64) -> Reading {
         ready_signal: prepared.map(|at| at + ms(1)).filter(|at| *at <= ms(now)),
         ready_signal_seen: prepared.map(|_| ms(now)),
         prepares: role == "A",
+        job: None,
         exit: None,
         stderr: None,
     }
@@ -39,7 +40,7 @@ fn simulate(
             if clock.get() >= signal {
                 Signal::Written(ms(signal))
             } else {
-                Signal::Pending
+                Signal::Unwritten
             }
         },
         || inspect(clock.get()),
@@ -216,12 +217,12 @@ fn normal_poll_keeps_cutoff_snapshot_and_late_marker() {
         Duration::ZERO,
         elapsed,
         pause,
-        || written().map_or(Signal::Pending, Signal::Written),
+        || written().map_or(Signal::Unwritten, Signal::Written),
         || vec![reading("A", clock.get(), 15_100)],
     )
     .unwrap_err();
     assert_eq!(clock.get(), 15_000);
-    failure.observe_late(elapsed, pause, written);
+    failure.observe_late(elapsed, pause, written, LATE_OBSERVATION);
     let now = clock.get();
     assert_eq!(failure.elapsed, ms(15_000));
     assert_eq!(now, 15_100);
@@ -322,7 +323,7 @@ fn page_error_is_a_separate_immediate_failure() {
             if clock.get() >= 800 {
                 Signal::PageError("original page error".into())
             } else {
-                Signal::Pending
+                Signal::Unwritten
             }
         },
         || vec![reading("A", clock.get(), u64::MAX)],
@@ -347,7 +348,7 @@ fn timely_marker_published_during_snapshot_is_accepted() {
             if time.get() >= 14_900 {
                 Signal::Written(ms(14_900))
             } else {
-                Signal::Pending
+                Signal::Unwritten
             }
         },
         || {
@@ -383,7 +384,7 @@ fn second_probe_requires_proof_of_a_matching_timely_write() {
     for (signal, category) in [
         (Signal::Written(ms(15_000)), "cham_khoi_dong"),
         (Signal::Seen, "khong_tin_hieu"),
-        (Signal::Pending, "khong_tin_hieu"),
+        (Signal::Unwritten, "khong_tin_hieu"),
     ] {
         let time = Cell::new(14_890);
         let mut second = Some(signal);
@@ -393,7 +394,7 @@ fn second_probe_requires_proof_of_a_matching_timely_write() {
             |_| panic!("the cutoff poll must decide"),
             || {
                 if time.get() < 15_000 {
-                    Signal::Pending
+                    Signal::Unwritten
                 } else {
                     second.take().unwrap()
                 }
@@ -426,7 +427,7 @@ fn second_probe_does_not_hide_an_unexpected_exit() {
             if time.get() >= 14_900 {
                 Signal::Written(ms(14_900))
             } else {
-                Signal::Pending
+                Signal::Unwritten
             }
         },
         || {
@@ -461,7 +462,7 @@ fn interrupted_marker_read(
             } else {
                 // Lệnh đọc đã trả về «chưa có» trước khi luồng bị tạm dừng.
                 time.set(15_010);
-                Signal::Pending
+                Signal::Unwritten
             }
         },
         || {
@@ -528,6 +529,7 @@ fn a_marker_written_after_a_stalled_read_remains_late() {
         || ms(time.get()),
         |delay| time.set(tick(time.get(), delay)),
         || (time.get() >= 15_100).then(|| ms(15_100)),
+        LATE_OBSERVATION,
     );
     assert_eq!(failure.elapsed, ms(15_000));
     assert_eq!(failure.late_signal, Some((ms(15_100), ms(15_100))));

@@ -1,4 +1,18 @@
+$started = [System.Diagnostics.Stopwatch]::GetTimestamp()
 $ErrorActionPreference = 'Stop'
+
+function Write-JobMarker([string]$name, [long]$ticks) {
+    $frequency = [System.Diagnostics.Stopwatch]::Frequency
+    [long]$remainder = 0
+    $wholeSeconds = [Math]::DivRem($ticks, $frequency, [ref]$remainder)
+    $fractionNs = [Math]::DivRem(($remainder * 1000000000L), $frequency, [ref]$remainder)
+    $ns = $wholeSeconds * 1000000000L + $fractionNs
+    $path = [IO.Path]::Combine($env:LILIKAN_REOPEN_JOB_DATA, $name)
+    [IO.File]::WriteAllText($path + '.mark-tmp', $ns.ToString([Globalization.CultureInfo]::InvariantCulture))
+    [IO.File]::Move($path + '.mark-tmp', $path)
+}
+
+Write-JobMarker 'job-started' $started
 Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
@@ -92,4 +106,5 @@ public static class ReopenJob {
     }
 }
 '@
+Write-JobMarker 'job-compiled' ([System.Diagnostics.Stopwatch]::GetTimestamp())
 [ReopenJob]::Run($env:LILIKAN_REOPEN_JOB_DATA, [int]$env:LILIKAN_REOPEN_JOB_LIMIT, [int]$env:LILIKAN_REOPEN_JOB_POLL)

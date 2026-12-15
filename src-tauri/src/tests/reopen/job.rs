@@ -15,6 +15,7 @@ use super::{
 };
 
 pub(super) const JOB_DATA: &str = "LILIKAN_REOPEN_JOB_DATA";
+const JOB_LATE_OBSERVATION: Duration = Duration::from_secs(5);
 
 pub(super) struct Job {
     data: PathBuf,
@@ -57,9 +58,20 @@ impl Job {
     fn await_ready(
         &mut self,
         now: impl Fn() -> Duration,
-        pause: impl FnMut(Duration),
+        mut pause: impl FnMut(Duration),
     ) -> Result<(), Box<Failure>> {
-        self.await_marker(self.owner.started, "job-ready", now, pause, Vec::new)
+        let start = self.owner.started;
+        let marker = self.data.join("job-ready");
+        self.await_marker(start, &marker, &now, &mut pause, Vec::new)
+            .map_err(|mut error| {
+                error.observe_late(
+                    || now().saturating_sub(start),
+                    &mut pause,
+                    || clock::read(&marker).map(|at| at.saturating_sub(start)),
+                    JOB_LATE_OBSERVATION,
+                );
+                error
+            })
     }
 
     pub(super) fn enroll(
@@ -71,13 +83,8 @@ impl Job {
         // Nếu pipe đã đóng, vòng chờ thu mã thoát và stderr của chủ Job.
         let stdin = self.owner.child.stdin.as_mut().unwrap();
         let _ = writeln!(stdin, "{pid}");
-        self.await_marker(
-            start,
-            &format!("job-enrolled-{pid}"),
-            clock::now,
-            thread::sleep,
-            inspect_children,
-        )
+        let marker = self.data.join(format!("job-enrolled-{pid}"));
+        self.await_marker(start, &marker, clock::now, thread::sleep, inspect_children)
     }
 
     pub(super) fn snapshot(&mut self) -> Reading {
@@ -87,18 +94,17 @@ impl Job {
     fn await_marker(
         &mut self,
         start: Duration,
-        name: &str,
+        marker: &Path,
         now: impl Fn() -> Duration,
         pause: impl FnMut(Duration),
         mut inspect_children: impl FnMut() -> Vec<Reading>,
     ) -> Result<(), Box<Failure>> {
-        let marker = self.data.join(name);
         wait(
             start,
             now,
             pause,
             || {
-                let signal = clock::read(&marker).map_or(Signal::Pending, |at| {
+                let signal = clock::read(marker).map_or(Signal::Unwritten, |at| {
                     Signal::Written(at.saturating_sub(start))
                 });
                 page_error().map_or(signal, Signal::PageError)

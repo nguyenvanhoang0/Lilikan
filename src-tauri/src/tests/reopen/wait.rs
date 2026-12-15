@@ -6,7 +6,13 @@ pub(super) const TICK: Duration = Duration::from_millis(10);
 pub(super) const LIMIT: Duration = Duration::from_secs(15);
 const STDERR_LINES: usize = 20;
 // Cửa sổ lấy bằng chứng sau hạn, tách khỏi quyết định của lượt chờ.
-const LATE_OBSERVATION: Duration = Duration::from_millis(200);
+pub(super) const LATE_OBSERVATION: Duration = Duration::from_millis(200);
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct JobProgress {
+    pub(super) started: Option<Duration>,
+    pub(super) compiled: Option<Duration>,
+}
 
 #[derive(Clone, Debug)]
 pub(super) struct Reading {
@@ -19,6 +25,7 @@ pub(super) struct Reading {
     pub(super) ready_signal: Option<Duration>,
     pub(super) ready_signal_seen: Option<Duration>,
     pub(super) prepares: bool,
+    pub(super) job: Option<JobProgress>,
     pub(super) exit: Option<(Duration, Option<i32>, bool)>,
     pub(super) stderr: Option<PathBuf>,
 }
@@ -31,6 +38,10 @@ impl Reading {
         self.ready = self.ready.filter(|at| *at < self.elapsed);
         self.prepared_seen = self.prepared.and(self.prepared_seen);
         self.ready_signal_seen = self.ready_signal.and(self.ready_signal_seen);
+        if let Some(job) = &mut self.job {
+            job.started = job.started.filter(|at| *at < self.elapsed);
+            job.compiled = job.compiled.filter(|at| *at < self.elapsed);
+        }
         self.exit = self.exit.filter(|(at, _, _)| *at <= self.elapsed);
     }
 }
@@ -40,6 +51,10 @@ impl fmt::Display for Reading {
         let mark = |point: Option<Duration>| point.map(|point| point.as_millis());
         let stage = if self.ready.is_some() {
             "ready"
+        } else if self.job.is_some_and(|job| job.compiled.is_some()) {
+            "compiled"
+        } else if self.job.is_some_and(|job| job.started.is_some()) {
+            "started"
         } else if self.prepared.is_some() {
             "prepared"
         } else {
@@ -70,6 +85,14 @@ impl fmt::Display for Reading {
             mark(self.prepared_seen),
             mark(self.ready_signal_seen)
         )?;
+        if let Some(job) = self.job {
+            write!(
+                log,
+                ", job-started={:?} ms, job-compiled={:?} ms",
+                mark(job.started),
+                mark(job.compiled)
+            )?;
+        }
         if let Some(path) = &self.stderr {
             let stderr = fs::read(path).unwrap_or_default();
             let stderr = String::from_utf8_lossy(&stderr);
@@ -125,6 +148,7 @@ impl fmt::Display for Failure {
 pub(super) enum Signal {
     Pending,
     Seen,
+    Unwritten,
     Written(Duration),
     PageError(String),
 }
@@ -144,18 +168,25 @@ pub(super) fn wait<S: Into<Signal>>(
 ) -> Result<(), Box<Failure>> {
     let elapsed = || now().saturating_sub(start);
     let mut sample = || {
+        let began = elapsed();
         let signal = probe().into();
         let seen = elapsed();
         let readings = inspect();
-        (signal, seen, readings, elapsed())
+        (began, signal, seen, readings, elapsed())
     };
     loop {
-        // Mốc điều kiện đúng thuộc phép kiểm tín hiệu. Ảnh chụp sau đó chốt trạng thái thoát.
-        let (mut signal, mut seen, mut readings, mut observed) = sample();
+        let (began, mut signal, mut seen, mut readings, mut observed) = sample();
         let mut early_exit = unexpected_exit(&readings);
-        if !early_exit && matches!(signal, Signal::Pending) && seen < LIMIT && observed >= LIMIT {
-            // Marker có thể được ghi đúng hạn khi đang lấy ảnh. Đọc lại đúng tín hiệu đang chờ.
-            (signal, seen, readings, observed) = sample();
+        // Luồng có thể bị tạm dừng trong khi đọc hoặc chụp trạng thái tiến trình.
+        // Marker vắng hoặc muộn cần một lần đọc bắt đầu từ hạn trở đi.
+        let needs_cutoff_read = match &signal {
+            Signal::Unwritten => began < LIMIT,
+            Signal::Written(at) => began < LIMIT && *at >= LIMIT,
+            Signal::Pending => seen < LIMIT,
+            Signal::Seen | Signal::PageError(_) => false,
+        };
+        if !early_exit && needs_cutoff_read && observed >= LIMIT {
+            (_, signal, seen, readings, observed) = sample();
             early_exit = unexpected_exit(&readings);
         }
         let (category, decided, page_error) = if let Signal::PageError(ref error) = signal
@@ -218,20 +249,22 @@ impl Failure {
         elapsed: impl Fn() -> Duration,
         mut pause: impl FnMut(Duration),
         mut written: impl FnMut() -> Option<Duration>,
+        window: Duration,
     ) {
         if self.late_signal.is_some()
             || !matches!(self.category, "cham_khoi_dong" | "khong_tin_hieu")
         {
             return;
         }
+        let end = LIMIT + window;
         loop {
             let marker = written();
             let seen = elapsed();
-            if let Some(at) = marker.filter(|at| *at >= LIMIT) {
+            if let Some(at) = marker.filter(|at| (LIMIT..=end).contains(at)) {
                 self.late_signal = Some((at, seen));
                 return;
             }
-            let remaining = (LIMIT + LATE_OBSERVATION).saturating_sub(seen);
+            let remaining = end.saturating_sub(seen);
             if remaining.is_zero() {
                 return;
             }

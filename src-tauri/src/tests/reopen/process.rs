@@ -12,7 +12,7 @@ use std::{
 use super::{
     clock,
     job::{JOB_DATA, Job},
-    wait::Reading,
+    wait::{JobProgress, Reading},
 };
 
 thread_local! {
@@ -74,6 +74,7 @@ pub(super) struct TrackedChild {
     pub(super) started: Duration,
     prepared_mark: PathBuf,
     ready_mark: PathBuf,
+    job_marks: Option<(PathBuf, PathBuf)>,
     allows_successful_exit: bool,
     pub(super) reading: Reading,
 }
@@ -134,11 +135,15 @@ impl TrackedChild {
                 data.join(format!("{role}-ready")),
             ),
         };
+        let job_marks = (role == "job")
+            .then(|| (data.join("job-started"), data.join("job-compiled")));
+        let job = job_marks.as_ref().map(|_| JobProgress::default());
         Self {
             child,
             started,
             prepared_mark,
             ready_mark,
+            job_marks,
             allows_successful_exit: matches!(role, "b" | "c" | "d"),
             reading: Reading {
                 role: role.to_ascii_uppercase(),
@@ -150,6 +155,7 @@ impl TrackedChild {
                 ready_signal: None,
                 ready_signal_seen: None,
                 prepares: matches!(role, "a" | "receiver" | "foreign" | "job"),
+                job,
                 exit: None,
                 stderr: Some(stderr),
             },
@@ -183,6 +189,15 @@ impl TrackedChild {
             .prepared
             .zip(self.reading.ready_signal)
             .map(|(prepared, signal)| prepared.max(signal));
+        if let Some((started_mark, compiled_mark)) = &self.job_marks
+            && let Some(job) = &mut self.reading.job
+        {
+            let relative = |path: &Path| {
+                clock::read(path).map(|at| at.saturating_sub(self.started))
+            };
+            job.started = job.started.or_else(|| relative(started_mark));
+            job.compiled = job.compiled.or_else(|| relative(compiled_mark));
+        }
         self.reading.elapsed = age;
         let status = self.child.try_wait().unwrap();
         if let Some(status) = status {
