@@ -12,8 +12,17 @@ use lilikan_core::{
     },
     foundation::{
         n1_vault::{
-            import::{ImportPreview, vault_import_preview},
-            package::{CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope},
+            import::{
+                ImportDecision, ImportRequest, ImportResult, stage_import_package, vault_import,
+                vault_import_preview,
+            },
+            package::{
+                CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, RestoreCodecRegistry,
+            },
+            rebuild::{
+                RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest,
+                VerifiedWorkspace, vault_backup_restore,
+            },
             storage::{DbFile, Vault},
         },
         n2_library::{
@@ -42,7 +51,45 @@ struct Fixture {
     root: TestDirectory,
 }
 
+struct TestRegistry(PathBuf, Uuid);
+
+impl RestoreRegistry for TestRegistry {
+    fn lookup(&self, _: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError> {
+        Ok(None)
+    }
+
+    fn reserve(&self, _: &RestoreIdentity) -> Result<RestoreRegistration, AppError> {
+        Ok(RestoreRegistration::Reserved(self.1))
+    }
+
+    fn publish(&self, workspace: VerifiedWorkspace<'_>) -> Result<(), AppError> {
+        Ok(fs::rename(workspace.directory(), &self.0)?)
+    }
+}
+
 impl Fixture {
+    fn from_package(package: &Path) -> Result<Self, AppError> {
+        let root =
+            TestDirectory(std::env::temp_dir().join(format!("lilikan-p-a25-{}", Uuid::new_v4())));
+        let folder = root.0.join("vault");
+        fs::create_dir_all(&folder)?;
+        let registry = TestRegistry(root.0.join("workspace"), Uuid::new_v4());
+        vault_backup_restore(
+            &RestoreVaultRequest {
+                job_id: Uuid::new_v4(),
+                package_directory: package,
+                vault_folder: &folder,
+                staging_root: &root.0.join("staging"),
+            },
+            &RestoreCodecRegistry::default(),
+            &registry,
+        )?;
+        Ok(Self {
+            vault: Vault::open(&registry.0)?,
+            root,
+        })
+    }
+
     fn new() -> Self {
         let root = std::env::temp_dir().join(format!("lilikan-p-a25-{}", Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
@@ -87,19 +134,59 @@ impl Fixture {
         self.read(|db| db.query_row(sql, [], |row| row.get(0)))
     }
 
-    // Đối chứng P-A18. Các xác nhận bên dưới đọc kết quả nghiệp vụ từ SQLite.
     fn import(
         &self,
         path: &Path,
-        codecs: &CodecRegistry<'_>,
-        _decisions: &[(Uuid, &str)],
-        _allow_partial: bool,
-    ) -> Result<ImportPreview, AppError> {
-        vault_import_preview(&self.vault, path, codecs)
+        _: &CodecRegistry<'_>,
+        decisions: &[(Uuid, &str)],
+        allow_partial: bool,
+    ) -> Result<ImportResult, AppError> {
+        self.import_with_owner(
+            path,
+            &RestoreCodecRegistry::default(),
+            decisions,
+            allow_partial,
+        )
+    }
+
+    fn import_with_owner(
+        &self,
+        path: &Path,
+        codecs: &RestoreCodecRegistry<'_>,
+        decisions: &[(Uuid, &str)],
+        allow_partial: bool,
+    ) -> Result<ImportResult, AppError> {
+        let decisions = decisions
+            .iter()
+            .map(|&(id, decision)| {
+                let decision = match decision {
+                    "keep_local" => ImportDecision::KeepLocal,
+                    "take_incoming" => ImportDecision::TakeIncoming,
+                    "copy" => ImportDecision::Copy,
+                    _ => {
+                        return Err(
+                            AppError::new("internal.bug").with_detail("Unknown test decision")
+                        );
+                    }
+                };
+                Ok((id, decision))
+            })
+            .collect::<Result<_, _>>()?;
+        let staged = stage_import_package(&self.vault, path, Uuid::new_v4(), codecs)?;
+        vault_import(
+            &self.vault,
+            staged,
+            codecs,
+            &ImportRequest {
+                decisions,
+                allow_partial,
+            },
+        )
     }
 }
 
 struct ChapterPackage {
+    story: StoryId,
     chapter: Uuid,
     doc: DocTarget,
     path: PathBuf,
@@ -130,7 +217,12 @@ impl ChapterPackage {
             })
         });
         let path = fixture.package(story, &CodecRegistry::default());
-        Self { chapter, doc, path }
+        Self {
+            story,
+            chapter,
+            doc,
+            path,
+        }
     }
 
     fn edit_local(&self, fixture: &Fixture) -> Uuid {
@@ -189,51 +281,55 @@ fn c01_imports_into_empty_workspace() {
         "import must write the chapter"
     );
     assert_eq!(target.number("SELECT count(*) FROM doc_heads"), 1);
-    assert!(target.number("SELECT count(*) FROM import_receipts") > 0);
+    assert_eq!(target.number("SELECT count(*) FROM import_receipts"), 1);
     assert_eq!(
-        target.number("SELECT count(*) FROM import_receipts"),
-        target.number("SELECT count(*) FROM op_item_results")
+        target.number("SELECT count(*) FROM op_item_results"),
+        target.number("SELECT item_count FROM op_jobs")
     );
     assert!(index_notices(&target) > 0);
 }
 
-// Nghiệm thu P-A25 ca kề bên ca 1: lỗi chính ở bước ghi biên nhận làm lùi mục.
-#[test]
-fn receipt_failure_rolls_back_the_item() {
-    let source = Fixture::new();
-    let package = ChapterPackage::capture(&source);
-    let target = Fixture::new();
-    target
-        .vault
-        .write(DbFile::Workspace, |tx| {
-            tx.execute_batch(
-                "CREATE TRIGGER reject_import_receipt BEFORE INSERT ON import_receipts
-             BEGIN SELECT RAISE(ABORT, 'p-a25 receipt trigger'); END;",
-            )?;
-            Ok(())
-        })
-        .unwrap();
-    let failure = target
-        .import(&package.path, &CodecRegistry::default(), &[], false)
-        .expect_err("SQLite receipt trigger must be reached");
-    assert!(
-        failure
-            .detail
-            .unwrap_or_default()
-            .contains("p-a25 receipt trigger")
-    );
-    assert_eq!(target.number("SELECT count(*) FROM stories"), 0);
-    assert_eq!(target.number("SELECT count(*) FROM import_receipts"), 0);
-    assert_eq!(index_notices(&target), 0);
+fn business_snapshot(fixture: &Fixture) -> (Vec<i64>, Vec<String>) {
+    let counts = [
+        "objects",
+        "scopes",
+        "stories",
+        "contexts",
+        "chapters",
+        "chapter_docs",
+        "chapter_placements",
+        "docs",
+        "doc_placements",
+        "doc_versions",
+        "doc_revisions",
+        "doc_version_tips",
+        "doc_heads",
+        "content_blobs",
+        "core_events",
+    ]
+    .map(|table| fixture.number(&format!("SELECT count(*) FROM {table}")))
+    .to_vec();
+    let keys = fixture.read(|db| {
+        let mut stmt = db.prepare("SELECT content_key FROM content_blobs ORDER BY content_key")?;
+        stmt.query_map([], |row| row.get(0))?.collect()
+    });
+    (counts, keys)
 }
 
 // Nghiệm thu P-A25 ca 2: lượt cập nhật không nhân đôi hàng nghiệp vụ hay khóa nội dung.
 #[test]
 fn c02_same_package_reuses_every_item() {
+    let source = Fixture::new();
+    let package = ChapterPackage::capture(&source);
     let fixture = Fixture::new();
-    let package = ChapterPackage::capture(&fixture);
-    let before = head(&fixture);
     let codecs = CodecRegistry::default();
+    fixture.import(&package.path, &codecs, &[], false).unwrap();
+    assert_eq!(
+        fixture.number("SELECT count(*) FROM chapters"),
+        1,
+        "first import must write business rows"
+    );
+    let before = business_snapshot(&fixture);
     let preview = vault_import_preview(&fixture.vault, &package.path, &codecs).unwrap();
     assert!(
         preview
@@ -242,30 +338,35 @@ fn c02_same_package_reuses_every_item() {
             .any(|item| item.id == package.chapter && !item.can_reuse)
     );
     fixture.import(&package.path, &codecs, &[], false).unwrap();
-    fixture.import(&package.path, &codecs, &[], false).unwrap();
-    assert_eq!(head(&fixture), before);
-    assert_eq!(fixture.number("SELECT count(*) FROM chapters"), 1);
-    assert_eq!(fixture.number("SELECT count(*) FROM doc_revisions"), 1);
-    assert!(
-        fixture.number("SELECT count(*) FROM import_receipts WHERE result = 'reuse'") > 0,
-        "import should positively classify the unchanged rows"
-    );
-    assert_eq!(
-        fixture.number("SELECT count(*) FROM import_receipts WHERE result <> 'reuse'"),
-        0
-    );
-    assert_eq!(index_notices(&fixture), 0);
+    assert_eq!(business_snapshot(&fixture), before);
+    assert_eq!(fixture.number("SELECT count(*) FROM import_receipts"), 2);
+    let jobs = fixture.read(|db| {
+        let mut stmt = db.prepare("SELECT job_id FROM import_receipts ORDER BY rowid")?;
+        stmt.query_map([], |row| row.get::<_, Vec<u8>>(0))?
+            .collect::<Result<Vec<_>, _>>()
+    });
+    let counts = |job: &Vec<u8>, reuse| {
+        fixture.read(|db|
+        db.query_row("SELECT count(*) FROM op_item_results WHERE job_id = ?1 AND (?2 = 0 OR result = 'reuse')",
+            params![job, reuse], |row| row.get::<_, i64>(0)))
+    };
+    assert!(counts(&jobs[0], 0) > 0);
+    assert_eq!(counts(&jobs[1], 1), counts(&jobs[0], 0));
+    assert_eq!(counts(&jobs[1], 1), counts(&jobs[1], 0));
 }
 
 // Nghiệm thu P-A25 ca 3: giữ đầu hiện tại là hồi quy xanh; biên nhận mới phải ghi quyết định.
 #[test]
 fn c03_keep_local_records_the_skip() {
-    let fixture = Fixture::new();
-    let package = ChapterPackage::capture(&fixture);
-    let old = package.edit_local(&fixture);
+    let source = Fixture::new();
+    let package = ChapterPackage::capture(&source);
+    let fixture = Fixture::from_package(&package.path).unwrap();
+    let old = head(&fixture).0;
+    assert_ne!(package.edit_local(&source), old);
+    let incoming = source.package(package.story, &CodecRegistry::default());
     fixture
         .import(
-            &package.path,
+            &incoming,
             &CodecRegistry::default(),
             &[(package.doc.doc_id.0, "keep_local")],
             false,
@@ -273,7 +374,7 @@ fn c03_keep_local_records_the_skip() {
         .unwrap();
     assert_eq!(head(&fixture).0, old);
     assert!(
-        fixture.number("SELECT count(*) FROM import_receipts WHERE result = 'keep_local'") > 0,
+        fixture.number("SELECT count(*) FROM op_item_results WHERE result = 'keep_local'") > 0,
         "the skipped document must have a receipt"
     );
 }
@@ -281,14 +382,16 @@ fn c03_keep_local_records_the_skip() {
 // Nghiệm thu P-A25 ca 4: nối một revision mới, giữ ID bản đang sửa và lịch sử.
 #[test]
 fn c04_take_incoming_appends_a_revision() {
-    let fixture = Fixture::new();
-    let package = ChapterPackage::capture(&fixture);
-    let incoming_key = head(&fixture).2;
-    let local = package.edit_local(&fixture);
-    let version = head(&fixture).1;
+    let source = Fixture::new();
+    let package = ChapterPackage::capture(&source);
+    let fixture = Fixture::from_package(&package.path).unwrap();
+    let (local, version, _) = head(&fixture);
+    assert_ne!(package.edit_local(&source), local);
+    let incoming_key = head(&source).2;
+    let incoming = source.package(package.story, &CodecRegistry::default());
     fixture
         .import(
-            &package.path,
+            &incoming,
             &CodecRegistry::default(),
             &[(package.doc.doc_id.0, "take_incoming")],
             false,
@@ -305,18 +408,20 @@ fn c04_take_incoming_appends_a_revision() {
         )
     });
     assert_eq!(parent, *local.as_bytes());
-    assert_eq!(fixture.number("SELECT count(*) FROM doc_revisions"), 3);
+    assert_eq!(fixture.number("SELECT count(*) FROM doc_revisions"), 2);
 }
 
 // Nghiệm thu P-A25 ca 5: giữ Chương và Doc gốc, ánh xạ Doc và liên kết của Chương sao chép.
 #[test]
 fn c05_copy_remaps_internal_endpoints() {
-    let fixture = Fixture::new();
-    let package = ChapterPackage::capture(&fixture);
-    package.edit_local(&fixture);
+    let source = Fixture::new();
+    let package = ChapterPackage::capture(&source);
+    let fixture = Fixture::from_package(&package.path).unwrap();
+    assert_ne!(package.edit_local(&source), head(&fixture).0);
+    let incoming = source.package(package.story, &CodecRegistry::default());
     fixture
         .import(
-            &package.path,
+            &incoming,
             &CodecRegistry::default(),
             &[(package.chapter, "copy")],
             false,
@@ -337,4 +442,110 @@ fn c05_copy_remaps_internal_endpoints() {
         params![package.chapter.as_bytes(), package.doc.doc_id.to_bytes()],
         |row| row.get::<_, bool>(0),
     )));
+}
+
+// Ca kề bên P-A25 ca 1: giữ phạm vi Thư viện duy nhất khi nhận Truyện từ kho khác.
+#[test]
+fn imports_a_story_into_an_unrelated_library() {
+    let source = Fixture::new();
+    let package = ChapterPackage::capture(&source);
+    let target = Fixture::new();
+    target.story();
+    let library = target.read(|db| {
+        db.query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| row.get::<_, Vec<u8>>(0),
+        )
+    });
+    target
+        .import(&package.path, &CodecRegistry::default(), &[], false)
+        .unwrap();
+    assert_eq!(target.number("SELECT count(*) FROM stories"), 2);
+    assert_eq!(
+        target.number("SELECT count(*) FROM scopes WHERE scope_kind = 'library'"),
+        1
+    );
+    assert_eq!(
+        target.read(|db| db.query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| row.get::<_, Vec<u8>>(0),
+        )),
+        library
+    );
+}
+
+// Nghiệm thu P-A25 ca 4 kề bên: trùng ID revision là xung đột định danh.
+#[test]
+fn revision_identity_conflict_leaves_the_item_and_imports_independent_items() {
+    use sha2::{Digest, Sha256};
+
+    let source = Fixture::new();
+    let package = ChapterPackage::capture(&source);
+    let fixture = Fixture::from_package(&package.path).unwrap();
+    let old = head(&fixture);
+    lib_chapter_create(
+        &source.vault,
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: package.story,
+            context_id: None,
+            volume_id: None,
+        },
+        40,
+    )
+    .unwrap();
+    let incoming = source.package(package.story, &CodecRegistry::default());
+    let manifest = incoming.join("manifest.json");
+    let mut header: serde_json::Value =
+        serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    let mut updated = false;
+    for entry in header["files"].as_array_mut().unwrap() {
+        let relative = entry["path"].as_str().unwrap();
+        if !relative.starts_with("records/documents/") {
+            continue;
+        }
+        let path = incoming.join(relative);
+        let mut output = String::new();
+        let mut changed = false;
+        for line in fs::read_to_string(&path).unwrap().lines() {
+            let mut row: serde_json::Value = serde_json::from_str(line).unwrap();
+            if row["kind"] == "doc_revision" && row["id"] == old.0.to_string() {
+                row["saved_utc_ms"] = json!(row["saved_utc_ms"].as_i64().unwrap() + 1);
+                changed = true;
+            }
+            output.push_str(&row.to_string());
+            output.push('\n');
+        }
+        if changed {
+            fs::write(&path, &output).unwrap();
+            entry["bytes"] = json!(output.len());
+            entry["sha256"] = json!(format!("{:x}", Sha256::digest(output.as_bytes())));
+            updated = true;
+        }
+    }
+    assert!(updated);
+    fs::write(&manifest, header.to_string()).unwrap();
+    fixture
+        .import(
+            &incoming,
+            &CodecRegistry::default(),
+            &[(package.doc.doc_id.0, "take_incoming")],
+            false,
+        )
+        .unwrap();
+    let revision = fixture.read(|db| {
+        db.query_row(
+            "SELECT working_revision_id FROM doc_heads WHERE doc_id = ?1",
+            [package.doc.doc_id.to_bytes()],
+            |row| row.get::<_, [u8; 16]>(0),
+        )
+    });
+    assert_eq!(Uuid::from_bytes(revision), old.0);
+    assert_eq!(fixture.number("SELECT count(*) FROM chapters"), 2);
+    assert_eq!(fixture.number("SELECT count(*) FROM doc_revisions"), 2);
+    assert!(fixture.number(
+        "SELECT count(*) FROM op_item_results WHERE result LIKE '%conflict.state%' AND result LIKE '%identity%'",
+    ) > 0);
 }

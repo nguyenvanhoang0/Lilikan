@@ -1,0 +1,423 @@
+//! Ghi các nhóm phụ thuộc đã xác thực và biên nhận của chúng qua hàng việc N1.
+
+use std::{collections::BTreeMap, num::NonZeroU32, sync::atomic::AtomicBool};
+
+use rusqlite::{OptionalExtension, Transaction, params};
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use super::{
+    super::{
+        jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
+        package::{PackageScope, RestoreCodecRegistry},
+        rebuild::rows::RestoreRows,
+        storage::Vault,
+    },
+    StagedImport, foreign,
+    reconcile::{Reconciliation, apply_head},
+    records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
+};
+use crate::{
+    common::{UtcMs, error::AppError},
+    foundation::n4_versions::rebuild_rows::restore_blob,
+};
+
+mod assets;
+mod receipts;
+
+use receipts::{complete, receipt_item, signal_index};
+
+/// Quyết định áp dụng cho một ID nguồn có xung đột.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ImportDecision {
+    KeepLocal,
+    TakeIncoming,
+    Copy,
+}
+
+/// Các quyết định của tác giả đối với gói đã vào vùng tạm.
+#[derive(Default)]
+pub struct ImportRequest {
+    pub decisions: BTreeMap<Uuid, ImportDecision>,
+    pub allow_partial: bool,
+}
+
+/// Phạm vi gói và kết quả việc đã ghi. Codec lạ được giữ để nhập lại sau.
+#[derive(Debug)]
+pub struct ImportResult {
+    pub scope: PackageScope,
+    pub unsupported_codecs: Vec<String>,
+    pub status: JobStatus,
+}
+
+/// Ghi một lượt nhập vào đúng kho đã giữ vùng tạm. Trả `conflict.state`
+/// nếu chưa đồng ý nhập phần hiểu được hoặc việc đã có tiến độ cần P-A26.
+/// Lỗi lô làm lùi dữ liệu và toàn bộ biên nhận của lô đó.
+pub fn vault_import(
+    vault: &Vault,
+    staged: StagedImport,
+    codecs: &RestoreCodecRegistry<'_>,
+    request: &ImportRequest,
+) -> Result<ImportResult, AppError> {
+    if staged.directory().parent() != Some(vault.directory()) {
+        return Err(conflict("Import staging belongs to another vault"));
+    }
+    let unsupported_codecs = staged.unsupported_codecs().to_vec();
+    if !request.allow_partial && !unsupported_codecs.is_empty() {
+        return Err(conflict("Partial import requires approval"));
+    }
+    let source = &staged.source;
+    for (name, records) in &source.module_records {
+        let codec = codecs
+            .get(name)
+            .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
+        for record in records {
+            codec.validate(record)?;
+        }
+    }
+    let manifest = &source.package.manifest;
+    let scope = manifest.scope;
+    let foreign_records = foreign::read(source, staged.directory())?;
+    let mut assets = assets::prepare(vault, &staged)?;
+    let job = vault.enqueue_job(JobRequest {
+        job_id: staged.job_id,
+        job_kind: "vault_import",
+        scope_id: None,
+        format_code: Some("package"),
+    })?;
+    if job.phase != JobPhase::Queued {
+        return Err(conflict("Import job already started"));
+    }
+    let mut import = ImportRun {
+        vault,
+        staged: &staged,
+        probe: CompareRows::default(),
+        reconciliation: None,
+        changed: false,
+        scope_id: None,
+        deferred: Vec::new(),
+    };
+    let mut batches = source.module_records.iter();
+    let mut first = true;
+    let mut foreign_records = Some(foreign_records);
+    let status = vault.run_job(staged.job_id, &AtomicBool::new(false), |tx, _| {
+        let now = vault.utc_now_ms()?;
+        // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
+        tx.pragma_update(None, "defer_foreign_keys", true)?;
+        let mut count = 0;
+        if first {
+            first = false;
+            count = import.core(tx, &request.decisions, &mut assets, now)?;
+            if let Some(count) = NonZeroU32::new(count) {
+                check_references(tx)?;
+                return Ok(JobBatch::More(count));
+            }
+        }
+        for (name, records) in batches.by_ref() {
+            let codec = codecs
+                .get(name)
+                .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
+            let plan = import
+                .reconciliation
+                .as_ref()
+                .ok_or_else(|| conflict("Missing import reconciliation"))?;
+            let mut changed = false;
+            for record in records {
+                changed |= apply_module(tx, &staged, plan, codec, name, record)?;
+            }
+            if changed {
+                signal_index(tx, now)?;
+                import.changed = true;
+            }
+            count = item_count(records.len())?;
+            if let Some(count) = NonZeroU32::new(count) {
+                check_references(tx)?;
+                return Ok(JobBatch::More(count));
+            }
+        }
+        if !import.deferred.is_empty() {
+            count = import.apply_deferred(tx, &mut assets, now)?;
+        }
+        if let Some(records) = foreign_records.take() {
+            for record in &records {
+                let new = record.store(tx, manifest.package_id, now)?;
+                receipt_item(
+                    tx,
+                    staged.job_id,
+                    &format!("foreign:{}:{}", record.module, record.key),
+                    if new { "keep_local" } else { "reuse" },
+                    None,
+                    None,
+                )?;
+            }
+            count = count
+                .checked_add(item_count(records.len())?)
+                .ok_or_else(|| unreadable("Too many imported items"))?;
+        }
+        let report = complete(tx, &staged, import.scope_id, import.changed, now)?;
+        check_references(tx)?;
+        Ok(JobBatch::Done {
+            item_count: count,
+            receipt: Some(report),
+        })
+    })?;
+    Ok(ImportResult {
+        scope,
+        unsupported_codecs,
+        status,
+    })
+}
+
+struct ImportRun<'a, 'b> {
+    vault: &'a Vault,
+    staged: &'a StagedImport,
+    probe: CompareRows,
+    reconciliation: Option<Reconciliation<'b>>,
+    changed: bool,
+    scope_id: Option<Uuid>,
+    deferred: Vec<&'a Value>,
+}
+
+impl<'b> ImportRun<'_, 'b> {
+    fn core(
+        &mut self,
+        tx: &Transaction<'_>,
+        decisions: &'b BTreeMap<Uuid, ImportDecision>,
+        assets: &mut assets::Prepared,
+        now: UtcMs,
+    ) -> Result<u32, AppError> {
+        let source = &self.staged.source;
+        let plan = Reconciliation::inspect(tx, source, decisions, &mut self.probe)?;
+        let mut ordered = source.package.records.iter().collect::<Vec<_>>();
+        ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
+        let mut rows = RestoreRows::loading(tx);
+        let mut count = 0;
+        let mut changed = false;
+        for record in ordered {
+            if plan.refers_to_module(record) {
+                self.deferred.push(record);
+            } else {
+                changed |= self.apply_record(tx, &mut rows, &plan, record, assets, now)?;
+                count += 1;
+            }
+        }
+        self.scope_id = target_scope(tx, source.package.manifest.scope, &plan)?;
+        self.changed |= changed;
+        if changed {
+            signal_index(tx, now)?;
+        }
+        self.reconciliation = Some(plan);
+        item_count(count)
+    }
+
+    fn apply_deferred(
+        &mut self,
+        tx: &Transaction<'_>,
+        assets: &mut assets::Prepared,
+        now: UtcMs,
+    ) -> Result<u32, AppError> {
+        let plan = self
+            .reconciliation
+            .take()
+            .ok_or_else(|| conflict("Missing import reconciliation"))?;
+        let pending = std::mem::take(&mut self.deferred);
+        let mut rows = RestoreRows::loading(tx);
+        for record in &pending {
+            self.changed |= self.apply_record(tx, &mut rows, &plan, record, assets, now)?;
+        }
+        self.reconciliation = Some(plan);
+        item_count(pending.len())
+    }
+
+    fn apply_record(
+        &mut self,
+        tx: &Transaction<'_>,
+        rows: &mut RestoreRows<'_>,
+        plan: &Reconciliation<'_>,
+        original: &Value,
+        assets: &mut assets::Prepared,
+        now: UtcMs,
+    ) -> Result<bool, AppError> {
+        let source = &self.staged.source;
+        let kind = text(original, "kind")?;
+        if original["codec_version"].as_u64() != Some(1) {
+            return Err(unreadable(format!("Unsupported version of record: {kind}")));
+        }
+        let record = plan.remap(original);
+        let comparison = self.probe.compare(tx, &record)?;
+        let copied = plan.is_copy(original);
+        let mut target = uuid(&record, "id").or_else(|| uuid(&record, "doc_id"));
+        let mut changed = false;
+        let result = if plan.identity_conflict(original) {
+            if comparison.state == Match::Same {
+                "reuse"
+            } else {
+                r#"{"code":"conflict.state","detail":{"kind":"identity"}}"#
+            }
+        } else if comparison.state == Match::Same {
+            assets::publish_for(self.vault, tx, &record, assets)?;
+            "reuse"
+        } else if let Some(doc) = plan.changed_document(original).filter(|_| !copied) {
+            match plan.doc_decision(doc) {
+                Some(ImportDecision::TakeIncoming) if kind == "doc_head" => {
+                    if let Some(revision) = apply_head(tx, &record, source, now)? {
+                        target = Some(revision);
+                        changed = true;
+                        "take_incoming"
+                    } else {
+                        "reuse"
+                    }
+                }
+                Some(ImportDecision::KeepLocal | ImportDecision::TakeIncoming) => "keep_local",
+                _ => "conflict.state",
+            }
+        } else if plan.targets_local_library(original) && comparison.state != Match::New {
+            "keep_local"
+        } else if comparison.state == Match::New
+            && kind == "content_asset"
+            && !content_exists(tx, text(&record, "content_key")?)?
+        {
+            // Nội dung của revision bỏ qua không kéo một tham chiếu ảnh mồ côi vào lô.
+            "keep_local"
+        } else if comparison.state == Match::New {
+            assets::publish_for(self.vault, tx, &record, assets)?;
+            if kind == "doc_revision" {
+                let key = text(&record, "content_key")?;
+                let content = source
+                    .package
+                    .content
+                    .get(key)
+                    .ok_or_else(|| unreadable(format!("Missing content {key}")))?;
+                restore_blob(tx, key, content)?;
+            }
+            records::load(tx, rows, &record)?;
+            changed = true;
+            if copied { "copy" } else { "take_incoming" }
+        } else if uuid(original, "id").and_then(|id| plan.decision(id))
+            == Some(ImportDecision::KeepLocal)
+        {
+            "keep_local"
+        } else {
+            "conflict.state"
+        };
+        // Lưu khóa nguồn cho P-A26, kể cả khi đối tượng có ID đích mới.
+        let key = if *original != record {
+            self.probe.compare(tx, original)?.key
+        } else {
+            comparison.key
+        };
+        receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
+        Ok(changed)
+    }
+}
+
+fn apply_module(
+    tx: &Transaction<'_>,
+    staged: &StagedImport,
+    plan: &Reconciliation<'_>,
+    codec: &dyn super::super::package::RestoreCodec,
+    name: &str,
+    original: &Value,
+) -> Result<bool, AppError> {
+    let id = require_uuid(original, "id")?;
+    let record = plan.remap(original);
+    let target = require_uuid(&record, "id")?;
+    let kind = text(&record, "kind")?;
+    let (result, changed) = if target != id || !plan.previously_had_module(id) {
+        codec.validate(&record)?;
+        codec.load(tx, std::slice::from_ref(&record))?;
+        codec.verify(tx, std::slice::from_ref(&record))?;
+        (
+            if target == id {
+                "take_incoming"
+            } else {
+                "copy"
+            },
+            true,
+        )
+    } else {
+        match codec.verify(tx, std::slice::from_ref(&record)) {
+            Ok(()) => ("reuse", false),
+            Err(error) if error.code == "io.unreadable" => (
+                if plan.decision(id) == Some(ImportDecision::KeepLocal) {
+                    "keep_local"
+                } else {
+                    "conflict.state"
+                },
+                false,
+            ),
+            Err(error) => return Err(error),
+        }
+    };
+    receipt_item(
+        tx,
+        staged.job_id,
+        &format!("{name}:{id}"),
+        result,
+        Some(target),
+        Some(kind),
+    )?;
+    Ok(changed)
+}
+
+fn target_scope(
+    tx: &Transaction<'_>,
+    scope: PackageScope,
+    plan: &Reconciliation<'_>,
+) -> Result<Option<Uuid>, AppError> {
+    let id = match scope {
+        PackageScope::Story(id) | PackageScope::LibraryItem(id) => id,
+        PackageScope::Library => return Ok(None),
+    };
+    let record = plan.remap(&json!({ "id": id }));
+    let id = require_uuid(&record, "id")?;
+    Ok(tx.query_row(
+        "SELECT scope_id FROM scopes WHERE scope_id = ?1
+         UNION SELECT s.scope_id FROM objects o JOIN scopes s ON s.scope_id = o.owner_scope_id WHERE o.object_id = ?1",
+        [id.as_bytes()], |row| Ok(Uuid::from_bytes(row.get(0)?)),
+    ).optional()?)
+}
+
+fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
+    let bad: Option<(String, String)> = tx
+        .query_row(
+            r#"SELECT "table", parent FROM pragma_foreign_key_check LIMIT 1"#,
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    if let Some((table, parent)) = bad {
+        return Err(unreadable(format!(
+            "Invalid reference from {table} to {parent}"
+        )));
+    }
+    Ok(())
+}
+
+fn record_order(kind: &str) -> u8 {
+    match kind {
+        "object" => 0,
+        "scope" => 1,
+        "library" | "story" | "context" | "chapter_kind" | "format_role_set" | "asset" => 2,
+        "volume" | "chapter" | "doc" | "archive_op" => 3,
+        "doc_version" => 4,
+        "doc_revision" => 5,
+        _ => 6,
+    }
+}
+
+fn content_exists(tx: &Transaction<'_>, key: &str) -> Result<bool, AppError> {
+    Ok(tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM content_blobs WHERE content_key = ?1)",
+        [key],
+        |row| row.get(0),
+    )?)
+}
+
+fn item_count(count: usize) -> Result<u32, AppError> {
+    u32::try_from(count).map_err(|_| unreadable("Too many imported items"))
+}
+
+fn conflict(detail: impl Into<String>) -> AppError {
+    AppError::new("conflict.state").with_detail(detail.into())
+}

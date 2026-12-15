@@ -26,7 +26,8 @@ const MANIFEST: &str = "manifest.json";
 /// Vùng tạm được xác thực theo kê khai. Các codec đã đăng ký xác thực bản ghi của mình.
 pub struct StagedImport {
     directory: PathBuf,
-    source: RestorePackage,
+    pub(super) source: RestorePackage,
+    pub(super) job_id: Uuid,
 }
 
 impl StagedImport {
@@ -96,7 +97,11 @@ pub fn stage_import_package(
     if source.package.manifest != original {
         return Err(AppError::new("conflict.state").with_detail("Package changed while staging"));
     }
-    Ok(StagedImport { directory, source })
+    Ok(StagedImport {
+        directory,
+        source,
+        job_id,
+    })
 }
 
 fn copy(source: &Path, destination: &Path, relative: &str, limit: u64) -> Result<u64, AppError> {

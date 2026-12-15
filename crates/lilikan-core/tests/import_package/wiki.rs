@@ -91,6 +91,18 @@ fn c06_imports_supported_subset_and_keeps_source() {
         "approved subset must be imported"
     );
     assert_eq!(target.number("SELECT count(*) FROM wiki_profiles"), 0);
+    let (stored, version): (String, i64) = target.read(|db| {
+        db.query_row(
+            "SELECT payload, codec_version FROM pkg_foreign_records WHERE module_code = 'wiki'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+    });
+    assert_eq!(
+        stored.as_bytes(),
+        original.strip_suffix(b"\n").unwrap_or(&original)
+    );
+    assert_eq!(version, 1);
 }
 
 fn disable_wiki(fixture: &Fixture, story: StoryId) {
@@ -113,7 +125,11 @@ fn c07_loads_wiki_while_disabled() {
     let mut codecs = CodecRegistry::default();
     codecs.register(&wiki).unwrap();
     let path = fixture.package(story, &codecs);
-    fixture.import(&path, &codecs, &[], false).unwrap();
+    let mut restore = RestoreCodecRegistry::default();
+    restore.register(&wiki).unwrap();
+    fixture
+        .import_with_owner(&path, &restore, &[], false)
+        .unwrap();
     assert_eq!(
         fixture.number("SELECT count(*) FROM wiki_profiles"),
         1,
@@ -172,10 +188,12 @@ fn c08_shared_wiki_decisions_are_per_item() {
                 .any(|item| item.id == id && item.using_stories == stories)
         );
     }
+    let mut restore = RestoreCodecRegistry::default();
+    restore.register(&wiki).unwrap();
     fixture
-        .import(
+        .import_with_owner(
             &path,
-            &codecs,
+            &restore,
             &[(keep, "keep_local"), (copy, "copy")],
             false,
         )
@@ -261,4 +279,32 @@ fn staging_rejects_package_with_changed_payload() {
             .exists()
     );
     assert_eq!(target.number("SELECT count(*) FROM stories"), 0);
+}
+
+// Ca kề bên P-A25 ca 1: gói mẫu v2 có byte ảnh, cấu hình, lịch sử và hồ sơ của chủ bảng.
+#[test]
+fn imports_d03_package_with_assets_and_module_data() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/phat-trien/hop-dong/mau-bo-tep/goi-truyen");
+    let target = Fixture::new();
+    let wiki = Wiki(vec![]);
+    let mut codecs = RestoreCodecRegistry::default();
+    codecs.register(&wiki).unwrap();
+    target
+        .import_with_owner(&root, &codecs, &[], false)
+        .unwrap();
+    assert_eq!(target.number("SELECT count(*) FROM asset_objects"), 3);
+    assert_eq!(target.number("SELECT count(*) FROM wiki_profiles"), 1);
+    assert!(target.number("SELECT count(*) FROM doc_revisions") > 1);
+    let hashes = target.read(|db| {
+        let mut stmt = db.prepare("SELECT sha256 FROM asset_objects ORDER BY sha256")?;
+        stmt.query_map([], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()
+    });
+    for hash in hashes {
+        let (_, mut file) = target.vault.read_asset(&hash).unwrap();
+        let mut bytes = Vec::new();
+        std::io::Read::read_to_end(&mut file, &mut bytes).unwrap();
+        assert_eq!(format!("{:x}", Sha256::digest(bytes)), hash);
+    }
 }

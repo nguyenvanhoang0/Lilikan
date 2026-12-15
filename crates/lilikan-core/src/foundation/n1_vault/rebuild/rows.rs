@@ -15,7 +15,7 @@ pub(in crate::foundation) struct RestoreRows<'a> {
 }
 
 impl<'a> RestoreRows<'a> {
-    pub(super) fn loading(transaction: &'a Transaction<'_>) -> Self {
+    pub(in crate::foundation::n1_vault) fn loading(transaction: &'a Transaction<'_>) -> Self {
         Self {
             connection: transaction,
             loading: true,
