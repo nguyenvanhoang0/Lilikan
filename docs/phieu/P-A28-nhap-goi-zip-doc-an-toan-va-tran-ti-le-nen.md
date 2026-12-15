@@ -1,4 +1,4 @@
-# P-A28 · Nhập gói ZIP: đọc an toàn và trần tỷ lệ nén
+# P-A28 · Nhập gói ZIP: đọc theo luồng và kiểm giới hạn
 
 - **Tạo lúc** 2026-12-14 22:05 (UTC+07:00)
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (chỉ nhận gói thư mục), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (hộp chọn tệp có thể nhận `.zip` sau phiếu này), `docs/quy-trinh/mien-ho-tro.md` MHT-13, `docs/phieu/README.md`
@@ -26,10 +26,12 @@ Ngoài bảng: Bàn giao của P-A18 sau khi gộp (chữ ký hàm xem trước,
 
 Cho bước kiểm và xem trước của P-A18 đọc gói ZIP theo luồng, không giải nén ra đĩa, qua cùng bộ kiểm manifest, hash, đường dẫn và trần như gói thư mục, cộng trần tỷ lệ nén. Kiểm bằng: một gói ZIP và gói thư mục cùng nội dung cho hai bản xem trước giống hệt, `workspace.sqlite3` giữ nguyên byte.
 
+Phiếu này chỉ kiểm tra đầu vào và từ chối gói không hợp lệ, để bước nhập không đọc quá giới hạn đã công bố. Mẫu thử do bộ thử tự sinh, nhỏ (vài KiB, trần thử vài chục byte); không tái hiện khai thác, không có tải trọng, không giải nén ra đĩa.
+
 ## Bất biến
 
-1. **Kiểm danh sách mục trước khi đọc byte nào.** Mọi tên mục qua cùng quy tắc đường dẫn của P-A18 (thoát gốc, tuyệt đối, ký tự `\` và ổ đĩa, tên thiết bị Windows), đọc từ thư mục trung tâm của ZIP. Ví dụ: mục `assets/../../x` → từ chối, chẩn đoán nêu đúng tên mục, chưa mở byte của mục nào.
-2. **Trần tính trên byte thực đọc, không tin kích thước khai báo.** Tổng byte giải nén, số mục và tỷ lệ (byte giải nén thực đọc ÷ kích thước tệp ZIP) dùng ba tham số `[goi] giai_nen_*` (8 GiB, 100.000, 20:1). Vượt trần nào thì dừng ngay ở trần đó, `io.unreadable` với `detail.reason = "limit"`, chưa dựng vùng tạm. Ví dụ: mục khai 1 KiB nhưng giải nén ra vượt trần byte → dừng khi byte thực đọc chạm trần, không đợi hết mục.
+1. **Kiểm danh sách mục trước khi đọc byte nào.** Mọi tên mục đọc từ thư mục trung tâm của ZIP và đi qua **đúng bộ kiểm đường dẫn của P-A18** (Bất biến 5), không viết lại quy tắc. Ví dụ: một tên mục không hợp lệ theo bộ kiểm đó → từ chối, chẩn đoán nêu đúng tên mục, chưa mở byte của mục nào.
+2. **Trần tính trên byte thực đọc, không tin kích thước khai báo.** Tổng byte giải nén, số mục và tỷ lệ (byte giải nén thực đọc ÷ kích thước tệp ZIP) dùng ba tham số `[goi] giai_nen_*` (8 GiB, 100.000, 20:1). Vượt trần nào thì dừng ngay ở trần đó, `io.unreadable` với `detail.reason = "limit"`, chưa dựng vùng tạm. Ví dụ: kích thước khai báo của mục lệch kích thước thực và byte thực đọc vượt trần → dừng ở byte thứ trần cộng một, không đợi hết mục.
 3. **ZIP và thư mục cùng nội dung cho cùng kết quả.** Cùng bản xem trước, cùng mã lỗi cho cùng lỗi gói (hash sai, thiếu ảnh, `format_version` mới hơn, bảng mã cũ). Ví dụ: bỏ một ảnh khỏi ZIP → `io.unreadable` giống bỏ ảnh khỏi thư mục.
 4. **Chỉ nhận ZIP đọc được theo luồng.** Tên mục UTF-8 (cờ UTF-8 hoặc thuần ASCII); mục mã hóa, nhiều đĩa hoặc phương pháp nén lạ thì `io.unreadable`. ZIP64 hợp lệ vẫn qua. Ví dụ: tên mục có byte cao không đặt cờ UTF-8 → `io.unreadable`, không đoán bảng mã.
 
@@ -38,9 +40,9 @@ Cho bước kiểm và xem trước của P-A18 đọc gói ZIP theo luồng, kh
 | # | Thao tác | Biên / sự kiện | Kết quả bắt buộc |
 |---|---|---|---|
 | 1 | Xem trước ZIP sạch, đối chứng thư mục cùng nội dung | không ngắt | Hai bản xem trước giống hệt; kho không đổi byte |
-| 2 | Mục có tên thoát gốc hoặc tên thiết bị Windows, kèm ZIP hợp lệ cùng nội dung làm đối chứng | duyệt danh sách mục | Từ chối, nêu đúng mục, chưa mở byte nào; đối chứng qua |
-| 3 | Mục khai nhỏ nhưng giải nén vượt trần byte (trần thử nhỏ) | đúng trần và vượt trần | Bằng trần qua; vượt dừng khi byte thực đọc chạm trần; chưa tạo vùng tạm |
-| 4 | Gói có tỷ lệ nén vượt 20:1 (mẫu nhỏ, tham số thử) | đúng 20:1 và vượt | Bằng trần qua; vượt dừng, `reason = "limit"` |
+| 2 | Một tên mục không hợp lệ theo bộ kiểm đường dẫn của P-A18 (một mẫu cho mỗi loại tên bị từ chối ở đó), kèm ZIP hợp lệ cùng nội dung làm đối chứng | duyệt danh sách mục | Từ chối cùng kết quả như gói thư mục, nêu đúng mục, chưa mở byte nào; đối chứng qua |
+| 3 | Kích thước khai báo lệch kích thước thực, byte thực đọc ở trần và trần cộng một (trần thử nhỏ) | đúng trần và vượt trần | Bằng trần qua; trần cộng một dừng ngay ở byte đó; chưa tạo vùng tạm |
+| 4 | Gói có tỷ lệ nén đúng trần và trên trần (mẫu nhỏ, tham số thử thay cho 20:1) | đúng trần và vượt | Bằng trần qua; vượt dừng, `reason = "limit"` |
 | 5 | Số mục vượt trần (trần thử nhỏ) | trần và trần cộng một | Vượt dừng trước khi đọc mục nào |
 | 6 | ZIP ghi bản ghi ZIP64 (ép cờ, mẫu nhỏ) | không ngắt | Qua; bản xem trước như ca 1 |
 | 7 | Tên mục byte cao không có cờ UTF-8, kèm tên UTF-8 NFC và NFD hợp lệ làm đối chứng | duyệt danh sách mục | Tên không cờ → `io.unreadable`; NFC và NFD giữ nguyên byte tên |
