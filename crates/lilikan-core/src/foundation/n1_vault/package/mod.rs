@@ -33,7 +33,10 @@ pub use holds::{with_content_cleanup, with_unheld_asset};
 pub use manifest::{
     ExternalEndpoint, HistoryPolicy, PackageFile, PackageFileKind, PackageManifest, PackageScope,
 };
-pub(super) use reader::{RestorePackage, open_package_for_restore, verify_backup_package};
+pub(super) use reader::{
+    EntrySource, RestorePackage, open_package_entries, open_package_for_restore,
+    verify_backup_package,
+};
 pub use reader::{VerifiedPackage, open_package};
 pub(super) use staging_io::StagingIo;
 pub(super) const BACKUP_PACKAGE: &str = "package";

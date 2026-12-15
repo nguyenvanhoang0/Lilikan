@@ -315,12 +315,13 @@ fn c05_rejects_unsafe_manifest_path_before_opening_payload() {
     }
 }
 
-// Hồi quy quyết định TL 14/12: tệp ZIP ngoài miền của P-A18.
+// Hồi quy P-A18, đổi nghĩa ở P-A28: ZIP rỗng thiếu manifest bị từ chối, không đọc
+// tệp nào qua đường thư mục, không tạo gì cạnh nguồn.
 #[test]
-fn rejects_zip_path_before_opening_package_payload() {
+fn rejects_empty_zip_without_manifest() {
     let fixture = Fixture::new();
     let archive = fixture.root.join("package.zip");
-    // Bản ghi cuối của một ZIP rỗng. Kiểm nguồn dừng trước khi đọc mục ZIP.
+    // Bản ghi cuối của một ZIP rỗng.
     let mut bytes = [0; 22];
     bytes[..4].copy_from_slice(b"PK\x05\x06");
     fs::write(&archive, bytes).unwrap();
@@ -347,6 +348,7 @@ fn metered_preview(
                 bytes,
                 files,
                 version: 2,
+                ratio: 20,
             },
         )
     })
@@ -436,5 +438,6 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
 }
 
 mod legacy_cases;
+mod zip_cases;
 
 mod receipt_batches;

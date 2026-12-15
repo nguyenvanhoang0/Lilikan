@@ -17,6 +17,8 @@ pub(super) struct Limits {
     pub bytes: u64,
     pub files: u64,
     pub version: u32,
+    /// Trần tỷ lệ byte giải nén thực đọc trên byte tệp ZIP (chỉ gói ZIP).
+    pub ratio: u64,
 }
 
 #[derive(Deserialize)]
@@ -28,6 +30,7 @@ struct Catalog {
 struct PackageDefaults {
     giai_nen_byte_toi_da: DefaultValue<u64>,
     giai_nen_so_tep_toi_da: DefaultValue<u64>,
+    giai_nen_ti_le_toi_da: DefaultValue<u64>,
     phien_ban_dinh_dang: DefaultValue<u32>,
 }
 
@@ -47,7 +50,9 @@ impl Limits {
                 let bytes = catalog.goi.giai_nen_byte_toi_da.gia_tri.checked_mul(GIB);
                 let files = catalog.goi.giai_nen_so_tep_toi_da.gia_tri;
                 let version = catalog.goi.phien_ban_dinh_dang.gia_tri;
-                let Some(bytes) = bytes.filter(|bytes| *bytes > 0 && files > 0 && version > 0)
+                let ratio = catalog.goi.giai_nen_ti_le_toi_da.gia_tri;
+                let Some(bytes) =
+                    bytes.filter(|bytes| *bytes > 0 && files > 0 && version > 0 && ratio > 0)
                 else {
                     return Err(AppError::new("internal.bug").with_detail("Invalid import limits"));
                 };
@@ -55,6 +60,7 @@ impl Limits {
                     bytes,
                     files,
                     version,
+                    ratio,
                 })
             })
             .clone()

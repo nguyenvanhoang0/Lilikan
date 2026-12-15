@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (chỉ nhận gói thư mục), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (hộp chọn tệp có thể nhận `.zip` sau phiếu này), `docs/quy-trinh/mien-ho-tro.md` MHT-13, `docs/phieu/README.md`
 - **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (quyết định TL 14/12 tối, trả lời câu hỏi ở #233).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-A18](P-A18-nhap-goi-co-xem-truoc.md); **Mở khóa** — (không phiếu nào chờ; P-B24 chỉ mở hộp chọn `.zip` khi phiếu này gộp)
 
 > 17 §7.2 chỉ nói gói thư mục «có thể đóng ZIP khi cần gửi hoặc chuyển máy». P-A15 tạo thư mục, chưa phiếu nào tạo ZIP, nên P-A18 chỉ nhận thư mục. Phiếu này cho kiểm và xem trước đọc được cả gói đã đóng ZIP, giữ chữ ký `vault_import_preview(&Vault, &Path, &CodecRegistry)`. Ghi ZIP khi xuất không thuộc phiếu này.
@@ -68,15 +68,15 @@ Không migration. Không ghi bảng nào.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ, đề xuất cách đo tỷ lệ
-- [ ] Kiểm danh sách mục và đọc theo luồng (ca 1, 2, 6, 7, 8)
-- [ ] Trần byte, số mục, tỷ lệ (ca 3–5)
-- [ ] Ghi Bàn giao
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ, đề xuất cách đo tỷ lệ
+- [x] Kiểm danh sách mục và đọc theo luồng (ca 1, 2, 6, 7, 8)
+- [x] Trần byte, số mục, tỷ lệ (ca 3–5)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 8 ca có bộ thử, đỏ trước khi sửa
-- [ ] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước; không tạo thư mục tạm
+- [x] 8 ca có bộ thử, đỏ trước khi sửa
+- [x] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước; không tạo thư mục tạm
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -85,4 +85,11 @@ Ghi ZIP khi xuất; dựng vùng tạm, hòa giải, ghi dữ liệu (P-A25); th
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục bước `sua-gop-y` + 4/4 mục phiếu. Ngoài mục lục: `package/reader.rs`, `import/` (sửa trực tiếp; `staging.rs` của P-A25 gọi `check_directory`), mã crate `zip` 9.7.
+- **Đã xong** Bộ đọc ZIP ở `import/archive.rs`; `package/` thêm `EntrySource` cho bộ đọc chung. Vòng 1: bốn lỗi Chặn sửa sau ca đỏ. Vòng 2: ca đỏ ở `77e8724` (`cargo test -p lilikan-core --lib import::tests::zip_cases`): tên trùng hệt ra «ZIP central directory location mismatch», ca chỉ khác hoa thường đã lập chỉ mục 3 mục. Bản sửa ở commit kế, 29/29 ca `import` xanh.
+- **Bất biến** (1) Lượt duyệt chạy trên danh sách thô có trần, trước khi crate lập chỉ mục. Lượt này kiểm số mục (đọc từ bản ghi cuối, cả ZIP64), tên, cờ UTF-8, mã hóa, phương pháp nén, tên trùng hệt hoặc chỉ khác hoa thường (nêu cả hai). Crate chỉ lập chỉ mục danh sách đã qua, rồi kiểm nhất quán (vị trí, số mục, tên bị thay, symlink). Thư mục tường minh phải là cha của tệp kê khai, kiểm sau manifest, trước nội dung khác. (2) Trần trên byte thực đọc, kể cả lượt dò bảng mã cũ (giữ `limit`).
+- **Điều kiện TL ở kế hoạch** Ca 3 dùng ZIP thật, kích thước khai báo bằng 1; mã tự giải nén luồng thô và tự kiểm CRC-32 vì crate chặn ở kích thước khai báo. Mẫu ca 6 và 7 tự kiểm `PK\x06\x06` và bit 11. Bộ đếm lượt mở nằm ở `ZipSource::open`.
+- **Quyết định TL** ([sau kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/252#issuecomment-7729426856)): tỷ lệ 20:1 áp cả gói nhỏ, không sàn; tệp và thư mục ngoài kê khai bị từ chối; tên trùng bị từ chối, nêu cả hai tên.
+- **Kiểm** fmt, clippy, bốn bộ kiểm Python đạt. `cargo test --no-fail-fast` qua hết, kể cả B16 và `import_package`, trừ 3 ca `n5_search` (P-C13) vì máy phiên chạy uid 0. CI Windows trên `6bb59f4` hỏng B16 ở lần đầu, chạy lại xanh; PR không chạm `diagnostics`.
+- **Còn mở** CI Windows trên head mới và duyệt vòng 3.
+- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ; ngữ cảnh cao nhất khoảng 175k.
