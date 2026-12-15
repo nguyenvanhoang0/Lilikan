@@ -17,6 +17,14 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Thay đổi canvas đã đồng bộ
 
+### 15/12 · B4 và B5 chưa có bản sao HTML
+
+Canvas phiên bản `1797322230-7240`. Hai bảng mới của đợt 2, **chưa có trong `bang/` và `van-ban/`** (bản sao dừng ở canvas `1796984890-b3ff` ngày 11/12, và canvas đã đổi nhiều sau đó). Từ môi trường làm việc của TL chỉ đọc và sửa được canvas, không tải được tệp về đĩa, nên không chép byte khớp được; chép tay thì không đáng tin. Người có quyền mở canvas chép `B4-Cai-dat.dc.html` và `B5-Tim-toan-kho.dc.html` vào `bang/`, thêm vào `canvas.json`, rồi chạy `python3 tools/design_to_text.py`. Tới lúc đó phiếu UI/UX dựng hai màn này cần tài khoản mở được canvas gốc (khung tạm không dùng được cho hai bảng này).
+
+- **B4 · Cài đặt › Dữ liệu** (P-T05, gộp `A20`): kho, sao lưu, phục hồi Toàn Thư viện, màn 4c, nhập gói và mục trùng, xuất Markdown, thẻ việc nền, bảng lỗi, bảng đối chiếu. TL rà 15/12: câu `vault.format_newer` bao cả kho; thêm `.txt` ở «Nhập tệp văn bản».
+- **B5 · Tìm toàn kho** (P-T06): Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển có mẫu số, xem nhanh, trạng thái chỉ mục và đích khi mở. TL rà 15/12: thêm phạm vi Thư viện; ẩn Trạng thái Chương, Bản, Thẻ ở v0; nhãn Wiki theo danh mục; dòng «Vùng tô» thành Đủ (`match_utf16`) và dòng «2 chỗ khớp» thành Cần chốt riêng.
+- Chữ giao diện (`vi.json`), A0 và F5 chưa đổi; chờ chủ dự án kiểm canvas (ô Người kiểm của [P-T05](../phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) và [P-T06](../phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md)).
+
 ### 11/12 · Đồng bộ toàn bộ canvas
 
 Canvas phiên bản `1796984890-b3ff`. Chép lại mọi bảng và `canvas.json` (sha256 `9c565e76…`); từ nay `bang/` khớp canvas từng byte. Phiếu đang làm không phải đọc lại, trừ chỗ ghi dưới.

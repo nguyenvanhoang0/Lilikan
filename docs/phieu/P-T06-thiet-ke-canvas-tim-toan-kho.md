@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [phân tích tìm kiếm 14/12](../phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md) (§7 là quyết định), [docs/thiet-ke](../thiet-ke/README.md) (bảng M06 mới, A0, F5), P-B27 và P-B29 (phiếu dựng và nối màn tìm, còn là dự kiến), `app/src/lib/i18n/vi.json`.
 - **Bản sửa của** Không có. Tách từ nhóm 5 của bản đầu [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) ngày 14/12.
 
-- **Làn** TL · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Làn** TL · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md) (hợp đồng kết quả và vùng khớp phải chốt); **Mở khóa** viết và giao P-B27, P-B29
 
 ## Mục lục đọc
@@ -47,8 +47,8 @@ Không đổi lệnh, mã lỗi hay schema.
 
 ## Tiến độ
 
-- [ ] Màn tìm và trạng thái chỉ mục
-- [ ] Xem nhanh, trạng thái đích, bảng đối chiếu, Bàn giao
+- [x] Màn tìm và trạng thái chỉ mục
+- [x] Xem nhanh, trạng thái đích, bảng đối chiếu, Bàn giao
 
 ## Nghiệm thu
 
@@ -61,7 +61,9 @@ Mã giao diện và nối lệnh (P-B27, P-B29); mức Chuyên sâu (tìm cảnh
 
 ## Bàn giao
 
-- Phiên bản canvas trước và sau:
-- Đã vẽ:
-- Dòng Cần chốt:
-- Chữ cần chép vào `vi.json`:
+- **Phiên bản canvas trước và sau:** `1797318727-f84a` (B5 vẽ lại 15/12) → `1797322230-7240` (TL rà chiều 15/12). Sau đó có một lần sửa khác của người khác (`1797322240-944c`), TL không đọc lại.
+- **Đã vẽ:** bảng `B5-Tim-toan-kho` (bảng riêng, chưa ghép vào A0): bốn cấp của truy vấn, Cơ bản và Nâng cao với «＋ Thêm điều kiện», kết quả theo Đoạn, Chương, Quyển có mẫu số, Hồ sơ Wiki theo ID, xem nhanh chỉ đọc, hai nút mở, bốn trạng thái chỉ mục, năm tình huống đích (khớp P-C15 và `target_status`), bảng đối chiếu dữ liệu, ranh giới P-T07, bảng chỗ chỉnh. Bốn chỗ sai của bản 14/12 đã sửa: khoảng mốc bỏ, nhãn Wiki đọc từ danh mục, mục Timeline sai chủ bỏ, «Có mặt cùng» chuyển P-T07.
+- **Sửa 15/12 chiều (TL):** thêm phạm vi «Thư viện · Bản thảo độc lập» (lõi đã có); ẩn Trạng thái Chương, Bản, Thẻ ở v0 vì chưa có dữ liệu lọc đúng (lọc sau khi cắt giới hạn làm số đếm sai, trái 17 §6.9); nhãn «Hệ thống, quy tắc» theo `wiki_type_catalog`; «Vùng tô» thành Đủ (`match_utf16`), «2 chỗ khớp trong đoạn này» tách thành Cần chốt riêng; cỡ trang là lựa chọn của giao diện; `find_by_name` chỉ khớp tên và bí danh đã xác nhận, gộp theo ID, tối đa 20.
+- **Dòng Cần chốt (trên B5):** giờ cập nhật chỉ mục; «N đoạn trong M Chương (trên X)» và mẫu số (đề xuất `search_query` trả thêm tổng đoạn, số Chương có khớp, số Chương của phạm vi); lọc Loại bản thảo và Truyện ở lõi trước khi cắt giới hạn; Toàn kho (đề xuất TL: chưa làm đợt này vì bí mật và quyền đọc tính theo ngữ cảnh); «2 chỗ khớp» (đề xuất bỏ); `segment_key` thành «Đoạn k». Hợp đồng `search_query` chưa đổi; mở rộng nó và làm Toàn kho chờ chủ dự án quyết.
+- **Chữ cần chép vào `vi.json`:** chưa chép; chờ chủ dự án kiểm canvas. Nhãn loại Wiki đọc từ danh mục, không chép chữ cứng.
+- **Chưa chép về `docs/thiet-ke/bang/`:** như P-T05, bản HTML của `B5` chưa có trong `bang/` (xem [README thiết kế](../thiet-ke/README.md), mục 15/12). Ô «ghép vào A0» ở Nghiệm thu chưa tick vì B5 vẫn là bảng riêng.
