@@ -1,6 +1,6 @@
 # P-A18 · Nhập gói: kiểm và xem trước, chưa ghi
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Codex (@nguyenvanhoang0)
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md); **Mở khóa** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md) (rồi [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), và P-B24)
 
 > Tách từ P-A18 (cỡ L, 20 ca, 10 bất biến) ngày 14/12, vì [phieu-viec.md](../quy-trinh/phieu-viec.md) yêu cầu tách phiếu cỡ L trước khi giao. Ba phiếu nối nhau trong cùng mô-đun `n1_vault/import/`: P-A18 kiểm và xem trước (chưa ghi), P-A25 vùng tạm, hòa giải và ghi dữ liệu có biên nhận, P-A26 thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace. Số bất biến và ca trong từng phiếu đánh lại từ 1; chỗ nào ghi «ca gốc» là số của phiếu P-A18 trước khi tách. Phiếu này giữ mã P-A18 cho bước 1.
@@ -71,16 +71,16 @@ Không migration. Không ghi bảng nào.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 7 ca, chỗ nghi ngờ
-- [ ] Kiểm gói: định dạng, hash, giới hạn giải nén, đường dẫn, bảng mã (ca 3–7)
-- [ ] Xem trước và xung đột định danh (ca 1, 2)
-- [ ] Ghi Bàn giao (chữ ký hàm xem trước cho P-A25)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 7 ca, chỗ nghi ngờ
+- [x] Kiểm gói: định dạng, hash, giới hạn giải nén, đường dẫn, bảng mã (ca 3–7)
+- [x] Xem trước và xung đột định danh (ca 1, 2)
+- [x] Ghi Bàn giao (chữ ký hàm xem trước cho P-A25)
 
 ## Nghiệm thu
 
-- [ ] 7 ca có bộ thử, đỏ trước khi sửa
-- [ ] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] 7 ca có bộ thử, đỏ trước khi sửa (ca 3 và 5 là hồi quy xanh trên mã cũ)
+- [x] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -88,4 +88,12 @@ Không migration. Không ghi bảng nào.
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 6/6 mục sửa góp ý và 5/5 mục phiếu. Đọc thêm phần Bảng ca trong PR TL #243 để đối chiếu các ca 8–12 và công đoạn duyệt vòng 2. Đã đối chiếu báo cáo vòng 1, quyết định TL #239 và các đính chính trên #233.
+- **Đã xong** Xem trước gói thư mục v2 theo hai trần byte và số tệp, tái sử dụng bộ đọc P-A15. Đối chiếu phạm vi, mốc, đích thiếu và trùng ID trong một giao dịch đọc, giữ nguyên byte Workspace. Revision khác payload hiện `conflict.state` với `kind = identity`. Dấu hiệu TCVN3 và VNI-Windows đếm riêng trong từng lô. Chỉ báo bảng mã cũ sau khi so độ dài và SHA-256 trên các byte đã đọc. Điểm nối P-A25 là `n1_vault::import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>`.
+- **Kiểm** 12 ca trong Bảng ca có bộ thử. Với mã cũ và bộ thử mới, `cargo test` trên CI tái hiện cả hai mẫu ca 8 trả `io.unreadable` thay vì `io.legacy_encoding`; ca 9–12 xanh hồi quy. Bộ kiểm đầy đủ của bản sửa chạy trong CI của [PR #233](https://github.com/nguyenvanhoang0/Lilikan/pull/233). Mẫu TCVN3 đã đối chiếu với `iconv`, mẫu VNI-Windows dựng từ bảng VNI và chưa có công cụ đối chiếu độc lập.
+- **Còn mở** Duyệt vòng 2. P-A25 dựng vùng tạm và so payload ngoài revision. P-A28 đọc ZIP và kiểm tỷ lệ nén.
+- **Tiêu hao** 4 phiên làm phiếu và 1 lượt kiểm phản hồi TL. Chưa có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Đã chốt trong #239 và bình luận TL ngày 15/12 trên #233.
