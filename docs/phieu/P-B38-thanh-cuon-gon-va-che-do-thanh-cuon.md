@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/token/` (kiểu thanh cuộn, chế độ trên gốc), `app/src/lib/ui/catalog/`, `app/tests/`, [README thiết kế](../thiet-ke/README.md) mục 15/12 (nguồn thiết kế), `docs/phat-trien/sqlite/danh_muc_ma.toml` (mã `ui.scrollbar`, TL đã thêm).
 - **Bản sửa của** Không có. Sửa phần mã giao diện đã gộp ở [P-B02](P-B02-bo-ui-chung.md) cho khớp canvas 15/12; điều khiển trong Cài đặt › Giao diện thuộc phiếu riêng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — (P-B02 đã gộp); **Mở khóa** phiếu trang Cài đặt › Giao diện (chưa viết), dùng lại hàm đặt chế độ
 
 ## Mục lục đọc
