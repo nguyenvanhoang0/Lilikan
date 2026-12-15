@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách từ nhóm 5 của bản đầu [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) ngày 14/12.
 
 - **Làn** TL · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md) (hợp đồng kết quả và vùng khớp phải chốt); **Mở khóa** viết và giao P-B27, P-B29
+- **Cần có trước** [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md) (hợp đồng kết quả và vùng khớp phải chốt); **Mở khóa** việc giao [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md) (màn tìm; đã viết 15/12, trạng thái cho) và viết P-B29 (nối lệnh, chưa viết)
 
 ## Mục lục đọc
 

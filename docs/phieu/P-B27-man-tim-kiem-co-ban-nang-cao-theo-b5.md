@@ -1,0 +1,91 @@
+# P-B27 · Màn Tìm kiếm Cơ bản và Nâng cao theo canvas B5
+
+- **Tạo lúc** 2026-12-15 15:50 (UTC+07:00)
+- **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
+- **Bản sửa của** Không có. Phần «mã giao diện» ghi ở P-T06, P-C12, P-C15; nối lệnh thật và vòng đời chỉ mục là P-B29.
+
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (chủ dự án nói đạt bảng B5; ô Người kiểm), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
+
+## Mục lục đọc
+
+**5 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B27`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao. Phiếu UI/UX: mở thêm bảng `B5-Tim-toan-kho` trên canvas gốc (hoặc bản sao ở `docs/thiet-ke/bang/` khi đã có).
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Việc cần vẽ | 25–39 | 410 |
+| 2 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Bàn giao | 62–69 | 384 |
+| 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.9. Neo tự động, cấp tổng hợp và quan hệ chưa xác định | 523–548 | 1.992 |
+| 4 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Nội dung cần làm | 21–27 | 107 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–82 | 30–82 | 244 |
+
+Ngoài bảng: `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng của `search_query`, `search_status`, `search_index_rebuild`; `docs/phat-trien/hop-dong/doc/wiki.v1.toml` mục `find_by_name`; `app/src/lib/bridge/commands.ts` (cách thêm một bộ lệnh và bản mẫu).
+
+## Mục tiêu
+
+Tác giả vào Tìm kiếm, gõ «ông Sáu», thấy Hồ sơ Wiki rồi Bản thảo gom theo Chương với vùng khớp được tô, đổi có dấu và không dấu một chạm, xem nhanh chỉ đọc, mở đúng đoạn theo bốn trạng thái đích của P-C15, và (mức Nâng cao) thu hẹp bằng điều kiện, đổi cấp kết quả. Kiểm bằng ca Playwright trên cầu mẫu và bảng Nghiệm thu.
+
+## Việc cần làm
+
+1. **Trang Tìm kiếm.** Tuyến `search` và đích cho nút Tìm kiếm ở thanh điều hướng. «Trở lại vùng viết» và Esc giữ truy vấn (trong bộ nhớ của app, không ghi đĩa). Nút đoạn «Mức» Cơ bản và Nâng cao ở đầu trang; đổi mức không xóa điều kiện.
+2. **Ô tìm và «Trong».** Phạm vi: Truyện đang mở (mặc định), Quyển, Chương, Thư viện (bản thảo độc lập) theo `search_query.scope`. «Toàn kho» **không dựng** (chờ chủ dự án). Nhãn «Khớp có dấu» hoặc «Khớp không dấu» kèm lý do và một đường đổi; ✕ xóa truy vấn.
+3. **Bốn cấp.** Dòng «Tìm, Phạm vi, Khớp, Kết quả» trên danh sách, đổi theo từng thao tác (17 §6.9).
+4. **Kết quả.** Hồ sơ Wiki trước (`wiki.v1.find_by_name`, gộp theo ID, ghi «khớp tên» hoặc «khớp bí danh», chỉ bí danh đã xác nhận, tối đa 20), rồi Bản thảo gom theo Chương (Cơ bản) hoặc theo Đoạn, Chương, Quyển (Nâng cao). Đoạn trích tô vùng `match_utf16` (nửa mở [đầu, cuối) theo UTF-16, khớp trực tiếp với chỉ số chuỗi JavaScript); hai lượt khớp chồng nhau tô vùng gộp. Mỗi trang 25 mục; ở Nâng cao chọn 25, 50, 100 (lựa chọn của giao diện).
+5. **Nâng cao.** «＋ Thêm điều kiện»: Nguồn, Loại bản thảo, Nhãn hồ sơ (đọc từ `wiki_type_catalog`, có nhãn tự tạo). **Không dựng** Trạng thái Chương, Bản, Thẻ ở v0 (chưa có dữ liệu để lọc đúng); Truyện chỉ khi có Toàn kho. «Kết quả theo», «Sắp xếp», dải mật độ theo Chương. Mục Chuyên sâu (quan hệ, mốc, mệnh đề) không hiện (P-T07).
+6. **Xem nhanh chỉ đọc.** ‹ Đoạn k / N › (← →), ↑ ↓ sang kết quả khác. «Mở ở đoạn này» (mốc trong kết quả) và «Mở bản chính hiện tại» (chế độ tip) gọi điểm mở của P-C15; bốn trạng thái `khop`, `da_doi`, `bi_xoa`, `ban_cu_da_don` và lỗi `notfound.object` («Không mở được mốc của đoạn này») mỗi cái một câu và một việc làm tiếp; chữ cho tác giả không hiện mã.
+7. **Trạng thái chỉ mục.** Đã cập nhật, đang cập nhật (`search_status.updating`: kết quả có thể chưa có thay đổi vừa lưu, tự làm mới khi xong), đang dựng lại sau phục hồi (khung chờ có thanh chạy), chưa có chỉ mục (nút «Dựng chỉ mục» gọi `search_index_rebuild`).
+8. **Rỗng và không có kết quả.** Ghi đủ truy vấn, phạm vi và số điều kiện; nút theo việc còn làm được («Tìm không dấu», «Bỏ hết điều kiện»).
+9. **Cầu và bản mẫu.** Thêm bộ lệnh tìm vào `app/src/lib/bridge/` cùng bản mẫu (bốn trạng thái chỉ mục, năm tình huống đích, kết quả nhiều Chương, đoạn có ký tự ngoài BMP) cho Playwright; bản Tauri thật chỉ đăng ký tên, nối thật là P-B29.
+
+Ví dụ: truy vấn «ông Sáu» trong Mùa gió chướng, kết quả đầu là đoạn «Ông Sáu đứng đợi…» với `match_utf16` = [0, 7); mark phủ đúng bảy đơn vị UTF-16, kể cả khi đoạn có chữ Hán hay emoji đứng trước.
+
+## Phạm vi sửa
+
+`app/src/app/` (trang Tìm kiếm, tuyến, thanh điều hướng), `app/src/lib/features/search/` (mới), `app/src/lib/ui/` (chỉ thành phần dùng chung còn thiếu: nút đoạn, ô chọn nhiều có ô lọc, thanh phân trang, theo catalog), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Không chạm `src-tauri/`, `crates/`, `docs/phat-trien/`.
+
+## Hợp đồng
+
+Không đổi lệnh, mã lỗi, kiểu hay schema. Giao diện chỉ dùng trường `search_query` đang trả (đoạn, `segment_key`, `match_utf16`, tiêu đề Quyển, Chương, `revision_id`). Số đếm và mẫu số chưa có ở hợp đồng; xem Cần chốt.
+
+## Dữ liệu
+
+Không migration. Bản mẫu chỉ ở `app/`.
+
+## Miền hỗ trợ
+
+- Trong miền: truy vấn có dấu và không dấu theo `bo_dau.py` v1; đoạn dài, nhiều chỗ khớp (chỉ tô vùng đầu tiên hoặc vùng gộp); vùng tô UTF-16 với ký tự ngoài BMP; Chương đã xóa, đã dời, mốc cũ đã dọn (P-C15).
+- Ngoài miền: Toàn kho nhiều Truyện; lọc Trạng thái Chương, Bản, Thẻ; số lần khớp trong một đoạn; tìm quan hệ, cảnh, mốc (P-T07).
+- **Cần chốt trước `san_sang`** (dòng Cần chốt của B5): (a) bản sao `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` hoặc tài khoản mở được canvas gốc; (b) dòng đếm «N đoạn trong M Chương (trên X)»: `search_query` chưa trả tổng số đoạn, số Chương có khớp và mẫu số; chủ dự án quyết mở rộng hay chỉ hiện số đã nhận kèm câu ghi rõ; (c) lọc Loại bản thảo ở lõi trước khi cắt giới hạn (lọc sau làm số đếm sai); (d) giờ cập nhật chỉ mục (`search_meta.built_utc_ms`, `search_status` chưa trả; cho tới khi có, hiện «Chỉ mục đã cập nhật» không giờ); (e) «2 chỗ khớp trong đoạn này»: đề xuất bỏ ở v0; (f) số thứ tự đoạn «Đoạn k» từ `segment_key`; (g) Toàn kho (đề xuất TL: chưa làm đợt này); (h) khóa `vi.json` cho nhãn loại Wiki đọc từ danh mục.
+
+## Tiến độ
+
+- [ ] Trang Tìm kiếm, ô tìm, «Trong», trạng thái chỉ mục
+- [ ] Kết quả, vùng tô, dòng bốn cấp, phân trang
+- [ ] Nâng cao, xem nhanh, hai nút mở và bốn trạng thái đích
+- [ ] `vi.json`, ca Playwright, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca: «ông Sáu» → Hồ sơ Wiki trước, Bản thảo gom Chương; mỗi dòng đúng số đoạn đã nhận; hồ sơ có hai bí danh hiện một dòng («khớp bí danh» khi khớp bí danh).
+- [ ] Ca: `match_utf16` [đầu, cuối) tô đúng, gồm đoạn có emoji hoặc chữ Hán đứng trước, và vùng gộp khi hai lượt khớp chồng nhau.
+- [ ] Ca: đổi có dấu ↔ không dấu một chạm; gõ không dấu khớp cả chữ có dấu, đoạn ghi «không dấu» ở xem nhanh.
+- [ ] Ca: năm tình huống đích (bình thường, bản chính đã đổi, Chương đã xóa, mốc đã dọn, Doc đã dời mốc đứt) × hai nút mở ra đúng bảng B5, mỗi trạng thái một câu và một việc làm tiếp.
+- [ ] Ca: bốn trạng thái chỉ mục; đang dựng lại thì thay kết quả bằng khung chờ; «Dựng chỉ mục» gọi đúng lệnh một lần.
+- [ ] Ca: «Trở lại vùng viết» rồi quay lại vẫn giữ truy vấn; Esc cùng hiệu quả.
+- [ ] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
+- [ ] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
+- [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+
+## Không làm
+
+Nối lệnh thật và vòng đời chỉ mục (P-B29); mức Chuyên sâu ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)); Toàn kho; lọc Trạng thái Chương, Bản, Thẻ; số lần khớp trong đoạn; thay thế hay tìm trong Wiki linh hoạt; đổi hợp đồng.
+
+## Bàn giao
+
+- Đã đọc: 5/5 (ghi phần đọc thêm và lý do)
+- Phiên bản canvas của B5 đã dựng theo:
+- Đã xong:
+- Kiểm:
+- Còn mở:
+- Tiêu hao:
