@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (chỉ nhận gói thư mục), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (hộp chọn tệp có thể nhận `.zip` sau phiếu này), `docs/quy-trinh/mien-ho-tro.md` MHT-13, `docs/phieu/README.md`
 - **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (quyết định TL 14/12 tối, trả lời câu hỏi ở #233).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-A18](P-A18-nhap-goi-co-xem-truoc.md); **Mở khóa** — (không phiếu nào chờ; P-B24 chỉ mở hộp chọn `.zip` khi phiếu này gộp)
 
 > 17 §7.2 chỉ nói gói thư mục «có thể đóng ZIP khi cần gửi hoặc chuyển máy». P-A15 tạo thư mục, chưa phiếu nào tạo ZIP, nên P-A18 chỉ nhận thư mục. Phiếu này cho kiểm và xem trước đọc được cả gói đã đóng ZIP, giữ chữ ký `vault_import_preview(&Vault, &Path, &CodecRegistry)`. Ghi ZIP khi xuất không thuộc phiếu này.
@@ -77,7 +77,7 @@ Không migration. Không ghi bảng nào.
 
 - [x] 8 ca có bộ thử, đỏ trước khi sửa
 - [x] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước; không tạo thư mục tạm
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
