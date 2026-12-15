@@ -4,6 +4,9 @@ mod directory;
 mod legacy;
 mod limits;
 mod preview;
+mod staging;
+
+pub use staging::{StagedImport, stage_import_package};
 
 use std::path::Path;
 
