@@ -11,14 +11,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A28`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A28`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.2. Định dạng gói theo lô | 584–629 | 667 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 644–661 | 725 |
 | 3 | `docs/phieu/P-A18-nhap-goi-co-xem-truoc.md` | Bất biến | 26–33 | 225 |
-| 4 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.446 |
+| 4 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.109 |
 
 Ngoài bảng: Bàn giao của P-A18 sau khi gộp (chữ ký hàm xem trước, cách bộ kiểm đường dẫn và trần đọc gói thư mục, không mở lại mã); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` `[goi]`.
 

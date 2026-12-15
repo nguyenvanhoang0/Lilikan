@@ -167,7 +167,7 @@ Cùng một tài khoản duyệt cả các vòng của một PR. Ghi số vòng 
 
 ### Dấu hiệu lặp
 
-Lỗi đã sửa bị nêu lại; người duyệt trái với chính mình ở vòng trước; số lỗi Chặn không giảm; góp ý dồn vào mã PR không chạm. Gặp dấu hiệu nào thì dừng duyệt, chủ dự án tự đọc danh sách và phân mức.
+Lỗi đã sửa bị nêu lại; người duyệt trái với chính mình ở vòng trước; góp ý dồn vào mã PR không chạm. Gặp dấu hiệu nào thì dừng duyệt, chủ dự án tự đọc danh sách và phân mức. Số lỗi Chặn không giảm tính theo **Dừng sớm** ở trên (hai vòng liền, rồi dừng vá và theo bảng hướng xử lý), không tính ở đây.
 
 ## 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước
 

@@ -20,7 +20,7 @@
 | 3 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
 | 4 | `docs/phieu/P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md` | Bất biến | 26–35 | 264 |
 | 5 | `docs/phieu/P-A22-moc-commit-seq-ben-cua-workspace.md` | Bất biến | 35–48 | 498 |
-| 6 | `docs/phieu/P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md` | Bất biến | 41–49 | 249 |
+| 6 | `docs/phieu/P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md` | Bất biến | 41–49 | 287 |
 
 Ngoài bảng: Bàn giao của P-A17, P-A21, P-A23 và P-A25 sau khi gộp (chữ ký hàm lõi, không mở lại mã, theo [phien-code.md](../quy-trinh/phien-code.md) §3); `docs/phat-trien/sqlite/workspace/nen/` bảng `import_receipts`.
 
