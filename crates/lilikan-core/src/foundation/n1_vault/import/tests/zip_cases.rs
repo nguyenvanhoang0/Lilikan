@@ -48,8 +48,12 @@ fn build_zip(entries: &Entries, large_file: bool, comment: usize) -> Vec<u8> {
         .compression_method(CompressionMethod::Deflated)
         .large_file(large_file);
     for (name, bytes) in entries {
-        writer.start_file(name.as_str(), options).unwrap();
-        writer.write_all(bytes).unwrap();
+        if name.ends_with('/') {
+            writer.add_directory(name.as_str(), options).unwrap();
+        } else {
+            writer.start_file(name.as_str(), options).unwrap();
+            writer.write_all(bytes).unwrap();
+        }
     }
     if large_file {
         // Khối mở rộng rỗng buộc crate ghi bản ghi cuối ZIP64 cho mẫu nhỏ.
@@ -321,23 +325,26 @@ fn c04_ratio_cap_passes_at_the_limit_and_stops_above() {
     assert_eq!(probe.bytes_read, real - ratio + 1);
 }
 
-// Nghiệm thu P-A28 ca 5: số mục đúng trần thì qua; trần trừ một thì dừng khi duyệt
-// danh sách, chưa mở mục nào kể cả manifest.json.
+// Nghiệm thu P-A28 ca 5 (vòng 1, Chặn 4): ba mục gồm một thư mục tường minh. Đúng trần
+// thì qua; trần trừ một dừng khi liệt kê thư mục trung tâm, trước khi crate lập chỉ mục
+// và chưa mở mục nào. Cùng kết quả với bản ghi cuối ZIP64.
 #[test]
-fn c05_entry_cap_stops_before_any_open() {
+fn c05_entry_cap_stops_before_indexing_and_any_open() {
     let fixture = Fixture::new();
     let package = fixture.package();
-    let entries = package_entries(&package);
-    let archive = write_zip(&fixture, "count.zip", &build_zip(&entries, false, 0));
-    let count = entries.len() as u64;
-    assert!(
-        probed(&fixture, &archive, limits(u64::MAX, count, u64::MAX))
-            .0
-            .is_ok()
-    );
-    let (result, probe) = probed(&fixture, &archive, limits(u64::MAX, count - 1, u64::MAX));
-    assert_limit(result, "manifest.json");
-    assert_eq!(probe, ZipProbe::default());
+    let mut entries = package_entries(&package);
+    entries.insert(1, ("records/core/".to_owned(), Vec::new()));
+    for large_file in [false, true] {
+        let bytes = build_zip(&entries, large_file, 0);
+        assert_eq!(bytes.windows(4).any(|w| w == b"PK\x06\x06"), large_file);
+        let archive = write_zip(&fixture, &format!("count-{large_file}.zip"), &bytes);
+        let (result, probe) = probed(&fixture, &archive, limits(u64::MAX, 3, u64::MAX));
+        assert!(result.is_ok(), "{result:?}");
+        assert_eq!(probe.indexed, 3);
+        let (result, probe) = probed(&fixture, &archive, limits(u64::MAX, 2, u64::MAX));
+        assert_limit(result, "manifest.json");
+        assert_eq!(probe, ZipProbe::default());
+    }
 }
 
 // Nghiệm thu P-A28 ca 6: mẫu tự kiểm có bản ghi cuối ZIP64, xem trước như ca 1.
@@ -421,6 +428,98 @@ fn duplicate_names_ignoring_case_stop_at_listing() {
     let (result, probe) = probed(&fixture, &archive, open_limits());
     let error = result.unwrap_err();
     assert_eq!(error.code, "io.unreadable");
-    assert!(error.detail.unwrap().contains("Duplicate"));
+    let detail = error.detail.unwrap();
+    // Vòng 1, Chặn 2: nêu cả hai tên gốc của cặp xung đột.
+    assert!(detail.contains("Duplicate"), "{detail}");
+    assert!(detail.contains(CORE), "{detail}");
+    assert!(detail.contains(&CORE.to_uppercase()), "{detail}");
     assert_eq!(probe.opens, 0);
+}
+
+// Vòng 1, Chặn 1 (quyết định TL §2): thư mục tường minh chỉ hợp lệ khi là cha của tệp
+// kê khai; thư mục hay tệp thừa bị từ chối sau manifest, trước khi mở nội dung khác.
+#[test]
+fn explicit_directories_must_be_parents_of_declared_files() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    for (index, (extra, rejected)) in [
+        ("records/core/", false),
+        ("records/", false),
+        ("notes/", true),
+        ("records/core/000001.jsonl/", true),
+        ("notes.txt", true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut entries = package_entries(&package);
+        entries.push((extra.to_owned(), b"x".to_vec()));
+        let archive = write_zip(
+            &fixture,
+            &format!("dirs-{index}.zip"),
+            &build_zip(&entries, false, 0),
+        );
+        let (result, probe) = probed(&fixture, &archive, open_limits());
+        if rejected {
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "io.unreadable", "{extra}");
+            let detail = error.detail.unwrap();
+            assert!(detail.starts_with(&format!("{extra}: ")), "{detail}");
+            assert_eq!(probe.opens, 1, "{extra}");
+        } else {
+            assert!(result.is_ok(), "{extra}: {result:?}");
+        }
+    }
+}
+
+// Vòng 1, Nên sửa: tên thư mục không hợp lệ được báo nguyên văn, kể cả dấu `/` cuối.
+#[test]
+fn invalid_directory_entry_is_reported_with_its_slash() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    let mut entries = package_entries(&package);
+    entries.push(("notes. /".to_owned(), Vec::new()));
+    let archive = write_zip(&fixture, "bad-dir.zip", &build_zip(&entries, false, 0));
+    let (result, probe) = probed(&fixture, &archive, open_limits());
+    let detail = result.unwrap_err().detail.unwrap();
+    assert!(detail.starts_with("notes. /: "), "{detail}");
+    assert_eq!(probe.opens, 0);
+}
+
+// Vòng 1, Chặn 3: lượt dò bảng mã cũ đọc lại lô và tính vào trần. Hết trần trong lượt
+// đó thì giữ lỗi `limit`; đủ trần thì vẫn `io.legacy_encoding`.
+#[test]
+fn legacy_scan_keeps_the_limit_error() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    write_title(&package, b"Ti\xd5ng Vi\xd6t");
+    let mut batch = fs::read(package.join(CORE)).unwrap();
+    for index in 0..400 {
+        batch.extend_from_slice(
+            format!("{{\"codec_version\":1,\"kind\":\"filler\",\"n\":{index}}}\n").as_bytes(),
+        );
+    }
+    rewrite(&package, CORE, "records", &batch);
+    assert!(batch.len() > 8192);
+    assert_eq!(
+        basic_preview(&fixture, &package).unwrap_err().code,
+        "io.legacy_encoding"
+    );
+    let archive = write_zip(
+        &fixture,
+        "legacy.zip",
+        &build_zip(&package_entries(&package), false, 0),
+    );
+    let (result, probe) = probed(&fixture, &archive, open_limits());
+    assert_eq!(result.unwrap_err().code, "io.legacy_encoding");
+    let total = probe.bytes_read;
+    let manifest = fs::metadata(package.join("manifest.json")).unwrap().len();
+    // Lượt đầu dừng ở lỗi UTF-8 trước khi hết lô; lượt dò đọc lại cả lô.
+    assert!(total > manifest + batch.len() as u64);
+    let (result, probe) = probed(&fixture, &archive, limits(total, u64::MAX, u64::MAX));
+    assert_eq!(result.unwrap_err().code, "io.legacy_encoding");
+    assert_eq!(probe.bytes_read, total);
+    let (result, probe) = probed(&fixture, &archive, limits(total - 1, u64::MAX, u64::MAX));
+    assert_limit(result, CORE);
+    assert_eq!(probe.bytes_read, total);
 }

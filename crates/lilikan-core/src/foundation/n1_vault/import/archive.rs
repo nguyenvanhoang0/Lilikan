@@ -73,6 +73,7 @@ pub(super) fn check_zip(
     );
     let archive =
         ZipArchive::new(BufReader::new(file)).map_err(|error| unreadable(&display, error))?;
+    probe.indexed = archive.len();
     if archive.offset() != 0 {
         return Err(unreadable(&display, "Data before the ZIP archive"));
     }

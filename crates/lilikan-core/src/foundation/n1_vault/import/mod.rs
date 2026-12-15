@@ -70,6 +70,8 @@ fn preview_with_limits(
 /// Số đo trên đường đọc ZIP thật: mục đã duyệt, lượt mở nội dung, byte giải nén đã đọc.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 struct ZipProbe {
+    // Số mục crate đã lập chỉ mục; 0 khi dừng trước khi dựng chỉ mục.
+    indexed: usize,
     listed: usize,
     opens: usize,
     bytes_read: u64,
