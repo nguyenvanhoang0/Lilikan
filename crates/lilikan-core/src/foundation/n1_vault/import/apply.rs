@@ -9,9 +9,9 @@ use uuid::Uuid;
 use super::{
     super::{
         jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
-        package::{PackageScope, RestoreCodecRegistry},
+        package::{PackageManifest, PackageScope, RestoreCodecRegistry},
         rebuild::rows::RestoreRows,
-        storage::Vault,
+        storage::{DbFile, Vault},
     },
     StagedImport, foreign,
     reconcile::{Reconciliation, apply_head},
@@ -25,7 +25,7 @@ use crate::{
 mod assets;
 mod receipts;
 
-use receipts::{complete, receipt_item, signal_index};
+use receipts::{IDENTITY_CONFLICT, UNRESOLVED, complete, receipt_item, signal_index};
 
 /// Quyết định áp dụng cho một ID nguồn có xung đột.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -62,6 +62,8 @@ pub fn vault_import(
     if staged.directory().parent() != Some(vault.directory()) {
         return Err(conflict("Import staging belongs to another vault"));
     }
+    let manifest = staged.manifest();
+    require_matching_library(vault, manifest)?;
     let unsupported_codecs = staged.unsupported_codecs().to_vec();
     if !request.allow_partial && !unsupported_codecs.is_empty() {
         return Err(conflict("Partial import requires approval"));
@@ -75,7 +77,6 @@ pub fn vault_import(
             codec.validate(record)?;
         }
     }
-    let manifest = &source.package.manifest;
     let scope = manifest.scope;
     let foreign_records = foreign::read(source, staged.directory())?;
     let mut assets = assets::prepare(vault, &staged)?;
@@ -168,6 +169,24 @@ pub fn vault_import(
     })
 }
 
+fn require_matching_library(vault: &Vault, manifest: &PackageManifest) -> Result<(), AppError> {
+    if manifest.scope == PackageScope::Library {
+        let target = vault.read(DbFile::Workspace, |db| {
+            Ok(db
+                .query_row(
+                    "SELECT vault_id FROM vault_info WHERE singleton = 1",
+                    [],
+                    |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+                )
+                .optional()?)
+        })?;
+        if manifest.vault_id.is_none() || manifest.vault_id != target {
+            return Err(conflict("Full library import requires the same vault ID"));
+        }
+    }
+    Ok(())
+}
+
 struct ImportRun<'a, 'b> {
     vault: &'a Vault,
     staged: &'a StagedImport,
@@ -252,12 +271,22 @@ impl<'b> ImportRun<'_, 'b> {
             if comparison.state == Match::Same {
                 "reuse"
             } else {
-                r#"{"code":"conflict.state","detail":{"kind":"identity"}}"#
+                IDENTITY_CONFLICT
             }
         } else if comparison.state == Match::Same {
             assets::publish_for(self.vault, tx, &record, assets)?;
             "reuse"
-        } else if let Some(doc) = plan.changed_document(original).filter(|_| !copied) {
+        } else if let Some(local) = if copied {
+            None
+        } else {
+            plan.reused_working_target(tx, &mut self.probe, original, &record)?
+        } {
+            target = Some(local);
+            "reuse"
+        } else if let Some(doc) = plan
+            .changed_document(original)
+            .filter(|_| !copied && kind != "doc")
+        {
             match plan.doc_decision(doc) {
                 Some(ImportDecision::TakeIncoming) if kind == "doc_head" => {
                     if let Some(revision) = apply_head(tx, &record, source, now)? {
@@ -265,11 +294,20 @@ impl<'b> ImportRun<'_, 'b> {
                         changed = true;
                         "take_incoming"
                     } else {
-                        "reuse"
+                        UNRESOLVED
                     }
                 }
                 Some(ImportDecision::KeepLocal | ImportDecision::TakeIncoming) => "keep_local",
-                _ => "conflict.state",
+                _ => UNRESOLVED,
+            }
+        } else if comparison.state == Match::New
+            && !copied
+            && let Some(doc) = plan.missing_reused_revision_dependency(tx, original)?
+        {
+            if plan.doc_decision(doc) == Some(ImportDecision::KeepLocal) {
+                "keep_local"
+            } else {
+                UNRESOLVED
             }
         } else if plan.targets_local_library(original) && comparison.state != Match::New {
             "keep_local"
@@ -293,12 +331,17 @@ impl<'b> ImportRun<'_, 'b> {
             records::load(tx, rows, &record)?;
             changed = true;
             if copied { "copy" } else { "take_incoming" }
-        } else if uuid(original, "id").and_then(|id| plan.decision(id))
-            == Some(ImportDecision::KeepLocal)
+        } else if uuid(original, "id").and_then(|id| {
+            if kind == "doc" {
+                plan.doc_decision(id)
+            } else {
+                plan.decision(id)
+            }
+        }) == Some(ImportDecision::KeepLocal)
         {
             "keep_local"
         } else {
-            "conflict.state"
+            UNRESOLVED
         };
         // Lưu khóa nguồn cho P-A26, kể cả khi đối tượng có ID đích mới.
         let key = if *original != record {
@@ -342,7 +385,7 @@ fn apply_module(
                 if plan.decision(id) == Some(ImportDecision::KeepLocal) {
                     "keep_local"
                 } else {
-                    "conflict.state"
+                    UNRESOLVED
                 },
                 false,
             ),

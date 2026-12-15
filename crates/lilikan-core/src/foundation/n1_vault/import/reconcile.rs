@@ -17,7 +17,7 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId},
     },
-    foundation::n4_versions::{ContentBlob, read_working_revision, write_revision},
+    foundation::n4_versions::{ContentBlob, find_revision, read_working_revision, write_revision},
 };
 
 pub(super) struct Reconciliation<'a> {
@@ -26,11 +26,17 @@ pub(super) struct Reconciliation<'a> {
     library_aliases: BTreeMap<Uuid, Uuid>,
     chapters: BTreeMap<Uuid, Uuid>,
     blocked_docs: BTreeSet<Uuid>,
-    changed_docs: BTreeSet<Uuid>,
-    revision_docs: BTreeMap<Uuid, Uuid>,
+    changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
+    reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
+    revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<Uuid>,
     existing_modules: BTreeSet<Uuid>,
+}
+
+struct ReusedHead {
+    source_revision: Uuid,
+    local_revision: Uuid,
 }
 
 impl<'a> Reconciliation<'a> {
@@ -56,7 +62,8 @@ impl<'a> Reconciliation<'a> {
             library_aliases: library_aliases(db, records)?,
             chapters,
             blocked_docs: BTreeSet::new(),
-            changed_docs: BTreeSet::new(),
+            changed_heads: BTreeMap::new(),
+            reused_heads: BTreeMap::new(),
             revision_docs: BTreeMap::new(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
@@ -69,6 +76,7 @@ impl<'a> Reconciliation<'a> {
                 plan.existing_modules.insert(id);
             }
         }
+        let mut revisions = BTreeMap::new();
         // Nhận diện xung đột trên ID nguồn trước khi xét ánh xạ sao chép.
         for record in records
             .iter()
@@ -76,15 +84,36 @@ impl<'a> Reconciliation<'a> {
         {
             let id = require_uuid(record, "id")?;
             let doc = require_uuid(record, "doc_id")?;
-            plan.revision_docs.insert(id, doc);
+            let context = require_uuid(record, "context_id")?;
+            plan.revision_docs.insert(id, (doc, context));
+            revisions.insert(id, record);
             if probe.compare(db, record)?.state == Match::Different {
                 plan.identity_conflicts.insert(id);
                 plan.blocked_docs.insert(doc);
             }
         }
         for record in records.iter().filter(|record| record["kind"] == "doc_head") {
-            if probe.compare(db, record)?.state == Match::Different {
-                plan.changed_docs.insert(require_uuid(record, "doc_id")?);
+            let doc = require_uuid(record, "doc_id")?;
+            let context = require_uuid(record, "context_id")?;
+            let target = plan.remap(record);
+            if probe.compare(db, &target)?.state != Match::Different {
+                continue;
+            }
+            let revision = require_uuid(record, "working_revision_id")?;
+            let incoming = revisions
+                .get(&revision)
+                .ok_or_else(|| missing_revision(revision))?;
+            if let Some(local_revision) = equivalent_working_revision(db, probe, target, incoming)?
+            {
+                plan.reused_heads.insert(
+                    (doc, context),
+                    ReusedHead {
+                        source_revision: revision,
+                        local_revision,
+                    },
+                );
+            } else {
+                plan.changed_heads.entry(doc).or_default().insert(context);
             }
         }
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
@@ -208,9 +237,68 @@ impl<'a> Reconciliation<'a> {
                 .is_some_and(|doc| self.blocked_docs.contains(&doc))
     }
 
+    pub(super) fn reused_working_target(
+        &self,
+        db: &Connection,
+        probe: &mut CompareRows,
+        original: &Value,
+        target: &Value,
+    ) -> Result<Option<Uuid>, AppError> {
+        let address = uuid(original, "doc_id").zip(uuid(original, "context_id"));
+        let Some(reused) = address.and_then(|address| self.reused_heads.get(&address)) else {
+            return Ok(None);
+        };
+        Ok(match original["kind"].as_str() {
+            Some("doc_revision") if uuid(original, "id") == Some(reused.source_revision) => {
+                Some(reused.local_revision)
+            }
+            Some("doc_head")
+                if uuid(original, "working_revision_id") == Some(reused.source_revision) =>
+            {
+                uuid(target, "doc_id")
+            }
+            Some("doc_version_tip")
+                if uuid(original, "revision_id") == Some(reused.source_revision) =>
+            {
+                // Tip chỉ dùng lại khi đúng ngữ cảnh và phiên bản đang trỏ revision tương đương.
+                let mut tip = target.clone();
+                tip["revision_id"] = Value::String(reused.local_revision.to_string());
+                if probe.compare(db, &tip)?.state == Match::Same {
+                    uuid(target, "doc_id")
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        })
+    }
+
+    pub(super) fn missing_reused_revision_dependency(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<Option<Uuid>, AppError> {
+        let Some(revision) = uuid(record, "revision_id") else {
+            return Ok(None);
+        };
+        let Some((doc, context)) = self.revision_address(record) else {
+            return Ok(None);
+        };
+        let equivalent = self.reused_heads.get(&(doc, context)).is_some_and(|head| {
+            head.source_revision == revision && head.local_revision != revision
+        });
+        // Dùng lại nội dung không đổi ID của mốc hay tham chiếu lịch sử đi kèm gói.
+        Ok((equivalent && find_revision(db, revision)?.is_none()).then_some(doc))
+    }
+
     pub(super) fn changed_document(&self, record: &Value) -> Option<Uuid> {
-        self.document(record)
-            .filter(|doc| self.changed_docs.contains(doc))
+        let doc = self.document(record)?;
+        let contexts = self.changed_heads.get(&doc)?;
+        let context = uuid(record, "context_id")
+            .or_else(|| self.revision_address(record).map(|(_, context)| context));
+        context
+            .is_none_or(|context| contexts.contains(&context))
+            .then_some(doc)
     }
 
     fn document(&self, record: &Value) -> Option<Uuid> {
@@ -220,10 +308,38 @@ impl<'a> Reconciliation<'a> {
                     .then(|| uuid(record, "id"))
                     .flatten()
             })
-            .or_else(|| {
-                uuid(record, "revision_id").and_then(|id| self.revision_docs.get(&id).copied())
-            })
+            .or_else(|| self.revision_address(record).map(|(doc, _)| doc))
     }
+
+    fn revision_address(&self, record: &Value) -> Option<(Uuid, Uuid)> {
+        uuid(record, "revision_id").and_then(|id| self.revision_docs.get(&id).copied())
+    }
+}
+
+fn equivalent_working_revision(
+    db: &Connection,
+    probe: &mut CompareRows,
+    mut head: Value,
+    incoming: &Value,
+) -> Result<Option<Uuid>, AppError> {
+    let context = ContextId(require_uuid(&head, "context_id")?);
+    let doc = DocId(require_uuid(&head, "doc_id")?);
+    let local = read_working_revision(db, context, doc)?;
+    if local.content_key != text(incoming, "content_key")?
+        || local.version_id != require_uuid(incoming, "version_id")?
+    {
+        return Ok(None);
+    }
+    // ID và giờ ghi của đầu sinh riêng ở mỗi kho. Bản chính và chế độ chọn vẫn phải khớp.
+    head["working_revision_id"] = Value::String(local.revision_id.to_string());
+    if let Some(fields) = head.as_object_mut() {
+        fields.remove("last_content_write_utc_ms");
+    }
+    Ok((probe.compare(db, &head)?.state == Match::Same).then_some(local.revision_id))
+}
+
+fn missing_revision(revision: Uuid) -> AppError {
+    unreadable(format!("Missing content of revision {revision}"))
 }
 
 fn library_aliases(db: &Connection, records: &[Value]) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
@@ -281,7 +397,7 @@ pub(super) fn apply_head(
         .find(|record| record["kind"] == "doc_revision" && uuid(record, "id") == Some(incoming))
         .map(|record| text(record, "content_key"))
         .transpose()?
-        .ok_or_else(|| unreadable(format!("Missing content of revision {incoming}")))?;
+        .ok_or_else(|| missing_revision(incoming))?;
     let content = source
         .package
         .content

@@ -16,6 +16,7 @@ use lilikan_core::{
                 ImportDecision, ImportRequest, ImportResult, stage_import_package, vault_import,
                 vault_import_preview,
             },
+            jobs::JobPhase,
             package::{
                 CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, RestoreCodecRegistry,
             },
@@ -34,6 +35,9 @@ use lilikan_core::{
 use rusqlite::{Connection, params};
 use serde_json::json;
 use uuid::Uuid;
+
+#[path = "import_package/reconciliation.rs"]
+mod reconciliation;
 
 #[path = "import_package/wiki.rs"]
 mod wiki;
@@ -107,12 +111,16 @@ impl Fixture {
     }
 
     fn package(&self, story: StoryId, codecs: &CodecRegistry<'_>) -> PathBuf {
+        self.capture_scope(PackageScope::Story(story.0), codecs)
+    }
+
+    fn capture_scope(&self, scope: PackageScope, codecs: &CodecRegistry<'_>) -> PathBuf {
         lilikan_core::foundation::n1_vault::package::capture_package(
             &self.vault,
             &CaptureRequest {
                 destination: &self.root.0,
                 job_id: Uuid::new_v4(),
-                scope: PackageScope::Story(story.0),
+                scope,
                 history: HistoryPolicy::Full,
                 policy_version: 1,
                 config_version: 1,
@@ -226,6 +234,10 @@ impl ChapterPackage {
     }
 
     fn edit_local(&self, fixture: &Fixture) -> Uuid {
+        self.edit_with_kind(fixture, SaveKind::Manual)
+    }
+
+    fn edit_with_kind(&self, fixture: &Fixture, save_kind: SaveKind) -> Uuid {
         let editor = Editor::new(fixture.vault.clone());
         let pane = "import-test";
         let head = editor
@@ -239,7 +251,7 @@ impl ChapterPackage {
         editor.ed_doc_save(EdDocSaveReq {
             op_id: OpId::new(), target: self.doc, pane_id: pane.into(),
             edit_token: editor.acquire_edit_rights(self.doc, pane).unwrap(),
-            expected_rev: head.revision_id, save_kind: SaveKind::Manual,
+            expected_rev: head.revision_id, save_kind,
             content: json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Bản giữ lại"}]}]}),
         }).unwrap().revision_id
     }
@@ -442,6 +454,18 @@ fn c05_copy_remaps_internal_endpoints() {
         params![package.chapter.as_bytes(), package.doc.doc_id.to_bytes()],
         |row| row.get::<_, bool>(0),
     )));
+    let (copied_doc, content): ([u8; 16], String) = fixture.read(|db| {
+        db.query_row(
+            "SELECT link.doc_id, r.content_key FROM chapter_docs link
+         JOIN doc_heads h ON h.doc_id = link.doc_id AND h.context_id = link.context_id
+         JOIN doc_revisions r ON r.revision_id = h.working_revision_id
+         WHERE link.chapter_id <> ?1",
+            [package.chapter.as_bytes()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+    });
+    assert_ne!(copied_doc, package.doc.doc_id.to_bytes());
+    assert_eq!(content, head(&source).2);
 }
 
 // Ca kề bên P-A25 ca 1: giữ phạm vi Thư viện duy nhất khi nhận Truyện từ kho khác.
@@ -527,7 +551,7 @@ fn revision_identity_conflict_leaves_the_item_and_imports_independent_items() {
     }
     assert!(updated);
     fs::write(&manifest, header.to_string()).unwrap();
-    fixture
+    let result = fixture
         .import(
             &incoming,
             &CodecRegistry::default(),
@@ -535,6 +559,20 @@ fn revision_identity_conflict_leaves_the_item_and_imports_independent_items() {
             false,
         )
         .unwrap();
+    let receipt = result.status.receipt.unwrap();
+    assert!(
+        receipt["unresolved_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| {
+                let key = item["item_key"].as_str().unwrap();
+                key.starts_with("doc_revision:")
+                    && key.contains(&old.0.to_string())
+                    && item["outcome"]
+                        == json!({"code": "conflict.state", "detail": {"kind": "identity"}})
+            })
+    );
     let revision = fixture.read(|db| {
         db.query_row(
             "SELECT working_revision_id FROM doc_heads WHERE doc_id = ?1",

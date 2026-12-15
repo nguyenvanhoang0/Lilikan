@@ -11,6 +11,10 @@ use crate::{
 
 use super::StagedImport;
 
+pub(super) const UNRESOLVED: &str = "conflict.state";
+pub(super) const IDENTITY_CONFLICT: &str =
+    r#"{"code":"conflict.state","detail":{"kind":"identity"}}"#;
+
 pub(super) fn complete(
     tx: &Transaction<'_>,
     staged: &StagedImport,
@@ -34,8 +38,12 @@ pub(super) fn complete(
         )?;
     }
     let manifest = staged.manifest();
-    let report =
-        json!({ "scope": manifest.scope, "unsupported_codecs": staged.unsupported_codecs() });
+    let unresolved = unresolved_items(tx, staged.job_id)?;
+    let report = json!({
+        "scope": manifest.scope,
+        "unsupported_codecs": staged.unsupported_codecs(),
+        "unresolved_items": unresolved,
+    });
     tx.execute(
         "INSERT INTO import_receipts
          (receipt_id, job_id, source_kind, source_name, source_hash, target_scope_id, result, imported_utc_ms)
@@ -46,6 +54,29 @@ pub(super) fn complete(
         ],
     )?;
     Ok(report)
+}
+
+fn unresolved_items(tx: &Transaction<'_>, job: Uuid) -> Result<Vec<Value>, AppError> {
+    let mut query = tx.prepare_cached(
+        "SELECT item_key, result FROM op_item_results
+         WHERE job_id = ?1 AND result IN (?2, ?3) ORDER BY item_key",
+    )?;
+    let mut rows = query.query(params![job.as_bytes(), UNRESOLVED, IDENTITY_CONFLICT])?;
+    let mut items = Vec::new();
+    while let Some(row) = rows.next()? {
+        let key: String = row.get(0)?;
+        let result: String = row.get(1)?;
+        let outcome = if result == UNRESOLVED {
+            json!({ "code": UNRESOLVED })
+        } else {
+            serde_json::from_str(&result).map_err(|error| {
+                AppError::new("internal.bug")
+                    .with_detail(format!("Invalid import item outcome: {error}"))
+            })?
+        };
+        items.push(json!({ "item_key": key, "outcome": outcome }));
+    }
+    Ok(items)
 }
 
 pub(super) fn signal_index(tx: &Transaction<'_>, now: UtcMs) -> Result<(), AppError> {

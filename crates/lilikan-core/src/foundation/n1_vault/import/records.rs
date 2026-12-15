@@ -93,7 +93,7 @@ fn table(kind: &str) -> Option<Table> {
         "doc" => Table {
             name: "docs",
             aliases: &[("id", "doc_id")],
-            metadata: &["owner_scope_id"],
+            metadata: &["owner_scope_id", "updated_utc_ms"],
         },
         "format_role_set" => Table::new("format_role_sets"),
         "format_role_rule" => Table::new("format_role_rules"),
@@ -226,6 +226,18 @@ impl CompareRows {
                 |row| row.get(0),
             )?;
             if same_hash {
+                Match::Same
+            } else {
+                Match::Different
+            }
+        } else if kind == "doc" && state == Match::Same {
+            let owner = require_uuid(record, "owner_scope_id")?;
+            let same_scope: bool = db.query_row(
+                "SELECT owner_scope_id IS ?2 FROM objects WHERE object_id = ?1",
+                rusqlite::params![require_uuid(record, "id")?.as_bytes(), owner.as_bytes()],
+                |row| row.get(0),
+            )?;
+            if same_scope {
                 Match::Same
             } else {
                 Match::Different

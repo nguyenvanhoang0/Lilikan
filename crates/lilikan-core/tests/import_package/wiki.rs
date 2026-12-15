@@ -118,6 +118,10 @@ fn disable_wiki(fixture: &Fixture, story: StoryId) {
 // Nghiệm thu P-A25 ca 7: gọi chủ bảng Wiki, tôn trọng thiết lập đang tắt.
 #[test]
 fn c07_loads_wiki_while_disabled() {
+    use lilikan_core::foundation::n6_framework::configuration::{
+        CfgScopeGetReq, ModuleLevel, ScopeTarget, cfg_scope_get,
+    };
+
     let fixture = Fixture::new();
     let story = fixture.story();
     disable_wiki(&fixture, story);
@@ -136,6 +140,17 @@ fn c07_loads_wiki_while_disabled() {
         "owner codec must write the profile"
     );
     assert_eq!(fixture.number("SELECT count(*) FROM module_preferences WHERE module_code = 'm02_wiki' AND level = 'off'"), 1);
+    let settings = cfg_scope_get(
+        &fixture.vault,
+        CfgScopeGetReq {
+            target: ScopeTarget::Story(story),
+        },
+    )
+    .unwrap();
+    assert_eq!(settings.modules["m02_wiki"].value, ModuleLevel::Off);
+    assert_eq!(fixture.number(
+        "SELECT count(*) FROM event_consumers WHERE consumer_key = 'search' AND state = 'rebuild_needed'"
+    ), 1);
     assert!(index_notices(&fixture) > 0);
 }
 
