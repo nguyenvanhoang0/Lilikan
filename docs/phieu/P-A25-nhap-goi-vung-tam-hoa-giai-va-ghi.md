@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (còn bước 1), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (cần có trước thêm P-A25, P-A26), `docs/phieu/README.md`
 - **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) trước khi tách (cỡ L, 20 ca).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-A15](P-A15-chup-bo-tep-va-hop-dong-bo-tep.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md); **Mở khóa** [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md)
 
 > Tách từ P-A18 (cỡ L, 20 ca, 10 bất biến) ngày 14/12, vì [phieu-viec.md](../quy-trinh/phieu-viec.md) yêu cầu tách phiếu cỡ L trước khi giao. Ba phiếu nối nhau trong cùng mô-đun `n1_vault/import/`: P-A18 kiểm và xem trước (chưa ghi), P-A25 vùng tạm, hòa giải và ghi dữ liệu có biên nhận, P-A26 thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace. Số bất biến và ca trong từng phiếu đánh lại từ 1; chỗ nào ghi «ca gốc» là số của phiếu P-A18 trước khi tách. Phiếu này làm bước 2–3.
@@ -87,7 +87,7 @@ Không migration. Ghi `op_jobs`, `op_item_results` qua `jobs.rs`; ghi `import_re
 
 - [x] 8 ca có bộ thử, đỏ trước khi sửa
 - [x] Nhập hai lần cùng gói: số bản ghi và hash không đổi ở lần hai
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -97,10 +97,10 @@ Kiểm gói và xem trước (P-A18); thử lại sau ngắt, hủy, dọn vùng
 
 - **Đã đọc** 12/12 mục bắt đầu + 5/5 mục phiếu + 1/1 mục Rust + 5/5 mục tiếp tục. Đã đọc các quyết định trên phiếu và PR #248, gồm năm điều kiện và quyết định TL. Tra DDL biên nhận, `jobs.rs`, `export/snapshot.rs`, bộ điểm ngắt P-A14 và chữ ký các bộ nạp để kiểm quyền ghi và ranh lô. Đối chiếu §6.10 sau khi cập nhật main.
 - **Đã xong** `stage_import_package(&Vault, &Path, Uuid, &RestoreCodecRegistry) -> Result<StagedImport, AppError>` trả ảnh chụp gói và hash kê khai. `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest) -> Result<ImportResult, AppError>` ghi qua chủ bảng. `RestoreRows::loading` mở đúng tầm nhìn TL duyệt. Mỗi mục có một `op_item_results` trong giao dịch lô, kể cả `keep_local`. Lô `Done` ghi một `import_receipts`; các mục codec lạ giữ payload và phiên bản trong `pkg_foreign_records`.
-- **Kiểm** Tám ca đỏ trên đường cũ đúng hậu điều kiện, các vế hồi quy xanh. Fixture ca 3–5 có revision nguồn ID mới. Ca kề bên xác nhận xung đột định danh giữ đầu cũ và mục độc lập vẫn vào. Điểm ngắt sau biên nhận ở lô thứ hai xác nhận lô trước bền, lô lỗi rollback và job `failed`. Ca 2 chạy hai lượt, đối chiếu số hàng nghiệp vụ, khóa nội dung và biên nhận mới. Ca 7 nạp qua codec Wiki trong cấu hình tắt. `rg -n -F m02_wiki crates/lilikan-core/src/foundation/n1_vault/import` không có dòng. Bộ kiểm đầy đủ và CI theo PR.
+- **Kiểm** Tám ca đỏ trên đường cũ đúng hậu điều kiện, các vế hồi quy xanh. Fixture ca 3–5 có revision nguồn ID mới. Ca kề bên xác nhận xung đột định danh giữ đầu cũ và mục độc lập vẫn vào. Điểm ngắt sau biên nhận ở lô thứ hai xác nhận lô trước bền, lô lỗi rollback và job `failed`. Ca 2 chạy hai lượt, đối chiếu số hàng nghiệp vụ, khóa nội dung và biên nhận mới. Ca 7 nạp qua codec Wiki trong cấu hình tắt. `rg -n -F m02_wiki crates/lilikan-core/src/foundation/n1_vault/import` không có dòng. Bộ kiểm đầy đủ đạt, `cargo test` có 796 ca đạt và CI của mã triển khai xanh 5/5.
 - **Còn mở** P-A26 nhận phần thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc. Chìa khóa mục ghi theo nguồn trong `op_item_results`. `source_hash` của biên nhận lượt là SHA-256 kê khai.
 - **Tiêu hao** 3 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Khi gói Truyện đến từ kho khác, lượt nhập quy chiếu phạm vi Thư viện vào Thư viện hiện có để giữ khóa duy nhất và thiết lập cục bộ. Ca bên cạnh kiểm hai Truyện cùng còn, với đúng một Thư viện.
+Khi nhập từ kho khác, mã quy chiếu phạm vi Thư viện vào Thư viện đích và giữ thiết lập cục bộ. Với gói Toàn Thư viện khác ID, có cần xác nhận riêng cho bước quy chiếu này không? Với metadata khác của mục không có revision, `take_incoming` hiện báo xung đột. Nếu cần nhận metadata đó, chủ bảng cần chốt ca dùng cập nhật trong giao dịch.
