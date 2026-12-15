@@ -68,7 +68,7 @@ Không migration. Không ghi bảng nào.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ, đề xuất cách đo tỷ lệ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ, đề xuất cách đo tỷ lệ
 - [ ] Kiểm danh sách mục và đọc theo luồng (ca 1, 2, 6, 7, 8)
 - [ ] Trần byte, số mục, tỷ lệ (ca 3–5)
 - [ ] Ghi Bàn giao
@@ -85,4 +85,12 @@ Ghi ZIP khi xuất; dựng vùng tạm, hòa giải, ghi dữ liệu (P-A25); th
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm nội dung phiếu để đối chiếu tám ca, quyết định TL về ZIP và MHT-13 ở [PR #233](https://github.com/nguyenvanhoang0/Lilikan/pull/233#issuecomment-7703353747), dòng sở hữu và danh mục liên quan để so phạm vi, khung Bàn giao và mẫu PR. Đọc điểm gọi trong `import/mod.rs` và các đoạn liên quan trong `import/tests.rs` để xác định hành vi gốc cho ca đỏ.
+- **Đã xong** Nhận phiếu ở commit `70154ed` và soạn kế hoạch cho tám ô Bảng ca. Kế hoạch nằm ở bình luận PR nháp.
+- **Kiểm** Cổng `bat-dau` đạt trên `main` tại `e02c90c`; `git diff --check` đạt. Chưa chạy ca đỏ hay bộ kiểm mã trong phiên kế hoạch.
+- **Còn mở** Chờ “Xác nhận kế hoạch” rồi mới viết và chạy ca đỏ.
+- **Tiêu hao** 1 phiên. Phiên này không có số đo hạn mức 5 giờ trước và sau, hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+Đề xuất áp trần 20:1 trên tổng byte giải nén thực đọc và kích thước tệp ZIP. TL có muốn thêm sàn cho gói nhỏ nén tốt? Có cần đọc nội dung các mục không nằm trong kê khai để tính trần byte?
