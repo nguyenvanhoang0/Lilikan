@@ -85,16 +85,12 @@ Ghi ZIP khi xuất; dựng vùng tạm, hòa giải, ghi dữ liệu (P-A25); th
 
 ## Bàn giao
 
-- **Đã đọc** 5/5 mục bước `tiep-tuc` + 1/1 mục Rust + 4/4 mục phiếu. Ngoài mục lục: `package/reader.rs`, `import/` (sửa trực tiếp), mã crate `zip` 9.7 (giới hạn kích thước, đổi tên mục).
-- **Đã xong** Ca đỏ ở `e95ea37` (9 ca đỏ: mã cũ từ chối mọi ZIP). Bộ đọc ở `import/archive.rs`; `package/` thêm `EntrySource` cho bộ đọc chung; đường thư mục, sao lưu, phục hồi giữ nguyên.
-- **Điều kiện TL** (1) Ca 3 dùng ZIP thật, sửa kích thước khai báo ở cả hai đầu mục thành 1. Crate `zip` báo lỗi ngay ở byte khai báo cộng một, không dừng êm, nên mã đọc byte nén thô và tự giải nén, tự kiểm CRC-32. Bộ đếm thấy byte thật: đúng trần qua, trần trừ một báo `limit` khi đã đọc đúng byte trần cộng một. (2) Mẫu ca 6 tự kiểm có `PK\x06\x06`; crate không tự ghi nên bộ thử ép bằng khối mở rộng ZIP64 rỗng. Mẫu ca 7 tự kiểm bit 11: tắt ở tên không cờ, bật ở NFC và NFD. (3) `ZipProbe` đếm trong `ZipSource::open`, đường mở mục duy nhất, tính cả manifest; ca 2, 5, 8 đều 0 lượt mở.
-- **Cách hẹp đã chọn** Cờ UTF-8 và mã hóa đọc từ byte thư mục trung tâm, vì crate tự thay tên theo trường Unicode Path. Tên bị thay, symlink, dữ liệu trước ZIP: từ chối. Tên trùng sau khi gập hoa thường: từ chối khi duyệt. Tỷ lệ so nguyên, không sàn: byte giải nén thực đọc ≤ 20 × kích thước tệp ZIP. Lô đọc lại để nhận diện bảng mã cũ vẫn tính vào trần.
-- **Kiểm** `cargo fmt --check`, `clippy -D warnings` đạt; `cargo test` 785 qua; 3 ca `n5_search` (P-C13) hỏng vì container chạy uid 0, phiếu không chạm `n5_search`. Bốn bộ kiểm Python đạt.
-- **Còn mở** CI và duyệt vòng 1.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ; ngữ cảnh cao nhất khoảng 140k.
-
-**Câu hỏi cho chủ dự án**
-
-1. Sàn tỷ lệ: chưa có; cần thì TL thêm tham số `[goi]`.
-2. Tên trùng hoặc chỉ khác hoa thường: đang từ chối khi duyệt (ca `duplicate_names_ignoring_case_stop_at_listing`); TL xác nhận.
-3. Mục ngoài kê khai bị từ chối như gói thư mục, không đọc nên không tính trần.
+- **Đã đọc** 6/6 mục bước `sua-gop-y` + 4/4 mục phiếu. Ngoài mục lục: `package/reader.rs`, `import/` (sửa trực tiếp; `staging.rs` của P-A25 gọi `check_directory`), mã crate `zip` 9.7.
+- **Đã xong** Bộ đọc ZIP ở `import/archive.rs`; `package/` thêm `EntrySource` cho bộ đọc chung. Ca đỏ Bảng ca ở `e3eedd8`. Vòng 1: ca đỏ ở `7dfd4cf`, chạy `cargo test -p lilikan-core --lib import::tests::zip_cases` cho 5 ca đỏ (crate đã lập chỉ mục 3 mục; chỉ một tên trùng; mất `/`; `notes/` lọt; lỗi UTF-8 thay `limit`). Bản sửa ở commit kế, 28/28 xanh.
+- **Bất biến vòng 1** (1) Duyệt danh sách trước khi mở. Số mục chặn khi liệt kê thư mục trung tâm, đọc từ bản ghi cuối (cả ZIP64), trước khi crate lập chỉ mục. Tên gập hoa thường trùng thì nêu cả hai tên. Thư mục tường minh phải là cha của tệp kê khai, kiểm sau manifest, trước nội dung khác. (2) Trần trên byte thực đọc: lượt dò bảng mã cũ giữ lỗi `limit`. Lỗi đọc khác giữ chẩn đoán cũ.
+- **Điều kiện TL ở kế hoạch** Ca 3 dùng ZIP thật, kích thước khai báo bằng 1. Crate chặn ở byte khai báo cộng một nên mã tự giải nén luồng thô và tự kiểm CRC-32. Mẫu ca 6 và 7 tự kiểm `PK\x06\x06` và bit 11. Bộ đếm lượt mở nằm ở `ZipSource::open`.
+- **Quyết định TL** ([sau kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/252#issuecomment-7729426856)): tỷ lệ 20:1 áp cả gói nhỏ, không sàn; tệp và thư mục ngoài kê khai bị từ chối; tên trùng bị từ chối, nêu cả hai tên. Ba câu hỏi trước đã đóng.
+- **Chỗ hẹp** Cờ UTF-8 và mã hóa đọc từ byte thô vì crate đổi tên theo trường Unicode Path. Từ chối: tên bị thay, symlink, dữ liệu trước ZIP, vị trí thư mục trung tâm lệch với crate.
+- **Kiểm** fmt, clippy, bốn bộ kiểm Python đạt. `cargo test` qua hết, kể cả `import_package` của P-A25, trừ 3 ca `n5_search` (P-C13) vì máy phiên chạy uid 0.
+- **Còn mở** Duyệt vòng 2.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ; ngữ cảnh cao nhất khoảng 160k.

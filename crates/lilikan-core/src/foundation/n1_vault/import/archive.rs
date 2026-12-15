@@ -15,7 +15,8 @@ use zip::ZipArchive;
 use super::{
     ZipProbe,
     directory::{
-        MANIFEST, legacy_if_verified, manifest_from_slice, unreadable, validate_relative_path,
+        INVALID_PATH, MANIFEST, carried_error, legacy_if_verified, manifest_from_slice, unreadable,
+        valid_relative_path, validate_relative_path,
     },
     limits::{Limits, limit_error},
 };
@@ -28,6 +29,12 @@ use crate::{
 
 const CENTRAL_HEADER: &[u8] = b"PK\x01\x02";
 const CENTRAL_FIXED: usize = 46;
+const END_HEADER: &[u8] = b"PK\x05\x06";
+const END_FIXED: usize = 22;
+const ZIP64_LOCATOR: &[u8] = b"PK\x06\x07";
+const ZIP64_LOCATOR_FIXED: usize = 20;
+const ZIP64_END: &[u8] = b"PK\x06\x06";
+const ZIP64_END_FIXED: usize = 56;
 const UTF8_FLAG: u16 = 1 << 11;
 // Bit 0 mã hóa, bit 6 mã hóa mạnh.
 const ENCRYPTION_FLAGS: u16 = 1 | 1 << 6;
@@ -65,27 +72,36 @@ pub(super) fn check_zip(
         .metadata()
         .map_err(|error| unreadable(&display, error))?
         .len();
-    // Bản sao tay cầm của cùng tệp để đọc thư mục trung tâm thô; crate luôn đặt lại
-    // vị trí tuyệt đối trước mỗi lần đọc.
+    // Đọc thư mục trung tâm thô, có trần số mục, trước khi crate lập chỉ mục. Bản sao
+    // tay cầm dùng chung tệp; crate luôn đặt lại vị trí tuyệt đối trước mỗi lần đọc.
     let mut central = BufReader::new(
         file.try_clone()
             .map_err(|error| unreadable(&display, error))?,
     );
-    let archive =
-        ZipArchive::new(BufReader::new(file)).map_err(|error| unreadable(&display, error))?;
-    probe.indexed = archive.len();
-    if archive.offset() != 0 {
-        return Err(unreadable(&display, "Data before the ZIP archive"));
+    let (start, count) = locate_central_directory(&mut central, size, &display)?;
+    if count > limits.files {
+        return Err(limit_error(MANIFEST));
     }
-    let start = archive.central_directory_start();
     let raw = read_central_directory(&mut central, start, &display, limits)?;
-    let entries = list_entries(&archive, &raw, probe)?;
-    if archive.len() != raw.len() {
+    if raw.len() as u64 != count {
         return Err(unreadable(
             &display,
             "Central directory entry count mismatch",
         ));
     }
+    let archive =
+        ZipArchive::new(BufReader::new(file)).map_err(|error| unreadable(&display, error))?;
+    probe.indexed = archive.len();
+    if archive.offset() != 0
+        || archive.central_directory_start() != start
+        || archive.len() != raw.len()
+    {
+        return Err(unreadable(
+            &display,
+            "ZIP central directory location mismatch",
+        ));
+    }
+    let entries = list_entries(&archive, &raw, probe)?;
     let mut source = ZipSource {
         archive,
         files: entries
@@ -105,7 +121,80 @@ pub(super) fn check_zip(
     result
 }
 
-// Số mục kiểm trước khi xem tên nào; dừng ngay khi vượt trần.
+// Bản ghi cuối phải kết thúc đúng ở cuối tệp; có bộ định vị ZIP64 thì dùng bản ghi
+// cuối ZIP64. Trả vị trí đầu và số mục khai báo của thư mục trung tâm.
+fn locate_central_directory(
+    reader: &mut BufReader<File>,
+    size: u64,
+    display: &str,
+) -> Result<(u64, u64), AppError> {
+    let tail_length = size.min((END_FIXED + usize::from(u16::MAX)) as u64);
+    let mut tail = vec![0; tail_length as usize];
+    read_at(reader, size - tail_length, &mut tail, display)?;
+    let Some(at) = (0..tail.len().saturating_sub(END_FIXED - 1))
+        .rev()
+        .find(|&at| {
+            tail[at..].starts_with(END_HEADER)
+                && at + END_FIXED + usize::from(le16(&tail, at + 20)) == tail.len()
+        })
+    else {
+        return Err(unreadable(
+            display,
+            "ZIP end of central directory not found",
+        ));
+    };
+    if le16(&tail, at + 4) != 0 || le16(&tail, at + 6) != 0 {
+        return Err(unreadable(display, "Multi-disk ZIP archive"));
+    }
+    let end = size - tail_length + at as u64;
+    if let Some(locator) = end.checked_sub(ZIP64_LOCATOR_FIXED as u64) {
+        let mut bytes = [0; ZIP64_LOCATOR_FIXED];
+        read_at(reader, locator, &mut bytes, display)?;
+        if bytes.starts_with(ZIP64_LOCATOR) {
+            let mut record = [0; ZIP64_END_FIXED];
+            read_at(reader, le64(&bytes, 8), &mut record, display)?;
+            if !record.starts_with(ZIP64_END) {
+                return Err(unreadable(
+                    display,
+                    "ZIP64 end of central directory not found",
+                ));
+            }
+            return Ok((le64(&record, 48), le64(&record, 32)));
+        }
+    }
+    Ok((
+        u64::from(le32(&tail, at + 16)),
+        u64::from(le16(&tail, at + 10)),
+    ))
+}
+
+fn read_at(
+    reader: &mut BufReader<File>,
+    position: u64,
+    buffer: &mut [u8],
+    display: &str,
+) -> Result<(), AppError> {
+    reader
+        .seek(SeekFrom::Start(position))
+        .and_then(|_| reader.read_exact(buffer))
+        .map_err(|error| unreadable(display, error))
+}
+
+fn le16(bytes: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes([bytes[at], bytes[at + 1]])
+}
+
+fn le32(bytes: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]])
+}
+
+fn le64(bytes: &[u8], at: usize) -> u64 {
+    let mut word = [0; 8];
+    word.copy_from_slice(&bytes[at..at + 8]);
+    u64::from_le_bytes(word)
+}
+
+// Liệt kê đầu mục thô; trần số mục chặn cả khi số khai báo ở bản ghi cuối sai.
 fn read_central_directory(
     reader: &mut BufReader<File>,
     start: u64,
@@ -127,7 +216,7 @@ fn read_central_directory(
         if entries.len() as u64 >= limits.files {
             return Err(limit_error(MANIFEST));
         }
-        let field = |at: usize| u16::from_le_bytes([fixed[at], fixed[at + 1]]);
+        let field = |at: usize| le16(&fixed, at);
         let mut name = vec![0; usize::from(field(28))];
         reader
             .read_exact(&mut name)
@@ -140,7 +229,7 @@ fn read_central_directory(
             name,
             flags: field(8),
             method: field(10),
-            crc32: u32::from_le_bytes([fixed[16], fixed[17], fixed[18], fixed[19]]),
+            crc32: le32(&fixed, 16),
             disk: field(34),
         });
     }
@@ -154,12 +243,15 @@ fn list_entries(
     probe: &mut ZipProbe,
 ) -> Result<BTreeMap<String, Entry>, AppError> {
     let mut entries = BTreeMap::new();
-    let mut folded = BTreeSet::new();
+    let mut folded = BTreeMap::new();
     for (index, entry) in raw.iter().enumerate() {
         probe.listed = index + 1;
         let name = utf8_name(entry)?;
+        // Mục thư mục kiểm phần tên trước dấu `/` cuối, báo lỗi bằng tên nguyên văn.
         let path = name.strip_suffix('/').unwrap_or(name);
-        validate_relative_path(path)?;
+        if !valid_relative_path(path) {
+            return Err(unreadable(name, INVALID_PATH));
+        }
         if entry.flags & ENCRYPTION_FLAGS != 0 {
             return Err(unreadable(name, "Encrypted ZIP entry"));
         }
@@ -173,8 +265,11 @@ fn list_entries(
             ));
         }
         // NTFS không phân biệt hoa thường (MHT-07): hai mục cùng tên gập là trùng.
-        if !folded.insert(name.to_lowercase()) {
-            return Err(unreadable(name, "Duplicate ZIP entry name"));
+        if let Some(first) = folded.insert(name.to_lowercase(), name) {
+            return Err(unreadable(
+                name,
+                format!("Duplicate ZIP entry name; conflicts with {first}"),
+            ));
         }
         // Crate đổi tên theo trường Unicode Path; chỉ nhận khi tên crate thấy là tên gốc.
         let view = archive
@@ -224,19 +319,35 @@ fn read_package(
     for entry in &manifest.files {
         validate_relative_path(&entry.path)?;
     }
+    // Thư mục tường minh chỉ hợp lệ khi là cha của một tệp kê khai (quyết định TL §2).
+    // Tệp thừa do bộ đọc chung đối chiếu; cả hai trước khi mở nội dung còn lại.
+    let parents: BTreeSet<&str> = manifest
+        .files
+        .iter()
+        .flat_map(|entry| {
+            entry
+                .path
+                .match_indices('/')
+                .map(|(at, _)| &entry.path[..=at])
+        })
+        .collect();
+    if let Some(stray) = source
+        .entries
+        .keys()
+        .find(|name| name.ends_with('/') && !parents.contains(name.as_str()))
+    {
+        return Err(unreadable(
+            stray,
+            "Directory is not a parent of a declared file",
+        ));
+    }
     source.manifest = Some(bytes);
     open_package_entries(source, codecs)
         .map_err(|error| legacy_if_verified(|path| source.open(path), &manifest, error))
 }
 
 fn io_error(path: &str, error: io::Error) -> AppError {
-    match error
-        .get_ref()
-        .and_then(|inner| inner.downcast_ref::<AppError>())
-    {
-        Some(mapped) => mapped.clone(),
-        None => unreadable(path, error),
-    }
+    carried_error(&error).unwrap_or_else(|| unreadable(path, error))
 }
 
 struct ZipSource {

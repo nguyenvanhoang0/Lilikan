@@ -18,12 +18,19 @@ use crate::{
 
 pub(super) const MANIFEST: &str = "manifest.json";
 
-// Gốc đã chuẩn hóa và đã qua `validate_location`.
+// Gốc đã chuẩn hóa. Bước dựng vùng tạm (P-A25) gọi thẳng nên tự kiểm vị trí và loại.
 pub(super) fn check_directory(
     root: &Path,
     codecs: &CodecRegistry<'_>,
     limits: Limits,
 ) -> Result<VerifiedPackage, AppError> {
+    validate_location(root)?;
+    if !root.is_dir() {
+        return Err(unreadable(
+            &root.display().to_string(),
+            "Expected a v2 package directory",
+        ));
+    }
     let root = root.to_path_buf();
     let manifest = read_manifest(&root, limits)?;
     let file_count = manifest.files.len() as u64 + 1;
@@ -102,11 +109,17 @@ fn metadata(root: &Path, relative: &str) -> Result<Metadata, AppError> {
 }
 
 pub(super) fn validate_relative_path(path: &str) -> Result<(), AppError> {
-    if path.split('/').all(valid_component) {
+    if valid_relative_path(path) {
         Ok(())
     } else {
-        Err(unreadable(path, "Invalid package path"))
+        Err(unreadable(path, INVALID_PATH))
     }
+}
+
+pub(super) const INVALID_PATH: &str = "Invalid package path";
+
+pub(super) fn valid_relative_path(path: &str) -> bool {
+    path.split('/').all(valid_component)
 }
 
 fn valid_component(part: &str) -> bool {
@@ -198,12 +211,21 @@ pub(super) fn legacy_if_verified<R: Read>(
     }) else {
         return error;
     };
-    if let Ok(file) = open(path)
-        && legacy::has_verified_signature(file, entry).unwrap_or(false)
-    {
-        return AppError::new("io.legacy_encoding").with_detail(path);
+    // Lỗi có kiểu trong lượt dò (vượt trần của nguồn ZIP) thay lỗi UTF-8; lỗi đọc khác
+    // thì giữ lỗi của bộ đọc chung như trước.
+    match open(path).and_then(|file| legacy::has_verified_signature(file, entry)) {
+        Ok(true) => AppError::new("io.legacy_encoding").with_detail(path),
+        Ok(false) => error,
+        Err(read) => carried_error(&read).unwrap_or(error),
     }
+}
+
+/// Lỗi `AppError` mà nguồn đọc gói gói trong `io::Error`, ví dụ lỗi vượt trần.
+pub(super) fn carried_error(error: &io::Error) -> Option<AppError> {
     error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<AppError>())
+        .cloned()
 }
 
 pub(super) fn unreadable(path: &str, error: impl std::fmt::Display) -> AppError {
