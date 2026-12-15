@@ -103,6 +103,40 @@ fn reuses_draft_after_whitespace_only_writes() {
     assert_eq!(serde_json::to_value(result).unwrap()["reused"], true);
 }
 
+// Nghiệm thu P-A29: duyệt vòng 1 B1, lưu ngắt mềm trắng và giữ dấu mốc từng có chữ.
+#[test]
+fn saved_soft_break_reopens_draft_only_while_history_is_blank() {
+    let (_directory, editor, context_id) = setup();
+    let doc_id = editor.ed_doc_create(unnamed(context_id)).unwrap().doc_id;
+    let target = DocTarget { context_id, doc_id };
+    let token = editor.acquire_edit_rights(target, PANE).unwrap();
+    let first = opened(&editor, target).revision_id;
+    let mut content = blank_paragraph();
+    content["content"][0]["content"] = json!([{"type": "hardBreak"}]);
+    let soft_break = save(&editor, target, token, first, content.clone());
+    assert_ne!(soft_break, first);
+    assert_eq!(opened(&editor, target).content, content);
+    let reused = editor.ed_doc_create(unnamed(context_id)).unwrap();
+    assert_eq!(doc_creations(&editor), (1, 1));
+    assert_eq!(reused.doc_id, doc_id);
+    assert!(reused.reused);
+
+    content["content"][0]["content"] = json!([
+        {"type": "text", "text": " \u{a0}"}, {"type": "hardBreak"},
+        {"type": "text", "text": "\u{202f}"}
+    ]);
+    let spaces = save(&editor, target, token, soft_break, content.clone());
+    assert_eq!(
+        editor.ed_doc_create(unnamed(context_id)).unwrap().doc_id,
+        doc_id
+    );
+    let written = save(&editor, target, token, spaces, text_content("a"));
+    save(&editor, target, token, written, content);
+    let next = editor.ed_doc_create(unnamed(context_id)).unwrap();
+    assert_ne!(next.doc_id, doc_id);
+    assert!(!next.reused);
+}
+
 // Nghiệm thu P-A29: ca 13 hồi quy, xanh trên mã cũ với từng ghi chú, neo, ghim, phiên bản và Lưu trữ.
 #[test]
 fn rejects_each_nonempty_draft_reference() {

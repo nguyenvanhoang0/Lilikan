@@ -165,7 +165,7 @@ test("P-B19 4: fails only the second call of the named command", async () => {
   assert.deepEqual(results, [
     { story_id: "first", reused: false },
     busyError,
-    { story_id: "third", reused: false },
+    { story_id: "first", reused: true },
   ]);
 });
 

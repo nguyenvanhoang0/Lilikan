@@ -12,7 +12,10 @@ use crate::{
         id::{StoryId, VolumeId},
     },
     foundation::{
-        n1_vault::{object_registry::create_object, storage::DbFile},
+        n1_vault::{
+            object_registry::create_object,
+            storage::{DbFile, notify_on_next_enqueue},
+        },
         n2_library::{LibStoryGetReq, LibVolumeCreateRes, lib_story_get, lib_volume_create},
     },
 };
@@ -26,7 +29,7 @@ fn queued_volume_creates_share_one_empty_volume() {
     let story_id = story(vault);
     let (ready, held) = mpsc::channel();
     let (unblock, release) = mpsc::channel();
-    let (started, starting) = mpsc::channel();
+    let (enqueued, queued) = mpsc::channel();
     let (finished, finishing) = mpsc::channel();
 
     let results: Vec<LibVolumeCreateRes> = thread::scope(|scope| {
@@ -41,21 +44,21 @@ fn queued_volume_creates_share_one_empty_volume() {
         });
         held.recv_timeout(WAIT).unwrap();
         for now in [10, 20] {
-            let started = started.clone();
+            let enqueued = enqueued.clone();
             let finished = finished.clone();
             scope.spawn(move || {
-                started.send(()).unwrap();
+                notify_on_next_enqueue(enqueued);
                 finished
                     .send(lib_volume_create(vault, volume_req(story_id), now))
                     .unwrap();
             });
         }
-        starting.recv_timeout(WAIT).unwrap();
-        starting.recv_timeout(WAIT).unwrap();
-        let early = finishing.recv_timeout(Duration::from_millis(100));
+        queued.recv_timeout(WAIT).unwrap();
+        queued.recv_timeout(WAIT).unwrap();
+        let early = finishing.try_recv();
         unblock.send(()).unwrap();
         hold.join().unwrap();
-        assert!(matches!(early, Err(mpsc::RecvTimeoutError::Timeout)));
+        assert!(matches!(early, Err(mpsc::TryRecvError::Empty)));
         (0..2)
             .map(|_| finishing.recv_timeout(WAIT).unwrap().unwrap())
             .collect()
@@ -75,10 +78,10 @@ fn queued_volume_creates_share_one_empty_volume() {
 fn legacy_volume(
     tx: &Transaction<'_>,
     story_id: StoryId,
+    id: VolumeId,
     sort_key: &str,
     now: UtcMs,
 ) -> Result<VolumeId, AppError> {
-    let id = VolumeId::new();
     create_object(tx, id.0, "volume", Some(story_id.0), now)?;
     tx.execute("INSERT INTO volumes (volume_id, story_id, title, sort_key, created_utc_ms) VALUES (?1, ?2, '', ?3, ?4)",
         params![id.to_bytes(), story_id.to_bytes(), sort_key, now])?;
@@ -91,12 +94,15 @@ fn selects_newest_legacy_volume_without_removing_others() {
     let test = TestVault::new();
     let vault = test.vault();
     let story_id = story(vault);
+    let mut tied_ids = [VolumeId::new(), VolumeId::new()];
+    tied_ids.sort_unstable_by_key(|id| id.0);
+    let [lower_id, higher_id] = tied_ids;
     let (older, earlier_key, expected) = vault
         .write(DbFile::Workspace, |tx| {
             Ok((
-                legacy_volume(tx, story_id, "d", 10)?,
-                legacy_volume(tx, story_id, "a", 20)?,
-                legacy_volume(tx, story_id, "b", 20)?,
+                legacy_volume(tx, story_id, VolumeId::new(), "d", 10)?,
+                legacy_volume(tx, story_id, VolumeId::new(), "a", 20)?,
+                legacy_volume(tx, story_id, lower_id, "b", 20)?,
             ))
         })
         .unwrap();
@@ -113,6 +119,16 @@ fn selects_newest_legacy_volume_without_removing_others() {
         [earlier_key, expected, older]
     );
     assert_reused(&first, true);
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            legacy_volume(tx, story_id, higher_id, "b", 20)
+        })
+        .unwrap();
+    let reused = lib_volume_create(vault, volume_req(story_id), 31).unwrap();
+    assert_eq!(reused.volume_id, higher_id);
+    assert_reused(&reused, true);
+    assert_eq!(volume_state(vault, story_id, reused.volume_id).0, 4);
 }
 
 // Nghiệm thu P-A29: ca 20 MHT-06, gửi lại lượt mở lại ngay trong cùng lần chạy.

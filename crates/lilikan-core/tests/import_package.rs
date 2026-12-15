@@ -513,7 +513,20 @@ fn revision_identity_conflict_leaves_the_item_and_imports_independent_items() {
     let package = ChapterPackage::capture(&source);
     let fixture = Fixture::from_package(&package.path).unwrap();
     let old = head(&fixture);
-    lib_chapter_create(
+    // Đặt cùng tên ở hai bản để lượt Thêm ở nguồn tạo một Chương độc lập.
+    for target in [&source, &fixture] {
+        target
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE chapters SET title = 'Chương đầu' WHERE chapter_id = ?1",
+                    [package.chapter.as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+    let next = lib_chapter_create(
         &source.vault,
         LibChapterCreateReq {
             op_id: OpId::new(),
@@ -524,6 +537,7 @@ fn revision_identity_conflict_leaves_the_item_and_imports_independent_items() {
         40,
     )
     .unwrap();
+    assert_ne!(next.doc_id, package.doc.doc_id);
     let incoming = source.package(package.story, &CodecRegistry::default());
     let manifest = incoming.join("manifest.json");
     let mut header: serde_json::Value =

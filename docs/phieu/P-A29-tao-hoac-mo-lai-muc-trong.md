@@ -120,10 +120,12 @@ Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọ
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bắt đầu, 5/5 mục tiếp tục, 3/3 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm danh sách tự duyệt `duyet-1`, các quyết định ở PR #247 và phần đổi của #249, #250. Tra sổ chủ bảng và DDL để chọn đường đọc, `storage/tests/concurrency.rs` và `rebuild/tests/restore.rs` để dựng ca 14 và 19, `retention/storage.rs` và `n4_versions/mod.rs` để xác nhận mốc tạo được giữ sau dọn. Đối chiếu fixture cũ để giữ ca hồi quy.
-- Đã xong — Truyện, Quyển, Chương cuối và Bản thảo trực tiếp ở Thư viện/Truyện được tạo hoặc mở lại trong một giao dịch ghi. Gửi lại lượt tạo nhận đúng ID cũ. Lượt mở lại giữ nguyên dữ liệu và sự kiện. N1 đọc vòng đời, đối tượng phạm vi và ghi chú Chương. N2 đọc cây, nhãn và vị trí. N3 đọc tiêu đề, ghi chú và neo. N4 kiểm đầu Doc, blob, cha revision, phiên bản và ghim. N6 đọc thiết lập riêng. Hợp đồng đọc kiểm tham chiếu theo khóa ngoại và sổ chủ bảng. Khi hòa thời điểm tạo, ưu tiên khóa thứ tự lớn hơn. V0 chưa lưu thể loại.
-- Kiểm — 25 ca. Mã cũ đỏ ở 13 ca, gồm 15–16 thiếu `reused`. Ca 19 dựng lại thật qua P-A17. Ca 25 hồi quy kiểm lần dọn thật và ảnh chụp chỉ còn mốc trắng có cha đã mất. Bộ kiểm Rust, hợp đồng, `tools/check_*.py` và pnpm đạt cục bộ. CI hiện trên PR.
-- Còn mở — Không có trong phạm vi P-A29.
-- Tiêu hao — 4 lượt (kế hoạch, kiểm cổng, triển khai, bàn giao). Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
+- Đã đọc 6/6 mục bước + 3/3 mục phiếu. Đọc báo cáo vòng 1 và quyết định TL trên #247. Xem P-A30 và phần đổi quy trình ở #265 để xác định phạm vi. Tra đường đọc ngắt mềm, hàng ghi N1, bộ lệnh mẫu và fixture các ca 14, 18, 24. Đọc hai fixture nhập gói lỗi sau rebase để xác định vì sao thiếu ID thứ hai.
+- Đã xong — Lịch sử chỉ chứa đoạn trắng, kể cả `hardBreak`, vẫn đủ điều kiện mở lại. Một revision có chữ hoặc mất cha vẫn loại Doc. Bản giả trả ID Truyện, Chương và Doc hiện có khi mở lại, giữ nguyên trạng thái lưu và giữ kết quả gửi lại lượt tạo. Mẫu cũ thiếu bằng chứng lịch sử thì tạo Chương mới. Ca 18 giữ ba mục trống ở hai Truyện theo ID. Ca 14 đợi cả hai lượt vào hàng ghi, ca 24 kiểm vòng đời ở đúng chỗ chứa và trong cả mạch. Ca 17 kiểm thời điểm tạo, khóa thứ tự, rồi ID, đều giảm dần.
+- Kiểm — Hai ca Rust ngắt mềm, fixture ca 18 và ca Chromium B2 đỏ trước khi sửa. Ca 18 vẫn là hồi quy. Hai fixture P-A25 nay đặt tên mục đầu để lượt Thêm tạo ID thứ hai, giữ nguyên kiểm tra nhập gói. SQLite, hợp đồng, `tools/check_*.py`, pnpm, Node và 62 ca Chromium đạt. Ca đo dấu gõ khi đổi Doc của Tauri trượt hai lượt Rust song song, đạt khi chạy riêng và trong lượt chạy một luồng. CI hiện trên PR.
+- Còn mở — Bản cập nhật §6.10 thuộc tài liệu TL, Thêm Bản thảo trong Quyển thuộc P-A30.
+- Tiêu hao — 5 lượt tính cả phiên sửa vòng 1. Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
 
-**Câu hỏi cho chủ dự án** — Không có.
+**Quyết định TL** — `contracts::doc_references` được đọc tham chiếu theo khóa ngoại và sổ chủ bảng trong giao dịch của bên gọi, kể cả mô-đun tắt. Các phép đọc nghiệp vụ đi qua chủ bảng. Giữ hạng Cơ chế. [Quyết định vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/247#issuecomment-7736216262)
+
+**Câu hỏi cho chủ dự án** — Không có trong P-A29.

@@ -50,11 +50,13 @@ fn blank_document(content: &Value) -> bool {
                 paragraph["type"] == "paragraph"
                     && paragraph.get("content").is_none_or(|children| {
                         children.as_array().is_some_and(|nodes| {
-                            nodes.iter().all(|node| {
-                                node["type"] == "text"
-                                    && node["text"]
-                                        .as_str()
-                                        .is_some_and(|text| text.chars().all(char::is_whitespace))
+                            nodes.iter().all(|node| match node["type"].as_str() {
+                                // N3 đọc ngắt mềm thành một ký tự xuống dòng khi chiếu vị trí.
+                                Some("hardBreak") => true,
+                                Some("text") => node["text"]
+                                    .as_str()
+                                    .is_some_and(|text| text.chars().all(char::is_whitespace)),
+                                _ => false,
                             })
                         })
                     })

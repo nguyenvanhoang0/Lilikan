@@ -291,22 +291,28 @@ test("B10-4 changing chapters waits for session_end and locks the editor meanwhi
   await createChapter(page);
   const destinationHash = new URL(page.url()).hash;
   const [destinationOpen] = await calls(page, "edDocOpen");
+  // Ghi nội dung ở B để lượt Thêm tiếp theo tạo Doc khác theo P-A29.
+  await page.keyboard.type("Chương B");
+  await expect(saveStatus(page)).toHaveText("Đã lưu");
   await page.getByRole("link", { name: "← Thư viện" }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
-  expect(await calls(page, "edDocOpen")).toHaveLength(2);
+  const initialOpens = await calls(page, "edDocOpen");
+  expect(initialOpens).toHaveLength(2);
+  expect(initialOpens[1].doc_id).not.toBe(destinationOpen.doc_id);
 
   const ipc = sampleIpc(page.evaluate.bind(page));
   await freezePageClock(page);
   await page.keyboard.type("Chương A");
-  await ipc.hold("edDocSave", 1, { save_kind: "session_end" });
+  const closeSave = (await calls(page, "edDocSave")).length + 1;
+  await ipc.hold("edDocSave", closeSave, { save_kind: "session_end" });
   await page.evaluate((hash) => {
     location.hash = hash;
   }, destinationHash);
   await expect
     .poll(() => ipc.held())
-    .toEqual([{ command: "edDocSave", callNumber: 1 }]);
+    .toEqual([{ command: "edDocSave", callNumber: closeSave }]);
 
   // Đã yêu cầu mở Doc B nhưng cổng kết phiên vẫn đang chờ lượt lưu của A.
   expect(await calls(page, "edDocOpen")).toHaveLength(2);
@@ -317,7 +323,7 @@ test("B10-4 changing chapters waits for session_end and locks the editor meanwhi
   await expect(editor(page)).toHaveText("Chương A");
   expect(await calls(page, "edDocOpen")).toHaveLength(2);
 
-  await ipc.release("edDocSave", 1);
+  await ipc.release("edDocSave", closeSave);
   await expect
     .poll(async () => (await calls(page, "edDocOpen")).length)
     .toBe(3);

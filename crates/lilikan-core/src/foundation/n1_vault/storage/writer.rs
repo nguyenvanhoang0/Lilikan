@@ -21,6 +21,17 @@ use crate::{
 
 type WriteRequest = SyncSender<(Connection, Sender<Connection>)>;
 
+#[cfg(test)]
+thread_local! {
+    static ENQUEUE_NOTIFICATION: std::cell::Cell<Option<Sender<()>>> = const { std::cell::Cell::new(None) };
+}
+
+/// Báo cho bộ thử khi luồng này đã đưa lượt ghi kế vào hàng và sắp chờ kết nối.
+#[cfg(test)]
+pub(in crate::foundation) fn notify_on_next_enqueue(notification: Sender<()>) {
+    ENQUEUE_NOTIFICATION.set(Some(notification));
+}
+
 pub(super) struct Writer {
     file: DbFile,
     worker: Option<(Sender<WriteRequest>, JoinHandle<()>)>,
@@ -63,6 +74,10 @@ impl Writer {
         let (requests, _) = self.worker.as_ref().ok_or_else(unavailable)?;
         let (ready, turn) = mpsc::sync_channel(0);
         requests.send(ready).map_err(|_| unavailable())?;
+        #[cfg(test)]
+        if let Some(notification) = ENQUEUE_NOTIFICATION.take() {
+            let _ = notification.send(());
+        }
         let (mut connection, release) = turn.recv().map_err(|_| unavailable())?;
 
         // Chữ ký của Vault::write cho phép closure và kết quả không Send.

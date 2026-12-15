@@ -255,7 +255,25 @@ fn keeps_empty_story_volume_and_draft_across_reopen() {
         .unwrap()
         .doc_id;
 
+    let empty_story_id = story(test.vault());
+    assert_ne!(empty_story_id, story_id);
+    let empty_req = LibStoryGetReq {
+        story_id: empty_story_id,
+    };
+    let empty_context = lib_story_get(test.vault(), empty_req).unwrap().context_id;
+    assert_eq!(
+        story_object_kinds(test.vault(), empty_story_id),
+        ["context", "story"]
+    );
     let vault = test.reopen();
+    let empty_story = lib_story_get(vault, empty_req).unwrap();
+    assert_eq!(empty_story.story.story_id, empty_story_id);
+    assert_eq!(empty_story.context_id, empty_context);
+    assert!(empty_story.story.title.is_empty());
+    assert_eq!(
+        story_object_kinds(vault, empty_story_id),
+        ["context", "story"]
+    );
     let story = lib_story_get(vault, LibStoryGetReq { story_id }).unwrap();
     assert_eq!(story.story.story_id, story_id);
     assert_eq!(story.volumes[0].volume_id, volume_id);
@@ -269,4 +287,15 @@ fn keeps_empty_story_volume_and_draft_across_reopen() {
             })
             .is_ok()
     );
+}
+
+fn story_object_kinds(vault: &Vault, story_id: StoryId) -> Vec<String> {
+    vault
+        .read(DbFile::Workspace, |db| {
+            let mut rows =
+                db.prepare("SELECT kind FROM objects WHERE owner_scope_id = ?1 ORDER BY kind")?;
+            let kinds = rows.query_map([story_id.to_bytes()], |row| row.get(0))?;
+            Ok(kinds.collect::<Result<_, _>>()?)
+        })
+        .unwrap()
 }

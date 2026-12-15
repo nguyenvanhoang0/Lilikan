@@ -1,5 +1,5 @@
 use rusqlite::params;
-use serde_json::json;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::super::chapters;
@@ -56,6 +56,15 @@ fn reuses_chapter_and_its_main_doc_without_consuming_a_number() {
 }
 
 fn write_chapter(vault: &Vault, story_id: StoryId, doc_id: DocId) {
+    save_chapter_content(
+        vault,
+        story_id,
+        doc_id,
+        json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"text","text":"a"}]}]}),
+    );
+}
+
+fn save_chapter_content(vault: &Vault, story_id: StoryId, doc_id: DocId, content: Value) {
     let context_id = lib_story_get(vault, LibStoryGetReq { story_id })
         .unwrap()
         .context_id;
@@ -71,10 +80,45 @@ fn write_chapter(vault: &Vault, story_id: StoryId, doc_id: DocId) {
             workspace_key: None,
         })
         .unwrap();
-    editor.ed_doc_save(EdDocSaveReq { op_id: OpId::new(), target, pane_id, edit_token,
-        expected_rev: opened.revision_id, save_kind: SaveKind::Auto,
-        content: json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"text","text":"a"}]}]}),
-    }).unwrap();
+    let saved = editor
+        .ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id,
+            edit_token,
+            expected_rev: opened.revision_id,
+            save_kind: SaveKind::Auto,
+            content,
+        })
+        .unwrap();
+    assert_ne!(saved.revision_id, opened.revision_id);
+}
+
+// Nghiệm thu P-A29: duyệt vòng 1 B1, ngắt mềm không chiếm số mới cho Doc chính.
+#[test]
+fn saved_soft_break_reopens_the_last_chapter() {
+    let test = TestVault::new();
+    let vault = test.vault();
+    let story_id = story(vault);
+    let created = lib_chapter_create(vault, chapter_req(story_id, None), 10).unwrap();
+    save_chapter_content(
+        vault,
+        story_id,
+        created.doc_id,
+        json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"hardBreak"}]}]}),
+    );
+    let reopened = lib_chapter_create(vault, chapter_req(story_id, None), 20).unwrap();
+    assert_eq!(chapter_events(vault, story_id), (1, 1));
+    assert_eq!(
+        (reopened.chapter_id, reopened.doc_id),
+        (created.chapter_id, created.doc_id)
+    );
+    assert!(reopened.reused);
+
+    write_chapter(vault, story_id, created.doc_id);
+    let next = lib_chapter_create(vault, chapter_req(story_id, None), 30).unwrap();
+    assert_ne!(next.chapter_id, created.chapter_id);
+    assert!(!next.reused);
 }
 
 // Nghiệm thu P-A29: ca 8 hồi quy, xanh trên mã cũ với Doc đã viết, tên, loại và nhãn Chương.
@@ -193,15 +237,10 @@ fn creates_the_next_chapter_even_with_an_empty_earlier_chapter() {
     );
 }
 
-// Nghiệm thu P-A29: ca 24 hồi quy, bỏ qua Chương hoặc Quyển lưu trữ hay rời mạch.
+// Nghiệm thu P-A29: ca 24, Chương lưu trữ hoặc rời mạch ngay trong Quyển được yêu cầu.
 #[test]
-fn creates_chapter_when_previous_chapter_is_out_of_the_route() {
-    for change in [
-        "archived_chapter",
-        "detached_chapter",
-        "archived_volume",
-        "detached_volume",
-    ] {
+fn creates_chapter_in_the_same_volume_when_previous_chapter_is_out_of_route() {
+    for archived in [true, false] {
         let test = TestVault::new();
         let vault = test.vault();
         let story_id = story(vault);
@@ -209,31 +248,60 @@ fn creates_chapter_when_previous_chapter_is_out_of_the_route() {
         let previous = chapter(vault, story_id, Some(volume_id));
         vault
             .write(DbFile::Workspace, |tx| {
-                match change {
-                    "archived_chapter" => archive_item(tx, previous.0)?,
-                    "detached_chapter" => {
-                        tx.execute(
-                            "UPDATE chapters SET detached = 1 WHERE chapter_id = ?1",
-                            [previous.to_bytes()],
-                        )?;
-                    }
-                    "archived_volume" => archive_item(tx, volume_id.0)?,
-                    "detached_volume" => {
-                        tx.execute(
-                            "UPDATE volumes SET detached = 1 WHERE volume_id = ?1",
-                            [volume_id.to_bytes()],
-                        )?;
-                    }
-                    _ => unreachable!(),
+                if archived {
+                    archive_item(tx, previous.0)?;
+                } else {
+                    tx.execute(
+                        "UPDATE chapters SET detached = 1 WHERE chapter_id = ?1",
+                        [previous.to_bytes()],
+                    )?;
                 }
                 Ok(())
             })
             .unwrap();
-        let next = chapter(vault, story_id, None);
-        assert_ne!(next, previous, "{change}");
+        let next = lib_chapter_create(vault, chapter_req(story_id, Some(volume_id)), 30).unwrap();
+        assert_ne!(next.chapter_id, previous, "archived={archived}");
+        assert!(!next.reused);
         let all = chapters(vault, story_id, None);
-        assert_eq!(all.len(), 1, "{change}");
-        assert_eq!(all[0].chapter_id, next);
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].chapter_id, next.chapter_id);
         assert_eq!(all[0].chapter_no, Some(1));
+    }
+}
+
+// Nghiệm thu P-A29: ca 24 kết hợp ca 7, Chương trong Quyển đã ra khỏi mạch không che Chương cuối hiện hành.
+#[test]
+fn reuses_last_visible_chapter_when_a_later_volume_is_out_of_route() {
+    for archived in [true, false] {
+        let test = TestVault::new();
+        let vault = test.vault();
+        let story_id = story(vault);
+        let eligible = lib_chapter_create(vault, chapter_req(story_id, None), 10).unwrap();
+        let volume_id = volume(vault, story_id);
+        let excluded = chapter(vault, story_id, Some(volume_id));
+        vault
+            .write(DbFile::Workspace, |tx| {
+                if archived {
+                    archive_item(tx, volume_id.0)?;
+                } else {
+                    tx.execute(
+                        "UPDATE volumes SET detached = 1 WHERE volume_id = ?1",
+                        [volume_id.to_bytes()],
+                    )?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let reopened = lib_chapter_create(vault, chapter_req(story_id, None), 30).unwrap();
+        assert_eq!(
+            (reopened.chapter_id, reopened.doc_id),
+            (eligible.chapter_id, eligible.doc_id)
+        );
+        assert!(reopened.reused, "archived={archived}");
+        let all = chapters(vault, story_id, None);
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].chapter_id, eligible.chapter_id);
+        assert_eq!(all[0].chapter_no, Some(1));
+        assert!(vault.read_object(excluded.0).unwrap().is_some());
     }
 }

@@ -31,6 +31,8 @@ mod writer;
 
 use workspace_marks::WorkspaceChanges;
 pub(in crate::foundation) use writer::StagedIndex;
+#[cfg(test)]
+pub(in crate::foundation) use writer::notify_on_next_enqueue;
 use writer::{IndexAccess, Writer};
 
 #[cfg(test)]
