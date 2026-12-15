@@ -1,5 +1,7 @@
 //! Kết quả từng mục và kết cục của lượt nhập ghi cùng giao dịch lô.
 
+use std::collections::BTreeMap;
+
 use rusqlite::{Transaction, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -18,6 +20,7 @@ pub(super) const IDENTITY_CONFLICT: &str =
 pub(super) fn complete(
     tx: &Transaction<'_>,
     staged: &StagedImport,
+    receipt_id: Uuid,
     scope_id: Option<Uuid>,
     changed: bool,
     now: UtcMs,
@@ -49,7 +52,7 @@ pub(super) fn complete(
          (receipt_id, job_id, source_kind, source_name, source_hash, target_scope_id, result, imported_utc_ms)
          VALUES (?1, ?2, 'package', ?3, ?4, ?5, ?6, ?7)",
         params![
-            Uuid::new_v4().as_bytes(), staged.job_id.as_bytes(), manifest.package_id.to_string(),
+            receipt_id.as_bytes(), staged.job_id.as_bytes(), manifest.package_id.to_string(),
             hex(&staged.manifest_sha256()), scope_id.as_ref().map(Uuid::as_bytes), report.to_string(), now,
         ],
     )?;
@@ -83,6 +86,45 @@ pub(super) fn accepted_heads(
             .insert(Uuid::from_bytes(row.get(1)?));
     }
     Ok(heads)
+}
+
+pub(super) struct ItemReceipt {
+    result: String,
+    pub(super) target: Option<Uuid>,
+}
+
+impl ItemReceipt {
+    pub(super) fn require_copy_target(&self, expected: Option<Uuid>) -> Result<(), AppError> {
+        if self.result == "copy" && self.target != expected {
+            return Err(super::conflict(
+                "Copy target disagrees with the committed receipt",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn changed(&self) -> bool {
+        matches!(self.result.as_str(), "copy" | "take_incoming")
+    }
+}
+
+pub(super) type CommittedItems = BTreeMap<String, ItemReceipt>;
+
+pub(super) fn committed_items(tx: &Transaction<'_>, job: Uuid) -> Result<CommittedItems, AppError> {
+    let mut query = tx.prepare_cached(
+        "SELECT item_key, result, target_id FROM op_item_results WHERE job_id=?1",
+    )?;
+    let items = query.query_map([job.as_bytes()], |row| {
+        let target = row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes);
+        Ok((
+            row.get(0)?,
+            ItemReceipt {
+                result: row.get(1)?,
+                target,
+            },
+        ))
+    })?;
+    Ok(items.collect::<Result<_, _>>()?)
 }
 
 fn unresolved_items(tx: &Transaction<'_>, job: Uuid) -> Result<Vec<Value>, AppError> {

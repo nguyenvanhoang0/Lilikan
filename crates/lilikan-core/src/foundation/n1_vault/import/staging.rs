@@ -2,7 +2,7 @@
 
 use std::{
     fs::{self, File, OpenOptions},
-    io::{self, Read},
+    io::{self, Read, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
 
@@ -10,6 +10,8 @@ use uuid::Uuid;
 
 use super::{
     super::{
+        file_errors::with_file_retry,
+        jobs::JobPhase,
         package::{
             CodecRegistry, PackageManifest, RestoreCodecRegistry, RestorePackage,
             open_package_for_restore,
@@ -18,8 +20,12 @@ use super::{
     },
     directory::check_directory,
     limits::Limits,
+    resume::{exists, job_status, proof_path, require_owned_directory},
 };
-use crate::common::{clock::SystemClock, error::AppError};
+use crate::common::{
+    clock::{Clock, SystemClock},
+    error::AppError,
+};
 
 const MANIFEST: &str = "manifest.json";
 
@@ -28,6 +34,7 @@ pub struct StagedImport {
     directory: PathBuf,
     pub(super) source: RestorePackage,
     pub(super) job_id: Uuid,
+    pub(super) fresh: bool,
 }
 
 impl StagedImport {
@@ -54,46 +61,83 @@ impl StagedImport {
 
 /// Sao chụp gói v2 vào vùng tạm của lượt nhập và xác thực lại ảnh chụp.
 /// Từ chối gói lỗi theo bước kiểm của P-A18. Kho chỉ đọc trả `vault.read_only`.
-/// Nếu vùng tạm của cùng lượt đã tồn tại thì trả `conflict.state`.
+/// Lượt đã có căn cứ dùng lại vùng tạm. Lượt đã xong đọc gói để đối chiếu
+/// biên nhận mà không tạo lại vùng tạm. Sai dấu gói trả `conflict.state`.
 pub fn stage_import_package(
     vault: &Vault,
     path: &Path,
     job_id: Uuid,
     codecs: &RestoreCodecRegistry<'_>,
 ) -> Result<StagedImport, AppError> {
+    stage_with_clock(vault, path, job_id, codecs, &SystemClock::default())
+}
+
+pub(super) fn stage_with_clock(
+    vault: &Vault,
+    path: &Path,
+    job_id: Uuid,
+    codecs: &RestoreCodecRegistry<'_>,
+    clock: &dyn Clock,
+) -> Result<StagedImport, AppError> {
     if vault.is_read_only() {
         return Err(AppError::new("vault.read_only"));
     }
-    let path = path.canonicalize().map_err(|error| {
-        AppError::new("io.unreadable").with_detail(format!("{}: {error}", path.display()))
-    })?;
+    let path = staging_io(clock, || path.canonicalize())?;
+    let directory = vault.directory().join(format!(".tmp-{job_id}"));
+    if path.starts_with(&directory) {
+        return Err(
+            AppError::new("conflict.state").with_detail("The source is inside import staging")
+        );
+    }
+    let _claim = vault.claim_job(job_id)?;
     let limits = Limits::from_catalog()?;
     let original = check_directory(&path, &CodecRegistry::default(), limits)?.manifest;
-    let directory = vault.directory().join(format!(".tmp-{job_id}"));
-    fs::create_dir(&directory).map_err(|error| {
-        if error.kind() == io::ErrorKind::AlreadyExists {
-            AppError::new("conflict.state").with_detail("Import staging directory already exists")
-        } else {
-            error.into()
+    let job = job_status(vault, job_id)?;
+    if job.is_some() || exists(&directory, clock)? {
+        let source = open_package_for_restore(&path, codecs, clock)?;
+        if job.is_some_and(|status| status.phase == JobPhase::Done) {
+            return Ok(StagedImport {
+                directory,
+                source,
+                job_id,
+                fresh: false,
+            });
         }
-    })?;
+        if !exists(&proof_path(&directory), clock)? {
+            return Err(
+                AppError::new("conflict.state").with_detail("Import staging proof is missing")
+            );
+        }
+        require_owned_directory(&directory, clock)?;
+        let staged = open_package_for_restore(&directory, codecs, clock)?;
+        if staged.manifest_sha256 != source.manifest_sha256 {
+            return Err(AppError::new("conflict.state").with_detail("Import package has changed"));
+        }
+        return Ok(StagedImport {
+            directory,
+            source: staged,
+            job_id,
+            fresh: false,
+        });
+    }
+    staging_io(clock, || fs::create_dir(&directory))?;
 
     let mut total = 0_u64;
     for entry in &original.files {
-        let bytes = copy(&path, &directory, &entry.path, entry.bytes)?;
+        let bytes = copy(&path, &directory, &entry.path, entry.bytes, clock)?;
         if bytes != entry.bytes {
             return Err(AppError::new("io.unreadable").with_detail(entry.path.clone()));
         }
         total = total.saturating_add(bytes);
     }
     let remaining = limits.bytes.saturating_sub(total);
-    let bytes = copy(&path, &directory, MANIFEST, remaining)?;
+    let bytes = copy(&path, &directory, MANIFEST, remaining, clock)?;
     limits.check(
         total.saturating_add(bytes),
         original.files.len() as u64 + 1,
         MANIFEST,
     )?;
-    let source = open_package_for_restore(&directory, codecs, &SystemClock::default())?;
+    let source = open_package_for_restore(&directory, codecs, clock)?;
     if source.package.manifest != original {
         return Err(AppError::new("conflict.state").with_detail("Package changed while staging"));
     }
@@ -101,20 +145,60 @@ pub fn stage_import_package(
         directory,
         source,
         job_id,
+        fresh: true,
     })
 }
 
-fn copy(source: &Path, destination: &Path, relative: &str, limit: u64) -> Result<u64, AppError> {
-    let mut input = File::open(source.join(relative))?.take(limit.saturating_add(1));
-    let output = destination.join(relative);
-    if let Some(parent) = output.parent() {
-        fs::create_dir_all(parent)?;
+fn copy(
+    source: &Path,
+    destination: &Path,
+    relative: &str,
+    limit: u64,
+    clock: &dyn Clock,
+) -> Result<u64, AppError> {
+    let path = source.join(relative);
+    let mut input = staging_io(clock, || File::open(&path))?.take(limit.saturating_add(1));
+    let path = destination.join(relative);
+    if let Some(parent) = path.parent() {
+        staging_io(clock, || fs::create_dir_all(parent))?;
     }
-    let mut output = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(output)?;
-    let copied = io::copy(&mut input, &mut output)?;
-    output.sync_all()?;
+    let mut output = staging_io(clock, || {
+        OpenOptions::new().write(true).create_new(true).open(&path)
+    })?;
+    let mut copied = 0;
+    let mut buffer = [0; 8192];
+    loop {
+        let count = staging_io(clock, || input.read(&mut buffer))?;
+        if count == 0 {
+            break;
+        }
+        // Mỗi lần thử lại bắt đầu tại cùng vị trí của khối.
+        staging_io(clock, || {
+            output.seek(SeekFrom::Start(copied))?;
+            #[cfg(test)]
+            return crate::common::file_ops::write_all(
+                "import.stage_copy",
+                &mut output,
+                &buffer[..count],
+            );
+            #[cfg(not(test))]
+            std::io::Write::write_all(&mut output, &buffer[..count])
+        })?;
+        copied += count as u64;
+    }
+    staging_io(clock, || output.sync_all())?;
     Ok(copied)
+}
+
+pub(super) fn staging_io<T>(
+    clock: &dyn Clock,
+    operation: impl FnMut() -> io::Result<T>,
+) -> Result<T, AppError> {
+    with_file_retry(clock, operation).map_err(|error| {
+        if error.code == "io.disk_full" {
+            AppError::new("db.disk_full")
+        } else {
+            error
+        }
+    })
 }

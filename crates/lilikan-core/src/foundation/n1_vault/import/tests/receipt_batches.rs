@@ -60,6 +60,7 @@ fn receipt_breakpoint_keeps_prior_batches_and_rolls_back_the_current_batch() {
     .unwrap();
 
     let target = Fixture::new();
+    target.initialize_vault_id();
     let readers = RestoreCodecRegistry::default();
     let job = Uuid::new_v4();
     let staged = stage_import_package(target.vault(), &package.directory, job, &readers).unwrap();
