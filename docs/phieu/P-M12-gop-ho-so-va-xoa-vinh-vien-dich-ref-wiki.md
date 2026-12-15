@@ -1,6 +1,6 @@
 # P-M12 · Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) (bảng `wiki_attribute_refs`); **Mở khóa** phiếu M7 dùng đích `ref`, phiếu chiếu tìm kiếm Wiki
 
 ## Mục lục đọc
@@ -86,7 +86,7 @@ Không migration. Ghi `wiki_merges`, `wiki_redirects`, `wiki_attribute_refs` (ch
 ## Nghiệm thu
 
 - [x] 15 ca có bộ thử, đỏ trước khi sửa (ca 9 hồi quy, xanh trên mã cũ)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh ([CI của PR #253](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49505590570)).
 
 ## Không làm
 
