@@ -1,6 +1,7 @@
 //! N1 · Kiểm và xem trước gói nhập vào kho hiện có.
 
 mod apply;
+mod archive;
 mod directory;
 mod foreign;
 mod legacy;
@@ -44,7 +45,9 @@ pub struct ImportMatch {
     pub using_stories: Vec<Uuid>,
 }
 
-/// Kiểm và xem trước gói thư mục v2; giữ nguyên byte của nguồn và Workspace.
+/// Kiểm và xem trước gói v2 dạng thư mục hoặc tệp ZIP; giữ nguyên byte của nguồn
+/// và Workspace, không giải nén ra đĩa. Gói ZIP còn qua trần tỷ lệ nén và chỉ nhận
+/// tên mục UTF-8, mục lưu thẳng hoặc deflate, không mã hóa.
 /// Gói hỏng hoặc vượt trần trả `io.unreadable`; gói yêu cầu bản mới hơn trả
 /// `vault.format_newer`; bảng mã cũ có căn cứ trả `io.legacy_encoding`.
 pub fn vault_import_preview(
@@ -79,8 +82,22 @@ fn preview_source(
     limits: Limits,
     probe: &mut ZipProbe,
 ) -> Result<ImportPreview, AppError> {
-    let _ = probe;
-    let package = directory::check_directory(source, codecs, limits)?;
+    let display = source.display().to_string();
+    let root = source
+        .canonicalize()
+        .map_err(|error| directory::unreadable(&display, error))?;
+    directory::validate_location(&root)?;
+    // Điểm nối với P-A18: thư mục đi đường cũ, tệp thường đi bộ đọc ZIP.
+    let package = if root.is_dir() {
+        directory::check_directory(&root, codecs, limits)?
+    } else if root.is_file() {
+        archive::check_zip(&root, codecs, limits, probe)?
+    } else {
+        return Err(directory::unreadable(
+            &display,
+            "Expected a v2 package directory or ZIP file",
+        ));
+    };
     preview::compare(vault, package)
 }
 

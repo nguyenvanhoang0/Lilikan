@@ -33,9 +33,77 @@ pub struct VerifiedPackage {
 /// Mở gói v2 và kiểm toàn vẹn. Trả `io.unreadable` kèm tên tệp hoặc đích thiếu.
 /// Gói có codec lạ vẫn đọc được phần đã biết khi mọi tệp kê khai có byte hợp lệ.
 pub fn open_package(root: &Path, codecs: &CodecRegistry<'_>) -> Result<VerifiedPackage, AppError> {
-    read_package(root, Readers::Capture(codecs), StagingIo(None))
-        .map(|verified| verified.package)
-        .map_err(ReadError::into_app_error)
+    read_package(
+        Source::Directory(root),
+        Readers::Capture(codecs),
+        StagingIo(None),
+    )
+    .map(|verified| verified.package)
+    .map_err(ReadError::into_app_error)
+}
+
+/// Nguồn gói không phải thư mục (gói ZIP của N9). Nguồn đã tự kiểm tên mục,
+/// số mục và trần đọc; bộ đọc chung kiểm kê khai, byte, hash và tham chiếu.
+pub(in crate::foundation::n1_vault) trait EntrySource {
+    /// Tên mọi tệp thường trong nguồn, không gồm mục thư mục.
+    fn file_names(&self) -> Vec<String>;
+    /// Mở nội dung một tệp. Lỗi mang `AppError` (ví dụ vượt trần) được giữ nguyên.
+    fn open(&mut self, relative: &str) -> io::Result<Box<dyn Read + '_>>;
+}
+
+/// Mở và kiểm gói từ một nguồn mục, cùng quy tắc với `open_package`.
+pub(in crate::foundation::n1_vault) fn open_package_entries(
+    source: &mut dyn EntrySource,
+    codecs: &CodecRegistry<'_>,
+) -> Result<VerifiedPackage, AppError> {
+    read_package(
+        Source::Entries(source),
+        Readers::Capture(codecs),
+        StagingIo(None),
+    )
+    .map(|verified| verified.package)
+    .map_err(ReadError::into_app_error)
+}
+
+enum Source<'a> {
+    Directory(&'a Path),
+    Entries(&'a mut dyn EntrySource),
+}
+
+impl Source<'_> {
+    fn open<'s>(
+        &'s mut self,
+        relative: &str,
+        io: StagingIo<'s>,
+    ) -> Result<Box<dyn Read + 's>, ReadError> {
+        match self {
+            Self::Directory(root) => Ok(Box::new(open_file(root, relative, io)?)),
+            Self::Entries(source) => source
+                .open(relative)
+                .map_err(|error| ReadError::io(relative, error)),
+        }
+    }
+
+    fn verify_file_set(
+        &self,
+        declared: &mut BTreeSet<&str>,
+        io: StagingIo<'_>,
+    ) -> Result<(), ReadError> {
+        match self {
+            Self::Directory(root) => verify_file_set(root, Path::new(""), declared, io),
+            Self::Entries(source) => {
+                for name in source.file_names() {
+                    if !declared.remove(name.as_str()) {
+                        return Err(ReadError::invalid(
+                            &name,
+                            "File is not declared in manifest",
+                        ));
+                    }
+                }
+                Ok(())
+            }
+        }
+    }
 }
 
 pub(in crate::foundation::n1_vault) struct RestorePackage {
@@ -49,8 +117,12 @@ pub(in crate::foundation::n1_vault) fn open_package_for_restore(
     codecs: &RestoreCodecRegistry<'_>,
     clock: &dyn Clock,
 ) -> Result<RestorePackage, AppError> {
-    read_package(root, Readers::Restore(codecs), StagingIo(Some(clock)))
-        .map_err(ReadError::into_app_error)
+    read_package(
+        Source::Directory(root),
+        Readers::Restore(codecs),
+        StagingIo(Some(clock)),
+    )
+    .map_err(ReadError::into_app_error)
 }
 
 enum Readers<'a, 'b> {
@@ -87,7 +159,7 @@ pub(in crate::foundation::n1_vault) fn verify_backup_package(
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
 ) -> Result<Option<VerifiedPackage>, AppError> {
-    match read_package(root, Readers::Capture(codecs), io) {
+    match read_package(Source::Directory(root), Readers::Capture(codecs), io) {
         Ok(verified) => Ok(Some(verified.package)),
         Err(ReadError::Invalid(_)) => Ok(None),
         Err(ReadError::Unverified(error)) => Err(error),
@@ -151,14 +223,14 @@ impl<R: Read> Read for RetryingReader<'_, R> {
 }
 
 fn read_package(
-    root: &Path,
+    mut root: Source<'_>,
     readers: Readers<'_, '_>,
     io: StagingIo<'_>,
 ) -> Result<RestorePackage, ReadError> {
     let version = limits().map_err(ReadError::Unverified)?.version;
     let manifest_name = "manifest.json";
     let mut bytes = Vec::new();
-    open_file(root, manifest_name, io)?
+    root.open(manifest_name, io)?
         .read_to_end(&mut bytes)
         .map_err(|error| ReadError::io(manifest_name, error))?;
     let manifest_sha256 = if matches!(readers, Readers::Restore(_)) {
@@ -213,7 +285,7 @@ fn read_package(
         }
         validate_path(entry, &manifest).map_err(ReadError::Invalid)?;
     }
-    verify_file_set(root, Path::new(""), &mut paths, io)?;
+    root.verify_file_set(&mut paths, io)?;
     if let Some(missing) = paths.first() {
         return Err(ReadError::invalid(missing, "Required file missing"));
     }
@@ -228,7 +300,7 @@ fn read_package(
         if let Some(name) = &entry.codec {
             used_codecs.insert(name);
         }
-        let file = open_file(root, relative, io)?;
+        let file = root.open(relative, io)?;
         let codec = entry.codec.as_deref();
         let known_batch = matches!(
             entry.kind,

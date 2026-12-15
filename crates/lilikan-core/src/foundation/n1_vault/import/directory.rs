@@ -2,7 +2,7 @@
 
 use std::{
     fs::{self, File, Metadata},
-    io::{BufReader, Seek},
+    io::{self, BufReader, Read, Seek},
     path::{Component, Path, PathBuf},
 };
 
@@ -16,23 +16,15 @@ use crate::{
     },
 };
 
-const MANIFEST: &str = "manifest.json";
+pub(super) const MANIFEST: &str = "manifest.json";
 
+// Gốc đã chuẩn hóa và đã qua `validate_location`.
 pub(super) fn check_directory(
-    source: &Path,
+    root: &Path,
     codecs: &CodecRegistry<'_>,
     limits: Limits,
 ) -> Result<VerifiedPackage, AppError> {
-    let root = source
-        .canonicalize()
-        .map_err(|error| unreadable(&source.display().to_string(), error))?;
-    validate_location(&root)?;
-    if !root.is_dir() {
-        return Err(unreadable(
-            &source.display().to_string(),
-            "Expected a v2 package directory",
-        ));
-    }
+    let root = root.to_path_buf();
     let manifest = read_manifest(&root, limits)?;
     let file_count = manifest.files.len() as u64 + 1;
     limits.check(0, file_count, MANIFEST)?;
@@ -48,7 +40,8 @@ pub(super) fn check_directory(
             return Err(unreadable(&entry.path, "Size does not match manifest"));
         }
     }
-    open_package(&root, codecs).map_err(|error| legacy_if_verified(&root, &manifest, error))
+    open_package(&root, codecs)
+        .map_err(|error| legacy_if_verified(|path| File::open(root.join(path)), &manifest, error))
 }
 
 #[derive(Deserialize)]
@@ -62,14 +55,30 @@ fn read_manifest(root: &Path, limits: Limits) -> Result<PackageManifest, AppErro
     let mut file = File::open(root.join(MANIFEST)).map_err(|error| unreadable(MANIFEST, error))?;
     let header: Format = serde_json::from_reader(BufReader::new(&mut file))
         .map_err(|error| unreadable(MANIFEST, error))?;
+    check_format(&header, limits)?;
+    file.rewind().map_err(|error| unreadable(MANIFEST, error))?;
+    serde_json::from_reader(BufReader::new(file)).map_err(|error| unreadable(MANIFEST, error))
+}
+
+/// Đọc manifest từ byte đã đọc của nguồn ZIP, cùng thứ tự kiểm như gói thư mục.
+pub(super) fn manifest_from_slice(
+    bytes: &[u8],
+    limits: Limits,
+) -> Result<PackageManifest, AppError> {
+    let header: Format =
+        serde_json::from_slice(bytes).map_err(|error| unreadable(MANIFEST, error))?;
+    check_format(&header, limits)?;
+    serde_json::from_slice(bytes).map_err(|error| unreadable(MANIFEST, error))
+}
+
+fn check_format(header: &Format, limits: Limits) -> Result<(), AppError> {
     if header.format_version > limits.version || header.min_reader_format_version > limits.version {
         return Err(AppError::new("vault.format_newer").with_detail(MANIFEST));
     }
     if header.format_version != limits.version || header.min_reader_format_version == 0 {
         return Err(unreadable(MANIFEST, "Unsupported package version"));
     }
-    file.rewind().map_err(|error| unreadable(MANIFEST, error))?;
-    serde_json::from_reader(BufReader::new(file)).map_err(|error| unreadable(MANIFEST, error))
+    Ok(())
 }
 
 // Kiểm từng mắt xích để không theo symlink con tới ngoài gốc nguồn.
@@ -92,7 +101,7 @@ fn metadata(root: &Path, relative: &str) -> Result<Metadata, AppError> {
     ))
 }
 
-fn validate_relative_path(path: &str) -> Result<(), AppError> {
+pub(super) fn validate_relative_path(path: &str) -> Result<(), AppError> {
     if path.split('/').all(valid_component) {
         Ok(())
     } else {
@@ -125,7 +134,7 @@ fn valid_component(part: &str) -> bool {
         })
 }
 
-fn validate_location(path: &Path) -> Result<(), AppError> {
+pub(super) fn validate_location(path: &Path) -> Result<(), AppError> {
     #[cfg(windows)]
     if let Some(Component::Prefix(prefix)) = path.components().next()
         && !matches!(
@@ -163,7 +172,11 @@ fn validate_location(path: &Path) -> Result<(), AppError> {
     Ok(())
 }
 
-fn legacy_if_verified(root: &Path, manifest: &PackageManifest, error: AppError) -> AppError {
+pub(super) fn legacy_if_verified<R: Read>(
+    open: impl FnOnce(&str) -> io::Result<R>,
+    manifest: &PackageManifest,
+    error: AppError,
+) -> AppError {
     // Bộ đọc chung nêu tên lô trước lỗi UTF-8. Giữ lỗi của bộ đọc nếu
     // thiếu căn cứ bảng mã, lệch kích thước hoặc không khớp dấu băm.
     let Some((path, reason)) = error
@@ -185,7 +198,7 @@ fn legacy_if_verified(root: &Path, manifest: &PackageManifest, error: AppError) 
     }) else {
         return error;
     };
-    if let Ok(file) = File::open(root.join(path))
+    if let Ok(file) = open(path)
         && legacy::has_verified_signature(file, entry).unwrap_or(false)
     {
         return AppError::new("io.legacy_encoding").with_detail(path);
@@ -193,6 +206,6 @@ fn legacy_if_verified(root: &Path, manifest: &PackageManifest, error: AppError) 
     error
 }
 
-fn unreadable(path: &str, error: impl std::fmt::Display) -> AppError {
+pub(super) fn unreadable(path: &str, error: impl std::fmt::Display) -> AppError {
     AppError::new("io.unreadable").with_detail(format!("{path}: {error}"))
 }

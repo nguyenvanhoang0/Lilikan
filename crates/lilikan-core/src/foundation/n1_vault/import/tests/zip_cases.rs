@@ -8,6 +8,7 @@ use ::zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
 use super::*;
 
 type Entries = Vec<(String, Vec<u8>)>;
+type Mutation<'a> = (&'a str, &'a dyn Fn(&Path));
 
 const LOCAL: &[u8] = b"PK\x03\x04";
 const CENTRAL: &[u8] = b"PK\x01\x02";
@@ -54,7 +55,7 @@ fn build_zip(entries: &Entries, large_file: bool, comment: usize) -> Vec<u8> {
         // Khối mở rộng rỗng buộc crate ghi bản ghi cuối ZIP64 cho mẫu nhỏ.
         writer.set_raw_zip64_extensible_data_sector(Box::new([]));
     }
-    writer.set_comment("c".repeat(comment));
+    writer.set_comment("c".repeat(comment)).unwrap();
     writer.finish().unwrap().into_inner()
 }
 
@@ -168,7 +169,7 @@ fn c01_clean_zip_matches_directory_preview_and_errors() {
         .as_str()
         .unwrap()
         .to_owned();
-    let mutations: [(&str, &dyn Fn(&Path)); 4] = [
+    let mutations: [Mutation<'_>; 4] = [
         ("missing asset", &|dir| {
             fs::remove_file(dir.join(&asset)).unwrap();
         }),

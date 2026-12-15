@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (chỉ nhận gói thư mục), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (hộp chọn tệp có thể nhận `.zip` sau phiếu này), `docs/quy-trinh/mien-ho-tro.md` MHT-13, `docs/phieu/README.md`
 - **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) (quyết định TL 14/12 tối, trả lời câu hỏi ở #233).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-A18](P-A18-nhap-goi-co-xem-truoc.md); **Mở khóa** — (không phiếu nào chờ; P-B24 chỉ mở hộp chọn `.zip` khi phiếu này gộp)
 
 > 17 §7.2 chỉ nói gói thư mục «có thể đóng ZIP khi cần gửi hoặc chuyển máy». P-A15 tạo thư mục, chưa phiếu nào tạo ZIP, nên P-A18 chỉ nhận thư mục. Phiếu này cho kiểm và xem trước đọc được cả gói đã đóng ZIP, giữ chữ ký `vault_import_preview(&Vault, &Path, &CodecRegistry)`. Ghi ZIP khi xuất không thuộc phiếu này.
@@ -69,14 +69,14 @@ Không migration. Không ghi bảng nào.
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ, đề xuất cách đo tỷ lệ
-- [ ] Kiểm danh sách mục và đọc theo luồng (ca 1, 2, 6, 7, 8)
-- [ ] Trần byte, số mục, tỷ lệ (ca 3–5)
-- [ ] Ghi Bàn giao
+- [x] Kiểm danh sách mục và đọc theo luồng (ca 1, 2, 6, 7, 8)
+- [x] Trần byte, số mục, tỷ lệ (ca 3–5)
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
-- [ ] 8 ca có bộ thử, đỏ trước khi sửa
-- [ ] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước; không tạo thư mục tạm
+- [x] 8 ca có bộ thử, đỏ trước khi sửa
+- [x] `workspace.sqlite3` giữ nguyên byte sau mọi ca xem trước; không tạo thư mục tạm
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -85,12 +85,16 @@ Ghi ZIP khi xuất; dựng vùng tạm, hòa giải, ghi dữ liệu (P-A25); th
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm nội dung phiếu để đối chiếu tám ca, quyết định TL về ZIP và MHT-13 ở [PR #233](https://github.com/nguyenvanhoang0/Lilikan/pull/233#issuecomment-7703353747), dòng sở hữu và danh mục liên quan để so phạm vi, khung Bàn giao và mẫu PR. Đọc điểm gọi trong `import/mod.rs` và các đoạn liên quan trong `import/tests.rs` để xác định hành vi gốc cho ca đỏ.
-- **Đã xong** Nhận phiếu ở commit `70154ed` và soạn kế hoạch cho tám ô Bảng ca. Kế hoạch nằm ở bình luận PR nháp.
-- **Kiểm** Cổng `bat-dau` đạt trên `main` tại `e02c90c`; `git diff --check` đạt. Chưa chạy ca đỏ hay bộ kiểm mã trong phiên kế hoạch.
-- **Còn mở** Chờ “Xác nhận kế hoạch” rồi mới viết và chạy ca đỏ.
-- **Tiêu hao** 1 phiên. Phiên này không có số đo hạn mức 5 giờ trước và sau, hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 5/5 mục bước `tiep-tuc` + 1/1 mục Rust + 4/4 mục phiếu. Ngoài mục lục: `package/reader.rs`, `import/` (sửa trực tiếp), mã crate `zip` 9.7 (giới hạn kích thước, đổi tên mục).
+- **Đã xong** Ca đỏ ở `e95ea37` (9 ca đỏ: mã cũ từ chối mọi ZIP). Bộ đọc ở `import/archive.rs`; `package/` thêm `EntrySource` cho bộ đọc chung; đường thư mục, sao lưu, phục hồi giữ nguyên.
+- **Điều kiện TL** (1) Ca 3 dùng ZIP thật, sửa kích thước khai báo ở cả hai đầu mục thành 1. Crate `zip` báo lỗi ngay ở byte khai báo cộng một, không dừng êm, nên mã đọc byte nén thô và tự giải nén, tự kiểm CRC-32. Bộ đếm thấy byte thật: đúng trần qua, trần trừ một báo `limit` khi đã đọc đúng byte trần cộng một. (2) Mẫu ca 6 tự kiểm có `PK\x06\x06`; crate không tự ghi nên bộ thử ép bằng khối mở rộng ZIP64 rỗng. Mẫu ca 7 tự kiểm bit 11: tắt ở tên không cờ, bật ở NFC và NFD. (3) `ZipProbe` đếm trong `ZipSource::open`, đường mở mục duy nhất, tính cả manifest; ca 2, 5, 8 đều 0 lượt mở.
+- **Cách hẹp đã chọn** Cờ UTF-8 và mã hóa đọc từ byte thư mục trung tâm, vì crate tự thay tên theo trường Unicode Path. Tên bị thay, symlink, dữ liệu trước ZIP: từ chối. Tên trùng sau khi gập hoa thường: từ chối khi duyệt. Tỷ lệ so nguyên, không sàn: byte giải nén thực đọc ≤ 20 × kích thước tệp ZIP. Lô đọc lại để nhận diện bảng mã cũ vẫn tính vào trần.
+- **Kiểm** `cargo fmt --check`, `clippy -D warnings` đạt; `cargo test` 785 qua; 3 ca `n5_search` (P-C13) hỏng vì container chạy uid 0, phiếu không chạm `n5_search`. Bốn bộ kiểm Python đạt.
+- **Còn mở** CI và duyệt vòng 1.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ; ngữ cảnh cao nhất khoảng 140k.
 
 **Câu hỏi cho chủ dự án**
 
-Đề xuất áp trần 20:1 trên tổng byte giải nén thực đọc và kích thước tệp ZIP. TL có muốn thêm sàn cho gói nhỏ nén tốt? Có cần đọc nội dung các mục không nằm trong kê khai để tính trần byte?
+1. Sàn tỷ lệ: chưa có; cần thì TL thêm tham số `[goi]`.
+2. Tên trùng hoặc chỉ khác hoa thường: đang từ chối khi duyệt (ca `duplicate_names_ignoring_case_stop_at_listing`); TL xác nhận.
+3. Mục ngoài kê khai bị từ chối như gói thư mục, không đọc nên không tính trần.
