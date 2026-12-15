@@ -202,21 +202,17 @@
     else rows[stepIndex(rows.length, index, key)]?.focus();
   }
 
-  function onPanelFocusOut(
+  function onFocusOut(
     event: FocusEvent & { currentTarget: HTMLDivElement },
   ): void {
     const next = event.relatedTarget;
-    // Nút mở nhận focus trước click; để click tự đóng nếu menu vẫn mở.
-    if (
-      next instanceof Node &&
-      next !== trigger &&
-      !event.currentTarget.contains(next)
-    )
+    // Nút mở và menu cùng giữ tiêu điểm, kể cả khi nút nhận focus trước click.
+    if (!(next instanceof Node) || !event.currentTarget.contains(next))
       open = false;
   }
 </script>
 
-<div class="picker">
+<div class="picker" onfocusout={onFocusOut}>
   <button
     bind:this={trigger}
     class="trigger"
@@ -245,7 +241,6 @@
     role="dialog"
     aria-label={label}
     onkeydown={onPanelKeydown}
-    onfocusout={onPanelFocusOut}
   >
     <input
       bind:this={search}

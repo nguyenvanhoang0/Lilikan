@@ -156,6 +156,69 @@ test("moves keyboard focus across groups and returns focus to the trigger on Esc
   await expect(trigger).toHaveText("Gắn với: Ông Sáu, Chương");
 });
 
+test("dismisses the picker when Shift+Tab moves from its opener to another control", async ({
+  page,
+}) => {
+  const multiple = picker(page, "multiple");
+  const single = picker(page, "single");
+  await multiple.trigger.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(multiple.option(/Ông Sáu/)).toBeFocused();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  await expect(multiple.filter).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(multiple.trigger).toBeFocused();
+  await expect(multiple.trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Shift+Tab");
+  await expect(single.trigger).toBeFocused();
+  await expect(multiple.trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(multiple.panel).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(single.trigger).toBeFocused();
+  await expect(multiple.trigger).toHaveText("Gắn với: Ông Sáu");
+
+  await page.keyboard.press("ArrowDown");
+  await expect(single.filter).toBeFocused();
+  await expect(single.panel).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(single.trigger).toBeFocused();
+  await expect(single.panel).toHaveCount(0);
+  await expect(multiple.trigger).toHaveText("Gắn với: Ông Sáu");
+});
+
+test("keeps focus moves inside the picker and dismisses on forward Tab or Escape from the opener", async ({
+  page,
+}) => {
+  const { trigger, open, panel, filter } = picker(page, "multiple");
+  const next = picker(page, "empty").trigger;
+  const clear = panel.getByRole("button", { name: "Bỏ chọn" });
+
+  await open();
+  await expect(filter).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(clear).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(filter).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await page.keyboard.press("ArrowDown");
+  await expect(filter).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(clear).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toHaveText("Gắn với: Chưa chọn hồ sơ");
+});
+
 // Hồi quy, xanh trên Dropdown cũ: phím chốt tổ hợp không chọn hàng.
 test("does not select while IME commits Enter in the search field", async ({
   page,
@@ -250,6 +313,10 @@ test("measures a 340 px menu capped at 380 px and scrolls to row forty", async (
   const box = await panel.boundingBox();
   expect(box.width).toBe(340);
   expect(box.height).toBe(380);
+  await expect(panel).toHaveCSS("padding", "6px");
+  const firstRow = await panel.getByRole("option").nth(0).boundingBox();
+  const secondRow = await panel.getByRole("option").nth(1).boundingBox();
+  expect(secondRow.y - (firstRow.y + firstRow.height)).toBeCloseTo(1);
   expect(await panel.evaluate((node) => node.scrollHeight)).toBeGreaterThan(
     box.height,
   );
