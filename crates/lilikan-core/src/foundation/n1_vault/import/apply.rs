@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeMap, num::NonZeroU32, sync::atomic::AtomicBool};
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{OptionalExtension, Transaction};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -402,7 +402,9 @@ fn record_order(kind: &str) -> u8 {
         "volume" | "chapter" | "doc" | "archive_op" => 3,
         "doc_version" => 4,
         "doc_revision" => 5,
-        _ => 6,
+        "doc_head" => 6,
+        "content_asset" => 8,
+        _ => 7,
     }
 }
 

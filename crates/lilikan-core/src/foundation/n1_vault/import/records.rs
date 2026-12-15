@@ -219,6 +219,20 @@ impl CompareRows {
             Some(row) if row.get::<_, bool>(0)? => Match::Same,
             Some(_) => Match::Different,
         };
+        let state = if kind == "asset" && state == Match::Same {
+            let same_hash: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM asset_versions WHERE asset_id = ?1 AND ver = ?2 AND sha256 = ?3)",
+                rusqlite::params![require_uuid(record, "id")?.as_bytes(), record["ver"].as_i64(), text(record, "sha256")?],
+                |row| row.get(0),
+            )?;
+            if same_hash {
+                Match::Same
+            } else {
+                Match::Different
+            }
+        } else {
+            state
+        };
         Ok(Comparison {
             key: format!(
                 "{kind}:{}",

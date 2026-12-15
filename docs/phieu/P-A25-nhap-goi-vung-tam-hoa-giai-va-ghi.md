@@ -78,15 +78,15 @@ Không migration. Ghi `op_jobs`, `op_item_results` qua `jobs.rs`; ghi `import_re
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ
-- [ ] Vùng tạm và ghi theo mục có biên nhận (ca 1, 2, 7)
-- [ ] Hòa giải trùng và quyết định (ca 3–5, 8)
-- [ ] Codec lạ (ca 6)
-- [ ] Ghi Bàn giao (chữ ký hàm ghi và biên nhận cho P-A26)
+- [x] Vùng tạm và ghi theo mục có biên nhận (ca 1, 2, 7)
+- [x] Hòa giải trùng và quyết định (ca 3–5, 8)
+- [x] Codec lạ (ca 6)
+- [x] Ghi Bàn giao (chữ ký hàm ghi và biên nhận cho P-A26)
 
 ## Nghiệm thu
 
-- [ ] 8 ca có bộ thử, đỏ trước khi sửa
-- [ ] Nhập hai lần cùng gói: số bản ghi và hash không đổi ở lần hai
+- [x] 8 ca có bộ thử, đỏ trước khi sửa
+- [x] Nhập hai lần cùng gói: số bản ghi và hash không đổi ở lần hai
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -95,13 +95,12 @@ Kiểm gói và xem trước (P-A18); thử lại sau ngắt, hủy, dọn vùng
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục phiếu + 1/1 mục Rust, thêm 5/5 mục tiếp tục. Đối chiếu các chữ ký và đoạn cần thiết ở `rebuild/{rows,payload,files}.rs`, bộ đọc gói, `jobs.rs`, N2/N3/N4 và bộ nạp Wiki để kiểm quyền ghi, thứ tự dựng và điểm chạy ca đỏ. Tra DDL, mã lỗi và sự kiện nhập theo danh mục.
-- **Đã xong** `stage_import_package(&Vault, &Path, Uuid, &RestoreCodecRegistry) -> Result<StagedImport, AppError>` tạo ảnh chụp gói v2 ở vùng tạm của lượt, xác thực lại và trả dấu SHA-256 kê khai cùng danh sách codec chưa hỗ trợ. Hai ca vùng tạm đạt.
-- **Kiểm** Đã đọc các quyết định trên phiếu, PR #248 và xác nhận trong phiên. Tám ca đỏ trên mã cũ đúng kết quả nghiệp vụ còn thiếu. Các xác nhận hồi quy về xem trước và giữ đầu cũ đạt. Ca kề bên thiếu đường ghi để chạm trigger biên nhận. Vùng tạm kiểm lại byte sẽ dùng. Fmt, Clippy, DDL, hợp đồng, các `tools/check_*.py` và ba lệnh pnpm đạt. `cargo test` còn đỏ ở các ca chờ đường ghi.
-- **Còn mở** Chưa nối hòa giải, ghi theo mục có biên nhận và báo chỉ mục. Các ca đỏ còn giữ để nối đường ghi khi có điểm gọi chủ bảng. Phiếu giữ `dang_lam`. Phần thử lại, hủy, dọn và mốc giao P-A26.
-- **Tiêu hao** 2 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bắt đầu + 5/5 mục phiếu + 1/1 mục Rust + 5/5 mục tiếp tục. Đã đọc các quyết định trên phiếu và PR #248, gồm năm điều kiện và quyết định TL. Tra DDL biên nhận, `jobs.rs`, `export/snapshot.rs`, bộ điểm ngắt P-A14 và chữ ký các bộ nạp để kiểm quyền ghi và ranh lô. Đối chiếu §6.10 sau khi cập nhật main.
+- **Đã xong** `stage_import_package(&Vault, &Path, Uuid, &RestoreCodecRegistry) -> Result<StagedImport, AppError>` trả ảnh chụp gói và hash kê khai. `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest) -> Result<ImportResult, AppError>` ghi qua chủ bảng. `RestoreRows::loading` mở đúng tầm nhìn TL duyệt. Mỗi mục có một `op_item_results` trong giao dịch lô, kể cả `keep_local`. Lô `Done` ghi một `import_receipts`; các mục codec lạ giữ payload và phiên bản trong `pkg_foreign_records`.
+- **Kiểm** Tám ca đỏ trên đường cũ đúng hậu điều kiện, các vế hồi quy xanh. Fixture ca 3–5 có revision nguồn ID mới. Ca kề bên xác nhận xung đột định danh giữ đầu cũ và mục độc lập vẫn vào. Điểm ngắt sau biên nhận ở lô thứ hai xác nhận lô trước bền, lô lỗi rollback và job `failed`. Ca 2 chạy hai lượt, đối chiếu số hàng nghiệp vụ, khóa nội dung và biên nhận mới. Ca 7 nạp qua codec Wiki trong cấu hình tắt. `rg -n -F m02_wiki crates/lilikan-core/src/foundation/n1_vault/import` không có dòng. Bộ kiểm đầy đủ và CI theo PR.
+- **Còn mở** P-A26 nhận phần thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc. Chìa khóa mục ghi theo nguồn trong `op_item_results`. `source_hash` của biên nhận lượt là SHA-256 kê khai.
+- **Tiêu hao** 3 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- Có cho mở điểm gọi tối thiểu ở `n1_vault/rebuild/` để `import/` dùng `RestoreRows` với bộ nạp N2/N3/N4 trong cùng giao dịch biên nhận không? Hiện hàm tạo chỉ truy cập được trong `rebuild/`.
-- Dự kiến lượt `reuse` toàn bộ có biên nhận riêng và giữ nguyên hàng nghiệp vụ. Với codec lạ, đã giữ nguyên byte gói và báo codec. Cần xác nhận có lưu thêm vào `pkg_foreign_records` khi ghi hay không.
+Khi gói Truyện đến từ kho khác, lượt nhập quy chiếu phạm vi Thư viện vào Thư viện hiện có để giữ khóa duy nhất và thiết lập cục bộ. Ca bên cạnh kiểm hai Truyện cùng còn, với đúng một Thư viện.
