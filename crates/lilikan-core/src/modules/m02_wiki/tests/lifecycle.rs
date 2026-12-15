@@ -23,11 +23,11 @@ use crate::{
         catalog::initialize_scope,
         definition::{NewDefinition, ValueKind, create_definition},
         lifecycle::{
-            AFTER_MOVING_REFS, AFTER_PURGE_REVIEWS, count_ref_uses, merge_profiles, purge_profile,
-            resolve_profile, undo_merge,
+            AFTER_MOVING_REFS, AFTER_PURGE_REVIEWS, clean_purged_profiles, count_ref_uses,
+            merge_profiles, purge_profile, resolve_profile, undo_merge,
         },
         section::add_catalog_section,
-        value::{AttributeValue, SetAttribute, get_attribute, set_attribute},
+        value::{AFTER_VALUE_WRITE, AttributeValue, SetAttribute, get_attribute, set_attribute},
     },
 };
 
@@ -78,6 +78,17 @@ fn reference_fixture() -> (TestDirectory, Vault) {
 }
 
 fn set_ref(vault: &Vault, id: Uuid, owner: Uuid, position: i64, targets: &[Uuid]) {
+    write_ref(vault, id, owner, position, targets, 5).unwrap();
+}
+
+fn write_ref(
+    vault: &Vault,
+    id: Uuid,
+    owner: Uuid,
+    position: i64,
+    targets: &[Uuid],
+    now: i64,
+) -> Result<(), crate::common::error::AppError> {
     set_attribute(
         vault,
         &SetAttribute {
@@ -88,9 +99,8 @@ fn set_ref(vault: &Vault, id: Uuid, owner: Uuid, position: i64, targets: &[Uuid]
             position,
             value: &AttributeValue::Ref(targets.to_vec()),
         },
-        5,
+        now,
     )
-    .unwrap();
 }
 
 fn targets(vault: &Vault) -> [Uuid; 3] {
@@ -166,6 +176,18 @@ fn merge_moves_exactly_the_logged_positions_and_emits_one_event() {
     assert_eq!(serde_json::from_str::<Value>(&log).unwrap(), moved_log());
     assert_eq!(merge_profiles(&vault, op_id, X, Y, 6).unwrap(), merge_id);
     assert_eq!(merge_count(&conn), (1, 1, 1));
+    let (source, payload): ([u8; 16], String) = conn
+        .query_row(
+            "SELECT object_id, payload FROM core_events WHERE event_kind = 'wiki.profile_merged'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(Uuid::from_bytes(source), X);
+    assert_eq!(
+        serde_json::from_str::<Value>(&payload).unwrap(),
+        json!({"op_id": op_id.0, "items": [X, Y]})
+    );
 }
 
 fn assert_undone(conn: &Connection, vault: &Vault, merge_id: Uuid) {
@@ -204,6 +226,60 @@ fn undo_can_read_a_saved_merge_log() {
     let merge_id = Uuid::new_v4();
     seed_merged_snapshot(&conn, merge_id);
     assert_undone(&conn, &vault, merge_id);
+}
+
+#[test]
+fn review_b1_undo_preserves_a_recreated_reference_after_reopen() {
+    // Nghiệm thu P-M12 ca 14: cùng ID, vị trí và đích có thể là liên kết tác giả vừa tạo lại.
+    assert_undo_conflicts_after_replacement(7, 8);
+}
+
+#[test]
+fn review_b1_undo_detects_replacement_at_the_same_timestamp() {
+    // Nghiệm thu P-M12 ca 14: thời điểm trùng mốc gộp vẫn là hai lượt ghi khác nhau.
+    assert_undo_conflicts_after_replacement(6, 6);
+}
+
+fn assert_undo_conflicts_after_replacement(clear_at: i64, replace_at: i64) {
+    let (directory, vault) = reference_fixture();
+    let merge_id = merge_profiles(&vault, OpId::new(), X, Y, 6).unwrap();
+    write_ref(&vault, A, HANH, 0, &[], clear_at).unwrap();
+    write_ref(&vault, A, HANH, 0, &[Y], replace_at).unwrap();
+    drop(vault);
+    let vault = directory.open();
+
+    let result = undo_merge(&vault, merge_id, 9);
+    assert_eq!(
+        targets(&vault),
+        [Y, Y, Y],
+        "undo must preserve the replacement and all other refs"
+    );
+    assert_eq!(result.unwrap_err().code, "conflict.state");
+    let conn = directory.workspace();
+    assert_eq!(merge_count(&conn), (1, 1, 1));
+    assert_eq!(resolve_profile(&vault, X).unwrap(), Y);
+    let undone: Option<i64> = conn
+        .query_row(
+            "SELECT undone_utc_ms FROM wiki_merges WHERE merge_id = ?1",
+            [merge_id.as_bytes()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(undone, None);
+}
+
+#[test]
+fn review_b1_unrelated_or_interrupted_replacement_leaves_undo_available() {
+    // Nghiệm thu P-M12 ca 14: sửa C và lần ghi A bị ngắt không làm mất khả năng hoàn tác.
+    let (directory, vault) = reference_fixture();
+    let merge_id = merge_profiles(&vault, OpId::new(), X, Y, 6).unwrap();
+    write_ref(&vault, C, HANH, 1, &[Y], 6).unwrap();
+    let (result, _) = with_breakpoints(&[(AFTER_VALUE_WRITE, NonZeroUsize::MIN)], || {
+        write_ref(&vault, A, HANH, 0, &[], 6)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), AFTER_VALUE_WRITE));
+    assert_undone(&directory.workspace(), &vault, merge_id);
 }
 
 #[test]
@@ -319,6 +395,97 @@ fn two_reviews() -> Vec<(String, Uuid)> {
         (format!("ref:{A}"), HANH),
         (format!("ref:{B}"), SECOND_OWNER),
     ]
+}
+
+#[derive(Debug, Eq, PartialEq)]
+struct QueuedReview {
+    id: Uuid,
+    stub: String,
+    state: String,
+    resolved_at: Option<i64>,
+}
+
+fn review_for_a(conn: &Connection) -> QueuedReview {
+    conn.query_row(
+        "SELECT item_id, json_extract(payload, '$.purged_profile_id'), state, resolved_utc_ms
+         FROM review_queue WHERE source_part = 'm02_wiki' AND item_kind = 'wiki_ref_purged'
+           AND dedupe_key = ?1",
+        [format!("ref:{A}")],
+        |row| {
+            Ok(QueuedReview {
+                id: Uuid::from_bytes(row.get(0)?),
+                stub: row.get(1)?,
+                state: row.get(2)?,
+                resolved_at: row.get(3)?,
+            })
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn review_b2_purge_refreshes_the_existing_item_for_a_replaced_stub() {
+    // Nghiệm thu P-M12 ca 15: việc đã xử lý cho X mở lại đúng một lần khi đích mới Y bị dọn.
+    let (directory, vault) = reference_fixture();
+    let conn = directory.workspace();
+    archive_for_purge(&vault, X);
+    purge_profile(&vault, &purge_request(X)).unwrap();
+    let item_id = review_for_a(&conn).id;
+    conn.execute(
+        "UPDATE review_queue SET state = 'done', resolved_utc_ms = 11 WHERE item_id = ?1",
+        [item_id.as_bytes()],
+    )
+    .unwrap();
+    write_ref(&vault, A, HANH, 0, &[Y], 12).unwrap();
+    archive_for_purge(&vault, Y);
+    let mut purge_y = purge_request(Y);
+    purge_y.now = 13;
+    purge_profile(&vault, &purge_y).unwrap();
+    assert_eq!(get_attribute(&vault, A).unwrap().purged_ref_targets, [Y]);
+    let current = QueuedReview {
+        id: item_id,
+        stub: Y.to_string(),
+        state: "open".into(),
+        resolved_at: None,
+    };
+    assert_eq!(review_for_a(&conn), current);
+    assert_eq!(
+        review_items(&conn, Y),
+        [(format!("ref:{A}"), HANH), (format!("ref:{C}"), HANH)]
+    );
+    assert_eq!(review_items(&conn, X), [(format!("ref:{B}"), SECOND_OWNER)]);
+    purge_profile(&vault, &purge_y).unwrap();
+    assert_eq!(review_for_a(&conn), current);
+
+    conn.execute(
+        "UPDATE review_queue SET state = 'done', resolved_utc_ms = 14 WHERE item_id = ?1",
+        [item_id.as_bytes()],
+    )
+    .unwrap();
+    let resolved = review_for_a(&conn);
+    let stub = vault.read_object(Y).unwrap().unwrap();
+    // Vào bộ dọn thật để kiểm cả nhánh ghi trùng của N2, ngoài biên nhận gửi lại của N1.
+    vault
+        .write(DbFile::Workspace, |tx| {
+            clean_purged_profiles(tx, &[stub], 15)
+        })
+        .unwrap();
+    assert_eq!(review_for_a(&conn), resolved);
+}
+
+#[test]
+fn review_b2_keeps_the_item_for_an_old_stub_that_is_still_referenced() {
+    // Nghiệm thu P-M12 ca 15: hai đích cùng tồn tại thì việc cũ vẫn chỉ một stub hiện hành.
+    let (directory, vault) = reference_fixture();
+    set_ref(&vault, A, HANH, 0, &[X, Y]);
+    let conn = directory.workspace();
+    archive_for_purge(&vault, X);
+    purge_profile(&vault, &purge_request(X)).unwrap();
+    let previous = review_for_a(&conn);
+    archive_for_purge(&vault, Y);
+    purge_profile(&vault, &purge_request(Y)).unwrap();
+    assert_eq!(get_attribute(&vault, A).unwrap().purged_ref_targets, [X, Y]);
+    assert_eq!(review_for_a(&conn), previous);
 }
 
 #[test]
