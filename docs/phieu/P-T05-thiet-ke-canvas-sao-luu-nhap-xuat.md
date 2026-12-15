@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 628–645 | 725 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 30–42 | 30–42 | 386 |
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 644–661 | 725 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 30–42 | 30–42 | 397 |
 | 3 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | 4 · Dữ liệu và trợ giúp | 63–68 | 153 |
 
 ## Mục tiêu
