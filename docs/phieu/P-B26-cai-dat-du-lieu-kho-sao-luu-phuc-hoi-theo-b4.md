@@ -9,17 +9,18 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao. Phiếu UI/UX: mở thêm bảng `B4-Cai-dat` trên canvas gốc (hoặc bản sao ở `docs/thiet-ke/bang/` khi đã có).
+**8 mục · khoảng 6.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Việc cần vẽ | 24–39 | 355 |
-| 2 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–71 | 340 |
-| 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
-| 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 495 |
-| 6 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
-| 7 | `app/src/app/Navbar.svelte` | toàn tệp | 1–218 | 593 |
+| 1 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | toàn tệp | 1–324 | 3.205 |
+| 2 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Việc cần vẽ | 24–39 | 355 |
+| 3 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–71 | 314 |
+| 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
+| 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
+| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 495 |
+| 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
+| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–218 | 593 |
 
 Ngoài bảng: `docs/phieu/P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md` Bàn giao (tên tệp màn 4c sau khi gộp, cách giữ quyền lượt mở); `docs/quy-trinh/mien-ho-tro.md` MHT-06, MHT-09.
 
@@ -57,7 +58,7 @@ Không migration, không bảng mới. Bản mẫu chỉ ở `app/`.
 
 - Trong miền: đường dẫn kho và nơi lưu tiếng Việt có dấu và dài (cắt giữa, đủ chữ ở gợi ý khi rê); 0 đến 5 thế hệ; Truyện chưa có gói; gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06); thư mục OneDrive, Dropbox bị từ chối làm nơi lưu (MHT-09).
 - Ngoài miền: kho và nơi lưu trên ổ mạng; phần trăm tiến độ (lệnh chưa trả tổng số mục); chuyển kho sang chỗ khác (chưa có lệnh).
-- **Cần chốt trước `san_sang`** (TL chốt cùng P-B24; dòng Cần chốt của B4): (a) bản sao `docs/thiet-ke/bang/B4-Cai-dat.dc.html` hoặc tài khoản mở được canvas gốc (README thiết kế 15/12); (b) giờ từng thế hệ (`BackupGeneration` chưa trả `published_utc_ms`); (c) nơi lưu gói: chưa có mã thiết lập hay lệnh đọc; (d) số Truyện trong thế hệ; (e) đường dẫn kho mới trong biên nhận phục hồi; (f) cách gọi Hủy việc nền và chu kỳ hỏi `vault_job_status`; (g) lệnh `pick_*` chọn thư mục, mở thư mục; (h) «Mở thư mục kho» và «Chuyển kho…» B4 vẽ nhưng chưa có lệnh: ẩn cho tới khi có; (i) lệnh ghi cho `journal.in_backup` (`cfg_local_set` hay phạm vi khác); (j) quy ước khóa `vi.json` cho lý do phụ (`loi.<mã>.<lý do>`).
+- **Cần chốt trước `san_sang`** (TL chốt cùng P-B24; dòng Cần chốt của B4): (a) giờ từng thế hệ (`BackupGeneration` chưa trả `published_utc_ms`); (b) nơi lưu gói: chưa có mã thiết lập hay lệnh đọc; (c) số Truyện trong thế hệ; (d) đường dẫn kho mới trong biên nhận phục hồi; (e) cách gọi Hủy việc nền và chu kỳ hỏi `vault_job_status`; (f) lệnh `pick_*` chọn thư mục, mở thư mục; (g) «Mở thư mục kho» và «Chuyển kho…» B4 vẽ nhưng chưa có lệnh: ẩn cho tới khi có; (h) lệnh ghi cho `journal.in_backup` (`cfg_local_set` hay phạm vi khác); (i) quy ước khóa `vi.json` cho lý do phụ (`loi.<mã>.<lý do>`).
 
 ## Tiến độ
 
@@ -83,7 +84,7 @@ Màn nhập gói, mục trùng, xuất Markdown và bảng lỗi của chúng (p
 
 ## Bàn giao
 
-- Đã đọc: 7/7 (ghi phần đọc thêm và lý do)
+- Đã đọc: 8/8 (ghi phần đọc thêm và lý do)
 - Phiên bản canvas của B4 đã dựng theo:
 - Đã xong:
 - Kiểm:

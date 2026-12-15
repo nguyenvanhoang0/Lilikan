@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Mục tiêu | 17–20 | 70 |
 | 2 | `docs/thiet-ke/van-ban/M06-Tim-kiem.md` | dòng 1–27 | 1–27 | 265 |
-| 3 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 198–208 | 198–208 | 132 |
+| 3 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 198–208 | 198–208 | 126 |
 | 4 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 3.2. Chỗ sai, cần sửa trước khi mở rộng | 92–100 | 182 |
 
 ## Mục tiêu
@@ -65,5 +65,5 @@ Mã giao diện và nối lệnh (P-B27, P-B29); mức Chuyên sâu (tìm cảnh
 - **Đã vẽ:** bảng `B5-Tim-toan-kho` (bảng riêng, chưa ghép vào A0): bốn cấp của truy vấn, Cơ bản và Nâng cao với «＋ Thêm điều kiện», kết quả theo Đoạn, Chương, Quyển có mẫu số, Hồ sơ Wiki theo ID, xem nhanh chỉ đọc, hai nút mở, bốn trạng thái chỉ mục, năm tình huống đích (khớp P-C15 và `target_status`), bảng đối chiếu dữ liệu, ranh giới P-T07, bảng chỗ chỉnh. Bốn chỗ sai của bản 14/12 đã sửa: khoảng mốc bỏ, nhãn Wiki đọc từ danh mục, mục Timeline sai chủ bỏ, «Có mặt cùng» chuyển P-T07.
 - **Sửa 15/12 chiều (TL):** thêm phạm vi «Thư viện · Bản thảo độc lập» (lõi đã có); ẩn Trạng thái Chương, Bản, Thẻ ở v0 vì chưa có dữ liệu lọc đúng (lọc sau khi cắt giới hạn làm số đếm sai, trái 17 §6.9); nhãn «Hệ thống, quy tắc» theo `wiki_type_catalog`; «Vùng tô» thành Đủ (`match_utf16`), «2 chỗ khớp trong đoạn này» tách thành Cần chốt riêng; cỡ trang là lựa chọn của giao diện; `find_by_name` chỉ khớp tên và bí danh đã xác nhận, gộp theo ID, tối đa 20.
 - **Dòng Cần chốt (trên B5):** giờ cập nhật chỉ mục; «N đoạn trong M Chương (trên X)» và mẫu số (đề xuất `search_query` trả thêm tổng đoạn, số Chương có khớp, số Chương của phạm vi); lọc Loại bản thảo và Truyện ở lõi trước khi cắt giới hạn; Toàn kho (đề xuất TL: chưa làm đợt này vì bí mật và quyền đọc tính theo ngữ cảnh); «2 chỗ khớp» (đề xuất bỏ); `segment_key` thành «Đoạn k». Hợp đồng `search_query` chưa đổi; mở rộng nó và làm Toàn kho chờ chủ dự án quyết.
-- **Chữ cần chép vào `vi.json`:** chưa chép; chờ chủ dự án kiểm canvas. Nhãn loại Wiki đọc từ danh mục, không chép chữ cứng.
-- **Bản sao trong repo:** đã chép `B5` vào `docs/thiet-ke/bang/` và sinh `van-ban/B5-Tim-toan-kho.md` ngày 15/12 (canvas `1797323672-45cb`, xem [README thiết kế](../thiet-ke/README.md), mục 15/12). Trang Tìm kiếm của A0 đã ghép từ B5 bản 15/12 sáng; lượt rà chiều của TL (phạm vi Thư viện, điều kiện ẩn) mới có ở B5. Ô «ghép vào A0» ở Nghiệm thu để chủ dự án quyết.
+- **Chữ cần chép vào `vi.json`:** chưa chép, chờ chủ dự án kiểm canvas; nhãn loại Wiki đọc từ danh mục.
+- **Bản sao trong repo:** đã chép `B5` vào `docs/thiet-ke/bang/` và sinh `van-ban/` ngày 15/12 (canvas `1797323672-45cb`, [README thiết kế](../thiet-ke/README.md)). Trang Tìm kiếm của A0 đã ghép từ B5 bản 15/12 sáng; lượt rà chiều của TL (phạm vi Thư viện, điều kiện ẩn) mới có ở B5. Ô «ghép vào A0» để chủ dự án quyết.

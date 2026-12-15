@@ -253,6 +253,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "ui.paper_margin" = { chu = "n6", kieu = "bool", mac_dinh = false, ten = "Đường lề sổ" }
 "ui.paper_chapter_pos" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Vị trí chương ở chân trang" }
 "ui.navbar_size" = { chu = "n6", kieu = "enum", mac_dinh = "medium", chon = ["compact", "medium", "large", "wide"], ten = "Cỡ thanh điều hướng" }
+"ui.scrollbar" = { chu = "n6", kieu = "enum", mac_dinh = "thin", chon = ["thin", "hover", "hide"], ten = "Thanh cuộn: gọn, hiện khi rê, ẩn" }
 "ed.quick_open_target" = { chu = "n3", kieu = "enum", mac_dinh = "pane", chon = ["pane", "new_tab"], ten = "Mở bản thảo phụ vào khung nhận hay tab mới" }
 "ed.frame_actions" = { chu = "n3", kieu = "enum", mac_dinh = "hover", chon = ["always", "hover"], ten = "Thao tác trên đầu khung" }
 "ed.restore_tabs" = { chu = "n3", kieu = "bool", mac_dinh = true, ten = "Khôi phục tab khi mở lại" }

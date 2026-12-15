@@ -9,15 +9,16 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B27`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao. Phiếu UI/UX: mở thêm bảng `B5-Tim-toan-kho` trên canvas gốc (hoặc bản sao ở `docs/thiet-ke/bang/` khi đã có).
+**6 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B27`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao. Bản sao bảng B5 ở `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1. Trang Tìm kiếm trong A0 là bản ghép từ B5 sáng 15/12 (chưa có phạm vi Thư viện và các điều kiện ẩn): khi A0 và B5 khác nhau thì theo B5.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Việc cần vẽ | 25–39 | 410 |
-| 2 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Bàn giao | 62–69 | 384 |
-| 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.9. Neo tự động, cấp tổng hợp và quan hệ chưa xác định | 523–548 | 1.992 |
-| 4 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Nội dung cần làm | 21–27 | 107 |
-| 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–82 | 30–82 | 244 |
+| 1 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | toàn tệp | 1–182 | 3.096 |
+| 2 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Việc cần vẽ | 25–39 | 410 |
+| 3 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Bàn giao | 62–69 | 401 |
+| 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.9. Neo tự động, cấp tổng hợp và quan hệ chưa xác định | 523–548 | 1.992 |
+| 5 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Nội dung cần làm | 21–27 | 107 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–82 | 30–82 | 244 |
 
 Ngoài bảng: `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng của `search_query`, `search_status`, `search_index_rebuild`; `docs/phat-trien/hop-dong/doc/wiki.v1.toml` mục `find_by_name`; `app/src/lib/bridge/commands.ts` (cách thêm một bộ lệnh và bản mẫu).
 
@@ -55,7 +56,7 @@ Không migration. Bản mẫu chỉ ở `app/`.
 
 - Trong miền: truy vấn có dấu và không dấu theo `bo_dau.py` v1; đoạn dài, nhiều chỗ khớp (chỉ tô vùng đầu tiên hoặc vùng gộp); vùng tô UTF-16 với ký tự ngoài BMP; Chương đã xóa, đã dời, mốc cũ đã dọn (P-C15).
 - Ngoài miền: Toàn kho nhiều Truyện; lọc Trạng thái Chương, Bản, Thẻ; số lần khớp trong một đoạn; tìm quan hệ, cảnh, mốc (P-T07).
-- **Cần chốt trước `san_sang`** (dòng Cần chốt của B5): (a) bản sao `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` hoặc tài khoản mở được canvas gốc; (b) dòng đếm «N đoạn trong M Chương (trên X)»: `search_query` chưa trả tổng số đoạn, số Chương có khớp và mẫu số; chủ dự án quyết mở rộng hay chỉ hiện số đã nhận kèm câu ghi rõ; (c) lọc Loại bản thảo ở lõi trước khi cắt giới hạn (lọc sau làm số đếm sai); (d) giờ cập nhật chỉ mục (`search_meta.built_utc_ms`, `search_status` chưa trả; cho tới khi có, hiện «Chỉ mục đã cập nhật» không giờ); (e) «2 chỗ khớp trong đoạn này»: đề xuất bỏ ở v0; (f) số thứ tự đoạn «Đoạn k» từ `segment_key`; (g) Toàn kho (đề xuất TL: chưa làm đợt này); (h) khóa `vi.json` cho nhãn loại Wiki đọc từ danh mục.
+- **Cần chốt trước `san_sang`** (dòng Cần chốt của B5): (a) dòng đếm «N đoạn trong M Chương (trên X)»: `search_query` chưa trả tổng số đoạn, số Chương có khớp và mẫu số; chủ dự án quyết mở rộng hay chỉ hiện số đã nhận kèm câu ghi rõ; (b) lọc Loại bản thảo ở lõi trước khi cắt giới hạn (lọc sau làm số đếm sai); (c) giờ cập nhật chỉ mục (`search_meta.built_utc_ms`, `search_status` chưa trả; cho tới khi có, hiện «Chỉ mục đã cập nhật» không giờ); (d) «2 chỗ khớp trong đoạn này»: đề xuất bỏ ở v0; (e) số thứ tự đoạn «Đoạn k» từ `segment_key`; (f) Toàn kho (đề xuất TL: chưa làm đợt này); (g) khóa `vi.json` cho nhãn loại Wiki đọc từ danh mục.
 
 ## Tiến độ
 
@@ -83,7 +84,7 @@ Nối lệnh thật và vòng đời chỉ mục (P-B29); mức Chuyên sâu ([P
 
 ## Bàn giao
 
-- Đã đọc: 5/5 (ghi phần đọc thêm và lý do)
+- Đã đọc: 6/6 (ghi phần đọc thêm và lý do)
 - Phiên bản canvas của B5 đã dựng theo:
 - Đã xong:
 - Kiểm:
