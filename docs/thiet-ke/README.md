@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-03 17:10 (UTC+07:00)
 - **Ảnh hưởng đến** [AGENTS.md](../../AGENTS.md) và [chỉ đường](../quy-trinh/chi-duong.md) (cột Thiết kế trỏ mã bảng ở đây); phiếu làn B ở [docs/phieu](../phieu/README.md).
-- **Bản sửa của** Không có. Chép từ canvas "Lilikan · Thiết kế UI/UX" (artifact Claude, phiên bản `1796282809-0ee1`, 03/12); canvas vẫn là nơi sửa thiết kế.
+- **Bản sửa của** Không có. Chép từ canvas "Lilikan · Thiết kế UI/UX" (artifact Claude); phiên bản đã chép ghi ở mục «Thay đổi canvas đã đồng bộ» bên dưới; canvas vẫn là nơi sửa thiết kế.
 
 Bản để mọi tài khoản AI đọc được thiết kế mà không cần mở canvas. Mỗi bảng có hai dạng:
 
 - `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
 - `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/design_to_text.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
 
-**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (bản sao hiện tại khớp toàn bộ canvas phiên bản `1797323672-45cb` ngày 15/12: 55 bảng và `canvas.json`; canvas đổi sau ngày này thì bản sao cũ hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
+**Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (số phiên bản của lần đồng bộ gần nhất ghi ở mục «Thay đổi canvas đã đồng bộ» bên dưới; canvas đổi sau lần đó thì bản sao cũ hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
 
 **Nguồn quyết định:** khi bảng và tài liệu khác nhau, theo [A1.2 · Quyết định và lộ trình](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [Tổng hợp quyết định](../hien-hanh/Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md); các bảng ở trang **Đã ghép vào A0** là bản cũ để tra, A0 là bản hiện hành.
 
@@ -80,7 +80,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 |---|---|---|---|
 | A1.0 ⚙ | A1.0 · Mục lục · các trang thiết kế và đầu mục trong từng trang | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (62 dòng) |
 | A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (158 dòng) |
-| A1.2 (bản sao) | A1.2 (bản sao) · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh-ban-sao.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh-ban-sao.md) (151 dòng) |
+| A1.2 (bản sao) | A1.2 (bản sao) · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép · bản sao làm việc của A1.2, khi khác nhau theo bản chính | [html](bang/A1-2-Quyet-dinh-va-lo-trinh-ban-sao.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh-ban-sao.md) (151 dòng) |
 | A3 | A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2 | [html](bang/A3-Form-thiet-ke-lai.dc.html) | [md](van-ban/A3-Form-thiet-ke-lai.md) (612 dòng) |
 | A4 | A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F24 · quy tắc | [html](bang/A4-Bo-icon.dc.html) | [md](van-ban/A4-Bo-icon.md) (163 dòng) |
 | A11 | A11 · Các dạng cửa sổ · menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn (bộ duyệt 154 hồ sơ Wiki), bảng lệnh, xác nhận, x | [html](bang/A11-Cac-dang-cua-so.dc.html) | [md](van-ban/A11-Cac-dang-cua-so.md) (113 dòng) |
@@ -126,7 +126,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | P10b | Danh mục cài đặt · nguyên tắc, khóa, nơi lưu, mốc, cập nhật tài liệu | [html](bang/P10b-Danh-muc-cai-dat.dc.html) | [md](van-ban/P10b-Danh-muc-cai-dat.md) (79 dòng) |
 | M03 ⚙ | M03 · Ý tưởng · danh sách, ghi ý nhanh, ý tưởng cạnh bản văn · nguồn cho M1 (bản 02/12, chạy thử) | [html](bang/M03-Y-tuong.dc.html) | [md](van-ban/M03-Y-tuong.md) (49 dòng) |
 | M03b ⚙ | M03b · Duyệt nhanh Ý tưởng · đưa ý thành hồ sơ Wiki hoặc bổ sung hồ sơ · nguồn cho M1 + M2 (bản 02/12, chạy thử) | [html](bang/M03b-Duyet-nhanh.dc.html) | [md](van-ban/M03b-Duyet-nhanh.md) (24 dòng) |
-| M06 ⚙ | M06 · Tìm kiếm toàn kho · phạm vi, kết quả theo nguồn · nguồn cho N5 và trang Tìm kiếm của A0 (bản 02/12, chạy thử) | [html](bang/M06-Tim-kiem.dc.html) | [md](van-ban/M06-Tim-kiem.md) (27 dòng) |
+| M06 ⚙ | M06 · Tìm kiếm toàn kho · phạm vi, kết quả theo nguồn · bản cũ 02/12, đã thay bằng B5 (P-T06); chỉ để tham khảo | [html](bang/M06-Tim-kiem.dc.html) | [md](van-ban/M06-Tim-kiem.md) (27 dòng) |
 | M07 ⚙ | M07 · Ngôn ngữ và đối chiếu bản dịch · nguồn cho M10 (bản 02/12, chạy thử) | [html](bang/M07-Ngon-ngu-doi-chieu.dc.html) | [md](van-ban/M07-Ngon-ngu-doi-chieu.md) (33 dòng) |
 | M08 ⚙ | M08 · Hành trình viết · phiên viết, mục tiêu, sản lượng · nguồn cho M8 (bản 02/12, chạy thử) | [html](bang/M08-Hanh-trinh-viet.dc.html) | [md](van-ban/M08-Hanh-trinh-viet.md) (51 dòng) |
 | B1 | B1 · Thư viện (kiểu Kệ) · tách từ A0, trang tĩnh, dữ liệu mẫu | [html](bang/B1-Thu-vien.dc.html) | [md](van-ban/B1-Thu-vien.md) (25 dòng) |
@@ -136,4 +136,3 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 ## Còn lại
 
 - Ảnh PNG từng bảng (cho AI đọc ảnh): chụp bằng trình xem canvas; làm khi cần, kèm ở `anh/`.
-- Bảng `A1-2-…-ban-sao` là bản sao làm việc của A1.2; khi khác nhau, theo bản chính.

@@ -39,7 +39,7 @@ Vẽ lại màn Tìm toàn kho trên canvas gốc, thay bản M06 02/12 đã g�
 
 ## Phạm vi sửa
 
-Canvas gốc (bảng M06 mới, ghép vào A0, `canvas.json`). Chép về `docs/thiet-ke/`, F5 và `vi.json` là việc của TL. Không chạm mã.
+Canvas gốc (bảng riêng `B5-Tim-toan-kho` và `canvas.json`; ghép vào A0 chờ chủ dự án quyết). Chép về `docs/thiet-ke/`, F5 và `vi.json` là việc của TL. Không chạm mã.
 
 ## Hợp đồng
 
@@ -52,7 +52,7 @@ Không đổi lệnh, mã lỗi hay schema.
 
 ## Nghiệm thu
 
-- [ ] M06 mới có đủ các trạng thái ở trên, ghép vào A0.
+- [ ] `B5-Tim-toan-kho` có đủ các trạng thái ở trên (bảng riêng; ghép vào A0 chờ chủ dự án quyết).
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa. AI không tự tick ô này.
 
 ## Không làm
