@@ -433,7 +433,42 @@ fn duplicate_names_ignoring_case_stop_at_listing() {
     assert!(detail.contains("Duplicate"), "{detail}");
     assert!(detail.contains(CORE), "{detail}");
     assert!(detail.contains(&CORE.to_uppercase()), "{detail}");
-    assert_eq!(probe.opens, 0);
+    assert_eq!((probe.indexed, probe.opens), (0, 0));
+}
+
+// Vòng 2, Chặn: hai mục trùng hệt tên. Crate gộp tên trùng trong chỉ mục, nên lượt
+// duyệt trên danh sách thô phải nêu cả hai lần xuất hiện trước khi crate lập chỉ mục.
+#[test]
+fn exact_duplicate_names_stop_at_listing_before_indexing() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    let mut entries = package_entries(&package);
+    let twin = CORE.replace("000001", "000002");
+    entries.push((twin.clone(), entries[1].1.clone()));
+    let mut bytes = build_zip(&entries, false, 0);
+    // Cùng độ dài tên: chép đè tên mục thứ hai ở đầu mục cục bộ và trung tâm.
+    let (local, central) = headers(&bytes, twin.as_bytes());
+    for at in [local + 30, central + 46] {
+        bytes[at..at + CORE.len()].copy_from_slice(CORE.as_bytes());
+    }
+    let named = |signature: &[u8], start: usize| {
+        (0..bytes.len() - start - CORE.len())
+            .filter(|&at| {
+                bytes[at..].starts_with(signature)
+                    && bytes[at + start..].starts_with(CORE.as_bytes())
+            })
+            .count()
+    };
+    assert_eq!((named(LOCAL, 30), named(CENTRAL, 46)), (2, 2));
+    let archive = write_zip(&fixture, "exact-twins.zip", &bytes);
+    let (result, probe) = probed(&fixture, &archive, open_limits());
+    let error = result.unwrap_err();
+    assert_eq!(error.code, "io.unreadable");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some(format!("{CORE}: Duplicate ZIP entry name; conflicts with {CORE}").as_str())
+    );
+    assert_eq!((probe.indexed, probe.listed, probe.opens), (0, 3, 0));
 }
 
 // Vòng 1, Chặn 1 (quyết định TL §2): thư mục tường minh chỉ hợp lệ khi là cha của tệp
