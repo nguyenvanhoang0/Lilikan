@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/overlay/` (thành phần mới cạnh `Dropdown`, quy tắc chọn mẫu ở `choice.ts`), `app/src/lib/ui/catalog/`, `app/tests/`, [P-B07](P-B07-lop-phu-va-bo-chon.md) (nguồn của `Dropdown`).
 - **Bản sửa của** Mở rộng [P-B07](P-B07-lop-phu-va-bo-chon.md): `Dropdown` hiện chỉ chọn một, danh sách phẳng, ô lọc từ 8 lựa chọn. Canvas 15/12 (N12) đổi các nhóm chọn có «+ thêm» ở A8 và ô Chủ thể ở A0 sang dropdown có ô lọc luôn hiện, nhóm và chọn nhiều.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — (P-B07 đã gộp); **Mở khóa** phiếu màn Mệnh đề (A8), Soạn Wiki (A15), Wiki × Timeline (A0) khi viết
 
 ## Mục lục đọc
@@ -59,18 +59,18 @@ Không migration, không bảng mới. Danh sách và số đếm do nơi dùng 
 
 - [x] `Picker`: nút, menu, nhóm, lọc, xếp thứ tự
 - [x] Chọn một và chọn nhiều, chân menu, bàn phím, ARIA
-- [ ] Quy tắc chọn mẫu, catalog, ca Playwright, Bàn giao
+- [x] Quy tắc chọn mẫu, catalog, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: chữ nút theo số mục chọn (0, 1, 2, 3, 5) cho cả chọn một và chọn nhiều.
-- [ ] Ca: lọc `chuong` khớp `Chương`, `d` khớp `Đoạn`; tiêu đề nhóm đổi theo số mục còn lại; nhóm rỗng ẩn; không khớp thì hiện câu «Không có tên nào khớp».
-- [ ] Ca: thứ tự trong nhóm là số đếm giảm dần rồi tên tiếng Việt (mục có «Đ» và «Â» đúng chỗ).
-- [ ] Ca: chọn một bấm là đóng; chọn nhiều giữ mở, «Đã chọn n» và «Bỏ chọn» đúng, «Bỏ chọn» đưa về mảng rỗng.
-- [ ] Ca: bàn phím (ô lọc → ↓ → ↑ ↓ qua nhóm, Home, End, Enter, Space, Esc trả tiêu điểm) và gõ IME không chọn nhầm.
-- [ ] Ca: vai trò ARIA đúng (listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được.
-- [ ] **Người kiểm:** chủ dự án xem catalog trên Windows (hình theo bản sao A8); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Ca: chữ nút theo số mục chọn (0, 1, 2, 3, 5) cho cả chọn một và chọn nhiều. (Chọn một đi qua 0–1 mục, chọn nhiều đi qua cả năm mốc.)
+- [x] Ca: lọc `chuong` khớp `Chương`, `d` khớp `Đoạn`; tiêu đề nhóm đổi theo số mục còn lại; nhóm rỗng ẩn; không khớp thì hiện câu «Không có tên nào khớp».
+- [x] Ca: thứ tự trong nhóm là số đếm giảm dần rồi tên tiếng Việt (mục có «Đ» và «Â» đúng chỗ).
+- [x] Ca: chọn một bấm là đóng; chọn nhiều giữ mở, «Đã chọn n» và «Bỏ chọn» đúng, «Bỏ chọn» đưa về mảng rỗng.
+- [x] Ca: bàn phím (ô lọc → ↓ → ↑ ↓ qua nhóm, Home, End, Enter, Space, Esc trả tiêu điểm) và gõ IME không chọn nhầm.
+- [ ] Ca: vai trò ARIA đúng (listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được. (Đã kiểm ARIA, chiều cao và ba chủ đề hiện có. Chờ token của `nga`, `dong_co`.)
+- [ ] **Người kiểm:** chủ dự án xem catalog trên Windows (hình theo bản sao A8); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -78,9 +78,15 @@ Gắn vào màn (A8 Gắn với, Người nói, Người nhận; A0 Wiki × Time
 
 ## Bàn giao
 
-- Đã đọc: 6/6 (ghi phần đọc thêm và lý do)
-- Phiên bản canvas đã dựng theo: (ghi phiên bản trong README thiết kế)
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc: 12/12 mục bước + 6/6 mục phiếu + 1/1 mục TypeScript. Đọc thêm yêu cầu P-B39 (phạm vi và ca), CSS `.dd-*`/`.md-pkr` A8 và README thiết kế §15/12 (hình và phiên bản), `SO_HUU.toml`, `ui.theme` và `[tim]` (phạm vi, chủ đề, bỏ dấu), điểm nối Floating/bàn phím/catalog/token (tích hợp), `duyet-pr` §§1–7, khung Bàn giao, mẫu PR và bảng nợ hình (tự duyệt, bàn giao).
+- Phiên bản canvas đã dựng theo: A8 N12, bản sao `1797323672-45cb`.
+- Đã xong: `Picker` có lọc không dấu, nhóm và đếm, chọn một/nhiều, phím và ARIA. Catalog có bốn ví dụ. `Floating` định vị lại khi riêng Picker đổi chiều cao. Commit mã `e202dfb`. [Bảng khối, ảnh và ca đỏ](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
+- Kiểm: Rust fmt/clippy/test, kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và pnpm check/lint/format đạt. Playwright toàn bộ 232/232, lượt cuối Picker và lớp phủ 39/39, gồm ca ô tick bổ sung. Đo với ba chủ đề hiện có qua năm cấu hình, gồm hệ thống tối và tương phản cao.
+- Còn mở: chủ dự án đối chiếu catalog trên Windows/WebView2, theo nợ hình #268. Hai chủ đề `nga`, `dong_co` chờ token.
+- Tiêu hao: 1 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
+
+### Chỗ lệch bản sao
+
+Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho `.dd-bk`. Hàng chỉ có chấm khi được cấp token. Chữ dùng các cỡ token hiện hành và menu co theo cửa sổ. Ô hẹp cắt tên bằng dấu ba chấm như CSS bản sao.
+
+**Câu hỏi cho chủ dự án:** Khi nào có token cho `nga` và `dong_co` để chạy nốt hai chủ đề? Nếu số đếm không mở đầu bằng một số nguyên, nơi dùng có cần cung cấp thêm trị số để xếp không? Hiện xếp theo số nguyên đầu chuỗi, giá trị thiếu tính là 0. Ca tóm tắt chọn một dùng 0–1 mục, còn 2/3/5 thuộc chọn nhiều.
