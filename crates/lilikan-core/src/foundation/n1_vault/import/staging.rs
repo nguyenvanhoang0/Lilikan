@@ -52,7 +52,7 @@ impl StagedImport {
 }
 
 /// Sao chụp gói v2 vào vùng tạm của lượt nhập và xác thực lại ảnh chụp.
-/// Từ chối gói lỗi theo bước kiểm của P-A18; kho chỉ đọc trả `vault.read_only`.
+/// Từ chối gói lỗi theo bước kiểm của P-A18. Kho chỉ đọc trả `vault.read_only`.
 /// Nếu vùng tạm của cùng lượt đã tồn tại thì trả `conflict.state`.
 pub fn stage_import_package(
     vault: &Vault,

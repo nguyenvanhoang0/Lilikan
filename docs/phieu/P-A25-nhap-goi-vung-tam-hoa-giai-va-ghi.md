@@ -97,8 +97,8 @@ Kiểm gói và xem trước (P-A18); thử lại sau ngắt, hủy, dọn vùng
 
 - **Đã đọc** 12/12 mục bắt đầu + 5/5 mục phiếu + 1/1 mục Rust, thêm 5/5 mục tiếp tục. Đối chiếu các chữ ký và đoạn cần thiết ở `rebuild/{rows,payload,files}.rs`, bộ đọc gói, `jobs.rs`, N2/N3/N4 và bộ nạp Wiki để kiểm quyền ghi, thứ tự dựng và điểm chạy ca đỏ. Tra DDL, mã lỗi và sự kiện nhập theo danh mục.
 - **Đã xong** `stage_import_package(&Vault, &Path, Uuid, &RestoreCodecRegistry) -> Result<StagedImport, AppError>` tạo ảnh chụp gói v2 ở vùng tạm của lượt, xác thực lại và trả dấu SHA-256 kê khai cùng danh sách codec chưa hỗ trợ. Hai ca vùng tạm đạt.
-- **Kiểm** Đã đọc các quyết định trên phiếu, PR #248 và xác nhận trong phiên. Trên mã cũ, 8/8 ca biên dịch và đỏ đúng kết quả nghiệp vụ còn thiếu; phần hồi quy về xem trước và giữ đầu cũ xanh. Ca kề bên chưa chạm được lệnh ghi biên nhận trên mã cũ. Đã xử lý ở gốc phần byte đầu vào bằng cách xác thực ảnh chụp sẽ dùng. `cargo fmt --check`, `check_boundaries.py` và `git diff --check` đạt.
-- **Còn mở** Chưa nối hòa giải, ghi theo mục có biên nhận và báo chỉ mục. Các ca đỏ còn giữ để nối đường ghi khi có điểm gọi chủ bảng. Tiến độ giữ `dang_lam`; phần thử lại, hủy, dọn và mốc giao P-A26.
+- **Kiểm** Đã đọc các quyết định trên phiếu, PR #248 và xác nhận trong phiên. Tám ca đỏ trên mã cũ đúng kết quả nghiệp vụ còn thiếu. Các xác nhận hồi quy về xem trước và giữ đầu cũ đạt. Ca kề bên thiếu đường ghi để chạm trigger biên nhận. Vùng tạm kiểm lại byte sẽ dùng. Fmt, Clippy, DDL, hợp đồng, các `tools/check_*.py` và ba lệnh pnpm đạt. `cargo test` còn đỏ ở các ca chờ đường ghi.
+- **Còn mở** Chưa nối hòa giải, ghi theo mục có biên nhận và báo chỉ mục. Các ca đỏ còn giữ để nối đường ghi khi có điểm gọi chủ bảng. Phiếu giữ `dang_lam`. Phần thử lại, hủy, dọn và mốc giao P-A26.
 - **Tiêu hao** 2 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
