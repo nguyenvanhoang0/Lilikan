@@ -12,6 +12,8 @@ import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
+import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
+import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
 import type { EdDocOpenRes } from "../../types/gen/EdDocOpenRes";
 import type { EdDocSaveReq } from "../../types/gen/EdDocSaveReq";
@@ -63,8 +65,6 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type EdDocCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type EdDocCreateRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibDraftToChapterReq = unknown; // Chờ ts-rs sinh kiểu.

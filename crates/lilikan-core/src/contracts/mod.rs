@@ -5,6 +5,7 @@
 
 /// Hợp đồng đọc Lịch.
 pub mod calendar;
+pub(crate) mod doc_references;
 /// Bên cung cấp mẫu đọc các ca JSON của hợp đồng.
 pub mod fixture;
 /// Hợp đồng đọc Timeline.

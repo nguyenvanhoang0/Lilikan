@@ -5,4 +5,4 @@ import type { DocId } from "./DocId";
 /**
  * Định danh Chương và Doc chính đã tạo, giữ nguyên khi gửi lại.
  */
-export type LibChapterCreateRes = { chapter_id: ChapterId, doc_id: DocId, };
+export type LibChapterCreateRes = { chapter_id: ChapterId, doc_id: DocId, reused: boolean, };

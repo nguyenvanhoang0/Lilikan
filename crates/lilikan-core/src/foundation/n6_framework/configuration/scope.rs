@@ -271,6 +271,18 @@ pub(in crate::foundation) fn read_scope_setting(
     })
 }
 
+/// Kiểm thiết lập riêng lưu ở Truyện, không tính bản chụp mặc định lúc tạo.
+pub(in crate::foundation) fn has_story_overrides(
+    conn: &Connection,
+    story_id: StoryId,
+) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM scope_settings WHERE target_kind = 'story' AND target_id = ?1)",
+        [story_id.to_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
 pub(super) fn scope_configuration(
     conn: &Connection,
     catalog: &Catalog,

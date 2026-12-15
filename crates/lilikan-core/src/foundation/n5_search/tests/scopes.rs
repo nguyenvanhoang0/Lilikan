@@ -7,7 +7,7 @@ use crate::{
     common::id::{ContextId, OpId, StoryId},
     foundation::{
         n1_vault::{jobs::JobPhase, storage::DbFile},
-        n2_library::{LibStoryCreateReq, lib_story_create},
+        n2_library::{LibStoryCreateReq, create_story_fixture},
         n3_editor::{DocKind, DocTarget, EdDocCreateReq, Editor},
         n4_versions::{VerCompareReq, VerCreateReq, ver_compare, ver_create},
     },
@@ -30,7 +30,7 @@ pub(super) struct StoryContext {
 impl StoryContext {
     pub(super) fn new(workspace: &Workspace) -> Self {
         let vault = workspace.vault();
-        let story = lib_story_create(vault, LibStoryCreateReq { op_id: OpId::new() }, NOW)
+        let story = create_story_fixture(vault, LibStoryCreateReq { op_id: OpId::new() }, NOW)
             .unwrap()
             .story_id;
         let context = vault

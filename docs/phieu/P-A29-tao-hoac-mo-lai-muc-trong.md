@@ -102,16 +102,16 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 24 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
-- [ ] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22)
-- [ ] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
-- [ ] `lib_chapter_create` (ca 7–9, 23, 24)
-- [ ] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19–21)
-- [ ] Ghi Bàn giao (chữ ký hàm, điều kiện «trống» đã cài, chỗ lệch so với §6.10 nếu có)
+- [x] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22)
+- [x] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
+- [x] `lib_chapter_create` (ca 7–9, 23, 24)
+- [x] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19–21)
+- [x] Ghi Bàn giao (chữ ký hàm, điều kiện «trống» đã cài, chỗ lệch so với §6.10 nếu có)
 
 ## Nghiệm thu
 
-- [ ] 24 ca có bộ thử, đỏ trước khi sửa
-- [ ] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
+- [x] 24 ca có bộ thử, đỏ trước khi sửa
+- [x] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
 - [ ] Kiểu TS sinh ra đã commit; bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -120,11 +120,10 @@ Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọ
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 3/3 mục phiếu, thêm 1/1 mục Rust và 1/1 mục TypeScript cho kiểu sinh.
-- Đọc thêm các mục nghiệp vụ của P-A29 để lập kế hoạch 19 ca, mục «Bàn giao» và «Phiếu Cơ chế» của `phieu-viec.md` để theo đúng phiên kế hoạch, và mẫu PR để mở bản nháp. Đối chiếu `SO_HUU.toml`, sổ chủ sở hữu SQLite và bốn lệnh trong `lenh_nen_v0.toml` để xác định phạm vi và điểm nối. Xem các đoạn khai báo bảng `structure_ops` và `op_jobs` để đặt câu hỏi về lưu kết quả gửi lại.
-- Đã xong phần kế hoạch. Phiếu được nhận ở commit `c606d34`. [Kế hoạch và 19 ca trên PR #247](https://github.com/nguyenvanhoang0/Lilikan/pull/247#issuecomment-7721275987).
-- Kiểm — Cổng `bat-dau` đạt. `python3 tools/quick_check.py` đạt 2/2 ở vùng tài liệu.
-- Còn mở — Xác nhận kế hoạch. Sau đó mới chạy ca trên mã cũ và triển khai.
-- Tiêu hao — 1 phiên. Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
+- Đã đọc 12/12 mục bắt đầu, 5/5 mục tiếp tục, 3/3 mục phiếu, 1/1 Rust và 1/1 TypeScript. Đọc thêm quyết định ở PR #247 và thay đổi §6.10 ở PR #250. Tra sổ chủ bảng và DDL để chọn đường đọc, `storage/tests/concurrency.rs` và `rebuild/tests/restore.rs` để dựng ca 14 và 19, `retention/storage.rs` để xác nhận mốc tạo có thể còn sau dọn. Đối chiếu chỗ tạo Doc và fixture cũ để giữ ca hồi quy.
+- Đã xong — Mở lại Truyện, Quyển, Chương cuối và Bản thảo tại ngữ cảnh Thư viện/Truyện trong cùng giao dịch ghi. Kiểm `op_id` trước, nhánh mở lại không ghi biên nhận. N1 đọc vòng đời, đối tượng cùng phạm vi và ghi chú Chương. N2 đọc cây, nhãn và vị trí. N3 đọc ghi chú, neo và tiêu đề Doc. N4 kiểm đầu Doc, blob, cha revision, phiên bản và ghim. N6 đọc thiết lập riêng. Hợp đồng đọc tham chiếu theo khóa ngoại và sổ chủ bảng của mô-đun. Khi hòa thời điểm tạo, ưu tiên khóa thứ tự lớn hơn. V0 chưa lưu thể loại.
+- Kiểm — Mã cũ đỏ đúng hành vi ở ca 2, 5, 7, 10, 12, 14–17 và 19–22. Ca 15–16 giữ ID nhưng thiếu `reused`. Ca 19 dựng thật từ bộ tệp P-A17. Các ca còn lại là hồi quy. `cargo fmt`, Clippy, `cargo test`, hai bộ kiểm Python, các `tools/check_*.py` và ba lệnh pnpm đã đạt cục bộ. CI nằm trên PR.
+- Còn mở — Lệnh Thêm Bản thảo trong Quyển. `EdDocCreateReq` hiện có `context_id`, dùng chung giữa các Quyển trong một Truyện.
+- Tiêu hao — 3 lượt (kế hoạch, kiểm cổng, triển khai). Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
 
-**Câu hỏi cho chủ dự án** — Cần chốt cách ghi kết quả `reused` qua lần mở lại kho, nguồn phân biệt thiết lập riêng và điều kiện kiểm lịch sử Doc. [Câu hỏi trong bình luận kế hoạch](https://github.com/nguyenvanhoang0/Lilikan/pull/247#issuecomment-7721275987).
+**Câu hỏi cho chủ dự án** — Chốt thêm `volume_id` tùy chọn vào `EdDocCreateReq` và ghi vị trí qua N2, hoặc tách Thêm Bản thảo trong Quyển sang phiếu riêng.

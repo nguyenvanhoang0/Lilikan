@@ -435,7 +435,7 @@ export function sampleCommands(
           genre: null,
           word_count: null,
         });
-        return { story_id: storyId };
+        return { story_id: storyId, reused: false };
       }),
     libChapterCreate: (req) =>
       attempt(() => findStory(req.story_id)).then((found) =>
@@ -464,7 +464,7 @@ export function sampleCommands(
             revision_id: crypto.randomUUID(),
             content: { type: "doc", content: [{ type: "paragraph" }] },
           };
-          return { chapter_id: chapterId, doc_id: docId };
+          return { chapter_id: chapterId, doc_id: docId, reused: false };
         }),
       ),
     edDocOpen: (req) =>

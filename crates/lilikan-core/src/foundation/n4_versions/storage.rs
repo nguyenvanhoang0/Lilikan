@@ -26,6 +26,19 @@ pub(super) struct Head {
     pub(super) last_content_write_utc_ms: Option<UtcMs>,
 }
 
+/// Kiểm Doc có đầu làm việc trong ngữ cảnh đã chọn, kể cả nếu đã lưu trữ.
+pub(in crate::foundation) fn has_doc_head(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM doc_heads WHERE context_id = ?1 AND doc_id = ?2)",
+        params![context_id.to_bytes(), doc_id.to_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
 pub(super) fn read_head(
     conn: &Connection,
     context_id: ContextId,

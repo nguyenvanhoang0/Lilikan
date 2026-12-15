@@ -2,12 +2,13 @@
 
 use std::sync::OnceLock;
 
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    empty_items::empty_story,
     storage::{creation_recorded, ensure_library_scope, story_context},
     structure::publish_creation,
     volume::{Volume, read_volumes},
@@ -39,6 +40,7 @@ pub struct LibStoryCreateReq {
 #[ts(export)]
 pub struct LibStoryCreateRes {
     pub story_id: StoryId,
+    pub reused: bool,
 }
 
 /// Dữ liệu Truyện hiện trên Kệ và trong trang Truyện. Bìa trống dùng bìa mặc định.
@@ -102,7 +104,7 @@ pub struct LibShelfListRes {
     pub total_stories: i64,
 }
 
-/// Tạo Truyện, cấu trúc ban đầu và bản chụp mặc định Thư viện trong một giao dịch.
+/// Mở lại Truyện còn trống, hoặc tạo Truyện và chụp mặc định Thư viện trong một giao dịch.
 /// Giữ nguyên ID khi gửi lại. Trả `conflict.state` nếu ID lượt đã cấp cho loại khác.
 pub fn lib_story_create(
     vault: &Vault,
@@ -111,35 +113,67 @@ pub fn lib_story_create(
 ) -> Result<LibStoryCreateRes, AppError> {
     let story_id = StoryId(req.op_id.0);
     vault.write(DbFile::Workspace, |tx| {
-        if !creation_recorded(tx, req.op_id, "story", story_id)? {
-            ensure_library_scope(tx, now)?;
-            create_object(tx, story_id.0, "story", Some(story_id.0), now)?;
-            tx.execute(
-                "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms) VALUES (?1, 'story', ?2)",
-                params![story_id.to_bytes(), now],
-            )?;
-            tx.execute(
-                "INSERT INTO stories (story_id, title, created_utc_ms, updated_utc_ms)
-                 VALUES (?1, '', ?2, ?2)",
-                params![story_id.to_bytes(), now],
-            )?;
-            let context_id = ContextId::new();
-            create_object(tx, context_id.0, "context", Some(story_id.0), now)?;
-            tx.execute(
-                "INSERT INTO contexts (context_id, scope_id, context_kind, created_utc_ms)
-                 VALUES (?1, ?2, 'main', ?3)",
-                params![context_id.to_bytes(), story_id.to_bytes(), now],
-            )?;
-            tx.execute(
-                "INSERT INTO chapter_kinds (story_id, kind_id, name, builtin)
-                 VALUES (?1, 'main', '', 1)",
-                [story_id.to_bytes()],
-            )?;
-            publish_creation(tx, req.op_id, story_id, context_id, "story", now)?;
-            receive_story_defaults(tx, story_id, now)?;
+        if creation_recorded(tx, req.op_id, "story", story_id)? {
+            return Ok(LibStoryCreateRes {
+                story_id,
+                reused: false,
+            });
         }
-        Ok(LibStoryCreateRes { story_id })
+        if let Some(story_id) = empty_story(tx)? {
+            return Ok(LibStoryCreateRes {
+                story_id,
+                reused: true,
+            });
+        }
+        create_new_story(tx, req.op_id, now)
     })
+}
+
+fn create_new_story(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<LibStoryCreateRes, AppError> {
+    let story_id = StoryId(op_id.0);
+    ensure_library_scope(tx, now)?;
+    create_object(tx, story_id.0, "story", Some(story_id.0), now)?;
+    tx.execute(
+        "INSERT INTO scopes (scope_id, scope_kind, created_utc_ms) VALUES (?1, 'story', ?2)",
+        params![story_id.to_bytes(), now],
+    )?;
+    tx.execute(
+        "INSERT INTO stories (story_id, title, created_utc_ms, updated_utc_ms)
+             VALUES (?1, '', ?2, ?2)",
+        params![story_id.to_bytes(), now],
+    )?;
+    let context_id = ContextId::new();
+    create_object(tx, context_id.0, "context", Some(story_id.0), now)?;
+    tx.execute(
+        "INSERT INTO contexts (context_id, scope_id, context_kind, created_utc_ms)
+             VALUES (?1, ?2, 'main', ?3)",
+        params![context_id.to_bytes(), story_id.to_bytes(), now],
+    )?;
+    tx.execute(
+        "INSERT INTO chapter_kinds (story_id, kind_id, name, builtin)
+             VALUES (?1, 'main', '', 1)",
+        [story_id.to_bytes()],
+    )?;
+    publish_creation(tx, op_id, story_id, context_id, "story", now)?;
+    receive_story_defaults(tx, story_id, now)?;
+    Ok(LibStoryCreateRes {
+        story_id,
+        reused: false,
+    })
+}
+
+// Dữ liệu của các bộ thử khác có thể cần nhiều mục trắng như kho trước P-A29.
+#[cfg(test)]
+pub(in crate::foundation) fn create_story_fixture(
+    vault: &Vault,
+    req: LibStoryCreateReq,
+    now: UtcMs,
+) -> Result<LibStoryCreateRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| create_new_story(tx, req.op_id, now))
 }
 
 /// Đọc Truyện và số Chương trong nhánh chính cùng một ảnh chụp của kho.

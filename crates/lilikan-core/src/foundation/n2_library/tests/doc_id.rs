@@ -5,7 +5,10 @@ use crate::{
     common::id::OpId,
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{LibChapterCreateReq, LibStoryGetReq, lib_chapter_create, lib_story_get},
+        n2_library::{
+            LibChapterCreateReq, LibStoryGetReq, create_chapter_fixture, lib_chapter_create,
+            lib_story_get,
+        },
         n3_editor::{DocTarget, EdDocOpenReq, Editor},
     },
 };
@@ -21,7 +24,7 @@ fn lists_main_doc_of_each_chapter_and_opens_it() {
         .context_id;
     let created: Vec<_> = (0..2)
         .map(|_| {
-            lib_chapter_create(
+            create_chapter_fixture(
                 vault,
                 LibChapterCreateReq {
                     op_id: OpId::new(),

@@ -7,6 +7,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    empty_items::empty_volume,
     storage::{creation_recorded, require_volume, sort_key_between, story_context},
     structure::{Change, publish_creation, publish_move, record_changes},
 };
@@ -45,6 +46,7 @@ pub struct LibVolumeCreateReq {
 #[ts(export)]
 pub struct LibVolumeCreateRes {
     pub volume_id: VolumeId,
+    pub reused: bool,
 }
 
 /// Cách xử lý Chương khi bỏ một Quyển có nội dung.
@@ -76,7 +78,7 @@ pub struct LibVolumeDeleteRes {
     pub archived: bool,
 }
 
-/// Tạo Quyển trống ở cuối danh sách Quyển, giữ nguyên mọi vị trí Chương.
+/// Mở lại Quyển còn trống, hoặc tạo cuối danh sách, giữ nguyên vị trí Chương.
 /// Trả `notfound.*` nếu Truyện không mở được hoặc `conflict.state` khi trùng lượt.
 pub fn lib_volume_create(
     vault: &Vault,
@@ -85,37 +87,50 @@ pub fn lib_volume_create(
 ) -> Result<LibVolumeCreateRes, AppError> {
     let volume_id = VolumeId(req.op_id.0);
     vault.write(DbFile::Workspace, |tx| {
-        if !creation_recorded(tx, req.op_id, "volume", req.story_id)? {
-            let context_id = story_context(tx, req.story_id, None)?;
-            let previous_key: Option<String> = tx.query_row(
-                "SELECT MAX(sort_key) FROM volumes WHERE story_id = ?1",
-                [req.story_id.to_bytes()],
-                |row| row.get(0),
-            )?;
-            let sort_key = sort_key_between(previous_key.as_deref(), None)?;
-            create_object(tx, volume_id.0, "volume", Some(req.story_id.0), now)?;
-            tx.execute(
-                "INSERT INTO volumes (volume_id, story_id, title, sort_key, created_utc_ms)
-                 VALUES (?1, ?2, '', ?3, ?4)",
-                params![volume_id.to_bytes(), req.story_id.to_bytes(), sort_key, now],
-            )?;
-            record_changes(
-                tx,
-                req.op_id,
-                context_id,
-                "volume_add",
-                &[Change {
-                    object_id: volume_id.0,
-                    kind: "volume",
-                    before: None,
-                    after: Some(json!({ "sort_key": sort_key })),
-                    neighbors: None,
-                }],
-                now,
-            )?;
-            publish_creation(tx, req.op_id, req.story_id, context_id, "volume", now)?;
+        if creation_recorded(tx, req.op_id, "volume", req.story_id)? {
+            return Ok(LibVolumeCreateRes {
+                volume_id,
+                reused: false,
+            });
         }
-        Ok(LibVolumeCreateRes { volume_id })
+        let context_id = story_context(tx, req.story_id, None)?;
+        if let Some(volume_id) = empty_volume(tx, req.story_id)? {
+            return Ok(LibVolumeCreateRes {
+                volume_id,
+                reused: true,
+            });
+        }
+        let previous_key: Option<String> = tx.query_row(
+            "SELECT MAX(sort_key) FROM volumes WHERE story_id = ?1",
+            [req.story_id.to_bytes()],
+            |row| row.get(0),
+        )?;
+        let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+        create_object(tx, volume_id.0, "volume", Some(req.story_id.0), now)?;
+        tx.execute(
+            "INSERT INTO volumes (volume_id, story_id, title, sort_key, created_utc_ms)
+                 VALUES (?1, ?2, '', ?3, ?4)",
+            params![volume_id.to_bytes(), req.story_id.to_bytes(), sort_key, now],
+        )?;
+        record_changes(
+            tx,
+            req.op_id,
+            context_id,
+            "volume_add",
+            &[Change {
+                object_id: volume_id.0,
+                kind: "volume",
+                before: None,
+                after: Some(json!({ "sort_key": sort_key })),
+                neighbors: None,
+            }],
+            now,
+        )?;
+        publish_creation(tx, req.op_id, req.story_id, context_id, "volume", now)?;
+        Ok(LibVolumeCreateRes {
+            volume_id,
+            reused: false,
+        })
     })
 }
 

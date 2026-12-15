@@ -19,7 +19,7 @@ use crate::{
             rebuild::tests::{add_draft, workspace_request},
             storage::{DbFile, Vault},
         },
-        n2_library::{LibStoryCreateReq, lib_story_create},
+        n2_library::{LibStoryCreateReq, create_story_fixture},
     },
 };
 
@@ -131,7 +131,7 @@ fn restores_two_stories_and_their_shared_draft() {
                         Ok(())
                     })
                     .unwrap();
-                lib_story_create(&source, LibStoryCreateReq { op_id: OpId::new() }, now)
+                create_story_fixture(&source, LibStoryCreateReq { op_id: OpId::new() }, now)
                     .unwrap()
                     .story_id
                     .0

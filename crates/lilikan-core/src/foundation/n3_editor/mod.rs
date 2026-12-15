@@ -11,8 +11,10 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
+mod empty_drafts;
 pub(super) mod rebuild_rows;
 mod resume;
+pub(super) use empty_drafts::is_empty_doc;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, RecentDoc, ResumePoint,
     ResumeScope, ResumeSource,
@@ -51,8 +53,9 @@ pub struct DocTarget {
 }
 
 /// Vai trò của Doc theo DDL N3.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum DocKind {
     Prose,
     Outline,
@@ -91,20 +94,23 @@ impl SaveKind {
 }
 
 /// Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
-#[derive(Debug, Serialize, Deserialize)]
+/// Nơi gọi chọn thẻ ngôn ngữ BCP 47 trong `language_tag`.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct EdDocCreateReq {
     pub op_id: OpId,
     pub context_id: ContextId,
     pub title: String,
     pub doc_kind: DocKind,
-    /// Thẻ ngôn ngữ BCP 47 do nơi gọi chọn.
     pub language_tag: String,
 }
 
-/// ID của Doc đã tạo bền.
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// ID của Doc và dấu mở lại Bản thảo trống.
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct EdDocCreateRes {
     pub doc_id: DocId,
+    pub reused: bool,
 }
 
 /// Yêu cầu đọc bản làm việc ở một khung.
@@ -182,11 +188,30 @@ impl Editor {
         }
     }
 
-    /// Tạo Doc, bản trắng v1 và các đầu trong một lần commit.
+    /// Mở lại Bản thảo còn trống hoặc tạo Doc cùng bản trắng v1 trong một giao dịch.
     /// Trả `notfound.*` nếu ngữ cảnh không dùng được, hoặc `conflict.state` nếu dùng lại mã thao tác cho yêu cầu khác.
     pub fn ed_doc_create(&self, req: EdDocCreateReq) -> Result<EdDocCreateRes, AppError> {
-        self.vault
-            .write(DbFile::Workspace, |tx| create_doc(tx, req))
+        self.vault.write(DbFile::Workspace, |tx| {
+            let doc_id = DocId(req.op_id.0);
+            let scope_id = read_context_scope(tx, req.context_id)?;
+            if creation_recorded(tx, &req, doc_id)? {
+                return Ok(EdDocCreateRes {
+                    doc_id,
+                    reused: false,
+                });
+            }
+            if req.title.is_empty()
+                && req.doc_kind != DocKind::Body
+                && let Some(doc_id) =
+                    empty_drafts::empty_draft(tx, req.context_id, req.doc_kind, None)?
+            {
+                return Ok(EdDocCreateRes {
+                    doc_id,
+                    reused: true,
+                });
+            }
+            create_new_doc(tx, req, scope_id, doc_id)
+        })
     }
 
     /// Đọc mốc và blob tại cùng một snapshot theo đầu làm việc hoặc đích Viết tiếp.
@@ -473,28 +498,40 @@ pub fn create_doc(tx: &Transaction<'_>, req: EdDocCreateReq) -> Result<EdDocCrea
     // Dùng ID thao tác làm ID Doc để nhận ra lần gửi lại ngay cả khi đã mở lại kho.
     let doc_id = DocId(req.op_id.0);
     let scope_id = read_context_scope(tx, req.context_id)?;
-    let existing: Option<bool> = tx
+    if creation_recorded(tx, &req, doc_id)? {
+        return Ok(EdDocCreateRes {
+            doc_id,
+            reused: false,
+        });
+    }
+    create_new_doc(tx, req, scope_id, doc_id)
+}
+
+fn creation_recorded(
+    conn: &Connection,
+    req: &EdDocCreateReq,
+    doc_id: DocId,
+) -> Result<bool, AppError> {
+    let existing: Option<bool> = conn
         .query_row(
-            "SELECT d.title = ?2 AND d.doc_kind = ?3 AND d.language_tag = ?4
-                    AND EXISTS (SELECT 1 FROM doc_heads
-                                WHERE doc_id = d.doc_id AND context_id = ?5)
-             FROM docs AS d WHERE d.doc_id = ?1",
-            params![
-                doc_id.to_bytes(),
-                req.title,
-                req.doc_kind.as_str(),
-                req.language_tag,
-                req.context_id.to_bytes()
-            ],
+            "SELECT doc_kind = ?2 FROM docs WHERE doc_id = ?1",
+            params![doc_id.to_bytes(), req.doc_kind.as_str()],
             |row| row.get(0),
         )
         .optional()?;
     match existing {
-        Some(true) => return Ok(EdDocCreateRes { doc_id }),
-        Some(false) => return Err(op_conflict()),
-        None => {}
+        Some(true) if n4_versions::has_doc_head(conn, req.context_id, doc_id)? => Ok(true),
+        Some(_) => Err(op_conflict()),
+        None => Ok(false),
     }
+}
 
+fn create_new_doc(
+    tx: &Transaction<'_>,
+    req: EdDocCreateReq,
+    scope_id: Uuid,
+    doc_id: DocId,
+) -> Result<EdDocCreateRes, AppError> {
     let now = utc_now()?;
     create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
     tx.execute(
@@ -525,7 +562,10 @@ pub fn create_doc(tx: &Transaction<'_>, req: EdDocCreateReq) -> Result<EdDocCrea
         },
         now,
     )?;
-    Ok(EdDocCreateRes { doc_id })
+    Ok(EdDocCreateRes {
+        doc_id,
+        reused: false,
+    })
 }
 
 fn read_context_scope(conn: &Connection, context_id: ContextId) -> Result<Uuid, AppError> {

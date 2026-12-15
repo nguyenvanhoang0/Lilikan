@@ -26,11 +26,16 @@ fn blank_paragraph() -> Value {
     json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"paragraph-1"}}]})
 }
 
-fn doc_count(editor: &Editor) -> i64 {
+fn doc_creations(editor: &Editor) -> (i64, i64) {
     editor
         .vault
         .read(DbFile::Workspace, |db| {
-            Ok(db.query_row("SELECT COUNT(*) FROM docs", [], |row| row.get(0))?)
+            Ok(db.query_row(
+                "SELECT (SELECT COUNT(*) FROM docs),
+                        (SELECT COUNT(*) FROM core_events WHERE event_kind = 'doc.created')",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?)
         })
         .unwrap()
 }
@@ -42,10 +47,10 @@ fn reuses_untouched_draft_without_a_revision_or_new_doc() {
     let doc_id = editor.ed_doc_create(unnamed(context_id)).unwrap().doc_id;
     let target = DocTarget { context_id, doc_id };
     let before = doc_state(&editor, target);
-    let count = doc_count(&editor);
+    let before_creations = doc_creations(&editor);
     let result = editor.ed_doc_create(unnamed(context_id)).unwrap();
 
-    assert_eq!(doc_count(&editor), count);
+    assert_eq!(doc_creations(&editor), before_creations);
     assert_eq!(doc_state(&editor, target), before);
     assert_eq!(result.doc_id, doc_id);
     assert_eq!(serde_json::to_value(result).unwrap()["reused"], true);
@@ -101,7 +106,14 @@ fn reuses_draft_after_whitespace_only_writes() {
 // Nghiệm thu P-A29: ca 13 hồi quy, xanh trên mã cũ với từng ghi chú, neo, ghim, phiên bản và Lưu trữ.
 #[test]
 fn rejects_each_nonempty_draft_reference() {
-    for change in ["note", "anchor", "pin", "version", "archived"] {
+    for change in [
+        "note",
+        "anchor",
+        "pin",
+        "version",
+        "archived",
+        "module_reference",
+    ] {
         let (_directory, editor, context_id) = setup();
         let doc_id = editor.ed_doc_create(unnamed(context_id)).unwrap().doc_id;
         let target = DocTarget { context_id, doc_id };
@@ -130,6 +142,12 @@ fn rejects_each_nonempty_draft_reference() {
                 "archived" => {
                     use crate::foundation::n1_vault::archive::{ArchiveOperation, archive};
                     archive(tx, &ArchiveOperation { op_id: OpId::new(), root_object_id: doc_id.0, reason: None, now: 11 }, &[])?;
+                }
+                "module_reference" => {
+                    let scope: [u8; 16] = tx.query_row("SELECT scope_id FROM contexts WHERE context_id = ?1", [context_id.to_bytes()], |row| row.get(0))?;
+                    create_object(tx, extra, "idea", Some(Uuid::from_bytes(scope)), 11)?;
+                    tx.execute("INSERT INTO ideas (idea_id, title, body_doc_id, created_utc_ms, updated_utc_ms)
+                                VALUES (?1, 'Ý tưởng', ?2, 11, 11)", params![extra.as_bytes(), doc_id.to_bytes()])?;
                 }
                 _ => unreachable!(),
             }
@@ -197,6 +215,6 @@ fn replays_draft_creation_after_its_title_and_language_changed() {
         .unwrap();
     let second = editor.ed_doc_create(request()).unwrap();
     assert_eq!(second, first);
-    assert_eq!(doc_count(&editor), 1);
+    assert_eq!(doc_creations(&editor), (1, 1));
     assert_eq!(serde_json::to_value(second).unwrap()["reused"], false);
 }

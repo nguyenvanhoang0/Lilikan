@@ -4,4 +4,4 @@ import type { VolumeId } from "./VolumeId";
 /**
  * Định danh Quyển đã tạo, giữ nguyên khi gửi lại.
  */
-export type LibVolumeCreateRes = { volume_id: VolumeId, };
+export type LibVolumeCreateRes = { volume_id: VolumeId, reused: boolean, };
