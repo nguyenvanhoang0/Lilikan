@@ -9,7 +9,7 @@ use crate::{
     foundation::n1_vault::core_events::{NewCoreEvent, append_core_event},
 };
 
-use super::StagedImport;
+use super::{super::reconcile::AcceptedHeads, StagedImport};
 
 pub(super) const UNRESOLVED: &str = "conflict.state";
 pub(super) const IDENTITY_CONFLICT: &str =
@@ -54,6 +54,35 @@ pub(super) fn complete(
         ],
     )?;
     Ok(report)
+}
+
+/// Ánh xạ đầu nguồn từ lượt đã hoàn tất trong chính Workspace đang ghi.
+pub(super) fn accepted_heads(
+    tx: &Transaction<'_>,
+    staged: &StagedImport,
+) -> Result<AcceptedHeads, AppError> {
+    let mut query = tx.prepare_cached(
+        "SELECT item.item_key, item.target_id
+         FROM import_receipts AS receipt
+         JOIN op_jobs AS job ON job.job_id = receipt.job_id
+         JOIN op_item_results AS item ON item.job_id = job.job_id
+         WHERE receipt.source_kind = 'package' AND receipt.source_name = ?1 AND receipt.source_hash = ?2
+           AND job.job_kind = 'vault_import' AND job.phase = 'done'
+           AND item.target_kind = 'doc_head' AND item.result = 'take_incoming'
+           AND item.target_id IS NOT NULL"
+    )?;
+    let mut rows = query.query(params![
+        staged.manifest().package_id.to_string(),
+        hex(&staged.manifest_sha256())
+    ])?;
+    let mut heads = AcceptedHeads::new();
+    while let Some(row) = rows.next()? {
+        heads
+            .entry(row.get::<_, String>(0)?)
+            .or_default()
+            .insert(Uuid::from_bytes(row.get(1)?));
+    }
+    Ok(heads)
 }
 
 fn unresolved_items(tx: &Transaction<'_>, job: Uuid) -> Result<Vec<Value>, AppError> {

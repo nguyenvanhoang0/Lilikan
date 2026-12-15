@@ -34,6 +34,12 @@ Bước 2–3 của nhập: dựng vùng tạm từ gói đã qua bước xem tr
 3. **Biên nhận cùng giao dịch (sửa 15/12, TL).** Biên nhận từng mục là một dòng `op_item_results` ghi trong cùng giao dịch ghi dữ liệu của mục đó, kể cả mục `keep_local` (kết quả bỏ qua). `import_receipts` là biên nhận của cả lượt: một dòng, ghi trong giao dịch của lô cuối (lô trả `JobBatch::Done`); lượt dừng giữa chừng chưa có dòng này. Ví dụ: nhập 5 mục → 5 dòng `op_item_results`, mỗi dòng cùng giao dịch với dữ liệu của nó, và 1 dòng `import_receipts`. Lô cuối tổng hợp `unresolved_items` từ `op_item_results` của đúng job. Mỗi mục có `item_key` nguồn và `outcome` xung đột, kể cả chi tiết định danh nếu có. `keep_local` giữ kết quả riêng. Lượt `Done` lưu và trả cùng tóm tắt qua `import_receipts.result` và `JobStatus.receipt`. Thử lại theo biên nhận là việc của [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md). (Một nửa bất biến gốc 5.)
 4. **Không ghi vượt quyền chủ ghi.** Dữ liệu mô-đun vào qua codec và ca dùng của chủ bảng (một chủ ghi); mô-đun đang tắt vẫn tiếp nhận dữ liệu. Ví dụ: gói có hồ sơ Wiki khi Wiki tắt → hồ sơ vào kho, ẩn khỏi giao diện. (Bất biến gốc 7.)
 
+### Hòa giải theo quyết định TL vòng 2
+
+Hòa giải revision theo đúng Doc, ngữ cảnh và đầu đích hiện tại. Kiểm trùng ID khác payload trước. Với phiên bản khác ID, trong giao dịch lô Workspace đọc `import_receipts` của job `done` theo ID gói và SHA-256 kê khai, rồi nối `op_item_results` của đúng khóa đầu nguồn có kết quả `take_incoming`. ID đích phải đúng đầu đang viết và nội dung, bản chính cùng chế độ chọn phải còn khớp sau đối chiếu phiên bản. VD R1 ở V1 đã nhận thành R2 ở V2: đóng rồi mở kho, đầu còn R2 thì đầu và phiên bản làm việc tương ứng được báo `reuse`, lịch sử chỉ có ở nguồn giữ nguyên quyết định bỏ qua. Đầu đã chuyển sang R3 thì xét quyết định lượt mới. Chỉ có cùng chữ không đủ chứng minh ánh xạ phiên bản hay mốc phiên.
+
+Revision đích và kết quả theo khóa nguồn đã ghi cùng giao dịch lô. `import_receipts` ghi ở lô cuối như trước. Chỉ biên nhận lượt hoàn tất được dùng làm căn cứ. Vị trí Chương dùng `chapter_placement.chapter_id` của bản ghi nguồn. DDL 0005 dành `doc_placements` cho Doc đặt trực tiếp và bảo vệ quan hệ loại trừ với `chapter_docs` trong cùng ngữ cảnh. `keep_local` giữ vị trí và ghi kết quả bỏ qua, còn thiếu quyết định hoặc `take_incoming` cho metadata vẫn báo xung đột. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/248#issuecomment-7729437685)
+
 ## Bảng ca
 
 | # | Ca gốc | Thao tác | Biên / sự kiện | Kết quả bắt buộc |
@@ -43,9 +49,12 @@ Bước 2–3 của nhập: dựng vùng tạm từ gói đã qua bước xem tr
 | 2a | 3 | Cùng Doc và ngữ cảnh, hai lượt lưu độc lập sinh revision khác ID nhưng cùng khóa nội dung | không ngắt | Biên nhận `reuse`, giữ đầu và số revision cục bộ |
 | 2b | 3 | Nhập lại đúng gói và quyết định `take_incoming` đã áp dụng | không ngắt | Mọi mục `reuse`, giữ đầu và số revision sau lượt đầu |
 | 2c | 3 | Cùng nội dung làm việc, gói có mốc phiên mới gắn với ID revision nguồn chưa có ở đích | không ngắt | Dùng lại đầu, nêu mốc chưa xử lý trong biên nhận và giữ lịch sử cục bộ |
+| 2d | 3 | Nhận R1 ở phiên bản nguồn V1 thành R2 ở phiên bản đích V2, rồi nhập lại đúng gói | đóng, mở lại kho sau lượt hoàn tất | Đầu và revision đã nhận ghi `reuse`; giữ R2, giữ số revision và phạm vi metadata, không đổi tham chiếu mốc nguồn |
+| 2e | 3 | Sau 2d, đầu đích đã chuyển sang R3 có nội dung khác hoặc dùng gói khác có cùng chữ | nhập lượt mới | Kiểm đầu hiện tại và dấu gói, áp quyết định lượt mới, giữ xung đột nếu thiếu căn cứ dùng lại |
 | 3 | 4 | Cùng ID khác nội dung, `keep_local` | không ngắt | Giữ bản đang có và ghi `keep_local` |
 | 3a | 4 | Cùng ID khác nội dung, chưa có quyết định | lô cuối | Giữ đầu cũ, job `Done` trả mục xung đột với khóa nguồn. Đọc lại job và biên nhận lượt cho cùng kết quả. Lượt `keep_local` có kết quả riêng, không lẫn vào danh sách này |
 | 3b | 4 | Cùng ID Chương, khác tên, cùng nội dung Doc | `take_incoming` rồi `keep_local` | Giữ tên cũ, lượt đầu báo xung đột, lượt sau ghi `keep_local` |
+| 3c | 4 | Nguồn dời Chương vào Quyển, đích vẫn ở cấp Truyện | nhập với `keep_local`, thiếu quyết định hoặc `take_incoming` | Giữ vị trí đích trong cả ba lượt; `keep_local` có biên nhận riêng, hai lựa chọn còn lại báo xung đột metadata |
 | 4 | 5 | Như 3, `take_incoming` | không ngắt | Revision mới trên chuỗi hiện có |
 | 5 | 6 | Như 3, `copy` | không ngắt | ID mới, đích nội bộ ánh xạ đúng |
 | 6 | 12 | Gói có codec lạ cho một mô-đun | không ngắt | Nhập phần hiểu được theo lựa chọn; mỗi bản ghi của codec lạ vào `pkg_foreign_records` nguyên payload; báo phạm vi nhập |
@@ -103,12 +112,12 @@ Kiểm gói và xem trước (P-A18); thử lại sau ngắt, hủy, dọn vùng
 
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Tra thêm đặc tả 02/12 §5 và chữ ký đọc đầu Doc, ghi revision và đọc trạng thái job để đối chiếu quyết định kho, hòa giải và biên nhận. Đã đọc quyết định của chủ dự án trên phiếu và PR, gồm [duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/248#pullrequestreview-6346566303) và [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/248#issuecomment-7727960453).
-- **Đã xong** So khóa nội dung làm việc cùng Doc, ngữ cảnh và dữ liệu nghiệp vụ. Dùng lại đầu tương đương, giữ kiểm định danh theo payload revision. Lô cuối đọc kết quả đúng job từ `op_item_results`. Cùng tóm tắt `unresolved_items[{item_key, outcome}]` vào `import_receipts.result` và `JobStatus.receipt`, phân biệt `keep_local`. Gói Toàn Thư viện phải có cùng mã kho trước khi tạo job. Metadata khác giữ xung đột khi chọn nhận.
-- **Kiểm** `cargo test --locked -p lilikan-core --test import_package reconciliation::` đỏ 5 ca trước sửa. Ca mốc phiên đỏ ở khóa ngoại khi revision nguồn được dùng lại qua ID đích, rồi xanh cùng bộ thử. Giữ đối chứng metadata, xung đột định danh và bản sao đủ Chương, Doc, đầu cùng liên kết. Tự kiểm L3 theo bất biến và ca kề bên. Bộ kiểm đầy đủ và CI trên PR.
-- **Còn mở** `stage_import_package(&Vault, &Path, Uuid, &RestoreCodecRegistry) -> Result<StagedImport, AppError>` và `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest) -> Result<ImportResult, AppError>` là điểm nối cho P-A26 và P-B24. P-A26 nối thử lại, hủy, dọn, lỗi hệ tệp và mốc. Biên nhận lượt giữ SHA-256 kê khai ở `source_hash`.
-- **Tiêu hao** 4 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đối chiếu báo cáo vòng 2 và mọi quyết định chủ dự án. Tra DDL Workspace 0001 và biên giao dịch `run_job` để xác định biên nhận đã chốt. Tra DDL 0002, 0005 và `lib_chapter_move` để xác định hàng giữ vị trí. Tra `ver_create`, `ver_set_main` và đọc đầu N4 cho các ca phiên bản.
+- **Đã xong** Ánh xạ đầu đã nhận được lấy trong giao dịch lô qua `import_receipts` của job `done`, cùng ID gói, hash kê khai và khóa mục nguồn có `take_incoming`. Giữ kiểm xung đột định danh trước. Kiểm lại đầu, nội dung và bản chính ở đích trước khi dùng lại. Ca dời Chương dùng `chapter_placement.chapter_id` để ghi quyết định giữ cục bộ. Biên nhận và quy tắc metadata đã chốt ở vòng 1 tiếp tục áp dụng. [Quyết định TL vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/248#issuecomment-7729437685)
+- **Kiểm** `cargo test --locked -p lilikan-core --test import_package` với các bộ lọc `c02_reuses_accepted_head_across_versions_after_reopening` và `c03_keep_local_resolves_a_moved_chapter_placement` tái hiện cả hai lỗi Chặn trên mã trước sửa. Ca kề bên kiểm gói khác, đầu hoặc cách chọn bản chính đã đổi và quyết định vị trí sai ID. Tự kiểm L3 theo Bảng ca. Rust đạt 805 ca. Fmt, Clippy, DDL, hợp đồng, các script và ba lệnh pnpm đều đạt. CI theo PR.
+- **Còn mở** P-A26 nối thử lại sau ngắt, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace. P-B24 đọc `JobStatus.receipt.unresolved_items`. Hai điểm gọi Core là `stage_import_package(&Vault, &Path, Uuid, &RestoreCodecRegistry)` và `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest)`.
+- **Tiêu hao** 5 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-Hai quyết định TL đã cập nhật trong Miền hỗ trợ.
+Biên nhận hiện có đủ để xác thực ánh xạ của lượt đã hoàn tất.

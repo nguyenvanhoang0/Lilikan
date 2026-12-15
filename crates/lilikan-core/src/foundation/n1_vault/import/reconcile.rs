@@ -20,6 +20,8 @@ use crate::{
     foundation::n4_versions::{ContentBlob, find_revision, read_working_revision, write_revision},
 };
 
+pub(super) type AcceptedHeads = BTreeMap<String, BTreeSet<Uuid>>;
+
 pub(super) struct Reconciliation<'a> {
     decisions: &'a BTreeMap<Uuid, ImportDecision>,
     copies: BTreeMap<Uuid, Uuid>,
@@ -37,6 +39,8 @@ pub(super) struct Reconciliation<'a> {
 struct ReusedHead {
     source_revision: Uuid,
     local_revision: Uuid,
+    local_version: Uuid,
+    across_versions: bool,
 }
 
 impl<'a> Reconciliation<'a> {
@@ -45,6 +49,7 @@ impl<'a> Reconciliation<'a> {
         source: &RestorePackage,
         decisions: &'a BTreeMap<Uuid, ImportDecision>,
         probe: &mut CompareRows,
+        accepted: &AcceptedHeads,
     ) -> Result<Self, AppError> {
         let records = &source.package.records;
         let chapters = records
@@ -95,25 +100,32 @@ impl<'a> Reconciliation<'a> {
         for record in records.iter().filter(|record| record["kind"] == "doc_head") {
             let doc = require_uuid(record, "doc_id")?;
             let context = require_uuid(record, "context_id")?;
-            let target = plan.remap(record);
-            if probe.compare(db, &target)?.state != Match::Different {
+            if plan.blocked_docs.contains(&doc) {
                 continue;
             }
+            let target = plan.remap(record);
+            let comparison = probe.compare(db, &target)?;
+            if comparison.state != Match::Different {
+                continue;
+            }
+            let key = if target == *record {
+                comparison.key
+            } else {
+                probe.compare(db, record)?.key
+            };
             let revision = require_uuid(record, "working_revision_id")?;
             let incoming = revisions
                 .get(&revision)
                 .ok_or_else(|| missing_revision(revision))?;
-            if let Some(local_revision) = equivalent_working_revision(db, probe, target, incoming)?
-            {
-                plan.reused_heads.insert(
-                    (doc, context),
-                    ReusedHead {
-                        source_revision: revision,
-                        local_revision,
-                    },
-                );
-            } else {
+            let reused =
+                equivalent_working_revision(db, probe, target, incoming, accepted.get(&key))?;
+            // Khi nhận vào phiên bản đích, chỉ đầu đã nhận được dùng lại.
+            // Những hàng lịch sử của phiên bản nguồn vẫn cần quyết định của lượt nhập.
+            if reused.as_ref().is_none_or(|head| head.across_versions) {
                 plan.changed_heads.entry(doc).or_default().insert(context);
+            }
+            if let Some(reused) = reused {
+                plan.reused_heads.insert((doc, context), reused);
             }
         }
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
@@ -229,6 +241,14 @@ impl<'a> Reconciliation<'a> {
         })
     }
 
+    pub(super) fn record_decision(&self, original: &Value) -> Option<ImportDecision> {
+        match original["kind"].as_str() {
+            Some("doc") => self.doc_decision(uuid(original, "id")?),
+            Some("chapter_placement") => self.decision(uuid(original, "chapter_id")?),
+            _ => self.decision(uuid(original, "id")?),
+        }
+    }
+
     pub(super) fn identity_conflict(&self, record: &Value) -> bool {
         (record["kind"] == "doc_revision"
             && uuid(record, "id").is_some_and(|id| self.identity_conflicts.contains(&id)))
@@ -255,13 +275,14 @@ impl<'a> Reconciliation<'a> {
             Some("doc_head")
                 if uuid(original, "working_revision_id") == Some(reused.source_revision) =>
             {
-                uuid(target, "doc_id")
+                Some(reused.local_revision)
             }
             Some("doc_version_tip")
                 if uuid(original, "revision_id") == Some(reused.source_revision) =>
             {
-                // Tip chỉ dùng lại khi đúng ngữ cảnh và phiên bản đang trỏ revision tương đương.
+                // Chỉ dùng lại tip nếu nó vẫn trỏ tới đúng đầu đã đối chiếu.
                 let mut tip = target.clone();
+                tip["version_id"] = Value::String(reused.local_version.to_string());
                 tip["revision_id"] = Value::String(reused.local_revision.to_string());
                 if probe.compare(db, &tip)?.state == Match::Same {
                     uuid(target, "doc_id")
@@ -321,21 +342,40 @@ fn equivalent_working_revision(
     probe: &mut CompareRows,
     mut head: Value,
     incoming: &Value,
-) -> Result<Option<Uuid>, AppError> {
+    accepted: Option<&BTreeSet<Uuid>>,
+) -> Result<Option<ReusedHead>, AppError> {
     let context = ContextId(require_uuid(&head, "context_id")?);
     let doc = DocId(require_uuid(&head, "doc_id")?);
     let local = read_working_revision(db, context, doc)?;
-    if local.content_key != text(incoming, "content_key")?
-        || local.version_id != require_uuid(incoming, "version_id")?
-    {
+    if local.content_key != text(incoming, "content_key")? {
         return Ok(None);
+    }
+    let incoming_version = require_uuid(incoming, "version_id")?;
+    let across_versions = local.version_id != incoming_version;
+    if across_versions {
+        if local.save_kind != "import"
+            || !accepted.is_some_and(|heads| heads.contains(&local.revision_id))
+        {
+            return Ok(None);
+        }
+        if uuid(&head, "main_version_id") == Some(incoming_version) {
+            head["main_version_id"] = Value::String(local.version_id.to_string());
+        }
     }
     // ID và giờ ghi của đầu sinh riêng ở mỗi kho. Bản chính và chế độ chọn vẫn phải khớp.
     head["working_revision_id"] = Value::String(local.revision_id.to_string());
     if let Some(fields) = head.as_object_mut() {
         fields.remove("last_content_write_utc_ms");
     }
-    Ok((probe.compare(db, &head)?.state == Match::Same).then_some(local.revision_id))
+    if probe.compare(db, &head)?.state != Match::Same {
+        return Ok(None);
+    }
+    Ok(Some(ReusedHead {
+        source_revision: require_uuid(incoming, "id")?,
+        local_revision: local.revision_id,
+        local_version: local.version_id,
+        across_versions,
+    }))
 }
 
 fn missing_revision(revision: Uuid) -> AppError {

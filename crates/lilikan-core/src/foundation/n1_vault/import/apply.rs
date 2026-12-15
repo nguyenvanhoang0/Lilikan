@@ -25,7 +25,9 @@ use crate::{
 mod assets;
 mod receipts;
 
-use receipts::{IDENTITY_CONFLICT, UNRESOLVED, complete, receipt_item, signal_index};
+use receipts::{
+    IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, complete, receipt_item, signal_index,
+};
 
 /// Quyết định áp dụng cho một ID nguồn có xung đột.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -206,7 +208,8 @@ impl<'b> ImportRun<'_, 'b> {
         now: UtcMs,
     ) -> Result<u32, AppError> {
         let source = &self.staged.source;
-        let plan = Reconciliation::inspect(tx, source, decisions, &mut self.probe)?;
+        let accepted = accepted_heads(tx, self.staged)?;
+        let plan = Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted)?;
         let mut ordered = source.package.records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
         let mut rows = RestoreRows::loading(tx);
@@ -331,14 +334,7 @@ impl<'b> ImportRun<'_, 'b> {
             records::load(tx, rows, &record)?;
             changed = true;
             if copied { "copy" } else { "take_incoming" }
-        } else if uuid(original, "id").and_then(|id| {
-            if kind == "doc" {
-                plan.doc_decision(id)
-            } else {
-                plan.decision(id)
-            }
-        }) == Some(ImportDecision::KeepLocal)
-        {
+        } else if plan.record_decision(original) == Some(ImportDecision::KeepLocal) {
             "keep_local"
         } else {
             UNRESOLVED

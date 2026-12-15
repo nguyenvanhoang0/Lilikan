@@ -238,6 +238,10 @@ impl ChapterPackage {
     }
 
     fn edit_with_kind(&self, fixture: &Fixture, save_kind: SaveKind) -> Uuid {
+        self.edit_text(fixture, save_kind, "Bản giữ lại")
+    }
+
+    fn edit_text(&self, fixture: &Fixture, save_kind: SaveKind, text: &str) -> Uuid {
         let editor = Editor::new(fixture.vault.clone());
         let pane = "import-test";
         let head = editor
@@ -252,7 +256,7 @@ impl ChapterPackage {
             op_id: OpId::new(), target: self.doc, pane_id: pane.into(),
             edit_token: editor.acquire_edit_rights(self.doc, pane).unwrap(),
             expected_rev: head.revision_id, save_kind,
-            content: json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Bản giữ lại"}]}]}),
+            content: json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":text}]}]}),
         }).unwrap().revision_id
     }
 }
