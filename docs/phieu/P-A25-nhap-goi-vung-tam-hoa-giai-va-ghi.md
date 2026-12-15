@@ -55,6 +55,10 @@ Bước 2–3 của nhập: dựng vùng tạm từ gói đã qua bước xem tr
 
 Không đổi: lệnh `vault_import` đã có; mã `import_decision`, `import_source`, lỗi `io.unreadable`, `conflict.state` đã có.
 
+## Điểm nối
+
+- `P-A18` (PR #233, chưa gộp; TL kiểm lại tên và tệp khi gộp, trước khi phiếu này chuyển `san_sang`) → `vault_import_preview(&Vault, &Path, &CodecRegistry) -> Result<ImportPreview, AppError>` ở `n1_vault/import/mod.rs`. **Nghĩa của `ImportMatch.can_reuse` (15/12, TL):** với revision, `true` khi toàn bộ payload trùng; `false` kèm `conflict.state` (`detail.kind = "identity"`) khi khác. Với đối tượng không phải revision, P-A18 không so dữ liệu (so để dùng lại là bước 3 của 17 §7.4, thuộc phiếu này), nên `can_reuse = false` và `conflict = None` nghĩa là «chưa so», không phải «khác»; phiếu này tự so ở vùng tạm và không sửa tệp của P-A18. Ví dụ: nhập lại gói của chính kho, Chương `c1` không đổi → xem trước trả `can_reuse: false`, `conflict: None`; P-A25 so ở vùng tạm thấy trùng → `reuse`, không bản ghi mới (ca 2).
+
 ## Dữ liệu
 
 Không migration. Ghi `import_receipts`, `op_jobs`, `op_item_results` qua `jobs.rs`.
