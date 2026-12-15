@@ -77,7 +77,7 @@ Không migration. Ghi `op_jobs`, `op_item_results` qua `jobs.rs`; ghi `import_re
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 8 ca, chỗ nghi ngờ
 - [ ] Vùng tạm và ghi theo mục có biên nhận (ca 1, 2, 7)
 - [ ] Hòa giải trùng và quyết định (ca 3–5, 8)
 - [ ] Codec lạ (ca 6)
@@ -95,4 +95,13 @@ Kiểm gói và xem trước (P-A18); thử lại sau ngắt, hủy, dọn vùng
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu, thêm 1/1 mục Rust. Đọc các mục của chính phiếu để lập kế hoạch; đoạn Bàn giao và Phiếu Cơ chế trong `phieu-viec.md` cùng mẫu PR để nộp đúng quy trình. Tra quy định phạm vi trong `SO_HUU.toml`, hướng dẫn sửa tài liệu trong `docs/AGENTS.md`, các dòng liên quan trong danh mục, tham số, hợp đồng và DDL để đối chiếu mã, giới hạn và biên nhận. Tra chữ ký và tên ca thử ở phần nhập, gói, dựng kho, việc nền và Wiki để chọn điểm nối và đối chứng.
+- **Đã xong** Nhận phiếu ở commit `c609778`. Kế hoạch bốn bất biến và tám ca trong bình luận PR nháp.
+- **Kiểm** Cổng `bat-dau` đạt, diff sạch lỗi khoảng trắng. Đã đối chiếu quyết định trong phiếu và mục lục. Ca đỏ, sửa bất biến, đối chiếu mã với hành vi đã chốt và bộ kiểm đầy đủ chờ phiên triển khai.
+- **Còn mở** P-A25 chờ «Xác nhận kế hoạch». P-A26 xử lý thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace.
+- **Tiêu hao** 1 phiên. Môi trường không cung cấp số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Khi lượt mới `reuse` toàn bộ, dự kiến giữ nguyên số hàng nghiệp vụ và ghi biên nhận riêng cho lượt đó. Xin xác nhận cách hiểu ca 2.
+- Khi chọn nhập phần hiểu được, dự kiến giữ nguyên gói nguồn và báo phạm vi đã nhập. Ca 6 có cần lưu thêm bản ghi codec lạ trong `pkg_foreign_records` không?
