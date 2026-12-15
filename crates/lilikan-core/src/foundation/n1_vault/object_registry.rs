@@ -58,7 +58,11 @@ impl Vault {
     }
 }
 
-pub(super) fn read_object(conn: &Connection, object_id: Uuid) -> Result<Option<Object>, AppError> {
+/// Đọc một đăng ký đối tượng trong giao dịch của bên gọi, trả `None` nếu chưa đăng ký.
+pub(in crate::foundation) fn read_object(
+    conn: &Connection,
+    object_id: Uuid,
+) -> Result<Option<Object>, AppError> {
     Ok(conn
         .query_row(
             "SELECT object_id, kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
@@ -80,6 +84,33 @@ pub(super) fn read_object(conn: &Connection, object_id: Uuid) -> Result<Option<O
             },
         )
         .optional()?)
+}
+
+/// Kiểm phạm vi Truyện có đối tượng nào ngoài Truyện và ngữ cảnh gốc hay không.
+/// Cả đối tượng đã lưu trữ hoặc xóa đều cho biết phạm vi từng có nội dung.
+pub(in crate::foundation) fn has_other_story_objects(
+    conn: &Connection,
+    story_id: Uuid,
+    root_context_id: Uuid,
+) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM objects WHERE owner_scope_id = ?1
+                         AND object_id NOT IN (?1, ?2))",
+        params![story_id.as_bytes(), root_context_id.as_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
+/// Kiểm tác giả đã thêm ghi chú tại Chương trong giao dịch của bên gọi.
+pub(in crate::foundation) fn has_chapter_notes(
+    conn: &Connection,
+    chapter_id: Uuid,
+) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM chapter_notes WHERE chapter_id = ?1)",
+        [chapter_id.as_bytes()],
+        |row| row.get(0),
+    )?)
 }
 
 pub(super) fn uuid_at(row: &Row<'_>, index: usize) -> rusqlite::Result<Uuid> {

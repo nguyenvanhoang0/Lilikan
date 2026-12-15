@@ -39,7 +39,7 @@ impl Drop for TestVault {
 }
 
 fn story(vault: &Vault) -> StoryId {
-    lib_story_create(vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+    create_story_fixture(vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id
 }
@@ -58,7 +58,7 @@ fn volume(vault: &Vault, story_id: StoryId) -> VolumeId {
 }
 
 fn chapter(vault: &Vault, story_id: StoryId, volume_id: Option<VolumeId>) -> ChapterId {
-    lib_chapter_create(
+    create_chapter_fixture(
         vault,
         LibChapterCreateReq {
             op_id: OpId::new(),
@@ -405,6 +405,7 @@ fn fractional_keys_leave_room_on_both_sides() {
 
 mod creation;
 mod doc_id;
+mod empty_items;
 mod volume;
 
 fn seed_shelf(vault: &Vault) -> Vec<(StoryId, String)> {

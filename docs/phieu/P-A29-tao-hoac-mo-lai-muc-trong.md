@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (quy tắc mới), [09 · N2](../hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md) (Thêm Quyển), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `lib_story_create`, `lib_volume_create`, `lib_chapter_create`, `ed_doc_create`; kiểu `Res` thêm `reused`), `docs/phieu/README.md`
 - **Bản sửa của** Không có (cơ chế mới theo yêu cầu chủ dự án 15/12: giữ mục trống khi thoát, bấm Thêm thì mở lại mục trống, tránh tạo nhiều mục rỗng).
 
-- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-A03](P-A03-cau-truc-thu-vien.md), [P-A04](P-A04-vong-ghi-ban-van.md), [P-A12](P-A12-chuong-co-doc-trong.md) (đã gộp); **Mở khóa** phiếu giao diện báo «Đã mở lại … còn trống» (TL mở sau khi phiếu này gộp)
 
 > Hiện `lib_story_create`, `lib_volume_create`, `lib_chapter_create` và `ed_doc_create` luôn tạo dòng mới với tên `''`. Bấm Thêm nhiều lần sinh nhiều mục rỗng. Phiếu này làm cho bốn lệnh kiểm trong cùng giao dịch ghi: đã có mục trống cùng loại ở đúng chỗ chứa thì trả mục đó (`reused = true`), chưa có thì tạo như cũ. Không đổi DDL. Không tự xóa gì khi thoát: mục trống được giữ đến khi tác giả xóa.
@@ -101,17 +101,17 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 24 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
-- [ ] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22)
-- [ ] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
-- [ ] `lib_chapter_create` (ca 7–9, 23, 24)
-- [ ] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19–21)
-- [ ] Ghi Bàn giao (chữ ký hàm, điều kiện «trống» đã cài, chỗ lệch so với §6.10 nếu có)
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ và hồi quy ứng 25 ca, chỗ nghi ngờ (nhất là điều kiện «trống» của Truyện và Bản thảo)
+- [x] Hàm kiểm trống dùng chung và ca dùng đọc Doc trống của N3; nhận lần gửi lại Bản thảo chỉ so loại và ngữ cảnh (ca 10–13, 22, 25)
+- [x] `lib_volume_create`, `lib_story_create` (ca 1–6, 17, 18, 20)
+- [x] `lib_chapter_create` (ca 7–9, 23, 24)
+- [x] Đồng thời, gửi lại, mở lại kho (ca 14–16, 19–21)
+- [x] Ghi Bàn giao (chữ ký hàm, điều kiện «trống» đã cài, chỗ lệch so với §6.10 nếu có)
 
 ## Nghiệm thu
 
-- [ ] 24 ca có bộ thử, đỏ trước khi sửa
-- [ ] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
+- [x] 25 ca có bộ thử, chạy trên mã cũ trước khi sửa
+- [x] Gọi bốn lệnh hai lần liền: số dòng và số sự kiện không đổi ở lần hai
 - [ ] Kiểu TS sinh ra đã commit; bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -120,4 +120,12 @@ Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọ
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 6/6 mục bước + 3/3 mục phiếu. Đọc báo cáo vòng 1 và quyết định TL trên #247. Xem P-A30 và phần đổi quy trình ở #265 để xác định phạm vi. Tra đường đọc ngắt mềm, hàng ghi N1, bộ lệnh mẫu và fixture các ca 14, 18, 24. Đọc hai fixture nhập gói lỗi sau rebase để xác định vì sao thiếu ID thứ hai.
+- Đã xong — Lịch sử chỉ chứa đoạn trắng, kể cả `hardBreak`, vẫn đủ điều kiện mở lại. Một revision có chữ hoặc mất cha vẫn loại Doc. Bản giả trả ID Truyện, Chương và Doc hiện có khi mở lại, giữ nguyên trạng thái lưu và giữ kết quả gửi lại lượt tạo. Mẫu cũ thiếu bằng chứng lịch sử thì tạo Chương mới. Ca 18 giữ ba mục trống ở hai Truyện theo ID. Ca 14 đợi cả hai lượt vào hàng ghi, ca 24 kiểm vòng đời ở đúng chỗ chứa và trong cả mạch. Ca 17 kiểm thời điểm tạo, khóa thứ tự, rồi ID, đều giảm dần.
+- Kiểm — Hai ca Rust ngắt mềm, fixture ca 18 và ca Chromium B2 đỏ trước khi sửa. Ca 18 vẫn là hồi quy. Hai fixture P-A25 nay đặt tên mục đầu để lượt Thêm tạo ID thứ hai, giữ nguyên kiểm tra nhập gói. SQLite, hợp đồng, `tools/check_*.py`, pnpm, Node và 62 ca Chromium đạt. Ca đo dấu gõ khi đổi Doc của Tauri trượt hai lượt Rust song song, đạt khi chạy riêng và trong lượt chạy một luồng. CI hiện trên PR.
+- Còn mở — Bản cập nhật §6.10 thuộc tài liệu TL, Thêm Bản thảo trong Quyển thuộc P-A30.
+- Tiêu hao — 5 lượt tính cả phiên sửa vòng 1. Số đo hạn mức 5 giờ và đỉnh ngữ cảnh chưa có.
+
+**Quyết định TL** — `contracts::doc_references` được đọc tham chiếu theo khóa ngoại và sổ chủ bảng trong giao dịch của bên gọi, kể cả mô-đun tắt. Các phép đọc nghiệp vụ đi qua chủ bảng. Giữ hạng Cơ chế. [Quyết định vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/247#issuecomment-7736216262)
+
+**Câu hỏi cho chủ dự án** — Không có trong P-A29.

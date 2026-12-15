@@ -1,4 +1,5 @@
 use super::*;
+use crate::foundation::n2_library::create_chapter_fixture;
 
 const TCVN3_FIRST: &[u8] = b"Ti\xd5ng";
 const TCVN3_SECOND: &[u8] = b"Vi\xd6t";
@@ -15,7 +16,7 @@ fn package_with_chapter_titles(
         .unwrap()
         .story_id;
     for now in [2, 3] {
-        lib_chapter_create(
+        create_chapter_fixture(
             vault,
             LibChapterCreateReq {
                 op_id: OpId::new(),

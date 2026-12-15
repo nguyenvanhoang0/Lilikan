@@ -2,12 +2,13 @@
 
 use std::collections::HashMap;
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ts_rs::TS;
 
 use super::{
+    empty_items::empty_last_chapter,
     storage::{
         creation_recorded, has_library_scope, require_active, require_volume, sort_key_between,
         story_context,
@@ -61,6 +62,7 @@ pub struct LibChapterCreateReq {
 pub struct LibChapterCreateRes {
     pub chapter_id: ChapterId,
     pub doc_id: DocId,
+    pub reused: bool,
 }
 
 /// Phạm vi đọc Chương. Số Chương luôn được tính trên cả Truyện.
@@ -110,7 +112,7 @@ pub struct LibChapterMoveRes {
     pub chapter_id: ChapterId,
 }
 
-/// Thêm Chương chính cùng Doc trắng sau Chương cuối trong nhánh trong một giao dịch.
+/// Mở lại Chương cuối còn trống, hoặc thêm Chương cùng Doc trắng sau nó trong một giao dịch.
 /// Trả `notfound.*` hoặc `input.invalid` nếu đích không hợp lệ, và `conflict.state`
 /// nếu mã lượt đã dùng cho việc khác hoặc Chương cũ chưa có Doc chính.
 pub fn lib_chapter_create(
@@ -122,60 +124,108 @@ pub fn lib_chapter_create(
     vault.write(DbFile::Workspace, |tx| {
         let recorded = creation_recorded(tx, req.op_id, "chapter", req.story_id)?;
         let context_id = story_context(tx, req.story_id, req.context_id)?;
-        let doc_id = if recorded {
+        if recorded {
             // Liên kết bền giữ đúng ID Doc khi gửi lại sau khi mở lại kho.
-            tx.query_row(
-                "SELECT doc_id FROM chapter_docs
+            let doc_id = tx
+                .query_row(
+                    "SELECT doc_id FROM chapter_docs
                  WHERE context_id = ?1 AND chapter_id = ?2 AND role_code = 'main'",
-                params![context_id.to_bytes(), chapter_id.to_bytes()],
-                |row| row.get(0).map(DocId::from_bytes),
-            )
-            .optional()?
-            .ok_or_else(|| AppError::new("conflict.state").with_detail("Chapter has no main doc"))?
-        } else {
-            if let Some(volume_id) = req.volume_id {
-                require_volume(tx, req.story_id, volume_id)?;
-            }
-            let language_tag = chapter_doc_language(vault, tx, req.story_id, req.volume_id)?;
-            let previous_key = previous_key(tx, context_id, None, None)?;
-            let sort_key = sort_key_between(previous_key.as_deref(), None)?;
-            create_object(tx, chapter_id.0, "chapter", Some(req.story_id.0), now)?;
-            tx.execute(
-                "INSERT INTO chapters (chapter_id, story_id, title, created_utc_ms)
-                 VALUES (?1, ?2, '', ?3)",
-                params![chapter_id.to_bytes(), req.story_id.to_bytes(), now],
-            )?;
-            tx.execute(
-                "INSERT INTO chapter_placements (context_id, chapter_id, story_id, volume_id, sort_key)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    context_id.to_bytes(),
-                    chapter_id.to_bytes(),
-                    req.story_id.to_bytes(),
-                    req.volume_id.map(|id| id.to_bytes()),
-                    sort_key
-                ],
-            )?;
-            publish_creation(tx, req.op_id, req.story_id, context_id, "chapter", now)?;
-            let doc = create_doc(
-                tx,
-                EdDocCreateReq {
-                    // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
-                    op_id: OpId::new(),
-                    context_id,
-                    title: String::new(),
-                    doc_kind: DocKind::Prose,
-                    language_tag,
-                },
-            )?;
-            tx.execute(
-                "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
-                 VALUES (?1, ?2, ?3, 'main')",
-                params![context_id.to_bytes(), chapter_id.to_bytes(), doc.doc_id.to_bytes()],
-            )?;
-            doc.doc_id
-        };
-        Ok(LibChapterCreateRes { chapter_id, doc_id })
+                    params![context_id.to_bytes(), chapter_id.to_bytes()],
+                    |row| row.get(0).map(DocId::from_bytes),
+                )
+                .optional()?
+                .ok_or_else(|| {
+                    AppError::new("conflict.state").with_detail("Chapter has no main doc")
+                })?;
+            return Ok(LibChapterCreateRes {
+                chapter_id,
+                doc_id,
+                reused: false,
+            });
+        }
+        if let Some(volume_id) = req.volume_id {
+            require_volume(tx, req.story_id, volume_id)?;
+        }
+        if let Some((chapter_id, doc_id)) = empty_last_chapter(tx, context_id, req.volume_id)? {
+            return Ok(LibChapterCreateRes {
+                chapter_id,
+                doc_id,
+                reused: true,
+            });
+        }
+        create_new_chapter(vault, tx, req, context_id, now)
+    })
+}
+
+fn create_new_chapter(
+    vault: &Vault,
+    tx: &Transaction<'_>,
+    req: LibChapterCreateReq,
+    context_id: ContextId,
+    now: UtcMs,
+) -> Result<LibChapterCreateRes, AppError> {
+    let chapter_id = ChapterId(req.op_id.0);
+    let language_tag = chapter_doc_language(vault, tx, req.story_id, req.volume_id)?;
+    let previous_key = previous_key(tx, context_id, None, None)?;
+    let sort_key = sort_key_between(previous_key.as_deref(), None)?;
+    create_object(tx, chapter_id.0, "chapter", Some(req.story_id.0), now)?;
+    tx.execute(
+        "INSERT INTO chapters (chapter_id, story_id, title, created_utc_ms)
+             VALUES (?1, ?2, '', ?3)",
+        params![chapter_id.to_bytes(), req.story_id.to_bytes(), now],
+    )?;
+    tx.execute(
+        "INSERT INTO chapter_placements (context_id, chapter_id, story_id, volume_id, sort_key)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            context_id.to_bytes(),
+            chapter_id.to_bytes(),
+            req.story_id.to_bytes(),
+            req.volume_id.map(|id| id.to_bytes()),
+            sort_key
+        ],
+    )?;
+    publish_creation(tx, req.op_id, req.story_id, context_id, "chapter", now)?;
+    let doc = create_doc(
+        tx,
+        EdDocCreateReq {
+            // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
+            op_id: OpId::new(),
+            context_id,
+            title: String::new(),
+            doc_kind: DocKind::Prose,
+            language_tag,
+        },
+    )?;
+    tx.execute(
+        "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
+             VALUES (?1, ?2, ?3, 'main')",
+        params![
+            context_id.to_bytes(),
+            chapter_id.to_bytes(),
+            doc.doc_id.to_bytes()
+        ],
+    )?;
+    Ok(LibChapterCreateRes {
+        chapter_id,
+        doc_id: doc.doc_id,
+        reused: false,
+    })
+}
+
+// Dữ liệu của các bộ thử khác có thể cần nhiều Chương trắng trong cùng chỗ chứa.
+#[cfg(test)]
+pub(in crate::foundation) fn create_chapter_fixture(
+    vault: &Vault,
+    req: LibChapterCreateReq,
+    now: UtcMs,
+) -> Result<LibChapterCreateRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let context = story_context(tx, req.story_id, req.context_id)?;
+        if let Some(volume) = req.volume_id {
+            require_volume(tx, req.story_id, volume)?;
+        }
+        create_new_chapter(vault, tx, req, context, now)
     })
 }
 

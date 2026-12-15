@@ -159,7 +159,18 @@ fn c07_loads_wiki_while_disabled() {
 fn c08_shared_wiki_decisions_are_per_item() {
     let fixture = Fixture::new();
     let story = fixture.story();
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE stories SET title = 'Truyện đầu' WHERE story_id = ?1",
+                [story.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
     let another = fixture.story();
+    assert_ne!(story, another);
     let scope = fixture.read(|db| {
         db.query_row(
             "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",

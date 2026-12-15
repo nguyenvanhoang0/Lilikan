@@ -11,9 +11,10 @@ use std::{
 use lilikan_core::{
     common::{
         error::AppError,
-        id::{DocId, OpId, StoryId},
+        id::{ChapterId, DocId, OpId, StoryId},
     },
     foundation::{
+        n1_vault::storage::DbFile,
         n3_editor::Editor,
         n6_framework::{
             configuration::{
@@ -57,11 +58,31 @@ impl Harness {
         let context_id =
             self.call("lib_story_get", json!({ "story_id": id }))["context_id"].clone();
         let docs = (0..chapters)
-            .map(|_| {
+            .map(|index| {
                 let chapter = self.call(
                     "lib_chapter_create",
                     json!({ "op_id": op(), "story_id": id, "context_id": null, "volume_id": null }),
                 );
+                if index + 1 < chapters {
+                    // Ca nhật ký cần các Doc khác nhau. Đặt tên Chương trước khi bấm Thêm tiếp.
+                    let chapter_id: ChapterId =
+                        serde_json::from_value(chapter["chapter_id"].clone()).unwrap();
+                    self.state()
+                        .session()
+                        .unwrap()
+                        .vault
+                        .write(DbFile::Workspace, |tx| {
+                            tx.execute(
+                                "UPDATE chapters SET title = ?2 WHERE chapter_id = ?1",
+                                rusqlite::params![
+                                    chapter_id.to_bytes(),
+                                    format!("Chương {}", index + 1)
+                                ],
+                            )?;
+                            Ok(())
+                        })
+                        .unwrap();
+                }
                 json!({ "context_id": context_id, "doc_id": chapter["doc_id"] })
             })
             .collect();

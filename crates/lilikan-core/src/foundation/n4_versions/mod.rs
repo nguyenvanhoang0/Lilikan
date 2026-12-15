@@ -3,6 +3,7 @@
 mod compare;
 mod content;
 mod create;
+mod empty_history;
 mod list;
 mod main_version;
 pub(super) mod rebuild_rows;
@@ -12,6 +13,7 @@ mod storage;
 
 pub use compare::*;
 pub use create::*;
+pub(super) use empty_history::has_empty_history;
 pub use list::*;
 pub use main_version::*;
 pub use restore::*;
@@ -34,6 +36,7 @@ use crate::common::{
 
 pub(super) use content::{ContentBlob, read_content};
 pub(super) use main_version::read_main_tip;
+pub(super) use storage::has_doc_head;
 
 /// Mốc bất biến kèm đích đọc hoặc ghi trong ngữ cảnh hiện tại.
 pub(super) struct Revision {

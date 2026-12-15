@@ -182,7 +182,16 @@ fn doc_creation_failure_rolls_back_chapter_and_doc() {
 fn story_creation_keeps_received_defaults_across_replay() {
     let mut test = TestVault::new();
     let vault = test.vault();
-    story(vault);
+    let previous = story(vault);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE stories SET title = 'Truyện trước' WHERE story_id = ?1",
+                [previous.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
     let library = vault
         .read(DbFile::Workspace, |conn| {
             Ok(conn.query_row(

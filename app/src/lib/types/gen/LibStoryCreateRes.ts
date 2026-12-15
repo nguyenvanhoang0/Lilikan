@@ -4,4 +4,4 @@ import type { StoryId } from "./StoryId";
 /**
  * Định danh Truyện đã tạo, giữ nguyên khi gửi lại.
  */
-export type LibStoryCreateRes = { story_id: StoryId, };
+export type LibStoryCreateRes = { story_id: StoryId, reused: boolean, };

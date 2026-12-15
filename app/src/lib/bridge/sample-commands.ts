@@ -12,6 +12,8 @@ import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
+import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
+import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import type { Story } from "../types/gen/Story";
@@ -45,6 +47,8 @@ interface SampleDoc {
   version_id: string;
   revision_id: string;
   content: JsonValue;
+  // Bản mẫu cũ chưa biết lịch sử nên chỉ mở lại khi cờ này xác nhận còn trống.
+  blank_history?: boolean;
 }
 
 interface SampleState {
@@ -107,6 +111,35 @@ function sortKey(position: number): string {
   return String(position).padStart(8, "0");
 }
 
+function isDocumentNode(
+  value: JsonValue | undefined,
+): value is Record<string, JsonValue> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function blankDocument(doc: JsonValue): boolean {
+  return (
+    isDocumentNode(doc) &&
+    doc.type === "doc" &&
+    Array.isArray(doc.content) &&
+    doc.content.every(
+      (paragraph) =>
+        isDocumentNode(paragraph) &&
+        paragraph.type === "paragraph" &&
+        (paragraph.content === undefined ||
+          (Array.isArray(paragraph.content) &&
+            paragraph.content.every(
+              (node) =>
+                isDocumentNode(node) &&
+                (node.type === "hardBreak" ||
+                  (node.type === "text" &&
+                    typeof node.text === "string" &&
+                    /^\p{White_Space}*$/u.test(node.text))),
+            ))),
+    )
+  );
+}
+
 // Dữ liệu khởi đầu từ bộ mẫu P-D01, chỉ giữ trường mà lõi trả (B05-Q6); chưa có thì để trống.
 function seedState(empty: boolean): SampleState {
   const workspace = SAMPLE_WORKSPACE;
@@ -153,6 +186,7 @@ function seedState(empty: boolean): SampleState {
         version_id: doc.resume_point?.version_id ?? doc.rev,
         revision_id: doc.rev,
         content: doc.content,
+        blank_history: blankDocument(doc.content),
       };
     }
   }
@@ -274,11 +308,17 @@ export function sampleCommands(
     storage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  // Mutation chạy một lần theo `op_id`; gửi lại trả đúng kết quả lần đầu.
-  function once<T>(opId: string, run: () => T): Promise<T> {
+  // Lượt đã ghi trả đúng kết quả cũ. Lượt mở lại chạy lại phép kiểm vì không ghi gì.
+  function once<T>(
+    opId: string,
+    run: () => T,
+    reopen?: () => T | undefined,
+  ): Promise<T> {
     if (Object.hasOwn(state.ops, opId)) {
       return Promise.resolve(structuredClone(state.ops[opId] as T));
     }
+    const existing = reopen?.();
+    if (existing !== undefined) return Promise.resolve(existing);
     const result = run();
     state.ops[opId] = result;
     persist();
@@ -418,55 +458,120 @@ export function sampleCommands(
         };
       }),
     libStoryCreate: (req) =>
-      once(req.op_id, () => {
-        const storyId = req.op_id as unknown as StoryId;
-        const now = Date.now();
-        state.stories.unshift({
-          story: {
-            story_id: storyId,
-            title: "",
-            description: null,
-            cover_asset_id: null,
-            created_utc_ms: now,
-            updated_utc_ms: now,
-          },
-          context_id: crypto.randomUUID() as ContextId,
-          volumes: [],
-          genre: null,
-          word_count: null,
-        });
-        return { story_id: storyId };
-      }),
-    libChapterCreate: (req) =>
-      attempt(() => findStory(req.story_id)).then((found) =>
-        once(req.op_id, () => {
-          const position =
-            state.chapters.filter(
-              (chapter) => chapter.story_id === req.story_id,
-            ).length + 1;
-          const chapterId = req.op_id as unknown as ChapterId;
-          const docId = crypto.randomUUID() as DocId;
-          const contextId = req.context_id ?? found.context_id;
-          state.chapters.push({
-            chapter_id: chapterId,
-            story_id: req.story_id,
-            volume_id: req.volume_id,
-            title: "",
-            kind_id: KIND.chapter,
-            position_no: position,
-            chapter_no: position,
-            sort_key: sortKey(position),
-            doc_id: docId,
+      once<LibStoryCreateRes>(
+        req.op_id,
+        () => {
+          const storyId = req.op_id as unknown as StoryId;
+          const now = Date.now();
+          state.stories.unshift({
+            story: {
+              story_id: storyId,
+              title: "",
+              description: null,
+              cover_asset_id: null,
+              created_utc_ms: now,
+              updated_utc_ms: now,
+            },
+            context_id: crypto.randomUUID() as ContextId,
+            volumes: [],
+            genre: null,
+            word_count: null,
           });
-          state.docs[docId] = {
-            context_id: contextId,
-            version_id: crypto.randomUUID(),
-            revision_id: crypto.randomUUID(),
-            content: { type: "doc", content: [{ type: "paragraph" }] },
-          };
-          return { chapter_id: chapterId, doc_id: docId };
-        }),
+          return { story_id: storyId, reused: false };
+        },
+        () => {
+          let newest: Story | undefined;
+          for (const { story, volumes, genre, context_id } of state.stories) {
+            if (
+              story.title !== "" ||
+              story.description !== null ||
+              story.cover_asset_id !== null ||
+              genre !== null ||
+              volumes.length > 0 ||
+              state.chapters.some(
+                (entry) => entry.story_id === story.story_id,
+              ) ||
+              Object.values(state.docs).some(
+                (doc) => doc.context_id === context_id,
+              )
+            )
+              continue;
+            // Truyện mẫu có cùng khóa thứ tự mặc định. Dùng ID làm khóa cuối khi hòa giờ.
+            if (
+              newest === undefined ||
+              story.created_utc_ms > newest.created_utc_ms ||
+              (story.created_utc_ms === newest.created_utc_ms &&
+                story.story_id > newest.story_id)
+            )
+              newest = story;
+          }
+          if (newest) return { story_id: newest.story_id, reused: true };
+        },
       ),
+    libChapterCreate: (req) =>
+      attempt(() => findStory(req.story_id)).then((found) => {
+        const contextId = req.context_id ?? found.context_id;
+        return once<LibChapterCreateRes>(
+          req.op_id,
+          () => {
+            const position =
+              state.chapters.filter(
+                (chapter) => chapter.story_id === req.story_id,
+              ).length + 1;
+            const chapterId = req.op_id as unknown as ChapterId;
+            const docId = crypto.randomUUID() as DocId;
+            state.chapters.push({
+              chapter_id: chapterId,
+              story_id: req.story_id,
+              volume_id: req.volume_id,
+              title: "",
+              kind_id: KIND.chapter,
+              position_no: position,
+              chapter_no: position,
+              sort_key: sortKey(position),
+              doc_id: docId,
+            });
+            state.docs[docId] = {
+              context_id: contextId,
+              version_id: crypto.randomUUID(),
+              revision_id: crypto.randomUUID(),
+              content: { type: "doc", content: [{ type: "paragraph" }] },
+              blank_history: true,
+            };
+            return { chapter_id: chapterId, doc_id: docId, reused: false };
+          },
+          () => {
+            let last: SampleChapter | undefined;
+            for (const item of state.chapters) {
+              if (item.story_id !== req.story_id) continue;
+              const doc =
+                item.doc_id === null ? undefined : state.docs[item.doc_id];
+              if ((doc?.context_id ?? found.context_id) !== contextId) continue;
+              if (
+                last === undefined ||
+                item.sort_key > last.sort_key ||
+                (item.sort_key === last.sort_key &&
+                  item.chapter_id > last.chapter_id)
+              )
+                last = item;
+            }
+            if (
+              last &&
+              last.volume_id === req.volume_id &&
+              last.title === "" &&
+              last.kind_id === KIND.chapter &&
+              last.doc_id !== null &&
+              state.docs[last.doc_id]?.blank_history === true
+            ) {
+              return {
+                chapter_id: last.chapter_id,
+                doc_id: last.doc_id,
+                reused: true,
+              };
+            }
+          },
+        );
+      }),
     edDocOpen: (req) =>
       attempt(() => {
         const target = { context_id: req.context_id, doc_id: req.doc_id };
@@ -493,6 +598,8 @@ export function sampleCommands(
           ? rejectWith(appError("conflict.stale"))
           : once(req.op_id, () => {
               const doc = findDoc(req);
+              doc.blank_history =
+                doc.blank_history === true && blankDocument(req.content);
               doc.content = req.content;
               doc.revision_id = crypto.randomUUID();
               return { revision_id: doc.revision_id };

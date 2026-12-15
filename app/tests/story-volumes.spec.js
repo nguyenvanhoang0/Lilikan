@@ -48,6 +48,166 @@ async function storyWithVolumes(page, titles, storyTitle = "Sông dài") {
   return ids;
 }
 
+test("P-A29 B2 reopens the sample Story and Chapter without writing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async (key) => {
+    const { sampleCommands } =
+      await import("/src/lib/bridge/sample-commands.ts");
+    const values = new Map();
+    const storage = {
+      getItem: (name) => values.get(name) ?? null,
+      setItem: (name, value) => values.set(name, value),
+    };
+    const commands = sampleCommands(storage, {
+      empty: true,
+      failLibraryWith: null,
+    });
+    const storyOp = crypto.randomUUID();
+    const reopenStoryOp = crypto.randomUUID();
+    const firstStory = await commands.libStoryCreate({ op_id: storyOp });
+    const storySnapshot = storage.getItem(key);
+    const reopenedStory = await commands.libStoryCreate({
+      op_id: reopenStoryOp,
+    });
+    const storyUnchanged = storage.getItem(key) === storySnapshot;
+    const { story_id } = firstStory;
+    const { context_id } = await commands.libStoryGet({ story_id });
+    const chapterOp = crypto.randomUUID();
+    const reopenChapterOp = crypto.randomUUID();
+    const addChapter = (op_id, volume_id = null) =>
+      commands.libChapterCreate({ op_id, story_id, volume_id, context_id });
+    const firstChapter = await addChapter(chapterOp);
+    const chapterSnapshot = storage.getItem(key);
+    const reopenedChapter = await addChapter(reopenChapterOp);
+    const chapterUnchanged = storage.getItem(key) === chapterSnapshot;
+
+    const target = {
+      context_id,
+      doc_id: firstChapter.doc_id,
+      pane_id: "main-pane",
+    };
+    const opened = await commands.edDocOpen({
+      ...target,
+      is_main_pane: true,
+      workspace_key: null,
+    });
+    const save = (expected_rev, content) =>
+      commands.edDocSave({
+        ...target,
+        expected_rev,
+        content,
+        op_id: crypto.randomUUID(),
+        save_kind: "auto",
+      });
+    const softBreakContent = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "hardBreak" }] }],
+    };
+    const softBreak = await save(opened.revision_id, softBreakContent);
+    const reopenedAfterBreak = await addChapter(reopenChapterOp);
+    const written = await save(softBreak.revision_id, {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }],
+    });
+    await save(written.revision_id, softBreakContent);
+    const nextChapter = await addChapter(reopenChapterOp);
+    const replayedChapter = await addChapter(chapterOp);
+    const nextStory = await commands.libStoryCreate({ op_id: reopenStoryOp });
+    const replayedStory = await commands.libStoryCreate({ op_id: storyOp });
+    const state = JSON.parse(storage.getItem(key));
+    return {
+      storyOp,
+      firstStory,
+      reopenedStory,
+      storyUnchanged,
+      nextStory,
+      replayedStory,
+      reopenStoryOp,
+      chapterOp,
+      firstChapter,
+      reopenedChapter,
+      reopenedAfterBreak,
+      chapterUnchanged,
+      nextChapter,
+      replayedChapter,
+      reopenChapterOp,
+      counts: [
+        state.stories.length,
+        state.chapters.length,
+        Object.keys(state.docs).length,
+      ],
+    };
+  }, SAMPLE_KEY);
+
+  expect(result.firstStory).toEqual({
+    story_id: result.storyOp,
+    reused: false,
+  });
+  expect
+    .soft(result.reopenedStory)
+    .toEqual({ story_id: result.storyOp, reused: true });
+  expect.soft(result.storyUnchanged).toBe(true);
+  expect(result.firstChapter.chapter_id).toBe(result.chapterOp);
+  expect
+    .soft(result.reopenedChapter)
+    .toEqual({ ...result.firstChapter, reused: true });
+  expect(result.reopenedAfterBreak).toEqual({
+    ...result.firstChapter,
+    reused: true,
+  });
+  expect.soft(result.chapterUnchanged).toBe(true);
+  expect(result.nextStory).toEqual({
+    story_id: result.reopenStoryOp,
+    reused: false,
+  });
+  expect(result.nextChapter.chapter_id).toBe(result.reopenChapterOp);
+  expect(result.nextChapter.reused).toBe(false);
+  expect(result.nextChapter.doc_id).not.toBe(result.firstChapter.doc_id);
+  expect(result.replayedStory).toEqual(result.firstStory);
+  expect(result.replayedChapter).toEqual(result.firstChapter);
+  expect(result.counts).toEqual([2, 2, 2]);
+});
+
+test("P-A29 B2 checks the container of the sample route's last Chapter", async ({
+  page,
+}) => {
+  const volumes = await storyWithVolumes(page, ["Quyển đầu", "Quyển sau"]);
+  const result = await page.evaluate(
+    async ({ key, volumes }) => {
+      const { sampleCommands } =
+        await import("/src/lib/bridge/sample-commands.ts");
+      const [{ story, context_id }] = JSON.parse(
+        sessionStorage.getItem(key),
+      ).stories;
+      const commands = sampleCommands(sessionStorage, {
+        empty: false,
+        failLibraryWith: null,
+      });
+      const add = (volume_id) =>
+        commands.libChapterCreate({
+          op_id: crypto.randomUUID(),
+          story_id: story.story_id,
+          context_id,
+          volume_id,
+        });
+      const first = await add(volumes[0]);
+      const second = await add(volumes[1]);
+      const reused = await add(volumes[1]);
+      const third = await add(volumes[0]);
+      return { first, second, reused, third };
+    },
+    { key: SAMPLE_KEY, volumes },
+  );
+
+  expect(result.second.reused).toBe(false);
+  expect(result.second.doc_id).not.toBe(result.first.doc_id);
+  expect(result.reused).toEqual({ ...result.second, reused: true });
+  expect(result.third.reused).toBe(false);
+  expect(result.third.doc_id).not.toBe(result.first.doc_id);
+});
+
 test("B20-1 view choice shows only with volumes and keeps each volume open or closed", async ({
   page,
 }) => {

@@ -16,6 +16,7 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault},
 };
 
+mod empty_drafts;
 mod resume;
 
 const PANE: &str = "main-pane";

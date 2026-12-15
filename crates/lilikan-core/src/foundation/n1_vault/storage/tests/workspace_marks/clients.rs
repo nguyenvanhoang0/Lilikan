@@ -10,7 +10,7 @@ use crate::common::{
 };
 use crate::foundation::{
     n1_vault::jobs::{JobBatch, JobPhase, JobRequest},
-    n2_library::{LibStoryCreateReq, lib_story_create},
+    n2_library::{LibStoryCreateReq, create_story_fixture, lib_story_create},
     n3_editor::{DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
     n4_versions::prune_history,
 };
@@ -127,7 +127,7 @@ fn check_import_receipt_mark(change_story: bool) {
     let directory = TempDir::new();
     let vault = Vault::open(&directory.0).unwrap();
     let create_story = || {
-        lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        create_story_fixture(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
             .unwrap()
             .story_id
     };
