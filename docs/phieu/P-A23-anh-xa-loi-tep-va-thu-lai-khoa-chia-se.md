@@ -40,7 +40,7 @@ Mọi thao tác tệp của bộ tệp (sao lưu A16, dựng kho A17, nhập A18
 
 ## Bất biến
 
-1. **Một chỗ ánh xạ.** Mọi lỗi `io::Error` của thao tác tệp bộ tệp đi qua hàm ánh xạ này; không `match` mã Win32 ở nơi khác trong `package/`, `backup/`, `rebuild/`, `import/`. Ví dụ: P-A16 gặp mã 206 → `input.invalid` do hàm này trả, không tự dựng.
+1. **Một chỗ ánh xạ.** Mọi lỗi `io::Error` của thao tác tệp bộ tệp đi qua hàm ánh xạ này; không `match` mã Win32 ở nơi khác trong `package/`, `backup/`, `rebuild/`, `import/`. **Ngoại lệ có tên:** việc khóa tệp khóa kho (`try_lock_exclusive` ở `rebuild/folder.rs`, `rebuild/restore.rs`, `storage/mod.rs`) vẫn so `raw_os_error` với `fs2::lock_contended_error()` để trả `vault.locked`; lỗi khóa khác đi qua `From<io::Error>` của kho SQLite. Việc mở tệp khóa vẫn qua `with_file_retry`. Ví dụ: P-A16 gặp mã 206 → `input.invalid` do hàm này trả, không tự dựng.
 2. **Chỉ thử lại khóa thoáng qua.** Ví dụ: 32, 32, thành công trong 300 ms → thành công, 2 lần thử lại; 32 mọi lần → khi chạm trần thời gian hoặc hết số lượt, tùy giới hạn nào đến trước, trả `op.timeout`, lý do chẩn đoán `share_violation`, `retry = true`.
 3. **Đồng hồ đơn điệu.** Khoảng chờ đo bằng đồng hồ của P-A14, không `sleep` thật trong bộ thử. Ví dụ: chờ 100, 200, 400, 800, 1.600 = 3.100 ms vượt trần nên lần chờ cuối cắt còn 1.500 ms (tổng 3.000). Tại trần, dừng trước lượt I/O kế tiếp. Bộ thử gọi cùng API với `TestClock` và lịch lỗi P-A21.
 4. **Lỗi không thử lại dừng ngay.** Ví dụ: 5 ở lần chạm 1 → `io.permission`, không lần thử lại nào.
@@ -105,7 +105,7 @@ Thêm mã lỗi; đổi `From<io::Error>` của kho SQLite; thử lại cả lư
 - **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 3/3 mục phiếu và 1/1 mục Rust. Đọc thêm quyết định #182 và mục giới hạn bản sửa để chốt điểm nối đồng hồ, nguồn lỗi và phạm vi.
 - **Đã xong** Mã ở `92f2528`. A16 bọc ghi, flush và đổi tên thế hệ. A17 bọc đọc gói, ghi đích tạm và công bố thư mục. A18 bọc đọc và ghi vùng tạm. Mỗi lần gọi `n1_vault::file_errors::with_file_retry(clock: &dyn Clock, operation: impl FnMut() -> io::Result<T>) -> Result<T, AppError>` bọc một thao tác có thể thử lại an toàn. Bộ thử đặt `TestClock` và lịch `file_ops::with_faults` quanh cùng điểm gọi. Chỉ xác nhận thế hệ, độ phủ hoặc kho đích sau thành công.
 - **Kiểm** `cargo test --locked -p lilikan-core round_one_` đỏ ở 3 phép tái hiện tại `ed011ca`: hai ca API dừng ở lượt đầu, phép mô phỏng Win32 gọi 6 lượt và giữ đồng hồ ở 0 ms. Ca API hiện đạt 300 ms với một lần công bố, hoặc dừng ở 3.000 ms sau 5 lượt và giữ thế hệ, độ phủ 40. Ca kề kiểm errno Linux và giới hạn lượt độc lập. `rg -n 'raw_os_error' crates/lilikan-core/src/foundation/n1_vault` xác nhận bảng mã tập trung ở bộ ánh xạ tệp. Fmt, Clippy lõi, bộ thử lõi, kiểm SQLite, hợp đồng, tools và ba lệnh app chạy cục bộ.
-- **Còn mở** Duyệt vòng 2. CI kiểm toàn workspace trên Linux và Windows, máy cục bộ thiếu thư viện hệ thống Tauri.
+- **Còn mở** Không. Đã gộp 13/12 (cd7f558, PR #182) sau duyệt vòng 2 Đạt.
 - **Tiêu hao** 3 phiên. Số đo hạn mức 5 giờ và đỉnh ngữ cảnh không khả dụng.
 
 **Câu hỏi cho chủ dự án**

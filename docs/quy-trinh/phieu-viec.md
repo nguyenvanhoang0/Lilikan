@@ -8,12 +8,12 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 ## Mã và vị trí
 
-- Tệp `docs/phieu/P-<làn><số>-<mô-tả>.md`, ví dụ `P-A03-vong-ghi-ban-van.md`. Làn theo [SO_HUU.toml](../../SO_HUU.toml): A, B, C, D.
+- Tệp `docs/phieu/P-<làn><số>-<mô-tả>.md`, ví dụ `P-A03-vong-ghi-ban-van.md`. Làn theo [SO_HUU.toml](../../SO_HUU.toml): A, B, C, D, TL. Tiền tố tệp: `P-A`, `P-B`, `P-C`, `P-D` theo làn; `P-M` (mô-đun, làn D); `P-T` (tài liệu, thiết kế, thảo luận, làn TL).
 - Trạng thái và người nhận chỉ ghi ở dòng đầu tệp phiếu; người nhận đổi trong cùng PR làm phiếu. Bảng ở [docs/phieu/README.md](../phieu/README.md) sinh tự động (`check_phieu_doc.py --fix`), PR của phiếu không sửa README. Xem trạng thái: `python3 tools/check_phieu_doc.py --status`.
 
 ## Trạng thái
 
-`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**; phiếu **Cơ chế** có thêm Bất biến và Bảng ca) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp). Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
+`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**; phiếu **Cơ chế** có thêm Bất biến và Bảng ca) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp **và** mọi ô Nghiệm thu đã tick, hoặc ô còn lại có lý do ghi ngay dưới ô và đã chuyển sang phiếu khác hay Người kiểm có tên). Bàn giao cập nhật lúc gộp: bỏ dòng «Còn mở» đã hết, ghi mã gộp. Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
 
 ## Trang quản lý phiếu
 
@@ -93,9 +93,9 @@ Mỗi phiếu ghi **Hạng** ở dòng đầu. Hạng quyết định người l
 
 | Hạng | Khi nào |
 |---|---|
-| **TL** | Chỉ sửa `docs/`, `tools/` |
+| **TL** | Chỉ sửa `docs/`, `tools/`. Ngoại lệ có tên (P-T01, quyết định 11/12): `app/src/lib/i18n/vi.json` (chữ giao diện), `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`) và phần bản sao `ERROR_CODES` ở `crates/lilikan-core/src/common/error.rs`. Tệp mã trong ngoại lệ được duyệt ở mức của mã (L3), không ở L2 của Hạng TL |
 | **Thẳng** | Cỡ S, chạm một phần, không thuộc nhóm ca biên; tối đa một đặc điểm ở cột phải |
-| **Thường** | Cỡ M hoặc chạm hai phần, không thuộc nhóm ca biên |
+| **Thường** | Cỡ M hoặc chạm hai phần, không thuộc nhóm ca biên; cũng là hạng của phiếu cỡ S chạm một phần mà có từ hai đặc điểm ở cột phải |
 | **Cơ chế** | Có dấu Cơ chế (thuộc nhóm ca biên) |
 | **Đầu nhóm** | Phiếu Cơ chế đầu tiên của một nhóm ca biên: bảng bất biến của nhóm hình thành cùng phiếu này |
 

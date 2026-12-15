@@ -63,9 +63,9 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 ## 3. Rust
 
 - **Tên** theo Rust API Guidelines: `snake_case` cho hàm, biến, mô-đun; `UpperCamelCase` cho kiểu; `SCREAMING_SNAKE_CASE` cho hằng. Hàm đổi kiểu: `to_*`, `from_*`, `as_*`, `into_*`.
-- **Lỗi:** mọi hàm có thể lỗi trả `Result<_, AppError>`; mã lấy từ `loi.toml` (`AppError::new("db.busy")`), chi tiết qua `with_detail`. Đổi lỗi thư viện bằng `impl From` ở một chỗ, dùng `?`.
+- **Lỗi:** mọi hàm có thể lỗi trả `Result<_, AppError>`; mã lấy từ `loi.toml` (`AppError::new("db.busy")`), chi tiết qua `with_detail`. Đổi lỗi thư viện bằng `impl From` ở một chỗ, dùng `?`. **Ngoại lệ có tên:** lỗi `io::Error` của thao tác tệp bộ tệp (`package/`, `backup/`, `rebuild/`, `import/`) đi qua `n1_vault/file_errors.rs` ([P-A23](../phieu/P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md)), không qua `From<io::Error>` của kho SQLite.
 - **Cấm** (lint ở `Cargo.toml` gốc, CI chặn): `unwrap`, `expect`, `panic!`, `todo!`, `dbg!`, `println!`, `unsafe`. Bộ thử được dùng `unwrap`, `expect`, `panic` (`clippy.toml`).
-- **Bố cục:** mỗi phần một thư mục (`foundation/n1_vault/`) có `mod.rs`; thư mục con theo trách nhiệm (`storage/`). Tệp quá khoảng 400 dòng thì tách.
+- **Bố cục:** mỗi phần một thư mục (`foundation/n1_vault/`) có `mod.rs`; thư mục con theo trách nhiệm (`storage/`). Tệp quá khoảng 400 dòng mã (không tính khối `#[cfg(test)]`) thì cân nhắc tách. Đây là gợi ý, chưa có công cụ kiểm: người duyệt ghi Nên sửa, không ghi Chặn.
 - **Bộ thử:** `#[cfg(test)] mod tests` cuối tệp, hoặc `tests.rs` cạnh `mod.rs` khi dài. Mỗi ca nghiệm thu của phiếu có ít nhất một bộ thử, chú thích dòng đầu `// Nghiệm thu P-A01: …`.
 - **Kiểm đầu ra bằng schema** (05/12): đầu ra có JSON Schema (nội dung editor theo schema nút, kết quả adapter mẫu, hợp đồng đọc) được kiểm bằng schema ngay trong bộ thử, cả ở các ca kết hợp thao tác (định dạng qua xuống dòng, dán, nạp lại), không chỉ trên dữ liệu mẫu đầu vào.
 - **Bộ thử chỉ xóa thứ nó tạo** (05/12): mỗi lượt chạy tạo thư mục tạm tên riêng (Rust `tempfile`/helper thư mục tạm của N1, Node `fs.mkdtemp`) và chỉ xóa thư mục đó. Không xóa đệ quy một đường dẫn cố định trong repo. Áp dụng cho cả bộ thử Rust, Node và Playwright.

@@ -11,13 +11,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A29`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A29`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.10. Tạo-hoặc-mở lại mục trống | 549–564 | 980 |
 | 2 | `docs/phieu/P-A12-chuong-co-doc-trong.md` | Mục tiêu | 6–11 | 92 |
-| 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–42 | 2.446 |
+| 3 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 23–40 | 2.109 |
 
 Ngoài bảng: Bàn giao của P-A03, P-A04 và P-A12 (chữ ký hàm, không mở lại mã, theo [phien-code.md](../quy-trinh/phien-code.md) §3); `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` và `0003_n3_soan_thao.sql` chỉ để tra cột.
 

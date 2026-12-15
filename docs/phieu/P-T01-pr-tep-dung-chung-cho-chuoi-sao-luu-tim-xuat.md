@@ -39,7 +39,7 @@ Một PR duy nhất đặt sẵn mọi mã, số, tên mà các phiếu nháp c�
 
 `docs/phat-trien/sqlite/` (hai tệp `.toml`, `README.md`), `docs/phat-trien/hop-dong/` (`loi.toml`, `lenh_nen_v0.toml`), mô tả PR.
 
-Ngoại lệ có tên (Hạng TL vốn chỉ sửa `docs/`, `tools/`): `app/src/lib/i18n/vi.json` (chữ giao diện của phiếu không UI/UX do TL chép, `phieu-viec.md` mục Phiếu UI/UX) và `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`, không sửa tay). Ngoại lệ có tên thứ ba (quyết định TL 11/12 sau duyệt kỹ thuật): `crates/lilikan-core/src/common/error.rs`, chỉ phần bản sao `ERROR_CODES` của `loi.toml`, vì bộ thử `matches_loi_toml` buộc hai nơi khớp nhau; bản sao, danh mục và kiểu sinh ra đi cùng một PR. Không chạm migration `.sql`, phần còn lại của `crates/` hay `src-tauri/`.
+Ngoại lệ có tên (Hạng TL vốn chỉ sửa `docs/`, `tools/`): `app/src/lib/i18n/vi.json` (chữ giao diện của phiếu không UI/UX do TL chép, `phieu-viec.md` mục Phiếu UI/UX) và `app/src/lib/types/gen/` (chỉ bản sinh lại bởi `cargo test`, không sửa tay). Ngoại lệ có tên thứ ba (quyết định TL 11/12 sau duyệt kỹ thuật): `crates/lilikan-core/src/common/error.rs`, chỉ phần bản sao `ERROR_CODES` của `loi.toml`, vì bộ thử `matches_loi_toml` buộc hai nơi khớp nhau; bản sao, danh mục và kiểu sinh ra đi cùng một PR. Không chạm migration `.sql`, phần còn lại của `crates/` hay `src-tauri/`. Tệp mã trong ba ngoại lệ này được duyệt ở mức của mã (L3), không ở L2 của Hạng TL (quyết định 15/12, `phieu-viec.md` Hạng phiếu).
 
 ## Hợp đồng
 
