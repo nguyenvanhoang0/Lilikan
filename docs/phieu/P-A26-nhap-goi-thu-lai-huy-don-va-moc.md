@@ -66,7 +66,7 @@ Không migration. Đọc `import_receipts`, ghi `op_jobs`, `op_item_results` qua
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 5 ca, chỗ nghi ngờ
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 5 ca, chỗ nghi ngờ
 - [ ] Thử lại theo biên nhận và dọn sau kiểm (ca 1, 2)
 - [ ] Hủy giữa lúc nhập (ca 3)
 - [ ] Lỗi hệ tệp (ca 4) và nghiệm thu mốc (ca 5)
@@ -84,4 +84,12 @@ Kiểm gói và xem trước (P-A18); vùng tạm, hòa giải trùng và ghi d�
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 6/6 mục phiếu, 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của P-A26 vì lệnh `--print` in các đoạn dẫn chiếu, bước 4–5 của 17 §7.4 để chốt cách thử lại và báo chỉ mục, Điểm nối và Bàn giao P-A25 cùng quyết định TL vòng 2 để kiểm hợp đồng biên nhận. Tra danh mục mã, tham số, lỗi và lệnh, phạm vi trong `SO_HUU.toml`, khung Bàn giao và mẫu PR.
+- **Đã xong** Nhận phiếu ở commit `fdf2648`. Kế hoạch 5 ca ở bình luận PR nháp. Đọc các đoạn gọi trong `import/apply.rs`, `import/staging.rs`, `import/apply/receipts.rs` và `jobs.rs` để xác định đường từ chối thử lại, điểm ngắt lô, cờ hủy và thao tác tệp cho ca đỏ.
+- **Kiểm** Cổng `bat-dau` đạt trên `main` `05f26e3`. Bộ kiểm tài liệu phiếu và `git diff --check` đạt. Ca đỏ và bộ kiểm mã thuộc phiên triển khai.
+- **Còn mở** Chờ xác nhận kế hoạch để triển khai ca 1–5. P-B24 nối lệnh sau P-A26.
+- **Tiêu hao** 1 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Nếu job dở thiếu bằng chứng bền về dấu gói hoặc quyết định, đề xuất trả `conflict.state`. Sau khi kho đích qua đối soát, đề xuất chỉ xóa vùng tạm do Lilikan tạo và giữ gói nguồn tác giả chọn.
