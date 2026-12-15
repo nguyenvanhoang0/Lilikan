@@ -15,6 +15,7 @@ use crate::{
 
 pub mod catalog;
 pub mod definition;
+pub mod lifecycle;
 mod restore;
 pub mod section;
 pub mod value;
@@ -49,7 +50,7 @@ fn require_scope(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
 fn profile_scope(conn: &Connection, profile_id: Uuid) -> Result<Uuid, AppError> {
     let scope: Option<[u8; 16]> = conn.query_row(
         "SELECT o.owner_scope_id FROM wiki_profiles AS p JOIN objects AS o ON o.object_id = p.profile_id
-         WHERE p.profile_id = ?1 AND o.kind = ?2",
+         WHERE p.profile_id = ?1 AND o.kind = ?2 AND o.lifecycle <> 'purged_stub'",
         rusqlite::params![profile_id.as_bytes(), PROFILE_KIND],
         |row| row.get(0),
     ).optional()?.flatten();

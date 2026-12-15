@@ -7,7 +7,9 @@ use uuid::Uuid;
 use super::{
     PROFILE_KIND,
     definition::{ValueKind, find_option, read_definition},
-    invalid, profile_scope, require_wiki_enabled,
+    invalid,
+    lifecycle::record_ref_replacement,
+    profile_scope, require_wiki_enabled,
 };
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
@@ -72,6 +74,8 @@ pub struct StoredAttribute {
     pub updated_utc_ms: UtcMs,
     pub value: AttributeValue,
     pub option_name: Option<String>,
+    /// ID đích đã dọn trong giá trị `ref`.
+    pub purged_ref_targets: Vec<Uuid>,
 }
 
 /// Đặt giá trị theo ID, kiểm định nghĩa trong phạm vi và ghi đích cùng giao dịch.
@@ -126,6 +130,7 @@ pub fn set_attribute(vault: &Vault, req: &SetAttribute<'_>, now: UtcMs) -> Resul
                 req.attribute_code, json, req.position, now],
         )?;
         if let AttributeValue::Ref(targets) = req.value {
+            record_ref_replacement(tx, req.id)?;
             breakpoint!(AFTER_VALUE_WRITE);
             tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id = ?1", [req.id.as_bytes()])?;
             let mut stmt = tx.prepare(
@@ -172,7 +177,7 @@ pub fn get_attribute(vault: &Vault, id: Uuid) -> Result<StoredAttribute, AppErro
         })?;
         let scope_id = profile_scope(conn, row.profile_id)?;
         let definition = read_definition(conn, scope_id, &row.attribute_code)?;
-        let value = decode(conn, id, definition.kind, &row.json)?;
+        let (value, purged_ref_targets) = decode(conn, id, definition.kind, &row.json)?;
         let option_name = if let AttributeValue::Option(option_id) = &value {
             let option =
                 find_option(conn, scope_id, &row.attribute_code, *option_id)?.ok_or_else(|| {
@@ -191,6 +196,7 @@ pub fn get_attribute(vault: &Vault, id: Uuid) -> Result<StoredAttribute, AppErro
             updated_utc_ms: row.updated_utc_ms,
             value,
             option_name,
+            purged_ref_targets,
         })
     })
 }
@@ -200,28 +206,47 @@ fn decode(
     id: Uuid,
     kind: ValueKind,
     json: &str,
-) -> Result<AttributeValue, AppError> {
+) -> Result<(AttributeValue, Vec<Uuid>), AppError> {
     let error =
         |error: serde_json::Error| AppError::new("db.integrity").with_detail(error.to_string());
-    Ok(match kind {
+    let value = match kind {
         ValueKind::Text => AttributeValue::Text(serde_json::from_str(json).map_err(error)?),
         ValueKind::Number => AttributeValue::Number(serde_json::from_str(json).map_err(error)?),
         ValueKind::Date => AttributeValue::Date(serde_json::from_str(json).map_err(error)?),
         ValueKind::Option => AttributeValue::Option(serde_json::from_str(json).map_err(error)?),
-        ValueKind::Ref => {
-            if json != "[]" {
-                return Err(AppError::new("db.integrity")
-                    .with_detail("Reference value must have an empty JSON array"));
-            }
-            let mut stmt = conn.prepare(
-                "SELECT target_id FROM wiki_attribute_refs WHERE attribute_id = ?1 ORDER BY position",
-            )?;
-            let targets = stmt
-                .query_map([id.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?
-                .collect::<Result<Vec<_>, _>>()?;
-            AttributeValue::Ref(targets)
+        ValueKind::Ref => return decode_references(conn, id, json),
+    };
+    Ok((value, Vec::new()))
+}
+
+fn decode_references(
+    conn: &Connection,
+    id: Uuid,
+    json: &str,
+) -> Result<(AttributeValue, Vec<Uuid>), AppError> {
+    if json != "[]" {
+        return Err(AppError::new("db.integrity")
+            .with_detail("Reference value must have an empty JSON array"));
+    }
+    let mut stmt = conn.prepare(
+        "SELECT r.target_id, o.lifecycle = 'purged_stub'
+         FROM wiki_attribute_refs AS r
+         JOIN objects AS o ON o.object_id = r.target_id AND o.kind = r.target_kind
+         WHERE r.attribute_id = ?1 ORDER BY r.position",
+    )?;
+    let rows = stmt.query_map([id.as_bytes()], |row| {
+        Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, bool>(1)?))
+    })?;
+    let mut targets = Vec::new();
+    let mut purged = Vec::new();
+    for row in rows {
+        let (target, is_purged) = row?;
+        targets.push(target);
+        if is_purged {
+            purged.push(target);
         }
-    })
+    }
+    Ok((AttributeValue::Ref(targets), purged))
 }
 
 struct ValueRow {
