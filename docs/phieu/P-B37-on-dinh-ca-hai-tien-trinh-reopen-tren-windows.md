@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md) và [P-B34](P-B34-mo-thu-hai-khi-dung-lai-cua-so-chinh.md) (chỉ bộ thử của hai phiếu), [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (ca nhiễu đã biết; nới ngoại lệ chỉ khi chủ dự án quyết định sau phiếu này).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2b) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — · **Mở khóa** — (gỡ nhiễu CI của job Lõi Rust trên Windows; PR #195, #209 và nhiều PR trước đã đỏ vì nhóm ca này)
 
 ## Mục lục đọc
@@ -94,6 +94,7 @@ Trong miền: job Lõi Rust trên `windows-latest`, ca hai tiến trình của P
 - [x] Bằng chứng: thu giai đoạn, mã thoát và stderr; chạy lặp 30 lượt mỗi ca nhóm `reopen` trên Windows, ghi phân bố và loại
 - [x] Sửa theo bằng chứng (ca 1–9), ca đỏ trước
 - [x] Chạy lặp lại ca 10 sau sửa, ghi Bàn giao
+- [x] Vòng 4: chạy ca 11–13 trên mã cũ, sửa hai bất biến và đo ba đoạn khởi động JOB.
 
 ## Nghiệm thu
 
@@ -108,39 +109,20 @@ Nới `LIMIT` hay hạn sản phẩm; `#[ignore]`; ca của P-B33 và `b33_nativ
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Phiên tiếp tục đối chiếu 5/5 mục bước và quyết định TL #239.
-- **Đã xong** — `f3f6aba` chốt mốc thấy tín hiệu riêng với ảnh tiến trình, kiểm lại marker khi ảnh vượt hạn, dùng chung bộ ghi C#. N1 đã được [TL #239](https://github.com/nguyenvanhoang0/Lilikan/pull/239) duyệt đúng phạm vi phụ thuộc thử Windows.
-- **Kiểm** — Harness `rustc --test` vòng 2 đỏ 2 ca trên `52093fe`, xanh 19/19 sau sửa. B2/B3 đạt vòng 2.
-- **Còn mở** — Hà duyệt vòng 3. Đuôi Windows ở #232. Người kiểm sau gộp.
-- **Tiêu hao** — 6 phiên. Thiếu số hạn mức và đỉnh ngữ cảnh.
+- **Đã đọc** — 6/6 mục sửa góp ý + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm [duyệt vòng 3](https://github.com/nguyenvanhoang0/Lilikan/pull/219#pullrequestreview-6333875297) và [quyết định TL #242](https://github.com/nguyenvanhoang0/Lilikan/pull/242) để đối chiếu hai bất biến bổ sung.
+- **Đã xong** — Ca 11 đọc lại marker bắt đầu từ 15.000 ms và giữ ưu tiên thoát sớm. Ca 12 giữ quyết định quá hạn và ghi mốc muộn riêng. JOB có `job-started`, `job-compiled` và cửa sổ thu bằng chứng 5.000 ms sau hạn.
+- **Kiểm** — Trên `8efdeea`, `cargo test` ở Windows cho ca 11 và 13 đỏ, ca 12 và đối chứng xanh. Cả ba ca xanh ở lượt đo `1f8d400`. Bộ kiểm chạy qua Actions vì Cloud không mở được executor. [Mã cũ](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49433444031/job/152164158633) · [Lượt đo](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49435235823/job/152170323061) · ca 1–10 ở [Bàn giao vòng trước](https://github.com/nguyenvanhoang0/Lilikan/blob/ecf455d1d3c7302b2d8910e9e4e3a33bc1624701/docs/phieu/P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md#bàn-giao).
+- **Còn mở** — Hà kiểm vòng 4 theo TL. Ca Người kiểm sau gộp vẫn chờ.
+- **Tiêu hao** — 7 phiên theo số đã ghi ở vòng trước cộng phiên này. Chưa có số % hạn mức 5 giờ và đỉnh ngữ cảnh.
 
-Kiểm lại `b34_5e` đạt 28/30, 2 `cham_khoi_dong`. `b34_5d` hết hạn 15.000 ms, ghi `prepared` 15.149 ms, thấy 15.157 ms. [Đo 5e](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49245096158/job/151500906857) · [Log 5d](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49246105962/job/151504332228)
+JOB trên `windows-latest`, mỗi ô là p50/p95/tối đa (ms) ở 30 lần sau. Lần đầu dùng bộ ghi chung.
 
-Số đo vòng viết mã. 30 lượt/ca/phía, p50/p95/tối đa (ms) trên lượt xanh.
+| Đoạn | Lần đầu (ms) | 30 lần sau (ms) |
+|---|---:|---:|
+| `spawned` → `started` | 7.337,3 | 130,1 / 219,5 / 235,4 |
+| `started` → `compiled` | 1.443,1 | 159,7 / 314,6 / 909,8 |
+| `compiled` → `ready` | 40,3 | 9,6 / 9,9 / 9,9 |
 
-| Ca | Trước | Sau | Đỏ trước → sau |
-|---|---:|---:|---|
-| `b17_second_launch_does_not_start_a_recorder` | 6688/10773/13767 | 3854/4702/5457 | 1 `cham_khoi_dong` → 0 |
-| `b17_reopens_the_minimized_maximized_window` | 3111/5739/8186 | 2451/3806/3979 | 0 |
-| `b17_second_launch_does_not_cancel_the_acknowledged_close` | 21796/26229/29376 | 19585/22288/22346 | 0 → 1 `khong_tin_hieu`, 1 `cham_khoi_dong` |
-| `b17_second_launch_times_out_a_webview_that_holds_its_reply` | 2606/3712/4166 | 2626/3001/3709 | 0 |
-| `b17_close_ack_suppresses_queued_presentation` | 5367/6604/7238 | 5281/5705/5843 | 0 |
-| `b17_close_ack_hides_a_visible_native_incident` | 4343/5261/5357 | 3979/4753/4764 | 0 |
-| `b17_two_quick_launches_only_activate_the_primary` | 2580/3332/3757 | 2548/2775/2868 | 0 |
-| `b17_startup_overlap_forwards_once_or_exits_at_the_deadline` | 2090/2133/2158 | 2715/2778/2839 | 0 |
-| `b17_keeps_the_first_launch_until_the_webview_can_listen` | 2468/3281/3500 | 2424/2844/2887 | 0 |
-| `b17_focuses_and_times_out_before_the_webview_is_ready` | 2558/3895/6211 | 2502/3802/8950 | 0 |
-| `b17_resumes_a_launch_when_the_native_window_is_built` | 5154/6201/6511 | 4773/5135/5202 | 0 |
-| `b17_an_external_vault_holder_still_produces_vault_locked` | 2680/3575/6397 | 2256/2978/4339 | 0 |
-| `b34_5a_replacement_focuses_and_pings_after_ready` | 5559/7108/7518 | 4088/10817/10907 | 0 → 2 `cham_khoi_dong` |
-| `b34_5b_replacement_keeps_the_original_deadline` | 5762/8175/8466 | 3870/4161/4308 | 0 |
-| `b34_5c_replacement_can_be_installed_after_the_deadline` | 4921/8226/9659 | 3972/4546/4671 | 0 |
-| `b34_5d_replacement_failure_releases_the_held_probe` | 2582/3975/4331 | 2419/2813/3259 | 0 |
-| `b34_5e_two_launches_share_the_first_deadline` | 5186/7117/7470 | 4026/4487/4886 | 0 |
-| `b34_5f_old_ready_cannot_unlock_a_ping_to_the_replacement` | 5709/7406/8595 | 3916/4596/5398 | 0 |
-| `b34_5g_close_ack_cancels_the_replacement_probe` | 5291/6625/7542 | 3821/4694/4713 | 0 |
-| `b34_5g_close_ack_invalidates_the_actual_queued_presenter` | 10006/13022/14736 | 7779/8359/8706 | 0 |
+Đo xen kẽ trên cùng runner. Với 15 lần sau mỗi bản, đoạn biên dịch có p50/p95 **159,7/225,4 ms** (bộ ghi chung từ `f3f6aba`) và **164,2/909,8 ms** (bộ ghi cũ). Lượt đo này chưa cho thấy bộ ghi chung làm chậm biên dịch. Chênh lệch lần đầu tập trung ở đoạn trước khi script bắt đầu.
 
-[Đo trước sửa](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49197942249/job/151348349760) · [Sau sửa 1](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201040666/job/151358439554) · [Sau sửa 2](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201067815/job/151358528096) · [Sau sửa 3](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49201089351/job/151358598694)
-
-**Câu hỏi cho chủ dự án** — N1 đã chốt ở [quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/219#issuecomment-7703354158).
+**Câu hỏi cho chủ dự án** — Không có câu hỏi mới từ lượt đo.

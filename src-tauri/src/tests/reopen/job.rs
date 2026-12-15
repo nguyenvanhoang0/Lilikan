@@ -4,7 +4,6 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
     process::{Command, Stdio},
-    sync::atomic::{AtomicUsize, Ordering},
     thread,
     time::Duration,
 };
@@ -16,7 +15,6 @@ use super::{
 };
 
 pub(super) const JOB_DATA: &str = "LILIKAN_REOPEN_JOB_DATA";
-static JOB_STARTS: AtomicUsize = AtomicUsize::new(0);
 const JOB_LATE_OBSERVATION: Duration = Duration::from_secs(5);
 
 pub(super) struct Job {
@@ -27,31 +25,18 @@ pub(super) struct Job {
 impl Job {
     pub(super) fn new(data: &Path) -> Self {
         // Bộ thử Rust cấm unsafe. Tiến trình giữ Job chỉ nhận PID của chính fixture qua stdin.
-        let number = JOB_STARTS.fetch_add(1, Ordering::Relaxed) + 1;
-        let (writer, script) = if number.is_multiple_of(2) {
-            ("inline", include_str!("job_legacy.ps1").to_owned())
-        } else {
-            ("shared", clock::with_marker_writer(include_str!("job.ps1")))
-        };
         let mut command = Command::new("powershell.exe");
         command
-            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                &clock::with_marker_writer(include_str!("job.ps1")),
+            ])
             .env(JOB_DATA, data)
             .env("LILIKAN_REOPEN_JOB_LIMIT", LIMIT.as_millis().to_string())
             .env("LILIKAN_REOPEN_JOB_POLL", TICK.as_millis().to_string());
-        let job = Self::with_command(data, command);
-        let reading = &job.owner.reading;
-        let stage = reading.job.unwrap();
-        let thread = thread::current();
-        let case = thread.name().unwrap_or("unknown");
-        let _ = writeln!(
-            std::io::stderr().lock(),
-            "B37 JOB {number} {writer} {case} started_us={:?} compiled_us={:?} ready_us={:?}",
-            stage.started.map(|at| at.as_micros()),
-            stage.compiled.map(|at| at.as_micros()),
-            reading.ready.map(|at| at.as_micros()),
-        );
-        job
+        Self::with_command(data, command)
     }
 
     pub(super) fn with_command(data: &Path, command: Command) -> Self {
