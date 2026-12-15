@@ -10,7 +10,16 @@
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
-<style>body{margin:0}</style>
+<style>body{margin:0}
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+</style>
 </helmet>
 
 <div style="font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;background:#EAE4D3;color:#2C332A;min-height:1500px">
@@ -90,9 +99,9 @@
       <div role="dialog" aria-label="Đưa bản thảo vào Truyện" style="width:100%;max-width:560px;background:#FFFAEE;border:1px solid rgba(44,51,42,.2);border-radius:14px;box-shadow:0 18px 50px rgba(43,64,46,.14);padding:22px 24px;display:flex;flex-direction:column;gap:14px">
         <div><h3 style="margin:0;font-size:17px;font-weight:600">Đưa “Cảnh đoàn tụ (nháp)” vào Mùa gió chướng › Quyển 2</h3><p style="margin:4px 0 0;font-size:13px;color:#5C6558">Bản thảo sẽ nằm ở Quyển 2, chưa thành Chương.</p></div>
         <div role="radiogroup" aria-label="Cách đưa vào" style="display:flex;flex-direction:column;gap:8px">
-          <label style="display:flex;gap:12px;padding:11px 12px;border:2px solid #3C624F;border-radius:10px;background:#F4EFE3;font-size:13.5px;line-height:1.45"><input type="radio" name="how" checked="" style="margin-top:3px;accent-color:#3C624F"><span><strong>Dời</strong> (cắt khỏi Thư viện)<br><span style="color:#5C6558">Giữ nguyên ID, lịch sử và liên kết. Không còn ở Thư viện.</span></span></label>
-          <label style="display:flex;gap:12px;padding:11px 12px;border:1px solid rgba(44,51,42,.2);border-radius:10px;font-size:13.5px;line-height:1.45"><input type="radio" name="how" style="margin-top:3px;accent-color:#3C624F"><span><strong>Sao chép</strong><br><span style="color:#5C6558">Tạo bản mới có dấu nguồn. Bản gốc ở lại Thư viện.</span></span></label>
-          <label style="display:flex;gap:12px;padding:11px 12px;border:1px solid rgba(44,51,42,.2);border-radius:10px;font-size:13.5px;line-height:1.45"><input type="radio" name="how" style="margin-top:3px;accent-color:#3C624F"><span><strong>Liên kết trích dẫn</strong><br><span style="color:#5C6558">Mở nguồn ở nơi khác theo quyền; không tạo bản sao.</span></span></label>
+          <button type="button" role="radio" aria-checked="true" style="display:flex;gap:12px;width:100%;padding:11px 12px;border:2px solid #3C624F;border-radius:10px;background:#F4EFE3;font:inherit;font-size:13.5px;line-height:1.45;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid #3C624F;box-sizing:border-box;background:#3C624F;box-shadow:inset 0 0 0 3px #F4EFE3"></span><span><strong>Dời</strong> (cắt khỏi Thư viện)<br><span style="color:#5C6558">Giữ nguyên ID, lịch sử và liên kết. Không còn ở Thư viện.</span></span></button>
+          <button type="button" role="radio" aria-checked="false" style="display:flex;gap:12px;width:100%;padding:11px 12px;border:1px solid rgba(44,51,42,.2);border-radius:10px;background:transparent;font:inherit;font-size:13.5px;line-height:1.45;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid #3C624F;box-sizing:border-box;background:transparent"></span><span><strong>Sao chép</strong><br><span style="color:#5C6558">Tạo bản mới có dấu nguồn. Bản gốc ở lại Thư viện.</span></span></button>
+          <button type="button" role="radio" aria-checked="false" style="display:flex;gap:12px;width:100%;padding:11px 12px;border:1px solid rgba(44,51,42,.2);border-radius:10px;background:transparent;font:inherit;font-size:13.5px;line-height:1.45;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid #3C624F;box-sizing:border-box;background:transparent"></span><span><strong>Liên kết trích dẫn</strong><br><span style="color:#5C6558">Mở nguồn ở nơi khác theo quyền; không tạo bản sao.</span></span></button>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button style="height:38px;padding:0 16px;border:1px solid rgba(44,51,42,.2);border-radius:10px;background:#F4EFE3;color:#2C332A;font:500 14px 'Segoe UI Variable Text','Segoe UI',sans-serif">Hủy</button><button style="height:38px;padding:0 18px;border:0;border-radius:10px;background:#3C624F;color:#fff;font:600 14px 'Segoe UI Variable Text','Segoe UI',sans-serif">Dời vào Quyển 2</button></div>
       </div>

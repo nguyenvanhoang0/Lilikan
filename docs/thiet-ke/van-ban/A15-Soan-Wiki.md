@@ -75,6 +75,8 @@ Trang trống. Mở Mục Wiki ▾ trên thanh công cụ để chọn mục c�
 ›
 Toàn hồ sơ
 ↩ Đưa tất cả về khung chính
++ thêm
+⋯
 ⠿
 ↩ Về khung chính
 ⋯
@@ -128,6 +130,7 @@ Xong
 | Nhãn Wiki | Hồ sơ mở như một tài liệu trong Soạn thảo: tab, khung, cột công cụ, thanh trạng thái giữ nguyên. Tab và đầu khung mang nhãn Wiki. Một quyền sửa cho cả không gian, như Chương. |
 | Mục Wiki trên thanh công cụ | Nút Mục Wiki ▾ làm ba việc: gắn nhãn cho hồ sơ (chọn được nhiều), đi tới Toàn hồ sơ hoặc một mục (khung chính chỉ hiện mục đó, có ‹ › sang mục kề), và thêm hoặc bỏ mục. Danh sách mục chia nhóm: Dùng chung cho mọi hồ sơ · Theo nhãn của hồ sơ · Nhãn khác (ẩn, bấm để hiện). Bỏ mục chỉ ẩn khỏi trang; bài và giá trị trường vẫn giữ. Mục nhỏ tự tạo thêm từ cùng menu. |
 | Biểu diễn trong khung soạn thảo | Không dùng thẻ của A9. Mục là một tiêu đề nhỏ có icon; nội dung là bài viết (chế độ Bản thảo) hoặc danh sách trường hai cột (chế độ Điền trường). Trạng thái theo thời gian hiện thành một dải ◷ dưới mục. |
+| Mục trống | Mục chưa có bài, chưa có trường nào có giá trị, chưa có mục nhỏ và trạng thái thì thu thành một dòng tiêu đề mờ có + thêm (khung chỉ đọc chỉ ghi “trống”). Bấm + thêm mở mục đầy đủ để viết. Theo quyết định Q-10 (A1.2 #82), F5 lô 1. |
 | Hai cách soạn | Bản thảo: viết như văn xuôi; chữ đã gán trường gạch chân liền, chữ được gợi ý gạch đứt; bấm để gán, điền hoặc bỏ gán. Điền trường: mỗi trường một ô theo kiểu (chữ, danh sách, lựa chọn, tham chiếu, điều giấu, tự tính). Một dữ liệu, hai cách xem; đổi qua lại không mất gì. Hồ sơ nhớ cách soạn lần cuối; mặc định đặt ở Cài đặt › Soạn thảo. |
 | Khung phụ | Mục được chuyển sang khung phụ, không nhân bản; một khung phụ chứa nhiều mục, xếp theo thứ tự mục. Chuyển bằng nút ⋯ trên tiêu đề mục (Khung phụ 1, Khung phụ 2, Khung phụ mới), kéo tiêu đề ⠿ sang khung, tích mục trong Mở trong khung này ▾, hoặc bảng Sắp xếp và chia khung. Chuyển về: ↩ Về khung chính trên tiêu đề mục ở khung phụ, ↩ Đưa tất cả về khung chính ở đầu khung phụ, hoặc bấm tên mục trên dòng gạch đứt ở khung chính (“⇉ Ở khung phụ 1: Quan hệ ↩ · Ai biết gì ↩”; các mục liền nhau gộp một dòng). Mục về đúng chỗ của nó trong thứ tự. Khung phụ mở tài liệu khác, hoặc đóng khung: mục trong khung về khung chính. Mục vừa chuyển được tô viền một lúc để mắt theo kịp. Một quyền sửa: Sửa ở đây. |
 | Thứ tự mục | Đổi chỗ mục lên xuống bằng ⋯ › ↑ Lên trên / ↓ Xuống dưới (đổi với mục kề trong cùng khung, menu ghi rõ đổi với mục nào), kéo ⠿, hoặc Alt+↑ / Alt+↓ khi con trỏ ở tiêu đề mục. Bảng Sắp xếp và chia khung (Mục Wiki ▾ hoặc ⋯) hiện cả 8 mục: ↑ ↓ cho thứ tự chung, cột Chính / Phụ 1 / Phụ 2 cho khung; chọn khung chưa mở thì mở thêm. Thứ tự áp cho hồ sơ này hoặc mọi hồ sơ cùng loại; Thứ tự mặc định đưa mọi mục về khung chính. |

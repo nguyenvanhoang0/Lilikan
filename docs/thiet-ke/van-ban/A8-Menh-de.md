@@ -30,6 +30,7 @@ Mỗi lượt là một cảnh có sự việc của mệnh đề này và là m
 Chưa có lượt. Thêm ở khung dưới.
 Loại
 Không có lựa chọn khớp
+Bỏ chọn
 Đáp án
 Người nghe phản ứng
 Không có lựa chọn khớp
@@ -123,6 +124,7 @@ Chọn mẫu, chọn đối tượng: nhãn tự ráp, đáp án lấy sẵn t�
 Mẫu câu hỏi
 Không có lựa chọn khớp
 Gắn với
+Bỏ chọn
 Thuộc tính
 Không có lựa chọn khớp
 Mẫu không hợp với đối tượng thì mờ đi. Mẫu “Khác” vẫn bắt buộc gắn ít nhất một đối tượng để còn tìm được mệnh đề trùng.
@@ -144,6 +146,3 @@ Viền xanh là luật đang chạy trong ví dụ đang mở. App không kiểm
 | Ví dụ | Nhập theo mệnh đề | Ghi riêng vào từng hồ sơ | Ghi chú |
 |---|---|---|---|
 
-×
-Bỏ chọn
-Xong

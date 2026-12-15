@@ -1023,6 +1023,15 @@ button.sh-fold:hover{background:var(--line2)}
 .tk-tb td.n{white-space:nowrap;text-align:right}
 .tk-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:13px;z-index:50;box-shadow:0 10px 30px var(--shadow)}
 .tk-ico-s{width:15px;height:15px}
+
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
 </style>
 </helmet>
 <div class="tkx" style="{{rootVars}}"><div class="tk-pg">

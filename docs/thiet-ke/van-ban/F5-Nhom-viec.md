@@ -15,7 +15,7 @@ Quyết định, không cần vẽ. Các nhóm sau dựa vào đây.
 N0Các quyết định đang treoS
 #### Lô 1 · Sửa trên cái đã có
 Chỉ đụng giao diện A0 và các bảng hiện có; làm song song được.
-N12Quét quy tắc chung trên mọi bảngSN7Gọn màn Soạn thảo1MN1Xóa, lưu trữ, khôi phục3M
+N12Quét quy tắc chung trên mọi bảng✓ XongN7Gọn màn Soạn thảo1MN1Xóa, lưu trữ, khôi phục3M
 #### Lô 2 · Hộp và trang cấu hình
 Dựng các hộp còn là toast; ghép A10.
 N2Hộp chọn đích, xem trước, xác nhận3MN3Ghép A10: Bộ công cụ, Công cụ và kiểm tra2LN9Cài đặt còn lại1SN14Hệ quả dây chuyền và định danh5M
@@ -42,12 +42,13 @@ N12
 #### Quét quy tắc chung trên mọi bảng
 S
 Việc cơ học, chạy bằng script như lượt đổi dropdown 01/12.
-Sửa lạiQuy tắc #71: mọi biểu đồ, sơ đồ, bảng cuộn và kéo được (đã áp F1–F5, A8)
-Sửa lạiNhóm chọn có nút “+ thêm” (A8 bSubs) theo quy tắc dropdown
-Sửa lạiĐích bấm tối thiểu 24px: A16 Bộ lịch (48 chỗ), A13 sơ đồ nhánh (33), A15 (23), lưới Wiki × Timeline (30)
-Sửa lạiGom cỡ chữ: hộp Công cụ nâng cao có 15 cỡ
-Sửa lạiA15: thu gọn mục trống
-5 việc · 0 từ F2Bảng: Mọi bảng chưa ghép, A0Cần trước: N0 (không bắt buộc)
+Đã xongQuy tắc #71: mọi biểu đồ, sơ đồ, bảng cuộn và kéo được (đã áp F1–F5, A8)A6 bảng Timeline thêm kéo. Các bảng còn lại đã kéo được (A0, A13, A16–A18) hoặc không có vùng tràn.
+Đã xongNhóm chọn có nút “+ thêm” (A8 bSubs) theo quy tắc dropdownA8 Gắn với, Người nói, Người nhận và A0 Wiki × Timeline › Chủ thể thành dropdown có ô lọc và nhóm; bỏ cửa sổ danh sách giữa màn.
+Đã xongĐích bấm tối thiểu 24px: A16 Bộ lịch (48 chỗ), A13 sơ đồ nhánh (33), A15 (23), lưới Wiki × Timeline (30)Nới vùng bấm, giữ hình: chấm, công tắc, đường dẫn ở A0, A7–A9, A12–A18, B5. A16, A17: chấm cách nhau dưới 24px chỉ giữ chấm ưu tiên, nhãn cảnh sát nhau gộp (4.1–4.3). Cột thu ở lưới Wiki × Timeline rộng 26px. Còn: chữ đã gán trong bài A15, là đích trong dòng chữ nên được miễn.
+Đã xongGom cỡ chữ: hộp Công cụ nâng cao có 15 cỡCòn 4 cỡ chữ (12 · 13 · 14,5 · 30). Mỗi thẻ một dòng theo mức đang xem, mức kia vào chú thích; hộp vừa một màn.
+Đã xongA15: thu gọn mục trốngMục chưa có bài, chưa điền trường thu thành một dòng có “+ thêm” (Q-10).
+Đã xongThêm khi quét: nút chọn gốc ở Trang-thai §5Hộp Dời / Sao chép / Liên kết trích dẫn bỏ radio gốc, dùng nút role=radio có chấm tự vẽ.
+5 việc · 0 từ F2 · xong 15/12Bảng: Mọi bảng chưa ghép, A0Cần trước: N0 (không bắt buộc)
 N7
 #### Gọn màn Soạn thảo
 1 chưa cóM

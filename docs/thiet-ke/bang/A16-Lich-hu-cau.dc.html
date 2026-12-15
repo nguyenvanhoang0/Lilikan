@@ -1298,7 +1298,24 @@ button.sh-fold:hover{background:var(--line2)}
 .lh-wtft{position:absolute;font-size:11px;color:#C2452D;white-space:nowrap;background:var(--surface);padding:0 4px;border-radius:4px}
 
 
-.lh-wt,.lh-schema{cursor:grab}.lh-wt[data-grab],.lh-schema[data-grab]{cursor:grabbing;user-select:none}</style>
+.lh-wt,.lh-schema{cursor:grab}.lh-wt[data-grab],.lh-schema[data-grab]{cursor:grabbing;user-select:none}
+/* N12 · đích bấm tối thiểu 24px (F5 lô 1, 15/12) */
+.lh-mld::after,.lh-mls::after,.lh-mlm::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,24px);height:max(100%,24px);transform:translate(-50%,-50%);border-radius:6px}
+
+/* N12 · Bộ lịch: nhãn cảnh và dấu sự kiện lặp cao 24px */
+.lh-mls{top:10px;height:24px;min-width:24px}
+.lh-mls::before{top:-10px;height:10px}
+.lh-mlm{top:7px;height:24px}
+
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+</style>
 </helmet>
 <div class="lh" style="{{rootVars}}" onPointerDown="{{panD}}" onPointerMove="{{panM}}" onPointerUp="{{panU}}" onPointerLeave="{{panU}}"><div class="lh-pg">
 
@@ -1845,6 +1862,10 @@ class Component extends DCLogic {
       const n = C.L.neo || {};
       if (n.cal && CAL[n.cal] && n.at && isFinite(C.tA) && C.tA >= r0 && C.tA <= r1) { const pl = px(C.tA); for (let q = dots.length - 1; q >= 0; q--) { const m0 = /left:([-\d.]+)px/.exec(dots[q].s); if (m0 && Math.abs(+m0[1] - pl) < 8) dots.splice(q, 1); } }
       if (n.cal && CAL[n.cal] && n.at && isFinite(C.tA) && C.tA >= r0 && C.tA <= r1) dots.push({ s: 'left:' + px(C.tA) + 'px;--c:' + col, k: 'link', on: yes(inOn(C.tA)), t: C.lab(C.tA).moc, tip: 'Neo: ' + C.lab(C.tA).moc + ' = ' + CAL[n.cal].lab(C.tA).moc + ' (' + CAL[n.cal].L.ten + ')', go: () => setCur(C.tA) });
+      // N12: đích bấm ≥ 24px · chấm cách nhau dưới 24px thì giữ neo > chấm lớn > chấm nhỏ; phóng to để thấy đủ
+      { const xq = (d) => +(/left:([-\d.]+)px/.exec(d.s) || [0, 0])[1]; const keep = [];
+        ['link', 'big', 'small'].forEach(k => dots.filter(d => d.k === k).forEach(d => { if (!keep.some(q => Math.abs(xq(q) - xq(d)) < 24)) keep.push(d); }));
+        dots.splice(0, dots.length, ...keep.sort((a, b) => xq(a) - xq(b))); }
       // nhãn không chồng nhau: neo > chấm lớn > chấm nhỏ; nhãn dưới (lớn, neo) và nhãn trên (nhỏ) là hai hàng riêng
       { const occ = { lo: [], hi: [] }; const xOfD = (d) => +(/left:([-\d.]+)px/.exec(d.s) || [0, 0])[1];
         ['link', 'big', 'small'].forEach(k => dots.filter(d => d.k === k).sort((a, b) => xOfD(a) - xOfD(b)).forEach(d => { if (!d.t) return; const x = xOfD(d), w = d.t.length * 6.6 + 8; const row = k === 'small' ? occ.hi : occ.lo;
@@ -1863,6 +1884,12 @@ class Component extends DCLogic {
       links.push({ s: 'left:' + px(C.tA) + 'px;top:' + y1 + 'px;height:' + (y2 - y1) + 'px', t: (n.uoc ? '≈ ' : '') + O.L.ten + ' ' + O.lab(C.tA).dshort + ' = ' + C.L.ten + ' ' + C.lab(C.tA).dshort + (n.uoc ? ' (ước lượng ± ' + n.uoc + ' ' + O.dayB.ten + ')' : ''), go: () => setCur(C.tA) }); });
     const KVC = {}; X.kv.forEach((k, i) => { KVC[k[0]] = ['#5B6475', '#8A5CC2', '#2A9D8F', '#B7791F'][i % 4]; });
     const scMk = SC.map((s, i) => ({ i, t: scT[i] })).filter(p => p.t !== null && p.t >= r0 && p.t <= r1).map(p => ({ s: 'left:' + px(p.t) + 'px;--c:' + (KVC[SC[p.i].kv] || '#5B6475'), t: SC[p.i].lab, on: yes(KVF === 'all' || SC[p.i].kv === KVF), tip: SC[p.i].lab + ' · ' + SC[p.i].name + ' · ' + (KVN[SC[p.i].kv] || '') + ' · ' + LBk(SC[p.i].kv, p.t).s, go: () => setCur(p.t, { tsel: sw(p.i, st.tsel) }) }));
+    // N12: nhãn cảnh sát nhau gộp thành một nhãn (4.1–4.3), bấm tới cảnh đầu; phóng to để tách
+    { const xq = (d) => +(/left:([-\d.]+)px/.exec(d.s) || [0, 0])[1]; const wq = (t) => Math.max(24, t.length * 6.5 + 10); const out = [];
+      scMk.slice().sort((a, b) => xq(a) - xq(b)).forEach(m => { const l = out[out.length - 1];
+        if (l && xq(m) < l.x1 + wq(m.t) / 2 + 2) { l.n++; l.last = m.t; l.tips.push(m.tip); if (m.on === 'true') l.on = 'true'; l.x1 = Math.max(l.x1, xq(m) + wq(m.t) / 2); }
+        else out.push(Object.assign({}, m, { n: 1, last: m.t, tips: [m.tip], x1: xq(m) + wq(m.t) / 2 })); });
+      scMk.splice(0, scMk.length, ...out.map(m => Object.assign(m, { t: m.n > 1 ? m.t + '–' + m.last : m.t, tip: m.n > 1 ? m.n + ' cảnh sát nhau · ' + m.tips.join(' / ') + ' · phóng to để tách' : m.tip }))); }
     const curIn = CUR >= r0 && CUR <= r1;
     const durAny = (m) => { m = Math.abs(m); for (const C of NOWORD0.filter(D => !D.L.theo && !D.L.chu)) { let best = null; C.chain.concat(C.L.bac.map(x => C.B[x.id])).forEach(b => { if (!b || b.kieu === 'mo' || b.kieu === 'mot') return; const w = C.wlen(b); if (w >= DAY * 0.99 && w <= m * 1.0001 && (!best || w > best[0])) best = [w, b.ten]; });
         if (best && best[0] >= DAY * 28) { const v = m / best[0]; return fmtD(v, v >= 100 ? 0 : 1) + ' ' + best[1]; } } return durT(m); };
@@ -2155,6 +2182,9 @@ class Component extends DCLogic {
     const leIn = (e) => LEF === 'all' || (LEF === 'nv' ? (e.loai === 'sinh' || e.loai === 'gio') : (e.loai === 'le' || e.loai === 'khac'));
     const leMk = []; LE.filter(leIn).forEach(e => leOcc(e, r0, r1).out.forEach(o => { if (KVF !== 'all' && o.kv !== KVF) return; if (leMk.length > 220) return;
       leMk.push({ x: px(o.t), s: 'left:' + px(o.t) + 'px;--c:' + LECOL[e.loai], t: e.ten, tip: e.ten + (o.seq ? ' · lần ' + o.seq : '') + ' · ' + (KVN[o.kv] || '') + ' · ' + leLab(o).s + (o.note ? ' · ' + o.note : ''), go: () => setCur(o.t, { lesel: sw(e.id, st.lesel) }) }); }));
+    // N12: dấu sự kiện lặp cách nhau dưới 24px gộp vào dấu trước
+    { const keep = []; leMk.slice().sort((a, b) => a.x - b.x).forEach(m => { const l = keep[keep.length - 1]; if (l && m.x - l.x < 24) { l.more = (l.more || 0) + 1; l.tip = l.tip.replace(/ · và \d+ lần khác gần đó$/, '') + ' · và ' + l.more + ' lần khác gần đó'; } else keep.push(m); });
+      leMk.splice(0, leMk.length, ...keep); }
     { const occ = []; leMk.sort((a, b) => a.x - b.x); leMk.forEach((m, i) => { const w = m.t.length * 6.2 + 14; const nx = leMk.slice(i + 1).find(q => q.x > m.x + 1); if ((nx && nx.x < m.x + w) || occ.some(([a, b]) => m.x - 4 < b && m.x + w > a)) m.t = ''; else occ.push([m.x - 4, m.x + w]); }); }
     // ---------------------------------------------------------------- mục 5: danh sách, sửa, các lần xảy ra
     const LS = LE.find(e => e.id === st.lesel[exk]) ? st.lesel[exk] : (LE[0] || {}).id; const E5 = LE.find(e => e.id === LS) || null;
