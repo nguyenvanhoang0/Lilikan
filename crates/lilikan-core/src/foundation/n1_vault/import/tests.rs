@@ -347,6 +347,7 @@ fn metered_preview(
                 bytes,
                 files,
                 version: 2,
+                ratio: 20,
             },
         )
     })
@@ -436,5 +437,6 @@ fn c07_distinguishes_legacy_samples_from_invalid_utf8_and_unicode() {
 }
 
 mod legacy_cases;
+mod zip_cases;
 
 mod receipt_batches;

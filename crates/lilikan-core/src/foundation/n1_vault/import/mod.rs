@@ -61,6 +61,25 @@ fn preview_with_limits(
     codecs: &CodecRegistry<'_>,
     limits: Limits,
 ) -> Result<ImportPreview, AppError> {
+    preview_source(vault, source, codecs, limits, &mut ZipProbe::default())
+}
+
+/// Số đo trên đường đọc ZIP thật: mục đã duyệt, lượt mở nội dung, byte giải nén đã đọc.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+struct ZipProbe {
+    listed: usize,
+    opens: usize,
+    bytes_read: u64,
+}
+
+fn preview_source(
+    vault: &Vault,
+    source: &Path,
+    codecs: &CodecRegistry<'_>,
+    limits: Limits,
+    probe: &mut ZipProbe,
+) -> Result<ImportPreview, AppError> {
+    let _ = probe;
     let package = directory::check_directory(source, codecs, limits)?;
     preview::compare(vault, package)
 }
