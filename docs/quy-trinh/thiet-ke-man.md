@@ -14,6 +14,12 @@ Phiếu chỉ bắt đọc hai thứ: các mục quy tắc trong tệp này và 
 
 Trước khi vẽ một điều khiển, tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §A: dùng thành phần đã dựng trong app (cột «App»), không có thì dùng mẫu đã chốt trên canvas (cột «Bảng · dòng»).
 
+**Phải báo** mọi thiết kế nằm ngoài danh sách dùng chung (§A của tra cứu) mà dùng lại được ở chỗ khác, hoặc có thể đang được phiếu khác vẽ song song (ví dụ: thanh lọc, hộp nhiều bước kiểu mới, thẻ tiến độ, trục kéo được, ô chọn ngày theo lịch hư cấu). Cách báo:
+
+1. **Trước khi vẽ**: tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §D. Đã có phiếu khác đăng ký cùng thứ thì dùng lại hoặc ghi chỗ khác nhau vào hàng đó, không vẽ bản thứ hai. Chưa có thì thêm một hàng «đang vẽ» (tên, phiếu, bảng canvas, chỗ sẽ dùng) trong commit đầu của phiếu, trước khi vẽ.
+2. **Khi xong**: đổi hàng sang «đã chốt», ghi bảng và mục chứa bản chuẩn; ghi vào Bàn giao mục **Thành phần mới** và câu hỏi cho chủ dự án nếu thấy hai phiếu đang vẽ trùng.
+3. TL chuyển hàng đã chốt sang §A khi phiếu dựng thành phần đó gộp vào app.
+
 Cần biến thể mới thì ghi vào mục **Thành phần mới** của Đặc tả màn: tên, khác mẫu gần nhất ở đâu, mọi chỗ sẽ dùng. Một thành phần mới chỉ dùng ở một chỗ là dấu hiệu nên dùng lại mẫu cũ.
 
 ## 3. Chỉ số đích của mỗi màn
@@ -85,7 +91,7 @@ Mỗi màn một khối chữ trên bảng canvas, theo đúng thứ tự:
 8. **Chỉ số** — §3, trước → sau.
 9. **Bảng đối chiếu dữ liệu** — chữ, số ↔ trường; dòng Cần chốt.
 
-Bàn giao của phiếu ghi phiên bản canvas, các bảng đã đổi, số đo trước → sau, phím mới và các dòng Cần chốt.
+Bàn giao của phiếu ghi phiên bản canvas, các bảng đã đổi, số đo trước → sau, phím mới, **thành phần mới đã báo ở §D của tra cứu** và các dòng Cần chốt.
 
 ## 9. Chỉnh hợp
 
