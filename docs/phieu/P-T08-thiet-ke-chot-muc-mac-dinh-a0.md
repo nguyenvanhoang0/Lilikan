@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N0 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md), [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md), [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md), [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -61,15 +61,17 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
-  - Không áp dụng mục 1, 2 của §11.4 (phiếu quyết định, không vẽ màn): thay bằng hàng quyết định ở A1.2 có số đo từng phương án.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Mục 1, 2. Phiếu quyết định dùng hai hàng đề nghị A1.2 có số đếm, bảng lối hiện/ẩn và các neo cập nhật F1, F2, F4, F5 trong mẫu. Không có màn hoặc Bảng tương tác mới. F5/N0 chờ lời chọn để Claude 1 ghép.
+  - Mục 3. Hai phương án dùng dự toán theo F4/N7 và cùng lối bật trong 3 thao tác của P-T11. Đo lại toàn khung khi ghép, xác nhận đích Bảng lệnh cho từng công cụ khả dụng.
+  - Mục 4. Đã đối chiếu §D trên `main` và PR #293. Chỉ tái dùng thành phần, không có hàng đăng ký.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -78,4 +80,10 @@ Vẽ lại A0; đổi bộ công cụ (P-T11). Mã giao diện và nối lệnh 
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra cứu §A1–2, A4, A6–7, B1–2, C1, D theo đoạn liên quan. 09 dòng 69–124, 17 dòng 126–150 và 160–192, A10 dòng 1–63 (HTML dòng 1122), T2 dòng 8–49/57–65, T3 dòng 1–22, T4 dòng 1–16/35–51, A1.1 dòng 7–41, A1.2 #51/#83/#87 và §5, F1 dòng 17–67, F2 dòng 16–29 (HTML dòng 999), F4 dòng 1–37 (HTML dòng 1026), F5/N7 dòng 52–65. PR #292, đặc tả P-T11 các đoạn lối vào, chỉ số, đối chiếu §01, §02, §04a, §06, §07.
+- **Đoạn A0** Bản chữ 265–271. Bản chép HTML, các đoạn 1965, 2099–2142, 2235–2246, 2393–2408, 2510–2517, 2541–2549, 3153–3231, 3288–3370, 3430–3465, 3665–3732, 3796–3911, 4006–4020, 4194–4207, 4250–4256, 4458–4464, 4490–4499, 4528–4588, 4730–4737. A10/T2–T4 thiếu giá trị khởi tạo, cách tạo Truyện, ray đã đổi ở A0 và đích còn là toast.
+- **Mẫu** [Hàng đề nghị A1.2 và các neo F1/F2/F4/F5](../thiet-ke/mau/P-T08/muc-mac-dinh-a0.html), dựa trên bản chép `ed383b7`.
+- **Số đo** N7 65 mở Tài liệu / 43 đóng → dự toán 40 (Viết tự do), 42 (Kết hợp) ở 1440 × 900. Bỏ 15/7 ký tự nhãn, tổng ký tự cần đo khi ghép. Bật thêm từ lối cụt → 3 thao tác qua Bảng lệnh và xem trước.
+- **Thành phần mới và phím mới** Không. Tái dùng T2/T4, §A2/§A4, A11, A10 và P-T11.
+- **Cần chốt** Đích bật thẳng từng mô-đun khi ghép P-T11. Tiêu hao 5 giờ trước → sau không hiển thị, 1 phiên, không có số ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Chọn A Viết tự do (đề nghị) hay B Kết hợp? Quyết định áp cho bản mẫu A0 hay cả lần tạo Truyện đầu của app khi Thư viện chưa có mặc định (§4.1 của 17)?

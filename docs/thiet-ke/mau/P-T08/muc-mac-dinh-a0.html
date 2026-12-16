@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- Dữ liệu mẫu, không phải hợp đồng. Số đếm sau là dự toán thiết kế. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P-T08 · Mức mặc định của bản mẫu A0</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F3F5F2; --surface: #FFFFFF; --ink: #20302A;
+      --muted: #58655E; --ctl: #77857D; --accent: #325F4B; --sel: #E3EAE4;
+      --focus: #1D5FD0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #19231F; --surface: #232F28; --ink: #E7EFE8;
+        --muted: #A9B8AD; --ctl: #8C9C92; --accent: #ABD2B8; --sel: #2D4034;
+        --focus: #8DB8FF;
+      }
+    }
+    @media (forced-colors: active) {
+      :root {
+        --bg: Canvas; --surface: Canvas; --ink: CanvasText; --muted: CanvasText;
+        --ctl: ButtonText; --accent: LinkText; --sel: Canvas; --focus: Highlight;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 "Segoe UI", sans-serif; }
+    main { max-width: 78rem; margin: auto; padding: clamp(1rem, 4vw, 3.5rem); }
+    header { padding-bottom: 1.4rem; border-bottom: 1px solid var(--ctl); }
+    section { margin-top: 2.5rem; }
+    h1, h2, h3 { line-height: 1.2; margin: 0 0 .75rem; }
+    h1 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.1rem; }
+    p { margin: .55rem 0; }
+    .note { color: var(--muted); }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    article, .table { background: var(--surface); border: 1px solid var(--ctl); border-radius: .65rem; }
+    article { padding: 1.2rem; }
+    article p + p { margin-top: .85rem; }
+    .summary { background: var(--sel); padding: .65rem .85rem; border-radius: .35rem; }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: var(--sel); }
+    th, td { padding: .6rem .8rem; vertical-align: top; }
+    tbody tr + tr { border-top: 1px solid var(--ctl); }
+    a { color: var(--accent); }
+    a:focus-visible, .table:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    kbd { white-space: nowrap; border: 1px solid var(--ctl); border-radius: .25rem; padding: 0 .25em; }
+    @media (max-width: 700px) {
+      .choices { grid-template-columns: 1fr; }
+      table { min-width: 32rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="note">P-T08 · F5 / N0 · Hàng đề nghị cho A1.2</p>
+    <h1>Mức mặc định của bản mẫu A0</h1>
+    <p>Khi tác giả chưa đặt bộ riêng và tạo Truyện không kèm gói, A0 nên mở với <strong>Viết tự do</strong> hay <strong>Kết hợp</strong>?</p>
+    <p class="note">Chờ chủ dự án chọn · Dữ liệu mẫu, không phải hợp đồng · Bản chép A0 trên main tại <code>ed383b7</code>.</p>
+  </header>
+
+  <section aria-labelledby="muc-hien-tai">
+    <h2 id="muc-hien-tai">1. Mức đang vẽ trong A0</h2>
+    <p>Mặc định Cài đặt là <strong>Kết hợp</strong>, mức Soạn thảo minh họa là <strong>Cơ bản</strong>, và nhãn bộ ở Truyện mới là Kết hợp chưa kèm gói. Bảng dưới lấy các mức thực tế trong bản mẫu. Mô tả «Mọi công cụ ở mức Cơ bản» của A0 rộng hơn giá trị đang vẽ.</p>
+    <p>Truyện vừa tạo ở Thư viện. Lần mở Soạn thảo tính từ lúc mở Chương đầu. A0 mặc định Bình thường, cột Tài liệu mở trong tab một khung. Cột đóng khi mở tab nhiều khung theo N7. Ray hiện các nút Cảnh và Mệnh đề theo chế độ bản mẫu, nên Mệnh đề vẫn xuất hiện dù mặc định M6 tắt.</p>
+    <div class="table" tabindex="0" role="region" aria-label="Ma trận mức theo mô-đun">
+      <table>
+        <thead><tr><th scope="col">Mô-đun</th><th scope="col">A0 hiện tại</th><th scope="col">A · Viết tự do</th><th scope="col">B · Kết hợp</th><th scope="col">Lối sử dụng theo mức hiệu lực</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">M1 · Ý tưởng</th><td>Cơ bản</td><td>Cơ bản</td><td>Cơ bản</td><td>Ghi ý tưởng nhanh ở Soạn thảo, mục Ý tưởng ở Thư viện. Cách viết chỉ cấp phần ghi nhanh và thẻ. Gieo và thu hoạch theo cảnh cần Timeline.</td></tr>
+          <tr><th scope="row">M2 · Wiki</th><td>Cơ bản</td><td>Tắt</td><td>Cơ bản</td><td>Ở B, hiện hồ sơ và mục Wiki trong Thư viện và Tài liệu. Lệnh tham chiếu Wiki phụ thuộc tính năng và ngữ cảnh; canon nguồn và hồ sơ dùng chung chưa mở.</td></tr>
+          <tr><th scope="row">M3 · Quan hệ và thế giới</th><td>Cơ bản</td><td>Tắt</td><td>Cơ bản</td><td>Ở B, hiện quan hệ trực tiếp và gia phả qua hồ sơ Wiki và lối Quan hệ; chưa mở lớp nâng cao. Cần M2.</td></tr>
+          <tr><th scope="row">M4 · Timeline</th><td>Cơ bản</td><td>Tắt</td><td>Cơ bản</td><td>Ở B, hiện ray Cảnh, mục Timeline trong Tài liệu và lối Timeline trong Thư viện, ＋ tab. Có thứ tự kể, Arc và cảnh. Ngang, Làn và gắn đầu/cuối cảnh nâng cao theo lối xem mức của P-T11.</td></tr>
+          <tr><th scope="row">M5 · Lịch và thời gian thế giới</th><td>Tắt</td><td>Tắt</td><td>Tắt</td><td>Ẩn lối quản lý lịch, gắn giờ và trục thời gian thế giới. Cần M4.</td></tr>
+          <tr><th scope="row">M6 · Mệnh đề</th><td>Tắt</td><td>Tắt</td><td>Tắt</td><td>Ẩn ray, tab, lối thêm lượt và đích Mệnh đề trong Tài liệu. Cần M2. Khi M4 tắt, lượt theo Chương.</td></tr>
+          <tr><th scope="row">M7 · Dữ kiện theo mốc</th><td>Tắt</td><td>Tắt</td><td>Tắt</td><td>Ẩn lối Wiki × Timeline dành cho dữ kiện theo mốc và chức năng người biết, tiết lộ, mốc đang thử. Cần M2 và M4. B có thể đọc lớp Có mặt / Được nhắc Cơ bản của Timeline tại đích đã bố trí.</td></tr>
+          <tr><th scope="row">M8 · Hành trình viết</th><td>Tắt</td><td>Tắt</td><td>Tắt</td><td>Ẩn lối phiên, cột mốc, mục tiêu và xu hướng của mô-đun. Ghi cá nhân theo thiết lập riêng ở N6.</td></tr>
+          <tr><th scope="row">M9 · Tiến độ và đăng kỳ</th><td>Tắt</td><td>Tắt</td><td>Tắt</td><td>Ẩn ghi lần đăng, kho chờ đăng và lịch đăng. Nhãn Chương vẫn chọn được.</td></tr>
+          <tr><th scope="row">M10 · Đối chiếu bản dịch</th><td>Tắt</td><td>Tắt</td><td>Tắt</td><td>Ẩn lối đối chiếu hai bản, rà và gói ngữ cảnh.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Sáu phần nền luôn hoạt động. Cả hai phương án lấy tập tính năng của cách viết A10. Mức trong bảng là kết quả suy ra, giữ nguyên quy tắc ghim, gói và kế thừa của 17 §4.1.</p>
+
+    <h3>Cột công cụ của Soạn thảo</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Các nút cột công cụ">
+      <table>
+        <thead><tr><th scope="col">Nút trên ray</th><th scope="col">A0 hiện tại</th><th scope="col">A · Viết tự do</th><th scope="col">B · Kết hợp</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Tài liệu</th><td>Mở mặc định. Có mục Truyện, Wiki và Timeline.</td><td>Ray hiện. Mục Truyện, cột đóng.</td><td>Ray hiện. Mục Truyện, Wiki, Timeline, cột đóng.</td></tr>
+          <tr><th scope="row">Cảnh</th><td>Hiện. Timeline Cơ bản, cột đóng.</td><td>Ẩn.</td><td>Hiện. Timeline Cơ bản, cột đóng.</td></tr>
+          <tr><th scope="row">Mệnh đề</th><td>Hiện trên ray dù M6 tắt. Cột đóng.</td><td>Ẩn.</td><td>Ẩn.</td></tr>
+          <tr><th scope="row">Phiên bản</th><td>Hiện. Cơ bản, cột đóng.</td><td>Hiện. Cơ bản, cột đóng.</td><td>Hiện. Cơ bản, cột đóng.</td></tr>
+          <tr><th scope="row">Kiểm tra</th><td>Hiện. Cơ bản, cột đóng.</td><td>Hiện. Cơ bản, cột đóng.</td><td>Hiện. Cơ bản, cột đóng.</td></tr>
+          <tr><th scope="row">Ghi chú</th><td>Hiện. Cơ bản, cột đóng.</td><td>Hiện. Cơ bản, cột đóng.</td><td>Hiện. Cơ bản, cột đóng.</td></tr>
+          <tr><th scope="row">Thêm công cụ</th><td>Hiện. Lối Công cụ nâng cao có đích đang giữ chỗ.</td><td>Hiện. Đích Công cụ nâng cao theo P-T11.</td><td>Hiện. Đích Công cụ nâng cao theo P-T11.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Wiki theo thẻ nằm trong Tài liệu. Ý tưởng có lối ghi nhanh. Các lối này đã có vị trí trong bản mẫu.</p>
+  </section>
+
+  <section aria-labelledby="phuong-an">
+    <h2 id="phuong-an">2. Hai hàng đề nghị cho A1.2</h2>
+    <div class="choices">
+      <article aria-labelledby="pa-a">
+        <h3 id="pa-a">A · Viết tự do</h3>
+        <p class="summary"><strong>40 điều khiển dự kiến</strong> · M1 Cơ bản</p>
+        <p>Thanh viết giữ Ý tưởng, Ghi chú, Tìm và Thêm. Ray giữ Tài liệu, Phiên bản, Kiểm tra, Ghi chú và Thêm công cụ.</p>
+        <p>Ẩn lối trực tiếp M2–M10. Ẩn Wiki trong Chèn, thanh nổi, tra cứu và Tài liệu. Ẩn Cảnh trên thanh và ray, lối Timeline trong Tài liệu, Thư viện và ＋ tab. Ẩn cả đích Quan hệ phụ thuộc Wiki.</p>
+        <p>Phù hợp khi tác giả muốn viết trước và quyết định về hồ sơ, cảnh sau. Tra hồ sơ và lập cảnh cần bật thêm.</p>
+      </article>
+      <article aria-labelledby="pa-b">
+        <h3 id="pa-b">B · Kết hợp</h3>
+        <p class="summary"><strong>42 điều khiển dự kiến</strong> · M1–M4 Cơ bản</p>
+        <p>Giữ các lối viết của A, thêm các lối Cảnh, Wiki và Quan hệ Cơ bản đã có vị trí. Chừa một vị trí Cảnh trên thanh cho lối tới mức Timeline theo P-T11, kể cả khi chưa có cảnh.</p>
+        <p>Ẩn lối trực tiếp M5–M10. Riêng M6 ẩn cả ray Mệnh đề. Công cụ Nâng cao của M1–M4 đi qua lối xem mức hoặc Bảng lệnh. Cơ bản chưa cấp chức năng ngoài tập tính năng của bộ.</p>
+        <p>Phù hợp nếu muốn có hồ sơ và cảnh ngay khi viết Chương đầu. Nền đầu tiên vẫn ở mức Dày do hai lối Cảnh hiện diện thường trực so với A.</p>
+      </article>
+    </div>
+    <p><strong>Đề nghị A.</strong> Giữ việc viết và ghi ý tưởng sẵn, đồng thời đạt ngưỡng 40 điều khiển trên cùng ca so. B giữ thêm lối cho tác giả thường đi lại giữa bản văn, hồ sơ và cảnh.</p>
+
+    <h3>Số đo trước → sau · 1440 × 900</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Số đo F4">
+      <table>
+        <thead><tr><th scope="col">Chỉ số</th><th scope="col">A0 và mốc so</th><th scope="col">A · Viết tự do</th><th scope="col">B · Kết hợp</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Điều khiển trong khung</th><td>N7: 65 mở Tài liệu, 43 đóng cột trên cùng bản văn minh họa.</td><td>65 → <strong>40</strong>. Từ 43 trừ ray Mệnh đề, ray Cảnh và nút Cảnh trên thanh.</td><td>65 → <strong>42</strong>. Từ 43 trừ ray Mệnh đề.</td></tr>
+          <tr><th scope="row">Ký tự trong khung</th><td>F4 trước N7: 1.275 khi mở Tài liệu, 879 khi đóng cột.</td><td>Bớt 15 ký tự nhãn trên nền đóng cột sau N7. Đích ≤1.200.</td><td>Bớt 7 ký tự nhãn trên nền đóng cột sau N7. Đích ≤1.200.</td></tr>
+          <tr><th scope="row">Bật thêm từ vùng viết</th><td>Lối cũ từ Công cụ nâng cao tới cấu hình dừng ở toast. F2 s6 ghi 4 bước đến toast.</td><td>3 qua Bảng lệnh → xem trước → áp.</td><td>3 qua Bảng lệnh → xem trước → áp.</td></tr>
+          <tr><th scope="row">Lối vào cụt</th><td>F2 s6, r6, t6 chỉ ra lối cụt ở cấu hình.</td><td>0 theo thiết kế, dùng đích P-T11.</td><td>0 theo thiết kế, dùng đích P-T11.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Cách đếm như F4. Giữ cùng bản văn, khung, phông và trạng thái Bình thường sau N7. Tắt menu, thanh nổi, tìm và cột. Đếm phần nhìn thấy, gồm cả đích giải thích mức nếu hiện. Chênh ký tự là số ký tự của «Mệnh đề» và hai nhãn «Cảnh» khi bỏ các nút tương ứng. Tổng ký tự, cỡ chữ, đích bấm và phép đo 1100 px cần xác nhận khi ghép với cùng ca F4 và với Chương mới. Khi ghép, nghiệm thu đích bấm ≥24 px, ≤4 cỡ chữ giao diện và kiểm lại ở 1100 px. Ưu tiên ≤1.200 ký tự, trần của phiếu là 70 điều khiển và 2.000 ký tự.</p>
+  </section>
+
+  <section aria-labelledby="bat-them">
+    <h2 id="bat-them">Bật thêm công cụ đang ẩn</h2>
+    <p><strong>3 thao tác khi Chương đang mở.</strong> Từ thanh điều hướng hoặc vùng viết, <kbd>Ctrl+Shift+P</kbd> (1) → chọn đích bật mô-đun hoặc mức đang cần trong nhóm Truyện (2) → bấm Bật theo mức ở xem trước (3). Dùng mẫu bật Timeline Nâng cao của P-T11 §02 và §07. Đích khả dụng xuất hiện sẵn trong nhóm của Truyện, không bắt buộc nhập chữ để tìm. Xem trước gộp mô-đun gốc còn thiếu ở Cơ bản trong cùng lượt áp.</p>
+    <ul>
+      <li><strong>A.</strong> M2–M10 dùng cùng đường 3 thao tác để bật, kể cả Wiki cho Quan hệ hoặc Mệnh đề, Timeline cho Lịch, Wiki và Timeline cho Dữ kiện theo mốc. M1 có thể nâng tại cùng lối.</li>
+      <li><strong>B.</strong> M5–M10 dùng đường 3 thao tác. M1–M4 đã ở Cơ bản, chọn thẳng đích nâng mức khi cần. Ví dụ bật Timeline Nâng cao, rồi dùng Ngang, Làn trong Timeline sau khi áp.</li>
+      <li><strong>Cột đóng.</strong> Bấm nút ray đang hiện để mở cột (1 tại Soạn thảo, 2 từ thanh điều hướng). Tính năng nâng cao trong cột và mức mô-đun đi qua đường 3 thao tác ở trên. Lối dài qua Thêm công cụ và A10 vẫn tra được khi muốn xem toàn bộ.</li>
+    </ul>
+    <p>Esc hoặc Hủy từ xem trước mất 1 thao tác, giữ cấu hình và trả focus theo đích gọi. Sau khi áp, giữ đúng Chương và vị trí viết. Lối mở cũ trỏ tới đích thật của P-T11. Ghi ý tưởng nhanh hiện khi có đích M03, theo F2 l5. Các mục N13 chưa hỗ trợ vẫn ẩn. Phép đếm chỉ dùng cho công cụ khả dụng trong bản đem ghép, có quyền cấu hình. Khi Windows đang ghép chữ, giữ quy tắc nhường phím cho bộ gõ ở §A6.</p>
+    <p><strong>Tái dùng.</strong> Ray T4 và thanh T2/N7 hiện có, <code>Button.svelte</code>, <code>MenuList</code>, <code>Dialog</code> theo §A2/§A4, Bảng lệnh A11, các đích A10 và xem trước tác động do P-T11 vẽ. Phiếu này có 0 thành phần mới, 0 phím mới.</p>
+    <p><strong>Dữ liệu.</strong> Mức hiệu lực theo cấu hình phạm vi và bộ Truyện đã nhận ở đặc tả 17 §4.1–4.2. Áp lựa chọn cho Truyện mới, Quyển theo mức Truyện trừ khi có chỉnh riêng. Giữ bộ mặc định và tùy chọn mở cột tác giả đã đặt. Áp bộ qua A10. Tập tính năng hiệu lực quyết định lối nào khả dụng.</p>
+    <p><strong>Cần chốt.</strong> 17 quy định Thư viện chưa đặt mặc định chỉ có lõi. Hai phương án là cấu hình khởi tạo <em>bản mẫu A0</em> khi không có bộ riêng. Nếu muốn dùng làm mặc định của app ở lần tạo Truyện thực đầu tiên, chủ dự án và TL cần quyết định lúc cấp bộ mặc định trong luồng tạo Truyện. Cần kiểm các đích bật trực tiếp cho từng mô-đun còn ẩn khi ghép P-T11. Nếu một đích còn phải ghé Tinh chỉnh rồi chọn mức, đường đó vượt 3 thao tác và chưa đạt.</p>
+  </section>
+
+  <section aria-labelledby="chot">
+    <h2 id="chot">3. Ghi sau khi chủ dự án chọn</h2>
+    <p>Chưa có lời chốt. Mục này không vẽ màn vì chỉ ghi kết quả chọn bộ mặc định và điều kiện hiện lối trên màn có sẵn.</p>
+    <div class="table" tabindex="0" role="region" aria-label="Các neo chuyển vào canvas">
+      <table>
+        <thead><tr><th scope="col">Bảng</th><th scope="col">Nội dung để Claude 1 ghép</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A1.2 · Quyết định</th><td>Ghi hàng mới sau khi chủ dự án chọn A hoặc B, kèm mức từng mô-đun, cột đóng ở lần viết đầu và đường bật 3 thao tác.</td></tr>
+          <tr><th scope="row">F1 · Soạn thảo</th><td>Ghi điều kiện hiệu lực trên các cạnh tới Timeline, Wiki × Timeline, Mệnh đề và Quan hệ. Cạnh Bảng lệnh → xem trước → áp dùng đích theo P-T11. Giữ cạnh Cài đặt chỉ tới mặc định cho Truyện tạo sau này.</td></tr>
+          <tr><th scope="row">F2 · k5, s6, r6, t2, t6, c1</th><td>Ghi Bảng lệnh 1, bật một đích 3 từ vùng viết. Công cụ nâng cao mở hộp trong 2 từ thanh điều hướng, Công cụ và kiểm tra thêm 1 theo P-T11. t2 phân biệt nâng Timeline của Truyện đang viết với chỉnh mặc định ở Cài đặt. c1 giữ 3 tới trang. l5, r3, w6 và w13–15 ghi điều kiện hiện lối theo mức và theo khả dụng.</td></tr>
+          <tr><th scope="row">F4 · Soạn thảo, đóng cột</th><td>Ghi ca so N7 65/43 điều khiển và dự toán 40 hoặc 42 theo lựa chọn. Sau khi ráp đo lại 1440 × 900, gồm ký tự và đích bấm, rồi thay số dự toán bằng số đo.</td></tr>
+          <tr><th scope="row">F5 · N0</th><td>Đề nghị nhãn «Có 2 phương án · chờ chủ dự án chọn». Claude 1 gỡ N0 sau khi ghi quyết định vào A1.2. Các nhóm N1, N2, N4, N8, N14 lấy mức đã chọn để quyết định lối nào hiện sẵn.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Đối chiếu <a href="../../van-ban/A10-Bo-cong-cu.md">A10</a>, <a href="../../van-ban/F4-Mat-do-man-hinh.md">F4</a>, <a href="../../van-ban/F5-Nhom-viec.md">F5/N7</a>, <a href="https://github.com/nguyenvanhoang0/Lilikan/pull/292">P-T11 · PR #292</a>.</p>
+  </section>
+</main>
+</body>
+</html>
