@@ -51,7 +51,7 @@ lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử l
 lib_review_resolve = { loai = "mutation", buoc = 4, mo_ta = "Đánh dấu xong hoặc bỏ qua một việc" }
 ed_doc_open = { loai = "query", buoc = 3, mo_ta = "Mở Doc: nội dung bản làm việc, rev, quyền sửa, điểm Viết tiếp" }
 ed_doc_save = { loai = "mutation", buoc = 3, mo_ta = "Ghi bản làm việc với expected_rev; nhịp theo tham_so_mac_dinh [luu]" }
-ed_doc_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo bản thảo độc lập hoặc Doc trong Chương; bản thảo đã có bản trống ở cùng chỗ chứa thì mở lại, trả reused (17 §6.10)" }
+ed_doc_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo bản thảo độc lập, bản thảo trong Quyển (volume_id tùy chọn, Quyển phải thuộc Truyện của ngữ cảnh) hoặc Doc trong Chương; bản thảo đã có bản trống ở cùng chỗ chứa thì mở lại, trả reused (17 §6.10)" }
 ed_resume_get = { loai = "query", buoc = 4, mo_ta = "Điểm Viết tiếp và Mở gần nhất" }
 ed_resume_set = { loai = "mutation", buoc = 4, mo_ta = "Ghi điểm Viết tiếp (Doc, revision, vị trí con trỏ, cuộn) khi đổi đích hoặc đóng; bảng local_resume_points" }
 ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn" }
