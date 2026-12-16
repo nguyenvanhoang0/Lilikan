@@ -1,0 +1,287 @@
+<!doctype html>
+<!-- Dữ liệu mẫu, không phải hợp đồng. P-T11 · Công cụ và kiểm tra. Các liên kết mở lát cắt trạng thái tĩnh. -->
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ và kiểm tra · P-T11</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --paper:#fff; --ink:#20302a; --muted:#58655e;
+  --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4; --btn:#233d32; --onbtn:#fff;
+  --rail:#233d32; --rail-ink:#fff; --rail-on:#3f6654; --rail-on-ink:#fff;
+  --line:#d5ded7; --focus:#1d5fd0; --warn:#8f5409; --err:#8a2a1d;
+  --color-toast:#233d32; --on-toast:#fff; --scrim:#071a1590;
+  --large:28px; --heading:18px; --body:14px; --small:12px;
+}
+body:has(#giay:checked){--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--paper:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--btn:#3c624f;--rail:#efe9db;--rail-ink:#2c332a;--rail-on:#3c624f;--line:#dcd2be;--color-toast:#2c332a}
+body:has(#nga:checked){--bg:#faf8f0;--bg2:#f6f2e4;--surface:#fffcf4;--paper:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--btn:#3e6b56;--rail:#f6f2e4;--rail-ink:#26382c;--rail-on:#3e6b56;--line:#dedac9;--color-toast:#26382c}
+body:has(#co:checked){--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--paper:#fcfaf4;--ink:#24312b;--muted:#545c56;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--btn:#3e6b56;--rail:#e4eee3;--rail-ink:#24312b;--rail-on:#3e6b56;--line:#cfdccd;--color-toast:#24312b}
+body:has(#toi:checked){color-scheme:dark;--bg:#19231f;--bg2:#141c18;--surface:#232f28;--paper:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--btn:#abd2b8;--onbtn:#19231f;--rail:#12231c;--rail-ink:#e7efe8;--rail-on:#2d4034;--rail-on-ink:#e7efe8;--line:#45574b;--focus:#8db8ff;--err:#f4b3a6;--warn:#e8c27a;--color-toast:#abd2b8;--on-toast:#19231f}
+body:has(#contrast:checked){
+  color-scheme:dark;--bg:#000;--bg2:#000;--surface:#000;--paper:#000;--ink:#fff;--muted:#fff;--ctl:#fff;--accent:#ffe966;
+  --sel:#292500;--btn:#ffe966;--onbtn:#000;--rail:#000;--rail-ink:#fff;--rail-on:#ffe966;--rail-on-ink:#000;
+  --line:#fff;--focus:#ffe966;--err:#ffafb6;--warn:#ffe966;--color-toast:#ffe966;--on-toast:#000;
+}
+@media(forced-colors:active){
+  html body,html body:has(:is(#sang,#giay,#nga,#co,#toi,#contrast):checked) {--bg:Canvas;--bg2:Canvas;--surface:Canvas;--paper:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;--sel:Canvas;--btn:Highlight;--onbtn:HighlightText;--rail:Canvas;--rail-ink:CanvasText;--rail-on:Highlight;--rail-on-ink:HighlightText;--line:ButtonText;--focus:Highlight;--err:CanvasText;--warn:CanvasText;--color-toast:Canvas;--on-toast:CanvasText;--scrim:transparent}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--body)/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1{font-size:var(--large);line-height:1.25;overflow-wrap:anywhere}
+h2,h3{font-size:var(--heading);line-height:1.3}
+ul,ol{padding-inline-start:22px}
+small,.meta,.crumb,.status{font-size:var(--small);color:var(--muted)}
+.frame{display:none;min-height:900px;min-height:100svh;grid-template-rows:34px 52px auto 30px}
+.frame:first-child,.frame:target{display:grid}
+main:has(.frame:target) .frame:not(:target){display:none}
+.titlebar,.navbar{background:var(--rail);color:var(--rail-ink);border-bottom:1px solid var(--line)}
+.titlebar{font-size:var(--small);display:flex;align-items:center;padding:0 20px}
+.navbar{display:flex;align-items:center;gap:8px;padding:0 20px;white-space:nowrap}
+.brand{border:1px solid currentColor;border-radius:6px;width:29px;height:29px;display:grid;place-items:center;margin-right:10px;font-weight:700}
+.navitem{padding:7px 12px;text-decoration:none;color:inherit;border-radius:6px}
+.navitem.current{background:var(--rail-on);color:var(--rail-on-ink);font-weight:600}
+.navbar>:last-child{margin-left:auto}
+.workspace{position:relative;min-width:0;height:calc(100svh - 116px);overflow:auto}
+.status{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);background:var(--bg2);padding:0 20px;gap:12px}
+.content{width:min(1120px,100%);margin:auto;padding:24px 28px 28px;min-width:0}
+.medium{width:min(820px,100%)}
+.heading{margin:12px 0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.heading p{margin-top:5px}
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crumb a,.review a{display:inline-flex;align-items:center;min-height:28px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow:auto}
+.tabs a,.tabs span{display:flex;align-items:center;min-height:36px;color:var(--ink);padding:4px 12px;white-space:nowrap;text-decoration:none;border-bottom:2px solid transparent}
+.tabs .selected{border-bottom-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stack{display:grid;gap:12px}
+.stack-sm{display:grid;gap:6px}
+.panel,.dialog,.notice,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.panel{padding:16px}
+.panel h2,.panel h3{margin-bottom:6px}
+.notice{padding:10px 14px;border-left:3px solid var(--accent)}
+.notice.warn{border-left-color:var(--warn)}
+.notice.err{border-left-color:var(--err)}
+.notice p+p{margin-top:4px}
+.label{font-weight:600}
+.row,.actions,.row-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.row-left{justify-content:flex-start}
+.actions{justify-content:flex-end}
+.actions.start{justify-content:flex-start}
+.btn,.icon,select,summary,.check{min-height:34px}
+.btn,.icon,select{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ctl);border-radius:6px;padding:5px 12px;color:var(--ink);background:var(--surface);text-decoration:none;white-space:normal;cursor:pointer}
+.btn:hover,.icon:hover,.card[href]:hover{background:var(--sel)}
+.btn.main{background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:600}
+.btn.quiet{background:transparent}
+.icon{width:36px;padding:2px 6px}
+.mark{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--muted);font-size:var(--small)}
+.mark.active{border-color:var(--accent);color:var(--accent)}
+.textlink{display:inline-flex;align-items:center;min-height:30px}
+.sep{border-top:1px solid var(--line);padding-top:12px}
+.module{display:grid;grid-template-columns:minmax(240px,1fr) minmax(90px,auto) 92px 76px;gap:12px;align-items:center;padding:8px 14px;min-height:51px;border-bottom:1px solid var(--line)}
+.module:last-child{border-bottom:0}
+.module p,.one-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.module:target,.module.selected{background:var(--sel)}
+.module .btn{font-size:var(--small);padding-inline:7px}
+.switch{display:inline-flex;justify-content:flex-end;align-items:center;gap:7px;min-height:34px;color:var(--ink);text-decoration:none;white-space:nowrap;padding:0 3px;font-size:var(--small)}
+.switch i{display:block;position:relative;width:34px;height:20px;border:1px solid var(--ctl);border-radius:12px;background:var(--surface)}
+.switch i:before{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ctl)}
+.switch.on i{background:var(--btn);border-color:var(--btn)}
+.switch.on i:before{background:var(--onbtn);left:17px}
+.switch:focus-visible{outline:2px solid var(--focus)}
+.tabs .selected,.switch[aria-disabled=true],.btn[aria-disabled=true]{cursor:default}
+.card{display:grid;align-content:start;gap:4px;padding:12px;text-decoration:none;color:var(--ink);min-width:0}
+.card .meta{margin-top:2px}
+.card .action{color:var(--accent);font-weight:600}
+.card[aria-disabled=true]{border-style:dashed}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.field,input[type=search],input[type=text]{border:1px solid var(--ctl);border-radius:6px;padding:7px 10px;min-height:36px;background:var(--surface);color:var(--ink);width:100%}
+.scrim{display:grid;place-items:center;min-height:100%;background:var(--scrim);padding:18px}
+.dialog{width:min(100%,var(--wide,640px));padding:20px;box-shadow:0 12px 40px var(--scrim);max-height:100%;overflow:auto}
+.dialog .heading{margin:0 0 14px;align-items:flex-start}
+.dialog h1{font-size:var(--heading)}
+.dialog .actions{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:90px 1fr;align-items:start;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.pair dt{font-weight:700}
+.doc{max-width:750px;padding:24px 32px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:275px}
+.prose{margin:12px 0;padding:9px 14px;border-left:2px solid var(--line);font:var(--heading)/1.6 "Source Serif 4",Georgia,serif}
+.prose.selected{background:var(--sel);border-color:var(--accent)}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:12px}
+.ray{display:grid;align-content:start;gap:4px;border-left:1px solid var(--line);padding-left:4px}
+.ray a,.ray span{min-height:38px;font-size:var(--small);padding:5px;text-align:center}
+.toast{background:var(--color-toast);color:var(--on-toast);border:1px solid var(--ctl);padding:7px 12px;border-radius:7px}
+.toast a{color:inherit}
+.review{max-width:1120px;margin:auto;padding:18px 24px 28px;border-top:1px solid var(--line);display:grid;gap:10px}
+.review nav,.review fieldset{display:flex;gap:8px 14px;flex-wrap:wrap}
+.review fieldset{border:1px solid var(--line);margin:0}
+.review label{display:inline-flex;gap:4px;align-items:center;min-height:28px}
+@media(max-width:1100px){
+  .content{padding-inline:20px}
+  .dialog.large{width:100%;min-height:100%;border-radius:0}
+  .scrim:has(.large){padding:0}
+  .card{padding:9px}
+  .module{gap:8px}
+}
+@media(max-width:760px){
+  .grid,.three{grid-template-columns:1fr}
+  .module{grid-template-columns:minmax(120px,1fr) 68px 63px}
+  .module .source{grid-column:1/-1;order:4}
+  .navbar{overflow:auto}
+}
+.workspace input[type=radio]{appearance:none;width:16px;height:16px;border:1px solid var(--ctl);border-radius:50%;background:var(--surface)}
+.workspace input[type=radio]:checked{border:5px solid var(--accent)}
+.workspace input[type=radio]:focus-visible{outline:2px solid var(--focus)}
+.tabs [aria-disabled=true]{color:var(--muted);border-bottom:2px dotted var(--ctl)}
+.tabs [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+
+</style>
+<main>
+<section class="frame" id="quyen" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-quyen">← Về Quyển</a></div><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Mùa gió chướng › Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun-quyen">Tinh chỉnh</a><a href="#muc-kiem-tra-quyen">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><section class="panel"><h2>Bộ công cụ của Quyển</h2><div class="stack"><div class="notice "><p><strong>Bộ công cụ theo Truyện</strong></p><p>Quyển dùng cách viết, gói và mức kiểm tra của Mùa gió chướng. Mục đổi riêng có nhãn Khác Truyện.</p></div><div class="actions"><a class="textlink" href="#truyen">Mở bộ công cụ của Truyện</a><a class="btn main" href="03a-tinh-chinh.html#mo-dun-quyen">Tinh chỉnh Quyển</a></div></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="truyen" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun">Tinh chỉnh</a><a href="#muc-kiem-tra">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><div class="stack"><div class="grid"><div class="stack"><section class="panel"><h2>Bạn viết theo cách nào?</h2><label class="row-left"><strong>Cách viết</strong><select><option>Viết tự do</option><option selected>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select></label></section><section class="panel"><h2>Gói đang bật</h2><div class="stack-sm"><p class="meta">Trinh thám, Bí ẩn, Kinh dị</p><a class="textlink" href="#cac-goi">Chọn gói…</a></div></section></div><div class="stack"><section class="panel"><h2>Tinh chỉnh từng công cụ</h2><div class="stack"><p class="meta">Các mục chỉnh riêng được giữ khi đổi cách viết hoặc gói.</p><a class="textlink" href="03a-tinh-chinh.html#mo-dun">Mở tinh chỉnh</a></div></section><section class="panel"><h2>Bộ công cụ của tôi</h2><div class="stack"><a class="textlink" href="03b-bo-cua-toi.html#bo-cua-toi">Chọn bộ đã lưu</a><a class="textlink" href="03b-bo-cua-toi.html#luu">Lưu thành bộ của tôi</a></div></section></div></div><div class="actions"><a class="btn " href="05-tom-tat-bo-cong-cu.html#trang-truyen">Quay lại</a><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo">Xem trước tác động</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="truyen-moi" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Bộ công cụ cho Truyện mới</h1><p class="meta">Thiết lập Truyện mới</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun">Tinh chỉnh</a><a href="#muc-kiem-tra">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><div class="stack"><div class="grid"><div class="stack"><section class="panel"><h2>Bạn viết theo cách nào?</h2><label class="row-left"><strong>Cách viết</strong><select><option selected>Viết tự do</option><option>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select></label></section><section class="panel"><h2>Gói đang bật</h2><div class="stack-sm"><p class="meta">Chưa bật gói nào.</p><a class="textlink" href="#cac-goi">Chọn gói…</a></div></section></div><div class="stack"><section class="panel"><h2>Tinh chỉnh từng công cụ</h2><div class="stack"><p class="meta">Các mục chỉnh riêng được giữ khi đổi cách viết hoặc gói.</p><a class="textlink" href="03a-tinh-chinh.html#mo-dun">Mở tinh chỉnh</a></div></section><section class="panel"><h2>Bộ công cụ của tôi</h2><div class="stack"><a class="textlink" href="03b-bo-cua-toi.html#bo-cua-toi">Chọn bộ đã lưu</a><a class="textlink" href="03b-bo-cua-toi.html#luu">Lưu thành bộ của tôi</a></div></section></div></div><div class="actions"><a class="btn " href="05-tom-tat-bo-cong-cu.html#trang-truyen">Quay lại</a><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo">Xem trước tác động</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="mac-dinh" aria-label="Cài đặt">
+  <div class="titlebar">Cài đặt — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem current" href="#mac-dinh" aria-current="page">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="#truyen">← Quay lại</a></div><header class="heading"><div><h1>Mặc định cho Truyện mới</h1><p class="meta">Cài đặt › Dữ liệu</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun-mac-dinh">Tinh chỉnh</a><a href="#muc-kiem-tra-mac-dinh">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><div class="stack"><div class="grid"><div class="stack"><section class="panel"><h2>Bạn viết theo cách nào?</h2><label class="row-left"><strong>Cách viết</strong><select><option selected>Viết tự do</option><option>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select></label></section><section class="panel"><h2>Gói đang bật</h2><div class="stack-sm"><p class="meta">Chưa bật gói nào.</p><a class="textlink" href="#cac-goi-mac-dinh">Chọn gói…</a></div></section></div><div class="stack"><section class="panel"><h2>Tinh chỉnh từng công cụ</h2><div class="stack"><p class="meta">Các mục chỉnh riêng được giữ khi đổi cách viết hoặc gói.</p><a class="textlink" href="03a-tinh-chinh.html#mo-dun-mac-dinh">Mở tinh chỉnh</a></div></section><section class="panel"><h2>Bộ công cụ của tôi</h2><div class="stack"><a class="textlink" href="03b-bo-cua-toi.html#bo-cua-toi-mac-dinh">Chọn bộ đã lưu</a><a class="textlink" href="03b-bo-cua-toi.html#luu-mac-dinh">Lưu thành bộ của tôi</a></div></section></div></div><div class="actions"><a class="btn " href="#truyen">Quay lại</a><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo-mac-dinh">Xem trước tác động</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="cac-goi" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun">Tinh chỉnh</a><a href="#muc-kiem-tra">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><div class="stack"><div class="grid"><div class="stack"><section class="panel"><h2>Bạn viết theo cách nào?</h2><label class="row-left"><strong>Cách viết</strong><select><option>Viết tự do</option><option selected>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select></label></section><section class="panel"><h2>Chọn gói</h2><div class="three"><label class="check"><input type="checkbox">Huyền huyễn, Fantasy, Khoa học viễn tưởng</label><label class="check"><input type="checkbox">Tiên hiệp, Tu chân, Võ hiệp</label><label class="check"><input type="checkbox" checked>Trinh thám, Bí ẩn, Kinh dị</label><label class="check"><input type="checkbox">Ngôn tình, Tình cảm</label><label class="check"><input type="checkbox">LitRPG, Hệ thống, Game</label><label class="check"><input type="checkbox">Lịch sử, Dã sử</label><label class="check"><input type="checkbox">Đồng nhân, Fanfiction</label><label class="check"><input type="checkbox">Đời thường, Hiện đại, Học đường</label><label class="check"><input type="checkbox">Đa tuyến, Đa góc nhìn, Phi tuyến</label><label class="check"><input type="checkbox">Series nhiều Quyển</label><label class="check"><input type="checkbox">Truyện ngắn, Tản văn</label><label class="check"><input type="checkbox">Đăng kỳ, Web novel</label><label class="check"><input type="checkbox">Dịch, Song ngữ</label></div></section></div><div class="stack"><section class="panel"><h2>Tinh chỉnh từng công cụ</h2><div class="stack"><p class="meta">Các mục chỉnh riêng được giữ khi đổi cách viết hoặc gói.</p><a class="textlink" href="03a-tinh-chinh.html#mo-dun">Mở tinh chỉnh</a></div></section><section class="panel"><h2>Bộ công cụ của tôi</h2><div class="stack"><a class="textlink" href="03b-bo-cua-toi.html#bo-cua-toi">Chọn bộ đã lưu</a><a class="textlink" href="03b-bo-cua-toi.html#luu">Lưu thành bộ của tôi</a></div></section></div></div><div class="actions"><a class="btn " href="05-tom-tat-bo-cong-cu.html#trang-truyen">Quay lại</a><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo">Xem trước tác động</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="cac-goi-mac-dinh" aria-label="Cài đặt">
+  <div class="titlebar">Cài đặt — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem current" href="#mac-dinh" aria-current="page">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="#truyen">← Quay lại</a></div><header class="heading"><div><h1>Mặc định cho Truyện mới</h1><p class="meta">Cài đặt › Dữ liệu</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun-mac-dinh">Tinh chỉnh</a><a href="#muc-kiem-tra-mac-dinh">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><div class="stack"><div class="grid"><div class="stack"><section class="panel"><h2>Bạn viết theo cách nào?</h2><label class="row-left"><strong>Cách viết</strong><select><option selected>Viết tự do</option><option>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select></label></section><section class="panel"><h2>Chọn gói</h2><div class="three"><label class="check"><input type="checkbox">Huyền huyễn, Fantasy, Khoa học viễn tưởng</label><label class="check"><input type="checkbox">Tiên hiệp, Tu chân, Võ hiệp</label><label class="check"><input type="checkbox">Trinh thám, Bí ẩn, Kinh dị</label><label class="check"><input type="checkbox">Ngôn tình, Tình cảm</label><label class="check"><input type="checkbox">LitRPG, Hệ thống, Game</label><label class="check"><input type="checkbox">Lịch sử, Dã sử</label><label class="check"><input type="checkbox">Đồng nhân, Fanfiction</label><label class="check"><input type="checkbox">Đời thường, Hiện đại, Học đường</label><label class="check"><input type="checkbox">Đa tuyến, Đa góc nhìn, Phi tuyến</label><label class="check"><input type="checkbox">Series nhiều Quyển</label><label class="check"><input type="checkbox">Truyện ngắn, Tản văn</label><label class="check"><input type="checkbox">Đăng kỳ, Web novel</label><label class="check"><input type="checkbox">Dịch, Song ngữ</label></div></section></div><div class="stack"><section class="panel"><h2>Tinh chỉnh từng công cụ</h2><div class="stack"><p class="meta">Các mục chỉnh riêng được giữ khi đổi cách viết hoặc gói.</p><a class="textlink" href="03a-tinh-chinh.html#mo-dun-mac-dinh">Mở tinh chỉnh</a></div></section><section class="panel"><h2>Bộ công cụ của tôi</h2><div class="stack"><a class="textlink" href="03b-bo-cua-toi.html#bo-cua-toi-mac-dinh">Chọn bộ đã lưu</a><a class="textlink" href="03b-bo-cua-toi.html#luu-mac-dinh">Lưu thành bộ của tôi</a></div></section></div></div><div class="actions"><a class="btn " href="#truyen">Quay lại</a><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo-mac-dinh">Xem trước tác động</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="muc-kiem-tra" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><a href="#truyen">Bộ công cụ</a><a href="03a-tinh-chinh.html#mo-dun">Tinh chỉnh</a><span class="selected" aria-current="page">Mức kiểm tra</span><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><section class="panel"><h2>Lilikan nhắc bạn tới đâu?</h2><div class="stack"><label class="row-left"><strong>Mức kiểm tra</strong><select><option>Tắt</option><option selected>Ghi nhận</option><option>Cảnh báo</option><option>Xác nhận</option></select></label><p class="meta">Lưu, quyền sửa và liên kết luôn được bảo vệ.</p><div class="actions"><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo">Xem trước tác động</a></div></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="muc-kiem-tra-quyen" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-quyen">← Về Quyển</a></div><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Mùa gió chướng › Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="#quyen">Bộ công cụ</a><a href="03a-tinh-chinh.html#mo-dun-quyen">Tinh chỉnh</a><span class="selected" aria-current="page">Mức kiểm tra</span><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><section class="panel"><h2>Mức kiểm tra</h2><div class="stack"><div class="notice "><p><strong>Ghi nhận · Theo Truyện</strong></p><p>Mức của Quyển đổi theo Truyện khi Quyển đang kế thừa.</p></div><div class="actions"><a class="btn " href="#muc-kiem-tra">Mở mức của Truyện</a><a class="btn main" href="#kiem-tra-rieng">Chỉnh riêng Quyển</a></div></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="kiem-tra-rieng" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="#muc-kiem-tra-quyen">← Theo Truyện</a></div><header class="heading"><div><h1>Mức kiểm tra</h1><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="#quyen">Bộ công cụ</a><a href="03a-tinh-chinh.html#mo-dun-quyen">Tinh chỉnh</a><span class="selected" aria-current="page">Mức kiểm tra</span><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><section class="panel"><h2>Lilikan nhắc bạn tới đâu?</h2><div class="stack"><label class="row-left"><strong>Mức kiểm tra</strong><select><option>Tắt</option><option selected>Ghi nhận</option><option>Cảnh báo</option><option>Xác nhận</option></select></label><p class="meta">Lưu, quyền sửa và liên kết luôn được bảo vệ.</p><div class="actions"><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo-quyen">Xem trước tác động</a></div></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="muc-kiem-tra-mac-dinh" aria-label="Cài đặt">
+  <div class="titlebar">Cài đặt — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem current" href="#mac-dinh" aria-current="page">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="#truyen">← Quay lại</a></div><header class="heading"><div><h1>Mặc định cho Truyện mới</h1><p class="meta">Cài đặt › Dữ liệu</p></div></header><nav class="tabs" aria-label="Mục"><a href="#mac-dinh">Bộ công cụ</a><a href="03a-tinh-chinh.html#mo-dun-mac-dinh">Tinh chỉnh</a><span class="selected" aria-current="page">Mức kiểm tra</span><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><section class="panel"><h2>Lilikan nhắc bạn tới đâu?</h2><div class="stack"><label class="row-left"><strong>Mức kiểm tra</strong><select><option>Tắt</option><option selected>Ghi nhận</option><option>Cảnh báo</option><option>Xác nhận</option></select></label><p class="meta">Lưu, quyền sửa và liên kết luôn được bảo vệ.</p><div class="actions"><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo-mac-dinh">Xem trước tác động</a></div></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="dang-tai" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><div class="notice "><p><strong>Đang đọc bộ công cụ…</strong></p></div></div></div>
+  <footer class="status"><span>Đang đọc…</span><span></span></footer>
+</section>
+
+<section class="frame" id="loi" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><div class="notice err"><p><strong>Chưa đọc được bộ công cụ.</strong></p><p>Kho đang bận. Thử lại để tải cấu hình.</p><a class="textlink" href="#quyen">Thử lại</a></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="chi-doc" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><div class="notice "><p><strong>Kho chỉ mở đọc.</strong></p><p>Bạn có thể xem bộ công cụ.</p></div><section class="panel"><h2>Bộ công cụ theo Truyện</h2><p>Kết hợp · Trinh thám, Bí ẩn, Kinh dị</p></section></div></div></div>
+  <footer class="status"><span>Chỉ đọc</span><span></span></footer>
+</section>
+
+<section class="frame" id="ten-dai" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Công cụ và kiểm tra</h1><p class="meta">Truyện · Những mùa nước nổi và lá thư chưa gửi ở xóm cuối bờ sông Cầu Bến Gió</p></div></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Bộ công cụ</span><a href="03a-tinh-chinh.html#mo-dun">Tinh chỉnh</a><a href="#muc-kiem-tra">Mức kiểm tra</a><a href="03a-tinh-chinh.html#cot">Cột công cụ</a></nav><div class="stack"><div class="grid"><div class="stack"><section class="panel"><h2>Bạn viết theo cách nào?</h2><label class="row-left"><strong>Cách viết</strong><select><option>Viết tự do</option><option selected>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select></label></section><section class="panel"><h2>Gói đang bật</h2><div class="stack-sm"><p class="meta">Trinh thám, Bí ẩn, Kinh dị</p><a class="textlink" href="#cac-goi">Chọn gói…</a></div></section></div><div class="stack"><section class="panel"><h2>Tinh chỉnh từng công cụ</h2><div class="stack"><p class="meta">Các mục chỉnh riêng được giữ khi đổi cách viết hoặc gói.</p><a class="textlink" href="03a-tinh-chinh.html#mo-dun">Mở tinh chỉnh</a></div></section><section class="panel"><h2>Bộ công cụ của tôi</h2><div class="stack"><a class="textlink" href="03b-bo-cua-toi.html#bo-cua-toi">Chọn bộ đã lưu</a><a class="textlink" href="03b-bo-cua-toi.html#luu">Lưu thành bộ của tôi</a></div></section></div></div><div class="actions"><a class="btn " href="05-tom-tat-bo-cong-cu.html#trang-truyen">Quay lại</a><a class="btn main" href="07b-cac-ca-tac-dong.html#doi-bo">Xem trước tác động</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="kho-khoa" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="scrim"><section class="dialog" aria-label="Kho đang được dùng" style="--wide:640px"><header class="heading"><div><h1>Kho đang được dùng</h1></div></header><div class="notice warn"><p><strong>Kho đang được dùng.</strong></p><p>Đóng chương trình đang mở kho rồi thử lại.</p></div><div class="actions"><a class="btn " href="05-tom-tat-bo-cong-cu.html#trang-truyen">Đóng</a><a class="btn main" href="#quyen">Thử lại</a></div></section></div></div>
+  <footer class="status"><span>Kho khóa</span><span></span></footer>
+</section>
+</main>
+<footer class="review">
+  <p><strong>Mẫu P-T11</strong> · Dữ liệu mẫu, không phải hợp đồng. Liên kết mở khung trạng thái tĩnh.</p>
+  <nav aria-label="Trạng thái trong mẫu"><a href="#quyen">Quyển kế thừa</a><a href="#truyen">Truyện đang viết</a><a href="#truyen-moi">Truyện mới</a><a href="#mac-dinh">Mặc định</a><a href="#cac-goi">Danh sách gói</a><a href="#cac-goi-mac-dinh">Gói mặc định</a><a href="#muc-kiem-tra">Mức kiểm tra</a><a href="#muc-kiem-tra-quyen">Mức kiểm tra Quyển</a><a href="#kiem-tra-rieng">Đổi mức kiểm tra Quyển</a><a href="#muc-kiem-tra-mac-dinh">Mức kiểm tra mặc định</a><a href="#dang-tai">Đang đọc</a><a href="#loi">Lỗi đọc</a><a href="#chi-doc">Kho chỉ đọc</a><a href="#ten-dai">Tên Truyện dài</a><a href="#kho-khoa">Kho đang được dùng</a></nav>
+  <fieldset><legend>Chủ đề để xem mẫu</legend><label><input type="radio" id="sang" name="theme" checked>Sáng</label><label><input type="radio" id="giay" name="theme">Giấy ấm</label><label><input type="radio" id="nga" name="theme">Ngà</label><label><input type="radio" id="co" name="theme">Đồng cỏ</label><label><input type="radio" id="toi" name="theme">Tối</label><label><input type="radio" id="contrast" name="theme">Tương phản cao</label></fieldset>
+  <nav aria-label="Các màn P-T11"><a href="02-doi-muc-trong-tab.html">Lối đổi mức</a><a href="03a-tinh-chinh.html">Tinh chỉnh và cột công cụ</a><a href="03b-bo-cua-toi.html">Bộ công cụ của tôi</a><a href="04a-cong-cu-nang-cao.html">Công cụ nâng cao</a><a href="04b-gan-canh.html">Gắn đầu, cuối cảnh</a><a href="05-tom-tat-bo-cong-cu.html">Bộ công cụ ở trang Truyện</a><a href="06-loi-vao-theo-pham-vi.html">Lối vào theo cấu hình</a><a href="07-xem-truoc-tac-dong.html">Xem trước tác động</a><a href="../../dac-ta/P-T11-cong-cu-va-kiem-tra.md">Đặc tả màn</a></nav>
+</footer>
+</html>

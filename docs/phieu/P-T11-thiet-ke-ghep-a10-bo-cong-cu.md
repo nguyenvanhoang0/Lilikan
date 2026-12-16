@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N3 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** linhLan22 (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** linhLan22 (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** —; **Mở khóa** [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md), [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md), [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -68,14 +68,15 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5 trong bản đối chiếu để ghép; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Canvas gốc không áp dụng cho dạng nộp HTML tĩnh. F1, F2, F4, F5 có hàng cập nhật trong bản đối chiếu; P-T21 ghép sau khi mẫu được duyệt.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -84,4 +85,9 @@ Nội dung từng mô-đun (Wiki P-T14, Timeline P-T17). Mã giao diện và n�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục P-T11. Tra `tra-cuu-thiet-ke.md` 9–205, 227–233 và PR đang mở; `van-ban/` A10 10–63, T2 8–50/57–89, T4 8–52, A11 9–22/78–99, A12 14–25/34–35, A1.1 7–41/87–114, A1.2 §4 hàng 8/19 và 170–204, He-thiet-ke 10–36, Trang-thai 7–34, B2 1–13/30–40, B3 1–17/25–37, A5 100–110, B4 255–275, F1 17–89, F2 16–32, F3 21–35, F4 15–49, F5 8–65, F6 17–26. `bang/` A10 1122, F2 999, F3 1020, F4 991/1026, F6 985/1020 cho dữ liệu động. A0 bản chữ 265–271, HTML 2049–2056/3435–3466/4184–4194/4598–4610 vì bảng rời thiếu thẻ, toast và logic chip. 09 69–124/824–840; 16 138–153/170–182; 17 160–218/303–320; README thiết kế 7–36. Đối chiếu danh mục mã, lỗi, lệnh nền, hợp đồng Timeline và DDL N2/N6/M4 theo §9 đặc tả.
+- **Mẫu** 10 [HTML tĩnh](../thiet-ke/mau/P-T11/01-cong-cu-va-kiem-tra.html) và [đặc tả](../thiet-ke/dac-ta/P-T11-cong-cu-va-kiem-tra.md), nguồn canvas chép `1797408574-7b73`. [Bản đối chiếu F1–F6/A1.2](../thiet-ke/dac-ta/P-T11-doi-chieu-canvas.md).
+- **Trước → sau** Ba lối cụt → 0; bật Timeline Nâng cao 5 → 3 thao tác ở Truyện đang viết. A10 29/2.229 → 28/691 điều khiển/ký tự ở danh sách gói, 25/828 ở Tinh chỉnh. Công cụ nâng cao 94/2.686 → 15/731, 3 cỡ chữ. Đã đo 1440 × 900 và 1100 px.
+- **Thành phần mới** Hàng mô-đun theo phạm vi, lối mở cấu hình tại đúng mục, Bộ công cụ của tôi, điểm đặt đầu/cuối cảnh, xem trước đổi mức. Đăng ký trước khi vẽ ở [PR #293](https://github.com/nguyenvanhoang0/Lilikan/pull/293); hàng «đã vẽ» và vị trí mẫu ở cùng PR. **Phím mới** Không.
+- **Cần chốt** Nguồn gói/override, dữ liệu tác động, rà nền, hợp đồng bộ lưu và ghi/hoàn tác neo. **Câu hỏi cho chủ dự án** Vị trí mời chọn bộ sau tạo Truyện, vòng đời bộ lưu, chọn phần cảnh và chỗ xem Có mặt/Được nhắc khi M7 tắt ở mục cuối bản đối chiếu.
+- **Tiêu hao** Hạn mức 5 giờ — → —, không có số đo trong phiên. 1 phiên; đỉnh ngữ cảnh không có số đo.

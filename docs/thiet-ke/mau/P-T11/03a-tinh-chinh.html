@@ -1,0 +1,362 @@
+<!doctype html>
+<!-- Dữ liệu mẫu, không phải hợp đồng. P-T11 · Tinh chỉnh và cột công cụ. Các liên kết mở lát cắt trạng thái tĩnh. -->
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinh chỉnh và cột công cụ · P-T11</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --paper:#fff; --ink:#20302a; --muted:#58655e;
+  --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4; --btn:#233d32; --onbtn:#fff;
+  --rail:#233d32; --rail-ink:#fff; --rail-on:#3f6654; --rail-on-ink:#fff;
+  --line:#d5ded7; --focus:#1d5fd0; --warn:#8f5409; --err:#8a2a1d;
+  --color-toast:#233d32; --on-toast:#fff; --scrim:#071a1590;
+  --large:28px; --heading:18px; --body:14px; --small:12px;
+}
+body:has(#giay:checked){--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--paper:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--btn:#3c624f;--rail:#efe9db;--rail-ink:#2c332a;--rail-on:#3c624f;--line:#dcd2be;--color-toast:#2c332a}
+body:has(#nga:checked){--bg:#faf8f0;--bg2:#f6f2e4;--surface:#fffcf4;--paper:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--btn:#3e6b56;--rail:#f6f2e4;--rail-ink:#26382c;--rail-on:#3e6b56;--line:#dedac9;--color-toast:#26382c}
+body:has(#co:checked){--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--paper:#fcfaf4;--ink:#24312b;--muted:#545c56;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--btn:#3e6b56;--rail:#e4eee3;--rail-ink:#24312b;--rail-on:#3e6b56;--line:#cfdccd;--color-toast:#24312b}
+body:has(#toi:checked){color-scheme:dark;--bg:#19231f;--bg2:#141c18;--surface:#232f28;--paper:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--btn:#abd2b8;--onbtn:#19231f;--rail:#12231c;--rail-ink:#e7efe8;--rail-on:#2d4034;--rail-on-ink:#e7efe8;--line:#45574b;--focus:#8db8ff;--err:#f4b3a6;--warn:#e8c27a;--color-toast:#abd2b8;--on-toast:#19231f}
+body:has(#contrast:checked){
+  color-scheme:dark;--bg:#000;--bg2:#000;--surface:#000;--paper:#000;--ink:#fff;--muted:#fff;--ctl:#fff;--accent:#ffe966;
+  --sel:#292500;--btn:#ffe966;--onbtn:#000;--rail:#000;--rail-ink:#fff;--rail-on:#ffe966;--rail-on-ink:#000;
+  --line:#fff;--focus:#ffe966;--err:#ffafb6;--warn:#ffe966;--color-toast:#ffe966;--on-toast:#000;
+}
+@media(forced-colors:active){
+  html body,html body:has(:is(#sang,#giay,#nga,#co,#toi,#contrast):checked) {--bg:Canvas;--bg2:Canvas;--surface:Canvas;--paper:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;--sel:Canvas;--btn:Highlight;--onbtn:HighlightText;--rail:Canvas;--rail-ink:CanvasText;--rail-on:Highlight;--rail-on-ink:HighlightText;--line:ButtonText;--focus:Highlight;--err:CanvasText;--warn:CanvasText;--color-toast:Canvas;--on-toast:CanvasText;--scrim:transparent}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--body)/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1{font-size:var(--large);line-height:1.25;overflow-wrap:anywhere}
+h2,h3{font-size:var(--heading);line-height:1.3}
+ul,ol{padding-inline-start:22px}
+small,.meta,.crumb,.status{font-size:var(--small);color:var(--muted)}
+.frame{display:none;min-height:900px;min-height:100svh;grid-template-rows:34px 52px auto 30px}
+.frame:first-child,.frame:target{display:grid}
+main:has(.frame:target) .frame:not(:target){display:none}
+.titlebar,.navbar{background:var(--rail);color:var(--rail-ink);border-bottom:1px solid var(--line)}
+.titlebar{font-size:var(--small);display:flex;align-items:center;padding:0 20px}
+.navbar{display:flex;align-items:center;gap:8px;padding:0 20px;white-space:nowrap}
+.brand{border:1px solid currentColor;border-radius:6px;width:29px;height:29px;display:grid;place-items:center;margin-right:10px;font-weight:700}
+.navitem{padding:7px 12px;text-decoration:none;color:inherit;border-radius:6px}
+.navitem.current{background:var(--rail-on);color:var(--rail-on-ink);font-weight:600}
+.navbar>:last-child{margin-left:auto}
+.workspace{position:relative;min-width:0;height:calc(100svh - 116px);overflow:auto}
+.status{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);background:var(--bg2);padding:0 20px;gap:12px}
+.content{width:min(1120px,100%);margin:auto;padding:24px 28px 28px;min-width:0}
+.medium{width:min(820px,100%)}
+.heading{margin:12px 0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.heading p{margin-top:5px}
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crumb a,.review a{display:inline-flex;align-items:center;min-height:28px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow:auto}
+.tabs a,.tabs span{display:flex;align-items:center;min-height:36px;color:var(--ink);padding:4px 12px;white-space:nowrap;text-decoration:none;border-bottom:2px solid transparent}
+.tabs .selected{border-bottom-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stack{display:grid;gap:12px}
+.stack-sm{display:grid;gap:6px}
+.panel,.dialog,.notice,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.panel{padding:16px}
+.panel h2,.panel h3{margin-bottom:6px}
+.notice{padding:10px 14px;border-left:3px solid var(--accent)}
+.notice.warn{border-left-color:var(--warn)}
+.notice.err{border-left-color:var(--err)}
+.notice p+p{margin-top:4px}
+.label{font-weight:600}
+.row,.actions,.row-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.row-left{justify-content:flex-start}
+.actions{justify-content:flex-end}
+.actions.start{justify-content:flex-start}
+.btn,.icon,select,summary,.check{min-height:34px}
+.btn,.icon,select{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ctl);border-radius:6px;padding:5px 12px;color:var(--ink);background:var(--surface);text-decoration:none;white-space:normal;cursor:pointer}
+.btn:hover,.icon:hover,.card[href]:hover{background:var(--sel)}
+.btn.main{background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:600}
+.btn.quiet{background:transparent}
+.icon{width:36px;padding:2px 6px}
+.mark{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--muted);font-size:var(--small)}
+.mark.active{border-color:var(--accent);color:var(--accent)}
+.textlink{display:inline-flex;align-items:center;min-height:30px}
+.sep{border-top:1px solid var(--line);padding-top:12px}
+.module{display:grid;grid-template-columns:minmax(240px,1fr) minmax(90px,auto) 92px 76px;gap:12px;align-items:center;padding:8px 14px;min-height:51px;border-bottom:1px solid var(--line)}
+.module:last-child{border-bottom:0}
+.module p,.one-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.module:target,.module.selected{background:var(--sel)}
+.module .btn{font-size:var(--small);padding-inline:7px}
+.switch{display:inline-flex;justify-content:flex-end;align-items:center;gap:7px;min-height:34px;color:var(--ink);text-decoration:none;white-space:nowrap;padding:0 3px;font-size:var(--small)}
+.switch i{display:block;position:relative;width:34px;height:20px;border:1px solid var(--ctl);border-radius:12px;background:var(--surface)}
+.switch i:before{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ctl)}
+.switch.on i{background:var(--btn);border-color:var(--btn)}
+.switch.on i:before{background:var(--onbtn);left:17px}
+.switch:focus-visible{outline:2px solid var(--focus)}
+.tabs .selected,.switch[aria-disabled=true],.btn[aria-disabled=true]{cursor:default}
+.card{display:grid;align-content:start;gap:4px;padding:12px;text-decoration:none;color:var(--ink);min-width:0}
+.card .meta{margin-top:2px}
+.card .action{color:var(--accent);font-weight:600}
+.card[aria-disabled=true]{border-style:dashed}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.field,input[type=search],input[type=text]{border:1px solid var(--ctl);border-radius:6px;padding:7px 10px;min-height:36px;background:var(--surface);color:var(--ink);width:100%}
+.scrim{display:grid;place-items:center;min-height:100%;background:var(--scrim);padding:18px}
+.dialog{width:min(100%,var(--wide,640px));padding:20px;box-shadow:0 12px 40px var(--scrim);max-height:100%;overflow:auto}
+.dialog .heading{margin:0 0 14px;align-items:flex-start}
+.dialog h1{font-size:var(--heading)}
+.dialog .actions{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:90px 1fr;align-items:start;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.pair dt{font-weight:700}
+.doc{max-width:750px;padding:24px 32px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:275px}
+.prose{margin:12px 0;padding:9px 14px;border-left:2px solid var(--line);font:var(--heading)/1.6 "Source Serif 4",Georgia,serif}
+.prose.selected{background:var(--sel);border-color:var(--accent)}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:12px}
+.ray{display:grid;align-content:start;gap:4px;border-left:1px solid var(--line);padding-left:4px}
+.ray a,.ray span{min-height:38px;font-size:var(--small);padding:5px;text-align:center}
+.toast{background:var(--color-toast);color:var(--on-toast);border:1px solid var(--ctl);padding:7px 12px;border-radius:7px}
+.toast a{color:inherit}
+.review{max-width:1120px;margin:auto;padding:18px 24px 28px;border-top:1px solid var(--line);display:grid;gap:10px}
+.review nav,.review fieldset{display:flex;gap:8px 14px;flex-wrap:wrap}
+.review fieldset{border:1px solid var(--line);margin:0}
+.review label{display:inline-flex;gap:4px;align-items:center;min-height:28px}
+@media(max-width:1100px){
+  .content{padding-inline:20px}
+  .dialog.large{width:100%;min-height:100%;border-radius:0}
+  .scrim:has(.large){padding:0}
+  .card{padding:9px}
+  .module{gap:8px}
+}
+@media(max-width:760px){
+  .grid,.three{grid-template-columns:1fr}
+  .module{grid-template-columns:minmax(120px,1fr) 68px 63px}
+  .module .source{grid-column:1/-1;order:4}
+  .navbar{overflow:auto}
+}
+.workspace input[type=radio]{appearance:none;width:16px;height:16px;border:1px solid var(--ctl);border-radius:50%;background:var(--surface)}
+.workspace input[type=radio]:checked{border:5px solid var(--accent)}
+.workspace input[type=radio]:focus-visible{outline:2px solid var(--focus)}
+.tabs [aria-disabled=true]{color:var(--muted);border-bottom:2px dotted var(--ctl)}
+.tabs [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+
+</style>
+<main>
+<section class="frame" id="mo-dun" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#truyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><label class="row-left">Tìm mô-đun <input type="search" style="width:240px" placeholder="Tên mô-đun" value=""></label><section class="panel" style="padding:0"><div class="module">
+  <div title="Ghi nhanh và duyệt ý tưởng."><strong>Ý tưởng</strong><p class="meta">Ghi nhanh và duyệt ý tưởng.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-y-tuong">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch on" role="switch" aria-checked="true" aria-label="Ý tưởng"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Tra hồ sơ, mục Wiki và nguồn."><strong>Wiki</strong><p class="meta">Tra hồ sơ, mục Wiki và nguồn.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-wiki">Cơ bản</a></span><a href="07-xem-truoc-tac-dong.html#tat" class="switch on" role="switch" aria-checked="true" aria-label="Wiki"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Xem quan hệ, gia phả và nơi chốn. · Cần Wiki"><strong>Quan hệ và thế giới</strong><p class="meta">Xem quan hệ, gia phả và nơi chốn.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-y-tuong">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch on" role="switch" aria-checked="true" aria-label="Quan hệ và thế giới"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07-xem-truoc-tac-dong.html#bat">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Gắn giờ cho cảnh và dùng lịch hư cấu. · Cần Timeline"><strong>Lịch và thời gian thế giới</strong><p class="meta">Gắn giờ cho cảnh và dùng lịch hư cấu.</p></div>
+  <span class="source meta">Cần Timeline</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch" role="switch" aria-checked="false" aria-label="Lịch và thời gian thế giới"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi mệnh đề, lượt và đáp án. · Cần Wiki"><strong>Mệnh đề</strong><p class="meta">Theo dõi mệnh đề, lượt và đáp án.</p></div>
+  <span class="source meta">Cần Wiki</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch" role="switch" aria-checked="false" aria-label="Mệnh đề"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Tra hồ sơ tại một mốc kể. · Cần Wiki và Timeline"><strong>Dữ kiện theo mốc</strong><p class="meta">Tra hồ sơ tại một mốc kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-moc">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch on" role="switch" aria-checked="true" aria-label="Dữ kiện theo mốc"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Theo dõi phiên, ghi chú và cột mốc."><strong>Hành trình viết</strong><p class="meta">Theo dõi phiên, ghi chú và cột mốc.</p></div>
+  <span class="source meta">Từ cách viết</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch" role="switch" aria-checked="false" aria-label="Hành trình viết"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi lần đăng và Chương chờ đăng."><strong>Tiến độ và đăng kỳ</strong><p class="meta">Theo dõi lần đăng và Chương chờ đăng.</p></div>
+  <span class="source meta">Từ cách viết</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch" role="switch" aria-checked="false" aria-label="Tiến độ và đăng kỳ"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Mở và liên kết hai bản theo nguồn."><strong>Đối chiếu bản dịch</strong><p class="meta">Mở và liên kết hai bản theo nguồn.</p></div>
+  <span class="source meta">Từ cách viết</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch" role="switch" aria-checked="false" aria-label="Đối chiếu bản dịch"><i aria-hidden="true"></i>Tắt</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="mo-dun-quyen" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-quyen">← Về Quyển</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Mùa gió chướng › Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#quyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra-quyen">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><label class="row-left">Tìm mô-đun <input type="search" style="width:240px" placeholder="Tên mô-đun" value=""></label><section class="panel" style="padding:0"><div class="module">
+  <div title="Ghi nhanh và duyệt ý tưởng."><strong>Ý tưởng</strong><p class="meta">Ghi nhanh và duyệt ý tưởng.</p></div>
+  <span class="source meta">Theo Truyện</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-y-tuong">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch on" role="switch" aria-checked="true" aria-label="Ý tưởng"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Tra hồ sơ, mục Wiki và nguồn."><strong>Wiki</strong><p class="meta">Tra hồ sơ, mục Wiki và nguồn.</p></div>
+  <span class="source meta"><span class="mark">Khác Truyện</span></span><span>—</span><a href="07-xem-truoc-tac-dong.html#tat-quyen" class="switch" role="switch" aria-checked="false" aria-label="Wiki"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Xem quan hệ, gia phả và nơi chốn. · Cần Wiki"><strong>Quan hệ và thế giới</strong><p class="meta">Xem quan hệ, gia phả và nơi chốn.</p></div>
+  <span class="source meta">Cần Wiki</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Quan hệ và thế giới"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta"><a class="textlink" href="07b-cac-ca-tac-dong.html#theo-truyen">Theo Truyện</a></span><span><a class="btn " href="07-xem-truoc-tac-dong.html#ha-quyen">Nâng cao</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline-quyen" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Gắn giờ cho cảnh và dùng lịch hư cấu. · Cần Timeline"><strong>Lịch và thời gian thế giới</strong><p class="meta">Gắn giờ cho cảnh và dùng lịch hư cấu.</p></div>
+  <span class="source meta">Cần Timeline</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Lịch và thời gian thế giới"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi mệnh đề, lượt và đáp án. · Cần Wiki"><strong>Mệnh đề</strong><p class="meta">Theo dõi mệnh đề, lượt và đáp án.</p></div>
+  <span class="source meta">Cần Wiki</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Mệnh đề"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Tra hồ sơ tại một mốc kể. · Cần Wiki và Timeline"><strong>Dữ kiện theo mốc</strong><p class="meta">Tra hồ sơ tại một mốc kể.</p></div>
+  <span class="source meta">Cần Wiki và Timeline</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Dữ kiện theo mốc"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi phiên, ghi chú và cột mốc."><strong>Hành trình viết</strong><p class="meta">Theo dõi phiên, ghi chú và cột mốc.</p></div>
+  <span class="source meta">Theo Truyện</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Hành trình viết"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi lần đăng và Chương chờ đăng."><strong>Tiến độ và đăng kỳ</strong><p class="meta">Theo dõi lần đăng và Chương chờ đăng.</p></div>
+  <span class="source meta">Theo Truyện</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Tiến độ và đăng kỳ"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Mở và liên kết hai bản theo nguồn."><strong>Đối chiếu bản dịch</strong><p class="meta">Mở và liên kết hai bản theo nguồn.</p></div>
+  <span class="source meta">Theo Truyện</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-quyen" class="switch" role="switch" aria-checked="false" aria-label="Đối chiếu bản dịch"><i aria-hidden="true"></i>Tắt</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="mo-dun-mac-dinh" aria-label="Cài đặt">
+  <div class="titlebar">Cài đặt — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem current" href="01-cong-cu-va-kiem-tra.html#mac-dinh" aria-current="page">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="01-cong-cu-va-kiem-tra.html#truyen">← Quay lại</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Cài đặt › Dữ liệu</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#mac-dinh">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra-mac-dinh">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><label class="row-left">Tìm mô-đun <input type="search" style="width:240px" placeholder="Tên mô-đun" value=""></label><section class="panel" style="padding:0"><div class="module">
+  <div title="Ghi nhanh và duyệt ý tưởng."><strong>Ý tưởng</strong><p class="meta">Ghi nhanh và duyệt ý tưởng.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch on" role="switch" aria-checked="true" aria-label="Ý tưởng"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Tra hồ sơ, mục Wiki và nguồn."><strong>Wiki</strong><p class="meta">Tra hồ sơ, mục Wiki và nguồn.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-wiki-mac-dinh">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#tat-mac-dinh" class="switch on" role="switch" aria-checked="true" aria-label="Wiki"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Xem quan hệ, gia phả và nơi chốn. · Cần Wiki"><strong>Quan hệ và thế giới</strong><p class="meta">Xem quan hệ, gia phả và nơi chốn.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch on" role="switch" aria-checked="true" aria-label="Quan hệ và thế giới"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07-xem-truoc-tac-dong.html#bat-mac-dinh">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline-mac-dinh" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Gắn giờ cho cảnh và dùng lịch hư cấu. · Cần Timeline"><strong>Lịch và thời gian thế giới</strong><p class="meta">Gắn giờ cho cảnh và dùng lịch hư cấu.</p></div>
+  <span class="source meta">Cần Timeline</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch" role="switch" aria-checked="false" aria-label="Lịch và thời gian thế giới"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi mệnh đề, lượt và đáp án. · Cần Wiki"><strong>Mệnh đề</strong><p class="meta">Theo dõi mệnh đề, lượt và đáp án.</p></div>
+  <span class="source meta">Cần Wiki</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch" role="switch" aria-checked="false" aria-label="Mệnh đề"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Tra hồ sơ tại một mốc kể. · Cần Wiki và Timeline"><strong>Dữ kiện theo mốc</strong><p class="meta">Tra hồ sơ tại một mốc kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-moc-mac-dinh">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch on" role="switch" aria-checked="true" aria-label="Dữ kiện theo mốc"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module">
+  <div title="Theo dõi phiên, ghi chú và cột mốc."><strong>Hành trình viết</strong><p class="meta">Theo dõi phiên, ghi chú và cột mốc.</p></div>
+  <span class="source meta">Từ cách viết</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch" role="switch" aria-checked="false" aria-label="Hành trình viết"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Theo dõi lần đăng và Chương chờ đăng."><strong>Tiến độ và đăng kỳ</strong><p class="meta">Theo dõi lần đăng và Chương chờ đăng.</p></div>
+  <span class="source meta">Từ cách viết</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch" role="switch" aria-checked="false" aria-label="Tiến độ và đăng kỳ"><i aria-hidden="true"></i>Tắt</a>
+    </div><div class="module">
+  <div title="Mở và liên kết hai bản theo nguồn."><strong>Đối chiếu bản dịch</strong><p class="meta">Mở và liên kết hai bản theo nguồn.</p></div>
+  <span class="source meta">Từ cách viết</span><span>—</span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun-mac-dinh" class="switch" role="switch" aria-checked="false" aria-label="Đối chiếu bản dịch"><i aria-hidden="true"></i>Tắt</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="timeline" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#truyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><section class="panel" style="padding:0"><div class="module selected">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07-xem-truoc-tac-dong.html#bat">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="timeline-quyen" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-quyen">← Về Quyển</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Mùa gió chướng › Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#quyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra-quyen">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><div class="notice "><p><strong>Gắn đầu, cuối cảnh cần Timeline Nâng cao.</strong></p><p>Đổi mức tại Quyển này hoặc theo cấu hình của Truyện.</p></div><section class="panel" style="padding:0"><div class="module selected">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta"><a class="textlink" href="07b-cac-ca-tac-dong.html#theo-truyen">Theo Truyện</a></span><span><a class="btn " href="07-xem-truoc-tac-dong.html#bat-quyen">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline-quyen" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="timeline-da-bat" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#truyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><section class="panel" style="padding:0"><div class="module selected">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07-xem-truoc-tac-dong.html#ha-quyen">Nâng cao</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="wiki-quyen" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-quyen">← Về Quyển</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Mùa gió chướng › Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#quyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra-quyen">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><div class="notice "><p><strong>Wiki đang tắt ở Quyển này.</strong></p><p>Bật Wiki ở đây để dùng lại hồ sơ đã có.</p></div><section class="panel" style="padding:0"><div class="module selected">
+  <div title="Tra hồ sơ, mục Wiki và nguồn."><strong>Wiki</strong><p class="meta">Tra hồ sơ, mục Wiki và nguồn.</p></div>
+  <span class="source meta"><span class="mark">Khác Truyện</span></span><span>—</span><a href="07-xem-truoc-tac-dong.html#tat-quyen" class="switch" role="switch" aria-checked="false" aria-label="Wiki"><i aria-hidden="true"></i>Tắt</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="wiki-moc" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#truyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><div class="notice "><p><strong>Đổi mức cho Truyện đang viết.</strong></p><p>Các mức ở Quyển chỉnh riêng vẫn áp theo Quyển.</p></div><section class="panel" style="padding:0"><div class="module selected">
+  <div title="Tra hồ sơ, mục Wiki và nguồn."><strong>Wiki</strong><p class="meta">Tra hồ sơ, mục Wiki và nguồn.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-wiki">Cơ bản</a></span><a href="07-xem-truoc-tac-dong.html#tat" class="switch on" role="switch" aria-checked="true" aria-label="Wiki"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module selected">
+  <div title="Xếp cảnh theo thứ tự kể."><strong>Timeline</strong><p class="meta">Xếp cảnh theo thứ tự kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07-xem-truoc-tac-dong.html#bat">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#tat-timeline" class="switch on" role="switch" aria-checked="true" aria-label="Timeline"><i aria-hidden="true"></i>Bật</a>
+    </div><div class="module selected">
+  <div title="Tra hồ sơ tại một mốc kể. · Cần Wiki và Timeline"><strong>Dữ kiện theo mốc</strong><p class="meta">Tra hồ sơ tại một mốc kể.</p></div>
+  <span class="source meta">Từ cách viết</span><span><a class="btn " href="07b-cac-ca-tac-dong.html#bat-moc">Cơ bản</a></span><a href="07b-cac-ca-tac-dong.html#bat-mo-dun" class="switch on" role="switch" aria-checked="true" aria-label="Dữ kiện theo mốc"><i aria-hidden="true"></i>Bật</a>
+    </div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="khong-khop" aria-label="Thư viện">
+  <div class="titlebar">Thư viện — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem current" href="05-tom-tat-bo-cong-cu.html#trang-truyen" aria-current="page">Thư viện</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#bat">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content"><div class="crumb"><a class="textlink" href="05-tom-tat-bo-cong-cu.html#trang-truyen">← Về Truyện</a></div><header class="heading"><div><h1>Tinh chỉnh từng công cụ</h1><p class="meta">Truyện · Mùa gió chướng</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#truyen">Bộ công cụ</a><span class="selected" aria-current="page">Tinh chỉnh</span><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra">Mức kiểm tra</a><a href="#cot">Cột công cụ</a></nav><div class="stack"><label class="row-left">Tìm mô-đun <input type="search" style="width:240px" placeholder="Tên mô-đun" value="trục bí mật"></label><section class="panel" style="padding:0"><div class="notice "><p><strong>Không có mô-đun khớp.</strong></p><p>Thử tên khác hoặc bỏ lọc.</p><a class="textlink" href="#mo-dun">Bỏ lọc</a></div></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="cot" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content medium"><header class="heading"><div><h1>Cột công cụ trong Soạn thảo</h1><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#quyen">Bộ công cụ</a><a href="#mo-dun-quyen">Tinh chỉnh</a><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra-quyen">Mức kiểm tra</a><span class="selected" aria-current="page">Cột công cụ</span></nav><div class="stack"><p>Nút của mô-đun đang tắt được ẩn khỏi cột.</p><div class="panel stack-sm"><div class="row"><strong>Bản thảo phụ</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Bản thảo phụ"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Quyển và chương</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Quyển và chương"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Timeline</strong><a href="#cot-an" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Timeline"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Phiên bản</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Phiên bản"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Kiểm tra</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Kiểm tra"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Ghi chú</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Ghi chú"><i aria-hidden="true"></i>Bật</a></div></div><div class="actions"><a class="btn " href="06-loi-vao-theo-pham-vi.html#bat">Về Soạn thảo</a><a class="btn " href="#cot">Dùng mặc định</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+
+<section class="frame" id="cot-an" aria-label="Soạn thảo">
+  <div class="titlebar">Soạn thảo — Lilikan</div>
+  <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="05-tom-tat-bo-cong-cu.html#trang-truyen">Thư viện</a><a class="navitem current" href="06-loi-vao-theo-pham-vi.html#bat" aria-current="page">Soạn thảo</a><a class="navitem" href="06-loi-vao-theo-pham-vi.html#tim-kiem">Tìm kiếm</a><a class="navitem" href="01-cong-cu-va-kiem-tra.html#mac-dinh">Cài đặt</a>
+    <a class="navitem" title="Ctrl+Shift+P" href="02-doi-muc-trong-tab.html#bang-lenh">Bảng lệnh</a>
+  </nav>
+  <div class="workspace"><div class="content medium"><header class="heading"><div><h1>Cột công cụ trong Soạn thảo</h1><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><nav class="tabs" aria-label="Mục"><a href="01-cong-cu-va-kiem-tra.html#quyen">Bộ công cụ</a><a href="#mo-dun-quyen">Tinh chỉnh</a><a href="01-cong-cu-va-kiem-tra.html#muc-kiem-tra-quyen">Mức kiểm tra</a><span class="selected" aria-current="page">Cột công cụ</span></nav><div class="stack"><p>Nút của mô-đun đang tắt được ẩn khỏi cột.</p><div class="panel stack-sm"><div class="row"><strong>Bản thảo phụ</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Bản thảo phụ"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Quyển và chương</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Quyển và chương"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Timeline</strong><a href="#cot" class="switch" role="switch" aria-checked="false" aria-label="Hiện Timeline"><i aria-hidden="true"></i>Tắt</a></div><div class="row"><strong>Phiên bản</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Phiên bản"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Kiểm tra</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Kiểm tra"><i aria-hidden="true"></i>Bật</a></div><div class="row"><strong>Ghi chú</strong><a href="#cot" class="switch on" role="switch" aria-checked="true" aria-label="Hiện Ghi chú"><i aria-hidden="true"></i>Bật</a></div></div><div class="notice "><p><strong>Đã ẩn nút Timeline khỏi cột.</strong></p><a class="textlink" href="#cot">Hoàn tác</a></div><div class="actions"><a class="btn " href="06-loi-vao-theo-pham-vi.html#bat">Về Soạn thảo</a><a class="btn " href="#cot">Dùng mặc định</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+</main>
+<footer class="review">
+  <p><strong>Mẫu P-T11</strong> · Dữ liệu mẫu, không phải hợp đồng. Liên kết mở khung trạng thái tĩnh.</p>
+  <nav aria-label="Trạng thái trong mẫu"><a href="#mo-dun">Danh mục Truyện</a><a href="#mo-dun-quyen">Danh mục Quyển</a><a href="#mo-dun-mac-dinh">Danh mục mặc định</a><a href="#timeline">Timeline của Truyện</a><a href="#timeline-quyen">Gắn cảnh · Timeline của Quyển</a><a href="#timeline-da-bat">Timeline đã bật Nâng cao</a><a href="#wiki-quyen">Mô-đun chưa bật · Wiki</a><a href="#wiki-moc">Đổi mức Wiki × Timeline</a><a href="#khong-khop">Không khớp bộ lọc</a><a href="#cot">Cột công cụ</a><a href="#cot-an">Ẩn một nút cột</a></nav>
+  <fieldset><legend>Chủ đề để xem mẫu</legend><label><input type="radio" id="sang" name="theme" checked>Sáng</label><label><input type="radio" id="giay" name="theme">Giấy ấm</label><label><input type="radio" id="nga" name="theme">Ngà</label><label><input type="radio" id="co" name="theme">Đồng cỏ</label><label><input type="radio" id="toi" name="theme">Tối</label><label><input type="radio" id="contrast" name="theme">Tương phản cao</label></fieldset>
+  <nav aria-label="Các màn P-T11"><a href="01-cong-cu-va-kiem-tra.html">Công cụ và kiểm tra</a><a href="02-doi-muc-trong-tab.html">Lối đổi mức</a><a href="03b-bo-cua-toi.html">Bộ công cụ của tôi</a><a href="04a-cong-cu-nang-cao.html">Công cụ nâng cao</a><a href="04b-gan-canh.html">Gắn đầu, cuối cảnh</a><a href="05-tom-tat-bo-cong-cu.html">Bộ công cụ ở trang Truyện</a><a href="06-loi-vao-theo-pham-vi.html">Lối vào theo cấu hình</a><a href="07-xem-truoc-tac-dong.html">Xem trước tác động</a><a href="../../dac-ta/P-T11-cong-cu-va-kiem-tra.md">Đặc tả màn</a></nav>
+</footer>
+</html>
