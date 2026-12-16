@@ -62,6 +62,8 @@ impl Session {
 pub(crate) struct AppState {
     data_directory: PathBuf,
     pick_folder: FolderPicker,
+    pick_zip: FolderPicker,
+    pub(crate) jobs: crate::jobs::Jobs,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -82,6 +84,8 @@ impl AppState {
         Self {
             data_directory,
             pick_folder,
+            pick_zip: Box::new(|| None),
+            jobs: crate::jobs::Jobs::default(),
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),
@@ -98,6 +102,25 @@ impl AppState {
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {
         (self.pick_folder)()
+    }
+
+    /// Gắn hộp chọn ZIP của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_zip_picker(mut self, pick_zip: FolderPicker) -> Self {
+        self.pick_zip = pick_zip;
+        self
+    }
+
+    /// Chọn một gói ZIP hoặc trả rỗng khi tác giả hủy.
+    pub(crate) fn pick_zip(&self) -> Option<PathBuf> {
+        (self.pick_zip)()
+    }
+
+    /// Kho hiện tại để đọc việc đã lưu, kể cả khi chưa có phiên đang mở.
+    pub(crate) fn current_vault(&self) -> Result<Option<Vault>, AppError> {
+        Ok(self
+            .lock_session()?
+            .as_ref()
+            .map(|session| session.vault.clone()))
     }
 
     /// Phiên đang mở. Lệnh gọi trước `vault_open` nhận `conflict.state`.

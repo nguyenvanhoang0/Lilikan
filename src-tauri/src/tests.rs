@@ -35,6 +35,7 @@ mod activity;
 mod incident;
 
 mod search;
+mod package_jobs;
 
 #[cfg(windows)]
 mod reopen;
