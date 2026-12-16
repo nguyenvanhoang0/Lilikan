@@ -63,6 +63,7 @@ Không đổi.
 - [x] Ca: trong lúc hộp chọn mở, Thử lại hoặc liên kết khác không gửi IPC (quyền giữ lượt của P-B22)
 - [x] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu; cửa sổ 360×600 với đường dẫn dài vẫn thấy Cài đặt và Trợ giúp
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

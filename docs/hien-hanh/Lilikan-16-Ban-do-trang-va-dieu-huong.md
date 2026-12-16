@@ -236,7 +236,7 @@ Các mục sau xác định **vai trò của điểm vào và đích mở**. Cù
 | **Phục hồi nháp trên máy** | Mở lại ứng dụng hoặc Viết tiếp | Đúng mốc SQLite đã ghi bền, vị trí hợp lệ và trạng thái liên quan. Đường thử lại nếu kho hoặc Doc tạm không mở được |
 | **Phục hồi từ bộ tệp dự án** | Thư viện → Nhập/Phục hồi dự án | Chọn tệp, kiểm kê khai, xem trước, kiểm ID/mốc/quan hệ/tài nguyên, nhập xong vào Thư viện và dựng lại chỉ mục. Với dự án đã có, xem phần chênh lệch và chọn giữ SQLite, nhận bản tệp hoặc tạo bản sao |
 | **Sao lưu tự động** | Lõi khi kết phiên hoặc tạo bù khi mở. P01/P02/P10 dẫn đến đích và trạng thái | Tách mốc ghi bền, độ phủ gói và lỗi. Gói tự động chụp theo Truyện hoặc mục Thư viện. Lỗi giữ được bộ tệp hoàn chỉnh trước. |
-| **Sao lưu/Phục hồi Toàn Thư viện** | P01 khi công cụ đã giao. P10 xem độ phủ và thế hệ | Một gói nhiều Truyện tại cùng mốc, gồm cả Dùng chung, nháp và cấu hình. Mặc định dựng và kiểm kho mới rồi mở. Luồng hợp nhất với kho đang có dùng xem trước riêng. |
+| **Sao lưu/Phục hồi Toàn Thư viện** | P10 Cài đặt › Dữ liệu (độ phủ, thế hệ, phục hồi; P-T05, B4) | Một gói nhiều Truyện tại cùng mốc, gồm cả Dùng chung, nháp và cấu hình. Phục hồi dựng và kiểm kho mới, thêm vào danh sách chọn kho; kho đang mở giữ nguyên, không tự mở kho mới (P-T05 màn 2, sửa 16/12). Luồng hợp nhất với kho đang có dùng xem trước riêng. |
 | **Xuất văn bản / xuất bộ tệp / Chuẩn bị chương** | Studio hoặc lệnh ngữ cảnh Doc / Thư viện hoặc Chi tiết Truyện / Studio hoặc Chi tiết Truyện | Lần lượt tạo Markdown của Doc, bộ tệp có thể dựng lại dự án hoặc gói kèm ngữ cảnh đã xem trước. Mỗi luồng ghi đúng phạm vi và mốc. Xuất tệp và gửi đọc thử có lịch sử riêng với lần đăng chính thức |
 
 Căn cứ 09 ED-05/07, NDO-07, HTV-08, 10 §1 và DLK-16/20/21.

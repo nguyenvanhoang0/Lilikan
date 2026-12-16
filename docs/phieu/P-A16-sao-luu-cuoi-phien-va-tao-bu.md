@@ -114,7 +114,9 @@ Phần giao lại giới hạn ở đường xác thực đọc của sao lưu t
 
 - [ ] 21 ca có bằng chứng; ca 19 là Người kiểm (AI không tự tick)
 - [ ] Mọi ca lỗi giữ nguyên thế hệ và độ phủ trước đó
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

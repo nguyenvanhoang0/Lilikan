@@ -80,6 +80,7 @@ Không migration. Bộ thử tạo tệp trong thư mục tạm của ca.
 - [x] Bản phát hành không chứa lớp giả (kiểm bằng biên dịch không `cfg(test)`)
 - [x] Mã lỗi hệ điều hành khớp tài liệu Windows (ghi nguồn ở Bàn giao)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 - **Người kiểm:** một lần chạy thật trên Windows xác nhận lỗi 32 và 112 khớp với lỗi mà lớp giả trả (ca không chặn gộp) (chờ người kiểm)
 
 ## Không làm

@@ -221,7 +221,7 @@ def process(file: Path, fix: bool) -> list[str]:
         if not sections:
             return [f"{file.name}: no step sections"]
     elif status_of(text) == "xong":
-        return []
+        return open_acceptance(file.name, text)
     else:
         sections = [SECTION]
     errors = []
@@ -235,6 +235,21 @@ def process(file: Path, fix: bool) -> list[str]:
     elif not errors and new != text:
         # Cột Dòng, Chữ chỉ để tham khảo: `--print` luôn tìm lại theo tiêu đề, nên lệch chỉ cảnh báo.
         print(f"warning: {file.name}: line or word columns are stale, run with --fix")
+    return errors
+
+
+def open_acceptance(name: str, text: str) -> list[str]:
+    # Phiếu `xong`: ô Nghiệm thu chưa tick phải có lý do ngay dưới ô (dòng thụt đầu), phieu-viec.md
+    # Trạng thái. Ô Người kiểm của chủ dự án được miễn (AI không tick, phien-code.md §1). Rà 16/12.
+    body = section_text(text, "## Nghiệm thu")
+    lines = body.splitlines()
+    errors = []
+    for i, line in enumerate(lines):
+        if not line.startswith("- [ ]") or "Người kiểm" in line:
+            continue
+        below = lines[i + 1] if i + 1 < len(lines) else ""
+        if not below.startswith("  "):
+            errors.append(f"{name}: phiếu `xong` còn ô Nghiệm thu chưa tick và không có lý do ngay dưới: {line[:70]}")
     return errors
 
 

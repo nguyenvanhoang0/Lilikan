@@ -97,6 +97,7 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở vùng tạm. Bảng 
 - [x] Lượt giữ về 0 sau mọi ca, kể cả ca lỗi và hủy
 - [x] Hai lần chụp cùng mốc trùng byte ở `records/`, `content/`, `assets/`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

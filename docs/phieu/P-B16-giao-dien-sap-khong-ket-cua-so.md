@@ -106,6 +106,7 @@ Không ghi bảng mới. Kết cục `forced_close` và `crash` ghi qua `Recorde
 - [x] Ca: giao diện trả lời trong hạn, các ca kết phiên của P-B10 (B10-1 đến B10-10) và P-B13 vẫn đạt
 - [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" giữa lúc gõ: app không còn cửa sổ đen kẹt; mở lại (hoặc tự tải lại) vào đúng Chương, chỉ mất phần chưa qua nhịp lưu (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

@@ -58,6 +58,7 @@ Không đổi.
 - [x] Ca: Đóng qua cổng kết phiên; các ca kết phiên P-B10 và P-B16 vẫn đạt
 - [ ] **Người kiểm:** trên Windows 11 thử kéo, nhấp đúp, Win+mũi tên, trỏ giữ nút Phóng to (bố cục ghép), tương phản cao (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (cục bộ đạt, chờ CI)
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

@@ -2,7 +2,7 @@
 
 **Mô hình logic · Bản ngày 20/11/2026**
 
-**Trạng thái · Tạm hoãn.** Các quan hệ logic theo Quyển, vai trò neo của phần cảnh và thứ tự chọn đích Viết tiếp đã được đối chiếu với tài liệu hiện hành. Dùng sơ đồ để tham chiếu khi rà mô hình và khóa. [Kết quả xử lý tồn đọng](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
+**Trạng thái · Tạm hoãn.** Chỉ dùng để tra quan hệ logic; tên bảng, cột theo DDL ở `docs/phat-trien/sqlite/` (thân ERD còn tên cũ như `publication_targets`). Các quan hệ logic theo Quyển, vai trò neo của phần cảnh và thứ tự chọn đích Viết tiếp đã được đối chiếu với tài liệu hiện hành. Dùng sơ đồ để tham chiếu khi rà mô hình và khóa. [Kết quả xử lý tồn đọng](../phat-trien/Lilikan-Ket-qua-xu-ly-ton-dong-2026-11-20.md)
 
 > **Cập nhật 03/12/2026.** DDL v0 thêm `vault_capabilities` (N1) và `route_merges` (N4), mở rộng `route_flags`, `route_edges`; xem [Thiết kế SQLite §11](../phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md#v0). ERD không cập nhật chi tiết nữa.
 >

@@ -16,7 +16,7 @@ Trước khi vẽ một điều khiển, tra [tra-cuu-thiet-ke.md](tra-cuu-thiet
 
 **Phải báo** mọi thiết kế nằm ngoài danh sách dùng chung (§A của tra cứu) mà dùng lại được ở chỗ khác, hoặc có thể đang được phiếu khác vẽ song song (ví dụ: thanh lọc, hộp nhiều bước kiểu mới, thẻ tiến độ, trục kéo được, ô chọn ngày theo lịch hư cấu). Cách báo:
 
-1. **Trước khi vẽ**: tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §D rồi thêm một hàng «đang vẽ» (tên, phiếu, bảng canvas, chỗ sẽ dùng) trong commit đầu của phiếu. **Được vẽ song song** (quyết định chủ dự án 16/12): phiếu khác đã đăng ký cùng thứ thì vẫn vẽ mẫu của mình, ghi hàng mới cùng tên kèm «mẫu 2», «mẫu 3» và điểm khác. Càng nhiều mẫu, người tổng hợp (Claude 1, [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md)) càng có nhiều lựa chọn.
+1. **Trước khi vẽ**: tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §D trên `main` **và** các PR đang mở có sửa tệp đó (`gh pr list --search "tra-cuu-thiet-ke"`). Đăng ký hàng «đang vẽ» (tên, phiếu, bảng canvas, chỗ sẽ dùng) bằng **một PR nhỏ riêng chỉ sửa §D**, gộp ngay (PR chỉ tài liệu, TL gộp không chờ CI), để phiếu khác thấy trên `main`; không để hàng đăng ký nằm trên nhánh của phiếu. **Được vẽ song song** (quyết định chủ dự án 16/12): phiếu khác đã đăng ký cùng thứ thì vẫn vẽ mẫu của mình, ghi hàng mới cùng tên kèm «mẫu 2», «mẫu 3» và điểm khác. Càng nhiều mẫu, người tổng hợp (Claude 1, [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md)) càng có nhiều lựa chọn.
 2. **Khi xong**: đổi hàng sang «đã vẽ», ghi bảng và mục chứa mẫu; ghi vào Bàn giao mục **Thành phần mới**.
 3. **Tổng hợp**: khi có từ hai mẫu, lượt chỉnh hợp (P-T21) so các mẫu, chọn hoặc ghép một bản chuẩn, đổi hàng đó sang «đã chốt» và các mẫu còn lại sang «tham khảo»; màn nào đang dùng mẫu khác thì sửa theo bản chuẩn. Chủ dự án duyệt lựa chọn.
 4. TL chuyển hàng đã chốt sang §A khi phiếu dựng thành phần đó gộp vào app.
@@ -33,7 +33,7 @@ Cần biến thể mới thì ghi vào mục **Thành phần mới** của Đặ
 | Lối vào cụt (nút bấm ra toast «bước sau», trang giữ chỗ) | 0 | Việc thuộc N13 «Để sau»: ẩn nút, không để nút cụt |
 | Mật độ | Thoáng: ≤ 40 điều khiển và ≤ 1.200 ký tự | Dày (41–70 hoặc 1.201–2.000) phải ghi lý do; không có màn Ngợp |
 | Đích bấm | ≥ 24 px | Đích nằm trong dòng chữ |
-| Cỡ chữ trên một màn | ≤ 4 | — |
+| Cỡ chữ giao diện trên một màn | ≤ 4 | Vùng viết (chữ bản văn) không tính |
 | Nút lặp theo từng dòng | Hiện khi rê chuột hoặc focus dòng | Nút chính duy nhất của dòng |
 | Bề rộng 1100 px | Không vỡ, cửa sổ lớn chiếm khung nội dung (A11 §4) | — |
 
@@ -61,7 +61,7 @@ Quy tắc điền:
 - **Chuột phải**: mở đúng các mục của menu ⋯ cùng chỗ, cùng thứ tự.
 - **Kéo**: luôn có đường không kéo (lệnh trong menu ⋯ hoặc phím) và ghi đường đó trong cùng hàng.
 - **Nhấp đôi**: chỉ đổi tên tại chỗ hoặc mở; ghi rõ là việc nào.
-- **Phím tắt**: tra bảng phím ở L3 §10, He-thiet-ke và A1.2 (#11 Ctrl+,; #17 Ctrl+Shift+F; #83 Ctrl+K giữ cho Liên kết, Ctrl+P Mở nhanh, Ctrl+Shift+P Bảng lệnh). Không lấy phím mà bộ gõ Telex, VNI đang xử lý (He-thiet-ke). Phím mới ghi vào bảng **Phím mới** của Đặc tả màn và hiện trong chú thích nút, mục menu.
+- **Phím tắt**: tra bảng phím đã dùng ở [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §A6 (gom từ L3 §10, T4 §4, P10b §3, He-thiet-ke, A11, A0 và A1.2 #11, #17, #83). Quy tắc với bộ gõ lấy theo P10b §3: không gán Esc, Enter, mũi tên khi bộ gõ đang ghép chữ, tránh Ctrl+Alt (trùng AltGr), phím đổi bộ gõ (Ctrl+Space, Alt+Shift) và phím truy cập menu (Alt + chữ). Câu «Ưu tiên phím mà bộ gõ đang xử lý» ở He-thiet-ke nghĩa là **nhường** các phím đó cho bộ gõ. Phím mới ghi vào bảng **Phím mới** của Đặc tả màn và hiện trong chú thích nút, mục menu.
 - **Phản hồi**, chọn theo bậc:
   1. *Tại chỗ*: lỗi nhập ngay dưới trường; việc nền hiện tiến độ trong khối của nó.
   2. *Toast*: chỉ báo việc đã xong mà hoàn tác được, kèm nút Hoàn tác. Toast không mang thông tin không có ở nơi khác, không phải lối cụt. Màu theo `--color-toast` (P-B40).
@@ -123,3 +123,33 @@ Claude 1 chịu trách nhiệm để các bảng nói cùng một ngôn ngữ: m
 ## 10. Nhóm không có phiếu
 
 N7, N12 đã xong 16/12. N13 «Để sau» (tiện ích AI, bản đồ, hướng dẫn lần đầu, trạng thái khó còn lại) chưa có phiếu; các màn khác giữ lối vào hiện tại cho các việc này hoặc ẩn nút, không vẽ nút cụt mới.
+
+## 11. Phần chung của mọi phiếu thiết kế
+
+Các phiếu P-T08…P-T21 trỏ về mục này thay vì chép lại; phiếu chỉ ghi phần riêng.
+
+### 11.1. Phạm vi sửa
+
+- `docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới, qua PR nhỏ riêng như §2).
+- `docs/thiet-ke/mau/<mã phiếu>/` (HTML tĩnh, dữ liệu mẫu tạm) và `docs/thiet-ke/dac-ta/` (đặc tả + lát cắt) khi dùng các dạng ở §8.1.
+- Canvas gốc: bảng riêng của phiếu; sửa nhỏ theo neo ở bảng nguồn của nhóm; A1.2 (hàng quyết định mới); F1, F2, F4, F5. **Không sửa A0** (ghép ở P-T21, §8.3).
+- Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+
+### 11.2. Hợp đồng
+
+Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **Cần chốt** trong bảng đối chiếu (§7), không tự đặt mã, tên lệnh hay số.
+
+### 11.3. Miền hỗ trợ
+
+- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, năm chủ đề và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
+- **Ngoài miền:** cảm ứng, trình đọc màn hình ngoài thuộc tính ARIA ghi trong đặc tả, hệ điều hành khác, ngôn ngữ giao diện ngoài tiếng Việt.
+
+### 11.4. Nghiệm thu chung
+
+Mỗi phiếu tick một ô «Đạt §11.4»; ô nào dưới đây không áp dụng cho phiếu thì phiếu ghi tên ô và lý do ngay dưới.
+
+1. Mọi việc ở «Việc cần vẽ» có màn (bảng, HTML tĩnh hoặc lát cắt) hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
+2. Mỗi màn có Đặc tả màn đủ chín phần (§8.2), Bảng tương tác không để trống cột nào. Mục phức tạp được thay bằng tài liệu đặc tả + lát cắt; HTML tĩnh dùng dữ liệu mẫu ghi rõ là tạm.
+3. Chỉ số đích (§3 và của phiếu) đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
+4. Thiết kế ngoài phần dùng chung đã có hàng ở tra cứu §D trước khi vẽ (được vẽ thêm mẫu song song) và đã chuyển «đã vẽ» khi xong.
+5. Phím mới không trùng bảng phím đã dùng (tra cứu §A6) và theo quy tắc bộ gõ ở §5.

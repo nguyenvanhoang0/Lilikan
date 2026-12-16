@@ -80,6 +80,7 @@ Không đổi.
 - [x] Mỗi bất biến có một bộ thử; bộ thử của bất biến 3 hỏng khi điểm ngắt không được chạm
 - [x] Bản phát hành không chứa điểm ngắt (kiểm bằng biên dịch không `cfg(test)`)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

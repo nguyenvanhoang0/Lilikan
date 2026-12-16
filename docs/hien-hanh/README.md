@@ -2,7 +2,7 @@
 
 Cập nhật đối chiếu với bộ tài liệu phát triển đến ngày 02/12/2026. Danh mục dùng bản mới nhất theo từng chủ đề và giữ trạng thái đề xuất, đã chốt hoặc chờ nghiệm thu của từng tài liệu.
 
-Đối chiếu [19 · Tổng hợp quyết định đã chốt](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) khi có khác biệt về quyết định nghiệp vụ. Bốn bản hợp nhất 09, 16, 17 và 18 là các bản cập nhật sau bộ ZIP hiệu đính ban đầu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md) theo dõi các chi tiết còn mở.
+Đối chiếu [19 · Tổng hợp quyết định đã chốt](Lilikan-Tong-hop-quyet-dinh-da-chot-2026-11-20.md) khi có khác biệt về quyết định nghiệp vụ. Bốn bản hợp nhất 09, 16, 17 và 18 là các bản cập nhật sau bộ ZIP hiệu đính ban đầu.
 
 **Chuyển repo (03/12/2026).** Bốn tài liệu nghiên cứu và kinh doanh không dùng trực tiếp khi phát triển app (01 Quy trình sáng tác, 06 Thị trường, 07 Thương hiệu và pháp lý, 08 Danh mục nguồn) đã chuyển sang repo riêng [Lilikan-doc](https://github.com/nguyenvanhoang0/Lilikan-doc) (thư mục `nghien-cuu/`). Liên kết bên dưới trỏ sang đó; mã 01, 06, 07, 08 giữ nguyên để tra cứu.
 
@@ -36,7 +36,7 @@ Cập nhật đối chiếu với bộ tài liệu phát triển đến ngày 02
 - Theo dõi các chi tiết còn mở và các mục chờ nghiệm thu. [Danh sách vấn đề chưa xử lý](Lilikan-Danh-sach-van-de-chua-xu-ly-2026-11-20.md)
 - Phương án gốc của 20 mục, gồm lý do và ca thử. Thiết kế đang dùng xem ở các tài liệu theo chủ đề bên dưới. [Hướng xử lý vấn đề tồn đọng](Lilikan-Huong-xu-ly-van-de-ton-dong-2026-11-20.md)
 
-Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm và quan hệ tài liệu](../phat-trien/README.md).
+Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm và quan hệ tài liệu](../AGENTS.md).
 
 ## Nguồn tra cứu theo chủ đề
 
@@ -61,4 +61,4 @@ Tài liệu phát triển mới được lưu cùng [mẫu ghi thời điểm v�
 
 ## Tài liệu tạm hoãn
 
-- [ERD quan hệ giữa bảng và trường](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) được lưu riêng để đối chiếu khi tiếp tục rà soát mô hình dữ liệu.
+- [ERD quan hệ giữa bảng và trường](../tam-hoan/Lilikan-ERD-Quan-he-bang-va-truong.md) được lưu riêng, chỉ để tra quan hệ logic; tên bảng, cột theo DDL ở `docs/phat-trien/sqlite/`.

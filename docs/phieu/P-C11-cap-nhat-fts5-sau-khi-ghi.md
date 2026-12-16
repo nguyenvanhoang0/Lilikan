@@ -96,6 +96,7 @@ Không migration (bảng `event_consumers`, `search_meta`, `search_sources`, `se
 - [x] Các ca N5 đang có không đổi kết quả
 - [x] `cargo test -p lilikan-core` chạy 20 lượt liền không đỏ ở ca mới (chạy song song)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 
