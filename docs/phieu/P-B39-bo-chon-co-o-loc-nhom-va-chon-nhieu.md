@@ -68,7 +68,7 @@ Không migration, không bảng mới. Danh sách và số đếm do nơi dùng 
 - [x] Ca: thứ tự trong nhóm là số đếm giảm dần rồi tên tiếng Việt (mục có «Đ» và «Â» đúng chỗ).
 - [x] Ca: chọn một bấm là đóng; chọn nhiều giữ mở, «Đã chọn n» và «Bỏ chọn» đúng, «Bỏ chọn» đưa về mảng rỗng.
 - [x] Ca: bàn phím (ô lọc → ↓ → ↑ ↓ qua nhóm, Home, End, Enter, Space, Esc trả tiêu điểm) và gõ IME không chọn nhầm.
-- [ ] Ca: vai trò ARIA đúng (nút `aria-haspopup="dialog"`, menu `dialog`, listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được. (Đã kiểm chiều cao và ba chủ đề. Còn đổi `aria-haspopup`, và thêm `nga`, `dong_co` vào ca năm chủ đề: token đã vào `main` ở P-B38, `f96e520`.)
+- [x] Ca: vai trò ARIA đúng (nút `aria-haspopup="dialog"`, menu `dialog`, listbox theo nhóm, `aria-multiselectable`, `aria-selected`). Hàng cao ≥ 36 px và chữ đọc được ở cả năm chủ đề.
 - [ ] **Người kiểm:** chủ dự án xem catalog trên Windows (hình theo bản sao A8); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
   - Chuyển sang nợ hình (quyết định 16/12 của chủ dự án, [phien-code.md](../quy-trinh/phien-code.md) §1); không chặn `xong`.
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
@@ -79,16 +79,16 @@ Gắn vào màn (A8 Gắn với, Người nói, Người nhận; A0 Wiki × Time
 
 ## Bàn giao
 
-- Đã đọc: 6/6 mục bước + 6/6 mục phiếu. Đọc thêm Việc cần làm, Nghiệm thu, Bàn giao, phần xử lý tiêu điểm của Picker và các ca Playwright liên quan để tái hiện B39-1 và đối chiếu chỉ tiêu đo.
+- Đã đọc: Việc cần làm, Nghiệm thu, Bàn giao và quyết định TL 16/12 của P-B39. Đối chiếu bộ chọn mẫu, ca Picker và mã chủ đề P-B38 trên `main`.
 - Phiên bản canvas đã dựng theo: A8 N12, bản sao `1797323672-45cb`.
-- Đã xong: `Picker` lọc, chia nhóm, chọn một/nhiều và có bốn ví dụ catalog. Menu đóng khi tiêu điểm rời cả nút mở lẫn nội dung, giữ lựa chọn và tiêu điểm đích. Đã đo đệm 6 px và khe giữa hàng 1 px. Commit `69159b1`. [Bảng khối và ảnh](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
-- Kiểm: `pnpm exec playwright test tests/picker.spec.js --grep 'dismisses the picker when Shift|keeps focus moves|340 px menu' --reporter=line` đỏ 1, xanh 2 trước sửa. B39-1 giữ `aria-expanded=true` sau hai lần Shift+Tab và Esc. Sau sửa, B39-1 và các ca kề đều đạt. Playwright toàn bộ 237/237. Rust fmt/clippy/test, SQLite, hợp đồng, mọi `tools/check_*.py` và pnpm check/lint/format đạt.
-- Còn mở: đối chiếu catalog trên Windows/WebView2 ở nợ hình #268. Token `nga`, `dong_co` đã có từ P-B38 (`f96e520`): PR kế tiếp thêm hai chủ đề này vào `appearances` ở `picker.spec.js`, cùng hai việc ở Quyết định TL.
-- Tiêu hao: 2 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
+- Đã xong: `Picker` có bốn ví dụ catalog, đóng khi tiêu điểm rời nút và menu, giữ lựa chọn. Nút khai báo `aria-haspopup="dialog"` khớp menu. `usesPicker` nhận tổng số mục, chọn Picker cho danh sách có nhóm và cho chọn nhiều không nhóm từ 9 mục. [Bảng khối và ảnh](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
+- Kiểm: Ca ARIA và ranh giới 8/9 mục đỏ trên mã cũ, xanh trên bản sửa. Đã đo hàng ≥ 36 px và tương phản chữ phụ ≥ 4,5:1 ở Theo hệ thống, Giấy ấm, Ngà, Đồng cỏ và Tối. Playwright đạt 246 ca trong lượt toàn bộ. Ca giữ ID đoạn đạt khi chạy lại. Rust fmt/clippy/test, SQLite, hợp đồng, `tools/check_*.py` và pnpm check/lint/format đạt.
+- Còn mở: Đối chiếu catalog trên Windows/WebView2 ở nợ hình #268.
+- Tiêu hao: 3 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
 
 ### Chỗ lệch bản sao
 
-Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho `.dd-bk`. Hàng chỉ có chấm khi được cấp token. Chữ dùng cỡ token hiện hành và menu co theo cửa sổ hẹp.
+Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho `.dd-bk`. Hàng chỉ có chấm khi được cấp token. Chữ dùng cỡ token hiện hành và menu co theo cửa sổ hẹp. Nút khai báo `dialog` theo quyết định TL 16/12.
 
 **Quyết định TL 16/12:**
 - Chốt `aria-haspopup="dialog"` (nút đang ghi `listbox`). Người làm đổi dòng này và ca ARIA ở PR kế tiếp của P-B39.

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 function picker(page, example) {
   const trigger = page
     .locator(`[data-picker-example="${example}"]`)
-    .locator('button[aria-haspopup="listbox"]');
+    .locator("button[aria-controls]");
   const panel = page.locator(".floating:popover-open");
   return {
     trigger,
@@ -242,9 +242,15 @@ test("labels each listbox and selected option for assistive technology", async (
 }) => {
   const single = picker(page, "single");
   await single.open();
+  const dialog = page.getByRole("dialog", { name: "Chủ thể", exact: true });
+  await expect(single.trigger).toHaveAttribute("aria-haspopup", "dialog");
   await expect(single.trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(single.trigger).toHaveAttribute(
+    "aria-controls",
+    await dialog.getAttribute("id"),
+  );
   await expect(
-    single.panel.getByRole("listbox", { name: "Nhân vật" }),
+    dialog.getByRole("listbox", { name: "Nhân vật" }),
   ).toHaveAttribute("aria-multiselectable", "false");
   await single.filter.press("Escape");
   const multiple = picker(page, "multiple");
@@ -402,6 +408,8 @@ const appearances = [
   { theme: "sys", colorScheme: "light" },
   { theme: "sys", colorScheme: "dark" },
   { theme: "giay_am", colorScheme: "light" },
+  { theme: "nga", colorScheme: "light" },
+  { theme: "dong_co", colorScheme: "light" },
   { theme: "dark", colorScheme: "light" },
   { theme: "sys", colorScheme: "light", forcedColors: "active" },
 ];
@@ -450,7 +458,7 @@ for (const { theme, colorScheme, forcedColors } of appearances) {
   });
 }
 
-test("keeps existing dropdown thresholds and routes grouped or multiple choices to Picker", async ({
+test("uses Picker for groups or nine or more ungrouped multiple choices", async ({
   page,
 }) => {
   const result = await page.evaluate(async () => {
@@ -460,16 +468,17 @@ test("keeps existing dropdown thresholds and routes grouped or multiple choices 
       dropdown: [usesDropdown(3), usesDropdown(4), usesDropdown(8)],
       filter: FILTER_MIN_OPTIONS,
       picker: [
-        usesPicker({ multiple: false, grouped: false }),
-        usesPicker({ multiple: false, grouped: true }),
-        usesPicker({ multiple: true, grouped: false }),
-        usesPicker({ multiple: true, grouped: true }),
+        usesPicker({ optionCount: 9, multiple: false, grouped: false }),
+        usesPicker({ optionCount: 0, multiple: false, grouped: true }),
+        usesPicker({ optionCount: 8, multiple: true, grouped: false }),
+        usesPicker({ optionCount: 9, multiple: true, grouped: false }),
+        usesPicker({ optionCount: 1, multiple: true, grouped: true }),
       ],
     };
   });
   expect(result).toEqual({
     dropdown: [false, true, true],
     filter: 8,
-    picker: [false, true, true, true],
+    picker: [false, true, false, true, true],
   });
 });

@@ -1,5 +1,5 @@
 // Quy tắc chọn mẫu cho Dropdown (P-B07) và Picker (P-B39).
-// Hai ngưỡng dưới đây là quy tắc thiết kế đã chốt, không phải tham số chỉnh được:
+// Hai ngưỡng của Dropdown là quy tắc thiết kế đã chốt:
 // A12 §4 "Hơn 3 lựa chọn" (quy tắc 01/12) và A11 §3 "Trên 7 lựa chọn có ô lọc ở đầu menu".
 
 export interface ChoiceOption {
@@ -33,12 +33,19 @@ export function usesDropdown(optionCount: number): boolean {
   return optionCount >= DROPDOWN_MIN_OPTIONS;
 }
 
+// A12 §3 F1–F2: chọn nhiều không nhóm tới 8 mục dùng chip hoặc hộp kiểm.
+const UNGROUPED_MULTI_PICKER_MIN_OPTIONS = 9;
+
 export function usesPicker({
+  optionCount,
   multiple,
   grouped,
 }: {
+  optionCount: number;
   multiple: boolean;
   grouped: boolean;
 }): boolean {
-  return multiple || grouped;
+  return (
+    grouped || (multiple && optionCount >= UNGROUPED_MULTI_PICKER_MIN_OPTIONS)
+  );
 }

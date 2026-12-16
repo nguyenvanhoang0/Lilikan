@@ -218,7 +218,7 @@
     class="trigger"
     type="button"
     aria-label={t("ui.overlay.picker.trigger", { label, summary })}
-    aria-haspopup="listbox"
+    aria-haspopup="dialog"
     aria-expanded={open}
     aria-controls={panelId}
     {disabled}
