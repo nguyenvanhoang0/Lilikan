@@ -71,6 +71,7 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 - [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
   - Ô 1: nhãn F5 và các cập nhật sơ đồ/số đo nằm trong đặc tả của mẫu để TL đưa vào canvas (§11.1, §8.3).
+  - [x] Ô 6 · Mẫu theo khuôn bảng A (§8.5); các màn và trạng thái viết sẵn bằng HTML + CSS, JS mô phỏng thao tác.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -79,9 +80,9 @@ Tìm mệnh đề (P-T07). Mã giao diện và nối lệnh (phiếu làn B sau)
 
 ## Bàn giao
 
-- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra §A–D, A8 22–148, F5 52–65, A12 24–25 và 36–64, 09 987–1014, DDL M6 1–97. A0 214–218 xác nhận lối mở từ cột công cụ và trạng thái Chương trống mà A8/F5 không mô tả đủ. Xem [Đoạn tra bổ sung](../thiet-ke/dac-ta/P-T15-menh-de.md#đoạn-tra-bổ-sung).
-- **Mẫu** [Mệnh đề](../thiet-ke/mau/P-T15/menh-de.html), [đặc tả và cập nhật F1/F2/F3/F4/F5](../thiet-ke/dac-ta/P-T15-menh-de.md#thay-đổi-đề-nghị-cho-f1-f2-f3-f4-và-f5). Nguồn tại `ed383b7`. Màn đích để P-T21 ghép A0.
-- **Số đo** A8 30 điều khiển/2.359 ký tự → 21/632. Bảng đầy đủ 4 → 3 thao tác qua ô Mệnh đề. Chọn cả hàng và ↑↓/Enter; lịch sử ở cột bên. Đích bấm nhỏ nhất 32 px.
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Đọc `thiet-ke-man.md` §8.5 và đối chiếu khối kiểu trong `<helmet>`, đầu trang và mục 1 của A10. Tra §A–D, A8 22–148, F5 52–65, A12 24–25 và 36–64, 09 987–1014, DDL M6 1–97. A0 214–218 xác nhận lối mở từ cột công cụ và trạng thái Chương trống mà A8/F5 không mô tả đủ. Xem [Đoạn tra bổ sung](../thiet-ke/dac-ta/P-T15-menh-de.md#đoạn-tra-bổ-sung).
+- **Mẫu** [Mệnh đề](../thiet-ke/mau/P-T15/menh-de.html), [đặc tả và cập nhật F1/F2/F3/F4/F5](../thiet-ke/dac-ta/P-T15-menh-de.md#thay-đổi-đề-nghị-cho-f1-f2-f3-f4-và-f5). Mẫu có bảy mục theo khuôn bảng A, kèm Đặc tả màn trong mục 7. Nguồn thiết kế ban đầu tại `ed383b7`. Màn đích để P-T21 ghép A0.
+- **Số đo** A8 30 điều khiển/2.359 ký tự → 19/500 ở 1440 × 900. Bộ lọc mở có 26 điều khiển/755 ký tự. Bảng đầy đủ 4 → 3 thao tác qua ô Mệnh đề. Chọn cả hàng và ↑↓/Enter, lịch sử ở cột bên. Đích bấm nhỏ nhất 32 px.
 - **Thành phần mới** Hàng người và lịch sử theo lượt; xem trước tác động xóa đáp án. Đăng ký và vị trí mẫu ở [PR #297](https://github.com/nguyenvanhoang0/Lilikan/pull/297).
 - **Phím mới** Không thêm. Dropdown Người nói/Người nhận/Gắn với lọc và nhóm; ưu tiên phím cho bộ gõ khi ghép.
 - **Cần chốt** Nguồn lịch sử và M7, trường ghép mẫu + đối tượng, nghĩa của Nền/Độc giả, hợp đồng sửa/gỡ đáp án. Mẫu dữ liệu tạm đã thử trên Chromium; Telex/VNI trên Windows chờ bản dựng.

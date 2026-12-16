@@ -12,7 +12,7 @@
 | 4. Tái dùng | Tabs, Button, SelectableList, T4, A0 214–218 | Tabs, Dropdown, mẫu bộ lọc A12 F1/F3/F7, làn A8/A1.2 #66. **Mới** · Hàng người và lịch sử theo lượt dùng chung cho bảng đích từ hai nơi |
 | 5. Tương tác | Dùng “Ray và tab”, “Phạm vi”, “Hàng mệnh đề”, “Thêm mệnh đề” | Dùng “Ray và tab”, “Thẻ và bộ lọc”, “Hàng mệnh đề”, “Thêm mệnh đề” |
 | 6. Phím mới | Không thêm, §A6. F6, ↑↓, Enter và Esc theo T4 | Không thêm, §A6. Ctrl+Tab và Ctrl+W theo L3. Nhường phím khi bộ gõ đang ghép |
-| 7. Trạng thái | “Chương này chưa có lượt của mệnh đề nào. Chọn Cả Truyện để xem hết”; bản thảo độc lập giải thích cần Truyện; đang tải, lỗi thử lại, chỉ đọc, mô-đun tắt ẩn ô; hàng tên dài xuống dòng; sáu chủ đề | “Chưa có mệnh đề” và Thêm; “Không có mệnh đề khớp bộ lọc” và Xóa lọc; đang tải, lỗi thử lại, chỉ đọc, kho khóa, mô-đun tắt ẩn lối; nhiều mệnh đề cuộn theo làn; sáu chủ đề |
+| 7. Trạng thái | “Chương này chưa có lượt của mệnh đề nào. Chọn Cả Truyện để xem hết”; bản thảo độc lập giải thích cần Truyện; đang tải, lỗi thử lại, chỉ đọc, mô-đun tắt ẩn ô; hàng tên dài xuống dòng; năm chủ đề và chế độ Tương phản cao | “Chưa có mệnh đề” và Thêm; “Không có mệnh đề khớp bộ lọc” và Xóa lọc; đang tải, lỗi thử lại, chỉ đọc, kho khóa, mô-đun tắt ẩn lối; nhiều mệnh đề cuộn theo làn; năm chủ đề và chế độ Tương phản cao |
 | 8. Chỉ số | F2 2 thao tác tới ô, 3 tới bảng từ hàng. F4 trước chưa tách ô, đo ở bảng cuối | F2 3 → 3, F4 ở cuối. Nền cuộn hai chiều, 0 lối cụt |
 | 9. Dữ liệu | `prop_propositions.question/status/start_chapter_id/start_scene_id`, `prop_turns.chapter_id/scene_id`; cần chốt nguồn danh sách đang hoạt động theo mốc | Cùng trường và danh mục lọc A8 §2. Cần chốt nguồn tư cách tham gia, số đếm theo thẻ và nguồn nhớ bộ lọc theo Truyện |
 
@@ -42,7 +42,7 @@
 | Lượt mất cảnh: Gắn lại, Ẩn | Mở dropdown mốc hoặc ẩn · — · — · — | Vạch, nhãn Cảnh gốc đã bị xóa | Tab, ↑↓ chọn mốc, Enter, Esc | Gắn lại lấy mốc mới, ẩn khỏi tính; giữ lịch sử và hiển thị lựa chọn khôi phục | Hoàn tác |
 
 6. **Phím mới** · Không thêm. ↑↓ và Enter dùng cục bộ khi focus vùng hàng, không bắt khi Telex/VNI đang ghép và không đổi nhiệm vụ trên ray; §A6.
-7. **Trạng thái** · “Chưa có mệnh đề”, “Chưa có lượt. Thêm lượt”, “Không có mệnh đề khớp bộ lọc”, “Đang tải mệnh đề…”, kho bận “Kho đang bận. Thử lại.” (`db.busy`, câu thiết kế); kho khóa “Kho đang bị một chương trình khác giữ” (`vault.locked)); chỉ đọc ẩn ghi, giữ lịch sử và Đến mốc; Wiki/Mệnh đề tắt ẩn tab và ray; Timeline tắt hiển thị Chương; 300 hồ sơ và tên tiếng Việt dài có cuộn, tên đầy đủ ở tiêu đề lịch sử. Năm chủ đề và Tương phản cao có palette chữ/ký hiệu và viền focus.
+7. **Trạng thái** · “Chưa có mệnh đề”, “Chưa có lượt. Thêm lượt”, “Không có mệnh đề khớp bộ lọc”, “Đang tải mệnh đề…”, kho bận “Kho đang bận. Thử lại.” (`db.busy`, câu thiết kế); kho khóa “Kho đang bị một chương trình khác giữ” (`vault.locked`); chỉ đọc ẩn ghi, giữ lịch sử và Đến mốc; Wiki/Mệnh đề tắt ẩn tab và ray; Timeline tắt hiển thị Chương; 300 hồ sơ và tên tiếng Việt dài có cuộn, tên đầy đủ ở tiêu đề lịch sử. Năm chủ đề và Tương phản cao có palette chữ/ký hiệu và viền focus.
 8. **Chỉ số** · N7 ghi 58 → 40 điều khiển của tab chọn hàng. F4 cũ ghi 54/1.161 của tab và 30/2.359 của A8. Giữ số gốc riêng theo từng khảo sát; F4 mới ở cuối. Đích A8 ≤2.000, mục tiêu chung ≤1.200, 0 lối cụt.
 9. **Đối chiếu dữ liệu** · `prop_propositions.question/status/closed_reason`, `prop_turns.chapter_id/scene_id/sort/hidden/orphan_code`, `prop_answers.answer_text/is_final`, `prop_participants.subject_id/subject_kind/role_code`, `prop_endpoints.endpoint_turn_id/state`. `prop_turns.orphan_code` phân biệt mất/cảnh dời. Trạng thái “biết đúng/tin sai” và bản chất/vỏ bọc/lộ mốc lấy từ M7 nếu khả dụng; không suy từ trạng thái tham gia. Khi thiếu nguồn, chỉ hiện lượt tác giả đã ghi và trạng thái chưa có kết quả. Cần chốt payload chi tiết lịch sử theo người/mốc và chính sách đọc M7.
 
@@ -63,7 +63,7 @@
 | Mốc bắt đầu, mẫu, ghi chú | Chọn/gõ · — · — · — | Thấy ngữ cảnh chương và dấu mục tùy chọn | Tab, ↑↓, Enter, Esc theo bộ chọn | Đổi ngữ cảnh dải lượt; nhãn mẫu tự ráp được sửa, giữ nhận diện mẫu+đối tượng | Đổi lại |
 
 6. **Phím mới** · Không thêm, §A6. Enter tại ô đáp án chỉ nhận khi hết phiên ghép.
-7. **Trạng thái** · “Nhập câu hỏi và ít nhất một đáp án”, “Không có hồ sơ khớp”, “Đang tạo…”, “Đã có mệnh đề trùng câu hỏi. Mở mệnh đề đã có” (`input.invalid`, chờ khóa chữ), kho khóa/chỉ đọc hay mô-đun tắt thì ẩn nút tạo; hồ sơ nhiều cuộn trong dropdown, sáu chủ đề.
+7. **Trạng thái** · “Nhập câu hỏi và ít nhất một đáp án”, “Không có hồ sơ khớp”, “Đang tạo…”, “Đã có mệnh đề trùng câu hỏi. Mở mệnh đề đã có” (`input.invalid`, chờ khóa chữ), kho khóa/chỉ đọc hay mô-đun tắt thì ẩn nút tạo; hồ sơ nhiều cuộn trong dropdown, năm chủ đề và chế độ Tương phản cao.
 8. **Chỉ số** · Mở trong 3 từ cột công cụ; form và dropdown có số riêng trong F4.
 9. **Đối chiếu dữ liệu** · `prop_propositions.question/start_chapter_id/start_scene_id`, `prop_answers.answer_text/is_final/group_key`, `prop_participants.subject_id`. Cần chốt trường mẫu+đối tượng, ghi chú, người “Độc giả” và “Nền” vì DDL hiện cần ít nhất một neo Chương hoặc cảnh. UI cần đích sẵn khi báo trùng.
 
@@ -81,7 +81,7 @@
 | Người nói / Người nhận / Gắn với | Bấm mở dropdown và chọn · — · — · — | Focus ô lọc; nhóm Đang chọn/Có mặt/Gần đây ở đầu; nhóm Toàn Truyện sau | ↑↓ đến kết quả; Enter chọn; nếu chọn nhiều, Space bật mục, Enter xác nhận nhóm, Tab tới nút Xong; Esc trả về nút | Mục chọn hiện lại trên nhãn; giữ form ngoài dropdown và không chuyển ngữ cảnh | Bỏ/chọn lại trước áp |
 
 6. **Phím mới** · Không thêm, §A6. Ctrl+Shift+P là Bảng lệnh hiện có; không chiếm phím ghép.
-7. **Trạng thái** · “Chọn người nói và người nhận”, “Không có hồ sơ khớp”, “Đang lưu lượt…”, giữ form khi `input.invalid` hoặc `db.busy`; bản chỉ đọc giữ nội dung xem, ẩn sửa; Wiki/Mệnh đề tắt ẩn lối, Timeline tắt chọn Chương; 300 hồ sơ và tên dài cuộn; sáu chủ đề.
+7. **Trạng thái** · “Chọn người nói và người nhận”, “Không có hồ sơ khớp”, “Đang lưu lượt…”, giữ form khi `input.invalid` hoặc `db.busy`; bản chỉ đọc giữ nội dung xem, ẩn sửa; Wiki/Mệnh đề tắt ẩn lối, Timeline tắt chọn Chương; 300 hồ sơ và tên dài cuộn; năm chủ đề và chế độ Tương phản cao.
 8. **Chỉ số** · Bảng F4 ở cuối. Từ ngữ cảnh đang mở, 1 thao tác tới hộp; ít nhất 24 px.
 9. **Đối chiếu dữ liệu** · `prop_turns.chapter_id/scene_id/implication/leans_answer_id/leans_version` và `prop_answers` cho đáp án. Cần chốt trường người nói, người nhận, kiểu và sự việc bên trong lượt, đối tượng Gắn với, phản ứng, tham chiếu đáp án ngụ ý, cách nhóm/ghép các lượt khi không có Timeline. Mẫu chọn một người để kiểm focus; đặc tả cho phép tập người khi hợp đồng hỗ trợ.
 
@@ -101,7 +101,7 @@
 | Xác nhận nếu có xóa vĩnh viễn | Bấm nút chính nêu đúng đối tượng · — · — · — | Focus Hủy, trạng thái nút nguy hiểm | Esc/Enter mặc định hủy hoặc giữ hộp; bấm có chủ ý để xác nhận | Nêu tác động sau xác nhận, cập nhật khung tại chỗ | — |
 
 6. **Phím mới** · Không thêm, §A6.
-7. **Trạng thái** · “Không có lượt dùng đáp án này”, “Có lượt đang dùng đáp án này”, “Đáp án này đang là đáp án cuối”, “Đang cập nhật…”, lưu lỗi giữ trạng thái cũ, xem trước lại nếu tham chiếu đổi. Chỉ đọc/mô-đun tắt ẩn xóa; nhiều lượt tham chiếu hiện số và danh sách cuộn; sáu chủ đề.
+7. **Trạng thái** · “Không có lượt dùng đáp án này”, “Có lượt đang dùng đáp án này”, “Đáp án này đang là đáp án cuối”, “Đang cập nhật…”, lưu lỗi giữ trạng thái cũ, xem trước lại nếu tham chiếu đổi. Chỉ đọc/mô-đun tắt ẩn xóa; nhiều lượt tham chiếu hiện số và danh sách cuộn; năm chủ đề và chế độ Tương phản cao.
 8. **Chỉ số** · 2 từ bảng hoặc 3 qua Bảng lệnh trong ngữ cảnh. Đo ở F4. Không có nút gỡ khi bị chặn.
 9. **Đối chiếu dữ liệu** · D-03 và khóa ngoại từ `prop_turns.leans_answer_id/leans_version` sang `prop_answers.answer_id/answer_version`. Cần chốt các nguồn tham chiếu ngoài M6, gỡ mềm, thời hạn/điểm ghi hoàn tác, ảnh hưởng nếu gỡ đáp án cuối và có cho phép chuyển tham chiếu hàng loạt không. Mẫu đặt chặn khi còn tham chiếu.
 
@@ -125,25 +125,26 @@ F1 nối Soạn thảo › ＋ tab › Mệnh đề và ô Mệnh đề của c�
 
 F3 hàng Mệnh đề: Tạo mở form A8; Xem nối bảng; Sửa gồm sửa/thêm lượt; Xóa là gỡ đáp án không tham chiếu có tác động đã xem; Hoàn tác trở lại trong mẫu, nguồn lưu cần chốt.
 
-F4 đo ở 1440 × 900. Không đếm các nút đổi trạng thái/chủ đề của bản mẫu; hộp nổi đo riêng phần tương tác. Các số trước lấy F4/N7 nếu đã có hàng. Mức chữ giảm nhờ ô dữ liệu tóm tắt và chú thích dài chỉ hiện ở lịch sử.
+F4 đo lại trên Chromium ở 1440 × 900. Đếm điều khiển trong lát cắt đang hiện, kể cả từng hàng chọn người; hộp nổi tính riêng. Số ký tự lấy từ chữ của lát cắt sau khi gộp khoảng trắng. Các nút chủ đề, trạng thái và Đặt lại của trang tài liệu nằm ngoài số đo. Số trước lấy từ F4 và N7.
 
 | Màn | Điều khiển/ký tự trước → sau |
 |---|---|
-| Ô cột công cụ | — → 8/316 |
-| Danh sách tab, lọc mở khi cần | Tab trước N7 54/1.161 → 15/403; 25/547 khi mở lọc |
-| Bảng đầy đủ/khung lịch sử | A8 30/2.359 → 21/632 |
-| Đáp án | — → 21/553 |
-| Điểm kết thúc | — → 20/611 |
-| Hộp tạo | Lối cũ ra toast → 8/219 |
-| Hộp sửa lượt | — → 11/208; 16/277 khi mở một dropdown |
+| Ô cột công cụ | — → 8/314 |
+| Danh sách tab, lọc mở khi cần | Tab trước N7 54/1.161 → 16/399; 26/755 khi mở lọc |
+| Bảng đầy đủ/khung lịch sử | A8 30/2.359 → 19/500 |
+| Đáp án | — → 19/431 |
+| Điểm kết thúc | — → 18/527 |
+| Hộp tạo | Lối cũ ra toast → 8/220 |
+| Hộp sửa lượt | — → 11/334; 16/390 khi mở một dropdown |
 | Xem trước xóa | — → 2/107 |
 
 F5 N5 ghi **Đã vẽ mẫu** cho Tab Mệnh đề (giữ N7), bảng đầy đủ A8 và tạo/sửa lượt/xóa đáp án. Đưa các mục tên trên vào lần ghép P-T21; A1.2 hàng ghép 13 tham chiếu màn đích theo 09 M6.
 
-Đích bấm nhỏ nhất đo được 32 px; tối đa bốn cỡ chữ. Ở mẫu nhiều dữ liệu, các hàng và các nút trong dropdown cuộn trong vùng của chúng.
+Đích bấm nhỏ nhất đo được 32 px. Số cao nhất trong các lát cắt đo là 26 điều khiển và 755 ký tự khi mở bộ lọc. Ở mẫu nhiều dữ liệu, các hàng và các nút trong dropdown cuộn trong vùng của chúng.
 
 ## Đoạn tra bổ sung
 
+- `thiet-ke-man.md` §8.2, §8.5, §11.4 ô 6; `bang/A10-Bo-cong-cu.dc.html` khối kiểu trong `<helmet>`, đầu trang và mục 1 để đối chiếu khuôn.
 - `tra-cuu-thiet-ke.md` §A1–A7 9–112, §B 115–168, §C1 172–204, §D 227–234 và PR #293/#297/#298.
 - Bản chữ `van-ban/`: F5 52–65; A8 22–148; A12 24–25, 36–64; T4 8–52; A11 9–22, 78–99; A1.2 38–39, 49–50, 65–71, 77 và 157; A3 556–583; F1 17–67, F2 16–29, F3 21–35, F4 15–48, Trang-thai 7–30. F2 HTML 999, F3 HTML 1020, F4 HTML 1026 lọc các hàng Mệnh đề.
 - `A0-Trang-tong.md` 214–218 để xác nhận lối trong cột công cụ và trạng thái Chương trống của A0; A8 mô tả bảng riêng, F5 N7 mô tả cách chọn hàng. Bản sao trên main tại `ed383b7`.

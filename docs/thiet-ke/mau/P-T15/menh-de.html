@@ -1,352 +1,1199 @@
 <!doctype html>
-<!-- Dữ liệu mẫu, không phải hợp đồng. Tên, mốc, đáp án, dấu hiệu niềm tin và lượt trong ví dụ là tạm. Đặc tả: ../../dac-ta/P-T15-menh-de.md. -->
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>P-T15 · Mệnh đề</title>
+<!-- Dữ liệu mẫu tạm của Mùa gió chướng: câu hỏi, hồ sơ, mốc, đáp án và lịch sử. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Mệnh đề</title>
 <style>
-:root{--bg:#f3f5f2;--bg2:#e9eee9;--surface:#fff;--ink:#20302a;--muted:#58655e;--ctl:#77857d;--accent:#325f4b;--sel:#e3eae4;--focus:#1d5fd0;--err:#8a2a1d;--rail:#233d32;--railInk:#fff;--color-toast:#233d32;--on-toast:#fff}
-[data-theme=giay]{--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--rail:#efe9db;--railInk:#2c332a;--color-toast:#2c332a}
-[data-theme=nga]{--bg:#faf8f0;--bg2:#f2f4ec;--surface:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--rail:#f2f4ec;--railInk:#26382c;--color-toast:#26382c}
-[data-theme=dong]{--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--ink:#24312b;--muted:#56655c;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--rail:#e4eee3;--railInk:#24312b;--color-toast:#24312b}
-[data-theme=toi]{--bg:#19231f;--bg2:#141c18;--surface:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--focus:#8db8ff;--err:#f4b3a6;--rail:#12231c;--railInk:#e7efe8;--color-toast:#abd2b8;--on-toast:#141c18;color-scheme:dark}
-[data-theme=tc]{--bg:#000;--bg2:#000;--surface:#000;--ink:#fff;--muted:#fff;--ctl:#fff;--accent:#ff0;--sel:#292900;--focus:#ff0;--err:#ffbdbd;--rail:#000;--railInk:#fff;--color-toast:#ff0;--on-toast:#000;color-scheme:dark}
-@media(forced-colors:active){:root,[data-theme]{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;--sel:Canvas;--focus:Highlight;--err:CanvasText;--rail:Canvas;--railInk:CanvasText;--color-toast:Highlight;--on-toast:HighlightText}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input:not([type=checkbox]),textarea{min-height:32px;border:1px solid var(--ctl);border-radius:6px;background:var(--surface);padding:5px 10px}button,select,summary{cursor:pointer}button:hover,summary:hover{background:var(--sel)}button:disabled,select:disabled{cursor:default;opacity:.64}button.primary{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:600}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}a{color:var(--accent)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font:600 28px/1.25 "Segoe UI",system-ui,sans-serif}h2{font-size:18px}h3{font-size:14px}small,.sub{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.error{color:var(--err)}.line{border-top:1px solid color-mix(in srgb,var(--ctl) 40%,transparent)}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.stack{display:grid;gap:12px;align-content:start}.panel{border:1px solid color-mix(in srgb,var(--ctl) 55%,transparent);border-radius:9px;background:var(--surface);padding:16px}.panel+.panel{margin-top:12px}.chip{border:1px solid var(--ctl);border-radius:18px;padding:1px 8px;font-size:12px}.specbar{min-height:38px;padding:3px 16px;background:var(--bg2);display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--ctl)}.specbar select{min-height:27px;padding:2px 6px}.window{min-height:40px;background:var(--rail);color:var(--railInk);display:flex;align-items:center;gap:10px;padding:5px 16px}.brand{font-weight:700}.window p{opacity:.92}.layout{display:grid;grid-template-columns:62px minmax(0,1fr);min-height:calc(100vh - 80px)}.rail{background:var(--rail);color:var(--railInk);display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 6px}.rail span,.rail button{display:grid;text-align:center;place-content:center;min-height:48px;font-size:12px;border-radius:6px}.rail button{background:transparent;border:1px solid currentColor;color:inherit;padding:2px}.rail .on{font-weight:700;border:1px solid currentColor;background:color-mix(in srgb,var(--railInk) 14%,transparent)}.status{padding:6px 16px;min-height:30px;background:var(--bg2);font-size:12px}.toast{position:fixed;right:24px;bottom:36px;max-width:min(480px,90vw);padding:10px 13px;background:var(--color-toast);color:var(--on-toast);border-radius:8px;z-index:4}.toast button{color:var(--ink)}dialog{color:var(--ink);background:var(--surface);border:1px solid var(--ctl);border-radius:10px;width:min(580px,calc(100vw - 48px));max-height:78vh;padding:22px;overflow:auto}dialog::backdrop{background:#10171366}dialog>*+*{margin-top:12px}label>input:not([type=checkbox]),label>textarea{display:block;width:100%;margin-top:3px}summary{min-height:32px;padding:6px 0}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--ctl) 35%,transparent)}th{background:var(--bg2)}input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0;vertical-align:middle}.check{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:3px 5px}button[aria-pressed=true]{background:var(--sel);outline:1px solid var(--accent);outline-offset:-2px}.scroll{overflow:auto;min-width:0;scrollbar-color:var(--ctl) var(--bg2)}.scroll:focus-visible{outline-offset:-2px}
-
-.studio{display:grid;grid-template-rows:auto 1fr auto;min-width:0}.tabs{padding:9px 19px;background:var(--bg2);border-bottom:1px solid var(--ctl)}.tabs button[aria-current]{border-color:var(--accent);font-weight:700}.stage{padding:18px 24px;min-width:0}.stage>header{margin-bottom:13px}.statusline{margin-top:8px}.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,32%);gap:12px;align-items:stretch}.board>section,.board>aside{min-width:0}.board .panel{margin-top:0}.side{min-height:350px}.history{min-height:238px}.history ol{padding-left:22px;margin:0}.history li{margin:0 0 8px}tbody th{font-weight:600}.matrix{min-width:590px}.matrix th:first-child{position:sticky;left:0;background:var(--bg2);z-index:1}.matrix thead th{position:sticky;top:0;z-index:2}.matrix thead th:first-child{z-index:3}.matrix tbody tr{height:44px;cursor:pointer}.matrix tbody tr:hover td,.matrix tbody tr[aria-selected=true] td{background:var(--sel)}.matrix tbody tr[aria-selected=true] th{box-shadow:inset 3px 0 var(--accent)}.matrix abbr{cursor:help;text-decoration:none}.matrix .collapsed{text-align:center;background:repeating-linear-gradient(135deg,var(--bg),var(--bg) 5px,var(--bg2) 5px,var(--bg2) 10px);width:65px}.matrix-wrap{max-height:340px;padding-bottom:11px;touch-action:pan-x pan-y}.matrix-wrap:active{cursor:grabbing}.lane{display:grid;gap:8px}.lane button{width:100%;display:grid;grid-template-columns:minmax(250px,1fr) 185px 96px;align-items:center;text-align:left;gap:10px;min-height:42px}.stripe{background:var(--sel);border-left:3px solid var(--accent);border-radius:5px;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.stripe.dim{border-color:var(--ctl);color:var(--muted)}.article{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px}.paper{background:var(--surface);padding:32px 40px;min-height:430px}.paper p+p{margin-top:17px}.side-list{align-self:start}.answer-list{display:grid;gap:8px}.answer-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:40px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-row>div{min-width:0}.form-row p{margin-bottom:4px}.picker{position:relative;min-width:0}.picker>button{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.popover{position:relative;z-index:3;background:var(--surface);border:1px solid var(--ctl);border-radius:7px;padding:8px;box-shadow:0 5px 12px #0002;max-width:100%}.popover .scroll{max-height:170px}.popover button{width:100%;text-align:left}.popover p{padding:4px 2px}.popover input{width:100%}.linkbtn{border-color:transparent;text-decoration:underline}.note{padding:10px 12px;background:var(--sel);border-radius:6px}.dialog-wide{width:min(640px,calc(100vw - 44px))}.inline-row{display:flex;align-items:start;gap:8px}.inline-row input{flex:1;min-width:0}.stage:focus{outline-offset:-3px}.align-end{justify-content:flex-end}.filters>summary{font-weight:600}.pills button{min-height:30px}
-@media(max-width:1150px){.stage{padding:14px}.board{grid-template-columns:minmax(0,1fr) 282px}.article{grid-template-columns:minmax(0,1fr) 310px}.side .panel{padding:11px}.paper{padding:24px}.lane button{grid-template-columns:minmax(210px,1fr) 146px 88px}}
+:root {
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a; --ink2:#374a40;
+  --muted:#58655e; --line:#c9d2cb; --line2:#e3e9e4; --ctl:#77857d;
+  --accent:#325f4b; --on-accent:#fff; --sel:#e3eae4; --focus:#1d5fd0; --err:#8a2a1d;
+}
+[data-chu-de="giay"] {
+  --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --ink:#2c332a; --ink2:#3c4538;
+  --muted:#5c6558; --line:#d4cbbb; --line2:#e9e0cf; --ctl:#7a8274; --accent:#3c624f; --sel:#e6e2d0;
+}
+[data-chu-de="nga"] {
+  --bg:#faf8f0; --bg2:#f2f4ec; --surface:#fffcf4; --ink:#26382c; --ink2:#384c3d;
+  --muted:#5f6f62; --line:#d7d9cd; --line2:#ebede3; --ctl:#7a887d; --accent:#3e6b56; --sel:#e9eee5;
+}
+[data-chu-de="dong"] {
+  --bg:#eef2e8; --bg2:#e4eee3; --surface:#fcfaf4; --ink:#24312b; --ink2:#35483d;
+  --muted:#56655c; --line:#c7d4c6; --line2:#e1e9df; --ctl:#76857b; --accent:#3e6b56; --sel:#dae8dd;
+}
+[data-chu-de="toi"] {
+  color-scheme:dark;
+  --bg:#19231f; --bg2:#141c18; --surface:#232f28; --ink:#e7efe8; --ink2:#d3e0d7;
+  --muted:#a9b8ad; --line:#53665b; --line2:#3c4e43; --ctl:#8c9c92;
+  --accent:#abd2b8; --on-accent:#141c18; --sel:#2d4034; --focus:#8db8ff; --err:#f4b3a6;
+}
+[data-chu-de="tuong-phan"] {
+  color-scheme:dark;
+  --bg:#000; --bg2:#000; --surface:#000; --ink:#fff; --ink2:#fff; --muted:#fff;
+  --line:#fff; --line2:#fff; --ctl:#fff; --accent:#ff0; --on-accent:#000; --sel:#292900; --focus:#ff0; --err:#ffbdbd;
+}
+@media (forced-colors:active) {
+  .tkx[data-chu-de] {
+    --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --ink2:CanvasText; --muted:CanvasText;
+    --line:CanvasText; --line2:CanvasText; --ctl:ButtonText; --accent:LinkText; --on-accent:Canvas;
+    --sel:Canvas; --focus:Highlight; --err:CanvasText;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0 }
+.tkx { font:14px/1.5 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--bg); min-height:100vh }
+.tkx .tk-pg { max-width:1380px; margin:0 auto; padding:48px 30px 90px; display:flex; flex-direction:column; gap:36px }
+.tkx h1 { margin:0; font:500 clamp(28px,4vw,38px)/1.15 'Source Serif 4',Georgia,serif }
+.tkx h2 { margin:0 0 6px; font-size:21px; font-weight:600 }
+.tkx h3 { margin:0; font-size:18px }
+.tkx h4,.tkx p { margin:0 }
+.tkx .tk-kick { margin:0 0 8px; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600 }
+.tkx .tk-lead { margin:12px 0 0; font-size:15px; line-height:1.65; color:var(--ink2); max-width:1080px }
+.tkx .tk-sub { margin:0 0 14px; font-size:14px; color:var(--muted); max-width:1100px }
+.tkx .tk-note { margin-top:8px; font-size:12px; color:var(--muted) }
+.tk-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.tk-controls { margin-top:16px }
+.end { justify-content:flex-end }
+.between { justify-content:space-between }
+.tk-box { border:1px solid var(--line); border-radius:14px; background:var(--surface) }
+.tk-app { overflow:hidden }
+.tk-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--bg2) }
+.crumb,.muted,small { font-size:12px; color:var(--muted) }
+.tk-rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:10px }
+.tk-rule { border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--surface); color:var(--ink2) }
+.tk-rule b { display:block; color:var(--ink); margin-bottom:4px }
+.tk-tb,.matrix { width:100%; border-collapse:collapse }
+.tk-tb th,.tk-tb td,.matrix th,.matrix td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line2); vertical-align:top }
+.tk-tb th,.matrix th { background:var(--bg2) }
+.table-box { overflow:auto }
+.tk-app button, .btn, .tkx select, .tkx input:not([type="checkbox"]), .tkx textarea {
+  min-height:32px; border:1px solid var(--ctl); border-radius:6px; background:var(--surface); padding:4px 9px; color:inherit; font:inherit;
+}
+button,select,summary { cursor:pointer }
+.tkx button:hover,.tkx summary:hover { background:var(--sel) }
+.tkx .primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600 }
+.tkx .primary:hover { background:var(--ink); color:var(--surface) }
+.tkx [aria-expanded="true"],.tkx [aria-current="page"],.tkx [aria-pressed="true"],.tkx [aria-selected="true"] {
+  background:var(--sel); outline:1px solid var(--accent); outline-offset:-2px;
+}
+.tkx :focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+a { color:var(--accent) }
+summary { min-height:32px; padding-block:5px }
+[hidden] { display:none !important }
+.stack { display:grid; align-content:start; gap:12px; min-width:0 }
+.studio { display:grid; grid-template-columns:62px minmax(0,1fr) }
+.rail { display:grid; align-content:start; gap:6px; padding:8px 5px; border-right:1px solid var(--line); background:var(--bg2); font-size:12px; text-align:center }
+.rail > * { padding:6px 0 }
+.rail .rail-tools { padding:4px; font-size:12px }
+.tabs,.status { padding:8px 16px; background:var(--bg2) }
+.tabs { border-bottom:1px solid var(--line) }
+.status { border-top:1px solid var(--line) }
+.stage,.panel { padding:16px }
+.panel { border:1px solid var(--line); border-radius:9px }
+.editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,360px); gap:12px; align-items:start }
+.paper { min-height:300px; padding:24px 40px; background:var(--bg2); border-radius:8px }
+[data-tools="false"] .editor { grid-template-columns:minmax(0,1fr) }
+[data-tools="false"] #tools { display:none }
+.lanes { display:grid; gap:8px; max-height:280px }
+.lanes button { order:attr(data-order type(<integer>), 0); display:grid; grid-template-columns:minmax(0,1fr) minmax(115px,24%) minmax(80px,16%); gap:8px; align-items:center; text-align:left; min-height:42px }
+.stripe { border-left:3px solid var(--accent); border-radius:5px; padding:3px 6px; background:var(--sel) }
+[data-match="false"] .stripe { border-color:var(--ctl); color:var(--muted) }
+.scroll { overflow:auto; min-width:0; scrollbar-color:var(--ctl) var(--bg2) }
+.board { display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,32%); gap:12px; align-items:stretch }
+.side { min-height:325px }
+.matrix-wrap { max-height:304px; padding:0 2px 7px; touch-action:pan-x pan-y }
+.matrix { min-width:545px }
+.matrix th:first-child { position:sticky; left:0; min-width:155px }
+.matrix thead th { position:sticky; top:0; z-index:1 }
+.matrix thead th:first-child { z-index:2 }
+.matrix tbody tr { height:44px; cursor:pointer }
+.matrix tbody tr:hover,.matrix tbody tr[aria-selected="true"] { background:var(--sel) }
+.matrix tbody tr[aria-selected="true"] th { box-shadow:inset 3px 0 var(--accent) }
+.matrix [data-collapsed="true"] { text-align:center; background:var(--bg2) }
+.matrix [data-collapsed="true"] abbr,.matrix [data-collapsed="false"] .narrow { display:none }
+.matrix abbr { cursor:help; text-decoration:none }
+.history ol { margin:0; padding-left:22px }
+.history li { margin-bottom:6px }
+[aria-selected="true"][role="tab"] { font-weight:600 }
+.answer-list { display:grid; gap:6px }
+.answer-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; min-height:36px }
+.callout { padding:10px 12px; border-radius:6px; background:var(--sel) }
+.error { color:var(--err) }
+.tk-app .error:empty { display:none }
+.tk-example { padding:14px; display:grid; gap:12px }
+.tk-demo { align-items:start }
+.tk-demo article { display:grid; justify-items:start; gap:8px }
+.specs { display:grid; gap:10px; margin-top:12px }
+.specs details { padding:0 12px 8px }
+.specs dl { display:grid; grid-template-columns:minmax(125px,18%) minmax(0,1fr); gap:0 }
+.specs dt,.specs dd { margin:0; padding:6px 8px; border-bottom:1px solid var(--line2) }
+.specs dt { font-weight:600 }
+.tk-toast { position:fixed; right:24px; bottom:26px; z-index:4; max-width:min(460px,90vw); padding:10px 12px; color:var(--surface); background:var(--ink); border-radius:8px }
+.tk-toast .btn { color:var(--ink) }
+dialog.tk-app { width:min(620px,calc(100% - 32px)); max-height:86vh; overflow:auto; color:var(--ink); padding:0 }
+dialog::backdrop { background:#10171366 }
+dialog .fields { padding:16px 20px; display:grid; gap:12px }
+.field label,.field > input,.field > select,.field > textarea { display:block; width:100% }
+.fields .field { min-width:0 }
+.field-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.check { display:inline-flex; min-height:32px; align-items:center; gap:6px }
+.check input { accent-color:var(--accent) }
+.dd { position:relative; min-width:0 }
+.dd > button { display:block; width:100%; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.dd-menu { display:grid; gap:4px; position:absolute; z-index:3; inset:100% 0 auto; padding:6px; border:1px solid var(--ctl); border-radius:7px; background:var(--surface); box-shadow:0 6px 16px #0003 }
+.dd-menu .scroll { max-height:150px }
+.dd-menu button { display:block; width:100%; text-align:left; overflow-wrap:anywhere }
+.dd-menu input { width:100% }
+[data-view="editor"] #list-view,[data-view="list"] #editor-view { display:none }
+[data-state]:not([data-state="large"]) [data-large],
+[data-state="off"] [data-module],
+:is([data-state="read"],[data-state="locked"],[data-state="off"],[data-state="busy"],[data-state="error"]) [data-write] { display:none }
+[data-state="chapter"] .scene-name,.chapter-name { display:none }
+[data-state="chapter"] .chapter-name { display:inline }
+[data-state="empty"] [data-has-propositions], [data-empty="true"] [data-has-propositions] { display:none }
+.tkx [data-case] { display:none }
+[data-state="normal"] [data-case="normal"],
+[data-state="busy"] [data-case="busy"],
+[data-state="error"] [data-case="error"],
+[data-state="locked"] [data-case="locked"],
+[data-state="read"] [data-case="read"],
+[data-state="off"] [data-case="off"],
+[data-state="chapter"] [data-case="chapter"],
+[data-state="orphan"] [data-case="orphan"],
+[data-state="large"] [data-case="large"],
+[data-state="empty"] [data-case="empty"],
+[data-state="filtered"] [data-case="filtered"] { display:block }
+:is([data-state="busy"],[data-state="error"],[data-state="locked"]) [data-prop-content] { display:none }
+[data-mode="new"] [data-mode="edit"],[data-mode="edit"] [data-mode="new"] { display:none }
+[data-impact="used"] [data-impact]:not([data-impact="used"]),
+[data-impact="final"] [data-impact]:not([data-impact="final"]),
+[data-impact="free"] [data-impact]:not([data-impact="free"]) { display:none }
+@media(max-width:820px) {
+  .tkx .tk-pg { padding:30px 16px 60px }
+  .editor,.board { grid-template-columns:1fr }
+  .stage,.panel { padding:12px }
+  .paper { min-height:220px; padding:20px }
+}
 </style>
-<header class="specbar" aria-label="Điều khiển bản mẫu" data-prototype>
- <strong>P-T15 · Dữ liệu mẫu tạm</strong>
- <label>Chủ đề <select id="theme" aria-label="Chủ đề mẫu"><option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option><option value="dong">Đồng cỏ</option><option value="toi">Tối</option><option value="tc">Tương phản cao</option></select></label>
- <label>Trạng thái <select id="state" aria-label="Trạng thái mẫu"><option value="">Bình thường</option><option value="empty">Chưa có mệnh đề</option><option value="filtered">Không khớp bộ lọc</option><option value="busy">Đang tải</option><option value="error">Lỗi</option><option value="read">Chỉ đọc</option><option value="locked">Kho khóa</option><option value="off">Wiki hoặc Mệnh đề tắt</option><option value="large">Nhiều dữ liệu</option><option value="chapter">Không có Timeline</option><option value="orphan">Lượt mất cảnh</option></select></label>
-</header>
-<div id="screen" data-screen>
- <header class="window"><span class="brand">Lilikan</span><p>Mùa gió chướng</p></header>
- <div class="layout">
-  <div class="rail" aria-label="Vị trí trong ứng dụng"><span>Thư viện</span><span>Tìm kiếm</span><span class="on">Vùng viết</span><span>Cài đặt</span></div>
-  <main class="studio"><div class="tabs bar" id="tabs" aria-label="Tab Soạn thảo"></div><div class="stage" id="stage" tabindex="-1"></div><footer id="status" class="status" role="status">Đã lưu trên máy</footer></main>
- </div>
-</div>
-<dialog id="dialog" class="dialog-wide" aria-labelledby="dlgTitle"></dialog>
-<div class="toast bar" id="toast" role="status" hidden><span></span><button id="undo" type="button">Hoàn tác</button></div>
+</head>
+<body class="tkx" data-chu-de="sang" data-state="normal">
+<main class="tk-pg">
+  <header>
+    <p class="tk-kick">Soạn thảo · tab Mệnh đề</p>
+    <h1>Chọn một người để xem họ biết gì qua từng lượt của mệnh đề.</h1>
+    <p class="tk-lead">Từ cột công cụ Soạn thảo, ba thao tác mở bảng mệnh đề đúng mốc. Bảng giữ các lượt bên trái, còn lịch sử, đáp án và điểm kết thúc nằm trong khung bên. Các bản thử dùng dữ liệu mẫu tạm của Truyện Mùa gió chướng.</p>
+    <form class="tk-row tk-controls" id="page-controls">
+      <label for="theme">Chủ đề</label>
+      <select id="theme">
+        <option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option>
+        <option value="dong">Đồng cỏ</option><option value="toi">Tối</option>
+      </select>
+      <button class="btn" type="button" data-action="reset">Đặt lại</button>
+    </form>
+  </header>
+
+  <section aria-labelledby="entry-title">
+    <h2 id="entry-title">1 · Tab Mệnh đề trong A0</h2>
+    <p class="tk-sub">Theo A8 §2, 09 M6 (dòng 987–1014) và F5 N7, mở từ cột công cụ hoặc dấu ＋ trên thanh tab. Ví dụ dùng Truyện Mùa gió chướng, Chương 20 «Hiên nhà».</p>
+    <div class="tk-box tk-app" id="entry" data-view="editor" data-tools="false">
+      <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Vùng viết</p><h3>Soạn thảo</h3></div></div>
+      <div class="studio">
+        <aside class="rail" aria-label="Cột công cụ"><span>Vùng viết</span><button class="rail-tools" type="button" data-action="tools" aria-controls="tools" aria-expanded="false" data-module>Mệnh đề</button></aside>
+        <div>
+          <nav class="tabs tk-row" aria-label="Tab Soạn thảo">
+            <button type="button" data-action="view" data-value="editor" aria-current="page">Chương 20 · Hiên nhà</button>
+            <button type="button" data-action="view" data-value="list" data-module hidden>Mệnh đề</button>
+            <button type="button" data-action="menu" aria-label="Thêm tab" aria-controls="tab-menu" aria-expanded="false" data-module>＋</button>
+            <div id="tab-menu" hidden data-module><button type="button" data-action="view" data-value="list">Mệnh đề</button></div>
+          </nav>
+          <div class="stage editor" id="editor-view">
+            <article class="paper stack">
+              <p class="crumb">Chương 20</p><h3 tabindex="-1" id="chapter-title">Hiên nhà</h3>
+              <p>Tiếng chậu vỡ làm Hạnh quay lại. Dũng đứng ở bậc cửa.</p>
+              <p>Gió từ bờ kè đưa mùi đất ướt qua hiên.</p>
+            </article>
+            <aside class="panel stack" id="tools" data-module>
+              <div class="tk-row between"><h4>Mệnh đề</h4><button type="button" data-action="view" data-value="list">Tab Mệnh đề ⇱</button></div>
+              <form id="scope-form"><label>Phạm vi <select id="scope"><option value="chapter">Chương này</option><option value="story">Cả Truyện</option></select></label></form>
+              <div class="stack" id="quick-list"><button type="button" data-open-prop="cay" data-start="0">Ai làm vỡ chậu cây?</button>
+              <button type="button" data-open-prop="thu" data-start="0">Ai cất lá thư ở bờ kè?</button>
+              <button type="button" data-open-prop="den" data-start="1">Đèn bên sông báo hiệu điều gì?</button></div>
+              <p id="quick-empty" hidden>Chương này chưa có lượt của mệnh đề nào. Chọn Cả Truyện để xem hết.</p>
+              <button type="button" class="primary" data-dialog="create" data-write>＋ Thêm mệnh đề</button>
+            </aside>
+          </div>
+          <div class="stage stack" id="list-view" data-module>
+            <div class="tk-row between">
+              <div><p class="crumb">Mùa gió chướng › Truyện</p><h3 tabindex="-1" id="list-title">Mệnh đề</h3></div>
+              <div class="tk-row"><button type="button" data-action="view" data-value="editor">‹ Về vùng viết</button><button type="button" class="primary" data-dialog="create" data-write>＋ Thêm mệnh đề</button></div>
+            </div>
+            <div class="callout" role="status" data-case="busy">Đang tải mệnh đề…</div>
+            <div class="callout" role="status" data-case="error">Kho đang bận. <button type="button" data-action="normal">Thử lại</button></div>
+            <div class="callout" role="status" data-case="locked">Kho đang bị một chương trình khác giữ. <button type="button" data-action="normal">Thử lại</button></div>
+            <div class="callout" role="status" data-case="read">Kho chỉ mở đọc. Bạn vẫn có thể xem các lượt và đáp án.</div>
+            <div class="panel stack" data-prop-content>
+              <div class="tk-row seg" id="status-filter" role="group" aria-label="Trạng thái mệnh đề" data-has-propositions>
+                <button type="button" data-filter-status="" aria-pressed="true">Tất cả</button><button type="button" data-filter-status="Đang hoạt động" aria-pressed="false">Đang hoạt động</button>
+                <button type="button" data-filter-status="Gợi ý đóng" aria-pressed="false">Gợi ý đóng</button><button type="button" data-filter-status="Cần xem" aria-pressed="false">Cần xem</button>
+                <button type="button" data-filter-status="Đã đóng" aria-pressed="false">Đã đóng</button><button type="button" data-filter-status="Chưa bắt đầu" aria-pressed="false">Chưa bắt đầu</button>
+              </div>
+              <details id="filter-details" data-has-propositions><summary>Bộ lọc và sắp xếp</summary>
+                <form class="tk-row" id="filters"><label>Nhân vật <select name="person"><option>Bất kỳ</option><option>Dũng</option><option>Hạnh</option><option>Ông Sáu</option><option>Bà Tư</option></select></label>
+                <label>Vai trò <select name="role"><option>Bất kỳ</option><option>Biết đúng</option><option>Tin sai</option><option>Người nói</option></select></label>
+                <label>Khớp <select name="match"><option>Bất kỳ</option><option>Tất cả</option></select></label>
+                <label>Cảnh có lượt <select name="scene"><option>Tất cả</option><option>Hiên nhà</option><option>Bờ kè</option><option>Qua cầu</option></select></label>
+                <label>Gắn với <select name="link"><option>Tất cả</option><option>Chậu cây</option><option>Lá thư</option></select></label>
+                <label>Loại <select name="type"><option>Tất cả</option><option>Ai</option><option>Điều gì</option></select></label>
+                <label>Dấu hiệu <select name="signal"><option>Tất cả</option><option>Tin sai</option><option>Độc giả chưa biết đủ</option><option>Giả vờ</option><option>Nói dối</option><option>Phụ thuộc</option></select></label>
+                <label>Xếp <select name="order"><option>Theo cảnh</option><option>Theo tên</option><option>Tin sai nhiều</option></select></label>
+                <label>Nhóm <select name="group"><option>Không nhóm</option><option>Trạng thái</option><option>Loại</option><option>Đối tượng</option></select></label><button type="button" data-action="clear">Xóa lọc</button></form>
+              </details>
+              <div class="lanes scroll" id="lanes" data-has-propositions><button type="button" data-open-prop="cay" data-status="Đang hoạt động" data-start="0" data-link="Chậu cây" data-type="Ai"><span data-question>Ai làm vỡ chậu cây?</span><span class="stripe">Ch.20 ━ <span data-marker>▸</span> Ch.22</span><small data-prop-state>Đang hoạt động</small></button>
+              <button type="button" data-open-prop="thu" data-status="Gợi ý đóng" data-start="0" data-link="Lá thư" data-type="Ai"><span data-question>Ai cất lá thư ở bờ kè?</span><span class="stripe">Ch.20 ━ <span data-marker>▸</span> Ch.22</span><small data-prop-state>Gợi ý đóng</small></button>
+              <button type="button" data-open-prop="den" data-status="Đã đóng" data-start="1" data-link="" data-type="Điều gì"><span data-question>Đèn bên sông báo hiệu điều gì?</span><span class="stripe">Ch.21 ━ <span data-marker>■</span> Ch.22</span><small data-prop-state>Đã đóng</small></button></div>
+              <p class="callout" data-case="empty">Chưa có mệnh đề. Thêm câu hỏi đầu tiên để theo dõi qua các lượt.</p>
+              <div class="callout" id="no-match" hidden>Không có mệnh đề khớp bộ lọc. <button type="button" data-action="clear">Xóa lọc</button></div>
+            </div>
+          </div>
+          <div class="status muted" id="editor-status" role="status">Đã lưu trên máy</div>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Bấm Mệnh đề ở cột công cụ để mở danh sách ngắn. Từ thanh tab, chọn ＋ › Mệnh đề để xem các làn theo mốc. Quay lại giữ hàng và bộ lọc.</p>
+  </section>
+
+  <section aria-labelledby="board-section">
+    <h2 id="board-section">2 · Bảng mệnh đề đầy đủ</h2>
+    <p class="tk-sub">Theo A8 §§1–3, 09 M6 §§1–3 và F5 N7, chọn cả hàng người để xem lịch sử. Mỗi cột là một lượt có sự việc của mệnh đề.</p>
+    <div class="tk-box tk-app" id="board-example" data-module>
+      <div class="tk-top">
+        <div><p class="crumb">Mùa gió chướng › Mệnh đề › Cả Truyện</p><h3 tabindex="-1" id="board-title">Ai làm vỡ chậu cây?</h3></div>
+        <div class="tk-row"><button type="button" data-action="back">‹ Quay lại</button><button type="button" class="primary" data-dialog="create" data-write>＋ Thêm mệnh đề</button></div>
+      </div>
+      <div class="stage stack">
+        <div class="callout" role="status" data-case="busy">Đang tải mệnh đề…</div>
+        <div class="callout" role="status" data-case="error">Kho đang bận. <button type="button" data-action="normal">Thử lại</button></div>
+        <div class="callout" role="status" data-case="locked">Kho đang bị một chương trình khác giữ. <button type="button" data-action="normal">Thử lại</button></div>
+        <div class="callout" role="status" data-case="read">Kho chỉ mở đọc. Bạn vẫn có thể xem các lượt và đáp án.</div>
+        <div class="callout" role="status" data-case="chapter">Timeline đang tắt. Các lượt hiện theo Chương.</div>
+        <p class="callout" data-case="empty">Chưa có mệnh đề. Thêm câu hỏi đầu tiên để theo dõi qua các lượt.</p>
+        <div class="callout" data-case="orphan"><div class="tk-row" id="orphan-actions">
+          <span>Cảnh gốc đã bị xóa.</span><button type="button" data-dialog="turn" data-write>Gắn lại cảnh…</button><button type="button" data-action="hide-orphan" data-write>Ẩn lượt</button>
+        </div></div>
+        <div class="board" data-prop-content data-has-propositions>
+          <article class="panel stack">
+            <div class="tk-row between">
+              <div><h4>Bảng mệnh đề</h4><p class="muted"><span id="board-status">Đang hoạt động</span> · <span id="people-count">5</span> người</p></div>
+              <div class="tk-row"><button type="button" data-dialog="participant" data-write>＋ Ai biết điều này?</button><button type="button" data-action="fold" id="fold">Thu từ lượt này</button></div>
+            </div>
+            <div class="matrix-wrap scroll" id="matrix-wrap" tabindex="0" role="region" aria-label="Bảng các lượt, cuộn ngang và dọc">
+              <table class="matrix" role="grid" aria-label="Người và lượt của mệnh đề">
+                <thead><tr><th scope="col">Người</th><th scope="col" data-moment-col="0"><button type="button" data-moment="0" aria-pressed="false"><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></button></th>
+                <th scope="col" data-moment-col="1"><button type="button" data-moment="1" aria-pressed="true"><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></button></th>
+                <th scope="col" data-moment-col="2"><button type="button" data-moment="2" aria-pressed="false"><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></button></th></tr></thead>
+                <tbody id="people"><tr tabindex="-1" aria-selected="false" data-person="0"><th scope="row">Độc giả</th><td data-moment-col="0" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td></tr>
+                <tr tabindex="0" aria-selected="true" data-person="1"><th scope="row">Dũng</th><td data-moment-col="0" data-collapsed="false"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td></tr>
+                <tr tabindex="-1" aria-selected="false" data-person="2"><th scope="row">Hạnh</th><td data-moment-col="0" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Tin sai: tưởng là mèo" aria-label="Tin sai: tưởng là mèo">×</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td></tr>
+                <tr tabindex="-1" aria-selected="false" data-person="3"><th scope="row">Ông Sáu</th><td data-moment-col="0" data-collapsed="false"><abbr title="Không tham gia" aria-label="Không tham gia">—</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Biết đúng" aria-label="Biết đúng">✓</abbr><span class="narrow" aria-hidden="true">·</span></td></tr>
+                <tr tabindex="-1" aria-selected="false" data-person="4"><th scope="row">Bà Tư</th><td data-moment-col="0" data-collapsed="false"><abbr title="Không tham gia" aria-label="Không tham gia">—</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Không tham gia" aria-label="Không tham gia">—</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td></tr>
+                <tr tabindex="-1" aria-selected="false" data-person="5" data-large><th scope="row">Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông</th><td data-moment-col="0" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td></tr></tbody>
+              </table>
+            </div>
+            <p class="muted">✓ Biết đúng · × Tin sai · ? Chưa rõ · — Không tham gia</p>
+          </article>
+          <aside class="panel stack side" aria-label="Chi tiết mệnh đề">
+            <div class="tk-row seg" id="panes" role="tablist" aria-label="Chi tiết mệnh đề">
+              <button type="button" id="history-tab" role="tab" aria-controls="history" aria-selected="true">Lịch sử</button>
+              <button type="button" id="answers-tab" role="tab" aria-controls="answers" aria-selected="false" tabindex="-1">Đáp án</button>
+              <button type="button" id="ending-tab" role="tab" aria-controls="ending" aria-selected="false" tabindex="-1">Điểm kết thúc</button>
+            </div>
+            <div class="stack history" id="history" role="tabpanel" aria-labelledby="history-tab">
+              <h4>Lịch sử · <span id="person-name">Dũng</span></h4>
+              <p class="muted">Đến <span id="history-moment">Ch.21 · Bờ kè</span></p>
+              <div id="histories"><ol data-history="0" hidden><li data-until="0"><strong><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></strong><br><span class="muted">Chưa rõ</span></li><li data-until="1"><strong><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></strong><br><span class="muted">Biết đúng</span></li><li data-until="2" hidden><strong><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></strong><br><span class="muted">Biết đúng</span></li></ol>
+                <ol data-history="1"><li data-until="0"><strong><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></strong><br><span class="muted">Biết đúng</span></li><li data-until="1"><strong><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></strong><br><span class="muted">Biết đúng</span></li><li data-until="2" hidden><strong><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></strong><br><span class="muted">Biết đúng</span></li></ol>
+                <ol data-history="2" hidden><li data-until="0"><strong><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></strong><br><span class="muted">Chưa rõ</span></li><li data-until="1"><strong><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></strong><br><span class="muted">Tin sai: tưởng là mèo</span></li><li data-until="2" hidden><strong><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></strong><br><span class="muted">Biết đúng</span></li></ol>
+                <ol data-history="3" hidden><li data-until="0"><strong><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></strong><br><span class="muted">Không tham gia</span></li><li data-until="1"><strong><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></strong><br><span class="muted">Chưa rõ</span></li><li data-until="2" hidden><strong><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></strong><br><span class="muted">Biết đúng</span></li></ol>
+                <ol data-history="4" hidden><li data-until="0"><strong><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></strong><br><span class="muted">Không tham gia</span></li><li data-until="1"><strong><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></strong><br><span class="muted">Không tham gia</span></li><li data-until="2" hidden><strong><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></strong><br><span class="muted">Chưa rõ</span></li></ol>
+                <ol data-history="5" hidden><li data-until="0"><strong><span class="scene-name">Ch.20 · Hiên nhà</span><span class="chapter-name">Chương 20</span></strong><br><span class="muted">Chưa rõ</span></li><li data-until="1"><strong><span class="scene-name">Ch.21 · Bờ kè</span><span class="chapter-name">Chương 21</span></strong><br><span class="muted">Chưa rõ</span></li><li data-until="2" hidden><strong><span class="scene-name">Ch.22 · Qua cầu</span><span class="chapter-name">Chương 22</span></strong><br><span class="muted">Chưa rõ</span></li></ol></div>
+              <p id="no-turns" hidden>Chưa có lượt. Thêm lượt để ghi sự việc ở mốc này.</p>
+              <div id="turn-summary"><h4>Lượt tại mốc</h4><p class="muted" id="turn-line">Dũng → Hạnh · Nói</p></div>
+              <div class="tk-row">
+                <button type="button" data-dialog="turn" data-write>Sửa lượt…</button>
+                <button type="button" data-dialog="turn" data-mode="new" data-write>＋ Thêm lượt</button>
+                <button type="button" data-action="jump">Đến mốc</button>
+              </div>
+            </div>
+            <div class="stack" id="answers" role="tabpanel" aria-labelledby="answers-tab" hidden>
+              <h4 tabindex="-1">Đáp án</h4><p class="muted">Chưa rõ luôn có sẵn.</p>
+              <div class="answer-list" data-answer-list="cay"><div class="answer-row" data-kind="final"><strong>Dũng</strong><small>Cuối</small><button type="button" data-write data-impact-answer aria-label="Xóa đáp án Dũng">Xóa…</button></div><div class="answer-row" data-kind="used"><strong>Hạnh</strong><small>Đáp án</small><button type="button" data-write data-impact-answer aria-label="Xóa đáp án Hạnh">Xóa…</button></div><div class="answer-row" data-kind="free"><strong>Mèo</strong><small>Đáp án</small><button type="button" data-write data-impact-answer aria-label="Xóa đáp án Mèo">Xóa…</button></div></div>
+              <div class="answer-list" data-answer-list="thu" hidden><div class="answer-row" data-kind="final"><strong>Ông Sáu</strong><small>Cuối</small><button type="button" data-write data-impact-answer aria-label="Xóa đáp án Ông Sáu">Xóa…</button></div><div class="answer-row" data-kind="used"><strong>Hạnh</strong><small>Đáp án</small><button type="button" data-write data-impact-answer aria-label="Xóa đáp án Hạnh">Xóa…</button></div></div>
+              <div class="answer-list" data-answer-list="den" hidden><div class="answer-row" data-kind="final"><strong>Có thuyền đến</strong><small>Cuối</small><button type="button" data-write data-impact-answer aria-label="Xóa đáp án Có thuyền đến">Xóa…</button></div></div>
+              <p id="answer-empty" hidden>Chưa có đáp án.</p>
+            </div>
+            <div class="stack" id="ending" role="tabpanel" aria-labelledby="ending-tab" hidden>
+              <h4>Điểm kết thúc</h4><p id="end-status">Đang hoạt động</p>
+              <p class="muted">Gợi ý dựa trên đáp án cuối và điều kiện đã chọn. Tác giả quyết định đóng.</p>
+              <form id="ending-form" class="stack" data-write>
+                <label>Lý do <select id="end-reason"><option>Sáng tỏ</option><option>Sáng tỏ một phần</option><option>Bỏ ngỏ</option><option>Hết liên quan</option></select></label>
+                <button type="button" data-action="toggle-end"><span id="end-label">Đóng tại mốc này</span></button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Dùng ↑↓ để đổi hàng. Chọn một mốc để mở lượt đó và các lượt trước. Rê ký hiệu để đọc nghĩa, hoặc chọn hàng để đọc nghĩa theo từng lượt trong lịch sử.</p>
+  </section>
+
+  <section aria-labelledby="edit-title">
+    <h2 id="edit-title">3 · Tạo, sửa lượt, xóa đáp án</h2>
+    <p class="tk-sub">Theo A8 §§1, 3–5 và 09 M6 §§1–2, mở các hộp trong đúng ngữ cảnh mệnh đề. Xem tác động trước khi gỡ đáp án.</p>
+    <div class="tk-box tk-app">
+      <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Mệnh đề</p><h3>Thao tác với mệnh đề</h3></div></div>
+      <div class="tk-example tk-rules tk-demo" data-write>
+        <article class="tk-rule"><b>Câu hỏi mới</b><p>Nhập câu hỏi, thêm đáp án rồi chọn cảnh bắt đầu.</p><button type="button" data-dialog="create">Thêm mệnh đề</button></article>
+        <article class="tk-rule"><b>Lượt tại mốc</b><p>Chọn mốc, người nói, người nhận và đáp án được ngụ ý.</p><button type="button" data-dialog="turn">Sửa lượt…</button></article>
+        <article class="tk-rule"><b>Ảnh hưởng khi xóa đáp án</b><p>Xem đáp án đang được dùng ở lượt nào trước khi gỡ.</p><button type="button" data-dialog="choose-answer">Chọn đáp án…</button></article>
+      </div>
+      <div class="tk-example" data-case="read">Kho chỉ mở đọc.</div>
+      <div class="tk-example" data-case="locked">Kho đang bị một chương trình khác giữ.</div>
+      <div class="tk-example" data-case="busy">Đang tải mệnh đề…</div>
+      <div class="tk-example" data-case="error">Kho đang bận. <button type="button" data-action="normal">Thử lại</button></div>
+      <div class="tk-example" data-case="off">Wiki hoặc Mệnh đề đang tắt.</div>
+    </div>
+    <p class="tk-note">Trong ví dụ đầu, Dũng là đáp án cuối, Hạnh có lượt đang dùng và Mèo có thể gỡ. Sau khi gỡ, dùng Hoàn tác để phục hồi hàng.</p>
+  </section>
+
+  <section aria-labelledby="states-title">
+    <h2 id="states-title">4 · Trạng thái</h2>
+    <p class="tk-sub">Theo 09 M6 §3, A8 §1 và F5 N7, đổi trạng thái để xem điều gì thay đổi trong vùng viết, danh sách, bảng và hộp thao tác.</p>
+    <div class="tk-box tk-app" id="states">
+      <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Mệnh đề</p><h3>Trạng thái của bản thử</h3></div></div>
+      <div class="tk-example">
+        <form id="state-controls" class="tk-row">
+          <label for="state">Trạng thái</label>
+          <select id="state">
+            <option value="normal">Bình thường</option><option value="empty">Chưa có mệnh đề</option>
+            <option value="filtered">Không khớp bộ lọc</option><option value="busy">Đang tải</option><option value="error">Lỗi</option>
+            <option value="read">Chỉ đọc</option><option value="locked">Kho khóa</option><option value="off">Wiki hoặc Mệnh đề tắt</option>
+            <option value="large">Nhiều hồ sơ</option><option value="chapter">Không có Timeline</option><option value="orphan">Lượt mất cảnh</option>
+          </select>
+          <label class="check"><input type="checkbox" id="contrast">Tương phản cao</label>
+          <button type="button" data-action="show-state">Xem trong màn</button>
+        </form>
+        <div class="callout" role="status">
+          <p data-case="normal">Chọn hàng để xem lịch sử theo lượt.</p>
+          <p data-case="empty">Chưa có mệnh đề. Thêm câu hỏi đầu tiên để theo dõi qua các lượt.</p>
+          <p data-case="filtered">Không có mệnh đề khớp bộ lọc.</p>
+          <p data-case="busy">Đang tải mệnh đề…</p><p data-case="error">Kho đang bận. Thử lại.</p>
+          <p data-case="read">Kho chỉ mở đọc. Bạn vẫn có thể xem các lượt và đáp án.</p>
+          <p data-case="locked">Kho đang bị một chương trình khác giữ.</p>
+          <p data-case="off">Wiki hoặc Mệnh đề tắt: cột công cụ và thanh tab ẩn lối vào Mệnh đề.</p>
+          <p data-case="large">300 hồ sơ. Cuộn bảng hoặc lọc theo tên trong bộ chọn.</p>
+          <p data-case="chapter">Timeline đang tắt. Các lượt hiện theo Chương.</p>
+          <p data-case="orphan">Cảnh gốc đã bị xóa. Gắn lại cảnh hoặc ẩn lượt.</p>
+        </div>
+      </div>
+    </div>
+    <p class="tk-note">Tương phản cao áp dụng cho cả bảng. Nút Đặt lại ở đầu trang khôi phục dữ liệu mẫu và các lựa chọn ban đầu.</p>
+  </section>
+
+  <section aria-labelledby="rules-title">
+    <h2 id="rules-title">5 · Nguyên tắc</h2>
+    <p class="tk-sub">Theo F5 N7, A8 §§1–3 và 09 M6, giữ đường vào mệnh đề, mốc và câu hỏi trong cùng luồng.</p>
+    <div class="tk-rules">
+      <div class="tk-rule"><b>Chọn theo hàng</b>Bấm bất kỳ ô nào của hàng để chọn người. Khung bên hiện lịch sử của người đó.</div>
+      <div class="tk-rule"><b>Mở tới mốc đang xem</b>Mở một lượt kéo theo các lượt trước. Khi Timeline tắt, bảng hiện Chương và giữ neo cảnh.</div>
+      <div class="tk-rule"><b>Tác giả chốt điểm kết thúc</b>Bảng gợi ý đóng theo điều kiện và đáp án cuối. Tác giả quyết định đóng hoặc mở lại.</div>
+      <div class="tk-rule"><b>Xem tác động trước khi gỡ</b>Kiểm tra lượt đang dùng và đáp án cuối trước khi cho gỡ. Gỡ xong có Hoàn tác.</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="paths-title">
+    <h2 id="paths-title">6 · Lối vào và số thao tác</h2>
+    <p class="tk-sub">Theo A8 §§2, 4 và 09 M6, tính từ ngữ cảnh ở cột đầu. Lối thường dùng để mở bảng đầy đủ đi qua cột công cụ.</p>
+    <div class="tk-box table-box">
+      <table class="tk-tb">
+        <thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Soạn thảo › cột công cụ</th><td>Mở cột › Mệnh đề. Bấm hàng để mở bảng tại mốc.</td><td>2 tới ô · 3 tới bảng</td></tr>
+          <tr><th scope="row">Soạn thảo › ＋ tab</th><td>Chọn Mệnh đề. Bấm hàng để mở bảng tại mốc.</td><td>3 tới tab · 4 tới bảng</td></tr>
+          <tr><th scope="row">Ô Mệnh đề hoặc tab</th><td>Chọn Thêm mệnh đề. Tạo xong mở câu hỏi mới ở mốc bắt đầu.</td><td>3 từ Soạn thảo qua ô · 1 từ tab</td></tr>
+          <tr><th scope="row">Lịch sử tại mốc</th><td>Sửa lượt hoặc Thêm lượt. Áp dụng xong về lịch sử.</td><td>1 từ bảng · 3 qua Bảng lệnh</td></tr>
+          <tr><th scope="row">Đáp án</th><td>Đáp án › Xóa… mở xem trước. Hủy trở về hàng đã gọi.</td><td>2 từ bảng · 3 qua Bảng lệnh tới bộ chọn đáp án</td></tr>
+          <tr><th scope="row">Trở về</th><td>Quay lại hoặc Esc về nơi gọi. Đến mốc mở bản thảo và giữ lựa chọn của bảng.</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="interaction-title">
+    <h2 id="interaction-title">7 · Bảng tương tác</h2>
+    <p class="tk-sub">Theo A8 §§1–5, 09 M6 và F5 N7, mở Đặc tả màn để tra từng thao tác, phản hồi, trạng thái và dữ liệu.</p>
+    <div class="specs"><details class="tk-box" id="ô-mệnh-đề"><summary><strong>Đặc tả màn · Ô Mệnh đề ở cột công cụ</strong></summary>
+<dl></dl></details>
+<details class="tk-box" id="tab-mệnh-đề"><summary><strong>Đặc tả màn · Tab Mệnh đề · danh sách</strong></summary>
+<dl></dl></details>
+<details class="tk-box" id="bảng-đầy-đủ"><summary><strong>Đặc tả màn · Bảng mệnh đề đầy đủ</strong></summary>
+<dl><dt>1. <strong>Màn</strong></dt><dd>Tab toàn không gian trong Truyện; chọn mệnh đề và mốc cụ thể. Dùng bảng riêng A8 trước, áp quy tắc chọn theo hàng từ N7. Bảng đích.</dd>
+<dt>2. <strong>Lối vào và lối ra</strong></dt><dd>Cột công cụ › Mệnh đề › hàng (3); Soạn thảo › ＋ tab › Mệnh đề › hàng (4), dùng lối cột công cụ cho việc thường dùng. Esc (1) về đúng cột công cụ hoặc danh sách gọi, giữ mốc và focus hàng. Đến mốc (1) mở Chương/cảnh, dùng tab Mệnh đề để quay lại đúng lựa chọn. Phím đóng tab về bản thảo trước.</dd>
+<dt>3. <strong>Bố cục</strong></dt><dd>Câu hỏi và trạng thái trên toàn bề ngang. Bảng người × lượt bên trái, tiêu đề người và mốc giữ khi cuộn. Khung bên phải có Lịch sử, Đáp án, Điểm kết thúc. Chọn cả hàng, các ô chỉ hiện ✓, ×, ?, —; câu chữ giải nghĩa nằm ở chú thích và lịch sử khi focus/chọn. Mở lượt sau kéo theo các lượt trước; thu một lượt thì lượt đó và sau nó co thành cột hẹp. Lượt là cảnh có sự việc, bỏ cảnh xen giữa. Nếu Timeline tắt, nhóm lượt theo Chương mà giữ neo cảnh để bật lại; Chương chưa chia cảnh tính cả Chương là một lượt. 1100 px giữ khung bên và cuộn bảng ngang/dọc, không ép chữ.</dd>
+<dt>4. <strong>Tái dùng</strong></dt><dd>SelectableList (roving focus), Tabs, Button, A8 §§1–3, A11 và tooltip chữ theo mẫu app. <strong>Mới</strong> · Hàng người và lịch sử theo lượt, đã đăng ký trong tra cứu §D. Khác N7 ở nút mốc và lịch sử có lượt/điểm kết thúc.</dd>
+<dt>5. <strong>Bảng tương tác</strong></dt><dd><p>Ngoài “Ray và tab”, “Thêm mệnh đề”:</p></dd>
+<dt>6. <strong>Phím mới</strong></dt><dd>Không thêm. ↑↓ và Enter dùng cục bộ khi focus vùng hàng, không bắt khi Telex/VNI đang ghép và không đổi nhiệm vụ trên ray; §A6.</dd>
+<dt>7. <strong>Trạng thái</strong></dt><dd>“Chưa có mệnh đề”, “Chưa có lượt. Thêm lượt”, “Không có mệnh đề khớp bộ lọc”, “Đang tải mệnh đề…”, kho bận “Kho đang bận. Thử lại.” (<code>db.busy</code>, câu thiết kế); kho khóa “Kho đang bị một chương trình khác giữ” (<code>vault.locked</code>); chỉ đọc ẩn ghi, giữ lịch sử và Đến mốc; Wiki/Mệnh đề tắt ẩn tab và ray; Timeline tắt hiển thị Chương; 300 hồ sơ và tên tiếng Việt dài có cuộn, tên đầy đủ ở tiêu đề lịch sử. Năm chủ đề và Tương phản cao có palette chữ/ký hiệu và viền focus.</dd>
+<dt>8. <strong>Chỉ số</strong></dt><dd>N7 ghi 58 → 40 điều khiển của tab chọn hàng. F4 cũ ghi 54/1.161 của tab và 30/2.359 của A8. Giữ số gốc riêng theo từng khảo sát; F4 mới ở cuối. Đích A8 ≤2.000, mục tiêu chung ≤1.200, 0 lối cụt.</dd>
+<dt>9. <strong>Đối chiếu dữ liệu</strong></dt><dd><p><code>prop_propositions.question/status/closed_reason</code>, <code>prop_turns.chapter_id/scene_id/sort/hidden/orphan_code</code>, <code>prop_answers.answer_text/is_final</code>, <code>prop_participants.subject_id/subject_kind/role_code</code>, <code>prop_endpoints.endpoint_turn_id/state</code>. <code>prop_turns.orphan_code</code> phân biệt mất/cảnh dời. Trạng thái “biết đúng/tin sai” và bản chất/vỏ bọc/lộ mốc lấy từ M7 nếu khả dụng; không suy từ trạng thái tham gia. Khi thiếu nguồn, chỉ hiện lượt tác giả đã ghi và trạng thái chưa có kết quả.</p><div class="table-box"><table class="tk-tb">
+<thead><tr><th scope="col">Chữ và số trên màn</th><th scope="col">Trường hoặc nguồn</th></tr></thead><tbody>
+<tr><th scope="row">Tên và trạng thái mệnh đề</th><td><code>prop_propositions.question/status/closed_reason</code></td></tr>
+<tr><th scope="row">Cột lượt và cảnh mất</th><td><code>prop_turns.chapter_id/scene_id/sort/hidden/orphan_code</code></td></tr>
+<tr><th scope="row">Hàng người và tư cách tham gia</th><td><code>prop_participants.subject_id/subject_kind/role_code</code></td></tr>
+<tr><th scope="row">Đáp án và điểm kết thúc</th><td><code>prop_answers.answer_text/is_final</code>, <code>prop_endpoints.endpoint_turn_id/state</code></td></tr>
+<tr><th scope="row">Biết đúng, tin sai, bản chất, vỏ bọc và mốc lộ</th><td>M7 nếu khả dụng</td></tr>
+<tr><th scope="row">Cần chốt</th><td>Payload chi tiết lịch sử theo người/mốc và chính sách đọc M7</td></tr>
+</tbody></table></div></dd></dl></details>
+<details class="tk-box" id="tạo-mệnh-đề"><summary><strong>Đặc tả màn · Tạo mệnh đề</strong></summary>
+<dl><dt>1. <strong>Màn</strong></dt><dd>Hộp vừa A8 §4 / A3 F27, phạm vi Truyện.</dd>
+<dt>2. <strong>Lối vào và lối ra</strong></dt><dd>Cột công cụ › Mệnh đề › Thêm (3); từ bảng/danh sách bấm Thêm (1). Tạo xong mở câu hỏi mới đúng mốc bắt đầu, focus tiêu đề. Hủy/Esc (1) trả về nút mở và giữ tab/mốc; ưu tiên đóng dropdown mở trước hộp.</dd>
+<dt>3. <strong>Bố cục</strong></dt><dd>Ba tầng A3. Câu hỏi và đáp án, cảnh bắt đầu và người có mặt, tùy chọn mẫu/gắn hồ sơ/ghi chú. Cảnh mặc định theo con trỏ hoặc Chương, có Nền. Chưa rõ tích hợp, mỗi đáp án được đánh dấu cuối độc lập; bỏ trống cờ cuối thì để mệnh đề mở. Gắn theo mẫu + đối tượng; gõ trùng câu hỏi tự viết thì chặn. Chọn mẫu Khác vẫn cần đối tượng.</dd>
+<dt>4. <strong>Tái dùng</strong></dt><dd>Dialog, TextField, Checkbox, Button, Dropdown, A8 §§4–5, A3.</dd>
+<dt>5. <strong>Bảng tương tác</strong></dt><dd><p>Xem thêm bảng dùng chung cho các hộp.</p></dd>
+<dt>6. <strong>Phím mới</strong></dt><dd>Không thêm, §A6. Enter tại ô đáp án chỉ nhận khi hết phiên ghép.</dd>
+<dt>7. <strong>Trạng thái</strong></dt><dd>“Nhập câu hỏi và ít nhất một đáp án”, “Không có hồ sơ khớp”, “Đang tạo…”, “Đã có mệnh đề trùng câu hỏi. Mở mệnh đề đã có” (<code>input.invalid</code>, chờ khóa chữ), kho khóa/chỉ đọc hay mô-đun tắt thì ẩn nút tạo; hồ sơ nhiều cuộn trong dropdown, năm chủ đề và chế độ Tương phản cao.</dd>
+<dt>8. <strong>Chỉ số</strong></dt><dd>Mở trong 3 từ cột công cụ; form và dropdown có số riêng trong F4.</dd>
+<dt>9. <strong>Đối chiếu dữ liệu</strong></dt><dd><p><code>prop_propositions.question/start_chapter_id/start_scene_id</code>, <code>prop_answers.answer_text/is_final/group_key</code>, <code>prop_participants.subject_id</code>.</p><div class="table-box"><table class="tk-tb">
+<thead><tr><th scope="col">Chữ và số trên màn</th><th scope="col">Trường hoặc nguồn</th></tr></thead><tbody>
+<tr><th scope="row">Câu hỏi, mốc ban đầu</th><td><code>prop_propositions.question/start_chapter_id/start_scene_id</code></td></tr>
+<tr><th scope="row">Đáp án, cờ cuối, nhóm đáp án</th><td><code>prop_answers.answer_text/is_final/group_key</code></td></tr>
+<tr><th scope="row">Người tham gia</th><td><code>prop_participants.subject_id</code></td></tr>
+<tr><th scope="row">Cần chốt</th><td>Trường mẫu+đối tượng, ghi chú, người “Độc giả” và “Nền” vì DDL hiện cần ít nhất một neo Chương hoặc cảnh. UI cần đích sẵn khi báo trùng</td></tr>
+</tbody></table></div></dd></dl></details>
+<details class="tk-box" id="sửa-lượt"><summary><strong>Đặc tả màn · Sửa hoặc thêm lượt</strong></summary>
+<dl><dt>1. <strong>Màn</strong></dt><dd>Hộp vừa tại mệnh đề đã chọn và mốc; thủ pháp layout A8 §1.</dd>
+<dt>2. <strong>Lối vào và lối ra</strong></dt><dd>Từ bảng tại mốc, Sửa lượt hoặc Thêm lượt (1); Bảng lệnh trong ngữ cảnh mệnh đề (Ctrl+Shift+P, gõ nhãn, Enter = 3). Xong về lịch sử tại mốc đã sửa, focus nút Sửa lượt. Esc (1) đóng dropdown đang mở trước, rồi đóng hộp và trả focus nút gọi.</dd>
+<dt>3. <strong>Bố cục</strong></dt><dd>Mốc và loại trước; Người nói, Người nhận và Gắn với xếp cạnh nhau nếu đủ chỗ, từng dropdown neo vào nút có lọc và nhóm. Đáp án, phản ứng người nghe và ngụ ý (tùy loại) ở dưới. Dropdown cuộn kết quả, không mở cửa sổ giữa màn; phiếu áp ngoại lệ rõ ràng cho dù bảng A11 cũ đề cập cửa sổ vừa.</dd>
+<dt>4. <strong>Tái dùng</strong></dt><dd>Dropdown (lọc, nhóm), Dialog, TextField, Button, mẫu A8.</dd>
+<dt>5. <strong>Bảng tương tác</strong></dt><dd><p>Dùng “Dropdown hồ sơ”, “Đóng hộp”, “Áp dụng” ở bảng sau, “Mốc bắt đầu” theo form tạo.</p></dd>
+<dt>6. <strong>Phím mới</strong></dt><dd>Không thêm, §A6. Ctrl+Shift+P là Bảng lệnh hiện có; không chiếm phím ghép.</dd>
+<dt>7. <strong>Trạng thái</strong></dt><dd>“Chọn người nói và người nhận”, “Không có hồ sơ khớp”, “Đang lưu lượt…”, giữ form khi <code>input.invalid</code> hoặc <code>db.busy</code>; bản chỉ đọc giữ nội dung xem, ẩn sửa; Wiki/Mệnh đề tắt ẩn lối, Timeline tắt chọn Chương; 300 hồ sơ và tên dài cuộn; năm chủ đề và chế độ Tương phản cao.</dd>
+<dt>8. <strong>Chỉ số</strong></dt><dd>Bảng F4 trong bảng số đo bên dưới. Từ ngữ cảnh đang mở, 1 thao tác tới hộp; ít nhất 24 px.</dd>
+<dt>9. <strong>Đối chiếu dữ liệu</strong></dt><dd><p><code>prop_turns.chapter_id/scene_id/implication/leans_answer_id/leans_version</code> và <code>prop_answers</code> cho đáp án.</p><div class="table-box"><table class="tk-tb">
+<thead><tr><th scope="col">Chữ và số trên màn</th><th scope="col">Trường hoặc nguồn</th></tr></thead><tbody>
+<tr><th scope="row">Mốc và ngụ ý</th><td><code>prop_turns.chapter_id/scene_id/implication</code></td></tr>
+<tr><th scope="row">Đáp án được ngụ ý</th><td><code>prop_turns.leans_answer_id/leans_version</code>, <code>prop_answers</code></td></tr>
+<tr><th scope="row">Cần chốt</th><td>Trường người nói, người nhận, kiểu và sự việc bên trong lượt, đối tượng Gắn với, phản ứng, tham chiếu đáp án ngụ ý, cách nhóm/ghép các lượt khi không có Timeline. Mẫu chọn một người để kiểm focus; đặc tả cho phép tập người khi hợp đồng hỗ trợ</td></tr>
+</tbody></table></div></dd></dl></details>
+<details class="tk-box" id="xóa-đáp-án"><summary><strong>Đặc tả màn · Xem trước xóa đáp án</strong></summary>
+<dl><dt>1. <strong>Màn</strong></dt><dd>Hộp xem trước A11, đáp án bên trong mệnh đề.</dd>
+<dt>2. <strong>Lối vào và lối ra</strong></dt><dd>Từ bảng: Đáp án › Xóa ở dòng (2); từ ngữ cảnh mệnh đề dùng Bảng lệnh › gõ “Xóa đáp án” › Enter (3), chọn đáp án trong khung xem trước. Đóng/Hủy trở về hàng đã gọi. Gỡ xong focus hàng liền kề (hoặc tiêu đề danh sách); Hoàn tác phục hồi đáp án, thứ tự và focus.</dd>
+<dt>3. <strong>Bố cục</strong></dt><dd>Tên đáp án trước, nhóm “Có lượt dùng”, “Đáp án cuối” và số lượng tác động dưới. Nếu có tham chiếu thì chặn gỡ, hiện Xem lượt để đi tới đích có thể sửa; nếu là đáp án cuối thì trở về dòng để đổi lựa chọn cuối trước. “Chưa rõ” không đưa vào danh sách có thể xóa. Cách hẹp trong mẫu: gỡ đáp án không tham chiếu và không phải đáp án cuối, lưu phiên bản cũ để có thể hoàn tác. Cách sẽ chốt nếu cần xóa vĩnh viễn: mô tả chính xác dữ liệu mất, xác nhận riêng sau xem trước; Enter mặc định không xác nhận.</dd>
+<dt>4. <strong>Tái dùng</strong></dt><dd>A11 xem trước, A3 F24, Dialog, Button. <strong>Mới</strong> · Xem trước tác động xóa đáp án trong lượt và danh sách đáp án.</dd>
+<dt>5. <strong>Bảng tương tác</strong></dt><dd><p>Dùng “Đóng hộp” và các hàng sau.</p></dd>
+<dt>6. <strong>Phím mới</strong></dt><dd>Không thêm, §A6.</dd>
+<dt>7. <strong>Trạng thái</strong></dt><dd>“Không có lượt dùng đáp án này”, “Có lượt đang dùng đáp án này”, “Đáp án này đang là đáp án cuối”, “Đang cập nhật…”, lưu lỗi giữ trạng thái cũ, xem trước lại nếu tham chiếu đổi. Chỉ đọc/mô-đun tắt ẩn xóa; nhiều lượt tham chiếu hiện số và danh sách cuộn; năm chủ đề và chế độ Tương phản cao.</dd>
+<dt>8. <strong>Chỉ số</strong></dt><dd>2 từ bảng hoặc 3 qua Bảng lệnh trong ngữ cảnh. Xem bảng số đo F4 bên dưới. Không có nút gỡ khi bị chặn.</dd>
+<dt>9. <strong>Đối chiếu dữ liệu</strong></dt><dd><p>D-03 và khóa ngoại từ <code>prop_turns.leans_answer_id/leans_version</code> sang <code>prop_answers.answer_id/answer_version</code>.</p><div class="table-box"><table class="tk-tb">
+<thead><tr><th scope="col">Chữ và số trên màn</th><th scope="col">Trường hoặc nguồn</th></tr></thead><tbody>
+<tr><th scope="row">Tham chiếu lượt tới phiên bản đáp án</th><td><code>prop_turns.leans_answer_id/leans_version</code> → <code>prop_answers.answer_id/answer_version</code> theo D-03</td></tr>
+<tr><th scope="row">Cần chốt</th><td>Các nguồn tham chiếu ngoài M6, gỡ mềm, thời hạn/điểm ghi hoàn tác, ảnh hưởng nếu gỡ đáp án cuối và có cho phép chuyển tham chiếu hàng loạt không. Mẫu đặt chặn khi còn tham chiếu</td></tr>
+</tbody></table></div></dd></dl></details>
+<details class="tk-box"><summary><strong>Bảng tương tác dùng chung cho các hộp</strong></summary></details>
+<details class="tk-box"><summary><strong>Số đo ở 1440 × 900</strong></summary><p>F4 tính điều khiển và ký tự trong từng lát cắt. Các nút đổi chủ đề, trạng thái và đặt lại thuộc trang tài liệu.</p></details></div>
+  </section>
+</main>
+
+<dialog class="tk-box tk-app" id="create" aria-labelledby="create-title">
+  <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Mệnh đề</p><h3 id="create-title">Thêm mệnh đề</h3></div></div>
+  <form class="fields" id="create-form">
+    <label class="field">Câu hỏi<input name="question" autofocus placeholder="Ví dụ: Ai làm vỡ chậu cây?"></label>
+    <div class="stack">
+      <p><strong>Đáp án</strong> <span class="muted">Chưa rõ luôn có sẵn.</span></p>
+      <div class="tk-row"><input name="draft" aria-label="Đáp án mới" placeholder="Gõ đáp án"><button type="button" data-action="draft">Thêm đáp án</button></div>
+      <div class="answer-list" id="drafts"></div>
+    </div>
+    <div class="field-pair">
+      <label class="field">Cảnh bắt đầu<select name="start" data-scene-select><option value="-1">Nền</option><option value="0">Ch.20 · Hiên nhà</option><option value="1" selected>Ch.21 · Bờ kè</option><option value="2">Ch.22 · Qua cầu</option></select></label>
+      <div class="dd" data-picker="present" data-selection="Độc giả" data-default="Độc giả">
+        <p id="label-present"><strong>Người có mặt</strong></p>
+        <button type="button" data-action="picker" aria-labelledby="label-present value-present" aria-expanded="false" aria-controls="picker-present"><span id="value-present">Độc giả</span> ▾</button>
+        <div class="dd-menu" id="picker-present" hidden>
+          <input type="search" aria-label="Lọc người có mặt" placeholder="Lọc theo tên" data-search>
+          <div class="scroll" role="group" aria-label="Người có mặt" data-profiles>
+            <p class="muted" data-group>Đã chọn hoặc có mặt</p>
+            <button type="button" data-option data-pick>Độc giả</button> <button type="button" data-option data-pick>Dũng</button> <p class="muted" data-group>Toàn Truyện</p> <button type="button" data-option data-pick>Hạnh</button> <button type="button" data-option data-pick>Ông Sáu</button> <button type="button" data-option data-pick>Bà Tư</button> <button type="button" data-option data-pick data-large>Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông</button>
+          </div>
+          <p class="muted" data-no-match hidden>Không có hồ sơ khớp.</p>
+        </div>
+      </div>
+    </div>
+    <details><summary>Mẫu câu hỏi, gắn hồ sơ, ghi chú</summary>
+      <div class="field-pair">
+        <label class="field">Mẫu câu hỏi<select name="sample"><option>Tự viết</option><option>Ai</option><option>Điều gì</option><option>Khác</option></select></label>
+        <div class="dd" data-picker="attached" data-selection="" data-default="">
+        <p id="label-attached"><strong>Gắn với</strong></p>
+        <button type="button" data-action="picker" aria-labelledby="label-attached value-attached" aria-expanded="false" aria-controls="picker-attached"><span id="value-attached">Chọn…</span> ▾</button>
+        <div class="dd-menu" id="picker-attached" hidden>
+          <input type="search" aria-label="Lọc gắn với" placeholder="Lọc theo tên" data-search>
+          <div class="scroll" role="group" aria-label="Gắn với">
+            <p class="muted" data-group>Đã chọn hoặc có mặt</p>
+            <button type="button" data-option data-pick>Chậu cây</button> <button type="button" data-option data-pick>Lá thư</button> <p class="muted" data-group>Toàn Truyện</p> <button type="button" data-option data-pick>Dũng</button> <button type="button" data-option data-pick>Hạnh</button>
+          </div>
+          <p class="muted" data-no-match hidden>Không có hồ sơ khớp.</p>
+        </div>
+      </div>
+      </div>
+      <label class="field">Ghi chú<textarea rows="2"></textarea></label>
+    </details>
+    <p class="error" role="status">
+      <span id="create-required" hidden>Nhập câu hỏi và ít nhất một đáp án.</span>
+      <span id="create-duplicate" hidden>Đã có mệnh đề trùng câu hỏi. <button type="button" data-action="open-duplicate">Mở mệnh đề đã có</button></span>
+      <span id="create-object" hidden>Chọn đối tượng cho mẫu câu hỏi.</span>
+      <span id="draft-invalid" hidden>Nhập đáp án khác với các đáp án đã có.</span>
+    </p>
+    <div class="tk-row end"><button type="button" data-action="close">Hủy</button><button type="submit" class="primary">Tạo mệnh đề</button></div>
+  </form>
+</dialog>
+
+<dialog class="tk-box tk-app" id="turn" data-mode="edit" aria-labelledby="turn-title">
+  <div class="tk-top"><div><p class="crumb">Mệnh đề › Lượt tại mốc</p><h3 id="turn-title"><span data-mode="edit">Sửa lượt</span><span data-mode="new">Thêm lượt</span></h3></div></div>
+  <form class="fields" id="turn-form">
+    <div class="field-pair">
+      <label class="field">Mốc<select name="moment" data-scene-select><option value="-1">Nền</option><option value="0">Ch.20 · Hiên nhà</option><option value="1" selected>Ch.21 · Bờ kè</option><option value="2">Ch.22 · Qua cầu</option></select></label>
+      <label class="field">Loại<select name="type"><option>Chứng kiến</option><option selected>Nói</option><option>Phản bác</option><option>Giả vờ</option><option>Bằng chứng</option><option>Lật vỏ</option></select></label>
+    </div>
+    <div class="field-pair"><div class="dd" data-picker="sender" data-selection="Dũng" data-default="Dũng">
+        <p id="label-sender"><strong>Người nói</strong></p>
+        <button type="button" data-action="picker" aria-labelledby="label-sender value-sender" aria-expanded="false" aria-controls="picker-sender"><span id="value-sender">Dũng</span> ▾</button>
+        <div class="dd-menu" id="picker-sender" hidden>
+          <input type="search" aria-label="Lọc người nói" placeholder="Lọc theo tên" data-search>
+          <div class="scroll" role="group" aria-label="Người nói" data-profiles>
+            <p class="muted" data-group>Đã chọn hoặc có mặt</p>
+            <button type="button" data-option data-pick>Dũng</button> <button type="button" data-option data-pick>Hạnh</button> <p class="muted" data-group>Toàn Truyện</p> <button type="button" data-option data-pick>Ông Sáu</button> <button type="button" data-option data-pick>Bà Tư</button> <button type="button" data-option data-pick data-large>Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông</button>
+          </div>
+          <p class="muted" data-no-match hidden>Không có hồ sơ khớp.</p>
+        </div>
+      </div><div class="dd" data-picker="receiver" data-selection="Hạnh" data-default="Hạnh">
+        <p id="label-receiver"><strong>Người nhận</strong></p>
+        <button type="button" data-action="picker" aria-labelledby="label-receiver value-receiver" aria-expanded="false" aria-controls="picker-receiver"><span id="value-receiver">Hạnh</span> ▾</button>
+        <div class="dd-menu" id="picker-receiver" hidden>
+          <input type="search" aria-label="Lọc người nhận" placeholder="Lọc theo tên" data-search>
+          <div class="scroll" role="group" aria-label="Người nhận" data-profiles>
+            <p class="muted" data-group>Đã chọn hoặc có mặt</p>
+            <button type="button" data-option data-pick>Dũng</button> <button type="button" data-option data-pick>Hạnh</button> <p class="muted" data-group>Toàn Truyện</p> <button type="button" data-option data-pick>Ông Sáu</button> <button type="button" data-option data-pick>Bà Tư</button> <button type="button" data-option data-pick data-large>Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông</button>
+          </div>
+          <p class="muted" data-no-match hidden>Không có hồ sơ khớp.</p>
+        </div>
+      </div></div>
+    <div class="field-pair">
+      <div class="dd" data-picker="linked" data-selection="Chậu cây" data-default="Chậu cây">
+        <p id="label-linked"><strong>Gắn với</strong></p>
+        <button type="button" data-action="picker" aria-labelledby="label-linked value-linked" aria-expanded="false" aria-controls="picker-linked"><span id="value-linked">Chậu cây</span> ▾</button>
+        <div class="dd-menu" id="picker-linked" hidden>
+          <input type="search" aria-label="Lọc gắn với" placeholder="Lọc theo tên" data-search>
+          <div class="scroll" role="group" aria-label="Gắn với">
+            <p class="muted" data-group>Đã chọn hoặc có mặt</p>
+            <button type="button" data-option data-pick>Chậu cây</button> <button type="button" data-option data-pick>Lá thư</button> <p class="muted" data-group>Toàn Truyện</p> <button type="button" data-option data-pick>Hạnh</button> <button type="button" data-option data-pick>Dũng</button>
+          </div>
+          <p class="muted" data-no-match hidden>Không có hồ sơ khớp.</p>
+        </div>
+      </div>
+      <label class="field">Đáp án<select name="answer"><option>Chưa rõ</option></select></label>
+    </div>
+    <div class="field-pair">
+      <label class="field">Phản ứng người nghe<select name="reaction"><option>Chưa rõ</option><option>Tin</option><option>Không tin</option></select></label>
+      <label class="field">Đáp án được ngụ ý<select name="implied"><option>Chưa rõ</option></select></label>
+    </div>
+    <label class="field">Ngụ ý (tùy chọn)<textarea name="note" rows="2"></textarea></label>
+    <p class="error" role="status"><span id="turn-required" hidden>Chọn người nói và người nhận.</span></p>
+    <div class="tk-row end"><button type="button" data-action="close">Hủy</button><button type="submit" class="primary"><span data-mode="edit">Áp dụng</span><span data-mode="new">Thêm lượt</span></button></div>
+  </form>
+</dialog>
+
+<dialog class="tk-box tk-app" id="participant" aria-labelledby="participant-title">
+  <div class="tk-top"><h3 id="participant-title">Ai biết điều này?</h3></div>
+  <div class="fields">
+    <div class="dd" data-picker="participant" data-selection="" data-default="">
+        <p id="label-participant"><strong>Người tham gia</strong></p>
+        <button type="button" data-action="picker" aria-labelledby="label-participant value-participant" aria-expanded="false" aria-controls="picker-participant"><span id="value-participant">Chọn…</span> ▾</button>
+        <div class="dd-menu" id="picker-participant" hidden>
+          <input type="search" aria-label="Lọc người tham gia" placeholder="Lọc theo tên" data-search>
+          <div class="scroll" role="group" aria-label="Người tham gia" data-profiles>
+            <p class="muted" data-group>Đã chọn hoặc có mặt</p>
+            <button type="button" data-option data-pick>Dũng</button> <button type="button" data-option data-pick>Hạnh</button> <p class="muted" data-group>Toàn Truyện</p> <button type="button" data-option data-pick>Ông Sáu</button> <button type="button" data-option data-pick>Bà Tư</button> <button type="button" data-option data-pick data-large>Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông</button>
+          </div>
+          <p class="muted" data-no-match hidden>Không có hồ sơ khớp.</p>
+        </div>
+      </div>
+    <div class="tk-row end"><button type="button" data-action="close">Hủy</button><button type="button" class="primary" data-action="participant">Xem lịch sử</button></div>
+  </div>
+</dialog>
+
+<dialog class="tk-box tk-app" id="choose-answer" aria-labelledby="choose-answer-title">
+  <div class="tk-top"><h3 id="choose-answer-title">Xóa đáp án</h3></div>
+  <div class="fields"><p>Chọn đáp án để xem tác động.</p><div class="stack" id="answer-choices"></div><p id="no-answers" hidden>Chưa có đáp án.</p><button type="button" data-action="close">Hủy</button></div>
+</dialog>
+
+<dialog class="tk-box tk-app" id="impact" aria-labelledby="impact-title">
+  <div class="tk-top"><h3 id="impact-title">Ảnh hưởng khi xóa đáp án</h3></div>
+  <div class="fields">
+    <p><strong id="impact-name">Mèo</strong></p>
+    <div class="callout">
+      <p data-impact="final">Đáp án này đang là đáp án cuối.</p>
+      <p data-impact="used">Có lượt đang dùng đáp án này.</p>
+      <p data-impact="free">Không có lượt dùng đáp án này. Chỉ gỡ đáp án này khỏi danh sách.</p>
+    </div>
+    <div class="tk-row end">
+      <button type="button" data-action="close" autofocus><span data-impact="free">Hủy</span><span data-impact="used">Đóng</span><span data-impact="final">Đóng</span></button>
+      <button type="button" data-impact="used" data-action="reference">Xem lượt</button>
+      <button type="button" data-impact="free" data-action="remove-answer" class="primary">Gỡ đáp án</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="tk-box tk-app" id="command" aria-labelledby="command-title">
+  <div class="tk-top"><h3 id="command-title">Bảng lệnh</h3></div>
+  <div class="fields">
+    <input type="search" aria-label="Tìm lệnh" placeholder="Tìm lệnh" autofocus data-search>
+    <div class="stack"><button type="button" data-option data-dialog="turn">Sửa lượt</button><button type="button" data-option data-dialog="turn" data-mode="new">Thêm lượt</button><button type="button" data-option data-dialog="choose-answer">Xóa đáp án</button></div>
+    <p data-no-match hidden>Không có lệnh phù hợp.</p>
+  </div>
+</dialog>
+
+<div class="tk-toast tk-row" id="toast" hidden><span role="status" id="toast-text"></span><button type="button" class="btn" data-action="undo">Hoàn tác</button></div>
+
+<template id="quick-template"><button type="button" data-open-prop data-added></button></template>
+<template id="lane-template"><button type="button" data-open-prop data-added><span data-question></span><span class="stripe"><span data-stripe></span> <span data-marker>▸</span></span><small data-prop-state></small></button></template>
+<template id="answer-list-template"><div class="answer-list" data-answer-list data-added hidden></div></template>
+<template id="answer-template"><div class="answer-row"><strong></strong><small></small><button type="button" data-impact-answer data-write>Xóa…</button></div></template>
+<template id="answer-choice-template"><button type="button" data-impact-answer></button></template>
+<template id="draft-template"><div class="answer-row"><strong></strong><label class="check"><input type="checkbox">Đáp án cuối</label><button type="button" data-action="drop-draft">Bỏ</button></div></template>
+<template id="option-template"><option></option></template>
+<template id="profile-option-template"><button type="button" data-option data-pick data-large></button></template>
+<template id="profile-row-template"><tr tabindex="-1" aria-selected="false" data-large><th scope="row"></th><td data-moment-col="0" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="1" data-collapsed="false"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td><td data-moment-col="2" data-collapsed="true"><abbr title="Chưa rõ" aria-label="Chưa rõ">?</abbr><span class="narrow" aria-hidden="true">·</span></td></tr></template>
+
 <script>
-const $=id=>document.getElementById(id);
-const escapeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const normalize=s=>s.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('đ','d');
-const btn=(label,action,value='',cl='')=>`<button type="button" class="${cl}" data-action="${action}" data-value="${escapeText(value)}">${escapeText(label)}</button>`;
-const people=['Độc giả','Dũng','Hạnh','Ông Sáu','Bà Tư'];
-const longName='Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông';
-const scenes=['Ch.20 · Hiên nhà','Ch.21 · Bờ kè','Ch.22 · Qua cầu'];
-const types=['Chứng kiến','Nói','Phản bác','Giả vờ','Bằng chứng','Lật vỏ'];
-const seeded=[
- {question:'Ai làm vỡ chậu cây?',status:'Đang hoạt động',anchors:['Ch.20','Ch.22'],answers:[{name:'Dũng',final:true},{name:'Hạnh',final:false},{name:'Mèo',final:false}]},
- {question:'Ai cất lá thư ở bờ kè?',status:'Gợi ý đóng',anchors:['Ch.20','Ch.22'],answers:[{name:'Ông Sáu',final:true},{name:'Hạnh',final:false}]},
- {question:'Đèn bên sông báo hiệu điều gì?',status:'Đã đóng',anchors:['Ch.21','Ch.22'],answers:[{name:'Có thuyền đến',final:true}]}
-];
-const belief=[
- [['?','Chưa rõ'],['✓','Biết đúng'],['✓','Biết đúng']],
- [['✓','Biết đúng'],['✓','Biết đúng'],['✓','Biết đúng']],
- [['?','Chưa rõ'],['×','Tin sai: tưởng là mèo'],['✓','Biết đúng']],
- [['—','Không tham gia'],['?','Chưa rõ'],['✓','Biết đúng']],
- [['—','Không tham gia'],['—','Không tham gia'],['?','Chưa rõ']]
-];
-const initial=new URLSearchParams(location.search).get('man');
-let list=structuredClone(seeded), selected=0, person=1, moment=1, enabled=1, view=['list','editor'].includes(initial)?initial:'board', filter='Tất cả', scope='Chương này', filtersOpen=false, selectedFilter='', pos=undefined, pane='history', tabMenu=false, from='list', source=null, undo=null, refs=[], drag;
-let turnData={type:'Nói',sender:'Dũng',receiver:'Hạnh',linked:'Chậu cây',answer:'Dũng',reaction:'Chưa rõ',implied:'Chưa rõ',note:'Lời giải thích ở bờ kè.'};
-const mode=()=>$('state').value;
-const read=()=>['read','locked'].includes(mode());
-const available=()=>mode()!=='off';
-const active=()=>list[selected]||list[0];
-const sceneTitle=i=>mode()==='chapter'?['Chương 20','Chương 21','Chương 22'][i]:scenes[i];
-const arrayNames=()=>mode()==='large'?[...people,longName,...Array.from({length:294},(_,i)=>'Nhân vật '+(i+7))]:people;
-const header=(crumb,title,actions='')=>`<header class="bar between"><div><p class="sub">${crumb}</p><h1>${escapeText(title)}</h1></div><div class="bar">${actions}</div></header>`;
-function tabs(){
- $('tabs').innerHTML=`<button data-action="editor" ${view==='editor'?'aria-current="page"':''}>Chương 20 · Hiên nhà</button>`+
- (available()?`<button data-action="list" ${view==='list'||view==='board'?'aria-current="page"':''}>Mệnh đề</button><button data-action="tab-menu" aria-expanded="${tabMenu}" aria-label="Thêm tab">＋</button>`:'')+
- (tabMenu&&available()?btn('Mệnh đề','list'):'');
-}
-function showList(){
- const statuses=['Tất cả','Đang hoạt động','Gợi ý đóng','Cần xem','Đã đóng','Chưa bắt đầu'];
- const data=mode()==='empty'||mode()==='filtered'?[]:list;
- return header('Mùa gió chướng › Truyện','Mệnh đề',btn('‹ Về vùng viết','editor')+(!read()?btn('+ Thêm mệnh đề','create','','primary'):''))+
- `<section class="panel stack">
- <div class="bar pills">${statuses.map(label=>`<button data-action="filter" data-value="${label}" aria-pressed="${filter===label}">${label}</button>`).join('')}</div>
- <details class="filters" ${filtersOpen?'open':''}><summary>Bộ lọc và sắp xếp</summary><div class="bar"><label>Nhân vật <select id="personFilter"><option value="">Bất kỳ</option>${people.slice(1).map(n=>`<option ${n===selectedFilter?'selected':''}>${n}</option>`).join('')}</select></label><label>Vai trò <select id="listRole"><option>Bất kỳ</option><option>Biết đúng</option><option>Tin sai</option><option>Người nói</option></select></label><label>Khớp <select id="listMatch"><option>Bất kỳ</option><option>Tất cả</option></select></label><label>Cảnh có lượt <select id="listScene"><option>Tất cả</option>${scenes.map(n=>`<option>${n}</option>`).join('')}</select></label><label>Gắn với <select id="listLink"><option>Tất cả</option><option>Chậu cây</option><option>Lá thư</option></select></label><label>Loại <select id="listType"><option>Tất cả</option><option>Ai</option><option>Điều gì</option></select></label><label>Dấu hiệu <select id="listSignal"><option>Tất cả</option><option>Tin sai</option><option>Độc giả chưa biết đủ</option><option>Giả vờ</option><option>Nói dối</option><option>Phụ thuộc</option></select></label><label>Xếp <select id="listOrder"><option>Theo cảnh</option><option>Theo tên</option><option>Tin sai nhiều</option></select></label><label>Nhóm <select id="listGroup"><option>Không nhóm</option><option>Trạng thái</option><option>Loại</option><option>Đối tượng</option></select></label>${btn('Xóa lọc','clear-filter')}</div></details>
- <div class="lane" id="lanes">${data.length?lanes(data):`<p>${mode()==='filtered'?'Không có mệnh đề khớp bộ lọc.':'Chưa có mệnh đề.'}</p>${mode()==='filtered'?btn('Xóa lọc','clear-filter'):''}`}</div></section>`;
-}
-function lanes(data){
- const matching=(item,i)=> (filter==='Tất cả'||filter===item.status)&&(!selectedFilter||i===0);
- return data.map((p,i)=>`<button type="button" data-action="open" data-value="${list.indexOf(p)}"><span>${escapeText(p.question)}</span><span class="stripe ${matching(p,i)?'':'dim'}">${p.anchors[0]} ━ ${p.status==='Đã đóng'?'■':'▸'} ${p.anchors[1]}</span><small>${escapeText(p.status)}</small></button>`).join('');
-}
-function editor(){
- const body=`<article class="paper"><p class="sub">Chương 20</p><h1>Hiên nhà</h1><p>Tiếng chậu vỡ làm Hạnh quay lại. Dũng đứng ở bậc cửa.</p><p>Gió từ bờ kè đưa mùi đất ướt qua hiên.</p></article>`;
- const entries=mode()==='empty'||mode()==='filtered'?[]:list.slice(0,scope==='Chương này'?2:list.length);
- return `<div class="article">${body}${available()?`<section class="panel stack side-list"><div class="bar between"><h2>Mệnh đề</h2>${btn('Tab Mệnh đề ⇱','list')}</div><label>Phạm vi <select id="scope"><option ${scope==='Chương này'?'selected':''}>Chương này</option><option ${scope==='Cả Truyện'?'selected':''}>Cả Truyện</option></select></label>
- ${entries.map(p=>btn(p.question,'open',list.indexOf(p))).join('')||'<p>Chương này chưa có lượt của mệnh đề nào.</p>'}
- ${!read()?btn('+ Thêm mệnh đề','create','','primary'):''}</section>`:''}</div>`;
-}
-function matrix(){
- const names=arrayNames();
- return `<div class="matrix-wrap scroll" id="matrixScroll" tabindex="0" aria-label="Bảng các lượt, cuộn ngang và dọc">
- <table class="matrix"><thead><tr><th scope="col">Người</th>${scenes.map((_,i)=>`<th scope="col" class="${i>enabled?'collapsed':''}"><button type="button" data-action="moment" data-value="${i}" aria-pressed="${i===moment}" title="${i>enabled?'Mở lượt':'Xem tại mốc'}">${i>enabled?'▸ ':''}${escapeText(sceneTitle(i))}</button></th>`).join('')}</tr></thead>
- <tbody>${names.map((name,i)=>`<tr role="row" tabindex="${i===person?0:-1}" aria-selected="${i===person}" data-person="${i}"><th scope="row">${escapeText(name)}</th>${scenes.map((_,j)=>{
-  const [sign,label]=belief[i]?.[j]||['?','Chưa rõ'];
-  return j>enabled?'<td class="collapsed">·</td>':`<td><abbr title="${escapeText(label)}" aria-label="${escapeText(label)}">${sign}</abbr></td>`;
- }).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-function history(){
- const name=arrayNames()[person]||people[0], statuses=belief[person]||[['?','Chưa rõ'],['?','Chưa rõ'],['?','Chưa rõ']];
- const items=statuses.slice(0,moment+1).map((pair,i)=>`<li><strong>${escapeText(sceneTitle(i))}</strong><br><span class="sub">${escapeText(pair[1])}</span></li>`).join('');
- return `<h2>Lịch sử · ${escapeText(name)}</h2><p class="sub">Đến ${escapeText(sceneTitle(moment))}</p><ol>${items}</ol>`;
-}
-function detailPane(){
- const defaultPanel=`<div class="history stack" id="historyDetail">${history()}</div><div class="line"></div><h3>Lượt tại ${escapeText(sceneTitle(moment))}</h3><p class="sub">${escapeText(turnData.sender)} → ${escapeText(turnData.receiver)} · ${escapeText(turnData.type)}</p><div class="bar">${!read()?btn('Sửa lượt…','edit-turn')+btn('+ Thêm lượt','add-turn'):''}${btn('Đến mốc','jump')}</div>`;
- if(pane==='answers')return `<h2>Đáp án</h2><p class="sub">Chưa rõ luôn có sẵn.</p><div class="answer-list">${active().answers.map((a,i)=>`<div class="answer-row"><strong>${escapeText(a.name)}</strong><small>${a.final?'Cuối':'Đáp án'}</small>${read()?'':btn('Xóa…','delete',i)}</div>`).join('')||'<p>Chưa có đáp án.</p>'}</div>`;
- if(pane==='endpoint')return `<h2>Điểm kết thúc</h2><p>${escapeText(active().status)}</p><p class="sub">Gợi ý dựa trên đáp án cuối và điều kiện đã chọn. Tác giả quyết định đóng.</p>${!read()?itemEnd():''}`;
- return defaultPanel;
-}
-function itemEnd(){
- return `<label>Lý do <select id="ending"><option>Sáng tỏ</option><option>Sáng tỏ một phần</option><option>Bỏ ngỏ</option><option>Hết liên quan</option></select></label>${btn(active().status==='Đã đóng'?'Mở lại':'Đóng tại mốc này','toggle-end')}`;
-}
-function board(){
- if(mode()==='empty')return header('Mệnh đề › Truyện','Chưa có mệnh đề',btn('Danh sách','list')+(!read()?btn('+ Thêm mệnh đề','create','','primary'):''))+'<p>Thêm câu hỏi đầu tiên để theo dõi qua các lượt.</p>';
- return header('Mệnh đề › Cả Truyện',active().question,btn('‹ Danh sách','list')+(!read()?btn('+ Thêm mệnh đề','create','','primary'):''))+
- `<div class="board"><section class="panel stack"><div class="bar between"><div><h2>Bảng mệnh đề</h2><p class="sub">${active().status} · ${arrayNames().length} người</p></div><div class="bar">${!read()?btn('+ Ai biết điều này?','participant'):''}${enabled>0?btn('Thu từ lượt này','unexpand'):''}</div></div>
- ${matrix()}<p class="sub">Chọn một hàng để xem lịch sử. ✓ Biết đúng · × Tin sai · ? Chưa rõ · — Không tham gia</p>
- ${mode()==='orphan'?`<div class="note bar"><span>Cảnh gốc đã bị xóa.</span>${!read()?btn('Gắn lại cảnh…','edit-turn')+btn('Ẩn lượt','hide-turn'):''}</div>`:''}</section>
- <aside class="panel stack side" aria-label="Chi tiết mệnh đề"><div class="bar pills">${[['history','Lịch sử'],['answers','Đáp án'],['endpoint','Điểm kết thúc']].map(([key,label])=>`<button data-action="pane" data-value="${key}" aria-pressed="${pane===key}">${label}</button>`).join('')}</div><div id="sideDetail" class="stack">${detailPane()}</div></aside></div>`;
-}
-function render(){
- tabs();
- const notices={busy:'Đang tải mệnh đề…',error:'Kho đang bận. Thử lại.',read:'Kho chỉ mở đọc. Bạn có thể xem các lượt và đáp án.',locked:'Kho đang bị một chương trình khác giữ.',chapter:'Timeline đang tắt. Các lượt hiện theo Chương.',large:''};
- let banner=notices[mode()]?`<p class="note statusline bar" role="status">${notices[mode()]} ${['error','locked'].includes(mode())?btn('Thử lại','normal'):''}</p>`:'';
- const body=['busy','error','locked'].includes(mode())?header('Mùa gió chướng','Mệnh đề',btn('Về vùng viết','editor')):view==='editor'||!available()?editor():view==='list'?showList():board();
- $('stage').innerHTML=banner+body;
- if($('matrixScroll')&&pos){$('matrixScroll').scrollLeft=pos.x;$('matrixScroll').scrollTop=pos.y;}
-}
-function navTo(where,trigger){
- if(trigger)from=trigger;
- view=where;tabMenu=false;render();$('stage').focus();
-}
-function selectPerson(i,bring){
- person=i;pane='history';
- const rows=[...$('stage').querySelectorAll('[data-person]')];
- rows.forEach((r,j)=>{r.tabIndex=j===i?0:-1;r.setAttribute('aria-selected',j===i);});
- $('sideDetail').innerHTML=detailPane();
- $('stage').querySelectorAll('[data-action=pane]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value==='history'));
- if(bring)rows[i]?.focus();
-}
-function showDialog(title,content,opener){
- source=opener;
- const d=$('dialog');d.innerHTML=`<h2 id="dlgTitle">${title}</h2>${content}`;d.showModal();
- (d.querySelector('[autofocus]')||d.querySelector('button,input,select'))?.focus();
-}
-$('dialog').addEventListener('close',()=>{if(source?.isConnected)source.focus();else $('stage').focus();});
-function chooseBox(label,name,initial,choices,groups){
- const list=choices??[];
- return `<div class="picker" data-picker="${name}" data-selection="${escapeText(initial??'')}"><p><strong>${label}</strong></p><button type="button" data-action="picker" aria-expanded="false" aria-controls="picker-${name}">${escapeText(initial||'Chọn…')} ▾</button>
- <div class="popover stack" id="picker-${name}" hidden><input type="search" placeholder="Lọc theo tên" aria-label="Lọc ${label.toLowerCase()}"><div class="scroll" role="group" aria-label="${label}">
- ${groups?'<p class="sub" data-group>Đã chọn hoặc có mặt</p>':''}
- ${list.map((n,i)=>`${groups&&i===2?'<p class="sub" data-group>Toàn Truyện</p>':''}${btn(n,'pick',n)}`).join('')}
- ${groups&&mode()==='large'&&list.length>=5?Array.from({length:295},(_,i)=>btn('Hồ sơ '+(i+6)+' · Tên tiếng Việt dài','pick','Hồ sơ '+(i+6)+' · Tên tiếng Việt dài')).join(''):''}</div><p class="sub" data-none hidden>Không có hồ sơ khớp.</p></div></div>`;
-}
-function setPicker(box,value){
- box.dataset.selection=value;box.querySelector('[data-action="picker"]').textContent=(value||'Chọn…')+' ▾';hidePicker(box,true);
-}
-function hidePicker(box,focus){
- box.querySelector('.popover').hidden=true;
- const trigger=box.querySelector('[data-action=picker]');trigger.setAttribute('aria-expanded','false');
- if(focus)trigger.focus();
-}
-function makeSceneOptions(){return ['Nền',...scenes.map((_,i)=>sceneTitle(i))].map((s,i)=>`<option ${i===moment+1?'selected':''}>${escapeText(s)}</option>`).join('');}
-function create(opener){
- refs=[];
- showDialog('Thêm mệnh đề',`<p class="sub">Mùa gió chướng · Truyện</p><label>Câu hỏi<input id="question" autofocus required placeholder="Ví dụ: Ai làm vỡ chậu cây?"></label>
- <div><p><strong>Đáp án</strong> <span class="sub">Chưa rõ luôn có sẵn.</span></p><div class="inline-row"><input id="newAnswer" aria-label="Đáp án mới" placeholder="Gõ đáp án">${btn('Thêm đáp án','add-answer')}</div><div id="draftAnswers" class="stack"></div></div>
- <div class="form-row"><label>Cảnh bắt đầu <select id="startScene">${makeSceneOptions()}</select></label>${chooseBox('Người có mặt','present','Độc giả',['Độc giả',...people.slice(1)],true)}</div>
- <details><summary>Mẫu câu hỏi, gắn hồ sơ, ghi chú</summary><div class="form-row"><label>Mẫu câu hỏi <select id="questionSample"><option>Tự viết</option><option>Ai</option><option>Điều gì</option><option>Khác</option></select></label>${chooseBox('Gắn với','attached','',['Chậu cây','Lá thư','Dũng','Hạnh'],true)}</div><label>Ghi chú<textarea rows="2"></textarea></label></details>
- <p id="formError" class="error" role="status"></p><div class="bar align-end">${btn('Hủy','close')}${btn('Tạo mệnh đề','create-save','','primary')}</div>`,opener);
-}
-function renderDraftAnswers(){
- $('draftAnswers').innerHTML=refs.map((a,i)=>`<div class="bar"><strong>${escapeText(a.name)}</strong><label class="check"><input type="checkbox" data-final="${i}" ${a.final?'checked':''}>Đáp án cuối</label>${btn('Bỏ','drop-draft',i)}</div>`).join('');
-}
-function addAnswer(){
- const f=$('newAnswer'), v=f.value.trim();
- if(!v||refs.some(a=>normalize(a.name)===normalize(v))||normalize(v)===normalize('Chưa rõ')){$('formError').textContent='Nhập đáp án khác với các đáp án đã có.';f.focus();return;}
- refs.push({name:v,final:false});f.value='';$('formError').textContent='';renderDraftAnswers();f.focus();
-}
-function answerOptions(value){
- return ['Chưa rõ',...active().answers.map(a=>a.name)].map(n=>`<option ${n===value?'selected':''}>${escapeText(n)}</option>`).join('');
-}
-function editTurn(opener,isNew){
- const t=isNew?{type:'Nói',sender:'',receiver:'',linked:'',answer:'Chưa rõ',reaction:'Chưa rõ',implied:'Chưa rõ',note:''}:turnData;
- showDialog(isNew?'Thêm lượt':'Sửa lượt',`<label>Mốc <select id="turnScene">${makeSceneOptions()}</select></label>
- <div class="form-row"><label>Loại <select id="turnType">${types.map(x=>`<option ${x===t.type?'selected':''}>${x}</option>`).join('')}</select></label><label>Đáp án <select id="turnAnswer">${['Chưa rõ',...active().answers.map(a=>a.name)].map(n=>`<option ${n===t.answer?'selected':''}>${escapeText(n)}</option>`).join('')}</select></label></div>
- <div class="form-row">${chooseBox('Người nói','sender',t.sender,people.slice(1),true)}${chooseBox('Người nhận','receiver',t.receiver,people.slice(1),true)}</div>
- ${chooseBox('Gắn với','linked',t.linked,['Chậu cây','Lá thư','Hạnh','Dũng'],true)}
- <div class="form-row"><label>Phản ứng người nghe <select id="reaction">${['Chưa rõ','Tin','Không tin'].map(n=>`<option ${n===t.reaction?'selected':''}>${n}</option>`).join('')}</select></label><label>Đáp án được ngụ ý <select id="implied">${answerOptions(t.implied)}</select></label></div>
- <label>Ngụ ý (tùy chọn)<textarea id="turnNote" rows="2">${escapeText(t.note)}</textarea></label>
- <p id="formError" class="error" role="status"></p><div class="bar align-end">${btn('Hủy','close')}${btn(isNew?'Thêm lượt':'Áp dụng','turn-save',isNew?'new':'edit','primary')}</div>`,opener);
-}
-function deleteAnswer(i,opener){
- const a=active().answers[i], used=[turnData.answer,turnData.implied].includes(a.name)||a.name==='Hạnh', blocked=a.final||used;
- showDialog('Ảnh hưởng khi xóa đáp án',`<p><strong>${escapeText(a.name)}</strong></p>
- <div class="note"><p>${a.final?'Đáp án này đang là đáp án cuối.':used?'Có lượt đang dùng đáp án này.':'Không có lượt dùng đáp án này.'}</p><p class="sub">${blocked?'Chuyển tham chiếu trước khi xóa.':'Chỉ gỡ đáp án này khỏi danh sách.'}</p></div>
- <div class="bar align-end">${btn(blocked?'Đóng':'Hủy','close')}${blocked?(used&&!a.final?btn('Xem lượt','see-reference'):''):btn('Gỡ đáp án','confirm-delete',i,'primary')}</div>`,opener);
-}
-function command(opener){
- const options=[['Sửa lượt','command-edit'],['Thêm lượt','command-add'],['Xóa đáp án','command-delete']];
- showDialog('Bảng lệnh',`<input id="commands" type="search" aria-label="Tìm lệnh" autofocus><div id="commandResults" class="stack">${options.map(([label,key])=>btn(label,key)).join('')}</div><p class="sub" id="commandEmpty" hidden>Không có lệnh phù hợp.</p>`,opener);
-}
-function toast(message,action){
- undo=action;$('toast').firstElementChild.textContent=message;$('toast').hidden=false;
-}
-$('undo').onclick=()=>{undo?.();undo=null;$('toast').hidden=true;render();$('stage').focus();};
-$('theme').onchange=e=>document.documentElement.dataset.theme=e.target.value;
-$('state').onchange=()=>{
- $('toast').hidden=true;
- if(mode()==='filtered')view='list';
- if(mode()==='off')view='editor';
- if(view==='editor'&&['large','chapter','orphan'].includes(mode()))view='board';
- render();
-};
-document.addEventListener('click',e=>{
- const row=e.target.closest('[data-person]');if(row){selectPerson(Number(row.dataset.person),true);return;}
- const b=e.target.closest('button[data-action]');
- if(!b){if(!e.target.closest('.picker'))document.querySelectorAll('.picker').forEach(box=>hidePicker(box,false));return;}
- const {action,value}=b.dataset;
- if(action==='editor'||action==='list'){navTo(action);}
- if(action==='tab-menu'){tabMenu=!tabMenu;tabs();$('tabs').lastElementChild?.focus();}
- if(action==='open'){ selected=Number(value);pane='history';navTo('board',view);}
- if(action==='normal'){ $('state').value='';render();$('stage').focus();}
- if(action==='filter'){
-  filter=value;filtersOpen=!!$('stage').querySelector('.filters[open]');render();$('stage').querySelector('[aria-pressed=true]')?.focus();
- }
- if(action==='clear-filter'){filter='Tất cả';selectedFilter='';filtersOpen=true;if(mode()==='filtered')$('state').value='';render();$('stage').querySelector('.filters summary')?.focus();}
- if(action==='moment'||action==='unexpand'){
-  if(action==='moment'){moment=Number(value);enabled=Math.max(enabled,moment);}else{enabled=Math.max(0,moment-1);moment=enabled;}
-  const s=$('matrixScroll');pos=s?{x:s.scrollLeft,y:s.scrollTop}:undefined;
-  pane='history';render();$('stage').querySelector(`[data-action="moment"][data-value="${moment}"]`)?.focus();
- }
- if(action==='pane'){pane=value;render();$('stage').querySelector(`[data-action="pane"][data-value="${pane}"]`)?.focus();}
- if(action==='jump'){ $('status').textContent='Mở '+sceneTitle(moment);navTo('editor','board');}
- if(action==='create')create(b);
- if(action==='edit-turn'||action==='add-turn')editTurn(b,action==='add-turn');
- if(action==='add-answer')addAnswer();
- if(action==='drop-draft'){refs.splice(Number(value),1);renderDraftAnswers();$('newAnswer').focus();}
- if(action==='close')$('dialog').close();
- if(action==='command-edit'||action==='command-add'||action==='command-delete'){
-  const prior=source;$('dialog').close();
-  if(action==='command-delete'){
-   showDialog('Xóa đáp án',`<p>Chọn đáp án để xem tác động.</p><div class="stack">${active().answers.map((a,i)=>btn(a.name,'command-answer',i)).join('')||'<p>Chưa có đáp án.</p>'}</div>${btn('Hủy','close')}`,prior);
-  }else editTurn(prior,action==='command-add');
- }
- if(action==='command-answer'){const prior=source;$('dialog').close();deleteAnswer(Number(value),prior);}
- if(action==='picker'){
-  const box=b.closest('.picker'), pop=box.querySelector('.popover'), opening=pop.hidden;
-  document.querySelectorAll('.picker').forEach(p=>hidePicker(p,false));
-  if(opening){pop.hidden=false;b.setAttribute('aria-expanded','true');pop.querySelector('input').focus();}
- }
- if(action==='pick')setPicker(b.closest('.picker'),value);
- if(action==='participant'){
-  showDialog('Ai biết điều này?',`${chooseBox('Người tham gia','participant','',people.slice(1),true)}<div class="bar align-end">${btn('Hủy','close')}${btn('Xem lịch sử','participant-save','','primary')}</div>`,b);
-  $('dialog').querySelector('[data-action=picker]').click();
- }
- if(action==='participant-save'){
-  const n=$('dialog').querySelector('[data-picker=participant]').dataset.selection, i=arrayNames().indexOf(n);
-  $('dialog').close();if(i>=0)selectPerson(i,true);
- }
- if(action==='create-save'){
-  const question=$('question').value.trim(), attached=$('dialog').querySelector('[data-picker=attached]').dataset.selection, sample=$('questionSample').value;
-  if(!question||!refs.length){$('formError').textContent='Nhập câu hỏi và ít nhất một đáp án.';return;}
-  if(list.some(p=>normalize(p.question)===normalize(question))){$('formError').textContent='Đã có mệnh đề trùng câu hỏi. Mở mệnh đề đã có.';return;}
-  if(sample!=='Tự viết'&&!attached){$('formError').textContent='Chọn đối tượng cho mẫu câu hỏi.';return;}
-  const start=$('startScene').value.split(' · ')[0], previous=selected;
-  list.push({question,status:'Đang hoạt động',anchors:[start,start],answers:refs.map(a=>({...a}))});
-  selected=list.length-1;moment=Math.max(0,$('startScene').selectedIndex-1);enabled=moment;pane='history';person=0;$('dialog').close();navTo('board',view);
-  toast('Đã tạo mệnh đề',()=>{list.pop();selected=previous;view='list';});
- }
- if(action==='turn-save'){
-  if(mode()==='error'||read()){$('formError').textContent='Kho đang bận. Giữ nguyên lượt trước.';return;}
-  const selection=name=>$('dialog').querySelector(`[data-picker="${name}"]`).dataset.selection;
-  const t={type:$('turnType').value,sender:selection('sender'),receiver:selection('receiver'),linked:selection('linked'),answer:$('turnAnswer').value,reaction:$('reaction').value,implied:$('implied').value,note:$('turnNote').value};
-  if(t.type==='Nói'&&(!t.sender||!t.receiver)){$('formError').textContent='Chọn người nói và người nhận.';return;}
-  const prev=turnData, oldMoment=moment;
-  moment=Math.max(0,$('turnScene').selectedIndex-1);enabled=Math.max(enabled,moment);turnData=t;$('dialog').close();render();$('stage').focus();
-  toast(value==='edit'?'Đã sửa lượt':'Đã thêm lượt',()=>{turnData=prev;moment=oldMoment;});
- }
- if(action==='delete')deleteAnswer(Number(value),b);
- if(action==='see-reference'){ $('dialog').close();pane='history';moment=1;render();$('stage').querySelector('[data-action=edit-turn]')?.focus();}
- if(action==='confirm-delete'){
-  const prop=active(), idx=Number(value), [answer]=prop.answers.splice(idx,1);
-  $('dialog').close();render();$('stage').querySelector('[data-action=pane][data-value=answers]')?.focus();
-  toast('Đã gỡ đáp án',()=>prop.answers.splice(idx,0,answer));
- }
- if(action==='toggle-end'){
-  const prop=active(), old=prop.status;prop.status=old==='Đã đóng'?'Đang hoạt động':'Đã đóng';render();$('stage').querySelector('[data-action=toggle-end]')?.focus();
-  toast(prop.status==='Đã đóng'?'Đã đóng mệnh đề':'Đã mở lại mệnh đề',()=>prop.status=old);
- }
- if(action==='hide-turn'){
-  $('state').value='';render();toast('Đã ẩn lượt mất cảnh',()=>$('state').value='orphan');
- }
-});
-document.addEventListener('input',e=>{
- if(e.target.id==='commands'){
-  const options=[...$('commandResults').querySelectorAll('button')];
-  options.forEach(b=>b.hidden=!normalize(b.textContent).includes(normalize(e.target.value).trim()));
-  $('commandEmpty').hidden=options.some(b=>!b.hidden);return;
- }
- const box=e.target.closest('.picker');if(!box||e.target.type!=='search')return;
- const q=normalize(e.target.value).trim(), choices=[...box.querySelectorAll('[data-action=pick]')];
- choices.forEach(b=>b.hidden=!normalize(b.textContent).includes(q));
- box.querySelector('[data-none]').hidden=choices.some(b=>!b.hidden);
- box.querySelectorAll('[data-group]').forEach(l=>l.hidden=!!q);
-});
-document.addEventListener('change',e=>{
- if(e.target.id==='scope'){scope=e.target.value;render();$('scope')?.focus();}
- if(e.target.dataset.final!==undefined)refs[Number(e.target.dataset.final)].final=e.target.checked;
- if(e.target.closest('.filters')&&e.target.tagName==='SELECT'){
-  selectedFilter=$('personFilter').value;
-  const data=$('listOrder').value==='Theo tên'?[...list].sort((a,b)=>a.question.localeCompare(b.question,'vi')):list;
-  const route=$('listLink').value, hint=$('listSignal').value, kind=$('listType').value, scene=$('listScene').value, role=$('listRole').value;
-  const candidates=data.filter(p=>(route==='Tất cả'||(route==='Chậu cây'&&p===list[0])||(route==='Lá thư'&&p===list[1]))&&(hint==='Tất cả'||p===list[0])&&(kind==='Tất cả'||p.question.startsWith(kind))&&(scene==='Tất cả'||p.anchors.includes(scene.split(' · ')[0]))&&(role==='Bất kỳ'||p!==list[2]));
-  $('lanes').innerHTML=candidates.length?lanes(candidates):'<p>Không có mệnh đề khớp bộ lọc.</p>'+btn('Xóa lọc','clear-filter');
- }
-});
-document.addEventListener('keydown',e=>{
- if(e.isComposing||e.keyCode===229)return;
- if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='p'&&!$('dialog').open&&view==='board'&&available()&&!read()&&!['busy','error','empty'].includes(mode())){e.preventDefault();command(document.activeElement);return;}
- if(e.target.id==='commands'&&e.key==='Enter'){e.preventDefault();$('commandResults').querySelector('button:not([hidden])')?.click();return;}
- const row=e.target.closest('[data-person]');
- if(row&&['ArrowUp','ArrowDown','Enter'].includes(e.key)){
-  e.preventDefault();const i=Number(row.dataset.person), next=e.key==='Enter'?i:Math.max(0,Math.min(arrayNames().length-1,i+(e.key==='ArrowDown'?1:-1)));
-  selectPerson(next,true);return;
- }
- const box=e.target.closest('.picker');
- if(box&&!box.querySelector('.popover').hidden&&['Escape','ArrowDown','ArrowUp'].includes(e.key)){
-  e.preventDefault();
-  if(e.key==='Escape'){e.stopPropagation();hidePicker(box,true);return;}
-  const opts=[...box.querySelectorAll('[data-action=pick]')].filter(b=>!b.hidden);
-  const i=opts.indexOf(e.target);
-  if(opts.length)opts[Math.max(0,Math.min(opts.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus();
-  return;
- }
- if(e.target.id==='newAnswer'&&e.key==='Enter'){e.preventDefault();addAnswer();return;}
- if(e.target.id==='question'&&e.key==='Enter'){e.preventDefault();$('dialog').querySelector('[data-action=create-save]').click();return;}
- if(e.key==='Escape'&&!$('dialog').open){
-  e.preventDefault();
-  if(tabMenu){tabMenu=false;tabs();}
-  else if(view==='board'){navTo(from==='editor'?'editor':'list');}
-  else if(view==='list'){navTo('editor');}
- }
-});
-$('stage').addEventListener('pointerdown',e=>{
- const s=$('matrixScroll');if(e.button===0&&s&&e.target===s){drag={x:e.clientX,y:e.clientY,sx:s.scrollLeft,sy:s.scrollTop};s.setPointerCapture(e.pointerId);}
-});
-$('stage').addEventListener('pointermove',e=>{const s=$('matrixScroll');if(s&&drag){s.scrollLeft=drag.sx-e.clientX+drag.x;s.scrollTop=drag.sy-e.clientY+drag.y;}});
-$('stage').addEventListener('pointerup',()=>drag=null);
-$('stage').addEventListener('pointercancel',()=>drag=null);
-render();
+  const $ = id => document.getElementById(id);
+  const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const page = document.body;
+  const entry = $("entry");
+  const turnForm = $("turn-form");
+  const createForm = $("create-form");
+  const normalize = text => text.trim().toLocaleLowerCase("vi").normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d");
+  const clone = (id, into) => into.appendChild($(id).content.firstElementChild.cloneNode(true));
+  const keyView = new URLSearchParams(location.search).get("man");
+  const lane = key => all("#lanes [data-open-prop]").find(item => item.dataset.openProp === key);
+  const answers = () => document.querySelector('[data-answer-list="' + active + '"]');
+  const initialTurn = {type:"Nói", sender:"Dũng", receiver:"Hạnh", linked:"Chậu cây", answer:"Dũng", reaction:"Chưa rõ", implied:"Chưa rõ", note:"Lời giải thích ở bờ kè."};
+  const turns = new Map();
+  const originals = all("#lanes button").map(item => [item, item.dataset.status]);
+  let active = "cay", person = $("people").rows[1], moment = 1, expanded = 1;
+  let opener, boardOrigin, undo, answerTarget, duplicate, nextProp = 0;
+  let matrixDrag;
+
+  function changeTheme() {
+    page.dataset.chuDe = $("contrast").checked ? "tuong-phan" : $("theme").value;
+  }
+
+  function menu(open) {
+    $("tab-menu").hidden = !open;
+    entry.querySelector("[data-action=menu]").setAttribute("aria-expanded", open);
+  }
+
+  function view(name, focus = true) {
+    entry.dataset.view = name;
+    menu(false);
+    const [editorTab, listTab] = all(".tabs > [data-action=view]", entry);
+    if (name === "list") listTab.hidden = false;
+    editorTab.toggleAttribute("aria-current", name === "editor");
+    listTab.toggleAttribute("aria-current", name === "list");
+    (name === "list" ? listTab : editorTab).setAttribute("aria-current", "page");
+    if (focus) $(name === "list" ? "list-title" : "chapter-title").focus();
+  }
+
+  function tools(open) {
+    entry.dataset.tools = open;
+    entry.querySelector("[data-action=tools]").setAttribute("aria-expanded", open);
+  }
+
+  function filter(reset = false) {
+    const form = $("filters");
+    const tags = all("[data-filter-status]");
+    if (reset) {
+      form.reset();
+      tags.forEach(button => button.setAttribute("aria-pressed", button === tags[0]));
+    }
+    const status = tags.find(button => button.getAttribute("aria-pressed") === "true").dataset.filterStatus;
+    const fields = form.elements;
+    const rows = all("#lanes [data-open-prop]");
+    const order = fields.order.value;
+    const group = ["", "status", "type", "link"][fields.group.selectedIndex];
+    const byGroup = item => item.dataset[group] || "";
+    rows.sort((a, b) => byGroup(a).localeCompare(byGroup(b), "vi")
+      || (order === "Theo tên" ? a.firstElementChild.textContent.localeCompare(b.firstElementChild.textContent, "vi")
+        : order === "Tin sai nhiều" ? Number(b.dataset.openProp === "cay") - Number(a.dataset.openProp === "cay")
+        : Number(a.dataset.start) - Number(b.dataset.start)));
+    for (const row of rows) {
+      row.hidden = page.dataset.state === "filtered"
+        || (fields.link.selectedIndex > 0 && row.dataset.link !== fields.link.value)
+        || (fields.type.selectedIndex > 0 && row.dataset.type !== fields.type.value)
+        || (fields.scene.selectedIndex === 1 && row.dataset.start !== "0")
+        || (fields.signal.selectedIndex > 0 && row.dataset.openProp !== "cay")
+        || (fields.role.selectedIndex > 0 && row.dataset.openProp === "den");
+      row.dataset.match = (!status || status === row.dataset.status)
+        && (fields.person.selectedIndex === 0 || row.dataset.openProp === "cay");
+      row.dataset.order = rows.indexOf(row);
+    }
+    const none = !rows.some(row => !row.hidden && row.dataset.match === "true");
+    $("lanes").hidden = none;
+    $("no-match").hidden = !none || page.dataset.state === "empty";
+    const quick = all("#quick-list button");
+    quick.forEach(row => row.hidden = ["empty", "filtered"].includes(page.dataset.state)
+      || ($("scope").value === "chapter" && row.dataset.start !== "0"));
+    $("quick-empty").hidden = quick.some(row => !row.hidden);
+  }
+
+  function pane(id, focus = false) {
+    for (const tab of all("#panes [role=tab]")) {
+      const panel = $(tab.getAttribute("aria-controls"));
+      const selected = panel.id === id;
+      tab.setAttribute("aria-selected", selected);
+      tab.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+      if (selected && focus) tab.focus();
+    }
+  }
+
+  function showMoment(index, limit = Math.max(expanded, index)) {
+    moment = index;
+    expanded = limit;
+    all("[data-moment-col]").forEach(cell => cell.dataset.collapsed = Number(cell.dataset.momentCol) > expanded);
+    all("[data-moment]").forEach(button => button.setAttribute("aria-pressed", Number(button.dataset.moment) === moment));
+    all("[data-until]").forEach(item => item.hidden = Number(item.dataset.until) > moment);
+    $("history-moment").textContent = document.querySelector('[data-moment="' + moment + '"] .' +
+      (page.dataset.state === "chapter" ? "chapter-name" : "scene-name")).textContent;
+    $("fold").hidden = expanded === 0;
+  }
+
+  function selectPerson(row, focus = false) {
+    person.setAttribute("aria-selected", "false");
+    person.tabIndex = -1;
+    person = row;
+    person.setAttribute("aria-selected", "true");
+    person.tabIndex = 0;
+    $("person-name").textContent = person.cells[0].textContent;
+    const history = active.startsWith("new") || Number(person.dataset.person) >= 5 ? "5" : person.dataset.person;
+    all("[data-history]").forEach(list => list.hidden = list.dataset.history !== history || !$("no-turns").hidden);
+    pane("history");
+    if (focus) row.focus();
+  }
+
+  function refreshProp() {
+    const item = lane(active);
+    const status = item.dataset.status;
+    $("board-title").textContent = page.dataset.state === "empty" ? "Chưa có mệnh đề" : item.querySelector("[data-question]").textContent;
+    $("board-status").textContent = $("end-status").textContent = status;
+    $("end-label").textContent = status === "Đã đóng" ? "Mở lại" : "Đóng tại mốc này";
+    all("[data-answer-list]").forEach(list => list.hidden = list !== answers());
+    $("answer-empty").hidden = Array.from(answers().children).some(row => !row.hidden);
+    const turn = turns.get(active) || (!active.startsWith("new") && initialTurn);
+    $("no-turns").hidden = Boolean(turn);
+    $("turn-summary").hidden = !turn;
+    $("history").querySelector('[data-dialog=turn]:not([data-mode])').hidden = !turn;
+    $("turn-line").textContent = turn ? [turn.sender, turn.receiver].filter(Boolean).join(" → ") + " · " + turn.type : "";
+  }
+
+  function openBoard(key, source, at = moment) {
+    active = key;
+    if (source?.closest("#entry")) boardOrigin = source;
+    refreshProp();
+    showMoment(at, Math.max(at, expanded));
+    selectPerson(person);
+    $("board-title").focus();
+  }
+
+  function flash(message, restore) {
+    undo = restore;
+    $("toast-text").textContent = message;
+    $("toast").hidden = false;
+  }
+
+  function setStatus(item, status) {
+    item.dataset.status = status;
+    item.querySelector("[data-prop-state]").textContent = status;
+    item.querySelector("[data-marker]").textContent = status === "Đã đóng" ? "■" : "▸";
+    refreshProp();
+    filter();
+  }
+
+  function setPicker(box, value) {
+    box.dataset.selection = value;
+    box.querySelector("[aria-expanded] span").textContent = value || "Chọn…";
+  }
+
+  function picker(box, open, focus = false) {
+    const trigger = box.querySelector("[aria-expanded]");
+    const popup = $(trigger.getAttribute("aria-controls"));
+    trigger.setAttribute("aria-expanded", open);
+    popup.hidden = !open;
+    if (focus) (open ? popup.querySelector("input") : trigger).focus();
+  }
+
+  function search(input) {
+    const parent = input.closest(".dd-menu, .fields");
+    const query = normalize(input.value);
+    const options = all("[data-option]", parent);
+    options.forEach(option => option.hidden = (option.hasAttribute("data-large") && page.dataset.state !== "large")
+      || !normalize(option.textContent).includes(query));
+    all("[data-group]", parent).forEach(group => group.hidden = Boolean(query));
+    parent.querySelector("[data-no-match]").hidden = options.some(option => !option.hidden);
+  }
+
+  function selection(dialog, key) {
+    return $(dialog).querySelector('[data-picker="' + key + '"]').dataset.selection;
+  }
+
+  function copyAnswerLabels(target, template) {
+    return all(".answer-row:not([hidden])", answers()).map(row => {
+      const label = clone(template, target);
+      label.textContent = row.firstElementChild.textContent;
+      return label;
+    });
+  }
+
+  function openDialog(id, source, mode = "edit") {
+    const previous = document.querySelector("dialog[open]");
+    if (previous) previous.close();
+    else opener = source;
+    const dialog = $(id);
+    if (id === "create") {
+      createForm.reset();
+      $("drafts").replaceChildren();
+      createForm.elements.start.value = moment;
+    }
+    if (id === "turn") {
+      dialog.dataset.mode = mode;
+      const turn = mode === "new" ? {} : turns.get(active) || initialTurn;
+      turnForm.reset();
+      for (const field of ["answer", "implied"]) {
+        const select = turnForm.elements[field];
+        all("[data-answer-option]", select).forEach(option => option.remove());
+        copyAnswerLabels(select, "option-template").forEach(option => option.dataset.answerOption = "");
+      }
+      for (const field of ["type", "reaction", "answer", "implied", "note"]) {
+        const control = turnForm.elements[field];
+        if (field === "note" || Array.from(control.options).some(option => option.value === turn[field])) {
+          control.value = turn[field] || "";
+        }
+      }
+      turnForm.elements.moment.value = moment;
+    }
+    if (id === "choose-answer") {
+      $("answer-choices").replaceChildren();
+      $("no-answers").hidden = copyAnswerLabels($("answer-choices"), "answer-choice-template").length > 0;
+    }
+    all(".error span", dialog).forEach(error => error.hidden = true);
+    all("details", dialog).forEach(detail => detail.open = false);
+    all("[data-picker]", dialog).forEach(box => {
+      const turn = turns.get(active) || initialTurn;
+      const key = box.dataset.picker;
+      setPicker(box, id === "turn" ? mode === "new" ? "" : turn[key] : box.dataset.default);
+      picker(box, false);
+    });
+    all("[data-search]", dialog).forEach(input => { input.value = ""; search(input); });
+    dialog.showModal();
+    if (id === "participant") picker(dialog.querySelector("[data-picker]"), true, true);
+  }
+
+  function closeDialog(restoreFocus = true) {
+    document.querySelector("dialog[open]")?.close();
+    if (restoreFocus && opener && !opener.closest("[hidden]")) opener.focus();
+  }
+
+  function previewAnswer(button) {
+    const name = button.closest(".answer-row")?.firstElementChild.textContent || button.textContent;
+    answerTarget = all(".answer-row:not([hidden])", answers()).find(row => row.firstElementChild.textContent === name);
+    const turn = turns.get(active) || initialTurn;
+    $("impact").dataset.impact = answerTarget.dataset.kind === "final" ? "final"
+      : answerTarget.dataset.kind === "used" || [turn.answer, turn.implied].includes(name) ? "used" : "free";
+    $("impact-name").textContent = name;
+    openDialog("impact", button);
+  }
+
+  function draftAnswer() {
+    const field = createForm.elements.draft;
+    const name = field.value.trim();
+    const taken = ["Chưa rõ", ...all("#drafts strong").map(answer => answer.textContent)].map(normalize);
+    $("draft-invalid").hidden = Boolean(name) && !taken.includes(normalize(name));
+    if ($("draft-invalid").hidden) {
+      const row = clone("draft-template", $("drafts"));
+      row.firstElementChild.textContent = name;
+      field.value = "";
+    }
+    field.focus();
+  }
+
+  createForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const fields = createForm.elements;
+    const name = fields.question.value.trim();
+    duplicate = all("#lanes button").find(row => normalize(row.firstElementChild.textContent) === normalize(name));
+    $("create-required").hidden = Boolean(name && $("drafts").children.length);
+    $("create-duplicate").hidden = !duplicate;
+    $("create-object").hidden = fields.sample.selectedIndex === 0 || Boolean(selection("create", "attached"));
+    if (all("#create .error span:not([hidden])").length) return;
+
+    const key = "new" + ++nextProp;
+    const row = clone("lane-template", $("lanes"));
+    const quick = clone("quick-template", $("quick-list"));
+    const start = Number(fields.start.value);
+    row.dataset.openProp = quick.dataset.openProp = key;
+    row.dataset.start = quick.dataset.start = Math.max(0, start);
+    row.dataset.status = "Đang hoạt động";
+    row.dataset.link = selection("create", "attached");
+    quick.textContent = row.firstElementChild.textContent = name;
+    row.querySelector("[data-prop-state]").textContent = row.dataset.status;
+    row.querySelector("[data-stripe]").textContent = fields.start.selectedOptions[0].textContent;
+    const list = clone("answer-list-template", $("answers"));
+    list.dataset.answerList = key;
+    for (const draft of all("#drafts .answer-row")) {
+      const answer = clone("answer-template", list);
+      const final = draft.querySelector("input").checked;
+      answer.dataset.kind = final ? "final" : "free";
+      answer.firstElementChild.textContent = draft.firstElementChild.textContent;
+      answer.querySelector("small").textContent = final ? "Cuối" : "Đáp án";
+      answer.querySelector("button").setAttribute("aria-label", "Xóa đáp án " + answer.firstElementChild.textContent);
+    }
+    const previous = active;
+    closeDialog(false);
+    if (page.dataset.state === "empty") changeState("normal");
+    filter();
+    openBoard(key, opener, Math.max(0, start));
+    flash("Đã tạo mệnh đề", () => {
+      row.remove();
+      quick.remove();
+      list.remove();
+      turns.delete(key);
+      openBoard(previous);
+      filter();
+    });
+  });
+
+  turnForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const fields = turnForm.elements;
+    const type = fields.type.value;
+    const sender = selection("turn", "sender");
+    const receiver = selection("turn", "receiver");
+    $("turn-required").hidden = type !== "Nói" || Boolean(sender && receiver);
+    if (!$("turn-required").hidden) return;
+    const key = active;
+    const oldTurn = turns.get(key);
+    const oldMoment = moment;
+    const orphan = page.dataset.state === "orphan";
+    if (orphan) changeState("normal");
+    turns.set(key, {type, sender, receiver, linked:selection("turn", "linked"), answer:fields.answer.value,
+      reaction:fields.reaction.value, implied:fields.implied.value, note:fields.note.value});
+    showMoment(Math.max(0, Number(fields.moment.value)));
+    closeDialog(false);
+    refreshProp();
+    selectPerson(person);
+    $("history").querySelector("[data-dialog=turn]").focus();
+    flash($("turn").dataset.mode === "new" ? "Đã thêm lượt" : "Đã sửa lượt", () => {
+      if (oldTurn) turns.set(key, oldTurn);
+      else turns.delete(key);
+      if (key === active) { if (orphan) changeState("orphan"); showMoment(oldMoment); refreshProp(); selectPerson(person); }
+    });
+  });
+
+  function changeState(state) {
+    page.dataset.state = state;
+    $("state").value = state;
+    if (state === "large" && !document.querySelector("[data-person='6']")) {
+      for (let i = 6; i < 300; i++) {
+        const row = clone("profile-row-template", $("people"));
+        row.dataset.person = i;
+        row.cells[0].textContent = "Hồ sơ " + (i + 1);
+        for (const list of all("[data-profiles]")) clone("profile-option-template", list).textContent = row.cells[0].textContent;
+      }
+    }
+    if (state !== "large" && person.hasAttribute("data-large")) selectPerson($("people").rows[1]);
+    $("people-count").textContent = state === "large" ? "300" : "5";
+    for (const option of all("[data-scene-select] option:not(:first-child)")) {
+      const heading = document.querySelector('[data-moment="' + option.value + '"] .' + (state === "chapter" ? "chapter-name" : "scene-name"));
+      option.textContent = heading.textContent;
+    }
+    if (state === "off") { view("editor", false); tools(false); }
+    $("orphan-actions").hidden = false;
+    showMoment(moment);
+    refreshProp();
+    filter();
+  }
+
+  function reset() {
+    for (const form of [$("page-controls"), $("state-controls"), $("scope-form"), $("ending-form")]) form.reset();
+    all("[data-added]").forEach(item => item.remove());
+    all("#answers .answer-row").forEach(row => row.hidden = false);
+    turns.clear();
+    active = "cay";
+    nextProp = 0;
+    boardOrigin = undo = null;
+    $("toast").hidden = true;
+    $("filter-details").open = false;
+    $("tab-menu").hidden = true;
+    entry.querySelector(".tabs > [data-value=list]").hidden = keyView !== "list";
+    $("matrix-wrap").scrollTo(0, 0);
+    $("editor-status").textContent = "Đã lưu trên máy";
+    for (const [item, status] of originals) setStatus(item, status);
+    changeTheme();
+    changeState("normal");
+    filter(true);
+    tools(false);
+    view(keyView === "list" ? "list" : "editor", false);
+    showMoment(1, 1);
+    selectPerson($("people").rows[1]);
+  }
+
+  const actions = {
+    reset,
+    view: button => view(button.dataset.value),
+    tools: () => tools(entry.dataset.tools !== "true"),
+    menu: () => { const open = $("tab-menu").hidden; menu(open); if (open) $("tab-menu").querySelector("button").focus(); },
+    back: () => boardOrigin ? boardOrigin.focus() : view("list"),
+    normal: button => { changeState("normal"); $(button.closest("#list-view") ? "list-title" : "board-title").focus(); },
+    clear: () => { if (page.dataset.state === "filtered") changeState("normal"); filter(true); $("filter-details").querySelector("summary").focus(); },
+    fold: () => { const at = Math.max(0, moment - 1); showMoment(at, at); pane("history"); document.querySelector('[data-moment="' + at + '"]').focus(); },
+    jump: () => { $("editor-status").textContent = "Mở " + $("history-moment").textContent; view("editor"); },
+    close: () => closeDialog(),
+    draft: draftAnswer,
+    "drop-draft": button => { button.closest(".answer-row").remove(); createForm.elements.draft.focus(); },
+    "open-duplicate": () => { closeDialog(false); openBoard(duplicate.dataset.openProp, opener); },
+    picker: button => { const box = button.closest("[data-picker]"); const open = button.getAttribute("aria-expanded") === "false"; all("[data-picker]", box.closest("dialog")).forEach(other => picker(other, false)); picker(box, open, true); },
+    participant: () => { const row = all(page.dataset.state === "large" ? "#people tr" : "#people tr:not([data-large])").find(item => item.cells[0].textContent === selection("participant", "participant")); closeDialog(!row); if (row) selectPerson(row, true); },
+    reference: () => { closeDialog(false); showMoment(1); pane("history"); $("history").querySelector("[data-dialog=turn]").focus(); },
+    "remove-answer": () => {
+      const row = answerTarget;
+      const near = row.nextElementSibling || row.previousElementSibling;
+      row.hidden = true;
+      closeDialog(false);
+      refreshProp();
+      $("board-title").focus();
+      pane("answers");
+      (near?.querySelector("button") || $("answers").querySelector("h4")).focus();
+      flash("Đã gỡ đáp án", () => { row.hidden = false; refreshProp(); row.querySelector("button").focus(); });
+    },
+    "toggle-end": () => {
+      const item = lane(active);
+      const old = item.dataset.status;
+      setStatus(item, old === "Đã đóng" ? "Đang hoạt động" : "Đã đóng");
+      flash(old === "Đã đóng" ? "Đã mở lại mệnh đề" : "Đã đóng mệnh đề", () => setStatus(item, old));
+    },
+    "hide-orphan": () => {
+      $("orphan-actions").hidden = true;
+      flash("Đã ẩn lượt mất cảnh", () => { $("orphan-actions").hidden = false; $("orphan-actions").querySelector("button").focus(); });
+    },
+    "show-state": () => {
+      if (page.dataset.state === "off") view("editor");
+      else if (page.dataset.state === "filtered") view("list");
+      else $("board-title").focus();
+    },
+    undo: () => { $("toast").hidden = true; $("board-title").focus(); undo?.(); undo = null; }
+  };
+
+  document.addEventListener("click", event => {
+    const row = event.target.closest("[data-person]");
+    if (row) return selectPerson(row, true);
+    const button = event.target.closest("button");
+    if (!button) {
+      if (!event.target.closest(".dd")) all("dialog[open] [data-picker]").forEach(box => picker(box, false));
+      return;
+    }
+    if (button.dataset.action) return actions[button.dataset.action](button);
+    if (button.dataset.openProp) {
+      return openBoard(button.dataset.openProp, button, button.dataset.openProp === active ? moment : Number(button.dataset.start));
+    }
+    if (button.getAttribute("role") === "tab") return pane(button.getAttribute("aria-controls"), true);
+    if (button.dataset.moment !== undefined) { showMoment(Number(button.dataset.moment)); return pane("history"); }
+    if (button.dataset.filterStatus !== undefined) {
+      all("[data-filter-status]").forEach(item => item.setAttribute("aria-pressed", item === button));
+      return filter();
+    }
+    if (button.hasAttribute("data-impact-answer")) return previewAnswer(button);
+    if (button.hasAttribute("data-pick")) {
+      const box = button.closest("[data-picker]");
+      setPicker(box, button.textContent);
+      return picker(box, false, true);
+    }
+    if (button.dataset.dialog) {
+      if (page.dataset.state === "empty" && button.dataset.dialog !== "create") return openDialog("create", button);
+      return openDialog(button.dataset.dialog, button, button.dataset.mode);
+    }
+  });
+
+  document.addEventListener("change", event => {
+    if (["theme", "contrast"].includes(event.target.id)) changeTheme();
+    if (event.target.id === "scope" || event.target.form === $("filters")) filter();
+    if (event.target.id === "state") changeState(event.target.value);
+  });
+  document.addEventListener("input", event => {
+    if (event.target.hasAttribute("data-search")) search(event.target);
+  });
+  all("dialog").forEach(dialog => dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    const open = dialog.querySelector("[data-picker] [aria-expanded=true]");
+    if (open) picker(open.closest("[data-picker]"), false, true);
+    else closeDialog();
+  }));
+  document.addEventListener("keydown", event => {
+    if (event.isComposing || event.keyCode === 229) return;
+    const {key, target} = event;
+    if (event.ctrlKey && event.shiftKey && key.toLowerCase() === "p" && target.closest("#board-example")
+      && ["normal", "large", "chapter", "orphan"].includes(page.dataset.state)) {
+      event.preventDefault();
+      return openDialog("command", target);
+    }
+    if (key === "Enter" && (target === createForm.elements.draft || target.closest("#command [data-search]"))) {
+      event.preventDefault();
+      if (target === createForm.elements.draft) draftAnswer();
+      else $("command").querySelector("[data-option]:not([hidden])")?.click();
+    }
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(key)) {
+      const row = target.closest("[data-person]");
+      const popup = target.closest(".dd-menu");
+      const tab = target.closest("#panes [role=tab]");
+      if (row || (popup && key.startsWith("Arrow")) || (tab && key.startsWith("Arrow"))) {
+        const items = row ? all(page.dataset.state === "large" ? "#people tr" : "#people tr:not([data-large])") : popup ? all("[data-option]:not([hidden])", popup) : all("#panes [role=tab]");
+        if (!items.length) return;
+        event.preventDefault();
+        const step = ["ArrowDown", "ArrowRight"].includes(key) ? 1 : key === "Enter" ? 0 : -1;
+        const item = items[Math.max(0, Math.min(items.length - 1, items.indexOf(row || target) + step))];
+        if (row) selectPerson(item, true);
+        else if (tab) pane(item.getAttribute("aria-controls"), true);
+        else item.focus();
+      }
+    }
+    if (key === "Escape" && !document.querySelector("dialog[open]")) {
+      if (target.closest("#board-example")) actions.back();
+      else if (!$("tab-menu").hidden) { menu(false); entry.querySelector("[data-action=menu]").focus(); }
+      else if (target.closest("#list-view")) view("editor");
+      else if (target.closest("#tools")) { tools(false); entry.querySelector("[data-action=tools]").focus(); }
+    }
+  });
+  const matrix = $("matrix-wrap");
+  matrix.addEventListener("pointerdown", event => {
+    if (event.button === 0 && event.target === matrix) {
+      matrixDrag = [event.clientX + matrix.scrollLeft, event.clientY + matrix.scrollTop];
+      matrix.setPointerCapture(event.pointerId);
+    }
+  });
+  matrix.addEventListener("pointermove", event => {
+    if (matrixDrag) matrix.scrollTo(matrixDrag[0] - event.clientX, matrixDrag[1] - event.clientY);
+  });
+  matrix.addEventListener("lostpointercapture", () => matrixDrag = null);
+  reset();
+  if (keyView === "board") $("board-title").focus();
 </script>
+</body>
 </html>
