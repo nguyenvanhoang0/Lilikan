@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N5 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -63,14 +63,19 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+  - Đăng ký §D không áp dụng: dùng lại chọn hàng N7, chú thích A8, Picker P-B39, form A8/A3, A11 và F24.
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
+  - Các hàng cập nhật ở mục 9 của mẫu để P-T21 ghép vào canvas.
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 4 không áp dụng: tái dùng toàn bộ thành phần, không có hàng đăng ký mới.
+  - Ô 5 không áp dụng: không thêm phím.
+  - Ô 3: đo lát cắt ở hai bề rộng. Số toàn bảng A8 là dự trù theo F4 và cần đo lại sau khi ghép.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -79,4 +84,11 @@ Tìm mệnh đề (P-T07). Mã giao diện và nối lệnh (phiếu làn B sau)
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra `tra-cuu-thiet-ke.md` §A, B2, C1–2, D trên main và PR #303. Tra bản chữ A8 §1–8, A12 24–25/36–74, A3 556–583, A11 78–99, L3 45–94, A1.1 7–41, A1.2 #47/#49–50/#65–66 và hàng ghép 13, F1 38–58/68–85, F2–F4 §2–3, F5 52–65 và 09 M6 987–1014. A0 207–220 để xác nhận nhãn trên ray, nguồn A8/F5 chỉ ghi vị trí và hành vi.
+- **Tra tiếp** A10 khuôn §1, đầu trang và CSS dùng chung. A8 HTML 1347–1375, 1611–1854, 2076–2087, 2114–2121, 2173–2192 để kiểm neo, số chữ và lựa chọn. Hai hàng Mệnh đề trong F2/F3 HTML 999/1020, hàng A8 trong F4 HTML 991. P-B39 5–12/24–52, đoạn Dropdown về lọc và Picker về nhóm; DDL M6 3–94, danh mục lỗi và chữ lỗi tương ứng.
+- **Mẫu** [Mệnh đề](../thiet-ke/mau/P-T15/menh-de.html), mục 9 có các hàng F1, F2, F4, F5. Nguồn bản sao canvas `1797408574-7b73`.
+- **Số đo** A8 30 nút và 2.359 chữ → ngân sách ≤ 30 và dự trù 1.981 khi ráp. Đã đo lát cắt ở 1440 × 900 và 1100 px: chọn người 3 → 4 đích, 205 → 227 ký tự, ≥ 36 px. Picker mở 9 đích, 208 ký tự, ≥ 32 px. Mở bảng qua ray 3 thao tác.
+- **Thành phần mới / Phím mới** Không có.
+- **Cần chốt** Hợp đồng đọc lịch sử và nhóm/người theo cảnh, lưu lọc theo Truyện, ghi lượt/đáp án, liên kết, tham chiếu và hoàn tác. Xem mục 5.
+- **Tiêu hao** % hạn mức 5 giờ không có số liệu trước → sau; 1 phiên; không có số đo đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Có cho gỡ đáp án cuối hoặc đáp án đang được tham chiếu khi có cách xử lý tác động, hay chỉ gỡ đáp án thường chưa được dùng?
