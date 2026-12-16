@@ -33,6 +33,8 @@ mod activity;
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 
+mod package_jobs;
+
 #[cfg(windows)]
 mod reopen;
 

@@ -76,14 +76,14 @@ Không migration. Không SQL ở adapter.
 - [ ] Lệnh sao lưu và phục hồi, xuất
 - [ ] Lệnh nhập có xem trước, dựng lại và chỉ chỗ mới
 - [ ] Hộp chọn, ánh xạ lỗi, đăng ký IPC, kiểu TS sinh
-- [ ] Ghi Bàn giao
+- [x] Ghi Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh có ca qua Tauri với hàm lõi giả: thành công, lỗi đúng mã, hủy
-- [ ] `vault_job_cancel`: việc đang chạy → `cancelled = true` và `Cancelled` ở biên lô; việc đã xong → `false` và `Done` giữ nguyên; `job_id` lạ → `notfound.object`. Lỗi sau `job_id` đọc đúng mã và `fields` qua `vault_job_status.error`
-- [ ] Ca thật của `vault_backup_restore` qua P-A17: đăng ký thành công mới khởi động đúng một việc dựng chỉ mục C13, quan sát `updating`; đăng ký lỗi thì không khởi động
-- [ ] Lặp ca 3–4 của A17 với gói thật, `vaults.json` thật và trạng thái adapter mở lại từ đĩa. Ngắt trước công bố → chưa có mục kho; thử lại công bố đúng một mục. Ngắt sau công bố trước trả kết quả → cùng `job_id` trả đúng ID đã lưu, không thêm bản làm việc. Kiểm ca kề đổi gói hoặc đích và chạy lại các ca P-B11 (kể cả sổ cũ).
+- [x] `vault_job_cancel`: việc đang chạy → `cancelled = true` và `Cancelled` ở biên lô; việc đã xong → `false` và `Done` giữ nguyên; `job_id` lạ → `notfound.object`. Lỗi sau `job_id` đọc đúng mã và `fields` qua `vault_job_status.error`
+- [x] Ca thật của `vault_backup_restore` qua P-A17: đăng ký thành công mới khởi động đúng một việc dựng chỉ mục C13, quan sát `updating`; đăng ký lỗi thì không khởi động
+- [x] Lặp ca 3–4 của A17 với gói thật, `vaults.json` thật và trạng thái adapter mở lại từ đĩa. Ngắt trước công bố → chưa có mục kho; thử lại công bố đúng một mục. Ngắt sau công bố trước trả kết quả → cùng `job_id` trả đúng ID đã lưu, không thêm bản làm việc. Kiểm ca kề đổi gói hoặc đích và chạy lại các ca P-B11 (kể cả sổ cũ).
 - [ ] Mọi lệnh đã đăng ký ở `main.rs`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
@@ -93,14 +93,13 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust + 1/1 mục TypeScript. Đọc thêm Quyết định TL ở PR #278, bảng đối chiếu B4, mục Quyết định của TL và khung Bàn giao trong `phieu-viec.md`, Bảng ca và Bàn giao P-A17, quyết định P-A16 về đích đồng bộ và dấu Wiki. Tra danh mục mã, tham số và lỗi để chốt kế hoạch. Xem chữ ký `RestoreRegistry`, `RestoreCodec`, `JobStatus` và đoạn chọn phạm vi trong `n1_vault/package/snapshot.rs` vì Điểm nối chưa đủ để xác định cách kiểm Wiki và chuyển lỗi việc nền.
-- **Đã xong** Nhận phiếu ở `8f60a7f`. Kế hoạch và ca dự kiến nằm ở bình luận PR nháp.
-- **Kiểm** Cổng `bat-dau P-B24` đạt trên `main` tại `fe8f72c`. Chưa dựng môi trường, chưa chạy ca đỏ hoặc bộ kiểm đầy đủ.
-- **Còn mở** Chờ TL chốt hợp đồng và phạm vi trước khi viết ca đỏ. P-B28 vẫn chờ P-B24.
-- **Tiêu hao** 1 phiên sau khi mở phiếu. Chưa có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, hai mục quy ước mã. Đối chiếu quyết định #278, #279, #281 và bảng B4. Đọc thêm tiêu chí duyệt §1–7, ca A17, mục tiêu M15 và mã `opening.rs`, `jobs.rs`, `n5_search/rebuild.rs` để xác định biên nối lại, công bố và hủy.
+- **Đã xong** Tám lệnh IPC đã đăng ký và sinh kiểu TS. Việc nền chuyển lỗi nguyên trường theo TL. Sổ kho chốt kết quả phục hồi cùng mục kho; C13 chạy sau đăng ký. Nối lại dùng cùng bản làm việc khi mở lại. Môi trường Linux dùng thư viện Tauri giải nén riêng vì không có `sudo`.
+- **Kiểm** Ca IPC đỏ trên mã cũ tại trình đăng ký; ca kết hợp có gói thật và ngắt thật trước/sau công bố, từ chối đăng ký, lỗi đầu C13 và giữ C13 ở lúc chiếu. Đã chạy hồi quy P-B11. SQLite 2.313 ca, hợp đồng 223 ca. Xem bộ kiểm cuối trên PR.
+- **Còn mở** `vault_backup_now` và `vault_backup_list` chờ P-M15. Đường gói mới kiểm với dữ liệu nền. Ca Wiki và Windows còn mở; giữ PR nháp và trạng thái `dang_lam`.
+- **Tiêu hao** 2 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án**
 
-- Cần chốt cách `vault_job_status` trả nguyên `AppError` của việc đã cấp `job_id`, gồm `fields` và `detail`. Ví dụ J1 gặp OneDrive sau khi trả ID → bên gọi cần nhận `destination/synced_destination`. `JobStatus` hiện chỉ có `phase`, `item_count`, `receipt`.
-- Cần API của chủ dữ liệu để tính dấu Wiki trong giao dịch chụp và đọc kiểm Wiki trong `RestoreCodec::verify`, hoặc TL chốt phạm vi bổ sung API lõi. P-B24 giới hạn ở adapter và cấm SQL ở đây.
-- Cần chốt điểm gọi hủy việc nền cho giao diện. Theo #278, giữ bộ chọn nội bộ và ẩn nút Hủy cho tới khi có tên lệnh trong danh mục.
+- M2 cung cấp codec chụp và `RestoreCodec::verify` ở phiếu nào? Gói D03 có Wiki hiện vướng FK `asset_uses` khi lõi dùng sổ codec rỗng. Adapter chưa có điểm nối đọc kiểm Wiki trong phạm vi cho phép.
+- C13 tự chạy nền và lõi mới lưu pha. Cần API chuyển chi tiết lỗi C13 sau khi khởi động để đáp ứng trường `error`. Ca chỉ chỗ mới giữ đúng ID khi mở lại; `Vault` đang sống còn nhớ đích cũ, cần chốt cách cập nhật tình trạng trong cùng phiên.
