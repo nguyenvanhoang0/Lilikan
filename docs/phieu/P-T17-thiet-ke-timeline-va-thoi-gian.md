@@ -57,7 +57,7 @@ A16 Bộ lịch (F4: 83 điều khiển/màn, 48 đích nhỏ) về mức Dày t
 
 ## Phạm vi sửa
 
-Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+`docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới). Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
 
 ## Hợp đồng
 
@@ -70,7 +70,7 @@ Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **C�
 
 ## Tiến độ
 
-- [ ] Đọc quy chuẩn và bảng nguồn; liệt kê thành phần tái dùng
+- [ ] Đọc quy chuẩn; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
 - [ ] Vẽ màn và trạng thái
 - [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
 - [ ] Cập nhật F1, F2, F4, F5; Bàn giao
@@ -80,6 +80,7 @@ Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **C�
 - [ ] Mọi việc ở «Việc cần vẽ» có màn trên canvas hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
 - [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8), Bảng tương tác không để trống cột nào.
 - [ ] Chỉ số đích đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
+- [ ] Mọi thiết kế ngoài phần dùng chung mà dùng lại được hoặc có thể trùng phiếu khác đã có hàng ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §D trước khi vẽ, và đã chuyển «đã chốt» khi xong.
 - [ ] Phím mới không trùng bảng phím đã có (L3 §10, He-thiet-ke, A1.2 #11, #17, #83).
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
