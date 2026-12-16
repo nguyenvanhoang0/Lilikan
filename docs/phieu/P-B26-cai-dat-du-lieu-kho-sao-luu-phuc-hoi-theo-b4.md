@@ -18,7 +18,7 @@
 | 3 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–72 | 335 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
-| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 495 |
+| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 544 |
 | 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
 | 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–218 | 593 |
 
@@ -58,7 +58,7 @@ Không migration, không bảng mới. Bản mẫu chỉ ở `app/`.
 
 - Trong miền: đường dẫn kho và nơi lưu tiếng Việt có dấu và dài (cắt giữa, đủ chữ ở gợi ý khi rê); 0 đến 5 thế hệ; Truyện chưa có gói; gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06); thư mục OneDrive, Dropbox bị từ chối làm nơi lưu (MHT-09).
 - Ngoài miền: kho và nơi lưu trên ổ mạng; phần trăm tiến độ (lệnh chưa trả tổng số mục); chuyển kho sang chỗ khác (chưa có lệnh).
-- **Cần chốt trước `san_sang`** (TL chốt cùng P-B24; dòng Cần chốt của B4): (a) giờ từng thế hệ (`BackupGeneration` chưa trả `published_utc_ms`); (b) nơi lưu gói: chưa có mã thiết lập hay lệnh đọc; (c) số Truyện trong thế hệ; (d) đường dẫn kho mới trong biên nhận phục hồi; (e) cách gọi Hủy việc nền và chu kỳ hỏi `vault_job_status`; (f) lệnh `pick_*` chọn thư mục, mở thư mục; (g) «Mở thư mục kho» và «Chuyển kho…» B4 vẽ nhưng chưa có lệnh: ẩn cho tới khi có; (h) lệnh ghi cho `journal.in_backup` (`cfg_local_set` hay phạm vi khác); (i) quy ước khóa `vi.json` cho lý do phụ (`loi.<mã>.<lý do>`).
+- **Cần chốt trước `san_sang`** (TL chốt cùng P-B24; dòng Cần chốt của B4): (a) giờ từng thế hệ (`BackupGeneration` chưa trả `published_utc_ms`); (b) nơi lưu gói: chưa có mã thiết lập hay lệnh đọc; (c) số Truyện trong thế hệ; (d) đường dẫn kho mới trong biên nhận phục hồi; (e) **TL chốt 16/12:** Hủy gọi `vault_job_cancel` (Req `{ job_id, op_id }`, Res `{ cancelled }`); `cancelled = false` thì hiện tiến độ đang có, không báo lỗi; ô Hủy chỉ hiện cho việc có biên hủy (sao lưu, nhập, xuất, dựng chỉ mục); chu kỳ hỏi `vault_job_status` còn chờ chốt; (f) **TL chốt 16/12:** không thêm lệnh `pick_*`; lệnh nhận đường dẫn tùy chọn và adapter tự mở hộp chọn khi thiếu (theo P-B24); «mở thư mục» còn chờ; (g) «Mở thư mục kho» và «Chuyển kho…» B4 vẽ nhưng chưa có lệnh: ẩn cho tới khi có; (h) lệnh ghi cho `journal.in_backup` (`cfg_local_set` hay phạm vi khác); (i) quy ước khóa `vi.json` cho lý do phụ (`loi.<mã>.<lý do>`).
 
 ## Tiến độ
 

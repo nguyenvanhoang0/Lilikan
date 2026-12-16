@@ -1,16 +1,16 @@
 # P-B24 · Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp
 
 - **Làn** B · **Bước** Đợt 2 (2c) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-A19](P-A19-xuat-chuong-markdown.md), [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) (dựng chỉ mục sau phục hồi); **Mở khóa** P-B28
+- **Cần có trước** [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) (chỉ cho phần `vault_backup_now`/`vault_backup_list`: hàm dấu Wiki Dùng chung), [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md), [P-A17](P-A17-dung-lai-sqlite-trong-va-thu-muc-kho.md), [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A26](P-A26-nhap-goi-thu-lai-huy-don-va-moc.md), [P-A19](P-A19-xuat-chuong-markdown.md), [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) (dựng chỉ mục sau phục hồi); **Mở khóa** P-B28
 
 ## Mục lục đọc
 
-**4 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B22-man-chua-mo-kho-theo-a19.md` | Đã chốt (11/12 chiều, sửa 12/12 theo duyệt vòng 1 của #154, TL) | 33–41 | 392 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–73 | 1.504 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | toàn tệp | 1–74 | 1.631 |
 | 3 | `src-tauri/src/vault.rs` | toàn tệp | 1–539 | 2.214 |
 | 4 | `docs/quy-trinh/quy-uoc-ma.md` | toàn tệp | 1–99 | 1.494 |
 
@@ -22,9 +22,9 @@ Nối hàm lõi vào lệnh Tauri: `vault_backup_now`, `vault_backup_list`, `vau
 
 ## Nội dung cần làm
 
-1. Mỗi lệnh đúng tên, một `Req` một `Res`, `Result<Res, AppError>`, mutation có `op_id`, theo `lenh_nen_v0.toml` (không đổi tên, không thêm lệnh).
+1. Mỗi lệnh đúng tên, một `Req` một `Res`, `Result<Res, AppError>`, mutation có `op_id`, theo `lenh_nen_v0.toml` (không đổi tên). Chín lệnh B24 cộng `vault_job_cancel` (TL thêm 16/12, mục 3).
 2. Hộp chọn tệp hoặc thư mục: lệnh `pick_*` đã có hoặc cần thêm theo `quy-uoc-ma.md`; **Cần chốt** nếu `lenh_nen_v0.toml` chưa có tên (dừng ở bước kế hoạch, TL thêm).
-3. Việc nền: lệnh mutation trả `job_id` ngay; tiến độ qua `vault_job_status`; hủy qua cơ chế hủy việc nền đã có (không thêm lệnh mới).
+3. Việc nền: lệnh mutation trả `job_id` ngay; tiến độ qua `vault_job_status`; hủy qua lệnh `vault_job_cancel` (Req `{ job_id, op_id }`, Res `{ cancelled: bool }`): adapter đặt cờ `AtomicBool` của lượt chạy theo `job_id`; việc dựng chỉ mục C13 gọi `cancel_search_rebuild`. Lỗi sau khi đã trả `job_id` đi qua `vault_job_status.error` (xem **Quyết định TL 16/12**).
 4. Ánh xạ lỗi từ lõi sang `AppError` đúng mã ở `loi.toml` (`io.disk_full`, `io.unreadable`, `io.legacy_encoding`, `vault.id_mismatch`, `vault.format_newer`, `vault.locked`, `op.cancelled`, …).
 5. Đăng ký lệnh ở `main.rs`; nối cầu `app/src/lib/bridge/` nếu lệnh dùng giao diện (kiểu TS sinh bằng `python3 tools/gen_ts.py`, commit kèm).
 6. Nối đúng trạng thái adapter theo quy tắc "trạng thái ở adapter" của `phieu-viec.md`: mọi đường ghi và xóa trạng thái nhớ (ví dụ đích lượt mở gần nhất) được liệt kê trong kế hoạch.
@@ -49,9 +49,16 @@ Mọi hàm ở `crates/lilikan-core/src/foundation/n1_vault/` (đã đối chi�
 - **Lập lại chỉ mục (P-C13):** sau khi `publish` đăng ký thành công, `n5_search::start_search_after_restore(&SearchIndex, NonZeroU32, UtcMs) -> Option<Uuid>` (None nếu đã có Index hợp lệ). Theo dõi bằng `Vault::job_status`, hủy bằng `cancel_search_rebuild(&SearchIndex, Uuid)`; màn tìm đọc `search_status.updating`. Đăng ký lỗi thì không gọi.
 - **Nhập gói (P-A18, P-A25, P-A26, P-A28):** `import::vault_import_preview(&Vault, &Path, &CodecRegistry) -> ImportPreview` (nhận gói thư mục; ZIP đi qua cùng bộ kiểm ở `import/archive.rs`, nên hộp chọn `.zip` được mở). Rồi `stage_import_package(&Vault, &Path, job_id, &RestoreCodecRegistry) -> StagedImport` và `vault_import(&Vault, StagedImport, &RestoreCodecRegistry, &ImportRequest { decisions: BTreeMap<Uuid, ImportDecision>, allow_partial }) -> ImportResult { scope, unsupported_codecs, status }`; `vault_import_with_cancel(..., &AtomicBool)` nhận cờ hủy. Gửi lại cùng `job_id` tiếp tục từ biên nhận đã commit (P-A26). **Cảnh báo về `ImportMatch.can_reuse` (15/12, TL):** với đối tượng không phải revision, `can_reuse = false` kèm `conflict = None` nghĩa là «chưa so» (P-A25 so ở vùng tạm), không phải «không dùng lại được»; chỉ revision có `conflict.state` (`detail.kind = "identity"`) mới là «khác». Adapter chuyển nguyên hai trường, không suy ra cờ hay chữ «không dùng lại». Ví dụ: xem trước gói của chính kho, Chương `c1` không đổi → `Res` mang `can_reuse: false`, `conflict: null`. P-B24 đọc `JobStatus.receipt.unresolved_items`.
 - **Xuất Markdown (P-A19):** `Vault::enqueue_markdown_export(MarkdownExportRequest { job_id, story_id, context_id, scope: ExportScope, include_archived, directory }) -> Uuid`, rồi `run_markdown_export(job_id, &AtomicBool) -> JobStatus`. `ExportScope` là `Chapter`, `Volume` hoặc `Story`. Chương cũ thiếu Doc chính trả `notfound.object` trước khi ghi: TL chốt giữ nguyên cách báo này (16/12), adapter chuyển mã.
-- **Việc nền:** `Vault::job_status(job_id) -> JobStatus { phase: JobPhase, item_count, receipt }` cho `vault_job_status`; `JobPhase` gồm `Queued`, `Running`, `Done`, `Failed`, `Cancelled`. Cờ hủy là `AtomicBool` mà lõi đọc ở biên lô (`op.cancelled`): adapter giữ một cờ theo `job_id` trong `state.rs`. Lệnh gọi hủy chưa có tên trong `lenh_nen_v0.toml` (B4 dòng «Nút Hủy»); ghi **Cần chốt** ở kế hoạch, giao diện ẩn nút Hủy tới khi TL thêm tên.
+- **Việc nền:** `Vault::job_status(job_id) -> JobStatus { phase: JobPhase, item_count, receipt }` cho `vault_job_status`; `JobPhase` gồm `Queued`, `Running`, `Done`, `Failed`, `Cancelled`. Cờ hủy là `AtomicBool` mà lõi đọc ở biên lô (`op.cancelled`): adapter giữ một cờ theo `job_id` trong `state.rs`. Lệnh hủy là `vault_job_cancel` (đã có trong `lenh_nen_v0.toml` và `commands.ts`, TL 16/12): giao diện gọi lệnh này, không ẩn nút Hủy.
 - **Hộp chọn (mục 2):** `lenh_nen_v0.toml` không có lệnh `pick_*`. Adapter đã có `AppState::pick_folder` (`FolderPicker`, plugin `tauri_plugin_dialog` ở `main.rs`) mà `vault_open` gọi khi `Req` không mang đường dẫn. **Mặc định TL (16/12):** không thêm lệnh; mở rộng chỗ chọn nội bộ này (thêm chọn tệp có bộ lọc `.zip`) và gọi trong lệnh khi `Req` không mang đường dẫn, theo mẫu `vault_open`. Cần tên lệnh riêng cho giao diện thì ghi **Cần chốt**.
 - **Wiki (P-M13, P-M14):** `m02_wiki::WikiProfileRecord::from_package_record(&Value)` và `load_wiki_profile(&Transaction, &WikiProfileRecord)` do đường dựng P-A17 gọi sẵn qua `RestoreCodec`; adapter chỉ cấp `RestoreCodecRegistry` đủ codec.
+
+### Quyết định TL (16/12, trả lời ba Cần chốt ở kế hoạch #279)
+
+1. **Lỗi sau `job_id`.** Lệnh chỉ trả `Err` trực tiếp khi lỗi xảy ra trước khi có `job_id` (đường dẫn sai, `input.invalid`, `vault.locked` lúc nhận việc). Từ khi đã trả `job_id`, mọi lỗi và việc hủy đến qua `vault_job_status`, thêm trường `error: Option<AppError>` giữ nguyên `code`, `retry`, `detail`, `fields` mà lõi trả (kể cả `io.unreadable` kèm `field=destination`, `reason_key=synced_destination`; `io.disk_full`; `op.cancelled`). Adapter giữ kết cục trong bộ nhớ theo `job_id` (không ghi đĩa) tới khi việc được gửi lại cùng `op_id` hoặc ứng dụng đóng; sau khi mở lại chỉ còn `phase` và giao diện hiện «đã dừng», thử lại cùng `op_id`. Không có kênh sự kiện mới. Mô tả `vault_job_status` trong `lenh_nen_v0.toml` đã nêu điều này; kiểu `Res` do phiếu này khai.
+2. **Dấu Wiki Dùng chung.** Lõi chưa có hàm; bên sở hữu dữ liệu là M2, nên hàm thuộc phiếu riêng [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md). Adapter dựng `DependencyStamp` là closure gọi hàm đó với phạm vi của `BackupRequest`. Trong lúc P-M15 chưa gộp: làm các phần khác, chưa nối hai lệnh sao lưu, và **không** truyền `None` tạm (sẽ bỏ sót thay đổi Wiki Dùng chung mà không báo).
+3. **Hủy.** Thêm `vault_job_cancel` như mục 3. `cancelled = false` khi việc đã xong, đã dừng hoặc thuộc loại không có biên hủy (phục hồi, dựng thư mục kho); gọi lặp vẫn thành công. Hủy sau khi lõi đã công bố một kết quả thì kết cục là `Done`, không phải `Cancelled`.
+4. Ca thêm vào Nghiệm thu: `vault_job_cancel` trên việc đang chạy, đã xong và `job_id` lạ (`notfound.object`); lỗi sau `job_id` đọc đúng qua `vault_job_status.error`.
 
 ## Dữ liệu
 
@@ -73,6 +80,7 @@ Không migration. Không SQL ở adapter.
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh có ca qua Tauri với hàm lõi giả: thành công, lỗi đúng mã, hủy
+- [ ] `vault_job_cancel`: việc đang chạy → `cancelled = true` và `Cancelled` ở biên lô; việc đã xong → `false` và `Done` giữ nguyên; `job_id` lạ → `notfound.object`. Lỗi sau `job_id` đọc đúng mã và `fields` qua `vault_job_status.error`
 - [ ] Ca thật của `vault_backup_restore` qua P-A17: đăng ký thành công mới khởi động đúng một việc dựng chỉ mục C13, quan sát `updating`; đăng ký lỗi thì không khởi động
 - [ ] Lặp ca 3–4 của A17 với gói thật, `vaults.json` thật và trạng thái adapter mở lại từ đĩa. Ngắt trước công bố → chưa có mục kho; thử lại công bố đúng một mục. Ngắt sau công bố trước trả kết quả → cùng `job_id` trả đúng ID đã lưu, không thêm bản làm việc. Kiểm ca kề đổi gói hoặc đích và chạy lại các ca P-B11 (kể cả sổ cũ).
 - [ ] Mọi lệnh đã đăng ký ở `main.rs`
