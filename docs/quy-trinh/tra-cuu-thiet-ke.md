@@ -231,4 +231,4 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| (chưa có) | | | | | |
+| Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đang vẽ | `docs/thiet-ke/mau/P-T12/cai-dat.html` · Trợ giúp ngoại tuyến và giấy phép | Cài đặt › Trợ giúp | Dùng dòng thiết lập và khối thu gọn A1.1, nội dung đi kèm bản cài. |
