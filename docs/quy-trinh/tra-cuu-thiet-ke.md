@@ -230,4 +230,6 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| (chưa có) | | | | | |
+| Kết quả tìm cài đặt đổi tại chỗ | P-T12 | đang vẽ | P-T12 · Tìm cài đặt | Cài đặt, mọi nhóm | Hiện nhóm và giữ điều khiển của hàng gốc; tìm cả phím tắt. |
+| Bảng sửa danh mục mặc định | P-T12 | đang vẽ | P-T12 · Thẻ Wiki và loại cảnh | Thẻ Wiki, loại cảnh của Truyện mới | Dùng chung hàng đổi tên, màu, ẩn và đặt lại; tách quyền sửa thẻ gốc và thẻ tự đặt. |
+| Bảng thử bộ định dạng vai trò | P-T12 | đang vẽ | P-T12 · Bộ định dạng vai trò | Mặc định Truyện mới, bộ định dạng áp ở Truyện | Tách cấu hình, đoạn thử và tỉ lệ; dùng in-place cho phân loại chưa chắc. |
