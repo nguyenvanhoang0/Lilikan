@@ -1,0 +1,77 @@
+# P-T15 · Thiết kế trên canvas: Mệnh đề: ghép bảng A8 vào A0
+
+- **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
+- **Ảnh hưởng đến** Bảng canvas gốc của nhóm N5 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
+
+## Mục lục đọc
+
+**3 mục · khoảng 3.200 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T15`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 165–173 | 165–173 | 50 |
+| 3 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | toàn tệp | 1–148 | 1.437 |
+
+## Mục tiêu
+
+Ghép bảng mệnh đề đầy đủ (A8) vào tab Mệnh đề của cột công cụ A0, kèm tạo, sửa lượt, xóa đáp án.
+
+## Việc cần vẽ
+
+Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+
+1. **Tab Mệnh đề** (Một phần, A0 · A8; N7 đã đổi sang chọn theo hàng).
+2. **Bảng mệnh đề đầy đủ** (A8), A1.2 hàng 13.
+3. **Mệnh đề tạo, sửa lượt, xóa đáp án** (F3).
+
+Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
+
+## Điểm tương tác phải chốt
+
+- Chọn theo hàng như N7: bấm cả hàng chọn người, cột bên hiện lịch sử; ghi phím ↑↓ và Enter.
+- Người nói, Người nhận, Gắn với là dropdown có ô lọc và nhóm (P-B39), không mở cửa sổ giữa màn.
+
+## Chỉ số đích
+
+Bảng A8 (F4: 30 điều khiển/màn, 2.359 ký tự) về ≤ 2.000 ký tự: mô tả niềm tin thu vào chú thích. Các ngưỡng chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §3.
+
+## Phạm vi sửa
+
+Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+
+## Hợp đồng
+
+Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **Cần chốt** trong bảng đối chiếu (§7 quy chuẩn), không tự đặt mã, tên lệnh hay số.
+
+## Miền hỗ trợ
+
+- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, năm chủ đề và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
+- **Ngoài miền:** cảm ứng, trình đọc màn hình ngoài thuộc tính ARIA ghi trong đặc tả, hệ điều hành khác, ngôn ngữ giao diện ngoài tiếng Việt.
+
+## Tiến độ
+
+- [ ] Đọc quy chuẩn và bảng nguồn; liệt kê thành phần tái dùng
+- [ ] Vẽ màn và trạng thái
+- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi việc ở «Việc cần vẽ» có màn trên canvas hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
+- [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8), Bảng tương tác không để trống cột nào.
+- [ ] Chỉ số đích đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
+- [ ] Phím mới không trùng bảng phím đã có (L3 §10, He-thiet-ke, A1.2 #11, #17, #83).
+- [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
+
+## Không làm
+
+Tìm mệnh đề (P-T07). Mã giao diện và nối lệnh (phiếu làn B sau).
+
+## Bàn giao
+
+- **Đã đọc** (điền khi làm)

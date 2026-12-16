@@ -132,6 +132,7 @@ Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 
 - **Phiếu UI/UX chỉ làm phần hình.** Dựng màn, trạng thái và tương tác bằng dữ liệu mẫu (`sample-commands.ts`), kèm ảnh chụp. Nối vào lệnh thật, xử lý lỗi thật và bộ thử hành vi là **phiếu nối dây** riêng, không dấu UI/UX, chạy sau. Ví dụ: B26 vẽ màn sao lưu với ba trạng thái mẫu; B28 nối màn đó vào `prj_backup_*` và thêm ca Playwright.
 - **Duyệt chia hai phần.** Tài khoản khác duyệt mã, bộ thử, CI theo [duyet-pr.md](duyet-pr.md). Tài khoản Claude chỉ chạy prompt **Duyệt phần hình**: đối chiếu ảnh chụp với canvas, trả danh sách chỗ lệch (tối đa khoảng 200 chữ). PR đạt khi cả hai phần đạt.
+- **Phiếu thiết kế trên canvas** (làn TL, Claude 1 nhận; P-T08 đến P-T21 theo nhóm F5) theo [thiet-ke-man.md](thiet-ke-man.md): đọc chung, tái dùng, chỉ số đích, Bảng tương tác và mục Đặc tả màn đủ để AI khác dựng không cần mở canvas.
 - Chữ giao diện mà phiếu không UI/UX cần dùng: TL chép từ canvas vào `vi.json` trong PR chốt phiếu, để phiếu đó không chạm chữ.
 
 ## Quyết định của TL

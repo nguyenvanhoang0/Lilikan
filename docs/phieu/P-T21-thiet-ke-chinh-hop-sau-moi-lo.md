@@ -1,0 +1,78 @@
+# P-T21 · Thiết kế trên canvas: Chỉnh hợp các bảng sau mỗi lô
+
+- **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
+- **Ảnh hưởng đến** Bảng canvas gốc của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2–4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
+
+## Mục lục đọc
+
+**4 mục · khoảng 3.900 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T21`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 2 | `docs/thiet-ke/van-ban/F1-So-do-dieu-huong.md` | toàn tệp | 1–83 | 753 |
+| 3 | `docs/thiet-ke/van-ban/F2-Luong-thao-tac.md` | toàn tệp | 1–31 | 314 |
+| 4 | `docs/thiet-ke/van-ban/F4-Mat-do-man-hinh.md` | toàn tệp | 1–54 | 1.089 |
+
+## Mục tiêu
+
+Sau mỗi lô, rà chéo các bảng vừa đổi để một việc một tên, một thành phần một hình, một phím một lệnh; đo lại F1, F2, F4, F5. Nhận được sau P-T08; làm một lượt khi mỗi lô (2, 3, 4) có đủ phiếu xong, ghi từng lượt vào Bàn giao; phiếu đóng sau lượt lô 4.
+
+## Việc cần vẽ
+
+Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+
+1. Rà tên việc, nhãn nút, câu chữ trùng nghĩa khác chữ giữa các bảng của lô.
+2. Rà thành phần: cùng việc mà hai bảng vẽ hai hình thì chọn một, sửa bảng kia.
+3. Rà phím: gom mọi bảng Phím mới vào Cài đặt › Phím tắt; không có hai lệnh một phím trong cùng nơi có hiệu lực.
+4. Đo lại F2 (số thao tác), F4 (mật độ) cho màn đã đổi; cập nhật F1 và trạng thái nhóm ở F5.
+
+Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
+
+## Điểm tương tác phải chốt
+
+- Không vẽ chức năng mới; chỉ sửa cho khớp. Lệch với quyết định đã chốt thì ghi hàng mới ở A1.2.
+
+## Chỉ số đích
+
+Sau mỗi lô: 0 lối vào cụt mới ở F2; không màn Ngợp mới ở F4. Các ngưỡng chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §3.
+
+## Phạm vi sửa
+
+Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+
+## Hợp đồng
+
+Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **Cần chốt** trong bảng đối chiếu (§7 quy chuẩn), không tự đặt mã, tên lệnh hay số.
+
+## Miền hỗ trợ
+
+- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, năm chủ đề và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
+- **Ngoài miền:** cảm ứng, trình đọc màn hình ngoài thuộc tính ARIA ghi trong đặc tả, hệ điều hành khác, ngôn ngữ giao diện ngoài tiếng Việt.
+
+## Tiến độ
+
+- [ ] Đọc quy chuẩn và bảng nguồn; liệt kê thành phần tái dùng
+- [ ] Vẽ màn và trạng thái
+- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi việc ở «Việc cần vẽ» có màn trên canvas hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
+- [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8), Bảng tương tác không để trống cột nào.
+- [ ] Chỉ số đích đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
+- [ ] Phím mới không trùng bảng phím đã có (L3 §10, He-thiet-ke, A1.2 #11, #17, #83).
+- [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
+
+## Không làm
+
+Thiết kế màn mới. Mã giao diện và nối lệnh (phiếu làn B sau).
+
+## Bàn giao
+
+- **Đã đọc** (điền khi làm)
