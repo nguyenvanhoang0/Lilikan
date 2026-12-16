@@ -72,7 +72,7 @@ Không migration. Không SQL ở adapter.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (danh sách lệnh, hộp chọn, trạng thái adapter, Cần chốt nếu có)
+- [x] Kế hoạch (danh sách lệnh, hộp chọn, trạng thái adapter, Cần chốt nếu có)
 - [ ] Lệnh sao lưu và phục hồi, xuất
 - [ ] Lệnh nhập có xem trước, dựng lại và chỉ chỗ mới
 - [ ] Hộp chọn, ánh xạ lỗi, đăng ký IPC, kiểu TS sinh
@@ -93,4 +93,14 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust + 1/1 mục TypeScript. Đọc thêm Quyết định TL ở PR #278, bảng đối chiếu B4, mục Quyết định của TL và khung Bàn giao trong `phieu-viec.md`, Bảng ca và Bàn giao P-A17, quyết định P-A16 về đích đồng bộ và dấu Wiki. Tra danh mục mã, tham số và lỗi để chốt kế hoạch. Xem chữ ký `RestoreRegistry`, `RestoreCodec`, `JobStatus` và đoạn chọn phạm vi trong `n1_vault/package/snapshot.rs` vì Điểm nối chưa đủ để xác định cách kiểm Wiki và chuyển lỗi việc nền.
+- **Đã xong** Nhận phiếu ở `8f60a7f`. Kế hoạch và ca dự kiến nằm ở bình luận PR nháp.
+- **Kiểm** Cổng `bat-dau P-B24` đạt trên `main` tại `fe8f72c`. Chưa dựng môi trường, chưa chạy ca đỏ hoặc bộ kiểm đầy đủ.
+- **Còn mở** Chờ TL chốt hợp đồng và phạm vi trước khi viết ca đỏ. P-B28 vẫn chờ P-B24.
+- **Tiêu hao** 1 phiên sau khi mở phiếu. Chưa có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án**
+
+- Cần chốt cách `vault_job_status` trả nguyên `AppError` của việc đã cấp `job_id`, gồm `fields` và `detail`. Ví dụ J1 gặp OneDrive sau khi trả ID → bên gọi cần nhận `destination/synced_destination`. `JobStatus` hiện chỉ có `phase`, `item_count`, `receipt`.
+- Cần API của chủ dữ liệu để tính dấu Wiki trong giao dịch chụp và đọc kiểm Wiki trong `RestoreCodec::verify`, hoặc TL chốt phạm vi bổ sung API lõi. P-B24 giới hạn ở adapter và cấm SQL ở đây.
+- Cần chốt điểm gọi hủy việc nền cho giao diện. Theo #278, giữ bộ chọn nội bộ và ẩn nút Hủy cho tới khi có tên lệnh trong danh mục.
