@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**1 mục · khoảng 1.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T21`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**1 mục · khoảng 1.500 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T21`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.351 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.492 |
 
 ## Mục tiêu
 
@@ -34,7 +34,8 @@ Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nú
 1. Rà tên việc, nhãn nút, câu chữ trùng nghĩa khác chữ giữa các bảng của lô.
 2. Rà thành phần: cùng việc mà hai bảng vẽ hai hình thì chọn một, sửa bảng kia.
 3. Rà phím: gom mọi bảng Phím mới vào Cài đặt › Phím tắt; không có hai lệnh một phím trong cùng nơi có hiệu lực.
-4. Đo lại F2 (số thao tác), F4 (mật độ) cho màn đã đổi; cập nhật F1 và trạng thái nhóm ở F5.
+4. Tổng hợp mẫu song song ở §D của tra cứu: so các mẫu cùng tên (hình, số thao tác, mật độ, tương tác), chọn hoặc ghép bản chuẩn, đổi trạng thái «đã chốt» và «tham khảo», sửa màn đang dùng mẫu khác; chủ dự án duyệt lựa chọn.
+5. Đo lại F2 (số thao tác), F4 (mật độ) cho màn đã đổi; cập nhật F1 và trạng thái nhóm ở F5.
 
 Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 
@@ -48,7 +49,7 @@ Sau mỗi lô: 0 lối vào cụt mới ở F2; không màn Ngợp mới ở F4.
 
 ## Phạm vi sửa
 
-`docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới). Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+`docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới); `docs/thiet-ke/mau/<mã phiếu>/` (HTML tĩnh, dữ liệu mẫu tạm) và `docs/thiet-ke/dac-ta/` (đặc tả + lát cắt cho mục phức tạp) khi dùng các dạng này ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.1). Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
 
 ## Hợp đồng
 
@@ -69,9 +70,9 @@ Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **C�
 ## Nghiệm thu
 
 - [ ] Mọi việc ở «Việc cần vẽ» có màn trên canvas hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
-- [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8), Bảng tương tác không để trống cột nào.
+- [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8.2), Bảng tương tác không để trống cột nào. Mục phức tạp được thay bằng tài liệu đặc tả + lát cắt; HTML tĩnh dùng dữ liệu mẫu ghi rõ là tạm.
 - [ ] Chỉ số đích đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
-- [ ] Mọi thiết kế ngoài phần dùng chung mà dùng lại được hoặc có thể trùng phiếu khác đã có hàng ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §D trước khi vẽ, và đã chuyển «đã chốt» khi xong.
+- [ ] Mọi thiết kế ngoài phần dùng chung mà dùng lại được hoặc có thể trùng phiếu khác đã có hàng ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §D trước khi vẽ (được vẽ thêm mẫu song song), và đã chuyển «đã vẽ» khi xong.
 - [ ] Phím mới không trùng bảng phím đã có (L3 §10, He-thiet-ke, A1.2 #11, #17, #83).
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 

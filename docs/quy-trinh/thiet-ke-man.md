@@ -16,9 +16,10 @@ Trước khi vẽ một điều khiển, tra [tra-cuu-thiet-ke.md](tra-cuu-thiet
 
 **Phải báo** mọi thiết kế nằm ngoài danh sách dùng chung (§A của tra cứu) mà dùng lại được ở chỗ khác, hoặc có thể đang được phiếu khác vẽ song song (ví dụ: thanh lọc, hộp nhiều bước kiểu mới, thẻ tiến độ, trục kéo được, ô chọn ngày theo lịch hư cấu). Cách báo:
 
-1. **Trước khi vẽ**: tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §D. Đã có phiếu khác đăng ký cùng thứ thì dùng lại hoặc ghi chỗ khác nhau vào hàng đó, không vẽ bản thứ hai. Chưa có thì thêm một hàng «đang vẽ» (tên, phiếu, bảng canvas, chỗ sẽ dùng) trong commit đầu của phiếu, trước khi vẽ.
-2. **Khi xong**: đổi hàng sang «đã chốt», ghi bảng và mục chứa bản chuẩn; ghi vào Bàn giao mục **Thành phần mới** và câu hỏi cho chủ dự án nếu thấy hai phiếu đang vẽ trùng.
-3. TL chuyển hàng đã chốt sang §A khi phiếu dựng thành phần đó gộp vào app.
+1. **Trước khi vẽ**: tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §D rồi thêm một hàng «đang vẽ» (tên, phiếu, bảng canvas, chỗ sẽ dùng) trong commit đầu của phiếu. **Được vẽ song song** (quyết định chủ dự án 16/12): phiếu khác đã đăng ký cùng thứ thì vẫn vẽ mẫu của mình, ghi hàng mới cùng tên kèm «mẫu 2», «mẫu 3» và điểm khác. Càng nhiều mẫu, người tổng hợp (Claude 1, [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md)) càng có nhiều lựa chọn.
+2. **Khi xong**: đổi hàng sang «đã vẽ», ghi bảng và mục chứa mẫu; ghi vào Bàn giao mục **Thành phần mới**.
+3. **Tổng hợp**: khi có từ hai mẫu, lượt chỉnh hợp (P-T21) so các mẫu, chọn hoặc ghép một bản chuẩn, đổi hàng đó sang «đã chốt» và các mẫu còn lại sang «tham khảo»; màn nào đang dùng mẫu khác thì sửa theo bản chuẩn. Chủ dự án duyệt lựa chọn.
+4. TL chuyển hàng đã chốt sang §A khi phiếu dựng thành phần đó gộp vào app.
 
 Cần biến thể mới thì ghi vào mục **Thành phần mới** của Đặc tả màn: tên, khác mẫu gần nhất ở đâu, mọi chỗ sẽ dùng. Một thành phần mới chỉ dùng ở một chỗ là dấu hiệu nên dùng lại mẫu cũ.
 
@@ -77,9 +78,19 @@ Mỗi màn có: bình thường; trống (lần đầu và sau khi lọc); đang
 - Mỗi chữ hay số trên màn ứng với một trường đã có (DDL, `lenh_nen_v0.toml`, hợp đồng đọc). Chưa có thì ghi dòng **Cần chốt** trong bảng đối chiếu dữ liệu, không dừng chờ và không tự đặt mã, tên lệnh hay số.
 - Chữ giao diện viết như sẽ hiện thật; TL chép vào `vi.json` khi chốt.
 
-## 8. Đầu ra: mục «Đặc tả màn» trên bảng
+## 8. Đầu ra
 
-Mỗi màn một khối chữ trên bảng canvas, theo đúng thứ tự:
+### 8.1. Dạng thiết kế được nhận
+
+- **Bảng trên canvas** (mặc định).
+- **HTML tĩnh**: một tệp HTML tự chứa (một tệp, không gọi mạng, dùng biến token của chủ đề), đặt thành bảng trên canvas hoặc ở `docs/thiet-ke/mau/<mã phiếu>/`. Được dùng **dữ liệu mẫu tạm** nhúng trong tệp (JSON hay mảng JS) khi cần thấy màn có số lượng thật (500 Chương, 300 hồ sơ, tên dài); ghi rõ ở đầu tệp «dữ liệu mẫu, không phải hợp đồng». Dữ liệu mẫu không thay bảng đối chiếu dữ liệu ở §7.
+- **Tài liệu đặc tả + lát cắt** cho mục phức tạp (trục Timeline, sơ đồ nhánh, Bảng lệnh, lưới Wiki × Timeline…): thay vì vẽ đủ mọi màn, viết `docs/thiet-ke/dac-ta/<mã phiếu>-<tên>.md` theo chín phần ở §8.2 và vẽ **lát cắt**: những khung nhỏ chỉ chứa phần khó (một hàng, một trạng thái, một tương tác), mỗi lát cắt ghi nó thuộc dòng nào của Bảng tương tác. Màn đầy đủ để phiếu dựng ráp lại từ đặc tả.
+
+Mẫu song song, HTML tĩnh và đặc tả đều đăng ký ở §D của tra cứu như nhau.
+
+### 8.2. Mục «Đặc tả màn»
+
+Mỗi màn một khối chữ trên bảng canvas, đầu tệp HTML tĩnh hoặc trong tài liệu đặc tả, theo đúng thứ tự:
 
 1. **Màn** — tên, bảng, phạm vi (Truyện, Quyển, Chương, Thư viện).
 2. **Lối vào và lối ra** — §4, kèm số thao tác.
