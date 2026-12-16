@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 2.600 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T19`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 2.700 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T19`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–155 | 9–155 | 2.460 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–155 | 9–155 | 2.539 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 216–226 | 216–226 | 120 |
 
 ## Mục tiêu

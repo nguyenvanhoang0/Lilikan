@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–155 | 9–155 | 2.460 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–155 | 9–155 | 2.539 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 122–134 | 122–134 | 102 |
 
 ## Mục tiêu
