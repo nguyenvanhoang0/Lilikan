@@ -3,8 +3,8 @@
 Lilikan · Nhóm việc
 Luồng điều hướng · nhóm việc · đợt hai
 ## Các nhóm thiết kế đợt hai
-Gom 126 việc còn lại thành 16 nhóm theo chỗ làm: 49 chức năng chưa xong ở F2, các ô thiếu ở F3, màn chật ở F4, ca dữ liệu ở F6, F8 và các mục thêm từ kiểm kê 08/12. Mỗi việc có nhãn mức; 36 mục Chưa có là phần phải thiết kế mới, gồm các trang mất bảng nguồn (M03, M03b, M06, M07, M08 đã gỡ khỏi canvas). Chi tiết ở tài liệu Kiểm kê phần chưa thiết kế 08/12.
-Chưa có36Chưa vẽ ở bảng nào, hoặc bảng nguồn đã gỡ khỏi canvas: thiết kế mớiToast18A0 có nút, bấm chỉ ra dòng mô tả: vẽ hộp, trang đóBảng riêng37Đã vẽ ở bảng riêng: ghép vào A0Một phần12Có chỗ trong A0, còn thiếu một phần luồngSửa đường5Làm được nhưng đường dài hoặc lệch chỗSửa lại17Đã có, cần gọn hoặc áp quy tắcQuyết định1Không cần vẽ, cần chốt
+Gom 126 việc còn lại thành 16 nhóm theo chỗ làm: 49 chức năng chưa xong ở F2, các ô thiếu ở F3, màn chật ở F4, ca dữ liệu ở F6, F8 và các mục thêm từ kiểm kê 08/12. Mỗi việc có nhãn mức; 34 mục Chưa có là phần phải thiết kế mới, gồm các trang mất bảng nguồn (M03, M03b, M07, M08 đã gỡ khỏi canvas; Tìm kiếm thay M06 đã vẽ lại ở B5). Chi tiết ở tài liệu Kiểm kê phần chưa thiết kế 08/12. Số đếm tính lại 16/12 theo nhãn hiện tại (N12, N7 đã xong; B4, B5 đã vẽ).
+Chưa có34Chưa vẽ ở bảng nào, hoặc bảng nguồn đã gỡ khỏi canvas: thiết kế mớiToast16A0 có nút, bấm chỉ ra dòng mô tả: vẽ hộp, trang đóBảng riêng39Đã vẽ ở bảng riêng: ghép vào A0Một phần12Có chỗ trong A0, còn thiếu một phần luồngSửa đường5Làm được nhưng đường dài hoặc lệch chỗSửa lại4Đã có, cần gọn hoặc áp quy tắcĐã xong16Đã làm xong, ghi ngày ở chân nhómQuyết định1Không cần vẽ, cần chốt
 Chỉ hiện mục Chưa có
 Chủ đề
 Không có lựa chọn khớp
@@ -24,7 +24,7 @@ Cần Lô 0 (chọn cột công cụ, phím) và Lô 2 (mức công cụ).
 N4Ghép Wiki: hồ sơ và gợi ý1LN5Mệnh đềMN8Bảng lệnh và cửa sổM
 #### Lô 4 · Thời gian và các trang lớn
 Cần bộ công cụ đã ghép để bật Nâng cao; gồm các trang chưa có bảng.
-N6Timeline và thời gian4LN10Các trang còn trống6LN15Trang của mô-đun chưa có bảng5LN11Phiên bản và nhánh1M
+N6Timeline và thời gian4LN10Các trang còn trống5LN15Trang của mô-đun chưa có bảng5LN11Phiên bản và nhánh1M
 #### Để sau
 Chưa tới lúc; giữ lối vào hiện tại.
 N13Để sau4M
@@ -88,18 +88,18 @@ ToastDời Chương hoặc bản thảoA0
 ToastĐổi ảnh bìaA3 · F26
 Sửa đườngNhãn trạng thái ChươngA0
 Một phầnKho ảnhA0
-ToastPhục hồi từ góiA0
-Chưa cóXuất cả Truyện hoặc Quyển để đăng, in—
-Bảng riêngNhập dự án, bản thảo từ tệpA0
+Bảng riêngPhục hồi toàn Thư viện từ góiB4 màn 2: ba bước, luôn tạo kho mới, kho đang mở giữ nguyênB4
+Chưa cóXuất Word, EPUB, PDF để đăng, inXuất Markdown theo Chương, Quyển, cả Truyện đã vẽ ở B4 màn 6—
+Bảng riêngNhập dự án, bản thảo từ tệpB4 màn 4–5: Nhập gói xem trước, mục trùng; Nhập tệp theo F8 mục 6B4 · F8
 Chưa cóTải ảnh lên kho (F3)
 ToastChuyển Chương sang Quyển khác (F3)
 Bảng riêngẢnh bìa Truyện, Quyển theo mẫu F26 (A3)
 Bảng riêngHộp Dời, Sao chép, Liên kết trích dẫn theo Trang-thai §5
-ToastXuất gói Truyện, Quyển; phục hồi Truyện từ gói
+Bảng riêngGói một Truyện: sao lưu ra gói, vào lại qua Nhập góiB4: phục hồi chỉ nhận gói Toàn Thư viện; gói một Truyện đi qua Nhập gói, mục trùng chọn Giữ, Nhận hoặc Tạo bản sao
 Chưa cóĐổi thứ tự Chương, cảnh có xem trước (F6)
-Bảng riêngChuyển kho sang thư mục khác (F7 mục 4)
-Bảng riêngNhập .docx, .md, tách Chương (F8 mục 6)
-17 việc · 9 từ F2Bảng: A0, A3, F7, F8, Trang-thaiCần trước: N0
+Bảng riêngChuyển kho sang thư mục khác (F7 mục 4)B4: khối Kho (Chuyển kho…), màn 4c nối lại thư mục kho
+Bảng riêngNhập .docx, .md, tách Chương (F8 mục 6)Lối vào: Cài đặt › Dữ liệu › Nhập tệp… (B4)
+17 việc · 9 từ F2Bảng: A0, A3, B4, F7, F8, Trang-thaiCần trước: N0
 N3
 #### Ghép A10: Bộ công cụ, Công cụ và kiểm tra
 2 chưa cóL
@@ -200,9 +200,9 @@ Sửa lạiTab Timeline: thu bản đồ Chương mặc định (F4)
 12 việc · 3 từ F2Bảng: A0, A16, A17, A11Cần trước: N3
 N10
 #### Các trang còn trống
-6 chưa cóL
-Bốn trang cùng một khuôn danh sách có lọc của Thư viện. Ý tưởng, Duyệt nhanh, Tìm kiếm mất bảng nguồn nên phải vẽ lại.
-Chưa cóTìm toàn khoBảng nguồn M06 đã gỡ; Trang-thai §3 còn mẫu kết quảM06
+5 chưa cóL
+Bốn trang cùng một khuôn danh sách có lọc của Thư viện. Ý tưởng, Duyệt nhanh mất bảng nguồn nên phải vẽ lại; Tìm kiếm đã vẽ lại ở B5 (16/12).
+Đã xongTìm toàn khoB5 (P-T06) vẽ lại: Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển, hồ sơ Wiki, xem nhanh; đã ghép vào trang Tìm kiếm của A0. Biểu đồ đoạn khớp thành một vùng bấm 16/12. Còn ghép lượt rà chiều 15/12 của B5.B5 · A0
 ToastCần xử lýTrang Truyện đã có khối Cần xử lý; trang đầy đủ còn là toast—
 Chưa cóÝ tưởngBảng nguồn M03 đã gỡ khỏi canvas; Thư viện chỉ có danh sáchM03
 Chưa cóDuyệt nhanh Ý tưởngBảng nguồn M03b đã gỡ khỏi canvasM03b
@@ -212,7 +212,7 @@ ToastGhi ý nhanh cạnh con trỏ
 Chưa cóCần xử lý nhận mục từ Kiểm tra và Wiki × Timeline
 ToastGhi lần đăng
 Chưa cóTiến độ: kho Chương sẵn sàng, nhiều đích, lịch đăng, gỡ và đăng lại (TD-02, TD-03)
-10 việc · 5 từ F2Bảng: A0, Trang-thaiCần trước: N3 (mức kiểm tra)
+10 việc · 5 từ F2 · 1 xong 16/12Bảng: A0, B5, Trang-thaiCần trước: N3 (mức kiểm tra)
 N15
 #### Trang của mô-đun chưa có bảng
 5 chưa cóL
@@ -241,7 +241,7 @@ N13
 4 chưa cóM
 Chưa tới lúc; giữ lối vào hiện tại.
 ToastTiện ích AI—
-Một phầnTrạng thái khó (mất kết nối, đầy ổ, xung đột)Trang-thai có kho trống, lỗi lưu, chỉ đọc; đầy ổ, hai máy chưa cóTrạng thái
+Một phầnTrạng thái khó (mất kết nối, đầy ổ, xung đột)Trang-thai có kho trống, lỗi lưu, chỉ đọc; B4 có đầy ổ đích khi sao lưu, xuất (thẻ việc nền, bảng lỗi); đầy ổ kho, hai máy chưa cóTrạng thái
 Chưa cóBản đồ—
 Chưa cóHướng dẫn lần đầu—
 Chưa cóLỗi lưu, chỉ đọc ngoài chế độ Tập trung (F6)
