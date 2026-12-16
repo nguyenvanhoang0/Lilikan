@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="vi" data-chu-de="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Phiên bản và nhánh</title>
+<!-- Dữ liệu mẫu, không phải hợp đồng. Bản thử ngoại tuyến cho Mùa gió chướng. -->
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#ffffff; --paper:#ffffff; --ink:#20302a;
+  --ink2:#3a4a42; --muted:#58655e; --line:#cdd6ce; --line2:#e9eee9; --ctl:#77857d;
+  --accent:#325f4b; --onaccent:#fff; --sel:#e3eae4; --route:#315e80;
+  --add:#e4f0e6; --remove:#f7e6e1; --warn:#8f5409; --shadow:#20302a26; --color-toast:#20302a; --btn:#233d32; --focus:#1d5fd0;
+}
+[data-chu-de="giay-am"] {
+  --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --paper:#fffaee; --ink:#2c332a;
+  --ink2:#4a3e2f; --muted:#5c6558; --line:#dacbb5; --line2:#efe6d6; --ctl:#7a8274;
+  --accent:#3c624f; --sel:#e6e2d0; --route:#3c5e76; --add:#e9eedb; --remove:#f7e4d8;
+  --warn:#8f5409; --color-toast:#322b23; --btn:#233d32; --focus:#1d5fd0;
+}
+[data-chu-de="nga"] {
+  --bg:#faf8f0; --bg2:#f2f4ec; --surface:#fffcf4; --paper:#fffcf4; --ink:#26382c;
+  --ink2:#4d4a36; --muted:#5f6f62; --line:#d9d5bf; --line2:#efeddf; --ctl:#7a887d;
+  --accent:#3e6b56; --sel:#e9eee5; --route:#3a5c7b; --add:#e6efdd; --remove:#f7e8dd;
+  --warn:#8f5409; --color-toast:#302f25; --btn:#233d32; --focus:#1d5fd0;
+}
+[data-chu-de="dong-co"] {
+  --bg:#eef2e8; --bg2:#e4eee3; --surface:#fcfaf4; --paper:#fcfaf4; --ink:#24312b;
+  --ink2:#3b4a35; --muted:#56655c; --line:#c9d7c2; --line2:#e3eddb; --ctl:#76857b;
+  --accent:#3e6b56; --sel:#dae8dd; --route:#345c82; --add:#e0edd8; --remove:#f5e6db;
+  --warn:#8f5409; --color-toast:#243525; --btn:#24312b; --focus:#1d5fd0;
+}
+[data-chu-de="toi"] {
+  color-scheme:dark;
+  --bg:#19231f; --bg2:#141c18; --surface:#232f28; --paper:#232f28; --ink:#e7efe8;
+  --ink2:#dce8d8; --muted:#a9b8ad; --line:#49574b; --line2:#39463a; --ctl:#8c9c92;
+  --accent:#abd2b8; --onaccent:#1a3021; --sel:#2d4034; --route:#a9c9ee;
+  --add:#344c3c; --remove:#543b36; --warn:#e8c27a; --shadow:#0006; --color-toast:#101612; --btn:#abd2b8; --focus:#8db8ff;
+}
+@media (forced-colors:active) {
+  :root[data-chu-de] {
+    --bg:Canvas; --bg2:Canvas; --surface:Canvas; --paper:Canvas; --ink:CanvasText;
+    --ink2:CanvasText; --muted:CanvasText; --line:GrayText; --line2:GrayText; --ctl:ButtonText;
+    --accent:Highlight; --btn:Highlight; --focus:Highlight; --onaccent:HighlightText; --sel:Canvas; --route:LinkText;
+    --add:Canvas; --remove:Canvas; --warn:CanvasText; --color-toast:Canvas;
+  }
+  .tkx .primary, .tkx .status-message {border:1px solid ButtonText}
+}
+body{margin:0}
+[hidden]{display:none!important}
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+.tkx *{box-sizing:border-box}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15;max-width:960px}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:850px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{position:relative;overflow:hidden;font-size:14px}
+.tk-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb,.crumb{font-size:12px;color:var(--muted);margin:0}
+.tk-top h3{margin:2px 0 0;font-size:18px;font-weight:600}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:13px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+.tk-tb{width:100%;border-collapse:collapse;font-size:13px}
+.tk-tb th,.tk-tb td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tk-tb th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg2)}
+.tkx a{color:var(--accent)}
+.tk-app a{display:inline-flex;align-items:center;min-height:28px}
+.tk-tb caption{text-align:left;padding:10px 14px;font-size:14px;font-weight:600}
+.table-scroll{overflow:auto}
+.table-scroll .tk-tb{min-width:720px}
+.tkx button,.tkx select,.tkx input,.tkx textarea{font-family:inherit}
+.btn,.dd,.field,summary{min-height:32px}
+.btn,.dd,.field{border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);padding:5px 10px;font-size:14px}
+.btn[href]{display:inline-flex;align-items:center;text-decoration:none}.pop-menu .btn[href]{display:flex}
+.btn:hover,.seg button:hover,.summary:hover,.item:hover,.dd:hover{background:var(--sel)}
+.btn.primary{background:var(--btn);color:var(--onaccent);border-color:var(--btn)}
+.btn.quiet{border-color:transparent}
+.btn[disabled]{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.seg{display:inline-flex;gap:2px;flex-wrap:wrap;border:1px solid var(--line);padding:3px;border-radius:9px;background:var(--bg2)}
+.seg button{min-height:32px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 9px}
+.seg [aria-pressed="true"]{background:var(--surface);border-color:var(--ctl)}
+.doc-controls{margin-top:16px}
+.state-control{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px)}
+.paper{padding:42px clamp(22px,5vw,82px);background:var(--paper);min-width:0}
+.paper h4{font:normal 26px Georgia,serif;margin:10px 0 18px}
+.paper .prose{font:17px/1.7 Georgia,serif;max-width:38rem;margin:0}
+.tools{padding:14px;border-left:1px solid var(--line)}
+.demo{max-width:1440px}
+.demo h4{margin-top:0;margin-bottom:8px}
+.demo p{overflow-wrap:anywhere}
+.tool-top,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tool-top{justify-content:space-between;margin-bottom:12px}
+.rows{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:254px;overflow:auto}
+.row{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);padding:4px;border-radius:9px}
+.row:focus-within,.row:hover{border-color:var(--ctl)}
+.row:has([data-inline-rename]:not([hidden])){flex-wrap:wrap}
+[data-inline-rename]{flex-basis:100%;padding:4px 8px}
+[data-inline-rename] .field{border:0;border-bottom:1px solid var(--ctl);border-radius:0;padding-inline:4px;background:var(--bg)}
+.item{flex:1;min-width:0;text-align:left;border:0;border-radius:6px;background:var(--surface);padding:6px 8px;min-height:44px;overflow-wrap:anywhere}
+.item[aria-pressed=true],.node[aria-pressed=true]{box-shadow:inset 2px 0 var(--accent);background:var(--sel)}
+.item b,.item small{display:block}
+.item small,.muted{font-size:12px;color:var(--muted)}
+.row-menu{opacity:0;flex:none}
+.row:hover .row-menu,.row:focus-within .row-menu,.row-menu[aria-expanded=true]{opacity:1}
+@media (forced-colors:active) {
+  .item[aria-pressed=true],.node[aria-pressed=true],.pair[data-current=true]{outline:2px solid Highlight}
+}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.strip .btn{font-size:12px}
+.app-foot{border-top:1px solid var(--line);background:var(--bg2);padding:7px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;width:fit-content;padding:3px 7px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:12px}
+.tag.strong{border-color:var(--accent);color:var(--accent)}
+.body-pad{padding:16px 20px}
+.notice{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);margin:8px 0}
+.notice p{margin:0 0 6px}
+.stage,.when{display:none}
+[data-state="normal"] .normal,[data-state="many"] .normal,[data-state="readonly"] .normal,
+[data-state="first"] .first,[data-state="filter"] .filter,[data-state="busy"] .busy,
+[data-state="error"] .error,[data-state="readonly"] .readonly,[data-state="off"] .off,[data-state="many"] .many{display:block}
+[data-state="readonly"] .write,[data-level="basic"] .advanced,[data-state="off"] .gate{display:none!important}
+[data-state="many"] .rows{scrollbar-gutter:stable}
+[data-open="false"] .tools{display:none}
+[data-open="false"] .workbench{grid-template-columns:1fr}
+.focus-box{min-height:24px}
+.overlay{position:absolute;inset:0;z-index:4;background:var(--shadow);display:grid;place-items:center;padding:10px}
+.sheet{width:min(560px,100%);max-height:98%;overflow:auto;border:1px solid var(--ctl);border-radius:12px;background:var(--surface);padding:16px;box-shadow:0 8px 24px var(--shadow)}
+.sheet.wide{width:min(950px,100%)}
+.sheet h4{font-size:18px}
+.sheet form,.sheet label.stacked{display:grid;gap:8px}
+.sheet .field{width:100%}
+.sheet input[type=checkbox]{inline-size:24px;block-size:24px;vertical-align:middle}
+.sheet .actions{justify-content:flex-end}
+summary{cursor:pointer;align-content:center;color:var(--accent)}
+.pop-menu{position:absolute;right:16px;top:68px;z-index:3;min-width:220px;max-width:calc(100% - 32px);padding:5px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);box-shadow:0 8px 24px var(--shadow)}
+.pop-menu button{display:block;width:100%;text-align:left}
+.status-message{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 12px;background:var(--bg2);border-top:1px solid var(--line)}
+.status-message.undo{background:var(--color-toast);color:var(--surface)}
+.status-message.undo .btn{color:var(--ink)}
+.diff-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.diff-grid>*{min-width:0}
+[data-diff-variant="many"] .diff-grid{max-height:146px;overflow:auto}
+[data-diff-variant="many"] .sheet{scrollbar-gutter:stable}
+.diff-grid>h5{margin:0;padding:8px;background:var(--bg2);border-radius:6px;font-size:14px}
+.pair{margin:0;padding:8px;border:1px solid var(--line);border-radius:6px;font:15px/1.4 Georgia,serif;overflow-wrap:anywhere}
+.pair strong{display:block;font:600 12px/1.3 'Segoe UI',system-ui,sans-serif}
+.pair[data-current=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.pair.add{background:var(--add)}
+.pair.remove{background:var(--remove)}
+.graph-area{display:grid;grid-template-columns:minmax(0,1fr) 244px;gap:12px}
+.viewport{overflow:auto;max-height:338px;border:1px solid var(--line);border-radius:8px;background:var(--paper);scrollbar-gutter:stable;overscroll-behavior:contain}
+.viewport[data-dragging=true]{cursor:grabbing;user-select:none}
+.graph{position:relative;min-width:1240px;height:515px;background:repeating-linear-gradient(to bottom,transparent 0 63px,var(--line2) 64px 65px)}
+.graph-head.extra{left:988px;top:286px;display:block}
+.graph-head{position:absolute;left:18px;top:10px;display:grid;grid-template-columns:135px 180px 190px;gap:10px;color:var(--muted);font-size:12px}
+.track,.turn{position:absolute;pointer-events:none}
+.track{border-left:2px solid var(--accent);height:350px;top:57px;left:80px}
+.track.route{border-left:2px dashed var(--route);height:266px;top:193px;left:238px}
+.track.alt{border-left:2px dotted var(--warn);height:166px;top:193px;left:420px}
+.turn{width:158px;height:24px;border-top:2px dashed var(--route);border-right:2px dashed var(--route);top:181px;left:80px}
+.turn.return{width:340px;height:40px;top:321px;left:80px;border:2px dotted var(--warn);border-top:0}
+.track.join{left:1016px;top:325px;height:122px;border-color:var(--route);border-style:dashed}
+.turn.alt{width:340px;height:48px;border-color:var(--warn);border-style:dotted;border-width:2px 2px 0 0;top:182px}
+.node{position:absolute;left:var(--x);top:var(--y);display:flex;gap:6px;align-items:center;min-width:32px;min-height:32px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);padding:3px 8px;font-size:12px;touch-action:manipulation}
+.node:hover{background:var(--sel)}
+.dot{display:inline-block;width:10px;height:10px;border:2px solid var(--accent);border-radius:50%;background:var(--surface)}
+.dot.route{border-color:var(--route);border-radius:2px}
+.dot.alt{border-color:var(--warn);border-style:dotted}
+.tip{position:absolute;left:0;top:calc(100% + 3px);z-index:2;white-space:nowrap;background:var(--surface);color:var(--ink);border:1px solid var(--ctl);border-radius:5px;padding:4px 7px;visibility:hidden;pointer-events:none}
+.node:hover,.node:focus-visible{z-index:2}
+.node:hover .tip,.node:focus-visible .tip{visibility:visible}
+.side{padding:12px;background:var(--bg2);border-radius:8px;min-width:0}
+.side p{margin:6px 0}
+.impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.impact article{border:1px solid var(--line);border-radius:8px;padding:10px}
+.impact p{margin:0}
+details.spec{padding:8px 14px;margin:8px 0;border:1px solid var(--line);border-radius:8px}
+details.spec h3{font-size:16px}
+details.spec p, details.spec li{font-size:14px;line-height:1.6}
+details.spec code{overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1100px){
+  .tkx .tk-pg{padding:32px 24px 60px}
+  .sheet.wide{width:100%;max-height:100%}
+}
+@media(max-width:720px){
+  .workbench,.graph-area,.impact,.tk-rules{grid-template-columns:1fr}
+  .tools{border-left:0;border-top:1px solid var(--line)}
+  .paper{padding:18px}
+  .tkx h1{font-size:30px}
+}
+</style>
+</head>
+<body class="tkx">
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Soạn thảo và Truyện · Chương, phiên bản và nhánh</p>
+  <h1>Thử một hướng viết mới và vẫn mở lại đúng bản đã giữ.</h1>
+  <p class="tk-lead">Cột Phiên bản đặt bản đang viết, bản chính và mốc đã ghim cạnh nhau. Mở bản đồ để chọn hai mốc, hoặc sang sơ đồ nhánh khi lựa chọn làm đổi đường truyện. Xem trước đích mở và các neo liên quan trước khi đổi bản chính.</p>
+  <div class="tk-row doc-controls">
+    <label class="tk-lbl" for="theme">Chủ đề</label>
+    <select class="dd" id="theme">
+      <option value="sang">Sáng</option><option value="giay-am">Giấy ấm</option>
+      <option value="nga">Ngà</option><option value="dong-co">Đồng cỏ</option><option value="toi">Tối</option>
+    </select>
+    <button type="button" class="btn" id="reset">Đặt lại</button>
+  </div>
+  <p class="tk-note">Dữ liệu mẫu, không phải hợp đồng. Tương phản cao theo thiết lập Windows.</p>
+</header>
+
+<section id="ban-do">
+  <h2>1 · Phiên bản và so sánh</h2>
+  <p class="tk-sub">Theo 09 §N4, 17 §5.3, 16 §2, A13 §1–2 và §8–9, A1.2 hàng ghép 17. Mở Chương 12 «Cầu Bến Gió» của «Mùa gió chướng» để thử bản đồ, mở mốc ghim hoặc so sánh hai mốc.</p>
+  <label class="state-control tk-lbl">Trạng thái bản thử
+    <select class="dd state" data-target="version"><option value="normal">Bình thường</option><option value="first">Lần đầu</option><option value="filter">Lọc trống</option><option value="busy">Đang tải</option><option value="error">Lỗi</option><option value="readonly">Chỉ đọc</option><option value="off">Mức nâng cao tắt</option><option value="many">Nhiều bản</option></select>
+  </label>
+  <div class="tk-box tk-app demo" id="version" data-state="normal" data-open="true" data-level="advanced">
+    <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Quyển 1 › Chương 12</p><h3>Cầu Bến Gió</h3></div>
+      <div class="actions"><span class="tag strong" data-main-label>Bản chính · VI v3</span><span class="tag">Đang viết · VI v5</span></div>
+    </div>
+    <div class="workbench">
+      <article class="paper"><p class="crumb">Bản đang viết · VI v5</p><h4>Cầu Bến Gió</h4><p class="prose">Hạnh đứng tựa lan can. Gió từ phía cửa sông kéo mùi bùn non qua mặt cầu. Lá thư trong tay cô đã ướt ở hai mép.</p></article>
+      <aside class="tools" id="version-panel" aria-label="Cột Phiên bản">
+        <div class="tool-top"><strong>Phiên bản</strong><a class="write" href="#quan-ly" data-handoff="create">Phiên bản mới</a></div>
+        <div class="when readonly notice">Kho chỉ mở để đọc. Bạn vẫn có thể mở và so sánh bản đã lưu.</div>
+        <div class="when first notice"><p>Chương này mới có bản đang viết.</p><a href="#quan-ly" data-handoff="create">Lưu phiên bản đầu tiên</a></div>
+        <div class="when filter notice"><p>Không có phiên bản khớp bộ lọc.</p><button class="btn" type="button" data-reset-state>Bỏ lọc</button></div>
+        <div class="when busy notice" role="status" aria-live="polite">Đang đọc phiên bản…</div>
+        <div class="when error notice" role="alert"><p>Chưa làm được việc này ở trạng thái hiện tại.</p><button class="btn" type="button" data-reset-state>Xem trước lại</button></div>
+        <div class="when off notice"><p>VI v5 · Viết lại cảnh cầu</p><p>VI v3 · Bản biên tập</p><button class="btn" type="button" data-dialog="diff-simple">So sánh hai bản</button></div>
+        <div class="stage normal">
+          <div class="actions"><label class="tk-lbl">Hiển thị <select class="dd" data-version-filter><option value="all">Tất cả</option><option value="live">Đang viết</option><option value="pins">Có mốc ghim</option><option value="none">Đã lưu trữ</option></select></label></div>
+          <ul class="rows" id="version-rows" aria-label="Các phiên bản" data-count>
+            <li class="row" data-row="v5" data-kind="live"><button type="button" class="item" aria-pressed="true" data-version="v5"><b>VI v5 · Viết lại cảnh cầu</b><small>Đang viết · 12 mốc</small></button><button type="button" class="btn quiet row-menu" data-menu="version-menu" data-version="v5" aria-label="Việc với VI v5" aria-expanded="false" aria-controls="version-menu">⋯</button></li>
+            <li class="row" data-row="v3" data-kind="pins"><button type="button" class="item" aria-pressed="false" data-version="v3"><b>VI v3 · Bản biên tập</b><small data-v3-label>Chính · v3.2 đã gửi</small></button><button type="button" class="btn quiet row-menu" data-menu="version-menu" data-version="v3" aria-label="Việc với VI v3" aria-expanded="false" aria-controls="version-menu">⋯</button></li>
+            <li class="row" data-row="en" data-kind="other"><button type="button" class="item" aria-pressed="false" data-version="en"><b>EN v3 · Theo VI v3.3</b><small>Bản dịch · Cần rà</small></button><button type="button" class="btn quiet row-menu" data-menu="version-menu" data-version="en" aria-label="Việc với EN v3" aria-expanded="false" aria-controls="version-menu">⋯</button></li>
+            <li class="row" data-row="v2" data-kind="other"><button type="button" class="item" aria-pressed="false" data-version="v2"><b>VI v2 · Bản trước khi dời cảnh</b><small>Phiên bản cũ</small></button><button type="button" class="btn quiet row-menu" data-menu="version-menu" data-version="v2" aria-label="Việc với VI v2" aria-expanded="false" aria-controls="version-menu">⋯</button></li>
+          </ul>
+          <div class="strip advanced" aria-label="Mốc của phiên bản đã chọn">
+            <span class="muted" data-strip-label>VI v5 · Mốc</span>
+            <div class="actions" data-milestones="v5"><button class="btn" type="button" data-point="VI v5.1" data-dialog="ref">v5.1</button><button class="btn" type="button" data-dialog="milestones">+10 mốc</button><button class="btn" type="button" data-point="VI v5.12" data-dialog="ref">v5.12</button></div>
+            <div class="actions" data-milestones="v3" hidden><button class="btn" type="button" data-point="VI v3.2 · Đã gửi" data-dialog="ref">v3.2 · Đã gửi</button><button class="btn" type="button" data-point="VI v3.3" data-dialog="ref">v3.3</button></div>
+            <div class="actions" data-milestones="v2" hidden><button class="btn" type="button" data-point="VI v2 · Bản trước khi dời cảnh" data-dialog="ref">VI v2</button></div>
+            <div class="actions" data-milestones="en" hidden><button class="btn" type="button" data-point="EN v3 · Bản dịch" data-dialog="ref">EN v3</button></div>
+          </div>
+          <button class="btn primary" type="button" data-dialog="diff">So sánh</button>
+        </div>
+      </aside>
+    </div>
+    <div class="app-foot"><span>Đã lưu trên máy</span><button type="button" class="btn quiet" data-toggle-panel aria-controls="version-panel" aria-expanded="true">Phiên bản</button></div>
+    <div class="pop-menu" id="version-menu" role="menu" aria-label="Việc với phiên bản" hidden>
+      <button class="btn quiet" type="button" role="menuitem" data-dialog="ref">Mở ở khung phụ</button>
+      <button class="btn quiet" type="button" role="menuitem" data-dialog="diff">So sánh với bản đang viết</button>
+      <a class="btn quiet write" role="menuitem" href="#quan-ly" data-handoff="rename">Đổi tên…</a>
+      <a class="btn quiet write" role="menuitem" href="#quan-ly" data-handoff="archive">Lưu trữ</a>
+      <a class="btn quiet write" role="menuitem" href="#ban-chinh" data-handoff="preview">Đặt làm bản chính…</a>
+    </div>
+    <div class="overlay" id="milestones" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="milestone-title">
+      <h4 id="milestone-title" tabindex="-1">Chọn mốc VI v5</h4>
+      <div class="actions">
+        <button class="btn" type="button" data-point="VI v5.2" data-dialog="ref">v5.2</button><button class="btn" type="button" data-point="VI v5.3" data-dialog="ref">v5.3</button>
+        <button class="btn" type="button" data-point="VI v5.4" data-dialog="ref">v5.4</button><button class="btn" type="button" data-point="VI v5.5" data-dialog="ref">v5.5</button>
+        <button class="btn" type="button" data-point="VI v5.6" data-dialog="ref">v5.6</button><button class="btn" type="button" data-point="VI v5.7" data-dialog="ref">v5.7</button>
+        <button class="btn" type="button" data-point="VI v5.8" data-dialog="ref">v5.8</button><button class="btn" type="button" data-point="VI v5.9" data-dialog="ref">v5.9</button>
+        <button class="btn" type="button" data-point="VI v5.10" data-dialog="ref">v5.10</button><button class="btn" type="button" data-point="VI v5.11" data-dialog="ref">v5.11</button>
+      </div><div class="actions"><button class="btn" type="button" data-close>Quay lại</button></div>
+    </div></div>
+    <div class="overlay" id="ref" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ref-title">
+      <h4 id="ref-title" tabindex="-1">Khung phụ · Chỉ đọc</h4><p data-ref>VI v5 · Viết lại cảnh cầu</p>
+      <p class="prose">Hạnh ngập ngừng trước bến. Cô gấp lá thư lại và bước về phía đèn dầu.</p>
+      <div class="actions"><button class="btn" type="button" data-close>Đóng khung phụ</button></div>
+    </div></div>
+    <div class="overlay" id="diff-simple" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="diff-simple-title">
+      <h4 id="diff-simple-title" tabindex="-1">So sánh bản đã lưu · Chỉ đọc</h4>
+      <div class="diff-bar" data-diff><button type="button" class="btn" data-step="-1" title="Page Up">← Trước</button><button type="button" class="btn" data-step="1" title="Page Down">Sau →</button><span aria-live="polite" data-diff-count>1 / 2</span></div>
+      <div class="diff-grid"><h5>VI v3</h5><h5>VI v5</h5>
+        <p class="pair remove" data-diff-row="0"><strong>Đã sửa</strong>Hạnh ngập ngừng trước bến.</p><p class="pair add" data-diff-row="0"><strong>Đã sửa</strong>Hạnh đứng tựa lan can.</p>
+        <p class="pair" data-diff-row="1">—</p><p class="pair add" data-diff-row="1"><strong>Đã thêm</strong>Lá thư đã ướt ở hai mép.</p>
+      </div><div class="actions"><button class="btn" type="button" data-close>Đóng so sánh</button></div>
+    </div></div>
+    <div class="overlay" id="diff" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="diff-title">
+      <h4 id="diff-title" tabindex="-1">So sánh hai mốc · Chỉ đọc</h4>
+      <div class="diff-bar" aria-label="Chọn cặp và duyệt khác biệt">
+        <label class="tk-lbl">Trước <select class="dd" data-pair="before"><option value="v3">VI v3.2 · Đã gửi</option><option value="v5">VI v5.12 · Đang viết</option></select></label>
+        <label class="tk-lbl">Sau <select class="dd" data-pair="after"><option value="v5">VI v5.12 · Đang viết</option><option value="v3">VI v3.2 · Đã gửi</option></select></label>
+        <span data-diff><button class="btn" type="button" data-step="-1" title="Page Up" aria-keyshortcuts="PageUp">← Trước</button>
+        <button class="btn" type="button" data-step="1" title="Page Down" aria-keyshortcuts="PageDown">Sau →</button></span>
+        <span data-diff-count aria-live="polite">1 / 4</span>
+        <label class="tk-lbl">Trạng thái bản thử <select class="dd" data-diff-state><option value="normal">Bình thường</option><option value="equal">Hai bản giống nhau</option><option value="loading">Đang so sánh</option><option value="error">Lỗi</option><option value="many">Nhiều khác biệt</option></select></label>
+      </div>
+      <p data-diff-empty hidden>Hai bên đang cùng một mốc. Chọn mốc khác để so sánh.</p>
+      <p data-diff-equal hidden>Hai bản giống nhau. Chọn cặp khác để tiếp tục đối chiếu.</p>
+      <p data-diff-loading role="status" hidden>Đang so sánh hai bản…</p>
+      <div class="notice" data-diff-error role="alert" hidden><p>Chưa làm được việc này ở trạng thái hiện tại.</p><button type="button" class="btn" data-diff-retry>Xem trước lại</button></div>
+      <div class="diff-grid" data-example="forward">
+        <h5>VI v3.2 · Đã gửi</h5><h5>VI v5.12 · Đang viết</h5>
+        <p class="pair remove" data-diff-row="0"><strong>Đoạn 1 · Đã sửa</strong>Hạnh ngập ngừng trước bến.</p><p class="pair add" data-diff-row="0"><strong>Đoạn 1 · Đã sửa</strong>Hạnh đứng tựa lan can.</p>
+        <p class="pair" data-diff-row="1">—</p><p class="pair add" data-diff-row="1"><strong>Đoạn 2 · Đã thêm</strong>Lá thư đã ướt ở hai mép.</p>
+        <p class="pair remove" data-diff-row="2"><strong>Đoạn 3 · Đã bỏ</strong>Con đò vẫn chờ.</p><p class="pair" data-diff-row="2">—</p>
+        <p class="pair" data-diff-row="3"><strong>Đoạn 4 · Đã dời, đã sửa</strong>Gió qua bến cũ.</p><p class="pair add" data-diff-row="3"><strong>Đoạn 5 · Đã dời, đã sửa</strong>Gió từ phía cửa sông.</p>
+      </div>
+      <div class="diff-grid" data-example="reverse" hidden>
+        <h5>VI v5.12 · Đang viết</h5><h5>VI v3.2 · Đã gửi</h5>
+        <p class="pair remove" data-diff-row="0"><strong>Đoạn 1 · Đã sửa</strong>Hạnh đứng tựa lan can.</p><p class="pair add" data-diff-row="0"><strong>Đoạn 1 · Đã sửa</strong>Hạnh ngập ngừng trước bến.</p>
+        <p class="pair remove" data-diff-row="1"><strong>Đoạn 2 · Đã bỏ</strong>Lá thư đã ướt ở hai mép.</p><p class="pair" data-diff-row="1">—</p>
+        <p class="pair" data-diff-row="2">—</p><p class="pair add" data-diff-row="2"><strong>Đoạn 3 · Đã thêm</strong>Con đò vẫn chờ.</p>
+        <p class="pair" data-diff-row="3"><strong>Đoạn 5 · Đã dời, đã sửa</strong>Gió từ phía cửa sông.</p><p class="pair add" data-diff-row="3"><strong>Đoạn 4 · Đã dời, đã sửa</strong>Gió qua bến cũ.</p>
+      </div>
+      <div class="actions"><button class="btn" type="button" data-close>Đóng so sánh</button></div>
+    </div></div>
+    <template id="version-template"><li class="row" data-kind="other"><button type="button" class="item" aria-pressed="false"><b></b><small>Bản đã lưu</small></button></li></template>
+  </div>
+  <p class="tk-note">Mốc có ghim đứng riêng. Nút phụ của hàng xuất hiện khi rê hoặc focus, chuột phải và Shift+F10 mở cùng menu. Dùng Page Up và Page Down khi focus ở cụm duyệt chỗ khác nhau.</p>
+</section>
+
+<section id="quan-ly">
+  <h2>2 · Tạo, đổi tên và lưu trữ phiên bản</h2>
+  <p class="tk-sub">Theo 09 §N4, A3 F12, A13 §7 và F3 §2–3. Lưu một bản mới từ nguồn đang chọn. Đổi tên ngay trên hàng. Mở Lưu trữ để lấy lại bản đã cất.</p>
+  <label class="state-control tk-lbl">Trạng thái bản thử
+    <select class="dd state" data-target="manage"><option value="normal">Bình thường</option><option value="first">Lần đầu</option><option value="filter">Lọc trống</option><option value="busy">Đang lưu</option><option value="error">Lỗi</option><option value="readonly">Chỉ đọc</option><option value="off">Mức nâng cao tắt</option><option value="many">Tên dài</option></select>
+  </label>
+  <div class="tk-box tk-app demo" id="manage" data-state="normal">
+    <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Cầu Bến Gió › Phiên bản</p><h3>Quản lý phiên bản</h3></div>
+      <div class="actions"><button class="btn primary write" type="button" data-dialog="create">Phiên bản mới</button><button class="btn" type="button" data-dialog="archive-list">Lưu trữ</button></div>
+    </div>
+    <div class="body-pad">
+      <div class="when readonly notice">Kho chỉ mở để đọc. Bạn có thể xem bản trong Lưu trữ.</div>
+      <div class="when off notice">Bạn vẫn có thể lưu, đổi tên và lưu trữ phiên bản.</div>
+      <div class="when first notice">Chưa có bản đặt tên. Dùng Phiên bản mới để giữ bản đang viết.</div>
+      <div class="when filter notice"><p>Không có phiên bản khớp bộ lọc.</p><button class="btn" type="button" data-reset-state>Bỏ lọc</button></div>
+      <div class="when busy notice" role="status">Đang lưu phiên bản…</div>
+      <div class="when error notice" role="alert"><p>Chưa làm được việc này ở trạng thái hiện tại.</p><button class="btn" type="button" data-reset-state>Xem trước lại</button></div>
+      <div class="stage normal off">
+        <ul class="rows" aria-label="Phiên bản đang dùng">
+          <li class="row"><span class="item"><b>VI v5 · Viết lại cảnh cầu</b><small>Bản đang viết</small></span></li>
+          <li class="row"><span class="item"><b>VI v3 · Bản biên tập</b><small>Bản đã gửi vẫn mở ở mốc v3.2</small></span></li>
+          <li class="row" data-archivable><button class="item" type="button" data-rename-row><b data-old-name>VI v2 · Bản trước khi dời cảnh</b><small>Phiên bản cũ</small></button>
+            <button class="btn quiet row-menu write" type="button" data-menu="manage-menu" aria-label="Việc với VI v2" aria-expanded="false" aria-controls="manage-menu">⋯</button>
+            <div data-inline-rename hidden>
+              <form id="rename-form" class="actions"><label>Tên phiên bản <input class="field" name="rename" autocomplete="off" value="Bản trước khi dời cảnh"></label>
+                <button type="submit" class="btn primary">Lưu tên</button><button type="button" class="btn" data-cancel-rename>Hủy</button></form>
+            </div></li>
+          <li class="row" data-new-version hidden><span class="item"><b data-new-name>VI v6</b><small>Nguồn · VI v5.12</small></span></li>
+          <li class="row when many"><span class="item"><b>Những ngày Hạnh quay lại bến cũ tìm người đánh cá từng đưa thư qua bên kia sông</b><small>Bản đã lưu</small></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="status-message" role="status" hidden data-manage-status><span></span><button class="btn" type="button" data-undo-archive hidden>Hoàn tác</button></div>
+    <div class="pop-menu" id="manage-menu" role="menu" aria-label="Việc với VI v2" hidden>
+      <button class="btn quiet write" type="button" role="menuitem" data-rename>Đổi tên</button>
+      <button class="btn quiet write" type="button" role="menuitem" data-archive>Lưu trữ</button>
+    </div>
+    <div class="overlay" id="create" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="create-title">
+      <h4 id="create-title">Lưu phiên bản</h4><form id="create-form">
+        <p class="notice">VI v3 → VI v5.12 → VI v6<br><span class="muted">Nguồn: bản đang viết · VI v5.12</span></p>
+        <label class="stacked">Tên bản <input class="field" name="versionName" placeholder="Có thể để trống" autocomplete="off"></label>
+        <details><summary>Thêm tùy chọn</summary>
+          <label class="stacked">Ghi thay đổi <textarea class="field" name="notes" rows="2"></textarea></label>
+          <label><input type="checkbox" name="makeMain"> Đặt làm bản chính</label>
+          <p class="muted">Nếu chọn, mở xem trước đích mở sau khi lưu.</p>
+        </details>
+        <div class="actions"><button class="btn" type="button" data-close>Hủy</button><button class="btn primary" type="submit">Lưu phiên bản</button></div>
+      </form>
+    </div></div>
+    <div class="overlay" id="archive-list" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+      <h4 id="archive-title" tabindex="-1">Phiên bản đã lưu trữ</h4><p data-archive-empty>Chưa có phiên bản trong Lưu trữ.</p>
+      <div class="row" data-archive-entry hidden><span class="item" data-archived-name>VI v2 · Bản trước khi dời cảnh</span><button class="btn write" type="button" data-restore>Khôi phục</button></div>
+      <div class="actions"><button class="btn" type="button" data-close>Đóng</button></div>
+    </div></div>
+  </div>
+  <p class="tk-note">Ví dụ đổi tên và lưu trữ dùng VI v2. Tác giả vẫn mở đúng mốc đã gửi. Nếu chọn đặt bản mới làm chính, bản thử mở cùng khung xem trước ở mục 4.</p>
+</section>
+
+<section id="nha-nhanh">
+  <h2>3 · Nhánh và Truyện có lựa chọn</h2>
+  <p class="tk-sub">Theo 09 §N4 (PB-04, PB-05), A13 §5, V-08 ngày 23/11 và BS-19 chốt ngày 24/11. Thử kéo khoảng trống trên sơ đồ hoặc chọn Danh sách. Hạnh đi vòng vẫn về cùng một điểm, còn lựa chọn ở lại bến mở đường truyện riêng.</p>
+  <label class="state-control tk-lbl">Trạng thái bản thử
+    <select class="dd state" data-target="branches"><option value="normal">Bình thường</option><option value="first">Lần đầu</option><option value="filter">Lọc trống</option><option value="busy">Đang tải</option><option value="error">Lỗi</option><option value="readonly">Chỉ đọc</option><option value="off">Mức nâng cao tắt</option><option value="many">Nhiều Chương</option></select>
+  </label>
+  <div class="tk-box tk-app demo" id="branches" data-state="normal" data-view="graph">
+    <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Nhánh</p><h3>Nhánh và đường truyện</h3></div>
+      <div class="seg gate" aria-label="Cách xem nhánh"><button type="button" data-view="graph" aria-pressed="true">Sơ đồ</button><button type="button" data-view="list" aria-pressed="false">Danh sách</button></div>
+    </div>
+    <div class="body-pad">
+      <div class="when readonly notice">Kho chỉ mở để đọc. Bạn vẫn xem được sơ đồ và phiên bản.</div>
+      <div class="when first notice"><p>Truyện mới có nhánh chính. Chọn một Chương hoặc mốc để tạo điểm rẽ.</p><button class="btn write" type="button" data-reset-state>Xem nhánh chính</button></div>
+      <div class="when filter notice"><p>Không có Chương nào khớp bộ lọc.</p><button class="btn" type="button" data-reset-state>Bỏ lọc</button></div>
+      <div class="when busy notice" role="status">Đang đọc sơ đồ nhánh…</div>
+      <div class="when error notice" role="alert"><p>Chưa làm được việc này ở trạng thái hiện tại.</p><button class="btn" type="button" data-reset-state>Xem trước lại</button></div>
+      <div class="when off notice">Phiên bản của Chương mở trong Soạn thảo. <a href="#ban-do">Mở cột Phiên bản</a></div>
+      <div class="stage normal">
+        <div class="graph-area">
+          <div class="viewport focus-box" tabindex="0" role="region" aria-label="Sơ đồ nhánh cuộn ngang và dọc" data-graph>
+            <div class="graph">
+              <div class="graph-head"><b>Nhánh chính</b><b>Hạnh ở lại bến</b><b>Kể khác</b></div>
+              <div class="graph-head extra"><b>Tuyến B · Chính thống</b></div><i class="track join" aria-hidden="true"></i><i class="turn return" aria-hidden="true"></i>
+              <i class="track" aria-hidden="true"></i><i class="track route" aria-hidden="true"></i><i class="track alt" aria-hidden="true"></i><i class="turn" aria-hidden="true"></i><i class="turn alt" aria-hidden="true"></i>
+              <button class="node" style="--x:64px;--y:55px" type="button" data-node="ch13" aria-pressed="false"><i class="dot" aria-hidden="true"></i>Ch.13<span class="tip">Qua cửa sông · 16:20</span></button>
+              <button class="node" style="--x:64px;--y:119px" type="button" data-node="ch12" aria-pressed="true"><i class="dot" aria-hidden="true"></i>Ch.12<span class="tip">Cầu Bến Gió · 10:12</span></button>
+              <button class="node" style="--x:64px;--y:168px" type="button" data-node="fork" aria-pressed="false"><i class="dot" aria-hidden="true"></i>v3.2<span class="tip">Điểm rẽ · 09:40</span></button>
+              <button class="node" style="--x:222px;--y:223px" type="button" data-node="route" aria-pressed="false"><i class="dot route" aria-hidden="true"></i>Ch.12C<span class="tip">Hạnh ở lại bến · 11:24</span></button>
+              <button class="node" style="--x:404px;--y:238px" type="button" data-node="loop" aria-pressed="false"><i class="dot alt" aria-hidden="true"></i>Qua nhà đò<span class="tip">Đường vòng, trở về nhánh chính · 08:18</span></button>
+              <button class="node" style="--x:64px;--y:277px" type="button" data-node="ch11" aria-pressed="false"><i class="dot" aria-hidden="true"></i>Ch.11<span class="tip">Bên kia bãi · 16:30</span></button>
+              <button class="node" style="--x:222px;--y:384px" type="button" data-node="ending" aria-pressed="false"><i class="dot route" aria-hidden="true"></i>Kết thúc riêng<span class="tip">Đèn còn sáng · 15:05</span></button>
+              <button class="node" style="--x:1000px;--y:446px" type="button" data-node="plan" aria-pressed="false"><i class="dot route" aria-hidden="true"></i>Điểm nối dự kiến<span class="tip">Về Ch.15 · 17:30</span></button>
+            </div>
+          </div>
+          <ul class="rows" data-branch-list aria-label="Danh sách điểm trên sơ đồ" hidden>
+            <li><button class="item" type="button" data-node="ch13" aria-pressed="false"><b>Ch.13 · Qua cửa sông</b><small>Nhánh chính · 16:20</small></button></li>
+            <li><button class="item" type="button" data-node="ch12" aria-pressed="true"><b>Ch.12 · Cầu Bến Gió</b><small>Nhánh chính · 10:12</small></button></li>
+            <li><button class="item" type="button" data-node="fork" aria-pressed="false"><b>v3.2 · Điểm rẽ</b><small>Nhánh chính · 09:40</small></button></li>
+            <li><button class="item" type="button" data-node="route" aria-pressed="false"><b>Ch.12C · Hạnh ở lại bến</b><small>Dạng 2 · Rẽ truyện · 11:24</small></button></li>
+            <li><button class="item" type="button" data-node="loop" aria-pressed="false"><b>Qua nhà đò</b><small>Dạng 1 · Kể khác · 08:18</small></button></li>
+            <li><button class="item" type="button" data-node="ch11" aria-pressed="false"><b>Ch.11 · Bên kia bãi</b><small>Nhánh chính · 16:30</small></button></li>
+            <li><button class="item" type="button" data-node="ending" aria-pressed="false"><b>Đèn còn sáng</b><small>Kết thúc riêng · 15:05</small></button></li>
+            <li><button class="item" type="button" data-node="plan" aria-pressed="false"><b>Điểm nối về Ch.15</b><small>Dự kiến · 17:30</small></button></li>
+          </ul>
+          <aside class="side" aria-label="Điểm đang chọn">
+            <p class="muted">Điểm đang chọn</p><h4 data-node-title>Cầu Bến Gió</h4>
+            <p data-node-desc>Nhánh chính · VI v5 · 10:12</p>
+            <div class="actions">
+              <button class="btn" type="button" data-dialog="branch-read" data-branch-open>Mở bản đã chọn</button>
+              <button class="btn quiet" type="button" data-menu="branch-menu" aria-expanded="false" aria-controls="branch-menu" aria-label="Việc với phiên bản đã chọn">⋯</button>
+              <button class="btn write" type="button" data-dialog="fork-form" data-can-fork>Tạo nhánh…</button>
+              <button class="btn write" type="button" data-dialog="route-check" data-can-join hidden>Xem điểm nối</button>
+              <button class="btn" type="button" data-dialog="route-play">Đi thử lựa chọn</button>
+            </div>
+          </aside>
+        </div>
+        <p class="tk-note">Kéo nền hoặc cuộn hai chiều. Tròn · Nhánh chính. Vuông · Rẽ truyện. Chấm rỗng · Kể khác. Chương mới ở trên.</p>
+      </div>
+      <div class="status-message" data-branch-status role="status" hidden>Đã tạo nhánh «Hạnh ở lại bến» từ mốc v3.2.</div>
+      <div class="pop-menu" id="branch-menu" role="menu" aria-label="Việc với phiên bản" hidden>
+        <button class="btn quiet" type="button" role="menuitem" data-dialog="branch-read" data-branch-open>Mở bản đã chọn</button>
+        <button class="btn quiet write" type="button" role="menuitem" data-dialog="fork-form" data-can-fork>Tạo nhánh…</button>
+        <button class="btn quiet write" type="button" role="menuitem" data-dialog="route-check" data-can-join hidden>Xem điểm nối</button>
+      </div>
+    </div>
+    <div class="overlay" id="branch-read" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="branch-read-title">
+      <h4 id="branch-read-title" tabindex="-1">Khung phụ · Chỉ đọc</h4><p data-branch-ref>Cầu Bến Gió · VI v5</p>
+      <p>Hạnh đứng đợi đến khi chiếc đèn bên kia bến tắt.</p><div class="actions"><button class="btn" type="button" data-close>Quay lại</button></div>
+    </div></div>
+    <div class="overlay" id="fork-form" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fork-title">
+      <h4 id="fork-title">Tạo nhánh từ điểm rẽ</h4><form id="branch-form">
+        <p class="notice">Nguồn · <span data-fork-source>Chương 12 · VI v3.2</span></p>
+        <label class="stacked">Tên nhánh <input class="field" name="branchName" value="Hạnh ở lại bến" required></label>
+        <label class="stacked">Phạm vi <select class="dd"><option>Giả định</option><option>Chính thống</option></select></label>
+        <label class="stacked">Phần sau điểm rẽ <select class="dd"><option>Giữ dữ liệu đã xác nhận đến điểm rẽ</option><option>Mang phần sau sang làm kế hoạch</option></select></label>
+        <div class="actions"><button class="btn" type="button" data-close>Hủy</button><button class="btn primary" type="submit">Tạo nhánh</button></div>
+      </form>
+    </div></div>
+    <div class="overlay" id="route-play" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="route-play-title">
+      <h4 id="route-play-title" tabindex="-1">Đi thử lựa chọn · Cầu Bến Gió</h4>
+      <p>Hạnh tới đầu cầu. Cô sẽ đi qua nhà đò trước hay ở lại bến?</p>
+      <div class="actions"><button class="btn" type="button" data-play="loop">Qua nhà đò trước</button><button class="btn" type="button" data-play="fork">Ở lại bến</button></div>
+      <p class="notice" data-play-state="loop" role="status" hidden>Kể khác · Hạnh hỏi người lái đò rồi quay lại đầu cầu. Câu chuyện tiếp tục ở Chương 13.</p>
+      <p class="notice" data-play-state="fork" role="status" hidden>Rẽ truyện · Hạnh ở lại bến. Cô đi tiếp ở Chương 12C và có kết thúc riêng.</p>
+      <details><summary>Kiểm tra cấu trúc</summary><p>Đường qua nhà đò đã nhập lại Chương 13. Tuyến B còn điểm nối dự kiến về Chương 15; cần rà hồ sơ và mệnh đề trước khi nối.</p></details>
+      <div class="actions"><button class="btn" type="button" data-play="start">Chơi lại</button><button class="btn" type="button" data-close>Quay lại sơ đồ</button></div>
+    </div></div>
+    <div class="overlay" id="route-check" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="route-check-title">
+      <h4 id="route-check-title" tabindex="-1">Xem điểm nối về Chương 15</h4>
+      <p>So hồ sơ cuối nhánh với nhánh chính trước khi nối. Xem từng khác biệt.</p>
+      <table class="tk-tb"><thead><tr><th>Hồ sơ</th><th>Tuyến B</th><th>Nhánh chính</th><th>Quyết định</th></tr></thead>
+        <tbody><tr><th>Lão Tư · Tiền mang theo</th><td>Đã giấu</td><td>Mang theo</td><td><label class="sr-only" for="route-decision">Xử lý tiền của Lão Tư</label><select id="route-decision" class="dd"><option value="">Chọn cách xử lý</option><option value="pass">Cho qua</option><option value="fix">Quay lại sửa hồ sơ</option></select></td></tr></tbody>
+      </table>
+      <label class="stacked" data-route-reason hidden>Căn cứ cho qua <input class="field" data-route-note value="Lão Tư rời tuyến ở đầu Chương 15."></label>
+      <p class="notice" data-route-result role="status" hidden>Đã nối tuyến về Chương 15.</p>
+      <div class="actions"><button class="btn" type="button" data-close>Quay lại sơ đồ</button><button class="btn primary" type="button" data-join disabled>Nối về Chương 15</button></div>
+    </div></div>
+    <template id="chapter-template"><li><button class="item" type="button" aria-pressed="false"><b></b><small>Nhánh chính · xem bản đã chọn</small></button></li></template>
+  </div>
+  <p class="tk-note">Kéo nền không di chuyển dữ liệu. Cuộn ngang, cuộn dọc hoặc chọn bằng Danh sách đều đến cùng điểm. Ví dụ nối là một tuyến Dạng 2 đã chọn cho qua từng mục lệch. Nhánh giả định có thể mở và sao chép có xem trước theo A13.</p>
+</section>
+
+<section id="ban-chinh">
+  <h2>4 · Đổi bản chính của Chương</h2>
+  <p class="tk-sub">Theo 09 §N4 (PB-02), 17 §5.1–5.2, 16 §2, A13 §7–9 và F6 ca «Đổi bản chính của Chương». Xem phần sẽ đổi, các mốc cần giữ và cách Mở kiểm điểm Viết tiếp khi neo cũ không còn dùng được.</p>
+  <label class="state-control tk-lbl">Trạng thái bản thử
+    <select class="dd state" data-target="main-version"><option value="normal">Bình thường</option><option value="first">Chưa có bản khác</option><option value="filter">Lọc trống</option><option value="busy">Đang áp dụng</option><option value="error">Lỗi</option><option value="readonly">Chỉ đọc</option><option value="off">Mức nâng cao tắt</option><option value="many">Nhiều neo cần rà</option></select>
+  </label>
+  <div class="tk-box tk-app demo" id="main-version" data-state="normal" data-changed="false">
+    <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Nhánh chính › Chương 12</p><h3>Bản chính của Cầu Bến Gió</h3></div><span class="tag strong" data-main-label>Bản chính · VI v3</span></div>
+    <div class="body-pad">
+      <div class="when readonly notice">Kho chỉ mở để đọc. Bạn vẫn xem được bản chính hiện tại.</div>
+      <div class="when first notice">Chưa có bản khác để đặt làm chính. <a href="#quan-ly">Lưu phiên bản mới</a></div>
+      <div class="when filter notice"><p>Không tìm thấy phiên bản phù hợp trong Chương này.</p><button class="btn" type="button" data-reset-state>Bỏ lọc</button></div>
+      <div class="when busy notice" role="status">Đang lưu phần viết và đặt bản chính…</div>
+      <div class="when error notice" role="alert"><p>Chưa làm được việc này ở trạng thái hiện tại.</p><button class="btn" type="button" data-reset-state>Xem trước lại</button></div>
+      <div class="stage normal off">
+        <div class="row"><span class="item"><b data-candidate-label>VI v5 · Viết lại cảnh cầu</b><small>Cùng Chương, cùng nhánh</small></span></div>
+        <div class="actions">
+          <button class="btn primary write" type="button" data-preview-target="v5" data-dialog="preview">Xem trước đổi bản chính</button>
+          <button class="btn write" type="button" data-preview-target="auto" data-dialog="preview">Dùng bản chính tự động…</button>
+        </div>
+      </div>
+    </div>
+    <div class="status-message" data-main-status role="status" hidden><span></span><button class="btn" type="button" data-undo-main hidden>Hoàn tác</button></div>
+    <div class="overlay" id="preview" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <h4 id="preview-title" tabindex="-1">Xem trước đổi bản chính</h4>
+      <div class="impact">
+        <article><h4>Đổi</h4><p data-change-main>VI v3 → VI v5. Mở thường và Tìm mặc định dùng VI v5.</p></article>
+        <article><h4>Giữ</h4><p>VI v3.2 đã gửi vẫn mở đúng mốc. Nhánh khác và bản dịch giữ bản riêng.</p></article>
+        <article><h4>Viết tiếp</h4><p>Kiểm lại điểm cục bộ. Nếu vị trí hỏng, dùng vị trí dự phòng trên bản hợp lệ.</p></article>
+      </div>
+      <details><summary>Neo Wiki, Timeline và lịch sử</summary><p>Neo đã ghim vẫn mở đúng bản cũ. Nếu neo theo bản chính mất vị trí, mở đích còn dùng được và báo việc cần rà. Xem đúng mốc cũ khi cần đối chiếu.</p></details>
+      <div class="when many notice">Nhiều neo cần rà. Mở từng nguồn để xem bản và vị trí tương ứng.</div>
+      <div class="actions"><button class="btn" type="button" data-close>Hủy</button><button class="btn primary" type="button" data-apply-main>Đặt làm bản chính</button></div>
+    </div></div>
+  </div>
+  <p class="tk-note">Phần chuẩn bị và ghi thành công chạy theo 17 §5.1–5.2. Mẫu có đường hoàn tác trong phiên thử. Điều kiện ở bản dựng cần chốt cùng hợp đồng.</p>
+</section>
+
+<section id="nguyen-tac">
+  <h2>5 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo A13 §9, 09 §N4 và 17 §5.1–5.3. Các quy tắc áp dụng khi ghép vào Soạn thảo.</p>
+  <div class="tk-rules">
+    <div class="tk-rule"><b>Mở đúng đích</b>Mở thường dùng bản chính, Viết tiếp thử điểm cục bộ, mở bản ghim dùng revision đã chỉ định và chỉ đọc.</div>
+    <div class="tk-rule"><b>Mốc nguồn nhìn thấy được</b>Gộp mốc theo A13 khi vượt sáu, giữ đầu và mốc được ghim. Xếp v5.9 trước v5.10.</div>
+    <div class="tk-rule"><b>Chọn trước khi ghi</b>Đổi bản chính qua xem trước tác động. Sơ đồ chỉ đổi cách xem khi kéo nền, và danh sách mở cùng điểm.</div>
+    <div class="tk-rule"><b>Hai cách kể, hai đường đi</b>Kể khác trở về cùng điểm. Rẽ truyện giữ hệ quả riêng. Việc nối một tuyến phải qua kiểm tra trạng thái.</div>
+  </div>
+</section>
+
+<section id="loi-vao">
+  <h2>6 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo 16 §2, A13 §6–8, T4 §1–2, F1 §2, F2 §2 và F6 §3. F1/F2 dưới đây là phần đề xuất ghép. Đếm từ thanh điều hướng khi Chương hoặc Truyện đã là ngữ cảnh hiện hành, gồm lượt vào Soạn thảo hoặc Truyện. Một lần chọn bằng Bảng lệnh tính như một lượt, gõ chữ lọc không tính là lệnh.</p>
+  <div class="tk-box table-scroll"><table class="tk-tb">
+    <thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead>
+    <tbody>
+      <tr><th>Cột Phiên bản</th><td>Soạn thảo → Phiên bản ở ray hoặc thanh trạng thái. Esc hoặc bấm lại nút mở để thu cột, trả focus về nơi mở.</td><td>2</td></tr>
+      <tr><th>So sánh</th><td>Soạn thảo → Phiên bản → So sánh. Đường nhanh đề xuất: Ctrl+Shift+P → So sánh hai bản trong Doc. Đóng trả về nút gọi và giữ đích viết.</td><td>3 hoặc 2</td></tr>
+      <tr><th>Mở đúng mốc</th><td>Soạn thảo → Phiên bản → mốc ghim hiện sẵn. Mốc thu gọn qua +n → mốc, trả focus về +n.</td><td>3, mốc hiếm 4</td></tr>
+      <tr><th>Tạo phiên bản</th><td>Soạn thảo → Phiên bản → Phiên bản mới. Đường nhanh đề xuất: Ctrl+Shift+P → Phiên bản mới. Lưu là lượt tiếp theo. Hủy trả focus về nút mở.</td><td>3 để mở, 3 để lưu qua Bảng lệnh</td></tr>
+      <tr><th>Đổi tên, lưu trữ</th><td>Soạn thảo → Phiên bản → ⋯ hoặc chuột phải → việc, hoặc Ctrl+Shift+P → lệnh cho bản được chọn. Đổi tên có lượt lưu. Sau khi cất, focus hàng còn lại gần nhất.</td><td>4 qua hàng, 2–3 qua Bảng lệnh</td></tr>
+      <tr><th>Sơ đồ, danh sách và điểm rẽ</th><td>Truyện → Nhánh → chọn điểm. Từ Soạn thảo có Bảng lệnh → Sơ đồ nhánh của Truyện ở Nâng cao. Đóng trả focus, vị trí cuộn và bộ lọc.</td><td>3 để chọn; 2 để mở qua Bảng lệnh</td></tr>
+      <tr><th>Đổi bản chính</th><td>Soạn thảo → Phiên bản → ⋯ → Đặt làm bản chính…; hoặc Truyện → Chương → ⋯ → Đặt làm bản chính…. Đường nhanh đề xuất: Ctrl+Shift+P → Đổi bản chính của Chương → Đặt làm bản chính khi đích đã chọn; đổi đích thêm một lượt.</td><td>4 để xem trước qua hàng, 3–4 để áp qua Bảng lệnh</td></tr>
+      <tr><th>Cần xử lý</th><td>Chỉ dẫn từ việc rà đã có nguồn hợp lệ đến đúng Chương hoặc điểm nối. Khi thiếu nguồn, giữ đường Quay lại về việc gốc. Số lượt phụ thuộc chỗ đang mở Cần xử lý.</td><td>1 từ hàng việc</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note">Các tên mục Bảng lệnh ở đây là nhãn đề xuất. Đăng ký lệnh thật và chép vào F1/F2 canvas do TL thực hiện khi chốt.</p>
+</section>
+
+<section id="tuong-tac">
+  <h2>7 · Đặc tả màn và Bảng tương tác</h2>
+  <p class="tk-sub">Theo thiet-ke-man §5–8, A11 §3–4, A12 P6 và tra cứu §A. Các dòng nút dùng chung áp dụng cùng bảng của mỗi màn. Dấu «—» nghĩa là thao tác không áp dụng.</p>
+  <details class="spec" open>
+    <summary>Màn Phiên bản · Soạn thảo</summary>
+    <h3>1 · Màn</h3><p>Bảng mẫu mục 1, phạm vi Chương/Doc trong nhánh hiện hành. Cùng cách vào cho Doc độc lập và bản dịch có Doc riêng.</p>
+    <h3>2 · Lối vào và lối ra</h3><p>Mục 6, mở cột 2 lượt, mở mốc ghim 3. Esc trong cửa sổ mốc hoặc khung phụ trả về điều khiển mở. Thu cột giữ đích viết.</p>
+    <h3>3 · Bố cục</h3><p>Ray T4, cột chỉ một khối, rộng 360 px theo ví dụ. Từ trên xuống: phạm vi, hàng phiên bản, dải mốc, So sánh. Thông tin mốc theo phiên thu dưới Nâng cao; bản lớn và so sánh vẫn có ở Cơ bản. Nếu khung viết hẹp hơn 1.100 px, đặc tả T4 dùng lớp phủ, không bỏ thanh trạng thái.</p>
+    <h3>4 · Thành phần tái dùng</h3><p>Button, SelectableList, Dropdown, MenuButton/ContextMenu, Picker, Floating, EmptyState/LoadingState/ErrorState; khung phụ A11 và dải mốc A13. Biến thể mới ở §D: bản đồ phiên bản gọn, nhóm mốc theo hàng đang chọn và đích mốc rộng.</p>
+    <h3>5 · Bảng tương tác</h3>
+    <div class="table-scroll"><table class="tk-tb"><thead><tr><th>Phần tử</th><th>Bấm · đôi · phải · kéo</th><th>Rê, focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead><tbody>
+      <tr><th>Phiên bản ở ray, trạng thái</th><td>Thu/mở · — · — · —</td><td>Nhãn Phiên bản</td><td>F6 theo T4; Enter/Space</td><td>Nhớ cột theo tab, trả focus khi đóng</td><td>—</td></tr>
+      <tr><th>Hàng phiên bản, ⋯</th><td>Chọn · — · cùng menu ↑↓: mở phụ, so sánh, đổi tên, lưu trữ, đặt chính · —</td><td>Viền hàng, hiện ⋯ cả focus</td><td>Tab, Enter; Shift+F10 menu</td><td>Chọn hàng đổi dải mốc; trả focus khi đóng menu. Mở tham chiếu chỉ ghi lịch sử đọc.</td><td>—</td></tr>
+      <tr><th>Hiển thị, Bỏ lọc</th><td>Chọn lọc hoặc bỏ · — · — · —</td><td>Nhãn và giá trị</td><td>Tab, phím chọn dropdown</td><td>Đổi hàng tại chỗ; bộ lọc trống có Bỏ lọc</td><td>Bỏ lọc</td></tr>
+      <tr><th>Mốc và +n mốc</th><td>Mở đúng mốc hoặc danh sách · — · menu phiên bản · —</td><td>Hiện dấu ghim, tên, giờ</td><td>Tab, Enter; Esc trở lại nơi gọi</td><td>Mở khung phụ chỉ đọc; không đổi điểm Viết tiếp</td><td>—</td></tr>
+      <tr><th>Phiên bản mới, So sánh, Đóng</th><td>Mở đúng hộp hoặc đóng · — · — · —</td><td>Nhãn nút</td><td>Enter/Space; Esc đóng</td><td>Về đúng nguồn; lỗi đọc dùng ErrorState, có Xem trước lại</td><td>—</td></tr>
+    </tbody></table></div>
+    <h3>6 · Phím mới</h3><p>Không có. Theo tra cứu §A6 và T4 §4. Khi bộ gõ đang ghép chữ, nhường Esc, Enter và mũi tên.</p>
+    <h3>7 · Trạng thái</h3><p>«Chương này mới có bản đang viết», «Không có phiên bản khớp bộ lọc», «Đang đọc phiên bản…», «Chưa làm được việc này ở trạng thái hiện tại» (conflict.state), «Kho chỉ mở để đọc». Nâng cao tắt vẫn có bản lớn và So sánh. Bản thử nhiều dữ liệu thêm hàng vào danh sách cuộn, giữ tiêu đề dài đọc được. Áp năm chủ đề và màu hệ thống Windows.</p>
+    <h3>8 · Chỉ số</h3><p>Xem mục 8, hàng Bản đồ phiên bản. Mở cột 2 lượt, mở mốc ghim 3, mốc gộp hiếm 4. Chỉ đếm điều khiển và chữ trong khung thử.</p>
+    <h3>9 · Bảng đối chiếu dữ liệu</h3>
+    <table class="tk-tb"><thead><tr><th>Chữ hoặc số</th><th>Nguồn</th></tr></thead><tbody>
+      <tr><td>VI v5, tên, nguồn</td><td>Doc/ngôn ngữ, <code>doc_versions.version_no</code>, <code>label</code>, <code>source_revision_id</code>; <code>ver_list</code>.</td></tr>
+      <tr><td>Bản chính, Đang viết</td><td><code>doc_heads.main_version_id/main_auto/working_revision_id</code>; <code>doc_version_tips.version_id/revision_id</code> đúng ngữ cảnh.</td></tr>
+      <tr><td>v5.12, giờ và lý do giữ</td><td><code>doc_checkpoints.created_utc_ms/revision_id</code>, <code>doc_pins.reason_code</code>. <b>Cần chốt:</b> thứ tự mốc công khai ổn định và hợp đồng mở revision ở khung phụ.</td></tr>
+    </tbody></table>
+  </details>
+  <details class="spec">
+    <summary>Màn So sánh · Hai bản hoặc hai mốc</summary>
+    <h3>1 · Màn</h3><p>Mục 1, cửa sổ lớn trong Chương/Doc. Hai nội dung chỉ đọc.</p>
+    <h3>2 · Lối vào và lối ra</h3><p>Soạn thảo → Phiên bản → So sánh (3), qua Bảng lệnh (2), hoặc mục So sánh của menu hàng (4). Đóng bằng Esc/Đóng so sánh, giữ hai lựa chọn và trả focus nơi gọi.</p>
+    <h3>3 · Bố cục</h3><p>Phía trên chọn cặp, nút Trước/Sau và bộ đếm. Hai cột đọc có một hàng tương ứng mỗi đoạn; chỗ trắng khi đoạn vắng. Cửa sổ chiếm khung nội dung ở 1.100 px. Chọn trùng revision hiện trạng thái trống, giữ hai ô chọn.</p>
+    <h3>4 · Thành phần tái dùng</h3><p>Dialog, Dropdown, Button, ErrorState. Thành phần mới §D: Bộ duyệt chỗ khác nhau với điểm hiện tại theo cả hai cột.</p>
+    <h3>5 · Bảng tương tác</h3>
+    <table class="tk-tb"><thead><tr><th>Phần tử</th><th>Bấm · đôi · phải · kéo</th><th>Rê, focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead><tbody>
+      <tr><th>Trước/Sau (ô chọn)</th><td>Đổi revision · — · — · —</td><td>Nhãn và giá trị</td><td>Tab, phím dropdown</td><td>Đang so sánh → cặp mới; giữ cặp khi lỗi và cho thử lại</td><td>Chọn lại cặp</td></tr>
+      <tr><th>← Trước, Sau →</th><td>Đến chỗ khác liền kề · — · — · —</td><td>Chú giải Page Up/Page Down</td><td>Enter/Space; Page Up/Page Down chỉ ở cụm nút</td><td>Viền hai cột, bộ đếm đọc được, dừng ở hai đầu</td><td>Nút chiều kia</td></tr>
+      <tr><th>Đóng so sánh</th><td>Đóng · — · — · —</td><td>Nhãn nút</td><td>Enter/Space, Esc</td><td>Về nơi gọi, không đổi bản đang viết</td><td>—</td></tr>
+    </tbody></table>
+    <h3>6 · Phím mới</h3><p>Page Up (khác biệt trước), Page Down (khác biệt sau), chỉ khi focus trong cụm nút duyệt. §A6 không có hai phím này. Ngoài cụm, giữ cuộn hệ thống. Bỏ qua khi <code>isComposing</code>; Tab đến cụm rồi dùng Enter/Space cũng được.</p>
+    <h3>7 · Trạng thái</h3><p>«Đang so sánh hai bản…», «Hai bên đang cùng một mốc. Chọn mốc khác để so sánh», «Hai bản giống nhau», «Chưa làm được việc này ở trạng thái hiện tại» (conflict.state, Xem trước lại). Bản ghim và kho chỉ đọc cùng dạng. Nâng cao tắt dùng hai bản lớn; nhiều khác biệt cuộn trong cửa sổ lớn. Dấu chữ phân biệt Thêm, Bỏ, Sửa, Dời trong cả năm chủ đề và Windows tương phản cao.</p>
+    <h3>8 · Chỉ số</h3><p>Mục 8, So sánh. Trước chưa có số F4 riêng. Một lượt qua khác biệt kế tiếp sau khi mở.</p>
+    <h3>9 · Bảng đối chiếu dữ liệu</h3><table class="tk-tb"><thead><tr><th>Chữ hoặc số</th><th>Nguồn</th></tr></thead><tbody>
+      <tr><td>Hai mốc và nội dung</td><td><code>ver_compare</code>, revision hai phía, 17 §5.3. Hiển thị theo vị trí đã trả; đoạn bị bỏ theo vị trí cũ.</td></tr>
+      <tr><td>Đã thêm, bỏ, sửa, dời</td><td><code>added/removed/changed/moved</code>, nối <code>paragraph_id</code>. Dời + Sửa chỉ một điểm dừng, có hai nhãn.</td></tr>
+    </tbody></table>
+  </details>
+  <details class="spec">
+    <summary>Màn Tạo, đổi tên và lưu trữ · Quản lý phiên bản</summary>
+    <h3>1 · Màn</h3><p>Mục 2, cùng Chương/Doc, nhánh và nguồn phiên bản.</p>
+    <h3>2 · Lối vào và lối ra</h3><p>Tạo từ cột 3 lượt, đổi tên/lưu trữ qua ⋯ 4, Bảng lệnh tắt còn 2–3. Hủy trả focus nơi gọi. Sau khi tạo giữ hàng mới nhìn thấy; sau khi lưu trữ focus hàng kế bên. Hộp Lưu trữ → Khôi phục trả hàng vào vị trí cũ.</p>
+    <h3>3 · Bố cục</h3><p>Form vừa theo A3 F12: dải nguồn/đích, Tên bản, tùy chọn gập, Hủy/Lưu. Đổi tên tại chỗ. Lưu trữ có danh sách riêng, rộng nút tối thiểu 24 px.</p>
+    <h3>4 · Thành phần tái dùng</h3><p>Button, SelectableList, TextField, Checkbox, Dialog, ContextMenu, EmptyState/LoadingState/ErrorState; form A3 F12, sửa tại chỗ F13, xóa và hoàn tác F24. Dùng lại xem trước ở mục 4 nếu chọn đổi bản chính.</p>
+    <h3>5 · Bảng tương tác</h3>
+    <table class="tk-tb"><thead><tr><th>Phần tử</th><th>Bấm · đôi · phải · kéo</th><th>Rê, focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead><tbody>
+      <tr><th>Phiên bản mới, Tên, Thêm tùy chọn</th><td>Mở, nhập, thu/mở · — · — · —</td><td>Focus tên đầu, nhãn đầy đủ</td><td>Tab, Enter lưu ngoài textarea, Esc hủy; nhường IME</td><td>Dải dự kiến, tên tùy chọn, tiến độ tại chỗ; giữ form nếu lỗi</td><td>Hủy trước lưu</td></tr>
+      <tr><th>Ghi thay đổi, Đặt làm bản chính, Lưu</th><td>Nhập, chọn, ghi · — · — · —</td><td>Nhãn chính xác</td><td>Tab, Space ô chọn, Enter nút</td><td>Lưu thành công hiện hàng. Nếu chọn bản chính, xem trước riêng.</td><td>Đổi lựa chọn; bản đã tạo có đường lưu trữ</td></tr>
+      <tr><th>Hàng, ⋯, Đổi tên</th><td>Chọn · đổi tên · cùng menu ⋯ · —</td><td>Hiện menu trên hover hoặc focus hàng</td><td>Shift+F10, Tab; Enter lưu tên, Esc giữ tên cũ</td><td>Đổi tên tại chỗ, validation dưới trường</td><td>Trước lưu: Hủy; sau lưu: đổi lại tên</td></tr>
+      <tr><th>Lưu trữ, Hoàn tác, Khôi phục</th><td>Cất hoặc lấy lại · — · — · —</td><td>Nhãn nút</td><td>Enter/Space, Esc đóng danh sách</td><td>Hàng rời danh sách, toast có Hoàn tác; bản đang viết/bản chính chỉ cất sau khi đổi đích. Mốc ghim giữ nguyên.</td><td>Hoàn tác hoặc Khôi phục trong Lưu trữ</td></tr>
+    </tbody></table>
+    <h3>6 · Phím mới</h3><p>Không có. Giữ §A6, nhường phím khi IME ghép chữ.</p>
+    <h3>7 · Trạng thái</h3><p>«Chưa có bản đặt tên», «Chưa có phiên bản trong Lưu trữ», «Không có phiên bản khớp bộ lọc», «Đang lưu phiên bản…», «Chưa làm được việc này ở trạng thái hiện tại» (conflict.state), «Kho chỉ mở để đọc». Nếu bản đang viết hoặc bản chính: hiện lý do và xem bản thay thế. Cơ bản vẫn dùng được; tên tiếng Việt dài xuống dòng. Có năm chủ đề và màu Windows.</p>
+    <h3>8 · Chỉ số</h3><p>Mục 8, Quản lý và Lưu phiên bản. F3 ghi Tạo ra toast, đổi tên chưa có, lưu trữ chưa có lối vào. Tạo xong qua Bảng lệnh 3 lượt nếu chấp nhận tên mặc định.</p>
+    <h3>9 · Bảng đối chiếu dữ liệu</h3>
+    <table class="tk-tb"><thead><tr><th>Chữ hoặc số</th><th>Nguồn</th></tr></thead><tbody>
+      <tr><td>Tên và dải v3 → v5.12 → v6</td><td><code>ver_create</code>; <code>doc_versions.label/version_no/source_revision_id</code>. Số bản mới do lõi cấp, ví dụ chỉ là mẫu.</td></tr>
+      <tr><td>Ghi thay đổi; lưu tên, lưu trữ, khôi phục</td><td><b>Cần chốt:</b> trường ghi chú, lệnh ghi tên/lưu trữ/khôi phục, trạng thái lưu trữ phiên bản, xử lý bản có ghim và biên Hoàn tác. Trạng thái mẫu theo F3 và A3 F12/F24.</td></tr>
+    </tbody></table>
+  </details>
+  <details class="spec">
+    <summary>Màn Nhánh và đường truyện · Sơ đồ, danh sách, điểm nối</summary>
+    <h3>1 · Màn</h3><p>Mục 3, phạm vi Truyện và điểm Chương/phiên bản ở nhánh tương ứng.</p>
+    <h3>2 · Lối vào và lối ra</h3><p>Truyện → Nhánh → điểm (3), hoặc Bảng lệnh → Sơ đồ nhánh (2). Esc, Quay lại hoặc đóng khung phụ giữ lựa chọn, phạm vi, vị trí cuộn và trả focus về điểm/nút đã mở.</p>
+    <h3>3 · Bố cục</h3><p>Canvas cuộn hai chiều, Chương mới ở trên, thông tin điểm bên phải. Sơ đồ/Danh sách đồng bộ. A11: cửa sổ vừa cho form tạo, lớn cho điểm nối nhiều dòng. Màu, nét và chữ cùng xác định Dạng 1, Dạng 2, nhánh giả định, điểm rẽ.</p>
+    <h3>4 · Thành phần tái dùng</h3><p>Button, SelectableList, Dropdown, ContextMenu, Floating, Dialog, EmptyState/LoadingState/ErrorState; A13 §5. Thành phần mới §D: Sơ đồ nhánh hai chiều với đích chấm tối thiểu 24 px và danh sách tương đương.</p>
+    <h3>5 · Bảng tương tác</h3>
+    <table class="tk-tb"><thead><tr><th>Phần tử</th><th>Bấm · đôi · phải · kéo</th><th>Rê, focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead><tbody>
+      <tr><th>Sơ đồ/Danh sách, nền</th><td>Đổi kiểu xem · — · — · kéo nền hai chiều. Đường không kéo: cuộn thanh hoặc Danh sách.</td><td>Focus khung, thấy viền</td><td>Tab; Enter/Space đổi kiểu; phím cuộn khi focus nền</td><td>Giữ điểm đã chọn; vị trí khung thay đổi</td><td>Đổi lại kiểu xem hoặc cuộn</td></tr>
+      <tr><th>Chấm, hàng, ⋯</th><td>Chọn · — · menu phiên bản như ⋯ · —</td><td>Tên + giờ khi rê và focus, kéo nền không đổi điểm</td><td>Tab, Enter, Shift+F10</td><td>Cập nhật chi tiết. Menu giữ thứ tự Mở, Tạo nhánh, Xem điểm nối theo ngữ cảnh.</td><td>—</td></tr>
+      <tr><th>Mở bản, Tạo nhánh, tên, phạm vi, phần sau</th><td>Mở chỉ đọc hoặc form; điền và tạo · — · — · —</td><td>Focus ô tên; nhìn đúng điểm rẽ</td><td>Tab, Enter/Space, Esc; nhường IME</td><td>Form nêu nguồn và phần kế thừa; thành công hiện nhánh tại chỗ</td><td>Hủy trước tạo, sau tạo theo nghiệp vụ nhánh</td></tr>
+      <tr><th>Đi thử lựa chọn, Kiểm tra cấu trúc</th><td>Chọn đường, chơi lại hoặc mở điểm cần rà · — · — · —</td><td>Nhãn lựa chọn tương ứng</td><td>Tab, Enter/Space, Esc</td><td>Hiện điểm nhập lại, kết thúc riêng hoặc điểm nối cần rà; lượt thử không ghi dữ liệu Truyện</td><td>Chơi lại</td></tr>
+      <tr><th>Xem điểm nối, chọn xử lý, Nối</th><td>So hồ sơ → cho qua hoặc quay lại sửa · — · — · —</td><td>Thấy nhãn trường và chỗ lệch</td><td>Tab, Enter/Space, Esc</td><td>Chỉ cho áp khi mọi hồ sơ và mệnh đề khớp hoặc từng khác biệt đã được cho qua có căn cứ; nếu về sau lệch, đánh dấu điểm nối cần rà</td><td>Hủy trước nối; Cần chốt cách gỡ điểm nối đã áp</td></tr>
+    </tbody></table>
+    <h3>6 · Phím mới</h3><p>Không có. §A6, A11. Shift+F10 dùng mẫu menu ngữ cảnh, không đặt phím toàn cục.</p>
+    <h3>7 · Trạng thái</h3><p>«Truyện mới có nhánh chính», «Không có Chương nào khớp bộ lọc», «Đang đọc sơ đồ nhánh…», «Chưa làm được việc này ở trạng thái hiện tại» (conflict.state), «Kho chỉ mở để đọc». Khi Nâng cao tắt: ẩn lối vào Nhánh, giữ Phiên bản. Nhiều Chương có danh sách 500 Chương và tên dài. Dạng và trạng thái có dấu chữ ở năm chủ đề, tương phản cao.</p>
+    <h3>8 · Chỉ số</h3><p>Mục 8, Sơ đồ và Điểm nối. F4 ghi 59 điều khiển, 892 ký tự, 39 nút biểu tượng, 33 đích nhỏ trước thay đổi. Lối xem thường 2–3 lượt.</p>
+    <h3>9 · Bảng đối chiếu dữ liệu</h3>
+    <table class="tk-tb"><thead><tr><th>Chữ hoặc số</th><th>Nguồn</th></tr></thead><tbody>
+      <tr><td>Nhánh, giả định, điểm rẽ, phần kế thừa</td><td><code>branch_meta.context_id/canon_code/fork_after_chapter_id/fork_anchor_id/carry_code</code>, <code>branch_fork_heads.revision_id</code>. Giờ mẫu theo mốc/source.</td></tr>
+      <tr><td>Dạng 1, Dạng 2, kết thúc, điểm nối</td><td><code>route_nodes.title/node_kind</code>, <code>route_edges.choice_label/choice_kind</code>, <code>route_merges.state/last_check</code>. <b>Cần chốt:</b> hợp đồng đọc sơ đồ, nhãn giờ khi chỉ có điểm Chương, dữ liệu mở đúng phiên bản ở nút tuyến, hành vi gỡ điểm nối.</td></tr>
+    </tbody></table>
+  </details>
+  <details class="spec">
+    <summary>Màn Đổi bản chính · Xem trước tác động</summary>
+    <h3>1 · Màn</h3><p>Mục 4, Chương và Doc trong đúng nhánh. Không dùng thao tác này để chọn nhánh chính cho Truyện.</p>
+    <h3>2 · Lối vào và lối ra</h3><p>Cột Phiên bản hoặc dòng Chương qua ⋯ (4), Bảng lệnh (3–4 gồm áp). Hủy/Esc trả focus. Áp xong cập nhật nhãn ở cột và dòng Chương, giữ đích đang viết cho đến lúc đổi đích an toàn.</p>
+    <h3>3 · Bố cục</h3><p>Hộp lớn, ba cột Đổi, Giữ, Viết tiếp, mở chi tiết neo khi cần. Trình bày xuất phát và đích thật trước ghi; đưa hành động có thể hoàn tác vào luồng xem trước.</p>
+    <h3>4 · Thành phần tái dùng</h3><p>Button, Dialog, ErrorState, xem trước A11. Biến thể mới §D: Xem trước đổi bản chính, dùng từ cột, dòng Chương hoặc form tạo.</p>
+    <h3>5 · Bảng tương tác</h3>
+    <table class="tk-tb"><thead><tr><th>Phần tử</th><th>Bấm · đôi · phải · kéo</th><th>Rê, focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead><tbody>
+      <tr><th>Xem trước, Dùng tự động</th><td>Mở dự báo đúng đích · — · — · —</td><td>Focus tiêu đề, nhãn đích</td><td>Tab, Enter/Space, Esc</td><td>Đổi/Giữ/Viết tiếp; đích tự động theo lần ghi nội dung gần nhất, bỏ qua bản trắng mới.</td><td>Hủy</td></tr>
+      <tr><th>Neo Wiki, Timeline và lịch sử</th><td>Thu/mở chi tiết · — · — · —</td><td>Focus hiện viền</td><td>Enter/Space</td><td>Cho thấy các neo ghim giữ đích, neo theo bản chính cần rà khi không còn đúng vị trí.</td><td>—</td></tr>
+      <tr><th>Đặt làm bản chính, Hủy</th><td>Áp hoặc đóng · — · — · —</td><td>Tên hành động cụ thể</td><td>Tab, Enter/Space, Esc; nhường IME</td><td>Chốt lưu rồi đổi trong một giao dịch. Lỗi giữ bản và đích cũ, có Xem trước lại. Thành công cập nhật nhãn tại chỗ.</td><td>Thử Hoàn tác trong mẫu. Bản dựng chờ chốt biên an toàn, luôn có thể chọn lại bản cũ qua xem trước.</td></tr>
+    </tbody></table>
+    <h3>6 · Phím mới</h3><p>Không có. Giữ §A6 và quy tắc nhường IME §5.</p>
+    <h3>7 · Trạng thái</h3><p>«Chưa có bản khác để đặt làm chính», «Không tìm thấy phiên bản phù hợp», «Đang lưu phần viết và đặt bản chính…», «Chưa làm được việc này ở trạng thái hiện tại» (conflict.state), «Kho chỉ mở để đọc». Giữ ở Cơ bản; nhiều neo dùng khối thu gọn. Áp năm chủ đề và Tương phản cao.</p>
+    <h3>8 · Chỉ số</h3><p>Mục 8, Đổi bản chính. F6 có dữ liệu và hành vi, chưa có xem trước tích hợp. Chuột từ hàng là đường ít dùng, còn Bảng lệnh để áp trong 3 lượt khi đã có đích.</p>
+    <h3>9 · Bảng đối chiếu dữ liệu</h3>
+    <table class="tk-tb"><thead><tr><th>Chữ hoặc số</th><th>Nguồn</th></tr></thead><tbody>
+      <tr><td>Đích mở thường, chính tự động</td><td><code>ver_set_main</code>, <code>doc_heads.main_version_id/main_auto</code>, 09 PB-02. Tự động dùng lần ghi gần nhất trong nhánh.</td></tr>
+      <tr><td>Viết tiếp, mốc đã gửi, neo cần rà</td><td><code>ed_resume_get</code>, <code>local_resume_points</code>, <code>doc_pins</code>, 17 §5.1. <b>Cần chốt:</b> hợp đồng xem trước theo neo và điều kiện đảo giao dịch khi điểm Viết tiếp đã đổi.</td></tr>
+    </tbody></table>
+  </details>
+</section>
+
+<section id="so-do">
+  <h2>8 · Số đo và mục cần ghép</h2>
+  <p class="tk-sub">Theo F4 §2–3 và F5 N11. Cột Sau đếm điều khiển đang hiện và ký tự trong khung thử ở khung nhìn 1440 × 900. Số quy đổi của hai khung A13 dùng cùng hệ số theo diện tích mẫu như F4 §3. Nút phụ chỉ hiện khi rê hoặc focus không tính vào trạng thái trang ban đầu.</p>
+  <div class="tk-box table-scroll"><table class="tk-tb">
+    <thead><tr><th>Màn/khung</th><th>Điều khiển · ký tự trước → sau</th><th>Đích nhỏ trước → sau</th><th>Thao tác trước → sau</th></tr></thead><tbody>
+      <tr><th>Bản đồ phiên bản</th><td>68 · 1.691 → 11 · 497 (quy đổi 19 · 852)</td><td>23 → 0</td><td>F2 chưa có số riêng → 2 mở, 3 mở mốc ghim</td></tr>
+      <tr><th>So sánh</th><td>— → 5 · 420</td><td>— → 0</td><td>— → 3 mở; 1 lượt nhảy khác biệt</td></tr>
+      <tr><th>Quản lý / Lưu phiên bản</th><td>— → 3 · 214 / 4 · 110</td><td>— → 0</td><td>Tạo ra toast → 3 lượt hoàn tất qua Bảng lệnh</td></tr>
+      <tr><th>Sơ đồ nhánh / Điểm nối</th><td>59 · 892 → 13 · 365 (quy đổi 26 · 737) / 2 · 223</td><td>33 → 0</td><td>— → 2 mở sơ đồ, 3 chọn điểm</td></tr>
+      <tr><th>Đổi bản chính / Xem trước</th><td>— → 2 · 182 / 1 · 275</td><td>— → 0</td><td>Chưa có xem trước → 3–4 lượt qua Bảng lệnh</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note">F4 cũ còn ghi 39 nút chỉ có biểu tượng ở sơ đồ. Mẫu dùng chữ trên chấm, nút ⋯ có tên truy cập. Các thao tác thường dùng đạt tối đa 3 lượt theo các đường trong mục 6.</p>
+  <div class="tk-box table-scroll"><table class="tk-tb">
+    <caption>F5 · Nhóm Phiên bản và nhánh</caption>
+    <thead><tr><th>Việc</th><th>Trước → nhãn đề xuất</th><th>Chỗ ghép</th></tr></thead>
+    <tbody>
+      <tr><th>Phiên bản, so sánh</th><td>Một phần → Đã vẽ</td><td><a href="#ban-do">Mục 1</a>, cột Phiên bản và cửa sổ so sánh</td></tr>
+      <tr><th>A1.2 hàng ghép 17</th><td>Bảng riêng → Mẫu ghép</td><td><a href="#ban-do">Mục 1</a>, nhãn bản chính và mở mốc ghim; <a href="#loi-vao">mục 6</a>, luồng vào/ra</td></tr>
+      <tr><th>Tạo, đổi tên, lưu trữ</th><td>Bảng riêng → Đã vẽ</td><td><a href="#quan-ly">Mục 2</a>, thêm/đổi tên, lưu trữ và khôi phục</td></tr>
+      <tr><th>Truyện có lựa chọn</th><td>Bảng riêng → Đã vẽ</td><td><a href="#nha-nhanh">Mục 3</a>, hai dạng lựa chọn, điểm rẽ, xem trước điểm nối</td></tr>
+      <tr><th>Đổi bản chính của Chương</th><td>Chưa có → Đã vẽ</td><td><a href="#ban-chinh">Mục 4</a>, xem trước đích mở và ảnh hưởng neo</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="ca-kiem">
+  <h2>9 · Ca kiểm</h2>
+  <p class="tk-sub">Theo A13 §10, 17 §5.1–5.3 và thiet-ke-man §11.4. Lặp lại các ca chuyển trạng thái ở 1440 × 900 và 1.100 px.</p>
+  <ul>
+    <li>Chọn v3, mở mốc v3.2 đã gửi, đóng khung phụ; nhãn Đang viết vẫn là v5. Dùng +10 để thấy v5.10 đứng sau v5.9.</li>
+    <li>So sánh hai mốc, dùng Page Up và Page Down trong cụm duyệt; chọn hai mốc trùng nhau rồi đổi lại. Esc trả focus.</li>
+    <li>Thử lưu tên trống, chọn gập tùy chọn, đổi tên bản cũ, lưu trữ → Hoàn tác, mở Lưu trữ → Khôi phục.</li>
+    <li>Kéo nền sơ đồ ngang và dọc. Rê chấm, focus chấm, mở menu chuột phải và Shift+F10; so cùng thứ tự. Đổi Danh sách, kiểm tên dài và 500 Chương.</li>
+    <li>Đi thử cả hai lựa chọn; mở điểm nối dự kiến, nhập căn cứ cho qua một khác biệt rồi áp. Với nhánh giả định, chỉ hiện các việc của nhánh.</li>
+    <li>Đổi bản chính, kiểm cột Phiên bản thay nhãn, khung phụ mốc đã gửi giữ nội dung. Thử Hủy, tự động, Hoàn tác và lỗi ghi trước khi chuyển đích.</li>
+    <li>Đổi qua năm chủ đề, bật Tương phản cao, kiểm đủ focus. Khi dựng app, thử IME Telex/VNI đang ghép chữ và cổng ghi thật.</li>
+  </ul>
+</section>
+</main>
+<script>
+const q = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const demos = all('.demo');
+const version = q('#version');
+const branches = q('#branches');
+const main = q('#main-version');
+const focusable = 'button:not(:disabled), a[href], input, select, textarea, summary, [tabindex="0"]';
+const visible = element => element && element.getClientRects().length > 0;
+let menu;
+let modal;
+let selected = 'v5';
+let point = 'ch12';
+let mainChoice = 'v3';
+let previousMain = 'v3';
+let pendingMain = 'v5';
+let diffIndex = 0;
+const originalName = 'Bản trước khi dời cảnh';
+const names = { v2: 'VI v2 · Bản trước khi dời cảnh', v3: 'VI v3 · Bản biên tập', v5: 'VI v5 · Viết lại cảnh cầu', en: 'EN v3 · Theo VI v3.3', v6: 'VI v6' };
+const points = {
+  ch13: ['Qua cửa sông', 'Nhánh chính · VI v1 · 16:20'],
+  ch12: ['Cầu Bến Gió', 'Nhánh chính · VI v5 · 10:12'],
+  fork: ['Điểm rẽ', 'Chương 12 · VI v3.2 · 09:40'],
+  route: ['Hạnh ở lại bến', 'Dạng 2 · Rẽ truyện · VI v1 · 11:24'],
+  loop: ['Qua nhà đò', 'Dạng 1 · Kể khác · Về cùng Chương · 08:18'],
+  ch11: ['Bên kia bãi', 'Nhánh chính · VI v2 · 16:30'],
+  ending: ['Đèn còn sáng', 'Kết thúc riêng · 15:05'],
+  plan: ['Điểm nối về Chương 15', 'Tuyến B chính thống · Dạng 2 · Dự kiến']
+};
+
+function closeMenu(restore = true) {
+  if (!menu) return;
+  menu.panel.hidden = true;
+  menu.trigger.setAttribute('aria-expanded', 'false');
+  if (restore) menu.trigger.focus();
+  menu = null;
+}
+
+function openMenu(id, trigger) {
+  const panel = q('#' + id);
+  if (menu?.panel === panel && menu.trigger === trigger && trigger.hasAttribute('data-menu')) {
+    closeMenu();
+    return;
+  }
+  closeMenu(false);
+  menu = { panel, trigger };
+  trigger.setAttribute('aria-expanded', 'true');
+  panel.hidden = false;
+  all('[role="menuitem"]', panel).find(visible)?.focus();
+}
+
+function closeModal(restore = true) {
+  if (!modal) return;
+  modal.layer.hidden = true;
+  if (restore && visible(modal.trigger)) modal.trigger.focus();
+  modal = null;
+}
+
+function openModal(id, trigger) {
+  const returnTo = modal?.trigger || menu?.trigger || trigger;
+  closeModal(false);
+  closeMenu(false);
+  const layer = q('#' + id);
+  layer.hidden = false;
+  modal = { layer, trigger: returnTo };
+  if (id.startsWith('diff')) {
+    const variant = q('[data-diff-state]', layer);
+    if (variant) variant.value = 'normal';
+    chooseDiff(0);
+  }
+  (q('input:not([type="checkbox"]), [tabindex="-1"]', layer) || all(focusable, layer).find(visible))?.focus();
+}
+
+function chooseVersion(target) {
+  selected = target;
+  all('.item[data-version]', version).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.version === target)));
+  all('[data-milestones]', version).forEach(group => { group.hidden = group.dataset.milestones !== target; });
+  q('[data-strip-label]').textContent = names[target]?.split(' · ')[0] || 'Phiên bản đã lưu';
+  q('[data-ref]').textContent = names[target] || 'Phiên bản đã lưu · Chỉ đọc';
+  q('#version-menu [data-dialog="diff"]').hidden = target !== 'v3' && target !== 'v5';
+  q('[data-handoff="rename"]').hidden = target !== 'v2';
+  q('[data-handoff="archive"]').hidden = target !== 'v2';
+  q('[data-handoff="preview"]').hidden = target === 'en';
+}
+
+function chooseDiff(index) {
+  if (!modal) return;
+  const layer = modal.layer;
+  const before = q('[data-pair="before"]', layer);
+  const after = q('[data-pair="after"]', layer);
+  const same = before && before.value === after.value;
+  const direction = before?.value === 'v5' ? 'reverse' : 'forward';
+  const variant = q('[data-diff-state]', layer)?.value || 'normal';
+  const showPairs = !same && ['normal', 'many'].includes(variant);
+  all('[data-example]', layer).forEach(grid => { grid.hidden = !showPairs || grid.dataset.example !== direction; });
+  for (const state of ['equal', 'loading', 'error']) {
+    const notice = q('[data-diff-' + state + ']', layer);
+    if (notice) notice.hidden = same || variant !== state;
+  }
+  if (before) layer.dataset.diffVariant = variant;
+  const empty = q('[data-diff-empty]', layer);
+  if (empty) empty.hidden = !same;
+  const count = showPairs ? (before ? 4 : 2) : 0;
+  diffIndex = Math.max(0, Math.min(index, count - 1));
+  all('[data-diff-row]', layer).forEach(row => { row.dataset.current = String(Number(row.dataset.diffRow) === diffIndex); });
+  const indicator = q('[data-diff-count]', layer);
+  indicator.hidden = variant === 'error' || variant === 'loading';
+  indicator.textContent = count ? (diffIndex + 1) + ' / ' + count : '0 chỗ khác nhau';
+  q('[data-step="-1"]', layer).disabled = diffIndex === 0;
+  q('[data-step="1"]', layer).disabled = diffIndex >= count - 1;
+  if (variant === 'many') q('[data-example="' + direction + '"] [data-current="true"]', layer)?.scrollIntoView({block:'nearest'});
+}
+
+function selectPoint(target, source) {
+  point = target;
+  all('[data-node]', branches).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.node === point)));
+  const [title, description] = points[target] || [q('b', source)?.textContent || 'Chương đã chọn', 'Nhánh chính'];
+  q('[data-node-title]').textContent = title;
+  q('[data-node-desc]').textContent = description;
+  q('[data-branch-ref]').textContent = title + ' · ' + description;
+  q('[data-fork-source]').textContent = title + ' · ' + description;
+  all('[data-can-join]').forEach(button => { button.hidden = point !== 'plan'; });
+  all('[data-branch-open], [data-can-fork]').forEach(button => { button.hidden = point === 'plan' || (button.hasAttribute('data-can-fork') && !['ch12', 'fork'].includes(point)); });
+}
+
+function setView(view) {
+  branches.dataset.view = view;
+  q('[data-graph]').hidden = view !== 'graph';
+  q('[data-branch-list]').hidden = view !== 'list';
+  all('button[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+}
+
+function setState(app, state) {
+  app.dataset.state = state;
+  const picker = q('.state[data-target="' + app.id + '"]');
+  if (picker) picker.value = state;
+  if (app === branches) setView(state === 'many' ? 'list' : 'graph');
+  if (app === version && state === 'normal') {
+    q('[data-version-filter]').value = 'all';
+    all('[data-row]', version).forEach(row => {
+      row.hidden = row.dataset.row === 'v2' && !q('[data-archive-entry]').hidden;
+    });
+    q('#version-rows').scrollTop = 0;
+  }
+}
+
+function setArchived(archived, message) {
+  q('[data-archivable]').hidden = archived;
+  q('[data-row="v2"]').hidden = archived;
+  if (archived && selected === 'v2') chooseVersion('v5');
+  q('[data-archive-entry]').hidden = !archived;
+  q('[data-archive-empty]').hidden = archived;
+  q('[data-archived-name]').textContent = q('[data-old-name]').textContent;
+  if (message) {
+    const status = q('[data-manage-status]');
+    status.hidden = false;
+    status.classList.toggle('undo', archived);
+    q('span', status).textContent = message;
+    q('[data-undo-archive]').hidden = !archived;
+    if (archived) q('[data-undo-archive]').focus();
+  }
+}
+
+function rename() {
+  if (q('#manage').dataset.state === 'readonly') return;
+  closeMenu(false);
+  q('[data-inline-rename]').hidden = false;
+  q('#rename-form input').value = q('[data-old-name]').textContent.slice('VI v2 · '.length);
+  q('#rename-form input').focus();
+  q('#rename-form input').select();
+}
+
+function closeRename() {
+  q('[data-inline-rename]').hidden = true;
+  q('[data-rename-row]').focus();
+}
+
+function showPreview(target, trigger) {
+  pendingMain = target;
+  const old = mainChoice === 'auto' ? 'Bản chính tự động' : names[mainChoice]?.split(' · ')[0];
+  const next = target === 'auto' ? 'bản có lần ghi gần nhất trong nhánh' : names[target]?.split(' · ')[0];
+  q('[data-change-main]').textContent = old + ' → ' + next + '. Mở thường và Tìm mặc định theo bản chính.';
+  q('[data-apply-main]').textContent = target === 'auto' ? 'Dùng bản chính tự động' : 'Đặt làm bản chính';
+  openModal('preview', trigger);
+}
+
+function showMain(selection, message, undo) {
+  mainChoice = selection;
+  const label = selection === 'auto' ? 'Bản chính · Tự động' : 'Bản chính · ' + names[selection].split(' · ')[0];
+  all('[data-main-label]').forEach(node => { node.textContent = label; });
+  q('[data-v3-label]').textContent = selection === 'v3' ? 'Chính · v3.2 đã gửi' : 'v3.2 đã gửi';
+  main.dataset.changed = String(selection !== 'v3');
+  const status = q('[data-main-status]');
+  status.hidden = !message;
+  status.classList.toggle('undo', Boolean(undo));
+  q('span', status).textContent = message;
+  q('[data-undo-main]').hidden = !undo;
+}
+
+q('#theme').addEventListener('change', event => { document.documentElement.dataset.chuDe = event.target.value; });
+q('#reset').addEventListener('click', () => {
+  closeMenu(false);
+  closeModal(false);
+  q('#theme').value = 'sang';
+  document.documentElement.dataset.chuDe = 'sang';
+  demos.forEach(app => setState(app, 'normal'));
+  all('form').forEach(form => form.reset());
+  all('.overlay details').forEach(detail => { detail.open = false; });
+  q('[data-inline-rename]').hidden = true;
+  q('[data-new-version]').hidden = true;
+  names.v2 = 'VI v2 · ' + originalName;
+  q('[data-old-name]').textContent = names.v2;
+  q('[data-row="v2"] .item b').textContent = names.v2;
+  q('[data-manage-status]').hidden = true;
+  q('[data-branch-status]').hidden = true;
+  q('[data-route-result]').hidden = true;
+  q('#route-decision').value = '';
+  q('[data-route-reason]').hidden = true;
+  q('[data-route-note]').value = 'Lão Tư rời tuyến ở đầu Chương 15.';
+  all('[data-play-state]').forEach(item => { item.hidden = true; });
+  q('[data-join]').disabled = true;
+  q('[data-pair="before"]').value = 'v3';
+  q('[data-pair="after"]').value = 'v5';
+  q('[data-graph]').scrollLeft = 0;
+  q('[data-graph]').scrollTop = 0;
+  version.dataset.open = 'true';
+  q('[data-toggle-panel]').setAttribute('aria-expanded', 'true');
+  q('[data-candidate-label]').textContent = names.v5;
+  setArchived(false, '');
+  chooseVersion('v5');
+  selectPoint('ch12');
+  showMain('v3', '', false);
+});
+
+document.addEventListener('change', event => {
+  const control = event.target;
+  if (control.matches('.state')) setState(q('#' + control.dataset.target), control.value);
+  if (control.matches('[data-pair], [data-diff-state]')) chooseDiff(0);
+  if (control.id === 'route-decision') {
+    q('[data-route-reason]').hidden = control.value !== 'pass';
+    q('[data-join]').disabled = control.value !== 'pass' || !q('[data-route-note]').value.trim();
+    q('[data-route-result]').hidden = control.value !== 'fix';
+    if (control.value === 'fix') q('[data-route-result]').textContent = 'Quay lại hồ sơ Lão Tư để sửa trước khi nối.';
+  }
+  if (control.matches('[data-version-filter]')) {
+    if (control.value === 'none') {
+      setState(version, 'filter');
+      q('[data-reset-state]', version.parentElement)?.focus();
+    } else {
+      all('[data-row]', version).forEach(row => { row.hidden = (control.value !== 'all' && row.dataset.kind !== control.value) || (row.dataset.row === 'v2' && !q('[data-archive-entry]').hidden); });
+      chooseVersion(q('[data-row]:not([hidden])', version).dataset.row);
+    }
+  }
+});
+
+document.addEventListener('click', event => {
+  const action = event.target.closest('button, a');
+  if (modal && event.target === modal.layer) closeModal();
+  if (menu && !menu.panel.contains(event.target) && !event.target.closest('[data-menu]')) closeMenu(false);
+  if (!action) return;
+  const { dialog, menu: menuId, node, point: revision, version: selection, view, step, handoff, previewTarget } = action.dataset;
+  if (selection) chooseVersion(selection);
+  if (node) selectPoint(node, action);
+  if (view) setView(view);
+  if (revision) q('[data-ref]').textContent = revision;
+  if (menuId) openMenu(menuId, action);
+  if (dialog === 'preview') showPreview(previewTarget, action);
+  else if (dialog) openModal(dialog, action);
+  if (step) {
+    chooseDiff(diffIndex + Number(step));
+    if (action.disabled) all('[data-step]', modal.layer).find(button => !button.disabled)?.focus();
+  }
+  if (action.hasAttribute('data-diff-retry')) {
+    q('[data-diff-state]', modal.layer).value = 'normal';
+    chooseDiff(0);
+    q('[data-step="1"]', modal.layer).focus();
+  }
+  if (action.hasAttribute('data-close')) closeModal();
+  if (action.hasAttribute('data-reset-state')) {
+    const app = action.closest('.demo');
+    setState(app, 'normal');
+    q('.state[data-target="' + app.id + '"]').focus();
+  }
+  if (action.hasAttribute('data-toggle-panel')) {
+    const expanded = action.getAttribute('aria-expanded') !== 'true';
+    version.dataset.open = String(expanded);
+    action.setAttribute('aria-expanded', String(expanded));
+  }
+  if (action.hasAttribute('data-rename')) rename();
+  if (action.hasAttribute('data-cancel-rename')) closeRename();
+  if (action.hasAttribute('data-archive')) {
+    closeMenu(false);
+    setArchived(true, 'Đã lưu trữ phiên bản.');
+  }
+  if (action.hasAttribute('data-undo-archive') || action.hasAttribute('data-restore')) {
+    if (action.hasAttribute('data-restore')) closeModal();
+    setArchived(false, 'Đã đưa phiên bản về danh sách.');
+    q('[data-rename-row]').focus();
+  }
+  if (action.hasAttribute('data-play')) {
+    all('[data-play-state]').forEach(item => { item.hidden = item.dataset.playState !== action.dataset.play; });
+  }
+  if (action.hasAttribute('data-join')) {
+    q('[data-route-result]').textContent = 'Đã nối tuyến về Chương 15.';
+    q('[data-route-result]').hidden = false;
+    action.disabled = true;
+    q('[data-close]', modal.layer).focus();
+  }
+  if (action.hasAttribute('data-apply-main')) {
+    previousMain = mainChoice;
+    showMain(pendingMain, 'Đã cập nhật bản chính.', true);
+    closeModal();
+  }
+  if (action.hasAttribute('data-undo-main')) {
+    showMain(previousMain, 'Đã trả lại bản chính trước đó.', false);
+    q('[data-preview-target="v5"]').focus();
+  }
+  if (handoff) {
+    event.preventDefault();
+    const trigger = menu?.trigger || action;
+    closeMenu(false);
+    if (handoff === 'preview' && selected !== 'en') {
+      q('#ban-chinh').scrollIntoView();
+      showPreview(selected, trigger);
+    }
+    if (handoff === 'create') {
+      q('#quan-ly').scrollIntoView();
+      openModal('create', trigger);
+    }
+    if (handoff === 'rename' || handoff === 'archive') {
+      q('#quan-ly').scrollIntoView();
+      if (handoff === 'rename') rename();
+      else if (q('#manage').dataset.state !== 'readonly') setArchived(true, 'Đã lưu trữ phiên bản.');
+    }
+  }
+});
+
+function contextTarget(target) {
+  const item = target.closest('[data-node], [data-row], [data-archivable]');
+  if (!item) return;
+  if (item.hasAttribute('data-node')) {
+    selectPoint(item.dataset.node, item);
+    openMenu('branch-menu', item);
+  } else {
+    const trigger = q('[data-menu]', item);
+    if (!visible(trigger)) return;
+    if (item.dataset.row) chooseVersion(item.dataset.row);
+    openMenu(trigger.dataset.menu, trigger);
+  }
+}
+
+document.addEventListener('contextmenu', event => {
+  if (!event.target.closest('[data-node], [data-row], [data-archivable]')) return;
+  event.preventDefault();
+  contextTarget(event.target);
+});
+
+document.addEventListener('dblclick', event => {
+  const row = event.target.closest('[data-rename-row]');
+  if (row) rename();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'F10' && event.shiftKey && event.target.closest('[data-node], [data-row], [data-archivable]')) {
+    event.preventDefault();
+    contextTarget(event.target);
+  } else if (event.key === 'Escape') {
+    if (menu) closeMenu();
+    else if (modal) closeModal();
+    else if (!q('[data-inline-rename]').hidden) closeRename();
+    else if (event.target.closest('.tools')) q('[data-toggle-panel]').click();
+  } else if (menu && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+    event.preventDefault();
+    const items = all('[role="menuitem"]', menu.panel).filter(visible);
+    const current = items.indexOf(event.target);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items[next]?.focus();
+  } else if (modal && event.key === 'Tab') {
+    const items = all(focusable, modal.layer).filter(visible);
+    const edge = event.shiftKey ? items[0] : items.at(-1);
+    if (event.target === edge || (event.shiftKey && !items.includes(event.target))) {
+      event.preventDefault();
+      (event.shiftKey ? items.at(-1) : items[0])?.focus();
+    }
+  } else if (modal && event.target.closest('[data-diff]') && ['PageUp', 'PageDown'].includes(event.key)) {
+    event.preventDefault();
+    chooseDiff(diffIndex + (event.key === 'PageDown' ? 1 : -1));
+    if (event.target.disabled) all('[data-step]', modal.layer).find(button => !button.disabled)?.focus();
+  }
+});
+
+q('#create-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(event.target);
+  const name = fields.get('versionName').trim();
+  names.v6 = name ? 'VI v6 · ' + name : 'VI v6';
+  q('[data-new-name]').textContent = names.v6;
+  q('[data-new-version]').hidden = false;
+  setState(q('#manage'), 'normal');
+  if (fields.has('makeMain')) {
+    const trigger = modal.trigger;
+    q('[data-candidate-label]').textContent = names.v6;
+    q('#ban-chinh').scrollIntoView();
+    showPreview('v6', trigger);
+  } else closeModal();
+});
+
+q('#rename-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = new FormData(event.target).get('rename').trim();
+  if (name) {
+    names.v2 = 'VI v2 · ' + name;
+    q('[data-old-name]').textContent = names.v2;
+    q('[data-row="v2"] .item b').textContent = names.v2;
+  }
+  closeRename();
+});
+
+q('[data-route-note]').addEventListener('input', event => {
+  q('[data-join]').disabled = !event.target.value.trim();
+});
+
+q('#branch-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = new FormData(event.target).get('branchName').trim();
+  if (!name) return;
+  q('[data-branch-status]').textContent = 'Đã tạo nhánh «' + name + '» từ điểm đang chọn.';
+  q('[data-branch-status]').hidden = false;
+  closeModal();
+});
+
+const graph = q('[data-graph]');
+let drag;
+graph.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || event.target.closest('button')) return;
+  drag = { x: event.clientX + graph.scrollLeft, y: event.clientY + graph.scrollTop };
+  graph.dataset.dragging = 'true';
+  graph.setPointerCapture(event.pointerId);
+});
+graph.addEventListener('pointermove', event => {
+  if (!drag) return;
+  graph.scrollLeft = drag.x - event.clientX;
+  graph.scrollTop = drag.y - event.clientY;
+});
+for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  graph.addEventListener(eventName, () => {
+    drag = null;
+    graph.dataset.dragging = 'false';
+  });
+}
+
+const longRows = [
+  { state: 'version', template: 'version-template', into: '#version-rows', count: 24, first: 7, label: 'VI v' },
+  { state: 'branches', template: 'chapter-template', into: '[data-branch-list]', count: 492, first: 19, label: 'Chương ' }
+];
+for (const item of longRows) {
+  const observer = new MutationObserver(() => {
+    const app = q('#' + item.state);
+    const root = q(item.into);
+    if (app.dataset.state !== 'many' || root.dataset.more === 'true') {
+      all('.sample-row', root).forEach(row => { row.hidden = app.dataset.state !== 'many'; });
+      return;
+    }
+    root.dataset.more = 'true';
+    for (let number = item.first; number < item.first + item.count; number++) {
+      const row = q('#' + item.template).content.firstElementChild.cloneNode(true);
+      row.classList.add('sample-row');
+      q('b', row).textContent = item.label + number + ' · Những ngày Hạnh trở lại bến tìm lá thư';
+      if (item.state === 'branches') q('button', row).dataset.node = 'ch' + number;
+      else q('button', row).dataset.version = 'v' + number;
+      root.append(row);
+    }
+  });
+  observer.observe(q('#' + item.state), { attributes: true, attributeFilter: ['data-state'] });
+}
+</script>
+</body>
+</html>
