@@ -76,6 +76,7 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 ## Nghiệm thu
 
 - [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - [x] Ô 6 · Khuôn bảng A (§8.5), gồm cách viết HTML/CSS và logic mô phỏng theo mục 8.
   - Canvas gốc không áp dụng cho dạng nộp HTML tĩnh. F1, F2, F4, F5 có hàng cập nhật trong bản đối chiếu; P-T21 ghép sau khi mẫu được duyệt.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
@@ -85,9 +86,9 @@ Nội dung từng mô-đun (Wiki P-T14, Timeline P-T17). Mã giao diện và n�
 
 ## Bàn giao
 
-- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục P-T11. Tra `tra-cuu-thiet-ke.md` 9–205, 227–233 và PR đang mở; `van-ban/` A10 10–63, T2 8–50/57–89, T4 8–52, A11 9–22/78–99, A12 14–25/34–35, A1.1 7–41/87–114, A1.2 §4 hàng 8/19 và 170–204, He-thiet-ke 10–36, Trang-thai 7–34, B2 1–13/30–40, B3 1–17/25–37, A5 100–110, B4 255–275, F1 17–89, F2 16–32, F3 21–35, F4 15–49, F5 8–65, F6 17–26. `bang/` A10 1122, F2 999, F3 1020, F4 991/1026, F6 985/1020 cho dữ liệu động. A0 bản chữ 265–271, HTML 2049–2056/3435–3466/4184–4194/4598–4610 vì bảng rời thiếu thẻ, toast và logic chip. 09 69–124/824–840; 16 138–153/170–182; 17 160–218/303–320; README thiết kế 7–36. Đối chiếu danh mục mã, lỗi, lệnh nền, hợp đồng Timeline và DDL N2/N6/M4 theo §9 đặc tả.
-- **Mẫu** 10 [HTML tĩnh](../thiet-ke/mau/P-T11/01-cong-cu-va-kiem-tra.html) và [đặc tả](../thiet-ke/dac-ta/P-T11-cong-cu-va-kiem-tra.md), nguồn canvas chép `1797408574-7b73`. [Bản đối chiếu F1–F6/A1.2](../thiet-ke/dac-ta/P-T11-doi-chieu-canvas.md).
-- **Trước → sau** Ba lối cụt → 0; bật Timeline Nâng cao 5 → 3 thao tác ở Truyện đang viết. A10 29/2.229 → 28/691 điều khiển/ký tự ở danh sách gói, 25/828 ở Tinh chỉnh. Công cụ nâng cao 94/2.686 → 15/731, 3 cỡ chữ. Đã đo 1440 × 900 và 1100 px.
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục P-T11. Lượt sửa đọc góp ý ở PR #292, `thiet-ke-man.md` §8.5/§11.4 và khuôn A10 HTML trong `<helmet>` (style, các đoạn dùng lại), `<header>`, mục 1 (dòng 1038–1080). Tra `tra-cuu-thiet-ke.md` 9–205, 227–233 và PR đang mở; `van-ban/` A10 10–63, T2 8–50/57–89, T4 8–52, A11 9–22/78–99, A12 14–25/34–35, A1.1 7–41/87–114, A1.2 §4 hàng 8/19 và 170–204, He-thiet-ke 10–36, Trang-thai 7–34, B2 1–13/30–40, B3 1–17/25–37, A5 100–110, B4 255–275, F1 17–89, F2 16–32, F3 21–35, F4 15–49, F5 8–65, F6 17–26. `bang/` A10 1122, F2 999, F3 1020, F4 991/1026, F6 985/1020 cho dữ liệu động. A0 bản chữ 265–271, HTML 2049–2056/3435–3466/4184–4194/4598–4610 vì bảng rời thiếu thẻ, toast và logic chip. 09 69–124/824–840; 16 138–153/170–182; 17 160–218/303–320; README thiết kế 7–36. Đối chiếu danh mục mã, lỗi, lệnh nền, hợp đồng Timeline và DDL N2/N6/M4 theo §9 đặc tả.
+- **Mẫu** Ba bảng theo khuôn A: [Công cụ và kiểm tra](../thiet-ke/mau/P-T11/cong-cu-va-kiem-tra.html), [Đổi mức và xem trước tác động](../thiet-ke/mau/P-T11/doi-muc-va-xem-truoc.html), [Công cụ theo phạm vi](../thiet-ke/mau/P-T11/cong-cu-theo-pham-vi.html). Đặc tả chín phần nằm dưới bản thử; [Gắn cảnh và đổi mức](../thiet-ke/dac-ta/P-T11-cong-cu-va-kiem-tra.md) giữ phần phức tạp. Canvas chép `1797408574-7b73`. [Đối chiếu F1–F6/A1.2](../thiet-ke/dac-ta/P-T11-doi-chieu-canvas.md).
+- **Trước → sau** Ba lối cụt → 0; bật Timeline Nâng cao 5 → 3 thao tác ở Truyện đang viết. A10 29/2.229 → 28/691 điều khiển/ký tự ở danh sách gói, 25/828 ở Tinh chỉnh. Công cụ nâng cao 94/2.686 → 15/731, 3 cỡ chữ. Ca danh sách dài 24/1.174 → 24/1.094 ở khung cuộn 500 Chương. Đã đo lại bản thử ở 1440 × 900 và 1100 px.
 - **Thành phần mới** Hàng mô-đun theo phạm vi, lối mở cấu hình tại đúng mục, Bộ công cụ của tôi, điểm đặt đầu/cuối cảnh, xem trước đổi mức. Đăng ký trước khi vẽ ở [PR #293](https://github.com/nguyenvanhoang0/Lilikan/pull/293); hàng «đã vẽ» và vị trí mẫu ở cùng PR. **Phím mới** Không.
 - **Cần chốt** Nguồn gói/override, dữ liệu tác động, rà nền, hợp đồng bộ lưu và ghi/hoàn tác neo. **Câu hỏi cho chủ dự án** Vị trí mời chọn bộ sau tạo Truyện, vòng đời bộ lưu, chọn phần cảnh và chỗ xem Có mặt/Được nhắc khi M7 tắt ở mục cuối bản đối chiếu.
-- **Tiêu hao** Hạn mức 5 giờ — → —, không có số đo trong phiên. 1 phiên; đỉnh ngữ cảnh không có số đo.
+- **Tiêu hao** Hạn mức 5 giờ — → —, không có số đo trong phiên. 2 phiên (vẽ và sửa); đỉnh ngữ cảnh không có số đo.

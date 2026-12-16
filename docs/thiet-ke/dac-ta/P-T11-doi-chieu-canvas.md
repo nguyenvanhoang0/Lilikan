@@ -1,6 +1,6 @@
 # P-T11 · Đối chiếu để ghép N3
 
-Các hàng dưới đây dùng để cập nhật canvas ở P-T21. Số đo là của mẫu P-T11. Bản chép canvas, F1–F6 và A0 trong repo vẫn do TL đồng bộ sau khi chủ dự án chốt mẫu. [Đặc tả từng màn](P-T11-cong-cu-va-kiem-tra.md)
+Các hàng dưới đây dùng để cập nhật canvas ở P-T21. Số đo là của mẫu P-T11. Bản chép canvas, F1–F6 và A0 trong repo vẫn do TL đồng bộ sau khi chủ dự án chốt mẫu. [Công cụ và kiểm tra](../mau/P-T11/cong-cu-va-kiem-tra.html) · [Đổi mức và xem trước tác động](../mau/P-T11/doi-muc-va-xem-truoc.html) · [Công cụ theo phạm vi](../mau/P-T11/cong-cu-theo-pham-vi.html) · [Lát cắt phức tạp](P-T11-cong-cu-va-kiem-tra.md)
 
 ## F1 · Điều hướng
 
@@ -31,7 +31,7 @@ Các hàng dưới đây dùng để cập nhật canvas ở P-T21. Số đo là
 
 ## F4 · Mật độ
 
-Dùng làm cột trước → sau khi ghép. Chromium đo trạng thái mở với khung 1440 × 900 và kiểm tràn ngang tại 1100 px. Số sau là cho lát cắt, gồm thanh điều hướng, tiêu đề và chân trạng thái. Ở chỗ A0 cũ chưa có phép đo tách riêng, để trống số trước. Số lượng chữ UI là số ký tự nhìn thấy của các nút, trường và khối chữ ở khung; các gói và tiêu đề mẫu có thể dài khác khi thay dữ liệu.
+Dùng làm cột trước → sau khi ghép. Chromium đo riêng bản thử trong khung 1440 × 900 và kiểm tràn ngang tại 1100 px. Đo ca 500 Chương ở đầu, giữa và cuối danh sách cuộn. Số sau là cho lát cắt, gồm thanh điều hướng, tiêu đề và chân trạng thái. Ở chỗ A0 cũ chưa có phép đo tách riêng, để trống số trước. Số lượng chữ UI là số ký tự nhìn thấy của các nút, trường và khối chữ ở khung; các gói và tiêu đề mẫu có thể dài khác khi thay dữ liệu.
 
 | Màn | Điều khiển / ký tự trước | Điều khiển / ký tự sau | Cỡ chữ sau |
 |---|---:|---:|---:|
@@ -43,7 +43,7 @@ Dùng làm cột trước → sau khi ghép. Chromium đo trạng thái mở v�
 | Hộp Công cụ nâng cao | 94 / 2.686 | 15 / 731 | 3 |
 | Đổi mức tại đầu tab và Bảng lệnh | Timeline 55 / 1.756, Wiki × Timeline 91 / 1.775 tính toàn tab | 12 / 397 | ≤4 |
 | Cột gắn đầu, cuối cảnh | 59 / 1.523 tính toàn Studio có cột Timeline | 9 / 540 | ≤4 |
-| Soạn thảo · lối vào hiệu lực | — | 14 / 319; 24 / 1.174 ở ca tên dài | ≤4 |
+| Soạn thảo · lối vào hiệu lực | — | 14 / 319; 24 / 1.094 ở ca tên dài | ≤4 |
 | Xem trước đổi mức | — | 10 / 409 | 3 |
 
 P-T14/P-T17 đo lại toàn tab khi đưa các lát cắt của P-T11 vào nội dung mô-đun. P-T21 đo toàn Studio nếu mở cột trong khi còn giữ các nhóm điều khiển ngoài N3.

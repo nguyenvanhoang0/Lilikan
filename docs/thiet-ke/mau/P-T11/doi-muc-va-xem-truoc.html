@@ -1,0 +1,800 @@
+<!doctype html>
+<!-- Dữ liệu mẫu, không phải hợp đồng. Các tên, trích đoạn và số lượng dùng để xem trạng thái. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Đổi mức và xem trước tác động</title>
+<style>
+
+.tkx {
+  color-scheme: light;
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --paper:#fff; --ink:#20302a; --muted:#58655e;
+  --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4; --btn:#233d32; --onbtn:#fff;
+  --rail:#233d32; --rail-ink:#fff; --rail-on:#3f6654; --rail-on-ink:#fff;
+  --line:#d5ded7; --focus:#1d5fd0; --warn:#8f5409; --err:#8a2a1d;
+  --color-toast:#233d32; --on-toast:#fff; --scrim:#071a1590;
+  --large:28px; --heading:18px; --body:14px; --small:12px;
+}
+.tkx[data-chu-de="giay-am"]{--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--paper:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--btn:#3c624f;--rail:#efe9db;--rail-ink:#2c332a;--rail-on:#3c624f;--line:#dcd2be;--color-toast:#2c332a}
+.tkx[data-chu-de="nga"]{--bg:#faf8f0;--bg2:#f6f2e4;--surface:#fffcf4;--paper:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--btn:#3e6b56;--rail:#f6f2e4;--rail-ink:#26382c;--rail-on:#3e6b56;--line:#dedac9;--color-toast:#26382c}
+.tkx[data-chu-de="dong-co"]{--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--paper:#fcfaf4;--ink:#24312b;--muted:#545c56;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--btn:#3e6b56;--rail:#e4eee3;--rail-ink:#24312b;--rail-on:#3e6b56;--line:#cfdccd;--color-toast:#24312b}
+.tkx[data-chu-de="toi"]{color-scheme:dark;--bg:#19231f;--bg2:#141c18;--surface:#232f28;--paper:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--btn:#abd2b8;--onbtn:#19231f;--rail:#12231c;--rail-ink:#e7efe8;--rail-on:#2d4034;--rail-on-ink:#e7efe8;--line:#45574b;--focus:#8db8ff;--err:#f4b3a6;--warn:#e8c27a;--color-toast:#abd2b8;--on-toast:#19231f}
+
+@media(forced-colors:active){
+  html .tkx[data-chu-de] {--bg:Canvas;--bg2:Canvas;--surface:Canvas;--paper:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;--sel:Canvas;--btn:Highlight;--onbtn:HighlightText;--rail:Canvas;--rail-ink:CanvasText;--rail-on:Highlight;--rail-on-ink:HighlightText;--line:ButtonText;--focus:Highlight;--err:CanvasText;--warn:CanvasText;--color-toast:Canvas;--on-toast:CanvasText;--scrim:transparent}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+.tkx{accent-color:var(--accent);font:var(--body)/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4,h5,p,ul,ol,dl,dd{margin:0}
+.frame h3{font-size:var(--large);line-height:1.25;overflow-wrap:anywhere}
+.frame :is(h4,h5){font-size:var(--heading);line-height:1.3}
+ul,ol{padding-inline-start:22px}
+small,.meta,.crumb,.status{font-size:var(--small);color:var(--muted)}
+.frame{display:none;min-height:900px;min-height:100svh;grid-template-rows:34px 52px auto 30px}
+
+
+.titlebar,.navbar{background:var(--rail);color:var(--rail-ink);border-bottom:1px solid var(--line)}
+.titlebar{font-size:var(--small);display:flex;align-items:center;padding:0 20px}
+.navbar{display:flex;align-items:center;gap:8px;padding:0 20px;white-space:nowrap}
+.brand{border:1px solid currentColor;border-radius:6px;width:29px;height:29px;display:grid;place-items:center;margin-right:10px;font-weight:700}
+.navitem{padding:7px 12px;text-decoration:none;color:inherit;border-radius:6px}
+.navitem[aria-current=page]{background:var(--rail-on);color:var(--rail-on-ink);font-weight:600}
+.navbar>:last-child{margin-left:auto}
+.workspace{position:relative;min-width:0;min-height:0;overflow:auto}
+.status{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);background:var(--bg2);padding:0 20px;gap:12px}
+.content{width:min(1120px,100%);margin:auto;padding:24px 28px 28px;min-width:0}
+.medium{width:min(820px,100%)}
+.heading{margin:12px 0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.heading p{margin-top:5px}
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crumb a{display:inline-flex;align-items:center;min-height:28px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow:auto}
+.tabs a,.tabs span{display:flex;align-items:center;min-height:36px;color:var(--ink);padding:4px 12px;white-space:nowrap;text-decoration:none;border-bottom:2px solid transparent}
+.tabs .selected{border-bottom-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stack{display:grid;gap:12px}
+.stack-sm{display:grid;gap:6px}
+.panel,.dialog,.notice,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.panel{padding:16px}
+.panel h4,.panel h5{margin-bottom:6px}
+.notice{padding:10px 14px;border-left:3px solid var(--accent)}
+.notice.warn{border-left-color:var(--warn)}
+.notice.err{border-left-color:var(--err)}
+.notice p+p{margin-top:4px}
+.label{font-weight:600}
+.row,.actions,.row-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.row-left{justify-content:flex-start}
+.actions{justify-content:flex-end}
+.actions.start{justify-content:flex-start}
+.btn,.icon,select,summary,.check{min-height:34px}
+.btn,.icon,select{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ctl);border-radius:6px;padding:5px 12px;color:var(--ink);background:var(--surface);text-decoration:none;white-space:normal;cursor:pointer}
+.btn:hover,.icon:hover,.card[href]:hover{background:var(--sel)}
+.btn.main{background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:600}
+.btn.quiet{background:transparent}
+.icon{width:36px;padding:2px 6px}
+.mark{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--muted);font-size:var(--small)}
+.mark.active{border-color:var(--accent);color:var(--accent)}
+.textlink{display:inline-flex;align-items:center;min-height:30px}
+.sep{border-top:1px solid var(--line);padding-top:12px}
+.module{display:grid;grid-template-columns:minmax(240px,1fr) minmax(90px,auto) 92px 76px;gap:12px;align-items:center;padding:8px 14px;min-height:51px;border-bottom:1px solid var(--line)}
+.module:last-child{border-bottom:0}
+.module p,.one-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.module:target,.module.selected{background:var(--sel)}
+.module .btn{font-size:var(--small);padding-inline:7px}
+.switch{display:inline-flex;justify-content:flex-end;align-items:center;gap:7px;min-height:34px;color:var(--ink);text-decoration:none;white-space:nowrap;padding:0 3px;font-size:var(--small)}
+.switch i{display:block;position:relative;width:34px;height:20px;border:1px solid var(--ctl);border-radius:12px;background:var(--surface)}
+.switch i:before{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ctl)}
+.switch.on i{background:var(--btn);border-color:var(--btn)}
+.switch.on i:before{background:var(--onbtn);left:17px}
+.switch:focus-visible{outline:2px solid var(--focus)}
+.tabs .selected,.switch[aria-disabled=true],.btn[aria-disabled=true]{cursor:default}
+.card{display:grid;align-content:start;gap:4px;padding:12px;text-decoration:none;color:var(--ink);min-width:0}
+.card .meta{margin-top:2px}
+.card .action{color:var(--accent);font-weight:600}
+.card[aria-disabled=true]{border-style:dashed}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.field,input[type=search],input[type=text]{border:1px solid var(--ctl);border-radius:6px;padding:7px 10px;min-height:36px;background:var(--surface);color:var(--ink);width:100%}
+.scrim{display:grid;place-items:center;min-height:100%;background:var(--scrim);padding:18px}
+.dialog{width:min(100%,var(--wide,640px));padding:20px;box-shadow:0 12px 40px var(--scrim);max-height:100%;overflow:auto}
+.dialog .heading{margin:0 0 14px;align-items:flex-start}
+.dialog h3{font-size:var(--heading)}
+.dialog .actions{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:90px 1fr;align-items:start;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.pair dt{font-weight:700}
+.doc{max-width:750px;padding:24px 32px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:275px}
+.prose{margin:12px 0;padding:9px 14px;border-left:2px solid var(--line);font:var(--heading)/1.6 "Source Serif 4",Georgia,serif}
+.prose.selected{background:var(--sel);border-color:var(--accent)}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:12px}
+.ray{display:grid;align-content:start;gap:4px;border-left:1px solid var(--line);padding-left:4px}
+.ray a,.ray span{min-height:38px;font-size:var(--small);padding:5px;text-align:center}
+.toast{background:var(--color-toast);color:var(--on-toast);border:1px solid var(--ctl);padding:7px 12px;border-radius:7px}
+.toast a{color:inherit}
+
+
+
+
+@media(max-width:1100px){
+  .content{padding-inline:20px}
+  .dialog.large{width:100%;min-height:100%;border-radius:0}
+  .scrim:has(.large){padding:0}
+  .card{padding:9px}
+  .module{gap:8px}
+}
+@media(max-width:760px){
+  .grid,.three{grid-template-columns:1fr}
+  .module{grid-template-columns:minmax(120px,1fr) 68px 63px}
+  .module .source{grid-column:1/-1;order:4}
+  .navbar{overflow:auto}
+}
+.workspace input[type=radio]{appearance:none;width:16px;height:16px;border:1px solid var(--ctl);border-radius:50%;background:var(--surface)}
+.workspace input[type=radio]:checked{border:5px solid var(--accent)}
+.workspace input[type=radio]:focus-visible{outline:2px solid var(--focus)}
+.tabs [aria-disabled=true]{color:var(--muted);border-bottom:2px dotted var(--ctl)}
+.tabs [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+
+
+/* Khung tài liệu và bảng theo A10 */
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.tk-tb{width:100%;border-collapse:collapse;font-size:13px}
+.tk-tb th,.tk-tb td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tk-tb th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg2)}
+.tk-tb td.n{white-space:nowrap;text-align:right}
+
+.tkx{--ink2:var(--muted);--line2:var(--line);min-height:100vh}
+[hidden]{display:none!important}
+.tk-top-controls{margin-top:16px}
+.tk-top-controls .btn{margin-left:auto}
+.dd{position:relative;display:inline-flex;align-items:center;gap:8px}
+.tk-toc{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.tk-toc a,.tk-case-list a{min-height:32px;display:inline-flex;align-items:center}
+.tk-app{height:900px;display:grid;grid-template-rows:34px 52px minmax(0,1fr);scroll-margin-top:10px}
+.tk-app>.frame{display:grid;grid-template-rows:minmax(0,1fr) 30px;min-height:0;min-width:0}
+.tk-app .titlebar.crumb{color:var(--rail-ink)}
+.tk-app .workspace:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.tk-app .tabs.seg{margin:0 0 18px}
+.tk-app .chapters{max-height:340px;overflow:auto;margin-top:6px}
+.tk-app .chapters a{justify-content:flex-start}
+.tk-note{margin:8px 0}
+.tk-case-list{display:flex;flex-wrap:wrap;gap:0 12px;padding:4px 0}
+.tk-case-list [aria-current=true]{font-weight:700;text-decoration-thickness:2px}
+.tk-detail{border-top:1px solid var(--line);padding:4px 0;margin-top:8px}
+.tk-detail summary{cursor:pointer;font-weight:600;padding:5px 0}
+.tk-spec{overflow:auto;padding:10px 0}
+.tk-spec p{margin:0 0 10px}
+.tk-spec ul,.tk-spec ol{margin:0 0 12px}
+.tk-spec table{margin:0 0 12px}
+.tk-table{overflow:auto}
+.tk-table code,.tk-spec code{white-space:normal;overflow-wrap:anywhere}
+.tk-caption{font-size:var(--small);color:var(--muted);margin-top:6px}
+.tk-toc a:focus-visible,.tk-case-list a:focus-visible{outline-offset:2px}
+@media(max-width:1100px){.tk-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.tkx .tk-pg{padding-inline:16px}.tkx h1{font-size:30px}.tk-rules{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<form class="tkx" data-chu-de="sang">
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Soạn thảo · cấu hình hiệu lực theo Truyện và Quyển</p>
+  <h1>Đổi mức ngay nơi đang viết và xem trước phần sẽ thay đổi.</h1>
+  <p class="tk-lead">Mở Timeline Nâng cao cho Truyện đang viết trong ba thao tác. Xem trước nêu phần sẽ bật, ẩn hoặc thay đổi cùng dữ liệu được giữ. Trở lại đúng Chương, tab hoặc phạm vi đã mở mẫu.</p>
+  <div class="tk-row tk-top-controls">
+    <div class="dd"><label class="tk-lbl" for="chu-de">Chủ đề</label><select id="chu-de"><option value="sang">Sáng</option><option value="giay-am">Giấy ấm</option><option value="nga">Ngà</option><option value="dong-co">Đồng cỏ</option><option value="toi">Tối</option></select></div>
+    <button class="btn" type="reset">Đặt lại</button>
+  </div>
+  <nav class="tk-toc" aria-label="Mục của bảng"><a href="#doi-muc">Đổi mức trong Timeline và Wiki × Timeline</a><a href="#gan-canh">Gắn đầu và cuối cảnh vào đoạn</a><a href="#xem-truoc">Xem trước, áp và hoàn tác</a></nav>
+</header>
+<section id="doi-muc">
+  <h2 id="ten-doi-muc">1 · Đổi mức trong Timeline và Wiki × Timeline</h2>
+  <p class="tk-sub">Theo A1.2 #25, A5 §5 và 17 §4.2–4.4. Cùng Truyện Mùa gió chướng, hãy mở Bảng lệnh để bật Timeline Nâng cao hoặc mở cấu hình Wiki × Timeline.</p>
+  <div class="tk-box tk-app" role="region" aria-labelledby="ten-doi-muc">
+    <div class="titlebar crumb">Soạn thảo — Lilikan</div>
+    <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="cong-cu-va-kiem-tra.html#tom-tat-trang-truyen" data-nav="Thư viện">Thư viện</a><a class="navitem" href="cong-cu-theo-pham-vi.html#pham-vi-bat" data-nav="Soạn thảo" aria-current="page">Soạn thảo</a><a class="navitem" href="cong-cu-theo-pham-vi.html#pham-vi-tim-kiem" data-nav="Tìm kiếm">Tìm kiếm</a><a class="navitem" href="cong-cu-va-kiem-tra.html#bo-cong-cu-mac-dinh" data-nav="Cài đặt">Cài đặt</a>
+      <a class="navitem" title="Ctrl+Shift+P" href="#tab-doi-muc-bang-lenh">Bảng lệnh</a>
+    </nav>
+    <section class="frame" id="tab-doi-muc-timeline" data-vung="Soạn thảo">
+  <div class="workspace" tabindex="-1"><div class="content"><div class="crumb"><a class="textlink" href="cong-cu-theo-pham-vi.html#pham-vi-bat">Soạn thảo</a></div><header class="heading"><div><h3>Timeline</h3><p class="meta">Truyện · Mùa gió chướng</p></div><a class="btn " href="#tac-dong-bat">Đổi mức</a></header><nav class="tabs" aria-label="Cách xem"><span class="selected" aria-current="page">Dọc</span><span tabindex="0" aria-disabled="true" title="Cần Timeline Nâng cao">Ngang</span><span tabindex="0" aria-disabled="true" title="Cần Timeline Nâng cao">Làn</span></nav><div class="stack"><div class="notice "><p><strong>Timeline · Cơ bản</strong></p><p>Đổi mức để mở chế độ Ngang và Làn.</p></div><section class="panel"><h4>Chương 12 · Cầu Bến Gió</h4><p class="meta">Hiên nhà · Bước chân dưới cầu</p></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-timeline-nang-cao" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><div class="crumb"><a class="textlink" href="cong-cu-theo-pham-vi.html#pham-vi-bat">Soạn thảo</a></div><header class="heading"><div><h3>Timeline</h3><p class="meta">Truyện · Mùa gió chướng</p></div><a class="btn " href="#tac-dong-ha">Đổi mức</a></header><nav class="tabs" aria-label="Mục"><span class="selected" aria-current="page">Ngang</span><a href="#tab-doi-muc-lan">Làn</a><a href="#tab-doi-muc-timeline">Dọc</a></nav><section class="panel"><h4>Chương 12 · Cầu Bến Gió</h4><p class="meta">Hiên nhà · Bước chân dưới cầu</p></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-lan" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><div class="crumb"><a class="textlink" href="cong-cu-theo-pham-vi.html#pham-vi-bat">Soạn thảo</a></div><header class="heading"><div><h3>Timeline</h3><p class="meta">Truyện · Mùa gió chướng</p></div><a class="btn " href="#tac-dong-ha">Đổi mức</a></header><nav class="tabs" aria-label="Mục"><a href="#tab-doi-muc-timeline-nang-cao">Ngang</a><span class="selected" aria-current="page">Làn</span><a href="#tab-doi-muc-timeline">Dọc</a></nav><section class="panel"><h4>Chương 12 · Cầu Bến Gió</h4><p class="meta">Hiên nhà · Bước chân dưới cầu</p></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-wiki-moc" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><div class="crumb"><a class="textlink" href="cong-cu-theo-pham-vi.html#pham-vi-bat">Soạn thảo</a></div><header class="heading"><div><h3>Wiki × Timeline</h3><p class="meta">Truyện · Mùa gió chướng</p></div><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-wiki-moc">Đổi mức</a></header><div class="stack"><div class="notice "><p><strong>Wiki × Timeline · Cơ bản</strong></p><p>Có mặt và Được nhắc theo Chương. Mở Đổi mức để xem các lớp có thể bật.</p></div><section class="panel"><h4>Chương 12 · Cầu Bến Gió</h4><p class="meta">Có mặt · Hạnh, Ông Sáu</p></section></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-bang-lenh" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Bảng lệnh" style="--wide:640px"><header class="heading"><div><h3>Bảng lệnh</h3><p class="meta">Ctrl+Shift+P</p></div></header><div class="stack"><label class="stack-sm">Tìm lệnh<input type="search" placeholder="Gõ tên lệnh hoặc đối tượng"></label><h5>Trong Truyện đang viết</h5><a class="card" href="#tac-dong-bat"><strong>Bật Timeline Nâng cao</strong><span class="meta">Truyện · Mùa gió chướng</span></a><a class="card" href="cong-cu-va-kiem-tra.html#tinh-chinh-wiki-moc"><strong>Đổi mức Wiki × Timeline</strong><span class="meta">Truyện · Mùa gió chướng</span></a><a class="card" href="cong-cu-va-kiem-tra.html#bo-cong-cu-quyen"><strong>Bộ công cụ của Quyển</strong><span class="meta">Quyển 2 · Gió trở mùa</span></a><a class="card" href="cong-cu-theo-pham-vi.html#nang-cao-cong-cu"><strong>Công cụ nâng cao</strong><span class="meta">Soạn thảo · Quyển 2 · Gió trở mùa</span></a><a class="card" href="#gan-canh-chon"><strong>Gắn đầu, cuối cảnh</strong><span class="meta">Khi đã chọn đoạn · Chương 12 · Cầu Bến Gió</span></a></div><div class="actions"><a class="btn " href="cong-cu-theo-pham-vi.html#pham-vi-bat">Đóng</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-trong" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><div class="crumb"><a class="textlink" href="cong-cu-theo-pham-vi.html#pham-vi-bat">Soạn thảo</a></div><header class="heading"><div><h3>Timeline</h3><p class="meta">Truyện · Mùa gió chướng</p></div><a class="btn " href="#tac-dong-bat">Đổi mức</a></header><div class="notice "><p><strong>Chưa có Chương trong Timeline.</strong></p><p>Xem cách bật và kiểm tra phạm vi ở Công cụ và kiểm tra.</p><a class="textlink" href="cong-cu-va-kiem-tra.html#tinh-chinh-timeline">Công cụ và kiểm tra</a></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-lenh-rong" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Bảng lệnh" style="--wide:640px"><header class="heading"><div><h3>Bảng lệnh</h3><p class="meta">Ctrl+Shift+P</p></div></header><div class="stack"><label class="stack-sm">Tìm lệnh<input type="search" value="mở khung lạ"></label><div class="notice "><p><strong>Không có lệnh phù hợp.</strong></p><a class="textlink" href="#tab-doi-muc-bang-lenh">Xóa truy vấn</a></div></div><div class="actions"><a class="btn " href="cong-cu-theo-pham-vi.html#pham-vi-bat">Đóng</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tab-doi-muc-dang-doc" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Timeline</h3><p class="meta">Mùa gió chướng</p></div></header><div class="notice "><p><strong>Đang đọc cấu hình của Truyện…</strong></p></div></div></div>
+  <footer class="status"><span>Đang đọc…</span><span></span></footer>
+</section>
+  </div>
+  <p class="tk-note">Chế độ Ngang và Làn ở mức Cơ bản có lý do thiếu mức. Đổi mức mở xem trước cho Truyện đang viết.</p>
+  <details class="tk-detail">
+    <summary>Biến thể và trạng thái</summary>
+    <nav class="tk-case-list" aria-label="Biến thể của Đổi mức trong Timeline và Wiki × Timeline"><a href="#tab-doi-muc-timeline" data-case>Timeline Cơ bản</a><a href="#tab-doi-muc-timeline-nang-cao" data-case>Ngang</a><a href="#tab-doi-muc-lan" data-case>Làn</a><a href="#tab-doi-muc-wiki-moc" data-case>Wiki × Timeline</a><a href="#tab-doi-muc-bang-lenh" data-case>Bảng lệnh theo ngữ cảnh</a><a href="#tab-doi-muc-trong" data-case>Chưa có Chương</a><a href="#tab-doi-muc-lenh-rong" data-case>Không có lệnh khớp</a><a href="#tab-doi-muc-dang-doc" data-case>Đang đọc cấu hình</a></nav>
+  </details>
+  <details class="tk-detail" id="dac-ta-doi-muc">
+    <summary>Đặc tả màn</summary>
+    <div class="tk-spec"><p><strong>1. Màn</strong> — Lát cắt đầu tab Timeline, Wiki × Timeline, và Bảng lệnh. Phạm vi đổi là Truyện hiện có. Dòng Bộ công cụ của Quyển dùng Quyển chứa Chương đang sửa. <a href="#tab-doi-muc-timeline">Timeline</a> · <a href="#tab-doi-muc-wiki-moc">Wiki × Timeline</a> · <a href="#tab-doi-muc-bang-lenh">Bảng lệnh</a></p><p><strong>2. Lối vào và lối ra</strong> — Bật Timeline Nâng cao trong Truyện đang viết bằng Ctrl+Shift+P (1) › kết quả Bật Timeline Nâng cao hiện sẵn trong nhóm của Truyện (2) › Bật Timeline Nâng cao trong xem trước (3). Có thể bấm Bảng lệnh ở thanh trong lát cắt. Từ Timeline đã mở, Đổi mức › Áp là 2. Chọn Ngang hoặc Làn thêm 1 tại tab. Từ Wiki × Timeline đã mở, Đổi mức (1) đưa đến ba hàng liên quan của Truyện, chọn mức của một hàng (2), áp (3 tại tab). Qua Bảng lệnh › Đổi mức Wiki × Timeline là 2 đến cấu hình. Từ thanh điều hướng khi tab chưa mở, Soạn thảo › ＋ tab › Wiki × Timeline › Đổi mức là 4 đến cấu hình, có đường 2 qua Bảng lệnh. Khi xong hoặc Esc, trả focus về nút Đổi mức hay đích gọi Bảng lệnh. Giữ tab, chọn lọc, mốc và vị trí trước đó nếu còn hiệu lực.</p><p><strong>3. Bố cục</strong> — Nút Đổi mức cạnh nhãn phạm vi, đầu tab. Timeline Cơ bản giữ Ngang và Làn ở trạng thái mờ kèm lý do «Cần Timeline Nâng cao» theo A1.2 #25. Nút Đổi mức dẫn tới xem trước; khi Nâng cao, Ngang và Làn chuyển sang khả dụng. Wiki × Timeline chỉ vẽ đầu tab và dòng khả dụng. Điều kiện tối thiểu của từng lớp lấy theo A5, 09, 17. Nếu Dữ kiện theo mốc tắt, lối của mô-đun ở 06 được ẩn; khi cả Wiki và Timeline khả dụng, phần Có mặt/Được nhắc Cơ bản có thể hiện ở nơi đã được A5 bố trí. Mức riêng của Quyển vẫn đi theo từng cột; không thêm điều khiển cấu hình ở từng ô lưới.</p><p><strong>4. Thành phần tái dùng</strong> — A11 Bảng lệnh, Button, Tabs, tiêu đề phạm vi A5. <strong>Thành phần mới</strong> là lối mở cấu hình tại đúng mục của 01. Nội dung Timeline và nội dung tra theo mốc để các phiếu mô-đun vẽ.</p><p id="tuong-tac-doi-muc"><strong>5. Bảng tương tác</strong></p><table class="tk-tb">
+<thead>
+<tr class="header">
+<th>Phần tử</th>
+<th>Chuột</th>
+<th>Rê và focus</th>
+<th>Phím</th>
+<th>Phản hồi</th>
+<th>Hoàn tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Thanh điều hướng, Bảng lệnh</td>
+<td>Như 01 · — · — · —</td>
+<td>Như 01</td>
+<td>Như 01</td>
+<td>Giữ ngữ cảnh Truyện và Quyển</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Đổi mức ở Timeline</td>
+<td>Mở xem trước mức đối diện của Truyện · — · — · —</td>
+<td>Chú thích tên Truyện và mức đích</td>
+<td>Enter</td>
+<td>Không đổi mức khi mới mở</td>
+<td>Theo 07</td>
+</tr>
+<tr class="odd">
+<td>Đổi mức ở Wiki × Timeline</td>
+<td>Mở Tinh chỉnh Truyện tại nhóm Wiki, Timeline, Dữ kiện theo mốc · — · — · —</td>
+<td>Nêu phạm vi Truyện</td>
+<td>Enter</td>
+<td>Focus hàng cần bật, giữ tab nguồn</td>
+<td>Theo 07</td>
+</tr>
+<tr class="even">
+<td>Ngang, Làn, Dọc</td>
+<td>Đổi cách xem Timeline nếu khả dụng · — · — · —</td>
+<td>Hiện lựa chọn hiện tại hoặc lý do cần Nâng cao</td>
+<td>↑↓ hoặc ←→ theo nhóm, Enter</td>
+<td>Giữ Truyện, chọn lọc và Chương</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Trường Tìm lệnh</td>
+<td>Focus/gõ · — · — · —</td>
+<td>Hiện truy vấn</td>
+<td>Gõ, ↑↓ đi tới kết quả, Esc đóng</td>
+<td>Lọc kết quả theo lệnh và đích hợp lệ</td>
+<td>Xóa truy vấn</td>
+</tr>
+<tr class="even">
+<td>Bật Timeline Nâng cao; Đổi mức Wiki × Timeline; Bộ công cụ của Quyển; Công cụ nâng cao; Gắn đầu, cuối cảnh</td>
+<td>Mở đích ghi trên kết quả · — · — · —</td>
+<td>Tên đích và phạm vi</td>
+<td>↑↓, Enter</td>
+<td>Kết quả bật Timeline mở 07 với mức chọn sẵn; các kết quả còn lại lần lượt mở 03a, 01, 04a và 04b</td>
+<td>Theo màn đích</td>
+</tr>
+<tr class="odd">
+<td>Công cụ và kiểm tra (tab trống), Soạn thảo, Đóng</td>
+<td>Mở cấu hình, trở lại tab hoặc đóng · — · — · —</td>
+<td>Đích đầy đủ</td>
+<td>Enter, Esc cho Đóng</td>
+<td>Về đúng focus</td>
+<td>—</td>
+</tr>
+</tbody>
+</table><p><strong>6. Phím mới</strong> — Không. Ctrl+Shift+P, Esc và phím A11 tra §A6.</p><p><strong>7. Trạng thái</strong> — «Timeline · Cơ bản» hoặc Nâng cao với các dạng xem đủ điều kiện. Trống «Chưa có Chương trong Timeline.» Lọc rỗng trong Bảng lệnh «Không có lệnh phù hợp.» và xóa truy vấn. «Đang đọc cấu hình của Truyện…» giữ tab đang đọc; rà nền ở 07. <code>db.busy</code> cho Thử lại tại đầu tab. «Kho chỉ mở đọc.» cho phép đổi kiểu xem đã khả dụng. Mô-đun tắt thì bỏ mục sử dụng khỏi ＋ tab/Bảng lệnh, giữ lệnh cấu hình có đích. Truyện dài dùng phạm vi một dòng và chú thích; 500 Chương và nội dung lưới được đo ở phiếu mô-đun. Cả sáu chế độ màu dùng chung như 01.</p><p><strong>8. Chỉ số</strong> — Bật Timeline Nâng cao 5 → 3 và áp cho Truyện đang viết. Wiki × Timeline 4 → 2 đến cấu hình qua Bảng lệnh. Tab đầy đủ F4 trước 55/1.756 (Timeline), 91/1.775 (Wiki × Timeline). Lát cắt điều hướng sau ≤12/397. Số đo toàn tab để các phiếu Wiki và Timeline chốt theo bố cục nội dung của họ.</p><p><strong>9. Bảng đối chiếu dữ liệu</strong></p><table class="tk-tb">
+<thead>
+<tr class="header">
+<th>Chữ, số hoặc trạng thái</th>
+<th>Nguồn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tên Truyện, Quyển, mức</td>
+<td>Tên theo 01. Mức và đích theo <code>cfg_scope_get</code>.</td>
+</tr>
+<tr class="even">
+<td>Ngang, Làn và phân bổ</td>
+<td><code>tl.multi</code> và <code>tl.series</code> trong danh mục mã.</td>
+</tr>
+<tr class="odd">
+<td>Lớp theo mốc</td>
+<td>A5 và <code>wiki.time</code>, <code>moc.know</code> trong danh mục mã.</td>
+</tr>
+<tr class="even">
+<td>Cần chốt</td>
+<td>Nguồn ngữ cảnh Bảng lệnh và đường dẫn giữ focus. Tên trong kết quả là chữ UI.</td>
+</tr>
+</tbody>
+</table></div>
+  </details>
+</section>
+<section id="gan-canh">
+  <h2 id="ten-gan-canh">2 · Gắn đầu và cuối cảnh vào đoạn</h2>
+  <p class="tk-sub">Theo 09 TL-03, 16 P04/P07 và 17 §6.1. Dùng vùng chọn trong Chương 12 Cầu Bến Gió để đặt hai biên Bản văn cho cùng phần cảnh.</p>
+  <div class="tk-box tk-app" role="region" aria-labelledby="ten-gan-canh">
+    <div class="titlebar crumb">Soạn thảo — Lilikan</div>
+    <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="cong-cu-va-kiem-tra.html#tom-tat-trang-truyen" data-nav="Thư viện">Thư viện</a><a class="navitem" href="cong-cu-theo-pham-vi.html#pham-vi-bat" data-nav="Soạn thảo" aria-current="page">Soạn thảo</a><a class="navitem" href="cong-cu-theo-pham-vi.html#pham-vi-tim-kiem" data-nav="Tìm kiếm">Tìm kiếm</a><a class="navitem" href="cong-cu-va-kiem-tra.html#bo-cong-cu-mac-dinh" data-nav="Cài đặt">Cài đặt</a>
+      <a class="navitem" title="Ctrl+Shift+P" href="#tab-doi-muc-bang-lenh">Bảng lệnh</a>
+    </nav>
+    <section class="frame" id="gan-canh-chon" data-vung="Soạn thảo">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="stack"><h4>Gắn đầu, cuối cảnh</h4><p class="meta">Bản văn · Chương 12 · Cầu Bến Gió</p><a class="btn " href="#gan-canh-chon-canh">Cảnh · Hiên nhà</a><dl><div class="pair"><dt>Đầu cảnh</dt><dd>Trước “Hạnh bước xuống bậc thềm.”</dd></div><div class="pair"><dt>Cuối cảnh</dt><dd>Sau “Ông giơ tay ra hiệu im lặng.”</dd></div></dl><div class="actions"><a class="btn " href="#gan-canh-chon">Chọn lại đoạn</a><a class="btn main" href="#gan-canh-da-gan">Gắn vào Bản văn</a></div></div></aside></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span>Chương 12 · Cầu Bến Gió</span></footer>
+</section><section class="frame" id="gan-canh-thieu" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="notice "><p><strong>Gắn đầu, cuối cảnh cần Timeline Nâng cao.</strong></p><p>Cấu hình áp cho Quyển đang viết.</p><a class="btn main" href="cong-cu-va-kiem-tra.html#tinh-chinh-timeline-quyen">Xem mức Timeline</a></div></aside></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span>Chương 12 · Cầu Bến Gió</span></footer>
+</section><section class="frame" id="gan-canh-da-gan" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="stack"><h4>Gắn đầu, cuối cảnh</h4><div class="notice "><p><strong>Đã gắn cảnh Hiên nhà.</strong></p><p>Hai biên đang trỏ vào Bản văn.</p></div><div class="toast">Đã gắn đầu, cuối cảnh · <a class="textlink" href="#gan-canh-chon">Hoàn tác</a></div><a class="textlink" href="#gan-canh-chon">Về đoạn đã gắn</a></div></aside></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span>Chương 12 · Cầu Bến Gió</span></footer>
+</section><section class="frame" id="gan-canh-dang-gan" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Gắn đầu, cuối cảnh</h3><p class="meta">Chương 12 · Cầu Bến Gió</p></div></header><div class="notice "><p><strong>Đang gắn cảnh…</strong></p><p>Hai biên bản văn được giữ trong lượt ghi.</p></div></div></div>
+  <footer class="status"><span>Đang lưu…</span><span>Chương 12 · Cầu Bến Gió</span></footer>
+</section><section class="frame" id="gan-canh-chon-canh" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Chọn cảnh" style="--wide:640px"><header class="heading"><div><h3>Chọn cảnh</h3><p class="meta">Chương 12 · Cầu Bến Gió</p></div></header><div class="stack"><label class="stack-sm">Tìm cảnh<input type="search" placeholder="Tên cảnh"></label><a class="btn " href="#gan-canh-chon">Hiên nhà</a><a class="btn " href="#gan-canh-chon">Bước chân dưới cầu</a></div><div class="actions"><a class="btn " href="#gan-canh-chon">Hủy</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="gan-canh-khong-khop" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="stack"><h4>Chọn cảnh</h4><label class="stack-sm">Tìm cảnh<input type="search" value="Bờ bên kia"></label><div class="notice "><p><strong>Không có cảnh khớp.</strong></p><p>Thử tên khác hoặc bỏ lọc.</p><a class="textlink" href="#gan-canh-chon">Bỏ lọc</a></div></div></aside></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="gan-canh-trong" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="notice "><p><strong>Chưa có đoạn để gắn.</strong></p><p>Viết bản văn trước, sau đó chọn đoạn đầu và đoạn cuối.</p><a class="textlink" href="cong-cu-theo-pham-vi.html#pham-vi-bat">Về vùng viết</a></div></aside></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="gan-canh-loi" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="notice err"><p><strong>Bản văn đã đổi.</strong></p><p>Giữ biên cũ. Chọn lại đoạn trên bản đang sửa.</p><a class="btn " href="#gan-canh-chon">Chọn lại đoạn</a></div></aside></div></div></div>
+  <footer class="status"><span>Chưa gắn</span><span>Chương 12 · Cầu Bến Gió</span></footer>
+</section><section class="frame" id="gan-canh-khoa" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content"><header class="heading"><div><h3>Chương 12 · Cầu Bến Gió</h3><p class="meta">Quyển 2 · Gió trở mùa › Mùa gió chướng</p></div><a class="btn " href="#gan-canh-chon">Cột Timeline</a></header><div class="grid"><article class="doc"><h4>Cầu Bến Gió</h4><p class="prose">Gió chướng về sớm hơn mọi năm. Hạnh khép cửa, nhìn ra đầu cầu.</p><p class="prose selected">Hạnh bước xuống bậc thềm. Dưới chân cầu, nước vỗ vào cột gỗ.</p><p class="prose selected">Ông Sáu đứng đợi từ lúc nào. Ông giơ tay ra hiệu im lặng.</p></article><aside class="panel stack"><div class="notice "><p><strong>Khung này chỉ đọc.</strong></p><p>Chuyển về khung đang giữ quyền sửa để gắn cảnh.</p><a class="btn " href="#gan-canh-chon">Về khung đang sửa</a></div></aside></div></div></div>
+  <footer class="status"><span>Chỉ đọc</span><span>Chương 12 · Cầu Bến Gió</span></footer>
+</section>
+  </div>
+  <p class="tk-note">Khi thiếu mức, Xem mức Timeline dẫn tới dòng Timeline của Quyển. Chọn lại đoạn giữ cảnh đang chọn và quay về vùng viết.</p>
+  <details class="tk-detail">
+    <summary>Biến thể và trạng thái</summary>
+    <nav class="tk-case-list" aria-label="Biến thể của Gắn đầu và cuối cảnh vào đoạn"><a href="#gan-canh-chon" data-case>Hai biên Bản văn</a><a href="#gan-canh-thieu" data-case>Timeline chưa bật mức</a><a href="#gan-canh-da-gan" data-case>Đã gắn và hoàn tác</a><a href="#gan-canh-dang-gan" data-case>Đang ghi hai biên</a><a href="#gan-canh-chon-canh" data-case>Chọn cảnh có sẵn</a><a href="#gan-canh-khong-khop" data-case>Lọc không khớp</a><a href="#gan-canh-trong" data-case>Chưa có đoạn</a><a href="#gan-canh-loi" data-case>Bản văn đã đổi</a><a href="#gan-canh-khoa" data-case>Khung chỉ đọc</a></nav>
+  </details>
+  <details class="tk-detail" id="dac-ta-gan-canh">
+    <summary>Đặc tả màn</summary>
+    <div class="tk-spec"><p><strong>1. Màn</strong> — Soạn thảo · Gắn đầu, cuối cảnh, phạm vi Chương/Doc trong Quyển hoặc Truyện, đúng ngữ cảnh nhánh. <a href="#gan-canh-chon">Vùng chọn</a> · <a href="#gan-canh-thieu">Cần mức cao hơn</a> · <a href="#gan-canh-da-gan">Đã gắn</a></p><p><strong>2. Lối vào và lối ra</strong> — Tại vùng viết có lựa chọn, thanh nổi Cảnh hoặc menu chuột phải › Gắn đầu, cuối cảnh (1 qua thanh nổi, 2 qua menu) › Gắn vào Bản văn (2 hoặc 3 tại vùng viết nếu đã chọn cảnh). Chưa có cảnh chọn 1 thêm tại hộp. Đường phụ qua Ctrl+Shift+P › Gắn đầu, cuối cảnh theo vùng đang chọn, rồi chọn cảnh và gắn, tối đa 4 khi chưa có cảnh. Ray Timeline › Gắn cảnh là đường tương đương khi chọn phần cảnh. Nếu mở được Timeline Cơ bản, lời giải thích dẫn tới đúng Timeline của Quyển (1). Esc đóng hộp chọn về phần gắn; quay lại/hủy phần gắn giữ vùng chọn; gắn xong focus vào đầu đoạn đã gắn, bảng ray vẫn mở.</p><p><strong>3. Bố cục</strong> — Lát cắt vùng viết với hai đoạn đã chọn và bảng cột. Bảng có phạm vi, cảnh hoặc phần cảnh đã chọn, hai biên Đầu cảnh/Cuối cảnh và nút ghi. Hai biên cùng Doc/revision, đầu bao gồm, cuối loại trừ. Nếu chọn theo đoạn cuối bao gồm, đặt biên sau ký tự cuối đoạn. Ghi vào neo Bản văn của phần cảnh đã chọn; neo Dàn ý độc lập. Không hỗ trợ kéo biên ở lát cắt này. Có đường «Chọn lại đoạn» và chọn bằng Shift với phím điều hướng. Nếu biên mơ hồ, cho chọn lại hoặc dẫn Cần gắn lại vào đúng vai trò nguồn.</p><p><strong>4. Thành phần tái dùng</strong> — Ray T4, thanh nổi T2, A11 Picker, A3 xem trước tác động khi nhiều mục; hiển thị vùng chọn sẵn có trong editor. <strong>Thành phần mới</strong> là điểm đặt đầu và cuối cảnh từ vùng chọn, tái dùng ở thanh nổi và cột Timeline, đối chiếu phiếu Timeline.</p><p id="tuong-tac-gan-canh"><strong>5. Bảng tương tác</strong></p><table class="tk-tb">
+<thead>
+<tr class="header">
+<th>Phần tử</th>
+<th>Chuột</th>
+<th>Rê và focus</th>
+<th>Phím</th>
+<th>Phản hồi</th>
+<th>Hoàn tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vùng viết, biên đầu/cuối</td>
+<td>Đặt con trỏ · chọn chữ mặc định · menu cùng lệnh Cảnh · kéo chọn vùng</td>
+<td>Viền và chữ ở biên, giữ vùng chọn khi chuyển focus</td>
+<td>Shift + phím điều hướng, Shift+F10 mở menu; nhường IME</td>
+<td>Tô vùng chọn và trích hai biên</td>
+<td>Đây là vùng chọn, chưa ghi</td>
+</tr>
+<tr class="even">
+<td>Cảnh trên thanh nổi, mục tương ứng của menu, Gắn cảnh của cột</td>
+<td>Mở phần gắn theo lựa chọn · — · chuột phải cùng mục nếu có ⋯ · —</td>
+<td>Hiện phạm vi, lý do thiếu mức</td>
+<td>Enter/Space, Esc để hủy</td>
+<td>Focus cảnh hoặc nút gắn; nếu Cơ bản dẫn đến 03a</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Cảnh hiện tại, ô tìm cảnh và từng hàng</td>
+<td>Mở chọn, lọc, chọn cảnh · mở hàng · — · —</td>
+<td>Tên cảnh, phần cảnh, Quyển</td>
+<td>Enter/Space, ↑↓, Enter và Esc A11</td>
+<td>Chọn một phần cảnh, đóng hộp</td>
+<td>Chọn lại trước ghi</td>
+</tr>
+<tr class="even">
+<td>Chọn lại đoạn, Về vùng viết, Về khung đang sửa</td>
+<td>Về đúng Doc/khung · — · — · —</td>
+<td>Tên Doc và quyền sửa</td>
+<td>Enter</td>
+<td>Giữ cảnh và biên trước đó đến khi chọn mới</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Gắn vào Bản văn</td>
+<td>Ghi hai biên · — · — · —</td>
+<td>Nêu đích Bản văn</td>
+<td>Enter sau khi hết ghép chữ</td>
+<td>Viền biên + toast «Đã gắn đầu, cuối cảnh» có Hoàn tác. Ghi một lượt</td>
+<td>Hoàn tác lượt gắn khi đích còn hợp lệ</td>
+</tr>
+<tr class="even">
+<td>Xem mức Timeline, Thử lại/Chọn lại, Hoàn tác</td>
+<td>Đến đúng hàng, xử lý hoặc trả neo trước · — · — · —</td>
+<td>Hiện rõ lý do</td>
+<td>Tab, Enter</td>
+<td>Giữ bản sửa nếu lưu sai; trả vị trí cũ sau hoàn tác</td>
+<td>Một lượt cho thao tác gắn</td>
+</tr>
+</tbody>
+</table><p><strong>6. Phím mới</strong> — Không. T4 chưa gán phím tạo/gắn cảnh từ vùng chọn. Giữ Ctrl+Z cho editor hiện có. <strong>Cần chốt</strong> hoàn tác liên mô-đun có đi vào cùng chồng Ctrl+Z hay dùng Hoàn tác riêng. Mẫu dùng nút Hoàn tác rõ đích.</p><p><strong>7. Trạng thái</strong> — «Gắn đầu, cuối cảnh» ở vùng chọn hợp lệ. «Chưa có đoạn để gắn.» khi trống. «Không có cảnh khớp.» khi lọc. «Đang gắn cảnh…» ở cột; giữ đoạn được chọn. <code>conflict.stale</code> «Bản văn đã đổi.» và Chọn lại đoạn sau xử lý xung đột. <code>conflict.edit_rights</code> «Khung này chỉ đọc.» và về khung giữ quyền sửa. «Gắn đầu, cuối cảnh cần Timeline Nâng cao.» khi Cơ bản. Timeline tắt ẩn lệnh mới; liên kết cũ dẫn cấu hình với ngữ cảnh và vẫn giữ bản văn. Nhiều cảnh dùng Picker; các đoạn dài cuộn trong khung. Chủ đề theo 01.</p><p><strong>8. Chỉ số</strong> — F2 3 thao tác đến một phần/lối cụt → 2 tại vùng viết nếu đã chọn cảnh qua thanh nổi; 3 nếu thêm lượt chọn cảnh. F4 cột Timeline cũ 59/1.523 cho cả Studio. Lát cắt sau tối đa 9/540, cỡ chữ giao diện ≤4, không đo lại các khối Soạn thảo ngoài phần gắn.</p><p><strong>9. Bảng đối chiếu dữ liệu</strong></p><table class="tk-tb">
+<thead>
+<tr class="header">
+<th>Chữ, số hoặc trạng thái</th>
+<th>Nguồn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tên cảnh và thứ tự phần</td>
+<td><code>timeline.v1.scene_get</code>, <code>tl_scenes.title</code>, <code>tl_scene_parts.part_order</code>.</td>
+</tr>
+<tr class="even">
+<td>Hai biên Bản văn hoặc Dàn ý</td>
+<td><code>tl_scene_parts.prose_anchor_id/prose_binding_no</code>, <code>outline_anchor_id/outline_binding_no</code> độc lập; <code>anchor_revisions</code>, ID đoạn và Unicode scalar theo 17 §6.1.</td>
+</tr>
+<tr class="odd">
+<td>Quyền và lỗi bản mới</td>
+<td><code>ed_doc_open</code> quyền sửa, Doc và rev; 17 §6.1, <code>conflict.stale</code> và <code>conflict.edit_rights</code>.</td>
+</tr>
+<tr class="even">
+<td>Cần chốt</td>
+<td>Lệnh chọn/ghi/hoàn tác phần cảnh, cách chọn khi một cảnh có nhiều phần cùng Doc và cách báo lỗi khi hai biên ở hai Doc. Ghi hẹp vào phần đã chọn trong cùng Doc.</td>
+</tr>
+</tbody>
+</table></div>
+  </details>
+</section>
+<section id="xem-truoc">
+  <h2 id="ten-xem-truoc">3 · Xem trước, áp và hoàn tác</h2>
+  <p class="tk-sub">Theo A11 §3, A10 §3 và 17 §4.4. Thử bật Nâng cao, hạ mức về Cơ bản, tắt mô-đun có phụ thuộc, áp bộ hoặc trả Quyển về mức của Truyện.</p>
+  <div class="tk-box tk-app" role="region" aria-labelledby="ten-xem-truoc">
+    <div class="titlebar crumb">Soạn thảo — Lilikan</div>
+    <nav class="navbar" aria-label="Điều hướng"><span class="brand" aria-hidden="true">L</span><a class="navitem" href="cong-cu-va-kiem-tra.html#tom-tat-trang-truyen" data-nav="Thư viện">Thư viện</a><a class="navitem" href="cong-cu-theo-pham-vi.html#pham-vi-bat" data-nav="Soạn thảo" aria-current="page">Soạn thảo</a><a class="navitem" href="cong-cu-theo-pham-vi.html#pham-vi-tim-kiem" data-nav="Tìm kiếm">Tìm kiếm</a><a class="navitem" href="cong-cu-va-kiem-tra.html#bo-cong-cu-mac-dinh" data-nav="Cài đặt">Cài đặt</a>
+      <a class="navitem" title="Ctrl+Shift+P" href="#tab-doi-muc-bang-lenh">Bảng lệnh</a>
+    </nav>
+    <section class="frame" id="tac-dong-bat" data-vung="Soạn thảo">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Bật Timeline Nâng cao</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Chế độ Ngang, Làn và phân bổ phần cảnh.</dd></div><div class="pair"><dt>Đổi</dt><dd>Timeline · Cơ bản → Nâng cao. 2 Quyển theo Truyện nhận mức mới.</dd></div><div class="pair"><dt>Giữ</dt><dd>16 Chương và các neo đã có. Quyển chỉnh riêng giữ mức của Quyển.</dd></div></dl><fieldset class="panel stack-sm"><legend>Rà dữ liệu đang có</legend>
+  <label class="check"><input type="radio" name="run" checked> Rà dần trong nền</label>
+  <label class="check"><input type="radio" name="run"> Rà phạm vi này ngay</label>
+  <label class="check"><input type="radio" name="run"> Chỉ rà thay đổi mới</label>
+    </fieldset></div><div class="actions"><a class="btn " href="#tab-doi-muc-timeline">Hủy</a><a class="btn main" href="#tac-dong-da-ap">Bật Timeline Nâng cao</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-ha" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Hạ Timeline về Cơ bản</strong></p><dl><div class="pair"><dt>Ẩn</dt><dd>Chế độ Ngang, Làn và lệnh phân bổ cảnh của Nâng cao.</dd></div><div class="pair"><dt>Đổi</dt><dd>Timeline · Nâng cao → Cơ bản. Dừng rà Nâng cao ở đích này.</dd></div><div class="pair"><dt>Giữ</dt><dd>6 cảnh, các neo đã ghi và thứ tự kể. Bật lại để dùng đầy đủ.</dd></div></dl></div><div class="actions"><a class="btn " href="#tab-doi-muc-timeline-nang-cao">Hủy</a><a class="btn main" href="#tac-dong-da-ha">Về Cơ bản</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-ha-quyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Hạ Timeline về Cơ bản</strong></p><dl><div class="pair"><dt>Ẩn</dt><dd>Chế độ Ngang, Làn và lệnh phân bổ cảnh của Nâng cao.</dd></div><div class="pair"><dt>Đổi</dt><dd>Timeline · Nâng cao → Cơ bản. Dừng rà Nâng cao ở đích này.</dd></div><div class="pair"><dt>Giữ</dt><dd>6 cảnh, các neo đã ghi và thứ tự kể. Bật lại để dùng đầy đủ.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-quyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Về Cơ bản</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-bat-quyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Bật Timeline Nâng cao</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Chế độ Ngang, Làn và phân bổ phần cảnh.</dd></div><div class="pair"><dt>Đổi</dt><dd>Timeline của Quyển · Cơ bản → Nâng cao.</dd></div><div class="pair"><dt>Giữ</dt><dd>Mức của Truyện và các Quyển khác.</dd></div></dl><fieldset class="panel stack-sm"><legend>Rà dữ liệu đang có</legend>
+  <label class="check"><input type="radio" name="run" checked> Rà dần trong nền</label>
+  <label class="check"><input type="radio" name="run"> Rà phạm vi này ngay</label>
+  <label class="check"><input type="radio" name="run"> Chỉ rà thay đổi mới</label>
+    </fieldset></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-timeline-quyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Bật Timeline Nâng cao</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-bat-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Bật Timeline Nâng cao</strong></p><dl><div class="pair"><dt>Đổi</dt><dd>Timeline mặc định · Cơ bản → Nâng cao.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-tat" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Tắt Wiki</strong></p><dl><div class="pair"><dt>Tắt</dt><dd>Wiki, Quan hệ và thế giới, Mệnh đề, Dữ kiện theo mốc (cần Wiki).</dd></div><div class="pair"><dt>Ẩn</dt><dd>Lối Wiki và Wiki × Timeline; dừng gợi ý và việc nền mới của các mục đã tắt.</dd></div><div class="pair"><dt>Giữ</dt><dd>300 hồ sơ và liên kết đã ghi. Bật lại Wiki để dùng hồ sơ.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun">Hủy</a><a class="btn main" href="#tac-dong-da-tat">Tắt Wiki</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-tat-quyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Tắt Wiki ở Quyển này</strong></p><dl><div class="pair"><dt>Tắt</dt><dd>Wiki, Quan hệ và thế giới, Mệnh đề, Dữ kiện theo mốc (cần Wiki).</dd></div><div class="pair"><dt>Ẩn</dt><dd>Lối Wiki và Wiki × Timeline; dừng gợi ý và việc nền mới của các mục đã tắt.</dd></div><div class="pair"><dt>Giữ</dt><dd>300 hồ sơ và liên kết đã ghi. Bật lại Wiki để dùng hồ sơ.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-wiki-quyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Tắt Wiki</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-da-ap" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mùa gió chướng</p></div></header><div class="stack"><div class="notice "><p><strong>Timeline đã bật Nâng cao.</strong></p><p>Dữ liệu đã ghi được giữ lại.</p><a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác lượt áp</a></div><div class="notice "><p><strong>Đang rà thay đổi trong nền…</strong></p><p>Chế độ Nâng cao đã sẵn sàng để dùng.</p><a class="textlink" href="#tac-dong-tam-dung">Tạm dừng</a></div><div class="actions"><a class="btn main" href="#tab-doi-muc-timeline-nang-cao">Quay lại</a></div><div class="toast">Timeline đã bật Nâng cao. · <a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-da-ap-quyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><div class="notice "><p><strong>Đã tắt mô-đun.</strong></p><p>Dữ liệu đã ghi được giữ lại.</p><a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác lượt áp</a></div><div class="actions"><a class="btn main" href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-quyen">Quay lại</a></div><div class="toast">Đã tắt mô-đun. · <a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-da-ap-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><div class="notice "><p><strong>Đã tắt mô-đun.</strong></p><p>Dữ liệu đã ghi được giữ lại.</p><a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác lượt áp</a></div><div class="actions"><a class="btn main" href="cong-cu-va-kiem-tra.html#bo-cong-cu-mac-dinh">Quay lại</a></div><div class="toast">Đã tắt mô-đun. · <a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-da-ap-bo" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mùa gió chướng</p></div></header><div class="stack"><div class="notice "><p><strong>Đã áp bộ công cụ.</strong></p><p>Dữ liệu đã ghi được giữ lại.</p><a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác lượt áp</a></div><div class="actions"><a class="btn main" href="#tab-doi-muc-timeline">Quay lại</a></div><div class="toast">Đã áp bộ công cụ. · <a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-da-ha" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mùa gió chướng</p></div></header><div class="stack"><div class="notice "><p><strong>Đã đổi mức Timeline.</strong></p><p>Dữ liệu đã ghi được giữ lại.</p><a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác lượt áp</a></div><div class="actions"><a class="btn main" href="#tab-doi-muc-timeline">Quay lại</a></div><div class="toast">Đã đổi mức Timeline. · <a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-da-tat" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mùa gió chướng</p></div></header><div class="stack"><div class="notice "><p><strong>Đã tắt mô-đun.</strong></p><p>Dữ liệu đã ghi được giữ lại.</p><a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác lượt áp</a></div><div class="actions"><a class="btn main" href="cong-cu-theo-pham-vi.html#pham-vi-tat">Quay lại</a></div><div class="toast">Đã tắt mô-đun. · <a class="textlink" href="#tac-dong-hoan-tac">Hoàn tác</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-tam-dung" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mùa gió chướng</p></div></header><div class="notice "><p><strong>Đã tạm dừng rà ở lô đã ghi.</strong></p><p>Tiếp tục từ mốc đã lưu.</p><a class="textlink" href="#tac-dong-da-ap">Tiếp tục rà</a></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-hoan-tac" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="content medium"><header class="heading"><div><h3>Công cụ và kiểm tra</h3><p class="meta">Mùa gió chướng</p></div></header><div class="stack"><div class="notice "><p><strong>Đã hoàn tác lượt áp.</strong></p><p>Cấu hình trước đó đã được khôi phục. Dữ liệu được giữ lại.</p></div><div class="actions"><a class="btn main" href="#tab-doi-muc-timeline">Quay lại</a></div></div></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-chua-co-du-lieu" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Bật Timeline Nâng cao</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Chế độ Ngang, Làn và phân bổ phần cảnh.</dd></div><div class="pair"><dt>Giữ</dt><dd>Chưa có dữ liệu cần rà.</dd></div></dl></div><div class="actions"><a class="btn " href="#tab-doi-muc-trong">Hủy</a><a class="btn main" href="#tac-dong-da-ap">Bật Timeline Nâng cao</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-chi-doc" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mùa gió chướng</p></div></header><div class="stack"><div class="notice "><p><strong>Kho chỉ mở đọc.</strong></p></div><dl><div class="pair"><dt>Đổi</dt><dd>Timeline · Cơ bản → Nâng cao.</dd></div><div class="pair"><dt>Giữ</dt><dd>16 Chương và các neo đã có.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#bo-cong-cu-chi-doc">Đóng</a></div></section></div></div>
+  <footer class="status"><span>Chỉ đọc</span><span></span></footer>
+</section><section class="frame" id="tac-dong-loi-luu" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mùa gió chướng</p></div></header><div class="notice err"><p><strong>Chưa lưu được.</strong></p><p>Phần bạn đang viết vẫn được giữ lại trên màn hình. Cấu hình chưa đổi.</p><a class="textlink" href="#tac-dong-bat">Thử lưu lại</a></div><div class="actions"><a class="btn " href="cong-cu-theo-pham-vi.html#pham-vi-bat">Về vùng viết</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-nguon-doi" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mùa gió chướng</p></div></header><div class="notice warn"><p><strong>Cấu hình hoặc dữ liệu liên quan vừa thay đổi.</strong></p><p>Tải lại tác động trước khi áp.</p><a class="textlink" href="#tac-dong-bat">Xem trước lại</a></div><div class="actions"><a class="btn " href="#tab-doi-muc-timeline">Hủy</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-tat-timeline" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Tắt Timeline</strong></p><dl><div class="pair"><dt>Tắt</dt><dd>Timeline, Lịch và thời gian thế giới, Dữ kiện theo mốc (cần Timeline).</dd></div><div class="pair"><dt>Ẩn</dt><dd>Lối Timeline, Wiki × Timeline và Gắn cảnh ở phạm vi bị ảnh hưởng.</dd></div><div class="pair"><dt>Giữ</dt><dd>6 cảnh, các neo, lịch và dữ kiện theo mốc đã ghi. Wiki vẫn tra theo khả năng còn bật.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-timeline">Hủy</a><a class="btn main" href="#tac-dong-da-tat">Tắt Timeline</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-tat-timeline-quyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Tắt Timeline của Quyển</strong></p><dl><div class="pair"><dt>Tắt</dt><dd>Timeline, Lịch và thời gian thế giới, Dữ kiện theo mốc (cần Timeline).</dd></div><div class="pair"><dt>Ẩn</dt><dd>Lối Timeline, Wiki × Timeline và Gắn cảnh ở phạm vi bị ảnh hưởng.</dd></div><div class="pair"><dt>Giữ</dt><dd>6 cảnh, các neo, lịch và dữ kiện theo mốc đã ghi. Wiki vẫn tra theo khả năng còn bật.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-quyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Tắt Timeline</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-theo-truyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Dùng mức Timeline theo Truyện</strong></p><dl><div class="pair"><dt>Đổi</dt><dd>Timeline của Quyển · Nâng cao → Cơ bản (Theo Truyện).</dd></div><div class="pair"><dt>Ẩn</dt><dd>Chế độ Ngang, Làn ở Quyển này.</dd></div><div class="pair"><dt>Giữ</dt><dd>6 cảnh và các neo đã ghi.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-quyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Dùng mức theo Truyện</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-mo-dun-quyen" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Bật Wiki của Quyển</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Wiki · Cơ bản.</dd></div><div class="pair"><dt>Giữ</dt><dd>Hồ sơ và liên kết đã ghi. Quyển khác giữ mức hiện tại.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-wiki-quyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Bật Wiki</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-mo-dun" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Bật Lịch và thời gian thế giới</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Lịch và thời gian thế giới · Cơ bản. Timeline · Cơ bản (Lịch cần Timeline).</dd></div><div class="pair"><dt>Giữ</dt><dd>Lịch và thời gian đã ghi.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun">Hủy</a><a class="btn main" href="#tac-dong-da-ap">Bật Lịch</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-wiki" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Bật Wiki Nâng cao</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Canon nguồn và hồ sơ dùng chung.</dd></div><div class="pair"><dt>Giữ</dt><dd>Hồ sơ và liên kết đã ghi.</dd></div></dl><fieldset class="panel stack-sm"><legend>Rà dữ liệu đang có</legend>
+  <label class="check"><input type="radio" name="run" checked> Rà dần trong nền</label>
+  <label class="check"><input type="radio" name="run"> Rà phạm vi này ngay</label>
+  <label class="check"><input type="radio" name="run"> Chỉ rà thay đổi mới</label>
+    </fieldset></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-wiki-moc">Hủy</a><a class="btn main" href="#tac-dong-da-ap">Bật Wiki Nâng cao</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-moc" data-vung="Soạn thảo" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Bật Dữ kiện theo mốc Nâng cao</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Lớp Ai biết và Tiết lộ.</dd></div><div class="pair"><dt>Giữ</dt><dd>Wiki và Timeline ở mức đang dùng nếu đã bật.</dd></div></dl><fieldset class="panel stack-sm"><legend>Rà dữ liệu đang có</legend>
+  <label class="check"><input type="radio" name="run" checked> Rà dần trong nền</label>
+  <label class="check"><input type="radio" name="run"> Rà phạm vi này ngay</label>
+  <label class="check"><input type="radio" name="run"> Chỉ rà thay đổi mới</label>
+    </fieldset></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-wiki-moc">Hủy</a><a class="btn main" href="#tac-dong-da-ap">Bật Nâng cao</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-doi-bo" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Áp bộ công cụ</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Gói Trinh thám, Bí ẩn, Kinh dị.</dd></div><div class="pair"><dt>Đổi</dt><dd>Kết hợp, mức kiểm tra Ghi nhận.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình chỉnh tay và dữ liệu đã ghi.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#bo-cong-cu-truyen">Hủy</a><a class="btn main" href="#tac-dong-da-ap-bo">Áp bộ công cụ</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-doi-bo-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Lưu mặc định cho Truyện mới</strong></p><dl><div class="pair"><dt>Đổi</dt><dd>Cách viết, gói và mức kiểm tra mặc định.</dd></div><div class="pair"><dt>Giữ</dt><dd>Bộ công cụ của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#bo-cong-cu-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-doi-bo-quyen" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Quyển · Quyển 2 · Gió trở mùa</p></div></header><div class="stack"><p><strong>Áp mức kiểm tra riêng cho Quyển</strong></p><dl><div class="pair"><dt>Đổi</dt><dd>Mức kiểm tra ở Quyển này.</dd></div><div class="pair"><dt>Giữ</dt><dd>Mức kiểm tra của Truyện và các Quyển khác.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#bo-cong-cu-kiem-tra-rieng">Hủy</a><a class="btn main" href="#tac-dong-da-ap-quyen">Áp mức kiểm tra</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-y-tuong" data-vung="Thư viện" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Truyện · Mùa gió chướng</p></div></header><div class="stack"><p><strong>Bật Ý tưởng Nâng cao</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Gieo, thu hoạch, rà nâng cao.</dd></div><div class="pair"><dt>Giữ</dt><dd>Ý tưởng, thẻ và các lượt dùng đã ghi.</dd></div></dl><fieldset class="panel stack-sm"><legend>Rà dữ liệu đang có</legend>
+  <label class="check"><input type="radio" name="run" checked> Rà dần trong nền</label>
+  <label class="check"><input type="radio" name="run"> Rà phạm vi này ngay</label>
+  <label class="check"><input type="radio" name="run"> Chỉ rà thay đổi mới</label>
+    </fieldset></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun">Hủy</a><a class="btn main" href="#tac-dong-da-ap">Bật Nâng cao</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-wiki-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Bật Wiki Nâng cao</strong></p><dl><div class="pair"><dt>Đổi</dt><dd>Wiki mặc định · Cơ bản → Nâng cao.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-moc-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Bật Dữ kiện theo mốc Nâng cao</strong></p><dl><div class="pair"><dt>Đổi</dt><dd>Dữ kiện theo mốc mặc định · Cơ bản → Nâng cao.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-bat-mo-dun-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Bật Lịch và thời gian thế giới</strong></p><dl><div class="pair"><dt>Bật</dt><dd>Lịch và Timeline · Cơ bản trong mặc định.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-tat-timeline-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Tắt Timeline mặc định</strong></p><dl><div class="pair"><dt>Tắt</dt><dd>Timeline và mô-đun cần Timeline ở mặc định.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section><section class="frame" id="tac-dong-them-tat-mac-dinh" data-vung="Cài đặt" hidden="">
+  <div class="workspace" tabindex="-1"><div class="scrim"><section class="dialog" aria-label="Xem trước tác động" style="--wide:640px"><header class="heading"><div><h3>Xem trước tác động</h3><p class="meta">Mặc định cho Truyện mới</p></div></header><div class="stack"><p><strong>Tắt Wiki mặc định</strong></p><dl><div class="pair"><dt>Tắt</dt><dd>Wiki và mô-đun cần Wiki ở mặc định.</dd></div><div class="pair"><dt>Giữ</dt><dd>Cấu hình của các Truyện đã tạo.</dd></div></dl></div><div class="actions"><a class="btn " href="cong-cu-va-kiem-tra.html#tinh-chinh-mo-dun-mac-dinh">Hủy</a><a class="btn main" href="#tac-dong-da-ap-mac-dinh">Lưu mặc định</a></div></section></div></div>
+  <footer class="status"><span>Đã lưu trên máy</span><span></span></footer>
+</section>
+  </div>
+  <p class="tk-note">Các nhóm Bật, Tắt, Đổi và Giữ chỉ hiện khi có tác động. Chọn ca ở dưới hộp để xem lỗi lưu, nguồn đổi, rà nền, tạm dừng và Hoàn tác.</p>
+  <details class="tk-detail">
+    <summary>Biến thể và trạng thái</summary>
+    <nav class="tk-case-list" aria-label="Biến thể của Xem trước, áp và hoàn tác"><a href="#tac-dong-bat" data-case>Bật Timeline Nâng cao</a><a href="#tac-dong-ha" data-case>Hạ Timeline về Cơ bản</a><a href="#tac-dong-ha-quyen" data-case>Hạ mức của Quyển</a><a href="#tac-dong-bat-quyen" data-case>Bật Nâng cao ở Quyển</a><a href="#tac-dong-bat-mac-dinh" data-case>Nâng cao cho Truyện mới</a><a href="#tac-dong-tat" data-case>Tắt Wiki và mô-đun cần Wiki</a><a href="#tac-dong-tat-quyen" data-case>Tắt Wiki ở Quyển</a><a href="#tac-dong-da-ap" data-case>Đã bật, đang rà</a><a href="#tac-dong-da-ap-quyen" data-case>Đã đổi cấu hình Quyển</a><a href="#tac-dong-da-ap-mac-dinh" data-case>Đã lưu mặc định</a><a href="#tac-dong-da-ap-bo" data-case>Đã áp bộ công cụ</a><a href="#tac-dong-da-ha" data-case>Đã hạ về Cơ bản</a><a href="#tac-dong-da-tat" data-case>Đã tắt mô-đun</a><a href="#tac-dong-tam-dung" data-case>Rà nền tạm dừng</a><a href="#tac-dong-hoan-tac" data-case>Đã hoàn tác</a><a href="#tac-dong-chua-co-du-lieu" data-case>Xem trước khi chưa có dữ liệu</a><a href="#tac-dong-chi-doc" data-case>Xem trước khi kho chỉ đọc</a><a href="#tac-dong-loi-luu" data-case>Lưu trước khi áp bị lỗi</a><a href="#tac-dong-nguon-doi" data-case>Xem trước đã cũ</a><a href="#tac-dong-them-tat-timeline" data-case>Tắt Timeline và phần phụ thuộc</a><a href="#tac-dong-them-tat-timeline-quyen" data-case>Tắt Timeline ở Quyển</a><a href="#tac-dong-them-theo-truyen" data-case>Trả mức Quyển về Theo Truyện</a><a href="#tac-dong-them-bat-mo-dun-quyen" data-case>Bật lại Wiki tại Quyển</a><a href="#tac-dong-them-bat-mo-dun" data-case>Bật mô-đun có phụ thuộc</a><a href="#tac-dong-them-bat-wiki" data-case>Bật Wiki Nâng cao</a><a href="#tac-dong-them-bat-moc" data-case>Bật lớp theo mốc</a><a href="#tac-dong-them-doi-bo" data-case>Áp bộ công cụ đang chọn</a><a href="#tac-dong-them-doi-bo-mac-dinh" data-case>Áp mặc định</a><a href="#tac-dong-them-doi-bo-quyen" data-case>Đổi mức kiểm tra Quyển</a><a href="#tac-dong-them-bat-y-tuong" data-case>Nâng cao Ý tưởng</a><a href="#tac-dong-them-bat-wiki-mac-dinh" data-case>Mặc định Wiki Nâng cao</a><a href="#tac-dong-them-bat-moc-mac-dinh" data-case>Mặc định theo mốc Nâng cao</a><a href="#tac-dong-them-bat-mo-dun-mac-dinh" data-case>Bật mô-đun mặc định</a><a href="#tac-dong-them-tat-timeline-mac-dinh" data-case>Tắt Timeline mặc định</a><a href="#tac-dong-them-tat-mac-dinh" data-case>Tắt Wiki mặc định</a></nav>
+  </details>
+  <details class="tk-detail" id="dac-ta-xem-truoc">
+    <summary>Đặc tả màn</summary>
+    <div class="tk-spec"><p><strong>1. Màn</strong> — A11/A10 · Xem trước tác động và phản hồi sau áp, Truyện/Quyển/mặc định Truyện mới. <a href="#tac-dong-bat">Bật Nâng cao</a> · <a href="#tac-dong-ha">Hạ mức</a> · <a href="#tac-dong-them-tat-timeline">Tắt phụ thuộc</a> · <a href="#tac-dong-them-theo-truyen">Theo Truyện</a></p><p><strong>2. Lối vào và lối ra</strong> — Từ A10/Tinh chỉnh chọn đổi bộ, giảm mức có tác động, công tắc đụng phụ thuộc, hoặc bật Nâng cao (1) › Áp (2). Từ Bảng lệnh theo 02 (3). Cấu hình chỉ xuất bản sau ghi bền. Hủy/Esc 1, trả focus đúng nút nguồn và giữ cấu hình hiệu lực cũ. Sau áp trở về cùng đích và cập nhật tại chỗ; nếu đích vừa bị ẩn dùng điểm về 06. Mặc định cho Truyện mới áp vào bộ mặc định, không đụng các Truyện hiện có hay mở công việc rà trên chúng.</p><p><strong>3. Bố cục</strong> — Hộp Xem trước tác động A11, 640 px, tiêu đề đích, động từ thật. Nhóm Bật/Tắt/Đổi/Giữ chỉ hiện khi có việc liên quan. Số lượng có căn cứ, ví dụ hồ sơ Wiki còn giữ, phần cảnh và neo còn giữ, số Quyển kế thừa đổi. Không có số thì diễn giải phần bị ẩn theo tên nhóm và phạm vi. Khi bật Nâng cao có ba lựa chọn rà theo 17 §4.4, mặc định Rà dần trong nền. Đích Bật/Tắt/Áp nêu việc cụ thể. Không có hộp xác nhận thứ hai cho thao tác hoàn tác được.</p><p><strong>4. Thành phần tái dùng</strong> — Dialog/Button, Xem trước tác động và nhóm Bật/Tắt/Đổi/Giữ của A11, thanh việc nền B4, toast <code>--color-toast</code>. <strong>Thành phần mới</strong> là biến thể Xem trước đổi mức mô-đun. Bổ sung lối bị ẩn, phụ thuộc, dữ liệu giữ lại và lựa chọn rà cho A10, Timeline, Wiki × Timeline và Công cụ nâng cao.</p><p id="tuong-tac-xem-truoc"><strong>5. Bảng tương tác</strong></p><table class="tk-tb">
+<thead>
+<tr class="header">
+<th>Phần tử</th>
+<th>Chuột</th>
+<th>Rê và focus</th>
+<th>Phím</th>
+<th>Phản hồi</th>
+<th>Hoàn tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rà dần trong nền, Rà phạm vi này ngay, Chỉ rà thay đổi mới</td>
+<td>Chọn một · — · — · —</td>
+<td>Diễn giải nguồn và độ phủ sẽ có</td>
+<td>Tab đến nhóm, mũi tên/Space</td>
+<td>Tại chỗ, cập nhật lựa chọn chưa áp</td>
+<td>Đổi lại lựa chọn</td>
+</tr>
+<tr class="even">
+<td>Hủy</td>
+<td>Khép xem trước · — · — · —</td>
+<td>Đích trở về</td>
+<td>Escape/Enter</td>
+<td>Không ghi, giữ cấu hình đang dùng</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Bật, Tắt, Về Cơ bản, Áp bộ công cụ, Áp mức kiểm tra, Dùng mức theo Truyện, Lưu mặc định</td>
+<td>Ghi đúng lượt đã xem · — · — · —</td>
+<td>Hiện động từ và phạm vi</td>
+<td>Tab đến nút, Enter</td>
+<td>Kiểm quyền, nguồn và sai khác lượt xem; chốt IME, lưu Doc nếu cần. Thành công mới cập nhật mức và lối vào. Tiến độ tại khối, toast có Hoàn tác</td>
+<td>Theo lượt áp cuối của đích, có kiểm tra thay đổi sau lượt</td>
+</tr>
+<tr class="even">
+<td>Hoàn tác ở toast và Hoàn tác lượt áp trong A10</td>
+<td>Phục hồi cấu hình và nguồn trước · — · — · —</td>
+<td>Nêu đích và lượt</td>
+<td>Enter</td>
+<td>«Đã hoàn tác lượt áp.» Ghi bền mới phục hồi hiển thị. Nếu đích đổi tiếp, giữ hiện trạng và tính lại</td>
+<td>Một lượt qua lịch sử áp</td>
+</tr>
+<tr class="odd">
+<td>Tạm dừng, Tiếp tục rà</td>
+<td>Dừng ở biên lô, tiếp tục từ dấu nguồn · — · — · —</td>
+<td>Phạm vi và tình trạng độ phủ</td>
+<td>Tab, Enter</td>
+<td>«Đã tạm dừng rà ở lô đã ghi.» Không chiếm vùng viết</td>
+<td>Tiếp tục theo cùng dấu</td>
+</tr>
+<tr class="even">
+<td>Thử lưu lại, Xem trước lại, Về vùng viết</td>
+<td>Thử lưu, đọc lại tác động hoặc về Doc · — · — · —</td>
+<td>Báo nguồn đổi và hành động cần làm</td>
+<td>Tab, Enter, Esc</td>
+<td>Giữ Doc, quyền sửa, vị trí và cấu hình trước khi lưu thành công</td>
+<td>—</td>
+</tr>
+</tbody>
+</table><p>Khi tắt hoặc hạ, dừng việc mới của khả năng bị ẩn, lõi vẫn ghi dấu nguồn. Xem trước cho cả mô-đun phụ thuộc và Quyển kế thừa. Bật lại bắt kịp từ mốc đã xử lý; nếu chưa đối chiếu được, dựng lại hay đưa Cần gắn lại theo 17. Rà phạm vi ngay không chuyển quyền sửa. Khi hoàn tác, giữ dữ liệu hợp lệ đã phát sinh và chạy quy tắc bắt kịp tương ứng. Nếu phát hiện nguồn đổi sau khi tính, giữ lượt xem trước chỉ để đọc và yêu cầu tải lại; tránh ghi thay đổi dựa vào số cũ.</p><p><strong>6. Phím mới</strong> — Không. A11 Tab/Esc/Enter theo §A6 và quy tắc IME. Không ép Enter vào nút áp khi mở.</p><p><strong>7. Trạng thái</strong> — «Bật Timeline Nâng cao» ở xem trước. Chưa có dữ liệu «Chưa có dữ liệu cần rà.» và ẩn lựa chọn rà. Không lọc trong hộp. «Đang rà thay đổi trong nền…» và Tạm dừng. «Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.» hoặc «Cấu hình hoặc dữ liệu liên quan vừa thay đổi.» với việc làm tiếp. «Kho chỉ mở đọc.» cho xem tác động, ẩn Áp. Khi tắt, nêu rõ lối ẩn và mô-đun tắt theo, cộng phần dữ liệu giữ. Với 300 hồ sơ/500 Chương, nêu tổng và nhóm thay đổi; không liệt kê mọi bản ghi. Năm chủ đề và Tương phản cao theo 01.</p><p><strong>8. Chỉ số</strong> — F6 chưa có khung áp cho Truyện đang viết. Sau tối đa 10 điều khiển/409 ký tự tại xem trước, 3 cỡ chữ. Đích công tắc/áp tại A10 2 thao tác với xem trước. Không có hộp xác nhận dư, không có toast cụt.</p><p><strong>9. Bảng đối chiếu dữ liệu</strong></p><table class="tk-tb">
+<thead>
+<tr class="header">
+<th>Chữ, số hoặc trạng thái</th>
+<th>Nguồn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mức trước/sau, mô-đun phụ thuộc, Quyển theo Truyện</td>
+<td><code>cfg_scope_get</code>, <code>module_preferences</code>, <code>feature_overrides</code>, [mo_dun_can], 17 §4.4.</td>
+</tr>
+<tr class="even">
+<td>Hồ sơ, cảnh và Chương bị ẩn/giữ</td>
+<td><code>wiki_profiles</code>, <code>tl_scenes</code>, <code>tl_scene_parts</code>, <code>lib_chapter_list</code>; đếm thuộc đúng đích và phụ thuộc trước khi bật/tắt.</td>
+</tr>
+<tr class="odd">
+<td>Ghi thay đổi và hoàn tác</td>
+<td><code>cfg_module_set</code>, <code>cfg_kit_apply</code>, <code>kit_applies.prev_apply_id/undone_utc_ms</code>; lượt đổi phát <code>scope.level_changed</code> theo DDL.</td>
+</tr>
+<tr class="even">
+<td>Cần chốt</td>
+<td>Hợp đồng lấy số tác động, phiên bản nguồn để xác nhận lượt xem, trường việc nền/tham số rà và lệnh hoàn tác mức đơn. Dùng tên nhóm mà không kèm số nếu nguồn chưa trả được.</td>
+</tr>
+</tbody>
+</table></div>
+  </details>
+</section>
+<section>
+  <h2>4 · Nguyên tắc</h2>
+  <div class="tk-rules"><article class="tk-rule"><b>Xem trước trong đúng phạm vi</b>Nhìn thấy Truyện hoặc Quyển đang đổi và phần kế thừa sẽ nhận thay đổi. Mặc định cho Truyện mới có đường riêng.</article><article class="tk-rule"><b>Dữ liệu được giữ lại</b>Hạ mức hoặc tắt chỉ ẩn khả năng và dừng việc mới của phần bị tắt. Bật lại để dùng dữ liệu đã ghi.</article><article class="tk-rule"><b>Đợi lưu trước khi áp</b>Khi nguồn đổi hay ghi lỗi, giữ nội dung đang sửa và tính lại tác động. Áp thành công mới đổi lối sử dụng.</article><article class="tk-rule"><b>Rà theo lựa chọn</b>Bật Nâng cao mặc định rà dần trong nền. Có thể chọn rà ngay hoặc chỉ rà thay đổi mới và tạm dừng ở biên lô.</article></div>
+</section>
+<section>
+  <h2>5 · Lối vào và số thao tác</h2>
+  <div class="tk-table"><table class="tk-tb"><thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead><tbody><tr><td>Truyện đang viết</td><td>Ctrl+Shift+P › Bật Timeline Nâng cao › Bật Timeline Nâng cao trong hộp xem trước.</td><td>3 để bật</td></tr><tr><td>Tab Timeline</td><td>Đổi mức › xem trước › nút áp. Chọn Ngang hoặc Làn khi đã bật.</td><td>2 để áp tại tab; 1 để đổi cách xem</td></tr><tr><td>Wiki × Timeline</td><td>Đổi mức › Tinh chỉnh tại Wiki, Timeline và Dữ kiện theo mốc. Có lối qua Bảng lệnh.</td><td>1 tại tab; 2 qua Bảng lệnh</td></tr><tr><td>Vùng chọn của Chương</td><td>Cảnh trên thanh nổi › Gắn vào Bản văn. Chọn cảnh nếu chưa có đích.</td><td>2 tại vùng viết; thêm 1 nếu chọn cảnh</td></tr><tr><td>Công tắc hoặc mức mô-đun</td><td>Tinh chỉnh › đổi mức hoặc công tắc › xem trước và áp khi có tác động.</td><td>2 tại hàng khi cần xem trước</td></tr><tr><td>Khi vừa áp</td><td>Hoàn tác lượt áp tại trang hoặc trong toast; Quay lại về Chương/Quyển đã mở.</td><td>1</td></tr></tbody></table></div>
+</section>
+<section>
+  <h2>6 · Bảng tương tác</h2>
+  <p class="tk-sub">Chọn mục để đọc bảng chuột, rê và focus, bàn phím, phản hồi và hoàn tác của từng điều khiển.</p>
+    <nav class="tk-toc" aria-label="Bảng tương tác theo màn"><a href="#tuong-tac-doi-muc">Đổi mức trong Timeline và Wiki × Timeline</a><a href="#tuong-tac-gan-canh">Gắn đầu và cuối cảnh vào đoạn</a><a href="#tuong-tac-xem-truoc">Xem trước, áp và hoàn tác</a></nav>
+    <details class="tk-detail"><summary>Quy ước dùng chung và ca kiểm</summary><div class="tk-spec"><ul>
+<li>Một lần bấm hoặc một phím tắt là một thao tác theo F2. Số ghi «tại» bắt đầu từ màn đã mở. Số F2 bắt đầu từ thanh điều hướng hoặc phím tắt dùng tại màn đang có ngữ cảnh. Nếu phải nhập truy vấn hoặc chọn Quyển khác, tính thêm thao tác.</li>
+<li>Cỡ chữ đếm phần giao diện, bỏ chữ bản văn. Đếm cả thanh điều hướng, dải tiêu đề và chân trạng thái của lát cắt. Đo các lát cắt ở 1440 × 900. Nút, hàng nhãn của hộp kiểm và nút chọn có vùng bấm tối thiểu 28 px × 28 px. Mô tả dài hiện bằng chú thích có thể đọc khi rê hoặc focus. Tên tiếng Việt dài xuống dòng ở tiêu đề, rút bằng dấu ba chấm trong hàng hẹp và có tên đầy đủ khi focus.</li>
+<li>Cửa sổ A11 mở vào trường tìm hay trường nhập đầu tiên. Với hộp xem trước, focus vào tiêu đề hoặc phần đọc trước nút áp. Tab ở trong hộp, Esc đóng. Nếu hộp thay thế một hộp khác, giữ đích gọi ban đầu và trả focus khi đóng. Nếu đích đã biến mất, trả focus theo màn 06. Tab, menu, hàng điều hướng và công tắc dùng mẫu bàn phím sẵn có của thành phần tương ứng. Không hành động theo Esc, Enter hay mũi tên trong lúc IME đang ghép chữ. Chốt phần nhập trước khi đổi quyền sửa, ẩn khung hoặc ghi neo.</li>
+<li>Trong Bảng tương tác, thứ tự chuột là bấm · nhấp đôi · chuột phải · kéo. «—» là không có hành động riêng. Hàng theo tập áp dụng cho từng điều khiển trong tập. Điều hướng không sinh bước hoàn tác. Phản hồi đọc từ vùng trạng thái khi cập nhật và giữ được khi toast biến mất.</li>
+<li>Nguồn lỗi dùng danh mục lỗi hiện hành. Cho <code>db.busy</code> hiện «Kho đang bận. Thử lại để tải cấu hình.» tại khối đang đọc. Cho <code>vault.read_only</code> hiện «Kho chỉ mở đọc.» và giữ thao tác tra cứu. Nếu đã mất quyền truy cập kho vì <code>vault.locked</code>, đưa về hộp lỗi kho «Kho đang được dùng. Đóng chương trình đang mở kho rồi thử lại.» theo mẫu cửa sổ kho. Với <code>db.disk_full</code>, giữ bộ đệm và dùng câu «Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.» của Trang-thai. Với <code>conflict.stale</code> giữ vùng sửa, dùng bản hiện tại sau khi giải quyết xung đột và tính lại xem trước. Cần chốt ánh xạ khóa dịch trước khi dựng. <a href="../../../phat-trien/hop-dong/loi.toml">Danh mục lỗi</a> · <a href="../../van-ban/Trang-thai.md">Trang-thai</a></li>
+</ul></div></details>
+</section>
+<footer>
+  <nav class="tk-toc" aria-label="Bảng liên quan"><a href="cong-cu-va-kiem-tra.html">Công cụ và kiểm tra</a><a href="cong-cu-theo-pham-vi.html">Công cụ theo phạm vi</a>
+    <a href="../../dac-ta/P-T11-doi-chieu-canvas.md">Đối chiếu các bảng canvas</a>
+    <a href="../../dac-ta/P-T11-cong-cu-va-kiem-tra.md">Đặc tả lát cắt phức tạp</a>
+  </nav>
+</footer>
+</main>
+</form>
+<script>
+const page = document.querySelector('.tkx');
+const theme = page.querySelector('#chu-de');
+const examples = [...page.querySelectorAll('.tk-app')];
+
+function show(panel) {
+  const app = panel.closest('.tk-app');
+  const area = panel.dataset.vung;
+  app.querySelectorAll('.frame').forEach(frame => {
+    frame.hidden = frame !== panel;
+  });
+  app.querySelector('.titlebar').textContent = area + ' — Lilikan';
+  app.querySelectorAll('[data-nav]').forEach(link => {
+    if (link.dataset.nav === area) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  app.parentElement.querySelectorAll('[data-case]').forEach(link => {
+    if (link.hash === '#' + panel.id) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+  const list = panel.querySelector('[data-chuong]');
+  if (list && !list.hasChildNodes()) {
+    const row = panel.querySelector('template').content;
+    for (let chapter = 1; chapter <= 500; chapter++) {
+      const item = row.cloneNode(true);
+      item.querySelector('[data-so]').textContent = 'Chương ' + chapter;
+      list.append(item);
+    }
+  }
+}
+
+function openFragment() {
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!target) return;
+  if (target.matches('.frame')) {
+    show(target);
+    target.querySelector('.workspace').focus({preventScroll:true});
+    target.closest('.tk-app').scrollIntoView({block:'start'});
+  } else {
+    target.closest('details')?.setAttribute('open', '');
+    target.scrollIntoView({block:'start'});
+  }
+}
+
+theme.addEventListener('change', () => { page.dataset.chuDe = theme.value; });
+page.addEventListener('submit', event => event.preventDefault());
+page.addEventListener('reset', () => {
+  page.dataset.chuDe = 'sang';
+  examples.forEach(app => show(app.querySelector('.frame')));
+  page.querySelectorAll('details[open]').forEach(details => details.removeAttribute('open'));
+  history.replaceState(null, '', location.pathname);
+});
+window.addEventListener('hashchange', openFragment);
+examples.forEach(app => show(app.querySelector('.frame')));
+openFragment();
+
+</script>
+</body>
+</html>
