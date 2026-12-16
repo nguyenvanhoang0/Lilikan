@@ -29,11 +29,11 @@ Có một thành phần bộ chọn dạng dropdown: nút kích hoạt, menu có
 ## Việc cần làm
 
 1. **Thành phần mới** `Picker` cạnh `Dropdown` (`app/src/lib/ui/overlay/`). Đầu vào: nhãn đã qua `t()`, danh sách nhóm `{ title, options }`, mỗi lựa chọn có `value`, `label`, tùy chọn `description` (dòng phụ), `count` (số đếm bên phải, chữ đã định dạng), `swatch` (tên token màu, không mã màu cứng); `multiple`; giá trị `$bindable` (một chuỗi hoặc mảng chuỗi); `onchange`; `disabled`; đơn vị gọi tên cho chữ nút («người», «hồ sơ»…).
-2. **Nút kích hoạt** mẫu «Nhãn: giá trị ▾» của `Dropdown`: chưa chọn → «Chọn <đơn vị>…» (chọn một) hoặc «Chưa chọn <đơn vị>» (chọn nhiều); một hoặc hai mục → tên nối bằng «, »; ba mục trở lên → hai tên đầu và « + n». `aria-haspopup="listbox"`, `aria-expanded`; rộng tối đa 320 px, cắt giữa chữ dài.
+2. **Nút kích hoạt** mẫu «Nhãn: giá trị ▾» của `Dropdown`: chưa chọn → «Chọn <đơn vị>…» (chọn một) hoặc «Chưa chọn <đơn vị>» (chọn nhiều); một hoặc hai mục → tên nối bằng «, »; ba mục trở lên → hai tên đầu và « + n». `aria-haspopup="dialog"` (menu là `role="dialog"` chứa ô lọc và các nhóm; quyết định TL 16/12), `aria-expanded`; rộng tối đa 320 px, cắt giữa chữ dài.
 3. **Menu** (rộng 340 px, cao tối đa 380 px, cuộn): ô lọc `type="search"` ở đầu, luôn hiện (không phải ngưỡng 8 như `Dropdown`), chữ gợi ý «Gõ tên để lọc», lọc không phân biệt hoa thường và dấu qua `foldVi`. Mỗi nhóm một tiêu đề «Tên · n» (n là số mục còn sau lọc), nhóm không còn mục thì ẩn. Trong nhóm xếp theo số đếm giảm dần rồi theo tên (so sánh tiếng Việt). Hàng cao tối thiểu 36 px: dấu chọn, chấm màu (nếu có), tên đậm kèm dòng phụ, số đếm bên phải. Không có mục khớp: «Không có tên nào khớp “<chữ gõ>”.».
 4. **Chọn một:** dấu chọn là nút radio tự vẽ (không `input` radio gốc); bấm một hàng thì chọn và đóng. **Chọn nhiều:** dấu chọn là ô tick có ✓; bấm không đóng menu; chân menu «Đã chọn n» (hoặc «Chưa chọn») và nút «Bỏ chọn».
-5. **Bàn phím và hỗ trợ đọc màn hình.** Mở thì tiêu điểm vào ô lọc; ↓ xuống hàng đầu, ↑ ↓ đi qua mọi nhóm, Home, End, Enter hoặc Space chọn, Esc đóng và trả tiêu điểm về nút mà không đổi giá trị. Mỗi nhóm là `role="listbox"` có `aria-label` là tên nhóm, `aria-multiselectable` theo chế độ, hàng là `role="option"` có `aria-selected`. Đang gõ tiếng Việt có dấu (IME) thì Enter không chọn hàng.
-6. **Quy tắc chọn mẫu** ở `choice.ts`: nhóm chọn một phẳng từ 4 lựa chọn vẫn dùng `Dropdown`; chọn nhiều hoặc có nhóm dùng `Picker`. Thêm hàm kiểm quy tắc cạnh `usesDropdown`, không đổi hai ngưỡng đã có.
+5. **Bàn phím và hỗ trợ đọc màn hình.** Mở thì tiêu điểm vào ô lọc; ↓ xuống hàng đầu, ↑ ↓ đi qua mọi nhóm, Home, End, Enter hoặc Space chọn, Esc đóng và trả tiêu điểm về nút mà không đổi giá trị. Menu là `role="dialog"` có tên truy cập; mỗi nhóm trong đó là `role="listbox"` có `aria-label` là tên nhóm, `aria-multiselectable` theo chế độ, hàng là `role="option"` có `aria-selected`. Đang gõ tiếng Việt có dấu (IME) thì Enter không chọn hàng.
+6. **Quy tắc chọn mẫu** ở `choice.ts`: nhóm chọn một phẳng từ 4 lựa chọn vẫn dùng `Dropdown`; có nhóm thì dùng `Picker` với mọi số mục; chọn nhiều không nhóm: tới 8 mục vẫn là chip lọc có số đếm hoặc hộp kiểm theo A12 §3 F1, F2 (bộ lọc «vài nhóm», A12 ghi «Tránh khi trên 8 mục»), từ 9 mục dùng `Picker`. Thêm hàm kiểm quy tắc cạnh `usesDropdown` (nhận số mục, `multiple`, `grouped`), không đổi hai ngưỡng đã có. Quyết định TL 16/12.
 7. **Catalog.** Mỗi biến thể một mục: chọn một có nhóm, chọn nhiều, rỗng sau lọc, 40 mục cuộn; kiểm ở năm chủ đề.
 
 Ví dụ: «Gắn với» có hai nhóm «Nhân vật · 3» và «Địa điểm · 2», đang chọn Ông Sáu và Bến Gò → nút ghi «Ông Sáu, Bến Gò»; gõ `son` lọc ra «Sơn» ở nhóm Nhân vật, nhóm Địa điểm biến mất; chân menu «Đã chọn 2» và «Bỏ chọn».
@@ -68,7 +68,7 @@ Không migration, không bảng mới. Danh sách và số đếm do nơi dùng 
 - [x] Ca: thứ tự trong nhóm là số đếm giảm dần rồi tên tiếng Việt (mục có «Đ» và «Â» đúng chỗ).
 - [x] Ca: chọn một bấm là đóng; chọn nhiều giữ mở, «Đã chọn n» và «Bỏ chọn» đúng, «Bỏ chọn» đưa về mảng rỗng.
 - [x] Ca: bàn phím (ô lọc → ↓ → ↑ ↓ qua nhóm, Home, End, Enter, Space, Esc trả tiêu điểm) và gõ IME không chọn nhầm.
-- [ ] Ca: vai trò ARIA đúng (listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được. (Đã kiểm ARIA, chiều cao và ba chủ đề hiện có. Chờ token của `nga`, `dong_co`.)
+- [ ] Ca: vai trò ARIA đúng (nút `aria-haspopup="dialog"`, menu `dialog`, listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được. (Đã kiểm ARIA, chiều cao và ba chủ đề hiện có. Chờ token của `nga`, `dong_co`.)
 - [ ] **Người kiểm:** chủ dự án xem catalog trên Windows (hình theo bản sao A8); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
@@ -89,4 +89,8 @@ Gắn vào màn (A8 Gắn với, Người nói, Người nhận; A0 Wiki × Time
 
 Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho `.dd-bk`. Hàng chỉ có chấm khi được cấp token. Chữ dùng cỡ token hiện hành và menu co theo cửa sổ hẹp.
 
-**Câu hỏi cho chủ dự án:** Có chốt `aria-haspopup="dialog"` để khớp vai trò menu, hay giữ `listbox` theo mục 2? Ca năm chủ đề dẫn tới phiếu token nào cho `nga` và `dong_co`? Nếu số đếm không bắt đầu bằng số nguyên, nơi dùng có cần cấp trị số riêng? Hiện lấy số nguyên đầu chuỗi để xếp, giá trị thiếu tính là 0.
+**Quyết định TL 16/12:**
+- Chốt `aria-haspopup="dialog"` (nút đang ghi `listbox`). Người làm đổi dòng này và ca ARIA ở PR kế tiếp của P-B39.
+- `usesPicker` nhận thêm số mục: chọn nhiều không nhóm tới 8 mục dùng chip hoặc hộp kiểm (A12 §3), có nhóm hoặc từ 9 mục dùng Picker. Sửa ca ở `picker.spec.js` và chỗ gọi ở catalog.
+
+**Câu hỏi cho chủ dự án** (câu về `aria-haspopup` đã trả lời ở trên): Ca năm chủ đề dẫn tới phiếu token nào cho `nga` và `dong_co`? Nếu số đếm không bắt đầu bằng số nguyên, nơi dùng có cần cấp trị số riêng? Hiện lấy số nguyên đầu chuỗi để xếp, giá trị thiếu tính là 0.

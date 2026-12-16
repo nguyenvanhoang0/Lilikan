@@ -64,7 +64,7 @@ Không migration. Không ghi bảng nào.
 
 - Trong miền: gói định dạng phiên bản 2 đóng ZIP, tên mục UTF-8 hoặc ASCII; ZIP64; tiếng Việt Unicode hợp lệ.
 - **Ngoài miền:** ZIP mã hóa, nhiều đĩa, nén lạ; tạo ZIP khi xuất (phiếu nhập xuất); các định dạng nén khác (`.7z`, `.rar`, `.tar`); gói phiên bản cũ hoặc mới (báo, không ghi); TCVN3, VNI-Windows (phát hiện và báo, MHT-13).
-- **Còn mở cho kế hoạch:** gói nhỏ nén tốt có thể vượt 20:1 mà vô hại (một lô JSON lặp nhiều). Người làm đề xuất ở kế hoạch cách đo (ví dụ chỉ xét tỷ lệ khi byte giải nén vượt một sàn), TL chốt khi duyệt kế hoạch và thêm tham số vào `tham_so_mac_dinh.toml` nếu cần. Không tự đặt số.
+- **Đã chốt sau kế hoạch (#252):** tỷ lệ 20:1 áp cả gói nhỏ, không sàn, không thêm tham số vào `tham_so_mac_dinh.toml`; Bất biến 2, ô 4 và MHT-13 giữ nguyên. Xem Quyết định TL ở Bàn giao.
 
 ## Tiến độ
 

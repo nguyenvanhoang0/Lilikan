@@ -22,6 +22,7 @@
 #                                                  kiểm điều kiện vào bước trước khi đọc gì khác;
 #                                                  mã thoát 2 là DỪNG
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -251,6 +252,17 @@ GATE_STATUS = {
 }
 # Các bước của PR: trạng thái của phiếu nằm ở nhánh PR, nên cổng phải chạy trên nhánh đó.
 PR_BRANCH_STEPS = {"tiep-tuc", "duyet-ke-hoach", "duyet-1", "duyet-2", "sua-gop-y"}
+# Bản sửa sau khi gộp (phien-code.md §7, quyết định 15/12): phiếu gốc giữ `xong` nên PR sửa không có trạng thái
+# `cho_duyet`. Cổng duyệt nhận `xong` khi nhánh đang checkout là lam/<mã>-sua-….
+FIX_AFTER_MERGE_STEPS = {"duyet-1", "duyet-2", "sua-gop-y"}
+
+
+def current_branch() -> str:
+    try:
+        out = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, check=False)
+    except OSError:
+        return ""
+    return out.stdout.strip() if out.returncode == 0 else ""
 # Số PR đến từ prompt hay lời giao, có thể sai (11/12: prompt P-A21 ghi #148, PR TL đã tạo phiếu, thay vì #155).
 # Mọi bước PR kiểm danh tính PR trước khi đọc gì khác.
 PR_IDENTITY_CHECK = (
@@ -383,11 +395,20 @@ def gate(step: str, code: str, pr: str) -> int:
     text = file.read_text(encoding="utf-8")
     status = status_of(text)
     allowed = GATE_STATUS.get(step)
-    if allowed and status not in allowed:
+    fix_branch = bool(
+        step in FIX_AFTER_MERGE_STEPS
+        and status == "xong"
+        and re.match(rf"^lam/{re.escape(code)}-sua-", current_branch())
+    )
+    if fix_branch:
+        passed.append(f"trạng thái `xong` và nhánh `{current_branch()}`: PR sửa sau khi gộp (phien-code.md §7)")
+    elif allowed and status not in allowed:
         message = f"trạng thái {code} là `{status}`, bước {step} cần `{' hoặc '.join(allowed)}`"
         if step in PR_BRANCH_STEPS:
             # Trạng thái dang_lam, cho_duyet được đổi trong PR; trên main phiếu vẫn là san_sang.
             message += f" (bước này chạy trên nhánh của PR, không phải main: gh pr checkout <số PR>, rồi chạy lại)"
+            if step in FIX_AFTER_MERGE_STEPS:
+                message += "; PR sửa sau khi gộp có nhánh lam/<mã>-sua-… và phiếu gốc còn `xong`"
         stops.append(message)
     elif allowed:
         passed.append(f"trạng thái `{status}`")
