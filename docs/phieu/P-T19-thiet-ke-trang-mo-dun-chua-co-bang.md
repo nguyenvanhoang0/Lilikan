@@ -2,26 +2,33 @@
 
 - **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N15 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
-- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
 - **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.000 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T19`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+**2 mục · khoảng 1.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T19`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.278 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 216–226 | 216–226 | 120 |
-| 3 | `docs/thiet-ke/van-ban/M07-Ngon-ngu-doi-chieu.md` | toàn tệp | 1–33 | 255 |
-| 4 | `docs/thiet-ke/van-ban/M08-Hanh-trinh-viet.md` | toàn tệp | 1–51 | 267 |
-| 5 | `docs/thiet-ke/van-ban/F9-Thu-vien-chuc-nang.md` | toàn tệp | 1–95 | 1.632 |
 
 ## Mục tiêu
 
 Vẽ mới ba trang mô-đun có trong danh mục 09 nhưng bảng nguồn đã gỡ: Ý tưởng cạnh bản văn (M03), Hành trình viết (M08), Đối chiếu bản dịch (M07).
+
+## Tra khi cần
+
+Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
+
+- Bản cũ đã gỡ: `vb/M03-Y-tuong.md`, `vb/M07-Ngon-ngu-doi-chieu.md`, `vb/M08-Hanh-trinh-viet.md`
+- Chưa đo khác 0: `vb/Trang-thai.md` dòng 53–56
+- Form Bản dịch mới, Mục tiêu viết: `vb/A3-Form-thiet-ke-lai.md` dòng 331–349, 584–597
+- Bố cục hai khung: `vb/L3-Quy-tac-bo-cuc.md` dòng 81–94
+- Chức năng: `16` dòng 183–213; `09` M8 dòng 1079–1176, M10 dòng 1212–1321; danh mục chức năng: `vb/F9-Thu-vien-chuc-nang.md`
 
 ## Việc cần vẽ
 

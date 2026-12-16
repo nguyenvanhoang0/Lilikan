@@ -1,34 +1,18 @@
 # Lilikan · Quy chuẩn phiếu thiết kế màn (F5 lô 0–4)
 
 - **Tạo lúc** 2026-12-16 16:00 (UTC+07:00)
-- **Ảnh hưởng đến** Phiếu thiết kế trên canvas [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mọi phiếu này trỏ về đây thay vì chép lại); bảng [F5 Nhóm việc](../thiet-ke/van-ban/F5-Nhom-viec.md) (mỗi nhóm N… một phiếu); [phieu-viec.md](phieu-viec.md) mục «Phiếu UI/UX» (phiếu dựng làn B viết sau khi bảng chốt).
+- **Ảnh hưởng đến** [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) (vị trí thành phần dùng chung và đặc tả theo màn); phiếu thiết kế trên canvas [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mọi phiếu này trỏ về đây thay vì chép lại); bảng [F5 Nhóm việc](../thiet-ke/van-ban/F5-Nhom-viec.md) (mỗi nhóm N… một phiếu); [phieu-viec.md](phieu-viec.md) mục «Phiếu UI/UX» (phiếu dựng làn B viết sau khi bảng chốt).
 - **Bản sửa của** Không có.
 
 Áp dụng cho phiếu Làn TL, dấu UI/UX (thiết kế trên canvas) do **Claude 1** (tài khoản mở được canvas gốc «Lilikan · Thiết kế UI/UX») nhận. Claude 1 thiết kế và chịu trách nhiệm chỉnh hợp các bảng với nhau. TL chép bảng về `docs/thiet-ke/`, cập nhật F5 và viết phiếu dựng (làn B) cùng phiếu nối dây. Đầu ra của phiếu thiết kế phải đủ để một AI khác dựng màn mà không mở canvas: mọi thứ cần biết nằm trong mục **Đặc tả màn** (§8).
 
-## 1. Đọc gì, một lần mỗi phiên
+## 1. Đọc khi cần, không đọc trước
 
-Đọc theo thứ tự, chỉ các mục ghi ở đây; phiếu chỉ thêm phần riêng của nhóm.
-
-| # | Bảng (bản chữ ở `docs/thiet-ke/van-ban/`) | Mục | Để làm gì |
-|---|---|---|---|
-| 1 | `He-thiet-ke.md` | Năm nguyên tắc, Thành phần nền, Phím tắt Windows | Nguyên tắc, nút, trạng thái lưu, hàng danh sách, trường nhập, cảnh báo |
-| 2 | `A1-1-Nen-tang-chung.md` | §1–§5 | Token theo chủ đề, navbar, thanh trạng thái, điều khiển Cài đặt, khối thu gọn |
-| 3 | `L3-Quy-tac-bo-cuc.md` | §4–§7, §10 | Vai trò khung, tab, bố cục trong tab, bảng phím đã có |
-| 4 | `A11-Cac-dang-cua-so.md` | §1, §3, §4 | Chọn dạng cửa sổ theo số mục, quy tắc chung của cửa sổ |
-| 5 | `A12-Mau-bo-chon.md` | §1, §4 | Chọn mẫu bộ chọn bằng bốn câu hỏi |
-| 6 | `A3-Form-thiet-ke-lai.md` | §0, §1, §7 | Ba tầng của form, bộ icon, quy tắc nhập liệu (đoán rồi cho đổi, không vẽ ô trống, việc hoàn tác được thì không hỏi) |
-| 7 | `Trang-thai.md` | toàn bảng | Trạng thái không được nói dối: trống, lỗi lưu, chỉ đọc |
-| 8 | `F4-Mat-do-man-hinh.md` | §1, §4 | Cách đo và ngưỡng mật độ, nguyên nhân chung |
-| 9 | `F2-Luong-thao-tac.md` | §1 | Cách đếm thao tác, các nhóm Có chỗ đứng, Nhiều thao tác, Lối vào cụt |
-| 10 | `A1-2-Quyet-dinh-va-lo-trinh.md` | tra theo số hàng phiếu ghi | Quyết định đã chốt; không chốt lại |
+Phiếu chỉ bắt đọc hai thứ: các mục quy tắc trong tệp này và đoạn F5 của nhóm. Mọi thứ khác tra ở [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) đúng lúc dùng: cần nút thì đọc dòng của nút, cần hộp chọn hồ sơ thì đọc dòng của cửa sổ lớn, cần biết màn làm gì thì đọc dòng của trang đó ở 16 và 09. Mỗi phiếu có mục **Tra khi cần** liệt kê sẵn các dòng của nhóm; bảng lớn có mục lục theo dòng ở §C của tra cứu. Ghi vào Bàn giao những đoạn đã tra (tệp, dòng).
 
 ## 2. Tái dùng trước, vẽ mới sau
 
-Trước khi vẽ một điều khiển, tra hai nơi theo thứ tự:
-
-1. **Thành phần đã có trong app** (dựng theo canvas, đã gộp): `app/src/lib/ui/basic/` (Button, Checkbox, Switch, TextField, Tabs, SelectableList, EmptyState, ErrorState, LoadingState, Spinner) và `app/src/lib/ui/overlay/` (Dialog, Dropdown có ô lọc, nhóm và chọn nhiều của P-B39, MenuButton, MenuList, ContextMenu, Picker). Token màu thanh và toast: P-B40. Thanh cuộn: P-B38.
-2. **Mẫu đã chốt trên canvas**: dạng cửa sổ theo số mục (A11 §1: menu ≤ 7 mục ổn định, popover có ô lọc 8–30, cửa sổ vừa 30–150, cửa sổ lớn cho Wiki, nhân vật, ảnh); bộ chọn (A12); form Tạo mới, Ghi và sửa, «Xóa và hoàn tác», «Xóa vĩnh viễn» (A3, F24); hộp Dời, Sao chép, Liên kết trích dẫn (Trang-thai §5); thẻ việc nền, bảng lỗi (B4); khối thu gọn (A1.1 §5).
+Trước khi vẽ một điều khiển, tra [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §A: dùng thành phần đã dựng trong app (cột «App»), không có thì dùng mẫu đã chốt trên canvas (cột «Bảng · dòng»).
 
 Cần biến thể mới thì ghi vào mục **Thành phần mới** của Đặc tả màn: tên, khác mẫu gần nhất ở đâu, mọi chỗ sẽ dùng. Một thành phần mới chỉ dùng ở một chỗ là dấu hiệu nên dùng lại mẫu cũ.
 

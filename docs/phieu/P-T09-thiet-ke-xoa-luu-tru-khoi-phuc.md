@@ -2,25 +2,34 @@
 
 - **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N1 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
-- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
 - **Làn** TL · **Bước** Thiết kế F5 (Lô 1) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 3.500 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T09`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+**2 mục · khoảng 1.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T09`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.278 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 66–78 | 66–78 | 128 |
-| 3 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 9–87 | 9–87 | 1.081 |
-| 4 | `docs/thiet-ke/van-ban/F3-Ma-tran-CRUD.md` | toàn tệp | 1–35 | 495 |
 
 ## Mục tiêu
 
 Một hộp «Xóa và hoàn tác», một hộp «Xóa vĩnh viễn» và một trang Lưu trữ dùng chung cho mọi loại đối tượng. Trong A0, mọi lệnh xóa đi qua menu ⋯ của bảng chi tiết. Hết toast cụt ở xóa và khôi phục.
+
+## Tra khi cần
+
+Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
+
+- Ca xóa Quyển, Lưu trữ cả Quyển: `vb/F7-Xoa-Quyen-gop-ho-so.md` dòng 9–87
+- Ô CRUD thiếu: `vb/F3-Ma-tran-CRUD.md` dòng 21–35
+- Mẫu Xóa và hoàn tác, Xóa vĩnh viễn: `vb/A3-Form-thiet-ke-lai.md` dòng 556–583
+- Xóa, Lưu trữ, ranh giới: `17` dòng 83–119; hoàn tác cấu trúc: `17` dòng 289–298
+- Hộp xác nhận: `vb/A11-Cac-dang-cua-so.md` dòng 78–90; menu chuột phải: `app/src/lib/ui/overlay/ContextMenu.svelte`
+- Khuôn danh sách có lọc (trang Lưu trữ): `vb/B1-Thu-vien.md`; chip lọc: `vb/A12-Mau-bo-chon.md` dòng 36–64
 
 ## Việc cần vẽ
 

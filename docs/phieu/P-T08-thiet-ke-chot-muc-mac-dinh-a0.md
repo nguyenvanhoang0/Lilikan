@@ -2,23 +2,32 @@
 
 - **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N0 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
-- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
 - **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** —; **Mở khóa** [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md), [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md), [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md), [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T16](P-T16-thiet-ke-bang-lenh-va-cua-so.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.900 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T08`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+**2 mục · khoảng 1.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T08`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.278 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 33–38 | 33–38 | 138 |
 
 ## Mục tiêu
 
 Chốt câu hỏi còn treo duy nhất của N0: bản mẫu A0 mở ra ở mức nào (Cơ bản hay Nâng cao, từng mô-đun) khi người viết tạo Truyện mới. Các nhóm N1, N2, N4, N8, N14 dựa vào câu trả lời để biết lối vào nào hiện sẵn.
+
+## Tra khi cần
+
+Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
+
+- Ma trận mô-đun và mức: `17` dòng 160–192
+- Danh mục mô-đun: `09` dòng 69–124
+- Bộ công cụ: `vb/A10-Bo-cong-cu.md` toàn tệp (khi vẽ phương án)
+- Số đo màn Soạn thảo: `vb/F4-Mat-do-man-hinh.md` dòng 15–26
 
 ## Việc cần vẽ
 

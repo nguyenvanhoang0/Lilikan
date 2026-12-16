@@ -2,25 +2,33 @@
 
 - **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N4 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
-- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
 - **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 6.700 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+**2 mục · khoảng 1.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.278 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 150–164 | 150–164 | 146 |
-| 3 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | toàn tệp | 1–160 | 2.728 |
-| 4 | `docs/thiet-ke/van-ban/A9-Ho-so-Wiki.md` | toàn tệp | 1–130 | 2.079 |
 
 ## Mục tiêu
 
 Ghép hồ sơ Wiki (tạo, sửa trường, biểu tượng, quan hệ) vào A0, rồi gợi ý và duyệt dùng chung form hồ sơ đó. Làm hồ sơ (A15, A9, A4) trước, gợi ý (A6) và duyệt (A7) sau.
+
+## Tra khi cần
+
+Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
+
+- Soạn hồ sơ: `vb/A15-Soan-Wiki.md`; hồ sơ chi tiết: `vb/A9-Ho-so-Wiki.md`; biểu tượng: `vb/A4-Bo-icon.md` dòng 99–122
+- Quan hệ: `vb/A18-Quan-he-Wiki.md`; gợi ý: `vb/A6-Mo-phong-goi-y.md`; duyệt sau Chương: `vb/A7-Duyet-Wiki-sau-chuong.md`
+- Form Wiki: `vb/A3-Form-thiet-ke-lai.md` F05 dòng 221–244, F06 245–265, F14 414–435, F17 464–484
+- Cửa sổ lớn chọn hồ sơ: `vb/A11-Cac-dang-cua-so.md` dòng 78–99
+- Chức năng: `16` dòng 155–169; `09` M2 dòng 705–784, M3 dòng 785–819
 
 ## Việc cần vẽ
 
