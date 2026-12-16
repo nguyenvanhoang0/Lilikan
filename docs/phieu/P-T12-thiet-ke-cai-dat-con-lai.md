@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N9 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** Nam349256 (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Nam349256 (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -67,14 +67,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1, 3 tại A0 và F1/F2/F4/F5 gốc: mẫu tĩnh có thay đổi theo neo ở mục 14. TL áp neo và P-T21 đo màn đủ khi ghép A0.
+  - Ô 5: không áp dụng kiểm xung đột phím mới vì dùng phím đã có.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -83,4 +85,12 @@ Cài đặt › Dữ liệu (B4, P-B26). Mã giao diện và nối lệnh (phi�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục P-T12. Tra phiếu 19–84, tra cứu §A, §B2 Cài đặt, §C1–2 và §D trên main/PR #303. Dùng bảng rời theo §A7.
+- **Đoạn đã tra** P10b 8–68, P10 6–31 và HTML 255–300, A1.1 7–41, 82–137, L3 95–147, A14 35–54, A1.2 162, 170–204, A3 452–463, B4 88–125, 204–275, F9 58–75, T2 22–50, T3 8–35, T4 35–45, Trang-thai 7–30, He-thiet-ke 9–24, A10 style/header/mục 1. F1 58–67, F2 16–39 và hàng k7/w11, F4 49–56 và số nhóm Cài đặt. 16 183–201, 09 360–362, 559–577, 17 124–159. Danh mục mã 163–171, 235–270. Đối chiếu bảng thẻ, loại cảnh, gán phím và nhật ký; `loi.toml` 20–37; thông báo giấy phép phông đi cùng app.
+- **Mẫu** [Cài đặt còn lại](../thiet-ke/mau/P-T12/cai-dat.html), khuôn A. Neo F1/F2/F4/F5 tại mục 14.
+- **Số đo** F4 Trợ giúp hiện có 21 điều khiển/972 ký tự → mẫu Trợ giúp 10/414 lúc vào, tối đa 11/959 trong các ca đo. Phần mẫu nhỏ nhất 30 px, tối đa 4 cỡ chữ. Chromium 1440 × 900 và 1100 px, năm chủ đề và mô phỏng tương phản. Còn đo màn đủ và Telex/VNI trên Windows lúc ghép/dựng.
+- **Thành phần mới** Trang Trợ giúp và giấy phép, dùng lại hàng và khối gập A1.1. Đăng ký trước ở #309.
+- **Phím mới** Không thêm. Ctrl+, focus ô tìm. Tìm thấy trong 2 thao tác.
+- **Cần chốt** Bảng đối chiếu ở mục 15. Các điểm chính gồm mặc định A14, danh sách Wiki/cảnh cho Truyện mới, hợp đồng nhật ký, danh mục giấy phép bản cài và sai khác số mục/trang.
+- **Tiêu hao** % hạn mức 5 giờ trước → sau chưa có số từ Codex. 1 phiên.
+- **Câu hỏi cho chủ dự án** Giữ 24 mục/trang theo danh mục mã và dùng tên «Kiểm tra» theo A14 khi ghép? Bản đầu sẽ kèm những bài trợ giúp nào và xuất nhật ký theo định dạng nào?
