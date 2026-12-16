@@ -85,11 +85,11 @@ Kiểm gói và xem trước (P-A18); vùng tạm, hòa giải trùng và ghi d�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu + 6/6 mục phiếu, 5/5 mục tiếp tục và 1/1 mục Rust. Đã đọc ba điều kiện duyệt kế hoạch trên PR #266. Tra 17 §7.4 bước 4–5, Điểm nối và Bàn giao P-A25, DDL N1 và các đoạn gọi nhập, hàng việc, mốc Workspace, bộ ngắt thử và ánh xạ lỗi tệp để xác định biên commit và căn cứ thử lại. Đọc danh mục, khung Bàn giao, mẫu PR và danh sách tự duyệt L3.
-- **Đã xong** `eb8894c` gắn job với ID kho đích, SHA-256 kê khai và mọi quyết định trước lô đầu. Thiếu hoặc lệch căn cứ trả `conflict.state`. Thử lại bỏ qua khóa mục đã commit và giữ ID bản sao. Hủy ở biên lô qua cờ Core. Sau khi kiểm lại mốc, khóa ngoại và biên nhận, dọn vùng tạm của job, giữ gói nguồn và biên nhận bền. Giữ tín hiệu bắt kịp chỉ mục và sự kiện hoàn tất cho bộ chiếu.
-- **Kiểm** Sáu phép thử phủ ca 1–5 đỏ trên `05f26e3` và xanh sau sửa. Chứng minh 2 mục đã commit và 3 mục tiếp theo, đúng tham chiếu qua mở lại. Mốc 41 → 43 theo 2 giao dịch nghiệp vụ, cả hai kiểu gửi lại giữ 43. Fmt, Clippy, 832 ca Rust, bộ kiểm SQLite và hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI trên PR.
+- **Đã đọc** 6/6 mục bước + 6/6 mục phiếu. Đã đọc báo cáo duyệt vòng 1 và các quyết định của chủ dự án trên PR #266. Đọc thêm các đoạn trong `import/staging.rs`, `import/resume.rs`, `file_errors.rs` và `rebuild/files.rs` để đối chiếu quyền dọn, biên công bố và thao tác ghi dùng chung.
+- **Đã xong** Commit `3ce5e76` công bố vùng tạm của job sau khi xác thực bản chép riêng của lượt thử. Cùng job có thể nhập đúng một lần sau lỗi chép và mở lại kho. Giữ gói nguồn và căn cứ của job đã ghi bền. Nhập và dựng lại dùng chung thao tác ghi tại cùng độ lệch, mỗi đường giữ cách ánh xạ lỗi, trần đọc và điểm tiêm riêng.
+- **Kiểm** `cargo test --locked -p lilikan-core staging_disk_full_is_a_workspace_error_after_partial_copy` đỏ trên `f80b1fb` sau rebase. Lần chép dừng sau 7 byte, giữ mốc và 0 biên nhận, rồi bị từ chối khi mở lại. Ca xanh sau sửa. Ca kề bên kiểm khóa quá ngân sách, thư mục thiếu căn cứ, đổi yêu cầu và tiếp tục sau lô đã commit. Tổng cộng 284 ca N1 và 876 ca Rust toàn kho đạt. Fmt, Clippy, bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. CI theo PR.
 - **Còn mở** P-B24 nối lệnh và cờ hủy Core.
-- **Tiêu hao** 2 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Tiêu hao** 3 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
