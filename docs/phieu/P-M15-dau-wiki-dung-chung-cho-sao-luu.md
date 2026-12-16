@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) (Bất biến «Dấu Wiki Dùng chung»: A16 chỉ nhận closure `DependencyStamp`, hàm lấy dấu do bên sở hữu dữ liệu cung cấp), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (nối closure vào `vault_backup_now` và `vault_backup_list`).
 - **Bản sửa của** Không có; hàm còn thiếu mà kế hoạch P-B24 (#279) nêu ở mục «Cần chốt».
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md); **Mở khóa** phần sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)
 
 ## Mục lục đọc
