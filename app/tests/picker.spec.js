@@ -414,7 +414,10 @@ for (const { theme, colorScheme, forcedColors } of appearances) {
       colorScheme,
       forcedColors: forcedColors ?? "none",
     });
-    await page.locator(`input[name="theme"][value="${theme}"]`).check();
+    // Sau P-B38 chủ đề là combobox năm mục; đặt thẳng thuộc tính chủ đề như ca tương phản của catalog.
+    await page.evaluate((chuDe) => {
+      document.documentElement.dataset.chuDe = chuDe;
+    }, theme);
     const { open, option } = picker(page, "multiple");
     await open();
     const row = option(/Ông Sáu/);

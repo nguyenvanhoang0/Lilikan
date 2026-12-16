@@ -104,7 +104,10 @@ test("applies theme and layout style changes without reloading", async ({
       .evaluate((element) => getComputedStyle(element).backgroundColor);
   const before = await background();
 
-  await page.getByRole("radio", { name: "Tối" }).check();
+  const themes = page.getByRole("combobox", { name: "Chủ đề" });
+  await themes.press("Enter");
+  await themes.press("End");
+  await themes.press("Enter");
   await page.getByRole("radio", { name: "Phẳng" }).check();
 
   await expect(root).toHaveAttribute("data-chu-de", "dark");
@@ -269,6 +272,10 @@ test("translates present keys, falls back on missing keys and fills params", asy
     const { t } = await import("/src/lib/i18n/translate.ts");
     return {
       present: t("ui.theme.dark"),
+      scrollbar: ["thin", "hover", "hide"].map((mode) =>
+        t(`catalog.scrollbar.${mode}`),
+      ),
+      themes: ["nga", "dong_co"].map((theme) => t(`catalog.theme.${theme}`)),
       missing: t("catalog.page.not_a_key"),
       params: t("catalog.tokens.paper_position", { current: 12, total: 31 }),
       partialParams: t("catalog.tokens.paper_position", { current: 3 }),
@@ -277,6 +284,8 @@ test("translates present keys, falls back on missing keys and fills params", asy
 
   expect(result).toEqual({
     present: "Tối",
+    scrollbar: ["Gọn", "Hiện khi rê", "Ẩn"],
+    themes: ["Ngà", "Đồng cỏ"],
     missing: "catalog.page.not_a_key",
     params: "12 / 31 chương",
     partialParams: "3 / {total} chương",

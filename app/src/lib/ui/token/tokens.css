@@ -6,6 +6,8 @@
  * Thành phần chỉ dùng biến ở đây, không viết mã màu, cỡ chữ, khoảng cách cứng.
  */
 
+@import "./scrollbars.css";
+
 /* Phần không đổi theo chủ đề và kiểu: phông, cỡ chữ, khoảng cách, bo góc điều khiển. */
 :root[data-chu-de][data-kieu] {
   /* Giao diện Segoe UI, vùng viết Source Serif 4; dự phòng Nhật/Hàn/Trung theo He-thiet-ke. */
@@ -102,6 +104,42 @@
   --color-rail-active: rgb(210 231 201 / 0.22);
   --color-margin-line: rgb(164 87 47 / 0.25);
   --shadow-rgb: 46 60 44;
+}
+
+/* Ngà và Đồng cỏ theo bảng màu A0 ngày 15/12, để thử thanh cuộn trên đủ năm chủ đề. */
+:root:is([data-chu-de="nga"], [data-chu-de="dong_co"])[data-kieu] {
+  color-scheme: light;
+  --color-accent: #3e6b56;
+  --color-on-accent: #ffffff;
+  --color-warm: #8f5409;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-margin-line: rgb(168 58 42 / 0.3);
+  --shadow-rgb: 46 60 44;
+}
+
+:root[data-chu-de="nga"][data-kieu] {
+  --color-bg: #faf8f0;
+  --color-paper: #fffcf4;
+  --color-text: #26382c;
+  --color-text-muted: #5f6f62;
+  --color-line: rgb(50 74 57 / 0.15);
+  --color-selected: #e9eee5;
+  --color-rail: #233d32;
+  --color-rail-text: rgb(236 242 229 / 0.8);
+  --color-rail-active: rgb(210 231 201 / 0.2);
+}
+
+:root[data-chu-de="dong_co"][data-kieu] {
+  --color-bg: #eef2e8;
+  --color-paper: #fcfaf4;
+  --color-text: #24312b;
+  --color-text-muted: #56655c;
+  --color-line: rgb(36 49 43 / 0.15);
+  --color-selected: #dae8dd;
+  --color-rail: #f7f5ee;
+  --color-rail-text: #56655c;
+  --color-rail-active: #3e6b56;
 }
 
 :root[data-chu-de="dark"][data-kieu] {
