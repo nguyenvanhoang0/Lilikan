@@ -24,6 +24,7 @@ use crate::{
 
 mod chapters;
 mod rebuild;
+mod volume_drafts;
 mod volumes;
 
 fn story(vault: &Vault) -> StoryId {
