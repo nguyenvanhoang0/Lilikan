@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N11 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** @nguyenvanhoang0 (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** @nguyenvanhoang0 (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -63,14 +63,15 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - §11.4.1 · Các hàng F1, F2, F4 và F5 nằm trong mục 11 của mẫu để P-T21 ghép vào canvas.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -79,4 +80,11 @@ Lịch sử bản văn và dọn lịch sử (P-A05, P-A08 đã có). Mã giao d
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra cứu §A1–A7, §B1–B3, §C1, §D và PR #309; AGENTS.md 55–59, docs/AGENTS.md, khuôn PR. Bản chữ: A13 9–38, 52–154; A3 367–386 và khuôn F13/F24 theo §A5; A1.1 7–41; A1.2 89–93, 161; A11 78–99; L3 45–96; T4 8–52; Trang-thai 7–30; P10b 57–62; F1 17–36 và lối Phiên bản, F2 16–29, F3 21–35, F4 27–50, F5 52–65, F6 32–40. A10 chỉ style, header, mục 1; HTML A13 chỉ dữ liệu mẫu và khối thao tác 1376–1397, 1434–1454. Đặc tả 09 253–278, 443–462; 16 134–155; 17 §5.1, 263–281, 289–298; danh mục lệnh 56–70, lỗi 18–43 và câu lỗi tương ứng. Mốc sao canvas theo README 24–28.
+- **Mẫu** [Phiên bản và nhánh](../thiet-ke/mau/P-T20/phien-ban-va-nhanh.html) · bản sao canvas `1797408574-7b73`. Mục 6 có ba hàng Luồng; mục 11 ghi phần ghép F1/F2/F4/F5.
+- **Số đo** 1440 × 900, mức cao nhất trong lát cắt. Bản đồ 68 → 27 điều khiển, 1.691 → 482 ký tự, 23 → 0 đích nhỏ. Sơ đồ 59 → 28, 892 → 805, 33 → 0. Lối thường dùng 1–3 thao tác; đường qua Bảng lệnh 3. Đã thử 1100 px, năm chủ đề, mô phỏng Tương phản cao, chuột phải, bàn phím và hai trục cuộn trên Chromium.
+- **Thành phần mới** Mốc đồ thị có vùng bấm 24 px (mẫu 32 × 32), §D PR #312. Tái dùng Button, Dropdown, SelectableList, MenuButton, ContextMenu, Dialog, A3/A11, ray T4 và khung L3.
+- **Phím mới** Page Up / Page Down chỉ trong dải khác biệt; đã đối chiếu §A6. Nhường bộ gõ khi ghép.
+- **Cần chốt** Hợp đồng Đổi tên, Lưu trữ, Khôi phục và giữ tham chiếu; khả năng hoàn tác khi đổi bản chính. Cờ cấp cảnh và kết thúc còn theo đề xuất A13.
+- **Tiêu hao** % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh: không có số đo trong phiên này; 1 phiên.
+- **Câu hỏi cho chủ dự án** Duyệt tab đối chiếu hai khung Phụ và cách dùng tab con khi hẹp? Đổi bản chính có cần Hoàn tác nguyên tử cả điểm Viết tiếp? Khi nào mở lối vào thử tuyến cấp cảnh?
