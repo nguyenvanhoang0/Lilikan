@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N5 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 3.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T15`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.000 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T15`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 165–173 | 165–173 | 50 |
 
 ## Mục tiêu
 
-Ghép bảng mệnh đề đầy đủ (A8) vào tab Mệnh đề của cột công cụ A0, kèm tạo, sửa lượt, xóa đáp án.
+Ghép bảng A8 đã có vào tab Mệnh đề của A0 (đã đổi sang chọn theo hàng ở N7). Không vẽ lại bảng mệnh đề.
 
 ## Tra khi cần
 
@@ -31,11 +31,12 @@ Ghép bảng mệnh đề đầy đủ (A8) vào tab Mệnh đề của cột c�
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Tab Mệnh đề** (Một phần, A0 · A8; N7 đã đổi sang chọn theo hàng).
-2. **Bảng mệnh đề đầy đủ** (A8), A1.2 hàng 13.
-3. **Mệnh đề tạo, sửa lượt, xóa đáp án** (F3).
+1. **[Luồng]** Tab Mệnh đề (Một phần; A0 · A8; N7): từ tab mở bảng đầy đủ ở đâu (khung Tài liệu hay trang), lối ra.
+2. **[Luồng]** Bảng mệnh đề đầy đủ (Bảng riêng; `vb/A8-Menh-de.md` 22–75, A1.2 hàng 13).
+3. **[Luồng]** Mệnh đề tạo, sửa lượt, xóa đáp án (Bảng riêng, F3; A8 §4 dòng 84–121, §5; xóa theo A3 F24).
+4. **[Sửa nhỏ]** A8 về ≤ 2.000 ký tự mỗi màn: mô tả niềm tin thu vào chú thích (F4).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N4 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 3.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.100 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 150–164 | 150–164 | 146 |
 
 ## Mục tiêu
 
-Ghép hồ sơ Wiki (tạo, sửa trường, biểu tượng, quan hệ) vào A0, rồi gợi ý và duyệt dùng chung form hồ sơ đó. Làm hồ sơ (A15, A9, A4) trước, gợi ý (A6) và duyệt (A7) sau.
+Ghép các bảng Wiki đã có (A9 hồ sơ, A15 tạo, A4 biểu tượng, A18 quan hệ, A6 gợi ý, A7 duyệt) vào A0. Hồ sơ mở ở khung Tài liệu hoặc trang Chi tiết Wiki; không vẽ lại bảng nào.
 
 ## Tra khi cần
 
@@ -32,14 +32,16 @@ Ghép hồ sơ Wiki (tạo, sửa trường, biểu tượng, quan hệ) vào A0
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Hồ sơ chi tiết** (Một phần, A0 · A9) và **Trang Wiki đầy đủ** (Một phần).
-2. **Tạo hồ sơ** (A15): hiện A0 không có nút tạo (F1).
-3. **Biểu tượng hồ sơ** (A4, F24), **Quan hệ, gia phả, nơi chốn** (A18; lối vào đã chốt ở A1.2 #83).
-4. **Gợi ý từ bản văn** (A6), **Duyệt Wiki sau Chương** (A7).
-5. **CRUD trường**: hồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán (F3). A1.2 hàng 9, 11, 12, 20.
-6. **Duyệt ý tưởng thành hồ sơ** (WIKI-05): chờ trang Ý tưởng ở P-T18; chỉ để chỗ nối.
+1. **[Luồng]** Hồ sơ chi tiết (Một phần; A0 · A9): mở ở khung Tài liệu (L3 §4) và trang Chi tiết Wiki; ghi khi nào mở chỗ nào.
+2. **[Luồng]** Tạo hồ sơ (Bảng riêng; A15, A3 F05, F06): từ vùng chọn, từ cửa sổ chọn hồ sơ («+ Tạo hồ sơ ‘…’»), từ trang Wiki.
+3. **[Luồng]** Biểu tượng hồ sơ, Quan hệ, gia phả, nơi chốn (Bảng riêng; A4 · F24, A18; lối vào Quan hệ theo A1.2 #83).
+4. **[Luồng]** Trang Wiki đầy đủ (Một phần): khuôn danh sách của Thư viện (B1) với hồ sơ; chỉ ghi khác biệt.
+5. **[Luồng]** Gợi ý từ bản văn (A6), Duyệt Wiki sau Chương (A7) (Bảng riêng): lối vào từ cột công cụ và cuối Chương.
+6. **[Luồng]** Hồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán (Bảng riêng, F3; A9, A15, A3 F17, A1.2 hàng 9, 11, 12, 20).
+7. **[Sửa nhỏ]** A15 và A7 về mức Dày trở xuống, 0 đích nhỏ (F4).
+8. Chờ: Duyệt ý tưởng thành hồ sơ (WIKI-05) cần trang Ý tưởng của P-T18; chỉ để chỗ nối.
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

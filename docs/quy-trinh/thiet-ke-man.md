@@ -23,6 +23,31 @@ Trước khi vẽ một điều khiển, tra [tra-cuu-thiet-ke.md](tra-cuu-thiet
 
 Cần biến thể mới thì ghi vào mục **Thành phần mới** của Đặc tả màn: tên, khác mẫu gần nhất ở đâu, mọi chỗ sẽ dùng. Một thành phần mới chỉ dùng ở một chỗ là dấu hiệu nên dùng lại mẫu cũ.
 
+### 2.1. Đã có thiết kế thì chỉ thiết kế luồng (quyết định chủ dự án 16/12)
+
+Nhiều việc ở F5 đã có thiết kế nhưng **chưa đưa vào A0** (nhãn Bảng riêng, Toast, Sửa đường, Một phần), hoặc đã được một thiết kế đa năng đảm nhiệm. Những việc này **không vẽ lại màn**; chỉ thiết kế **luồng**: từ A0 vào bằng cách nào, hiện ở đâu, xong thì về đâu. Mỗi việc trong phiếu mang một nhãn:
+
+- **[Luồng]** đã có thiết kế. Đầu ra là một hàng trong mục **«Luồng ghép vào A0»** của bảng (khuôn A, §8.5): `Việc | Thiết kế đã có (bảng · mục · dòng) | Lối vào từ A0 (chỗ bấm, menu ⋯, chuột phải, phím, Bảng lệnh) | Hiện ở đâu (trang, tab, khung Chính / Phụ / Tài liệu, dạng cửa sổ A11) | Số thao tác | Lối ra, focus trả về | Chỗ lệch với thiết kế đã có`. Chỉ vẽ **lát cắt** cho phần A0 phải thêm (một nút, một mục menu, một dòng trong cột công cụ), không vẽ lại hộp hay trang đã có. Thấy thiết kế đã có sai hay thiếu so với tài liệu thì ghi «Chỗ lệch» và Cần chốt, không tự vẽ bản mới.
+- **[Sửa nhỏ]** sửa trên bảng đã có (rút chữ, gom nút, thêm một dòng) bằng sửa nhỏ theo neo; ghi số đo trước → sau.
+- **[Vẽ mới]** chưa có thiết kế và không thiết kế đa năng nào đảm nhiệm. Chỉ nhãn này mới vẽ màn đầy đủ (vẫn trên khuôn và thành phần có sẵn nếu được).
+- **[Đặc tả]** quy tắc hay hành vi không cần màn mới (ví dụ ẩn lối vào khi mô-đun tắt, hoàn tác bao xa): viết trong mục Nguyên tắc hoặc tài liệu đặc tả, kèm lát cắt nếu cần.
+
+**Thiết kế đa năng đã có, không vẽ lại cho từng loại** (dòng ở [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md)):
+
+| Thiết kế đa năng | Đảm nhiệm | Ở đâu |
+|---|---|---|
+| Khung **Phụ** và **Tài liệu** của Soạn thảo | Mở bản thảo khác, phiên bản cũ, bản dịch (Phụ); Wiki, Timeline, Ý tưởng, ghi chú, tư liệu, kết quả tìm (Tài liệu); tab đối chiếu như «VI v1 + EN v1 + Wiki thuật ngữ» | `vb/L3-Quy-tac-bo-cuc.md` 45–94; `vb/L2-Studio-nhieu-tab.md` |
+| Cột công cụ (ray) | Mọi công cụ theo mô-đun cạnh bản văn | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` |
+| Hộp Dời, Sao chép, Liên kết trích dẫn | Dời, chuyển, sao chép Chương, bản thảo, cảnh sang chỗ khác | `vb/Trang-thai.md` 41–52 |
+| Form A3 (F01–F26) | Tạo, sửa mọi đối tượng: Truyện, Quyển, Chương, nháp, ghi ý nhanh, hồ sơ Wiki, Timeline, Cảnh, Arc, bản dịch, ghi chú, phiên bản, gắn thẻ, mục tiêu viết, ảnh và bìa; Xóa và hoàn tác (F24) | `vb/A3-Form-thiet-ke-lai.md` (tra cứu §A5) |
+| Dạng cửa sổ A11 | Menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn, Bảng lệnh, hộp xác nhận, xem trước tác động, khung trượt | `vb/A11-Cac-dang-cua-so.md` 78–99 |
+| Bộ chọn A12 | Mọi chọn một, chọn nhiều, bộ lọc | `vb/A12-Mau-bo-chon.md` |
+| Hộp nhiều bước, thẻ việc nền, bảng lỗi B4 | Nhập, xuất, phục hồi, mọi việc chạy lâu | `vb/B4-Cai-dat.md` 88–125, 231–275 |
+| Khuôn danh sách có lọc của Thư viện | Trang danh sách: Lưu trữ, Cần xử lý, Ý tưởng, Tiến độ | `vb/B1-Thu-vien.md` |
+| Dòng thiết lập của Cài đặt | Mọi thiết lập mới | `vb/A1-1-Nen-tang-chung.md` 82–124; `vb/P10b-Danh-muc-cai-dat.md` |
+
+Ví dụ: «Đối chiếu bản dịch» là mở bản dịch ở khung Phụ cạnh bản gốc (L3 §4, §6) cộng cách cập nhật ở A13 §4: chỉ thiết kế luồng và phần thật sự mới (đối chiếu theo cảnh), không vẽ trang riêng. «Ý tưởng cạnh bản văn» là Ý tưởng mở ở khung Tài liệu hay cột công cụ: chỉ luồng.
+
 ## 3. Chỉ số đích của mỗi màn
 
 Đo như F4 (khung 1440 × 900, mỗi trạng thái mở là một màn, chỉ đếm phần trong khung nhìn) và đếm thao tác như F2 (từ thanh điều hướng, mỗi lần bấm hoặc một phím tắt là 1).
@@ -175,4 +200,5 @@ Mỗi phiếu tick một ô «Đạt §11.4»; ô nào dưới đây không áp 
 3. Chỉ số đích (§3 và của phiếu) đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
 4. Thiết kế ngoài phần dùng chung đã có hàng ở tra cứu §D trước khi vẽ (được vẽ thêm mẫu song song) và đã chuyển «đã vẽ» khi xong.
 5. Phím mới không trùng bảng phím đã dùng (tra cứu §A6) và theo quy tắc bộ gõ ở §5.
-6. Mẫu trình bày theo khuôn bảng A (§8.5): đầu trang có câu ý chính, Chủ đề, Đặt lại; các mục đánh số có câu dẫn nguồn và bản thử trong hộp; có mục Nguyên tắc và Lối vào và số thao tác; giao diện viết bằng HTML + CSS, JS chỉ đổi thuộc tính để mô phỏng (§8.5 mục 8).
+6. Việc nhãn [Luồng] chỉ có hàng ở mục «Luồng ghép vào A0» và lát cắt phần A0 thêm, không vẽ lại màn đã có (§2.1).
+7. Mẫu trình bày theo khuôn bảng A (§8.5): đầu trang có câu ý chính, Chủ đề, Đặt lại; các mục đánh số có câu dẫn nguồn và bản thử trong hộp; có mục Nguyên tắc và Lối vào và số thao tác; giao diện viết bằng HTML + CSS, JS chỉ đổi thuộc tính để mô phỏng (§8.5 mục 8).
