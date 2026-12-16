@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N0 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md), [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md), [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md), [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -61,15 +61,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ lát cắt hai phương án và tình huống bật thêm
+- [x] Ghi lối hiện/ẩn, đường bật và số đo trước → sau
+- [x] Ghi nội dung cập nhật F1, F2, F4, F5 để Claude 1 đưa vào canvas sau khi chốt và hoàn thành Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
-  - Không áp dụng mục 1, 2 của §11.4 (phiếu quyết định, không vẽ màn): thay bằng hàng quyết định ở A1.2 có số đo từng phương án.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Mục 1, 2: Phiếu quyết định mức. Mẫu có hai hàng đề xuất cho A1.2, lát cắt và lối hiện/ẩn/bật. Claude 1 cập nhật F5 khi chủ dự án chọn.
+  - Mục 4, 5: Dùng thành phần và phím đã có. §D trên `main` và PR #303 đã được đối chiếu.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -78,4 +79,13 @@ Vẽ lại A0; đổi bộ công cụ (P-T11). Mã giao diện và nối lệnh 
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke` và 2/2 mục phiếu. Tra: tra-cứu §A1–A4, A6–A7, B1–B2, C1, D. Đặc tả 09 dòng 69–124, 17 dòng 124–192, 16 dòng 55–82 và 133–154. Bản chữ A1.1 7–41, A1.2 91–97, 146–165, 170–203, A10 10–63, A11 74–99, T3 7–42, T4 8–52, Hệ thiết kế 8–16, F1 17–67, F2 5–29, F4 5–48, F5 52–65. HTML A10 style, header, mục 1 và dữ liệu cách viết dòng 1122. F2 dòng 999 và F4 dòng 1026 lấy các hàng Soạn thảo liên quan.
+- **A0 đã tra** Bản chữ 241–271 cho lát cắt N7. HTML 2052, 2099–2148, 2400–2401, 2502, 2513–2514, 2543, 2559, 3150–3177, 3204–3252, 3296–3316, 3354–3465, 3655–3670, 3731, 3798–3809, 3841, 4529–4536, 4580–4588 và 4606. T3/T4 và A10 thiếu mặc định thực tế, điều kiện hiện ray, nhóm Tài liệu và lối ra toast của mẫu A0.
+- **Mẫu** [Mức công cụ khi tạo Truyện](../thiet-ke/mau/P-T08/mac-dinh-a0.html), đối chiếu bản chép ở `6d25f0b`. Mục 3 là hai hàng đề xuất cho A1.2. Mục 6 ghi nội dung chuyển sang F1, F2, F4, F5.
+- **Số đo trước → sau** 1440 × 900, cột Tài liệu mở: mốc N7 **65 → 64** (Kết hợp) hoặc **61** (Viết tự do), đều Dày. Tham chiếu ký tự F4 trước N7: 1.275 → khoảng 1.268 hoặc 1.252. Đường bật thêm từ lối cụt → 3 thao tác theo F2.
+- **Đã kiểm mẫu** Chromium ở 1440 × 900 và 1100 px, năm chủ đề, mô phỏng Tương phản cao, đích bấm, lọc lệnh, Áp/Hủy/Hoàn tác và Đặt lại.
+- **Thành phần mới** Không có. Tái dùng ray T3/T4, cột Tài liệu, bộ chọn A12, Bảng lệnh và xem trước A11, Công cụ và kiểm tra A10.
+- **Phím mới** Không có. Dùng Ctrl+Shift+P và Ctrl+Shift+L của §A6.
+- **Cần chốt** Mức mặc định và điều kiện mở thẳng xem trước A10 theo Truyện, mô-đun và mức. Đo lại A0 sau ghép trên Chương đầu tiên và Chương 12.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất: phiên Codex không cung cấp số. 1 phiên.
+- **Câu hỏi cho chủ dự án** Chọn A · Kết hợp (giữ lối Wiki, Quan hệ, Timeline) hay B · Viết tự do (chỉ bật thêm Ý tưởng)?
