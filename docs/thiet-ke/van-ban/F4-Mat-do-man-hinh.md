@@ -3,15 +3,15 @@
 Lilikan · Mật độ màn hình
 Luồng điều hướng · mật độ màn hình
 ## Màn nào đang chật nút, chật chữ
-Đo 43 trạng thái màn của A0 ở khung nhìn 1440 × 900: số điều khiển bấm được, số ký tự hiển thị, nút chỉ có biểu tượng, đích nhỏ hơn 24px, số cỡ chữ. Chỉ đếm phần nằm trong khung nhìn và không bị vùng cuộn che. Mục 3 đo thêm 15 khung mẫu ở các bảng chưa ghép, quy về một màn để so được.
+Đo 44 trạng thái màn của A0 ở khung nhìn 1440 × 900: số điều khiển bấm được, số ký tự hiển thị, nút chỉ có biểu tượng, đích nhỏ hơn 24px, số cỡ chữ. Chỉ đếm phần nằm trong khung nhìn và không bị vùng cuộn che. Mục 3 đo thêm 16 khung mẫu ở các bảng chưa ghép, quy về một màn để so được. Cập nhật 16/12: Tìm kiếm đo lại sau khi ghép B5, thêm khung B4.
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Tổng quan
 Ngưỡng là ước lượng dùng để xếp hạng, không phải chuẩn cứng. Một màn Ngợp vì menu đang mở thường là do nền phía sau đã dày.
 8NgợpHơn 70 điều khiển hoặc hơn 2.000 ký tự trong một màn 1440 × 900
-16Dày41–70 điều khiển hoặc 1.201–2.000 ký tự
+17Dày41–70 điều khiển hoặc 1.201–2.000 ký tự
 19ThoángTối đa 40 điều khiển và 1.200 ký tự
-43Màn đã đo ở A0Mỗi trạng thái mở (cột, menu, hộp, tab) tính là một màn; chỉ đếm phần nằm trong khung nhìn.
+44Màn đã đo ở A0Mỗi trạng thái mở (cột, menu, hộp, tab) tính là một màn; chỉ đếm phần nằm trong khung nhìn.
 ### 2 · Các màn của A0
 Thanh ngang so với màn nặng nhất; màu thanh theo ngưỡng riêng của từng chỉ số.
 Mức
@@ -44,10 +44,11 @@ Không có lựa chọn khớp
 | A9 · Mục nhỏ tự tạo1320 × 474 px · 22 điều khiển trong khung | Dày | 46 | 1.728 | 0 · 6 |  |
 | A18 · Sơ đồ quan hệ1320 × 1027 px · 42 điều khiển trong khung | Dày | 40 | 1.321 | 0 · 7 |  |
 | A14 · Ký hiệu và vai trò1320 × 611 px · 22 điều khiển trong khung | Dày | 35 | 1.988 | 11 · 11 |  |
+| B4 · Cài đặt › Dữ liệu1440 × 1080 px · 31 điều khiển trong khung | Dày | 26 | 1.231 | 7 · 0 | Đo 16/12. Dày vì chữ mô tả của các khối Kho, Sao lưu, Nhập và xuất; điều khiển ít. |
 
 ### 4 · Nguyên nhân chung
 Nền Soạn thảo nặng sẵn: chưa mở gì đã có 46 điều khiển. Mọi cột công cụ đều cộng lên trên nền này, nên 14/15 màn Soạn thảo ở mức Dày trở lên; chỉ chế độ Tập trung là thoáng. Chế độ Đơn giản vẫn còn 41.
 Nút biểu tượng lặp theo dòng: ⧉ ở mỗi Chương của cột Tài liệu (25 nút), chấm trên sơ đồ nhánh A13 (39). Nút lặp nên hiện khi rê chuột hoặc focus dòng.
 Nhiều nhóm chọn xếp chồng: tab Wiki × Timeline có 5 nhóm chọn trên hai dòng trước khi tới dữ liệu.
-Đích bấm nhỏ hơn 24px: lưới Wiki × Timeline (30), Bộ lịch A16 (48), sơ đồ nhánh A13 (33), soạn hồ sơ A15 (23).
+Đích bấm nhỏ hơn 24px: lưới Wiki × Timeline (30), Bộ lịch A16 (48), sơ đồ nhánh A13 (33), soạn hồ sơ A15 (23); biểu đồ Tìm kiếm Nâng cao (119 cột) đã thành một vùng bấm 16/12.
 Mô tả dài: hộp Công cụ nâng cao 2.686 ký tự và 15 cỡ chữ; Cài đặt › Thư viện, › Soạn thảo trên 1.500 ký tự. Một dòng mô tả cho mỗi mục, phần còn lại vào chú thích.

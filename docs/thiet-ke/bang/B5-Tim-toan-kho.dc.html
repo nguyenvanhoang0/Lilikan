@@ -392,12 +392,12 @@ body{margin:0}
 .app .dens{margin:0 0 8px;padding:8px 10px 6px;border:1px solid var(--line2);border-radius:10px;background:var(--surface)}
 .app .dens .dh{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin:2px 0 4px}
 .app .dens .dh b{color:var(--ink2);font-weight:600}
-.app .strip{display:flex;align-items:flex-end;gap:1px;height:30px}
-.app .strip button{flex:1 1 0;min-width:1px;padding:0;border:0;border-radius:1px 1px 0 0;background:var(--accent);opacity:.55;cursor:pointer}
-.app .strip button.zero{background:var(--line);opacity:1}
-.app .strip button.vs{margin-left:4px}
-.app .strip button[aria-current=true]{opacity:1;background:var(--hiCur)}
-.app .strip button:hover{opacity:1}
+.app .strip{display:flex;align-items:flex-end;gap:1px;width:100%;height:30px;padding:0;border:0;border-radius:4px;background:none;font:inherit;cursor:pointer}
+.app .strip i{flex:1 1 0;min-width:1px;border-radius:1px 1px 0 0;background:var(--accent);opacity:.55;pointer-events:none}
+.app .strip i.zero{background:var(--line);opacity:1}
+.app .strip i.vs{margin-left:4px}
+.app .strip i[data-cur=true]{opacity:1;background:var(--hiCur)}
+.app .strip i[data-hov=true]{opacity:1}
 .app .vl{display:flex;gap:4px;margin:3px 0 4px;font-size:10.5px;color:var(--muted)}
 .app .vl span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .app .rl2{flex:1;min-height:0;overflow:auto;padding-right:4px}
@@ -490,6 +490,11 @@ body{margin:0}
 ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
 ::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
+
+/* biểu đồ đoạn khớp: một vùng bấm (16/12) */
+.app .strip:focus-visible { outline:2px solid var(--focus);outline-offset:3px }
+.app .strip i.zero[data-hov=true] { background:var(--muted) }
+.app .dens .dh .hv { margin-left:auto;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0 }
 </style>
 </helmet>
 <div class="b4" style="{{themeVars}}"><header class="hdr"><div class="ht"><p class="kick">B5 · Tìm toàn kho · P-T06 · vẽ lại 15/12/2026 theo 17 §6.9, P-C15 và phân tích 14/12 · rà lại chiều 15/12 theo hợp đồng</p><h1>Tìm toàn kho · Cơ bản và Nâng cao</h1>
@@ -528,7 +533,7 @@ body{margin:0}
       <div class="rcol">
         <div class="sum4" aria-label="Bốn cấp của truy vấn"><span><b>Tìm</b>{{s4q}}</span><span><b>Phạm vi</b>{{s4s}}</span><span><b>Khớp</b>{{s4m}}</span><span><b>Kết quả</b>{{s4r}}</span></div>
         <div class="sum">{{sumLead}} <b>{{sumMain}}</b> {{sumTail}}</div>
-        <sc-if value="{{showDens}}" hint-placeholder-val="{{ false }}"><div class="dens"><sc-for list="{{strips}}" as="sp" hint-placeholder-count="1"><div class="dh"><b>{{sp.name}}</b>Đoạn khớp theo Chương · {{sp.info}}</div><div class="strip" role="group" aria-label="Mật độ {{sp.name}}"><sc-for list="{{sp.bars}}" as="br" hint-placeholder-count="40"><button type="button" class="{{br.cls}}" style="height:{{br.h}}px" title="{{br.tip}}" aria-label="{{br.tip}}" aria-current="{{br.cur}}" onClick="{{br.go}}"></button></sc-for></div><div class="vl"><sc-for list="{{sp.vols}}" as="vv" hint-placeholder-count="3"><span style="flex:{{vv.f}} 1 0">{{vv.t}}</span></sc-for></div></sc-for></div></sc-if>
+        <sc-if value="{{showDens}}" hint-placeholder-val="{{ false }}"><div class="dens"><sc-for list="{{strips}}" as="sp" hint-placeholder-count="1"><div class="dh"><b>{{sp.name}}</b>Đoạn khớp theo Chương · {{sp.info}}<span class="hv" aria-hidden="true">{{sp.readout}}</span></div><button type="button" class="strip" aria-label="{{sp.aria}}" onClick="{{sp.pick}}" onKeyDown="{{sp.key}}" onPointerMove="{{sp.hov}}" onPointerLeave="{{sp.out}}"><sc-for list="{{sp.bars}}" as="br" hint-placeholder-count="40"><i class="{{br.cls}}" style="height:{{br.h}}px" data-cur="{{br.cur}}" data-hov="{{br.hv}}"></i></sc-for></button><div class="vl"><sc-for list="{{sp.vols}}" as="vv" hint-placeholder-count="3"><span style="flex:{{vv.f}} 1 0">{{vv.t}}</span></sc-for></div></sc-for></div></sc-if>
         <div class="rl2" role="listbox" aria-label="Kết quả tìm">
           <sc-if value="{{noRes}}" hint-placeholder-val="{{ false }}"><div class="rnone" role="status"><b>Không có kết quả</b>{{noResText}}<div class="acts"><sc-for list="{{noResActs}}" as="na" hint-placeholder-count="2"><button type="button" class="btn" onClick="{{na.go}}">{{na.t}}</button></sc-for></div></div></sc-if>
           <sc-for list="{{groups}}" as="gr" hint-placeholder-count="2"><section class="rg">
@@ -758,7 +763,19 @@ class Component extends DCLogic {
             return { cls: (u.n ? '' : 'zero') + (vs ? ' vs' : ''), h: u.n ? Math.max(4, Math.round(30 * u.n / mx)) : 2, tip: u.title + ' · ' + (u.n ? u.n + ' đoạn' : 'không có'), cur: (selU === u) ? 'true' : 'false',
               go: () => { if (!u.n) return; set({ srSel: id, srOcc: 0, srMore: 0, srFollow: true, srOpened: '', srCol: {}, srGc: Object.assign({}, st.srGc || {}, { doc: false }) }); } };
           });
-          strips.push({ name: s.name, info: withN + ' / ' + rs.length + ' Chương có khớp · nhiều nhất ' + mx + ' đoạn', bars, vols });
+          // một vùng bấm cho cả dải: bấm chọn Chương có khớp gần nhất, ←/→ đi qua các Chương có khớp, Home/End về đầu, cuối
+          const nz = rs.map((u, i) => (u.n ? i : -1)).filter((i) => i >= 0), curI = rs.findIndex((u) => selU === u), hkey = st.srHov || '';
+          const hovI = hkey.indexOf(si + ':') === 0 ? +hkey.slice(String(si).length + 1) : -1;
+          bars.forEach((b, i) => { b.hv = i === hovI ? 'true' : 'false'; });
+          const near = (el, x) => { let best = -1, bd = 1e9; [...el.children].forEach((c, i) => { if (!rs[i] || !rs[i].n) return; const r = c.getBoundingClientRect(); const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (d < bd) { bd = d; best = i; } }); return best; };
+          const readout = hovI >= 0 && rs[hovI] ? bars[hovI].tip : curI >= 0 ? 'Đang xem: ' + bars[curI].tip : 'Bấm vào cột để mở Chương · ←/→ đi qua các Chương có khớp';
+          strips.push({ name: s.name, info: withN + ' / ' + rs.length + ' Chương có khớp · nhiều nhất ' + mx + ' đoạn', bars, vols, readout,
+            aria: 'Mật độ đoạn khớp, ' + s.name + ': ' + withN + ' / ' + rs.length + ' Chương có khớp. ' + (curI >= 0 ? 'Đang xem ' + bars[curI].tip + '. ' : '') + 'Mũi tên trái, phải để đi qua các Chương có khớp.',
+            pick: (e) => { if (e && e.detail === 0) { if (curI < 0 && nz.length) bars[nz[0]].go(); return; } const i = e ? near(e.currentTarget, e.clientX) : -1; if (i >= 0) bars[i].go(); },
+            key: (e) => { const k = e.key; if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(k) < 0 || !nz.length) return; e.preventDefault(); const p = nz.indexOf(curI);
+              const t = k === 'Home' ? 0 : k === 'End' ? nz.length - 1 : (k === 'ArrowLeft' || k === 'ArrowUp') ? (p < 0 ? 0 : Math.max(0, p - 1)) : (p < 0 ? 0 : Math.min(nz.length - 1, p + 1)); bars[nz[t]].go(); },
+            hov: (e) => { let i = -1, bd = 1e9; [...e.currentTarget.children].forEach((c, n) => { const r = c.getBoundingClientRect(); const d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0; if (d < bd) { bd = d; i = n; } }); const v = si + ':' + i; if (v !== hkey) set({ srHov: v }); },
+            out: () => { if (hkey) set({ srHov: '' }); } });
         });
       }
       // xem nhanh

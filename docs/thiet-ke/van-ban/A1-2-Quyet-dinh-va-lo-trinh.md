@@ -3,7 +3,7 @@
 Lilikan · A1.2 Quyết định và lộ trình ghép
 A1.2 · Trang tổng · quyết định đã chốt
 ## Chỗ nào từng nói khác nhau, giờ chốt một cách.
-Các bất đồng giữa bản thiết kế cũ và tài liệu, cách trang tổng chốt; hai cách trình bày Thư viện giữ song song; thiết lập đã chuyển vào Cài đặt; thứ tự ghép các mục vào A0. Đặc tả nền (token, navbar, thanh trạng thái, điều khiển, thu gọn) nằm ở A1.1. Bản chữ kèm ví dụ: docs/phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md.
+Các bất đồng giữa bản thiết kế cũ và tài liệu, cách trang tổng chốt; hai cách trình bày Thư viện giữ song song; thiết lập đã chuyển vào Cài đặt; thứ tự ghép các mục vào A0; biến thể navbar, dải tiêu đề và menu theo chủ đề (chốt 16/12). Đặc tả nền (token, navbar, thanh trạng thái, điều khiển, thu gọn) nằm ở A1.1. Bản chữ kèm ví dụ: docs/phat-trien/Lilikan-Dac-ta-thanh-phan-chung-A1-2026-11-23.md.
 ### 1 · Đã làm sạch ở bước này
 Những chỗ các bản trước nói khác nhau hoặc làm chưa gọn, và cách trang tổng chốt.
 
@@ -94,6 +94,7 @@ Những chỗ các bản trước nói khác nhau hoặc làm chưa gọn, và c
 | 84 | D-12 Ảnh: gói tài nguyên bản đồ, chia sẻ, EXIF, định dạng | Quyết định 02/12. Thư viện › Ảnh có thư mục riêng “Tài nguyên bản đồ”, tách khỏi ảnh thường. Người dùng tự thêm tài nguyên tự tạo hoặc tải gói có sẵn. Sao lưu: gói có sẵn và gói tải về không vào bản sao lưu (tải lại được); ảnh người dùng tải lên, kể cả tài nguyên tự tạo, có vào. Chia sẻ kho, Truyện: tùy chọn mang theo ảnh từ gói, mặc định chỉ mang ảnh đang dùng trong tài liệu; chỗ dùng ghi gói, mã tài nguyên, phiên bản, hash để máy nhận đã có gói thì không chép lại. Nhập ảnh: mặc định xóa GPS và EXIF. Định dạng PNG, JPG, WebP, GIF; SVG chuyển thành ảnh thường khi nhập; có giới hạn dung lượng mỗi ảnh; ảnh thu nhỏ là dữ liệu dựng lại, không sao lưu. Phần còn lại theo mẫu: mục Ảnh có mã cố định và phiên bản, alt theo ảnh, chú thích theo chỗ dùng, liên kết có loại, dấu Đã sử dụng |
 | 85 | Nhật ký cá nhân: sao lưu, thời hạn giữ, chuỗi ngày viết | Quyết định 02/12 (F9 mục 3). Nhật ký cá nhân (phiên, quãng, bộ đếm, mục tiêu, cột mốc, ghi chú phiên) vào bản sao lưu kho thành tệp riêng, mặc định bật, tắt được; gói chia sẻ không mang theo. Phiên và tổng ngày giữ mãi; quãng viết chi tiết mặc định 12 tháng rồi gộp theo ngày (chọn 3 tháng, 12 tháng, giữ hết); tổng ngày giữ thêm phân bố 24 giờ để biểu đồ thói quen theo khung giờ còn sau khi gộp; cạnh tùy chọn hiện dung lượng nhật ký và mốc chi tiết cũ nhất. Phép tính 02/12: 2,4–54 MB mỗi năm, thư viện 10 Truyện × 200–2.000 chương giữ hết 13 MB–1 GB. Chuỗi ngày viết là tùy chọn, mặc định tắt: chọn tính ngày theo phiên viết hay đạt mục tiêu ngày, số ngày nghỉ mỗi tuần; mất chuỗi không thông báo |
 | 86 | Thống kê dùng chức năng, Thư viện chức năng, gửi về trang quản lý | Quyết định 02/12 (F9 mục 1, 2, 4). Ghi số lần mở, dùng thành công theo ngày, chức năng, lối mở, trên máy (usage.sqlite3, không vào sao lưu). Không dùng để gợi ý. Thư viện chức năng (Cài đặt › Trợ giúp, Bảng lệnh): số lần dùng, lần cuối, chức năng chưa khám phá, lọc và sắp xếp do người dùng chọn, không huy hiệu hay thông báo. Sau này gửi về trang quản lý khi người dùng đồng ý: hỏi một lần, hai nút ngang nhau, chỉ mã chức năng và con số theo lô tuần, xem trước đúng lô sẽ gửi, mã cài đặt ngẫu nhiên đổi được, tắt là xóa lô chưa gửi. Chưa có trang quản lý thì chỉ ghi trên máy |
+| 87 | Navbar, dải tiêu đề cửa sổ và các mảng đậm (toast, nút chính) chưa theo chủ đề: Sáng, Giấy ấm, Ngà dùng chung thanh xanh rừng #233D32; Đồng cỏ thanh sáng hơn nền; Tối thanh gần đen. Thanh đậm cạnh menu nổi sáng làm menu trông như của chủ đề khác (ghi nhận 16/12) | Đã chốt 16/12: kiểu thanh đi kèm chủ đề, không có thiết lập chọn riêng. Sáng, Tối dùng Đậm theo tông (thanh, dải tiêu đề, toast cùng họ màu đậm); Giấy ấm, Ngà, Đồng cỏ dùng Nhạt cùng nền (thanh một bậc tối hơn nền, mục đang mở là ô màu nhấn, toast màu chữ, nút chính màu nhấn). Đã áp vào A0; các bảng khác chưa đổi. Bảng so ở mục 5 |
 
 ### 2 · Thư viện: hai cách trình bày giữ song song
 Bản tổng quan (Main, Hệ thiết kế) và bản mô-đun (M01, M01n, P01) vẽ Thư viện khác nhau ở các điểm dưới đây. Không chọn một bỏ một: cả hai thành tùy chọn ở Cài đặt › Giao diện › Chế độ xem Thư viện.
@@ -166,3 +167,38 @@ Mỗi lần ghép một mục: chuyển sang token và lớp chung, đối chi�
 | 23 | Đối chiếu bản dịch, Hành trình viết, Tiến độ và đăng kỳ | M07, M08 · mô-đun M8, M9, M10 (09) | Chờ |
 | 24 | Trạng thái khó | Trang-thai (lỗi lưu, chỉ đọc, kho trống) | Ghép theo từng mục |
 
+### 5 · Navbar, dải tiêu đề và menu theo chủ đề
+Ghi nhận 16/12 (mục #87): thanh điều hướng, dải tiêu đề cửa sổ và các mảng đậm nổi trên nền (toast, nút chính) chưa đi theo chủ đề. Biến thể đi kèm chủ đề, người dùng không chọn riêng. Đã chốt 16/12: Sáng, Tối dùng Đậm theo tông; Giấy ấm, Ngà, Đồng cỏ dùng Nhạt cùng nền. Đã áp vào năm chủ đề của A0; các bảng khác chưa đổi. Menu nổi (⋯, Thêm, danh sách thả xuống) vẽ kèm để so cùng thanh.
+#### Trước 16/12 lệch ở đâu
+Sáng, Giấy ấm, Ngà dùng chung một màu thanh #233D32 (xanh rừng lạnh) cho navbar, dải tiêu đề, toast và nút chính. Trên nền kem ấm của Giấy ấm và Ngà, thanh đứng tách khỏi trang như của một ứng dụng khác.
+Đồng cỏ lại dùng thanh sáng #F7F5EE, sáng hơn cả nền; mục đang mở là ô xanh đặc. Tối dùng thanh gần đen. Năm chủ đề ra ba cách vẽ thanh khác nhau, không có quy tắc chung.
+Menu nổi đã theo chủ đề (nền --surface, viền --line, mục chọn --sel); khi thanh đậm và menu sáng nằm sát nhau, menu mở từ dải tiêu đề trông như dán từ chủ đề khác. Toast dùng --btn nên cũng mang màu xanh rừng ở cả ba chủ đề sáng.
+#### Bản đã chốt và các biến thể × năm chủ đề
+Mỗi ô: dải tiêu đề, navbar (mục đang mở là ô đầu), menu nổi, toast, thanh trạng thái. Hàng đầu là bản đã chốt, hàng thứ hai là bản trước 16/12 để so.
+
+| {{nr.label}}{{nr.sub}} | L |
+|---|---|
+
+#### Xem lớn
+Bấm một ô ở lưới trên hoặc chọn ở đây. Ô Biến thể chỉ để so trên canvas; trong ứng dụng thanh đi theo chủ đề (hàng Đã chốt). Tỉ lệ tương phản tính trực tiếp trên màu của biến thể; chữ trên thanh cần từ 4,5 : 1, biểu tượng từ 3 : 1.
+Chủ đề
+Biến thể
+Thư viện · Mùa gió chướng — Lilikan
+L
+Thư viện › Truyện
+##### Mùa gió chướng
+3 Quyển · 31 Chương · sửa hôm nay 20:34
+Viết tiếpTạo nháp⋯ TruyệnĐổi tênF2Bộ công cụ…Sao lưu Truyện nàyLưu trữ
+Quyển 1 · Mùa nước nổi10 ChươngQuyển 2 · Gió chướng12 Chương · đang viếtQuyển 3 · Bến Cầu Gió9 Chương dự kiến
+Đã sao lưu Mùa gió chướng · 20:34Đóng
+Đã lưu trên máy · 20:34Bản chính: Chương 121.284 tiếng
+
+| Phần | Nền | Chữ, biểu tượng | Tương phản | Ghi chú |
+|---|---|---|---|---|
+
+#### Quy tắc
+Thanh điều hướng và dải tiêu đề luôn cùng một màu. Biến thể Đậm: toast và nút chính cùng họ màu với thanh. Nhạt, Liền nền: toast lấy màu chữ của chủ đề, nút chính lấy màu nhấn. Tối giữ toast và nút chính sáng như hiện tại.
+Mỗi chủ đề khai báo đủ bộ --rail, --railInk, --railHover, --railOn, --railOnInk, --logoBg, --logoInk, thêm --tbar, --tbarInk, --railLine, --toast, --onToast; không bảng nào tự đặt màu thanh.
+Chữ trên thanh ≥ 4,5 : 1, biểu tượng ≥ 3 : 1; mục đang mở phân biệt bằng nền và hình (ô bo góc), không chỉ bằng màu.
+Tương phản cao của Windows: thanh, menu, toast dùng màu hệ thống (Canvas, ButtonText, Highlight), không theo biến thể.
+Kiểu thanh đi kèm chủ đề, không chọn riêng (chủ dự án 16/12): Sáng, Tối thanh đậm; Giấy ấm, Ngà, Đồng cỏ thanh nhạt cùng nền. mỗi chủ đề trong năm chủ đề mang sẵn bộ màu thanh, dải tiêu đề, toast của mình. Cài đặt không có thiết lập kiểu thanh; đổi chủ đề là đổi luôn thanh.

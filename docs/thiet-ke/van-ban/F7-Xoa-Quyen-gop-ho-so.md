@@ -151,7 +151,7 @@ cùng có mặt ở 3 cảnh: Ch.4, Ch.7, Ch.15
 Hủy
 Hoàn tác
 ### 4 · Kho: chuyển chỗ, mất thư mục, mở kho khác
-Bản làm việc đi kèm ứng dụng, người dùng không mở trực tiếp. Thư mục kho là bộ tệp người dùng chọn chỗ (17 §7). Chọn ca để xem hộp.
+Bản làm việc đi kèm ứng dụng, người dùng không mở trực tiếp. Thư mục kho là bộ tệp người dùng chọn chỗ (17 §7). Chọn ca để xem hộp. Màn chính thức đã vẽ ở B4 (Cài đặt › Dữ liệu): khối Kho, màn 4c nối lại thư mục kho, Nhập gói; khi khác nhau theo B4.
 Ca
 Không có lựa chọn khớp
 ##### Đổi chỗ kho trong Lilikan
@@ -169,13 +169,16 @@ Bản làm việc nằm trong Lilikan (đi kèm ứng dụng, người dùng kh�
 1 · Chỉ chỗ mới của thư mụcChọn thư mục đã dời. Lilikan kiểm mã kho trong tệp kê khai rồi nối lại và lập lại chỉ mục. Bộ tệp cũ hơn bản làm việc thì cập nhật bộ tệp; bộ tệp có sửa từ bên ngoài thì mở luồng nhập có xem trước. Thư mục của kho khác thì báo và không nối.
 2 · Dựng lại thư mục từ dữ liệu trong LilikanChọn nơi lưu (mặc định chỗ cũ). Lilikan ghi lại toàn bộ bộ tệp kho từ bản làm việc, như lần sao lưu đầu tiên.
 Để sauVẫn viết được. Thanh trạng thái báo “Sao lưu tạm dừng · không thấy thư mục kho”, bấm vào mở lại hộp này.
+##### Theo B4 màn 4c
+Hai đường 1, 2 chỉ hiện khi đã mở được bản làm việc; chưa có bản làm việc thì chỉ còn Mở kho khác…, Mở thư mục cha
+Thư mục của kho khác: báo “thuộc một kho khác”, không ghi gì
 ##### Mở kho khác
 Thư viện › ⋯ › Mở kho khác… → chọn thư mục hoặc gói .lilikan (kho người khác chia sẻ, kho mẫu)
 Xem trước: tên kho, nguồn (kho mẫu, chia sẻ), số Truyện, dung lượng, phiên bản định dạng. Phiên bản mới hơn ứng dụng thì báo cần cập nhật
 Mở để xem · chỉ đọcMặc định cho kho mẫu và kho chia sẻ. Đọc, tìm, mở Wiki, Timeline; không ghi gì vào kho đó. Có nút “Tạo bản sao để sửa”.
 Thêm thành Thư viện mới trên máyTạo một bản làm việc riêng từ bộ tệp, kèm thư mục kho riêng. Đổi qua lại giữa các Thư viện ở đầu trang Thư viện. Mỗi Thư viện tách biệt, không trộn ID.
 ##### Đưa một Truyện từ kho khác sang kho của mình
-Xuất gói Truyện ở kho kia rồi Nhập vào kho mình: bản sao nhận ID mới, giữ dấu nguồn (17 §7.4)
+Lấy gói .lilikan của Truyện đó (gói sao lưu ở kho kia), rồi Cài đặt › Dữ liệu › Nhập gói… ở kho mình (B4 màn 4–5): xem trước phạm vi và mục trùng; mục cùng ID khác nội dung chọn Giữ trong kho, Nhận bản trong gói hoặc Tạo bản sao
 ### 5 · Quy tắc
 
 | Ca | Quy tắc |

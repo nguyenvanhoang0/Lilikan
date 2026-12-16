@@ -3,14 +3,14 @@
 Lilikan · Phần chạm dữ liệu chưa thiết kế
 Luồng điều hướng · dữ liệu
 ## Chỗ nào chạm vào dữ liệu mà chưa có thiết kế
-40 thao tác làm thay đổi, ẩn, chuyển hoặc suy ra dữ liệu, chia 8 nhóm. 16 thao tác chưa có thiết kế hoặc mới có một phần. Đối chiếu với tài liệu Lilikan (repo, bản 02/12): 16 thao tác đã có quy tắc dữ liệu rõ nên bỏ qua; còn 0 thao tác thiếu thật, 0 trong đó rủi ro cao. Rủi ro cao là có thể mất hoặc hỏng dữ liệu mà người viết không hay.
+40 thao tác làm thay đổi, ẩn, chuyển hoặc suy ra dữ liệu, chia 8 nhóm. 15 thao tác chưa có thiết kế hoặc mới có một phần. Đối chiếu với tài liệu Lilikan (repo, bản 02/12): 15 thao tác đã có quy tắc dữ liệu rõ nên bỏ qua; còn 0 thao tác thiếu thật, 0 trong đó rủi ro cao. Rủi ro cao là có thể mất hoặc hỏng dữ liệu mà người viết không hay.
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Tổng quan
 0Thiếu, tài liệu chưa cóChưa có thiết kế và chưa có quy tắc dữ liệu: cần quyết định rồi vẽ.
 0Thiếu, tài liệu một phầnQuy tắc chung đã có, còn một ca chưa nói.
-16Bỏ qua: tài liệu đã rõQuy tắc dữ liệu đã mô tả rõ; khi ghép chỉ cần vẽ theo.
-24Đã có thiết kếCó trong A0 hoặc ở bảng riêng.
+15Bỏ qua: tài liệu đã rõQuy tắc dữ liệu đã mô tả rõ; khi ghép chỉ cần vẽ theo.
+25Đã có thiết kếCó trong A0 hoặc ở bảng riêng.
 ### 2 · Còn thiếu thật (0)
 Chưa có thiết kế, tài liệu chưa có hoặc mới nói một phần. Xếp theo rủi ro.
 Không còn mục nào. Các mục cuối đã có thiết kế ở F7, F8 (02/12); cần ghép vào A0 và ghi vào tài liệu.
@@ -24,7 +24,7 @@ Không có lựa chọn khớp
 | Thao tác | Dữ liệu bị chạm | Thiết kế | Đã có ở đâu, còn thiếu gì | Tài liệu | Rủi ro | Nhóm việc |
 |---|---|---|---|---|---|---|
 
-### 4 · Bỏ qua vì tài liệu đã mô tả rõ (16)
+### 4 · Bỏ qua vì tài liệu đã mô tả rõ (15)
 Chưa có màn vẽ, nhưng quy tắc dữ liệu đã đủ để vẽ theo khi ghép nhóm việc tương ứng ở F5.
 Xóa hồ sơ Wiki đang được dùng · 17 Thiết kế lưu trữ §3 (xóa mềm giữ ID, mốc, căn cứ; gỡ liên kết qua mô-đun sở hữu) · 09 Ý tưởng §3 “tình trạng đích” · 10 DLK-07, DLK-08
 Lưu trữ, khôi phục, thùng rác · 17 Thiết kế lưu trữ §3 (xóa là xóa mềm, khôi phục kiểm lại phạm vi, dọn vật lý theo điều kiện giữ) · 16 “trang phụ danh sách: hồ sơ lưu trữ” · 09 Ý tưởng “mở lại từ mục Lưu trữ”
@@ -35,8 +35,7 @@ Neo lệch sau khi sửa đoạn · 17 Thiết kế lưu trữ §6.1 (bản đ�
 Đoạn có neo bị xóa · 17 Thiết kế lưu trữ §6.1 · 10 DLK-08, DLK-09 “khi neo mất, giữ việc Cần xử lý, neo và câu biên cũ”
 Đổi bản chính của Chương · 17 Thiết kế lưu trữ §5.1 (đổi bản chính trong một giao dịch; neo lịch sử ghim revision; điểm Viết tiếp kiểm đích)
 Đổi mức Cơ bản, Nâng cao · 17 Thiết kế lưu trữ §4.4 Đổi mức an toàn
-Phục hồi từ gói · 17 Thiết kế lưu trữ §7.4 và 10 §1.2 (kiểm, xem trước, dựng ở vùng tạm, xử lý trùng ID, thử lại an toàn) · 16 Thư viện › Nhập/Phục hồi
-Xuất để đăng, in · 17 Thiết kế lưu trữ §7.1 “Xuất theo chương”: chốt phạm vi và revision; Markdown ở nền, DOCX, PDF, HTML, EPUB khi phát hành, mỗi bộ chuyển công bố phần hỗ trợ · 16 Xuất văn bản, bộ tệp, Chuẩn bị chương
+Xuất để đăng, in (Markdown đã có ở B4) · 17 Thiết kế lưu trữ §7.1 “Xuất theo chương”: chốt phạm vi và revision; Markdown ở nền, DOCX, PDF, HTML, EPUB khi phát hành, mỗi bộ chuyển công bố phần hỗ trợ · 16 Xuất văn bản, bộ tệp, Chuẩn bị chương
 Lỗi lưu, chỉ đọc · 17 Thiết kế lưu trữ §5.2 (chỉ báo Đã lưu sau commit; lỗi giữ phần đang sửa để thử lại) · 16 trạng thái vận hành
 Mở lại sau khi tắt đột ngột · 17 Thiết kế lưu trữ §5.2 “Mở sau gián đoạn” · 16 “Phục hồi nháp trên máy” · 10 ca nghiệm thu
 Hoàn tác thao tác cấu trúc · 17 Thiết kế lưu trữ §5.5 (hoàn tác, làm lại kiểm xung đột rồi ghi trọn thao tác) · §5.3 mốc kỹ thuật 24 giờ (tham số thử)

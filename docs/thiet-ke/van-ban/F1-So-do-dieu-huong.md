@@ -3,17 +3,17 @@
 Lilikan · Sơ đồ điều hướng
 Luồng điều hướng · đối chiếu A0 bản 1796117113-4daa
 ## Mỗi chức năng bắt đầu từ đâu, đi qua mấy bước
-Sơ đồ đi từ bốn điểm đến trên thanh điều hướng (Thư viện, Tìm kiếm, Soạn thảo, Cài đặt) tới từng màn hình và hộp. Màu cho biết chức năng đã có chỗ đứng trong A0 hay chưa; số ở góc là số thao tác ngắn nhất từ thanh điều hướng. Bảng đầy đủ 79 chức năng, đường vào từng bước và hướng sửa ở F2.
+Sơ đồ đi từ bốn điểm đến trên thanh điều hướng (Thư viện, Tìm kiếm, Soạn thảo, Cài đặt) tới từng màn hình và hộp. Màu cho biết chức năng đã có chỗ đứng trong A0 hay chưa; số ở góc là số thao tác ngắn nhất từ thanh điều hướng. Bảng đầy đủ 79 chức năng, đường vào từng bước và hướng sửa ở F2. Cập nhật 16/12 theo B4 (Cài đặt › Dữ liệu) và B5 (Tìm toàn kho).
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Tổng quan
 Đếm theo trạng thái của 79 chức năng ở F2. Mỗi chức năng chỉ thuộc một trạng thái, tính theo đường ngắn nhất.
 30Có chỗ đứngCó lối vào trong A0, tối đa 3 thao tác, làm được việc
-11Có chỗ, còn thiếuCó lối vào, nhưng một phần luồng còn là toast hoặc chưa ghép
+12Có chỗ, còn thiếuCó lối vào, nhưng một phần luồng còn là toast hoặc chưa ghép
 5Nhiều thao tácLàm được, nhưng đường ngắn nhất cần 4 thao tác trở lên
-12Lối vào cụtCó nút hoặc mục menu, bấm vào chỉ ra toast “bước sau” hoặc trang giữ chỗ
-16Chưa có lối vàoĐã thiết kế ở bảng riêng, A0 chưa có đường tới
-5Chưa thiết kếCần cho người viết, chưa có ở bảng nào
+10Lối vào cụtCó nút hoặc mục menu, bấm vào chỉ ra toast “bước sau” hoặc trang giữ chỗ
+18Chưa có lối vàoĐã thiết kế ở bảng riêng, A0 chưa có đường tới
+4Chưa thiết kếCần cho người viết, chưa có ở bảng nào
 ### 2 · Sơ đồ điều hướng
 Mỗi băng là một điểm đến trên thanh điều hướng; mỗi hàng là một chuỗi màn hình đi vào sâu dần. Nhánh rẽ từ giữa hàng nối bằng đường gấp. Nét đứt là đường dự kiến cho chức năng chưa có lối vào.
 Thư viện
@@ -38,9 +38,9 @@ Lịch hư cấu · A16
 Duyệt nhanh · M03b
 Cần xử lý
 Lưu trữ, đã xóa
-Xuất để đăng, in
+Xuất Word, EPUB, PDF
 Trang Tìm kiếm
-Tìm toàn kho · M06
+Tìm toàn kho · B5
 Vùng viết
 ⋯ tài liệu
 Tạo Chương từ bản thảo
@@ -60,7 +60,7 @@ Nhóm cài đặt
 Dữ liệu
 Mặc định cho Truyện mới
 Timeline Nâng cao
-Phục hồi từ gói
+Phục hồi, nhập, xuất · B4
 Soạn thảo
 Bộ định dạng vai trò · A14
 Có chỗ đứngCó chỗ, còn thiếuNhiều thao tácLối vào cụtChưa có lối vàoChưa thiết kế3Số thao tác từ thanh điều hướngĐường dự kiến, chưa có trong A0⚠Xung đột
@@ -71,7 +71,8 @@ Ba nhóm cần quyết định trước khi ghép tiếp. Chi tiết và hướn
 Tạo hồ sơ Wiki: A0 mở và xem hồ sơ được nhưng không có nút tạo; luồng tạo nằm riêng ở A15.
 Cần xử lý: kiểm tra và Wiki × Timeline đều ghi mục vào đây, nhưng không có trang để mở.
 Lịch hư cấu, Thời gian đặc biệt (A16, A17) và Quan hệ (A18): đã thiết kế màn hình, chưa có chỗ gọi.
-Xuất để đăng, in, Nhập từ tệp, Lưu trữ, đã xóa: chưa có ở bảng nào.
+Phục hồi, nhập, xuất: đã vẽ ở B4 (Cài đặt › Dữ liệu: Phục hồi toàn Thư viện, Nhập gói, Nhập tệp, Xuất Markdown), A0 còn toast.
+Xuất Word, EPUB, PDF, Lưu trữ, đã xóa: chưa có ở bảng nào.
 Bảng lệnh (A11) chưa ghép vào A0; phím đã chốt 02/12: Ctrl+Shift+P, Ctrl+K giữ cho Liên kết.
 #### Phải đi nhiều bước
 Timeline Nâng cao: 5 thao tác qua Cài đặt, và chỉ áp cho Truyện tạo sau. Truyện đang viết không có đường.
@@ -79,5 +80,4 @@ Timeline Nâng cao: 5 thao tác qua Cài đặt, và chỉ áp cho Truyện tạ
 Bộ công cụ của Quyển, Gom Chương, Nhãn trạng thái Chương: 4–5 thao tác, không gọi được từ vùng viết.
 #### Lối vào cụt
 Công cụ và kiểm tra của Quyển: ba nơi trỏ tới (Công cụ nâng cao, gắn cảnh, mô-đun chưa bật), cả ba ra toast. Đây là nút thắt lớn nhất; A10 có thể làm hộp này.
-Trang Tìm kiếm ở thanh điều hướng chỉ là ô giữ chỗ (M06 chưa ghép).
-Hộp Dời, Tạo Chương từ bản thảo, Tiến độ, Phục hồi, Ảnh bìa: nút có, hộp chưa có.
+Hộp Dời, Tạo Chương từ bản thảo, Tiến độ, Ảnh bìa: nút có, hộp chưa có.
