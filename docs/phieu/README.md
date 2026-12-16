@@ -183,4 +183,4 @@ Tách 07/12 chiều (sau duyệt vòng 5 PR #69): phục hồi tạo kho khi ti�
 
 Đóng 07/12 chiều: P-C09 (#73), P-A13 (#74), P-C08 (#70), P-A08 (#71), P-B05 (#69) đã gộp. Mở khóa P-B10, P-B11 (sẵn sàng).
 
-Đợt sau (bước 5–7): sao lưu và gói, nhập xuất, mô-đun 7A–7F; viết khi đợt này gần xong để bám đúng mã thật.
+Đợt 2 (bước 5–6: sao lưu và gói, nhập xuất, tìm ngoại tuyến) đã có phiếu trong bảng trên. Mô-đun 7A–7F viết từng phiếu khi tới đợt 3 để bám đúng mã thật (P-M02, P-M03, P-M12 đã có).
