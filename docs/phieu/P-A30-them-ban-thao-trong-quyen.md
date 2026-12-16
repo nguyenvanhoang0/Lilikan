@@ -82,7 +82,7 @@ Không migration. Ghi `doc_placements` (chủ N2) trong cùng giao dịch với 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 14 ca, chỗ nghi ngờ, điểm nối N3 → N2
+- [x] Kế hoạch (phiếu Cơ chế, phien-code.md §2): bất biến, ca đỏ ứng 14 ca, chỗ nghi ngờ, điểm nối N3 → N2
 - [ ] Vị trí ghi qua N2 và `volume_id` (ca 1, 3, 6–9, 14)
 - [ ] Mở lại đúng chỗ chứa, Quyển trống thêm vế Bản thảo (ca 2, 4, 5, 10–12)
 - [ ] Dựng lại giữ vị trí, Bàn giao (ca 13)
@@ -99,4 +99,10 @@ Nút Thêm Bản thảo ở trang Quyển và dòng báo «Đã mở lại …»
 
 ## Bàn giao
 
-(Người làm điền khi xong)
+- Đã đọc 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm Bàn giao P-A29 và các quyết định liên quan trên #247, #262, #270 để đối chiếu phạm vi và điều kiện. Tra `SO_HUU.toml`, sổ chủ bảng và các dòng danh mục liên quan để xác định chủ ghi, tên lệnh và mã lỗi. Xem các hàm liên quan ở N3 (`mod.rs`, `empty_drafts.rs`) và N2 (`empty_items.rs`, `storage.rs`, `volume.rs`) để xác định điểm đỏ. Tra các ca trong N2 `tests/empty_items/{volumes,rebuild}.rs` và N1 `storage/tests/assets/breakpoint.rs` để dùng lại cách giữ hàng ghi, dựng lại và tiêm lỗi. Dùng khung Bàn giao của `phieu-viec.md` và mẫu PR.
+- Đã xong — Nhận phiếu ở commit `4e2bcac`. Kế hoạch trên PR nháp đối chiếu 7 bất biến với 14 ô Bảng ca và nêu điểm nối N3 gọi N2 trong cùng giao dịch.
+- Kiểm — Cổng `bat-dau` và `git diff --check` đạt. `python3 tools/quick_check.py` đạt 2/2 cho thay đổi ở phiếu. Ca đỏ và bộ kiểm triển khai thuộc phiên sau khi xác nhận kế hoạch.
+- Còn mở — Chờ «Xác nhận kế hoạch» hoặc «Xác nhận kế hoạch kèm điều kiện». TL cập nhật hai dòng «Trống» và «Gửi lại cùng `op_id`» ở 17 §6.10 và mô tả `ed_doc_create`.
+- Tiêu hao — 1 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
+
+**Câu hỏi cho chủ dự án** — Cho phép bổ sung `volume_id: None` vào sáu fixture N1, N4 và N5 đang khởi tạo `EdDocCreateReq` để bộ thử Rust tiếp tục biên dịch?
