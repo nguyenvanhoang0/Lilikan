@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) (vị trí thành phần dùng chung và đặc tả theo màn); phiếu thiết kế trên canvas [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mọi phiếu này trỏ về đây thay vì chép lại); bảng [F5 Nhóm việc](../thiet-ke/van-ban/F5-Nhom-viec.md) (mỗi nhóm N… một phiếu); [phieu-viec.md](phieu-viec.md) mục «Phiếu UI/UX» (phiếu dựng làn B viết sau khi bảng chốt).
 - **Bản sửa của** Không có.
 
-Áp dụng cho phiếu Làn TL, dấu UI/UX (thiết kế trên canvas) do **Claude 1** (tài khoản mở được canvas gốc «Lilikan · Thiết kế UI/UX») nhận. Claude 1 thiết kế và chịu trách nhiệm chỉnh hợp các bảng với nhau. TL chép bảng về `docs/thiet-ke/`, cập nhật F5 và viết phiếu dựng (làn B) cùng phiếu nối dây. Đầu ra của phiếu thiết kế phải đủ để một AI khác dựng màn mà không mở canvas: mọi thứ cần biết nằm trong mục **Đặc tả màn** (§8).
+Áp dụng cho phiếu Làn TL, dấu UI/UX (thiết kế trên canvas). **Tài khoản nào cũng nhận và vẽ mẫu** (quyết định 16/12); **Claude 1** (tài khoản mở được canvas gốc «Lilikan · Thiết kế UI/UX») tổng hợp các mẫu, chốt bản chuẩn và chịu trách nhiệm chỉnh hợp các bảng với nhau ([P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md)). Bắt đầu phiên: `--gate bat-dau <mã>` rồi đọc mục lục bước `thiet-ke` (không đọc bước `bat-dau`). TL chép bảng về `docs/thiet-ke/`, cập nhật F5 và viết phiếu dựng (làn B) cùng phiếu nối dây. Đầu ra của phiếu thiết kế phải đủ để một AI khác dựng màn mà không mở canvas: mọi thứ cần biết nằm trong mục **Đặc tả màn** (§8).
 
 ## 1. Đọc khi cần, không đọc trước
 
@@ -103,6 +103,18 @@ Mỗi màn một khối chữ trên bảng canvas, đầu tệp HTML tĩnh hoặ
 9. **Bảng đối chiếu dữ liệu** — chữ, số ↔ trường; dòng Cần chốt.
 
 Bàn giao của phiếu ghi phiên bản canvas, các bảng đã đổi, số đo trước → sau, phím mới, **thành phần mới đã báo ở §D của tra cứu** và các dòng Cần chốt.
+
+### 8.3. Giới hạn đọc và sửa bảng canvas
+
+Bảng canvas dạng HTML rất lớn (A0 808 KB, A16 460 KB, A8 334 KB, A15 216 KB); mở cả bảng tốn 50–200 nghìn token và A0 không vừa một lượt đọc.
+
+- **Không mở cả bảng.** Đọc bản chữ `docs/thiet-ke/van-ban/` theo dòng ([tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md)); cần xem HTML thì đọc theo đoạn (`read_artifact` có `offset`, `limit`, hoặc `sed -n` trên bản sao `docs/thiet-ke/bang/`).
+- **Vẽ vào chỗ riêng**: bảng mới hoặc tệp HTML tĩnh của phiếu, mỗi tệp khoảng 50 KB trở xuống; nhiều màn thì tách nhiều tệp.
+- **Không sửa A0 trong phiếu nhóm.** «Ghép vào A0» ở phiếu nghĩa là vẽ màn đích sẵn để ghép; việc ghép vào A0 làm ở lượt chỉnh hợp P-T21 bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không gửi lại cả bảng. Sửa bảng nguồn khác (A15, A16…) cũng theo cách sửa nhỏ này.
+
+### 8.4. Duyệt và gộp
+
+Phiếu thiết kế không có vòng duyệt AI. PR chỉ chứa tài liệu và mẫu (`tra-cuu-thiet-ke.md` §D, `docs/thiet-ke/mau/`, `docs/thiet-ke/dac-ta/`, Bàn giao); chủ dự án xem mẫu, nói «đạt» hoặc ghi chỗ sửa ở ô **Người kiểm**; TL gộp sau lời «đạt». Mẫu chưa được chọn vẫn gộp, trạng thái «đã vẽ» ở §D để lượt tổng hợp dùng.
 
 ## 9. Chỉnh hợp
 
