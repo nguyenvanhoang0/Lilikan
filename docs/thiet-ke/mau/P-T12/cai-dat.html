@@ -1,389 +1,2227 @@
 <!doctype html>
-<!-- Dữ liệu mẫu, không phải hợp đồng. Cấu hình, kết quả phân loại, lịch sử và giấy phép trong mẫu là tạm. Các thao tác chỉ thay khung xem. Đặc tả: ../../dac-ta/P-T12-cai-dat-con-lai.md. -->
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>P-T12 · Cài đặt còn lại</title>
+<!-- Dữ liệu mẫu, không phải hợp đồng. Cấu hình, kết quả phân loại, lịch sử và giấy phép là dữ liệu tạm. -->
+<html lang="vi" data-chu-de="sang" data-mode="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Cài đặt</title>
 <style>
 :root{--bg:#f3f5f2;--bg2:#e9eee9;--surface:#fff;--ink:#20302a;--muted:#58655e;--ctl:#77857d;--accent:#325f4b;--sel:#e3eae4;--focus:#1d5fd0;--err:#8a2a1d;--rail:#233d32;--railInk:#fff;--color-toast:#233d32;--on-toast:#fff}
-[data-theme=giay]{--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--rail:#efe9db;--railInk:#2c332a;--color-toast:#2c332a}
-[data-theme=nga]{--bg:#faf8f0;--bg2:#f2f4ec;--surface:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--rail:#f2f4ec;--railInk:#26382c;--color-toast:#26382c}
-[data-theme=dong]{--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--ink:#24312b;--muted:#56655c;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--rail:#e4eee3;--railInk:#24312b;--color-toast:#24312b}
-[data-theme=toi]{--bg:#19231f;--bg2:#141c18;--surface:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--focus:#8db8ff;--err:#f4b3a6;--rail:#12231c;--railInk:#e7efe8;--color-toast:#abd2b8;--on-toast:#141c18;color-scheme:dark}
-[data-theme=tc]{--bg:#000;--bg2:#000;--surface:#000;--ink:#fff;--muted:#fff;--ctl:#fff;--accent:#ff0;--sel:#292900;--focus:#ff0;--err:#ffbdbd;--rail:#000;--railInk:#fff;--color-toast:#ff0;--on-toast:#000;color-scheme:dark}
-@media(forced-colors:active){:root,[data-theme]{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;--sel:Canvas;--focus:Highlight;--err:CanvasText;--rail:Canvas;--railInk:CanvasText;--color-toast:Highlight;--on-toast:HighlightText}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input:not([type=checkbox]),textarea{min-height:32px;border:1px solid var(--ctl);border-radius:6px;background:var(--surface);padding:5px 10px}button,select,summary{cursor:pointer}button:hover,summary:hover{background:var(--sel)}button:disabled,select:disabled{cursor:default;opacity:.64}button.primary{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:600}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}a{color:var(--accent)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font:600 28px/1.25 "Segoe UI",system-ui,sans-serif}h2{font-size:18px}h3{font-size:14px}small,.sub{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.error{color:var(--err)}.line{border-top:1px solid color-mix(in srgb,var(--ctl) 40%,transparent)}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.stack{display:grid;gap:12px;align-content:start}.panel{border:1px solid color-mix(in srgb,var(--ctl) 55%,transparent);border-radius:9px;background:var(--surface);padding:16px}.panel+.panel{margin-top:12px}.chip{border:1px solid var(--ctl);border-radius:18px;padding:1px 8px;font-size:12px}.specbar{min-height:38px;padding:3px 16px;background:var(--bg2);display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--ctl)}.specbar select{min-height:27px;padding:2px 6px}.window{min-height:40px;background:var(--rail);color:var(--railInk);display:flex;align-items:center;gap:10px;padding:5px 16px}.brand{font-weight:700}.window p{opacity:.92}.layout{display:grid;grid-template-columns:62px minmax(0,1fr);min-height:calc(100vh - 110px)}.rail{background:var(--rail);color:var(--railInk);display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 6px}.rail span,.rail button{display:grid;text-align:center;place-content:center;min-height:48px;font-size:12px;border-radius:6px}.rail button{background:transparent;border:1px solid currentColor;color:inherit;padding:2px}.rail .on{font-weight:700;border:1px solid currentColor;background:color-mix(in srgb,var(--railInk) 14%,transparent)}.status{padding:6px 16px;min-height:30px;background:var(--bg2);font-size:12px}.toast{position:fixed;right:24px;bottom:36px;max-width:min(480px,90vw);padding:10px 13px;background:var(--color-toast);color:var(--on-toast);border-radius:8px;z-index:4}.toast button{color:var(--ink)}dialog{color:var(--ink);background:var(--surface);border:1px solid var(--ctl);border-radius:10px;width:min(580px,calc(100vw - 48px));max-height:78vh;padding:22px;overflow:auto}dialog::backdrop{background:#10171366}dialog>*+*{margin-top:12px}label>input:not([type=checkbox]),label>textarea{display:block;width:100%;margin-top:3px}summary{min-height:32px;padding:6px 0}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--ctl) 35%,transparent)}th{background:var(--bg2)}input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0;vertical-align:middle}.check{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:3px 5px}button[aria-pressed=true]{background:var(--sel);outline:1px solid var(--accent);outline-offset:-2px}.scroll{overflow:auto;min-width:0;scrollbar-color:var(--ctl) var(--bg2)}.scroll:focus-visible{outline-offset:-2px}
-
-.shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-width:0}.sections{background:var(--bg2);padding:16px 13px;display:grid;align-content:start;gap:5px}.sections button{width:100%;text-align:left;background:transparent;border-color:transparent}.sections button:hover,.sections button[aria-current]{background:var(--sel)}.sections button[aria-current]{border-left:3px solid var(--accent);font-weight:700}.sections button[data-parent]{padding-left:19px}.sections h3{padding:8px 9px 0;color:var(--muted)}main{min-width:0}.top{padding:21px 32px 15px;background:var(--surface);border-bottom:1px solid color-mix(in srgb,var(--ctl) 40%,transparent)}#find{width:min(390px,100%);min-height:36px}.content{padding:20px 32px;max-width:1210px;margin:auto;max-height:calc(100vh - 172px);overflow:auto}.content>h2{margin-bottom:7px}.content>p{margin-bottom:12px}.content>section{margin-top:13px}.row{display:grid;grid-template-columns:minmax(175px,1fr) auto;align-items:center;gap:14px;min-height:49px;padding:7px 12px;border-bottom:1px solid color-mix(in srgb,var(--ctl) 32%,transparent);background:var(--surface)}.row:last-child{border-bottom:0}.row small{display:block}.row[data-changed=true]{border-left:3px solid var(--accent)}.row .bar{justify-content:flex-end}.rows{border:1px solid color-mix(in srgb,var(--ctl) 55%,transparent);border-radius:8px;overflow:hidden}.samplegrid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}.samplegrid>*{min-width:0}.sample-text{padding:13px;background:var(--sel);border-radius:6px}.color{min-width:36px}.resultLabel{font-weight:600}.values{display:grid;grid-template-columns:11fr 7fr 4fr 6fr;min-height:9px;border-radius:6px;overflow:hidden}.values span{background:var(--accent);border-right:2px solid var(--surface)}.values span:nth-child(2){opacity:.76}.values span:nth-child(3){opacity:.56}.values span:nth-child(4){opacity:.36}.role-scroll{max-height:300px}.condense ol{padding-left:24px;margin:7px 0}.krow td:first-child{width:52%}kbd{font:inherit;font-weight:600}.guide nav{display:flex;gap:7px;flex-wrap:wrap}#content:focus{outline-offset:-4px}
-@media(max-width:1200px){.shell{grid-template-columns:186px minmax(0,1fr)}.top,.content{padding-left:19px;padding-right:19px}.layout{grid-template-columns:56px minmax(0,1fr)}}
+[data-chu-de=giay]{--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--rail:#efe9db;--railInk:#2c332a;--color-toast:#2c332a}
+[data-chu-de=nga]{--bg:#faf8f0;--bg2:#f2f4ec;--surface:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--rail:#f2f4ec;--railInk:#26382c;--color-toast:#26382c}
+[data-chu-de=dong]{--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--ink:#24312b;--muted:#56655c;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--rail:#e4eee3;--railInk:#24312b;--color-toast:#24312b}
+[data-chu-de=toi]{--bg:#19231f;--bg2:#141c18;--surface:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--focus:#8db8ff;--err:#f4b3a6;--rail:#12231c;--railInk:#e7efe8;--color-toast:#abd2b8;--on-toast:#141c18;color-scheme:dark}
+.tkx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+.tkx *{box-sizing:border-box}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+:root {
+  --ink2: var(--ink);
+  --line: color-mix(in srgb, var(--ctl) 55%, transparent);
+  --line2: color-mix(in srgb, var(--ctl) 35%, transparent);
+}
+@media (forced-colors: active) {
+  :root[data-chu-de] {
+    --bg: Canvas; --bg2: Canvas; --surface: Canvas; --ink: CanvasText; --muted: CanvasText;
+    --ctl: ButtonText; --accent: LinkText; --sel: Canvas; --focus: Highlight; --err: CanvasText;
+    --rail: Canvas; --railInk: CanvasText; --color-toast: Highlight; --on-toast: HighlightText;
+  }
+}
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+p, h3, h4 { margin: 0; }
+.page-head .tk-row { margin-top: 16px; }
+.tk-note { margin-top: 8px; }
+.tk-pg a { color: var(--accent); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select, input:not([type=checkbox]), textarea {
+  min-height: 32px; border: 1px solid var(--ctl); border-radius: 6px;
+  background: var(--surface); padding: 5px 10px;
+}
+button, select, summary { cursor: pointer; }
+button:hover, summary:hover, [aria-pressed=true], [aria-current=page] { background: var(--sel); }
+button[aria-pressed=true] { border-color: var(--accent); }
+button:disabled, select:disabled, input:disabled { cursor: default; opacity: .65; }
+.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+select { max-width: 100%; }
+label > input:not([type=checkbox]), label > textarea { display: block; width: 100%; margin-top: 3px; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; vertical-align: middle; }
+small, .sub { font-size: 12px; color: var(--muted); }
+.error { color: var(--err); }
+.bar, .seg { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack { display: grid; gap: 12px; align-content: start; }
+.panel { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 16px; min-width: 0; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; padding: 5px; cursor: pointer; }
+.scroll { overflow: auto; min-width: 0; scrollbar-color: var(--ctl) var(--bg2); scrollbar-width: thin; }
+.scroll:focus-visible { outline-offset: -2px; }
+[data-scroll="Ẩn"] .scroll { scrollbar-width: none; }
+[data-scroll="Hiện khi rê"] .scroll:not(:hover):not(:focus-within) { scrollbar-color: transparent transparent; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 8px; border-bottom: 1px solid var(--line2); }
+th { background: var(--bg2); }
+.tk-app { position: relative; min-width: 0; overflow: hidden; }
+.tk-app h3, .tk-app h4 { font-size: 18px; margin: 0; }
+.window { min-height: 40px; background: var(--rail); color: var(--railInk); display: flex; align-items: center; gap: 12px; padding: 5px 16px; }
+.brand { font-weight: 700; }
+.layout { display: grid; grid-template-columns: 62px minmax(0,1fr); }
+.rail { background: var(--rail); color: var(--railInk); display: flex; flex-direction: column; gap: 8px; padding: 10px 6px; }
+.rail span, .rail button { display: grid; text-align: center; place-content: center; min-height: 48px; font-size: 12px; border-radius: 6px; }
+.rail button { background: transparent; border: 1px solid currentColor; color: inherit; padding: 2px; font-weight: 700; }
+.rail button:hover { background: color-mix(in srgb,var(--railInk) 14%,transparent); }
+.shell { display: grid; grid-template-columns: 226px minmax(0,1fr); min-width: 0; min-height: 530px; }
+.sections { background: var(--bg2); padding: 16px 13px; display: grid; align-content: start; gap: 5px; }
+.sections button { width: 100%; text-align: left; background: transparent; border-color: transparent; }
+.sections button:hover, .sections [aria-current] { background: var(--sel); }
+.sections [aria-current] { border-left: 3px solid var(--accent); font-weight: 700; }
+.sections [data-parent] { padding-left: 19px; }
+.sections h3 { padding: 8px 9px 0; color: var(--muted); font-size: 14px; }
+.screen { min-width: 0; position: relative; }
+.find { position: absolute; right: 32px; top: 20px; width: min(390px,42%); z-index: 1; }
+.find input { min-height: 36px; }
+.content { max-height: 690px; }
+.view-head { padding: 19px 32px 14px; border-bottom: 1px solid var(--line2); }
+.screen:has(.find) .view-head { padding-right: 45%; }
+.view-head h3 { font-size: 25px; }
+.view > .btn { margin: 12px 0 0 32px; }
+.view-body { padding: 20px 32px; }
+.demo-tabs { padding: 12px 32px 0; }
+.notices { background: var(--bg2); }
+.notices > p { padding: 7px 16px; }
+.screen:has(.find):has(.notices > p:not([hidden])) .find { position: relative; display: block; top: auto; right: auto; margin: 8px 32px; }
+.row { display: grid; grid-template-columns: minmax(175px,1fr) auto; align-items: center; gap: 14px; min-height: 49px; padding: 7px 12px; border-bottom: 1px solid var(--line2); }
+.row:last-child { border-bottom: 0; }
+.row small { display: block; }
+.row[data-changed=true] { border-left: 3px solid var(--accent); }
+.row .bar { justify-content: flex-end; text-align: right; }
+.rows { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.view-body section h4 { margin-bottom: 6px; }
+.samplegrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+.sample-text { padding: 13px; background: var(--sel); border-radius: 6px; }
+[data-painted=true] .sample-text { outline: 2px solid var(--accent); }
+.values { display: grid; grid-template-columns: 11fr 7fr 4fr 6fr; min-height: 9px; border-radius: 6px; overflow: hidden; }
+.values span { background: var(--accent); border-right: 2px solid var(--surface); }
+.values span:nth-child(2) { opacity: .76; }
+.values span:nth-child(3) { opacity: .56; }
+.values span:nth-child(4) { opacity: .36; }
+.role-scroll { max-height: 300px; }
+.krow td:first-child { width: 45%; }
+kbd { font: inherit; font-weight: 600; }
+.guide nav { display: flex; gap: 7px; flex-wrap: wrap; }
+.status { padding: 6px 16px; min-height: 30px; background: var(--bg2); font-size: 12px; }
+.toast { position: absolute; right: 16px; bottom: 38px; padding: 10px 13px; background: var(--color-toast); color: var(--on-toast); border-radius: 8px; z-index: 4; }
+.toast button { color: var(--ink); }
+dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--ctl); border-radius: 10px; width: min(560px,calc(100vw - 48px)); max-height: 78vh; padding: 22px; overflow: auto; }
+dialog::backdrop { background: #10171366; }
+dialog h2 { margin: 0; font-size: 20px; }
+dialog form { display: grid; gap: 12px; }
+summary { min-height: 32px; padding: 5px 0; }
+.spec { overflow-x: auto; margin-top: 12px; border-top: 1px solid var(--line); padding: 3px 0; }
+.spec summary { font-weight: 600; }
+.spec > ol { padding-left: 30px; }
+.spec li { margin-bottom: 7px; }
+.spec-table td, .spec-table th { vertical-align: top; }
+.table-wrap { overflow-x: auto; }
+.principles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.principles > div { padding: 14px 16px; }
+@media (max-width: 1200px) {
+  .shell { grid-template-columns: 186px minmax(0,1fr); }
+  .layout { grid-template-columns: 56px minmax(0,1fr); }
+  .view-body, .view-head, .demo-tabs { padding-inline: 19px; }
+  .find { right: 19px; }
+}
+@media (max-width: 850px) {
+  .tkx .tk-pg { padding-inline: 14px; }
+  .layout, .shell, .samplegrid { grid-template-columns: minmax(0,1fr); }
+  .rail { flex-direction: row; }
+  .rail span, .rail button { padding: 0 10px; }
+  .sections { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sections h3 { display: none; }
+  .sections button { width: auto; }
+  .find, .screen:has(.find):has(.notices > p:not([hidden])) .find { position: static; display: block; width: auto; margin: 8px 19px; }
+  .screen:has(.find) .view-head { padding-right: 19px; }
+  .row { grid-template-columns: 1fr; gap: 4px; }
+  .row .bar { justify-content: start; text-align: left; }
+  .panel, .view-body { overflow-x: auto; }
+}
+.setting-path { display: none; }
+[data-view=search] .setting-path { display: inline; }
+[data-view=search] [data-catalog] .view-head,
+[data-view=search] [data-catalog] section > h4,
+[data-view=search] [data-catalog] .view-body > p { display: none; }
+[data-view=search] [data-catalog] .view-body { padding-top: 0; padding-bottom: 8px; }
+[data-view=search] [data-catalog] .rows:not(:has(.row:not([hidden]))) { display: none; }
+[data-view=search] [data-catalog] [data-action="key-group"],
+[data-view=search] [data-catalog] [data-part="keyAttention"] { display: none; }
+[data-view=search] [data-catalog] label:has([data-part="keyAttention"]),
+[data-view=search] [data-catalog] [data-part="keyEmpty"] { display: none; }
+.tk-app a.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--ctl); border-radius: 6px; }
 </style>
-<header class="specbar" aria-label="Điều khiển bản mẫu" data-prototype>
-  <strong>P-T12 · Dữ liệu mẫu tạm</strong>
-  <label>Chủ đề <select id="theme" aria-label="Chủ đề mẫu"></select></label>
-  <label>Trạng thái <select id="state" aria-label="Trạng thái mẫu"><option value="">Bình thường</option><option value="empty">Trống lần đầu</option><option value="filtered">Không có kết quả lọc</option><option value="busy">Đang xử lý</option><option value="error">Lỗi ghi</option><option value="read">Chỉ đọc</option><option value="locked">Kho khóa</option><option value="off">Mô-đun tắt</option><option value="large">Nhiều dữ liệu</option></select></label>
-</header>
-<div id="screen" data-screen>
-<header class="window"><span class="brand">Lilikan</span><p id="window-title">Cài đặt</p></header>
-<div class="layout">
-  <div class="rail" aria-label="Vị trí trong ứng dụng"><span>Thư viện</span><span>Tìm kiếm</span><span>Vùng viết</span><span class="on">Cài đặt</span></div>
-  <div class="shell">
-    <nav class="sections" id="groups" aria-label="Nhóm cài đặt"></nav>
-    <main>
-      <header class="top bar between"><div><p class="sub" id="crumb">Cài đặt › Giao diện</p><h1 id="title">Chung</h1></div><input type="search" id="find" placeholder="Tìm trong Cài đặt" aria-label="Tìm trong Cài đặt"></header>
-      <div class="content" id="content" tabindex="-1"></div>
-    </main>
+</head>
+<body>
+<div class="tkx">
+<main class="tk-pg">
+<header class="page-head">
+  <p class="tk-kick">Cài đặt · Thư viện</p>
+  <h1>Tìm một thiết lập rồi đổi ngay trên hàng.</h1>
+  <p class="tk-lead">Tùy chọn trên máy và mặc định cho Truyện mới nằm trong cùng danh mục. Ví dụ dùng dữ liệu mẫu tạm của «Mùa gió chướng».</p>
+  <div class="tk-row">
+    <label>Chủ đề <select class="dd" id="chu-de"><option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option><option value="dong">Đồng cỏ</option><option value="toi">Tối</option></select></label>
+    <button type="button" class="btn" id="dat-lai">Đặt lại</button>
+    <label>Trạng thái <select class="dd" id="state" ><option value="">Bình thường</option><option value="empty">Trống lần đầu</option><option value="filtered">Không có kết quả lọc</option><option value="busy">Đang xử lý</option><option value="error">Lỗi ghi</option><option value="read">Chỉ đọc</option><option value="locked">Kho khóa</option><option value="off">Mô-đun tắt</option><option value="large">Nhiều dữ liệu</option></select></label>
   </div>
+</header>
+<section id="danh-muc">
+  <h2>1 · Danh mục và dòng thiết lập</h2>
+  <p class="tk-sub">Theo P10b §§1–2, 16 P10 (dòng 183–201), 09 N6 và 17 §4.1. Bản thử mở từ Truyện «Mùa gió chướng», Chương 12 «Cầu Bến Gió».</p>
+<div class="tk-box tk-app" data-demo data-start="general" id="ban-thu-cai-dat">
+<header class="window"><span class="brand">Lilikan</span><span data-part="window-title">Cài đặt</span></header><div class="layout"><nav class="rail" aria-label="Vị trí trong ứng dụng"><span>Thư viện</span><span>Tìm kiếm</span><span>Vùng viết</span><button type="button" class="btn" data-action="open-find" data-value="" aria-current="page">Cài đặt</button></nav><div class="shell"><nav class="sections" aria-label="Nhóm cài đặt"><button type="button" data-action="return">‹ Trở lại Chương 12</button>
+<h3>Giao diện</h3>
+<button type="button" data-action="view" data-value="general" data-parent="" aria-current="page">Chung</button>
+<button type="button" data-action="view" data-value="library" data-parent="">Thư viện</button>
+<button type="button" data-action="view" data-value="studio" data-parent="">Soạn thảo</button>
+<button type="button" data-action="view" data-value="bars" data-parent="">Thanh</button>
+<h3>Soạn thảo</h3>
+<button type="button" data-action="view" data-value="write" data-parent="">Vùng viết</button>
+<button type="button" data-action="view" data-value="roles" data-parent="">Bộ định dạng vai trò</button>
+<button type="button" data-action="view" data-value="keys">Phím tắt</button>
+<button type="button" data-action="view" data-value="help">Trợ giúp</button></nav><div class="screen"><label class="find"> <span class="sr">Tìm trong Cài đặt</span><input type="search" data-part="find" placeholder="Tìm trong Cài đặt"></label>
+<div class="notices" role="status">
+  <p data-notice="empty" hidden>Bạn đang dùng các giá trị mặc định.</p>
+  <p data-notice="text-empty" hidden>Chưa có kết quả. Gán vai trò cho một đoạn để bắt đầu.</p>
+  <p data-notice="filtered" hidden>Không có mục khớp bộ lọc. <button type="button" class="btn" data-action="normal">Bỏ lọc</button></p>
+  <p data-notice="busy" hidden>Đang cập nhật kết quả…</p>
+  <p data-notice="error" class="error" hidden>Chưa lưu được. Giá trị trước vẫn được giữ. <button type="button" class="btn" data-action="normal">Thử lại</button></p>
+  <p data-notice="read" hidden>Chỉ đọc · Các giá trị theo kho không thể đổi.</p>
+  <p data-notice="locked" hidden>Kho đang bị một chương trình khác giữ. Có thể đổi thiết lập trên máy. <button type="button" class="btn" data-action="normal">Thử lại</button></p>
+  <p data-notice="off" hidden>Mục cần mô-đun đang tắt được ẩn.</p>
+  <p data-notice="unavailable" hidden>Mô-đun đang tắt. <button type="button" class="btn" data-action="back">Quay lại</button></p>
+</div><div class="content scroll" data-part="content"><div class="view" data-page="search" hidden>
+<header class="view-head"><p class="sub">Cài đặt</p><h3 tabindex="-1">Kết quả tìm</h3></header>
+
+<div class="view-body stack">
+<p class="sub" data-part="result-count" role="status">0 kết quả</p>
+<div class="rows">
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Bộ định dạng vai trò</strong><small>Ký hiệu, vai trò, ngoặc kép, đoạn thử</small>
 </div>
-<footer class="status" id="status" role="status">Đã lưu trên máy</footer>
+<div><button type="button" data-action="view" data-value="roles">Mở</button></div>
 </div>
-<div class="toast bar" id="toast" role="status" hidden><span></span><button type="button" id="undo">Hoàn tác</button></div>
-<dialog id="dialog" aria-labelledby="dlgTitle"></dialog>
-<script>
-const $ = id => document.getElementById(id);
-const themeOptions = ['Sáng','Giấy ấm','Ngà','Đồng cỏ','Tối','Tương phản cao'].map((name,i)=>[name,['sang','giay','nga','dong','toi','tc'][i]]);
-$('theme').innerHTML=themeOptions.map(([name,id])=>`<option value="${id}">${name}</option>`).join('');
-$('theme').onchange=e=>document.documentElement.dataset.theme=e.target.value;
-const groups=[
- ['general','Chung','Giao diện'],['library','Thư viện','Giao diện'],['studio','Soạn thảo','Giao diện'],['bars','Thanh','Giao diện'],
- ['write','Vùng viết','Soạn thảo'],['roles','Bộ định dạng vai trò','Soạn thảo'],['keys','Phím tắt',''],['help','Trợ giúp',''],
- ['tags','Thẻ Wiki và loại cảnh','Cho Truyện mới'],['history','Lịch sử hoạt động','Hoạt động'],['text','Thành phần văn bản','Kiểm tra']
-];
-const rows={
- general:[
-  ['Ngôn ngữ giao diện','Đổi chữ trên giao diện.','Theo hệ thống|Tiếng Việt|English'],
-  ['Định dạng ngày và số','Dùng khi trình bày ngày và số.','Việt Nam|Theo hệ thống'],
-  ['Múi giờ hiển thị','Dùng cho lịch sử và mốc thời gian.','Theo hệ thống'],
-  ['Chủ đề','Đổi màu cửa sổ, thanh điều hướng và vùng viết.','Theo hệ thống|Sáng|Giấy ấm|Ngà|Đồng cỏ|Tối'],
-  ['Chuyển động','Theo tùy chọn chuyển động của Windows.','Theo hệ thống|Giảm'],
-  ['Thanh cuộn','Dùng cho các vùng cuộn của ứng dụng.','Gọn|Hiện khi rê|Ẩn']
- ],
- library:[
-  ['Kiểu xem Thư viện','Chọn cách sắp các mục trên kệ.','Tự chọn|Lưới|Danh sách'],
-  ['Số mục mỗi trang','Áp dụng khi kệ chia trang.','24|10'],
-  ['Sắp xếp','Đổi thứ tự trong danh sách tài liệu.','Mở gần nhất|Theo tên']
- ],
- studio:[
-  ['Khôi phục tab','Mở lại các tab của lần trước.','Bật|Tắt'],
-  ['Mở bản thảo phụ','Chọn đích mở bản thảo.','Khung nhận|Tab mới'],
-  ['Thao tác trên đầu khung','Hiện khi rê hoặc focus đầu khung.','Khi rê hoặc focus|Luôn hiện'],
-  ['Bố cục tab và khung đã lưu','Dùng lại bố cục tab của máy.','Đã lưu','info'],
-  ['Lệnh ghim trên thanh định dạng','Hiện trong thanh công cụ của vùng viết.','Gạch chân|Đậm|Nghiêng'],
-  ['Thứ tự cột công cụ','Chỉnh trên ray của vùng viết.','Mặc định','info']
- ],
- bars:[
-  ['Vị trí thanh điều hướng','Chọn cạnh thanh điều hướng bám vào.','Trái|Phải|Trên'],
-  ['Cỡ thanh điều hướng','Đổi khoảng dành cho nhãn.','Vừa|Gọn|Lớn|Rộng'],
-  ['Vị trí thanh trạng thái','Chọn nơi hiển thị trạng thái.','Dưới|Trên'],
-  ['Mục trên thanh trạng thái','Bật từng mục độc lập.','Số tiếng|Ngôn ngữ','checks']
- ],
- write:[
-  ['Phông vùng viết','Dùng trong các khung viết.','Source Serif 4|Theo hệ thống'],
-  ['Cỡ chữ','Đổi kích thước chữ trong vùng viết.','18 px','step'],
-  ['Giãn dòng','Đổi khoảng cách giữa các dòng.','1,75','step'],
-  ['Chiều rộng dòng','Giới hạn bề rộng khung chữ.','680 px','step'],
-  ['Kiểu trình bày vùng viết','Chọn cách đặt các khung trên bàn viết.','Trang giấy|Bàn nổi|Phẳng'],
-  ['Chế độ khi mở','Cách hiển thị khi mở Chương.','Bình thường|Tập trung'],
-  ['Giấy kẻ dòng','Kẻ theo chiều cao dòng chữ.','Tắt|Bật'],
-  ['Đường lề sổ','Hiện vạch lề trên giấy.','Tắt|Bật'],
-  ['Vị trí chương','Hiện ở chân trang.','Bật|Tắt'],
-  ['Lưu tự động','Lilikan tự lưu khi viết.','Luôn bật','info'],
-  ['Kiểu ngoặc kép','Chọn kiểu ngoặc khi gõ.','“ ”|« »'],
-  ['Tự đổi ngoặc','Dùng ngoặc theo kiểu đã chọn.','Bật|Tắt'],
-  ['Tự đổi dấu ba chấm','Đổi ba dấu chấm thành dấu chấm lửng.','Bật|Tắt'],
-  ['Kiểm chính tả','Theo ngôn ngữ đoạn, bỏ qua tên Wiki.','Tiếng Việt|English','checks'],
-  ['Đơn vị đếm','Chọn đơn vị dùng trong vùng viết.','Số tiếng|Số từ|Số ký tự'],
-  ['Mục tiêu mặc định mỗi chương','Mục tiêu cho Chương mới.','2.000 tiếng','step'],
-  ['Xử lý phím ở dấu phân cảnh','Chọn dấu trước khi xóa.','Chọn trước|Xóa ngay'],
-  ['Bộ định dạng vai trò','Mặc định cho Truyện mới.','roles','open']
- ]
-};
-const keyGroups=[
- ['Điều hướng',[['Cài đặt','Ctrl+,'],['Tìm toàn kho','Ctrl+Shift+F'],['Bảng lệnh','Ctrl+Shift+P'],['Mở nhanh','Ctrl+P']]],
- ['Tab và khung',[['Tab mới','Ctrl+T'],['Đóng tab','Ctrl+W'],['Chuyển tab','Ctrl+Tab'],['Tới tab thứ n','Ctrl+1…9'],['Bố cục kế tiếp','Ctrl+\\'],['Đặt khung làm chính','Ctrl+Shift+M'],['Sửa ở khung đang focus','Ctrl+Shift+E'],['Vùng kế','F6'],['Vùng trước','Shift+F6']]],
- ['Định dạng',[['Liên kết','Ctrl+K'],['Đậm','Ctrl+B'],['Nghiêng','Ctrl+I'],['Gạch chân','Ctrl+U']]],
- ['Viết và công cụ',[['Tìm trong Chương','Ctrl+F'],['Tìm và thay','Ctrl+H'],['Thu hoặc giãn cột công cụ','Ctrl+Shift+L'],['Hoàn tác','Ctrl+Z'],['Làm lại','Ctrl+Y']]]
-];
-const wiki=['Nhân vật','Địa điểm','Vật phẩm','Thuật ngữ','Sự kiện','Tổ chức'];
-const scenes=['Hành động','Hội thoại','Nghỉ ngơi','Thông tin','Hồi tưởng','Chuyển tiếp'];
-const roles=[
- ['“ ”','Cặp ngoặc trong đoạn','Hội thoại'],['Nghiêng','Chữ in nghiêng','Suy nghĩ'],
- ['- —','Gạch ở đầu lời thoại','Hội thoại'],['Tên:','Tên Wiki ở đầu đoạn','Hội thoại'],
- ['[ ]','Cặp trong đoạn','Thông báo hệ thống'],['{ }','Cặp trong đoạn','Bảng chỉ số, kỹ năng'],
- ['| |','Cặp trong đoạn','Thần giao cách cảm'],['Gạch chéo ngược','Cặp trong đoạn','Ghi chú tác giả'],
- ['< >','Cặp trong đoạn','Tin nhắn'],['* *','Dấu sao sát chữ','Âm thanh, hành động'],
- ['/ /','Có khoảng trắng bên trong','Suy nghĩ']
-];
-const presets=['Truyện Việt cơ bản','Web novel, hệ thống','Kịch bản','Truyện chat','Tự đặt'];
-const classifications=['Hội thoại','Suy nghĩ','Thông tin','Khác'];
-const extraRoles=['Thông báo hệ thống','Bảng chỉ số, kỹ năng','Tin nhắn','Thần giao cách cảm','Âm thanh, hành động','Chỉ dẫn sân khấu','Ghi chú tác giả'];
-const values=new Map(), edits=new Map(), custom={wiki:[],scene:[]}, helpTopics={
- 'Cài đặt':'Dùng ô Tìm trong Cài đặt để tìm tên, mô tả hoặc phím. Giá trị mới áp dụng ngay trên hàng.',
- 'Viết ngoại tuyến':'Mở lại Chương từ Thư viện. Lilikan giữ tự lưu trên máy khi đang viết.',
- 'Phím tắt':'Ctrl+, mở Cài đặt và đặt con trỏ vào ô tìm. Xem mục Phím tắt để tra phím khác.'
-};
-const initial=new URLSearchParams(location.search).get('man');
-let view=[...groups.map(g=>g[0]),'license','offline'].includes(initial)?initial:'general', trail=[], section='wiki', helpPage='Cài đặt', licence='Tên giấy phép mẫu', keyPage=0, undoAction=null, caller=null;
-const normal = s => s.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('đ','d');
-const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const itemButton=(label,action,value='',cl='')=>`<button type="button" class="${cl}" data-action="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
-const choice=(label,options,selected,key=label)=>`<select aria-label="${esc(label)}" data-setting="${esc(key)}">${options.map(o=>`<option${o===selected?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
-function current(name, fallback){return values.get(name)??fallback}
-function htmlRow(row, category=''){
- const [label,desc,raw,type]=row, opts=raw.split('|'), value=current(label,opts[0]);
- let ctl='';
- if(type==='info') ctl=`<strong>${esc(raw)}</strong>`;
- else if(type==='open') ctl=itemButton('Mở', 'view',raw);
- else if(type==='checks') ctl=opts.map(o=>`<label class="check"><input type="checkbox" data-setting="${esc(o)}" ${current(o,true)?'checked':''}>${esc(o)}</label>`).join('');
- else if(type==='step') ctl=`<button type="button" data-action="step" data-value="${esc(label)}|-" aria-label="Giảm ${esc(label)}">−</button><output>${esc(value)}</output><button type="button" data-action="step" data-value="${esc(label)}|+" aria-label="Tăng ${esc(label)}">+</button> `;
- else if(opts.length===1) ctl=`<strong>${esc(value)}</strong>`;
- else if(opts.length<=3) ctl=opts.map(o=>`<button type="button" data-action="setting" data-value="${esc(label+'|'+o)}" aria-pressed="${o===value}">${esc(o)}</button>`).join('');
- else ctl=choice(label,opts,value);
- if(values.has(label)&&type!=='open') ctl+=`<button type="button" data-action="reset" data-value="${esc(label)}" aria-label="Đặt lại ${esc(label)}" title="Mặc định: ${esc(opts[0])}">↺</button>`;
- if(!ctl) ctl='—';
- return `<div class="row" data-changed="${values.has(label)}"><div><strong>${esc(label)}</strong><small>${esc(category?category+' · '+desc:desc)}</small></div><div class="bar">${ctl}</div></div>`;
-}
-const block=(name,list)=>`<section><h3>${esc(name)}</h3><div class="rows">${list.map(row=>htmlRow(row)).join('')}</div></section>`;
-function nav(){
- $('groups').innerHTML=itemButton('‹ Trở lại Chương 12','return')+
- groups.filter(g=>!['tags','history','text'].includes(g[0])).map(([key,name,parent],i,visible)=>{
-   const first=parent&&parent!==visible[i-1]?.[2]?`<h3>${parent}</h3>`:'';
-   return first+`<button type="button" data-action="view" data-value="${key}" ${parent?'data-parent':''} ${view===key?'aria-current="page"':''}>${name}</button>`;
- }).join('');
-}
-function settings(){
- if(view==='bars') return block('Thanh điều hướng',rows.bars.slice(0,2))+'<p class="sub">Kiểu thanh đi theo chủ đề.</p>'+block('Thanh trạng thái',rows.bars.slice(2));
- if(view==='write')return block('Vùng viết',rows.write.slice(0,9))+block('Nhập và kiểm tra',rows.write.slice(9));
- return '<div class="rows">'+rows[view].map(row=>htmlRow(row)).join('')+'</div>';
-}
-function rolePage(){
- const body=roles.map(([symbol,when,group])=>`<tr><td><label class="check"><input type="checkbox" aria-label="Bật ${symbol}" data-setting="Bật ${symbol}" ${current('Bật '+symbol,true)?'checked':''}></label></td><td>${symbol}</td><td>${when}</td><td>${choice('Vai trò '+symbol,[...classifications,...extraRoles,...(values.has('Vai trò tự đặt')?[values.get('Vai trò tự đặt')]:[])],current('Vai trò '+symbol,group))}</td><td>${['- —','“ ”','[ ]'].includes(symbol)?1:0}</td></tr>`).join('');
- return `<div class="stack"><div class="rows">${htmlRow(['Bộ định dạng','Cho Truyện mới.',presets.join('|')])}</div>
- <div class="samplegrid"><section class="panel stack"><h2>Ký hiệu và vai trò</h2><div class="role-scroll scroll" tabindex="0" aria-label="Cuộn danh sách ký hiệu"><table><thead><tr><th>Bật</th><th>Ký hiệu</th><th>Nhận diện khi</th><th>Vai trò</th><th>Trong mẫu</th></tr></thead><tbody>${body}</tbody></table></div>
+<div class="row" data-search="" hidden="" data-requires-module="">
+<div>
+<strong>Thành phần văn bản</strong><small>Tỉ lệ, độ phủ và chưa phân loại</small>
+</div>
+<div><button type="button" data-action="view" data-value="text">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="" data-requires-module="">
+<div>
+<strong>Thẻ Wiki mặc định</strong><small>Cho Truyện mới</small>
+</div>
+<div><button type="button" data-action="view" data-value="tags" data-tab="wiki">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="" data-requires-module="">
+<div>
+<strong>Loại cảnh mặc định</strong><small>Cho Truyện mới</small>
+</div>
+<div><button type="button" data-action="view" data-value="tags" data-tab="scene">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Xem lịch sử hoạt động</strong><small>Đọc hoạt động đã ghi trên máy</small>
+</div>
+<div><button type="button" data-action="view" data-value="history">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Xuất nhật ký cá nhân</strong><small>Xuất hoạt động cá nhân trên máy</small>
+</div>
+<div><button type="button" data-action="export">Xuất…</button></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Ngôn ngữ tài liệu mặc định</strong><small>Mặc định cho Truyện mới</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Bộ khởi đầu cho Truyện mới</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Mức công cụ cho Truyện mới</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Quy tắc rà tùy chọn</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Thư mục kho và chuyển kho</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Khi nào sao lưu, số thế hệ, nơi lưu gói</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Ghi hoạt động trên máy</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Cập nhật chỉ mục khi rảnh</strong><small>Cấu hình trong B4</small>
+</div>
+<div><span class="sub">Cài đặt › Dữ liệu</span></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Trợ giúp ngoại tuyến</strong><small>Đọc hướng dẫn trên máy</small>
+</div>
+<div><button type="button" data-action="view" data-value="offline">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Danh sách giấy phép</strong><small>Xem điều khoản</small>
+</div>
+<div><button type="button" data-action="view" data-value="license">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Cập nhật</strong><small>Trợ giúp</small>
+</div>
+<div><button type="button" data-action="view" data-value="help">Mở</button></div>
+</div>
+<div class="row" data-search="" hidden="">
+<div>
+<strong>Gửi số liệu sử dụng ẩn danh</strong><small>Trợ giúp</small>
+</div>
+<div><button type="button" data-action="view" data-value="help">Mở</button></div>
+</div>
+</div>
+<p data-part="search-empty">Không tìm thấy cài đặt. Thử tên khác hoặc xóa từ tìm.</p>
+</div></div>
+<div class="view" data-page="general" data-catalog>
+<header class="view-head"><p class="sub">Cài đặt › Giao diện</p><h3 tabindex="-1">Chung</h3></header>
+
+<div class="view-body stack">
+<div class="rows">
+<div class="row" data-row-setting="Ngôn ngữ giao diện" data-default="Theo hệ thống" data-search="">
+<div>
+<strong>Ngôn ngữ giao diện</strong><small><span class="setting-path">Giao diện › Chung · </span>Đổi chữ trên giao diện.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Theo hệ thống</button><button type="button" data-action="setting" aria-pressed="false">Tiếng Việt</button><button type="button" data-action="setting" aria-pressed="false">English</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Ngôn ngữ giao diện" title="Mặc định: Theo hệ thống" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Định dạng ngày và số" data-default="Việt Nam" data-search="">
+<div>
+<strong>Định dạng ngày và số</strong><small><span class="setting-path">Giao diện › Chung · </span>Dùng khi trình bày ngày và số.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Việt Nam</button><button type="button" data-action="setting" aria-pressed="false">Theo hệ thống</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Định dạng ngày và số" title="Mặc định: Việt Nam" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-search="">
+<div>
+<strong>Múi giờ hiển thị</strong><small><span class="setting-path">Giao diện › Chung · </span>Dùng cho lịch sử và mốc thời gian.</small>
+</div>
+<div class="bar"><strong>Theo hệ thống</strong></div>
+</div>
+<div class="row" data-row-setting="Chủ đề" data-default="Theo hệ thống" data-search="">
+<div>
+<strong>Chủ đề</strong><small><span class="setting-path">Giao diện › Chung · </span>Đổi màu cửa sổ, thanh điều hướng và vùng viết.</small>
+</div>
+<div class="bar">
+<select aria-label="Chủ đề" data-setting="Chủ đề" class="dd"><option selected>Theo hệ thống</option><option>Sáng</option><option>Giấy ấm</option><option>Ngà</option><option>Đồng cỏ</option><option>Tối</option></select><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Chủ đề" title="Mặc định: Theo hệ thống" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Chuyển động" data-default="Theo hệ thống" data-search="">
+<div>
+<strong>Chuyển động</strong><small><span class="setting-path">Giao diện › Chung · </span>Theo tùy chọn chuyển động của Windows.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Theo hệ thống</button><button type="button" data-action="setting" aria-pressed="false">Giảm</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Chuyển động" title="Mặc định: Theo hệ thống" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Thanh cuộn" data-default="Gọn" data-search="">
+<div>
+<strong>Thanh cuộn</strong><small><span class="setting-path">Giao diện › Chung · </span>Dùng cho các vùng cuộn của ứng dụng.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Gọn</button><button type="button" data-action="setting" aria-pressed="false">Hiện khi rê</button><button type="button" data-action="setting" aria-pressed="false">Ẩn</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Thanh cuộn" title="Mặc định: Gọn" hidden>↺</button>
+</div>
+</div>
+</div>
+</div></div>
+<div class="view" data-page="library" data-catalog hidden>
+<header class="view-head"><p class="sub">Cài đặt › Giao diện</p><h3 tabindex="-1">Thư viện</h3></header>
+
+<div class="view-body stack">
+<div class="rows">
+<div class="row" data-row-setting="Kiểu xem Thư viện" data-default="Tự chọn" data-search="">
+<div>
+<strong>Kiểu xem Thư viện</strong><small><span class="setting-path">Giao diện › Thư viện · </span>Chọn cách sắp các mục trên kệ.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Tự chọn</button><button type="button" data-action="setting" aria-pressed="false">Lưới</button><button type="button" data-action="setting" aria-pressed="false">Danh sách</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Kiểu xem Thư viện" title="Mặc định: Tự chọn" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Số mục mỗi trang" data-default="24" data-search="">
+<div>
+<strong>Số mục mỗi trang</strong><small><span class="setting-path">Giao diện › Thư viện · </span>Áp dụng khi kệ chia trang.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">24</button><button type="button" data-action="setting" aria-pressed="false">10</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Số mục mỗi trang" title="Mặc định: 24" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Sắp xếp" data-default="Mở gần nhất" data-search="">
+<div>
+<strong>Sắp xếp</strong><small><span class="setting-path">Giao diện › Thư viện · </span>Đổi thứ tự trong danh sách tài liệu.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Mở gần nhất</button><button type="button" data-action="setting" aria-pressed="false">Theo tên</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Sắp xếp" title="Mặc định: Mở gần nhất" hidden>↺</button>
+</div>
+</div>
+</div>
+</div></div>
+<div class="view" data-page="studio" data-catalog hidden>
+<header class="view-head"><p class="sub">Cài đặt › Giao diện</p><h3 tabindex="-1">Soạn thảo</h3></header>
+
+<div class="view-body stack">
+<div class="rows">
+<div class="row" data-row-setting="Khôi phục tab" data-default="Bật" data-search="">
+<div>
+<strong>Khôi phục tab</strong><small><span class="setting-path">Giao diện › Soạn thảo · </span>Mở lại các tab của lần trước.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Bật</button><button type="button" data-action="setting" aria-pressed="false">Tắt</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Khôi phục tab" title="Mặc định: Bật" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Mở bản thảo phụ" data-default="Khung nhận" data-search="">
+<div>
+<strong>Mở bản thảo phụ</strong><small><span class="setting-path">Giao diện › Soạn thảo · </span>Chọn đích mở bản thảo.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Khung nhận</button><button type="button" data-action="setting" aria-pressed="false">Tab mới</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Mở bản thảo phụ" title="Mặc định: Khung nhận" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Thao tác trên đầu khung" data-default="Khi rê hoặc focus" data-search="">
+<div>
+<strong>Thao tác trên đầu khung</strong><small><span class="setting-path">Giao diện › Soạn thảo · </span>Hiện khi rê hoặc focus đầu khung.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Khi rê hoặc focus</button><button type="button" data-action="setting" aria-pressed="false">Luôn hiện</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Thao tác trên đầu khung" title="Mặc định: Khi rê hoặc focus" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-search="">
+<div>
+<strong>Bố cục tab và khung đã lưu</strong><small><span class="setting-path">Giao diện › Soạn thảo · </span>Dùng lại bố cục tab của máy.</small>
+</div>
+<div class="bar"><strong>Đã lưu</strong></div>
+</div>
+<div class="row" data-row-setting="Lệnh ghim trên thanh định dạng" data-default="Gạch chân" data-search="">
+<div>
+<strong>Lệnh ghim trên thanh định dạng</strong><small><span class="setting-path">Giao diện › Soạn thảo · </span>Hiện trong thanh công cụ của vùng viết.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Gạch chân</button><button type="button" data-action="setting" aria-pressed="false">Đậm</button><button type="button" data-action="setting" aria-pressed="false">Nghiêng</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Lệnh ghim trên thanh định dạng" title="Mặc định: Gạch chân" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-search="">
+<div>
+<strong>Thứ tự cột công cụ</strong><small><span class="setting-path">Giao diện › Soạn thảo · </span>Chỉnh trên ray của vùng viết.</small>
+</div>
+<div class="bar"><strong>Mặc định</strong></div>
+</div>
+</div>
+</div></div>
+<div class="view" data-page="bars" data-catalog hidden>
+<header class="view-head"><p class="sub">Cài đặt › Giao diện</p><h3 tabindex="-1">Thanh</h3></header>
+
+<div class="view-body stack">
+<section><h4>Thanh điều hướng</h4>
+<div class="rows">
+<div class="row" data-row-setting="Vị trí thanh điều hướng" data-default="Trái" data-search="">
+<div>
+<strong>Vị trí thanh điều hướng</strong><small><span class="setting-path">Giao diện › Thanh · </span>Chọn cạnh thanh điều hướng bám vào.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Trái</button><button type="button" data-action="setting" aria-pressed="false">Phải</button><button type="button" data-action="setting" aria-pressed="false">Trên</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Vị trí thanh điều hướng" title="Mặc định: Trái" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Cỡ thanh điều hướng" data-default="Vừa" data-search="">
+<div>
+<strong>Cỡ thanh điều hướng</strong><small><span class="setting-path">Giao diện › Thanh · </span>Đổi khoảng dành cho nhãn.</small>
+</div>
+<div class="bar">
+<select aria-label="Cỡ thanh điều hướng" data-setting="Cỡ thanh điều hướng" class="dd"><option selected>Vừa</option><option>Gọn</option><option>Lớn</option><option>Rộng</option></select><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Cỡ thanh điều hướng" title="Mặc định: Vừa" hidden>↺</button>
+</div>
+</div>
+</div></section>
+<p class="sub">Kiểu thanh đi theo chủ đề.</p>
+<section><h4>Thanh trạng thái</h4>
+<div class="rows">
+<div class="row" data-row-setting="Vị trí thanh trạng thái" data-default="Dưới" data-search="">
+<div>
+<strong>Vị trí thanh trạng thái</strong><small><span class="setting-path">Giao diện › Thanh · </span>Chọn nơi hiển thị trạng thái.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Dưới</button><button type="button" data-action="setting" aria-pressed="false">Trên</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Vị trí thanh trạng thái" title="Mặc định: Dưới" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-search="">
+<div>
+<strong>Mục trên thanh trạng thái</strong><small><span class="setting-path">Giao diện › Thanh · </span>Bật từng mục độc lập.</small>
+</div>
+<div class="bar">
+<label class="check"><input type="checkbox" data-setting="Số tiếng" checked>Số tiếng</label><label class="check"><input type="checkbox" data-setting="Ngôn ngữ" checked>Ngôn ngữ</label>
+</div>
+</div>
+</div></section>
+</div></div>
+<div class="view" data-page="write" data-catalog hidden>
+<header class="view-head"><p class="sub">Cài đặt › Soạn thảo</p><h3 tabindex="-1">Vùng viết</h3></header>
+
+<div class="view-body stack">
+<section><h4>Vùng viết</h4>
+<div class="rows">
+<div class="row" data-row-setting="Phông vùng viết" data-default="Source Serif 4" data-search="">
+<div>
+<strong>Phông vùng viết</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Dùng trong các khung viết.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Source Serif 4</button><button type="button" data-action="setting" aria-pressed="false">Theo hệ thống</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Phông vùng viết" title="Mặc định: Source Serif 4" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Cỡ chữ" data-default="18 px" data-search="">
+<div>
+<strong>Cỡ chữ</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Đổi kích thước chữ trong vùng viết.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="step" aria-label="Giảm Cỡ chữ" data-step="-">−</button><output>18 px</output><button type="button" data-action="step" aria-label="Tăng Cỡ chữ" data-step="+">+</button> <button type="button" class="btn" data-action="reset" aria-label="Đặt lại Cỡ chữ" title="Mặc định: 18 px" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Giãn dòng" data-default="1,75" data-search="">
+<div>
+<strong>Giãn dòng</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Đổi khoảng cách giữa các dòng.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="step" aria-label="Giảm Giãn dòng" data-step="-">−</button><output>1,75</output><button type="button" data-action="step" aria-label="Tăng Giãn dòng" data-step="+">+</button> <button type="button" class="btn" data-action="reset" aria-label="Đặt lại Giãn dòng" title="Mặc định: 1,75" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Chiều rộng dòng" data-default="680 px" data-search="">
+<div>
+<strong>Chiều rộng dòng</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Giới hạn bề rộng khung chữ.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="step" aria-label="Giảm Chiều rộng dòng" data-step="-">−</button><output>680 px</output><button type="button" data-action="step" aria-label="Tăng Chiều rộng dòng" data-step="+">+</button> <button type="button" class="btn" data-action="reset" aria-label="Đặt lại Chiều rộng dòng" title="Mặc định: 680 px" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Kiểu trình bày vùng viết" data-default="Trang giấy" data-search="">
+<div>
+<strong>Kiểu trình bày vùng viết</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Chọn cách đặt các khung trên bàn viết.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Trang giấy</button><button type="button" data-action="setting" aria-pressed="false">Bàn nổi</button><button type="button" data-action="setting" aria-pressed="false">Phẳng</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Kiểu trình bày vùng viết" title="Mặc định: Trang giấy" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Chế độ khi mở" data-default="Bình thường" data-search="">
+<div>
+<strong>Chế độ khi mở</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Cách hiển thị khi mở Chương.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Bình thường</button><button type="button" data-action="setting" aria-pressed="false">Tập trung</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Chế độ khi mở" title="Mặc định: Bình thường" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Giấy kẻ dòng" data-default="Tắt" data-search="">
+<div>
+<strong>Giấy kẻ dòng</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Kẻ theo chiều cao dòng chữ.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Tắt</button><button type="button" data-action="setting" aria-pressed="false">Bật</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Giấy kẻ dòng" title="Mặc định: Tắt" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Đường lề sổ" data-default="Tắt" data-search="">
+<div>
+<strong>Đường lề sổ</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Hiện vạch lề trên giấy.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Tắt</button><button type="button" data-action="setting" aria-pressed="false">Bật</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Đường lề sổ" title="Mặc định: Tắt" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Vị trí chương" data-default="Bật" data-search="">
+<div>
+<strong>Vị trí chương</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Hiện ở chân trang.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Bật</button><button type="button" data-action="setting" aria-pressed="false">Tắt</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Vị trí chương" title="Mặc định: Bật" hidden>↺</button>
+</div>
+</div>
+</div></section>
+<section><h4>Nhập và kiểm tra</h4>
+<div class="rows">
+<div class="row" data-search="">
+<div>
+<strong>Lưu tự động</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Lilikan tự lưu khi viết.</small>
+</div>
+<div class="bar"><strong>Luôn bật</strong></div>
+</div>
+<div class="row" data-row-setting="Kiểu ngoặc kép" data-default="“ ”" data-search="">
+<div>
+<strong>Kiểu ngoặc kép</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Chọn kiểu ngoặc khi gõ.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">“ ”</button><button type="button" data-action="setting" aria-pressed="false">« »</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Kiểu ngoặc kép" title="Mặc định: “ ”" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Tự đổi ngoặc" data-default="Bật" data-search="">
+<div>
+<strong>Tự đổi ngoặc</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Dùng ngoặc theo kiểu đã chọn.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Bật</button><button type="button" data-action="setting" aria-pressed="false">Tắt</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Tự đổi ngoặc" title="Mặc định: Bật" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Tự đổi dấu ba chấm" data-default="Bật" data-search="">
+<div>
+<strong>Tự đổi dấu ba chấm</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Đổi ba dấu chấm thành dấu chấm lửng.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Bật</button><button type="button" data-action="setting" aria-pressed="false">Tắt</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Tự đổi dấu ba chấm" title="Mặc định: Bật" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-search="">
+<div>
+<strong>Kiểm chính tả</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Theo ngôn ngữ đoạn, bỏ qua tên Wiki.</small>
+</div>
+<div class="bar">
+<label class="check"><input type="checkbox" data-setting="Tiếng Việt" checked>Tiếng Việt</label><label class="check"><input type="checkbox" data-setting="English" checked>English</label>
+</div>
+</div>
+<div class="row" data-row-setting="Đơn vị đếm" data-default="Số tiếng" data-search="">
+<div>
+<strong>Đơn vị đếm</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Chọn đơn vị dùng trong vùng viết.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Số tiếng</button><button type="button" data-action="setting" aria-pressed="false">Số từ</button><button type="button" data-action="setting" aria-pressed="false">Số ký tự</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Đơn vị đếm" title="Mặc định: Số tiếng" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Mục tiêu mặc định mỗi chương" data-default="2.000 tiếng" data-search="">
+<div>
+<strong>Mục tiêu mặc định mỗi chương</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Mục tiêu cho Chương mới.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="step" aria-label="Giảm Mục tiêu mặc định mỗi chương" data-step="-">−</button><output>2.000 tiếng</output><button type="button" data-action="step" aria-label="Tăng Mục tiêu mặc định mỗi chương" data-step="+">+</button> <button type="button" class="btn" data-action="reset" aria-label="Đặt lại Mục tiêu mặc định mỗi chương" title="Mặc định: 2.000 tiếng" hidden>↺</button>
+</div>
+</div>
+<div class="row" data-row-setting="Xử lý phím ở dấu phân cảnh" data-default="Chọn trước" data-search="">
+<div>
+<strong>Xử lý phím ở dấu phân cảnh</strong><small><span class="setting-path">Soạn thảo › Vùng viết · </span>Chọn dấu trước khi xóa.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Chọn trước</button><button type="button" data-action="setting" aria-pressed="false">Xóa ngay</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Xử lý phím ở dấu phân cảnh" title="Mặc định: Chọn trước" hidden>↺</button>
+</div>
+</div>
+<div class="row">
+<div>
+<strong>Bộ định dạng vai trò</strong><small>Mặc định cho Truyện mới.</small>
+</div>
+<div class="bar"><button type="button" data-action="view" data-value="roles">Mở</button></div>
+</div>
+</div></section>
+</div></div>
+<div class="view" data-page="roles" hidden>
+<header class="view-head"><p class="sub">Cài đặt › Soạn thảo</p><h3 tabindex="-1">Bộ định dạng vai trò</h3></header>
+<button type="button" class="btn" data-action="back" data-value="" >‹ Quay lại</button>
+<div class="view-body stack">
+<div class="stack">
+<div class="rows"><div class="row" data-row-setting="Bộ định dạng" data-default="Truyện Việt cơ bản">
+<div>
+<strong>Bộ định dạng</strong><small>Cho Truyện mới.</small>
+</div>
+<div class="bar">
+<select aria-label="Bộ định dạng" data-setting="Bộ định dạng" class="dd"><option selected>Truyện Việt cơ bản</option><option>Web novel, hệ thống</option><option>Kịch bản</option><option>Truyện chat</option><option>Tự đặt</option></select><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Bộ định dạng" title="Mặc định: Truyện Việt cơ bản" hidden>↺</button>
+</div>
+</div></div>
+ <div class="samplegrid">
+<section class="panel stack"><h4>Ký hiệu và vai trò</h4>
+<div class="role-scroll scroll" tabindex="0" aria-label="Cuộn danh sách ký hiệu"><table>
+<thead><tr><th>Bật</th><th>Ký hiệu</th><th>Nhận diện khi</th><th>Vai trò</th><th>Trong mẫu</th></tr></thead>
+<tbody>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật “ ”" data-setting="Bật “ ”" checked></label></td><td>“ ”</td><td>Cặp ngoặc trong đoạn</td><td><select aria-label="Vai trò “ ”" data-setting="Vai trò “ ”"><option selected>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>1</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật Nghiêng" data-setting="Bật Nghiêng" checked></label></td><td>Nghiêng</td><td>Chữ in nghiêng</td><td><select aria-label="Vai trò Nghiêng" data-setting="Vai trò Nghiêng"><option>Hội thoại</option><option selected>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật - —" data-setting="Bật - —" checked></label></td><td>- —</td><td>Gạch ở đầu lời thoại</td><td><select aria-label="Vai trò - —" data-setting="Vai trò - —"><option selected>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>1</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật Tên:" data-setting="Bật Tên:" checked></label></td><td>Tên:</td><td>Tên Wiki ở đầu đoạn</td><td><select aria-label="Vai trò Tên:" data-setting="Vai trò Tên:"><option selected>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật [ ]" data-setting="Bật [ ]" checked></label></td><td>[ ]</td><td>Cặp trong đoạn</td><td><select aria-label="Vai trò [ ]" data-setting="Vai trò [ ]"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option selected>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>1</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật { }" data-setting="Bật { }" checked></label></td><td>{ }</td><td>Cặp trong đoạn</td><td><select aria-label="Vai trò { }" data-setting="Vai trò { }"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option selected>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật | |" data-setting="Bật | |" checked></label></td><td>| |</td><td>Cặp trong đoạn</td><td><select aria-label="Vai trò | |" data-setting="Vai trò | |"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option selected>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật Gạch chéo ngược" data-setting="Bật Gạch chéo ngược" checked></label></td><td>Gạch chéo ngược</td><td>Cặp trong đoạn</td><td><select aria-label="Vai trò Gạch chéo ngược" data-setting="Vai trò Gạch chéo ngược"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option selected>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật &lt; &gt;" data-setting="Bật &lt; &gt;" checked></label></td><td>&lt; &gt;</td><td>Cặp trong đoạn</td><td><select aria-label="Vai trò &lt; &gt;" data-setting="Vai trò &lt; &gt;"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option selected>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật * *" data-setting="Bật * *" checked></label></td><td>* *</td><td>Dấu sao sát chữ</td><td><select aria-label="Vai trò * *" data-setting="Vai trò * *"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option selected>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+<tr><td><label class="check"><input type="checkbox" aria-label="Bật / /" data-setting="Bật / /" checked></label></td><td>/ /</td><td>Có khoảng trắng bên trong</td><td><select aria-label="Vai trò / /" data-setting="Vai trò / /"><option>Hội thoại</option><option selected>Suy nghĩ</option><option>Thông tin</option><option>Khác</option><option>Thông báo hệ thống</option><option>Bảng chỉ số, kỹ năng</option><option>Tin nhắn</option><option>Thần giao cách cảm</option><option>Âm thanh, hành động</option><option>Chỉ dẫn sân khấu</option><option>Ghi chú tác giả</option><option data-custom-role hidden>Vai trò tự đặt</option></select></td><td>0</td></tr>
+</tbody>
+</table></div>
  <details><summary>Ngoặc kép</summary><p class="sub">≤ −1 trong câu · 0…1 chưa chắc · ≥ 2 câu thoại</p>
- <label>Câu dài từ (tiếng)<input type="number" min="1" placeholder="Theo bộ đã chọn" data-setting="Câu dài từ" value="${esc(current('Câu dài từ',''))}"></label>
- ${htmlRow(['Khi chưa chắc','Xử lý chỗ chưa rõ trong đoạn thử.','Hỏi tác giả|Trong câu|Câu thoại'])}<p class="sub">Ngoặc trong câu · Theo vai trò câu chứa nó.</p></details>
- <div class="bar between"><strong>Vai trò tự đặt</strong>${itemButton('Thêm vai trò','role-add')}</div><p class="sub">${esc(current('Vai trò tự đặt','Chưa có vai trò tự đặt.'))}</p>${values.has('Vai trò tự đặt')?choice('Tính vào nhóm',classifications,current('Tính vào nhóm','Khác')):''}</section>
- <section class="panel stack"><h2>Đoạn thử</h2><label>Văn bản mẫu<textarea id="testText" rows="4">— Con về rồi. “Hiên nhà yên quá.” [Tiếng gió từ ngoài sông]</textarea></label>
- ${itemButton('Xem vì sao','role-reason')}<p class="sample-text" id="roleNote">“Hiên nhà yên quá.” · Chưa chắc</p><div class="bar">${itemButton('Câu thoại','role-confirm','Câu thoại')}${itemButton('Trong câu','role-confirm','Trong câu')}</div>
- <div class="values" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="sub">Tỉ lệ theo phần đã phân loại · Độ phủ tính trên phần thuộc phạm vi.</p></section></div></div>`;
+ <label>Câu dài từ (tiếng)<input type="number" min="1" placeholder="Theo bộ đã chọn" data-setting="Câu dài từ" value=""></label>
+ <div class="row" data-row-setting="Khi chưa chắc" data-default="Hỏi tác giả">
+<div>
+<strong>Khi chưa chắc</strong><small>Xử lý chỗ chưa rõ trong đoạn thử.</small>
+</div>
+<div class="bar">
+<button type="button" data-action="setting" aria-pressed="true">Hỏi tác giả</button><button type="button" data-action="setting" aria-pressed="false">Trong câu</button><button type="button" data-action="setting" aria-pressed="false">Câu thoại</button><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Khi chưa chắc" title="Mặc định: Hỏi tác giả" hidden>↺</button>
+</div>
+</div>
+<p class="sub">Ngoặc trong câu · Theo vai trò câu chứa nó.</p></details>
+ <div class="bar between">
+<strong>Vai trò tự đặt</strong><button type="button" data-action="role-add">Thêm vai trò</button>
+</div>
+<p class="sub" data-part="custom-role-name">Chưa có vai trò tự đặt.</p>
+<label data-part="custom-role-group" hidden>Tính vào nhóm <select class="dd" data-setting="Tính vào nhóm"><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option selected>Khác</option></select></label></section>
+ <section class="panel stack"><h4>Đoạn thử</h4>
+<label>Văn bản mẫu<p class="sub">Mùa gió chướng · Cầu Bến Gió</p>
+<textarea rows="4" data-part="testText">— Con về rồi. “Hiên nhà yên quá.” [Tiếng gió từ ngoài sông]</textarea></label>
+ <button type="button" data-action="role-reason">Xem vì sao</button><p class="sample-text" data-part="roleNote">“Hiên nhà yên quá.” · Chưa chắc</p>
+<div class="bar">
+<button type="button" data-action="role-confirm" data-value="Câu thoại">Câu thoại</button><button type="button" data-action="role-confirm" data-value="Trong câu">Trong câu</button>
+</div>
+ <div class="values" aria-hidden="true">
+<span></span><span></span><span></span><span></span>
+</div>
+<p class="sub">Tỉ lệ theo phần đã phân loại · Độ phủ tính trên phần thuộc phạm vi.</p></section>
+</div>
+</div>
+</div></div>
+<div class="view" data-page="tags" hidden>
+<header class="view-head"><p class="sub">Cài đặt › Cho Truyện mới</p><h3 tabindex="-1">Thẻ Wiki và loại cảnh</h3></header>
+<button type="button" class="btn" data-action="back" data-value="" >‹ Quay lại</button>
+<div class="view-body stack">
+<p class="sub">Mặc định cho Truyện mới.</p><div class="bar seg" role="group" aria-label="Danh mục mặc định"><button type="button" class="btn" data-action="tag-section" data-value="wiki" aria-pressed="true">Thẻ Wiki</button><button type="button" class="btn" data-action="tag-section" data-value="scene" aria-pressed="false">Loại cảnh</button></div>
+<div class="panel stack" data-tag-list="wiki">
+<div class="bar between">
+<h4>Thẻ Wiki</h4>
+<button type="button" class="primary" data-action="tag-add" data-value="wiki" data-write="">Thêm…</button>
+</div>
+ <table>
+<thead><tr><th>Tên</th><th>Màu</th><th>Hiển thị</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr><td>Nhân vật</td><td><select aria-label="Màu Nhân vật" data-setting="Màu Nhân vật"><option selected>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Nhân vật" data-setting="Hiện Nhân vật" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Địa điểm</td><td><select aria-label="Màu Địa điểm" data-setting="Màu Địa điểm"><option>Lá</option><option selected>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Địa điểm" data-setting="Hiện Địa điểm" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Vật phẩm</td><td><select aria-label="Màu Vật phẩm" data-setting="Màu Vật phẩm"><option>Lá</option><option>Lam</option><option selected>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Vật phẩm" data-setting="Hiện Vật phẩm" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Thuật ngữ</td><td><select aria-label="Màu Thuật ngữ" data-setting="Màu Thuật ngữ"><option selected>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Thuật ngữ" data-setting="Hiện Thuật ngữ" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Sự kiện</td><td><select aria-label="Màu Sự kiện" data-setting="Màu Sự kiện"><option>Lá</option><option selected>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Sự kiện" data-setting="Hiện Sự kiện" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Tổ chức</td><td><select aria-label="Màu Tổ chức" data-setting="Màu Tổ chức"><option>Lá</option><option>Lam</option><option selected>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Tổ chức" data-setting="Hiện Tổ chức" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+</tbody>
+</table>
+<p class="sub" data-part="no-custom-tags">Chưa có mục tự đặt.</p>
+</div>
+<div class="panel stack" data-tag-list="scene" hidden="">
+<div class="bar between">
+<h4>Loại cảnh</h4>
+<button type="button" class="primary" data-action="tag-add" data-value="scene" data-write="">Thêm…</button>
+</div>
+ <table>
+<thead><tr><th>Tên</th><th>Màu</th><th>Hiển thị</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr><td>Hành động</td><td><select aria-label="Màu Hành động" data-setting="Màu Hành động"><option selected>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Hành động" data-setting="Hiện Hành động" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Hội thoại</td><td><select aria-label="Màu Hội thoại" data-setting="Màu Hội thoại"><option>Lá</option><option selected>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Hội thoại" data-setting="Hiện Hội thoại" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Nghỉ ngơi</td><td><select aria-label="Màu Nghỉ ngơi" data-setting="Màu Nghỉ ngơi"><option>Lá</option><option>Lam</option><option selected>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Nghỉ ngơi" data-setting="Hiện Nghỉ ngơi" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Thông tin</td><td><select aria-label="Màu Thông tin" data-setting="Màu Thông tin"><option selected>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Thông tin" data-setting="Hiện Thông tin" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Hồi tưởng</td><td><select aria-label="Màu Hồi tưởng" data-setting="Màu Hồi tưởng"><option>Lá</option><option selected>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Hồi tưởng" data-setting="Hiện Hồi tưởng" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+<tr><td>Chuyển tiếp</td><td><select aria-label="Màu Chuyển tiếp" data-setting="Màu Chuyển tiếp"><option>Lá</option><option>Lam</option><option selected>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Chuyển tiếp" data-setting="Hiện Chuyển tiếp" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+</tbody>
+</table>
+<p class="sub" data-part="no-custom-tags">Chưa có mục tự đặt.</p>
+</div>
+</div></div>
+<div class="view" data-page="text" hidden>
+<header class="view-head"><p class="sub">Cài đặt › Kiểm tra</p><h3 tabindex="-1">Thành phần văn bản</h3></header>
+<button type="button" class="btn" data-action="back" data-value="" >‹ Quay lại</button>
+<div class="view-body stack">
+<div class="stack">
+<p class="sub">Mùa gió chướng · Cầu Bến Gió · bản đang mở</p>
+<div class="panel stack">
+<h4>Tỉ lệ và độ phủ</h4>
+<div class="values" aria-hidden="true">
+<span></span><span></span><span></span><span></span>
+</div>
+<p>Hội thoại 40% · Suy nghĩ 25% · Thông tin 15% · Khác 20%</p>
+<p class="sub">Độ phủ 80% · Tính trên phạm vi phân tích, bỏ ghi chú tác giả.</p>
+</div>
+<div class="panel stack">
+<h4>Cần xem</h4>
+<p class="sample-text" tabindex="-1">Hạnh nói: “Con về rồi.”</p>
+<div class="bar">
+<button type="button" data-action="text-reason">Vì sao?</button><button type="button" data-action="text-jump">Đến đoạn</button><button type="button" data-action="text-label">Gán vai trò…</button><button type="button" data-action="paint" aria-pressed="false">Tô vai trò khi rà</button>
+</div>
+<p class="sub" role="status" data-part="textNote">Ngoặc kép · Chưa chắc</p>
+</div>
+</div>
+</div></div>
+<div class="view" data-page="history" hidden>
+<header class="view-head"><p class="sub">Cài đặt › Hoạt động</p><h3 tabindex="-1">Lịch sử hoạt động</h3></header>
+<button type="button" class="btn" data-action="back" data-value="" >‹ Quay lại</button>
+<div class="view-body stack">
+<div class="bar between">
+<p class="sub" data-state="normal-history">Chỉ đọc · Dữ liệu hoạt động trên máy</p>
+<p class="sub" data-state="off" hidden>Chỉ đọc · Đang tắt ghi hoạt động</p>
+<button type="button" class="primary" data-action="export" data-part="export-button">Xuất nhật ký…</button>
+</div>
+<section class="panel stack"><label>Lọc lịch sử<input type="search" placeholder="Tên tài liệu hoặc trạng thái" data-part="localFilter"></label>
+ <table>
+<thead><tr><th>Thời gian</th><th>Hoạt động</th><th>Trạng thái</th></tr></thead>
+<tbody>
+<tr data-filter-row data-history="usual"><td>Hôm nay</td><td>Mùa gió chướng · Cầu Bến Gió · Viết</td><td>Đã ghi</td></tr>
+<tr data-filter-row data-history="usual"><td>Hôm qua</td><td>Khoảng chưa đo</td><td>Đã tạm dừng</td></tr>
+</tbody>
+</table>
+ <p class="sub" hidden data-part="localEmpty">Không có hoạt động khớp.</p>
+<p class="sub" data-state="empty" hidden>Chưa có hoạt động được ghi.</p></section>
+</div></div>
+<div class="view" data-page="help" hidden>
+<header class="view-head"><p class="sub">Cài đặt</p><h3 tabindex="-1">Trợ giúp</h3></header>
+
+<div class="view-body stack">
+<div class="rows">
+<div class="row">
+<div>
+<strong>Trợ giúp ngoại tuyến</strong><small>Đọc hướng dẫn có sẵn trên máy.</small>
+</div>
+<div class="bar"><button type="button" data-action="view" data-value="offline">Mở</button></div>
+</div>
+<div class="row">
+<div>
+<strong>Danh sách giấy phép</strong><small>Xem điều khoản đi kèm ứng dụng.</small>
+</div>
+<div class="bar"><button type="button" data-action="view" data-value="license">Mở</button></div>
+</div>
+<div class="row">
+<div>
+<strong>Cập nhật</strong><small>Báo khi có bản mới.</small>
+</div>
+<div class="bar"><strong>Báo khi có bản mới</strong></div>
+</div>
+<div class="row">
+<div>
+<strong>Gửi số liệu sử dụng ẩn danh</strong><small>Chỉ gửi khi bạn đồng ý và có nơi nhận.</small>
+</div>
+<div class="bar"><strong>Tắt</strong></div>
+</div>
+</div>
+</div></div>
+<div class="view" data-page="offline" hidden>
+<header class="view-head"><p class="sub">Cài đặt › Trợ giúp</p><h3 tabindex="-1">Trợ giúp ngoại tuyến</h3></header>
+<button type="button" class="btn" data-action="back" data-value="" >‹ Quay lại</button>
+<div class="view-body stack">
+<section class="panel stack guide"><label>Lọc chủ đề<input type="search" data-part="localFilter"></label>
+ <nav><span data-filter-row><button type="button" data-action="help-topic" data-value="Cài đặt" aria-pressed="true">Cài đặt</button></span><span data-filter-row><button type="button" data-action="help-topic" data-value="Viết ngoại tuyến" aria-pressed="false">Viết ngoại tuyến</button></span><span data-filter-row><button type="button" data-action="help-topic" data-value="Phím tắt" aria-pressed="false">Phím tắt</button></span></nav>
+ <p class="sub" hidden data-part="localEmpty">Không có tên nào khớp.</p>
+ <article class="stack" data-reading="Cài đặt"><h4 tabindex="-1">Cài đặt</h4>
+<p>Dùng ô Tìm trong Cài đặt để tìm tên, mô tả hoặc phím. Giá trị mới áp dụng ngay trên hàng.</p></article><article class="stack" data-reading="Viết ngoại tuyến" hidden><h4 tabindex="-1">Viết ngoại tuyến</h4>
+<p>Mở lại Chương từ Thư viện. Lilikan giữ tự lưu trên máy khi đang viết.</p></article><article class="stack" data-reading="Phím tắt" hidden><h4 tabindex="-1">Phím tắt</h4>
+<p>Ctrl+, mở Cài đặt và đặt con trỏ vào ô tìm. Xem mục Phím tắt để tra phím khác.</p></article><p class="sub" data-state="empty" hidden>Chưa có bài trợ giúp.</p></section>
+</div></div>
+<div class="view" data-page="license" hidden>
+<header class="view-head"><p class="sub">Cài đặt › Trợ giúp</p><h3 tabindex="-1">Danh sách giấy phép</h3></header>
+<button type="button" class="btn" data-action="back" data-value="" >‹ Quay lại</button>
+<div class="view-body stack">
+<section class="panel stack guide"><label>Lọc theo tên<input type="search" data-part="localFilter"></label>
+ <nav><span data-filter-row><button type="button" data-action="licence" data-value="Tên giấy phép mẫu" aria-pressed="true">Tên giấy phép mẫu</button></span><span data-filter-row><button type="button" data-action="licence" data-value="Thành phần mẫu khác" aria-pressed="false">Thành phần mẫu khác</button></span></nav>
+ <p class="sub" hidden data-part="localEmpty">Không có tên nào khớp.</p>
+ <article class="stack" data-reading="Tên giấy phép mẫu"><h4 tabindex="-1">Tên giấy phép mẫu</h4>
+<p>Điều khoản đi cùng thành phần đã chọn. Nội dung chính thức lấy từ tệp đi kèm bản phát hành.</p></article><article class="stack" data-reading="Thành phần mẫu khác" hidden><h4 tabindex="-1">Thành phần mẫu khác</h4>
+<p>Điều khoản đi cùng thành phần đã chọn. Nội dung chính thức lấy từ tệp đi kèm bản phát hành.</p></article><p class="sub" data-state="empty" hidden>Chưa có danh sách giấy phép.</p></section>
+</div></div>
+<div class="view" data-page="keys" data-catalog hidden>
+<header class="view-head"><p class="sub">Cài đặt</p><h3 tabindex="-1">Phím tắt</h3></header>
+
+<div class="view-body stack">
+<div class="bar seg" role="group" aria-label="Nhóm phím tắt">
+<button type="button" class="btn" data-action="key-group" data-value="0" aria-pressed="true">Điều hướng</button>
+<button type="button" class="btn" data-action="key-group" data-value="1" aria-pressed="false">Tab và khung</button>
+<button type="button" class="btn" data-action="key-group" data-value="2" aria-pressed="false">Định dạng</button>
+<button type="button" class="btn" data-action="key-group" data-value="3" aria-pressed="false">Viết và công cụ</button>
+</div>
+<label class="check"><input type="checkbox" data-part="keyAttention">Cần chú ý</label>
+<section class="panel stack" data-key-group="0">
+ <div class="bar between"><h4>Điều hướng</h4></div>
+ <table>
+<thead><tr><th>Lệnh</th><th>Phím</th><th>Kiểm với bộ gõ</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr class="krow" data-attention="false" data-command="Cài đặt" data-default="Ctrl+," data-search=""><td>Cài đặt<small class="setting-path">Phím tắt › Điều hướng</small></td><td><kbd>Ctrl+,</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Tìm toàn kho" data-default="Ctrl+Shift+F" data-search=""><td>Tìm toàn kho<small class="setting-path">Phím tắt › Điều hướng</small></td><td><kbd>Ctrl+Shift+F</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Bảng lệnh" data-default="Ctrl+Shift+P" data-search=""><td>Bảng lệnh<small class="setting-path">Phím tắt › Điều hướng</small></td><td><kbd>Ctrl+Shift+P</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Mở nhanh" data-default="Ctrl+P" data-search=""><td>Mở nhanh<small class="setting-path">Phím tắt › Điều hướng</small></td><td><kbd>Ctrl+P</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+</tbody>
+</table>
+ <p class="sub" hidden data-part="keyEmpty">Không có phím cần chú ý trong nhóm này.</p></section>
+<section class="panel stack" data-key-group="1" hidden="">
+ <div class="bar between"><h4>Tab và khung</h4></div>
+ <table>
+<thead><tr><th>Lệnh</th><th>Phím</th><th>Kiểm với bộ gõ</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr class="krow" data-attention="false" data-command="Tab mới" data-default="Ctrl+T" data-search=""><td>Tab mới<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+T</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Đóng tab" data-default="Ctrl+W" data-search=""><td>Đóng tab<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+W</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Chuyển tab" data-default="Ctrl+Tab" data-search=""><td>Chuyển tab<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+Tab</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Tới tab thứ n" data-default="Ctrl+1…9" data-search=""><td>Tới tab thứ n<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+1…9</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Bố cục kế tiếp" data-default="Ctrl+\" data-search=""><td>Bố cục kế tiếp<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+\</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Đặt khung làm chính" data-default="Ctrl+Shift+M" data-search=""><td>Đặt khung làm chính<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+Shift+M</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Sửa ở khung đang focus" data-default="Ctrl+Shift+E" data-search=""><td>Sửa ở khung đang focus<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+Shift+E</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Vùng kế" data-default="F6" data-search=""><td>Vùng kế<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>F6</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Vùng trước" data-default="Shift+F6" data-search=""><td>Vùng trước<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Shift+F6</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+</tbody>
+</table>
+ <p class="sub" hidden data-part="keyEmpty">Không có phím cần chú ý trong nhóm này.</p></section>
+<section class="panel stack" data-key-group="2" hidden="">
+ <div class="bar between"><h4>Định dạng</h4></div>
+ <table>
+<thead><tr><th>Lệnh</th><th>Phím</th><th>Kiểm với bộ gõ</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr class="krow" data-attention="false" data-command="Liên kết" data-default="Ctrl+K" data-search=""><td>Liên kết<small class="setting-path">Phím tắt › Định dạng</small></td><td><kbd>Ctrl+K</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Đậm" data-default="Ctrl+B" data-search=""><td>Đậm<small class="setting-path">Phím tắt › Định dạng</small></td><td><kbd>Ctrl+B</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Nghiêng" data-default="Ctrl+I" data-search=""><td>Nghiêng<small class="setting-path">Phím tắt › Định dạng</small></td><td><kbd>Ctrl+I</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Gạch chân" data-default="Ctrl+U" data-search=""><td>Gạch chân<small class="setting-path">Phím tắt › Định dạng</small></td><td><kbd>Ctrl+U</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+</tbody>
+</table>
+ <p class="sub" hidden data-part="keyEmpty">Không có phím cần chú ý trong nhóm này.</p></section>
+<section class="panel stack" data-key-group="3" hidden="">
+ <div class="bar between"><h4>Viết và công cụ</h4></div>
+ <table>
+<thead><tr><th>Lệnh</th><th>Phím</th><th>Kiểm với bộ gõ</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr class="krow" data-attention="false" data-command="Tìm trong Chương" data-default="Ctrl+F" data-search=""><td>Tìm trong Chương<small class="setting-path">Phím tắt › Viết và công cụ</small></td><td><kbd>Ctrl+F</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Tìm và thay" data-default="Ctrl+H" data-search=""><td>Tìm và thay<small class="setting-path">Phím tắt › Viết và công cụ</small></td><td><kbd>Ctrl+H</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Thu hoặc giãn cột công cụ" data-default="Ctrl+Shift+L" data-search=""><td>Thu hoặc giãn cột công cụ<small class="setting-path">Phím tắt › Viết và công cụ</small></td><td><kbd>Ctrl+Shift+L</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Hoàn tác" data-default="Ctrl+Z" data-search=""><td>Hoàn tác<small class="setting-path">Phím tắt › Viết và công cụ</small></td><td><kbd>Ctrl+Z</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Làm lại" data-default="Ctrl+Y" data-search=""><td>Làm lại<small class="setting-path">Phím tắt › Viết và công cụ</small></td><td><kbd>Ctrl+Y</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+</tbody>
+</table>
+ <p class="sub" hidden data-part="keyEmpty">Không có phím cần chú ý trong nhóm này.</p></section>
+</div></div>
+<div class="view" data-page="outside" hidden>
+<header class="view-head"><p class="sub">Soạn thảo · Mùa gió chướng</p><h3 tabindex="-1">Chương 12 · Cầu Bến Gió</h3></header>
+
+<div class="view-body stack">
+<p>Gió chướng về sớm hơn mọi năm.</p><div class="bar"><button type="button" class="btn" data-action="open-find" data-value="" >Cài đặt</button></div>
+</div></div></div></div></div></div><footer class="status" data-part="status" role="status">Đã lưu trên máy</footer>
+<div class="toast bar" data-part="toast" hidden><span role="status"></span><button type="button" class="btn" data-action="undo">Hoàn tác</button></div></div>
+  <p class="tk-note">Gõ «thanh cuon» vào ô tìm rồi đổi giá trị ngay trên hàng. Xóa từ tìm hoặc bấm Esc để trở về nhóm đang xem.</p>
+<details class="spec"><summary>Đặc tả màn · Cài đặt và kết quả tìm</summary><ol type="1">
+<li><strong>Màn</strong> · Chung và kết quả tìm, P10b, phạm vi máy, ứng dụng hoặc Truyện mới theo hàng. <a href="?man=general">Chung</a>.</li>
+<li><strong>Lối vào và lối ra</strong> · Cài đặt trên thanh điều hướng hoặc Ctrl+, (1), mở Chung. Cả hai đặt focus vào ô tìm. Gõ tên, mô tả, giá trị hoặc phím (thao tác 2), kết quả hiện hàng gốc và hiện nhóm. Nếu ô đã mở, bấm ô đang ngoài focus rồi gõ cũng ≤2. Chọn giá trị là thao tác thay đổi riêng. Xóa truy vấn giữ focus ô tìm; Esc khi có truy vấn xóa truy vấn, Esc tiếp hoặc “Trở lại Chương 12” (1) về đúng nơi gọi, giữ tab, vị trí cuộn, lựa chọn và focus. Các ô tìm đều nhường phím cho bộ gõ đang ghép.</li>
+<li><strong>Bố cục</strong> · Thanh trái là nhóm; bên phải theo thứ tự tiêu đề, tìm, kết quả hoặc các hàng. Hàng gồm nhãn, mô tả một câu, phạm vi nếu khác mặc định trên máy, giá trị, ↺ khi đã đổi. Nhãn phạm vi ở kết quả theo hàng gốc. Mục đọc giữ kiểu hàng và giá trị chữ. Điều khiển đổi ngay, không có nút Lưu. 1100 px giữ hai cột, cuộn nội dung dọc.</li>
+<li><strong>Tái dùng</strong> · Navbar, TextField, Button, Switch, Checkbox, Dropdown và mẫu dòng A1.1. <strong>Mới</strong> · Kết quả tìm cài đặt đổi tại chỗ. Kết quả thiết lập trong B4 trỏ sang phần tương ứng; những hàng đó xuất hiện dưới dạng tên và đường dẫn trong mẫu, thao tác đích thuộc B4.</li>
+<li><strong>Bảng tương tác</strong> · Dùng các hàng “Quay lại”, “Nhóm”, “Tìm”, “Thiết lập”, “Đặt lại”, “Hoàn tác” ở bảng chung.</li>
+<li><strong>Phím mới</strong> · Không thêm. Ctrl+, đã có trong §A6, A1.2 #11.</li>
+<li><strong>Trạng thái</strong> · Bình thường “Đã lưu trên máy”; lần đầu “Bạn đang dùng các giá trị mặc định”; tìm trống “Không tìm thấy cài đặt. Thử tên khác hoặc xóa từ tìm”; tải “Đang cập nhật kết quả…”; lỗi giữ giá trị cũ, báo “Chưa lưu được” và Thử lại; kho khóa hoặc chỉ đọc vẫn chỉnh được thiết lập máy, giữ quyền đọc các hàng theo kho; ẩn mục đã tắt và nêu “Cần …” tại thiết lập phụ thuộc còn hiện. Tên dài xuống dòng; kết quả dài cuộn trong nội dung. Sáu chế độ màu dùng cùng token và focus.</li>
+<li><strong>Chỉ số</strong> · Chung và Tìm trong bảng F4 ở cuối. Tìm và thấy một hàng trong 2 thao tác. 0 lối cụt, ít nhất 24 px.</li>
+<li><strong>Đối chiếu dữ liệu</strong> · Ngôn ngữ, chủ đề, cỡ thanh, thanh cuộn và giá trị biểu diễn lấy từ <code>danh_muc_ma.toml</code> [setting.local], đọc/ghi bằng <code>cfg_local_get</code>/<code>cfg_local_set</code>. Tên/mô tả lấy danh mục dịch, không đọc dữ liệu người viết. Cần chốt nguồn danh mục cho ngày/số, múi giờ, chuyển động, tên nhóm kết quả B4 và chữ của các tùy chọn chưa có khóa.</li>
+</ol>
+<p>Giao diện chứa Chung, Thanh, Soạn thảo và Thư viện. Vùng viết có hàng Bộ định dạng vai trò; Trợ giúp chứa phần cập nhật và thống kê chỉ đọc. B4 giữ nơi gọi của hai danh mục mặc định và lịch sử; hộp xuất cũng mở từ kết quả tìm.</p>
+</details>
+<details class="spec"><summary>Đặc tả màn · Thư viện, Giao diện › Soạn thảo và Thanh</summary><table class="spec-table">
+<thead>
+<tr class="header">
+<th>Phần đặc tả</th>
+<th>Thư viện</th>
+<th>Giao diện › Soạn thảo</th>
+<th>Thanh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Màn</td>
+<td><a href="?man=library">Thư viện</a>, dữ liệu máy</td>
+<td><a href="?man=studio">Tab, khung, cột</a>, dữ liệu máy</td>
+<td><a href="?man=bars">Điều hướng và trạng thái</a>, dữ liệu máy</td>
+</tr>
+<tr class="even">
+<td>2. Lối vào/ra</td>
+<td>Cài đặt › Thư viện (2), Esc (1) về nơi gọi</td>
+<td>Cài đặt › Giao diện › Soạn thảo (3 nếu tính bấm nhóm Giao diện), Esc (1) về nơi gọi</td>
+<td>Cài đặt › Giao diện › Thanh (3), Esc (1) về nơi gọi</td>
+</tr>
+<tr class="odd">
+<td>3. Bố cục</td>
+<td>Kiểu xem, số mục/trang, sắp xếp. Một câu mỗi hàng</td>
+<td>Tab/khung trước, lệnh ghim và cột công cụ sau. Câu dài đưa vào chú thích trên nút</td>
+<td>Thanh điều hướng và thanh trạng thái hai khối. Kiểu thanh đi theo chủ đề</td>
+</tr>
+<tr class="even">
+<td>4. Tái dùng</td>
+<td>Dòng A1.1, Dropdown</td>
+<td>Dòng A1.1, Switch và Dropdown; ứng dụng tái dùng điều khiển ray</td>
+<td>Dòng A1.1, Checkbox, Dropdown. Thanh lấy token theo A1.2 #87</td>
+</tr>
+<tr class="odd">
+<td>5. Tương tác</td>
+<td>Quay lại, Tìm, Nhóm, Thiết lập, Đặt lại, Hoàn tác (bảng chung)</td>
+<td>Như Thư viện; thứ tự cột sửa tại ray hiện có</td>
+<td>Như Thư viện; Checkbox cho từng mục trên thanh trạng thái</td>
+</tr>
+<tr class="even">
+<td>6. Phím mới</td>
+<td>Không, §A6</td>
+<td>Không, §A6, tổ hợp khung theo L3</td>
+<td>Không, §A6</td>
+</tr>
+<tr class="odd">
+<td>7. Trạng thái</td>
+<td>Mặc định, không khớp tìm, đang cập nhật, lỗi, kho chỉ đọc không chặn tùy chọn máy, nhóm theo mô-đun ẩn, tên dài xuống dòng, năm chủ đề và màu tương phản hệ thống</td>
+<td>Như Thư viện; cột đã tắt ẩn khỏi danh sách đang dùng</td>
+<td>Như Thư viện; thanh trạng thái ẩn giữ hiển thị lỗi lưu theo N7</td>
+</tr>
+<tr class="even">
+<td>8. Chỉ số</td>
+<td>36/1.683 → F4</td>
+<td>37/1.510 → F4</td>
+<td>41/1.255 → F4</td>
+</tr>
+<tr class="odd">
+<td>9. Dữ liệu</td>
+<td><code>lib.page_size</code>, mặc định 24 theo danh mục; cần chốt khóa kiểu xem/sắp xếp</td>
+<td><code>ed.quick_open_target</code>, <code>ed.frame_actions</code>, <code>ed.restore_tabs</code>; cần chốt khóa ghim, bố cục, thứ tự</td>
+<td><code>ui.navbar_size</code>; cần chốt khóa vị trí và mục thanh trạng thái. Kiểu thanh dùng chủ đề</td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="spec"><summary>Đặc tả màn · Thanh cuộn</summary><p>Áp đủ chín phần của màn Chung. Hàng “Thanh cuộn” có Gọn, Hiện khi rê, Ẩn. Lưu <code>ui.scrollbar</code> với <code>thin</code>, <code>hover</code>, <code>hide</code>; mặc định <code>thin</code>. “Hiện khi rê” hiện khi focus trong vùng cuộn. “Ẩn” vẫn cuộn qua con lăn và bàn phím. Tooltip ↺ ghi “Mặc định: Gọn”. Sáng và Tối dùng thanh đậm; Giấy ấm, Ngà, Đồng cỏ dùng thanh nhạt; Tương phản Windows dùng màu hệ thống. Dòng giải thích ở nhóm Thanh. Kiểu thanh lấy từ chủ đề, không có điều khiển riêng.</p>
+</details>
+</section>
+<section id="vai-tro">
+  <h2>2 · Bộ định dạng vai trò</h2>
+  <p class="tk-sub">Theo A14 §§1–6, A1.2 #18 và 09 phần Kiểm tra. Thử dấu hiệu ngoặc kép trên một đoạn của «Mùa gió chướng».</p>
+<div class="tk-box tk-app" data-demo data-start="roles">
+<div class="screen"><p class="sub demo-notice" data-notice="unavailable" hidden>Mô-đun đang tắt.</p><div class="content scroll" data-part="content"><div class="view" data-page="roles">
+<header class="view-head"><p class="sub">Cài đặt › Soạn thảo</p><h3 tabindex="-1">Bộ định dạng vai trò</h3></header>
+
+<div class="view-body stack">
+<div class="stack">
+<div class="rows"><div class="row" data-row-setting="Bộ định dạng" data-default="Truyện Việt cơ bản">
+<div>
+<strong>Bộ định dạng</strong><small>Cho Truyện mới.</small>
+</div>
+<div class="bar">
+<select aria-label="Bộ định dạng" data-setting="Bộ định dạng" class="dd"><option selected>Truyện Việt cơ bản</option><option>Web novel, hệ thống</option><option>Kịch bản</option><option>Truyện chat</option><option>Tự đặt</option></select><button type="button" class="btn" data-action="reset" aria-label="Đặt lại Bộ định dạng" title="Mặc định: Truyện Việt cơ bản" hidden>↺</button>
+</div>
+</div></div>
+ <div>
+<section class="panel stack"><h4>Đoạn thử</h4>
+<label>Văn bản mẫu<p class="sub">Mùa gió chướng · Cầu Bến Gió</p>
+<textarea rows="4" data-part="testText">— Con về rồi. “Hiên nhà yên quá.” [Tiếng gió từ ngoài sông]</textarea></label>
+ <button type="button" data-action="role-reason">Xem vì sao</button><p class="sample-text" data-part="roleNote">“Hiên nhà yên quá.” · Chưa chắc</p>
+<div class="bar">
+<button type="button" data-action="role-confirm" data-value="Câu thoại">Câu thoại</button><button type="button" data-action="role-confirm" data-value="Trong câu">Trong câu</button>
+</div>
+ <div class="values" aria-hidden="true">
+<span></span><span></span><span></span><span></span>
+</div>
+<p class="sub">Tỉ lệ theo phần đã phân loại · Độ phủ tính trên phần thuộc phạm vi.</p></section>
+</div>
+</div>
+<p class="sub"><a href="?man=roles#ban-thu-cai-dat">Mở bảng ký hiệu và vai trò đầy đủ</a></p>
+</div></div></div></div><footer class="status" data-part="status" role="status">Đã lưu trên máy</footer>
+<div class="toast bar" data-part="toast" hidden><span role="status"></span><button type="button" class="btn" data-action="undo">Hoàn tác</button></div></div><p class="tk-note"><a href="?man=text#ban-thu-cai-dat">Mở Thành phần văn bản</a></p>
+  <p class="tk-note">Bấm «Xem vì sao» để đọc luật ngay cạnh đoạn thử. «Câu thoại» hoặc «Trong câu» có Hoàn tác.</p>
+<details class="spec"><summary>Đặc tả màn · Bộ định dạng vai trò</summary><ol type="1">
+<li><strong>Màn</strong> · A14, mặc định cho Truyện mới.</li>
+<li><strong>Lối vào và lối ra</strong> · Cài đặt › Soạn thảo › Bộ định dạng vai trò (3). Quay lại hoặc Esc (1) trả focus về hàng gọi.</li>
+<li><strong>Bố cục</strong> · Bộ đặt sẵn ở đầu, bảng ký hiệu và chi tiết ngoặc kép ở trái, đoạn thử và tỉ lệ ở phải.</li>
+<li><strong>Tái dùng</strong> · A14, Checkbox, Dropdown, TextField, hộp A11. Thành phần mới là bảng thử vai trò.</li>
+<li><strong>Bảng tương tác</strong> · Xem mục 8, hàng «Đoạn thử» và «Vai trò».</li>
+<li><strong>Phím mới</strong> · Không thêm. Khi đang ghép chữ, Telex/VNI xử lý Enter, Esc, mũi tên.</li>
+<li><strong>Trạng thái</strong> · «Chưa có vai trò tự đặt», đang tính, lỗi, chỉ đọc và danh sách dài.</li>
+<li><strong>Chỉ số</strong> · Mở trong 3 thao tác, số đo ở mục 7.</li>
+<li><strong>Bảng đối chiếu dữ liệu</strong> · A14 §§1–6. Cần chốt khóa bộ vai trò, ngưỡng và kết quả theo vùng.</li>
+</ol>
+<p><a href="../../dac-ta/P-T12-cai-dat-con-lai.md#1-bộ-định-dạng-vai-trò">Chi tiết và quy tắc biên</a>.</p>
+</details>
+<details class="spec"><summary>Đặc tả màn · Thành phần văn bản</summary><ol type="1">
+<li><strong>Màn</strong> · Kiểm tra › Thành phần văn bản, trong văn bản và bản đang mở.</li>
+<li><strong>Lối vào và lối ra</strong> · Cột công cụ › Kiểm tra › Thành phần văn bản (3); Quay lại hoặc Esc (1). Đến đoạn (1).</li>
+<li><strong>Bố cục</strong> · Tỉ lệ, độ phủ trên cùng. Các đoạn cần xem ở dưới.</li>
+<li><strong>Tái dùng</strong> · A14 §4, Tabs, Dropdown, khung trượt A11.</li>
+<li><strong>Bảng tương tác</strong> · Xem mục 8, hàng «Vì sao? / Đến đoạn» và «Gán vai trò / Tô vai trò».</li>
+<li><strong>Phím mới</strong> · Không thêm, §A6.</li>
+<li><strong>Trạng thái</strong> · «Chưa có kết quả», «Đang cập nhật», lỗi, chỉ đọc, mô-đun tắt và nhiều vùng.</li>
+<li><strong>Chỉ số</strong> · Mở trong 3 thao tác, số đo ở mục 7.</li>
+<li><strong>Bảng đối chiếu dữ liệu</strong> · 09 dòng 354–362: hai mẫu số riêng. Cần chốt neo vùng, phiên bản kết quả và hợp đồng đọc.</li>
+</ol>
+<p><a href="../../dac-ta/P-T12-cai-dat-con-lai.md#2-thành-phần-văn-bản">Chi tiết và quy tắc biên</a>.</p>
+</details>
+</section>
+<section id="danh-sach">
+  <h2>3 · Danh sách thẻ Wiki, loại cảnh</h2>
+  <p class="tk-sub">Theo P10b §§2, 4, T4 §§2–3, 16 P10 và 09 N6. Danh mục áp cho Truyện mới. Lịch sử chỉ đọc dữ liệu đã ghi của «Mùa gió chướng».</p>
+<div class="tk-box tk-app" data-demo data-start="tags">
+<div class="screen"><p class="sub demo-notice" data-notice="unavailable" hidden>Mô-đun đang tắt.</p><div class="content scroll" data-part="content"><div class="view" data-page="tags">
+<header class="view-head"><p class="sub">Cài đặt › Cho Truyện mới</p><h3 tabindex="-1">Thẻ Wiki và loại cảnh</h3></header>
+
+<div class="view-body stack">
+<p class="sub">Mặc định cho Truyện mới.</p>
+<div class="bar seg" role="group" aria-label="Danh mục mặc định">
+<button type="button" class="btn" data-action="tag-section" data-value="wiki" aria-pressed="true">Thẻ Wiki</button><button type="button" class="btn" data-action="tag-section" data-value="scene" aria-pressed="false">Loại cảnh</button>
+</div>
+<div class="panel stack" data-tag-list="wiki">
+<div class="bar between">
+<h4>Thẻ Wiki</h4>
+<button type="button" class="primary" data-action="tag-add" data-value="wiki" data-write="">Thêm…</button>
+</div>
+ <table>
+<thead><tr><th>Tên</th><th>Màu</th><th>Hiển thị</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr><td>Nhân vật</td><td><select aria-label="Màu Nhân vật" data-setting="Màu Nhân vật"><option selected>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Nhân vật" data-setting="Hiện Nhân vật" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+</tbody>
+</table>
+<p class="sub" data-part="no-custom-tags">Chưa có mục tự đặt.</p>
+</div>
+<div class="panel stack" data-tag-list="scene" hidden="">
+<div class="bar between">
+<h4>Loại cảnh</h4>
+<button type="button" class="primary" data-action="tag-add" data-value="scene" data-write="">Thêm…</button>
+</div>
+ <table>
+<thead><tr><th>Tên</th><th>Màu</th><th>Hiển thị</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr><td>Hành động</td><td><select aria-label="Màu Hành động" data-setting="Màu Hành động"><option selected>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td><td><label class="check"><input type="checkbox" aria-label="Hiện Hành động" data-setting="Hiện Hành động" checked><span data-visibility>Hiện</span></label></td><td><small>Có sẵn</small></td></tr>
+</tbody>
+</table>
+<p class="sub" data-part="no-custom-tags">Chưa có mục tự đặt.</p>
+</div>
+<p class="sub"><a href="?man=tags#ban-thu-cai-dat">Mở danh mục đầy đủ</a></p>
+</div></div></div></div><footer class="status" data-part="status" role="status">Đã lưu trên máy</footer>
+<div class="toast bar" data-part="toast" hidden><span role="status"></span><button type="button" class="btn" data-action="undo">Hoàn tác</button></div></div><p class="tk-note"><a href="?man=history#ban-thu-cai-dat">Mở Lịch sử hoạt động và xuất nhật ký</a></p>
+  <p class="tk-note">Ở thẻ hoặc loại cảnh, chỉ mục tự đặt có «Đổi tên» và «Bỏ». Thử lọc và xem trước nội dung xuất trong bản thử Lịch sử.</p>
+<details class="spec"><summary>Đặc tả màn · Thẻ Wiki và loại cảnh mặc định</summary><ol type="1">
+<li><strong>Màn</strong> · Danh mục mặc định, hai mặt Thẻ Wiki / Loại cảnh, phạm vi Truyện mới. <a href="?man=tags">Mẫu</a>.</li>
+<li><strong>Lối vào và lối ra</strong> · Từ nơi gọi trong B4 theo danh mục (4 từ thanh điều hướng), hoặc Cài đặt › gõ tìm › Mở (3). Nút nhóm đổi mặt (1). Đóng hoặc Esc (1) về hàng đã gọi, giữ truy vấn. Tên danh mục tra ngay được khi dùng ô tìm (2).</li>
+<li><strong>Bố cục</strong> · Hai nút đoạn. Bốn cột Tên, Màu, Hiển thị, Thao tác. Tên gốc đọc được, chỉ đổi màu hoặc ẩn với thẻ Wiki gốc; mục tự đặt có đổi tên và bỏ. Một nút chính Thêm…; cuộn dọc.</li>
+<li><strong>Tái dùng</strong> · T4 §§2–3, Dropdown, TextField, Button, Switch. <strong>Mới</strong> · Bảng sửa danh mục mặc định dùng chung cho hai mặt.</li>
+<li><strong>Bảng tương tác</strong> · “Thiết lập”, “Quay lại”, “Hoàn tác” dùng chung.</li>
+</ol>
+<table class="spec-table">
+<thead>
+<tr class="header">
+<th>Phần tử</th>
+<th>Chuột bấm · đôi · phải · kéo</th>
+<th>Rê và focus</th>
+<th>Phím</th>
+<th>Phản hồi</th>
+<th>Hoàn tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nhóm, màu, hiện</td>
+<td>Đổi nhóm/giá trị · — · — · —</td>
+<td>Vẫn hiện giá trị chữ; focus theo hàng</td>
+<td>Space hoặc Enter, ↑↓ trong dropdown</td>
+<td>Áp ngay, lỗi màu thiếu tương phản ở hàng</td>
+<td>Quay lại giá trị trước</td>
+</tr>
+<tr class="even">
+<td>Thêm/Đổi tên, Tên, Áp dụng/Hủy</td>
+<td>Mở form và áp · — · — · —</td>
+<td>Focus tên, rồi trả về nút mở</td>
+<td>Enter áp tên hợp lệ, Tab tới Hủy, Esc đóng</td>
+<td>“Nhập tên khác với các tên đã có” giữ chữ</td>
+<td>Hoàn tác lần thêm hoặc đổi</td>
+</tr>
+<tr class="odd">
+<td>Bỏ mục tự đặt</td>
+<td>Bấm Bỏ · — · — · —</td>
+<td>Hiện với rê và focus cùng hàng</td>
+<td>Tab rồi Enter</td>
+<td>Mất dòng mặc định và hiện toast Hoàn tác. Truyện hiện có giữ cấu hình</td>
+<td>Khôi phục dòng ở vị trí cũ</td>
+</tr>
+</tbody>
+</table>
+<ol start="6" type="1">
+<li><strong>Phím mới</strong> · Không thêm, §A6.</li>
+<li><strong>Trạng thái</strong> · “Chưa có mục tự đặt”; lọc “Không có mục khớp”; “Đang tải danh mục…”; lỗi giữ danh mục và mở Thử lại; chỉ đọc vẫn xem, ẩn thêm/sửa; Wiki hoặc Timeline tắt ẩn mặt tương ứng; tên dài xuống dòng; năm chủ đề và màu tương phản hệ thống.</li>
+<li><strong>Chỉ số</strong> · Xem đo F4 ở cuối. Tìm thấy hàng trong 2, mở thẳng trong 3, 0 lối cụt.</li>
+<li><strong>Đối chiếu dữ liệu</strong> · P10b 46, T4 19–33 và danh mục <code>[wiki_type]</code>, <code>[tl_scene_type]</code> cho tên gốc; mặc định Thư viện theo 17 §4.1. Cần chốt nguồn chính xác cho danh mục mặc định tùy chỉnh, bộ màu và cách loại bỏ loại cảnh gốc. Mẫu giữ loại gốc, sửa màu hoặc ẩn.</li>
+</ol>
+</details><details class="spec"><summary>Đặc tả màn · Lịch sử hoạt động và xuất nhật ký</summary><ol type="1">
+<li><strong>Màn</strong> · Khung lịch sử chỉ đọc, hộp xuất nhật ký trên máy.</li>
+<li><strong>Lối vào và lối ra</strong> · Tìm tên rồi bấm Mở hoặc Xuất (3). Quay lại/Esc (1).</li>
+<li><strong>Bố cục</strong> · Phạm vi, bộ lọc và bảng ba cột. Hộp xuất nêu dữ liệu, đích và trạng thái.</li>
+<li><strong>Tái dùng</strong> · SelectableList, TextField, hộp A11 và câu lỗi B4.</li>
+<li><strong>Bảng tương tác</strong> · Xem mục 8, hàng «Lọc lịch sử» và «Xuất, chọn nơi lưu».</li>
+<li><strong>Phím mới</strong> · Không thêm, §A6.</li>
+<li><strong>Trạng thái</strong> · «Chưa có hoạt động được ghi», đang xuất, lỗi quyền, kho khóa và nhiều mục.</li>
+<li><strong>Chỉ số</strong> · Tìm trong 3 thao tác, số đo ở mục 7.</li>
+<li><strong>Bảng đối chiếu dữ liệu</strong> · Theo danh mục nhật ký và F9 §§3–4. Cần chốt lệnh, định dạng và quyền xuất ở kho chỉ đọc.</li>
+</ol>
+<p><a href="../../dac-ta/P-T12-cai-dat-con-lai.md#5-lịch-sử-hoạt-động-chỉ-đọc-và-xuất-nhật-ký">Chi tiết và quy tắc biên</a>.</p>
+</details>
+</section>
+<section id="tro-giup">
+  <h2>4 · Trợ giúp, giấy phép</h2>
+  <p class="tk-sub">Theo P10b §§2, 4 và 16 P10, Trợ giúp dẫn đến hướng dẫn ngoại tuyến và điều khoản đi kèm ứng dụng.</p>
+<div class="tk-box tk-app"><header class="view-head"><p class="sub">Cài đặt</p><h3>Trợ giúp</h3></header><div class="view-body"><div class="rows"><div class="row"><div><strong>Trợ giúp ngoại tuyến</strong><small>Đọc hướng dẫn có sẵn trên máy.</small></div><a class="btn" href="?man=offline#ban-thu-cai-dat" aria-label="Mở trợ giúp ngoại tuyến">Mở</a></div><div class="row"><div><strong>Danh sách giấy phép</strong><small>Xem điều khoản đi kèm ứng dụng.</small></div><a class="btn" href="?man=license#ban-thu-cai-dat" aria-label="Mở danh sách giấy phép">Mở</a></div></div></div></div>
+  <p class="tk-note">Bấm «Mở» để thử bộ lọc, rồi chọn nội dung cần đọc ngay trong khung.</p>
+<details class="spec"><summary>Đặc tả màn · Trợ giúp, bài ngoại tuyến và danh sách giấy phép</summary><table class="spec-table">
+<thead>
+<tr class="header">
+<th>Phần đặc tả</th>
+<th>Trợ giúp và bài ngoại tuyến</th>
+<th>Danh sách giấy phép</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Màn</td>
+<td><a href="?man=help">Trợ giúp</a>, <a href="?man=offline">bài ngoại tuyến</a>, phạm vi ứng dụng</td>
+<td><a href="?man=license">Giấy phép</a>, phạm vi ứng dụng</td>
+</tr>
+<tr class="even">
+<td>2. Lối vào/ra</td>
+<td>Cài đặt › Trợ giúp (2), › Trợ giúp ngoại tuyến (3). Esc về mục gọi (1)</td>
+<td>Cài đặt › Trợ giúp › Danh sách giấy phép (3). Esc về hàng giấy phép và giữ focus (1)</td>
+</tr>
+<tr class="odd">
+<td>3. Bố cục</td>
+<td>Trang nhóm, rồi ô lọc, chủ đề và bài đọc</td>
+<td>Ô Lọc theo tên, chọn tên, điều khoản cùng khung. 1100 px tự xuống hàng</td>
+</tr>
+<tr class="even">
+<td>4. Tái dùng</td>
+<td>TextField, SelectableList, mẫu cửa sổ A11 nếu gọi từ lệnh</td>
+<td>TextField, SelectableList, mẫu đọc cùng khung</td>
+</tr>
+<tr class="odd">
+<td>5. Tương tác</td>
+<td>Quay lại, Nhóm, Lọc nội trang, Mục đọc</td>
+<td>Quay lại, Lọc nội trang, Mục đọc</td>
+</tr>
+<tr class="even">
+<td>6. Phím mới</td>
+<td>Không, §A6</td>
+<td>Không, §A6</td>
+</tr>
+<tr class="odd">
+<td>7. Trạng thái</td>
+<td>“Chưa có bài trợ giúp”, “Không có chủ đề khớp”, “Đang mở bài…”, lỗi đọc kèm Quay lại. Đọc độc lập khi kho khóa/mô-đun tắt; bài dài cuộn, năm chủ đề và màu tương phản hệ thống</td>
+<td>“Chưa có danh sách giấy phép”, “Không có tên nào khớp”, “Đang mở giấy phép…”, lỗi đọc kèm Quay lại. Kho khóa vẫn đọc từ gói. Tên dài xuống dòng, năm chủ đề và màu tương phản hệ thống</td>
+</tr>
+<tr class="even">
+<td>8. Chỉ số</td>
+<td>F4, tối đa 3 tới nội dung, 0 lối cụt</td>
+<td>F4, tối đa 3 tới danh sách, 0 lối cụt</td>
+</tr>
+<tr class="odd">
+<td>9. Dữ liệu</td>
+<td>Cần chốt nguồn bộ trợ giúp bản phát hành và điều khoản cập nhật</td>
+<td>Cần chốt nguồn tên, phiên bản và văn bản giấy phép đi kèm bản phát hành</td>
+</tr>
+</tbody>
+</table>
+</details>
+</section>
+<section id="phim-tat">
+  <h2>5 · Phím tắt</h2>
+  <p class="tk-sub">Theo P10b §3, L3 §10, 16 P10, 09 N6 và A1.2 #11, #17, #83. Có thể thử đổi phím và kiểm xung đột ngay trong hộp gán.</p>
+<div class="tk-box tk-app" data-demo data-start="keys">
+<div class="screen"><p class="sub demo-notice" data-notice="unavailable" hidden>Mô-đun đang tắt.</p><div class="content scroll" data-part="content"><div class="view" data-page="keys">
+<header class="view-head"><p class="sub">Cài đặt</p><h3 tabindex="-1">Phím tắt</h3></header>
+
+<div class="view-body stack">
+<label class="check"><input type="checkbox" data-part="keyAttention">Cần chú ý</label>
+<section class="panel stack" data-key-group="0">
+ <div class="bar between"><h4>Tab và khung</h4></div>
+ <table>
+<thead><tr><th>Lệnh</th><th>Phím</th><th>Kiểm với bộ gõ</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr class="krow" data-attention="false" data-command="Tab mới" data-default="Ctrl+T" data-search=""><td>Tab mới<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+T</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Đóng tab" data-default="Ctrl+W" data-search=""><td>Đóng tab<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+W</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+<tr class="krow" data-attention="false" data-command="Chuyển tab" data-default="Ctrl+Tab" data-search=""><td>Chuyển tab<small class="setting-path">Phím tắt › Tab và khung</small></td><td><kbd>Ctrl+Tab</kbd></td><td>Theo bản phát hành</td><td><button type="button" data-action="key-edit">Đổi…</button><button type="button" class="btn" data-action="key-default" hidden>Đặt lại</button></td></tr>
+</tbody>
+</table>
+ <p class="sub" hidden data-part="keyEmpty">Không có phím cần chú ý trong nhóm này.</p></section>
+<p class="sub"><a href="?man=keys#ban-thu-cai-dat">Mở danh mục phím tắt đầy đủ</a></p>
+</div></div></div></div><footer class="status" data-part="status" role="status">Đã lưu trên máy</footer>
+<div class="toast bar" data-part="toast" hidden><span role="status"></span><button type="button" class="btn" data-action="undo">Hoàn tác</button></div></div>
+  <p class="tk-note">Thử nhóm «Tab và khung» bên dưới. «Cần chú ý» lọc các phím chưa gán hoặc chưa kiểm.</p>
+<details class="spec"><summary>Đặc tả màn · Danh mục và hộp gán phím</summary><ol type="1">
+<li><strong>Màn</strong> · Phím tắt trên máy và hộp gán phím.</li>
+<li><strong>Lối vào và lối ra</strong> · Cài đặt › Phím tắt (2). Hộp gán đóng bằng Esc (1), trả focus về dòng gọi.</li>
+<li><strong>Bố cục</strong> · Bốn nhóm, lọc «Cần chú ý», bốn cột. Xung đột hiện trong hộp đang mở.</li>
+<li><strong>Tái dùng</strong> · Tabs, Checkbox, TextField, Dialog, EmptyState.</li>
+<li><strong>Bảng tương tác</strong> · Xem mục 8, hàng «Đổi/Gán» và «Dùng phím».</li>
+<li><strong>Phím mới</strong> · Không thêm, theo §A6. Giữ quyền xử lý của Telex/VNI khi ghép chữ.</li>
+<li><strong>Trạng thái</strong> · Lọc trống, đang tải, lỗi lưu, chỉ đọc hoặc nhóm nhiều lệnh.</li>
+<li><strong>Chỉ số</strong> · Mở trong 2 thao tác, số đo ở mục 7.</li>
+<li><strong>Bảng đối chiếu dữ liệu</strong> · L3 §10 và A1.2. Cần chốt nơi lưu gán riêng, kết quả kiểm với bộ gõ và cách thay phím đã dùng.</li>
+</ol>
+<p><a href="../../dac-ta/P-T12-cai-dat-con-lai.md#8-phím-tắt">Chi tiết và quy tắc biên</a>.</p>
+</details>
+</section>
+<section id="nguyen-tac">
+  <h2>6 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo P10b §1, 09 N6 và 17 §4.1, các dòng cùng dùng một quy tắc về phạm vi, phản hồi và quay lại.</p>
+
+<div class="principles">
+  <div class="tk-box"><strong>Đổi ngay trên hàng</strong><p>Hàng có giá trị hiện tại và mô tả một câu. Sau khi lưu, tác giả có thể đặt lại ở hàng hoặc hoàn tác từ thông báo.</p></div>
+  <div class="tk-box"><strong>Giữ nơi gọi</strong><p>Ctrl+, đặt focus ở ô tìm. Khi đóng màn con, quay lại hàng đã mở màn và giữ từ tìm nếu có.</p></div>
+  <div class="tk-box"><strong>Phạm vi theo nơi dùng</strong><p>Thiết lập trên máy vẫn đổi được khi kho chỉ đọc. Mặc định danh mục áp khi tạo Truyện mới.</p></div>
+  <div class="tk-box"><strong>Xem dữ liệu trước khi xuất</strong><p>Hộp xuất ghi phạm vi và nội dung nhật ký. Xác nhận ghi đè do hộp tệp của Windows đảm nhiệm.</p></div>
+</div>
+  <p class="tk-note">Các giá trị ví dụ dùng để thử trình bày và tương tác.</p>
+
+</section>
+<section id="loi-vao">
+  <h2>7 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo 16 P10, P10b §1 và A1.2 #11, đếm tới khi thấy hàng hoặc nội dung đích.</p>
+<div class="table-wrap"><table class="spec-table">
+<thead>
+<tr class="header">
+<th>Lối vào</th>
+<th>Đường đi, cách hiện</th>
+<th>Thao tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Thanh điều hướng hoặc Ctrl+,</td>
+<td>Mở Chung và đặt focus vào ô tìm. Esc khi ô trống về nơi gọi.</td>
+<td>1 vào, 1 ra</td>
+</tr>
+<tr class="even">
+<td>Ô tìm Cài đặt</td>
+<td>Mở Cài đặt rồi gõ tên, mô tả, giá trị hoặc phím. Hàng hiện ngay và đổi được tại chỗ.</td>
+<td>2 tới hàng</td>
+</tr>
+<tr class="odd">
+<td>Nhóm Thanh, Thư viện, Giao diện › Soạn thảo</td>
+<td>Chọn hàng ở cột nhóm. Esc quay lại nơi gọi Cài đặt.</td>
+<td>2–3 vào, 1 ra</td>
+</tr>
+<tr class="even">
+<td>Bộ định dạng vai trò</td>
+<td>Cài đặt › Soạn thảo › Bộ định dạng vai trò hoặc gõ tìm rồi Mở. Quay lại giữ hàng hoặc từ tìm.</td>
+<td>3 vào, 1 ra</td>
+</tr>
+<tr class="odd">
+<td>Thành phần văn bản</td>
+<td>Cột công cụ › Kiểm tra › Thành phần văn bản. Quay lại Kiểm tra.</td>
+<td>3 vào, 1 ra</td>
+</tr>
+<tr class="even">
+<td>Thẻ Wiki, loại cảnh, lịch sử và xuất</td>
+<td>Cài đặt › gõ tìm › Mở hoặc Xuất. Menu Dữ liệu › mục tương ứng là lối phụ qua B4.</td>
+<td>3 qua tìm; 4 qua B4; 1 ra</td>
+</tr>
+<tr class="odd">
+<td>Trợ giúp, giấy phép</td>
+<td>Cài đặt › Trợ giúp › Mở mục tương ứng. Quay lại về đúng hàng.</td>
+<td>3 vào, 1 ra</td>
+</tr>
+<tr class="even">
+<td>Phím tắt</td>
+<td>Cài đặt › Phím tắt. Từ hộp gán, Esc về dòng vừa gọi.</td>
+<td>2 vào danh mục, 1 ra</td>
+</tr>
+</tbody>
+</table>
+</div>
+  <p class="tk-note">Thao tác đổi giá trị và thao tác trong hộp chọn tệp được tính sau khi đã tới màn.</p>
+<details class="spec"><summary>Số đo ở 1440 × 900</summary><table class="spec-table">
+<thead>
+<tr class="header">
+<th>Màn</th>
+<th>Điều khiển/ký tự trước → sau</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chung</td>
+<td>35/1.020 → 22/653</td>
+</tr>
+<tr class="even">
+<td>Kết quả cho “thanh cuon”</td>
+<td>— → 14/315</td>
+</tr>
+<tr class="odd">
+<td>Thư viện</td>
+<td>36/1.683 → 18/422</td>
+</tr>
+<tr class="even">
+<td>Giao diện › Soạn thảo</td>
+<td>37/1.510 → 20/645</td>
+</tr>
+<tr class="odd">
+<td>Thanh</td>
+<td>41/1.255 → 19/547</td>
+</tr>
+<tr class="even">
+<td>Vùng viết</td>
+<td>34/1.053 → 30/826</td>
+</tr>
+<tr class="odd">
+<td>Bộ định dạng vai trò</td>
+<td>A14 ký hiệu 35/1.988, xem trước 51/1.540 → 26/872</td>
+</tr>
+<tr class="even">
+<td>Chi tiết Ngoặc kép</td>
+<td>— → 25/820</td>
+</tr>
+<tr class="odd">
+<td>Thành phần văn bản</td>
+<td>— → 16/533</td>
+</tr>
+<tr class="even">
+<td>Thẻ Wiki</td>
+<td>— → 27/515</td>
+</tr>
+<tr class="odd">
+<td>Loại cảnh</td>
+<td>— → 27/525</td>
+</tr>
+<tr class="even">
+<td>Lịch sử</td>
+<td>Màn gọi Hoạt động 25/709, màn đọc chưa đo → 14/463</td>
+</tr>
+<tr class="odd">
+<td>Xuất nhật ký</td>
+<td>— → 4/189</td>
+</tr>
+<tr class="even">
+<td>Trợ giúp</td>
+<td>21/972 → 13/451</td>
+</tr>
+<tr class="odd">
+<td>Trợ giúp ngoại tuyến</td>
+<td>— → 16/400</td>
+</tr>
+<tr class="even">
+<td>Giấy phép</td>
+<td>— → 15/417</td>
+</tr>
+<tr class="odd">
+<td>Phím tắt</td>
+<td>34/1.040 → 24/727 (Tab và khung)</td>
+</tr>
+<tr class="even">
+<td>Hộp gán phím</td>
+<td>— → 4/65</td>
+</tr>
+</tbody>
+</table>
+</details>
+</section>
+<section id="tuong-tac">
+  <h2>8 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo P10b §§1, 3, A14 §§3–5, 16 P10 và quy tắc bộ gõ. Các tương tác áp theo từng màn nêu bên trên.</p>
+<div class="table-wrap"><table class="spec-table">
+<thead>
+<tr class="header">
+<th>Phần tử</th>
+<th>Chuột bấm · đôi · phải · kéo</th>
+<th>Rê và focus</th>
+<th>Phím</th>
+<th>Phản hồi</th>
+<th>Hoàn tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quay lại</td>
+<td>Về nơi gọi · — · — · —</td>
+<td>Chú thích nơi sẽ về, focus về đích</td>
+<td>Enter/Space, Esc</td>
+<td>Giữ lựa chọn và vị trí cuộn</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Nhóm</td>
+<td>Mở nhóm · — · — · —</td>
+<td>Nhóm đang mở có dấu chọn và chữ</td>
+<td>Tab và Enter/Space</td>
+<td>Tiêu đề/nhóm đổi, giữ focus ổn định</td>
+<td>Chọn nhóm trước</td>
+</tr>
+<tr class="odd">
+<td>Tìm</td>
+<td>Focus và nhập · — · — · —</td>
+<td>Vòng focus, placeholder khi trống</td>
+<td>Gõ; Tab qua kết quả; Esc xóa tìm</td>
+<td>Kết quả hiện ngay, báo rỗng tại chỗ</td>
+<td>Xóa truy vấn</td>
+</tr>
+<tr class="even">
+<td>Thiết lập</td>
+<td>Chọn/gạt/tăng giảm/mở · — · — · —</td>
+<td>Giá trị luôn thấy, vòng focus, chú thích ngắn</td>
+<td>Tab, Space/Enter, ↑↓ tại dropdown</td>
+<td>Áp ngay, đang ghi tại hàng; giá trị cũ nếu ghi lỗi</td>
+<td>Hoàn tác nếu ghi xong, hoặc đổi lại</td>
+</tr>
+<tr class="odd">
+<td>Đặt lại hàng/nhóm</td>
+<td>Bấm ↺ hoặc Đặt lại N mục · — · — · —</td>
+<td>Chú thích mặc định ở rê/focus</td>
+<td>Enter/Space</td>
+<td>Đổi về mặc định; đặt lại nhiều hiện danh sách và số sẽ đổi trước khi áp</td>
+<td>Hoàn tác một lần cho cả nhóm</td>
+</tr>
+<tr class="even">
+<td>Thu gọn</td>
+<td>Mở/đóng chi tiết · — · — · —</td>
+<td>Vòng focus và dấu mở</td>
+<td>Enter/Space</td>
+<td>Nội dung hiện tại chỗ</td>
+<td>Đóng lại</td>
+</tr>
+<tr class="odd">
+<td>Lọc nội trang</td>
+<td>Nhập lọc · — · — · —</td>
+<td>Focus ô lọc</td>
+<td>Tab, nhập, Esc xóa lọc</td>
+<td>Báo số hoặc thông báo không khớp</td>
+<td>Xóa lọc</td>
+</tr>
+<tr class="even">
+<td>Mục đọc</td>
+<td>Mở bài/điều khoản cùng khung · — · — · —</td>
+<td>Focus tiêu đề nội dung; mục chọn có dấu</td>
+<td>Enter/Space mở, Tab đọc liên kết hợp lệ</td>
+<td>Hiện nội dung cục bộ; lỗi có Quay lại</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Hoàn tác, Thử lại</td>
+<td>Bấm nút tương ứng · — · — · —</td>
+<td>Cùng nút khi rê/focus</td>
+<td>Enter/Space</td>
+<td>Khôi phục giá trị hoặc đọc/ghi lại; toast chỉ cho việc đã xong và có thể đảo</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<table class="spec-table">
+<thead>
+<tr class="header">
+<th>Phần tử</th>
+<th>Chuột bấm · đôi · phải · kéo</th>
+<th>Rê và focus</th>
+<th>Phím</th>
+<th>Phản hồi</th>
+<th>Hoàn tác</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Đoạn thử và Vì sao?</td>
+<td>Đọc luật tại đoạn hoặc chọn Câu thoại/Trong câu · — · — · —</td>
+<td>Luật đặt cạnh đoạn, focus ở nút</td>
+<td>Tab, Enter</td>
+<td>Giải thích hoặc nhãn mới tại chỗ</td>
+<td>Khôi phục nhãn trước</td>
+</tr>
+<tr class="even">
+<td>Vai trò và danh mục</td>
+<td>Chọn bộ/giá trị hoặc thêm, đổi tên, bỏ mục tự đặt · — · — · —</td>
+<td>Focus ô tên, rồi về hàng hoặc nút gọi</td>
+<td>Space, ↑↓, Enter, Esc</td>
+<td>Hộp báo tên trùng; áp tại chỗ và có toast khi thành công</td>
+<td>Khôi phục giá trị hoặc mục cũ</td>
+</tr>
+<tr class="odd">
+<td>Vì sao? / Đến đoạn</td>
+<td>Đọc lý do hoặc đến neo của bản đang mở · — · — · —</td>
+<td>Focus ở đoạn khi nhảy</td>
+<td>Enter, Esc, F6 theo khung</td>
+<td>Hiện lý do hoặc yêu cầu gắn lại neo</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Gán vai trò / Tô vai trò</td>
+<td>Chọn vai trò hoặc bật tô khi rà · — · — · —</td>
+<td>Focus ở bộ chọn; vùng tô có chữ chú giải</td>
+<td>Space, Enter, Esc</td>
+<td>Cập nhật tại đoạn; lỗi giữ giá trị trước</td>
+<td>Hoàn tác lượt gán hoặc bấm lại nút tô</td>
+</tr>
+<tr class="odd">
+<td>Lọc lịch sử</td>
+<td>Nhập tên tài liệu/trạng thái · — · — · —</td>
+<td>Focus ô lọc</td>
+<td>Tab, nhập, Esc xóa</td>
+<td>Hiện hàng khớp hoặc thông báo trống</td>
+<td>Xóa bộ lọc</td>
+</tr>
+<tr class="even">
+<td>Xuất, chọn nơi lưu</td>
+<td>Xem phạm vi, chọn nơi lưu, Xuất/Hủy · — · — · —</td>
+<td>Focus nơi lưu và về đúng nút gọi</td>
+<td>Tab, Enter, Esc</td>
+<td>Xem trước dữ liệu; lỗi ở hộp; hộp Windows xác nhận ghi đè</td>
+<td>Hủy trước khi xuất</td>
+</tr>
+<tr class="odd">
+<td>Đổi/Gán và Dùng phím</td>
+<td>Mở hộp, thử tổ hợp, dùng/bỏ hoặc đặt lại · — · — · —</td>
+<td>Focus ô ghi phím rồi về dòng lệnh</td>
+<td>Gõ tổ hợp, Tab, Enter, Esc; nhường Telex/VNI khi ghép</td>
+<td>Cảnh báo trùng tại hộp, áp xong hiện Chưa kiểm</td>
+<td>Khôi phục tổ hợp trước</td>
+</tr>
+</tbody>
+</table>
+</div>
+  <p class="tk-note">Dấu «—» nghĩa là thao tác không áp dụng cho phần tử đó.</p>
+
+</section>
+</main>
+</div>
+<dialog id="ten-muc" aria-labelledby="ten-muc-title">
+  <form method="dialog" class="stack">
+    <h2 id="ten-muc-title">Thêm mục</h2>
+    <label>Tên<input name="name" required autofocus></label>
+    <p class="error" role="status" data-part="field-error" hidden>Nhập tên khác với các tên đã có.</p>
+    <div class="bar"><button class="btn primary" type="submit">Áp dụng</button><button class="btn" type="button" data-action="close">Hủy</button></div>
+  </form>
+</dialog>
+<dialog id="gan-vai-tro" aria-labelledby="gan-vai-tro-title">
+  <form method="dialog">
+    <h2 id="gan-vai-tro-title">Gán vai trò</h2>
+    <p>Đoạn đang chọn trong Cầu Bến Gió</p>
+    <select class="dd" aria-label="Vai trò" autofocus><option>Hội thoại</option><option>Suy nghĩ</option><option>Thông tin</option><option>Khác</option></select>
+    <div class="bar"><button class="btn primary" type="submit">Áp dụng</button><button class="btn" type="button" data-action="close">Hủy</button></div>
+  </form>
+</dialog>
+<dialog id="xuat-nhat-ky" aria-labelledby="xuat-nhat-ky-title">
+  <form method="dialog">
+    <h2 id="xuat-nhat-ky-title">Xuất nhật ký cá nhân</h2>
+    <p>Phạm vi: Nhật ký trên máy. Gồm phiên viết, quãng viết, số đếm, mục tiêu, cột mốc và ghi chú phiên.</p>
+    <label>Nơi lưu<input name="destination" readonly value="Chưa chọn" autofocus></label>
+    <p class="sub" role="status" data-export-state="initial">Chọn nơi lưu trước khi xuất.</p>
+    <p class="sub" role="status" data-export-state="chosen" hidden>Đã chọn nơi lưu.</p>
+    <p class="sub" role="status" data-export-state="busy" hidden>Đang xuất nhật ký…</p>
+    <p class="error" role="status" data-export-state="error" hidden>Máy không cho phép đọc hoặc ghi tệp này. Chọn thư mục khác.</p>
+    <div class="bar">
+      <button class="btn" type="button" data-action="choose-destination">Chọn nơi lưu…</button>
+      <button class="btn primary" type="submit" disabled>Xuất</button><button class="btn" type="button" data-action="close">Hủy</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="gan-phim" aria-labelledby="gan-phim-title">
+  <form method="dialog">
+    <h2 id="gan-phim-title">Gán phím tắt</h2>
+    <p data-part="command"></p>
+    <label>Nhấn tổ hợp phím… <input name="shortcut" readonly autofocus></label>
+    <p class="error" data-part="conflict" role="status"></p>
+    <div class="bar">
+      <button class="btn primary" type="submit" disabled>Dùng phím này</button>
+      <button class="btn" type="button" data-action="key-delete">Bỏ phím</button><button class="btn" type="button" data-action="close">Hủy</button>
+    </div>
+  </form>
+</dialog>
+<template id="muc-tu-dat">
+  <tr data-custom>
+    <td data-part="tag-name"></td>
+    <td><select class="dd" data-setting=""><option>Lá</option><option>Lam</option><option>Nâu</option><option>Tím</option></select></td>
+    <td><label class="check"><input type="checkbox" data-setting="" checked><span data-visibility>Hiện</span></label></td>
+    <td><button type="button" class="btn" data-action="tag-rename" data-write>Đổi tên</button> <button type="button" class="btn" data-action="tag-remove" data-write>Bỏ</button></td>
+  </tr>
+</template>
+
+<template id="lich-su-nhieu">
+  <tr data-filter-row data-history="large"><td>Chiều</td><td>Cầu Bến Gió · Đoạn viết có tên dài</td><td>Đã ghi</td></tr>
+</template>
+<script>
+const root = document.documentElement;
+const byId = id => document.getElementById(id);
+const all = (node, selector) => [...node.querySelectorAll(selector)];
+const part = (node, name) => node.querySelector('[data-part="' + name + '"]');
+const byData = (node, key, value) => all(node, '[data-' + key + ']').filter(el => el.getAttribute('data-' + key) === value);
+const demos = all(document, '[data-demo]');
+const main = byId('ban-thu-cai-dat');
+const normal = text => text.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
+const composing = event => event.isComposing || event.keyCode === 229;
+const state = new Map(demos.map(demo => [demo, {page: demo.dataset.start, trail: [], undo: null}]));
+const values = new Map();
+const edits = new Map();
+const themes = new Map([['Sáng','sang'], ['Giấy ấm','giay'], ['Ngà','nga'], ['Đồng cỏ','dong'], ['Tối','toi']]);
+const backPages = new Set(['roles', 'tags', 'history', 'text', 'offline', 'license']);
+const capture = byId('gan-phim');
+const exportBox = byId('xuat-nhat-ky');
+const nameBox = byId('ten-muc');
+const roleBox = byId('gan-vai-tro');
+let caller;
+let modalDemo;
+let modalAction;
+let modalRow;
+let command;
+
+function choose(elements, value, attribute) {
+  for (const el of elements) el.setAttribute(attribute, String(el.dataset.value === value));
 }
-function textPage(){
- return `<div class="stack"><p class="sub">Cầu Bến Gió · bản đang mở</p><div class="panel stack"><h2>Tỉ lệ và độ phủ</h2><div class="values" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p>Hội thoại 40% · Suy nghĩ 25% · Thông tin 15% · Khác 20%</p><p class="sub">Độ phủ 80% · Tính trên phạm vi phân tích, bỏ ghi chú tác giả.</p></div><div class="panel stack"><h2>Cần xem</h2><p class="sample-text">Hạnh nói: “Con về rồi.”</p><div class="bar">${itemButton('Vì sao?','text-reason')}${itemButton('Đến đoạn','text-jump')}${itemButton('Gán vai trò…','text-label')}${itemButton('Tô vai trò khi rà','paint')}</div><p id="textNote" class="sub" role="status">Ngoặc kép · Chưa chắc</p></div></div>`;
+function showOnly(node, key, value) {
+  for (const el of all(node, '[data-' + key + ']')) el.hidden = el.getAttribute('data-' + key) !== value;
 }
-function tagPage(){
- const base=section==='wiki'?wiki:scenes, more=custom[section], keys=[...base,...more];
- return `<p class="sub">Mặc định cho Truyện mới.</p><div class="bar">${itemButton('Thẻ Wiki','tag-section','wiki')}${itemButton('Loại cảnh','tag-section','scene')}</div>
- <section class="panel stack"><div class="bar between"><h2>${section==='wiki'?'Thẻ Wiki':'Loại cảnh'}</h2>${itemButton('Thêm…','tag-add',section,'primary')}</div>
- <table><thead><tr><th>Tên</th><th>Màu</th><th>Hiển thị</th><th>Thao tác</th></tr></thead><tbody>${keys.map((name,i)=>`<tr><td>${esc(name)}</td><td>${choice('Màu '+name,['Lá','Lam','Nâu','Tím'],current('Màu '+name,['Lá','Lam','Nâu'][i%3]))}</td><td><label class="check"><input type="checkbox" aria-label="Hiện ${esc(name)}" data-setting="Hiện ${esc(name)}" ${current('Hiện '+name,true)?'checked':''}>${current('Hiện '+name,true)?'Hiện':'Ẩn'}</label></td><td>${i>=base.length?itemButton('Đổi tên','tag-rename',name)+' '+itemButton('Bỏ','tag-remove',name):'<small>Có sẵn</small>'}</td></tr>`).join('')}</tbody></table></section>`;
+function notify(demo, text, undo) {
+  const toast = part(demo, 'toast');
+  part(demo, 'status').textContent = text;
+  state.get(demo).undo = undo;
+  if (undo) toast.firstElementChild.textContent = text;
+  toast.hidden = !undo;
 }
-function historyPage(){
- const recorded=$('state').value!=='off';
- let entries=$('state').value==='large'?Array.from({length:10},(_,i)=>['Chiều '+(i+1),'Cầu Bến Gió · Đoạn viết có tên dài','Đã ghi']):[['Hôm nay','Cầu Bến Gió · Viết','Đã ghi'],['Hôm qua','Khoảng chưa đo','Đã tạm dừng']];
- if($('state').value==='empty')entries=[];
- return `<div class="bar between"><p class="sub">Chỉ đọc · ${recorded?'Dữ liệu hoạt động trên máy':'Đang tắt ghi hoạt động'}</p>${entries.length?itemButton('Xuất nhật ký…','export','','primary'):''}</div>
- <section class="panel stack"><label>Lọc lịch sử<input type="search" id="localFilter" placeholder="Tên tài liệu hoặc trạng thái"></label>
- <table><thead><tr><th>Thời gian</th><th>Hoạt động</th><th>Trạng thái</th></tr></thead><tbody>${entries.map(e=>`<tr data-filter-row>${e.map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p class="sub" id="localEmpty" ${entries.length?'hidden':''}>Chưa có hoạt động được ghi.</p></section>`;
+function setTheme(value) {
+  root.dataset.chuDe = value;
+  byId('chu-de').value = value;
 }
-function help(){
- if(view==='help')return `<div class="rows">${htmlRow(['Trợ giúp ngoại tuyến','Đọc hướng dẫn có sẵn trên máy.','offline','open'])}${htmlRow(['Danh sách giấy phép','Xem điều khoản đi kèm ứng dụng.','license','open'])}${htmlRow(['Cập nhật','Báo khi có bản mới.','Báo khi có bản mới','info'])}${htmlRow(['Gửi số liệu sử dụng ẩn danh','Chỉ gửi khi bạn đồng ý và có nơi nhận.','Tắt','info'])}</div>`;
- const offline=view==='offline';
- return `<section class="panel stack guide"><label>${offline?'Lọc chủ đề':'Lọc theo tên'}<input id="localFilter" type="search"></label>
- <nav>${(offline?Object.keys(helpTopics):['Tên giấy phép mẫu','Thành phần mẫu khác']).map(label=>`<span data-filter-row>${itemButton(label,offline?'help-topic':'licence',label)}</span>`).join('')}</nav>
- <p class="sub" id="localEmpty" hidden>Không có tên nào khớp.</p>
- <article class="stack" id="reading"><h2>${esc(offline?helpPage:licence)}</h2><p>${offline?helpTopics[helpPage]:'Điều khoản đi cùng thành phần đã chọn. Trong bản phát hành, nội dung hiển thị từ tệp giấy phép đi kèm.'}</p></article></section>`;
+
+function syncMode(demo) {
+  const page = state.get(demo).page;
+  const mode = root.dataset.mode;
+  const locked = mode === 'read' || mode === 'locked';
+  const unavailable = mode === 'off' && ['text', 'tags'].includes(page);
+  const textEmpty = mode === 'empty' && page === 'text';
+  const current = byData(demo, 'page', page)[0];
+  const readPage = ['offline', 'license'].includes(page);
+  const message = unavailable ? 'unavailable' : textEmpty ? 'text-empty' : mode === 'empty' && (readPage || page === 'history') ? '' : mode;
+  showOnly(demo, 'notice', message);
+  current.querySelector('.view-body').hidden = unavailable || textEmpty || mode === 'filtered';
+  for (const el of all(demo, '[data-state]')) {
+    el.hidden = el.dataset.state === 'normal-history' ? mode === 'off' : el.dataset.state !== mode;
+  }
+  for (const el of all(demo, '[data-write], [data-page="tags"] [data-setting], [data-page="roles"] [data-setting], [data-action="role-confirm"], [data-action="text-label"]')) {
+    el.disabled = locked;
+  }
+  const history = byData(demo, 'page', 'history')[0];
+  if (history) {
+    part(history, 'export-button').hidden = mode === 'empty';
+    filterLocal(part(history, 'localFilter'));
+  }
+  for (const guide of all(demo, '.guide')) filterLocal(part(guide, 'localFilter'));
 }
-function keysPage(){
- const [label,list]=keyGroups[keyPage];
- return `<div class="bar">${keyGroups.map(([k],i)=>itemButton(k,'key-group',i)).join('')}</div><section class="panel stack">
- <div class="bar between"><h2>${label}</h2><label class="check"><input type="checkbox" id="keyAttention">Cần chú ý</label></div>
- <table><thead><tr><th>Lệnh</th><th>Phím</th><th>Kiểm với bộ gõ</th><th>Thao tác</th></tr></thead><tbody>${list.map(([name,shortcut])=>keyRow(name,shortcut)).join('')}</tbody></table>
- <p class="sub" id="keyEmpty" hidden>Không có phím cần chú ý trong nhóm này.</p></section>`;
+function setMode(value) {
+  root.dataset.mode = value;
+  byId('state').value = value;
+  for (const demo of demos) {
+    part(demo, 'toast').hidden = true;
+    syncMode(demo);
+  }
+  filterSearch();
 }
-function keyRow(name,shortcut){
- const assigned=edits.has(name), value=assigned?edits.get(name):shortcut;
- return `<tr class="krow" data-attention="${assigned}"><td>${esc(name)}</td><td><kbd>${esc(value||'Chưa gán')}</kbd></td><td>${assigned?'Chưa kiểm':'Theo bản phát hành'}</td><td>${itemButton(value?'Đổi…':'Gán…','key-edit',name)} ${assigned?itemButton('Đặt lại','key-default',name):''}</td></tr>`;
+
+function showPage(demo, name, target) {
+  const page = byData(demo, 'page', name)[0];
+  if (!page) return;
+  state.get(demo).page = name;
+  demo.dataset.view = name;
+  showOnly(demo, 'page', name);
+  if (demo === main) filterSearch();
+  for (const button of all(demo, '.sections [data-action="view"]')) {
+    if (button.dataset.value === name) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  choose(all(demo, '.demo-tabs button'), name, 'aria-pressed');
+  if (demo === main) part(demo, 'window-title').textContent = name === 'outside' ? 'Vùng viết' : 'Cài đặt';
+  syncMode(demo);
+  if (target === 'find') part(demo, 'find').focus();
+  else if (target === 'heading') {
+    part(demo, 'content').scrollTop = 0;
+    page.querySelector('.view-head h3').focus({preventScroll: true});
+  }
 }
-const extra=[
- ['Bộ định dạng vai trò','Ký hiệu, vai trò, ngoặc kép, đoạn thử','roles'],
- ['Thành phần văn bản','Tỉ lệ, độ phủ và chưa phân loại','text'],
- ['Thẻ Wiki mặc định','Cho Truyện mới','tags'],['Loại cảnh mặc định','Cho Truyện mới','tags'],
- ['Xem lịch sử hoạt động','Đọc hoạt động đã ghi trên máy','history'],['Xuất nhật ký cá nhân','Xuất hoạt động cá nhân trên máy','history'],
- ['Ngôn ngữ tài liệu mặc định','Mặc định cho Truyện mới','B4'],['Bộ khởi đầu cho Truyện mới','Cấu hình trong B4','B4'],
- ['Mức công cụ cho Truyện mới','Cấu hình trong B4','B4'],['Quy tắc rà tùy chọn','Cấu hình trong B4','B4'],
- ['Thư mục kho và chuyển kho','Cấu hình trong B4','B4'],['Khi nào sao lưu, số thế hệ, nơi lưu gói','Cấu hình trong B4','B4'],
- ['Ghi hoạt động trên máy','Cấu hình trong B4','B4'],['Cập nhật chỉ mục khi rảnh','Cấu hình trong B4','B4'],
- ['Trợ giúp ngoại tuyến','Đọc hướng dẫn trên máy','offline'],['Danh sách giấy phép','Xem điều khoản','license'],
- ['Cập nhật','Trợ giúp','help'],['Gửi số liệu sử dụng ẩn danh','Trợ giúp','help']
-];
-function findMatches(q){
- const match=(...s)=>normal(s.join(' ')).includes(normal(q).trim());
- let out=[], off=$('state').value==='off';
- for(const [key,name,parent] of groups)for(const row of rows[key]||[]){
-  if(row[3]==='open'||!match(...row,parent,name))continue;
-  out.push(htmlRow(row,[parent,name].filter(Boolean).join(' › ')));
- }
- for(const [name,detail,target] of extra){
-  if((off&&['tags','text'].includes(target))||!match(name,detail))continue;
-  const c=target==='B4'?'<span class="sub">Cài đặt › Dữ liệu</span>':target==='history'&&name.startsWith('Xuất')?itemButton('Xuất…','export'):itemButton('Mở','view',target);
-  out.push(`<div class="row"><div><strong>${name}</strong><small>${detail}</small></div><div>${c}</div></div>`);
- }
- for(const [label,list] of keyGroups)for(const [name,shortcut] of list)if(match(name,shortcut,label)){
-  out.push(`<div class="row"><div><strong>${name}</strong><small>Phím tắt › ${label} · ${esc(edits.get(name)??shortcut)}</small></div><div>${itemButton('Đổi…','key-edit',name)}</div></div>`);
- }
- return out.length?`<p class="sub">${out.length} kết quả</p><div class="rows">${out.join('')}</div>`:'<p>Không tìm thấy cài đặt. Thử tên khác hoặc xóa từ tìm.</p>';
+function openPage(demo, name, button, focus = 'heading') {
+  const current = state.get(demo);
+  const find = part(demo, 'find');
+  if (backPages.has(name) && name !== current.page) {
+    current.trail.push({page: current.page, query: find?.value, button, scroll: part(demo, 'content').scrollTop});
+  }
+  if (name === 'outside' || focus === 'find') current.trail.length = 0;
+  if (find) find.value = '';
+  current.beforeSearch = name;
+  showPage(demo, name, focus);
 }
-function render(){
- const q=$('find').value.trim(), mode=$('state').value, chosen=groups.find(g=>g[0]===view);
- const [name,parent]=chosen?[chosen[1],chosen[2]]:({offline:['Trợ giúp ngoại tuyến','Trợ giúp'],license:['Danh sách giấy phép','Trợ giúp'],outside:['Chương 12 · Cầu Bến Gió','Vùng viết']}[view]||['Chung','Giao diện']);
- $('title').textContent=q?'Kết quả tìm':name;
- $('crumb').textContent=view==='outside'?'Soạn thảo':q?'Cài đặt':('Cài đặt'+(parent?' › '+parent:''));
- $('window-title').textContent=view==='outside'?'Vùng viết':'Cài đặt';
- nav();
- const body=q?findMatches(q):rows[view]?settings():view==='roles'?rolePage():view==='text'?textPage():view==='tags'?tagPage():view==='history'?historyPage():view==='keys'?keysPage():view==='outside'?'<p>Gió chướng về sớm hơn mọi năm.</p>'+itemButton('Cài đặt','view','general'):help();
- const notices={empty: view==='text'?'Chưa có kết quả. Gán vai trò cho một đoạn để bắt đầu.':'Bạn đang dùng các giá trị mặc định.',filtered:'Không có mục khớp bộ lọc.',busy:'Đang cập nhật kết quả…',error:'Chưa lưu được. Giá trị trước vẫn được giữ.',read:'Chỉ đọc · Các giá trị theo kho không thể đổi.',locked:'Kho đang bị một chương trình khác giữ. Có thể đổi thiết lập trên máy.',off: 'Mục cần mô-đun đang tắt được ẩn.',large:''};
- const hide=(mode==='off'&&['text','tags'].includes(view))||mode==='filtered'||(mode==='empty'&&view==='text');
- const action=mode==='error'||mode==='locked'?itemButton('Thử lại','normal'):mode==='filtered'?itemButton('Bỏ lọc','normal'):mode==='off'&&hide?itemButton('Về Cài đặt','view','general'):'';
- const secondary=['roles','license','offline','tags','history','text'].includes(view)&&!q;
- $('content').innerHTML=(secondary?'<div class="bar">'+itemButton('‹ Quay lại','back')+'</div>':'')+(notices[mode]?`<p class="panel${mode==='error'?' error':''}" role="status">${notices[mode]} ${action}</p>`:'')+(hide?'':body);
- if((mode==='read'||mode==='locked')&&(view==='roles'||view==='tags'||view==='text')&&!q){
-  $('content').querySelectorAll('[data-setting], [data-action="tag-add"], [data-action="tag-rename"], [data-action="tag-remove"], [data-action="role-add"], [data-action="role-confirm"], [data-action="text-label"]').forEach(el=>el.disabled=true);
- }
+function goBack(demo) {
+  const previous = state.get(demo).trail.pop();
+  const find = part(demo, 'find');
+  if (previous) {
+    if (find) find.value = previous.query || '';
+    showPage(demo, previous.page, 'heading');
+    part(demo, 'content').scrollTop = previous.scroll;
+    if (previous.button && !previous.button.closest('[hidden]')) {
+      previous.button.focus({preventScroll: demo.contains(previous.button)});
+    }
+    else if (find?.value) find.focus();
+  } else {
+    const home = {roles:'write', tags:'general', history:'general', text:'outside', offline:'help', license:'help'};
+    const fallback = demo === main ? (home[state.get(demo).page] || 'outside') : demo.dataset.start;
+    openPage(demo, fallback);
+  }
 }
-function setValue(key,value){
- if($('state').value==='error'){ $('status').textContent='Chưa lưu được. Giá trị trước vẫn được giữ.';render();return; }
- const had=values.has(key), previous=values.get(key);
- if(value===undefined)values.delete(key);else values.set(key,value);
- function applyAppearance(){
-  if(key==='Chủ đề')document.documentElement.dataset.theme=themeOptions.find(([label])=>label===values.get(key))?.[1]||'sang';
-  if(key==='Thanh cuộn')document.documentElement.dataset.scroll=values.get(key)||'Gọn';
- }
- applyAppearance(); render(); $('status').textContent='Đã lưu trên máy';
- showUndo('Đã lưu trên máy',()=>{if(had)values.set(key,previous);else values.delete(key);applyAppearance();render();$('status').textContent='Đã khôi phục giá trị trước.';});
+
+function filterSearch() {
+  const query = normal(part(main, 'find').value.trim());
+  const page = byData(main, 'page', 'search')[0];
+  const rows = all(main, '[data-search]');
+  const off = root.dataset.mode === 'off';
+  let count = 0;
+  for (const row of rows) {
+    const catalog = row.closest('[data-catalog]');
+    const searching = state.get(main).page === 'search';
+    if (catalog && !searching) {
+      row.hidden = false;
+      continue;
+    }
+    row.hidden = !query || (off && 'requiresModule' in row.dataset) ||
+      !normal(catalog ? row.textContent : row.firstElementChild.textContent).includes(query);
+    if (!row.hidden) count++;
+  }
+  if (state.get(main).page === 'search') {
+    for (const catalog of all(main, '[data-catalog]')) {
+      catalog.hidden = root.dataset.mode === 'filtered' || !catalog.querySelector('[data-search]:not([hidden])');
+      for (const row of all(catalog, '.row:not([data-search])')) row.hidden = true;
+      for (const group of all(catalog, '[data-key-group]')) group.hidden = !group.querySelector('[data-search]:not([hidden])');
+    }
+  } else {
+    for (const row of all(main, '[data-catalog] .row:not([data-search])')) row.hidden = false;
+    const keys = byData(main, 'page', 'keys')[0];
+    showOnly(keys, 'key-group', keys.querySelector('[aria-pressed="true"]').dataset.value);
+    filterKeys(keys);
+  }
+  part(page, 'result-count').textContent = count + ' kết quả';
+  part(page, 'result-count').hidden = !count;
+  part(page, 'search-empty').hidden = Boolean(count);
 }
-function showUndo(label,action){
- undoAction=action; $('toast').firstElementChild.textContent=label; $('toast').hidden=false;
+function search() {
+  const current = state.get(main);
+  const query = part(main, 'find').value.trim();
+  if (query && current.page !== 'search') current.beforeSearch = current.page;
+  showPage(main, query ? 'search' : (current.beforeSearch || 'general'));
 }
-function openView(next, focus='heading'){
- const q=$('find').value;
- if(['roles','license','offline','tags','history','text'].includes(next) && next!==view)trail.push({view,q});
- if(next==='outside'||focus==='find')trail=[];
- $('find').value=''; view=next; render();
- if(focus==='find')$('find').focus();else $('content').focus();
+function filterLocal(input) {
+  const group = input.closest('.guide, [data-page="history"]');
+  const query = normal(input.value.trim());
+  const mode = root.dataset.mode;
+  const history = group.dataset.page === 'history';
+  if (history && mode === 'large' && !group.querySelector('[data-history="large"]')) {
+    const table = group.querySelector('tbody');
+    for (let n = 1; n <= 10; n++) {
+      const row = byId('lich-su-nhieu').content.firstElementChild.cloneNode(true);
+      row.cells[0].textContent = 'Chiều ' + n;
+      table.append(row);
+    }
+  }
+  const empty = mode === 'empty';
+  const rows = all(group, '[data-filter-row]');
+  for (const row of rows) {
+    const wrongGroup = history && row.dataset.history !== (mode === 'large' ? 'large' : 'usual');
+    row.hidden = empty || wrongGroup || !normal(row.textContent).includes(query);
+  }
+  const hasResults = rows.some(row => !row.hidden);
+  part(group, 'localEmpty').hidden = empty || hasResults;
+  const selected = group.querySelector('nav [aria-pressed="true"]');
+  if (selected) showOnly(group, 'reading', hasResults ? selected.dataset.value : '');
 }
-function goBack(){
- const parent=trail.pop();
- if(parent){view=parent.view;$('find').value=parent.q;render();if(parent.q)$('find').focus();else $('content').focus();return;}
- const home={roles:'write',license:'help',offline:'help',tags:'general',history:'general',text:'outside'};
- openView(home[view]||'outside');
+
+function defaultControl(el) {
+  if (el.type === 'checkbox') return el.defaultChecked;
+  if (el.tagName === 'SELECT') return [...el.options].find(o => o.defaultSelected)?.value ?? el.options[0].value;
+  return el.defaultValue;
 }
-function openDialog(title,content,opener){
- caller=opener;const d=$('dialog');
- d.innerHTML=`<h2 id="dlgTitle">${title}</h2>${content}`;
- d.showModal();(d.querySelector('[autofocus]')||d.querySelector('input,select,button')||d).focus();
+function syncValue(key) {
+  for (const el of byData(document, 'setting', key)) {
+    const value = values.get(key) ?? defaultControl(el);
+    if (el.type === 'checkbox') {
+      el.checked = value;
+      const label = el.parentElement.querySelector('[data-visibility]');
+      if (label) label.textContent = value ? 'Hiện' : 'Ẩn';
+    } else {
+      el.value = value;
+    }
+  }
+  for (const row of byData(document, 'row-setting', key)) {
+    const value = values.get(key) ?? row.dataset.default;
+    row.dataset.changed = String(value !== row.dataset.default);
+    row.querySelector('[data-action=reset]').hidden = value === row.dataset.default;
+    const output = row.querySelector('output');
+    if (output) output.textContent = value;
+    for (const button of all(row, '[data-action=setting]')) {
+      button.setAttribute('aria-pressed', String(button.textContent === value));
+    }
+  }
+  if (key === 'Chủ đề') setTheme(themes.get(values.get(key)) || 'sang');
+  if (key === 'Thanh cuộn') root.dataset.scroll = values.get(key) || 'Gọn';
+  if (key === 'Vai trò tự đặt') {
+    const role = values.get(key);
+    for (const el of byData(document, 'part', 'custom-role-name')) el.textContent = role || 'Chưa có vai trò tự đặt.';
+    for (const el of byData(document, 'part', 'custom-role-group')) el.hidden = !role;
+    for (const el of all(document, '[data-custom-role]')) {
+      const select = el.parentElement;
+      el.textContent = role || 'Vai trò tự đặt';
+      el.hidden = !role;
+      if (!role || select.value === '') select.value = values.get(select.dataset.setting) || defaultControl(select);
+      if (!select.value) select.value = defaultControl(select);
+    }
+  }
 }
-$('dialog').addEventListener('close',()=>{if(caller?.isConnected)caller.focus();else $('content').focus()});
-function editKey(name,opener){
- openDialog('Gán phím tắt',`<p>${esc(name)}</p><label>Nhấn tổ hợp phím… <input id="capture" readonly autofocus></label><p id="conflict" role="status" class="error"></p><div class="bar">${itemButton('Dùng phím này','key-save',name,'primary')}${itemButton('Bỏ phím','key-delete',name)}${itemButton('Hủy','close')}</div>`,opener);
- const field=$('capture'); $('dialog').querySelector('[data-action=key-save]').disabled=true;
- field.onkeydown=e=>{
-  if(e.isComposing||e.keyCode===229||['Tab','Escape','Control','Alt','Shift','Meta'].includes(e.key))return;
-  e.preventDefault();
-  const code=[e.ctrlKey?'Ctrl':'',e.altKey?'Alt':'',e.shiftKey?'Shift':'',e.key===' '?'Space':e.key.length===1?e.key.toUpperCase():e.key].filter(Boolean).join('+');
-  field.value=code;
-  const conflict=keyGroups.flatMap(k=>k[1]).find(([n,k])=>n!==name&&(edits.get(n)??k)===code);
-  $('conflict').textContent=e.ctrlKey&&e.altKey?'Tổ hợp này có thể trùng AltGr.':(e.ctrlKey&&e.key===' ')||(e.altKey&&e.shiftKey)?'Tổ hợp này đổi bộ gõ.':e.altKey&&e.key.length===1?'Tổ hợp này có thể mở menu.':conflict?'Đang dùng cho '+conflict[0]+'. Chọn phím khác.':'';
-  $('dialog').querySelector('[data-action=key-save]').disabled=!!$('conflict').textContent;
- };
+function setValue(demo, key, value) {
+  if (root.dataset.mode === 'error') {
+    syncValue(key);
+    notify(demo, 'Chưa lưu được. Giá trị trước vẫn được giữ.');
+    return;
+  }
+  const previous = values.get(key);
+  if (value === undefined) values.delete(key);
+  else values.set(key, value);
+  syncValue(key);
+  notify(demo, 'Đã lưu trên máy', () => {
+    if (previous === undefined) values.delete(key);
+    else values.set(key, previous);
+    syncValue(key);
+  });
 }
-function modalInput(title,action,value,opener){
- openDialog(title,`<label>Tên<input id="newName" required autofocus value="${esc(action==='tag-save-name'?value:'')}"></label><p id="fieldError" class="error" role="status"></p><div class="bar">${itemButton('Áp dụng',action,value,'primary')}${itemButton('Hủy','close')}</div>`,opener);
+function changeRow(demo, button) {
+  const key = button.closest('[data-row-setting]').dataset.rowSetting;
+  const action = button.dataset.action;
+  let next = button.textContent;
+  if (action === 'step') {
+    const existing = button.parentElement.querySelector('output').textContent;
+    const [, digits, suffix] = existing.match(/^([\d.,]+)(.*)$/);
+    const current = Number(digits.replaceAll('.', '').replace(',', '.'));
+    const increment = (button.dataset.step === '+' ? 1 : -1) * (key === 'Giãn dòng' ? .05 : 1);
+    next = (Math.round((current + increment) * 100) / 100).toLocaleString('vi') + suffix;
+  }
+  setValue(demo, key, action === 'reset' ? undefined : next);
+  if (action === 'reset' && button.hidden) button.parentElement.querySelector('button:not([hidden]), select')?.focus();
 }
-document.addEventListener('click',e=>{
- const b=e.target.closest('button[data-action]'); if(!b)return;
- const {action,value}=b.dataset, [key,next]=value.split('|');
- if(action==='view'){openView(value);if($('state').value==='off'&&['tags','text'].includes(view))$('content').focus();}
- if(action==='return')openView('outside');
- if(action==='back'){goBack();}
- if(action==='normal'){ $('state').value='';render();$('content').focus();}
- if(action==='setting'||action==='reset'||action==='step'){
-  let newValue=next;
-  if(action==='step'){const base=rows.write.find(r=>r[0]===key)[2], parts=current(key,base).match(/^([\d.,]+)(.*)$/), number=Number(parts[1].replaceAll('.','').replace(',','.'));newValue=(Math.round((number+(next==='+'?1:-1)*(parts[1].includes(',')?.05:1))*100)/100).toLocaleString('vi')+parts[2];}
-  setValue(key,action==='reset'?undefined:newValue);
-  const buttons=[...$('content').querySelectorAll('button[data-action]')];
-  (buttons.find(el=>el.dataset.action===action&&el.dataset.value===value)||buttons.find(el=>el.dataset.value.split('|')[0]===key))?.focus();
- }
- if(action==='tag-section'){section=value;render();$('content').querySelector(`[data-value="${value}"]`)?.focus();}
- if(action==='tag-add'||action==='tag-rename'||action==='role-add')modalInput(action==='role-add'?'Thêm vai trò':action==='tag-rename'?'Đổi tên mục':'Thêm mục',action==='role-add'?'role-save':action==='tag-rename'?'tag-save-name':'tag-create',value,b);
- if(action==='tag-create'||action==='tag-save-name'||action==='role-save'){
-  const name=$('newName').value.trim();
-  if(!name||(action!=='role-save'&&[...(section==='wiki'?wiki:scenes),...custom[section].filter(n=>n!==value)].some(n=>normal(n)===normal(name)))){$('fieldError').textContent='Nhập tên khác với các tên đã có.';return;}
-  $('dialog').close();
-  if(action==='role-save')setValue('Vai trò tự đặt',name);
-  else {const old=[...custom[section]], k=section;custom[k]=action==='tag-create'?[...old,name]:old.map(n=>n===value?name:n);render();showUndo('Đã đổi danh mục mặc định',()=>{custom[k]=old;render();});}
- }
- if(action==='tag-remove'){const k=section,old=custom[k];custom[k]=old.filter(n=>n!==value);render();showUndo('Đã bỏ '+value,()=>{custom[k]=old;render();});}
- if(action==='role-reason')$('roleNote').textContent='Ngoặc kép · dấu hiệu chưa đủ để chọn vai trò.';
- if(action==='role-confirm'){$('roleNote').textContent='Trong đoạn thử: '+value;showUndo('Đã đổi trong đoạn thử',()=>{$('roleNote').textContent='“Hiên nhà yên quá.” · Chưa chắc';});}
- if(action==='text-reason')$('textNote').textContent='Ngoặc kép · Chưa đủ dấu hiệu để phân loại.';
- if(action==='text-jump'){$('textNote').textContent='Đã chọn đoạn có ngoặc kép trong bản đang mở.';$('content').querySelector('.sample-text').tabIndex=-1;$('content').querySelector('.sample-text').focus();}
- if(action==='paint'){$('textNote').textContent='Đang tô vùng phân loại trong bản đang mở.';$('content').querySelector('.sample-text').style.outline='2px solid var(--accent)';}
- if(action==='text-label')openDialog('Gán vai trò',`<p>Đoạn đang chọn trong Cầu Bến Gió</p>${choice('Vai trò',['Hội thoại','Suy nghĩ','Thông tin','Khác'],'Hội thoại','Đoạn đang chọn')}${itemButton('Áp dụng','text-save','','primary')}${itemButton('Hủy','close')}`,b);
- if(action==='text-save'){const v=$('dialog').querySelector('select').value;$('dialog').close();$('textNote').textContent='Đã gán '+v+'.';showUndo('Đã gán vai trò',()=>{$('textNote').textContent='Ngoặc kép · Chưa chắc';});}
- if(action==='export'){
-  openDialog('Xuất nhật ký cá nhân',`<p>Phạm vi: Nhật ký trên máy. Gồm phiên viết, quãng viết, số đếm, mục tiêu, cột mốc và ghi chú phiên.</p><label>Nơi lưu<input id="destination" readonly value="Chưa chọn"></label><p class="sub" id="exportState" role="status">Chọn nơi lưu trước khi xuất.</p><div class="bar">${itemButton('Chọn nơi lưu…','choose-destination')}${itemButton('Xuất','export-run','','primary')}${itemButton('Hủy','close')}</div>`,b);
-  $('dialog').querySelector('[data-action=export-run]').disabled=true;
- }
- if(action==='choose-destination'){$('destination').value='Tài liệu · Nhật ký Lilikan';$('exportState').textContent='Đã chọn nơi lưu.';$('dialog').querySelector('[data-action=export-run]').disabled=false;}
- if(action==='export-run'){
-  const state=$('state').value;
-  if(state==='error'){ $('exportState').textContent='Máy không cho phép đọc hoặc ghi tệp này. Chọn thư mục khác.'; }
-  else if(state==='busy'){ $('exportState').textContent='Đang xuất nhật ký…'; b.disabled=true; }
-  else {$('dialog').close();$('status').textContent='Đã xuất nhật ký cá nhân.';}
- }
- if(action==='help-topic'||action==='licence'){if(action==='help-topic')helpPage=value;else licence=value;const reading=$('reading');reading.hidden=false;reading.querySelector('h2').textContent=value;reading.querySelector('p').textContent=action==='help-topic'?helpTopics[value]:'Điều khoản đi cùng thành phần đã chọn. Nội dung chính thức lấy từ tệp đi kèm bản phát hành.';reading.querySelector('h2').tabIndex=-1;reading.querySelector('h2').focus();}
- if(action==='key-group'){keyPage=Number(value);render();$('content').querySelector(`[data-action="key-group"][data-value="${value}"]`)?.focus();}
- if(action==='key-edit')editKey(value,b);
- if(['key-save','key-delete','key-default'].includes(action)){
-  const had=edits.has(value), old=edits.get(value);
-  if(action==='key-default')edits.delete(value);else edits.set(value,action==='key-delete'?'':$('capture').value);
-  if($('dialog').open)$('dialog').close();
-  render();showUndo('Đã đổi phím tắt',()=>{if(had)edits.set(value,old);else edits.delete(value);render();});
- }
- if(action==='close')$('dialog').close();
+
+function selectTab(node, kind, value) {
+  showOnly(node, kind, value);
+  choose(all(node, '[data-action="' + (kind === 'tag-list' ? 'tag-section' : 'key-group') + '"]'), value, 'aria-pressed');
+}
+function filterKeys(page) {
+  const filter = part(page, 'keyAttention').checked;
+  for (const group of all(page, '[data-key-group]')) {
+    const rows = all(group, '[data-command]');
+    for (const row of rows) row.hidden = filter && !edits.has(row.dataset.command);
+    part(group, 'keyEmpty').hidden = rows.some(row => !row.hidden);
+  }
+}
+function updateKey(demo, name, next) {
+  const previous = edits.get(name);
+  function apply(value) {
+    if (value === undefined) edits.delete(name);
+    else edits.set(name, value);
+    for (const row of byData(document, 'command', name)) {
+      const shortcut = value ?? row.dataset.default;
+      row.querySelector('kbd').textContent = shortcut || 'Chưa gán';
+      row.cells[2].textContent = value === undefined ? 'Theo bản phát hành' : 'Chưa kiểm';
+      row.querySelector('[data-action="key-edit"]').textContent = shortcut ? 'Đổi…' : 'Gán…';
+      row.querySelector('[data-action="key-default"]').hidden = value === undefined;
+    }
+    for (const page of byData(document, 'page', 'keys')) filterKeys(page);
+    filterSearch();
+  }
+  if (root.dataset.mode === 'error') return notify(demo, 'Chưa lưu được. Giá trị trước vẫn được giữ.');
+  apply(next);
+  notify(demo, 'Đã đổi phím tắt', () => apply(previous));
+}
+function pickDialog(dialog, demo, button) {
+  caller = button;
+  modalDemo = demo;
+  dialog.showModal();
+}
+for (const dialog of all(document, 'dialog')) {
+  dialog.addEventListener('close', () => {
+    if (caller && !caller.closest('[hidden]')) caller.focus({preventScroll: true});
+  });
+}
+function editKey(demo, button) {
+  command = button.closest('[data-command]')?.dataset.command || button.dataset.value;
+  capture.querySelector('input').value = '';
+  part(capture, 'command').textContent = command;
+  part(capture, 'conflict').textContent = '';
+  capture.querySelector('[type=submit]').disabled = true;
+  pickDialog(capture, demo, button);
+}
+capture.querySelector('input').addEventListener('keydown', event => {
+  if (composing(event) || ['Tab','Escape','Control','Alt','Shift','Meta'].includes(event.key)) return;
+  event.preventDefault();
+  const key = event.key === ' ' ? 'Space' : event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  const code = [event.ctrlKey && 'Ctrl', event.altKey && 'Alt', event.shiftKey && 'Shift', key].filter(Boolean).join('+');
+  const conflict = all(main, '[data-command]').find(row => row.dataset.command !== command &&
+    (edits.get(row.dataset.command) ?? row.dataset.default) === code);
+  const warning = event.ctrlKey && event.altKey ? 'Tổ hợp này có thể trùng AltGr.' :
+    (event.ctrlKey && key === 'Space') || (event.altKey && event.shiftKey) ? 'Tổ hợp này đổi bộ gõ.' :
+    event.altKey && event.key.length === 1 ? 'Tổ hợp này có thể mở menu.' :
+    conflict ? 'Đang dùng cho ' + conflict.dataset.command + '. Chọn phím khác.' : '';
+  event.target.value = code;
+  part(capture, 'conflict').textContent = warning;
+  capture.querySelector('[type=submit]').disabled = Boolean(warning);
 });
-$('undo').onclick=()=>{if(undoAction){undoAction();undoAction=null;}$('toast').hidden=true;$('content').focus();};
-$('state').onchange=()=>{$('toast').hidden=true;render();};
-$('find').oninput=()=>render();
-document.addEventListener('input',e=>{
- if(e.target.id==='localFilter'){
-  const q=normal(e.target.value).trim(), list=[...$('content').querySelectorAll('[data-filter-row]')];
-  list.forEach(el=>el.hidden=!normal(el.textContent).includes(q));$('localEmpty').hidden=list.some(el=>!el.hidden);
-  if($('reading'))$('reading').hidden=!!q&&!list.some(el=>!el.hidden);
- }
+
+function showTag(row, hidden) {
+  row.hidden = hidden;
+  const table = row.closest('[data-tag-list]');
+  part(table, 'no-custom-tags').hidden = Boolean(table.querySelector('[data-custom]:not([hidden])'));
+}
+function nameDialog(demo, button) {
+  modalAction = button.dataset.action;
+  modalRow = button.closest('tr');
+  const title = { 'role-add':'Thêm vai trò', 'tag-rename':'Đổi tên mục', 'tag-add':'Thêm mục' };
+  nameBox.querySelector('h2').textContent = title[modalAction];
+  nameBox.querySelector('input').value = modalRow ? part(modalRow, 'tag-name').textContent : '';
+  part(nameBox, 'field-error').hidden = true;
+  pickDialog(nameBox, demo, button);
+}
+function tagName(row, name) {
+  part(row, 'tag-name').textContent = name;
+  for (const [el, prefix] of [[row.querySelector('select'), 'Màu '], [row.querySelector('input'), 'Hiện ']]) {
+    const value = prefix + name;
+    const previous = el.dataset.setting;
+    if (values.has(previous)) {
+      values.set(value, values.get(previous));
+      values.delete(previous);
+    }
+    el.dataset.setting = value;
+    el.setAttribute('aria-label', value);
+  }
+}
+nameBox.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = nameBox.querySelector('input').value.trim();
+  const table = caller.closest('[data-tag-list]');
+  const names = table ? all(table, 'tbody tr:not([hidden])').filter(row => row !== modalRow) : [];
+  if (!name || names.some(row => normal(row.cells[0].textContent) === normal(name))) {
+    part(nameBox, 'field-error').hidden = false;
+    return;
+  }
+  nameBox.close();
+  if (modalAction === 'role-add') {
+    setValue(modalDemo, 'Vai trò tự đặt', name);
+  } else if (root.dataset.mode === 'error') {
+    notify(modalDemo, 'Chưa lưu được. Giá trị trước vẫn được giữ.');
+  } else if (modalRow) {
+    const row = modalRow;
+    const previous = part(row, 'tag-name').textContent;
+    tagName(row, name);
+    notify(modalDemo, 'Đã đổi danh mục mặc định', () => tagName(row, previous));
+  } else {
+    const fragment = byId('muc-tu-dat').content.cloneNode(true);
+    const row = fragment.firstElementChild;
+    tagName(row, name);
+    table.querySelector('tbody').append(fragment);
+    showTag(row, false);
+    notify(modalDemo, 'Đã đổi danh mục mặc định', () => showTag(row, true));
+  }
 });
-document.addEventListener('change',e=>{
- if(e.target.id==='keyAttention'){
-  const list=[...$('content').querySelectorAll('.krow')];list.forEach(r=>r.hidden=e.target.checked&&r.dataset.attention==='false');$('keyEmpty').hidden=list.some(r=>!r.hidden);return;
- }
- if(e.target.dataset.setting&&!e.target.closest('dialog')){
-  const label=e.target.dataset.setting;
-  setValue(label,e.target.type==='checkbox'?e.target.checked:e.target.value);
-  [...$('content').querySelectorAll('[data-setting]')].find(el=>el.dataset.setting===label)?.focus();
- }
+
+function exportState(value) {
+  showOnly(exportBox, 'export-state', value);
+  exportBox.querySelector('[type=submit]').disabled = ['initial','busy'].includes(value);
+}
+exportBox.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const mode = root.dataset.mode;
+  if (mode === 'busy' || mode === 'error') exportState(mode);
+  else {
+    exportBox.close();
+    notify(modalDemo, 'Đã xuất nhật ký cá nhân.');
+  }
 });
-document.addEventListener('keydown',e=>{
- if(e.isComposing||e.keyCode===229)return;
- if(e.ctrlKey&&e.key===','){e.preventDefault();if($('dialog').open)$('dialog').close();openView('general','find');}
- if(e.key==='Escape'&&!$('dialog').open){
-  if($('find').value){e.preventDefault();$('find').value='';render();$('find').focus();}
-  else if(['offline','license','roles','tags','history','text'].includes(view)){e.preventDefault();goBack();}
-  else if(view!=='outside'){e.preventDefault();openView('outside');}
- }
+roleBox.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const note = part(byData(modalDemo, 'page', 'text')[0], 'textNote');
+  const previous = note.textContent;
+  roleBox.close();
+  if (root.dataset.mode === 'error') return notify(modalDemo, 'Chưa lưu được. Giá trị trước vẫn được giữ.');
+  note.textContent = 'Đã gán ' + roleBox.querySelector('select').value + '.';
+  notify(modalDemo, 'Đã gán vai trò', () => { note.textContent = previous; });
 });
-render();
+capture.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  capture.close();
+  updateKey(modalDemo, command, capture.querySelector('input').value);
+});
+
+const actions = {
+  view(demo, button) {
+    openPage(demo, button.dataset.value, button);
+    if (button.dataset.tab) selectTab(byData(demo, 'page', 'tags')[0], 'tag-list', button.dataset.tab);
+  },
+  return(demo) { openPage(demo, 'outside'); },
+  'open-find'(demo) { openPage(demo, 'general', null, 'find'); },
+  back: goBack,
+  normal() { setMode(''); },
+  setting: changeRow,
+  reset: changeRow,
+  step: changeRow,
+  undo(demo) {
+    const previous = state.get(demo).undo;
+    previous?.();
+    const page = byData(demo, 'page', state.get(demo).page)[0];
+    page.querySelector('.view-head h3').focus({preventScroll: true});
+    notify(demo, 'Đã khôi phục giá trị trước.');
+  },
+  'tag-section'(demo, button) { selectTab(button.closest('.view'), 'tag-list', button.dataset.value); },
+  'tag-add': nameDialog, 'tag-rename': nameDialog, 'role-add': nameDialog,
+  'tag-remove'(demo, button) {
+    if (root.dataset.mode === 'error') return notify(demo, 'Chưa lưu được. Giá trị trước vẫn được giữ.');
+    const row = button.closest('tr');
+    row.closest('[data-tag-list]').querySelector('[data-action="tag-add"]').focus();
+    showTag(row, true);
+    notify(demo, 'Đã bỏ ' + part(row, 'tag-name').textContent, () => showTag(row, false));
+  },
+  'role-reason'(_, button) { part(button.closest('.view'), 'roleNote').textContent = 'Ngoặc kép · dấu hiệu chưa đủ để chọn vai trò.'; },
+  'role-confirm'(demo, button) {
+    const note = part(button.closest('.view'), 'roleNote');
+    const previous = note.textContent;
+    note.textContent = 'Trong đoạn thử: ' + button.dataset.value;
+    notify(demo, 'Đã đổi trong đoạn thử', () => { note.textContent = previous; });
+  },
+  'text-reason'(_, button) { part(button.closest('.view'), 'textNote').textContent = 'Ngoặc kép · Chưa đủ dấu hiệu để phân loại.'; },
+  'text-jump'(_, button) {
+    const view = button.closest('.view');
+    part(view, 'textNote').textContent = 'Đã chọn đoạn có ngoặc kép trong bản đang mở.';
+    view.querySelector('.sample-text').focus();
+  },
+  paint(_, button) {
+    const active = button.getAttribute('aria-pressed') !== 'true';
+    const page = button.closest('.view');
+    button.setAttribute('aria-pressed', String(active));
+    page.dataset.painted = String(active);
+    part(page, 'textNote').textContent = active ? 'Đang tô vùng phân loại trong bản đang mở.' : 'Đã tắt tô vai trò.';
+  },
+  'text-label'(demo, button) { roleBox.querySelector('select').selectedIndex = 0; pickDialog(roleBox, demo, button); },
+  export(demo, button) {
+    exportBox.querySelector('input').value = 'Chưa chọn';
+    exportState('initial');
+    pickDialog(exportBox, demo, button);
+  },
+  'choose-destination'() {
+    exportBox.querySelector('input').value = 'Tài liệu · Nhật ký Lilikan';
+    exportState('chosen');
+  },
+  'help-topic': showReading, licence: showReading,
+  'key-group'(_, button) { selectTab(button.closest('.view'), 'key-group', button.dataset.value); },
+  'key-edit': editKey,
+  'key-default'(demo, button) {
+    const row = button.closest('tr');
+    updateKey(demo, row.dataset.command, undefined);
+    row.querySelector('[data-action="key-edit"]').focus();
+  },
+  'key-delete'() { capture.close(); updateKey(modalDemo, command, ''); },
+  close(_, button) { button.closest('dialog').close(); }
+};
+function showReading(_, button) {
+  const guide = button.closest('.guide');
+  choose(all(guide, 'nav button'), button.dataset.value, 'aria-pressed');
+  showOnly(guide, 'reading', button.dataset.value);
+  byData(guide, 'reading', button.dataset.value)[0].querySelector('h4').focus();
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  if (button) actions[button.dataset.action]?.(button.closest('[data-demo]'), button);
+  const link = event.target.closest('a[href^="?man="]');
+  if (link && link.hash === '#ban-thu-cai-dat' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    main.scrollIntoView({block: 'start'});
+    openPage(main, new URL(link.href).searchParams.get('man'), link);
+  }
+});
+document.addEventListener('change', event => {
+  const input = event.target;
+  const demo = input.closest('[data-demo]');
+  if (input.dataset.setting) setValue(demo, input.dataset.setting, input.type === 'checkbox' ? input.checked : input.value);
+  if (input.dataset.part === 'keyAttention') filterKeys(input.closest('.view'));
+});
+document.addEventListener('input', event => {
+  if (composing(event)) return;
+  if (event.target.dataset.part === 'find') search();
+  if (event.target.dataset.part === 'localFilter') filterLocal(event.target);
+});
+document.addEventListener('keydown', event => {
+  if (composing(event) || document.querySelector('dialog[open]')) return;
+  const demo = event.target.closest('[data-demo]');
+  const input = event.target;
+  if (event.ctrlKey && event.key === ',') {
+    event.preventDefault();
+    openPage(main, 'general', null, 'find');
+  } else if (event.key === 'Escape' && demo) {
+    if (input.dataset.part === 'localFilter' && input.value) {
+      input.value = '';
+      filterLocal(input);
+    } else if (part(demo, 'find')?.value) {
+      part(demo, 'find').value = '';
+      search();
+      part(demo, 'find').focus();
+    } else if (demo === main || state.get(demo).trail.length) {
+      goBack(demo);
+    }
+  }
+});
+byId('chu-de').onchange = event => setTheme(event.target.value);
+byId('state').onchange = event => setMode(event.target.value);
+byId('dat-lai').onclick = () => {
+  root.dataset.mode = '';
+  const changed = [...values.keys()];
+  values.clear();
+  changed.forEach(syncValue);
+  for (const [name] of edits) {
+    updateKey(main, name, undefined);
+  }
+  for (const demo of demos) {
+    const find = part(demo, 'find');
+    if (find) find.value = '';
+    for (const input of all(demo, '[data-part="localFilter"], [data-part="testText"]')) input.value = input.defaultValue;
+    for (const input of byData(demo, 'part', 'keyAttention')) {
+      input.checked = false;
+      filterKeys(input.closest('.view'));
+    }
+    for (const row of all(demo, '[data-custom]')) showTag(row, true);
+    for (const view of byData(demo, 'page', 'tags')) selectTab(view, 'tag-list', 'wiki');
+    for (const view of byData(demo, 'page', 'keys')) selectTab(view, 'key-group', '0');
+    for (const guide of all(demo, '.guide')) {
+      const first = guide.querySelector('nav button');
+      choose(all(guide, 'nav button'), first.dataset.value, 'aria-pressed');
+    }
+    for (const note of byData(demo, 'part', 'roleNote')) note.textContent = '“Hiên nhà yên quá.” · Chưa chắc';
+    for (const note of byData(demo, 'part', 'textNote')) note.textContent = 'Ngoặc kép · Chưa chắc';
+    for (const button of all(demo, '[data-action="paint"]')) {
+      button.setAttribute('aria-pressed', 'false');
+      button.closest('.view').dataset.painted = 'false';
+    }
+    state.get(demo).trail.length = 0;
+    state.get(demo).beforeSearch = demo.dataset.start;
+    showPage(demo, demo.dataset.start);
+    notify(demo, 'Đã lưu trên máy');
+  }
+  setTheme('sang');
+  setMode('');
+};
+const requested = new URLSearchParams(location.search).get('man');
+showPage(main, byData(main, 'page', requested).length && requested !== 'search' ? requested : 'general');
 </script>
-<style>
-[data-scroll="Ẩn"] *{scrollbar-width:none}
-[data-scroll="Hiện khi rê"] *:not(:hover):not(:focus-within){scrollbar-color:transparent transparent}
-</style>
+</body>
 </html>
