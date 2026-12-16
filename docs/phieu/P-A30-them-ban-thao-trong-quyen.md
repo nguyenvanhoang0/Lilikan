@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (tách từ quyết định TL 15/12: Bản thảo trong Quyển làm ở phiếu riêng), [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Trống» của Quyển thiếu vế Bản thảo; dòng «Gửi lại cùng `op_id`» ghi lần gửi lại Bản thảo chỉ so loại và ngữ cảnh, còn phiếu này so thêm `volume_id`), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `ed_doc_create`), `docs/phieu/README.md`
 - **Bản sửa của** Không có; bổ sung cho [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md), Bất biến 5: «Bản thảo trong Quyển chưa có lệnh Thêm nên ngoài phiếu này».
 
-- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (phải gộp: phiếu này dùng phép kiểm «trống» và tham số `volume` của `empty_draft`); **Mở khóa** phiếu giao diện nút Thêm Bản thảo ở trang Quyển (chưa viết)
 
 > 09 N2 ghi Bản thảo có thể «đặt trực tiếp» ở Truyện hoặc Quyển, và DDL đã có `doc_placements.volume_id`, nhưng `ed_doc_create` chỉ nhận `context_id` và không ghi dòng vị trí nào. Phiếu này cho lệnh nhận `volume_id` tùy chọn, ghi vị trí qua N2 và áp quy tắc mở lại ở đúng chỗ chứa. Không đổi DDL.
@@ -91,7 +91,8 @@ Không migration. Ghi `doc_placements` (chủ N2) trong cùng giao dịch với 
 
 - [x] 14 ca có bộ thử, đỏ trước khi sửa (ca 14 và các ca hồi quy xanh sẵn)
 - [x] Mở lại không ghi dòng nào; không `INSERT` vào `doc_placements` ngoài N2
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - PR #271 gộp `9776834`: CI 5/5, Hà Đạt vòng 1 trên `be00723`.
 
 ## Không làm
 
@@ -102,7 +103,7 @@ Nút Thêm Bản thảo ở trang Quyển và dòng báo «Đã mở lại …»
 - Đã đọc 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust, thêm 5/5 mục tiếp tục. Đọc Bàn giao P-A29, các quyết định #247, #262, #270, #271 và danh sách duyệt §1–6, L3 để đối chiếu phạm vi. Tra sổ chủ bảng, danh mục và chữ ký gọi. Đọc các hàm liên quan trong N2 `empty_items.rs`, `storage.rs`, `volume.rs`, `chapter.rs` và N3 `mod.rs`, `empty_drafts.rs` để xác định điểm sửa. Xem fixture N2 giữ hàng ghi, dựng lại và fixture N1 tiêm lỗi để chạm đúng thứ tự và điểm ngắt. Dùng mẫu PR và khung Bàn giao.
 - Đã xong — `6074fa6`. Thêm Bản thảo cuối thứ tự của Quyển qua N2, cùng giao dịch với Doc, v1 và sự kiện. Mở lại đúng chỗ chứa, kiểm lượt gửi lại theo vị trí và loại Quyển có Bản thảo khỏi danh sách Quyển trống. Sinh kiểu TypeScript. Sáu fixture N1/N4/N5 bổ sung `volume_id: None` để biên dịch.
 - Kiểm — 17 phép thử cho 14 ô, gồm 14 đỏ ở `07f16f9` và 3 hồi quy xanh sẵn. Hiện 17/17 đạt. Điều kiện duyệt đã kiểm khóa kế tiếp của `b`, hai lỗi nêu `volume_id` trong `fields` và 0 ghi, cùng cả lượt Thêm → xuất → dựng lại → Thêm lẫn dữ liệu gieo trước khi xuất. `quick_check.py` 10/10, SQLite 2.313/2.313, hợp đồng 222/222, `git diff --check` đạt. Xem CI trên PR.
-- Còn mở — TL cập nhật «Trống», «Gửi lại cùng `op_id`» ở 17 §6.10 và mô tả `ed_doc_create`. Đăng ký IPC Tauri và nút Thêm ở trang Quyển thuộc phiếu giao diện kế tiếp.
+- Còn mở — Đăng ký IPC Tauri và nút Thêm ở trang Quyển thuộc phiếu giao diện kế tiếp.
 - Tiêu hao — 2 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Câu hỏi cho chủ dự án** — Ca 10 xét lại mục sau ghi chữ theo Bất biến 6, trong khi Miền hỗ trợ loại gửi lại sau mutation khác. Lượt tạo đã ghi, gửi lại với Quyển khác Truyện trả `conflict.state` trước kiểm đích mới. Hai cách này có cần ghi rõ khi cập nhật §6.10 không?
