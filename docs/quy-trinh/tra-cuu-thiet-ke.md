@@ -1,7 +1,7 @@
 # Lilikan · Tra cứu thiết kế: thành phần dùng chung và đặc tả theo màn
 
 - **Tạo lúc** 2026-12-16 16:20 (UTC+07:00)
-- **Ảnh hưởng đến** [thiet-ke-man.md](thiet-ke-man.md) §1 (thay danh sách đọc chung bằng tra cứu khi cần), §5 (bảng phím §A6); phiếu thiết kế [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mục «Tra khi cần»); phiếu dựng làn B về sau dùng cùng bảng.
+- **Ảnh hưởng đến** [thiet-ke-man.md](thiet-ke-man.md) §1 (thay danh sách đọc chung bằng tra cứu khi cần), §5 (bảng phím §A6), §8.3 (bảng rời của mục đã ghép A0, §A7); phiếu thiết kế [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mục «Tra khi cần»); phiếu dựng làn B về sau dùng cùng bảng.
 - **Bản sửa của** Không có.
 
 **Cách dùng:** không đọc trước. Tới bước cần một thứ thì tra đúng dòng ở đây rồi mới đọc đoạn đó. Ví dụ: cần một nút → đọc `He-thiet-ke.md` dòng 25–28 và xem `Button.svelte`; cần hộp chọn hồ sơ → đọc `A11` dòng 78–90 (hàng Cửa sổ lớn). In một đoạn: `sed -n 'a,bp' <tệp>`. Bản chữ bảng ở `docs/thiet-ke/van-ban/` (gọi tắt `vb/`), đặc tả ở `docs/hien-hanh/`. Số dòng theo bản chép 16/12 chiều; TL cập nhật khi chép lại canvas.
@@ -91,6 +91,26 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 | Không gán | Esc, Enter, mũi tên khi bộ gõ đang ghép chữ; Ctrl+Space, Alt+Shift (đổi bộ gõ); Ctrl+Alt+… (AltGr) |
 
 Ý nghĩa từng phím trong A0 tra bằng `grep -n "Ctrl+H" docs/thiet-ke/bang/A0-Trang-tong.dc.html`. Phím mới đã chốt ở một phiếu thì TL thêm vào bảng này khi chép canvas.
+
+### A7. Mục đã ghép vào A0 → bảng rời đọc trước
+
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 140–168).
+
+| Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
+|---|---|---|
+| Khung, navbar, thanh trạng thái, Cài đặt | `vb/A1-1-Nen-tang-chung.md`, `vb/L1-Vo-tuy-chinh.md`, `vb/P10-Cai-dat.md`, `vb/P10b-Danh-muc-cai-dat.md`, `vb/Main.md`; dải cửa sổ `vb/A19-Khung-cua-so-va-su-co.md` | Màu thanh theo chủ đề mới (A1.2 #87) chỉ áp ở A0 |
+| Thư viện | `vb/B1-Thu-vien.md` | Logic bấm thử (B1 là trang tĩnh tách từ A0) |
+| Trang Truyện, trang Quyển | `vb/B2-Chi-tiet-truyen.md`, `vb/B3-Chi-tiet-quyen.md` | Logic bấm thử, các toast còn lại |
+| Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 52–65 trước |
+| Tab, bố cục, khung Chính / Phụ / Tài liệu | `vb/L2-Studio-nhieu-tab.md`, `vb/L3-Quy-tac-bo-cuc.md` 45–94 | Tab nhiều khung đóng cột mặc định (N7) |
+| Timeline trong Thư viện, tab toàn không gian | — (bảng M05 đã gỡ) | **Có**: đọc đoạn Timeline của A0 |
+| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 265–271 |
+| Bộ icon gắn mục | `vb/A4-Bo-icon.md` | — |
+| Wiki × Timeline | `vb/A5-Wiki-x-Timeline.md` | Menu Hiển thị gom Góc nhìn, Cột (N7) |
+| Hồ sơ Wiki chi tiết | `vb/A9-Ho-so-Wiki.md` | — |
+| Mệnh đề (tab) | `vb/A8-Menh-de.md` | Chọn theo hàng (N7) |
+| Tìm kiếm | `vb/B5-Tim-toan-kho.md` | Lượt rà chiều 15/12 chưa ghép vào A0: theo B5 khi khác |
+| Trạng thái khó | `vb/Trang-thai.md` | — |
 
 ## B. Đặc tả chức năng theo màn
 

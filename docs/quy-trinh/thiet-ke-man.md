@@ -108,6 +108,7 @@ Bàn giao của phiếu ghi phiên bản canvas, các bảng đã đổi, số �
 
 Bảng canvas dạng HTML rất lớn (A0 808 KB, A16 460 KB, A8 334 KB, A15 216 KB); mở cả bảng tốn 50–200 nghìn token và A0 không vừa một lượt đọc.
 
+- **Hạn chế đọc A0** (quyết định chủ dự án 16/12). Mục nào đã ghép vào A0 thì đọc **bảng rời** của mục đó trước (bản chữ, theo dòng), theo bảng đối chiếu ở [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §A7. Chỉ đọc A0 khi bảng rời không đủ (mục không có bảng rời, hoặc A0 đã đổi sau khi ghép, ví dụ N7 Gọn màn Soạn thảo), và khi đó chỉ đọc đúng đoạn: bản chữ `van-ban/A0-Trang-tong.md` theo dòng ở tra cứu §C1, không mở `bang/A0-Trang-tong.dc.html` cả tệp. Ghi vào Bàn giao đoạn A0 đã đọc và lý do bảng rời không đủ.
 - **Không mở cả bảng.** Đọc bản chữ `docs/thiet-ke/van-ban/` theo dòng ([tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md)); cần xem HTML thì đọc theo đoạn (`read_artifact` có `offset`, `limit`, hoặc `sed -n` trên bản sao `docs/thiet-ke/bang/`).
 - **Vẽ vào chỗ riêng**: bảng mới hoặc tệp HTML tĩnh của phiếu, mỗi tệp khoảng 50 KB trở xuống; nhiều màn thì tách nhiều tệp.
 - **Không sửa A0 trong phiếu nhóm.** «Ghép vào A0» ở phiếu nghĩa là vẽ màn đích sẵn để ghép; việc ghép vào A0 làm ở lượt chỉnh hợp P-T21 bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không gửi lại cả bảng. Sửa bảng nguồn khác (A15, A16…) cũng theo cách sửa nhỏ này.
