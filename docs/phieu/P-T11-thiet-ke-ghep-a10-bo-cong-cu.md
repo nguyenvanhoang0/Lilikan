@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N3 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md), [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md), [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -68,14 +68,17 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - **Ô 1, cập nhật trực tiếp F5**, nằm ở mục 14 của mẫu vì nộp HTML tĩnh. Cùng mục có các hàng F1, F2, F4 để P-T21 đưa lên canvas.
+  - **Ô 3, mật độ toàn màn sau ghép**, đo lát cắt ở 1440 × 900 và kiểm bố cục 1100 px. Đo lại A10 đầy đủ khi ghép, theo ngân sách từng vùng ở mục 9.
+  - **Ô 5**, không áp dụng kiểm xung đột phím mới vì dùng các phím đã có. Kiểm Telex/VNI trên Windows khi ghép vào app.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -84,4 +87,10 @@ Nội dung từng mô-đun (Wiki P-T14, Timeline P-T17). Mã giao diện và n�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra thêm `docs/AGENTS.md` 1–16; tra cứu §A1–A4, A6–A7, B1–B3, C1, D; §D đối chiếu PR #309, #312 và #293.
+- **Đoạn đã tra** (`vb/` và `bang/` thuộc `docs/thiet-ke/`): A10 10–63, HTML style/đầu và mục 1; vb A1.1 7–41, A1.2 148–165, A5 100–137, A11 78–99, A12 34–35, B2 24–40, B3 19–37, T2 57–66 và 83–89, T4 8–52, P10b 57–62, F1 68–83, F2 17–27, F3 21–35, F4 14–37, F6 17–26; hàng N3 trong dữ liệu HTML F1/F2/F3/F4/F6. A0 265–271 vì bảng rời chỉ mô tả ray, thiếu hộp Công cụ nâng cao. Đặc tả 09 69–124, 16 55–95, 17 124–218; DDL N6 0007, danh mục cấu hình, lệnh 67–74 và lỗi v0, câu lỗi tương ứng trong `vi.json`.
+- **Mẫu** [Công cụ theo phạm vi](../thiet-ke/mau/P-T11/bo-cong-cu.html), tham chiếu bản chép tại `6d25f0b`. Mục 14 có nội dung cập nhật F1, F2, F4, F5.
+- **Số đo trước → sau** Timeline Nâng cao 5 → 3 bấm từ Soạn thảo, 2 từ Timeline. Bộ công cụ Truyện 51/1.803 → 1/115; Công cụ nâng cao 94/2.686 → 4/271; A10 76/5.779 trên 2,8 màn → lát cắt Tinh chỉnh 6/301. Số sau là điều khiển/ký tự của lát cắt; đích bấm đo được ≥ 32 px. Kiểm Chromium 1440 và 1100, năm chủ đề và Tương phản cao mô phỏng.
+- **Thành phần mới** Lối mở đúng phạm vi/mục và dòng mô-đun thu gọn, §D [PR #314](https://github.com/nguyenvanhoang0/Lilikan/pull/314). **Phím mới** Không có.
+- **Cần chốt** Hợp đồng xem trước và hoàn tác đổi mức đơn, lưu Bộ của tôi, trạng thái rà ở nền. **Câu hỏi cho chủ dự án** Chốt tính năng cấp quyền cho Ngang và Gắn đầu/cuối cảnh ở đâu?
+- **Tiêu hao** % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên Codex; 1 phiên.
