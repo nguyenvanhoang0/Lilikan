@@ -130,6 +130,15 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Ô CRUD còn thiếu | `vb/F3-Ma-tran-CRUD.md` 21–35 |
 | Ca dữ liệu chưa thiết kế | `vb/F6-Du-lieu-chua-thiet-ke.md` 17–26 |
 
+
+## D. Thành phần mới đang vẽ hoặc vừa chốt (báo trước khi vẽ)
+
+Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Trùng tên hay cùng việc với hàng có sẵn thì dùng lại, không vẽ bản thứ hai.
+
+| Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
+|---|---|---|---|---|---|
+| (chưa có) | | | | | |
+
 ## C. Mục lục bảng nguồn và mô-đun
 
 Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). Đọc đúng mục cần, không mở cả bảng.
