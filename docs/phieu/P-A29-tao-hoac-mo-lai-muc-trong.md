@@ -116,7 +116,7 @@ Không migration. Không cột cờ «trống». Trạng thái trống tính t�
 
 ## Không làm
 
-Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọn hay gộp mục trống cũ; tạo Wiki, Ý tưởng, Timeline (cách tạo riêng); đổi DDL; đổi `lib_draft_to_chapter`; hộp chọn khi có nhiều mục trống; dòng sổ cho lần mở lại (cần migration đổi `structure_ops.op_kind`); ca nhập gói qua P-A25 (nối vào P-A25 hoặc phiếu sau khi P-A25 gộp); Thêm Bản thảo trong Quyển, gồm `volume_id` cho `ed_doc_create` và ghi vị trí qua N2 (phiếu riêng, TL mở; quyết định 15/12).
+Giao diện (khóa dịch `t()`, thông báo «Đã mở lại …»); tự dọn hay gộp mục trống cũ; tạo Wiki, Ý tưởng, Timeline (cách tạo riêng); đổi DDL; đổi `lib_draft_to_chapter`; hộp chọn khi có nhiều mục trống; dòng sổ cho lần mở lại (cần migration đổi `structure_ops.op_kind`); ca nhập gói qua P-A25 (nối vào P-A25 hoặc phiếu sau khi P-A25 gộp); Thêm Bản thảo trong Quyển, gồm `volume_id` cho `ed_doc_create` và ghi vị trí qua N2 ([P-A30](P-A30-them-ban-thao-trong-quyen.md)).
 
 ## Bàn giao
 

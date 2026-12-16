@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-15 15:40 (UTC+07:00)
 - **Ảnh hưởng đến** `app/src/app/` (trang Cài đặt mới, thanh điều hướng, màn 4c), `app/src/lib/bridge/` (cầu sao lưu và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (nguồn thiết kế).
-- **Bản sửa của** Không có. Phần «mã giao diện» của P-B26 dự kiến ghi ở P-T05, P-A16, P-A18; tách làm hai: phiếu này dựng màn sao lưu, phục hồi, 4c và thẻ việc nền; màn nhập gói và xuất Markdown do phiếu riêng (TL mở sau phiếu này); nối lệnh thật là P-B28.
+- **Bản sửa của** Không có.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) (đã đạt 15/12 16:17); **Mở khóa** P-B28 (nối lệnh thật, sau [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)) và phiếu dựng màn nhập, xuất
 
 ## Mục lục đọc
 
-**8 mục · khoảng 6.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
+**8 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `docs/phieu/P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md` | Bàn giao | 64–72 | 335 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.3. Tự sao lưu, nhất quán và dung lượng đỉnh | 630–643 | 624 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
-| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 544 |
+| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 558 |
 | 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
 | 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–218 | 593 |
 
@@ -31,7 +31,7 @@ Tác giả vào Cài đặt › Dữ liệu › Kho và sao lưu, thấy trạng
 ## Việc cần làm
 
 1. **Trang Cài đặt.** Tuyến `settings` (`#/settings/data`) và đích cho nút Cài đặt ở thanh điều hướng (ghi chú ở `Navbar.svelte` nói Cài đặt chưa có đích). Chỉ dựng nhóm **Dữ liệu** và tab **Kho và sao lưu**; các nhóm và tab khác trong B4 là khung chạy thử, không dựng và không hiện mục «sắp có». Nút «Trở lại <chỗ đang viết>» giữ chỗ cũ.
-2. **Thẻ trạng thái sao lưu** theo `backup_state` (`up_to_date`, `pending`, `running`, `failed`): chữ, hình dạng và nút khác nhau, không chỉ màu. `pending` có «Sao lưu ngay»; `running` không nút và độ phủ vẫn là gói trước; `failed` có «Thử lại» (giữ nguyên `op_id`, MHT-06) và «Đổi nơi lưu…». Chưa có gói nào: «Chờ sao lưu», cột gói gần nhất ghi «Chưa có».
+2. **Thẻ trạng thái sao lưu** theo `backup_state` (`up_to_date`, `pending`, `running`, `failed`): chữ, hình dạng và nút khác nhau, không chỉ màu. `pending` có «Sao lưu ngay»; `running` không nút và độ phủ vẫn là gói trước; `failed` có «Thử lại» (lượt mới với `op_id` mới: `failed` là kết quả đã trả, có thể từ lượt tự sao lưu không có `op_id` của giao diện; MHT-06 chỉ gửi lại cùng `op_id` khi lượt đầu chưa trả kết quả) và «Đổi nơi lưu…». Chưa có gói nào: «Chờ sao lưu», cột gói gần nhất ghi «Chưa có».
 3. **Bảng độ phủ** mỗi phạm vi một dòng (Toàn Thư viện và từng Truyện): gói hoàn chỉnh gần nhất, trạng thái, «Sao lưu ngay» theo phạm vi (vô hiệu khi đang chạy).
 4. **Nơi lưu gói, giữ thế hệ, nhật ký.** Nơi lưu gói và «Đổi nơi lưu…» (hộp chọn thư mục); «Giữ thế hệ» chỉ hiển thị «5 gói mỗi Truyện» (tham số `the_he_sao_luu`, không có điều khiển); công tắc «Đưa nhật ký vào bản sao lưu kho» ứng với thiết lập `journal.in_backup`.
 5. **Phục hồi Toàn Thư viện** ba bước: chọn thế hệ (2–3 gói: thẻ chọn; từ 4 gói: danh sách thả xuống, mỗi mục ghi ngày giờ và mốc) → xem lại (thế hệ, mốc, phạm vi, có kèm nhật ký, kết quả «một kho mới») → đã phục hồi (kho mới thêm vào danh sách, «Mở kho mới», chỉ mục «Đang cập nhật…»). Chưa có gói Toàn Thư viện: khung riêng với «Sao lưu toàn Thư viện». Luôn tạo kho mới; không có đường ghi đè kho đang mở. Gói hỏng hoặc thiếu ảnh: không thêm kho.
@@ -69,7 +69,7 @@ Không migration, không bảng mới. Bản mẫu chỉ ở `app/`.
 
 ## Nghiệm thu
 
-- [ ] Ca: bốn giá trị `backup_state` → đúng chữ, hình dạng và nút của mục 2; `failed` có Thử lại và Đổi nơi lưu; Thử lại sau `op.timeout` gửi lại cùng `op_id`.
+- [ ] Ca: bốn giá trị `backup_state` → đúng chữ, hình dạng và nút của mục 2; `failed` có Thử lại và Đổi nơi lưu; Thử lại sau `op.timeout` khi lượt đầu chưa trả kết quả gửi lại cùng `op_id`; Thử lại sau `failed` đã trả dùng `op_id` mới.
 - [ ] Ca: chưa có gói → «Chưa có», «Chờ sao lưu»; đang chạy → Sao lưu ngay vô hiệu, độ phủ giữ gói cũ.
 - [ ] Ca: phục hồi từ 3 gói (thẻ chọn) và từ 5 gói (danh sách thả xuống); gói hỏng → không thêm kho, có câu lỗi; kho đang mở không đổi.
 - [ ] Ca: mỗi mã lỗi ở mục 8 hiện đúng một câu và một nút; không hiện mã; `synced_destination` → «Chọn thư mục trên máy…».

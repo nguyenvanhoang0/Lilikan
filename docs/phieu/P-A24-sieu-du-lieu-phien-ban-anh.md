@@ -38,8 +38,11 @@ Trong miền: gói v2 do Lilikan chụp từ Workspace có ảnh hiện hành v�
 ## Nghiệm thu
 
 - [ ] Nạp ảnh PNG đời 1 và ảnh JPEG đời 2 cùng ID, hai hash khác nhau và giờ tạo khác nhau. Chụp từ Workspace, mở bằng bộ đọc gói thật, so đúng từng trường mới với giá trị ghi trong SQLite và kiểm SHA-256 của cả hai tệp.
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 - [ ] Hai bản ghi tham chiếu cùng hash → một tệp ảnh trong kê khai và metadata theo hash trùng nhau. Chụp lại cùng snapshot cho cùng byte các lô.
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 - [ ] Gói D03 v2 cũ vẫn đọc được. Bàn giao hợp đồng trường cho P-A17 và công bố kết quả các bộ thử chụp sẵn có.
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 
 ## Bàn giao
 

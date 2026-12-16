@@ -20,7 +20,7 @@ Từ một kết quả tìm (Doc, bản, đoạn, offset), lõi trả đúng **�
 
 ## Nội dung cần làm
 
-1. Hàm lõi `resolve_search_target` trong `n5_search/` nhận ngữ cảnh, Doc, ID revision, khóa đoạn và vùng khớp UTF-16 từ kết quả tìm, cùng lựa chọn bản cần mở. Đọc từ một ảnh chụp chỉ đọc của Workspace và trả `{doc_id, rev, vi_tri, trang_thai}` theo Hợp đồng.
+1. Hàm lõi `resolve_search_target` trong `n5_search/` có chữ ký `resolve_search_target(vault: &Vault, hit: &SearchHit, version: SearchTargetVersion) -> Result<ResolvedSearchTarget, AppError>` (`n5_search/target.rs` trên main): `SearchHit` mang ngữ cảnh, Doc, ID revision, khóa đoạn và vùng khớp UTF-16 của kết quả tìm, `SearchTargetVersion` là lựa chọn bản cần mở. Đọc từ một ảnh chụp chỉ đọc của Workspace và trả `ResolvedSearchTarget { doc_id, revision_id, position, status }` (sửa tên trường 16/12 theo mã đã gộp).
 2. Khi yêu cầu mở bản chính đã đổi, trả `da_doi` kèm vị trí của cùng chữ trong đoạn gốc được nhận diện ở bản chính, hoặc đầu Doc nếu thiếu căn cứ.
 3. Ca với offset UTF-16 đúng khi đoạn chứa cặp thay thế và ZWJ.
 4. Bộ thử dùng `kho_mau.json` và `truy_van_mau.json` của P-D04.

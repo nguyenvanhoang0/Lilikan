@@ -2,12 +2,16 @@
 
 - **Tạo lúc** 2026-12-03 17:10 (UTC+07:00)
 - **Ảnh hưởng đến** [AGENTS.md](../../AGENTS.md) và [chỉ đường](../quy-trinh/chi-duong.md) (cột Thiết kế trỏ mã bảng ở đây); phiếu làn B ở [docs/phieu](../phieu/README.md).
-- **Bản sửa của** Không có. Chép từ canvas "Lilikan · Thiết kế UI/UX" (artifact Claude); phiên bản đã chép ghi ở mục «Thay đổi canvas đã đồng bộ» bên dưới; canvas vẫn là nơi sửa thiết kế.
+- **Bản sửa của** Không có.
 
 Bản để mọi tài khoản AI đọc được thiết kế mà không cần mở canvas. Mỗi bảng có hai dạng:
 
 - `bang/<mã>.dc.html`: HTML gốc của bảng, đủ bố cục, màu, khoảng cách, trạng thái và logic bấm thử (mẫu `{{…}}` và lớp `DCLogic` trong `<script type="text/x-dc">`). Mở thẳng trong trình duyệt sẽ không chạy vì thiếu runtime của canvas; đọc như mã nguồn.
 - `van-ban/<mã>.md`: chữ hiển thị và các bảng thành Markdown, sinh bằng `tools/design_to_text.py`. Bảng tương tác nhiều (đánh dấu ⚙) sinh phần lớn nội dung khi chạy: bản văn bản chỉ có khung, đọc thêm bản HTML.
+
+**Tra cứu và đầu ra của phiếu thiết kế (16/12):** vị trí theo dòng của thành phần dùng chung, đặc tả theo màn, bảng phím và sổ thành phần mới ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md); quy chuẩn ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md). Phiếu thiết kế có thể nộp HTML tĩnh ở `mau/<mã phiếu>/` và tài liệu đặc tả + lát cắt ở `dac-ta/`. Mỗi lần chép lại canvas: chạy lại phần sinh mục lục §C của tra cứu và kiểm các số dòng ở §A, §B (số dòng lệch khi bảng đổi).
+
+**Bản sao A1.2 (`A1-2-Quyet-dinh-va-lo-trinh-ban-sao`) là bản cũ** (92 hàng, thiếu #84–#87 so với bản chính 110 hàng); không dùng để tra, chỉ giữ tới khi bỏ khỏi canvas.
 
 **Nguồn chuẩn (08/12):** canvas gốc «Lilikan · Thiết kế UI/UX» (https://claude.ai/artifact/HUP2DT6F7em9yheN7BmP42) là chuẩn của mọi phiếu UI/UX; thư mục này là bản sao để tra và có thể cũ (số phiên bản của lần đồng bộ gần nhất ghi ở mục «Thay đổi canvas đã đồng bộ» bên dưới; canvas đổi sau lần đó thì bản sao cũ hơn). Phiếu UI/UX chỉ do tài khoản Claude mở được canvas nhận làm và duyệt ([phien-code](../quy-trinh/phien-code.md) §1).
 

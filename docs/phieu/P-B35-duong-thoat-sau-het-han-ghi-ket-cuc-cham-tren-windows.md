@@ -109,6 +109,7 @@ Không đổi.
 - [x] Đối chiếu [ba vòng kiểm lại](https://github.com/nguyenvanhoang0/Lilikan/pull/159#issuecomment-7668154727) với số liệu thô.
 - [x] Chạy bộ kiểm đầy đủ theo `AGENTS.md`. Xem kết quả CI trên [PR #159](https://github.com/nguyenvanhoang0/Lilikan/pull/159/checks).
 - [ ] Người duyệt L3 kiểm hành vi sản phẩm không đổi và đối chiếu các nhánh của ca 6.
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 
 ## Không làm
 

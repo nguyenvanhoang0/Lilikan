@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-15 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
-- **Bản sửa của** Không có. Phần «mã giao diện» ghi ở P-T06, P-C12, P-C15; nối lệnh thật và vòng đời chỉ mục là P-B29.
+- **Bản sửa của** Không có.
 
 - **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
@@ -17,7 +17,7 @@
 | 2 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Việc cần vẽ | 25–39 | 410 |
 | 3 | `docs/phieu/P-T06-thiet-ke-canvas-tim-toan-kho.md` | Bàn giao | 62–70 | 422 |
 | 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 6.9. Neo tự động, cấp tổng hợp và quan hệ chưa xác định | 523–548 | 1.992 |
-| 5 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Nội dung cần làm | 21–27 | 107 |
+| 5 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Nội dung cần làm | 21–27 | 132 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 30–82 | 30–82 | 244 |
 
 Ngoài bảng: `docs/phat-trien/hop-dong/lenh_nen_v0.toml` dòng của `search_query`, `search_status`, `search_index_rebuild`; `docs/phat-trien/hop-dong/doc/wiki.v1.toml` mục `find_by_name`; `app/src/lib/bridge/commands.ts` (cách thêm một bộ lệnh và bản mẫu).
@@ -56,7 +56,7 @@ Không migration. Bản mẫu chỉ ở `app/`.
 
 - Trong miền: truy vấn có dấu và không dấu theo `bo_dau.py` v1; đoạn dài, nhiều chỗ khớp (chỉ tô vùng đầu tiên hoặc vùng gộp); vùng tô UTF-16 với ký tự ngoài BMP; Chương đã xóa, đã dời, mốc cũ đã dọn (P-C15).
 - Ngoài miền: Toàn kho nhiều Truyện; lọc Trạng thái Chương, Bản, Thẻ; số lần khớp trong một đoạn; tìm quan hệ, cảnh, mốc (P-T07).
-- **Cần chốt trước `san_sang`** (dòng Cần chốt của B5): (a) dòng đếm «N đoạn trong M Chương (trên X)»: `search_query` chưa trả tổng số đoạn, số Chương có khớp và mẫu số; chủ dự án quyết mở rộng hay chỉ hiện số đã nhận kèm câu ghi rõ; (b) lọc Loại bản thảo ở lõi trước khi cắt giới hạn (lọc sau làm số đếm sai); (c) giờ cập nhật chỉ mục (`search_meta.built_utc_ms`, `search_status` chưa trả; cho tới khi có, hiện «Chỉ mục đã cập nhật» không giờ); (d) «2 chỗ khớp trong đoạn này»: đề xuất bỏ ở v0; (e) số thứ tự đoạn «Đoạn k» từ `segment_key`; (f) Toàn kho (đề xuất TL: chưa làm đợt này); (g) khóa `vi.json` cho nhãn loại Wiki đọc từ danh mục.
+- **Cần chốt trước `san_sang`** (dòng Cần chốt của B5): (a) dòng đếm «N đoạn trong M Chương (trên X)»: `search_query` chưa trả tổng số đoạn, số Chương có khớp và mẫu số; chủ dự án quyết mở rộng hay chỉ hiện số đã nhận kèm câu ghi rõ; (b) lọc Loại bản thảo ở lõi trước khi cắt giới hạn (lọc sau làm số đếm sai); (c) giờ cập nhật chỉ mục (`search_meta.built_utc_ms`, `search_status` chưa trả; cho tới khi có, hiện «Chỉ mục đã cập nhật» không giờ); (d) «2 chỗ khớp trong đoạn này»: đề xuất bỏ ở v0; (e) số thứ tự đoạn «Đoạn k» từ `segment_key`; (f) Toàn kho (đề xuất TL: chưa làm đợt này); (g) khóa `vi.json` cho nhãn loại Wiki đọc từ danh mục; (h) tên lệnh để giao diện mở đích kết quả qua `resolve_search_target` (P-C15): `lenh_nen_v0.toml` chưa có lệnh nào gọi hàm này, nên dòng «Đích khi mở · Đủ» của B5 thực ra là Cần chốt.
 
 ## Tiến độ
 

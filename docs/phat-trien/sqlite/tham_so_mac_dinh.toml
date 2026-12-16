@@ -37,7 +37,7 @@ thu_lai_khoa_chia_se_tran = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu",
 # Giới hạn giải nén của nhập gói (TL 12/12, P-A18 Cần chốt 2; MHT-13)
 giai_nen_byte_toi_da = { gia_tri = 8, don_vi = "GiB", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tổng byte sau giải nén của một gói nhập; vượt thì dừng ở bước kiểm, io.unreadable" }
 giai_nen_so_tep_toi_da = { gia_tri = 100000, don_vi = "tệp", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Số tệp tối đa trong một gói nhập" }
-giai_nen_ti_le_toi_da = { gia_tri = 20, don_vi = "lần", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tỷ lệ byte giải nén trên byte nén tối đa (20:1); chặn gói nén bất thường" }
+giai_nen_ti_le_toi_da = { gia_tri = 20, don_vi = "lần", trang_thai = "thu", nguon = "TL 12/12 (P-A18)", mo_ta = "Tỷ lệ byte giải nén trên byte nén tối đa (20:1); chặn gói nén bất thường; chỉ áp cho gói ZIP (P-A28), gói thư mục không có byte nén" }
 
 [cua_so]
 # Cửa sổ và sự cố giao diện (A19, P-B16, P-B17; chốt 09/12)

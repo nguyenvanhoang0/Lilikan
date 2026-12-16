@@ -74,6 +74,7 @@ Không đổi.
 
 - [x] B10-4 chạy với đồng hồ điều khiển được, không có `waitForTimeout`
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

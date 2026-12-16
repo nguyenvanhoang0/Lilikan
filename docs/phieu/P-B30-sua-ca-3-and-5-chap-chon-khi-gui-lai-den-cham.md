@@ -66,6 +66,7 @@ Không đổi.
 - [x] `node --test` (cwd `app/`) đạt 20 lần liền trên Linux
 - [ ] **Người kiểm:** chủ dự án chạy lại job Giao diện (windows-latest) 5 lần liền trên head của PR, đạt cả 5 (như B08-1) (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 **Ghi chú nghiệm thu.** Ca gửi lại đạt trên Linux và Windows nhờ [P-B32](P-B32-on-dinh-ca-3-and-5-lan-hai.md). Lượt kiểm 30 lần liên tiếp mỗi hệ điều hành được theo dõi ở P-B32 (chờ người kiểm).
 

@@ -31,7 +31,7 @@ Thêm vào M2 một hàm đọc trong giao dịch của bên gọi, trả dấu 
 
 - Chữ ký gợi ý: `shared_wiki_stamp(tx: &Transaction<'_>, using_scope: ScopeId) -> Result<Option<String>, AppError>`; người làm chọn tên cuối theo kiểu của `m02_wiki`.
 - Tập đọc: hồ sơ Wiki mà `using_scope` tham chiếu qua `scope_shared_refs` (`object_kind = wiki_profile`) và chủ sở hữu là phạm vi Thư viện; không có tham chiếu nào → `None`.
-- Dấu là chuỗi băm ổn định từ các hồ sơ đó theo thứ tự `profile_id` tăng: mỗi hồ sơ góp ID, tình trạng vòng đời và mọi mốc `updated_utc_ms` của hồ sơ cùng các bảng con thuộc hồ sơ (loại, mục, giá trị) mà DDL có. Cùng dữ liệu → cùng chuỗi giữa hai lần gọi và giữa hai tiến trình. Dùng bộ băm đã có trong lõi.
+- Dấu là chuỗi băm ổn định từ các hồ sơ đó theo thứ tự `profile_id` tăng: mỗi hồ sơ góp ID, tình trạng vòng đời, các cột của `wiki_profiles` và **nội dung** (không chỉ mốc giờ) các dòng con thuộc hồ sơ ở mọi bảng `wiki_*` có khóa `profile_id` (gồm `wiki_profile_types`, `wiki_sections`, `wiki_attributes`, `wiki_names`, `wiki_tag_links` và bảng giá trị, đích tham chiếu của `0002`), mỗi bảng xếp theo khóa chính. Lý do (16/12): `wiki_profile_types`, `wiki_sections`, `wiki_names` không có cột `updated_utc_ms`, và sửa mục (`section.rs`) không cập nhật `wiki_profiles.updated_utc_ms`, nên băm mốc giờ sẽ bỏ sót. Cùng dữ liệu → cùng chuỗi giữa hai lần gọi và giữa hai tiến trình. Dùng bộ băm đã có trong lõi.
 - Đổi tiêu đề, đổi giá trị trong mục con, Lưu trữ hồ sơ, bỏ tham chiếu → dấu đổi. Thêm tham chiếu tới hồ sơ mới → dấu đổi.
 
 ## Miền hỗ trợ
@@ -43,6 +43,7 @@ Trong miền: Wiki cơ bản v1, phạm vi Truyện dùng hồ sơ Dùng chung c
 - [ ] Không có tham chiếu Dùng chung → `None`.
 - [ ] Sửa tiêu đề hồ sơ được tham chiếu → dấu đổi; sửa hồ sơ không được tham chiếu → dấu giữ.
 - [ ] Sửa giá trị mục con, Lưu trữ hồ sơ, thêm và bỏ tham chiếu → dấu đổi từng ca.
+- [ ] Đổi loại hồ sơ, đổi tên hoặc ẩn hay dời một mục, thêm tên gọi của hồ sơ Dùng chung → dấu đổi từng ca (các bảng này không có mốc giờ).
 - [ ] Hai lần gọi liên tiếp trên cùng dữ liệu, và một lần trên bản sao dữ liệu mở ở tiến trình khác → cùng chuỗi.
 - [ ] Ca đi qua `Backup::status` với closure bọc hàm này: sửa Wiki Dùng chung mà `commit_seq` Truyện giữ nguyên → `pending`, đúng ca 13 của P-A16.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

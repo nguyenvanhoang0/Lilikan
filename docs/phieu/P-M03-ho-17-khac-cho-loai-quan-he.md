@@ -89,6 +89,7 @@ Migration `m03_rel/0002` đổi cột `family_no` của `rel_types`. Phục hồ
 
 - [x] 11 ca có bộ thử, đỏ trước khi sửa (ca 8 là hồi quy, xanh trên mã cũ)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 
