@@ -230,4 +230,5 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| (chưa có) | | | | | |
+| Hàng người và lịch sử theo lượt | P-T15 | đang vẽ | P-T15 · Tab Mệnh đề | Tab Mệnh đề toàn không gian, ô Mệnh đề ở Soạn thảo | Nối quy tắc chọn hàng N7 với lượt A8; ô dữ liệu tĩnh, chi tiết ở khung lịch sử. |
+| Xem trước tác động xóa đáp án | P-T15 | đang vẽ | P-T15 · Xóa đáp án | Danh sách đáp án và các lượt của A8 | Biến thể A11 cho đáp án có lượt tham chiếu; phân biệt gỡ có hoàn tác với xóa không thể hoàn tác. |
