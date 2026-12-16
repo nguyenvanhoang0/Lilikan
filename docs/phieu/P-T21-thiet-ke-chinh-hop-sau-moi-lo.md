@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**1 mục · khoảng 3.100 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T21`. Chỉ một mục bắt đọc: quy tắc chung (phiếu không thuộc nhóm F5 nào). Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**1 mục · khoảng 3.300 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T21`. Chỉ một mục bắt đọc: quy tắc chung (phiếu không thuộc nhóm F5 nào). Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–173 | 9–173 | 3.106 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
 
 ## Mục tiêu
 
