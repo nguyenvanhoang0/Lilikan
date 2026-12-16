@@ -1,8 +1,13 @@
 //! Ghi các nhóm phụ thuộc đã xác thực và biên nhận của chúng qua hàng việc N1.
 
-use std::{collections::BTreeMap, num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    num::NonZeroU32,
+    sync::atomic::AtomicBool,
+};
 
 use rusqlite::{OptionalExtension, Transaction};
+use serde::Serialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -16,9 +21,10 @@ use super::{
     StagedImport, foreign,
     reconcile::{Reconciliation, apply_head},
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
+    resume::{ImportProof, job_status},
 };
 use crate::{
-    common::{UtcMs, error::AppError},
+    common::{UtcMs, clock::SystemClock, error::AppError},
     foundation::n4_versions::rebuild_rows::restore_blob,
 };
 
@@ -26,11 +32,13 @@ mod assets;
 mod receipts;
 
 use receipts::{
-    IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, complete, receipt_item, signal_index,
+    CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, accepted_heads, committed_items, complete,
+    receipt_item, signal_index,
 };
 
 /// Quyết định áp dụng cho một ID nguồn có xung đột.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ImportDecision {
     KeepLocal,
     TakeIncoming,
@@ -52,19 +60,51 @@ pub struct ImportResult {
     pub status: JobStatus,
 }
 
-/// Ghi một lượt nhập vào đúng kho đã giữ vùng tạm. Trả `conflict.state`
-/// nếu chưa đồng ý nhập phần hiểu được hoặc việc đã có tiến độ cần P-A26.
-/// Lỗi lô làm lùi dữ liệu và toàn bộ biên nhận của lô đó.
+/// Ghi hoặc tiếp tục nhập cùng yêu cầu vào kho đích. Trả `conflict.state`
+/// nếu yêu cầu không khớp hoặc tác giả chưa chấp thuận nhập phần hiểu được.
 pub fn vault_import(
     vault: &Vault,
     staged: StagedImport,
     codecs: &RestoreCodecRegistry<'_>,
     request: &ImportRequest,
 ) -> Result<ImportResult, AppError> {
+    vault_import_with_cancel(vault, staged, codecs, request, &AtomicBool::new(false))
+}
+
+/// Ghi hoặc tiếp tục nhập và đọc cờ hủy trước mỗi lô. Khi hủy trả
+/// `op.cancelled` và giữ dữ liệu, ánh xạ và biên nhận của các lô đã commit.
+pub fn vault_import_with_cancel(
+    vault: &Vault,
+    staged: StagedImport,
+    codecs: &RestoreCodecRegistry<'_>,
+    request: &ImportRequest,
+    cancel: &AtomicBool,
+) -> Result<ImportResult, AppError> {
     if staged.directory().parent() != Some(vault.directory()) {
         return Err(conflict("Import staging belongs to another vault"));
     }
     let manifest = staged.manifest();
+    let scope = manifest.scope;
+    let clock = SystemClock::default();
+    let proof = ImportProof::new(vault, &staged, request)?;
+    let previous = job_status(vault, staged.job_id)?;
+    let has_job = previous.is_some();
+    if let Some(status) = previous.filter(|status| status.phase == JobPhase::Done) {
+        let unsupported_codecs = status
+            .receipt
+            .as_ref()
+            .and_then(|report| report.get("unsupported_codecs"))
+            .and_then(|codecs| serde_json::from_value(codecs.clone()).ok())
+            .ok_or_else(|| {
+                AppError::new("db.integrity").with_detail("Invalid import codec receipt")
+            })?;
+        proof.finish(vault, &staged, &status, &clock)?;
+        return Ok(ImportResult {
+            scope,
+            unsupported_codecs,
+            status,
+        });
+    }
     require_matching_library(vault, manifest)?;
     let unsupported_codecs = staged.unsupported_codecs().to_vec();
     if !request.allow_partial && !unsupported_codecs.is_empty() {
@@ -79,18 +119,15 @@ pub fn vault_import(
             codec.validate(record)?;
         }
     }
-    let scope = manifest.scope;
+    proof.bind(&staged, has_job, &clock)?;
     let foreign_records = foreign::read(source, staged.directory())?;
     let mut assets = assets::prepare(vault, &staged)?;
-    let job = vault.enqueue_job(JobRequest {
+    vault.enqueue_job(JobRequest {
         job_id: staged.job_id,
         job_kind: "vault_import",
         scope_id: None,
         format_code: Some("package"),
     })?;
-    if job.phase != JobPhase::Queued {
-        return Err(conflict("Import job already started"));
-    }
     let mut import = ImportRun {
         vault,
         staged: &staged,
@@ -99,18 +136,28 @@ pub fn vault_import(
         changed: false,
         scope_id: None,
         deferred: Vec::new(),
+        committed: CommittedItems::new(),
+        created_objects: BTreeSet::new(),
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
     let mut foreign_records = Some(foreign_records);
-    let status = vault.run_job(staged.job_id, &AtomicBool::new(false), |tx, _| {
+    let status = vault.run_job(staged.job_id, cancel, |tx, _| {
         let now = vault.utc_now_ms()?;
         // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
         tx.pragma_update(None, "defer_foreign_keys", true)?;
         let mut count = 0;
         if first {
             first = false;
-            count = import.core(tx, &request.decisions, &mut assets, now)?;
+            import.committed = committed_items(tx, staged.job_id)?;
+            import.changed = import.committed.values().any(|item| item.changed());
+            import.created_objects = import
+                .committed
+                .iter()
+                .filter(|(key, item)| key.starts_with("object:") && item.changed())
+                .filter_map(|(_, item)| item.target)
+                .collect();
+            count = import.core(tx, &request.decisions, &proof, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -125,14 +172,23 @@ pub fn vault_import(
                 .as_ref()
                 .ok_or_else(|| conflict("Missing import reconciliation"))?;
             let mut changed = false;
+            let mut processed = 0;
             for record in records {
-                changed |= apply_module(tx, &staged, plan, codec, name, record)?;
+                let id = require_uuid(record, "id")?;
+                let key = format!("{name}:{id}");
+                if let Some(item) = import.committed.get(&key) {
+                    item.require_copy_target(uuid(&plan.remap(record), "id"))?;
+                    continue;
+                }
+                let created = import.created_objects.contains(&id);
+                changed |= apply_module(tx, &staged, plan, codec, &key, record, created)?;
+                processed += 1;
             }
             if changed {
                 signal_index(tx, now)?;
                 import.changed = true;
             }
-            count = item_count(records.len())?;
+            count = item_count(processed)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -157,13 +213,22 @@ pub fn vault_import(
                 .checked_add(item_count(records.len())?)
                 .ok_or_else(|| unreadable("Too many imported items"))?;
         }
-        let report = complete(tx, &staged, import.scope_id, import.changed, now)?;
+        let report = complete(
+            tx,
+            &staged,
+            proof.receipt_id(),
+            import.scope_id,
+            import.changed,
+            now,
+        )?;
         check_references(tx)?;
         Ok(JobBatch::Done {
             item_count: count,
             receipt: Some(report),
         })
     })?;
+    crate::common::breakpoint::breakpoint!("import.after_final_commit");
+    proof.finish(vault, &staged, &status, &clock)?;
     Ok(ImportResult {
         scope,
         unsupported_codecs,
@@ -197,6 +262,8 @@ struct ImportRun<'a, 'b> {
     changed: bool,
     scope_id: Option<Uuid>,
     deferred: Vec<&'a Value>,
+    committed: CommittedItems,
+    created_objects: BTreeSet<Uuid>,
 }
 
 impl<'b> ImportRun<'_, 'b> {
@@ -204,12 +271,16 @@ impl<'b> ImportRun<'_, 'b> {
         &mut self,
         tx: &Transaction<'_>,
         decisions: &'b BTreeMap<Uuid, ImportDecision>,
+        proof: &ImportProof,
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
         let source = &self.staged.source;
         let accepted = accepted_heads(tx, self.staged)?;
-        let plan = Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted)?;
+        let plan =
+            Reconciliation::inspect(tx, source, decisions, &mut self.probe, &accepted, &|id| {
+                proof.copy_id(id)
+            })?;
         let mut ordered = source.package.records.iter().collect::<Vec<_>>();
         ordered.sort_by_key(|record| record_order(record["kind"].as_str().unwrap_or_default()));
         let mut rows = RestoreRows::loading(tx);
@@ -218,8 +289,10 @@ impl<'b> ImportRun<'_, 'b> {
         for record in ordered {
             if plan.refers_to_module(record) {
                 self.deferred.push(record);
-            } else {
-                changed |= self.apply_record(tx, &mut rows, &plan, record, assets, now)?;
+            } else if let Some(wrote) =
+                self.apply_record(tx, &mut rows, &plan, record, assets, now)?
+            {
+                changed |= wrote;
                 count += 1;
             }
         }
@@ -244,11 +317,15 @@ impl<'b> ImportRun<'_, 'b> {
             .ok_or_else(|| conflict("Missing import reconciliation"))?;
         let pending = std::mem::take(&mut self.deferred);
         let mut rows = RestoreRows::loading(tx);
-        for record in &pending {
-            self.changed |= self.apply_record(tx, &mut rows, &plan, record, assets, now)?;
+        let mut count = 0;
+        for record in pending {
+            if let Some(wrote) = self.apply_record(tx, &mut rows, &plan, record, assets, now)? {
+                self.changed |= wrote;
+                count += 1;
+            }
         }
         self.reconciliation = Some(plan);
-        item_count(pending.len())
+        item_count(count)
     }
 
     fn apply_record(
@@ -259,16 +336,32 @@ impl<'b> ImportRun<'_, 'b> {
         original: &Value,
         assets: &mut assets::Prepared,
         now: UtcMs,
-    ) -> Result<bool, AppError> {
+    ) -> Result<Option<bool>, AppError> {
         let source = &self.staged.source;
         let kind = text(original, "kind")?;
         if original["codec_version"].as_u64() != Some(1) {
             return Err(unreadable(format!("Unsupported version of record: {kind}")));
         }
         let record = plan.remap(original);
+        let mut target = uuid(&record, "id")
+            .or_else(|| uuid(&record, "doc_id"))
+            .or_else(|| match kind {
+                "object" => uuid(&record, "object_id"),
+                "scope" => uuid(&record, "scope_id"),
+                _ => None,
+            });
         let comparison = self.probe.compare(tx, &record)?;
+        // Biên nhận mang khóa nguồn, kể cả khi đối tượng có ID đích mới.
+        let key = if *original != record {
+            self.probe.compare(tx, original)?.key
+        } else {
+            comparison.key
+        };
+        if let Some(item) = self.committed.get(&key) {
+            item.require_copy_target(target)?;
+            return Ok(None);
+        }
         let copied = plan.is_copy(original);
-        let mut target = uuid(&record, "id").or_else(|| uuid(&record, "doc_id"));
         let mut changed = false;
         let result = if plan.identity_conflict(original) {
             if comparison.state == Match::Same {
@@ -339,14 +432,8 @@ impl<'b> ImportRun<'_, 'b> {
         } else {
             UNRESOLVED
         };
-        // Lưu khóa nguồn cho P-A26, kể cả khi đối tượng có ID đích mới.
-        let key = if *original != record {
-            self.probe.compare(tx, original)?.key
-        } else {
-            comparison.key
-        };
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
-        Ok(changed)
+        Ok(Some(changed))
     }
 }
 
@@ -355,14 +442,15 @@ fn apply_module(
     staged: &StagedImport,
     plan: &Reconciliation<'_>,
     codec: &dyn super::super::package::RestoreCodec,
-    name: &str,
+    key: &str,
     original: &Value,
+    created_by_job: bool,
 ) -> Result<bool, AppError> {
     let id = require_uuid(original, "id")?;
     let record = plan.remap(original);
     let target = require_uuid(&record, "id")?;
     let kind = text(&record, "kind")?;
-    let (result, changed) = if target != id || !plan.previously_had_module(id) {
+    let (result, changed) = if target != id || created_by_job || !plan.previously_had_module(id) {
         codec.validate(&record)?;
         codec.load(tx, std::slice::from_ref(&record))?;
         codec.verify(tx, std::slice::from_ref(&record))?;
@@ -388,14 +476,7 @@ fn apply_module(
             Err(error) => return Err(error),
         }
     };
-    receipt_item(
-        tx,
-        staged.job_id,
-        &format!("{name}:{id}"),
-        result,
-        Some(target),
-        Some(kind),
-    )?;
+    receipt_item(tx, staged.job_id, key, result, Some(target), Some(kind))?;
     Ok(changed)
 }
 
@@ -417,7 +498,7 @@ fn target_scope(
     ).optional()?)
 }
 
-fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
+pub(super) fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
     let bad: Option<(String, String)> = tx
         .query_row(
             r#"SELECT "table", parent FROM pragma_foreign_key_check LIMIT 1"#,
@@ -459,6 +540,6 @@ fn item_count(count: usize) -> Result<u32, AppError> {
     u32::try_from(count).map_err(|_| unreadable("Too many imported items"))
 }
 
-fn conflict(detail: impl Into<String>) -> AppError {
+pub(super) fn conflict(detail: impl Into<String>) -> AppError {
     AppError::new("conflict.state").with_detail(detail.into())
 }

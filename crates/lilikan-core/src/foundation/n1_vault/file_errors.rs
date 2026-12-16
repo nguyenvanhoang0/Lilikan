@@ -2,7 +2,12 @@
 
 #![allow(dead_code, reason = "P-A16, P-A17 và P-A18 sẽ nối điểm gọi")]
 
-use std::{io, sync::LazyLock, time::Duration};
+use std::{
+    fs::File,
+    io::{self, Seek, SeekFrom},
+    sync::LazyLock,
+    time::Duration,
+};
 
 use serde::Deserialize;
 use serde_json::json;
@@ -125,6 +130,26 @@ pub(super) fn with_file_retry<T>(
     operation: impl FnMut() -> io::Result<T>,
 ) -> Result<T, AppError> {
     retry_file_operation(clock, RetryPolicy::catalog()?, operation)
+}
+
+/// Ghi một khối tại đúng độ lệch, kể cả khi lần ghi trước chỉ ghi được một phần.
+pub(super) fn write_chunk_at(
+    clock: &dyn Clock,
+    file: &mut File,
+    offset: u64,
+    bytes: &[u8],
+    fault_point: &'static str,
+) -> Result<(), AppError> {
+    with_file_retry(clock, || {
+        file.seek(SeekFrom::Start(offset))?;
+        #[cfg(test)]
+        return crate::common::file_ops::write_all(fault_point, file, bytes);
+        #[cfg(not(test))]
+        {
+            let _ = fault_point;
+            io::Write::write_all(file, bytes)
+        }
+    })
 }
 
 fn retry_file_operation<T>(

@@ -98,6 +98,15 @@ impl Fixture {
         let root = std::env::temp_dir().join(format!("lilikan-p-a25-{}", Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
         let vault = Vault::open(root.join("workspace")).unwrap();
+        vault.write(DbFile::Workspace, |tx| {
+            let version: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
+            tx.execute(
+                "INSERT INTO vault_info (singleton, vault_id, format_version, created_utc_ms, created_app_version)
+                 VALUES (1, ?1, ?2, 1, ?3)",
+                params![Uuid::new_v4().as_bytes(), version, env!("CARGO_PKG_VERSION")],
+            )?;
+            Ok(())
+        }).unwrap();
         Self {
             vault,
             root: TestDirectory(root),

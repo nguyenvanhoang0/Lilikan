@@ -9,9 +9,12 @@ mod limits;
 mod preview;
 mod reconcile;
 mod records;
+mod resume;
 mod staging;
 
-pub use apply::{ImportDecision, ImportRequest, ImportResult, vault_import};
+pub use apply::{
+    ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
+};
 pub use staging::{StagedImport, stage_import_package};
 
 use std::path::Path;

@@ -50,6 +50,7 @@ impl<'a> Reconciliation<'a> {
         decisions: &'a BTreeMap<Uuid, ImportDecision>,
         probe: &mut CompareRows,
         accepted: &AcceptedHeads,
+        copy_id: &impl Fn(Uuid) -> Uuid,
     ) -> Result<Self, AppError> {
         let records = &source.package.records;
         let chapters = records
@@ -62,7 +63,7 @@ impl<'a> Reconciliation<'a> {
             copies: decisions
                 .iter()
                 .filter(|(_, decision)| **decision == ImportDecision::Copy)
-                .map(|(id, _)| (*id, Uuid::new_v4()))
+                .map(|(id, _)| (*id, copy_id(*id)))
                 .collect(),
             library_aliases: library_aliases(db, records)?,
             chapters,
@@ -133,11 +134,16 @@ impl<'a> Reconciliation<'a> {
             records
                 .iter()
                 .chain(source.module_records.values().flatten()),
+            copy_id,
         );
         Ok(plan)
     }
 
-    fn extend_copies<'r>(&mut self, records: impl Iterator<Item = &'r Value>) {
+    fn extend_copies<'r>(
+        &mut self,
+        records: impl Iterator<Item = &'r Value>,
+        copy_id: &impl Fn(Uuid) -> Uuid,
+    ) {
         let mut children = BTreeMap::<Uuid, Vec<Uuid>>::new();
         for (&doc, &chapter) in &self.chapters {
             children.entry(chapter).or_default().push(doc);
@@ -167,7 +173,7 @@ impl<'a> Reconciliation<'a> {
             for child in children.get(&id).into_iter().flatten() {
                 if let std::collections::btree_map::Entry::Vacant(entry) = self.copies.entry(*child)
                 {
-                    entry.insert(Uuid::new_v4());
+                    entry.insert(copy_id(*child));
                     pending.push(*child);
                 }
             }
