@@ -40,11 +40,11 @@ Trong miền: Wiki cơ bản v1, phạm vi Truyện dùng hồ sơ Dùng chung c
 
 ## Nghiệm thu
 
-- [ ] Không có tham chiếu Dùng chung → `None`.
-- [ ] Sửa tiêu đề hồ sơ được tham chiếu → dấu đổi; sửa hồ sơ không được tham chiếu → dấu giữ.
-- [ ] Sửa giá trị mục con, Lưu trữ hồ sơ, thêm và bỏ tham chiếu → dấu đổi từng ca.
-- [ ] Hai lần gọi liên tiếp trên cùng dữ liệu, và một lần trên bản sao dữ liệu mở ở tiến trình khác → cùng chuỗi.
-- [ ] Ca đi qua `Backup::status` với closure bọc hàm này: sửa Wiki Dùng chung mà `commit_seq` Truyện giữ nguyên → `pending`, đúng ca 13 của P-A16.
+- [x] Không có tham chiếu Dùng chung → `None`.
+- [x] Sửa tiêu đề hồ sơ được tham chiếu → dấu đổi; sửa hồ sơ không được tham chiếu → dấu giữ.
+- [x] Sửa giá trị mục con, Lưu trữ hồ sơ, thêm và bỏ tham chiếu → dấu đổi từng ca.
+- [x] Hai lần gọi liên tiếp trên cùng dữ liệu, và một lần trên bản sao dữ liệu mở ở tiến trình khác → cùng chuỗi.
+- [x] Ca đi qua `Backup::status` với closure bọc hàm này: sửa Wiki Dùng chung mà `commit_seq` Truyện giữ nguyên → `pending`, đúng ca 13 của P-A16.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -53,4 +53,10 @@ Nối vào lệnh Tauri (P-B24); dấu cho dữ liệu Dùng chung ngoài Wiki; 
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm DDL M2 và sổ N1/N2 để xác định cột cần lấy, `m02_wiki/value.rs` để nhận diện giá trị `ref`, §7.3 đặc tả 17 và quyết định #279 để đối chiếu độ phủ. Xem chữ ký, bộ thử của A16 và `storage/{mod,workspace_marks}.rs` để dựng ca đổi Wiki ở cùng mốc; tra danh mục, quyền sở hữu, mẫu Bàn giao, mẫu PR và danh sách tự duyệt.
+- **Đã xong** `m02_wiki::shared_wiki_stamp(&Transaction, Uuid)` trả dấu SHA-256 của các hồ sơ Dùng chung thuộc Thư viện mà phạm vi đang tham chiếu. Hàm đưa cả giá trị và mốc cập nhật vào dấu để thấy thay đổi trong cùng mili giây.
+- **Kiểm** 10 ca đỏ tại hành vi cũ, gồm ca `Backup::status` vẫn `up_to_date` sau sửa Wiki ở cùng `commit_seq`, và 2 ca hồi quy xanh. Sau sửa, 12/12 ca đạt.
+- **Còn mở** Bộ kiểm đầy đủ, CI và P-B24 nối hàm vào adapter.
+- **Tiêu hao** Một phiên. Môi trường không cung cấp số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Nếu nội dung Doc thân hồ sơ đổi mà `body_doc_id` giữ nguyên, có cần làm đổi dấu ở phiếu sau không? P-M15 băm các hàng Wiki trực tiếp và ID Doc.

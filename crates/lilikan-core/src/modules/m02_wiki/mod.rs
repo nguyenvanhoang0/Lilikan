@@ -18,12 +18,14 @@ pub mod definition;
 pub mod lifecycle;
 mod restore;
 pub mod section;
+mod shared_stamp;
 pub mod value;
 
 #[cfg(test)]
 mod tests;
 
 pub use restore::{WikiProfileRecord, load_wiki_profile};
+pub use shared_stamp::shared_wiki_stamp;
 
 const PROFILE_KIND: &str = "wiki_profile";
 const WIKI_FEATURE: &str = "wiki.prof";
