@@ -1,0 +1,83 @@
+# P-T14 · Thiết kế trên canvas: Ghép Wiki: hồ sơ và gợi ý
+
+- **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
+- **Ảnh hưởng đến** Bảng canvas gốc của nhóm N4 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
+
+## Mục lục đọc
+
+**4 mục · khoảng 6.700 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 150–164 | 150–164 | 146 |
+| 3 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | toàn tệp | 1–160 | 2.728 |
+| 4 | `docs/thiet-ke/van-ban/A9-Ho-so-Wiki.md` | toàn tệp | 1–130 | 2.079 |
+
+## Mục tiêu
+
+Ghép hồ sơ Wiki (tạo, sửa trường, biểu tượng, quan hệ) vào A0, rồi gợi ý và duyệt dùng chung form hồ sơ đó. Làm hồ sơ (A15, A9, A4) trước, gợi ý (A6) và duyệt (A7) sau.
+
+## Việc cần vẽ
+
+Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+
+1. **Hồ sơ chi tiết** (Một phần, A0 · A9) và **Trang Wiki đầy đủ** (Một phần).
+2. **Tạo hồ sơ** (A15): hiện A0 không có nút tạo (F1).
+3. **Biểu tượng hồ sơ** (A4, F24), **Quan hệ, gia phả, nơi chốn** (A18; lối vào đã chốt ở A1.2 #83).
+4. **Gợi ý từ bản văn** (A6), **Duyệt Wiki sau Chương** (A7).
+5. **CRUD trường**: hồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán (F3). A1.2 hàng 9, 11, 12, 20.
+6. **Duyệt ý tưởng thành hồ sơ** (WIKI-05): chờ trang Ý tưởng ở P-T18; chỉ để chỗ nối.
+
+Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
+
+## Điểm tương tác phải chốt
+
+- Chọn hồ sơ dùng cửa sổ lớn của A11 (hàng trăm hồ sơ): ô tìm, phạm vi Cảnh này, Chương này, Cả Truyện, Dùng chung; không kết quả thì «+ Tạo hồ sơ ‘…’».
+- Ctrl+K là Liên kết trong vùng viết (A1.2 #83); ghi rõ chỗ tạo hồ sơ từ vùng chọn.
+- Thanh công cụ hồ sơ dính trên cùng khi cuộn (A1.2 #44).
+- Duyệt sau Chương: mỗi thay đổi một thẻ (F4: A7 68 điều khiển/màn): gom thao tác thẻ để về mức Dày trở xuống.
+
+## Chỉ số đích
+
+Tạo hồ sơ từ vùng viết ≤ 3 thao tác. A15 (F4: 62 điều khiển, 2.242 ký tự, 23 đích nhỏ) và A7 (68, 2.134) về mức Dày trở xuống, 0 đích nhỏ. Các ngưỡng chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §3.
+
+## Phạm vi sửa
+
+Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+
+## Hợp đồng
+
+Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **Cần chốt** trong bảng đối chiếu (§7 quy chuẩn), không tự đặt mã, tên lệnh hay số.
+
+## Miền hỗ trợ
+
+- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, năm chủ đề và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
+- **Ngoài miền:** cảm ứng, trình đọc màn hình ngoài thuộc tính ARIA ghi trong đặc tả, hệ điều hành khác, ngôn ngữ giao diện ngoài tiếng Việt.
+
+## Tiến độ
+
+- [ ] Đọc quy chuẩn và bảng nguồn; liệt kê thành phần tái dùng
+- [ ] Vẽ màn và trạng thái
+- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi việc ở «Việc cần vẽ» có màn trên canvas hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
+- [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8), Bảng tương tác không để trống cột nào.
+- [ ] Chỉ số đích đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
+- [ ] Phím mới không trùng bảng phím đã có (L3 §10, He-thiet-ke, A1.2 #11, #17, #83).
+- [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
+
+## Không làm
+
+Wiki × Timeline (đã có ở A0, N7); Mệnh đề (P-T15). Mã giao diện và nối lệnh (phiếu làn B sau).
+
+## Bàn giao
+
+- **Đã đọc** (điền khi làm)
