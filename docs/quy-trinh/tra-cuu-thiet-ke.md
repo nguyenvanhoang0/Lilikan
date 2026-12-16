@@ -226,10 +226,19 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 ## D. Thành phần mới đang vẽ hoặc vừa chốt (báo trước khi vẽ)
 
+<details>
+<summary>P-T12 · Cài đặt còn lại</summary>
+
+| Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
+|---|---|---|---|---|---|
+| Kết quả tìm cài đặt đổi tại chỗ | P-T12 | đã vẽ | [docs/thiet-ke/mau/P-T12/cai-dat.html](https://github.com/nguyenvanhoang0/Lilikan/pull/294/files) · Tìm cài đặt | Cài đặt, mọi nhóm | Hiện nhóm và giữ điều khiển hàng gốc; tìm cả phím tắt. |
+| Bảng sửa danh mục mặc định | P-T12 | đã vẽ | [docs/thiet-ke/mau/P-T12/cai-dat.html](https://github.com/nguyenvanhoang0/Lilikan/pull/294/files) · Thẻ Wiki và loại cảnh (`?man=tags`) | Thẻ Wiki, loại cảnh của Truyện mới | Dùng chung hàng màu, ẩn, tên và đặt lại. |
+| Bảng thử bộ định dạng vai trò | P-T12 | đã vẽ | [docs/thiet-ke/mau/P-T12/cai-dat.html](https://github.com/nguyenvanhoang0/Lilikan/pull/294/files) · Bộ định dạng vai trò (`?man=roles`) | Mặc định Truyện mới, bộ áp ở Truyện | Tách cấu hình, đoạn thử và tỉ lệ. |
+
+</details>
+
 Đăng ký bằng PR nhỏ riêng chỉ sửa mục này, gộp ngay; trước khi vẽ tra cả `main` và các PR đang mở ([thiet-ke-man.md](thiet-ke-man.md) §2). Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Được vẽ nhiều mẫu cho cùng một thứ: thêm hàng «mẫu 2», «mẫu 3» và ghi điểm khác; lượt chỉnh hợp chọn bản chuẩn. Trạng thái: đang vẽ → đã vẽ → đã chốt hoặc tham khảo. Cột «Bảng canvas · mục» ghi cả đường dẫn HTML tĩnh hoặc tài liệu đặc tả nếu thiết kế ở dạng đó.
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Kết quả tìm cài đặt đổi tại chỗ | P-T12 | đang vẽ | P-T12 · Tìm cài đặt | Cài đặt, mọi nhóm | Hiện nhóm và giữ điều khiển của hàng gốc; tìm cả phím tắt. |
-| Bảng sửa danh mục mặc định | P-T12 | đang vẽ | P-T12 · Thẻ Wiki và loại cảnh | Thẻ Wiki, loại cảnh của Truyện mới | Dùng chung hàng đổi tên, màu, ẩn và đặt lại; tách quyền sửa thẻ gốc và thẻ tự đặt. |
-| Bảng thử bộ định dạng vai trò | P-T12 | đang vẽ | P-T12 · Bộ định dạng vai trò | Mặc định Truyện mới, bộ định dạng áp ở Truyện | Tách cấu hình, đoạn thử và tỉ lệ; dùng in-place cho phân loại chưa chắc. |
+| (chưa có) | | | | | |
