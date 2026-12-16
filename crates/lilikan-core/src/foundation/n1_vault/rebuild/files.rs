@@ -1,11 +1,11 @@
 use std::{
     fs::{self, File, OpenOptions},
-    io::{self, Read, Seek, SeekFrom},
+    io::Read,
     path::Path,
 };
 
 use super::super::{
-    file_errors::with_file_retry,
+    file_errors::{with_file_retry, write_chunk_at},
     package::{CapturedPackage, StagingIo},
 };
 use crate::common::{clock::Clock, error::AppError};
@@ -67,21 +67,16 @@ fn copy_file(
         if len == 0 {
             break;
         }
-        with_file_retry(clock, || {
-            // Nếu lần ghi trước trả lỗi sau một phần khối, thử lại từ cùng byte.
-            destination.seek(SeekFrom::Start(offset))?;
-            write_chunk(&mut destination, &buffer[..len])
-        })?;
+        write_chunk_at(
+            clock,
+            &mut destination,
+            offset,
+            &buffer[..len],
+            "rebuild.copy_chunk",
+        )?;
         offset += len as u64;
     }
     with_file_retry(clock, || destination.sync_all())
-}
-
-fn write_chunk(file: &mut File, bytes: &[u8]) -> io::Result<()> {
-    #[cfg(test)]
-    return crate::common::file_ops::write_all("rebuild.copy_chunk", file, bytes);
-    #[cfg(not(test))]
-    io::Write::write_all(file, bytes)
 }
 
 pub(super) fn restore_assets(

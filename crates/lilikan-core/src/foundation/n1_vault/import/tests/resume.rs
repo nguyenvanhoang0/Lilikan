@@ -471,9 +471,21 @@ fn cancels_at_committed_batch_boundary_and_then_resumes() {
 #[test]
 fn staging_disk_full_is_a_workspace_error_after_partial_copy() {
     let source = Fixture::new();
-    let (path, links) = package(&source);
-    let codecs = readers(&links);
-    let target = receiver();
+    let story = story(&source);
+    lib_chapter_create(
+        source.vault(),
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: crate::common::id::StoryId(story),
+            context_id: None,
+            volume_id: None,
+        },
+        2,
+    )
+    .unwrap();
+    let path = capture(&source, story, &CodecRegistry::default());
+    let codecs = RestoreCodecRegistry::default();
+    let mut target = receiver();
     let before = target.workspace();
     let clock = TestClock::new(1);
     let job = Uuid::new_v4();
@@ -488,17 +500,57 @@ fn staging_disk_full_is_a_workspace_error_after_partial_copy() {
     )
     .unwrap();
     assert_eq!(visits[point], 1);
-    let staged = target.vault().directory().join(format!(".tmp-{job}"));
-    let relative = manifest(&path)["files"][0]["path"]
-        .as_str()
-        .unwrap()
-        .to_owned();
-    assert_eq!(
-        fs::read(staged.join(&relative)).unwrap(),
-        fs::read(path.join(relative)).unwrap()[..7]
+    assert!(
+        fs::read_dir(target.vault().directory())
+            .unwrap()
+            .all(|entry| !entry
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".tmp-"))
     );
     assert_eq!(target.workspace(), before);
-    assert_eq!(stage.err().unwrap().code, "db.disk_full");
+    let error = stage.err().unwrap();
+    assert_eq!(error.code, "db.disk_full");
+    assert!(error.retry);
+    let counts = |target: &Fixture| {
+        target
+            .vault()
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT (SELECT count(*) FROM op_jobs), (SELECT count(*) FROM op_item_results),
+                        (SELECT count(*) FROM import_receipts), (SELECT count(*) FROM chapters)",
+                    [],
+                    |row| {
+                        Ok((
+                            row.get::<_, i64>(0)?,
+                            row.get::<_, i64>(1)?,
+                            row.get::<_, i64>(2)?,
+                            row.get::<_, i64>(3)?,
+                        ))
+                    },
+                )?)
+            })
+            .unwrap()
+    };
+    assert_eq!(counts(&target), (0, 0, 0, 0));
+
+    reopen(&mut target);
+    let request = ImportRequest::default();
+    let first = receive(&target, &path, job, &codecs, &request)
+        .unwrap()
+        .status;
+    assert_eq!(first.phase, JobPhase::Done);
+    assert!(first.item_count > 0);
+    assert_eq!(counts(&target), (1, first.item_count, 1, 1));
+    let committed = target.workspace().1;
+    let replay = receive(&target, &path, job, &codecs, &request)
+        .unwrap()
+        .status;
+    assert_eq!(replay.receipt, first.receipt);
+    assert_eq!(counts(&target), (1, first.item_count, 1, 1));
+    assert_eq!(target.workspace().1, committed);
+    open_package(&path, &CodecRegistry::default()).unwrap();
 }
 
 // Nghiệm thu P-A26 ca 4: khóa đường chép theo đúng ngân sách thử lại P-A23.
@@ -507,10 +559,11 @@ fn staging_sharing_violation_uses_the_package_retry_budget() {
     let source = Fixture::new();
     let (path, links) = package(&source);
     let codecs = readers(&links);
-    let target = receiver();
+    let mut target = receiver();
     let before = target.workspace();
     let clock = TestClock::new(1);
     let point = "import.stage_copy";
+    let job = Uuid::new_v4();
     const ATTEMPTS: usize = 5;
     let schedule = (1..=ATTEMPTS)
         .map(|hit| {
@@ -522,7 +575,7 @@ fn staging_sharing_violation_uses_the_package_retry_budget() {
         })
         .collect::<Vec<_>>();
     let (stage, visits) = with_faults(&schedule, || {
-        stage_with_clock(target.vault(), &path, Uuid::new_v4(), &codecs, &clock)
+        stage_with_clock(target.vault(), &path, job, &codecs, &clock)
     })
     .unwrap();
     assert_eq!(visits[point], ATTEMPTS);
@@ -534,6 +587,27 @@ fn staging_sharing_violation_uses_the_package_retry_budget() {
         error.detail.as_deref(),
         Some(r#"{"reason":"share_violation"}"#)
     );
+
+    reopen(&mut target);
+    let result = receive(&target, &path, job, &codecs, &ImportRequest::default()).unwrap();
+    assert_eq!(result.status.phase, JobPhase::Done);
+}
+
+// Nghiệm thu P-A26 ca kề bên: tên vùng tạm đã có mà thiếu căn cứ.
+#[test]
+fn staging_preserves_an_existing_directory_without_proof() {
+    let source = Fixture::new();
+    let (path, links) = package(&source);
+    let target = receiver();
+    let job = Uuid::new_v4();
+    let directory = target.vault().directory().join(format!(".tmp-{job}"));
+    fs::create_dir(&directory).unwrap();
+    let existing = directory.join("existing");
+    fs::write(&existing, b"keep").unwrap();
+
+    let result = stage_import_package(target.vault(), &path, job, &readers(&links));
+    assert_eq!(result.err().unwrap().code, "conflict.state");
+    assert_eq!(fs::read(existing).unwrap(), b"keep");
 }
 
 #[derive(Default)]

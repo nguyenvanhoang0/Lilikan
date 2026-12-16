@@ -2,7 +2,7 @@
 
 use std::{
     fs::{self, File, OpenOptions},
-    io::{self, Read, Seek, SeekFrom},
+    io::{self, Read},
     path::{Path, PathBuf},
 };
 
@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use super::{
     super::{
-        file_errors::with_file_retry,
+        file_errors::{with_file_retry, write_chunk_at},
         jobs::JobPhase,
         package::{
             CodecRegistry, PackageManifest, RestoreCodecRegistry, RestorePackage,
@@ -120,33 +120,59 @@ pub(super) fn stage_with_clock(
             fresh: false,
         });
     }
-    staging_io(clock, || fs::create_dir(&directory))?;
-
-    let mut total = 0_u64;
-    for entry in &original.files {
-        let bytes = copy(&path, &directory, &entry.path, entry.bytes, clock)?;
-        if bytes != entry.bytes {
-            return Err(AppError::new("io.unreadable").with_detail(entry.path.clone()));
+    // Chỉ công bố đường dẫn của job khi bản chép đã qua xác thực.
+    let attempt = vault.directory().join(format!(".tmp-{}", Uuid::new_v4()));
+    staging_io(clock, || fs::create_dir(&attempt))?;
+    let prepared =
+        copy_and_verify(&path, &attempt, &original, limits, codecs, clock).and_then(|source| {
+            staging_io(clock, || fs::rename(&attempt, &directory))?;
+            Ok(source)
+        });
+    let source = match prepared {
+        Ok(source) => source,
+        Err(error) => {
+            // Giữ lỗi gốc. Nếu tệp còn bị khóa, tên riêng của lượt chép
+            // vẫn cho phép cùng job thử lại.
+            let _ = staging_io(clock, || fs::remove_dir_all(&attempt));
+            return Err(error);
         }
-        total = total.saturating_add(bytes);
-    }
-    let remaining = limits.bytes.saturating_sub(total);
-    let bytes = copy(&path, &directory, MANIFEST, remaining, clock)?;
-    limits.check(
-        total.saturating_add(bytes),
-        original.files.len() as u64 + 1,
-        MANIFEST,
-    )?;
-    let source = open_package_for_restore(&directory, codecs, clock)?;
-    if source.package.manifest != original {
-        return Err(AppError::new("conflict.state").with_detail("Package changed while staging"));
-    }
+    };
     Ok(StagedImport {
         directory,
         source,
         job_id,
         fresh: true,
     })
+}
+
+fn copy_and_verify(
+    path: &Path,
+    directory: &Path,
+    original: &PackageManifest,
+    limits: Limits,
+    codecs: &RestoreCodecRegistry<'_>,
+    clock: &dyn Clock,
+) -> Result<RestorePackage, AppError> {
+    let mut total = 0_u64;
+    for entry in &original.files {
+        let bytes = copy(path, directory, &entry.path, entry.bytes, clock)?;
+        if bytes != entry.bytes {
+            return Err(AppError::new("io.unreadable").with_detail(entry.path.clone()));
+        }
+        total = total.saturating_add(bytes);
+    }
+    let remaining = limits.bytes.saturating_sub(total);
+    let bytes = copy(path, directory, MANIFEST, remaining, clock)?;
+    limits.check(
+        total.saturating_add(bytes),
+        original.files.len() as u64 + 1,
+        MANIFEST,
+    )?;
+    let source = open_package_for_restore(directory, codecs, clock)?;
+    if &source.package.manifest != original {
+        return Err(AppError::new("conflict.state").with_detail("Package changed while staging"));
+    }
+    Ok(source)
 }
 
 fn copy(
@@ -172,18 +198,14 @@ fn copy(
         if count == 0 {
             break;
         }
-        // Mỗi lần thử lại bắt đầu tại cùng vị trí của khối.
-        staging_io(clock, || {
-            output.seek(SeekFrom::Start(copied))?;
-            #[cfg(test)]
-            return crate::common::file_ops::write_all(
-                "import.stage_copy",
-                &mut output,
-                &buffer[..count],
-            );
-            #[cfg(not(test))]
-            std::io::Write::write_all(&mut output, &buffer[..count])
-        })?;
+        write_chunk_at(
+            clock,
+            &mut output,
+            copied,
+            &buffer[..count],
+            "import.stage_copy",
+        )
+        .map_err(staging_error)?;
         copied += count as u64;
     }
     staging_io(clock, || output.sync_all())?;
@@ -194,11 +216,13 @@ pub(super) fn staging_io<T>(
     clock: &dyn Clock,
     operation: impl FnMut() -> io::Result<T>,
 ) -> Result<T, AppError> {
-    with_file_retry(clock, operation).map_err(|error| {
-        if error.code == "io.disk_full" {
-            AppError::new("db.disk_full")
-        } else {
-            error
-        }
-    })
+    with_file_retry(clock, operation).map_err(staging_error)
+}
+
+fn staging_error(error: AppError) -> AppError {
+    if error.code == "io.disk_full" {
+        AppError::new("db.disk_full")
+    } else {
+        error
+    }
 }
