@@ -64,6 +64,10 @@
     },
   ];
 
+  const optionCount = groups.reduce(
+    (count, group) => count + group.options.length,
+    0,
+  );
   const unit = t(`${key}.unit`);
   let single = $state("");
   let multiple = $state<string[]>([]);
@@ -74,7 +78,7 @@
 <div class="examples">
   <section data-picker-example="single">
     <h3>{t(`${key}.single`)}</h3>
-    {#if usesPicker({ multiple: false, grouped: groups.length > 1 })}
+    {#if usesPicker({ optionCount, multiple: false, grouped: true })}
       <Picker
         label={t(`${key}.single_label`)}
         {unit}
