@@ -232,4 +232,4 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
 | (chưa có) | | | | | |
-| Mốc đồ thị có vùng bấm 24 px | P-T20 | đang vẽ | Bảng Phiên bản và nhánh · Bản đồ phiên bản và Sơ đồ nhánh | Bản đồ phiên bản của Chương, sơ đồ nhánh của Truyện | Biến thể mốc A13: giữ hình nhỏ, tăng vùng bấm và khoảng cách, chia sẻ đường mở menu bằng chuột và bàn phím. |
+| Mốc đồ thị có vùng bấm 24 px | P-T20 | đã vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html` · mục 5 | Bản đồ phiên bản của Chương, sơ đồ nhánh của Truyện | Biến thể mốc A13: giữ hình nhỏ, tăng vùng bấm và khoảng cách, chia sẻ đường mở menu bằng chuột và bàn phím. |
