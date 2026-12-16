@@ -83,7 +83,7 @@ Mỗi màn có: bình thường; trống (lần đầu và sau khi lọc); đang
 ### 8.1. Dạng thiết kế được nhận
 
 - **Bảng trên canvas** (mặc định).
-- **HTML tĩnh**: một tệp HTML tự chứa (một tệp, không gọi mạng, dùng biến token của chủ đề), đặt thành bảng trên canvas hoặc ở `docs/thiet-ke/mau/<mã phiếu>/`. Được dùng **dữ liệu mẫu tạm** nhúng trong tệp (JSON hay mảng JS) khi cần thấy màn có số lượng thật (500 Chương, 300 hồ sơ, tên dài); ghi rõ ở đầu tệp «dữ liệu mẫu, không phải hợp đồng». Dữ liệu mẫu không thay bảng đối chiếu dữ liệu ở §7.
+- **HTML tĩnh**: một tệp HTML tự chứa (một tệp, không gọi mạng, dùng biến token của chủ đề; HTML + CSS là chính, JS chỉ cho logic mô phỏng theo §8.5 mục 8), đặt thành bảng trên canvas hoặc ở `docs/thiet-ke/mau/<mã phiếu>/`. Được dùng **dữ liệu mẫu tạm** nhúng trong tệp (JSON hay mảng JS) khi cần thấy màn có số lượng thật (500 Chương, 300 hồ sơ, tên dài); ghi rõ ở đầu tệp «dữ liệu mẫu, không phải hợp đồng». Dữ liệu mẫu không thay bảng đối chiếu dữ liệu ở §7.
 - **Tài liệu đặc tả + lát cắt** cho mục phức tạp (trục Timeline, sơ đồ nhánh, Bảng lệnh, lưới Wiki × Timeline…): thay vì vẽ đủ mọi màn, viết `docs/thiet-ke/dac-ta/<mã phiếu>-<tên>.md` theo chín phần ở §8.2 và vẽ **lát cắt**: những khung nhỏ chỉ chứa phần khó (một hàng, một trạng thái, một tương tác), mỗi lát cắt ghi nó thuộc dòng nào của Bảng tương tác. Màn đầy đủ để phiếu dựng ráp lại từ đặc tả.
 
 Mẫu song song, HTML tĩnh và đặc tả đều đăng ký ở §D của tra cứu như nhau.
@@ -130,7 +130,12 @@ Mọi mẫu nộp (bảng canvas hay HTML tĩnh) trình bày như một bảng m
 3. **Các mục đánh số** `<section><h2>N · Tên</h2>`. Mỗi mục mở bằng câu dẫn `.tk-sub`: nguồn (`Theo 09 §…, 17 §…, A1.2 #…`) và cách đọc mục; rồi bản thử chạy được trong `.tk-box.tk-app` (có dòng vị trí `crumb` và tiêu đề màn); chú thích `.tk-note` dưới hộp (ký hiệu, rê chuột để làm gì).
 4. **Thứ tự mục**: màn chính → biến thể và trạng thái (§6) → bảng, đặc tả → **Nguyên tắc** (mỗi nguyên tắc một thẻ: tên in đậm + 1–2 câu) → **Lối vào và số thao tác** (bảng `Lối vào | Đường đi, cách hiện | Thao tác`) → **Bảng tương tác** (§5) → **Ca kiểm** khi có. Mục Đặc tả màn chín phần (§8.2) nằm trong các mục này, không chỉ ở tệp `.md` riêng; tệp `dac-ta/` chỉ dùng cho mục phức tạp như §8.1.
 5. **Ví dụ xuyên suốt**: dữ liệu mẫu chung của canvas (Truyện «Mùa gió chướng», Chương 12 «Cầu Bến Gió») hoặc ví dụ của bảng nguồn nhóm; ghi ở câu dẫn mục 1. Chữ trên bản thử viết như sẽ hiện thật, không mã phiếu, không chữ kỹ thuật.
-6. **Tên và lớp**: `<title>Lilikan · <Tên bảng></title>`. Dùng biến token (`--bg`, `--surface`, `--ink`, `--ink2`, `--muted`, `--line`, `--line2`, `--ctl`, `--accent`) và lớp chung `.btn`, `.seg`, `.dd`; chép khối `<style>` trong `<helmet>` của A10 rồi bỏ phần không dùng. HTML tĩnh không có bộ chạy canvas (`support.js`, `{{…}}`): viết bằng JS thường trong cùng tệp.
+6. **Tên và lớp**: `<title>Lilikan · <Tên bảng></title>`. Dùng biến token (`--bg`, `--surface`, `--ink`, `--ink2`, `--muted`, `--line`, `--line2`, `--ctl`, `--accent`) và lớp chung `.btn`, `.seg`, `.dd`; chép khối `<style>` trong `<helmet>` của A10 rồi bỏ phần không dùng. Không dùng bộ chạy canvas (`support.js`, `{{…}}`).
+8. **HTML + CSS là chính, JS chỉ cho logic mô phỏng** (quyết định chủ dự án 16/12):
+   - **HTML**: đầu trang, các mục và mọi màn, trạng thái viết sẵn bằng thẻ HTML với chữ thật và thuộc tính ARIA. **Không dựng giao diện bằng JS**: không `innerHTML`, không chuỗi mẫu `` `${…}` `` sinh thẻ, không vẽ cả màn trong hàm.
+   - **CSS**: hình và trạng thái: token theo chủ đề qua `[data-chu-de="…"]` ở gốc trang; `:hover`, `:focus-visible`; trạng thái theo thuộc tính `[aria-expanded]`, `[aria-selected]`, `[aria-checked]`, `[hidden]`, `[data-…]`; `<details>` cho khối thu gọn.
+   - **JS**: một khối `<script>` ngắn cuối tệp, chỉ đổi thuộc tính và lớp (`dataset`, `aria-*`, `hidden`, `classList`, `textContent`) để mô phỏng: đổi Chủ đề, Đặt lại, mở đóng menu và hộp, chuyển tab, chọn hàng, đếm số, trạng thái lỗi hay trống. Không thư viện, không gọi mạng.
+   - Danh sách dài cho dữ liệu mẫu (500 Chương, 300 hồ sơ): hàng mẫu viết trong `<template>` HTML, JS chỉ sao chép (`cloneNode`) và điền `textContent`.
 7. **Cỡ tệp**: một tệp một bảng, khoảng 150 KB trở xuống (thay mức 50 KB ở §8.3 cho tệp theo khuôn này). Nhiều nhóm màn thì tách thành vài bảng, mỗi bảng vẫn đủ đầu trang và mục đánh số; không tách mỗi màn một tệp.
 
 ## 9. Chỉnh hợp
@@ -170,4 +175,4 @@ Mỗi phiếu tick một ô «Đạt §11.4»; ô nào dưới đây không áp 
 3. Chỉ số đích (§3 và của phiếu) đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
 4. Thiết kế ngoài phần dùng chung đã có hàng ở tra cứu §D trước khi vẽ (được vẽ thêm mẫu song song) và đã chuyển «đã vẽ» khi xong.
 5. Phím mới không trùng bảng phím đã dùng (tra cứu §A6) và theo quy tắc bộ gõ ở §5.
-6. Mẫu trình bày theo khuôn bảng A (§8.5): đầu trang có câu ý chính, Chủ đề, Đặt lại; các mục đánh số có câu dẫn nguồn và bản thử trong hộp; có mục Nguyên tắc và Lối vào và số thao tác.
+6. Mẫu trình bày theo khuôn bảng A (§8.5): đầu trang có câu ý chính, Chủ đề, Đặt lại; các mục đánh số có câu dẫn nguồn và bản thử trong hộp; có mục Nguyên tắc và Lối vào và số thao tác; giao diện viết bằng HTML + CSS, JS chỉ đổi thuộc tính để mô phỏng (§8.5 mục 8).
