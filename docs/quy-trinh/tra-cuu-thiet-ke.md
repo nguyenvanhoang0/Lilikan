@@ -231,5 +231,5 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Lối mở Công cụ và kiểm tra tại mục đang dùng | P-T11 | đang vẽ | `docs/thiet-ke/mau/P-T11/bo-cong-cu.html` · Lối vào theo phạm vi, Đổi mức tại chỗ | Trang Truyện, Quyển, Soạn thảo, Timeline, Wiki × Timeline | Tái dùng nút, menu và Xem trước tác động; thêm quy tắc phạm vi, mục đích và trả focus. |
-| Dòng mô-đun thu gọn trong Tinh chỉnh | P-T11 | đang vẽ | `docs/thiet-ke/mau/P-T11/bo-cong-cu.html` · Tinh chỉnh theo từng dòng | Công cụ và kiểm tra của Truyện và Quyển | Tái dùng dòng thiết lập và công tắc P11; phần chi tiết chỉ mở cho dòng đang chỉnh. |
+| Lối mở Công cụ và kiểm tra tại mục đang dùng | P-T11 | đã vẽ | `docs/thiet-ke/mau/P-T11/bo-cong-cu.html#loi-vao` và `#doi-muc` (PR #313) | Trang Truyện, Quyển, Soạn thảo, Timeline, Wiki × Timeline | Tái dùng nút, menu và Xem trước tác động; thêm quy tắc phạm vi, mục đích và trả focus. |
+| Dòng mô-đun thu gọn trong Tinh chỉnh | P-T11 | đã vẽ | `docs/thiet-ke/mau/P-T11/bo-cong-cu.html#tinh-chinh` (PR #313) | Công cụ và kiểm tra của Truyện và Quyển | Tái dùng dòng thiết lập và công tắc P11; phần chi tiết chỉ mở cho dòng đang chỉnh. |
