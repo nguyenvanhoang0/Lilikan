@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N9 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -68,14 +68,15 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1: nhãn F5 và các cập nhật sơ đồ/số đo nằm trong đặc tả của mẫu để TL đưa vào canvas (§11.1, §8.3).
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -84,4 +85,11 @@ Cài đặt › Dữ liệu (B4, P-B26). Mã giao diện và nối lệnh (phi�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra §A–D, P10b 8–68, A14 8–54, A1.1 82–124, L3 95–147, 16 183–201, 09 346–365 và 559–577, 17 124–159. A0 231–264 để xác nhận ô tìm và lối lịch sử/xuất, vì P10b và F4 thiếu phần bố cục. Các đoạn còn lại ghi tại [Đoạn tra bổ sung](../thiet-ke/dac-ta/P-T12-cai-dat-con-lai.md#đoạn-tra-bổ-sung).
+- **Mẫu** [Cài đặt](../thiet-ke/mau/P-T12/cai-dat.html), [đặc tả và cập nhật F1/F2/F4/F5](../thiet-ke/dac-ta/P-T12-cai-dat-con-lai.md#thay-đổi-đề-nghị-cho-f1-f2-f4-và-f5). Bản sao nguồn ở `ed383b7`; số đo sau từ HTML.
+- **Số đo** Điều khiển/ký tự: Thư viện 36/1.683 → 17/422; Giao diện › Soạn thảo 37/1.510 → 19/645; Thanh 41/1.255 → 18/547. Tìm thấy hàng trong 2 thao tác. Màn nhiều chữ nhất trong các ca đo có 1.017 ký tự; đích bấm nhỏ nhất 26 px.
+- **Thành phần mới** Kết quả tìm đổi tại chỗ, bảng sửa danh mục mặc định, bảng thử bộ định dạng vai trò. Đăng ký và vị trí mẫu ở [PR #298](https://github.com/nguyenvanhoang0/Lilikan/pull/298).
+- **Phím mới** Không thêm. Ctrl+, đặt focus vào ô tìm; Telex/VNI giữ quyền xử lý trong lúc ghép chữ.
+- **Cần chốt** Hợp đồng lưu bộ vai trò/cấu hình mặc định, xuất nhật ký và bộ tài nguyên trợ giúp/giấy phép. Mẫu dùng dữ liệu tạm. Đã thử trên Chromium, phần Telex/VNI và hộp tệp Windows là ca duyệt bản dựng.
+- **Tiêu hao** Không có số đo % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh trong phiên này; 1 phiên.
+- **Câu hỏi cho chủ dự án** Có đồng ý đặt hai danh mục dưới mặc định Truyện mới của B4 và cho gỡ chỉ mục tự đặt? Kho chỉ đọc có cho xuất nhật ký cá nhân đã ghi không?
