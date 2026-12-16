@@ -230,4 +230,8 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| (chưa có) | | | | | |
+| Hàng mô-đun theo phạm vi | P-T11 | đang vẽ | P-T11 · Tinh chỉnh | Công cụ và kiểm tra Truyện, Quyển; Cài đặt mặc định | Ghép công tắc và mức với nguồn cấu hình, phụ thuộc và lối Theo Truyện. |
+| Lối mở cấu hình tại đúng mục | P-T11 | đang vẽ | P-T11 · Công cụ và kiểm tra, Công cụ nâng cao | Soạn thảo, Timeline, Wiki × Timeline, trang Truyện và Quyển | Mở đúng phạm vi và mục với một điểm focus, về đúng chỗ đang làm. |
+| Bộ công cụ của tôi | P-T11 | đang vẽ | P-T11 · Bộ công cụ của tôi | Tạo Truyện, Truyện đang viết, mặc định Truyện mới | Hộp chọn, lưu và quản lý bộ dùng lại; áp qua xem trước A11. |
+| Điểm đặt đầu và cuối cảnh | P-T11 | đang vẽ | P-T11 · Gắn cảnh vào đoạn | Vùng viết, cột Timeline; đối chiếu P-T17 | Dùng hai đích trong đoạn đã chọn, theo quyền sửa Doc. |
+| Xem trước đổi mức mô-đun | P-T11 | đang vẽ | P-T11 · Xem trước tác động | Truyện, Quyển; bật từ Timeline, Wiki × Timeline và các mục Công cụ nâng cao | Biến thể A11 có dữ liệu giữ lại, lối vào bị ẩn, phụ thuộc và rà nền. |
