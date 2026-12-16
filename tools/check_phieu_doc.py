@@ -440,7 +440,11 @@ def gate(step: str, code: str, pr: str) -> int:
         # Phiếu chạm đường dẫn giao diện nhưng TL ghi "Không phải phiếu UI/UX" (chỉ đọc khóa chữ có sẵn,
         # chỉ nối hành vi) thì tài khoản nào cũng nhận (phien-code.md §1, quyết định 09/12).
         not_ui = "**Không phải phiếu UI/UX**" in text and "UI/UX" not in marks
-        if not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
+        design = "**Dấu** UI/UX (thiết kế trên canvas)" in text
+        if design:
+            # Phiếu thiết kế trên canvas (thiet-ke-man.md, quyết định 16/12): mọi tài khoản vẽ mẫu, Claude 1 tổng hợp.
+            notes.append("phiếu thiết kế trên canvas (docs/quy-trinh/thiet-ke-man.md): tài khoản nào cũng nhận và vẽ mẫu (bảng riêng, HTML tĩnh, đặc tả + lát cắt); Claude 1 tổng hợp và chốt ở P-T21. Đọc mục lục bước `thiet-ke` (--print-step thiet-ke), KHÔNG đọc bước bat-dau. Không mở cả bảng canvas lớn, không sửa A0 (thiet-ke-man.md §8.3)")
+        elif not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
             if "**Khung tạm.**" in text:
                 # Chế độ khung tạm (phien-code.md §1, quyết định 11/12): tài khoản nào cũng nhận.
                 notes.append("phiếu UI/UX có dòng Khung tạm (phien-code.md §1): tài khoản nào cũng nhận; dựng từ bản sao docs/thiet-ke, nghiệm thu bằng ca đo hình học, ghi phần hình vào nợ hình; dựng cấu trúc giống bản sao thiết kế nhất có thể, ghi chỗ lệch vào Bàn giao")

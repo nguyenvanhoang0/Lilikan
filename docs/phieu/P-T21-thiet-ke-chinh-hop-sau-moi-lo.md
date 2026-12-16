@@ -35,7 +35,8 @@ Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nú
 2. Rà thành phần: cùng việc mà hai bảng vẽ hai hình thì chọn một, sửa bảng kia.
 3. Rà phím: gom mọi bảng Phím mới vào Cài đặt › Phím tắt; không có hai lệnh một phím trong cùng nơi có hiệu lực.
 4. Tổng hợp mẫu song song ở §D của tra cứu: so các mẫu cùng tên (hình, số thao tác, mật độ, tương tác), chọn hoặc ghép bản chuẩn, đổi trạng thái «đã chốt» và «tham khảo», sửa màn đang dùng mẫu khác; chủ dự án duyệt lựa chọn.
-5. Đo lại F2 (số thao tác), F4 (mật độ) cho màn đã đổi; cập nhật F1 và trạng thái nhóm ở F5.
+5. Ghép các màn đã chốt của lô vào A0 bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không mở hay gửi lại cả A0.
+6. Đo lại F2 (số thao tác), F4 (mật độ) cho màn đã đổi; cập nhật F1 và trạng thái nhóm ở F5.
 
 Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 
@@ -49,7 +50,7 @@ Sau mỗi lô: 0 lối vào cụt mới ở F2; không màn Ngợp mới ở F4.
 
 ## Phạm vi sửa
 
-`docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới); `docs/thiet-ke/mau/<mã phiếu>/` (HTML tĩnh, dữ liệu mẫu tạm) và `docs/thiet-ke/dac-ta/` (đặc tả + lát cắt cho mục phức tạp) khi dùng các dạng này ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.1). Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+`docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới); `docs/thiet-ke/mau/<mã phiếu>/` (HTML tĩnh, dữ liệu mẫu tạm) và `docs/thiet-ke/dac-ta/` (đặc tả + lát cắt cho mục phức tạp) khi dùng các dạng này ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.1). Canvas gốc: A0 (ghép màn đã chốt của lô bằng sửa nhỏ theo neo chữ, [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.3), bảng nguồn các nhóm, A1.2, F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
 
 ## Hợp đồng
 
@@ -62,7 +63,7 @@ Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **C�
 
 ## Tiến độ
 
-- [ ] Đọc quy chuẩn; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
 - [ ] Vẽ màn và trạng thái
 - [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
 - [ ] Cập nhật F1, F2, F4, F5; Bàn giao
