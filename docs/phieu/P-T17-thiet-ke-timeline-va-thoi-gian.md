@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N6 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 3.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T17`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.100 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T17`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 184–200 | 184–200 | 133 |
 
 ## Mục tiêu
 
-Gắn lịch hư cấu, thời gian đặc biệt, sửa xóa cảnh, Arc vào menu ⋯ của Timeline trong A0.
+Gắn các bảng thời gian đã có (A16 lịch hư cấu, A17 thời gian đặc biệt, form Timeline, Cảnh, Arc của A3) vào menu ⋯ của Timeline trong A0. Vẽ mới chỉ phần du hành thời gian (TL-09).
 
 ## Tra khi cần
 
@@ -32,16 +32,16 @@ Gắn lịch hư cấu, thời gian đặc biệt, sửa xóa cảnh, Arc vào m
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Lịch hư cấu** (A16), **Thời gian đặc biệt** (A17), **Sự kiện lặp, sinh nhật, ngày giỗ** (A16): lối vào từ Timeline (F1: hiện chưa có chỗ gọi).
-2. **Tạo Timeline ngoài Truyện** (Chưa có, F3), **Tạo, sửa, xóa Arc** (Chưa có, F3).
-3. **Sửa, xóa cảnh** (A11), **Sửa, gỡ bản ghi theo mốc** (Một phần).
-4. **Thêm cảnh dự kiến, tạo cảnh từ vùng chọn** (Toast).
-5. **Bỏ một lịch đang dùng** (F8 mục 4).
-6. **Cảnh thiếu giờ vào Việc cần làm** (Chưa có, F6).
-7. **Nhánh, vòng lặp, tầng thực tại, điểm đi, đến khi du hành** (Chưa có, TL-09).
-8. **Tab Timeline**: thu bản đồ Chương mặc định (F4).
+1. **[Luồng]** Lịch hư cấu, Sự kiện lặp, sinh nhật, ngày giỗ (Bảng riêng; `vb/A16-Lich-hu-cau.md` 22–290), Thời gian đặc biệt (Bảng riêng; A17), Bỏ một lịch đang dùng (Bảng riêng; F8 mục 4).
+2. **[Luồng]** Tạo Timeline ngoài Truyện (Chưa có, F3): form A3 F07 Timeline mới (dòng 266–294); chỉ chỗ gọi ở Thư viện.
+3. **[Luồng]** Tạo, sửa, xóa Arc (Chưa có, F3): form A3 F09 Arc mới (dòng 313–330) + F24.
+4. **[Luồng]** Sửa, xóa cảnh (Bảng riêng; A11), Thêm cảnh dự kiến, tạo cảnh từ vùng chọn (Toast; A3 F08 dòng 295–312, F15).
+5. **[Luồng]** Sửa, gỡ bản ghi theo mốc (Một phần; A5 Wiki × Timeline).
+6. **[Luồng]** Cảnh thiếu giờ vào Việc cần làm (Chưa có, F6): một loại mục trong Cần xử lý (P-T18).
+7. **[Vẽ mới]** Nhánh, vòng lặp, tầng thực tại, điểm đi, đến khi du hành (Chưa có, TL-09): đặc tả + lát cắt trên trục đã có, không vẽ lại trục.
+8. **[Sửa nhỏ]** Tab Timeline thu bản đồ Chương mặc định (Sửa lại, F4); A16 Bộ lịch về mức Dày, 0 đích nhỏ.
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

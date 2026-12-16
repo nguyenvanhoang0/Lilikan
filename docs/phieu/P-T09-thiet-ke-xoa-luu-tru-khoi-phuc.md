@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N1 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 1) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 1) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 3.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T09`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.100 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T09`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 66–78 | 66–78 | 128 |
 
 ## Mục tiêu
 
-Một hộp «Xóa và hoàn tác», một hộp «Xóa vĩnh viễn» và một trang Lưu trữ dùng chung cho mọi loại đối tượng. Trong A0, mọi lệnh xóa đi qua menu ⋯ của bảng chi tiết. Hết toast cụt ở xóa và khôi phục.
+Đưa xóa, lưu trữ, khôi phục của mọi loại vào A0 bằng mẫu đã có (A3 F24 «Xóa và hoàn tác», «Xóa vĩnh viễn», F7). Phần vẽ mới duy nhất là nội dung trang Lưu trữ trên khuôn danh sách của Thư viện.
 
 ## Tra khi cần
 
@@ -33,14 +33,14 @@ Một hộp «Xóa và hoàn tác», một hộp «Xóa vĩnh viễn» và một
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Trang Lưu trữ** (Chưa có): danh sách mọi mục đã lưu trữ, có lọc theo loại và Truyện, Khôi phục, Xóa vĩnh viễn. Lối vào từ Thư viện và từ menu ⋯ của Truyện.
-2. **Khôi phục mục đã lưu trữ** (Toast ở A0): thay bằng Khôi phục thật, nói rõ mục về đâu.
-3. **Xóa có hoàn tác** cho 7 loại đang là toast và **Khôi phục** 11 loại chưa lấy lại được (F3).
-4. **Xóa ghi chú, bản ghi theo mốc, Arc, vai trò văn bản** (Chưa có, F3).
-5. **Ghi chú sửa được chữ** (Một phần).
-6. **Ghép F7 vào A0**: Xóa Quyển, Lưu trữ cả Quyển, Xóa vĩnh viễn từ Lưu trữ; dùng lại mẫu A3 F24.
+1. **[Luồng]** Khôi phục mục đã lưu trữ (Toast; A3 F24 dòng 556–583): từ toast Hoàn tác và từ trang Lưu trữ.
+2. **[Vẽ mới trên khuôn B1]** Trang Lưu trữ (Chưa có): chỉ định cột, bộ lọc theo loại và Truyện (A12 F1–F8), hai thao tác Khôi phục, Xóa vĩnh viễn; bố cục lấy nguyên khuôn danh sách `vb/B1-Thu-vien.md`.
+3. **[Luồng]** Xóa ghi chú, bản ghi theo mốc, Arc, vai trò văn bản (Chưa có, F3): đều dùng F24; chỉ ghi lối vào ở từng chỗ (menu ⋯, chuột phải, phím Delete khi hàng được chọn ngoài vùng viết).
+4. **[Luồng]** Xóa có hoàn tác cho 7 loại đang là toast và Khôi phục 11 loại (F3): bảng một hàng mỗi loại, cùng F24 và trang Lưu trữ.
+5. **[Luồng]** Ghi chú sửa được chữ (Một phần; A3 F13 Sửa tại chỗ dòng 387–413).
+6. **[Luồng]** Xóa Quyển, Lưu trữ cả Quyển, Xóa vĩnh viễn từ Lưu trữ (Bảng riêng; `vb/F7-Xoa-Quyen-gop-ho-so.md` 9–87).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

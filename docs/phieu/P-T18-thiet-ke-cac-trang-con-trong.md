@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 3.500 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T18`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.200 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T18`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 201–215 | 201–215 | 223 |
 
 ## Mục tiêu
 
-Bốn trang cùng một khuôn danh sách có lọc của Thư viện: Cần xử lý, Ý tưởng, Duyệt nhanh Ý tưởng, Tiến độ và lần đăng. Ý tưởng, Duyệt nhanh mất bảng nguồn nên vẽ lại.
+Bốn trang danh sách trên cùng khuôn của Thư viện: Cần xử lý, Ý tưởng, Duyệt nhanh Ý tưởng, Tiến độ và lần đăng. Ý tưởng và Duyệt nhanh vẽ lại từ bản sao cũ M03, M03b (bảng đã gỡ khỏi canvas nhưng còn bản chép trong repo) theo khuôn hiện tại.
 
 ## Tra khi cần
 
@@ -32,14 +32,15 @@ Bốn trang cùng một khuôn danh sách có lọc của Thư viện: Cần x�
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Khuôn trang danh sách có lọc** dùng chung (lấy từ Thư viện B1); bốn trang thay nội dung.
-2. **Cần xử lý** (Toast): trang đầy đủ; **nhận mục từ Kiểm tra và Wiki × Timeline** (Chưa có).
-3. **Ý tưởng** (Chưa có): tag, vòng đời, đích dùng, ưu tiên, hàng đợi (IDEA-03…09); **Duyệt nhanh Ý tưởng** (Chưa có).
-4. **Ghi ý nhanh cạnh con trỏ** (Toast).
-5. **Tiến độ và lần đăng** (Toast): kho Chương sẵn sàng, nhiều đích, lịch đăng, gỡ và đăng lại (TD-02, TD-03); **Ghi lần đăng** (Toast).
-6. **Tìm toàn kho**: đã xong; ghép lượt rà chiều 15/12 của B5 còn lại.
+1. **[Vẽ mới trên khuôn B1]** Trang Cần xử lý (Toast; khối Cần xử lý đã có ở trang Truyện): trang đầy đủ, nhận mục từ Kiểm tra, Wiki × Timeline, neo lệch (P-T13), cảnh thiếu giờ (P-T17).
+2. **[Vẽ mới trên khuôn B1]** Trang Ý tưởng: tag, vòng đời, đích dùng, ưu tiên, hàng đợi (Chưa có, IDEA-03…09); xuất phát từ `vb/M03-Y-tuong.md`.
+3. **[Vẽ mới]** Duyệt nhanh Ý tưởng (Chưa có); xuất phát từ `vb/M03b-Duyet-nhanh.md`.
+4. **[Luồng]** Ghi ý nhanh cạnh con trỏ (Toast; A3 F04 dòng 197–220).
+5. **[Vẽ mới trên khuôn B1]** Tiến độ và lần đăng (Toast; khối Tiến độ đã có ở trang Truyện, Quyển): kho Chương sẵn sàng, nhiều đích, lịch đăng, gỡ và đăng lại (TD-02, TD-03).
+6. **[Luồng]** Ghi lần đăng (Toast): form trên mẫu A3, mở từ trang Tiến độ và từ Chương.
+7. Đã xong: Tìm toàn kho (B5, P-T06).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

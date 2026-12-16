@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 3.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T12`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.100 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T12`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–178 | 9–178 | 3.301 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 122–134 | 122–134 | 102 |
 
 ## Mục tiêu
 
-Danh mục Cài đặt đầy đủ, cùng một kiểu dòng thiết lập, mô tả ngắn, và các dòng mà phiếu dựng đang chờ.
+Bổ sung các dòng còn thiếu vào danh mục Cài đặt đã có (P10b, dòng thiết lập A1.1) và nối A14; vẽ mới chỉ trang Trợ giúp, giấy phép.
 
 ## Tra khi cần
 
@@ -32,16 +32,15 @@ Danh mục Cài đặt đầy đủ, cùng một kiểu dòng thiết lập, mô
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Danh mục cài đặt đầy đủ** (Một phần, P10b) và **Bộ định dạng vai trò** A14 vào Cài đặt (A1.2 hàng 18).
-2. **Thành phần văn bản** (Một phần).
-3. **Sửa danh sách thẻ Wiki, loại cảnh mặc định** (Toast).
-4. **Rút mô tả** Cài đặt › Thư viện, › Soạn thảo, › Thanh (trên 1.500 ký tự, F4).
-5. **Xuất nhật ký cá nhân; lịch sử hoạt động chế độ đọc** (Toast).
-6. **Trợ giúp ngoại tuyến, danh sách giấy phép** (Chưa có).
-7. **Giao diện › Chung**: thêm dòng Thanh cuộn (Gọn, Hiện khi rê, Ẩn; mã `ui.scrollbar`, P-B38 đã dựng); ghi rõ kiểu thanh điều hướng không có thiết lập, đi theo chủ đề (A1.2 #87, P-B40).
-8. **Phím tắt**: danh sách có Ctrl+, (A1.2 #11), Ctrl+Shift+F (#17), Ctrl+Shift+P và Ctrl+K (#83), nhóm Tab và khung (L3 §10).
+1. **[Sửa nhỏ]** Danh mục cài đặt đầy đủ (Một phần; P10b): thêm các dòng còn thiếu, gồm Giao diện › Chung › Thanh cuộn (Gọn, Hiện khi rê, Ẩn; `ui.scrollbar`, P-B38); ghi kiểu thanh đi theo chủ đề (A1.2 #87, P-B40), không có dòng chọn.
+2. **[Luồng]** Bộ định dạng vai trò, Thành phần văn bản (Bảng riêng, Một phần; A14, A1.2 hàng 18): lối vào Cài đặt › Soạn thảo và từ vùng viết.
+3. **[Sửa nhỏ]** Sửa danh sách thẻ Wiki, loại cảnh mặc định (Toast): danh sách sửa được trong trang Cài đặt bằng mẫu gắn thẻ A3 F16 (dòng 452–463).
+4. **[Sửa nhỏ]** Rút mô tả Cài đặt › Thư viện, › Soạn thảo, › Thanh (Sửa lại, F4).
+5. **[Luồng]** Xuất nhật ký cá nhân; lịch sử hoạt động ở chế độ đọc (Toast): hộp xuất và thẻ việc nền của B4.
+6. **[Sửa nhỏ]** Phím tắt: danh sách đủ theo tra cứu §A6 trong trang Cài đặt › Phím tắt đã có.
+7. **[Vẽ mới]** Trợ giúp ngoại tuyến, danh sách giấy phép (Chưa có): một trang trong Cài đặt, dùng dòng thiết lập và khối thu gọn A1.1.
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 
