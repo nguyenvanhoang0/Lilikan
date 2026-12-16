@@ -110,12 +110,28 @@ Bảng canvas dạng HTML rất lớn (A0 808 KB, A16 460 KB, A8 334 KB, A15 216
 
 - **Hạn chế đọc A0** (quyết định chủ dự án 16/12). Mục nào đã ghép vào A0 thì đọc **bảng rời** của mục đó trước (bản chữ, theo dòng), theo bảng đối chiếu ở [tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md) §A7. Chỉ đọc A0 khi bảng rời không đủ (mục không có bảng rời, hoặc A0 đã đổi sau khi ghép, ví dụ N7 Gọn màn Soạn thảo), và khi đó chỉ đọc đúng đoạn: bản chữ `van-ban/A0-Trang-tong.md` theo dòng ở tra cứu §C1, không mở `bang/A0-Trang-tong.dc.html` cả tệp. Ghi vào Bàn giao đoạn A0 đã đọc và lý do bảng rời không đủ.
 - **Không mở cả bảng.** Đọc bản chữ `docs/thiet-ke/van-ban/` theo dòng ([tra-cuu-thiet-ke.md](tra-cuu-thiet-ke.md)); cần xem HTML thì đọc theo đoạn (`read_artifact` có `offset`, `limit`, hoặc `sed -n` trên bản sao `docs/thiet-ke/bang/`).
-- **Vẽ vào chỗ riêng**: bảng mới hoặc tệp HTML tĩnh của phiếu, mỗi tệp khoảng 50 KB trở xuống; nhiều màn thì tách nhiều tệp.
+- **Vẽ vào chỗ riêng**: bảng mới hoặc tệp HTML tĩnh của phiếu, theo khuôn bảng A và cỡ tệp ở §8.5.
 - **Không sửa A0 trong phiếu nhóm.** «Ghép vào A0» ở phiếu nghĩa là vẽ màn đích sẵn để ghép; việc ghép vào A0 làm ở lượt chỉnh hợp P-T21 bằng các lần sửa nhỏ theo neo chữ (`edit_version`), không gửi lại cả bảng. Sửa bảng nguồn khác (A15, A16…) cũng theo cách sửa nhỏ này.
 
 ### 8.4. Duyệt và gộp
 
 Phiếu thiết kế không có vòng duyệt AI. PR chỉ chứa tài liệu và mẫu (`tra-cuu-thiet-ke.md` §D, `docs/thiet-ke/mau/`, `docs/thiet-ke/dac-ta/`, Bàn giao); chủ dự án xem mẫu, nói «đạt» hoặc ghi chỗ sửa ở ô **Người kiểm**; TL gộp sau lời «đạt». Mẫu chưa được chọn vẫn gộp, trạng thái «đã vẽ» ở §D để lượt tổng hợp dùng.
+
+### 8.5. Khuôn trình bày: theo bảng A (quyết định chủ dự án 16/12)
+
+Mọi mẫu nộp (bảng canvas hay HTML tĩnh) trình bày như một bảng mã A của canvas, để người tổng hợp đặt cạnh các bảng A đã có mà đọc được ngay. Bảng mẫu để đối chiếu: `bang/A10-Bo-cong-cu.dc.html` (gọn, đủ các phần), `bang/A13-Phien-ban-va-luong-mo.dc.html`, `bang/A11-Cac-dang-cua-so.dc.html`. Chỉ xem phần đầu trang và một mục, không đọc cả bảng.
+
+1. **Một trang tài liệu dọc, không phải ảnh chụp cả ứng dụng.** Khung ngoài là trang `.tkx` › `.tk-pg` (rộng tối đa 1380 px, lề 48/30 px, các mục cách 36 px). Màn của app nằm **bên trong** từng mục, trong hộp `.tk-box.tk-app`, ở cỡ thật.
+2. **Đầu trang** (`<header>`), đúng thứ tự:
+   - dòng nhỏ `.tk-kick`: chỗ trong app · phạm vi (ví dụ «Công cụ và kiểm tra · bộ công cụ theo Truyện»);
+   - `<h1>`: **một câu nêu ý chính** của thiết kế, không phải tên màn (ví dụ «Không ai dùng hết mọi công cụ. Chọn bộ hợp với Truyện, chỉnh phần còn lại.»);
+   - đoạn dẫn `.tk-lead` 2–4 câu: bối cảnh, con số, quyết định chính;
+   - hàng điều khiển của trang: **Chủ đề** (dropdown năm chủ đề, đổi biến token của cả trang) và nút **Đặt lại** ví dụ.
+3. **Các mục đánh số** `<section><h2>N · Tên</h2>`. Mỗi mục mở bằng câu dẫn `.tk-sub`: nguồn (`Theo 09 §…, 17 §…, A1.2 #…`) và cách đọc mục; rồi bản thử chạy được trong `.tk-box.tk-app` (có dòng vị trí `crumb` và tiêu đề màn); chú thích `.tk-note` dưới hộp (ký hiệu, rê chuột để làm gì).
+4. **Thứ tự mục**: màn chính → biến thể và trạng thái (§6) → bảng, đặc tả → **Nguyên tắc** (mỗi nguyên tắc một thẻ: tên in đậm + 1–2 câu) → **Lối vào và số thao tác** (bảng `Lối vào | Đường đi, cách hiện | Thao tác`) → **Bảng tương tác** (§5) → **Ca kiểm** khi có. Mục Đặc tả màn chín phần (§8.2) nằm trong các mục này, không chỉ ở tệp `.md` riêng; tệp `dac-ta/` chỉ dùng cho mục phức tạp như §8.1.
+5. **Ví dụ xuyên suốt**: dữ liệu mẫu chung của canvas (Truyện «Mùa gió chướng», Chương 12 «Cầu Bến Gió») hoặc ví dụ của bảng nguồn nhóm; ghi ở câu dẫn mục 1. Chữ trên bản thử viết như sẽ hiện thật, không mã phiếu, không chữ kỹ thuật.
+6. **Tên và lớp**: `<title>Lilikan · <Tên bảng></title>`. Dùng biến token (`--bg`, `--surface`, `--ink`, `--ink2`, `--muted`, `--line`, `--line2`, `--ctl`, `--accent`) và lớp chung `.btn`, `.seg`, `.dd`; chép khối `<style>` trong `<helmet>` của A10 rồi bỏ phần không dùng. HTML tĩnh không có bộ chạy canvas (`support.js`, `{{…}}`): viết bằng JS thường trong cùng tệp.
+7. **Cỡ tệp**: một tệp một bảng, khoảng 150 KB trở xuống (thay mức 50 KB ở §8.3 cho tệp theo khuôn này). Nhiều nhóm màn thì tách thành vài bảng, mỗi bảng vẫn đủ đầu trang và mục đánh số; không tách mỗi màn một tệp.
 
 ## 9. Chỉnh hợp
 
@@ -154,3 +170,4 @@ Mỗi phiếu tick một ô «Đạt §11.4»; ô nào dưới đây không áp 
 3. Chỉ số đích (§3 và của phiếu) đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
 4. Thiết kế ngoài phần dùng chung đã có hàng ở tra cứu §D trước khi vẽ (được vẽ thêm mẫu song song) và đã chuyển «đã vẽ» khi xong.
 5. Phím mới không trùng bảng phím đã dùng (tra cứu §A6) và theo quy tắc bộ gõ ở §5.
+6. Mẫu trình bày theo khuôn bảng A (§8.5): đầu trang có câu ý chính, Chủ đề, Đặt lại; các mục đánh số có câu dẫn nguồn và bản thử trong hộp; có mục Nguyên tắc và Lối vào và số thao tác.
