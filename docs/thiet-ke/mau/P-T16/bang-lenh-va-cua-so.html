@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="vi" data-chu-de="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Bảng lệnh và cửa sổ</title>
+<!-- Dữ liệu mẫu tạm, không phải hợp đồng.
+Tạo lúc: 2026-12-16 20:23 (UTC+07:00)
+Ảnh hưởng đến: A11, F1, F2, F4, F5 và phiếu P-T16.
+Bản sửa của: Không có. Mẫu dùng A11 và A3 F19 làm nguồn.
+-->
+<style>
+:root {
+  color-scheme:light;
+  --bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--ink:#20302A;
+  --ink2:#3A4A42;--muted:#58655E;--ctl:#77857D;--accent:#325F4B;--sel:#E3EAE4;
+  --btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--rail-ink:#F1F5EF;--focus:#1D5FD0;
+  --err:#8A2A1D;--warn:#8F5409;--line:color-mix(in srgb,var(--ink) 18%,transparent);
+  --line2:color-mix(in srgb,var(--ink) 9%,transparent);--shadow:0 14px 42px #10241c2a;
+}
+[data-chu-de="giay"] {
+  --bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--ink:#2C332A;
+  --ink2:#3E4739;--muted:#5C6558;--ctl:#7A8274;--accent:#3C624F;--sel:#E6E2D0;
+}
+[data-chu-de="nga"] {
+  --bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--ink:#26382C;
+  --ink2:#3C4B3E;--muted:#5F6F62;--ctl:#7A887D;--accent:#3E6B56;--sel:#E9EEE5;
+  --rail:#F7F5EE;--rail-ink:#26382C;
+}
+[data-chu-de="co"] {
+  --bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--ink:#24312B;
+  --ink2:#3B4A3F;--muted:#56655C;--ctl:#76857B;--accent:#3E6B56;--sel:#DAE8DD;
+  --btn:#24312B;--rail:#24312B;
+}
+[data-chu-de="toi"] {
+  color-scheme:dark;
+  --bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--ink:#E7EFE8;
+  --ink2:#D2E0D6;--muted:#A9B8AD;--ctl:#8C9C92;--accent:#ABD2B8;--sel:#2D4034;
+  --btn:#ABD2B8;--onbtn:#19231F;--rail:#12231C;--focus:#8DB8FF;--err:#F4B3A6;--warn:#E8C27A;
+}
+@media (forced-colors:active) {
+  :root[data-chu-de] {
+    --bg:Canvas;--bg2:Canvas;--surface:Canvas;--paper:Canvas;--ink:CanvasText;
+    --ink2:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;
+    --sel:Highlight;--btn:ButtonFace;--onbtn:ButtonText;--rail:Canvas;
+    --rail-ink:CanvasText;--focus:Highlight;--err:CanvasText;--warn:CanvasText;
+    --line:ButtonText;--line2:GrayText;--shadow:none;
+  }
+  [aria-selected="true"] {forced-color-adjust:none;color:HighlightText;background:Highlight}
+  [aria-selected="true"] :is(small,kbd) {color:HighlightText;border-color:HighlightText}
+  .veil {background:Canvas}
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0}
+.tkx {font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+.tkx .tk-pg {max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1 {margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15;max-width:930px}
+.tkx h2 {margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick {margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead {margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:940px}
+.tk-sub {margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tk-lbl,.tk-note {font-size:13px;color:var(--muted)}
+.tk-note {margin:10px 0 0;line-height:1.6}
+.tk-box {border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app {overflow:hidden;font-size:13px;container-type:inline-size}
+.tk-top {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.crumb {color:var(--muted);font-size:12px}
+.tk-top h3 {margin:2px 0 0;font-size:16px;font-weight:600}
+button,input,select,summary {font:inherit}
+button,select,summary {cursor:pointer}
+.btn,.dd,input {min-height:32px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);padding:5px 11px}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover,.dd:hover {background:var(--sel)}
+.btn.pri {border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.ghost {border-color:transparent;background:transparent}
+.btn.ghost:hover {background:var(--sel)}
+.btn[aria-disabled="true"] {cursor:default;color:var(--muted);background:var(--bg2);border-color:var(--ctl)}
+.tk-app:has(#picker-layer:not([hidden])) .tk-top button {pointer-events:none}
+.btn.icon {min-width:32px;font-size:16px;padding:4px}
+:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+kbd {display:inline-block;padding:1px 5px;border:1px solid var(--ctl);border-radius:4px;color:var(--muted);font:inherit;font-size:12px;white-space:nowrap}
+a {color:var(--accent)}
+.strong {font-weight:600}
+.small,small {color:var(--muted);font-size:12px}
+.setup {margin:0 0 10px}
+.setup .dd {font-size:13px}
+.bench {position:relative;min-width:0;background:var(--bg);overflow:hidden}
+.studio {display:grid;min-height:560px;grid-template-columns:58px minmax(0,1fr);grid-template-rows:36px 1fr 32px}
+.studio-bar,.window-bar {display:flex;align-items:center;gap:8px;background:var(--rail);color:var(--rail-ink);padding:0 14px}
+.studio-bar {grid-column:span 2}
+.brand {font:600 16px Georgia,serif;min-width:20px}
+.rail {padding:14px 7px;background:var(--rail);color:var(--rail-ink);text-align:center;font-size:12px}
+.rail span {display:block;padding:7px 0}
+.rail [aria-current] {border:1px solid currentColor;border-radius:6px}
+.desk {min-width:0;padding:18px 22px}
+.doc-tab {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 auto 16px;max-width:860px}
+.paper {max-width:820px;margin:auto;padding:42px clamp(24px,6vw,90px);background:var(--paper);border:1px solid var(--line);border-radius:4px;min-height:320px}
+.paper h4 {font:500 28px Georgia,serif;margin:5px 0 20px}
+.prose {font:18px/1.7 Georgia,serif}
+.prose p {margin:0 0 10px}
+[data-dam="true"] strong {font-weight:700}
+.prose strong {font-weight:inherit}
+[data-view="tap-trung"] .rail,[data-view="tap-trung"] .doc-tab .crumb {visibility:hidden}
+.statusline {grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:var(--bg2);color:var(--muted);font-size:12px}
+.veil {position:absolute;inset:0;display:grid;place-items:start center;background:color-mix(in srgb,var(--ink) 36%,transparent);overflow:auto;padding:45px 12px 20px}
+.modal {background:var(--surface);border:1px solid var(--ctl);border-radius:12px;box-shadow:var(--shadow);color:var(--ink);width:min(640px,100%);min-width:0}
+.modal-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.modal-head h4 {font-size:16px;margin:0}
+.query {padding:10px 14px 7px}
+.query input {width:100%;min-height:40px}
+.hint {margin:5px 0 0;font-size:12px;color:var(--muted)}
+.live-list {display:flex;flex-direction:column;overflow:auto;padding:4px 10px 8px;max-height:276px;min-height:58px}
+.live-list [role="group"] {display:contents}
+.live-list .group {order:0}
+.live-list #group-recent {order:-12}
+.live-list #group-commands {order:1}
+.live-list #group-chapters {order:200}
+.live-list #group-profiles {order:800}
+.live-list [data-kind="command"] {order:2}
+.live-list [data-kind="chapter"] {order:201}
+.live-list [data-kind="wiki"] {order:801}
+.live-list [data-near="true"] {order:attr(data-order type(<number>),-1)}
+.live-list .result {flex-shrink:0}
+.group {padding:5px 8px;margin:0;color:var(--muted);font-weight:600;font-size:12px}
+.result {display:flex;align-items:center;gap:9px;min-height:40px;padding:5px 8px;border:1px solid transparent;border-radius:6px;cursor:pointer;margin:1px 0}
+.result:hover,.result[aria-selected="true"] {background:var(--sel);border-color:var(--accent)}
+.result[aria-disabled="true"] {cursor:default;color:var(--muted)}
+.result small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result .result-text {flex:1;min-width:0;overflow-wrap:anywhere}
+.glyph {display:grid;place-items:center;border-radius:6px;background:var(--bg2);color:var(--accent);border:1px solid var(--line);width:26px;height:26px;flex:none;font-size:12px}
+.modal-foot {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.state {padding:12px 14px;line-height:1.5;color:var(--muted)}
+.state p {margin:0 0 8px}
+.notice {padding:10px 12px;border:1px solid var(--ctl);border-left:3px solid var(--accent);border-radius:6px;background:var(--bg2)}
+.notice.err {border-left-color:var(--err);color:var(--err)}
+.demo-destination {margin:12px auto;max-width:820px;padding:14px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface)}
+.demo-destination h4 {font-size:16px;margin:0 0 8px}
+.catalog {max-height:460px;overflow:auto}
+.tk-tb {width:100%;border-collapse:collapse;font-size:13px}
+.tk-tb th,.tk-tb td {text-align:left;padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tk-tb th {font-size:12px;color:var(--muted);font-weight:600;background:var(--bg2)}
+.catalog th {position:sticky;top:0;z-index:1}
+.tk-tb tbody:last-child tr:last-child td {border-bottom:0}
+[data-menu-group] td {font-weight:600;background:var(--bg2);color:var(--ink)}
+.picker-bench {min-height:730px}
+.picker-bench .veil {place-items:center;padding:10px}
+.picker {width:min(1080px,100%);height:680px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.filters {padding:9px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.filters input {min-width:0;flex:1}
+.filters label:not(.sr) {display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.picker-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.63fr);min-height:0}
+.profile-items {overflow:auto;padding:4px 10px}
+#profile-results[data-layout="luoi"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:4px}
+#profile-results {display:flex;flex-direction:column}
+#profile-results .result {order:attr(data-order type(<number>),0)}
+#profile-results [data-active="true"] {outline:2px solid var(--accent);outline-offset:-2px}
+.profile-items #profile-results[data-layout="luoi"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 5px}
+.profile-group {order:attr(data-order type(<number>),0);grid-column:1/-1}
+.tray {max-width:min(55vw,430px);display:flex;gap:5px;overflow:auto}
+.tray .btn {white-space:nowrap;min-height:27px;padding:2px 6px;font-size:12px}
+.preview details summary {min-height:26px;margin-top:4px}
+.preview details p {margin:3px 0}
+.preview {min-width:0;overflow:auto;border-left:1px solid var(--line);padding:16px;background:var(--bg2)}
+.preview h5 {font:600 16px Georgia,serif;margin:4px 0 10px;overflow-wrap:anywhere}
+.preview p {line-height:1.6}
+.preview dl {display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.preview dd {margin:0}
+.picker-foot {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding:10px 14px}
+.failure-confirm {z-index:2;place-items:center}
+.failure-confirm .modal {max-width:420px}
+.failure-confirm .modal-foot {justify-content:flex-end}
+.windows {padding:20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;min-height:420px}
+.windows[data-detached="false"] {grid-template-columns:1fr}
+.window-frame {border:1px solid var(--ctl);border-radius:9px;box-shadow:var(--shadow);background:var(--surface);overflow:hidden;min-width:0}
+.window-bar {min-height:36px}
+.window-bar .btn {color:inherit;min-width:44px;height:36px;border-radius:0;padding:0}
+.window-actions {display:flex;margin-left:auto}
+.window-bar:has(.window-actions) {padding-right:0}
+.window-bar .btn.ghost:hover {background:color-mix(in srgb,currentColor 18%,transparent)}
+.windows[data-window-mode="maximized"] {grid-template-columns:1fr}
+.windows[data-window-mode="maximized"] > :first-child {display:none}
+.window-main {padding:14px}
+.window-main h4 {font:600 16px Georgia,serif;margin:0 0 8px}
+.inline-pane {margin-top:14px;position:relative;border-top:1px solid var(--line);padding-top:12px}
+.popup {position:absolute;right:0;top:44px;z-index:1;min-width:200px;padding:5px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);box-shadow:var(--shadow)}
+.popup button {width:100%;justify-content:flex-start}
+.tk-rules {display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.tk-rule {border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:13px;line-height:1.6;color:var(--ink2)}
+.tk-rule b {display:block;color:var(--ink);margin-bottom:4px}
+.spec {margin-top:12px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.spec summary {min-height:32px;padding:7px 0;font-size:13px;font-weight:600}
+.spec h3 {font-size:15px;margin:14px 0 6px}
+.spec p,.spec li {font-size:13px;line-height:1.55}
+.spec .tk-box {overflow:auto}
+.sr {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container (max-width:1099px) {
+  .picker-bench .veil:not(.failure-confirm) {padding:0}
+  .picker {width:100%;height:100%;border-radius:0}
+  .picker-body {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .preview {border-left:0;border-top:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;gap:10px;min-height:40px}
+  .preview h5 {font:600 13px 'Segoe UI',sans-serif;margin:0}
+  .preview dl,.preview .small {display:none}
+  .preview:has(details[open]) {flex-wrap:wrap}
+  .preview details {max-width:min(60vw,460px)}
+  .preview details p {max-height:55px;overflow:auto}
+}
+@container (max-width:720px) {
+  .studio {grid-template-columns:1fr}
+  .rail {display:none}
+  .studio-bar,.statusline {grid-column:1}
+  .desk {padding:12px}
+  .veil {padding-top:18px}
+  .windows {grid-template-columns:1fr;padding:10px}
+}
+</style>
+</head>
+<body class="tkx">
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Soạn thảo và Thư viện · lệnh, Chương, hồ sơ và khung đọc</p>
+  <h1>Tìm đúng việc từ vùng viết rồi quay về đúng chỗ đang viết.</h1>
+  <p class="tk-lead">Bảng lệnh đưa việc gần đây lên đầu và hiện phím ở mép phải. Mở nhanh dùng cùng khung để tới Chương và hồ sơ, còn cửa sổ lớn dành cho việc lọc và xem trước nhiều mục. Khi cần đọc cạnh bản thảo, có thể tách khung tham chiếu sang một cửa sổ riêng.</p>
+  <div class="tk-row" style="margin-top:16px">
+    <label class="tk-lbl" for="theme">Chủ đề</label>
+    <form id="theme-form"><select class="dd" id="theme">
+      <option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option>
+      <option value="co">Đồng cỏ</option><option value="toi">Tối</option>
+    </select></form>
+    <button class="btn" type="button" id="reset" style="margin-left:auto">Đặt lại</button>
+  </div>
+</header>
+
+<section id="bang-lenh">
+<h2>1 · Bảng lệnh và Mở nhanh</h2>
+<p class="tk-sub">Theo A11 §1, §3–4, A3 F19, A1.2 #83, 16 §2 và 09 §N3. Thử trên dữ liệu mẫu Mùa gió chướng, Chương 12 «Cầu Bến Gió». Bấm vào câu đang viết rồi thử Ctrl+Shift+P hoặc Ctrl+P.</p>
+<form class="tk-row setup"><label class="tk-lbl" for="palette-case">Trạng thái bản thử</label>
+  <select class="dd" id="palette-case">
+    <option value="normal">Có lệnh gần đây</option><option value="first">Lần đầu mở</option>
+    <option value="empty">Lọc không khớp</option><option value="loading">Đang đọc chỉ mục</option>
+    <option value="error">Lỗi đọc chỉ mục</option><option value="readonly">Khung chỉ đọc</option>
+    <option value="off">Wiki tắt</option><option value="locked">Kho đang khóa</option>
+    <option value="many">500 Chương · 300 hồ sơ</option>
+  </select>
+</form>
+<div class="tk-box tk-app">
+  <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Quyển 2</div><h3>Soạn thảo</h3></div></div>
+  <div class="bench" id="palette-bench" data-case="normal">
+    <div class="studio" id="studio">
+      <div class="studio-bar"><b class="brand" aria-hidden="true">L</b><span>Mùa gió chướng · Quyển 2 · Cầu Bến Gió</span></div>
+      <aside class="rail" aria-label="Vị trí trong ứng dụng"><span>Thư viện</span><span aria-current="page">Soạn thảo</span><span>Cài đặt</span></aside>
+      <div class="desk">
+        <div class="doc-tab">
+          <span class="crumb">Chương 12 · Bản chính</span>
+          <div class="tk-row">
+            <button class="btn" type="button" data-open-palette="quick">Mở nhanh <kbd>Ctrl+P</kbd></button>
+            <button class="btn" type="button" data-open-palette="command">Bảng lệnh <kbd>Ctrl+Shift+P</kbd></button>
+          </div>
+        </div>
+        <article class="paper">
+          <span class="small">Quyển 2 · Chương 12</span>
+          <h4>Cầu Bến Gió</h4>
+          <div class="prose" id="writer" role="textbox" aria-label="Vùng viết của Chương 12" aria-multiline="true" contenteditable="true" spellcheck="false"><p>Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe <strong>tiếng tre gõ vào nhau</strong>. Bên kia cầu, ngọn đèn trên ghe của ông Sáu vẫn còn sáng.</p><p>Cô gập lá thư lại, đặt dưới chiếc chén trà rồi bước xuống bến.</p></div>
+                  </article>
+        <div class="demo-destination" id="command-destination" hidden>
+          <div data-destination="find" hidden><h4>Tìm trong tài liệu</h4><input id="doc-query" aria-label="Chữ cần tìm trong tài liệu" placeholder="Nhập chữ cần tìm"><p id="doc-matches" role="status">Nhập chữ cần tìm.</p></div>
+          <div data-destination="replace" hidden><h4>Tìm và thay</h4><form id="replace-form"><div class="tk-row"><input aria-label="Chữ cần tìm" placeholder="Tìm"><input aria-label="Chữ thay thế" placeholder="Thay"><button class="btn" type="submit">Thay</button></div><p id="replace-status" role="status"></p></form></div>
+          <div data-destination="settings" hidden><h4>Cài đặt › Giao diện</h4><p>Chọn chủ đề trong đầu bản thử để xem màu điều khiển và vòng focus.</p></div>
+          <div data-destination="advanced" hidden><h4>Công cụ và kiểm tra · Quyển 2</h4><p>Mức hiện tại: Theo Truyện. Thay đổi mức công cụ nằm trong bảng Công cụ và kiểm tra.</p></div>
+          <div data-destination="chapter" hidden><h4 id="chapter-title">Chương 12 · Cầu Bến Gió</h4><p>Bản đang mở · Mùa gió chướng</p></div>
+          <div data-destination="wiki" hidden><h4 id="wiki-title">Ông Sáu</h4><p>Wiki · Tham chiếu chỉ đọc. Điểm Viết tiếp vẫn ở Chương 12.</p></div>
+          <button class="btn" type="button" id="back-to-write">Về vùng viết</button>
+        </div>
+      </div>
+      <div class="statusline"><span id="save-label">Đã lưu trên máy</span><span>Chương 12 · Cầu Bến Gió</span></div>
+    </div>
+    <div class="veil" id="palette-layer" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+        <div class="modal-head">
+          <h4 id="palette-title">Bảng lệnh</h4>
+          <div class="tk-row"><kbd id="palette-shortcut">Ctrl+Shift+P</kbd><button class="btn icon ghost" type="button" data-close-palette aria-label="Đóng bảng tìm">×</button></div>
+        </div>
+        <div class="query">
+          <form id="palette-form"><input id="command-query" type="text" role="combobox" aria-autocomplete="list" aria-controls="command-results" aria-expanded="true" aria-label="Tìm lệnh, Chương hoặc hồ sơ" placeholder="Tìm theo tên…" autocomplete="off"></form>
+          <p id="quick-hint" class="hint" hidden>Chương và hồ sơ gần đây đứng đầu.</p>
+          <p id="command-hint" class="hint"><b>&gt;</b> Lệnh · <b>@</b> Hồ sơ · <b>#</b> Chương</p>
+        </div>
+        <div id="command-results" class="live-list" role="listbox" aria-label="Kết quả">
+          <div role="group" aria-labelledby="group-recent"><p class="group" id="group-recent">Gần đây</p>
+            <div class="result" role="option" id="cmd-focus" aria-selected="false" data-kind="command" data-recent data-run="focus" data-search="tập trung chế độ viết 1"><span class="glyph" aria-hidden="true">◎</span><span class="result-text">Tập trung 1<small>Chế độ viết</small></span><kbd>F11</kbd></div>
+            <div class="result" role="option" id="cmd-find" aria-selected="false" data-kind="command" data-recent data-run="find" data-search="tìm trong tài liệu chương tìm kiếm"><span class="glyph" aria-hidden="true">⌕</span><span class="result-text">Tìm trong tài liệu<small>Chương 12</small></span><kbd>Ctrl+F</kbd></div>
+            <div class="result" role="option" id="open-chapter" aria-selected="false" data-kind="chapter" data-recent data-run="chapter" data-search="chương 12 cầu bến gió"><span class="glyph" aria-hidden="true">¶</span><span class="result-text">Chương 12 · Cầu Bến Gió<small>Mùa gió chướng › Quyển 2</small></span></div>
+          </div>
+          <div role="group" aria-labelledby="group-commands"><p class="group" id="group-commands">Lệnh</p>
+            <div class="result" role="option" id="cmd-bold" aria-selected="false" data-kind="command" data-run="bold" data-write data-search="đậm định dạng"><span class="glyph" aria-hidden="true">B</span><span class="result-text">Đậm<small>Vùng chọn trong Chương 12</small></span><kbd>Ctrl+B</kbd></div>
+            <div class="result" role="option" id="cmd-replace" aria-selected="false" data-kind="command" data-run="replace" data-write data-search="tìm và thay tài liệu"><span class="glyph" aria-hidden="true">⇄</span><span class="result-text">Tìm và thay<small>Chương 12</small></span><kbd>Ctrl+H</kbd></div>
+            <div class="result" role="option" id="cmd-advanced" aria-selected="false" data-kind="command" data-run="advanced" data-search="công cụ nâng cao cấu hình"><span class="glyph" aria-hidden="true">▦</span><span class="result-text">Công cụ nâng cao…<small>Quyển 2</small></span></div>
+            <div class="result" role="option" id="cmd-settings" aria-selected="false" data-kind="command" data-run="settings" data-search="cài đặt giao diện"><span class="glyph" aria-hidden="true">⚙</span><span class="result-text">Cài đặt<small>Giao diện</small></span><kbd>Ctrl+,</kbd></div>
+            <div class="result" role="option" id="cmd-picker" aria-selected="false" data-kind="command" data-run="picker" data-wiki data-search="mở cửa sổ lớn chọn hồ sơ wiki"><span class="glyph" aria-hidden="true">▤</span><span class="result-text">Mở cửa sổ lớn<small>Tài liệu › Wiki</small></span></div>
+            <div class="result" role="option" id="cmd-window" aria-selected="false" data-kind="command" data-run="window" data-search="tách cửa sổ khung phụ tham chiếu"><span class="glyph" aria-hidden="true">↗</span><span class="result-text">Tách cửa sổ<small>Khung tham chiếu</small></span></div>
+          </div>
+          <div role="group" aria-labelledby="group-chapters"><p class="group" id="group-chapters">Chương</p>
+            <div class="result" role="option" id="chapter-sample" aria-selected="false" data-kind="chapter" data-run="chapter" data-search="chương 18 qua bến vắng"><span class="glyph" aria-hidden="true">¶</span><span class="result-text">Chương 18 · Qua bến vắng<small>Mùa gió chướng › Quyển 2</small></span></div>
+          </div>
+          <div role="group" aria-labelledby="group-profiles"><p class="group" id="group-profiles">Hồ sơ</p>
+            <div class="result" role="option" id="wiki-sample" aria-selected="false" data-kind="wiki" data-run="wiki" data-search="ông sáu người lái đò"><span class="glyph" aria-hidden="true">◎</span><span class="result-text">Ông Sáu<small>Nhân vật › Cả Truyện</small></span></div>
+            <div class="result" role="option" id="wiki-bridge" aria-selected="false" data-kind="wiki" data-run="wiki" data-search="cầu gió bến cầu"><span class="glyph" aria-hidden="true">◇</span><span class="result-text">Cầu Gió<small>Địa điểm › Cả Truyện</small></span></div>
+          </div>
+        </div>
+        <p class="state" id="palette-readonly" role="status" hidden>Khung chỉ đọc. Lệnh sửa dùng được khi khung có quyền sửa.</p>
+        <div id="palette-empty" class="state" hidden><p>Không có kết quả khớp. Thử tên ngắn hơn hoặc bỏ tiền tố.</p><button class="btn" type="button" data-clear-palette>Xóa chữ tìm</button></div>
+        <div id="palette-loading" class="state" role="status" hidden>Đang cập nhật chỉ mục… Lệnh có sẵn vẫn dùng được.</div>
+        <div id="palette-error" class="state" hidden><p role="alert">Việc đang chạy mất quá nhiều thời gian. Thử lại sau. Lệnh có sẵn vẫn dùng được.</p><button type="button" class="btn" data-palette-retry>Thử lại</button></div>
+        <div id="palette-locked" class="state" hidden><p role="alert">Kho đang bị một chương trình khác giữ.</p><button type="button" class="btn" data-palette-retry>Thử lại</button></div>
+        <div class="modal-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> Chọn · <kbd>Enter</kbd> Mở</span><span><kbd>Esc</kbd> Quay lại</span></div>
+        <span class="sr" id="palette-live" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="tk-note">Gõ <code>&gt;tập trung</code>, <code>@ông sáu</code> hoặc <code>#cầu</code>. Nhấn Esc để kiểm tra điểm trở về. Các khung đích trong bản thử là lát cắt của lệnh gốc.</p>
+<details class="spec" id="palette-spec"><summary>Đặc tả màn · Bảng lệnh và Mở nhanh</summary>
+<h3>1 · Màn</h3>
+<p>Bảng lệnh · A11/F19, từ Soạn thảo và Thư viện, với ngữ cảnh Truyện, Quyển, Chương hoặc kho hiện tại. Mở nhanh là chế độ mở tài liệu của cùng khung 640 px.</p>
+<h3>2 · Lối vào và lối ra</h3>
+<p>Từ vùng viết, Ctrl+Shift+P mở Bảng lệnh trong 1 thao tác. Ctrl+P mở Mở nhanh trong 1 thao tác. Từ thanh điều hướng, bấm Soạn thảo trước khi gọi phím thì cộng 1. Hai nút mẫu minh họa gọi cùng đích. Esc hoặc × đóng trong 1 thao tác. Từ vùng viết, khôi phục khung, Doc, revision, vùng chọn, cuộn và focus. Từ nơi khác, trả focus về điều khiển đã gọi. Sau khi chạy lệnh, trả focus cho đích thật của lệnh. Nếu lệnh mở trang khác, dùng Quay lại của 16 để khôi phục nguồn.</p>
+<h3>3 · Bố cục</h3>
+<p>Cửa sổ giữa trên. Đọc tiêu đề → ô gõ → chỉ dẫn tiền tố → Gần đây → nhóm loại → hướng dẫn phím. Giữ phím ở mép phải, một dòng tên và một dòng bối cảnh có tên Truyện hoặc Quyển để gỡ trùng. Mở nhanh ưu tiên Chương và hồ sơ theo lần mở thành công, trường nhập chỉ tìm tài liệu. Bảng lệnh mặc định hiện lệnh gần đây, gõ không tiền tố thì tìm lệnh, Chương và hồ sơ khả dụng. <code>&gt;</code> chỉ lệnh, <code>@</code> chỉ hồ sơ, <code>#</code> chỉ Chương. Trong tập kết quả khớp, lệnh đã chạy thành công lên trước theo lần gần nhất, sau đó mới theo khớp tên và nhóm. Lần đầu dùng lấy thứ tự nhóm nguồn.</p>
+<h3>4 · Thành phần tái dùng</h3>
+<p>Tái dùng TextField, SelectableList, Dialog, Button, keyboard.ts và EmptyState/LoadingState/ErrorState. A11 §1, §3–4 và A3 F19 cho khung, icon theo loại và nhóm. <b>Thành phần mới</b> là khung tìm hai chế độ và hàng kết quả có phím, dùng chung cho Mở nhanh và Bảng lệnh.</p>
+<h3>5 · Bảng tương tác</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột (bấm · nhấp đôi · phải · kéo)</th><th scope="col">Rê và focus</th><th scope="col">Bàn phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead><tbody>
+<tr><td>Mở nhanh, Bảng lệnh</td><td>Bấm mở chế độ tương ứng · — · — · —</td><td>Hiện phím, vòng focus</td><td>Ctrl+P, Ctrl+Shift+P hoặc Enter trên nút</td><td>Focus ô gõ, chọn sẵn kết quả khả dụng đầu</td><td>—</td></tr>
+<tr><td>Ô gõ và tiền tố</td><td>Bấm đặt con trỏ · nhấp đôi chọn chữ · menu soạn văn bản hệ thống · —</td><td>Viền focus, hiện tên chế độ ở tiêu đề</td><td>Gõ, ↑↓ đổi hàng, Enter chạy, Esc về nguồn, Tab trong hộp</td><td>Đọc số kết quả và tên hàng hiện hành. Lọc tiếng Việt có hoặc không dấu. Nhường bộ gõ khi ghép chữ</td><td>Hoàn tác nhập chữ của trường</td></tr>
+<tr><td>Hàng lệnh</td><td>Bấm chạy · — · — · —</td><td>Rê/focus tô hàng, phím đã gán luôn thấy</td><td>↑↓ từ ô gõ, Enter chạy</td><td>Cùng đích với menu. Lệnh sửa theo quyền của Doc. Lỗi tại đích. Hoàn tác tại đích nếu có</td><td>Theo lệnh gốc</td></tr>
+<tr><td>Hàng Chương hoặc hồ sơ</td><td>Bấm mở · — · — · —</td><td>Tên dài có tên đầy đủ cho focus và nhãn trợ năng</td><td>↑↓, Enter</td><td>Chương mở theo 16. Hồ sơ là đích tra cứu chỉ đọc. Mất đích báo và làm mới</td><td>Quay lại vị trí nguồn</td></tr>
+<tr><td>Hàng mờ vì thiếu quyền ghi</td><td>Bấm để xem lý do · — · — · —</td><td>Tên, lý do và phím vẫn đọc được</td><td>↑↓ tới hàng, Enter đọc lý do</td><td>Giữ bảng mở và hiện lý do tại chỗ</td><td>—</td></tr>
+<tr><td>Xóa chữ tìm, Thử lại</td><td>Bấm thực hiện · — · — · —</td><td>Vòng focus</td><td>Tab, Enter/Space</td><td>Giữ chế độ, trả focus ô gõ. Lỗi chỉ mục giữ lệnh cục bộ đang dùng được</td><td>—</td></tr>
+<tr><td>×, Esc</td><td>Bấm × · — · — · —</td><td>Vòng focus, nhãn Đóng bảng tìm</td><td>Esc hoặc Enter ở nút ×</td><td>Về vùng viết và điểm chọn cũ hoặc điểm gọi khác</td><td>—</td></tr>
+</tbody></table></div>
+<h3>6 · Phím mới</h3>
+<p>Không thêm phím. Ctrl+P, Ctrl+Shift+P giữ theo A1.2 #83 và §A6. ↑↓, Enter, Esc hoạt động trong hộp, chỉ sau khi Telex/VNI chốt lượt đang ghép. Ctrl+K vẫn mở Liên kết. Ký tự &gt;, @ và # là bộ lọc của chuỗi tìm. F19 cũ ghi # thẻ, áp nghĩa # Chương đã chốt ở #57. Ctrl+Enter ở A3 mới là đề xuất trong bản cũ, chờ chốt đích khung phụ trước khi đưa vào.</p>
+<h3>7 · Trạng thái</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Trạng thái</th><th scope="col">Hiển thị và lối tiếp</th></tr></thead><tbody>
+<tr><td>Bình thường</td><td>Gần đây, Lệnh, Chương, Hồ sơ. Mở nhanh ghi rõ chế độ và đường dẫn tài liệu. Khi lần đầu chưa có lần mở, hiện Chương cùng ngữ cảnh để chọn.</td></tr>
+<tr><td>Lần đầu / lọc trống</td><td>Lần đầu chưa có nhóm Gần đây và vẫn hiện mục có sẵn. Khi lọc trống hiện «Không có kết quả khớp. Thử tên ngắn hơn hoặc bỏ tiền tố.» cùng Xóa chữ tìm.</td></tr>
+<tr><td>Đang tải</td><td>«Đang cập nhật chỉ mục… Lệnh có sẵn vẫn dùng được.» Giữ chuỗi gõ. Chỉ áp phản hồi cho truy vấn và phạm vi hiện hành.</td></tr>
+<tr><td>Lỗi đọc</td><td><code>op.timeout</code> · «Việc đang chạy mất quá nhiều thời gian. Thử lại sau.» Giữ lệnh cục bộ, có Thử lại.</td></tr>
+<tr><td>Chỉ đọc / kho khóa</td><td>Khung chỉ đọc vẫn tìm/tra, lệnh sửa báo lý do. Kho khóa hiện <code>vault.locked</code> «Kho đang bị một chương trình khác giữ.» và Thử lại từ luồng mở kho.</td></tr>
+<tr><td>Mô-đun hoặc mức tắt</td><td>Wiki tắt thì ẩn hồ sơ và lệnh Wiki. Với mô-đun chưa ghép hoặc mức tắt, ẩn lối tương ứng. Giữ Tìm trong tài liệu khi Tìm kiếm toàn kho tắt.</td></tr>
+<tr><td>Nhiều dữ liệu</td><td>Bộ mẫu 500 Chương, 300 hồ sơ, tên tiếng Việt dài. Một vùng cuộn và giữ hàng đang chọn trong tầm nhìn.</td></tr>
+<tr><td>Chủ đề</td><td>Sáng, Giấy ấm, Ngà, Đồng cỏ, Tối. Tương phản cao dùng màu hệ thống và viền cho hàng chọn.</td></tr>
+</tbody></table></div>
+<h3>8 · Chỉ số trước → sau</h3>
+<p data-measure="palette">Trước, F2 k5 ghi A0 chưa có lối và dự kiến 1 phím mở theo A11. F4 chưa đo hai chế độ. Sau, Bảng lệnh bình thường 6 điều khiển / 262 ký tự và Mở nhanh 4 / 228. Trong các trạng thái kiểm, Bảng lệnh tối đa 7 điều khiển / 348 ký tự. Đích bấm nhỏ nhất 32 px, 3 cỡ chữ UI. Không có lối cụt trong mẫu.</p><p>Bảng lệnh mở bằng 1 phím. Mở và chạy hàng chọn sẵn bằng 2 phím. Nếu cần gõ hoặc đổi hàng, ghi riêng thành 3 lượt trở lên khi đếm cả nhập liệu/phím điều hướng. Chỉ số 2 của phiếu đạt theo cách đếm mở + chạy, có ghi rõ các đường dài hơn.</p>
+<h3>9 · Bảng đối chiếu dữ liệu</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Chữ hoặc số</th><th scope="col">Nguồn hiện có</th><th scope="col">Quyết định hoặc Cần chốt</th></tr></thead><tbody>
+<tr><td>Tên Chương, số Chương, Truyện/Quyển</td><td><code>lib_chapter_list</code> và đích <code>ed_doc_open</code></td><td>Gắn kết quả với định danh và ngữ cảnh theo 16. Số 12 là dữ liệu mẫu.</td></tr>
+<tr><td>Hồ sơ, tên và bí danh, loại</td><td><code>wiki_profiles</code>, <code>wiki_names</code>, <code>wiki_profile_types</code> và <code>search_query</code> khi có nguồn Wiki</td><td>Lấy đích đọc hợp lệ qua hợp đồng Wiki, ẩn khi Wiki không khả dụng.</td></tr>
+<tr><td>Mở gần đây, quay về con trỏ</td><td><code>local_doc_opens.last_opened_utc_ms</code>, <code>local_resume_points</code>, <code>local_panes</code>, <code>local_pane_history</code></td><td>Esc dùng vùng chọn và vị trí giữ trong phiên. Chỉ ghi Mở gần nhất khi mở thành công ở khung chính.</td></tr>
+<tr><td>Gần đây của lệnh, tên, phím</td><td>A1.2 #83, #86, P10b §3 và điều khiển nguồn</td><td>Cần chốt nguồn danh mục lệnh và khóa lệnh bền cho Gần đây. Mẫu giữ lệnh vừa chạy trong phiên thử. Không đọc số liệu sử dụng để xếp hay gợi ý.</td></tr>
+<tr><td>Trạng thái chỉ mục, lỗi, mức</td><td><code>search_status</code>, <code>loi.toml</code>, <code>cfg_scope_get</code></td><td>Cần chốt tra nhanh khi chỉ mục toàn kho tắt. Tối thiểu giữ các mục có sẵn theo nguồn đọc được phép.</td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+<section id="danh-sach-lenh">
+<h2>2 · Danh sách lệnh</h2>
+<p class="tk-sub">Theo F5 N7, T2 §2, F2 §2 và A1.2 #15, #83. Đối chiếu với các menu theo phạm vi. Ở trong app, nhập tên lệnh để chạy đúng đường đi hiện có.</p>
+<div class="tk-box tk-app">
+  <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Bảng lệnh</div><h3>Đối chiếu lệnh với menu nguồn</h3></div><a class="btn" href="#bang-lenh" data-open-palette="command">Thử trong Bảng lệnh</a></div>
+  <div class="catalog" tabindex="0" role="region" aria-label="Danh mục lệnh theo menu">
+    <table class="tk-tb"><thead><tr><th>Lệnh</th><th>Phím đã dùng</th><th>Menu nguồn · đích mở</th></tr></thead>
+    <tbody id="catalog-rows">
+<tr data-menu-group><td colspan="3">Soạn thảo · Thêm</td></tr>
+<tr><td>Gạch chân</td><td><kbd>Ctrl+U</kbd></td><td>Thêm › Định dạng · áp vào vùng chọn hoặc chữ gõ tiếp</td></tr>
+<tr><td>Gạch ngang</td><td>—</td><td>Thêm › Định dạng · áp cùng lệnh định dạng</td></tr>
+<tr><td>Xóa định dạng</td><td>—</td><td>Thêm › Định dạng · trả định dạng văn bản</td></tr>
+<tr><td>Danh sách</td><td><kbd>Ctrl+Shift+8</kbd></td><td>Thêm › Định dạng · danh sách dấu đầu dòng</td></tr>
+<tr><td>Danh sách đánh số</td><td><kbd>Ctrl+Shift+7</kbd></td><td>Thêm › Định dạng · danh sách có số</td></tr>
+<tr><td>Liên kết</td><td><kbd>Ctrl+K</kbd></td><td>Thêm, Chèn, thanh nổi · hộp Liên kết</td></tr>
+<tr><td>Tìm và thay</td><td><kbd>Ctrl+H</kbd></td><td>Thêm, ⋯ tài liệu · ô tìm–thay trong đúng Doc</td></tr>
+<tr><td>Liên kết Wiki cho vùng chọn</td><td><kbd>Ctrl+Shift+K</kbd></td><td>Thêm, thanh nổi · chọn hồ sơ, xác nhận ở nguồn</td></tr>
+<tr><td>Kiểm tra trong lúc viết</td><td>—</td><td>Thêm › Tra cứu · cột Kiểm tra</td></tr>
+<tr><td>Mục lục theo tiêu đề / cảnh</td><td><kbd>Ctrl+Shift+O</kbd></td><td>Thêm › Chế độ xem · cột Tài liệu/Mục lục</td></tr>
+<tr><td>Hiển thị trang…</td><td>—</td><td>Thêm › Chế độ xem · Cài đặt › Soạn thảo</td></tr>
+<tr><td>Công cụ nâng cao…</td><td>—</td><td>Mục ở cuối Thêm và Bảng lệnh theo #83 · mở đúng mục của Công cụ và kiểm tra</td></tr>
+<tr data-menu-group><td colspan="3">Soạn thảo · Chèn, Kiểu đoạn và thanh định dạng</td></tr>
+<tr><td>Dấu phân cảnh</td><td>—</td><td>Chèn · cùng quy tắc với chuỗi gõ :canh:</td></tr>
+<tr><td>Bảng</td><td>—</td><td>Chèn · mở thao tác chèn bảng</td></tr>
+<tr><td>Ảnh từ tệp</td><td>—</td><td>Chèn · hộp chọn tệp Windows</td></tr>
+<tr><td>Tham chiếu Wiki</td><td>—</td><td>Chèn · bộ chọn tên/bí danh khả dụng</td></tr>
+<tr><td>Ký hiệu</td><td>—</td><td>Chèn · bảng ký hiệu. Chuỗi gõ :sao: là đường nhập riêng</td></tr>
+<tr><td>Đoạn thường / Tiêu đề 1 / Tiêu đề 2 / Suy nghĩ / Trích dẫn / Thư / Thơ</td><td>—</td><td>Kiểu đoạn · một lệnh có thể tìm theo tên cho từng giá trị đang có</td></tr>
+<tr><td>Hoàn tác</td><td><kbd>Ctrl+Z</kbd></td><td>Thanh định dạng · đúng Doc giữ quyền</td></tr>
+<tr><td>Làm lại</td><td><kbd>Ctrl+Y</kbd></td><td>Thanh định dạng · đúng Doc giữ quyền</td></tr>
+<tr><td>Đậm</td><td><kbd>Ctrl+B</kbd></td><td>Thanh định dạng, thanh nổi · trạng thái theo vùng chọn</td></tr>
+<tr><td>Nghiêng</td><td><kbd>Ctrl+I</kbd></td><td>Thanh định dạng, thanh nổi · trạng thái theo vùng chọn</td></tr>
+<tr><td>Tìm trong tài liệu</td><td><kbd>Ctrl+F</kbd></td><td>Thanh định dạng · mở tìm, vẫn dùng được ở khung chỉ đọc</td></tr>
+<tr><td>Ghi chú</td><td>—</td><td>Thanh định dạng · cột Ghi chú và đoạn nguồn</td></tr>
+<tr><td>Ý tưởng (ghi nhanh)</td><td>—</td><td>Thanh định dạng · Alt+I là phím thử ở T2, giữ theo cấu hình gốc khi đã kiểm</td></tr>
+<tr><td>Gắn cảnh</td><td>—</td><td>Thanh định dạng · chọn cảnh ở cột Timeline khi mức cho phép</td></tr>
+<tr data-menu-group><td colspan="3">Soạn thảo · Chế độ viết, Bố cục, Tab mới</td></tr>
+<tr><td>Bình thường</td><td>—</td><td>Chế độ viết · trả cột/thanh theo ngữ cảnh</td></tr>
+<tr><td>Đơn giản</td><td>—</td><td>Chế độ viết · thu khay công cụ</td></tr>
+<tr><td>Tập trung 1</td><td><kbd>F11</kbd></td><td>Chế độ viết · Bí danh tìm «Tập trung». Đã rời menu Thêm ở N7</td></tr>
+<tr><td>Tập trung 2</td><td>—</td><td>Chế độ viết · tối giản vùng nhìn, Esc thoát như nguồn</td></tr>
+<tr><td>Một khung / Hai cột · 60:40 / Ba cột · 2:1:1 / Một lớn, hai chồng / Hai trên, một dưới</td><td>—</td><td>Bố cục › mục tương ứng. Ctrl+\ chuyển sang bố cục kế, không gán vào từng hàng</td></tr>
+<tr><td>Tab soạn thảo mới</td><td><kbd>Ctrl+T</kbd></td><td>＋ tab · bố cục từ Cài đặt</td></tr>
+<tr><td>Đóng tab</td><td><kbd>Ctrl+W</kbd></td><td>Tab · lưu trước nếu cần</td></tr>
+<tr><td>Timeline</td><td>—</td><td>＋ tab · mở cùng Truyện và mốc khi có thể</td></tr>
+<tr><td>Wiki × Timeline</td><td>—</td><td>＋ tab · mở cùng Truyện. Chỉ hiện khi mô-đun khả dụng</td></tr>
+<tr><td>Mệnh đề</td><td>—</td><td>＋ tab · cùng đích khi tính năng đã ghép và bật</td></tr>
+<tr><td>Quan hệ</td><td>—</td><td>＋ tab · đường A1.2 #83, chỉ hiện khi đích đã ghép</td></tr>
+<tr><td>Mở cửa sổ lớn</td><td>—</td><td>⋯ bảng Tài liệu › Wiki · cửa sổ chọn hồ sơ</td></tr>
+<tr><td>Tách cửa sổ / Ghép lại</td><td>—</td><td>⋯ khung tham chiếu hoặc cửa sổ riêng · mục 4</td></tr>
+<tr><td>Sửa ở đây</td><td><kbd>Ctrl+Shift+E</kbd></td><td>Khung tham chiếu · dùng cổng lưu và chuyển quyền</td></tr>
+<tr><td>Đặt làm chính</td><td><kbd>Ctrl+Shift+M</kbd></td><td>Khung bản thảo · chỉ khi đủ điều kiện L3</td></tr>
+<tr><td>Đổi chỗ</td><td>—</td><td>Khung phụ · từ hai khung trở lên, giữ quyền và lịch sử khung</td></tr>
+<tr data-menu-group><td colspan="3">Soạn thảo · ⋯ tài liệu và tùy chọn Tìm–thay</td></tr>
+<tr><td>Đổi tên</td><td><kbd>F2</kbd></td><td>⋯ tài liệu › sửa tại chỗ · cũng dùng cho hàng Thư viện có quyền</td></tr>
+<tr><td>Ngôn ngữ tài liệu</td><td>—</td><td>⋯ tài liệu › ngôn ngữ ở đích đang mở</td></tr>
+<tr><td>Phiên bản…</td><td>—</td><td>⋯ tài liệu › bảng Phiên bản</td></tr>
+<tr><td>Tiến độ Chương…</td><td>—</td><td>⋯ tài liệu › Tiến độ của Chương đang mở</td></tr>
+<tr><td>Lịch sử mở và sửa</td><td>—</td><td>⋯ tài liệu › lịch sử đọc, cũng dùng từ hàng Thư viện</td></tr>
+<tr><td>Sao chép toàn chương / Sao chép toàn tài liệu</td><td>—</td><td>⋯ tài liệu › tên theo Chương hoặc bản thảo hiện tại</td></tr>
+<tr><td>Xuất Markdown…</td><td>—</td><td>⋯ tài liệu › xuất bản đang mở</td></tr>
+<tr><td>Dời vào Truyện / Quyển…</td><td>—</td><td>⋯ bản thảo độc lập › chọn đích và xem tác động</td></tr>
+<tr><td>Tạo Chương từ bản thảo…</td><td>—</td><td>⋯ bản thảo trong Truyện › chọn chỗ chứa và xem số Chương</td></tr>
+<tr><td>Chuyển sang Quyển khác…</td><td>—</td><td>⋯ Chương › chọn Quyển và xem đánh số lại</td></tr>
+<tr><td>Lưu trữ</td><td>—</td><td>⋯ tài liệu hoặc hàng Thư viện › giữ lối khôi phục, không chạy nhầm đối tượng</td></tr>
+<tr><td>Phân biệt hoa thường / Cả từ</td><td>—</td><td>Tìm–thay › ⋯ · dùng bộ tìm trong đúng Doc, không thay nội dung</td></tr>
+<tr data-menu-group><td colspan="3">Thư viện và điều hướng</td></tr>
+<tr><td>Xây dựng thế giới…</td><td>—</td><td>Thư viện › ⋯ cạnh Tạo nháp · tạo Truyện theo luồng hiện có</td></tr>
+<tr><td>Nhập dự án…</td><td>—</td><td>Thư viện › ⋯ cạnh Tạo nháp · Chọn nguồn và Xem trước ở B4</td></tr>
+<tr><td>Phục hồi từ gói…</td><td>—</td><td>Thư viện › ⋯ cạnh Tạo nháp · Chọn gói, so phạm vi, chọn đích ở B4</td></tr>
+<tr><td>Sao lưu toàn Thư viện</td><td>—</td><td>Thư viện › ⋯ cạnh Tạo nháp · theo dõi ở Kho và sao lưu</td></tr>
+<tr><td>Chế độ xem…</td><td>—</td><td>Thư viện › ⋯ cạnh Tạo nháp · thiết lập hiển thị</td></tr>
+<tr><td>Cấu hình Truyện…</td><td>—</td><td>⋯ hàng Truyện · Công cụ và kiểm tra theo phạm vi Truyện</td></tr>
+<tr><td>Sao lưu Truyện này</td><td>—</td><td>⋯ hàng Truyện · việc sao lưu đúng Truyện</td></tr>
+<tr><td>Dời sang Quyển khác… / Dời vào Truyện / Quyển…</td><td><kbd>Ctrl+X</kbd></td><td>⋯ hàng bản thảo · phím chỉ trên hàng có ngữ cảnh dời</td></tr>
+<tr><td>Sao chép sang…</td><td>—</td><td>⋯ hàng bản thảo hoặc hồ sơ được hỗ trợ · hộp Sao chép</td></tr>
+<tr><td>Liên kết trích dẫn…</td><td>—</td><td>⋯ bản thảo · hộp Liên kết trích dẫn</td></tr>
+<tr><td>Tạo Chương</td><td>—</td><td>⋯ bản thảo trong Truyện · dùng cùng lệnh Tạo Chương từ bản thảo</td></tr>
+<tr><td>Cài đặt</td><td><kbd>Ctrl+,</kbd></td><td>Thanh điều hướng · Giao diện</td></tr>
+<tr><td>Tìm toàn kho</td><td><kbd>Ctrl+Shift+F</kbd></td><td>Thanh điều hướng · B5, giữ ngữ cảnh và truy vấn được chuyển</td></tr>
+<tr><td>Thư viện chức năng</td><td>—</td><td>Cài đặt › Trợ giúp · F9, #86. Hiện khi trang đã ghép</td></tr>
+    </tbody></table>
+  </div>
+</div>
+<p class="tk-note">Cột phím để «—» khi bảng nguồn chưa gán. N7 chuyển Tập trung về Chế độ viết và bỏ Hai trang giấy. Bố cục Hai cột dùng để đọc hai đoạn cạnh nhau. Chuẩn bị chương… và các mục của mô-đun chưa ghép được ẩn.</p>
+<details class="spec" id="catalog-spec"><summary>Đặc tả màn · Danh sách lệnh</summary>
+<h3>1 · Màn</h3>
+<p>Bảng A11 · đối chiếu đăng ký lệnh theo ngữ cảnh Soạn thảo, Thư viện, Truyện/Quyển và khung. Bảng trong mẫu là danh mục đối chiếu, còn danh sách chạy thật là nhóm Lệnh của Bảng lệnh.</p>
+<h3>2 · Lối vào và lối ra</h3>
+<p>Ctrl+Shift+P rồi gõ tên hoặc <code>&gt;</code> để lọc Lệnh. Enter chạy hàng đang chọn. Lối menu gốc và số thao tác giữ theo F2, riêng các lối mới được ghi ở mục 8. Esc đóng và trả đúng nguồn. Bảng đối chiếu trong tài liệu có nút Thử trong Bảng lệnh.</p>
+<h3>3 · Bố cục</h3>
+<p>Nhóm theo menu nguồn để rà đủ lệnh. Trong hộp Bảng lệnh, nhóm theo loại, gộp các đường vào của cùng một đích. Với việc cần nguồn đang chọn như Đổi tên, hiển thị nguồn ngay dưới nhãn. Không mở menu dạng cây trong Bảng lệnh. Tùy chọn tĩnh dùng một hàng mỗi đích hợp lệ. Mục có tên động đọc từ nguồn hiện hành.</p>
+<h3>4 · Thành phần tái dùng</h3>
+<p>Tái dùng SelectableList, TextField, MenuList, ContextMenu và các đích của A3, A10, A11, B4. Dùng khung tìm hai chế độ và hàng kết quả có phím ở mục 1. Dùng bảng tài liệu A cho đối chiếu.</p>
+<h3>5 · Bảng tương tác</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột (bấm · nhấp đôi · phải · kéo)</th><th scope="col">Rê và focus</th><th scope="col">Bàn phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead><tbody>
+<tr><td>Thử trong Bảng lệnh</td><td>Bấm mở · — · — · —</td><td>Vòng focus</td><td>Enter</td><td>Focus ô gõ và báo chế độ</td><td>Esc về liên kết</td></tr>
+<tr><td>Bảng đối chiếu</td><td>Cuộn danh sách · — · — · —</td><td>Vòng focus ở vùng cuộn</td><td>Tab tới vùng, ↑↓/Page Up/Down cuộn</td><td>Cột lệnh và phím đọc cùng hàng</td><td>—</td></tr>
+<tr><td>Hàng định dạng, chế độ, bố cục trong Bảng lệnh</td><td>Bấm chạy · — · — · —</td><td>Hiện khung đích, phím gốc và tình trạng</td><td>↑↓, Enter, hoặc phím đang hiển thị</td><td>Đổi đúng đích và trả focus về nơi chỉnh</td><td>Ctrl+Z nếu sửa bản văn. Với đổi chế độ/bố cục, chọn lại giá trị cũ.</td></tr>
+<tr><td>Hàng mở hộp nghiệp vụ</td><td>Bấm mở · — · — · —</td><td>Hiện phạm vi và phím nếu có</td><td>↑↓, Enter</td><td>Đóng Bảng lệnh rồi mở hộp thật. Thay đổi nhiều mục đi qua xem trước. Xác nhận khi không thể hoàn tác</td><td>Theo nghiệp vụ</td></tr>
+<tr><td>Hàng thao tác nền</td><td>Bấm mở việc hoặc tiến trình gốc · — · — · —</td><td>Hiện phạm vi đích</td><td>↑↓, Enter</td><td>Tiến độ và Hủy nếu được hỗ trợ trong việc gốc. Toast hoàn tất có Hoàn tác chỉ khi việc hoàn tác được</td><td>Theo nghiệp vụ</td></tr>
+</tbody></table></div>
+<h3>6 · Phím mới</h3>
+<p>Không thêm phím. Ký hiệu «—» là chưa có phím gốc. F2 đổi tên chỉ có ở hàng/tên có quyền. Ctrl+X chỉ hiện cho lệnh dời trong ngữ cảnh Thư viện tương ứng. Alt+I chỉ ghi như nguồn thử khi đã qua rà IME, không gán mới.</p>
+<h3>7 · Trạng thái</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Trạng thái</th><th scope="col">Hiển thị và lối tiếp</th></tr></thead><tbody>
+<tr><td>Bình thường</td><td>Tên lệnh, ngữ cảnh và phím gốc theo menu. Đích trực tiếp một lần chạy.</td></tr>
+<tr><td>Lần đầu / lọc trống</td><td>Hiện danh mục khả dụng. Khi lọc trống dùng «Không có kết quả khớp.» và Xóa chữ tìm.</td></tr>
+<tr><td>Đang tải / lỗi</td><td>«Đang tải phạm vi…» khi chưa có ngữ cảnh. Lệnh cần ngữ cảnh đợi kết quả. Khi báo <code>op.timeout</code>, hiện «Việc đang chạy mất quá nhiều thời gian. Thử lại sau.» và giữ đường tới màn nguồn.</td></tr>
+<tr><td>Chỉ đọc / kho khóa</td><td>Đọc được lệnh tra cứu. Ghi mờ và có lý do nếu quyền thiếu. Kho đang khóa dùng luồng mở kho.</td></tr>
+<tr><td>Mô-đun hoặc mức tắt</td><td>Ẩn hàng của mô-đun chưa ghép, mô-đun tắt hoặc quyền tính năng không được cấp. Hai trang giấy không có hàng chạy.</td></tr>
+<tr><td>Nhiều dữ liệu / chủ đề</td><td>Tên tiếng Việt dài xuống dòng, phím vẫn ở mép phải. Danh sách cuộn. Năm chủ đề và Tương phản cao dùng token như mục 1.</td></tr>
+</tbody></table></div>
+<h3>8 · Chỉ số trước → sau</h3>
+<p data-measure="catalog">Mốc tham chiếu khác phạm vi: F4 ghi menu Thêm cũ 105 điều khiển / 1.637 ký tự cả nền. N7 thu menu từ 25 còn 13 mục. F4 chưa có số danh mục lệnh trước. Sau, bảng đối chiếu cuộn hiện 1 điều khiển / 752 ký tự ở đầu bảng. Danh sách lệnh chạy dùng khung Bảng lệnh ở mục 1. Đích bấm 32 px, 3 cỡ chữ UI.</p><p>Đường chạy giống mục 1. Danh sách đối chiếu không cộng thao tác vào luồng app.</p>
+<h3>9 · Bảng đối chiếu dữ liệu</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Chữ hoặc số</th><th scope="col">Nguồn hiện có</th><th scope="col">Quyết định hoặc Cần chốt</th></tr></thead><tbody>
+<tr><td>Hàng, nhãn, phím và đích</td><td>A0, T2 §2, B4, F2, A1.2 #15, #83, #86 và điều khiển đang khả dụng</td><td>Mỗi mục khả dụng của menu hiện hành vào danh mục với cùng điều kiện và đích gốc. Cần chốt nguồn danh mục ở lớp điều phối. Bản chép A0 cho thấy 11 hàng trong nhóm Thêm và Công cụ nâng cao…, F5 báo 13. Cần chốt mục lệch khi tổng hợp. Mẫu chọn một số lệnh có đích để thao tác.</td></tr>
+<tr><td>Thư viện › Nhập, Phục hồi, Sao lưu</td><td><code>vault_import_preview</code>, <code>vault_import</code>, <code>vault_backup_restore</code>, <code>vault_backup_now</code>, <code>vault_job_status</code></td><td>B4 mở đúng bước và phạm vi. Không dùng hàng lệnh để bỏ qua xem trước hoặc điều kiện sẵn sàng.</td></tr>
+<tr><td>Kết quả thiếu đích, lệnh không còn hiệu lực</td><td><code>notfound.object</code>, <code>conflict.state</code>, <code>cfg_scope_get</code></td><td>Kiểm lại đích và quyền khi Enter. Lấy lại kết quả hoặc về nguồn.</td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+<section id="cua-so-lon">
+<h2>3 · Cửa sổ lớn</h2>
+<p class="tk-sub">Theo A11 §1–5, A1.2 #57, 09 §N3/ST‑01 và 16 §4. Thử lọc, xem và chọn hồ sơ từ khung Tài liệu. Có thể chọn nhiều qua Space hoặc nút Chọn hồ sơ khi xem trước.</p>
+<form class="tk-row setup"><label class="tk-lbl" for="picker-case">Trạng thái bản thử</label>
+  <select class="dd" id="picker-case">
+    <option value="normal">Có hồ sơ</option><option value="first">Chưa có hồ sơ</option>
+    <option value="empty">Lọc không khớp</option><option value="loading">Đang tải</option>
+    <option value="error">Lỗi đọc danh sách</option><option value="readonly">Chỉ đọc</option>
+    <option value="off">Wiki tắt</option><option value="locked">Kho đang khóa</option>
+    <option value="many">300 hồ sơ, tên dài</option>
+  </select>
+</form>
+<div class="tk-box tk-app">
+  <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Soạn thảo › Tài liệu</div><h3>Hồ sơ Wiki</h3></div><button class="btn" type="button" id="open-picker">Xem tất cả</button></div>
+  <div class="bench picker-bench" id="picker-bench" data-case="normal">
+    <div class="studio">
+      <div class="studio-bar"><b class="brand" aria-hidden="true">L</b><span>Mùa gió chướng · Cầu Bến Gió</span></div>
+      <aside class="rail" aria-label="Vị trí trong ứng dụng"><span aria-current="page">Soạn thảo</span><span>Tài liệu</span></aside>
+      <div class="desk">
+        <article class="paper"><span class="small">Chương 12 · Tài liệu</span><h4>Cầu Bến Gió</h4><p class="prose">Hạnh đứng ở đầu cầu, nhìn con đò của ông Sáu cập bến.</p>
+          <div class="tk-row"><button class="btn" type="button" id="open-picker-menu" aria-label="Tùy chọn bảng Wiki" aria-expanded="false">⋯</button><div id="picker-menu" class="tk-row" hidden><button class="btn" type="button" id="open-picker-large">Mở cửa sổ lớn</button></div></div>
+          <p class="notice" id="picker-parent" role="status" hidden></p>
+          <button type="button" class="btn" id="picker-undo" hidden>Hoàn tác</button>
+        </article>
+      </div>
+      <div class="statusline"><span>Đã lưu trên máy</span><span>Mùa gió chướng</span></div>
+    </div>
+    <div class="veil" id="picker-layer" hidden>
+      <div class="modal picker" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+        <div class="modal-head"><div><div class="crumb">Mùa gió chướng › Chương 12</div><h4 id="picker-title">Chọn hồ sơ Wiki</h4></div><button type="button" class="btn icon ghost" data-close-picker aria-label="Đóng cửa sổ chọn hồ sơ">×</button></div>
+        <form class="filters" id="picker-filters" aria-label="Lọc hồ sơ">
+          <div class="tk-row">
+            <input type="search" id="profile-query" aria-label="Tìm hồ sơ Wiki" placeholder="Tìm tên hoặc bí danh…" autocomplete="off">
+            <label>Phạm vi <select class="dd" id="profile-scope"><option value="all">Cả Truyện</option><option value="scene">Cảnh này</option><option value="chapter">Chương này</option><option value="shared">Dùng chung</option></select></label>
+          </div>
+          <div class="tk-row">
+            <label>Loại <select class="dd" id="profile-kind"><option value="all">Tất cả</option><option value="person">Nhân vật</option><option value="place">Địa điểm</option><option value="item">Vật phẩm</option></select></label>
+            <label>Xuất hiện <select class="dd" id="profile-seen"><option value="all">Tất cả</option><option value="chapter">Chương này</option></select></label>
+            <label>Thẻ <select class="dd" id="profile-tag"><option value="all">Tất cả</option><option value="river">Bến sông</option><option value="family">Gia đình</option></select></label>
+            <label>Xếp <select class="dd" id="profile-order"><option value="context">Gần nhất</option><option value="use">Dùng nhiều</option><option value="name">Tên</option></select></label>
+            <label>Kiểu xem <select class="dd" id="profile-view"><option value="list">Danh sách</option><option value="luoi">Lưới</option></select></label>
+            <button class="btn ghost" type="button" id="clear-profiles">Bỏ bộ lọc</button>
+          </div>
+        </form>
+        <div class="picker-body">
+          <div class="profile-items" id="profile-scroll" data-layout="list">
+            <p class="group" id="profile-count" role="status">8 hồ sơ</p>
+            <div id="profile-results" role="listbox" aria-label="Hồ sơ Wiki" aria-multiselectable="true" tabindex="0">
+              <p class="group profile-group" id="profile-group-scene" role="presentation" data-order="0">Có mặt ở cảnh này</p>
+              <p class="group profile-group" id="profile-group-chapter" role="presentation" data-order="1000">Chương này</p>
+              <p class="group profile-group" id="profile-group-story" role="presentation" data-order="2000">Cả Truyện</p>
+              <p class="group profile-group" id="profile-group-shared" role="presentation" data-order="3000">Dùng chung</p>
+              <div class="result" id="p1" role="option" aria-selected="false" data-kind="person" data-scope="scene" data-tag="river" data-use="8" data-description="Người lái đò già ở đầu bến, biết chuyện đêm cha Hạnh rời đi." data-type="Nhân vật"><span class="glyph" aria-hidden="true">◎</span><span class="result-text"><b>Ông Sáu</b><small>Nhân vật · Có mặt ở cảnh này</small></span></div>
+              <div class="result" id="p2" role="option" aria-selected="false" data-kind="person" data-scope="scene" data-tag="family" data-use="9" data-description="Hạnh trở lại bến để tìm người gửi lá thư." data-type="Nhân vật"><span class="glyph" aria-hidden="true">◎</span><span class="result-text"><b>Hạnh</b><small>Nhân vật · Có mặt ở cảnh này</small></span></div>
+              <div class="result" id="p3" role="option" aria-selected="false" data-kind="place" data-scope="chapter" data-tag="river" data-use="6" data-description="Chiếc cầu gỗ nối xóm dưới với bến đò." data-type="Địa điểm"><span class="glyph" aria-hidden="true">◇</span><span class="result-text"><b>Cầu Gió</b><small>Địa điểm · Chương này</small></span></div>
+              <div class="result" id="p4" role="option" aria-selected="false" data-kind="item" data-scope="chapter" data-tag="family" data-use="5" data-description="Lá thư Hạnh giữ lại từ đêm cha rời bến." data-type="Vật phẩm"><span class="glyph" aria-hidden="true">□</span><span class="result-text"><b>Lá thư gấp tư</b><small>Vật phẩm · Chương này</small></span></div>
+              <div class="result" id="p5" role="option" aria-selected="false" data-kind="person" data-scope="story" data-tag="family" data-use="4" data-description="Người biết lai lịch chiếc ghe trước khi đến Bến Gió." data-type="Nhân vật"><span class="glyph" aria-hidden="true">◎</span><span class="result-text"><b>Bà Mười</b><small>Nhân vật · Cả Truyện</small></span></div>
+              <div class="result" id="p6" role="option" aria-selected="false" data-kind="place" data-scope="shared" data-tag="river" data-use="3" data-description="Tên chung của bến cũ, dùng trong nhiều Truyện." data-type="Địa điểm"><span class="glyph" aria-hidden="true">◇</span><span class="result-text"><b>Bến đò cũ</b><small>Địa điểm · Dùng chung</small></span></div>
+              <div class="result" id="p7" role="option" aria-selected="false" data-kind="place" data-scope="story" data-tag="river" data-use="2" data-description="Bãi bồi bên kia sông, nhìn được từ cây cầu." data-type="Địa điểm"><span class="glyph" aria-hidden="true">◇</span><span class="result-text"><b>Bãi dâu bên kia sông</b><small>Địa điểm · Cả Truyện</small></span></div>
+              <div class="result" id="p8" role="option" aria-selected="false" data-kind="item" data-scope="story" data-tag="river" data-use="1" data-description="Ngọn đèn còn sáng trên ghe khi Hạnh xuống bến." data-type="Vật phẩm"><span class="glyph" aria-hidden="true">□</span><span class="result-text"><b>Ngọn đèn trên ghe</b><small>Vật phẩm · Cả Truyện</small></span></div>
+            </div>
+            <button class="btn" type="button" id="more-profiles" hidden>Hiện thêm 40</button>
+            <div class="state" id="picker-message" hidden><p id="picker-message-text" role="status"></p><button class="btn" type="button" id="picker-retry" hidden>Thử lại</button><button class="btn" type="button" id="picker-clear-empty" hidden>Bỏ bộ lọc</button></div>
+          </div>
+          <aside class="preview" aria-label="Xem trước hồ sơ">
+            <b class="small">Xem trước</b>
+            <h5 id="profile-title">Ông Sáu</h5><details><summary>Mô tả</summary><p id="profile-description">Người lái đò già ở đầu bến, biết chuyện đêm cha Hạnh rời đi.</p></details>
+            <dl><dt>Loại</dt><dd id="profile-type">Nhân vật</dd><dt>Trong</dt><dd>Mùa gió chướng</dd></dl>
+            <button class="btn" type="button" id="toggle-profile">Chọn hồ sơ</button>
+          </aside>
+        </div>
+        <div class="picker-foot">
+          <div class="tk-row"><span class="small" id="picked-count" role="status">Chưa chọn hồ sơ</span><div class="tray" id="profile-tray" aria-label="Hồ sơ đã chọn">
+            <button class="btn" type="button" data-drop="p1" aria-label="Bỏ Ông Sáu" hidden><span>Ông Sáu</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p2" aria-label="Bỏ Hạnh" hidden><span>Hạnh</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p3" aria-label="Bỏ Cầu Gió" hidden><span>Cầu Gió</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p4" aria-label="Bỏ Lá thư gấp tư" hidden><span>Lá thư gấp tư</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p5" aria-label="Bỏ Bà Mười" hidden><span>Bà Mười</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p6" aria-label="Bỏ Bến đò cũ" hidden><span>Bến đò cũ</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p7" aria-label="Bỏ Bãi dâu bên kia sông" hidden><span>Bãi dâu bên kia sông</span> <span aria-hidden="true">×</span></button>
+            <button class="btn" type="button" data-drop="p8" aria-label="Bỏ Ngọn đèn trên ghe" hidden><span>Ngọn đèn trên ghe</span> <span aria-hidden="true">×</span></button>
+          </div><button class="btn ghost" type="button" id="clear-picked" hidden>Bỏ chọn</button></div>
+          <div class="tk-row" id="picker-actions"><button class="btn ghost" type="button" data-close-picker>Hủy</button><button class="btn pri" type="button" id="choose-profiles" aria-disabled="true">Chọn 0</button></div>
+          <div class="tk-row" id="picker-discard" hidden><span>Bỏ lựa chọn chưa áp?</span><button class="btn" type="button" id="keep-picks">Tiếp tục chọn</button><button class="btn" type="button" id="discard-picks">Bỏ lựa chọn</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="tk-note">Mẫu dùng cửa sổ 1080 × 680 px khi đủ chỗ. Dưới 1100 px, cửa sổ chiếm khung nội dung và xem trước gập còn một hàng bên dưới danh sách.</p>
+<details class="spec" id="picker-spec"><summary>Đặc tả màn · Cửa sổ lớn · Hồ sơ Wiki</summary>
+<h3>1 · Màn</h3>
+<p>A11 · bộ duyệt trong cửa sổ ứng dụng của Soạn thảo, phạm vi Truyện và Chương. Tái dùng cho Chủ thể Wiki × Timeline hoặc Gắn với ở Mệnh đề khi các màn đó gọi cùng hợp đồng chọn.</p>
+<h3>2 · Lối vào và lối ra</h3>
+<p>Từ bảng Tài liệu › Wiki, Xem tất cả mở trong 1 thao tác. Chuột phải hoặc ⋯ › Mở cửa sổ lớn là 2. Từ thanh điều hướng: Soạn thảo › Tài liệu › Wiki › Xem tất cả là 4 khi đủ bốn điểm vào, có đường Bảng lệnh từ vùng viết. Esc, Hủy, × đóng trong 1 thao tác nếu khay sạch. Nếu có lựa chọn chưa áp, chân hộp cho Tiếp tục chọn hoặc Bỏ lựa chọn. Sau Chọn n, trả các đích hợp lệ cho chỗ gọi và trả focus cho điều khiển gọi.</p>
+<h3>3 · Bố cục</h3>
+<p>Giữa khung 1080 × 680 px, từ trên xuống gồm phạm vi, ô tìm, lọc Loại/Xuất hiện/Thẻ, xếp và kiểu xem. Danh sách ưu tiên cảnh, Chương, rồi ngữ cảnh rộng hơn theo phạm vi. Chọn Cả Truyện hoặc Dùng chung bằng cùng bộ chọn. Xem trước bên phải, khay chọn ở chân. Dưới 1100 px chiếm khung nội dung, xem trước gập thành một hàng dưới danh sách. Bộ lọc nhớ riêng theo nơi mở theo A11.</p>
+<h3>4 · Thành phần tái dùng</h3>
+<p>Tái dùng Dialog, TextField, SelectableList, Dropdown, Button, EmptyState/LoadingState/ErrorState và A11 §1–5. Khay, xem trước và danh sách/lưới theo A11 và #57. Dùng nút Xem tất cả của Tài liệu › Wiki.</p>
+<h3>5 · Bảng tương tác</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột (bấm · nhấp đôi · phải · kéo)</th><th scope="col">Rê và focus</th><th scope="col">Bàn phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead><tbody>
+<tr><td>Xem tất cả, ⋯, Mở cửa sổ lớn</td><td>Bấm Xem tất cả hoặc ⋯, chuột phải trên bảng có cùng mục · — · menu theo ⋯ · —</td><td>Vòng focus ở nút</td><td>Tab và Enter, menu theo hệ thống</td><td>Mở và focus ô tìm, lọc nhớ theo nơi mở</td><td>—</td></tr>
+<tr><td>Ô tìm và phạm vi</td><td>Bấm vào trường/chọn phạm vi · chọn chữ · menu văn bản · —</td><td>Viền focus và nhãn</td><td>Ctrl+F vào ô tìm trong cửa sổ, Tab qua dropdown</td><td>Kết quả và số đếm đổi tại chỗ</td><td>Xóa chữ tìm hoặc chọn lại phạm vi</td></tr>
+<tr><td>Loại, Xuất hiện, Thẻ, Xếp, Kiểu xem</td><td>Bấm chọn · — · — · —</td><td>Vòng focus như Dropdown</td><td>Enter/Space mở, ↑↓ chọn, Esc đóng danh sách, Tab tiếp</td><td>Danh sách/lưới, số đếm và xem trước đổi theo bộ lọc</td><td>Bỏ bộ lọc</td></tr>
+<tr><td>Hàng hồ sơ</td><td>Bấm xem trước · — · — · —</td><td>Rê hoặc focus đổi xem trước, trạng thái đã chọn có nhãn</td><td>↑↓ đổi hàng, Space thêm/bỏ, Enter áp khay nếu có</td><td>Đổi xem trước và cập nhật khay, giữ mục đã chọn qua lọc</td><td>Bỏ từng hồ sơ hoặc Bỏ chọn</td></tr>
+<tr><td>Hiện thêm 40</td><td>Bấm nối lô · — · — · —</td><td>Vòng focus</td><td>Enter/Space</td><td>Giữ khay, vùng cuộn và mục hiện hành</td><td>—</td></tr>
+<tr><td>Xem trước và Chọn hồ sơ</td><td>Bấm thêm/bỏ hồ sơ · — · — · —</td><td>Vòng focus, tên đầy đủ</td><td>Tab và Enter/Space</td><td>Khay đổi, nút chính hiện số</td><td>Bấm lại cùng hồ sơ</td></tr>
+<tr><td>Khay, Bỏ chọn</td><td>Bấm bỏ từng hồ sơ hoặc bỏ tất cả · — · — · —</td><td>Vòng focus, tên hồ sơ</td><td>Tab và Enter/Space</td><td>Hiện tên và số mục còn chọn. Cuộn khay khi có nhiều tên dài</td><td>Chọn lại hồ sơ</td></tr>
+<tr><td>Chọn n</td><td>Bấm áp · — · — · —</td><td>Vòng focus, báo khi chưa chọn</td><td>Enter trong danh sách hoặc ở nút chính</td><td>Đích gọi nhận kết quả. Nếu ghi thất bại, giữ khay và báo tại chỗ. Chọn thuần túy không ghi kho</td><td>Sau khi áp, theo lệnh gốc. Mẫu minh họa nút Hoàn tác tại nguồn</td></tr>
+<tr><td>Hủy, ×, Tiếp tục chọn, Bỏ lựa chọn</td><td>Bấm · — · — · —</td><td>Vòng focus. Với khay đang dở, focus Tiếp tục chọn</td><td>Esc, Tab và Enter</td><td>Hỏi tại chân hộp về lựa chọn chưa áp. Đóng xong về điều khiển gọi</td><td>—</td></tr>
+<tr><td>Bỏ bộ lọc, Thử lại</td><td>Bấm · — · — · —</td><td>Vòng focus</td><td>Tab và Enter/Space</td><td>Giữ cửa sổ, quay về ô tìm</td><td>—</td></tr>
+</tbody></table></div>
+<h3>6 · Phím mới</h3>
+<p>Không thêm phím. Ctrl+F trong cửa sổ lớn dùng ô tìm theo A11 §3. Esc, ↑↓, Enter nhường bộ gõ đang ghép chữ. Kiểu nhảy nhóm bằng Alt + chữ trong A11 cũ đụng quy tắc truy cập menu §5/A6, nên dùng ô tìm và điều hướng theo danh sách.</p>
+<h3>7 · Trạng thái</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Trạng thái</th><th scope="col">Hiển thị và lối tiếp</th></tr></thead><tbody>
+<tr><td>Bình thường</td><td>«Chọn hồ sơ Wiki», số hồ sơ, xem trước, khay và Chọn n.</td></tr>
+<tr><td>Lần đầu / lọc trống</td><td>«Chưa có hồ sơ Wiki trong Truyện này.» hoặc «Không có hồ sơ khớp. Thử bỏ bớt bộ lọc.» Khi lọc, có Bỏ bộ lọc. Việc tạo mới cần quyền và đích nguồn đã ghép.</td></tr>
+<tr><td>Đang tải</td><td>«Đang tải hồ sơ…» Giữ khay và nhập lọc được. Phản hồi cũ chỉ dùng khi khớp truy vấn và phạm vi.</td></tr>
+<tr><td>Lỗi / khóa kho</td><td><code>op.timeout</code> hiện câu «Việc đang chạy mất quá nhiều thời gian. Thử lại sau.» Kho khóa báo <code>vault.locked</code> và có Thử lại qua nguồn.</td></tr>
+<tr><td>Chỉ đọc / mức tắt</td><td>Đọc và xem trước được khi chỉ đọc, ẩn thao tác ghi. Wiki tắt thì ẩn Xem tất cả và mục menu. Nếu tắt trong khi mở, đóng và trả về Tài liệu.</td></tr>
+<tr><td>Nhiều dữ liệu</td><td>300 hồ sơ tên dài, lô Hiện thêm 40 theo A11/#57. Mỗi lần lọc giữ khay, rà độ hợp lệ khi áp.</td></tr>
+<tr><td>Chủ đề</td><td>Năm chủ đề và Tương phản cao. Loại hồ sơ có chữ, màu chỉ hỗ trợ phân biệt.</td></tr>
+</tbody></table></div>
+<h3>8 · Chỉ số trước → sau</h3>
+<p data-measure="picker">Trước, F2 k6 ghi A0 chưa có lối và 3 thao tác dự kiến qua Cột công cụ › ⋯ › Mở cửa sổ lớn. F4 chưa có mật độ của hộp. Sau, Xem tất cả mở trong 1 thao tác ở bảng Wiki. Trạng thái bình thường 19 điều khiển / 629 ký tự, bộ 300 hồ sơ 19 / 685 khi mở Mô tả. Đích bấm nhỏ nhất 26 px, tối đa 4 cỡ chữ UI kể cả trạng thái quay về nền.</p>
+<h3>9 · Bảng đối chiếu dữ liệu</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Chữ hoặc số</th><th scope="col">Nguồn hiện có</th><th scope="col">Quyết định hoặc Cần chốt</th></tr></thead><tbody>
+<tr><td>Tên, mô tả, loại, bí danh</td><td><code>wiki_profiles.title</code>, <code>summary</code>, <code>wiki_profile_types.type_code</code>, <code>wiki_names</code></td><td>Đọc qua bên Wiki, dùng định danh hồ sơ đã có.</td></tr>
+<tr><td>Cảnh/Chương, Dùng chung, bộ lọc, số lần dùng</td><td>09 §N2/N3/M2, A11 §4, A1.2 #57, nguồn xuất hiện và nơi dùng của Wiki</td><td>Cần chốt truy vấn kết hợp, số đếm từng bộ lọc và lần bắt đầu nhóm/lô từ hợp đồng đọc. «300» là dữ liệu mẫu. Hiện thêm 40 theo #57.</td></tr>
+<tr><td>Khay, Chọn n</td><td>ID của hồ sơ đã chọn, quyền và phạm vi từ nơi gọi</td><td>n đếm ID hợp lệ, mỗi ID một lần. Ứng dụng đích gọi nghiệp vụ của mình. Cần chốt quyền tạo hồ sơ trực tiếp từ bộ duyệt khi rỗng.</td></tr>
+<tr><td>Lỗi, chỉ đọc hoặc tắt</td><td><code>loi.toml</code>, <code>cfg_scope_get</code></td><td>Thử lại giữ điều kiện tìm và khay khi nguồn còn hợp lệ.</td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+<section id="tach-cua-so">
+<h2>4 · Tách cửa sổ</h2>
+<p class="tk-sub">Theo 16 §4, 09 ST‑01–03, 17 §5.2 và A19 · Khung cửa sổ riêng. Mở ⋯ ở khung tham chiếu của Chương 12. Hai dải tiêu đề dưới đây minh họa hai cửa sổ Windows và dùng chung quyền sửa.</p>
+<form class="tk-row setup"><label class="tk-lbl" for="window-case">Trạng thái bản thử</label>
+  <select class="dd" id="window-case">
+    <option value="normal">Có khung phụ</option><option value="first">Chưa có khung phụ</option>
+    <option value="empty">Không có đích đọc</option><option value="loading">Đang lưu</option>
+    <option value="error">Lưu thất bại</option><option value="readonly">Bản chỉ đọc</option>
+    <option value="off">Khung phụ tắt</option><option value="locked">Kho đang khóa</option>
+    <option value="many">Tiêu đề dài</option>
+  </select>
+</form>
+<div class="tk-box tk-app">
+  <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Quyển 2 › Soạn thảo</div><h3>Tham chiếu cạnh bản thảo</h3></div></div>
+  <div class="bench" id="window-bench">
+    <div id="windows" class="windows" data-detached="false">
+      <article class="window-frame">
+        <div class="window-bar"><b class="brand" aria-hidden="true">L</b><span>Mùa gió chướng · Quyển 2 · Cầu Bến Gió</span></div>
+        <div class="window-main">
+          <h4 tabindex="-1" id="window-source">Chương 12 · Cầu Bến Gió</h4>
+          <span class="small" id="source-rights">Đang sửa ở đây</span>
+          <p class="prose">Hạnh đứng ở đầu cầu, nhìn con đò cập bến.</p>
+          <button type="button" class="btn" id="window-show" hidden>Hiện cửa sổ tham chiếu</button>
+          <div id="inline-pane" class="inline-pane">
+            <div class="tk-row" style="justify-content:space-between">
+              <div><b id="inline-title">Chương 11 · Trở về bến</b><div class="small" id="inline-description">Khung tham chiếu · Chỉ đọc</div></div>
+              <button class="btn icon" type="button" id="window-menu-toggle" aria-expanded="false" aria-controls="window-menu" aria-label="Menu khung tham chiếu">⋯</button>
+            </div>
+            <div id="window-menu" class="popup" role="menu" aria-label="Lệnh khung tham chiếu" hidden><button class="btn ghost" type="button" id="detach" role="menuitem">Tách cửa sổ</button></div>
+          </div>
+          <div id="window-source-note" class="state" hidden>
+            <p id="window-source-message" role="status"></p>
+            <button class="btn" type="button" id="restore-window" hidden>Mở tham chiếu</button>
+            <button class="btn" type="button" id="window-retry-source" hidden>Thử lại</button>
+          </div>
+        </div>
+      </article>
+      <article class="window-frame" id="detached" aria-labelledby="detached-title" hidden>
+        <div class="window-bar"><b class="brand" aria-hidden="true">L</b><span id="detached-bar">Mùa gió chướng · Chương 11 · Trở về bến</span>
+          <div class="window-actions" role="group" aria-label="Điều khiển cửa sổ">
+            <button class="btn icon ghost" type="button" id="window-minimize" aria-label="Ẩn" title="Ẩn"><span aria-hidden="true">−</span></button>
+            <button class="btn icon ghost" type="button" id="window-maximize" aria-label="Phóng to"><span id="window-size-symbol" aria-hidden="true">□</span></button>
+            <button class="btn icon ghost" type="button" id="window-close" aria-label="Đóng cửa sổ tham chiếu" title="Đóng cửa sổ"><span aria-hidden="true">×</span></button>
+          </div></div>
+        <div class="window-main">
+          <h4 tabindex="-1" id="detached-title">Chương 11 · Trở về bến</h4>
+          <div class="tk-row"><span class="small" id="target-rights">Tham chiếu · Chỉ đọc</span><button type="button" class="btn" id="window-edit">Sửa ở đây</button><button type="button" class="btn" id="reattach">Ghép lại</button></div>
+          <p class="prose">Trên bến, gió tạt mùi nước vào hiên. Ông Sáu vẫn đợi dưới bóng cây, hai tay giữ dây neo.</p>
+          <div id="window-notice" class="notice" role="status" hidden></div>
+          <div class="tk-row" style="margin-top:8px"><button class="btn" type="button" id="window-retry" hidden>Thử lại</button></div>
+        </div>
+      </article>
+    </div>
+    <div class="veil failure-confirm" id="close-confirm" hidden>
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <div class="modal-head"><h4 id="confirm-title">Đóng và bỏ phần chưa lưu?</h4></div>
+        <div class="state" id="confirm-message">Phần sửa chưa lưu của Chương 11 sẽ mất. Bản đã lưu vẫn còn.</div>
+        <div class="modal-foot"><button class="btn" type="button" id="keep-editing">Tiếp tục sửa</button><button class="btn" type="button" id="discard-edit">Đóng và bỏ phần chưa lưu</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="tk-note">Cửa sổ tách mở chỉ đọc. Ghép lại đưa cùng khung và vị trí đọc về tab nguồn. Bản thử minh họa chuyển trạng thái trong cùng trang, trong khi dải khung, Snap và Alt+F4 theo Windows ở bản dựng.</p>
+<details class="spec" id="window-spec"><summary>Đặc tả màn · Tách cửa sổ tham chiếu</summary>
+<h3>1 · Màn</h3>
+<p>Khung phụ của Soạn thảo · A11, vỏ Windows theo A19. Mẫu tách bản thảo tham chiếu cùng không gian sáng tác, áp được cho màn đối chiếu theo hợp đồng 09 ST‑04.</p>
+<h3>2 · Lối vào và lối ra</h3>
+<p>Trong khung phụ, ⋯ hoặc chuột phải › Tách cửa sổ là 2 thao tác. Khi focus cùng khung, Bảng lệnh tìm Tách cửa sổ rồi Enter. Từ thanh điều hướng, lối menu trên khung đang hiện mất 3 thao tác. Ghép lại hoặc Đóng mất 1 ở cửa sổ tách. Khi ghép thành công, trả focus về khung ghép. Nếu tab nguồn đã đóng, Ghép lại mở lại khung trong tab Soạn thảo hợp lệ cùng không gian sau khi kiểm đích. Nếu nguồn không còn hợp lệ, hủy Ghép lại, hiện lỗi và giữ cửa sổ đang đọc hoặc sửa.</p>
+<h3>3 · Bố cục</h3>
+<p>Cùng khung, đích, bản/phiên bản, vị trí cuộn và lịch sử đọc. Cửa sổ riêng có dải 36 px theo A19 với tiêu đề và điều khiển Windows, dưới là trạng thái quyền, Sửa ở đây theo quyền, Ghép lại và bản văn. Cắt giữa dải tiêu đề dài để giữ tên tài liệu. Mở cửa sổ trước ở trạng thái đọc. Tách lượt này áp cho khung tham chiếu đọc. Đang sửa thì dùng luồng chốt lưu và khóa ở nguồn trước khi tách. Cửa sổ ghép quay về cùng vai trò. Đóng cửa sổ khôi phục focus về nguồn còn tồn tại.</p>
+<h3>4 · Thành phần tái dùng</h3>
+<p>Tái dùng shell A19, Button, MenuButton, MenuList, ContextMenu, Dialog, keyboard.ts và trạng thái lưu hiện tại. <b>Thành phần mới</b> là Khung tham chiếu tách cửa sổ và ghép lại. A19 cung cấp phần điều khiển Windows, vùng kéo và việc kết phiên.</p>
+<h3>5 · Bảng tương tác</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột (bấm · nhấp đôi · phải · kéo)</th><th scope="col">Rê và focus</th><th scope="col">Bàn phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead><tbody>
+<tr><td>⋯ của khung / chuột phải</td><td>Bấm ⋯ · — · cùng menu khi bấm phải · —</td><td>Focus làm hiện thao tác phụ</td><td>Shift+F10 theo menu ngữ cảnh Windows, ↑↓, Enter, Esc</td><td>Neo menu vào khung nguồn</td><td>—</td></tr>
+<tr><td>Tách cửa sổ</td><td>Bấm chuyển cùng khung · — · — · —</td><td>Tiêu đề chỉ rõ đích, vòng focus</td><td>Enter hoặc gọi từ Bảng lệnh khi khung thích hợp đang focus</td><td>Cửa sổ tách focus đầu đề, trạng thái đọc. Không xóa khung nếu mở Windows thất bại</td><td>Ghép lại</td></tr>
+<tr><td>Vùng kéo và ba nút Windows</td><td>Ẩn, Phóng to/Thu gọn, Đóng · nhấp đôi dải phóng/thu · phải hiện menu hệ thống · kéo dải để di chuyển</td><td>Hiện Snap theo A19, tên điều khiển theo trạng thái</td><td>Alt+Space menu cửa sổ, Win+mũi tên, Win+Z trên Windows 11, Alt+F4</td><td>Giữ quyền và phiên theo A19. Đóng qua cổng 17 §5.2</td><td>Khôi phục hoặc sắp xếp lại cửa sổ</td></tr>
+<tr><td>Khung đọc</td><td>Bấm đặt focus hoặc chọn văn bản · chọn chữ · menu đọc · cuộn/thao tác văn bản theo OS</td><td>Vòng focus, báo vai trò và quyền</td><td>Tab/F6 đổi vùng, Ctrl+F tìm trong đích, sao chép khi đọc</td><td>Cuộn độc lập theo khung. Không đổi điểm Viết tiếp chỉ vì đọc</td><td>Quay lại của khung</td></tr>
+<tr><td>Sửa ở đây</td><td>Bấm xin quyền · — · — · —</td><td>Vòng focus, lý do nếu thiếu quyền</td><td>Enter hoặc Ctrl+Shift+E trên khung hợp lệ theo L3</td><td>Chốt IME, lưu khung cũ, nhận quyền chỉ sau thành công. Đích cũ chuyển chỉ đọc. Lỗi hiện ở chỗ đang sửa</td><td>Đổi quyền qua cùng cổng</td></tr>
+<tr><td>Ghép lại</td><td>Bấm chuyển về nguồn · — · — · —</td><td>Vòng focus</td><td>Tab, Enter</td><td>Đợi lưu khi cần, giữ đúng ngữ cảnh và vị trí. Cửa sổ cũ đóng khi đã ghép được</td><td>Tách lại</td></tr>
+<tr><td>Đóng, Thử lại</td><td>Bấm nút hoặc đóng bằng Windows · — · menu Windows · —</td><td>Focus và báo đang lưu/lỗi</td><td>Alt+F4, Tab/Enter trên Thử lại</td><td>Lưu lỗi giữ cửa sổ và phần sửa. Lần yêu cầu đóng kế tiếp sau lưu lỗi bật xác nhận bỏ phần chưa lưu</td><td>Thử lại khi phép lưu còn hợp lệ</td></tr>
+<tr><td>Tiếp tục sửa, Đóng và bỏ phần chưa lưu</td><td>Bấm lựa chọn · — · — · —</td><td>Focus mặc định vào Tiếp tục sửa</td><td>Esc giữ bản đang sửa. Enter chỉ kích hoạt nút focus</td><td>Nêu tài liệu và phần sẽ mất. Một hộp xác nhận, giữ bản đã ghi bền</td><td>— sau khi bỏ phần chưa lưu</td></tr>
+<tr><td>Mở tham chiếu</td><td>Bấm mở lối chọn hoặc đọc ở nguồn · — · — · —</td><td>Vòng focus</td><td>Enter/Space</td><td>Trả về luồng Mở nhanh/đọc khung hợp lệ</td><td>—</td></tr>
+</tbody></table></div>
+<h3>6 · Phím mới</h3>
+<p>Không thêm phím. Chuẩn A19, L3 §10 và §A6 áp dụng. Ctrl+Shift+E giữ ngữ nghĩa chuyển quyền. Không đổi đường đăng ký Alt/Win của Windows. Lệnh lấy nội dung đã chốt sau Telex/VNI, không giải nghĩa phím ghép chữ như thao tác của Lilikan.</p>
+<h3>7 · Trạng thái</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Trạng thái</th><th scope="col">Hiển thị và lối tiếp</th></tr></thead><tbody>
+<tr><td>Bình thường</td><td>«Tham chiếu · Chỉ đọc». Sửa ở đây chỉ hiện khi Doc và quyền hợp lệ.</td></tr>
+<tr><td>Lần đầu / đích trống</td><td>«Chưa mở tham chiếu bên cạnh bản thảo.» / «Chưa có tài liệu tham chiếu đang mở.» Có Mở tham chiếu, mục Tách chỉ hiện khi có đích.</td></tr>
+<tr><td>Đang lưu</td><td>«Đang lưu trên máy…» Giữ cửa sổ nguồn và đích, tránh yêu cầu lặp, chỉ hoàn tất sau khi lưu xong.</td></tr>
+<tr><td>Lỗi</td><td><code>db.disk_full</code> · «Ổ đĩa đã đầy nên chưa lưu được. Phần bạn đang viết vẫn được giữ lại.» Có Thử lại. Nếu đích mất, dùng <code>notfound.object</code> và cho quay lại chọn tài liệu.</td></tr>
+<tr><td>Chỉ đọc / kho khóa</td><td>«Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.» hoặc <code>vault.locked</code> theo luồng mở kho.</td></tr>
+<tr><td>Mức hoặc mô-đun tắt</td><td>Nâng cao/khung phụ tắt: ẩn điểm tách, giữ bản đang sửa qua cổng lưu rồi mới đóng nếu cần.</td></tr>
+<tr><td>Nhiều dữ liệu / chủ đề</td><td>Tiêu đề dài vẫn đếm được đích, lưu trạng thái theo khung. Năm chủ đề và Tương phản cao theo A19.</td></tr>
+</tbody></table></div>
+<h3>8 · Chỉ số trước → sau</h3>
+<p data-measure="window">Trước, A0 chưa có lối tách theo F2 k6 và F4 chưa có mật độ. Sau, tách từ khung mất 2 thao tác, ghép lại 1. Màn ghép 1 điều khiển / 225 ký tự. Mở tách bình thường 5 / 361, chuỗi dài 5 / 448, xác nhận bỏ phần chưa lưu 2 / 180. Đích nhỏ nhất trong mẫu 32 px, 3 cỡ chữ UI. A19 quy định nút Windows 44 × 36 px ở bản dựng.</p>
+<h3>9 · Bảng đối chiếu dữ liệu</h3>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Chữ hoặc số</th><th scope="col">Nguồn hiện có</th><th scope="col">Quyết định hoặc Cần chốt</th></tr></thead><tbody>
+<tr><td>Quyền sửa, bản/Doc, phiên bản, vị trí đọc</td><td><code>ed_doc_open</code>, <code>local_panes</code>, <code>local_pane_history</code>, 09 ST‑02/03</td><td>Kiểm lại điều kiện tại đích và khi ghép. Tách khung giữ định danh nguồn và trạng thái đọc riêng.</td></tr>
+<tr><td>Trạng thái lưu, đóng và phiên</td><td><code>ed_doc_save</code> với <code>expected_rev</code>, <code>ed_resume_set</code>, <code>loi.toml</code>, 17 §5.2</td><td>Phản hồi đúng ngữ cảnh, revision và quyền. Lỗi mở lại sửa, giữ phần đang làm.</td></tr>
+<tr><td>Quyền sở hữu cửa sổ, điểm ghép và phục hồi</td><td>A19, <code>local_panes.tab_no</code>, <code>local_workspace_tabs</code></td><td>Cần chốt định danh cửa sổ và quy tắc lưu trạng thái tách qua lần chạy. Phương án hiện tại chỉ giữ cửa sổ tách trong phiên.</td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+<section id="nguyen-tac">
+<h2>5 · Nguyên tắc</h2>
+<p class="tk-sub">Theo A11 §3–4, 16 §2, 09 ST‑02–03 và 17 §5.2. Bốn quy tắc này đi cùng mẫu khi ghép.</p>
+<div class="tk-rules">
+  <div class="tk-rule"><b>Một lệnh, một đích</b>Bảng lệnh, menu và phím dùng chung điều kiện, quyền và lối hoàn tác của lệnh gốc.</div>
+  <div class="tk-rule"><b>Gần đây theo việc đang làm</b>Lệnh đã chạy thành công đứng trước, sau đó mới theo mức khớp. Mở nhanh dùng lần mở thành công của tài liệu theo 16.</div>
+  <div class="tk-rule"><b>Tra cứu giữ chỗ viết</b>Đóng bảng tìm trả về đúng vùng chọn và cuộn. Lệnh mở đích mới có đường Quay lại về Doc và revision nguồn.</div>
+  <div class="tk-rule"><b>Một quyền sửa, nhiều cửa sổ</b>Khung tham chiếu mở đọc. Chuyển quyền, ghép và đóng khung đang sửa đợi cổng lưu khi cần. Lỗi giữ nội dung và vị trí.</div>
+</div>
+</section>
+
+<section id="loi-vao">
+<h2>6 · Lối vào và số thao tác</h2>
+<p class="tk-sub">Theo F1 §2, F2 hàng Bảng lệnh và Cửa sổ lớn, 16 §4. Đường từ vùng viết đang focus và đường từ thanh điều hướng được ghi riêng để giữ cùng mốc so.</p>
+<div class="tk-box"><table class="tk-tb"><thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead><tbody>
+<tr><td>Vùng viết</td><td>Ctrl+Shift+P › Enter chạy lệnh đang chọn. Với lệnh khác có thể gõ tên trước Enter.</td><td>2 phím điều hướng/chạy, thêm 1 lượt gõ khi cần</td></tr>
+<tr><td>Thanh điều hướng</td><td>Soạn thảo › Ctrl+Shift+P › Enter</td><td>3, thêm 1 lượt gõ khi cần</td></tr>
+<tr><td>Mở nhanh</td><td>Ctrl+P › gõ tên Chương/hồ sơ › Enter. Với mục gần đây đang chọn, Enter trực tiếp.</td><td>2. Thêm lượt gõ khi cần</td></tr>
+<tr><td>Thư viện · ⋯ cạnh Tạo nháp</td><td>Nhập dự án…, Phục hồi từ gói… và Sao lưu toàn Thư viện giữ lối A1.2 #15. Gọi cùng đích từ Bảng lệnh khi khả dụng.</td><td>2 từ Thư viện. 3 từ thanh điều hướng, hoặc đường phím trên</td></tr>
+<tr><td>Tài liệu › Wiki</td><td>Xem tất cả hoặc ⋯ › Mở cửa sổ lớn. Từ vùng viết có thể dùng Bảng lệnh khi Wiki khả dụng.</td><td>1 hoặc 2 trong bảng. Đường đầy đủ ở F2</td></tr>
+<tr><td>Khung tham chiếu</td><td>⋯ hoặc chuột phải › Tách cửa sổ. Khi đang focus khung, Bảng lệnh tìm đúng khung.</td><td>2 trong khung. Đường từ thanh điều hướng ở F2</td></tr>
+<tr><td>Cửa sổ tham chiếu</td><td>Ghép lại về tab nguồn. Đóng/Alt+F4 đóng sau cổng lưu nếu đang sửa.</td><td>1 khi đang đọc. Lỗi giữ cửa sổ và báo tại chỗ</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="tuong-tac">
+<h2>7 · Bảng tương tác</h2>
+<p class="tk-sub">Theo thiet-ke-man §5. Bảng tương tác theo từng phần tử nằm trong Đặc tả màn ở mục 1–4. Dùng các đường dưới đây để mở đúng bảng.</p>
+<div class="tk-row">
+<a class="btn" href="#bang-lenh">Bảng lệnh và Mở nhanh</a><a class="btn" href="#danh-sach-lenh">Danh sách lệnh</a>
+<a class="btn" href="#cua-so-lon">Cửa sổ lớn</a><a class="btn" href="#tach-cua-so">Tách cửa sổ</a>
+</div>
+</section>
+
+<section id="cap-nhat-canvas"><h2>8 · Đối chiếu để ghép F1, F2, F4 và F5</h2><p class="tk-sub">Theo bản chép F1/F2/F4 ngày 16/12 và F5 N8. Các hàng dưới đây là nội dung đích để đưa vào bảng canvas khi tổng hợp. Mật độ đo các mẫu ở viewport Chromium 1440 × 900, đếm điều khiển và chữ thấy được trong khung ứng dụng, gồm cả nền nơi thấy được và bỏ vùng bị che/cuộn. Các điều khiển của trang tài liệu nằm ngoài phạm vi đo.</p><div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Bảng và hàng</th><th scope="col">Cập nhật theo mẫu</th></tr></thead><tbody>
+<tr><td>F1 · nhánh Soạn thảo</td><td>Vùng viết → Ctrl+Shift+P → Bảng lệnh → Lệnh, Chương, Hồ sơ. Vùng viết → Ctrl+P → Mở nhanh → Chương, Hồ sơ. Cả hai có Esc về nguồn. Giữ Ctrl+K → Liên kết và Ctrl+Shift+F → Tìm toàn kho.</td></tr>
+<tr><td>F1 · các cửa sổ</td><td>Cột Tài liệu › Wiki → Xem tất cả → Cửa sổ lớn. Khung tham chiếu → ⋯ → Tách cửa sổ → Ghép lại về khung nguồn. Bảng lệnh → Công cụ nâng cao… → Công cụ và kiểm tra đúng Quyển hoặc Truyện.</td></tr>
+<tr><td>F1 · Thư viện · ⋯</td><td>Giữ nhánh Nhập dự án…, Phục hồi từ gói…, Sao lưu toàn Thư viện. Thêm cạnh từ Bảng lệnh tới đúng màn nghiệp vụ theo #15. Sau khi kết thúc luồng, về Thư viện hoặc đích đã chọn.</td></tr>
+<tr><td>F2 · Bảng lệnh (k5)</td><td>Trước «chưa có ở A0», đường dự kiến Ctrl+Shift+P. Sau mẫu: 1 thao tác mở từ vùng viết, 2 chạy hàng đã chọn, 3 nếu tính cả một lượt gõ. Từ thanh điều hướng, cộng 1 tới vùng viết.</td></tr>
+<tr><td>F2 · Cửa sổ lớn, tách cửa sổ (k6)</td><td>Tách thành hai hàng. Cửa sổ lớn: đường dự kiến 3 qua Cột công cụ › ⋯ › Mở cửa sổ lớn. Giữ lối này, thêm Xem tất cả trong bảng đang mở (1) và Bảng lệnh. Đường theo Tài liệu › Wiki có 4 thao tác tính cả Soạn thảo. Tách cửa sổ: 2 từ khung phụ đang hiện, 3 từ thanh điều hướng. Ghép lại 1.</td></tr>
+<tr><td>F2 · Tập trung, Công cụ nâng cao, Nhập/Phục hồi/Sao lưu</td><td>Tập trung giữ F11 và Chế độ viết, thêm đường Bảng lệnh. Công cụ nâng cao mở cùng đích thực như phần nguồn đã chốt, 2 phím chọn/chạy từ vùng viết, thêm lượt gõ khi cần. Nhập/Phục hồi/Sao lưu giữ số đường menu, thêm đường Bảng lệnh.</td></tr>
+<tr><td>F4 · trạng thái mở</td><td>Thêm hàng Bảng lệnh, Mở nhanh, Cửa sổ lớn và Cửa sổ tách đọc/sửa. Lấy số đo ở mục 1–4. F4 hiện hành không có đường cơ sở cho các cửa sổ N8. Giữ số N7 trước/sau riêng.</td></tr>
+<tr><td>F5 · N8 việc 1</td><td>Đã vẽ · chờ ghép: Bảng lệnh và Mở nhanh, mẫu mục 1. Phím theo #83, bỏ phần cần trước N0 (Ctrl+K).</td></tr>
+<tr><td>F5 · N8 việc 2</td><td>Đã vẽ · chờ ghép: danh sách lệnh, mẫu mục 2. Giữ đường #15. Tập trung tìm được. Hai trang giấy đã bỏ ở N7.</td></tr>
+<tr><td>F5 · N8 việc 3</td><td>Đã vẽ · chờ ghép: Cửa sổ lớn và tách cửa sổ, mẫu mục 3–4. Hai hàng F2 có đường riêng.</td></tr>
+</tbody></table></div></section>
+<section id="ca-kiem"><h2>9 · Ca kiểm</h2><p class="tk-sub">Theo thiet-ke-man §3, §5–6 và 17 §5.2. Kiểm các lối vào ở bảng mẫu trước khi dựng trên Windows.</p><div class="tk-box"><table class="tk-tb"><thead><tr><th scope="col">Ca</th><th scope="col">Kết quả cần thấy</th></tr></thead><tbody>
+<tr><td>Con trỏ và hai lối mở</td><td>Chọn câu đang viết → Ctrl+Shift+P → gõ &gt;tập trung → Esc. Cùng Doc, vị trí cuộn và vùng chọn. Ctrl+P dùng Mở nhanh. Ctrl+K dẫn Liên kết theo #83.</td></tr>
+<tr><td>Kết quả khi gõ</td><td>Lệnh gần đây khả dụng lên đầu. Gõ @ông sáu, #cầu, &gt;tìm, thử chữ không dấu và trùng tên. Chỉ Enter sau khi bộ gõ đã chốt. Hàng active nhìn được và có phím đúng nguồn.</td></tr>
+<tr><td>Quyền và lối vào</td><td>Tắt Wiki, so danh sách trước/sau. Ẩn cả hàng hồ sơ và lệnh chỉ có ở Wiki. Khung chỉ đọc tìm được, thao tác ghi có lý do và giữ focus.</td></tr>
+<tr><td>Nhiều hồ sơ</td><td>Lọc, đổi phạm vi, xem trước, Space chọn và Enter áp. Lọc tiếp giữ khay. Bỏ bộ lọc và quay về không mất lựa chọn. Thử tên dài ở 1440 × 900 và 1100 px.</td></tr>
+<tr><td>Tách và lỗi đóng</td><td>Tách khung chỉ đọc rồi yêu cầu Sửa ở đây. Cố tình lưu lỗi: cửa sổ nguồn giữ phần sửa, đích chưa có quyền. Lặp yêu cầu đóng sau lỗi: mặc định Tiếp tục sửa. Thử lại hoặc ghép sau lưu thành công.</td></tr>
+<tr><td>Năm chủ đề và Tương phản cao</td><td>Dùng được viền focus, chữ, hàng chọn, trạng thái lỗi trong cả năm chủ đề và màu hệ thống. Đích bấm tối thiểu 24 px. Không có đường cụt.</td></tr>
+<tr><td>Windows 10/11</td><td>Kiểm Telex/VNI thật, chuyển focus qua hai cửa sổ, Alt+F4, Snap và tỷ lệ màn hình trong phiếu dựng. Bản mẫu thể hiện các trạng thái tương ứng trong trang tài liệu.</td></tr>
+</tbody></table></div></section>
+</main>
+
+<template id="palette-sample">
+  <div class="result" role="option" aria-selected="false"><span class="glyph" aria-hidden="true"></span><span class="result-text"><b></b><small>Mùa gió chướng</small></span></div>
+</template>
+<template id="chip-sample">
+  <button class="btn" type="button" hidden><span></span> <span aria-hidden="true">×</span></button>
+</template>
+<template id="profile-sample">
+  <div class="result" role="option" aria-selected="false" data-kind="person" data-scope="story" data-tag="river" data-use="1" data-description="Hồ sơ mẫu của một nhân vật ở Bến Gió." data-type="Nhân vật"><span class="glyph" aria-hidden="true">◎</span><span class="result-text"><b></b><small>Nhân vật · Cả Truyện</small></span></div>
+</template>
+
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const all = (root, selector) => [...root.querySelectorAll(selector)];
+const keyText = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+const aria = (node, key, value) => node.setAttribute('aria-' + key, String(value));
+const show = (id, yes) => { el(id).hidden = !yes; };
+const say = (id, text) => { el(id).textContent = text; };
+const errors = {
+  timeout: 'Việc đang chạy mất quá nhiều thời gian. Thử lại sau.',
+  locked: 'Kho đang bị một chương trình khác giữ.',
+  readonly: 'Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.',
+  disk: 'Ổ đĩa đã đầy nên chưa lưu được. Phần bạn đang viết vẫn được giữ lại.'
+};
+const palette = el('palette-bench');
+const paletteLayer = el('palette-layer');
+const commandInput = el('command-query');
+const commandList = el('command-results');
+const writer = el('writer');
+const passage = writer.querySelector('strong');
+const originalPassage = passage.textContent;
+const picker = el('picker-bench');
+const pickerLayer = el('picker-layer');
+const profileInput = el('profile-query');
+const profileList = el('profile-results');
+const windows = el('windows');
+let mode = 'command', paletteIndex = 0, paletteSource, caret, recent = [];
+let pickerSource, profileIndex = 0, profileLimit = 40, picked = new Set();
+let detached = false, editing = false, failedClose = false, pending = '', composing = false;
+let modal = null;
+
+function setCase(input, bench, value) {
+  if (value === 'normal') el(input).form.reset();
+  bench.dataset.case = value;
+}
+function returnToWrite() {
+  writer.focus({preventScroll:true});
+  if (caret && writer.contains(caret.startContainer)) document.getSelection().setBaseAndExtent(
+    caret.startContainer, Math.min(caret.startOffset, caret.startContainer.length ?? caret.startContainer.childNodes.length),
+    caret.endContainer, Math.min(caret.endOffset, caret.endContainer.length ?? caret.endContainer.childNodes.length)
+  );
+}
+function readCaret() {
+  const selection = document.getSelection();
+  if (selection.rangeCount && writer.contains(selection.anchorNode) && writer.contains(selection.focusNode)) {
+    caret = selection.getRangeAt(0).cloneRange();
+  }
+}
+function addSamples(kind, count, root, template) {
+  if (root.querySelector('[data-sample]')) return;
+  for (let i = 1; i <= count; i++) {
+    const row = el(template).content.firstElementChild.cloneNode(true);
+    const chapterNumber = i >= 17 ? i + 2 : i >= 12 ? i + 1 : i;
+    const name = kind === 'chapter' ? 'Chương ' + chapterNumber + ' · Bên kia cửa sông' :
+      'Người giữ bến cũ ở bên kia cửa sông qua nhiều mùa gió chướng · ' + i;
+    row.id = root.id + '-' + kind + '-' + i;
+    row.dataset.sample = kind;
+    if (root === commandList) {
+      row.dataset.kind = kind;
+      row.dataset.run = kind;
+      row.dataset.search = name;
+      row.querySelector('.glyph').textContent = kind === 'chapter' ? '¶' : '◎';
+    }
+    row.querySelector('b').textContent = name;
+    root.append(row);
+    if (root === profileList) {
+      const chip = el('chip-sample').content.firstElementChild.cloneNode(true);
+      chip.dataset.drop = row.id;
+      chip.firstElementChild.textContent = name;
+      aria(chip,'label','Bỏ ' + name);
+      el('profile-tray').append(chip);
+    }
+  }
+}
+function currentCommands() {
+  return all(commandList, '[role=option]').filter(row => !row.hidden)
+    .sort((a,b) => Number(a.dataset.order) - Number(b.dataset.order));
+}
+function chooseCommand(index, scroll = false) {
+  const rows = currentCommands();
+  paletteIndex = rows.length ? (index + rows.length) % rows.length : 0;
+  rows.forEach((row, i) => aria(row,'selected',i === paletteIndex));
+  const active = rows[paletteIndex];
+  show('palette-readonly',active?.getAttribute('aria-disabled') === 'true');
+  if (active) {
+    aria(commandInput,'activedescendant',active.id);
+    if (scroll) active.scrollIntoView({block:'nearest'});
+  } else commandInput.removeAttribute('aria-activedescendant');
+}
+function refreshPalette(resetSelection = true) {
+  const state = palette.dataset.case;
+  const raw = commandInput.value.trim();
+  const prefixes = {'>':'command','@':'wiki','#':'chapter'};
+  const kind = mode === 'command' ? prefixes[raw[0]] : undefined;
+  const terms = keyText(kind ? raw.slice(1) : raw).trim().split(/\s+/).filter(Boolean);
+  const reading = state === 'loading' || state === 'error';
+  const readOnly = state === 'readonly' || state === 'locked';
+  if (state === 'many') {
+    addSamples('chapter',498,commandList,'palette-sample');
+    addSamples('wiki',298,commandList,'palette-sample');
+  }
+  all(commandList,'[role=option]').forEach((row,i) => {
+    const type = row.dataset.kind;
+    const rank = recent.indexOf(row.id);
+    const isRecent = state !== 'first' && (rank !== -1 || 'recent' in row.dataset);
+    const filtered = (kind && kind !== type) || (mode === 'quick' && type === 'command') ||
+      (!raw && mode === 'command' && type !== 'command') || (!raw && mode === 'quick' && !isRecent && row.id !== 'chapter-sample') ||
+      (reading && type !== 'command') || (state === 'off' && (type === 'wiki' || 'wiki' in row.dataset)) ||
+      (row.dataset.sample && state !== 'many') || (state === 'empty' && !raw) || state === 'locked';
+    row.hidden = Boolean(filtered) || !terms.every(term => keyText(row.dataset.search).includes(term));
+    row.dataset.order = isRecent ? String((rank < 0 ? 4 : rank) - 10) : String(i + 1);
+    row.dataset.near = isRecent;
+    aria(row,'disabled',readOnly && 'write' in row.dataset);
+  });
+  const rows = currentCommands();
+  aria(commandList,'owns',rows.map(row => row.id).join(' '));
+  const groupKinds = {recent:'near',commands:'command',chapters:'chapter',profiles:'wiki'};
+  Object.entries(groupKinds).forEach(([group,type]) => {
+    show('group-' + group, rows.some(row => type === 'near' ? row.dataset.near === 'true' :
+      row.dataset.kind === type && row.dataset.near !== 'true'));
+  });
+  const showEmpty = !rows.length && !reading && state !== 'locked';
+  show('palette-empty',showEmpty);
+  show('palette-loading',state === 'loading');
+  show('palette-error',state === 'error');
+  show('palette-locked',state === 'locked');
+  chooseCommand(resetSelection ? 0 : paletteIndex);
+  say('palette-live',rows.length ? rows.length + ' kết quả' : '');
+}
+function openPalette(nextMode, source) {
+  if (modal !== 'palette') { paletteSource = source; readCaret(); }
+  mode = nextMode;
+  el('palette-form').reset();
+  const quick = mode === 'quick';
+  say('palette-title',quick ? 'Mở nhanh' : 'Bảng lệnh');
+  say('palette-shortcut',quick ? 'Ctrl+P' : 'Ctrl+Shift+P');
+  aria(commandInput,'label',quick ? 'Tìm Chương hoặc hồ sơ' : 'Tìm lệnh, Chương hoặc hồ sơ');
+  show('command-hint',!quick);
+  show('quick-hint',quick);
+  show('palette-layer',true);
+  modal = 'palette';
+  refreshPalette();
+  commandInput.focus({preventScroll:true});
+}
+function closePalette(restore = true) {
+  show('palette-layer',false);
+  modal = null;
+  if (restore) {
+    if (paletteSource && !palette.contains(paletteSource)) paletteSource.focus();
+    else returnToWrite();
+  }
+}
+function openDestination(name,label) {
+  all(el('command-destination'),'[data-destination]').forEach(item => { item.hidden = item.dataset.destination !== name; });
+  if (name === 'chapter' || name === 'wiki') say(name + '-title',label);
+  show('command-destination',true);
+  const field = el('command-destination').querySelector('[data-destination]:not([hidden]) input');
+  (field || el('back-to-write')).focus();
+}
+function runCommand(row) {
+  if (!row || row.hidden) return;
+  if (row.getAttribute('aria-disabled') === 'true') {
+    say('palette-live','Khung chỉ đọc. Chọn lệnh đọc hoặc quay lại vùng viết.');
+    return;
+  }
+  recent = [row.id,...recent.filter(id => id !== row.id)].slice(0,4);
+  const action = row.dataset.run;
+  closePalette(false);
+  if (action === 'focus' || action === 'bold') {
+    if (action === 'focus') el('studio').dataset.view = el('studio').dataset.view === 'tap-trung' ? '' : 'tap-trung';
+    else writer.dataset.dam = writer.dataset.dam !== 'true';
+    returnToWrite();
+  } else if (action === 'picker') openPicker(paletteSource || writer);
+  else if (action === 'window') detachWindow();
+  else openDestination(action,row.querySelector('.result-text').firstChild.textContent.trim());
+}
+function currentProfiles() {
+  return all(profileList,'[role=option]').filter(row => !row.hidden)
+    .sort((a,b) => Number(a.dataset.order) - Number(b.dataset.order));
+}
+function chooseProfile(index, scroll = false) {
+  const rows = currentProfiles();
+  profileIndex = rows.length ? (index + rows.length) % rows.length : 0;
+  rows.forEach((row,i) => { row.dataset.active = i === profileIndex; aria(row,'selected',picked.has(row.id)); });
+  const row = rows[profileIndex];
+  if (row) aria(profileList,'activedescendant',row.id);
+  else profileList.removeAttribute('aria-activedescendant');
+  say('profile-title',row ? row.querySelector('b').textContent : 'Chọn một hồ sơ để xem');
+  say('profile-description',row ? row.dataset.description : '');
+  say('profile-type',row ? row.dataset.type : '—');
+  show('toggle-profile',Boolean(row) && picker.dataset.case !== 'readonly');
+  say('toggle-profile',row && picked.has(row.id) ? 'Bỏ hồ sơ' : 'Chọn hồ sơ');
+  all(el('profile-tray'),'[data-drop]').forEach(chip => { chip.hidden = !picked.has(chip.dataset.drop); });
+  show('clear-picked',picked.size > 0);
+  say('picked-count',picked.size ? picked.size + ' hồ sơ đã chọn' : 'Chưa chọn hồ sơ');
+  say('choose-profiles','Chọn ' + picked.size);
+  aria(el('choose-profiles'),'disabled',!picked.size || picker.dataset.case === 'readonly');
+  if (row && scroll) row.scrollIntoView({block:'nearest'});
+}
+function refreshPicker(resetSelection = true) {
+  const s = picker.dataset.case;
+  if (s === 'many') addSamples('wiki',292,profileList,'profile-sample');
+  const query = keyText(profileInput.value.trim());
+  const [scope, kind, seen, tag, sort, view] = ['scope','kind','seen','tag','order','view'].map(name => el('profile-' + name).value);
+  const rows = all(profileList,'[role=option]');
+  if (sort === 'name') rows.sort((a,b) => a.querySelector('b').textContent.localeCompare(b.querySelector('b').textContent,'vi'));
+  if (sort === 'use') rows.sort((a,b) => Number(b.dataset.use) - Number(a.dataset.use));
+  const groups = ['scene','chapter','story','shared'];
+  let total = 0;
+  rows.sort((a,b) => groups.indexOf(a.dataset.scope) - groups.indexOf(b.dataset.scope));
+  rows.forEach((row,i) => {
+    const data = row.dataset;
+    const inChapter = data.scope === 'scene' || data.scope === 'chapter';
+    const canShow = ['normal','readonly','many','empty'].includes(s) && !(s === 'empty' && !query) &&
+      (!data.sample || s === 'many') && (scope === 'all' || scope === data.scope || (scope === 'chapter' && inChapter)) &&
+      (kind === 'all' || kind === data.kind) && (seen === 'all' || inChapter) &&
+      (tag === 'all' || tag === data.tag) && keyText(row.querySelector('b').textContent).includes(query);
+    row.hidden = !canShow || ++total > profileLimit;
+    row.dataset.order = 1000 * groups.indexOf(data.scope) + i + 1;
+  });
+  groups.forEach(group => show('profile-group-' + group,rows.some(row => !row.hidden && row.dataset.scope === group)));
+  profileList.dataset.layout = view;
+  aria(profileList,'owns',currentProfiles().map(row => row.id).join(' '));
+  say('profile-count',total + ' hồ sơ');
+  show('more-profiles',total > profileLimit);
+  const msg = {first:'Chưa có hồ sơ Wiki trong Truyện này.',loading:'Đang tải hồ sơ…',
+    error:errors.timeout,locked:errors.locked,off:'Tính năng này đang tắt ở đây.'};
+  say('picker-message-text',msg[s] || 'Không có hồ sơ khớp. Thử bỏ bớt bộ lọc.');
+  show('picker-message',!total);
+  show('picker-retry',s === 'error' || s === 'locked');
+  show('picker-clear-empty',!total && !msg[s]);
+  aria(profileList,'busy',s === 'loading');
+  show('picker-actions',true); show('picker-discard',false);
+  chooseProfile(resetSelection ? 0 : profileIndex);
+}
+function openPicker(source) {
+  if (picker.dataset.case === 'off') return;
+  pickerSource = source;
+  show('picker-layer',true);
+  modal = 'picker';
+  refreshPicker();
+  profileInput.focus();
+}
+function pickerExit(force = false) {
+  if (!force && picked.size) {
+    show('picker-actions',false); show('picker-discard',true); el('keep-picks').focus();
+    return;
+  }
+  picked.clear();
+  show('picker-layer',false);
+  modal = null;
+  const target = pickerSource || el('open-picker');
+  if (target === writer) returnToWrite();
+  else target.focus();
+}
+function toggleProfile() {
+  const row = currentProfiles()[profileIndex];
+  if (!row || picker.dataset.case === 'readonly') return;
+  if (picked.has(row.id)) picked.delete(row.id); else picked.add(row.id);
+  chooseProfile(profileIndex);
+}
+function applyProfiles() {
+  if (el('choose-profiles').getAttribute('aria-disabled') === 'true') return;
+  const names = [...picked].map(id => el(id).querySelector('b').textContent);
+  say('picker-parent','Đã chọn: ' + names.join(' · '));
+  show('picker-parent',true); show('picker-undo',true);
+  pickerExit(true);
+}
+function refreshWindow() {
+  const s = windows.dataset.case;
+  const long = s === 'many';
+  const name = long ? 'Chương 11 · Trở về bến trong những ngày nước sông dâng qua bãi dâu' : 'Chương 11 · Trở về bến';
+  const right = editing ? 'Đang sửa ở đây' : 'Tham chiếu · Chỉ đọc';
+  say('detached-title',name); say('detached-bar','Mùa gió chướng · ' + name);
+  say('inline-title',name);
+  say('source-rights',editing ? 'Chỉ đọc · Đang sửa ở cửa sổ tham chiếu' : s === 'locked' ? 'Chưa mở được kho' : s === 'readonly' ? 'Bản chỉ đọc' : 'Đang sửa ở đây');
+  say('target-rights',right);
+  const mode = windows.dataset.windowMode || '';
+  show('detached',detached && mode !== 'minimized');
+  show('window-show',detached && mode === 'minimized');
+  windows.dataset.detached = detached && mode !== 'minimized';
+  aria(el('window-maximize'),'label',mode === 'maximized' ? 'Thu gọn' : 'Phóng to');
+  say('window-size-symbol',mode === 'maximized' ? '❐' : '□');
+  const missing = ['first','empty','off','locked'].includes(s);
+  show('inline-pane',!detached && !missing);
+  show('window-source-note',!detached && missing);
+  show('restore-window',s === 'first' || s === 'empty');
+  show('window-retry-source',s === 'locked');
+  say('window-source-message',({first:'Chưa mở tham chiếu bên cạnh bản thảo.',empty:'Chưa có tài liệu tham chiếu đang mở.',
+    off:'Bản thảo đang mở trong một khung.',locked:errors.locked})[s] || '');
+  show('window-edit',!editing && !missing && s !== 'readonly');
+  const message = s === 'loading' ? 'Đang lưu trên máy…' : s === 'error' ? errors.disk :
+    s === 'readonly' ? errors.readonly : '';
+  show('window-notice',Boolean(message));
+  el('window-notice').classList.toggle('err',s === 'error');
+  say('window-notice',message);
+  show('window-retry',s === 'error');
+}
+function paneMenu(open) {
+  show('window-menu',open);
+  aria(el('window-menu-toggle'),'expanded',open);
+  (open ? el('detach') : el('window-menu-toggle')).focus();
+}
+function detachWindow() {
+  if (['first','empty','off','locked'].includes(windows.dataset.case)) return;
+  show('window-menu',false);
+  aria(el('window-menu-toggle'),'expanded',false);
+  detached = true; editing = false; failedClose = false; pending = ''; windows.dataset.windowMode = '';
+  refreshWindow();
+  el('detached-title').focus();
+}
+function windowAction(action, retry = false) {
+  const state = windows.dataset.case;
+  if (state === 'loading' && !retry) { pending = action; return; }
+  if (state === 'error' && !retry) {
+    pending = action;
+    if (action === 'close' && failedClose) {
+      modal = 'confirm';
+      show('close-confirm',true);
+      el('keep-editing').focus();
+    }
+    if (action === 'close') failedClose = true;
+    return;
+  }
+  if (action === 'edit') editing = true;
+  else { detached = false; editing = false; windows.dataset.windowMode = ''; }
+  failedClose = false; pending = '';
+  refreshWindow();
+  (detached ? el('detached-title') : el('window-menu-toggle')).focus();
+}
+function trap(event, layer) {
+  const controls = all(layer,'button,input,select,[tabindex="0"]').filter(node => node.getClientRects().length);
+  const edge = event.shiftKey ? controls.at(0) : controls.at(-1);
+  if (controls.length && (event.target === edge || !layer.contains(event.target))) {
+    event.preventDefault();
+    (event.shiftKey ? controls.at(-1) : controls.at(0)).focus();
+  }
+}
+function nextFrame(state) {
+  setCase('window-case',windows,state);
+  const isBlocked = ['first','empty','off','locked'].includes(state);
+  detached = !isBlocked; windows.dataset.windowMode = '';
+  editing = state === 'error' || state === 'loading';
+  failedClose = false; pending = '';
+  refreshWindow();
+}
+document.addEventListener('keydown',event => {
+  if (composing || event.isComposing || event.keyCode === 229) return;
+  const key = event.key;
+  if (modal && key === 'Tab') trap(event,modal === 'palette' ? paletteLayer : modal === 'picker' ? pickerLayer : el('close-confirm'));
+  if (key === 'Escape' && modal) {
+    event.preventDefault();
+    if (modal === 'palette') closePalette();
+    else if (modal === 'picker') pickerExit();
+    else el('keep-editing').click();
+  }
+  if (modal === 'palette' && event.target === commandInput) {
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault(); chooseCommand(paletteIndex + (key === 'ArrowDown' ? 1 : -1),true);
+    }
+    if (key === 'Enter') { event.preventDefault(); runCommand(currentCommands()[paletteIndex]); }
+  }
+  if (modal === 'picker') {
+    if (event.ctrlKey && key.toLowerCase() === 'f') { event.preventDefault(); profileInput.focus(); }
+    if (event.target === profileInput || event.target === profileList) {
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault(); profileList.focus(); chooseProfile(profileIndex + (key === 'ArrowDown' ? 1 : -1),true);
+      }
+      if (key === ' ' && event.target === profileList) { event.preventDefault(); toggleProfile(); }
+      if (key === 'Enter') { event.preventDefault(); applyProfiles(); }
+    }
+  }
+  if (!modal && event.target.closest('#inline-pane') && key === 'F10' && event.shiftKey) {
+    event.preventDefault(); paneMenu(true);
+  }
+  if (!modal && key === 'Escape' && !el('window-menu').hidden) paneMenu(false);
+  if ((modal === null || modal === 'palette') && event.ctrlKey && !event.altKey && key.toLowerCase() === 'p') {
+    event.preventDefault();
+    openPalette(event.shiftKey ? 'command' : 'quick',event.target);
+  }
+});
+document.addEventListener('compositionstart',() => { composing = true; });
+document.addEventListener('compositionend',event => {
+  composing = false;
+  if (event.target === commandInput) refreshPalette();
+  if (event.target === profileInput) refreshPicker();
+});
+all(document,'[data-open-palette]').forEach(button => button.addEventListener('click',event => {
+  event.preventDefault();
+  openPalette(button.dataset.openPalette,button);
+}));
+el('palette-form').addEventListener('submit',event => event.preventDefault());
+commandInput.addEventListener('input',() => { if (!composing) refreshPalette(); });
+commandList.addEventListener('click',event => runCommand(event.target.closest('[role=option]')));
+all(document,'[data-close-palette]').forEach(button => button.addEventListener('click',() => closePalette()));
+all(document,'[data-clear-palette]').forEach(button => button.addEventListener('click',() => {
+  el('palette-form').reset(); refreshPalette(); commandInput.focus();
+}));
+all(document,'[data-palette-retry]').forEach(button => button.addEventListener('click',() => {
+  setCase('palette-case',palette,'normal'); refreshPalette(); commandInput.focus();
+}));
+el('palette-case').addEventListener('change',event => {
+  setCase('palette-case',palette,event.target.value);
+  aria(writer,'readonly',['readonly','locked'].includes(event.target.value));
+  say('save-label',event.target.value === 'readonly' ? 'Chỉ đọc' : event.target.value === 'locked' ? 'Kho đang khóa' : 'Đã lưu trên máy');
+  openPalette('command',event.target);
+});
+writer.addEventListener('beforeinput',event => { if (writer.getAttribute('aria-readonly') === 'true') event.preventDefault(); });
+writer.addEventListener('keyup',readCaret);
+writer.addEventListener('pointerup',readCaret);
+el('back-to-write').addEventListener('click',() => { show('command-destination',false); returnToWrite(); });
+el('doc-query').addEventListener('input',event => {
+  const query = keyText(event.target.value.trim());
+  say('doc-matches',query ? keyText(writer.textContent).includes(query) ? 'Có kết quả trong Chương 12.' : 'Không có kết quả trong Chương 12.' : 'Nhập chữ cần tìm.');
+});
+el('replace-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const [find,replacement] = event.target.querySelectorAll('input');
+  if (find.value && passage.textContent.includes(find.value)) {
+    passage.textContent = passage.textContent.replace(find.value,replacement.value);
+    say('replace-status','Đã thay một chỗ trong đoạn đang viết.');
+  } else say('replace-status','Không có kết quả trong đoạn mẫu.');
+});
+el('open-picker').addEventListener('click',event => openPicker(event.target));
+el('open-picker-large').addEventListener('click',() => {
+  show('picker-menu',false); aria(el('open-picker-menu'),'expanded',false); openPicker(el('open-picker-menu'));
+});
+el('open-picker-menu').addEventListener('click',() => {
+  el('picker-menu').hidden = !el('picker-menu').hidden;
+  aria(el('open-picker-menu'),'expanded',!el('picker-menu').hidden);
+});
+function pickerInput() { if (!composing) { profileLimit = 40; refreshPicker(); } }
+el('picker-filters').addEventListener('input',pickerInput);
+el('picker-filters').addEventListener('submit',event => event.preventDefault());
+profileList.addEventListener('click',event => {
+  const row = event.target.closest('[role=option]');
+  if (row) { chooseProfile(currentProfiles().indexOf(row)); profileList.focus(); }
+});
+profileList.addEventListener('pointerover',event => {
+  const row = event.target.closest('[role=option]');
+  if (row && !row.contains(event.relatedTarget)) chooseProfile(currentProfiles().indexOf(row));
+});
+el('toggle-profile').addEventListener('click',toggleProfile);
+el('profile-tray').addEventListener('click',event => {
+  const chip = event.target.closest('[data-drop]');
+  if (chip) { picked.delete(chip.dataset.drop); chooseProfile(profileIndex); profileList.focus(); }
+});
+el('clear-picked').addEventListener('click',() => { picked.clear(); chooseProfile(profileIndex); profileList.focus(); });
+el('choose-profiles').addEventListener('click',applyProfiles);
+el('more-profiles').addEventListener('click',() => { profileLimit += 40; refreshPicker(false); });
+['clear-profiles','picker-clear-empty'].forEach(id => el(id).addEventListener('click',() => {
+  el('picker-filters').reset(); if (picker.dataset.case === 'empty') setCase('picker-case',picker,'normal');
+  pickerInput(); profileInput.focus();
+}));
+all(document,'[data-close-picker]').forEach(button => button.addEventListener('click',() => pickerExit()));
+el('keep-picks').addEventListener('click',() => { show('picker-discard',false); show('picker-actions',true); profileList.focus(); });
+el('discard-picks').addEventListener('click',() => pickerExit(true));
+el('picker-retry').addEventListener('click',() => { setCase('picker-case',picker,'normal'); refreshPicker(); profileInput.focus(); });
+el('picker-undo').addEventListener('click',() => { say('picker-parent','Đã bỏ lựa chọn vừa áp.'); show('picker-undo',false); el('open-picker').focus(); });
+el('picker-case').addEventListener('change',event => {
+  const state = event.target.value;
+  setCase('picker-case',picker,state); picked.clear(); el('picker-filters').reset();
+  show('open-picker',state !== 'off'); show('open-picker-menu',state !== 'off');
+  if (state === 'off') pickerExit(true); else openPicker(event.target);
+});
+el('window-menu-toggle').addEventListener('click',() => paneMenu(el('window-menu').hidden));
+el('inline-pane').addEventListener('contextmenu',event => { event.preventDefault(); paneMenu(true); });
+el('detach').addEventListener('click',detachWindow);
+el('restore-window').addEventListener('click',() => { nextFrame('normal'); detached = false; refreshWindow(); el('window-menu-toggle').focus(); });
+el('window-retry-source').addEventListener('click',() => el('restore-window').click());
+el('window-edit').addEventListener('click',() => windowAction('edit'));
+el('reattach').addEventListener('click',() => windowAction('join'));
+el('window-minimize').addEventListener('click',() => {
+  windows.dataset.windowMode = 'minimized'; refreshWindow(); el('window-show').focus();
+});
+el('window-show').addEventListener('click',() => {
+  windows.dataset.windowMode = ''; refreshWindow(); el('detached-title').focus();
+});
+el('window-maximize').addEventListener('click',() => {
+  windows.dataset.windowMode = windows.dataset.windowMode === 'maximized' ? '' : 'maximized'; refreshWindow();
+});
+el('window-close').addEventListener('click',() => windowAction('close'));
+el('window-retry').addEventListener('click',() => {
+  setCase('window-case',windows,'normal');
+  if (pending) windowAction(pending,true); else refreshWindow();
+});
+el('keep-editing').addEventListener('click',() => { show('close-confirm',false); modal = null; el('window-close').focus(); });
+el('discard-edit').addEventListener('click',() => {
+  show('close-confirm',false); modal = null;
+  setCase('window-case',windows,'normal'); windowAction('close',true);
+});
+el('window-case').addEventListener('change',event => nextFrame(event.target.value));
+el('theme').addEventListener('change',event => { document.documentElement.dataset.chuDe = event.target.value; });
+el('reset').addEventListener('click',() => {
+  modal = null; recent = []; picked.clear(); caret = null; profileLimit = 40;
+  document.documentElement.dataset.chuDe = 'sang'; el('theme-form').reset();
+  setCase('palette-case',palette,'normal'); setCase('picker-case',picker,'normal'); nextFrame('normal');
+  detached = false; refreshWindow(); el('studio').dataset.view = ''; writer.dataset.dam = 'false';
+  aria(writer,'readonly',false); say('save-label','Đã lưu trên máy'); passage.textContent = originalPassage;
+  el('picker-filters').reset(); el('palette-form').reset(); el('replace-form').reset(); refreshPicker();
+  ['palette-layer','picker-layer','command-destination','picker-parent','picker-undo','close-confirm','window-menu','picker-menu'].forEach(id => show(id,false));
+  ['open-picker','open-picker-menu'].forEach(id => show(id,true));
+  aria(el('open-picker-menu'),'expanded',false); aria(el('window-menu-toggle'),'expanded',false);
+});
+show('picker-layer',false);
+refreshWindow();
+</script>
+</body>
+</html>
