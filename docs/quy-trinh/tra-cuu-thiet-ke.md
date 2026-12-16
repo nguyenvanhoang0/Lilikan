@@ -231,4 +231,5 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| (chưa có) | | | | | |
+| Khung tìm hai chế độ và hàng kết quả có phím | P-T16 | đang vẽ | Bảng lệnh và cửa sổ · Bảng lệnh, Danh sách lệnh | Mở nhanh, Bảng lệnh từ Soạn thảo và Thư viện | Dùng lại A11/F19; thứ tự gần đây theo chế độ, hàng có nhãn đích và phím gốc ở mép phải. |
+| Khung tham chiếu tách cửa sổ và ghép lại | P-T16 | đang vẽ | Bảng lệnh và cửa sổ · Tách cửa sổ | Khung phụ của Soạn thảo và luồng đối chiếu nhiều bản | Dùng lại A19; chuyển cùng khung và lịch sử vị trí, mở đọc trước và đi qua cổng lưu khi chuyển quyền sửa. |
