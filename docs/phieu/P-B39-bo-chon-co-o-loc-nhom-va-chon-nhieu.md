@@ -68,8 +68,9 @@ Không migration, không bảng mới. Danh sách và số đếm do nơi dùng 
 - [x] Ca: thứ tự trong nhóm là số đếm giảm dần rồi tên tiếng Việt (mục có «Đ» và «Â» đúng chỗ).
 - [x] Ca: chọn một bấm là đóng; chọn nhiều giữ mở, «Đã chọn n» và «Bỏ chọn» đúng, «Bỏ chọn» đưa về mảng rỗng.
 - [x] Ca: bàn phím (ô lọc → ↓ → ↑ ↓ qua nhóm, Home, End, Enter, Space, Esc trả tiêu điểm) và gõ IME không chọn nhầm.
-- [ ] Ca: vai trò ARIA đúng (nút `aria-haspopup="dialog"`, menu `dialog`, listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được. (Đã kiểm ARIA, chiều cao và ba chủ đề hiện có. Chờ token của `nga`, `dong_co`.)
+- [ ] Ca: vai trò ARIA đúng (nút `aria-haspopup="dialog"`, menu `dialog`, listbox theo nhóm, `aria-multiselectable`, `aria-selected`); hàng cao ≥ 36 px; năm chủ đề đọc được. (Đã kiểm chiều cao và ba chủ đề. Còn đổi `aria-haspopup`, và thêm `nga`, `dong_co` vào ca năm chủ đề: token đã vào `main` ở P-B38, `f96e520`.)
 - [ ] **Người kiểm:** chủ dự án xem catalog trên Windows (hình theo bản sao A8); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
+  - Chuyển sang nợ hình (quyết định 16/12 của chủ dự án, [phien-code.md](../quy-trinh/phien-code.md) §1); không chặn `xong`.
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
@@ -82,7 +83,7 @@ Gắn vào màn (A8 Gắn với, Người nói, Người nhận; A0 Wiki × Time
 - Phiên bản canvas đã dựng theo: A8 N12, bản sao `1797323672-45cb`.
 - Đã xong: `Picker` lọc, chia nhóm, chọn một/nhiều và có bốn ví dụ catalog. Menu đóng khi tiêu điểm rời cả nút mở lẫn nội dung, giữ lựa chọn và tiêu điểm đích. Đã đo đệm 6 px và khe giữa hàng 1 px. Commit `69159b1`. [Bảng khối và ảnh](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
 - Kiểm: `pnpm exec playwright test tests/picker.spec.js --grep 'dismisses the picker when Shift|keeps focus moves|340 px menu' --reporter=line` đỏ 1, xanh 2 trước sửa. B39-1 giữ `aria-expanded=true` sau hai lần Shift+Tab và Esc. Sau sửa, B39-1 và các ca kề đều đạt. Playwright toàn bộ 237/237. Rust fmt/clippy/test, SQLite, hợp đồng, mọi `tools/check_*.py` và pnpm check/lint/format đạt.
-- Còn mở: đối chiếu catalog trên Windows/WebView2 (chờ người kiểm), theo nợ hình #268. Hai chủ đề `nga`, `dong_co` chờ token. Năm cấu hình đo dùng ba chủ đề hiện có.
+- Còn mở: đối chiếu catalog trên Windows/WebView2 ở nợ hình #268. Token `nga`, `dong_co` đã có từ P-B38 (`f96e520`): PR kế tiếp thêm hai chủ đề này vào `appearances` ở `picker.spec.js`, cùng hai việc ở Quyết định TL.
 - Tiêu hao: 2 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
 
 ### Chỗ lệch bản sao
@@ -93,4 +94,4 @@ Nhãn nằm trong nút theo phiếu. Lớp nổi xử lý bấm ngoài thay cho 
 - Chốt `aria-haspopup="dialog"` (nút đang ghi `listbox`). Người làm đổi dòng này và ca ARIA ở PR kế tiếp của P-B39.
 - `usesPicker` nhận thêm số mục: chọn nhiều không nhóm tới 8 mục dùng chip hoặc hộp kiểm (A12 §3), có nhóm hoặc từ 9 mục dùng Picker. Sửa ca ở `picker.spec.js` và chỗ gọi ở catalog.
 
-**Câu hỏi cho chủ dự án** (câu về `aria-haspopup` đã trả lời ở trên): Ca năm chủ đề dẫn tới phiếu token nào cho `nga` và `dong_co`? Nếu số đếm không bắt đầu bằng số nguyên, nơi dùng có cần cấp trị số riêng? Hiện lấy số nguyên đầu chuỗi để xếp, giá trị thiếu tính là 0.
+**Câu hỏi cho chủ dự án** (câu về `aria-haspopup` và token `nga`, `dong_co` đã trả lời ở trên): Nếu số đếm không bắt đầu bằng số nguyên, nơi dùng có cần cấp trị số riêng? Hiện lấy số nguyên đầu chuỗi để xếp, giá trị thiếu tính là 0.

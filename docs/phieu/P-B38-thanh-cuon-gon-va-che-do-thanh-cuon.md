@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/token/` (kiểu thanh cuộn, chế độ trên gốc), `app/src/lib/ui/catalog/`, `app/tests/`, [README thiết kế](../thiet-ke/README.md) mục 15/12 (nguồn thiết kế), `docs/phat-trien/sqlite/danh_muc_ma.toml` (mã `ui.scrollbar`, TL đã thêm).
 - **Bản sửa của** Không có. Sửa phần mã giao diện đã gộp ở [P-B02](P-B02-bo-ui-chung.md) cho khớp canvas 15/12; điều khiển trong Cài đặt › Giao diện thuộc phiếu riêng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — (P-B02 đã gộp); **Mở khóa** phiếu trang Cài đặt › Giao diện (chưa viết), dùng lại hàm đặt chế độ
 
 ## Mục lục đọc
@@ -64,7 +64,8 @@ Không migration, không bảng mới. Chưa đọc hay ghi thiết lập: nối
 - [x] Ca: `forced-colors: active` → cả ba chế độ giữ khe 8 px và luôn hiện ngón bằng `CanvasText`, kể cả khi con trỏ và tiêu điểm ở ngoài. Tắt Tương phản áp lại chế độ đang chọn.
 - [x] Ca: giá trị lạ → `thin`; đổi chế độ không tải lại trang.
 - [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (màu ngón cuộn đọc được, rê và kéo đúng); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Chuyển sang nợ hình (quyết định 16/12 của chủ dự án, [phien-code.md](../quy-trinh/phien-code.md) §1).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
 ## Không làm
 
@@ -77,7 +78,7 @@ Không migration, không bảng mới. Chưa đọc hay ghi thiết lập: nối
 - Đã xong: ba chế độ áp cho viewport và vùng lồng nhau. Catalog dùng `Dropdown` của P-B07 cho năm chủ đề và gọi `t()` cho các nhãn. `vi.json` chỉ thêm khóa catalog theo góp ý. Ảnh thử có trên PR [#267](https://github.com/nguyenvanhoang0/Lilikan/pull/267).
 - Kiểm: Playwright catalog/thanh cuộn đạt 17/17. Ca dropdown và `t()` đỏ trước sửa. Ca lồng nhau đỏ khi mô phỏng ngón trong hiện sai. Python và `cargo fmt` đạt. Cloud thiếu `glib-2.0` để chạy Rust toàn workspace. Xem CI trên PR.
 - Tự kiểm §4: đã đọc quyết định TL vòng 1. Ca đỏ chạm đúng lỗi. Dùng lại bộ chọn và bản dịch chung. Đã đối chiếu hành vi trong phạm vi với nghiệm thu.
-- Còn mở: CI Rust Windows theo [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232) và ca Người kiểm trên WebView2 Windows. Phiếu Cài đặt › Giao diện nối thiết lập.
+- Đã gộp: PR #267, mã `f96e520`, Hà Đạt vòng 2, CI 5/5. Còn mở: ca Người kiểm trên WebView2 nằm ở nợ hình; ca khóa kho chập chờn theo dõi ở [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232). Phiếu Cài đặt › Giao diện nối thiết lập.
 - Tiêu hao: 2 phiên. Cloud thiếu số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
 
 | Khối | Cha | Kích thước, token hoặc trạng thái |

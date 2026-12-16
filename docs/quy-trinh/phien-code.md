@@ -29,6 +29,7 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
     - Nghiệm thu cấu trúc, chức năng, token, trạng thái, bàn phím. Không đòi ảnh đặt cạnh canvas; nên đính ảnh chụp vào PR bằng tệp trong repo (tên tiếng Anh), không dùng trang riêng tư.
     - Mỗi chỉ tiêu hình học đo được (kích thước, vị trí, không chồng, không tràn) có một ca Playwright đo. Lỗi hình học người duyệt đã tìm ra thì ca đo chạy đỏ trước khi sửa.
     - Gộp được khi CI 5/5, duyệt mã Đạt và ca đo xanh. Phần hình ghi thành một dòng ở [nợ hình](../phat-trien/Lilikan-No-hinh.md): phiếu, PR, phiên bản canvas của bản sao, chỗ chưa đối chiếu.
+    - **Ô Người kiểm về hình (16/12, chủ dự án).** Ở phiếu UI/UX gộp theo khung tạm, ô **Người kiểm:** chỉ để xem hình trên Windows không chặn `xong`. Khi đóng, TL để ô chưa tick (AI không tick) và ghi ngay dưới ô một dòng «Chuyển sang nợ hình (quyết định 16/12 của chủ dự án)»; dòng nợ hình của PR là nơi theo dõi, chủ dự án hoặc lượt duyệt lô xem sau. Không áp cho ô Người kiểm về hành vi (gõ IME, kéo cửa sổ, hiệu năng, chạy lặp CI), những ô đó vẫn theo [phieu-viec.md](phieu-viec.md) (`xong`).
     - Tài khoản Claude duyệt nợ hình theo lô khi còn hạn mức. Lỗi tìm ra thành phiếu sửa hình, không tính là lỗi Chặn của PR đã gộp, trừ mất hoặc hỏng dữ liệu.
 
 ## 2. Trước khi sửa
