@@ -228,7 +228,16 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 Đăng ký bằng PR nhỏ riêng chỉ sửa mục này, gộp ngay; trước khi vẽ tra cả `main` và các PR đang mở ([thiet-ke-man.md](thiet-ke-man.md) §2). Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Được vẽ nhiều mẫu cho cùng một thứ: thêm hàng «mẫu 2», «mẫu 3» và ghi điểm khác; lượt chỉnh hợp chọn bản chuẩn. Trạng thái: đang vẽ → đã vẽ → đã chốt hoặc tham khảo. Cột «Bảng canvas · mục» ghi cả đường dẫn HTML tĩnh hoặc tài liệu đặc tả nếu thiết kế ở dạng đó.
 
+<details>
+<summary>P-T15 · Mệnh đề</summary>
+
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Hàng người và lịch sử theo lượt | P-T15 | đang vẽ | P-T15 · Tab Mệnh đề | Tab Mệnh đề toàn không gian, ô Mệnh đề ở Soạn thảo | Nối quy tắc chọn hàng N7 với lượt A8; ô dữ liệu tĩnh, chi tiết ở khung lịch sử. |
-| Xem trước tác động xóa đáp án | P-T15 | đang vẽ | P-T15 · Xóa đáp án | Danh sách đáp án và các lượt của A8 | Biến thể A11 cho đáp án có lượt tham chiếu; phân biệt gỡ có hoàn tác với xóa không thể hoàn tác. |
+| Hàng người và lịch sử theo lượt | P-T15 | đã vẽ | [docs/thiet-ke/mau/P-T15/menh-de.html](https://github.com/nguyenvanhoang0/Lilikan/pull/295/files) · Bảng mệnh đề | Tab Mệnh đề, ô Mệnh đề ở Soạn thảo | Nối chọn hàng N7 với lượt A8; mô tả ở lịch sử. |
+| Xem trước tác động xóa đáp án | P-T15 | đã vẽ | [docs/thiet-ke/mau/P-T15/menh-de.html](https://github.com/nguyenvanhoang0/Lilikan/pull/295/files) · Đáp án › Xóa… | Danh sách đáp án và lượt A8 | Xem tham chiếu và trạng thái đáp án cuối trước khi gỡ. |
+
+</details>
+
+| Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
+|---|---|---|---|---|---|
+| (chưa có) | | | | | |
