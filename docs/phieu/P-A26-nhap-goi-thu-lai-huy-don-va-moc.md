@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A18](P-A18-nhap-goi-co-xem-truoc.md), [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (cần có trước thêm P-A25, P-A26), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (ca nghiệm thu mốc nay ở phiếu này), `docs/phieu/README.md`
 - **Bản sửa của** Tách từ [P-A18](P-A18-nhap-goi-co-xem-truoc.md) trước khi tách (cỡ L, 20 ca).
 
-- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9) · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-A25](P-A25-nhap-goi-vung-tam-hoa-giai-va-ghi.md), [P-A21](P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md), [P-A22](P-A22-moc-commit-seq-ben-cua-workspace.md) (mốc `commit_seq` đọc ở ca 5), [P-A23](P-A23-anh-xa-loi-tep-va-thu-lai-khoa-chia-se.md); **Mở khóa** P-B24
 
 > Tách từ P-A18 (cỡ L, 20 ca, 10 bất biến) ngày 14/12, vì [phieu-viec.md](../quy-trinh/phieu-viec.md) yêu cầu tách phiếu cỡ L trước khi giao. Ba phiếu nối nhau trong cùng mô-đun `n1_vault/import/`: P-A18 kiểm và xem trước (chưa ghi), P-A25 vùng tạm, hòa giải và ghi dữ liệu có biên nhận, P-A26 thử lại, hủy, dọn vùng tạm, lỗi hệ tệp và mốc Workspace. Số bất biến và ca trong từng phiếu đánh lại từ 1; chỗ nào ghi «ca gốc» là số của phiếu P-A18 trước khi tách. Phiếu này làm bước 4–5.
@@ -76,8 +76,8 @@ Không migration. Đọc `import_receipts`, ghi `op_jobs`, `op_item_results` qua
 
 - [x] 5 ca có bộ thử, đỏ trước khi sửa (ca 5 đếm giao dịch thật)
 - [x] Nhập hai lần cùng gói: mốc `workspace_commit_seq` không đổi ở lần hai
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
-  - Bộ kiểm cục bộ đã đạt. Kết quả CI theo PR #266.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Bộ kiểm cục bộ đã đạt. PR #266 gộp `c60aa19`: CI 5/5, Hà Đạt vòng 2 trên `d55eb3b`.
 
 ## Không làm
 
@@ -88,7 +88,7 @@ Kiểm gói và xem trước (P-A18); vùng tạm, hòa giải trùng và ghi d�
 - **Đã đọc** 6/6 mục bước + 6/6 mục phiếu. Đã đọc báo cáo duyệt vòng 1 và các quyết định của chủ dự án trên PR #266. Đọc thêm các đoạn trong `import/staging.rs`, `import/resume.rs`, `file_errors.rs` và `rebuild/files.rs` để đối chiếu quyền dọn, biên công bố và thao tác ghi dùng chung.
 - **Đã xong** Commit `3ce5e76` công bố vùng tạm của job sau khi xác thực bản chép riêng của lượt thử. Cùng job có thể nhập đúng một lần sau lỗi chép và mở lại kho. Giữ gói nguồn và căn cứ của job đã ghi bền. Nhập và dựng lại dùng chung thao tác ghi tại cùng độ lệch, mỗi đường giữ cách ánh xạ lỗi, trần đọc và điểm tiêm riêng.
 - **Kiểm** `cargo test --locked -p lilikan-core staging_disk_full_is_a_workspace_error_after_partial_copy` đỏ trên `f80b1fb` sau rebase. Lần chép dừng sau 7 byte, giữ mốc và 0 biên nhận, rồi bị từ chối khi mở lại. Ca xanh sau sửa. Ca kề bên kiểm khóa quá ngân sách, thư mục thiếu căn cứ, đổi yêu cầu và tiếp tục sau lô đã commit. Tổng cộng 284 ca N1 và 876 ca Rust toàn kho đạt. Fmt, Clippy, bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. CI theo PR.
-- **Còn mở** P-B24 nối lệnh và cờ hủy Core.
+- **Còn mở** P-B24 nối lệnh và cờ hủy Core (đã đủ phụ thuộc).
 - **Tiêu hao** 3 phiên. Môi trường không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**

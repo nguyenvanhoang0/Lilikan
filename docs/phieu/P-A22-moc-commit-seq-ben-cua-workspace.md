@@ -116,7 +116,7 @@ Mốc theo phạm vi và cập nhật `scope_heads`; trigger; đổi `package/` 
 - **Đã xong** `Vault::write` cấp mốc trước commit. Biên nhận nhập `keep_local` giữ mốc. `workspace_commit_seq(tx)` đọc mốc theo sổ `nen/0009` trong giao dịch của bên gọi. Kho cũ chỉ đọc dùng công thức gieo của 0009, còn kho đã ghi sổ 0009 thiếu dấu trả `db.integrity`.
 - **Bảng không tính** `workspace_marks`, `schema_migrations`, `scope_heads`, `backup_publications`, `op_jobs`, `op_attempts`, `op_item_results`, `import_receipts`, `event_consumers`, `core_events`.
 - **Kiểm** `cargo test --locked -p lilikan-core --lib workspace_marks` trên `12bfb1f` với bộ thử mới đỏ B1 (2 thay vì 1) và B2 (`db.integrity` thay vì 43). Sau sửa, 28 bộ thử đạt. Ca kề kiểm lô có dữ liệu, kho chỉ đọc rỗng hai nguồn và kho đã ghi sổ 0009 thiếu dấu. Fmt, Clippy lõi, DDL, hợp đồng và tools đạt. Bộ workspace trên CI Linux và Windows của PR.
-- **Còn mở** P-A16 đổi thân `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm. P-A26 nghiệm thu luồng nhập N9 thật ở ca 5 (chuyển từ P-A18 ca 20 khi P-A18 tách thành A18, A25, A26).
+- **Còn mở** P-A16 đổi thân `read_workspace_mark(tx)` sang `workspace_commit_seq(tx)` và xóa nguồn tạm. P-A26 đã nghiệm thu luồng nhập N9 thật ở ca 5 (PR #266, `c60aa19`; chuyển từ P-A18 ca 20 khi P-A18 tách thành A18, A25, A26).
 - **Tiêu hao** Chưa có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất. 3 phiên.
 
 **Đường ghi Workspace trên `2e6bf55`**
