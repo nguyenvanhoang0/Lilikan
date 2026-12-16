@@ -92,16 +92,22 @@ Mỗi trang
 ‹
 ›
 ⋯
+←
+‹
+›
 ×
 +
+▾
+Bố cục · Ctrl+\
+⋯
 Ký hiệu · gõ :sao:
 Công cụ nâng cao…Bảng lệnh
-Ghim tối đa 4 lệnh; lệnh ghim nằm sau Nghiêng.
+Rê vào một lệnh để ghim (tối đa 4); lệnh ghim nằm sau Nghiêng. Tập trung ở Chế độ viết (F11).
 Tìm trong tài liệu
 ‹
 ›
-Aa
-Cả từ
+⋯
+Thay…
 Thay bằng
 Thay
 Thay tất cả…
@@ -114,10 +120,8 @@ Trục
 Không có lựa chọn khớp
 ‹
 ›
-Cột
-Không có lựa chọn khớp
 Góc nhìn
-Không có lựa chọn khớp
+Cột
 Chủ thể
 Không có tên nào khớp.
 Không có lựa chọn khớp
@@ -145,7 +149,7 @@ Góc nhìn
 Không có lựa chọn khớp
 Chủ thể
 Không có lựa chọn khớp
-Mô hình đầy đủ (lượt, ngụ ý, hai tầng) theo A8 ·↺ Chương hồi tưởng · bấm tên để mở hồ sơ ở khung phụ
+Bấm một hàng để xem lịch sử ở cột bên · ↺ Chương hồi tưởng · mô hình đầy đủ theo A8↺ Chương hồi tưởng · bấm tên để mở hồ sơ ở khung phụ
 Chủ thể
 Mở hồ sơ ở khung phụ
 Xem toàn bộ theo mốc
