@@ -2,25 +2,34 @@
 
 - **Tạo lúc** 2026-12-16 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N2 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
-- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12; quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+- **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
 - **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.300 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T10`. Mục 1 là quy chuẩn chung: đọc một lần mỗi phiên, kèm các mục ở §1 của nó. Bảng nguồn còn lại mở trên canvas.
+**2 mục · khoảng 1.500 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T10`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | toàn tệp | 1–112 | 1.756 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.278 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 81–102 | 81–102 | 259 |
-| 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 41–52 | 41–52 | 121 |
-| 4 | `docs/thiet-ke/van-ban/F8-Ca-du-lieu-con-lai.md` | dòng 90–109 | 90–109 | 166 |
 
 ## Mục tiêu
 
 Một khung hộp 2–3 bước (chọn đích, xem trước, xác nhận) thay mọi toast ở trang Truyện, Quyển; các việc trên B4 có lối vào từ A0.
+
+## Tra khi cần
+
+Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
+
+- Hộp Dời, Sao chép, Liên kết trích dẫn: `vb/Trang-thai.md` dòng 41–52
+- Hộp nhiều bước: `vb/B4-Cai-dat.md` dòng 88–125; Xem trước tác động: `vb/A11-Cac-dang-cua-so.md` dòng 78–90
+- Ảnh và bìa: `vb/A3-Form-thiet-ke-lai.md` dòng 598–602; Nhập, Phục hồi: dòng 531–555
+- Nhập .docx, .md: `vb/F8-Ca-du-lieu-con-lai.md` dòng 90–109; chuyển kho: `vb/F7-Xoa-Quyen-gop-ho-so.md` dòng 153–181
+- Chức năng trang Truyện, Quyển: `16` dòng 116–132; tổ chức bản thảo: `09` dòng 223–245; vị trí Doc: `17` dòng 52–71
+- Lối vào B4 cần nối: `vb/B4-Cai-dat.md` dòng 19–70
 
 ## Việc cần vẽ
 
