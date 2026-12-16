@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c8d01473401cec5cce35a071442d5db91a2f05cf24bfebc3976b623ac13f26d3
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4781d00f2a1991cabb24382204a10e8bf4e296f89e8610bc8c8cd4fb09f775e6
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 e87a4b07eedfc20f56591e8815f92433faf39b4161cb6f3049b5e73d84d25e28
 
 import { invoke } from "@tauri-apps/api/core";
@@ -97,6 +97,8 @@ type VaultImportReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportPreviewReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultImportPreviewRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultJobCancelReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultJobCancelRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultJobStatusRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRebuildFolderReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -291,6 +293,10 @@ export function vaultImport(req: VaultImportReq): Promise<VaultImportRes> {
 
 export function vaultImportPreview(req: VaultImportPreviewReq): Promise<VaultImportPreviewRes> {
   return invoke<VaultImportPreviewRes>("vault_import_preview", { req }).catch(throwAppError);
+}
+
+export function vaultJobCancel(req: VaultJobCancelReq): Promise<VaultJobCancelRes> {
+  return invoke<VaultJobCancelRes>("vault_job_cancel", { req }).catch(throwAppError);
 }
 
 export function vaultJobStatus(req: VaultJobStatusReq): Promise<VaultJobStatusRes> {

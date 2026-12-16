@@ -81,7 +81,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B21](P-B21-man-su-co-theo-a19.md) | Màn sự cố theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16, P-B17 |
 | [P-B22](P-B22-man-chua-mo-kho-theo-a19.md) | Màn Chưa mở kho theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B17 |
 | [P-B23](P-B23-khung-cua-so-rieng.md) | Khung cửa sổ riêng theo canvas A19 | B | 4 | M | Thường | UI/UX | P-B16 |
-| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
+| [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) | Lệnh Tauri nhập, xuất, sao lưu và hộp chọn tệp | B | Đợt 2 (2c) | M | Thường | — | P-M15, P-A16, P-A17, P-A18, P-A25, P-A26, P-A19, P-C13 |
 | [P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md) | Cài đặt › Dữ liệu: kho, sao lưu và phục hồi theo canvas B4 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T05 |
 | [P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md) | Màn Tìm kiếm Cơ bản và Nâng cao theo canvas B5 | B | Đợt 2 (2d) | M | Thường | UI/UX | P-T06, P-C12, P-C15 |
 | [P-B30](P-B30-sua-ca-3-and-5-chap-chon-khi-gui-lai-den-cham.md) | Ca "P-B19 3 and 5" không đỏ chập chờn khi lượt gửi lại đến chậm | B | 4 | S | Thẳng | — | — |
@@ -119,6 +119,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
 | [P-M13](P-M13-nap-ho-so-wiki-tu-goi-v2.md) | Nạp hồ sơ Wiki cơ bản từ gói v2 | D | Đợt 2 (2b) | S | Thẳng | — | P-D03, P-A02 |
 | [P-M14](P-M14-nap-ho-so-wiki-dong-so-co-san-va-bo-doc-chat.md) | Nạp hồ sơ Wiki: dòng sổ có sẵn và bộ đọc chặt | D | Đợt 2 (2b) | S | Thẳng | — | P-M13 |
+| [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) | Dấu Wiki Dùng chung cho sao lưu | D | Đợt 2 (2c) | S | Thẳng | — | P-A16 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
