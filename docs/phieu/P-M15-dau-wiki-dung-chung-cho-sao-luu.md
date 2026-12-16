@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md) (Bất biến «Dấu Wiki Dùng chung»: A16 chỉ nhận closure `DependencyStamp`, hàm lấy dấu do bên sở hữu dữ liệu cung cấp), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) (nối closure vào `vault_backup_now` và `vault_backup_list`).
 - **Bản sửa của** Không có; hàm còn thiếu mà kế hoạch P-B24 (#279) nêu ở mục «Cần chốt».
 
-- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 2 (2c) · **Cỡ** S · **Hạng** Thẳng · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-A16](P-A16-sao-luu-cuoi-phien-va-tao-bu.md); **Mở khóa** phần sao lưu của [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md)
 
 ## Mục lục đọc
@@ -45,7 +45,7 @@ Trong miền: Wiki cơ bản v1, phạm vi Truyện dùng hồ sơ Dùng chung c
 - [x] Sửa giá trị mục con, Lưu trữ hồ sơ, thêm và bỏ tham chiếu → dấu đổi từng ca.
 - [x] Hai lần gọi liên tiếp trên cùng dữ liệu, và một lần trên bản sao dữ liệu mở ở tiến trình khác → cùng chuỗi.
 - [x] Ca đi qua `Backup::status` với closure bọc hàm này: sửa Wiki Dùng chung mà `commit_seq` Truyện giữ nguyên → `pending`, đúng ca 13 của P-A16.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -53,10 +53,10 @@ Nối vào lệnh Tauri (P-B24); dấu cho dữ liệu Dùng chung ngoài Wiki; 
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm DDL M2 và sổ N1/N2 để xác định cột cần lấy, `m02_wiki/value.rs` để nhận diện giá trị `ref`, §7.3 đặc tả 17 và quyết định #279 để đối chiếu độ phủ. Xem chữ ký, bộ thử của A16 và `storage/{mod,workspace_marks}.rs` để dựng ca đổi Wiki ở cùng mốc; tra danh mục, quyền sở hữu, mẫu Bàn giao, mẫu PR và danh sách tự duyệt.
-- **Đã xong** `m02_wiki::shared_wiki_stamp(&Transaction, Uuid)` trả dấu SHA-256 của các hồ sơ Dùng chung thuộc Thư viện mà phạm vi đang tham chiếu. Hàm đưa cả giá trị và mốc cập nhật vào dấu để thấy thay đổi trong cùng mili giây.
-- **Kiểm** 10 ca đỏ tại hành vi cũ, gồm ca `Backup::status` vẫn `up_to_date` sau sửa Wiki ở cùng `commit_seq`, và 2 ca hồi quy xanh. Sau sửa, 12/12 ca đạt.
-- **Còn mở** Bộ kiểm đầy đủ, CI và P-B24 nối hàm vào adapter.
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục Rust. Đọc thêm DDL M2 và sổ N1/N2 để đối chiếu cột, hợp đồng v1 P-M13 và `m02_wiki/value.rs` để nhận diện giá trị `ref`, §7.3 đặc tả 17 và quyết định #279 để đối chiếu độ phủ. Xem chữ ký, bộ thử của A16 và `storage/{mod,workspace_marks}.rs` để dựng ca đổi Wiki ở cùng mốc; tra danh mục, quyền sở hữu, mẫu Bàn giao, mẫu PR và danh sách tự duyệt.
+- **Đã xong** `m02_wiki::shared_wiki_stamp(&Transaction, Uuid)` trả dấu SHA-256 của các hồ sơ Dùng chung thuộc Thư viện mà phạm vi đang tham chiếu, theo thứ tự ID. Dấu gồm giá trị và mốc cập nhật để nhận ra thay đổi cùng mili giây. Commit mã `f3b3390`.
+- **Kiểm** 10 ca đỏ với đầu nối thử trả `None` như hành vi cũ, 2 ca hồi quy xanh. Sau sửa 12/12 đạt, gồm bản sao ở tiến trình khác và `Backup::status` chuyển `pending` ở cùng `commit_seq`. `quick_check.py` đạt 6/6. Rust fmt/clippy/test (905 đạt, 3 bỏ qua), SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt trên Linux. CI theo PR #289.
+- **Còn mở** P-B24 nối hàm vào adapter sao lưu.
 - **Tiêu hao** Một phiên. Môi trường không cung cấp số đo hạn mức 5 giờ hay ngữ cảnh cao nhất.
 
 **Câu hỏi cho chủ dự án** Nếu nội dung Doc thân hồ sơ đổi mà `body_doc_id` giữ nguyên, có cần làm đổi dấu ở phiếu sau không? P-M15 băm các hàng Wiki trực tiếp và ID Doc.
