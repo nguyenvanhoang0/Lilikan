@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N5 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -62,14 +62,15 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1: nhãn F5 và các cập nhật sơ đồ/số đo nằm trong đặc tả của mẫu để TL đưa vào canvas (§11.1, §8.3).
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -78,4 +79,11 @@ Tìm mệnh đề (P-T07). Mã giao diện và nối lệnh (phiếu làn B sau)
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra §A–D, A8 22–148, F5 52–65, A12 24–25 và 36–64, 09 987–1014, DDL M6 1–97. A0 214–218 xác nhận lối mở từ cột công cụ và trạng thái Chương trống mà A8/F5 không mô tả đủ. Xem [Đoạn tra bổ sung](../thiet-ke/dac-ta/P-T15-menh-de.md#đoạn-tra-bổ-sung).
+- **Mẫu** [Mệnh đề](../thiet-ke/mau/P-T15/menh-de.html), [đặc tả và cập nhật F1/F2/F3/F4/F5](../thiet-ke/dac-ta/P-T15-menh-de.md#thay-đổi-đề-nghị-cho-f1-f2-f3-f4-và-f5). Nguồn tại `ed383b7`. Màn đích để P-T21 ghép A0.
+- **Số đo** A8 30 điều khiển/2.359 ký tự → 21/632. Bảng đầy đủ 4 → 3 thao tác qua ô Mệnh đề. Chọn cả hàng và ↑↓/Enter; lịch sử ở cột bên. Đích bấm nhỏ nhất 32 px.
+- **Thành phần mới** Hàng người và lịch sử theo lượt; xem trước tác động xóa đáp án. Đăng ký và vị trí mẫu ở [PR #297](https://github.com/nguyenvanhoang0/Lilikan/pull/297).
+- **Phím mới** Không thêm. Dropdown Người nói/Người nhận/Gắn với lọc và nhóm; ưu tiên phím cho bộ gõ khi ghép.
+- **Cần chốt** Nguồn lịch sử và M7, trường ghép mẫu + đối tượng, nghĩa của Nền/Độc giả, hợp đồng sửa/gỡ đáp án. Mẫu dữ liệu tạm đã thử trên Chromium; Telex/VNI trên Windows chờ bản dựng.
+- **Tiêu hao** Không có số đo % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh trong phiên này; 1 phiên.
+- **Câu hỏi cho chủ dự án** Đồng ý chặn gỡ đáp án cuối hoặc đang được lượt tham chiếu cho đến khi người dùng đổi đích? Có cần hỗ trợ đổi đích hàng loạt khi dựng không?

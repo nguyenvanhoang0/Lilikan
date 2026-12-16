@@ -1,0 +1,352 @@
+<!doctype html>
+<!-- Dữ liệu mẫu, không phải hợp đồng. Tên, mốc, đáp án, dấu hiệu niềm tin và lượt trong ví dụ là tạm. Đặc tả: ../../dac-ta/P-T15-menh-de.md. -->
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P-T15 · Mệnh đề</title>
+<style>
+:root{--bg:#f3f5f2;--bg2:#e9eee9;--surface:#fff;--ink:#20302a;--muted:#58655e;--ctl:#77857d;--accent:#325f4b;--sel:#e3eae4;--focus:#1d5fd0;--err:#8a2a1d;--rail:#233d32;--railInk:#fff;--color-toast:#233d32;--on-toast:#fff}
+[data-theme=giay]{--bg:#f4efe3;--bg2:#efe9db;--surface:#fffaee;--ink:#2c332a;--muted:#5c6558;--ctl:#7a8274;--accent:#3c624f;--sel:#e6e2d0;--rail:#efe9db;--railInk:#2c332a;--color-toast:#2c332a}
+[data-theme=nga]{--bg:#faf8f0;--bg2:#f2f4ec;--surface:#fffcf4;--ink:#26382c;--muted:#5f6f62;--ctl:#7a887d;--accent:#3e6b56;--sel:#e9eee5;--rail:#f2f4ec;--railInk:#26382c;--color-toast:#26382c}
+[data-theme=dong]{--bg:#eef2e8;--bg2:#e4eee3;--surface:#fcfaf4;--ink:#24312b;--muted:#56655c;--ctl:#76857b;--accent:#3e6b56;--sel:#dae8dd;--rail:#e4eee3;--railInk:#24312b;--color-toast:#24312b}
+[data-theme=toi]{--bg:#19231f;--bg2:#141c18;--surface:#232f28;--ink:#e7efe8;--muted:#a9b8ad;--ctl:#8c9c92;--accent:#abd2b8;--sel:#2d4034;--focus:#8db8ff;--err:#f4b3a6;--rail:#12231c;--railInk:#e7efe8;--color-toast:#abd2b8;--on-toast:#141c18;color-scheme:dark}
+[data-theme=tc]{--bg:#000;--bg2:#000;--surface:#000;--ink:#fff;--muted:#fff;--ctl:#fff;--accent:#ff0;--sel:#292900;--focus:#ff0;--err:#ffbdbd;--rail:#000;--railInk:#fff;--color-toast:#ff0;--on-toast:#000;color-scheme:dark}
+@media(forced-colors:active){:root,[data-theme]{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:ButtonText;--accent:LinkText;--sel:Canvas;--focus:Highlight;--err:CanvasText;--rail:Canvas;--railInk:CanvasText;--color-toast:Highlight;--on-toast:HighlightText}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input:not([type=checkbox]),textarea{min-height:32px;border:1px solid var(--ctl);border-radius:6px;background:var(--surface);padding:5px 10px}button,select,summary{cursor:pointer}button:hover,summary:hover{background:var(--sel)}button:disabled,select:disabled{cursor:default;opacity:.64}button.primary{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}a{color:var(--accent)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font:600 28px/1.25 "Segoe UI",system-ui,sans-serif}h2{font-size:18px}h3{font-size:14px}small,.sub{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.error{color:var(--err)}.line{border-top:1px solid color-mix(in srgb,var(--ctl) 40%,transparent)}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.stack{display:grid;gap:12px;align-content:start}.panel{border:1px solid color-mix(in srgb,var(--ctl) 55%,transparent);border-radius:9px;background:var(--surface);padding:16px}.panel+.panel{margin-top:12px}.chip{border:1px solid var(--ctl);border-radius:18px;padding:1px 8px;font-size:12px}.specbar{min-height:38px;padding:3px 16px;background:var(--bg2);display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--ctl)}.specbar select{min-height:27px;padding:2px 6px}.window{min-height:40px;background:var(--rail);color:var(--railInk);display:flex;align-items:center;gap:10px;padding:5px 16px}.brand{font-weight:700}.window p{opacity:.92}.layout{display:grid;grid-template-columns:62px minmax(0,1fr);min-height:calc(100vh - 80px)}.rail{background:var(--rail);color:var(--railInk);display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 6px}.rail span,.rail button{display:grid;text-align:center;place-content:center;min-height:48px;font-size:12px;border-radius:6px}.rail button{background:transparent;border:1px solid currentColor;color:inherit;padding:2px}.rail .on{font-weight:700;border:1px solid currentColor;background:color-mix(in srgb,var(--railInk) 14%,transparent)}.status{padding:6px 16px;min-height:30px;background:var(--bg2);font-size:12px}.toast{position:fixed;right:24px;bottom:36px;max-width:min(480px,90vw);padding:10px 13px;background:var(--color-toast);color:var(--on-toast);border-radius:8px;z-index:4}.toast button{color:var(--ink)}dialog{color:var(--ink);background:var(--surface);border:1px solid var(--ctl);border-radius:10px;width:min(580px,calc(100vw - 48px));max-height:78vh;padding:22px;overflow:auto}dialog::backdrop{background:#10171366}dialog>*+*{margin-top:12px}label>input:not([type=checkbox]),label>textarea{display:block;width:100%;margin-top:3px}summary{min-height:32px;padding:6px 0}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--ctl) 35%,transparent)}th{background:var(--bg2)}input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0;vertical-align:middle}.check{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:3px 5px}button[aria-pressed=true]{background:var(--sel);outline:1px solid var(--accent);outline-offset:-2px}.scroll{overflow:auto;min-width:0;scrollbar-color:var(--ctl) var(--bg2)}.scroll:focus-visible{outline-offset:-2px}
+
+.studio{display:grid;grid-template-rows:auto 1fr auto;min-width:0}.tabs{padding:9px 19px;background:var(--bg2);border-bottom:1px solid var(--ctl)}.tabs button[aria-current]{border-color:var(--accent);font-weight:700}.stage{padding:18px 24px;min-width:0}.stage>header{margin-bottom:13px}.statusline{margin-top:8px}.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,32%);gap:12px;align-items:stretch}.board>section,.board>aside{min-width:0}.board .panel{margin-top:0}.side{min-height:350px}.history{min-height:238px}.history ol{padding-left:22px;margin:0}.history li{margin:0 0 8px}tbody th{font-weight:600}.matrix{min-width:590px}.matrix th:first-child{position:sticky;left:0;background:var(--bg2);z-index:1}.matrix thead th{position:sticky;top:0;z-index:2}.matrix thead th:first-child{z-index:3}.matrix tbody tr{height:44px;cursor:pointer}.matrix tbody tr:hover td,.matrix tbody tr[aria-selected=true] td{background:var(--sel)}.matrix tbody tr[aria-selected=true] th{box-shadow:inset 3px 0 var(--accent)}.matrix abbr{cursor:help;text-decoration:none}.matrix .collapsed{text-align:center;background:repeating-linear-gradient(135deg,var(--bg),var(--bg) 5px,var(--bg2) 5px,var(--bg2) 10px);width:65px}.matrix-wrap{max-height:340px;padding-bottom:11px;touch-action:pan-x pan-y}.matrix-wrap:active{cursor:grabbing}.lane{display:grid;gap:8px}.lane button{width:100%;display:grid;grid-template-columns:minmax(250px,1fr) 185px 96px;align-items:center;text-align:left;gap:10px;min-height:42px}.stripe{background:var(--sel);border-left:3px solid var(--accent);border-radius:5px;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.stripe.dim{border-color:var(--ctl);color:var(--muted)}.article{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px}.paper{background:var(--surface);padding:32px 40px;min-height:430px}.paper p+p{margin-top:17px}.side-list{align-self:start}.answer-list{display:grid;gap:8px}.answer-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:40px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-row>div{min-width:0}.form-row p{margin-bottom:4px}.picker{position:relative;min-width:0}.picker>button{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.popover{position:relative;z-index:3;background:var(--surface);border:1px solid var(--ctl);border-radius:7px;padding:8px;box-shadow:0 5px 12px #0002;max-width:100%}.popover .scroll{max-height:170px}.popover button{width:100%;text-align:left}.popover p{padding:4px 2px}.popover input{width:100%}.linkbtn{border-color:transparent;text-decoration:underline}.note{padding:10px 12px;background:var(--sel);border-radius:6px}.dialog-wide{width:min(640px,calc(100vw - 44px))}.inline-row{display:flex;align-items:start;gap:8px}.inline-row input{flex:1;min-width:0}.stage:focus{outline-offset:-3px}.align-end{justify-content:flex-end}.filters>summary{font-weight:600}.pills button{min-height:30px}
+@media(max-width:1150px){.stage{padding:14px}.board{grid-template-columns:minmax(0,1fr) 282px}.article{grid-template-columns:minmax(0,1fr) 310px}.side .panel{padding:11px}.paper{padding:24px}.lane button{grid-template-columns:minmax(210px,1fr) 146px 88px}}
+</style>
+<header class="specbar" aria-label="Điều khiển bản mẫu" data-prototype>
+ <strong>P-T15 · Dữ liệu mẫu tạm</strong>
+ <label>Chủ đề <select id="theme" aria-label="Chủ đề mẫu"><option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option><option value="dong">Đồng cỏ</option><option value="toi">Tối</option><option value="tc">Tương phản cao</option></select></label>
+ <label>Trạng thái <select id="state" aria-label="Trạng thái mẫu"><option value="">Bình thường</option><option value="empty">Chưa có mệnh đề</option><option value="filtered">Không khớp bộ lọc</option><option value="busy">Đang tải</option><option value="error">Lỗi</option><option value="read">Chỉ đọc</option><option value="locked">Kho khóa</option><option value="off">Wiki hoặc Mệnh đề tắt</option><option value="large">Nhiều dữ liệu</option><option value="chapter">Không có Timeline</option><option value="orphan">Lượt mất cảnh</option></select></label>
+</header>
+<div id="screen" data-screen>
+ <header class="window"><span class="brand">Lilikan</span><p>Mùa gió chướng</p></header>
+ <div class="layout">
+  <div class="rail" aria-label="Vị trí trong ứng dụng"><span>Thư viện</span><span>Tìm kiếm</span><span class="on">Vùng viết</span><span>Cài đặt</span></div>
+  <main class="studio"><div class="tabs bar" id="tabs" aria-label="Tab Soạn thảo"></div><div class="stage" id="stage" tabindex="-1"></div><footer id="status" class="status" role="status">Đã lưu trên máy</footer></main>
+ </div>
+</div>
+<dialog id="dialog" class="dialog-wide" aria-labelledby="dlgTitle"></dialog>
+<div class="toast bar" id="toast" role="status" hidden><span></span><button id="undo" type="button">Hoàn tác</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const escapeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalize=s=>s.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('đ','d');
+const btn=(label,action,value='',cl='')=>`<button type="button" class="${cl}" data-action="${action}" data-value="${escapeText(value)}">${escapeText(label)}</button>`;
+const people=['Độc giả','Dũng','Hạnh','Ông Sáu','Bà Tư'];
+const longName='Nguyễn Thị Hạnh · Người giữ thư từ phía bến sông';
+const scenes=['Ch.20 · Hiên nhà','Ch.21 · Bờ kè','Ch.22 · Qua cầu'];
+const types=['Chứng kiến','Nói','Phản bác','Giả vờ','Bằng chứng','Lật vỏ'];
+const seeded=[
+ {question:'Ai làm vỡ chậu cây?',status:'Đang hoạt động',anchors:['Ch.20','Ch.22'],answers:[{name:'Dũng',final:true},{name:'Hạnh',final:false},{name:'Mèo',final:false}]},
+ {question:'Ai cất lá thư ở bờ kè?',status:'Gợi ý đóng',anchors:['Ch.20','Ch.22'],answers:[{name:'Ông Sáu',final:true},{name:'Hạnh',final:false}]},
+ {question:'Đèn bên sông báo hiệu điều gì?',status:'Đã đóng',anchors:['Ch.21','Ch.22'],answers:[{name:'Có thuyền đến',final:true}]}
+];
+const belief=[
+ [['?','Chưa rõ'],['✓','Biết đúng'],['✓','Biết đúng']],
+ [['✓','Biết đúng'],['✓','Biết đúng'],['✓','Biết đúng']],
+ [['?','Chưa rõ'],['×','Tin sai: tưởng là mèo'],['✓','Biết đúng']],
+ [['—','Không tham gia'],['?','Chưa rõ'],['✓','Biết đúng']],
+ [['—','Không tham gia'],['—','Không tham gia'],['?','Chưa rõ']]
+];
+const initial=new URLSearchParams(location.search).get('man');
+let list=structuredClone(seeded), selected=0, person=1, moment=1, enabled=1, view=['list','editor'].includes(initial)?initial:'board', filter='Tất cả', scope='Chương này', filtersOpen=false, selectedFilter='', pos=undefined, pane='history', tabMenu=false, from='list', source=null, undo=null, refs=[], drag;
+let turnData={type:'Nói',sender:'Dũng',receiver:'Hạnh',linked:'Chậu cây',answer:'Dũng',reaction:'Chưa rõ',implied:'Chưa rõ',note:'Lời giải thích ở bờ kè.'};
+const mode=()=>$('state').value;
+const read=()=>['read','locked'].includes(mode());
+const available=()=>mode()!=='off';
+const active=()=>list[selected]||list[0];
+const sceneTitle=i=>mode()==='chapter'?['Chương 20','Chương 21','Chương 22'][i]:scenes[i];
+const arrayNames=()=>mode()==='large'?[...people,longName,...Array.from({length:294},(_,i)=>'Nhân vật '+(i+7))]:people;
+const header=(crumb,title,actions='')=>`<header class="bar between"><div><p class="sub">${crumb}</p><h1>${escapeText(title)}</h1></div><div class="bar">${actions}</div></header>`;
+function tabs(){
+ $('tabs').innerHTML=`<button data-action="editor" ${view==='editor'?'aria-current="page"':''}>Chương 20 · Hiên nhà</button>`+
+ (available()?`<button data-action="list" ${view==='list'||view==='board'?'aria-current="page"':''}>Mệnh đề</button><button data-action="tab-menu" aria-expanded="${tabMenu}" aria-label="Thêm tab">＋</button>`:'')+
+ (tabMenu&&available()?btn('Mệnh đề','list'):'');
+}
+function showList(){
+ const statuses=['Tất cả','Đang hoạt động','Gợi ý đóng','Cần xem','Đã đóng','Chưa bắt đầu'];
+ const data=mode()==='empty'||mode()==='filtered'?[]:list;
+ return header('Mùa gió chướng › Truyện','Mệnh đề',btn('‹ Về vùng viết','editor')+(!read()?btn('+ Thêm mệnh đề','create','','primary'):''))+
+ `<section class="panel stack">
+ <div class="bar pills">${statuses.map(label=>`<button data-action="filter" data-value="${label}" aria-pressed="${filter===label}">${label}</button>`).join('')}</div>
+ <details class="filters" ${filtersOpen?'open':''}><summary>Bộ lọc và sắp xếp</summary><div class="bar"><label>Nhân vật <select id="personFilter"><option value="">Bất kỳ</option>${people.slice(1).map(n=>`<option ${n===selectedFilter?'selected':''}>${n}</option>`).join('')}</select></label><label>Vai trò <select id="listRole"><option>Bất kỳ</option><option>Biết đúng</option><option>Tin sai</option><option>Người nói</option></select></label><label>Khớp <select id="listMatch"><option>Bất kỳ</option><option>Tất cả</option></select></label><label>Cảnh có lượt <select id="listScene"><option>Tất cả</option>${scenes.map(n=>`<option>${n}</option>`).join('')}</select></label><label>Gắn với <select id="listLink"><option>Tất cả</option><option>Chậu cây</option><option>Lá thư</option></select></label><label>Loại <select id="listType"><option>Tất cả</option><option>Ai</option><option>Điều gì</option></select></label><label>Dấu hiệu <select id="listSignal"><option>Tất cả</option><option>Tin sai</option><option>Độc giả chưa biết đủ</option><option>Giả vờ</option><option>Nói dối</option><option>Phụ thuộc</option></select></label><label>Xếp <select id="listOrder"><option>Theo cảnh</option><option>Theo tên</option><option>Tin sai nhiều</option></select></label><label>Nhóm <select id="listGroup"><option>Không nhóm</option><option>Trạng thái</option><option>Loại</option><option>Đối tượng</option></select></label>${btn('Xóa lọc','clear-filter')}</div></details>
+ <div class="lane" id="lanes">${data.length?lanes(data):`<p>${mode()==='filtered'?'Không có mệnh đề khớp bộ lọc.':'Chưa có mệnh đề.'}</p>${mode()==='filtered'?btn('Xóa lọc','clear-filter'):''}`}</div></section>`;
+}
+function lanes(data){
+ const matching=(item,i)=> (filter==='Tất cả'||filter===item.status)&&(!selectedFilter||i===0);
+ return data.map((p,i)=>`<button type="button" data-action="open" data-value="${list.indexOf(p)}"><span>${escapeText(p.question)}</span><span class="stripe ${matching(p,i)?'':'dim'}">${p.anchors[0]} ━ ${p.status==='Đã đóng'?'■':'▸'} ${p.anchors[1]}</span><small>${escapeText(p.status)}</small></button>`).join('');
+}
+function editor(){
+ const body=`<article class="paper"><p class="sub">Chương 20</p><h1>Hiên nhà</h1><p>Tiếng chậu vỡ làm Hạnh quay lại. Dũng đứng ở bậc cửa.</p><p>Gió từ bờ kè đưa mùi đất ướt qua hiên.</p></article>`;
+ const entries=mode()==='empty'||mode()==='filtered'?[]:list.slice(0,scope==='Chương này'?2:list.length);
+ return `<div class="article">${body}${available()?`<section class="panel stack side-list"><div class="bar between"><h2>Mệnh đề</h2>${btn('Tab Mệnh đề ⇱','list')}</div><label>Phạm vi <select id="scope"><option ${scope==='Chương này'?'selected':''}>Chương này</option><option ${scope==='Cả Truyện'?'selected':''}>Cả Truyện</option></select></label>
+ ${entries.map(p=>btn(p.question,'open',list.indexOf(p))).join('')||'<p>Chương này chưa có lượt của mệnh đề nào.</p>'}
+ ${!read()?btn('+ Thêm mệnh đề','create','','primary'):''}</section>`:''}</div>`;
+}
+function matrix(){
+ const names=arrayNames();
+ return `<div class="matrix-wrap scroll" id="matrixScroll" tabindex="0" aria-label="Bảng các lượt, cuộn ngang và dọc">
+ <table class="matrix"><thead><tr><th scope="col">Người</th>${scenes.map((_,i)=>`<th scope="col" class="${i>enabled?'collapsed':''}"><button type="button" data-action="moment" data-value="${i}" aria-pressed="${i===moment}" title="${i>enabled?'Mở lượt':'Xem tại mốc'}">${i>enabled?'▸ ':''}${escapeText(sceneTitle(i))}</button></th>`).join('')}</tr></thead>
+ <tbody>${names.map((name,i)=>`<tr role="row" tabindex="${i===person?0:-1}" aria-selected="${i===person}" data-person="${i}"><th scope="row">${escapeText(name)}</th>${scenes.map((_,j)=>{
+  const [sign,label]=belief[i]?.[j]||['?','Chưa rõ'];
+  return j>enabled?'<td class="collapsed">·</td>':`<td><abbr title="${escapeText(label)}" aria-label="${escapeText(label)}">${sign}</abbr></td>`;
+ }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function history(){
+ const name=arrayNames()[person]||people[0], statuses=belief[person]||[['?','Chưa rõ'],['?','Chưa rõ'],['?','Chưa rõ']];
+ const items=statuses.slice(0,moment+1).map((pair,i)=>`<li><strong>${escapeText(sceneTitle(i))}</strong><br><span class="sub">${escapeText(pair[1])}</span></li>`).join('');
+ return `<h2>Lịch sử · ${escapeText(name)}</h2><p class="sub">Đến ${escapeText(sceneTitle(moment))}</p><ol>${items}</ol>`;
+}
+function detailPane(){
+ const defaultPanel=`<div class="history stack" id="historyDetail">${history()}</div><div class="line"></div><h3>Lượt tại ${escapeText(sceneTitle(moment))}</h3><p class="sub">${escapeText(turnData.sender)} → ${escapeText(turnData.receiver)} · ${escapeText(turnData.type)}</p><div class="bar">${!read()?btn('Sửa lượt…','edit-turn')+btn('+ Thêm lượt','add-turn'):''}${btn('Đến mốc','jump')}</div>`;
+ if(pane==='answers')return `<h2>Đáp án</h2><p class="sub">Chưa rõ luôn có sẵn.</p><div class="answer-list">${active().answers.map((a,i)=>`<div class="answer-row"><strong>${escapeText(a.name)}</strong><small>${a.final?'Cuối':'Đáp án'}</small>${read()?'':btn('Xóa…','delete',i)}</div>`).join('')||'<p>Chưa có đáp án.</p>'}</div>`;
+ if(pane==='endpoint')return `<h2>Điểm kết thúc</h2><p>${escapeText(active().status)}</p><p class="sub">Gợi ý dựa trên đáp án cuối và điều kiện đã chọn. Tác giả quyết định đóng.</p>${!read()?itemEnd():''}`;
+ return defaultPanel;
+}
+function itemEnd(){
+ return `<label>Lý do <select id="ending"><option>Sáng tỏ</option><option>Sáng tỏ một phần</option><option>Bỏ ngỏ</option><option>Hết liên quan</option></select></label>${btn(active().status==='Đã đóng'?'Mở lại':'Đóng tại mốc này','toggle-end')}`;
+}
+function board(){
+ if(mode()==='empty')return header('Mệnh đề › Truyện','Chưa có mệnh đề',btn('Danh sách','list')+(!read()?btn('+ Thêm mệnh đề','create','','primary'):''))+'<p>Thêm câu hỏi đầu tiên để theo dõi qua các lượt.</p>';
+ return header('Mệnh đề › Cả Truyện',active().question,btn('‹ Danh sách','list')+(!read()?btn('+ Thêm mệnh đề','create','','primary'):''))+
+ `<div class="board"><section class="panel stack"><div class="bar between"><div><h2>Bảng mệnh đề</h2><p class="sub">${active().status} · ${arrayNames().length} người</p></div><div class="bar">${!read()?btn('+ Ai biết điều này?','participant'):''}${enabled>0?btn('Thu từ lượt này','unexpand'):''}</div></div>
+ ${matrix()}<p class="sub">Chọn một hàng để xem lịch sử. ✓ Biết đúng · × Tin sai · ? Chưa rõ · — Không tham gia</p>
+ ${mode()==='orphan'?`<div class="note bar"><span>Cảnh gốc đã bị xóa.</span>${!read()?btn('Gắn lại cảnh…','edit-turn')+btn('Ẩn lượt','hide-turn'):''}</div>`:''}</section>
+ <aside class="panel stack side" aria-label="Chi tiết mệnh đề"><div class="bar pills">${[['history','Lịch sử'],['answers','Đáp án'],['endpoint','Điểm kết thúc']].map(([key,label])=>`<button data-action="pane" data-value="${key}" aria-pressed="${pane===key}">${label}</button>`).join('')}</div><div id="sideDetail" class="stack">${detailPane()}</div></aside></div>`;
+}
+function render(){
+ tabs();
+ const notices={busy:'Đang tải mệnh đề…',error:'Kho đang bận. Thử lại.',read:'Kho chỉ mở đọc. Bạn có thể xem các lượt và đáp án.',locked:'Kho đang bị một chương trình khác giữ.',chapter:'Timeline đang tắt. Các lượt hiện theo Chương.',large:''};
+ let banner=notices[mode()]?`<p class="note statusline bar" role="status">${notices[mode()]} ${['error','locked'].includes(mode())?btn('Thử lại','normal'):''}</p>`:'';
+ const body=['busy','error','locked'].includes(mode())?header('Mùa gió chướng','Mệnh đề',btn('Về vùng viết','editor')):view==='editor'||!available()?editor():view==='list'?showList():board();
+ $('stage').innerHTML=banner+body;
+ if($('matrixScroll')&&pos){$('matrixScroll').scrollLeft=pos.x;$('matrixScroll').scrollTop=pos.y;}
+}
+function navTo(where,trigger){
+ if(trigger)from=trigger;
+ view=where;tabMenu=false;render();$('stage').focus();
+}
+function selectPerson(i,bring){
+ person=i;pane='history';
+ const rows=[...$('stage').querySelectorAll('[data-person]')];
+ rows.forEach((r,j)=>{r.tabIndex=j===i?0:-1;r.setAttribute('aria-selected',j===i);});
+ $('sideDetail').innerHTML=detailPane();
+ $('stage').querySelectorAll('[data-action=pane]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value==='history'));
+ if(bring)rows[i]?.focus();
+}
+function showDialog(title,content,opener){
+ source=opener;
+ const d=$('dialog');d.innerHTML=`<h2 id="dlgTitle">${title}</h2>${content}`;d.showModal();
+ (d.querySelector('[autofocus]')||d.querySelector('button,input,select'))?.focus();
+}
+$('dialog').addEventListener('close',()=>{if(source?.isConnected)source.focus();else $('stage').focus();});
+function chooseBox(label,name,initial,choices,groups){
+ const list=choices??[];
+ return `<div class="picker" data-picker="${name}" data-selection="${escapeText(initial??'')}"><p><strong>${label}</strong></p><button type="button" data-action="picker" aria-expanded="false" aria-controls="picker-${name}">${escapeText(initial||'Chọn…')} ▾</button>
+ <div class="popover stack" id="picker-${name}" hidden><input type="search" placeholder="Lọc theo tên" aria-label="Lọc ${label.toLowerCase()}"><div class="scroll" role="group" aria-label="${label}">
+ ${groups?'<p class="sub" data-group>Đã chọn hoặc có mặt</p>':''}
+ ${list.map((n,i)=>`${groups&&i===2?'<p class="sub" data-group>Toàn Truyện</p>':''}${btn(n,'pick',n)}`).join('')}
+ ${groups&&mode()==='large'&&list.length>=5?Array.from({length:295},(_,i)=>btn('Hồ sơ '+(i+6)+' · Tên tiếng Việt dài','pick','Hồ sơ '+(i+6)+' · Tên tiếng Việt dài')).join(''):''}</div><p class="sub" data-none hidden>Không có hồ sơ khớp.</p></div></div>`;
+}
+function setPicker(box,value){
+ box.dataset.selection=value;box.querySelector('[data-action="picker"]').textContent=(value||'Chọn…')+' ▾';hidePicker(box,true);
+}
+function hidePicker(box,focus){
+ box.querySelector('.popover').hidden=true;
+ const trigger=box.querySelector('[data-action=picker]');trigger.setAttribute('aria-expanded','false');
+ if(focus)trigger.focus();
+}
+function makeSceneOptions(){return ['Nền',...scenes.map((_,i)=>sceneTitle(i))].map((s,i)=>`<option ${i===moment+1?'selected':''}>${escapeText(s)}</option>`).join('');}
+function create(opener){
+ refs=[];
+ showDialog('Thêm mệnh đề',`<p class="sub">Mùa gió chướng · Truyện</p><label>Câu hỏi<input id="question" autofocus required placeholder="Ví dụ: Ai làm vỡ chậu cây?"></label>
+ <div><p><strong>Đáp án</strong> <span class="sub">Chưa rõ luôn có sẵn.</span></p><div class="inline-row"><input id="newAnswer" aria-label="Đáp án mới" placeholder="Gõ đáp án">${btn('Thêm đáp án','add-answer')}</div><div id="draftAnswers" class="stack"></div></div>
+ <div class="form-row"><label>Cảnh bắt đầu <select id="startScene">${makeSceneOptions()}</select></label>${chooseBox('Người có mặt','present','Độc giả',['Độc giả',...people.slice(1)],true)}</div>
+ <details><summary>Mẫu câu hỏi, gắn hồ sơ, ghi chú</summary><div class="form-row"><label>Mẫu câu hỏi <select id="questionSample"><option>Tự viết</option><option>Ai</option><option>Điều gì</option><option>Khác</option></select></label>${chooseBox('Gắn với','attached','',['Chậu cây','Lá thư','Dũng','Hạnh'],true)}</div><label>Ghi chú<textarea rows="2"></textarea></label></details>
+ <p id="formError" class="error" role="status"></p><div class="bar align-end">${btn('Hủy','close')}${btn('Tạo mệnh đề','create-save','','primary')}</div>`,opener);
+}
+function renderDraftAnswers(){
+ $('draftAnswers').innerHTML=refs.map((a,i)=>`<div class="bar"><strong>${escapeText(a.name)}</strong><label class="check"><input type="checkbox" data-final="${i}" ${a.final?'checked':''}>Đáp án cuối</label>${btn('Bỏ','drop-draft',i)}</div>`).join('');
+}
+function addAnswer(){
+ const f=$('newAnswer'), v=f.value.trim();
+ if(!v||refs.some(a=>normalize(a.name)===normalize(v))||normalize(v)===normalize('Chưa rõ')){$('formError').textContent='Nhập đáp án khác với các đáp án đã có.';f.focus();return;}
+ refs.push({name:v,final:false});f.value='';$('formError').textContent='';renderDraftAnswers();f.focus();
+}
+function answerOptions(value){
+ return ['Chưa rõ',...active().answers.map(a=>a.name)].map(n=>`<option ${n===value?'selected':''}>${escapeText(n)}</option>`).join('');
+}
+function editTurn(opener,isNew){
+ const t=isNew?{type:'Nói',sender:'',receiver:'',linked:'',answer:'Chưa rõ',reaction:'Chưa rõ',implied:'Chưa rõ',note:''}:turnData;
+ showDialog(isNew?'Thêm lượt':'Sửa lượt',`<label>Mốc <select id="turnScene">${makeSceneOptions()}</select></label>
+ <div class="form-row"><label>Loại <select id="turnType">${types.map(x=>`<option ${x===t.type?'selected':''}>${x}</option>`).join('')}</select></label><label>Đáp án <select id="turnAnswer">${['Chưa rõ',...active().answers.map(a=>a.name)].map(n=>`<option ${n===t.answer?'selected':''}>${escapeText(n)}</option>`).join('')}</select></label></div>
+ <div class="form-row">${chooseBox('Người nói','sender',t.sender,people.slice(1),true)}${chooseBox('Người nhận','receiver',t.receiver,people.slice(1),true)}</div>
+ ${chooseBox('Gắn với','linked',t.linked,['Chậu cây','Lá thư','Hạnh','Dũng'],true)}
+ <div class="form-row"><label>Phản ứng người nghe <select id="reaction">${['Chưa rõ','Tin','Không tin'].map(n=>`<option ${n===t.reaction?'selected':''}>${n}</option>`).join('')}</select></label><label>Đáp án được ngụ ý <select id="implied">${answerOptions(t.implied)}</select></label></div>
+ <label>Ngụ ý (tùy chọn)<textarea id="turnNote" rows="2">${escapeText(t.note)}</textarea></label>
+ <p id="formError" class="error" role="status"></p><div class="bar align-end">${btn('Hủy','close')}${btn(isNew?'Thêm lượt':'Áp dụng','turn-save',isNew?'new':'edit','primary')}</div>`,opener);
+}
+function deleteAnswer(i,opener){
+ const a=active().answers[i], used=[turnData.answer,turnData.implied].includes(a.name)||a.name==='Hạnh', blocked=a.final||used;
+ showDialog('Ảnh hưởng khi xóa đáp án',`<p><strong>${escapeText(a.name)}</strong></p>
+ <div class="note"><p>${a.final?'Đáp án này đang là đáp án cuối.':used?'Có lượt đang dùng đáp án này.':'Không có lượt dùng đáp án này.'}</p><p class="sub">${blocked?'Chuyển tham chiếu trước khi xóa.':'Chỉ gỡ đáp án này khỏi danh sách.'}</p></div>
+ <div class="bar align-end">${btn(blocked?'Đóng':'Hủy','close')}${blocked?(used&&!a.final?btn('Xem lượt','see-reference'):''):btn('Gỡ đáp án','confirm-delete',i,'primary')}</div>`,opener);
+}
+function command(opener){
+ const options=[['Sửa lượt','command-edit'],['Thêm lượt','command-add'],['Xóa đáp án','command-delete']];
+ showDialog('Bảng lệnh',`<input id="commands" type="search" aria-label="Tìm lệnh" autofocus><div id="commandResults" class="stack">${options.map(([label,key])=>btn(label,key)).join('')}</div><p class="sub" id="commandEmpty" hidden>Không có lệnh phù hợp.</p>`,opener);
+}
+function toast(message,action){
+ undo=action;$('toast').firstElementChild.textContent=message;$('toast').hidden=false;
+}
+$('undo').onclick=()=>{undo?.();undo=null;$('toast').hidden=true;render();$('stage').focus();};
+$('theme').onchange=e=>document.documentElement.dataset.theme=e.target.value;
+$('state').onchange=()=>{
+ $('toast').hidden=true;
+ if(mode()==='filtered')view='list';
+ if(mode()==='off')view='editor';
+ if(view==='editor'&&['large','chapter','orphan'].includes(mode()))view='board';
+ render();
+};
+document.addEventListener('click',e=>{
+ const row=e.target.closest('[data-person]');if(row){selectPerson(Number(row.dataset.person),true);return;}
+ const b=e.target.closest('button[data-action]');
+ if(!b){if(!e.target.closest('.picker'))document.querySelectorAll('.picker').forEach(box=>hidePicker(box,false));return;}
+ const {action,value}=b.dataset;
+ if(action==='editor'||action==='list'){navTo(action);}
+ if(action==='tab-menu'){tabMenu=!tabMenu;tabs();$('tabs').lastElementChild?.focus();}
+ if(action==='open'){ selected=Number(value);pane='history';navTo('board',view);}
+ if(action==='normal'){ $('state').value='';render();$('stage').focus();}
+ if(action==='filter'){
+  filter=value;filtersOpen=!!$('stage').querySelector('.filters[open]');render();$('stage').querySelector('[aria-pressed=true]')?.focus();
+ }
+ if(action==='clear-filter'){filter='Tất cả';selectedFilter='';filtersOpen=true;if(mode()==='filtered')$('state').value='';render();$('stage').querySelector('.filters summary')?.focus();}
+ if(action==='moment'||action==='unexpand'){
+  if(action==='moment'){moment=Number(value);enabled=Math.max(enabled,moment);}else{enabled=Math.max(0,moment-1);moment=enabled;}
+  const s=$('matrixScroll');pos=s?{x:s.scrollLeft,y:s.scrollTop}:undefined;
+  pane='history';render();$('stage').querySelector(`[data-action="moment"][data-value="${moment}"]`)?.focus();
+ }
+ if(action==='pane'){pane=value;render();$('stage').querySelector(`[data-action="pane"][data-value="${pane}"]`)?.focus();}
+ if(action==='jump'){ $('status').textContent='Mở '+sceneTitle(moment);navTo('editor','board');}
+ if(action==='create')create(b);
+ if(action==='edit-turn'||action==='add-turn')editTurn(b,action==='add-turn');
+ if(action==='add-answer')addAnswer();
+ if(action==='drop-draft'){refs.splice(Number(value),1);renderDraftAnswers();$('newAnswer').focus();}
+ if(action==='close')$('dialog').close();
+ if(action==='command-edit'||action==='command-add'||action==='command-delete'){
+  const prior=source;$('dialog').close();
+  if(action==='command-delete'){
+   showDialog('Xóa đáp án',`<p>Chọn đáp án để xem tác động.</p><div class="stack">${active().answers.map((a,i)=>btn(a.name,'command-answer',i)).join('')||'<p>Chưa có đáp án.</p>'}</div>${btn('Hủy','close')}`,prior);
+  }else editTurn(prior,action==='command-add');
+ }
+ if(action==='command-answer'){const prior=source;$('dialog').close();deleteAnswer(Number(value),prior);}
+ if(action==='picker'){
+  const box=b.closest('.picker'), pop=box.querySelector('.popover'), opening=pop.hidden;
+  document.querySelectorAll('.picker').forEach(p=>hidePicker(p,false));
+  if(opening){pop.hidden=false;b.setAttribute('aria-expanded','true');pop.querySelector('input').focus();}
+ }
+ if(action==='pick')setPicker(b.closest('.picker'),value);
+ if(action==='participant'){
+  showDialog('Ai biết điều này?',`${chooseBox('Người tham gia','participant','',people.slice(1),true)}<div class="bar align-end">${btn('Hủy','close')}${btn('Xem lịch sử','participant-save','','primary')}</div>`,b);
+  $('dialog').querySelector('[data-action=picker]').click();
+ }
+ if(action==='participant-save'){
+  const n=$('dialog').querySelector('[data-picker=participant]').dataset.selection, i=arrayNames().indexOf(n);
+  $('dialog').close();if(i>=0)selectPerson(i,true);
+ }
+ if(action==='create-save'){
+  const question=$('question').value.trim(), attached=$('dialog').querySelector('[data-picker=attached]').dataset.selection, sample=$('questionSample').value;
+  if(!question||!refs.length){$('formError').textContent='Nhập câu hỏi và ít nhất một đáp án.';return;}
+  if(list.some(p=>normalize(p.question)===normalize(question))){$('formError').textContent='Đã có mệnh đề trùng câu hỏi. Mở mệnh đề đã có.';return;}
+  if(sample!=='Tự viết'&&!attached){$('formError').textContent='Chọn đối tượng cho mẫu câu hỏi.';return;}
+  const start=$('startScene').value.split(' · ')[0], previous=selected;
+  list.push({question,status:'Đang hoạt động',anchors:[start,start],answers:refs.map(a=>({...a}))});
+  selected=list.length-1;moment=Math.max(0,$('startScene').selectedIndex-1);enabled=moment;pane='history';person=0;$('dialog').close();navTo('board',view);
+  toast('Đã tạo mệnh đề',()=>{list.pop();selected=previous;view='list';});
+ }
+ if(action==='turn-save'){
+  if(mode()==='error'||read()){$('formError').textContent='Kho đang bận. Giữ nguyên lượt trước.';return;}
+  const selection=name=>$('dialog').querySelector(`[data-picker="${name}"]`).dataset.selection;
+  const t={type:$('turnType').value,sender:selection('sender'),receiver:selection('receiver'),linked:selection('linked'),answer:$('turnAnswer').value,reaction:$('reaction').value,implied:$('implied').value,note:$('turnNote').value};
+  if(t.type==='Nói'&&(!t.sender||!t.receiver)){$('formError').textContent='Chọn người nói và người nhận.';return;}
+  const prev=turnData, oldMoment=moment;
+  moment=Math.max(0,$('turnScene').selectedIndex-1);enabled=Math.max(enabled,moment);turnData=t;$('dialog').close();render();$('stage').focus();
+  toast(value==='edit'?'Đã sửa lượt':'Đã thêm lượt',()=>{turnData=prev;moment=oldMoment;});
+ }
+ if(action==='delete')deleteAnswer(Number(value),b);
+ if(action==='see-reference'){ $('dialog').close();pane='history';moment=1;render();$('stage').querySelector('[data-action=edit-turn]')?.focus();}
+ if(action==='confirm-delete'){
+  const prop=active(), idx=Number(value), [answer]=prop.answers.splice(idx,1);
+  $('dialog').close();render();$('stage').querySelector('[data-action=pane][data-value=answers]')?.focus();
+  toast('Đã gỡ đáp án',()=>prop.answers.splice(idx,0,answer));
+ }
+ if(action==='toggle-end'){
+  const prop=active(), old=prop.status;prop.status=old==='Đã đóng'?'Đang hoạt động':'Đã đóng';render();$('stage').querySelector('[data-action=toggle-end]')?.focus();
+  toast(prop.status==='Đã đóng'?'Đã đóng mệnh đề':'Đã mở lại mệnh đề',()=>prop.status=old);
+ }
+ if(action==='hide-turn'){
+  $('state').value='';render();toast('Đã ẩn lượt mất cảnh',()=>$('state').value='orphan');
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='commands'){
+  const options=[...$('commandResults').querySelectorAll('button')];
+  options.forEach(b=>b.hidden=!normalize(b.textContent).includes(normalize(e.target.value).trim()));
+  $('commandEmpty').hidden=options.some(b=>!b.hidden);return;
+ }
+ const box=e.target.closest('.picker');if(!box||e.target.type!=='search')return;
+ const q=normalize(e.target.value).trim(), choices=[...box.querySelectorAll('[data-action=pick]')];
+ choices.forEach(b=>b.hidden=!normalize(b.textContent).includes(q));
+ box.querySelector('[data-none]').hidden=choices.some(b=>!b.hidden);
+ box.querySelectorAll('[data-group]').forEach(l=>l.hidden=!!q);
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='scope'){scope=e.target.value;render();$('scope')?.focus();}
+ if(e.target.dataset.final!==undefined)refs[Number(e.target.dataset.final)].final=e.target.checked;
+ if(e.target.closest('.filters')&&e.target.tagName==='SELECT'){
+  selectedFilter=$('personFilter').value;
+  const data=$('listOrder').value==='Theo tên'?[...list].sort((a,b)=>a.question.localeCompare(b.question,'vi')):list;
+  const route=$('listLink').value, hint=$('listSignal').value, kind=$('listType').value, scene=$('listScene').value, role=$('listRole').value;
+  const candidates=data.filter(p=>(route==='Tất cả'||(route==='Chậu cây'&&p===list[0])||(route==='Lá thư'&&p===list[1]))&&(hint==='Tất cả'||p===list[0])&&(kind==='Tất cả'||p.question.startsWith(kind))&&(scene==='Tất cả'||p.anchors.includes(scene.split(' · ')[0]))&&(role==='Bất kỳ'||p!==list[2]));
+  $('lanes').innerHTML=candidates.length?lanes(candidates):'<p>Không có mệnh đề khớp bộ lọc.</p>'+btn('Xóa lọc','clear-filter');
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.isComposing||e.keyCode===229)return;
+ if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='p'&&!$('dialog').open&&view==='board'&&available()&&!read()&&!['busy','error','empty'].includes(mode())){e.preventDefault();command(document.activeElement);return;}
+ if(e.target.id==='commands'&&e.key==='Enter'){e.preventDefault();$('commandResults').querySelector('button:not([hidden])')?.click();return;}
+ const row=e.target.closest('[data-person]');
+ if(row&&['ArrowUp','ArrowDown','Enter'].includes(e.key)){
+  e.preventDefault();const i=Number(row.dataset.person), next=e.key==='Enter'?i:Math.max(0,Math.min(arrayNames().length-1,i+(e.key==='ArrowDown'?1:-1)));
+  selectPerson(next,true);return;
+ }
+ const box=e.target.closest('.picker');
+ if(box&&!box.querySelector('.popover').hidden&&['Escape','ArrowDown','ArrowUp'].includes(e.key)){
+  e.preventDefault();
+  if(e.key==='Escape'){e.stopPropagation();hidePicker(box,true);return;}
+  const opts=[...box.querySelectorAll('[data-action=pick]')].filter(b=>!b.hidden);
+  const i=opts.indexOf(e.target);
+  if(opts.length)opts[Math.max(0,Math.min(opts.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus();
+  return;
+ }
+ if(e.target.id==='newAnswer'&&e.key==='Enter'){e.preventDefault();addAnswer();return;}
+ if(e.target.id==='question'&&e.key==='Enter'){e.preventDefault();$('dialog').querySelector('[data-action=create-save]').click();return;}
+ if(e.key==='Escape'&&!$('dialog').open){
+  e.preventDefault();
+  if(tabMenu){tabMenu=false;tabs();}
+  else if(view==='board'){navTo(from==='editor'?'editor':'list');}
+  else if(view==='list'){navTo('editor');}
+ }
+});
+$('stage').addEventListener('pointerdown',e=>{
+ const s=$('matrixScroll');if(e.button===0&&s&&e.target===s){drag={x:e.clientX,y:e.clientY,sx:s.scrollLeft,sy:s.scrollTop};s.setPointerCapture(e.pointerId);}
+});
+$('stage').addEventListener('pointermove',e=>{const s=$('matrixScroll');if(s&&drag){s.scrollLeft=drag.sx-e.clientX+drag.x;s.scrollTop=drag.sy-e.clientY+drag.y;}});
+$('stage').addEventListener('pointerup',()=>drag=null);
+$('stage').addEventListener('pointercancel',()=>drag=null);
+render();
+</script>
+</html>
