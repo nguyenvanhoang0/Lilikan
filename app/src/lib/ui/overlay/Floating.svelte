@@ -18,6 +18,8 @@
     returnFocus: HTMLElement | undefined;
     // Rộng ít nhất bằng phần tử neo (dropdown).
     matchAnchorWidth?: boolean;
+    // Bộ chọn thay đổi chiều cao khi lọc, cần đặt lại vị trí cạnh neo.
+    trackSize?: boolean;
     children: Snippet;
   }
 
@@ -27,6 +29,7 @@
     onDismiss,
     returnFocus,
     matchAnchorWidth = false,
+    trackSize = false,
     children,
     ...rest
   }: Props = $props();
@@ -79,13 +82,21 @@
       height:
         element.scrollHeight + element.offsetHeight - element.clientHeight,
     };
-    const placement = placeFloating(box, size, viewport, {
-      gap: spacing(view, "--space-1"),
-      margin,
-    });
+    const options = { gap: spacing(view, "--space-1"), margin };
+    const natural = placeFloating(box, size, viewport, options);
+    const availableHeight = `${natural.maxHeight}px`;
+    style.maxHeight = `min(${availableHeight}, var(--floating-height-limit, ${availableHeight}))`;
+    // Khi có trần riêng, dùng chiều cao đã kẹp để menu mở lên vẫn nằm sát neo.
+    const placement = trackSize
+      ? placeFloating(
+          box,
+          { ...size, height: element.offsetHeight },
+          viewport,
+          options,
+        )
+      : natural;
     style.top = `${placement.top}px`;
     style.left = `${placement.left}px`;
-    style.maxHeight = `${placement.maxHeight}px`;
     side = placement.side;
     element
       .querySelector<HTMLElement>("[data-overlay-active]")
@@ -133,7 +144,18 @@
     view.addEventListener("scroll", onScroll, true);
     view.addEventListener("pointerdown", onPointerDown, true);
     node.addEventListener("mousedown", keepFocus);
+    let frame = 0;
+    const observer = trackSize
+      ? new ResizeObserver(() => {
+          // Đổi vị trí và cỡ ở khung kế tiếp để không ghi khi trình duyệt đang giao thông báo đổi cỡ.
+          view.cancelAnimationFrame(frame);
+          frame = view.requestAnimationFrame(update);
+        })
+      : undefined;
+    observer?.observe(node);
     return () => {
+      observer?.disconnect();
+      view.cancelAnimationFrame(frame);
       node.removeEventListener("mousedown", keepFocus);
       view.removeEventListener("resize", update);
       view.removeEventListener("scroll", onScroll, true);

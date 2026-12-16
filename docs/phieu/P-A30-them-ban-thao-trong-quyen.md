@@ -1,7 +1,7 @@
 # P-A30 · Thêm Bản thảo trong Quyển: chỗ chứa, vị trí và mở lại
 
 - **Tạo lúc** 2026-12-15 16:50 (UTC+07:00)
-- **Ảnh hưởng đến** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (tách từ quyết định TL 15/12: Bản thảo trong Quyển làm ở phiếu riêng), [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Trống» của Quyển thiếu vế Bản thảo), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `ed_doc_create`), `docs/phieu/README.md`
+- **Ảnh hưởng đến** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (tách từ quyết định TL 15/12: Bản thảo trong Quyển làm ở phiếu riêng), [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Trống» của Quyển thiếu vế Bản thảo; dòng «Gửi lại cùng `op_id`» ghi lần gửi lại Bản thảo chỉ so loại và ngữ cảnh, còn phiếu này so thêm `volume_id`), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `ed_doc_create`), `docs/phieu/README.md`
 - **Bản sửa của** Không có; bổ sung cho [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md), Bất biến 5: «Bản thảo trong Quyển chưa có lệnh Thêm nên ngoài phiếu này».
 
 - **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** san_sang · **Nhận** —
@@ -62,7 +62,7 @@ Ngoài bảng: Bàn giao của P-A29 sau khi gộp (tên hàm, chữ ký, chỗ 
 
 ## Hợp đồng
 
-Đổi: `EdDocCreateReq` thêm `volume_id` tùy chọn (không có thì như cũ, tương thích). Tên lệnh, mã lỗi, `EdDocCreateRes` không đổi (`reused` do P-A29 thêm). TL sửa mô tả lệnh `ed_doc_create` ở `lenh_nen_v0.toml` khi duyệt kế hoạch; người làm không tự thêm mã hay lệnh.
+Đổi: `EdDocCreateReq` thêm `volume_id` tùy chọn (không có thì như cũ, tương thích). Tên lệnh, mã lỗi, `EdDocCreateRes` không đổi (`reused` do P-A29 thêm). TL sửa mô tả lệnh `ed_doc_create` ở `lenh_nen_v0.toml` và hai dòng «Trống» (Quyển), «Gửi lại cùng `op_id`» ở 17 §6.10 khi duyệt kế hoạch; người làm không tự thêm mã hay lệnh.
 
 ## Điểm nối
 
@@ -78,7 +78,7 @@ Không migration. Ghi `doc_placements` (chủ N2) trong cùng giao dịch với 
 ## Miền hỗ trợ
 
 - Trong miền: Quyển của một Truyện, 0 đến nhiều Bản thảo; tiêu đề `''`; gửi lại cùng `op_id` (MHT-06); nhiều cửa sổ cùng Thêm (MHT-05); Unicode hợp lệ.
-- **Ngoài miền:** dời Bản thảo giữa Truyện, Quyển hoặc ra Thư viện (chưa có lệnh); sắp xếp tay Bản thảo; tạo Bản thảo trong Quyển ở Thư viện; gửi lại mã mở lại sau mutation khác hoặc sau khi mở lại kho (theo P-A29).
+- **Ngoài miền:** dời Bản thảo giữa Truyện, Quyển hoặc ra Thư viện (chưa có lệnh); sắp xếp tay Bản thảo; gửi lại mã mở lại sau mutation khác hoặc sau khi mở lại kho (theo P-A29).
 
 ## Tiến độ
 

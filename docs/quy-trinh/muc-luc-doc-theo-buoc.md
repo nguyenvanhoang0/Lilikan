@@ -28,9 +28,9 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | `bat-dau` | Phiếu `san_sang`; mọi phiếu cần có trước `xong`; không còn dòng **Cần chốt trước `san_sang`**; có Mục lục đọc | Phiếu UI/UX: khung tạm (tài khoản nào cũng nhận) hoặc bạn là tài khoản Claude mở được canvas gốc |
 | `tiep-tuc` | Phiếu `dang_lam` hoặc `cho_duyet` | Có nhánh hoặc PR nháp của phiên trước |
 | `duyet-ke-hoach` | Phiếu `dang_lam` | PR nháp có bình luận kế hoạch chưa được xác nhận |
-| `duyet-1` | Phiếu `cho_duyet` | PR không nháp; CI đã chạy xong; chưa có báo cáo vòng 1 của bạn |
-| `duyet-2` | Phiếu `cho_duyet` | Có bản sửa sau commit đã duyệt (diff không rỗng); không có Dừng vá đang chờ |
-| `sua-gop-y` | Phiếu `cho_duyet` | Có báo cáo Cần sửa mới hơn commit sửa cuối; không có Dừng vá chưa chọn hướng |
+| `duyet-1` | Phiếu `cho_duyet`, hoặc `xong` trên nhánh `lam/<mã>-sua-…` (phien-code.md §7) | PR không nháp; CI đã chạy xong; chưa có báo cáo vòng 1 của bạn |
+| `duyet-2` | Phiếu `cho_duyet`, hoặc `xong` trên nhánh `lam/<mã>-sua-…` (phien-code.md §7) | Có bản sửa sau commit đã duyệt (diff không rỗng); không có Dừng vá đang chờ |
+| `sua-gop-y` | Phiếu `cho_duyet`, hoặc `xong` trên nhánh `lam/<mã>-sua-…` (phien-code.md §7) | Có báo cáo Cần sửa mới hơn commit sửa cuối; không có Dừng vá chưa chọn hướng |
 | `sua-loi` | Phiếu `xong` | Lỗi tái hiện được |
 | `dong-phieu` | Phiếu `cho_duyet` trên `main` | PR đã gộp |
 
@@ -142,7 +142,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 ## sua-loi · Sửa lỗi phát sinh sau khi gộp
 
-**7 mục · khoảng 1.800 chữ.**
+**7 mục · khoảng 1.900 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 | 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 48–66 | 546 |
 | 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 67–92 | 296 |
 | 6 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 102–117 | 299 |
-| 7 | `docs/quy-trinh/phien-code.md` | 7. Sửa lỗi sau khi gộp | 118–125 | 202 |
+| 7 | `docs/quy-trinh/phien-code.md` | 7. Sửa lỗi sau khi gộp | 118–125 | 238 |
 
 ## ghi-tra-loi · Ghi câu trả lời của chủ dự án vào tài liệu
 

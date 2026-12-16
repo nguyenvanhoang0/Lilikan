@@ -1,4 +1,4 @@
-// Quy tắc chọn mẫu cho nhóm chọn một (phiếu P-B07).
+// Quy tắc chọn mẫu cho Dropdown (P-B07) và Picker (P-B39).
 // Hai ngưỡng dưới đây là quy tắc thiết kế đã chốt, không phải tham số chỉnh được:
 // A12 §4 "Hơn 3 lựa chọn" (quy tắc 01/12) và A11 §3 "Trên 7 lựa chọn có ô lọc ở đầu menu".
 
@@ -11,6 +11,17 @@ export interface ChoiceOption {
   readonly description?: string;
 }
 
+export interface PickerOption extends ChoiceOption {
+  // Số ở đầu dùng để xếp thứ tự; hậu tố là chữ đã định dạng, ví dụ "12 lượt".
+  readonly count?: string;
+  readonly swatch?: `--color-${string}`;
+}
+
+export interface PickerGroup {
+  readonly title: string;
+  readonly options: readonly PickerOption[];
+}
+
 // Từ 4 lựa chọn trở lên dùng dropdown; 2–3 lựa chọn mới dùng nút đoạn, nút icon hoặc thẻ.
 export const DROPDOWN_MIN_OPTIONS = 4;
 
@@ -20,4 +31,14 @@ export const FILTER_MIN_OPTIONS = 8;
 // Số lựa chọn đổi theo dữ liệu thì tự đổi kiểu (A12 §4): nơi dùng gọi hàm này thay vì tự so số.
 export function usesDropdown(optionCount: number): boolean {
   return optionCount >= DROPDOWN_MIN_OPTIONS;
+}
+
+export function usesPicker({
+  multiple,
+  grouped,
+}: {
+  multiple: boolean;
+  grouped: boolean;
+}): boolean {
+  return multiple || grouped;
 }
