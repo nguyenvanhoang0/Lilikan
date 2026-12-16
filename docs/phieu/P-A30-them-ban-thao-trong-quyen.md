@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (tách từ quyết định TL 15/12: Bản thảo trong Quyển làm ở phiếu riêng), [17 §6.10](../hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md) (dòng «Trống» của Quyển thiếu vế Bản thảo; dòng «Gửi lại cùng `op_id`» ghi lần gửi lại Bản thảo chỉ so loại và ngữ cảnh, còn phiếu này so thêm `volume_id`), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `ed_doc_create`), `docs/phieu/README.md`
 - **Bản sửa của** Không có; bổ sung cho [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md), Bất biến 5: «Bản thảo trong Quyển chưa có lệnh Thêm nên ngoài phiếu này».
 
-- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 2 (dọn nền) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) (phải gộp: phiếu này dùng phép kiểm «trống» và tham số `volume` của `empty_draft`); **Mở khóa** phiếu giao diện nút Thêm Bản thảo ở trang Quyển (chưa viết)
 
 > 09 N2 ghi Bản thảo có thể «đặt trực tiếp» ở Truyện hoặc Quyển, và DDL đã có `doc_placements.volume_id`, nhưng `ed_doc_create` chỉ nhận `context_id` và không ghi dòng vị trí nào. Phiếu này cho lệnh nhận `volume_id` tùy chọn, ghi vị trí qua N2 và áp quy tắc mở lại ở đúng chỗ chứa. Không đổi DDL.
