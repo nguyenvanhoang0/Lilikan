@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/overlay/` (thành phần mới cạnh `Dropdown`, quy tắc chọn mẫu ở `choice.ts`), `app/src/lib/ui/catalog/`, `app/tests/`, [P-B07](P-B07-lop-phu-va-bo-chon.md) (nguồn của `Dropdown`).
 - **Bản sửa của** Mở rộng [P-B07](P-B07-lop-phu-va-bo-chon.md): `Dropdown` hiện chỉ chọn một, danh sách phẳng, ô lọc từ 8 lựa chọn. Canvas 15/12 (N12) đổi các nhóm chọn có «+ thêm» ở A8 và ô Chủ thể ở A0 sang dropdown có ô lọc luôn hiện, nhóm và chọn nhiều.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — (P-B07 đã gộp); **Mở khóa** phiếu màn Mệnh đề (A8), Soạn Wiki (A15), Wiki × Timeline (A0) khi viết
 
 ## Mục lục đọc
@@ -83,7 +83,7 @@ Gắn vào màn (A8 Gắn với, Người nói, Người nhận; A0 Wiki × Time
 - Phiên bản canvas đã dựng theo: A8 N12, bản sao `1797323672-45cb`.
 - Đã xong: `Picker` có bốn ví dụ catalog, đóng khi tiêu điểm rời nút và menu, giữ lựa chọn. Nút khai báo `aria-haspopup="dialog"` khớp menu. `usesPicker` nhận tổng số mục, chọn Picker cho danh sách có nhóm và cho chọn nhiều không nhóm từ 9 mục. [Bảng khối và ảnh](https://github.com/nguyenvanhoang0/Lilikan/pull/268#issuecomment-7738543009).
 - Kiểm: Ca ARIA và ranh giới 8/9 mục đỏ trên mã cũ, xanh trên bản sửa. Đã đo hàng ≥ 36 px và tương phản chữ phụ ≥ 4,5:1 ở Theo hệ thống, Giấy ấm, Ngà, Đồng cỏ và Tối. Playwright đạt 246 ca trong lượt toàn bộ. Ca giữ ID đoạn đạt khi chạy lại. Rust fmt/clippy/test, SQLite, hợp đồng, `tools/check_*.py` và pnpm check/lint/format đạt.
-- Còn mở: Đối chiếu catalog trên Windows/WebView2 ở nợ hình #268.
+- Đã gộp: PR #268 (`10dbc47`) và PR tiếp nối #274 (`d2a808c`), Hà Đạt vòng 1 trên `f8a0399`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49698097560). Còn mở: đối chiếu catalog trên Windows/WebView2 ở nợ hình #268; câu hỏi số đếm không bắt đầu bằng số nguyên chờ chủ dự án.
 - Tiêu hao: 3 phiên. Phiên này thiếu số đo % hạn mức 5 giờ và đỉnh ngữ cảnh.
 
 ### Chỗ lệch bản sao
