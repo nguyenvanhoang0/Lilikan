@@ -232,3 +232,15 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
 | (chưa có) | | | | | |
+
+<details>
+<summary>P-T20 · Phiên bản và nhánh</summary>
+
+| Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
+|---|---|---|---|---|---|
+| Bản đồ phiên bản gọn | P-T20 | đang vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html` · §1 | Cột Phiên bản, chọn mốc để so sánh | Tái dùng A13; gộp mốc, giữ mốc ghim và menu theo hàng. |
+| Bộ duyệt chỗ khác nhau | P-T20 | đang vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html` · §1 | So sánh phiên bản; tham khảo cho đối chiếu bản dịch | Điều hướng theo chỗ khác, giữ hai bản chỉ đọc. |
+| Sơ đồ nhánh hai chiều | P-T20 | đang vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html` · §3 | Nhánh Truyện, Truyện có lựa chọn | Tái dùng A13; chấm có đích bấm đủ rộng, có đường bàn phím và danh sách. |
+| Xem trước đổi bản chính | P-T20 | đang vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html` · §4 | Menu phiên bản, dòng Chương | Biến thể A11; đối chiếu đích mở, điểm Viết tiếp và bản ghim. |
+
+</details>
