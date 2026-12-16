@@ -133,7 +133,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 
 ## D. Thành phần mới đang vẽ hoặc vừa chốt (báo trước khi vẽ)
 
-Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Trùng tên hay cùng việc với hàng có sẵn thì dùng lại, không vẽ bản thứ hai.
+Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Được vẽ nhiều mẫu cho cùng một thứ: thêm hàng «mẫu 2», «mẫu 3» và ghi điểm khác; lượt chỉnh hợp chọn bản chuẩn. Trạng thái: đang vẽ → đã vẽ → đã chốt hoặc tham khảo. Cột «Bảng canvas · mục» ghi cả đường dẫn HTML tĩnh hoặc tài liệu đặc tả nếu thiết kế ở dạng đó.
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
