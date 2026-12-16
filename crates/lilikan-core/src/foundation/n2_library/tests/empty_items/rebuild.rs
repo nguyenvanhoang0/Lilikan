@@ -38,10 +38,10 @@ impl RestoreRegistry for TestPublication {
     }
 }
 
-// Nghiệm thu P-A29: ca 19 dựng lại qua P-A17, sau đó Thêm nhận đúng Quyển từ bộ tệp.
-#[test]
-fn reuses_empty_volume_in_a_workspace_restored_from_files() {
-    let test = TestVault::new();
+pub(super) fn restore_from_files<T>(
+    test: &TestVault,
+    prepare: impl FnOnce(&Vault) -> T,
+) -> (Vault, T) {
     let original = test.1.join("original-files");
     fs::create_dir(&original).unwrap();
     let (source, opened) = vault_open(VaultOpenReq {
@@ -50,8 +50,7 @@ fn reuses_empty_volume_in_a_workspace_restored_from_files() {
         vault_folder: Some(original.to_str().unwrap().to_owned()),
     })
     .unwrap();
-    let story_id = story(&source);
-    let expected = volume(&source, story_id);
+    let fixture = prepare(&source);
     let library_id: Uuid = source
         .read(DbFile::Workspace, |db| {
             Ok(db.query_row(
@@ -96,7 +95,17 @@ fn reuses_empty_volume_in_a_workspace_restored_from_files() {
         &TestPublication(restored_path.clone()),
     )
     .unwrap();
-    let restored = Vault::open(restored_path).unwrap();
+    (Vault::open(restored_path).unwrap(), fixture)
+}
+
+// Nghiệm thu P-A29: ca 19 dựng lại qua P-A17, sau đó Thêm nhận đúng Quyển từ bộ tệp.
+#[test]
+fn reuses_empty_volume_in_a_workspace_restored_from_files() {
+    let test = TestVault::new();
+    let (restored, (story_id, expected)) = restore_from_files(&test, |source| {
+        let story_id = story(source);
+        (story_id, volume(source, story_id))
+    });
     let before = volume_state(&restored, story_id, expected);
     assert_eq!(before.0, 1);
     let result = lib_volume_create(&restored, volume_req(story_id), 30).unwrap();

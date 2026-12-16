@@ -24,6 +24,7 @@ use crate::{
 
 mod chapters;
 mod rebuild;
+mod volume_drafts;
 mod volumes;
 
 fn story(vault: &Vault) -> StoryId {
@@ -248,6 +249,7 @@ fn keeps_empty_story_volume_and_draft_across_reopen() {
         .ed_doc_create(EdDocCreateReq {
             op_id: OpId::new(),
             context_id,
+            volume_id: None,
             title: String::new(),
             doc_kind: DocKind::Prose,
             language_tag: "vi".to_owned(),

@@ -112,6 +112,7 @@ impl Workspace {
             .ed_doc_create(EdDocCreateReq {
                 op_id: OpId::new(),
                 context_id: self.context,
+                volume_id: None,
                 title: title.into(),
                 doc_kind: DocKind::Prose,
                 language_tag: "vi".into(),

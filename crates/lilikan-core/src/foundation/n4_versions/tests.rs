@@ -47,6 +47,7 @@ pub(super) fn doc(editor: &Editor, context_id: ContextId) -> DocTarget {
         .ed_doc_create(EdDocCreateReq {
             op_id: OpId::new(),
             context_id,
+            volume_id: None,
             title: "Bản thảo".to_owned(),
             doc_kind: DocKind::Prose,
             language_tag: "vi".to_owned(),
