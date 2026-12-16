@@ -76,6 +76,7 @@ fn story_creation_and_editor_save_advance_the_mark() {
         .ed_doc_create(EdDocCreateReq {
             op_id: OpId::new(),
             context_id,
+            volume_id: None,
             title: "Doc".into(),
             doc_kind: DocKind::Prose,
             language_tag: "vi".into(),

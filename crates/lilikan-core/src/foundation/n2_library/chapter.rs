@@ -192,6 +192,7 @@ fn create_new_chapter(
             // N2 và N3 đều dùng mã lượt làm ID đối tượng. Sổ đối tượng dùng chung.
             op_id: OpId::new(),
             context_id,
+            volume_id: None,
             title: String::new(),
             doc_kind: DocKind::Prose,
             language_tag,

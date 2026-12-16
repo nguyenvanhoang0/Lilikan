@@ -71,6 +71,7 @@ fn create_request(context_id: ContextId, op_id: OpId) -> EdDocCreateReq {
     EdDocCreateReq {
         op_id,
         context_id,
+        volume_id: None,
         title: "Bản văn".to_owned(),
         doc_kind: DocKind::Prose,
         language_tag: "vi".to_owned(),

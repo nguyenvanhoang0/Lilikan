@@ -7,7 +7,7 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ContextId, DocId},
+        id::{ContextId, DocId, VolumeId},
     },
     contracts::doc_references::has_module_reference,
     foundation::{
@@ -38,6 +38,7 @@ pub(super) fn empty_draft(
     conn: &Connection,
     context: ContextId,
     kind: DocKind,
+    volume: Option<VolumeId>,
 ) -> Result<Option<DocId>, AppError> {
     let mut candidates = conn.prepare(
         "SELECT doc_id, created_utc_ms FROM docs
@@ -54,7 +55,7 @@ pub(super) fn empty_draft(
             break;
         }
         if has_doc_head(conn, context, doc)?
-            && let Some(key) = draft_sort_key(conn, context, doc)?
+            && let Some(key) = draft_sort_key(conn, context, doc, volume)?
             && newest.as_ref().is_none_or(|(_, best, _)| key > *best)
             && is_empty_doc(conn, doc)?
         {

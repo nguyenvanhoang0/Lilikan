@@ -57,6 +57,7 @@ pub(super) fn empty_volume(
         "SELECT v.volume_id FROM volumes v
          WHERE v.story_id = ?1 AND v.title = '' AND v.cover_asset_id IS NULL AND v.detached = 0
            AND NOT EXISTS (SELECT 1 FROM chapter_placements p WHERE p.volume_id = v.volume_id)
+           AND NOT EXISTS (SELECT 1 FROM doc_placements p WHERE p.volume_id = v.volume_id)
          ORDER BY v.created_utc_ms DESC, v.sort_key DESC, v.volume_id DESC",
     )?;
     let rows = candidates.query_map([story.to_bytes()], |row| {
@@ -122,33 +123,4 @@ pub(super) fn empty_last_chapter(
         return Ok(None);
     }
     Ok(None)
-}
-
-/// Đọc khóa thứ tự nếu Doc là Bản thảo đặt trực tiếp ở Thư viện hoặc Truyện.
-/// Doc cũ chưa có dòng vị trí được xem là đặt trực tiếp ở ngữ cảnh của nó.
-pub(in crate::foundation) fn draft_sort_key(
-    conn: &Connection,
-    context: ContextId,
-    doc: DocId,
-) -> Result<Option<String>, AppError> {
-    let context = context.to_bytes();
-    let doc = doc.to_bytes();
-    let id = params![context, doc];
-    if conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM chapter_docs WHERE context_id = ?1 AND doc_id = ?2)",
-        id,
-        |row| row.get::<_, bool>(0),
-    )? {
-        return Ok(None);
-    }
-    let placement = conn
-        .query_row(
-            "SELECT volume_id IS NOT NULL, sort_key FROM doc_placements
-             WHERE context_id = ?1 AND doc_id = ?2",
-            id,
-            |row| Ok((row.get::<_, bool>(0)?, row.get::<_, String>(1)?)),
-        )
-        .optional()?;
-    let (in_volume, key) = placement.unwrap_or_default();
-    Ok((!in_volume).then_some(key))
 }

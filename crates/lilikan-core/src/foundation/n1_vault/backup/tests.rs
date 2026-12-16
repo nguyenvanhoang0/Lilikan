@@ -357,6 +357,7 @@ fn independent_doc(vault: &Vault) -> (Editor, DocTarget) {
         .ed_doc_create(EdDocCreateReq {
             op_id: OpId::new(),
             context_id,
+            volume_id: None,
             title: "Bản thảo".into(),
             doc_kind: DocKind::Prose,
             language_tag: "vi".into(),

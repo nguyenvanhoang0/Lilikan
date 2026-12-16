@@ -2,9 +2,11 @@
 import type { ContextId } from "./ContextId";
 import type { DocKind } from "./DocKind";
 import type { OpId } from "./OpId";
+import type { VolumeId } from "./VolumeId";
 
 /**
  * Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
+ * Có `volume_id` thì đặt Bản thảo trực tiếp trong Quyển.
  * Nơi gọi chọn thẻ ngôn ngữ BCP 47 trong `language_tag`.
  */
-export type EdDocCreateReq = { op_id: OpId, context_id: ContextId, title: string, doc_kind: DocKind, language_tag: string, };
+export type EdDocCreateReq = { op_id: OpId, context_id: ContextId, volume_id?: VolumeId, title: string, doc_kind: DocKind, language_tag: string, };

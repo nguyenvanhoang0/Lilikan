@@ -28,11 +28,12 @@ use super::{
         object_registry::create_object,
         storage::{DbFile, Vault},
     },
+    n2_library::{draft_volume, place_draft_in_volume, require_draft_volume},
     n4_versions::{self, ContentBlob},
 };
 use crate::common::{
     UtcMs,
-    error::AppError,
+    error::{AppError, FieldError},
     id::{ContextId, DocId, LibraryId, OpId, StoryId, VolumeId},
 };
 
@@ -94,12 +95,15 @@ impl SaveKind {
 }
 
 /// Yêu cầu tạo Doc trắng trong một ngữ cảnh, giữ nguyên `op_id` khi gửi lại.
+/// Có `volume_id` thì đặt Bản thảo trực tiếp trong Quyển.
 /// Nơi gọi chọn thẻ ngôn ngữ BCP 47 trong `language_tag`.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EdDocCreateReq {
     pub op_id: OpId,
     pub context_id: ContextId,
+    #[ts(optional)]
+    pub volume_id: Option<VolumeId>,
     pub title: String,
     pub doc_kind: DocKind,
     pub language_tag: String,
@@ -189,27 +193,11 @@ impl Editor {
     }
 
     /// Mở lại Bản thảo còn trống hoặc tạo Doc cùng bản trắng v1 trong một giao dịch.
-    /// Trả `notfound.*` nếu ngữ cảnh không dùng được, hoặc `conflict.state` nếu dùng lại mã thao tác cho yêu cầu khác.
+    /// Lỗi `notfound.*` báo ngữ cảnh hoặc Quyển không dùng được, `input.invalid` báo sai chỗ chứa.
+    /// Gửi lại mã thao tác cho yêu cầu khác trả `conflict.state`.
     pub fn ed_doc_create(&self, req: EdDocCreateReq) -> Result<EdDocCreateRes, AppError> {
         self.vault.write(DbFile::Workspace, |tx| {
-            let doc_id = DocId(req.op_id.0);
-            let scope_id = read_context_scope(tx, req.context_id)?;
-            if creation_recorded(tx, &req, doc_id)? {
-                return Ok(EdDocCreateRes {
-                    doc_id,
-                    reused: false,
-                });
-            }
-            if req.title.is_empty()
-                && req.doc_kind != DocKind::Body
-                && let Some(doc_id) = empty_drafts::empty_draft(tx, req.context_id, req.doc_kind)?
-            {
-                return Ok(EdDocCreateRes {
-                    doc_id,
-                    reused: true,
-                });
-            }
-            create_new_doc(tx, req, scope_id, doc_id)
+            create_doc_in_transaction(tx, req, true)
         })
     }
 
@@ -494,16 +482,56 @@ pub(super) fn record_content_write(
 /// Lỗi `notfound.*` báo ngữ cảnh không dùng được, `conflict.state` báo dùng lại mã thao tác sai đích.
 /// Bên gọi quyết định commit hay rollback cả Doc và thay đổi đi cùng.
 pub fn create_doc(tx: &Transaction<'_>, req: EdDocCreateReq) -> Result<EdDocCreateRes, AppError> {
+    create_doc_in_transaction(tx, req, false)
+}
+
+fn create_doc_in_transaction(
+    tx: &Transaction<'_>,
+    req: EdDocCreateReq,
+    reopen_empty_draft: bool,
+) -> Result<EdDocCreateRes, AppError> {
     // Dùng ID thao tác làm ID Doc để nhận ra lần gửi lại ngay cả khi đã mở lại kho.
     let doc_id = DocId(req.op_id.0);
     let scope_id = read_context_scope(tx, req.context_id)?;
+    // Nhận lại kết quả đã ghi trước khi kiểm đích của một lượt tạo mới.
     if creation_recorded(tx, &req, doc_id)? {
         return Ok(EdDocCreateRes {
             doc_id,
             reused: false,
         });
     }
-    create_new_doc(tx, req, scope_id, doc_id)
+    let volume = req
+        .volume_id
+        .map(|volume| {
+            if req.doc_kind == DocKind::Body {
+                let mut error = AppError::new("input.invalid")
+                    .with_detail("A chapter body cannot be placed directly in a volume");
+                error.fields = Some(vec![FieldError {
+                    field: "volume_id".into(),
+                    reason_key: "invalid".into(),
+                }]);
+                return Err(error);
+            }
+            require_draft_volume(tx, req.context_id, volume).map(|story| (story, volume))
+        })
+        .transpose()?;
+    if reopen_empty_draft
+        && req.title.is_empty()
+        && req.doc_kind != DocKind::Body
+        && let Some(doc_id) =
+            empty_drafts::empty_draft(tx, req.context_id, req.doc_kind, req.volume_id)?
+    {
+        return Ok(EdDocCreateRes {
+            doc_id,
+            reused: true,
+        });
+    }
+    let context = req.context_id;
+    let created = create_new_doc(tx, req, scope_id, doc_id)?;
+    if let Some((story, volume)) = volume {
+        place_draft_in_volume(tx, context, doc_id, story, volume)?;
+    }
+    Ok(created)
 }
 
 fn creation_recorded(
@@ -519,7 +547,12 @@ fn creation_recorded(
         )
         .optional()?;
     match existing {
-        Some(true) if n4_versions::has_doc_head(conn, req.context_id, doc_id)? => Ok(true),
+        Some(true)
+            if n4_versions::has_doc_head(conn, req.context_id, doc_id)?
+                && draft_volume(conn, req.context_id, doc_id)? == req.volume_id =>
+        {
+            Ok(true)
+        }
         Some(_) => Err(op_conflict()),
         None => Ok(false),
     }
