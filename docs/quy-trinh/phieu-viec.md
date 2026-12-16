@@ -13,7 +13,7 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 ## Trạng thái
 
-`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**; phiếu **Cơ chế** có thêm Bất biến và Bảng ca) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp **và** mọi ô Nghiệm thu đã tick, hoặc ô còn lại có lý do ghi ngay dưới ô và đã chuyển sang phiếu khác hay Người kiểm có tên). Bàn giao cập nhật lúc gộp: bỏ dòng «Còn mở» đã hết, ghi mã gộp. Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
+`cho` (chưa đủ phụ thuộc) → `san_sang` (đủ phụ thuộc, có mục **Miền hỗ trợ**; phiếu **Cơ chế** có thêm Bất biến và Bảng ca) → `dang_lam` (ghi tài khoản nhận) → `cho_duyet` (đã mở PR) → `xong` (PR đã gộp **và** mọi ô Nghiệm thu đã tick, hoặc ô còn lại có lý do ghi ngay dưới ô và đã chuyển sang phiếu khác hay Người kiểm có tên; ô Người kiểm chỉ xem hình của phiếu UI/UX khung tạm tính là đã chuyển sang nợ hình, xem [phien-code.md](phien-code.md) §1). Bàn giao cập nhật lúc gộp: bỏ dòng «Còn mở» đã hết, ghi mã gộp. Phiếu bị chặn ghi `bi_chan` kèm lý do và phiếu cần có trước.
 
 ## Trang quản lý phiếu
 
