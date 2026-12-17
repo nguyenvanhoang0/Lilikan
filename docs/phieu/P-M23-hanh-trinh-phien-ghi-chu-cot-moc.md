@@ -52,20 +52,20 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **gộp phần đã ch�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Danh sách phiên
-- [ ] Ghi chú phiên
-- [ ] Cột mốc và ghim
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Danh sách phiên
+- [x] Ghi chú phiên
+- [x] Cột mốc và ghim
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Phiên 23:50 ngày 16/12 tới 00:40 ngày 17/12 (múi +07:00): hiện ở 16/12, lọc ngày 17/12 không ra.
-- [ ] Phiên có hai quãng 20 phút và 15 phút: thời gian viết tích cực 35 phút.
-- [ ] Phiên chưa kết thúc không vào danh sách; phiên `usage` không vào danh sách.
-- [ ] Hai ghi chú cho một phiên: `note_no` 1, 2; mở lại kho đọc ra đủ.
-- [ ] Ẩn cột mốc đã ghim: ghim còn hàng nhưng không trả trong danh sách ghim hiển thị; ghim cột mốc ẩn: `conflict.state`.
-- [ ] `jour.goal` tắt: ghi chú và cột mốc bị từ chối, danh sách phiên vẫn đọc được.
+- [x] Phiên 23:50 ngày 16/12 tới 00:40 ngày 17/12 (múi +07:00): hiện ở 16/12, lọc ngày 17/12 không ra.
+- [x] Phiên có hai quãng 20 phút và 15 phút: thời gian viết tích cực 35 phút.
+- [x] Phiên chưa kết thúc không vào danh sách; phiên `usage` không vào danh sách.
+- [x] Hai ghi chú cho một phiên: `note_no` 1, 2; mở lại kho đọc ra đủ.
+- [x] Ẩn cột mốc đã ghim: ghim còn hàng nhưng không trả trong danh sách ghim hiển thị; ghim cột mốc ẩn: `conflict.state`.
+- [x] `jour.goal` tắt: ghi chú và cột mốc bị từ chối, danh sách phiên vẫn đọc được.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
