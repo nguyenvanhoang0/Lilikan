@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu thuật ngữ và gói ngữ cảnh (P-M30, dự kiến), lệnh Tauri Đối chiếu (P-B45, dự kiến).
 - **Bản sửa của** Không có. Bước 7F §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M30, P-B45 (dự kiến)
 
 ## Mục lục đọc
@@ -31,12 +31,12 @@ Tác giả đánh dấu một phiên bản của Doc là bản dịch của mộ
 
 ## Hợp đồng
 
-- **Gắn nguồn:** thêm hàng `tr_sources` cho `(translated_doc_id, translated_version_id)` với `source_doc_id` và `source_revision_id`, hoặc `external_source_ref` (JSON `{ "label": "...", "url": "..." }`, `url` tùy chọn); `confirmed_utc_ms = now`. Mỗi phiên bản dịch có tối đa một hàng `active = 1`.
+- **Gắn nguồn** thêm hàng `tr_sources` cho `(translated_doc_id, translated_version_id)` và đặt `confirmed_utc_ms = now`. Nguồn nội bộ lưu `source_doc_id` và `source_revision_id`, với SQL `NULL` ở `external_source_ref`. Nguồn ngoài lưu đối tượng JSON có `label` bắt buộc kiểu chuỗi và `url` tùy chọn kiểu chuỗi. Schema của cột từ chối `url: null` và trường dư. Mỗi phiên bản dịch có tối đa một hàng `active = 1`.
 - **Đổi nguồn:** đặt hàng cũ `active = 0` rồi thêm hàng mới cùng giao dịch; lịch sử giữ. Đổi nguồn là thao tác có xác nhận ở giao diện; ca dùng nhận cờ `confirmed`, thiếu thì `input.invalid`.
 - **Kiểm:** Doc dịch và Doc nguồn khác nhau; Doc nguồn cùng ngôn ngữ với Doc dịch → `input.invalid`; revision không thuộc Doc nguồn → `input.invalid`; Doc hoặc phiên bản không có → `notfound.object`.
-- **Đọc:** với một Doc dịch, trả mỗi phiên bản: nguồn hiện hành (Doc, phiên bản chứa revision, số phiên bản và tên hiện tại), và trạng thái `current` hoặc `needs_review` (revision đầu của phiên bản nguồn đó khác `source_revision_id`) hoặc `source_missing` (Doc nguồn Lưu trữ hoặc revision đã dọn).
+- **Đọc** với một Doc dịch, trả nguồn hiện hành (Doc, phiên bản chứa revision, số phiên bản và tên hiện tại) cho từng phiên bản. Trạng thái là `current`, `needs_review` (revision đầu của phiên bản nguồn đó khác `source_revision_id`) hoặc `source_missing` (Doc hoặc phiên bản nguồn đang Lưu trữ, hoặc revision đã dọn). Nguồn ngoài có liên kết và `status = None`. Phiên bản chưa gắn nguồn có `source = None`.
 - Liên kết theo ID: đổi tên phiên bản, dời Chương, đổi Quyển không chạm `tr_sources`.
-- Ghi kiểm `lang.pair` bật; tắt thì `conflict.state`, đọc vẫn chạy. Không phát sự kiện mới.
+- Kiểm `lang.pair` tại vị trí Doc dịch trong ngữ cảnh liên kết khi ghi. Nếu tắt, lượt ghi trả `module.off` với `detail = "lang.pair"` và lượt đọc vẫn chạy. Không phát sự kiện mới.
 
 ## Miền hỗ trợ
 
@@ -44,19 +44,20 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Gắn và đổi nguồn
-- [ ] Đọc trạng thái Cần rà, Thiếu bản nguồn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Gắn và đổi nguồn
+- [x] Đọc trạng thái Cần rà, Thiếu bản nguồn
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] VI v1, v2 và EN v1, v2; gắn EN v2 với VI v1 tại revision r1: đọc ra nguồn VI v1, trạng thái `current`.
-- [ ] Sửa VI v1 (revision mới r2 trong cùng v1, không tạo v2): EN v2 thành `needs_review`.
-- [ ] Đổi tên VI v1 thành «Bản đầu», dời Chương sang Quyển khác: liên kết giữ nguyên, tên đọc ra là tên mới.
-- [ ] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
-- [ ] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
-- [ ] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
+- [x] VI v1, v2 và EN v1, v2; gắn EN v2 với VI v1 tại revision r1: đọc ra nguồn VI v1, trạng thái `current`.
+- [x] Sửa VI v1 (revision mới r2 trong cùng v1, không tạo v2): EN v2 thành `needs_review`.
+- [x] Đổi tên VI v1 thành «Bản đầu», dời Chương sang Quyển khác: liên kết giữ nguyên, tên đọc ra là tên mới.
+- [x] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
+- [x] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
+- [x] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
+- [x] JSON lưu trong SQLite đạt schema đã đăng ký cho dạng chỉ có `label` và dạng có thêm `url`. Schema từ chối thiếu nhãn, `url: null` và trường dư. Nguồn nội bộ lưu SQL `NULL`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -65,3 +66,8 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 
 ## Bàn giao
 
+- **Đã đọc 5/5 mục bước tiếp tục** và dùng lại 5/5 mục phiếu đã đọc ở lượt trước. Đã đối chiếu quyết định của TL và đăng ký cột trên `main`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/318#issuecomment-7798859325)
+- **Đã xong** Kiểm `lang.pair` tại vị trí Doc dịch trong giao dịch ghi. Giữ liên kết khi phiên bản nguồn đang Lưu trữ và so lại đầu phiên bản khi Khôi phục. Nguồn ngoài có liên kết và `status = None`. B3 dùng schema đã vào `main` qua #326. Bộ thử đọc giá trị thật từ SQLite và tra schema theo `cot_json.toml`. [PR TL #326](https://github.com/nguyenvanhoang0/Lilikan/pull/326)
+- **Kiểm** Ca lưu nguồn ngoài đỏ với `$defs/doi_tuong` vì thiếu `id`. Bộ thử kiểm nhãn đơn, nhãn kèm URL, các dạng JSON sai và SQL `NULL` cho mốc nội bộ. Đạt 15/15 ca M10 trên nhánh đã rebase. Bộ kiểm Rust toàn kho đạt 950 ca, có 3 ca được đánh dấu bỏ qua. Định dạng, Clippy, kiểm SQLite/hợp đồng, mọi `tools/check_*.py` và ba lệnh `pnpm` đều đạt. Kiểu TypeScript sinh ra khớp.
+- **Còn mở** Hà kiểm độc lập B1 và B2 ở vòng 2. CI của bản cập nhật theo dõi trên #318. P-M30 và P-B45 nối tiếp. [PR #318](https://github.com/nguyenvanhoang0/Lilikan/pull/318)
+- **Tiêu hao** 4 phiên. Môi trường không cung cấp số đo % hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
