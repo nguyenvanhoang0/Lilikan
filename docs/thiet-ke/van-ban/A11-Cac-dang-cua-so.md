@@ -83,7 +83,7 @@ Trang viết bên trái vẫn gõ được; Ctrl+] mở/đóng khung.
 | Popover có ô lọc | Danh sách vừa, cần gõ để lọc; chọn nhiều được | Click ngoài, Esc; chọn nhiều thì giữ mở | Gõ ngay để lọc, ↑↓, Space chọn |
 | Cửa sổ vừa | Một chiều lọc (có mặt, loại); số lần dùng; khay đã chọn | Esc, Xong, × | Gõ để lọc, ↑↓, Space, Enter = Xong |
 | Cửa sổ lớn | Lọc nhiều chiều + danh sách nhóm + xem trước; chọn nhiều có khay; nhớ bộ lọc theo nơi mở | Esc (hỏi lại nếu đã chọn), Hủy, Chọn n | Ctrl+F ô tìm, ↑↓, Space, Enter, Alt+chữ cái nhảy nhóm |
-| Bảng lệnh | Một ô gõ, kết quả nhóm theo loại | Esc, chọn xong | Gõ, ↑↓, Enter; > để chỉ tìm lệnh, @ hồ sơ, # Chương |
+| Bảng lệnh | Một ô gõ, kết quả nhóm theo loại | Esc, chọn xong | Gõ, ↑↓, Enter; > để chỉ tìm lệnh, @ hồ sơ, # thẻ (chốt 17/12); Chương tìm theo số hoặc tên không cần tiền tố |
 | Hộp xác nhận | Nêu hậu quả cụ thể, nút chính ghi đúng việc (“Xóa 3 cảnh”) | Esc = Hủy | Enter không chọn nút nguy hiểm |
 | Xem trước tác động | Nhóm Bật/Tắt/Đổi/Giữ; số lượng; có Hoàn tác sau khi áp | Esc, Hủy | Tab qua các nhóm |
 | Khung trượt | Không che thanh điều hướng, trạng thái; trang dưới vẫn bấm được | ×, Esc khi đang focus trong khung | Ctrl+] mở/đóng |

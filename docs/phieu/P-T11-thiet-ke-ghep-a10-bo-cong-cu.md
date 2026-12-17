@@ -27,7 +27,7 @@ Ghép trang A10 đã có (Công cụ và kiểm tra, ba phạm vi Tạo Truyện
 - Bộ công cụ: `vb/A10-Bo-cong-cu.md`; quy tắc: `vb/T2-Quy-tac-bo-cong-cu.md`; cột công cụ: `vb/T4-Quy-tac-cot-cong-cu.md`
 - Ma trận mô-đun, tổ hợp, đổi mức an toàn: `17` dòng 160–218
 - Danh mục mô-đun, tính năng kết hợp: `09` dòng 69–124
-- Công cụ nâng cao trong A0: `vb/A0-Trang-tong.md` dòng 265–271
+- Công cụ nâng cao trong A0: `vb/A0-Trang-tong.md` dòng 286–292
 - Công tắc có mô tả: `vb/A12-Mau-bo-chon.md` dòng 34–35; Xem trước tác động: `vb/A11-Cac-dang-cua-so.md` dòng 78–90
 - Lối cụt hiện tại: `vb/F1-So-do-dieu-huong.md` dòng 68 trở đi
 

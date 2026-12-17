@@ -3,9 +3,9 @@
 Lilikan · A1.0 Mục lục
 A1.0 · Mục lục
 ## Các trang thiết kế của Lilikan
-Canvas có 6 trang với 63 bảng thiết kế (cập nhật 17/12). Mỗi trang dưới đây liệt kê các đầu mục (nhóm tiêu đề trên canvas) và bảng nằm trong nhóm đó. Bảng đã ghép hoàn toàn vào A0 nằm ở trang Đã ghép và bảng nguồn, kèm chỗ đã ghép; khi tra một phần của A0, bắt đầu từ đó. Bảng mới ghép một phần (A4, A9, A10…) vẫn ở trang của nó; phần còn chờ ghi ở A1.2 mục 4 và việc cụ thể ở F5. Bảng T11, T12, T16 tách từ mẫu nháp, chưa ghép. Khi chạy thử (Play), bấm vào một dòng để chuyển tới bảng tương ứng.
+Canvas có 6 trang với 62 bảng thiết kế (cập nhật 17/12). Mỗi trang dưới đây liệt kê các đầu mục (nhóm tiêu đề trên canvas) và bảng nằm trong nhóm đó. Bảng đã ghép hoàn toàn vào A0 nằm ở trang Đã ghép và bảng nguồn, kèm chỗ đã ghép; khi tra một phần của A0, bắt đầu từ đó. Bảng mới ghép một phần (A4, A9, A10…) vẫn ở trang của nó; phần còn chờ ghi ở A1.2 mục 4 và việc cụ thể ở F5. Bảng T11, T12, T16 tách từ mẫu nháp, chưa ghép. Khi chạy thử (Play), bấm vào một dòng để chuyển tới bảng tương ứng.
 ### Trang tổng
-19 bảng
+23 bảng
 Trang mở đầu của canvas
 #### Trang tổng · bản ghép và lộ trình
 A0Trang tổngNavbar, thanh trạng thái, Thư viện kiểu Kệ, trang Truyện, TimelineA1.2Quyết định và lộ trình ghépCác chỗ đã chốt, hai cách trình bày Thư viện, thứ tự ghép
@@ -19,8 +19,8 @@ A19Khung cửa sổ và sự cốKhung cửa sổ riêng (Ẩn, Phóng to/Thu g�
 B4Cài đặt › Dữ liệuKho, sao lưu, phục hồi, nhập gói, nhập tệp, xuất Markdown (P-T05); chưa ghép A0
 #### Tìm toàn kho
 B5Tìm toàn khoCơ bản và Nâng cao, đếm đoạn khớp có mẫu số, hồ sơ Wiki theo tên và bí danh (P-T06); đã ghép A0 16/12
-#### Phiếu T · tách từ trang nháp, chưa ghép A0
-T11Công cụ theo phạm viA0 đọc bộ công cụ, ẩn lối vào khi mô-đun tắt; đổi mức an toàn (từ mẫu P-T11 §6–7)T12Cài đặt còn lạiDanh mục cài đặt, bộ định dạng vai trò, thẻ Wiki mặc định, rút mô tả, nhật ký, Trợ giúp (từ mẫu P-T12)T16Bảng lệnh và cửa sổBảng lệnh, Mở nhanh, danh mục lệnh, cửa sổ lớn và tách cửa sổ (từ mẫu P-T16)
+#### Phiếu T · tách hoặc vẽ lại từ trang nháp, chưa ghép A0
+T09Xóa, lưu trữ và khôi phụcThư viện › Lưu trữ chạy thử; xóa, lưu trữ tại nguồn, xem trước tác động, Quyển, xóa vĩnh viễn (vẽ lại từ P-T09 17/12)T10Chọn đích, xem trước và xác nhậnTrang Quyển chạy thử: Dời hai bước, nhãn trên dòng, thứ tự kể; Gom, Tạo Chương, Kho ảnh, lệnh dữ liệu (vẽ lại từ P-T10 17/12)T11Bộ công cụ theo phạm viA10 chạy thử: phạm vi Truyện, Quyển; bật, tắt, đổi mức qua xem trước; hộp Bộ công cụ; lối vào từ Soạn thảo, Timeline (vẽ lại từ P-T11 17/12)T12Cài đặt còn lạiCài đặt chạy thử: tìm thiết lập, bộ danh sách Chép / Tham chiếu, phím tắt có kiểm trùng, trợ giúp ngoại tuyến (vẽ lại từ P-T12 17/12)T15Mệnh đề trong Soạn thảoSoạn thảo chạy thử: tab Mệnh đề, ma trận người × lượt, lịch sử, cảnh báo mở bảng A8, thêm và sửa lượt (vẽ lại từ P-T15 17/12)T16Bảng lệnh và cửa sổBảng lệnh và Mở nhanh chạy thử với tiền tố > @ # và số Chương; danh mục lệnh, cửa sổ lớn, khung Phụ (vẽ lại từ P-T16 17/12)T20Phiên bản và nhánhCột Phiên bản chạy thử: khung Phụ chỉ đọc, So sánh, Tạo phiên bản, Đặt làm bản chính; chip nhánh, điểm gộp (vẽ lại từ P-T20 17/12)
 ### Đã ghép và bảng nguồn
 19 bảng
 Bảng đã ghép vào A0, giữ để tra cứu; mỗi dòng ghi chỗ đã ghép. Nhóm cuối là bảng nguồn bản 02/12 chưa ghép, chỉ để tham khảo
@@ -59,7 +59,7 @@ Mỗi chức năng vào từ đâu, qua mấy bước; chức năng chưa có l�
 #### Luồng điều hướng · đối chiếu A0 ngày 16/12
 F1Sơ đồ điều hướngTừ thanh điều hướng tới từng màn hình; trạng thái, số thao tác, điểm nghẽnF2Luồng thao tác chức năng79 chức năng, đường vào từng bước, lọc theo trạng thái, hướng sửaF3Ma trận tạo, xem, sửa, xóa24 loại dữ liệu × Tạo, Xem, Sửa, Xóa, Khôi phục; ô còn thiếu, nơi đã thiết kếF4Mật độ màn hình44 màn A0 và 16 khung mẫu, đo lại 17/12: số điều khiển, số chữ, đích nhỏ; màn ngợp và hướng giảmF5Nhóm việcViệc còn lại gom thành 16 nhóm theo chỗ làm, xếp 5 lô; mỗi việc ghi Đã có, Thiếu, Cần làmF6Phần chạm dữ liệu chưa thiết kế40 thao tác xóa, gộp, dời, neo, nhập xuất, lưu; trạng thái, rủi ro, nhóm việcF7Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển khoHộp cảnh báo mức ảnh hưởng, đánh số theo Truyện, độ khớp hai hồ sơ, ba ca khoF8Các ca dữ liệu còn lạiĐánh số theo loại Chương, xóa Chương và lượt mệnh đề, gỡ quan hệ hai chiều, bỏ lịch, đổi tên thẻ, nhập tệp, bản đồF9Thư viện chức năng, thống kê sử dụngSố lần dùng từng chức năng, chức năng chưa khám phá, đồng ý gửi thống kê, sao lưu nhật ký, chuỗi ngày viết
 ### Thiết kế nháp
-6 bảng
-Mẫu của các phiếu thiết kế P-T, chờ duyệt; phần dùng được đã tách thành T11, T12, T16 ở Trang tổng
-#### Phiếu T · mẫu chờ duyệt
-P-T08Mức công cụ khi tạo TruyệnMẫu nháp của phiếu P-T08, PR #306; chờ chỉnh hợp P-T21P-T11Công cụ theo phạm viMẫu nháp của phiếu P-T11, PR #313; chờ chỉnh hợp P-T21P-T12Cài đặt còn lạiMẫu nháp của phiếu P-T12, PR #308; chờ chỉnh hợp P-T21P-T15Mệnh đềMẫu nháp của phiếu P-T15, PR #307; chờ chỉnh hợp P-T21P-T16Bảng lệnh và cửa sổMẫu nháp của phiếu P-T16, PR #310; chờ chỉnh hợp P-T21P-T20Phiên bản và nhánhMẫu nháp của phiếu P-T20, PR #311; chờ chỉnh hợp P-T21
+1 bảng
+Các mẫu P-T vẽ lại 17/12 đã được chỉnh lý thành bảng T ở Trang tổng (T09, T10, T11, T12, T15, T16, T20) và rời trang này; còn lại ghi chép đối chiếu
+#### Ghi chép
+GhiĐối chiếu 7 phiếu T (17/12)Ghi chép đối chiếu độ phủ F5 của 7 mẫu

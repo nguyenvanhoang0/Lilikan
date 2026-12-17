@@ -105,7 +105,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 | Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 54–67 trước |
 | Tab, bố cục, khung Chính / Phụ / Tài liệu | `vb/L2-Studio-nhieu-tab.md`, `vb/L3-Quy-tac-bo-cuc.md` 45–94 | Tab nhiều khung đóng cột mặc định (N7) |
 | Timeline trong Thư viện, tab toàn không gian | — (bảng M05 đã gỡ) | **Có**: đọc đoạn Timeline của A0 |
-| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 265–271 |
+| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 286–292 |
 | Bộ icon gắn mục | `vb/A4-Bo-icon.md` | — |
 | Wiki × Timeline | `vb/A5-Wiki-x-Timeline.md` | Menu Hiển thị gom Góc nhìn, Cột (N7) |
 | Hồ sơ Wiki chi tiết | `vb/A9-Ho-so-Wiki.md` | — |
@@ -176,7 +176,7 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Bảng | Mục · dòng |
 |---|---|
-| `vb/A0-Trang-tong.md` (278 dòng) | Truyện 17–115 · Wiki × Timeline 116–264 · Công cụ nâng cao 265–271 · Xóa lịch sử hoạt động? 272–274 · Tạo gói chẩn đoán 275–278 |
+| `vb/A0-Trang-tong.md` (299 dòng) | Truyện 17–136 (Lưu trữ 49–69, hộp «Bến đợi» 63) · Wiki × Timeline 137–285 · Công cụ nâng cao 286–292 · Xóa lịch sử hoạt động? 293–295 · Tạo gói chẩn đoán 296–299 |
 | `vb/A5-Wiki-x-Timeline.md` (158 dòng) | Wiki × Timeline 10–46 · 1 · Trang này trả lời câu hỏi gì 47–54 · 2 · Bố cục trang 55–61 · 3 · Góc nhìn: sự thật khác điều người ta biết 62–83 · 4 · Từ dữ liệu đặc tả đến ký hiệu 84–99 · 5 · Theo cấu hình mô-đun 100–110 · 6 · Thao tác và quy tắc 111–137 · 7 · Ca nghiệm thu dùng dữ liệu mẫu 138–150 · 8 · Đề xuất bổ sung đặc tả 151–158 |
 | `vb/A6-Mo-phong-goi-y.md` (75 dòng) | 1 · Chạy luồng theo từng Chương 10–22 · 3 · Số liệu cần nhập 23–62 · 4 · Điều cần đo khi thử với tác giả thật 63–75 |
 | `vb/A7-Duyet-Wiki-sau-chuong.md` (80 dòng) | 1 · Duyệt Wiki sau Chương 20 17–46 · 2 · Hồ sơ tại Chương N (bản rút gọn trong luồng duyệt) · Dữ kiện theo  47–55 · 3 · Quy tắc của luồng 56–80 |

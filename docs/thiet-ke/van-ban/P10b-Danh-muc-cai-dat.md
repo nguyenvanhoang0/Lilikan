@@ -31,7 +31,7 @@ Mục thuộc mô-đun chưa giao hiện nhãn mốc (“Bước 7A”, “Sau V
 | Giao diện | Lệnh ghim trên thanh định dạng | Gạch chân | máy | V1 | T1, T2 §6 |
 | Giao diện | Thứ tự cột công cụ | Mặc định | máy | Theo bảng đã giao | T3, T4 §1 |
 | Giao diện | Bố cục tab và khung đã lưu | — | máy | Bước 8–10 | L2, L3 |
-| Giao diện | Thư viện: kiểu xem, số mục/trang | Tự chọn · 10 | máy | V1 | P01 · Hồ sơ GD §7 |
+| Giao diện | Thư viện: kiểu xem, số mục/trang | Tự chọn · 24 | máy | V1 | P01 · Hồ sơ GD §7 |
 | Soạn thảo | Phông vùng viết | Serif · Source Serif 4 | máy | V1 | Hồ sơ GD §8 · 04 |
 | Soạn thảo | Cỡ chữ · giãn dòng · chiều rộng dòng | 18 px · 1,75 · 680 px | máy | V1 | Hồ sơ GD §6 |
 | Soạn thảo | Chế độ khi mở | Bình thường | máy | V1 | Hồ sơ GD §5 |
