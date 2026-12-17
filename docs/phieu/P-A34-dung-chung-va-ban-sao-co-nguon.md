@@ -38,19 +38,19 @@ Chỉ các mã MHT. **Ngoài miền:** tham chiếu giữa hai Truyện (không 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Tham chiếu Dùng chung
-- [ ] Dấu nguồn
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Tham chiếu Dùng chung
+- [x] Dấu nguồn
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] X ở Thư viện, tham chiếu từ A và B: nơi dùng X ra A, B; danh sách của A có X.
-- [ ] Tham chiếu X từ A lần hai: một hàng.
-- [ ] Tham chiếu một đối tượng thuộc Truyện B từ A: `input.invalid`.
-- [ ] X Lưu trữ: tham chiếu cũ còn liệt kê kèm tình trạng; tham chiếu mới bị từ chối.
-- [ ] Ghi dấu nguồn `copy` X → Y; gửi lại cùng `operation_id`: một hàng; đọc nguồn của Y ra X.
-- [ ] Bên gọi hủy giao dịch: không còn hàng nào.
+- [x] X ở Thư viện, tham chiếu từ A và B: nơi dùng X ra A, B; danh sách của A có X.
+- [x] Tham chiếu X từ A lần hai: một hàng.
+- [x] Tham chiếu một đối tượng thuộc Truyện B từ A: `input.invalid`.
+- [x] X Lưu trữ: tham chiếu cũ còn liệt kê kèm tình trạng; tham chiếu mới bị từ chối.
+- [x] Ghi dấu nguồn `copy` X → Y; gửi lại cùng `operation_id`: một hàng; đọc nguồn của Y ra X.
+- [x] Bên gọi hủy giao dịch: không còn hàng nào.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
