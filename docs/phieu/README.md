@@ -126,6 +126,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) | Dấu Wiki Dùng chung cho sao lưu | D | Đợt 2 (2c) | S | Thẳng | — | P-A16 |
 | [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md) | Ý tưởng: ghi nhanh, sửa, gắn tag, xem danh sách và tìm lại | D | Đợt 3 (7A) | M | Thường | — | — |
 | [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) | Wiki: tạo hồ sơ, tên và bí danh, nhãn loại, Lưu trữ và tìm qua bí danh | D | Đợt 3 (7B) | M | Thường | — | P-M02, P-M12 |
+| [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) | Hợp đồng đọc Wiki v1 chạy trên dữ liệu thật thay bản giả | D | Đợt 3 (7B) | S | Thường | — | P-M18, P-M12 |
 | [P-M20](P-M20-timeline-canh-du-kien-arc.md) | Timeline: cảnh dự kiến theo Truyện hoặc Quyển và Arc phủ lên thứ tự kể | D | Đợt 3 (7C) | M | Thường | — | — |
 | [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) | Hành trình viết: danh sách phiên, ghi chú phiên, cột mốc và ghim | D | Đợt 3 (7D) | M | Thường | — | — |
 | [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) | Tiến độ và đăng kỳ: đích đăng, ghi lần đăng và kho Chương chờ đăng | D | Đợt 3 (7E) | M | Thường | — | P-A31 |
