@@ -63,7 +63,7 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [x] Ca đỏ theo Bảng ca
 - [x] Tạo, gắn lại, đánh dấu mất, đọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -76,14 +76,12 @@ Tự dò neo khi lưu; Cần gắn lại; phần cảnh (P-M21); lệnh Tauri; g
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ, Tiến độ, Nghiệm thu của phiếu, phần Bàn giao và Phiếu Cơ chế trong `phieu-viec.md`, mẫu PR và PR #337 để lập kế hoạch và rà quyết định. Tra `SO_HUU.toml`, sổ chủ sở hữu và các danh mục mã, tham số, lệnh, lỗi để đối chiếu phạm vi. Đọc chữ ký N3/N4, ca giữ neo của N4 và hàm `referenced_revisions` trong `retention/storage.rs` để xác nhận N4 giữ các revision theo khóa ngoại của cả lần gắn cũ.
-- Đã xong — nhận phiếu và nộp kế hoạch chín ca trong bình luận PR nháp.
-- Kiểm — cổng `bat-dau P-A33` đạt trên `main` tại `f29cc2a`. Các ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
-- Còn mở — chờ «Xác nhận kế hoạch», sau đó chạy ca đỏ và viết mã N3. P-M21 vẫn chờ điểm nối neo.
-- Tiêu hao — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục bước tiếp tục, 4/4 mục phiếu và 1/1 mục Rust. Tra thêm phần Bàn giao và Phiếu Cơ chế, danh sách tự duyệt L3, mẫu PR, PR #337 và quyết định trên #353. Đối chiếu sổ chủ ghi, danh mục mã, lỗi, tham số, chữ ký N3/N4, ca giữ revision và `referenced_revisions` của N4 để dùng khóa ngoại hiện có. Xem `n3_editor/tests.rs`, `resume.rs` và `common/breakpoint.rs` để dựng fixture, lấy quy ước nút đoạn và đặt điểm ngắt P-A14.
+- **Đã xong** Bản mã và bộ thử ở `d8adb43`. N3 nhận giao dịch bên gọi, tạo lần `exact`, đọc hiện hành hoặc lịch sử, gắn lại `relinked`/`fuzzy` và thêm lần `lost` từ lần ngay trước. Chỉ chủ neo được đổi lần gắn. Con trỏ và lịch sử cùng lùi khi ngắt. Các điều kiện #353 đã có ca: r3/r5 thật, sai Doc hoặc ngữ cảnh, biên 30/40, NFD và trích qua đoạn bằng một LF, lỗi giữa hai câu ghi, và dọn mốc đối chứng trong khi r3 vẫn đọc được.
+- **Kiểm** Đối chứng SQLite trên mã cũ đỏ ở ca 1–7. Ca 8 xanh khi hủy giao dịch. Ca giữ revision của N4 trên mã cũ xanh cho ca 9. Mười bộ thử N3 đạt. Bộ kiểm Rust toàn workspace, SQLite, hợp đồng, mọi `tools/check_*.py` và ba kiểm tra app đều đạt. Kết quả CI theo PR.
+- **Còn mở** CI Rust Windows đang chặn nghiệm thu. Lượt chạy lại báo lỗi các ca Tauri B33, B35 và B17. Xem nhật ký tại PR #353. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
+- **Tiêu hao** 2 phiên. Không có số đo phần trăm hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- «chậu mai» NFC có 8 scalar. Giữ ví dụ [12,19) với «chậu me» và thử riêng «chậu mai» ở [12,20).
-- TL có quy ước cho `anchor_role` hoặc dấu ngắt trong trích đoạn qua nhiều đoạn không? Kế hoạch nhận vai trò từ bên gọi, nối các đoạn bằng xuống dòng và giữ nguyên vùng vì chưa thấy tham số giới hạn.
-
+Không còn câu hỏi mở. Theo quyết định trên #353, giữ vai trò do bên gọi cung cấp, lưu nguyên trích đoạn, chèn một LF giữa hai đoạn và dùng «chậu mai» NFC cho vùng 8 scalar.
