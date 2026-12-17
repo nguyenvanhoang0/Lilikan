@@ -60,6 +60,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A30](P-A30-them-ban-thao-trong-quyen.md) | Thêm Bản thảo trong Quyển: chỗ chứa, vị trí và mở lại | A | Đợt 2 (dọn nền) | M | Cơ chế | Cơ chế (N2, N3) | P-A29 |
 | [P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) | Lõi dự án xác nhận và thu hồi tiến độ Chương theo đúng ngôn ngữ và revision | A | Đợt 3 (7E) | M | Thường | — | — |
 | [P-A32](P-A32-diem-noi-vong-doi-quyen.md) | Xóa, Lưu trữ và hoàn tác Quyển đưa cảnh dự kiến về Truyện trong cùng giao dịch | A | Đợt 3 (7C) | M | Cơ chế | — | P-M20 |
+| [P-A33](P-A33-neo-van-ban-tao-doc-gan-lai.md) | Soạn thảo: tạo neo văn bản, đọc lần gắn hiện hành và gắn lại có lịch sử | A | Đợt 3 (7C) | M | Cơ chế | — | — |
+| [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md) | Thư viện: tham chiếu Dùng chung và ghi dấu nguồn khi sao chép | A | Đợt 3 (7A, 7B) | M | Thường | — | — |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -125,6 +127,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M14](P-M14-nap-ho-so-wiki-dong-so-co-san-va-bo-doc-chat.md) | Nạp hồ sơ Wiki: dòng sổ có sẵn và bộ đọc chặt | D | Đợt 2 (2b) | S | Thẳng | — | P-M13 |
 | [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md) | Dấu Wiki Dùng chung cho sao lưu | D | Đợt 2 (2c) | S | Thẳng | — | P-A16 |
 | [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md) | Ý tưởng: ghi nhanh, sửa, gắn tag, xem danh sách và tìm lại | D | Đợt 3 (7A) | M | Thường | — | — |
+| [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) | Ý tưởng: vòng đời, lượt dùng có trạng thái riêng, đặt theo Quyển, Dùng chung và sao chép | D | Đợt 3 (7A) | M | Thường | — | P-M16, P-A34 |
 | [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) | Wiki: tạo hồ sơ, tên và bí danh, nhãn loại, Lưu trữ và tìm qua bí danh | D | Đợt 3 (7B) | M | Thường | — | P-M02, P-M12 |
 | [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) | Hợp đồng đọc Wiki v1 chạy trên dữ liệu thật thay bản giả | D | Đợt 3 (7B) | S | Thường | — | P-M18, P-M12 |
 | [P-M20](P-M20-timeline-canh-du-kien-arc.md) | Timeline: cảnh dự kiến theo Truyện hoặc Quyển và Arc phủ lên thứ tự kể | D | Đợt 3 (7C) | M | Thường | — | — |
