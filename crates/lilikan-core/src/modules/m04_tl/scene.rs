@@ -1,0 +1,378 @@
+use rusqlite::{Connection, OptionalExtension, params};
+use uuid::Uuid;
+
+use super::{
+    SCENE_KIND, invalid, not_found, require_present,
+    timeline::{TimelineKey, TimelineKind, read_timeline_row, scope_id},
+    write_scope,
+};
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ContextId, OpId, VolumeId},
+    },
+    foundation::{
+        n1_vault::{
+            archive::{self, ArchiveOperation},
+            object_registry::create_object,
+            storage::{DbFile, Vault},
+        },
+        n6_framework::configuration::ScopeTarget,
+    },
+};
+
+/// Cảnh dự kiến với khóa chỉ quyết định thứ tự trong nhóm lập kế hoạch.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlannedScene {
+    pub scene_id: Uuid,
+    pub title: String,
+    pub summary: Option<String>,
+    pub type_code: Option<String>,
+    pub plan_sort_key: String,
+    pub arc_ids: Vec<Uuid>,
+}
+
+/// Các trường tác giả có thể sửa trên cảnh dự kiến.
+#[derive(Clone, Copy, Debug)]
+pub struct SceneFields<'a> {
+    pub title: &'a str,
+    pub summary: Option<&'a str>,
+    pub type_code: Option<&'a str>,
+}
+
+/// Chọn nhóm lập kế hoạch và vị trí trước một cảnh trong nhóm. Khi không có
+/// Quyển thì nhóm là Chưa phân bổ. Khi không có cảnh đích thì đặt ở cuối nhóm.
+#[derive(Clone, Copy, Debug)]
+pub struct ScenePosition {
+    pub volume_id: Option<VolumeId>,
+    pub before_scene_id: Option<Uuid>,
+}
+
+struct SceneRow {
+    timeline_id: Option<Uuid>,
+    volume_id: Option<VolumeId>,
+    lifecycle: String,
+    presence: String,
+}
+
+/// Tạo đối tượng và cảnh dự kiến cùng giao dịch, dùng lại ID khi gửi lại.
+/// Trả `input.invalid` nếu Quyển, loại hoặc vị trí sai phạm vi, `notfound.object`
+/// khi thiếu Timeline, `conflict.state` khi `tl.lin` tắt hoặc vị trí hết khe chèn.
+pub fn create_scene(
+    vault: &Vault,
+    key: TimelineKey,
+    op_id: OpId,
+    fields: SceneFields<'_>,
+    position: ScenePosition,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let scope = write_scope(tx, key.context_id)?;
+        let timeline = read_timeline_row(tx, key)?;
+        if let Some(scene) = find_scene(tx, key.context_id, op_id.0)? {
+            return if scene.timeline_id == Some(key.timeline_id) {
+                Ok(op_id.0)
+            } else {
+                Err(AppError::new("conflict.state").with_detail("Scene op_id already used"))
+            };
+        }
+        require_volume(tx, scope, position.volume_id)?;
+        require_type(tx, scope, fields.type_code)?;
+        let sort_key = plan_key(
+            tx,
+            key.context_id,
+            Some(key.timeline_id),
+            timeline.kind == TimelineKind::Story,
+            None,
+            position,
+        )?;
+        create_object(tx, op_id.0, SCENE_KIND, Some(scope_id(scope)), now)?;
+        tx.execute(
+            "INSERT INTO tl_scenes
+                (context_id, scene_id, timeline_id, title, summary, planning_code,
+                 volume_id, type_code, plan_sort_key, created_utc_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5, 'planned', ?6, ?7, ?8, ?9)",
+            params![
+                key.context_id.to_bytes(),
+                op_id.to_bytes(),
+                key.timeline_id.as_bytes(),
+                fields.title,
+                fields.summary,
+                position.volume_id.map(|id| id.to_bytes()),
+                fields.type_code,
+                sort_key,
+                now,
+            ],
+        )?;
+        Ok(op_id.0)
+    })
+}
+
+/// Sửa nội dung cảnh dự kiến đang hoạt động. Trả `notfound.*` khi cảnh không
+/// sửa được, `input.invalid` nếu loại sai phạm vi, `conflict.state` khi tính năng tắt.
+pub fn update_scene(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    fields: SceneFields<'_>,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let scope = write_scope(tx, context_id)?;
+        let scene = require_scene(tx, context_id, scene_id)?;
+        require_present(&scene.lifecycle, &scene.presence)?;
+        require_type(tx, scope, fields.type_code)?;
+        tx.execute(
+            "UPDATE tl_scenes SET title = ?3, summary = ?4, type_code = ?5
+             WHERE context_id = ?1 AND scene_id = ?2",
+            params![
+                context_id.to_bytes(),
+                scene_id.as_bytes(),
+                fields.title,
+                fields.summary,
+                fields.type_code
+            ],
+        )?;
+        Ok(())
+    })
+}
+
+/// Dời cảnh trong hoặc giữa các nhóm, chỉ đổi vị trí và khóa của chính cảnh đó.
+/// Trả `input.invalid` nếu Quyển hoặc cảnh đích sai nhóm, `notfound.*` khi cảnh
+/// không sửa được, `conflict.state` khi tính năng tắt hoặc vị trí hết khe chèn.
+pub fn move_scene(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    position: ScenePosition,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let scope = write_scope(tx, context_id)?;
+        let scene = require_scene(tx, context_id, scene_id)?;
+        require_present(&scene.lifecycle, &scene.presence)?;
+        require_volume(tx, scope, position.volume_id)?;
+        if position.before_scene_id == Some(scene_id) {
+            return if position.volume_id == scene.volume_id { Ok(()) } else { Err(invalid("before_scene_id")) };
+        }
+        // Cảnh cũ của Truyện có thể chưa mang timeline_id. Chúng dùng chung nhóm
+        // với dòng story duy nhất, còn các dòng standalone của Thư viện tách riêng.
+        let is_story = matches!(scope, ScopeTarget::Story(_));
+        let timeline_id = if is_story && scene.timeline_id.is_none() {
+            tx.query_row(
+                "SELECT timeline_id FROM tl_timelines WHERE context_id = ?1 AND timeline_kind = 'story'
+                 ORDER BY timeline_id LIMIT 1",
+                [context_id.to_bytes()],
+                |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+            ).optional()?
+        } else {
+            scene.timeline_id
+        };
+        let sort_key = plan_key(tx, context_id, timeline_id, is_story, Some(scene_id), position)?;
+        tx.execute(
+            "UPDATE tl_scenes SET volume_id = ?3, plan_sort_key = ?4
+             WHERE context_id = ?1 AND scene_id = ?2",
+            params![context_id.to_bytes(), scene_id.as_bytes(), position.volume_id.map(|id| id.to_bytes()), sort_key],
+        )?;
+        Ok(())
+    })
+}
+
+/// Lưu trữ cảnh qua N1, giữ vị trí và thành viên Arc để khôi phục.
+/// Trả `notfound.*` cho cảnh thiếu/đã lưu trữ và `conflict.state` khi tính năng tắt.
+pub fn archive_scene(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        write_scope(tx, context_id)?;
+        require_scene(tx, context_id, scene_id)?;
+        archive::archive(
+            tx,
+            &ArchiveOperation {
+                op_id,
+                root_object_id: scene_id,
+                reason: None,
+                now,
+            },
+            &[],
+        )
+    })
+}
+
+/// Khôi phục chính lượt lưu trữ của cảnh qua N1. Trả `notfound.object` khi
+/// thiếu cảnh, `conflict.state` khi cảnh không thuộc lượt đó hoặc tính năng tắt.
+pub fn restore_scene(
+    vault: &Vault,
+    context_id: ContextId,
+    scene_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        write_scope(tx, context_id)?;
+        require_scene(tx, context_id, scene_id)?;
+        archive::restore(
+            tx,
+            &ArchiveOperation {
+                op_id,
+                root_object_id: scene_id,
+                reason: None,
+                now,
+            },
+            |_, items| {
+                if items.len() == 1 && items[0].object_id == scene_id {
+                    Ok(())
+                } else {
+                    Err(AppError::new("conflict.state")
+                        .with_detail("Expected a scene-only archive operation"))
+                }
+            },
+        )
+    })
+}
+
+fn find_scene(
+    conn: &Connection,
+    context_id: ContextId,
+    scene_id: Uuid,
+) -> Result<Option<SceneRow>, AppError> {
+    Ok(conn.query_row(
+        "SELECT s.timeline_id, s.volume_id, o.lifecycle, o.presence
+         FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+         JOIN contexts c ON c.context_id = s.context_id AND c.scope_id = o.owner_scope_id
+         WHERE s.context_id = ?1 AND s.scene_id = ?2 AND o.kind = ?3 AND s.planning_code = 'planned'",
+        params![context_id.to_bytes(), scene_id.as_bytes(), SCENE_KIND],
+        |row| Ok(SceneRow {
+            timeline_id: row.get::<_, Option<[u8; 16]>>(0)?.map(Uuid::from_bytes),
+            volume_id: row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
+            lifecycle: row.get(2)?,
+            presence: row.get(3)?,
+        }),
+    ).optional()?)
+}
+
+fn require_scene(
+    conn: &Connection,
+    context_id: ContextId,
+    scene_id: Uuid,
+) -> Result<SceneRow, AppError> {
+    find_scene(conn, context_id, scene_id)?.ok_or_else(not_found)
+}
+
+fn require_volume(
+    conn: &Connection,
+    scope: ScopeTarget,
+    volume_id: Option<VolumeId>,
+) -> Result<(), AppError> {
+    let Some(volume_id) = volume_id else {
+        return Ok(());
+    };
+    if let ScopeTarget::Story(story_id) = scope
+        && conn
+            .prepare(
+                "SELECT 1 FROM volumes v JOIN objects o ON o.object_id = v.volume_id
+             WHERE v.volume_id = ?1 AND v.story_id = ?2 AND v.detached = 0
+               AND o.lifecycle = 'active' AND o.presence = 'present'",
+            )?
+            .exists(params![volume_id.to_bytes(), story_id.to_bytes()])?
+    {
+        Ok(())
+    } else {
+        Err(invalid("volume_id"))
+    }
+}
+
+fn require_type(
+    conn: &Connection,
+    scope: ScopeTarget,
+    type_code: Option<&str>,
+) -> Result<(), AppError> {
+    if let Some(code) = type_code
+        && !conn
+            .prepare("SELECT 1 FROM tl_scene_types WHERE scope_id = ?1 AND type_code = ?2")?
+            .exists(params![scope_id(scope).as_bytes(), code])?
+    {
+        return Err(invalid("type_code"));
+    }
+    Ok(())
+}
+
+fn plan_key(
+    conn: &Connection,
+    context_id: ContextId,
+    timeline_id: Option<Uuid>,
+    include_unlinked: bool,
+    moving: Option<Uuid>,
+    position: ScenePosition,
+) -> Result<String, AppError> {
+    // Giữ khe cho cảnh đang Lưu trữ để lượt khôi phục không phải đổi khóa cảnh khác.
+    let mut stmt = conn.prepare(
+        "SELECT s.scene_id, s.plan_sort_key, o.lifecycle = 'active'
+         FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+         JOIN contexts c ON c.context_id = s.context_id AND c.scope_id = o.owner_scope_id
+         WHERE s.context_id = ?1 AND (s.timeline_id IS ?2 OR (?3 AND s.timeline_id IS NULL))
+           AND s.volume_id IS ?4 AND s.scene_id IS NOT ?5 AND s.planning_code = 'planned'
+           AND o.lifecycle IN ('active', 'archived') AND o.presence = 'present'
+         ORDER BY s.plan_sort_key, s.created_utc_ms, s.scene_id",
+    )?;
+    let mut rows = stmt.query(params![
+        context_id.to_bytes(),
+        timeline_id.as_ref().map(Uuid::as_bytes),
+        include_unlinked,
+        position.volume_id.map(|id| id.to_bytes()),
+        moving.as_ref().map(Uuid::as_bytes),
+    ])?;
+    let mut previous = None;
+    while let Some(row) = rows.next()? {
+        let id = Uuid::from_bytes(row.get(0)?);
+        let key: String = row.get(1)?;
+        if Some(id) == position.before_scene_id {
+            if !row.get::<_, bool>(2)? {
+                return Err(invalid("before_scene_id"));
+            }
+            return key_between(previous.as_deref(), Some(&key));
+        }
+        previous = Some(key);
+    }
+    if position.before_scene_id.is_some() {
+        return Err(invalid("before_scene_id"));
+    }
+    key_between(previous.as_deref(), None)
+}
+
+// Dùng thứ tự byte của SQLite như N2. Khóa luôn có một byte cuối lớn hơn
+// cận nhỏ nhất, nên các khóa mới tiếp tục chừa khe mà không đổi khóa lân cận.
+fn key_between(lower: Option<&str>, mut upper: Option<&str>) -> Result<String, AppError> {
+    const FIRST: u8 = b'!';
+    const LAST: u8 = b'~';
+    let lower = lower.unwrap_or_default();
+    if upper.is_some_and(|key| key <= lower || key.ends_with(char::from(FIRST)))
+        || !lower
+            .bytes()
+            .chain(upper.into_iter().flat_map(str::bytes))
+            .all(|byte| (FIRST..=LAST).contains(&byte))
+    {
+        return Err(AppError::new("conflict.state").with_detail("No gap between scene sort keys"));
+    }
+    let width = lower.len().max(upper.map_or(0, str::len));
+    let mut key = String::new();
+    for index in 0..=width {
+        let left = lower.as_bytes().get(index).copied().unwrap_or(FIRST);
+        let right = upper
+            .and_then(|key| key.as_bytes().get(index))
+            .copied()
+            .unwrap_or(LAST);
+        if right > left + 1 {
+            key.push(char::from(left + (right - left) / 2));
+            return Ok(key);
+        }
+        key.push(char::from(left));
+        if left < right {
+            upper = None;
+        }
+    }
+    Err(AppError::new("internal.bug").with_detail("Scene sort key exhausted"))
+}

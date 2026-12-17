@@ -1,4 +1,105 @@
-//! M4 · Timeline.
-//!
-//! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+//! M4 · Timeline. Ca dùng tuyến kể, cảnh dự kiến và lớp phủ Arc.
+
+use rusqlite::{Connection, OptionalExtension};
+
+use crate::{
+    common::{
+        error::{AppError, FieldError},
+        id::{ContextId, LibraryId, StoryId},
+    },
+    foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
+};
+
+mod arc;
+mod scene;
+mod timeline;
+mod view;
+
+pub use arc::{Arc, ArcTarget, add_arc_member, create_arc, remove_arc_member, update_arc};
+pub use scene::{
+    PlannedScene, SceneFields, ScenePosition, archive_scene, create_scene, move_scene,
+    restore_scene, update_scene,
+};
+pub use timeline::{
+    SceneType, Timeline, TimelineKey, TimelineKind, create_timeline, list_timelines,
+    rename_timeline, update_scene_type,
+};
+pub use view::{TimelineChapter, TimelineView, TimelineVolume, read_timeline};
+
+const LINEAR_FEATURE: &str = "tl.lin";
+const SCENE_KIND: &str = "tl_scene";
+
+fn invalid(field: &str) -> AppError {
+    let mut error = AppError::new("input.invalid");
+    error.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: "invalid".into(),
+    }]);
+    error
+}
+
+fn not_found() -> AppError {
+    AppError::new("notfound.object")
+}
+
+fn require_present(lifecycle: &str, presence: &str) -> Result<(), AppError> {
+    match (lifecycle, presence) {
+        ("active", "present") => Ok(()),
+        ("archived", "present") => Err(AppError::new("notfound.archived")),
+        _ => Err(not_found()),
+    }
+}
+
+fn context_scope(conn: &Connection, context_id: ContextId) -> Result<ScopeTarget, AppError> {
+    let (scope, kind, lifecycle, presence, scope_lifecycle, scope_presence): (
+        [u8; 16],
+        String,
+        String,
+        String,
+        String,
+        String,
+    ) = conn
+        .query_row(
+            "SELECT c.scope_id, c.context_kind, o.lifecycle, o.presence, s.lifecycle, s.presence
+             FROM contexts c
+             JOIN objects o ON o.object_id = c.context_id
+             JOIN objects s ON s.object_id = c.scope_id
+             WHERE c.context_id = ?1",
+            [context_id.to_bytes()],
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                ))
+            },
+        )
+        .optional()?
+        .ok_or_else(not_found)?;
+    require_present(&scope_lifecycle, &scope_presence)?;
+    require_present(&lifecycle, &presence)?;
+    match kind.as_str() {
+        "main" => Ok(ScopeTarget::Story(StoryId::from_bytes(scope))),
+        "library" => Ok(ScopeTarget::Library(LibraryId::from_bytes(scope))),
+        _ => Err(invalid("context_id")),
+    }
+}
+
+fn write_scope(conn: &Connection, context_id: ContextId) -> Result<ScopeTarget, AppError> {
+    let target = context_scope(conn, context_id)?;
+    let features = read_scope_features(conn, target)?;
+    if features
+        .get(LINEAR_FEATURE)
+        .is_some_and(|feature| feature.value)
+    {
+        Ok(target)
+    } else {
+        Err(AppError::new("conflict.state").with_detail(LINEAR_FEATURE))
+    }
+}
+
+#[cfg(test)]
+mod tests;

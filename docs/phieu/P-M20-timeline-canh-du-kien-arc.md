@@ -54,22 +54,22 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm t
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Timeline và loại cảnh
-- [ ] Cảnh dự kiến: tạo, sửa, dời, thứ tự, Lưu trữ
-- [ ] Arc và thành viên
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Timeline và loại cảnh
+- [x] Cảnh dự kiến: tạo, sửa, dời, thứ tự, Lưu trữ
+- [x] Arc và thành viên
 - [ ] Đọc cấu trúc, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Truyện chưa có Chương: tạo 3 cảnh dự kiến ở «Chưa phân bổ», đọc ra đúng thứ tự tạo.
-- [ ] Chèn cảnh giữa cảnh 1 và 2: thứ tự mới đúng, `plan_sort_key` của cảnh 1, 3 không đổi.
-- [ ] Đặt cảnh vào Quyển 1 cùng Truyện: được; vào Quyển của Truyện khác: `input.invalid`.
-- [ ] Arc A gồm Chương 1–3, Arc B gồm Chương 3–5, Chương 6 ngoài Quyển: đọc cấu trúc ra Chương 3 có cả A và B, Chương 6 đúng vị trí kể.
-- [ ] Thêm cùng Chương vào Arc A hai lần: một hàng thành viên.
-- [ ] Tạo Timeline `story` lần hai cho cùng Truyện: trả Timeline có sẵn.
-- [ ] Đổi tên loại «Hành động» rồi tạo Timeline cho Truyện khác: Truyện cũ giữ tên đã đổi.
-- [ ] `tl.lin` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
+- [x] Truyện chưa có Chương: tạo 3 cảnh dự kiến ở «Chưa phân bổ», đọc ra đúng thứ tự tạo.
+- [x] Chèn cảnh giữa cảnh 1 và 2: thứ tự mới đúng, `plan_sort_key` của cảnh 1, 3 không đổi.
+- [x] Đặt cảnh vào Quyển 1 cùng Truyện: được; vào Quyển của Truyện khác: `input.invalid`.
+- [x] Arc A gồm Chương 1–3, Arc B gồm Chương 3–5, Chương 6 ngoài Quyển: đọc cấu trúc ra Chương 3 có cả A và B, Chương 6 đúng vị trí kể.
+- [x] Thêm cùng Chương vào Arc A hai lần: một hàng thành viên.
+- [x] Tạo Timeline `story` lần hai cho cùng Truyện: trả Timeline có sẵn.
+- [x] Đổi tên loại «Hành động» rồi tạo Timeline cho Truyện khác: Truyện cũ giữ tên đã đổi.
+- [x] `tl.lin` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
