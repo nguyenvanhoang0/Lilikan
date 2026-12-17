@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
+pub mod anchor;
 pub(crate) mod body;
 mod empty_drafts;
 pub(super) mod rebuild_rows;

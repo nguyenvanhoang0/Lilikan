@@ -61,13 +61,13 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 ## Tiến độ
 
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Tạo, gắn lại, đánh dấu mất, đọc
+- [x] Ca đỏ theo Bảng ca
+- [x] Tạo, gắn lại, đánh dấu mất, đọc
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca hồi quy ghi rõ).
+- [x] Chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca hồi quy ghi rõ).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
