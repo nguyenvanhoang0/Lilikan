@@ -60,7 +60,7 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Điểm nối N2, cài M4, lớp hợp thành
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -76,4 +76,16 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 Giao diện chọn giữ cảnh; ý tưởng và Wiki đặt ở Quyển; đổi DDL.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm khung Bàn giao và quy tắc Cơ chế trong `phieu-viec.md`, mẫu PR và `SO_HUU.toml` để kiểm phạm vi. Đối chiếu hai ca B2 và quyết định TL trên #321, 17 §5.5, các mục liên quan trong danh mục, hợp đồng, DDL và sổ chủ sở hữu. Xem các đoạn liên quan của `n2_library/structure.rs`, `n2_library/tests/volume.rs`, `m04_tl/scene.rs`, `m04_tl/tests.rs`, `n1_vault/archive.rs`, `n1_vault/object_registry.rs` và `src-tauri/src/library.rs` để xác định đường gọi, biên nhận và cách đặt điểm ngắt cho kế hoạch.
+- **Đã xong** Nhận phiếu ở commit `7cb4ef4` và lập kế hoạch cho sáu ca để chủ dự án xác nhận trên PR nháp.
+- **Kiểm** Cổng `bat-dau` đạt trên `main` tại `f29cc2a`. `python3 tools/quick_check.py` đạt 2/2 cho thay đổi phiếu, `git diff --check` đạt. Ca đỏ và bộ kiểm triển khai chuyển sang phiên sau theo quy trình phiếu Cơ chế.
+- **Còn mở** Xác nhận kế hoạch, chạy sáu ca trên mã cũ, cài điểm nối và chạy bộ kiểm đầy đủ.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo trong phiên này. Số phiên 1.
+
+**Câu hỏi cho chủ dự án**
+
+- Ca 5 cần mở lại cùng ID Quyển đã thành `purged_stub`. Điểm nối nào của N1 được phép dùng? Tạm giữ nguyên quy tắc một chủ ghi và phạm vi phiếu.
+- Nếu cảnh dời sang Quyển khác rồi trở về «Chưa phân bổ», lưu dấu lượt dời ở đâu trong lịch sử hiện có? Hoàn tác chỉ nhận cảnh còn đủ căn cứ chưa dời tiếp.
+- Khi Truyện tắt `tl.lin` và Quyển bật, lượt dời theo thao tác Quyển có theo kiểm quyền hai đầu của P-M20 không? Tạm giữ kiểm hiện có và quay lui khi lỗi.
 
