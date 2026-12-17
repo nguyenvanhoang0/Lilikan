@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu phần cảnh và neo (P-M21, dự kiến), lệnh Tauri Timeline (P-B43, dự kiến).
 - **Bản sửa của** Không có. Bước 7C §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (phần không có neo), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** không; **Mở khóa** P-M21, P-B43 (dự kiến), [P-A32](P-A32-diem-noi-vong-doi-quyen.md)
 
 ## Mục lục đọc
@@ -71,7 +71,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm t
 - [x] Tạo Timeline `story` lần hai cho cùng Truyện: trả Timeline có sẵn.
 - [x] Đổi tên loại «Hành động» rồi tạo Timeline cho Truyện khác: Truyện cũ giữ tên đã đổi.
 - [x] `tl.lin` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Kiểm cục bộ đã đạt, xem CI ở tab Checks của PR.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Kiểm cục bộ đã đạt; CI 5/5 trên `e61e91f`, gộp 17/12 (`b1a13c4`, PR #321).
 
 ### Kiểm tính năng theo nơi thực thi
 

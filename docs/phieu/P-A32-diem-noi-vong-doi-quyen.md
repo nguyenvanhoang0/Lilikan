@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M20](P-M20-timeline-canh-du-kien-arc.md) (B2 chuyển sang đây), P-M17 (ý tưởng đặt ở Quyển sẽ đăng ký cùng điểm nối).
 - **Bản sửa của** Không có. Tách từ B2 của PR #321 theo quyết định TL trên #321 (issuecomment-7798860507) và Dừng vá vòng 2.
 
-- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M20](P-M20-timeline-canh-du-kien-arc.md); **Mở khóa** không
 
 ## Mục lục đọc
@@ -21,6 +21,10 @@
 ## Mục tiêu
 
 Xóa mặc định Quyển chỉ có cảnh dự kiến, hoặc Lưu trữ Quyển có Chương và cảnh dự kiến: cùng ID cảnh về «Chưa phân bổ» cấp Truyện trong cùng giao dịch với thao tác Quyển, giữ khóa xếp và thành viên Arc. N2 không đọc ghi bảng Timeline.
+
+## Điểm nối
+
+`P-M20` (PR #321, `b1a13c4`) → `modules/m04_tl/`: cảnh dự kiến lưu ở `tl_scenes.volume_id`, khóa xếp `plan_sort_key`; ca dùng dời cảnh và kiểm tính năng tại nơi đi, nơi đến đã có (`scene.rs`), dùng lại để dời về «Chưa phân bổ»; bộ thử mẫu ở `m04_tl/tests*`. N2: `foundation/n2_library/volume.rs` `lib_volume_delete` (xóa, Lưu trữ theo `VolumeDeleteMode`).
 
 ## Phạm vi sửa
 
