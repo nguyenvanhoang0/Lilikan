@@ -53,6 +53,9 @@ pub(crate) struct AppState {
     pick_folder: FolderPicker,
     pick_zip: FolderPicker,
     pub(crate) jobs: crate::jobs::Jobs,
+    #[cfg(test)]
+    pub(crate) backup_codec:
+        Option<Arc<dyn lilikan_core::foundation::n1_vault::package::PackageCodec>>,
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
@@ -75,6 +78,8 @@ impl AppState {
             pick_folder,
             pick_zip: Box::new(|| None),
             jobs: crate::jobs::Jobs::default(),
+            #[cfg(test)]
+            backup_codec: None,
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
             recorder: Mutex::new(recorder),

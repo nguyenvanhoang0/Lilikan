@@ -2,6 +2,7 @@
 
 mod activity;
 mod backup;
+mod configuration;
 mod diagnostics;
 mod editor;
 mod import_export;
@@ -66,6 +67,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         backup::manual::vault_backup_list,
         backup::manual::vault_backup_now,
         backup::vault_backup_restore,
+        configuration::cfg_local_set,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,
         jobs::vault_job_status,

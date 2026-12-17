@@ -2,16 +2,14 @@
 
 use std::{
     fs,
-    path::Path,
-    sync::{Mutex, mpsc},
+    sync::{Arc, Mutex, mpsc},
 };
 
 use lilikan_core::{
-    common::{clock::SystemClock, error::AppError},
+    common::error::AppError,
     foundation::n1_vault::{
-        backup::Backup,
-        package::{CodecRegistry, ModuleRecords, PackageCodec, PackageScope, PackageSelection},
-        storage::{DbFile, Vault},
+        package::{ModuleRecords, PackageCodec, PackageSelection},
+        storage::DbFile,
     },
     modules::m02_wiki::WikiProfileRecord,
 };
@@ -19,11 +17,10 @@ use rusqlite::{Connection, params};
 use serde_json::Value;
 
 use super::*;
-use crate::backup::manual::with_backup_request;
 
 struct WikiFixture {
     profile: Uuid,
-    capture: Option<(mpsc::Sender<()>, Mutex<mpsc::Receiver<()>>)>,
+    capture: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
 }
 
 impl PackageCodec for WikiFixture {
@@ -43,13 +40,10 @@ impl PackageCodec for WikiFixture {
             [self.profile.as_bytes()],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
-        if let Some((entered, release)) = &self.capture {
+        let capture = self.capture.lock().unwrap().take();
+        if let Some((entered, release)) = capture {
             entered.send(()).unwrap();
-            release
-                .lock()
-                .unwrap()
-                .recv_timeout(Duration::from_secs(15))
-                .unwrap();
+            release.recv_timeout(Duration::from_secs(15)).unwrap();
         }
         Ok(ModuleRecords {
             records: vec![json!({
@@ -71,23 +65,6 @@ impl PackageCodec for WikiFixture {
     }
 }
 
-fn backup_story(
-    vault: &Vault,
-    destination: &Path,
-    story: Uuid,
-    job: Uuid,
-    codec: &WikiFixture,
-) -> Result<(), AppError> {
-    let clock = SystemClock::default();
-    let backup = Backup::new(vault, &clock);
-    let mut codecs = CodecRegistry::default();
-    codecs.register(codec)?;
-    with_backup_request(destination, PackageScope::Story(story), 1, 1, |request| {
-        backup.run(job, request, &codecs, &AtomicBool::new(false))?;
-        Ok(())
-    })
-}
-
 #[test]
 fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
     // Nghiệm thu P-B24: dấu đổi ở cùng mốc, đọc thế hệ cũ khi lượt mới qua biên chụp.
@@ -97,7 +74,14 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
     fs::create_dir(&folder).unwrap();
     fs::create_dir(&destination).unwrap();
     let data = root.path().join("data");
-    let app = Harness::with_picker(&data, Some(folder));
+    let profile = Uuid::new_v4();
+    let codec = Arc::new(WikiFixture {
+        profile,
+        capture: Mutex::default(),
+    });
+    let mut state = AppState::new(data.clone(), Box::new(move || Some(folder.clone())), None);
+    state.backup_codec = Some(codec.clone());
+    let app = Harness::start(state);
     let opened = app.open_vault();
     let story: Uuid = serde_json::from_value(
         app.call("lib_story_create", json!({"op_id": Uuid::new_v4()}))["story_id"].clone(),
@@ -110,7 +94,6 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         .unwrap()
         .vault
         .clone();
-    let profile = Uuid::new_v4();
     vault
         .write(DbFile::Workspace, |tx| {
             tx.execute(
@@ -134,19 +117,15 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         .unwrap();
 
     let first = Uuid::new_v4();
-    backup_story(
-        &vault,
-        &destination,
-        story,
-        first,
-        &WikiFixture {
-            profile,
-            capture: None,
-        },
-    )
-    .unwrap();
     let request = json!({"destination": destination, "scope": {"kind": "story", "id": story},
         "policy_version": 1, "config_version": 1});
+    let mut backup = request.clone();
+    backup["op_id"] = json!(first);
+    assert_eq!(
+        app.call("vault_backup_now", backup.clone())["job_id"],
+        first.to_string()
+    );
+    assert_eq!(finish(&app, first)["phase"], "done");
     let covered = app.call("vault_backup_list", request.clone());
     assert_eq!(covered["state"], "up_to_date", "{covered}");
     assert!(
@@ -176,22 +155,21 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
     let (entered, wait_entered) = mpsc::channel();
     let (release, wait_release) = mpsc::channel();
     let second = Uuid::new_v4();
-    let worker = std::thread::spawn(move || {
-        let codec = WikiFixture {
-            profile,
-            capture: Some((entered, Mutex::new(wait_release))),
-        };
-        backup_story(&vault, &destination, story, second, &codec)
-    });
+    *codec.capture.lock().unwrap() = Some((entered, wait_release));
+    backup["op_id"] = json!(second);
+    assert_eq!(
+        app.call("vault_backup_now", backup.clone())["job_id"],
+        second.to_string()
+    );
     wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
     let running = app.call("vault_backup_list", request.clone());
     assert_eq!(running["state"], "running");
     assert_eq!(running["generations"], covered["generations"]);
     assert_eq!(running["coverage"], covered["coverage"]);
     release.send(()).unwrap();
-    worker.join().unwrap().unwrap();
+    assert_eq!(finish(&app, second)["phase"], "done");
 
-    let current = app.call("vault_backup_list", request);
+    let current = app.call("vault_backup_list", request.clone());
     assert_eq!(current["state"], "up_to_date");
     assert_eq!(current["coverage"]["generation_id"], second.to_string());
     assert_eq!(
@@ -202,6 +180,29 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         current["coverage"]["shared_deps_stamp"],
         covered["coverage"]["shared_deps_stamp"]
     );
+
+    let (entered, wait_entered) = mpsc::channel();
+    let (release, wait_release) = mpsc::channel();
+    let cancelled = Uuid::new_v4();
+    *codec.capture.lock().unwrap() = Some((entered, wait_release));
+    backup["op_id"] = json!(cancelled);
+    assert_eq!(
+        app.call("vault_backup_now", backup)["job_id"],
+        cancelled.to_string()
+    );
+    wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
+    let cancel = app.call(
+        "vault_job_cancel",
+        json!({"job_id": cancelled, "op_id": Uuid::new_v4()}),
+    );
+    assert_eq!(cancel, json!({"cancelled": true}));
+    release.send(()).unwrap();
+    let outcome = finish(&app, cancelled);
+    assert_eq!(outcome["phase"], "cancelled", "{outcome}");
+    assert_eq!(outcome["error"]["code"], "op.cancelled");
+    let after_cancel = app.call("vault_backup_list", request);
+    assert_eq!(after_cancel["coverage"], current["coverage"]);
+    assert_eq!(after_cancel["generations"], current["generations"]);
 }
 
 #[test]

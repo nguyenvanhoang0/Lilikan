@@ -58,6 +58,8 @@ pub(crate) fn vault_backup_now(
         req.policy_version,
         req.config_version
     ]);
+    #[cfg(test)]
+    let codec = state.backup_codec.clone();
     state.jobs.start(
         job_id,
         identity,
@@ -72,12 +74,15 @@ pub(crate) fn vault_backup_now(
         move |cancel| {
             let clock = SystemClock::default();
             let backup = Backup::new(&vault, &clock);
+            let codecs = CodecRegistry::default();
+            #[cfg(test)]
+            let codecs = with_test_codec(codecs, codec.as_deref())?;
             with_backup_request(
                 &destination,
                 req.scope.into(),
                 req.policy_version,
                 req.config_version,
-                |request| backup.run(job_id, request, &CodecRegistry::default(), cancel),
+                |request| backup.run(job_id, request, &codecs, cancel),
             )?;
             vault.job_status(job_id)
         },
@@ -179,12 +184,15 @@ pub(crate) fn vault_backup_list(
     let session = state.session()?;
     let clock = SystemClock::default();
     let backup = Backup::new(&session.vault, &clock);
+    let codecs = CodecRegistry::default();
+    #[cfg(test)]
+    let codecs = with_test_codec(codecs, state.backup_codec.as_deref())?;
     let status = with_backup_request(
         Path::new(&req.destination),
         req.scope.into(),
         req.policy_version,
         req.config_version,
-        |request| backup.status(request, &CodecRegistry::default()),
+        |request| backup.status(request, &codecs),
     )?;
     Ok(VaultBackupListRes {
         state: status.state.into(),
@@ -194,7 +202,7 @@ pub(crate) fn vault_backup_list(
 }
 
 /// Dùng chung chính sách và dấu phụ thuộc cho lượt chụp và lượt đọc độ phủ.
-pub(crate) fn with_backup_request<T>(
+fn with_backup_request<T>(
     destination: &Path,
     scope: PackageScope,
     policy_version: u32,
@@ -218,4 +226,15 @@ pub(crate) fn with_backup_request<T>(
         config_version,
         shared_dependencies: Some(read_stamp),
     })
+}
+
+#[cfg(test)]
+fn with_test_codec<'a>(
+    mut codecs: CodecRegistry<'a>,
+    codec: Option<&'a dyn lilikan_core::foundation::n1_vault::package::PackageCodec>,
+) -> Result<CodecRegistry<'a>, AppError> {
+    if let Some(codec) = codec {
+        codecs.register(codec)?;
+    }
+    Ok(codecs)
 }

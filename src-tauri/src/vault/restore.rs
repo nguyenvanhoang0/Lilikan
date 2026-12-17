@@ -74,6 +74,12 @@ fn conflict() -> AppError {
 /// Cổng sổ đăng ký do lõi gọi ở ba biên của A17.
 pub(crate) struct RegistryRestore<'a>(pub(crate) &'a Path);
 
+/// ID dành cho lượt phục hồi và đích đã công bố, nếu mục kho đã chốt.
+pub(crate) struct RestoreJob {
+    pub(crate) vault_id: Uuid,
+    pub(crate) vault_folder: Option<String>,
+}
+
 impl RegistryRestore<'_> {
     /// Gốc vùng tạm riêng cùng ổ với Workspace chính thức.
     pub(crate) fn staging_root(&self) -> PathBuf {
@@ -86,14 +92,17 @@ impl RegistryRestore<'_> {
     }
 
     /// Đọc kết cục đăng ký mà không chạy phục hồi hoặc mở kho.
-    pub(crate) fn registered_job(&self, job_id: Uuid) -> Result<Option<(bool, Uuid)>, AppError> {
+    pub(crate) fn registered_job(&self, job_id: Uuid) -> Result<Option<RestoreJob>, AppError> {
         let registry = Registry::peek(self.0)?;
         Ok(registry
             .file
             .restores
             .0
             .get(&job_id)
-            .map(|entry| (entry.phase == Phase::Registered, entry.vault_id)))
+            .map(|entry| RestoreJob {
+                vault_id: entry.vault_id,
+                vault_folder: (entry.phase == Phase::Registered).then(|| entry.folder.clone()),
+            }))
     }
 }
 

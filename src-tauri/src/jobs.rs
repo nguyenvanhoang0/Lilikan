@@ -263,17 +263,21 @@ pub(crate) fn vault_job_status(
 }
 
 fn status_from_disk(state: &AppState, job_id: Uuid) -> Result<VaultJobStatusRes, AppError> {
-    if let Some((registered, vault_id)) =
-        RegistryRestore(state.data_directory()).registered_job(job_id)?
-    {
+    if let Some(job) = RegistryRestore(state.data_directory()).registered_job(job_id)? {
+        let receipt = job.vault_folder.map(|folder| {
+            json!({
+                "vault_id": job.vault_id,
+                "vault_folder": folder,
+            })
+        });
         return Ok(JobStatus {
-            phase: if registered {
+            phase: if receipt.is_some() {
                 JobPhase::Done
             } else {
                 JobPhase::Failed
             },
             item_count: 0,
-            receipt: registered.then(|| json!({ "vault_id": vault_id })),
+            receipt,
         }
         .into());
     }
