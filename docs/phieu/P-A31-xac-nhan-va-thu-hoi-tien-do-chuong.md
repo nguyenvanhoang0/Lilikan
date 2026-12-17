@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) (gọi ca dùng này trong cùng giao dịch khi xác nhận Sẵn sàng đăng và ghi lần đăng).
 - **Bản sửa của** Không có. Tách từ danh sách đợt 3 ngày 17/12: `work_progress` thuộc N2 nhưng chưa có ca dùng ghi.
 
-- **Làn** A · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** không; **Mở khóa** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)
 
 ## Mục lục đọc
