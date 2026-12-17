@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) (gọi ca dùng này trong cùng giao dịch khi xác nhận Sẵn sàng đăng và ghi lần đăng).
 - **Bản sửa của** Không có. Tách từ danh sách đợt 3 ngày 17/12: `work_progress` thuộc N2 nhưng chưa có ca dùng ghi.
 
-- **Làn** A · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** không; **Mở khóa** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)
 
 ## Mục lục đọc
@@ -61,7 +61,7 @@ N2 có ca dùng ghi và đọc tiến độ Chương: xác nhận một mốc (`
 - [x] Thu hồi hai lần: lần hai `conflict.state`.
 - [x] Ca dùng chạy trong giao dịch của bên gọi; bên gọi hủy giao dịch thì không còn hàng nào.
 - [x] Dọn lịch sử sau cửa sổ tự lưu xóa bản tự lưu đối chứng chưa xác nhận và giữ nội dung revision đã xác nhận.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks của PR).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks của PR).
 
 ## Không làm
 
@@ -72,5 +72,6 @@ N2 có ca dùng ghi và đọc tiến độ Chương: xác nhận một mốc (`
 - **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm Hợp đồng của P-M24 để đối chiếu điểm nối, 17 §5.3, tham số lịch sử, mã và ca thử N4 để chọn cửa sổ dọn và cách đọc revision. Đọc `duyet-pr.md` §1, §7, ghi chú về phiếu dọn dẹp và #232 để đối chiếu lỗi CI và phạm vi sửa.
 - **Đã xong** N2 xác nhận, thu hồi và đọc mốc theo Chương, ngữ cảnh và ngôn ngữ. Ghi các quyết định của TL về MHT, thẻ ngôn ngữ và ID thu hồi. Ca `pruning_keeps_the_confirmed_autosave_readable` đọc được bản đã xác nhận sau khi dọn, đồng thời xác nhận bản tự lưu đối chứng đã bị dọn.
 - **Kiểm** 795 ca lõi đạt, gồm cả 10 ca P-A31, và một ca bỏ qua có sẵn. Đạt `cargo fmt --check`, Clippy lõi, kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm. Hai lệnh Rust toàn workspace trên Cloud dừng ở GLib/GObject/GIO. Kết quả toàn workspace ở Checks của PR.
-- **Còn mở** Điều kiện CI xanh trên Windows, theo dõi dấu khởi động chậm của ca mở lại ở #232. Helper lỗi vào lượt dọn mã. P-M24 nối ca dùng với đích đăng và lần đăng. [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232) · [#324](https://github.com/nguyenvanhoang0/Lilikan/issues/324) · [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)
+- **Đã gộp** PR #319 (`b670f7c`) trên `fd2f0f9`; TL gỡ Chặn CI sau khi job Rust Windows chạy lại đạt, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49976383165).
+- **Còn mở** Theo dõi dấu khởi động chậm của ca mở lại ở #232. Helper lỗi vào lượt dọn mã. P-M24 nối ca dùng với đích đăng và lần đăng. [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232) · [#324](https://github.com/nguyenvanhoang0/Lilikan/issues/324) · [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)
 - **Tiêu hao** 2 phiên. Cloud không cung cấp số % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
