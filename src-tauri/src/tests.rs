@@ -34,6 +34,7 @@ mod activity;
 mod incident;
 
 mod package_jobs;
+pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]
 mod reopen;
@@ -41,7 +42,7 @@ mod reopen;
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 
-struct Harness {
+pub(crate) struct Harness {
     _app: tauri::App<MockRuntime>,
     webview: WebviewWindow<MockRuntime>,
 }
@@ -58,7 +59,7 @@ impl Harness {
         Self { _app: app, webview }
     }
 
-    fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
+    pub(crate) fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
         Self::start(AppState::new(
             workspace.to_path_buf(),
             Box::new(move || picked.clone()),
@@ -88,7 +89,7 @@ impl Harness {
         .map(|response| response.deserialize().unwrap())
     }
 
-    fn call(&self, cmd: &str, req: Value) -> Value {
+    pub(crate) fn call(&self, cmd: &str, req: Value) -> Value {
         self.invoke(cmd, req)
             .unwrap_or_else(|error| panic!("{cmd} failed: {error}"))
     }
