@@ -139,7 +139,8 @@
     position: relative;
     inline-size: var(--line-height-body);
     border-radius: var(--radius-control);
-    background: var(--color-rail-active);
+    background: var(--color-logo-bg);
+    color: var(--color-logo-text);
     font: var(--font-size-heading) var(--font-writing);
   }
 

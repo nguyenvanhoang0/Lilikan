@@ -129,14 +129,12 @@
     /* Cao dải `--frame-height` (36 px) do vỏ đặt, vì thanh điều hướng nằm ngay dưới dải. Vùng bấm theo A19
        mục 1, Quy tắc · Kích thước: 44 = 32 + 12. */
     --frame-target: calc(var(--space-6) + var(--space-3));
-    /* Đỏ đất của nút Đóng khi trỏ và khi nhấn (A19 mục 1, Trạng thái nút); chưa có token chung. */
-    --frame-close: #b13a2b;
-    --frame-close-pressed: #962f22;
 
     display: flex;
     align-items: stretch;
     block-size: var(--frame-height);
     background: var(--color-rail);
+    box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--color-rail-line);
     color: var(--color-rail-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-secondary);
@@ -159,12 +157,24 @@
     inline-size: 22px;
     block-size: 22px;
     margin-inline: var(--space-3) 10px;
-    border: 1px solid rgb(255 255 255 / 0.2);
+    position: relative;
+    border: var(--border-width) solid var(--color-logo-line);
     border-radius: 7px;
-    background: rgb(255 255 255 / 0.09);
-    font-weight: var(--font-weight-strong);
-    font-size: var(--font-size-heading);
-    line-height: 1;
+    background: var(--color-logo-bg);
+    color: var(--color-logo-text);
+    font: var(--font-weight-medium) var(--font-size-heading) / 1
+      var(--font-writing);
+  }
+
+  .mark::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--space-1);
+    inset-block-end: var(--space-1);
+    inline-size: calc(var(--space-1) - var(--border-width));
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background: var(--color-logo-dot);
   }
 
   .bar {
@@ -208,7 +218,7 @@
     padding-inline: 10px;
     border-radius: 999px;
     background: var(--color-rail-active);
-    color: #fff;
+    color: var(--color-rail-active-text);
     font-size: var(--font-size-label);
   }
 
@@ -272,17 +282,20 @@
     stroke-linejoin: round;
   }
 
-  /* Trỏ: nền sáng 10 % (nét của thanh có độ đậm 80 %, nên 12,5 % của nét là 10 %). Nhấn: 22 %. */
   button:hover::before {
-    background: color-mix(in srgb, var(--color-rail-text) 12.5%, transparent);
+    background: var(--color-rail-hover);
+  }
+
+  button:active {
+    color: var(--color-rail-active-text);
   }
 
   button:active::before {
     background: var(--color-rail-active);
   }
 
-  .close:hover {
-    color: #fff;
+  .close:is(:hover, :active) {
+    color: var(--color-on-frame-close);
   }
 
   .close:hover::before {
@@ -307,6 +320,10 @@
 
   /* Tương phản cao: màu hệ thống, bỏ đỏ đất, viền 1 px quanh ô khi trỏ. */
   @media (forced-colors: active) {
+    .frame {
+      forced-color-adjust: none;
+    }
+
     button {
       color: ButtonText;
     }
@@ -316,10 +333,11 @@
     button:active::before,
     .close:active::before {
       background: transparent;
-      outline: 1px solid Highlight;
+      outline: var(--border-width) solid Highlight;
     }
 
-    .close:hover {
+    button:active,
+    .close:is(:hover, :active) {
       color: ButtonText;
     }
   }

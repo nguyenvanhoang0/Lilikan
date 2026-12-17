@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B40`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B40`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 209–214 | 209–214 | 185 |
-| 2 | `app/src/lib/ui/token/tokens.css` | dòng 60–190 | 60–190 | 413 |
-| 3 | `app/src/app/TitleBar.svelte` | dòng 130–145 | 130–145 | 60 |
+| 2 | `app/src/lib/ui/token/tokens.css` | dòng 63–243 | 63–243 | 544 |
+| 3 | `app/src/app/TitleBar.svelte` | dòng 128–143 | 128–143 | 65 |
 
 Ngoài bảng: `app/src/app/Navbar.svelte` dòng 108–135 (nền, chữ, logo); `docs/thiet-ke/README.md` mục «16/12 chiều · … thanh theo chủ đề»; `app/src/lib/ui/catalog/` để xem thanh ở năm chủ đề.
 
@@ -63,18 +63,18 @@ Không migration, không bảng mới.
 
 ## Tiến độ
 
-- [ ] Bảng màu và token trong `tokens.css`
-- [ ] Navbar, TitleBar, vỏ khác, Tương phản cao
+- [x] Bảng màu và token trong `tokens.css`
+- [x] Navbar, TitleBar, vỏ khác, Tương phản cao
 - [ ] Catalog, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: với mỗi chủ đề trong năm, màu nền thanh điều hướng tính ra bằng bảng và dải tiêu đề cùng màu với thanh.
-- [ ] Ca: ở cả năm chủ đề, tính trên màu tính ra của trang: chữ thanh trên nền thanh ≥ 4,5 : 1; biểu tượng trên nền thanh ≥ 3 : 1; chữ và biểu tượng của mục đang mở trên **nền mục đang mở** ≥ 4,5 : 1. Nền mục đang mở so với nền thanh không đo (Sáng, Tối chỉ khoảng 1,8 : 1); mục đang mở được phân biệt bằng hình theo ca kế.
-- [ ] Ca: mục đang mở khác mục thường cả về nền lẫn hình (bo góc), không chỉ màu.
-- [ ] Ca: `sys` theo hệ thống Sáng ra thanh Sáng, hệ thống Tối ra thanh Tối; đổi chủ đề không tải lại trang.
-- [ ] Ca: `forced-colors: active` → thanh, dải tiêu đề và mục đang mở dùng màu hệ thống.
-- [ ] Ca: cả bốn vị trí thanh điều hướng có đường kẻ đúng mép phía vùng trang ở chủ đề có đường kẻ, và không kẻ ở Sáng, Tối.
+- [x] Ca: với mỗi chủ đề trong năm, màu nền thanh điều hướng tính ra bằng bảng và dải tiêu đề cùng màu với thanh.
+- [x] Ca: ở cả năm chủ đề, tính trên màu tính ra của trang: chữ thanh trên nền thanh ≥ 4,5 : 1; biểu tượng trên nền thanh ≥ 3 : 1; chữ và biểu tượng của mục đang mở trên **nền mục đang mở** ≥ 4,5 : 1. Nền mục đang mở so với nền thanh không đo (Sáng, Tối chỉ khoảng 1,8 : 1); mục đang mở được phân biệt bằng hình theo ca kế.
+- [x] Ca: mục đang mở khác mục thường cả về nền lẫn hình (bo góc), không chỉ màu.
+- [x] Ca: `sys` theo hệ thống Sáng ra thanh Sáng, hệ thống Tối ra thanh Tối; đổi chủ đề không tải lại trang.
+- [x] Ca: `forced-colors: active` → thanh, dải tiêu đề và mục đang mở dùng màu hệ thống.
+- [x] Ca: cả bốn vị trí thanh điều hướng có đường kẻ đúng mép phía vùng trang ở chủ đề có đường kẻ, và không kẻ ở Sáng, Tối.
 - [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (thanh, dải tiêu đề, logo hài hòa với nền); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md), không chặn `xong` ([phien-code.md](../quy-trinh/phien-code.md) §1).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
 
