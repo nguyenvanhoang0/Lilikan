@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Bước 7C §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (phần không có neo), danh sách đợt 3 ngày 17/12.
 
 - **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
-- **Cần có trước** Phiếu TL cho điểm nối N2/M4 phải được gộp trước bản sửa B2. **Mở khóa** P-M21, P-B43 (dự kiến)
+- **Cần có trước** không; **Mở khóa** P-M21, P-B43 (dự kiến), [P-A32](P-A32-diem-noi-vong-doi-quyen.md)
 
 ## Mục lục đọc
 
@@ -36,7 +36,7 @@ Tác giả lập Timeline của Truyện, ghi cảnh dự kiến khi chưa có D
 - **Cảnh dự kiến:** tạo `objects` kind `tl_scene` và hàng `tl_scenes` (`planning_code = planned`), `volume_id` tùy chọn; sửa tiêu đề, tóm tắt, loại; dời giữa «Chưa phân bổ» (`volume_id` NULL) và một Quyển cùng Truyện (17 §2.4: khác Truyện thì `input.invalid`); đổi thứ tự dự kiến bằng `plan_sort_key` (chuỗi xếp được chèn giữa, không đánh số lại các cảnh khác); Lưu trữ và khôi phục qua `archive.rs`.
 - **Arc:** tạo, đổi tên, đổi màu; thêm, gỡ thành viên là cảnh hoặc Chương của cùng ngữ cảnh (`tl_arc_members`, chỉ mục duy nhất chặn trùng); một Chương hoặc cảnh thuộc được nhiều Arc. Các Timeline độc lập trong cùng ngữ cảnh Thư viện dùng chung danh sách Arc, kể cả Arc rỗng. Lớp phủ của mỗi Timeline chỉ gắn lên cảnh của Timeline đó.
 - **Đọc:** cấu trúc theo thứ tự kể: Quyển → Chương (đọc từ N2), Chương ngoài Quyển đúng vị trí kể, nhóm «Chưa phân bổ» và cảnh dự kiến theo `plan_sort_key`; mỗi mục kèm danh sách `arc_id` phủ lên. Giữ khóa cảnh cũ, kể cả khóa rỗng hoặc trùng. Đọc theo khóa, thời điểm tạo rồi ID cảnh. Khi hết khe chèn, trả `conflict.state` và giữ nguyên các hàng cũ.
-- Ghi kiểm `tl.lin` bật; tắt thì `conflict.state`, đọc vẫn chạy. Khi tạo cảnh, xét tại Quyển đích nếu có Quyển, hoặc tại ngữ cảnh khi tạo cảnh Chưa phân bổ.
+- Ghi kiểm `tl.lin` theo nơi thực thi. Tính năng tắt trả `conflict.state`, đọc vẫn chạy. Tạo cảnh dùng Quyển đích hoặc ngữ cảnh của nhóm Chưa phân bổ. Sửa, Lưu trữ và khôi phục dùng vị trí hiện hành. Dời kiểm cả nơi đi và nơi đến. Arc dùng phạm vi ngữ cảnh. `create_story_scene` nhận ngữ cảnh Truyện và tên Timeline từ bên gọi, có thể khởi tạo Timeline trong cùng giao dịch ghi cảnh. `create_scene` dùng khi đã có khóa Timeline.
 - Không phát sự kiện mới; không có bộ chiếu tìm kiếm (Tìm cảnh là `search.scene`, mức Nâng cao).
 
 ## Miền hỗ trợ
@@ -59,7 +59,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm t
 - [x] Cảnh dự kiến: tạo, sửa, dời, thứ tự, Lưu trữ
 - [x] Arc và thành viên
 - [x] Đọc cấu trúc, bộ kiểm đầy đủ, Bàn giao
-- [ ] B2 về vòng đời Quyển, sau khi phiếu TL cho điểm nối N2/M4 được gộp
+- [x] Kiểm khả dụng tại nơi thực thi theo quyết định TL 17/12
 
 ## Nghiệm thu
 
@@ -73,28 +73,24 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm t
 - [x] `tl.lin` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Kiểm cục bộ đã đạt, xem CI ở tab Checks của PR.
 
-### B2 · Xóa, Lưu trữ, Hoàn tác và Khôi phục Quyển
+### Kiểm tính năng theo nơi thực thi
 
-- [ ] Xóa mặc định Quyển có 0 Chương và 1 cảnh dự kiến. Cảnh hiện ở «Chưa phân bổ» cấp Truyện với cùng ID, dữ liệu, `plan_sort_key` và thành viên Arc.
-- [ ] Lưu trữ Quyển có 1 Chương và 1 cảnh dự kiến. Quyển và Chương vào Lưu trữ. Cảnh hiện ở «Chưa phân bổ» cấp Truyện với cùng ID, dữ liệu, `plan_sort_key` và thành viên Arc.
-- [ ] Mô phỏng ngắt sau khi dời cảnh và trước khi chốt thao tác Quyển. Vị trí của cảnh, trạng thái Quyển và trạng thái Chương cùng quay lui.
-- [ ] Lượt đầu ghi thành công nhưng bên gọi chưa nhận kết quả. Gửi lại cùng `op_id` chỉ có một lượt dời cảnh.
-- [ ] Sau khi hai cảnh về Truyện, dời tiếp cảnh 2 sang một Quyển khác rồi Hoàn tác thao tác Quyển ban đầu. Cảnh 1 về Quyển ban đầu. Cảnh 2 giữ vị trí mới.
-- [ ] Khôi phục thông thường Quyển đã Lưu trữ. Quyển và Chương trở lại vị trí cũ. Cảnh đã chuyển mặc định vẫn ở «Chưa phân bổ» cấp Truyện.
+- [x] Truyện tắt và Quyển bật. Tạo được cảnh đầu tiên cùng một Timeline Truyện. Gửi lại cùng `op_id` trả cùng cảnh. Tạo cảnh thứ hai dùng chung Timeline.
+- [x] Truyện bật và Quyển tắt. Tạo cảnh đầu tiên bị từ chối trước khi ghi Timeline hoặc cảnh.
+- [x] Ép lỗi tại lệnh chèn cảnh đầu tiên sau khi đã ghi Timeline và đối tượng. Cả Timeline, loại cảnh mặc định và đối tượng cảnh quay lui. Gửi lại thành công chỉ tạo một Timeline và một cảnh.
+- [x] Sửa cảnh kiểm theo Quyển hiện hành ở cả hai chiều ghi đè Truyện–Quyển.
+- [x] Dời cảnh kiểm cả hai đầu, kể cả khi một đầu là Chưa phân bổ. Lượt từ chối giữ nguyên vị trí và khóa.
+- [x] Lưu trữ và khôi phục cảnh kiểm theo vị trí đã lưu. Lượt từ chối giữ vòng đời cũ, lượt thành công giữ vị trí.
 
 ## Không làm
 
 Phần cảnh, neo, Cần xử lý (P-M21); hợp đồng đọc `timeline.v1` thật (P-M22); Wiki theo Chương và cảnh (P-M28); lệnh Tauri, giao diện. Lựa chọn cho cảnh đi theo Quyển vào Lưu trữ thuộc phiếu giao diện sau.
 
-## Quyết định của TL
-
-**B2 còn Chặn.** Tách điểm nối N2/M4 sang phiếu TL riêng. N2 giữ đường gọi hiện hành của xóa, Lưu trữ và Hoàn tác Quyển, đồng thời mở giao dịch Workspace. Lớp hợp thành chuyển cùng giao dịch cho ca dùng M4 để M4 dời và phục hồi vị trí cảnh. Điểm nối chạy trên đường gọi bình thường và trước bước xóa Quyển kiểm khóa ngoại. Việc đọc và ghi vị trí cảnh đi qua M4. Các ca B2 áp dụng cho kho MHT-02 và Truyện ở nhánh chính. B2 giữ mức Chặn tới khi Hà chạy lại hai ca gốc và các ca hồi quy ở mục Nghiệm thu. [Quyết định TL trên PR #321](https://github.com/nguyenvanhoang0/Lilikan/pull/321#issuecomment-7798860507) · [Đặc tả 02/12 §§3.1–3.2](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so)
-
 ## Bàn giao
 
-- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 17 §4.1 và đặc tả 02/12 §§3.1–3.2 để đối chiếu B1/B2, `duyet-pr.md` mục Bản sửa không tự mở rộng để xác định phạm vi. Tra N2 `volume.rs` để xác định chỗ chuyển vị trí cảnh trong giao dịch. Đã ghi quyết định TL ngày 17/12 về điểm nối N2/M4 và các ca B2.
-- **Đã xong** B1 kiểm `tl.lin` tại Quyển đích khi tạo cảnh và tại ngữ cảnh khi tạo cảnh Chưa phân bổ. Hai Timeline Thư viện cùng thấy Arc dùng chung, kể cả Arc rỗng, và chỉ phủ lên cảnh của Timeline đang đọc. Cảnh cũ giữ khóa và thứ tự khóa → thời điểm tạo → ID. Chèn khi hết khe trả `conflict.state`. Commit `ae27394`.
-- **Kiểm** Trên `3e4bd7e`, `cargo test -p lilikan-core --lib modules::m04_tl::tests::review_b` đỏ 4/4 ca tái hiện. Hai ca B1 đỏ ở hai chiều bật/tắt. Hai ca B2 tái hiện lỗi FK khi xóa và mất cảnh khỏi nhóm đang đọc khi Lưu trữ. Sau sửa, 14 ca M4 đạt cùng bộ Rust, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm.
-- **Tự kiểm** Đã đọc báo cáo mới nhất, góp ý gắn dòng và quyết định TL. Ca đỏ B1 gọi đúng lệnh ghi, bản sửa kiểm tại đích trong cùng giao dịch. B2 vẫn thiếu hành vi đã chốt.
-- **Còn mở** B1 chờ Hà kiểm vòng 2. B2 còn Chặn và chờ phiếu TL cho điểm nối N2/M4 được gộp. Tách khóa xếp phân số và điều kiện đọc N2 sang lượt dọn mã có TL chốt. P-M21, P-M22 và P-B43 xử lý các phần tiếp theo.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. Số phiên 3.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Tra 17 §4.1, ma trận điều hướng dòng 286–293 và chữ ký đọc cấu hình N6 để đối chiếu nơi thực thi. Tra ca đổi Doc trong `src-tauri/src/tests/activity.rs` để chẩn đoán lượt kiểm nhanh. Đọc quyết định gỡ Dừng vá trên [PR TL #331](https://github.com/nguyenvanhoang0/Lilikan/pull/331).
+- **Đã xong** Tạo cảnh đầu và khởi tạo Timeline trong cùng giao dịch, kiểm `tl.lin` ở đích trước khi ghi. Sửa, Lưu trữ và khôi phục dùng vị trí hiện hành. Dời kiểm cả hai đầu. Tạo cảnh tại Quyển bật hoạt động khi Truyện tắt. Commit mã `337ca54`.
+- **Kiểm** `cargo test -p lilikan-core --lib modules::m04_tl::tests::review_r2` đỏ 7/7 trên `ef4e20d`. Ca cảnh đầu đi qua luồng cũ tạo Timeline rồi tạo cảnh. Ca ép lỗi chạm lệnh chèn sau khi đã ghi Timeline và đối tượng. Sau sửa, 21/21 ca M4 đạt. Bộ Rust, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt. Ca Tauri đổi Doc đỏ ở lượt nhanh, sau đó xanh khi chạy riêng và khi chạy lại toàn bộ với `RUST_TEST_THREADS=3`. Xem CI trên PR.
+- **Tự kiểm** Đã rà góp ý và quyết định TL. Phép kiểm ở nơi thực thi dùng chung trong các ca dùng cảnh. Kiểm đích, khởi tạo Timeline và ghi cảnh dùng cùng giao dịch. Các ca ngoài phạm vi hiện tại theo quyết định TL.
+- **Còn mở** Hà kiểm lại phần tính năng theo phạm vi PR TL #331. B2 về vòng đời Quyển thuộc [P-A32](P-A32-diem-noi-vong-doi-quyen.md). Việc dùng chung khóa xếp và điều kiện đọc N2 ở lượt dọn mã.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. Số phiên 4.
