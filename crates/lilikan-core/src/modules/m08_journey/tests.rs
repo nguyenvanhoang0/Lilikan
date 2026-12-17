@@ -93,8 +93,8 @@ fn fixture_session(vault: &Vault, kind: &str, start: i64, end: Option<i64>) -> U
             tx.execute(
                 "INSERT INTO act_sessions
                  (session_id, session_kind, source_code, started_utc_ms, ended_utc_ms,
-                  local_day, tz_offset_min, rule_version, scope_id, doc_id)
-                 VALUES (?1, ?2, 'auto', ?3, ?4, ?5, 420, 1, ?6, ?7)",
+                  local_day, tz_offset_min, rule_version, scope_id, doc_id, end_reason)
+                 VALUES (?1, ?2, 'auto', ?3, ?4, ?5, 420, 1, ?6, ?7, ?8)",
                 params![
                     id.as_bytes(),
                     kind,
@@ -102,7 +102,8 @@ fn fixture_session(vault: &Vault, kind: &str, start: i64, end: Option<i64>) -> U
                     end,
                     DAY,
                     STORY.0.as_bytes(),
-                    DOC.0.as_bytes()
+                    DOC.0.as_bytes(),
+                    end.map(|_| "closed"),
                 ],
             )?;
             Ok(())
@@ -695,29 +696,72 @@ fn review_keeps_every_recorded_version_target_and_its_availability() {
 }
 
 #[test]
-fn review_exposes_the_recovered_end_as_estimated() {
-    // P-M23 Nên sửa: mở lại kho sau khi đã flush phiên chưa khép.
-    let (directory, vault) = open_vault();
-    {
-        let mut recorder = SessionRecorder::open(&vault).unwrap();
-        record_typing(
-            &mut recorder,
-            DOC,
-            Scope::Story(STORY),
-            None,
-            &[(0, 1), (1_000, 1)],
+fn review_requires_full_coverage_before_reporting_session_time() {
+    // Vòng 2: cả hai phiên nhận cùng bốn dấu, chỉ phiên đóng sạch ghi hết.
+    for interrupted in [false, true] {
+        let (directory, vault) = open_vault();
+        let session_id = {
+            let mut recorder = SessionRecorder::open(&vault).unwrap();
+            record_typing(
+                &mut recorder,
+                DOC,
+                Scope::Story(STORY),
+                None,
+                &[(0, 1), (1_000, 1)],
+            );
+            recorder.flush().unwrap();
+            let (session_id, durable_ms) = vault
+                .read(DbFile::Journal, |conn| {
+                    Ok(conn.query_row(
+                        "SELECT s.session_id, SUM(p.measured_ms)
+                         FROM act_sessions AS s JOIN act_spans AS p USING (session_id)
+                         WHERE s.session_kind = 'writing' GROUP BY s.session_id",
+                        [],
+                        |row| Ok((row.get::<_, [u8; 16]>(0)?, row.get::<_, i64>(1)?)),
+                    )?)
+                })
+                .unwrap();
+            assert_eq!(durable_ms, 1_000);
+            let session_id = Uuid::from_bytes(session_id);
+            Journey::new(&vault, LIBRARY)
+                .add_session_note(session_id, "Ghi chú trước khi mở lại", START + 1_000)
+                .unwrap();
+
+            record_typing(
+                &mut recorder,
+                DOC,
+                Scope::Story(STORY),
+                None,
+                &[(2_000, 1), (3_000, 1)],
+            );
+            if !interrupted {
+                finish_session(&mut recorder);
+            }
+            session_id
+        };
+        drop(vault);
+
+        let vault = Vault::open(&directory.0).unwrap();
+        SessionRecorder::open(&vault).unwrap();
+        let journey = Journey::new(&vault, LIBRARY);
+        let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+        assert_eq!(sessions.len(), 1);
+        let session = &sessions[0];
+        assert_eq!(session.session_id, session_id);
+        assert_eq!(session.end_estimated, interrupted);
+        let (elapsed, active_ms) = if interrupted {
+            (1_000, None)
+        } else {
+            (3_000, Some(3_000))
+        };
+        assert_eq!(session.ended_utc_ms, START + elapsed);
+        assert_eq!(session.note_count, 1);
+        assert_eq!(
+            journey.list_session_notes(session_id).unwrap()[0].body,
+            "Ghi chú trước khi mở lại"
         );
-        recorder.flush().unwrap();
+        assert_eq!(session.active_ms, active_ms);
     }
-    drop(vault);
-    let vault = Vault::open(&directory.0).unwrap();
-    SessionRecorder::open(&vault).unwrap();
-    let session = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, SessionFilter::All)
-        .unwrap()
-        .remove(0);
-    assert_eq!(session.ended_utc_ms, START + 1_000);
-    assert!(session.end_estimated);
 }
 
 #[test]

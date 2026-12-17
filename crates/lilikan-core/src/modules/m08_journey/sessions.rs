@@ -49,7 +49,7 @@ pub struct WritingSession {
     pub ended_utc_ms: UtcMs,
     /// N6 ước lượng mốc cuối khi khép lại phiên bị ngắt.
     pub end_estimated: bool,
-    /// Tổng mili giây khi còn đủ quãng chi tiết, hoặc thiếu khi không xác định được.
+    /// Tổng mili giây khi đủ căn cứ cho toàn phiên, hoặc thiếu khi chưa xác định được.
     pub active_ms: Option<i64>,
     /// Phạm vi N6 lưu lúc bắt đầu, nếu có.
     pub scope_id: Option<Uuid>,
@@ -87,14 +87,15 @@ impl Journey<'_> {
             SessionFilter::Standalone(doc) => (None, Some(doc.to_bytes())),
         };
         let mut sessions = self.vault.read(DbFile::Journal, |conn| {
-            // N6 đánh số quãng từ 1 và dọn đầu dãy. Chỉ cộng khi còn nguyên dãy.
+            // Cần mốc chốt xác định và nguyên dãy quãng. Phiên phục hồi chỉ biết phần đã ghi bền.
             let mut stmt = conn.prepare(
                 "SELECT s.session_id, s.local_day, s.started_utc_ms, s.ended_utc_ms,
-                        COALESCE(s.end_reason = 'interrupted_estimated', 0),
+                        COALESCE(s.end_reason = ?5, 0),
                         s.scope_id, s.doc_id,
                         (SELECT CASE WHEN MIN(span_no) = 1 AND COUNT(*) = MAX(span_no)
                                      THEN SUM(measured_ms) END
-                           FROM act_spans WHERE session_id = s.session_id),
+                           FROM act_spans
+                          WHERE session_id = s.session_id AND s.end_reason <> ?5),
                         (SELECT COUNT(*) FROM journey_session_notes WHERE session_id = s.session_id)
                  FROM act_sessions AS s
                  WHERE s.session_kind = 'writing' AND s.ended_utc_ms IS NOT NULL
@@ -105,7 +106,13 @@ impl Journey<'_> {
             )?;
             let mut sessions = stmt
                 .query_map(
-                    params![from_day, through_day, story_id, standalone_id],
+                    params![
+                        from_day,
+                        through_day,
+                        story_id,
+                        standalone_id,
+                        "interrupted_estimated"
+                    ],
                     decode_session,
                 )?
                 .collect::<Result<Vec<_>, _>>()?;
