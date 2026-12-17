@@ -58,6 +58,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "structure.created" = "Tạo Truyện, Quyển hoặc Chương"
 "structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
 "object.archived" = "Đối tượng vào Lưu trữ"
+"idea.changed" = "Ý tưởng tạo, đổi tiêu đề, gắn hoặc gỡ tag (M1, P-M16)"
 "object.restored" = "Đối tượng được khôi phục"
 "object.purged" = "Xóa vĩnh viễn"
 "scope.level_changed" = "Đổi mức mô-đun hoặc tính năng ở một phạm vi"

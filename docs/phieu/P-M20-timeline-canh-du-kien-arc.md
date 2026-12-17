@@ -1,0 +1,71 @@
+# P-M20 · Timeline: cảnh dự kiến theo Truyện hoặc Quyển và Arc phủ lên thứ tự kể
+
+- **Tạo lúc** 2026-12-17 10:10 (UTC+07:00)
+- **Ảnh hưởng đến** phiếu phần cảnh và neo (P-M21, dự kiến), lệnh Tauri Timeline (P-B43, dự kiến).
+- **Bản sửa của** Không có. Bước 7C §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (phần không có neo), danh sách đợt 3 ngày 17/12.
+
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** không; **Mở khóa** P-M21, P-B43 (dự kiến)
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M20`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 824–848 | 824–848 | 484 |
+| 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 904–910 | 904–910 | 151 |
+| 3 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 2.4. Vị trí Ý tưởng, Wiki và cảnh dự kiến theo Quyển | 72–82 | 286 |
+| 4 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 1–99 | 1–99 | 575 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 162–170 | 162–170 | 90 |
+
+Ngoài bảng: `modules/m02_wiki/mod.rs` (kiểu mô-đun, kiểm tính năng), `foundation/n1_vault/object_registry.rs` (kind `tl_scene`), `foundation/n1_vault/archive.rs`, `foundation/n2_library/chapter.rs` (đọc thứ tự kể của Chương ngoài và trong Quyển).
+
+## Mục tiêu
+
+Tác giả lập Timeline của Truyện, ghi cảnh dự kiến khi chưa có Doc hay Chương (ở Truyện hoặc đặt vào Quyển), sắp thứ tự dự kiến, tạo Arc gồm Chương hoặc cảnh, và đọc lại cấu trúc Truyện → Quyển → Chương có Arc phủ lên. Kiểm bằng ca 7C bước 1: hai Arc chồng lấn và một Chương ngoài Quyển hiện đúng thứ tự kể.
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m04_tl/` (tệp mới theo ca dùng và bộ thử). Không sửa phần nền, DDL, migration, lệnh Tauri. Không ghi `tl_scene_parts`, `tl_anchor_issues`, `tl_mentions`, `tl_lanes` (phiếu sau).
+
+## Hợp đồng
+
+- **Timeline:** tạo, đổi tên Timeline `story` cho ngữ cảnh của Truyện (mỗi ngữ cảnh tối đa một Timeline `story`; tạo lần hai trả Timeline có sẵn); Timeline `standalone` có ở Thư viện.
+- **Loại cảnh:** khi tạo Timeline đầu tiên của một phạm vi, nạp sáu loại builtin của `[tl_scene_type]` vào `tl_scene_types` nếu chưa có (lần sau chỉ bù hàng thiếu, giữ tên và màu tác giả đã đổi).
+- **Cảnh dự kiến:** tạo `objects` kind `tl_scene` và hàng `tl_scenes` (`planning_code = planned`), `volume_id` tùy chọn; sửa tiêu đề, tóm tắt, loại; dời giữa «Chưa phân bổ» (`volume_id` NULL) và một Quyển cùng Truyện (17 §2.4: khác Truyện thì `input.invalid`); đổi thứ tự dự kiến bằng `plan_sort_key` (chuỗi xếp được chèn giữa, không đánh số lại các cảnh khác); Lưu trữ và khôi phục qua `archive.rs`.
+- **Arc:** tạo, đổi tên, đổi màu; thêm, gỡ thành viên là cảnh hoặc Chương của cùng ngữ cảnh (`tl_arc_members`, chỉ mục duy nhất chặn trùng); một Chương hoặc cảnh thuộc được nhiều Arc.
+- **Đọc:** cấu trúc theo thứ tự kể: Quyển → Chương (đọc từ N2), Chương ngoài Quyển đúng vị trí kể, nhóm «Chưa phân bổ» và cảnh dự kiến theo `plan_sort_key`; mỗi mục kèm danh sách `arc_id` phủ lên.
+- Ghi kiểm `tl.lin` bật; tắt thì `conflict.state`, đọc vẫn chạy.
+- Không phát sự kiện mới; không có bộ chiếu tìm kiếm (Tìm cảnh là `search.scene`, mức Nâng cao).
+
+## Miền hỗ trợ
+
+Chỉ các mã MHT. Trong miền: vài trăm Chương, vài nghìn cảnh, vài chục Arc mỗi Truyện; một nhánh chính. **Ngoài miền:** phần cảnh và neo, cảnh gắn văn bản (P-M21), làn góc nhìn (`tl.multi`), thời gian thế giới (M5), nhánh phụ.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Timeline và loại cảnh
+- [ ] Cảnh dự kiến: tạo, sửa, dời, thứ tự, Lưu trữ
+- [ ] Arc và thành viên
+- [ ] Đọc cấu trúc, bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Truyện chưa có Chương: tạo 3 cảnh dự kiến ở «Chưa phân bổ», đọc ra đúng thứ tự tạo.
+- [ ] Chèn cảnh giữa cảnh 1 và 2: thứ tự mới đúng, `plan_sort_key` của cảnh 1, 3 không đổi.
+- [ ] Đặt cảnh vào Quyển 1 cùng Truyện: được; vào Quyển của Truyện khác: `input.invalid`.
+- [ ] Arc A gồm Chương 1–3, Arc B gồm Chương 3–5, Chương 6 ngoài Quyển: đọc cấu trúc ra Chương 3 có cả A và B, Chương 6 đúng vị trí kể.
+- [ ] Thêm cùng Chương vào Arc A hai lần: một hàng thành viên.
+- [ ] Tạo Timeline `story` lần hai cho cùng Truyện: trả Timeline có sẵn.
+- [ ] Đổi tên loại «Hành động» rồi tạo Timeline cho Truyện khác: Truyện cũ giữ tên đã đổi.
+- [ ] `tl.lin` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Phần cảnh, neo, Cần xử lý (P-M21); hợp đồng đọc `timeline.v1` thật (P-M22); Wiki theo Chương và cảnh (P-M28); lệnh Tauri, giao diện.
+
+## Bàn giao
+
