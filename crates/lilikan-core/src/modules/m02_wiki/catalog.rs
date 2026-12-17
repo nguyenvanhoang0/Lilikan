@@ -104,3 +104,19 @@ pub fn initialize_scope(vault: &Vault, scope_id: Uuid, now: UtcMs) -> Result<(),
         Ok(())
     })
 }
+
+pub(super) fn is_builtin_type(code: &str) -> Result<bool, AppError> {
+    #[derive(Deserialize)]
+    struct Types {
+        wiki_type: BTreeMap<String, String>,
+    }
+    static TYPES: OnceLock<Result<Types, AppError>> = OnceLock::new();
+    let types = TYPES
+        .get_or_init(|| {
+            toml::from_str(CATALOG)
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+        })
+        .as_ref()
+        .map_err(Clone::clone)?;
+    Ok(types.wiki_type.contains_key(code))
+}

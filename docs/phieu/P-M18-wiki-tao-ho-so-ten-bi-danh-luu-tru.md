@@ -52,22 +52,22 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ mỗi kho, mỗi hồ sơ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Tạo, đổi tên, bí danh, nhãn loại
-- [ ] Lưu trữ và khôi phục
-- [ ] Bộ chiếu tìm kiếm
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Tạo, đổi tên, bí danh, nhãn loại
+- [x] Lưu trữ và khôi phục
+- [x] Bộ chiếu tìm kiếm
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Tạo hồ sơ ở Truyện chưa có Chương, chưa có Timeline: thành công, có hàng `primary`.
-- [ ] Đổi «Ông Bảy» thành «Lê Văn Bảy»: cùng `profile_id`, «Ông Bảy» thành bí danh.
-- [ ] Tìm «bay chau» và «le van bay» ra cùng một hồ sơ, mỗi lần một kết quả.
-- [ ] Hai hồ sơ cùng tên «Alex»: tìm «alex» trả 2 ứng viên.
-- [ ] Thêm bí danh «Bảy Chậu» rồi «bảy chậu»: một hàng.
-- [ ] Lưu trữ rồi khôi phục: tên, bí danh, nhãn, giá trị trường giữ nguyên.
-- [ ] Sửa hồ sơ đã gộp (P-M12) bằng ID cũ: thay đổi ghi vào hồ sơ đích.
-- [ ] `wiki.prof` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
+- [x] Tạo hồ sơ ở Truyện chưa có Chương, chưa có Timeline: thành công, có hàng `primary`.
+- [x] Đổi «Ông Bảy» thành «Lê Văn Bảy»: cùng `profile_id`, «Ông Bảy» thành bí danh.
+- [x] Tìm «bay chau» và «le van bay» ra cùng một hồ sơ, mỗi lần một kết quả.
+- [x] Hai hồ sơ cùng tên «Alex»: tìm «alex» trả 2 ứng viên.
+- [x] Thêm bí danh «Bảy Chậu» rồi «bảy chậu»: một hàng.
+- [x] Lưu trữ rồi khôi phục: tên, bí danh, nhãn, giá trị trường giữ nguyên.
+- [x] Sửa hồ sơ đã gộp (P-M12) bằng ID cũ: thay đổi ghi vào hồ sơ đích.
+- [x] `wiki.prof` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

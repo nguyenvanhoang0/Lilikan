@@ -16,7 +16,9 @@ use crate::{
 pub mod catalog;
 pub mod definition;
 pub mod lifecycle;
+pub mod profile;
 mod restore;
+pub mod search;
 pub mod section;
 mod shared_stamp;
 pub mod value;
@@ -61,10 +63,7 @@ fn profile_scope(conn: &Connection, profile_id: Uuid) -> Result<Uuid, AppError> 
         .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile scope not found"))
 }
 
-fn available_wiki_features(
-    conn: &Connection,
-    scope_id: Uuid,
-) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
+fn scope_target(conn: &Connection, scope_id: Uuid) -> Result<ScopeTarget, AppError> {
     let kind: String = conn
         .query_row(
             "SELECT scope_kind FROM scopes WHERE scope_id = ?1",
@@ -73,12 +72,18 @@ fn available_wiki_features(
         )
         .optional()?
         .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki scope not found"))?;
-    let target = if kind == "library" {
+    Ok(if kind == "library" {
         ScopeTarget::Library(LibraryId(scope_id))
     } else {
         ScopeTarget::Story(StoryId(scope_id))
-    };
-    let features = read_scope_features(conn, target)?;
+    })
+}
+
+fn available_wiki_features(
+    conn: &Connection,
+    scope_id: Uuid,
+) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
+    let features = read_scope_features(conn, scope_target(conn, scope_id)?)?;
     if !features
         .get(WIKI_FEATURE)
         .is_some_and(|status| status.value)
