@@ -2,7 +2,7 @@ use rusqlite::{OptionalExtension, params};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::baseline::*;
+use super::*;
 use crate::{
     common::{
         file_ops::TempDir,
@@ -22,6 +22,7 @@ use crate::{
             DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
             create_doc,
         },
+        n4_versions::{VerCreateReq, ver_create},
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
 };
@@ -116,6 +117,26 @@ impl Fixture {
         PublishedRevision {
             doc_id,
             revision_id: result.revision_id,
+        }
+    }
+
+    fn fork_version(&self, source: PublishedRevision, now: i64) -> PublishedRevision {
+        let version = ver_create(
+            &self.vault,
+            VerCreateReq {
+                op_id: OpId::new(),
+                context_id: self.context_id,
+                doc_id: source.doc_id,
+                expected_rev: source.revision_id,
+                source_revision_id: Some(source.revision_id),
+                label: None,
+            },
+            now,
+        )
+        .unwrap();
+        PublishedRevision {
+            doc_id: source.doc_id,
+            revision_id: version.revision_id,
         }
     }
 
@@ -283,11 +304,15 @@ fn counts_the_specified_progress_and_backlog() {
 fn reports_an_update_separately_and_keeps_the_published_revision() {
     let f = Fixture::new();
     let target = f.seed_target("Đích", true);
-    let (chapter, v2) = f.chapter();
+    for _ in 0..7 {
+        f.chapter();
+    }
+    let (chapter, v1) = f.chapter();
+    let v2 = f.fork_version(v1, 10);
     let scope = f.scope(chapter, target, "vi");
     let publication = record_publication(&f.vault, scope, &[v2], 20).unwrap();
-    let v3 = f.save(v2.doc_id, "Bản v3");
-    confirm_readiness(&f.vault, scope, v3, 30).unwrap();
+    let v3 = f.fork_version(v2, 25);
+    let ready = confirm_readiness(&f.vault, scope, v3, 30).unwrap();
     let summary = f.summary(target, "vi");
     assert_eq!(summary.pending_updates, vec![chapter]);
     assert!(summary.backlog.is_empty());
@@ -299,6 +324,21 @@ fn reports_an_update_separately_and_keeps_the_published_revision() {
             revisions: Some(vec![v2]),
         }]
     );
+    revoke_readiness(&f.vault, ready, 35).unwrap();
+    let after = f.summary(target, "vi");
+    assert_eq!(after.published, 1);
+    assert!(after.pending_updates.is_empty());
+    f.vault
+        .read(DbFile::Workspace, |conn| {
+            let retained: bool = conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM pub_readiness WHERE progress_id = ?1 AND target_id = ?2)",
+            params![ready.as_bytes(), target.as_bytes()],
+            |row| row.get(0),
+        )?;
+            assert!(retained);
+            Ok(())
+        })
+        .unwrap();
 }
 
 // Nghiệm thu P-M24: ghi lần đăng đã xác nhận dù tác giả chưa chọn bản.
@@ -336,7 +376,9 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
         Ok(())
     }).unwrap();
     let failure = bind_publication(&f.vault, publication, &revisions, 30);
-    assert!(failure.is_err(), "The second insert must hit the trigger");
+    let error = failure.expect_err("The second insert must hit the trigger");
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(error.detail.as_deref(), Some("test second revision"));
     assert_eq!(f.unbound(publication), Some(true));
     f.vault
         .write(DbFile::Workspace, |tx| {
@@ -392,9 +434,11 @@ fn switches_the_default_target_in_one_transaction() {
         })
         .unwrap();
     let failure = set_default_target(&f.vault, b);
-    assert!(
-        failure.is_err(),
-        "Promoting B must hit the trigger after clearing A"
+    let error = failure.expect_err("Promoting B must hit the trigger after clearing A");
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("test default after clearing previous")
     );
     assert_eq!(f.default_target(), Some(a));
     f.vault
@@ -405,6 +449,14 @@ fn switches_the_default_target_in_one_transaction() {
         .unwrap();
     set_default_target(&f.vault, b).unwrap();
     assert_eq!(f.default_target(), Some(b));
+    rename_target(&f.vault, b, "Đích B").unwrap();
+    assert_eq!(
+        default_target(&f.vault, f.story_id).unwrap(),
+        Some(PublicationTarget {
+            target_id: b,
+            name: "Đích B".to_owned(),
+        })
+    );
 }
 
 // Nghiệm thu P-M24: một Chương có thể đồng thời đã đăng en và chờ đăng vi.
@@ -432,6 +484,14 @@ fn keeps_progress_and_publications_separate_by_language() {
         ),
         (1, 0, 0, vec![chapter])
     );
+    let wrong_case = f.scope(chapter, target, "VI");
+    assert_eq!(
+        confirm_readiness(&f.vault, wrong_case, vi, 35)
+            .unwrap_err()
+            .code,
+        "input.invalid"
+    );
+    assert!(f.summary(target, "VI").backlog.is_empty());
     let en_summary = f.summary(target, "en");
     assert_eq!(
         (
