@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2–4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2–4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc; **chỉ Claude 1 nhận**, tài khoản khác không mở PR cho phiếu này)
+- **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md), [P-T12](P-T12-thiet-ke-cai-dat-con-lai.md), [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md) (Lô 2: lượt chỉnh hợp đầu; quyết định chủ dự án 17/12 21:07, sau PR #349); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 
 ## Mục tiêu
 
-Sau mỗi lô, rà chéo các bảng vừa đổi để một việc một tên, một thành phần một hình, một phím một lệnh; đo lại F1, F2, F4, F5. Nhận được sau P-T08; làm một lượt khi mỗi lô (2, 3, 4) có đủ phiếu xong, ghi từng lượt vào Bàn giao; phiếu đóng sau lượt lô 4.
+Sau mỗi lô, rà chéo các bảng vừa đổi để một việc một tên, một thành phần một hình, một phím một lệnh; đo lại F1, F2, F4, F5. Nhận được khi Lô 2 (P-T10…P-T13) xong; làm một lượt khi mỗi lô (2, 3, 4) có đủ phiếu xong, ghi từng lượt vào Bàn giao; phiếu đóng sau lượt lô 4.
 
 ## Tra khi cần
 
