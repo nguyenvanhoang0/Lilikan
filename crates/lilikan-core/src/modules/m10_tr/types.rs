@@ -1,16 +1,25 @@
 //! Kiểu của ca dùng liên kết nguồn M10.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use uuid::Uuid;
 
 use crate::common::id::{ContextId, DocId};
 
 /// Nguồn ngoài do tác giả ghi lại để tham chiếu.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ExternalSource {
     pub label: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "read_url"
+    )]
     pub url: Option<String>,
+}
+
+fn read_url<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
+    String::deserialize(deserializer).map(Some)
 }
 
 /// Mốc bất biến trong kho hoặc thông tin một nguồn ngoài.
@@ -47,13 +56,13 @@ pub struct SourceVersion {
     pub label: Option<String>,
 }
 
-/// Nguồn hiệu lực trong ngữ cảnh đang đọc; nguồn ngoài không có phiên bản trong kho.
+/// Nguồn hiệu lực trong ngữ cảnh đang đọc. Nguồn ngoài để trống phiên bản nguồn và trạng thái.
 #[derive(Debug, PartialEq, Eq)]
 pub struct ActiveSource {
     pub source_binding_id: Uuid,
     pub reference: SourceReference,
     pub version: Option<SourceVersion>,
-    pub status: SourceStatus,
+    pub status: Option<SourceStatus>,
 }
 
 /// Một phiên bản của Doc dịch, kể cả khi chưa được gắn nguồn.

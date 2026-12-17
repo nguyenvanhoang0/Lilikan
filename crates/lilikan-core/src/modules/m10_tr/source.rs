@@ -8,7 +8,7 @@ use crate::{
     common::{
         UtcMs,
         error::{AppError, FieldError},
-        id::{DocId, LibraryId, StoryId},
+        id::{DocId, LibraryId, StoryId, VolumeId},
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -91,13 +91,20 @@ fn active_binding(
 }
 
 fn require_pair_enabled(conn: &Connection, req: &SetSourceReq) -> Result<(), AppError> {
-    let (scope, is_library): ([u8; 16], bool) = conn.query_row(
-        "SELECT s.scope_id, s.scope_kind = 'library' FROM contexts c JOIN scopes s ON s.scope_id = c.scope_id
+    // Hai bảng vị trí loại trừ nhau cho một Doc trong cùng ngữ cảnh. Đọc cùng giao dịch ghi liên kết.
+    let (scope, is_library, volume): ([u8; 16], bool, Option<[u8; 16]>) = conn.query_row(
+        "SELECT s.scope_id, s.scope_kind = 'library', COALESCE(cp.volume_id, dp.volume_id)
+         FROM contexts c JOIN scopes s ON s.scope_id = c.scope_id
+         LEFT JOIN doc_placements dp ON dp.context_id = c.context_id AND dp.doc_id = ?2
+         LEFT JOIN chapter_docs cd ON cd.context_id = c.context_id AND cd.doc_id = ?2
+         LEFT JOIN chapter_placements cp ON cp.context_id = cd.context_id AND cp.chapter_id = cd.chapter_id
          WHERE c.context_id = ?1",
-        [req.context_id.to_bytes()],
-        |row| Ok((row.get(0)?, row.get(1)?)),
+        params![req.context_id.to_bytes(), req.translated_doc_id.to_bytes()],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
     )?;
-    let target = if is_library {
+    let target = if let Some(volume) = volume {
+        ScopeTarget::Volume(VolumeId::from_bytes(volume))
+    } else if is_library {
         ScopeTarget::Library(LibraryId::from_bytes(scope))
     } else {
         ScopeTarget::Story(StoryId::from_bytes(scope))

@@ -4,7 +4,10 @@ use uuid::Uuid;
 
 use super::super::types::{SetSourceReq, SourceReference};
 use crate::{
-    common::id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
+    common::{
+        file_ops::TempDir,
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
+    },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
         n2_library::{
@@ -29,21 +32,12 @@ pub(super) struct Fixture {
     pub(super) chapter_id: ChapterId,
     pub(super) vi_doc: DocId,
     pub(super) en_doc: DocId,
-    directory: TestDirectory,
-}
-
-struct TestDirectory(std::path::PathBuf);
-
-impl Drop for TestDirectory {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
+    directory: TempDir,
 }
 
 impl Fixture {
     pub(super) fn new() -> Self {
-        let directory =
-            TestDirectory(std::env::temp_dir().join(format!("lilikan-tr-{}", Uuid::new_v4())));
+        let directory = TempDir::new();
         let vault = Vault::open(&directory.0).unwrap();
         let editor = Editor::new(vault.clone());
         let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)

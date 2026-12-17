@@ -34,9 +34,9 @@ Tác giả đánh dấu một phiên bản của Doc là bản dịch của mộ
 - **Gắn nguồn:** thêm hàng `tr_sources` cho `(translated_doc_id, translated_version_id)` với `source_doc_id` và `source_revision_id`, hoặc `external_source_ref` (JSON `{ "label": "...", "url": "..." }`, `url` tùy chọn); `confirmed_utc_ms = now`. Mỗi phiên bản dịch có tối đa một hàng `active = 1`.
 - **Đổi nguồn:** đặt hàng cũ `active = 0` rồi thêm hàng mới cùng giao dịch; lịch sử giữ. Đổi nguồn là thao tác có xác nhận ở giao diện; ca dùng nhận cờ `confirmed`, thiếu thì `input.invalid`.
 - **Kiểm:** Doc dịch và Doc nguồn khác nhau; Doc nguồn cùng ngôn ngữ với Doc dịch → `input.invalid`; revision không thuộc Doc nguồn → `input.invalid`; Doc hoặc phiên bản không có → `notfound.object`.
-- **Đọc:** với một Doc dịch, trả mỗi phiên bản: nguồn hiện hành (Doc, phiên bản chứa revision, số phiên bản và tên hiện tại), và trạng thái `current` hoặc `needs_review` (revision đầu của phiên bản nguồn đó khác `source_revision_id`) hoặc `source_missing` (Doc nguồn Lưu trữ hoặc revision đã dọn).
+- **Đọc** với một Doc dịch, trả nguồn hiện hành (Doc, phiên bản chứa revision, số phiên bản và tên hiện tại) cho từng phiên bản. Trạng thái là `current`, `needs_review` (revision đầu của phiên bản nguồn đó khác `source_revision_id`) hoặc `source_missing` (Doc hoặc phiên bản nguồn đang Lưu trữ, hoặc revision đã dọn). Nguồn ngoài có liên kết và `status = None`. Phiên bản chưa gắn nguồn có `source = None`.
 - Liên kết theo ID: đổi tên phiên bản, dời Chương, đổi Quyển không chạm `tr_sources`.
-- Ghi kiểm `lang.pair` bật; tắt thì `conflict.state`, đọc vẫn chạy. Không phát sự kiện mới.
+- Kiểm `lang.pair` tại vị trí Doc dịch trong ngữ cảnh liên kết khi ghi. Nếu tắt, lượt ghi trả `module.off` với `detail = "lang.pair"` và lượt đọc vẫn chạy. Không phát sự kiện mới.
 
 ## Miền hỗ trợ
 
@@ -57,7 +57,7 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 - [x] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
 - [x] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
 - [x] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
-- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -65,13 +65,12 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 mục `ma-rust`. Đọc thêm `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự duyệt L2), mẫu PR, sổ sở hữu, danh mục và các đoạn DDL về đầu phiên bản, phạm vi và vòng đời. Đối chiếu `n1_vault/storage/mod.rs` (giao dịch, lỗi SQLite), `n3_editor/mod.rs` (đích lưu, vòng đời), `n4_versions/retention/storage.rs` (giữ mốc theo khóa ngoại) và `m02_wiki/mod.rs` (cách kiểm tính năng N6).
-- **Đã xong** ở `7588c43`. Gắn nguồn theo phiên bản dịch, giữ lịch sử khi xác nhận đổi, trả trạng thái theo đầu phiên bản nguồn. Đọc được khi `lang.pair` tắt. Nguồn ngoài trả `current` theo thông tin đã lưu, chưa gắn nguồn thì trả mục phiên bản với `source` rỗng.
-- **Kiểm** đạt 11 ca M10, `quick_check.py`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, kiểm SQLite và hợp đồng, mọi `tools/check_*.py`, cùng `pnpm run check`, `lint`, `format:check`. Rust có 916 ca đạt, 3 ca được đánh dấu bỏ qua. Kiểu TS sinh ra khớp. Tái dùng toolchain đã có trong workspace vì thư mục cache mặc định chỉ đọc. Ca chuyển Quyển dùng N2, nhãn mới đặt trong fixture vì N4 chưa có ca đổi nhãn. Ca mất revision mô phỏng trong kho tạm vì khóa ngoại giữ mốc được tham chiếu.
-- **Còn mở** P-M30 và P-B45 là các phiếu kế tiếp.
-- **Tiêu hao** 1 phiên. Môi trường không cung cấp % hạn mức 5 giờ hoặc số ngữ cảnh cao nhất.
+- **Đã đọc 6/6 mục bước + 5/5 mục phiếu.** Đọc thêm 17 §4.1, DDL vị trí và ca đọc N3/N6 để xác định phạm vi hiệu lực. Đọc hồi quy A05-B2 và thao tác Lưu trữ/Khôi phục của N1 để dựng vòng đời phiên bản. Đọc `cot_json.toml`, `$defs/doi_tuong` trong `chung.schema.json` và `loi.toml` để đối chiếu hợp đồng kho và mã lỗi.
+- **Đã xong** Kiểm `lang.pair` tại vị trí Doc dịch trong giao dịch ghi. Giữ liên kết khi phiên bản nguồn đang Lưu trữ và so lại tip khi khôi phục. Nguồn ngoài có liên kết và `status = None`. Bộ đọc nhận nhãn chuỗi và URL chuỗi tùy chọn. Bộ thử dùng `TempDir` chung.
+- **Kiểm** `cargo test --locked -p lilikan-core modules::m10_tr::tests -- --test-threads=2` cho 5 ca đỏ trên mã cũ và 15/15 ca xanh sau sửa. Dạng nguồn ngoài đã lưu đạt schema đích do chủ dự án chốt. Phép kiểm độc lập vẫn xác nhận schema đang đăng ký từ chối cả dạng chỉ nhãn lẫn dạng có URL. `quick_check.py` đạt 6/6 gồm fmt, Clippy, Rust toàn kho và các bộ kiểm `tools/check_*.py`. Kiểm SQLite/hợp đồng và ba lệnh `pnpm` đạt. Kiểu TypeScript sinh ra khớp.
+- **Còn mở** B3 chờ TL đăng ký schema đích. B4 theo job Rust Windows trên PR. Nguồn nội bộ ở cùng ngữ cảnh nhánh chính. P-M30 và P-B45 nối tiếp.
+- **Tiêu hao** 2 phiên. Môi trường không cung cấp số đo % hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
 
 ### Câu hỏi cho chủ dự án
 
-- Phiếu ghi `conflict.state` khi tắt `lang.pair`. Ca dùng trả `module.off` với chi tiết `lang.pair` theo `loi.toml`. P-B45 có cần ánh xạ khác không?
-- Có hỗ trợ nguồn từ Truyện hoặc nhánh khác ở phiếu sau không? Hiện chỉ nhận mốc có đầu phiên bản trong cùng ngữ cảnh.
+- PR TL nào sẽ đăng ký schema riêng cho `tr_sources.external_source_ref` ở B3? Khi thay đổi đó vào `main`, cần kiểm lại P-M25 theo schema được đăng ký trước khi gộp.

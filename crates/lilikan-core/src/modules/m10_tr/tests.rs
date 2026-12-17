@@ -1,4 +1,5 @@
 use rusqlite::params;
+use serde_json::json;
 use uuid::Uuid;
 
 use super::*;
@@ -6,11 +7,16 @@ use crate::{
     common::id::{DocId, OpId},
     foundation::{
         n1_vault::{
-            archive::{ArchiveOperation, archive},
+            archive::{ArchiveOperation, archive, restore},
             storage::DbFile,
         },
         n2_library::{LibChapterMoveReq, lib_chapter_move},
-        n6_framework::configuration::ModuleLevel,
+        n3_editor::{DocKind, EdDocCreateReq},
+        n4_versions::{VerSetMainReq, ver_set_main},
+        n6_framework::configuration::{
+            CfgModuleSetReq, CfgScopeGetReq, ModuleChange, ModuleLevel, ScopeTarget,
+            cfg_module_set, cfg_scope_get,
+        },
     },
 };
 
@@ -48,7 +54,7 @@ fn binds_the_selected_revision_only_to_the_requested_translation_version() {
         vi_v1.version_id
     );
     assert_eq!(active.version.as_ref().unwrap().version_no, 1);
-    assert_eq!(active.status, SourceStatus::Current);
+    assert_eq!(active.status, Some(SourceStatus::Current));
 }
 
 // Nghiệm thu P-M25: lưu r2 trong đúng VI v1 chuyển EN v2 sang Cần rà và giữ r1.
@@ -68,7 +74,7 @@ fn detects_a_new_tip_in_the_same_version() {
     assert_eq!(versions[0].tip_revision_id, r2);
 
     let active = binding(&f, en_v2);
-    assert_eq!(active.status, SourceStatus::NeedsReview);
+    assert_eq!(active.status, Some(SourceStatus::NeedsReview));
     assert_eq!(active.reference, request.source);
 }
 
@@ -201,9 +207,77 @@ fn reports_the_archived_source_without_preventing_opening_the_translation() {
     assert_eq!(f.open(f.en_doc).revision_id, translation_tip);
 
     let active = binding(&f, en_v2);
-    assert_eq!(active.status, SourceStatus::SourceMissing);
+    assert_eq!(active.status, Some(SourceStatus::SourceMissing));
     assert_eq!(active.reference, request.source);
     assert_eq!(f.bindings(), vec![(original, true, 10)]);
+}
+
+// Hồi quy P-M25 B2: mốc còn trong kho nhưng phiên bản nguồn đang Lưu trữ.
+#[test]
+fn reports_archived_version_missing_then_compares_its_restored_tip() {
+    for changed in [false, true] {
+        let f = Fixture::new();
+        let vi_v1 = f.versions(f.vi_doc)[0].version_id;
+        let first_tip = f.save(f.vi_doc, "Nguồn bản đầu");
+        ver_set_main(
+            &f.vault,
+            VerSetMainReq {
+                op_id: OpId::new(),
+                context_id: f.context_id,
+                doc_id: f.vi_doc,
+                expected_rev: first_tip,
+                version_id: Some(vi_v1),
+            },
+            6,
+        )
+        .unwrap();
+        let vi_v2 = f.add_version(f.vi_doc);
+        f.save(f.vi_doc, "Nguồn bản hai");
+        let en_v1 = f.versions(f.en_doc)[0].version_id;
+        let request = f.request(en_v1, &f.versions(f.vi_doc)[1]);
+        let id = set_source(&f.vault, &request, 10).unwrap();
+        if changed {
+            f.save(f.vi_doc, "Bản hai đã sửa");
+        }
+        let expected = if changed {
+            SourceStatus::NeedsReview
+        } else {
+            SourceStatus::Current
+        };
+        let archive_request = ArchiveOperation {
+            op_id: OpId::new(),
+            root_object_id: vi_v2,
+            reason: None,
+            now: 11,
+        };
+        f.vault
+            .write(DbFile::Workspace, |tx| archive(tx, &archive_request, &[]))
+            .unwrap();
+        assert!(
+            !f.versions(f.vi_doc)
+                .iter()
+                .any(|version| version.version_id == vi_v2)
+        );
+        let archived = binding(&f, en_v1);
+        assert_eq!(archived.source_binding_id, id);
+        assert_eq!(archived.reference, request.source);
+        let restore_request = ArchiveOperation {
+            op_id: OpId::new(),
+            now: 12,
+            ..archive_request
+        };
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                restore(tx, &restore_request, |_, _| Ok(()))
+            })
+            .unwrap();
+        let restored = binding(&f, en_v1);
+        assert_eq!(restored.source_binding_id, id);
+        assert_eq!(restored.version.unwrap().version_id, vi_v2);
+        assert_eq!(restored.status, Some(expected));
+        assert_eq!(archived.status, Some(SourceStatus::SourceMissing));
+        assert_eq!(f.bindings(), vec![(id, true, 10)]);
+    }
 }
 
 // Nghiệm thu P-M25: chỉ ghi khi lang.pair bật; đọc nguồn đã lưu với mô-đun tắt.
@@ -216,7 +290,93 @@ fn keeps_reading_with_the_feature_disabled() {
     f.set_level(ModuleLevel::Off);
     let error = set_source(&f.vault, &request, 11).unwrap_err();
     assert_eq!(error.code, "module.off");
+    assert_eq!(error.detail.as_deref(), Some("lang.pair"));
     assert_eq!(binding(&f, en_v2).reference, request.source);
+}
+
+// Hồi quy P-M25 B1: ghi theo Quyển chứa bản thảo dịch trực tiếp, theo cả hai chiều ghi đè.
+#[test]
+fn respects_effective_feature_in_the_standalone_translation_volume() {
+    let observed: Vec<_> = [false, true]
+        .into_iter()
+        .map(|volume_enabled| {
+            let f = Fixture::new();
+            let volume = f.add_volume();
+            move_chapter(&f, Some(volume));
+            let en = f
+                .editor
+                .ed_doc_create(EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id: f.context_id,
+                    volume_id: Some(volume),
+                    title: "Translation in volume".into(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "en".into(),
+                })
+                .unwrap()
+                .doc_id;
+            set_pair(&f, ScopeTarget::Story(f.story_id), !volume_enabled);
+            set_pair(&f, ScopeTarget::Volume(volume), volume_enabled);
+            let mut request = f.request(f.versions(en)[0].version_id, &f.versions(f.vi_doc)[0]);
+            request.translated_doc_id = en;
+            let result = set_source(&f.vault, &request, 10)
+                .map(drop)
+                .map_err(|error| (error.code, error.detail));
+            (result, f.bindings().len())
+        })
+        .collect();
+    assert_eq!(
+        observed,
+        vec![
+            (Err(("module.off".into(), Some("lang.pair".into()))), 0),
+            (Ok(()), 1)
+        ]
+    );
+}
+
+// Hồi quy P-M25 B1: Doc dịch trong Chương lấy cấu hình tại nơi Chương vừa được dời tới.
+#[test]
+fn follows_the_chapter_placement_without_changing_the_binding() {
+    let f = Fixture::new();
+    let volume = f.add_volume();
+    set_pair(&f, ScopeTarget::Story(f.story_id), false);
+    set_pair(&f, ScopeTarget::Volume(volume), true);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            // Đặt Doc dịch vào đúng một vị trí Chương như dữ liệu N2 đã lưu.
+            tx.execute(
+                "DELETE FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
+                params![f.context_id.to_bytes(), f.en_doc.to_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
+            VALUES (?1, ?2, ?3, 'translation')",
+                params![
+                    f.context_id.to_bytes(),
+                    f.chapter_id.to_bytes(),
+                    f.en_doc.to_bytes()
+                ],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let request = f.request(f.versions(f.en_doc)[0].version_id, &f.versions(f.vi_doc)[0]);
+    assert_eq!(
+        set_source(&f.vault, &request, 9).unwrap_err().code,
+        "module.off"
+    );
+    move_chapter(&f, Some(volume));
+    let id = set_source(&f.vault, &request, 10).unwrap();
+    move_chapter(&f, None);
+    assert_eq!(
+        set_source(&f.vault, &request, 11).unwrap_err().code,
+        "module.off"
+    );
+    assert_eq!(
+        binding(&f, request.translated_version_id).source_binding_id,
+        id
+    );
+    assert_eq!(f.bindings(), vec![(id, true, 10)]);
 }
 
 // Nghiệm thu P-M25: nguồn ngoài có hoặc không có URL đều mở lại được từ JSON đã lưu.
@@ -226,6 +386,18 @@ fn round_trips_the_external_reference_without_emitting_an_event() {
     let versions = f.versions(f.en_doc);
     let en_v1 = versions[0].version_id;
     let en_v2 = f.add_version(f.en_doc);
+    assert!(
+        list_sources(&f.vault, f.context_id, f.en_doc)
+            .unwrap()
+            .iter()
+            .all(|row| row.source.is_none())
+    );
+    let schema = json!({
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object", "required": ["label"], "additionalProperties": false,
+        "properties": {"label": {"type": "string"}, "url": {"type": "string"}}
+    });
+    let validator = jsonschema::validator_for(&schema).unwrap();
     let event_count = || {
         f.vault
             .read(DbFile::Workspace, |conn| {
@@ -240,21 +412,51 @@ fn round_trips_the_external_reference_without_emitting_an_event() {
     let events_before = event_count();
     for (version, url) in [
         (en_v1, None),
-        (en_v2, Some("https://example.org/original".into())),
+        (en_v2, Some(String::from("https://example.org/original"))),
     ] {
         let mut request = f.request(version, &f.versions(f.vi_doc)[0]);
         request.source = SourceReference::External(ExternalSource {
             label: "Tư liệu nguồn".into(),
-            url,
+            url: url.clone(),
         });
         let id = set_source(&f.vault, &request, 10).unwrap();
+        let stored = f.vault.read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row("SELECT external_source_ref FROM tr_sources WHERE source_binding_id = ?1 AND active = 1",
+                [id.as_bytes()], |row| row.get::<_, String>(0))?)
+        }).unwrap();
+        let stored: serde_json::Value = serde_json::from_str(&stored).unwrap();
+        validator.validate(&stored).unwrap();
+        assert_eq!(
+            stored.get("url").and_then(serde_json::Value::as_str),
+            url.as_deref()
+        );
         let active = binding(&f, version);
         assert_eq!(active.source_binding_id, id);
         assert_eq!(active.reference, request.source);
-        assert_eq!(active.status, SourceStatus::Current);
+        assert_eq!(active.status, None);
         assert!(active.version.is_none());
     }
     assert_eq!(event_count(), events_before);
+}
+
+// Hồi quy P-M25 B3: bộ đọc chỉ nhận nhãn chuỗi và URL chuỗi nếu có.
+#[test]
+fn rejects_external_reference_shapes_outside_the_contract() {
+    let invalid = [
+        json!({"url":"https://example.org/original"}),
+        json!({"label":42}),
+        json!({"label":"Tư liệu nguồn","url":42}),
+        json!({"label":"Tư liệu nguồn","url":null}),
+        json!({"label":"Tư liệu nguồn","id":"unexpected"}),
+    ];
+    let accepted: Vec<_> = invalid
+        .into_iter()
+        .filter(|value| serde_json::from_value::<ExternalSource>(value.clone()).is_ok())
+        .collect();
+    assert!(
+        accepted.is_empty(),
+        "accepted invalid references: {accepted:?}"
+    );
 }
 
 // Nghiệm thu P-M25: ID thiếu và mốc thuộc Doc khác trả đúng lỗi trước khi ghi.
@@ -330,7 +532,7 @@ fn reports_missing_revision_with_its_binding_intact() {
     f.simulate_missing_revision(old_revision);
 
     let active = binding(&f, en_v2);
-    assert_eq!(active.status, SourceStatus::SourceMissing);
+    assert_eq!(active.status, Some(SourceStatus::SourceMissing));
     assert_eq!(active.reference, request.source);
     assert_eq!(active.source_binding_id, original);
     assert!(active.version.is_none());
@@ -344,4 +546,38 @@ fn binding(f: &Fixture, version_id: Uuid) -> ActiveSource {
         .unwrap()
         .source
         .unwrap()
+}
+
+fn set_pair(f: &Fixture, target: ScopeTarget, enabled: bool) {
+    cfg_module_set(
+        &f.vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target,
+            change: ModuleChange::Feature {
+                feature_key: "lang.pair".into(),
+                enabled: enabled.into(),
+            },
+        },
+        7,
+    )
+    .unwrap();
+    let config = cfg_scope_get(&f.vault, CfgScopeGetReq { target }).unwrap();
+    assert_eq!(config.features["lang.pair"].value, enabled);
+}
+
+fn move_chapter(f: &Fixture, volume_id: Option<crate::common::id::VolumeId>) {
+    lib_chapter_move(
+        &f.vault,
+        LibChapterMoveReq {
+            op_id: OpId::new(),
+            story_id: f.story_id,
+            context_id: Some(f.context_id),
+            chapter_id: f.chapter_id,
+            volume_id,
+            before_chapter_id: None,
+        },
+        8,
+    )
+    .unwrap();
 }

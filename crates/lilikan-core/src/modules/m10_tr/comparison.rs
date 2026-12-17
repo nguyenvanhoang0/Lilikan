@@ -26,7 +26,8 @@ pub fn list_sources(
         let mut statement = conn.prepare(
             "SELECT dv.version_id, s.source_binding_id, s.source_doc_id, s.source_revision_id,
                     s.external_source_ref, sv.version_id, sv.version_no, sv.label, tip.revision_id,
-                    COALESCE(o.lifecycle = 'active' AND o.presence = 'present', 0)
+                    COALESCE(o.lifecycle = 'active' AND o.presence = 'present'
+                        AND version_object.lifecycle = 'active' AND version_object.presence = 'present', 0)
              FROM doc_version_tips translated_tip
              JOIN doc_versions dv ON dv.doc_id = translated_tip.doc_id AND dv.version_id = translated_tip.version_id
              LEFT JOIN tr_sources s ON s.context_id = translated_tip.context_id AND s.translated_doc_id = dv.doc_id
@@ -34,6 +35,7 @@ pub fn list_sources(
              LEFT JOIN objects o ON o.object_id = s.source_doc_id
              LEFT JOIN doc_revisions r ON r.doc_id = s.source_doc_id AND r.revision_id = s.source_revision_id
              LEFT JOIN doc_versions sv ON sv.doc_id = r.doc_id AND sv.version_id = r.version_id
+             LEFT JOIN objects version_object ON version_object.object_id = sv.version_id
              LEFT JOIN doc_version_tips tip ON tip.context_id = s.context_id AND tip.doc_id = r.doc_id
                  AND tip.version_id = r.version_id
              WHERE translated_tip.context_id = ?1 AND translated_tip.doc_id = ?2
@@ -65,15 +67,15 @@ fn read_binding(row: &Row<'_>, source_binding_id: Uuid) -> Result<ActiveSource, 
     let tip: Option<[u8; 16]> = row.get(8)?;
     let available: bool = row.get(9)?;
     let status = match (&reference, tip, available) {
-        (SourceReference::External(_), _, _) => SourceStatus::Current,
+        (SourceReference::External(_), _, _) => None,
         (SourceReference::Revision { revision_id, .. }, Some(tip), true) => {
-            if revision_id.as_bytes() == &tip {
+            Some(if revision_id.as_bytes() == &tip {
                 SourceStatus::Current
             } else {
                 SourceStatus::NeedsReview
-            }
+            })
         }
-        _ => SourceStatus::SourceMissing,
+        _ => Some(SourceStatus::SourceMissing),
     };
     Ok(ActiveSource {
         source_binding_id,
