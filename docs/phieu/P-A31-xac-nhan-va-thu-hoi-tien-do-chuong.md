@@ -30,7 +30,7 @@ N2 có ca dùng ghi và đọc tiến độ Chương: xác nhận một mốc (`
 
 ## Hợp đồng
 
-- Ca dùng nhận giao dịch của bên gọi để M9 gọi cùng giao dịch: `confirm_progress(tx, &ConfirmProgress) -> Result<Uuid, AppError>` trả `progress_id`; `revoke_progress(tx, progress_id, now) -> Result<(), AppError>`; đọc `current_progress(conn, context_id, chapter_id, language_tag) -> Result<Vec<ProgressRow>, AppError>` (mỗi `stage_code` tối đa một hàng chưa thu hồi). Tên cuối người làm chọn theo kiểu N2.
+- Ca dùng nhận giao dịch của bên gọi để M9 gọi cùng giao dịch: `confirm_progress(tx, &ConfirmProgress) -> Result<Uuid, AppError>` trả `progress_id`; `revoke_progress(tx, progress_id, now) -> Result<(), AppError>`; đọc `current_progress(conn, context_id, chapter_id, language_tag) -> Result<Vec<ProgressRow>, AppError>` (mỗi `stage_code` tối đa một hàng chưa thu hồi). Xem thêm [Quyết định của TL](#quyết-định-của-tl) bên dưới.
 - `ConfirmProgress`: `context_id`, `chapter_id`, `language_tag`, `stage_code`, `doc_id` và `revision_id` (bắt buộc với mọi mốc trừ `planned`, `writing`, đúng CHECK của bảng), `now`.
 - Xác nhận lại cùng `(context_id, chapter_id, language_tag, stage_code)` khi đã có hàng chưa thu hồi: thu hồi hàng cũ (`revoked_utc_ms = now`) rồi thêm hàng mới; lịch sử giữ cả hai.
 - Lỗi: Chương không thuộc ngữ cảnh → `notfound.object`; revision không thuộc Doc, hoặc Doc không gắn Chương qua `chapter_docs` → `input.invalid`; thu hồi hàng đã thu hồi → `conflict.state`.
@@ -38,7 +38,12 @@ N2 có ca dùng ghi và đọc tiến độ Chương: xác nhận một mốc (`
 
 ## Miền hỗ trợ
 
-Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗi Chương vài chục lần xác nhận. **Ngoài miền:** nhánh phụ (`route_*`), xác nhận theo đích (bảng `pub_readiness` của M9, phiếu P-M24 ghi), đổi nhãn hiển thị (`chapter_status_labels` chỉ là tên).
+Áp dụng MHT-02, MHT-04, MHT-05 và MHT-10, kể cả khi P-M24 gọi trong cùng giao dịch. P-M24 ghi riêng miền của đích đăng và lần đăng. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗi Chương vài chục lần xác nhận. **Ngoài miền:** nhánh phụ (`route_*`), xác nhận theo đích (bảng `pub_readiness` của M9, phiếu P-M24 ghi), đổi nhãn hiển thị (`chapter_status_labels` chỉ là tên).
+
+## Quyết định của TL
+
+- P-A31 dùng đúng chuỗi `language_tag` đã lưu ở Doc làm khóa nội bộ. P-M24 lấy chuỗi này khi có Doc. Với Doc lưu `vi`, xác nhận bằng `vi` thành công, đọc bằng `VI` trả rỗng, xác nhận bằng `VI` trả `input.invalid` và giữ các mốc đã có.
+- Thu hồi ID không tồn tại trả `notfound.object`.
 
 ## Tiến độ
 
@@ -55,6 +60,7 @@ Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗ
 - [x] Revision của Doc khác hoặc Doc không thuộc Chương: `input.invalid`, không ghi.
 - [x] Thu hồi hai lần: lần hai `conflict.state`.
 - [x] Ca dùng chạy trong giao dịch của bên gọi; bên gọi hủy giao dịch thì không còn hàng nào.
+- [x] Dọn lịch sử sau cửa sổ tự lưu xóa bản tự lưu đối chứng chưa xác nhận và giữ nội dung revision đã xác nhận.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks của PR).
 
 ## Không làm
@@ -63,10 +69,8 @@ Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗ
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục vận hành của phiếu và `SO_HUU.toml` để chốt phạm vi, danh mục TOML để tra mã, khung Bàn giao, danh sách tự duyệt L2, mẫu PR và PR #317 để đối chiếu quyết định. Đọc đoạn tạo Chương/Doc và chữ ký Editor để dựng dữ liệu thử bằng ca dùng có sẵn.
-- **Đã xong** N2 xác nhận, thu hồi và đọc mốc theo Chương, ngữ cảnh và ngôn ngữ. Lưu tiếp từ r2 lên r3 giữ xác nhận ở r2. Xác nhận lại giữ hàng cũ trong lịch sử. Lỗi chèn hàng mới khôi phục mốc cũ ngay trong giao dịch của bên gọi. Commit mã `2d8b093`.
-- **Kiểm** 794 ca lõi đạt, 1 ca bỏ qua theo bộ thử có sẵn. Cả chín ca P-A31 đạt. Sáu ca nghiệm thu đỏ trước khi có ca dùng. Ca chèn lỗi đỏ khi bỏ điểm hoàn tác và xác nhận đã qua bước thu hồi. `cargo fmt --check`, Clippy và test của `lilikan-core`, kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. Cloud thiếu GLib/GObject/GIO cho hai lệnh Rust toàn workspace. Kết quả toàn workspace trên Linux và Windows ở Checks của PR.
-- **Còn mở** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) nối ca dùng N2 với đích đăng và lần đăng.
-- **Tiêu hao** 1 phiên. Cloud không cung cấp số % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
-
-**Câu hỏi cho chủ dự án.** Phiếu để trống danh sách mã MHT. Tôi dùng MHT-02, MHT-04, MHT-05 và MHT-10. Với lần thu hồi có ID không tồn tại, tôi dùng `notfound.object`. Khi có Doc, tôi đối chiếu thẻ ngôn ngữ đúng giá trị đã lưu ở Doc. Nhờ xác nhận các cách hiểu này.
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm Hợp đồng của P-M24 để đối chiếu điểm nối, 17 §5.3, tham số lịch sử, mã và ca thử N4 để chọn cửa sổ dọn và cách đọc revision. Đọc `duyet-pr.md` §1, §7, ghi chú về phiếu dọn dẹp và #232 để đối chiếu lỗi CI và phạm vi sửa.
+- **Đã xong** N2 xác nhận, thu hồi và đọc mốc theo Chương, ngữ cảnh và ngôn ngữ. Ghi các quyết định của TL về MHT, thẻ ngôn ngữ và ID thu hồi. Ca `pruning_keeps_the_confirmed_autosave_readable` đọc được bản đã xác nhận sau khi dọn, đồng thời xác nhận bản tự lưu đối chứng đã bị dọn.
+- **Kiểm** 795 ca lõi đạt, gồm cả 10 ca P-A31, và một ca bỏ qua có sẵn. Đạt `cargo fmt --check`, Clippy lõi, kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm. Hai lệnh Rust toàn workspace trên Cloud dừng ở GLib/GObject/GIO. Kết quả toàn workspace ở Checks của PR.
+- **Còn mở** Điều kiện CI xanh trên Windows, theo dõi dấu khởi động chậm của ca mở lại ở #232. Helper lỗi vào lượt dọn mã. P-M24 nối ca dùng với đích đăng và lần đăng. [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232) · [#324](https://github.com/nguyenvanhoang0/Lilikan/issues/324) · [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)
+- **Tiêu hao** 2 phiên. Cloud không cung cấp số % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.

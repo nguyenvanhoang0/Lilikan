@@ -17,6 +17,9 @@ use crate::{
             DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
             create_doc,
         },
+        n4_versions::{
+            RevisionSaveKind, VerCompareReq, VerListReq, prune_history, ver_compare, ver_list,
+        },
     },
 };
 
@@ -53,6 +56,10 @@ impl Fixture {
     }
 
     fn save(&self, doc_id: DocId, text: &str) -> Uuid {
+        self.save_as(doc_id, text, SaveKind::Manual)
+    }
+
+    fn save_as(&self, doc_id: DocId, text: &str, save_kind: SaveKind) -> Uuid {
         let target = DocTarget {
             context_id: self.context_id,
             doc_id,
@@ -74,7 +81,7 @@ impl Fixture {
             pane_id,
             edit_token,
             expected_rev: opened.revision_id,
-            save_kind: SaveKind::Manual,
+            save_kind,
             content: json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"text","text":text}]}]}),
         }).unwrap();
         self.editor.release_edit_rights(edit_token).unwrap();
@@ -160,6 +167,70 @@ fn editing_after_confirmation_keeps_the_confirmed_revision() {
             revision_id: Some(r2),
             confirmed_utc_ms: 10,
         }]
+    );
+}
+
+// Nghiệm thu P-A31: dọn tự lưu hết hạn giữ nội dung revision đã xác nhận.
+#[test]
+fn pruning_keeps_the_confirmed_autosave_readable() {
+    let f = Fixture::new();
+    let unconfirmed = f.save_as(f.doc_id, "Bản tự lưu hết hạn", SaveKind::Auto);
+    let confirmed = f.save_as(f.doc_id, "Bản tự lưu đã xác nhận", SaveKind::Auto);
+    let list = VerListReq {
+        context_id: f.context_id,
+        doc_id: f.doc_id,
+    };
+    let history = ver_list(&f.vault, list).unwrap();
+    let revision = history
+        .revisions
+        .iter()
+        .find(|row| row.revision_id == confirmed)
+        .unwrap();
+    assert_eq!(revision.save_kind, RevisionSaveKind::Auto);
+    let progress_id = f.confirm(&f.edited(confirmed, revision.saved_utc_ms));
+    let latest = f.save_as(f.doc_id, "Bản làm việc mới", SaveKind::Auto);
+
+    let defaults: toml::Value = toml::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
+    )))
+    .unwrap();
+    let window_hours = defaults["lich_su"]["moc_ky_thuat_cua_so"]["gia_tri"]
+        .as_integer()
+        .unwrap();
+    prune_history(
+        &f.vault,
+        revision.saved_utc_ms + window_hours * 60 * 60 * 1_000 + 1,
+    )
+    .unwrap();
+
+    let current = f.current("vi");
+    assert_eq!(current.len(), 1);
+    assert_eq!(current[0].progress_id, progress_id);
+    assert_eq!(current[0].revision_id, Some(confirmed));
+    let request = VerCompareReq {
+        context_id: f.context_id,
+        doc_id: f.doc_id,
+        before_revision_id: confirmed,
+        after_revision_id: latest,
+    };
+    let comparison = ver_compare(&f.vault, request).unwrap();
+    assert_eq!(comparison.changed.len(), 1);
+    assert_eq!(
+        comparison.changed[0].before.as_ref().unwrap()["content"][0]["text"],
+        "Bản tự lưu đã xác nhận"
+    );
+    assert_eq!(
+        ver_compare(
+            &f.vault,
+            VerCompareReq {
+                before_revision_id: unconfirmed,
+                ..request
+            },
+        )
+        .unwrap_err()
+        .code,
+        "notfound.object"
     );
 }
 
