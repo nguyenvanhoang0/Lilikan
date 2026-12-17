@@ -1,6 +1,6 @@
 //! N5 chiếu tiêu đề và tên tag. Kết quả từ thân Doc được quy về ID Ý tưởng.
 
-use std::{collections::HashSet, num::NonZeroU32};
+use std::{collections::HashSet, num::NonZeroU32, sync::OnceLock};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -229,9 +229,6 @@ fn search_hidden_metadata(
     context_id: ContextId,
     query: &str,
 ) -> Result<Vec<Uuid>, AppError> {
-    // [tim].phien_ban_bo_phan_tich, cùng bản bỏ dấu v1 của N5.
-    const ANALYZER_VERSION: i64 = 1;
-
     let vault_id: Option<[u8; 16]> = workspace
         .query_row(
             "SELECT vault_id FROM vault_info WHERE singleton = 1",
@@ -242,7 +239,8 @@ fn search_hidden_metadata(
     let Some(vault_id) = vault_id else {
         return Ok(Vec::new());
     };
-    if search_status(vault)?.analyzer_version != Some(ANALYZER_VERSION) {
+    let analyzer_version = configured_analyzer_version()?;
+    if search_status(vault)?.analyzer_version != Some(analyzer_version) {
         return Ok(Vec::new());
     }
     let (column, term) = if has_accents(query) {
@@ -265,10 +263,32 @@ fn search_hidden_metadata(
                 context_id.to_bytes(),
                 IDEA_PART,
                 vault_id,
-                ANALYZER_VERSION
+                analyzer_version
             ],
             |row| row.get(0).map(Uuid::from_bytes),
         )?;
         Ok(hits.collect::<rusqlite::Result<_>>()?)
     })
+}
+
+fn configured_analyzer_version() -> Result<i64, AppError> {
+    // Bộ thử của N5 đối chiếu phiên bản mã với cùng tham số này.
+    static VERSION: OnceLock<Result<i64, AppError>> = OnceLock::new();
+    VERSION
+        .get_or_init(|| {
+            let defaults: toml::Value = toml::from_str(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
+            )))
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            defaults
+                .get("tim")
+                .and_then(|search| search.get("phien_ban_bo_phan_tich"))
+                .and_then(|entry| entry.get("gia_tri"))
+                .and_then(toml::Value::as_integer)
+                .ok_or_else(|| {
+                    AppError::new("internal.bug").with_detail("Missing search analyzer version")
+                })
+        })
+        .clone()
 }

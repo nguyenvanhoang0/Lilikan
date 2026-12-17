@@ -13,6 +13,7 @@ use crate::{
             storage::{DbFile, Vault},
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
+        n3_editor::{DocTarget, body},
         n4_versions::{VerCompareReq, ver_compare},
         n5_search::{
             SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, run_search_index,
@@ -642,6 +643,113 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
     assert_eq!(difference.changed.len(), 1);
     assert!(difference.added.is_empty());
     assert!(difference.removed.is_empty());
+}
+
+// B2 vòng 2: ưu tiên ghép các đoạn không đổi theo thứ tự trước khi xét đoạn dời.
+#[test]
+fn preserves_ordered_paragraph_ids_when_text_repeats() {
+    let (_dir, vault, library, _) = fixture();
+    let context_id = vault
+        .read(DbFile::Workspace, |conn| super::root_context(conn, library))
+        .unwrap()
+        .unwrap();
+
+    for (original, edited, kept, removed, moved) in [
+        (
+            "Mở\nLặp\nGiữa\nLặp\nCuối",
+            "Mở\nGiữa\nLặp",
+            &[0, 2, 3][..],
+            &[1, 4][..],
+            0,
+        ),
+        (
+            "Mở\nLặp\nGiữa\nLặp\nCuối",
+            "Mở\nLặp\nGiữa",
+            &[0, 1, 2][..],
+            &[3, 4][..],
+            0,
+        ),
+        (
+            "Mở\nLặp\nLặp\nCuối",
+            "Mở\nLặp\nCuối",
+            &[0, 1, 3][..],
+            &[2][..],
+            0,
+        ),
+        (
+            "Mở\nLặp\nGiữa\nLặp\nCuối",
+            "Mở\nGiữa\nLặp\nCuối\nLặp",
+            &[0, 2, 3, 4, 1][..],
+            &[][..],
+            1,
+        ),
+    ] {
+        let id = create(&vault, library, None, original);
+        let doc_id = vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT body_doc_id FROM ideas WHERE idea_id = ?1",
+                    [id.as_bytes()],
+                    |row| row.get(0).map(DocId::from_bytes),
+                )?)
+            })
+            .unwrap();
+        let snapshot = || {
+            vault
+                .read(DbFile::Workspace, |conn| {
+                    body::read(conn, DocTarget { context_id, doc_id })
+                })
+                .unwrap()
+        };
+        let ids = |content: &serde_json::Value| {
+            content["content"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|node| node["attrs"]["id"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        let before = snapshot();
+        let before_ids = ids(&before.content);
+        let edit = EditIdea {
+            op_id: OpId::new(),
+            id,
+            expected_rev: before.revision_id,
+            expected_title: "",
+            title: None,
+            body: edited,
+        };
+        let after_revision_id = edit_idea(&vault, edit, NOW + 1).unwrap();
+        assert_eq!(edit_idea(&vault, edit, NOW + 1).unwrap(), after_revision_id);
+        let difference = ver_compare(
+            &vault,
+            VerCompareReq {
+                context_id,
+                doc_id,
+                before_revision_id: before.revision_id,
+                after_revision_id,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            difference
+                .removed
+                .iter()
+                .map(|line| line.before_position.unwrap())
+                .collect::<Vec<_>>(),
+            removed,
+            "{original:?} → {edited:?}",
+        );
+        assert_eq!(difference.moved.len(), moved);
+        assert!(difference.added.is_empty());
+        assert!(difference.changed.is_empty());
+        assert_eq!(
+            ids(&snapshot().content),
+            kept.iter()
+                .map(|&index| before_ids[index].clone())
+                .collect::<Vec<_>>(),
+        );
+    }
 }
 
 // B3: Unicode full case folding giữ ID và chính tả đầu tiên trong một phạm vi.

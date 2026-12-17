@@ -1,6 +1,7 @@
 //! Ghi nhanh, sửa, đọc và liệt kê Ý tưởng.
 
 use std::{
+    cmp::Reverse,
     collections::{HashMap, HashSet, VecDeque},
     num::NonZeroU32,
 };
@@ -390,8 +391,8 @@ fn encode(doc: DocId, op_id: OpId, text: &str, previous: Option<&Value>) -> Valu
     json!({ "type": "doc", "content": content })
 }
 
-// Giữ hai đầu trước để dòng trùng trong phần vừa thêm không lấy ID của đoạn
-// đứng yên. Giữa hai đầu, ghép nội dung giống hệt theo thứ tự xuất hiện.
+// Ưu tiên tối đa các đoạn giống hệt theo thứ tự tài liệu. Chỉ xét dời
+// hoặc sửa sau khi đã dành ID cho các đoạn này.
 fn match_paragraphs(previous: &[String], lines: &[&str]) -> Vec<Option<usize>> {
     let prefix = previous
         .iter()
@@ -415,22 +416,12 @@ fn match_paragraphs(previous: &[String], lines: &[&str]) -> Vec<Option<usize>> {
         *entry = Some(old_end + offset);
     }
 
-    let mut occurrences: HashMap<&str, VecDeque<usize>> = HashMap::new();
-    for (offset, text) in previous[prefix..old_end].iter().enumerate() {
-        occurrences
-            .entry(text)
-            .or_default()
-            .push_back(prefix + offset);
-    }
-    for (text, entry) in lines[prefix..new_end]
-        .iter()
-        .zip(&mut reuse[prefix..new_end])
-    {
-        *entry = occurrences.get_mut(text).and_then(VecDeque::pop_front);
-    }
-
-    // Nếu giữa hai đoạn đã ghép có từng cặp sửa tương ứng, giữ ID theo thứ
-    // tự. Không lấy ID mà đoạn giống hệt ở vị trí khác đã dùng.
+    match_in_order(
+        &previous[prefix..old_end],
+        &lines[prefix..new_end],
+        prefix,
+        &mut reuse[prefix..new_end],
+    );
     let anchors: Vec<_> = reuse
         .iter()
         .enumerate()
@@ -440,19 +431,93 @@ fn match_paragraphs(previous: &[String], lines: &[&str]) -> Vec<Option<usize>> {
     for &(_, old) in &anchors {
         used[old] = true;
     }
+
+    let mut occurrences: HashMap<&str, VecDeque<usize>> = HashMap::new();
+    for (old, text) in previous.iter().enumerate() {
+        if !used[old] {
+            occurrences.entry(text).or_default().push_back(old);
+        }
+    }
+    for (&text, entry) in lines.iter().zip(&mut reuse) {
+        if entry.is_none()
+            && let Some(old) = occurrences.get_mut(text).and_then(VecDeque::pop_front)
+        {
+            *entry = Some(old);
+            used[old] = true;
+        }
+    }
+
+    // Ghép từng cặp sửa trong khoảng có hai đầu đã xác định theo thứ tự.
+    // Nếu khoảng đã có đoạn dời thì không đoán cặp từ vị trí còn trống.
     let (mut new_start, mut old_start) = (0, 0);
     for (new, old) in anchors.into_iter().chain([(lines.len(), previous.len())]) {
         let old_gap = old_start..old;
         let new_gap = new_start..new;
-        if old_gap.len() == new_gap.len() && old_gap.clone().all(|index| !used[index]) {
-            for (new_index, old_index) in new_gap.zip(old_gap) {
-                reuse[new_index] = Some(old_index);
-                used[old_index] = true;
+        if old_gap.len() == new_gap.len()
+            && old_gap.clone().all(|index| !used[index])
+            && reuse[new_gap.clone()].iter().all(Option::is_none)
+        {
+            for (entry, old_index) in reuse[new_gap].iter_mut().zip(old_gap) {
+                *entry = Some(old_index);
             }
         }
         (new_start, old_start) = (new + 1, old + 1);
     }
     reuse
+}
+
+fn match_in_order(previous: &[String], lines: &[&str], offset: usize, reuse: &mut [Option<usize>]) {
+    if previous.is_empty() || lines.is_empty() {
+        return;
+    }
+    if let [line] = previous {
+        if let Some(index) = lines.iter().position(|&text| text == line) {
+            reuse[index] = Some(offset);
+        }
+        return;
+    }
+
+    // Chia dãy chung dài nhất thành hai nửa bằng hàng độ dài xuôi và ngược.
+    // Chọn điểm chia bên trái nhất khi bằng điểm. Bỏ hai hàng trước khi đệ quy.
+    let middle = previous.len() / 2;
+    let (left, right) = previous.split_at(middle);
+    let split = {
+        let forward = common_lengths(left.iter().map(String::as_str), lines.iter().copied());
+        let backward = common_lengths(
+            right.iter().rev().map(String::as_str),
+            lines.iter().rev().copied(),
+        );
+        forward
+            .into_iter()
+            .zip(backward.into_iter().rev())
+            .enumerate()
+            .max_by_key(|(index, (left, right))| (left + right, Reverse(*index)))
+            .map_or(0, |(index, _)| index)
+    };
+    let (new_left, new_right) = lines.split_at(split);
+    let (reuse_left, reuse_right) = reuse.split_at_mut(split);
+    match_in_order(left, new_left, offset, reuse_left);
+    match_in_order(right, new_right, offset + middle, reuse_right);
+}
+
+fn common_lengths<'a>(
+    previous: impl Iterator<Item = &'a str>,
+    lines: impl ExactSizeIterator<Item = &'a str> + Clone,
+) -> Vec<usize> {
+    let mut lengths = vec![0; lines.len() + 1];
+    for old in previous {
+        let mut diagonal = 0;
+        for (index, new) in lines.clone().enumerate() {
+            let above = lengths[index + 1];
+            lengths[index + 1] = if old == new {
+                diagonal + 1
+            } else {
+                above.max(lengths[index])
+            };
+            diagonal = above;
+        }
+    }
+    lengths
 }
 
 fn paragraph_text(paragraph: &Value) -> String {
