@@ -241,9 +241,9 @@
   }
 
   /* Gọn dưới 840 px (L3 §1): chỉ biểu tượng. Cỡ Gọn theo L3 §2 và A1 quyết định 18: thanh 56 px
-     (= 40 + 2 × 8), mỗi mục vuông 40 × 40 px. */
+     (= 40 + 2 × 8), mỗi mục vuông 40 × 40 px. Vỏ chưa mở kho giữ thanh 52 px (A19). */
   @media (width < 840px) {
-    .rail:is([data-position="left"], [data-position="right"]) {
+    .rail:where([data-position="left"], [data-position="right"]) {
       inline-size: calc(var(--rail-target) + 2 * var(--space-2));
       padding-inline: var(--space-2);
     }
