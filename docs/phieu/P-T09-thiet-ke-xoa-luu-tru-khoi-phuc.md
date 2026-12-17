@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N1 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 1) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 1) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -68,14 +68,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Ghi phần cập nhật F1, F2, F4, F5 ở mục 12 của mẫu. Hoàn tất Bàn giao.
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt §11.4 của [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
+  - Ô 1: nhãn F5 và các cập nhật F1, F2, F4 của nhóm ghi tại mục 12 để TL ghép canvas.
+  - Ô 3: ca hiếm phải xem tác động hoặc chọn lại vị trí có thêm một thao tác. Mục 9 ghi lối Delete hoặc Bảng lệnh.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -84,4 +86,11 @@ Hệ quả dây chuyền khi xóa hồ sơ đang dùng, đổi tên hồ sơ (P-
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke` và 2/2 mục phiếu. Đã tra phiếu 23–85, Tra cứu §§A, B1–B3, C1, D; 16:100–130, 09:202–245, 17:52–119, 289–298. Bảng chữ: B1:10–25; B2:30–40; B3:25–37; A1.1:7–41; A3:387–413, 556–583; A5:117–125; A11:78–99; A12:36–64; A14:31–34; F1:68–83; F2:16–29; F3:21–35; F4:15–34; F7:9–87; F8:18–38; T3:30–40. HTML: A10 style, đầu trang và mục 1; B1:145–192; dữ liệu F2:999, F3:1020 và F4:1026 chỉ hàng liên quan. Hợp đồng đã tra: ContextMenu:46–66, `0001_n1_kho.sql`:45–86, `danh_muc_ma.toml`:30–70, `lenh_nen_v0.toml`:23–53 và `ver_restore`, bảng lỗi và hai câu kho bận/chỉ đọc trong `vi.json`. Không cần tra đoạn A0 vì bảng rời và F3 đủ xác định lối vào.
+- **Mẫu** [Xóa, Lưu trữ và Khôi phục](../thiet-ke/mau/P-T09/xoa-luu-tru-khoi-phuc.html). Bảng F1/F2/F4/F5 có nội dung cập nhật ở mục 12. Mẫu giữ F13, F24, F7 làm đích cho các lát cắt.
+- **Số đo trước → sau** F4, khuôn danh sách gần nhất, 35 điều khiển / 816 ký tự / 6 cỡ chữ → 24 / 724 / 3, đích bấm ≥32 px với 50 mục. Mẫu 1100 px không tràn. Lối khôi phục trước đây chưa hoàn chỉnh → 3 thao tác từ thanh điều hướng. Xóa thường ≤2. Đường xem trước hoặc chọn lại vị trí ghi tại mục 9.
+- **Thành phần mới** Trang Lưu trữ dùng chung, tái dùng B1, A12 và điều khiển §A. Đăng ký ở [PR #344](https://github.com/nguyenvanhoang0/Lilikan/pull/344).
+- **Phím mới** Delete trên hàng đang chọn và có focus, ngoài vùng viết/nhập/ghép chữ. Đã so §A6. Ctrl+Z và Shift+F10 dùng phạm vi có sẵn.
+- **Cần chốt** Hợp đồng đọc Lưu trữ và vị trí cũ, xem trước/xóa vĩnh viễn, khả năng khôi phục Phiên bản và Thẻ Wiki, vòng đời Timeline và bốn loại mới ở mục 3.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau: không có số hiển thị. 1 phiên.
+- **Câu hỏi cho chủ dự án** Khi cha đã mất vĩnh viễn, chốt đích hẹp ở mục 7 hay giữ mục trong Lưu trữ tới khi có một luồng chuyển phạm vi? Thẻ Wiki có khôi phục ngoài Ctrl+Z không?

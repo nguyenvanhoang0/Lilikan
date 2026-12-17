@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Xóa, Lưu trữ và Khôi phục</title>
+<!-- Dữ liệu mẫu tạm, không phải hợp đồng. Các tên, ngày và số lượng chỉ phục vụ bản thử. -->
+<style>
+body{margin:0}
+:where(.tkx) button,:where(.tkx) input,:where(.tkx) select{font:inherit;color:inherit}
+:where(.tkx) button,:where(.tkx) summary{cursor:pointer}
+.tkx{--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFF;--ink:#20302A;--muted:#58655E;--ctl:#77857D;--accent:#325F4B;--sel:#E3EAE4;--focus:#1D5FD0;--errText:#8A2A1D;--rail:#233D32;--railInk:#FFF;--color-toast:#233D32;--toastInk:#FFF;--ink2:color-mix(in srgb,var(--ink) 85%,var(--muted));--line:color-mix(in srgb,var(--ink) 20%,transparent);--line2:color-mix(in srgb,var(--ink) 10%,transparent);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+.tkx[data-chu-de="giay"]{--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--ink:#2C332A;--muted:#5C6558;--ctl:#7A8274;--accent:#3C624F;--sel:#E6E2D0}
+.tkx[data-chu-de="nga"]{--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--ink:#26382C;--muted:#5F6F62;--ctl:#7A887D;--accent:#3E6B56;--sel:#E9EEE5}
+.tkx[data-chu-de="co"]{--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--ink:#24312B;--muted:#56655C;--ctl:#76857B;--accent:#3E6B56;--sel:#DAE8DD;--rail:#F7F5EE;--railInk:#24312B}
+.tkx[data-chu-de="toi"]{color-scheme:dark;--bg:#19231F;--bg2:#141C18;--surface:#232F28;--ink:#E7EFE8;--muted:#A9B8AD;--ctl:#8C9C92;--accent:#ABD2B8;--sel:#2D4034;--focus:#8DB8FF;--errText:#F4B3A6;--rail:#12231C;--railInk:#E7EFE8;--color-toast:#ABD2B8;--toastInk:#19231F}
+.tkx[data-chu-de="tuong-phan"]{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--muted:CanvasText;--ctl:CanvasText;--accent:LinkText;--sel:Canvas;--focus:Highlight;--errText:CanvasText;--line:CanvasText;--line2:CanvasText;--rail:Canvas;--railInk:CanvasText;--color-toast:Canvas;--toastInk:CanvasText}
+@media(forced-colors:active){.tkx{--bg:Canvas!important;--bg2:Canvas!important;--surface:Canvas!important;--ink:CanvasText!important;--muted:CanvasText!important;--ctl:CanvasText!important;--accent:LinkText!important;--sel:Canvas!important;--focus:Highlight!important;--errText:CanvasText!important;--line:CanvasText!important;--line2:CanvasText!important;--rail:Canvas!important;--railInk:CanvasText!important;--color-toast:Canvas!important;--toastInk:CanvasText!important}}
+.tkx *{box-sizing:border-box}
+.tkx [hidden]{display:none!important}
+.tkx a{color:var(--accent)}
+.tkx :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;max-width:24ch;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:82ch}
+.tk-sub{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl,.tk-note{font-size:12px;color:var(--muted);line-height:1.5}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden;font-size:14px}
+.tk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12px;color:var(--muted)}
+.tk-top h3{margin:2px 0 0;font-size:20px;font-weight:600}
+.tk-tb{width:100%;border-collapse:collapse;font-size:13px}
+.tk-tb th,.tk-tb td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tk-tb th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg2)}
+.tk-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tk-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:13px;line-height:1.55;color:var(--ink2)}
+.tk-rule b{display:block;color:var(--ink)}
+.btn,.dd,input[type="search"]{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--ctl);border-radius:7px;background:var(--surface);color:var(--ink)}
+.btn{min-width:32px}
+.btn:hover{background:var(--sel)}
+.btn:disabled{opacity:.62;cursor:default}
+.btn-plain{border-color:transparent;background:transparent}
+.btn-danger{color:var(--errText)}
+.tk-app a{display:inline-flex;align-items:center;min-height:32px}
+.tablero{overflow:auto;border-radius:12px}
+.tk-app .tk-tb{font-size:14px}
+#archive{display:grid;grid-template-columns:82px minmax(0,1fr)}
+.shelf-nav{padding:10px 6px;display:flex;flex-direction:column;align-items:stretch;gap:12px;background:var(--rail);color:var(--railInk);text-align:center}
+.shelf-nav .btn{justify-content:center}
+.shelf-nav span:last-child{margin-top:auto}
+.shelf-nav .btn{border-color:var(--railInk);background:transparent;color:inherit}
+.shelf-body{min-width:0;min-height:540px}
+.groups{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.groups ul{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.groups li,.groups .btn{padding:5px 10px;line-height:20px}
+.groups .btn{border-color:transparent}
+.groups .btn[aria-current="page"]{background:var(--sel);border-color:var(--accent);font-weight:600}
+.archive-panel{min-width:0}
+.archive-filters,.archive-status,.pager{padding:10px 16px}
+.archive-filters{border-bottom:1px solid var(--line2)}
+.archive-filters input{max-width:100%;width:190px}
+.archive-status{margin:0;padding-block:5px;min-height:28px;font-size:12px;color:var(--muted)}
+.archive-status:empty{display:none}
+.archive-scroll{max-height:382px;overflow:auto;scrollbar-width:thin}
+.archive-scroll table{table-layout:fixed}
+.archive-scroll thead{position:sticky;top:0;z-index:1}
+.archive-scroll th:first-child{width:32%}
+.archive-scroll th:nth-child(2){width:13%}
+.archive-scroll th:nth-child(3){width:21%}
+.archive-scroll th:nth-child(4){width:12%}
+.archive-scroll th:last-child{width:22%}
+.archive-scroll .tk-tb th,.archive-scroll .tk-tb td{padding:6px 10px;vertical-align:middle;overflow-wrap:anywhere}
+.archive-scroll td:first-child{font-weight:600}
+.archive-scroll time{white-space:nowrap;font-size:12px;color:var(--muted)}
+.archive-scroll tbody tr:hover,.archive-scroll tbody tr:focus-within{background:var(--sel)}
+.archive-scroll .actions{white-space:normal}
+.actions .btn{min-width:32px}
+.actions .secondary{opacity:0}
+.actions .secondary:focus-visible,.archive-scroll tr:hover .secondary,.archive-scroll tr:focus-within .secondary{opacity:1}
+.pager{justify-content:space-between;border-top:1px solid var(--line2)}
+.state{padding:26px 16px;min-height:120px}
+.state p{margin:0 0 10px}
+.state-banner{padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--line);font-size:13px}
+.slice{padding:12px 20px;display:grid;gap:8px}
+.slice p{margin:0}
+.slice-menu{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px solid var(--line);padding-top:6px}
+.slice-menu .btn{text-align:left;min-width:150px}
+#archive[data-state="readonly"] .actions{visibility:hidden}
+#archive[data-state="module-off"] [data-module-example]{display:none}
+#archive[data-state="loading"] .archive-filters,#archive[data-state="error"] .archive-filters,#archive[data-state="locked"] .archive-filters{display:none}
+@media(max-width:1100px){.archive-scroll th:first-child{width:28%}.archive-scroll th:last-child{width:25%}.pager{gap:8px}}
+@media(max-width:780px){.tkx .tk-pg{padding:30px 16px}#archive{grid-template-columns:minmax(0,1fr)}.shelf-nav{flex-direction:row;align-items:center}.shelf-nav span:last-child{margin:0}.archive-scroll table{min-width:690px}.tk-rules{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="tkx" data-chu-de="sang"><div class="tk-pg">
+<header>
+  <p class="tk-kick">Thư viện và Soạn thảo · vòng đời mục</p>
+  <h1>Mục đã xóa có một nơi để tìm lại.</h1>
+  <p class="tk-lead">Mục đã xóa hoặc đã lưu trữ cùng xuất hiện ở Thư viện › Lưu trữ. Tác giả có thể hoàn tác ngay tại chỗ hoặc trở lại sau để chọn mục cần khôi phục.</p>
+  <p class="tk-note">Dữ liệu mẫu tạm, không phải hợp đồng. Ví dụ dùng Truyện «Mùa gió chướng» và Chương 12 «Cầu Bến Gió».</p>
+  <div class="tk-row">
+    <label class="tk-lbl">Chủ đề <select id="theme" class="dd"><option value="sang">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option><option value="co">Đồng cỏ</option><option value="toi">Tối</option><option value="tuong-phan">Tương phản cao</option></select></label>
+    <button class="btn" id="reset" type="button">Đặt lại</button>
+  </div>
+</header>
+<section>
+  <h2>1 · Quay lại sau khi vừa lưu trữ</h2>
+  <p class="tk-sub">Theo 17 §3, §5.5 và A3 F24. Lát cắt cho thấy đích mới của lối dẫn trên thông báo ở Truyện «Mùa gió chướng».</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Thư viện › Truyện</div><h3>Mùa gió chướng</h3></div></div>
+    <div class="slice"><p><a href="#archive-title" data-open-archive>Thư viện › Lưu trữ</a></p></div>
+  </div>
+  <p class="tk-note">Hoàn tác là nút của F24. Lối dẫn kèm theo mở trang có mục vừa lưu trữ. Hết thông báo, vào từ Thư viện.</p>
+</section>
+<section>
+  <h2>2 · Lưu trữ trong Thư viện</h2>
+  <p class="tk-sub">Theo 09 §N2, 16 §P01 và 17 §3. Giữ nhóm và danh sách B1, dùng bộ chọn A12. Bản thử có 50 mục, gồm tên tiếng Việt dài và mục độc lập.</p>
+  <div class="tk-box tk-app" id="archive" data-state="normal">
+    <nav class="shelf-nav" aria-label="Điều hướng chính">
+      <button class="btn" id="library" type="button">Thư viện</button><span>Viết</span><span>Tìm kiếm</span><span>Cài đặt</span>
+    </nav>
+    <div class="shelf-body">
+      <nav class="groups" aria-label="Nhóm Thư viện">
+        <ul><li>Bản thảo</li><li data-module-example>Wiki</li><li>Ý tưởng</li><li data-module-example>Timeline</li><li>Ảnh</li><li>Tất cả</li></ul>
+        <button class="btn" id="archive-tab" type="button" aria-current="page" data-open-archive>Lưu trữ</button>
+      </nav>
+      <div class="archive-panel">
+        <div class="tk-top"><div><div class="crumb">Thư viện</div><h3 id="archive-title" tabindex="-1">Lưu trữ</h3></div></div>
+        <div class="tk-row archive-filters" role="search" aria-label="Lọc mục trong Lưu trữ">
+          <input id="query" type="search" aria-label="Tìm tên trong Lưu trữ" placeholder="Tìm theo tên">
+          <label>Loại <select class="dd" id="type"><option value="">Tất cả</option><option>Truyện</option><option>Quyển</option><option>Chương</option><option>Bản thảo</option><option>Phiên bản</option><option data-module-example>Hồ sơ Wiki</option><option data-module-example>Timeline</option><option data-module-example>Cảnh</option><option>Ý tưởng</option><option>Ảnh</option><option data-module-example>Thẻ Wiki</option></select></label>
+          <label>Truyện <select class="dd" id="story"><option value="">Tất cả</option><option>Mùa gió chướng</option><option>Chậu mai của ông Bảy</option><option>Độc lập</option></select></label>
+          <button class="btn btn-plain" id="clear" type="button" hidden>Bỏ lọc</button>
+        </div>
+        <p class="state-banner" data-view="readonly" role="status" hidden>Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.</p>
+        <p class="archive-status" id="row-message" role="status"></p>
+        <div class="archive-scroll" id="archive-list">
+          <table class="tk-tb" aria-label="Mục trong Lưu trữ">
+            <thead><tr><th scope="col">Tên</th><th scope="col">Loại</th><th scope="col">Vị trí cũ</th><th scope="col">Ngày lưu trữ</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody id="entries">
+              <tr data-story="Mùa gió chướng">
+                <td data-name>Cầu Bến Gió</td><td data-kind>Chương</td><td data-parent>Mùa gió chướng › Quyển 2</td><td><time datetime="2026-12-17">17/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Cầu Bến Gió">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Cầu Bến Gió">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Mùa gió chướng">
+                <td data-name>Mùa nước nổi</td><td data-kind>Quyển</td><td data-parent>Mùa gió chướng</td><td><time datetime="2026-12-17">17/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Mùa nước nổi">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Mùa nước nổi">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Chậu mai của ông Bảy">
+                <td data-name>Chậu mai của ông Bảy</td><td data-kind>Truyện</td><td data-parent>Thư viện</td><td><time datetime="2026-12-16">16/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Chậu mai của ông Bảy">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Chậu mai của ông Bảy">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Mùa gió chướng">
+                <td data-name>Lá thư gấp tư · bản tả cảnh bến sông sau trận nước lớn cuối mùa</td><td data-kind>Bản thảo</td><td data-parent>Mùa gió chướng › Quyển 1</td><td><time datetime="2026-12-16">16/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Lá thư gấp tư · bản tả cảnh bến sông sau trận nước lớn cuối mùa">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Lá thư gấp tư · bản tả cảnh bến sông sau trận nước lớn cuối mùa">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Mùa gió chướng" data-module-example>
+                <td data-name>Ông Sáu</td><td data-kind>Hồ sơ Wiki</td><td data-parent>Mùa gió chướng › Wiki</td><td><time datetime="2026-12-15">15/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Ông Sáu">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Ông Sáu">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Mùa gió chướng">
+                <td data-name>Lần viết trước khi đổi đoạn kết</td><td data-kind>Phiên bản</td><td data-parent>Mùa gió chướng › Cầu Bến Gió</td><td><time datetime="2026-12-15">15/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Lần viết trước khi đổi đoạn kết">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Lần viết trước khi đổi đoạn kết">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Mùa gió chướng" data-module-example>
+                <td data-name>Lịch kể mùa nước</td><td data-kind>Timeline</td><td data-parent>Mùa gió chướng</td><td><time datetime="2026-12-14">14/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Lịch kể mùa nước">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Lịch kể mùa nước">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Mùa gió chướng" data-module-example>
+                <td data-name>Đợi đò lúc trời tạnh</td><td data-kind>Cảnh</td><td data-parent>Mùa gió chướng › Cầu Bến Gió</td><td><time datetime="2026-12-14">14/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Đợi đò lúc trời tạnh">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Đợi đò lúc trời tạnh">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Độc lập">
+                <td data-name>Con đò ở bến sau</td><td data-kind>Ý tưởng</td><td data-parent>Độc lập › Ý tưởng</td><td><time datetime="2026-12-13">13/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Con đò ở bến sau">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Con đò ở bến sau">Xóa vĩnh viễn</button></td>
+              </tr>
+              <tr data-story="Độc lập">
+                <td data-name>Ảnh bến lúc chạng vạng</td><td data-kind>Ảnh</td><td data-parent>Độc lập › Ảnh</td><td><time datetime="2026-12-13">13/12/2026</time></td>
+                <td class="actions"><button class="btn" type="button" data-restore aria-label="Khôi phục Ảnh bến lúc chạng vạng">Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge aria-label="Xóa vĩnh viễn Ảnh bến lúc chạng vạng">Xóa vĩnh viễn</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="archive-pager" class="pager tk-row">
+          <span class="tk-lbl" id="result-count" aria-live="polite">50 mục</span>
+          <div class="tk-row"><label>Mục mỗi trang <select class="dd" id="page-size"><option>12</option><option selected>24</option><option>48</option></select></label><button class="btn" type="button" id="previous" aria-label="Trang trước">‹</button><span id="page-label" aria-live="polite">1 / 3</span><button class="btn" type="button" id="next" aria-label="Trang sau">›</button></div>
+        </div>
+        <div class="state" data-view="library" hidden><p>Truyện và bản thảo</p><p>Chọn Lưu trữ để xem các mục đã đưa ra khỏi danh sách đang dùng.</p></div>
+        <div class="state" data-view="empty" hidden><p>Chưa có mục nào trong Lưu trữ.</p><p>Mục đã xóa hoặc lưu trữ sẽ hiện ở đây.</p></div>
+        <div class="state" data-view="filtered" hidden><p>Không có mục khớp bộ lọc.</p><button class="btn" type="button" data-clear>Bỏ lọc</button></div>
+        <div class="state" data-view="loading" role="status" hidden><p>Đang tải Lưu trữ…</p></div>
+        <div class="state" data-view="restoring" role="status" hidden><p>Đang khôi phục mục…</p></div>
+        <div class="state" data-view="error" role="status" hidden><p>Kho đang bận. Thử lại sau giây lát.</p><button class="btn" type="button" data-state-action="normal">Thử lại</button></div>
+        <div class="state" data-view="locked" role="status" hidden><p>Kho đang bị khóa. Mở lại kho để xem Lưu trữ.</p><button class="btn" type="button" data-state-action="normal">Mở lại kho</button></div>
+        <template id="archive-row">
+          <tr><td data-name></td><td data-kind></td><td data-parent></td><td><time datetime="2026-12-12">12/12/2026</time></td><td class="actions"><button class="btn" type="button" data-restore>Khôi phục</button> <button class="btn btn-plain btn-danger secondary" type="button" data-purge>Xóa vĩnh viễn</button></td></tr>
+        </template>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Khôi phục hiện trên hàng. Xóa vĩnh viễn hiện khi rê hoặc focus trong hàng. Bấm Xóa vĩnh viễn để xem đích của lát cắt ở mục 6.</p>
+  <details class="tk-note"><summary>Các trạng thái của bản thử</summary>
+    <div class="tk-row">
+      <button class="btn" type="button" data-state-action="normal">50 mục</button>
+      <button class="btn" type="button" data-state-action="large">500 Chương và 300 hồ sơ</button>
+      <button class="btn" type="button" data-state-action="empty">Lần đầu</button>
+      <button class="btn" type="button" data-state-action="loading">Đang tải</button>
+      <button class="btn" type="button" data-state-action="restoring">Đang khôi phục</button>
+      <button class="btn" type="button" data-state-action="error">Kho đang bận</button>
+      <button class="btn" type="button" data-state-action="readonly">Chỉ đọc</button>
+      <button class="btn" type="button" data-state-action="locked">Kho khóa</button>
+      <button class="btn" type="button" data-state-action="module-off">Tắt Wiki và Timeline</button>
+    </div>
+  </details>
+</section>
+<section>
+  <h2>3 · Xóa từ hàng đang xem</h2>
+  <p class="tk-sub">Theo 17 §3, A3 F24, T3 cột Ghi chú, A5 §6 và A14 §5. Chỗ thêm ở cuối menu của thẻ hoặc hàng. Arc chỉ nối khi có danh sách ở nhóm Timeline.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Soạn thảo › Cột công cụ</div><h3>Ghi chú</h3></div></div>
+    <div class="slice" tabindex="0" data-delete-route="delete"><p>Kiểm tra con nước ở Cầu Bến Gió</p><details class="row-menu"><summary>⋯ <span class="tk-lbl">Thao tác trên ghi chú</span></summary><div class="slice-menu"><button class="btn btn-plain btn-danger" type="button" data-route="delete">Xóa <kbd>Delete</kbd></button></div></details></div>
+  </div>
+  <p class="tk-note" id="delete-route" tabindex="-1" hidden>Đích của hàng mẫu là nhánh xóa mềm của A3 F24. Bấm Xóa trên mục không có dữ liệu đi kèm thì hàng rời danh sách và F24 hiện Hoàn tác.</p>
+</section>
+<section>
+  <h2>4 · Bảy lối Lưu trữ và mười một đường khôi phục</h2>
+  <p class="tk-sub">Theo 17 §3, F3 §2–3 và F8 §2. Bảy lệnh ở A0 dùng F24. Vị trí khôi phục và ca cha đã mất được ghi theo loại ở mục 7.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Thư viện › Mục lục</div><h3>Chương 12 · Cầu Bến Gió</h3></div></div>
+    <div class="slice" tabindex="0" data-delete-route="impact"><details class="row-menu"><summary>⋯ <span class="tk-lbl">Thao tác trên Chương</span></summary><div class="slice-menu"><button class="btn btn-plain" type="button" data-route="impact">Lưu trữ</button><button class="btn btn-plain btn-danger" type="button" data-route="impact">Xóa <kbd>Delete</kbd></button></div></details></div>
+  </div>
+  <p class="tk-note" id="impact-route" tabindex="-1" hidden>Đích của lát cắt là phần Xem trước tác động của F24 khi Chương có mục đi kèm, lấy nhóm ảnh hưởng từ F8 §2.</p>
+</section>
+<section>
+  <h2>5 · Sửa chữ trên thẻ ghi chú</h2>
+  <p class="tk-sub">Theo A3 F13 và T3 cột Ghi chú. Thêm mục Sửa vào menu hiện có. Nhấp đôi lên chữ cũng mở đúng chỗ sửa.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Soạn thảo › Cột công cụ</div><h3>Ghi chú</h3></div></div>
+    <div class="slice"><p id="note-text">Kiểm tra con nước ở Cầu Bến Gió</p><details class="row-menu"><summary>⋯ <span class="tk-lbl">Thao tác trên ghi chú</span></summary><div class="slice-menu"><button class="btn btn-plain" type="button" data-route="edit">Sửa</button></div></details></div>
+  </div>
+  <p class="tk-note" id="edit-route" tabindex="-1" hidden>Đích của lát cắt là trường cùng cỡ chữ tại vị trí thẻ theo F13. Khi bộ gõ đã chốt chữ, Enter lưu, Esc hủy và trả focus về thẻ.</p>
+</section>
+<section>
+  <h2>6 · Xóa Quyển, lưu trữ cả Quyển và xóa vĩnh viễn</h2>
+  <p class="tk-sub">Theo 16 §P02–P03, F7 §1–2, 17 §3 và A11 §3. Hai lệnh ở Quyển đi đến hai đích F7. Xóa vĩnh viễn mở F24 từ Lưu trữ.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Quyển</div><h3>Quyển 2 · Mùa nước nổi</h3></div></div>
+    <div class="slice"><details class="row-menu"><summary>⋯ <span class="tk-lbl">Thao tác trên Quyển</span></summary><div class="slice-menu"><button class="btn btn-plain" type="button" data-route="volume-archive">Lưu trữ cả Quyển…</button><button class="btn btn-plain btn-danger" type="button" data-route="volume-delete">Xóa Quyển</button></div></details></div>
+  </div>
+  <p class="tk-note" id="volume-archive-route" tabindex="-1" hidden>Đích là F7 §2. Quyển và những mục được chọn rời mạch truyện. Khi vị trí cũ đổi, hỏi nơi đặt theo F7 §2.</p>
+  <p class="tk-note" id="volume-delete-route" tabindex="-1" hidden>Đích là F7 §1. Quyển trống xóa ngay. Khi có nội dung, xem trước nội dung về Truyện và vị trí kể trước khi áp dụng.</p>
+  <div class="tk-note" id="purge-route" tabindex="-1" hidden><p>Đích là hộp Xóa vĩnh viễn của A3 F24. Mục đã chọn: <strong id="purge-name">Cầu Bến Gió</strong>.</p><p>Ví dụ phần dữ liệu chuyển vào hộp khi xóa cả Quyển. «8 Chương, 3 bản thảo và 2 ghi chú sẽ bị xóa vĩnh viễn.» Số theo kết quả tính tác động của lượt đó. Khi tổng là 0, nêu «Chỉ xóa mục này». Mẫu chỉ minh họa đường vào và dữ liệu của hộp.</p><button class="btn" type="button" id="return-purge">Về hàng đã chọn</button></div>
+</section>
+<section>
+  <h2>7 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo F5 N1, F3 §2–3, A3 F13/F24 và F7 §1–2. Số thao tác tại nơi đã thấy hàng trừ đường ghi rõ tính từ thanh điều hướng. Các lát cắt ở mục 1, 3, 4, 5, 6 là phần A0 cần thêm.</p>
+  <div class="tk-box tablero"><table class="tk-tb">
+    <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra</th><th>Chỗ lệch</th></tr></thead>
+    <tbody>
+      <tr><th>1. Khôi phục mục đã lưu trữ</th><td>A3 F24, 556–583. F7 §2, 61–87.</td><td>Hoàn tác trên thông báo, hoặc Thư viện › Lưu trữ › Khôi phục.</td><td>Thông báo ở màn nguồn. Trang Lưu trữ là khung Chính.</td><td>1 trên thông báo, 3 từ thanh điều hướng khi vị trí cũ hợp lệ.</td><td>Hoàn tác trả focus về hàng gốc nếu đã rời điều khiển. Ở Lưu trữ, focus về hàng kế, hàng trước hoặc tiêu đề. Giữ bộ lọc.</td><td>Thêm lối dẫn hoạt động tới nhóm Lưu trữ và quy tắc cho cha đã mất.</td></tr>
+      <tr><th>3. Xóa ghi chú, bản ghi theo mốc, Arc và vai trò văn bản</th><td>A3 F24, 556–583. T3 33–40, A5 117–120, A14 31–34.</td><td>⋯ hoặc chuột phải trên thẻ Ghi chú, ô bản ghi ở Wiki × Timeline, dòng vai trò tự đặt hoặc hàng Arc. Delete trên đúng hàng đã chọn.</td><td>F24 trên màn nguồn. Arc nối khi màn của nhóm Timeline có hàng.</td><td>2 qua menu hoặc 1 bằng Delete trong ca thường. Xem trước thêm 1 nếu có ảnh hưởng.</td><td>Sang hàng kế hoặc tiêu đề nhóm. Hủy trả focus về điểm mở.</td><td>Arc chưa có hàng để ghép. Ghi chú, bản ghi theo mốc và vai trò chỉ chốt đường xóa. Quyền đưa từng loại vào danh sách chờ hợp đồng.</td></tr>
+      <tr><th>4. Bảy lệnh Lưu trữ và mười một đích khôi phục</th><td>A3 F24, 556–583. F3 §2–3, 21–35 và dữ liệu ma trận. F8 §2, 18–38.</td><td>⋯ trên chi tiết của 7 loại. Xóa từ hàng đã chọn nếu khả dụng. Khôi phục qua nhóm Lưu trữ và đối chiếu đích bên dưới.</td><td>F24 tại nguồn. Khôi phục ở khung Chính của Thư viện.</td><td>2 khi không có mục đi kèm, 3 qua menu khi cần xem trước. Khôi phục thường 3.</td><td>Quay lại danh sách nguồn hoặc giữ Lưu trữ và focus hàng kế. Không tự mở đối tượng.</td><td>F3 chỉ ghi Ctrl+Z cho Thẻ Wiki. Khôi phục phiên bản đã lưu trữ cần hợp đồng riêng với phục hồi bản làm việc.</td></tr>
+      <tr><th>5. Sửa chữ ghi chú</th><td>A3 F13, 387–413. T3 33–40.</td><td>Nhấp đôi vào chữ hoặc ⋯ › Sửa. Chuột phải mở cùng menu.</td><td>Ngay trên thẻ của cột Ghi chú.</td><td>1 nhấp đôi hoặc 2 qua menu để mở. Enter lưu sau khi gõ.</td><td>Lưu hoặc hủy trả focus về thẻ. Khi lỗi, giữ chữ và focus ở trường sửa.</td><td>Thẻ A0 đang có Xong/Mở lại. Bổ sung đúng mục Sửa.</td></tr>
+      <tr><th>6. Xóa Quyển, lưu trữ cả Quyển, xóa vĩnh viễn</th><td>F7 §1–2, 9–87. A3 F24, 556–583. A11 §3, 78–90.</td><td>⋯ ở hàng Quyển trên trang Truyện hoặc đầu trang Quyển. Xóa vĩnh viễn nằm trên hàng Lưu trữ.</td><td>F7 trên màn Quyển/Truyện. F24 trên trang Lưu trữ cho xóa vĩnh viễn.</td><td>Quyển trống 2, có ảnh hưởng 3 từ Quyển. Xóa vĩnh viễn 2 từ trang Lưu trữ.</td><td>Sau F7 về danh sách của Truyện. Hủy về điểm mở. Xóa vĩnh viễn xong giữ trang, chuyển focus sang hàng kế.</td><td>F7 §2 có mô tả phục hồi Quyển. Hộp xóa vĩnh viễn và số mục đi kèm lấy F24/A11.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Nơi mục trở lại</h3>
+  <p class="tk-note">Theo F3 §2–3, 17 §2.3–2.4, §3 và §5.5. Dấu ✓ đánh dấu bảy nơi đang có hành động Lưu trữ ở A0. Các vị trí có ghi «Cần chốt» là đề xuất để chủ dự án duyệt.</p>
+  <div class="tk-box tablero"><table class="tk-tb">
+    <thead><tr><th>Loại</th><th>Lưu trữ từ chi tiết A0</th><th>Khôi phục khi chỗ cũ còn</th><th>Khi chỗ cũ đổi, mất hoặc khóa</th></tr></thead>
+    <tbody>
+      <tr><th>Truyện</th><td>✓ Thẻ Truyện › ⋯ › Lưu trữ.</td><td>Nhóm Truyện ở Thư viện, giữ ID và nội dung đi cùng theo lượt lưu trữ.</td><td>Kho hiện tại đang mở và có quyền ghi. Nếu xung đột tên hay khóa nghiệp vụ, giữ trong Lưu trữ và báo tại hàng.</td></tr>
+      <tr><th>Quyển</th><td>F7 §2, menu Quyển.</td><td>Về Truyện cũ giữa các Quyển lân cận. Theo F7, hỏi chỗ đặt nếu hàng xóm đã đổi.</td><td>Truyện còn trong Lưu trữ thì khôi phục Truyện trước. Truyện đã mất vĩnh viễn thì giữ Quyển lại. Chuyển Quyển sang Truyện khác cần quyết định.</td></tr>
+      <tr><th>Chương</th><td>✓ Chi tiết Chương › ⋯ › Lưu trữ.</td><td>Quyển hoặc Truyện cũ, theo thứ tự kể và nhánh cũ. Mục đi kèm theo F8 §2.</td><td>Quyển đã mất, Truyện còn: đề xuất «Chương ngoài Quyển» trong cùng Truyện, tác giả chọn vị trí khi không còn mốc. Truyện phải được khôi phục trước nếu đang lưu trữ. Giữ lại nếu không còn đích hợp lệ.</td></tr>
+      <tr><th>Bản thảo</th><td>✓ Chi tiết bản thảo › ⋯ › Lưu trữ.</td><td>Vị trí Doc cũ ở Thư viện, Truyện, Quyển hoặc Chương.</td><td>Khôi phục cha nếu còn trong Lưu trữ. Bản thảo đặt trực tiếp có thể về Bản thảo của Truyện khi mất Quyển, sau khi tác giả chọn. Bản cấu thành Chương giữ lại khi không còn Chương hợp lệ.</td></tr>
+      <tr><th>Phiên bản</th><td>F3 chỉ nêu A13 Lưu trữ nhánh.</td><td>Đề xuất về danh sách Phiên bản của Doc cũ khi bên sở hữu hỗ trợ lưu trữ phiên bản.</td><td>Khôi phục Doc cha trước. Khi Doc mất hoặc vị trí khóa thì giữ lại. <code>ver_restore</code> đưa một mốc thành bản làm việc, cần chốt thao tác lấy phiên bản đã lưu trữ.</td></tr>
+      <tr><th>Hồ sơ Wiki</th><td>✓ Chi tiết hồ sơ › ⋯ › Lưu trữ.</td><td>Wiki ở Truyện/Quyển hoặc nguồn Dùng chung cũ, đúng ID và quyền.</td><td>Vị trí Quyển là tùy chọn. Khi Quyển đã mất, có thể về Wiki của Truyện cũ nếu người dùng chọn và quyền cho phép. Hệ quả khi xóa hồ sơ đang dùng thuộc phiếu Wiki.</td></tr>
+      <tr><th>Timeline</th><td>✓ Chi tiết Timeline › ⋯ › Lưu trữ.</td><td>Đề xuất về nhóm Timeline của phạm vi cũ, giữ nguồn Dùng chung nếu vốn dùng chung.</td><td>Khôi phục phạm vi cha trước nếu có. Giữ lại khi đích đã mất hay mô-đun tắt. Cần chốt loại trong sổ đối tượng và đích thay thế hợp lệ.</td></tr>
+      <tr><th>Cảnh</th><td>A11/F8 §2 và hàng Cảnh của Timeline.</td><td>Timeline cũ. Cảnh dự kiến giữ vùng lập kế hoạch. Cảnh đã kể kiểm lại phần và neo.</td><td>Nếu mất Chương hay neo, dùng quy tắc Cần gắn lại theo 17 §6.1. Khôi phục Timeline cha trước. Giữ lại khi không có Timeline hợp lệ.</td></tr>
+      <tr><th>Ý tưởng</th><td>✓ Chi tiết Ý tưởng › ⋯ › Lưu trữ.</td><td>Nhóm Ý tưởng theo đúng quyền và vị trí Quyển nếu có.</td><td>Khi Quyển đã mất, có thể về Ý tưởng của Truyện cũ sau khi tác giả chọn. Giữ phạm vi Độc lập khi trước đó mục đã ở Độc lập.</td></tr>
+      <tr><th>Ảnh</th><td>✓ Chi tiết Ảnh › ⋯ › Lưu trữ.</td><td>Danh mục Ảnh ở phạm vi cũ với tài nguyên còn được giữ.</td><td>Khôi phục cha trước nếu còn. Khi vị trí đã mất, giữ lại để chọn đích có quyền. Khi tài nguyên thiếu, báo tại hàng và chờ xử lý nguồn.</td></tr>
+      <tr><th>Thẻ Wiki</th><td>F3 có Xóa thẻ và Ctrl+Z.</td><td>Đề xuất về danh sách thẻ Wiki ở phạm vi gốc. Hồ sơ giữ nguyên khi xóa thẻ.</td><td>Khôi phục phạm vi cha trước. Cần chốt vòng đời thẻ và chính sách gắn lại khi trùng tên hoặc lúc lượt gán ban đầu đã đổi.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>8 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 17 §3, §5.5, A3 F24 và A11 §3–4. Tách bước xem ảnh hưởng khỏi xác nhận nguy hiểm.</p>
+  <div class="tk-rules">
+    <div class="tk-rule"><b>Xóa đưa mục vào Lưu trữ</b>Mục đơn rời danh sách ngay và có thông báo Hoàn tác. Nếu có mục đi kèm, xem trước tác động rồi áp dụng một lượt. Cả lượt có thể hoàn tác.</div>
+    <div class="tk-rule"><b>Xóa vĩnh viễn chỉ từ Lưu trữ</b>F24 ghi tên mục, từng nhóm và số mục kéo theo, kể cả tổng bằng 0. Hộp dùng nút Hủy làm focus đầu. Enter không tự chọn nút nguy hiểm. Với Truyện, F24 yêu cầu gõ tên.</div>
+    <div class="tk-rule"><b>Khôi phục đúng phạm vi</b>Kiểm lại cha, nhánh, vị trí, quyền và khóa nghiệp vụ. Khi cha có thể khôi phục, chỉ rõ cha cần khôi phục trước. Nếu có nhiều vị trí hợp lệ, dùng bộ chọn A12 trong cửa sổ A11. Hủy giữ nguyên dữ liệu và vị trí focus.</div>
+    <div class="tk-rule"><b>Một menu cho cùng một hàng</b>Chuột phải, ⋯ và Shift+F10 gọi cùng danh sách, cùng thứ tự và điều kiện. Xóa đứng cuối, sau đường phân cách. Vùng văn bản tiếp tục dùng phím Delete cho chữ.</div>
+    <div class="tk-rule"><b>Giữ trạng thái đang duyệt</b>Giữ tìm, lọc và trang khi hàng biến mất. Nếu trang cuối rỗng thì về trang trước. Hủy hộp trả focus về đúng điểm mở. Thông báo Hoàn tác không lấy focus.</div>
+    <div class="tk-rule"><b>Hoàn tác theo lượt ghi</b>Hoàn tác từ thông báo dùng đúng lượt đã báo. Ctrl+Z ở ngữ cảnh danh sách dùng lịch sử cấu trúc, còn vùng viết dùng lịch sử chữ. Nếu có xung đột, giữ mục trong Lưu trữ và nêu bước thử lại.</div>
+  </div>
+</section>
+<section>
+  <h2>9 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo F2 §2, mục l8–l9 và thiet-ke-man §3–4. Mỗi lần bấm, nhấp đôi hoặc tổ hợp phím tính một. Mốc xóa là nơi đang thấy mục. Mốc khôi phục là thanh điều hướng.</p>
+  <div class="tk-box tablero"><table class="tk-tb"><thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead><tbody>
+    <tr><th>Thư viện</th><td>Thư viện › Lưu trữ › Khôi phục ở hàng thấy sẵn. Ở lại trang. Khi vị trí cũ bất hợp lệ, thêm một bước chọn vị trí nếu có đích hợp lệ.</td><td>3 thường dùng, 4 trong ca cần chọn chỗ sau khi dùng lối mở nhanh qua Bảng lệnh.</td></tr>
+    <tr><th>⋯ hoặc chuột phải</th><td>Hàng mục lục, danh sách Wiki, Timeline › Xóa. F24 hiện xem trước khi mục có phụ thuộc. Xong hoặc hủy trả focus theo quy tắc.</td><td>2 thường dùng. 3 khi thực hiện xem trước qua menu. Delete trên hàng đã chọn rồi bấm áp dụng là 2.</td></tr>
+    <tr><th>Thông báo F24</th><td>Hoàn tác khôi phục đúng lượt ngay ở nơi thao tác. Lối dẫn tới trang Lưu trữ đi thẳng tới nhóm ở khung Chính.</td><td>1 để hoàn tác, hoặc 2 từ thông báo tới khôi phục mục nhìn thấy.</td></tr>
+    <tr><th>Bảng lệnh chung</th><td>Ctrl+Shift+P › chọn «Mở Lưu trữ» › Khôi phục. Dùng Ctrl+Shift+P đang có, A11 §3. Tên trong mẫu là nhãn UI đề xuất.</td><td>3 tính từ phím mở, 4 nếu phải chọn vị trí. Gõ để lọc. Khi kết quả chưa nằm trong tầm nhìn, số lần lọc hoặc cuộn tính thêm.</td></tr>
+    <tr><th>Thoát</th><td>Bấm Thư viện quay về Kệ. Esc khỏi menu/hộp trả focus về điểm mở. Chuyển qua nav đang có để tới điểm khác.</td><td>1.</td></tr>
+  </tbody></table></div>
+</section>
+<section>
+  <h2>10 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo A11 §3–4, A3 F13/F24, 17 §5.5 và thiet-ke-man §5. Các hàng ngoài màn Lưu trữ mô tả những lối ghép đã liệt kê ở mục 7.</p>
+  <div class="tk-box tablero"><table class="tk-tb">
+    <thead><tr><th>Vùng</th><th>Chuột</th><th>Rê và focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead>
+    <tbody>
+      <tr><th>Nhóm Lưu trữ</th><td>Bấm tên nhóm. Nhấp đôi cho cùng kết quả như bấm một lần. Chuột phải và kéo theo khung B1.</td><td>Viền và chữ của nhóm đang chọn. Đưa focus vào tiêu đề trang sau khi mở.</td><td>Tab tới nhóm và Enter mở theo điều khiển.</td><td>Danh sách vào khung Chính, cuộn độc lập. Quay lại giữ trạng thái Kệ.</td><td>Điều hướng. Về Thư viện bằng thanh điều hướng.</td></tr>
+      <tr><th>Tìm, lọc, phân trang</th><td>Bấm để chọn Loại hoặc Truyện, gõ vào Tìm theo tên, bấm Bỏ lọc hoặc trang trước/sau. Không có lệnh riêng cho nhấp đôi, chuột phải hoặc kéo.</td><td>Vòng focus ở trường và nút. Đếm mục hiện tại ngay khi lọc. Giữ focus ở điều khiển đang dùng.</td><td>Tab, Enter/Space và phím chọn theo A12. Đợi Telex/VNI chốt chữ trước khi làm mới kết quả.</td><td>Hai bộ lọc kết hợp theo giao. Báo tổng, trang và trạng thái không có kết quả. Đổi lọc đưa về trang đầu.</td><td>Bỏ lọc hoặc trở về trang trước.</td></tr>
+      <tr><th>Khôi phục</th><td>Bấm Khôi phục. Nhấp đôi vào tên chỉ dùng xem hàng khi B1 hỗ trợ. Kéo và chuột phải không đổi trạng thái.</td><td>Nút chính hiện thường trực trong hàng. Khi hàng rời danh sách, focus về hàng kế, hàng trước hoặc tiêu đề nếu trống.</td><td>Tab tới nút, Enter/Space gọi. Nếu chọn vị trí, Tab/↑↓ theo A12, Esc hủy theo A11.</td><td>Báo tại chỗ khi thành công hoặc lỗi. Nếu chỗ đã đổi, hiện đường về hợp lệ hoặc chỉ rõ cha cần khôi phục trước. Nếu cha nằm trong Lưu trữ, lối tới hàng cha giữ bộ lọc gốc khi quay lại.</td><td>Hủy trước khi chọn đích. Hoàn tác sau thành công chỉ hiện nếu hợp đồng trả thao tác đảo được.</td></tr>
+      <tr><th>Xóa vĩnh viễn</th><td>Bấm nút phụ trên hàng rồi bấm nút mang tên thao tác trong F24. Nhấp đôi, chuột phải và kéo không áp dụng thao tác.</td><td>Rê hoặc focus hàng mới lộ nút phụ. Hộp bắt focus và mở vào Hủy. Sau khi hủy focus về nút mở.</td><td>Tab tới nút, Esc hủy. Enter không kích hoạt nút xóa nguy hiểm. Gõ tên chỉ cho Truyện.</td><td>Hộp ghi đối tượng gốc, số theo từng nhóm đi kèm, kiểm lại tác động khi áp dụng. Thành công cập nhật danh sách tại chỗ. Lỗi giữ hàng.</td><td>Hủy trước khi áp dụng. Sau khi xóa vĩnh viễn không có Hoàn tác.</td></tr>
+      <tr><th>Xóa/Lưu trữ tại nguồn</th><td>Bấm ⋯ hoặc chuột phải trên hàng và chọn cùng lệnh. Nhấp đôi mở hoặc sửa tùy màn nguồn. Không kéo để xóa.</td><td>⋯ hiện khi rê và focus, lệnh Xóa cuối dưới vạch. Đóng menu trả focus. Sau xóa focus hàng kế hoặc tiêu đề.</td><td>Shift+F10 hoặc phím Menu mở cùng menu. Delete chỉ trên hàng đang chọn và có focus, bên ngoài vùng viết/nhập. Esc thoát xem trước.</td><td>Mục đơn đi ngay và báo F24. Mục có phụ thuộc xem trước số lượng và nhóm trước khi áp. Ghi toàn bộ lượt hoặc báo lỗi.</td><td>F24 có Hoàn tác, Ctrl+Z ngoài vùng viết có hiệu lực trên lịch sử cấu trúc. Trong vùng viết hoàn tác chữ.</td></tr>
+      <tr><th>Sửa ghi chú tại chỗ</th><td>Nhấp đôi chữ hoặc ⋯ › Sửa. Chuột phải cùng menu. Không kéo trong lúc sửa.</td><td>Focus vào ô giữ cỡ chữ F13, viền focus hiện như khi rê. Lưu hoặc hủy về thẻ.</td><td>Enter lưu, Esc hủy sau khi chốt ghép chữ. Delete chỉnh chữ trong trường. Ctrl+Z theo lịch sử của trường.</td><td>Báo «Đã lưu» tại thẻ. Lỗi giữ bản nhập cùng lối thử lại.</td><td>Esc hủy khi đang sửa. Chính sách đảo lượt lưu sử dụng quy tắc sẵn có của mô-đun.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>11 · Đặc tả màn</h2>
+  <p class="tk-sub">Theo thiet-ke-man §8.2 và 16 §P01. Màn đầy đủ duy nhất ở mục 2. Các mục khác là lát cắt, bảng luồng và đặc tả hành vi.</p>
+  <ol>
+    <li><strong>Màn.</strong> Lưu trữ, bảng Xóa và Lưu trữ, phạm vi Thư viện trong kho đang mở. Một nơi cho mục lưu trữ lẫn mục xóa mềm.</li>
+    <li><strong>Lối vào và lối ra.</strong> Từ thanh điều hướng có 2 thao tác để mở, 3 để khôi phục hàng đang thấy. Từ thông báo có 1 thao tác để mở. Bấm Thư viện quay về Kệ trong 1 thao tác. Xem mục 9.</li>
+    <li><strong>Bố cục.</strong> Khung Chính, nhóm Lưu trữ ở cuối hàng nhóm ngang của B1, cạnh thanh điều hướng dọc. Theo thứ tự đọc: vị trí, tiêu đề, ô tìm và hai bộ lọc chọn một, hàng tiêu đề cột, danh sách, tổng và phân trang. Các cột là Tên, Loại, Vị trí cũ, Ngày lưu trữ, Thao tác. Ngày mới trước trong mẫu. Tại 1100 px giữ cột và cho nút phụ xuống dòng nếu cần. A11 dùng cho chọn vị trí hoặc hộp nguy hiểm.</li>
+    <li><strong>Thành phần tái dùng.</strong> App Navbar, Button, SelectableList, TextField, Dropdown, MenuButton/MenuList/ContextMenu, Dialog, EmptyState/LoadingState/ErrorState, token màu và chữ. Mẫu B1 (khung danh sách), A12 P6 và F7 (chọn và thu gọn khi cần), A3 F13/F24, A11 (xem tác động, xác nhận và focus), F7 (hai luồng Quyển). Thành phần mới đăng ký ở §D là trang Lưu trữ dùng chung. Các điều khiển trên trang tiếp tục dùng thành phần sẵn có.</li>
+    <li><strong>Bảng tương tác.</strong> Mục 10, gồm lối Xóa tại nguồn và sửa ghi chú.</li>
+    <li><strong>Phím mới.</strong> Delete để xóa mềm mục tại hàng đang chọn và có focus ở mục lục, Wiki, Timeline và các hàng có lệnh Xóa. Đã so với §A6. Bỏ qua lúc menu/hộp đang giữ focus, đang ghép Telex/VNI, vùng viết, input, textarea hoặc vùng sửa tại chỗ. Nêu phím trong mục Xóa khi khả dụng. Shift+F10 hoặc phím Menu có sẵn ở ContextMenu. Ctrl+Z, Enter và Esc giữ phạm vi sẵn có, nhường bộ gõ khi đang ghép.</li>
+    <li><strong>Trạng thái.</strong> «50 mục» ở danh sách thường. «Chưa có mục nào trong Lưu trữ.» lần đầu. «Không có mục khớp bộ lọc.» sau khi lọc. «Đang tải Lưu trữ…» và «Đang khôi phục mục…» khi bận. «Kho đang bận. Thử lại sau giây lát.» theo <code>db.busy</code>, có Thử lại tại chỗ. «Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.» theo <code>vault.read_only</code>. «Kho đang bị khóa. Mở lại kho để xem Lưu trữ.» cho luồng kho khóa. Khi Wiki và Timeline tắt, bỏ nhóm, loại lọc và mục mà hợp đồng chưa cho đọc. Sổ vẫn giữ mục. Hỗ trợ tình huống 500 Chương/300 hồ sơ theo cùng phân trang của B1, tên dài xuống dòng, đủ năm chủ đề và Tương phản cao.</li>
+    <li><strong>Chỉ số trước → sau.</strong> A0 từ 0 đường khôi phục hoàn chỉnh → 3 thao tác cho ca thường. Bảy lệnh chỉ báo toast → F24 có Hoàn tác, 2 thao tác với mục đơn. Lối cụt của nhóm có trong F2 l8/l9 → 0 trong luồng thiết kế. Mật độ trang gần nhất trước đó (F4, Thư viện · danh sách có lọc): 35 điều khiển, 816 ký tự, sáu cỡ chữ → 24 điều khiển, 724 ký tự, ba cỡ chữ và đích bấm từ 32 px ở mẫu 1440 × 900. Có tính các mục điều hướng nền làm mốc cho A0. Chỉ số so cùng khuôn, vì A0 chưa có trang Lưu trữ.</li>
+  </ol>
+  <p class="tk-note">Bảng đối chiếu dữ liệu là phần 9 của Đặc tả màn. Các số và mẫu thử không trở thành giới hạn nghiệp vụ.</p>
+  <div class="tk-box tablero"><table class="tk-tb">
+    <thead><tr><th>Chữ, số hoặc điều kiện</th><th>Trường, hợp đồng</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <tr><th>Mục trong Lưu trữ, Loại</th><td><code>objects.object_id</code>, <code>kind</code>, <code>lifecycle</code>, <code>archive_op_id</code>, <code>owner_scope_id</code>. <code>archive_ops.root_object_id</code> và danh mục <code>[kind]</code>.</td><td>Đọc theo quyền và chỉ xét <code>archived</code>. Cần chốt hợp đồng danh sách đọc chung, tiêu đề hiển thị theo loại, lọc, phân trang và tổng.</td></tr>
+      <tr><th>Tên, Truyện, vị trí cũ</th><td>Bản ghi chi tiết theo <code>[kind]</code>, quan hệ cha và vị trí theo 17 §2.3–2.4 như <code>doc_placements</code>, <code>chapter_placements</code>, <code>idea_placements</code>, <code>wiki_placements</code>. Thứ tự trước/sau ở lịch sử cấu trúc §5.5.</td><td>Cần chốt trường ảnh chụp đường dẫn cũ theo lượt cho các loại ngoài cấu trúc. Tổng kết quả phải cùng phạm vi, quyền và bộ lọc.</td></tr>
+      <tr><th>Ngày lưu trữ</th><td><code>objects.archive_op_id</code> tới <code>archive_ops.done_utc_ms</code> của lượt lưu trữ hiện hành.</td><td>Dùng ngày địa phương từ mốc đã hoàn tất. Khi thiếu thời điểm, chờ hợp đồng xử lý bản ghi cũ. Không suy ra ngày từ cập nhật mục.</td></tr>
+      <tr><th>Mục đi cùng, số ảnh hưởng</th><td><code>archive_op_items</code> có <code>item_role</code> root/child. <code>vault_archive</code> nhận mục đi cùng. <code>lib_volume_delete</code> xử lý ca Quyển. F7/F8 xác định nhóm để xem trước.</td><td>Cần chốt phép xem trước xóa vĩnh viễn và dữ liệu tái kiểm. Số mục từng nhóm dùng tác động của lượt hiện tại. Danh sách cũ chỉ là lịch sử.</td></tr>
+      <tr><th>Khôi phục, Hoàn tác</th><td><code>vault_restore</code>, <code>archive_ops.undo_of_op_id</code> và lịch sử cấu trúc §5.5. <code>ver_restore</code> chỉ đưa mốc về bản làm việc.</td><td>Cần chốt dữ liệu trả về cho các đích hợp lệ khi cha/mốc đã mất, xung đột và cách đảo một lượt khôi phục khi bên sở hữu hỗ trợ.</td></tr>
+      <tr><th>Xóa vĩnh viễn</th><td><code>archive_ops.op_kind</code> có giá trị <code>purge</code>. <code>objects.lifecycle</code> có giá trị <code>purged_stub</code>. Trình bày A3 F24 và A11 §3.</td><td>Cần chốt lệnh và quyền chạy, dữ kiện đếm tác động và điều kiện giữ byte, mốc ghim. Dấu tối thiểu còn cho tham chiếu lịch sử.</td></tr>
+      <tr><th>Loại ngoài danh mục đối tượng</th><td>17 §3 nêu <code>tl_timelines</code>, <code>tl_arcs</code>, <code>moc_fact_states</code>, <code>doc_notes</code>, <code>format_role_sets</code>. <code>[kind]</code> chưa nêu Timeline, Thẻ Wiki hay bốn loại mới ở mục 3.</td><td>Cần chốt vòng đời/định danh và thao tác F24 ở mô-đun sở hữu. Bản thử minh họa Timeline và Thẻ Wiki bằng dữ liệu mẫu.</td></tr>
+      <tr><th>Kho bận, chỉ đọc, khóa và mức mô-đun</th><td><code>vault_status</code>. <code>db.busy</code>, <code>vault.read_only</code>, <code>vault.locked</code>, <code>module.off</code>, <code>conflict.state</code>, <code>notfound.object</code> trong <code>loi.toml</code>. Chữ kho bận/chỉ đọc theo <code>vi.json</code>.</td><td>Giữ vị trí khi lỗi ghi và lối thử lại. Nếu mất quyền đọc, ẩn lối thao tác. Nếu kho khóa ở lớp mở kho, dùng hộp có sẵn và giữ đường về.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>12 · Ca kiểm và ghi vào các bảng luồng</h2>
+  <p class="tk-sub">Theo F1–F5 và thiet-ke-man §11.4. Các hàng dưới là nội dung dùng khi chỉnh hợp canvas.</p>
+  <ul>
+    <li>Thư viện › Lưu trữ › Khôi phục «Cầu Bến Gió». Số mục giảm, bộ lọc giữ nguyên, focus chuyển sang hàng kế. Tìm một tên không có rồi dùng Bỏ lọc.</li>
+    <li>Rê rồi Tab qua một hàng, thấy nút Xóa vĩnh viễn. Bấm để xem dữ liệu chuyển đến F24. Khi dựng F24, kiểm tổng 0 và tổng có mục đi kèm, Escape và Enter an toàn, yêu cầu gõ tên Truyện.</li>
+    <li>Với mục lục, Wiki và Timeline, so thứ tự ⋯, chuột phải, Shift+F10 và đường phân cách trước Xóa. Kiểm Delete trên hàng, trong đoạn văn, khi sửa ghi chú và khi đang ghép Telex/VNI.</li>
+    <li>Kiểm Quyển trống, Quyển có nội dung, Quyển đổi hai mục lân cận và Chương mất Quyển. Thử cha đang lưu trữ, xung đột quyền/phạm vi, tên dài, chỉ đọc và mô-đun tắt.</li>
+    <li>Đo ở 1440 × 900 và 1100 px. Duyệt 50 mục, đổi trang 12/24/48, lọc và quay lại, kiểm năm chủ đề và chế độ forced colors.</li>
+  </ul>
+  <div class="tk-box tablero"><table class="tk-tb"><thead><tr><th>Bảng</th><th>Neo</th><th>Nội dung cập nhật</th></tr></thead><tbody>
+    <tr><th>F1</th><td>§3 · Xuất, phục hồi, nhập và Lưu trữ</td><td>Thêm nhánh Thư viện › Lưu trữ › Khôi phục. Thêm lối từ thông báo F24 và trả focus. Điểm nghẽn Lưu trữ chuyển sang chờ ghép A0.</td></tr>
+    <tr><th>F2</th><td>l8, l9</td><td>l8: 3 thao tác để khôi phục mục nhìn thấy. l9: dùng cùng nhóm Lưu trữ, 2 thao tác để mở. Lối lọc hoặc cuộn có thêm thao tác khi mục ở ngoài khung.</td></tr>
+    <tr><th>F4</th><td>Thêm «Thư viện · Lưu trữ»</td><td>Đo riêng màn chính, bộ lọc và các trạng thái. Xem mục 11. Ghi số của mẫu và đo lại khung A0 khi ghép.</td></tr>
+    <tr><th>F5</th><td>N1, tám dòng</td><td>1 Khôi phục đã lưu trữ → Luồng. 2 Lưu trữ đã xóa → Vẽ mới trên B1. 3 Xóa bốn loại → Luồng, Arc chờ N6. 4 Bảy loại đang là toast → Luồng. 5 Khôi phục mười một loại → Luồng và vị trí theo loại. 6 Sửa ghi chú → Luồng. 7 Quyển/Xóa vĩnh viễn → Luồng. 8 Dùng chung F24 → ghép vào Luồng 3, 4, 6 vì có mẫu sẵn.</td></tr>
+  </tbody></table></div>
+</section>
+</div></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const archive = $('archive');
+const rows = Array.from($('entries').rows);
+const sampleKinds = ['Chương', 'Hồ sơ Wiki', 'Bản thảo', 'Ảnh', 'Ý tưởng', 'Thẻ Wiki'];
+const sampleNames = ['Câu chuyện ở bến', 'Người chở đò', 'Ngọn đèn dầu', 'Bờ sông sau mưa', 'Tiếng guốc ngoài sân', 'Nhân vật ở Bến Gió'];
+function addSample(size, large) {
+  for (let index = 0; index < size; index++) {
+    const row = $('archive-row').content.firstElementChild.cloneNode(true);
+    const choice = large ? Number(index >= 500) : index % sampleKinds.length;
+    const name = `${sampleNames[choice]} · ${index + 1}`;
+    row.dataset.sample = large ? 'large' : 'normal';
+    row.dataset.story = index % 3 ? 'Mùa gió chướng' : 'Chậu mai của ông Bảy';
+    row.querySelector('[data-name]').textContent = name;
+    row.querySelector('[data-kind]').textContent = sampleKinds[choice];
+    row.querySelector('[data-parent]').textContent = row.dataset.story;
+    row.querySelector('[data-restore]').setAttribute('aria-label', `Khôi phục ${name}`);
+    row.querySelector('[data-purge]').setAttribute('aria-label', `Xóa vĩnh viễn ${name}`);
+    $('entries').append(row);
+    rows.push(row);
+  }
+}
+addSample(40, false);
+let page = 1;
+let purgeButton;
+const currentFilters = () => [$('query').value.trim().toLocaleLowerCase('vi'), $('type').value, $('story').value];
+function render() {
+  const state = archive.dataset.state;
+  const large = state === 'large';
+  const moduleOff = state === 'module-off';
+  const [query, kind, story] = currentFilters();
+  const match = rows.filter((row) => {
+    const rowKind = row.querySelector('[data-kind]').textContent;
+    const name = row.querySelector('[data-name]').textContent.toLocaleLowerCase('vi');
+    return (large === (row.dataset.sample === 'large')) && !row.dataset.restored && !(moduleOff && ['Hồ sơ Wiki', 'Timeline', 'Cảnh', 'Thẻ Wiki'].includes(rowKind)) &&
+      (!kind || rowKind === kind) && (!story || row.dataset.story === story) && name.includes(query);
+  });
+  const size = Number($('page-size').value);
+  const lastPage = Math.max(1, Math.ceil(match.length / size));
+  page = Math.min(page, lastPage);
+  const shown = new Set(match.slice((page - 1) * size, page * size));
+  rows.forEach((row) => { row.hidden = !shown.has(row); });
+  const listState = ['normal', 'readonly', 'module-off', 'large'].includes(state);
+  const filtered = Boolean(query || kind || story);
+  const view = listState && !match.length ? (filtered ? 'filtered' : 'empty') : state;
+  archive.querySelectorAll('[data-view]').forEach((item) => { item.hidden = item.dataset.view !== view && item.dataset.view !== state; });
+  $('archive-list').hidden = $('archive-pager').hidden = !listState || !match.length;
+  archive.querySelector('.archive-filters').hidden = !listState && state !== 'empty';
+  archive.querySelectorAll('option[data-module-example]').forEach((option) => { option.hidden = moduleOff; });
+  $('clear').hidden = !filtered;
+  $('previous').disabled = page === 1;
+  $('next').disabled = page === lastPage;
+  $('result-count').textContent = `${match.length} mục`;
+  $('page-label').textContent = `${page} / ${lastPage}`;
+  $('archive-title').textContent = state === 'library' ? 'Kệ Thư viện' : 'Lưu trữ';
+  $('archive-tab').setAttribute('aria-current', state === 'library' ? 'false' : 'page');
+}
+function changePage(nextPage) {
+  page = nextPage;
+  render();
+  $('archive-list').scrollTop = 0;
+}
+function setState(state) {
+  archive.dataset.state = state;
+  if (state === 'large' && rows.length === 50) addSample(800, true);
+  if (state === 'large') clearFilters();
+  $('row-message').textContent = '';
+  if (state === 'module-off' && $('type').selectedOptions[0].hasAttribute('data-module-example')) $('type').value = '';
+  render();
+}
+function clearFilters() {
+  for (const id of ['query', 'type', 'story']) $(id).value = '';
+  changePage(1);
+}
+function route(name) {
+  const note = $(`${name}-route`);
+  note.hidden = false;
+  note.focus();
+}
+$('theme').onchange = () => { document.querySelector('.tkx').dataset.chuDe = $('theme').value; };
+$('reset').onclick = () => {
+  $('theme').value = 'sang';
+  $('theme').onchange();
+  $('page-size').value = '24';
+  rows.forEach((row) => { delete row.dataset.restored; });
+  document.querySelectorAll('[id$="-route"]').forEach((note) => { note.hidden = true; });
+  clearFilters();
+  setState('normal');
+};
+$('library').onclick = () => { setState('library'); $('archive-title').focus(); };
+document.querySelectorAll('[data-open-archive]').forEach((trigger) => {
+  trigger.onclick = (event) => { event.preventDefault(); setState('normal'); $('archive-title').focus(); };
+});
+$('previous').onclick = () => changePage(page - 1);
+$('next').onclick = () => changePage(page + 1);
+$('clear').onclick = () => { clearFilters(); $('query').focus(); };
+document.querySelector('[data-clear]').onclick = $('clear').onclick;
+for (const id of ['type', 'story', 'page-size']) $(id).onchange = () => changePage(1);
+$('query').oninput = (event) => { if (!event.isComposing) changePage(1); };
+$('query').oncompositionend = () => changePage(1);
+document.querySelectorAll('[data-state-action]').forEach((trigger) => {
+  trigger.onclick = () => setState(trigger.dataset.stateAction);
+});
+document.querySelectorAll('[data-route]').forEach((trigger) => {
+  trigger.onclick = () => route(trigger.dataset.route);
+});
+document.querySelectorAll('.slice:has(.row-menu)').forEach((slice) => {
+  const menu = slice.querySelector('details');
+  const summary = menu.querySelector('summary');
+  const openMenu = (event) => {
+    event.preventDefault();
+    if (!menu.open) summary.click();
+    menu.querySelector('button').focus();
+  };
+  slice.addEventListener('contextmenu', openMenu);
+  slice.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Delete' && event.target === slice && slice.dataset.deleteRoute && !menu.open) {
+      event.preventDefault();
+      route(slice.dataset.deleteRoute);
+    }
+    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openMenu(event);
+    if (event.key === 'Escape' && menu.open) {
+      summary.click();
+      summary.focus();
+    }
+  });
+});
+$('note-text').ondblclick = () => route('edit');
+$('return-purge').onclick = () => { $('purge-route').hidden = true; purgeButton.focus(); };
+$('entries').onclick = (event) => {
+  const button = event.target.closest('button');
+  if (!button || archive.dataset.state === 'readonly') return;
+  const row = button.closest('tr');
+  const name = row.querySelector('[data-name]').textContent;
+  if (button.hasAttribute('data-purge')) {
+    purgeButton = button;
+    $('purge-name').textContent = name;
+    route('purge');
+    return;
+  }
+  const position = rows.filter((item) => !item.hidden).indexOf(row);
+  row.dataset.restored = 'true';
+  render();
+  const remaining = rows.filter((item) => !item.hidden);
+  const target = remaining[Math.min(position, remaining.length - 1)];
+  (target?.querySelector('[data-restore]') || $('archive-title')).focus();
+  $('row-message').textContent = `Đã khôi phục ${name} về ${row.querySelector('[data-parent]').textContent}.`;
+};
+render();
+</script>
+</body>
+</html>
