@@ -1,4 +1,42 @@
-//! M10 · Đối chiếu bản dịch.
-//!
-//! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
-//! Chưa có mã: phiếu việc đầu tiên của phần này ở `docs/phieu/`.
+//! M10 · Đối chiếu bản dịch. Lưu quan hệ nguồn theo mốc bất biến của N4.
+
+mod comparison;
+mod source;
+mod types;
+
+pub use comparison::list_sources;
+pub use source::set_source;
+pub use types::{
+    ActiveSource, ExternalSource, SetSourceReq, SourceReference, SourceStatus, SourceVersion,
+    VersionSource,
+};
+
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::common::{
+    error::AppError,
+    id::{ContextId, DocId},
+};
+
+fn require_translation(
+    conn: &Connection,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<(), AppError> {
+    let state: Option<String> = conn
+        .query_row(
+            "SELECT o.lifecycle FROM doc_heads h JOIN objects o ON o.object_id = h.doc_id
+         WHERE h.context_id = ?1 AND h.doc_id = ?2 AND o.presence = 'present'",
+            params![context_id.to_bytes(), doc_id.to_bytes()],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match state.as_deref() {
+        Some("active") => Ok(()),
+        Some("archived") => Err(AppError::new("notfound.archived")),
+        _ => Err(AppError::new("notfound.object")),
+    }
+}
+
+#[cfg(test)]
+mod tests;

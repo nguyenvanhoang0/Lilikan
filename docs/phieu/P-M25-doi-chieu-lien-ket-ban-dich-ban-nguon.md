@@ -44,19 +44,19 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Gắn và đổi nguồn
-- [ ] Đọc trạng thái Cần rà, Thiếu bản nguồn
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Gắn và đổi nguồn
+- [x] Đọc trạng thái Cần rà, Thiếu bản nguồn
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] VI v1, v2 và EN v1, v2; gắn EN v2 với VI v1 tại revision r1: đọc ra nguồn VI v1, trạng thái `current`.
-- [ ] Sửa VI v1 (revision mới r2 trong cùng v1, không tạo v2): EN v2 thành `needs_review`.
-- [ ] Đổi tên VI v1 thành «Bản đầu», dời Chương sang Quyển khác: liên kết giữ nguyên, tên đọc ra là tên mới.
-- [ ] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
-- [ ] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
-- [ ] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
+- [x] VI v1, v2 và EN v1, v2; gắn EN v2 với VI v1 tại revision r1: đọc ra nguồn VI v1, trạng thái `current`.
+- [x] Sửa VI v1 (revision mới r2 trong cùng v1, không tạo v2): EN v2 thành `needs_review`.
+- [x] Đổi tên VI v1 thành «Bản đầu», dời Chương sang Quyển khác: liên kết giữ nguyên, tên đọc ra là tên mới.
+- [x] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
+- [x] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
+- [x] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
