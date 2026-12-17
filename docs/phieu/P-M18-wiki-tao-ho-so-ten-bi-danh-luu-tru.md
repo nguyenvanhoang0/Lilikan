@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu hợp đồng đọc Wiki v1 thật (P-M19, dự kiến), phiếu Wiki theo phạm vi (P-M27, dự kiến), lệnh Tauri Wiki (P-B42, dự kiến).
 - **Bản sửa của** Không có. Phần còn lại của bước 7B §1 sau [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md); danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) (đã xong); **Mở khóa** P-M19, P-M27, P-B42 (dự kiến)
 
 ## Mục lục đọc
@@ -56,7 +56,7 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ mỗi kho, mỗi hồ sơ
 - [x] Tạo, đổi tên, bí danh, nhãn loại
 - [x] Lưu trữ và khôi phục
 - [x] Bộ chiếu tìm kiếm
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -68,7 +68,7 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ mỗi kho, mỗi hồ sơ
 - [x] Lưu trữ rồi khôi phục: tên, bí danh, nhãn, giá trị trường giữ nguyên.
 - [x] Sửa hồ sơ đã gộp (P-M12) bằng ID cũ: thay đổi ghi vào hồ sơ đích.
 - [x] `wiki.prof` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -76,3 +76,14 @@ Hợp đồng đọc `wiki.v1` thật (P-M19); phạm vi, tham chiếu, sao ché
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu, Rust 1/1. Đọc thêm 17 §6.9 để đối chiếu đổi tên, mẫu Bàn giao và danh sách duyệt. Tra danh mục lỗi, thiết lập, hợp đồng Wiki, lược đồ sự kiện và DDL N1/N2/Wiki để nối đúng phạm vi, ngôn ngữ, khóa ngoại và sự kiện. Đọc `lifecycle.rs` của P-M12 để phân giải trong giao dịch và cập nhật khi hoàn tác gộp. Tra `archive.rs`, `core_events.rs`, `object_registry.rs` (N1), `chapter.rs` (N2), `configuration/scope.rs` (N6) và `query.rs`/`index.rs` (N5) để dùng lại vòng đời, ngôn ngữ và chỉ mục.
+- **Đã xong** Tạo hồ sơ trống, đổi tên giữ ID, quản lý bí danh và nhãn, Lưu trữ/khôi phục qua N1. Ghi theo ID đã gộp đi tới đích. Sự kiện Wiki commit cùng dữ liệu. N5 trả một kết quả mỗi hồ sơ, giữ đủ ứng viên trùng tên. Mã và bộ thử ở `d066a7d`.
+- **Kiểm** 10 ca đỏ trên đường cũ, 10 ca xanh trên đường mới. Bộ Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. CI 5/5 trên commit mã. Lượt kiểm đầu nhánh hiện trên PR #320.
+- **Còn mở** P-M19 cung cấp hợp đồng đọc thật, P-M27 xử lý phạm vi liên truyện, P-B42 đăng ký bộ chiếu và nối lệnh.
+- **Tiêu hao** 1 phiên. Môi trường không có số đo hạn mức 5 giờ trước/sau và đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- P-M18 giữ tên cũ ở lượt đổi tên hồ sơ. 17 §6.9 cho tác giả chọn khi thay văn bản. Với đổi tên chỉ khác hoa thường hoặc dấu, hiện lưu một tên chính. P-B42 có cần lựa chọn giữ tên cũ riêng cho thao tác đổi tên hồ sơ không?
+- Hiện chiếu vào ngữ cảnh gốc của phạm vi. Một đoạn cho mỗi hồ sơ giữ một kết quả nhưng FTS5 có thể khớp cụm từ qua hai tên. Khi đăng ký ở P-B42, có cần chiếu ở nhánh và chốt ranh giới cụm từ ở N5 không?
+- Gỡ bí danh đã gắn neo giữ liên kết tới hồ sơ và đặt `name_id` về NULL theo DDL. Có cần giữ thêm dấu tên lịch sử ở phiếu neo không?
