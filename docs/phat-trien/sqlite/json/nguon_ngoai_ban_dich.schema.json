@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/nguon_ngoai_ban_dich.schema.json",
+  "title": "Nguồn ngoài của phiên bản dịch",
+  "description": "Giá trị JSON của tr_sources.external_source_ref. Hàng gắn mốc nội bộ dùng SQL NULL ở cột này.",
+  "type": "object",
+  "required": ["label"],
+  "properties": {
+    "label": { "type": "string" },
+    "url": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "examples": [
+    { "label": "Tư liệu nguồn" },
+    { "label": "Tư liệu nguồn", "url": "https://example.org/original" }
+  ]
+}

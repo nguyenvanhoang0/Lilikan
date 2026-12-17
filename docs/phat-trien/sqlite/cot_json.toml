@@ -100,7 +100,7 @@ after = "tu_do: ảnh chụp bản ghi nếu chốt"
 [workspace.pub_schedule]
 rule = "tu_do: nhịp đăng (mỗi tuần thứ…, mỗi n ngày)"
 [workspace.tr_sources]
-external_source_ref = "chung.schema.json#/$defs/doi_tuong"
+external_source_ref = "nguon_ngoai_ban_dich.schema.json"
 [workspace.tr_reviews]
 review_scope = "tu_do: phạm vi đã rà (cả Doc hoặc danh sách nhóm ánh xạ)"
 [workspace.tr_context_packages]
