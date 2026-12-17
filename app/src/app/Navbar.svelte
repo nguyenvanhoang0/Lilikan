@@ -206,6 +206,7 @@
 
   .item:not([aria-disabled="true"]):hover {
     background: var(--color-rail-hover);
+    color: var(--color-rail-hover-text);
   }
 
   .item[aria-current="page"],

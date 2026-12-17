@@ -69,6 +69,7 @@
   --frame-close: #b13a2b;
   --frame-close-pressed: #962f22;
   --color-on-frame-close: #fff;
+  --color-rail-hover-text: var(--color-rail-text);
 }
 
 /*
@@ -119,6 +120,7 @@
   --color-rail: #eae1cc;
   --color-rail-text: #5c6558;
   --color-rail-hover: rgb(44 51 42 / 0.09);
+  --color-rail-hover-text: var(--color-text);
   --color-rail-active: #3c624f;
   --color-rail-active-text: #fff;
   --color-logo-bg: #3c624f;
@@ -153,6 +155,7 @@
   --color-rail: #efeada;
   --color-rail-text: #5c6c5f;
   --color-rail-hover: rgb(50 74 57 / 0.09);
+  --color-rail-hover-text: var(--color-text);
   --color-rail-active: #3e6b56;
   --color-rail-active-text: #fff;
   --color-logo-bg: #3e6b56;
@@ -173,6 +176,7 @@
   --color-rail: #dee8d7;
   --color-rail-text: #56655c;
   --color-rail-hover: rgb(36 49 43 / 0.09);
+  --color-rail-hover-text: var(--color-text);
   --color-rail-active: #3e6b56;
   --color-rail-active-text: #fff;
   --color-logo-bg: #3e6b56;
@@ -327,6 +331,7 @@
     --color-rail: Canvas;
     --color-rail-text: ButtonText;
     --color-rail-hover: transparent;
+    --color-rail-hover-text: var(--color-rail-text);
     --color-rail-active: Highlight;
     --color-rail-active-text: HighlightText;
     --color-logo-bg: Canvas;

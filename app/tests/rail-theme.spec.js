@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ viewport: { width: 1280, height: 800 } });
 
 // Bảng đã chốt trong P-B40, gồm màu Ngà TL chỉnh để đủ tương phản.
-const palette = {
+const PALETTE = {
   sys: {
     rail: "rgb(35, 61, 50)",
     ink: "rgba(235, 242, 230, 0.82)",
@@ -110,7 +110,7 @@ function contrast(color, background) {
   );
 }
 
-for (const [theme, colors] of Object.entries(palette)) {
+for (const [theme, colors] of Object.entries(PALETTE)) {
   test(`B40 applies the ${theme} palette to the live shell`, async ({
     page,
   }) => {
@@ -140,14 +140,34 @@ for (const [theme, colors] of Object.entries(palette)) {
   });
 }
 
-test("B40 keeps rail text and glyphs legible over the rendered backgrounds", async ({
+async function railItemPaint(item) {
+  return item.evaluate((node) => ({
+    rail: getComputedStyle(node.closest("nav")).backgroundColor,
+    fill: getComputedStyle(node).backgroundColor,
+    text: getComputedStyle(node.querySelector("[data-nav-label]")).color,
+    icon: getComputedStyle(node.querySelector("path")).stroke,
+  }));
+}
+
+function expectRailContrast({ rail, fill, text, icon }, state, iconMinimum) {
+  // Nền khi rê và nền mục đang mở có thể bán trong suốt.
+  const background = composite(fill, composite(rail, [0, 0, 0]));
+  expect
+    .soft(contrast(text, background), `${state} text`)
+    .toBeGreaterThanOrEqual(4.5);
+  expect
+    .soft(contrast(icon, background), `${state} icon`)
+    .toBeGreaterThanOrEqual(iconMinimum);
+}
+
+test("B40 keeps rail text and glyphs legible at rest and on hover", async ({
   page,
   context,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  const nav = rail(page);
-  await expect(current(nav)).toHaveAttribute("aria-current", "page");
+  const selected = current(rail(page));
+  await expect(selected).toHaveAttribute("aria-current", "page");
 
   const catalog = await context.newPage();
   await catalog.emulateMedia({ colorScheme: "light" });
@@ -158,47 +178,27 @@ test("B40 keeps rail text and glyphs legible over the rendered backgrounds", asy
   const normal = current(preview);
   await expect(normal).toBeVisible();
   await expect(normal).not.toHaveAttribute("aria-current", "page");
+  await expect(normal).toBeEnabled();
 
-  for (const theme of Object.keys(palette)) {
+  for (const [theme, palette] of Object.entries(PALETTE)) {
     await setTheme(page, theme);
     await setTheme(catalog, theme);
-    const colors = await nav.evaluate((node) => {
-      const selected = node.querySelector('[aria-current="page"]');
-      return {
-        rail: getComputedStyle(node).backgroundColor,
-        selected: getComputedStyle(selected).backgroundColor,
-        selectedText: getComputedStyle(
-          selected.querySelector("[data-nav-label]"),
-        ).color,
-        selectedIcon: getComputedStyle(selected.querySelector("path")).stroke,
-      };
-    });
-    const ordinary = await normal.evaluate((node) => ({
-      rail: getComputedStyle(node.closest("nav")).backgroundColor,
-      text: getComputedStyle(node.querySelector("[data-nav-label]")).color,
-      icon: getComputedStyle(node.querySelector("path")).stroke,
-    }));
-    const railBackground = composite(colors.rail, [0, 0, 0]);
-    const selectedBackground = composite(colors.selected, railBackground);
-    const ordinaryBackground = composite(ordinary.rail, [0, 0, 0]);
-    expect
-      .soft(contrast(ordinary.text, ordinaryBackground), `${theme} text`)
-      .toBeGreaterThanOrEqual(4.5);
-    expect
-      .soft(contrast(ordinary.icon, ordinaryBackground), `${theme} icon`)
-      .toBeGreaterThanOrEqual(3);
-    expect
-      .soft(
-        contrast(colors.selectedText, selectedBackground),
-        `${theme} current text`,
-      )
-      .toBeGreaterThanOrEqual(4.5);
-    expect
-      .soft(
-        contrast(colors.selectedIcon, selectedBackground),
-        `${theme} current icon`,
-      )
-      .toBeGreaterThanOrEqual(4.5);
+    const resting = await railItemPaint(normal);
+    expect(resting.text).toBe(palette.ink);
+    expectRailContrast(resting, `${theme} rest`, 3);
+
+    await normal.hover();
+    const hovered = await railItemPaint(normal);
+    expect(hovered.fill).not.toBe(resting.fill);
+    expectRailContrast(hovered, `${theme} hover`, 3);
+    await catalog.mouse.move(0, 0);
+    expect(await railItemPaint(normal)).toEqual(resting);
+
+    const active = await railItemPaint(selected);
+    expectRailContrast(active, `${theme} current`, 4.5);
+    await selected.hover();
+    expect(await railItemPaint(selected)).toEqual(active);
+    await page.mouse.move(0, 0);
   }
 });
 
@@ -241,13 +241,13 @@ test("B40 follows the live system scheme and updates the catalog without a reloa
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   const nav = rail(page);
-  await expect(nav).toHaveCSS("background-color", palette.sys.rail);
+  await expect(nav).toHaveCSS("background-color", PALETTE.sys.rail);
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(nav).toHaveCSS("background-color", palette.dark.rail);
-  await expect(titleBar(page)).toHaveCSS("background-color", palette.dark.rail);
+  await expect(nav).toHaveCSS("background-color", PALETTE.dark.rail);
+  await expect(titleBar(page)).toHaveCSS("background-color", PALETTE.dark.rail);
   await expect(current(nav)).toHaveCSS(
     "background-color",
-    palette.dark.selected,
+    PALETTE.dark.selected,
   );
 
   // Catalog được chọn lúc khởi động; mở riêng để vỏ đang chạy không xử lý đổi hash.
@@ -259,7 +259,7 @@ test("B40 follows the live system scheme and updates the catalog without a reloa
   await expect(samples).toHaveCount(4);
   await expect(samples.first()).toHaveCSS(
     "background-color",
-    palette.dark.rail,
+    PALETTE.dark.rail,
   );
   await catalog.evaluate(() => {
     window.sameDocument = true;
@@ -267,13 +267,14 @@ test("B40 follows the live system scheme and updates the catalog without a reloa
   await catalog.getByRole("combobox", { name: "Chủ đề" }).click();
   await catalog.getByRole("option", { name: "Giấy ấm" }).click();
   for (const nav of await samples.all()) {
-    await expect(nav).toHaveCSS("background-color", palette.giay_am.rail);
+    await expect(nav).toHaveCSS("background-color", PALETTE.giay_am.rail);
   }
   expect(await catalog.evaluate(() => window.sameDocument)).toBe(true);
 });
 
 test("B40 uses system surfaces, ink and selection in forced colors", async ({
   page,
+  context,
 }) => {
   await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
   await page.goto("/");
@@ -293,21 +294,39 @@ test("B40 uses system surfaces, ink and selection in forced colors", async ({
   await expect.soft(titleBar(page)).toHaveCSS("color", ink);
   await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
   await expect(current(nav)).toHaveCSS("color", onHighlight);
+
+  const catalog = await context.newPage();
+  await catalog.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  await catalog.goto("/#/catalog");
+  const ordinary = current(
+    catalog.locator('[data-catalog-entry="Navbar"] nav[data-position="right"]'),
+  );
+  await expect(ordinary).toBeVisible();
+  await setTheme(catalog, "giay_am");
+  await ordinary.hover();
+  await expect(ordinary).toHaveCSS("color", ink);
 });
 
-const edges = {
+const EDGES = {
   left: [-1, 0, "right", "x"],
   right: [1, 0, "left", "x"],
   top: [0, -1, "bottom", "y"],
   bottom: [0, 1, "top", "y"],
 };
 
-for (const [position, [x, y, edge, axis]] of Object.entries(edges)) {
+const RAIL_LINE_COLORS = {
+  giay_am: "rgba(44, 51, 42, 0.09)",
+  nga: "rgba(50, 74, 57, 0.09)",
+  dong_co: "rgba(36, 49, 43, 0.09)",
+  sys: "rgba(0, 0, 0, 0)",
+  dark: "rgba(0, 0, 0, 0)",
+};
+
+for (const [position, [x, y, edge, axis]] of Object.entries(EDGES)) {
   test(`B40 places the ${position} rail line against the page edge`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    const warmShadow = `rgba(44, 51, 42, 0.09) ${x}px ${y}px 0px 0px inset`;
     await page.goto(position === "left" ? "/" : "/#/catalog");
     const sample = page.locator('[data-catalog-entry="Navbar"]');
     const nav =
@@ -317,8 +336,6 @@ for (const [position, [x, y, edge, axis]] of Object.entries(edges)) {
     const area =
       position === "left" ? page.getByRole("main") : nav.locator("+ div");
     await expect(current(nav)).toBeVisible();
-    await setTheme(page, "giay_am");
-    await expect(nav).toHaveCSS("box-shadow", warmShadow);
     const box = await nav.boundingBox();
     const neighbor = await area.boundingBox();
     const size = axis === "x" ? "width" : "height";
@@ -328,11 +345,11 @@ for (const [position, [x, y, edge, axis]] of Object.entries(edges)) {
       expect(neighbor[axis] + neighbor[size]).toBeCloseTo(box[axis], 1);
     }
 
-    for (const theme of ["sys", "dark"]) {
+    for (const [theme, color] of Object.entries(RAIL_LINE_COLORS)) {
       await setTheme(page, theme);
       await expect(nav).toHaveCSS(
         "box-shadow",
-        `rgba(0, 0, 0, 0) ${x}px ${y}px 0px 0px inset`,
+        `${color} ${x}px ${y}px 0px 0px inset`,
       );
     }
   });
@@ -347,8 +364,8 @@ test("B40 paints the title bar mark and uses tokens for the close button", async
   await expect(frame).toBeVisible();
   await setTheme(page, "giay_am");
   const mark = frame.getByText("L", { exact: true });
-  await expect(mark).toHaveCSS("background-color", palette.giay_am.logo);
-  await expect(mark).toHaveCSS("color", palette.giay_am.logoInk);
+  await expect(mark).toHaveCSS("background-color", PALETTE.giay_am.logo);
+  await expect(mark).toHaveCSS("color", PALETTE.giay_am.logoInk);
   await expect(frame).toHaveCSS(
     "box-shadow",
     "rgba(44, 51, 42, 0.09) 0px -1px 0px 0px inset",
