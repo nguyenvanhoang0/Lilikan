@@ -101,7 +101,7 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 - **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu và hai mục quy ước mã. Đối chiếu quyết định #278, #279, #281, #290, #289 và xác nhận kế hoạch trên #279. Tra API A16, N6, M2, N5 và sổ khôi phục để phân biệt dữ liệu adapter đọc với dữ liệu do lõi quản.
 - **Đã xong** 10 lệnh IPC của phiếu, dấu M15, các điểm B26 (d) và (h). Biên nhận dùng đích đã chốt. N6 lưu cờ nhật ký, lượt sao lưu sau đọc đúng. Ca thế hệ đang chạy đi qua cả hai lệnh IPC bằng codec thử.
-- **Kiểm** Ca biên nhận và lệnh N6 đỏ trên mã cũ; hai thay đổi làm xanh. Ca đổi gói và đổi đích độc lập giữ nguyên sổ và Workspace. Ca C13 đo một việc dựng. Ca hủy kiểm biên lô, việc đã xong, ID lạ và việc lõi biết nhưng thiếu cờ adapter. Kết quả đầy đủ ở PR. CI Windows của `f36e4b7` đỏ ở `b33_native_close_latency`, các ca P-B24 của lượt đó đạt.
+- **Kiểm** Ca biên nhận và lệnh N6 đỏ trên mã cũ; hai thay đổi làm xanh. Ca đổi gói và đổi đích độc lập giữ nguyên sổ và Workspace. Ca C13 đo một việc dựng. Các ca IPC kiểm mã lỗi trước và sau khi nhận việc, hủy ở biên lô, việc đã xong, ID lạ và việc thiếu cờ adapter. Ca chọn kho sai ID giữ nguyên sổ. Kết quả đầy đủ ở PR.
 - **Còn mở** B26 (a) đợi A16 đưa giờ công bố ra API, (b) đợi N6/TL đăng ký cấu hình đích. Còn codec M2, lỗi bất đồng bộ N5 và vòng đời handle N1/Tauri. Giữ `dang_lam` và PR nháp.
 - **Tiêu hao** 4 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 

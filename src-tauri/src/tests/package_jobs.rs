@@ -251,6 +251,15 @@ fn exports_a_chapter_and_reuses_the_same_job() {
     let request = json!({"op_id": job_id, "story_id": story["story_id"],
         "context_id": null, "scope": {"Chapter": chapter["chapter_id"]},
         "include_archived": false, "directory": output});
+    let mut missing = request.clone();
+    missing["scope"]["Chapter"] = json!(Uuid::new_v4());
+    let error = app.invoke("vault_export", missing).unwrap_err();
+    assert_eq!(error["code"], "notfound.object");
+    let unassigned = app
+        .invoke("vault_job_status", json!({"job_id": job_id}))
+        .unwrap_err();
+    assert_eq!(unassigned["code"], "notfound.object");
+    assert_eq!(std::fs::read_dir(&output).unwrap().count(), 0);
     for _ in 0..2 {
         assert_eq!(
             app.call("vault_export", request.clone())["job_id"],
@@ -264,19 +273,26 @@ fn exports_a_chapter_and_reuses_the_same_job() {
 }
 
 #[test]
-fn preview_cancelled_before_opening_the_vault_and_import_reports_invalid_source() {
-    // Nghiệm thu P-B24: xem trước hủy được; lỗi đọc sau khi nhận việc đi qua trạng thái.
+fn preview_and_import_errors_follow_job_assignment() {
+    // Nghiệm thu P-B24: xem trước trả lỗi trực tiếp, lỗi sau nhận việc đi qua trạng thái.
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("vault");
     std::fs::create_dir(&folder).unwrap();
     let app = Harness::with_picker(&root.path().join("data"), Some(folder));
-    let preview = app.call(
-        "vault_import_preview",
-        json!({ "op_id": Uuid::new_v4(), "package_path": null }),
-    );
-    assert_eq!(preview["status"], "cancelled");
     app.open_vault();
     let job_id = Uuid::new_v4();
+    let preview = app
+        .invoke(
+            "vault_import_preview",
+            json!({"op_id": job_id,
+        "package_path": root.path().join("missing.zip")}),
+        )
+        .unwrap_err();
+    assert_eq!(preview["code"], "io.unreadable");
+    let unassigned = app
+        .invoke("vault_job_status", json!({"job_id": job_id}))
+        .unwrap_err();
+    assert_eq!(unassigned["code"], "notfound.object");
     let accepted = app.call(
         "vault_import",
         json!({ "op_id": job_id, "package_path": root.path().join("missing.zip"),
@@ -554,6 +570,32 @@ fn relink_moves_registry_entry_without_creating_second_workspace() {
     let result = reopened.open_vault();
     assert_eq!(result["vault_id"], opened["vault_id"]);
     assert_eq!(std::fs::read_dir(data.join("vaults")).unwrap().count(), 1);
+
+    let foreign_folder = root.path().join("foreign-vault");
+    let foreign_destination = root.path().join("foreign-package");
+    std::fs::create_dir(&foreign_folder).unwrap();
+    std::fs::create_dir(&foreign_destination).unwrap();
+    let foreign = Harness::with_picker(&root.path().join("foreign-data"), Some(foreign_folder));
+    assert_ne!(foreign.open_vault()["vault_id"], opened["vault_id"]);
+    let foreign_job = Uuid::new_v4();
+    foreign.call(
+        "vault_rebuild_folder",
+        json!({"op_id": foreign_job, "destination": foreign_destination,
+        "policy_version": 1, "config_version": 1}),
+    );
+    assert_eq!(finish(&foreign, foreign_job)["phase"], "done");
+    let registry = data.join("vaults.json");
+    let before = std::fs::read(&registry).unwrap();
+    let wrong = Uuid::new_v4();
+    reopened.call(
+        "vault_folder_relink",
+        json!({"op_id": wrong, "vault_folder": foreign_destination}),
+    );
+    assert_eq!(
+        finish(&reopened, wrong)["error"]["code"],
+        "vault.id_mismatch"
+    );
+    assert_eq!(std::fs::read(registry).unwrap(), before);
 }
 
 #[test]
@@ -581,6 +623,13 @@ fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish(
         json!({"op_id": Uuid::new_v4(), "job_id": job_id}),
     );
     assert_eq!(cancel, json!({"cancelled": false}));
+    let occupied = Uuid::new_v4();
+    app.call(
+        "vault_rebuild_folder",
+        json!({"op_id": occupied, "destination": destination,
+        "policy_version": 1, "config_version": 1}),
+    );
+    assert_eq!(finish(&app, occupied)["error"]["code"], "conflict.state");
 }
 
 #[test]
