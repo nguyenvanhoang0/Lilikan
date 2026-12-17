@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Bước 7D, HTV-01 đến HTV-03 của 09 M8; danh sách đợt 3 ngày 17/12.
 
 - **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
-- **Cần có trước** không; **Mở khóa** P-M29, P-B44 (dự kiến)
+- **Cần có trước** không; **Mở khóa** [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md), P-M29 (dự kiến)
 
 ## Mục lục đọc
 
@@ -31,22 +31,13 @@ Tác giả xem danh sách phiên viết (ngày theo múi giờ lúc bắt đầu
 
 ## Hợp đồng
 
-- **Danh sách phiên.** Lọc phiên `session_kind = writing` đã kết thúc theo khoảng `local_day` và phạm vi lúc bắt đầu (Tất cả, Truyện hoặc Bản thảo độc lập), mới nhất trước. Trả ngày, mốc đầu/cuối và dấu mốc cuối ước lượng, Doc đầu phiên và số ghi chú. M8 đọc tổng thời gian tích cực đã chốt của N6. Giá trị rỗng là chưa có dữ liệu. Giá trị 0 là đã đo và không có quãng tích cực. Tạm dừng là trạng thái ghi nhận riêng. Với phiên cũ, M8 chỉ cộng các quãng khi có mốc chốt xác định và còn đủ quãng cho toàn phiên.
+- **Danh sách phiên.** Lọc phiên `session_kind = writing` đã kết thúc theo khoảng `local_day` và phạm vi lúc bắt đầu (Tất cả, Truyện hoặc Bản thảo độc lập), mới nhất trước. Trả ngày, mốc đầu/cuối, dấu mốc cuối ước lượng, Doc đầu phiên và số ghi chú. Cộng thời lượng các quãng do N6 đo khi có mốc chốt xác định và đủ quãng cho toàn phiên. Khi thiếu căn cứ, trả `active_ms` rỗng và vẫn đọc được phiên, ghi chú cùng dấu ước lượng.
 - **Đích đã làm:** trả các cặp Doc/phiên bản phân biệt từ `act_counts`, kèm tình trạng hiện diện và hoạt động. Giữ đích đã lưu trữ, giữ dấu thiếu ID phiên bản. P-B44 cho tác giả chọn khi có nhiều đích đã ghi.
-- **Ghi chú phiên.** Thêm, sửa, xóa hàng `journey_session_notes`. Phiên thiếu hoặc sai loại trả `notfound.object`. Số `note_no` đã cấp được giữ bền theo quyết định TL bên dưới trước khi P-B44 công khai khóa sửa/xóa.
+- **Ghi chú phiên.** Thêm, sửa, xóa hàng `journey_session_notes`. Phiên thiếu hoặc sai loại trả `notfound.object`. Số ghi chú mới là `note_no` lớn nhất còn lưu trong phiên cộng 1. Phiên chưa có ghi chú nhận số 1.
 - **Cột mốc:** tạo `journey_milestones` (`scope_kind` `personal` hoặc `story` kèm `scope_id`), đặt tên, đặt `reached_day` (`YYYY-MM-DD`), ẩn và hiện (`hidden`), không xóa cứng.
 - **Ghim:** thêm, gỡ, đổi thứ tự hàng `journey_pins` kiểu `milestone`; ghim cột mốc đang ẩn → `conflict.state`.
 - Ghi kiểm `jour.goal` bật ở phạm vi Thư viện; tắt thì `conflict.state`. Đọc phiên và cột mốc vẫn chạy khi tắt (lịch sử giữ, 09 M8 «Dừng ghi nhận»).
 - Không phát sự kiện mới. Không tính lại thời gian viết theo cách khác bộ ghi.
-
-## Quyết định của TL
-
-Ngày 17/12, TL chốt hai thay đổi riêng. [Quyết định TL trên PR #323](https://github.com/nguyenvanhoang0/Lilikan/pull/323#issuecomment-7798862002)
-
-- **Phiếu TL cho N6 · tổng phiên có căn cứ (MHT-02, MHT-04).** N6 ghi tổng mili giây cùng giao dịch khép phiên nếu các dấu đã ghi đủ căn cứ cho toàn phiên. Tổng lấy từ quãng N6 đo bằng đồng hồ đơn điệu và được giữ cùng phiên. Hai lượt gõ cách 61 giây → 0. Phiên đo được 500 ms → vẫn trả 500 ms sau khi dọn quãng. Dọn quãng theo hạn 3/12 tháng vẫn gộp tổng ngày theo 17 §6.6. Phiên cũ mất quãng hoặc phiên phục hồi thiếu căn cứ trả chưa có dữ liệu, vẫn đọc được phiên và ghi chú. Phiếu TL kiểm mất điện trước commit, gửi lại lô, qua nửa đêm, đổi đồng hồ và đổi múi giờ. Nếu cần đổi lược đồ, N6 dùng migration mới. P-M23 chờ đường đọc N6 để nghiệm thu B1.
-- **Thay đổi TL cho M8 · số ghi chú đã cấp (MHT-02, MHT-05).** Journal giữ số cuối theo `session_id` và cấp số kế tiếp từ bộ đếm này. Hàng ghi Journal cập nhật số cuối và thêm ghi chú trong cùng giao dịch. Phiên mới cấp từ 1. Dữ liệu cũ khởi tạo từ số lớn nhất còn lưu trước khi P-B44 công khai khóa `(session_id, note_no)`. Cấp 1, 2 rồi xóa cả hai và mở lại kho → cấp 3. Lượt thêm hỏng hoặc bị hủy → số cuối và ghi chú cùng trở về trạng thái trước lượt. Thay đổi này là điều kiện để P-B44 dùng khóa sửa/xóa bền.
-
-Vòng 2, TL yêu cầu có bằng chứng về tổng cả phiên, kể cả khi các quãng đã ghi bền còn liên tục. Phiên đã ghi bền 1.000 ms rồi bị ngắt khi phần sau chưa flush → giữ phiên, ghi chú và dấu kết thúc ước lượng, trả `active_ms = None`. Đóng sạch cùng bốn lượt gõ → 3.000 ms. Ca đóng sạch với hai lượt gõ cách 61 giây vẫn chờ tổng phiên N6 để trả 0 ms. [Quyết định TL vòng 2](https://github.com/nguyenvanhoang0/Lilikan/pull/323#issuecomment-7799829770)
 
 ## Miền hỗ trợ
 
@@ -71,11 +62,9 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **gộp phần đã ch�
 ## Nghiệm thu
 
 - [x] Phiên 23:50 ngày 16/12 tới 00:40 ngày 17/12 (múi +07:00): hiện ở 16/12, lọc ngày 17/12 không ra.
-- [x] Phiên có hai quãng 20 phút và 15 phút: thời gian viết tích cực 35 phút.
+- [x] Phiên đóng sạch có hai quãng 20 phút và 15 phút → thời gian viết tích cực 35 phút.
 - [x] Phiên chưa kết thúc không vào danh sách; phiên `usage` không vào danh sách.
 - [x] Hai ghi chú cho một phiên: `note_no` 1, 2; mở lại kho đọc ra đủ.
-- [ ] Cấp 1, 2, xóa cả hai rồi mở lại kho → cấp 3. Lượt thêm thất bại giữ nguyên số cuối và ghi chú. Chuyển ca sang thay đổi TL cho M8 trước P-B44.
-- [ ] B1 · Chặn. Phiên đo đủ có hai lượt gõ cách 61 giây → 0. Phiên đo được 500 ms → 500 ms cả sau khi dọn quãng. Chờ phiếu TL cho N6 và ca tích hợp đọc ở M8.
 - [x] Vòng 2 · Phiên bị ngắt sau khi ghi bền 1.000 ms và còn dấu chưa flush → tổng chưa có dữ liệu. Phiên, ghi chú và dấu kết thúc ước lượng còn đọc được. Đóng sạch cùng bốn lượt gõ → 3.000 ms.
 - [x] Dọn một phần hoặc cả hai quãng qua nửa đêm của phiên cũ chưa có tổng lưu bền → tổng chưa có dữ liệu, phiên và ghi chú còn đọc được.
 - [x] Lọc riêng hai bản thảo độc lập và một Truyện theo phạm vi đầu phiên.
@@ -91,8 +80,8 @@ Mục tiêu, kỳ, chuỗi ngày (P-M29); tổng hợp tiến độ Chương (đ
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 17 §6.6 về khép phiên sau khi bị ngắt và mục `[n6.journal]` trong `danh_muc_ma.toml` để đối chiếu dấu kết thúc N6.
-- Đã xong ca khôi phục ở `d89fa20`. Dữ liệu cũ cần có lý do khép xác định và đủ quãng cho toàn phiên để trả tổng. Ca đã ghi bền 1.000 ms rồi bị ngắt vẫn trả phiên, ghi chú và dấu ước lượng, với `active_ms = None`. Ca đóng sạch cùng bốn lượt gõ trả 3.000 ms. Hà đã xác nhận B2–B4 ở vòng 2.
-- Kiểm `cargo test --locked -p lilikan-core modules::m08_journey::tests::review_` trên `98c0190` đỏ ở ca khôi phục (`Some(1000)`) và B1 (`None` thay vì `Some(0)`). Sau sửa, `cargo test --locked -p lilikan-core modules::m08_journey` đạt 11 ca. Chạy riêng lại ca B1 với 61 giây vẫn tái hiện lỗi. Cargo fmt/Clippy/test, DDL/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI ở tab Checks.
-- Còn mở B1 · Chặn, chờ phiếu TL cho đường đọc tổng phiên bền của N6. Cơ chế giữ số ghi chú chuyển sang thay đổi TL cho M8 trước P-B44. Quyết định TL chưa nêu mã cho hai thay đổi.
-- Tiêu hao 1 phiên sửa ở vòng 2. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đối chiếu báo cáo vòng 3, quyết định TL và phần thay đổi P-M23 trong PR TL #331 đã gộp.
+- Đã đưa nhánh lên `main` tại `54ab168` và áp dụng phạm vi đã chốt. Khi chưa có căn cứ về tổng thời lượng, M8 trả `active_ms` rỗng và giữ phiên, ghi chú cùng dấu kết thúc ước lượng. Phiên đóng sạch đủ quãng vẫn trả tổng đã đo.
+- Kiểm sau rebase: `cargo test --locked -p lilikan-core modules::m08_journey` đạt 11 ca. Ca đóng sạch đủ hai quãng trả 35 phút. Phiên bị ngắt hoặc đã dọn quãng vẫn đọc được cùng ghi chú khi tổng chưa có dữ liệu. Bộ Cargo fmt/Clippy/test, DDL/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. Bộ kiểm phiếu báo hai cột dòng/số chữ của P-C17 và P-M31 đã lệch. Lệnh in vẫn tìm đúng các mục. Kết quả CI ở tab Checks.
+- Còn mở xác nhận của người duyệt trên #323 theo phạm vi đã thu hẹp, không tính vòng mới. Các ca B1 được giao cho [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md). Số ghi chú bền được giao cho [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md). P-B44 chờ hai phiếu này trước khi dùng hai hợp đồng.
+- Tiêu hao 1 lượt xác nhận lại phạm vi. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
