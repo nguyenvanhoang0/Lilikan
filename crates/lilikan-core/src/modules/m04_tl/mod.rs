@@ -90,12 +90,17 @@ fn context_scope(conn: &Connection, context_id: ContextId) -> Result<ScopeTarget
 
 fn write_scope(conn: &Connection, context_id: ContextId) -> Result<ScopeTarget, AppError> {
     let target = context_scope(conn, context_id)?;
+    require_linear_feature(conn, target)?;
+    Ok(target)
+}
+
+fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), AppError> {
     let features = read_scope_features(conn, target)?;
     if features
         .get(LINEAR_FEATURE)
         .is_some_and(|feature| feature.value)
     {
-        Ok(target)
+        Ok(())
     } else {
         Err(AppError::new("conflict.state").with_detail(LINEAR_FEATURE))
     }

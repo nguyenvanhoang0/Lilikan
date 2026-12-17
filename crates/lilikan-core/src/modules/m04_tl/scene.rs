@@ -2,7 +2,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
 use super::{
-    SCENE_KIND, invalid, not_found, require_present,
+    SCENE_KIND, context_scope, invalid, not_found, require_linear_feature, require_present,
     timeline::{TimelineKey, TimelineKind, read_timeline_row, scope_id},
     write_scope,
 };
@@ -58,7 +58,7 @@ struct SceneRow {
 
 /// Tạo đối tượng và cảnh dự kiến cùng giao dịch, dùng lại ID khi gửi lại.
 /// Trả `input.invalid` nếu Quyển, loại hoặc vị trí sai phạm vi, `notfound.object`
-/// khi thiếu Timeline, `conflict.state` khi `tl.lin` tắt hoặc vị trí hết khe chèn.
+/// khi thiếu Timeline, `conflict.state` khi `tl.lin` tắt ở nhóm đích hoặc hết khe chèn.
 pub fn create_scene(
     vault: &Vault,
     key: TimelineKey,
@@ -68,7 +68,9 @@ pub fn create_scene(
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = write_scope(tx, key.context_id)?;
+        let scope = context_scope(tx, key.context_id)?;
+        require_volume(tx, scope, position.volume_id)?;
+        require_linear_feature(tx, position.volume_id.map_or(scope, ScopeTarget::Volume))?;
         let timeline = read_timeline_row(tx, key)?;
         if let Some(scene) = find_scene(tx, key.context_id, op_id.0)? {
             return if scene.timeline_id == Some(key.timeline_id) {
@@ -77,7 +79,6 @@ pub fn create_scene(
                 Err(AppError::new("conflict.state").with_detail("Scene op_id already used"))
             };
         }
-        require_volume(tx, scope, position.volume_id)?;
         require_type(tx, scope, fields.type_code)?;
         let sort_key = plan_key(
             tx,

@@ -14,7 +14,10 @@ use crate::{
             LibVolumeCreateReq, lib_chapter_create, lib_chapter_move, lib_story_create,
             lib_story_get, lib_volume_create,
         },
-        n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ModuleLevel, cfg_module_set},
+        n6_framework::configuration::{
+            CfgModuleSetReq, CfgScopeGetReq, ModuleChange, ModuleLevel, cfg_module_set,
+            cfg_scope_get,
+        },
     },
 };
 
@@ -267,6 +270,62 @@ fn inserts_and_reorders_scenes_without_changing_neighbor_keys() {
     );
     move_scene(&fixture.vault, fixture.context, third, position).unwrap();
     assert_eq!(fixture.view(key), moved);
+}
+
+#[test]
+fn legacy_scene_keys_keep_read_order_and_reject_insertion_without_a_gap() {
+    // P-M20 vòng 1: giữ khóa cũ, kể cả khóa rỗng; thời điểm tạo rồi ID phá hòa.
+    let fixture = Fixture::new();
+    let key = fixture.timeline();
+    let first = fixture.scene(key, "Cảnh cũ thứ nhất");
+    let second = fixture.scene(key, "Cảnh cũ thứ hai");
+    let third = fixture.scene(key, "Cảnh cũ thứ ba");
+    let mut tied = [first, second];
+    tied.sort_unstable();
+
+    for old_key in ["", "O"] {
+        fixture
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE tl_scenes SET plan_sort_key = ?2, created_utc_ms = ?3
+                     WHERE context_id = ?1",
+                    rusqlite::params![fixture.context.to_bytes(), old_key, NOW],
+                )?;
+                tx.execute(
+                    "UPDATE tl_scenes SET created_utc_ms = ?2 WHERE scene_id = ?1",
+                    rusqlite::params![third.as_bytes(), NOW - 1],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let before = fixture.view(key);
+        assert_eq!(scene_ids(&before.unallocated), [third, tied[0], tied[1]]);
+        assert!(
+            before
+                .unallocated
+                .iter()
+                .all(|scene| scene.plan_sort_key == old_key)
+        );
+
+        let rejected = OpId::new();
+        let position = ScenePosition {
+            volume_id: None,
+            before_scene_id: Some(tied[1]),
+        };
+        let error = create_scene(
+            &fixture.vault,
+            key,
+            rejected,
+            fields("Chèn giữa hai khóa bằng nhau"),
+            position,
+            NOW,
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert!(fixture.vault.read_object(rejected.0).unwrap().is_none());
+        assert_eq!(fixture.view(key), before);
+    }
 }
 
 #[test]
@@ -603,8 +662,8 @@ fn archive_and_restore_keep_scene_placement_and_direct_arc_links() {
 }
 
 #[test]
-fn standalone_timelines_use_library_scope_and_keep_their_scenes_separate() {
-    // Nghiệm thu P-M20: Timeline standalone có ở Thư viện, không lẫn cảnh giữa hai dòng.
+fn standalone_timelines_share_library_arcs_and_overlay_only_their_scenes() {
+    // P-M20 vòng 1: mọi Arc trong ngữ cảnh Thư viện hiện trên cả hai Timeline.
     let fixture = Fixture::new();
     let (library_id, context) = fixture
         .vault
@@ -631,9 +690,35 @@ fn standalone_timelines_use_library_scope_and_keep_their_scenes_separate() {
         first
     );
     assert_ne!(first.key, second.key);
-    let scene = fixture.scene(first.key, "Một cảnh");
-    assert_eq!(scene_ids(&fixture.view(first.key).unallocated), [scene]);
-    assert!(fixture.view(second.key).unallocated.is_empty());
+    let first_scene = fixture.scene(first.key, "Cảnh A");
+    let other_scene = fixture.scene(first.key, "Cảnh A ngoài Arc");
+    let second_scene = fixture.scene(second.key, "Cảnh B");
+    let shared = create_arc(&fixture.vault, context, OpId::new(), "Arc dùng chung", None).unwrap();
+    let empty = create_arc(&fixture.vault, context, OpId::new(), "Arc rỗng", None).unwrap();
+    for scene in [first_scene, second_scene] {
+        add_arc_member(
+            &fixture.vault,
+            context,
+            shared,
+            OpId::new(),
+            ArcTarget::Scene(scene),
+        )
+        .unwrap();
+    }
+
+    let first_view = fixture.view(first.key);
+    let second_view = fixture.view(second.key);
+    assert_eq!(first_view.arcs, second_view.arcs);
+    assert_eq!(first_view.arcs.len(), 2);
+    assert!(first_view.arcs.iter().any(|arc| arc.arc_id == empty));
+    assert_eq!(
+        scene_ids(&first_view.unallocated),
+        [first_scene, other_scene]
+    );
+    assert_eq!(first_view.unallocated[0].arc_ids, [shared]);
+    assert!(first_view.unallocated[1].arc_ids.is_empty());
+    assert_eq!(scene_ids(&second_view.unallocated), [second_scene]);
+    assert_eq!(second_view.unallocated[0].arc_ids, [shared]);
 }
 
 #[test]
@@ -656,4 +741,115 @@ fn arc_rejects_chapters_and_scenes_from_another_context() {
     }
     assert_eq!(member_count(&fixture.vault, arc), 0);
     assert_eq!(member_count(&fixture.vault, foreign), 0);
+}
+
+fn effective_linear_feature(vault: &Vault, target: ScopeTarget) -> bool {
+    cfg_scope_get(vault, CfgScopeGetReq { target })
+        .unwrap()
+        .features[LINEAR_FEATURE]
+        .value
+}
+
+#[test]
+fn review_b1_volume_can_disable_scene_creation_in_an_enabled_story() {
+    // P-M20 vòng 1: chỉ nhóm đích quyết định khả dụng, lượt bị chặn không để lại đối tượng.
+    let fixture = Fixture::new();
+    let key = fixture.timeline();
+    let volume_id = fixture.volume();
+    let story = ScopeTarget::Story(fixture.story);
+    let volume = ScopeTarget::Volume(volume_id);
+    let position = ScenePosition {
+        volume_id: Some(volume_id),
+        before_scene_id: None,
+    };
+
+    assert!(effective_linear_feature(&fixture.vault, volume));
+    set_feature(&fixture.vault, volume, false);
+    assert!(effective_linear_feature(&fixture.vault, story));
+    assert!(!effective_linear_feature(&fixture.vault, volume));
+
+    let op = OpId::new();
+    let error =
+        create_scene(&fixture.vault, key, op, fields("Bị chặn"), position, NOW).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.detail.as_deref(), Some(LINEAR_FEATURE));
+    assert!(fixture.vault.read_object(op.0).unwrap().is_none());
+    assert!(fixture.view(key).volumes[0].planned_scenes.is_empty());
+
+    let unallocated = fixture.scene(key, "Truyện vẫn bật");
+    assert_eq!(scene_ids(&fixture.view(key).unallocated), [unallocated]);
+}
+
+#[test]
+fn review_b1_volume_can_enable_scene_creation_in_a_disabled_story() {
+    // P-M20 vòng 1: Quyển bật ghi được, nhóm Chưa phân bổ vẫn chịu cấu hình Truyện.
+    let fixture = Fixture::new();
+    let key = fixture.timeline();
+    let volume_id = fixture.volume();
+    let story = ScopeTarget::Story(fixture.story);
+    let volume = ScopeTarget::Volume(volume_id);
+    let position = ScenePosition {
+        volume_id: Some(volume_id),
+        before_scene_id: None,
+    };
+
+    set_feature(&fixture.vault, story, false);
+    assert!(!effective_linear_feature(&fixture.vault, volume));
+    set_feature(&fixture.vault, volume, true);
+    assert!(!effective_linear_feature(&fixture.vault, story));
+    assert!(effective_linear_feature(&fixture.vault, volume));
+
+    let op = OpId::new();
+    let scene = create_scene(
+        &fixture.vault,
+        key,
+        op,
+        fields("Trong Quyển"),
+        position,
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(
+        create_scene(
+            &fixture.vault,
+            key,
+            op,
+            fields("Trong Quyển"),
+            position,
+            NOW
+        )
+        .unwrap(),
+        scene
+    );
+    assert_eq!(
+        scene_ids(&fixture.view(key).volumes[0].planned_scenes),
+        [scene]
+    );
+    assert_eq!(
+        fixture
+            .vault
+            .read_object(scene)
+            .unwrap()
+            .unwrap()
+            .owner_scope_id,
+        Some(fixture.story.0)
+    );
+
+    let rejected = OpId::new();
+    let unallocated = ScenePosition {
+        volume_id: None,
+        before_scene_id: None,
+    };
+    let error = create_scene(
+        &fixture.vault,
+        key,
+        rejected,
+        fields("Ngoài Quyển"),
+        unallocated,
+        NOW,
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert!(fixture.vault.read_object(rejected.0).unwrap().is_none());
+    assert!(fixture.view(key).unallocated.is_empty());
 }
