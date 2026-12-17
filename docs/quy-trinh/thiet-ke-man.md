@@ -39,7 +39,7 @@ Nhiều việc ở F5 đã có thiết kế nhưng **chưa đưa vào A0** (nhã
 | Khung **Phụ** và **Tài liệu** của Soạn thảo | Mở bản thảo khác, phiên bản cũ, bản dịch (Phụ); Wiki, Timeline, Ý tưởng, ghi chú, tư liệu, kết quả tìm (Tài liệu); tab đối chiếu như «VI v1 + EN v1 + Wiki thuật ngữ» | `vb/L3-Quy-tac-bo-cuc.md` 45–94; `vb/L2-Studio-nhieu-tab.md` |
 | Cột công cụ (ray) | Mọi công cụ theo mô-đun cạnh bản văn | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` |
 | Hộp Dời, Sao chép, Liên kết trích dẫn | Dời, chuyển, sao chép Chương, bản thảo, cảnh sang chỗ khác | `vb/Trang-thai.md` 41–52 |
-| Form A3 (F01–F27) | Tạo, sửa mọi đối tượng: Truyện, Quyển, Chương, nháp, ghi ý nhanh, hồ sơ Wiki, Timeline, Cảnh, Arc, bản dịch, ghi chú, phiên bản, gắn thẻ, mục tiêu viết, ảnh và bìa; Xóa và hoàn tác (F24) | `vb/A3-Form-thiet-ke-lai.md` (tra cứu §A5) |
+| Form A3 (F01–F26; F27 bảng chọn biểu tượng ở A4) | Tạo, sửa mọi đối tượng: Truyện, Quyển, Chương, nháp, ghi ý nhanh, hồ sơ Wiki, Timeline, Cảnh, Arc, bản dịch, ghi chú, phiên bản, gắn thẻ, mục tiêu viết, ảnh và bìa; Xóa và hoàn tác (F24) | `vb/A3-Form-thiet-ke-lai.md` (tra cứu §A5) |
 | Dạng cửa sổ A11 | Menu, popover có ô lọc, cửa sổ vừa, cửa sổ lớn, Bảng lệnh, hộp xác nhận, xem trước tác động, khung trượt | `vb/A11-Cac-dang-cua-so.md` 78–99 |
 | Bộ chọn A12 | Mọi chọn một, chọn nhiều, bộ lọc | `vb/A12-Mau-bo-chon.md` |
 | Hộp nhiều bước, thẻ việc nền, bảng lỗi B4 | Nhập, xuất, phục hồi, mọi việc chạy lâu | `vb/B4-Cai-dat.md` 88–125, 231–275 |

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [thiet-ke-man.md](thiet-ke-man.md) §1 (thay danh sách đọc chung bằng tra cứu khi cần), §5 (bảng phím §A6), §8.3 (bảng rời của mục đã ghép A0, §A7); phiếu thiết kế [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mục «Tra khi cần»); phiếu dựng làn B về sau dùng cùng bảng.
 - **Bản sửa của** Không có.
 
-**Cách dùng:** không đọc trước. Tới bước cần một thứ thì tra đúng dòng ở đây rồi mới đọc đoạn đó. Ví dụ: cần một nút → đọc `He-thiet-ke.md` dòng 25–28 và xem `Button.svelte`; cần hộp chọn hồ sơ → đọc `A11` dòng 78–90 (hàng Cửa sổ lớn). In một đoạn: `sed -n 'a,bp' <tệp>`. Bản chữ bảng ở `docs/thiet-ke/van-ban/` (gọi tắt `vb/`), đặc tả ở `docs/hien-hanh/`. Số dòng theo bản chép 16/12 chiều; TL cập nhật khi chép lại canvas.
+**Cách dùng:** không đọc trước. Tới bước cần một thứ thì tra đúng dòng ở đây rồi mới đọc đoạn đó. Ví dụ: cần một nút → đọc `He-thiet-ke.md` dòng 25–28 và xem `Button.svelte`; cần hộp chọn hồ sơ → đọc `A11` dòng 78–90 (hàng Cửa sổ lớn). In một đoạn: `sed -n 'a,bp' <tệp>`. Bản chữ bảng ở `docs/thiet-ke/van-ban/` (gọi tắt `vb/`), đặc tả ở `docs/hien-hanh/`. Số dòng theo bản chép 17/12; TL cập nhật khi chép lại canvas.
 
 ## A. Thành phần dùng chung
 
@@ -17,9 +17,9 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Khuôn trình bày bảng A (đầu trang, mục đánh số, hộp bản thử) | `bang/A10-Bo-cong-cu.dc.html` (khối `<style>` trong `<helmet>`, `<header>` và mục 1), quy tắc ở [thiet-ke-man.md](thiet-ke-man.md) §8.5 | — |
 | Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 (bản chữ chỉ có tiêu đề: đọc `bang/He-thiet-ke.dc.html`, tìm «Năm nguyên tắc») | — |
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
-| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 170–204 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
+| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 180–214 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
-| Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng là A3 F27 (không phải F24) | — |
+| Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng F27 ở A4 (`vb/A4-Bo-icon.md` 99–122; đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác của A3) | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
 | Navbar điều hướng | `vb/A1-1-Nen-tang-chung.md` 42–64; `vb/L3-Quy-tac-bo-cuc.md` 8–30 | `app/src/app/Navbar.svelte` |
 | Thanh trạng thái | `vb/A1-1-Nen-tang-chung.md` 65–81; `vb/L3-Quy-tac-bo-cuc.md` 31–44 | — |
@@ -75,7 +75,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Ba tầng của form | `vb/A3-Form-thiet-ke-lai.md` 9–30 |
 | Chín mảnh ghép: ô tiêu đề, dòng ngữ cảnh, chip thuộc tính, thẻ icon, dòng «+ Thêm», gõ một dòng, hàng thuộc tính, dải chấm xem trước | `vb/A3-Form-thiet-ke-lai.md` 77–121 |
 | Quy tắc nhập liệu | `vb/A3-Form-thiet-ke-lai.md` 603–612 |
-| Form mẫu theo việc | F01 Tạo Truyện 140–163 · F02 Thêm Quyển/Chương 164–179 · F03 Tạo nháp 180–196 · F04 Ghi ý nhanh 197–220 · F05 Wiki từ chữ chọn 221–244 · F06 Mục Wiki mới 245–265 · F07 Timeline mới 266–294 · F08 Thêm Cảnh 295–312 · F09 Arc mới 313–330 · F10 Bản dịch mới 331–349 · F11 Ghi chú gắn đoạn 350–366 · F12 Lưu phiên bản 367–386 · F13 Sửa tại chỗ 387–413 · F14 Hồ sơ Wiki 414–435 · F15 Chi tiết Cảnh 436–451 · F16 Gắn thẻ 452–463 · F17 Liên kết khi đang viết 464–484 · F18 Sửa hàng loạt 485–505 · F19 Mở nhanh, Bảng lệnh 506–510 · F23 Nhập, Phục hồi 531–555 · F25 Mục tiêu viết 584–597 · F26 Ảnh và bìa 598–602 · F27 Bảng chọn biểu tượng (canvas 17/12, đổi số từ F24; bản chép trong repo chưa có) |
+| Form mẫu theo việc | F01 Tạo Truyện 140–163 · F02 Thêm Quyển/Chương 164–179 · F03 Tạo nháp 180–196 · F04 Ghi ý nhanh 197–220 · F05 Wiki từ chữ chọn 221–244 · F06 Mục Wiki mới 245–265 · F07 Timeline mới 266–294 · F08 Thêm Cảnh 295–312 · F09 Arc mới 313–330 · F10 Bản dịch mới 331–349 · F11 Ghi chú gắn đoạn 350–366 · F12 Lưu phiên bản 367–386 · F13 Sửa tại chỗ 387–413 · F14 Hồ sơ Wiki 414–435 · F15 Chi tiết Cảnh 436–451 · F16 Gắn thẻ 452–463 · F17 Liên kết khi đang viết 464–484 · F18 Sửa hàng loạt 485–505 · F19 Mở nhanh, Bảng lệnh 506–510 · F23 Nhập, Phục hồi 531–555 · F25 Mục tiêu viết 584–597 · F26 Ảnh và bìa 598–602 · F27 Bảng chọn biểu tượng nằm ở A4, không ở A3 (`vb/A4-Bo-icon.md` 99–122) |
 
 ### A6. Phím đã dùng (gom 16/12)
 
@@ -95,14 +95,14 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 
 ### A7. Mục đã ghép vào A0 → bảng rời đọc trước
 
-Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 140–168).
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 144–178).
 
 | Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
 |---|---|---|
 | Khung, navbar, thanh trạng thái, Cài đặt | `vb/A1-1-Nen-tang-chung.md`, `vb/L1-Vo-tuy-chinh.md`, `vb/P10-Cai-dat.md`, `vb/P10b-Danh-muc-cai-dat.md`, `vb/Main.md`; dải cửa sổ `vb/A19-Khung-cua-so-va-su-co.md` | Màu thanh theo chủ đề mới (A1.2 #87) chỉ áp ở A0 |
 | Thư viện | `vb/B1-Thu-vien.md` | Logic bấm thử (B1 là trang tĩnh tách từ A0) |
 | Trang Truyện, trang Quyển | `vb/B2-Chi-tiet-truyen.md`, `vb/B3-Chi-tiet-quyen.md` | Logic bấm thử, các toast còn lại |
-| Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 52–65 trước |
+| Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 54–67 trước |
 | Tab, bố cục, khung Chính / Phụ / Tài liệu | `vb/L2-Studio-nhieu-tab.md`, `vb/L3-Quy-tac-bo-cuc.md` 45–94 | Tab nhiều khung đóng cột mặc định (N7) |
 | Timeline trong Thư viện, tab toàn không gian | — (bảng M05 đã gỡ) | **Có**: đọc đoạn Timeline của A0 |
 | Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 265–271 |

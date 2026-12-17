@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 4.000 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T15`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.400 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T15`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
-| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 165–173 | 165–173 | 50 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.991 |
+| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 184–194 | 184–194 | 370 |
 
 ## Mục tiêu
 
@@ -25,7 +25,7 @@ Ghép bảng A8 đã có vào tab Mệnh đề của A0 (đã đổi sang chọn
 Đọc đúng đoạn khi tới bước dùng, không đọc trước (`vb/` = `docs/thiet-ke/van-ban/`; `16`, `09`, `17` = đặc tả hiện hành, xem [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B). Thành phần dùng chung (nút, trường, dropdown, hộp, toast…) tra ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §A. Bảng ghi không kèm dòng thì tra mục con ở §C rồi đọc đúng mục đó.
 
 - Bảng mệnh đề: `vb/A8-Menh-de.md`
-- Tab Mệnh đề trong A0 sau N7: `vb/F5-Nhom-viec.md` dòng 52–65
+- Tab Mệnh đề trong A0 sau N7: `vb/F5-Nhom-viec.md` dòng 54–67
 - Dropdown có ô lọc và nhóm: `vb/A12-Mau-bo-chon.md` dòng 24–25, 36–64; `app/src/lib/ui/overlay/Dropdown.svelte`
 - Chức năng: `09` M6 dòng 987–1014
 

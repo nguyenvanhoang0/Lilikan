@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md` | Mục tiêu | 17–20 | 70 |
 | 2 | `docs/thiet-ke/van-ban/M06-Tim-kiem.md` | dòng 1–27 | 1–27 | 265 |
-| 3 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 198–208 | 198–208 | 126 |
+| 3 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 229–244 | 229–244 | 126 |
 | 4 | `docs/phat-trien/Lilikan-Phan-tich-tim-kiem-voi-wiki-timeline-lich-2026-12-14.md` | 3.2. Chỗ sai, cần sửa trước khi mở rộng | 92–100 | 182 |
 
 ## Mục tiêu

@@ -3,19 +3,27 @@
 Lilikan · A1.0 Mục lục
 A1.0 · Mục lục
 ## Các trang thiết kế của Lilikan
-Canvas có 5 trang với 44 bảng thiết kế. Mỗi trang dưới đây liệt kê các đầu mục (nhóm tiêu đề trên canvas) và bảng nằm trong nhóm đó. Bảng đã ghép hoàn toàn vào A0 nằm ở trang Đã ghép vào A0, kèm chỗ đã ghép; khi tra một phần của A0, bắt đầu từ đó. Bảng mới ghép một phần (A4, A9, A10…) vẫn ở trang của nó; phần còn chờ ghi ở A1.2 mục 4. Khi chạy thử (Play), bấm vào một dòng để chuyển tới bảng tương ứng.
+Canvas có 6 trang với 63 bảng thiết kế (cập nhật 17/12). Mỗi trang dưới đây liệt kê các đầu mục (nhóm tiêu đề trên canvas) và bảng nằm trong nhóm đó. Bảng đã ghép hoàn toàn vào A0 nằm ở trang Đã ghép và bảng nguồn, kèm chỗ đã ghép; khi tra một phần của A0, bắt đầu từ đó. Bảng mới ghép một phần (A4, A9, A10…) vẫn ở trang của nó; phần còn chờ ghi ở A1.2 mục 4 và việc cụ thể ở F5. Bảng T11, T12, T16 tách từ mẫu nháp, chưa ghép. Khi chạy thử (Play), bấm vào một dòng để chuyển tới bảng tương ứng.
 ### Trang tổng
-13 bảng
+19 bảng
 Trang mở đầu của canvas
 #### Trang tổng · bản ghép và lộ trình
 A0Trang tổngNavbar, thanh trạng thái, Thư viện kiểu Kệ, trang Truyện, TimelineA1.2Quyết định và lộ trình ghépCác chỗ đã chốt, hai cách trình bày Thư viện, thứ tự ghép
 #### Mục lớn · Wiki và Timeline
-A9Hồ sơ WikiKiểu Hiện đại và Cổ điển, 8 mục lớn, mục nhỏ tự tạoA15Soạn Wiki trong Soạn thảoTab nhãn Wiki, Mục Wiki, Bản thảo / Điền trườngA16Lịch hư cấuBắt đầu từ “1”, nhiều lịch theo khu vực, Cơ bản / Nâng cao, sự kiện lặpA8Mệnh đề không cần AIDanh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồngA17Thời gian đặc biệt×100 theo nơi chốn, 1 = 100 ngày theo lịch, trùng sinh theo mạch kểA7Duyệt Wiki sau ChươngXuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chungA18Quan hệ Wiki × Wiki16 họ, hai mức; mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốnA6Mô phỏng gợi ý WikiChậu mai của ông Bảy, 5 nhân vật, 7 chương, gợi ý theo lô
+A9Hồ sơ WikiKiểu Hiện đại và Cổ điển, 8 mục lớn, mục nhỏ tự tạoA15Soạn Wiki trong Soạn thảoTab nhãn Wiki, Mục Wiki, Bản thảo / Điền trườngA16Lịch hư cấuBắt đầu từ “1”, nhiều lịch theo khu vực, Cơ bản / Nâng cao, sự kiện lặpA8Mệnh đề không cần AIDanh sách và bộ lọc, lượt, ngụ ý, hai tầng, lồngA17Thời gian đặc biệt×100 theo nơi chốn, 1 = 100 ngày theo lịch, trùng sinh theo mạch kểA7Duyệt Wiki sau ChươngXuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chungA18Quan hệ Wiki × Wiki16 họ (thiếu họ 17 Khác, F5 N4), hai mức; mạng, phả hệ, cấp bậc, cây kỹ năng, nơi chốnA6Mô phỏng gợi ý WikiChậu mai của ông Bảy, 5 nhân vật, 7 chương, gợi ý theo lô
 #### Mục lớn · Soạn thảo, phiên bản và nhánh
 A10Trang chọn bộ công cụCách viết và 13 gói thể loại, cấu trúc, phát hành xếp lớpA14Bộ định dạng vai trò11 ký hiệu gán vai trò cho văn bảnA13Phiên bản, nhánh và đăng tảiBản đồ phiên bản, nhánh, bản chính và đăng tải
-### Đã ghép vào A0
-11 bảng
-Bảng đã ghép hoàn toàn vào A0, giữ để tra cứu. Mỗi dòng ghi chỗ đã ghép trong A0
+#### Cơ chế ứng dụng · khung cửa sổ và sự cố
+A19Khung cửa sổ và sự cốKhung cửa sổ riêng (Ẩn, Phóng to/Thu gọn, Đóng), giao diện sập (P-B16), mở lần hai (P-B17), màn Chưa mở kho
+#### Cài đặt › Dữ liệu · sao lưu, phục hồi, nhập và xuất
+B4Cài đặt › Dữ liệuKho, sao lưu, phục hồi, nhập gói, nhập tệp, xuất Markdown (P-T05); chưa ghép A0
+#### Tìm toàn kho
+B5Tìm toàn khoCơ bản và Nâng cao, đếm đoạn khớp có mẫu số, hồ sơ Wiki theo tên và bí danh (P-T06); đã ghép A0 16/12
+#### Phiếu T · tách từ trang nháp, chưa ghép A0
+T11Công cụ theo phạm viA0 đọc bộ công cụ, ẩn lối vào khi mô-đun tắt; đổi mức an toàn (từ mẫu P-T11 §6–7)T12Cài đặt còn lạiDanh mục cài đặt, bộ định dạng vai trò, thẻ Wiki mặc định, rút mô tả, nhật ký, Trợ giúp (từ mẫu P-T12)T16Bảng lệnh và cửa sổBảng lệnh, Mở nhanh, danh mục lệnh, cửa sổ lớn và tách cửa sổ (từ mẫu P-T16)
+### Đã ghép và bảng nguồn
+19 bảng
+Bảng đã ghép vào A0, giữ để tra cứu; mỗi dòng ghi chỗ đã ghép. Nhóm cuối là bảng nguồn bản 02/12 chưa ghép, chỉ để tham khảo
 #### Vỏ ứng dụng và bố cục · đã ghép vào A0
 ·Vỏ ứng dụng bản đầuThư viện kiểu Tủ sách, đã thành tùy chọn trong A0, giữ làm lịch sửĐã ghép vào: A0 › Thư viện: kiểu Tủ sách là một cách trình bày; sao lưu ở thanh trạng tháiL1Vỏ ứng dụng tùy chỉnhThiết lập đã chuyển vào Cài đặt của A0, giữ làm bản xem trướcĐã ghép vào: A0 › Cài đặt › Giao diện › Thanh điều hướng và thanh trạng tháiL2Soạn thảo nhiều tabTab, 5 bố cục, khung Chính / Phụ / Tài liệu; đã ghép vào A0Đã ghép vào: A0 › Soạn thảo: tab, 5 bố cục, khung Chính / Phụ / Tài liệuL3Quy tắc bố cụcThanh, vai trò khung, tab, chủ đề, kiểu trình bày, ngôn ngữĐã ghép vào: A0 › Cài đặt › Giao diện (§1–3) và Soạn thảo: tab, khung, cột (§4–7)
 #### Cài đặt · đã ghép vào A0
@@ -26,8 +34,12 @@ T1Bộ công cụ soạn thảoThanh định dạng, Thêm có ghim, lưới Cô
 T3Cột công cụRay, Bản thảo phụ, Timeline cột, Wiki theo thẻ, Thêm công cụĐã ghép vào: A0 › Cột công cụ: ray, Bản thảo phụ, Timeline cột, Wiki theo thẻ, Thêm công cụT4Quy tắc cột công cụ7 bảng, Timeline cột, phím tắtĐã ghép vào: A0 › Cột công cụ: 7 bảng, Timeline cột, phím tắt
 #### Wiki × Timeline · đã ghép vào A0
 A5Wiki × TimelineTrạng thái, quan hệ, người biết theo mốc; góc nhìn Sự thật / Độc giả / POVĐã ghép vào: A0 › Soạn thảo › tab toàn không gian Wiki × Timeline: 4 lớp, hai trục, phạm vi Quyển, mức theo Cài đặt
+#### Thư viện, Truyện, Quyển · tách từ A0
+B1Thư viện (kiểu Kệ)Trang tĩnh tách từ A0, dữ liệu mẫu; khuôn danh sách có lọcTách từ: A0 › Thư việnB2Chi tiết TruyệnTrang tĩnh tách từ A0, dữ liệu mẫuTách từ: A0 › trang TruyệnB3Chi tiết QuyểnTrang tĩnh tách từ A0, dữ liệu mẫuTách từ: A0 › trang Quyển
+#### Bảng nguồn chưa ghép · bản 02/12, chỉ để tham khảo
+M03Ý tưởngDanh sách, ghi ý nhanh, ý tưởng cạnh bản văn · bản 02/12, chưa ghép (F5 N10)M03bDuyệt nhanh Ý tưởngĐưa ý thành hồ sơ Wiki hoặc bổ sung hồ sơ · bản 02/12, chưa ghép (F5 N10)M06Tìm kiếm toàn kho (bản cũ)Phạm vi, kết quả theo nguồn · bản 02/12, B5 đã thayM07Ngôn ngữ và đối chiếu bản dịchNguồn cho M10 · bản 02/12, chưa ghép (F5 N15)M08Hành trình viếtPhiên viết, mục tiêu, sản lượng · nguồn cho M8 · bản 02/12, chưa ghép (F5 N15)
 ### Tổng quan
-10 bảng
+9 bảng
 Nền tảng, thành phần dùng chung và bản lưu
 #### Lilikan · Mở là viết ngay
 ·Kế thừa từ AltairGiữ, đổi, bỏ so với Altair
@@ -35,8 +47,8 @@ Nền tảng, thành phần dùng chung và bản lưu
 A1.0Mục lụcTrang này: các trang thiết kế và đầu mục trong từng trang
 #### Dùng chung · nền tảng và thành phần
 A1.1Nền tảng chungToken màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn đượcA12Mẫu bộ chọn, bộ lọc11 mẫu chọn một: nút đoạn, thẻ, thanh nấc, ma trận, ô màu, bậc thangA11Các dạng cửa sổMenu, popover có ô lọc, cửa sổ vừa và lớn, bảng lệnh, xác nhậnA3Form nhập liệuBa tầng (phải điền, đoán sẵn, tùy chọn), bộ icon dùng chung, 23 formA4Bộ icon gắn mục106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng
-#### Bản sao và hệ thiết kế
-A1.2Quyết định và lộ trình ghép (bản sao)Bản sao của A1.2 để đối chiếu·Hệ thiết kếToken, chữ, thành phần·Trạng thái và ca khóLỗi lưu, chỉ đọc, kho trống, khung phụ
+#### Hệ thiết kế và ca khó
+·Hệ thiết kếToken, chữ, thành phần·Trạng thái và ca khóLỗi lưu, chỉ đọc, kho trống, khung phụ
 ### Đối chiếu lưu ý repo
 1 bảng
 #### Đối chiếu với lưu ý trong repo
@@ -44,19 +56,10 @@ R1Đối chiếu thiết kế với lưu ý trong repoĐã sửa, đạt, còn m
 ### Luồng điều hướng
 9 bảng
 Mỗi chức năng vào từ đâu, qua mấy bước; chức năng chưa có lối vào
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F1Sơ đồ điều hướngTừ thanh điều hướng tới từng màn hình; trạng thái, số thao tác, điểm nghẽnF2Luồng thao tác chức năng79 chức năng, đường vào từng bước, lọc theo trạng thái, hướng sửa
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F3Ma trận tạo, xem, sửa, xóa24 loại dữ liệu × Tạo, Xem, Sửa, Xóa, Khôi phục; ô còn thiếu, nơi đã thiết kế
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F4Mật độ màn hình43 màn A0 và 15 khung mẫu: số điều khiển, số chữ, đích nhỏ; màn ngợp và hướng giảm
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F5Nhóm việcViệc còn lại gom thành 15 nhóm theo chỗ làm, xếp 5 lô theo thứ tự
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F6Phần chạm dữ liệu chưa thiết kế40 thao tác xóa, gộp, dời, neo, nhập xuất, lưu; trạng thái, rủi ro, nhóm việc
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F7Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển khoHộp cảnh báo mức ảnh hưởng, đánh số theo Truyện, độ khớp hai hồ sơ, ba ca kho
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F8Các ca dữ liệu còn lạiĐánh số theo loại Chương, xóa Chương và lượt mệnh đề, gỡ quan hệ hai chiều, bỏ lịch, đổi tên thẻ, nhập tệp, bản đồ
-#### Luồng điều hướng · đối chiếu A0 ngày 01/12
-F9Thư viện chức năng, thống kê sử dụngSố lần dùng từng chức năng, chức năng chưa khám phá, đồng ý gửi thống kê, sao lưu nhật ký, chuỗi ngày viết
+#### Luồng điều hướng · đối chiếu A0 ngày 16/12
+F1Sơ đồ điều hướngTừ thanh điều hướng tới từng màn hình; trạng thái, số thao tác, điểm nghẽnF2Luồng thao tác chức năng79 chức năng, đường vào từng bước, lọc theo trạng thái, hướng sửaF3Ma trận tạo, xem, sửa, xóa24 loại dữ liệu × Tạo, Xem, Sửa, Xóa, Khôi phục; ô còn thiếu, nơi đã thiết kếF4Mật độ màn hình44 màn A0 và 16 khung mẫu, đo lại 17/12: số điều khiển, số chữ, đích nhỏ; màn ngợp và hướng giảmF5Nhóm việcViệc còn lại gom thành 16 nhóm theo chỗ làm, xếp 5 lô; mỗi việc ghi Đã có, Thiếu, Cần làmF6Phần chạm dữ liệu chưa thiết kế40 thao tác xóa, gộp, dời, neo, nhập xuất, lưu; trạng thái, rủi ro, nhóm việcF7Xóa Quyển, lưu trữ Quyển, gộp hồ sơ, chuyển khoHộp cảnh báo mức ảnh hưởng, đánh số theo Truyện, độ khớp hai hồ sơ, ba ca khoF8Các ca dữ liệu còn lạiĐánh số theo loại Chương, xóa Chương và lượt mệnh đề, gỡ quan hệ hai chiều, bỏ lịch, đổi tên thẻ, nhập tệp, bản đồF9Thư viện chức năng, thống kê sử dụngSố lần dùng từng chức năng, chức năng chưa khám phá, đồng ý gửi thống kê, sao lưu nhật ký, chuỗi ngày viết
+### Thiết kế nháp
+6 bảng
+Mẫu của các phiếu thiết kế P-T, chờ duyệt; phần dùng được đã tách thành T11, T12, T16 ở Trang tổng
+#### Phiếu T · mẫu chờ duyệt
+P-T08Mức công cụ khi tạo TruyệnMẫu nháp của phiếu P-T08, PR #306; chờ chỉnh hợp P-T21P-T11Công cụ theo phạm viMẫu nháp của phiếu P-T11, PR #313; chờ chỉnh hợp P-T21P-T12Cài đặt còn lạiMẫu nháp của phiếu P-T12, PR #308; chờ chỉnh hợp P-T21P-T15Mệnh đềMẫu nháp của phiếu P-T15, PR #307; chờ chỉnh hợp P-T21P-T16Bảng lệnh và cửa sổMẫu nháp của phiếu P-T16, PR #310; chờ chỉnh hợp P-T21P-T20Phiên bản và nhánhMẫu nháp của phiếu P-T20, PR #311; chờ chỉnh hợp P-T21

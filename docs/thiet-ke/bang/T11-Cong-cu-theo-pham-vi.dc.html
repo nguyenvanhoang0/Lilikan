@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · T11 · Công cụ theo phạm vi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+.pt {
+  --bg:#F3F5F2; --bg2:#E9EEE9; --surface:#FFF; --ink:#20302A; --ink2:#3A4A42;
+  --muted:#58655E; --ctl:#77857D; --accent:#325F4B; --sel:#E3EAE4;
+  --btn:#233D32; --on-btn:#FFF; --focus:#1D5FD0; --error:#8A2A1D;
+  --line:color-mix(in srgb,var(--ink) 16%,transparent);
+  --line2:color-mix(in srgb,var(--ink) 9%,transparent);
+  --color-toast:var(--btn); --on-toast:var(--on-btn);
+}
+.pt[data-chu-de="giay"] {
+  --bg:#F4EFE3; --bg2:#EFE9DB; --surface:#FFFAEE; --ink:#2C332A; --ink2:#3D463A;
+  --muted:#5C6558; --ctl:#7A8274; --accent:#3C624F; --sel:#E6E2D0;
+}
+.pt[data-chu-de="nga"] {
+  --bg:#FAF8F0; --bg2:#F2F4EC; --surface:#FFFCF4; --ink:#26382C; --ink2:#3A4F41;
+  --muted:#5F6F62; --ctl:#7A887D; --accent:#3E6B56; --sel:#E9EEE5;
+}
+.pt[data-chu-de="co"] {
+  --bg:#EEF2E8; --bg2:#E4EEE3; --surface:#FCFAF4; --ink:#24312B; --ink2:#36453D;
+  --muted:#56655C; --ctl:#76857B; --accent:#3E6B56; --sel:#DAE8DD; --btn:#24312B;
+}
+.pt[data-chu-de="toi"] {
+  color-scheme:dark;
+  --bg:#19231F; --bg2:#141C18; --surface:#232F28; --ink:#E7EFE8; --ink2:#CAD8CE;
+  --muted:#A9B8AD; --ctl:#8C9C92; --accent:#ABD2B8; --sel:#2D4034;
+  --btn:#ABD2B8; --on-btn:#19231F; --focus:#8DB8FF; --error:#F4B3A6;
+  --color-toast:#2D4034; --on-toast:#E7EFE8;
+}
+.pt{margin:0}
+:where(.tkx) button,:where(.tkx) .sel{font:inherit;color:inherit;cursor:pointer}
+.tkx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden;font-size:14px}
+.tk-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+.tk-pg header .tk-row,.measure-select{margin-top:18px}
+.tk-pg a{color:var(--accent);text-underline-offset:.2em}
+.btn,.dd,.seg button,summary,.sw{
+  min-width:24px;min-height:32px;border:1px solid var(--ctl);border-radius:7px;
+  background:var(--surface);padding:5px 10px;font-size:14px
+}
+.btn,.seg button{display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--btn);color:var(--on-btn);border-color:var(--btn)}
+:is(.btn,.dd,.seg button,summary,.sw):hover:not([aria-disabled="true"]){box-shadow:inset 0 0 0 1px currentColor}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[aria-disabled="true"]{cursor:default;color:var(--muted)}
+[hidden]{display:none!important}
+.inset{padding:16px 20px}
+.inset > p:first-child{margin-top:0}
+.slices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.slices > div{padding:16px 20px;min-width:0;border-inline-end:1px solid var(--line)}
+.slices > div:last-child{border-inline-end:0}
+.slices h4,.kit-list h4{font-size:15px;margin:3px 0 6px}
+.slices p,.kit-list p{margin:0 0 9px;color:var(--muted);line-height:1.45}
+.slices details{width:max-content;max-width:100%}
+summary{cursor:pointer;width:fit-content}
+details[open] summary{background:var(--sel)}
+.menu{min-width:215px;display:grid;gap:4px;margin-top:6px;padding:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
+.menu button{justify-content:flex-start}
+.route-steps{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;color:var(--ink2);background:var(--sel);border-radius:5px;font-size:12.5px}
+.kit-list{margin:0;padding:0;list-style:none}
+.kit-list li{
+  display:grid;grid-template-columns:minmax(165px,1fr) minmax(190px,1.3fr) auto;
+  gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line2)
+}
+.kit-list li:last-child{border-bottom:0}
+.kit-list li:focus-within{background:var(--bg)}
+.kit-list li h4,.kit-list li p{margin:0}
+.clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip-wrap{position:relative;min-width:0}
+.tip{position:absolute;z-index:2;top:calc(100% + 4px);left:0;width:min(100%,340px);
+  border:1px solid var(--ctl);background:var(--surface);border-radius:7px;padding:8px;
+  visibility:hidden;overflow-wrap:anywhere}
+.kit-list li:hover .tip,.kit-list li:focus-within .tip{visibility:visible}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button[aria-pressed="true"]{background:var(--sel);border-color:var(--accent);font-weight:600}
+.sw{position:relative;width:44px;padding:0;color:var(--ink)}
+.sw::before{content:'';position:absolute;top:7px;left:6px;width:16px;height:16px;border:1px solid currentColor;border-radius:50%;background:var(--surface)}
+.sw[aria-checked="true"]{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.sw[aria-checked="true"]::before{left:20px}
+.state-line{margin:0;padding:14px 20px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.state-line[role="alert"]{color:var(--error)}
+.result{padding:8px 20px;background:var(--color-toast);color:var(--on-toast)}
+.result p{margin:0}
+.result .btn{color:var(--ink)}
+.dlg.tk-app{width:min(600px,calc(100% - 36px));max-height:calc(100% - 48px);padding:0;overflow:auto;color:var(--ink)}
+.pt-none{background:color-mix(in srgb,#000 42%,transparent)}
+.dlg dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 14px;margin:12px 0 16px}
+.dlg dt{font-weight:600}
+.dlg dd{margin:0}
+.dlg footer{padding:12px 20px;border-top:1px solid var(--line);justify-content:flex-end}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.stats > div{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.stats p{margin:4px 0 0;color:var(--ink2)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+thead th{background:var(--bg2);color:var(--ink);font-weight:600}
+tr:last-child td,tbody tr:last-child th{border-bottom:0}
+.specs{display:grid;gap:8px}
+.specs details{padding:9px 12px}
+.specs summary{border-color:var(--line);font-weight:600}
+.specs ol{line-height:1.55;padding-left:26px}
+.specs li + li{margin-top:6px}
+@media (max-width:1100px){
+  .tkx .tk-pg{padding:36px 24px 64px}
+  .dlg.tk-app{width:calc(100% - 48px);max-width:none}
+}
+@media (max-width:760px){
+  .tkx .tk-pg{padding:28px 16px 48px}
+  .tkx h1{font-size:30px}
+  .slices{grid-template-columns:1fr}
+  .slices > div{border-inline-end:0;border-bottom:1px solid var(--line)}
+  .kit-list li{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .kit-list li .tip-wrap{grid-column:1}
+}
+@media (forced-colors:active){
+  .pt{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--ink2:CanvasText;
+    --muted:CanvasText;--line:ButtonText;--line2:ButtonText;--ctl:ButtonText;--accent:LinkText;
+    --focus:Highlight;--sel:Canvas;--btn:Highlight;--on-btn:HighlightText;
+    --color-toast:Canvas;--on-toast:CanvasText;--error:CanvasText}
+  .sw[aria-checked="true"],.btn.pri,.seg button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .sw::before{forced-color-adjust:none;background:ButtonFace;color:ButtonText}
+  .dlg.tk-app,.result{border:1px solid ButtonText}
+}
+
+.pt{position:relative;width:1440px}
+[hidden]{display:none!important}
+.dlg{position:relative;margin:12px auto;background:Canvas;color:CanvasText;border:1px solid;border-radius:8px;padding:16px;max-width:720px}
+.sel{display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;border-radius:6px;padding:3px 10px;min-height:28px}
+.sel::after{content:"▾"}
+.rv{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.rv button{font:12px/1.4 "Segoe UI",sans-serif;min-height:28px;padding:3px 10px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.tkx .tx-cls{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.tkx .tx-h{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.tkx .tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tkx .tx-cols ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.tkx .tx-cols li+li{margin-top:4px}
+.tkx .tx-cols b{font-weight:600}
+.tkx .tx-tag{display:inline-block;vertical-align:middle;margin-left:12px;padding:2px 10px;border:1px solid;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;letter-spacing:0;text-transform:none}
+.tkx .tx-cols .tx-tag{margin-left:0}
+.tkx .tx-ok{color:var(--accent);border-color:var(--accent);background:var(--surface)}
+.tkx .tx-fix{color:var(--ink);border-color:var(--ctl);border-style:dashed;background:var(--bg2)}
+.tkx .tx-foot{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.tkx main a{padding-block:4px}
+@media (forced-colors:active){.tkx .tx-tag{border-color:CanvasText}}
+
+.tkx .sw{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:32px;padding:0 8px 0 4px;border:0;background:transparent;color:var(--ink);font-size:13px}
+.tkx .sw::before{content:none}
+.tkx .sw .trk{position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ctl);background:var(--surface)}
+.tkx .sw .knb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ctl);transition:left .15s}
+.tkx .sw[aria-checked="true"]{background:transparent;color:var(--ink)}
+.tkx .sw[aria-checked="true"] .trk{border-color:var(--btn);background:var(--btn)}
+.tkx .sw[aria-checked="true"] .knb{left:18px;background:var(--on-btn)}
+@media (forced-colors:active){.tkx .sw,.tkx .sw[aria-checked="true"]{forced-color-adjust:auto;background:transparent;color:ButtonText}.tkx .sw .trk{border-color:ButtonText}.tkx .sw[aria-checked="true"] .trk{forced-color-adjust:none;background:Highlight;border-color:Highlight}.tkx .sw .knb{forced-color-adjust:none;background:ButtonText}.tkx .sw[aria-checked="true"] .knb{background:HighlightText}}
+@media (prefers-reduced-motion:reduce){.tkx .sw .knb{transition:none}}
+</style>
+</helmet>
+<div class="pt tkx" data-chu-de="{{ theme }}">
+<div class="rv" style="padding:10px 30px"><strong>Chủ đề</strong><button type="button" onClick="{{ th_0 }}">Sáng</button><button type="button" onClick="{{ th_1 }}">Giấy ấm</button><button type="button" onClick="{{ th_2 }}">Ngà</button><button type="button" onClick="{{ th_3 }}">Đồng cỏ</button><button type="button" onClick="{{ th_4 }}">Tối</button></div>
+
+<main class="tk-pg">
+<header>
+<p class="tk-kick">T11 · Soạn thảo, Truyện và Quyển · Công cụ và kiểm tra</p>
+<h1>Đổi công cụ từ chỗ đang viết rồi quay về đúng đoạn.</h1>
+<p class="tk-lead">Công cụ và kiểm tra dùng chung một trang với ba phạm vi. Cấu hình theo Truyện và Quyển quyết định lối vào nào xuất hiện. Khi đổi mức, tác giả xem phần sẽ đổi ngay tại chỗ và tiếp tục công việc sau khi áp.</p>
+<div class="tk-row">
+<label for="chu-de">Chủ đề</label>
+
+<button class="btn" id="dat-lai" type="button">Đặt lại</button>
+</div>
+</header>
+<aside class="tx-cls" aria-label="Phân loại khi chuyển từ trang nháp"><p class="tx-h">Tách từ P-T11 ở trang Thiết kế nháp. Chưa ghép vào A0. Giữ các mục mà bảng A chưa có, đối chiếu F5 ngày 17/12; số mục giữ theo bản nháp. F5 N3 ghi hai việc «Chưa có»: A0 đọc bộ công cụ của Truyện rồi ẩn lối vào khi mô-đun tắt (§6), đổi mức Cơ bản, Nâng cao an toàn (§7).</p><div class="tx-cols"><div><span class="tx-tag tx-ok">Dùng ngay</span><ul><li>§6 Lối vào theo bộ công cụ đã áp</li></ul></div><div><span class="tx-tag tx-fix">Cần chỉnh</span><ul><li><b>§7 Đổi mức có xem trước và hoàn tác.</b> Hoàn tác một lần đổi mức chưa có hợp đồng lệnh nền.</li></ul></div></div><p class="tx-foot"><b>Đối chiếu với các bảng A:</b> bỏ §1–5 và §8–14: lối vào theo phạm vi và tinh chỉnh đã có ở A10 §1, §4; hộp Công cụ nâng cao và Gắn cảnh đã có ở A0; các mục còn lại là bảng tra của phần đã bỏ.</p></aside>
+<section id="an-hien">
+<h2>6 · Lối vào theo bộ công cụ đã áp<span class="tx-tag tx-ok">Dùng ngay</span></h2>
+<p class="tk-sub">Theo 09 · Tính năng kết hợp, 17 §4.1–4.4 và T2 §4. Tra mức hiệu lực tại nơi thực thi, quyền đọc ở nguồn và quyền sửa ở nơi nắm Doc. Cập nhật các lối vào cùng lượt nhận cấu hình mới.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Lối vào</th><th>Đã bật</th><th>Chưa đủ mức hoặc phụ thuộc</th><th>Tắt ở phạm vi đang dùng</th></tr></thead>
+<tbody>
+<tr><th>Trang Truyện / Quyển</th><td>Hiện nút Wiki, Timeline và các mô-đun khả dụng ở đúng phạm vi.</td><td>Giữ lối vào Cơ bản. Mở phần Nâng cao qua cấu hình đúng Truyện hoặc Quyển.</td><td>Ẩn tab/nút của mô-đun. Công cụ và kiểm tra luôn có để cấu hình lại.</td></tr>
+<tr><th>Ray Soạn thảo, thanh Thêm, thanh nổi và menu đoạn</th><td>Hiện lệnh phù hợp với ngữ cảnh và quyền. Ray giữ thứ tự các mục còn lại.</td><td>Thanh mờ với chú thích khi thiếu mức. Cột có lối «Xem cách bật» nếu bản app hỗ trợ.</td><td>Ẩn lệnh, nút ray và tùy chọn chuột phải của mô-đun. Giữ lối Công cụ nâng cao để tra.</td></tr>
+<tr><th>Timeline Ngang / Làn và Wiki × Timeline</th><td>Hiện kiểu xem và lớp theo tính năng đã bật, đối chiếu từng cột theo Quyển.</td><td>Chỉ ra lớp thiếu, gợi ý cấu hình đúng phạm vi. Có mặt / Được nhắc còn dùng ở Cơ bản theo A5.</td><td>Ẩn lối mở chức năng đã tắt. Khi Dữ kiện theo mốc tắt, giữ Có mặt / Được nhắc nếu Wiki và Timeline còn khả dụng. Tab đã mở giữ phần đọc hợp lệ theo quyền.</td></tr>
+<tr><th>Bảng lệnh, mục gợi ý, Tìm kiếm</th><td>Lệnh và bộ lọc theo khả năng của phạm vi đang chọn.</td><td>Công cụ nâng cao… và lối xem cách bật còn khả dụng khi có đích cấu hình hợp lệ.</td><td>Ẩn thao tác mới và lọc theo nguồn đã tắt. Tìm bản văn lõi và liên kết hợp lệ vẫn mở.</td></tr>
+<tr><th>Liên kết sẵn, Dùng chung</th><td>Mở đúng mốc đã ghim theo quyền, giữ dấu nguồn.</td><td>Nếu thiếu lớp đọc, giữ phần đủ căn cứ và nêu lớp thiếu.</td><td>Đọc dữ kiện đã lưu nếu có quyền. Không có lệnh ghi mới hay tác vụ nền của khả năng tắt.</td></tr>
+<tr><th>Bản thảo độc lập và việc để sau</th><td>Áp phạm vi thực của nguồn dùng được, giữ lõi viết.</td><td>Bản thảo chưa có Truyện thì dùng quy tắc độc lập T4, không gán Quyển giả.</td><td>Ẩn lối chưa giao ở A0. Mục chỉ để tra có nhãn trạng thái và không có nút.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<div><div class="rv"><button onClick="{{ go_s5_0 }}" type="button">Mặc định</button><button onClick="{{ go_s5_1 }}" type="button">Nâng mức</button><button onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button><button onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button><button onClick="{{ go_s5_4 }}" type="button">Nâng mức › Áp</button><button onClick="{{ go_s5_5 }}" type="button">Tắt Timeline › Áp</button></div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s5_0 }}"><section id="xem-truoc">
+<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
+<div class="tk-box tk-app" id="phan-ap">
+<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
+<div class="inset tk-row">
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
+</div>
+<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
+</div>
+<div aria-labelledby="preview-title" class="tk-box tk-app dlg" hidden="" id="preview">
+<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
+<div class="inset">
+<p id="preview-change">Timeline · Cơ bản → Nâng cao</p>
+<dl>
+<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
+<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
+<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
+<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
+<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start">Wiki và Timeline ở Cơ bản.</dd>
+<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop">Lịch và thời gian thế giới, Dữ kiện theo mốc.</dd>
+<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
+</dl>
+<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
+<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
+</div>
+<footer class="tk-row">
+<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
+<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
+</footer>
+</div>
+<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_1 }}"><section id="xem-truoc">
+<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
+<div class="tk-box tk-app" id="phan-ap">
+<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
+<div class="inset tk-row">
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_0 }}" type="button">Nâng mức</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
+</div>
+<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
+</div>
+<div aria-labelledby="preview-title" class="tk-box tk-app dlg" id="preview" open="">
+<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
+<div class="inset">
+<p id="preview-change">Timeline · Cơ bản → Nâng cao</p>
+<dl>
+<dt data-effect="adv">Bật</dt><dd data-effect="adv">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
+<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
+<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
+<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
+<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
+<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop"></dd>
+<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
+</dl>
+<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
+<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
+</div>
+<footer class="tk-row">
+<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
+<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
+</footer>
+</div>
+<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_2 }}"><section id="xem-truoc">
+<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
+<div class="tk-box tk-app" id="phan-ap">
+<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
+<div class="inset tk-row">
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_0 }}" type="button">Về Cơ bản</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
+</div>
+<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
+</div>
+<div aria-labelledby="preview-title" class="tk-box tk-app dlg" id="preview" open="">
+<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
+<div class="inset">
+<p id="preview-change">Timeline · Cơ bản → Cơ bản</p>
+<dl>
+<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
+<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
+<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
+<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
+<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
+<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop"></dd>
+<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
+</dl>
+<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
+<p class="tk-note" id="no-change">Mức này đang có hiệu lực.</p>
+</div>
+<footer class="tk-row">
+<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
+<form method="dialog"><button class="btn pri" data-apply="" hidden="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
+</footer>
+</div>
+<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_3 }}"><section id="xem-truoc">
+<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
+<div class="tk-box tk-app" id="phan-ap">
+<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
+<div class="inset tk-row">
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_0 }}" type="button">Tắt Timeline</button>
+</div>
+<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
+</div>
+<div aria-labelledby="preview-title" class="tk-box tk-app dlg" id="preview" open="">
+<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
+<div class="inset">
+<p id="preview-change">Timeline · Cơ bản → Tắt</p>
+<dl>
+<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
+<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
+<dt data-effect="off">Tắt</dt><dd data-effect="off">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
+<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
+<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
+<dt data-stop="">Tắt theo</dt><dd data-stop="" id="preview-stop">Lịch và thời gian thế giới, Dữ kiện theo mốc.</dd>
+<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
+</dl>
+<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
+<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
+</div>
+<footer class="tk-row">
+<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
+<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
+</footer>
+</div>
+<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_4 }}"><section id="xem-truoc">
+<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
+<div class="tk-box tk-app" id="phan-ap">
+<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
+<div class="inset tk-row">
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
+</div>
+<div class="result tk-row"><p role="status">Timeline · Nâng cao · Mùa gió chướng › Truyện</p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
+</div>
+<div aria-labelledby="preview-title" class="tk-box tk-app dlg" hidden="" id="preview">
+<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
+<div class="inset">
+<p id="preview-change">Timeline · Cơ bản → Nâng cao</p>
+<dl>
+<dt data-effect="adv">Bật</dt><dd data-effect="adv">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
+<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
+<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
+<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
+<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
+<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop"></dd>
+<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
+</dl>
+<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
+<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
+</div>
+<footer class="tk-row">
+<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
+<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
+</footer>
+</div>
+<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_5 }}"><section id="xem-truoc">
+<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
+<div class="tk-box tk-app" id="phan-ap">
+<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
+<div class="inset tk-row">
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
+<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
+</div>
+<div class="result tk-row"><p role="status">Timeline · Tắt · Mùa gió chướng › Truyện</p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
+</div>
+<div aria-labelledby="preview-title" class="tk-box tk-app dlg" hidden="" id="preview">
+<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
+<div class="inset">
+<p id="preview-change">Timeline · Cơ bản → Tắt</p>
+<dl>
+<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
+<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
+<dt data-effect="off">Tắt</dt><dd data-effect="off">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
+<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
+<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
+<dt data-stop="">Tắt theo</dt><dd data-stop="" id="preview-stop">Lịch và thời gian thế giới, Dữ kiện theo mốc.</dd>
+<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
+</dl>
+<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
+<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
+</div>
+<footer class="tk-row">
+<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
+<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_0 }}" type="submit">Áp</button></form>
+</footer>
+</div>
+<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
+</section></sc-if></div>
+</main>
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 8329}}'>
+class Component extends DCLogic {
+renderVals() {
+const groups=[["s0_0", "s0_1"], ["s1_0", "s1_1", "s1_2", "s1_3", "s1_4", "s1_5", "s1_6", "s1_7", "s1_8", "s1_9", "s1_10", "s1_11", "s1_12", "s1_13", "s1_14", "s1_15", "s1_16", "s1_17", "s1_18", "s1_19"], ["s2_0", "s2_1", "s2_2", "s2_3"], ["s3_0", "s3_1", "s3_2", "s3_3", "s3_4"], ["s4_0"], ["s5_0", "s5_1", "s5_2", "s5_3", "s5_4", "s5_5"]], themes=["sang", "giay", "nga", "co", "toi"];
+const picked=(this.state&&this.state.p)||{};
+const v={theme:(this.state&&this.state.t)||themes[0]};
+groups.forEach((ids,n)=>ids.forEach((id)=>{v['on_'+id]=(picked[n]||ids[0])===id;v['go_'+id]=(e)=>{if(e){e.preventDefault&&e.preventDefault();e.stopPropagation&&e.stopPropagation();}this.setState({p:Object.assign({},picked,{[n]:id})});};}));
+themes.forEach((t,i)=>{v['th_'+i]=()=>this.setState({t});});
+return v;
+}
+}
+</script>
+</body>
+</html>

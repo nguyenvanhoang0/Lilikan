@@ -28,8 +28,8 @@ Không có lựa chọn khớp
 
 Có trong A0Có, còn thiếuLối vào cụtChỉ ở bảng riêngChưa thiết kếKhông áp dụng
 ### 3 · Thiếu đáng chú ý
-Khôi phục gần như bỏ trống: 11 loại có xóa hoặc lưu trữ, 0 loại lấy lại được; chỉ Thẻ Wiki có Ctrl+Z. Cần một chỗ “Lưu trữ và đã xóa” ở Thư viện (mục Lưu trữ, đã xóa ở F2).
-Xóa ở A0 chỉ là toast: Truyện, Chương, nháp, hồ sơ, Timeline, Ý tưởng, Ảnh đều “Lưu trữ” qua menu ⋯ của bảng chi tiết; chưa có hộp xác nhận, mục chưa biến mất khỏi danh sách. A3 đã có mẫu “Xóa và hoàn tác”, “Xóa vĩnh viễn” để dùng lại.
-Quyển không xóa được; Ghi chú không xóa, không sửa được chữ; bản ghi trạng thái theo mốc không sửa, không gỡ được.
-Tạo còn thiếu ở dữ liệu thế giới: hồ sơ Wiki và Ý tưởng chỉ tạo được ở bảng riêng; Timeline, Arc, ảnh tải lên chưa có ở bảng nào.
-Sửa, xóa đã thiết kế nhưng chưa ghép: trường hồ sơ (A9), cảnh (A11), mệnh đề (A8), lịch (A16), quan hệ (A18). Gỡ một quan hệ thì chưa có ở cả A18.
+Khôi phục gần như bỏ trống: A0 chưa lấy lại được loại nào; chỉ Quyển (F7 §2) và Chương (F8 §2) có thiết kế khôi phục. Cần trang Thư viện › Lưu trữ (F5 N1).
+Xóa ở A0 chỉ là toast: Truyện, Chương, nháp, hồ sơ, Timeline, Ý tưởng, Ảnh đều “Lưu trữ” qua menu ⋯ của bảng chi tiết; chưa có hộp xác nhận. Mẫu A3 F24 “Xóa và hoàn tác” dùng chung cho mọi loại, kể cả ghi chú, bản ghi theo mốc, Arc, vai trò văn bản.
+Quyển: xóa và lưu trữ cả Quyển đã vẽ ở F7 §1–2, A0 chưa có lối vào. Ghi chú không sửa được chữ; bản ghi trạng thái theo mốc không sửa được.
+Tạo còn thiếu ở dữ liệu thế giới: hồ sơ Wiki (A15) và Ý tưởng (M03) chỉ tạo được ở bảng riêng; Timeline (A3 F07) và Arc (A3 F09) có form nhưng A0 chưa có nút; ảnh tải lên chưa có ở bảng nào.
+Sửa, xóa đã thiết kế nhưng chưa ghép: trường hồ sơ (A9), cảnh (A11), mệnh đề (A8), lịch (A16), quan hệ (A18); gỡ quan hệ hai chiều ở F8 §3.
