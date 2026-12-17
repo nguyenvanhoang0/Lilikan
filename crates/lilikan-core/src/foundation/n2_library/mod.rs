@@ -3,6 +3,7 @@
 mod chapter;
 mod draft_placement;
 mod empty_items;
+mod progress;
 pub(super) mod rebuild_rows;
 pub(crate) mod review;
 mod storage;
@@ -14,6 +15,7 @@ pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
     draft_sort_key, draft_volume, place_draft_in_volume, require_draft_volume,
 };
+pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use story::*;
 pub use volume::*;
