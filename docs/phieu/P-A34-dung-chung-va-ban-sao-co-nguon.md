@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (ý tưởng Dùng chung và bản sao), phiếu Wiki theo phạm vi (P-M27, dự kiến), bộ danh sách mặc định Chép hoặc Tham chiếu ([P-T12](P-T12-thiet-ke-cai-dat-con-lai.md) mục 3).
 - **Bản sửa của** Không có. Tách 17/12: `scope_shared_refs` (N2) và `provenance` (N1) chưa có ca dùng ghi.
 
-- **Làn** A · **Bước** Đợt 3 (7A, 7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (7A, 7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M17, P-M27 (dự kiến)
 
 ## Mục lục đọc
