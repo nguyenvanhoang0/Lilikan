@@ -17,6 +17,7 @@ use crate::{
 mod definition;
 mod lifecycle;
 mod migration;
+mod profile;
 mod section;
 mod value;
 

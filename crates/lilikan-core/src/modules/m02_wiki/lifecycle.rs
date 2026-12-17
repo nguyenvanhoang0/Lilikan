@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::{PROFILE_KIND, invalid, require_wiki_enabled};
+use super::{PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled};
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError, id::OpId},
     foundation::n1_vault::{
@@ -18,6 +18,8 @@ mod purge;
 #[cfg(test)]
 pub(super) use purge::AFTER_PURGE_REVIEWS;
 pub use purge::{clean_purged_profiles, purge_profile};
+
+pub(super) const PROFILE_MERGED: &str = "wiki.profile_merged";
 
 #[cfg(test)]
 pub(super) const AFTER_MOVING_REFS: &str = "m02_wiki.after_moving_refs";
@@ -107,7 +109,7 @@ pub fn merge_profiles(
         append_core_event(
             tx,
             &NewCoreEvent {
-                event_kind: "wiki.profile_merged",
+                event_kind: PROFILE_MERGED,
                 scope_id: Some(scope_id),
                 context_id: None,
                 object_id: Some(source),
@@ -189,28 +191,32 @@ pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppEr
             "UPDATE wiki_merges SET undone_utc_ms = ?2 WHERE merge_id = ?1",
             params![merge_id.as_bytes(), now],
         )?;
-        Ok(())
+        // Cả hai đích tìm kiếm đổi: tên nguồn về ID cũ và rời khỏi hồ sơ từng giữ nó.
+        emit_profile_changed(tx, OpId(merge_id), scope_id, log.source, now)?;
+        emit_profile_changed(tx, OpId(merge_id), scope_id, log.destination, now)
     })
 }
 
 /// Phân giải ID Wiki hiện hành, kể cả khi đích là `purged_stub`.
 /// Vòng chuyển hướng trong dữ liệu trả `db.integrity`.
 pub fn resolve_profile(vault: &Vault, id: Uuid) -> Result<Uuid, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
-        // UNION chỉ giữ mỗi ID một lần để dừng được nếu dữ liệu có vòng chuyển hướng.
-        conn.query_row(
-            "WITH RECURSIVE path(id) AS (
-               SELECT ?1 UNION
-               SELECT r.to_profile_id FROM path JOIN wiki_redirects AS r ON r.from_profile_id = path.id
-             )
-             SELECT path.id FROM path
-             WHERE NOT EXISTS (SELECT 1 FROM wiki_redirects AS r WHERE r.from_profile_id = path.id)",
-            [id.as_bytes()],
-            |row| row.get(0).map(Uuid::from_bytes),
-        )
-        .optional()?
-        .ok_or_else(|| AppError::new("db.integrity").with_detail("Wiki redirect cycle"))
-    })
+    vault.read(DbFile::Workspace, |conn| resolve_profile_in(conn, id))
+}
+
+pub(super) fn resolve_profile_in(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+    // UNION chỉ giữ mỗi ID một lần để dừng được nếu dữ liệu có vòng chuyển hướng.
+    conn.query_row(
+        "WITH RECURSIVE path(id) AS (
+           SELECT ?1 UNION
+           SELECT r.to_profile_id FROM path JOIN wiki_redirects AS r ON r.from_profile_id = path.id
+         )
+         SELECT path.id FROM path
+         WHERE NOT EXISTS (SELECT 1 FROM wiki_redirects AS r WHERE r.from_profile_id = path.id)",
+        [id.as_bytes()],
+        |row| row.get(0).map(Uuid::from_bytes),
+    )
+    .optional()?
+    .ok_or_else(|| AppError::new("db.integrity").with_detail("Wiki redirect cycle"))
 }
 
 /// Đếm giá trị M2 đang trỏ tới đích, tính mỗi giá trị một lần dù có nhiều vị trí.
