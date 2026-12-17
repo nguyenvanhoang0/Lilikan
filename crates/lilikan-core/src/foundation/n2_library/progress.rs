@@ -1,0 +1,228 @@
+//! N2 giữ các xác nhận tiến độ theo Chương, ngôn ngữ và revision trong work_progress.
+
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use uuid::Uuid;
+
+use crate::common::{
+    UtcMs,
+    error::{AppError, FieldError},
+    id::{ChapterId, ContextId, DocId},
+};
+
+/// Dữ liệu xác nhận một mốc. Doc và revision đi cùng nhau; chỉ Dự kiến và Đang viết được bỏ cả hai.
+pub struct ConfirmProgress<'a> {
+    pub context_id: ContextId,
+    pub chapter_id: ChapterId,
+    pub language_tag: &'a str,
+    pub stage_code: &'a str,
+    pub doc_id: Option<DocId>,
+    pub revision_id: Option<Uuid>,
+    pub now: UtcMs,
+}
+
+/// Mốc hiện hành cùng revision được xác nhận vào thời điểm ghi nhận.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ProgressRow {
+    pub progress_id: Uuid,
+    pub stage_code: String,
+    pub doc_id: Option<DocId>,
+    pub revision_id: Option<Uuid>,
+    pub confirmed_utc_ms: UtcMs,
+}
+
+/// Xác nhận mốc trong giao dịch của bên gọi và giữ hàng cũ trong lịch sử.
+/// Chương ngoài ngữ cảnh trả `notfound.object`; trường sai trả `input.invalid`.
+pub fn confirm_progress(
+    tx: &Transaction<'_>,
+    request: &ConfirmProgress<'_>,
+) -> Result<Uuid, AppError> {
+    require_chapter(tx, request.context_id, request.chapter_id)?;
+    validate_confirmation(tx, request)?;
+
+    // Bên gọi có thể xử lý lỗi và vẫn commit việc khác, nên hai lượt ghi phải cùng thành công.
+    tx.execute_batch("SAVEPOINT n2_confirm_progress")?;
+    let progress_id = Uuid::new_v4();
+    let result = replace_progress(tx, request, progress_id).and_then(|()| {
+        tx.execute_batch("RELEASE n2_confirm_progress")?;
+        Ok(progress_id)
+    });
+    if result.is_err() && !tx.is_autocommit() {
+        tx.execute_batch("ROLLBACK TO n2_confirm_progress; RELEASE n2_confirm_progress")?;
+    }
+    result
+}
+
+/// Thu hồi hàng trong giao dịch của bên gọi và giữ nguyên lịch sử.
+/// ID không có trả `notfound.object`; hàng đã thu hồi trả `conflict.state`.
+pub fn revoke_progress(
+    tx: &Transaction<'_>,
+    progress_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let updated = tx.execute(
+        "UPDATE work_progress SET revoked_utc_ms = ?2
+         WHERE progress_id = ?1 AND revoked_utc_ms IS NULL",
+        params![progress_id.as_bytes(), now],
+    )?;
+    if updated == 1 {
+        return Ok(());
+    }
+
+    let exists: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM work_progress WHERE progress_id = ?1)",
+        [progress_id.as_bytes()],
+        |row| row.get(0),
+    )?;
+    Err(AppError::new(if exists {
+        "conflict.state"
+    } else {
+        "notfound.object"
+    }))
+}
+
+/// Đọc tối đa một mốc chưa thu hồi cho mỗi trạng thái, sắp theo mã trạng thái.
+/// Chương ngoài ngữ cảnh trả `notfound.object`. Revision lấy từ lần xác nhận.
+pub fn current_progress(
+    conn: &Connection,
+    context_id: ContextId,
+    chapter_id: ChapterId,
+    language_tag: &str,
+) -> Result<Vec<ProgressRow>, AppError> {
+    require_chapter(conn, context_id, chapter_id)?;
+    let mut statement = conn.prepare(
+        "SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms
+         FROM (
+             SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY stage_code ORDER BY confirmed_utc_ms DESC, progress_id DESC
+                    ) AS stage_rank
+             FROM work_progress
+             WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3
+               AND revoked_utc_ms IS NULL
+         )
+         WHERE stage_rank = 1 ORDER BY stage_code",
+    )?;
+    let rows = statement.query_map(
+        params![context_id.to_bytes(), chapter_id.to_bytes(), language_tag],
+        |row| {
+            Ok(ProgressRow {
+                progress_id: Uuid::from_bytes(row.get(0)?),
+                stage_code: row.get(1)?,
+                doc_id: row.get::<_, Option<[u8; 16]>>(2)?.map(DocId::from_bytes),
+                revision_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
+                confirmed_utc_ms: row.get(4)?,
+            })
+        },
+    )?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+fn require_chapter(
+    conn: &Connection,
+    context_id: ContextId,
+    chapter_id: ChapterId,
+) -> Result<(), AppError> {
+    let exists: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM chapter_placements WHERE context_id = ?1 AND chapter_id = ?2)",
+        params![context_id.to_bytes(), chapter_id.to_bytes()],
+        |row| row.get(0),
+    )?;
+    if !exists {
+        return Err(AppError::new("notfound.object"));
+    }
+    Ok(())
+}
+
+fn validate_confirmation(conn: &Connection, request: &ConfirmProgress<'_>) -> Result<(), AppError> {
+    let requires_revision = match request.stage_code {
+        "planned" | "writing" => false,
+        "draft_done" | "edited" | "ready" | "published" => true,
+        _ => return Err(invalid("stage_code", "Unknown progress stage")),
+    };
+    let (doc_id, revision_id) = match (request.doc_id, request.revision_id) {
+        (Some(doc_id), Some(revision_id)) => (doc_id, revision_id),
+        (None, None) if !requires_revision => return Ok(()),
+        (None, Some(_)) => return Err(invalid("doc_id", "A revision requires a document")),
+        (_, None) => return Err(invalid("revision_id", "A revision is required")),
+    };
+
+    let language: String = conn
+        .query_row(
+            "SELECT d.language_tag FROM chapter_docs c JOIN docs d USING (doc_id)
+         WHERE c.context_id = ?1 AND c.chapter_id = ?2 AND c.doc_id = ?3",
+            params![
+                request.context_id.to_bytes(),
+                request.chapter_id.to_bytes(),
+                doc_id.to_bytes()
+            ],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| invalid("doc_id", "Document is not attached to the chapter"))?;
+    if language != request.language_tag {
+        return Err(invalid(
+            "language_tag",
+            "Language does not match the document",
+        ));
+    }
+
+    let matches_revision: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM doc_revisions
+         WHERE doc_id = ?1 AND revision_id = ?2 AND context_id = ?3)",
+        params![
+            doc_id.to_bytes(),
+            revision_id.as_bytes(),
+            request.context_id.to_bytes()
+        ],
+        |row| row.get(0),
+    )?;
+    if !matches_revision {
+        return Err(invalid(
+            "revision_id",
+            "Revision does not belong to the document in this context",
+        ));
+    }
+    Ok(())
+}
+
+fn replace_progress(
+    tx: &Transaction<'_>,
+    request: &ConfirmProgress<'_>,
+    progress_id: Uuid,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE work_progress SET revoked_utc_ms = ?5
+         WHERE context_id = ?1 AND chapter_id = ?2 AND language_tag = ?3 AND stage_code = ?4
+           AND revoked_utc_ms IS NULL",
+        params![
+            request.context_id.to_bytes(),
+            request.chapter_id.to_bytes(),
+            request.language_tag,
+            request.stage_code,
+            request.now
+        ],
+    )?;
+    tx.execute(
+        "INSERT INTO work_progress
+             (progress_id, context_id, chapter_id, language_tag, stage_code, doc_id, revision_id, confirmed_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        params![
+            progress_id.as_bytes(), request.context_id.to_bytes(), request.chapter_id.to_bytes(),
+            request.language_tag, request.stage_code, request.doc_id.map(|id| id.to_bytes()),
+            request.revision_id.map(Uuid::into_bytes), request.now,
+        ],
+    )?;
+    Ok(())
+}
+
+fn invalid(field: &str, detail: &str) -> AppError {
+    let mut error = AppError::new("input.invalid").with_detail(detail);
+    error.fields = Some(vec![FieldError {
+        field: field.into(),
+        reason_key: "invalid".into(),
+    }]);
+    error
+}
+
+#[cfg(test)]
+mod tests;

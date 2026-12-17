@@ -42,19 +42,19 @@ Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗ
 
 ## Tiến độ
 
-- [ ] Ca đỏ cho bảng Nghiệm thu
-- [ ] `confirm_progress`, `revoke_progress`
-- [ ] `current_progress` và lịch sử
+- [x] Ca đỏ cho bảng Nghiệm thu
+- [x] `confirm_progress`, `revoke_progress`
+- [x] `current_progress` và lịch sử
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Xác nhận «Đã biên tập» Chương 8 ở r2, lưu r3, đọc lại: một hàng `edited` gắn r2.
-- [ ] Xác nhận lại «Đã biên tập» ở r3: hàng r2 có `revoked_utc_ms`, hàng r3 hiện hành; lịch sử 2 hàng.
-- [ ] Hai ngôn ngữ `vi`, `en` cùng Chương: mỗi ngôn ngữ một mốc riêng, thu hồi `en` không đổi `vi`.
-- [ ] Revision của Doc khác hoặc Doc không thuộc Chương: `input.invalid`, không ghi.
-- [ ] Thu hồi hai lần: lần hai `conflict.state`.
-- [ ] Ca dùng chạy trong giao dịch của bên gọi; bên gọi hủy giao dịch thì không còn hàng nào.
+- [x] Xác nhận «Đã biên tập» Chương 8 ở r2, lưu r3, đọc lại: một hàng `edited` gắn r2.
+- [x] Xác nhận lại «Đã biên tập» ở r3: hàng r2 có `revoked_utc_ms`, hàng r3 hiện hành; lịch sử 2 hàng.
+- [x] Hai ngôn ngữ `vi`, `en` cùng Chương: mỗi ngôn ngữ một mốc riêng, thu hồi `en` không đổi `vi`.
+- [x] Revision của Doc khác hoặc Doc không thuộc Chương: `input.invalid`, không ghi.
+- [x] Thu hồi hai lần: lần hai `conflict.state`.
+- [x] Ca dùng chạy trong giao dịch của bên gọi; bên gọi hủy giao dịch thì không còn hàng nào.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
