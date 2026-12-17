@@ -16,3 +16,4 @@ Mỗi PR gộp theo chế độ khung tạm thêm một dòng. Tài khoản Clau
 | P-B36 | #191 | A19 `1796984890-b3ff` | 4c hai nhánh: nút Mở kho khác…, vùng lỗi lấp đầy cửa sổ, token giữ theo P-B22 | chưa duyệt |
 | P-B38 | #267 | A0 `1797323672-45cb` | Màu ngón ở năm chủ đề, trạng thái rê/kéo và thanh 8 px khi bật Tương phản trên WebView2 Windows 10/11 | chưa duyệt |
 | P-B39 | #268 | A8 N12 `1797323672-45cb` | Catalog Picker chọn một/nhiều, rỗng và cửa sổ hẹp; đối chiếu màu, chữ và khoảng cách trên Windows/WebView2 | chưa duyệt |
+| P-B40 | #355 | A0/A19 `1797472615-e7f8`, bảng màu `1797408574-7b73` | Màu thanh, dải tiêu đề, logo và Tương phản cao của năm chủ đề trên Windows/WebView2; chữ thanh Ngà áp màu TL đã chỉnh | chưa duyệt |

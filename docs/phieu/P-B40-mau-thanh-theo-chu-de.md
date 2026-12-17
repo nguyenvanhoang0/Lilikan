@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/token/tokens.css` (bộ màu thanh của năm chủ đề), `app/src/app/Navbar.svelte`, `app/src/app/TitleBar.svelte`, `app/tests/`, [A1.2 mục 5](../thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [README thiết kế](../thiet-ke/README.md) mục «16/12 chiều» (nguồn thiết kế).
 - **Bản sửa của** Không có. Cập nhật phần mã giao diện đã gộp ở [P-B02](P-B02-bo-ui-chung.md) cho khớp quyết định 16/12 của chủ dự án: kiểu thanh đi kèm chủ đề, không có thiết lập chọn riêng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — (P-B02 đã gộp); **Mở khóa** các màn dùng toast và nút chính theo chủ đề (chưa viết)
 
 ## Mục lục đọc
@@ -65,7 +65,7 @@ Không migration, không bảng mới.
 
 - [x] Bảng màu và token trong `tokens.css`
 - [x] Navbar, TitleBar, vỏ khác, Tương phản cao
-- [ ] Catalog, ca Playwright, Bàn giao
+- [x] Catalog, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
@@ -75,8 +75,9 @@ Không migration, không bảng mới.
 - [x] Ca: `sys` theo hệ thống Sáng ra thanh Sáng, hệ thống Tối ra thanh Tối; đổi chủ đề không tải lại trang.
 - [x] Ca: `forced-colors: active` → thanh, dải tiêu đề và mục đang mở dùng màu hệ thống.
 - [x] Ca: cả bốn vị trí thanh điều hướng có đường kẻ đúng mép phía vùng trang ở chủ đề có đường kẻ, và không kẻ ở Sáng, Tối.
-- [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (thanh, dải tiêu đề, logo hài hòa với nền); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md), không chặn `xong` ([phien-code.md](../quy-trinh/phien-code.md) §1).
+- [ ] **Người kiểm:** chủ dự án xem năm chủ đề trên Windows (thanh, dải tiêu đề, logo hài hòa với nền); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md), không chặn `xong` ([phien-code.md](../quy-trinh/phien-code.md) §1). (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Bộ kiểm tại máy đã đạt. Kết quả CI hiển thị trên [PR #355](https://github.com/nguyenvanhoang0/Lilikan/pull/355/checks).
 
 ## Không làm
 
@@ -84,4 +85,25 @@ Thiết lập chọn kiểu thanh; thành phần toast; màu thanh ở các bả
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục TypeScript/Svelte. Đọc thêm khối thanh và bộ màu A0, dải tiêu đề A19, ghi chú phiên bản thiết kế, sổ sở hữu, mẫu Bàn giao và danh sách duyệt L2 để đối chiếu khung tạm. Đọc các đoạn CSS của vỏ và các ca liên quan để tìm nơi dùng token.
+- **Đã xong** Commit mã cuối `005cc6b`. Năm chủ đề cùng áp màu cho thanh và dải tiêu đề. Cặp màu mục đang mở, logo, đường kẻ, toast và nút Đóng lấy từ token. Tương phản cao dùng màu hệ thống. [Ảnh Chromium](../../app/tests/fixtures/p-b40/).
+- **Kiểm** Playwright đạt 262 ca (254 lượt đầy đủ + 8 ca thanh cuộn chạy riêng với Chromium cài sẵn). Cargo fmt/clippy/test, SQLite, hợp đồng, `tools/check_*.py`, check/lint/format:check/build và Node đạt. CI theo PR #355.
+- **Còn mở** Chủ dự án xem hình trên Windows/WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md). Việc dùng token toast thuộc các phiếu màn sau.
+- **Tiêu hao** 1 phiên. Cloud thiếu số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+
+### Bảng khối
+
+| Khối | Cha | Hình và token chính |
+|---|---|---|
+| Thanh điều hướng | Vỏ cạnh trang | Kẻ 1 px sát trang · `--color-rail-line` |
+| Logo | Đầu thanh | 38 × 38 px, bo 11 px · `--color-logo-*` |
+| Các mục, khoảng giãn, Cài đặt | Thanh điều hướng | Giữ thứ tự A0. Ô đang mở bo 12 px · `--color-rail-active*` |
+| Dải tiêu đề | Hàng trên của vỏ | Cao 36 px · dùng cùng token thanh |
+| Logo, tiêu đề, trạng thái lưu | Dải tiêu đề | Logo 22 px, ẩn khi thanh bên trái. Trạng thái lưu lấy màu mục đang mở |
+| Khoảng kéo và ba nút | Cuối dải tiêu đề | Vùng bấm 44 × 36 px · `--frame-close*` |
+
+### Chỗ lệch bản sao
+
+A0/A19 bản `1797472615-e7f8`, bộ màu chốt từ `1797408574-7b73`. Chữ thanh Ngà dùng `#5C6C5F` theo TL. A0 có nhiều cỡ thanh và đặt nhãn dưới biểu tượng ở cỡ lớn. Phiếu đổi màu nên giữ cỡ và nhãn bên cạnh của P-B03. Catalog hiện bốn phía, vỏ hiện gắn thanh trái.
+
+**Câu hỏi cho chủ dự án** Phiếu nào sẽ nối ba vị trí đã có ở Navbar vào vỏ?
