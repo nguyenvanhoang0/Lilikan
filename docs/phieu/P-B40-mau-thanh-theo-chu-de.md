@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/ui/token/tokens.css` (bộ màu thanh của năm chủ đề), `app/src/app/Navbar.svelte`, `app/src/app/TitleBar.svelte`, `app/tests/`, [A1.2 mục 5](../thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) và [README thiết kế](../thiet-ke/README.md) mục «16/12 chiều» (nguồn thiết kế).
 - **Bản sửa của** Không có. Cập nhật phần mã giao diện đã gộp ở [P-B02](P-B02-bo-ui-chung.md) cho khớp quyết định 16/12 của chủ dự án: kiểu thanh đi kèm chủ đề, không có thiết lập chọn riêng.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — (P-B02 đã gộp); **Mở khóa** các màn dùng toast và nút chính theo chủ đề (chưa viết)
 
 ## Mục lục đọc
