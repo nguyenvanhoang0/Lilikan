@@ -81,14 +81,12 @@ Mục tiêu, kỳ, chuỗi ngày (P-M29); tổng hợp tiến độ Chương (đ
 
 ## Bàn giao
 
-- Đã đọc 12/12 mục bước + 5/5 mục phiếu, thêm 1/1 mục Rust.
-- Đọc thêm 09 M8 «Dừng ghi nhận» và 17 §6.6 để kiểm ngày, thời lượng và giữ lịch sử. Đối chiếu `SO_HUU.toml`, sổ chủ sở hữu SQLite, danh mục và hợp đồng để xác định phạm vi, khóa và lỗi. Đọc `n1_vault/storage/mod.rs` để kiểm giao dịch, `configuration/{scope,module}.rs` và `m02_wiki/mod.rs` để dùng chung cách giải khóa Thư viện, các bộ thử N6/Wiki để dựng ca kho thật. Đọc khung Bàn giao trong `phieu-viec.md`, danh sách tự duyệt L2 trong `duyet-pr.md` và mẫu PR để bàn giao.
-- Đã xong phiên đã kết thúc theo ngày/phạm vi, ghi chú bền, cột mốc cá nhân/Truyện và ghim. N6 giữ quyền ghi `act_*`. Commit mã `78415c9`.
-- Kiểm 6 ca hành vi đỏ trên M8 trống qua lớp gọi thử tạm, xanh trên mã sửa. Kiểm nhanh, Cargo fmt/Clippy/test, hai bộ kiểm dữ liệu/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. Bộ công cụ sẵn của Cloud được dùng khi `setup_env.sh` gặp thư mục cache chỉ đọc. Kết quả CI ở tab Checks của PR.
-- Còn mở P-M29 (mục tiêu theo kỳ) và P-B44 (lệnh Tauri).
-- Tiêu hao hạn mức 5 giờ trước → sau không có số đo, 1 phiên, ngữ cảnh cao nhất khoảng 50k token (ước tính).
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 09 M8 §2 và §5, 17 §6.6, các đoạn N6 ghi quãng/dọn quãng và DDL `act_counts`, `act_daily_totals` để xác định độ phủ, phạm vi và đích. Đối chiếu `n3_editor/mod.rs`, `n4_versions/{create,list}.rs`, `n1_vault/archive.rs`, DDL `doc_versions` và ca kho mẫu để kiểm tình trạng đích.
+- Đã xong B2–B4 và dấu kết thúc ước lượng ở `3e659ba`. Còn đủ quãng thì lấy tổng N6, mất đầu dãy thì báo thiếu dữ liệu. Lọc theo phạm vi đầu phiên. Giữ các đích Doc/phiên bản đã ghi, kể cả đích vào Lưu trữ. Ca ghim mở lại kho tìm được cột mốc, rồi kiểm ẩn vẫn giữ ghim.
+- Kiểm `cargo test --locked -p lilikan-core modules::m08_journey::tests::review_` trên mã cũ đỏ 5 ca (B1–B4 và dấu ước lượng). Ca đối chứng N6 qua. `cargo test --locked -p lilikan-core modules::m08_journey` trên mã sửa đạt 11 ca. Cargo fmt/Clippy/test, DDL/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI xem ở tab Checks.
+- Còn mở B1 và số ghi chú bền trước P-B44. Phiên 0 ms và phiên đã dọn quãng 500 ms có thể còn cùng dấu N6 với tổng ngày 0 phút. M8 báo chưa có tổng khi thiếu quãng. Số ghi chú hiện lấy số lớn nhất còn lưu cộng một.
+- Tiêu hao 1 phiên sửa. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**
 
-- Khi xóa ghi chú số 2 trong phiên có số 1, 2, lượt thêm tiếp theo phải là số 3 hay có thể là số 2? Hiện cấp `MAX(note_no) + 1` từ các hàng còn lưu, theo DDL hiện hành.
-- Khi N6 đã gộp hết quãng chi tiết, bên hiển thị có nên báo «Chưa có dữ liệu» cho thời lượng từng phiên? Ca dùng trả `None` khi thiếu quãng và giữ `0` nếu có quãng đo bằng 0.
+- TL đưa việc lưu dấu độ phủ hoặc tổng phiên bền của N6 và việc lưu số ghi chú đã cấp cuối vào thay đổi nào? Cần hai bất biến đã chốt: phân biệt 0 với thiếu dữ liệu sau dọn quãng, và cấp số 3 sau khi xóa số 2 rồi mở lại kho.
