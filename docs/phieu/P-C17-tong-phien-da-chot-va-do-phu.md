@@ -1,0 +1,76 @@
+# P-C17 · Bộ ghi phiên giữ tổng thời gian viết đã chốt kèm căn cứ độ phủ
+
+- **Tạo lúc** 2026-12-17 18:50 (UTC+07:00)
+- **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) (B1 chuyển sang đây), lệnh Tauri Hành trình (P-B44, dự kiến).
+- **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3.
+
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
+
+## Mục lục đọc
+
+**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C17`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1140–1158 | 1140–1158 | 606 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 410–420 | 410–420 | 719 |
+| 3 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | toàn tệp | 1–100 | 578 |
+| 4 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Quyết định TL 17/12 (gỡ Dừng vá sau vòng 3, PR #323) | 45–52 | 165 |
+
+## Mục tiêu
+
+M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá trị đo, cả sau khi dọn quãng chi tiết. Kiểm bằng: phiên đóng sạch có hai lượt gõ cách 61 giây → 0 ms; phiên đủ căn cứ 500 ms → vẫn 500 ms sau khi dọn quãng; phiên khôi phục sau ngắt không chứng minh được độ phủ → chưa có dữ liệu.
+
+## Phạm vi sửa
+
+`foundation/n6_framework/session_recorder/` và migration mới số kế tiếp ở `docs/phat-trien/sqlite/journal/nen/` (bảng N6). `modules/m08_journey/sessions.rs`: chỉ đổi phần đọc tổng sang bảng mới (ghi lý do trong PR). Không ghi bảng N6 từ M8.
+
+## Hợp đồng
+
+- Bảng mới của N6 (tên người làm chọn theo quy ước `act_*`): một hàng mỗi phiên viết đã khép, `active_ms` có thể rỗng (rỗng = thiếu căn cứ, 0 = đã đo không có quãng tích cực), ghi **cùng giao dịch khép phiên**, tính từ quãng N6 theo đồng hồ đơn điệu.
+- Phiên khôi phục sau ngắt: chỉ ghi số khi chứng minh được độ phủ đến mốc khép; không thì rỗng.
+- Dọn quãng chi tiết theo hạn giữ không đổi hàng tổng phiên; tổng theo ngày gộp như 17 §6.6.
+- Phiên cũ trước migration: không có hàng → M8 coi là chưa có dữ liệu.
+- M8 đọc hàng này; không suy ngược từ tổng ngày, không tự cộng quãng.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
+
+## Bất biến
+
+1. Mỗi phiên viết đã khép có tối đa một hàng tổng, ghi cùng giao dịch khép.
+2. `active_ms` rỗng khi và chỉ khi không chứng minh được độ phủ.
+3. Dọn quãng không đổi `active_ms` đã ghi.
+
+## Bảng ca
+
+| Ca | Phiên | Biến cố | Kết quả M8 |
+|---|---|---|---|
+| 1 | Đóng sạch, hai lượt gõ cách 61 giây | — | 0 ms |
+| 2 | Đóng sạch, quãng 500 ms | dọn quãng | 500 ms |
+| 3 | Quãng 1.000 ms bền, ngắt trước lô sau | mở lại | chưa có dữ liệu |
+| 4 | Đóng sạch | mất điện trước commit khép | không có hàng, phiên chưa khép |
+| 5 | Quãng qua nửa đêm | — | tổng đủ, ngày theo lúc bắt đầu |
+| 6 | Đổi đồng hồ giữa phiên (MHT-04) | — | tổng theo đồng hồ đơn điệu |
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [ ] Migration và ghi tổng khi khép
+- [ ] M8 đọc tổng mới
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Sáu ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Ca B1 của PR #323 (61 giây → 0 ms) đạt.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Số ghi chú (P-M31), mục tiêu (P-M29), lệnh Tauri.
+
+## Bàn giao
+

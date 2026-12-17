@@ -43,6 +43,15 @@ Tác giả lập Timeline của Truyện, ghi cảnh dự kiến khi chưa có D
 
 Chỉ các mã MHT. Trong miền: vài trăm Chương, vài nghìn cảnh, vài chục Arc mỗi Truyện; một nhánh chính. **Ngoài miền:** phần cảnh và neo, cảnh gắn văn bản (P-M21), làn góc nhìn (`tl.multi`), thời gian thế giới (M5), nhánh phụ.
 
+## Quyết định TL 17/12 (gỡ Dừng vá sau vòng 2, PR #321)
+
+Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm tính năng ở P-M20, tách vòng đời Quyển**.
+
+- **Kiểm tính năng theo nơi thực thi** (17 §4.1): tạo cảnh lấy `tl.lin` hiệu lực ở Quyển đích nếu có, ở Truyện nếu «Chưa phân bổ»; kiểm **trước** khi dùng lại hoặc khởi tạo Timeline `story` duy nhất, rồi khởi tạo Timeline và ghi cảnh trong cùng giao dịch. Cảnh đầu tiên ở Quyển bật phải tạo được khi Truyện tắt. Sửa, dời, Lưu trữ, khôi phục cảnh: đọc vị trí **hiện hành** của cảnh rồi kiểm ở đó; dời thì kiểm cả nơi đi và nơi đến. Arc kiểm ở Truyện.
+- Ca bắt buộc thêm: Truyện tắt + Quyển bật → tạo cảnh đầu được, có đúng một Timeline; Truyện bật + Quyển tắt → tạo bị từ chối, không có Timeline dư; sửa cảnh ở Quyển bật khi Truyện tắt → được, chiều ngược → từ chối; gửi lại cùng `op_id` và giao dịch hủy → không có Timeline hay cảnh dư.
+- **Xóa và Lưu trữ Quyển có cảnh dự kiến (B2) chuyển sang [P-A32](P-A32-diem-noi-vong-doi-quyen.md).** Cho tới khi P-A32 gộp, đây là **ngoài miền** của P-M20: xóa Quyển còn cảnh trả lỗi và không ghi gì; Lưu trữ Quyển giữ cảnh theo Quyển đã Lưu trữ (không mất dữ liệu). Bỏ hai ô Nghiệm thu B2 khỏi phạm vi P-M20.
+- Thêm **một vòng 4 chỉ xét kiểm tính năng** ở trên; còn Chặn ở đây thì gộp phần đạt và tách tiếp.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
