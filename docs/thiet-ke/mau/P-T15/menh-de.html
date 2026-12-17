@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="vi" data-chu-de="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Mệnh đề trong Soạn thảo</title>
+<!-- Dữ liệu mẫu tạm, không phải hợp đồng. Không kết nối kho hoặc ghi dữ liệu. -->
+<style>
+:root {
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a; --muted:#58655e;
+  --ctl:#77857d; --accent:#325f4b; --sel:#e3eae4; --btn:#233d32; --warn:#8f5409;
+  --err:#8a2a1d; --focus:#1d5fd0; --on-btn:#fff;
+  --ink2:color-mix(in srgb,var(--ink) 83%,var(--surface));
+  --line:color-mix(in srgb,var(--ctl) 43%,var(--surface));
+  --line2:color-mix(in srgb,var(--ctl) 23%,var(--surface));
+}
+[data-chu-de="giay-am"] {
+  --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --ink:#2c332a; --muted:#5c6558;
+  --ctl:#7a8274; --accent:#3c624f; --sel:#e6e2d0;
+}
+[data-chu-de="nga"] {
+  --bg:#faf8f0; --bg2:#f2f4ec; --surface:#fffcf4; --ink:#26382c; --muted:#5f6f62;
+  --ctl:#7a887d; --accent:#3e6b56; --sel:#e9eee5;
+}
+[data-chu-de="dong-co"] {
+  --bg:#eef2e8; --bg2:#e4eee3; --surface:#fcfaf4; --ink:#24312b; --muted:#56655c;
+  --ctl:#76857b; --accent:#3e6b56; --sel:#dae8dd; --btn:#24312b;
+}
+[data-chu-de="toi"] {
+  --bg:#19231f; --bg2:#141c18; --surface:#232f28; --ink:#e7efe8; --muted:#a9b8ad;
+  --ctl:#8c9c92; --accent:#abd2b8; --sel:#2d4034; --btn:#abd2b8; --warn:#e8c27a;
+  --err:#f4b3a6; --focus:#8db8ff; --on-btn:#141c18;
+}
+@media (forced-colors:active) {
+  :root[data-chu-de] {
+    --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --ink2:CanvasText;
+    --muted:CanvasText; --ctl:ButtonText; --line:CanvasText; --line2:CanvasText;
+    --accent:LinkText; --sel:Highlight; --btn:Highlight; --on-btn:HighlightText;
+    --warn:CanvasText; --err:CanvasText; --focus:Highlight;
+  }
+  [aria-selected="true"], [aria-pressed="true"] { outline:2px solid Highlight; }
+}
+body { margin:0; }
+[hidden] { display:none !important; }
+.tkx { font:14px/1.55 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--bg); min-height:100%; }
+.tkx * { box-sizing:border-box; }
+.tk-pg { max-width:1380px; margin:0 auto; padding:48px 30px 90px; display:flex; flex-direction:column; gap:36px; }
+.tkx h1 { margin:0; max-width:1000px; font:500 38px/1.15 'Source Serif 4',Georgia,serif; }
+.tkx h2 { margin:0 0 6px; font-size:21px; font-weight:600; }
+.tk-kick { margin:0 0 8px; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+.tk-lead { margin:12px 0 0; font-size:15px; line-height:1.65; color:var(--ink2); max-width:920px; }
+.tk-sub { margin:0 0 14px; font-size:13.5px; line-height:1.6; color:var(--muted); max-width:1100px; }
+.tk-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.doc-controls { margin-top:16px; }
+.doc-controls button { margin-left:auto; }
+.tk-box { border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.tk-top { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--bg2); border-radius:13px 13px 0 0; }
+.crumb { color:var(--muted); font-size:13px; }
+.tk-top h3 { margin:2px 0 0; font-size:19px; font-weight:600; }
+.tk-note { color:var(--muted); font-size:12px; line-height:1.5; margin:9px 0 0; }
+.tk-rules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.tk-rule { border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--surface); font-size:13px; color:var(--ink2); }
+.tk-rule b { display:block; margin-bottom:4px; color:var(--ink); }
+.tk-tb { width:100%; border-collapse:collapse; font-size:13px; }
+.tk-tb th,.tk-tb td { text-align:left; padding:9px 14px; border-bottom:1px solid var(--line2); vertical-align:top; }
+.tk-tb th { color:var(--muted); background:var(--bg2); }
+.tk-tb tr:last-child td { border-bottom:0; }
+.table-wrap { overflow:auto; }
+:where(button,select,input,summary) { font:inherit; color:inherit; }
+:where(button,select,summary) { cursor:pointer; }
+:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.btn,.dd-btn,select,input { min-height:32px; border:1px solid var(--ctl); border-radius:9px; background:var(--surface); padding:4px 10px; }
+.btn:hover,.dd-btn:hover,.seg button:hover { background:var(--line2); }
+.btn-primary { background:var(--btn); color:var(--on-btn); border-color:var(--btn); }
+.btn-primary:hover { background:var(--accent); }
+.seg { display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:9px; background:var(--bg2); }
+.seg button { min-height:30px; border:0; padding:3px 9px; background:transparent; border-radius:6px; }
+.seg button[aria-pressed="true"] { background:var(--sel); box-shadow:inset 0 -2px var(--accent); }
+.dd { position:relative; display:inline-block; max-width:100%; }
+.dd-btn[aria-expanded="true"] { border-color:var(--accent); }
+.dd-menu { position:absolute; z-index:3; top:calc(100% + 4px); left:0; min-width:220px; width:max-content; max-width:min(340px,86vw); max-height:275px; overflow:auto; display:grid; gap:3px; padding:6px; background:var(--surface); border:1px solid var(--ctl); border-radius:10px; box-shadow:0 8px 24px #0002; }
+.dd-menu button { border:0; background:transparent; text-align:left; min-height:32px; padding:4px 8px; border-radius:6px; }
+.dd-menu button:hover,.dd-menu button[aria-pressed="true"] { background:var(--sel); }
+.dd-menu p { margin:3px 8px; font-size:13px; color:var(--muted); }
+.app-body { padding:16px 20px; }
+.app-body > :first-child,.history > :first-child { margin-top:0; }
+.app-body > :last-child,.history > :last-child { margin-bottom:0; }
+.split { display:grid; grid-template-columns:minmax(360px,3fr) minmax(230px,2fr); gap:16px; }
+.people { display:grid; gap:4px; align-content:start; min-width:0; }
+.person,.people-head { display:grid; grid-template-columns:minmax(105px,2fr) repeat(3,minmax(50px,1fr)); align-items:center; text-align:center; gap:6px; }
+.person { position:relative; min-height:36px; width:100%; padding:5px 10px; border:1px solid var(--line); border-radius:6px; background:var(--surface); }
+.person > :first-child,.people-head > :first-child { text-align:left; min-width:0; overflow-wrap:anywhere; }
+.people-head { padding:0 10px; color:var(--muted); font-size:13px; }
+.person:hover,.person[aria-selected="true"] { background:var(--sel); border-color:var(--accent); }
+.history { padding:12px 14px; border:1px solid var(--line); border-radius:9px; background:var(--bg); min-width:0; }
+.history h4 { margin:0 0 8px; font-size:14px; }
+.history ol { margin:0; padding-left:21px; }
+.history li + li { margin-top:5px; }
+.belief-note { display:none; position:absolute; right:4px; top:100%; text-align:left; z-index:2; width:min(300px,90%); border:1px solid var(--ctl); border-radius:7px; padding:8px; background:var(--surface); color:var(--ink); }
+.person:hover .belief-note,.person:focus-visible .belief-note { display:block; }
+.warning { border-color:var(--warn); color:var(--warn); }
+.notice { border-left:3px solid var(--warn); padding:8px 12px; background:var(--bg); }
+.error { border-left:3px solid var(--err); padding-left:12px; }
+.dim { color:var(--muted); }
+.line-item { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:36px; padding:7px 0; border-bottom:1px solid var(--line2); overflow-wrap:anywhere; }
+.line-item:last-child { border-bottom:0; }
+.line-item strong { min-width:0; }
+.line-item button { flex:none; }
+.line-item h4 { margin:0; font-size:14px; }
+.context-form { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+dialog { position:fixed; z-index:5; top:50%; left:50%; transform:translate(-50%,-50%); width:min(560px,calc(100vw - 32px)); padding:20px; border:1px solid var(--ctl); border-radius:14px; background:var(--surface); margin:0; color:var(--ink); }
+dialog::backdrop { background:#0005; }
+dialog h4 { margin:0 0 12px; font-size:19px; }
+dialog input { width:100%; margin:4px 0 12px; }
+summary { min-height:26px; width:fit-content; }
+.list-examples { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.list-examples h4 { margin:0; font-size:14px; }
+.list-examples ol { max-height:216px; overflow:auto; margin:6px 0 0; padding:0 10px; }
+.state-body { min-height:116px; }
+.doc-list { margin:0; padding-left:24px; }
+.doc-list > li { margin:0 0 10px; }
+.doc-list > li:last-child { margin-bottom:0; }
+.metrics td { font-variant-numeric:tabular-nums; }
+@media (max-width:800px) {
+  .tk-pg { padding:32px 16px 60px; }
+  .split,.list-examples,.tk-rules { grid-template-columns:1fr; }
+  .tkx h1 { font-size:31px; }
+}
+</style>
+</head>
+<body class="tkx">
+<main class="tk-pg" id="page">
+<header>
+  <p class="tk-kick">Soạn thảo và Kiểm tra · Mệnh đề theo Truyện</p>
+  <h1>Từ tab Mệnh đề, mở đúng bảng và lượt đang cần xem.</h1>
+  <p class="tk-lead">Tab Mệnh đề cho thấy từng người biết gì qua các lượt. Khi cần xem đủ hoặc xử lý cảnh báo, tác giả mở thẳng A8 trong cùng tab. Các lát cắt dùng dữ liệu mẫu tạm, không phải hợp đồng.</p>
+  <form class="tk-row doc-controls" aria-label="Điều khiển mẫu">
+    <label for="theme">Chủ đề</label>
+    <select id="theme"><option value="sang">Sáng</option><option value="giay-am">Giấy ấm</option><option value="nga">Ngà</option><option value="dong-co">Đồng cỏ</option><option value="toi">Tối</option></select>
+    <button type="reset" class="btn" id="reset">Đặt lại</button>
+  </form>
+</header>
+
+<section aria-labelledby="work-1">
+  <h2 id="work-1">1 · Tab Mệnh đề</h2>
+  <p class="tk-sub">Theo 09 M6.1, F2 · Tab Mệnh đề và F5 N7. Ví dụ Truyện «Mùa gió chướng», mệnh đề «Ai làm vỡ chậu cây?» từ A8. Bấm ＋ tab để xem lối vào, hoặc chọn người để đọc lịch sử.</p>
+  <div class="tk-box tk-app" id="tab-sample">
+    <div class="tk-top">
+      <div><div class="crumb">Soạn thảo › Mùa gió chướng</div><h3 id="tab-title" tabindex="-1">Mệnh đề</h3></div>
+      <div class="tk-row">
+        <div class="dd">
+          <button class="dd-btn" aria-expanded="false" aria-controls="tab-menu">＋ tab</button>
+          <div class="dd-menu" id="tab-menu" hidden><button data-focus="tab-title">Mệnh đề</button></div>
+        </div>
+        <button class="btn" command="show-modal" commandfor="add-dialog" aria-haspopup="dialog">+ Thêm mệnh đề</button>
+        <button class="btn btn-primary" data-destination="full-row">Mở bảng đầy đủ</button>
+      </div>
+    </div>
+    <div class="app-body">
+      <p><strong>Ai làm vỡ chậu cây?</strong></p>
+      <div class="split" data-people>
+        <div class="people" role="listbox" aria-label="Người trong mệnh đề">
+          <div class="people-head" aria-hidden="true"><span>Người</span><span>20.3</span><span>20.4</span><span>20.6</span></div>
+          <button class="person" role="option" aria-selected="true" tabindex="0" aria-controls="tab-dung" aria-label="Dũng · Biết đáp án"><strong>Dũng</strong><span>✓</span><span>✓</span><span>✓</span></button>
+          <button class="person" role="option" aria-selected="false" tabindex="-1" aria-controls="tab-ong" aria-label="Ông lão · Tin sai"><strong>Ông lão</strong><span>?</span><span>✗</span><span>✗</span></button>
+          <button class="person" role="option" aria-selected="false" tabindex="-1" aria-controls="tab-me" aria-label="Mẹ Dũng · Biết một phần"><strong>Mẹ Dũng</strong><span>?</span><span>?</span><span>½</span></button>
+        </div>
+        <div class="history" id="tab-dung" tabindex="-1" aria-label="Lịch sử của Dũng"><h4>Lịch sử · Dũng</h4><ol><li>20.3 · Thấy anh thợ làm vỡ chậu.</li><li>20.6 · Nói với mẹ: «Không phải con.»</li></ol></div>
+        <div class="history" id="tab-ong" tabindex="-1" aria-label="Lịch sử của Ông lão" hidden><h4>Lịch sử · Ông lão</h4><ol><li>20.3 · Chưa rõ ai làm vỡ.</li><li>20.4 · Tin Dũng làm vỡ vì nghe anh thợ nói.</li></ol></div>
+        <div class="history" id="tab-me" tabindex="-1" aria-label="Lịch sử của Mẹ Dũng" hidden><h4>Lịch sử · Mẹ Dũng</h4><ol><li>20.4 · Chưa rõ ai làm vỡ.</li><li>20.6 · Tin Dũng không làm vỡ.</li></ol></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Ô là chữ. Bấm cả hàng hoặc dùng ↑ ↓ để chọn người. Enter chuyển tiêu điểm vào cột lịch sử. Esc ở cột trả về hàng đã chọn. Đây là lát cắt của thao tác đã chốt ở N7.</p>
+</section>
+
+<section aria-labelledby="work-2">
+  <h2 id="work-2">2 · Bảng mệnh đề đầy đủ</h2>
+  <p class="tk-sub">Theo 09 M6.1 (MD-03), 16 · Quy tắc mở và quay lại, A8 §1–2 và A1.2 §4 hàng 13. A8 mở như một trang trong tab toàn không gian đang dùng của Truyện.</p>
+  <div class="tk-box tk-app" id="full-sample">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Mệnh đề</div><h3>Bảng mệnh đề</h3></div><button class="btn" data-back>Quay lại</button></div>
+    <div class="app-body">
+      <div class="line-item" id="full-row" tabindex="-1"><div><h4>Ai làm vỡ chậu cây?</h4><span class="dim" id="current-scene">Cảnh 20.6</span></div></div>
+      <div class="line-item notice" id="conflict-row" tabindex="-1" hidden><div><h4>Đáp án xung đột · Cảnh 20.4</h4><span>Ai làm vỡ chậu cây? · Dũng / Anh thợ</span></div></div>
+      <p class="dim" id="source-filter" hidden>Đang xem hàng từ cảnh báo. Bộ lọc danh sách vẫn được giữ.</p>
+    </div>
+  </div>
+  <p class="tk-note">Lát cắt điểm đến của nút mở và cảnh báo. Quay lại trả về đúng nút nguồn, hàng, mốc, vị trí cuộn và bộ lọc. Đóng tab dùng nút đóng hoặc Ctrl+W theo L3 §6.</p>
+</section>
+
+<section aria-labelledby="work-3">
+  <h2 id="work-3">3 · Tạo mệnh đề, sửa lượt, xóa đáp án</h2>
+  <p class="tk-sub">Theo 09 M6.1 (MD-01, MD-02), 17 §3, A8 §1, §4–5, A11 §3 và A3 F24. Ba lối vào nối tới thành phần hiện có. Thử các trường chọn ở ngay dưới nút. Cửa sổ Thêm chỉ minh họa nơi đặt tiêu điểm ban đầu.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Bảng mệnh đề</div><h3>Ai làm vỡ chậu cây?</h3></div><button class="btn btn-primary" command="show-modal" commandfor="add-dialog" aria-haspopup="dialog">+ Thêm mệnh đề</button></div>
+    <div class="app-body" id="write-sample">
+      <div class="line-item" data-menu-row><strong>Lượt 20.4 · Anh thợ nói</strong><div class="dd">
+        <button class="dd-btn" aria-label="Thao tác với lượt 20.4" aria-expanded="false" aria-controls="turn-menu">⋯</button>
+        <div class="dd-menu" id="turn-menu" hidden><button data-reveal="edit-turn">Sửa lượt</button></div>
+      </div></div>
+      <div class="app-body" id="edit-turn" tabindex="-1" hidden>
+        <div class="context-form">
+          <div class="dd" data-picker>
+            <button class="dd-btn" aria-expanded="false" aria-controls="speaker-menu">Người nói: <span data-value="Anh thợ">Anh thợ</span> ▾</button>
+            <form class="dd-menu" id="speaker-menu" aria-label="Người nói" hidden>
+              <input type="search" aria-label="Lọc người nói" placeholder="Lọc người…">
+              <div role="group" aria-label="Có mặt ở cảnh này"><p aria-hidden="true">Có mặt ở cảnh này</p><button type="button" data-pick>Anh thợ</button><button type="button" data-pick>Ông lão</button><button type="button" data-pick>Lan</button></div>
+              <div role="group" aria-label="Toàn Truyện"><p aria-hidden="true">Toàn Truyện</p><button type="button" data-pick>Mẹ Dũng</button></div>
+              <p data-no-options hidden>Không có lựa chọn khớp.</p>
+            </form>
+          </div>
+          <div class="dd" data-picker data-multiple>
+            <button class="dd-btn" aria-expanded="false" aria-controls="receiver-menu">Người nhận: <span data-value="Ông lão">Ông lão</span> ▾</button>
+            <form class="dd-menu" id="receiver-menu" aria-label="Người nhận" hidden>
+              <input type="search" aria-label="Lọc người nhận" placeholder="Lọc người…">
+              <div role="group" aria-label="Có mặt ở cảnh này"><p aria-hidden="true">Có mặt ở cảnh này</p><button type="button" aria-pressed="true" data-default data-pick>Ông lão</button><button type="button" aria-pressed="false" data-pick>Lan</button><button type="button" aria-pressed="false" data-pick>Minh</button></div>
+              <div role="group" aria-label="Khác"><p aria-hidden="true">Khác</p><button type="button" aria-pressed="false" data-pick>Độc giả</button><button type="button" aria-pressed="false" data-pick>Mẹ Dũng</button></div>
+              <p data-no-options hidden>Không có lựa chọn khớp.</p>
+              <button type="button" data-close-picker>Xong</button>
+            </form>
+          </div>
+          <button class="btn" data-hide="edit-turn">Hủy</button>
+        </div>
+      </div>
+      <div class="line-item" data-menu-row><strong>Đáp án · Dũng</strong><div class="dd">
+        <button class="dd-btn" aria-label="Thao tác với đáp án Dũng" aria-expanded="false" aria-controls="answer-menu">⋯</button>
+        <div class="dd-menu" id="answer-menu" hidden><button data-reveal="answer-impact">Xóa đáp án…</button></div>
+      </div></div>
+      <div class="notice" id="answer-impact" tabindex="-1" hidden>
+        <p>Đáp án «Dũng» đang được dùng ở lượt 20.4.</p>
+        <div class="tk-row"><button class="btn" data-focus="edit-turn" data-reveal="edit-turn">Xem lượt 20.4</button><button class="btn" data-hide="answer-impact">Quay lại</button></div>
+      </div>
+      <div class="line-item"><strong>Mẫu câu hỏi</strong><div class="dd" data-picker data-multiple>
+        <button class="dd-btn" aria-expanded="false" aria-controls="attached-menu">Gắn với: <span data-value="Chậu cây">Chậu cây</span> ▾</button>
+        <form class="dd-menu" id="attached-menu" aria-label="Gắn với" hidden>
+          <input type="search" aria-label="Lọc hồ sơ gắn với mệnh đề" placeholder="Lọc hồ sơ…">
+          <div role="group" aria-label="Vật phẩm"><p aria-hidden="true">Vật phẩm</p><button type="button" aria-pressed="true" data-default data-pick>Chậu cây</button><button type="button" aria-pressed="false" data-pick>Cây sắt</button></div>
+          <div role="group" aria-label="Địa điểm"><p aria-hidden="true">Địa điểm</p><button type="button" aria-pressed="false" data-pick>Cầu Bến Gió</button></div>
+          <div role="group" aria-label="Nhân vật"><p aria-hidden="true">Nhân vật</p><button type="button" aria-pressed="false" data-pick>Mẹ Dũng</button></div>
+          <p data-no-options hidden>Không có lựa chọn khớp.</p>
+          <button type="button" data-close-picker>Xong</button>
+        </form>
+      </div></div>
+    </div>
+    <dialog aria-labelledby="add-heading" id="add-dialog">
+      <h4 id="add-heading">Thêm mệnh đề</h4>
+      <form aria-label="Câu hỏi mệnh đề"><label for="question">Câu hỏi mệnh đề</label><input id="question" type="text" autofocus><button type="button" class="btn" command="close" commandfor="add-dialog">Hủy</button></form>
+    </dialog>
+  </div>
+  <p class="tk-note">Người nói chọn một. Người nhận và Gắn với chọn nhiều theo A8/M6. Dùng dạng dropdown của A12. <code>Picker.svelte</code> của P-B39 đã có ô lọc, nhóm và chọn một/nhiều; <code>Dropdown.svelte</code> dùng cho chọn đơn không cần nhóm. Bản thử cho xem tác động của xóa đáp án đã lưu. Điều kiện thực hiện và hoàn tác cần chốt trước phiếu dựng.</p>
+</section>
+
+<section aria-labelledby="work-4">
+  <h2 id="work-4">4 · Thu mô tả niềm tin vào chú thích</h2>
+  <p class="tk-sub">Theo A8 §1 và F4. Sửa tại ô «Tại mốc» (<code>.md-now</code>) và dòng diễn giải dưới ma trận (<code>cFoot</code>). Giữ nhãn ngắn trong ô. Xem lý do ở chú thích hoặc lịch sử của người đang chọn.</p>
+  <div class="tk-box tk-app" id="belief-sample">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Bảng mệnh đề › Cảnh 20.6</div><h3>Ai làm vỡ chậu cây?</h3></div></div>
+    <div class="app-body">
+      <div class="split" data-people>
+        <div class="people" role="listbox" aria-label="Người trong bảng đầy đủ">
+          <div class="people-head" aria-hidden="true"><span>Người</span><span>20.3</span><span>20.4</span><span>Tại mốc</span></div>
+          <button class="person" role="option" aria-selected="true" tabindex="0" aria-controls="belief-dung" aria-describedby="note-dung"><strong>Dũng</strong><span>✓</span><span>✓</span><span>Anh thợ</span><span class="belief-note" id="note-dung" role="tooltip">Biết đáp án. Dũng có mặt khi anh thợ làm rơi cây sắt và chậu vỡ.</span></button>
+          <button class="person" role="option" aria-selected="false" tabindex="-1" aria-controls="belief-ong" aria-describedby="note-ong"><strong>Ông lão</strong><span>?</span><span>✗</span><span>Dũng</span><span class="belief-note" id="note-ong" role="tooltip">Tin sai. Ông lão không chứng kiến lúc chậu vỡ và tin lời anh thợ nói ở lượt 20.4.</span></button>
+          <button class="person" role="option" aria-selected="false" tabindex="-1" aria-controls="belief-me" aria-describedby="note-me"><strong>Mẹ Dũng</strong><span>?</span><span>?</span><span>Không phải Dũng</span><span class="belief-note" id="note-me" role="tooltip">Biết một phần. Mẹ tin Dũng không làm vỡ sau khi nghe Dũng nói ở lượt 20.6.</span></button>
+        </div>
+        <div class="history" id="belief-dung" tabindex="-1" aria-label="Lịch sử của Dũng"><h4>Lịch sử · Dũng</h4><p>20.3 · Biết đáp án. Dũng thấy cây sắt rơi làm chậu vỡ.</p></div>
+        <div class="history" id="belief-ong" tabindex="-1" aria-label="Lịch sử của Ông lão" hidden><h4>Lịch sử · Ông lão</h4><p>20.4 · Tin sai. Ông lão tin lời anh thợ nói Dũng làm vỡ.</p></div>
+        <div class="history" id="belief-me" tabindex="-1" aria-label="Lịch sử của Mẹ Dũng" hidden><h4>Lịch sử · Mẹ Dũng</h4><p>20.6 · Biết một phần. Mẹ tin Dũng không làm vỡ.</p></div>
+      </div>
+      <details class="dim"><summary>Cách đọc bảng</summary><p>✓ Biết đáp án · ½ Biết một phần · ✗ Tin sai · ? Chưa rõ. Khi có hai tầng, chú thích ghi rõ «Thể hiện» và «Tin thật». Sau điểm kết thúc, lượt sau mốc vẫn hiện dấu theo A8 §3.</p></details>
+    </div>
+  </div>
+  <p class="tk-note">Gọn giữ ký hiệu, Chi tiết giữ cột rộng và cuộn ngang. Cả hai giữ thứ tự và hành vi cột lượt của A8. Đưa phần giải thích dài ra khỏi trạng thái mặc định. Chú thích lộ khi rê hoặc focus hàng, lịch sử là đường đọc đầy đủ.</p>
+</section>
+
+<section aria-labelledby="work-5">
+  <h2 id="work-5">5 · Cảnh báo mệnh đề xung đột</h2>
+  <p class="tk-sub">Theo 09 M6.1, 16 · Mở kết quả hoặc nguồn neo, F5 N5 và ca «Kiểm tra mệnh đề xung đột» ở F6. Hai nguồn dùng cùng đích theo ID mệnh đề và lượt có cảnh báo.</p>
+  <div class="tk-box tk-app" id="warning-sample">
+    <div class="tk-top"><div><div class="crumb">Soạn thảo › Mùa gió chướng</div><h3>Kiểm tra mệnh đề</h3></div></div>
+    <div class="app-body">
+      <div class="line-item"><strong>Tab Mệnh đề</strong><button class="btn warning" data-destination="conflict-row">Có đáp án xung đột · Xem lượt 20.4</button></div>
+      <div class="line-item"><strong>Cột Kiểm tra › Mệnh đề</strong><button class="btn warning" data-destination="conflict-row">Ai làm vỡ chậu cây? · Cảnh 20.4</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Cảnh báo mở đúng hàng ngay cả khi hàng đang bị lọc. Giữ bộ lọc đã lưu và hiện tạm hàng đích. Quay lại khôi phục đúng nguồn. Nếu cảnh báo lỗi thời, cập nhật hàng tại nguồn và cho thử lại. Giữ nguyên ngữ cảnh khi đích đã mất.</p>
+</section>
+
+<section aria-labelledby="work-6">
+  <h2 id="work-6">6 · Câu lọc trong danh sách mệnh đề</h2>
+  <p class="tk-sub">Theo 09 M6.1 (MD-03), A8 §2, A12 F3 và A1.2 §4 hàng 16. Cùng một câu lọc ngay trên danh sách trong tab và trang A8. Chuyển nơi xem để kiểm các điều kiện và số kết quả được giữ theo Truyện.</p>
+  <div class="tk-row doc-controls seg" role="group" aria-label="Nơi xem câu lọc">
+    <button aria-pressed="true" data-place="Tab Mệnh đề">Tab Mệnh đề</button>
+    <button aria-pressed="false" data-place="Bảng mệnh đề đầy đủ">Bảng mệnh đề đầy đủ</button>
+  </div>
+  <div class="tk-box tk-app" id="filter-sample">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Mệnh đề</div><h3 id="filter-place">Tab Mệnh đề</h3></div></div>
+    <div class="app-body">
+      <div class="tk-row" role="group" aria-label="Lọc mệnh đề">
+        <span>Hiện</span><div class="dd" data-filter="status">
+          <button class="dd-btn" aria-expanded="false" aria-controls="filter-status"><span data-value="mọi mệnh đề">mọi mệnh đề</span> ▾</button>
+          <div class="dd-menu" id="filter-status" hidden>
+            <button data-choice="" aria-pressed="true">mọi mệnh đề <span data-count>3</span></button>
+            <button data-choice="open" aria-pressed="false">mệnh đề đang mở <span data-count>2</span></button>
+            <button data-choice="closed" aria-pressed="false">mệnh đề đã đóng <span data-count>1</span></button>
+          </div>
+        </div><button class="btn" data-clear="status" aria-label="Bỏ lọc trạng thái" hidden>×</button>
+        <span>mà</span><div class="dd" data-filter="person">
+          <button class="dd-btn" aria-expanded="false" aria-controls="filter-person"><span data-value="không xét người">không xét người</span> ▾</button>
+          <div class="dd-menu" id="filter-person" hidden>
+            <button data-choice="" aria-pressed="true">không xét người <span data-count>3</span></button>
+            <button data-choice="dung" aria-pressed="false">có Dũng tham gia <span data-count>2</span></button>
+            <button data-choice="lan" aria-pressed="false">có Lan tham gia <span data-count>1</span></button>
+          </div>
+        </div><button class="btn" data-clear="person" aria-label="Bỏ lọc người tham gia" hidden>×</button>
+        <span>trong</span><div class="dd" data-filter="chapter">
+          <button class="dd-btn" aria-expanded="false" aria-controls="filter-chapter"><span data-value="mọi Chương">mọi Chương</span> ▾</button>
+          <div class="dd-menu" id="filter-chapter" hidden>
+            <button data-choice="" aria-pressed="true">mọi Chương <span data-count>3</span></button>
+            <button data-choice="20" aria-pressed="false">Chương 20 <span data-count>2</span></button>
+            <button data-choice="22" aria-pressed="false">Chương 22 <span data-count>1</span></button>
+          </div>
+        </div><button class="btn" data-clear="chapter" aria-label="Bỏ lọc Chương" hidden>×</button>
+        <button class="btn" data-clear="all" hidden>Bỏ hết</button>
+      </div>
+      <p class="dim" role="status"><span id="result-count">3</span> mệnh đề khớp</p>
+      <div class="line-item" data-result data-status="open" data-person="dung lan" data-chapter="20"><strong>Ai làm vỡ chậu cây?</strong><button class="btn" data-destination="full-row">Mở</button></div>
+      <div class="line-item" data-result data-status="open" data-person="dung" data-chapter="22" data-scene="Cảnh 22.1"><strong>Ông lão tin ai làm vỡ?</strong><button class="btn" data-destination="full-row">Mở</button></div>
+      <div class="line-item" data-result data-status="closed" data-person="me" data-chapter="20" data-scene="Cảnh 20.3"><strong>Chậu cây còn nguyên không?</strong><button class="btn" data-destination="full-row">Mở</button></div>
+      <p id="filter-empty" hidden>Không có mệnh đề khớp bộ lọc. Bỏ bớt một điều kiện hoặc chọn Bỏ hết.</p>
+    </div>
+  </div>
+  <p class="tk-note">Dấu × bỏ riêng điều kiện và Bỏ hết đặt lại cả câu. Giữ số đếm 0 bên cạnh lựa chọn. Các nhóm ít dùng, Khớp bất kỳ/tất cả, vai trò, cảnh và dấu hiệu vẫn dùng lọc chi tiết có sẵn của A8 §2. Trong mỗi nhóm giữ cách khớp A8. Giữa các nhóm phải khớp đồng thời.</p>
+</section>
+
+<section aria-labelledby="states-heading">
+  <h2 id="states-heading">7 · Trạng thái</h2>
+  <p class="tk-sub">Theo 09 M6.3, 17 §3 và Trang-thai §1. Chọn biến thể để kiểm chữ, quyền và đường đi tiếp. Chuyển chủ đề ở đầu trang. Khi Windows bật Tương phản cao, bản thử dùng màu hệ thống.</p>
+  <form class="tk-row doc-controls" aria-label="Biến thể của mẫu"><label for="states">Trạng thái mẫu</label>
+    <select id="states">
+      <option value="ready">Bình thường</option><option value="empty">Trống lần đầu</option><option value="no-match">Trống sau lọc</option>
+      <option value="loading">Đang tải</option><option value="error">Lỗi đọc</option><option value="read-only">Chỉ đọc</option>
+      <option value="locked">Kho khóa</option><option value="off">Mệnh đề hoặc Wiki tắt</option>
+      <option value="chapter">Timeline tắt</option><option value="many">Nhiều dữ liệu</option>
+    </select>
+  </form>
+  <div class="tk-box tk-app" id="state-sample">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Soạn thảo</div><h3 id="state-heading">Mệnh đề</h3></div></div>
+    <div class="app-body state-body" aria-live="polite">
+      <div data-state="ready" data-title="Mệnh đề" tabindex="-1"><div class="line-item"><strong>Ai làm vỡ chậu cây?</strong><button class="btn" data-destination="full-row">Mở</button></div></div>
+      <div data-state="empty" data-title="Mệnh đề" tabindex="-1" hidden><p>Truyện này chưa có mệnh đề.</p><button class="btn" command="show-modal" commandfor="add-dialog" aria-haspopup="dialog">+ Thêm mệnh đề</button></div>
+      <div data-state="no-match" data-title="Mệnh đề" tabindex="-1" hidden><p>Không có mệnh đề khớp bộ lọc.</p><button class="btn" data-state-to="ready">Bỏ hết</button></div>
+      <div data-state="loading" data-title="Mệnh đề" tabindex="-1" hidden><p role="status">Đang tải…</p></div>
+      <div data-state="error" data-title="Mệnh đề" tabindex="-1" hidden><p class="error">Kho đang bận. Thử lại sau giây lát.</p><button class="btn" data-state-to="ready">Thử lại</button></div>
+      <div data-state="read-only" data-title="Mệnh đề" tabindex="-1" hidden><p>Kho đang mở chỉ đọc. Mở bản có quyền ghi để sửa.</p><div class="line-item"><strong>Ai làm vỡ chậu cây?</strong><button class="btn" data-destination="full-row">Mở</button></div></div>
+      <div data-state="locked" data-title="Kho đang khóa" tabindex="-1" hidden><p>Mở khóa kho để trở lại Soạn thảo.</p></div>
+      <div data-state="off" data-title="Cầu Bến Gió" tabindex="-1" hidden><p>Chương 12</p></div>
+      <div data-state="chapter" data-title="Mệnh đề" tabindex="-1" hidden><div class="line-item"><strong>Ai làm vỡ chậu cây?</strong><span>Chương 20 · Lượt 1</span></div><p>Mỗi Chương là một lượt.</p></div>
+      <div data-state="many" data-title="Hồ sơ tham gia" tabindex="-1" hidden>
+        <p>300 hồ sơ tham gia · 500 Chương trong Truyện</p>
+        <div class="list-examples">
+          <div><h4>Hồ sơ</h4><ol id="long-people" aria-label="Hồ sơ tham gia" tabindex="0"></ol></div>
+          <div><h4>Chương</h4><ol id="long-chapters" aria-label="Chương có thể mở" tabindex="0"></ol></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <template id="long-item"><li class="line-item"><strong></strong></li></template>
+  <p class="tk-note">Khi Wiki hoặc Mệnh đề tắt, ẩn lối vào và đóng tab tương ứng về nguồn hợp lệ. Khi Timeline tắt, đọc lượt theo Chương và giữ định danh cảnh để khôi phục khi bật lại. Telex/VNI giữ Enter, Esc và phím mũi tên trong lúc ghép chữ.</p>
+</section>
+
+<section aria-labelledby="flows-heading">
+  <h2 id="flows-heading">8 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo 09 M6, F2 và F5 N5. Bảng ghi bốn việc [Luồng]. Hai việc [Sửa nhỏ] có lát cắt và neo ở mục 4, 6.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb">
+    <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra</th><th>Chỗ lệch</th></tr></thead>
+    <tbody>
+      <tr><td>Tab Mệnh đề</td><td>A0 sau N7 (F5 54–67). A8 §2 (42–74)</td><td>Soạn thảo › ＋ tab › Mệnh đề. Ray Mệnh đề › Tab Mệnh đề ⇱</td><td>Tab toàn không gian, theo Truyện. Chọn cả hàng, lịch sử ở cột bên.</td><td>3 từ thanh điều hướng ở cả hai đường. 1 nếu tab đã mở</td><td>Đóng tab trả về ray hoặc vị trí viết lúc mở. ↑ ↓ chọn, Enter đi vào lịch sử, Esc trả về hàng.</td><td>Nối nút Thêm sang A8 §4. Mục 1 chỉ trình bày điểm nối và hành vi chọn N7.</td></tr>
+      <tr><td>Bảng mệnh đề đầy đủ</td><td>A8 §1–3 (22–83), A1.2 §4 hàng 13</td><td>Tab › Mở bảng đầy đủ. Ray Mệnh đề › Mở trên hàng</td><td>Trang A8 trong cùng tab toàn không gian, dùng lại tab nếu đã có. Giữ ID mệnh đề, mốc và người đang chọn.</td><td>1 từ tab. 3 qua ray từ thanh điều hướng. 4 qua ＋ tab</td><td>Quay lại trả đúng nút mở. Giữ bộ lọc, hàng, vị trí cuộn và mốc. Đóng tab trả về nguồn Soạn thảo.</td><td>A8 §2 dẫn «Mở» tới tab. Nút mở từ tab rút gọn nối vào trang A8 trong tab đó.</td></tr>
+      <tr><td>Tạo, sửa lượt, xóa đáp án</td><td>A8 §1 (22–41), §4–5 (84–131). F3 §2. A3 F24 (556–583)</td><td>Tab hoặc ray › + Thêm mệnh đề. Bảng A8 › ⋯ trên lượt / đáp án</td><td>Cửa sổ vừa A11 cho A8 §4. Sửa trong vùng lượt A8. Xem tác động F24 trong ngữ cảnh đáp án.</td><td>1 mở form từ tab/ray. 3 qua ray từ thanh điều hướng. 2 từ bảng tới sửa/xem tác động.</td><td>Tạo xong mở bảng tại cảnh bắt đầu. Lưu lượt giữ hàng và mốc. Hủy/Esc trả focus về nguồn.</td><td>A8 có form tạo, thêm lượt và gỡ chip nháp. Cần chốt hợp đồng sửa và xóa đáp án đã lưu.</td></tr>
+      <tr><td>Cảnh báo xung đột</td><td>A8. F6 · Kiểm tra mệnh đề xung đột. F5 N5 (192)</td><td>Tab Mệnh đề › dòng cảnh báo. Ray Kiểm tra › cảnh báo Mệnh đề</td><td>Đúng hàng và lượt tại A8 trong tab của Truyện. Mở tạm đích bị lọc.</td><td>1 từ tab/khay Kiểm tra đang mở. 3 qua Kiểm tra từ thanh điều hướng</td><td>Quay lại trả đúng nguồn và bộ lọc. Đích mất thì báo tại nguồn, có Thử lại khi tải thất bại.</td><td>Cần chốt dữ liệu cảnh báo, ID đích và xử lý khi có nhiều hàng liên quan.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="spec-heading">
+  <h2 id="spec-heading">9 · Đặc tả màn</h2>
+  <p class="tk-sub">Theo 09 M6, 17 §3 và A11 §3–4. Các mục 11–14 chứa số thao tác, tương tác, số đo và đối chiếu dữ liệu cho từng lát cắt.</p>
+  <div class="tk-box app-body">
+    <details open><summary><strong>Tab Mệnh đề và cột Kiểm tra</strong></summary><ol class="doc-list">
+      <li><b>Màn</b> · A0 Soạn thảo và ray Kiểm tra, phạm vi Truyện.</li>
+      <li><b>Lối vào và ra</b> · 3 thao tác mở tab hoặc mở đích qua Kiểm tra từ thanh điều hướng. Trong tab, 1 thao tác để mở A8 hoặc cảnh báo. Quay lại trả focus về nguồn (mục 8, 11).</li>
+      <li><b>Bố cục</b> · Thanh tab → câu hỏi và thao tác → danh sách người/lượt → lịch sử. Cảnh báo ở dòng trạng thái tab và nhóm Mệnh đề trong Kiểm tra. Câu lọc ở chế độ danh sách.</li>
+      <li><b>Tái dùng</b> · <code>Tabs</code>, <code>SelectableList</code>, <code>Button</code>, <code>Dropdown</code> (A12 F3), dòng cảnh báo và cột T3/T4.</li>
+      <li><b>Tương tác</b> · Mục 12, hàng ＋ tab, Ray, Mở, Hàng người, Cảnh báo và Câu lọc.</li>
+      <li><b>Phím mới</b> · Không có. ↑ ↓ và Enter trong danh sách theo N7. Esc ở lịch sử, Ctrl+W theo §A6/L3.</li>
+      <li><b>Trạng thái</b> · Mục 7. Khi chỉ đọc vẫn xem cảnh báo. Khi mô-đun tắt thì ẩn cảnh báo và lối vào.</li>
+      <li><b>Chỉ số</b> · Tab F4 39 điều khiển, 1.070 ký tự → dự trù 40 mặc định, 41 khi có cảnh báo. Mục 13 nêu ngân sách chữ và số đo bản thử.</li>
+      <li><b>Dữ liệu</b> · Câu hỏi, người và lượt theo M6. ID đích cảnh báo và tập vai trò lọc cần chốt (mục 14).</li>
+    </ol></details>
+    <details><summary><strong>Trang bảng mệnh đề đầy đủ</strong></summary><ol class="doc-list">
+      <li><b>Màn</b> · A8 §1–3 trong tab toàn không gian A0, phạm vi Truyện.</li>
+      <li><b>Lối vào và ra</b> · 1 thao tác từ tab, hàng danh sách hoặc cảnh báo. Quay lại trả đúng nguồn. Ctrl+W đóng tab (mục 8, 11).</li>
+      <li><b>Bố cục</b> · Đầu trang → hàng hiện tại → bảng A8 và cột lịch sử. Chú thích mở theo hàng, phần hướng dẫn thu dưới bảng, cột Chi tiết cuộn ngang tại 1100 px.</li>
+      <li><b>Tái dùng</b> · A8 §1–3, hàng N7/<code>SelectableList</code>, nút và chú thích He-thiet-ke, câu lọc A12 F3.</li>
+      <li><b>Tương tác</b> · Mục 12, hàng Quay lại, Hàng người, Chú thích, Câu lọc và thao tác sửa/xóa.</li>
+      <li><b>Phím mới</b> · Không có. Dùng ↑ ↓, Enter, Shift+F10 cho menu hàng, Esc và Ctrl+W trong phạm vi cũ.</li>
+      <li><b>Trạng thái</b> · Mục 7. Đích bị lọc hiện tạm, đích mất báo tại nguồn. Bảng chỉ đọc còn lịch sử và lọc.</li>
+      <li><b>Chỉ số</b> · A8 theo phiếu 30 / 2.359 → cùng điều khiển nguồn, đích chữ ≤ 2.000. Đo lát cắt và dự trù ghép ở mục 13.</li>
+      <li><b>Dữ liệu</b> · ID mệnh đề và lượt giữ vị trí. Nội dung niềm tin từ A8/M7, phạm vi phiên bản đọc ở mục 14.</li>
+    </ol></details>
+    <details><summary><strong>Cửa sổ tạo và vùng sửa lượt / đáp án</strong></summary><ol class="doc-list">
+      <li><b>Màn</b> · A8 §4–5, vùng lượt §1 và xem trước A11/F24, phạm vi Truyện.</li>
+      <li><b>Lối vào và ra</b> · 1 thao tác mở form. 2 từ bảng tới lệnh sửa hoặc xem tác động. Hủy/Esc về nút mở. Tạo xong giữ mốc bắt đầu ở bảng.</li>
+      <li><b>Bố cục</b> · Cửa sổ vừa ba tầng A3, focus Câu hỏi. Vùng sửa hiện tại chỗ. Ô lọc mở ngay dưới Người nói, Người nhận, Gắn với.</li>
+      <li><b>Tái dùng</b> · A8 §4–5, <code>Dialog</code>, <code>Picker</code>/P-B39, <code>TextField</code>, <code>MenuList</code>, <code>ContextMenu</code>, A3 F24.</li>
+      <li><b>Tương tác</b> · Mục 12, hàng Thêm, Form A8, ⋯ của lượt/đáp án, Xem tác động và ba trường chọn.</li>
+      <li><b>Phím mới</b> · Không có. Enter thêm đáp án trong trường đáp án. Tab qua trường. Esc đóng lớp trên cùng. Không dùng Enter để xóa.</li>
+      <li><b>Trạng thái</b> · Câu hỏi trống báo «Nhập câu hỏi mệnh đề.» Nếu <code>input.invalid</code> dùng chữ lỗi hiện hành và đánh dấu trường. Lỗi ghi giữ dữ liệu đã nhập. Đang ghi giữ cửa sổ, chỉ đọc ẩn lệnh ghi.</li>
+      <li><b>Chỉ số</b> · Toast 1 thao tác, lối cụt → form mở 1 thao tác từ nút. Sửa/xóa từ chưa có lối vào → 2 thao tác tới thao tác tương ứng.</li>
+      <li><b>Dữ liệu</b> · DDL M6 có câu hỏi, đáp án phiên bản hóa và lượt. Hợp đồng ghi, liên kết người nói/người nhận và xóa cần chốt (mục 14).</li>
+    </ol></details>
+  </div>
+</section>
+
+<section aria-labelledby="rules-heading">
+  <h2 id="rules-heading">10 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 09 M6.2–3, 17 §3, N7 và A12 §4. Giữ quy tắc dữ liệu của A8 và định vị bằng ID.</p>
+  <div class="tk-rules">
+    <div class="tk-rule"><b>Cùng tab, đúng ngữ cảnh</b>Giữ Truyện, mốc và vị trí quay lại. Có sẵn tab Mệnh đề của Truyện thì dùng lại tab đó.</div>
+    <div class="tk-rule"><b>Hàng mang ý nghĩa đầy đủ</b>Giữ ký hiệu, đáp án và điểm kết thúc của A8. Lý do niềm tin có đường đọc bằng chuột và bàn phím.</div>
+    <div class="tk-rule"><b>Đóng bộ chọn trước khi rời</b>Chọn đơn đóng ngay. Chọn nhiều xem giá trị đang chọn và bấm Xong. Khi đang ghép chữ, nhường Esc, Enter và phím mũi tên cho bộ gõ.</div>
+    <div class="tk-rule"><b>Hiện tác động trước khi xóa</b>Đáp án có phiên bản và có thể được lượt tham chiếu. Hiện lượt bị ảnh hưởng. Với xóa phục hồi được, dùng Hoàn tác sau khi ghi thành công.</div>
+    <div class="tk-rule"><b>Bộ lọc theo Truyện</b>Dùng chung giá trị giữa danh sách của tab và A8. Mở từ cảnh báo chỉ hiện tạm đích. Bộ lọc đã lưu vẫn được giữ.</div>
+    <div class="tk-rule"><b>Thành phần mới</b>Không có. Tất cả lát cắt dùng thành phần ở §A, cùng A8, A12 F3, N7 và dòng Kiểm tra hiện có. Đã tra §D và PR #343, #344 trước khi vẽ.</div>
+  </div>
+</section>
+
+<section aria-labelledby="routes-heading">
+  <h2 id="routes-heading">11 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo F2, mỗi bấm hoặc phím tắt là một thao tác. Bảng tính từ thanh điều hướng trừ khi ghi rõ điểm bắt đầu. Số dưới đây dừng khi đã mở đúng đích. Nhập dữ liệu và lưu được ghi riêng.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb">
+    <thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead>
+    <tbody>
+      <tr><td>Tab Mệnh đề</td><td>Soạn thảo › ＋ tab › Mệnh đề. Lối Bảng lệnh đề xuất đi qua Ctrl+Shift+P › gõ «Mệnh đề» › Enter để mở tab, theo mẫu A11.</td><td>3. Đường Bảng lệnh 3 kể cả lượt gõ</td></tr>
+      <tr><td>Bảng đầy đủ</td><td>Soạn thảo › ray Mệnh đề › Mở trên hàng, hoặc Soạn thảo › ＋ tab › Mệnh đề › Mở bảng đầy đủ.</td><td>3 qua ray. 4 qua ＋ tab. 1 nếu đã ở tab</td></tr>
+      <tr><td>Thêm mệnh đề</td><td>Soạn thảo › ray Mệnh đề › + Thêm mệnh đề. Lối Bảng lệnh đề xuất dùng mục «Thêm mệnh đề» theo mẫu A11. Hủy bằng Esc. Tạo bằng nút Tạo mệnh đề sau khi điền đủ.</td><td>3 qua ray/Bảng lệnh. 1 từ tab. Thêm 1 để tạo sau khi nhập</td></tr>
+      <tr><td>Sửa lượt</td><td>Hàng lượt ở A8 › ⋯ hoặc chuột phải/Shift+F10 › Sửa lượt. Lưu giữ vị trí.</td><td>2 từ bảng, thêm 1 để lưu sau khi sửa</td></tr>
+      <tr><td>Xem tác động xóa đáp án</td><td>Hàng đáp án ở A8 › ⋯ hoặc chuột phải/Shift+F10 › Xóa đáp án…</td><td>2 từ bảng. Ghi xóa theo hợp đồng cần chốt</td></tr>
+      <tr><td>Xung đột</td><td>Soạn thảo › Kiểm tra › dòng cảnh báo. Hoặc từ cảnh báo trong tab Mệnh đề.</td><td>3 qua Kiểm tra. 1 từ tab đang mở</td></tr>
+      <tr><td>Lọc danh sách</td><td>Chọn điều kiện trong câu lọc A12. Xóa từng điều kiện hoặc Bỏ hết.</td><td>2 mỗi điều kiện, 1 để bỏ</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="interaction-heading">
+  <h2 id="interaction-heading">12 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo N7, A8 §1–5, A11 §3–4, A12 §3–4 và bảng phím §A6. Dấu — áp dụng cho cử chỉ hoặc hoàn tác không có trong hành vi đó.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb">
+    <thead><tr><th>Phần tử</th><th>Bấm · nhấp đôi · chuột phải · kéo</th><th>Rê và focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead>
+    <tbody>
+      <tr><td>＋ tab, mục Mệnh đề và ray Mệnh đề</td><td>Mở menu hoặc chuyển tab/khay · — · — · —</td><td>Hiện nhãn và đường viền focus.</td><td>Tab tới nút, Enter mở. ↑ ↓, Enter trong menu. Esc đóng và trả focus.</td><td>Focus tiêu đề hoặc dòng đã chọn ở đích.</td><td>Đóng tab hoặc khay về vị trí viết.</td></tr>
+      <tr><td>Mở bảng đầy đủ / Mở</td><td>Mở đúng mệnh đề · — · — · —</td><td>Nút có nhãn. Cả tên mệnh đề và mốc đích giữ ở đầu trang.</td><td>Tab, Enter.</td><td>Bảng A8 mở tại mốc nguồn. Focus hàng đích.</td><td>Quay lại.</td></tr>
+      <tr><td>Hàng người và cột lịch sử</td><td>Chọn cả hàng · — · — · —</td><td>Viền rõ, lịch sử mang tên người. Ở A8 lộ chú thích.</td><td>↑ ↓ chọn, Enter vào lịch sử, Esc về hàng. Tab rời vùng.</td><td>Cột bên hiện lịch sử theo hàng, bảng giữ mốc.</td><td>Chọn lại hàng trước.</td></tr>
+      <tr><td>Chú thích và Cách đọc bảng</td><td>Bấm hàng để đọc lịch sử / bấm Cách đọc để mở · — · — · —</td><td>Chú thích trên rê và focus. Lịch sử đọc cùng nội dung.</td><td>Enter/Space mở Cách đọc. Esc rời lịch sử.</td><td>Nhãn ngắn giữ trong ô, lời giải thích nằm cạnh hàng.</td><td>Thu lại bằng Cách đọc.</td></tr>
+      <tr><td>Cảnh báo ở tab và Kiểm tra</td><td>Mở đúng hàng A8 · — · — · —</td><td>Hiện tên, mốc và focus. Chữ phân biệt cảnh báo ngoài màu.</td><td>Tab, Enter.</td><td>Cuộn và focus hàng. Báo đang hiện tạm nếu lọc. Lỗi tải báo tại chỗ.</td><td>Quay lại nguồn.</td></tr>
+      <tr><td>Quay lại / Đóng tab</td><td>Trở về nguồn · — · — · —</td><td>Focus rõ.</td><td>Tab, Enter. Ctrl+W đóng tab.</td><td>Khôi phục đúng focus, hàng và vị trí cuộn.</td><td>—</td></tr>
+      <tr><td>+ Thêm mệnh đề</td><td>Mở form A8 §4 · — · — · —</td><td>Nút chính có nhãn và viền focus.</td><td>Tab, Enter mở. Esc đóng form khi không ghép chữ.</td><td>Focus Câu hỏi mệnh đề, điền sẵn mốc theo con trỏ.</td><td>Hủy trước khi tạo.</td></tr>
+      <tr><td>Form A8 §4–5</td><td>Nhập, chọn, tạo · — · — · —</td><td>Trường sai được đánh dấu. Focus trường sai đầu tiên.</td><td>Tab trong form, Enter thêm đáp án khi ở ô đáp án. Esc đóng lớp trên cùng.</td><td>Báo lỗi dưới trường. Tạo xong mở A8 tại mốc bắt đầu.</td><td>Hủy trước khi ghi. Hoàn tác tạo theo hợp đồng ghi cần chốt.</td></tr>
+      <tr><td>⋯ ở lượt và đáp án</td><td>Mở đúng menu · — · chuột phải cùng mục và thứ tự · —</td><td>Nút hiện khi rê hoặc focus hàng ở bảng thật. Bản thử để sẵn.</td><td>Shift+F10 hoặc Enter trên nút. ↑ ↓, Enter chọn, Esc trả focus.</td><td>Sửa tại vùng lượt. Xóa mở xem trước tác động.</td><td>Hủy hoặc Esc trước khi ghi.</td></tr>
+      <tr><td>Xem tác động xóa đáp án</td><td>Xem lượt đang dùng đáp án hoặc trở về · — · — · —</td><td>Đáp án và mốc bị tác động có chữ riêng.</td><td>Tab qua đích, Enter để xem lượt. Esc trả về menu nguồn. Enter không xác nhận xóa.</td><td>Hiện tham chiếu bị tác động. Chỉ xác nhận nếu xóa không hoàn tác được và sau khi chính sách đã chốt.</td><td>Nếu khôi phục được, toast có Hoàn tác và trả focus về hàng đã khôi phục. Cần chốt với chủ hợp đồng.</td></tr>
+      <tr><td>Người nói, Người nhận, Gắn với</td><td>Mở và chọn. Xong chốt nhiều lựa chọn · — · — · —</td><td>Focus ô lọc, nhãn đang chọn còn trên nút. Chia nhóm có tên.</td><td>Gõ lọc. ↑ ↓ đi trong nhóm. Enter chọn một, Space chọn nhiều. Esc đóng và trả focus.</td><td>Giá trị hiện trên nút. «Không có lựa chọn khớp» khi lọc trống.</td><td>Đổi giá trị hoặc Hủy sửa trước khi ghi.</td></tr>
+      <tr><td>Câu lọc, × và Bỏ hết</td><td>Mở chọn điều kiện, bỏ từng điều kiện hoặc tất cả · — · — · —</td><td>Hiện số khớp cạnh lựa chọn, kể cả 0. Focus không mất khi bỏ lọc.</td><td>Tab, ↑ ↓, Enter chọn, Esc đóng. Tab đến nút ×/Bỏ hết và Enter.</td><td>Cập nhật số và danh sách tại chỗ. Trống có chữ và nút bỏ lọc.</td><td>Chọn lại điều kiện trước.</td></tr>
+      <tr><td>Thử lại</td><td>Tải lại trong ngữ cảnh hiện tại · — · — · —</td><td>Nút có đường viền focus.</td><td>Tab, Enter.</td><td>Giữ nơi xem, báo đang tải và bắt lỗi tại chỗ.</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="metrics-heading">
+  <h2 id="metrics-heading">13 · Chỉ số</h2>
+  <p class="tk-sub">Theo F4 và quy chuẩn §3. Số trước lấy từ phiếu và F4. Số đo lát cắt ở 1440 × 900 chỉ đếm phần trong hộp .tk-app, ở trạng thái mặc định. Dự trù sau khi ghép dùng để P-T21 đo lại từng trạng thái toàn màn.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb metrics">
+    <thead><tr><th>Màn</th><th>Trước</th><th>Sau trong mẫu</th><th>Đích sau khi ghép</th></tr></thead>
+    <tbody>
+      <tr><td>Tab Mệnh đề</td><td>39 điều khiển / 1.070 ký tự (F4). 1 lối cụt Thêm.</td><td id="metric-tab">6 điều khiển / 235 ký tự, đích bấm nhỏ nhất 32 px.</td><td>40 mặc định khi thêm nút Mở bảng đầy đủ. 41 khi có cảnh báo riêng. Cảnh báo có điều khiển riêng để vào thẳng đúng lượt. Câu lọc ở chế độ danh sách. Đích chữ ≤ 1.200, lối cụt 0.</td></tr>
+      <tr><td>A8 · Bảng đầy đủ</td><td>30 điều khiển / 2.359 ký tự theo phiếu. F4 bản sao ghi 2.335 ký tự.</td><td id="metric-belief">4 điều khiển / 231 ký tự, đích bấm nhỏ nhất 26 px.</td><td>≤ 40 điều khiển, ≤ 2.000 ký tự. Cần giảm ròng ít nhất 359 ký tự theo mốc phiếu. Chuyển mọi mô tả lặp và chú giải dài khỏi vùng mặc định, giới hạn cột lịch sử theo vùng nhìn. Màn có thể dày vì phải đọc mệnh đề theo người và theo cảnh. Đo lại trạng thái chú thích, lịch sử, cột Chi tiết và dữ liệu dài.</td></tr>
+      <tr><td>Form và vùng lượt/đáp án</td><td>Thêm ra toast. Sửa và xóa đã lưu chưa có lối vào A0.</td><td id="metric-write">4 điều khiển / 138 ký tự, đích bấm nhỏ nhất 32 px.</td><td>0 lối cụt. 1 thao tác mở form. 2 thao tác tới sửa hoặc xem tác động từ A8. Các thao tác ghi cần hợp đồng trước khi hiện trong app.</td></tr>
+      <tr><td>Kiểm tra</td><td>0 lối mở từ cảnh báo xung đột Mệnh đề.</td><td id="metric-warning">2 điều khiển / 145 ký tự, đích bấm nhỏ nhất 32 px.</td><td>1 thao tác từ cảnh báo mở đúng hàng. Dùng vị trí dòng cảnh báo có sẵn, giữ ray ở một nhóm.</td></tr>
+      <tr><td>Danh sách và câu lọc</td><td>A8 có khung lọc riêng. Tab chưa có câu lọc A12.</td><td id="metric-filter">6 điều khiển / 189 ký tự, đích bấm nhỏ nhất 32 px.</td><td>3 trường khi chưa lọc. Dọn bớt hàng lọc lặp khi ráp A8. Giữ lọc chi tiết trong khung sẵn có. Mở bộ lọc là một trạng thái cần đo riêng.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note">Đích bấm tối thiểu 24 px, tối đa bốn cỡ chữ trong mỗi lát cắt app. Ở 1100 px, giữ bảng và lịch sử cạnh nhau khi đủ chỗ, bộ lọc xuống dòng theo độ rộng. Chiều ngang cuộn trong bảng Chi tiết A8.</p>
+</section>
+
+<section aria-labelledby="data-heading">
+  <h2 id="data-heading">14 · Đối chiếu dữ liệu</h2>
+  <p class="tk-sub">Theo 09 M6.2, 17 §3, DDL <code>m06_prop/0001_khoi_tao.sql</code> và danh mục lỗi. Các tên riêng, mốc, kết quả và cảnh báo trên bản thử là dữ liệu mẫu.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb">
+    <thead><tr><th>Chữ, số hoặc hành vi</th><th>Nguồn dữ liệu</th><th>Điểm cần chốt</th></tr></thead>
+    <tbody>
+      <tr><td>Câu hỏi, đang mở / đã đóng, Truyện</td><td><code>prop_propositions.question</code>, <code>status</code>, <code>context_id</code>. Nhãn Truyện theo ngữ cảnh A0.</td><td>—</td></tr>
+      <tr><td>Cảnh bắt đầu, hàng cảnh, khi Timeline tắt</td><td><code>prop_propositions.start_chapter_id</code>, <code>start_scene_id</code>; <code>prop_turns.turn_id</code>, <code>chapter_id</code>, <code>scene_id</code>, <code>sort</code>, <code>orphan_code</code>.</td><td>Giữ chính sách MD-04 và F8 cho cảnh bị xóa. Cần chốt cấu trúc đọc vị trí từ cảnh báo.</td></tr>
+      <tr><td>Người, đáp án và chú thích</td><td><code>prop_participants.subject_id</code> → hồ sơ Wiki; <code>prop_answers.answer_text</code>, <code>answer_version</code>, <code>is_final</code>; <code>prop_turns.leans_answer_id</code>, <code>leans_version</code>.</td><td>Cần chốt hợp đồng đọc lịch sử và nội dung niềm tin giữa M6/M7 theo mốc, kể cả khi M7 tắt.</td></tr>
+      <tr><td>Người nói, Người nhận, Gắn với</td><td>Hồ sơ Wiki theo 09 M6.2. Gắn với qua <code>prop_pins.profile_id</code>, <code>profile_kind</code>.</td><td>Cần chốt hợp đồng đọc/ghi người nói và người nhận theo lượt; <code>prop_participants</code> mô tả người tham gia cả mệnh đề.</td></tr>
+      <tr><td>Tạo, lưu sửa lượt, xóa đáp án</td><td>M6 sở hữu bản ghi và phiên bản. Khóa ngoại của lượt tham chiếu đáp án theo ID và phiên bản.</td><td>Cần chốt hợp đồng ghi và hoàn tác. Điều kiện xóa khi đáp án cuối, còn lượt, còn phiên bản/điểm kết thúc tham chiếu hoặc là đáp án cuối cùng. Trước khi chốt chỉ có lát cắt xem tác động.</td></tr>
+      <tr><td>Xung đột</td><td>A8 và F6 xác định phạm vi kiểm mệnh đề/đáp án. ID đích dựa trên các bản ghi M6.</td><td>Cần chốt quy tắc và hợp đồng trả cảnh báo, đích chính khi có nhiều lượt và kiểm lại khi cảnh báo cũ. Một người tin sai trong truyện có thể hoàn toàn hợp lệ.</td></tr>
+      <tr><td>Điều kiện và số khớp</td><td><code>prop_propositions.status</code>. Người qua <code>prop_participants</code>. Mốc qua <code>prop_turns</code>. Số khớp đếm sau khi giao các điều kiện.</td><td>Cần chốt hợp đồng tổng hợp cho vai trò theo mốc và cách nhớ lọc theo Truyện. Giữ ngữ nghĩa A8 §2.</td></tr>
+      <tr><td>Lỗi đọc / lỗi dữ liệu nhập</td><td><code>db.busy</code>, <code>input.invalid</code> trong <code>loi.toml</code> và chữ có sẵn ở <code>vi.json</code>.</td><td>Thiếu khóa riêng cho trường Câu hỏi, cảnh báo Mệnh đề và kho khóa ở màn này. TL chốt câu chữ khi tổng hợp.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="indexes-heading">
+  <h2 id="indexes-heading">15 · Đối chiếu F1, F2, F4, F5</h2>
+  <p class="tk-sub">Theo F1–F5 và 09 M6. Các dòng này đi cùng mẫu để cập nhật bảng canvas khi chốt.</p>
+  <div class="tk-box table-wrap"><table class="tk-tb">
+    <thead><tr><th>Bảng · neo</th><th>Nội dung cập nhật khi ghép</th></tr></thead>
+    <tbody>
+      <tr><td>F1 · nhánh Soạn thảo / Mệnh đề</td><td>Soạn thảo → ＋ tab hoặc ray Mệnh đề → Tab Mệnh đề → A8. Ray Mệnh đề → A8 và Thêm. Tab và Kiểm tra → đúng hàng xung đột A8. Quay lại từ A8 về nguồn. Tạo xong → A8 tại mốc bắt đầu.</td></tr>
+      <tr><td>F2 · Tab Mệnh đề, ray Mệnh đề, Bảng mệnh đề đầy đủ</td><td>Tab giữ 3 thao tác. Bảng đầy đủ 3 qua ray hoặc 4 qua ＋ tab, thêm 1 từ tab đang mở. Bổ sung hàng Thêm (3/1), Sửa lượt và Xem tác động (2 từ A8), Xung đột (3/1), câu lọc (2 mỗi điều kiện). Chi tiết ở mục 11.</td></tr>
+      <tr><td>F4 · Tab Mệnh đề / A8</td><td>Ghi số mẫu và số trước ở mục 13. Khi ghép, đo cả màn tại 1440 × 900 và 1100 px, gồm cảnh báo, chú thích đang mở và danh sách đang lọc. Giữ mốc 2.359 để nghiệm thu phiếu, ghi chú chênh 24 ký tự so với bản sao F4.</td></tr>
+      <tr><td>F5 N5 · Tab Mệnh đề</td><td>Có mẫu luồng và form đích ở mục 1, 3. Đánh dấu «Có mẫu luồng».</td></tr>
+      <tr><td>F5 N5 · Bảng đầy đủ và quyết định A1.2 hàng 13</td><td>«Có mẫu luồng» mục 2, 8. Sửa nhỏ mật độ có ở mục 4. Ghép toàn màn ở P-T21.</td></tr>
+      <tr><td>F5 N5 · Tạo, sửa lượt, xóa đáp án</td><td>«Có mẫu luồng · Cần chốt dữ liệu» mục 3, 8 và 14.</td></tr>
+      <tr><td>F5 N5 · Xung đột</td><td>«Có mẫu luồng · Cần chốt dữ liệu cảnh báo» mục 5, 8 và 14.</td></tr>
+      <tr><td>F5 N5 · Câu lọc A12</td><td>«Có mẫu sửa nhỏ» mục 6. Dùng cùng giá trị ở cả hai lối vào.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note">Ca kiểm gồm chọn hàng và lịch sử bằng bàn phím, ba bộ chọn lọc theo nhóm, hai nguồn cảnh báo và trả tiêu điểm, lọc trống rồi bỏ lọc, chỉ đọc và tắt mô-đun, tên dài, 5 chủ đề và Tương phản cao.</p>
+</section>
+</main>
+<script>
+const $ = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const byId = id => document.getElementById(id);
+const menuFor = button => byId(button.getAttribute('aria-controls'));
+const toggleMenu = (button, open, focus = true) => {
+  const menu = menuFor(button);
+  button.setAttribute('aria-expanded', open);
+  menu.hidden = !open;
+  if (focus) (open ? $('input, button', menu) : button)?.focus();
+};
+const activeMenus = () => all('.dd-btn[aria-expanded="true"]');
+const choiceText = button => button.firstChild.textContent.trim();
+const source = new Map();
+const filters = { status:'', person:'', chapter:'' };
+let returnButton;
+const selectPerson = (group, row, focus = true) => {
+  all('[role="option"]',group).forEach(option => {
+    option.setAttribute('aria-selected', option === row);
+    option.tabIndex = option === row ? 0 : -1;
+    menuFor(option).hidden = option !== row;
+  });
+  if (focus) row.focus();
+};
+const showState = name => {
+  if (name === 'many' && !$('#long-people').children.length) {
+    [['long-people',300,'Hồ sơ · Nguyễn Thị Ngọc Lan, người giữ sổ Cầu Bến Gió'],
+      ['long-chapters',500,'Chương · Cầu Bến Gió qua mùa nước nổi']].forEach(([id,count,label]) => {
+      const list = byId(id);
+      for (let index=1; index<=count; index++) {
+        const item = $('#long-item').content.cloneNode(true);
+        $('strong',item).textContent = `${label} ${index}`;
+        list.append(item);
+      }
+    });
+  }
+  all('[data-state]').forEach(panel => panel.hidden = panel.dataset.state !== name);
+  $('#state-heading').textContent = $(`[data-state="${name}"]`).dataset.title;
+};
+const refreshFilters = () => {
+  const results = all('[data-result]');
+  const matches = (row, key, value) => !value || row.dataset[key].split(' ').includes(value);
+  results.forEach(row => row.hidden = !Object.entries(filters).every(([key,value]) => matches(row,key,value)));
+  const count = results.filter(row => !row.hidden).length;
+  $('#result-count').textContent = count;
+  $('#filter-empty').hidden = count !== 0;
+  $('[data-clear="all"]').hidden = !Object.values(filters).some(Boolean);
+  all('[data-filter]').forEach(field => {
+    const key = field.dataset.filter;
+    all('[data-choice]',field).forEach(option => {
+      const value = option.dataset.choice;
+      const selected = value === filters[key];
+      option.setAttribute('aria-pressed', selected);
+      if (selected) $('[data-value]',field).textContent = choiceText(option);
+      $('[data-count]',option).textContent = results.filter(row => Object.entries(filters)
+        .every(([fieldKey,current]) => matches(row,fieldKey,fieldKey === key ? value : current))).length;
+    });
+    $(`[data-clear="${key}"]`).hidden = !filters[key];
+  });
+};
+const fold = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+const searchPicker = input => {
+  const picker = input.closest('[data-picker]');
+  if (!picker) return;
+  all('[data-pick]',picker).forEach(option => option.hidden = !fold(option.textContent).includes(fold(input.value.trim())));
+  all('[role="group"]',picker).forEach(group => group.hidden = !$('[data-pick]:not([hidden])',group));
+  $('[data-no-options]',picker).hidden = !!$('[data-pick]:not([hidden])',picker);
+};
+const showPlace = button => {
+  all('[data-place]').forEach(place => place.setAttribute('aria-pressed', place === button));
+  $('#filter-place').textContent = button.dataset.place;
+};
+const reset = () => {
+  document.documentElement.dataset.chuDe = 'sang';
+  activeMenus().forEach(button => toggleMenu(button,false,false));
+  all('[data-people]').forEach(group => selectPerson(group,$('[role="option"]',group),false));
+  ['edit-turn','answer-impact','conflict-row','source-filter'].forEach(id => byId(id).hidden = true);
+  $('#full-row h4').textContent = 'Ai làm vỡ chậu cây?';
+  $('#current-scene').textContent = 'Cảnh 20.6';
+  all('[data-picker] form').forEach(form => { form.reset(); searchPicker($('input',form)); });
+  all('[data-pick][aria-pressed]').forEach(option => option.setAttribute('aria-pressed', option.hasAttribute('data-default')));
+  all('[data-picker] [data-value]').forEach(label => label.textContent = label.dataset.value);
+  all('[data-filter]').forEach(field => filters[field.dataset.filter] = '');
+  refreshFilters(); showPlace($('[data-place]'));
+  all('form').filter(form => form.contains($('#states')) || form.contains($('#question'))).forEach(form => form.reset());
+  showState('ready');
+};
+$('#reset').addEventListener('click',reset);
+$('#theme').addEventListener('change',event => document.documentElement.dataset.chuDe = event.target.value);
+$('#states').addEventListener('change',event => showState(event.target.value));
+document.addEventListener('submit',event => event.preventDefault());
+document.addEventListener('input',event => searchPicker(event.target));
+document.addEventListener('click',event => {
+  const button = event.target.closest('button');
+  activeMenus().forEach(open => {
+    if (!open.closest('.dd').contains(event.target)) toggleMenu(open,false,false);
+  });
+  if (!button) return;
+  const data = button.dataset;
+  const wrapper = button.closest('.dd');
+  const opener = wrapper && $('.dd-btn',wrapper);
+  if (button === opener) toggleMenu(button,button.getAttribute('aria-expanded') !== 'true');
+  if (button.matches('[role="option"]')) selectPerson(button.closest('[data-people]'),button,false);
+  if (data.focus && !data.reveal) { if (opener) toggleMenu(opener,false,false); byId(data.focus).focus(); }
+  if (data.reveal) {
+    const panel = byId(data.reveal);
+    source.set(panel,opener || button);
+    if (opener) toggleMenu(opener,false,false);
+    panel.hidden = false; panel.focus();
+  }
+  if (data.hide) { const panel = byId(data.hide); panel.hidden = true; source.get(panel)?.focus(); }
+  if (data.destination) {
+    returnButton = button;
+    const tab = button.closest('#tab-sample');
+    if (tab) {
+      const name = $('[aria-selected="true"] strong',tab).textContent;
+      const group = $('#belief-sample [data-people]');
+      const person = all('[role="option"]',group).find(row => $('strong',row).textContent === name);
+      if (person) selectPerson(group,person,false);
+    }
+    const item = button.closest('[data-result]');
+    const conflict = data.destination === 'conflict-row';
+    $('#full-row h4').textContent = item ? $('strong',item).textContent : 'Ai làm vỡ chậu cây?';
+    $('#current-scene').textContent = conflict ? 'Cảnh 20.4' : item?.dataset.scene || 'Cảnh 20.6';
+    $('#conflict-row').hidden = !conflict;
+    $('#source-filter').hidden = !conflict || !$('#filter-sample [data-result]').hidden;
+    byId(data.destination).focus();
+  }
+  if ('back' in data) (returnButton || $('[data-destination="full-row"]')).focus();
+  if ('pick' in data) {
+    const label = $('[data-value]',opener);
+    if (wrapper.hasAttribute('data-multiple')) {
+      button.setAttribute('aria-pressed',button.getAttribute('aria-pressed') !== 'true');
+      const selected = all('[data-pick][aria-pressed="true"]',wrapper);
+      label.textContent = selected.map(option => option.textContent).join(', ') || 'Chưa chọn';
+    } else { label.textContent = button.textContent; toggleMenu(opener,false); }
+  }
+  if ('closePicker' in data) toggleMenu(opener,false);
+  if ('choice' in data) {
+    filters[wrapper.dataset.filter] = data.choice;
+    refreshFilters(); toggleMenu(opener,false);
+  }
+  if (data.clear) {
+    Object.keys(filters).filter(key => data.clear === 'all' || key === data.clear).forEach(key => filters[key] = '');
+    refreshFilters();
+    const field = data.clear === 'all' ? 'status' : data.clear;
+    $(`[data-filter="${field}"] .dd-btn`).focus();
+  }
+  if (data.place) showPlace(button);
+  if (data.stateTo) {
+    const select = $('#states');
+    all('option',select).forEach(option => option.selected = option.value === data.stateTo);
+    showState(data.stateTo); $(`[data-state="${data.stateTo}"]`).focus();
+  }
+});
+document.addEventListener('contextmenu',event => {
+  const row = event.target.closest('[data-menu-row]');
+  if (!row) return;
+  event.preventDefault(); toggleMenu($('.dd-btn',row),true);
+});
+document.addEventListener('keydown',event => {
+  if (event.isComposing || event.keyCode === 229) return;
+  const target = event.target;
+  const person = target.closest('[role="option"]');
+  const group = target.closest('[data-people]');
+  const opener = activeMenus().find(button => button.closest('.dd').contains(target));
+  if (event.key === 'Escape' && opener) { event.preventDefault(); toggleMenu(opener,false); return; }
+  if (event.key === 'Escape' && target.closest('.history')) { event.preventDefault(); $('[aria-selected="true"]',group).focus(); return; }
+  const inline = target.closest('#edit-turn, #answer-impact');
+  if (event.key === 'Escape' && inline && source.has(inline)) { inline.hidden = true; source.get(inline).focus(); return; }
+  const row = target.closest('[data-menu-row]');
+  if (row && event.shiftKey && event.key === 'F10') { event.preventDefault(); toggleMenu($('.dd-btn',row),true); return; }
+  if (person && event.key === 'Enter') { event.preventDefault(); menuFor(person).focus(); return; }
+  if (!['ArrowUp','ArrowDown'].includes(event.key) || (!person && !opener)) return;
+  const options = person ? all('[role="option"]',group) : all('button',menuFor(opener)).filter(option => !option.closest('[hidden]'));
+  if (!options.length) return;
+  event.preventDefault();
+  const delta = event.key === 'ArrowUp' ? -1 : 1;
+  const current = options.indexOf(target);
+  const next = options[current < 0 ? (delta === 1 ? 0 : options.length - 1) : (current + delta + options.length) % options.length];
+  if (person) selectPerson(group,next); else next.focus();
+});
+</script>
+</body>
+</html>
