@@ -1,0 +1,878 @@
+<!doctype html>
+<!-- Dữ liệu mẫu tạm, không phải hợp đồng. Bảng A10 và A11 là đích của các lát cắt ghép. -->
+<html lang="vi" data-chu-de="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Ghép Bộ công cụ vào vùng viết</title>
+<style>
+:where(.tkx) button{font:inherit;color:inherit;cursor:pointer}
+.tkx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
+.tkx *{box-sizing:border-box}
+.tkx .seg{margin:0}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app{overflow:hidden}
+.tk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb{font-size:12.5px;color:var(--muted)}
+.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+:root {
+  --bg:#f3f5f2; --bg2:#e9eee9; --surface:#fff; --ink:#20302a; --ink2:#3a4a42;
+  --muted:#58655e; --line:#cfd8d0; --line2:#e8ede8; --ctl:#77857d;
+  --accent:#325f4b; --onaccent:#fff; --sel:#e3eae4; --focus:#1d5fd0;
+  --warn:#8f5409; --err:#8a2a1d; --color-toast:#233d32;
+}
+[data-chu-de="giay-am"] {
+  --bg:#f4efe3; --bg2:#efe9db; --surface:#fffaee; --ink:#2c332a; --ink2:#3d453a;
+  --muted:#5c6558; --line:#d9d0bc; --line2:#eee6d5; --ctl:#7a8274;
+  --accent:#3a6049; --sel:#e5e7d4; --focus:#1d5fd0; --color-toast:#304434;
+}
+[data-chu-de="nga"] {
+  --bg:#f5f3ed; --bg2:#eeebe2; --surface:#fffdf5; --ink:#302c25; --ink2:#484235;
+  --muted:#635c51; --line:#d8d0bd; --line2:#ede6d7; --ctl:#877962;
+  --accent:#6b562d; --sel:#eee4cd; --focus:#1d5fd0; --color-toast:#4c3c24;
+}
+[data-chu-de="dong-co"] {
+  --bg:#e8eee5; --bg2:#dfe8da; --surface:#f6faf2; --ink:#273829; --ink2:#3c503d;
+  --muted:#4c6251; --line:#c2d3be; --line2:#e0eadb; --ctl:#738670;
+  --accent:#305c40; --sel:#dbead7; --focus:#1948aa; --color-toast:#203e30;
+}
+[data-chu-de="toi"] {
+  color-scheme:dark;
+  --bg:#191f1c; --bg2:#222b26; --surface:#26312b; --ink:#ecf3ec; --ink2:#d3e0d5;
+  --muted:#aec2b1; --line:#485a4e; --line2:#35463c; --ctl:#829b88;
+  --accent:#b5d5ba; --onaccent:#16271c; --sel:#394c40; --focus:#a8caff;
+  --warn:#f1c278; --err:#ffb29d; --color-toast:#b5d5ba;
+}
+@media (forced-colors:active) {
+  :root, [data-chu-de] {
+    --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --ink2:CanvasText;
+    --muted:CanvasText; --line:ButtonBorder; --line2:ButtonBorder; --ctl:ButtonBorder;
+    --accent:Highlight; --onaccent:HighlightText; --sel:Canvas; --focus:Highlight;
+    --warn:CanvasText; --err:CanvasText; --color-toast:Highlight;
+  }
+  .switch[aria-checked="true"] .switch-track { forced-color-adjust:none; }
+}
+body { margin:0; }
+.doc + h3, .tk-note + h3 { margin-top:18px; }
+@media (hover:none) { #kit-row details { opacity:1; } }
+[hidden] { display:none !important; }
+html { scroll-padding-top:16px; }
+h3, h4, p, dl { margin:0; }
+a { color:var(--accent); text-underline-offset:3px; }
+.panel :is(a, summary), .doc :is(a, summary) { min-height:24px; }
+:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+header .tk-row { margin-top:16px; }
+header > .tk-note { margin-top:10px; }
+.jump { display:flex; gap:8px 18px; flex-wrap:wrap; margin-top:16px; font-size:13px; }
+.jump a { display:inline-flex; align-items:center; min-height:24px; }
+button, select, input { font:inherit; }
+.btn, .dd-btn {
+  display:inline-flex; align-items:center; justify-content:center; min-height:32px; min-width:32px;
+  padding:5px 12px; border:1px solid var(--ctl); border-radius:8px; background:var(--surface);
+  color:var(--ink); font-size:13px; text-decoration:none; text-align:left;
+}
+.btn:hover, .dd-btn:hover, summary:hover { background:var(--sel); }
+.btn.pri { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:600; }
+.btn.ghost { border-color:transparent; background:transparent; }
+.btn.ghost:hover { border-color:var(--ctl); }
+.btn.danger, .err { color:var(--err); }
+.tk-app { font-size:14px; line-height:1.45; }
+.tk-top .crumb { font-size:13px; }
+.tk-top h3 { font-size:18px; }
+.tk-app .tk-lbl, .tk-app .btn, .tk-app .dd-btn { font-size:13px; }
+.tk-top { justify-content:space-between; }
+.sample + .sample { margin-top:12px; }
+.panel { padding:16px 20px; display:grid; gap:12px; }
+.panel > p { max-width:70ch; }
+.sample > .panel { max-height:calc(900px - 65px); overflow:auto; }
+.sample .small { font-size:13px; color:var(--muted); }
+.sample h4 { font-size:14px; }
+.sample .tk-note { font-size:13px; }
+.tag { display:inline-flex; align-items:center; padding:3px 9px; border:1px solid var(--line); border-radius:100px; background:var(--bg); color:var(--ink2); font-size:13px; overflow-wrap:anywhere; }
+.list { display:grid; }
+.line { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 18px; align-items:center; padding:10px 0; border-top:1px solid var(--line2); }
+.line strong { overflow-wrap:anywhere; }
+.line p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.line .hint {
+  display:none; position:absolute; z-index:2; inset-inline-start:0; top:calc(100% - 6px);
+  max-width:min(42ch,100%); padding:6px 9px; white-space:normal; pointer-events:none;
+  border:1px solid var(--line); border-radius:7px; background:var(--surface);
+}
+.line:has(+ .preview:not([hidden])) .hint { display:none; }
+.line:is(:hover,:focus-within) .hint { display:block; }
+summary { cursor:pointer; min-height:32px; padding:5px 8px; border-radius:7px; }
+.seg { display:flex; gap:1px; flex-wrap:wrap; }
+.seg button { border-radius:0; }
+.seg button:first-child { border-radius:8px 0 0 8px; }
+.seg button:last-child { border-radius:0 8px 8px 0; }
+.seg button[aria-pressed="true"] { background:var(--accent); color:var(--onaccent); }
+.menu { max-width:360px; padding:4px; border:1px solid var(--ctl); border-radius:8px; background:var(--surface); }
+.menu .btn { width:100%; justify-content:flex-start; }
+.slot { padding:10px 12px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:8px; background:var(--bg); }
+.switch { display:inline-flex; gap:8px; align-items:center; }
+.switch-track { display:inline-flex; align-items:center; width:32px; height:18px; padding:2px; border:1px solid var(--ctl); border-radius:12px; }
+.switch-track::after { content:""; width:12px; height:12px; border-radius:50%; background:currentColor; }
+.switch[aria-checked="true"] .switch-track { justify-content:flex-end; color:var(--onaccent); background:var(--accent); }
+.preview dl { display:grid; gap:8px; }
+.preview dl > div { display:grid; grid-template-columns:5rem minmax(0,1fr); gap:8px; }
+.preview dt { font-weight:600; }
+.preview dd { margin:0; color:var(--ink2); }
+#kit-row details { opacity:0; }
+#kit-row:is(:hover,:focus-within) details, #kit-row details[open] { opacity:1; }
+[data-pack][aria-pressed="true"] { border-color:var(--accent); background:var(--sel); font-weight:600; }
+.toast { color:var(--onaccent); background:var(--color-toast); padding:6px 7px 6px 12px; border-radius:8px; max-width:max-content; }
+.doc { border:1px solid var(--line); border-radius:12px; background:var(--surface); overflow:auto; }
+.doc table { width:100%; border-collapse:collapse; font-size:13px; }
+.doc th, .doc td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.doc th { background:var(--bg2); }
+.doc tr:last-child td { border-bottom:0; }
+.doc :is(th,td) { overflow-wrap:anywhere; }
+.doc ul, .doc ol { margin:0; padding-left:26px; }
+.doc li { margin-block:6px; }
+.spec { margin-top:10px; padding:5px 12px 10px; }
+.spec > summary { font-size:13px; font-weight:600; }
+.spec > ol { font-size:13px; line-height:1.45; }
+.rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; }
+.rule { padding:14px; font-size:13px; line-height:1.5; }
+.rule p { margin-top:5px; color:var(--ink2); }
+@media (max-width:720px) {
+  .tkx .tk-pg { padding:26px 16px 48px; }
+  .tkx h1 { font-size:30px; }
+  .line { grid-template-columns:minmax(0,1fr); }
+  .doc table { min-width:640px; }
+}
+</style>
+</head>
+<body class="tkx">
+<form id="sample-values"></form>
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Công cụ và kiểm tra · Soạn thảo, Truyện và Quyển</p>
+  <h1>Đổi công cụ ngay tại chỗ đang viết.</h1>
+  <p class="tk-lead">Công cụ và kiểm tra mở ở đúng Truyện hoặc Quyển. Bật Ngang, Làn ngay trong Timeline của Truyện đang viết qua hai thao tác. Xem tác động trước khi đổi mức và quay lại đúng chỗ đang làm.</p>
+  <div class="tk-row">
+    <label class="tk-lbl" for="theme">Chủ đề</label>
+    <select class="dd-btn" id="theme" form="sample-values">
+      <option value="sang">Sáng</option><option value="giay-am">Giấy ấm</option><option value="nga">Ngà</option><option value="dong-co">Đồng cỏ</option><option value="toi">Tối</option>
+    </select>
+    <button class="btn" type="button" id="reset">Đặt lại</button>
+  </div>
+  <p class="tk-note">Dữ liệu mẫu tạm, không phải hợp đồng. Các lát cắt minh họa phần ghép mới của Trang tổng. Phiếu dựng sẽ nối đích A10, A11 và trả focus theo đặc tả.</p>
+  <nav class="jump" aria-label="Mục trên bảng">
+    <a href="#quyen">Quyển</a><a href="#doi-muc">Đổi mức</a><a href="#quy-tac">Ẩn và hiện công cụ</a><a href="#mac-dinh">Truyện mới</a><a href="#luong">Luồng ghép vào A0</a><a href="#tuong-tac">Bảng tương tác</a>
+  </nav>
+</header>
+
+<section id="quyen">
+  <h2>1 · Công cụ và kiểm tra của Quyển</h2>
+  <p class="tk-sub">Theo A10 §1, §4, A1.2 §4 hàng 8 và F2 s4, s6. Ví dụ Mùa gió chướng, Quyển Gió trở mùa, Chương 12 Cầu Bến Gió.</p>
+  <div class="tk-box tk-app sample" data-measure="quyen">
+    <div class="tk-top"><div><div class="crumb">Soạn thảo › Cầu Bến Gió</div><h3>Thêm công cụ</h3></div><span class="tag">Quyển Gió trở mùa</span></div>
+    <div class="panel">
+      <details>
+        <summary>Công cụ nâng cao</summary>
+        <div class="menu"><button class="btn ghost" data-open="quyen-route">Mở Công cụ và kiểm tra của Quyển…</button></div>
+      </details>
+      <details>
+        <summary>Công cụ chưa bật</summary>
+        <div class="menu"><button class="btn ghost" data-open="quyen-route">Mở Công cụ và kiểm tra…</button></div>
+      </details>
+      <details>
+        <summary>Bảng lệnh · Ctrl+Shift+P</summary>
+        <div class="menu"><button class="btn ghost" data-open="quyen-route">Công cụ và kiểm tra của Quyển…</button></div>
+      </details>
+      <div class="slot" id="quyen-route" data-stage hidden>
+        <h4 tabindex="-1">Công cụ và kiểm tra · Gió trở mùa</h4>
+        <p>Theo Truyện Mùa gió chướng. Mục đổi riêng hiện Khác Truyện.</p>
+        <button class="btn ghost" data-close>Quay lại</button>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Dải đích ghi phạm vi A10. Cấu hình chung của Quyển vẫn mở được khi các mô-đun tùy chọn tắt.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Công cụ và kiểm tra của Quyển, A0 → A10, Quyển Gió trở mùa.</li>
+      <li><strong>Lối vào và lối ra.</strong> Mở từ Thêm công cụ (3) hoặc Bảng lệnh (2); Quay lại/Esc (1), focus về mục mở hoặc điểm trước Bảng lệnh.</li>
+      <li><strong>Bố cục.</strong> Menu neo ở Công cụ nâng cao, đích A10 trong khung nội dung. Tiêu đề ghi Quyển, dòng nguồn ghi Theo Truyện nếu kế thừa.</li>
+      <li><strong>Thành phần tái dùng.</strong> MenuButton, MenuList, Button, bảng A10 §1 và A11 §3.</li>
+      <li><strong>Bảng tương tác.</strong> Mở Công cụ và kiểm tra, Thêm công cụ và Bảng lệnh. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> Bình thường: “Theo Truyện Mùa gió chướng.” Thiếu Quyển: “Chọn một Quyển để xem công cụ.” Kho chỉ đọc vẫn xem cấu hình; các trạng thái đọc, lỗi và tên dài dùng mục 14.</li>
+      <li><strong>Chỉ số.</strong> 4 → 3 từ vùng viết (2 từ Bảng lệnh); số lối toast 3–4 → 0 theo thiết kế.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> cfg_scope_get và nguồn hiệu lực theo Quyển. Cần chốt vị trí A0 của lối gọi thứ tư. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="tinh-chinh">
+  <h2>2 · Tinh chỉnh, cột công cụ và Bộ của tôi</h2>
+  <p class="tk-sub">Theo A10 §1 bước 3, §3, T4 §1 và F5 N3. Mở đúng dòng cần chỉnh; cột công cụ nhận cấu hình sau khi áp.</p>
+  <div class="tk-box tk-app sample" data-measure="tinh-chinh">
+    <div class="tk-top"><div><div class="crumb">Truyện › Mùa gió chướng</div><h3>Bộ công cụ</h3></div></div>
+    <div class="panel">
+      <button class="btn" data-open="tinh-route">Tinh chỉnh…</button>
+      <div class="slot" id="tinh-route" data-stage hidden>
+        <h4 tabindex="-1">Công cụ và kiểm tra · Mùa gió chướng</h4>
+        <p>Tinh chỉnh từng công cụ</p><button class="btn ghost" data-close>Quay lại</button>
+      </div>
+      <div class="tk-row"><strong>Cột công cụ</strong><span class="tag">Mục lục</span><span class="tag" id="rail-timeline">Timeline</span><span class="tag" id="rail-wiki">Wiki</span><span class="tag">Kiểm tra</span></div>
+      <div class="line" id="kit-row">
+        <div><strong id="kit-name">Bộ viết Mùa gió chướng</strong><p class="small">Bộ của tôi</p></div>
+        <details><summary>Thao tác với bộ</summary><div class="menu">
+          <button class="btn ghost" data-open="kit-rename">Đổi tên…</button>
+          <button class="btn ghost" data-open="kit-delete">Xóa bộ…</button>
+        </div></details>
+      </div>
+      <form class="panel slot" id="kit-rename" data-stage hidden>
+        <h4 tabindex="-1">Đổi tên bộ công cụ</h4>
+        <label for="new-name">Tên bộ công cụ</label>
+        <input class="dd-btn" id="new-name" value="Bộ viết Mùa gió chướng" required>
+        <div class="tk-row"><button class="btn pri">Lưu tên</button><button type="button" class="btn ghost" data-close>Hủy</button></div>
+      </form>
+      <div class="panel slot" id="kit-delete" data-stage hidden>
+        <h4 tabindex="-1">Xóa bộ đã lưu?</h4>
+        <p>Cấu hình đã áp vào Truyện và Quyển vẫn giữ nguyên.</p>
+        <div class="tk-row"><button class="btn danger" data-result="kit-empty">Xóa bộ</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="slot" id="kit-empty" tabindex="-1" hidden><strong>Chưa có bộ của tôi.</strong> Dùng Lưu thành bộ của tôi trên trang Công cụ và kiểm tra để tạo bộ.</div>
+      <p class="small" id="kit-status" role="status"></p>
+    </div>
+  </div>
+  <p class="tk-note">Chỉ vẽ mục menu và nội dung thay đổi của form A3/F24. Mẫu chọn phương án có xác nhận cho trường hợp danh mục chưa hỗ trợ phục hồi. Xem Cần chốt trước khi dựng.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Tinh chỉnh ở Truyện và menu Bộ của tôi trong A10; ray theo Quyển hiệu lực.</li>
+      <li><strong>Lối vào và lối ra.</strong> Chip → Tinh chỉnh (2 từ trang Truyện). Danh sách → Thao tác với bộ → Đổi tên hoặc Xóa (2 để mở, 3 để lưu/xóa). Áp/Quay lại (1) về hàng hoặc Tinh chỉnh.</li>
+      <li><strong>Bố cục.</strong> Nút ở cuối hộp, menu nằm bên phải tên bộ. Khối Tinh chỉnh của A10 mở sẵn ở đích. Ray nhận cấu hình sau áp.</li>
+      <li><strong>Thành phần tái dùng.</strong> Button, MenuList, TextField và Form A3; mẫu A10 và ray T4.</li>
+      <li><strong>Bảng tương tác.</strong> Mở Tinh chỉnh, Đổi tên, Xóa bộ và Áp thay đổi. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Chưa có bộ của tôi.”, “Không tìm thấy bộ công cụ phù hợp.”, “Đang đọc bộ công cụ…”, “Nhập tên bộ công cụ.” Tên dài bọc dòng; khi kho chỉ đọc chỉ mở chi tiết. Xem mục 14.</li>
+      <li><strong>Chỉ số.</strong> Tinh chỉnh chưa có → 2 từ trang Truyện. Ray cập nhật 0 thao tác thêm.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> user_kits, kit_applies và cfg_scope_get. Cần chốt hợp đồng đọc/lưu/đổi tên/xóa và phục hồi. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="doi-muc">
+  <h2>3 · Timeline Ngang, Làn và Wiki × Timeline</h2>
+  <p class="tk-sub">Theo 17 §4.2, §4.4, A5 §5, F2 t2, t3 và F5 N7. Mỗi lối lấy Truyện từ tab đang mở.</p>
+  <div class="tk-box tk-app sample" data-measure="timeline">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Timeline</div><h3>Thứ tự kể</h3></div><span class="tag" id="timeline-level">Cơ bản</span></div>
+    <div class="panel">
+      <div class="tk-row">
+        <button class="btn" data-open="timeline-preview">Bật Ngang, Làn</button>
+        <span class="tag" id="timeline-views" tabindex="-1" hidden>Ngang · Làn</span>
+      </div>
+      <div class="slot preview panel" id="timeline-preview" data-stage hidden>
+        <h4 tabindex="-1">Xem trước · Mùa gió chướng</h4>
+        <dl><div><dt>Đổi</dt><dd>Timeline · Cơ bản → Nâng cao.</dd></div>
+          <div><dt>Bật</dt><dd>Lối Ngang, Làn trong Timeline.</dd></div>
+          <div><dt>Giữ</dt><dd>Cảnh, Arc và thứ tự kể hiện tại.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="timeline-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="toast tk-row" id="timeline-toast" hidden><span role="status">Đã bật Timeline Nâng cao.</span><button class="btn" data-undo>Hoàn tác</button></div>
+    </div>
+  </div>
+  <div class="tk-box tk-app sample" data-measure="wiki">
+    <div class="tk-top"><div><div class="crumb">Soạn thảo › Mùa gió chướng</div><h3>Wiki × Timeline</h3></div></div>
+    <div class="panel">
+      <details id="wiki-menu"><summary>Hiển thị · Gọn</summary>
+        <div class="menu"><button class="btn ghost" data-open="wiki-route">Đổi mức Wiki × Timeline…</button></div>
+      </details>
+      <div class="slot preview panel" id="wiki-route" data-stage hidden>
+        <h4 tabindex="-1">Dữ kiện theo mốc · Mùa gió chướng</h4>
+        <dl><div><dt>Đổi</dt><dd>Dữ kiện theo mốc · Cơ bản → Nâng cao.</dd></div>
+          <div><dt>Bật</dt><dd>Ai biết, tiết lộ và mốc đang thử.</dd></div>
+          <div><dt>Giữ</dt><dd>Wiki và Timeline ở mức hiện tại.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="wiki-toast">Áp thay đổi</button><button class="btn ghost" data-close>Quay lại</button></div>
+      </div>
+      <div class="toast tk-row" id="wiki-toast" hidden><span role="status">Đã đổi mức Dữ kiện theo mốc.</span><button class="btn" data-undo>Hoàn tác</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Ngang, Làn dùng hộp xem trước tại chỗ. Lối từ Hiển thị mở đúng mô-đun Dữ kiện theo mốc trong A10 phạm vi Truyện và đặt đề xuất vào xem trước. Quyển đang xem và vị trí cuộn được giữ khi quay lại.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Đổi mức ở tab Timeline hoặc Wiki × Timeline, phạm vi Truyện.</li>
+      <li><strong>Lối vào và lối ra.</strong> Timeline → Bật Ngang, Làn → Áp (2 tại tab). Wiki × Timeline → Hiển thị → Đổi mức → Áp (3 tại tab). Hủy hoặc Quay lại (1), giữ lựa chọn và vị trí tab đang xem.</li>
+      <li><strong>Bố cục.</strong> Nút bổ sung trên thanh Timeline; mục bổ sung trong menu Hiển thị. A11 tại chỗ hoặc A10 đặt focus dòng Dữ kiện theo mốc.</li>
+      <li><strong>Thành phần tái dùng.</strong> Button, MenuList, Dialog, mẫu A10 §3, A11 §3 và A5 §5.</li>
+      <li><strong>Bảng tương tác.</strong> Bật Ngang, Làn, Hiển thị, Đổi mức Wiki × Timeline, Áp/Hủy và Hoàn tác. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Timeline · Cơ bản”, “Đã bật Timeline Nâng cao.” Giữ biến thể A5 thiếu nguồn; tên dài xuống dòng trong xem trước; tải, lỗi, kho khóa ở mục 14.</li>
+      <li><strong>Chỉ số.</strong> 5 → 2 tại Timeline, 3 từ điều hướng. Wiki × Timeline 4 đến Cài đặt → 3 tới áp từ tab.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> cfg_scope_get, cfg_module_set; Timeline và Dữ kiện theo mốc theo 17 §4.2. Cần chốt nguồn số liệu xem trước. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="nang-cao">
+  <h2>4 · Bật từ Công cụ nâng cao và từ đoạn đang chọn</h2>
+  <p class="tk-sub">Theo A0 dòng 265–271, T2 §1, §4, T4 §3, A12 P11 và A11 §3. Mô tả một dòng theo N12; bấm công tắc để xem tác động.</p>
+  <div class="tk-box tk-app sample" data-measure="nang-cao">
+    <div class="tk-top"><div><div class="crumb">Soạn thảo › Cầu Bến Gió</div><h3>Công cụ nâng cao</h3></div><span class="tag">Quyển Gió trở mùa</span></div>
+    <div class="panel">
+      <div class="line">
+        <div><strong>Mệnh đề</strong><p id="prop-desc" class="small">Theo dõi mệnh đề và lượt xuất hiện.</p><p class="hint small">Bật Wiki ở Cơ bản nếu Quyển chưa dùng Wiki.</p></div>
+        <button class="btn switch" id="prop-switch" role="switch" aria-label="Mệnh đề" aria-describedby="prop-desc" aria-checked="false" data-open="prop-preview" data-off="prop-off"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+      </div>
+      <div class="slot preview panel" id="prop-preview" data-stage hidden>
+        <h4 tabindex="-1">Bật Mệnh đề · Gió trở mùa</h4>
+        <dl><div><dt>Bật</dt><dd>Mệnh đề và Wiki ở Cơ bản.</dd></div><div><dt>Giữ</dt><dd>Cấu hình của Truyện Mùa gió chướng.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="prop-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="slot preview panel" id="prop-off" data-stage hidden>
+        <h4 tabindex="-1">Tắt Mệnh đề · Gió trở mùa</h4>
+        <dl><div><dt>Tắt</dt><dd>Lối tạo mệnh đề và ghi lượt mới.</dd></div><div><dt>Giữ</dt><dd>Mệnh đề và lượt đã ghi được giữ trong kho.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="prop-off-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="toast tk-row" id="prop-toast" hidden><span role="status">Đã bật Mệnh đề.</span><button class="btn" data-undo>Hoàn tác</button></div>
+      <div class="toast tk-row" id="prop-off-toast" hidden><span role="status">Đã tắt Mệnh đề.</span><button class="btn" data-undo>Hoàn tác</button></div>
+      <button class="btn ghost" data-open="module-route">Mở Công cụ và kiểm tra…</button>
+      <div class="slot" id="module-route" data-stage hidden><h4 tabindex="-1">Công cụ và kiểm tra · Gió trở mùa</h4><p>Tinh chỉnh từng công cụ</p><button class="btn ghost" data-close>Quay lại</button></div>
+    </div>
+  </div>
+  <div class="tk-box tk-app sample" data-measure="gan-canh">
+    <div class="tk-top"><div><div class="crumb">Cầu Bến Gió › Cột Timeline</div><h3>Gắn cảnh</h3></div><span class="tag">Đã chọn đoạn</span></div>
+    <div class="panel">
+      <button class="btn" data-open="scene-preview">Xem cách bật gắn cảnh…</button>
+      <div class="slot preview panel" id="scene-preview" data-stage hidden>
+        <h4 tabindex="-1">Bật Dàn ý nâng cao · Gió trở mùa</h4>
+        <dl><div><dt>Bật</dt><dd>Gắn đầu và cuối cảnh vào đoạn đã chọn.</dd></div><div><dt>Giữ</dt><dd>Đoạn đang chọn và các neo cảnh đã có.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="scene-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <p class="slot" id="scene-ready" tabindex="-1" hidden>Chọn cảnh trong cột Timeline để gắn đầu hoặc cuối cảnh.</p>
+      <div class="toast tk-row" id="scene-toast" hidden><span role="status">Đã bật Dàn ý nâng cao.</span><button class="btn" data-undo>Hoàn tác</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Dùng phần thân A11 đã có. Khi mở, dùng khung nội dung A11 lớn với nền kín, thu cột Tài liệu và giữ neo focus để trả lại sau. Khi đang ở Nâng cao, đi thẳng vào bộ chọn cảnh hiện có.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Bật công cụ ở Quyển trong Soạn thảo và lối gắn đầu/cuối cảnh ở cột Timeline.</li>
+      <li><strong>Lối vào và lối ra.</strong> Cuối ray → Công cụ nâng cao → công tắc → Áp (3 từ ray). Gắn cảnh → Xem cách bật (1 từ cột) → Áp (1); Hủy (1) về công tắc hoặc đoạn đang chọn.</li>
+      <li><strong>Bố cục.</strong> Một dòng mô tả theo mức, nút bên phải. Khung lớn A11 che nền nội dung, thu cột Tài liệu; xem trước thay lượt mở hộp. Về cột Timeline và bộ chọn cảnh hiện có.</li>
+      <li><strong>Thành phần tái dùng.</strong> Switch, Button, Dialog, A12 P11, A11 §3, T4 §3, thẻ Công cụ nâng cao đã gọn ở N12.</li>
+      <li><strong>Bảng tương tác.</strong> Công tắc mô-đun, Gắn cảnh/Xem cách bật, Áp/Hủy và Hoàn tác. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Mệnh đề · Tắt”, “Bật Wiki ở Cơ bản nếu Quyển chưa dùng Wiki.”, “Chọn đoạn để gắn cảnh.” Không đủ quyền thì giữ đoạn để đọc. Lỗi/tải ở mục 14.</li>
+      <li><strong>Chỉ số.</strong> Cấu hình: toast → 2 từ hộp đến áp. Gắn cảnh: toast → 2 từ cột đến áp; số đo lát cắt ở mục 14.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> cfg_scope_get, cfg_module_set, phụ thuộc 09. Cần chốt khóa tính năng Dàn ý nâng cao theo F5 và 17. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="hop-truyen">
+  <h2>5 · Hộp Bộ công cụ của Truyện</h2>
+  <p class="tk-sub">Theo A10 §1, F5 N3 và F4 hàng trang Truyện. Hộp cho biết đang dùng cách viết nào, gói nào đang bật và đường tinh chỉnh.</p>
+  <div class="tk-box tk-app sample" data-measure="hop-truyen">
+    <div class="tk-top"><div><div class="crumb">Thư viện › Mùa gió chướng</div><h3>Bộ công cụ</h3></div></div>
+    <div class="panel">
+      <div class="line"><strong>Cách viết</strong><span class="tag">Kết hợp</span></div>
+      <div class="line" id="package-row">
+        <div><strong>Gói đang bật</strong><p class="small">Trinh thám</p></div>
+        <button class="btn switch" role="switch" aria-label="Gói Trinh thám" aria-checked="true" data-open="package-preview"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Bật</span></button>
+      </div>
+      <button class="btn" id="story-tune" data-open="story-route">Tinh chỉnh…</button>
+      <div class="slot" id="story-route" data-stage hidden><h4 tabindex="-1">Công cụ và kiểm tra · Mùa gió chướng</h4><p>Tinh chỉnh từng công cụ</p><button class="btn ghost" data-close>Quay lại</button></div>
+      <div class="slot preview panel" id="package-preview" data-stage hidden>
+        <h4 tabindex="-1">Tắt gói Trinh thám · Mùa gió chướng</h4>
+        <dl><div><dt>Tắt</dt><dd>Mệnh đề và các lối tạo mới do gói này thêm.</dd></div>
+          <div><dt>Giữ</dt><dd>4 mệnh đề đã ghi, cách viết Kết hợp và các mục tự chỉnh.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="package-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <p class="small" id="package-empty" tabindex="-1" hidden>Chưa bật gói đặc thù.</p>
+      <div class="toast tk-row" id="package-toast" hidden><span role="status">Đã tắt gói Trinh thám.</span><button class="btn" data-undo>Hoàn tác</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Gói đã tắt rời khỏi hộp sau khi áp. Để bật lại một gói, mở Tinh chỉnh. Dòng mỗi thẻ trong Công cụ nâng cao đã xử lý ở N12 và được dùng lại ở §4.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Hộp Bộ công cụ rút gọn, trang Truyện.</li>
+      <li><strong>Lối vào và lối ra.</strong> Bấm chip (1) mở hộp; Tinh chỉnh… (1) mở A10; tắt gói → Áp (2 từ hộp). Esc (1) đóng cấp hiện tại và trả focus.</li>
+      <li><strong>Bố cục.</strong> Cách viết ở đầu, chỉ liệt kê gói đang bật, Tinh chỉnh ở cuối. Một dòng mỗi gói; khi rỗng hiện câu trống.</li>
+      <li><strong>Thành phần tái dùng.</strong> Button, Switch, chip A10, công tắc A12 P11 và xem trước A11.</li>
+      <li><strong>Bảng tương tác.</strong> Chip Bộ công cụ, công tắc gói, Tinh chỉnh…, Áp/Hủy, Hoàn tác. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Chưa bật gói đặc thù.”, “Đang đọc cấu hình…”; kho khóa xem tóm tắt, mô-đun/gói tắt rời lối thực thi. Tên gói dài bọc dòng; xem mục 14.</li>
+      <li><strong>Chỉ số.</strong> 51 điều khiển theo phiếu, 54/1.686 theo F4 → xem số đo hộp ở mục 14. Mở Tinh chỉnh 2 từ trang Truyện.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> kit_applies.kit, [kit_base], [kit_pack]. Cần chốt dữ liệu xem trước khi bỏ một gói. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="quy-tac">
+  <h2>6 · A0 đọc bộ công cụ đã áp</h2>
+  <p class="tk-sub">Theo 09 · Danh mục mô-đun, 17 §4.2 và A10 §3. Ma trận áp cho mọi lối vào sử dụng mô-đun; lối cấu hình dùng chung luôn tìm được.</p>
+  <div class="tk-box tk-app">
+    <div class="tk-top"><div><div class="crumb">Quy tắc ghép › Theo Truyện và Quyển</div><h3>Lối vào theo mức hiệu lực</h3></div></div>
+    <div class="doc">
+      <table><thead><tr><th>Lối vào</th><th>Đủ mức</th><th>Cơ bản, thiếu mức</th><th>Mô-đun tắt</th></tr></thead><tbody>
+        <tr><th>Trang Truyện</th><td>Hiện mục mô-đun theo mức Truyện.</td><td>Giữ mục Cơ bản. Mục Nâng cao mở xem trước khi có đường tại chỗ.</td><td>Ẩn mục mô-đun. Chip Bộ công cụ và Tinh chỉnh vẫn hiện.</td></tr>
+        <tr><th>Trang Quyển</th><td>Hiện mục theo Quyển hiệu lực. Ghi Khác Truyện ở mục chỉnh riêng.</td><td>Giữ mục Cơ bản theo Quyển. Xem trước ghi Quyển.</td><td>Ẩn mục mô-đun. Giữ Công cụ và kiểm tra của Quyển.</td></tr>
+        <tr><th>Ray và thanh nổi</th><td>Nút hiện theo T4, thứ tự máy được giữ.</td><td>Ray mô-đun còn. Phần riêng Nâng cao có Xem cách bật khi đã thiết kế.</td><td>Ẩn nút, bảng và lệnh của mô-đun. Trả focus về Thêm công cụ nếu nút từng mở biến mất.</td></tr>
+        <tr><th>Thêm</th><td>Hiện lệnh đủ mức, kể cả lệnh đã ghim.</td><td>Giữ lệnh Cơ bản. Dùng lối xem trước đã có khi cần thêm mức.</td><td>Ẩn lệnh, kể cả lệnh ghim. Công cụ nâng cao vẫn có thẻ cấu hình.</td></tr>
+        <tr><th>Timeline</th><td>Hiện Ngang, Làn khi đủ mức ở Truyện, gắn cảnh theo Quyển hiệu lực.</td><td>Giữ thứ tự kể; dùng lối §3 và §4.</td><td>Ẩn lối Timeline và chức năng lệ thuộc; giữ neo và Doc. Tab đang mở trả về Thứ tự kể nếu còn khả dụng, nếu không về khung chính.</td></tr>
+        <tr><th>Bảng lệnh</th><td>Hiện lệnh theo tab và phạm vi.</td><td>Hiện lệnh Cơ bản; đưa người dùng vào lối cấu hình nếu lệnh Nâng cao chưa khả dụng.</td><td>Ẩn lệnh thực thi và kết quả mô-đun. Giữ lệnh mở Công cụ và kiểm tra đúng phạm vi.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p class="tk-note">Lõi luôn hiện theo quyền. Nếu thiếu quyền, giữ lối đọc và giải thích. Nếu thiếu phụ thuộc, xem trước liệt kê mô-đun sẽ bật ở Cơ bản hoặc tắt theo. Cập nhật các lối vào cùng một lần khi cấu hình đã lưu.</p>
+</section>
+
+<section id="an-toan">
+  <h2>7 · Hạ mức và hoàn tác tại chỗ</h2>
+  <p class="tk-sub">Theo 17 §4.4, A10 §3, A11 §3 và CFG-21. Phần thay đổi bỏ vào nhóm Bật, Tắt, Đổi, Giữ của mẫu xem trước có sẵn.</p>
+  <div class="tk-box tk-app sample" data-measure="an-toan">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Timeline</div><h3>Mức công cụ</h3></div><span class="tag" id="lower-level">Nâng cao</span></div>
+    <div class="panel">
+      <button class="btn" data-open="lower-preview">Về Cơ bản…</button>
+      <div class="slot preview panel" id="lower-preview" data-stage hidden>
+        <h4 tabindex="-1">Xem trước · Timeline của Mùa gió chướng</h4>
+        <dl><div><dt>Đổi</dt><dd>Nâng cao → Cơ bản.</dd></div><div><dt>Tắt</dt><dd>Ngang, Làn và 3 làn đã lưu khỏi giao diện.</dd></div>
+          <div><dt>Giữ</dt><dd>Cảnh, Arc, dữ liệu 3 làn. Lịch và Dữ kiện theo mốc vẫn dùng được ở mức hiện tại.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="lower-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="toast tk-row" id="lower-toast" hidden><span role="status">Đã chuyển Timeline về Cơ bản.</span><button class="btn" data-undo>Hoàn tác</button></div>
+      <details>
+        <summary>Trạng thái khi áp</summary>
+        <div class="list">
+          <div class="line"><div><strong>Đang áp thay đổi…</strong><p class="small">Giữ phạm vi và phần đang sửa.</p></div></div>
+          <div class="line"><div><strong>Không đủ quyền để lưu cấu hình.</strong><p class="small">Mở lại kho với quyền ghi rồi xem lại thay đổi.</p></div></div>
+          <div class="line"><div><strong>Cấu hình đã thay đổi.</strong><p class="small">Tải cấu hình mới và xem lại tác động trước khi áp.</p></div></div>
+          <div class="line"><div><strong>Kho chỉ đọc.</strong><p class="small">Bạn có thể xem cấu hình hiện tại.</p></div></div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <p class="tk-note">Sau khi bật lại, mặc định rà dần trong nền. Hợp đồng hoàn tác một lượt đổi mức và mã lỗi riêng của cấu hình cần chốt.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Xem trước đổi mức, A10/A11, Truyện hoặc Quyển.</li>
+      <li><strong>Lối vào và lối ra.</strong> Mở từ dòng mức hoặc lối tại chỗ (1–2), Áp (1); Hủy/Esc (1). Trả focus về điều khiển gốc hoặc tiêu đề nếu điều khiển mất.</li>
+      <li><strong>Bố cục.</strong> Nêu phạm vi và mức cũ/mới trước, tác động Bật/Tắt/Đổi/Giữ tiếp theo. Toast sau khi lưu, tiến độ rà ở Kiểm tra.</li>
+      <li><strong>Thành phần tái dùng.</strong> Button, Dialog, A11 §3, A10 §3 và thẻ việc nền B4.</li>
+      <li><strong>Bảng tương tác.</strong> Về Cơ bản, Áp, Hủy và Hoàn tác. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Đang áp thay đổi…”, “Không đủ quyền để lưu cấu hình.”, “Cấu hình đã thay đổi.”, “Kho chỉ đọc.” Với nhiều bản ghi hiển thị số tổng hợp.</li>
+      <li><strong>Chỉ số.</strong> Đổi ở vị trí đang dùng trong 2–3 thao tác. Không thêm xác nhận sau xem trước.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> cfg_scope_get, cfg_module_set, CFG-21, 17 §4.4. Cần chốt hoàn tác lượt đổi mức, số đếm và mã lỗi nguồn đổi. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="tat-goi">
+  <h2>8 · Tắt gói hoặc mô-đun</h2>
+  <p class="tk-sub">Theo A10 §3, 09 · Danh mục mô-đun và 17 §4.2–4.4. Công tắc ở §5 dùng cùng xem trước A10. Lát cắt dưới minh họa trường hợp tắt Wiki có phụ thuộc.</p>
+  <div class="tk-box tk-app sample" data-measure="tat-goi">
+    <div class="tk-top"><div><div class="crumb">Mùa gió chướng › Tinh chỉnh từng công cụ</div><h3>Tắt Wiki</h3></div></div>
+    <div class="panel">
+      <button class="btn switch" id="wiki-switch" role="switch" aria-label="Wiki" aria-checked="true" data-open="wiki-on" data-off="wiki-off"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Bật</span></button>
+      <div class="slot preview panel" id="wiki-off" data-stage hidden>
+        <h4 tabindex="-1">Xem trước · Mùa gió chướng</h4>
+        <dl><div><dt>Tắt</dt><dd>Wiki, Quan hệ và thế giới, Mệnh đề, Dữ kiện theo mốc.</dd></div>
+          <div><dt>Đổi</dt><dd>Ẩn nút Wiki và các lối vào phụ thuộc.</dd></div>
+          <div><dt>Giữ</dt><dd>24 hồ sơ Wiki, 2 quan hệ, 4 mệnh đề và 3 bản ghi theo mốc. Cảnh và thứ tự kể vẫn dùng được.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="wiki-off-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="slot preview panel" id="wiki-on" data-stage hidden>
+        <h4 tabindex="-1">Bật Wiki · Mùa gió chướng</h4>
+        <dl><div><dt>Bật</dt><dd>Lối Wiki ở Cơ bản.</dd></div><div><dt>Giữ</dt><dd>Hồ sơ và liên kết Wiki đã ghi.</dd></div></dl>
+        <div class="tk-row"><button class="btn pri" data-result="wiki-on-toast">Áp thay đổi</button><button class="btn ghost" data-close>Hủy</button></div>
+      </div>
+      <div class="toast tk-row" id="wiki-on-toast" hidden><span role="status">Đã bật Wiki.</span><button class="btn" data-undo>Hoàn tác</button></div>
+      <div class="toast tk-row" id="wiki-off-toast" hidden><span role="status">Đã tắt Wiki và công cụ phụ thuộc.</span><button class="btn" data-undo>Hoàn tác</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Bỏ một gói thì tính lại hợp các nguồn. Công cụ do cách viết, gói khác hoặc tùy chỉnh tay vẫn cấp sẽ được giữ, trừ phần mất phụ thuộc. Các số trong mẫu chỉ minh họa cách trình bày.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Xem trước tắt gói hoặc mô-đun, từ hộp Truyện hoặc A10 ở Truyện/Quyển.</li>
+      <li><strong>Lối vào và lối ra.</strong> Công tắc → xem trước → Áp (2 thao tác). Hủy/Esc (1) về đúng nút. Áp thì về nút Tinh chỉnh nếu lối vừa dùng bị ẩn.</li>
+      <li><strong>Bố cục.</strong> A11 liệt kê mô-đun tắt theo, số bản ghi theo đích, dữ liệu giữ và lối bị ẩn. Không ép đóng phần bản văn.</li>
+      <li><strong>Thành phần tái dùng.</strong> Công tắc A12 P11, Dialog, mẫu xem trước A10/A11.</li>
+      <li><strong>Bảng tương tác.</strong> Công tắc, Áp/Hủy, Hoàn tác. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Đã tắt Wiki và công cụ phụ thuộc.” Trạng thái tắt giữ công tắc cấu hình, ẩn lối thực thi. Chỉ đọc nêu quyền; nhiều dữ liệu gom số theo nhóm; xem mục 14.</li>
+      <li><strong>Chỉ số.</strong> Chưa có xem trước ở hộp → 2 từ công tắc; sau áp không thêm thao tác để cập nhật ray.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> 09, 17 §4.2, cfg_module_set/cfg_kit_apply theo loại thay đổi. Cần chốt nguồn số đếm theo phụ thuộc và Quyển. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="mac-dinh">
+  <h2>9 · Mặc định cho Truyện mới</h2>
+  <p class="tk-sub">Theo A1.2 #88 và §4 hàng 19, A10 §1, A1.1 §4–5, 17 §4.1–4.2. Cách viết Kết hợp theo quyết định về mặc định. Tinh chỉnh mặc định thu gọn.</p>
+  <div class="tk-box tk-app sample" data-measure="mac-dinh">
+    <div class="tk-top"><div><div class="crumb">Cài đặt › Dữ liệu</div><h3>Mặc định cho Truyện mới</h3></div><span class="tag">Cho Truyện mới</span></div>
+    <div class="panel">
+      <div class="line">
+        <div><strong><label for="writing-style">Cách viết</label></strong><p class="small">Đặt nhóm công cụ nền khi tạo Truyện.</p></div>
+        <select class="dd-btn" id="writing-style" form="sample-values"><option>Viết tự do</option><option selected>Kết hợp</option><option>Lập kế hoạch</option><option>Tự chọn từ đầu</option></select>
+      </div>
+      <details id="default-packs">
+        <summary>Gói đặc thù <span class="small" id="chosen-packs">· Chưa chọn</span></summary>
+        <div class="tk-row">
+          <button class="btn" aria-pressed="false" data-pack>Trinh thám</button>
+          <button class="btn" aria-pressed="false" data-pack>Ngôn tình</button>
+          <button class="btn" aria-pressed="false" data-pack>Đăng kỳ</button>
+        </div>
+        <p class="small">Có thể chọn nhiều gói. Các gói thêm công cụ theo nhu cầu của Truyện.</p>
+      </details>
+      <details id="default-modules">
+        <summary>Tinh chỉnh từng công cụ <span class="small">· 10 mô-đun</span></summary>
+        <div class="list">
+          <div class="line">
+            <div><strong>Ý tưởng</strong><p class="small" id="desc-idea">Ghi nhanh và theo dõi lượt dùng.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Ý tưởng" aria-describedby="desc-idea" aria-checked="true" data-default-switch="level-idea"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Bật</span></button>
+              <select class="dd-btn" id="level-idea" aria-label="Mức Ý tưởng" form="sample-values"><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Wiki</strong><p class="small" id="desc-wiki">Tra hồ sơ và liên kết trong bản văn.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Wiki" aria-describedby="desc-wiki" aria-checked="true" data-default-switch="level-wiki"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Bật</span></button>
+              <select class="dd-btn" id="level-wiki" aria-label="Mức Wiki" form="sample-values"><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Quan hệ và thế giới</strong><p class="small" id="desc-relations">Theo dõi quan hệ trực tiếp.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Quan hệ và thế giới" aria-describedby="desc-relations" aria-checked="true" data-default-switch="level-relations"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Bật</span></button>
+              <select class="dd-btn" id="level-relations" aria-label="Mức Quan hệ và thế giới" form="sample-values"><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Timeline</strong><p class="small" id="desc-timeline">Sắp thứ tự kể và cảnh.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Timeline" aria-describedby="desc-timeline" aria-checked="true" data-default-switch="level-timeline"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Bật</span></button>
+              <select class="dd-btn" id="level-timeline" aria-label="Mức Timeline" form="sample-values"><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Lịch và thời gian thế giới</strong><p class="small" id="desc-calendar">Ghi giờ cảnh theo lịch của Truyện.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Lịch và thời gian thế giới" aria-describedby="desc-calendar" aria-checked="false" data-default-switch="level-calendar"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+              <select class="dd-btn" id="level-calendar" aria-label="Mức Lịch và thời gian thế giới" form="sample-values" hidden><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Mệnh đề</strong><p class="small" id="desc-propositions">Theo dõi mệnh đề và lượt xuất hiện.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Mệnh đề" aria-describedby="desc-propositions" aria-checked="false" data-default-switch="level-propositions"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+              <select class="dd-btn" id="level-propositions" aria-label="Mức Mệnh đề" form="sample-values" hidden><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Dữ kiện theo mốc</strong><p class="small" id="desc-facts">Xem trạng thái tại một mốc kể.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Dữ kiện theo mốc" aria-describedby="desc-facts" aria-checked="false" data-default-switch="level-facts"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+              <select class="dd-btn" id="level-facts" aria-label="Mức Dữ kiện theo mốc" form="sample-values" hidden><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Hành trình viết</strong><p class="small" id="desc-journey">Xem phiên, cột mốc và ghi chú.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Hành trình viết" aria-describedby="desc-journey" aria-checked="false" data-default-switch="level-journey"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+              <select class="dd-btn" id="level-journey" aria-label="Mức Hành trình viết" form="sample-values" hidden><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Tiến độ và đăng kỳ</strong><p class="small" id="desc-publication">Ghi lần đăng và quản lý kho chờ đăng.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Tiến độ và đăng kỳ" aria-describedby="desc-publication" aria-checked="false" data-default-switch="level-publication"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+              <select class="dd-btn" id="level-publication" aria-label="Mức Tiến độ và đăng kỳ" form="sample-values" hidden><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+          <div class="line">
+            <div><strong>Đối chiếu bản dịch</strong><p class="small" id="desc-translation">Mở hai bản và xem liên kết nguồn.</p></div>
+            <div class="tk-row">
+              <button class="btn switch" role="switch" aria-label="Đối chiếu bản dịch" aria-describedby="desc-translation" aria-checked="false" data-default-switch="level-translation"><span class="switch-track" aria-hidden="true"></span><span aria-hidden="true" data-switch-label>Tắt</span></button>
+              <select class="dd-btn" id="level-translation" aria-label="Mức Đối chiếu bản dịch" form="sample-values" hidden><option>Cơ bản</option><option>Nâng cao</option></select>
+            </div>
+          </div>
+        </div>
+      </details>
+      <p class="small" role="status" id="defaults-status">Thay đổi dùng cho Truyện tạo từ bây giờ.</p>
+    </div>
+  </div>
+  <p class="tk-note">Phần gói chỉ lấy ba gói minh họa. Khi dựng, dùng bộ chọn nhiều A12 với danh mục của A10. Vùng tinh chỉnh cuộn trong khung nội dung ở 1100 px; nhãn mức luôn ghi đủ chữ.</p>
+  <details class="doc spec"><summary>Đặc tả màn</summary><ol>
+      <li><strong>Màn.</strong> Mặc định cho Truyện mới, Cài đặt › Dữ liệu, phạm vi Thư viện.</li>
+      <li><strong>Lối vào và lối ra.</strong> Cài đặt → Dữ liệu → Mặc định cho Truyện mới (3). Chọn tại dòng hoặc mở nhóm tinh chỉnh (1). Quay lại/Esc (1) từ menu về dòng.</li>
+      <li><strong>Bố cục.</strong> Cách viết rồi gói, sau đó Tinh chỉnh thu gọn. Công tắc và một menu mức khi bật. Nhóm gói dùng A12 chọn nhiều.</li>
+      <li><strong>Thành phần tái dùng.</strong> Dropdown, Switch, A1.1 dòng thiết lập; A12 bộ chọn; A10 §1. Mới: hàng mô-đun theo phạm vi · mẫu 2 (§D).</li>
+      <li><strong>Bảng tương tác.</strong> Cách viết, gói đặc thù, nhóm thu gọn, công tắc và menu mức. Xem <a href="#tuong-tac">Bảng tương tác</a>.</li>
+      <li><strong>Phím mới.</strong> Không gán phím mới; dùng phím hiện có ở §A6 và nhường IME khi đang ghép chữ.</li>
+      <li><strong>Trạng thái.</strong> “Chưa chọn gói đặc thù.”, “Thay đổi dùng cho Truyện tạo từ bây giờ.”, “Không lưu được mặc định. Thử lại.” Ẩn menu mức khi tắt; kho khóa chỉ xem. Tên dài bọc dòng; xem mục 14.</li>
+      <li><strong>Chỉ số.</strong> 42 điều khiển, 1.500 ký tự ở F4 → số đo mặc định và mở tinh chỉnh ở mục 14.</li>
+      <li><strong>Bảng đối chiếu dữ liệu.</strong> A1.2 #88, [kit_base], [kit_pack], kit_applies ở phạm vi library và module_preferences. Cần chốt lệnh đọc/ghi và sao giá trị lúc tạo Truyện. Xem <a href="#trang-thai">bảng dữ liệu</a>.</li>
+  </ol></details>
+</section>
+
+<section id="luong">
+  <h2>10 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo A10 §1, §3, §4, F1 §3, F2 và F5 N3. Số thao tác đến đích hoặc đến lúc áp được ghi riêng; một lần bấm hoặc phím là một thao tác.</p>
+  <div class="doc">
+    <table>
+      <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th>Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th>Lối ra, focus trả về</th><th>Chỗ lệch</th></tr></thead>
+      <tbody>
+        <tr><th>Công cụ và kiểm tra của Quyển</th><td>A10 §1, §4 · 10–33, 52–63</td><td>Công cụ nâng cao › Cấu hình; chỗ Gắn cảnh và công cụ chưa bật ưu tiên xem trước tại chỗ (mục 4). Điểm gọi chung thứ tư trong F5/F2 dùng cùng lối mở cấu hình.</td><td>A10 trong khung nội dung, Quyển Gió trở mùa; vào lối chung thì focus tiêu đề, lối theo mô-đun thì focus dòng.</td><td>Từ hộp: 1. Từ Thêm công cụ: 3. Từ Bảng lệnh: 2 kể cả mở bảng.</td><td>Quay lại hoặc Esc trước khi thay đổi. Trả focus về mục gọi; Bảng lệnh trả về điểm trước khi gọi.</td><td>F1 và phiếu đếm ba lối cụt; F2/F5 ghi bốn. Cần chốt vị trí thứ tư khi ghép.</td></tr>
+        <tr><th>Bộ công cụ của Quyển</th><td>A10 §1, §3, §4 · 10–33, 40–63; B3 dòng 7–12</td><td>Thêm công cụ › Công cụ nâng cao › Mở Công cụ và kiểm tra của Quyển; hoặc Bảng lệnh › cùng tên. Chip Quyển tiếp tục mở hộp tóm tắt.</td><td>Khung nội dung A10; hiện Theo Truyện hoặc Khác Truyện ở cấp mục.</td><td>4 → 3 từ vùng viết; 2 bằng Bảng lệnh.</td><td>Quay lại: giữ Chương, Quyển và focus nguồn của lối vào.</td><td>—</td></tr>
+        <tr><th>Tinh chỉnh bộ công cụ</th><td>A10 §1 bước 3 · 23–28; §4 · 52–63</td><td>Cuối hộp chip Truyện › Tinh chỉnh…; lối trực tiếp qua Bảng lệnh.</td><td>A10 phạm vi Truyện, mở Tinh chỉnh từng công cụ, focus tiêu đề khối.</td><td>Chưa có → 2 từ trang Truyện; 4 từ Thư viện, hoặc 2 qua Bảng lệnh.</td><td>Quay lại về nút Tinh chỉnh trong hộp còn mở. Esc đóng tiếp hộp và trả focus về chip.</td><td>—</td></tr>
+        <tr><th>Ẩn hiện nút cột theo bộ công cụ</th><td>A10 §3 · 43–51; T4 §1 · 8–14</td><td>Áp từ A10 hoặc xem trước tại chỗ; cấu hình đã lưu được ray và Thêm đọc lại.</td><td>Ray và các lối vào theo ma trận mục 6; đọc theo Quyển hiệu lực của tab.</td><td>Cập nhật tự động sau khi áp, 0 thêm.</td><td>Nếu mất nút đang focus, trả về Thêm công cụ hoặc tab; thứ tự ray giữ nguyên khi bật lại.</td><td>—</td></tr>
+        <tr><th>Bộ công cụ của tôi</th><td>A10 §1, §3 · 10–33, 40–51; A3 F24 · 556–583</td><td>A10 › Bộ của tôi › Thao tác với bộ › Đổi tên… hoặc Xóa bộ…</td><td>Menu ở hàng khi rê hoặc focus; nội dung Form A3. Xóa có xác nhận nếu chưa có phục hồi.</td><td>Từ danh sách: 2 đến form, 3 đến lưu/xóa. Gõ chữ không quy thành lần bấm.</td><td>Về cùng hàng sau đổi tên; xóa trả focus hàng kế hoặc tiêu đề nếu danh sách trống.</td><td>Cần chốt hợp đồng đọc/lưu/đổi tên/xóa và khả năng phục hồi. Áp bộ vẫn dùng A10 và CFG-21.</td></tr>
+        <tr><th>Timeline Ngang, Làn</th><td>A10 §3 · 43–51; A11 §3 · 78–90; 17 §4.4</td><td>Timeline Cơ bản › Bật Ngang, Làn › Áp thay đổi. Lối khác: A10 ở đúng dòng Timeline.</td><td>Xem trước A11 tại chỗ, phạm vi Truyện. Sau áp, các lựa chọn Ngang, Làn hiện trong thanh Timeline.</td><td>5 trong Cài đặt (Truyện mới) → 2 tại Timeline; 3 nếu tính mở tab Timeline từ điều hướng.</td><td>Hủy về nút Bật. Áp giữ góc nhìn hiện tại và focus vào lựa chọn mới gần nhất.</td><td>Cài đặt tiếp tục dành cho Truyện mới.</td></tr>
+        <tr><th>Đổi mức Wiki × Timeline của Truyện</th><td>A5 §5 · 100–110; F5 N7 · 54–67; A10 §1 bước 3 · 23–28</td><td>Tab Wiki × Timeline › Hiển thị › Đổi mức Wiki × Timeline… › Áp thay đổi.</td><td>A10 phạm vi Truyện, dòng Dữ kiện theo mốc mở xem trước đổi mức. Chương và Quyển của tab được giữ lúc trở về.</td><td>4 từ Soạn thảo đến đường Cài đặt cũ, chưa đổi được Truyện → 2 mở xem trước, 3 đến áp từ tab.</td><td>Hủy hoặc áp rồi trở về Hiển thị, giữ lớp/góc nhìn hợp lệ gần nhất.</td><td>A5 có mặt đọc khi thiếu nguồn. Giữ biến thể đọc sẵn có; ẩn lệnh thực thi của mô-đun tắt.</td></tr>
+        <tr><th>Công cụ nâng cao</th><td>A0 · 265–271; T2 §1, §4; A11 §3</td><td>Thêm công cụ › Công cụ nâng cao › công tắc mô-đun. Lối trực tiếp cuối ray theo T4.</td><td>Xem trước A11 tại chỗ; hộp cấu hình chuyển sang lượt xem trước, không chồng thêm lớp.</td><td>1 từ hộp đến xem trước, 2 đến áp. 3 từ ray nếu tính mở hộp.</td><td>Đóng về công tắc hoặc tiêu đề nếu hàng không còn hiện; trả lại cột Tài liệu đã thu.</td><td>Dùng khung nội dung A11 lớn và thu cột Tài liệu để giảm phần nền còn thấy; hình thẻ và câu mô tả từ N12.</td></tr>
+        <tr><th>Gắn đầu, cuối cảnh vào đoạn</th><td>T4 §3 · 28–34; A10 §3; A11 §3</td><td>Cột Timeline › Gắn cảnh khi đã chọn đoạn. Thiếu mức: Xem cách bật gắn cảnh… › Áp thay đổi.</td><td>Xem trước Dàn ý nâng cao của Quyển; sau áp trở lại bộ chọn cảnh trong cột Timeline.</td><td>Cơ bản: 2 đến sau khi áp từ cột đang mở; 3 từ nút Timeline trên ray. Đủ mức: 1 mở bộ chọn.</td><td>Hủy trả focus về Gắn cảnh. Áp focus bộ chọn cảnh, giữ đoạn đã chọn. Lỗi lưu giữ Doc để xử lý.</td><td>Cần chốt mapping Dàn ý nâng cao, mức Timeline và quyền sửa (F5 so với 17 §4.2).</td></tr>
+        <tr><th>Đổi mức Cơ bản, Nâng cao an toàn</th><td>A10 §3 · 43–51; A11 §3 · 78–90; 17 §4.4</td><td>Chọn mức mới từ đúng dòng trong A10 hoặc lối theo ngữ cảnh. Áp thay đổi.</td><td>Xem trước ở khung đang dùng. Truyện dùng mức Truyện; Quyển giữ mục đổi riêng hoặc dùng Theo Truyện.</td><td>2 từ dòng có công tắc, 3 nếu mở menu mức.</td><td>Hủy về điều khiển gốc; áp về cùng mục. Nếu mục biến mất, về tiêu đề hoặc lối Công cụ.</td><td>Cần chốt quyền hoàn tác cho cfg_module_set và số liệu xem trước.</td></tr>
+        <tr><th>Tắt gói hoặc mô-đun</th><td>A10 §3 · 43–51; A11 §3 · 78–90; 09 · Danh mục mô-đun</td><td>Công tắc gói đang bật trong hộp Bộ công cụ hoặc công tắc mô-đun ở A10. Mở xem trước rồi áp.</td><td>Thân xem trước A10/A11 ghi lối bị ẩn, dữ liệu giữ và các phụ thuộc bị tắt theo.</td><td>Chưa có xem trước ở hộp → 2 từ công tắc.</td><td>Hủy về công tắc. Áp: focus dòng kế hoặc Tinh chỉnh… khi gói biến mất. Hoàn tác phục hồi nguồn hiệu lực.</td><td>Cần chốt nguồn số đếm và tác động lan từ Truyện xuống Quyển.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="nguyen-tac">
+  <h2>11 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 09 · Danh mục mô-đun, 17 §4.1–4.4, A10 §3, A11 §3–4 và CFG-21.</p>
+  <div class="rules">
+    <article class="tk-box rule"><strong>Một lần đọc hiệu lực</strong><p>Truyện dùng cấu hình Truyện, Quyển lấy giá trị kế thừa cộng mục đổi riêng. Đổi mục Theo Truyện bỏ chỉnh riêng ở Quyển. Lối vào và việc nền chỉ đọc trạng thái đã áp.</p></article>
+    <article class="tk-box rule"><strong>Công tắc và mức</strong><p>Công tắc Bật/Tắt cho mỗi mô-đun. Mỗi dòng có tên và một câu mô tả, phần dài hiện khi rê hoặc focus. Mô-đun đã bật có một menu Cơ bản/Nâng cao. Khi cần xem trước, công tắc giữ giá trị cũ đến lúc áp.</p></article>
+    <article class="tk-box rule"><strong>Xem trước theo phạm vi</strong><p>Hiện mức cũ → mới, nguồn, phụ thuộc và dữ liệu giữ hoặc bị ẩn. Gộp vào một lượt áp. Lỗi lưu giữ bản đang sửa và focus cũ để tiếp tục.</p></article>
+    <article class="tk-box rule"><strong>Hoàn tác một lượt</strong><p>Toast đi với Hoàn tác sau khi áp thành công. Khôi phục cấu hình và phụ thuộc của đúng lượt nếu nguồn vẫn khớp. Nếu đã đổi sau đó, xem lại cấu hình hiện tại trước khi áp. Ctrl+Z trong Doc tiếp tục dành cho bản văn.</p></article>
+    <article class="tk-box rule"><strong>Bắt kịp dữ liệu nền</strong><p>Khi tắt, dừng việc mới thuộc tính năng và giữ dữ liệu, neo, bản đã rà hoặc đã xuất. Bật lại thì rà dần theo mốc; cho rà ngay phạm vi đã chọn hoặc chỉ rà thay đổi mới theo 17 §4.4.</p></article>
+    <article class="tk-box rule"><strong>Thứ tự focus</strong><p>Mở cửa sổ mới thì focus tiêu đề nhóm hoặc trường đầu. Cửa sổ A11 giữ Tab trong khung; Esc hủy, trả về nơi gọi. Khi IME đang ghép chữ, nhường Esc, Enter và mũi tên cho bộ gõ.</p></article>
+  </div>
+</section>
+
+<section id="loi-vao">
+  <h2>12 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo F1 §2–3, các hàng s3–s6, r6–r7, t2–t3 của F2 và T4 §1. Đường đầy đủ từ điều hướng và đường tại ngữ cảnh được ghi riêng.</p>
+  <div class="doc"><table><thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead><tbody>
+    <tr><th>Trang Quyển</th><td>Thư viện › Truyện › Quyển › Công cụ. Đường phụ: Ctrl+Shift+P › Công cụ và kiểm tra của Quyển.</td><td>4 từ điều hướng cho đường hiếm; 2 qua Bảng lệnh.</td></tr>
+    <tr><th>Soạn thảo</th><td>Thêm công cụ › Công cụ nâng cao › Mở Công cụ và kiểm tra của Quyển. Đường phụ: Công cụ nâng cao cuối ray › Mở Công cụ và kiểm tra…</td><td>3 hoặc 2 từ vùng viết.</td></tr>
+    <tr><th>Trang Truyện</th><td>Chip Bộ công cụ › Tinh chỉnh. Đường phụ: Ctrl+Shift+P › Tinh chỉnh bộ công cụ của Truyện.</td><td>2 tại trang Truyện hoặc qua Bảng lệnh; 4 từ Thư viện.</td></tr>
+    <tr><th>Timeline của Truyện</th><td>Timeline › Bật Ngang, Làn › Áp thay đổi.</td><td>3 từ điều hướng, 2 từ Timeline.</td></tr>
+    <tr><th>Tab Wiki × Timeline</th><td>Hiển thị › Đổi mức Wiki × Timeline… › Áp thay đổi. Quay lại về tab.</td><td>3 từ tab, 6 nếu đi từ Soạn thảo › ＋ tab › Wiki × Timeline. Đường hiếm đến đích qua Bảng lệnh: mở bảng › chọn Đổi mức Wiki × Timeline › Áp thay đổi, 3.</td></tr>
+    <tr><th>Công cụ nâng cao</th><td>Nút cuối ray › công tắc › Áp thay đổi.</td><td>3 từ vùng viết, 2 từ hộp.</td></tr>
+    <tr><th>Gắn cảnh</th><td>Ray Timeline › Xem cách bật gắn cảnh… › Áp thay đổi. Sau đó tiếp tục chọn cảnh theo T4.</td><td>3 đến lúc bật, 2 từ cột đã mở.</td></tr>
+    <tr><th>Cài đặt</th><td>Cài đặt › Dữ liệu › Mặc định cho Truyện mới. Chọn Cách viết hoặc mở nhóm gói, tinh chỉnh.</td><td>3 tới khối, 1–2 sửa tại khối. Đường hiếm từ Bảng lệnh › Mặc định cho Truyện mới (2 tới khối).</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="tuong-tac">
+  <h2>13 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo quy trình §5, A11 §3–4 và tra cứu §A6. Mỗi hàng dùng chung cho các điều khiển cùng hành vi. Phím ứng dụng trong bản thử được mô tả ở bảng.</p>
+  <div class="doc">
+    <table><thead><tr><th>Phần tử</th><th>Chuột · bấm / nhấp đôi / chuột phải / kéo</th><th>Rê và focus</th><th>Phím</th><th>Phản hồi</th><th>Hoàn tác</th></tr></thead><tbody>
+      <tr><th>Chip Bộ công cụ; Thêm công cụ; Hiển thị; Thao tác với bộ</th><td>Mở/đóng menu / — / cùng menu nếu ở hàng có ⋯ / —</td><td>Nút có viền focus. Mục phụ trong Bộ của tôi hiện khi rê hoặc focus hàng.</td><td>Enter/Space mở; ↑↓ trong menu; Shift+F10 mở menu hàng đã có; Esc đóng.</td><td>Menu neo vào nút, focus mục đầu; bấm ngoài đóng.</td><td>—</td></tr>
+      <tr><th>Mở Công cụ và kiểm tra; Tinh chỉnh…; Đổi mức Wiki × Timeline…</th><td>Mở đúng đích / — / — / —</td><td>Hiện chú giải phạm vi từ Quyển/Truyện.</td><td>Enter/Space mở; Ctrl+Shift+P gọi Bảng lệnh đã có, ↑↓ và Enter chọn.</td><td>Focus tiêu đề hoặc dòng đích; bản văn và tab giữ nguyên.</td><td>Quay lại hoặc Esc ở lượt chưa áp.</td></tr>
+      <tr><th>Bật Ngang, Làn; Xem cách bật gắn cảnh…; Về Cơ bản…</th><td>Mở xem trước / — / — / —</td><td>Viền focus, chú thích nêu tính năng hoặc lý do thiếu mức.</td><td>Tab, Enter/Space.</td><td>A11 nêu phạm vi, mức, dữ liệu, lối ẩn và phụ thuộc. Không gọi lệnh sửa Doc khi bấm xem trước.</td><td>Hủy hoặc Esc trước khi áp. Sau áp dùng Hoàn tác.</td></tr>
+      <tr><th>Công tắc mô-đun hoặc gói</th><td>Đề xuất bật/tắt / — / — / —</td><td>Rê hoặc focus dòng hiện câu mô tả dài; nhãn Bật/Tắt luôn hiện.</td><td>Space hoặc Enter; Tab đến dòng kế.</td><td>Ở Truyện/Quyển xem tác động trước khi đổi giá trị; mặc định Truyện mới phản hồi tại chỗ khi đã lưu, nếu phụ thuộc đổi nhiều mục thì xem trước.</td><td>Hoàn tác cấu hình đã áp, theo lượt. Mặc định cho Truyện mới dùng Đặt lại của dòng.</td></tr>
+      <tr><th>Nhóm thu gọn; Cách viết; Gói đặc thù; menu mức</th><td>Mở nhóm/chọn giá trị / — / — / —</td><td>Giá trị hiện tại có dấu chọn hoặc chữ mô tả; focus có viền.</td><td>Tab, Space, Enter; ↑↓ ở menu. Nhiều gói chọn độc lập.</td><td>Mở Tinh chỉnh giữ các dòng, mỗi mô-đun một menu mức khi bật. Chọn khác cập nhật trạng thái tại chỗ; phần còn lại tiếp tục dùng dòng Cài đặt.</td><td>Đặt lại riêng khi khác nguồn; Đặt lại trang mẫu phục hồi dữ liệu mẫu.</td></tr>
+      <tr><th>Áp thay đổi; Hủy; Quay lại</th><td>Áp hoặc đóng / — / — / —</td><td>Mô tả tác động ở phía trên nút Áp; Hủy có viền focus.</td><td>Tab trong cửa sổ; Enter/Space khi focus; Esc hủy.</td><td>Khóa gửi lại khi đang lưu. Lỗi giữ nơi cũ và nêu việc làm tiếp. Áp xong cập nhật giá trị và lối vào cùng lúc.</td><td>Toast và Hoàn tác cho lượt áp có thể khôi phục.</td></tr>
+      <tr><th>Hoàn tác</th><td>Khôi phục lượt áp vừa xong / — / — / —</td><td>Nút truy cập bằng focus, không chỉ dựa vào màu.</td><td>Tab, Enter/Space; giữ Ctrl+Z cho ngữ cảnh hiện có.</td><td>Đọc lại trạng thái hiệu lực, trả focus về điểm gọi hợp lệ. Nếu đã đổi cấu hình tiếp, báo cần xem lại.</td><td>Một lượt; không ghi đè thay đổi sau đó.</td></tr>
+      <tr><th>Đổi tên…; trường tên; Lưu tên</th><td>Mở form/đưa con trỏ/lưu / chọn chữ trong trường / menu gõ của trường / chọn chữ</td><td>Mở form focus trường tên, lỗi hiện dưới trường; sau lưu focus lại hàng.</td><td>Tab, Enter khi đã chốt IME; Esc hủy.</td><td>Câu tại chỗ nếu thiếu tên hoặc lưu lỗi. Cập nhật tên trên cùng hàng.</td><td>Đổi lại tên bằng cùng mục; quyền hoàn tác đổi tên cần chốt.</td></tr>
+      <tr><th>Xóa bộ…; Xóa bộ</th><td>Mở F24, bấm nút Xóa / — / — / —</td><td>Mô tả rõ ảnh hưởng tới bộ lưu. Focus mặc định vào Hủy.</td><td>Tab, Esc hủy, Enter khi focus rõ nút.</td><td>Chỉ xác nhận khi xóa không phục hồi được; nếu hợp đồng có phục hồi, dùng Hoàn tác theo A3.</td><td>Cần chốt. Bộ đã áp vào Truyện và Quyển vẫn có lịch sử ở kit_applies.</td></tr>
+      <tr><th>Chủ đề; Đặt lại</th><td>Đổi chủ đề / — / — / —; Đặt lại khôi phục ví dụ</td><td>Viền focus.</td><td>Tab, ↑↓, Enter/Space theo điều khiển.</td><td>Token đổi toàn bảng, Đặt lại khôi phục chủ đề và mẫu.</td><td>Đổi lại chủ đề từ cùng menu.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="trang-thai">
+  <h2>14 · Trạng thái, chỉ số và đối chiếu dữ liệu</h2>
+  <p class="tk-sub">Theo quy trình §3, §6–7, F4 lượt 17/12, 17 §4.4 và A11 §4. Trạng thái khó dùng chung cho các bản thử, theo từng phạm vi.</p>
+  <div class="tk-box tk-app" data-measure="trang-thai">
+    <div class="tk-top"><div><div class="crumb">Công cụ và kiểm tra › Trạng thái</div><h3>Phản hồi tại chỗ</h3></div></div>
+    <div class="panel">
+      <div class="slot"><strong>Chưa có Truyện để tinh chỉnh.</strong> Tạo hoặc mở một Truyện để xem bộ công cụ.</div>
+      <div class="slot"><strong>Không tìm thấy bộ công cụ phù hợp.</strong> Bỏ lọc để xem tất cả bộ đã lưu.</div>
+      <div class="slot"><strong>Đang đọc cấu hình của Gió trở mùa…</strong> Lối chọn xuất hiện khi đọc xong.</div>
+      <div class="slot"><strong>Đang rà thay đổi trong nền.</strong> Bạn có thể tiếp tục viết. Mở Kiểm tra để xem mức đã rà.</div>
+      <div class="slot"><strong>Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.</strong> Thử lưu lại, rồi xem trước lại.</div>
+      <div class="slot"><strong>Kho đang khóa.</strong> Mở khóa kho để đổi cấu hình.</div>
+      <div class="slot"><strong>Wiki đang tắt.</strong> Để bật Wiki, mở Công cụ và kiểm tra của Quyển.</div>
+      <div class="slot"><strong>Mùa gió chướng qua những mùa nước lớn và những chuyến đò cuối cùng về Bến Gió</strong><p class="small">500 Chương · 300 hồ sơ Wiki. Chỉ xem số tổng hợp và tác động theo mô-đun; tên dài xuống dòng. Xem trước giữ nút Áp và Hủy trong khung.</p></div>
+    </div>
+  </div>
+  <p class="tk-note">Câu lỗi lưu lấy từ Trạng thái §2. Với io.permission, trường hợp kho chỉ đọc hiển thị lý do ở khối. Nếu cần báo nguồn cấu hình đã đổi, xem Cần chốt trong bảng dữ liệu.</p>
+
+  <h3>Số đo ở 1440 × 900</h3>
+  <p class="tk-note">F4 đếm màn app hoàn chỉnh. Cột sau của mẫu đếm phần lát cắt trong khung nhìn, kể cả chữ và điều khiển thuộc lát cắt mở. Đo lại A0 và trang A10 bằng cùng cách đếm trong lượt chỉnh hợp.</p>
+  <div class="doc"><table><thead><tr><th>Màn hoặc lối</th><th>Trước</th><th>Sau</th><th>Điều kiện ghép</th></tr></thead><tbody>
+    <tr><th>Công cụ và kiểm tra của Quyển</th><td>3 lối toast theo F1; 4 theo F5.</td><td>0 lối toast theo thiết kế; đường chung tới A10, lối bật trực tiếp tới A11.</td><td>Đối chiếu điểm gọi thứ tư khi ghép.</td></tr>
+    <tr><th>Timeline Ngang, Làn</th><td>5, áp cho Truyện mới.</td><td>2 từ Timeline, 3 nếu tính mở Timeline.</td><td>Giữ vị trí đang xem và trả focus cho lựa chọn vừa mở.</td></tr>
+    <tr><th>Wiki × Timeline</th><td>4 đến lối Cài đặt; Truyện hiện tại thiếu đường đổi.</td><td>3 thao tác từ tab, hoặc Bảng lệnh.</td><td>Mở đúng mô-đun, bỏ đích Cài đặt.</td></tr>
+    <tr><th>Hộp Bộ công cụ của Truyện</th><td>51 điều khiển theo phiếu; F4 đo lại 54 điều khiển, 1.686 ký tự.</td><td>2 điều khiển, 94 ký tự lúc mở hộp; 4 và 255 khi xem trước tắt gói.</td><td>Chi tiết cách viết và gói chưa bật nằm ở A10.</td></tr>
+    <tr><th>Công cụ nâng cao</th><td>F4 mới 79 điều khiển, 2.158 ký tự, 14 cỡ chữ tính cả nền Soạn thảo.</td><td>2 điều khiển, 130 ký tự ở lát cắt; 4 và 242 khi mở xem trước, 3 cỡ chữ.</td><td>Dùng khung nội dung A11 lớn, thu cột Tài liệu trước khi mở, danh sách một dòng mỗi thẻ, cuộn nội bộ. Kiểm cả hộp và phần nền còn thấy: ≤ 1.200 ký tự, ≤ 4 cỡ chữ.</td></tr>
+    <tr><th>Mặc định cho Truyện mới</th><td>42 điều khiển, 1.500 ký tự.</td><td>3 điều khiển, 212 ký tự lúc thu gọn; mở tinh chỉnh: 17 và 754. Mở gói: 6 và 310.</td><td>Khối tinh chỉnh thu gọn, gói thu gọn; chọn mức theo một menu mỗi dòng.</td></tr>
+    <tr><th>Trang A10 theo khung cuộn</th><td>Phiếu: 2,8 màn, 76 điều khiển, 5.779 ký tự. F4 mới: 3,4 màn, 92 điều khiển tổng; quy về một màn là 30 điều khiển và 1.946 ký tự.</td><td>Đích mỗi khung: ≤ 40 điều khiển, ≤ 1.200 ký tự, ≤ 4 cỡ chữ.</td><td>Giữ thứ tự A10. Lần đầu mở sẵn cách viết và tóm tắt gói; chi tiết gói và tinh chỉnh thu gọn. Đường ngữ cảnh mở khối đích và thu khối chi tiết khác. Khung chi tiết dành tối đa 10 dòng mô-đun, mỗi dòng một công tắc và một menu mức khi bật; tóm tắt ray và nhóm kiểm tra có thể thu gọn. Đưa mô tả dài vào chú thích rê/focus. Cần đo A10 sau khi áp các neo này.</td></tr>
+  </tbody></table></div>
+  <p class="tk-note">Chromium, 1440 × 900: lát cắt lối Quyển 3/113 (mở mỗi menu tối đa 4/147), Timeline 1/57 → 3/206, gắn cảnh 1/71 → 3/205, xem trước hạ mức 2/75 → 4/286, xem trước tắt Wiki 1/53 → 3/292 (điều khiển/ký tự). Các đích bấm được đo có cạnh ngắn nhất 30 px. Ở 1100 px, trang giữ khung và các bảng rộng cuộn trong mục. Kiểm năm chủ đề và mô phỏng Tương phản cao bằng Chromium.</p>
+
+  <h3>Bảng đối chiếu dữ liệu</h3>
+  <p class="tk-note">Nguồn là hợp đồng lệnh V0, DDL N6 0007, danh mục mã, 09 và 17 §4.2–4.4. Giá trị đếm trong mẫu được minh họa bằng dữ liệu tạm.</p>
+  <div class="doc"><table><thead><tr><th>Chữ hoặc số trên màn</th><th>Đối chiếu</th><th>Cần chốt</th></tr></thead><tbody>
+    <tr><th>Phạm vi, Theo Truyện, Khác Truyện; Bật, Tắt và mức cũ → mới</th><td>cfg_scope_get; module_preferences.target_kind, target_id, module_code, level, pinned; feature_overrides.enabled; cfg_module_set khi đổi mức.</td><td>Phần nguồn hiệu lực theo mục và cách gỡ mục đổi riêng của Quyển trong hợp đồng dựng.</td></tr>
+    <tr><th>Cách viết, gói, giá trị tự chỉnh, lịch sử đã áp</th><td>Danh mục [kit_base], [kit_pack]; kit_applies.kit theo bo_cong_cu.schema.json, prev_apply_id và undone_utc_ms; cfg_kit_apply.</td><td>Đọc/ghi mặc định Thư viện theo cùng cấu trúc bộ và cách nối tới Tạo Truyện; hợp đồng gỡ một gói có xem trước.</td></tr>
+    <tr><th>Bộ của tôi, tên, Lưu tên, Xóa bộ</th><td>user_kits.kit_id, name, description, kit; cấu hình đã áp giữ trong kit_applies.</td><td>Hợp đồng đọc, lọc nếu có, lưu, đổi tên, xóa và phục hồi. Nếu chưa có phục hồi, dùng xác nhận F24.</td></tr>
+    <tr><th>Hồ sơ, bản ghi, làn bị ẩn; nút bị ẩn; phụ thuộc</th><td>09 · Danh mục mô-đun, 17 §4.2; quyền sở hữu dữ liệu của mô-đun; phạm vi hiệu lực từ cfg_scope_get.</td><td>Nguồn số đếm và phạm vi đọc cho xem trước, gồm Quyển đang kế thừa; nguồn tên lối vào và dấu kiểm lại trước áp.</td></tr>
+    <tr><th>Dàn ý nâng cao và thao tác gắn đầu, cuối cảnh</th><td>F5 N3, T4 §3, Timeline và neo theo 17 §4.2.</td><td>Khóa mức/tính năng điều khiển Gắn cảnh: 17 xếp neo ở Timeline Cơ bản, F5 yêu cầu Dàn ý nâng cao. Giữ nguyên lối của F5 trong mẫu.</td></tr>
+    <tr><th>Đã áp, Hoàn tác, lỗi quyền, nguồn đổi, độ phủ rà</th><td>CFG-21; cfg_module_set ghi scope.level_changed, cfg_kit_apply ghi lượt áp; io.permission; 17 §4.4, §6.7.</td><td>Hợp đồng hoàn tác riêng một lượt đổi mức, mã lỗi lưu/cấu hình đổi và trường độ phủ cho phản hồi. Giữ dữ liệu ở đích cũ khi nguồn đổi hoặc ghi lỗi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="cap-nhat">
+  <h2>15 · Các hàng để cập nhật khi ghép</h2>
+  <p class="tk-sub">Theo F1–F5 và quy trình §4, §8.3. Dùng các neo khi đưa mẫu vào canvas trong lượt chỉnh hợp và đối chiếu lại F4 sau ghép.</p>
+  <div class="doc"><table><thead><tr><th>Bảng · neo</th><th>Nội dung cập nhật</th></tr></thead><tbody>
+    <tr><th>F1 §2–3 · Công cụ và kiểm tra của Quyển, Timeline Nâng cao, Wiki × Timeline</th><td>Nối Soạn thảo, Quyển và Bảng lệnh tới A10; nối Timeline tới A11; nối Hiển thị tới A10 của Truyện. Chuyển ba điểm toast đã biết sang các đường ở mục 10; đối chiếu điểm gọi chung còn lại ở F2/F5.</td></tr>
+    <tr><th>F2 s3–s6, r6–r7, t2–t3; thêm hàng quanh các lối mới</th><td>Cập nhật s3/s5 từ chip → Tinh chỉnh (2 tại Truyện), s4/s6 đường Quyển (3 từ vùng viết, 2 qua Bảng lệnh), r6 bật tại chỗ (3 từ ray), r7 tự cập nhật sau áp (0 thêm), t2 (2 từ Timeline), t3 (3 từ tab). Bổ sung Gắn cảnh, tắt gói và Mặc định cho Truyện mới theo mục 10–12.</td></tr>
+    <tr><th>F4 story-kit, write-adv, set-def; §3 A10</th><td>Đặt các mốc ở mục 14 cạnh bản cũ. Đo lại trạng thái đóng/mở, giữa và cuối cuộn; đo Công cụ nâng cao sau khi thu nền.</td></tr>
+    <tr><th>F5 N3 · tất cả các hàng của nhóm</th><td>Thay các neo mẫu cũ bằng mục 1–4, 8 và Luồng ghép vào A0. Hai hàng Chưa có đổi thành Bảng riêng · có mẫu, chờ ghép (ma trận mục 6 và xem trước mục 7). Hai hàng Sửa lại thêm neo mục 5 và mục 9. Hàng Công cụ nâng cao mỗi thẻ một dòng giữ Đã xong. Hàng A1.2 8/19 và Tắt gói trỏ mục 1, 2, 8, 9. Khi ghép và đo xong, đổi nhãn theo kết quả duyệt.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="ca-kiem">
+  <h2>16 · Ca kiểm</h2>
+  <p class="tk-sub">Theo CFG-05, CFG-06, CFG-13, CFG-21, T4 và quy trình §11.4.</p>
+  <div class="doc"><ul>
+    <li>Tại Timeline Cơ bản, bấm Bật Ngang, Làn → Áp thay đổi. Kiểm hai thao tác, nút góc nhìn và Hoàn tác. Hủy ở lượt sau để kiểm giá trị cũ được giữ.</li>
+    <li>Tại tab Wiki × Timeline của Quyển Gió trở mùa, mở Hiển thị và đổi mức. Kiểm A10 thuộc Mùa gió chướng, focus ở Dữ kiện theo mốc; tab trở lại đúng Quyển.</li>
+    <li>Bật Mệnh đề khi Wiki đang tắt. Xem trước ghi Wiki Cơ bản; áp ở Quyển, kiểm Theo Truyện/Khác Truyện. Tắt Wiki ở Truyện, kiểm phụ thuộc, ray, Thêm và Bảng lệnh; hồ sơ và liên kết cũ vẫn đọc được ở giao diện tương ứng khi bật lại.</li>
+    <li>Đang sửa Doc và ghép chữ bằng Telex/VNI, đổi mức từ cột. Chốt nhập trước khi rời nơi sửa; gặp lỗi lưu thì giữ Doc, con trỏ, quyền sửa và mức cũ. Kiểm Esc, Tab và vòng trả focus bằng bàn phím.</li>
+    <li>Đổi mặc định sau khi mở một Truyện đã có; tạo Truyện mới để kiểm nó nhận mặc định mới. Kiểm cả khung 1440 × 900, 1100 px, năm chủ đề và Tương phản cao của Windows.</li>
+    <li>Đổi tên hoặc xóa bộ đã lưu; mở lại một Truyện đã áp bộ và kiểm tên/ID của cấu hình hiệu lực theo lịch sử đã áp. Chạy ca xem trước ở kho chỉ đọc, bộ lọc trống, nguồn đổi và bộ dữ liệu dài.</li>
+  </ul></div>
+</section>
+
+</main>
+<script>
+const find = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const changes = new Map();
+const openers = new Map();
+const applied = {
+  'timeline-toast': { text: ['timeline-level', 'Nâng cao'], show: 'timeline-views', hideOpener: true },
+  'scene-toast': { show: 'scene-ready', hideOpener: true },
+  'lower-toast': { text: ['lower-level', 'Cơ bản'], hideOpener: true },
+  'package-toast': { show: 'package-empty', hide: 'package-row' },
+  'wiki-off-toast': { hide: 'rail-wiki' },
+  'wiki-on-toast': { show: 'rail-wiki' },
+  'kit-empty': { hide: 'kit-row' }
+};
+const initial = all('[hidden], [aria-checked], [aria-pressed], [data-switch-label], #kit-name, #rail-wiki, #package-row, #kit-row, #lower-level, #timeline-level, [data-open], [form="sample-values"], #chosen-packs, #defaults-status').map(node => ({
+  node, hidden: node.hidden, checked: node.getAttribute('aria-checked'),
+  pressed: node.getAttribute('aria-pressed'), text: node.childElementCount === 0 && !node.hasAttribute('data-open') ? node.textContent : null
+}));
+const setSwitch = (node, on) => {
+  node.setAttribute('aria-checked', on);
+  node.querySelector('[data-switch-label]').textContent = on ? 'Bật' : 'Tắt';
+};
+function close(stage, restoreFocus = true) {
+  stage.hidden = true;
+  if (restoreFocus) openers.get(stage)?.focus();
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { open, off, result, defaultSwitch } = button.dataset;
+  const isOn = button.getAttribute('aria-checked') === 'true';
+  if (open) {
+    const stage = find(isOn && off ? off : open);
+    for (const other of button.closest('.sample').querySelectorAll('[data-stage]')) close(other, false);
+    openers.set(stage, button);
+    stage.hidden = false;
+    if (stage.id === 'kit-rename') {
+      find('new-name').setAttribute('value', find('kit-name').textContent);
+      stage.reset();
+    }
+    if (stage.id === 'kit-delete') stage.querySelector('[data-close]').focus();
+    else (stage.querySelector('input') || stage.querySelector('h4')).focus();
+  }
+  if (button.hasAttribute('data-close')) close(button.closest('[data-stage]'));
+  if (result) {
+    const stage = button.closest('[data-stage]');
+    const origin = openers.get(stage);
+    const toast = find(result);
+    const effect = applied[result] || {};
+    const text = effect.text && find(effect.text[0]);
+    const show = effect.show && find(effect.show);
+    const hide = effect.hide && find(effect.hide);
+    const switchState = origin.getAttribute('aria-checked');
+    const previous = { text: text?.textContent, show: show?.hidden, hide: hide?.hidden };
+    for (const previousToast of stage.parentElement.querySelectorAll('.toast')) previousToast.hidden = true;
+    if (text) text.textContent = effect.text[1];
+    if (show) show.hidden = false;
+    if (hide) hide.hidden = true;
+    if (effect.hideOpener) origin.hidden = true;
+    if (switchState !== null) setSwitch(origin, switchState === 'false');
+    close(stage, false);
+    toast.hidden = false;
+    if (toast.querySelector('[data-undo]')) changes.set(toast, () => {
+      if (text) text.textContent = previous.text;
+      if (show) show.hidden = previous.show;
+      if (hide) hide.hidden = previous.hide;
+      if (switchState !== null) setSwitch(origin, switchState === 'true');
+      origin.hidden = false;
+      origin.focus();
+    });
+    const destination = result === 'package-toast' ? find('story-tune') : origin.hidden || hide?.contains(origin) ? show || toast : origin;
+    if (destination.matches('button, [tabindex]')) destination.focus();
+    else toast.querySelector('button')?.focus();
+  }
+  if (button.hasAttribute('data-undo')) {
+    const toast = button.closest('.toast');
+    changes.get(toast)?.();
+    toast.hidden = true;
+  }
+  if (defaultSwitch) {
+    setSwitch(button, !isOn);
+    find(defaultSwitch).hidden = isOn;
+    find('defaults-status').textContent = 'Mặc định đã cập nhật cho Truyện mới.';
+  }
+  if (button.hasAttribute('data-pack')) {
+    button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
+    const selected = all('[data-pack][aria-pressed="true"]').map(pack => pack.textContent);
+    find('chosen-packs').textContent = selected.length ? '· ' + selected.join(', ') : '· Chưa chọn';
+  }
+  if (button.id === 'reset') {
+    all('form').forEach(form => form.reset());
+    all('details[open]').forEach(details => details.removeAttribute('open'));
+    for (const {node, hidden, checked, pressed, text} of initial) {
+      node.hidden = hidden;
+      if (checked !== null) node.setAttribute('aria-checked', checked);
+      if (pressed !== null) node.setAttribute('aria-pressed', pressed);
+      if (text !== null) node.textContent = text;
+    }
+    find('kit-status').textContent = '';
+    document.documentElement.dataset.chuDe = find('theme').value;
+    changes.clear();
+  }
+});
+find('kit-rename').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = find('new-name').value.trim();
+  if (!name) {
+    find('kit-status').textContent = 'Nhập tên bộ công cụ.';
+    find('new-name').focus();
+    return;
+  }
+  find('kit-name').textContent = name;
+  find('kit-status').textContent = 'Đã lưu tên bộ.';
+  close(event.currentTarget);
+});
+document.addEventListener('change', event => {
+  if (event.target.id === 'theme') document.documentElement.dataset.chuDe = event.target.value;
+  else if (event.target.getAttribute('form') === 'sample-values') find('defaults-status').textContent = 'Mặc định đã cập nhật cho Truyện mới.';
+});
+document.addEventListener('keydown', event => {
+  if (event.isComposing || event.key !== 'Escape') return;
+  const stage = event.target.closest('[data-stage]');
+  if (stage) close(stage);
+  else if (event.target.closest('details[open]')) {
+    const details = event.target.closest('details');
+    details.removeAttribute('open');
+    details.querySelector('summary').focus();
+  }
+});
+</script>
+
+</body>
+</html>

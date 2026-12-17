@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N3 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** —; **Mở khóa** [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md), [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md), [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -70,14 +70,17 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Chuẩn bị hàng cập nhật F1, F2, F4, F5 ở mục 15 của mẫu; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1: các hàng và nhãn F1/F2/F4/F5 nằm ở mục 15 của mẫu HTML; áp vào canvas khi ghép P-T21.
+  - Ô 3: đã đo lát cắt; A10 và nền A0 hoàn chỉnh cần đo lại ở P-T21 vì phiếu chỉ thiết kế luồng và sửa nhỏ.
+  - Ô 5: không có phím mới; đối chiếu §A6 cho các lối dùng phím cũ.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -86,4 +89,8 @@ Nội dung từng mô-đun (Wiki P-T14, Timeline P-T17). Mã giao diện và n�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước thiết kế, 2/2 mục phiếu. Tra cứu §A2–A7, §B1–B2, §C1, §D; 09 69–124, 17 160–218, Hồ sơ sáng tác CFG-05/06/13/21. Bản chữ: A10 10–63, A11 78–99, A12 34–35, T2 8–21/57–66, T4 8–34/46–52, A5 100–110, A1.1 82–137, A1.2 #88 và §4 hàng 8/19, B2 7–11/30–40, B3 7–12/25–37, P10b 18–56, P-T08 mục Nghiệm thu, Trạng thái 7–30; F1 68–85, F2 17–31 và hàng s3–s6/r6–r7/t2–t3, F4 41–54 và hàng story-kit/write-adv/set-def, F5 9–23/54–67/107–127. A0 265–271 vì hộp Công cụ nâng cao hiện hành chỉ ở A0. HTML A10 chỉ khối style, đầu và mục 1. Đối chiếu lệnh V0 67–71, lỗi quyền/nguồn, DDL N6 0007, danh mục bộ, schema bộ.
+- **Mẫu** [Bộ công cụ](../thiet-ke/mau/P-T11/bo-cong-cu.html), mục 1–9 theo việc cần vẽ, mục 10 là Luồng ghép vào A0, mục 15 là hàng cập nhật khi ghép. Tái dùng Button, Switch, Dropdown, MenuButton/MenuList, TextField, A10, A11, A12, A3/F24, T4 và dòng Cài đặt. **Thành phần mới** Hàng mô-đun theo phạm vi · mẫu 2 (§9), [đăng ký trước khi vẽ ở #343](https://github.com/nguyenvanhoang0/Lilikan/pull/343), mẫu đã vẽ ở §D. **Phím mới** không có.
+- **Số đo** Timeline 5 → 2 tại tab (3 từ điều hướng), Wiki × Timeline 3 tại tab. Hộp Bộ công cụ 51 theo phiếu (F4 mới 54/1.686) → 2/94, Công cụ nâng cao F4 79/2.158 → lát cắt xem trước 4/242, Cài đặt 42/1.500 → 3/212 lúc thu gọn, 17/754 lúc mở tinh chỉnh. Kiểm mẫu 1440 × 900, 1100 px, năm chủ đề và Tương phản cao mô phỏng. Đo lại A10 và nền A0 khi ghép.
+- **Cần chốt** hợp đồng đọc/lưu/đổi tên/xóa Bộ của tôi; số đếm và nguồn xem trước; hoàn tác lượt đổi mức; khóa Dàn ý nâng cao; đọc/ghi mặc định; mã lỗi khi nguồn đổi. **Câu hỏi cho chủ dự án** Điểm gọi cấu hình thứ tư trong F5 nằm ở đâu? Gắn cảnh cần mức Timeline hay cờ Dàn ý riêng, và Bộ của tôi có cần khôi phục sau xóa không?
+- **Tiêu hao** % hạn mức 5 giờ trước → sau chưa có số đo từ công cụ; 1 phiên.

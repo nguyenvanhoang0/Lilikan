@@ -231,4 +231,4 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Hàng mô-đun theo phạm vi · mẫu 2 | P-T11 | đang vẽ | Bộ công cụ · §9 | Cài đặt › Mặc định cho Truyện mới; tham chiếu khi ghép A10 | Biến thể dòng thiết lập và A12, chỉ thêm lát cắt thu gọn trong Cài đặt: tên, mô tả một dòng, công tắc; với mô-đun có mức, một menu mức trong phần tinh chỉnh thu gọn. |
+| Hàng mô-đun theo phạm vi · mẫu 2 | P-T11 | đã vẽ | [Bộ công cụ · §9](../thiet-ke/mau/P-T11/bo-cong-cu.html#mac-dinh) | Cài đặt › Mặc định cho Truyện mới; tham chiếu khi ghép A10 | Biến thể dòng thiết lập và A12, chỉ thêm lát cắt thu gọn trong Cài đặt: tên, mô tả một dòng, công tắc; với mô-đun có mức, một menu mức trong phần tinh chỉnh thu gọn. |
