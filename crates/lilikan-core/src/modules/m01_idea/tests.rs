@@ -276,6 +276,11 @@ fn archives_and_restores_idea_and_body() {
     let id = create(&vault, library, None, BODY);
     let tag = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
     link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+    catch_up(&index);
+    assert_eq!(
+        search_ideas(&vault, page(library), "manh moi").unwrap()[0].id,
+        id
+    );
     let request = ArchiveOperation {
         op_id: OpId::new(),
         root_object_id: id,
@@ -284,12 +289,36 @@ fn archives_and_restores_idea_and_body() {
     };
     archive_idea(&vault, &request).unwrap();
     archive_idea(&vault, &request).unwrap();
-    catch_up(&index);
-    assert!(list_ideas(&vault, page(library)).unwrap().is_empty());
     let archived = ListIdeas {
         archived: true,
         ..page(library)
     };
+    // Chưa bắt kịp sự kiện Lưu trữ, tên tag vẫn còn trong Index.
+    assert!(
+        search_query(
+            &vault,
+            SearchQueryReq {
+                query: "manh moi",
+                scope: SearchScope::Context(
+                    vault
+                        .read(DbFile::Workspace, |conn| super::root_context(conn, library))
+                        .unwrap()
+                        .unwrap()
+                ),
+                limit: LIMIT,
+            }
+        )
+        .unwrap()
+        .iter()
+        .any(|hit| hit.source_id == id)
+    );
+    assert!(
+        search_ideas(&vault, archived, "manh moi")
+            .unwrap()
+            .is_empty()
+    );
+    catch_up(&index);
+    assert!(list_ideas(&vault, page(library)).unwrap().is_empty());
     assert_eq!(list_ideas(&vault, archived).unwrap()[0].id, id);
     assert!(
         search_ideas(&vault, page(library), "chau mai")

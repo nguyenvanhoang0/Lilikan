@@ -177,6 +177,10 @@ pub fn search_ideas(
     }
     vault.read(DbFile::Workspace, |conn| {
         let target = scope_target(conn, request.scope_id)?;
+        // Lưu trữ dùng lối liệt kê riêng, kể cả khi chỉ mục còn đoạn cũ.
+        if request.archived {
+            return Ok(Vec::new());
+        }
         let Some(context_id) = root_context(conn, request.scope_id)? else { return Ok(Vec::new()); };
         // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc.
         let hits = search_query(vault, SearchQueryReq {
