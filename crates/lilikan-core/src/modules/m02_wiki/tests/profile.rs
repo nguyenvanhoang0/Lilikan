@@ -2,7 +2,7 @@
 
 use std::{num::NonZeroU32, sync::atomic::AtomicBool};
 
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 use uuid::Uuid;
 
 use super::{HANH, OTHER_PROFILE, STORY, TestDirectory, sample_vault, set_wiki_level};
@@ -148,13 +148,19 @@ fn searches_canonical_name_and_alias_as_one_result() {
     assert!(hits(&vault, "bac bay").is_empty());
 
     let linked_alias = Uuid::from_u128(0xf3);
+    let link_id = Uuid::from_u128(0xf5);
     let linked_profile = OTHER_PROFILE;
+    conn.execute(
+        "UPDATE wiki_text_links SET name_id = ?2 WHERE link_id = ?1",
+        params![link_id.as_bytes(), linked_alias.as_bytes()],
+    )
+    .unwrap();
     rename_profile(&vault, OpId::new(), linked_profile, "ông lái đò", 11).unwrap();
     rename_profile(&vault, OpId::new(), linked_profile, "Lê Văn Sáu", 12).unwrap();
     let link = || {
         conn.query_row(
             "SELECT profile_id, name_id FROM wiki_text_links WHERE link_id = ?1",
-            [Uuid::from_u128(0xf5).as_bytes()],
+            [link_id.as_bytes()],
             |row| {
                 Ok((
                     row.get::<_, [u8; 16]>(0)?,
