@@ -37,6 +37,8 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 2. **[Luồng]** Bảng mệnh đề đầy đủ (Bảng riêng; `vb/A8-Menh-de.md` 22–75, A1.2 hàng 13).
 3. **[Luồng]** Mệnh đề tạo, sửa lượt, xóa đáp án (Bảng riêng, F3; A8 §4 dòng 84–121, §5; xóa theo A3 F24).
 4. **[Sửa nhỏ]** A8 về ≤ 2.000 ký tự mỗi màn: mô tả niềm tin thu vào chú thích (F4).
+5. **[Luồng]** Cảnh báo mệnh đề xung đột ở tab Mệnh đề và cột Kiểm tra, bấm mở đúng hàng ở A8 (Bảng riêng, F6) (F5 17/12).
+6. **[Sửa nhỏ]** Câu lọc A12 cho bảng mệnh đề đầy đủ và tab Mệnh đề (A1.2 hàng 16) (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

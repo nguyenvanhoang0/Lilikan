@@ -19,7 +19,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
 | Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 170–204 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
-| Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76 | — |
+| Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76; bảng chọn biểu tượng là A3 F27 (không phải F24) | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
 | Navbar điều hướng | `vb/A1-1-Nen-tang-chung.md` 42–64; `vb/L3-Quy-tac-bo-cuc.md` 8–30 | `app/src/app/Navbar.svelte` |
 | Thanh trạng thái | `vb/A1-1-Nen-tang-chung.md` 65–81; `vb/L3-Quy-tac-bo-cuc.md` 31–44 | — |
@@ -75,7 +75,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Ba tầng của form | `vb/A3-Form-thiet-ke-lai.md` 9–30 |
 | Chín mảnh ghép: ô tiêu đề, dòng ngữ cảnh, chip thuộc tính, thẻ icon, dòng «+ Thêm», gõ một dòng, hàng thuộc tính, dải chấm xem trước | `vb/A3-Form-thiet-ke-lai.md` 77–121 |
 | Quy tắc nhập liệu | `vb/A3-Form-thiet-ke-lai.md` 603–612 |
-| Form mẫu theo việc | F01 Tạo Truyện 140–163 · F02 Thêm Quyển/Chương 164–179 · F03 Tạo nháp 180–196 · F04 Ghi ý nhanh 197–220 · F05 Wiki từ chữ chọn 221–244 · F06 Mục Wiki mới 245–265 · F07 Timeline mới 266–294 · F08 Thêm Cảnh 295–312 · F09 Arc mới 313–330 · F10 Bản dịch mới 331–349 · F11 Ghi chú gắn đoạn 350–366 · F12 Lưu phiên bản 367–386 · F13 Sửa tại chỗ 387–413 · F14 Hồ sơ Wiki 414–435 · F15 Chi tiết Cảnh 436–451 · F16 Gắn thẻ 452–463 · F17 Liên kết khi đang viết 464–484 · F18 Sửa hàng loạt 485–505 · F19 Mở nhanh, Bảng lệnh 506–510 · F23 Nhập, Phục hồi 531–555 · F25 Mục tiêu viết 584–597 · F26 Ảnh và bìa 598–602 |
+| Form mẫu theo việc | F01 Tạo Truyện 140–163 · F02 Thêm Quyển/Chương 164–179 · F03 Tạo nháp 180–196 · F04 Ghi ý nhanh 197–220 · F05 Wiki từ chữ chọn 221–244 · F06 Mục Wiki mới 245–265 · F07 Timeline mới 266–294 · F08 Thêm Cảnh 295–312 · F09 Arc mới 313–330 · F10 Bản dịch mới 331–349 · F11 Ghi chú gắn đoạn 350–366 · F12 Lưu phiên bản 367–386 · F13 Sửa tại chỗ 387–413 · F14 Hồ sơ Wiki 414–435 · F15 Chi tiết Cảnh 436–451 · F16 Gắn thẻ 452–463 · F17 Liên kết khi đang viết 464–484 · F18 Sửa hàng loạt 485–505 · F19 Mở nhanh, Bảng lệnh 506–510 · F23 Nhập, Phục hồi 531–555 · F25 Mục tiêu viết 584–597 · F26 Ảnh và bìa 598–602 · F27 Bảng chọn biểu tượng (canvas 17/12, đổi số từ F24; bản chép trong repo chưa có) |
 
 ### A6. Phím đã dùng (gom 16/12)
 

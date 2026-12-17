@@ -134,7 +134,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md) | Thiết kế trên canvas: Ghép A10: Bộ công cụ, Công cụ và kiểm tra | TL | Thiết kế F5 (Lô 2) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T12](P-T12-thiet-ke-cai-dat-con-lai.md) | Thiết kế trên canvas: Cài đặt còn lại | TL | Thiết kế F5 (Lô 2) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md) | Thiết kế trên canvas: Hệ quả dây chuyền và định danh | TL | Thiết kế F5 (Lô 2) | S | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T09 |
-| [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md) | Thiết kế trên canvas: Ghép Wiki: hồ sơ và gợi ý | TL | Thiết kế F5 (Lô 3) | M | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T11 |
+| [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md) | Thiết kế trên canvas: Ghép Wiki: hồ sơ và gợi ý | TL | Thiết kế F5 (Lô 3) | L | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T11 |
 | [P-T15](P-T15-thiet-ke-ghep-menh-de.md) | Thiết kế trên canvas: Mệnh đề: ghép bảng A8 vào A0 | TL | Thiết kế F5 (Lô 3) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T16](P-T16-thiet-ke-bang-lenh-va-cua-so.md) | Thiết kế trên canvas: Bảng lệnh và cửa sổ | TL | Thiết kế F5 (Lô 3) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md) | Thiết kế trên canvas: Timeline và thời gian | TL | Thiết kế F5 (Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | P-T11 |

@@ -19,6 +19,10 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 **Cập nhật:** khi canvas đổi, chép lại tệp `.dc.html` đã đổi vào `bang/` và chạy lại `python3 tools/design_to_text.py`.
 
+## Thay đổi canvas chưa đồng bộ
+
+- **17/12 sáng** (canvas `1797472615-e7f8`): F5 thêm khoảng 30 việc ghi «mới 17/12» và sửa nhiều dòng (TL đã đưa vào phiếu P-T10…P-T20 ở PR TL đối chiếu F5 17/12); A3 đổi số bảng chọn biểu tượng từ F24 sang F27; F4 đo lại 17/12; Trang tổng thêm bảng T12, T16 và các bảng nháp P-T…. Bản chép trong thư mục này vẫn là 16/12 chiều: khi tra F5, F4, A3 thì đối chiếu canvas. Chép lại toàn bộ là việc của lượt đồng bộ kế tiếp.
+
 ## Thay đổi canvas đã đồng bộ
 
 ### 16/12 chiều · Trang F theo B4, B5; biểu đồ Tìm kiếm; thanh theo chủ đề

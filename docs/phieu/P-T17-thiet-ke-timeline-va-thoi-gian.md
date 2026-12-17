@@ -35,13 +35,16 @@ Gắn các bảng thời gian đã có (A16 lịch hư cấu, A17 thời gian đ
 Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
 1. **[Luồng]** Lịch hư cấu, Sự kiện lặp, sinh nhật, ngày giỗ (Bảng riêng; `vb/A16-Lich-hu-cau.md` 22–290), Thời gian đặc biệt (Bảng riêng; A17), Bỏ một lịch đang dùng (Bảng riêng; F8 mục 4).
-2. **[Luồng]** Tạo Timeline ngoài Truyện (Chưa có, F3): form A3 F07 Timeline mới (dòng 266–294); chỉ chỗ gọi ở Thư viện.
-3. **[Luồng]** Tạo, sửa, xóa Arc (Chưa có, F3): form A3 F09 Arc mới (dòng 313–330) + F24.
+2. **[Luồng + Sửa nhỏ]** Tạo Timeline ngoài Truyện (F3): nút + Timeline ở nhóm Timeline của Thư viện mở A3 F07 (dòng 266–294); F07 hiện bắt buộc chọn Truyện, thêm lựa chọn «Độc lập» (F5 17/12).
+3. **[Vẽ mới nhỏ]** Tạo, sửa, xóa Arc (Chưa có, F3): F09 (dòng 313–330) chỉ để tạo; vẽ chỗ liệt kê Arc (menu ⋯ của Timeline hoặc lớp Arc trên trục), Sửa mở F09, Xóa mở F24 (F5 17/12).
 4. **[Luồng]** Sửa, xóa cảnh (Bảng riêng; A11), Thêm cảnh dự kiến, tạo cảnh từ vùng chọn (Toast; A3 F08 dòng 295–312, F15).
 5. **[Luồng]** Sửa, gỡ bản ghi theo mốc (Một phần; A5 Wiki × Timeline).
 6. **[Luồng]** Cảnh thiếu giờ vào Việc cần làm (Chưa có, F6): một loại mục trong Cần xử lý (P-T18).
 7. **[Vẽ mới]** Nhánh, vòng lặp, tầng thực tại, điểm đi, đến khi du hành (Chưa có, TL-09): đặc tả + lát cắt trên trục đã có, không vẽ lại trục.
 8. **[Sửa nhỏ]** Tab Timeline thu bản đồ Chương mặc định (Sửa lại, F4); A16 Bộ lịch về mức Dày, 0 đích nhỏ.
+9. **[Luồng]** Đổi lịch giữa chừng: chọn lịch khác ở trang Truyện mở bước ánh xạ của A16 (Bảng riêng, F6) (F5 17/12).
+10. **[Sửa nhỏ]** Tab Wiki × Timeline: 66 chấm là 66 nút (F4 17/12: 115 điều khiển); bấm theo hàng hoặc ô Chương, giữ chấm làm hình (F5 17/12).
+11. **[Sửa nhỏ]** A16 §3 Gắn thời gian vào cảnh: 2.565 ký tự, chuyển giải thích ra ngoài khung hoặc vào chú thích (F4 17/12) (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

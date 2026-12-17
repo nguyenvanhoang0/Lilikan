@@ -40,7 +40,8 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 4. **[Luồng]** Ghi ý nhanh cạnh con trỏ (Toast; A3 F04 dòng 197–220).
 5. **[Vẽ mới trên khuôn B1]** Tiến độ và lần đăng (Toast; khối Tiến độ đã có ở trang Truyện, Quyển): kho Chương sẵn sàng, nhiều đích, lịch đăng, gỡ và đăng lại (TD-02, TD-03).
 6. **[Luồng]** Ghi lần đăng (Toast): form trên mẫu A3, mở từ trang Tiến độ và từ Chương.
-7. Đã xong: Tìm toàn kho (B5, P-T06).
+7. **[Luồng]** Tìm toàn kho (Một phần, F5 17/12 hạ từ Đã xong): ghép lượt rà chiều 15/12 của B5 vào trang Tìm kiếm của A0 rồi đổi nhãn sang Đã xong.
+8. **[Đặc tả]** Gợi ý tên Wiki khi xem ý tưởng: tên đã có hồ sơ tô gạch chấm, bấm mở khung Tài liệu; tên chưa có thì «+ Tạo hồ sơ ‘…’»; không ghi neo (17 §6.9) (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

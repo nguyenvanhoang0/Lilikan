@@ -37,6 +37,11 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 1. **[Luồng]** Bảng lệnh (Bảng riêng; A11, A1.2 hàng 15, Ctrl+Shift+P): chỗ mở, tiền tố `>`, `@`, `#`, lối ra về con trỏ.
 2. **[Đặc tả]** Danh sách lệnh: mọi lệnh có trong menu, gồm lệnh bớt khỏi menu Thêm ở N7 (`vb/F5-Nhom-viec.md` 52–65), mỗi lệnh ghi phím nếu có; một bảng.
 3. **[Luồng]** Cửa sổ lớn, tách cửa sổ (Bảng riêng; A11 dòng 78–99): việc nào ở A0 mở bằng dạng nào.
+4. **[Luồng]** Thay cửa sổ chọn cũ bằng cửa sổ lớn A11 §5: chọn chủ thể ở A0 và A5, Gắn với ở A8, «Xem tất cả» ở Tài liệu › Wiki (A1.2 hàng 15) (F5 17/12).
+5. **[Sửa nhỏ]** Áp A12 vào A0, A5: ma trận Cấu hình, ô màu Chủ đề, nút đoạn có icon, lớp Timeline có mắt (A1.2 hàng 16) (F5 17/12).
+6. **[Luồng]** Đặt tên tab: bấm đúp tên tab hoặc ⋯ của tab › Đổi tên (Một phần, F3) (F5 17/12).
+7. **[Đặc tả]** Lệnh «Thư viện chức năng» trong danh mục lệnh (nhóm Trợ giúp) và liên kết cuối hộp Công cụ nâng cao (F9 §1) (F5 17/12).
+8. **[Sửa nhỏ]** Menu Thêm (78 điều khiển) và ⋯ tài liệu (76) còn Ngợp với cột Tài liệu mở (F4 17/12): dời lệnh ít dùng sang Bảng lệnh (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 
