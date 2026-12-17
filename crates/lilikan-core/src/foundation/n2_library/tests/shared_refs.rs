@@ -185,8 +185,8 @@ fn a34_records_copy_source_once_per_operation_and_destination() {
     assert_ne!(x, y);
     let mut entry = NewProvenance {
         dest_object_id: y,
-        source_object_id: Some(x),
-        source_kind: Some("idea"),
+        source_object_id: x,
+        source_kind: "idea",
         source_vault_id: Some(Uuid::new_v4()),
         source_revision_id: Some(Uuid::new_v4()),
         operation_kind: ProvenanceOperation::Copy,
@@ -264,8 +264,8 @@ fn a34_rolls_back_shared_ref_and_provenance_with_caller() {
                 tx,
                 &NewProvenance {
                     dest_object_id: y,
-                    source_object_id: Some(x),
-                    source_kind: Some("idea"),
+                    source_object_id: x,
+                    source_kind: "idea",
                     source_vault_id: None,
                     source_revision_id: None,
                     operation_kind: ProvenanceOperation::Copy,

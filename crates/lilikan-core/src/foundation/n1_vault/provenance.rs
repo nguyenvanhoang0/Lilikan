@@ -31,8 +31,8 @@ impl ProvenanceOperation {
 /// Dữ liệu bên gọi cung cấp sau khi tạo hoặc cập nhật đích.
 pub struct NewProvenance<'a> {
     pub dest_object_id: Uuid,
-    pub source_object_id: Option<Uuid>,
-    pub source_kind: Option<&'a str>,
+    pub source_object_id: Uuid,
+    pub source_kind: &'a str,
     pub source_vault_id: Option<Uuid>,
     pub source_revision_id: Option<Uuid>,
     pub operation_kind: ProvenanceOperation,
@@ -69,7 +69,7 @@ pub fn record_provenance(tx: &Transaction<'_>, entry: &NewProvenance<'_>) -> Res
         params![
             Uuid::new_v4().as_bytes(),
             entry.dest_object_id.as_bytes(),
-            entry.source_object_id.as_ref().map(Uuid::as_bytes),
+            entry.source_object_id.as_bytes(),
             entry.source_kind,
             entry.source_vault_id.as_ref().map(Uuid::as_bytes),
             entry.source_revision_id.as_ref().map(Uuid::as_bytes),
