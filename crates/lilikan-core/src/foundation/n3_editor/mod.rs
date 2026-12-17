@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 use uuid::Uuid;
 
+pub(crate) mod body;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
 mod resume;
@@ -381,6 +382,26 @@ impl Editor {
     }
 
     fn save_doc(&self, tx: &Transaction<'_>, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> {
+        Self::write_doc(
+            tx,
+            DocWrite {
+                op_id: req.op_id,
+                target: req.target,
+                expected_rev: req.expected_rev,
+                save_kind: req.save_kind,
+                content: req.content,
+            },
+            true,
+            utc_now,
+        )
+    }
+
+    fn write_doc(
+        tx: &Transaction<'_>,
+        req: DocWrite,
+        allow_main_tip: bool,
+        now: impl FnOnce() -> Result<UtcMs, AppError>,
+    ) -> Result<EdDocSaveRes, AppError> {
         read_context_scope(tx, req.target.context_id)?;
         let scope_id = read_doc_scope(tx, req.target.doc_id)?;
         let current =
@@ -388,6 +409,9 @@ impl Editor {
         // Revision của lần lưu có đổi nội dung cũng là dấu nhận của op_id, kể cả sau lần lưu kế.
         let prior = n4_versions::find_revision(tx, req.op_id.0)?;
         let current = if prior.is_none() && req.expected_rev != current.revision_id {
+            if !allow_main_tip {
+                return Err(AppError::new("conflict.stale"));
+            }
             // Mở Viết tiếp có thể đọc tip chính khi đầu làm việc còn ở bản khác.
             // Lượt lưu chỉ có thể chuyển đầu từ một tip còn hiệu lực.
             let main = n4_versions::read_main_tip(tx, req.target.context_id, req.target.doc_id)?;
@@ -408,6 +432,9 @@ impl Editor {
             {
                 return Err(op_conflict());
             }
+            if !allow_main_tip && prior.revision_id != current.revision_id {
+                return Err(AppError::new("conflict.stale"));
+            }
             return Ok(EdDocSaveRes {
                 revision_id: prior.revision_id,
             });
@@ -420,7 +447,7 @@ impl Editor {
             });
         }
 
-        let now = utc_now()?;
+        let now = now()?;
         let revision_id = if content_changed {
             let revision_id = req.op_id.0;
             n4_versions::write_revision(
@@ -448,6 +475,14 @@ impl Editor {
         }
         Ok(EdDocSaveRes { revision_id })
     }
+}
+
+struct DocWrite {
+    op_id: OpId,
+    target: DocTarget,
+    expected_rev: Uuid,
+    save_kind: SaveKind,
+    content: Value,
 }
 
 /// Ghi thời điểm sửa Doc và phát `doc.saved` trong giao dịch đã ghi revision đổi nội dung.

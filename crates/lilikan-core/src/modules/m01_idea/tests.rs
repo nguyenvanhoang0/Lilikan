@@ -1,0 +1,496 @@
+use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+
+use super::*;
+use crate::{
+    common::{
+        file_ops::TempDir,
+        id::{LibraryId, OpId, StoryId},
+    },
+    foundation::{
+        n1_vault::{
+            archive::ArchiveOperation,
+            opening::{VaultOpenReq, vault_open},
+            storage::{DbFile, Vault},
+        },
+        n2_library::{LibStoryCreateReq, lib_story_create},
+        n5_search::{
+            SearchIndex, SearchProjectors, run_search_index, search_status, start_search_rebuild,
+        },
+        n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
+    },
+};
+
+const BODY: &str = "Ông Bảy giấu chìa khóa dưới chậu mai.\nDòng hai.";
+const NOW: UtcMs = 100;
+const LIMIT: NonZeroU32 = NonZeroU32::new(50).unwrap();
+
+fn open(dir: &TempDir) -> Vault {
+    vault_open(VaultOpenReq {
+        op_id: OpId::new(),
+        workspace_directory: dir.0.join("workspace").to_string_lossy().into_owned(),
+        vault_folder: Some(dir.0.join("package").to_string_lossy().into_owned()),
+    })
+    .unwrap()
+    .0
+}
+
+fn fixture() -> (TempDir, Vault, Uuid, StoryId) {
+    let dir = TempDir::new();
+    std::fs::create_dir(dir.0.join("package")).unwrap();
+    let vault = open(&dir);
+    let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, NOW)
+        .unwrap()
+        .story_id;
+    let library = vault
+        .read(DbFile::Workspace, |db| {
+            db.query_row(
+                "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+                [],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )
+            .map_err(Into::into)
+        })
+        .unwrap();
+    for target in [
+        ScopeTarget::Library(LibraryId(library)),
+        ScopeTarget::Story(story),
+    ] {
+        set_quick(&vault, target, true);
+    }
+    (dir, vault, library, story)
+}
+
+fn set_quick(vault: &Vault, target: ScopeTarget, enabled: bool) {
+    cfg_module_set(
+        vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target,
+            change: ModuleChange::Feature {
+                feature_key: "idea.quick".into(),
+                enabled: enabled.into(),
+            },
+        },
+        NOW,
+    )
+    .unwrap();
+}
+
+fn create(vault: &Vault, scope_id: Uuid, title: Option<&str>, body: &str) -> Uuid {
+    create_idea(
+        vault,
+        CreateIdea {
+            op_id: OpId::new(),
+            scope_id,
+            title,
+            body,
+        },
+        NOW,
+    )
+    .unwrap()
+}
+
+fn page(scope_id: Uuid) -> ListIdeas {
+    ListIdeas {
+        scope_id,
+        tag_id: None,
+        archived: false,
+        cursor: None,
+        limit: LIMIT,
+    }
+}
+
+fn bind(vault: &Vault) -> SearchIndex {
+    let mut projectors = SearchProjectors::default();
+    projectors.register(IdeaSearchProjector).unwrap();
+    SearchIndex::bind(vault, projectors).unwrap()
+}
+
+fn catch_up(index: &SearchIndex) {
+    run_search_index(index, LIMIT, NOW, &AtomicBool::new(false)).unwrap();
+}
+
+// Nghiệm thu P-M16: ghi nội dung, hiện dòng đầu và giữ tiêu đề rỗng trong bảng.
+#[test]
+fn creates_body_and_uses_first_line_without_storing_it_as_title() {
+    let (_dir, vault, library, _) = fixture();
+    let id = create(&vault, library, None, BODY);
+    let record = read_idea(&vault, id).unwrap();
+    assert_eq!(record.body, BODY);
+    assert_eq!(
+        list_ideas(&vault, page(library)).unwrap()[0].display_title,
+        "Ông Bảy giấu chìa khóa dưới chậu mai."
+    );
+    vault.read(DbFile::Workspace, |db| {
+        let stored: (String, String, String) = db.query_row(
+            "SELECT i.title, d.doc_kind, i.status_code FROM ideas i JOIN docs d ON d.doc_id = i.body_doc_id WHERE i.idea_id = ?1",
+            [id.as_bytes()], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )?;
+        assert_eq!(stored, (String::new(), "body".into(), "unused".into()));
+        Ok(())
+    }).unwrap();
+}
+
+// Nghiệm thu P-M16: đóng mọi handle rồi mở lại ý, tag và liên kết.
+#[test]
+fn idea_and_tag_survive_reopen() {
+    let (dir, vault, library, _) = fixture();
+    let id = create(&vault, library, None, BODY);
+    let tag = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
+    link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+    drop(vault);
+    let vault = open(&dir);
+    let record = read_idea(&vault, id).unwrap();
+    assert_eq!(record.body, BODY);
+    assert_eq!(record.tags, vec![tag]);
+}
+
+// Nghiệm thu P-M16: tên khác hoa thường và khoảng trắng nhận lại tag cũ.
+#[test]
+fn normalizes_duplicate_tag_names_within_each_scope() {
+    let (_dir, vault, library, story) = fixture();
+    let tag = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
+    let same = create_tag(&vault, OpId::new(), library, " manh  MỐI ").unwrap();
+    assert_eq!(same, tag);
+    assert_eq!(same.name, "Manh mối");
+    assert_ne!(
+        create_tag(&vault, OpId::new(), library, "Manh moi")
+            .unwrap()
+            .id,
+        tag.id
+    );
+    assert_ne!(
+        create_tag(&vault, OpId::new(), story.0, "Manh mối")
+            .unwrap()
+            .id,
+        tag.id
+    );
+}
+
+// Nghiệm thu P-M16: đổi tên giữ ba liên kết, cập nhật tìm kiếm và sự kiện cho từng ý.
+#[test]
+fn renames_shared_tag_and_updates_each_search_target() {
+    let (_dir, vault, library, _) = fixture();
+    let index = bind(&vault);
+    catch_up(&index);
+    let tag = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
+    let mut expected = Vec::new();
+    for _ in 0..3 {
+        let id = create(&vault, library, None, BODY);
+        link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+        expected.push(id);
+    }
+    catch_up(&index);
+    assert_eq!(
+        search_ideas(&vault, page(library), "manh moi")
+            .unwrap()
+            .len(),
+        3
+    );
+    let op_id = OpId::new();
+    for _ in 0..2 {
+        rename_tag(&vault, op_id, library, tag.id, "Chứng cứ", NOW + 1).unwrap();
+    }
+    for &id in &expected {
+        let linked = read_idea(&vault, id).unwrap().tags;
+        assert_eq!(
+            linked,
+            vec![Tag {
+                id: tag.id,
+                name: "Chứng cứ".into()
+            }]
+        );
+    }
+    let event_count = vault.read(DbFile::Workspace, |db| {
+        Ok(db.query_row("SELECT count(*) FROM core_events WHERE event_kind = 'idea.changed' AND committed_utc_ms = ?1",
+            [NOW + 1], |row| row.get::<_, i64>(0))?)
+    }).unwrap();
+    assert_eq!(event_count, 3);
+    catch_up(&index);
+    assert!(
+        search_ideas(&vault, page(library), "manh moi")
+            .unwrap()
+            .is_empty()
+    );
+    let mut hits = search_ideas(&vault, page(library), "chung cu")
+        .unwrap()
+        .into_iter()
+        .map(|idea| idea.id)
+        .collect::<Vec<_>>();
+    hits.sort();
+    expected.sort();
+    assert_eq!(hits, expected);
+    remove_tag(&vault, OpId::new(), library, tag.id, NOW + 2).unwrap();
+    catch_up(&index);
+    assert!(
+        search_ideas(&vault, page(library), "chung cu")
+            .unwrap()
+            .is_empty()
+    );
+    for id in expected {
+        assert!(read_idea(&vault, id).unwrap().tags.is_empty());
+    }
+}
+
+// Nghiệm thu P-M16: một kết quả khi FTS khớp tiêu đề lẫn Doc, kể cả khi dựng lại.
+#[test]
+fn deduplicates_title_and_body_hits_before_and_after_rebuild() {
+    let (_dir, vault, library, _) = fixture();
+    let index = bind(&vault);
+    catch_up(&index);
+    let id = create(&vault, library, Some("Chậu mai"), BODY);
+    let body_only = create(&vault, library, None, BODY);
+    let title_only = create(&vault, library, Some("Chậu mai"), "Ngoài vườn");
+    catch_up(&index);
+    let result = || search_ideas(&vault, page(library), "chau mai").unwrap();
+    let initial = result();
+    assert_eq!(initial.len(), 3);
+    for expected in [id, body_only, title_only] {
+        assert_eq!(initial.iter().filter(|item| item.id == expected).count(), 1);
+    }
+    let generation = search_status(&vault).unwrap().generation.unwrap();
+    start_search_rebuild(&index, LIMIT, NOW + 1).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    loop {
+        let status = search_status(&vault).unwrap();
+        if !status.updating && status.generation.is_some_and(|next| next > generation) {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "search rebuild did not finish"
+        );
+        std::thread::yield_now();
+    }
+    assert_eq!(result(), initial);
+}
+
+// Nghiệm thu P-M16: Lưu trữ ẩn khỏi mặc định; khôi phục giữ ID và tag.
+#[test]
+fn archives_and_restores_idea_and_body() {
+    let (_dir, vault, library, _) = fixture();
+    let index = bind(&vault);
+    catch_up(&index);
+    let id = create(&vault, library, None, BODY);
+    let tag = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
+    link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+    let request = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: id,
+        reason: None,
+        now: NOW + 1,
+    };
+    archive_idea(&vault, &request).unwrap();
+    archive_idea(&vault, &request).unwrap();
+    catch_up(&index);
+    assert!(list_ideas(&vault, page(library)).unwrap().is_empty());
+    let archived = ListIdeas {
+        archived: true,
+        ..page(library)
+    };
+    assert_eq!(list_ideas(&vault, archived).unwrap()[0].id, id);
+    assert!(
+        search_ideas(&vault, page(library), "chau mai")
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(read_idea(&vault, id).unwrap().body, BODY);
+    let restore = ArchiveOperation {
+        op_id: OpId::new(),
+        now: NOW + 2,
+        ..request
+    };
+    restore_idea(&vault, &restore).unwrap();
+    restore_idea(&vault, &restore).unwrap();
+    catch_up(&index);
+    assert_eq!(list_ideas(&vault, page(library)).unwrap()[0].id, id);
+    assert_eq!(
+        search_ideas(&vault, page(library), "chau mai").unwrap()[0].id,
+        id
+    );
+    assert_eq!(read_idea(&vault, id).unwrap().tags, vec![tag]);
+}
+
+// Nghiệm thu P-M16: tắt ghi ở Truyện, giữ dữ liệu và đường đọc.
+#[test]
+fn disabling_quick_ideas_in_story_keeps_reads() {
+    let (_dir, vault, library, story) = fixture();
+    let id = create(&vault, story.0, None, BODY);
+    set_quick(&vault, ScopeTarget::Story(story), false);
+    let result = create_idea(
+        &vault,
+        CreateIdea {
+            op_id: OpId::new(),
+            scope_id: story.0,
+            title: None,
+            body: BODY,
+        },
+        NOW,
+    );
+    assert_eq!(result.unwrap_err().code, "conflict.state");
+    assert_eq!(read_idea(&vault, id).unwrap().body, BODY);
+    assert_eq!(list_ideas(&vault, page(story.0)).unwrap().len(), 1);
+    assert!(list_ideas(&vault, page(library)).unwrap().is_empty());
+}
+
+// Nghiệm thu P-M16: version cũ không được đổi tiêu đề hay nội dung.
+#[test]
+fn edits_through_doc_and_rejects_stale_edits_atomically() {
+    let (_dir, vault, library, _) = fixture();
+    let id = create(&vault, library, None, BODY);
+    let original = read_idea(&vault, id).unwrap();
+    let change = EditIdea {
+        op_id: OpId::new(),
+        id,
+        expected_rev: original.revision_id.unwrap(),
+        title: Some("Mới"),
+        body: "Đã đổi\nChữ gốc ắ và 👩‍👩‍👧.",
+    };
+    let revision = edit_idea(&vault, change, NOW + 1).unwrap();
+    assert_ne!(Some(revision), original.revision_id);
+    assert_eq!(edit_idea(&vault, change, NOW + 1).unwrap(), revision);
+    let stale = EditIdea {
+        op_id: OpId::new(),
+        title: Some("Cũ"),
+        ..change
+    };
+    assert_eq!(
+        edit_idea(&vault, stale, NOW + 2).unwrap_err().code,
+        "conflict.stale"
+    );
+    let stored = read_idea(&vault, id).unwrap();
+    assert_eq!(stored.title, "Mới");
+    assert_eq!(stored.body, change.body);
+
+    let later = EditIdea {
+        op_id: OpId::new(),
+        expected_rev: revision,
+        title: Some("Lần sau"),
+        body: "Nội dung hiện hành",
+        ..change
+    };
+    edit_idea(&vault, later, NOW + 3).unwrap();
+    assert_eq!(
+        edit_idea(&vault, change, NOW + 4).unwrap_err().code,
+        "conflict.stale"
+    );
+    let stored = read_idea(&vault, id).unwrap();
+    assert_eq!(stored.title, "Lần sau");
+    assert_eq!(stored.body, later.body);
+}
+
+// Nghiệm thu P-M16: lọc phạm vi/tag trước phân trang, kể cả khi các mốc giờ trùng.
+#[test]
+fn lists_tagged_ideas_without_skipping_equal_timestamps() {
+    let (_dir, vault, library, story) = fixture();
+    let tag = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
+    let mut expected = Vec::new();
+    for _ in 0..3 {
+        let id = create(&vault, library, None, &"e\u{302}\u{301}".repeat(81));
+        link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+        expected.push(id);
+    }
+    create(&vault, library, None, "Không tag");
+    let other = create(&vault, story.0, None, BODY);
+    assert_eq!(
+        link_tag(&vault, OpId::new(), other, tag.id, true, NOW)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+    expected.sort_by(|a, b| b.cmp(a));
+    let mut request = ListIdeas {
+        tag_id: Some(tag.id),
+        limit: NonZeroU32::MIN,
+        ..page(library)
+    };
+    for id in expected {
+        let result = list_ideas(&vault, request).unwrap();
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].id, id);
+        assert_eq!(result[0].display_title, "e\u{302}\u{301}".repeat(80));
+        request.cursor = Some(result[0].cursor());
+    }
+    assert!(list_ideas(&vault, request).unwrap().is_empty());
+}
+
+// Nghiệm thu P-M16: lỗi ở sát commit hoàn tác cả ba đối tượng quan sát được;
+// mất phản hồi sau commit và gửi lại giữ đúng một ý, một Doc và một sự kiện M1.
+#[test]
+fn creates_idea_atomically_across_commit_and_retry() {
+    use std::num::NonZeroUsize;
+
+    use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+
+    let (_dir, vault, library, _) = fixture();
+    let request = CreateIdea {
+        op_id: OpId::new(),
+        scope_id: library,
+        title: None,
+        body: BODY,
+    };
+    let counts = || {
+        vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn.query_row(
+                    "SELECT (SELECT count(*) FROM objects WHERE kind = 'idea'),
+                        (SELECT count(*) FROM docs WHERE doc_kind = 'body'),
+                        (SELECT count(*) FROM core_events WHERE event_kind = 'idea.changed')",
+                    [],
+                    |row| {
+                        Ok((
+                            row.get::<_, i64>(0)?,
+                            row.get::<_, i64>(1)?,
+                            row.get::<_, i64>(2)?,
+                        ))
+                    },
+                )?)
+            })
+            .unwrap()
+    };
+
+    let before = "vault.before_workspace_commit";
+    let (result, visits) = with_breakpoints(&[(before, NonZeroUsize::MIN)], || {
+        create_idea(&vault, request, NOW)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), before));
+    assert_eq!(visits[before], 1);
+    assert_eq!(counts(), (0, 0, 0));
+    let after = "vault.after_workspace_commit";
+    let (result, visits) = with_breakpoints(&[(after, NonZeroUsize::MIN)], || {
+        create_idea(&vault, request, NOW)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), after));
+    assert_eq!(visits[after], 1);
+    assert_eq!(counts(), (1, 1, 1));
+    assert_eq!(
+        create_idea(&vault, request, NOW + 1).unwrap(),
+        request.op_id.0
+    );
+    assert_eq!(counts(), (1, 1, 1));
+}
+
+// Nghiệm thu P-M16: gỡ tag khỏi một ý giữ nguyên danh mục và mọi liên kết khác.
+#[test]
+fn unlink_removes_only_the_requested_tag_link() {
+    let (_dir, vault, library, _) = fixture();
+    let first = create(&vault, library, None, BODY);
+    let second = create(&vault, library, None, BODY);
+    let clue = create_tag(&vault, OpId::new(), library, "Manh mối").unwrap();
+    let scene = create_tag(&vault, OpId::new(), library, "Cảnh").unwrap();
+    for (idea, tag) in [(first, clue.id), (first, scene.id), (second, clue.id)] {
+        let op_id = OpId::new();
+        for _ in 0..2 {
+            link_tag(&vault, op_id, idea, tag, true, NOW).unwrap();
+        }
+    }
+    let op_id = OpId::new();
+    for _ in 0..2 {
+        link_tag(&vault, op_id, first, clue.id, false, NOW + 1).unwrap();
+    }
+    assert_eq!(tags_for_idea(&vault, first).unwrap(), vec![scene.clone()]);
+    assert_eq!(tags_for_idea(&vault, second).unwrap(), vec![clue.clone()]);
+    assert_eq!(list_tags(&vault, library).unwrap(), vec![scene, clue]);
+}
