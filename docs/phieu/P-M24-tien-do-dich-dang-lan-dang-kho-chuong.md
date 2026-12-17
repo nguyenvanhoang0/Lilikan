@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Tauri Hành trình và Tiến độ (P-B44, dự kiến), giao diện Tiến độ (P-B49, dự kiến).
 - **Bản sửa của** Không có. Bước 7E của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (ca 60/48/32), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) (ca dùng ghi `work_progress`); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -19,7 +19,7 @@
 | 4 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 37–56 | 37–56 | 109 |
 | 5 | `docs/phieu/P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md` | Hợp đồng | 31–38 | 149 |
 
-Ngoài bảng: `modules/m02_wiki/mod.rs` (kiểu mô-đun), `foundation/n1_vault/object_registry.rs` (kind `pub_target`). Mục Điểm nối TL điền khi P-A31 gộp.
+Ngoài bảng: `modules/m02_wiki/mod.rs` (kiểu mô-đun), `foundation/n1_vault/object_registry.rs` (kind `pub_target`). 
 
 ## Mục tiêu
 
@@ -27,7 +27,7 @@ Tác giả đặt một đích đăng mặc định có tên cho Truyện, xác 
 
 ## Điểm nối
 
-(TL điền khi P-A31 gộp: tên ca dùng xác nhận, thu hồi, đọc tiến độ và tệp bộ thử.)
+`P-A31` (PR #319) → `foundation/n2_library/progress.rs`: `confirm_progress(tx, &ConfirmProgress)` trả `progress_id`, `revoke_progress`, `current_progress(conn, context_id, chapter_id, language_tag)`; kiểu `ConfirmProgress`, `ProgressRow`; bộ thử mẫu ở `n2_library/progress/tests.rs`. Gọi trong giao dịch Workspace của M9, không mở giao dịch riêng.
 
 ## Phạm vi sửa
 

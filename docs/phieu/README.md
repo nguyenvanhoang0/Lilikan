@@ -59,6 +59,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A29](P-A29-tao-hoac-mo-lai-muc-trong.md) | Thêm Truyện, Quyển, Chương, Bản thảo: tạo-hoặc-mở lại mục trống | A | Đợt 2 (dọn nền) | M | Cơ chế | Cơ chế (N2, N6) | P-A03, P-A04, P-A12 |
 | [P-A30](P-A30-them-ban-thao-trong-quyen.md) | Thêm Bản thảo trong Quyển: chỗ chứa, vị trí và mở lại | A | Đợt 2 (dọn nền) | M | Cơ chế | Cơ chế (N2, N3) | P-A29 |
 | [P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) | Lõi dự án xác nhận và thu hồi tiến độ Chương theo đúng ngôn ngữ và revision | A | Đợt 3 (7E) | M | Thường | — | — |
+| [P-A32](P-A32-diem-noi-vong-doi-quyen.md) | Xóa, Lưu trữ và hoàn tác Quyển đưa cảnh dự kiến về Truyện trong cùng giao dịch | A | Đợt 3 (7C) | M | Cơ chế | — | P-M20 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -111,6 +112,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md) | Khôi phục và dựng lại chỉ mục | C | Đợt 2 (2c) | S | Cơ chế | Cơ chế (N1, N7) | P-C11, P-A21, P-A23 |
 | [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) | Mở đúng bản và đoạn từ kết quả tìm | C | Đợt 2 (2c) | S | Thường | — | P-C12, P-D04 |
 | [P-C16](P-C16-on-dinh-ca-tien-trinh-con-c10-tren-windows.md) | Các ca tiến trình con của P-C10 không đỏ chập chờn trên Windows | C | S3 | S | Thường | — | — |
+| [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md) | Bộ ghi phiên giữ tổng thời gian viết đã chốt kèm căn cứ độ phủ | C | Đợt 3 (7D) | M | Cơ chế | — | P-M23 |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
@@ -128,6 +130,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) | Hành trình viết: danh sách phiên, ghi chú phiên, cột mốc và ghim | D | Đợt 3 (7D) | M | Thường | — | — |
 | [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) | Tiến độ và đăng kỳ: đích đăng, ghi lần đăng và kho Chương chờ đăng | D | Đợt 3 (7E) | M | Thường | — | P-A31 |
 | [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) | Đối chiếu bản dịch: liên kết phiên bản dịch với mốc nguồn và báo Cần rà | D | Đợt 3 (7F) | M | Thường | — | — |
+| [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md) | Hành trình viết: số ghi chú không bị cấp lại sau khi xóa | D | Đợt 3 (7D) | S | Thường | — | P-M23 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |
