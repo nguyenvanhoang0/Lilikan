@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu thuật ngữ và gói ngữ cảnh (P-M30, dự kiến), lệnh Tauri Đối chiếu (P-B45, dự kiến).
 - **Bản sửa của** Không có. Bước 7F §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M30, P-B45 (dự kiến)
 
 ## Mục lục đọc
@@ -47,7 +47,7 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Gắn và đổi nguồn
 - [x] Đọc trạng thái Cần rà, Thiếu bản nguồn
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -57,7 +57,7 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 - [x] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
 - [x] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
 - [x] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -65,3 +65,13 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 
 ## Bàn giao
 
+- **Đã đọc 12/12 mục bước + 5/5 mục phiếu**, thêm 1/1 mục `ma-rust`. Đọc thêm `phieu-viec.md` (khung Bàn giao), `duyet-pr.md` (tự duyệt L2), mẫu PR, sổ sở hữu, danh mục và các đoạn DDL về đầu phiên bản, phạm vi và vòng đời. Đối chiếu `n1_vault/storage/mod.rs` (giao dịch, lỗi SQLite), `n3_editor/mod.rs` (đích lưu, vòng đời), `n4_versions/retention/storage.rs` (giữ mốc theo khóa ngoại) và `m02_wiki/mod.rs` (cách kiểm tính năng N6).
+- **Đã xong** ở `7588c43`. Gắn nguồn theo phiên bản dịch, giữ lịch sử khi xác nhận đổi, trả trạng thái theo đầu phiên bản nguồn. Đọc được khi `lang.pair` tắt. Nguồn ngoài trả `current` theo thông tin đã lưu, chưa gắn nguồn thì trả mục phiên bản với `source` rỗng.
+- **Kiểm** đạt 11 ca M10, `quick_check.py`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, kiểm SQLite và hợp đồng, mọi `tools/check_*.py`, cùng `pnpm run check`, `lint`, `format:check`. Rust có 916 ca đạt, 3 ca được đánh dấu bỏ qua. Kiểu TS sinh ra khớp. Tái dùng toolchain đã có trong workspace vì thư mục cache mặc định chỉ đọc. Ca chuyển Quyển dùng N2, nhãn mới đặt trong fixture vì N4 chưa có ca đổi nhãn. Ca mất revision mô phỏng trong kho tạm vì khóa ngoại giữ mốc được tham chiếu.
+- **Còn mở** P-M30 và P-B45 là các phiếu kế tiếp.
+- **Tiêu hao** 1 phiên. Môi trường không cung cấp % hạn mức 5 giờ hoặc số ngữ cảnh cao nhất.
+
+### Câu hỏi cho chủ dự án
+
+- Phiếu ghi `conflict.state` khi tắt `lang.pair`. Ca dùng trả `module.off` với chi tiết `lang.pair` theo `loi.toml`. P-B45 có cần ánh xạ khác không?
+- Có hỗ trợ nguồn từ Truyện hoặc nhánh khác ở phiếu sau không? Hiện chỉ nhận mốc có đầu phiên bản trong cùng ngữ cảnh.
