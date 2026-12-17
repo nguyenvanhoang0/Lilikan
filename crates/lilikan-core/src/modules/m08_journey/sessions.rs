@@ -4,11 +4,37 @@ use rusqlite::{Connection, Row, params};
 use uuid::Uuid;
 
 use crate::{
-    common::{UtcMs, error::AppError, id::DocId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{DocId, StoryId},
+    },
     foundation::n1_vault::storage::DbFile,
 };
 
 use super::{Journey, optional_uuid_column, require_changed, uuid_column};
+
+/// Lọc theo phạm vi tại lúc bắt đầu phiên.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SessionFilter {
+    /// Đọc mọi phiên thuộc khoảng ngày.
+    All,
+    /// Đọc phiên bắt đầu trong Truyện này.
+    Story(StoryId),
+    /// Đọc phiên bắt đầu trong bản thảo độc lập này.
+    Standalone(DocId),
+}
+
+/// Đích tác giả đã làm trong phiên, đọc từ dấu N6 đã ghi.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SessionTarget {
+    /// ID Doc của đích.
+    pub doc_id: DocId,
+    /// ID phiên bản nếu có dấu phiên bản đã ghi.
+    pub version_id: Option<Uuid>,
+    /// Cả Doc và phiên bản đã ghi đều đang có mặt và hoạt động trong kho.
+    pub available: bool,
+}
 
 /// Phiên viết đã kết thúc, giữ nguyên ngày, phạm vi và Doc lúc bắt đầu.
 #[derive(Debug, PartialEq, Eq)]
@@ -21,12 +47,16 @@ pub struct WritingSession {
     pub started_utc_ms: UtcMs,
     /// Mốc UTC mà bộ ghi dùng khi khép phiên.
     pub ended_utc_ms: UtcMs,
-    /// Tổng mili giây đã đo. Thiếu khi không còn quãng chi tiết của phiên.
+    /// N6 ước lượng mốc cuối khi khép lại phiên bị ngắt.
+    pub end_estimated: bool,
+    /// Tổng mili giây khi còn đủ quãng chi tiết, hoặc thiếu khi không xác định được.
     pub active_ms: Option<i64>,
     /// Phạm vi N6 lưu lúc bắt đầu, nếu có.
     pub scope_id: Option<Uuid>,
     /// Doc N6 lưu lúc bắt đầu, nếu có.
     pub doc_id: Option<DocId>,
+    /// Các đích Doc/phiên bản đã ghi, gồm cả đích thiếu phiên bản hoặc đã vào Lưu trữ.
+    pub targets: Vec<SessionTarget>,
     /// Số ghi chú còn lưu trong M8.
     pub note_count: i64,
 }
@@ -44,31 +74,96 @@ pub struct SessionNote {
 
 impl Journey<'_> {
     /// Đọc phiên đã khép trong khoảng ngày YYYY-MM-DD gồm cả hai đầu.
-    /// Bỏ lọc phạm vi khi không có ID. Mới nhất trước, lỗi đọc dùng mã của Vault.
+    /// Lọc theo đích lúc bắt đầu. Mới nhất trước, lỗi đọc dùng mã của Vault.
     pub fn list_sessions(
         &self,
         from_day: &str,
         through_day: &str,
-        scope_id: Option<Uuid>,
+        filter: SessionFilter,
     ) -> Result<Vec<WritingSession>, AppError> {
-        self.vault.read(DbFile::Journal, |conn| {
-            // Cộng quãng và đếm ghi chú riêng để số ghi chú không nhân thời lượng.
+        let (story_id, standalone_id) = match filter {
+            SessionFilter::All => (None, None),
+            SessionFilter::Story(story) => (Some(story.to_bytes()), None),
+            SessionFilter::Standalone(doc) => (None, Some(doc.to_bytes())),
+        };
+        let mut sessions = self.vault.read(DbFile::Journal, |conn| {
+            // N6 đánh số quãng từ 1 và dọn đầu dãy. Chỉ cộng khi còn nguyên dãy.
             let mut stmt = conn.prepare(
                 "SELECT s.session_id, s.local_day, s.started_utc_ms, s.ended_utc_ms,
+                        COALESCE(s.end_reason = 'interrupted_estimated', 0),
                         s.scope_id, s.doc_id,
-                        (SELECT SUM(measured_ms) FROM act_spans WHERE session_id = s.session_id),
+                        (SELECT CASE WHEN MIN(span_no) = 1 AND COUNT(*) = MAX(span_no)
+                                     THEN SUM(measured_ms) END
+                           FROM act_spans WHERE session_id = s.session_id),
                         (SELECT COUNT(*) FROM journey_session_notes WHERE session_id = s.session_id)
                  FROM act_sessions AS s
                  WHERE s.session_kind = 'writing' AND s.ended_utc_ms IS NOT NULL
                    AND s.local_day BETWEEN ?1 AND ?2
-                   AND (?3 IS NULL OR s.scope_id = ?3)
+                   AND ((?3 IS NULL AND ?4 IS NULL) OR s.scope_id = ?3
+                        OR (s.scope_id IS NULL AND s.doc_id = ?4))
                  ORDER BY s.started_utc_ms DESC, s.session_id",
             )?;
-            let rows = stmt.query_map(
-                params![from_day, through_day, scope_id.as_ref().map(Uuid::as_bytes)],
-                decode_session,
+            let mut sessions = stmt
+                .query_map(
+                    params![from_day, through_day, story_id, standalone_id],
+                    decode_session,
+                )?
+                .collect::<Result<Vec<_>, _>>()?;
+            let mut targets = conn.prepare(
+                "SELECT DISTINCT doc_id, version_id FROM act_counts
+                 WHERE session_id = ?1 AND doc_id IS NOT NULL ORDER BY doc_id, version_id",
             )?;
-            Ok(rows.collect::<Result<_, _>>()?)
+            for session in &mut sessions {
+                session.targets = targets
+                    .query_map([session.session_id.as_bytes()], |row| {
+                        Ok(SessionTarget {
+                            doc_id: DocId(uuid_column(row, 0)?),
+                            version_id: optional_uuid_column(row, 1)?,
+                            available: false,
+                        })
+                    })?
+                    .collect::<Result<Vec<_>, _>>()?;
+                if session.targets.is_empty()
+                    && let Some(doc_id) = session.doc_id
+                {
+                    session.targets.push(SessionTarget {
+                        doc_id,
+                        version_id: None,
+                        available: false,
+                    });
+                }
+            }
+            Ok(sessions)
+        })?;
+        self.read_target_availability(&mut sessions)?;
+        Ok(sessions)
+    }
+
+    fn read_target_availability(&self, sessions: &mut [WritingSession]) -> Result<(), AppError> {
+        if !sessions
+            .iter()
+            .flat_map(|session| &session.targets)
+            .any(|target| target.version_id.is_some())
+        {
+            return Ok(());
+        }
+        self.vault.read(DbFile::Workspace, |conn| {
+            // Dấu N6 vẫn nhận diện được đích khi bản văn hoặc phiên bản không còn hiện.
+            let mut available = conn.prepare(
+                "SELECT 1 FROM doc_versions AS v
+                 JOIN objects AS version ON version.object_id = v.version_id
+                 JOIN objects AS doc ON doc.object_id = v.doc_id
+                 WHERE v.version_id = ?1 AND v.doc_id = ?2
+                   AND version.lifecycle = 'active' AND version.presence = 'present'
+                   AND doc.lifecycle = 'active' AND doc.presence = 'present'",
+            )?;
+            for target in sessions.iter_mut().flat_map(|session| &mut session.targets) {
+                if let Some(version_id) = target.version_id {
+                    target.available = available
+                        .exists(params![version_id.as_bytes(), target.doc_id.to_bytes()])?;
+                }
+            }
+            Ok(())
         })
     }
 
@@ -156,10 +251,12 @@ fn decode_session(row: &Row<'_>) -> rusqlite::Result<WritingSession> {
         local_day: row.get(1)?,
         started_utc_ms: row.get(2)?,
         ended_utc_ms: row.get(3)?,
-        scope_id: optional_uuid_column(row, 4)?,
-        doc_id: optional_uuid_column(row, 5)?.map(DocId),
-        active_ms: row.get(6)?,
-        note_count: row.get(7)?,
+        end_estimated: row.get(4)?,
+        scope_id: optional_uuid_column(row, 5)?,
+        doc_id: optional_uuid_column(row, 6)?.map(DocId),
+        active_ms: row.get(7)?,
+        targets: Vec::new(),
+        note_count: row.get(8)?,
     })
 }
 

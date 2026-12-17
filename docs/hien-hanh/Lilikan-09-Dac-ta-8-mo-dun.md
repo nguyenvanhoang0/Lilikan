@@ -1156,7 +1156,7 @@ Các [ngưỡng thử](#tham-so-thu) độc lập với nhau. Ví dụ, ba thao 
 
 | Bước | Việc làm | Ca đạt |
 |---|---|---|
-| **1 · Viết tiếp và xem phiên** | Nối điểm Viết tiếp, danh sách phiên, ghi chú và cột mốc thủ công | Mở lại truyện sau gián đoạn về đúng phiên bản và vị trí. Mở tham chiếu và đọc lại giữ đúng đích Viết tiếp. Tác giả tìm được ghi chú mình đã ghim |
+| **1 · Viết tiếp và xem phiên** | Nối điểm Viết tiếp, danh sách phiên, ghi chú và cột mốc thủ công | Mở lại truyện sau gián đoạn về đúng phiên bản và vị trí. Mở tham chiếu và đọc lại giữ đúng đích Viết tiếp. Tác giả tìm được cột mốc mình đã ghim |
 | **2 · Tiến độ tác phẩm** | Lõi cung cấp đọc/ghi tiến độ của đúng Chapter/Revision. P09 đọc theo quyền | Ca 60/48/32 đúng. Tắt P09 rồi cập nhật từ Truyện, Quyển và Soạn thảo. Bản đã đăng vẫn mở đúng mốc |
 | **3 · Mục tiêu và xu hướng** | Thiết lập mục tiêu, xem theo kỳ và bật/tắt bản tóm tắt Thư viện | Thử mục tiêu theo số phiên, số chữ và số chương. Tạm dừng, đổi chỉ tiêu và xem hai kỳ có đơn vị khác nhau hiển thị rõ |
 | **4 · Nhu cầu chuyên biệt** | Kho chương theo đích đăng, nhật ký thủ công và phân tích nhịp viết | Thử người viết ngắt quãng, người sửa bản thảo dài và người đăng kỳ. Kiểm tra có tìm được thông tin cần dùng trong Thư viện hay phải mở nhiều màn hình |

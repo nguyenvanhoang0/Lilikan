@@ -27,12 +27,13 @@ Tác giả xem danh sách phiên viết (ngày theo múi giờ lúc bắt đầu
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m08_journey/` (tệp mới theo ca dùng và bộ thử). Đọc `act_sessions`, `act_spans` của N6 bằng SQL chỉ đọc; không ghi bảng `act_*`. Không sửa phần nền, DDL, migration, lệnh Tauri.
+`crates/lilikan-core/src/modules/m08_journey/`. Đọc `act_sessions`, `act_spans`, `act_counts` của N6 và tình trạng Doc/phiên bản trong kho. Không ghi bảng `act_*` hay sửa phần nền, DDL, migration, lệnh Tauri. Sửa câu nghiệm thu ghim ở 09 M8 §5 theo quyết định duyệt PR #323.
 
 ## Hợp đồng
 
-- **Danh sách phiên:** phiên `session_kind = writing` đã kết thúc, lọc theo khoảng `local_day` và phạm vi (`scope_id` hoặc không lọc), mới nhất trước; mỗi phiên kèm `local_day`, `started_utc_ms`, `ended_utc_ms`, thời gian viết tích cực (tổng `act_spans.measured_ms` của phiên), `doc_id`, số ghi chú. Phiên chưa kết thúc không hiện.
-- **Ghi chú phiên:** thêm (số `note_no` tăng dần trong phiên), sửa, xóa hàng `journey_session_notes`; phiên không có hoặc không phải `writing` → `notfound.object`.
+- **Danh sách phiên:** phiên `session_kind = writing` đã kết thúc, lọc theo khoảng `local_day` và phạm vi lúc bắt đầu (Tất cả, Truyện hoặc Bản thảo độc lập), mới nhất trước. Trả ngày, mốc đầu/cuối và dấu mốc cuối ước lượng, tổng thời gian tích cực khi biết đủ, Doc đầu phiên và số ghi chú. Thời lượng thiếu độ phủ là chưa có dữ liệu. Phiên đo đủ và không có hoạt động tích cực trả 0.
+- **Đích đã làm:** trả các cặp Doc/phiên bản phân biệt từ `act_counts`, kèm tình trạng hiện diện và hoạt động. Giữ đích đã lưu trữ, giữ dấu thiếu ID phiên bản. P-B44 cho tác giả chọn khi có nhiều đích đã ghi.
+- **Ghi chú phiên:** thêm (số `note_no` tăng dần trong phiên, số đã cấp không dùng lại), sửa, xóa hàng `journey_session_notes`; phiên không có hoặc không phải `writing` → `notfound.object`.
 - **Cột mốc:** tạo `journey_milestones` (`scope_kind` `personal` hoặc `story` kèm `scope_id`), đặt tên, đặt `reached_day` (`YYYY-MM-DD`), ẩn và hiện (`hidden`), không xóa cứng.
 - **Ghim:** thêm, gỡ, đổi thứ tự hàng `journey_pins` kiểu `milestone`; ghim cột mốc đang ẩn → `conflict.state`.
 - Ghi kiểm `jour.goal` bật ở phạm vi Thư viện; tắt thì `conflict.state`. Đọc phiên và cột mốc vẫn chạy khi tắt (lịch sử giữ, 09 M8 «Dừng ghi nhận»).
@@ -64,7 +65,12 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **gộp phần đã ch�
 - [x] Phiên có hai quãng 20 phút và 15 phút: thời gian viết tích cực 35 phút.
 - [x] Phiên chưa kết thúc không vào danh sách; phiên `usage` không vào danh sách.
 - [x] Hai ghi chú cho một phiên: `note_no` 1, 2; mở lại kho đọc ra đủ.
-- [x] Ẩn cột mốc đã ghim: ghim còn hàng nhưng không trả trong danh sách ghim hiển thị; ghim cột mốc ẩn: `conflict.state`.
+- [ ] Sau khi xóa số 2 rồi mở lại kho, thêm ghi chú trả số 3. Chờ thay đổi TL lưu số đã cấp.
+- [ ] Phiên đo đủ có hai lượt gõ cách 61 giây trả 0. Chờ TL chốt dấu độ phủ bền của N6.
+- [x] Dọn một phần hoặc cả hai quãng qua nửa đêm: tổng thời gian chưa có dữ liệu, phiên và ghi chú còn đọc được.
+- [x] Lọc riêng hai bản thảo độc lập và một Truyện theo phạm vi đầu phiên.
+- [x] Trả đúng đích v1, v2 theo phiên, giữ cả hai đích khi cùng phiên và đánh dấu đích đã Lưu trữ.
+- [x] Ghim cột mốc «Xong cảnh chậu mai», mở lại kho tìm được cột mốc. Ẩn cột mốc giữ hàng ghim và bỏ khỏi danh sách hiển thị. Ghim cột mốc ẩn trả `conflict.state`.
 - [x] `jour.goal` tắt: ghi chú và cột mốc bị từ chối, danh sách phiên vẫn đọc được.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
   Bộ kiểm cục bộ đã đạt. Kết quả CI xem ở tab Checks của PR.

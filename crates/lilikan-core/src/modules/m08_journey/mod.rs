@@ -16,7 +16,7 @@ mod milestones;
 mod sessions;
 
 pub use milestones::{Milestone, MilestonePin, MilestoneScope};
-pub use sessions::{SessionNote, WritingSession};
+pub use sessions::{SessionFilter, SessionNote, SessionTarget, WritingSession};
 
 #[cfg(test)]
 mod tests;

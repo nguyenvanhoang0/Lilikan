@@ -6,22 +6,28 @@ use uuid::Uuid;
 use crate::{
     common::{
         file_ops::TempDir,
-        id::{DocId, LibraryId, OpId, StoryId},
+        id::{ContextId, DocId, LibraryId, OpId, StoryId},
     },
     foundation::{
-        n1_vault::storage::{DbFile, Vault},
+        n1_vault::{
+            archive::{ArchiveOperation, archive},
+            storage::{DbFile, Vault},
+        },
+        n3_editor::{DocKind, EdDocCreateReq, Editor},
+        n4_versions::{VerCreateReq, VerListReq, ver_create, ver_list},
         n6_framework::{
             configuration::{
                 CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
             },
             session_recorder::{
-                Edit, Observation, Scope, SessionBoundary, SessionRecorder, TransactionKind,
+                Edit, Observation, Scope, SessionBoundary, SessionRecorder, SpanRetention,
+                TransactionKind,
             },
         },
     },
 };
 
-use super::{Journey, MilestoneScope};
+use super::{Journey, MilestoneScope, SessionFilter, WritingSession};
 
 const LIBRARY: LibraryId = LibraryId(Uuid::from_u128(1));
 const STORY: StoryId = StoryId(Uuid::from_u128(0x10));
@@ -132,7 +138,9 @@ fn lists_real_writing_session_on_its_original_local_day() {
     recorder.flush().unwrap();
 
     let journey = Journey::new(&vault, LIBRARY);
-    let sessions = journey.list_sessions(DAY, DAY, Some(STORY.0)).unwrap();
+    let sessions = journey
+        .list_sessions(DAY, DAY, SessionFilter::Story(STORY))
+        .unwrap();
     assert_eq!(sessions.len(), 1);
     let session = &sessions[0];
     assert_eq!(session.local_day, DAY);
@@ -141,13 +149,13 @@ fn lists_real_writing_session_on_its_original_local_day() {
     assert_eq!(session.scope_id, Some(STORY.0));
     assert!(
         journey
-            .list_sessions(NEXT_DAY, NEXT_DAY, None)
+            .list_sessions(NEXT_DAY, NEXT_DAY, SessionFilter::All)
             .unwrap()
             .is_empty()
     );
     assert!(
         journey
-            .list_sessions(DAY, DAY, Some(Uuid::nil()))
+            .list_sessions(DAY, DAY, SessionFilter::Story(StoryId(Uuid::nil())))
             .unwrap()
             .is_empty()
     );
@@ -189,7 +197,7 @@ fn sums_measured_spans_once_even_with_multiple_notes() {
         .unwrap();
 
     let sessions = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, None)
+        .list_sessions(DAY, DAY, SessionFilter::All)
         .unwrap();
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].active_ms, Some(35 * MINUTE_MS));
@@ -206,7 +214,7 @@ fn excludes_open_and_usage_sessions_and_sorts_finished_writing() {
     fixture_session(&vault, "usage", START, Some(END));
 
     let sessions = Journey::new(&vault, LIBRARY)
-        .list_sessions(DAY, DAY, None)
+        .list_sessions(DAY, DAY, SessionFilter::All)
         .unwrap();
     assert_eq!(
         sessions
@@ -292,7 +300,7 @@ fn persists_numbered_notes_and_can_edit_and_delete_them() {
 #[test]
 fn retains_hidden_pin_and_rejects_pin_on_hidden_milestone() {
     // Nghiệm thu P-M23: ẩn cột mốc vẫn giữ thứ tự ghim, ghim khi ẩn bị từ chối.
-    let (_directory, vault) = open_vault();
+    let (directory, vault) = open_vault();
     let journey = Journey::new(&vault, LIBRARY);
     let personal = journey
         .create_milestone(MilestoneScope::Personal, "Cột mốc cá nhân", START)
@@ -309,6 +317,13 @@ fn retains_hidden_pin_and_rejects_pin_on_hidden_milestone() {
     journey.pin_milestone(personal).unwrap();
     journey.pin_milestone(story).unwrap();
     journey.set_milestone_pin_sort(story, -1).unwrap();
+    drop(vault);
+
+    let vault = Vault::open(&directory.0).unwrap();
+    let journey = Journey::new(&vault, LIBRARY);
+    let visible = journey.list_pinned_milestones().unwrap();
+    assert_eq!(visible[0].milestone.milestone_id, story);
+    assert_eq!(visible[0].milestone.name, "Xong cảnh chậu mai");
     journey.set_milestone_hidden(story, true).unwrap();
 
     let retained_sort = vault
@@ -394,7 +409,7 @@ fn disables_all_journey_mutations_but_preserves_reads() {
     }
 
     assert_eq!(
-        journey.list_sessions(DAY, DAY, None).unwrap()[0].session_id,
+        journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap()[0].session_id,
         session
     );
     assert_eq!(
@@ -406,4 +421,349 @@ fn disables_all_journey_mutations_but_preserves_reads() {
     assert_eq!(milestones[0].name, "Đã đạt");
     assert!(!milestones[0].hidden);
     assert_eq!(journey.list_pinned_milestones().unwrap().len(), 1);
+}
+
+const LIBRARY_CONTEXT: ContextId = ContextId(Uuid::from_u128(2));
+const FIRST_CUTOFF: i64 = 1_805_259_600_000; // 17/03 12:00 ở UTC+07:00.
+
+fn observation(utc_ms: i64) -> Observation {
+    Observation {
+        utc_ms,
+        tz_offset_min: 420,
+        monotonic_ms: utc_ms - START,
+        recording_enabled: true,
+    }
+}
+
+fn record_typing(
+    recorder: &mut SessionRecorder<'_>,
+    doc: DocId,
+    scope: Scope,
+    version_id: Option<Uuid>,
+    marks: &[(i64, u32)],
+) {
+    for &(delta_ms, added) in marks {
+        recorder.record_edit(
+            observation(START + delta_ms),
+            Edit {
+                doc,
+                scope,
+                version_id,
+                kind: TransactionKind::Typing,
+                added,
+                removed: 0,
+            },
+        );
+    }
+}
+
+fn finish_session(recorder: &mut SessionRecorder<'_>) {
+    recorder.close(SessionBoundary::Closed);
+    recorder.flush().unwrap();
+}
+
+fn create_standalone(vault: &Vault, title: &str) -> DocId {
+    Editor::new(vault.clone())
+        .ed_doc_create(EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id: LIBRARY_CONTEXT,
+            volume_id: None,
+            title: title.to_owned(),
+            doc_kind: DocKind::Prose,
+            language_tag: "vi".to_owned(),
+        })
+        .unwrap()
+        .doc_id
+}
+
+#[test]
+fn review_retention_preserves_history_without_reporting_a_partial_total() {
+    // P-M23 B2: hạn giữ lần lượt bỏ quãng trước và sau nửa đêm.
+    let (_directory, vault) = open_vault();
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    record_typing(
+        &mut recorder,
+        DOC,
+        Scope::Story(STORY),
+        None,
+        &[(0, 1), (20_000, 1), (610_000, 1), (630_000, 1)],
+    );
+    finish_session(&mut recorder);
+    let journey = Journey::new(&vault, LIBRARY);
+    let read = || {
+        journey
+            .list_sessions(DAY, DAY, SessionFilter::All)
+            .unwrap()
+            .remove(0)
+    };
+    let session = read();
+    assert_eq!(session.active_ms, Some(40_000));
+    journey
+        .add_session_note(session.session_id, "Ghi chú còn lại", END)
+        .unwrap();
+
+    assert_eq!(
+        recorder
+            .prune_spans(observation(FIRST_CUTOFF), SpanRetention::ThreeMonths)
+            .unwrap(),
+        1,
+    );
+    let partial = read();
+    assert_eq!(partial.session_id, session.session_id);
+    assert_eq!(partial.note_count, 1);
+    assert_eq!(partial.active_ms, None);
+
+    assert_eq!(
+        recorder
+            .prune_spans(
+                observation(FIRST_CUTOFF + 24 * 60 * MINUTE_MS),
+                SpanRetention::ThreeMonths
+            )
+            .unwrap(),
+        1,
+    );
+    assert_eq!(read().active_ms, None);
+    assert_eq!(
+        journey.list_session_notes(session.session_id).unwrap()[0].body,
+        "Ghi chú còn lại"
+    );
+}
+
+#[test]
+fn review_filters_standalone_and_story_by_the_start_of_the_session() {
+    // P-M23 B3: hai bản thảo độc lập và một phiên thuộc Truyện.
+    let (_directory, vault) = open_vault();
+    let first = create_standalone(&vault, "Bản thảo 1");
+    let second = create_standalone(&vault, "Bản thảo 2");
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    for (doc, scope, offset) in [
+        (first, Scope::Standalone(first), 0),
+        (second, Scope::Standalone(second), 3_000),
+        (DOC, Scope::Story(STORY), 6_000),
+    ] {
+        record_typing(
+            &mut recorder,
+            doc,
+            scope,
+            None,
+            &[(offset, 1), (offset + 1_000, 1)],
+        );
+        if doc == first {
+            // Phạm vi giao dịch đổi sau lúc bắt đầu phiên.
+            record_typing(
+                &mut recorder,
+                doc,
+                Scope::Story(STORY),
+                None,
+                &[(offset + 2_000, 1)],
+            );
+        }
+        finish_session(&mut recorder);
+    }
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(
+        journey
+            .list_sessions(DAY, DAY, SessionFilter::All)
+            .unwrap()
+            .len(),
+        3
+    );
+    for (filter, expected) in [
+        (SessionFilter::Standalone(first), first),
+        (SessionFilter::Standalone(second), second),
+        (SessionFilter::Story(STORY), DOC),
+    ] {
+        let sessions = journey.list_sessions(DAY, DAY, filter).unwrap();
+        assert_eq!(
+            sessions
+                .iter()
+                .map(|session| session.doc_id)
+                .collect::<Vec<_>>(),
+            [Some(expected)]
+        );
+    }
+}
+
+fn listed_targets(session: &WritingSession) -> Vec<(DocId, Option<Uuid>, bool)> {
+    session
+        .targets
+        .iter()
+        .map(|target| (target.doc_id, target.version_id, target.available))
+        .collect()
+}
+
+#[test]
+fn review_keeps_every_recorded_version_target_and_its_availability() {
+    // P-M23 B4: hai phiên một bản, một phiên nhiều bản, và đích đã Lưu trữ.
+    let (_directory, vault) = open_vault();
+    let doc = create_standalone(&vault, "Bản thảo có nhiều bản");
+    let history = ver_list(
+        &vault,
+        VerListReq {
+            context_id: LIBRARY_CONTEXT,
+            doc_id: doc,
+        },
+    )
+    .unwrap();
+    let v1 = history.main_version_id;
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    record_typing(
+        &mut recorder,
+        doc,
+        Scope::Standalone(doc),
+        Some(v1),
+        &[(0, 1), (1_000, 1)],
+    );
+    finish_session(&mut recorder);
+
+    let v2 = ver_create(
+        &vault,
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: LIBRARY_CONTEXT,
+            doc_id: doc,
+            expected_rev: history.working_revision_id,
+            source_revision_id: None,
+            label: Some("v2".to_owned()),
+        },
+        START + 2_000,
+    )
+    .unwrap()
+    .version_id;
+    record_typing(
+        &mut recorder,
+        doc,
+        Scope::Standalone(doc),
+        Some(v2),
+        &[(3_000, 1), (4_000, 1)],
+    );
+    finish_session(&mut recorder);
+
+    record_typing(
+        &mut recorder,
+        doc,
+        Scope::Standalone(doc),
+        Some(v1),
+        &[(6_000, 1)],
+    );
+    record_typing(
+        &mut recorder,
+        doc,
+        Scope::Standalone(doc),
+        Some(v2),
+        &[(7_000, 1), (8_000, 1)],
+    );
+    record_typing(
+        &mut recorder,
+        doc,
+        Scope::Standalone(doc),
+        None,
+        &[(9_000, 1)],
+    );
+    finish_session(&mut recorder);
+
+    let journey = Journey::new(&vault, LIBRARY);
+    let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    assert_eq!(sessions.len(), 3);
+    assert_eq!(listed_targets(&sessions[2]), [(doc, Some(v1), true)]);
+    assert_eq!(listed_targets(&sessions[1]), [(doc, Some(v2), true)]);
+    let mut expected = vec![
+        (doc, Some(v1), true),
+        (doc, Some(v2), true),
+        (doc, None, false),
+    ];
+    expected.sort_unstable();
+    assert_eq!(listed_targets(&sessions[0]), expected);
+
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: v1,
+                    reason: None,
+                    now: END,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    let sessions = journey.list_sessions(DAY, DAY, SessionFilter::All).unwrap();
+    assert_eq!(listed_targets(&sessions[2]), [(doc, Some(v1), false)]);
+    assert_eq!(listed_targets(&sessions[1]), [(doc, Some(v2), true)]);
+}
+
+#[test]
+fn review_exposes_the_recovered_end_as_estimated() {
+    // P-M23 Nên sửa: mở lại kho sau khi đã flush phiên chưa khép.
+    let (directory, vault) = open_vault();
+    {
+        let mut recorder = SessionRecorder::open(&vault).unwrap();
+        record_typing(
+            &mut recorder,
+            DOC,
+            Scope::Story(STORY),
+            None,
+            &[(0, 1), (1_000, 1)],
+        );
+        recorder.flush().unwrap();
+    }
+    drop(vault);
+    let vault = Vault::open(&directory.0).unwrap();
+    SessionRecorder::open(&vault).unwrap();
+    let session = Journey::new(&vault, LIBRARY)
+        .list_sessions(DAY, DAY, SessionFilter::All)
+        .unwrap()
+        .remove(0);
+    assert_eq!(session.ended_utc_ms, START + 1_000);
+    assert!(session.end_estimated);
+}
+
+#[test]
+fn review_pruned_subminute_activity_leaves_the_same_evidence_as_a_zero() {
+    // Một quãng 500 ms bị gộp thành 0 phút và mất danh tính phiên.
+    let read_evidence = |with_short_span| {
+        let (_directory, vault) = open_vault();
+        let mut recorder = SessionRecorder::open(&vault).unwrap();
+        let mut marks = vec![(0, 1)];
+        if with_short_span {
+            marks.push((500, 0));
+        }
+        marks.push((MINUTE_MS + 1_000, 1));
+        record_typing(&mut recorder, DOC, Scope::Story(STORY), None, &marks);
+        finish_session(&mut recorder);
+        assert_eq!(
+            recorder
+                .prune_spans(observation(FIRST_CUTOFF), SpanRetention::ThreeMonths)
+                .unwrap(),
+            usize::from(with_short_span),
+        );
+        let sessions = Journey::new(&vault, LIBRARY)
+            .list_sessions(DAY, DAY, SessionFilter::All)
+            .unwrap();
+        assert_eq!(sessions[0].active_ms, None);
+        vault
+            .read(DbFile::Journal, |conn| {
+                let mut stmt = conn.prepare(
+                    "SELECT json_array(session_kind, source_code, started_utc_ms, ended_utc_ms,
+                                   local_day, tz_offset_min, rule_version, end_reason,
+                                   hex(scope_id), hex(doc_id)) FROM act_sessions
+                 UNION ALL
+                 SELECT json_array(batch_seq, item_no, day, txn_kind, added, removed,
+                                   rule_version, hex(doc_id), hex(version_id), scope_kind,
+                                   hex(scope_id)) FROM act_counts
+                 UNION ALL
+                 SELECT json_array(day, scope_kind, hex(scope_id), active_min, words_added,
+                                   words_removed, sessions, hour_hist, rule_version)
+                 FROM act_daily_totals
+                 ORDER BY 1",
+                )?;
+                Ok(stmt
+                    .query_map([], |row| row.get::<_, String>(0))?
+                    .collect::<Result<Vec<_>, _>>()?)
+            })
+            .unwrap()
+    };
+    assert_eq!(read_evidence(false), read_evidence(true));
 }
