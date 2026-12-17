@@ -10,7 +10,7 @@ use lilikan_core::{
     foundation::n1_vault::{
         export::{ExportScope, MarkdownExportRequest},
         import::{self, ImportDecision, ImportRequest},
-        package::{CodecRegistry, ExternalEndpoint, PackageScope, RestoreCodecRegistry},
+        package::{CodecRegistry, ExternalEndpoint, RestoreCodecRegistry},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -18,7 +18,7 @@ use serde_json::json;
 use tauri::State;
 use uuid::Uuid;
 
-use crate::{jobs::JobSubmission, state::AppState};
+use crate::{jobs::JobSubmission, state::AppState, vault::package_scope::VaultPackageScope};
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -102,25 +102,6 @@ pub(crate) struct VaultImportPreviewReq {
 }
 
 #[derive(Serialize)]
-#[serde(tag = "kind", content = "id", rename_all = "snake_case")]
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-pub(crate) enum VaultImportScope {
-    Story(Uuid),
-    LibraryItem(Uuid),
-    Library,
-}
-
-impl From<PackageScope> for VaultImportScope {
-    fn from(scope: PackageScope) -> Self {
-        match scope {
-            PackageScope::Story(id) => Self::Story(id),
-            PackageScope::LibraryItem(id) => Self::LibraryItem(id),
-            PackageScope::Library => Self::Library,
-        }
-    }
-}
-
-#[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultImportEndpoint {
     id: Uuid,
@@ -166,7 +147,7 @@ impl From<import::ImportMatch> for VaultImportMatch {
 pub(crate) enum VaultImportPreviewRes {
     Ready {
         job_id: Uuid,
-        scope: VaultImportScope,
+        scope: VaultPackageScope,
         snapshot_commit_seq: i64,
         missing_endpoints: Vec<VaultImportEndpoint>,
         matches: Vec<VaultImportMatch>,
