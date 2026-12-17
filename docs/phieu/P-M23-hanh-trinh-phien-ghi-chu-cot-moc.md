@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu mục tiêu theo kỳ (P-M29, dự kiến), lệnh Tauri Hành trình và Tiến độ (P-B44, dự kiến).
 - **Bản sửa của** Không có. Bước 7D, HTV-01 đến HTV-03 của 09 M8; danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M29, P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -56,7 +56,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **gộp phần đã ch�
 - [x] Danh sách phiên
 - [x] Ghi chú phiên
 - [x] Cột mốc và ghim
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -67,6 +67,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **gộp phần đã ch�
 - [x] Ẩn cột mốc đã ghim: ghim còn hàng nhưng không trả trong danh sách ghim hiển thị; ghim cột mốc ẩn: `conflict.state`.
 - [x] `jour.goal` tắt: ghi chú và cột mốc bị từ chối, danh sách phiên vẫn đọc được.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Bộ kiểm cục bộ đã đạt. Kết quả CI xem ở tab Checks của PR.
 
 ## Không làm
 
@@ -74,3 +75,14 @@ Mục tiêu, kỳ, chuỗi ngày (P-M29); tổng hợp tiến độ Chương (đ
 
 ## Bàn giao
 
+- Đã đọc 12/12 mục bước + 5/5 mục phiếu, thêm 1/1 mục Rust.
+- Đọc thêm 09 M8 «Dừng ghi nhận» và 17 §6.6 để kiểm ngày, thời lượng và giữ lịch sử. Đối chiếu `SO_HUU.toml`, sổ chủ sở hữu SQLite, danh mục và hợp đồng để xác định phạm vi, khóa và lỗi. Đọc `n1_vault/storage/mod.rs` để kiểm giao dịch, `configuration/{scope,module}.rs` và `m02_wiki/mod.rs` để dùng chung cách giải khóa Thư viện, các bộ thử N6/Wiki để dựng ca kho thật. Đọc khung Bàn giao trong `phieu-viec.md`, danh sách tự duyệt L2 trong `duyet-pr.md` và mẫu PR để bàn giao.
+- Đã xong phiên đã kết thúc theo ngày/phạm vi, ghi chú bền, cột mốc cá nhân/Truyện và ghim. N6 giữ quyền ghi `act_*`. Commit mã `78415c9`.
+- Kiểm 6 ca hành vi đỏ trên M8 trống qua lớp gọi thử tạm, xanh trên mã sửa. Kiểm nhanh, Cargo fmt/Clippy/test, hai bộ kiểm dữ liệu/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. Bộ công cụ sẵn của Cloud được dùng khi `setup_env.sh` gặp thư mục cache chỉ đọc. Kết quả CI ở tab Checks của PR.
+- Còn mở P-M29 (mục tiêu theo kỳ) và P-B44 (lệnh Tauri).
+- Tiêu hao hạn mức 5 giờ trước → sau không có số đo, 1 phiên, ngữ cảnh cao nhất khoảng 50k token (ước tính).
+
+**Câu hỏi cho chủ dự án**
+
+- Khi xóa ghi chú số 2 trong phiên có số 1, 2, lượt thêm tiếp theo phải là số 3 hay có thể là số 2? Hiện cấp `MAX(note_no) + 1` từ các hàng còn lưu, theo DDL hiện hành.
+- Khi N6 đã gộp hết quãng chi tiết, bên hiển thị có nên báo «Chưa có dữ liệu» cho thời lượng từng phiên? Ca dùng trả `None` khi thiếu quãng và giữ `0` nếu có quãng đo bằng 0.
