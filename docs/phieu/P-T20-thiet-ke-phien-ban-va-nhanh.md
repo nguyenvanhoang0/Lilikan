@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N11 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -64,14 +64,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1: các hàng cập nhật F1/F2/F4/F5 nằm ở §14 của mẫu để P-T21 ghép theo §8.3.
+  - Ô 3: chọn mốc trong cụm đi qua Bản đồ có thể cần 5 thao tác; đây là lối hiếm của màn sâu, chưa có hợp đồng Mở nhanh theo mốc bất kỳ. Đo trên lát cắt; lượt ghép đo lại toàn A13.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -80,4 +82,11 @@ Lịch sử bản văn và dọn lịch sử (P-A05, P-A08 đã có). Mã giao d
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra tra-cuu-thiet-ke §A1–2, A4–7, B1–3, C1, D; A10 HTML (style, đầu trang, mục 1); A1.1 7–41, A1.2 165, A3 367–386, A11 9–22/78–99, A13 29–38/52–156 (HTML 1383–1401/1428–1445), T3 §1–2, T4 §4, L3 45–94/135–147, A19 142/164/183, Trạng thái 1–34. F1 17–83, F2 16–29, F3 hàng Phiên bản, F4 15–43, F6 hàng Đổi bản chính; 09 260–286/443–462, 16 55–95, 17 201–281/289–298/303–328; lệnh nền 44–65, lỗi 18–41, DDL N3 95–117 và N4 16–50/50–99. A0 chỉ dò dòng 7/9/42/193 để đối chiếu nhãn Viết tiếp và Tạo phiên bản chưa rõ ở bảng rời.
+- **Mẫu** [Phiên bản và nhánh](../thiet-ke/mau/P-T20/phien-ban-va-nhanh.html), gồm năm hàng Luồng, hai lát cắt sửa nhỏ A13 và các hàng F1/F2/F4/F5 để ghép.
+- **Số đo trước → sau** (điều khiển/ký tự/đích nhỏ lịch sử → lát cắt): bản đồ 68/1.706/23 → 6/183/0; sơ đồ 59/882/33 → 6/123/0. F4 17/12 là 68 và 58 điều khiển quy đổi, 0 đích nhỏ sau N12. Luồng thường ≤ 3, Tạo 3 → 3 và bỏ 1 ngõ cụt. Chromium 1440 × 900/1100 px, năm chủ đề và Tương phản cao mô phỏng. IME kiểm sự kiện tổ hợp mô phỏng.
+- **Thành phần mới** Mốc 32 px và Dải chuyển chỗ khác nhau, [đăng ký §D](https://github.com/nguyenvanhoang0/Lilikan/pull/350).
+- **Phím mới** ←/→ trong dải so sánh, đã đối chiếu §A6 và nhường IME.
+- **Cần chốt** Đổi tên/Lưu trữ, tùy chọn F12, xem trước/hoàn tác đổi chính, hợp đồng điểm gộp và khả dụng của tuyến (§13 của mẫu).
+- **Tiêu hao** Hạn mức 5 giờ trước → sau: công cụ không hiển thị. 1 phiên; ngữ cảnh cao nhất không có số đo.
+- **Câu hỏi cho chủ dự án** Duyệt ←/→ cục bộ và ẩn Truyện có lựa chọn khi chỉ có mô phỏng? Ai cung cấp trạng thái lệch và định danh điểm gộp cho hai cột?

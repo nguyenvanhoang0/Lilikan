@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Phiên bản và nhánh</title>
+<!-- Dữ liệu mẫu, không phải hợp đồng.
+Tạo lúc: 2026-12-17 20:38 (UTC+07:00)
+Ảnh hưởng đến: ../../van-ban/A13-Phien-ban-va-luong-mo.md mục 2, 5–8; F1, F2, F4, F5 N11.
+Bản sửa của: Không có. Các lát cắt đề xuất để ghép, bản nguồn vẫn ở A13. -->
+<style>
+/* Khuôn .tkx, .tk-pg, .tk-box, .btn và .seg theo A10; màu theo A1.1. */
+:root{
+  color-scheme:light;--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#fff;--ink:#20302A;--ink2:#3A4A42;
+  --muted:#58655E;--ctl:#77857D;--accent:#325F4B;--onaccent:#fff;--sel:#E3EAE4;--btn:#233D32;
+  --onbtn:#fff;--warn:#8F5409;--err:#A83A2A;--focus:#1D5FD0;--branch:#8F5409;--source:#68569A;
+  --line:color-mix(in srgb,var(--ink) 19%,transparent);--line2:color-mix(in srgb,var(--ink) 9%,transparent);
+}
+[data-chu-de="am"]{--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--ink:#2C332A;--ink2:#414A3E;--muted:#5C6558;--ctl:#7A8274;--accent:#3C624F;--sel:#E6E2D0}
+[data-chu-de="nga"]{--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--ink:#26382C;--ink2:#405447;--muted:#5F6F62;--ctl:#7A887D;--accent:#3E6B56;--sel:#E9EEE5}
+[data-chu-de="dong-co"]{--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--ink:#24312B;--ink2:#3B4C43;--muted:#56655C;--ctl:#76857B;--accent:#3E6B56;--sel:#DAE8DD;--btn:#24312B}
+[data-chu-de="toi"]{
+  color-scheme:dark;--bg:#19231F;--bg2:#141C18;--surface:#232F28;--ink:#E7EFE8;--ink2:#D0DED4;
+  --muted:#A9B8AD;--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#19231F;--sel:#2D4034;--btn:#ABD2B8;
+  --onbtn:#19231F;--warn:#E8C27A;--err:#F4B3A6;--focus:#8DB8FF;--branch:#E8C27A;--source:#CCB9F7;
+}
+@media(forced-colors:active){
+  :root:root{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--ink2:CanvasText;--muted:CanvasText;
+    --ctl:ButtonText;--accent:LinkText;--onaccent:Canvas;--sel:Canvas;--btn:ButtonText;--onbtn:ButtonFace;
+    --line:ButtonText;--line2:ButtonText;--warn:CanvasText;--err:CanvasText;--focus:Highlight;--source:CanvasText;--branch:CanvasText}
+  .dot::before{forced-color-adjust:none}
+  .dot[aria-pressed="true"],.difference mark{outline:2px solid Highlight}
+}
+body{margin:0}
+[hidden]{display:none!important}
+.tkx{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+.tkx *{box-sizing:border-box}
+.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1{margin:0;font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:38px;line-height:1.15;max-width:940px}
+.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:830px}
+.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tk-lbl{font-size:12.5px;color:var(--muted)}
+.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.tk-theme{gap:12px;margin-top:16px}
+.tk-app{padding:16px;font-size:13px;line-height:1.5}
+.tk-app p{margin:6px 0}
+.tk-app strong{font-weight:650}
+.tk-app h3{font-size:16px;margin:0 0 8px}
+.tk-app h4{font-size:14px;margin:0}
+.crumb{font-size:12px;color:var(--muted);margin:0 0 6px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-decoration:none}
+.btn:hover,summary:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.seg{display:inline-flex;align-items:center;flex-wrap:wrap;max-width:100%;border:1px solid var(--ctl);border-radius:9px;background:var(--surface)}
+.seg .btn{border:0;border-radius:8px}
+.seg output{padding:4px 10px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.dd{display:inline-block;position:relative;max-width:100%}
+select{min-height:32px;padding-inline:8px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+button,summary,select{cursor:pointer}
+button[aria-disabled="true"]{cursor:default;color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h3[tabindex="-1"]:focus,h4[tabindex="-1"]:focus{outline:2px solid var(--focus);outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:12px}
+.strip{border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+.strip + .strip{margin-top:8px}
+.split > .strip{margin:0}
+.strip[data-kind="warn"]{border-inline-start:3px solid var(--warn)}
+.strip[data-kind="error"]{border-inline-start:3px solid var(--err)}
+.strip[data-kind="quiet"],.graph-side{background:var(--bg2)}
+.shift{margin-block:8px}
+.goto{margin-top:8px}
+.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.menu{position:absolute;inset-block-start:calc(100% + 4px);inset-inline-start:0;min-width:220px;padding:4px;z-index:2;background:var(--surface);border:1px solid var(--ctl);border-radius:8px;box-shadow:0 8px 20px var(--line)}
+.menu .btn{width:100%;border:0;text-align:start;background:transparent}
+.menu .btn:hover,.menu .btn:focus-visible{background:var(--sel)}
+.menu .tk-lbl{padding:5px 10px;display:block}
+dialog{width:min(640px,calc(100% - 40px));max-height:calc(100% - 40px);color:var(--ink);background:var(--surface);border:1px solid var(--ctl);border-radius:12px;padding:18px;font:inherit}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+dialog footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+[data-ban-chinh="v3"] [data-chi-v5],[data-ban-chinh="v5"] [data-chi-v3]{display:none}
+.difference{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.difference p{min-width:0;overflow-wrap:anywhere}
+.difference mark{background:var(--sel);color:var(--ink);border-bottom:2px solid var(--accent);padding:0 2px}
+.graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:10px}
+.viewport{position:relative;height:252px;overflow:auto;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12px}
+.graph{position:relative;width:1260px;height:354px;user-select:none;touch-action:pan-x pan-y}
+.graph.branch{cursor:grab;translate:attr(data-pan-x px,0px) attr(data-pan-y px,0px)}
+.graph.branch[data-dragging="true"]{cursor:grabbing}
+.branch .lane{left:var(--x);top:40px;width:auto;height:285px;border:0;border-inline-start:1px solid var(--ctl)}
+.branch .lane.branch-line{border-inline-start:2px dashed var(--branch)}
+.branch .join{width:var(--w);height:auto;border:0;border-block-start:2px dashed var(--branch)}
+.branch .lane-name{left:var(--x);top:16px;pointer-events:none}
+.branch-index{position:absolute;top:var(--y);left:8px;color:var(--muted);pointer-events:none}
+.lane{position:absolute;left:24px;top:var(--y);width:1160px;border-block-start:1px solid var(--ctl);pointer-events:none}
+.lane.branch-line{border-block-start:2px dashed var(--branch)}
+.lane.source{border-block-start:2px dashed var(--source)}
+.lane-name{position:absolute;left:24px;top:var(--y);padding:0 6px;background:var(--surface);font-weight:650}
+.join{position:absolute;left:var(--x);top:var(--y);height:var(--h);border-inline-start:2px dashed var(--branch);pointer-events:none}
+.dot{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);z-index:1;display:grid;place-items:center;width:32px;height:32px;min-width:32px;min-height:32px;border:1px solid transparent;border-radius:8px;background:var(--surface);color:var(--accent);font:inherit}
+.dot::before{content:"";width:10px;height:10px;border:2px solid currentColor;border-radius:50%;background:currentColor}
+.dot[data-pin]::before{border-radius:3px}
+.dot[data-plan]::before{background:var(--surface);border-style:dashed}
+.dot[data-merge]::before{background:var(--surface);border-radius:2px;rotate:45deg;color:var(--warn)}
+.dot[aria-pressed="true"],.dot:hover{border-color:var(--accent);background:var(--sel);z-index:3}
+.dot:focus-visible{z-index:3}
+.tip{display:none;position:absolute;left:-20px;top:34px;z-index:4;min-width:168px;max-width:235px;width:max-content;white-space:normal;padding:4px 7px;border:1px solid var(--ctl);border-radius:6px;background:var(--surface);color:var(--ink);text-align:start;box-shadow:0 3px 10px var(--line)}
+.dot:hover .tip,.dot:focus-visible .tip{display:block;pointer-events:none}
+.cluster{position:absolute;left:var(--x);top:var(--y);transform:translateY(-50%);z-index:2}
+.cluster .menu{width:244px;max-height:164px;overflow:auto;padding:8px}
+.cluster .menu input{width:100%;min-height:30px;margin:3px 0 6px;border:1px solid var(--ctl);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.graph-side{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.graph-side p{overflow-wrap:anywhere}
+.graph-side .dd{margin-top:6px}
+.graph-side .menu{position:static;min-width:0;margin-top:4px}
+.state-grid,.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.state-grid .strip,.rules .strip{margin:0}
+.state-grid summary{margin-top:3px}
+.long-list{max-height:106px;overflow:auto;padding-left:28px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
+th,td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg2)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td,th{min-width:76px}
+td:first-child,tbody th{min-width:140px}
+details.spec{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 12px;margin-top:7px}
+summary{min-height:28px;padding:4px 1px}
+.spec dt{font-weight:650;margin-top:8px}
+.spec dd{margin:3px 0 7px}
+.refs{font-size:12px;color:var(--muted)}
+@media(max-width:1100px){
+  .tkx .tk-pg{padding-inline:20px}
+  .tk-app dialog[open]{max-width:100%}
+  .graph-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .split,.graph-layout,.state-grid,.rules{grid-template-columns:minmax(0,1fr)}
+  .tkx h1{font-size:30px}
+}
+</style>
+</head>
+<body class="tkx" data-ban-chinh="v3">
+<main class="tk-pg">
+  <header>
+    <p class="tk-kick">Soạn thảo · Phiên bản và nhánh theo Chương</p>
+    <h1>Viết tiếp trên bản chính, đối chiếu đúng mốc đã mở.</h1>
+    <p class="tk-lead">Một Chương có thể đang viết lại trong khi tác giả vẫn gửi bản cũ cho người đọc thử. Từ cột Phiên bản, mở đúng mốc chỉ đọc, so hai bản hoặc nhìn đường rẽ của Truyện. Dữ liệu mẫu, không phải hợp đồng.</p>
+    <form class="tk-row tk-theme" id="sample-controls">
+      <label class="tk-lbl" for="theme">Chủ đề</label>
+      <span class="dd"><select id="theme"><option value="sang">Sáng</option><option value="am">Giấy ấm</option><option value="nga">Ngà</option><option value="dong-co">Đồng cỏ</option><option value="toi">Tối</option></select></span>
+      <button class="btn" type="reset">Đặt lại</button>
+    </form>
+  </header>
+
+  <section id="phien-ban">
+    <h2>1 · Mở phiên bản và so sánh</h2>
+    <p class="tk-sub">Theo 09 §01.3 và N4, 16 §2, A13 §2, §6–8 và A1.2 hàng 17. Ví dụ xuyên suốt là Truyện Mùa gió chướng, Chương 12 “Cầu Bến Gió”.</p>
+    <div class="tk-box tk-app" data-measure="Mở và so sánh">
+      <p class="crumb">Soạn thảo › Mùa gió chướng › Chương 12</p>
+      <h3>Cầu Bến Gió</h3>
+      <div class="split">
+        <div>
+          <div class="strip entry">
+            <div><strong>VI v5 · Viết lại cảnh cầu</strong><br><span class="muted" data-chi-v3>Bản chính: VI v3 · Bản biên tập</span><span class="muted" data-chi-v5>Bản chính: VI v5 · Viết lại cảnh cầu</span></div>
+            <button class="btn" type="button" data-toggle="resume" aria-controls="resume" aria-expanded="false">Viết tiếp</button>
+          </div>
+          <p id="resume" class="strip" role="status" hidden><span data-chi-v3>Đã mở VI v3 ở chỗ viết gần nhất.</span><span data-chi-v5>Đã mở VI v5 ở đầu bản thảo.</span></p>
+          <div class="strip" id="phu" hidden>
+            <div class="entry"><h4 tabindex="-1" id="read-title">Khung Phụ · VI v3.2 · Chỉ đọc</h4><button class="btn" type="button" data-close="phu">Đóng khung Phụ</button></div>
+            <p id="read-context">Đã gửi chị Lam. “Hạnh nhìn xuống mặt nước, đợi chuyến đò về.”</p>
+          </div>
+        </div>
+        <div class="strip" data-kind="quiet">
+          <h4>Cột Phiên bản</h4>
+          <p>VI v3.2 · Bản biên tập · Mốc đã gửi</p>
+          <div class="tk-row">
+            <button class="btn" type="button" data-toggle="phu" aria-controls="phu" aria-expanded="false">Mở ở khung Phụ</button>
+            <button class="btn" type="button" data-toggle="compare" aria-controls="compare" aria-expanded="false">So sánh</button>
+            <a class="btn" href="#ban-do">Bản đồ phiên bản</a>
+          </div>
+        </div>
+      </div>
+      <div id="compare" class="strip shift" hidden>
+        <div class="entry">
+          <h4 tabindex="-1" id="compare-title">VI v3.2 ↔ VI v5.12</h4>
+          <div class="seg" role="group" aria-label="Đi qua các chỗ khác nhau" id="diff-nav">
+            <button class="btn" type="button" data-diff-step="-1" aria-disabled="true" aria-keyshortcuts="ArrowLeft" title="Chỗ trước (←)">← Chỗ trước</button>
+            <output id="diff-count" aria-live="polite" aria-label="Chỗ khác nhau">1 / 3</output>
+            <button class="btn" type="button" data-diff-step="1" aria-disabled="false" aria-keyshortcuts="ArrowRight" title="Chỗ kế tiếp (→)">Chỗ kế tiếp →</button>
+          </div>
+          <button class="btn" type="button" data-close="compare">Đóng so sánh</button>
+        </div>
+        <div class="difference" data-difference><p><strong data-compare-source>VI v3.2</strong><br>Hạnh đợi <mark>chuyến đò về</mark>.</p><p><strong data-compare-target>VI v5.12</strong><br>Hạnh đợi <mark>đèn bến tắt</mark>.</p></div>
+        <div class="difference" data-difference hidden><p><strong data-compare-source>VI v3.2</strong><br><mark>Gió đã lặng.</mark></p><p><strong data-compare-target>VI v5.12</strong><br>Đoạn đã bỏ</p></div>
+        <div class="difference" data-difference hidden><p><strong data-compare-source>VI v3.2</strong><br>Chưa có đoạn này.</p><p><strong data-compare-target>VI v5.12</strong><br><mark>Chiếc đèn rọi mặt nước.</mark></p></div>
+      </div>
+    </div>
+    <p class="tk-note">Dải so sánh là phần thêm vào hai khung có sẵn. Bấm “So sánh”, Tab tới dải rồi dùng ← / →. Ở hai đầu, dải giữ nguyên vị trí.</p>
+  </section>
+
+  <section id="tao">
+    <h2>2 · Tạo phiên bản từ bản đang thao tác</h2>
+    <p class="tk-sub">Theo F5 N11, F3 hàng Phiên bản, A13 §7 và A3 F12. Nút ở cột Phiên bản chuyển sang form Lưu phiên bản của A3.</p>
+    <div class="tk-box tk-app" data-measure="Tạo phiên bản">
+      <p class="crumb">Soạn thảo › Cầu Bến Gió › Cột Phiên bản</p>
+      <h3>Phiên bản</h3>
+      <div class="strip entry">
+        <div><strong>VI v5 · Viết lại cảnh cầu</strong><br><span class="muted">Bản đang thao tác</span></div>
+        <button class="btn pri" type="button" command="show-modal" commandfor="save-version" aria-haspopup="dialog">Tạo phiên bản…</button>
+      </div>
+      <dialog id="save-version" aria-labelledby="save-version-title">
+        <p class="crumb">Cầu Bến Gió › VI v5</p>
+        <h3 id="save-version-title">Lưu phiên bản</h3>
+        <p>Nguồn: VI v5 · Viết lại cảnh cầu</p>
+        <footer><button class="btn" type="button" command="close" commandfor="save-version" autofocus>Quay lại</button></footer>
+      </dialog>
+    </div>
+    <p class="tk-note">Lát cắt chỉ thử tới đầu form và trở lại. Trường, nút lưu và trạng thái nhập liệu dùng nguyên A3 F12. Đổi tên và Lưu trữ phiên bản chờ hợp đồng, vì vậy menu chưa hiện hai lệnh này.</p>
+  </section>
+
+  <section id="lua-chon">
+    <h2>3 · Truyện có lựa chọn đi cùng nhánh</h2>
+    <p class="tk-sub">Theo 09 PB-04, PB-05 và A13 §5. Cùng một chip nhánh dẫn vào sơ đồ và công cụ có lựa chọn khi chức năng được giao.</p>
+    <div class="tk-box tk-app" data-measure="Chip nhánh">
+      <p class="crumb">Soạn thảo › Mùa gió chướng › Chương 12</p>
+      <h3>Cầu Bến Gió</h3>
+      <div class="dd">
+        <button class="btn" type="button" id="branch-button" data-menu="branch-menu" aria-haspopup="menu" aria-controls="branch-menu" aria-expanded="false">Nhánh chính ▾</button>
+        <button class="btn" type="button" id="branch-fallback" data-menu="branch-menu" aria-haspopup="menu" aria-controls="branch-menu" aria-expanded="false" hidden>Menu Phiên bản ▾</button>
+        <div class="menu" id="branch-menu" role="menu" aria-label="Nhánh chính" hidden>
+          <a class="btn" href="#so-do-tieu-de" role="menuitem" tabindex="-1">Sơ đồ nhánh</a>
+          <button class="btn" type="button" role="menuitem" tabindex="-1" data-choice command="show-modal" commandfor="choice" aria-haspopup="dialog">Truyện có lựa chọn</button>
+        </div>
+      </div>
+      <dialog id="choice" aria-labelledby="choice-title">
+        <p class="crumb">Mùa gió chướng › Nhánh chính</p>
+        <h3 id="choice-title">Truyện có lựa chọn</h3>
+        <p>Kể khác · Rẽ truyện</p>
+        <footer><button class="btn" type="button" command="close" commandfor="choice" autofocus>Quay lại</button></footer>
+      </dialog>
+    </div>
+    <p class="tk-note"><label for="choice-mode">Khả dụng của ví dụ</label> <select id="choice-mode" form="sample-controls"><option value="available">Truyện có lựa chọn đã giao</option><option value="single">Đã giao · Truyện có một nhánh</option><option value="mock">Mới có mô phỏng</option><option value="basic">Mức Cơ bản</option></select>. Lối vào thật ẩn khi chỉ có mô phỏng. Bảng đích A13 §5 có hai dạng Kể khác và Rẽ truyện.</p>
+  </section>
+
+  <section id="ban-chinh">
+    <h2>4 · Đổi bản chính và chuyển neo</h2>
+    <p class="tk-sub">Theo 09 §01.3, 17 §5.1 và §6.1, A13 §7 và F6. Mở bảng tác động từ dòng phiên bản; lát cắt chỉ thêm cách báo việc dò lại vị trí.</p>
+    <div class="tk-box tk-app" data-measure="Đổi bản chính">
+      <p class="crumb">Soạn thảo › Cầu Bến Gió › Cột Phiên bản</p>
+      <h3 id="main-title" tabindex="-1">Bản chính của Chương</h3>
+      <div class="strip entry">
+        <div><strong>VI v5 · Viết lại cảnh cầu</strong><br><span class="muted" data-chi-v3>Bản chính hiện tại: VI v3</span><span role="status" data-chi-v5>VI v5 là bản chính. Viết tiếp ở đầu bản thảo.</span></div>
+        <button class="btn" type="button" data-chi-v3 command="show-modal" commandfor="set-main" aria-haspopup="dialog">Đặt làm bản chính…</button>
+      </div>
+      <dialog id="set-main" aria-labelledby="set-main-title">
+        <h3 id="set-main-title">Đặt VI v5 làm bản chính</h3>
+        <p>Viết tiếp: đoạn đang viết ở VI v3 không còn trong VI v5. Lần mở sau bắt đầu ở đầu bản thảo.</p>
+        <p>Mốc đã gửi và neo lịch sử mở ở đúng phiên bản đã gắn.</p>
+        <footer>
+          <button class="btn" type="button" command="close" commandfor="set-main" autofocus>Hủy</button>
+          <button class="btn pri" type="button" command="close" commandfor="set-main" id="apply-main">Đặt làm bản chính</button>
+        </footer>
+      </dialog>
+    </div>
+    <p class="tk-note">Hai dòng trên bổ sung vào bảng tác động A13 §7. Thư viện, Tìm kiếm mặc định và số chữ đi theo bản chính như A13. Bảng tác động đầy đủ giữ ở nguồn.</p>
+  </section>
+
+  <section id="ban-do">
+    <h2>5 · Nới vùng bấm của mốc A13</h2>
+    <p class="tk-sub">Theo A13 §2 và §5, F4 §3 và F5 N11. Hai lát cắt dùng chung chấm 32 × 32 px nhận bấm, giữ nét liền và nét đứt của A13.</p>
+    <div class="tk-box tk-app" data-measure="Bản đồ phiên bản">
+      <p class="crumb">Soạn thảo › Cầu Bến Gió › Phiên bản</p>
+      <h3>Bản đồ phiên bản</h3>
+      <div class="graph-layout" data-graph>
+        <div class="viewport" tabindex="0" aria-label="Bản đồ phiên bản, có thể cuộn">
+          <div class="graph" aria-label="Các phiên bản và mốc">
+            <span class="lane" style="--y:66px"></span><span class="lane" style="--y:130px"></span>
+            <span class="lane source" style="--y:194px"></span>
+            <b class="lane-name" style="--y:43px">VI v3 · Bản biên tập</b>
+            <b class="lane-name" style="--y:107px">VI v5 · Viết lại cảnh cầu</b>
+            <b class="lane-name" style="--y:171px">EN v3 · Bản dịch</b>
+            <button class="dot" type="button" data-dot="pin" data-pin aria-label="VI v3.2, Bản biên tập, 10:12, đã gửi" aria-pressed="true" aria-haspopup="menu" style="--x:206px;--y:66px"><span class="tip" aria-hidden="true">VI v3.2 · Bản biên tập · 10:12 · Đã gửi</span></button>
+            <button class="dot" type="button" data-dot="write" aria-label="VI v5.1, Viết lại cảnh cầu, 08:40" aria-pressed="false" aria-haspopup="menu" style="--x:255px;--y:130px"><span class="tip" aria-hidden="true">VI v5.1 · Viết lại cảnh cầu · 08:40</span></button>
+            <details class="cluster" style="--x:286px;--y:130px">
+              <summary class="btn">+10 mốc</summary>
+              <div class="menu" aria-label="Các mốc giữa phiên bản">
+                <label for="checkpoint-filter">Lọc mốc</label>
+                <input id="checkpoint-filter" type="search" form="sample-controls">
+                <div class="tk-row" id="checkpoint-list"></div>
+                <p id="checkpoint-empty" role="status" hidden>Không có mốc khớp bộ lọc.</p>
+              </div>
+            </details>
+            <button class="dot" type="button" data-dot="tip" data-pin aria-label="VI v5.12, Viết lại cảnh cầu, 14:35, đã ghim" aria-pressed="false" aria-haspopup="menu" style="--x:422px;--y:130px"><span class="tip" aria-hidden="true">VI v5.12 · Viết lại cảnh cầu · 14:35 · Đã ghim</span></button>
+            <button class="dot" type="button" data-dot="translation" aria-label="EN v3.3, Bản dịch, 18:10" aria-pressed="false" aria-haspopup="menu" style="--x:1110px;--y:194px"><span class="tip" aria-hidden="true">EN v3.3 · Bản dịch · 18:10</span></button>
+          </div>
+        </div>
+        <aside class="graph-side" aria-label="Mốc được chọn">
+          <h4 data-selection tabindex="-1">VI v3.2 · Bản biên tập</h4>
+          <p data-selection-detail role="status">10:12 · Đã gửi</p>
+          <div class="dd">
+            <button class="btn" type="button" data-menu="version-menu" aria-haspopup="menu" aria-controls="version-menu" aria-expanded="false">⋯ <span>Menu mốc</span></button>
+            <div id="version-menu" class="menu" role="menu" aria-label="Menu mốc" hidden>
+              <a class="btn" href="#phu" data-jump="phu" role="menuitem" tabindex="-1">Mở ở khung Phụ</a>
+              <a class="btn" href="#compare" data-jump="compare" role="menuitem" tabindex="-1">So sánh</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <div class="tk-box tk-app shift" data-measure="Sơ đồ nhánh">
+      <p class="crumb">Mùa gió chướng › Nhánh chính</p>
+      <h3 id="so-do-tieu-de" tabindex="-1">Sơ đồ nhánh</h3>
+      <div class="graph-layout" data-graph>
+        <div class="viewport" tabindex="0" aria-label="Sơ đồ nhánh, cuộn ngang và dọc bằng phím mũi tên">
+          <div class="graph branch" id="branch-graph" aria-label="Các nhánh và điểm gộp">
+            <span class="lane" style="--x:160px"></span><span class="lane branch-line" style="--x:440px"></span>
+            <span class="lane branch-line" style="--x:1070px"></span>
+            <span class="join" style="--x:160px;--y:114px;--w:280px"></span><span class="join" style="--x:160px;--y:190px;--w:910px"></span>
+            <b class="lane-name" style="--x:160px">Nhánh chính</b>
+            <b class="lane-name" style="--x:440px">Nhánh B · Hạnh rời bến</b>
+            <b class="lane-name" style="--x:1070px">Nhánh C · Hạnh ở lại bến</b>
+            <span class="branch-index" style="--y:56px">Ch.17</span><span class="branch-index" style="--y:104px">Ch.15</span>
+            <span class="branch-index" style="--y:180px">Ch.12</span><span class="branch-index" style="--y:256px">Ch.11</span>
+            <button class="dot" type="button" data-dot="pin" data-pin aria-label="Chương 12, Cầu Bến Gió, điểm rẽ ở VI v3.2, 10:12" aria-pressed="true" aria-haspopup="menu" style="--x:160px;--y:190px"><span class="tip" aria-hidden="true">Ch.12 · Cầu Bến Gió · VI v3.2 · 10:12</span></button>
+            <button class="dot" type="button" data-dot="merge" data-merge id="merge-node" aria-label="Điểm gộp từ cuối Chương 11B về Chương 15, 15:20, cần rà" aria-pressed="false" aria-haspopup="menu" style="--x:440px;--y:114px"><span class="tip" aria-hidden="true">Cuối Ch.11B → Ch.15 · 15:20 · Cần rà</span></button>
+            <button class="dot" type="button" data-dot="branch" aria-label="Chương 12 nhánh C, Hạnh ở lại bến, VI v1.2, 11:40" aria-pressed="false" aria-haspopup="menu" style="--x:1070px;--y:242px"><span class="tip" aria-hidden="true">Ch.12 nhánh C · VI v1.2 · 11:40</span></button>
+            <button class="dot" type="button" data-dot="last" data-pin aria-label="Chương 17, Mùa gió chướng, VI v2.1, 16:05" aria-pressed="false" aria-haspopup="menu" style="--x:160px;--y:66px"><span class="tip" aria-hidden="true">Ch.17 · Mùa gió chướng · VI v2.1 · 16:05</span></button>
+          </div>
+        </div>
+        <aside class="graph-side" aria-label="Điểm được chọn">
+          <h4 data-selection tabindex="-1">Ch.12 · Cầu Bến Gió</h4>
+          <p data-selection-detail role="status">VI v3.2 · 10:12 · Điểm rẽ</p>
+          <button class="btn" type="button" data-back-warning hidden>Quay lại cảnh báo</button>
+          <div class="dd">
+            <button class="btn" type="button" data-menu="graph-menu" aria-haspopup="menu" aria-controls="graph-menu" aria-expanded="false">⋯ <span>Menu mốc</span></button>
+            <div id="graph-menu" class="menu" role="menu" aria-label="Menu mốc" hidden>
+              <a class="btn" href="#phu" data-jump="phu" role="menuitem" tabindex="-1" data-version-action>Mở ở khung Phụ</a>
+              <a class="btn" href="#compare" data-jump="compare" role="menuitem" tabindex="-1" data-version-action>So sánh</a>
+              <a class="btn" href="#merge-detail-title" role="menuitem" tabindex="-1" data-merge-action hidden>Xem điểm gộp</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <p class="tk-note">Kéo nền sơ đồ theo hai chiều. Cũng có thể cuộn thanh ngang/dọc, hoặc focus vùng sơ đồ rồi dùng phím mũi tên. Rê hay focus chấm để thấy tên và giờ; chuột phải và Shift+F10 mở đúng menu ⋯ của điểm đó. Nét đứt có nhãn nhánh, hình thoi chỉ điểm gộp.</p>
+  </section>
+
+  <section id="diem-gop">
+    <h2>6 · Mở đúng điểm gộp cần rà</h2>
+    <p class="tk-sub">Theo 09 PB-04–05, A13 §5 và F5 17/12. Cùng một dòng cảnh báo ở cột Phiên bản và Kiểm tra, trỏ tới cùng điểm gộp ở A13.</p>
+    <div class="tk-box tk-app" data-measure="Cảnh báo điểm gộp">
+      <p class="crumb">Mùa gió chướng › Nhánh B</p>
+      <h3>Điểm gộp nhánh</h3>
+      <div class="split">
+        <div class="strip" data-kind="warn">
+          <h4>Cột Phiên bản</h4>
+          <p>Nhánh B · Chương 11B · VI v1</p>
+          <a class="btn" href="#merge-node" data-open-merge>Rà điểm gộp với Ch.15</a>
+        </div>
+        <div class="strip" data-kind="warn">
+          <h4>Cột Kiểm tra</h4>
+          <p>Dữ kiện ở điểm gộp vừa thay đổi.</p>
+          <a class="btn" href="#merge-node" data-open-merge>Rà điểm gộp với Ch.15</a>
+        </div>
+      </div>
+      <div class="strip shift" id="merge-detail" data-kind="quiet">
+        <h4 id="merge-detail-title" tabindex="-1">Cuối Ch.11B → Ch.15 · Cần rà</h4>
+        <p>Đối chiếu cuối Ch.11B với cuối Ch.14 nhánh chính: Lão Tư giữ tiền ở nhánh B; tiền đã mất ở nhánh chính.</p>
+        <button class="btn" type="button" data-back-warning hidden>Quay lại cảnh báo</button>
+      </div>
+    </div>
+    <p class="tk-note">Dòng Ch.11B hiển thị số Chương của nhánh; phiên bản của Doc riêng bắt đầu từ v1. Phần đối chiếu chỉ minh họa đích đến. Quyết định từng chỗ lệch dùng bảng so hồ sơ sẵn ở A13 §5.</p>
+  </section>
+
+  <section id="trang-thai">
+    <h2>7 · Trạng thái của lối vào và đích</h2>
+    <p class="tk-sub">Theo 09 N4, 17 §4.4–5.3, A19 §4 và Trang-thai §2. Các mảnh dưới đây nằm tại nơi gọi hoặc ngay trong đích kế thừa.</p>
+    <div class="tk-box tk-app" data-measure="Trạng thái mẫu">
+      <p class="crumb">Soạn thảo › Cầu Bến Gió</p>
+      <h3>Khi dữ liệu hoặc quyền thay đổi</h3>
+      <div class="state-grid">
+        <div class="strip"><h4>Lần đầu và sau lọc</h4><p>Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.</p><p>Chưa có nhánh rẽ.</p><p>Không có mốc khớp bộ lọc.</p><a class="btn" href="#tao">Về Phiên bản</a></div>
+        <div class="strip"><h4>Đang tải</h4><p role="status">Đang mở mốc đã gửi…</p><p role="status">Đang đối chiếu hai phiên bản…</p></div>
+        <div class="strip" data-kind="error"><h4>Lỗi lưu hoặc đọc</h4><p>Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.</p><p>Không còn mốc này. Chọn mốc khác trong Bản đồ phiên bản.</p><a class="btn" href="#ban-do">Chọn mốc khác</a></div>
+        <div class="strip"><h4>Chỉ đọc hoặc kho khóa</h4><p>Kho chỉ mở đọc. Bạn có thể xem và đối chiếu phiên bản.</p><p>Kho đang bị một chương trình khác giữ.</p></div>
+        <div class="strip"><h4>Mức hoặc mô-đun tắt</h4><p>VI v3 · Bản biên tập</p><p>Lối mở phiên bản Cơ bản chỉ còn các việc đang dùng được.</p></div>
+        <div class="strip"><h4>Nhiều dữ liệu</h4><p>500 Chương · Mốc ghim vẫn có tên và giờ</p><details id="many-chapters"><summary>Xem danh sách cuộn</summary><ol class="long-list" id="chapter-samples" tabindex="0" aria-label="500 Chương mẫu"></ol></details></div>
+      </div>
+    </div>
+    <p class="tk-note">Kho khóa dùng màn Chưa mở kho của A19. 300 hồ sơ thuộc bảng so hồ sơ A13/A11, có thể cuộn và lọc tại đích; lát cắt này chỉ đối chiếu một dòng. Tương phản cao theo cài đặt Windows.</p>
+  </section>
+
+  <section id="luong">
+    <h2>8 · Luồng ghép vào A0</h2>
+    <p class="tk-sub">Theo F5 N11 và A13 §6–8. Số đếm từ thanh điều hướng, gồm bấm mục “Soạn thảo” khi Chương đã mở. Trong vùng viết bớt một thao tác.</p>
+    <div class="table-wrap tk-box">
+      <table>
+        <thead><tr><th scope="col">Việc</th><th scope="col">Thiết kế đã có</th><th scope="col">Lối vào từ A0</th><th scope="col">Hiện ở đâu</th><th scope="col">Số thao tác</th><th scope="col">Lối ra</th><th scope="col">Chỗ lệch</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Phiên bản, so sánh và hàng 17</th><td>A13 §2 29–38, §6–8 103–138; A1.2 165; L3 §4–6 45–80</td><td>Soạn thảo → ray Phiên bản (hoặc ô Phiên bản ở thanh trạng thái) → Mở ở khung Phụ / So sánh / Bản đồ phiên bản. Viết tiếp từ Soạn thảo hoặc Thư viện dùng đích cục bộ.</td><td>Đầu trang ghi bản chính. Mốc ghim ở khung Phụ chỉ đọc. So sánh dùng bố cục hai khung L3 và dải điều hướng cạnh tiêu đề.</td><td>3 tới mỗi đích trực tiếp, 2 tới Viết tiếp cấp không gian.</td><td>Đóng Phụ, so sánh hoặc Bản đồ trả focus về đúng nút mở. Mở thường/Viết tiếp tới con trỏ ở khung Chính.</td><td>A13 §6 dùng mô tả đời trước. Dò điểm theo 09 ngày 06–07/12; xem §10. Cần chốt phím đề xuất trong dải.</td></tr>
+          <tr><th scope="row">2. Tạo, đổi tên, lưu trữ</th><td>A13 §7 108–112; A3 F12 367–386; F3 hàng Phiên bản</td><td>Soạn thảo → Phiên bản → Tạo phiên bản…</td><td>Lưu phiên bản F12, nguồn là bản đang thao tác. Đổi tên và Lưu trữ chưa hiện.</td><td>3 mở form; Lưu là thao tác trong form.</td><td>Hủy/Esc về nút đã mở; lưu thành công chọn hàng mới và trả focus tới hàng.</td><td>Thay toast dẫn ngõ cụt bằng F12. Cần chốt lệnh Đổi tên, Lưu trữ và các tùy chọn chưa có trong Req.</td></tr>
+          <tr><th scope="row">3. Truyện có lựa chọn</th><td>A13 §5 52–102; 09 PB-05</td><td>Soạn thảo → chip Nhánh chính ▾ → Truyện có lựa chọn.</td><td>Khung nội dung A13 §5, đúng Truyện/nhánh. Chỉ khả dụng khi lớp tuyến đã giao và được bật.</td><td>3 khi khả dụng.</td><td>Quay lại/Esc trả focus chip và bảo toàn vị trí viết, menu đóng.</td><td>A13 trộn khả năng đã giao và mô phỏng. Khi chỉ có mô phỏng, ẩn mục này; ở Cơ bản ẩn cả chip nhánh.</td></tr>
+          <tr><th scope="row">4. Đổi bản chính</th><td>A13 §7 108–112 và hộp tác động; F6; A11 §3</td><td>Soạn thảo → Phiên bản → Đặt làm bản chính… của bản đích đang chọn. Bảng lệnh gọi cùng hành động trong phạm vi đó.</td><td>Bảng xem trước A13 trong dạng A11; thêm dòng đích Viết tiếp và số phận neo.</td><td>3 mở xem trước, 4 gồm áp dụng. Đường Bảng lệnh qua Ctrl+Shift+P.</td><td>Hủy về nút đã mở. Áp dụng thành công về dòng phiên bản vừa đặt, đọc nhãn chính mới.</td><td>Quy tắc neo ở §10. Đây là đổi bản chính của Doc, quyền ghi từng khung theo L3.</td></tr>
+          <tr><th scope="row">6. Chương riêng và điểm gộp lệch</th><td>A13 §5 52–102; 09 PB-04, PB-05; F5 17/12</td><td>Soạn thảo → cột Phiên bản hoặc Kiểm tra → Rà điểm gộp với Ch.15.</td><td>Sơ đồ nhánh A13 mở và focus vào điểm gộp có cảnh báo, với bảng so hồ sơ tại điểm đó. Chương riêng đọc số của nhánh, Doc riêng bắt đầu v1.</td><td>3 qua mỗi cột.</td><td>Quay lại/Esc trở về đúng dòng đã gọi ở Phiên bản hoặc Kiểm tra, giữ vị trí cột.</td><td>Cần chốt hợp đồng đọc cảnh báo và liên kết tới điểm gộp. Ẩn dòng cho tới khi có đích thật.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tk-note">Việc 5 là sửa nhỏ. Hai lát cắt ở §5 định vị thay đổi theo các neo “Bản đồ phiên bản của một Chương” và “Nhánh truyện” của A13. Không có màn mới thuộc nhóm này.</p>
+  </section>
+
+  <section id="dac-ta">
+    <h2>9 · Đặc tả màn</h2>
+    <p class="tk-sub">Theo quy chuẩn §8.2. Ba bảng dùng chung ở §11–13 ghi đường đi, tương tác và dữ liệu. Mở từng mục để xem đủ chín phần theo thứ tự.</p>
+    <div class="tk-box tk-app">
+      <p class="crumb">Đặc tả › A0 và A13</p>
+      <h3>Các lát cắt và màn đích</h3>
+      <details class="spec"><summary>1. Mở phiên bản và so sánh</summary><dl>
+        <dt>1. Màn</dt><dd>A0 đầu trang, Phiên bản, Phụ và dải so sánh; A13 §2/6/8; phạm vi Doc của Chương.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 1–4</a>. Đóng khung hoặc so sánh trả focus nút gọi; Viết tiếp focus vị trí đã dò ở khung Chính.</dd>
+        <dt>3. Bố cục</dt><dd>Nhãn bản chính dưới bản đang thao tác. Cột 360 px theo T3. Bản ghim ở Phụ, khóa sửa. Dải điều hướng ở đầu cặp đối chiếu; dưới ngưỡng hai cột L3 thì về tab con, giữ cặp mốc và vị trí.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>T3, L3, Button, SelectableList. Thành phần mới là dải chuyển chỗ khác nhau dùng nút có sẵn, có thể dùng khi đối chiếu bản dịch.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 1–6</a>.</dd>
+        <dt>6. Phím mới</dt><dd>← / → trong dải khi focus một trong hai nút, xem §12. Đây là phím cục bộ, nhường hoàn toàn cho bộ gõ.</dd>
+        <dt>7. Trạng thái</dt><dd>“VI v3.2 · Chỉ đọc”; “Chưa có mốc để so sánh”; “Không có mốc khớp bộ lọc”; “Đang đối chiếu hai phiên bản…”; “Hai phiên bản giống nhau”; “Không còn mốc này. Chọn mốc khác trong Bản đồ phiên bản.” Kho khóa dùng A19. Tắt mức mốc nâng cao thì ẩn phần mốc chi tiết; tên dài xuống dòng, giữ vị trí khi quay lại. Xem năm chủ đề và Tương phản cao §7.</dd>
+        <dt>8. Chỉ số</dt><dd>Bản trước có danh sách Phiên bản; thiếu đích so sánh chạy được. Sau ≤ 3 tới mở và so sánh; số đo các trạng thái ở §14.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 1–4</a>.</dd>
+      </dl></details>
+      <details class="spec"><summary>2. Lối vào form Lưu phiên bản</summary><dl>
+        <dt>1. Màn</dt><dd>A0 cột Phiên bản → A3 F12; Doc của Chương hoặc bản thảo.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 5</a>. Vào 3. Hủy/Esc về nút mở, lưu xong tới hàng mới.</dd>
+        <dt>3. Bố cục</dt><dd>Nút chính của cột, giữ nguyên form A3, nhãn nguồn hiển thị trước trường đầu.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>T3, Button, A3 F12, Dialog của A11. Thành phần mới: —.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 7–8</a>. Form đọc A3 F12.</dd>
+        <dt>6. Phím mới</dt><dd>—. Dùng Enter/Space mở; Esc đóng sau khi bộ gõ chốt.</dd>
+        <dt>7. Trạng thái</dt><dd>“Bản đang thao tác”; “Chưa có bản thảo để tạo phiên bản”; “Đang lưu phiên bản…”; “Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.” Tên trống được lưu theo A3; danh sách lọc trống vẫn có thể tạo từ bản đang thao tác. Kho chỉ đọc hoặc thiếu quyền thì ẩn lệnh ghi, kho khóa dùng A19. Phiên bản Cơ bản vẫn dùng F12. Nhãn nguồn dài xuống dòng. Chủ đề §7.</dd>
+        <dt>8. Chỉ số</dt><dd>3 tới toast cụt → 3 tới form; 1 → 0 lối cụt. Số đo lát cắt §14.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 5–6</a>.</dd>
+      </dl></details>
+      <details class="spec"><summary>3. Chip nhánh và lối vào Truyện có lựa chọn</summary><dl>
+        <dt>1. Màn</dt><dd>A0 đầu trang → A13 §5, cấp Truyện và nhánh đang xem.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 6–7</a>. Vào 3, Esc/Quay lại về chip.</dd>
+        <dt>3. Bố cục</dt><dd>Menu ngắn neo sát chip, chỉ một cấp. Đích là khung nội dung A13 chứa Kể khác/Rẽ truyện.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>Chip A13 §8; MenuButton/MenuList A11. Thành phần mới: —.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 9–10</a>.</dd>
+        <dt>6. Phím mới</dt><dd>—. Dùng phím menu A11, nhường IME.</dd>
+        <dt>7. Trạng thái</dt><dd>“Nhánh chính”; “Chưa có lựa chọn trong Truyện này”; “Không có lựa chọn khớp bộ lọc”; “Đang mở Truyện có lựa chọn…”; “Không mở được Truyện có lựa chọn. Quay lại sơ đồ nhánh.” Chỉ đọc giữ quyền xem, ẩn lệnh ghi. Khi mới chỉ có mô phỏng ẩn mục; mức Cơ bản ẩn chip. Nhánh tên dài gập tên và hiện đủ lúc rê/focus. Chủ đề §7.</dd>
+        <dt>8. Chỉ số</dt><dd>Chưa có đường → 3 khi khả dụng; 0 lối cụt khi chưa giao. Số đo §14.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 7</a>.</dd>
+      </dl></details>
+      <details class="spec"><summary>4. Lối vào đổi bản chính và trạng thái sau đổi</summary><dl>
+        <dt>1. Màn</dt><dd>A0 cột Phiên bản → bảng tác động A13 §7, phạm vi Doc tiếng Việt của Chương trong nhánh đang xem.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 8–9</a>. Ba tới xem trước, bốn gồm áp dụng. Esc/Hủy quay lại nút gọi; thành công focus hàng vừa đổi.</dd>
+        <dt>3. Bố cục</dt><dd>Hành động phụ ở dòng phiên bản. Cửa sổ xem trước 640 px A11. Dòng neo đặt giữa tác động đối với bản chính và nhóm giữ lại.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>SelectableList, Button, xem trước A11 và bảng tác động A13. Thành phần mới: —.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 11–12</a>.</dd>
+        <dt>6. Phím mới</dt><dd>—. Bảng lệnh dùng Ctrl+Shift+P đã có. Esc nhường IME trong trường có nhập.</dd>
+        <dt>7. Trạng thái</dt><dd>“Bản chính hiện tại: VI v3”; “Chưa có bản khác để đặt làm bản chính”; “Không có bản khớp bộ lọc”; “Đang lưu thay đổi…”; “Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.” Kho khóa dùng A19, chỉ đọc ẩn đổi. Ẩn mục nếu không hỗ trợ; tên dài xuống dòng, phần tác động cuộn trong hộp. Chủ đề §7.</dd>
+        <dt>8. Chỉ số</dt><dd>Chưa nối hộp → 3 tới xem trước, 4 gồm áp dụng. Số đo §14.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 2, 8–9</a>.</dd>
+      </dl></details>
+      <details class="spec"><summary>5a. Bản đồ phiên bản</summary><dl>
+        <dt>1. Màn</dt><dd>A13 §2, phạm vi Doc của Chương và liên kết bản dịch.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 3, 10</a>. Vào 3, Esc/Quay lại về nút gọi, giữ bộ lọc trước đó.</dd>
+        <dt>3. Bố cục</dt><dd>Cửa sổ lớn A11 theo phạm vi nội dung. Một hàng mỗi phiên bản, đọc theo giá trị số. Giữ mốc ghim, gom mốc thường liền nhau; chi tiết mốc chọn bên phải, từ 1100 px trở xuống gập xuống dưới. Khi mật độ sát ngưỡng, tăng khoảng cách và gom mốc thường để ưu tiên ≤ 40 điều khiển trong phần nhìn.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>A13 §2, MenuButton/ContextMenu và bộ chọn A11, Button. Thành phần mới là biến thể mốc trên sơ đồ, vùng bấm 32 px.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 13–16</a>.</dd>
+        <dt>6. Phím mới</dt><dd>—. Menu dùng Shift+F10 theo Windows; Enter/Space chọn, mũi tên cuộn vùng khi nó có focus.</dd>
+        <dt>7. Trạng thái</dt><dd>“VI v3.2 · Đã gửi”; “Chưa có mốc phiên”; “Không có mốc khớp bộ lọc”; “Đang tải bản đồ phiên bản…”; “Không còn mốc này. Chọn mốc khác trong Bản đồ phiên bản.” Kho chỉ đọc giữ xem, kho khóa theo A19. Mức thấp ẩn phần mốc nâng cao. Nhiều mốc xếp đúng 5.9 trước 5.10; tên dài bung ở chi tiết. Chủ đề §7.</dd>
+        <dt>8. Chỉ số</dt><dd>68 điều khiển và 1.706 ký tự theo F4, 23 đích nhỏ lịch sử → xem số đích và số đo lát cắt tại §14.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 1–4, 10</a>.</dd>
+      </dl></details>
+      <details class="spec"><summary>5b. Sơ đồ nhánh</summary><dl>
+        <dt>1. Màn</dt><dd>A13 §5, cấp Truyện. Mốc chọn có thể là một revision hoặc điểm gộp.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 6–7, 10–11</a>. Vào 3. Esc/Quay lại tới chip nhánh hoặc dòng cảnh báo đã gọi đúng cột.</dd>
+        <dt>3. Bố cục</dt><dd>Cửa sổ lớn A11. Giữ thứ tự Chương và cấu trúc nhánh của A13 §5; khi cần thêm chỗ thì giãn khoảng chấm và cuộn hai chiều. Lát cắt giữ trục Chương dọc, Chương mới ở trên. Khung xem trước đặt cạnh sơ đồ và gập xuống dưới từ 1100 px. Giới hạn số mục điều khiển đồng thời bằng khoảng cách các mốc và phần cuộn, ưu tiên ≤ 40 điều khiển trong khung nhìn.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>A13 §5, A11, MenuButton/ContextMenu. Dùng biến thể mốc như 5a; điểm gộp là hình thoi và có chữ.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 13–18</a>.</dd>
+        <dt>6. Phím mới</dt><dd>—. Shift+F10 và cách cuộn chuẩn Windows; chỉ dùng khi bộ gõ nhường phím.</dd>
+        <dt>7. Trạng thái</dt><dd>“Nhánh chính”; “Chưa có nhánh rẽ”; “Không có Chương khớp bộ lọc”; “Đang tải sơ đồ nhánh…”; “Không còn điểm gộp này. Quay lại sơ đồ nhánh.” Chỉ đọc giữ xem; kho khóa dùng A19. Cơ bản ẩn sơ đồ nhánh. Tải vùng nhìn của 500 Chương và giữ điểm đang focus dù cuộn; tên dài hiện ở chú giải. Chủ đề §7.</dd>
+        <dt>8. Chỉ số</dt><dd>59 điều khiển/39 biểu tượng/33 đích nhỏ trong phiếu → lát cắt đo §14. F4 ngày 17/12 ghi 58/882/0 theo cách quy đổi, xem ghi chú.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 7, 10–12</a>.</dd>
+      </dl></details>
+      <details class="spec"><summary>6. Cảnh báo điểm gộp ở hai cột</summary><dl>
+        <dt>1. Màn</dt><dd>A0 cột Phiên bản và Kiểm tra → A13 §5 tại điểm gộp của Truyện.</dd>
+        <dt>2. Lối vào và ra</dt><dd><a href="#vao-ra">Dòng 11</a>. Vào 3. Quay lại/Esc trả đúng cột, dòng và bộ lọc.</dd>
+        <dt>3. Bố cục</dt><dd>Dòng cảnh báo cạnh thông tin của nhánh trong Phiên bản, một hàng trong nhóm cần chú ý của Kiểm tra. Khi tới A13, chọn đúng mốc; bảng so hồ sơ sẵn ở cạnh mốc, gập dưới ở 1100 px.</dd>
+        <dt>4. Thành phần tái dùng</dt><dd>Hàng cảnh báo của Hệ thiết kế, T3, SelectableList, A13 §5; thành phần mới: —.</dd>
+        <dt>5. Bảng tương tác</dt><dd><a href="#tuong-tac">Dòng 17–20</a>.</dd>
+        <dt>6. Phím mới</dt><dd>—. Enter/Space mở, Esc về nguồn theo A11.</dd>
+        <dt>7. Trạng thái</dt><dd>“Dữ kiện ở điểm gộp vừa thay đổi”; “Chưa có điểm gộp cần rà”; “Không có cảnh báo khớp bộ lọc”; “Đang kiểm tra điểm gộp…”; “Không còn điểm gộp này. Quay lại sơ đồ nhánh.” Chỉ đọc cho xem đối chiếu; kho khóa dùng A19. Khi khả năng tắt hoặc mô phỏng, ẩn cảnh báo. Danh sách dài giữ thứ tự Kiểm tra, cuộn tới dòng đang focus. Chủ đề §7.</dd>
+        <dt>8. Chỉ số</dt><dd>Chưa có đường từ hai cột → 3 mỗi đường, tối đa một hàng cho mỗi cảnh báo trong mỗi cột. Số đo §14.</dd>
+        <dt>9. Bảng đối chiếu dữ liệu</dt><dd><a href="#du-lieu">Dòng 7, 11–12</a>.</dd>
+      </dl></details>
+    </div>
+    <p class="tk-note">Cỡ đo và phạm vi thử ở §14. Các khung đích kế thừa quy tắc focus của A11, chính sách lưu của 17 và định danh của A13.</p>
+  </section>
+
+  <section id="nguyen-tac">
+    <h2>10 · Nguyên tắc</h2>
+    <p class="tk-sub">Theo 09 §01.3, 17 §5.1, §5.2, §6.1, F6 hàng Đổi bản chính và A13 §5–9.</p>
+    <div class="tk-box tk-app">
+      <p class="crumb">Đặc tả › Đích ghi, neo và nhánh</p>
+      <h3>Chọn đích trước khi tìm lại vị trí</h3>
+      <div class="rules">
+        <div class="strip"><strong>Mở và Viết tiếp</strong><p>Trong Doc, chọn tip bản chính đúng nhánh trước. Chế độ tự động chọn bản có lần ghi nội dung gần nhất, bỏ qua bản trắng. Điểm cục bộ chỉ cung cấp vị trí. Cấp không gian chọn Doc của lần sửa ghi bền gần nhất; nếu hết hiệu lực, dùng Doc khung Chính còn hợp lệ rồi về Thư viện. Mở tham chiếu chỉ ghi lịch sử đọc.</p></div>
+        <div class="strip"><strong>Neo Viết tiếp</strong><p>Đọc <code>paragraph_id</code> trên revision đích. Còn đoạn thì kẹp offset theo độ dài đoạn; mất đoạn hoặc thiếu điểm thì về đầu Doc. Revision cũ bị dọn vẫn dò được bằng điểm cục bộ. Mở thành công mới cập nhật lịch sử mở. Khi đổi bản chính, cập nhật điểm Doc và điểm không gian chỉ nếu đang trỏ đúng Doc/nhánh.</p></div>
+        <div class="strip"><strong>Neo Wiki, Timeline và mốc lịch sử</strong><p>Neo lịch sử mở revision đã ghim. Neo làm việc chỉ theo sang bản mới khi có căn cứ ánh xạ an toàn theo 17 §6.1; mơ hồ hoặc đứt biên giữ neo và trích dẫn cũ, sinh việc “Cần gắn lại” ở nơi sở hữu. Ghi nhãn phiên bản trong nguồn neo và báo khi chỉ mở được Doc.</p></div>
+        <div class="strip"><strong>Chốt rồi mới chuyển</strong><p>Chốt IME, ghi phần đang sửa thành công rồi mới đổi lựa chọn bản chính và điểm Doc trong cùng giao dịch theo 17. Lỗi giữ quyền sửa, nội dung và đích hiện tại; số đăng, mốc gửi và ghim giữ nguyên revision. Hoàn tác cấu trúc cần hợp đồng; tạm báo thành công ở dòng vừa đổi.</p></div>
+        <div class="strip"><strong>Đánh số theo nhánh</strong><p>Đọc thứ tự Chương của nhánh đang xem. Phần kế thừa vẫn gắn mốc nguồn; Chương sau điểm rẽ thuộc Doc của nhánh, phiên bản đánh số riêng từ v1 khi tạo. So/lưu theo ID, dùng số để hiển thị.</p></div>
+        <div class="strip"><strong>Cảnh báo đúng điểm gộp</strong><p>Chỉ cảnh báo khi một sửa đổi làm lệch kết quả so tại điểm gộp tuyến đã có. So trạng thái hồ sơ và mệnh đề, không đòi lịch sử trùng. Tác giả sửa từng lệch hoặc cho qua có chủ ý theo A13. Nhánh giả định không gộp. Chưa có hợp đồng đọc thì ẩn cảnh báo và đích tương ứng.</p></div>
+      </div>
+    </div>
+    <p class="tk-note">Ca A1.2 hàng 17: nhãn VI v3 ở đầu trang, mốc VI v3.2 vẫn chỉ đọc sau đổi bản chính, Viết tiếp cấp Doc mở VI v5 và dò neo trên đúng bản mới.</p>
+  </section>
+
+  <section id="vao-ra">
+    <h2>11 · Lối vào và số thao tác</h2>
+    <p class="tk-sub">Theo F1 §2, F2 §2, T3 §2 và T4 §4. Đếm thao tác đến đích có thể dùng; thao tác áp dụng trong hộp ghi riêng.</p>
+    <div class="tk-box table-wrap">
+      <table>
+        <thead><tr><th scope="col">Lối vào</th><th scope="col">Đường đi, cách hiện</th><th scope="col">Thao tác</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Phiên bản</th><td>Soạn thảo → Phiên bản trên ray hoặc ô Phiên bản ở thanh trạng thái.</td><td>2</td></tr>
+          <tr><th scope="row">2. Mở mốc ghim</th><td>Soạn thảo → Phiên bản → Mở ở khung Phụ từ dòng đang chọn. Mở nhanh: Ctrl+P → chọn đích ghim với Ctrl+Enter nếu kết quả có đúng mốc.</td><td>3; 2 qua Mở nhanh khi đúng kết quả (chưa tính gõ lọc).</td></tr>
+          <tr><th scope="row">3. So sánh / Bản đồ phiên bản</th><td>Soạn thảo → Phiên bản → So sánh với mốc đối chiếu hoặc Bản đồ phiên bản. So sánh dùng cặp mốc ở hàng đã chọn và bản đang thao tác.</td><td>3; Chỗ kế tiếp / Chỗ trước thêm 1 mỗi lần.</td></tr>
+          <tr><th scope="row">4. Viết tiếp</th><td>Thư viện → Viết tiếp cấp không gian, hoặc Soạn thảo → Viết tiếp trong Doc. Theo 09 §01.3, quay lại trong khung dùng lịch sử khung.</td><td>2 từ thanh điều hướng.</td></tr>
+          <tr><th scope="row">5. Tạo phiên bản</th><td>Soạn thảo → Phiên bản → Tạo phiên bản… mở F12, focus Tên bản. Đổi tên và Lưu trữ chưa có lối mở.</td><td>3 đến form.</td></tr>
+          <tr><th scope="row">6. Sơ đồ nhánh</th><td>Soạn thảo → chip Nhánh chính ▾ → Sơ đồ nhánh, focus bề mặt sơ đồ. Ẩn chip ở mức Cơ bản; nếu chỉ một nhánh và khả dụng, dùng mục Sơ đồ nhánh trong Phiên bản nâng cao.</td><td>3 ở mỗi đường.</td></tr>
+          <tr><th scope="row">7. Truyện có lựa chọn</th><td>Soạn thảo → chip Nhánh chính ▾ → Truyện có lựa chọn. Với Truyện một nhánh, dùng mục cùng tên trong Phiên bản nâng cao nếu đã giao.</td><td>3 khi khả dụng.</td></tr>
+          <tr><th scope="row">8. Đổi bản chính</th><td>Soạn thảo → Phiên bản → Đặt làm bản chính… của bản đích → áp dụng ở bảng tác động. Hiện hành động khi đã chọn một bản hợp lệ.</td><td>3 đến bảng tác động, 4 nếu áp dụng.</td></tr>
+          <tr><th scope="row">9. Bảng lệnh</th><td>Trong Soạn thảo: Ctrl+Shift+P → Đặt làm bản chính đối với bản đích đang chọn. Mở cùng bảng tác động; dùng lối này cả khi ray đang thu gọn mà ngữ cảnh còn hợp lệ.</td><td>2 từ vùng viết, 3 gồm áp dụng; thêm 1 nếu bắt đầu từ thanh điều hướng.</td></tr>
+          <tr><th scope="row">10. Menu mốc</th><td>Ở A13, chuột phải/Shift+F10 trên mốc hoặc bấm ⋯ ở chi tiết của mốc đã chọn. Từ một cụm, mở danh sách có lọc A11 rồi chọn mốc.</td><td>1 từ mốc; 2 từ cụm tới mốc. Nếu đi từ Soạn thảo qua Bản đồ rồi mở cụm và chọn mốc, đường hiếm này là 5. Mở nhanh ngắn hơn cho phiên bản có trong kết quả; đích mốc bất kỳ chưa có hợp đồng Mở nhanh.</td></tr>
+          <tr><th scope="row">11. Điểm gộp cần rà</th><td>Soạn thảo → Phiên bản hoặc Kiểm tra → Rà điểm gộp với Ch.15. Chọn đúng mốc; nếu điểm không còn, làm mới cảnh báo và về sơ đồ đang có.</td><td>3 mỗi đường.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tuong-tac">
+    <h2>12 · Bảng tương tác</h2>
+    <p class="tk-sub">Theo A11 §3–4, A13, T4 §4 và tra cứu §A6. Trong ô chuột, thứ tự lần lượt là bấm, nhấp đôi, chuột phải, kéo. Dấu “—” là trường hợp không áp dụng.</p>
+    <div class="tk-box table-wrap">
+      <table>
+        <thead><tr><th scope="col">Phần tử</th><th scope="col">Chuột</th><th scope="col">Rê và focus</th><th scope="col">Phím</th><th scope="col">Phản hồi</th><th scope="col">Hoàn tác</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Ray và ô Phiên bản</th><td>Mở/thu · — · — · —</td><td>Hiện tên; focus có viền.</td><td>F6 tới ray, ↑↓ chọn, Enter mở, Esc về vùng viết; Ctrl+Shift+L thu/giãn.</td><td>Hiện đúng cột theo tab; thanh trạng thái đọc cùng bản đang viết.</td><td>—</td></tr>
+          <tr><th scope="row">2. Viết tiếp</th><td>Mở đích ghi · — · — · —</td><td>Viền focus, đọc đúng phạm vi.</td><td>Enter/Space.</td><td>Đến vị trí đã dò; nếu mất đoạn, đích là đầu Doc của bản vừa chọn.</td><td>Quay lại theo lịch sử.</td></tr>
+          <tr><th scope="row">3. Mở ở khung Phụ</th><td>Mở mốc · — · menu ⋯ của mốc · —</td><td>Hiện hành động phụ theo hàng trên rê/focus.</td><td>Enter/Space; Shift+F10 menu; Ctrl+Enter từ Mở nhanh khi kết quả là đúng mốc.</td><td>Focus tiêu đề Phụ, nhãn Chỉ đọc và revision đúng; giữ điểm viết.</td><td>Đóng khung Phụ, về nơi gọi.</td></tr>
+          <tr><th scope="row">4. So sánh / Bản đồ phiên bản</th><td>Mở đích · — · — · —</td><td>Viền focus, tên hành động rõ.</td><td>Enter/Space, Esc về nút gọi.</td><td>So sánh vào hai khung; bản đồ hiện lựa chọn trong A11. Tải và lỗi tại chỗ.</td><td>Đóng, không đổi bản văn.</td></tr>
+          <tr><th scope="row">5. Chỗ trước / Chỗ kế tiếp</th><td>Chọn chỗ liền kề · — · — · —</td><td>Chú giải tên và mũi tên khi rê/focus; dải giữ kích thước.</td><td>Enter/Space kích nút; ← / → khi focus trong dải, bỏ qua lúc IME ghép chữ.</td><td>Đánh dấu đoạn ở hai bên, đọc số thứ tự. Có chỗ bỏ/thêm thì bên trống ghi rõ. Đầu/cuối vô hiệu hóa hướng tương ứng, giữ focus.</td><td>Dùng hướng đối diện; không đổi tài liệu.</td></tr>
+          <tr><th scope="row">6. Đóng khung Phụ / so sánh</th><td>Đóng · — · — · —</td><td>Viền focus, giữ tên đích.</td><td>Enter/Space, Esc khi focus trong đích.</td><td>Trả focus nút gọi và không đổi vị trí khung Chính.</td><td>Mở lại mốc nếu cần.</td></tr>
+          <tr><th scope="row">7. Tạo phiên bản…</th><td>Mở F12 · — · — · —</td><td>Viền focus, thấy bản nguồn.</td><td>Enter/Space; focus trường đầu trong F12.</td><td>Mở form với bản đang thao tác làm nguồn. Chỗ lỗi ở trường, phần sửa giữ lại.</td><td>Hủy form trước khi lưu; sau lưu chỉ dùng Hoàn tác nếu được hợp đồng hỗ trợ.</td></tr>
+          <tr><th scope="row">8. Tên bản, tùy chọn, Lưu/Hủy</th><td>Theo A3 F12 · — · — · —</td><td>Gợi ý và lỗi ở trường, focus nội vi.</td><td>Tab trong hộp; Enter lưu theo A3 khi IME đã chốt; Esc hủy.</td><td>F12 giữ phần chưa lưu khi lỗi. Thành công chọn dòng mới.</td><td>Cần chốt với hợp đồng F12.</td></tr>
+          <tr><th scope="row">9. Chip nhánh</th><td>Mở/thu menu · — · mở cùng menu · —</td><td>Viền focus, chú giải tên nhánh dài.</td><td>Enter/Space; ↑↓ chọn mục; Esc đóng.</td><td>Hiện đúng các mục khả dụng.</td><td>—</td></tr>
+          <tr><th scope="row">10. Mục Sơ đồ nhánh / Truyện có lựa chọn</th><td>Mở đích · — · — · —</td><td>Dòng focus hiện rõ.</td><td>Enter, Esc/Quay lại.</td><td>Focus nội dung, giữ phạm vi Truyện/nhánh. Lối mô phỏng ẩn.</td><td>—</td></tr>
+          <tr><th scope="row">11. Đặt làm bản chính…</th><td>Mở xem trước · — · menu ⋯ cùng hành động · —</td><td>Hiện khi rê hoặc focus dòng; bản hiện là chính có nhãn.</td><td>Enter/Space; Bảng lệnh Ctrl+Shift+P.</td><td>Hiện nguồn, đích, tác động, neo. Không thực hiện chỉ vì mở xem trước.</td><td>Hủy/Esc.</td></tr>
+          <tr><th scope="row">12. Áp dụng / Hủy</th><td>Áp dụng hoặc hủy · — · — · —</td><td>Focus đầu ở Hủy; vòng focus rõ.</td><td>Tab trong A11; Enter trên nút đang focus; Esc hủy.</td><td>Giữ bảng trong lúc ghi, lỗi tại chỗ. Ghi xong cập nhật nhãn và neo; thiếu hợp đồng undo thì phản hồi tại dòng.</td><td>Đổi lại bằng bảng tác động hoặc trả về Tự động ở A13; Hoàn tác giao dịch cần chốt.</td></tr>
+          <tr><th scope="row">13. Nền sơ đồ</th><td>Cho focus · — · — · kéo hai chiều</td><td>Con trỏ bàn tay ở nền, khung focus rõ.</td><td>Khi nền focus: mũi tên/cuộn chuẩn; Tab tới mốc. Không bắt phím khi IME đang ghép.</td><td>Ổn định chọn mốc khi dịch tầm nhìn. Có thanh cuộn cả hai chiều, đường thay kéo.</td><td>Cuộn lại hoặc Quay lại.</td></tr>
+          <tr><th scope="row">14. Mốc</th><td>Chọn, cập nhật chi tiết · — · menu ⋯ đúng mốc · —</td><td>Tên và giờ hiện khi rê/focus; nhãn đọc gồm trạng thái.</td><td>Enter/Space chọn; Shift+F10 mở menu.</td><td>Viền chọn, chi tiết ghi phiên bản và lý do ghim hoặc điểm gộp.</td><td>Chọn mốc khác.</td></tr>
+          <tr><th scope="row">15. Cụm “+10 mốc”</th><td>Mở chọn mốc · — · — · —</td><td>Viền focus, đọc số mốc gộp.</td><td>Enter/Space mở; gõ lọc và ↑↓ theo A11; Enter chọn; Esc về cụm.</td><td>Mở popover khi 8–30 mục; mốc ghim luôn hiện ngoài cụm. Danh sách rỗng cho bỏ lọc.</td><td>Đóng về cụm.</td></tr>
+          <tr><th scope="row">16. ⋯ và mục menu mốc</th><td>Mở menu hoặc chọn mục · — · cùng mục và thứ tự ở chấm · —</td><td>Tên mốc trên chi tiết. Viền focus rõ.</td><td>Enter/Space; ↑↓, Home/End; Esc về điểm hoặc nút gọi.</td><td>Mở Phụ, So sánh hoặc Xem điểm gộp tùy loại/đích; không mở menu tầng hai.</td><td>Quay lại về điểm gọi.</td></tr>
+          <tr><th scope="row">17. Cảnh báo ở Phiên bản / Kiểm tra</th><td>Mở đúng điểm · — · — · —</td><td>Viền và chữ mô tả thay đổi, không dựa vào màu.</td><td>Enter/Space, Quay lại/Esc ở đích.</td><td>Điểm được chọn; báo tại chỗ nếu dữ liệu đã đổi và quay lại sơ đồ còn hợp lệ.</td><td>Quay lại nguồn cảnh báo.</td></tr>
+          <tr><th scope="row">18. Xem điểm gộp</th><td>Mở vùng đối chiếu A13 · — · — · —</td><td>Viền focus, nhãn Ch.11B → Ch.15.</td><td>Enter, Esc về điểm đã chọn.</td><td>Hiện các khác biệt theo từng hồ sơ/mệnh đề.</td><td>—</td></tr>
+          <tr><th scope="row">19. Hàng khác biệt ở A13</th><td>Dùng các hành động sẵn của A13 · — · — · —</td><td>Hiện biên hai nhánh trong cùng dòng.</td><td>Tab tới từng hành động, Enter.</td><td>Chỉ cập nhật cảnh báo sau khi dữ liệu được đối chiếu lại; hành động ghi dùng xem trước theo A13.</td><td>Không giả lập sửa/cho qua khi hợp đồng chưa chốt.</td></tr>
+          <tr><th scope="row">20. Quay lại cảnh báo</th><td>Quay lại đúng cột · — · — · —</td><td>Viền focus.</td><td>Enter/Space hoặc Esc ở sơ đồ.</td><td>Khôi phục dòng, vị trí cuộn và bộ lọc, focus dòng cảnh báo nếu còn.</td><td>—</td></tr>
+          <tr><th scope="row">21. Lọc mốc trong cụm</th><td>Đặt focus vào ô · — · — · —</td><td>Viền focus, tên bộ lọc.</td><td>Gõ và Tab tới kết quả; IME giữ Enter và mũi tên khi tổ hợp.</td><td>Lọc ngay, báo không có mốc khớp; xóa lọc để xem lại.</td><td>Xóa lọc.</td></tr>
+          <tr><th scope="row">22. Lối làm tiếp và dữ liệu dài</th><td>Về Phiên bản, chọn mốc khác hoặc mở phần xem dài · — · — · —</td><td>Viền focus và tên đích.</td><td>Enter/Space; khi vùng cuộn có focus, dùng phím cuộn.</td><td>Mở đích còn dùng được; danh sách dài giữ thứ tự và cuộn tại chỗ.</td><td>Quay lại hoặc thu phần xem.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tk-note"><strong>Phím mới đề xuất:</strong> ← và → cho Chỗ trước và Chỗ kế tiếp khi focus nằm ở hai nút dải so sánh. §A6 dành mũi tên cho ray/bộ gõ theo phạm vi khác. Không bắt phím có bổ trợ, trong ô gõ hoặc khi IME đang tổ hợp; Telex/VNI giữ quyền xử lý. Shift+F10 là lối menu chuột phải chuẩn, không phải phím toàn app mới.</p>
+  </section>
+
+  <section id="du-lieu">
+    <h2>13 · Bảng đối chiếu dữ liệu</h2>
+    <p class="tk-sub">Theo 17 §5.1–5.3, 09 N4, danh mục lệnh nền v0, lỗi và DDL N3/N4. Số, tên và giờ trong ví dụ đều là dữ liệu mẫu.</p>
+    <div class="tk-box table-wrap">
+      <table>
+        <thead><tr><th scope="col">Chữ, số hoặc hành động</th><th scope="col">Nguồn có sẵn</th><th scope="col">Cần chốt</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. VI v5 · Viết lại cảnh cầu, giờ mốc</th><td><code>ver_list</code>; ngôn ngữ ở <code>docs</code>; <code>doc_versions.version_no</code>, <code>label</code>; <code>doc_checkpoints</code> giữ mốc phiên và nhãn; revision có <code>saved_utc_ms</code>.</td><td>Định dạng hậu tố mốc và số mốc theo phiên lấy từ hợp đồng đọc, không ghép theo vị trí mảng hay dựa trên chuỗi.</td></tr>
+          <tr><th scope="row">2. Bản chính / tự động / Viết tiếp</th><td><code>doc_heads.main_version_id</code>, <code>main_auto</code>, <code>doc_version_tips.revision_id</code>; <code>ed_resume_get</code> và <code>local_resume_points</code> cho phạm vi, caret và cuộn.</td><td>—</td></tr>
+          <tr><th scope="row">3. Đã gửi · Chỉ đọc</th><td><code>doc_pins.revision_id</code>, <code>reason_code</code>, <code>note</code>; mốc mở theo ID revision, không dùng tip thay thế. L3 định quyền đọc.</td><td>Phần chữ người nhận hiển thị nếu hợp đồng đọc ghi chú gửi đã có; thiếu thì chỉ ghi “Đã gửi”.</td></tr>
+          <tr><th scope="row">4. Chỗ 1 / 3, đánh dấu đoạn</th><td><code>ver_compare</code> hai revision; nhóm <code>added</code>, <code>removed</code>, <code>changed</code>, <code>moved</code> và vị trí trước/sau. Hợp theo <code>paragraph_id</code> để đoạn vừa dời vừa sửa chỉ chiếm một chỗ; nhóm “đã bỏ” dùng thứ tự bản cũ.</td><td>Kiểm lại thứ tự trộn các đoạn đã bỏ với nhóm khác khi triển khai; dùng thứ tự từng nhóm đã công bố tới khi chốt.</td></tr>
+          <tr><th scope="row">5. Tạo / Lưu phiên bản</th><td><code>ver_create</code>; nguồn là revision của bản đang thao tác. F12 định Tên bản tùy chọn và dải xem trước.</td><td>Tùy chọn Ghi thay đổi / đặt làm bản chính chỉ hiện khi Req hỗ trợ; chốt thời điểm tạo giữa F12 và luồng thử lần lưu đầu ở A13 §2.</td></tr>
+          <tr><th scope="row">6. Đổi tên / Lưu trữ</th><td>DDL có nhãn phiên bản; danh mục nền v0 chưa có hai lệnh này.</td><td>Hợp đồng ghi, vòng đời và Hoàn tác. Chưa hiện lối vào.</td></tr>
+          <tr><th scope="row">7. Nhánh chính / Truyện có lựa chọn</th><td>09 PB-04/05, phạm vi Truyện và nhánh; bằng chứng khả dụng từ mức và khả năng đã giao, theo A13 §5.</td><td>Hợp đồng đọc khả dụng của tuyến đã giao. Mặc định hẹp là ẩn mục Truyện có lựa chọn khi chưa có tín hiệu.</td></tr>
+          <tr><th scope="row">8. Đặt làm bản chính</th><td><code>ver_set_main</code>; <code>doc_heads</code> theo <code>context_id</code> và <code>doc_id</code>; 17 §5.1 quy định giao dịch cùng điểm Doc.</td><td>Hợp đồng xem trước tác động và hoàn tác toàn giao dịch. Lấy cờ neo đã dò của đích mở; đừng suy ra tổng từ ví dụ.</td></tr>
+          <tr><th scope="row">9. Viết tiếp ở đầu / Cần gắn lại</th><td>09 §01.3 (<code>paragraph_id</code>, offset); 17 §6.1 cho neo làm việc và lịch sử. Phân biệt điểm Doc và điểm không gian qua <code>resume_kind</code>.</td><td>Chốt câu hiển thị tác động nếu hợp đồng xem trước chưa có kết quả dò; chỉ báo vị trí khi đã có kết quả thật.</td></tr>
+          <tr><th scope="row">10. +10 mốc / điểm rẽ</th><td><code>ver_list</code> và <code>doc_pins</code>, lý do <code>fork_point</code>, <code>author_pin</code> hoặc nghiệp vụ. A13 §2, §9 gom mốc liền nhau.</td><td>—</td></tr>
+          <tr><th scope="row">11. Ch.11B / VI v1</th><td>09 PB-04, A13 §5: thứ tự Chương theo nhánh, số phiên bản đọc theo Doc của nhánh. Danh tính dùng ID của Chương/Doc và ngữ cảnh.</td><td>Cách hiển thị hậu tố theo nhánh lấy từ hợp đồng cấp số; không tự nối chữ B thành định danh.</td></tr>
+          <tr><th scope="row">12. Điểm gộp cần rà</th><td>09 PB-05 và A13 §5 mô tả so cuối Ch.11B với cuối Ch.14 trước khi nối Ch.15; hai cột điều hướng cùng đích.</td><td>Hợp đồng đọc danh tính điểm gộp, phiên bản hai phía đã kiểm, trạng thái lệch và quyền xem. Ẩn đường gọi nếu không có đích.</td></tr>
+          <tr><th scope="row">13. Lỗi và trạng thái kho</th><td><code>vault.locked</code> dùng A19 “Kho đang bị một chương trình khác giữ.”; <code>vault.read_only</code> là banner; <code>db.disk_full</code> giữ phần đang sửa; <code>notfound.object</code> cần đọc mới/dự phòng; <code>input.invalid</code> ở trường của F12; <code>module.off</code> ẩn lối vào.</td><td>Đọc khóa <code>vi.json</code> hiện hành khi dựng, TL chốt câu mới còn thiếu. Giữ lỗi nguyên nhân và lối làm tiếp, không tạo mã.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cap-nhat">
+    <h2>14 · Số đo và các hàng để ghép</h2>
+    <p class="tk-sub">Theo F1, F2, F4 §3 và F5 N11. Các hàng dưới đây là phần cập nhật để ghép ở lượt chỉnh hợp.</p>
+    <div class="tk-box table-wrap">
+      <table>
+        <thead><tr><th scope="col">Lát cắt / trạng thái</th><th scope="col">Trước</th><th scope="col">Sau ở 1440 × 900 (điều khiển / ký tự)</th><th scope="col">Thao tác hoặc điều kiện ghép</th></tr></thead>
+        <tbody>
+          <!-- so-do-lat-cat -->
+          <tr><th scope="row">Mở phiên bản và so sánh</th><td>Danh sách đã có; thiếu đích so sánh nối được.</td><td>4 / 208 mặc định; 8 / 443 khi mở Phụ và so sánh.</td><td>≤ 3 đến khung Phụ, bản đồ hoặc so sánh. Đích dải ≥ 32 px.</td></tr>
+          <tr><th scope="row">Tạo phiên bản / F12</th><td>Toast, 1 lối cụt.</td><td>1 / 108 ở cột; 1 / 75 tại lát cắt đầu form.</td><td>3 → 3 tới đích dùng được; 1 → 0 lối cụt.</td></tr>
+          <tr><th scope="row">Chip nhánh</th><td>Chưa có lối Truyện có lựa chọn.</td><td>1 / 64 mặc định; 3 / 95 khi mở menu.</td><td>— → 3 nếu đã giao; khi chỉ mô phỏng, 0 lối mở.</td></tr>
+          <tr><th scope="row">Đổi bản chính</th><td>A13 có hộp, thiếu nối từ A0.</td><td>1 / 131 ở cột; 2 / 191 khi mở xem trước.</td><td>— → 3 mở bảng tác động; 4 gồm áp dụng, có đường qua Bảng lệnh.</td></tr>
+          <tr><th scope="row">Bản đồ phiên bản</th><td>68 điều khiển / 1.706 ký tự / 23 đích nhỏ lịch sử.</td><td>6 / 183 mặc định; 8 / 206 khi mở menu, 7 / 199 khi mở cụm.</td><td>Giữ kiểu đường và mốc ghim; gom mốc thường, không chồng vùng bấm.</td></tr>
+          <tr><th scope="row">Sơ đồ nhánh</th><td>59 điều khiển / 882 ký tự / 39 biểu tượng / 33 đích nhỏ lịch sử.</td><td>6 / 123 mặc định.</td><td>Giữ mốc, điểm rẽ và gộp, chỉ tải phần nhìn thấy khi dữ liệu dày.</td></tr>
+          <tr><th scope="row">Hai cảnh báo điểm gộp</th><td>Chưa có lối nối đến điểm gộp lệch.</td><td>2 / 305 ở hai cảnh báo.</td><td>— → 3 từ mỗi cột. Ẩn khi chưa có đích.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tk-note">Các lát cắt đo đều có 0 đích nhỏ và tối đa bốn cỡ chữ; mốc có vùng 32 × 32 px. Các trạng thái mẫu là 3 điều khiển / 699 ký tự khi danh sách dài thu gọn, 4 / 891 khi mở. F4 bản 17/12 quy đổi Bản đồ thành 68/1.706 và Sơ đồ thành 58/882 trên toàn màn, mỗi mẫu nguồn có 42 điều khiển nhìn thấy và hiện đều 0 đích nhỏ sau N12. Số 23/33 là phép đo lịch sử trong phiếu. Số sau là phép đo trên phần hiển thị của từng lát cắt, không ngoại suy thành số đo toàn A13. P-T21 đo lại cả màn sau khi ghép.</p>
+    <div class="tk-box table-wrap">
+      <table>
+        <thead><tr><th scope="col">Bảng</th><th scope="col">Hàng, đường hoặc nhãn cập nhật</th><th scope="col">Căn cứ</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">F1 · Sơ đồ</th><td>Từ Soạn thảo tách ray Phiên bản tới Phụ, So sánh, Bản đồ, F12 và bảng tác động; đầu trang tới Sơ đồ/Truyện có lựa chọn; hai cột tới cùng điểm gộp. Từ Thư viện, Viết tiếp tới đích được dò theo Doc/nhánh.</td><td>§8 và §11, hàng 17 của A1.2.</td></tr>
+          <tr><th scope="row">F2 · Chức năng</th><td>Mở mốc ghim 3; So sánh/Bản đồ 3; Viết tiếp 2; Tạo phiên bản 3; Sơ đồ nhánh 3; Truyện có lựa chọn 3 khi giao; Đặt làm bản chính 3 đến xem trước/4 áp dụng; Rà điểm gộp 3 qua mỗi cột. Đổi tên/Lưu trữ chờ hợp đồng.</td><td>§11, số tính từ thanh điều hướng.</td></tr>
+          <tr><th scope="row">F4 · Đo mật độ</th><td>Thêm hai kết quả lát cắt A13 ở trên; đo lại toàn A13 ở 1440 × 900 sau khi ghép, mục tiêu tối đa Dày, 0 đích nhỏ. Khi 1100 px, cửa sổ lớn lấy khung nội dung, vẫn cuộn hai chiều.</td><td>§5 và bảng đo.</td></tr>
+          <tr><th scope="row">F5 N11 · Nhãn</th><td>Phiên bản, so sánh và mục riêng A1.2 hàng 17 → Luồng đã đặc tả §1; Tạo/Đổi tên/Lưu trữ → Luồng §2, phần ghi thiếu hợp đồng ẩn; Truyện có lựa chọn → Luồng §3; Đổi chính → Luồng §4, chuyển neo → Đặc tả §10; Sơ đồ và bản đồ → Sửa nhỏ §5; đánh số/điểm gộp → Luồng §6, chờ hợp đồng đọc cảnh báo.</td><td>§8, lát cắt §1–6.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ca-kiem">
+    <h2>15 · Ca kiểm</h2>
+    <p class="tk-sub">Theo A1.2 hàng 17, 09 §01.3, A13 §10 và quy chuẩn §3, §6.</p>
+    <div class="tk-box tk-app">
+      <p class="crumb">Đặc tả › Kiểm từ lối mở</p>
+      <h3>Các bước đối chiếu với mẫu</h3>
+      <ol>
+        <li>Mở mốc VI v3.2 ở Phụ, đổi bản chính sang VI v5, rồi Viết tiếp. Phụ vẫn chỉ đọc VI v3.2; đích ghi là VI v5. Với neo còn đoạn thì giữ đoạn/kẹp offset; với neo mất đoạn thì về đầu Doc.</li>
+        <li>Mở So sánh, dùng ←/→ trên dải tới hết ba chỗ, trở lại chỗ đầu và Esc. Kiểm focus trở về So sánh. Trong app dựng, thử Telex và VNI đang ghép chữ; dải không giữ phím của bộ gõ.</li>
+        <li>Mở Tạo phiên bản… rồi hủy. Thử tên trống, lỗi lưu và lần lưu thành công trong F12 khi dựng. Đổi tên/Lưu trữ chỉ có lối khi hợp đồng hoàn tất.</li>
+        <li>Mở menu nhánh ở ba thiết lập khả dụng. Ở chế độ mô phỏng chỉ có Sơ đồ; ở Cơ bản ẩn chip. Đóng đích bằng Esc rồi kiểm focus chip trở lại.</li>
+        <li>Trong sơ đồ, kéo nền theo chéo, cuộn riêng ngang/dọc qua bàn phím, rê/focus từng chấm, mở menu bằng chuột phải và Shift+F10. Trong bản đồ, mở cụm và chọn mốc v5.10.</li>
+        <li>Mở cảnh báo từ lần lượt hai cột. Cùng điểm gộp Ch.11B → Ch.15 được chọn; Esc quay đúng dòng gọi. Ch.11B dùng phiên bản riêng từ v1. Nhánh giả định không có luồng gộp.</li>
+        <li>Đổi đủ năm chủ đề, thử chế độ forced-colors của Windows ở 1440 × 900 và 1100 px. Kiểm khung cuộn, thông tin khi focus và không chồng vùng bấm của các mốc. Dữ liệu dài và các trạng thái ở §7.</li>
+      </ol>
+    </div>
+    <p class="tk-note">Các điểm cần chủ dự án chốt: dải ←/→ trong vùng focus, ẩn lối Truyện có lựa chọn ở mức mô phỏng, hợp đồng đổi tên/lưu trữ và nguồn trạng thái điểm gộp.</p>
+  </section>
+</main>
+<template id="checkpoint"><button class="btn" type="button" data-dot="cluster" aria-pressed="false" aria-haspopup="menu"></button></template>
+<template id="chapter"><li>Chương </li></template>
+<script>
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const all = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+const root = document.documentElement;
+const body = document.body;
+const scene = $("#branch-graph");
+const differences = all("[data-difference]");
+const panels = new Map();
+const marks = {
+  pin: ["VI v3.2", "Đã gửi chị Lam. “Hạnh nhìn xuống mặt nước, đợi chuyến đò về.”", "VI v5.12"],
+  write: ["VI v5.1", "Mốc đầu của bản Viết lại cảnh cầu.", "VI v5.12"],
+  tip: ["VI v5.12", "Mốc tác giả ghim của bản Viết lại cảnh cầu.", "VI v3.2"],
+  translation: ["EN v3.3", "Mốc đang đọc của bản dịch."],
+  branch: ["VI v1.2", "Nhánh C · Hạnh ở lại bến."],
+  last: ["VI v2.1", "Chương 17 · Mùa gió chướng."]
+};
+let difference = 0;
+let menu, menuOpener, warningOpener, drag;
+let composing = false;
+
+function updateDifference(index) {
+  difference = Math.min(Math.max(index, 0), differences.length - 1);
+  differences.forEach((panel, position) => { panel.hidden = position !== difference; });
+  $("#diff-count").textContent = (difference + 1) + " / " + differences.length;
+  $('[data-diff-step="-1"]').setAttribute("aria-disabled", difference === 0);
+  $('[data-diff-step="1"]').setAttribute("aria-disabled", difference === differences.length - 1);
+}
+function setPanel(id, opener, show) {
+  const panel = document.getElementById(id);
+  if (show) panels.set(id, opener);
+  const trigger = panels.get(id);
+  panel.hidden = !show;
+  all('[aria-controls="' + id + '"]').forEach(button => button.setAttribute("aria-expanded", show));
+  if (show) $("h4", panel)?.focus();
+  else trigger?.focus();
+}
+function closeMenu(restore = false) {
+  if (!menu) return;
+  menu.hidden = true;
+  menuOpener.setAttribute("aria-expanded", "false");
+  if (restore) menuOpener.focus();
+  menu = null;
+}
+function openMenu(next, opener) {
+  const alreadyOpen = menu === next && menuOpener === opener && opener.matches("[data-menu]");
+  closeMenu();
+  if (alreadyOpen) return;
+  menu = next;
+  menuOpener = opener;
+  menu.hidden = false;
+  opener.setAttribute("aria-expanded", "true");
+  $('[role="menuitem"]:not([hidden])', menu)?.focus();
+}
+function selectDot(dot, context = false) {
+  const graph = dot.closest("[data-graph]");
+  const merge = dot.dataset.dot === "merge";
+  all("[data-dot]", graph).forEach(mark => mark.setAttribute("aria-pressed", mark === dot));
+  const [title, detail] = dot.getAttribute("aria-label").split(", ", 2);
+  $("[data-selection]", graph).textContent = title;
+  $("[data-selection-detail]", graph).textContent = $(".tip", dot)?.textContent || detail || title;
+  const trigger = $("[data-menu]", graph);
+  const cardMenu = document.getElementById(trigger.dataset.menu);
+  const mark = marks[dot.dataset.dot] || [title, "Mốc trong phiên bản VI v5.", "VI v5.12"];
+  all("[data-jump]", cardMenu).forEach(action => {
+    action.hidden = merge || (action.dataset.jump === "compare" && !mark[2]);
+    action.dataset.source = mark[0];
+    action.dataset.context = mark[1];
+    action.dataset.target = mark[2] || "";
+  });
+  const mergeAction = $("[data-merge-action]", cardMenu);
+  if (mergeAction) mergeAction.hidden = !merge;
+  if (context) openMenu(cardMenu, dot);
+}
+function setAvailability() {
+  const mode = $("#choice-mode").value;
+  closeMenu();
+  $("#branch-button").hidden = ["basic", "single"].includes(mode);
+  $("#branch-fallback").hidden = mode !== "single";
+  $("[data-choice]").hidden = !["available", "single"].includes(mode);
+}
+function setTheme() {
+  root.dataset.chuDe = $("#theme").value;
+}
+function returnToWarning() {
+  warningOpener?.focus();
+  warningOpener = null;
+  all("[data-back-warning]").forEach(button => { button.hidden = true; });
+}
+for (let minor = 2; minor <= 11; minor++) {
+  const node = $("#checkpoint").content.cloneNode(true);
+  const button = $("button", node);
+  button.textContent = "VI v5." + minor;
+  button.setAttribute("aria-label", button.textContent + ", Mốc phiên");
+  $("#checkpoint-list").append(node);
+}
+$("#many-chapters").addEventListener("toggle", () => {
+  if ($("#chapter-samples").childElementCount) return;
+  for (let chapter = 1; chapter <= 500; chapter++) {
+    const row = $("#chapter").content.cloneNode(true);
+    $("li", row).textContent += chapter + " · Những người trở về qua cây cầu ở cuối mùa gió chướng";
+    $("#chapter-samples").append(row);
+  }
+});
+function filterCheckpoints() {
+  const needle = $("#checkpoint-filter").value.trim().toLowerCase();
+  const checkpoints = all("#checkpoint-list button");
+  checkpoints.forEach(button => { button.hidden = !button.textContent.toLowerCase().includes(needle); });
+  $("#checkpoint-empty").hidden = checkpoints.some(button => !button.hidden);
+}
+$("#checkpoint-filter").addEventListener("input", filterCheckpoints);
+$("#ban-do .cluster").addEventListener("toggle", event => {
+  if (event.target.open) $("#checkpoint-filter").focus();
+});
+$("#theme").addEventListener("change", setTheme);
+$("#choice-mode").addEventListener("change", setAvailability);
+$("#sample-controls").addEventListener("reset", () => requestAnimationFrame(() => {
+  setTheme();
+  setAvailability();
+  filterCheckpoints();
+  body.dataset.banChinh = "v3";
+  all("#phu, #compare, #resume").forEach(panel => { panel.hidden = true; });
+  all("[data-toggle]").forEach(button => button.setAttribute("aria-expanded", "false"));
+  scene.dataset.panX = "0";
+  scene.dataset.panY = "0";
+  selectDot($('[data-dot="pin"]', $("#ban-do")));
+  selectDot($('[data-dot="pin"]', scene));
+  updateDifference(0);
+  if (warningOpener) {
+    warningOpener = null;
+    all("[data-back-warning]").forEach(button => { button.hidden = true; });
+  }
+}));
+$("#apply-main").addEventListener("click", () => {
+  body.dataset.banChinh = "v5";
+  requestAnimationFrame(() => $("#main-title").focus());
+});
+$("#choice").addEventListener("close", () => $('#lua-chon [data-menu]:not([hidden])').focus());
+document.addEventListener("compositionstart", () => { composing = true; });
+document.addEventListener("compositionend", () => { composing = false; });
+all("dialog").forEach(dialog => dialog.addEventListener("cancel", event => {
+  if (composing) event.preventDefault();
+}));
+document.addEventListener("focusin", event => {
+  if (menu && !menu.contains(event.target) && menuOpener !== event.target) closeMenu();
+});
+document.addEventListener("click", event => {
+  const action = event.target.closest("button, a");
+  if (menu && action && !action.matches("[data-menu], [role=menuitem]")) closeMenu();
+  if (!action) {
+    if (menu && !menu.contains(event.target)) closeMenu();
+    return;
+  }
+  const { toggle, close, diffStep, menu: id, jump } = action.dataset;
+  if (toggle) {
+    if (toggle === "phu") {
+      $("#read-title").textContent = "Khung Phụ · VI v3.2 · Chỉ đọc";
+      $("#read-context").textContent = marks.pin[1];
+    }
+    if (toggle === "compare") {
+      showPair(marks.pin[0], marks.pin[2]);
+    }
+    setPanel(toggle, action, document.getElementById(toggle).hidden);
+  }
+  if (close) setPanel(close, action, false);
+  if (diffStep) updateDifference(difference + Number(diffStep));
+  if (id) openMenu(document.getElementById(id), action);
+  if (action.hasAttribute("data-dot")) selectDot(action);
+  if (action.hasAttribute("data-open-merge")) {
+    event.preventDefault();
+    warningOpener = action;
+    const point = $("#merge-node");
+    all("[data-back-warning]").forEach(button => { button.hidden = false; });
+    selectDot(point);
+    point.focus();
+  }
+  if (action.hasAttribute("data-back-warning")) returnToWarning();
+  if (action.getAttribute("role") !== "menuitem") return;
+  const opener = menuOpener;
+  closeMenu();
+  if (jump) {
+    event.preventDefault();
+    if (jump === "phu") {
+      $("#read-title").textContent = "Khung Phụ · " + action.dataset.source + " · Chỉ đọc";
+      $("#read-context").textContent = action.dataset.context;
+    } else showPair(action.dataset.source, action.dataset.target);
+    setPanel(jump, opener, true);
+  }
+});
+function showPair(source, target) {
+  $("#compare-title").textContent = source + " ↔ " + target;
+  all("[data-compare-source]").forEach(label => { label.textContent = source; });
+  all("[data-compare-target]").forEach(label => { label.textContent = target; });
+  updateDifference(0);
+}
+document.addEventListener("contextmenu", event => {
+  const dot = event.target.closest("[data-dot]");
+  const chip = event.target.closest('#lua-chon [data-menu]');
+  if (chip) {
+    event.preventDefault();
+    openMenu($("#branch-menu"), chip);
+  }
+  if (!dot) return;
+  event.preventDefault();
+  selectDot(dot, true);
+});
+document.addEventListener("keydown", event => {
+  if (composing || event.isComposing || event.keyCode === 229) return;
+  const key = event.key;
+  if (key === "F10" && event.shiftKey && event.target.matches("[data-dot]")) {
+    event.preventDefault();
+    selectDot(event.target, true);
+  } else if (menu && ["ArrowUp", "ArrowDown", "Home", "End", "Escape"].includes(key)) {
+    event.preventDefault();
+    if (key === "Escape") { closeMenu(true); return; }
+    const entries = all('[role="menuitem"]:not([hidden])', menu);
+    const next = entries.indexOf(document.activeElement) + (key === "ArrowUp" ? -1 : 1);
+    const index = key === "Home" ? 0 : key === "End" ? entries.length - 1 : (next + entries.length) % entries.length;
+    entries[index]?.focus();
+  } else if (!event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey &&
+    event.target.matches("#diff-nav button") && ["ArrowLeft", "ArrowRight"].includes(key)) {
+    event.preventDefault();
+    updateDifference(difference + (key === "ArrowLeft" ? -1 : 1));
+  } else if (key === "Escape") {
+    const cluster = event.target.closest(".cluster[open]");
+    if (cluster) {
+      event.preventDefault();
+      $("summary", cluster).click();
+      $("summary", cluster).focus();
+      return;
+    }
+    const inline = event.target.closest("#compare, #phu");
+    if (inline) setPanel(inline.id, null, false);
+    else if (warningOpener && event.target.closest("#ban-do, #merge-detail")) returnToWarning();
+  }
+});
+scene.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || event.pointerType !== "mouse" || event.target.closest("button")) return;
+  drag = { x: event.clientX, y: event.clientY, offsetX: Number(scene.dataset.panX || 0), offsetY: Number(scene.dataset.panY || 0) };
+  scene.dataset.dragging = "true";
+});
+document.addEventListener("pointermove", event => {
+  if (!drag) return;
+  scene.dataset.panX = Math.min(0, Math.max(scene.parentElement.clientWidth - scene.offsetWidth, drag.offsetX + event.clientX - drag.x));
+  scene.dataset.panY = Math.min(0, Math.max(scene.parentElement.clientHeight - scene.offsetHeight, drag.offsetY + event.clientY - drag.y));
+});
+function endDrag() {
+  drag = null;
+  scene.dataset.dragging = "false";
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+selectDot($('[data-dot="pin"]', $("#ban-do")));
+selectDot($('[data-dot="pin"]', scene));
+</script>
+</body>
+</html>
