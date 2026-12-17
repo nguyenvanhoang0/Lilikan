@@ -3,9 +3,10 @@
 use std::{num::NonZeroU32, sync::atomic::AtomicBool};
 
 use rusqlite::{Connection, params};
+use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
-use super::{HANH, OTHER_PROFILE, STORY, TestDirectory, sample_vault, set_wiki_level};
+use super::{HANH, OTHER_PROFILE, PLACE, STORY, TestDirectory, sample_vault, set_wiki_level};
 use crate::{
     common::id::{ContextId, OpId, StoryId},
     foundation::{
@@ -30,6 +31,8 @@ use crate::{
 };
 
 const MAIN: ContextId = ContextId(Uuid::from_u128(0x11));
+const LIBRARY: Uuid = Uuid::from_u128(1);
+const LIBRARY_CONTEXT: ContextId = ContextId(Uuid::from_u128(2));
 
 #[test]
 fn creates_profile_without_chapters_or_timeline() {
@@ -179,6 +182,173 @@ fn searches_canonical_name_and_alias_as_one_result() {
 }
 
 #[test]
+fn search_respects_each_name_boundary_and_returns_distinct_profiles() {
+    // Duyệt P-M18 B1: cụm từ phải khớp trong một tên, mỗi hồ sơ xuất hiện một lần.
+    let (_directory, vault) = sample_vault();
+    let index = wiki_index(&vault);
+    sync(&index);
+    let false_match = profile_with_title(&vault, STORY, "Lê Văn Bảy");
+    let alias = add_alias(&vault, OpId::new(), false_match, "Chậu Đỏ", 10)
+        .unwrap()
+        .unwrap();
+    add_alias(&vault, OpId::new(), false_match, "Mắt Dọc", 10).unwrap();
+    let first = profile_with_title(&vault, STORY, "Ông Hai");
+    add_alias(&vault, OpId::new(), first, "Bảy Chậu", 10).unwrap();
+    sync(&index);
+    assert_eq!(hits(&vault, "bay chau"), [first]);
+    assert_eq!(hits(&vault, "Bảy Chậu"), [first]);
+    assert_eq!(hits(&vault, "chau do"), [false_match]);
+    assert_eq!(hits(&vault, "le van bay"), [false_match]);
+    assert!(hits(&vault, "do mat").is_empty());
+    assert!(hits(&vault, "doc chau").is_empty());
+
+    let second = profile_with_title(&vault, STORY, "Bảy Chậu Đông");
+    add_alias(&vault, OpId::new(), second, "Bảy Chậu Tây", 11).unwrap();
+    sync(&index);
+    let mut found = hits(&vault, "bay chau");
+    found.sort_unstable();
+    let mut expected = [first, second];
+    expected.sort_unstable();
+    assert_eq!(found, expected);
+
+    remove_alias(&vault, OpId::new(), false_match, alias, 12).unwrap();
+    sync(&index);
+    assert!(hits(&vault, "chau do").is_empty());
+}
+
+#[test]
+fn rename_keeps_both_spellings_when_the_search_key_is_unchanged() {
+    // Duyệt P-M18 B2: hai cách viết có dấu giữ được qua đổi tên và tìm không dấu trả một ID.
+    let (directory, vault) = sample_vault();
+    let conn = directory.workspace();
+    let id = profile_with_title(&vault, STORY, "Ông Bẩy");
+    let index = wiki_index(&vault);
+    sync(&index);
+    assert_eq!(hits(&vault, "Ông Bẩy"), [id]);
+    assert!(hits(&vault, "Ông Bảy").is_empty());
+
+    let op = OpId::new();
+    rename_profile(&vault, op, id, "Ông Bảy", 11).unwrap();
+    sync(&index);
+    assert_eq!(hits(&vault, "Ông Bẩy"), [id]);
+    assert_eq!(hits(&vault, "Ông Bảy"), [id]);
+    assert_eq!(hits(&vault, "ong bay"), [id]);
+    let profile = get_profile(&vault, id).unwrap();
+    assert_eq!(profile.title, "Ông Bảy");
+    let [old] = profile.aliases.as_slice() else {
+        panic!("expected the former title as the sole alias");
+    };
+    assert_eq!(old.text, "Ông Bẩy");
+    rename_profile(&vault, op, id, "Ông Bảy", 11).unwrap();
+    assert_eq!(events(&conn, id), 2);
+
+    rename_profile(&vault, OpId::new(), id, "Ông Bẩy", 12).unwrap();
+    sync(&index);
+    assert_eq!(hits(&vault, "Ông Bảy"), [id]);
+    assert_eq!(hits(&vault, "ong bay"), [id]);
+    assert_eq!(
+        names(&conn, id),
+        [
+            ("alias".into(), "Ông Bảy".into()),
+            ("primary".into(), "Ông Bẩy".into()),
+        ]
+    );
+    let promoted_id: [u8; 16] = conn
+        .query_row(
+            "SELECT name_id FROM wiki_names WHERE profile_id = ?1 AND name_role = 'primary'",
+            [id.as_bytes()],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(promoted_id, *old.id.as_bytes());
+}
+
+#[test]
+fn library_alias_deduplication_and_archive_transitions_reach_search() {
+    // Duyệt P-M18: NFC/NFD cùng một bí danh trong Thư viện, kiểm sau từng lần chuyển trạng thái.
+    let (_directory, vault) = sample_vault();
+    let id = profile_with_title(&vault, LIBRARY, "Thuyền");
+    let alias = "Bảy Chậu";
+    let decomposed: String = alias.nfd().collect();
+    assert_ne!(alias, decomposed);
+    let alias_id = add_alias(&vault, OpId::new(), id, alias, 10).unwrap();
+    assert!(alias_id.is_some());
+    assert_eq!(
+        add_alias(&vault, OpId::new(), id, &decomposed, 11).unwrap(),
+        alias_id
+    );
+    let profile = get_profile(&vault, id).unwrap();
+    assert_eq!(profile.aliases.len(), 1);
+    assert_eq!(profile.aliases[0].text, alias);
+    let index = wiki_index(&vault);
+    sync(&index);
+    let query = || hits_in(&vault, LIBRARY_CONTEXT, "bay chau");
+    assert_eq!(query(), [id]);
+    assert!(hits(&vault, "bay chau").is_empty());
+
+    let archive = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: id,
+        reason: None,
+        now: 12,
+    };
+    archive_profile(&vault, &archive).unwrap();
+    sync(&index);
+    assert!(query().is_empty());
+    assert_eq!(get_profile(&vault, id).unwrap().aliases, profile.aliases);
+    restore_profile(
+        &vault,
+        &ArchiveOperation {
+            op_id: OpId::new(),
+            now: 13,
+            ..archive
+        },
+    )
+    .unwrap();
+    sync(&index);
+    assert_eq!(query(), [id]);
+}
+
+#[test]
+fn editing_to_an_existing_alias_keeps_names_and_links() {
+    // Quyết định TL vòng 1: xung đột giữ nguyên hai tên và neo đã xác nhận.
+    let (directory, vault) = sample_vault();
+    let conn = directory.workspace();
+    let linked_alias = Uuid::from_u128(0xf3);
+    let link_id = Uuid::from_u128(0xf5);
+    conn.execute(
+        "UPDATE wiki_text_links SET name_id = ?2 WHERE link_id = ?1",
+        params![link_id.as_bytes(), linked_alias.as_bytes()],
+    )
+    .unwrap();
+    let target = add_alias(&vault, OpId::new(), OTHER_PROFILE, "Bảy Chậu", 10).unwrap();
+    assert!(target.is_some());
+    let before = get_profile(&vault, OTHER_PROFILE).unwrap().aliases;
+    let count = events(&conn, OTHER_PROFILE);
+    let error = edit_alias(
+        &vault,
+        OpId::new(),
+        OTHER_PROFILE,
+        linked_alias,
+        "Bảy Chậu",
+        11,
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(get_profile(&vault, OTHER_PROFILE).unwrap().aliases, before);
+    assert_eq!(events(&conn, OTHER_PROFILE), count);
+    assert_eq!(
+        conn.query_row(
+            "SELECT name_id FROM wiki_text_links WHERE link_id = ?1",
+            [link_id.as_bytes()],
+            |row| row.get::<_, [u8; 16]>(0),
+        )
+        .unwrap(),
+        *linked_alias.as_bytes()
+    );
+}
+
+#[test]
 fn duplicate_titles_return_both_candidates() {
     // Nghiệm thu P-M18: hai ID có cùng tên được lập chỉ mục độc lập khi dựng lại.
     let (directory, vault) = sample_vault();
@@ -270,7 +440,11 @@ fn editing_a_merged_id_modifies_only_the_destination() {
     let conn = directory.workspace();
     let index = wiki_index(&vault);
     sync(&index);
+    // Duyệt P-M18 B3: trước gộp, sau gộp, sau gộp tiếp và sau từng lượt hoàn tác.
+    assert_eq!(hits(&vault, "hanh"), [HANH]);
     let merge = merge_profiles(&vault, OpId::new(), HANH, OTHER_PROFILE, 6).unwrap();
+    sync(&index);
+    assert_eq!(hits(&vault, "hanh"), [OTHER_PROFILE]);
     rename_profile(&vault, OpId::new(), HANH, "Lê Văn Bảy", 7).unwrap();
     assert_eq!(
         conn.query_row(
@@ -287,10 +461,20 @@ fn editing_a_merged_id_modifies_only_the_destination() {
     );
     sync(&index);
     assert_eq!(hits(&vault, "le van bay"), [OTHER_PROFILE]);
-    assert!(hits(&vault, "hanh").is_empty());
-    undo_merge(&vault, merge, 8).unwrap();
+    assert_eq!(hits(&vault, "hanh"), [OTHER_PROFILE]);
+    let second_merge = merge_profiles(&vault, OpId::new(), OTHER_PROFILE, PLACE, 8).unwrap();
+    sync(&index);
+    assert_eq!(hits(&vault, "hanh"), [PLACE]);
+    assert_eq!(hits(&vault, "le van bay"), [PLACE]);
+
+    undo_merge(&vault, second_merge, 9).unwrap();
+    sync(&index);
+    assert_eq!(hits(&vault, "hanh"), [OTHER_PROFILE]);
+    assert_eq!(hits(&vault, "le van bay"), [OTHER_PROFILE]);
+    undo_merge(&vault, merge, 10).unwrap();
     sync(&index);
     assert_eq!(hits(&vault, "hanh"), [HANH]);
+    assert_eq!(hits(&vault, "le van bay"), [OTHER_PROFILE]);
 }
 
 #[test]
@@ -385,12 +569,30 @@ fn sync(index: &SearchIndex) {
     run_search_index(index, NonZeroU32::MIN, 20, &AtomicBool::new(false)).unwrap();
 }
 
+fn profile_with_title(vault: &Vault, scope_id: Uuid, title: &str) -> Uuid {
+    create_profile(
+        vault,
+        &NewProfile {
+            op_id: OpId::new(),
+            scope_id,
+            title,
+            type_codes: &[],
+        },
+        10,
+    )
+    .unwrap()
+}
+
 fn hits(vault: &Vault, text: &str) -> Vec<Uuid> {
+    hits_in(vault, MAIN, text)
+}
+
+fn hits_in(vault: &Vault, context: ContextId, text: &str) -> Vec<Uuid> {
     search_query(
         vault,
         SearchQueryReq {
             query: text,
-            scope: SearchScope::Context(MAIN),
+            scope: SearchScope::Context(context),
             limit: NonZeroU32::new(20).unwrap(),
         },
     )

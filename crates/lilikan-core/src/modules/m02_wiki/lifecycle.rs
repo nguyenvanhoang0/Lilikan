@@ -191,7 +191,9 @@ pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppEr
             "UPDATE wiki_merges SET undone_utc_ms = ?2 WHERE merge_id = ?1",
             params![merge_id.as_bytes(), now],
         )?;
-        emit_profile_changed(tx, OpId(merge_id), scope_id, log.source, now)
+        // Cả hai đích tìm kiếm đổi: tên nguồn về ID cũ và rời khỏi hồ sơ từng giữ nó.
+        emit_profile_changed(tx, OpId(merge_id), scope_id, log.source, now)?;
+        emit_profile_changed(tx, OpId(merge_id), scope_id, log.destination, now)
     })
 }
 

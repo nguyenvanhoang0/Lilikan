@@ -76,14 +76,12 @@ Hợp đồng đọc `wiki.v1` thật (P-M19); phạm vi, tham chiếu, sao ché
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu, Rust 1/1. Đọc thêm 17 §6.9 để đối chiếu đổi tên, mẫu Bàn giao và danh sách duyệt. Tra danh mục lỗi, thiết lập, hợp đồng Wiki, lược đồ sự kiện và DDL N1/N2/Wiki để nối đúng phạm vi, ngôn ngữ, khóa ngoại và sự kiện. Đọc `lifecycle.rs` của P-M12 để phân giải trong giao dịch và cập nhật khi hoàn tác gộp. Tra `archive.rs`, `core_events.rs`, `object_registry.rs` (N1), `chapter.rs` (N2), `configuration/scope.rs` (N6) và `query.rs`/`index.rs` (N5) để dùng lại vòng đời, ngôn ngữ và chỉ mục.
-- **Đã xong** Tạo hồ sơ trống, đổi tên giữ ID, quản lý bí danh và nhãn, Lưu trữ/khôi phục qua N1. Ghi theo ID đã gộp đi tới đích. Sự kiện Wiki commit cùng dữ liệu. N5 trả một kết quả mỗi hồ sơ, giữ đủ ứng viên trùng tên. Mã và bộ thử ở `d066a7d`.
-- **Kiểm** 10 ca đỏ trên đường cũ, 10 ca xanh trên đường mới. Bộ Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. CI 5/5 trên commit mã. Lượt kiểm đầu nhánh hiện trên PR #320.
-- **Còn mở** P-M19 cung cấp hợp đồng đọc thật, P-M27 xử lý phạm vi liên truyện, P-B42 đăng ký bộ chiếu và nối lệnh.
-- **Tiêu hao** 1 phiên. Môi trường không có số đo hạn mức 5 giờ trước/sau và đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Tra đặc tả 02/12 §4 và mục Không làm của P-M12 để xác định phần chiếu tên sau gộp. Đọc N5 `query.rs`, `analyzer.rs`, `projectors.rs` và DDL Index để kiểm cách FTS5 tách từ và trả kết quả. Tra DDL Wiki và `lifecycle.rs` để dùng lại chuỗi chuyển hướng và cập nhật hai phía khi hoàn tác.
+- **Đã xong** Tạo, đổi tên, sửa bí danh và nhãn, Lưu trữ/khôi phục. Đổi tên giữ cách viết cũ kể cả khi khóa bỏ dấu bằng nhau. Mỗi kết quả là một hồ sơ, cụm từ khớp trong một tên. Bộ chiếu dùng U+3164 làm từ đệm giữa tên trong chỉ mục Việt/Latin (MHT-12). Tên nguồn gộp được chiếu vào đích, hoàn tác trả về ID nguồn. Sửa bí danh thành tên đã có trả `conflict.state` và giữ hai tên cùng liên kết. Gỡ bí danh giữ liên kết tới hồ sơ và đặt `name_id` rỗng.
+- **Kiểm** `cargo test -p lilikan-core modules::m02_wiki::tests::profile::` đỏ đúng B1–B3 trước khi sửa, sau sửa 14 ca xanh, gồm Thư viện NFC/NFD, từng lượt Lưu trữ/khôi phục và chuỗi gộp/hoàn tác. Bộ Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Kết quả CI hiện trên PR #320.
+- **Còn mở** P-M19 cung cấp hợp đồng đọc thật, P-M27 xử lý phạm vi liên truyện, P-B42 đăng ký bộ chiếu và nối lệnh. Dấu tên lịch sử thuộc phiếu neo.
+- **Tiêu hao** 2 phiên. Môi trường thiếu số đo hạn mức 5 giờ trước/sau và đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án**
 
-- P-M18 giữ tên cũ ở lượt đổi tên hồ sơ. 17 §6.9 cho tác giả chọn khi thay văn bản. Với đổi tên chỉ khác hoa thường hoặc dấu, hiện lưu một tên chính. P-B42 có cần lựa chọn giữ tên cũ riêng cho thao tác đổi tên hồ sơ không?
-- Hiện chiếu vào ngữ cảnh gốc của phạm vi. Một đoạn cho mỗi hồ sơ giữ một kết quả nhưng FTS5 có thể khớp cụm từ qua hai tên. Khi đăng ký ở P-B42, có cần chiếu ở nhánh và chốt ranh giới cụm từ ở N5 không?
-- Gỡ bí danh đã gắn neo giữ liên kết tới hồ sơ và đặt `name_id` về NULL theo DDL. Có cần giữ thêm dấu tên lịch sử ở phiếu neo không?
+- Bộ chiếu hiện lập chỉ mục ở ngữ cảnh gốc. Khi P-B42 đăng ký, có cần lập chỉ mục Wiki ở các nhánh của truyện không?

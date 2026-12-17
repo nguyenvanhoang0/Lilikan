@@ -43,11 +43,9 @@ pub fn rename_profile(
             None => scope_language(vault, tx, head.scope)?,
         };
         let aliases = read_aliases(tx, head.id)?;
-        let old_key = fold_accents(&head.title);
-        let new_key = fold_accents(title);
-
-        if old_key != new_key && !head.title.trim().is_empty() {
-            let old_alias = matching_alias(&aliases, &old_key);
+        // Đổi tên giữ từng cách viết; chỉ thao tác thêm hoặc sửa bí danh mới so khóa bỏ dấu.
+        if head.title != title && !head.title.trim().is_empty() {
+            let old_alias = aliases.iter().find(|alias| alias.text == head.title);
             match (primary.take(), old_alias) {
                 (Some(name), Some(alias)) => {
                     delete_name(tx, name.id, Some(alias.id))?;
@@ -61,7 +59,7 @@ pub fn rename_profile(
             }
         }
         // Ưu tiên giữ ID của tên đã có để neo đã xác nhận vẫn trỏ cùng tên.
-        if let Some(alias) = matching_alias(&aliases, &new_key) {
+        if let Some(alias) = aliases.iter().find(|alias| alias.text == title) {
             if let Some(name) = primary {
                 delete_name(tx, name.id, Some(alias.id))?;
             }

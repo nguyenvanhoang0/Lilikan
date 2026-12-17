@@ -3,7 +3,11 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
-use super::{PROFILE_KIND, lifecycle::PROFILE_MERGED, profile::PROFILE_CHANGED};
+use super::{
+    PROFILE_KIND,
+    lifecycle::{PROFILE_MERGED, resolve_profile_in},
+    profile::PROFILE_CHANGED,
+};
 use crate::{
     common::{error::AppError, id::ContextId},
     foundation::{
@@ -11,6 +15,10 @@ use crate::{
         n5_search::{SearchProjection, SearchProjector, SearchSegment, SearchTarget},
     },
 };
+
+// U+3164 là ký tự đệm Hangul. unicode61 coi nó là một từ, ngăn khớp cụm qua ranh giới
+// tên trong cả hai cột. Nó nằm ngoài bộ chữ tìm kiếm Việt/Latin của MHT-12.
+const NAME_SEPARATOR: &str = "\n\u{3164}\n";
 
 /// Chiếu tên và bí danh Wiki vào ngữ cảnh gốc của phạm vi.
 /// Dùng một đoạn cho mỗi hồ sơ để N5 trả một ứng viên mỗi ID.
@@ -47,13 +55,23 @@ impl SearchProjector for WikiSearchProjector {
             [scope.as_bytes()],
             |row| row.get(0).map(ContextId::from_bytes),
         ).optional()?;
-        Ok(context
-            .into_iter()
-            .map(|context_id| SearchTarget {
-                context_id,
-                source_id: id,
-            })
-            .collect())
+        let Some(context_id) = context else {
+            return Ok(Vec::new());
+        };
+        let mut targets = vec![SearchTarget {
+            context_id,
+            source_id: id,
+        }];
+        if event.event_kind == PROFILE_MERGED {
+            let destination = resolve_profile_in(source, id)?;
+            if destination != id {
+                targets.push(SearchTarget {
+                    context_id,
+                    source_id: destination,
+                });
+            }
+        }
+        Ok(targets)
     }
 
     fn snapshot_targets(&self, source: &Connection) -> Result<Vec<SearchTarget>, AppError> {
@@ -93,10 +111,20 @@ impl SearchProjector for WikiSearchProjector {
         let Some((title, updated)) = profile else {
             return Ok(None);
         };
+        // Đọc tên gốc qua chuỗi chuyển hướng để Hoàn tác chỉ cần bỏ liên kết gộp.
         let mut aliases = source.prepare(
-            "SELECT name_text FROM wiki_names
+            "WITH RECURSIVE merged(id) AS (
+               SELECT from_profile_id FROM wiki_redirects WHERE to_profile_id = ?1
+               UNION
+               SELECT r.from_profile_id FROM wiki_redirects r JOIN merged m ON r.to_profile_id = m.id
+             )
+             SELECT name_text, name_id AS id FROM wiki_names
              WHERE profile_id = ?1 AND name_role = 'alias' AND review_code = 'confirmed'
-             ORDER BY name_id",
+             UNION ALL
+             SELECT p.title, p.profile_id FROM merged m JOIN wiki_profiles p ON p.profile_id = m.id
+             JOIN objects o ON o.object_id = p.profile_id
+             WHERE o.lifecycle = 'active' AND o.presence = 'present'
+             ORDER BY id",
         )?;
         let mut names = vec![title];
         for alias in
@@ -109,7 +137,7 @@ impl SearchProjector for WikiSearchProjector {
             stamp: updated.to_string(),
             segments: vec![SearchSegment {
                 key: String::new(),
-                text: names.join("\n"),
+                text: names.join(NAME_SEPARATOR),
             }],
         }))
     }
