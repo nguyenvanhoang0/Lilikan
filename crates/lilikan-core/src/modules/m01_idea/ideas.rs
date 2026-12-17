@@ -1,6 +1,9 @@
 //! Ghi nhanh, sửa, đọc và liệt kê Ý tưởng.
 
-use std::{collections::HashSet, num::NonZeroU32};
+use std::{
+    collections::{HashMap, HashSet, VecDeque},
+    num::NonZeroU32,
+};
 
 use rusqlite::{Connection, params};
 use serde_json::{Value, json};
@@ -8,8 +11,8 @@ use unicode_segmentation::UnicodeSegmentation;
 use uuid::Uuid;
 
 use super::{
-    idea_target, invalid, record_idea_changed, require_quick, root_context, scope_target,
-    tags::linked_tags,
+    IDEA_CHANGED, idea_target, invalid, record_idea_changed, require_quick, root_context,
+    scope_target, tags::linked_tags,
 };
 use crate::{
     common::{
@@ -45,6 +48,8 @@ pub struct EditIdea<'a> {
     pub op_id: OpId,
     pub id: Uuid,
     pub expected_rev: Uuid,
+    /// Tiêu đề lưu trong kho mà bên gọi đã đọc, kể cả chuỗi rỗng.
+    pub expected_title: &'a str,
     pub title: Option<&'a str>,
     pub body: &'a str,
 }
@@ -155,7 +160,7 @@ pub fn create_idea(vault: &Vault, request: CreateIdea<'_>, now: UtcMs) -> Result
             target,
             request.op_id,
             revision,
-            encode(doc.doc_id, request.body),
+            encode(doc.doc_id, request.op_id, request.body, None),
             now,
         )?;
         tx.execute(
@@ -169,7 +174,7 @@ pub fn create_idea(vault: &Vault, request: CreateIdea<'_>, now: UtcMs) -> Result
 }
 
 /// Ghi tiêu đề và Doc cùng giao dịch. Mốc không còn hiện hành trả `conflict.stale`.
-/// Ý Lưu trữ trả `notfound.archived`; tắt ghi trả `conflict.state`.
+/// Tiêu đề đã đổi hoặc tắt ghi trả `conflict.state`; ý Lưu trữ trả `notfound.archived`.
 pub fn edit_idea(vault: &Vault, request: EditIdea<'_>, now: UtcMs) -> Result<Uuid, AppError> {
     let title = check_text(request.title, request.body)?;
     vault.write(DbFile::Workspace, |tx| {
@@ -185,12 +190,43 @@ pub fn edit_idea(vault: &Vault, request: EditIdea<'_>, now: UtcMs) -> Result<Uui
             root_context(tx, idea.scope_id)?.ok_or_else(|| AppError::new("notfound.object"))?;
         let doc = DocTarget { context_id, doc_id };
         let previous = body::read(tx, doc)?;
+        // N3 lấy op_id làm ID của mốc vừa lưu. Mốc hiện hành chỉ được lệch
+        // expected_rev khi N3 có thể xác minh đây là lượt gửi lại của mốc đó.
+        if previous.revision_id != request.expected_rev && previous.revision_id != request.op_id.0 {
+            return Err(AppError::new("conflict.stale"));
+        }
+        let current_title: String = tx.query_row(
+            "SELECT title FROM ideas WHERE idea_id = ?1",
+            [request.id.as_bytes()],
+            |row| row.get(0),
+        )?;
+        if current_title != request.expected_title {
+            // Mốc Doc có thể giữ nguyên sau lần chỉ đổi tiêu đề. Sự kiện bền
+            // xác nhận lần gửi lại đúng thao tác ngay cả khi N3 không cấp mốc mới.
+            let replay = current_title == title
+                && decode(&previous.content) == request.body
+                && tx.query_row(
+                    "SELECT EXISTS (
+                         SELECT 1 FROM core_events
+                         WHERE event_kind = ?1 AND object_id = ?2
+                           AND json_extract(payload, '$.op_id') = ?3)",
+                    params![
+                        IDEA_CHANGED,
+                        request.id.as_bytes(),
+                        request.op_id.0.to_string()
+                    ],
+                    |row| row.get::<_, bool>(0),
+                )?;
+            if !replay {
+                return Err(AppError::new("conflict.state").with_detail("Idea title has changed"));
+            }
+        }
         let revision = body::save(
             tx,
             doc,
             request.op_id,
             request.expected_rev,
-            encode(doc_id, request.body),
+            encode(doc_id, request.op_id, request.body, Some(&previous.content)),
             now,
         )?;
         let changed_title = tx.execute(
@@ -328,39 +364,112 @@ fn check_text<'a>(title: Option<&'a str>, body: &str) -> Result<&'a str, AppErro
     Ok(if title.trim().is_empty() { "" } else { title })
 }
 
-fn encode(doc: DocId, text: &str) -> Value {
-    // ID theo Doc và dòng để lặp lại cùng nội dung không tạo thêm revision.
-    let content = text
-        .split('\n')
+fn encode(doc: DocId, op_id: OpId, text: &str, previous: Option<&Value>) -> Value {
+    let paragraphs = previous
+        .and_then(|doc| doc["content"].as_array())
+        .map_or(&[][..], Vec::as_slice);
+    let previous_lines: Vec<_> = paragraphs.iter().map(paragraph_text).collect();
+    let lines: Vec<_> = text.split('\n').collect();
+    let reused = match_paragraphs(&previous_lines, &lines);
+    let content = lines
+        .into_iter()
+        .zip(reused)
         .enumerate()
-        .map(|(line, text)| {
+        .map(|(line, (text, previous_index))| {
+            let id = previous_index
+                .and_then(|index| paragraphs[index]["attrs"]["id"].as_str())
+                .map_or_else(|| format!("{}:{}:{line}", doc.0, op_id.0), str::to_owned);
             let children = if text.is_empty() {
                 Vec::new()
             } else {
                 vec![json!({ "type": "text", "text": text })]
             };
-            json!({
-                "type": "paragraph",
-                "attrs": { "id": format!("{}:{line}", doc.0) },
-                "content": children,
-            })
+            json!({ "type": "paragraph", "attrs": { "id": id }, "content": children })
         })
         .collect::<Vec<_>>();
     json!({ "type": "doc", "content": content })
 }
 
-fn decode(doc: &Value) -> String {
-    let mut lines = Vec::new();
-    if let Some(children) = doc["content"].as_array() {
-        for paragraph in children {
-            let text: String = paragraph["content"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|node| node["text"].as_str())
-                .collect();
-            lines.push(text);
-        }
+// Giữ hai đầu trước để dòng trùng trong phần vừa thêm không lấy ID của đoạn
+// đứng yên. Giữa hai đầu, ghép nội dung giống hệt theo thứ tự xuất hiện.
+fn match_paragraphs(previous: &[String], lines: &[&str]) -> Vec<Option<usize>> {
+    let prefix = previous
+        .iter()
+        .zip(lines)
+        .take_while(|(old, new)| *old == **new)
+        .count();
+    let suffix = previous[prefix..]
+        .iter()
+        .rev()
+        .zip(lines[prefix..].iter().rev())
+        .take_while(|(old, new)| *old == **new)
+        .count();
+
+    let mut reuse = vec![None; lines.len()];
+    for (index, entry) in reuse[..prefix].iter_mut().enumerate() {
+        *entry = Some(index);
     }
-    lines.join("\n")
+    let old_end = previous.len() - suffix;
+    let new_end = lines.len() - suffix;
+    for (offset, entry) in reuse[new_end..].iter_mut().enumerate() {
+        *entry = Some(old_end + offset);
+    }
+
+    let mut occurrences: HashMap<&str, VecDeque<usize>> = HashMap::new();
+    for (offset, text) in previous[prefix..old_end].iter().enumerate() {
+        occurrences
+            .entry(text)
+            .or_default()
+            .push_back(prefix + offset);
+    }
+    for (text, entry) in lines[prefix..new_end]
+        .iter()
+        .zip(&mut reuse[prefix..new_end])
+    {
+        *entry = occurrences.get_mut(text).and_then(VecDeque::pop_front);
+    }
+
+    // Nếu giữa hai đoạn đã ghép có từng cặp sửa tương ứng, giữ ID theo thứ
+    // tự. Không lấy ID mà đoạn giống hệt ở vị trí khác đã dùng.
+    let anchors: Vec<_> = reuse
+        .iter()
+        .enumerate()
+        .filter_map(|(new, old)| old.map(|old| (new, old)))
+        .collect();
+    let mut used = vec![false; previous.len()];
+    for &(_, old) in &anchors {
+        used[old] = true;
+    }
+    let (mut new_start, mut old_start) = (0, 0);
+    for (new, old) in anchors.into_iter().chain([(lines.len(), previous.len())]) {
+        let old_gap = old_start..old;
+        let new_gap = new_start..new;
+        if old_gap.len() == new_gap.len() && old_gap.clone().all(|index| !used[index]) {
+            for (new_index, old_index) in new_gap.zip(old_gap) {
+                reuse[new_index] = Some(old_index);
+                used[old_index] = true;
+            }
+        }
+        (new_start, old_start) = (new + 1, old + 1);
+    }
+    reuse
+}
+
+fn paragraph_text(paragraph: &Value) -> String {
+    paragraph["content"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|node| node["text"].as_str())
+        .collect()
+}
+
+fn decode(doc: &Value) -> String {
+    doc["content"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(paragraph_text)
+        .collect::<Vec<_>>()
+        .join("\n")
 }

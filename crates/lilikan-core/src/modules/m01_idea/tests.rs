@@ -4,7 +4,7 @@ use super::*;
 use crate::{
     common::{
         file_ops::TempDir,
-        id::{LibraryId, OpId, StoryId},
+        id::{DocId, LibraryId, OpId, StoryId},
     },
     foundation::{
         n1_vault::{
@@ -13,8 +13,10 @@ use crate::{
             storage::{DbFile, Vault},
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
+        n4_versions::{VerCompareReq, ver_compare},
         n5_search::{
-            SearchIndex, SearchProjectors, run_search_index, search_status, start_search_rebuild,
+            SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, run_search_index,
+            search_query, search_status, start_search_rebuild,
         },
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
@@ -343,6 +345,7 @@ fn edits_through_doc_and_rejects_stale_edits_atomically() {
         op_id: OpId::new(),
         id,
         expected_rev: original.revision_id.unwrap(),
+        expected_title: &original.title,
         title: Some("Mới"),
         body: "Đã đổi\nChữ gốc ắ và 👩‍👩‍👧.",
     };
@@ -365,6 +368,7 @@ fn edits_through_doc_and_rejects_stale_edits_atomically() {
     let later = EditIdea {
         op_id: OpId::new(),
         expected_rev: revision,
+        expected_title: &stored.title,
         title: Some("Lần sau"),
         body: "Nội dung hiện hành",
         ..change
@@ -493,4 +497,193 @@ fn unlink_removes_only_the_requested_tag_link() {
     assert_eq!(tags_for_idea(&vault, first).unwrap(), vec![scene.clone()]);
     assert_eq!(tags_for_idea(&vault, second).unwrap(), vec![clue.clone()]);
     assert_eq!(list_tags(&vault, library).unwrap(), vec![scene, clue]);
+}
+
+// B1: Tắt ghi nhanh giữ mọi đường tìm trong M1; tìm chung vẫn ẩn nguồn tắt.
+#[test]
+fn disabled_quick_ideas_preserve_title_body_and_tag_search() {
+    let (_dir, vault, library, story) = fixture();
+    let index = bind(&vault);
+    let id = create(&vault, story.0, Some("Tiêu đề"), "Chậu mai");
+    create(&vault, library, Some("Tiêu đề"), "Chậu mai");
+    let tag = create_tag(&vault, OpId::new(), story.0, "Manh mối").unwrap();
+    link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+    let context_id = vault
+        .read(DbFile::Workspace, |conn| super::root_context(conn, story.0))
+        .unwrap()
+        .unwrap();
+    for enabled in [true, false, true] {
+        set_quick(&vault, ScopeTarget::Story(story), enabled);
+        catch_up(&index);
+        for term in ["tieu de", "chau mai", "manh moi"] {
+            let matches = search_ideas(&vault, page(story.0), term).unwrap();
+            assert_eq!(
+                matches.iter().map(|idea| idea.id).collect::<Vec<_>>(),
+                [id],
+                "{term}, enabled={enabled}"
+            );
+        }
+        for term in ["tieu de", "manh moi"] {
+            let matches = search_query(
+                &vault,
+                SearchQueryReq {
+                    query: term,
+                    scope: SearchScope::Context(context_id),
+                    limit: LIMIT,
+                },
+            )
+            .unwrap();
+            assert_eq!(matches.iter().any(|hit| hit.source_id == id), enabled);
+        }
+    }
+}
+
+// B2: Chèn hoặc xóa phía trên không biến đoạn không đổi thành đoạn đã sửa.
+#[test]
+fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
+    let (_dir, vault, library, _) = fixture();
+    let original = "Dòng A\nDòng B";
+    let id = create(&vault, library, None, original);
+    let doc_id = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT body_doc_id FROM ideas WHERE idea_id = ?1",
+                [id.as_bytes()],
+                |row| row.get(0).map(DocId::from_bytes),
+            )?)
+        })
+        .unwrap();
+    let context_id = vault
+        .read(DbFile::Workspace, |conn| super::root_context(conn, library))
+        .unwrap()
+        .unwrap();
+    let initial = read_idea(&vault, id).unwrap().revision_id.unwrap();
+    let insert = EditIdea {
+        op_id: OpId::new(),
+        id,
+        expected_rev: initial,
+        expected_title: "",
+        title: None,
+        body: "Dòng mới\nDòng A\nDòng B",
+    };
+    let inserted = edit_idea(&vault, insert, NOW + 1).unwrap();
+    assert_eq!(edit_idea(&vault, insert, NOW + 1).unwrap(), inserted);
+    let compare = |before_revision_id, after_revision_id| {
+        ver_compare(
+            &vault,
+            VerCompareReq {
+                context_id,
+                doc_id,
+                before_revision_id,
+                after_revision_id,
+            },
+        )
+        .unwrap()
+    };
+    let addition = compare(initial, inserted);
+    assert_eq!(addition.added.len(), 1);
+    assert_eq!(addition.added[0].after_position, Some(0));
+    assert!(addition.changed.is_empty());
+    assert!(addition.removed.is_empty());
+    let delete = EditIdea {
+        op_id: OpId::new(),
+        expected_rev: inserted,
+        body: original,
+        ..insert
+    };
+    let deleted = edit_idea(&vault, delete, NOW + 2).unwrap();
+    let deletion = compare(inserted, deleted);
+    assert_eq!(deletion.removed.len(), 1);
+    assert_eq!(deletion.removed[0].before_position, Some(0));
+    assert_eq!(
+        deletion.removed[0].paragraph_id,
+        addition.added[0].paragraph_id
+    );
+    assert!(deletion.added.is_empty());
+    assert!(deletion.changed.is_empty());
+    assert_eq!(compare(initial, deleted), Default::default());
+    let substitute = EditIdea {
+        op_id: OpId::new(),
+        expected_rev: deleted,
+        body: "Dòng đã sửa\nDòng B",
+        ..insert
+    };
+    let substituted = edit_idea(&vault, substitute, NOW + 3).unwrap();
+    let difference = compare(deleted, substituted);
+    assert_eq!(difference.changed.len(), 1);
+    assert!(difference.added.is_empty());
+    assert!(difference.removed.is_empty());
+}
+
+// B3: Unicode full case folding giữ ID và chính tả đầu tiên trong một phạm vi.
+#[test]
+fn full_unicode_case_folding_reuses_the_first_tag_spelling() {
+    let (_dir, vault, library, story) = fixture();
+    for (name, variant) in [
+        ("Straße", " STRASSE "),
+        ("Manh mối", " manh   MỐI "),
+        ("Oﬃce", "OFFICE"),
+    ] {
+        let tag = create_tag(&vault, OpId::new(), library, name).unwrap();
+        assert_eq!(
+            create_tag(&vault, OpId::new(), library, variant).unwrap(),
+            tag
+        );
+        assert_eq!(tag.name, name);
+        assert_ne!(
+            create_tag(&vault, OpId::new(), story.0, variant)
+                .unwrap()
+                .id,
+            tag.id
+        );
+    }
+}
+
+// Quyết định TL: Hai lượt đọc cùng revision, lượt sau không được ghi đè tiêu đề mới.
+#[test]
+fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
+    let (_dir, vault, library, _) = fixture();
+    let id = create(&vault, library, Some("A"), BODY);
+    let initial = read_idea(&vault, id).unwrap().revision_id.unwrap();
+    let first = EditIdea {
+        op_id: OpId::new(),
+        id,
+        expected_rev: initial,
+        expected_title: "A",
+        title: Some("B"),
+        body: BODY,
+    };
+    assert_eq!(edit_idea(&vault, first, NOW + 1).unwrap(), initial);
+    assert_eq!(edit_idea(&vault, first, NOW + 1).unwrap(), initial);
+    let stale = EditIdea {
+        op_id: OpId::new(),
+        title: Some("C"),
+        body: "Nội dung khác",
+        ..first
+    };
+    assert_eq!(
+        edit_idea(&vault, stale, NOW + 2).unwrap_err().code,
+        "conflict.state"
+    );
+    let agreeing_title = EditIdea {
+        op_id: OpId::new(),
+        title: Some("B"),
+        ..first
+    };
+    assert_eq!(
+        edit_idea(&vault, agreeing_title, NOW + 2).unwrap_err().code,
+        "conflict.state",
+    );
+    let record = read_idea(&vault, id).unwrap();
+    assert_eq!(record.title, "B");
+    assert_eq!(record.body, BODY);
+    assert_eq!(record.revision_id, Some(initial));
+    let current = EditIdea {
+        expected_title: &record.title,
+        ..stale
+    };
+    assert_ne!(edit_idea(&vault, current, NOW + 3).unwrap(), initial);
+    let updated = read_idea(&vault, id).unwrap();
+    assert_eq!(updated.title, "C");
+    assert_eq!(updated.body, stale.body);
 }

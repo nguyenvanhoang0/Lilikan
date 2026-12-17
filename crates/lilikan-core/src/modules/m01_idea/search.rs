@@ -21,8 +21,9 @@ use crate::{
         },
         n5_search::{
             SearchProjection, SearchProjector, SearchQueryReq, SearchScope, SearchSegment,
-            SearchTarget, search_query,
+            SearchTarget, fold_accents, has_accents, keep_accents, search_query, search_status,
         },
+        n6_framework::configuration::read_scope_features,
     },
 };
 
@@ -175,7 +176,7 @@ pub fn search_ideas(
         return list_ideas(vault, request);
     }
     vault.read(DbFile::Workspace, |conn| {
-        scope_target(conn, request.scope_id)?;
+        let target = scope_target(conn, request.scope_id)?;
         let Some(context_id) = root_context(conn, request.scope_id)? else { return Ok(Vec::new()); };
         // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc.
         let hits = search_query(vault, SearchQueryReq {
@@ -192,6 +193,12 @@ pub fn search_ideas(
                 _ => {}
             }
         }
+        if !read_scope_features(conn, target)?
+            .get("idea.quick")
+            .is_some_and(|enabled| enabled.value)
+        {
+            ideas.extend(search_hidden_metadata(vault, conn, context_id, text.trim())?);
+        }
         if !docs.is_empty() {
             let mut statement = conn.prepare(
                 "SELECT i.idea_id, i.body_doc_id FROM ideas i JOIN objects o ON o.object_id = i.idea_id
@@ -207,5 +214,57 @@ pub fn search_ideas(
             }
         }
         collect_page(conn, request, Some(&ideas))
+    })
+}
+
+// Tìm chung của N5 bỏ nguồn mô-đun tắt. M1 vẫn đọc kết quả từ chính
+// các đoạn tiêu đề, tag đã chiếu trong thế hệ chỉ mục được công bố.
+fn search_hidden_metadata(
+    vault: &Vault,
+    workspace: &Connection,
+    context_id: ContextId,
+    query: &str,
+) -> Result<Vec<Uuid>, AppError> {
+    // [tim].phien_ban_bo_phan_tich, cùng bản bỏ dấu v1 của N5.
+    const ANALYZER_VERSION: i64 = 1;
+
+    let vault_id: Option<[u8; 16]> = workspace
+        .query_row(
+            "SELECT vault_id FROM vault_info WHERE singleton = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let Some(vault_id) = vault_id else {
+        return Ok(Vec::new());
+    };
+    if search_status(vault)?.analyzer_version != Some(ANALYZER_VERSION) {
+        return Ok(Vec::new());
+    }
+    let (column, term) = if has_accents(query) {
+        ("body", keep_accents(query))
+    } else {
+        ("body_folded", fold_accents(query))
+    };
+    let pattern = format!("{column}: \"{}\"", term.replace('"', "\"\""));
+    vault.read(DbFile::Index, |index| {
+        let mut query = index.prepare(
+            "SELECT DISTINCT s.source_id
+             FROM search_postings JOIN search_sources s ON s.fts_rowid = search_postings.rowid
+             JOIN search_meta m ON m.generation = s.generation AND m.singleton = 1
+             WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.source_part = ?3
+               AND m.vault_id = ?4 AND m.analyzer_version = ?5",
+        )?;
+        let hits = query.query_map(
+            params![
+                pattern,
+                context_id.to_bytes(),
+                IDEA_PART,
+                vault_id,
+                ANALYZER_VERSION
+            ],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )?;
+        Ok(hits.collect::<rusqlite::Result<_>>()?)
     })
 }
