@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N0 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 0) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** xong · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** —; **Mở khóa** [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md), [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md), [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md), [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -70,6 +70,7 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 - [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
   - Không áp dụng mục 1, 2 của §11.4 (phiếu quyết định, không vẽ màn): thay bằng hàng quyết định ở A1.2 có số đo từng phương án.
+  - Không vẽ phương án: chủ dự án chốt thẳng phương án A, Kết hợp (giữ mức như A0 và A10 đang vẽ) ngày 17/12, Claude 1 ghi ở A1.2 #88 và đổi N0 của F5 sang Đã xong (canvas `1797472615-e7f8`, bản sao ở PR TL #325).
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -78,4 +79,5 @@ Vẽ lại A0; đổi bộ công cụ (P-T11). Mã giao diện và nối lệnh 
 
 ## Bàn giao
 
+- **Đóng 17/12 (TL):** N0 của F5 đã xong cả hai quyết định: mức mặc định Kết hợp (A1.2 #88) và tên «Theo dõi» cho trường hiện ở khung tài liệu (A1.2 #91, đã đổi chữ ở A9 và A0). Không có mẫu vẽ; PR #306 (mẫu nháp) đã đóng 17/12. Mở khóa P-T09, P-T10, P-T21; P-T13 còn chờ P-T09, P-T14 còn chờ P-T11.
 - **Đã đọc** (điền khi làm)

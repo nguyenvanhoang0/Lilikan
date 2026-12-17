@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N2 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -36,11 +36,11 @@ Nối các hộp đã có (hộp Dời, Sao chép, Liên kết của Trang-thai 
 Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
 1. **[Luồng]** Gom Chương vào Quyển, Nhãn trạng thái Chương (Sửa đường; A0): rút đường đang 4–5 thao tác về ≤ 3.
-2. **[Luồng]** Tạo Chương từ bản thảo, Dời Chương hoặc bản thảo, Chuyển Chương sang Quyển khác (Toast, F3; hộp Dời `vb/Trang-thai.md` 41–52).
+2. **[Luồng]** Tạo Chương từ bản thảo, Dời Chương hoặc bản thảo, Chuyển Chương sang Quyển khác (Toast, F3; hộp Dời `vb/Trang-thai.md` 41–52), kéo thả bản thảo sang phạm vi khác mở cùng hộp (Bảng riêng); nút «Gom vào Quyển…» ở đầu khối Chương ngoài Quyển (F5 17/12).
 3. **[Luồng]** Đổi ảnh bìa, Ảnh bìa Truyện, Quyển (Toast, Bảng riêng; A3 F26 dòng 598–602).
-4. **[Luồng]** Kho ảnh (Một phần; A0) và **[Sửa nhỏ]** Tải ảnh lên kho (Chưa có, F3): thêm nút tải lên vào F26 và kho ảnh, không trang mới.
+4. **[Luồng]** Kho ảnh (Một phần; A0) và **[Sửa nhỏ]** Tải ảnh lên kho (Chưa có, F3): thêm nút tải lên và vùng kéo thả vào F26 và kho ảnh, báo lỗi từng tệp (định dạng, dung lượng; quy tắc A1.2 #84), thẻ việc nền B4 cho tệp đang nhập; thư mục Tài nguyên bản đồ trong nhóm Ảnh; không trang mới (F5 17/12).
 5. **[Luồng]** Phục hồi toàn Thư viện, Nhập gói, Nhập tệp .docx/.md, Gói một Truyện, Chuyển kho (Bảng riêng; `vb/B4-Cai-dat.md`, F7 mục 4, F8 mục 6): chỉ lối vào từ A0 (Thư viện, menu ⋯ của Truyện, Bảng lệnh).
-6. **[Đặc tả]** Đổi thứ tự Chương, cảnh có xem trước (Chưa có, F6): kéo trong mục lục (đã có) + Xem trước tác động của A11 khi kéo làm đổi số Chương; một lát cắt.
+6. **[Đặc tả]** Đổi thứ tự Chương, cảnh có xem trước (Chưa có, F6): A0 **chưa có** kéo thả hay lệnh xếp lại (F5 17/12 sửa lại câu cũ «kéo đã có»); thêm kéo thả và lệnh Lên/Xuống ở Mục lục, trang Quyển, cột Timeline, mở Xem trước tác động của A11 §2 khi đổi số Chương; viết quy tắc bản ghi «từ mốc này» đi theo cảnh hay theo vị trí; một lát cắt.
 7. **[Đặc tả]** Xuất Word, EPUB, PDF (Chưa có): chỉ chỗ trong hộp Xuất của B4 màn 6, ghi Cần chốt (17 §7.1 để sau Markdown).
 8. **[Luồng]** Xuất cả Truyện hoặc Quyển để đăng, in (Toast, mới 17/12): ⋯ tài liệu › Xuất Markdown… và ⋯ của Truyện, Quyển mở hộp B4 màn 6, chọn sẵn phạm vi.
 9. **[Sửa nhỏ]** Menu ⋯ của trang Truyện: dời Xuất, Phục hồi xuống nhóm cuối (F4 17/12: 49 điều khiển).
