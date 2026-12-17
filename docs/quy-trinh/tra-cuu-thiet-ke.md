@@ -231,5 +231,5 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Áp bộ danh sách dùng chung: Chép hoặc Tham chiếu | P-T12 | đang vẽ | T12 · Bộ danh sách mặc định | Tạo Truyện; Cài đặt của Truyện | Biến thể A3 F16 và A12: phân biệt bản riêng, bộ cập nhật theo Thư viện và lối chuyển sang bản riêng. |
-| Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đang vẽ | T12 · Trợ giúp | Cài đặt › Trợ giúp | Bảng riêng dùng dòng thiết lập và khối thu gọn A1.1; tài liệu đọc trong bản cài. |
+| Áp bộ danh sách dùng chung: Chép hoặc Tham chiếu | P-T12 | đã vẽ | [T12 · Bộ danh sách mặc định](../thiet-ke/mau/P-T12/cai-dat.html#muc-3) | Tạo Truyện; Cài đặt của Truyện | Biến thể A3 F16 và A12: phân biệt bản riêng, bộ cập nhật theo Thư viện và lối chuyển sang bản riêng. |
+| Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đã vẽ | [T12 · Trợ giúp](../thiet-ke/mau/P-T12/cai-dat.html#muc-7) | Cài đặt › Trợ giúp | Bảng riêng dùng dòng thiết lập và khối thu gọn A1.1; tài liệu đọc trong bản cài. |

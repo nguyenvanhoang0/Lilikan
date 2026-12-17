@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N9 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** —; **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -75,14 +75,18 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 1, cập nhật nhãn F5: ghi 11 hàng thay ở bảng nộp §17 vì bản sao canvas do TL cập nhật. F1/F2/F4 và A1.2/A10 cũng có neo trong §17. Mục 11 ghi chỗ lắp F9 §2; màn B4/Dữ liệu thuộc phần Không làm.
+  - Ô 3, dùng số F4 cho màn A0 và số đo 1440 × 900 cho mẫu. Các lát cắt §1, §2, §4, §5 và §8–11 sẽ đo lại cả màn khi P-T21 ghép A0. Đã thử 1100 px và mô phỏng Tương phản cao trong Chromium; chưa kiểm Telex/VNI trên Windows.
+  - Ô 4, PR đăng ký #346 mở trước khi vẽ; hai hàng tại §D của PR thiết kế đã chuyển «đã vẽ». PR đăng ký dùng hậu tố `-17-12` vì nhánh cũ của PR #298 còn trên GitHub.
+  - Ô 5 không áp dụng vì không thêm phím; danh mục đã đối chiếu §A6 và bỏ Ctrl+Alt+N.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -91,4 +95,10 @@ Cài đặt › Dữ liệu (B4, P-B26). Mã giao diện và nối lệnh (phi�
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Tra: tra-cuu §A–D; A10 HTML 891–940, 1038–1081; VB P10 6–31, P10b 8–68, T12 125–148/416–480, A1.1 7–41/82–137, A1.2 144–178/180–214, L3 95–147, A3 452–463, A11 78–99, A12 26–35, A14 8–9/25–30/35–54, T2 22–50, T4 35–45, B4 88–125/231–275, M08 19–39, F8 77–89, F9 9–75, F1 45–67, F2 15–29, F4 15–56; các hàng F2 HTML 999 và F4 HTML 1026. Tra 16 183–201, 09 559–577, 17 124–159; danh mục mã 133–141/236–269; DDL `wiki_tags`, `wiki_type_catalog`, `tl_scene_types`, `act_sessions`/`act_spans`, `loi.toml` và OFL của Source Serif 4. Bảng rời đủ cho lát cắt, không tra A0.
+- **Mẫu** [Cài đặt, mặc định và trợ giúp](../thiet-ke/mau/P-T12/cai-dat.html). §13 có luồng A0, §17 ghi các hàng cập nhật F1/F2/F4/F5 và bảng nguồn.
+- **Số đo trước → sau** (điều khiển/ký tự): Thư viện 34/1.616 → 6/201; Soạn thảo giao diện 33/1.433 → 12/472; Thanh 35/1.209 → 9/213; Trợ giúp 24/976 → 11/532. Ba dòng đầu là số A0 → lát cắt; số cả trang cần đo lại khi ghép. Bộ Thư viện mới 10/214; bước áp 7/311. Tìm 2 thao tác, đích bấm nhỏ nhất đo 26 px.
+- **Thành phần mới** Áp bộ Chép/Tham chiếu và Trợ giúp ngoại tuyến cùng giấy phép, đã báo ở §D qua PR #346. **Phím mới** không có.
+- **Cần chốt** Cách lưu tham chiếu, ánh xạ mục đã dùng, màu Nhãn loại, ẩn Loại cảnh, hợp đồng nhật ký và nhãn Chương; danh mục giấy phép theo bản cài; các dòng khác ở bảng đối chiếu §16.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau: không có số đo phiên Codex; 1 phiên, không có số ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** A14 §6 đặt bộ mặc định ở Cài đặt; có cần thêm lối sửa bộ của Truyện đang mở từ đó như F5 gợi ý? Khi áp lại bộ mà một mục đang dùng không có đích tương ứng, có giữ mục riêng đến khi tác giả chọn ánh xạ không?
