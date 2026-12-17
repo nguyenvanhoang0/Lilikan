@@ -46,6 +46,27 @@ Giữ Truyện này khi đổi nhóm
 Không có lựa chọn khớp
 Mở thành tab Soạn thảo
 Không có lựa chọn khớp
+Mục đã xóa hoặc đã lưu trữ của mọi Truyện. Khôi phục đưa mục về chỗ cũ; Xóa vĩnh viễn chỉ có ở đây.
+Tìm trong Lưu trữ
+Bỏ lọc
+Không có mục khớp bộ lọc.Thử tên khác, hoặc bỏ lọc.
+Bỏ lọc
+TênLoạiVị trí cũNgày lưu trữThao tác
+Xóa vĩnh viễn
+Khôi phục
+Mục mỗi trang
+‹
+›
+Thư viện › Lưu trữ
+Hủy
+Thư viện › Lưu trữ › Khôi phục
+### Khôi phục «Bến đợi» về đâu?
+Quyển 3 · Ra cửa sông, nơi Chương này nằm trước khi lưu trữ, cũng đang ở Lưu trữ.
+Khôi phục cả Quyển 3 trướcQuyển 3 và 4 Chương của nó về Mùa gió chướng sau Quyển 2. Bến đợi về đúng vị trí cũ.
+Đặt vào Chương ngoài QuyểnBến đợi về khối Chương ngoài Quyển của Mùa gió chướng. Quyển 3 vẫn ở Lưu trữ.
+Hủy
+Khôi phục
+Không có lựa chọn khớp
 Xóa lọc
 Chế độ xem
 Xóa lọc

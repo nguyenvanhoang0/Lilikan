@@ -506,7 +506,7 @@ Mục Wiki “cầu”
 F19Mở nhanh / bảng lệnh
 1Phải điền: Chữ tìm.
 2Đã đoán sẵn: Nhóm Mở · Lệnh · Tạo, icon theo loại.
-3Tùy chọn: Tiền tố lọc.
+3Tùy chọn: Tiền tố lọc: > lệnh, # thẻ, @ Wiki (# là tìm thẻ, chốt 17/12).
 Khác bản đầu: Mỗi dòng có ô icon màu theo loại để phân biệt Chương, cảnh, Wiki trong nháy mắt.
 ### 6 · Dữ liệu và hệ thống
 Bước 1 / 3

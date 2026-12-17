@@ -2,439 +2,642 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Lilikan · T11 · Công cụ theo phạm vi</title>
+<title>Lilikan · T11 · Bộ công cụ theo phạm vi</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
+
 body{margin:0}
+.tz{--navW:68px;--nbS:48px;--sbH:30px;--sbF:12px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);min-height:100vh}
+.tz *{box-sizing:border-box}
+.tz button{font:inherit;color:inherit;cursor:pointer}
+.tz :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tz .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dd-sub{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+.dd-sub:empty{display:none}
+.hdr{display:flex;align-items:flex-end;gap:28px;padding:48px 64px 28px}
+.hdr .ht{flex:1;min-width:0}
+.hdr .kick{margin:0;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hdr h1{margin:6px 0 8px;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15}
+.hdr p{margin:0;max-width:880px;font-size:15px;color:var(--ink2)}
+.ctl{display:flex;flex-direction:column;gap:10px;flex:none}
+.ctl label,.ctl .cl{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.frame{padding:0 64px}
+.doc{padding:8px 64px 80px}
+.doc .apall{display:flex;align-items:center;gap:10px;font-size:13px}.doc .apall .l{color:var(--muted)}
+.doc .fld .dd{flex:1}.doc .fld .dd-btn{width:100%;height:34px;justify-content:space-between}
+.doc .btn{gap:6px;flex:none;justify-content:center}
+.dd{position:relative;display:inline-block;vertical-align:middle;max-width:100%;width:max-content;justify-self:start;margin:0}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;padding:0 9px 0 12px;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.dd-btn:hover{background:var(--line2)}
+.dd-btn[aria-expanded=true]{border-color:var(--accent)}
+.dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn>svg{flex:none;width:12px;height:12px;color:var(--muted)}
+.dd-bk{position:fixed;inset:0;z-index:59;background:transparent}
+.dd-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:220px;width:max-content;max-width:min(420px,92vw);max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:4px;background:var(--surface);border:1px solid var(--ctl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dd-list{display:flex;flex-direction:column;gap:1px}
+.dd-q{flex:none;height:30px;margin:2px 2px 6px;padding:0 10px;border:1px solid var(--ctl);border-radius:7px;background:var(--bg);font:inherit;font-size:13px;color:var(--ink)}
+.dd-none{margin:6px 10px;font-size:12.5px;color:var(--muted)}
+.dd-list>button{position:relative;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;flex:none;width:100%;min-height:32px;height:auto;margin:0;padding:6px 10px 6px 28px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}
+.dd-list>button:hover{background:var(--line2)}
+.dd-list>button[aria-selected=true]{background:var(--sel)}
+.dd-list>button[aria-selected=true]::before{content:"✓";position:absolute;left:10px;top:6px;color:var(--accent)}
+.dd-list>button[aria-disabled=true]{opacity:.45;cursor:default}
+.dd-list>button>*{max-width:100%}
+.dd-list>button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%}
+.dd-menu [class*=radio],.dd-menu [class*=-chk],.dd-menu [class*=check]{display:none}
+.sb{flex:0 0 30px;display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--muted)}
+.app[data-st=top] .sb{order:-1;border-top:0;border-bottom:1px solid var(--line2)}
+.app[data-st=hide] .sb{display:none}
+.si{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.si:hover{background:var(--line2);color:var(--ink)}
+.si.end{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.pri{border-color:var(--btn);background:var(--btn);color:var(--onbtn);font-weight:600}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger{border-color:var(--err);color:var(--errText)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--line2)}
+.scope{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:99px;background:var(--sel);color:var(--ink2);font-size:11px;font-weight:600}
+.scope[data-k=new]{background:var(--accentBg);color:var(--accent)}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:middle;gap:0;padding:0;border:1px solid var(--ctl);border-radius:9px;background:var(--surface);overflow:hidden}
+.seg button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:12.5px;color:var(--ink2)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--line2)}
+.seg button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+.seg button[aria-checked=true] .ico{color:inherit}
+.seg button[aria-disabled=true]{opacity:.45;cursor:default}
+.sw{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 4px;border:0;background:transparent;font-size:12.5px}
+.trk{position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ctl);background:var(--surface)}
+.knb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ctl);transition:left .15s}
+.app[data-motion=none] .knb{transition:none}
+.sw[aria-checked=true] .trk{border-color:var(--accent);background:var(--accent)}
+.sw[aria-checked=true] .knb{left:18px;background:var(--onaccent)}
+.sw[aria-disabled=true]{opacity:.5;cursor:default}
+.step{display:flex;align-items:center;border:1px solid var(--ctl);border-radius:10px;background:var(--surface)}
+.step button{width:34px;height:32px;border:0;background:transparent;font-size:16px}
+.step button[aria-disabled=true]{opacity:.4;cursor:default}
+.step output{min-width:96px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.chk{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);font-size:12.5px}
+.box{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ctl);background:var(--surface);color:var(--onaccent);font-size:11px;line-height:13px;text-align:center}
+.chk[aria-checked=true]{border-color:var(--accent)}
+[aria-checked=true]>.box{border-color:var(--accent);background:var(--accent)}
+[aria-disabled=true]>.box{color:var(--muted)}
+.btn.lg{height:46px;padding:0 18px;font-size:15px;border-radius:10px}
+.btn .ico{width:17px;height:17px}
+.ltabs .seg{margin-bottom:8px}
+.ltool .btn{height:36px}
+.btn[data-on=true]{border-color:var(--accent);background:var(--sel)}
+.sb{flex-basis:var(--sbH);font-size:var(--sbF)}
+/* ---------- khung cửa sổ riêng (A19): thay khung Windows ---------- */
+.wf{position:relative;display:flex;flex-direction:column;height:100vh;min-height:620px;overflow:hidden;background:var(--rail)}
+.wf>.app{flex:1 1 0;height:auto;min-height:0}
+.wf .tbar{flex:0 0 36px;display:flex;align-items:center;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.wf .tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.wf .tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.wf .tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.wf .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.wf .tb-sp{flex:1}
+.wf .tb-pill{flex:none;display:inline-flex;align-items:center;gap:7px;height:22px;margin-left:12px;padding:0 10px;border-radius:999px;background:var(--railOn);color:var(--railOnInk);font-size:12px}
+.wf .tb-spin{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;border-right-color:transparent;animation:tbsp 1s linear infinite}
+.wf .tb-b{display:flex;align-self:stretch}
+.wf .tbb{position:relative;display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.wf .tbb::before{content:"";position:absolute;inset:5px 6px;border-radius:8px;transition:background .12s}
+.wf .tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wf .tbb:hover::before{background:var(--railHover)}
+.wf .tbb:active::before{background:var(--railOn)}
+.wf .tbb.x:hover{color:#fff}
+.wf .tbb.x:hover::before{background:#B13A2B}
+.wf .tbb.x:active::before{background:#962F22}
+.wf .tb-hot{display:none}
+/* thanh điều hướng bên trái đã có logo ngay dưới: bỏ dấu L, tiêu đề thẳng mép vùng trang */
+.wf[data-nav=left] .tb-l{display:none}
+.wf[data-nav=left] .tb-t{padding-left:calc(var(--navW) + 16px)}
+.wf[data-mode=focus1] .tbar,.wf[data-mode=focus2] .tbar{position:absolute;top:0;left:0;right:0;z-index:40;transform:translateY(-100%);transition:transform .18s ease .6s;box-shadow:0 6px 18px var(--shadow)}
+.wf[data-mode=focus1] .tb-hot,.wf[data-mode=focus2] .tb-hot{display:block;position:absolute;top:0;left:0;right:0;height:4px;z-index:41}
+.wf .tb-hot:hover+.tbar,.wf[data-mode] .tbar:hover,.wf[data-mode] .tbar:focus-within{transform:none;transition-delay:0s}
+.wf .tbar{transition:none!important}
+.wf .tb-spin{animation:none}
+.wf .tbb:hover::before{background:Highlight}
+.wf .tbb:hover{color:HighlightText}
+.tbar{position:relative;display:flex;align-items:center;height:36px;background:var(--rail);color:var(--railInk);user-select:none;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.tb-l{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 10px 0 12px;border-radius:7px;background:var(--logoBg);border:1px solid var(--logoLine)}
+.tb-l b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:15px;line-height:1;color:#F3EFE3;margin-top:-1px}
+.tb-l i{position:absolute;left:13px;bottom:4px;width:3px;height:3px;border-radius:50%;background:#E0AE8A}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.tb-sp{flex:1}
+.tb-b{display:flex;align-self:stretch}
+.tbb{position:relative;display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.tbb::before{content:"";position:absolute;inset:5px 6px;border-radius:8px;transition:background .12s}
+.tbb svg{position:relative;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbb:hover::before{background:var(--railHover)}.tbb:active::before{background:var(--railOn)}
+.tbb.x:hover{color:#fff}.tbb.x:hover::before{background:#B13A2B}.tbb.x:active::before{background:#962F22}
+.wf .tbar .tb-l{display:none}.wf .tbar .tb-t{padding-left:calc(var(--navW) + 16px)}
 
-.pt {
-  --bg:#F3F5F2; --bg2:#E9EEE9; --surface:#FFF; --ink:#20302A; --ink2:#3A4A42;
-  --muted:#58655E; --ctl:#77857D; --accent:#325F4B; --sel:#E3EAE4;
-  --btn:#233D32; --on-btn:#FFF; --focus:#1D5FD0; --error:#8A2A1D;
-  --line:color-mix(in srgb,var(--ink) 16%,transparent);
-  --line2:color-mix(in srgb,var(--ink) 9%,transparent);
-  --color-toast:var(--btn); --on-toast:var(--on-btn);
-}
-.pt[data-chu-de="giay"] {
-  --bg:#F4EFE3; --bg2:#EFE9DB; --surface:#FFFAEE; --ink:#2C332A; --ink2:#3D463A;
-  --muted:#5C6558; --ctl:#7A8274; --accent:#3C624F; --sel:#E6E2D0;
-}
-.pt[data-chu-de="nga"] {
-  --bg:#FAF8F0; --bg2:#F2F4EC; --surface:#FFFCF4; --ink:#26382C; --ink2:#3A4F41;
-  --muted:#5F6F62; --ctl:#7A887D; --accent:#3E6B56; --sel:#E9EEE5;
-}
-.pt[data-chu-de="co"] {
-  --bg:#EEF2E8; --bg2:#E4EEE3; --surface:#FCFAF4; --ink:#24312B; --ink2:#36453D;
-  --muted:#56655C; --ctl:#76857B; --accent:#3E6B56; --sel:#DAE8DD; --btn:#24312B;
-}
-.pt[data-chu-de="toi"] {
-  color-scheme:dark;
-  --bg:#19231F; --bg2:#141C18; --surface:#232F28; --ink:#E7EFE8; --ink2:#CAD8CE;
-  --muted:#A9B8AD; --ctl:#8C9C92; --accent:#ABD2B8; --sel:#2D4034;
-  --btn:#ABD2B8; --on-btn:#19231F; --focus:#8DB8FF; --error:#F4B3A6;
-  --color-toast:#2D4034; --on-toast:#E7EFE8;
-}
-.pt{margin:0}
-:where(.tkx) button,:where(.tkx) .sel{font:inherit;color:inherit;cursor:pointer}
-.tkx{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100%}
-.tkx *{box-sizing:border-box}
-.tkx .seg{margin:0}
-.tkx .tk-pg{max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
-.tkx h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
-.tkx h2{margin:0 0 6px;font-size:21px;font-weight:600}
-.tk-kick{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.tk-lead{margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
-.tk-sub{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
-.tk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.tk-lbl{font-size:12.5px;color:var(--muted)}
-.tk-box{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.tk-app{overflow:hidden;font-size:14px}
-.tk-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
-.tk-top .crumb{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
-.tk-top h3{margin:2px 0 0;font-size:19px;font-weight:600}
-.tk-note{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
-.tk-pg header .tk-row,.measure-select{margin-top:18px}
-.tk-pg a{color:var(--accent);text-underline-offset:.2em}
-.btn,.dd,.seg button,summary,.sw{
-  min-width:24px;min-height:32px;border:1px solid var(--ctl);border-radius:7px;
-  background:var(--surface);padding:5px 10px;font-size:14px
-}
-.btn,.seg button{display:inline-flex;align-items:center;justify-content:center}
-.btn.pri{background:var(--btn);color:var(--on-btn);border-color:var(--btn)}
-:is(.btn,.dd,.seg button,summary,.sw):hover:not([aria-disabled="true"]){box-shadow:inset 0 0 0 1px currentColor}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-[aria-disabled="true"]{cursor:default;color:var(--muted)}
-[hidden]{display:none!important}
-.inset{padding:16px 20px}
-.inset > p:first-child{margin-top:0}
-.slices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.slices > div{padding:16px 20px;min-width:0;border-inline-end:1px solid var(--line)}
-.slices > div:last-child{border-inline-end:0}
-.slices h4,.kit-list h4{font-size:15px;margin:3px 0 6px}
-.slices p,.kit-list p{margin:0 0 9px;color:var(--muted);line-height:1.45}
-.slices details{width:max-content;max-width:100%}
-summary{cursor:pointer;width:fit-content}
-details[open] summary{background:var(--sel)}
-.menu{min-width:215px;display:grid;gap:4px;margin-top:6px;padding:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
-.menu button{justify-content:flex-start}
-.route-steps{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;padding:2px 8px;color:var(--ink2);background:var(--sel);border-radius:5px;font-size:12.5px}
-.kit-list{margin:0;padding:0;list-style:none}
-.kit-list li{
-  display:grid;grid-template-columns:minmax(165px,1fr) minmax(190px,1.3fr) auto;
-  gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line2)
-}
-.kit-list li:last-child{border-bottom:0}
-.kit-list li:focus-within{background:var(--bg)}
-.kit-list li h4,.kit-list li p{margin:0}
-.clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tip-wrap{position:relative;min-width:0}
-.tip{position:absolute;z-index:2;top:calc(100% + 4px);left:0;width:min(100%,340px);
-  border:1px solid var(--ctl);background:var(--surface);border-radius:7px;padding:8px;
-  visibility:hidden;overflow-wrap:anywhere}
-.kit-list li:hover .tip,.kit-list li:focus-within .tip{visibility:visible}
-.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
-.seg button[aria-pressed="true"]{background:var(--sel);border-color:var(--accent);font-weight:600}
-.sw{position:relative;width:44px;padding:0;color:var(--ink)}
-.sw::before{content:'';position:absolute;top:7px;left:6px;width:16px;height:16px;border:1px solid currentColor;border-radius:50%;background:var(--surface)}
-.sw[aria-checked="true"]{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
-.sw[aria-checked="true"]::before{left:20px}
-.state-line{margin:0;padding:14px 20px;color:var(--ink2);border-bottom:1px solid var(--line2)}
-.state-line[role="alert"]{color:var(--error)}
-.result{padding:8px 20px;background:var(--color-toast);color:var(--on-toast)}
-.result p{margin:0}
-.result .btn{color:var(--ink)}
-.dlg.tk-app{width:min(600px,calc(100% - 36px));max-height:calc(100% - 48px);padding:0;overflow:auto;color:var(--ink)}
-.pt-none{background:color-mix(in srgb,#000 42%,transparent)}
-.dlg dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 14px;margin:12px 0 16px}
-.dlg dt{font-weight:600}
-.dlg dd{margin:0}
-.dlg footer{padding:12px 20px;border-top:1px solid var(--line);justify-content:flex-end}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.stats > div{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.stats p{margin:4px 0 0;color:var(--ink2)}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
-thead th{background:var(--bg2);color:var(--ink);font-weight:600}
-tr:last-child td,tbody tr:last-child th{border-bottom:0}
-.specs{display:grid;gap:8px}
-.specs details{padding:9px 12px}
-.specs summary{border-color:var(--line);font-weight:600}
-.specs ol{line-height:1.55;padding-left:26px}
-.specs li + li{margin-top:6px}
-@media (max-width:1100px){
-  .tkx .tk-pg{padding:36px 24px 64px}
-  .dlg.tk-app{width:calc(100% - 48px);max-width:none}
-}
-@media (max-width:760px){
-  .tkx .tk-pg{padding:28px 16px 48px}
-  .tkx h1{font-size:30px}
-  .slices{grid-template-columns:1fr}
-  .slices > div{border-inline-end:0;border-bottom:1px solid var(--line)}
-  .kit-list li{grid-template-columns:minmax(0,1fr) auto;gap:6px}
-  .kit-list li .tip-wrap{grid-column:1}
-}
-@media (forced-colors:active){
-  .pt{--bg:Canvas;--bg2:Canvas;--surface:Canvas;--ink:CanvasText;--ink2:CanvasText;
-    --muted:CanvasText;--line:ButtonText;--line2:ButtonText;--ctl:ButtonText;--accent:LinkText;
-    --focus:Highlight;--sel:Canvas;--btn:Highlight;--on-btn:HighlightText;
-    --color-toast:Canvas;--on-toast:CanvasText;--error:CanvasText}
-  .sw[aria-checked="true"],.btn.pri,.seg button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText}
-  .sw::before{forced-color-adjust:none;background:ButtonFace;color:ButtonText}
-  .dlg.tk-app,.result{border:1px solid ButtonText}
-}
+.wf{position:relative;display:flex;flex-direction:column;height:1080px;overflow:hidden;background:var(--rail);box-shadow:0 0 0 1px var(--pborder)}
+.app{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+.app *{box-sizing:border-box}
+.app .nav{flex:0 0 var(--navW);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--rail)}
+.app .logo{position:relative;flex:none;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:var(--logoBg);border:1px solid var(--logoLine);display:grid;place-items:center}
+.app .logo b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1;color:#F3EFE3;margin-top:-2px}
+.app .logo i{position:absolute;left:24px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#E0AE8A}
+.app .spring{flex:1 1 auto}
+.app .nb{flex:none;width:var(--nbS);height:var(--nbS);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--railInk)}
+.app .nb:hover{background:var(--railHover)}
+.app .nb[aria-current=page]{background:var(--railOn);color:var(--railOnInk)}
+.app .nb svg,.app .ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app .body{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.app .page{flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+.app .h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15}
+.app .set{flex:1;min-width:0;display:flex}
+.app .side{flex:0 0 272px;display:flex;flex-direction:column;gap:12px;padding:24px 14px 14px;border-right:1px solid var(--line);background:var(--bg2);overflow:hidden}
+.app .side .h1{margin:0 8px;font-size:30px}
+.app .sbox{position:relative;display:block}
+.app .sbox .ico{position:absolute;left:11px;top:10px;width:18px;height:18px;color:var(--muted)}
+.app .inp{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.app .inp::placeholder{color:var(--muted)}
+.app .grps{display:flex;flex-direction:column;gap:2px}
+.app .grp{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 10px;border:0;border-radius:10px;background:transparent;text-align:left;color:var(--ink)}
+.app .grp:hover{background:var(--line2)}
+.app .grp[aria-current=page]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+.app .grp .ico{color:var(--muted)}
+.app .gt{flex:1;min-width:0;display:flex;flex-direction:column}
+.app .gt b{font-size:13.5px;font-weight:600}
+.app .gt small{font-size:12px;color:var(--muted)}
+.app .side .back{margin-top:auto;justify-content:flex-start}
+.app .main{flex:1;min-width:0;overflow:auto;padding:28px 40px 120px}
+.app .mlead{margin:8px 0 0;max-width:720px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.app .tabs{display:flex;gap:4px;max-width:1000px;margin-top:18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.app .tab{flex:none;height:38px;margin-bottom:-1px;padding:0 12px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:13.5px;color:var(--ink2)}
+.app .tab[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.app .blk{max-width:1000px;margin-top:24px}
+.app .blk h3{margin:0 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.app .row{position:relative;display:flex;align-items:center;gap:18px;padding:12px 0 12px 14px;border-bottom:1px solid var(--line2)}
+.app .rl{flex:1;min-width:0}
+.app .rlh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.app .lab{font-size:14px;font-weight:600}
+.app .desc{margin:3px 0 0;max-width:540px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.app .rc{flex:none;max-width:580px;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.app .info{font-size:13px;font-weight:600}
+.app .bk{display:flex;align-items:center;gap:14px;margin-top:8px;padding:14px 16px;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface)}
+.app .bk.wait{border-color:var(--ctl)}.app .bk.err{border-color:var(--err);background:var(--errBg)}
+.app .bki{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--onaccent);font-weight:700}
+.app .bk.wait .bki{background:var(--bg2);color:var(--ink)}.app .bk.err .bki{border-radius:6px;background:var(--err);color:var(--surface)}
+.app .bk .t{flex:1;min-width:0}.app .bk b{display:block;font-size:14px;color:var(--ink)}.app .bk .t>span{font-size:12.5px;color:var(--ink2)}
+.app .bk.err b{color:var(--errText)}
+.app .cov{margin-top:12px}
+.app .brow{display:grid;grid-template-columns:minmax(0,1fr) 200px 170px 130px;gap:12px;align-items:center;min-height:44px;padding:5px 4px 5px 14px;border-bottom:1px solid var(--line2);font-size:13px}
+.app .brow.h{min-height:30px;font-size:12px;color:var(--muted);font-weight:600}
+.app .brow .w{color:var(--muted)}
+.app .st{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.app .st i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.app .st.wait i{background:transparent;border:1.5px solid var(--ctl)}
+.app .st.run i{background:transparent;border:1.5px solid var(--accent);border-right-color:transparent;animation:b4sp 1s linear infinite}
+.app .st.err{color:var(--errText);font-weight:700}.app .st.err i{border-radius:2px;background:var(--err)}
+@keyframes b4sp{to{transform:rotate(360deg)}}
+.app .job{position:absolute;right:20px;bottom:44px;z-index:30;width:340px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 14px 36px var(--shadow);font-size:13px}
+.app .job.err{border-color:var(--err);background:var(--errBg)}
+.app .job b{display:block}.app .job small{display:block;color:var(--muted);font-size:12px}
+.app .job p{margin:6px 0 0;color:var(--ink2);font-size:12.5px}
+.app .job .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.app .jbar{height:6px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:10px 0 6px}
+.app .jbar i{display:block;width:35%;height:100%;border-radius:999px;background:var(--accent)}
+.app .jhd{display:flex;align-items:flex-start;gap:8px}.app .jhd>div{flex:1;min-width:0}
+.app .jx{flex:none;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px}
+.app .sb .si i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.app .sb .si.wait i{background:transparent;border:1.5px solid var(--ctl)}
+.app .sb .si.err{color:var(--errText);font-weight:700}.app .sb .si.err i{border-radius:2px;background:var(--err)}
+.app .sb .si.run i{background:transparent;border:1.5px solid var(--accent);border-right-color:transparent;animation:b4sp 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.app .st.run i,.app .sb .si.run i{animation:none}}
+.doc .hd h1{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:40px;line-height:1.15;margin:6px 0 10px}
+.doc .kick{margin:0;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.doc .lead{max-width:980px;margin:0 0 14px;color:var(--ink2);font-size:15px}
+.doc .chips{display:flex;flex-wrap:wrap;gap:8px}
+.doc .chips span{padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink2);background:var(--surface)}
+.doc .sec{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.doc .sec>header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.doc .sec h2{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:28px;margin:0}
+.doc .no{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--rail);color:#fff;font-weight:600}
+.doc .tag{margin-left:auto;padding:3px 10px;border-radius:999px;background:var(--accentBg);color:var(--accent);font-size:12.5px;font-weight:600}
+.doc h3{font-size:15px;margin:26px 0 10px}
+.doc .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin-top:22px}
+.doc .two.tight{gap:22px;margin-top:0;align-items:center}
+.doc .three{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
+.doc .fig{margin:0}
+.doc .sec>.fig{margin-top:26px}
+.doc .fig figcaption,.doc .cap2{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.doc code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--bg2)}
+.doc .note{font-size:12.5px;color:var(--muted)}
+.doc .lnk{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){}
+.doc .mr{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:14px;background:var(--rail)}
+.doc .mr i{width:22px;height:22px;border-radius:7px;background:var(--railHover)}
+.doc .spec{display:grid;grid-template-columns:170px 1fr;gap:9px 16px;margin:0;font-size:13px}
+.doc .spec dt{font-weight:600}
+.doc .spec dd{margin:0;color:var(--ink2)}
+.doc .callout{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.doc .callout.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.doc .callout ul{margin:6px 0 0;padding-left:18px}
+.doc .win{position:relative;height:340px;border-radius:0;overflow:hidden;box-shadow:0 0 0 1px var(--pborder),0 12px 32px var(--shadow);background:var(--bg)}
+.doc .dlg{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:440px;padding:20px 22px;border-radius:14px;background:var(--surface);box-shadow:0 20px 60px rgba(0,0,0,.25),0 0 0 1px var(--pborder)}
+.doc .dlg p{margin:0 0 16px;font-size:13px;color:var(--ink2)}
+.doc .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.doc .tb{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.doc .tb th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.doc .tb td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.doc .tb td:first-child{color:var(--ink);font-weight:600;width:24%}
+.doc .win.v{height:420px}
+.doc .vpage{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 32px;gap:2px}
+.doc .vpage p{margin:0 0 10px;font-size:13px;color:var(--ink2)}
+.doc .vpage .sub{color:var(--muted);font-size:12.5px}
+.doc .vpage .vi{margin-bottom:12px;width:40px;height:40px;border-radius:12px;background:var(--rail);color:#F3EFE3;font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:500}
+.doc .vpage.err .vi{background:var(--errBg);color:var(--err);font-family:inherit;font-size:18px;font-weight:800;border-radius:50%}
+.doc .vpage .acts{justify-content:flex-start;margin-top:6px}
+.doc .vh{margin-top:16px!important;font-size:12.5px!important;color:var(--muted)!important}
+.doc .top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.doc .panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:20px 24px;margin-top:18px}
+.doc .panel h4{margin:0 0 4px;font-size:16px}
+.doc .ph{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.doc .bk{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface)}
+.doc .bk.err{border-color:var(--err);background:var(--errBg)}
+.doc .bk.wait{border-color:var(--ctl)}
+.doc .bki{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--onaccent);font-weight:700}
+.doc .bk.err .bki{border-radius:6px;background:var(--err);color:var(--surface)}
+.doc .bk.wait .bki{background:var(--bg2);color:var(--ink)}
+.doc .bk>div.t{flex:1;min-width:0}
+.doc .bk b{display:block;font-size:14px}
+.doc .bk>div.t>span{font-size:12.5px;color:var(--ink2)}
+.doc .brow{display:grid;grid-template-columns:minmax(0,1fr) 260px 190px 130px;gap:12px;align-items:center;min-height:46px;padding:6px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+.doc .brow.h{min-height:30px;font-size:12px;color:var(--muted);font-weight:600}
+.doc .st{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.doc .st i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.doc .st.wait i{background:transparent;border:1.5px solid var(--ctl)}
+.doc .st.err i{border-radius:2px;background:var(--err)}
+.doc .st.err{color:var(--errText)}
+.doc .row{display:flex;align-items:center;gap:18px;padding:12px 4px;border-bottom:1px solid var(--line2)}
+.doc .row>div:first-child{flex:1;min-width:0}
+.doc .row b{display:block;font-size:13.5px}
+.doc .row span.d{font-size:12.5px;color:var(--muted)}
+.doc .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px;align-items:start}
+.doc .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px;align-items:start}
+.doc .g2 .bk{margin-top:0;flex-wrap:wrap}
+.doc .pane{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 44px var(--shadow);padding:20px 22px}
+.doc .pane h4{margin:0 0 6px;font-size:17px}
+.doc .pane p{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.doc .pane .acts{margin-top:16px}
+.doc .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;font-size:13px}
+.doc .opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--sel)}
+.doc .opt small{display:block;color:var(--muted);font-size:12px}
+.doc .rad{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ctl);margin-top:2px;background:var(--surface)}
+.doc .on .rad{border:5px solid var(--accent)}
+.doc .kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:7px 14px;margin:8px 0 0;font-size:13px}
+.doc .kv dt{color:var(--muted)}
+.doc .kv dd{margin:0}
+.doc .fld{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+.doc .fld>label,.doc .fld>span.l{flex:0 0 130px;color:var(--muted)}
+.doc .path{flex:1;min-width:0;height:34px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--paper);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.doc .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.doc .stats div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted)}
+.doc .stats b{display:block;font-size:22px;color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-weight:500}
+.doc .irow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 230px;gap:14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+.doc .irow.h{font-size:12px;color:var(--muted);font-weight:600;padding:6px 4px}
+.doc .irow small{display:block;color:var(--muted);font-size:12px}
+.doc .irow select{width:100%}
+.doc .bar{height:6px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:10px 0 6px}
+.doc .bar i{display:block;width:35%;height:100%;border-radius:999px;background:var(--accent)}
+.doc .job{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;font-size:13px;display:flex;flex-direction:column;min-height:168px}
+.doc .job.err{border-color:var(--err);background:var(--errBg)}
+.doc .job small{color:var(--muted);font-size:12px}
+.doc .job .acts{margin-top:auto;padding-top:10px}
+.doc .win{height:400px;border-radius:8px}
+.doc .win .vpage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 28px;text-align:center}
+.doc .win .vpage p{margin:0;font-size:13px;color:var(--ink2)}
+.doc .win .vpage .sub{color:var(--muted);font-size:12.5px}
+.doc .win .acts{justify-content:center}
+.doc .wbar{display:flex;align-items:center;height:36px;padding:0 14px;background:var(--rail);color:var(--railInk);font-size:12.5px}
+.doc .tb td{vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line2)}
+.doc .stabs{display:flex;gap:4px;margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.doc .stabs button{height:38px;margin-bottom:-1px;padding:0 12px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:13.5px;color:var(--ink)}
+.doc .stabs button[aria-selected=true]{border-bottom-color:var(--accent);font-weight:600}
+.doc .new{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;background:var(--accentBg);color:var(--accent);font-size:11px;font-weight:700}
+.doc .ask{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700;white-space:nowrap}
+.doc .ok{display:inline-block;padding:0 7px;border-radius:6px;background:var(--accentBg);color:var(--accent);font-size:11.5px;font-weight:700;white-space:nowrap}
+.doc .irow{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 330px}
+.doc .irow .seg{flex-wrap:nowrap}.doc .irow .seg button,.doc .apall .seg button{white-space:nowrap}
+.doc .vbody{display:flex;height:calc(100% - 36px)}
+.doc .win{height:440px}
+.doc .no{background:var(--btn);color:var(--onbtn)}
 
-.pt{position:relative;width:1440px}
-[hidden]{display:none!important}
-.dlg{position:relative;margin:12px auto;background:Canvas;color:CanvasText;border:1px solid;border-radius:8px;padding:16px;max-width:720px}
-.sel{display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;border-radius:6px;padding:3px 10px;min-height:28px}
-.sel::after{content:"▾"}
-.rv{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
-.rv button{font:12px/1.4 "Segoe UI",sans-serif;min-height:28px;padding:3px 10px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
 
-.tkx .tx-cls{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
-.tkx .tx-h{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
-.tkx .tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.tkx .tx-cols ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--ink)}
-.tkx .tx-cols li+li{margin-top:4px}
-.tkx .tx-cols b{font-weight:600}
-.tkx .tx-tag{display:inline-block;vertical-align:middle;margin-left:12px;padding:2px 10px;border:1px solid;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;letter-spacing:0;text-transform:none}
-.tkx .tx-cols .tx-tag{margin-left:0}
-.tkx .tx-ok{color:var(--accent);border-color:var(--accent);background:var(--surface)}
-.tkx .tx-fix{color:var(--ink);border-color:var(--ctl);border-style:dashed;background:var(--bg2)}
-.tkx .tx-foot{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
-.tkx main a{padding-block:4px}
-@media (forced-colors:active){.tkx .tx-tag{border-color:CanvasText}}
+/* Thanh cuộn gọn (15/12): 8 px, không mũi tên, màu theo chủ đề */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--ink,#2C332A) 26%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink,#2C332A) 44%,transparent)}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--accent,#3C624F) 70%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink,#2C332A) 30%,transparent) transparent}}
 
-.tkx .sw{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:32px;padding:0 8px 0 4px;border:0;background:transparent;color:var(--ink);font-size:13px}
-.tkx .sw::before{content:none}
-.tkx .sw .trk{position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ctl);background:var(--surface)}
-.tkx .sw .knb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ctl);transition:left .15s}
-.tkx .sw[aria-checked="true"]{background:transparent;color:var(--ink)}
-.tkx .sw[aria-checked="true"] .trk{border-color:var(--btn);background:var(--btn)}
-.tkx .sw[aria-checked="true"] .knb{left:18px;background:var(--on-btn)}
-@media (forced-colors:active){.tkx .sw,.tkx .sw[aria-checked="true"]{forced-color-adjust:auto;background:transparent;color:ButtonText}.tkx .sw .trk{border-color:ButtonText}.tkx .sw[aria-checked="true"] .trk{forced-color-adjust:none;background:Highlight;border-color:Highlight}.tkx .sw .knb{forced-color-adjust:none;background:ButtonText}.tkx .sw[aria-checked="true"] .knb{background:HighlightText}}
-@media (prefers-reduced-motion:reduce){.tkx .sw .knb{transition:none}}
+/* ===== bổ sung cho bảng T thiết kế lại 17/12 ===== */
+.tz .hdr .ctl .cl{min-width:300px}
+.tz .frame{padding:0 64px}
+.wf{height:900px}
+.app .main.lib{padding:28px 36px 90px}
+.app .lhd{display:flex;align-items:flex-start;gap:16px}
+.app .lhd .h1{font-size:34px}
+.app .lsub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.app .lsub b{font-weight:500;color:var(--ink2)}
+.app .lnav{display:flex;align-items:center;gap:18px;margin-top:6px;font-size:13px;color:var(--muted)}
+.app .lnav .btn.ghost{height:28px;padding:0 8px;color:var(--ink)}
+.app .hacts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.app .kbd,.kbd{display:inline-flex;align-items:center;height:18px;padding:0 5px;border:1px solid var(--ctl);border-radius:5px;font-family:'Cascadia Mono',Consolas,monospace;font-size:10.5px;color:var(--muted);background:var(--surface)}
+.btn.pri .kbd{border-color:rgba(255,255,255,.5);color:inherit;background:transparent}
+.app .ltabs{display:flex;align-items:flex-end;gap:2px;margin-top:20px;border-bottom:1px solid var(--line)}
+.app .lt{display:inline-flex;align-items:center;gap:8px;height:40px;margin-bottom:-1px;padding:0 13px;border:0;border-bottom:2.5px solid transparent;background:transparent;font-size:14.5px;color:var(--ink2)}
+.app .lt small{font-size:12px;color:var(--muted)}
+.app .lt[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.app .lt .ico{width:17px;height:17px}
+.app .lt.sep{margin-left:10px;position:relative}
+.app .lt.sep::before{content:"";position:absolute;left:-7px;top:11px;bottom:11px;border-left:1px solid var(--line)}
+.app .lhint{margin:12px 0 0;font-size:13px;color:var(--ink2)}
+.app .ltool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.app .ltool .sbox{width:280px}
+.app .ltool .inp{height:36px}
+.app .ltool .cnt{margin-left:auto;font-size:13px;color:var(--muted)}
+.app .ltool .dd-btn{height:36px;font-size:13px}
+.app .dd-btn .pre{color:var(--muted)}
+.app .ban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink2)}
+.app .ban.warn{background:var(--warnBg);border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
+.app .ban.err{background:var(--errBg);border-color:color-mix(in srgb,var(--err) 30%,transparent);color:var(--errText)}
+.app .ban .btn{margin-left:auto}
+.app .lh,.app .lr{display:grid;grid-template-columns:40px minmax(0,1fr) 112px minmax(0,.9fr) 96px 236px;gap:12px;align-items:center}
+.app .lh{margin-top:14px;padding:0 10px;height:32px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted)}
+.app .lr{min-height:50px;padding:5px 10px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.app .lr:hover,.app .lr:focus-within{background:var(--line2)}
+.app .bdg{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--sel);color:var(--ink2)}
+.app .bdg .ico{width:16px;height:16px}
+.app .lr .nm{min-width:0}
+.app .lr .nm b{display:block;font-weight:500;overflow-wrap:anywhere;line-height:1.35}
+.app .lr .nm small{display:block;font-size:12px;color:var(--muted)}
+.app .lr .k,.app .lr .w,.app .lr .d{font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+.app .lr .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.app .lr .a{display:flex;justify-content:flex-end;gap:6px}
+.app .lr .a .btn{height:30px;font-size:12.5px}
+.app .lr .xv{visibility:hidden}
+.app .lr:hover .xv,.app .lr:focus-within .xv{visibility:visible}
+.app .lr[data-ro=true] .a .btn{opacity:.45;pointer-events:none}
+.app .lft{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--muted)}
+.app .lft .sp{flex:1}
+.app .pg{display:inline-flex;align-items:center;gap:6px}
+.app .pg .btn{width:32px;padding:0;justify-content:center}
+.app .pg output{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+.app .empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px;padding:28px 30px;border:1px dashed var(--ctl);border-radius:14px;max-width:620px}
+.app .empty b{font-size:15px}
+.app .empty p{margin:0;font-size:13px;color:var(--ink2)}
+.app .empty .btn{margin-top:8px}
+.app .skel{height:44px;margin-top:6px;border-radius:8px;background:linear-gradient(90deg,var(--line2),var(--bg2),var(--line2))}
+.app .toast,.doc .toast{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;max-width:640px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--color-toast,var(--btn));color:var(--on-toast,var(--onbtn));font-size:13px;box-shadow:0 10px 28px var(--shadow)}
+.app .toast .btn,.doc .toast .btn{height:28px;border-color:transparent;background:rgba(255,255,255,.14);color:inherit;font-weight:600}
+.app .ov,.doc .ov{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(15,25,20,.32)}
+.app .dlg2,.doc .dlg2{width:520px;max-width:calc(100% - 40px);padding:22px 24px 20px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 1px var(--pborder);font-size:13.5px}
+.dlg2 h4{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3}
+.dlg2 .crumb{margin:0 0 4px;font-size:12px;color:var(--muted)}
+.dlg2 p{margin:0 0 12px;color:var(--ink2);line-height:1.55}
+.dlg2 .grpl{margin:6px 0 14px;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px}
+.dlg2 .grpl li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line2);font-size:13px}
+.dlg2 .grpl li:last-child{border-bottom:0}
+.dlg2 .grpl li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.dlg2 .grpl .ico{width:16px;height:16px;color:var(--muted)}
+.dlg2 .fld2{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:12.5px;color:var(--ink2)}
+.dlg2 .fld2 input{height:36px;padding:0 12px;border:1.5px solid var(--ctl);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px}
+.dlg2 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.btn.dng{border-color:var(--err);background:var(--err);color:#fff;font-weight:600}
+.btn.dng[aria-disabled=true],.btn.pri[aria-disabled=true]{opacity:.45;cursor:default}
+.dlg2 .opt{display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--surface);text-align:left;font-size:13px;color:var(--ink)}
+.dlg2 .opt.on,.dlg2 .opt[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--sel)}
+.dlg2 .opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.dlg2 .rad{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ctl);margin-top:2px;background:var(--surface)}
+.dlg2 .opt[aria-checked=true] .rad,.dlg2 .opt.on .rad{border:5px solid var(--accent)}
+.dlg2 .note2{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.dlg2 .diff{margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:var(--bg2);font-size:13px}
+.dlg2 .diff .r{display:flex;align-items:center;gap:8px;padding:3px 0}
+.dlg2 .diff .r b{font-weight:600}
+.dlg2 .diff .num{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.dlg2 .diff .num i{font-style:normal;color:var(--accent);font-weight:700}
+.dlg2 .diff .sub2{font-size:12px;color:var(--muted)}
+.dlg2 .steps{display:flex;gap:6px;margin:0 0 10px;font-size:12px;color:var(--muted)}
+.dlg2 .steps span[aria-current=step]{color:var(--ink);font-weight:600}
+.dlg2 .frow{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.dlg2 .frow>span{color:var(--muted)}
+.dlg2 .frow .dd,.dlg2 .frow .dd-btn{width:100%}
+.dlg2 .frow .dd-btn{justify-content:space-between;height:34px}
+.dlg2 .disc{display:flex;align-items:center;gap:6px;width:100%;margin-top:4px;padding:4px 0;border:0;background:transparent;font-size:12.5px;color:var(--accent);font-weight:600;text-align:left}
+.mn{position:absolute;z-index:45;min-width:230px;padding:5px;border:1px solid var(--ctl);border-radius:10px;background:var(--surface);box-shadow:0 10px 28px var(--shadow);font-size:13px}
+.mn button,.mn .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.mn button:hover,.mn .mi.hov{background:var(--line2)}
+.mn .ico{width:16px;height:16px;color:var(--muted)}
+.mn .kbd{margin-left:auto}
+.mn hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
+.mn .dang{color:var(--errText)}
+.mn .dang .ico{color:var(--errText)}
+/* hình tĩnh trong phần tài liệu */
+.tz .ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.doc .mw .toast{left:14px;right:14px;transform:none;max-width:none;bottom:14px}
+.doc .mw .lt{white-space:nowrap;font-size:13px;padding:0 9px}
+.app .lt{white-space:nowrap}
+.doc .chr.nar{grid-template-columns:30px minmax(0,1fr) 28px}
+.doc .chr.nar .stl,.doc .chr.nar .w{display:none}
+.doc .toast.stk{flex-wrap:wrap;gap:8px}
+.doc .toast.stk>span{flex:1 1 100%}
+.doc .mw{position:relative;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--pborder),0 12px 32px var(--shadow);background:var(--bg)}
+.doc .mw .tbar{flex:0 0 32px;height:32px}
+.doc .mw .tbar .tb-l{display:grid}
+.doc .mw .tbar .tb-t{padding-left:0}
+.doc .mw .mwb{position:relative;flex:1;display:flex;min-height:0;overflow:hidden}
+.doc .mw .mr{flex:0 0 52px}
+.doc .mw .mc{position:relative;flex:1;min-width:0;padding:20px 24px;overflow:hidden}
+.doc .mw .mc .h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1.15}
+.doc .mw .mc .crumb{font-size:12px;color:var(--muted)}
+.doc .mw .toast{bottom:16px}
+.doc .chr{display:grid;grid-template-columns:34px minmax(0,1fr) auto 86px 28px;gap:12px;align-items:center;min-height:44px;padding:3px 8px;border-bottom:1px solid var(--line2);font-size:13.5px;background:var(--bg)}
+.doc .chr.on{background:var(--sel)}
+.doc .chr .n{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--bg2);font-size:12.5px;font-weight:600}
+.doc .chr small{display:block;font-size:11.5px;color:var(--muted)}
+.doc .chr .w{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.doc .chr .mb{width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);display:grid;place-items:center}
+.doc .chr .mb.on{background:var(--line2);color:var(--ink)}
+.doc .chr .mb .ico{width:16px;height:16px}
+.doc .stl{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:12.5px;color:var(--ink2)}
+.doc .stl i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.doc .stl i.w{background:#A0651A}.doc .stl i.p{background:transparent;border:1.5px dashed var(--ctl)}.doc .stl i.r{background:transparent;border:2px solid var(--accent)}
+.doc .stl.btnl{border-color:var(--ctl);background:var(--surface)}
+.doc .note-c{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}
+.doc .note-c .meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.doc .note-c .meta .mb{margin-left:auto}
+.doc .note-c textarea{display:block;width:100%;min-height:58px;margin-top:6px;padding:6px 8px;border:1.5px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;resize:none}
+.doc .ins{height:0;border-top:2.5px solid var(--accent);position:relative;margin:-1px 0}
+.doc .ins::before{content:"";position:absolute;left:-4px;top:-5.5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.doc .ghost{opacity:.55;border:1px dashed var(--accent)}
+.doc .drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px;border:1.5px dashed var(--ctl);border-radius:12px;background:var(--surface);font-size:13px;color:var(--ink2);text-align:center}
+.doc .drop.hot{border-color:var(--accent);background:var(--sel)}
+.doc .fres{margin:10px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.doc .fres li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 12px;border-bottom:1px solid var(--line2);font-size:13px}
+.doc .fres li:last-child{border-bottom:0}
+.doc .fres .ok2{color:var(--accent);font-weight:700}
+.doc .fres .er2{color:var(--errText);font-weight:700}
+.doc .fres small{display:block;color:var(--muted);font-size:12px}
+.doc .fres li.e small{color:var(--errText)}
+.doc .lblk{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.doc .lblk .hd2{display:flex;align-items:center;gap:10px;font-size:13px}
+.doc .lblk .hd2 b{font-size:13.5px}
+.doc .lblk .hd2 .btn{margin-left:auto}
+.doc .tb td:first-child{width:20%}
+.doc .tb.c4 td:first-child{width:16%}
+.doc .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+.doc .flow span{padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.doc .flow i{font-style:normal;color:var(--muted)}
+.doc .q{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700}
+.doc ul.pl{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.6}
+.doc ul.pl li{margin:3px 0}
+.doc .sec .lead2{margin:6px 0 0;max-width:980px;font-size:14px;color:var(--ink2);line-height:1.6}
+
+.app .bk-back{height:28px;padding:0 6px;margin-left:-6px}
+.app .kitchip-w{position:relative}
+.app .kitchip{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--ctl);border-radius:999px;background:var(--surface);font-size:13px;color:var(--ink)}
+.app .kitchip[aria-expanded=true]{border-color:var(--accent);background:var(--sel)}
+.app .kitchip .ico{width:16px;height:16px}
+.app .kitbox{position:absolute;right:0;top:40px;z-index:61;width:320px;padding:14px 16px;border:1px solid var(--ctl);border-radius:12px;background:var(--surface);box-shadow:0 12px 30px var(--shadow);font-size:13px}
+.app .kitbox .kh{margin:0 0 8px;font-weight:600}
+.app .kitbox .kh2{margin:12px 0 4px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.app .kitbox .kr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.app .kitbox .kr span{color:var(--ink2)}
+.app .kitbox .kr small{display:block;font-size:11.5px;color:var(--muted)}
+.app .kitbox .kempty{margin:4px 0;color:var(--muted)}
+.app .sc-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+.app .sc-row .tk{font-size:13px;color:var(--muted)}
+.app .note3{font-size:12.5px;color:var(--muted)}
+.app .gh{margin:22px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.app .gh small{margin-left:8px;letter-spacing:0;text-transform:none;font-weight:500}
+.app .mrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto 96px;gap:14px;align-items:center;min-height:56px;padding:6px 8px;border-bottom:1px solid var(--line2)}
+.app .mrow[data-off=true] .mt b,.app .mrow[data-off=true] .mi{opacity:.55}
+.app .mi{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--sel);color:var(--ink2)}
+.app .mi .ico{width:16px;height:16px}
+.app .mt b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
+.app .mt small{display:block;font-size:12.5px;color:var(--muted)}
+.app .tg{font-style:normal;padding:1px 7px;border-radius:999px;background:var(--accentBg);color:var(--accent);font-size:11px;font-weight:600}
+.app .mrow .sw{justify-self:end}
+.dlg2 .pvr{align-items:flex-start}
+.pk{flex:none;width:44px;font-size:12px}
+.pk-Bật{color:var(--accent)}.pk-Tắt{color:var(--errText)}.pk-Đổi{color:var(--warn)}.pk-Giữ{color:var(--muted)}
+.doc .row .d{display:block}
+
 </style>
 </helmet>
-<div class="pt tkx" data-chu-de="{{ theme }}">
-<div class="rv" style="padding:10px 30px"><strong>Chủ đề</strong><button type="button" onClick="{{ th_0 }}">Sáng</button><button type="button" onClick="{{ th_1 }}">Giấy ấm</button><button type="button" onClick="{{ th_2 }}">Ngà</button><button type="button" onClick="{{ th_3 }}">Đồng cỏ</button><button type="button" onClick="{{ th_4 }}">Tối</button></div>
-
-<main class="tk-pg">
-<header>
-<p class="tk-kick">T11 · Soạn thảo, Truyện và Quyển · Công cụ và kiểm tra</p>
-<h1>Đổi công cụ từ chỗ đang viết rồi quay về đúng đoạn.</h1>
-<p class="tk-lead">Công cụ và kiểm tra dùng chung một trang với ba phạm vi. Cấu hình theo Truyện và Quyển quyết định lối vào nào xuất hiện. Khi đổi mức, tác giả xem phần sẽ đổi ngay tại chỗ và tiếp tục công việc sau khi áp.</p>
-<div class="tk-row">
-<label for="chu-de">Chủ đề</label>
-
-<button class="btn" id="dat-lai" type="button">Đặt lại</button>
+<div class="tz" style="{{themeVars}}"><header class="hdr"><div class="ht"><p class="kick">T11 · Công cụ và kiểm tra · thiết kế lại từ mẫu P-T11 ngày 17/12/2026, thay bảng T11 cũ, chưa ghép A0</p><h1>Bộ công cụ theo phạm vi</h1>
+<p>Khung trên là trang Công cụ và kiểm tra (A10) chạy thử trong khung A0. Đổi Phạm vi giữa Truyện và Quyển; bật, tắt hoặc đổi mức một công cụ để xem trước Bật, Tắt, Đổi, Giữ rồi mới áp. Chip Bộ công cụ mở hộp tóm tắt có gói đang bật. Lối vào từ Soạn thảo, Timeline, Wiki × Timeline và Cài đặt ở dưới.</p></div>
+<div class="ctl"><div class="cl"><span>Chủ đề</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{thOpen}}" aria-label="Chủ đề" onClick="{{thTog}}" aria-disabled="{{thDis}}"><span>{{thCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{thIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{thClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Chủ đề"><sc-for list="{{thItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div></div><div class="cl"><span>Trạng thái</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{sttOpen}}" aria-label="Trạng thái" onClick="{{sttTog}}" aria-disabled="{{sttDis}}"><span>{{sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Trạng thái"><sc-for list="{{sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div></div></header><div class="frame"><div class="wf" style="{{themeVars}}">
+<div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Công cụ và kiểm tra · Mùa gió chướng — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div>
+<div class="app">
+<nav class="nav" aria-label="Điều hướng chính"><div class="logo" role="img" aria-label="Lilikan"><b>L</b><i aria-hidden="true"></i></div><button class="nb" aria-label="Thư viện" title="Thư viện" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 5l4 14M2 20h20"/></svg></button><button class="nb" aria-label="Viết" title="Viết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
+<div class="body"><div class="page"><main class="main lib" aria-label="Công cụ và kiểm tra">
+<div class="lhd"><div><button class="btn ghost bk-back" onClick="{{boxOpen}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Mùa gió chướng</button><h1 class="h1">Công cụ và kiểm tra</h1><p class="lsub">{{scopeLine}}</p></div>
+<div class="hacts"><span class="kitchip-w"><button class="kitchip" aria-haspopup="dialog" aria-expanded="{{boxOn}}" onClick="{{boxTog}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Bộ công cụ · {{kitChip}}</button>
+<sc-if value="{{boxIsOn}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{boxClose}}"></div><div class="kitbox" role="dialog" aria-label="Bộ công cụ của Truyện"><p class="kh">Bộ công cụ · Mùa gió chướng</p>
+<div class="kr"><span>Cách viết</span><b>Kết hợp</b></div><p class="kh2">Gói đang bật</p>
+<sc-if value="{{hasPack}}" hint-placeholder-val="{{ true }}"><div class="kr"><span>Trinh thám<small>Thêm Mệnh đề, Manh mối</small></span><button class="sw" role="switch" aria-checked="{{packOn}}" onClick="{{packTog}}" aria-label="Gói Trinh thám" aria-disabled="{{roS}}"><span class="trk"><span class="knb"></span></span><span>{{packTxt}}</span></button></div></sc-if>
+<sc-if value="{{noPack}}" hint-placeholder-val="{{ false }}"><p class="kempty">Chưa bật gói đặc thù.</p></sc-if>
+<button class="btn" style="width:100%;justify-content:center;margin-top:10px" onClick="{{boxClose}}">Tinh chỉnh…</button></div></sc-if></span></div></div>
+<div class="sc-row"><span class="tk">Phạm vi</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{scOpen}}" aria-label="Phạm vi" onClick="{{scTog}}" aria-disabled="{{scDis}}"><span>{{scCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{scIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{scClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Phạm vi"><sc-for list="{{scItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div><sc-if value="{{isBook}}" hint-placeholder-val="{{ false }}"><span class="note3">Mục đổi riêng ở Quyển ghi «Khác Truyện»; còn lại «Theo Truyện».</span></sc-if></div>
+<sc-if value="{{isRo}}" hint-placeholder-val="{{ false }}"><div class="ban warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kho chỉ đọc. Bạn có thể xem cấu hình hiện tại.</div></sc-if>
+<h3 class="gh">Tinh chỉnh từng công cụ <small>{{onCount}} / 10 đang bật</small></h3>
+<div class="mods" role="list"><sc-for list="{{mods}}" as="m" hint-placeholder-count="10"><div class="mrow" role="listitem" data-off="{{m.offS}}"><span class="mi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{m.icD}}"/></svg></span>
+<span class="mt"><b>{{m.name}}<sc-if value="{{m.hasTag}}" hint-placeholder-val="{{ false }}"><em class="tg">{{m.tag}}</em></sc-if></b><small>{{m.desc}}</small></span>
+<span class="ml"><sc-if value="{{m.hasLv}}" hint-placeholder-val="{{ false }}"><span class="seg" role="radiogroup" aria-label="{{m.lvLbl}}"><button role="radio" aria-checked="{{m.lvB}}" onClick="{{m.toB}}" aria-disabled="{{m.dis}}">Cơ bản</button><button role="radio" aria-checked="{{m.lvA}}" onClick="{{m.toA}}" aria-disabled="{{m.dis}}">Nâng cao</button></span></sc-if></span>
+<button class="sw" role="switch" aria-checked="{{m.on}}" onClick="{{m.tog}}" aria-label="{{m.swLbl}}" aria-disabled="{{m.dis}}"><span class="trk"><span class="knb"></span></span><span>{{m.onTxt}}</span></button></div></sc-for></div>
+</main></div>
+<div class="sb"><span class="si"><i></i>Mọi thay đổi đã lưu</span><span class="si">{{sbScope}}</span></div>
 </div>
-</header>
-<aside class="tx-cls" aria-label="Phân loại khi chuyển từ trang nháp"><p class="tx-h">Tách từ P-T11 ở trang Thiết kế nháp. Chưa ghép vào A0. Giữ các mục mà bảng A chưa có, đối chiếu F5 ngày 17/12; số mục giữ theo bản nháp. F5 N3 ghi hai việc «Chưa có»: A0 đọc bộ công cụ của Truyện rồi ẩn lối vào khi mô-đun tắt (§6), đổi mức Cơ bản, Nâng cao an toàn (§7).</p><div class="tx-cols"><div><span class="tx-tag tx-ok">Dùng ngay</span><ul><li>§6 Lối vào theo bộ công cụ đã áp</li></ul></div><div><span class="tx-tag tx-fix">Cần chỉnh</span><ul><li><b>§7 Đổi mức có xem trước và hoàn tác.</b> Hoàn tác một lần đổi mức chưa có hợp đồng lệnh nền.</li></ul></div></div><p class="tx-foot"><b>Đối chiếu với các bảng A:</b> bỏ §1–5 và §8–14: lối vào theo phạm vi và tinh chỉnh đã có ở A10 §1, §4; hộp Công cụ nâng cao và Gắn cảnh đã có ở A0; các mục còn lại là bảng tra của phần đã bỏ.</p></aside>
-<section id="an-hien">
-<h2>6 · Lối vào theo bộ công cụ đã áp<span class="tx-tag tx-ok">Dùng ngay</span></h2>
-<p class="tk-sub">Theo 09 · Tính năng kết hợp, 17 §4.1–4.4 và T2 §4. Tra mức hiệu lực tại nơi thực thi, quyền đọc ở nguồn và quyền sửa ở nơi nắm Doc. Cập nhật các lối vào cùng lượt nhận cấu hình mới.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Lối vào</th><th>Đã bật</th><th>Chưa đủ mức hoặc phụ thuộc</th><th>Tắt ở phạm vi đang dùng</th></tr></thead>
-<tbody>
-<tr><th>Trang Truyện / Quyển</th><td>Hiện nút Wiki, Timeline và các mô-đun khả dụng ở đúng phạm vi.</td><td>Giữ lối vào Cơ bản. Mở phần Nâng cao qua cấu hình đúng Truyện hoặc Quyển.</td><td>Ẩn tab/nút của mô-đun. Công cụ và kiểm tra luôn có để cấu hình lại.</td></tr>
-<tr><th>Ray Soạn thảo, thanh Thêm, thanh nổi và menu đoạn</th><td>Hiện lệnh phù hợp với ngữ cảnh và quyền. Ray giữ thứ tự các mục còn lại.</td><td>Thanh mờ với chú thích khi thiếu mức. Cột có lối «Xem cách bật» nếu bản app hỗ trợ.</td><td>Ẩn lệnh, nút ray và tùy chọn chuột phải của mô-đun. Giữ lối Công cụ nâng cao để tra.</td></tr>
-<tr><th>Timeline Ngang / Làn và Wiki × Timeline</th><td>Hiện kiểu xem và lớp theo tính năng đã bật, đối chiếu từng cột theo Quyển.</td><td>Chỉ ra lớp thiếu, gợi ý cấu hình đúng phạm vi. Có mặt / Được nhắc còn dùng ở Cơ bản theo A5.</td><td>Ẩn lối mở chức năng đã tắt. Khi Dữ kiện theo mốc tắt, giữ Có mặt / Được nhắc nếu Wiki và Timeline còn khả dụng. Tab đã mở giữ phần đọc hợp lệ theo quyền.</td></tr>
-<tr><th>Bảng lệnh, mục gợi ý, Tìm kiếm</th><td>Lệnh và bộ lọc theo khả năng của phạm vi đang chọn.</td><td>Công cụ nâng cao… và lối xem cách bật còn khả dụng khi có đích cấu hình hợp lệ.</td><td>Ẩn thao tác mới và lọc theo nguồn đã tắt. Tìm bản văn lõi và liên kết hợp lệ vẫn mở.</td></tr>
-<tr><th>Liên kết sẵn, Dùng chung</th><td>Mở đúng mốc đã ghim theo quyền, giữ dấu nguồn.</td><td>Nếu thiếu lớp đọc, giữ phần đủ căn cứ và nêu lớp thiếu.</td><td>Đọc dữ kiện đã lưu nếu có quyền. Không có lệnh ghi mới hay tác vụ nền của khả năng tắt.</td></tr>
-<tr><th>Bản thảo độc lập và việc để sau</th><td>Áp phạm vi thực của nguồn dùng được, giữ lõi viết.</td><td>Bản thảo chưa có Truyện thì dùng quy tắc độc lập T4, không gán Quyển giả.</td><td>Ẩn lối chưa giao ở A0. Mục chỉ để tra có nhãn trạng thái và không có nút.</td></tr>
-</tbody>
-</table>
-</div>
-</section>
-<div><div class="rv"><button onClick="{{ go_s5_0 }}" type="button">Mặc định</button><button onClick="{{ go_s5_1 }}" type="button">Nâng mức</button><button onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button><button onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button><button onClick="{{ go_s5_4 }}" type="button">Nâng mức › Áp</button><button onClick="{{ go_s5_5 }}" type="button">Tắt Timeline › Áp</button></div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s5_0 }}"><section id="xem-truoc">
-<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
-<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
-<div class="tk-box tk-app" id="phan-ap">
-<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
-<div class="inset tk-row">
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
-</div>
-<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
-</div>
-<div aria-labelledby="preview-title" class="tk-box tk-app dlg" hidden="" id="preview">
-<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
-<div class="inset">
-<p id="preview-change">Timeline · Cơ bản → Nâng cao</p>
-<dl>
-<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
-<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
-<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
-<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
-<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start">Wiki và Timeline ở Cơ bản.</dd>
-<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop">Lịch và thời gian thế giới, Dữ kiện theo mốc.</dd>
-<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
-</dl>
-<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
-<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
-</div>
-<footer class="tk-row">
-<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
-<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
-</footer>
-</div>
-<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
-</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_1 }}"><section id="xem-truoc">
-<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
-<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
-<div class="tk-box tk-app" id="phan-ap">
-<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
-<div class="inset tk-row">
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_0 }}" type="button">Nâng mức</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
-</div>
-<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
-</div>
-<div aria-labelledby="preview-title" class="tk-box tk-app dlg" id="preview" open="">
-<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
-<div class="inset">
-<p id="preview-change">Timeline · Cơ bản → Nâng cao</p>
-<dl>
-<dt data-effect="adv">Bật</dt><dd data-effect="adv">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
-<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
-<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
-<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
-<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
-<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop"></dd>
-<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
-</dl>
-<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
-<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
-</div>
-<footer class="tk-row">
-<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
-<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
-</footer>
-</div>
-<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
-</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_2 }}"><section id="xem-truoc">
-<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
-<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
-<div class="tk-box tk-app" id="phan-ap">
-<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
-<div class="inset tk-row">
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_0 }}" type="button">Về Cơ bản</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
-</div>
-<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
-</div>
-<div aria-labelledby="preview-title" class="tk-box tk-app dlg" id="preview" open="">
-<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
-<div class="inset">
-<p id="preview-change">Timeline · Cơ bản → Cơ bản</p>
-<dl>
-<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
-<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
-<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
-<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
-<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
-<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop"></dd>
-<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
-</dl>
-<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
-<p class="tk-note" id="no-change">Mức này đang có hiệu lực.</p>
-</div>
-<footer class="tk-row">
-<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
-<form method="dialog"><button class="btn pri" data-apply="" hidden="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
-</footer>
-</div>
-<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
-</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_3 }}"><section id="xem-truoc">
-<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
-<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
-<div class="tk-box tk-app" id="phan-ap">
-<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
-<div class="inset tk-row">
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_0 }}" type="button">Tắt Timeline</button>
-</div>
-<div class="result tk-row" hidden=""><p role="status"></p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
-</div>
-<div aria-labelledby="preview-title" class="tk-box tk-app dlg" id="preview" open="">
-<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
-<div class="inset">
-<p id="preview-change">Timeline · Cơ bản → Tắt</p>
-<dl>
-<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
-<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
-<dt data-effect="off">Tắt</dt><dd data-effect="off">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
-<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
-<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
-<dt data-stop="">Tắt theo</dt><dd data-stop="" id="preview-stop">Lịch và thời gian thế giới, Dữ kiện theo mốc.</dd>
-<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
-</dl>
-<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
-<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
-</div>
-<footer class="tk-row">
-<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
-<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
-</footer>
-</div>
-<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
-</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_4 }}"><section id="xem-truoc">
-<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
-<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
-<div class="tk-box tk-app" id="phan-ap">
-<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
-<div class="inset tk-row">
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
-</div>
-<div class="result tk-row"><p role="status">Timeline · Nâng cao · Mùa gió chướng › Truyện</p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
-</div>
-<div aria-labelledby="preview-title" class="tk-box tk-app dlg" hidden="" id="preview">
-<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
-<div class="inset">
-<p id="preview-change">Timeline · Cơ bản → Nâng cao</p>
-<dl>
-<dt data-effect="adv">Bật</dt><dd data-effect="adv">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
-<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
-<dt data-effect="off" hidden="">Tắt</dt><dd data-effect="off" hidden="">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
-<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
-<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
-<dt data-stop="" hidden="">Tắt theo</dt><dd data-stop="" hidden="" id="preview-stop"></dd>
-<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
-</dl>
-<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
-<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
-</div>
-<footer class="tk-row">
-<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
-<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_5 }}" type="submit">Áp</button></form>
-</footer>
-</div>
-<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
-</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s5_5 }}"><section id="xem-truoc">
-<h2>7 · Đổi mức có xem trước và hoàn tác<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
-<p class="tk-sub">Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.</p>
-<div class="tk-box tk-app" id="phan-ap">
-<div class="tk-top"><div><div class="crumb">Mùa gió chướng › Truyện › Timeline</div><h3>Đổi mức Timeline</h3></div></div>
-<div class="inset tk-row">
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:adv" data-target="story" onClick="{{ go_s5_1 }}" type="button">Nâng mức</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:basic" data-target="story" onClick="{{ go_s5_2 }}" type="button">Về Cơ bản</button>
-<button class="btn" command="show-modal" commandfor="preview" data-preview="timeline:off" data-target="story" onClick="{{ go_s5_3 }}" type="button">Tắt Timeline</button>
-</div>
-<div class="result tk-row"><p role="status">Timeline · Tắt · Mùa gió chướng › Truyện</p><button class="btn" data-undo="" type="button">Hoàn tác</button></div>
-</div>
-<div aria-labelledby="preview-title" class="tk-box tk-app dlg" hidden="" id="preview">
-<div class="tk-top"><div><div class="crumb" id="preview-scope">Mùa gió chướng › Truyện</div><h3 autofocus="" id="preview-title" tabindex="-1">Xem trước tác động</h3></div></div>
-<div class="inset">
-<p id="preview-change">Timeline · Cơ bản → Tắt</p>
-<dl>
-<dt data-effect="adv" hidden="">Bật</dt><dd data-effect="adv" hidden="">Các công cụ của mức Nâng cao trong phạm vi đang chọn.</dd>
-<dt data-effect="basic" hidden="">Đổi</dt><dd data-effect="basic" hidden="">Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.</dd>
-<dt data-effect="off">Tắt</dt><dd data-effect="off">Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.</dd>
-<dt data-effect="inherit" hidden="">Đổi</dt><dd data-effect="inherit" hidden="">Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.</dd>
-<dt data-start="" hidden="">Bật kèm</dt><dd data-start="" hidden="" id="preview-start"></dd>
-<dt data-stop="">Tắt theo</dt><dd data-stop="" id="preview-stop">Lịch và thời gian thế giới, Dữ kiện theo mốc.</dd>
-<dt>Giữ</dt><dd>Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.</dd>
-</dl>
-<p class="tk-note" data-affected="" hidden="" role="status">Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.</p>
-<p class="tk-note" hidden="" id="no-change">Mức này đang có hiệu lực.</p>
-</div>
-<footer class="tk-row">
-<form method="dialog"><button class="btn" onClick="{{ go_s5_0 }}" type="submit">Hủy</button></form>
-<form method="dialog"><button class="btn pri" data-apply="" id="apply" onClick="{{ go_s5_0 }}" type="submit">Áp</button></form>
-</footer>
-</div>
-<p class="tk-note">Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.</p>
-</section></sc-if></div>
-</main>
-
-
-</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{toastText}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{undo}}">Hoàn tác</button></sc-if></div></sc-if>
+<sc-if value="{{hasPv}}" hint-placeholder-val="{{ false }}"><div class="ov"><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="pv-t"><p class="crumb">Xem trước · {{pvScope}}</p><h4 id="pv-t">{{pvTitle}}</h4>
+<div class="diff"><sc-for list="{{pvRows}}" as="x" hint-placeholder-count="3"><div class="r pvr"><b class="pk pk-{{x.k}}">{{x.k}}</b><span>{{x.t}}</span></div></sc-for></div>
+<sc-if value="{{pvConflict}}" hint-placeholder-val="{{ false }}"><div class="ban warn" style="margin:0 0 10px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01"/></svg>Cấu hình đã thay đổi. Tải cấu hình mới và xem lại tác động trước khi áp.<button class="btn" onClick="{{pvReload}}">Tải lại</button></div></sc-if>
+<div class="acts"><button class="btn" onClick="{{pvClose}}">Hủy</button><button class="btn pri" aria-disabled="{{pvDis}}" onClick="{{pvApply}}">Áp thay đổi</button></div></div></div></sc-if>
+</div></div></div><div class="doc"><section class="sec" id="s1"><header><span class="no">1</span><h2>Mở Công cụ và kiểm tra đúng phạm vi</h2><span class="tag">A10 §1, §4</span></header><p class="lead2">Từ Soạn thảo, Thêm công cụ › Công cụ nâng cao › Mở Công cụ và kiểm tra của Quyển… mở A10 ở Quyển đang viết; từ trang Truyện, chip Bộ công cụ › Tinh chỉnh… mở A10 ở Truyện. Bảng lệnh có cùng lệnh. Quay lại hoặc Esc trả focus về chỗ mở.</p><div class="g2"><figure class="fig"><div class="mw" style="height:330px;"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Soạn thảo · Cầu Bến Gió — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="mwb"><div class="mr" aria-hidden="true"><i></i><i></i><i></i></div><div class="mc"><div style="display:flex;align-items:center;gap:8px"><span class="btn" style="background:var(--line2)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm công cụ</span><span class="crumb">Quyển 2 · Gió chướng</span></div><div class="mn" style="left:60px;top:62px;min-width:280px"><button><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5"/></svg>Mục lục</button><button><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4"/></svg>Timeline</button><button><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0"/></svg>Wiki</button><hr><button style="background:var(--line2)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Công cụ nâng cao ›</button><button><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Công cụ chưa bật ›</button></div><div class="mn" style="left:350px;top:150px;min-width:250px"><button style="background:var(--line2)">Mở Công cụ và kiểm tra của Quyển…</button><button>Mệnh đề<span class="kbd">Tắt</span></button><button>Dàn ý nâng cao<span class="kbd">Tắt</span></button></div></div></div></div><figcaption>3 thao tác từ vùng viết (thay 4), 2 qua Bảng lệnh. Dòng đầu trang ghi phạm vi; Quyển kế thừa ghi «Theo Truyện Mùa gió chướng».</figcaption></figure><div><dl class="spec"><dt>Phạm vi</dt><dd>Truyện hoặc Quyển hiệu lực của tab đang viết. Mục chỉnh riêng ở Quyển có nhãn «Khác Truyện».</dd><dt>Thiếu Quyển</dt><dd>«Chọn một Quyển để xem công cụ.»</dd><dt>Mô-đun tùy chọn tắt</dt><dd>Lối mở cấu hình vẫn có; chỉ lối thực thi của mô-đun bị ẩn.</dd><dt>Còn chờ</dt><dd><span class="q">Cần chốt</span> vị trí A0 của lối gọi thứ tư (F5/F2).</dd></dl></div></div></section><section class="sec" id="s2"><header><span class="no">2</span><h2>Bật Ngang, Làn và đổi mức ngay tại tab</h2><span class="tag">17 §4.4 · A5 §5</span></header><p class="lead2">Hai lối đổi mức không phải rời tab: Timeline Cơ bản có nút Bật Ngang, Làn; Wiki × Timeline có mục Đổi mức ở menu Hiển thị (mở A10 phạm vi Truyện ở đúng dòng Dữ kiện theo mốc). Quyển đang xem và vị trí cuộn được giữ.</p><div class="g2"><figure class="fig"><div class="mw" style="height:360px;"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Soạn thảo · Mùa gió chướng · Timeline — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="mwb"><div class="mr" aria-hidden="true"><i></i><i></i><i></i></div><div class="mc"><div style="display:flex;align-items:center;gap:8px"><span class="seg"><button aria-checked="true">Thứ tự kể</button></span><span class="scope">Cơ bản</span><span class="btn" style="margin-left:auto">Bật Ngang, Làn</span></div><div style="position:absolute;left:24px;right:24px;top:70px"><div class="dlg2" style="width:100%;box-shadow:0 0 0 1px var(--pborder)"><p class="crumb">Xem trước · Mùa gió chướng</p><h4>Bật Ngang, Làn</h4><div class="diff"><div class="r pvr"><b class="pk pk-Đổi">Đổi</b><span>Timeline · Cơ bản → Nâng cao.</span></div><div class="r pvr"><b class="pk pk-Bật">Bật</b><span>Lối Ngang, Làn trong thanh Timeline.</span></div><div class="r pvr"><b class="pk pk-Giữ">Giữ</b><span>Cảnh, Arc và thứ tự kể hiện tại.</span></div></div><div class="acts"><button class="btn">Hủy</button><button class="btn pri">Áp thay đổi</button></div></div></div></div></div></div><figcaption>2 thao tác tại tab (thay 5). Sau khi áp, thông báo có Hoàn tác; Ngang, Làn hiện trên thanh Timeline.</figcaption></figure><figure class="fig"><div class="mw" style="height:360px;"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Soạn thảo · Mùa gió chướng · Wiki × Timeline — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="mwb"><div class="mr" aria-hidden="true"><i></i><i></i><i></i></div><div class="mc"><div style="display:flex;align-items:center;gap:8px"><b>Wiki × Timeline</b><span class="btn" style="margin-left:auto;background:var(--line2)">Hiển thị · Gọn ▾</span></div><div class="mn" style="right:24px;top:56px;min-width:250px"><button>Gọn</button><button>Đầy đủ</button><hr><button style="background:var(--line2)">Đổi mức Wiki × Timeline…</button></div></div></div></div><figcaption>3 thao tác tới áp (thay 4 qua Cài đặt). Xem trước: Đổi Dữ kiện theo mốc Cơ bản → Nâng cao; Bật Ai biết, tiết lộ, mốc đang thử; Giữ Wiki và Timeline.</figcaption></figure></div></section><section class="sec" id="s3"><header><span class="no">3</span><h2>Bật công cụ từ chỗ đang cần</h2><span class="tag">T2 §4 · T4 §3 · A11 §3</span></header><p class="lead2">Công cụ nâng cao (cuối ray, hoặc Thêm công cụ) liệt kê từng mô-đun một dòng với công tắc. Bấm công tắc mở xem trước tại chỗ, không chồng thêm lớp. Ở cột Timeline, khi Gắn cảnh còn thiếu mức, nút Xem cách bật gắn cảnh… mở cùng xem trước.</p><div class="g2"><div><div class="lblk"><div class="hd2"><b>Công cụ nâng cao</b><span class="crumb">Quyển 2 · Gió chướng</span></div><div class="row" style="padding:10px 4px"><div><b>Mệnh đề</b><span class="d">Theo dõi mệnh đề và lượt xuất hiện.</span></div><span class="sw" role="switch" aria-checked="false"><span class="trk"><span class="knb"></span></span><span>Tắt</span></span></div><div class="row" style="padding:10px 4px"><div><b>Dàn ý nâng cao</b><span class="d">Gắn đầu, cuối cảnh vào đoạn đã chọn.</span></div><span class="sw" role="switch" aria-checked="false"><span class="trk"><span class="knb"></span></span><span>Tắt</span></span></div></div><p class="cap2">Bật Mệnh đề ở Quyển chưa dùng Wiki: xem trước ghi «Bật Mệnh đề và Wiki ở Cơ bản; Giữ cấu hình của Truyện». 2 thao tác từ hộp tới áp.</p></div><figure class="fig"><div class="mw" style="height:330px;"><div class="tbar"><span class="tb-l" aria-hidden="true"><b>L</b><i></i></span><span class="tb-t">Soạn thảo · Cầu Bến Gió · cột Timeline — Lilikan</span><span class="tb-sp"></span><div class="tb-b" role="group" aria-label="Điều khiển cửa sổ"><button class="tbb" tabindex="-1" aria-label="Ẩn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 8.4h6.8"/></svg></button><button class="tbb" tabindex="-1" aria-label="Thu gọn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.4 4.2V3.7a1.1 1.1 0 0 1 1.1-1.1h2.8a1.1 1.1 0 0 1 1.1 1.1v2.8a1.1 1.1 0 0 1-1.1 1.1h-.5"/><rect x="2.6" y="4.4" width="5" height="5" rx="1.3"/></svg></button><button class="tbb x" tabindex="-1" aria-label="Đóng"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8"/></svg></button></div></div><div class="mwb"><div class="mr" aria-hidden="true"><i></i><i></i><i></i></div><div class="mc"><p class="crumb">Cột Timeline › Gắn cảnh · đã chọn đoạn 4–6</p><div class="lblk"><div class="hd2"><b>Gắn cảnh</b><span class="scope">Cần Dàn ý nâng cao</span></div><p style="margin:8px 0 10px;font-size:12.5px;color:var(--ink2)">Gắn đầu và cuối cảnh vào đoạn đang chọn cần bật Dàn ý nâng cao cho Quyển.</p><span class="btn">Xem cách bật gắn cảnh…</span></div></div></div></div><figcaption>Sau khi áp, trở lại bộ chọn cảnh trong cột Timeline với đoạn đang chọn được giữ. 2 thao tác từ cột tới áp.</figcaption></figure></div></section><section class="sec" id="s4"><header><span class="no">4</span><h2>Bộ của tôi: đổi tên và xóa</h2><span class="tag">A10 §1 · A3 F24</span></header><p class="lead2">Menu ⋯ trên hàng bộ, hiện khi rê hoặc focus. Đổi tên mở form A3 tại chỗ (Enter lưu, Esc hủy, «Nhập tên bộ công cụ.» khi để trống). Xóa có xác nhận vì danh mục chưa hỗ trợ khôi phục.</p><div class="g2"><div><div class="lblk"><div class="hd2"><b>Bộ của tôi</b></div><div class="row" style="padding:10px 4px"><div><b>Bộ viết Mùa gió chướng</b><span class="d">Kết hợp + Trinh thám · lưu 12/12</span></div><span class="btn ghost" style="background:var(--line2)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></span></div><div class="mn" style="position:relative;margin:4px 0 0 auto;width:220px"><button>Áp vào Truyện…</button><button>Đổi tên…</button><hr><button class="dang"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Xóa bộ…</button></div></div></div><div><div class="dlg2" style="width:100%;box-shadow:0 0 0 1px var(--pborder)"><p class="crumb">Bộ của tôi</p><h4>Xóa bộ «Bộ viết Mùa gió chướng»?</h4><p>Cấu hình đã áp vào Truyện và Quyển vẫn giữ nguyên.</p><div class="acts"><button class="btn">Hủy</button><button class="btn dng">Xóa bộ</button></div></div><p class="cap2">2 thao tác tới form, 3 tới lưu hoặc xóa. «Chưa có bộ của tôi. Dùng Lưu thành bộ của tôi trên trang Công cụ và kiểm tra để tạo bộ.»</p></div></div></section><section class="sec" id="s5"><header><span class="no">5</span><h2>A0 đọc bộ công cụ đã áp</h2><span class="tag">09 · 17 §4.2</span></header><p class="lead2">Mọi lối vào đọc cùng một cấu hình hiệu lực và cập nhật cùng lúc khi cấu hình đã lưu. Lõi luôn hiện theo quyền; thiếu phụ thuộc thì xem trước liệt kê mô-đun sẽ bật ở Cơ bản hoặc tắt theo.</p><table class="tb c4"><thead><tr><th scope="col">Lối vào</th><th scope="col">Đủ mức</th><th scope="col">Cơ bản, thiếu mức</th><th scope="col">Mô-đun tắt</th></tr></thead><tbody><tr><td>Trang Truyện</td><td>Mục mô-đun theo mức Truyện.</td><td>Giữ mục Cơ bản; mục Nâng cao mở xem trước khi có lối tại chỗ.</td><td>Ẩn mục mô-đun; chip Bộ công cụ và Tinh chỉnh vẫn hiện.</td></tr><tr><td>Trang Quyển</td><td>Theo Quyển hiệu lực; «Khác Truyện» ở mục chỉnh riêng.</td><td>Giữ mục Cơ bản theo Quyển.</td><td>Ẩn mục mô-đun; giữ Công cụ và kiểm tra của Quyển.</td></tr><tr><td>Ray và thanh nổi</td><td>Nút theo T4, giữ thứ tự máy.</td><td>Ray mô-đun còn; phần Nâng cao có Xem cách bật.</td><td>Ẩn nút, bảng và lệnh; focus về Thêm công cụ nếu nút đang mở biến mất.</td></tr><tr><td>Thêm công cụ</td><td>Lệnh đủ mức, kể cả lệnh đã ghim.</td><td>Giữ lệnh Cơ bản; lối xem trước khi cần thêm mức.</td><td>Ẩn lệnh, kể cả lệnh ghim; Công cụ nâng cao vẫn có thẻ cấu hình.</td></tr><tr><td>Timeline</td><td>Ngang, Làn khi đủ mức; gắn cảnh theo Quyển.</td><td>Giữ Thứ tự kể; lối mục 2 và 3.</td><td>Ẩn lối Timeline; giữ neo và tài liệu; tab đang mở về Thứ tự kể.</td></tr><tr><td>Bảng lệnh</td><td>Lệnh theo tab và phạm vi.</td><td>Lệnh Cơ bản; lệnh Nâng cao dẫn vào lối cấu hình.</td><td>Ẩn lệnh thực thi; giữ lệnh mở Công cụ và kiểm tra.</td></tr></tbody></table></section><section class="sec" id="s6"><header><span class="no">6</span><h2>Mặc định cho Truyện mới</h2><span class="tag">A1.2 #88 · A10 §1</span></header><p class="lead2">Ở Cài đặt › Dữ liệu (theo B4): cách viết mặc định là Kết hợp, gói đặc thù chọn nhiều qua bộ chọn A12, tinh chỉnh từng công cụ thu gọn sẵn và dùng cùng hàng mô-đun như khung trên.</p><div class="g2"><div><div class="lblk"><div class="hd2"><b>Mặc định cho Truyện mới</b><span class="crumb">Cài đặt › Dữ liệu</span></div><div class="row" style="padding:10px 4px"><div><b>Cách viết</b><span class="d">Đặt nhóm công cụ nền khi tạo Truyện.</span></div><div class="dd"><button class="dd-btn"><span>Kết hợp</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div><div class="row" style="padding:10px 4px"><div><b>Gói đặc thù</b><span class="d">Chọn nhiều; thêm công cụ theo nhu cầu của Truyện.</span></div><div class="dd"><button class="dd-btn"><span>Chưa chọn</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div><div class="row" style="padding:10px 4px"><div><b>▸ Tinh chỉnh từng công cụ</b><span class="d">10 mô-đun · thu gọn sẵn</span></div></div><p class="note2" style="margin:8px 0 0;font-size:12px;color:var(--muted)">Thay đổi dùng cho Truyện tạo từ bây giờ.</p></div></div><div><dl class="spec"><dt>Thao tác</dt><dd>3 từ thanh điều hướng (Cài đặt, Dữ liệu, dòng).</dd><dt>Trạng thái</dt><dd>«Chưa chọn gói đặc thù.» · «Không lưu được mặc định. Thử lại.» · kho khóa chỉ xem.</dd><dt>Còn chờ</dt><dd><span class="q">Cần chốt</span> lệnh đọc/ghi mặc định phạm vi Thư viện và cách sao giá trị lúc tạo Truyện.</dd></dl></div></div></section><section class="sec" id="s7"><header><span class="no">7</span><h2>Lối vào, số thao tác và chỗ ghép vào A0</h2><span class="tag">F2 · F5 N3</span></header><p class="lead2">Một lần bấm hoặc phím là một thao tác; tính tới lúc áp. Không gán phím mới; khi Telex/VNI đang ghép, Enter và Esc thuộc bộ gõ.</p><table class="tb c4"><thead><tr><th scope="col">Việc</th><th scope="col">Đường đi</th><th scope="col">Thao tác</th><th scope="col">Lối ra, focus</th></tr></thead><tbody><tr><td>A10 của Quyển</td><td>Thêm công cụ › Công cụ nâng cao › Mở Công cụ và kiểm tra của Quyển…; Bảng lệnh</td><td>3 / 2</td><td>Quay lại, Esc về chỗ mở</td></tr><tr><td>Tinh chỉnh của Truyện</td><td>Trang Truyện › chip Bộ công cụ › Tinh chỉnh…</td><td>2</td><td>Focus tiêu đề khối Tinh chỉnh</td></tr><tr><td>Tắt gói</td><td>Chip Bộ công cụ › công tắc gói › Áp thay đổi</td><td>3</td><td>Về chip; gói tắt rời hộp</td></tr><tr><td>Tắt, đổi mức mô-đun</td><td>A10 › công tắc hoặc nút đoạn mức › Áp thay đổi</td><td>2</td><td>Về điều khiển gốc</td></tr><tr><td>Ngang, Làn</td><td>Timeline › Bật Ngang, Làn › Áp thay đổi</td><td>2</td><td>Giữ tab và cuộn</td></tr><tr><td>Wiki × Timeline</td><td>Hiển thị › Đổi mức Wiki × Timeline… › Áp thay đổi</td><td>3</td><td>Về tab, giữ Chương</td></tr><tr><td>Gắn cảnh</td><td>Cột Timeline › Xem cách bật gắn cảnh… › Áp thay đổi</td><td>2</td><td>Về bộ chọn cảnh</td></tr><tr><td>Bộ của tôi</td><td>A10 › Bộ của tôi › ⋯ › Đổi tên… / Xóa bộ…</td><td>2 + 1</td><td>Về hàng</td></tr></tbody></table><h3>Ghép vào A0</h3><table class="tb"><thead><tr><th scope="col">Chỗ trong A0</th><th scope="col">Thay đổi</th><th scope="col">Bảng luồng cập nhật</th></tr></thead><tbody><tr><td>Soạn thảo › Thêm công cụ</td><td>Công cụ nâng cao có dòng Mở Công cụ và kiểm tra của Quyển… và công tắc từng mô-đun mở xem trước.</td><td>F2 s4, s6; F5 N3</td></tr><tr><td>Trang Truyện · chip Bộ công cụ</td><td>Hộp tóm tắt: cách viết, gói đang bật có công tắc, Tinh chỉnh….</td><td>F4 trang Truyện; F5 N3</td></tr><tr><td>A10 Công cụ và kiểm tra</td><td>Mọi thay đổi đi qua xem trước Bật/Tắt/Đổi/Giữ; Phạm vi Truyện, Quyển.</td><td>F5 N3</td></tr><tr><td>Timeline, Wiki × Timeline</td><td>Nút Bật Ngang, Làn; mục Đổi mức trong Hiển thị.</td><td>F2 t2, t3; F5 N7</td></tr><tr><td>Cột Timeline · Gắn cảnh</td><td>Xem cách bật gắn cảnh… khi thiếu mức.</td><td>F5 N3</td></tr><tr><td>Cài đặt › Dữ liệu</td><td>Khối Mặc định cho Truyện mới.</td><td>A1.2 #88</td></tr></tbody></table></section><section class="sec" id="s8"><header><span class="no">8</span><h2>Trạng thái và phần còn chờ chốt</h2></header><p class="lead2">Chọn Trạng thái ở đầu bảng để xem trong khung chạy thử.</p><table class="tb"><thead><tr><th scope="col">Trạng thái</th><th scope="col">Hiện thế nào</th><th scope="col">Mã</th></tr></thead><tbody><tr><td>Thường</td><td>«Theo Truyện Mùa gió chướng.»</td><td>—</td></tr><tr><td>Đang áp</td><td>«Đang áp thay đổi…» trên nút; giữ phạm vi và phần đang sửa.</td><td>—</td></tr><tr><td>Cấu hình đã đổi</td><td>Trong xem trước: dải cảnh báo và Tải lại; Áp mờ tới khi xem lại.</td><td>conflict.state</td></tr><tr><td>Kho chỉ đọc</td><td>Dải cảnh báo; công tắc và mức mờ đi.</td><td>vault.read_only</td></tr><tr><td>Không đủ quyền</td><td>«Không đủ quyền để lưu cấu hình. Mở lại kho với quyền ghi rồi xem lại thay đổi.»</td><td>—</td></tr></tbody></table><h3>Còn chờ chốt</h3><ul class="pl"><li><span class="q">Cần chốt</span> Hợp đồng hoàn tác một lượt đổi mức (cfg_module_set) và mã lỗi riêng của cấu hình.</li><li><span class="q">Cần chốt</span> Nguồn số đếm trong xem trước theo phụ thuộc và theo Quyển.</li><li><span class="q">Cần chốt</span> Khóa tính năng Dàn ý nâng cao (F5, 17).</li><li><span class="q">Cần chốt</span> Hợp đồng đọc, lưu, đổi tên, xóa Bộ của tôi và khôi phục.</li></ul></section></div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 8329}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5790}}'>
+
 class Component extends DCLogic {
-renderVals() {
-const groups=[["s0_0", "s0_1"], ["s1_0", "s1_1", "s1_2", "s1_3", "s1_4", "s1_5", "s1_6", "s1_7", "s1_8", "s1_9", "s1_10", "s1_11", "s1_12", "s1_13", "s1_14", "s1_15", "s1_16", "s1_17", "s1_18", "s1_19"], ["s2_0", "s2_1", "s2_2", "s2_3"], ["s3_0", "s3_1", "s3_2", "s3_3", "s3_4"], ["s4_0"], ["s5_0", "s5_1", "s5_2", "s5_3", "s5_4", "s5_5"]], themes=["sang", "giay", "nga", "co", "toi"];
-const picked=(this.state&&this.state.p)||{};
-const v={theme:(this.state&&this.state.t)||themes[0]};
-groups.forEach((ids,n)=>ids.forEach((id)=>{v['on_'+id]=(picked[n]||ids[0])===id;v['go_'+id]=(e)=>{if(e){e.preventDefault&&e.preventDefault();e.stopPropagation&&e.stopPropagation();}this.setState({p:Object.assign({},picked,{[n]:id})});};}));
-themes.forEach((t,i)=>{v['th_'+i]=()=>this.setState({t});});
-return v;
+  renderVals() {
+    const st = this.state || {};
+    const TV = {"light": "--bg:#F3F5F2;--bg2:#E9EEE9;--surface:#FFFFFF;--paper:#FFFFFF;--desk:#EEF1EC;--ink:#20302A;--ink2:#3A4A42;--muted:#58655E;--line:rgba(32,48,42,.16);--line2:rgba(32,48,42,.09);--ctl:#77857D;--accent:#325F4B;--onaccent:#FFFFFF;--sel:#E3EAE4;--accentBg:#DCE8DF;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#FBF1DC;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(32,48,42,.14);--shadow:rgba(30,45,38,.12);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "giay": "--bg:#F4EFE3;--bg2:#EFE9DB;--surface:#FFFAEE;--paper:#FFFAEE;--desk:#F1EBDD;--ink:#2C332A;--ink2:#3D453A;--muted:#5C6558;--line:rgba(44,51,42,.16);--line2:rgba(44,51,42,.09);--ctl:#7A8274;--accent:#3C624F;--onaccent:#FFFFFF;--sel:#E6E2D0;--accentBg:#DCE6DD;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(235,242,230,.82);--railHover:rgba(235,242,230,.1);--railOn:rgba(210,231,201,.22);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(44,51,42,.16);--shadow:rgba(46,60,44,.1);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "nga": "--bg:#FAF8F0;--bg2:#F2F4EC;--surface:#FFFCF4;--paper:#FFFCF4;--desk:#F6F5EC;--ink:#26382C;--ink2:#3D4F43;--muted:#5F6F62;--line:rgba(50,74,57,.15);--line2:rgba(50,74,57,.09);--ctl:#7A887D;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#E9EEE5;--accentBg:#E0EBE2;--btn:#233D32;--onbtn:#FFFFFF;--rail:#233D32;--railInk:rgba(236,242,229,.8);--railHover:rgba(236,242,229,.1);--railOn:rgba(210,231,201,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.09);--logoLine:rgba(255,255,255,.2);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:rgba(159,180,152,.45);--shadow:rgba(46,60,44,.085);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dongco": "--bg:#EEF2E8;--bg2:#E4EEE3;--surface:#FCFAF4;--paper:#FCFAF4;--desk:#E9EFE4;--ink:#24312B;--ink2:#3A4A41;--muted:#56655C;--line:rgba(36,49,43,.15);--line2:rgba(36,49,43,.09);--ctl:#76857B;--accent:#3E6B56;--onaccent:#FFFFFF;--sel:#DAE8DD;--accentBg:#D3E5D8;--btn:#24312B;--onbtn:#FFFFFF;--rail:#F7F5EE;--railInk:#56655C;--railHover:rgba(36,49,43,.07);--railOn:#3E6B56;--railOnInk:#FFFFFF;--logoBg:#3E6B56;--logoLine:rgba(36,49,43,.15);--warn:#8F5409;--warnBg:#F8EDD3;--err:#A83A2A;--errText:#8A2A1D;--errBg:#FBE9E3;--focus:#1D5FD0;--halo:#FFFFFF;--pborder:#D9E0D3;--shadow:rgba(46,60,44,.09);--hiCur:#E2BE5E;--hi:#F4E6B8;--marginLine:rgba(168,58,42,.3)", "dark": "--bg:#19231F;--bg2:#141C18;--surface:#232F28;--paper:#232F28;--desk:#1C2622;--ink:#E7EFE8;--ink2:#CBD6CE;--muted:#A9B8AD;--line:rgba(235,245,234,.16);--line2:rgba(235,245,234,.09);--ctl:#8C9C92;--accent:#ABD2B8;--onaccent:#12231C;--sel:#2D4034;--accentBg:#28402F;--btn:#ABD2B8;--onbtn:#12231C;--rail:#12231C;--railInk:rgba(231,239,232,.8);--railHover:rgba(231,239,232,.08);--railOn:rgba(171,210,184,.2);--railOnInk:#FFFFFF;--logoBg:rgba(255,255,255,.07);--logoLine:rgba(255,255,255,.18);--warn:#E8C27A;--warnBg:#3A3020;--err:#F09A8A;--errText:#F4B3A6;--errBg:#3A2420;--focus:#8DB8FF;--halo:#19231F;--pborder:rgba(235,245,234,.12);--shadow:rgba(0,0,0,.35);--hiCur:#B8913A;--hi:#5A4A22;--marginLine:rgba(240,154,138,.32)"};
+    const TH = [["light", "Sáng"], ["giay", "Giấy ấm"], ["nga", "Ngà"], ["dongco", "Đồng cỏ"], ["dark", "Tối"]];
+    const dd = (key, list, cur, set, opts) => {
+      opts = opts || {};
+      const open = st.open === key;
+      const q = (st[key + 'Q'] || '').toLowerCase();
+      const vis = list.filter((x) => !q || fold(x[1]).indexOf(fold(q)) >= 0);
+      const o = {};
+      o[key + 'Open'] = open ? 'true' : 'false';
+      o[key + 'IsOpen'] = open;
+      o[key + 'Dis'] = opts.dis ? 'true' : 'false';
+      o[key + 'Tog'] = () => { if (opts.dis) return; const p = { open: open ? '' : key }; p[key + 'Q'] = ''; this.setState(p); };
+      o[key + 'Close'] = () => this.setState({ open: '' });
+      o[key + 'Q'] = (e) => { const p = {}; p[key + 'Q'] = e.target.value; this.setState(p); };
+      o[key + 'None'] = vis.length === 0;
+      o[key + 'HasQ'] = list.length > 7;
+      o[key + 'Cur'] = (opts.pre || '') + (list.find((x) => x[0] === cur) || list[0])[1];
+      o[key + 'Items'] = vis.map((x) => ({ t: x[1], sub: x[2] || '', sel: x[0] === cur ? 'true' : 'false', go: () => { const p = { open: '' }; p[set] = x[0]; if (opts.after) Object.assign(p, opts.after); this.setState(p); } }));
+      return o;
+    };
+    const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+    const T = (p) => this.setState(p);
+    const th = st.th || 'light', stt = st.stt || 'ok', ro = stt === 'ro';
+    const IC = {"idea": "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z", "wiki": "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20a7 7 0 0 1 14 0", "tag": "M3 12V4h8l10 10-8 8L3 12ZM7.5 8h.01", "tl": "M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4", "scene": "M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4", "ver": "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9", "ch": "M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5", "filter": "M4 6h16M7 12h10M10 18h4", "note": "M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4", "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11"};
+    // [id, tên, mô tả, icon, có mức, phụ thuộc]
+    const M = [['idea','Ý tưởng','Ghi nhanh và theo dõi lượt dùng.','idea',false,[]],['wiki','Wiki','Tra hồ sơ và liên kết trong bản văn.','wiki',true,[]],['rel','Quan hệ và thế giới','Theo dõi quan hệ trực tiếp.','tag',false,['wiki']],['md','Mệnh đề','Theo dõi mệnh đề và lượt xuất hiện.','note',false,['wiki']],['tl','Timeline','Sắp thứ tự kể và cảnh.','tl',true,[]],['cal','Lịch và thời gian thế giới','Ghi giờ cảnh theo lịch của Truyện.','scene',false,['tl']],['moc','Dữ kiện theo mốc','Xem trạng thái tại một mốc kể.','filter',true,['wiki','tl']],['jr','Hành trình viết','Xem phiên, cột mốc và ghi chú.','ver',false,[]],['pub','Tiến độ và đăng kỳ','Ghi lần đăng và kho chờ đăng.','ch',false,[]],['tr','Đối chiếu bản dịch','Mở hai bản và xem liên kết nguồn.','book',false,[]]];
+    const D0 = { idea: [1,'B'], wiki: [1,'A'], rel: [1,'B'], md: [1,'B'], tl: [1,'A'], cal: [1,'B'], moc: [1,'B'], jr: [1,'B'], pub: [0,'B'], tr: [0,'B'] };
+    const cfg = st.cfg || D0, bcfg = st.bcfg || {}, sc = st.sc || 'story', isBook = sc === 'book';
+    const eff = (id) => (isBook && bcfg[id]) ? bcfg[id] : cfg[id];
+    const NM = {}; M.forEach((m) => { NM[m[0]] = m[1]; });
+    const deps = (id) => M.filter((m) => m[5].indexOf(id) >= 0 && eff(m[0])[0]).map((m) => m[0]);
+    const scName = isBook ? 'Quyển 2 · Gió chướng' : 'Mùa gió chướng';
+    const toast = (text, undo) => { clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: null }), 7000); return { toast: { text, undo } }; };
+    const snap = () => ({ cfg: Object.assign({}, cfg), bcfg: Object.assign({}, bcfg), pack: st.pack === undefined ? true : st.pack });
+    const put = (ch) => { const s0 = snap(); const o = {}; if (isBook) { const nb = Object.assign({}, bcfg); Object.keys(ch).forEach((k) => { nb[k] = ch[k]; }); o.bcfg = nb; } else { const nc = Object.assign({}, cfg); Object.keys(ch).forEach((k) => { nc[k] = ch[k]; }); o.cfg = nc; } return [o, s0]; };
+    const ask = (title, rows, ch, done) => T({ pv: { title, rows, ch, done, conflict: stt === 'conf' } });
+    const mods = M.map((m) => { const [id, name, desc, ic, lv] = m; const e = eff(id), on = !!e[0], adv = e[1] === 'A';
+      const tagged = isBook && !!bcfg[id];
+      return { name, desc, icD: IC[ic], hasLv: lv && on, lvLbl: 'Mức ' + name, lvA: adv ? 'true' : 'false', lvB: adv ? 'false' : 'true', on: on ? 'true' : 'false', onTxt: on ? 'Bật' : 'Tắt', offS: on ? 'false' : 'true', dis: ro ? 'true' : 'false', swLbl: name, hasTag: isBook, tag: tagged ? 'Khác Truyện' : 'Theo Truyện',
+        tog: () => { if (ro) return; if (on) { const dd = deps(id); ask('Tắt ' + name + ' · ' + scName, [['Tắt', [name].concat(dd.map((d) => NM[d])).join(', ') + '.'], ['Đổi', 'Ẩn nút ' + name + ' và các lối vào phụ thuộc.'], ['Giữ', id === 'wiki' ? '24 hồ sơ Wiki, 2 quan hệ, 4 mệnh đề và 3 bản ghi theo mốc. Cảnh và thứ tự kể vẫn dùng được.' : 'Dữ liệu đã ghi được giữ trong kho.']], [id].concat(dd).reduce((a, k) => { a[k] = [0, eff(k)[1]]; return a; }, {}), 'Đã tắt ' + name + (dd.length ? ' và công cụ phụ thuộc' : '') + '.'); }
+          else { const need = m[5].filter((d) => !eff(d)[0]); ask('Bật ' + name + ' · ' + scName, [['Bật', name + (need.length ? ' và ' + need.map((d) => NM[d]).join(', ') + ' ở Cơ bản' : '') + '.'], ['Giữ', isBook ? 'Cấu hình của Truyện Mùa gió chướng.' : 'Cấu hình các Quyển đang chỉnh riêng.']], [id].concat(need).reduce((a, k) => { a[k] = [1, eff(k)[1]]; return a; }, {}), 'Đã bật ' + name + '.'); } },
+        toA: () => { if (ro || adv) return; ask(name + ' · ' + scName, [['Đổi', name + ' · Cơ bản → Nâng cao.'], ['Bật', id === 'tl' ? 'Ngang, Làn trong thanh Timeline.' : (id === 'moc' ? 'Ai biết, tiết lộ và mốc đang thử.' : 'Các lối Nâng cao của ' + name + '.')], ['Giữ', 'Dữ liệu và thứ tự kể hiện tại.']], { [id]: [1, 'A'] }, 'Đã bật ' + name + ' Nâng cao.'); },
+        toB: () => { if (ro || !adv) return; ask(name + ' · ' + scName, [['Đổi', name + ' · Nâng cao → Cơ bản.'], ['Tắt', id === 'tl' ? 'Ngang, Làn và 3 làn đã lưu khỏi giao diện.' : 'Các lối Nâng cao khỏi giao diện.'], ['Giữ', id === 'tl' ? 'Cảnh, Arc, dữ liệu 3 làn. Lịch và Dữ kiện theo mốc vẫn dùng được ở mức hiện tại.' : 'Dữ liệu đã ghi.']], { [id]: [1, 'B'] }, 'Đã chuyển ' + name + ' về Cơ bản.'); } }; });
+    const P = st.pv;
+    const pack = st.pack === undefined ? true : st.pack;
+    const SC = [['story', 'Truyện · Mùa gió chướng', ''], ['book', 'Quyển 2 · Gió chướng', 'Theo Truyện, đổi riêng được']];
+    const STT = [['ok', 'Thường', ''], ['conf', 'Cấu hình đã đổi', 'khi mở xem trước'], ['ro', 'Kho chỉ đọc', 'vault.read_only']];
+    return Object.assign({
+      themeVars: TV[th], isRo: ro, roS: ro ? 'true' : 'false', isBook, mods, onCount: String(M.filter((m) => eff(m[0])[0]).length),
+      scopeLine: isBook ? 'Quyển 2 · Gió chướng · theo Truyện Mùa gió chướng, ' + Object.keys(bcfg).length + ' mục đổi riêng' : 'Truyện Mùa gió chướng · cách viết Kết hợp' + (pack ? ' + Trinh thám' : ''),
+      sbScope: 'Công cụ và kiểm tra · ' + scName,
+      kitChip: 'Kết hợp' + (pack ? ' + Trinh thám' : ''), boxOn: st.box ? 'true' : 'false', boxIsOn: !!st.box, boxTog: () => T({ box: !st.box }), boxClose: () => T({ box: false }), boxOpen: () => T({ box: true }),
+      hasPack: pack, noPack: !pack, packOn: pack ? 'true' : 'false', packTxt: pack ? 'Bật' : 'Tắt',
+      packTog: () => { if (ro) return; T({ box: false, pv: { title: 'Tắt gói Trinh thám · Mùa gió chướng', rows: [['Tắt', 'Mệnh đề và các lối tạo mới do gói này thêm.'], ['Giữ', '4 mệnh đề đã ghi, cách viết Kết hợp và các mục tự chỉnh.']], ch: { __pack: false }, done: 'Đã tắt gói Trinh thám.', conflict: stt === 'conf' } }); },
+      hasPv: !!P, pvTitle: P ? P.title : '', pvRows: P ? P.rows.map((r) => ({ k: r[0], t: r[1] })) : [], pvScope: scName, pvConflict: !!(P && P.conflict), pvDis: P && P.conflict ? 'true' : 'false',
+      pvReload: () => T({ pv: Object.assign({}, P, { conflict: false }) }), pvClose: () => T({ pv: null }),
+      pvApply: () => { if (!P || P.conflict) return; if (P.ch.__pack === false) { const s0 = snap(); const nc = Object.assign({}, cfg); nc.md = [0, 'B']; T(Object.assign({ pv: null, pack: false, cfg: nc }, toast(P.done, s0))); return; } const [o, s0] = put(P.ch); T(Object.assign({ pv: null }, o, toast(P.done, s0))); },
+      hasToast: !!st.toast, toastText: st.toast ? st.toast.text : '', toastUndo: !!(st.toast && st.toast.undo),
+      undo: () => T(Object.assign({}, st.toast.undo, { toast: { text: 'Đã hoàn tác.', undo: null } })),
+    }, dd('th', TH, th, 'th'), dd('stt', STT, stt, 'stt', { after: { pv: null, toast: null } }), dd('sc', SC, sc, 'sc', { after: { pv: null } }));
+  }
 }
-}
+
 </script>
 </body>
 </html>

@@ -1,212 +1,178 @@
 <!-- Sinh từ bang/T11-Cong-cu-theo-pham-vi.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
-Lilikan · T11 · Công cụ theo phạm vi
+Lilikan · T11 · Bộ công cụ theo phạm vi
+T11 · Công cụ và kiểm tra · thiết kế lại từ mẫu P-T11 ngày 17/12/2026, thay bảng T11 cũ, chưa ghép A0
+## Bộ công cụ theo phạm vi
+Khung trên là trang Công cụ và kiểm tra (A10) chạy thử trong khung A0. Đổi Phạm vi giữa Truyện và Quyển; bật, tắt hoặc đổi mức một công cụ để xem trước Bật, Tắt, Đổi, Giữ rồi mới áp. Chip Bộ công cụ mở hộp tóm tắt có gói đang bật. Lối vào từ Soạn thảo, Timeline, Wiki × Timeline và Cài đặt ở dưới.
 Chủ đề
-Sáng
-Giấy ấm
-Ngà
-Đồng cỏ
-Tối
-T11 · Soạn thảo, Truyện và Quyển · Công cụ và kiểm tra
-## Đổi công cụ từ chỗ đang viết rồi quay về đúng đoạn.
-Công cụ và kiểm tra dùng chung một trang với ba phạm vi. Cấu hình theo Truyện và Quyển quyết định lối vào nào xuất hiện. Khi đổi mức, tác giả xem phần sẽ đổi ngay tại chỗ và tiếp tục công việc sau khi áp.
-Chủ đề
-Đặt lại
-Tách từ P-T11 ở trang Thiết kế nháp. Chưa ghép vào A0. Giữ các mục mà bảng A chưa có, đối chiếu F5 ngày 17/12; số mục giữ theo bản nháp. F5 N3 ghi hai việc «Chưa có»: A0 đọc bộ công cụ của Truyện rồi ẩn lối vào khi mô-đun tắt (§6), đổi mức Cơ bản, Nâng cao an toàn (§7).
-Dùng ngay
-§6 Lối vào theo bộ công cụ đã áp
-Cần chỉnh
-§7 Đổi mức có xem trước và hoàn tác. Hoàn tác một lần đổi mức chưa có hợp đồng lệnh nền.
-Đối chiếu với các bảng A: bỏ §1–5 và §8–14: lối vào theo phạm vi và tinh chỉnh đã có ở A10 §1, §4; hộp Công cụ nâng cao và Gắn cảnh đã có ở A0; các mục còn lại là bảng tra của phần đã bỏ.
-### 6 · Lối vào theo bộ công cụ đã ápDùng ngay
-Theo 09 · Tính năng kết hợp, 17 §4.1–4.4 và T2 §4. Tra mức hiệu lực tại nơi thực thi, quyền đọc ở nguồn và quyền sửa ở nơi nắm Doc. Cập nhật các lối vào cùng lượt nhận cấu hình mới.
+Trạng thái
+LCông cụ và kiểm tra · Mùa gió chướng — Lilikan
+L
+Mùa gió chướng
+## Công cụ và kiểm tra
+Bộ công cụ · Mùa gió chướng
+Cách viếtKết hợp
+Gói đang bật
+Trinh thámThêm Mệnh đề, Manh mối
+Chưa bật gói đặc thù.
+Tinh chỉnh…
+Phạm vi
+Mục đổi riêng ở Quyển ghi «Khác Truyện»; còn lại «Theo Truyện».
+Kho chỉ đọc. Bạn có thể xem cấu hình hiện tại.
+Cơ bản
+Nâng cao
+Hoàn tác
+Cấu hình đã thay đổi. Tải cấu hình mới và xem lại tác động trước khi áp.
+Tải lại
+Hủy
+Áp thay đổi
+1
+### Mở Công cụ và kiểm tra đúng phạm vi
+A10 §1, §4
+Từ Soạn thảo, Thêm công cụ › Công cụ nâng cao › Mở Công cụ và kiểm tra của Quyển… mở A10 ở Quyển đang viết; từ trang Truyện, chip Bộ công cụ › Tinh chỉnh… mở A10 ở Truyện. Bảng lệnh có cùng lệnh. Quay lại hoặc Esc trả focus về chỗ mở.
+LSoạn thảo · Cầu Bến Gió — Lilikan
+Thêm công cụQuyển 2 · Gió chướng
+Mục lục
+Timeline
+Wiki
+Công cụ nâng cao ›
+Công cụ chưa bật ›
+Mở Công cụ và kiểm tra của Quyển…
+Mệnh đềTắt
+Dàn ý nâng caoTắt
+3 thao tác từ vùng viết (thay 4), 2 qua Bảng lệnh. Dòng đầu trang ghi phạm vi; Quyển kế thừa ghi «Theo Truyện Mùa gió chướng».
+Phạm vi
+Truyện hoặc Quyển hiệu lực của tab đang viết. Mục chỉnh riêng ở Quyển có nhãn «Khác Truyện».
+Thiếu Quyển
+«Chọn một Quyển để xem công cụ.»
+Mô-đun tùy chọn tắt
+Lối mở cấu hình vẫn có; chỉ lối thực thi của mô-đun bị ẩn.
+Còn chờ
+Cần chốt vị trí A0 của lối gọi thứ tư (F5/F2).
+2
+### Bật Ngang, Làn và đổi mức ngay tại tab
+17 §4.4 · A5 §5
+Hai lối đổi mức không phải rời tab: Timeline Cơ bản có nút Bật Ngang, Làn; Wiki × Timeline có mục Đổi mức ở menu Hiển thị (mở A10 phạm vi Truyện ở đúng dòng Dữ kiện theo mốc). Quyển đang xem và vị trí cuộn được giữ.
+LSoạn thảo · Mùa gió chướng · Timeline — Lilikan
+Thứ tự kể
+Cơ bảnBật Ngang, Làn
+Xem trước · Mùa gió chướng
+##### Bật Ngang, Làn
+ĐổiTimeline · Cơ bản → Nâng cao.
+BậtLối Ngang, Làn trong thanh Timeline.
+GiữCảnh, Arc và thứ tự kể hiện tại.
+Hủy
+Áp thay đổi
+2 thao tác tại tab (thay 5). Sau khi áp, thông báo có Hoàn tác; Ngang, Làn hiện trên thanh Timeline.
+LSoạn thảo · Mùa gió chướng · Wiki × Timeline — Lilikan
+Wiki × TimelineHiển thị · Gọn ▾
+Gọn
+Đầy đủ
+Đổi mức Wiki × Timeline…
+3 thao tác tới áp (thay 4 qua Cài đặt). Xem trước: Đổi Dữ kiện theo mốc Cơ bản → Nâng cao; Bật Ai biết, tiết lộ, mốc đang thử; Giữ Wiki và Timeline.
+3
+### Bật công cụ từ chỗ đang cần
+T2 §4 · T4 §3 · A11 §3
+Công cụ nâng cao (cuối ray, hoặc Thêm công cụ) liệt kê từng mô-đun một dòng với công tắc. Bấm công tắc mở xem trước tại chỗ, không chồng thêm lớp. Ở cột Timeline, khi Gắn cảnh còn thiếu mức, nút Xem cách bật gắn cảnh… mở cùng xem trước.
+Công cụ nâng caoQuyển 2 · Gió chướng
+Mệnh đềTheo dõi mệnh đề và lượt xuất hiện.
+Tắt
+Dàn ý nâng caoGắn đầu, cuối cảnh vào đoạn đã chọn.
+Tắt
+Bật Mệnh đề ở Quyển chưa dùng Wiki: xem trước ghi «Bật Mệnh đề và Wiki ở Cơ bản; Giữ cấu hình của Truyện». 2 thao tác từ hộp tới áp.
+LSoạn thảo · Cầu Bến Gió · cột Timeline — Lilikan
+Cột Timeline › Gắn cảnh · đã chọn đoạn 4–6
+Gắn cảnhCần Dàn ý nâng cao
+Gắn đầu và cuối cảnh vào đoạn đang chọn cần bật Dàn ý nâng cao cho Quyển.
+Xem cách bật gắn cảnh…
+Sau khi áp, trở lại bộ chọn cảnh trong cột Timeline với đoạn đang chọn được giữ. 2 thao tác từ cột tới áp.
+4
+### Bộ của tôi: đổi tên và xóa
+A10 §1 · A3 F24
+Menu ⋯ trên hàng bộ, hiện khi rê hoặc focus. Đổi tên mở form A3 tại chỗ (Enter lưu, Esc hủy, «Nhập tên bộ công cụ.» khi để trống). Xóa có xác nhận vì danh mục chưa hỗ trợ khôi phục.
+Bộ của tôi
+Bộ viết Mùa gió chướngKết hợp + Trinh thám · lưu 12/12
+Áp vào Truyện…
+Đổi tên…
+Xóa bộ…
+Bộ của tôi
+##### Xóa bộ «Bộ viết Mùa gió chướng»?
+Cấu hình đã áp vào Truyện và Quyển vẫn giữ nguyên.
+Hủy
+Xóa bộ
+2 thao tác tới form, 3 tới lưu hoặc xóa. «Chưa có bộ của tôi. Dùng Lưu thành bộ của tôi trên trang Công cụ và kiểm tra để tạo bộ.»
+5
+### A0 đọc bộ công cụ đã áp
+09 · 17 §4.2
+Mọi lối vào đọc cùng một cấu hình hiệu lực và cập nhật cùng lúc khi cấu hình đã lưu. Lõi luôn hiện theo quyền; thiếu phụ thuộc thì xem trước liệt kê mô-đun sẽ bật ở Cơ bản hoặc tắt theo.
 
-| Lối vào | Đã bật | Chưa đủ mức hoặc phụ thuộc | Tắt ở phạm vi đang dùng |
+| Lối vào | Đủ mức | Cơ bản, thiếu mức | Mô-đun tắt |
 |---|---|---|---|
-| Trang Truyện / Quyển | Hiện nút Wiki, Timeline và các mô-đun khả dụng ở đúng phạm vi. | Giữ lối vào Cơ bản. Mở phần Nâng cao qua cấu hình đúng Truyện hoặc Quyển. | Ẩn tab/nút của mô-đun. Công cụ và kiểm tra luôn có để cấu hình lại. |
-| Ray Soạn thảo, thanh Thêm, thanh nổi và menu đoạn | Hiện lệnh phù hợp với ngữ cảnh và quyền. Ray giữ thứ tự các mục còn lại. | Thanh mờ với chú thích khi thiếu mức. Cột có lối «Xem cách bật» nếu bản app hỗ trợ. | Ẩn lệnh, nút ray và tùy chọn chuột phải của mô-đun. Giữ lối Công cụ nâng cao để tra. |
-| Timeline Ngang / Làn và Wiki × Timeline | Hiện kiểu xem và lớp theo tính năng đã bật, đối chiếu từng cột theo Quyển. | Chỉ ra lớp thiếu, gợi ý cấu hình đúng phạm vi. Có mặt / Được nhắc còn dùng ở Cơ bản theo A5. | Ẩn lối mở chức năng đã tắt. Khi Dữ kiện theo mốc tắt, giữ Có mặt / Được nhắc nếu Wiki và Timeline còn khả dụng. Tab đã mở giữ phần đọc hợp lệ theo quyền. |
-| Bảng lệnh, mục gợi ý, Tìm kiếm | Lệnh và bộ lọc theo khả năng của phạm vi đang chọn. | Công cụ nâng cao… và lối xem cách bật còn khả dụng khi có đích cấu hình hợp lệ. | Ẩn thao tác mới và lọc theo nguồn đã tắt. Tìm bản văn lõi và liên kết hợp lệ vẫn mở. |
-| Liên kết sẵn, Dùng chung | Mở đúng mốc đã ghim theo quyền, giữ dấu nguồn. | Nếu thiếu lớp đọc, giữ phần đủ căn cứ và nêu lớp thiếu. | Đọc dữ kiện đã lưu nếu có quyền. Không có lệnh ghi mới hay tác vụ nền của khả năng tắt. |
-| Bản thảo độc lập và việc để sau | Áp phạm vi thực của nguồn dùng được, giữ lõi viết. | Bản thảo chưa có Truyện thì dùng quy tắc độc lập T4, không gán Quyển giả. | Ẩn lối chưa giao ở A0. Mục chỉ để tra có nhãn trạng thái và không có nút. |
+| Trang Truyện | Mục mô-đun theo mức Truyện. | Giữ mục Cơ bản; mục Nâng cao mở xem trước khi có lối tại chỗ. | Ẩn mục mô-đun; chip Bộ công cụ và Tinh chỉnh vẫn hiện. |
+| Trang Quyển | Theo Quyển hiệu lực; «Khác Truyện» ở mục chỉnh riêng. | Giữ mục Cơ bản theo Quyển. | Ẩn mục mô-đun; giữ Công cụ và kiểm tra của Quyển. |
+| Ray và thanh nổi | Nút theo T4, giữ thứ tự máy. | Ray mô-đun còn; phần Nâng cao có Xem cách bật. | Ẩn nút, bảng và lệnh; focus về Thêm công cụ nếu nút đang mở biến mất. |
+| Thêm công cụ | Lệnh đủ mức, kể cả lệnh đã ghim. | Giữ lệnh Cơ bản; lối xem trước khi cần thêm mức. | Ẩn lệnh, kể cả lệnh ghim; Công cụ nâng cao vẫn có thẻ cấu hình. |
+| Timeline | Ngang, Làn khi đủ mức; gắn cảnh theo Quyển. | Giữ Thứ tự kể; lối mục 2 và 3. | Ẩn lối Timeline; giữ neo và tài liệu; tab đang mở về Thứ tự kể. |
+| Bảng lệnh | Lệnh theo tab và phạm vi. | Lệnh Cơ bản; lệnh Nâng cao dẫn vào lối cấu hình. | Ẩn lệnh thực thi; giữ lệnh mở Công cụ và kiểm tra. |
 
-Mặc định
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Nâng mức › Áp
-Tắt Timeline › Áp
-### 7 · Đổi mức có xem trước và hoàn tácCần chỉnh
-Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.
-Mùa gió chướng › Truyện › Timeline
-#### Đổi mức Timeline
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Hoàn tác
-Mùa gió chướng › Truyện
-#### Xem trước tác động
-Timeline · Cơ bản → Nâng cao
-Bật
-Các công cụ của mức Nâng cao trong phạm vi đang chọn.
-Đổi
-Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.
-Tắt
-Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.
-Đổi
-Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.
-Bật kèm
-Wiki và Timeline ở Cơ bản.
-Tắt theo
-Lịch và thời gian thế giới, Dữ kiện theo mốc.
-Giữ
-Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.
-Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.
-Mức này đang có hiệu lực.
-Hủy
-Áp
-Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.
-### 7 · Đổi mức có xem trước và hoàn tácCần chỉnh
-Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.
-Mùa gió chướng › Truyện › Timeline
-#### Đổi mức Timeline
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Hoàn tác
-Mùa gió chướng › Truyện
-#### Xem trước tác động
-Timeline · Cơ bản → Nâng cao
-Bật
-Các công cụ của mức Nâng cao trong phạm vi đang chọn.
-Đổi
-Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.
-Tắt
-Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.
-Đổi
-Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.
-Bật kèm
-Tắt theo
-Giữ
-Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.
-Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.
-Mức này đang có hiệu lực.
-Hủy
-Áp
-Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.
-### 7 · Đổi mức có xem trước và hoàn tácCần chỉnh
-Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.
-Mùa gió chướng › Truyện › Timeline
-#### Đổi mức Timeline
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Hoàn tác
-Mùa gió chướng › Truyện
-#### Xem trước tác động
-Timeline · Cơ bản → Cơ bản
-Bật
-Các công cụ của mức Nâng cao trong phạm vi đang chọn.
-Đổi
-Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.
-Tắt
-Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.
-Đổi
-Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.
-Bật kèm
-Tắt theo
-Giữ
-Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.
-Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.
-Mức này đang có hiệu lực.
-Hủy
-Áp
-Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.
-### 7 · Đổi mức có xem trước và hoàn tácCần chỉnh
-Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.
-Mùa gió chướng › Truyện › Timeline
-#### Đổi mức Timeline
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Hoàn tác
-Mùa gió chướng › Truyện
-#### Xem trước tác động
-Timeline · Cơ bản → Tắt
-Bật
-Các công cụ của mức Nâng cao trong phạm vi đang chọn.
-Đổi
-Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.
-Tắt
-Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.
-Đổi
-Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.
-Bật kèm
-Tắt theo
-Lịch và thời gian thế giới, Dữ kiện theo mốc.
-Giữ
-Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.
-Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.
-Mức này đang có hiệu lực.
-Hủy
-Áp
-Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.
-### 7 · Đổi mức có xem trước và hoàn tácCần chỉnh
-Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.
-Mùa gió chướng › Truyện › Timeline
-#### Đổi mức Timeline
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Timeline · Nâng cao · Mùa gió chướng › Truyện
-Hoàn tác
-Mùa gió chướng › Truyện
-#### Xem trước tác động
-Timeline · Cơ bản → Nâng cao
-Bật
-Các công cụ của mức Nâng cao trong phạm vi đang chọn.
-Đổi
-Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.
-Tắt
-Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.
-Đổi
-Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.
-Bật kèm
-Tắt theo
-Giữ
-Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.
-Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.
-Mức này đang có hiệu lực.
-Hủy
-Áp
-Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.
-### 7 · Đổi mức có xem trước và hoàn tácCần chỉnh
-Theo F6 · Đổi mức Cơ bản, Nâng cao, A10 §3, A11 §3 và 17 §4.4. Thử phần nút gọi ở đây. Hộp phía dưới chỉ minh họa nhóm tác động và thao tác áp của mẫu A11.
-Mùa gió chướng › Truyện › Timeline
-#### Đổi mức Timeline
-Nâng mức
-Về Cơ bản
-Tắt Timeline
-Timeline · Tắt · Mùa gió chướng › Truyện
-Hoàn tác
-Mùa gió chướng › Truyện
-#### Xem trước tác động
-Timeline · Cơ bản → Tắt
-Bật
-Các công cụ của mức Nâng cao trong phạm vi đang chọn.
-Đổi
-Hiện các công cụ Cơ bản. Ẩn dữ liệu chỉ dùng ở Nâng cao nếu có.
-Tắt
-Ẩn công cụ và dừng lượt xử lý mới. Mô-đun phụ thuộc tắt theo.
-Đổi
-Bỏ lựa chọn riêng cho mục này và nhận mức hiện tại của Truyện.
-Bật kèm
-Tắt theo
-Lịch và thời gian thế giới, Dữ kiện theo mốc.
-Giữ
-Dữ liệu đã ghi, liên kết, lịch sử và lựa chọn riêng khác.
-Ẩn 2 làn góc nhìn. Các cảnh và liên kết của chúng vẫn còn.
-Mức này đang có hiệu lực.
-Hủy
-Áp
-Hủy hoặc Esc giữ mức cũ. Áp thành công mới đổi lối vào và hiện Hoàn tác. Hộp nhận phạm vi, mức cũ/mới, dữ liệu ẩn, mức phụ thuộc và nguồn bị ảnh hưởng. Lượt ghi lỗi giữ phần đang sửa cùng lựa chọn để tác giả tiếp tục.
+6
+### Mặc định cho Truyện mới
+A1.2 #88 · A10 §1
+Ở Cài đặt › Dữ liệu (theo B4): cách viết mặc định là Kết hợp, gói đặc thù chọn nhiều qua bộ chọn A12, tinh chỉnh từng công cụ thu gọn sẵn và dùng cùng hàng mô-đun như khung trên.
+Mặc định cho Truyện mớiCài đặt › Dữ liệu
+Cách viếtĐặt nhóm công cụ nền khi tạo Truyện.
+Kết hợp
+Gói đặc thùChọn nhiều; thêm công cụ theo nhu cầu của Truyện.
+Chưa chọn
+▸ Tinh chỉnh từng công cụ10 mô-đun · thu gọn sẵn
+Thay đổi dùng cho Truyện tạo từ bây giờ.
+Thao tác
+3 từ thanh điều hướng (Cài đặt, Dữ liệu, dòng).
+Trạng thái
+«Chưa chọn gói đặc thù.» · «Không lưu được mặc định. Thử lại.» · kho khóa chỉ xem.
+Còn chờ
+Cần chốt lệnh đọc/ghi mặc định phạm vi Thư viện và cách sao giá trị lúc tạo Truyện.
+7
+### Lối vào, số thao tác và chỗ ghép vào A0
+F2 · F5 N3
+Một lần bấm hoặc phím là một thao tác; tính tới lúc áp. Không gán phím mới; khi Telex/VNI đang ghép, Enter và Esc thuộc bộ gõ.
+
+| Việc | Đường đi | Thao tác | Lối ra, focus |
+|---|---|---|---|
+| A10 của Quyển | Thêm công cụ › Công cụ nâng cao › Mở Công cụ và kiểm tra của Quyển…; Bảng lệnh | 3 / 2 | Quay lại, Esc về chỗ mở |
+| Tinh chỉnh của Truyện | Trang Truyện › chip Bộ công cụ › Tinh chỉnh… | 2 | Focus tiêu đề khối Tinh chỉnh |
+| Tắt gói | Chip Bộ công cụ › công tắc gói › Áp thay đổi | 3 | Về chip; gói tắt rời hộp |
+| Tắt, đổi mức mô-đun | A10 › công tắc hoặc nút đoạn mức › Áp thay đổi | 2 | Về điều khiển gốc |
+| Ngang, Làn | Timeline › Bật Ngang, Làn › Áp thay đổi | 2 | Giữ tab và cuộn |
+| Wiki × Timeline | Hiển thị › Đổi mức Wiki × Timeline… › Áp thay đổi | 3 | Về tab, giữ Chương |
+| Gắn cảnh | Cột Timeline › Xem cách bật gắn cảnh… › Áp thay đổi | 2 | Về bộ chọn cảnh |
+| Bộ của tôi | A10 › Bộ của tôi › ⋯ › Đổi tên… / Xóa bộ… | 2 + 1 | Về hàng |
+
+#### Ghép vào A0
+
+| Chỗ trong A0 | Thay đổi | Bảng luồng cập nhật |
+|---|---|---|
+| Soạn thảo › Thêm công cụ | Công cụ nâng cao có dòng Mở Công cụ và kiểm tra của Quyển… và công tắc từng mô-đun mở xem trước. | F2 s4, s6; F5 N3 |
+| Trang Truyện · chip Bộ công cụ | Hộp tóm tắt: cách viết, gói đang bật có công tắc, Tinh chỉnh…. | F4 trang Truyện; F5 N3 |
+| A10 Công cụ và kiểm tra | Mọi thay đổi đi qua xem trước Bật/Tắt/Đổi/Giữ; Phạm vi Truyện, Quyển. | F5 N3 |
+| Timeline, Wiki × Timeline | Nút Bật Ngang, Làn; mục Đổi mức trong Hiển thị. | F2 t2, t3; F5 N7 |
+| Cột Timeline · Gắn cảnh | Xem cách bật gắn cảnh… khi thiếu mức. | F5 N3 |
+| Cài đặt › Dữ liệu | Khối Mặc định cho Truyện mới. | A1.2 #88 |
+
+8
+### Trạng thái và phần còn chờ chốt
+Chọn Trạng thái ở đầu bảng để xem trong khung chạy thử.
+
+| Trạng thái | Hiện thế nào | Mã |
+|---|---|---|
+| Thường | «Theo Truyện Mùa gió chướng.» | — |
+| Đang áp | «Đang áp thay đổi…» trên nút; giữ phạm vi và phần đang sửa. | — |
+| Cấu hình đã đổi | Trong xem trước: dải cảnh báo và Tải lại; Áp mờ tới khi xem lại. | conflict.state |
+| Kho chỉ đọc | Dải cảnh báo; công tắc và mức mờ đi. | vault.read_only |
+| Không đủ quyền | «Không đủ quyền để lưu cấu hình. Mở lại kho với quyền ghi rồi xem lại thay đổi.» | — |
+
+#### Còn chờ chốt
+Cần chốt Hợp đồng hoàn tác một lượt đổi mức (cfg_module_set) và mã lỗi riêng của cấu hình.
+Cần chốt Nguồn số đếm trong xem trước theo phụ thuộc và theo Quyển.
+Cần chốt Khóa tính năng Dàn ý nâng cao (F5, 17).
+Cần chốt Hợp đồng đọc, lưu, đổi tên, xóa Bộ của tôi và khôi phục.

@@ -175,7 +175,7 @@ Mỗi lần ghép một mục: chuyển sang token và lớp chung, đối chi�
 | 27 | Lịch hư cấu, thời gian đặc biệt | A16, A17 | Hai bảng chạy được · chưa ghép (F5 N6) |
 | 28 | Quan hệ Wiki × Wiki | A18 | Bảng A18 chạy được · A0 hồ sơ có danh sách quan hệ; còn: tab Quan hệ, sơ đồ, họ 17 Khác (F5 N4) |
 | 29 | Khung cửa sổ và sự cố | A19 (P-B16, P-B17) | Bảng A19 chạy được, dùng cho phiếu dựng P-B16, P-B17 · còn: màn khôi phục phiên (F5 N14) |
-| 30 | Công cụ theo phạm vi, Cài đặt còn lại, Bảng lệnh và cửa sổ | T11, T12, T16 (tách từ mẫu P-T11, P-T12, P-T16) | Chưa ghép A0 · chờ duyệt PR #313, #308, #310 và chỉnh hợp P-T21 (F5 N3, N9, N8) |
+| 30 | Công cụ theo phạm vi, Cài đặt còn lại, Bảng lệnh và cửa sổ | T11, T12, T16 (tách từ mẫu P-T11, P-T12, P-T16) | Chưa ghép A0 · PR mẫu đã đóng 17/12; chờ phiếu P-T11, P-T12, P-T16 vẽ lại và chỉnh hợp P-T21 (F5 N3, N9, N8) |
 
 ### 5 · Navbar, dải tiêu đề và menu theo chủ đề
 Ghi nhận 16/12 (mục #87): thanh điều hướng, dải tiêu đề cửa sổ và các mảng đậm nổi trên nền (toast, nút chính) chưa đi theo chủ đề. Biến thể đi kèm chủ đề, người dùng không chọn riêng. Đã chốt 16/12: Sáng, Tối dùng Đậm theo tông; Giấy ấm, Ngà, Đồng cỏ dùng Nhạt cùng nền. Đã áp vào năm chủ đề của A0; các bảng khác chưa đổi. Menu nổi (⋯, Thêm, danh sách thả xuống) vẽ kèm để so cùng thanh.

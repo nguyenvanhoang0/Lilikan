@@ -21,6 +21,16 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Thay đổi canvas đã đồng bộ
 
+### 17/12 tối · Bảng T vẽ lại từ mẫu nháp; A0 ghép Lưu trữ; dọn trang nháp
+
+Canvas phiên bản `1797521026-cef4`. Chép 16 bảng đổi và `canvas.json` (sha256 `ec223b81…`); bỏ 6 bảng nháp `P-T08`, `P-T11`, `P-T12`, `P-T15`, `P-T16`, `P-T20` (PR mẫu #306, #307, #308, #310, #311, #313 đã đóng). `bang/` khớp canvas từng byte (63 bảng). Sinh lại `van-ban/`.
+
+- **Bảng T vẽ lại (Trang tổng):** `T09` Xóa, lưu trữ và khôi phục; `T10` Chọn đích, xem trước và xác nhận; `T11` Bộ công cụ theo phạm vi; `T12` Cài đặt còn lại; `T15` Mệnh đề trong Soạn thảo; `T16` Bảng lệnh và cửa sổ; `T20` Phiên bản và nhánh. Mỗi bảng lấy luồng của mẫu P-T, dựng lại theo thiết kế chính: khung A0 chạy thử, 5 chủ đề, chỉ dùng điều khiển A1.1 §4; cuối bảng có «Lối vào, số thao tác và chỗ ghép vào A0», «Ghép vào A0», «Còn chờ chốt». `T11`, `T12`, `T16` thay bản tách 17/12 chiều. Chưa ghép A0, trừ T09.
+- **A0 ghép T09:** Thư viện có nhóm **Lưu trữ** (lọc Loại, Truyện; 24 mục mỗi trang; Khôi phục kèm Hoàn tác; Xóa vĩnh viễn; hộp «Bến đợi» khi mục cha cũng đang lưu trữ), tab Lưu trữ ở trang chủ; lệnh Lưu trữ trong menu tài liệu và menu ⋯ của Thư viện báo toast có Hoàn tác, Mở Lưu trữ. Dòng A0 đổi: [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §B, §C1 và phiếu P-T11 đã sửa.
+- **Ba quyết định 17/12** (đã ghi ở repo): Thư viện 24 mục mỗi trang (A0 chọn 12/24/48, P10b «Tự chọn · 24»); `#` trong Bảng lệnh là tìm thẻ (A11 §1, §3; A3 F19); bỏ Ctrl+Alt+N khỏi danh mục phím của A0.
+- **F5, A1.2:** bỏ số PR mẫu đã đóng; dòng nhóm ghi «mẫu cũ ở trang Thiết kế nháp, vẽ lại theo phiếu». Hai bảng này **chưa** cập nhật theo các bảng T mới (F5 N1, N2, N3, N5, N8, N9, N11; A1.2 §4 hàng 30); A1.2 #57 còn ghi «# Chương».
+- **A1.0:** 6 trang, 62 bảng; Trang tổng 23 bảng; trang nháp còn ghi chép `P-kiem-tra-7-phieu`. Canvas có thêm «Page 7» với một khung trống (`Artboard-ayql`).
+
 ### 17/12 · Rà soát F5 và các trang F; đo lại F4; dọn canvas
 
 Canvas phiên bản `1797472615-e7f8`. Chép lại mọi bảng và `canvas.json` (sha256 `9117b9c8…`); `bang/` lại khớp canvas từng byte. Thêm `T11`, `T12`, `T16` (trang tổng, tách từ mẫu nháp, chưa ghép A0) và 6 bảng nháp `P-T08`, `P-T11`, `P-T12`, `P-T15`, `P-T16`, `P-T20` (trang Thiết kế nháp, bản của PR #306, #313, #308, #307, #310, #311). Bỏ `A1-2-Quyet-dinh-va-lo-trinh-ban-sao`. Sinh lại `van-ban/`.
@@ -98,7 +108,7 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (278 dòng) |
+| A0 ⚙ | A0 · Trang tổng · navbar, thanh trạng thái, Thư viện kiểu Kệ (Truyện ở đầu, mục khác bên dưới) và trang Truyện, Timeline | [html](bang/A0-Trang-tong.dc.html) | [md](van-ban/A0-Trang-tong.md) (299 dòng) |
 | A1.2 | A1.2 · Quyết định và lộ trình ghép · các chỗ đã chốt, hai cách trình bày Thư viện, thiết lập trong Cài đặt, thứ tự ghép | [html](bang/A1-2-Quyet-dinh-va-lo-trinh.dc.html) | [md](van-ban/A1-2-Quyet-dinh-va-lo-trinh.md) (214 dòng) |
 | A6 | A6 · Mô phỏng gợi ý Wiki · chậu mai của ông Bảy · 5 nhân vật, 7 chương · phiên bản + nhóm + gợi ý theo lô · số liệu cần | [html](bang/A6-Mo-phong-goi-y.dc.html) | [md](van-ban/A6-Mo-phong-goi-y.md) (75 dòng) |
 | A7 | A7 · Duyệt Wiki sau Chương · chậu cây vỡ ở Chương 20 · xuất hiện theo cảnh, hồ sơ mới, cập nhật, mệnh đề dùng chung, man | [html](bang/A7-Duyet-Wiki-sau-chuong.dc.html) | [md](van-ban/A7-Duyet-Wiki-sau-chuong.md) (80 dòng) |
@@ -114,15 +124,19 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 | A19 ⚙ | A19 · Khung cửa sổ riêng và sự cố (09/12) · thanh khung 36 px; P-B16 ba đường đóng, năm màn; P-B17 mở lần hai; màn Chưa mở kho; tham số `[cua_so]` | [html](bang/A19-Khung-cua-so-va-su-co.dc.html) | [md](van-ban/A19-Khung-cua-so-va-su-co.md) (188 dòng) |
 | B4 ⚙ | B4 · Cài đặt › Dữ liệu (P-T05, gộp A20) · kho, sao lưu, phục hồi Toàn Thư viện, nhập gói và mục trùng, xuất Markdown, việc nền, bảng lỗi, đối chiếu | [html](bang/B4-Cai-dat.dc.html) | [md](van-ban/B4-Cai-dat.md) (324 dòng) |
 | B5 ⚙ | B5 · Tìm toàn kho (P-T06) · Cơ bản và Nâng cao, kết quả theo Đoạn, Chương, Quyển có mẫu số, hồ sơ Wiki theo tên và bí danh, xem nhanh, đích khi mở theo P-C15 · đã ghép vào trang Tìm kiếm của A0 | [html](bang/B5-Tim-toan-kho.dc.html) | [md](van-ban/B5-Tim-toan-kho.md) (182 dòng) |
-| T11 ⚙ | T11 · Công cụ theo phạm vi · tách từ trang nháp, chưa ghép A0 | [html](bang/T11-Cong-cu-theo-pham-vi.dc.html) | [md](van-ban/T11-Cong-cu-theo-pham-vi.md) (212 dòng) |
-| T12 ⚙ | T12 · Cài đặt còn lại · tách từ trang nháp, chưa ghép A0 | [html](bang/T12-Cai-dat-con-lai.dc.html) | [md](van-ban/T12-Cai-dat-con-lai.md) (655 dòng) |
-| T16 ⚙ | T16 · Bảng lệnh và cửa sổ · tách từ trang nháp, chưa ghép A0 | [html](bang/T16-Bang-lenh-va-cua-so.dc.html) | [md](van-ban/T16-Bang-lenh-va-cua-so.md) (145 dòng) |
+| T09 ⚙ | T09 · Xóa, lưu trữ và khôi phục · Thư viện › Lưu trữ chạy thử, vẽ lại từ P-T09, chưa ghép A0 | [html](bang/T09-Xoa-luu-tru-khoi-phuc.dc.html) | [md](van-ban/T09-Xoa-luu-tru-khoi-phuc.md) (268 dòng) |
+| T10 ⚙ | T10 · Chọn đích, xem trước và xác nhận · trang Quyển chạy thử, vẽ lại từ P-T10, chưa ghép A0 | [html](bang/T10-Chon-dich-xem-truoc.dc.html) | [md](van-ban/T10-Chon-dich-xem-truoc.md) (285 dòng) |
+| T11 ⚙ | T11 · Bộ công cụ theo phạm vi · A10 chạy thử, vẽ lại từ P-T11, chưa ghép A0 | [html](bang/T11-Cong-cu-theo-pham-vi.dc.html) | [md](van-ban/T11-Cong-cu-theo-pham-vi.md) (178 dòng) |
+| T12 ⚙ | T12 · Cài đặt còn lại · Cài đặt chạy thử, vẽ lại từ P-T12, chưa ghép A0 | [html](bang/T12-Cai-dat-con-lai.dc.html) | [md](van-ban/T12-Cai-dat-con-lai.md) (223 dòng) |
+| T15 ⚙ | T15 · Mệnh đề trong Soạn thảo · tab Mệnh đề chạy thử, vẽ lại từ P-T15, chưa ghép A0 | [html](bang/T15-Menh-de-trong-soan-thao.dc.html) | [md](van-ban/T15-Menh-de-trong-soan-thao.md) (108 dòng) |
+| T16 ⚙ | T16 · Bảng lệnh và cửa sổ · Bảng lệnh, Mở nhanh chạy thử, vẽ lại từ P-T16, chưa ghép A0 | [html](bang/T16-Bang-lenh-va-cua-so.dc.html) | [md](van-ban/T16-Bang-lenh-va-cua-so.md) (124 dòng) |
+| T20 ⚙ | T20 · Phiên bản và nhánh · cột Phiên bản chạy thử, vẽ lại từ P-T20, chưa ghép A0 | [html](bang/T20-Phien-ban-va-nhanh.dc.html) | [md](van-ban/T20-Phien-ban-va-nhanh.md) (102 dòng) |
 
 ## Tổng quan
 
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 63 bảng; các đầu mục trong từng trang (dựng lại 17/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
+| A1.0 ⚙ | A1.0 · Mục lục · 6 trang, 62 bảng; các đầu mục trong từng trang (dựng lại 17/12) | [html](bang/A1-0-Muc-luc.dc.html) | [md](van-ban/A1-0-Muc-luc.md) (65 dòng) |
 | A1.1 | A1.1 · Nền tảng chung · token màu 5 chủ đề, navbar, thanh trạng thái, 6 loại điều khiển, khối và thẻ thu gọn được | [html](bang/A1-1-Nen-tang-chung.dc.html) | [md](van-ban/A1-1-Nen-tang-chung.md) (158 dòng) |
 | A3 | A3 · Form nhập liệu · ba tầng (phải điền · đoán sẵn · tùy chọn), bộ icon dùng chung, thành phần mới, 23 form (bản đầu A2 | [html](bang/A3-Form-thiet-ke-lai.dc.html) | [md](van-ban/A3-Form-thiet-ke-lai.md) (612 dòng) |
 | A4 | A4 · Bộ icon gắn mục · 106 icon, 9 nhóm cho Timeline, Wiki, Ý tưởng · bảng chọn F27 · quy tắc | [html](bang/A4-Bo-icon.dc.html) | [md](van-ban/A4-Bo-icon.md) (163 dòng) |
@@ -178,14 +192,15 @@ Canvas phiên bản `1796777652-0773`. Bản sao `bang/A0-Trang-tong.dc.html` ch
 
 ## Thiết kế nháp
 
+Các mẫu P-T đã chỉnh lý thành bảng T ở Trang tổng (17/12 tối); trang còn ghi chép đối chiếu.
+
 | Mã | Nội dung | HTML | Văn bản |
 |---|---|---|---|
-| P-T08 ⚙ | P-T08 · Mức công cụ khi tạo Truyện · mẫu nháp, PR #306 | [html](bang/P-T08-mac-dinh-a0.dc.html) | [md](van-ban/P-T08-mac-dinh-a0.md) (194 dòng) |
-| P-T11 ⚙ | P-T11 · Công cụ theo phạm vi · mẫu nháp, PR #313 | [html](bang/P-T11-bo-cong-cu.dc.html) | [md](van-ban/P-T11-bo-cong-cu.md) (1387 dòng) |
-| P-T12 ⚙ | P-T12 · Cài đặt còn lại · mẫu nháp, PR #308 | [html](bang/P-T12-cai-dat.dc.html) | [md](van-ban/P-T12-cai-dat.md) (1018 dòng) |
-| P-T15 ⚙ | P-T15 · Mệnh đề · mẫu nháp, PR #307 | [html](bang/P-T15-menh-de.dc.html) | [md](van-ban/P-T15-menh-de.md) (3493 dòng) |
-| P-T16 ⚙ | P-T16 · Bảng lệnh và cửa sổ · mẫu nháp, PR #310 | [html](bang/P-T16-bang-lenh-va-cua-so.dc.html) | [md](van-ban/P-T16-bang-lenh-va-cua-so.md) (356 dòng) |
-| P-T20 ⚙ | P-T20 · Phiên bản và nhánh · mẫu nháp, PR #311 | [html](bang/P-T20-phien-ban-va-nhanh.dc.html) | [md](van-ban/P-T20-phien-ban-va-nhanh.md) (1620 dòng) |
+| Ghi | Ghi chép · đối chiếu 7 phiếu T (17/12) | [html](bang/P-kiem-tra-7-phieu.dc.html) | [md](van-ban/P-kiem-tra-7-phieu.md) (26 dòng) |
+
+## Page 7
+
+Trang tạo thêm trên canvas, chỉ có một khung trống «Artboard 1» (`bang/Artboard-ayql.dc.html`); chép để bản sao khớp canvas, không có nội dung thiết kế.
 
 ## Còn lại
 
