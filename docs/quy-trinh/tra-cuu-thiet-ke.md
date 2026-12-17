@@ -231,4 +231,11 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| (chưa có) | | | | | |
+| Trang Lưu trữ dùng chung | P-T09 | đã vẽ | T09 · Xóa, lưu trữ, khôi phục (đã ghép A0) | Thư viện › Lưu trữ, cho mọi loại có vòng đời Lưu trữ | B1, lọc A12 theo loại và Truyện, 24 mục mỗi trang; Khôi phục có Hoàn tác và Xóa vĩnh viễn dùng mẫu có sẵn. |
+| Dòng số Chương trước → sau | P-T10 | đã vẽ | T10 · Chọn đích, xem trước | Tạo Chương từ bản thảo, Dời, Gom, đổi thứ tự | Biến thể nội dung của A11 và hộp Dời: hiện phạm vi, vị trí và số đổi. |
+| Kết quả theo từng tệp trong vùng tải ảnh | P-T10 | đã vẽ | T10 · Chọn đích, xem trước | Kho ảnh, F26 Ảnh và bìa | Mở rộng vùng nhận ảnh của F26 với tiến trình B4 và lỗi kèm tên từng tệp. |
+| Hàng mô-đun theo phạm vi | P-T11 | đã vẽ | T11 · Công cụ theo phạm vi | Cài đặt › Mặc định cho Truyện mới; ghép A10 | Biến thể dòng thiết lập và A12: tên, mô tả một dòng, công tắc; mô-đun có mức thêm menu mức. |
+| Áp bộ danh sách dùng chung: Chép hoặc Tham chiếu | P-T12 | đã vẽ | T12 · Cài đặt còn lại | Tạo Truyện; Cài đặt của Truyện | Biến thể A3 F16 và A12: phân biệt bản riêng, bộ tham chiếu theo Thư viện, lối «Chuyển thành bản riêng…». |
+| Trang Trợ giúp ngoại tuyến và giấy phép | P-T12 | đã vẽ | T12 · Cài đặt còn lại | Cài đặt › Trợ giúp | Dòng thiết lập và khối thu gọn A1.1; tài liệu đọc trong bản cài. |
+| Mốc trên sơ đồ A13 | P-T20 | đã vẽ | T20 · Phiên bản và nhánh | Bản đồ phiên bản, sơ đồ nhánh | Biến thể chấm A13: vùng bấm 24 px trở lên tách khỏi kích thước chấm; một menu cho chuột và bàn phím. |
+| Dải chuyển chỗ khác nhau | P-T20 | đã vẽ | T20 · Phiên bản và nhánh | So sánh phiên bản; đối chiếu bản dịch | Nút chung Chỗ trước / Chỗ kế tiếp, số thứ tự ở giữa; phím ← → khi focus trong dải. |
