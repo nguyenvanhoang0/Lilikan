@@ -231,5 +231,5 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Dòng số Chương trước → sau | P-T10 | đang vẽ | Hộp chọn đích, xem trước và xác nhận · xem trước tác động | Tạo Chương từ bản thảo, Dời, Gom, đổi thứ tự | Biến thể nội dung của A11 và hộp Dời. Hiện phạm vi, vị trí và số đổi; dùng chung khung sẵn có. |
-| Kết quả theo từng tệp trong vùng tải ảnh | P-T10 | đang vẽ | Hộp chọn đích, xem trước và xác nhận · tải ảnh | Kho ảnh, F26 Ảnh và bìa | Mở rộng vùng nhận ảnh của F26 với tiến trình B4 và lỗi kèm tên từng tệp; F26 chỉ lưu một bìa. |
+| Dòng số Chương trước → sau | P-T10 | đã vẽ | [Hộp chọn đích, xem trước và xác nhận · mục 2 và 6](../thiet-ke/mau/P-T10/hop-chon-dich.html#target) | Tạo Chương từ bản thảo, Dời, Gom, đổi thứ tự | Biến thể nội dung của A11 và hộp Dời. Hiện phạm vi, vị trí và số đổi; dùng chung khung sẵn có. |
+| Kết quả theo từng tệp trong vùng tải ảnh | P-T10 | đã vẽ | [Hộp chọn đích, xem trước và xác nhận · mục 4](../thiet-ke/mau/P-T10/hop-chon-dich.html#upload) | Kho ảnh, F26 Ảnh và bìa | Mở rộng vùng nhận ảnh của F26 với tiến trình B4 và lỗi kèm tên từng tệp; F26 chỉ lưu một bìa. |

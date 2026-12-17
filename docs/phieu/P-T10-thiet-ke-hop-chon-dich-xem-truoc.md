@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N2 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -71,14 +71,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Mục 1, áp dụng nhãn F5 trên canvas gốc: phần cập nhật F1, F2, F4, F5 nằm ở mục 16 của mẫu HTML để P-T21 ghép.
+  - Mục 5, kiểm phím mới: phiếu dùng phím hiện có theo §A6.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -87,4 +89,11 @@ Vẽ lại màn B4 (đã chốt, dựng ở P-B26); xuất Word, EPUB, PDF thậ
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 2/2 mục phiếu. Đã tra `tra-cuu-thiet-ke.md` 13–115, 116–228 và §D trên main/PR mở; `vb/` Trang-thai 7–30, 41–52; A1.1 7–41; A1.2 #84; A3 598–602; A11 35–99; B1 10–25, B2 10–40, B3 10–37; B4 19–70, 88–125, 155–275; F1 17–83, F2 16–29 và dữ liệu dòng 999, F4 15–48 và dữ liệu dòng 1026, F6 17–26, 32–35, F7 153–181, F8 90–109; T4 28–45, P10b 57–62. A0 bản chữ 19–51, 178–212 để tìm neo Gom, Nhãn và lối Dời trong Tài liệu còn thiếu ở bảng rời. A10 xem kiểu, đầu trang và mục 1. Đặc tả 09 223–245, 824–850, 1029–1051, 1194; 16 116–154; 17 52–82, 289–298, 567–583, 644–661; danh mục lỗi/lệnh v0 tra các mã và lệnh trong bảng đối chiếu.
+- **Mẫu** [Hộp chọn đích, xem trước và xác nhận](../thiet-ke/mau/P-T10/hop-chon-dich.html), đối chiếu bản sao tại `3b8410b`. Mục 16 có phần cập nhật F1, F2, F4, F5 để ghép.
+- **Số đo** Dời/Gom mở trong ≤3 thao tác ở vùng viết hoặc Quyển; Nhãn đổi xong trong ≤3. Gom từ Thư viện 4 → 3, Nhãn mở 5 → 4. Bước chọn/xem trước tối đa 6 điều khiển, 283 ký tự; đích ≥24 px ở 1440 và 1100 px. Đo riêng việc dời nhóm cuối menu Truyện 49/1.283 → 49/1.283. Đã thử Chromium và giả lập Tương phản cao; Telex/VNI và Windows thật chờ kiểm khi dựng.
+- **Thành phần mới** Dòng số Chương trước → sau, kết quả theo từng tệp trong vùng tải ảnh. Đăng ký riêng ở [#345](https://github.com/nguyenvanhoang0/Lilikan/pull/345); ưu tiên gộp đăng ký trước phiếu thiết kế.
+- **Phím mới** Không có.
+- **Cần chốt** Hợp đồng xem trước, đổi nhãn, giới hạn và biên nhận ảnh, nhập tệp rời, chuyển kho chủ động. Xem mục 17.
+- **Tiêu hao** % hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không hiển thị cho phiên Codex này. 1 phiên.
+- **Câu hỏi cho chủ dự án** Chốt tập nhãn và tác vụ chuyển sang Tiến độ, trường hợp mốc cũ chưa rõ kiểu neo, lựa chọn đích cho sao lưu Truyện, và bìa/mục lục/Wiki/ghi chú khi giao định dạng phát hành?

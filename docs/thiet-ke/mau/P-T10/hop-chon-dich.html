@@ -1,0 +1,847 @@
+<!doctype html>
+<!-- Dữ liệu mẫu tạm, không phải hợp đồng. Mọi thao tác chỉ đổi trạng thái trong trang. -->
+<html lang="vi" data-chu-de="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilikan · Hộp chọn đích, xem trước và xác nhận</title>
+<style>
+:root {
+  --bg:#F3F5F2; --bg2:#E9EEE9; --surface:#FFFFFF; --ink:#20302A; --ink2:#3A4A42;
+  --muted:#58655E; --line:rgba(32,48,42,.16); --line2:rgba(32,48,42,.09); --ctl:#77857D;
+  --accent:#325F4B; --onAccent:#FFFFFF; --sel:#E3EAE4; --focus:#1D5FD0;
+  --warn:#8F5409; --errText:#8A2A1D; --color-toast:var(--bg2);
+}
+[data-chu-de="giay"] {
+  --bg:#F4EFE3; --bg2:#EFE9DB; --surface:#FFFAEE; --ink:#2C332A; --ink2:#3D453A;
+  --muted:#5C6558; --line:rgba(44,51,42,.16); --line2:rgba(44,51,42,.09);
+  --ctl:#7A8274; --accent:#3C624F; --sel:#E6E2D0;
+}
+[data-chu-de="nga"] {
+  --bg:#FAF8F0; --bg2:#F2F4EC; --surface:#FFFCF4; --ink:#26382C; --ink2:#3D4F43;
+  --muted:#5F6F62; --line:rgba(50,74,57,.15); --line2:rgba(50,74,57,.09);
+  --ctl:#7A887D; --accent:#3E6B56; --sel:#E9EEE5;
+}
+[data-chu-de="dongco"] {
+  --bg:#EEF2E8; --bg2:#E4EEE3; --surface:#FCFAF4; --ink:#24312B; --ink2:#3A4A41;
+  --muted:#56655C; --line:rgba(36,49,43,.15); --line2:rgba(36,49,43,.09);
+  --ctl:#76857B; --accent:#3E6B56; --sel:#DAE8DD;
+}
+[data-chu-de="dark"] {
+  color-scheme:dark; --bg:#19231F; --bg2:#141C18; --surface:#232F28; --ink:#E7EFE8; --ink2:#CBD6CE;
+  --muted:#A9B8AD; --line:rgba(235,245,234,.16); --line2:rgba(235,245,234,.09);
+  --ctl:#8C9C92; --accent:#ABD2B8; --onAccent:#19231F; --sel:#2D4034; --focus:#8DB8FF;
+  --warn:#E8C27A; --errText:#F4B3A6;
+}
+@media (forced-colors: active) {
+  .tkx { --bg:Canvas; --bg2:Canvas; --surface:Canvas; --color-toast:Canvas; --ink:CanvasText;
+    --ink2:CanvasText; --muted:CanvasText; --line:CanvasText; --line2:CanvasText; --ctl:ButtonText;
+    --accent:Highlight; --onAccent:HighlightText; --sel:Canvas; --focus:Highlight; --warn:CanvasText; --errText:CanvasText; }
+  .tkx [aria-pressed="true"], .tkx [data-drag-over="true"] { outline:2px solid Highlight; }
+}
+body { margin:0; }
+.tkx { font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh; }
+.tkx * { box-sizing:border-box; }
+.tkx .tk-pg { max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px; }
+.tkx h1 { margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:38px;line-height:1.15; }
+.tkx h2 { margin:0 0 6px;font-size:21px;font-weight:600; }
+.tk-kick { margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600; }
+.tk-lead { margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px; }
+.tk-sub { margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px; }
+.tk-row { display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+.tk-box { border:1px solid var(--line);border-radius:14px;background:var(--surface); }
+.tk-top { display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2); }
+.tk-top .crumb { font-size:12px;color:var(--muted); }
+.tk-top h3 { margin:2px 0 0;font-size:18px;font-weight:600; }
+.tk-note { margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6; }
+.tk-app { overflow:hidden; font-size:14px; --small:12px; --heading:18px; }
+.tk-app h3,.tk-app h4 { font-size:var(--heading); }
+.tk-app p,.tk-app h4 { margin:0; }
+.tk-app .pad { padding:18px 20px; }
+.tk-app p + p { margin-top:6px; }
+.controls { margin-top:18px; }
+button, select, summary { font:inherit;cursor:pointer; }
+.btn, .dd { display:inline-flex;align-items:center;justify-content:center;min-height:32px;min-width:32px;padding:5px 12px;
+  background:var(--surface);border:1px solid var(--ctl);border-radius:6px;color:var(--ink);text-decoration:none; }
+.btn:hover, summary:hover, .dd:hover, .btn[aria-pressed="true"] { background:var(--sel); }
+.btn.primary { background:var(--accent);border-color:var(--accent);color:var(--onAccent); }
+.btn:disabled { opacity:.65;cursor:default; }
+:focus-visible { outline:2px solid var(--focus);outline-offset:2px; }
+[hidden] { display:none !important; }
+a { color:var(--accent); }
+.seg { display:flex;flex-wrap:wrap;gap:6px; }
+.split { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.stack { display:grid;gap:12px; }
+.form-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px; }
+.form-row label, .field { display:grid;gap:5px;min-width:0; }
+.field input[type="text"] { width:100%;padding:7px 10px;font:inherit; }
+.field select { width:100%; }
+.status, .muted { font-size:12px;color:var(--muted); }
+.status.error { color:var(--errText); }
+.fragment { max-width:620px; }
+.fragment form, .sample-steps > div, .reorder-preview { padding:16px;border:1px solid var(--line);border-radius:8px; }
+.fragment footer { display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px; }
+.scope { padding:10px 12px;border-inline-start:3px solid var(--accent);background:var(--bg2); }
+.item { display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2);overflow-wrap:anywhere; }
+.item span { min-width:0; }
+.item:last-child { border-bottom:0; }
+.item input { width:24px;height:24px;margin:0;flex:none; }
+.menu { width:max-content;max-width:100%;padding:4px 8px 8px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface); }
+.menu .btn { display:flex;justify-content:flex-start;width:100%;border-color:transparent; }
+.menu hr { border:0;border-top:1px solid var(--line);margin:4px; }
+summary { width:max-content;max-width:100%;min-height:32px;padding:6px 9px;border-radius:6px; }
+details[open] > summary { margin-bottom:4px; }
+.preview-body { max-height:230px;overflow:auto; }
+.toast { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:6px;
+  background:var(--color-toast);border:1px solid var(--ctl); }
+.drop { border:1px dashed var(--ctl);border-radius:8px;background:var(--bg);padding:16px; }
+.drop[data-drag-over="true"], .drag-list[data-drag-over="true"] { outline:2px solid var(--focus);outline-offset:-2px; }
+.job { border:1px solid var(--line);border-radius:8px;padding:12px; }
+progress { width:100%;height:8px;accent-color:var(--accent); }
+.compact { width:100%;border-collapse:collapse; }
+.compact th,.compact td { padding:8px 6px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top; }
+.table-scroll { overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface); }
+.data-table { width:100%;border-collapse:collapse;font-size:13px;line-height:1.5; }
+.data-table th,.data-table td { padding:10px 12px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top; }
+.data-table th { background:var(--bg2); }
+.data-table tbody tr:last-child > * { border-bottom:0; }
+.data-table .wide { min-width:210px; }
+.prose { font-size:14px;line-height:1.6; }
+.cards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.cards p { padding:12px;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--surface); }
+.sample-steps [data-case], .asset [data-scope], .drag-list [data-order] { display:none; }
+.sample-steps[data-mode="move"] [data-case="move"], .sample-steps[data-mode="create"] [data-case="create"],
+.sample-steps[data-mode="group"] [data-case="group"], .asset[data-place="library"] [data-scope="library"],
+.asset[data-place="cover"] [data-scope="cover"], .drag-list[data-done="false"] [data-order="old"],
+.drag-list[data-done="true"] [data-order="new"] { display:revert; }
+.sample-steps[data-mode="group"] .not-group { display:none; }
+.long-list { max-height:168px;overflow:auto; }
+@media (max-width:1099px) {
+  .tkx .tk-pg { padding-inline:20px; }
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .split,.cards,.form-row { grid-template-columns:1fr; }
+  .tkx h1 { font-size:30px; }
+}
+</style>
+</head>
+<body class="tkx">
+<main class="tk-pg">
+<header>
+  <p class="tk-kick">Thư viện, Soạn thảo và Cài đặt · Truyện, Quyển, Chương</p>
+  <h1>Chọn đúng nơi đến và xem điều sẽ đổi trước khi áp dụng.</h1>
+  <p class="tk-lead">Dời, Gom và đổi nhãn mở được trong tối đa ba thao tác từ vùng viết hoặc trang Quyển. Một dòng xem trước cho biết số Chương nào đổi và số đã công bố nào được giữ. Các ví dụ dùng dữ liệu mẫu tạm của Mùa gió chướng.</p>
+  <div class="tk-row controls">
+    <label for="theme">Chủ đề</label>
+    <select class="dd" id="theme">
+      <option value="light">Sáng</option><option value="giay">Giấy ấm</option><option value="nga">Ngà</option><option value="dongco">Đồng cỏ</option><option value="dark">Tối</option>
+    </select>
+    <button class="btn" id="reset" type="button">Đặt lại</button>
+  </div>
+</header>
+
+<section id="quick">
+  <h2>1 · Gom và đổi nhãn ngay tại danh sách Chương</h2>
+  <p class="tk-sub">Theo 16 §P02/P03, 09 §N2.2 và F5 · N2. Ví dụ Mùa gió chướng, Quyển 2 và Chương 12 “Cầu Bến Gió”.</p>
+  <div class="tk-box tk-app" data-measure="quick">
+    <div class="tk-top"><div><p class="crumb">Thư viện › Mùa gió chướng</p><h3>Quyển và Chương</h3></div></div>
+    <div class="pad split">
+      <div class="stack">
+        <div class="item"><strong>Chương ngoài Quyển</strong><a class="btn" href="#target" data-case-open="group">Gom vào Quyển…</a></div>
+        <p>Chương 17 · Bên kia bến</p>
+        <p>Chương 18 · Chiếc đò quay lại</p>
+      </div>
+      <div class="stack">
+        <p class="muted">Quyển 2 › Chương</p>
+        <div class="item">
+          <span><strong>12</strong> · Cầu Bến Gió</span>
+          <details id="label-menu">
+            <summary class="btn"><span id="current-label">Đang viết</span> ▾</summary>
+            <div class="menu" aria-label="Nhãn trạng thái Chương">
+              <button class="btn" type="button" aria-pressed="false" data-label="Dự kiến">Dự kiến</button>
+              <button class="btn" type="button" aria-pressed="true" data-label="Đang viết">Đang viết</button>
+              <button class="btn" type="button" aria-pressed="false" data-label="Xong nháp">Xong nháp</button>
+            </div>
+          </details>
+        </div>
+        <div class="toast" id="label-toast" hidden><span role="status">Đã đổi nhãn Chương.</span><button class="btn" type="button" id="undo-label">Hoàn tác</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Tập nhãn trong ví dụ do Truyện bật. Từ vùng viết hoặc trang Quyển, chọn “Chương ngoài Quyển” trong Mục lục để mở đúng khối của Truyện và thấy nút Gom. Menu ⋯ của Quyển vẫn gọi được thao tác cho nhiều Chương.</p>
+</section>
+
+<section id="target">
+  <h2>2 · Chọn đích và xem số Chương thay đổi</h2>
+  <p class="tk-sub">Theo 09 §N2.2, 17 §2.3 và §5.5, Trang-thai §5, A11 §2–4. Lát cắt chỉ minh họa đường vào và dòng xem trước bổ sung cho hộp Dời.</p>
+  <div class="seg controls" aria-label="Chọn ví dụ" id="mode-buttons">
+    <button class="btn" type="button" data-mode="move" aria-pressed="true">Dời Chương</button>
+    <button class="btn" type="button" data-mode="create" aria-pressed="false">Tạo Chương từ bản thảo</button>
+    <button class="btn" type="button" data-mode="group" aria-pressed="false">Gom Chương</button>
+  </div>
+  <div class="tk-box tk-app" style="margin-top:12px">
+    <div class="tk-top"><div><p class="crumb">Soạn thảo › Mùa gió chướng</p><h3>Mục lục và tài liệu đang mở</h3></div></div>
+    <div class="pad stack">
+      <div class="tk-row">
+        <button class="btn" type="button" data-open="move" aria-controls="steps" aria-expanded="true">Dời…</button>
+        <button class="btn" type="button" data-open="create" aria-controls="steps" aria-expanded="false">Tạo Chương từ bản thảo…</button>
+        <a class="btn" href="#flow-draft">Dời vào Truyện / Quyển…</a>
+        <a class="btn" href="#quick">Chương ngoài Quyển</a>
+      </div>
+      <div id="steps" class="fragment sample-steps" data-mode="move">
+        <div class="stack" data-step="pick" data-measure="pick" role="group" aria-labelledby="pick-title">
+          <h4 id="pick-title">Chọn nơi đến</h4>
+          <p class="muted" data-case="move">Chương 12 · Cầu Bến Gió · Quyển 2</p>
+          <p class="muted" data-case="create">Cảnh đoàn tụ (nháp)</p>
+          <p class="muted" data-case="group">Chương ngoài Quyển · chọn từng Chương</p>
+          <div class="form-row">
+            <div class="field"><span class="muted">Truyện</span><strong data-case="move">Mùa gió chướng</strong><strong data-case="group">Mùa gió chướng</strong>
+              <select id="story" class="dd" data-case="create" aria-label="Truyện"><option>Mùa gió chướng</option></select>
+            </div>
+            <label for="volume">Quyển
+              <select class="dd" id="volume">
+                <option value="one">Quyển 1 · Mùa nước đổ</option>
+                <option value="two">Quyển 2 · Gió trở mùa</option>
+                <option value="outside">Ngoài Quyển</option>
+              </select>
+            </label>
+          </div>
+          <div class="stack" data-case="group">
+            <label class="item"><input type="checkbox" data-group checked> Chương 17 · Bên kia bến</label>
+            <label class="item"><input type="checkbox" data-group checked> Chương 18 · Chiếc đò quay lại</label>
+            <label class="item"><input type="checkbox" data-group> Ngoại truyện · Rằm ở bến</label>
+            <p class="status error" id="group-empty" role="status" hidden>Chọn ít nhất một Chương để gom.</p>
+          </div>
+          <footer><button type="button" class="btn" data-cancel>Hủy</button><button type="button" class="btn primary" id="next">Tiếp</button></footer>
+        </div>
+        <div class="stack" data-step="preview" data-measure="preview" role="group" aria-labelledby="preview-title" hidden>
+          <h4 id="preview-title" tabindex="-1">Xem trước vị trí và số Chương</h4>
+          <label class="field not-group" for="position">Vị trí
+            <select class="dd" id="position" aria-label="Vị trí"><option value="after">Sau Chương cuối của đích</option><option value="mid">Sau Chương 12 · Cầu Bến Gió</option><option value="first">Đầu danh sách</option></select>
+          </label>
+          <div class="scope stack" aria-live="polite">
+            <p><strong id="destination">Mùa gió chướng › Quyển 1 · Mùa nước đổ</strong></p>
+            <p id="change-line">Cầu Bến Gió · Chương 12 → 7</p>
+            <details id="change-details"><summary id="change-summary">5 Chương khác đổi số</summary><p id="change-range">Chương 7–11 → 8–12</p></details>
+            <p class="status">Số đã công bố vẫn theo bản đã đăng.</p>
+          </div>
+          <footer><button type="button" class="btn" id="back">Quay lại</button><button type="button" class="btn" data-cancel>Hủy</button><button type="button" class="btn primary" id="apply">Dời Chương</button></footer>
+        </div>
+        <div class="toast" data-step="complete" data-measure="completion" hidden><span id="result" role="status">Đã dời Chương.</span><button class="btn" type="button" id="undo-move">Hoàn tác</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Số Chương được tính theo cả Truyện và nhánh hiện hành. Khi chuyển bản thảo giữa các phạm vi, Trang-thai §5 vẫn đảm nhiệm ba lựa chọn Dời, Sao chép, Liên kết trích dẫn. Điểm ghép và các trường hợp ngoài lát cắt nằm ở bảng dưới.</p>
+</section>
+
+<section id="covers">
+  <h2>3 · Mở Ảnh và bìa từ ảnh đang hiển thị</h2>
+  <p class="tk-sub">Theo 16 §P02/P03 và A3 · F26. Hai nút dùng cùng form và truyền phạm vi từ nơi mở.</p>
+  <div class="tk-box tk-app" data-measure="covers">
+    <div class="tk-top"><div><p class="crumb">Thư viện › Mùa gió chướng</p><h3>Ảnh bìa</h3></div></div>
+    <div class="pad split">
+      <div class="item"><strong>Mùa gió chướng</strong><a class="btn" href="#flow-cover" aria-label="Đổi ảnh bìa Truyện Mùa gió chướng">Đổi ảnh bìa…</a></div>
+      <div class="item"><strong>Quyển 2 · Gió trở mùa</strong><a class="btn" href="#flow-book-cover" aria-label="Đổi ảnh bìa Quyển 2 Gió trở mùa">Đổi ảnh bìa…</a></div>
+    </div>
+  </div>
+  <p class="tk-note">Hai dòng riêng minh họa vùng bấm của ảnh bìa Truyện và Quyển. Bấm ảnh của một thẻ dẫn sang trang Quyển vẫn mở Quyển như ở B2. Ở trang chi tiết, chính ảnh bìa mở F26.</p>
+</section>
+
+<section id="upload">
+  <h2>4 · Tải ảnh và xử lý theo từng tệp</h2>
+  <p class="tk-sub">Theo 09 §N2.2, A1.2 #84, A3 · F26 và B4 · thẻ việc nền. Lát cắt dùng chung vùng nhận ảnh và báo kết quả theo tên tệp.</p>
+  <div class="seg controls" aria-label="Nơi nhận ảnh">
+    <button class="btn" type="button" data-place="library" aria-pressed="true">Kho ảnh</button>
+    <button class="btn" type="button" data-place="cover" aria-pressed="false">Ảnh và bìa</button>
+  </div>
+  <div class="tk-box tk-app asset" id="asset" data-place="library" style="margin-top:12px" data-measure="asset">
+    <div class="tk-top">
+      <div><p class="crumb">Thư viện › Mùa gió chướng</p><h3 data-scope="library">Ảnh</h3><h3 data-scope="cover">Ảnh và bìa</h3></div>
+      <a class="btn" data-scope="library" href="#flow-assets">Dùng làm bìa…</a>
+    </div>
+    <div class="pad stack fragment">
+      <div class="seg" data-scope="library">
+        <button class="btn" type="button" data-folder="images" aria-pressed="true">Ảnh thường</button>
+        <button class="btn" type="button" data-folder="maps" aria-pressed="false">Tài nguyên bản đồ</button>
+      </div>
+      <p id="folder-note" class="muted" data-scope="library">Đang xem ảnh thường.</p>
+      <div class="drop stack" id="drop">
+        <strong data-scope="library">Kéo tệp vào đây để thêm ảnh.</strong>
+        <strong data-scope="cover">Kéo, dán hoặc chọn một ảnh bìa.</strong>
+        <p class="muted">PNG, JPG, WebP, GIF. SVG được chuyển thành ảnh thường.</p>
+        <div><button class="btn primary" type="button" id="upload-action">Tải ảnh lên…</button></div>
+      </div>
+      <div class="job stack" id="upload-job" aria-label="Tải ảnh" hidden>
+        <p><strong>Tải ảnh lên</strong></p>
+        <p class="status" role="status">Đang kiểm tra tệp…</p>
+        <progress aria-label="Đang kiểm tra tệp"></progress>
+        <div class="tk-row"><button class="btn" type="button" id="cancel-upload">Hủy</button></div>
+      </div>
+      <div class="job stack" id="upload-results" aria-label="Kết quả từng tệp" hidden>
+        <p id="upload-summary" role="status">Đã thêm 1 ảnh. Có 2 tệp cần thay.</p>
+        <ul>
+          <li data-scope="library">cau-ben-gio.webp · Đã thêm vào kho ảnh.</li>
+          <li><span id="bad-file">ghi-chu.txt</span> · <span class="status error">Không đọc được tệp này. Hãy chọn tệp ảnh được hỗ trợ.</span></li>
+          <li data-scope="library">ban-do.png · <span class="status error">Tệp vượt giới hạn dung lượng. Hãy chọn ảnh nhẹ hơn.</span></li>
+        </ul>
+        <div><button class="btn" id="retry-upload" type="button">Chọn tệp khác…</button></div>
+      </div>
+      <p class="status" id="upload-cancelled" role="status" hidden>Đã dừng lượt tải. Ảnh đã thêm vẫn ở trong kho.</p>
+    </div>
+  </div>
+  <p class="tk-note">Nút tải chạy một lượt minh họa bằng tệp mẫu. F26 giữ một bìa, xem trước ảnh hợp lệ rồi mới lưu bìa. Kho ảnh nhận nhiều tệp; lỗi của một tệp không làm mất các ảnh đã thêm.</p>
+</section>
+
+<section id="data-entry">
+  <h2>5 · Tới đúng việc trong Cài đặt và Thư viện</h2>
+  <p class="tk-sub">Theo 17 §7.1–7.4, B4 · Dữ liệu, F7 §4, F8 §6 và Trang-thai §1. Chỉ vẽ phần lối vào.</p>
+  <div class="tk-box tk-app" data-measure="data-entry">
+    <div class="tk-top"><div><p class="crumb">Cài đặt › Dữ liệu</p><h3>Kho, sao lưu, nhập và xuất</h3></div></div>
+    <div class="pad split">
+      <div class="stack">
+        <div class="item"><span>Kho</span><a class="btn" href="#flow-relocate">Chuyển kho…</a></div>
+        <div class="item"><span>Sao lưu</span><a class="btn" href="#flow-restore">Phục hồi toàn Thư viện…</a></div>
+        <div class="item"><span>Gói .lilikan</span><a class="btn" href="#flow-package">Nhập gói…</a></div>
+        <div class="item"><span>Tệp văn bản</span><a class="btn" href="#flow-file">Nhập tệp…</a></div>
+      </div>
+      <div class="stack">
+        <div class="item"><span>Thư viện trống</span><a class="btn" href="#flow-package">Nhập dự án</a></div>
+        <div class="item"><span>Mùa gió chướng › ⋯</span><a class="btn" href="#flow-backup">Sao lưu ra gói…</a></div>
+        <div class="item"><span>Bảng lệnh <kbd>Ctrl+Shift+P</kbd></span><a class="btn" href="#routes">Tìm lệnh nhập, sao lưu hoặc chuyển kho</a></div>
+      </div>
+    </div>
+  </div>
+  <p class="tk-note">Các nút dẫn tới hàng ghép tương ứng. Khi dựng, dùng nguyên các hộp B4 và F8.</p>
+</section>
+
+<section id="order">
+  <h2>6 · Thấy điểm đặt trước khi thả Chương hoặc cảnh</h2>
+  <p class="tk-sub">Theo 09 §M4.1, §M7.2, 17 §5.5, T4 §3 và A11 §2. Lát cắt mô tả đổi thứ tự kể tại Mục lục, trang Quyển và cột Timeline.</p>
+  <div class="tk-box tk-app" data-measure="reorder">
+    <div class="tk-top"><div><p class="crumb">Mục lục › Mùa gió chướng › Quyển 2</p><h3>Thứ tự Chương</h3></div></div>
+    <div class="pad fragment stack">
+      <div class="drag-list" id="drag-list" data-done="false" data-drag-over="false">
+        <div data-order="old">
+          <div class="item" id="drop-before"><span>11 · Lá thư gấp tư</span><span class="status" id="drop-line" hidden>Đặt trước Chương 11</span></div>
+          <div class="item" id="move-row" draggable="true" tabindex="0"><span>12 · Cầu Bến Gió</span><button type="button" class="btn" id="move-up">Lên</button></div>
+        </div>
+        <div data-order="new">
+          <div class="item" id="moved-row" tabindex="0"><span>11 · Cầu Bến Gió</span></div>
+          <div class="item"><span>12 · Lá thư gấp tư</span></div>
+        </div>
+      </div>
+      <div class="reorder-preview stack" id="order-preview" role="group" aria-labelledby="order-title" hidden>
+        <h4 id="order-title" tabindex="-1">Đặt Cầu Bến Gió trước Lá thư gấp tư?</h4>
+        <p>Đổi · Cầu Bến Gió 12 → 11, Lá thư gấp tư 11 → 12.</p>
+        <p>Giữ · Thời gian thế giới và bản đã đăng.</p>
+        <footer><button class="btn" type="button" id="cancel-order">Hủy</button><button class="btn primary" type="button" id="apply-order">Áp thay đổi</button></footer>
+      </div>
+      <div class="toast" id="order-toast" hidden><span role="status">Đã đổi thứ tự Chương.</span><button class="btn" type="button" id="undo-order">Hoàn tác</button></div>
+    </div>
+  </div>
+  <p class="tk-note">Thử kéo dòng Chương 12 qua Chương 11 hoặc dùng Tab và Enter trên nút Lên. Trên app, dùng menu ⋯ hoặc chuột phải để gọi Lên/Xuống; nút Lên được lộ ngay ở đây để thử. Khi đổi Quyển, mở hộp Dời, chọn lại vị trí nếu cần.</p>
+</section>
+
+<section id="formats">
+  <h2>7 · Vị trí dành cho định dạng phát hành</h2>
+  <p class="tk-sub">Theo 17 §7.1 và B4 · màn 6. Đặc tả vị trí, chờ đợt phát hành.</p>
+  <div class="tk-note prose"><p>Trong hộp Xuất, đặt lựa chọn Định dạng sau Phạm vi và trước Thư mục đích khi các bộ xuất đã giao. Khi mới hỗ trợ Markdown, lối vào vẫn là “Xuất Markdown…”. Cần chốt bìa, mục lục, Wiki và ghi chú cho từng định dạng Word, EPUB, PDF.</p></div>
+</section>
+
+<section id="export">
+  <h2>8 · Mở Xuất Markdown với phạm vi đã chọn</h2>
+  <p class="tk-sub">Theo 16 §P02–P04, 17 §7.1 và B4 · màn 6. Cùng một hộp nhận phạm vi từ vị trí mở.</p>
+  <div class="tk-box tk-app" data-measure="export">
+    <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Gió trở mùa › Cầu Bến Gió</p><h3>Xuất Markdown</h3></div></div>
+    <div class="pad stack">
+      <div class="item"><span>⋯ tài liệu · Cầu Bến Gió</span><a class="btn" href="#flow-export">Xuất Markdown…</a></div>
+      <div class="item"><span>⋯ của Quyển · Gió trở mùa</span><a class="btn" href="#flow-export">Xuất Markdown…</a></div>
+      <div class="item"><span>⋯ của Truyện · Mùa gió chướng</span><a class="btn" href="#flow-export">Xuất Markdown…</a></div>
+    </div>
+  </div>
+  <p class="tk-note">Mặc định lần lượt là Chương đang mở, Quyển này hoặc Truyện này. B4 vẫn cho đổi phạm vi, chọn bản và thư mục đích.</p>
+</section>
+
+<section id="story-menu">
+  <h2>9 · Đưa Xuất và Phục hồi xuống cuối menu Truyện</h2>
+  <p class="tk-sub">Theo 16 §P02/P03 và F4 · Trang Truyện, menu ⋯. Hai dòng dưới vạch là nhóm cần đưa xuống cuối.</p>
+  <div class="tk-box tk-app" data-measure="story-menu">
+    <div class="tk-top"><div><p class="crumb">Thư viện › Truyện</p><h3>Mùa gió chướng</h3></div></div>
+    <div class="pad">
+      <details open>
+        <summary class="btn" aria-label="Menu của Truyện">⋯</summary>
+        <div class="menu">
+          <a class="btn" href="#flow-backup">Sao lưu ra gói…</a>
+          <hr>
+          <a class="btn" href="#flow-export">Xuất Markdown…</a>
+          <a class="btn" href="#flow-restore">Phục hồi…</a>
+        </div>
+      </details>
+    </div>
+  </div>
+  <p class="tk-note">Neo ghép là nhóm cuối của menu ⋯ trang Truyện. Giữ thứ tự tương đối của các lệnh đứng trước. “Phục hồi…” của Truyện dẫn vào Nhập gói với hướng dẫn chọn gói Truyện, xem hàng bên dưới.</p>
+</section>
+
+<section id="states">
+  <h2>10 · Trạng thái của phần bổ sung</h2>
+  <p class="tk-sub">Theo Trang-thai §1–2, A11 §4, B4 §7–8 và thiet-ke-man §6. Chọn trạng thái của bản thử.</p>
+  <div class="tk-box tk-app" id="state-sample" data-measure="states">
+    <div class="tk-top"><div><p class="crumb">Mùa gió chướng › Chọn nơi đến</p><h3>Trạng thái danh sách</h3></div></div>
+    <div class="pad fragment stack">
+      <div class="stack" data-state="normal"><p>Quyển 2 · Gió trở mùa</p><p class="status">Chọn Quyển hoặc để Chương ngoài Quyển.</p></div>
+      <div class="stack" data-state="empty" hidden><p>Truyện này chưa có Quyển.</p><p class="status">Có thể đặt Chương ngoài Quyển.</p><a class="btn" href="#target" data-case-open="create">Chọn vị trí ngoài Quyển…</a></div>
+      <div class="stack" data-state="filtered" hidden><p>Không có Chương khớp bộ lọc.</p><div><button class="btn" type="button" data-show-state="normal">Bỏ lọc</button></div></div>
+      <div class="stack" data-state="loading" hidden><p role="status">Đang tải danh sách Chương…</p><progress aria-label="Đang tải danh sách Chương"></progress></div>
+      <div class="stack" data-state="error" hidden>
+        <p class="status error" role="alert">Chưa làm được việc này ở trạng thái hiện tại.</p><p>Vị trí kể đã đổi kể từ lúc mở hộp.</p>
+        <a class="btn" href="#target" data-case-open="move">Xem trước lại</a>
+      </div>
+      <div class="stack" data-state="readonly" hidden><p>Kho đang mở chỉ đọc. Bạn vẫn có thể xem Chương.</p><p>Chương 12 · Cầu Bến Gió</p></div>
+      <div class="stack" data-state="locked" hidden><p>Kho đang được một chương trình khác giữ.</p><div><button class="btn" type="button" data-show-state="normal">Thử lại</button></div></div>
+      <div class="stack" data-state="off" hidden><p>Chương 12 · Cầu Bến Gió</p><p class="status">Đang viết</p></div>
+      <div class="stack" data-state="long" hidden>
+        <p><strong>500 Chương</strong></p>
+        <ul class="long-list" id="long-list" tabindex="0" aria-label="Danh sách số Chương thay đổi"></ul>
+        <template id="long-row"><li><span></span></li></template>
+      </div>
+    </div>
+  </div>
+  <div class="tk-row controls">
+    <label for="state-control">Trạng thái</label>
+    <select id="state-control" class="dd">
+      <option value="normal">Bình thường</option><option value="empty">Lần đầu</option><option value="filtered">Sau lọc</option>
+      <option value="loading">Đang tải</option><option value="error">Vị trí đã đổi</option><option value="readonly">Chỉ đọc</option>
+      <option value="locked">Kho khóa</option><option value="off">Mô-đun tắt</option><option value="long">Nhiều dữ liệu</option>
+    </select>
+  </div>
+  <p class="tk-note">Ở trạng thái tắt, phần không khả dụng được ẩn, chẳng hạn đường vào qua cột Timeline. Mở Chương và các việc của nền vẫn theo đúng quyền; nhãn vẫn đọc được. Cảnh dùng ví dụ cùng Truyện, nên không có danh sách hồ sơ Wiki trong mẫu. Tương phản cao dùng màu hệ thống của Windows.</p>
+</section>
+
+<section id="flows">
+  <h2>11 · Luồng ghép vào A0</h2>
+  <p class="tk-sub">Theo F5 · N2 và thiet-ke-man §2.1. Số thao tác chính tính đến khi hộp hoặc menu hiện. Số trong ngoặc bắt đầu từ ngữ cảnh sẵn có.</p>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Việc</th><th>Thiết kế đã có</th><th class="wide">Lối vào từ A0</th><th>Hiện ở đâu</th><th>Số thao tác</th><th class="wide">Lối ra, focus trả về</th><th class="wide">Chỗ lệch</th></tr></thead>
+      <tbody>
+        <tr id="flow-gather"><th scope="row">Gom Chương vào Quyển</th><td>A0 · Truyện 29–33, Trang-thai §5 41–52</td><td>Thư viện › Truyện › Gom vào Quyển…; trong Quyển hoặc Mục lục vùng viết, bấm Chương ngoài Quyển rồi bấm Gom vào Quyển…</td><td>Trang Truyện, hộp Dời theo A11, chọn nhóm.</td><td>4 → 3 từ Thư viện; 2 từ Quyển, 3 từ vùng viết khi phải mở Mục lục.</td><td>Esc về nút Gom. Áp xong focus về nút nếu còn Chương ngoài Quyển, nếu hết thì về tiêu đề khối hoặc các Chương vừa gom ở Quyển đích khi tác giả mở.</td><td>Xem số trước → sau; chỉ đưa Chương vào danh sách, Ngoại truyện bỏ chọn. Quyển mới dùng thành phần F02, tạo cùng lần gom.</td></tr>
+        <tr id="flow-label"><th scope="row">Nhãn trạng thái Chương</th><td>A0 · Truyện 34–38; B3 25–37; A12 P6 24–25</td><td>Trang Quyển › nhãn trên dòng; từ vùng viết mở Mục lục, chọn nhãn trên dòng. ⋯ của Quyển giữ mục sửa hàng loạt.</td><td>Menu gắn trên chính nhãn của dòng, chọn từ tập nhãn đang khả dụng.</td><td>5 → 4 từ Thư viện; 1 mở và 2 áp từ Quyển; 3 áp từ vùng viết nếu Mục lục đóng.</td><td>Chọn xong hoặc Esc về nhãn. Cập nhật dòng tại chỗ; menu hàng loạt trả về ⋯.</td><td>B3 còn “Hoàn thiện”, “Kế hoạch”. Dùng tập nhãn của 09 §M9 theo cấu hình, để chủ dự án chốt V-24 và biên tác vụ phát hành.</td></tr>
+        <tr id="flow-create"><th scope="row">Tạo Chương từ bản thảo</th><td>Trang-thai §5 41–52; A11 78–99; F5 87</td><td>Soạn thảo › ⋯ tài liệu › Tạo Chương từ bản thảo… khi Doc là bản thảo có quyền ghi.</td><td>Hộp Dời, hai bước, đặt trước lựa chọn nguồn hợp lệ nếu có.</td><td>3 → 3, từ vùng viết 2; bước chọn và bước xem trước riêng.</td><td>Hủy về ⋯ tài liệu. Xong giữ Doc và vị trí viết, cập nhật tên tab và focus về vùng viết.</td><td>Thêm vị trí trong Chương đích và số xem trước ở bước hai; tạo Chapter đi cùng Doc, giữ ID và lịch sử Doc.</td></tr>
+        <tr id="flow-move"><th scope="row">Dời Chương hoặc bản thảo</th><td>Trang-thai §5 41–52; A11 §2 61–71; B2 30–40</td><td>Thư viện › Truyện › ⋯ trên dòng › Dời…; trong Soạn thảo › Mục lục › ⋯ của Chương › Dời…, hoặc Tài liệu › Dời vào Truyện / Quyển…</td><td>Hộp Dời trên cảnh đang làm việc, với nguồn và đích lấy từ mục đang chọn.</td><td>4 → 4 từ Thư viện; 2 từ Quyển, 3 từ vùng viết nếu Mục lục hoặc Tài liệu đóng.</td><td>Hủy về nút trên hàng hoặc trong Tài liệu. Xong chọn lại mục theo ID, cuộn tới mục nếu còn ở danh sách; nếu mục đã rời danh sách, focus về dòng lân cận hoặc tiêu đề khối nguồn.</td><td>Hộp cho bản thảo giữ ba lựa chọn nơi hợp lệ. Chapter dùng lệnh cấu trúc, chỉ trong cùng Truyện và nhánh.</td></tr>
+        <tr id="flow-transfer"><th scope="row">Chuyển Chương sang Quyển khác</th><td>Trang-thai §5 41–52; A11 §2 61–71; F6 32</td><td>Menu ⋯ › Dời… hoặc kéo Chương trong Mục lục sang Quyển khác, chỉ vào Quyển cùng Truyện và nhánh.</td><td>Cùng hộp Dời, điền sẵn Quyển khi kéo.</td><td>2 từ Quyển hoặc 3 từ vùng viết qua menu; kéo thả 1 khi Mục lục mở.</td><td>Esc về hàng nguồn; sau áp theo cùng quy tắc focus của Dời.</td><td>Hiện chênh lệch số ở cả phạm vi đi và đến, kể cả Chương ngoài Quyển chịu ảnh hưởng.</td></tr>
+        <tr id="flow-draft"><th scope="row">Dời, Sao chép, Liên kết trích dẫn</th><td>Trang-thai §5 41–52; B1 21–25</td><td>Thư viện › nhóm Bản thảo › Đưa vào Truyện hoặc Tài liệu › Dời vào Truyện / Quyển…; kéo bản thảo tới phạm vi khác.</td><td>Cùng hộp Dời; chọn thao tác phù hợp với quyền, lựa chọn nêu ID, lịch sử và liên kết.</td><td>3 từ Thư viện, 2–3 từ vùng viết; kéo thả 1 khi thấy đích.</td><td>Hủy về hàng nguồn hoặc nút mở. Xong giữ tab viết, hiện lại danh sách đúng phạm vi và khôi phục focus hợp lệ.</td><td>Chỉ dời nếu quyền và vị trí nguồn cho phép; dùng Sao chép hoặc Liên kết theo 09 §N2.2 và 17 §2.3.</td></tr>
+        <tr id="flow-cover"><th scope="row">Đổi ảnh bìa Truyện</th><td>A3 F26 598–602; B2 · đầu trang chi tiết</td><td>Thư viện › Truyện › bấm ảnh bìa hoặc Đổi ảnh bìa… khi ảnh trống.</td><td>F26, chọn sẵn Truyện, bìa và điểm giữ đang dùng.</td><td>3 → 3.</td><td>Esc hoặc lưu quay về ảnh bìa; cập nhật ảnh sau khi thành công.</td><td>Thay toast bằng F26. Không ghi bìa chỉ vì chọn một tệp.</td></tr>
+        <tr id="flow-book-cover"><th scope="row">Ảnh bìa Quyển</th><td>A3 F26 598–602; B2 30–40, B3 · đầu trang chi tiết</td><td>Thư viện › Truyện › Quyển › bấm ảnh bìa tại trang Quyển.</td><td>F26, chọn sẵn Quyển, bìa và điểm giữ đang dùng.</td><td>4 từ Thư viện; 1 tại trang Quyển.</td><td>Esc hoặc lưu quay về ảnh bìa Quyển.</td><td>Cùng mẫu F26, phân biệt với ảnh thẻ Quyển dùng để mở trang.</td></tr>
+        <tr id="flow-assets"><th scope="row">Kho ảnh và dùng ảnh làm bìa</th><td>A0 · Thư viện › Ảnh theo F5 92; A1.2 #84; A3 F26 598–602</td><td>Thư viện › Ảnh › chọn ảnh › Dùng làm bìa…; “Tài nguyên bản đồ” là thư mục cạnh ảnh thường.</td><td>Mở F26 với ảnh đã chọn. Nếu đang ở F26, giữ đích hiện hành; nếu mở từ Kho ảnh, chọn Truyện rồi Quyển nếu cần bằng A12.</td><td>4 từ Thư viện khi chọn ảnh trước; 1 từ ảnh đã chọn.</td><td>Hủy hoặc lưu về ảnh và bộ lọc đang dùng. Trạng thái đã sử dụng cập nhật sau lưu.</td><td>Không hiện F26 lồng trong một hộp chọn khác. Cần chốt ảnh lấy từ gói tài nguyên nào đủ điều kiện làm bìa.</td></tr>
+        <tr id="flow-restore"><th scope="row">Phục hồi toàn Thư viện</th><td>B4 màn 2, 88–125</td><td>Cài đặt › Dữ liệu › Phục hồi toàn Thư viện…; Bảng lệnh › Phục hồi toàn Thư viện…</td><td>B4 trên trang Dữ liệu, kết quả có Mở kho mới.</td><td>Lối cụt → 3, Bảng lệnh 3.</td><td>Esc và Đóng về lối mở. Mở kho mới do tác giả chọn thì focus vào Thư viện của kho mới.</td><td>Chỉ gói Toàn Thư viện, luôn dựng kho mới. “Phục hồi…” trong menu Truyện dùng Nhập gói Truyện, hàng dưới.</td></tr>
+        <tr id="flow-package"><th scope="row">Nhập dự án từ gói</th><td>B4 màn 4–5, 161–203; Trang-thai §1 7–13</td><td>Cài đặt › Dữ liệu › Nhập gói…; Thư viện trống › Nhập dự án; ⋯ của Truyện › Phục hồi…</td><td>B4 · Nhập gói, chỉ xem trước trước khi chọn quyết định mục trùng.</td><td>3 từ Cài đặt; 2 từ Thư viện trống; 2 từ trang Truyện, 3 qua Bảng lệnh.</td><td>Hủy hoặc đóng kết quả về lối mở. Khi kho hết trống, nút Nhập dự án biến mất thì về tiêu đề danh sách.</td><td>Từ menu Truyện giải thích “Chọn gói của Truyện này”. Gói Toàn Thư viện đi qua Phục hồi toàn Thư viện nếu mục tiêu là dựng kho mới.</td></tr>
+        <tr id="flow-backup"><th scope="row">Sao lưu một Truyện ra gói</th><td>B4 · Sao lưu 30–55, thẻ việc nền 231–254; 17 §7.1</td><td>Thư viện › Truyện › ⋯ › Sao lưu ra gói…; Bảng lệnh theo Truyện đang mở.</td><td>Lối sao lưu B4, phạm vi chốt là Truyện hiện tại. Nhập lại qua Cài đặt › Dữ liệu › Nhập gói…</td><td>4 từ Thư viện; 2 ở trang Truyện; 3 qua Bảng lệnh có ngữ cảnh.</td><td>Hủy về ⋯. Việc nền nhả focus về trang; thẻ B4 báo kết quả và nơi lưu.</td><td>Dùng gói Truyện với đầy đủ dữ liệu theo 17 §7.1. Cần chốt “ra gói” chọn tên/đích riêng hay dùng nơi sao lưu đã đặt.</td></tr>
+        <tr id="flow-file"><th scope="row">Nhập bản thảo từ .docx, .md</th><td>F8 §6 90–109; B4 · Dữ liệu 59–66</td><td>Cài đặt › Dữ liệu › Nhập tệp…; Thư viện › Tạo › Nhập từ tệp…; Bảng lệnh › Nhập tệp…</td><td>F8 bốn bước, cùng lựa chọn tách Chương, giữ/bỏ và đích.</td><td>3 theo từng đường.</td><td>Hủy về nút mở; đóng kết quả trả trang trước, mở đích khi có lệnh trong kết quả.</td><td>B4 có .txt, F8 nêu .docx/.md; danh sách định dạng theo hợp đồng của phiếu dựng, xem đối chiếu dữ liệu.</td></tr>
+        <tr id="flow-relocate"><th scope="row">Chuyển kho</th><td>B4 · Kho 27–34 và màn 4c theo F7 §4 153–181</td><td>Cài đặt › Dữ liệu › Chuyển kho…; Bảng lệnh › Chuyển kho…</td><td>Cùng hộp B4, ca đang dùng thư mục và đã mất thư mục theo F7.</td><td>3 từ Cài đặt; 3 qua Bảng lệnh.</td><td>Hủy về nút; khi xong giữ trang đang làm việc và thông báo tại khối Kho.</td><td>Chép và kiểm trước khi đổi đích. Nối lại thư mục cũ và chủ động chuyển kho là hai ca khác nhau.</td></tr>
+        <tr id="flow-export"><th scope="row">Xuất Markdown theo Chương, Quyển hoặc Truyện</th><td>B4 màn 6, 204–230</td><td>Soạn thảo › ⋯ tài liệu › Xuất Markdown…; ⋯ ở trang Quyển/Truyện; Cài đặt › Dữ liệu › Xuất Markdown…</td><td>Cùng hộp B4. Ưu tiên phạm vi từ nơi mở. Với Doc độc lập chỉ giữ lối xuất Doc đã hỗ trợ; ẩn tùy chọn xuất theo Chương nếu Doc chưa thuộc Chương.</td><td>3 → 3 từ Soạn thảo; 2 tại Quyển/Truyện; 3 từ Cài đặt.</td><td>Hủy về nút mở. Xong giữ trang và focus ổn định, thẻ B4 có Mở thư mục.</td><td>Áp dụng sau khi có đích hợp lệ. Cần chốt cách mở từ tài liệu là tư liệu hoặc bản thảo độc lập nếu lệnh xuất Doc cũ chưa khả dụng.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tk-note">Khi đi qua Bảng lệnh, mở bảng, gõ lọc, Enter là ba thao tác. Từ menu ngữ cảnh, chuột phải hoặc Shift+F10 có các mục cùng tên, cùng thứ tự như ⋯. Lối hiếm mở từ Thư viện sâu dùng đường theo ngữ cảnh để rút số thao tác.</p>
+</section>
+
+<section id="principles">
+  <h2>12 · Nguyên tắc</h2>
+  <p class="tk-sub">Theo 09 §N2.2, §M4.1, §M7.2, 17 §2.3 và §5.5, A11 §3–4.</p>
+  <div class="cards prose">
+    <p><strong>Chọn trước, ghi sau.</strong> Enter ở phần chọn hợp lệ chuyển tới bước kế. Esc hủy và giữ dữ liệu cũ. Tại bước cuối, bấm nút có tên việc để ghi, hoặc đặt focus lên nút và nhấn Enter hay Space.</p>
+    <p><strong>Hiện đúng phần bị tác động.</strong> Tính theo thứ tự kể, chính sách đánh số và nhánh của Truyện. Dòng đầu nêu Chương đang thao tác; nhóm dưới hiện các số đổi, Chương giữ số đã đăng và việc cần xem.</p>
+    <p><strong>Thả là chọn vị trí.</strong> Khi rê qua đích hợp lệ hiện đường chèn và Chương đứng cạnh; thả mở xem trước. Nếu đích ở Quyển khác, mở hộp Dời với Quyển điền sẵn; nếu đặt lại đúng chỗ hoặc thả ngoài đích thì kết thúc kéo tại chỗ. Với danh sách đang lọc, chỉ cho đổi khi xác định được hàng kề thực tế và nêu tên hàng đó trong xem trước.</p>
+    <p><strong>Dữ kiện theo mốc.</strong> Theo 09 §M7.2, mốc gắn đích rõ đi theo ID cảnh hoặc sự kiện đã chốt. Mốc độc lập giữ vị trí, đưa vào Cần đối chiếu khi thứ tự mới tạo mâu thuẫn. Nếu mất đích, giữ bản ghi và hiện Cần gắn lại. Thứ tự kể cập nhật nguồn và mốc độc giả biết, thời gian thế giới giữ theo mốc tác giả đã chọn.</p>
+    <p><strong>Hoàn tác theo lượt.</strong> Lõi kiểm nguồn, quyền và dấu của bản xem trước khi áp. Khi dữ liệu đổi, hiện Xem trước lại. Dời hoặc Gom đã thành công hoàn tác cả lượt kể cả Quyển mới tạo trong lượt Gom. Lịch sử cấu trúc giữ đường hoàn tác khi toast đã đóng.</p>
+    <p><strong>Hỏi xác nhận đúng chỗ.</strong> Hộp xem trước dùng cho việc có tác động dây chuyền và hoàn tác. Nếu B4 gặp ghi đè không hoàn tác được thì dùng xác nhận A11 sau khi nêu tệp đích; Enter chung không kích nút nguy hiểm.</p>
+  </div>
+</section>
+
+<section id="routes">
+  <h2>13 · Lối vào và số thao tác</h2>
+  <p class="tk-sub">Theo F2 §2, F5 · N2 và 16 §P02–P04. Đường ngắn tính từ nơi đã có ngữ cảnh. “Áp” gồm bấm lựa chọn hoặc nút chính.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Lối vào</th><th>Đường đi, cách hiện</th><th>Thao tác</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Dời · vùng viết hoặc Quyển</th><td>Mục lục nếu đóng › ⋯ dòng › Dời…; trang Quyển › ⋯ dòng › Dời…; kéo vào Quyển thấy sẵn</td><td>3 / 2 / 1 đến hộp. Ít nhất thêm 2 để Tiếp và áp khi đích đã chọn.</td></tr>
+      <tr><th scope="row">Gom · vùng viết hoặc Quyển</th><td>Mục lục nếu đóng › Chương ngoài Quyển › Gom vào Quyển…; từ Quyển mở Chương ngoài Quyển của Truyện</td><td>3 / 2 đến hộp. Với một Chương, cần chọn Chương và đích nếu chưa chọn, Tiếp rồi áp.</td></tr>
+      <tr><th scope="row">Nhãn · vùng viết hoặc Quyển</th><td>Mục lục nếu đóng › nhãn Chương › nhãn mới; tại Quyển bấm ngay trên dòng</td><td>3 / 2 đến đổi xong. Số này tính cho nhãn đổi tại chỗ. Tác vụ phát hành vẫn đi qua Tiến độ.</td></tr>
+      <tr><th scope="row">Tạo Chương</th><td>Vùng viết › ⋯ tài liệu › Tạo Chương từ bản thảo…</td><td>2 đến hộp, 3 từ thanh điều hướng. Ít nhất thêm 2 để Tiếp và áp khi nơi nhận mặc định hợp lệ.</td></tr>
+      <tr><th scope="row">Đổi bìa hoặc chọn ảnh</th><td>Ảnh bìa ở trang chi tiết › F26; Kho ảnh › ảnh › Dùng làm bìa…; Kho ảnh › Tải ảnh lên…</td><td>1 ở trang chi tiết; 4 từ Thư viện đến F26 qua Kho ảnh; 1 để mở chọn tệp tại Kho ảnh.</td></tr>
+      <tr><th scope="row">Nhập, phục hồi, xuất, chuyển kho</th><td>Cài đặt › Dữ liệu › lệnh; hoặc Ctrl+Shift+P › gõ tên › Enter; lệnh theo Truyện/Quyển nằm ở menu ngữ cảnh</td><td>3 đến hộp từ Cài đặt hoặc Bảng lệnh; 2 từ trang với menu.</td></tr>
+      <tr><th scope="row">Thứ tự kể</th><td>Mục lục, Quyển hoặc cột Timeline › ⋯ › Lên/Xuống; kéo và thả vào vị trí xem trước</td><td>2 qua menu hoặc 1 bằng kéo tới xem trước; 1 để áp.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="specs">
+  <h2>14 · Đặc tả màn</h2>
+  <p class="tk-sub">Theo thiet-ke-man §8.2. Mỗi hàng nối chín phần đặc tả với lát cắt và bảng đối chiếu tương ứng. Ba việc chỉ nối hộp F26 hoặc B4 dùng đặc tả gốc sau khi mở.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>1 · Màn và phạm vi</th><th>2 · Lối vào và ra</th><th>3 · Bố cục</th><th>4 · Tái dùng và thành phần mới</th><th>5–9 · Tương tác, phím, trạng thái, chỉ số, dữ liệu</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 · Dòng Chương, trang Truyện / Quyển / Soạn thảo</th><td><a href="#flow-gather">Gom</a>, <a href="#flow-label">Nhãn</a>.</td><td>Đầu khối Chương ngoài Quyển; nhãn độc lập với nút mở nội dung trên dòng, menu sát nhãn.</td><td>Button, SelectableList, MenuButton, MenuList và A12; toast của A1.2.</td><td><a href="#interaction-label">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-label">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">2 · Chọn đích và xem số, Truyện / Quyển / Chương</th><td><a href="#flow-create">Tạo</a>, <a href="#flow-move">Dời</a>, <a href="#flow-transfer">Chuyển Quyển</a>, <a href="#flow-draft">Bản thảo</a>.</td><td>Hộp vừa của A11. Nguồn, đích rồi thứ tự. Cụm đổi số ở bước cuối, nhóm con thu gọn. Danh sách lớn dùng A11 trong khung nội dung; xem trước gập bên dưới ở 1100 px.</td><td>Dialog, Dropdown, Checkbox, Picker, Trang-thai §5. Mới: dòng số Chương trước → sau, dùng lại ở bước xem trước đổi thứ tự.</td><td><a href="#interaction-target">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-placement">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">3 · Ảnh bìa, trang Truyện / Quyển</th><td><a href="#flow-cover">Truyện</a> và <a href="#flow-book-cover">Quyển</a>.</td><td>Ảnh là đích bấm trong đầu trang, nhãn khi chưa có ảnh. F26 là hộp riêng theo A3.</td><td>Button và A3 F26.</td><td><a href="#interaction-cover">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-assets">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">4 · Tải ảnh, Kho ảnh và F26</th><td><a href="#flow-assets">Kho ảnh</a>, khối Ảnh trong F26. Mở chọn tệp 1 thao tác; thả tệp 1. Hủy việc nền không đổi bìa.</td><td>Kho ảnh có nhóm ảnh thường và Tài nguyên bản đồ. Vùng nhận ảnh sát nút tải, tiến trình trong thẻ B4, lỗi dưới tên tệp.</td><td>Button, Tabs, A3 F26, thẻ việc nền B4, ErrorState. Mới: kết quả theo từng tệp trong vùng tải ảnh.</td><td><a href="#interaction-upload">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-assets">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">5 · Lệnh xử lý dữ liệu, Cài đặt / Thư viện</th><td><a href="#flow-restore">Bảng luồng</a>.</td><td>Dòng Cài đặt, một nút chính trên từng dòng, tiêu đề khối B4 giữ nguyên. Mục Bảng lệnh hiện theo quyền và kho/ngữ cảnh hiện hành.</td><td>Button, A11 Bảng lệnh, dòng thiết lập A1.1, B4, F7 và F8.</td><td><a href="#interaction-data">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-vault">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">6 · Đổi thứ tự kể, Mục lục / Quyển / cột Timeline</th><td><a href="#order">Lát cắt</a>, <a href="#routes">số thao tác</a>. Hủy về hàng nguồn; áp xong focus theo ID ở vị trí mới.</td><td>Chỉ dấu chèn ngay cạnh hàng đích. Xem trước A11 được gộp trong một hộp với nhóm Đổi, Cần xem, Giữ.</td><td>SelectableList, ContextMenu, A11 xem trước. Dùng cùng dòng số Chương trước → sau.</td><td><a href="#interaction-order">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-order">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">7 · Định dạng phát hành</th><td><a href="#formats">Đặc tả</a>. Chờ đợt phát hành, hiện tại chưa mở lối.</td><td>Giữa Phạm vi và Thư mục đích trong B4 màn 6.</td><td>B4 và chọn một A12.</td><td>Không có điều khiển ở đợt này. <a href="#data-vault">Dữ liệu và quyết định còn thiếu</a>.</td></tr>
+      <tr><th scope="row">8 · Xuất Markdown từ Chương / Quyển / Truyện</th><td><a href="#flow-export">Bảng luồng</a>.</td><td>Mục Xuất ở menu nguồn, hộp B4 với phạm vi ban đầu và thư mục đích.</td><td>MenuList, B4 màn 6, A12 P6 và nút đoạn.</td><td><a href="#interaction-data">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-vault">dữ liệu</a>.</td></tr>
+      <tr><th scope="row">9 · Menu ⋯ trang Truyện</th><td>Bấm ⋯ 1 lần tại trang, chọn mục 1 lần. Esc trả focus về ⋯.</td><td>Giữ một menu, ngăn nhóm cuối bằng vạch. Quyền và trạng thái không khả dụng dùng quy tắc chung A11.</td><td>MenuButton, MenuList và ContextMenu.</td><td><a href="#interaction-data">Hàng tương tác</a> · <a href="#keys">phím</a> · <a href="#states">trạng thái</a> · <a href="#metrics">đo</a> · <a href="#data-vault">dữ liệu</a>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="interaction">
+  <h2>15 · Bảng tương tác</h2>
+  <p class="tk-sub">Theo thiet-ke-man §5 và A11 §3–4. Cột chuột theo thứ tự bấm, nhấp đôi, chuột phải, kéo. “—” ở vị trí không áp dụng.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Phần tử</th><th class="wide">Chuột · bấm / nhấp đôi / phải / kéo</th><th>Rê và focus</th><th class="wide">Bàn phím</th><th class="wide">Phản hồi</th><th>Hoàn tác</th></tr></thead>
+    <tbody>
+      <tr id="interaction-label"><th scope="row">Gom và nhãn Chương</th><td>Mở hộp Gom hoặc menu nhãn / — / cùng mục ⋯ ở dòng hoặc khối / —.</td><td>Hiện focus và tên đầy đủ, không mở menu khi rê.</td><td>Tab tới nút, Enter hoặc Space mở; ↑↓ chọn nhãn, Enter áp; Esc về nút.</td><td>Gom xem vị trí trước. Nhãn thường cập nhật tại dòng; nếu cần nghiệp vụ tiến độ, đi qua màn Tiến độ để chọn bản và xác nhận.</td><td>Gom hoàn tác cả lượt. Nhãn cho hoàn tác khi hợp đồng thao tác gốc hỗ trợ; dùng lịch sử nghiệp vụ đối với lần đăng.</td></tr>
+      <tr><th scope="row">⋯ của dòng Chương hoặc bản thảo</th><td>Mở menu / mở đối tượng nếu nhấp đôi trên thân hàng / cùng menu / kéo tay nắm tới nơi nhận.</td><td>Dấu ⋯, tay nắm xuất hiện khi rê hoặc focus cả dòng. Đích bấm riêng từ vùng mở dòng.</td><td>Shift+F10 mở menu; ↑↓ rồi Enter chọn Dời hoặc Lên/Xuống.</td><td>Đích hợp lệ có tên và chỉ dấu, đích cấm không cho thả; đường không kéo chung dùng lệnh trong ⋯.</td><td>Áp mới ghi. Hoàn tác theo loại lệnh và quyền.</td></tr>
+      <tr id="interaction-target"><th scope="row">Truyện, Quyển, nhóm Chương và Vị trí</th><td>Chọn hoặc bỏ mục / — / — / —.</td><td>Focus ô đầu hoặc ô lọc ở danh sách dài. Hiện đầy đủ tên dài khi focus vào mục.</td><td>Tab giữa trường, ↑↓ trong danh sách, Space đặt dấu ở nhóm; Enter ở danh sách xác nhận mục đang trỏ. Khi trường đã đóng, Enter ở bước đầu hợp lệ chuyển bước.</td><td>Hiện phạm vi và vị trí; thay đích thì làm mới chênh lệch; không có mục thì nêu nguyên nhân và cách tiếp tục.</td><td>Quay lại giữ lựa chọn còn hợp lệ, Esc hủy.</td></tr>
+      <tr><th scope="row">Nhóm số đổi và chi tiết</th><td>Mở hoặc thu nhóm / — / — / —.</td><td>Hiện trạng thái mở và số mục, cuộn trong nhóm lớn.</td><td>Tab rồi Enter/Space mở, Tab tiếp tục qua hành động.</td><td>Đổi số hiện theo Chương, có số lượng và phân biệt số hiện hành với số đã công bố. Có việc Cần xem khi phụ thuộc đổi.</td><td>—.</td></tr>
+      <tr><th scope="row">Tiếp, Quay lại, Hủy và nút áp dụng</th><td>Chuyển bước, hủy hoặc áp / — / — / —.</td><td>Focus sang trường đầu của bước kế hoặc tiêu đề xem trước. Sau hủy trả về lối mở. Tab ở trong hộp A11.</td><td>Enter/Space kích nút focus. Esc hủy khi chưa ghi; sau gửi việc nền dùng Hủy của thẻ khi có.</td><td>Mỗi lần áp kiểm lại nguồn và đích; lỗi giữ lựa chọn và có Xem trước lại. Đã thành công mới hiện kết quả.</td><td>Toast Hoàn tác cho lượt có nghịch đảo; nếu chỉ có kết quả việc nền, hiện trên thẻ.</td></tr>
+      <tr id="interaction-cover"><th scope="row">Ảnh bìa và Dùng làm bìa</th><td>Mở F26 / — / menu cùng dòng ảnh / —.</td><td>Nhãn Đổi ảnh bìa khi rê hoặc focus, tên nút gắn đối tượng.</td><td>Tab, Enter/Space mở, Esc trả về ảnh hoặc nút.</td><td>Ảnh bìa mới chỉ hiện sau khi lưu form. Trường ảnh không hợp lệ có hướng sửa.</td><td>F26 theo đặc tả gốc; cần chốt khôi phục điểm giữ và mô tả cùng bìa.</td></tr>
+      <tr id="interaction-upload"><th scope="row">Thư mục ảnh, vùng thả và Tải ảnh lên…</th><td>Chuyển thư mục hoặc chọn tệp / — / cùng lệnh chọn tệp trên menu vùng nếu có / thả tệp vào vùng đã đánh dấu; F26 nhận thêm dán.</td><td>Nút luôn hiện khi viết được. Trước khi thả, chỉ đánh dấu vùng đích. Focus về nút nếu hộp chọn tệp bị hủy.</td><td>Tab, Enter/Space chọn tệp; dán ở vùng trường ảnh F26 theo A3, ưu tiên bộ gõ khi trường văn bản đang nhập.</td><td>Tệp chưa hợp lệ nêu đúng tên và lý do; chạy nền theo B4, kết quả từng tệp, giữ bộ lọc/ thư mục.</td><td>Hủy dừng theo biên việc nền và giữ ảnh đã nhập; thư mục có sẵn là ngữ cảnh, không dời ảnh bằng nút chuyển thư mục.</td></tr>
+      <tr><th scope="row">Thẻ việc nền và Chọn tệp khác…</th><td>Hủy lượt đang chạy hoặc chọn lại tệp lỗi / — / — / —.</td><td>Lỗi có chữ và chỉ dấu; khi chọn lại, focus về tên tệp hoặc nút của dòng đầu lỗi.</td><td>Tab, Enter/Space. Tiến trình công bố trạng thái mà không giật focus.</td><td>Tệp hợp lệ giữ kết quả; chỉ thay tệp lỗi. Giới hạn lấy từ cấu hình đã chốt.</td><td>Thẻ báo phần đã nhập; hoàn tác ảnh đã thêm cần hợp đồng tài nguyên, không xóa ảnh được dùng.</td></tr>
+      <tr id="interaction-order"><th scope="row">Lên, Xuống và hàng kéo</th><td>Chọn Lên/Xuống / mở Chương hay cảnh theo hành vi dòng / menu cùng ⋯ / hiện đường chèn trước khi thả.</td><td>Focus trên hàng nguồn, thấy đích và chỉ dấu văn bản. Ở biên bỏ lệnh không áp dụng.</td><td>Shift+F10 → ↑↓ → Enter hoặc Tab tới nút Lên/Xuống rồi Enter; Esc hủy.</td><td>Thả mới đưa vào Xem trước tác động; vị trí cũ giữ tới khi áp. Đổi thứ tự cảnh có neo không tự di chuyển đoạn văn.</td><td>Ctrl+Z trong ngữ cảnh cấu trúc hoặc Hoàn tác trên toast; trong vùng viết Ctrl+Z thuộc lịch sử sửa văn bản.</td></tr>
+      <tr id="interaction-data"><th scope="row">Nút và menu Cài đặt, nhập, xuất, sao lưu, phục hồi</th><td>Mở lối tương ứng / — / cùng menu nếu có ⋯ / —.</td><td>Tên lệnh đầy đủ khi focus. Khi đóng kết quả, focus về nút mở hoặc tiêu đề thay thế khi lối cũ không còn.</td><td>Tab rồi Enter/Space, hoặc Ctrl+Shift+P lọc rồi Enter. Esc hủy chọn trong hộp gốc.</td><td>Thẻ B4 cho tiến độ, lỗi và kết quả. Trước ghi đè, xác nhận theo A11 ở đúng lệnh đích.</td><td>Theo hộp gốc. Phục hồi tạo kho mới; chuyển kho có bản cũ theo lựa chọn của tác giả.</td></tr>
+      <tr><th scope="row">Hoàn tác</th><td>Bấm Hoàn tác / — / — / —.</td><td>Nút nhận focus bàn phím; toast không lấy focus khi hiện.</td><td>Tab rồi Enter/Space; lịch sử cấu trúc dùng phím theo ngữ cảnh hiện có.</td><td>Thành công cập nhật vị trí, số và trạng thái; xung đột cho xem lại căn cứ, không ghi dở.</td><td>Làm lại khi lịch sử cấu trúc có mục hợp lệ.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tk-note" id="keys"><strong>Phím mới</strong> Không gán phím tắt mới. Dùng phím thao tác có sẵn theo §A6, A11 và menu ngữ cảnh. Khi Telex/VNI đang ghép chữ, Enter, Esc và mũi tên do bộ gõ xử lý. Bản thử chỉ xử lý Enter/Esc trong lát cắt đang focus.</p>
+</section>
+
+<section id="metrics">
+  <h2>16 · Chỉ số và cập nhật F1, F2, F4, F5</h2>
+  <p class="tk-sub">Theo thiet-ke-man §3–4, F1 §2–3, F2 §2, F4 §2 và F5 · N2. Các hàng dưới là dữ liệu cập nhật để P-T21 ghép cùng bảng nguồn.</p>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Bảng</th><th>Hàng hoặc nhánh cần cập nhật</th><th>Trước → sau</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">F1</th><td>Thư viện › Truyện › Chương ngoài Quyển; Quyển › dòng Chương; Soạn thảo › Mục lục.</td><td>Chuyển nhánh Gom xuống khối riêng, thêm Nhãn và Dời ngay dòng; kéo nối sang cùng hộp Dời, trả focus về nguồn.</td></tr>
+        <tr><th scope="row">F1</th><td>Soạn thảo › ⋯ tài liệu; Thư viện › Ảnh; Cài đặt › Dữ liệu; Bảng lệnh khi có phạm vi.</td><td>Bỏ điểm nghẽn tạo Chương và ảnh bìa. Nối F26, B4 và F8. Chuyển Word/EPUB/PDF sang nhánh dự kiến, ẩn lối ở đợt Markdown.</td></tr>
+        <tr><th scope="row">F2</th><td>Hàng s7 Gom, s8 Tạo Chương, s9 Dời, s11 bìa và s13 Nhãn.</td><td>4 → 3, 3/toast → 3/hộp, 4/toast → 4/hộp (2–3 từ chỗ đang làm), 3/toast → 3/F26, 5 → 4 (1 mở hoặc 2 áp tại Quyển). Hàng chuyển Quyển dùng số của Dời.</td></tr>
+        <tr><th scope="row">F2</th><td>l11 Phục hồi, l12 Xuất cả Truyện/Quyển, Nhập gói, Nhập tệp, chuyển kho.</td><td>Thay noentry/stub bằng đường B4/F8 mở được. Cài đặt 3, Bảng lệnh 3, menu theo ngữ cảnh 2. Dùng ảnh làm bìa 4 từ Thư viện hoặc 1 trên ảnh đã chọn.</td></tr>
+        <tr><th scope="row">F4</th><td>Trang Truyện · menu ⋯, đổi vị trí Xuất và Phục hồi.</td><td>49/1.283 → 49/1.283 điều khiển/ký tự, Dày. Đây là phép dời hai mục, giữ toàn bộ chữ và nút. Phần A0 ghép thêm Gom và Sao lưu ra gói cần đo lại ở P-T21, có thể tăng điều khiển và chữ của trang.</td></tr>
+        <tr><th scope="row">F4</th><td>Hộp Dời mới nối, Tạo và Gom; lỗi, trạng thái, phần tăng thêm.</td><td id="measured">Toast Tạo/Dời có 0 điều khiển, chưa có số ký tự. Dời · chọn 3/105, xem trước mở chi tiết 5/252. Tạo · chọn 4/91, xem trước 5/283. Gom · chọn 6/188, xem trước 3/143. Mỗi cặp là điều khiển/ký tự.</td></tr>
+        <tr><th scope="row">F4</th><td>Các lát cắt còn lại, phần hiện trong khung.</td><td>Nhãn mở 5/203, bìa 2/96, tác vụ dữ liệu 7/260, thứ tự kể lúc xem trước 4/232, Xuất Markdown 3/182, tải ảnh lúc có kết quả 5/412, trường hợp 500 Chương 1/661. Trước đó các đường bìa và xuất ra toast; các phần giao diện mới chưa có số đo trước.</td></tr>
+        <tr><th scope="row">F5</th><td>Gom, Tạo Chương, Dời, Chuyển Quyển, Nhãn, Đổi bìa, Ảnh bìa, Hộp Dời/Sao chép/Liên kết.</td><td>Cần làm → có luồng và lát cắt sẵn để ghép A0. Dùng Trang-thai §5, A3 F26 hoặc A12 tương ứng.</td></tr>
+        <tr><th scope="row">F5</th><td>Kho ảnh, tải ảnh, Phục hồi, Nhập dự án, Nhập tệp, Gói một Truyện, Chuyển kho và Xuất Markdown.</td><td>Cần làm → có luồng; Tải ảnh có lát cắt cập nhật Kho ảnh và F26. Các hộp dữ liệu đã có sẵn ở B4, F7, F8.</td></tr>
+        <tr><th scope="row">F5</th><td>Đổi thứ tự kể, Word/EPUB/PDF và menu ⋯ Truyện.</td><td>Đổi thứ tự: có đặc tả và lát cắt; menu: có neo đưa nhóm xuống cuối. Word/EPUB/PDF: giữ để sau, có vị trí dự kiến.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tk-note">Đo từng trạng thái lát cắt ở khung 1440 × 900, bỏ chữ của bảng tài liệu và của trạng thái ẩn. Tách số đo đủ dữ liệu theo F4 khỏi phép đo phần bổ sung. Ở 1100 px, khung lớn nằm trong vùng nội dung và nhóm xem trước gập xuống dưới. Đích nhỏ nhất 24 px. Mỗi lát cắt dùng tối đa 3 cỡ chữ giao diện. Hai bề rộng cho cùng số đo; các hộp sẵn có đo lại khi ghép A0.</p>
+</section>
+
+<section id="data">
+  <h2>17 · Bảng đối chiếu dữ liệu</h2>
+  <p class="tk-sub">Theo 09 §N2, §M4, §M7 và §M9, 17 §2.3, §5.5, §7.1, A1.2 #84 và các hợp đồng v0. Tên, số, tệp trong lát cắt là ví dụ.</p>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Chữ, số hoặc trạng thái</th><th class="wide">Trường hoặc nguồn đã có</th><th class="wide">Cần chốt</th></tr></thead>
+    <tbody>
+      <tr id="data-placement"><th scope="row">Truyện, Quyển, Chương, vị trí và số trước → sau</th><td><code>chapter_placements</code> theo ngữ cảnh và ID, vị trí kể, Quyển tùy chọn; <code>lib_chapter_list</code> trả vị trí và số Chương hiện hành. <code>lib_chapter_move</code> và 17 §5.5 là căn cứ tính tác động, gồm dấu nguồn và chính sách đánh số của Truyện.</td><td>Đầu ra xem trước số theo từng mục, tổng số đổi, nhóm cần xem, dấu áp và phân trang; hợp đồng áp Gom theo nhóm và tạo Quyển mới cùng lượt.</td></tr>
+      <tr><th scope="row">Doc nguồn, Chapter mới, Dời / Sao chép / Liên kết</th><td><code>doc_placements</code>, <code>chapter_docs</code>, <code>lib_draft_to_chapter</code>; revision nguồn và đối tượng theo 17 §2.3.</td><td>Vị trí chèn tùy chọn của lệnh, phạm vi Doc độc lập nơi có lệnh, cách trình bày quyền và lựa chọn đang không khả dụng.</td></tr>
+      <tr id="data-label"><th scope="row">Đang viết, Dự kiến, Xong nháp và số đã công bố</th><td>Tập nhãn Truyện và giá trị gốc theo 09 §M9; <code>work_progress</code>, <code>pub_records</code>, <code>pub_record_revisions</code> theo 17 §5.5.</td><td>V-24 về tập mặc định và nhãn thay thế; hợp đồng đổi nhãn trực tiếp/hàng loạt và ranh giới chuyển sang Tiến độ. Nhãn công bố theo đúng mốc, không tạo lần đăng từ menu nhãn.</td></tr>
+      <tr id="data-assets"><th scope="row">Ảnh bìa, mô tả, điểm giữ, ảnh thường và tài nguyên bản đồ</th><td><code>lib_story_get</code>, <code>lib_story_update</code>; ID tài nguyên và phiên bản theo 09 §N2, A1.2 #84. Tên, định dạng, dung lượng của tệp; <code>input.too_large</code>, <code>io.unreadable</code>, <code>io.permission</code> là mã lỗi đã có.</td><td>Đọc/ghi bìa Quyển, mô tả và điểm giữ; danh mục và nhập ảnh theo tệp, ngưỡng dung lượng, biên nhận từng tệp, điều kiện gói tài nguyên được làm bìa. TL chốt câu giao diện và cơ chế thử lại trước khi dựng.</td></tr>
+      <tr id="data-vault"><th scope="row">Gói, mốc, loại nhập/xuất, đích và tiến độ</th><td><code>vault_backup_list</code>, <code>vault_backup_now</code>, <code>vault_backup_restore</code>, <code>vault_import_preview</code>, <code>vault_import</code>, <code>vault_export</code>, <code>vault_job_status</code>. <code>vault_folder_relink</code> là lệnh nối lại thư mục đã mất.</td><td>Hợp đồng nhập tệp rời .docx/.md/.txt của phiếu riêng; đường chủ động chuyển kho khi kho đang tốt; tên/đích của “Sao lưu ra gói…”, các lựa chọn nội dung Word/EPUB/PDF. Không dùng lệnh nối lại để giả lập chủ động chuyển kho.</td></tr>
+      <tr id="data-order"><th scope="row">Cảnh, mốc và việc Cần đối chiếu</th><td>ID cảnh/sự kiện, vị trí phần theo 09 §M4 và §M7; dấu nguồn, vị trí trước–sau và lịch sử theo 17 §5.5. <code>conflict.state</code>, <code>vault.read_only</code>, <code>vault.locked</code> là mã đã có.</td><td>Hợp đồng xem trước cho cảnh, phân biệt neo ID và vị trí độc lập của dữ liệu cũ, cách chuyển dữ kiện cũ chưa ghi loại mốc. Chốt câu chữ kho khóa và chỉ đọc với TL.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="checks">
+  <h2>18 · Ca kiểm</h2>
+  <p class="tk-sub">Theo F6 và thiet-ke-man §11.4. Dùng cùng dữ liệu mẫu ở các đường chuột và bàn phím.</p>
+  <ul class="prose">
+    <li>Dời Chương 12 sang sau Chương 6: xem 12 → 7 và nhóm 7–11 → 8–12; Esc giữ thứ tự. Áp rồi hoàn tác trở về số cũ.</li>
+    <li>Gom Chương ngoài Quyển: Ngoại truyện bỏ chọn mặc định. Không chọn mục nào thì không thể tiếp. Cùng nhóm giữ thứ tự tương đối, hoàn tác một lượt.</li>
+    <li>Tạo Chương ở Quyển hoặc ngoài Quyển: đổi vị trí ở bước cuối làm đổi số xem trước. Hủy ở mỗi bước giữ nguyên Doc; áp mở lại đúng Doc và vị trí viết.</li>
+    <li>Kéo Chương qua Quyển khác, đổi thứ tự bằng Lên/Xuống, thử ở biên và trong bộ lọc. Tên hàng đích xuất hiện trước khi thả; nội dung đã công bố mở đúng mốc sau khi áp.</li>
+    <li>Tải ảnh: thử một tệp hợp lệ, một tệp sai định dạng, một ảnh vượt ngưỡng, một lần hủy. Ảnh hợp lệ còn trong Kho ảnh. F26 chỉ đổi bìa sau khi lưu.</li>
+    <li>Giữ focus khi dùng Tab, Shift+Tab, Enter và Esc, thử Telex/VNI lúc đang ghép chữ. Đọc trạng thái khóa, chỉ đọc, không kết quả và danh sách 500 Chương ở hai bề rộng. Kiểm Tương phản cao theo màu hệ thống.</li>
+  </ul>
+</section>
+</main>
+<script>
+'use strict';
+const id = name => document.getElementById(name);
+const all = selector => [...document.querySelectorAll(selector)];
+const press = (selector, selected) => all(selector).forEach(button =>
+  button.setAttribute('aria-pressed', String(button === selected)));
+
+const chooseTheme = () => { document.documentElement.dataset.chuDe = id('theme').value; };
+id('theme').addEventListener('change', chooseTheme);
+
+let previousLabel = 'Đang viết';
+function showLabel(value) {
+  id('current-label').textContent = value;
+  press('[data-label]', all('[data-label]').find(button => button.dataset.label === value));
+}
+function closeLabelMenu() {
+  id('label-menu').open = false;
+  id('label-menu').querySelector('summary').focus();
+}
+all('[data-label]').forEach(button => button.addEventListener('click', () => {
+  previousLabel = id('current-label').textContent;
+  showLabel(button.dataset.label);
+  id('label-toast').hidden = previousLabel === button.dataset.label;
+  closeLabelMenu();
+}));
+id('label-menu').addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') closeLabelMenu();
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key) || !id('label-menu').open) return;
+  const options = all('[data-label]');
+  const index = options.indexOf(document.activeElement);
+  const offset = event.key === 'ArrowDown' ? 1 : -1;
+  event.preventDefault();
+  options[index < 0 ? 0 : (index + options.length + offset) % options.length].focus();
+});
+id('undo-label').addEventListener('click', () => {
+  showLabel(previousLabel);
+  id('label-toast').hidden = true;
+  closeLabelMenu();
+});
+
+const modes = {
+  move: { volume:'one', action:'Dời Chương', result:'Đã dời Chương.' },
+  create: { volume:'two', action:'Tạo Chương', result:'Đã tạo Chương từ bản thảo.' },
+  group: { volume:'two', action:'Gom Chương', result:'Đã gom Chương vào Quyển.' }
+};
+const sampleOrder = Array.from({ length:18 }, (_, index) => index + 1);
+const endOfVolume = { one:6, two:16, outside:18 };
+const startOfVolume = { one:0, two:6, outside:16 };
+const groupRows = all('[data-group]');
+const volume = id('volume');
+const steps = id('steps');
+let opener;
+function showStep(name) {
+  all('[data-step]').forEach(panel => { panel.hidden = panel.dataset.step !== name; });
+  steps.hidden = !name;
+  all('[data-open]').forEach(button =>
+    button.setAttribute('aria-expanded', String(Boolean(name) && button === opener)));
+}
+function start(mode, from = null) {
+  const available = { move:['one','outside'], group:['one','two'], create:['one','two','outside'] };
+  opener = from;
+  steps.dataset.mode = mode;
+  press('#mode-buttons [data-mode]', all('#mode-buttons [data-mode]').find(button => button.dataset.mode === mode));
+  [...volume.options].forEach(option => { option.hidden = !available[mode].includes(option.value); });
+  volume.value = modes[mode].volume;
+  id('position').value = 'after';
+  id('change-details').open = false;
+  groupRows.forEach((row, index) => { row.checked = index < 2; });
+  id('group-empty').hidden = true;
+  id('apply').textContent = modes[mode].action;
+  id('result').textContent = modes[mode].result;
+  showStep('pick');
+  if (from) (mode === 'create' ? id('story') : volume).focus({ preventScroll:true });
+}
+function selectedChapters() {
+  return groupRows.flatMap((row, index) => row.checked ? [17 + index] : []);
+}
+function updateGroupSelection() {
+  id('group-empty').hidden = steps.dataset.mode !== 'group' || selectedChapters().length > 0;
+  id('next').disabled = !id('group-empty').hidden;
+}
+function preview() {
+  const mode = steps.dataset.mode;
+  const moved = mode === 'move' ? [12] : mode === 'group' ? selectedChapters() : [19];
+  const slot = id('position').value;
+  const anchor = slot === 'mid' ? 12 : slot === 'first' ? startOfVolume[volume.value] : endOfVolume[volume.value];
+  const at = sampleOrder.slice(0, anchor).filter(chapter => !moved.includes(chapter)).length;
+  const order = sampleOrder.filter(chapter => !moved.includes(chapter));
+  // In this example the optional Ngoại truyện has no main-sequence number.
+  order.splice(at, 0, ...moved.filter(chapter => mode !== 'group' || chapter !== 19));
+  const number = chapter => order.indexOf(chapter) + 1;
+  const changed = sampleOrder.filter(chapter => !moved.includes(chapter) && number(chapter) !== chapter);
+  id('destination').textContent = 'Mùa gió chướng › ' + volume.selectedOptions[0].textContent;
+  if (mode === 'create') id('change-line').textContent = 'Cảnh đoàn tụ (nháp) · sẽ thành Chương ' + number(19);
+  if (mode === 'move') id('change-line').textContent = 'Cầu Bến Gió · Chương 12 → ' + number(12);
+  if (mode === 'group') {
+    id('change-line').textContent = moved.map(chapter => chapter === 19 ? 'Ngoại truyện · giữ riêng' :
+      'Chương ' + chapter + ' → ' + number(chapter)).join(' · ');
+  }
+  id('change-details').hidden = changed.length === 0;
+  id('change-summary').textContent = changed.length + ' Chương khác đổi số';
+  id('change-range').textContent = changed.map(chapter => chapter + ' → ' + number(chapter)).join(' · ');
+}
+function nextStep() {
+  if (id('next').disabled) return;
+  id('position').querySelector('[value="mid"]').hidden = steps.dataset.mode !== 'create' || volume.value !== 'two';
+  preview();
+  showStep('preview');
+  id('preview-title').focus();
+}
+function leaveSteps() {
+  showStep('');
+  opener?.focus();
+}
+all('[data-open], [data-case-open], #mode-buttons [data-mode]').forEach(button =>
+  button.addEventListener('click', () => {
+    start(button.dataset.open || button.dataset.caseOpen || button.dataset.mode, button);
+    if (button.dataset.position) volume.value = button.dataset.position;
+    updateGroupSelection();
+  }));
+groupRows.forEach(row => row.addEventListener('change', updateGroupSelection));
+id('next').addEventListener('click', nextStep);
+id('position').addEventListener('change', preview);
+id('back').addEventListener('click', () => { showStep('pick'); volume.focus(); });
+all('[data-cancel]').forEach(button => button.addEventListener('click', leaveSteps));
+id('apply').addEventListener('click', () => { showStep('complete'); opener?.focus(); });
+id('undo-move').addEventListener('click', () => { start(steps.dataset.mode, opener); updateGroupSelection(); });
+steps.addEventListener('keydown', event => {
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'Escape') leaveSteps();
+  if (event.key === 'Enter' && !event.target.closest('select,button,summary,a') &&
+      !steps.querySelector('[data-step="pick"]').hidden) nextStep();
+});
+
+const asset = id('asset');
+let uploadTimer;
+let retryCover = false;
+function clearUpload() {
+  clearTimeout(uploadTimer);
+  ['upload-job','upload-results','upload-cancelled'].forEach(name => { id(name).hidden = true; });
+  id('upload-action').disabled = false;
+}
+function showPlace(place, button) {
+  asset.dataset.place = place;
+  press('.controls [data-place]', button);
+  id('upload-action').textContent = place === 'cover' ? 'Chọn ảnh…' : 'Tải ảnh lên…';
+  retryCover = false;
+  clearUpload();
+}
+function simulateUpload() {
+  if (!id('upload-job').hidden) return;
+  clearUpload();
+  id('upload-job').hidden = false;
+  id('upload-action').disabled = true;
+  uploadTimer = setTimeout(() => {
+    clearUpload();
+    const isCover = asset.dataset.place === 'cover';
+    id('upload-summary').textContent = !isCover ? 'Đã thêm 1 ảnh. Có 2 tệp cần thay.' :
+      retryCover ? 'Đã chọn cầu-bến-gió.webp. Xem ảnh rồi lưu bìa.' : 'Chưa chọn được ảnh bìa.';
+    id('bad-file').closest('li').hidden = isCover && retryCover;
+    id('bad-file').textContent = isCover ? 'bia-cau-ben-gio.txt' : 'ghi-chu.txt';
+    id('upload-results').hidden = false;
+  }, 950);
+}
+all('.controls [data-place]').forEach(button =>
+  button.addEventListener('click', () => showPlace(button.dataset.place, button)));
+all('[data-folder]').forEach(button => button.addEventListener('click', () => {
+  press('[data-folder]', button);
+  id('folder-note').textContent = button.dataset.folder === 'maps' ? 'Đang xem tài nguyên bản đồ.' : 'Đang xem ảnh thường.';
+  clearUpload();
+}));
+id('upload-action').addEventListener('click', simulateUpload);
+id('retry-upload').addEventListener('click', () => { retryCover = true; simulateUpload(); });
+id('cancel-upload').addEventListener('click', () => {
+  clearUpload();
+  id('upload-cancelled').hidden = false;
+  id('upload-action').focus();
+});
+id('drop').addEventListener('dragover', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  id('drop').dataset.dragOver = 'true';
+});
+id('drop').addEventListener('dragleave', () => { id('drop').dataset.dragOver = 'false'; });
+id('drop').addEventListener('drop', event => {
+  event.preventDefault();
+  id('drop').dataset.dragOver = 'false';
+  if (event.dataTransfer.types.includes('Files')) simulateUpload();
+});
+
+const dragList = id('drag-list');
+let dragging = false;
+function showOrderPreview() {
+  id('order-preview').hidden = false;
+  id('order-title').focus();
+}
+function endDrag() {
+  dragging = false;
+  dragList.dataset.dragOver = 'false';
+  id('drop-line').hidden = true;
+}
+function showOrder(done) {
+  dragList.dataset.done = String(done);
+  id('order-preview').hidden = true;
+  id('order-toast').hidden = !done;
+}
+id('move-row').addEventListener('dragstart', event => {
+  dragging = true;
+  event.dataTransfer.effectAllowed = 'move';
+});
+id('move-row').addEventListener('dragend', endDrag);
+id('drop-before').addEventListener('dragover', event => {
+  if (!dragging) return;
+  event.preventDefault();
+  dragList.dataset.dragOver = 'true';
+  id('drop-line').hidden = false;
+});
+id('drop-before').addEventListener('dragleave', () => {
+  dragList.dataset.dragOver = 'false';
+  id('drop-line').hidden = true;
+});
+id('drop-before').addEventListener('drop', event => {
+  if (!dragging) return;
+  event.preventDefault();
+  endDrag();
+  showOrderPreview();
+});
+id('move-up').addEventListener('click', showOrderPreview);
+id('cancel-order').addEventListener('click', () => { showOrder(false); id('move-up').focus(); });
+id('order-preview').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.isComposing) { showOrder(false); id('move-up').focus(); }
+});
+id('apply-order').addEventListener('click', () => { showOrder(true); id('moved-row').focus(); });
+id('undo-order').addEventListener('click', () => { showOrder(false); id('move-up').focus(); });
+
+function showState(state) {
+  id('state-control').value = state;
+  all('#state-sample [data-state]').forEach(panel => { panel.hidden = panel.dataset.state !== state; });
+  const list = id('long-list');
+  if (state !== 'long' || list.childElementCount) return;
+  const row = id('long-row');
+  for (let index = 1; index <= 500; index += 1) {
+    const copy = row.content.cloneNode(true);
+    copy.querySelector('span').textContent = 'Chương ' + index +
+      ' · Bên kia bến, nơi những ngọn đèn vẫn còn sáng sau đêm gió chướng';
+    list.append(copy);
+  }
+}
+id('state-control').addEventListener('change', event => showState(event.target.value));
+all('[data-show-state]').forEach(button => button.addEventListener('click', () => {
+  showState(button.dataset.showState);
+  id('state-control').focus();
+}));
+function reset() {
+  id('theme').value = 'light';
+  chooseTheme();
+  showLabel('Đang viết');
+  id('label-menu').open = false;
+  id('label-toast').hidden = true;
+  start('move');
+  opener = document.querySelector('[data-open="move"]');
+  showStep('pick');
+  updateGroupSelection();
+  showPlace('library', document.querySelector('.controls [data-place="library"]'));
+  press('[data-folder]', document.querySelector('[data-folder="images"]'));
+  id('folder-note').textContent = 'Đang xem ảnh thường.';
+  showOrder(false);
+  endDrag();
+  showState('normal');
+}
+id('reset').addEventListener('click', reset);
+reset();
+</script>
+</body>
+</html>
