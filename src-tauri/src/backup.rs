@@ -10,7 +10,9 @@ use lilikan_core::{
         n1_vault::{
             jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
             package::{CodecRegistry, RestoreCodecRegistry},
-            rebuild::{self, RebuildFolderRequest, RestoreRegistry, RestoreVaultRequest},
+            rebuild::{
+                self, RebuildFolderRequest, RestoreRegistry, RestoreVaultRequest, RestoredVault,
+            },
             storage::Vault,
         },
         n5_search::{SearchIndex, SearchProjectors, start_search_after_restore},
@@ -76,7 +78,7 @@ fn run_restore(
     job_id: Uuid,
 ) -> Result<JobStatus, AppError> {
     let registry = RegistryRestore(data);
-    restore_then_search(
+    let (restored, search_job_id) = restore_then_search(
         &RestoreVaultRequest {
             job_id,
             package_directory: source,
@@ -99,26 +101,34 @@ fn run_restore(
             }
             Ok(search_job_id)
         },
-    )
+    )?;
+    let folder = registry
+        .registered_job(job_id)?
+        .and_then(|job| job.vault_folder)
+        .ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
+        })?;
+    Ok(JobStatus {
+        phase: JobPhase::Done,
+        item_count: 0,
+        receipt: Some(json!({
+            "vault_id": restored.vault_id,
+            "vault_folder": folder,
+            "unsupported_codecs": restored.unsupported_codecs,
+            "search_job_id": search_job_id,
+        })),
+    })
 }
 
 fn restore_then_search(
     request: &RestoreVaultRequest<'_>,
     registry: &dyn RestoreRegistry,
     start_search: impl FnOnce(Uuid) -> Result<Option<Uuid>, AppError>,
-) -> Result<JobStatus, AppError> {
+) -> Result<(RestoredVault, Option<Uuid>), AppError> {
     let restored =
         rebuild::vault_backup_restore(request, &RestoreCodecRegistry::default(), registry)?;
     let search_job_id = start_search(restored.vault_id)?;
-    Ok(JobStatus {
-        phase: JobPhase::Done,
-        item_count: 0,
-        receipt: Some(json!({
-            "vault_id": restored.vault_id,
-            "unsupported_codecs": restored.unsupported_codecs,
-            "search_job_id": search_job_id,
-        })),
-    })
+    Ok((restored, search_job_id))
 }
 
 #[cfg(test)]

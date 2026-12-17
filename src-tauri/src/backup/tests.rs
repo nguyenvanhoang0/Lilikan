@@ -132,15 +132,18 @@ fn starts_one_index_job_only_after_registration_and_retries_after_start_error() 
     assert!(registry.registered_job(request.job_id).unwrap().is_none());
 
     let error = restore_then_search(&request, &registry, |vault_id| {
-        assert_eq!(
-            registry.registered_job(request.job_id).unwrap(),
-            Some((true, vault_id))
-        );
+        let job = registry.registered_job(request.job_id).unwrap().unwrap();
+        assert_eq!(job.vault_id, vault_id);
+        assert!(job.vault_folder.is_some());
         Err(AppError::new("internal.bug").with_detail("Search startup failed"))
     })
     .unwrap_err();
     assert_eq!(error.detail.as_deref(), Some("Search startup failed"));
-    let (_, vault_id) = registry.registered_job(request.job_id).unwrap().unwrap();
+    let vault_id = registry
+        .registered_job(request.job_id)
+        .unwrap()
+        .unwrap()
+        .vault_id;
     let vault = Vault::open(registry.workspace(vault_id)).unwrap();
     let (entered, wait_entered) = mpsc::channel();
     let (release, wait_release) = mpsc::channel();
@@ -156,15 +159,29 @@ fn starts_one_index_job_only_after_registration_and_retries_after_start_error() 
         assert_eq!(id, vault_id);
         start_search_after_restore(&index, NonZeroU32::MIN, utc_now_ms()?)
     };
-    let result = restore_then_search(&request, &registry, launch).unwrap();
-    let job: Uuid =
-        serde_json::from_value(result.receipt.unwrap()["search_job_id"].clone()).unwrap();
+    let (restored, search_job) = restore_then_search(&request, &registry, launch).unwrap();
+    assert_eq!(restored.vault_id, vault_id);
+    let job = search_job.unwrap();
     wait_entered.recv_timeout(WAIT).unwrap();
     assert_eq!(vault.job_status(job).unwrap().phase, JobPhase::Running);
     assert!(search_status(&vault).unwrap().updating);
 
-    let result = restore_then_search(&request, &registry, launch).unwrap();
-    assert_eq!(result.receipt.unwrap()["search_job_id"], job.to_string());
+    let (repeated, repeated_search) = restore_then_search(&request, &registry, launch).unwrap();
+    assert_eq!(repeated.vault_id, vault_id);
+    assert_eq!(repeated_search, Some(job));
+    let rebuild_count = vault
+        .read(
+            lilikan_core::foundation::n1_vault::storage::DbFile::Workspace,
+            |db| {
+                Ok(db.query_row(
+                    "SELECT COUNT(*) FROM op_jobs WHERE job_kind = ?1",
+                    ["search_index_rebuild"],
+                    |row| row.get::<_, i64>(0),
+                )?)
+            },
+        )
+        .unwrap();
+    assert_eq!(rebuild_count, 1);
     release.send(()).unwrap();
     let deadline = Instant::now() + WAIT;
     while search_status(&vault).unwrap().updating {

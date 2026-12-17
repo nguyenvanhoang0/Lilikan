@@ -88,23 +88,45 @@ fn retry_across_publish_boundaries_keeps_one_id() {
         assert!(interrupt.tripped.get());
 
         let reopened = RegistryRestore(&data);
-        let (registered, id_before_retry) = reopened.registered_job(job_id).unwrap().unwrap();
-        assert_eq!(registered, after_commit);
+        let before_retry = reopened.registered_job(job_id).unwrap().unwrap();
+        assert_eq!(before_retry.vault_folder.is_some(), after_commit);
         assert_eq!(
             Registry::peek(&data).unwrap().file.vaults.len(),
             usize::from(after_commit)
         );
 
         let restored = vault_backup_restore(&request, &codecs, &reopened).unwrap();
-        assert_eq!(restored.vault_id, id_before_retry);
+        assert_eq!(restored.vault_id, before_retry.vault_id);
         let changed_package = fixtures.join("goi-hai-lo");
-        request.package_directory = &changed_package;
-        assert_eq!(
-            vault_backup_restore(&request, &codecs, &reopened)
-                .unwrap_err()
-                .code,
-            "conflict.state"
-        );
+        let changed_folder = root.path().join("different-vault-folder");
+        fs::create_dir(&changed_folder).unwrap();
+        let book_path = data.join("vaults.json");
+        let workspace_path = reopened
+            .workspace(restored.vault_id)
+            .join("workspace.sqlite3");
+        let book_bytes = fs::read(&book_path).unwrap();
+        let workspace_bytes = fs::read(&workspace_path).unwrap();
+        for (candidate_package, candidate_folder) in [
+            (changed_package.as_path(), directory.as_path()),
+            (package.directory.as_path(), changed_folder.as_path()),
+        ] {
+            request.package_directory = candidate_package;
+            request.vault_folder = candidate_folder;
+            assert_eq!(
+                vault_backup_restore(&request, &codecs, &reopened)
+                    .unwrap_err()
+                    .code,
+                "conflict.state"
+            );
+            assert!(
+                fs::read(&book_path).unwrap() == book_bytes,
+                "Restore changed the registry"
+            );
+            assert!(
+                fs::read(&workspace_path).unwrap() == workspace_bytes,
+                "Restore changed the Workspace"
+            );
+        }
         let book = Registry::peek(&data).unwrap();
         assert_eq!(book.file.vaults.len(), 1);
         assert_eq!(book.file.vaults[0].open_seq, 0);

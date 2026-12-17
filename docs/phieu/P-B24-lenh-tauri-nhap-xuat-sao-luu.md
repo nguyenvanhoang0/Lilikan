@@ -61,6 +61,12 @@ Kế hoạch phải nêu trường `Res` cho bốn dòng Cần chốt của P-B2
 2. **Dấu Wiki Dùng chung.** Lõi chưa có hàm; bên sở hữu dữ liệu là M2, nên hàm thuộc phiếu riêng [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md). Adapter dựng `DependencyStamp` là closure gọi hàm đó với phạm vi của `BackupRequest`. Trong lúc P-M15 chưa gộp: làm các phần khác, chưa nối hai lệnh sao lưu, và **không** truyền `None` tạm (sẽ bỏ sót thay đổi Wiki Dùng chung mà không báo).
 3. **Hủy.** Thêm `vault_job_cancel` (Req `{ job_id, op_id }`, Res `{ cancelled: bool }`): adapter đặt cờ `AtomicBool` của lượt chạy theo `job_id`, lõi dừng ở biên lô với `op.cancelled`; việc dựng chỉ mục C13 gọi `cancel_search_rebuild`. `job_id` lõi không biết → `notfound.object`; `job_id` lõi còn biết nhưng adapter không còn cờ (ví dụ sau khi mở lại ứng dụng) → `cancelled = false`, không lỗi. `cancelled = false` khi việc đã xong, đã dừng hoặc thuộc loại không có biên hủy (phục hồi, dựng thư mục kho); gọi lặp vẫn thành công. Hủy sau khi lõi đã công bố một kết quả thì kết cục là `Done`, không phải `Cancelled`.
 
+### Quyết định TL (17/12, [PR #279](https://github.com/nguyenvanhoang0/Lilikan/pull/279#issuecomment-7798863363))
+
+Biên nhận phục hồi có `vault_folder` lấy từ mục đã chốt trong sổ, kể cả khi đọc lại trên đĩa. `journal.in_backup` ghi qua `cfg_local_set` với `target = None`, giá trị bool và `op_id`; Res là `{ value }`.
+
+Giờ công bố của từng thế hệ do A16 cung cấp. Đích cấu hình do N6 sở hữu và cần khóa, kiểu, đường ghi được đăng ký. Codec Wiki thuộc phiếu riêng của M2. Chi tiết lỗi nền C13 và đổi handle sau khi chỉ chỗ mới cần điểm nối công khai của chủ N5 và N1/Tauri.
+
 ## Dữ liệu
 
 Không migration. Không SQL ở adapter.
@@ -93,14 +99,10 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, hai mục quy ước mã. Đối chiếu #278, #279, #281, #290 và kết luận phạm vi dấu ở #289. Đọc thêm Bàn giao M15 và B4/B26 để nối dấu và xác định trường chờ chốt. Xem A16 `backup/mod.rs` và `runner.rs` để dùng cùng giao dịch và biên nhận của lõi. Các ca A17, C13 và tiêu chí duyệt §1–7 đã đọc.
-- **Đã xong** Đã đăng ký 10 lệnh IPC. Hai lệnh sao lưu dùng dấu M15 cho Truyện tại giao dịch A16. Danh sách đọc cùng thế hệ và độ phủ đã công bố, cả khi lượt mới đang chụp. Hủy và lỗi dùng trạng thái việc.
-- **Kiểm** Hai ca thiếu lệnh đỏ trước sửa. Ca đổi Wiki tại cùng mốc đỏ khi bỏ dấu, xanh khi nối lại; dùng codec mẫu để giữ biên chụp. Lỗi đích OneDrive và biên nhận sao lưu đã chạy qua IPC. Ca ngắt A17, lập chỉ mục C13 và hồi quy P-B11 đã chạy. Kết quả bộ kiểm ở PR.
-- **Còn mở** Codec Wiki sản xuất và các điểm hợp đồng bên dưới. Nhánh giữ `dang_lam`, PR nháp.
-- **Tiêu hao** 3 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu và hai mục quy ước mã. Đối chiếu quyết định #278, #279, #281, #290, #289 và xác nhận kế hoạch trên #279. Tra API A16, N6, M2, N5 và sổ khôi phục để phân biệt dữ liệu adapter đọc với dữ liệu do lõi quản.
+- **Đã xong** 10 lệnh IPC của phiếu, dấu M15, các điểm B26 (d) và (h). Biên nhận dùng đích đã chốt. N6 lưu cờ nhật ký, lượt sao lưu sau đọc đúng. Ca thế hệ đang chạy đi qua cả hai lệnh IPC bằng codec thử.
+- **Kiểm** Ca biên nhận và lệnh N6 đỏ trên mã cũ; hai thay đổi làm xanh. Ca đổi gói và đổi đích độc lập giữ nguyên sổ và Workspace. Ca C13 đo một việc dựng. Ca hủy kiểm biên lô, việc đã xong, ID lạ và việc lõi biết nhưng thiếu cờ adapter. Kết quả đầy đủ ở PR. CI Windows của `f36e4b7` đỏ ở `b33_native_close_latency`, các ca P-B24 của lượt đó đạt.
+- **Còn mở** B26 (a) đợi A16 đưa giờ công bố ra API, (b) đợi N6/TL đăng ký cấu hình đích. Còn codec M2, lỗi bất đồng bộ N5 và vòng đời handle N1/Tauri. Giữ `dang_lam` và PR nháp.
+- **Tiêu hao** 4 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án**
-
-- M2 cung cấp codec chụp và `RestoreCodec::verify` ở phiếu nào? Gói D03 có Wiki vướng FK `asset_uses` khi sổ codec rỗng. P-M15 cung cấp dấu trong giao dịch.
-- B26 còn cần quyết định về giờ công bố, đích cấu hình, đường dẫn kho trong biên nhận phục hồi và lệnh ghi `journal.in_backup`. Đề xuất đã ghi trong [bình luận PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279#issuecomment-7791687219).
-- C13 lưu pha, còn thiếu điểm trả chi tiết lỗi của worker. Chỉ chỗ mới giữ một bản làm việc khi mở lại, handle kho đang dùng còn nhớ đích cũ. Cần quyết định từ chủ lõi về hai điểm nối này.
+**Câu hỏi cho chủ dự án** Sau khi mở lại ứng dụng, áp dụng MHT-06 cho các việc thường; phục hồi nhận lại cùng `job_id`, gói và đích theo quy tắc riêng của A17. Cần TL chốt nếu giao diện v0 phải lưu ID việc thường qua lần chạy.
