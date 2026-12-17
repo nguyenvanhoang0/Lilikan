@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M17](../phieu/README.md) (phạm vi sở hữu, đích dùng, vòng đời; viết sau khi phiếu này gộp), phiếu lệnh Tauri Ý tưởng (P-B41, dự kiến).
 - **Bản sửa của** Không có. Bước 7A §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** không; **Mở khóa** P-M17, P-B41 (dự kiến)
 
 ## Mục lục đọc
@@ -66,7 +66,7 @@ Chỉ các mã MHT. Trong miền: kho tới 5.475 ý (ca 7A bước 3), nội du
 - [x] Xóa dòng 2 và 5 khỏi «Mở / Lặp / Giữa / Lặp / Cuối»: giữ ID dòng 1, 3 và 4. So sánh mốc báo xóa đúng dòng 2 và 5, không báo đoạn dời.
 - [x] Tạo «Straße» rồi «STRASSE» trong cùng phạm vi: giữ cùng ID và cách viết «Straße».
 - [x] Dựng lại chỉ mục từ đầu (bộ chiếu chạy `snapshot_targets`) cho cùng kết quả tìm.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -78,6 +78,7 @@ Chỉ các mã MHT. Trong miền: kho tới 5.475 ý (ca 7A bước 3), nội du
 - Đã xong · Ghép tối đa đoạn giống nhau theo thứ tự tài liệu trước khi xét dời và sửa. Giữ các đoạn trùng ở hai đầu và chọn điểm chia bên trái khi bằng điểm. M1 đọc phiên bản từ tham số bộ phân tích đã chốt. Tìm lúc tắt ghi nhanh, tag cùng phạm vi, xung đột tiêu đề và lối Lưu trữ đã có bộ thử hồi quy.
 - Kiểm · `cargo test -p lilikan-core preserves_ordered_paragraph_ids_when_text_repeats --lib` trên `9036879` đỏ tại danh sách đoạn bị xóa. Sau sửa báo đúng dòng 2 và 5, giữ ID dòng 1, 3 và 4, không có đoạn dời. Ca kề kiểm lặp liền nhau, lượt dời thật, gửi lại và ca chèn/xóa đầu cũ. 16 ca M1 xanh. Bộ lõi đạt 801 ca, bỏ qua 1 ca theo cấu hình. Kiểm độc lập 16.129 cặp chuỗi nhỏ khớp số đoạn tối đa theo thứ tự. Định dạng, Clippy lõi, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Hai lệnh workspace cục bộ thiếu GLib/GTK, xem CI #322.
 - Tự kiểm L2 · Đã đọc duyệt và quyết định TL vòng 2. Ca đỏ đi qua `edit_idea` và `ver_compare`. Sửa ở quy tắc ghép đoạn để giữ ID qua cả ca kề.
+- Đã gộp · PR #322 (`da1595f`), lethihaha Đạt vòng 3 trên `67d6e8f`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50005100715).
 - Còn mở · P-M17, P-B41.
 - Tiêu hao · 3 phiên P-M16. Phiên hiện tại không cung cấp số đo hạn mức 5 giờ hoặc đỉnh ngữ cảnh.
 

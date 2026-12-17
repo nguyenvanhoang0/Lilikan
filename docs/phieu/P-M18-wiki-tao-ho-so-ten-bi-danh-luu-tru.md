@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu hợp đồng đọc Wiki v1 thật (P-M19, dự kiến), phiếu Wiki theo phạm vi (P-M27, dự kiến), lệnh Tauri Wiki (P-B42, dự kiến).
 - **Bản sửa của** Không có. Phần còn lại của bước 7B §1 sau [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md); danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) (đã xong); **Mở khóa** P-M19, P-M27, P-B42 (dự kiến)
 
 ## Mục lục đọc
@@ -79,6 +79,7 @@ Hợp đồng đọc `wiki.v1` thật (P-M19); phạm vi, tham chiếu, sao ché
 - **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Tra đặc tả 02/12 §4 và mục Không làm của P-M12 để xác định phần chiếu tên sau gộp. Đọc N5 `query.rs`, `analyzer.rs`, `projectors.rs` và DDL Index để kiểm cách FTS5 tách từ và trả kết quả. Tra DDL Wiki và `lifecycle.rs` để dùng lại chuỗi chuyển hướng và cập nhật hai phía khi hoàn tác.
 - **Đã xong** Tạo, đổi tên, sửa bí danh và nhãn, Lưu trữ/khôi phục. Đổi tên giữ cách viết cũ kể cả khi khóa bỏ dấu bằng nhau. Mỗi kết quả là một hồ sơ, cụm từ khớp trong một tên. Bộ chiếu dùng U+3164 làm từ đệm giữa tên trong chỉ mục Việt/Latin (MHT-12). Tên nguồn gộp được chiếu vào đích, hoàn tác trả về ID nguồn. Sửa bí danh thành tên đã có trả `conflict.state` và giữ hai tên cùng liên kết. Gỡ bí danh giữ liên kết tới hồ sơ và đặt `name_id` rỗng.
 - **Kiểm** `cargo test -p lilikan-core modules::m02_wiki::tests::profile::` đỏ đúng B1–B3 trước khi sửa, sau sửa 14 ca xanh, gồm Thư viện NFC/NFD, từng lượt Lưu trữ/khôi phục và chuỗi gộp/hoàn tác. Bộ Rust, SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Kết quả CI hiện trên PR #320.
+- **Đã gộp** PR #320 (`941faf5`), lethihaha Đạt vòng 2 trên `c9d672d`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/49976530659). Câu hỏi bí danh của hồ sơ nguồn khi gộp chờ chủ dự án.
 - **Còn mở** P-M19 cung cấp hợp đồng đọc thật, P-M27 xử lý phạm vi liên truyện, P-B42 đăng ký bộ chiếu và nối lệnh. Dấu tên lịch sử thuộc phiếu neo.
 - **Tiêu hao** 2 phiên. Môi trường thiếu số đo hạn mức 5 giờ trước/sau và đỉnh ngữ cảnh.
 
