@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M17](../phieu/README.md) (phạm vi sở hữu, đích dùng, vòng đời; viết sau khi phiếu này gộp), phiếu lệnh Tauri Ý tưởng (P-B41, dự kiến).
 - **Bản sửa của** Không có. Bước 7A §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (Codex)
+- **Làn** D · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0 (Codex)
 - **Cần có trước** không; **Mở khóa** P-M17, P-B41 (dự kiến)
 
 ## Mục lục đọc
@@ -46,22 +46,22 @@ Chỉ các mã MHT. Trong miền: kho tới 5.475 ý (ca 7A bước 3), nội du
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Tạo, sửa, Lưu trữ, khôi phục ý
-- [ ] Tag: danh mục và gắn gỡ
-- [ ] Danh sách và bộ chiếu tìm kiếm
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Tạo, sửa, Lưu trữ, khôi phục ý
+- [x] Tag: danh mục và gắn gỡ
+- [x] Danh sách và bộ chiếu tìm kiếm
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ghi ý chỉ có nội dung: danh sách hiện dòng đầu làm tên; `ideas.title` rỗng; có Doc `body`.
-- [ ] Đóng và mở lại kho: ý, tag, liên kết tag còn nguyên.
-- [ ] Tạo tag «Manh mối» rồi « manh MỐI »: cùng một `tag_id`.
-- [ ] Đổi tên tag dùng ở 3 ý: 3 ý vẫn gắn cùng `tag_id`, tìm theo tên mới ra 3 ý.
-- [ ] Tìm «chau mai» ra ý chứa «chậu mai» một lần dù khớp cả tiêu đề và nội dung.
-- [ ] Lưu trữ ý: không ở danh sách mặc định, có ở bộ lọc Lưu trữ; khôi phục giữ ID và tag.
-- [ ] `idea.quick` tắt ở Truyện: ghi bị từ chối `conflict.state`, đọc vẫn được.
-- [ ] Dựng lại chỉ mục từ đầu (bộ chiếu chạy `snapshot_targets`) cho cùng kết quả tìm.
+- [x] Ghi ý chỉ có nội dung: danh sách hiện dòng đầu làm tên; `ideas.title` rỗng; có Doc `body`.
+- [x] Đóng và mở lại kho: ý, tag, liên kết tag còn nguyên.
+- [x] Tạo tag «Manh mối» rồi « manh MỐI »: cùng một `tag_id`.
+- [x] Đổi tên tag dùng ở 3 ý: 3 ý vẫn gắn cùng `tag_id`, tìm theo tên mới ra 3 ý.
+- [x] Tìm «chau mai» ra ý chứa «chậu mai» một lần dù khớp cả tiêu đề và nội dung.
+- [x] Lưu trữ ý: không ở danh sách mặc định, có ở bộ lọc Lưu trữ; khôi phục giữ ID và tag.
+- [x] `idea.quick` tắt ở Truyện: ghi bị từ chối `conflict.state`, đọc vẫn được.
+- [x] Dựng lại chỉ mục từ đầu (bộ chiếu chạy `snapshot_targets`) cho cùng kết quả tìm.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -70,3 +70,14 @@ Chỉ các mã MHT. Trong miền: kho tới 5.475 ý (ca 7A bước 3), nội du
 
 ## Bàn giao
 
+- Đã đọc 12/12 mục bước + 5/5 mục phiếu, thêm 1/1 mục Rust. Đọc khung Bàn giao của `phieu-viec.md`, mục tự duyệt L2 của `duyet-pr.md`, mẫu PR và quyết định #317. Tra danh mục và SO_HUU. Đọc `m02_wiki/mod.rs` và `n6_framework/configuration/scope.rs` để kiểm quyền. Đọc `n1_vault/{archive,core_events,object_registry,opening,storage/mod}.rs`, `n2_library/{chapter,story,storage}.rs`, `n3_editor/mod.rs` và `n4_versions/{mod,content,main_version}.rs` để nối giao dịch, vòng đời và Doc. Đọc `n5_search/{doc,query,projectors,index,rebuild,runner}.rs` để gộp kết quả và kiểm dựng lại.
+- Đã xong · `efc83c0` ghi/sửa ý, giữ Doc và sự kiện cùng giao dịch, khóa bằng `expected_rev`, quản lý tag, Lưu trữ/khôi phục, phân trang và tìm theo tiêu đề, chữ hoặc tag. Chủ dự án cho phép thêm điểm nối Body ở N3. Ý cũ thiếu Doc vẫn đọc được, sửa thân trả `conflict.state`.
+- Kiểm · 11 ca M1 đạt. Lõi Rust 796 ca đạt, 1 ca bỏ qua theo bộ thử. Kiểm định dạng Rust, Clippy lõi, DDL, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. Workspace cục bộ thiếu GLib/GTK; các job workspace chạy trên PR #322. Mẫu kho 5.475 ý, Linux debug: mở trang 24 ý 26 ms, tìm «chau mai» trả đúng 3 ý trong 55 ms, dựng chỉ mục 2.971 ms.
+- Tự kiểm L2 · Đã đọc quyết định của phiếu, #317 và xác nhận N3. Trên mã cũ, các ca mới đỏ vì thiếu đường gọi M1; hai ca biên thực sự đỏ ở mốc cũ và cắt chữ NFD. Ca giao dịch chạm cả hai điểm ngắt N1. Sửa ở giao dịch và quy tắc gộp theo ID. Các ca nghiệm thu nghiệp vụ đã có bộ thử.
+- Còn mở · P-M17 và P-B41.
+- Tiêu hao · 1 phiên. Phiên không có số đo hạn mức 5 giờ hay đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Phiếu nhắc hai mã sự kiện, còn #317 và danh mục chốt `idea.changed`. Khi Lưu trữ và khôi phục, bộ chiếu dùng sự kiện vòng đời hiện có của N1.
+- Có cần dùng tag Thư viện trong Truyện, hoặc tìm chữ cả trong Lưu trữ? Hiện tag gắn cùng phạm vi; Lưu trữ có trang lọc riêng, còn FTS tìm ý đang hoạt động.
