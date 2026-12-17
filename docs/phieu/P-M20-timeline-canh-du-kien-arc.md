@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu phần cảnh và neo (P-M21, dự kiến), lệnh Tauri Timeline (P-B43, dự kiến).
 - **Bản sửa của** Không có. Bước 7C §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (phần không có neo), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** không; **Mở khóa** P-M21, P-B43 (dự kiến)
 
 ## Mục lục đọc
