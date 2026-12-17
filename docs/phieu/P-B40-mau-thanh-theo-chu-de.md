@@ -25,21 +25,22 @@ Mỗi chủ đề mang sẵn bộ màu thanh điều hướng, dải tiêu đề
 
 ## Việc cần làm
 
-1. **Bảng màu theo chủ đề** (lấy từ bộ `TOKENS` của A0 phiên bản canvas `1797408574-7b73`; ánh xạ `sys`=Sáng và Tối theo hệ thống, `giay_am`=Giấy ấm, `nga`=Ngà, `dong_co`=Đồng cỏ, `dark`=Tối):
+1. **Bảng màu theo chủ đề** (TL 16/12: chữ thanh của Ngà đổi `#5F6F62` → `#5C6C5F` vì bản canvas chỉ đạt 4,43 : 1; canvas cần sửa theo) (lấy từ bộ `TOKENS` của A0 phiên bản canvas `1797408574-7b73`; ánh xạ `sys`=Sáng và Tối theo hệ thống, `giay_am`=Giấy ấm, `nga`=Ngà, `dong_co`=Đồng cỏ, `dark`=Tối):
 
    | Chủ đề | Thanh (`--color-rail`) | Chữ thanh | Mục đang mở | Chữ mục mở | Nền logo | Chữ logo | Đường kẻ thanh | Toast | Chữ toast |
    |---|---|---|---|---|---|---|---|---|---|
    | Sáng (`sys`) | `#233D32` | `rgb(235 242 230 / .82)` | `rgb(210 231 201 / .22)` | `#FFFFFF` | `rgb(255 255 255 / .09)` | `#F3EFE3` | trong suốt | `#233D32` | `#FFFFFF` |
    | Giấy ấm | `#EAE1CC` | `#5C6558` | `#3C624F` | `#FFFFFF` | `#3C624F` | `#FFFFFF` | `rgb(44 51 42 / .09)` | `#2C332A` | `#FFFAEE` |
-   | Ngà | `#EFEADA` | `#5F6F62` | `#3E6B56` | `#FFFFFF` | `#3E6B56` | `#FFFFFF` | `rgb(50 74 57 / .09)` | `#26382C` | `#FFFCF4` |
+   | Ngà | `#EFEADA` | `#5C6C5F` | `#3E6B56` | `#FFFFFF` | `#3E6B56` | `#FFFFFF` | `rgb(50 74 57 / .09)` | `#26382C` | `#FFFCF4` |
    | Đồng cỏ | `#DEE8D7` | `#56655C` | `#3E6B56` | `#FFFFFF` | `#3E6B56` | `#FFFFFF` | `rgb(36 49 43 / .09)` | `#24312B` | `#FCFAF4` |
    | Tối (`dark`, và `sys` khi hệ thống Tối) | `#12231C` | `rgb(231 239 232 / .84)` | `rgb(231 239 232 / .2)` | `#FFFFFF` | `rgb(255 255 255 / .07)` | `#F3EFE3` | trong suốt | `#ABD2B8` | `#12231C` |
 
 2. **Token.** Giữ `--color-rail`, `--color-rail-text`, `--color-rail-active` đã có (đổi giá trị theo bảng); thêm `--color-rail-active-text`, `--color-logo-bg`, `--color-logo-text`, `--color-rail-line`, `--color-toast`, `--color-on-toast`. Không dùng tên của canvas (`--rail`…). Không thêm `--tbar`: quy tắc A1.2 «dải tiêu đề luôn cùng màu với thanh» thỏa bằng cách dải tiêu đề dùng đúng `--color-rail` và `--color-rail-text`. Màu mới nằm trong `tokens.css`, không số màu cứng ở `.svelte`.
 3. **Áp vào vỏ.** Navbar và TitleBar dùng token mới: mục đang mở đổi nền và chữ theo cột «Mục đang mở», logo theo hai cột logo, đường kẻ 1 px ở mép thanh phía vùng trang (`--color-rail-line`; thanh dọc kẻ mép phải, trên kẻ mép dưới, dưới kẻ mép trên). Mục đang mở vẫn phân biệt bằng nền và hình ô bo góc, không chỉ bằng màu. Các vỏ khác đang dùng `--color-rail*` (`VaultGate`, `IncidentOpening`, `IncidentWindow`) giữ hiển thị đọc được ở cả năm chủ đề.
-4. **Toast.** Chỉ khai token `--color-toast` và `--color-on-toast` để các phiếu màn sau dùng; chưa có thành phần toast thì không dựng.
-5. **Tương phản cao Windows** (`forced-colors: active`): thanh, dải tiêu đề, mục đang mở dùng màu hệ thống (`Canvas`, `ButtonText`, `Highlight`), không theo bảng.
-6. **Catalog.** Thêm mẫu thanh ngang và thanh dọc (mục thường, mục đang mở, logo) hiện ở năm chủ đề.
+4. **Nút đóng cửa sổ.** Đưa `--frame-close` (và hai màu nhấn, rê) đang ghi cứng trong `TitleBar.svelte` vào `tokens.css` (nợ hình P-B23).
+5. **Toast.** Chỉ khai token `--color-toast` và `--color-on-toast` để các phiếu màn sau dùng; chưa có thành phần toast thì không dựng.
+6. **Tương phản cao Windows** (`forced-colors: active`): thanh, dải tiêu đề, mục đang mở dùng màu hệ thống (`Canvas`, `ButtonText`, `Highlight`), không theo bảng.
+7. **Catalog.** Thêm mẫu thanh ngang và thanh dọc (mục thường, mục đang mở, logo) hiện ở năm chủ đề.
 
 Ví dụ: chủ đề Giấy ấm → thanh `#EAE1CC`, chữ `#5C6558`, mục đang mở nền `#3C624F` chữ trắng; đổi sang Tối → thanh `#12231C` ngay, không tải lại trang.
 
@@ -69,7 +70,7 @@ Không migration, không bảng mới.
 ## Nghiệm thu
 
 - [ ] Ca: với mỗi chủ đề trong năm, màu nền thanh điều hướng tính ra bằng bảng và dải tiêu đề cùng màu với thanh.
-- [ ] Ca: chữ thanh trên nền thanh ≥ 4,5 : 1 và biểu tượng, mục đang mở ≥ 3 : 1 ở cả năm chủ đề, tính trên màu tính ra của trang.
+- [ ] Ca: ở cả năm chủ đề, tính trên màu tính ra của trang: chữ thanh trên nền thanh ≥ 4,5 : 1; biểu tượng trên nền thanh ≥ 3 : 1; chữ và biểu tượng của mục đang mở trên **nền mục đang mở** ≥ 4,5 : 1. Nền mục đang mở so với nền thanh không đo (Sáng, Tối chỉ khoảng 1,8 : 1); mục đang mở được phân biệt bằng hình theo ca kế.
 - [ ] Ca: mục đang mở khác mục thường cả về nền lẫn hình (bo góc), không chỉ màu.
 - [ ] Ca: `sys` theo hệ thống Sáng ra thanh Sáng, hệ thống Tối ra thanh Tối; đổi chủ đề không tải lại trang.
 - [ ] Ca: `forced-colors: active` → thanh, dải tiêu đề và mục đang mở dùng màu hệ thống.

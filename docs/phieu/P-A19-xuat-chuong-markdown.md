@@ -103,6 +103,7 @@ Không migration. Đọc `workspace.sqlite3`; ghi tệp ở thư mục đích do
 - [x] Bộ đọc CommonMark trong bộ thử Python xác nhận chữ gốc ở ca 6, cấu trúc ngắt dòng, dấu nhấn sát NFD và khoảng trắng ở biên. Ca dấu nhấn sát emoji ZWJ được đọc bằng cả Python CommonMark và Pandoc
 - [ ] **Người kiểm:** mở một tệp xuất trên Windows bằng Notepad và một trình đọc Markdown, chữ Việt không vỡ dấu (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem CI trên PR)
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

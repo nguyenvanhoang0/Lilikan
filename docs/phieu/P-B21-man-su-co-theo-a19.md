@@ -63,6 +63,7 @@ Không đổi.
 - [x] Ca: cửa sổ sự cố Enter chọn nút chính, Esc như Đóng; trình đọc màn hình đọc tiêu đề và nội dung
 - [ ] **Người kiểm:** trên Windows tắt nhóm "WebView2 Manager" ba lần liền: hai lần thấy 2a rồi 2b, lần ba thấy cửa sổ 2c (chờ người kiểm)
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

@@ -96,4 +96,4 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 
 ## 7. Khi duyệt
 
-Người duyệt đối chiếu mục 1, 3, 4, 5 (máy không kiểm). Định danh tiếng Việt, chữ hiện cứng trong thành phần, chú thích tiếng Anh, `TODO` không mã phiếu: **cần sửa**, không chặn riêng nếu PR còn lỗi khác.
+Người duyệt đối chiếu mục 1, 3, 4, 5 (máy không kiểm). Định danh tiếng Việt, chữ hiện cứng trong thành phần, chú thích tiếng Anh, `TODO` không mã phiếu: **Nên sửa** (duyet-pr.md §7), kể cả khi PR chỉ còn lỗi này.

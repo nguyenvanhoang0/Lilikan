@@ -41,6 +41,7 @@ Chỉ các mã MHT ([mien-ho-tro.md](../quy-trinh/mien-ho-tro.md)).
 - [x] Một tiến trình một `diag_runs`; mốc gửi hai lần chỉ giữ lần đầu
 - [x] Lượt Viết tiếp mở đúng Doc và sai Doc ghi hai kết quả khác nhau
 - [ ] Làm hỏng tệp `diagnostics.sqlite3`: app vẫn mở, viết, lưu bình thường
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 - [x] Dữ liệu cũ hơn hạn giữ bị dọn ở lần mở kế
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt trên CI
 

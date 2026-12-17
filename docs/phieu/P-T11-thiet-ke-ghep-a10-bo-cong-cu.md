@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N3 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 2) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** —; **Mở khóa** [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md), [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md), [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md), [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md); phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.700 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T11`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.200 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T11`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–93 | 9–93 | 1.492 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
 | 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 103–121 | 103–121 | 169 |
 
 ## Mục tiêu
 
-Một trang «Công cụ và kiểm tra» của Truyện và Quyển thay ba lối vào đang ra toast (lối cụt lớn nhất ở F1), và A0 ẩn lối vào của mô-đun đang tắt.
+Ghép trang A10 đã có (Công cụ và kiểm tra, ba phạm vi Tạo Truyện, Truyện, Quyển kế thừa) vào A0: thay ba lối vào đang ra toast, rút đường đổi mức. Không vẽ lại A10.
 
 ## Tra khi cần
 
@@ -33,17 +33,17 @@ Một trang «Công cụ và kiểm tra» của Truyện và Quyển thay ba l�
 
 ## Việc cần vẽ
 
-Nhãn trong ngoặc là mức ở F5: Chưa có (thiết kế mới), Toast (nút có, hộp chưa có), Bảng riêng (ghép vào A0), Một phần, Sửa đường, Sửa lại.
+Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **Công cụ và kiểm tra của Quyển** (Toast): trang hoặc hộp theo A10; ba nơi đang trỏ tới (Công cụ nâng cao, gắn cảnh, mô-đun chưa bật) mở đúng chỗ.
-2. **Bộ công cụ của Quyển**, **Timeline Ngang, Làn (Nâng cao)**, **Đổi mức Wiki × Timeline của Truyện**: đang 4–5 thao tác qua Cài đặt và chỉ áp cho Truyện tạo sau; cho Truyện đang viết đổi được.
-3. **Tinh chỉnh bộ công cụ**, **Ẩn hiện nút cột theo bộ công cụ**, **Bộ công cụ của tôi** (A10, F3).
-4. **Công cụ nâng cao**, **Gắn đầu, cuối cảnh vào đoạn** (Một phần).
-5. **Hộp Bộ công cụ ở trang Truyện** chỉ hiện cách viết và gói đang bật; **hộp Công cụ nâng cao** mỗi thẻ một dòng mô tả (F4).
-6. **A0 đọc bộ công cụ của Truyện**, ẩn lối vào khi mô-đun tắt (Chưa có).
-7. **Đổi mức Cơ bản, Nâng cao an toàn** (Chưa có, F6): xem trước cái gì ẩn đi, dữ liệu giữ nguyên.
+1. **[Luồng]** Công cụ và kiểm tra của Quyển, Bộ công cụ của Quyển (Toast, Sửa đường; A10 §1 phạm vi «Quyển kế thừa Truyện», §4 lối vào): nối ba nơi đang trỏ tới.
+2. **[Luồng]** Tinh chỉnh bộ công cụ, Ẩn hiện nút cột, Bộ công cụ của tôi (Bảng riêng; A10 §1 bước 3, §3).
+3. **[Luồng]** Timeline Ngang, Làn (Nâng cao), Đổi mức Wiki × Timeline của Truyện (Sửa đường; A10): từ 4–5 thao tác qua Cài đặt về ≤ 3 thao tác từ chỗ đang đứng.
+4. **[Luồng]** Công cụ nâng cao, Gắn đầu, cuối cảnh vào đoạn (Một phần; A0 dòng 265–271).
+5. **[Sửa nhỏ]** Hộp Bộ công cụ ở trang Truyện chỉ hiện cách viết và gói đang bật; hộp Công cụ nâng cao mỗi thẻ một dòng mô tả (Sửa lại, F4).
+6. **[Đặc tả]** A0 đọc bộ công cụ của Truyện, ẩn lối vào khi mô-đun tắt (Chưa có): quy tắc ẩn hiện theo từng lối vào, một bảng.
+7. **[Luồng]** Đổi mức Cơ bản, Nâng cao an toàn (Chưa có, F6): dùng «Áp có xem trước, hoàn tác» của A10 §3 và Xem trước tác động của A11.
 
-Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
+**Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 
 ## Điểm tương tác phải chốt
 
@@ -56,31 +56,26 @@ Bật Timeline Nâng cao cho Truyện đang viết: từ 5 xuống ≤ 3 thao t�
 
 ## Phạm vi sửa
 
-`docs/quy-trinh/tra-cuu-thiet-ke.md` §D (đăng ký thành phần mới); `docs/thiet-ke/mau/<mã phiếu>/` (HTML tĩnh, dữ liệu mẫu tạm) và `docs/thiet-ke/dac-ta/` (đặc tả + lát cắt cho mục phức tạp) khi dùng các dạng này ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.1). Canvas gốc: bảng của nhóm và A0, A1.2 (hàng quyết định mới), F1, F2, F4, F5. Không chạm mã. Chép về `docs/thiet-ke/`, `vi.json` và viết phiếu dựng là việc của TL.
+Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.1.
 
 ## Hợp đồng
 
-Không đổi lệnh, mã lỗi hay schema. Dữ liệu chưa có ghi dòng **Cần chốt** trong bảng đối chiếu (§7 quy chuẩn), không tự đặt mã, tên lệnh hay số.
+Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.2.
 
 ## Miền hỗ trợ
 
-- Trong miền: Windows 10 và 11, khung 1440 × 900 và 1100 px, năm chủ đề và Tương phản cao, chuột và bàn phím, bộ gõ Telex, VNI.
-- **Ngoài miền:** cảm ứng, trình đọc màn hình ngoài thuộc tính ARIA ghi trong đặc tả, hệ điều hành khác, ngôn ngữ giao diện ngoài tiếng Việt.
+Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **Ngoài miền:** ghi ở đó).
 
 ## Tiến độ
 
-- [ ] Đọc quy chuẩn; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
 - [ ] Vẽ màn và trạng thái
 - [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
 - [ ] Cập nhật F1, F2, F4, F5; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi việc ở «Việc cần vẽ» có màn trên canvas hoặc dòng ghi lý do không vẽ; F5 đổi nhãn tương ứng.
-- [ ] Mỗi màn có Đặc tả màn đủ chín phần (§8.2), Bảng tương tác không để trống cột nào. Mục phức tạp được thay bằng tài liệu đặc tả + lát cắt; HTML tĩnh dùng dữ liệu mẫu ghi rõ là tạm.
-- [ ] Chỉ số đích đạt, hoặc ghi lý do từng chỗ vượt; không còn lối vào cụt trong phạm vi nhóm.
-- [ ] Mọi thiết kế ngoài phần dùng chung mà dùng lại được hoặc có thể trùng phiếu khác đã có hàng ở [tra-cuu-thiet-ke.md](../quy-trinh/tra-cuu-thiet-ke.md) §D trước khi vẽ (được vẽ thêm mẫu song song), và đã chuyển «đã vẽ» khi xong.
-- [ ] Phím mới không trùng bảng phím đã có (L3 §10, He-thiet-ke, A1.2 #11, #17, #83).
+- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm

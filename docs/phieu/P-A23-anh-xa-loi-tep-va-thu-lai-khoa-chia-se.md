@@ -94,6 +94,7 @@ Không đổi.
 
 - [x] 14 ca có bộ thử, đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt, `kiem_tra.py` đạt, CI xanh (cả Windows)
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 - [x] Không còn `match` mã Win32 ngoài hàm này trong `n1_vault/` (ghi lệnh tìm vào Bàn giao)
 
 ## Không làm

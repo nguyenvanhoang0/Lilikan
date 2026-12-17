@@ -221,7 +221,7 @@ def process(file: Path, fix: bool) -> list[str]:
         if not sections:
             return [f"{file.name}: no step sections"]
     elif status_of(text) == "xong":
-        return []
+        return open_acceptance(file.name, text)
     else:
         sections = [SECTION]
     errors = []
@@ -235,6 +235,21 @@ def process(file: Path, fix: bool) -> list[str]:
     elif not errors and new != text:
         # Cột Dòng, Chữ chỉ để tham khảo: `--print` luôn tìm lại theo tiêu đề, nên lệch chỉ cảnh báo.
         print(f"warning: {file.name}: line or word columns are stale, run with --fix")
+    return errors
+
+
+def open_acceptance(name: str, text: str) -> list[str]:
+    # Phiếu `xong`: ô Nghiệm thu chưa tick phải có lý do ngay dưới ô (dòng thụt đầu), phieu-viec.md
+    # Trạng thái. Ô Người kiểm của chủ dự án được miễn (AI không tick, phien-code.md §1). Rà 16/12.
+    body = section_text(text, "## Nghiệm thu")
+    lines = body.splitlines()
+    errors = []
+    for i, line in enumerate(lines):
+        if not line.startswith("- [ ]") or "Người kiểm" in line:
+            continue
+        below = lines[i + 1] if i + 1 < len(lines) else ""
+        if not below.startswith("  "):
+            errors.append(f"{name}: phiếu `xong` còn ô Nghiệm thu chưa tick và không có lý do ngay dưới: {line[:70]}")
     return errors
 
 
@@ -440,7 +455,11 @@ def gate(step: str, code: str, pr: str) -> int:
         # Phiếu chạm đường dẫn giao diện nhưng TL ghi "Không phải phiếu UI/UX" (chỉ đọc khóa chữ có sẵn,
         # chỉ nối hành vi) thì tài khoản nào cũng nhận (phien-code.md §1, quyết định 09/12).
         not_ui = "**Không phải phiếu UI/UX**" in text and "UI/UX" not in marks
-        if not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
+        design = "**Dấu** UI/UX (thiết kế trên canvas)" in text
+        if design:
+            # Phiếu thiết kế trên canvas (thiet-ke-man.md, quyết định 16/12): mọi tài khoản vẽ mẫu, Claude 1 tổng hợp.
+            notes.append("phiếu thiết kế trên canvas (docs/quy-trinh/thiet-ke-man.md): tài khoản nào cũng nhận và vẽ mẫu (bảng riêng, HTML tĩnh, đặc tả + lát cắt); Claude 1 tổng hợp và chốt ở P-T21. Đọc mục lục bước `thiet-ke` (--print-step thiet-ke), KHÔNG đọc bước bat-dau. Không mở cả bảng canvas lớn, không sửa A0 (thiet-ke-man.md §8.3)")
+        elif not not_ui and ("UI/UX" in marks or any(path in scope for path in UI_PATHS)):
             if "**Khung tạm.**" in text:
                 # Chế độ khung tạm (phien-code.md §1, quyết định 11/12): tài khoản nào cũng nhận.
                 notes.append("phiếu UI/UX có dòng Khung tạm (phien-code.md §1): tài khoản nào cũng nhận; dựng từ bản sao docs/thiet-ke, nghiệm thu bằng ca đo hình học, ghi phần hình vào nợ hình; dựng cấu trúc giống bản sao thiết kế nhất có thể, ghi chỗ lệch vào Bàn giao")

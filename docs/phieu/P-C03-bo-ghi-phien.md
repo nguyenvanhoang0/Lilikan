@@ -42,6 +42,7 @@ Tích lũy trong bộ nhớ, ghi theo lô; khóa lô ổn định khi ghi lại.
 - [x] Tắt ghi: lưu khoảng chưa đo theo phạm vi, đọc được cả khi kho chưa có phiên
 - [x] Đóng kho khép khoảng chưa đo. Mở lại khi vẫn tắt ghi tạo khoảng mới theo 17 §6.6
 - [ ] Phục hồi khoảng chưa đo khi ứng dụng bị ngắt, theo dấu vết bền cuối và có dấu ước lượng
+  - Không tick lúc đóng phiếu và Bàn giao không ghi bằng chứng cho ô này; chưa xác nhận (rà 16/12), để phiếu dọn kiểm lại.
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt
 
 ## Không làm

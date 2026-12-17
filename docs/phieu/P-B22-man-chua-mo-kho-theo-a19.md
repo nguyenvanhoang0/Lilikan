@@ -81,6 +81,7 @@ Không đổi: "kho lần trước" đọc sổ đăng ký kho có sẵn (`vault
 - [x] Ca: hủy hộp chọn → 4a (có dòng Kho lần trước khi sổ có mục); `vault.locked` → 4b trỏ đích `last_attempt`, Thử lại gửi lại cùng `op_id` và cùng thư mục (kể cả khi đích do hộp chọn trả về); thư mục `missing` (kể cả `opened` với `folder_exists = false`) hoặc `vault.not_found` → 4c trỏ đích `last_attempt` (liên kết Mở thư mục cha; **Để sau, vẫn viết** chỉ dùng được khi bản làm việc đã mở; nút Mở kho khác… ở 4c thuộc P-B36, không kiểm ở đây)
 - [x] Ca: bàn phím tới đủ các nút; nút chính nhận focus đầu
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

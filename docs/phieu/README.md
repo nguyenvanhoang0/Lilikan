@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [SO_HUU.toml](../../SO_HUU.toml) (làn), [quy trình phiếu](../quy-trinh/phieu-viec.md); [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) §4 bước 0–4 và [Chia nhóm lưu trữ](../phat-trien/Lilikan-Chia-nhom-luu-tru-SQLite-2026-12-02.md) §11 S0–S4 được chia thành các phiếu dưới.
 - **Bản sửa của** Không có.
 
-Đợt đầu: 23 phiếu (17 phiếu gốc; 03/12 tách P-A01, P-A05, P-B02 và thêm P-A09, P-C05 cho phần luồng viết còn thiếu) đưa dự án tới **bước 4 (luồng viết thật)**. Người nhận đổi Trạng thái và Nhận ở dòng đầu tệp phiếu, trong PR của phiếu. Phiếu `cho` chuyển `san_sang` khi mọi phiếu cần có trước đã `xong` và không còn dòng Cần chốt.
+Người nhận đổi Trạng thái và Nhận ở dòng đầu tệp phiếu, trong PR của phiếu. Điều kiện chuyển trạng thái (kể cả Miền hỗ trợ, Bất biến và Bảng ca để sang `san_sang`) ở [phieu-viec.md](../quy-trinh/phieu-viec.md) mục Trạng thái.
 
 ## Làn và người nhận gợi ý
 
@@ -129,18 +129,18 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) | Thiết kế trên canvas: Tìm toàn kho | TL | Đợt 2 (2c) | S | TL | UI/UX (thiết kế trên canvas) | P-C12 |
 | [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 3 (7B) | M | TL | UI/UX (thiết kế trên canvas) | P-T06 |
 | [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) | Thiết kế trên canvas: Chốt mức mặc định của bản mẫu A0 | TL | Thiết kế F5 (Lô 0) | S | TL | UI/UX (thiết kế trên canvas) | — |
-| [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md) | Thiết kế trên canvas: Xóa, Lưu trữ và Khôi phục cho mọi loại | TL | Thiết kế F5 (Lô 1) | M | TL | UI/UX (thiết kế trên canvas) | P-T08 |
+| [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md) | Thiết kế trên canvas: Xóa, Lưu trữ và Khôi phục cho mọi loại | TL | Thiết kế F5 (Lô 1) | S | TL | UI/UX (thiết kế trên canvas) | P-T08 |
 | [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md) | Thiết kế trên canvas: Hộp chọn đích, xem trước và xác nhận | TL | Thiết kế F5 (Lô 2) | M | TL | UI/UX (thiết kế trên canvas) | P-T08 |
-| [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md) | Thiết kế trên canvas: Ghép A10: Bộ công cụ, Công cụ và kiểm tra | TL | Thiết kế F5 (Lô 2) | L | TL | UI/UX (thiết kế trên canvas) | — |
+| [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md) | Thiết kế trên canvas: Ghép A10: Bộ công cụ, Công cụ và kiểm tra | TL | Thiết kế F5 (Lô 2) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T12](P-T12-thiet-ke-cai-dat-con-lai.md) | Thiết kế trên canvas: Cài đặt còn lại | TL | Thiết kế F5 (Lô 2) | S | TL | UI/UX (thiết kế trên canvas) | — |
-| [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md) | Thiết kế trên canvas: Hệ quả dây chuyền và định danh | TL | Thiết kế F5 (Lô 2) | M | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T09 |
-| [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md) | Thiết kế trên canvas: Ghép Wiki: hồ sơ và gợi ý | TL | Thiết kế F5 (Lô 3) | L | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T11 |
-| [P-T15](P-T15-thiet-ke-ghep-menh-de.md) | Thiết kế trên canvas: Mệnh đề: ghép bảng A8 vào A0 | TL | Thiết kế F5 (Lô 3) | M | TL | UI/UX (thiết kế trên canvas) | — |
-| [P-T16](P-T16-thiet-ke-bang-lenh-va-cua-so.md) | Thiết kế trên canvas: Bảng lệnh và cửa sổ | TL | Thiết kế F5 (Lô 3) | M | TL | UI/UX (thiết kế trên canvas) | P-T08 |
-| [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md) | Thiết kế trên canvas: Timeline và thời gian | TL | Thiết kế F5 (Lô 4) | L | TL | UI/UX (thiết kế trên canvas) | P-T11 |
+| [P-T13](P-T13-thiet-ke-he-qua-day-chuyen.md) | Thiết kế trên canvas: Hệ quả dây chuyền và định danh | TL | Thiết kế F5 (Lô 2) | S | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T09 |
+| [P-T14](P-T14-thiet-ke-ghep-wiki-ho-so-goi-y.md) | Thiết kế trên canvas: Ghép Wiki: hồ sơ và gợi ý | TL | Thiết kế F5 (Lô 3) | M | TL | UI/UX (thiết kế trên canvas) | P-T08, P-T11 |
+| [P-T15](P-T15-thiet-ke-ghep-menh-de.md) | Thiết kế trên canvas: Mệnh đề: ghép bảng A8 vào A0 | TL | Thiết kế F5 (Lô 3) | S | TL | UI/UX (thiết kế trên canvas) | — |
+| [P-T16](P-T16-thiet-ke-bang-lenh-va-cua-so.md) | Thiết kế trên canvas: Bảng lệnh và cửa sổ | TL | Thiết kế F5 (Lô 3) | S | TL | UI/UX (thiết kế trên canvas) | — |
+| [P-T17](P-T17-thiet-ke-timeline-va-thoi-gian.md) | Thiết kế trên canvas: Timeline và thời gian | TL | Thiết kế F5 (Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | P-T11 |
 | [P-T18](P-T18-thiet-ke-cac-trang-con-trong.md) | Thiết kế trên canvas: Các trang còn trống: Cần xử lý, Ý tưởng, Tiến độ | TL | Thiết kế F5 (Lô 4) | L | TL | UI/UX (thiết kế trên canvas) | P-T11 |
-| [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md) | Thiết kế trên canvas: Trang của mô-đun chưa có bảng | TL | Thiết kế F5 (Lô 4) | L | TL | UI/UX (thiết kế trên canvas) | P-T11 |
-| [P-T20](P-T20-thiet-ke-phien-ban-va-nhanh.md) | Thiết kế trên canvas: Phiên bản và nhánh | TL | Thiết kế F5 (Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | — |
+| [P-T19](P-T19-thiet-ke-trang-mo-dun-chua-co-bang.md) | Thiết kế trên canvas: Trang của mô-đun chưa có bảng | TL | Thiết kế F5 (Lô 4) | M | TL | UI/UX (thiết kế trên canvas) | P-T11 |
+| [P-T20](P-T20-thiet-ke-phien-ban-va-nhanh.md) | Thiết kế trên canvas: Phiên bản và nhánh | TL | Thiết kế F5 (Lô 4) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) | Thiết kế trên canvas: Chỉnh hợp các bảng sau mỗi lô | TL | Thiết kế F5 (Lô 2–4) | S | TL | UI/UX (thiết kế trên canvas) | P-T08 |
 
 <!-- het-bang-phieu -->

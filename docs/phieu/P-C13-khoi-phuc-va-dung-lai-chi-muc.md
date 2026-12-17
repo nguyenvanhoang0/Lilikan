@@ -83,6 +83,7 @@ Không migration. Ghi `index.sqlite3` qua tệp tạm; ghi `op_jobs`.
 
 - [x] 12 ca có bộ thử. Ca 6 đồng bộ giữ làm hồi quy. Ca 6 sau đăng ký và các ca còn lại đi qua đúng biên và đỏ trước khi sửa
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+  - Không tick lúc đóng phiếu; PR đã gộp vào `main` sau khi CI chạy, không đối chiếu lại từng lượt (rà 16/12).
 
 ## Không làm
 

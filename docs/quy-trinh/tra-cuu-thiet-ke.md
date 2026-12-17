@@ -1,7 +1,7 @@
 # Lilikan · Tra cứu thiết kế: thành phần dùng chung và đặc tả theo màn
 
 - **Tạo lúc** 2026-12-16 16:20 (UTC+07:00)
-- **Ảnh hưởng đến** [thiet-ke-man.md](thiet-ke-man.md) §1 (thay danh sách đọc chung bằng tra cứu khi cần); phiếu thiết kế [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mục «Tra khi cần»); phiếu dựng làn B về sau dùng cùng bảng.
+- **Ảnh hưởng đến** [thiet-ke-man.md](thiet-ke-man.md) §1 (thay danh sách đọc chung bằng tra cứu khi cần), §5 (bảng phím §A6), §8.3 (bảng rời của mục đã ghép A0, §A7); phiếu thiết kế [P-T08](../phieu/P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) đến [P-T21](../phieu/P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (mục «Tra khi cần»); phiếu dựng làn B về sau dùng cùng bảng.
 - **Bản sửa của** Không có.
 
 **Cách dùng:** không đọc trước. Tới bước cần một thứ thì tra đúng dòng ở đây rồi mới đọc đoạn đó. Ví dụ: cần một nút → đọc `He-thiet-ke.md` dòng 25–28 và xem `Button.svelte`; cần hộp chọn hồ sơ → đọc `A11` dòng 78–90 (hàng Cửa sổ lớn). In một đoạn: `sed -n 'a,bp' <tệp>`. Bản chữ bảng ở `docs/thiet-ke/van-ban/` (gọi tắt `vb/`), đặc tả ở `docs/hien-hanh/`. Số dòng theo bản chép 16/12 chiều; TL cập nhật khi chép lại canvas.
@@ -14,9 +14,10 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 
 | Thứ cần | Bảng · dòng | App |
 |---|---|---|
-| Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 | — |
+| Khuôn trình bày bảng A (đầu trang, mục đánh số, hộp bản thử) | `bang/A10-Bo-cong-cu.dc.html` (khối `<style>` trong `<helmet>`, `<header>` và mục 1), quy tắc ở [thiet-ke-man.md](thiet-ke-man.md) §8.5 | — |
+| Năm nguyên tắc | `vb/He-thiet-ke.md` 8–11 (bản chữ chỉ có tiêu đề: đọc `bang/He-thiet-ke.dc.html`, tìm «Năm nguyên tắc») | — |
 | Token màu theo chủ đề | `vb/A1-1-Nen-tang-chung.md` 7–41 | `token/tokens.css` |
-| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 170–204 | `token/tokens.css` (P-B40) |
+| Màu thanh, dải tiêu đề, toast theo chủ đề | `vb/A1-2-Quyet-dinh-va-lo-trinh.md` 170–204 | — (chờ P-B40 gộp: `--color-toast`, `--color-rail-*` mới) |
 | Chữ giao diện và vùng viết, cỡ chữ | `vb/He-thiet-ke.md` 14–23 | `token/tokens.css`, `token/fonts.css` |
 | Bộ icon và quy tắc icon | `vb/A4-Bo-icon.md` 9–16, 123–163; `vb/A3-Form-thiet-ke-lai.md` 31–76 | — |
 | Thanh cuộn | `vb/A0-Trang-tong.md` (tìm «thanh cuộn») | `token/scrollbars.css` (P-B38) |
@@ -24,7 +25,7 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Thanh trạng thái | `vb/A1-1-Nen-tang-chung.md` 65–81; `vb/L3-Quy-tac-bo-cuc.md` 31–44 | — |
 | Ngưỡng bề rộng, bốn chế độ viết | `vb/He-thiet-ke.md` 50–54 | — |
 | Vai trò khung, tab, bố cục trong tab | `vb/L3-Quy-tac-bo-cuc.md` 45–94 | — |
-| Phím tắt đã có | `vb/L3-Quy-tac-bo-cuc.md` 135–147; `vb/He-thiet-ke.md` 55–56; `vb/A1-2-Quyet-dinh-va-lo-trinh.md` hàng #11, #17, #83 | — |
+| Phím tắt đã có | §A6 dưới đây (bảng gom) | — |
 
 ### A2. Điều khiển
 
@@ -76,6 +77,42 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Quy tắc nhập liệu | `vb/A3-Form-thiet-ke-lai.md` 603–612 |
 | Form mẫu theo việc | F01 Tạo Truyện 140–163 · F02 Thêm Quyển/Chương 164–179 · F03 Tạo nháp 180–196 · F04 Ghi ý nhanh 197–220 · F05 Wiki từ chữ chọn 221–244 · F06 Mục Wiki mới 245–265 · F07 Timeline mới 266–294 · F08 Thêm Cảnh 295–312 · F09 Arc mới 313–330 · F10 Bản dịch mới 331–349 · F11 Ghi chú gắn đoạn 350–366 · F12 Lưu phiên bản 367–386 · F13 Sửa tại chỗ 387–413 · F14 Hồ sơ Wiki 414–435 · F15 Chi tiết Cảnh 436–451 · F16 Gắn thẻ 452–463 · F17 Liên kết khi đang viết 464–484 · F18 Sửa hàng loạt 485–505 · F19 Mở nhanh, Bảng lệnh 506–510 · F23 Nhập, Phục hồi 531–555 · F25 Mục tiêu viết 584–597 · F26 Ảnh và bìa 598–602 |
 
+### A6. Phím đã dùng (gom 16/12)
+
+Phím mới không được trùng hàng nào dưới đây trong cùng nơi có hiệu lực. Nguồn: L3 §10 (`vb/L3-Quy-tac-bo-cuc.md` 135–147), T4 §4 (`vb/T4-Quy-tac-cot-cong-cu.md` 35–45), P10b §3 (`vb/P10b-Danh-muc-cai-dat.md` 57–62), He-thiet-ke 55–56, A11 (`vb/A11-Cac-dang-cua-so.md` 77, 89), A1.2 #11, #17, #83 và phím ghi trong `bang/A0-Trang-tong.dc.html`.
+
+| Nhóm | Phím |
+|---|---|
+| Tab và khung | Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+1…9, Ctrl+\, Ctrl+Shift+M, Ctrl+Shift+E, F6, Shift+F6, Ctrl+] (khung trượt, A11) |
+| Mở, tìm, lệnh | Ctrl+P (Mở nhanh), Ctrl+Shift+P (Bảng lệnh), Ctrl+F (tìm trong Chương), Ctrl+H (tìm và thay), Ctrl+Shift+F (tìm toàn kho), Ctrl+, (Cài đặt) |
+| Viết, định dạng | Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K (Liên kết), Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+X, Ctrl+Shift+7, Ctrl+Shift+8, Ctrl+Shift+K, Ctrl+Shift+O, F11 (chế độ viết) |
+| Tạo | Ctrl+N, Ctrl+Shift+N, Ctrl+Alt+N (A0; Ctrl+Alt trùng AltGr theo P10b §3, cần xem lại) |
+| Bảng công cụ | Ctrl+Shift+L (thu, giãn), ↑↓ trên ray, Enter, Esc |
+| Truy cập menu (A0) | Alt+C, Alt+F, Alt+I, Alt+W, Alt+← |
+| Không gán | Esc, Enter, mũi tên khi bộ gõ đang ghép chữ; Ctrl+Space, Alt+Shift (đổi bộ gõ); Ctrl+Alt+… (AltGr) |
+
+Ý nghĩa từng phím trong A0 tra bằng `grep -n "Ctrl+H" docs/thiet-ke/bang/A0-Trang-tong.dc.html`. Phím mới đã chốt ở một phiếu thì TL thêm vào bảng này khi chép canvas.
+
+### A7. Mục đã ghép vào A0 → bảng rời đọc trước
+
+Đọc bảng rời trước; chỉ đọc A0 (theo dòng ở §C1) khi cột «Khi nào phải đọc A0» đúng ([thiet-ke-man.md](thiet-ke-man.md) §8.3). Nguồn: A1.2 §4 «Thứ tự ghép» (`vb/A1-2-Quyet-dinh-va-lo-trinh.md` 140–168).
+
+| Mục trong A0 | Bảng rời đọc trước | Khi nào phải đọc A0 |
+|---|---|---|
+| Khung, navbar, thanh trạng thái, Cài đặt | `vb/A1-1-Nen-tang-chung.md`, `vb/L1-Vo-tuy-chinh.md`, `vb/P10-Cai-dat.md`, `vb/P10b-Danh-muc-cai-dat.md`, `vb/Main.md`; dải cửa sổ `vb/A19-Khung-cua-so-va-su-co.md` | Màu thanh theo chủ đề mới (A1.2 #87) chỉ áp ở A0 |
+| Thư viện | `vb/B1-Thu-vien.md` | Logic bấm thử (B1 là trang tĩnh tách từ A0) |
+| Trang Truyện, trang Quyển | `vb/B2-Chi-tiet-truyen.md`, `vb/B3-Chi-tiet-quyen.md` | Logic bấm thử, các toast còn lại |
+| Soạn thảo: thanh định dạng, Thêm, thanh nổi, Tìm–thay, ray | `vb/T1-Bo-cong-cu.md`, `vb/T2-Quy-tac-bo-cong-cu.md`, `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md` | **Có**: N7 (16/12) đổi hàng tab, menu Thêm, Tìm–thay, chế độ Đơn giản chỉ ở A0; đọc kèm `vb/F5-Nhom-viec.md` 52–65 trước |
+| Tab, bố cục, khung Chính / Phụ / Tài liệu | `vb/L2-Studio-nhieu-tab.md`, `vb/L3-Quy-tac-bo-cuc.md` 45–94 | Tab nhiều khung đóng cột mặc định (N7) |
+| Timeline trong Thư viện, tab toàn không gian | — (bảng M05 đã gỡ) | **Có**: đọc đoạn Timeline của A0 |
+| Cột công cụ, hộp Công cụ nâng cao | `vb/T3-Cot-cong-cu.md`, `vb/T4-Quy-tac-cot-cong-cu.md`, `vb/A10-Bo-cong-cu.md` | Hộp Công cụ nâng cao: `vb/A0-Trang-tong.md` 265–271 |
+| Bộ icon gắn mục | `vb/A4-Bo-icon.md` | — |
+| Wiki × Timeline | `vb/A5-Wiki-x-Timeline.md` | Menu Hiển thị gom Góc nhìn, Cột (N7) |
+| Hồ sơ Wiki chi tiết | `vb/A9-Ho-so-Wiki.md` | — |
+| Mệnh đề (tab) | `vb/A8-Menh-de.md` | Chọn theo hàng (N7) |
+| Tìm kiếm | `vb/B5-Tim-toan-kho.md` | Lượt rà chiều 15/12 chưa ghép vào A0: theo B5 khi khác |
+| Trạng thái khó | `vb/Trang-thai.md` | — |
+
 ## B. Đặc tả chức năng theo màn
 
 `16` = `hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md`, `09` = `hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md`, `17` = `hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md`.
@@ -89,9 +126,9 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Điểm vào theo phạm vi | `16` 55–82 |
 | Quy tắc mở và quay lại | `16` 83–95 |
 | Luồng vận hành dễ nhầm | `16` 232–243 |
-| Sơ đồ điều hướng hiện tại, điểm nghẽn | `vb/F1-So-do-dieu-huong.md` 17–67, 68–83 |
-| Số thao tác từng chức năng | `vb/F2-Luong-thao-tac.md` 16–29 |
-| Mật độ từng màn | `vb/F4-Mat-do-man-hinh.md` 15–48 |
+| Sơ đồ điều hướng hiện tại, điểm nghẽn (sơ đồ sinh khi chạy: dữ liệu ở `bang/F1-So-do-dieu-huong.dc.html`) | `vb/F1-So-do-dieu-huong.md` 17–67, 68–83 |
+| Số thao tác từng chức năng | `vb/F2-Luong-thao-tac.md` 16–29 (bảng sinh khi chạy: dữ liệu ở `bang/F2-Luong-thao-tac.dc.html`) |
+| Mật độ từng màn | `vb/F4-Mat-do-man-hinh.md` 15–48 (bảng 44 màn của A0 sinh khi chạy, bản chữ chỉ có hàng tiêu đề: đọc `bang/F4-Mat-do-man-hinh.dc.html`, tìm `const DATA`) |
 
 ### B2. Theo trang
 
@@ -131,15 +168,9 @@ Cột «App» là thành phần đã dựng trong `app/src/lib/ui/` (dùng lại
 | Ca dữ liệu chưa thiết kế | `vb/F6-Du-lieu-chua-thiet-ke.md` 17–26 |
 
 
-## D. Thành phần mới đang vẽ hoặc vừa chốt (báo trước khi vẽ)
-
-Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Được vẽ nhiều mẫu cho cùng một thứ: thêm hàng «mẫu 2», «mẫu 3» và ghi điểm khác; lượt chỉnh hợp chọn bản chuẩn. Trạng thái: đang vẽ → đã vẽ → đã chốt hoặc tham khảo. Cột «Bảng canvas · mục» ghi cả đường dẫn HTML tĩnh hoặc tài liệu đặc tả nếu thiết kế ở dạng đó.
-
-| Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
-|---|---|---|---|---|---|
-| (chưa có) | | | | | |
-
 ## C. Mục lục bảng nguồn và mô-đun
+
+### C1. Bảng nguồn
 
 Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). Đọc đúng mục cần, không mở cả bảng.
 
@@ -177,12 +208,12 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Mục | Dòng |
 |---|---|
-| N1. Kho và dữ liệu 182–201 |  |
+| N1. Kho và dữ liệu 182–201 | (không có mục con: đọc cả mục 182–201) |
 | N2. Thư viện và cấu trúc 202–205 | 1. Phạm vi và vị trí trên giao diện 206–222 · 2. Tổ chức bản thảo và tư liệu 223–245 · 3. Dữ liệu và trạng thái chia sẻ 246–293 · 4. Bộ đếm và bảng chỉ số nâng cao 294–316 · 5. Triển khai và nghiệm thu 317–334 |
 | N3. Soạn thảo 335–338 | 1. Mức cơ bản 339–363 · 2. Khung phụ, bố cục và quyền sửa 364–389 · 3. Dữ liệu, trạng thái và chỉ số dùng chung 390–406 · 4. Phạm vi mở rộng 407–421 · 5. Triển khai và nghiệm thu 422–432 · Tham chiếu 433–442 |
-| N4. Phiên bản và nhánh 443–462 |  |
+| N4. Phiên bản và nhánh 443–462 | (không có mục con: đọc cả mục 443–462) |
 | N5. Tìm kiếm 463–468 | 1. Mức sử dụng và yêu cầu xuyên suốt 469–491 · 2. Mức chuyên sâu · Tìm cảnh 492–505 · 3. Mức chuyên sâu · Tìm trạng thái Wiki theo mốc hoặc khoảng 506–522 · 4. Dữ liệu chia sẻ và cách giữ kết quả đúng 523–536 · 5. Triển khai và nghiệm thu 537–547 · Tham chiếu 548–558 |
-| N6. Khung và cấu hình 559–577 |  |
+| N6. Khung và cấu hình 559–577 | (không có mục con: đọc cả mục 559–577) |
 | M1. Ý tưởng 578–581 | 1. Phạm vi và mức sử dụng 582–600 · 2. Phạm vi sở hữu và các nơi sử dụng 601–617 · 3. Vòng đời và trạng thái sử dụng 618–640 · 4. Danh sách, tìm kiếm và duyệt nhanh 641–658 · 5. Tái sử dụng và sao chép 659–669 · 6. Dữ liệu và trạng thái chia sẻ giữa các mô-đun 670–684 · 7. Triển khai và nghiệm thu 685–695 · Tham chiếu 696–704 |
 | M2. Wiki 705–708 | 1. Mức cơ bản · Hồ sơ, tra cứu và nguồn 709–738 · 2. Duyệt ý tưởng thành hồ sơ Wiki chính thức 739–751 · 3. Dữ liệu và trạng thái dùng chung 752–764 · 4. Triển khai và nghiệm thu 765–773 · Tham chiếu 774–784 |
 | M3. Quan hệ và thế giới 785–788 | 1. Chức năng 789–801 · 2. Mô hình quan hệ 802–811 · 3. Chạy độc lập 812–819 |
@@ -193,3 +224,11 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 | M8. Hành trình viết 1079–1082 | 1. Tác giả quan tâm đến điều gì? 1083–1097 · 2. Mục hiển thị trong Thư viện 1098–1109 · 3. Chức năng và mức 1110–1139 · 4. Nguồn dữ liệu và cách đọc số 1140–1154 · 5. Triển khai và nghiệm thu 1155–1165 · Tham chiếu 1166–1176 |
 | M9. Tiến độ và đăng kỳ 1177–1180 | 1. Chức năng 1181–1191 · 2. Tiến độ và lần đăng 1192–1203 · 3. Chạy độc lập 1204–1211 |
 | M10. Đối chiếu bản dịch 1212–1217 | 1. Phạm vi 1218–1231 · 2. Bản thảo, phiên bản và bản dịch 1232–1254 · 3. Quan hệ với Soạn thảo 1255–1268 · 4. Wiki đa ngôn ngữ và gói ngữ cảnh 1269–1287 · 5. Dữ liệu chia sẻ 1288–1299 · 6. Triển khai và nghiệm thu 1300–1310 · Tham chiếu 1311–1321 |
+
+## D. Thành phần mới đang vẽ hoặc vừa chốt (báo trước khi vẽ)
+
+Đăng ký bằng PR nhỏ riêng chỉ sửa mục này, gộp ngay; trước khi vẽ tra cả `main` và các PR đang mở ([thiet-ke-man.md](thiet-ke-man.md) §2). Thiết kế ngoài §A mà dùng lại được, hoặc có thể trùng với phiếu khác, phải có hàng ở đây trước khi vẽ ([thiet-ke-man.md](thiet-ke-man.md) §2). Được vẽ nhiều mẫu cho cùng một thứ: thêm hàng «mẫu 2», «mẫu 3» và ghi điểm khác; lượt chỉnh hợp chọn bản chuẩn. Trạng thái: đang vẽ → đã vẽ → đã chốt hoặc tham khảo. Cột «Bảng canvas · mục» ghi cả đường dẫn HTML tĩnh hoặc tài liệu đặc tả nếu thiết kế ở dạng đó.
+
+| Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
+|---|---|---|---|---|---|
+| (chưa có) | | | | | |
