@@ -34,9 +34,9 @@ Tác giả lập Timeline của Truyện, ghi cảnh dự kiến khi chưa có D
 - **Timeline:** tạo, đổi tên Timeline `story` cho ngữ cảnh của Truyện (mỗi ngữ cảnh tối đa một Timeline `story`; tạo lần hai trả Timeline có sẵn); Timeline `standalone` có ở Thư viện.
 - **Loại cảnh:** khi tạo Timeline đầu tiên của một phạm vi, nạp sáu loại builtin của `[tl_scene_type]` vào `tl_scene_types` nếu chưa có (lần sau chỉ bù hàng thiếu, giữ tên và màu tác giả đã đổi).
 - **Cảnh dự kiến:** tạo `objects` kind `tl_scene` và hàng `tl_scenes` (`planning_code = planned`), `volume_id` tùy chọn; sửa tiêu đề, tóm tắt, loại; dời giữa «Chưa phân bổ» (`volume_id` NULL) và một Quyển cùng Truyện (17 §2.4: khác Truyện thì `input.invalid`); đổi thứ tự dự kiến bằng `plan_sort_key` (chuỗi xếp được chèn giữa, không đánh số lại các cảnh khác); Lưu trữ và khôi phục qua `archive.rs`.
-- **Arc:** tạo, đổi tên, đổi màu; thêm, gỡ thành viên là cảnh hoặc Chương của cùng ngữ cảnh (`tl_arc_members`, chỉ mục duy nhất chặn trùng); một Chương hoặc cảnh thuộc được nhiều Arc.
-- **Đọc:** cấu trúc theo thứ tự kể: Quyển → Chương (đọc từ N2), Chương ngoài Quyển đúng vị trí kể, nhóm «Chưa phân bổ» và cảnh dự kiến theo `plan_sort_key`; mỗi mục kèm danh sách `arc_id` phủ lên.
-- Ghi kiểm `tl.lin` bật; tắt thì `conflict.state`, đọc vẫn chạy.
+- **Arc:** tạo, đổi tên, đổi màu; thêm, gỡ thành viên là cảnh hoặc Chương của cùng ngữ cảnh (`tl_arc_members`, chỉ mục duy nhất chặn trùng); một Chương hoặc cảnh thuộc được nhiều Arc. Các Timeline độc lập trong cùng ngữ cảnh Thư viện dùng chung danh sách Arc, kể cả Arc rỗng. Lớp phủ của mỗi Timeline chỉ gắn lên cảnh của Timeline đó.
+- **Đọc:** cấu trúc theo thứ tự kể: Quyển → Chương (đọc từ N2), Chương ngoài Quyển đúng vị trí kể, nhóm «Chưa phân bổ» và cảnh dự kiến theo `plan_sort_key`; mỗi mục kèm danh sách `arc_id` phủ lên. Giữ khóa cảnh cũ, kể cả khóa rỗng hoặc trùng. Đọc theo khóa, thời điểm tạo rồi ID cảnh. Khi hết khe chèn, trả `conflict.state` và giữ nguyên các hàng cũ.
+- Ghi kiểm `tl.lin` bật; tắt thì `conflict.state`, đọc vẫn chạy. Khi tạo cảnh, xét tại Quyển đích nếu có Quyển, hoặc tại ngữ cảnh khi tạo cảnh Chưa phân bổ.
 - Không phát sự kiện mới; không có bộ chiếu tìm kiếm (Tìm cảnh là `search.scene`, mức Nâng cao).
 
 ## Miền hỗ trợ
@@ -78,11 +78,11 @@ Phần cảnh, neo, Cần xử lý (P-M21); hợp đồng đọc `timeline.v1` t
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm khung Bàn giao của `phieu-viec.md`, mục 1–7 của `duyet-pr.md` để tự duyệt, cùng mẫu PR. Tra thân hàm N1/N2 tại `archive.rs`, `object_registry.rs`, `storage/mod.rs`, `chapter.rs`, `story.rs`, `volume.rs`, `n2_library/storage.rs` và `empty_items.rs` để dùng đúng giao dịch, trình tự kể, khóa và quy tắc mở lại mục trống.
-- **Đã xong** Timeline Truyện và Thư viện, loại cảnh theo phạm vi, tạo/sửa/dời/chèn/Lưu trữ cảnh, Arc và đọc lớp phủ theo thứ tự N2. Mỗi lượt đọc dùng một ảnh chụp Workspace. Commit mã `3634bda`.
-- **Kiểm** fmt, clippy, cargo test, kiểm SQLite/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. 11 ca Timeline đạt. CI theo tab Checks của PR.
-- **Tự kiểm** Đã rà quyết định trong phiếu và PR TL #317. Mã gốc chưa có ca dùng, nên bộ Rust đỏ ở bước biên dịch. Phép thử trên SQLite gốc chạy tới các điểm tạo trùng, thiếu loại, khóa rỗng, sai Quyển và thêm thành viên trùng. Bất biến nằm trong giao dịch ghi và thứ tự đọc. Đã đối chiếu các hành vi thuộc phạm vi phiếu.
-- **Còn mở** Phần cảnh và neo ở P-M21, hợp đồng đọc ở P-M22, lệnh Tauri ở P-B43.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên này. Số phiên 1.
+- **Đã đọc** 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 17 §4.1 và đặc tả 02/12 §§3.1–3.2 để đối chiếu B1/B2, `duyet-pr.md` mục Bản sửa không tự mở rộng để xác định phạm vi. Tra N2 `volume.rs` để xác định chỗ chuyển vị trí cảnh trong giao dịch.
+- **Đã xong** B1 kiểm `tl.lin` tại Quyển đích khi tạo cảnh và tại ngữ cảnh khi tạo cảnh Chưa phân bổ. Hai Timeline Thư viện cùng thấy Arc dùng chung, kể cả Arc rỗng, và chỉ phủ lên cảnh của Timeline đang đọc. Cảnh cũ giữ khóa và thứ tự khóa → thời điểm tạo → ID. Chèn khi hết khe trả `conflict.state`. Commit `ae27394`.
+- **Kiểm** Trên `3e4bd7e`, `cargo test -p lilikan-core --lib modules::m04_tl::tests::review_b` đỏ 4/4 ca tái hiện. Hai ca B1 đỏ ở hai chiều bật/tắt. Hai ca B2 tái hiện lỗi FK khi xóa và mất cảnh khỏi nhóm đang đọc khi Lưu trữ. Sau sửa, 14 ca M4 đạt cùng bộ Rust, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm.
+- **Tự kiểm** Đã đọc báo cáo mới nhất, góp ý gắn dòng và quyết định TL. Ca đỏ B1 gọi đúng lệnh ghi, bản sửa kiểm tại đích trong cùng giao dịch. B2 vẫn thiếu hành vi đã chốt.
+- **Còn mở** B2 vẫn Chặn. Tách khóa xếp phân số và điều kiện đọc N2 sang lượt dọn mã có TL chốt. P-M21, P-M22 và P-B43 xử lý các phần tiếp theo.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo. Số phiên 2.
 
-**Câu hỏi cho chủ dự án** Cảnh dự kiến cũ có thể có khóa rỗng hoặc trùng. Phiếu giữ nguyên khóa khi đọc và trả `conflict.state` nếu vị trí chèn giữa hai khóa không còn khe. Có cần phiếu chuẩn hóa các khóa cũ khi nhập gói?
+**Câu hỏi cho chủ dự án** Chốt phạm vi TL cho N2/M4 để lệnh xóa hoặc Lưu trữ Quyển chuyển cảnh dự kiến về Truyện trong cùng giao dịch, giữ ID, dữ liệu và Arc. Cần kiểm cả đường hoàn tác hoặc khôi phục hiện được hỗ trợ.
