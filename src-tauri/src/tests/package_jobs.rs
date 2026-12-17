@@ -273,6 +273,58 @@ fn exports_a_chapter_and_reuses_the_same_job() {
 }
 
 #[test]
+fn rejects_export_of_existing_chapter_without_main_doc_before_assigning_job() {
+    // Nghiệm thu P-B24: Chương cũ vẫn có mặt trong Truyện dù chưa có Doc chính.
+    use lilikan_core::foundation::n1_vault::storage::DbFile;
+
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let output = root.path().join("markdown");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&output).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({"op_id": Uuid::new_v4()}));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id": Uuid::new_v4(), "story_id": story["story_id"],
+            "context_id": null, "volume_id": null}),
+    );
+    let chapter_id: Uuid = serde_json::from_value(chapter["chapter_id"].clone()).unwrap();
+    let session = app._app.state::<AppState>().session().unwrap();
+    let removed = session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            Ok(tx.execute(
+                "DELETE FROM chapter_docs WHERE chapter_id = ?1 AND role_code = 'main'",
+                [chapter_id.as_bytes()],
+            )?)
+        })
+        .unwrap();
+    assert_eq!(removed, 1);
+
+    let job_id = Uuid::new_v4();
+    let error = app
+        .invoke(
+            "vault_export",
+            json!({"op_id": job_id, "story_id": story["story_id"],
+        "context_id": null, "scope": {"Chapter": chapter_id}, "include_archived": false,
+        "directory": output}),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], "notfound.object");
+    assert_eq!(
+        error["detail"],
+        format!("Chapter {chapter_id} has no main document")
+    );
+    let unassigned = app
+        .invoke("vault_job_status", json!({"job_id": job_id}))
+        .unwrap_err();
+    assert_eq!(unassigned["code"], "notfound.object");
+    assert_eq!(std::fs::read_dir(&output).unwrap().count(), 0);
+}
+
+#[test]
 fn preview_and_import_errors_follow_job_assignment() {
     // Nghiệm thu P-B24: xem trước trả lỗi trực tiếp, lỗi sau nhận việc đi qua trạng thái.
     let root = tempfile::tempdir().unwrap();
@@ -379,7 +431,7 @@ fn previews_and_imports_a_story_package() {
     assert_eq!(imported["chapter_count"], 1);
 }
 
-fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {
+pub(crate) fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
     loop {
         let status = app.call("vault_job_status", json!({ "job_id": job_id }));
@@ -443,7 +495,17 @@ fn restored_workspace_is_registered_once_across_processes() {
     assert_eq!(restored["receipt"]["vault_id"], opened["vault_id"]);
     let committed_folder = json!(restored_folder.canonicalize().unwrap());
     assert_eq!(restored["receipt"]["vault_folder"], committed_folder);
-    assert!(restored["receipt"]["search_job_id"].is_string());
+    let search_job: Uuid =
+        serde_json::from_value(restored["receipt"]["search_job_id"].clone()).unwrap();
+    let indexed = finish(&app, search_job);
+    assert_eq!(indexed["phase"], "done", "{indexed}");
+    assert_eq!(
+        app.call(
+            "vault_job_cancel",
+            json!({"op_id": Uuid::new_v4(), "job_id": search_job})
+        ),
+        json!({"cancelled": false})
+    );
     drop(app);
 
     let reopened = Harness::with_picker(&data, None);

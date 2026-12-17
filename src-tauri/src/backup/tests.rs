@@ -3,7 +3,7 @@
 use std::{
     fs,
     sync::{Mutex, mpsc},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use lilikan_core::{
@@ -14,13 +14,16 @@ use lilikan_core::{
             opening::{VaultOpenReq, vault_open},
             package::{CaptureRequest, HistoryPolicy, PackageScope, capture_package},
             rebuild::{RestoreIdentity, RestoreRegistration, VerifiedWorkspace},
+            storage::DbFile,
         },
+        n2_library::{LibStoryCreateReq, LibStoryGetReq, lib_story_create, lib_story_get},
         n5_search::{SearchProjection, SearchProjector, SearchTarget, search_status},
     },
 };
 use rusqlite::Connection;
 
 use super::*;
+use crate::tests::{Harness, finish};
 
 const WAIT: Duration = Duration::from_secs(15);
 
@@ -84,8 +87,8 @@ impl RestoreRegistry for RejectRegistration {
 }
 
 #[test]
-fn starts_one_index_job_only_after_registration_and_retries_after_start_error() {
-    // Nghiệm thu P-B24: từ chối tại biên công bố, thử lại qua sổ thật, rồi giữ bộ chiếu C13.
+fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
+    // Nghiệm thu P-B24: từ chối tại biên công bố, thử lại qua IPC, rồi hủy C13 tại biên lô.
     let root = tempfile::tempdir().unwrap();
     let source_folder = root.path().join("source");
     let destination = root.path().join("destination");
@@ -99,6 +102,9 @@ fn starts_one_index_job_only_after_registration_and_retries_after_start_error() 
         vault_folder: Some(source_folder.to_str().unwrap().into()),
     })
     .unwrap();
+    let story_id = lib_story_create(&source, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
     let package = capture_package(
         &source,
         &CaptureRequest {
@@ -145,6 +151,8 @@ fn starts_one_index_job_only_after_registration_and_retries_after_start_error() 
         .unwrap()
         .vault_id;
     let vault = Vault::open(registry.workspace(vault_id)).unwrap();
+    let registered = fs::read(data.join("vaults.json")).unwrap();
+    let committed_story = lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap();
     let (entered, wait_entered) = mpsc::channel();
     let (release, wait_release) = mpsc::channel();
     let mut projectors = SearchProjectors::default();
@@ -159,34 +167,55 @@ fn starts_one_index_job_only_after_registration_and_retries_after_start_error() 
         assert_eq!(id, vault_id);
         start_search_after_restore(&index, NonZeroU32::MIN, utc_now_ms()?)
     };
-    let (restored, search_job) = restore_then_search(&request, &registry, launch).unwrap();
-    assert_eq!(restored.vault_id, vault_id);
-    let job = search_job.unwrap();
+    let app = Harness::with_picker(&data, None);
+    let restore = app.call(
+        "vault_backup_restore",
+        json!({"op_id": request.job_id,
+        "package_directory": package.directory, "vault_folder": destination}),
+    );
+    assert_eq!(restore["job_id"], request.job_id.to_string());
+    let restored = finish(&app, request.job_id);
+    assert_eq!(restored["phase"], "done", "{restored}");
+    assert_eq!(restored["receipt"]["vault_id"], vault_id.to_string());
+    let job: Uuid = serde_json::from_value(restored["receipt"]["search_job_id"].clone()).unwrap();
     wait_entered.recv_timeout(WAIT).unwrap();
-    assert_eq!(vault.job_status(job).unwrap().phase, JobPhase::Running);
+    let status_req = json!({"job_id": job});
+    assert_eq!(
+        app.call("vault_job_status", status_req.clone())["phase"],
+        "running"
+    );
     assert!(search_status(&vault).unwrap().updating);
 
     let (repeated, repeated_search) = restore_then_search(&request, &registry, launch).unwrap();
     assert_eq!(repeated.vault_id, vault_id);
     assert_eq!(repeated_search, Some(job));
     let rebuild_count = vault
-        .read(
-            lilikan_core::foundation::n1_vault::storage::DbFile::Workspace,
-            |db| {
-                Ok(db.query_row(
-                    "SELECT COUNT(*) FROM op_jobs WHERE job_kind = ?1",
-                    ["search_index_rebuild"],
-                    |row| row.get::<_, i64>(0),
-                )?)
-            },
-        )
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT COUNT(*) FROM op_jobs WHERE job_kind = ?1",
+                ["search_index_rebuild"],
+                |row| row.get::<_, i64>(0),
+            )?)
+        })
         .unwrap();
     assert_eq!(rebuild_count, 1);
+    let cancel_req = json!({"op_id": Uuid::new_v4(), "job_id": job});
+    let cancelled = app.call("vault_job_cancel", cancel_req.clone());
+    let held = app.call("vault_job_status", status_req);
     release.send(()).unwrap();
-    let deadline = Instant::now() + WAIT;
-    while search_status(&vault).unwrap().updating {
-        assert!(Instant::now() < deadline);
-        std::thread::yield_now();
-    }
-    assert_eq!(vault.job_status(job).unwrap().phase, JobPhase::Done);
+    assert_eq!(cancelled, json!({"cancelled": true}));
+    assert_eq!(held["phase"], "running", "{held}");
+    let outcome = finish(&app, job);
+    assert_eq!(outcome["phase"], "cancelled", "{outcome}");
+    assert_eq!(outcome["error"]["code"], "op.cancelled");
+    assert_eq!(
+        app.call("vault_job_cancel", cancel_req),
+        json!({"cancelled": false})
+    );
+    assert!(search_status(&vault).unwrap().generation.is_none());
+    assert_eq!(fs::read(data.join("vaults.json")).unwrap(), registered);
+    assert_eq!(
+        lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap(),
+        committed_story
+    );
 }

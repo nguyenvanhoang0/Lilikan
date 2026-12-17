@@ -105,10 +105,10 @@ Màn giao diện sao lưu, nhập, xuất (P-B26, P-B28); hàm lõi (P-A16 đế
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu và hai mục quy ước mã. Đối chiếu các quyết định trên #279, #278, #281, #290 và #289. Tra API A16, N6, M2, N5 và sổ khôi phục để phân biệt phạm vi adapter và lõi.
-- **Đã xong** 10 lệnh IPC, dấu Wiki M15, biên nhận đích phục hồi và thiết lập nhật ký của B26. Commit mã cuối `79e8202`. Quyết định mới áp dụng MHT-06 cho việc thường và giữ ngoại lệ A17 cho phục hồi.
-- **Kiểm** Các ca IPC kiểm kết quả, lỗi trước và sau khi nhận việc, cùng các đường hủy. Retry A17 đổi gói và đích độc lập giữ nguyên sổ và Workspace. C13 khởi động một việc sau đăng ký. Ca sao lưu dùng codec thử để giữ biên chụp và kiểm thế hệ đã công bố qua IPC. Xem [kết quả trên PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279/checks).
-- **Còn mở** Vòng duyệt 1. B26 theo dõi giờ công bố A16 và thiết lập đích N6/TL. Codec sản xuất thuộc M2, lỗi nền thuộc N5, vòng đời handle thuộc N1/Tauri.
-- **Tiêu hao** 5 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 6/6 mục sửa góp ý, 4/4 mục phiếu và mục Rust. Đọc thêm báo cáo vòng 1, quyết định TL trên #279 và các nhánh mã N1/N5 để lần theo nơi kiểm ZIP, mốc xuất Chương và biên hủy C13.
+- **Đã xong** 10 lệnh IPC và hai phần hợp đồng B26 đã có API. B3 kiểm Chương cũ có thật mà thiếu Doc chính, trả lỗi trước khi cấp việc hay ghi tệp. B4 hủy việc C13 bằng ID trong biên nhận phục hồi IPC, dừng tại biên lô và giữ sổ cùng Truyện đã phục hồi. Giữ quy tắc ID MHT-06 và ngoại lệ phục hồi A17.
+- **Kiểm** `cargo test -p lilikan --bin lilikan rejects_export_of_existing_chapter_without_main_doc_before_assigning_job` đỏ khi A19 bỏ qua Chương thiếu Doc chính. `cargo test -p lilikan --bin lilikan cancels_the_index_job_from_restore_receipt_and_keeps_registered_data` đỏ khi nhánh IPC không chuyển đúng ID cho C13. Cả hai xanh trên mã hiện hành. Ca ZIP qua hộp chọn đỏ trên mã hiện hành sau khi xem trước trả `ready`. [CI của PR](https://github.com/nguyenvanhoang0/Lilikan/pull/279/checks).
+- **Còn mở** B2 chờ điểm nối N1 để nhập ZIP. B1 theo job Rust Windows. B26 theo dõi giờ công bố A16 và thiết lập đích N6/TL. Codec sản xuất thuộc M2, lỗi nền chi tiết thuộc N5, vòng đời handle thuộc N1/Tauri.
+- **Tiêu hao** 6 phiên làm phiếu. Chưa có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
 
-**Câu hỏi cho chủ dự án** Quy tắc giữ ID qua lần chạy đã chốt trong quyết định TL 17/12.
+**Câu hỏi cho chủ dự án** TL mở phạm vi N1 cho B2 để bước dựng vùng tạm dùng chung bộ đọc ZIP đã kiểm của P-A28 được không? Khi điểm nối lên `main`, P-B24 sẽ kiểm qua IPC cả dữ liệu đã commit và việc gửi lại cùng ID. [Quyết định duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/279#issuecomment-7810457904).
