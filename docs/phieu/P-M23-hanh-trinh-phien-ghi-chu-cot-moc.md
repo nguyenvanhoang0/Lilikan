@@ -91,8 +91,8 @@ Mục tiêu, kỳ, chuỗi ngày (P-M29); tổng hợp tiến độ Chương (đ
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 09 M8 §2 và §5, 17 §6.6, các đoạn N6 ghi quãng/dọn quãng và DDL `act_counts`, `act_daily_totals` để xác định độ phủ, phạm vi và đích. Đối chiếu `n3_editor/mod.rs`, `n4_versions/{create,list}.rs`, `n1_vault/archive.rs`, DDL `doc_versions` và ca kho mẫu để kiểm tình trạng đích.
-- Đã sửa B2–B4 và dấu kết thúc ước lượng ở `3e659ba`. B2–B4 chờ Hà kiểm vòng 2. Bản hiện tại đọc tổng khi còn đủ quãng, lọc theo phạm vi đầu phiên và giữ các đích Doc/phiên bản đã ghi. Ca ghim mở lại kho tìm được cột mốc, rồi kiểm ẩn vẫn giữ ghim.
-- Kiểm `cargo test --locked -p lilikan-core modules::m08_journey::tests::review_` trên mã cũ đỏ 5 ca (B1–B4 và dấu ước lượng). Ca đối chứng N6 qua. `cargo test --locked -p lilikan-core modules::m08_journey` trên mã sửa đạt 11 ca. Cargo fmt/Clippy/test, DDL/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI xem ở tab Checks.
-- Còn mở B1 · Chặn, chờ phiếu TL cho N6 và nối đường đọc M8. Số ghi chú bền chuyển sang thay đổi TL cho M8, cần xong trước P-B44. Quyết định TL chưa nêu mã cho hai thay đổi này.
-- Tiêu hao 1 phiên sửa mã và 1 lượt cập nhật phiếu. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
+- Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đọc thêm 17 §6.6 về khép phiên sau khi bị ngắt và mục `[n6.journal]` trong `danh_muc_ma.toml` để đối chiếu dấu kết thúc N6.
+- Đã xong ca khôi phục ở `d89fa20`. Dữ liệu cũ cần có lý do khép xác định và đủ quãng cho toàn phiên để trả tổng. Ca đã ghi bền 1.000 ms rồi bị ngắt vẫn trả phiên, ghi chú và dấu ước lượng, với `active_ms = None`. Ca đóng sạch cùng bốn lượt gõ trả 3.000 ms. Hà đã xác nhận B2–B4 ở vòng 2.
+- Kiểm `cargo test --locked -p lilikan-core modules::m08_journey::tests::review_` trên `98c0190` đỏ ở ca khôi phục (`Some(1000)`) và B1 (`None` thay vì `Some(0)`). Sau sửa, `cargo test --locked -p lilikan-core modules::m08_journey` đạt 11 ca. Chạy riêng lại ca B1 với 61 giây vẫn tái hiện lỗi. Cargo fmt/Clippy/test, DDL/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. CI ở tab Checks.
+- Còn mở B1 · Chặn, chờ phiếu TL cho đường đọc tổng phiên bền của N6. Cơ chế giữ số ghi chú chuyển sang thay đổi TL cho M8 trước P-B44. Quyết định TL chưa nêu mã cho hai thay đổi.
+- Tiêu hao 1 phiên sửa ở vòng 2. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
