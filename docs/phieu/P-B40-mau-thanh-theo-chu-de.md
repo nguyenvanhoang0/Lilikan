@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 209–214 | 209–214 | 185 |
-| 2 | `app/src/lib/ui/token/tokens.css` | dòng 63–243 | 63–243 | 544 |
+| 2 | `app/src/lib/ui/token/tokens.css` | dòng 63–247 | 63–247 | 552 |
 | 3 | `app/src/app/TitleBar.svelte` | dòng 128–143 | 128–143 | 65 |
 
 Ngoài bảng: `app/src/app/Navbar.svelte` dòng 108–135 (nền, chữ, logo); `docs/thiet-ke/README.md` mục «16/12 chiều · … thanh theo chủ đề»; `app/src/lib/ui/catalog/` để xem thanh ở năm chủ đề.
@@ -58,7 +58,7 @@ Không migration, không bảng mới.
 
 ## Miền hỗ trợ
 
-- Trong miền: WebView2 trên Windows 10 và 11; năm chủ đề; `sys` theo `prefers-color-scheme`; chế độ Tương phản của Windows; thanh điều hướng bốn vị trí mà vỏ đã có.
+- Trong miền: WebView2 trên Windows 10 và 11; năm chủ đề; `sys` theo `prefers-color-scheme`; chế độ Tương phản của Windows; bốn vị trí Navbar được kiểm trong catalog. Vỏ thật đặt thanh bên trái theo quyết định TL trên PR #355.
 - **Ngoài miền:** thành phần toast thật; màu thanh của các màn chưa dựng; thanh trên hệ điều hành khác Windows (chỉ cần không vỡ); đo hiệu năng.
 
 ## Tiến độ
@@ -70,7 +70,7 @@ Không migration, không bảng mới.
 ## Nghiệm thu
 
 - [x] Ca: với mỗi chủ đề trong năm, màu nền thanh điều hướng tính ra bằng bảng và dải tiêu đề cùng màu với thanh.
-- [x] Ca: ở cả năm chủ đề, tính trên màu tính ra của trang: chữ thanh trên nền thanh ≥ 4,5 : 1; biểu tượng trên nền thanh ≥ 3 : 1; chữ và biểu tượng của mục đang mở trên **nền mục đang mở** ≥ 4,5 : 1. Nền mục đang mở so với nền thanh không đo (Sáng, Tối chỉ khoảng 1,8 : 1); mục đang mở được phân biệt bằng hình theo ca kế.
+- [x] Ca: ở cả năm chủ đề, tính trên màu tính ra của trang: chữ thanh ≥ 4,5 : 1 và biểu tượng ≥ 3 : 1 trên nền tương ứng, cả khi rê mục thường; chữ và biểu tượng của mục đang mở trên **nền mục đang mở** ≥ 4,5 : 1. Nền mục đang mở so với nền thanh không đo (Sáng, Tối chỉ khoảng 1,8 : 1); mục đang mở được phân biệt bằng hình theo ca kế.
 - [x] Ca: mục đang mở khác mục thường cả về nền lẫn hình (bo góc), không chỉ màu.
 - [x] Ca: `sys` theo hệ thống Sáng ra thanh Sáng, hệ thống Tối ra thanh Tối; đổi chủ đề không tải lại trang.
 - [x] Ca: `forced-colors: active` → thanh, dải tiêu đề và mục đang mở dùng màu hệ thống.
@@ -85,11 +85,11 @@ Thiết lập chọn kiểu thanh; thành phần toast; màu thanh ở các bả
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu + 1/1 mục TypeScript/Svelte. Đọc thêm khối thanh và bộ màu A0, dải tiêu đề A19, ghi chú phiên bản thiết kế, sổ sở hữu, mẫu Bàn giao và danh sách duyệt L2 để đối chiếu khung tạm. Đọc các đoạn CSS của vỏ và các ca liên quan để tìm nơi dùng token.
-- **Đã xong** Commit mã cuối `005cc6b`. Năm chủ đề cùng áp màu cho thanh và dải tiêu đề. Cặp màu mục đang mở, logo, đường kẻ, toast và nút Đóng lấy từ token. Tương phản cao dùng màu hệ thống. [Ảnh Chromium](../../app/tests/fixtures/p-b40/).
-- **Kiểm** Playwright đạt 262 ca (254 lượt đầy đủ + 8 ca thanh cuộn chạy riêng với Chromium cài sẵn). Cargo fmt/clippy/test, SQLite, hợp đồng, `tools/check_*.py`, check/lint/format:check/build và Node đạt. CI theo PR #355.
-- **Còn mở** Chủ dự án xem hình trên Windows/WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md). Việc dùng token toast thuộc các phiếu màn sau.
-- **Tiêu hao** 1 phiên. Cloud thiếu số đo % hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+- **Đã đọc** 6/6 mục bước + 3/3 mục phiếu. Đọc thêm CSS Navbar và bộ thử màu để tìm nguồn lỗi rê, [#232](https://github.com/nguyenvanhoang0/Lilikan/issues/232) và [#327](https://github.com/nguyenvanhoang0/Lilikan/issues/327) để đối chiếu CI Windows.
+- **Đã xong** `9aab117`. Năm chủ đề áp màu cho thanh, tiêu đề và token toast. Chữ mục thường khi rê ở ba chủ đề nhạt lấy màu chữ chính, giữ màu ở trạng thái nghỉ. [Ảnh catalog Giấy ấm](../../app/tests/fixtures/p-b40/warm-catalog.png).
+- **Kiểm** `pnpm test rail-theme.spec.js -g 'legible at rest and on hover'` đỏ trên `d2a426c` ở Giấy ấm/Ngà/Đồng cỏ (4,00/4,03/4,16 : 1), xanh ở 8,57/9,00/9,17 : 1. Playwright 262/262, Node 149/149, Rust, SQLite, hợp đồng, `tools/check_*.py`, check/lint/format:check/build đều đạt. [CI](https://github.com/nguyenvanhoang0/Lilikan/pull/355/checks).
+- **Còn mở** Chủ dự án xem hình trên WebView2 theo [nợ hình](../phat-trien/Lilikan-No-hinh.md). B17 chờ `job-ready` theo [#327](https://github.com/nguyenvanhoang0/Lilikan/issues/327).
+- **Tiêu hao** 2 phiên. Cloud thiếu số đo hạn mức 5 giờ và đỉnh ngữ cảnh.
 
 ### Bảng khối
 
@@ -106,4 +106,4 @@ Thiết lập chọn kiểu thanh; thành phần toast; màu thanh ở các bả
 
 A0/A19 bản `1797472615-e7f8`, bộ màu chốt từ `1797408574-7b73`. Chữ thanh Ngà dùng `#5C6C5F` theo TL. A0 có nhiều cỡ thanh và đặt nhãn dưới biểu tượng ở cỡ lớn. Phiếu đổi màu nên giữ cỡ và nhãn bên cạnh của P-B03. Catalog hiện bốn phía, vỏ hiện gắn thanh trái.
 
-**Câu hỏi cho chủ dự án** Phiếu nào sẽ nối ba vị trí đã có ở Navbar vào vỏ?
+**Quyết định TL** Ba vị trí còn lại giao phiếu tiếp nối vỏ P-B03. [Quyết định trên PR #355](https://github.com/nguyenvanhoang0/Lilikan/pull/355#issuecomment-7810460944).
