@@ -231,5 +231,5 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Mốc trên sơ đồ A13 | P-T20 | đang vẽ | Phiên bản và nhánh · §5 | Bản đồ phiên bản, sơ đồ nhánh | Biến thể chấm A13: giữ ký hiệu, tách vùng bấm 24 px trở lên khỏi kích thước chấm; dùng một menu cho chuột và bàn phím. |
-| Dải chuyển chỗ khác nhau | P-T20 | đang vẽ | Phiên bản và nhánh · §1 | So sánh phiên bản; tham chiếu khi đối chiếu bản dịch | Dùng nút chung để đi Chỗ trước / Chỗ kế tiếp, số thứ tự ở giữa; đi bằng phím khi focus trong dải. |
+| Mốc trên sơ đồ A13 | P-T20 | đã vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html#ban-do` · §5 | Bản đồ phiên bản, sơ đồ nhánh | Biến thể chấm A13: giữ ký hiệu, tách vùng bấm 24 px trở lên khỏi kích thước chấm; dùng một menu cho chuột và bàn phím. |
+| Dải chuyển chỗ khác nhau | P-T20 | đã vẽ | `docs/thiet-ke/mau/P-T20/phien-ban-va-nhanh.html#phien-ban` · §1 | So sánh phiên bản; tham chiếu khi đối chiếu bản dịch | Dùng nút chung để đi Chỗ trước / Chỗ kế tiếp, số thứ tự ở giữa; đi bằng phím khi focus trong dải. |
