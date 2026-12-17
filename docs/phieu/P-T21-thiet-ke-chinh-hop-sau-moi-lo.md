@@ -79,4 +79,12 @@ Thiết kế màn mới. Mã giao diện và nối lệnh (phiếu làn B sau).
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước `thiet-ke`, 1/1 mục phiếu. Tra `van-ban/F5-Nhom-viec.md` dòng 20–28 để đối chiếu các lô, dòng 7 của các phiếu P-T10 đến P-T20 để kiểm trạng thái, `tra-cuu-thiet-ke.md` §D dòng 228–234 trên `main` và các PR đăng ký #343–#346. Dùng `main` tại `3b8410b` để kiểm.
+- **Lô 2 · 0/4 phiếu xong.** P-T10, P-T11, P-T12 đang `san_sang`, P-T13 đang `cho` trên `main`.
+- **Lô 3 · 0/3 phiếu xong.** P-T14 đang `cho`, P-T15 và P-T16 đang `san_sang` trên `main`.
+- **Lô 4 · 0/4 phiếu xong.** P-T17, P-T18, P-T19 đang `cho`, P-T20 đang `san_sang` trên `main`.
+- **Phần đang dở** Chờ đủ phiếu `xong` theo từng lô. Việc 1–3 (chữ, thành phần, phím) chờ bảng của lô. Việc 4 chờ mẫu đã vẽ ở §D. Việc 5 chờ màn đã chốt để xác định neo A0 cho Claude 1. Việc 6 đo và cập nhật F1/F2/F4/F5 sau lượt ghép.
+- **Mẫu, số đo trước → sau** Chưa có lượt chỉnh hợp, nên chưa có mẫu, phiên bản canvas mới hay số đo thay đổi.
+- **Thành phần mới, Phím mới, Cần chốt** Chưa phát sinh. P-T21 dùng các bảng nguồn đã có khi rà từng lô.
+- **Tiêu hao** 1 phiên. Phiên này không có số liệu % hạn mức 5 giờ trước → sau hoặc số đo ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Chưa có. Lượt đầu bắt đầu khi Lô 2 đủ 4/4 phiếu `xong`.
