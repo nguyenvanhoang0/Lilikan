@@ -1,0 +1,473 @@
+use rusqlite::{OptionalExtension, params};
+use serde_json::json;
+use uuid::Uuid;
+
+use super::baseline::*;
+use crate::{
+    common::{
+        file_ops::TempDir,
+        id::{ChapterId, ContextId, DocId, OpId, StoryId},
+    },
+    foundation::{
+        n1_vault::{
+            object_registry::create_object,
+            storage::{DbFile, Vault},
+        },
+        n2_library::{
+            ConfirmProgress, LibChapterCreateReq, LibStoryCreateReq, LibStoryGetReq,
+            confirm_progress, current_progress, lib_chapter_create, lib_story_create,
+            lib_story_get,
+        },
+        n3_editor::{
+            DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
+            create_doc,
+        },
+        n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
+    },
+};
+
+struct Fixture {
+    editor: Editor,
+    vault: Vault,
+    _dir: TempDir,
+    story_id: StoryId,
+    context_id: ContextId,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        let dir = TempDir::new();
+        let vault = Vault::open(&dir.0).unwrap();
+        let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+            .unwrap()
+            .story_id;
+        let context_id = lib_story_get(&vault, LibStoryGetReq { story_id })
+            .unwrap()
+            .context_id;
+        let fixture = Self {
+            editor: Editor::new(vault.clone()),
+            vault,
+            _dir: dir,
+            story_id,
+            context_id,
+        };
+        fixture.set_enabled(true);
+        fixture
+    }
+
+    fn set_enabled(&self, enabled: bool) {
+        cfg_module_set(
+            &self.vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(self.story_id),
+                change: ModuleChange::Feature {
+                    feature_key: "lib.pub".into(),
+                    enabled: enabled.into(),
+                },
+            },
+            2,
+        )
+        .unwrap();
+    }
+
+    fn chapter(&self) -> (ChapterId, PublishedRevision) {
+        let created = lib_chapter_create(
+            &self.vault,
+            LibChapterCreateReq {
+                op_id: OpId::new(),
+                story_id: self.story_id,
+                context_id: Some(self.context_id),
+                volume_id: None,
+            },
+            3,
+        )
+        .unwrap();
+        assert!(!created.reused);
+        (created.chapter_id, self.save(created.doc_id, "Bản v2"))
+    }
+
+    fn save(&self, doc_id: DocId, text: &str) -> PublishedRevision {
+        let target = DocTarget {
+            context_id: self.context_id,
+            doc_id,
+        };
+        let pane_id = "publishing-test".to_owned();
+        let edit_token = self.editor.acquire_edit_rights(target, &pane_id).unwrap();
+        let opened = self
+            .editor
+            .ed_doc_open(EdDocOpenReq {
+                target,
+                pane_id: pane_id.clone(),
+                is_main_pane: true,
+                workspace_key: None,
+            })
+            .unwrap();
+        let result = self.editor.ed_doc_save(EdDocSaveReq {
+            op_id: OpId::new(),
+            target,
+            pane_id,
+            edit_token,
+            expected_rev: opened.revision_id,
+            save_kind: SaveKind::Manual,
+            content: json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"text","text":text}]}]}),
+        }).unwrap();
+        self.editor.release_edit_rights(edit_token).unwrap();
+        PublishedRevision {
+            doc_id,
+            revision_id: result.revision_id,
+        }
+    }
+
+    fn attach_doc(&self, chapter: ChapterId, language: &str) -> DocId {
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                let doc = create_doc(
+                    tx,
+                    EdDocCreateReq {
+                        op_id: OpId::new(),
+                        context_id: self.context_id,
+                        volume_id: None,
+                        title: String::new(),
+                        doc_kind: DocKind::Prose,
+                        language_tag: language.into(),
+                    },
+                )?
+                .doc_id;
+                tx.execute(
+                    "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code)
+                 VALUES (?1, ?2, ?3, 'translation')",
+                    params![
+                        self.context_id.to_bytes(),
+                        chapter.to_bytes(),
+                        doc.to_bytes()
+                    ],
+                )?;
+                Ok(doc)
+            })
+            .unwrap()
+    }
+
+    fn scope<'a>(
+        &self,
+        chapter_id: ChapterId,
+        target_id: Uuid,
+        language_tag: &'a str,
+    ) -> PublicationScope<'a> {
+        PublicationScope {
+            context_id: self.context_id,
+            chapter_id,
+            target_id,
+            language_tag,
+        }
+    }
+
+    fn confirm(&self, scope: PublicationScope<'_>, stage: &str, rev: PublishedRevision) {
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                confirm_progress(
+                    tx,
+                    &ConfirmProgress {
+                        context_id: scope.context_id,
+                        chapter_id: scope.chapter_id,
+                        language_tag: scope.language_tag,
+                        stage_code: stage,
+                        doc_id: Some(rev.doc_id),
+                        revision_id: Some(rev.revision_id),
+                        now: 10,
+                    },
+                )
+            })
+            .unwrap();
+    }
+
+    fn seed_target(&self, name: &str, is_default: bool) -> Uuid {
+        let id = Uuid::new_v4();
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                create_object(tx, id, "pub_target", Some(self.story_id.0), 3)?;
+                tx.execute(
+                "INSERT INTO pub_targets (target_id, story_id, name, is_default, created_utc_ms)
+                 VALUES (?1, ?2, ?3, ?4, 3)",
+                params![id.as_bytes(), self.story_id.to_bytes(), name, is_default],
+            )?;
+                Ok(())
+            })
+            .unwrap();
+        id
+    }
+
+    fn seed_unbound(&self, scope: PublicationScope<'_>) -> Uuid {
+        let id = Uuid::new_v4();
+        self.vault.write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO pub_records
+                   (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms, unbound)
+                 VALUES (?1, ?2, ?3, ?4, ?5, 20, 1)",
+                params![id.as_bytes(), scope.context_id.to_bytes(), scope.chapter_id.to_bytes(),
+                        scope.target_id.as_bytes(), scope.language_tag],
+            )?;
+            Ok(())
+        }).unwrap();
+        id
+    }
+
+    fn unbound(&self, publication: Uuid) -> Option<bool> {
+        self.vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn
+                    .query_row(
+                        "SELECT unbound FROM pub_records WHERE publication_id = ?1",
+                        [publication.as_bytes()],
+                        |row| row.get(0),
+                    )
+                    .optional()?)
+            })
+            .unwrap()
+    }
+
+    fn default_target(&self) -> Option<Uuid> {
+        self.vault
+            .read(DbFile::Workspace, |conn| {
+                Ok(conn
+                    .query_row(
+                        "SELECT target_id FROM pub_targets WHERE story_id = ?1 AND is_default = 1",
+                        [self.story_id.to_bytes()],
+                        |row| Ok(Uuid::from_bytes(row.get(0)?)),
+                    )
+                    .optional()?)
+            })
+            .unwrap()
+    }
+
+    fn summary(&self, target: Uuid, language: &str) -> ProgressSummary {
+        summarize_progress(&self.vault, self.context_id, language, target).unwrap()
+    }
+}
+
+// Nghiệm thu P-M24: dựng 60/48/32 và 16 Chương chờ bằng các ca dùng N2 và M9.
+#[test]
+fn counts_the_specified_progress_and_backlog() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 3).unwrap();
+    let mut backlog = Vec::new();
+    for i in 0..60 {
+        let (chapter, rev) = f.chapter();
+        let scope = f.scope(chapter, target, "vi");
+        f.confirm(scope, "draft_done", rev);
+        if i < 48 {
+            f.confirm(scope, "edited", rev);
+            confirm_readiness(&f.vault, scope, rev, 15).unwrap();
+            if i < 32 {
+                record_publication(&f.vault, scope, &[rev], 20).unwrap();
+            } else {
+                backlog.push(chapter);
+            }
+        }
+    }
+    assert_eq!(
+        f.summary(target, "vi"),
+        ProgressSummary {
+            draft_done: 60,
+            edited: 48,
+            published: 32,
+            backlog,
+            pending_updates: Vec::new(),
+            unbound_publications: Vec::new(),
+        }
+    );
+}
+
+// Nghiệm thu P-M24: Chương 8/v2 đã đăng, v3 chờ cập nhật; v2 vẫn mở qua đúng revision.
+#[test]
+fn reports_an_update_separately_and_keeps_the_published_revision() {
+    let f = Fixture::new();
+    let target = f.seed_target("Đích", true);
+    let (chapter, v2) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    let publication = record_publication(&f.vault, scope, &[v2], 20).unwrap();
+    let v3 = f.save(v2.doc_id, "Bản v3");
+    confirm_readiness(&f.vault, scope, v3, 30).unwrap();
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.pending_updates, vec![chapter]);
+    assert!(summary.backlog.is_empty());
+    assert_eq!(
+        list_publications(&f.vault, scope).unwrap(),
+        vec![Publication {
+            publication_id: publication,
+            published_utc_ms: 20,
+            revisions: Some(vec![v2]),
+        }]
+    );
+}
+
+// Nghiệm thu P-M24: ghi lần đăng đã xác nhận dù tác giả chưa chọn bản.
+#[test]
+fn records_a_confirmed_publication_without_a_revision() {
+    let f = Fixture::new();
+    let (chapter, _) = f.chapter();
+    let target = f.seed_target("Đích", true);
+    let scope = f.scope(chapter, target, "vi");
+    let publication = record_publication(&f.vault, scope, &[], 20).unwrap();
+    assert_eq!(f.unbound(publication), Some(true));
+    let summary = f.summary(target, "vi");
+    assert_eq!(summary.published, 1);
+    assert_eq!(summary.unbound_publications, vec![publication]);
+}
+
+// Nghiệm thu P-M24: bổ sung bản vào cùng ID, lưu thứ tự, và giữ lịch sử khi lỗi giữa chừng.
+#[test]
+fn binds_exact_revisions_to_the_existing_publication_atomically() {
+    let f = Fixture::new();
+    let (chapter, first) = f.chapter();
+    let second_doc = f.attach_doc(chapter, "vi");
+    let second = f.save(second_doc, "Phần hai");
+    let target = f.seed_target("Đích", true);
+    let scope = f.scope(chapter, target, "vi");
+    let publication = f.seed_unbound(scope);
+    let revisions = [second, first];
+
+    f.vault.write(DbFile::Workspace, |tx| {
+        tx.execute_batch(
+            "CREATE TRIGGER reject_second_revision BEFORE INSERT ON pub_record_revisions
+             WHEN (SELECT count(*) FROM pub_record_revisions WHERE publication_id = NEW.publication_id) = 1
+             BEGIN SELECT RAISE(ABORT, 'test second revision'); END;",
+        )?;
+        Ok(())
+    }).unwrap();
+    let failure = bind_publication(&f.vault, publication, &revisions, 30);
+    assert!(failure.is_err(), "The second insert must hit the trigger");
+    assert_eq!(f.unbound(publication), Some(true));
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let count: i64 =
+                tx.query_row("SELECT count(*) FROM pub_record_revisions", [], |row| {
+                    row.get(0)
+                })?;
+            assert_eq!(count, 0);
+            assert!(current_progress(tx, scope.context_id, chapter, "vi")?.is_empty());
+            tx.execute_batch("DROP TRIGGER reject_second_revision")?;
+            Ok(())
+        })
+        .unwrap();
+
+    bind_publication(&f.vault, publication, &revisions, 30).unwrap();
+    assert_eq!(f.unbound(publication), Some(false));
+    assert_eq!(
+        list_publications(&f.vault, scope).unwrap(),
+        vec![Publication {
+            publication_id: publication,
+            published_utc_ms: 20,
+            revisions: Some(revisions.to_vec()),
+        }]
+    );
+    f.vault
+        .read(DbFile::Workspace, |conn| {
+            let progress = current_progress(conn, scope.context_id, chapter, "vi")?;
+            assert_eq!(progress.len(), 1);
+            assert_eq!(progress[0].stage_code, "published");
+            assert_eq!(progress[0].revision_id, Some(second.revision_id));
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M24: lượt chọn B lỗi sau khi bỏ cờ A phải giữ A; lượt thành công bỏ cờ A.
+#[test]
+fn switches_the_default_target_in_one_transaction() {
+    let f = Fixture::new();
+    let a = f.seed_target("A", true);
+    let b = f.seed_target("B", false);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER reject_default AFTER UPDATE OF is_default ON pub_targets
+             WHEN NEW.is_default = 1
+             BEGIN
+                SELECT CASE WHEN (SELECT count(*) FROM pub_targets WHERE is_default = 1) = 1
+                  THEN RAISE(ABORT, 'test default after clearing previous') END;
+             END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let failure = set_default_target(&f.vault, b);
+    assert!(
+        failure.is_err(),
+        "Promoting B must hit the trigger after clearing A"
+    );
+    assert_eq!(f.default_target(), Some(a));
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch("DROP TRIGGER reject_default")?;
+            Ok(())
+        })
+        .unwrap();
+    set_default_target(&f.vault, b).unwrap();
+    assert_eq!(f.default_target(), Some(b));
+}
+
+// Nghiệm thu P-M24: một Chương có thể đồng thời đã đăng en và chờ đăng vi.
+#[test]
+fn keeps_progress_and_publications_separate_by_language() {
+    let f = Fixture::new();
+    let target = f.seed_target("Đích", true);
+    let (chapter, vi) = f.chapter();
+    let en_doc = f.attach_doc(chapter, "en");
+    let en = f.save(en_doc, "English");
+    let vi_scope = f.scope(chapter, target, "vi");
+    let en_scope = f.scope(chapter, target, "en");
+    f.confirm(vi_scope, "draft_done", vi);
+    confirm_readiness(&f.vault, vi_scope, vi, 15).unwrap();
+    let before = f.summary(target, "vi");
+    f.confirm(en_scope, "edited", en);
+    record_publication(&f.vault, en_scope, &[en], 20).unwrap();
+    assert_eq!(f.summary(target, "vi"), before);
+    assert_eq!(
+        (
+            before.draft_done,
+            before.edited,
+            before.published,
+            before.backlog
+        ),
+        (1, 0, 0, vec![chapter])
+    );
+    let en_summary = f.summary(target, "en");
+    assert_eq!(
+        (
+            en_summary.draft_done,
+            en_summary.edited,
+            en_summary.published
+        ),
+        (0, 1, 1)
+    );
+}
+
+// Nghiệm thu P-M24: tắt tính năng, giữ các số và lịch sử, mọi ca ghi báo module.off.
+#[test]
+fn keeps_reading_and_blocks_writes_when_the_feature_is_off() {
+    let f = Fixture::new();
+    let (chapter, rev) = f.chapter();
+    let a = f.seed_target("A", true);
+    let b = f.seed_target("B", false);
+    let scope = f.scope(chapter, a, "vi");
+    let publication = f.seed_unbound(scope);
+    let progress = confirm_readiness(&f.vault, scope, rev, 15).unwrap();
+    f.set_enabled(false);
+    let codes = [
+        create_target(&f.vault, f.story_id, "C", 40).err(),
+        rename_target(&f.vault, a, "Đổi tên").err(),
+        set_default_target(&f.vault, b).err(),
+        confirm_readiness(&f.vault, scope, rev, 40).err(),
+        revoke_readiness(&f.vault, progress, 40).err(),
+        record_publication(&f.vault, scope, &[rev], 40).err(),
+        bind_publication(&f.vault, publication, &[rev], 40).err(),
+    ]
+    .map(|err| err.map(|err| err.code));
+    assert_eq!(codes, std::array::from_fn(|_| Some("module.off".into())));
+    assert_eq!(f.summary(a, "vi").unbound_publications, vec![publication]);
+    assert_eq!(
+        list_publications(&f.vault, scope).unwrap()[0].revisions,
+        None
+    );
+}
