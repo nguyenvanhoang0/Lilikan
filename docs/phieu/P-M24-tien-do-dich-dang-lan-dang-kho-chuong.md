@@ -48,10 +48,10 @@ Chỉ các mã MHT. Trong miền: một đích mặc định mỗi Truyện, m�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Đích đăng
-- [ ] Sẵn sàng đăng và lần đăng
-- [ ] Tổng hợp và kho
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Đích đăng
+- [x] Sẵn sàng đăng và lần đăng
+- [x] Tổng hợp và kho
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
