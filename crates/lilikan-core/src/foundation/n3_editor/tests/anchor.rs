@@ -67,6 +67,7 @@ fn revisions() -> (TempDir, Editor, DocTarget, Uuid, Uuid) {
             paragraph("p9", "def"),
         ]),
     );
+    editor.release_edit_rights(token).unwrap();
     (directory, editor, target, r3, r5)
 }
 
