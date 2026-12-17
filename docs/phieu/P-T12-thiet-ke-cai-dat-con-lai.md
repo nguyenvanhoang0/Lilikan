@@ -34,7 +34,7 @@ Bổ sung các dòng còn thiếu vào danh mục Cài đặt đã có (P10b, d�
 
 Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **[Sửa nhỏ]** Danh mục cài đặt đầy đủ (Một phần; P10b): thêm các dòng còn thiếu, gồm Giao diện › Chung › Thanh cuộn (Gọn, Hiện khi rê, Ẩn; `ui.scrollbar`, P-B38); ghi kiểu thanh đi theo chủ đề (A1.2 #87, P-B40), không có dòng chọn.
+1. **[Sửa nhỏ]** Danh mục cài đặt đầy đủ (Một phần; P10b): thêm các dòng còn thiếu, gồm Giao diện › Chung › Thanh cuộn (Gọn, Hiện khi rê, Ẩn; `ui.scrollbar`, P-B38); ghi kiểu thanh đi theo chủ đề (A1.2 #87, P-B40), không có dòng chọn. **Chốt 17/12 (chủ dự án):** số mục mỗi trang của Thư viện là **24** (theo `lib.page_size` ở `danh_muc_ma.toml`; P10b đang ghi 10 phải sửa); bỏ phím Ctrl+Alt+N khỏi danh mục phím và trang Cài đặt › Phím tắt.
 2. **[Luồng]** Bộ định dạng vai trò, Thành phần văn bản (Bảng riêng, Một phần; A14, A1.2 hàng 18): lối vào Cài đặt › Soạn thảo và từ vùng viết.
 3. **[Sửa nhỏ]** Sửa danh sách thẻ Wiki, loại cảnh mặc định (Toast): danh sách sửa được trong trang Cài đặt bằng mẫu gắn thẻ A3 F16 (dòng 452–463).
 4. **[Sửa nhỏ]** Rút mô tả Cài đặt › Thư viện, › Soạn thảo, › Thanh (Sửa lại, F4): mỗi dòng một câu, chi tiết vào chú thích; Thanh tách thanh điều hướng và thanh trạng thái thành hai khối gập (đang 23 điều khiển chung một khối); Thư viện dùng ô xem trước bố cục thay đoạn giải thích (F5 17/12).
