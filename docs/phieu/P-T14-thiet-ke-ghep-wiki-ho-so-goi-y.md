@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N4 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** — (tài khoản nào cũng vẽ mẫu; Claude 1 tổng hợp ở P-T21)
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -36,12 +36,22 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 
 1. **[Luồng]** Hồ sơ chi tiết (Một phần; A0 · A9): mở ở khung Tài liệu (L3 §4) và trang Chi tiết Wiki; ghi khi nào mở chỗ nào.
 2. **[Luồng]** Tạo hồ sơ (Bảng riêng; A15, A3 F05, F06): từ vùng chọn, từ cửa sổ chọn hồ sơ («+ Tạo hồ sơ ‘…’»), từ trang Wiki.
-3. **[Luồng]** Biểu tượng hồ sơ, Quan hệ, gia phả, nơi chốn (Bảng riêng; A4 · F24, A18; lối vào Quan hệ theo A1.2 #83).
+3. **[Luồng]** Biểu tượng hồ sơ, Quan hệ, gia phả, nơi chốn (Bảng riêng; A4 · A3 **F27** bảng chọn biểu tượng (đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác), A18; lối vào Quan hệ theo A1.2 #83).
 4. **[Luồng]** Trang Wiki đầy đủ (Một phần): khuôn danh sách của Thư viện (B1) với hồ sơ; chỉ ghi khác biệt.
 5. **[Luồng]** Gợi ý từ bản văn (A6), Duyệt Wiki sau Chương (A7) (Bảng riêng): lối vào từ cột công cụ và cuối Chương.
 6. **[Luồng]** Hồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán (Bảng riêng, F3; A9, A15, A3 F17, A1.2 hàng 9, 11, 12, 20).
 7. **[Sửa nhỏ]** A15 và A7 về mức Dày trở xuống, 0 đích nhỏ (F4).
 8. Chờ: Duyệt ý tưởng thành hồ sơ (WIKI-05) cần trang Ý tưởng của P-T18; chỉ để chỗ nối.
+9. **[Sửa nhỏ]** Chữ theo quyết định 18 mục (P-T04): A15 «Thứ tự mục», A9 §3 «8 nhóm khi đọc», A7 theo A9 (F5 17/12).
+10. **[Sửa nhỏ]** A18 thêm họ 17 «Khác» vào bảng họ và bộ lọc, ghi «không suy luận» (F5 17/12).
+11. **[Sửa nhỏ]** A9 đổi «Xóa trường» thành «Ẩn trường» (quyết định 12/12, P-T04) (F5 17/12).
+12. **[Sửa nhỏ]** A15, A9: Chủ sở hữu, Người đứng đầu, Thành viên hiện từ Quan hệ (chỉ đọc, bấm mở A18), thêm mục Thành viên cho Tổ chức (17 §6.9) (F5 17/12).
+13. **[Sửa nhỏ, Đặc tả]** Ứng viên và neo đã xác nhận trong vùng viết: ứng viên gạch chấm, đã xác nhận gạch liền (A9 §5); số xuất hiện chỉ tính neo đã xác nhận; cột Wiki theo thẻ chỉ giữ hồ sơ đã xác nhận (17 §6.9) (F5 17/12).
+14. **[Vẽ mới nhỏ]** Quan hệ «Không xác định» giữa hai hồ sơ ở A18 (chọn cặp › Đánh dấu chưa xác định, mặc định ẩn; 17 §6.9) (F5 17/12).
+15. **[Vẽ mới nhỏ]** Bước rà cặp đồng hiện cuối A7: mỗi cặp Thêm quan hệ (mở A18) · Chưa xác định · Bỏ qua (17 §6.9) (F5 17/12).
+16. **[Vẽ mới nhỏ]** Bộ chọn hồ sơ khi một tên khớp nhiều hồ sơ (Alex #1, Alex #2): danh sách ứng viên kèm số #n, loại, cảnh gần nhất; theo cửa sổ A11 (17 §6.9) (F5 17/12).
+17. **[Luồng]** Tách mục thành hồ sơ riêng, Trích dẫn từ hồ sơ khác, Bỏ mục, báo trùng tên (Bảng riêng; A15) (F5 17/12).
+18. **[Sửa nhỏ]** Icon ở kiểu xem Chữ T, Lưới; Sắp xếp theo ở danh sách hồ sơ (A1.2 hàng 9, 14; A4) (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

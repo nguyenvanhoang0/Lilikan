@@ -41,6 +41,10 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 5. **[Luồng]** Xuất nhật ký cá nhân; lịch sử hoạt động ở chế độ đọc (Toast): hộp xuất và thẻ việc nền của B4.
 6. **[Sửa nhỏ]** Phím tắt: danh sách đủ theo tra cứu §A6 trong trang Cài đặt › Phím tắt đã có.
 7. **[Vẽ mới]** Trợ giúp ngoại tuyến, danh sách giấy phép (Chưa có): một trang trong Cài đặt, dùng dòng thiết lập và khối thu gọn A1.1.
+8. **[Luồng]** Tô đoạn theo vai trò ở vùng viết (Một phần; A14 §6): bấm thẻ ở cột Kiểm tra › Thành phần văn bản thì tô, có nút Tắt tô (F5 17/12).
+9. **[Luồng]** Đổi tên thẻ Wiki, nhãn trạng thái Chương; tạo nhãn mới, đổi màu nhãn (Bảng riêng; F8 §5, bộ chọn màu A12) (F5 17/12).
+10. **[Luồng]** Đổi bộ định dạng vai trò khi đã có đoạn được nhận vai trò (Bảng riêng, F6; bước xem trước của A14) (F5 17/12).
+11. **[Sửa nhỏ]** Dòng «Thư viện chức năng» ở trang Trợ giúp và khối Thống kê sử dụng ở Cài đặt › Dữ liệu (Chưa có; F9 §1–2) (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

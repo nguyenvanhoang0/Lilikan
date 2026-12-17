@@ -39,9 +39,11 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 2. **[Luồng]** Tinh chỉnh bộ công cụ, Ẩn hiện nút cột, Bộ công cụ của tôi (Bảng riêng; A10 §1 bước 3, §3).
 3. **[Luồng]** Timeline Ngang, Làn (Nâng cao), Đổi mức Wiki × Timeline của Truyện (Sửa đường; A10): từ 4–5 thao tác qua Cài đặt về ≤ 3 thao tác từ chỗ đang đứng.
 4. **[Luồng]** Công cụ nâng cao, Gắn đầu, cuối cảnh vào đoạn (Một phần; A0 dòng 265–271).
-5. **[Sửa nhỏ]** Hộp Bộ công cụ ở trang Truyện chỉ hiện cách viết và gói đang bật; hộp Công cụ nâng cao mỗi thẻ một dòng mô tả (Sửa lại, F4).
+5. **[Sửa nhỏ]** Hộp Bộ công cụ ở trang Truyện chỉ hiện cách viết và gói đang bật (Sửa lại, F4: 51 điều khiển). Hộp Công cụ nâng cao mỗi thẻ một dòng đã xong 15/12 cùng N12, không làm lại (F5 17/12).
 6. **[Đặc tả]** A0 đọc bộ công cụ của Truyện, ẩn lối vào khi mô-đun tắt (Chưa có): quy tắc ẩn hiện theo từng lối vào, một bảng.
 7. **[Luồng]** Đổi mức Cơ bản, Nâng cao an toàn (Chưa có, F6): dùng «Áp có xem trước, hoàn tác» của A10 §3 và Xem trước tác động của A11.
+8. **[Luồng]** Tắt gói, mô-đun: dữ liệu giữ, lối vào ẩn (Bảng riêng, F6, mới 17/12): tắt ở hộp Bộ công cụ của A0 mở bảng xem trước của A10.
+9. **[Sửa nhỏ]** Mặc định cho Truyện mới: cách viết và gói thay ba bộ khởi đầu (F4 17/12: 42 điều khiển; A1.2 hàng 19); mỗi mô-đun một menu mức, mặc định thu gọn. Làm sau khi chốt P-T08.
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

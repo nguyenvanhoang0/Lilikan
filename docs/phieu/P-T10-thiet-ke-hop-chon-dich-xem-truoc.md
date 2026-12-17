@@ -42,6 +42,8 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 5. **[Luồng]** Phục hồi toàn Thư viện, Nhập gói, Nhập tệp .docx/.md, Gói một Truyện, Chuyển kho (Bảng riêng; `vb/B4-Cai-dat.md`, F7 mục 4, F8 mục 6): chỉ lối vào từ A0 (Thư viện, menu ⋯ của Truyện, Bảng lệnh).
 6. **[Đặc tả]** Đổi thứ tự Chương, cảnh có xem trước (Chưa có, F6): kéo trong mục lục (đã có) + Xem trước tác động của A11 khi kéo làm đổi số Chương; một lát cắt.
 7. **[Đặc tả]** Xuất Word, EPUB, PDF (Chưa có): chỉ chỗ trong hộp Xuất của B4 màn 6, ghi Cần chốt (17 §7.1 để sau Markdown).
+8. **[Luồng]** Xuất cả Truyện hoặc Quyển để đăng, in (Toast, mới 17/12): ⋯ tài liệu › Xuất Markdown… và ⋯ của Truyện, Quyển mở hộp B4 màn 6, chọn sẵn phạm vi.
+9. **[Sửa nhỏ]** Menu ⋯ của trang Truyện: dời Xuất, Phục hồi xuống nhóm cuối (F4 17/12: 49 điều khiển).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

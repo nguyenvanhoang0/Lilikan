@@ -39,8 +39,8 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 2. **[Đặc tả]** Xóa hồ sơ Wiki đang được dùng (Chưa có, F6): nội dung Xem trước tác động (A11) theo nhóm liên kết, mệnh đề, bản ghi theo mốc, quan hệ; một lát cắt.
 3. **[Đặc tả]** Đổi tên hồ sơ: tên cũ thành bí danh, chữ trong bản văn (Chưa có, F6): dùng form hồ sơ A3 F14 + Xem trước tác động; một lát cắt.
 4. **[Luồng]** Neo lệch và đoạn có neo bị xóa (Chưa có, F6): mục trong trang Cần xử lý (P-T18), gắn lại bằng bộ chọn A12.
-5. **[Luồng]** Mở lại sau khi tắt đột ngột (Chưa có, F6): màn sự cố đã có ở `vb/A19-Khung-cua-so-va-su-co.md`; chỉ ghi phần A19 chưa phủ.
-6. **[Đặc tả]** Hoàn tác thao tác cấu trúc: bao xa, qua phiên (Chưa có, F6): quy tắc theo 17 dòng 289–298, không màn.
+5. **[Vẽ mới trên khung A19]** Mở lại sau khi tắt đột ngột (Chưa có, F6): A19 (`vb/A19-Khung-cua-so-va-su-co.md`) chỉ có khung sự cố, chưa có khôi phục phiên; vẽ màn khôi phục phiên (tab, vị trí, phần chưa lưu) trên khung đó (F5 17/12).
+6. **[Đặc tả, có thể thêm màn]** Hoàn tác thao tác cấu trúc: bao xa, qua phiên (Chưa có, F6): chốt phạm vi theo 17 dòng 289–298; A11 §2 đã ghi «hoàn tác được trong 30 ngày ở Lịch sử cấu trúc» mà trang đó chưa có: nếu giữ hoàn tác qua phiên thì vẽ trang Lịch sử cấu trúc, nếu không thì sửa chữ A11 (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 

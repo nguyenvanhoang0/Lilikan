@@ -35,8 +35,9 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 1. **[Luồng]** Phiên bản, so sánh (Một phần; A13 §2 dòng 29–38, §6–8 dòng 103–138, A1.2 hàng 17).
 2. **[Luồng]** Tạo, đổi tên, lưu trữ phiên bản (Bảng riêng, F3; A13 §7, A3 F12 dòng 367–386).
 3. **[Luồng]** Truyện có lựa chọn đi cùng nhánh (Bảng riêng; A13 §5 dòng 52–102).
-4. **[Đặc tả]** Đổi bản chính của Chương (Chưa có, F6): theo khái niệm Bản chính của A13 §1; một lát cắt menu ⋯ của phiên bản.
+4. **[Luồng]** Đổi bản chính của Chương (Bảng riêng, F6): A13 §7 đã có «Đặt làm bản chính» kèm bảng tác động; nối nút ở cột Phiên bản tới hộp đó; **[Đặc tả]** quy tắc chuyển neo khi đổi bản (F5 17/12).
 5. **[Sửa nhỏ]** Sơ đồ nhánh và bản đồ phiên bản về mức Dày, 0 đích nhỏ (F4).
+6. **[Luồng]** Nhánh đánh số lại; điểm gộp nhánh lệch khi sửa: báo ở cột Phiên bản và cột Kiểm tra, bấm mở sơ đồ nhánh A13 ở điểm gộp (Bảng riêng, F6) (F5 17/12).
 
 **Định dạng:** mẫu trình bày theo khuôn bảng A ([thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8.5): một trang tài liệu có đầu trang (câu ý chính, Chủ đề, Đặt lại), các mục «N · Tên» với câu dẫn nguồn và bản thử trong hộp, mục Nguyên tắc, Lối vào và số thao tác. Mỗi màn có mục **Đặc tả màn** trên bảng theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §8: lối vào và lối ra kèm số thao tác, bố cục, thành phần tái dùng, Bảng tương tác (chuột, rê, phím, phản hồi, hoàn tác), Phím mới, trạng thái, chỉ số trước → sau, bảng đối chiếu dữ liệu.
 
