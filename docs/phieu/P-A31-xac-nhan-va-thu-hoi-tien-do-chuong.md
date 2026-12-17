@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) (gọi ca dùng này trong cùng giao dịch khi xác nhận Sẵn sàng đăng và ghi lần đăng).
 - **Bản sửa của** Không có. Tách từ danh sách đợt 3 ngày 17/12: `work_progress` thuộc N2 nhưng chưa có ca dùng ghi.
 
-- **Làn** A · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** không; **Mở khóa** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md)
 
 ## Mục lục đọc
@@ -45,7 +45,7 @@ Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗ
 - [x] Ca đỏ cho bảng Nghiệm thu
 - [x] `confirm_progress`, `revoke_progress`
 - [x] `current_progress` và lịch sử
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -55,7 +55,7 @@ Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗ
 - [x] Revision của Doc khác hoặc Doc không thuộc Chương: `input.invalid`, không ghi.
 - [x] Thu hồi hai lần: lần hai `conflict.state`.
 - [x] Ca dùng chạy trong giao dịch của bên gọi; bên gọi hủy giao dịch thì không còn hàng nào.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks của PR).
 
 ## Không làm
 
@@ -63,3 +63,10 @@ Chỉ các mã MHT. Trong miền: một nhánh chính, nhiều ngôn ngữ, mỗ
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục vận hành của phiếu và `SO_HUU.toml` để chốt phạm vi, danh mục TOML để tra mã, khung Bàn giao, danh sách tự duyệt L2, mẫu PR và PR #317 để đối chiếu quyết định. Đọc đoạn tạo Chương/Doc và chữ ký Editor để dựng dữ liệu thử bằng ca dùng có sẵn.
+- **Đã xong** N2 xác nhận, thu hồi và đọc mốc theo Chương, ngữ cảnh và ngôn ngữ. Lưu tiếp từ r2 lên r3 giữ xác nhận ở r2. Xác nhận lại giữ hàng cũ trong lịch sử. Lỗi chèn hàng mới khôi phục mốc cũ ngay trong giao dịch của bên gọi. Commit mã `2d8b093`.
+- **Kiểm** 794 ca lõi đạt, 1 ca bỏ qua theo bộ thử có sẵn. Cả chín ca P-A31 đạt. Sáu ca nghiệm thu đỏ trước khi có ca dùng. Ca chèn lỗi đỏ khi bỏ điểm hoàn tác và xác nhận đã qua bước thu hồi. `cargo fmt --check`, Clippy và test của `lilikan-core`, kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. Cloud thiếu GLib/GObject/GIO cho hai lệnh Rust toàn workspace. Kết quả toàn workspace trên Linux và Windows ở Checks của PR.
+- **Còn mở** [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) nối ca dùng N2 với đích đăng và lần đăng.
+- **Tiêu hao** 1 phiên. Cloud không cung cấp số % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án.** Phiếu để trống danh sách mã MHT. Tôi dùng MHT-02, MHT-04, MHT-05 và MHT-10. Với lần thu hồi có ID không tồn tại, tôi dùng `notfound.object`. Khi có Doc, tôi đối chiếu thẻ ngôn ngữ đúng giá trị đã lưu ở Doc. Nhờ xác nhận các cách hiểu này.
