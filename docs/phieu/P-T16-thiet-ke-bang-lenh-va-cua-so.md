@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N8 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** dang_lam · **Nhận** Nam349256 (Codex)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** S · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho_duyet · **Nhận** Nam349256 (Codex)
 - **Cần có trước** — (F5 ghi «Cần trước: N0 (Ctrl+K)», nhưng Ctrl+K đã chốt 02/12 ở A1.2 #83; bản F5 trên canvas cần bỏ vế này); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -69,14 +69,16 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
-- [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Soạn hàng cập nhật F1, F2, F4, F5 trong đặc tả để ghép canvas; Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+- [x] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Ô 4 không áp dụng: tái dùng thành phần §A; đã tra §D và PR mở, không có thành phần mới để đăng ký.
+  - Ô 5 không phát sinh phím mới; phím dùng lại đã đối chiếu §A6 và ghi ca Telex/VNI khi dựng.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
 
 ## Không làm
@@ -85,4 +87,10 @@ Lệnh của mô-đun chưa ghép. Mã giao diện và nối lệnh (phiếu là
 
 ## Bàn giao
 
-- **Đã đọc** (điền khi làm)
+- **Đã đọc** 3/3 mục bước thiết kế, 2/2 mục phiếu. Tra cứu §A–D; bản chữ A1.1 7–41, A1.2 89–95/151–166, A3 387–413/492–510, A5 8–46/62–70/100–139, A8 84–121, A11 9–22/78–113, A12 14–35/49–56/65–93, A19 9–30/41–58, L2 1–22, L3 45–80/135–147, P10b 57–62, T1 9–26, T2 8–89, T4 8–45, T16 67–142, mẫu cũ P-T16 237–274/298–326, Trang-thai 15–23.
+- **Tra thêm** F1 §2–3, F2 §2 và dữ liệu k5/k6/r6/s6, F3 §2–3, F4 §2–3 và hàng write/doc/tbmore, F5 N7, F9 §1; 09 ST-01–04/TK/KHUNG; 16 83–95/133–154; 17 211–218/289–298/329–349; hợp đồng lệnh đọc/lỗi liên quan. A10 HTML chỉ style cần dùng, header và §1. A0 bản chữ 1–10/70–146/265–271 để kiểm neo Thêm, ⋯, Chủ thể và footer Công cụ nâng cao vì bảng rời thiếu cách ghép; không sửa A0.
+- **Mẫu** [HTML tự chứa](../thiet-ke/mau/P-T16/bang-lenh-va-cua-so.html) và [đặc tả, hàng F1/F2/F4/F5](../thiet-ke/dac-ta/P-T16-bang-lenh-va-cua-so.md). Đối chiếu bản chép 17/12 và quyết định #334.
+- **Số đo** Thêm 78/1.637 → ≤70/1.339, ⋯ tài liệu 76/1.802 → ≤70/1.325 (dự kiến toàn màn). Lát cắt đo 5 đích/menu, nhỏ nhất 34 px. Bảng lệnh chưa ghép → đích ≤14/1.200, 2 kích hoạt + gõ nếu cần. Chromium qua 1440/1100, năm chủ đề, Tương phản cao, focus và mẫu 500/300. Đo lại A0 sau ghép.
+- **Thành phần mới / Phím mới** Không có. # tìm thẻ; Ctrl+P và Ctrl+Shift+P mở hai chế độ của cùng khung A11.
+- **Cần chốt** Danh mục/ghim lệnh động, lịch sử Gần đây, đích lọc thẻ và số đếm, lưu tên tab, lỗi/khôi phục cửa sổ. **Câu hỏi** Cần giữ lịch sử lệnh và khung Phụ tách qua lần mở lại app không?
+- **Tiêu hao** 1 phiên Codex. Không có số đo % hạn mức 5 giờ trước → sau hoặc ngữ cảnh cao nhất trong phiên.
