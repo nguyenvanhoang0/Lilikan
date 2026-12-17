@@ -9,6 +9,8 @@ use uuid::Uuid;
 use super::Harness;
 use crate::state::AppState;
 
+mod backup;
+
 #[test]
 fn job_status_reads_committed_progress_and_cancel_keeps_done() {
     // Nghiệm thu P-B24: lệnh trạng thái đọc tiến độ bền, hủy việc đã xong giữ Done.
@@ -455,4 +457,56 @@ fn rebuild_populates_an_empty_destination_and_cannot_be_cancelled_after_publish(
         json!({"op_id": Uuid::new_v4(), "job_id": job_id}),
     );
     assert_eq!(cancel, json!({"cancelled": false}));
+}
+
+#[test]
+fn backup_now_and_list_share_the_published_generation() {
+    // Nghiệm thu P-B24: lệnh tay trả ID việc, danh sách và biên nhận chỉ cùng thế hệ.
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    let destination = root.path().join("backup");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&destination).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    let opened = app.open_vault();
+    let list_req = json!({"destination": destination, "scope": {"kind": "library"},
+        "policy_version": 1, "config_version": 1});
+    let initial = app.call("vault_backup_list", list_req.clone());
+    assert_eq!(initial["state"], "pending");
+    assert!(initial["coverage"].is_null());
+    let job_id = Uuid::new_v4();
+    let mut now_req = list_req.clone();
+    now_req["op_id"] = json!(job_id);
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("vault_backup_now", now_req.clone())["job_id"],
+            job_id.to_string()
+        );
+        let done = finish(&app, job_id);
+        assert_eq!(done["phase"], "done", "{done}");
+        let listed = app.call("vault_backup_list", list_req.clone());
+        assert_eq!(listed["state"], "up_to_date");
+        assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
+        assert_eq!(listed["generations"][0], done["receipt"]);
+        assert_eq!(listed["coverage"]["generation_id"], done["receipt"]["id"]);
+        assert_eq!(listed["coverage"]["source_vault_id"], opened["vault_id"]);
+        assert_eq!(
+            listed["coverage"]["commit_seq"],
+            done["receipt"]["commit_seq"]
+        );
+    }
+}
+
+#[test]
+fn backup_picker_cancellation_does_not_open_a_vault() {
+    // Nghiệm thu P-B24: hủy hộp chọn trước khi tạo việc sao lưu.
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(root.path(), None);
+    let result = app.call(
+        "vault_backup_now",
+        json!({"op_id": Uuid::new_v4(),
+        "destination": null, "scope": {"kind": "library"}, "policy_version": 1,
+        "config_version": 1}),
+    );
+    assert_eq!(result, json!({"status": "cancelled"}));
 }

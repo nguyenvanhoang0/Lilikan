@@ -21,6 +21,7 @@ use uuid::Uuid;
 use crate::state::{AppState, utc_now_ms};
 
 pub(crate) mod desktop;
+pub(crate) mod package_scope;
 pub(crate) mod relink;
 pub(crate) mod restore;
 

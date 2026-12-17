@@ -63,6 +63,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         vault::desktop::vault_folder_pick,
         vault::desktop::vault_folder_show,
         vault::vault_status,
+        backup::manual::vault_backup_list,
+        backup::manual::vault_backup_now,
         backup::vault_backup_restore,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,

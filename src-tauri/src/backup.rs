@@ -1,5 +1,7 @@
 //! Điều phối phục hồi A17 rồi lập lại chỉ mục C13 cho kho vừa đăng ký.
 
+pub(crate) mod manual;
+
 use std::{num::NonZeroU32, path::Path};
 
 use lilikan_core::{
