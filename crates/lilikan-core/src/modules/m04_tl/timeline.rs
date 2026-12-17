@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, sync::OnceLock};
 
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde::Deserialize;
 
 use super::{context_scope, invalid, not_found, write_scope};
@@ -67,46 +67,57 @@ pub fn create_timeline(
 ) -> Result<Timeline, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let scope = write_scope(tx, context_id)?;
-        let kind = match scope {
-            ScopeTarget::Story(_) => TimelineKind::Story,
-            _ => TimelineKind::Standalone,
-        };
-        let existing = tx
-            .query_row(
-                "SELECT timeline_id, timeline_kind, name FROM tl_timelines
-             WHERE context_id = ?1 AND timeline_kind = ?2
-               AND (?2 = 'story' OR timeline_id = ?3)
-             ORDER BY timeline_id LIMIT 1",
-                params![context_id.to_bytes(), kind.code(), op_id.to_bytes()],
-                |row| timeline_at(row, context_id),
-            )
-            .optional()?;
-        let timeline = if let Some(existing) = existing {
-            existing
-        } else {
-            let key = TimelineKey {
-                context_id,
-                timeline_id: op_id.0,
-            };
-            tx.execute(
-                "INSERT INTO tl_timelines (context_id, timeline_id, timeline_kind, name)
-                 VALUES (?1, ?2, ?3, ?4)",
-                params![
-                    context_id.to_bytes(),
-                    key.timeline_id.as_bytes(),
-                    kind.code(),
-                    name
-                ],
-            )?;
-            Timeline {
-                key,
-                kind,
-                name: name.into(),
-            }
-        };
-        seed_scene_types(tx, scope_id(scope))?;
-        Ok(timeline)
+        ensure_timeline(tx, context_id, scope, op_id.0, name)
     })
+}
+
+// Cả lệnh tạo Timeline và lệnh tạo cảnh đầu đều kiểm khả dụng trước khi gọi.
+pub(super) fn ensure_timeline(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    scope: ScopeTarget,
+    timeline_id: Uuid,
+    name: &str,
+) -> Result<Timeline, AppError> {
+    let kind = match scope {
+        ScopeTarget::Story(_) => TimelineKind::Story,
+        _ => TimelineKind::Standalone,
+    };
+    let existing = tx
+        .query_row(
+            "SELECT timeline_id, timeline_kind, name FROM tl_timelines
+         WHERE context_id = ?1 AND timeline_kind = ?2
+           AND (?2 = 'story' OR timeline_id = ?3)
+         ORDER BY timeline_id LIMIT 1",
+            params![context_id.to_bytes(), kind.code(), timeline_id.as_bytes()],
+            |row| timeline_at(row, context_id),
+        )
+        .optional()?;
+    let timeline = if let Some(existing) = existing {
+        existing
+    } else {
+        let key = TimelineKey {
+            context_id,
+            timeline_id,
+        };
+        tx.execute(
+            "INSERT INTO tl_timelines (context_id, timeline_id, timeline_kind, name)
+             VALUES (?1, ?2, ?3, ?4)",
+            params![
+                context_id.to_bytes(),
+                key.timeline_id.as_bytes(),
+                kind.code(),
+                name
+            ],
+        )?;
+        Timeline {
+            key,
+            kind,
+            name: name.into(),
+        }
+    };
+    seed_scene_types(tx, scope_id(scope))?;
+    Ok(timeline)
 }
 
 /// Đọc danh sách Timeline trong ngữ cảnh, kể cả khi `tl.lin` tắt.

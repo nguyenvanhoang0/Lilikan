@@ -17,8 +17,8 @@ mod view;
 
 pub use arc::{Arc, ArcTarget, add_arc_member, create_arc, remove_arc_member, update_arc};
 pub use scene::{
-    PlannedScene, SceneFields, ScenePosition, archive_scene, create_scene, move_scene,
-    restore_scene, update_scene,
+    PlannedScene, SceneFields, ScenePosition, archive_scene, create_scene, create_story_scene,
+    move_scene, restore_scene, update_scene,
 };
 pub use timeline::{
     SceneType, Timeline, TimelineKey, TimelineKind, create_timeline, list_timelines,

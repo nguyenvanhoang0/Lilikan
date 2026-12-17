@@ -1,10 +1,9 @@
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
 use super::{
     SCENE_KIND, context_scope, invalid, not_found, require_linear_feature, require_present,
-    timeline::{TimelineKey, TimelineKind, read_timeline_row, scope_id},
-    write_scope,
+    timeline::{Timeline, TimelineKey, TimelineKind, ensure_timeline, read_timeline_row, scope_id},
 };
 use crate::{
     common::{
@@ -67,12 +66,60 @@ pub fn create_scene(
     position: ScenePosition,
     now: UtcMs,
 ) -> Result<Uuid, AppError> {
+    create_scene_in(
+        vault,
+        key.context_id,
+        op_id,
+        fields,
+        position,
+        now,
+        |tx, _| read_timeline_row(tx, key),
+    )
+}
+
+/// Tạo cảnh theo ngữ cảnh Truyện, có thể khởi tạo Timeline cùng giao dịch.
+/// Xét `tl.lin` tại vị trí đích. Trả `conflict.state` khi tính năng tắt
+/// hoặc vị trí hết khe chèn, `input.invalid` khi đích hay loại cảnh sai phạm vi.
+pub fn create_story_scene(
+    vault: &Vault,
+    context_id: ContextId,
+    timeline_name: &str,
+    op_id: OpId,
+    fields: SceneFields<'_>,
+    position: ScenePosition,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    create_scene_in(
+        vault,
+        context_id,
+        op_id,
+        fields,
+        position,
+        now,
+        |tx, scope| {
+            if !matches!(scope, ScopeTarget::Story(_)) {
+                return Err(invalid("context_id"));
+            }
+            ensure_timeline(tx, context_id, scope, Uuid::new_v4(), timeline_name)
+        },
+    )
+}
+
+fn create_scene_in(
+    vault: &Vault,
+    context_id: ContextId,
+    op_id: OpId,
+    fields: SceneFields<'_>,
+    position: ScenePosition,
+    now: UtcMs,
+    resolve_timeline: impl FnOnce(&Transaction<'_>, ScopeTarget) -> Result<Timeline, AppError>,
+) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = context_scope(tx, key.context_id)?;
-        require_volume(tx, scope, position.volume_id)?;
-        require_linear_feature(tx, position.volume_id.map_or(scope, ScopeTarget::Volume))?;
-        let timeline = read_timeline_row(tx, key)?;
-        if let Some(scene) = find_scene(tx, key.context_id, op_id.0)? {
+        let scope = context_scope(tx, context_id)?;
+        require_placement_write(tx, scope, position.volume_id)?;
+        let timeline = resolve_timeline(tx, scope)?;
+        let key = timeline.key;
+        if let Some(scene) = find_scene(tx, context_id, op_id.0)? {
             return if scene.timeline_id == Some(key.timeline_id) {
                 Ok(op_id.0)
             } else {
@@ -82,7 +129,7 @@ pub fn create_scene(
         require_type(tx, scope, fields.type_code)?;
         let sort_key = plan_key(
             tx,
-            key.context_id,
+            context_id,
             Some(key.timeline_id),
             timeline.kind == TimelineKind::Story,
             None,
@@ -95,7 +142,7 @@ pub fn create_scene(
                  volume_id, type_code, plan_sort_key, created_utc_ms)
              VALUES (?1, ?2, ?3, ?4, ?5, 'planned', ?6, ?7, ?8, ?9)",
             params![
-                key.context_id.to_bytes(),
+                context_id.to_bytes(),
                 op_id.to_bytes(),
                 key.timeline_id.as_bytes(),
                 fields.title,
@@ -111,7 +158,8 @@ pub fn create_scene(
 }
 
 /// Sửa nội dung cảnh dự kiến đang hoạt động. Trả `notfound.*` khi cảnh không
-/// sửa được, `input.invalid` nếu loại sai phạm vi, `conflict.state` khi tính năng tắt.
+/// sửa được, `input.invalid` nếu loại sai phạm vi, `conflict.state` khi tính năng
+/// tắt tại nhóm hiện hành của cảnh.
 pub fn update_scene(
     vault: &Vault,
     context_id: ContextId,
@@ -119,9 +167,10 @@ pub fn update_scene(
     fields: SceneFields<'_>,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = write_scope(tx, context_id)?;
+        let scope = context_scope(tx, context_id)?;
         let scene = require_scene(tx, context_id, scene_id)?;
         require_present(&scene.lifecycle, &scene.presence)?;
+        require_placement_write(tx, scope, scene.volume_id)?;
         require_type(tx, scope, fields.type_code)?;
         tx.execute(
             "UPDATE tl_scenes SET title = ?3, summary = ?4, type_code = ?5
@@ -140,7 +189,8 @@ pub fn update_scene(
 
 /// Dời cảnh trong hoặc giữa các nhóm, chỉ đổi vị trí và khóa của chính cảnh đó.
 /// Trả `input.invalid` nếu Quyển hoặc cảnh đích sai nhóm, `notfound.*` khi cảnh
-/// không sửa được, `conflict.state` khi tính năng tắt hoặc vị trí hết khe chèn.
+/// không sửa được, `conflict.state` khi tính năng tắt ở nơi đi hoặc nơi đến,
+/// hoặc khi vị trí hết khe chèn.
 pub fn move_scene(
     vault: &Vault,
     context_id: ContextId,
@@ -148,10 +198,13 @@ pub fn move_scene(
     position: ScenePosition,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let scope = write_scope(tx, context_id)?;
+        let scope = context_scope(tx, context_id)?;
         let scene = require_scene(tx, context_id, scene_id)?;
         require_present(&scene.lifecycle, &scene.presence)?;
-        require_volume(tx, scope, position.volume_id)?;
+        require_placement_write(tx, scope, scene.volume_id)?;
+        if position.volume_id != scene.volume_id {
+            require_placement_write(tx, scope, position.volume_id)?;
+        }
         if position.before_scene_id == Some(scene_id) {
             return if position.volume_id == scene.volume_id { Ok(()) } else { Err(invalid("before_scene_id")) };
         }
@@ -179,7 +232,8 @@ pub fn move_scene(
 }
 
 /// Lưu trữ cảnh qua N1, giữ vị trí và thành viên Arc để khôi phục.
-/// Trả `notfound.*` cho cảnh thiếu/đã lưu trữ và `conflict.state` khi tính năng tắt.
+/// Trả `notfound.*` cho cảnh thiếu/đã lưu trữ và `conflict.state` khi tính năng
+/// tắt tại nhóm hiện hành.
 pub fn archive_scene(
     vault: &Vault,
     context_id: ContextId,
@@ -188,8 +242,9 @@ pub fn archive_scene(
     now: UtcMs,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        write_scope(tx, context_id)?;
-        require_scene(tx, context_id, scene_id)?;
+        let scope = context_scope(tx, context_id)?;
+        let scene = require_scene(tx, context_id, scene_id)?;
+        require_placement_write(tx, scope, scene.volume_id)?;
         archive::archive(
             tx,
             &ArchiveOperation {
@@ -204,7 +259,8 @@ pub fn archive_scene(
 }
 
 /// Khôi phục chính lượt lưu trữ của cảnh qua N1. Trả `notfound.object` khi
-/// thiếu cảnh, `conflict.state` khi cảnh không thuộc lượt đó hoặc tính năng tắt.
+/// thiếu cảnh, `conflict.state` khi cảnh không thuộc lượt đó hoặc tính năng tắt
+/// tại vị trí đã lưu.
 pub fn restore_scene(
     vault: &Vault,
     context_id: ContextId,
@@ -213,8 +269,9 @@ pub fn restore_scene(
     now: UtcMs,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        write_scope(tx, context_id)?;
-        require_scene(tx, context_id, scene_id)?;
+        let scope = context_scope(tx, context_id)?;
+        let scene = require_scene(tx, context_id, scene_id)?;
+        require_placement_write(tx, scope, scene.volume_id)?;
         archive::restore(
             tx,
             &ArchiveOperation {
@@ -261,6 +318,15 @@ fn require_scene(
     scene_id: Uuid,
 ) -> Result<SceneRow, AppError> {
     find_scene(conn, context_id, scene_id)?.ok_or_else(not_found)
+}
+
+fn require_placement_write(
+    conn: &Connection,
+    scope: ScopeTarget,
+    volume_id: Option<VolumeId>,
+) -> Result<(), AppError> {
+    require_volume(conn, scope, volume_id)?;
+    require_linear_feature(conn, volume_id.map_or(scope, ScopeTarget::Volume))
 }
 
 fn require_volume(

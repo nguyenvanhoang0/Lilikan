@@ -853,3 +853,285 @@ fn review_b1_volume_can_enable_scene_creation_in_a_disabled_story() {
     assert!(fixture.vault.read_object(rejected.0).unwrap().is_none());
     assert!(fixture.view(key).unallocated.is_empty());
 }
+
+impl Fixture {
+    fn first_scene(&self, op_id: OpId, title: &str, volume_id: VolumeId) -> Result<Uuid, AppError> {
+        create_story_scene(
+            &self.vault,
+            self.context,
+            "Tuyến kể",
+            op_id,
+            SceneFields {
+                type_code: Some("action"),
+                ..fields(title)
+            },
+            at_end(Some(volume_id)),
+            NOW,
+        )
+    }
+
+    fn volume_scene(&self) -> (TimelineKey, VolumeId, Uuid) {
+        let key = self.timeline();
+        let volume = self.volume();
+        let scene = create_scene(
+            &self.vault,
+            key,
+            OpId::new(),
+            fields("Cảnh cũ"),
+            at_end(Some(volume)),
+            NOW,
+        )
+        .unwrap();
+        (key, volume, scene)
+    }
+}
+
+fn at_end(volume_id: Option<VolumeId>) -> ScenePosition {
+    ScenePosition {
+        volume_id,
+        before_scene_id: None,
+    }
+}
+
+#[test]
+fn review_r2_first_scene_creates_one_timeline_in_an_enabled_volume() {
+    // P-M20 vòng 2: Quyển bật ghi được cảnh đầu và dùng lại Timeline qua các lượt ghi.
+    let fixture = Fixture::new();
+    let volume_id = fixture.volume();
+    set_feature(&fixture.vault, ScopeTarget::Story(fixture.story), false);
+    set_feature(&fixture.vault, ScopeTarget::Volume(volume_id), true);
+    assert!(
+        list_timelines(&fixture.vault, fixture.context)
+            .unwrap()
+            .is_empty()
+    );
+
+    let op = OpId::new();
+    let first = fixture.first_scene(op, "Cảnh thứ nhất", volume_id).unwrap();
+    assert_eq!(
+        fixture.first_scene(op, "Cảnh thứ nhất", volume_id).unwrap(),
+        first
+    );
+    let second = fixture
+        .first_scene(OpId::new(), "Cảnh thứ hai", volume_id)
+        .unwrap();
+
+    let timelines = list_timelines(&fixture.vault, fixture.context).unwrap();
+    assert_eq!(timelines.len(), 1);
+    let view = fixture.view(timelines[0].key);
+    assert_eq!(view.timeline.kind, TimelineKind::Story);
+    assert_eq!(view.scene_types.len(), 6);
+    assert_eq!(scene_ids(&view.volumes[0].planned_scenes), [first, second]);
+    assert!(view.unallocated.is_empty());
+}
+
+#[test]
+fn review_r2_disabled_destination_does_not_initialize_timeline() {
+    // P-M20 vòng 2: kiểm tính năng trước cả khi khởi tạo Timeline.
+    let fixture = Fixture::new();
+    let volume_id = fixture.volume();
+    set_feature(&fixture.vault, ScopeTarget::Volume(volume_id), false);
+    let op = OpId::new();
+    let error = fixture
+        .first_scene(op, "Bị từ chối", volume_id)
+        .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.detail.as_deref(), Some(LINEAR_FEATURE));
+    assert!(
+        list_timelines(&fixture.vault, fixture.context)
+            .unwrap()
+            .is_empty()
+    );
+    assert!(fixture.vault.read_object(op.0).unwrap().is_none());
+}
+
+#[test]
+fn review_r2_first_scene_failure_rolls_back_timeline_types_and_object() {
+    // P-M20 vòng 2: ngắt ở lệnh chèn cảnh sau khi Timeline và đối tượng đã được ghi.
+    let fixture = Fixture::new();
+    let volume_id = fixture.volume();
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute_batch(
+                "CREATE TRIGGER m20_abort_scene_insert BEFORE INSERT ON tl_scenes
+             WHEN EXISTS (SELECT 1 FROM tl_timelines WHERE timeline_id = NEW.timeline_id)
+              AND EXISTS (SELECT 1 FROM objects WHERE object_id = NEW.scene_id)
+             BEGIN
+               SELECT RAISE(ABORT, 'P-M20 forced scene insert failure');
+             END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+    let op = OpId::new();
+    let error = fixture
+        .first_scene(op, "Ghi lại được", volume_id)
+        .unwrap_err();
+    assert_eq!(error.code, "db.integrity");
+    assert_eq!(
+        error.detail.as_deref(),
+        Some("P-M20 forced scene insert failure")
+    );
+    assert!(
+        list_timelines(&fixture.vault, fixture.context)
+            .unwrap()
+            .is_empty()
+    );
+    assert!(fixture.vault.read_object(op.0).unwrap().is_none());
+    let type_count: i64 = fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let count = tx.query_row(
+                "SELECT count(*) FROM tl_scene_types WHERE scope_id = ?1",
+                [fixture.story.to_bytes()],
+                |row| row.get(0),
+            )?;
+            tx.execute_batch("DROP TRIGGER m20_abort_scene_insert")?;
+            Ok(count)
+        })
+        .unwrap();
+    assert_eq!(type_count, 0);
+    assert_eq!(
+        fixture.first_scene(op, "Ghi lại được", volume_id).unwrap(),
+        op.0
+    );
+    let timelines = list_timelines(&fixture.vault, fixture.context).unwrap();
+    assert_eq!(timelines.len(), 1);
+    assert_eq!(
+        scene_ids(&fixture.view(timelines[0].key).volumes[0].planned_scenes),
+        [op.0]
+    );
+}
+
+#[test]
+fn review_r2_edit_checks_current_volume_in_both_directions() {
+    let fixture = Fixture::new();
+    let (key, volume, scene) = fixture.volume_scene();
+    let story = ScopeTarget::Story(fixture.story);
+    let volume = ScopeTarget::Volume(volume);
+    set_feature(&fixture.vault, story, false);
+    set_feature(&fixture.vault, volume, true);
+
+    let allowed = update_scene(&fixture.vault, fixture.context, scene, fields("Đã sửa"));
+    let after_allowed = fixture.view(key);
+    set_feature(&fixture.vault, story, true);
+    set_feature(&fixture.vault, volume, false);
+
+    let denied = update_scene(&fixture.vault, fixture.context, scene, fields("Bị chặn"));
+    assert_eq!(
+        (
+            allowed.is_ok(),
+            denied.as_ref().err().map(|error| error.code.as_str())
+        ),
+        (true, Some("conflict.state"))
+    );
+    assert_eq!(after_allowed.volumes[0].planned_scenes[0].title, "Đã sửa");
+    assert_eq!(fixture.view(key), after_allowed);
+}
+
+#[test]
+fn review_r2_move_checks_source_and_destination_scopes() {
+    let fixture = Fixture::new();
+    let (key, source_id, scene) = fixture.volume_scene();
+    let destination_id = fixture.volume();
+    let story = ScopeTarget::Story(fixture.story);
+    let source = ScopeTarget::Volume(source_id);
+    let destination = ScopeTarget::Volume(destination_id);
+    let before = fixture.view(key);
+
+    for (source_on, destination_on) in [(false, true), (true, false), (false, false)] {
+        set_feature(&fixture.vault, source, source_on);
+        set_feature(&fixture.vault, destination, destination_on);
+        let error = move_scene(
+            &fixture.vault,
+            fixture.context,
+            scene,
+            at_end(Some(destination_id)),
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(fixture.view(key), before);
+    }
+
+    set_feature(&fixture.vault, story, false);
+    set_feature(&fixture.vault, source, true);
+    set_feature(&fixture.vault, destination, true);
+    move_scene(
+        &fixture.vault,
+        fixture.context,
+        scene,
+        at_end(Some(destination_id)),
+    )
+    .unwrap();
+    let moved = fixture.view(key);
+    assert!(moved.volumes[0].planned_scenes.is_empty());
+    assert_eq!(scene_ids(&moved.volumes[1].planned_scenes), [scene]);
+
+    let error = move_scene(&fixture.vault, fixture.context, scene, at_end(None)).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(fixture.view(key), moved);
+    set_feature(&fixture.vault, story, true);
+    move_scene(&fixture.vault, fixture.context, scene, at_end(None)).unwrap();
+    set_feature(&fixture.vault, story, false);
+    let error = move_scene(
+        &fixture.vault,
+        fixture.context,
+        scene,
+        at_end(Some(destination_id)),
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(scene_ids(&fixture.view(key).unallocated), [scene]);
+}
+
+#[test]
+fn review_r2_archive_checks_current_placement() {
+    let fixture = Fixture::new();
+    let (key, volume, scene) = fixture.volume_scene();
+    let story = ScopeTarget::Story(fixture.story);
+    let volume = ScopeTarget::Volume(volume);
+    let op = OpId::new();
+    let before = fixture.view(key);
+
+    set_feature(&fixture.vault, volume, false);
+    let error = archive_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(fixture.view(key), before);
+
+    set_feature(&fixture.vault, story, false);
+    set_feature(&fixture.vault, volume, true);
+    archive_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap();
+    archive_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap();
+    assert!(fixture.view(key).volumes[0].planned_scenes.is_empty());
+    assert_eq!(
+        fixture.vault.read_object(scene).unwrap().unwrap().lifecycle,
+        "archived"
+    );
+}
+
+#[test]
+fn review_r2_restore_checks_saved_placement() {
+    let fixture = Fixture::new();
+    let (key, volume, scene) = fixture.volume_scene();
+    let story = ScopeTarget::Story(fixture.story);
+    let volume = ScopeTarget::Volume(volume);
+    let before = fixture.view(key);
+    archive_scene(&fixture.vault, fixture.context, scene, OpId::new(), NOW).unwrap();
+    let op = OpId::new();
+
+    set_feature(&fixture.vault, volume, false);
+    let error = restore_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(
+        fixture.vault.read_object(scene).unwrap().unwrap().lifecycle,
+        "archived"
+    );
+
+    set_feature(&fixture.vault, story, false);
+    set_feature(&fixture.vault, volume, true);
+    restore_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap();
+    restore_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap();
+    assert_eq!(fixture.view(key), before);
+}
