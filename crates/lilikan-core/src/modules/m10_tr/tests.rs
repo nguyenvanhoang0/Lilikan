@@ -1,5 +1,7 @@
+use std::{fs, path::Path};
+
 use rusqlite::params;
-use serde_json::json;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::*;
@@ -392,12 +394,7 @@ fn round_trips_the_external_reference_without_emitting_an_event() {
             .iter()
             .all(|row| row.source.is_none())
     );
-    let schema = json!({
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object", "required": ["label"], "additionalProperties": false,
-        "properties": {"label": {"type": "string"}, "url": {"type": "string"}}
-    });
-    let validator = jsonschema::validator_for(&schema).unwrap();
+    let validator = registered_external_source_validator();
     let event_count = || {
         f.vault
             .read(DbFile::Workspace, |conn| {
@@ -420,11 +417,7 @@ fn round_trips_the_external_reference_without_emitting_an_event() {
             url: url.clone(),
         });
         let id = set_source(&f.vault, &request, 10).unwrap();
-        let stored = f.vault.read(DbFile::Workspace, |conn| {
-            Ok(conn.query_row("SELECT external_source_ref FROM tr_sources WHERE source_binding_id = ?1 AND active = 1",
-                [id.as_bytes()], |row| row.get::<_, String>(0))?)
-        }).unwrap();
-        let stored: serde_json::Value = serde_json::from_str(&stored).unwrap();
+        let stored: Value = serde_json::from_str(&external_source_ref(&f, id).unwrap()).unwrap();
         validator.validate(&stored).unwrap();
         assert_eq!(
             stored.get("url").and_then(serde_json::Value::as_str),
@@ -437,26 +430,71 @@ fn round_trips_the_external_reference_without_emitting_an_event() {
         assert!(active.version.is_none());
     }
     assert_eq!(event_count(), events_before);
+
+    let internal_version = f.add_version(f.en_doc);
+    let internal_request = f.request(internal_version, &f.versions(f.vi_doc)[0]);
+    let id = set_source(&f.vault, &internal_request, 11).unwrap();
+    assert_eq!(external_source_ref(&f, id), None);
+    assert_eq!(
+        binding(&f, internal_version).status,
+        Some(SourceStatus::Current)
+    );
 }
 
 // Hồi quy P-M25 B3: bộ đọc chỉ nhận nhãn chuỗi và URL chuỗi nếu có.
 #[test]
 fn rejects_external_reference_shapes_outside_the_contract() {
+    let validator = registered_external_source_validator();
     let invalid = [
+        Value::Null,
         json!({"url":"https://example.org/original"}),
         json!({"label":42}),
         json!({"label":"Tư liệu nguồn","url":42}),
         json!({"label":"Tư liệu nguồn","url":null}),
         json!({"label":"Tư liệu nguồn","id":"unexpected"}),
     ];
-    let accepted: Vec<_> = invalid
-        .into_iter()
-        .filter(|value| serde_json::from_value::<ExternalSource>(value.clone()).is_ok())
-        .collect();
-    assert!(
-        accepted.is_empty(),
-        "accepted invalid references: {accepted:?}"
-    );
+    for value in invalid {
+        assert!(
+            !validator.is_valid(&value),
+            "registered schema accepted: {value}"
+        );
+        assert!(
+            serde_json::from_value::<ExternalSource>(value.clone()).is_err(),
+            "reader accepted: {value}"
+        );
+    }
+}
+
+fn registered_external_source_validator() -> jsonschema::Validator {
+    let sqlite_docs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/phat-trien/sqlite");
+    let registry_file = fs::read_to_string(sqlite_docs.join("cot_json.toml")).unwrap();
+    let registration: toml::Table = toml::from_str(&registry_file).unwrap();
+    let reference = registration["workspace"]["tr_sources"]["external_source_ref"]
+        .as_str()
+        .unwrap();
+    let (file, _) = reference.split_once('#').unwrap_or((reference, ""));
+    let schema: Value =
+        serde_json::from_str(&fs::read_to_string(sqlite_docs.join("json").join(file)).unwrap())
+            .unwrap();
+    let registry = jsonschema::Registry::new()
+        .add(format!("https://lilikan.app/schema/{file}"), schema)
+        .unwrap()
+        .prepare()
+        .unwrap();
+    jsonschema::draft202012::options()
+        .with_registry(&registry)
+        .offline()
+        .build(&json!({"$ref": format!("https://lilikan.app/schema/{reference}")}))
+        .unwrap()
+}
+
+fn external_source_ref(f: &Fixture, id: Uuid) -> Option<String> {
+    f.vault.read(DbFile::Workspace, |conn| {
+        Ok(conn.query_row(
+            "SELECT external_source_ref FROM tr_sources WHERE source_binding_id = ?1 AND active = 1",
+            [id.as_bytes()], |row| row.get(0),
+        )?)
+    }).unwrap()
 }
 
 // Nghiệm thu P-M25: ID thiếu và mốc thuộc Doc khác trả đúng lỗi trước khi ghi.

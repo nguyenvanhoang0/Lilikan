@@ -31,7 +31,7 @@ Tác giả đánh dấu một phiên bản của Doc là bản dịch của mộ
 
 ## Hợp đồng
 
-- **Gắn nguồn:** thêm hàng `tr_sources` cho `(translated_doc_id, translated_version_id)` với `source_doc_id` và `source_revision_id`, hoặc `external_source_ref` (JSON `{ "label": "...", "url": "..." }`, `url` tùy chọn); `confirmed_utc_ms = now`. Mỗi phiên bản dịch có tối đa một hàng `active = 1`.
+- **Gắn nguồn** thêm hàng `tr_sources` cho `(translated_doc_id, translated_version_id)` và đặt `confirmed_utc_ms = now`. Nguồn nội bộ lưu `source_doc_id` và `source_revision_id`, với SQL `NULL` ở `external_source_ref`. Nguồn ngoài lưu đối tượng JSON có `label` bắt buộc kiểu chuỗi và `url` tùy chọn kiểu chuỗi. Schema của cột từ chối `url: null` và trường dư. Mỗi phiên bản dịch có tối đa một hàng `active = 1`.
 - **Đổi nguồn:** đặt hàng cũ `active = 0` rồi thêm hàng mới cùng giao dịch; lịch sử giữ. Đổi nguồn là thao tác có xác nhận ở giao diện; ca dùng nhận cờ `confirmed`, thiếu thì `input.invalid`.
 - **Kiểm:** Doc dịch và Doc nguồn khác nhau; Doc nguồn cùng ngôn ngữ với Doc dịch → `input.invalid`; revision không thuộc Doc nguồn → `input.invalid`; Doc hoặc phiên bản không có → `notfound.object`.
 - **Đọc** với một Doc dịch, trả nguồn hiện hành (Doc, phiên bản chứa revision, số phiên bản và tên hiện tại) cho từng phiên bản. Trạng thái là `current`, `needs_review` (revision đầu của phiên bản nguồn đó khác `source_revision_id`) hoặc `source_missing` (Doc hoặc phiên bản nguồn đang Lưu trữ, hoặc revision đã dọn). Nguồn ngoài có liên kết và `status = None`. Phiên bản chưa gắn nguồn có `source = None`.
@@ -57,6 +57,7 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 - [x] Đổi nguồn EN v2 sang VI v2 không có `confirmed`: `input.invalid`; có `confirmed`: một hàng `active = 1`, hàng cũ còn trong lịch sử.
 - [x] Gắn nguồn cùng ngôn ngữ: `input.invalid`.
 - [x] Lưu trữ Doc nguồn: EN v2 `source_missing`, bản dịch vẫn mở được.
+- [x] JSON lưu trong SQLite đạt schema đã đăng ký cho dạng chỉ có `label` và dạng có thêm `url`. Schema từ chối thiếu nhãn, `url: null` và trường dư. Nguồn nội bộ lưu SQL `NULL`.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -65,12 +66,8 @@ Chỉ các mã MHT. Trong miền: Việt–Anh, một nhánh chính, mỗi Doc v
 
 ## Bàn giao
 
-- **Đã đọc 6/6 mục bước + 5/5 mục phiếu.** Đọc thêm 17 §4.1, DDL vị trí và ca đọc N3/N6 để xác định phạm vi hiệu lực. Đọc hồi quy A05-B2 và thao tác Lưu trữ/Khôi phục của N1 để dựng vòng đời phiên bản. Đọc `cot_json.toml`, `$defs/doi_tuong` trong `chung.schema.json` và `loi.toml` để đối chiếu hợp đồng kho và mã lỗi.
-- **Đã xong** Kiểm `lang.pair` tại vị trí Doc dịch trong giao dịch ghi. Giữ liên kết khi phiên bản nguồn đang Lưu trữ và so lại tip khi khôi phục. Nguồn ngoài có liên kết và `status = None`. Bộ đọc nhận nhãn chuỗi và URL chuỗi tùy chọn. Bộ thử dùng `TempDir` chung.
-- **Kiểm** `cargo test --locked -p lilikan-core modules::m10_tr::tests -- --test-threads=2` cho 5 ca đỏ trên mã cũ và 15/15 ca xanh sau sửa. Dạng nguồn ngoài đã lưu đạt schema đích do chủ dự án chốt. Phép kiểm độc lập vẫn xác nhận schema đang đăng ký từ chối cả dạng chỉ nhãn lẫn dạng có URL. `quick_check.py` đạt 6/6 gồm fmt, Clippy, Rust toàn kho và các bộ kiểm `tools/check_*.py`. Kiểm SQLite/hợp đồng và ba lệnh `pnpm` đạt. Kiểu TypeScript sinh ra khớp.
-- **Còn mở** B3 chờ TL đăng ký schema đích. B4 theo job Rust Windows trên PR. Nguồn nội bộ ở cùng ngữ cảnh nhánh chính. P-M30 và P-B45 nối tiếp.
-- **Tiêu hao** 2 phiên. Môi trường không cung cấp số đo % hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
-
-### Câu hỏi cho chủ dự án
-
-- PR TL nào sẽ đăng ký schema riêng cho `tr_sources.external_source_ref` ở B3? Khi thay đổi đó vào `main`, cần kiểm lại P-M25 theo schema được đăng ký trước khi gộp.
+- **Đã đọc 5/5 mục bước tiếp tục** và dùng lại 5/5 mục phiếu đã đọc ở lượt trước. Đã đối chiếu quyết định của TL và đăng ký cột trên `main`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/318#issuecomment-7798859325)
+- **Đã xong** Kiểm `lang.pair` tại vị trí Doc dịch trong giao dịch ghi. Giữ liên kết khi phiên bản nguồn đang Lưu trữ và so lại đầu phiên bản khi Khôi phục. Nguồn ngoài có liên kết và `status = None`. B3 dùng schema đã vào `main` qua #326. Bộ thử đọc giá trị thật từ SQLite và tra schema theo `cot_json.toml`. [PR TL #326](https://github.com/nguyenvanhoang0/Lilikan/pull/326)
+- **Kiểm** Ca lưu nguồn ngoài đỏ với `$defs/doi_tuong` vì thiếu `id`. Bộ thử kiểm nhãn đơn, nhãn kèm URL, các dạng JSON sai và SQL `NULL` cho mốc nội bộ. Đạt 15/15 ca M10 trên nhánh đã rebase. Bộ kiểm Rust toàn kho đạt 950 ca, có 3 ca được đánh dấu bỏ qua. Định dạng, Clippy, kiểm SQLite/hợp đồng, mọi `tools/check_*.py` và ba lệnh `pnpm` đều đạt. Kiểu TypeScript sinh ra khớp.
+- **Còn mở** Hà kiểm độc lập B1 và B2 ở vòng 2. CI của bản cập nhật theo dõi trên #318. P-M30 và P-B45 nối tiếp. [PR #318](https://github.com/nguyenvanhoang0/Lilikan/pull/318)
+- **Tiêu hao** 4 phiên. Môi trường không cung cấp số đo % hạn mức 5 giờ hoặc ngữ cảnh cao nhất.
