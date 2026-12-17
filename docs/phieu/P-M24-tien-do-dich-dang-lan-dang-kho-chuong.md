@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Tauri Hành trình và Tiến độ (P-B44, dự kiến), giao diện Tiến độ (P-B49, dự kiến).
 - **Bản sửa của** Không có. Bước 7E của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (ca 60/48/32), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** [P-A31](P-A31-xac-nhan-va-thu-hoi-tien-do-chuong.md) (ca dùng ghi `work_progress`); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -52,17 +52,18 @@ Chỉ các mã MHT. Trong miền: một đích mặc định mỗi Truyện, m�
 - [x] Đích đăng
 - [x] Sẵn sàng đăng và lần đăng
 - [x] Tổng hợp và kho
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca 60/48/32 (dựng dữ liệu bằng ca dùng của P-A31 và phiếu này): tổng hợp ra 60, 48, 32 và 16 trong kho.
-- [ ] Chương 8 đã đăng ở v2, xác nhận Sẵn sàng v3: Chương 8 ở nhóm «bản cập nhật chờ đăng», không vào kho; lần đăng v2 vẫn đọc đúng revision.
-- [ ] Ghi lần đăng không có revision: `unbound = 1`; gắn revision sau: `unbound = 0`, cùng `publication_id`.
-- [ ] Đặt đích B làm mặc định: đích A hết mặc định trong cùng giao dịch.
-- [ ] Ngôn ngữ `en` không làm đổi số của `vi`.
-- [ ] `lib.pub` tắt: ghi bị từ chối, tổng hợp vẫn đọc được.
+- [x] Ca 60/48/32 (dựng dữ liệu bằng ca dùng của P-A31 và phiếu này): tổng hợp ra 60, 48, 32 và 16 trong kho.
+- [x] Chương 8 đã đăng ở v2, xác nhận Sẵn sàng v3: Chương 8 ở nhóm «bản cập nhật chờ đăng», không vào kho; lần đăng v2 vẫn đọc đúng revision.
+- [x] Ghi lần đăng không có revision: `unbound = 1`; gắn revision sau: `unbound = 0`, cùng `publication_id`.
+- [x] Đặt đích B làm mặc định: đích A hết mặc định trong cùng giao dịch.
+- [x] Ngôn ngữ `en` không làm đổi số của `vi`.
+- [x] `lib.pub` tắt: ghi bị từ chối, tổng hợp vẫn đọc được.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Bộ kiểm cục bộ đạt. Kết quả CI hiện trên PR.
 
 ## Không làm
 
@@ -70,3 +71,13 @@ Lịch đăng, edition, gỡ và đăng lại; lệnh Tauri, giao diện Tiến 
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu + 1/1 mục Rust. Đọc thêm Quyết định TL của P-A31 và PR #319, #331 để xác nhận thẻ ngôn ngữ và MHT. Tra sổ chủ, danh mục, `duyet-pr.md` §1–6 và phần hạng phiếu của §7, khung Bàn giao và mẫu PR để kiểm phạm vi và nghiệm thu. Đọc đoạn cần dùng của N1 (giao dịch, sổ đối tượng), N2 (xác nhận, tạo Chương), N3/N4 (tạo bản, giữ mốc theo khóa ngoại), N6 và M10 (cấu hình hiệu lực) để nối và thử các ca dùng.
+- **Đã xong** Đích mặc định có tên, xác nhận và thu hồi Sẵn sàng đăng, ghi lần đăng và bổ sung mốc trên cùng ID. Ca 60/48/32 cho 16 Chương trong kho. Bản cập nhật chờ đăng có nhóm riêng và lịch sử giữ tập revision theo thứ tự. Mã ở `1fb6bf3`.
+- **Kiểm** Bảy ca M9 đỏ trên nền ở `975badb` và xanh với mã mới. Hai ca giao dịch kiểm đúng trigger khi nâng đích B và thêm revision thứ hai. `quick_check.py`, fmt, Clippy, bộ thử Rust, các bộ kiểm Python và ba lệnh pnpm đạt. CI theo PR.
+- **Còn mở** P-B44 nối IPC, P-B49 nối giao diện.
+- **Tiêu hao** Một phiên. Môi trường không cung cấp số đo hạn mức 5 giờ đầu/cuối hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- Phiếu ghi `conflict.state` khi tắt `lib.pub`. M9 dùng `module.off` theo `loi.toml`, xét Truyện khi thao tác đích và cấu hình hiệu lực nơi đặt Chương khi thao tác mốc. TL có chốt các quy tắc này cho P-B44?
+- Lần đăng mới nhất chưa gắn bản tính vào số đã đăng và danh sách chưa gắn bản. Chưa đối chiếu bản cập nhật với lần đó. Mốc N2 dùng revision đầu của lần có bản mới nhất. TL có chốt cách hiển thị này?
