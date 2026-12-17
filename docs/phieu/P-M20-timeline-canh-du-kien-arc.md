@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu phần cảnh và neo (P-M21, dự kiến), lệnh Tauri Timeline (P-B43, dự kiến).
 - **Bản sửa của** Không có. Bước 7C §1 của [15](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (phần không có neo), danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** không; **Mở khóa** P-M21, P-B43 (dự kiến)
 
 ## Mục lục đọc
@@ -58,7 +58,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm t
 - [x] Timeline và loại cảnh
 - [x] Cảnh dự kiến: tạo, sửa, dời, thứ tự, Lưu trữ
 - [x] Arc và thành viên
-- [ ] Đọc cấu trúc, bộ kiểm đầy đủ, Bàn giao
+- [x] Đọc cấu trúc, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -70,7 +70,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **giữ phần kiểm t
 - [x] Tạo Timeline `story` lần hai cho cùng Truyện: trả Timeline có sẵn.
 - [x] Đổi tên loại «Hành động» rồi tạo Timeline cho Truyện khác: Truyện cũ giữ tên đã đổi.
 - [x] `tl.lin` tắt: ghi bị từ chối, đọc vẫn được; bật lại dữ liệu giữ nguyên.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh. Kiểm cục bộ đã đạt, xem CI ở tab Checks của PR.
 
 ## Không làm
 
@@ -78,3 +78,11 @@ Phần cảnh, neo, Cần xử lý (P-M21); hợp đồng đọc `timeline.v1` t
 
 ## Bàn giao
 
+- **Đã đọc** 12/12 mục bước + 5/5 mục phiếu và 1/1 mục Rust. Đọc thêm khung Bàn giao của `phieu-viec.md`, mục 1–7 của `duyet-pr.md` để tự duyệt, cùng mẫu PR. Tra thân hàm N1/N2 tại `archive.rs`, `object_registry.rs`, `storage/mod.rs`, `chapter.rs`, `story.rs`, `volume.rs`, `n2_library/storage.rs` và `empty_items.rs` để dùng đúng giao dịch, trình tự kể, khóa và quy tắc mở lại mục trống.
+- **Đã xong** Timeline Truyện và Thư viện, loại cảnh theo phạm vi, tạo/sửa/dời/chèn/Lưu trữ cảnh, Arc và đọc lớp phủ theo thứ tự N2. Mỗi lượt đọc dùng một ảnh chụp Workspace. Commit mã `3634bda`.
+- **Kiểm** fmt, clippy, cargo test, kiểm SQLite/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. 11 ca Timeline đạt. CI theo tab Checks của PR.
+- **Tự kiểm** Đã rà quyết định trong phiếu và PR TL #317. Mã gốc chưa có ca dùng, nên bộ Rust đỏ ở bước biên dịch. Phép thử trên SQLite gốc chạy tới các điểm tạo trùng, thiếu loại, khóa rỗng, sai Quyển và thêm thành viên trùng. Bất biến nằm trong giao dịch ghi và thứ tự đọc. Đã đối chiếu các hành vi thuộc phạm vi phiếu.
+- **Còn mở** Phần cảnh và neo ở P-M21, hợp đồng đọc ở P-M22, lệnh Tauri ở P-B43.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên này. Số phiên 1.
+
+**Câu hỏi cho chủ dự án** Cảnh dự kiến cũ có thể có khóa rỗng hoặc trùng. Phiếu giữ nguyên khóa khi đọc và trả `conflict.state` nếu vị trí chèn giữa hai khóa không còn khe. Có cần phiếu chuẩn hóa các khóa cũ khi nhập gói?
