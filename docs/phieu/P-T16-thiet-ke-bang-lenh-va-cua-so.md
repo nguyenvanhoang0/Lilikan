@@ -34,7 +34,7 @@ Ghép Bảng lệnh và các dạng cửa sổ đã có của A11 vào A0, và l
 
 Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
-1. **[Luồng]** Bảng lệnh (Bảng riêng; A11, A1.2 hàng 15, Ctrl+Shift+P): chỗ mở, tiền tố `>`, `@`, `#`, lối ra về con trỏ.
+1. **[Luồng]** Bảng lệnh (Bảng riêng; A11, A1.2 hàng 15, Ctrl+Shift+P): chỗ mở, tiền tố `>`, `@`, `#`, lối ra về con trỏ. **Chốt 17/12 (chủ dự án):** `#` là **tìm thẻ**; chỗ A11 và A3 F19 đang dùng `#` cho Chương phải đổi theo; nếu cần tiền tố riêng cho Chương thì đề xuất trong mẫu và ghi Cần chốt, không tự dùng lại `#`.
 2. **[Đặc tả]** Danh sách lệnh: mọi lệnh có trong menu, gồm lệnh bớt khỏi menu Thêm ở N7 (`vb/F5-Nhom-viec.md` 54–67), mỗi lệnh ghi phím nếu có; một bảng.
 3. **[Luồng]** Cửa sổ lớn, tách cửa sổ (Bảng riêng; A11 dòng 78–99): việc nào ở A0 mở bằng dạng nào.
 4. **[Luồng]** Thay cửa sổ chọn cũ bằng cửa sổ lớn A11 §5: chọn chủ thể ở A0 và A5, Gắn với ở A8, «Xem tất cả» ở Tài liệu › Wiki (A1.2 hàng 15) (F5 17/12).

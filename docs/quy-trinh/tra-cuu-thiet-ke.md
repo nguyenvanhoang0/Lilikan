@@ -86,7 +86,7 @@ Phím mới không được trùng hàng nào dưới đây trong cùng nơi có
 | Tab và khung | Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+1…9, Ctrl+\, Ctrl+Shift+M, Ctrl+Shift+E, F6, Shift+F6, Ctrl+] (khung trượt, A11) |
 | Mở, tìm, lệnh | Ctrl+P (Mở nhanh), Ctrl+Shift+P (Bảng lệnh), Ctrl+F (tìm trong Chương), Ctrl+H (tìm và thay), Ctrl+Shift+F (tìm toàn kho), Ctrl+, (Cài đặt) |
 | Viết, định dạng | Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K (Liên kết), Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+X, Ctrl+Shift+7, Ctrl+Shift+8, Ctrl+Shift+K, Ctrl+Shift+O, F11 (chế độ viết) |
-| Tạo | Ctrl+N, Ctrl+Shift+N, Ctrl+Alt+N (A0; Ctrl+Alt trùng AltGr theo P10b §3, cần xem lại) |
+| Tạo | Ctrl+N, Ctrl+Shift+N (A0). Ctrl+Alt+N **đã bỏ** (chủ dự án chốt 17/12: trùng AltGr theo P10b §3); không dùng lại cho lệnh khác |
 | Bảng công cụ | Ctrl+Shift+L (thu, giãn), ↑↓ trên ray, Enter, Esc |
 | Truy cập menu (A0) | Alt+C, Alt+F, Alt+I, Alt+W, Alt+← |
 | Không gán | Esc, Enter, mũi tên khi bộ gõ đang ghép chữ; Ctrl+Space, Alt+Shift (đổi bộ gõ); Ctrl+Alt+… (AltGr) |
