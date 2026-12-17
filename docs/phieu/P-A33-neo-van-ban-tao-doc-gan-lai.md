@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu phần cảnh có neo (P-M21, dự kiến), lượt dùng ý tưởng có neo (sau P-M17), liên kết Wiki trong bản văn (đợt sau).
 - **Bản sửa của** Không có. Tách 17/12: bảng `text_anchors`, `anchor_revisions` thuộc N3 đã có nhưng chưa có ca dùng ghi, nên P-M21 chưa viết được.
 
-- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M21 (dự kiến)
 
 ## Mục lục đọc
@@ -60,7 +60,7 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Tạo, gắn lại, đánh dấu mất, đọc
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -75,4 +75,15 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 Tự dò neo khi lưu; Cần gắn lại; phần cảnh (P-M21); lệnh Tauri; giao diện.
 
 ## Bàn giao
+
+- Đã đọc 12/12 mục bước + 4/4 mục phiếu + 1/1 mục Rust. Đọc thêm các mục nghiệp vụ, Tiến độ, Nghiệm thu của phiếu, phần Bàn giao và Phiếu Cơ chế trong `phieu-viec.md`, mẫu PR và PR #337 để lập kế hoạch và rà quyết định. Tra `SO_HUU.toml`, sổ chủ sở hữu và các danh mục mã, tham số, lệnh, lỗi để đối chiếu phạm vi. Đọc chữ ký N3/N4, ca giữ neo của N4 và hàm `referenced_revisions` trong `retention/storage.rs` để xác nhận N4 giữ các revision theo khóa ngoại của cả lần gắn cũ.
+- Đã xong — nhận phiếu và nộp kế hoạch chín ca trong bình luận PR nháp.
+- Kiểm — cổng `bat-dau P-A33` đạt trên `main` tại `f29cc2a`. Các ca đỏ và bộ kiểm đầy đủ thuộc phiên viết mã.
+- Còn mở — chờ «Xác nhận kế hoạch», sau đó chạy ca đỏ và viết mã N3. P-M21 vẫn chờ điểm nối neo.
+- Tiêu hao — 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án**
+
+- «chậu mai» NFC có 8 scalar. Giữ ví dụ [12,19) với «chậu me» và thử riêng «chậu mai» ở [12,20).
+- TL có quy ước cho `anchor_role` hoặc dấu ngắt trong trích đoạn qua nhiều đoạn không? Kế hoạch nhận vai trò từ bên gọi, nối các đoạn bằng xuống dòng và giữ nguyên vùng vì chưa thấy tham số giới hạn.
 
