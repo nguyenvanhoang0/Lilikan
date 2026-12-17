@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu hợp đồng đọc Wiki v1 thật (P-M19, dự kiến), phiếu Wiki theo phạm vi (P-M27, dự kiến), lệnh Tauri Wiki (P-B42, dự kiến).
 - **Bản sửa của** Không có. Phần còn lại của bước 7B §1 sau [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md), [P-M15](P-M15-dau-wiki-dung-chung-cho-sao-luu.md); danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) (đã xong); **Mở khóa** P-M19, P-M27, P-B42 (dự kiến)
 
 ## Mục lục đọc
