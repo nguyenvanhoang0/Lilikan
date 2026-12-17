@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 4.100 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 5.700 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T14`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
-| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 150–164 | 150–164 | 146 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.991 |
+| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 159–183 | 159–183 | 1.705 |
 
 ## Mục tiêu
 
@@ -36,7 +36,7 @@ Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.m
 
 1. **[Luồng]** Hồ sơ chi tiết (Một phần; A0 · A9): mở ở khung Tài liệu (L3 §4) và trang Chi tiết Wiki; ghi khi nào mở chỗ nào.
 2. **[Luồng]** Tạo hồ sơ (Bảng riêng; A15, A3 F05, F06): từ vùng chọn, từ cửa sổ chọn hồ sơ («+ Tạo hồ sơ ‘…’»), từ trang Wiki.
-3. **[Luồng]** Biểu tượng hồ sơ, Quan hệ, gia phả, nơi chốn (Bảng riêng; A4 · A3 **F27** bảng chọn biểu tượng (đổi số từ F24 ngày 17/12, F24 là Xóa và hoàn tác), A18; lối vào Quan hệ theo A1.2 #83).
+3. **[Luồng]** Biểu tượng hồ sơ, Quan hệ, gia phả, nơi chốn (Bảng riêng; A4 · **F27** bảng chọn biểu tượng (đổi số từ F24 ngày 17/12; F24 là Xóa và hoàn tác của A3), A18; lối vào Quan hệ theo A1.2 #83).
 4. **[Luồng]** Trang Wiki đầy đủ (Một phần): khuôn danh sách của Thư viện (B1) với hồ sơ; chỉ ghi khác biệt.
 5. **[Luồng]** Gợi ý từ bản văn (A6), Duyệt Wiki sau Chương (A7) (Bảng riêng): lối vào từ cột công cụ và cuối Chương.
 6. **[Luồng]** Hồ sơ tạo, sửa; trường thêm, sửa, xóa; liên kết Wiki đổi đích, bỏ gán (Bảng riêng, F3; A9, A15, A3 F17, A1.2 hàng 9, 11, 12, 20).

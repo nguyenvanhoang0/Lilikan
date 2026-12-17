@@ -17,7 +17,7 @@ Mô-đun dùng thêm tắt thì mục của nó ẩn, dữ liệu giữ; hồ s�
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Trang hồ sơ đầy đủ
-Mở từ Thư viện › Wiki hoặc bấm “Mở đầy đủ” ở khung tài liệu. Kiểu Hiện đại (mặc định): thanh công cụ (mốc, gõ nhanh, bố cục) dính trên cùng khi cuộn, thẻ ghim lớn, thanh mốc có dấu thay đổi, bấm thẳng vào giá trị để sửa tại mốc đang xem, gõ nhanh, duyệt đề xuất và hoàn tác ngay trong hồ sơ. Kiểu Cổ điển giữ ở Cài đặt: tám mục lớn bên trái; mục không áp dụng cho loại hồ sơ thì mờ, mục trống thì ẩn và gom thành dòng “+ Thêm”. Mọi giá trị đọc tại mốc đang chọn; góc nhìn Độc giả ẩn điều chưa tiết lộ. Sao vàng là mục ghim lên khung tài liệu.
+Mở từ Thư viện › Wiki hoặc bấm “Mở đầy đủ” ở khung tài liệu. Kiểu Hiện đại (mặc định): thanh công cụ (mốc, gõ nhanh, bố cục) dính trên cùng khi cuộn, thẻ theo dõi lớn, thanh mốc có dấu thay đổi, bấm thẳng vào giá trị để sửa tại mốc đang xem, gõ nhanh, duyệt đề xuất và hoàn tác ngay trong hồ sơ. Kiểu Cổ điển giữ ở Cài đặt: tám mục lớn bên trái; mục không áp dụng cho loại hồ sơ thì mờ, mục trống thì ẩn và gom thành dòng “+ Thêm”. Mọi giá trị đọc tại mốc đang chọn; góc nhìn Độc giả ẩn điều chưa tiết lộ. Sao vàng là mục theo dõi ở khung tài liệu.
 Hồ sơ mẫu
 Không có lựa chọn khớp
 Kiểu trình bày
@@ -71,7 +71,7 @@ Không có lựa chọn khớp
 | Xem hồ sơ như độc giả | Đổi góc nhìn, điều giấu biến mất · 1 bấm | Đổi góc nhìn, điều giấu mờ đi tại chỗ · 1 bấm | Giữ bố cục, thấy rõ chỗ nào đang ẩn |
 
 ### 2 · Hồ sơ trong khung tài liệu
-Bấm từ khóa Wiki trong bản văn (kể cả bí danh như “thằng nhỏ”) để mở hồ sơ ở khung tài liệu bên phải. Khung đọc mốc theo con trỏ; bấm khóa để giữ hồ sơ và mốc đứng yên khi viết tiếp (khung tham chiếu mở ở trạng thái khóa, tài liệu 16). Trên cùng là “Ở cảnh này”, rồi các mục đã ghim, rồi mục lớn gập lại.
+Bấm từ khóa Wiki trong bản văn (kể cả bí danh như “thằng nhỏ”) để mở hồ sơ ở khung tài liệu bên phải. Khung đọc mốc theo con trỏ; bấm khóa để giữ hồ sơ và mốc đứng yên khi viết tiếp (khung tham chiếu mở ở trạng thái khóa, tài liệu 16). Trên cùng là “Ở cảnh này”, rồi các mục đang theo dõi, rồi mục lớn gập lại.
 ⇔
 ⤢
 ### 3 · Mục lớn theo loại hồ sơ
@@ -91,7 +91,7 @@ Không có lựa chọn khớp
 | Nguồn và ghi chú | Căn cứ, ý tưởng nguồn, ghi chú tác giả, vấn đề mở, quyết định, lịch sử thay đổi | 02 §11 · WIKI-04, 05, 08Cơ bản | ● | ● | ● | ● | ● | ● | ● |
 
 ### 4 · Mục nhỏ tự tạo
-Tác giả tự tạo nhóm trường bên trong một mục lớn: chỉ số cơ thể, chỉ số hệ thống, bảng kỹ năng, túi đồ, hay bất cứ thứ gì truyện cần. Mỗi trường có kiểu, có thể đổi theo mốc, ghim lên khung tài liệu, và áp làm mẫu cho mọi hồ sơ cùng loại.
+Tác giả tự tạo nhóm trường bên trong một mục lớn: chỉ số cơ thể, chỉ số hệ thống, bảng kỹ năng, túi đồ, hay bất cứ thứ gì truyện cần. Mỗi trường có kiểu, có thể đổi theo mốc, theo dõi ở khung tài liệu, và áp làm mẫu cho mọi hồ sơ cùng loại.
 Bắt đầu từ mẫu
 Không có lựa chọn khớp
 Đặt trong mục lớn
@@ -117,7 +117,7 @@ Tác giả thấy hết, điều giấu có nhãn Chưa tiết lộ.
 Áp cho một hồ sơ, mọi hồ sơ cùng loại trong truyện, hoặc lưu làm mẫu dùng ở truyện khác.
 Đổi mẫu thì hồ sơ đang dùng nhận trường mới; trường bị bỏ được giữ trong lịch sử.
 #### Khung tài liệu
-Thứ tự: Ở cảnh này → Đã ghim → mục lớn gập.
+Thứ tự: Ở cảnh này → Đang theo dõi → mục lớn gập.
 Mốc theo con trỏ; khóa để giữ. Hai độ rộng 340 và 440; “Mở đầy đủ” chuyển sang trang hồ sơ, giữ đường quay lại.
 #### Bảng hệ thống và luật
 Chỉ số, kỹ năng, nhiệm vụ đọc từ bảng hệ thống bằng luật, không cần AI.
@@ -126,5 +126,5 @@ EXP tự kiểm cộng trừ với Chương trước; kỹ năng mở khóa tác
 Thanh mốc, gõ nhanh, góc nhìn và cài đặt bố cục dính trên cùng khi cuộn, để đổi mốc hay ghi giá trị không phải cuộn lên đầu trang.
 Khi cuộn xuống, thanh thu còn một dòng (tên hồ sơ, mốc, ô gõ nhanh); cuộn lên lại hiện đủ.
 #### Phím tắt
-/ gõ nhanh · J, K đổi mốc · E sửa trường đang chọn · P ghim · V đổi góc nhìn · Esc thoát sửa.
+/ gõ nhanh · J, K đổi mốc · E sửa trường đang chọn · P theo dõi · V đổi góc nhìn · Esc thoát sửa.
 Phím chỉ chạy khi con trỏ không ở ô nhập; ghi trong Cài đặt › Phím tắt.

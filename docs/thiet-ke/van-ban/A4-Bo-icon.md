@@ -97,7 +97,7 @@ Cắt bỏ
 Đoạn chợ nổi ở Chương 9 · giữ lại để dùng ở truyện khác.
 Ý tưởng mặc định là bóng đèn; người viết đổi sang Câu hỏi, Lời hay, Bước ngoặt… để lọc bằng mắt trên bảng ý tưởng.
 ### 3 · Bảng chọn biểu tượng
-Mẫu form mới F24 · mở từ ô Biểu tượng ở hồ sơ Wiki, Ý tưởng hoặc cảnh.
+Mẫu form mới F27 (đổi từ F24 ngày 17/12: A3 đã dùng F24 cho Xóa và hoàn tác) · mở từ ô Biểu tượng ở hồ sơ Wiki, Ý tưởng hoặc cảnh.
 Hồ sơ Wiki · sửa tại chỗ
 Tên
 Con đò của ông Sáu

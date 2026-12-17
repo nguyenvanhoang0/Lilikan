@@ -3,7 +3,7 @@
 Lilikan · Luồng thao tác chức năng
 Luồng điều hướng · bảng chức năng
 ## 79 chức năng, đường vào và số thao tác
-Mỗi hàng là một việc người viết cần làm. Đường vào tính từ thanh điều hướng, mỗi ô là một lần bấm hoặc một phím tắt; nét đứt là đường dự kiến cho chức năng chưa có trong A0. Lọc theo trạng thái, khu vực, hoặc chỉ xem chức năng cần từ 4 thao tác. Cập nhật 16/12: Tìm kiếm theo B5 (đã ghép A0), sao lưu, phục hồi, nhập, xuất theo B4.
+Mỗi hàng là một việc người viết cần làm. Đường vào tính từ thanh điều hướng, mỗi ô là một lần bấm hoặc một phím tắt; nét đứt là đường dự kiến cho chức năng chưa có trong A0. Lọc theo trạng thái, khu vực, hoặc chỉ xem chức năng cần từ 4 thao tác. Cập nhật 16/12: Tìm kiếm theo B5 (đã ghép A0), sao lưu, phục hồi, nhập, xuất theo B4. Rà soát 17/12: Cần xử lý và Xuất cả Truyện, Quyển đổi nhãn cho khớp F5.
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Tổng quan

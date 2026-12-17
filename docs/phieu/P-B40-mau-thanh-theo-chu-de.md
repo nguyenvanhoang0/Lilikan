@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 199–204 | 199–204 | 185 |
+| 1 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 209–214 | 209–214 | 185 |
 | 2 | `app/src/lib/ui/token/tokens.css` | dòng 60–190 | 60–190 | 413 |
 | 3 | `app/src/app/TitleBar.svelte` | dòng 130–145 | 130–145 | 60 |
 

@@ -3,7 +3,7 @@
 Lilikan · Phần chạm dữ liệu chưa thiết kế
 Luồng điều hướng · dữ liệu
 ## Chỗ nào chạm vào dữ liệu mà chưa có thiết kế
-40 thao tác làm thay đổi, ẩn, chuyển hoặc suy ra dữ liệu, chia 8 nhóm. 15 thao tác chưa có thiết kế hoặc mới có một phần. Đối chiếu với tài liệu Lilikan (repo, bản 02/12): 15 thao tác đã có quy tắc dữ liệu rõ nên bỏ qua; còn 0 thao tác thiếu thật, 0 trong đó rủi ro cao. Rủi ro cao là có thể mất hoặc hỏng dữ liệu mà người viết không hay.
+40 thao tác làm thay đổi, ẩn, chuyển hoặc suy ra dữ liệu, chia 8 nhóm. 13 thao tác chưa có thiết kế hoặc mới có một phần. Đối chiếu với tài liệu Lilikan (repo, bản 02/12): 13 thao tác đã có quy tắc dữ liệu rõ nên bỏ qua; còn 0 thao tác thiếu thật, 0 trong đó rủi ro cao. Rủi ro cao là có thể mất hoặc hỏng dữ liệu mà người viết không hay.
 Chủ đề
 Không có lựa chọn khớp
 ### 1 · Tổng quan
@@ -13,7 +13,7 @@ Không có lựa chọn khớp
 25Đã có thiết kếCó trong A0 hoặc ở bảng riêng.
 ### 2 · Còn thiếu thật (0)
 Chưa có thiết kế, tài liệu chưa có hoặc mới nói một phần. Xếp theo rủi ro.
-Không còn mục nào. Các mục cuối đã có thiết kế ở F7, F8 (02/12); cần ghép vào A0 và ghi vào tài liệu.
+Không còn mục nào. Mọi mục chưa vẽ đều đã có quy tắc trong tài liệu (17, P-T04); 9 mục chưa vẽ được theo dõi ở F5, nhóm ghi ở cột F5. Rà soát 17/12: cột F5 khớp lại nhóm của F5.
 ### 3 · Bảng đầy đủ
 Mặc định ẩn các mục tài liệu đã mô tả rõ. Cột Nhóm việc trỏ về F5.
 Nhóm

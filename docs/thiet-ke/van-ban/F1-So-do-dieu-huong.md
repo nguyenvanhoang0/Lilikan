@@ -1,7 +1,7 @@
 <!-- Sinh từ bang/F1-So-do-dieu-huong.dc.html bằng tools/design_to_text.py; không sửa tay -->
 
 Lilikan · Sơ đồ điều hướng
-Luồng điều hướng · đối chiếu A0 bản 1796117113-4daa
+Luồng điều hướng · đối chiếu A0 16/12, rà soát 17/12
 ## Mỗi chức năng bắt đầu từ đâu, đi qua mấy bước
 Sơ đồ đi từ bốn điểm đến trên thanh điều hướng (Thư viện, Tìm kiếm, Soạn thảo, Cài đặt) tới từng màn hình và hộp. Màu cho biết chức năng đã có chỗ đứng trong A0 hay chưa; số ở góc là số thao tác ngắn nhất từ thanh điều hướng. Bảng đầy đủ 79 chức năng, đường vào từng bước và hướng sửa ở F2. Cập nhật 16/12 theo B4 (Cài đặt › Dữ liệu) và B5 (Tìm toàn kho).
 Chủ đề
@@ -72,8 +72,8 @@ Tạo hồ sơ Wiki: A0 mở và xem hồ sơ được nhưng không có nút t�
 Cần xử lý: kiểm tra và Wiki × Timeline đều ghi mục vào đây, nhưng không có trang để mở.
 Lịch hư cấu, Thời gian đặc biệt (A16, A17) và Quan hệ (A18): đã thiết kế màn hình, chưa có chỗ gọi.
 Phục hồi, nhập, xuất: đã vẽ ở B4 (Cài đặt › Dữ liệu: Phục hồi toàn Thư viện, Nhập gói, Nhập tệp, Xuất Markdown), A0 còn toast.
-Xuất Word, EPUB, PDF, Lưu trữ, đã xóa: chưa có ở bảng nào.
-Bảng lệnh (A11) chưa ghép vào A0; phím đã chốt 02/12: Ctrl+Shift+P, Ctrl+K giữ cho Liên kết.
+Xuất Word, EPUB, PDF: chưa có ở bảng nào. Lưu trữ, đã xóa: trang Thư viện › Lưu trữ chưa có; F7 §1–2 (Quyển) và F8 §2 (Chương) đã vẽ lưu trữ và khôi phục (F5 N1).
+Bảng lệnh (A11, mẫu luồng ở T16) chưa ghép vào A0; phím đã chốt 02/12: Ctrl+Shift+P, Ctrl+K giữ cho Liên kết.
 #### Phải đi nhiều bước
 Timeline Nâng cao: 5 thao tác qua Cài đặt, và chỉ áp cho Truyện tạo sau. Truyện đang viết không có đường.
 Đổi mức ở tab Wiki × Timeline dẫn sang Cài đặt, gặp đúng ngõ trên.

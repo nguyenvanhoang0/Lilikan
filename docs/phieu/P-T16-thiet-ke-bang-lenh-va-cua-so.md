@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 4.000 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T16`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
+**2 mục · khoảng 4.600 chữ.** In bằng `python3 tools/check_phieu_doc.py --print P-T16`. Chỉ hai mục bắt đọc: quy tắc chung và đoạn F5 của nhóm. Mọi thứ khác đọc khi tới bước cần, theo mục «Tra khi cần».
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.984 |
-| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 174–181 | 174–181 | 49 |
+| 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.991 |
+| 2 | `docs/thiet-ke/van-ban/F5-Nhom-viec.md` | dòng 195–206 | 195–206 | 593 |
 
 ## Mục tiêu
 
@@ -27,7 +27,7 @@ Ghép Bảng lệnh và các dạng cửa sổ đã có của A11 vào A0, và l
 - Dạng cửa sổ, Bảng lệnh: `vb/A11-Cac-dang-cua-so.md` dòng 9–22, 78–99
 - Form Mở nhanh, Bảng lệnh: `vb/A3-Form-thiet-ke-lai.md` dòng 492–510
 - Phím đã có: `vb/L3-Quy-tac-bo-cuc.md` dòng 135–147; `vb/A1-2-Quyet-dinh-va-lo-trinh.md` hàng #83
-- Lệnh đã bớt khỏi menu Thêm: `vb/F5-Nhom-viec.md` dòng 52–65
+- Lệnh đã bớt khỏi menu Thêm: `vb/F5-Nhom-viec.md` dòng 54–67
 - Quy tắc mở và quay lại: `16` dòng 83–95
 
 ## Việc cần vẽ
@@ -35,7 +35,7 @@ Ghép Bảng lệnh và các dạng cửa sổ đã có của A11 vào A0, và l
 Mỗi việc mang một nhãn theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §2.1: **[Luồng]** đã có thiết kế, chỉ thiết kế đường vào và chỗ hiện trong A0 (một hàng ở mục «Luồng ghép vào A0», lát cắt cho phần A0 thêm), **không vẽ lại**; **[Sửa nhỏ]** sửa trên bảng đã có; **[Vẽ mới]** chưa có thiết kế nào đảm nhiệm; **[Đặc tả]** quy tắc, không cần màn. Trong ngoặc: nhãn F5 và thiết kế đã có.
 
 1. **[Luồng]** Bảng lệnh (Bảng riêng; A11, A1.2 hàng 15, Ctrl+Shift+P): chỗ mở, tiền tố `>`, `@`, `#`, lối ra về con trỏ.
-2. **[Đặc tả]** Danh sách lệnh: mọi lệnh có trong menu, gồm lệnh bớt khỏi menu Thêm ở N7 (`vb/F5-Nhom-viec.md` 52–65), mỗi lệnh ghi phím nếu có; một bảng.
+2. **[Đặc tả]** Danh sách lệnh: mọi lệnh có trong menu, gồm lệnh bớt khỏi menu Thêm ở N7 (`vb/F5-Nhom-viec.md` 54–67), mỗi lệnh ghi phím nếu có; một bảng.
 3. **[Luồng]** Cửa sổ lớn, tách cửa sổ (Bảng riêng; A11 dòng 78–99): việc nào ở A0 mở bằng dạng nào.
 4. **[Luồng]** Thay cửa sổ chọn cũ bằng cửa sổ lớn A11 §5: chọn chủ thể ở A0 và A5, Gắn với ở A8, «Xem tất cả» ở Tài liệu › Wiki (A1.2 hàng 15) (F5 17/12).
 5. **[Sửa nhỏ]** Áp A12 vào A0, A5: ma trận Cấu hình, ô màu Chủ đề, nút đoạn có icon, lớp Timeline có mắt (A1.2 hàng 16) (F5 17/12).

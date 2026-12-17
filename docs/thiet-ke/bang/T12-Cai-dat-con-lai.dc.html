@@ -1,0 +1,2063 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lilikan · T12 · Cài đặt còn lại</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+.pt {
+  --bg:#F3F5F2; --bg2:#E9EEE9; --surface:#FFF; --ink:#20302A; --muted:#58655E;
+  --ctl:#77857D; --accent:#325F4B; --onaccent:#FFF; --sel:#E3EAE4; --rail:#233D32;
+  --railInk:#F3F5F2; --railOn:#405B4F; --toast:var(--rail); --onToast:var(--railInk);
+  --focus:#1D5FD0; --errText:#8A2A1D; --ink2:var(--ink);
+  --line:color-mix(in srgb,var(--ink) 22%,var(--surface));
+  --line2:color-mix(in srgb,var(--ink) 10%,var(--surface));
+}
+[data-chu-de="giay"] {
+  --bg:#F4EFE3; --bg2:#EFE9DB; --surface:#FFFAEE; --ink:#2C332A; --muted:#5C6558;
+  --ctl:#7A8274; --accent:#3C624F; --sel:#E6E2D0; --rail:#EAE1CC;
+  --railInk:var(--muted); --railOn:var(--accent); --railLine:var(--line2); --toast:var(--ink); --onToast:var(--surface);
+}
+[data-chu-de="nga"] {
+  --bg:#FAF8F0; --bg2:#F2F4EC; --surface:#FFFCF4; --ink:#26382C; --muted:#5F6F62;
+  --ctl:#7A887D; --accent:#3E6B56; --sel:#E9EEE5; --rail:#EFEADA;
+  --railInk:var(--muted); --railOn:var(--accent); --railLine:var(--line2); --toast:var(--ink); --onToast:var(--surface);
+}
+[data-chu-de="dong-co"] {
+  --bg:#EEF2E8; --bg2:#E4EEE3; --surface:#FCFAF4; --ink:#24312B; --muted:#56655C;
+  --ctl:#76857B; --accent:#3E6B56; --sel:#DAE8DD; --rail:#DEE8D7;
+  --railInk:var(--muted); --railOn:var(--accent); --railLine:var(--line2); --toast:var(--ink); --onToast:var(--surface);
+}
+[data-chu-de="toi"] {
+  color-scheme:dark;
+  --bg:#19231F; --bg2:#141C18; --surface:#232F28; --ink:#E7EFE8; --muted:#A9B8AD;
+  --ctl:#8C9C92; --accent:#ABD2B8; --onaccent:#19231F; --sel:#2D4034; --rail:#12231C;
+  --railInk:var(--ink); --railOn:var(--sel); --toast:var(--accent); --onToast:var(--onaccent);
+  --focus:#8DB8FF; --errText:#F4B3A6;
+}
+@media (forced-colors:active) {
+  .pt[data-chu-de] {
+    --bg:Canvas; --bg2:Canvas; --surface:Canvas; --ink:CanvasText; --muted:CanvasText;
+    --ctl:ButtonText; --accent:Highlight; --onaccent:HighlightText; --sel:Canvas;
+    --rail:Canvas; --railInk:CanvasText; --railOn:Canvas; --toast:Canvas; --onToast:CanvasText;
+    --line:ButtonText; --line2:ButtonText; --focus:Highlight; --errText:CanvasText;
+  }
+}
+.pt {margin:0}
+[hidden] {display:none !important}
+.tkx {font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.tkx * {box-sizing:border-box}
+.tkx .tk-pg {max-width:1380px;margin:0 auto;padding:48px 30px 90px;display:flex;flex-direction:column;gap:36px}
+.tkx h1 {margin:0;font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:38px;line-height:1.15}
+.tkx h2 {margin:0 0 6px;font-size:21px;font-weight:600}
+.tk-kick {margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tk-lead {margin:12px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.tk-sub {margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:1100px}
+.tk-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-lbl {font-size:13px;color:var(--muted)}
+.tk-box {border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tk-app {overflow:hidden;font-size:14px;line-height:1.45}
+.tk-top {display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tk-top .crumb {font-size:13px;color:var(--muted)}
+.tk-top h3 {margin:2px 0 0;font-size:19px;font-weight:600}
+.tk-note {font-size:13px;line-height:1.55;color:var(--muted)}
+.tk-rules {display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px}
+.tk-rule {border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:13px;line-height:1.55}
+.tk-rule b {display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+.tk-tb {width:100%;border-collapse:collapse;font-size:13px}
+.tk-tb th,.tk-tb td {text-align:left;padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tk-tb th {font-size:13px;color:var(--muted);font-weight:600;background:var(--bg2)}
+.table-wrap {overflow:auto}
+table caption {text-align:left;padding:12px 14px;font-weight:600}
+th, td, code {overflow-wrap:anywhere}
+a {color:var(--accent)}
+a:focus-visible, :focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+.btn,.dd,input {
+  min-height:32px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);
+  color:var(--ink);font:inherit;font-size:13px;
+}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 12px;text-decoration:none;text-align:center}
+:where(button,.sel,summary) {cursor:pointer}
+.btn:hover,.seg button:hover,summary:hover {background:var(--sel)}
+.seg {display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--ctl);border-radius:9px;background:var(--surface)}
+.seg button {min-height:30px;padding:0 12px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink2);font:inherit;font-size:13px}
+.seg button:first-child {border-left:0;border-radius:8px 0 0 8px}
+.seg button:last-child {border-radius:0 8px 8px 0}
+.seg button[aria-checked=true] {background:var(--accent);color:var(--onaccent)}
+@media (forced-colors:active) {
+  .seg button[aria-checked=true],.group-nav [aria-current=page] {outline:2px solid Highlight;outline-offset:-2px}
+}
+.dd,input {padding:4px 9px;max-width:100%}
+.sample-controls {margin-top:16px}
+.sample-controls button {margin-left:auto}
+.app-body {padding:16px 20px}
+.app-body h4,.setting-row h4 {margin:0;font-size:16px}
+.setting-row {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;
+  min-height:58px;padding:10px 12px;border-block-end:1px solid var(--line2);
+}
+.setting-row p {margin:3px 0 0;color:var(--muted);font-size:13px}
+.setting-row small {font-size:13px;color:var(--muted)}
+.setting-row[data-changed="true"] {box-shadow:inset 3px 0 var(--accent)}
+.setting-row .tk-row {gap:8px}
+.setting-row .row-tools {justify-content:flex-end}
+.group-nav {padding:14px;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.group-nav a,.group-nav button {justify-content:flex-start;text-align:left}
+.group-nav [aria-current=page] {background:var(--sel);border-color:var(--accent);font-weight:600}
+.settings-shell {display:grid;grid-template-columns:218px minmax(0,1fr)}
+.setting-search {width:min(100%,340px);margin-left:auto}
+.clipped {
+  max-height:640px;overflow:auto;scrollbar-color:var(--muted) transparent;scrollbar-width:thin;
+}
+[data-sb="hover"] .clipped:not(:hover):not(:focus-within) {scrollbar-color:transparent transparent}
+[data-sb="hide"] .clipped {scrollbar-width:none}
+.readout {margin:12px 0 0;padding:8px 12px;border:1px solid var(--ctl);border-radius:8px}
+.toast {background:var(--toast);color:var(--onToast);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toast .btn {margin-left:auto}
+.error {color:var(--errText)}
+.search-sheet {border:1px solid var(--line);border-radius:9px;margin-bottom:12px;padding:8px 12px}
+.search-sheet ul {list-style:none;padding:0;margin:0}
+.search-sheet a {min-height:32px;display:inline-flex;align-items:center}
+.search-sheet h4 {margin:0}
+details.block {border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.block > summary {min-height:36px;padding:8px 12px;font-weight:600;border-radius:9px}
+details.block > summary small {font-weight:400;font-size:13px;color:var(--muted)}
+details.block[open] > summary {border-bottom:1px solid var(--line2);background:var(--bg2)}
+.block-body {padding:8px 12px}
+.block-body p {margin:6px 0 12px}
+.block-body ol {margin:6px 0 12px;padding-left:24px}
+.license-text {
+  max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+  margin:6px 0 0;padding:8px 12px;background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;font:inherit;font-size:13px;
+}
+.key-groups {margin:12px 0 0}
+.key-groups .tk-tb th,.key-groups .tk-tb td {padding:6px 10px}
+kbd {font:inherit;font-weight:600;white-space:nowrap}
+.list-entry {min-height:40px;display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--line2)}
+.list-entry:hover,.list-entry:focus-within {background:var(--bg2)}
+.list-entry span:first-child {flex:1;min-width:0;overflow-wrap:anywhere}
+.list-entry .secondary {opacity:0}
+.list-entry:hover .secondary,.list-entry:focus-within .secondary {opacity:1}
+.list-entry:has(:focus-visible) .secondary {opacity:1}
+.list-entry small {font-size:13px;color:var(--muted)}
+#help-content {max-height:520px}
+.tag-color {display:inline-block;width:12px;height:12px;border:1px solid var(--ctl);border-radius:50%;background:var(--chip,var(--accent));margin-right:6px}
+.list-samples {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+pre, .setting-row > *, .settings-shell > * {min-width:0}
+@supports selector(::-webkit-scrollbar) {
+  .clipped {scrollbar-width:auto;scrollbar-color:auto}
+  .clipped::-webkit-scrollbar {width:8px;height:8px}
+  .clipped::-webkit-scrollbar-thumb {background:var(--muted);border-radius:8px}
+  [data-sb="hover"] .clipped:not(:hover):not(:focus-within)::-webkit-scrollbar-thumb {background:transparent}
+  [data-sb="hide"] .clipped::-webkit-scrollbar {width:0;height:0}
+}
+@media(max-width:760px) {
+  .tkx .tk-pg {padding:32px 18px 60px}
+  .settings-shell,.list-samples,.setting-row {grid-template-columns:1fr}
+  .setting-row .row-tools {justify-content:flex-start}
+  .setting-search {margin-left:0}
+  .group-nav {border-right:0;border-bottom:1px solid var(--line)}
+}
+
+.pt{position:relative;width:1440px}
+[hidden]{display:none!important}
+.dlg{position:relative;margin:12px auto;background:Canvas;color:CanvasText;border:1px solid;border-radius:8px;padding:16px;max-width:720px}
+.sel{display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;border-radius:6px;padding:3px 10px;min-height:28px}
+.sel::after{content:"▾"}
+.rv{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.rv button{font:12px/1.4 "Segoe UI",sans-serif;min-height:28px;padding:3px 10px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.tkx .tx-cls{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.tkx .tx-h{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.tkx .tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tkx .tx-cols ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.tkx .tx-cols li+li{margin-top:4px}
+.tkx .tx-cols b{font-weight:600}
+.tkx .tx-tag{display:inline-block;vertical-align:middle;margin-left:12px;padding:2px 10px;border:1px solid;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;letter-spacing:0;text-transform:none}
+.tkx .tx-cols .tx-tag{margin-left:0}
+.tkx .tx-ok{color:var(--accent);border-color:var(--accent);background:var(--surface)}
+.tkx .tx-fix{color:var(--ink);border-color:var(--ctl);border-style:dashed;background:var(--bg2)}
+.tkx .tx-foot{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.tkx main a{padding-block:4px}
+@media (forced-colors:active){.tkx .tx-tag{border-color:CanvasText}}
+</style>
+</helmet>
+<div class="pt tkx" data-chu-de="{{ theme }}">
+<div class="rv" style="padding:10px 30px"><strong>Chủ đề</strong><button type="button" onClick="{{ th_0 }}">Sáng</button><button type="button" onClick="{{ th_1 }}">Giấy ấm</button><button type="button" onClick="{{ th_2 }}">Ngà</button><button type="button" onClick="{{ th_3 }}">Đồng cỏ</button><button type="button" onClick="{{ th_4 }}">Tối</button></div>
+
+<main class="tk-pg">
+<header>
+<p class="tk-kick">T12 · Cài đặt · Thư viện và vùng viết</p>
+<h1>Tìm thiết lập rồi đổi ngay tại hàng, kể cả khi đang viết.</h1>
+<p class="tk-lead">Từ vùng viết, Ctrl+, mở đúng ô tìm. Các thiết lập theo máy và mặc định cho Truyện mới dùng cùng một khuôn hàng, với phạm vi hiện cạnh tên. Trang Trợ giúp đọc được khi Lilikan đang ngoại tuyến.</p>
+<p class="tk-note">Dữ liệu mẫu, không phải hợp đồng. Ví dụ dùng Truyện «Mùa gió chướng», Chương 12 «Cầu Bến Gió».</p>
+<form class="tk-row sample-controls" id="sample-controls">
+<label class="tk-lbl" for="theme">Chủ đề</label>
+
+<button class="btn" type="reset">Đặt lại</button>
+</form>
+</header>
+<aside class="tx-cls" aria-label="Phân loại khi chuyển từ trang nháp"><p class="tx-h">Tách từ P-T12 ở trang Thiết kế nháp. Chưa ghép vào A0. Giữ các mục mà bảng A chưa có, đối chiếu F5 ngày 17/12; số mục giữ theo bản nháp. F5 N9: §1 Danh mục đầy đủ (Một phần), §2 Bộ định dạng vai trò, Thành phần văn bản, §3 thẻ Wiki và §5 nhật ký (Toast), §4 rút mô tả (Sửa lại), §7 Trợ giúp (Chưa có).</p><div class="tx-cols"><div><span class="tx-tag tx-ok">Dùng ngay</span><ul><li>§2 Lối vào bộ định dạng vai trò và thành phần văn bản</li><li>§4 Một dòng mô tả cho mỗi thiết lập</li><li>§5 Lối vào lịch sử hoạt động và xuất nhật ký</li></ul></div><div><span class="tx-tag tx-fix">Cần chỉnh</span><ul><li><b>§1 Danh mục và dòng thiết lập.</b> Còn chốt số mục mỗi trang (P10b ghi 10, danh mục mã ghi 24) và tên hiện của cỡ thanh wide.</li><li><b>§3 Thẻ Wiki và loại cảnh mặc định.</b> Chưa có nơi lưu danh sách mặc định cho Truyện mới; wiki_tags và tl_scene_types chỉ thuộc Truyện đã tạo.</li><li><b>§7 Trợ giúp ngoại tuyến và giấy phép.</b> Chưa có nội dung trợ giúp tiếng Việt và danh mục giấy phép đi kèm bản cài.</li></ul></div></div><p class="tx-foot"><b>Đã sửa khi chuyển:</b> màu thanh của Giấy ấm, Ngà, Đồng cỏ theo A1.2 #87; liên kết nhảy mục đủ vùng bấm 24 px.</p><p class="tx-foot"><b>Đối chiếu với các bảng A:</b> bỏ §6 vì A0 đã có nhóm Phím tắt (danh mục, tìm, xung đột); bỏ §8–16 là bảng tra của bản nháp.</p></aside>
+<section id="danh-muc">
+<h2>1 · Danh mục và dòng thiết lập<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 09 N6 KHUNG-02, 17 §4.1, P10b §1–2, A1.1 §4 và A1.2 #87. Bản thử gồm ô tìm Cài đặt và phần thêm vào Giao diện › Chung. Thử Ctrl+, rồi gõ «thanh cuon».</p>
+<div><div class="rv"><button onClick="{{ go_s0_0 }}" type="button">Mặc định</button><button onClick="{{ go_s0_1 }}" type="button">Hiện khi rê</button><button onClick="{{ go_s0_2 }}" type="button">Ẩn</button><button onClick="{{ go_s0_3 }}" type="button">Hiện khi rê › Đặt lại Thanh cuộn về Gọn</button></div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s0_0 }}"><div class="tk-box tk-app" id="screen-scroll">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Giao diện › Chung</div><h3>Chung</h3></div>
+<input aria-controls="search-results" aria-label="Tìm cài đặt" class="setting-search" form="sample-controls" id="setting-search" placeholder="Tìm cài đặt" type="search"/>
+</div>
+<div class="app-body clipped">
+<div class="search-sheet" hidden="" id="search-results">
+<h4>Kết quả trong Cài đặt</h4>
+<ul id="search-items">
+<li data-search="kieu thanh mau thanh chu de giao dien"><a href="#theme-note">Chủ đề · Giao diện › Chung</a></li>
+<li data-search="bo mo nhanh tab khung cot cong cu thu tu moc"><a href="#copy-studio">Tab, khung, cột · Giao diện › Soạn thảo</a></li>
+<li data-search="che do xem thu vien so muc moi trang luoi danh sach"><a href="#copy-library">Kiểu xem và số mục mỗi trang · Giao diện › Thư viện</a></li>
+<li data-search="thanh dieu huong thanh trang thai thanh dinh dang"><a href="#copy-bars">Vị trí và mục trên thanh · Giao diện › Thanh</a></li>
+<li data-search="bo dinh dang vai tro thanh phan van ban"><a href="#role-entry">Bộ định dạng vai trò · Soạn thảo</a></li>
+<li data-search="the wiki loai canh mac dinh cho truyen moi"><a href="#mac-dinh">Thẻ Wiki và loại cảnh · Mặc định cho Truyện mới</a></li>
+<li data-search="doc lich su hoat dong xuat nhat ky ca nhan"><a href="#journal-entry">Đọc lịch sử, xuất nhật ký cá nhân · Hoạt động</a></li>
+<li data-search="phim tat bang lenh ctrl p ctrl shift telex vni">Phím tắt</li>
+<li data-search="tro giup ngoai tuyen huong dan giay phep sil ofl phan mem"><a href="#tro-giup">Trợ giúp và giấy phép</a></li>
+</ul>
+<p hidden="" id="search-empty" role="status">Không có thiết lập khớp. Thử tên ngắn hơn hoặc xóa từ tìm.</p>
+</div>
+<div class="setting-row" data-changed="false" id="scroll-row" tabindex="-1">
+<div><h4 id="scroll-title">Thanh cuộn</h4><p>Giao diện › Chung · Chọn khi nào thấy thanh cuộn.</p></div>
+<div class="tk-row">
+<div aria-labelledby="scroll-title" class="seg" role="radiogroup">
+<button aria-checked="true" data-scroll="thin" role="radio" tabindex="0" type="button">Gọn</button>
+<button aria-checked="false" data-scroll="hover" onClick="{{ go_s0_1 }}" role="radio" tabindex="-1" type="button">Hiện khi rê</button>
+<button aria-checked="false" data-scroll="hide" onClick="{{ go_s0_2 }}" role="radio" tabindex="-1" type="button">Ẩn</button>
+</div>
+<button aria-label="Đặt lại Thanh cuộn về Gọn" class="btn" hidden="" id="scroll-reset" onClick="{{ go_s0_3 }}" title="Mặc định là Gọn" type="button">Đặt lại</button>
+</div>
+</div>
+<div class="setting-row" id="theme-note" tabindex="-1">
+<div><h4>Chủ đề</h4><p>Màu các thanh đổi theo chủ đề.</p></div>
+</div>
+<div class="readout toast" hidden="" id="scroll-feedback" role="status">
+<span>Đã lưu trên máy.</span><button class="btn" id="scroll-undo" onClick="{{ go_s0_0 }}" type="button">Hoàn tác</button>
+</div>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s0_1 }}"><div class="tk-box tk-app" id="screen-scroll">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Giao diện › Chung</div><h3>Chung</h3></div>
+<input aria-controls="search-results" aria-label="Tìm cài đặt" class="setting-search" form="sample-controls" id="setting-search" placeholder="Tìm cài đặt" type="search"/>
+</div>
+<div class="app-body clipped">
+<div class="search-sheet" hidden="" id="search-results">
+<h4>Kết quả trong Cài đặt</h4>
+<ul id="search-items">
+<li data-search="kieu thanh mau thanh chu de giao dien"><a href="#theme-note">Chủ đề · Giao diện › Chung</a></li>
+<li data-search="bo mo nhanh tab khung cot cong cu thu tu moc"><a href="#copy-studio">Tab, khung, cột · Giao diện › Soạn thảo</a></li>
+<li data-search="che do xem thu vien so muc moi trang luoi danh sach"><a href="#copy-library">Kiểu xem và số mục mỗi trang · Giao diện › Thư viện</a></li>
+<li data-search="thanh dieu huong thanh trang thai thanh dinh dang"><a href="#copy-bars">Vị trí và mục trên thanh · Giao diện › Thanh</a></li>
+<li data-search="bo dinh dang vai tro thanh phan van ban"><a href="#role-entry">Bộ định dạng vai trò · Soạn thảo</a></li>
+<li data-search="the wiki loai canh mac dinh cho truyen moi"><a href="#mac-dinh">Thẻ Wiki và loại cảnh · Mặc định cho Truyện mới</a></li>
+<li data-search="doc lich su hoat dong xuat nhat ky ca nhan"><a href="#journal-entry">Đọc lịch sử, xuất nhật ký cá nhân · Hoạt động</a></li>
+<li data-search="phim tat bang lenh ctrl p ctrl shift telex vni">Phím tắt</li>
+<li data-search="tro giup ngoai tuyen huong dan giay phep sil ofl phan mem"><a href="#tro-giup">Trợ giúp và giấy phép</a></li>
+</ul>
+<p hidden="" id="search-empty" role="status">Không có thiết lập khớp. Thử tên ngắn hơn hoặc xóa từ tìm.</p>
+</div>
+<div class="setting-row" data-changed="true" id="scroll-row" tabindex="-1">
+<div><h4 id="scroll-title">Thanh cuộn</h4><p>Giao diện › Chung · Chọn khi nào thấy thanh cuộn.</p></div>
+<div class="tk-row">
+<div aria-labelledby="scroll-title" class="seg" role="radiogroup">
+<button aria-checked="false" data-scroll="thin" role="radio" tabindex="-1" type="button">Gọn</button>
+<button aria-checked="true" data-scroll="hover" onClick="{{ go_s0_0 }}" role="radio" tabindex="0" type="button">Hiện khi rê</button>
+<button aria-checked="false" data-scroll="hide" onClick="{{ go_s0_2 }}" role="radio" tabindex="-1" type="button">Ẩn</button>
+</div>
+<button aria-label="Đặt lại Thanh cuộn về Gọn" class="btn" id="scroll-reset" onClick="{{ go_s0_3 }}" title="Mặc định là Gọn" type="button">Đặt lại</button>
+</div>
+</div>
+<div class="setting-row" id="theme-note" tabindex="-1">
+<div><h4>Chủ đề</h4><p>Màu các thanh đổi theo chủ đề.</p></div>
+</div>
+<div class="readout toast" id="scroll-feedback" role="status">
+<span>Đã lưu trên máy.</span><button class="btn" id="scroll-undo" onClick="{{ go_s0_0 }}" type="button">Hoàn tác</button>
+</div>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s0_2 }}"><div class="tk-box tk-app" id="screen-scroll">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Giao diện › Chung</div><h3>Chung</h3></div>
+<input aria-controls="search-results" aria-label="Tìm cài đặt" class="setting-search" form="sample-controls" id="setting-search" placeholder="Tìm cài đặt" type="search"/>
+</div>
+<div class="app-body clipped">
+<div class="search-sheet" hidden="" id="search-results">
+<h4>Kết quả trong Cài đặt</h4>
+<ul id="search-items">
+<li data-search="kieu thanh mau thanh chu de giao dien"><a href="#theme-note">Chủ đề · Giao diện › Chung</a></li>
+<li data-search="bo mo nhanh tab khung cot cong cu thu tu moc"><a href="#copy-studio">Tab, khung, cột · Giao diện › Soạn thảo</a></li>
+<li data-search="che do xem thu vien so muc moi trang luoi danh sach"><a href="#copy-library">Kiểu xem và số mục mỗi trang · Giao diện › Thư viện</a></li>
+<li data-search="thanh dieu huong thanh trang thai thanh dinh dang"><a href="#copy-bars">Vị trí và mục trên thanh · Giao diện › Thanh</a></li>
+<li data-search="bo dinh dang vai tro thanh phan van ban"><a href="#role-entry">Bộ định dạng vai trò · Soạn thảo</a></li>
+<li data-search="the wiki loai canh mac dinh cho truyen moi"><a href="#mac-dinh">Thẻ Wiki và loại cảnh · Mặc định cho Truyện mới</a></li>
+<li data-search="doc lich su hoat dong xuat nhat ky ca nhan"><a href="#journal-entry">Đọc lịch sử, xuất nhật ký cá nhân · Hoạt động</a></li>
+<li data-search="phim tat bang lenh ctrl p ctrl shift telex vni">Phím tắt</li>
+<li data-search="tro giup ngoai tuyen huong dan giay phep sil ofl phan mem"><a href="#tro-giup">Trợ giúp và giấy phép</a></li>
+</ul>
+<p hidden="" id="search-empty" role="status">Không có thiết lập khớp. Thử tên ngắn hơn hoặc xóa từ tìm.</p>
+</div>
+<div class="setting-row" data-changed="true" id="scroll-row" tabindex="-1">
+<div><h4 id="scroll-title">Thanh cuộn</h4><p>Giao diện › Chung · Chọn khi nào thấy thanh cuộn.</p></div>
+<div class="tk-row">
+<div aria-labelledby="scroll-title" class="seg" role="radiogroup">
+<button aria-checked="false" data-scroll="thin" role="radio" tabindex="-1" type="button">Gọn</button>
+<button aria-checked="false" data-scroll="hover" onClick="{{ go_s0_1 }}" role="radio" tabindex="-1" type="button">Hiện khi rê</button>
+<button aria-checked="true" data-scroll="hide" onClick="{{ go_s0_0 }}" role="radio" tabindex="0" type="button">Ẩn</button>
+</div>
+<button aria-label="Đặt lại Thanh cuộn về Gọn" class="btn" id="scroll-reset" onClick="{{ go_s0_3 }}" title="Mặc định là Gọn" type="button">Đặt lại</button>
+</div>
+</div>
+<div class="setting-row" id="theme-note" tabindex="-1">
+<div><h4>Chủ đề</h4><p>Màu các thanh đổi theo chủ đề.</p></div>
+</div>
+<div class="readout toast" id="scroll-feedback" role="status">
+<span>Đã lưu trên máy.</span><button class="btn" id="scroll-undo" onClick="{{ go_s0_0 }}" type="button">Hoàn tác</button>
+</div>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s0_3 }}"><div class="tk-box tk-app" id="screen-scroll">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Giao diện › Chung</div><h3>Chung</h3></div>
+<input aria-controls="search-results" aria-label="Tìm cài đặt" class="setting-search" form="sample-controls" id="setting-search" placeholder="Tìm cài đặt" type="search"/>
+</div>
+<div class="app-body clipped">
+<div class="search-sheet" hidden="" id="search-results">
+<h4>Kết quả trong Cài đặt</h4>
+<ul id="search-items">
+<li data-search="kieu thanh mau thanh chu de giao dien"><a href="#theme-note">Chủ đề · Giao diện › Chung</a></li>
+<li data-search="bo mo nhanh tab khung cot cong cu thu tu moc"><a href="#copy-studio">Tab, khung, cột · Giao diện › Soạn thảo</a></li>
+<li data-search="che do xem thu vien so muc moi trang luoi danh sach"><a href="#copy-library">Kiểu xem và số mục mỗi trang · Giao diện › Thư viện</a></li>
+<li data-search="thanh dieu huong thanh trang thai thanh dinh dang"><a href="#copy-bars">Vị trí và mục trên thanh · Giao diện › Thanh</a></li>
+<li data-search="bo dinh dang vai tro thanh phan van ban"><a href="#role-entry">Bộ định dạng vai trò · Soạn thảo</a></li>
+<li data-search="the wiki loai canh mac dinh cho truyen moi"><a href="#mac-dinh">Thẻ Wiki và loại cảnh · Mặc định cho Truyện mới</a></li>
+<li data-search="doc lich su hoat dong xuat nhat ky ca nhan"><a href="#journal-entry">Đọc lịch sử, xuất nhật ký cá nhân · Hoạt động</a></li>
+<li data-search="phim tat bang lenh ctrl p ctrl shift telex vni">Phím tắt</li>
+<li data-search="tro giup ngoai tuyen huong dan giay phep sil ofl phan mem"><a href="#tro-giup">Trợ giúp và giấy phép</a></li>
+</ul>
+<p hidden="" id="search-empty" role="status">Không có thiết lập khớp. Thử tên ngắn hơn hoặc xóa từ tìm.</p>
+</div>
+<div class="setting-row" data-changed="false" id="scroll-row" tabindex="-1">
+<div><h4 id="scroll-title">Thanh cuộn</h4><p>Giao diện › Chung · Chọn khi nào thấy thanh cuộn.</p></div>
+<div class="tk-row">
+<div aria-labelledby="scroll-title" class="seg" role="radiogroup">
+<button aria-checked="true" data-scroll="thin" role="radio" tabindex="0" type="button">Gọn</button>
+<button aria-checked="false" data-scroll="hover" onClick="{{ go_s0_1 }}" role="radio" tabindex="-1" type="button">Hiện khi rê</button>
+<button aria-checked="false" data-scroll="hide" onClick="{{ go_s0_2 }}" role="radio" tabindex="-1" type="button">Ẩn</button>
+</div>
+<button aria-label="Đặt lại Thanh cuộn về Gọn" class="btn" hidden="" id="scroll-reset" onClick="{{ go_s0_0 }}" title="Mặc định là Gọn" type="button">Đặt lại</button>
+</div>
+</div>
+<div class="setting-row" id="theme-note" tabindex="-1">
+<div><h4>Chủ đề</h4><p>Màu các thanh đổi theo chủ đề.</p></div>
+</div>
+<div class="readout toast" id="scroll-feedback" role="status">
+<span>Đã lưu trên máy.</span><button class="btn" id="scroll-undo" onClick="{{ go_s0_0 }}" type="button">Hoàn tác</button>
+</div>
+</div>
+</div></sc-if></div>
+<p class="tk-note">Thanh cuộn thuộc máy. «Hiện khi rê» cũng hiện khi focus trong vùng cuộn. «Ẩn» vẫn cuộn bằng bánh xe, bàn di và phím. Dòng Chủ đề ở đây chỉ cho thấy câu mô tả được bổ sung vào hàng sẵn có. Thanh cuộn đổi được ngay trong kết quả tìm của mẫu. Các liên kết khác nhảy tới lát cắt; trong ứng dụng, hàng sửa được xuất hiện ngay trong kết quả.</p>
+<div class="tk-box table-wrap">
+<table class="tk-tb">
+<caption>Neo bổ sung cho danh mục P10b §2</caption>
+<thead><tr><th scope="col">Neo</th><th scope="col">Dòng thêm hoặc đối chiếu</th><th scope="col">Phạm vi và mặc định có căn cứ</th></tr></thead>
+<tbody>
+<tr><td>Giao diện › Chung</td><td>Thêm Thanh cuộn, ba lựa chọn ở lát cắt trên.</td><td>Máy · Gọn</td></tr>
+<tr><td>Giao diện › Chung › Chủ đề</td><td>Gắn câu mô tả màu thanh vào hàng hiện có. Sáng, Tối dùng thanh đậm. Giấy ấm, Ngà, Đồng cỏ dùng thanh nhạt.</td><td>Theo chủ đề, Tương phản Windows ưu tiên màu hệ thống.</td></tr>
+<tr><td>Giao diện › Soạn thảo › Bố cục tab và khung</td><td>Đích Mở nhanh bản thảo phụ (Khung nhận / Tab mới). Nút trên đầu khung (Luôn hiện / Khi rê hoặc focus). Khôi phục tab khi mở lại (Bật / Tắt).</td><td>Máy · Khung nhận, Khi rê hoặc focus, Bật (danh mục mã). Dùng hàng A1.1.</td></tr>
+<tr><td>Soạn thảo › Quy ước biên tập</td><td>Xóa dấu phân cảnh bằng Backspace hoặc Delete (Chọn trước rồi xóa / Xóa ngay).</td><td>Máy · Chọn trước rồi xóa (danh mục mã).</td></tr>
+<tr><td>Giao diện › Thư viện › Số mục mỗi trang</td><td>Giữ hàng hiện có. P10b ghi mặc định 10, danh mục mã ghi 24. Hàng dùng giá trị đang đọc từ máy.</td><td>Máy · Cần chốt bản chuẩn P10b và tập giá trị được hỗ trợ.</td></tr>
+<tr><td>Giao diện › Thanh › Cỡ thanh điều hướng</td><td>Bổ sung giá trị <code>wide</code> đã có trong danh mục mã khi đồng bộ hàng. Bốn lựa chọn dùng dropdown A12 P6.</td><td>Máy · Vừa. Cần chốt tên hiện của <code>wide</code> theo bảng thanh hiện hành.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s1_0 }}"><section id="vai-tro">
+<h2>2 · Lối vào bộ định dạng vai trò và thành phần văn bản<span class="tx-tag tx-ok">Dùng ngay</span></h2>
+<p class="tk-sub">Theo 09 N3 §1, A14 §6 và A1.2 #18. Hai lát cắt là những điểm mở cần ghép vào Cài đặt và cột Kiểm tra của vùng viết.</p>
+<div class="tk-box tk-app" id="role-entry">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Soạn thảo</div><h3>Quy ước biên tập</h3></div></div>
+<div class="app-body">
+<div class="setting-row">
+<div><h4>Bộ định dạng vai trò</h4><small>Cho Truyện mới</small><p>Chọn cách nhận biết hội thoại, suy nghĩ và các vai trò khác.</p></div>
+<a class="btn" href="#luong-vai-tro">Mở bộ định dạng…</a>
+</div>
+</div>
+</div>
+<div class="tk-box tk-app" id="text-entry" style="margin-top:10px">
+<div class="tk-top"><div><div class="crumb">Soạn thảo › Chương 12 · Cầu Bến Gió</div><h3>Kiểm tra</h3></div></div>
+<div class="app-body"><a class="btn" href="#luong-thanh-phan">Thành phần văn bản</a></div>
+</div>
+<p class="tk-note">Bấm lát cắt để tới hàng đặc tả luồng. Một đường đặt mặc định cho Truyện mới, một đường xem thành phần bản đang viết. Việc rà bằng màu giữ hành vi A14 §6.</p>
+</section></sc-if></div>
+<section id="mac-dinh">
+<h2>3 · Danh sách thẻ Wiki và loại cảnh mặc định<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 17 §4.1, P10b §2, A3 F16, T3 và danh mục loại cảnh. Hai hàng sửa trực tiếp dùng chung cách tìm, màu và danh sách của F16. Ví dụ các tên dài thuộc «Mùa gió chướng» chỉ dùng để xem cách xuống dòng.</p>
+<div><div class="rv"><button onClick="{{ go_s2_0 }}" type="button">Mặc định</button><button onClick="{{ go_s2_1 }}" type="button">Thẻ Wiki · Cho Truyện mới</button><button onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button><button onClick="{{ go_s2_3 }}" type="button">Ẩn</button><button onClick="{{ go_s2_4 }}" type="button">Loại cảnh · Cho Truyện mới</button><button onClick="{{ go_s2_5 }}" type="button">Đổi tên</button><button onClick="{{ go_s2_6 }}" type="button">Thêm thẻ › Xong</button><button onClick="{{ go_s2_7 }}" type="button">Đổi tên › Xong</button></div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s2_0 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" hidden="" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="false" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" hidden="" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_1 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="">
+<summary onClick="{{ go_s2_0 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" hidden="" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="false" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" hidden="" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_2 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="true" class="btn" data-editor="tag-edit" onClick="{{ go_s2_0 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_0 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="false" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" hidden="" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_3 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span title="Đã ẩn khỏi mặc định Truyện mới"><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"> · Đã ẩn</span></span>
+<button aria-pressed="true" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_0 }}" type="button">Hiện lại</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" hidden="" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="false" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" hidden="" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_4 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" hidden="" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="">
+<summary onClick="{{ go_s2_0 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="false" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" hidden="" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_5 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" hidden="" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="true" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_0 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_6 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="true" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_0 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="false" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" hidden="" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_7 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s2_7 }}"><div class="tk-box tk-app" id="screen-tags">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Mặc định cho Truyện mới</div><h3>Thẻ Wiki và loại cảnh</h3></div></div>
+<div class="app-body list-samples">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_1 }}">Thẻ Wiki <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="tk-row">
+<input aria-label="Tìm thẻ Wiki" form="sample-controls" id="tag-search" placeholder="Tìm thẻ" type="search"/>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn" data-editor="tag-edit" onClick="{{ go_s2_2 }}" type="button">Thêm thẻ</button>
+</div>
+<div id="wiki-list">
+<div class="list-entry" data-tag="nhan vat" tabindex="0">
+<span><i aria-hidden="true" class="tag-color"></i>Nhân vật · Mặc định<span id="visibility-label"></span></span>
+<button aria-pressed="false" class="btn secondary" data-visibility="wiki" onClick="{{ go_s2_3 }}" type="button">Ẩn</button>
+</div>
+<div class="list-entry" data-tag="nhung nguoi" tabindex="0">
+<span id="tag-label"><i aria-hidden="true" class="tag-color"></i><span data-original="Những người từng qua Cầu Bến Gió trong mùa nước nổi" id="tag-name">Những người từng qua Cầu Bến Gió trong mùa nước nổi</span></span>
+<button aria-controls="tag-edit" aria-expanded="false" class="btn secondary" data-editor="tag-edit" data-mode="rename" onClick="{{ go_s2_2 }}" type="button">Đổi tên</button>
+</div>
+</div>
+<p hidden="" id="tag-empty" role="status">Không có thẻ khớp. Xóa từ tìm để xem tất cả.</p>
+<div class="setting-row" hidden="" id="tag-edit">
+<div><label for="tag-input">Tên thẻ</label> <input aria-describedby="tag-error" form="sample-controls" id="tag-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="tag-done" onClick="{{ go_s2_6 }}" type="button">Xong</button><button class="btn" id="tag-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" hidden="" id="tag-error" role="alert">Nhập tên thẻ.</p>
+</div>
+<p class="readout toast" hidden="" id="hide-feedback" role="status"><span>Đã đổi cách hiển thị thẻ.</span><button class="btn" id="hide-undo" onClick="{{ go_s2_0 }}" type="button">Hoàn tác</button></p>
+<p class="readout toast" hidden="" id="tag-feedback" role="status"><span>Đã đổi danh sách thẻ Wiki.</span><button class="btn" id="tag-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s2_4 }}">Loại cảnh <small>· Cho Truyện mới</small></summary>
+<div class="block-body">
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#C2410C"></i>Hành động · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#2563EB"></i>Đối thoại · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#16A34A"></i>Lắng, nghỉ · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#7C3AED"></i>Thông tin · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#A16207"></i>Hồi tưởng · Mặc định</span></div>
+<div class="list-entry"><span><i aria-hidden="true" class="tag-color" style="--chip:#64748B"></i>Chuyển cảnh · Mặc định</span></div>
+<div class="list-entry" tabindex="0"><span data-original="Lời hẹn dưới chân cầu" id="scene-name">Lời hẹn dưới chân cầu</span><button aria-controls="scene-edit" aria-expanded="true" class="btn secondary" data-editor="scene-edit" onClick="{{ go_s2_5 }}" type="button">Đổi tên</button></div>
+<div class="setting-row" id="scene-edit">
+<div><label for="scene-input">Tên loại cảnh</label> <input aria-describedby="scene-error" form="sample-controls" id="scene-input" type="text"/></div>
+<div class="tk-row"><button class="btn" id="scene-done" onClick="{{ go_s2_0 }}" type="button">Xong</button><button class="btn" id="scene-cancel" onClick="{{ go_s2_0 }}" type="button">Hủy</button></div>
+<p class="error" id="scene-error" role="alert">Nhập tên loại cảnh.</p>
+</div>
+<p class="readout toast" hidden="" id="scene-feedback" role="status"><span>Đã đổi tên loại cảnh.</span><button class="btn" id="scene-undo" type="button">Hoàn tác</button></p>
+</div>
+</details>
+</div>
+</div></sc-if></div>
+<p class="tk-note">Bản thử cho thêm, đổi tên và ẩn thẻ. Loại cảnh cho sửa mục tự đặt, giữ mã và nhãn của loại dựng sẵn. Chưa có hợp đồng cho Ẩn loại dựng sẵn hoặc bỏ mục tự đặt khỏi bộ mặc định. F16 hiện số mục với thẻ đã dùng, còn bộ mặc định không đếm hồ sơ hay cảnh của Truyện đã có.</p>
+
+</section>
+<section id="rut-chu">
+<h2>4 · Một dòng mô tả cho mỗi thiết lập<span class="tx-tag tx-ok">Dùng ngay</span></h2>
+<p class="tk-sub">Theo F4 §4, các hàng <code>set-lib</code>, <code>set-studio</code>, <code>set-bars</code> và P10. Thay tại neo tên hàng, giữ điều khiển hiện có. Chuyển diễn giải dài vào chú thích mở được bằng cả rê chuột lẫn focus.</p>
+<div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s3_0 }}"><div class="tk-box tk-app" id="screen-copy">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Giao diện</div><h3>Thư viện, Soạn thảo và Thanh</h3></div></div>
+<div class="app-body">
+<div class="setting-row" id="copy-library"><div><h4>Kiểu xem mặc định</h4><p>Chọn kiểu xem khi mở Thư viện.</p></div></div>
+<div class="setting-row" id="copy-studio"><div><h4>Cột công cụ</h4><p>Đổi thứ tự ngay trong vùng viết.</p></div></div>
+<div class="setting-row" id="copy-bars"><div><h4>Thanh trạng thái</h4><p>Đổi vị trí thanh. Trạng thái lưu vẫn hiện khi viết.</p></div></div>
+</div>
+</div></sc-if></div>
+<p class="tk-note">Đây là lát cắt chữ. Ở bảng đích, mỗi câu nằm cạnh đúng điều khiển hiện tại.</p>
+<div class="tk-box table-wrap">
+<table class="tk-tb">
+<caption>Thay đúng hàng ở bảng nguồn</caption>
+<thead><tr><th scope="col">Neo trong Giao diện</th><th scope="col">Câu giữ trong hàng</th><th scope="col">Chi tiết chuyển sang chú thích hoặc khối thu gọn</th></tr></thead>
+<tbody>
+<tr><td>Thư viện › kiểu xem</td><td>Chọn kiểu xem khi mở Thư viện.</td><td>Tự chọn dùng lưới cho Truyện và Ảnh. Xem trước ngay ở khối Chế độ xem.</td></tr>
+<tr><td>Thư viện › số mục/trang</td><td>Áp cho danh sách mới mở.</td><td>Danh sách đã mở nhớ kiểu xem và số mục riêng.</td></tr>
+<tr><td>Soạn thảo › tab và khung</td><td>Nhớ cách bạn sắp xếp vùng viết.</td><td>Tab, khung và tỷ lệ hiện tại là dữ liệu máy.</td></tr>
+<tr><td>Soạn thảo › cột công cụ</td><td>Đổi thứ tự ngay trong vùng viết.</td><td>Cách dời và đặt lại trình bày ở khối Cột công cụ, thu gọn lúc vào.</td></tr>
+<tr><td>Thanh › thanh điều hướng</td><td>Chọn vị trí và cỡ thanh.</td><td>Ví dụ vị trí và cỡ thể hiện trong hình xem trước của nhóm.</td></tr>
+<tr><td>Thanh › thanh trạng thái</td><td>Đổi vị trí thanh. Trạng thái lưu vẫn hiện khi viết.</td><td>Dùng hai khối A1.1 §5 cho Thanh điều hướng và Thanh trạng thái. Mở khối chứa kết quả tìm, giữ các mục trong khối còn lại thu gọn.</td></tr>
+<tr><td>Thanh › mục thanh trạng thái</td><td>Chọn thông tin hiện trên thanh.</td><td>Trạng thái lưu luôn có. Số tiếng, phiên bản, ngôn ngữ và thời gian phiên chọn riêng.</td></tr>
+<tr><td>Soạn thảo › Lưu (trang chính)</td><td>Lilikan tự lưu khi viết và trước khi chuyển.</td><td>Nhãn «Luôn bật» dùng hàng thông tin.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="nhat-ky">
+<h2>5 · Lối vào lịch sử hoạt động và xuất nhật ký<span class="tx-tag tx-ok">Dùng ngay</span></h2>
+<p class="tk-sub">Theo 16 P09–P10, P10 và B4 §6–8. Lát cắt ở nhóm Hoạt động dùng lại các tên lệnh P10 và dẫn tới đặc tả cách mở. Bản thử dùng phạm vi «Mùa gió chướng».</p>
+<div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s4_0 }}"><div class="tk-box tk-app" id="journal-entry">
+<div class="tk-top"><div><div class="crumb">Cài đặt › Hoạt động</div><h3>Nhật ký cá nhân</h3></div></div>
+<div class="app-body">
+<div class="setting-row">
+<div><h4>Hoạt động đã ghi</h4><p>Mùa gió chướng · Đã dừng ghi. Bạn vẫn đọc được lịch sử.</p></div>
+<div class="tk-row"><a class="btn" href="#luong-lich-su">Đọc lịch sử</a><a class="btn" href="#luong-xuat">Xuất nhật ký cá nhân…</a></div>
+</div>
+</div>
+</div></sc-if></div>
+<p class="tk-note">Các nút mẫu mở hàng luồng tương ứng. Lịch sử dùng chế độ đọc khi đã tắt ghi. Lối mở Hành trình của phạm vi đã tắt được ẩn theo 16.</p>
+</section>
+<div><div class="rv"><button onClick="{{ go_s6_0 }}" type="button">Mặc định</button><button onClick="{{ go_s6_1 }}" type="button">Chưa có nội dung</button><button onClick="{{ go_s6_2 }}" type="button">Đang tải</button><button onClick="{{ go_s6_3 }}" type="button">Lỗi đọc tệp</button><button onClick="{{ go_s6_4 }}" type="button">Kho khóa</button><button onClick="{{ go_s6_5 }}" type="button">Wiki đang tắt</button><button onClick="{{ go_s6_6 }}" type="button">Hướng dẫn ngoại tuyến</button><button onClick="{{ go_s6_7 }}" type="button">Giấy phép phần mềm</button></div><sc-if hint-placeholder-val="{{ true }}" value="{{ on_s6_0 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_1 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div hidden="" id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_2 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div hidden="" id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_3 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div hidden="" id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_4 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_5 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help="" hidden=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_6 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div id="help-body">
+<details class="block" data-default-open="">
+<summary onClick="{{ go_s6_0 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block">
+<summary onClick="{{ go_s6_7 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if><sc-if hint-placeholder-val="{{ false }}" value="{{ on_s6_7 }}"><section id="tro-giup">
+<h2>7 · Trợ giúp ngoại tuyến và giấy phép<span class="tx-tag tx-fix">Cần chỉnh</span></h2>
+<p class="tk-sub">Theo 16 P10, 09 N6 và A1.1 §4–5. Cùng khung nhóm Cài đặt của P10; đọc hướng dẫn ngay trong nhóm. Bản thử minh họa văn bản giấy phép Source Serif 4 từ thông báo đi kèm.</p>
+<div class="tk-box tk-app" id="screen-help">
+<div class="tk-top">
+<div><div class="crumb">Cài đặt › Trợ giúp</div><h3>Trợ giúp</h3></div>
+<a class="btn setting-search" href="#setting-search">Tìm cài đặt</a>
+</div>
+<div class="settings-shell">
+<nav aria-label="Nhóm cài đặt" class="group-nav">
+<a class="btn" href="#text-entry" id="help-return">Trở lại Chương 12</a>
+<a class="btn" href="#danh-muc">Giao diện</a>
+<a class="btn" href="#role-entry">Soạn thảo</a>
+<a class="btn" href="#journal-entry">Dữ liệu</a>
+<a class="btn" href="#phim-tat">Phím tắt</a>
+<a aria-current="page" class="btn" href="#tro-giup">Trợ giúp</a>
+</nav>
+<div class="app-body clipped" id="help-content">
+<p class="readout" hidden="" id="help-locked">Kho đang khóa. Bạn vẫn đọc được trợ giúp và giấy phép.</p>
+<div id="help-body">
+<details class="block" data-default-open="" open="">
+<summary onClick="{{ go_s6_6 }}">Hướng dẫn ngoại tuyến</summary>
+<div class="block-body">
+<div class="setting-row"><div><h4>Mở lại nơi đang viết</h4><p>Từ Thư viện, chọn Viết tiếp để trở lại đúng bản và vị trí viết gần nhất.</p></div></div>
+<div class="setting-row"><div><h4>Tìm một thiết lập</h4><p>Nhấn Ctrl+, rồi gõ tên hoặc vài chữ trong phần mô tả.</p></div></div>
+<div class="setting-row" data-module-help=""><div><h4>Mở Wiki khi đang viết</h4><p>Khi bật Wiki cho Truyện, dùng mục Wiki trên cột công cụ.</p></div></div>
+</div>
+</details>
+<details class="block" id="license-block" open="">
+<summary onClick="{{ go_s6_0 }}">Giấy phép phần mềm</summary>
+<div class="block-body">
+<details class="block">
+<summary>Source Serif 4 <small>· SIL Open Font License 1.1</small></summary>
+<div class="block-body">
+<p>Giấy phép của phông dùng trong vùng viết.</p>
+<pre aria-label="Toàn văn thông báo giấy phép Source Serif 4" class="license-text" lang="en" tabindex="0">Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe Systems Incorporated in the United States and/or other countries.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+</div>
+</details>
+<div hidden="" id="licenses-long"></div>
+</div>
+</details>
+</div>
+<p class="readout" hidden="" id="help-empty" role="status">Bản cài này chưa có nội dung trợ giúp hoặc giấy phép để hiển thị.</p>
+<p class="readout" hidden="" id="help-loading" role="status">Đang đọc nội dung đi kèm bản cài…</p>
+<div class="readout" hidden="" id="help-error" role="alert">
+<p class="error">Không đọc được tệp này.</p>
+<button class="btn" id="help-retry" type="button">Thử đọc lại</button>
+<p class="tk-note">Nếu vẫn gặp lỗi, hãy mở lại Lilikan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="tk-row" style="margin-top:10px">
+<label class="tk-lbl" for="help-state">Trạng thái bản thử</label>
+
+</div>
+<p class="tk-note">Khối Hướng dẫn mở sẵn. Giấy phép ở cùng trang, thu gọn lúc vào. Kho khóa vẫn đọc được vì nội dung lấy từ bản cài. Danh sách dài lặp dữ liệu mẫu để thử cuộn, tên dài và focus.</p>
+
+</section></sc-if></div>
+</main>
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 11397}}'>
+class Component extends DCLogic {
+renderVals() {
+const groups=[["s0_0", "s0_1", "s0_2", "s0_3"], ["s1_0"], ["s2_0", "s2_1", "s2_2", "s2_3", "s2_4", "s2_5", "s2_6", "s2_7"], ["s3_0"], ["s4_0"], ["s5_0", "s5_1", "s5_2", "s5_3", "s5_4"], ["s6_0", "s6_1", "s6_2", "s6_3", "s6_4", "s6_5", "s6_6", "s6_7"]], themes=["sang", "giay", "nga", "dong-co", "toi"];
+const picked=(this.state&&this.state.p)||{};
+const v={theme:(this.state&&this.state.t)||themes[0]};
+groups.forEach((ids,n)=>ids.forEach((id)=>{v['on_'+id]=(picked[n]||ids[0])===id;v['go_'+id]=(e)=>{if(e){e.preventDefault&&e.preventDefault();e.stopPropagation&&e.stopPropagation();}this.setState({p:Object.assign({},picked,{[n]:id})});};}));
+themes.forEach((t,i)=>{v['th_'+i]=()=>this.setState({t});});
+return v;
+}
+}
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ Viết tiếp
 Xem theo mốc
 Mở ở khung phụ
 Không có lựa chọn khớp
-Đã ghimcũng hiện ở khung phụ
+Đang theo dõicũng hiện ở khung phụ
 ✓
 ### Truyện
 +Tạo Truyện
