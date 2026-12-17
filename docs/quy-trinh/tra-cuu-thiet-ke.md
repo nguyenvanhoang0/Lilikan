@@ -231,4 +231,4 @@ Mỗi bảng một dòng: tên mục và dòng (theo bản chép hiện tại). 
 
 | Thành phần | Phiếu | Trạng thái | Bảng canvas · mục | Chỗ sẽ dùng | Ghi chú |
 |---|---|---|---|---|---|
-| Trang Lưu trữ dùng chung | P-T09 | đang vẽ | Bảng Xóa và Lưu trữ · §2 | Thư viện › Lưu trữ, cho tất cả loại có vòng đời Lưu trữ | B1, lọc A12 theo loại và Truyện, Khôi phục và Xóa vĩnh viễn dùng mẫu có sẵn |
+| Trang Lưu trữ dùng chung | P-T09 | đã vẽ | [Xóa, Lưu trữ và Khôi phục · §2](../thiet-ke/mau/P-T09/xoa-luu-tru-khoi-phuc.html) · PR #339 | Thư viện › Lưu trữ, cho tất cả loại có vòng đời Lưu trữ | B1, lọc A12 theo loại và Truyện, Khôi phục và Xóa vĩnh viễn dùng mẫu có sẵn |
