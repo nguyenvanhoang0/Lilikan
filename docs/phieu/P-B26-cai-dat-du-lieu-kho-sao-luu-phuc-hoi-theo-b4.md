@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
+**8 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B26`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao. Bản sao bảng B4 ở `docs/thiet-ke/bang/B4-Cai-dat.dc.html` (có từ 15/12, PR #257); chữ của bảng ở mục 1.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích › khối Phục hồi Toàn Thư viện. | 652–656 | 274 |
 | 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 26–39 | 26–39 | 571 |
 | 7 | `app/src/lib/bridge/commands.ts` | toàn tệp | 1–59 | 197 |
-| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–218 | 593 |
+| 8 | `app/src/app/Navbar.svelte` | toàn tệp | 1–292 | 767 |
 
 Ngoài bảng: `docs/phieu/P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md` Bàn giao (tên tệp màn 4c sau khi gộp, cách giữ quyền lượt mở); `docs/quy-trinh/mien-ho-tro.md` MHT-06, MHT-09.
 

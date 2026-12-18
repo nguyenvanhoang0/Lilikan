@@ -1,0 +1,70 @@
+# P-A37 · Dấu nguồn và tham chiếu Dùng chung đi qua sao lưu và phục hồi
+
+- **Tạo lúc** 2026-12-18 11:10 (UTC+07:00)
+- **Ảnh hưởng đến** gói phạm vi của N1 (sao lưu, nhập, dựng lại), [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md), [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md).
+- **Bản sửa của** Không có. Tách từ Chặn B2 của PR #354 (P-A34) theo quyết định TL 18/12.
+
+- **Làn** A · **Bước** Đợt 3 (3a) · **Cỡ** S · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A34](P-A34-dung-chung-va-ban-sao-co-nguon.md); **Mở khóa** luồng Dùng chung của [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md) (cùng P-M32)
+
+## Mục lục đọc
+
+**3 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A37`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | 7.4. Nhập, sao chép và tương thích | 644–661 | 725 |
+| 2 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 462–465 | 462–465 | 10 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 100–130 | 100–130 | 105 |
+
+## Mục tiêu
+
+Bản sao Y (Doc của Truyện B, chép từ X của Thư viện) giữ dấu nguồn sau một vòng sao lưu Truyện B rồi phục hồi: đọc lại thấy `provenance` loại `copy`, cùng ID và loại nguồn của X, kể cả khi X không nằm trong gói. Hiện gói bỏ qua bảng `provenance` (chủ `n1`, `dong_goi = "pham_vi"`) nên phục hồi đọc được 0 dấu.
+
+## Bất biến
+
+1. Dấu nguồn của mọi đối tượng trong gói đi cùng gói phạm vi; ID, loại nguồn, `operation_id` giữ nguyên, kể cả giá trị `NULL` hợp lệ theo DDL.
+2. Nguồn nằm ngoài gói không bắt buộc có mặt: dấu vẫn ghi, không bị coi là phụ thuộc thiếu.
+3. Tham chiếu `scope_shared_refs` của phạm vi đi cùng gói; khi phục hồi, tham chiếu tới đối tượng không có trong kho đích và không có trong gói thì báo theo kiểm dữ liệu bắt buộc của gói (fail-closed), không ghi tham chiếu treo.
+4. Gói cũ không có bản ghi dấu nguồn vẫn đọc được; kết quả có 0 dấu.
+
+## Bảng ca
+
+| # | Gói | Được |
+|---|---|---|
+| 1 | Truyện B có Y (copy từ X ở Thư viện, X ngoài gói) | phục hồi: Y có dấu `copy` đúng ID, loại nguồn |
+| 2 | Dấu nguồn có `operation_id` và dữ liệu nguồn `NULL` | đi qua gói giữ nguyên `NULL` |
+| 3 | Truyện B tham chiếu X của Thư viện, phục hồi vào kho có X | tham chiếu giữ nguyên |
+| 4 | Như ca 3, kho đích không có X, gói không có X | từ chối theo kiểm bắt buộc, không ghi gì |
+| 5 | Gói v2 cũ không có dấu nguồn | đọc được, 0 dấu |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/package/`, `import/`, `rebuild/` phần đọc ghi gói và bộ thử.
+
+## Hợp đồng
+
+Không đổi lệnh. Định dạng gói giữ `format_version = 2`; bản ghi mới thêm vào phần lõi của gói theo 17 §7.2.
+
+## Miền hỗ trợ
+
+MHT-02, MHT-05.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Ghi và nạp dấu nguồn, tham chiếu Dùng chung
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Năm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Ca B2 của PR #354 (Hà) chạy lại qua sao lưu và phục hồi thật: đạt.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Codec Ý tưởng (P-M32); giao diện.
+
+## Bàn giao
