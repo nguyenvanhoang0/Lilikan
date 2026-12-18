@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M20](P-M20-timeline-canh-du-kien-arc.md) (B2 chuyển sang đây), P-M17 (ý tưởng đặt ở Quyển sẽ đăng ký cùng điểm nối).
 - **Bản sửa của** Không có. Tách từ B2 của PR #321 theo quyết định TL trên #321 (issuecomment-7798860507) và Dừng vá vòng 2.
 
-- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** [P-M20](P-M20-timeline-canh-du-kien-arc.md); **Mở khóa** không
 
 ## Mục lục đọc
@@ -72,7 +72,7 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 
 - [x] Bảy ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [x] Hai ca gốc B2 của PR #321 đạt.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -83,7 +83,8 @@ Giao diện chọn giữ cảnh; ý tưởng và Wiki đặt ở Quyển; đổi
 - **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đối chiếu báo cáo vòng 1, các quyết định trên PR và nhật ký Windows. Đọc thêm `src-tauri/src/tests.rs`, `state.rs`, các đoạn liên quan của M4 để dựng ca qua IPC, `tests/reopen/fixture.rs` để xác định điểm ngắt B1, và bảng ca cùng phạm vi của P-A32.
 - **Đã xong** Rebase lên `f714594`. Xóa, Lưu trữ và hoàn tác giữ ID, khóa xếp và Arc trong giao dịch N2–M4. Commit `0fac43a` kiểm hai ca B2 qua lệnh `lib_volume_delete` được Tauri đăng ký. Ca Xóa kiểm hai cảnh về Truyện. Ca Lưu trữ kiểm thêm Chương đi cùng Quyển.
 - **Kiểm** Với `cargo test -p lilikan --locked volume_moves_timeline_scenes_through_ipc`, khi tạm bỏ hook, ca Xóa đỏ ở khóa ngoại và ca Lưu trữ đỏ vì nhóm «Chưa phân bổ» rỗng. Khôi phục hook thì cả hai xanh. Ca B1 đã đỏ trên `c9f69cd` khi tiến trình đầu chưa sẵn sàng sau 15 giây. Lượt kiểm lại dùng cùng bộ thử B17 và ngưỡng hiện hành. `cargo fmt`, Clippy, Rust lõi trên host, Tauri/WebView2 trong container, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
-- **Còn mở** Theo dõi CI Windows và quyết định về khóa xếp đã có Quyển khác dùng. PR #352 dẫn kết quả từng vòng.
+- **Đã gộp** PR #352 (`e9e29a6`), lethihaha Đạt vòng 2 trên `37f04a4`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50214015500).
+- **Còn mở** Chủ dự án chốt cách chọn chỗ khi Hoàn tác xóa Quyển mà khóa xếp cũ đã có Quyển khác dùng; hiện trả `conflict.state` và giữ dữ liệu.
 - **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 3.
 
 **Câu hỏi cho chủ dự án**

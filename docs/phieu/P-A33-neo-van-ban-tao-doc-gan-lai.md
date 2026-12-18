@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu phần cảnh có neo (P-M21, dự kiến), lượt dùng ý tưởng có neo (sau P-M17), liên kết Wiki trong bản văn (đợt sau).
 - **Bản sửa của** Không có. Tách 17/12: bảng `text_anchors`, `anchor_revisions` thuộc N3 đã có nhưng chưa có ca dùng ghi, nên P-M21 chưa viết được.
 
-- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** P-M21 (dự kiến)
 
 ## Mục lục đọc
@@ -68,8 +68,7 @@ Chỉ các mã MHT. Trong miền: Doc một nhánh, vài nghìn neo mỗi Doc. *
 ## Nghiệm thu
 
 - [x] Chín ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa (ca hồi quy ghi rõ).
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-  Ô CI chờ lượt kiểm của bản sửa. Theo [quyết định TL 18/12](https://github.com/nguyenvanhoang0/Lilikan/pull/353#issuecomment-7827744093), P-A33 được duyệt khi CI Windows còn đỏ ở B17, B33 hoặc B35.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -80,7 +79,8 @@ Tự dò neo khi lưu; Cần gắn lại; phần cảnh (P-M21); lệnh Tauri; g
 - **Đã đọc** 6/6 mục bước sửa góp ý + 4/4 mục phiếu. Đã rà báo cáo vòng 1 và quyết định chủ dự án. Tra thêm 17 §7.5 và `loi.toml` cho MHT-10. Xem N1 `storage/mod.rs`, `workspace_marks.rs` và `backup/tests.rs` để đối chiếu hủy giao dịch, điểm chặn SQLite và cách giới hạn trang.
 - **Đã xong** `de6c6aa`. N3 giữ lỗi ghi khi SQLite đã hủy giao dịch, lùi phần ghi neo khi giao dịch còn hoạt động và hủy cả lượt ghi khi dọn điểm lưu lỗi. Tạo và gắn lại khi hết chỗ trả `db.disk_full` với `retry = true`, giữ con trỏ và lịch sử đã commit. Ví dụ bảy scalar dùng «chậu me», ca NFC «chậu mai» vẫn thử tám scalar.
 - **Kiểm** `cargo test --locked -p lilikan-core foundation::n3_editor::tests::anchor` đỏ 3 ca trên mã trước sửa. Hai ca hết chỗ trả `db.integrity` và ca lỗi dọn điểm lưu còn giao dịch mở. Sau sửa 13/13 ca đạt. Rust toàn workspace, SQLite, hợp đồng, các `tools/check_*.py` và ba kiểm tra app đều đạt. CI theo PR #353.
-- **Còn mở** Duyệt vòng 2. Theo quyết định TL, việc dùng chung duyệt cây đoạn, trích chữ và tải danh mục `[phan]` thuộc lượt dọn mã riêng. Khi dùng chung phải giữ đơn vị offset của từng bên gọi. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
+- **Đã gộp** PR #353 (`db3c714`), lethihaha Đạt vòng 2 trên `e529875`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50214620494).
+- **Còn mở** Theo quyết định TL, việc dùng chung duyệt cây đoạn, trích chữ và tải danh mục `[phan]` thuộc lượt dọn mã riêng. Khi dùng chung phải giữ đơn vị offset của từng bên gọi. P-M21 dùng điểm nối N3 khi đủ điều kiện của phiếu đó.
 - **Tiêu hao** 4 phiên. Hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh chưa có số đo.
 
 **Câu hỏi cho chủ dự án**

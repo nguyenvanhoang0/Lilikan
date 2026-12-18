@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu đợt 4 đọc Wiki (Quan hệ, Mệnh đề, P-T07), [P-M28](../phieu/README.md) (Timeline × Wiki, dự kiến), [P-M30](../phieu/README.md) (dự kiến).
 - **Bản sửa của** Không có. Bước 7B, danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md), [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) (đã xong); **Mở khóa** P-M28, P-M30, phiếu đọc Wiki của đợt 4
 
 ## Mục lục đọc
@@ -60,7 +60,7 @@ Chỉ các mã MHT. Trong miền: vài nghìn hồ sơ, một nhánh chính. **N
 - [x] Hai hồ sơ «Alex»: `find_by_name("alex")` trả 2 ứng viên.
 - [x] `profiles_list` limit 2 qua 3 trang, thêm một hồ sơ giữa trang 1 và 2: không lặp, không sót hồ sơ đã có.
 - [x] Wiki tắt: bốn phương thức trả `contract.provider_off`.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -71,7 +71,7 @@ Lệnh Tauri; gợi ý tên trong bản văn; thay bản giả ở bộ thử c�
 - **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đọc thêm báo cáo vòng 1 và quyết định TL trên #359, Hợp đồng giao tiếp §7 và truy vấn tham chiếu Wiki để đối chiếu khóa xếp, cận trang và điều kiện lọc.
 - **Đã xong** Phân trang dùng khóa `(bo_dau(title), title, id)` và áp bộ lọc nhãn khi có lựa chọn. Tra tên chọn một kết quả cho mỗi hồ sơ rồi xếp theo độ khớp và ID trước khi cắt giới hạn. Trang nhận `limit` 1–500. Trường `names` lấy từ hồ sơ đích. Tra ID lạ giữ kết quả theo hợp đồng.
 - **Kiểm** `cargo test -p lilikan-core modules::m02_wiki::tests::wiki_reader` đỏ đúng 4 ca trên `a10be0b` trước khi sửa. Sau sửa, 90/90 ca M2 đạt. Bộ Rust đầy đủ (1.002 đạt, 3 bỏ qua), SQLite, hợp đồng, `tools/check_*.py` và ba lệnh pnpm đạt.
-- **Còn mở** Xem nghiệm thu CI Windows và phản hồi vòng duyệt trên PR #359.
+- **Đã gộp** PR #359 (`eb62b82`), lethihaha Đạt vòng 2 trên `0fdd919`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50214221321).
 - **Tiêu hao** Ba phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo.
 
 **Tự kiểm §4**
