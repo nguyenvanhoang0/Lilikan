@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N4 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 3) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** xong · **Nhận** nguyenvanhoang0 (mẫu HTML tĩnh); Claude 1 chỉnh hợp ở P-T21
 - **Cần có trước** [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md), [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -81,15 +81,18 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
 - [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+  - Hàng cập nhật F1, F2, F4, F5 nằm trong mẫu, ghép ở P-T21. Bàn giao đầy đủ của người làm ở nhánh mẫu; TL ghi đoạn đóng 18/12.
 
 ## Nghiệm thu
 
 - [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Người làm đã tự đo theo §3 (ghi ở Bàn giao trên nhánh mẫu); đo lại khi ghép vào A0 ở P-T21.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
+  - Chủ dự án chốt hoàn thành ngày 18/12 lúc 09:33 và chọn đóng PR mẫu như Lô 2. Ô này để chủ dự án tick.
 
 ## Không làm
 
@@ -98,3 +101,5 @@ Wiki × Timeline (đã có ở A0, N7); Mệnh đề (P-T15). Mã giao diện v�
 ## Bàn giao
 
 - **Đã đọc** (điền khi làm)
+- **Đóng 18/12 (TL, theo lệnh chủ dự án):** mẫu ở nhánh `lam/P-T14-ghep-wiki`, tệp `docs/thiet-ke/mau/P-T14/ghep-wiki.html`; PR #368, #369 đã đóng, mẫu chưa vào main. Claude 1 dùng mẫu này khi chỉnh hợp và ghép A0 ở P-T21. Thành phần mới đăng ký ở `tra-cuu-thiet-ke.md` §D, trỏ nhánh mẫu.
+  - Còn lại (Cần chốt và câu hỏi của người làm): Dấu chưa xác định và hoàn tác A7–M3, số #n ổn định, cảnh gần nhất, truy vấn mục dẫn xuất, hợp đồng ghi căn cứ F05. Câu hỏi: F05/F06 dùng dữ liệu điền sẵn và mở thẳng tab A15; Thành viên trong Cơ cấu và chức vụ để giữ 18 mục lưu.

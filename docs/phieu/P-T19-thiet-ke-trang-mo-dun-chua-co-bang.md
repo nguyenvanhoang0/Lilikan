@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng canvas gốc của nhóm N15 của [F5](../thiet-ke/van-ban/F5-Nhom-viec.md) và các bảng nguồn ghi ở Mục lục đọc; F1, F2, F4, F5 (số đo); [docs/thiet-ke](../thiet-ke/README.md) và `app/src/lib/i18n/vi.json` (TL chép sau khi chốt).
 - **Bản sửa của** Không có. Tách từ F5 theo yêu cầu chủ dự án 16/12 (rút mục đọc 16:20); quy chuẩn chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md).
 
-- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** san_sang · **Nhận** — (tài khoản nào cũng nhận và vẽ mẫu HTML tĩnh ở `docs/thiet-ke/mau/`; không cần canvas; Claude 1 chỉnh hợp một lượt cuối ở P-T21)
+- **Làn** TL · **Bước** Thiết kế F5 (Lô 4) · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** xong · **Nhận** nguyenvanhoang0 (mẫu HTML tĩnh); Claude 1 chỉnh hợp ở P-T21
 - **Cần có trước** [P-T11](P-T11-thiet-ke-ghep-a10-bo-cong-cu.md); **Mở khóa** phiếu dựng làn B (TL viết sau khi bảng chốt)
 
 ## Mục lục đọc
@@ -66,15 +66,18 @@ Theo [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.3 (Trong miền và **
 
 ## Tiến độ
 
-- [ ] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
-- [ ] Vẽ màn và trạng thái
-- [ ] Đặc tả màn, Bảng tương tác, số đo trước → sau
+- [x] Cổng `--gate bat-dau`, đọc mục lục bước `thiet-ke` và phiếu; liệt kê thành phần tái dùng; đăng ký thành phần mới ở tra cứu §D
+- [x] Vẽ màn và trạng thái
+- [x] Đặc tả màn, Bảng tương tác, số đo trước → sau
 - [ ] Cập nhật F1, F2, F4, F5; Bàn giao
+  - Hàng cập nhật F1, F2, F4, F5 nằm trong mẫu, ghép ở P-T21. Bàn giao đầy đủ của người làm ở nhánh mẫu; TL ghi đoạn đóng 18/12.
 
 ## Nghiệm thu
 
 - [ ] Đạt các ô chung ở [thiet-ke-man.md](../quy-trinh/thiet-ke-man.md) §11.4.
+  - Người làm đã tự đo theo §3 (ghi ở Bàn giao trên nhánh mẫu); đo lại khi ghép vào A0 ở P-T21.
 - [ ] **Người kiểm:** chủ dự án xem canvas và nói đạt hoặc ghi chỗ sửa; AI ghi lại lời chốt, không tự quyết.
+  - Chủ dự án chốt hoàn thành ngày 18/12 lúc 09:33 và chọn đóng PR mẫu như Lô 2. Ô này để chủ dự án tick.
 
 ## Không làm
 
@@ -83,3 +86,5 @@ Số liệu thật của Hành trình viết (dữ liệu theo 09). Mã giao di�
 ## Bàn giao
 
 - **Đã đọc** (điền khi làm)
+- **Đóng 18/12 (TL, theo lệnh chủ dự án):** mẫu ở nhánh `lam/P-T19-trang-mo-dun`, tệp `docs/thiet-ke/mau/P-T19/trang-mo-dun.html (kèm docs/thiet-ke/dac-ta/P-T19-doi-chieu-ban-dich.md)`; PR #370, #371 đã đóng, mẫu chưa vào main. Claude 1 dùng mẫu này khi chỉnh hợp và ghép A0 ở P-T21. Thành phần mới đăng ký ở `tra-cuu-thiet-ke.md` §D, trỏ nhánh mẫu.
+  - Còn lại (Cần chốt và câu hỏi của người làm): Đọc lịch sử theo Quyển, mở đúng revision từ phiên, đọc tiến độ, giữ snapshot gói, hợp đồng Hoàn tác. Câu hỏi: F25 lưu theo Chương hay Truyện; F10 mở từ bản gốc có lấy mốc đang chọn; ray Ý tưởng chỉ hiện sau ghim theo T11.

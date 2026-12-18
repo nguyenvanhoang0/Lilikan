@@ -16,7 +16,7 @@
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1140–1158 | 1140–1158 | 606 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 410–420 | 410–420 | 719 |
 | 3 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | toàn tệp | 1–100 | 578 |
-| 4 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Quyết định TL 17/12 (gỡ Dừng vá sau vòng 3, PR #323) | 45–52 | 165 |
+| 4 | `docs/phieu/P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md` | Quyết định TL 17/12 (gỡ Dừng vá sau vòng 3, PR #323) | 46–53 | 165 |
 
 ## Mục tiêu
 
