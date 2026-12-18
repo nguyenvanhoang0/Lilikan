@@ -82,3 +82,174 @@ pub(crate) fn lib_chapter_move(
 ) -> Result<LibChapterMoveRes, AppError> {
     n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
 }
+
+#[cfg(test)]
+mod tests {
+    use lilikan_core::{
+        common::id::OpId,
+        foundation::{
+            n1_vault::storage::Vault,
+            n2_library::VolumeDeleteMode,
+            n6_framework::configuration::{
+                CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+            },
+        },
+        modules::m04_tl::{
+            ArcTarget, SceneFields, ScenePosition, add_arc_member, create_arc, create_scene,
+            create_timeline, read_timeline,
+        },
+    };
+    use serde_json::json;
+    use tauri::{
+        Manager, WebviewWindowBuilder,
+        ipc::{CallbackFn, InvokeBody},
+        test::{INVOKE_KEY, get_ipc_response, mock_builder, mock_context, noop_assets},
+        webview::InvokeRequest,
+    };
+
+    use super::*;
+
+    #[test]
+    fn deleting_volume_moves_timeline_scenes_through_ipc() {
+        // Nghiệm thu P-A32 ca 1 và B2: Quyển chỉ có cảnh đi qua lệnh Tauri thật.
+        assert_volume_lifecycle_through_ipc(false);
+    }
+
+    #[test]
+    fn archiving_volume_moves_timeline_scenes_through_ipc() {
+        // Nghiệm thu P-A32 ca 2 và B2: cảnh về Truyện, Chương vẫn Lưu trữ cùng Quyển.
+        assert_volume_lifecycle_through_ipc(true);
+    }
+
+    fn assert_volume_lifecycle_through_ipc(archive: bool) {
+        let root = tempfile::tempdir().unwrap();
+        let workspace = root.path().join("vault");
+        std::fs::create_dir(&workspace).unwrap();
+        let vault = Vault::open(&workspace).unwrap();
+        let state = AppState::new(root.path().join("app"), Box::new(|| None), None);
+        state.keep_session(None, vault.clone()).unwrap();
+        let app = crate::register_commands(mock_builder())
+            .build(mock_context(noop_assets()))
+            .unwrap();
+        app.manage(state);
+        let webview = WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
+
+        let story_id = lib_story_create(app.state(), LibStoryCreateReq { op_id: OpId::new() })
+            .unwrap()
+            .story_id;
+        let context_id = lib_story_get(app.state(), LibStoryGetReq { story_id })
+            .unwrap()
+            .context_id;
+        let volume_id = lib_volume_create(
+            app.state(),
+            LibVolumeCreateReq {
+                op_id: OpId::new(),
+                story_id,
+            },
+        )
+        .unwrap()
+        .volume_id;
+        let chapter = archive.then(|| {
+            lib_chapter_create(
+                app.state(),
+                LibChapterCreateReq {
+                    op_id: OpId::new(),
+                    story_id,
+                    context_id: Some(context_id),
+                    volume_id: Some(volume_id),
+                },
+            )
+            .unwrap()
+            .chapter_id
+        });
+        let now = utc_now_ms().unwrap();
+        cfg_module_set(
+            &vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(story_id),
+                change: ModuleChange::Module {
+                    module_code: "m04_tl".into(),
+                    level: ModuleLevel::Basic.into(),
+                },
+            },
+            now,
+        )
+        .unwrap();
+        let timeline = create_timeline(&vault, context_id, OpId::new(), "Tuyến kể")
+            .unwrap()
+            .key;
+        let arc = create_arc(&vault, context_id, OpId::new(), "Arc", None).unwrap();
+        for title in ["Mở đầu", "Đổi hướng"] {
+            let scene = create_scene(
+                &vault,
+                timeline,
+                OpId::new(),
+                SceneFields {
+                    title,
+                    summary: None,
+                    type_code: None,
+                },
+                ScenePosition {
+                    volume_id: Some(volume_id),
+                    before_scene_id: None,
+                },
+                now,
+            )
+            .unwrap();
+            add_arc_member(
+                &vault,
+                context_id,
+                arc,
+                OpId::new(),
+                ArcTarget::Scene(scene),
+            )
+            .unwrap();
+        }
+        let before = read_timeline(&vault, timeline).unwrap();
+        assert_eq!(before.volumes[0].volume_id, volume_id);
+        assert_eq!(before.volumes[0].planned_scenes.len(), 2);
+        assert!(before.unallocated.is_empty());
+        let request = LibVolumeDeleteReq {
+            op_id: OpId::new(),
+            story_id,
+            volume_id,
+            context_id: Some(context_id),
+            mode: archive.then_some(VolumeDeleteMode::Archive),
+        };
+        let response: LibVolumeDeleteRes = get_ipc_response(
+            &webview,
+            InvokeRequest {
+                cmd: "lib_volume_delete".into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: if cfg!(windows) {
+                    "http://tauri.localhost"
+                } else {
+                    "tauri://localhost"
+                }
+                .parse()
+                .unwrap(),
+                body: InvokeBody::Json(json!({ "req": request })),
+                headers: Default::default(),
+                invoke_key: INVOKE_KEY.into(),
+            },
+        )
+        .expect("volume lifecycle command failed")
+        .deserialize()
+        .unwrap();
+
+        assert_eq!(response.volume_id, volume_id);
+        assert_eq!(response.archived, archive);
+        let after = read_timeline(&vault, timeline).unwrap();
+        assert!(after.volumes.is_empty());
+        assert_eq!(after.unallocated, before.volumes[0].planned_scenes);
+        if let Some(chapter) = chapter {
+            let object = vault.read_object(chapter.0).unwrap().unwrap();
+            assert_eq!(object.archive_op_id, Some(request.op_id.0));
+        }
+        app.state::<AppState>().close_vault();
+    }
+}
