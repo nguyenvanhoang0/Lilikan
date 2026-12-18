@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu mục tiêu theo kỳ (P-M29, dự kiến), lệnh Tauri Hành trình và Tiến độ (P-B44, dự kiến).
 - **Bản sửa của** Không có. Bước 7D, HTV-01 đến HTV-03 của 09 M8; danh sách đợt 3 ngày 17/12.
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** không; **Mở khóa** [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md), [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md), P-M29 (dự kiến)
 
 ## Mục lục đọc
@@ -71,8 +71,7 @@ Chủ dự án giao TL gỡ rối. Hướng đã chọn: **gộp phần đã ch�
 - [x] Trả đúng đích v1, v2 theo phiên, giữ cả hai đích khi cùng phiên và đánh dấu đích đã Lưu trữ.
 - [x] Ghim cột mốc «Xong cảnh chậu mai», mở lại kho tìm được cột mốc. Ẩn cột mốc giữ hàng ghim và bỏ khỏi danh sách hiển thị. Ghim cột mốc ẩn trả `conflict.state`.
 - [x] `jour.goal` tắt: ghi chú và cột mốc bị từ chối, danh sách phiên vẫn đọc được.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
-  Bộ kiểm cục bộ đã đạt. Kết quả CI xem ở tab Checks của PR.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
@@ -83,5 +82,5 @@ Mục tiêu, kỳ, chuỗi ngày (P-M29); tổng hợp tiến độ Chương (đ
 - Đã đọc 6/6 mục bước + 5/5 mục phiếu. Đối chiếu báo cáo vòng 3, quyết định TL và phần thay đổi P-M23 trong PR TL #331 đã gộp.
 - Đã đưa nhánh lên `main` tại `54ab168` và áp dụng phạm vi đã chốt. Khi chưa có căn cứ về tổng thời lượng, M8 trả `active_ms` rỗng và giữ phiên, ghi chú cùng dấu kết thúc ước lượng. Phiên đóng sạch đủ quãng vẫn trả tổng đã đo.
 - Kiểm sau rebase: `cargo test --locked -p lilikan-core modules::m08_journey` đạt 11 ca. Ca đóng sạch đủ hai quãng trả 35 phút. Phiên bị ngắt hoặc đã dọn quãng vẫn đọc được cùng ghi chú khi tổng chưa có dữ liệu. Bộ Cargo fmt/Clippy/test, DDL/hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đều đạt. Bộ kiểm phiếu báo hai cột dòng/số chữ của P-C17 và P-M31 đã lệch. Lệnh in vẫn tìm đúng các mục. Kết quả CI ở tab Checks.
-- Còn mở xác nhận của người duyệt trên #323 theo phạm vi đã thu hẹp, không tính vòng mới. Các ca B1 được giao cho [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md). Số ghi chú bền được giao cho [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md). P-B44 chờ hai phiếu này trước khi dùng hai hợp đồng.
+- Đã gộp: PR #323 (`819cd45`), lethihaha Đạt theo phạm vi đã chốt trên `b70a827`, [CI 5/5](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/50053997066). Các ca B1 được giao cho [P-C17](P-C17-tong-phien-da-chot-va-do-phu.md). Số ghi chú bền được giao cho [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md). P-B44 chờ hai phiếu này trước khi dùng hai hợp đồng.
 - Tiêu hao 1 lượt xác nhận lại phạm vi. Hạn mức 5 giờ và đỉnh ngữ cảnh chưa có số đo.
