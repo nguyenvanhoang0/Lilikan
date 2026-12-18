@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
 
 ## Mục lục đọc
