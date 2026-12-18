@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), lệnh Tauri Hành trình (P-B44, dự kiến) dùng `(session_id, note_no)` làm khóa sửa và xóa.
 - **Bản sửa của** Không có. Tách từ PR #323 theo quyết định TL trên #323 (issuecomment-7798862002).
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -29,6 +29,8 @@ Số ghi chú của một phiên không bao giờ cấp lại: cấp 1, 2, xóa 
 - Bảng mới của M8 (tên người làm chọn, tiền tố `journey_`): số cuối đã cấp theo `session_id`, cập nhật cùng giao dịch thêm ghi chú.
 - Migration khởi tạo bộ đếm theo số lớn nhất còn lưu của mỗi phiên.
 - Lỗi hoặc hủy giao dịch thêm: bộ đếm và ghi chú giữ nguyên.
+
+- **Điểm nối (18/12, P-M23 đã gộp `819cd45`):** cấp số hiện ở `modules/m08_journey/sessions.rs` `add_session_note` (dòng 198–220, `SELECT COALESCE(MAX(note_no), 0)`); thay bằng bộ đếm bền trong cùng giao dịch.
 
 ## Miền hỗ trợ
 

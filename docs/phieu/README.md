@@ -140,9 +140,12 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) | Wiki: tạo hồ sơ, tên và bí danh, nhãn loại, Lưu trữ và tìm qua bí danh | D | Đợt 3 (7B) | M | Thường | — | P-M02, P-M12 |
 | [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) | Hợp đồng đọc Wiki v1 chạy trên dữ liệu thật thay bản giả | D | Đợt 3 (7B) | S | Thường | — | P-M18, P-M12 |
 | [P-M20](P-M20-timeline-canh-du-kien-arc.md) | Timeline: cảnh dự kiến theo Truyện hoặc Quyển và Arc phủ lên thứ tự kể | D | Đợt 3 (7C) | M | Thường | — | — |
+| [P-M21](P-M21-timeline-phan-canh-co-neo.md) | Timeline: phần cảnh có neo Dàn ý hoặc Bản văn, tách cảnh và hàng Cần gắn lại | D | Đợt 3 (7C) | M | Cơ chế | — | P-M20, P-A33 |
 | [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) | Hành trình viết: danh sách phiên, ghi chú phiên, cột mốc và ghim | D | Đợt 3 (7D) | M | Thường | — | — |
 | [P-M24](P-M24-tien-do-dich-dang-lan-dang-kho-chuong.md) | Tiến độ và đăng kỳ: đích đăng, ghi lần đăng và kho Chương chờ đăng | D | Đợt 3 (7E) | M | Thường | — | P-A31 |
 | [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md) | Đối chiếu bản dịch: liên kết phiên bản dịch với mốc nguồn và báo Cần rà | D | Đợt 3 (7F) | M | Thường | — | — |
+| [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) | Hành trình viết: mục tiêu theo kỳ, tạm dừng và đổi chỉ tiêu giữ kỳ cũ | D | Đợt 3 (7D) | M | Thường | — | P-C17 |
+| [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) | Đối chiếu bản dịch: thuật ngữ đã duyệt, tên Wiki theo ngôn ngữ và gói ngữ cảnh duyệt tay | D | Đợt 3 (7F) | M | Thường | — | P-M25, P-M19 |
 | [P-M31](P-M31-so-ghi-chu-ben-theo-phien.md) | Hành trình viết: số ghi chú không bị cấp lại sau khi xóa | D | Đợt 3 (7D) | S | Thường | — | P-M23 |
 | [P-M32](P-M32-codec-y-tuong-trong-goi.md) | Ý tưởng đi qua sao lưu và phục hồi: codec gói của M1 | D | Đợt 3 (3a) | M | Cơ chế | — | P-A34 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |

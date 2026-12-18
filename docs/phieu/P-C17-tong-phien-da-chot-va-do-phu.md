@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md) (B1 chuyển sang đây), lệnh Tauri Hành trình (P-B44, dự kiến).
 - **Bản sửa của** Không có. Tách từ B1 của PR #323 theo quyết định TL trên #323 (issuecomment-7798862002) và Dừng vá vòng 3.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md); **Mở khóa** P-B44 (dự kiến)
 
 ## Mục lục đọc
@@ -33,6 +33,8 @@ M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá tr�
 - Dọn quãng chi tiết theo hạn giữ không đổi hàng tổng phiên; tổng theo ngày gộp như 17 §6.6.
 - Phiên cũ trước migration: không có hàng → M8 coi là chưa có dữ liệu.
 - M8 đọc hàng này; không suy ngược từ tổng ngày, không tự cộng quãng.
+
+- **Điểm nối (18/12, P-M23 đã gộp `819cd45`):** M8 đọc phiên ở `modules/m08_journey/sessions.rs` `list_sessions` (dòng 78); thay phần tổng thời gian ở đó bằng đọc bảng mới của N6. Bộ ghi phiên khép phiên ở `foundation/n6_framework/session_recorder/`.
 
 ## Miền hỗ trợ
 
