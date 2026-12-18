@@ -430,8 +430,9 @@ test("measures the advanced toolbar, density and empty panel", async ({
   const emptyBox = await empty.boundingBox();
   const gridBox = await page.locator("[data-search-grid]").boundingBox();
   expect(emptyBox.y - gridBox.y).toBe(32);
-  expect(emptyBox.x - gridBox.x).toBeCloseTo(
-    (gridBox.width - emptyBox.width) / 2,
-  );
+  // Hai mép có thể lệch dưới một điểm ảnh do làm tròn hình học CSS.
+  const left = emptyBox.x - gridBox.x;
+  const right = gridBox.x + gridBox.width - emptyBox.x - emptyBox.width;
+  expect(Math.abs(left - right)).toBeLessThan(1);
   expect(emptyBox.width).toBeLessThan(gridBox.width);
 });

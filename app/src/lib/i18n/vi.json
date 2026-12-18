@@ -297,6 +297,10 @@
   "ui.basic.error_state.sample_read_only": "Kho đang mở chỉ đọc. Mở bản có quyền ghi để sửa.",
   "ui.basic.loading_state.label": "Đang tải…",
   "ui.basic.loading_state.sample_index": "Đang cập nhật chỉ mục…",
+  "ui.basic.pagination.catalog_label": "Phân trang",
+  "ui.basic.pagination.catalog_summary": "Trang {page}",
+  "ui.basic.pagination.next": "Trang sau",
+  "ui.basic.pagination.previous": "Trang trước",
   "ui.basic.selectable_list.sample_activated": "Đã mở: {name}",
   "ui.basic.selectable_list.sample_draft_done": "Xong nháp",
   "ui.basic.selectable_list.sample_label": "Chương của Quyển 2",
@@ -482,9 +486,5 @@
   "search.wiki_type.organization": "Tổ chức",
   "search.wiki_type.place": "Địa điểm",
   "search.wiki_type.system": "Hệ thống, quy tắc",
-  "search.wiki_type.term": "Thuật ngữ",
-  "ui.basic.pagination.catalog_label": "Phân trang",
-  "ui.basic.pagination.catalog_summary": "Trang {page}",
-  "ui.basic.pagination.next": "Trang sau",
-  "ui.basic.pagination.previous": "Trang trước"
+  "search.wiki_type.term": "Thuật ngữ"
 }

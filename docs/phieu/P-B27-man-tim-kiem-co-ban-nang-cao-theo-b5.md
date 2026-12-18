@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/app/` (trang Tìm kiếm mới, thanh điều hướng), `app/src/lib/bridge/` (cầu tìm và bản mẫu), `app/src/lib/i18n/vi.json`, [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (nguồn thiết kế).
 - **Bản sửa của** Không có.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) (đã đạt 15/12 16:17), [P-C12](P-C12-tim-co-dau-khong-dau-dung-unicode.md), [P-C15](P-C15-mo-dung-ban-va-doan-tu-ket-qua-tim.md) (đã xong); **Mở khóa** P-B29 (đăng ký lệnh `search_*` ở adapter, nối vòng đời chỉ mục); P-T07 chờ thêm hợp đồng đọc M3, M5, M7
 
 ## Mục lục đọc
@@ -71,20 +71,20 @@ Không migration. Bản mẫu chỉ ở `app/`.
 - [x] Trang Tìm kiếm, ô tìm, «Trong», trạng thái chỉ mục
 - [x] Kết quả, vùng tô, dòng bốn cấp, phân trang
 - [x] Nâng cao, xem nhanh, hai nút mở và bốn trạng thái đích
-- [ ] `vi.json`, ca Playwright, Bàn giao
+- [x] `vi.json`, ca Playwright, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca: «ông Sáu» → Hồ sơ Wiki trước, Bản thảo gom Chương; mỗi dòng đúng số đoạn đã nhận; hồ sơ có hai bí danh hiện một dòng («khớp bí danh» khi khớp bí danh).
-- [ ] Ca: `match_utf16` [đầu, cuối) tô đúng, gồm đoạn có emoji hoặc chữ Hán đứng trước, và vùng gộp khi hai lượt khớp chồng nhau.
-- [ ] Ca: đổi có dấu ↔ không dấu một chạm; gõ không dấu khớp cả chữ có dấu, đoạn ghi «không dấu» ở xem nhanh.
-- [ ] Ca: năm tình huống đích (bình thường, bản chính đã đổi, Chương đã xóa, mốc đã dọn, Doc đã dời mốc đứt) × hai nút mở ra đúng bảng B5, mỗi trạng thái một câu và một việc làm tiếp.
-- [ ] Ca: bốn trạng thái chỉ mục; đang dựng lại thì thay kết quả bằng khung chờ; «Dựng chỉ mục» gọi đúng lệnh một lần.
-- [ ] Ca: «Trở lại vùng viết» rồi quay lại vẫn giữ truy vấn; Esc cùng hiệu quả.
-- [ ] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
-- [ ] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
+- [x] Ca: «ông Sáu» → Hồ sơ Wiki trước, Bản thảo gom Chương; mỗi dòng đúng số đoạn đã nhận; hồ sơ có hai bí danh hiện một dòng («khớp bí danh» khi khớp bí danh).
+- [x] Ca: `match_utf16` [đầu, cuối) tô đúng, gồm đoạn có emoji hoặc chữ Hán đứng trước, và vùng gộp khi hai lượt khớp chồng nhau.
+- [x] Ca: đổi có dấu ↔ không dấu một chạm; gõ không dấu khớp cả chữ có dấu, đoạn ghi «không dấu» ở xem nhanh.
+- [x] Ca: năm tình huống đích (bình thường, bản chính đã đổi, Chương đã xóa, mốc đã dọn, Doc đã dời mốc đứt) × hai nút mở ra đúng bảng B5, mỗi trạng thái một câu và một việc làm tiếp.
+- [x] Ca: bốn trạng thái chỉ mục; đang dựng lại thì thay kết quả bằng khung chờ; «Dựng chỉ mục» gọi đúng lệnh một lần.
+- [x] Ca: «Trở lại vùng viết» rồi quay lại vẫn giữ truy vấn; Esc cùng hiệu quả.
+- [x] Ca: Nâng cao có điều kiện, «Kết quả theo» đổi Đoạn, Chương, Quyển giữ lựa chọn; về Cơ bản thì điều kiện giữ nhưng không áp và băng báo số điều kiện; không có Trạng thái Chương, Bản, Thẻ, Toàn kho.
+- [x] Ca: bàn phím (↑ ↓ ← →, Tab) tới đủ điều khiển; năm chủ đề đọc được.
 - [ ] **Người kiểm:** chủ dự án xem trên Windows (độ mượt khi gõ, hình theo B5); phần hình ghi vào [nợ hình](../phat-trien/Lilikan-No-hinh.md). (chờ người kiểm)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh (xem Checks trên PR)
 
 ## Không làm
 
@@ -92,9 +92,16 @@ Nối lệnh thật và vòng đời chỉ mục (P-B29); mức Chuyên sâu ([P
 
 ## Bàn giao
 
-- Đã đọc: 6/6 (ghi phần đọc thêm và lý do)
-- Phiên bản canvas của B5 đã dựng theo:
-- Đã xong:
-- Kiểm:
-- Còn mở:
-- Tiêu hao:
+- Đã đọc: 12/12 mục bước + 6/6 mục phiếu + 1/1 mục TypeScript. Đọc thêm B5 HTML và README để lập bảng khối và xác định phiên bản, các mục danh mục/hợp đồng và chữ ký Wiki/P-C15 để dựng mẫu, SO_HUU, quy trình Bàn giao/duyệt, mẫu PR và phạm vi P-B29 để đối chiếu. Đọc đoạn vỏ, cầu mẫu, thành phần, bộ thử hiện hành để nối đúng điểm.
+- Phiên bản canvas của B5 đã dựng theo: bản sao `1797521026-cef4` (B5 chép ở lần `1797408574-7b73`).
+- Đã xong: tuyến Tìm, bốn phạm vi và cấp truy vấn, kết quả Wiki/Bản thảo, số đếm, điều kiện Nâng cao, xem nhanh và giải đích trên mẫu. Truy vấn giữ trong bộ nhớ khi về Studio. Mã giao diện ở `fe71aee`.
+- Kiểm: Playwright Chromium 43/43, gồm 28 ca P-B27 đỏ trên `main` `4f2a94a` và 15 ca thanh điều hướng. `cargo fmt/clippy` đạt tại máy làm, `cargo test` đạt trên CI Linux. SQLite 2318, hợp đồng 224, các `check_*.py` và `pnpm check/lint/format:check` đạt. Xem Checks trên PR #381. Người kiểm Windows còn chờ.
+- Còn mở: P-B29 nối IPC, vòng đời chỉ mục và mở bản thật. Duyệt hình Windows theo dòng nợ hình #381.
+- Tiêu hao: hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh không có số đo trong phiên Codex; 1 phiên.
+
+### Chỗ lệch bản sao
+
+- B5 dùng nhãn giờ và hành động Cài đặt chỉ mục. App bỏ giờ theo chốt 18/12, giữ khung chỉ mục và nút dựng vì tuyến Cài đặt chưa có. Vỏ hiện hành giữ thanh riêng của app.
+- Ở 360 px, kết quả và xem nhanh xếp dọc để đọc đủ. Một số cỡ chữ và bán kính dùng token gần nhất. Dải mật độ vẽ Chương có khớp trong dữ liệu cầu mẫu, chưa có độ phủ từng Chương từ adapter.
+
+**Câu hỏi cho chủ dự án:** P-B29 sẽ nhận số Chương không khớp, ID Quyển và thứ tự kể từ hợp đồng đọc nào để dựng dải mật độ đầy đủ? Mẫu hiện nhóm theo ID và dùng độ phủ do fixture cấp.
