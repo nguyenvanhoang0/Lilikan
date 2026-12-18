@@ -80,11 +80,11 @@ Giao diện chọn giữ cảnh; ý tưởng và Wiki đặt ở Quyển; đổi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bắt đầu, 5/5 mục tiếp tục, 4/4 mục phiếu, 1/1 mục Rust. Đọc thêm `duyet-pr.md` §1–6 và §7, khung Bàn giao và PR, sổ sở hữu, danh mục, đặc tả 17 §5.5 và quyết định B2 trên #321. Đối chiếu `archive.rs`, `object_registry.rs`, `structure.rs`, `chapter.rs`, `scene.rs` và bộ thử N2/M4 để kiểm chủ ghi, lịch sử, dời tiếp và điểm ngắt. Xem bộ thử tiến trình con N5/N6/M2 để đối chiếu lỗi runner.
-- **Đã xong** Các commit `2f0ead5` và `6d5da01` hoàn tất xóa, Lưu trữ và hoàn tác trong giao dịch N2–M4. Lưu trữ giữ cả Quyển chỉ có cảnh. Hoàn tác dùng `op_id` xóa thật để mở đúng ID qua N1 và chỉ trả cảnh chưa dời tiếp. Giữ ID, khóa xếp, Arc. Khôi phục Lưu trữ giữ cảnh ở Truyện. Lượt tự động kiểm toàn vẹn, lệnh tác giả vẫn kiểm `tl.lin` và đọc vẫn dùng được khi tắt tính năng.
-- **Kiểm** Ca 1–6 đỏ ở `eb08292`, ca 7 đỏ ở `63a5dd3`, ca kề Lưu trữ Quyển chỉ có cảnh đỏ ở `da13c3d`. Tất cả xanh sau sửa, gồm hai ca B2. Ca 4 kiểm mất phản hồi sau chốt và không gọi lại điểm nối hay cập nhật cảnh. Ca 5 dùng lượt xóa thật và giữ cảnh đã dời. `cargo fmt`, Clippy, bộ thử lõi trên host và bộ thử Tauri/WebView2 trong container đạt. Kiểm SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
-- **Còn mở** Duyệt PR #352. Kết quả và lỗi chặn của CI Windows theo dõi trên PR.
-- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 2.
+- **Đã đọc** 6/6 mục bước + 4/4 mục phiếu. Đối chiếu báo cáo vòng 1, các quyết định trên PR và nhật ký Windows. Đọc thêm `src-tauri/src/tests.rs`, `state.rs`, các đoạn liên quan của M4 để dựng ca qua IPC, `tests/reopen/fixture.rs` để xác định điểm ngắt B1, và bảng ca cùng phạm vi của P-A32.
+- **Đã xong** Rebase lên `f714594`. Xóa, Lưu trữ và hoàn tác giữ ID, khóa xếp và Arc trong giao dịch N2–M4. Commit `0fac43a` kiểm hai ca B2 qua lệnh `lib_volume_delete` được Tauri đăng ký. Ca Xóa kiểm hai cảnh về Truyện. Ca Lưu trữ kiểm thêm Chương đi cùng Quyển.
+- **Kiểm** Với `cargo test -p lilikan --locked volume_moves_timeline_scenes_through_ipc`, khi tạm bỏ hook, ca Xóa đỏ ở khóa ngoại và ca Lưu trữ đỏ vì nhóm «Chưa phân bổ» rỗng. Khôi phục hook thì cả hai xanh. Ca B1 đã đỏ trên `c9f69cd` khi tiến trình đầu chưa sẵn sàng sau 15 giây. Lượt kiểm lại dùng cùng bộ thử B17 và ngưỡng hiện hành. `cargo fmt`, Clippy, Rust lõi trên host, Tauri/WebView2 trong container, SQLite, hợp đồng, `tools/check_*.py` và ba lệnh `pnpm` đạt.
+- **Còn mở** Theo dõi CI Windows và quyết định về khóa xếp đã có Quyển khác dùng. PR #352 dẫn kết quả từng vòng.
+- **Tiêu hao** Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất chưa có số đo. Số phiên 3.
 
 **Câu hỏi cho chủ dự án**
 
