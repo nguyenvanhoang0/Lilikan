@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `app/src/lib/editor/`, ca nghiệm thu KT-ED-01, KT-ED-02 của tài liệu 03.
 - **Bản sửa của** Không có. Dự kiến «Hoàn thiện editor Việt–Anh theo 03» (09/12), viết 18/12 và tách hai phiếu: phiếu này và [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md).
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Thường · **Trạng thái** dang_lam · **Nhận** Codex (nguyenvanhoang0)
 - **Cần có trước** — (P-B04, P-B05, P-B10, P-B31 đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
