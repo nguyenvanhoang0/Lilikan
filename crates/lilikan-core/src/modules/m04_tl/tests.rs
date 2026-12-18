@@ -1,5 +1,7 @@
 use uuid::Uuid;
 
+mod volume_lifecycle;
+
 use super::*;
 use crate::{
     common::{
