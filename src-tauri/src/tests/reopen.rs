@@ -15,7 +15,7 @@ mod process;
 mod process_test;
 mod replacement;
 mod replacement_fixture;
-mod wait;
+use super::incident::desktop_wait as wait;
 
 use fixture::{
     Process, app_identifier, diagnostics, expect_foreground_or_attention, expect_secondary_exit,

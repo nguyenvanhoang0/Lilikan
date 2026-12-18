@@ -2,32 +2,32 @@
 
 use std::{fmt, fs, path::PathBuf, time::Duration};
 
-pub(super) const TICK: Duration = Duration::from_millis(10);
-pub(super) const LIMIT: Duration = Duration::from_secs(15);
+pub(in crate::tests) const TICK: Duration = Duration::from_millis(10);
+pub(in crate::tests) const LIMIT: Duration = Duration::from_secs(15);
 const STDERR_LINES: usize = 20;
 // Cửa sổ lấy bằng chứng sau hạn, tách khỏi quyết định của lượt chờ.
-pub(super) const LATE_OBSERVATION: Duration = Duration::from_millis(200);
+pub(in crate::tests) const LATE_OBSERVATION: Duration = Duration::from_millis(200);
 
 #[derive(Clone, Copy, Debug, Default)]
-pub(super) struct JobProgress {
-    pub(super) started: Option<Duration>,
-    pub(super) compiled: Option<Duration>,
+pub(in crate::tests) struct JobProgress {
+    pub(in crate::tests) started: Option<Duration>,
+    pub(in crate::tests) compiled: Option<Duration>,
 }
 
 #[derive(Clone, Debug)]
-pub(super) struct Reading {
-    pub(super) role: String,
-    pub(super) elapsed: Duration,
-    pub(super) started_at: Duration,
-    pub(super) prepared: Option<Duration>,
-    pub(super) prepared_seen: Option<Duration>,
-    pub(super) ready: Option<Duration>,
-    pub(super) ready_signal: Option<Duration>,
-    pub(super) ready_signal_seen: Option<Duration>,
-    pub(super) prepares: bool,
-    pub(super) job: Option<JobProgress>,
-    pub(super) exit: Option<(Duration, Option<i32>, bool)>,
-    pub(super) stderr: Option<PathBuf>,
+pub(in crate::tests) struct Reading {
+    pub(in crate::tests) role: String,
+    pub(in crate::tests) elapsed: Duration,
+    pub(in crate::tests) started_at: Duration,
+    pub(in crate::tests) prepared: Option<Duration>,
+    pub(in crate::tests) prepared_seen: Option<Duration>,
+    pub(in crate::tests) ready: Option<Duration>,
+    pub(in crate::tests) ready_signal: Option<Duration>,
+    pub(in crate::tests) ready_signal_seen: Option<Duration>,
+    pub(in crate::tests) prepares: bool,
+    pub(in crate::tests) job: Option<JobProgress>,
+    pub(in crate::tests) exit: Option<(Duration, Option<i32>, bool)>,
+    pub(in crate::tests) stderr: Option<PathBuf>,
 }
 
 impl Reading {
@@ -107,10 +107,10 @@ impl fmt::Display for Reading {
 }
 
 #[derive(Debug)]
-pub(super) struct Failure {
-    pub(super) category: &'static str,
-    pub(super) elapsed: Duration,
-    pub(super) readings: Vec<Reading>,
+pub(in crate::tests) struct Failure {
+    pub(in crate::tests) category: &'static str,
+    pub(in crate::tests) elapsed: Duration,
+    pub(in crate::tests) readings: Vec<Reading>,
     observed: Duration,
     page_error: Option<String>,
     late_signal: Option<(Duration, Duration)>,
@@ -145,7 +145,7 @@ impl fmt::Display for Failure {
     }
 }
 
-pub(super) enum Signal {
+pub(in crate::tests) enum Signal {
     Pending,
     Seen,
     Unwritten,
@@ -159,7 +159,7 @@ impl From<bool> for Signal {
     }
 }
 
-pub(super) fn wait<S: Into<Signal>>(
+pub(in crate::tests) fn wait<S: Into<Signal>>(
     start: Duration,
     now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
@@ -244,7 +244,7 @@ fn unexpected_exit(readings: &[Reading]) -> bool {
 
 impl Failure {
     /// Chỉ bổ sung mốc muộn. Ảnh chụp và quyết định tại hạn giữ nguyên.
-    pub(super) fn observe_late(
+    pub(in crate::tests) fn observe_late(
         &mut self,
         elapsed: impl Fn() -> Duration,
         mut pause: impl FnMut(Duration),
