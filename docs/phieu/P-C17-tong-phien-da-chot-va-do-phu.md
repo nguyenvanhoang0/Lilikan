@@ -35,6 +35,7 @@ M8 phân biệt được **chưa có dữ liệu**, **0 đã đo** và giá tr�
 - M8 đọc hàng này; không suy ngược từ tổng ngày, không tự cộng quãng.
 
 - **Điểm nối (18/12, P-M23 đã gộp `819cd45`):** M8 đọc phiên ở `modules/m08_journey/sessions.rs` `list_sessions` (dòng 78); thay phần tổng thời gian ở đó bằng đọc bảng mới của N6. Bộ ghi phiên khép phiên ở `foundation/n6_framework/session_recorder/`.
+
 ## Miền hỗ trợ
 
 MHT-02, MHT-04 (đồng hồ, múi giờ), MHT-05.
